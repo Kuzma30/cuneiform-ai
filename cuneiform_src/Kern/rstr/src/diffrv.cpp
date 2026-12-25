@@ -2778,7 +2778,6 @@ int16_t ret=0;
 return ret;
 }
 
-extern int16_t nIncline;
 
 int16_t sym_italic( cell * c ,uchar let)
 {

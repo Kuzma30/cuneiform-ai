@@ -70,15 +70,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "lang.h"
 #include "linutil.h"
 #include "tuner.h"
+#include "pagestate.h"
 
 
 //extern Bool  FlagRestDust;
 void   save_dust(void);
 void   restore_dust(void);
 
-extern uint16_t actual_resolution;
 extern uchar let_captype[];
-extern int16_t line_number;
 extern uchar fax1x2;
 extern uchar language;
 
@@ -1020,10 +1019,10 @@ cut:
 // оштрафовать - удалить версию chr по базовым линиям
 int16_t cut_by_pos(cell *C, uchar chr, int16_t wp, uchar flg, uchar arg)
 {
-  if (actual_resolution > 64 )
+  if (page_st.actual_resolution > 64 )
   {
-    DPs  = (lbs.Ps  * 300 )/ actual_resolution;
-    DPsf = (lbs.Psf * 300 )/ actual_resolution;
+    DPs  = (lbs.Ps  * 300 )/ page_st.actual_resolution;
+    DPsf = (lbs.Psf * 300 )/ page_st.actual_resolution;
     if( DPs<1  ) DPs=1;
     if( DPsf<1 ) DPsf=1;
   }

@@ -69,7 +69,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   #include "inc_tab_rstr.h"
 #include "minmax.h"
 #include "stickstate.h"
-extern int16_t nIncline  ;
+#include "pagestate.h"
 
 extern uchar fax1x2;	// MK NEW 14.01.1993
 /*......................................................................*/
@@ -229,7 +229,7 @@ prob = ADD_PROB(c) - abs(dy-nc)*20;
 /* ---------------- upper dust not selected ------------------------ */
 
 num_angles =   sizeof(stick_inc_rs)/sizeof(stick_inc_rs[0]);
-f_a=first_tg(stick_inc_rs, num_angles, nIncline );
+f_a=first_tg(stick_inc_rs, num_angles, page_st.nIncline );
 num_angles=MIN(LIMIT_OF_ANGLES+(c_slash!=0),
            (int16_t)(sizeof(stick_inc_rs)/sizeof(stick_inc_rs[0])-f_a-1));
 if( f_a<11 ) f_a=11;
@@ -240,7 +240,7 @@ typ=make_center_line (GL_center, (int16_t)(nc-(GL_center[nc-1].len==1)),
 
 /* ------- center_line, array of hooks, typ inc and wide ready -------- */
 if( c_slash)
-	dis_slash = ( dx<(dy*nIncline)>>10 ) ? 128 : 0;
+	dis_slash = ( dx<(dy*page_st.nIncline)>>10 ) ? 128 : 0;
 if( enable_diskrim || !c_slash  )
     typ = study_typ_of_center_line (c, typ_snap, typ, GL_right0, dy, prob);
 else
@@ -365,7 +365,7 @@ if( i>dy>>2 )  /* too big number of 2-interval-rows */
 /* ---------------- upper dust not selected ------------------------ */
 
 num_angles =   sizeof(stick_inc_rs)/sizeof(stick_inc_rs[0]);
-f_a=first_tg(stick_inc_rs, num_angles, nIncline );
+f_a=first_tg(stick_inc_rs, num_angles, page_st.nIncline );
 num_angles=MIN(LIMIT_OF_ANGLES+(c_slash!=0),
            (int16_t)(sizeof(stick_inc_rs)/sizeof(stick_inc_rs[0])-f_a-1));
 
@@ -394,7 +394,7 @@ if( (c_brace||dx<=4) && typ!=1 && typ !=2 ) /* no recognize braces */
 			&dis_left_brace, &dis_right_brace);
 
 if( c_slash)
-	dis_slash = ( dx<(dy*nIncline)>>10 ) ? 128 : 0;
+	dis_slash = ( dx<(dy*page_st.nIncline)>>10 ) ? 128 : 0;
 
 			// here was DEBUG_GRAPH
 //////typ = study_typ_of_center_line(c,typ_snap,typ,right,dy,prob);
@@ -512,7 +512,7 @@ set_stick_aux_signums (c, GL_left0, GL_right0, dy, wide_up,
 		&left_chars,&right_chars,&signums,
 		dis_left_brace,dis_right_brace,dis_slash,l_f_sym,r_f_sym,
 		typ_T, T_2_3, T_skok_LR,	// OLD  typ_T,typ_Y,
-		&bl,num_lines,(int16_t)(inc_v-nIncline));
+		&bl,num_lines,(int16_t)(inc_v-page_st.nIncline));
 /* -------------  all chars and signums are ready -------------- */
 
 sticks_st.mk_dis_for_liga_exm = 0;	// 06.01.1994	MK NEW PAREMETR;
@@ -544,7 +544,7 @@ if (typ_snap)  {
 /* ----------- all stick-versions disriminated ------------------ */
 if( !(c->pos_inc&erect_rot) && !(c->pos_inc&erect_zero) )
   {
-  c->stick_inc = inc_v-nIncline;
+  c->stick_inc = inc_v-page_st.nIncline;
   if( c->stick_inc==0 )
     c->stick_inc=1;  /* versions in cell discrim ! */
   }

@@ -78,6 +78,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "compat_defs.h"
 #include "linestate.h"
+#include "pagestate.h"
 
 static uchar incline_main[]     ="­è¯ç¨â…ƒ˜—ˆ’irbtfnBTEIPDFHLN"; // "íøï÷èòÅÍÃØÏÐ×ÈÒirbtfnBTEIPDFHLN"
 static uchar incline_chars[]    =
@@ -96,14 +97,12 @@ static uchar extr[4];
 
   extern uchar langSer, langUkr;
   extern uchar db_pass         ;    // snap-pass indicator
-  extern int16_t  nIncline        ;    // global page incline
   extern int16_t  pitchsize       ;    // string pitch
   extern uchar erection_enable ;
   extern uchar    decode_ASCII_to_[256][4];
   extern uchar p2_active;
 
   extern int16_t LeftDistance(uchar *RASTER, int16_t NWIDTH);
-  extern int16_t   line_number   ;
 
 
 #define bytlen(bit) (((bit)+7)>>3)
@@ -562,11 +561,11 @@ while(1)
       fprintf(fp,"\nfile : %s", str);
       fclose(fp);
       }
-    if( oldline!=line_number)
+    if( oldline!=page_st.line_number)
       {
-      oldline=line_number;
+      oldline=page_st.line_number;
       fp = fopen("erection.txt","at");
-      fprintf(fp,"\nline %d : ", line_number+1);
+      fprintf(fp,"\nline %d : ", page_st.line_number+1);
       fclose(fp);
       }
     sprintf(wrd,"(%d)",inc);
@@ -989,13 +988,13 @@ if( inc<100 )
 if( mn==0 && ( num_extr==0 && n*5<all*3 || all==1 ))
   inc = 0; // too few inclineable images
 
-if( mn==1 && num_extr==0 && nIncline>=MAX_INCLINE && inc-nIncline<=256 )
+if( mn==1 && num_extr==0 && page_st.nIncline>=MAX_INCLINE && inc-page_st.nIncline<=256 )
   inc = 0; // too few inclineable images  & large line incline
 
 if( inc<300 &&  // small incline
     (zeromn>1 || hist[0]>5) &&  // exist zero inc in word or line
     (num_extr==0||num_extr==2 && extr[0]==0&&extr[1]<=16) && // non inc line
-    (nIncline>=MAX_INCLINE && inc-nIncline<=256 ||  // large line incline
+    (page_st.nIncline>=MAX_INCLINE && inc-page_st.nIncline<=256 ||  // large line incline
      zero>2 && mn<2) )           // many zero inc in word  & 1 inc
   inc = 0;
 
@@ -1004,7 +1003,7 @@ if( inc<350 && mn==0 && all<4 && zeromn>0 )
 if( mn==1 && zeromn>1 )          // many zero inc in word  & 1 inc
   inc = 0;
 
-if( mn==1 && zeromn>=1 && nIncline>=MAX_INCLINE )
+if( mn==1 && zeromn>=1 && page_st.nIncline>=MAX_INCLINE )
   inc = 0;
 
 if( zeromn && zerall>MAX(all/3,2) && num_extr==0 && inc>max_incline )

@@ -122,7 +122,6 @@
 /****** Global Variables: *************/
 extern uchar fax1x2;
 extern char db_pass;
-extern int16_t line_number;
 /***** Common variables and functions **********/
 /***** State shared by abris.cpp and abrtools.cpp **********/
 // Abrises (side profiles) of the cell being analysed and their extrema:

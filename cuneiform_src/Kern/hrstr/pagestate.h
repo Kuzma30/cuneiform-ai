@@ -1,0 +1,22 @@
+#ifndef __PAGESTATE_H
+#define __PAGESTATE_H
+
+#include "struct.h"
+
+#define MAX_LINE_COUNT 5000
+
+// What RSTR keeps about the page being recognized (rcm.cpp).
+struct PageState
+{
+    int16_t line_number;                // number of the current line
+    int32_t num_of_lines;               // lines stored in page_lines
+    STRLN page_lines[MAX_LINE_COUNT];
+    int16_t current_fragment;           // set in RSTR_SetOptions
+    int16_t nIncline;                   // page incline (2048 scale)
+    uint16_t actual_resolution = 300;   // set in RSTR_SetOptions
+    int32_t Flag_Courier = FALSE;
+};
+
+extern PageState page_st;
+
+#endif

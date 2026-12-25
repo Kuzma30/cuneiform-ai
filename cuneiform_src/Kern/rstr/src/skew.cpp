@@ -66,13 +66,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "struct.h"
 #include "func.h"
+#include "pagestate.h"
 
 struct pairs {int16_t x,y; char f;};
 typedef struct pairs pairs;
 
-extern int16_t nIncline;
 extern int16_t page_nIncline;
-extern int16_t line_number;
 extern uchar fax1x2;
 
 static int16_t row,row_prev;
@@ -107,23 +106,23 @@ int16_t skew_corr(CSTR_line ln, int16_t pool_src)
   skew_pool_n=skew_pool_refill2(ln,skew_pool);
 
  if (skew_pool_n <=1)
-	 return nIncline;
+	 return page_st.nIncline;
 
- nIncline=incl_init(skew_pool_n,skew_pool);
+ page_st.nIncline=incl_init(skew_pool_n,skew_pool);
 
  total_skew();
- inclini=nIncline;
- l=skew_stat(nIncline,ln,skew_pool_n,skew_pool);
+ inclini=page_st.nIncline;
+ l=skew_stat(page_st.nIncline,ln,skew_pool_n,skew_pool);
  if (l==0)
-	 return nIncline;
- while ((l1=skew_stat((int16_t)(nIncline-1),ln,skew_pool_n,skew_pool))>l)
-  { nIncline--; l=l1;}
- if (nIncline==inclini)
-  while ((l1=skew_stat((int16_t)(nIncline+1),ln,skew_pool_n,skew_pool))>l)
-   { nIncline++; l=l1;}
+	 return page_st.nIncline;
+ while ((l1=skew_stat((int16_t)(page_st.nIncline-1),ln,skew_pool_n,skew_pool))>l)
+  { page_st.nIncline--; l=l1;}
+ if (page_st.nIncline==inclini)
+  while ((l1=skew_stat((int16_t)(page_st.nIncline+1),ln,skew_pool_n,skew_pool))>l)
+   { page_st.nIncline++; l=l1;}
  total_skew();
 
- return nIncline;
+ return page_st.nIncline;
 }
 
 static int16_t skew_pool_fill(CSTR_line ln,pairs *pool)
@@ -227,7 +226,7 @@ static int16_t incl_init(int16_t n,pairs *pool)
   }
  w=(n*((sx2+128)/256)-((sx+8)/16)*((sx+8)/16));
  if (w<=0)
-  {relab=0; return nIncline;}
+  {relab=0; return page_st.nIncline;}
  dd=8*(n*sxy-sx*sy);
  incl=(int16_t)((dd+((dd>0)?w/2:-w/2))/w);
  shift=(int16_t)((((sx2+128)/256)*sy-((sxy+8)/16)*((sx+8)/16)+w/2)/w);
@@ -286,7 +285,7 @@ static int16_t incl_init(int16_t n,pairs *pool)
    relab=0;
   }
  else
-  {incl=nIncline; relab=0;}
+  {incl=page_st.nIncline; relab=0;}
  return incl;
  }
 
@@ -318,22 +317,22 @@ static void total_skew()
  int16_t totincl;
 
  if (relab) return;
- if (line_number>1 && abs(row-row_prev)<=DPREVL)
+ if (page_st.line_number>1 && abs(row-row_prev)<=DPREVL)
   totincl=incline_prev;
  else totincl=page_nIncline;
- if (abs(nIncline-totincl)>((fax1x2)?DINCLF:DINCL))
-  nIncline=totincl;
+ if (abs(page_st.nIncline-totincl)>((fax1x2)?DINCLF:DINCL))
+  page_st.nIncline=totincl;
  }
 
 void skew_end()
  {
 
  row_prev=row;
- incline_prev=nIncline;
+ incline_prev=page_st.nIncline;
  }
 
 void ideal_rc(cell *c)
  {
- c->row=c->r_row-(int16_t)((int32_t)nIncline*c->r_col/2048);
- c->col=c->r_col+(int16_t)((int32_t)nIncline*c->r_row/2048);
+ c->row=c->r_row-(int16_t)((int32_t)page_st.nIncline*c->r_col/2048);
+ c->col=c->r_col+(int16_t)((int32_t)page_st.nIncline*c->r_row/2048);
  }

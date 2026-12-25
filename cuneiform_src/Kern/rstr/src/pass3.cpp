@@ -93,6 +93,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 #include "linestate.h"
 #include "rstrmem.h"
+#include "pagestate.h"
 
 static void accept_Cell(cell *ce,CSTR_rast_attr*co, CCOM_comp *cmp, Bool sca);
 
@@ -105,13 +106,10 @@ void final_descriminate(cell *b, cell *e);
 // EVN.DLL
 extern uchar*   EVNMakeLine( RecRaster   *rRaster,int32_t parm);
 // RCM.C
-extern  STRLN   page_lines[];
-extern  int32_t   num_of_lines;
 extern Bool32 trees_load(void);
 [[noreturn]] extern void ErrorExit(int Code);
 extern Bool32 trees_load_fict(void);
 extern puchar string_curr;
-extern int16_t nIncline;
 // PASSe.C functions
 extern void   set_spell_solid(void);
 extern uchar   english_word_recognize(void);
@@ -121,8 +119,6 @@ extern void   russian_english_context(void);
 void    correct_let_tables(void);
 Bool    is_russian_language(uchar lang);
 
-extern int32_t Flag_Courier;
-extern int16_t line_number;
 extern FILE *dbg_f;
 extern uchar prop_in_trouble;
 extern Bool bCancelled;
@@ -209,7 +205,7 @@ attrlin.l_col=0;
 attrlin.l_row=0;
 attrlin.l_wid=0;
 attrlin.l_hei=0;
-attrlin.incline             =nIncline;
+attrlin.incline             =page_st.nIncline;
 attrlin.language                =language;
 attrlin.erection                =erection_inc;
 if( language==PUMA_LANG_RUSSIAN && multy_language )
@@ -258,7 +254,7 @@ void cell2txt(char *buf)
 {
 char s[2]={'\0','\0'};
 cell    *c;
-sprintf(buf,"line number stop %d ", line_number);
+sprintf(buf,"line number stop %d ", page_st.line_number);
 for(c=cell_f()->next;c!=cell_l();c=c->next)
     {
     s[0]=c->vers[0].let;
@@ -370,7 +366,7 @@ void pass3(CSTR_line ln,CSTR_line lout)
             lbs.bs_got=0;
             if( language==PUMA_LANG_RUSSIAN && multy_language )
                 {
-                lneout = CSTR_GetLineHandle(line_number, CSTR_LINVERS_ENGOUT);
+                lneout = CSTR_GetLineHandle(page_st.line_number, CSTR_LINVERS_ENGOUT);
                 if( lneout )
                     CSTR_PackLine(lneout);
                 }
@@ -388,13 +384,13 @@ void pass3(CSTR_line ln,CSTR_line lout)
             if( pass2 )
                 {
                 lnout = lout;
-                lne = CSTR_NewLine(line_number, CSTR_LINVERS_ENG, -1);
+                lne = CSTR_NewLine(page_st.line_number, CSTR_LINVERS_ENG, -1);
                 if( !lne )
                     {
                     ErrorExit(RSTR_ERR_CSTR);
                     return ;
                     }
-                lneout = CSTR_NewLine(line_number, CSTR_LINVERS_ENGOUT, -1);
+                lneout = CSTR_NewLine(page_st.line_number, CSTR_LINVERS_ENGOUT, -1);
                 if( !lneout )
                     {
                     ErrorExit(RSTR_ERR_CSTR);
@@ -438,10 +434,10 @@ for (Step=0; Step<pass2+1; Step++ )
 //		- отсечение альтернатив по базовым линиям. Проверка корректности.
         if( cur_line.readyBL && !cur_line.scale )
             {
-            int16_t old_nIncline=nIncline, bado, badn;
+            int16_t old_nIncline=page_st.nIncline, bado, badn;
             lin_str=!Step?ln:lne;
             p2_setBasLines(lin_str);
-            if( old_nIncline!=nIncline )
+            if( old_nIncline!=page_st.nIncline )
             {
                 clear_cells();
                 letters_ini(lin_str,1 );
@@ -577,7 +573,7 @@ ready_BL:;
             {
             if(  cur_line.scale )
                 {
-                lnsave = CSTR_NewLine(line_number, CSTR_LINVERS_SAVE, -1);
+                lnsave = CSTR_NewLine(page_st.line_number, CSTR_LINVERS_SAVE, -1);
                 if( !lnsave )
                     {
                     ErrorExit(RSTR_ERR_CSTR);
@@ -1088,7 +1084,7 @@ if( p2_active )  // p2_active ?
         {
         russian_english_context();
 
-        lneout = CSTR_GetLineHandle(line_number, CSTR_LINVERS_ENGOUT);
+        lneout = CSTR_GetLineHandle(page_st.line_number, CSTR_LINVERS_ENGOUT);
         if( lneout )
             CSTR_ClearLine(lneout,(int16_t)(-16000+1),(int16_t)(0x7fff-1));
         }
@@ -1105,7 +1101,7 @@ else
 
     if( language==PUMA_LANG_RUSSIAN && multy_language )
         {
-        lneout = CSTR_GetLineHandle(line_number, CSTR_LINVERS_ENGOUT);
+        lneout = CSTR_GetLineHandle(page_st.line_number, CSTR_LINVERS_ENGOUT);
         if( lneout )
             CSTR_PackLine(lneout);
         }
@@ -1133,7 +1129,7 @@ end:
 skew_end();
 
 // проверка моноширинности
-if( p2_active && Flag_Courier )
+if( p2_active && page_st.Flag_Courier )
     courier_let(lout);
 if( p2_active )
     {
@@ -1271,10 +1267,10 @@ void save_rest_incline(int16_t mode)
 static int16_t sIncline;
 cell *c,*e;
 if( !mode )
-  sIncline = nIncline;  // save
+  sIncline = page_st.nIncline;  // save
 else
   {
-  nIncline = sIncline;  // restore
+  page_st.nIncline = sIncline;  // restore
   for(c=cell_f()->next, e=cell_l();c!=e; c=c->next )
     ideal_rc(c);
   }
@@ -1354,14 +1350,14 @@ static void pass_start()
  c->clu_attr = 0;
  c->nClust=0;
 
- page_nIncline=nIncline;
+ page_nIncline=page_st.nIncline;
  }
 
 #define PROPMAX   25
-void DeskewCell(cell *c, CCOM_comp *cmp, int16_t nIncline, int16_t shift)
+void DeskewCell(cell *c, CCOM_comp *cmp, int16_t incline, int16_t shift)
 {
-c->row=cmp->upper-(int16_t)((int32_t)nIncline*cmp->left/2048);
-c->col=cmp->left+(int16_t)((int32_t)nIncline*cmp->upper/2048);
+c->row=cmp->upper-(int16_t)((int32_t)incline*cmp->left/2048);
+c->col=cmp->left+(int16_t)((int32_t)incline*cmp->upper/2048);
 if( shift )
     {
     c->row>>=shift;
@@ -1415,7 +1411,7 @@ rmem.kit_curr += 2;
  c->reasno=0;
  c->cpos=c->keg=c->font=0;
  c->bas_acc=0;
- DeskewCell(c,cmp,nIncline,shift);
+ DeskewCell(c,cmp,page_st.nIncline,shift);
  set_bad_cell(c);
  if (cmp->type == ch_great)
          c->env=0;
@@ -1496,13 +1492,13 @@ void letters_ini(CSTR_line lin, Bool enable_scaling)
         {
         if( cmp->h*10<cmp->w )
             {
-            page_lines[num_of_lines].beg.y=cmp->upper+cmp->h/2;
-            page_lines[num_of_lines].beg.x=cmp->left;
-            page_lines[num_of_lines].end.y=cmp->upper+cmp->h/2;
-            page_lines[num_of_lines].end.x=cmp->left+cmp->w;
-            page_lines[num_of_lines].type=HOR_LN;
-            page_lines[num_of_lines].width=(uchar)cmp->h;
-            num_of_lines++;
+            page_st.page_lines[page_st.num_of_lines].beg.y=cmp->upper+cmp->h/2;
+            page_st.page_lines[page_st.num_of_lines].beg.x=cmp->left;
+            page_st.page_lines[page_st.num_of_lines].end.y=cmp->upper+cmp->h/2;
+            page_st.page_lines[page_st.num_of_lines].end.x=cmp->left+cmp->w;
+            page_st.page_lines[page_st.num_of_lines].type=HOR_LN;
+            page_st.page_lines[page_st.num_of_lines].width=(uchar)cmp->h;
+            page_st.num_of_lines++;
             curr=CSTR_DelRaster(curr);
             curr=CSTR_GetPrevRaster(curr,255);
             continue;
@@ -2347,7 +2343,7 @@ attrlin.Nbt=lbs.Nbt;
 attrlin.bsm=lbs.bbsm;
 attrlin.Ps =lbs.Ps;
 attrlin.Psf=lbs.Psf;
-attrlin.incline             =nIncline;
+attrlin.incline             =page_st.nIncline;
 attrlin.language                =language;
 attrlin.erection                =erection_inc;
 if( language==PUMA_LANG_RUSSIAN && multy_language )
@@ -2370,7 +2366,6 @@ return;
 
 void accept_cell(cell *c,c_comp *cmp)
  {
- extern int16_t nIncline;
 
  c->env=cmp;
  c->h=cmp->h;
@@ -2379,8 +2374,8 @@ void accept_cell(cell *c,c_comp *cmp)
  c->r_col=cmp->left;
  c->reasno=cmp->reasno;
  c->cpos=c->keg=c->font=0;
- c->row=cmp->upper-(int16_t)((int32_t)nIncline*cmp->left/2048);
- c->col=cmp->left+(int16_t)((int32_t)nIncline*cmp->upper/2048);
+ c->row=cmp->upper-(int16_t)((int32_t)page_st.nIncline*cmp->left/2048);
+ c->col=cmp->left+(int16_t)((int32_t)page_st.nIncline*cmp->upper/2048);
  if ((c->nvers=cmp->nvers)>0)
   {
   memcpy(c->vers,(pchar)cmp+cmp->records,c->nvers*sizeof(version));
@@ -2572,20 +2567,20 @@ cell *c,*b=cell_f()->next, *e=cell_l();
 int32_t i,dy,dx;
 int16_t up, uploc;
 
-for(i=0;i<num_of_lines;i++)
+for(i=0;i<page_st.num_of_lines;i++)
     {
-    up=MIN(page_lines[i].beg.y, page_lines[i].end.y) - page_lines[i].width/2;
+    up=MIN(page_st.page_lines[i].beg.y, page_st.page_lines[i].end.y) - page_st.page_lines[i].width/2;
     if( abs(up-lbs.maxrow)<10 )
         {
         for(c=b;c!=e;c=c->next)
             {
-            dx=page_lines[i].end.x-page_lines[i].beg.x;
-            dy=page_lines[i].end.y-page_lines[i].beg.y;
-            if( c->r_col>=page_lines[i].beg.x &&
-                c->r_col+c->w<=page_lines[i].end.x )
+            dx=page_st.page_lines[i].end.x-page_st.page_lines[i].beg.x;
+            dy=page_st.page_lines[i].end.y-page_st.page_lines[i].beg.y;
+            if( c->r_col>=page_st.page_lines[i].beg.x &&
+                c->r_col+c->w<=page_st.page_lines[i].end.x )
                 {
-                uploc = ((c->r_col-page_lines[i].beg.x)*dy)/dx+
-                        page_lines[i].beg.y;
+                uploc = ((c->r_col-page_st.page_lines[i].beg.x)*dy)/dx+
+                        page_st.page_lines[i].beg.y;
                 if( abs(uploc-c->r_row-c->h)<5 )
                     c->flg_new |= c_fn_under;
                 }

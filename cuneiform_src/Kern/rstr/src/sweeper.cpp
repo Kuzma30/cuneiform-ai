@@ -70,8 +70,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ligas.h"
 #include "lang.h"
 #include "linestate.h"
+#include "pagestate.h"
 
-extern uint16_t actual_resolution;
 extern int16_t idshv;
 
 static int16_t nx;
@@ -80,8 +80,8 @@ static uchar scsweep[512];
 
 #define ROK       50
 #define NBOXMAX   4096
-#define BXSZ      ((int16_t)((64*(int32_t)actual_resolution)/300))
-#define SMALL     ((8*actual_resolution)/300)
+#define BXSZ      ((int16_t)((64*(int32_t)page_st.actual_resolution)/300))
+#define SMALL     ((8*page_st.actual_resolution)/300)
 #define BNDBX     32
 #define BND1BX    16
 
@@ -95,7 +95,6 @@ static Bool badglue(cell **,int16_t);
 #define GARBLETMAX  3
 #define DEFBASE    10
 
-extern int16_t nIncline;
 extern int16_t page_nIncline;
 
 int16_t delgarb()
@@ -104,7 +103,7 @@ int16_t s,t,b3,ps,max;
 cell *c,*c1,*c2;
 B_LINES bl;
 
-if (abs(nIncline-page_nIncline)>BIGANGLE)
+if (abs(page_st.nIncline-page_nIncline)>BIGANGLE)
     {
     for (s=t=0,c=cell_f()->nextl; c->next!=NULL; c=c->nextl,s++)
         {

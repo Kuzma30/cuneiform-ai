@@ -12,7 +12,7 @@ declarator goes away whole.  Each .cpp that ends up using OBJ gets
 """
 import argparse, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ctext import blank, split_top
+from ctext import blank, split_top, strip_comments
 
 def rd(p): return open(p, 'rb').read().decode('latin-1')
 def wr(p, t):
@@ -60,7 +60,8 @@ NOT_TYPES = {'return', 'case', 'else', 'sizeof', 'goto', 'throw', 'delete', 'new
 
 
 def rename(t, mp, obj, path, log):
-    b = blank(t)
+    b = strip_comments(t)   # macro bodies count, comments and strings do not
+    b = re.sub(r'(?m)^([ \t]*#[ \t]*include\b)[^\n]*', lambda m: m.group(1) + ' ' * (len(m.group(0)) - len(m.group(1))), b)
     rx = re.compile(r'(?<![\w.$])(' + '|'.join(map(re.escape, mp)) + r')\b(?!\s*\()')
     out = []; pos = 0; n = 0
     for m in rx.finditer(b):
@@ -74,17 +75,36 @@ def rename(t, mp, obj, path, log):
     out.append(t[pos:])
     return ''.join(out), n
 
+BUILTIN = {'void', 'char', 'short', 'int', 'long', 'float', 'double', 'bool', 'signed', 'unsigned', 'const', 'auto'}
+_typedefs = None
+
+
+def known_types():
+    """Typedef and struct names of the project headers (cached)."""
+    global _typedefs
+    if _typedefs is None:
+        import glob
+        _typedefs = set(BUILTIN)
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'cuneiform_src')
+        for h in glob.glob(os.path.join(root, '**', '*.h'), recursive=True):
+            s = blank(open(h, 'rb').read().decode('latin-1'))
+            _typedefs.update(re.findall(r'\btypedef\b[^;]*?\b(\w+)\s*(?:\[[^\]]*\]\s*)*;', s))
+            _typedefs.update(re.findall(r'\b(?:struct|class|union|enum)\s+(\w+)', s))
+    return _typedefs
+
+
 def is_declarator(b, pos):
-    """True when the name at pos follows a type: 'int x', 'T *x', 'T &x'."""
+    """True when the name at pos is declared here: 'T x', or 'T *x' / 'T &x'
+    with T a known type (a product or a bit-and looks the same otherwise)."""
     before = b[max(0, pos - 120):pos]
     m = re.search(r'([A-Za-z_]\w*)(\s*[*&]+\s*|\s+)$', before)
     if not m or m.group(1) in NOT_TYPES:
         return False
-    if m.group(2).strip():
-        # 'a * x' could be a product: a type only when the word before
-        # it is not preceded by an operand-ending token
-        prev = before[:m.start()].rstrip()
-        return not prev or prev[-1] in '(,;{}' or re.search(r'\b(const|struct|unsigned|signed|static|extern)$', prev) is not None
+    op = m.group(2).strip()
+    if '&&' in op:
+        return False
+    if op:
+        return m.group(1) in known_types() or m.group(1).endswith('_t')
     return True
 
 

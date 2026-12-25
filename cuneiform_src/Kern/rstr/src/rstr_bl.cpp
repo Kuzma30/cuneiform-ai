@@ -69,12 +69,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 #include "bal.h"
+#include "pagestate.h"
 
 extern uchar fax1x2;
 extern uchar language;
 extern uchar multy_language;
 
-extern uint16_t actual_resolution;
 extern uchar  spec_camera;
 extern uchar  no_linpen;
 extern int16_t  prop_l_delta, prop_r_delta;
@@ -736,9 +736,9 @@ static void SetRstrGlobals(BAL_RSTR_GLOBALS  *rstrGlob)
 int16_t rast_is_BOX_solid (CSTR_rast B1,int16_t scale);
 
 	rstrGlob->language = language;
-	rstrGlob->line_number = line_number;
+	rstrGlob->line_number = page_st.line_number;
 	rstrGlob->fax1x2 =fax1x2;
-	rstrGlob->actual_resolution = actual_resolution;
+	rstrGlob->actual_resolution = page_st.actual_resolution;
     rstrGlob->fEdCode   = fEdCode ; // ASCII
     rstrGlob->line_BL   = cur_line.BL;
     rstrGlob->spec_camera = spec_camera;
@@ -793,7 +793,7 @@ static void GetBalGlobals(BAL_INOUT_GLOBALS  *balGlob)
 	lbs.Ps  = balGlob->Ps  ;
 	lbs.Psf = balGlob->Psf ;
 
-	nIncline = (int16_t)balGlob->nIncline;
+	page_st.nIncline = (int16_t)balGlob->nIncline;
 }
 /////////////////////
 static void SetBalGlobals(BAL_INOUT_GLOBALS  *balGlob)
@@ -828,7 +828,7 @@ static void SetBalGlobals(BAL_INOUT_GLOBALS  *balGlob)
 	balGlob->Ps  = lbs.Ps;
 	balGlob->Psf = lbs.Psf;
 
-	balGlob->nIncline = nIncline;
+	balGlob->nIncline = page_st.nIncline;
 }
 //////////////////////
 static CSTR_head *llRaw=(CSTR_head *)NULL;
@@ -950,7 +950,7 @@ void basedraft(CSTR_line ln)
 
    for( i=0; i < 5;i++)
    {
-    line_bal = CSTR_NewLine(line_number, CSTR_LINVERS_BAL + i*10, -1 );
+    line_bal = CSTR_NewLine(page_st.line_number, CSTR_LINVERS_BAL + i*10, -1 );
     if( line_bal )
 	  break;
    }
@@ -1094,7 +1094,7 @@ void basefin(CSTR_line ln)
 
    for( i=0; i < 5;i++)
    {
-	   line_bal = CSTR_NewLine(line_number, CSTR_LINVERS_BAL + i*10, -1 );
+	   line_bal = CSTR_NewLine(page_st.line_number, CSTR_LINVERS_BAL + i*10, -1 );
     if( line_bal )
 	  break;
    }
@@ -1145,7 +1145,7 @@ void linpos(CSTR_line ln)
 
    for( i=0; i < 5;i++)
    {
-    line_bal = CSTR_NewLine(line_number, CSTR_LINVERS_BAL + i*10, -1 );
+    line_bal = CSTR_NewLine(page_st.line_number, CSTR_LINVERS_BAL + i*10, -1 );
     if( line_bal )
 	  break;
    }

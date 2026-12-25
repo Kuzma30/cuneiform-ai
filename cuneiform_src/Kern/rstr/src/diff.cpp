@@ -75,11 +75,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include"linutil.h"
 
 #include "compat_defs.h"
+#include "pagestate.h"
 
 extern uchar fax1x2;
 extern int16_t pitchsize;
-extern int16_t current_fragment;
-extern int16_t line_number;
 extern uchar language;
 
 static B_LINES bl;
@@ -118,11 +117,11 @@ void criteries()
  {
  cell *c;
 
- if (!line_number || current_fragment!=curr_frag)
+ if (!page_st.line_number || page_st.current_fragment!=curr_frag)
   {
   dist_point_of_i_1=dist_point_of_i_2=dist_point_of_i_3=
   dist_point_of_i_b=0;
-  curr_frag=current_fragment;
+  curr_frag=page_st.current_fragment;
   }
 
  c=cell_f();

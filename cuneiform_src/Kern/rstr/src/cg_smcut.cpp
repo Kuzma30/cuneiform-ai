@@ -63,6 +63,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "cut_glue.h"
 #include "dmconst.h"
 #include "linutil.h"
+#include "pagestate.h"
 
 
 //общие параметры склейки
@@ -1086,7 +1087,7 @@ static void spec_pairs()
 				 !is_russian_turkish_conflict(let) &&	// 21.05.2002 E.P.
 				 (letp==(uchar)'£' || letp==(uchar)'Г'))	// г√
                {
-                m_row=cgs.my_bases.bm+(int16_t)((int32_t)nIncline*(r->left+cut->x)/2048);
+                m_row=cgs.my_bases.bm+(int16_t)((int32_t)page_st.nIncline*(r->left+cut->x)/2048);
                 x0=right_bound(r,0,cut->x,(int16_t)(m_row-r->top+1),(int16_t)(r->h-1));
                }
               else
@@ -1094,7 +1095,7 @@ static void spec_pairs()
 					!is_russian_baltic_conflict(let) && // 17.07.2001 E.P.
 				    (letp==(uchar)'ѓ' || letp==(uchar)'П'))
                   {
-                   m_row=cgs.my_bases.bm+(int16_t)((int32_t)nIncline*(r->left+cut->x)/2048);
+                   m_row=cgs.my_bases.bm+(int16_t)((int32_t)page_st.nIncline*(r->left+cut->x)/2048);
                    x0=right_bound(r,0,cut->x,0,(int16_t)(m_row-r->top));
                   }
                  else

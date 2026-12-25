@@ -97,7 +97,6 @@ struct statist             // structure for statistics
 
 
 extern uchar fax1x2;
-extern int16_t line_number;
 
 int16_t    n_peak[NFUNC];
 puchar  peak_vect[NFUNC];

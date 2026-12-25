@@ -76,6 +76,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "lang_def.h"
 #include "tm_int.h"
 #include "linutil.h"
+#include "pagestate.h"
 
 void   make_all_cuts( void);
 void   make_all_glues(void);
@@ -209,7 +210,6 @@ void  trade_marks( void )
 }/*trade_marks*/
 
 
-extern int16_t nIncline;
 int16_t is_square(cell *a)
 {
  lnhead *Lp1, *Lp2;
@@ -229,7 +229,7 @@ int16_t is_square(cell *a)
     )
    flsq = 0;
  wrkl = cellh;
- addinc = (wrkl * nIncline) / 2048;
+ addinc = (wrkl * page_st.nIncline) / 2048;
  addinc8 = 8*addinc;
  cellwa8 = cellw + addinc8;
  cellha8 = cellh + addinc8;

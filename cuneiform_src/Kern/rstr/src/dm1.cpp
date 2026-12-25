@@ -120,7 +120,6 @@ extern uchar language;
 static int16_t  dust_monus;
 static uchar dust_mon_flag;
 
-extern int16_t line_number;
 extern FILE *dbg_f;
 static void corr_cut();
 static c_comp * env_to_show;

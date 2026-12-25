@@ -56,6 +56,7 @@
 
 #include "compat_defs.h"
 #include "context.h"
+#include "pagestate.h"
 static int16_t find_dig_chr_var ();
 static void make_dig_chr_chain ();
 static void up_substr ( const char *substr );
@@ -661,7 +662,7 @@ void complex_word() {
 	if (roma_num())
 		return;
 #ifdef COMPLEX_PROT
-	printf("%3d  ",line_number+1);
+	printf("%3d  ",page_st.line_number+1);
 	for (C=WB; C->prev != EB; C=C->next)
 	{
 		if ((C->flg & c_f_let) == 0) continue;

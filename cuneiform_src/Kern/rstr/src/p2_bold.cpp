@@ -88,7 +88,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "minmax.h"
 /////////////////
 void   clear_cells(void);
-extern int16_t  line_number;
 
 static int FindBounds(int *val,int size);
 static uchar SetBoldByTable(int nThick, int midThick,

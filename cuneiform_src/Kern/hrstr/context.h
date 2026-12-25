@@ -65,7 +65,6 @@
 
 /****** Global Variables: *************/
 extern uchar language;
-extern int16_t line_number;
 
 /******* Context Internal Type Definitions: **********/
 typedef cell * pCell;

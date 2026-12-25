@@ -71,6 +71,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "compat_defs.h"
 #include "rstrmem.h"
+#include "pagestate.h"
 
 extern uchar language;
 
@@ -381,7 +382,7 @@ static Bool is_slash(cell *c)
  int16_t    ginc=erect_get_local();
  if( c->stick_inc==NO_INCLINE || c->stick_inc==0 )
     stick_center_study(c,NULL,1);
-if( nIncline<256 && c->stick_inc>700 && (c->flg&c_f_solid))
+if( page_st.nIncline<256 && c->stick_inc>700 && (c->flg&c_f_solid))
     return TRUE;
 if( c->stick_inc!=NO_INCLINE && ginc<400 && ginc*2<c->stick_inc )
     return TRUE;

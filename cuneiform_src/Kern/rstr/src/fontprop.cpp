@@ -70,11 +70,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 #include "linestate.h"
 #include "rstrmem.h"
+#include "pagestate.h"
 
 extern uchar p2_active;
-extern int16_t  nIncline;
 extern int16_t  page_nIncline;
-extern uint16_t actual_resolution;
 extern uchar fax1x2;
 
 #define WORDMAX  100
@@ -498,11 +497,10 @@ static int16_t kegl_prevstr=0; // =0 Nick 04.01.2002
 
 void checkpitch()
  {
- extern int16_t line_number;
  B_LINES bl;
 
  get_b_lines(NULL,&bl);
- if (!line_number || bl.b3<base_prevstr || bl.b3-base_prevstr>20*bl.ps ||
+ if (!page_st.line_number || bl.b3<base_prevstr || bl.b3-base_prevstr>20*bl.ps ||
      bl.b3-base_prevstr>5*bl.ps && abs(kegl_prevstr-bl.ps)>1)
   total_pitch=0;  //  =0 Nick 04.01.2002  was = -1
 
@@ -1038,12 +1036,10 @@ void font_str()
 static void underline()
  {
 //	return;
-extern STRLN page_lines[];
-extern int32_t num_of_lines;
 
- int16_t nl=(int16_t)num_of_lines;
+ int16_t nl=(int16_t)page_st.num_of_lines;
 
- STRLN *lines=page_lines;
+ STRLN *lines=page_st.page_lines;
  int16_t i,bx,by,ex,ey,x;
  B_LINES bl;
  cell *c,*cf,*cl;
@@ -1058,8 +1054,8 @@ extern int32_t num_of_lines;
   by=lines[i].beg.y>>cur_line.scale;
   ex=lines[i].end.x>>cur_line.scale;
   ey=lines[i].end.y>>cur_line.scale;
-  by-=(int16_t)((int32_t)nIncline*bx/2048);
-  ey-=(int16_t)((int32_t)nIncline*ex/2048);
+  by-=(int16_t)((int32_t)page_st.nIncline*bx/2048);
+  ey-=(int16_t)((int32_t)page_st.nIncline*ex/2048);
   if (MIN(by,ey)<bl.b3 || MAX(by,ey)>bl.b3+bl.ps/2 ||
       cf->r_col-bl.ps>bx || cl->r_col+cl->w+bl.ps<ex)
     continue;

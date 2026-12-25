@@ -159,20 +159,17 @@ uchar convert_eng_liga(uchar c);
 #include "linestate.h"
 #include "rstrmem.h"
 #include "compwork.h"
+#include "pagestate.h"
 
 static Bool32 enable_pass2 = TRUE;
 static Bool32 stop_user = FALSE;
 uchar valid_word_number = 0;
 CompWork cwork;
+PageState page_st;
 int16_t text_findstat(char * w);
 uchar db_pass;
 uchar string[8192];  /* seen as "union Work string" through cuthdr.h */
-int32_t Flag_Courier = FALSE;
 uchar double_fax; // setup in RSTR_SetOptions
-uint16_t actual_resolution = 300; // setup in RSTR_SetOptions
-#define MAX_LINE_COUNT 5000
-STRLN page_lines[MAX_LINE_COUNT];
-int32_t num_of_lines;
 uchar decode_ASCII_to_[256][4] = {
 /*       0      1      2      3      4      5      6      7      8      9      a      b      c      d      e      f  */
 /* 0*/"\x00", "\x01", "\x02", "\x03", "\x04", "\x05", "\x06", "\x07", "\x08",
@@ -393,9 +390,6 @@ void correct_letters_pidx_table(void);
 
 //=============== Global data ==============
 
-int16_t nIncline; // setup in RcmSetup
-int16_t current_fragment; // setup in RSTR_SetOptions
-int16_t line_number;
 Bool pass4_in;
 //uchar language; // setup in RSTR_SetOptions
 
@@ -504,7 +498,7 @@ RSTR_FUNC(Bool32) RSTRInit(void)
 {
 	local_ret_error_code=0;
 	wLowRC = RSTR_ERR_NO;
-	line_number=0;
+	page_st.line_number=0;
 	rmem.cells = ZeroedStorage(CellsPageStorage, 10*65536+3*R_S);
 	rmem.cells_end = rmem.cells + 65536*4;
 	// after the cells: two cut-points buffers of 64K (the first is not
@@ -516,8 +510,8 @@ RSTR_FUNC(Bool32) RSTRInit(void)
 	rmem.kit_start = ZeroedStorage(KitStorage, kit_size);
 	rmem.kit_curr = rmem.kit_start;
 	rmem.kit_end = rmem.kit_start + kit_size;
-	num_of_lines=0;
-	Flag_Courier=FALSE;
+	page_st.num_of_lines=0;
+	page_st.Flag_Courier=FALSE;
 	memory_length=MEMORY;
 	memory_pool = ZeroedStorage(MemoryPoolStorage, memory_length);
 	memory_pool_end = (puchar)(memory_pool + memory_length);
@@ -579,7 +573,7 @@ RSTR_FUNC(Bool32) RSTRNewPage(int32_t resolutiony, CPAGE_page myPage )
 	rstr_close_cont();
 #endif
 #endif
-	line_number=0;
+	page_st.line_number=0;
 	local_ret_error_code=0;
 	no_linpen=0;
 	pass4_in = FALSE;
@@ -587,10 +581,10 @@ RSTR_FUNC(Bool32) RSTRNewPage(int32_t resolutiony, CPAGE_page myPage )
 	nResolutionY=resolutiony;
 	rmem.kit_curr= rmem.kit_start;
 	rmem.kit_end = rmem.kit_curr + kit_size;
-	num_of_lines=0;
+	page_st.num_of_lines=0;
 	prop_init();
 	erect_init_global_tab();
-	Flag_Courier=FALSE;
+	page_st.Flag_Courier=FALSE;
 #ifdef _USE_FON_
 #ifndef _FON_CLU_MEMORY_
 	if( !rstr_open_cont() )
@@ -614,7 +608,7 @@ RSTR_FUNC(Bool32) RSTRNewPage(int32_t resolutiony, CPAGE_page myPage )
 		return TRUE;
 		while(hline)
 		{
-			if(num_of_lines>=MAX_LINE_COUNT) // Anton 29.05.2001
+			if(page_st.num_of_lines>=MAX_LINE_COUNT) // Anton 29.05.2001
 			break;
 			cpdata=CLINE_GetLineData(hline);
 			if(!cpdata)
@@ -630,13 +624,13 @@ RSTR_FUNC(Bool32) RSTRNewPage(int32_t resolutiony, CPAGE_page myPage )
 								abs(cpdata->Line.Beg_Y-cpdata->Line.End_Y)) &&
 						(cpdata->Dir==LD_Horiz) )
 				{
-					page_lines[num_of_lines].beg.y=(int16_t)(cpdata->Line.Beg_Y);
-					page_lines[num_of_lines].beg.x=(int16_t)(cpdata->Line.Beg_X);
-					page_lines[num_of_lines].end.y=(int16_t)(cpdata->Line.End_Y);
-					page_lines[num_of_lines].end.x=(int16_t)(cpdata->Line.End_X);
-					page_lines[num_of_lines].type=HOR_LN;
-					page_lines[num_of_lines].width=cpdata->Line.Wid10/10;
-					num_of_lines++;
+					page_st.page_lines[page_st.num_of_lines].beg.y=(int16_t)(cpdata->Line.Beg_Y);
+					page_st.page_lines[page_st.num_of_lines].beg.x=(int16_t)(cpdata->Line.Beg_X);
+					page_st.page_lines[page_st.num_of_lines].end.y=(int16_t)(cpdata->Line.End_Y);
+					page_st.page_lines[page_st.num_of_lines].end.x=(int16_t)(cpdata->Line.End_X);
+					page_st.page_lines[page_st.num_of_lines].type=HOR_LN;
+					page_st.page_lines[page_st.num_of_lines].width=cpdata->Line.Wid10/10;
+					page_st.num_of_lines++;
 				}
 				hline=CLINE_GetNextLine(hline);
 			}
@@ -697,10 +691,10 @@ RSTR_FUNC(Bool32) RSTRNewPage(int32_t resolutiony, CPAGE_page myPage )
 
 static Bool rcm_find(int16_t Ax, int16_t Ay, int16_t Bx, int16_t By) {
 	int16_t i;
-	for (i = 0; i < num_of_lines; i++) {
-		if ((page_lines[i].type & UNDRLN) && page_lines[i].beg.x == Ax
-				&& page_lines[i].beg.y == Ay && page_lines[i].end.x == Bx
-				&& page_lines[i].end.y == By)
+	for (i = 0; i < page_st.num_of_lines; i++) {
+		if ((page_st.page_lines[i].type & UNDRLN) && page_st.page_lines[i].beg.x == Ax
+				&& page_st.page_lines[i].beg.y == Ay && page_st.page_lines[i].end.x == Bx
+				&& page_st.page_lines[i].end.y == By)
 			return TRUE;
 	}
 	return FALSE;
@@ -725,7 +719,7 @@ RSTR_FUNC(Bool32) RSTR_EndPage( CPAGE_page myPage )
 #endif
 #endif
 		enable_pass2=TRUE;
-		line_number=0;
+		page_st.line_number=0;
 		if( !p2_disable )
 		{
 #ifdef _USE_FON_
@@ -758,7 +752,7 @@ RSTR_FUNC(Bool32) RSTR_EndPage( CPAGE_page myPage )
 				return TRUE;
 			}
 			// Nick test Couruier font
-			Flag_Courier=TestFontCourier();
+			page_st.Flag_Courier=TestFontCourier();
 			TestFontProtocol();
 			{ // Nick & Oleg - test clusters LEO
 				int32_t TestFontClusters(void); // p2_cour.c
@@ -924,7 +918,7 @@ void save_to_ctb(CSTR_line lino, int32_t type) {
 				ver.lnAltCnt =uni.lnAltCnt;
 #ifdef _FON_CLU_MEMORY_
 				key = (int16_t)FONStoreRaster(&rast,ver.Alt[0].Code,
-						print_type,ver.Alt[0].Prob, flags,line_number,
+						print_type,ver.Alt[0].Prob, flags,page_st.line_number,
 						attr.keg,&rect, (uchar)lattr.tab_column/*, lattr.tab_number*/);
 #else
 				key=rstr_cont_store(&rast,ver.Alt[0].Code,
@@ -1003,7 +997,7 @@ RSTR_FUNC(void) RSTR_Save2CTB(CSTR_line lino,int32_t type, int16_t line_num)
 	if( attr.tab_number )
 	cur_line.tabcell= attr.tab_number;
 
-	line_number = line_num;
+	page_st.line_number = line_num;
 
 	save_to_ctb(lino, type);
 }
@@ -1225,7 +1219,7 @@ RSTR_FUNC(Bool32) RSTRRecognize(
 {
 	RSTRRecognizeMain(lin, lino);
 
-	RSTR_Save2CTB(lino, 0, line_number);
+	RSTR_Save2CTB(lino, 0, page_st.line_number);
 
 	RSTRRecognizePostMain(lin, lino);
 
@@ -1272,7 +1266,7 @@ RSTR_FUNC(Bool32) RSTRRecognizeMain(
 	}
 	if( lattr.Flags & CSTR_STR_CapDrop )
 	{
-		line_number++;
+		page_st.line_number++;
 		if( !p2_active )
 		if( !copy_cap_drop(lin, lino) )
 		{
@@ -1295,12 +1289,12 @@ RSTR_FUNC(Bool32) RSTRRecognizeMain(
 
 		cur_line.ResetAttributes();
 		enable_table_recog=FALSE;
-		line_number++;
+		page_st.line_number++;
 		erection_inc=0;
 		valid_word_number=0;
-		if( line_number==1 )
+		if( page_st.line_number==1 )
 		{
-			nIncline = page_nIncline;
+			page_st.nIncline = page_nIncline;
 		}
 		if( !spec_camera )
 		{
@@ -1344,7 +1338,7 @@ RSTR_FUNC(Bool32) RSTRRecognizeMain(
 				if( lattr.Flags & CSTR_STR_DigitalFuzzy )
 				lattr.Flags -= CSTR_STR_DigitalFuzzy;
 				CSTR_SetLineAttr (lin, &lattr);
-				line_number--;
+				page_st.line_number--;
 				cur_line.rerecog=TRUE;
 				goto start; // recognize
 			}
@@ -1551,9 +1545,9 @@ RSTR_FUNC(Bool32) RSTR_SetOptions (RSTR_Options *opt)
 	}
 	language = opt->language;
 	page_nIncline=(int16_t)opt->pageSkew2048;
-	actual_resolution=300;
-	nResolutionY=actual_resolution;
-	current_fragment=0;
+	page_st.actual_resolution=300;
+	nResolutionY=page_st.actual_resolution;
+	page_st.current_fragment=0;
 	fax1x2=0;
 	double_fax=fax1x2;
 	cur_line.ResetAttributes();
@@ -1697,7 +1691,7 @@ RSTR_FUNC(Bool32) RSTR_SetImportData (uint32_t dwType, const void * pData)
 		}
 
 		break;
-		CASE_DATA( RSTR_Word16_Resolution ,uint16_t,actual_resolution);
+		CASE_DATA( RSTR_Word16_Resolution ,uint16_t,page_st.actual_resolution);
 		CASE_DATA( RSTR_Word8_Fax1x2,uchar ,fax1x2);
 		CASE_DATA( RSTR_Word8_P2_disable,uchar ,p2_disable);
 		CASE_DATA( RSTR_Word8_Matrix,uchar ,matrix);

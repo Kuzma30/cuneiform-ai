@@ -78,7 +78,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 extern uchar multy_language;
 
 extern int16_t pitchsize ;
-extern int16_t nIncline  ;
 extern uchar fax1x2;	// MK NEW 05.01.1993
 /*......................................................................*/
 #ifdef	MKPRINT_ENABLE				// MK OTLADKA Variables

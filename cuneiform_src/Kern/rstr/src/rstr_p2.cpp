@@ -91,6 +91,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "minmax.h"
 #include "linestate.h"
 #include "rstrmem.h"
+#include "pagestate.h"
 
 //#include "p2.h"
 //#include "rstr_p2.h"
@@ -109,8 +110,6 @@ extern uchar decode_ASCII_to_[256][4];
 extern uchar CodePages[];
 extern uchar fon_alphabet_language[3][256];
 
-extern int16_t  line_number;
-extern int16_t  nIncline;   //
 ////////////
 
 static Bool32 p2_twin(uchar ch);
@@ -963,7 +962,7 @@ int32_t p2_setBasLines(CSTR_line lineIn)
  if( lineAttr.Flags & CSTR_STR_ReadyBL )
     {
     cur_line.readyBL=TRUE;
-	nIncline=(int16_t)lineAttr.incline; // Nick 30.10.2000
+	page_st.nIncline=(int16_t)lineAttr.incline; // Nick 30.10.2000
     if( lineAttr.tab_number )
         {
         for(minr=32000,rst=CSTR_GetNext(CSTR_GetFirstRaster(lineIn));rst;rst=CSTR_GetNext(rst))
@@ -971,7 +970,7 @@ int32_t p2_setBasLines(CSTR_line lineIn)
             CSTR_GetAttr(rst,&attr);
             if( attr.flg&(CSTR_f_let|CSTR_f_punct|CSTR_f_bad) )
                 {
-                row = attr.row-(int16_t)((int32_t)nIncline*attr.col/2048);
+                row = attr.row-(int16_t)((int32_t)page_st.nIncline*attr.col/2048);
                 if( minr>row )
                     minr=row;
                 }
@@ -1021,12 +1020,11 @@ int32_t p2_setBasLines(CSTR_line lineIn)
     lbs.bsdust_upper -= (MAX(2,(lbs.bbs3-lbs.bbs2)/7));
     lbs.bsdust_lower = lbs.bbs4 + lbs.minrow;
 
- nIncline=(int16_t)lineAttr.incline;
+ page_st.nIncline=(int16_t)lineAttr.incline;
 
  {
-  extern int16_t current_fragment;
 
-  current_fragment=(int16_t)lineAttr.fragment;
+  page_st.current_fragment=(int16_t)lineAttr.fragment;
 //  lineout_fragment();
  }
 return 0;
@@ -1063,12 +1061,12 @@ int32_t p2_GetP2Globals(P2GLOBALS *p2globals)
 	  p2globals->langUkr = langUkr;
 	  p2globals->langSer = langSer;
 
-	  p2globals->line_number = line_number;
+	  p2globals->line_number = page_st.line_number;
 	  p2globals->line_alphabet = cur_line.alphabet;
       p2globals->line_scale = cur_line.scale;
 	  p2globals->line_tabcell = cur_line.tabcell;
 
-	  p2globals->nIncline = nIncline;
+	  p2globals->nIncline = page_st.nIncline;
 
 	  p2globals->cuts_point_methode = cuts_point_methode;
       p2globals->langBul = langBul;  // Nick 13.09.2000
@@ -1084,12 +1082,12 @@ int32_t p2_SetP2Globals(P2GLOBALS *p2globals)
 	  langUkr = p2globals->langUkr;
 	  langSer = p2globals->langSer ;
 
-	  line_number = p2globals->line_number;
+	  page_st.line_number = p2globals->line_number;
 	  cur_line.alphabet = p2globals->line_alphabet;
       cur_line.scale = p2globals->line_scale;
       cur_line.tabcell = p2globals->line_tabcell;
 
-	  nIncline = p2globals->nIncline;
+	  page_st.nIncline = p2globals->nIncline;
 
 	  cuts_point_methode = p2globals->cuts_point_methode;
       langBul = p2globals->langBul;  // Nick 13.09.2000

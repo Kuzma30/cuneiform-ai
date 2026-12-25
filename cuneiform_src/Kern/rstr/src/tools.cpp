@@ -70,10 +70,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ccomdefs.h"
 #include "rstrmem.h"
 #include "compwork.h"
+#include "pagestate.h"
 
 int32_t  EVNRecog_lp(/*c_comp*/CCOM_comp *ec, uchar * lp, uint16_t lth, uchar *res    );
 extern char db_pass;
-extern int16_t nIncline;
 [[noreturn]] extern void ErrorExit(int Code);
 //#define NUMBER_OF_CELLS (0x30000/sizeof (cell))
 static puchar kit_start, kit_curr;
@@ -512,8 +512,8 @@ Bool compose_cell(int16_t n,cell **clist,cell *c)
      c->h=bot-top;
      c->r_col=left;
      c->w=right-left;
-     c->row=c->r_row-(int16_t)((int32_t)nIncline*c->r_col/2048);
-     c->col=c->r_col+(int16_t)((int32_t)nIncline*c->r_row/2048);
+     c->row=c->r_row-(int16_t)((int32_t)page_st.nIncline*c->r_col/2048);
+     c->col=c->r_col+(int16_t)((int32_t)page_st.nIncline*c->r_row/2048);
      c->env=compose_comp(i,elist);
      c->cg_flag|=c_cg_comp;
      }
@@ -577,8 +577,8 @@ Bool compose_cell_save(int16_t n,cell **clist,cell *c)
      c->h=bot-top;
      c->r_col=left;
      c->w=right-left;
-     c->row=c->r_row-(int16_t)((int32_t)nIncline*c->r_col/2048);
-     c->col=c->r_col+(int16_t)((int32_t)nIncline*c->r_row/2048);
+     c->row=c->r_row-(int16_t)((int32_t)page_st.nIncline*c->r_col/2048);
+     c->col=c->r_col+(int16_t)((int32_t)page_st.nIncline*c->r_row/2048);
      c->env=compose_comp(i,elist);
      c->cg_flag|=c_cg_comp;
      }

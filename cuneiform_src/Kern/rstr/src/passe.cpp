@@ -108,7 +108,6 @@ Bool _spell(pchar s,uchar lang);
 Bool short_spell(uchar *wrd,uchar language, uchar nextlet );
 extern void final_descriminate(cell *b, cell *e);
 extern void del_word_for2lang(int16_t left_limit,int16_t right_limit);
-extern int16_t line_number;         // number of line in ed_file
 
 #define MAX_LEN_WORD  48
 #define GOOD_PROB     200

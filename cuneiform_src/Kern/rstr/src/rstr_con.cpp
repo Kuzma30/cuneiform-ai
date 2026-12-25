@@ -64,11 +64,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "std.h"
 #include "ctb.h"
 #include "tuner.h"
+#include "pagestate.h"
 #if defined(__MINGW32__)
 #define mkdir(a, b) mkdir(a)
 #endif
 
-extern int16_t line_number;
 extern char  local_ctb_name[];
 static CTB_handle   this_ctb={0};
 static int  datalen = 38;
@@ -111,7 +111,7 @@ if( v )
 		data[28+k]  = ver.Alt[k].Method;
         }
     }
-data[25] = (uchar)line_number; // !!! can be great than 255
+data[25] = (uchar)page_st.line_number; // !!! can be great than 255
 data[26] = 0;//leo_current_alpha_ndx;
 data[27] = control;
 

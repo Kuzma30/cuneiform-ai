@@ -80,7 +80,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 extern uchar fax1x2;
 extern int16_t pitchsize;
-extern int16_t line_number;
 extern cell *accadr1;
 extern cell *accadr2;
 

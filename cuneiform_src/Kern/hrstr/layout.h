@@ -174,7 +174,6 @@ extern RECTANGLE rRootSpace;
 # define INCLINE_FACTOR  2048
 
 
-extern int16_t nIncline;
 
 Bool InclinesAccount (void);
 void InclinesFreeData (void);
