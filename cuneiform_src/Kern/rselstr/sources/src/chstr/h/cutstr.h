@@ -84,7 +84,7 @@ extern double cut_str;
 //Параметры
 
 extern double inf_let_black;
-extern CLhstr* list;
+extern std::unique_ptr<CLhstr> list;
 extern Handle StrD;
 extern Handle CutStrV;
 extern Handle MainWindowD;

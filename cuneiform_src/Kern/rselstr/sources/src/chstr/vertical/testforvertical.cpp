@@ -59,6 +59,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "puttocstr.h"
 #include "rselstr.h"
 #include "rneg.h"
+#include <memory>
+#include <vector>
 
 
 extern int32_t my_top;
@@ -131,7 +133,7 @@ RSELSTR_FUNC(Bool32) RSELSTR_TestForVertical(CCOM_handle hCCOM,Handle hCPage,Rec
  memset (Data, 0, sizeof (Data));
 
 
- CHstr* my_str=new CHstr;
+ std::unique_ptr<CHstr> my_str(new CHstr);
  my_str->left=RC.left;
  my_str->top=RC.top;
  my_str->h=RC.bottom-RC.top+1;
@@ -184,7 +186,6 @@ RSELSTR_FUNC(Bool32) RSELSTR_TestForVertical(CCOM_handle hCCOM,Handle hCPage,Rec
   {
 	if(hStrCCOM)
 	  CCOM_DeleteContainer(hStrCCOM);
-	delete my_str;
        return FALSE;
   }
 
@@ -202,26 +203,13 @@ RSELSTR_FUNC(Bool32) RSELSTR_TestForVertical(CCOM_handle hCCOM,Handle hCPage,Rec
 	  CCOM_DeleteContainer(hStrCCOM);
   // GF: killed memory leak on 2004.01.29
 	DelStrMas(&pRc); pRc = NULL;
-	delete my_str;
        return FALSE;
   }
 
   int w=Rc.right-Rc.left+1;
   int h=Rc.bottom-Rc.top+1;
-  pmasp=NULL;
-  if(!(pmasp= new uchar[w*h/8+w+h]))
-  {
-   // GF: killed memory leak on 2004.01.29
-	 DelStrMas(&pRc); pRc = NULL;
-	 delete my_str;
-	 ret=FALSE;
-  }
-  if(!ret)
-  {
-	if(hStrCCOM)
-	  CCOM_DeleteContainer(hStrCCOM);
-       return FALSE;
-  }
+  std::vector<uchar> pmasp_buf(w*h/8+w+h);
+  pmasp=pmasp_buf.data();
 
 
   ToHorizont(pRc,pmasp,pmaspold);
@@ -249,8 +237,6 @@ RSELSTR_FUNC(Bool32) RSELSTR_TestForVertical(CCOM_handle hCCOM,Handle hCPage,Rec
   {
    // GF: killed memory leak on 2004.01.29
 	 DelStrMas(&pRc); pRc = NULL;
-	 delete[] pmasp;
-	 delete my_str;
 	 DeleteRotateMas(begx,movey,flmovey,hi);
 	 ret=FALSE;
   }
@@ -270,8 +256,6 @@ RSELSTR_FUNC(Bool32) RSELSTR_TestForVertical(CCOM_handle hCCOM,Handle hCPage,Rec
   if(IfBadCut((Handle)HCCOM,pRc,Rc,nRc,pmasp,my_str))
   {
 	 DelStrMas(pRc);
-	 delete[] pmasp;
-	 delete my_str;
 	 DeleteRotateMas(begx,movey,flmovey,hi);
 	 ret=FALSE;
   }
@@ -283,7 +267,7 @@ RSELSTR_FUNC(Bool32) RSELSTR_TestForVertical(CCOM_handle hCCOM,Handle hCPage,Rec
 */
 
 //Первая проверка прошла, надо сохранить информацию
-  CPrepHstr* temp=new CPrepHstr;
+  std::unique_ptr<CPrepHstr> temp(new CPrepHstr);
   temp->begx=begx;
   temp->fl_rotate=fl_rotate;
   temp->flmovey=flmovey;
@@ -332,8 +316,6 @@ RSELSTR_FUNC(Bool32) RSELSTR_TestForVertical(CCOM_handle hCCOM,Handle hCPage,Rec
   ret=InitStrMas(&pRc,len_mas);
   if(!ret)
   {
-	   delete temp;
-	   delete my_str;
        return FALSE;
   }
 
@@ -347,8 +329,6 @@ RSELSTR_FUNC(Bool32) RSELSTR_TestForVertical(CCOM_handle hCCOM,Handle hCPage,Rec
   ret=GetMasP(hCPage,ImageName,Rc,&pmaspold);
   if(!ret)
   {
-	   delete temp;
-	   delete my_str;
      // GF: killed memory leak on 2004.01.29
 	   DelStrMas(&pRc); pRc = NULL;
        return FALSE;
@@ -380,9 +360,6 @@ RSELSTR_FUNC(Bool32) RSELSTR_TestForVertical(CCOM_handle hCCOM,Handle hCPage,Rec
   {
    // GF: killed memory leak on 2004.01.29
 	 DelStrMas(&pRc); pRc = NULL;
-	 delete[] pmasp;
-	 delete my_str;
-	 delete temp;
 	 DeleteRotateMas(begx,movey,flmovey,hi);
 	 ret=FALSE;
   }
@@ -402,25 +379,21 @@ RSELSTR_FUNC(Bool32) RSELSTR_TestForVertical(CCOM_handle hCCOM,Handle hCPage,Rec
       RSELSTR_UnRotateRect(-skew,temp->pRc,temp->nRc,temp->unrotRc,temp->begx,temp->movey,temp->flmovey,temp->hi);
 	 }
 	 DelStrMas(pRc);
-	 delete[] pmasp;
-	 delete my_str;
 	 DeleteRotateMas(begx,movey,flmovey,hi);
 	 if(AddToPrepList(temp))
 	 {
-		 delete temp;
 //		 LDPUMA_ConsoleN("Time work CHSTR=%d",clock()-TIME);
          return TRUE;
 	 }
 	 else
 	 {
-		 delete temp;
 		 return FALSE;
 	 }
   }
 */
 
 //Нетривиальный анализ структуры
-  if(MainVertDiagnostic(hCPage,hCCOM,temp,pRc,nRc,param))
+  if(MainVertDiagnostic(hCPage,hCCOM,temp.get(),pRc,nRc,param))
   {
      if(temp->fl_rotate)
 	 {
@@ -429,18 +402,14 @@ RSELSTR_FUNC(Bool32) RSELSTR_TestForVertical(CCOM_handle hCCOM,Handle hCPage,Rec
 	 }
    // GF: killed memory leak on 2004.01.29
 	 DelStrMas(&pRc); pRc = NULL;
-	 delete[] pmasp;
-	 delete my_str;
 	 DeleteRotateMas(begx,movey,flmovey,hi);
-	 if(/*AddToPrepList(temp)*/AddToCpage(hCPage,temp))
+	 if(AddToCpage(hCPage,temp.get()))
 	 {
-		 delete temp;
 //		 LDPUMA_ConsoleN("Time work CHSTR=%d",clock()-TIME);
          return TRUE;
 	 }
 	 else
 	 {
-		 delete temp;
 		 return FALSE;
 	 }
   }
@@ -448,10 +417,7 @@ RSELSTR_FUNC(Bool32) RSELSTR_TestForVertical(CCOM_handle hCCOM,Handle hCPage,Rec
   {
    // GF: killed memory leak on 2004.01.29
 	 DelStrMas(&pRc); pRc = NULL;
-	 delete[] pmasp;
-	 delete my_str;
 	 DeleteRotateMas(begx,movey,flmovey,hi);
-	 delete temp;
      return FALSE;
   }
 
@@ -531,10 +497,7 @@ Bool AddToCpage(Handle hCPAGE,CPrepHstr* temp)
 
 Bool InitPrepList(Handle hCPAGE)
 {
- prelist=NULL;
- prelist=new CLPrepHstr;
- if(!prelist)
-	 return FALSE;
+ prelist.reset(new CLPrepHstr);
 
  Handle pBlock;
  Handle pBlock_prev;
@@ -713,8 +676,8 @@ Bool IfBadCut(Handle hCCOM,Rect16* pRc,Rect16 Rc,int nRc,uchar* pmasp,CHstr* my_
   }
  }
 
- int* h_top= new int[nRc];
- int* h_bottom= new int[nRc];
+ std::vector<int> h_top_buf(nRc); int* h_top=h_top_buf.data();
+ std::vector<int> h_bottom_buf(nRc); int* h_bottom=h_bottom_buf.data();
 
  int incl_factor;
  if(my_str->vertical)
@@ -732,14 +695,10 @@ Bool IfBadCut(Handle hCCOM,Rect16* pRc,Rect16 Rc,int nRc,uchar* pmasp,CHstr* my_
   if(h_bottom[i]-h_top[i]>3*max_size)
   {
 	  my_str->vertical=FALSE;
-	  delete[] h_top;
-	  delete[] h_bottom;
 	  return TRUE;
   }
  }
 
- delete[] h_top;
- delete[] h_bottom;
 
 
  return FALSE;
@@ -935,10 +894,10 @@ Bool MainVertDiagnostic(Handle hCPage,CCOM_handle hCCOM,CPrepHstr* temp,Rect16* 
 
 //анализ строк
 
- int* h_top= new int[nRc];
- int* h_bottom= new int[nRc];
- int* v_top= new int[temp->nRc];
- int* v_bottom= new int[temp->nRc];
+ std::vector<int> h_top_buf(nRc); int* h_top=h_top_buf.data();
+ std::vector<int> h_bottom_buf(nRc); int* h_bottom=h_bottom_buf.data();
+ std::vector<int> v_top_buf(temp->nRc); int* v_top=v_top_buf.data();
+ std::vector<int> v_bottom_buf(temp->nRc); int* v_bottom=v_bottom_buf.data();
 
  Rect16 Recstr;
 
@@ -953,10 +912,6 @@ Bool MainVertDiagnostic(Handle hCPage,CCOM_handle hCCOM,CPrepHstr* temp,Rect16* 
 	 Recstr.right=v_bottom[i];
 	 if(!IfOneRowComp(HCCOM,Recstr,TRUE))
 	 {
-	   delete[] h_top;
-	   delete[] h_bottom;
-	   delete[] v_top;
-	   delete[] v_bottom;
 	   return FALSE;
 	 }
  }
@@ -972,10 +927,6 @@ Bool MainVertDiagnostic(Handle hCPage,CCOM_handle hCCOM,CPrepHstr* temp,Rect16* 
 	 Recstr.bottom=h_bottom[i];
 	 if(!IfOneRowComp(HCCOM,Recstr,FALSE))
 	 {
-	   delete[] h_top;
-	   delete[] h_bottom;
-	   delete[] v_top;
-	   delete[] v_bottom;
 	   return TRUE;
 	 }
  }
@@ -986,10 +937,6 @@ Bool MainVertDiagnostic(Handle hCPage,CCOM_handle hCCOM,CPrepHstr* temp,Rect16* 
  {
   if(v_bottom[i]-v_top[i]>2*max_size_v)
   {
-	  delete[] h_top;
-	  delete[] h_bottom;
-	  delete[] v_top;
-	  delete[] v_bottom;
 	  return FALSE;
   }
  }
@@ -998,10 +945,6 @@ Bool MainVertDiagnostic(Handle hCPage,CCOM_handle hCCOM,CPrepHstr* temp,Rect16* 
  {
   if(h_bottom[i]-h_top[i]>2*max_size_h)
   {
-	  delete[] h_top;
-	  delete[] h_bottom;
-	  delete[] v_top;
-	  delete[] v_bottom;
 	  return TRUE;
   }
  }
@@ -1025,10 +968,6 @@ Bool MainVertDiagnostic(Handle hCPage,CCOM_handle hCCOM,CPrepHstr* temp,Rect16* 
  medium_betw_v/=(temp->nRc-1);
  medium_betw_v+=2*incl_v;
 
- delete[] h_top;
- delete[] h_bottom;
- delete[] v_top;
- delete[] v_bottom;
 
  if(medium_betw_h<medium_betw_v)
 	 return TRUE;
@@ -1231,7 +1170,7 @@ Bool NotInAll(CCOM_handle hCCOM,Rect16 Rc,Rect16* pRc,int& nRc,Bool vert)
 	CCOM_comp* comp;
 	int i(0);
 
-	Bool* fl_in = new Bool[nRc];
+	std::vector<Bool> fl_in_buf(nRc); Bool* fl_in=fl_in_buf.data();
 	for(i=0;i<nRc;i++)
         fl_in[i]=FALSE;
 
@@ -1287,7 +1226,6 @@ Bool NotInAll(CCOM_handle hCCOM,Rect16 Rc,Rect16* pRc,int& nRc,Bool vert)
 		 StrMoveMas(pRc,nRc,i);
  }
 
- delete[] fl_in;
 
  return ret;
 }

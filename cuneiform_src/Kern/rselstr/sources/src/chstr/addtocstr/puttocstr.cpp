@@ -685,8 +685,7 @@ int MyGetMaxFragment(int ver)
 
 void CleanCont()
 {
- delete prelist;
- prelist=NULL;
+ prelist.reset();
 }
 
 

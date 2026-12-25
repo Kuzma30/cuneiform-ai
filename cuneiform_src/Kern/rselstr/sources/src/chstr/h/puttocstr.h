@@ -83,8 +83,8 @@ extern double cut_str;
 //Параметры
 
 
-extern CLhstr* list;
-extern CLPrepHstr* prelist;
+extern std::unique_ptr<CLhstr> list;
+extern std::unique_ptr<CLPrepHstr> prelist;
 extern Handle MainWindowD;
 extern Handle StrD;
 extern Handle Root;

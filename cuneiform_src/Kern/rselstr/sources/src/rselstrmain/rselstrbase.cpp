@@ -101,8 +101,8 @@ Handle MainTime=NULL;
 Handle hDrawComp;
 
 
-CLhstr* list=NULL;
-CLPrepHstr* prelist=NULL;
+std::unique_ptr<CLhstr> list;
+std::unique_ptr<CLPrepHstr> prelist;
 Handle Root_CHSTR=NULL;
 Handle PutToCHSTR;
 Handle PutToCSTR;
@@ -235,8 +235,8 @@ RSELSTR_FUNC(Bool32) RSELSTR_Init(uint16_t wHeightCode,HANDLE hStorage)
 
 //	LDPUMA_Registry (&hUseCLine,"Работа с контейнером линий",NULL);
 
- list=NULL;
- prelist=NULL;
+ list.reset();
+ prelist.reset();
 
 // list=new CLhstr;
 // prelist=new CLPrepHstr;
@@ -297,8 +297,8 @@ RSELSTR_FUNC(Bool32) RSELSTR_Done()
 //	CHSTR_Done();
 
 /*------------------------------------------------------------------------------------------*/
-	delete list;
-	delete prelist;
+	list.reset();
+	prelist.reset();
 
 	LDPUMA_Done();
 	return TRUE;

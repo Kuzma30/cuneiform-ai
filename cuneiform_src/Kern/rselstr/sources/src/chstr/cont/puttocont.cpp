@@ -59,10 +59,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 RSELSTR_FUNC(Bool32) RSELSTR_PutObjects (Handle hCPage,Handle hCCOM,CHSTR_Objects* pObjects,int nObjects)
 {
- list=NULL;
- list=new CLhstr;
- if(list==NULL)
-	 return FALSE;
+ list.reset(new CLhstr);
 
  PAGEINFO info = {0};
  GetPageInfo(hCPage,&info);
@@ -101,8 +98,7 @@ RSELSTR_FUNC(Bool32) RSELSTR_PutObjects (Handle hCPage,Handle hCCOM,CHSTR_Object
  }
 
   GetObjects(hCCOM,hCPage);
-  delete list;
-  list=NULL;
+  list.reset();
 
  return TRUE;
 }
