@@ -65,15 +65,19 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #pragma once
 
+#include <stdint.h>
+
+// On-disk layouts: fixed-size types only (unsigned long is 8 bytes on LP64).
+
 // Fixed part of DBF-file header
 typedef	struct	{
 	unsigned char	tag;
 	unsigned char	year;			//	Last modification date (Year - 1900)
 	unsigned char	month;			//	Last modification date
 	unsigned char	day;			//	Last modification date
-    unsigned long	records;		//	Number of records
-	unsigned short	header_size;	//	Header size ( with this structure )
-	unsigned short	record_size;    //	Record size
+    uint32_t	records;		//	Number of records
+	uint16_t	header_size;	//	Header size ( with this structure )
+	uint16_t	record_size;    //	Record size
     unsigned char	Reserved1 [2];
 	unsigned char	transaction;    //	Transaction flag ( dBase IV only )
     unsigned char	Reserved2 [13];
@@ -86,7 +90,7 @@ typedef	struct	{
 typedef	struct	{
 	char			name[11];		//	Field name
 	char			type;           //	Field type
-	unsigned short	offset;			//	FoxBase+ only ?
+	uint16_t	offset;			//	FoxBase+ only ?
 	char			Reserved1 [2];
 	unsigned char	length;			//	Field length ( with point & fract )
 	unsigned char	decimal;        //	Fract size
@@ -101,18 +105,22 @@ typedef	struct	{
 
 // DBT files header
 typedef struct	{
-	unsigned long	next_block;		//	Number of next free block
+	uint32_t	next_block;		//	Number of next free block
 
 //	Next members of this structure used in dBase IV only
 
 	char			Reserved1 [4];
 	char			name[8];		//	File name
 	char			Reserved2 [2];
-	unsigned short	x102;			//	Always 0x102
-	unsigned short	block_size;		//	Size of block in bytes
+	uint16_t	x102;			//	Always 0x102
+	uint16_t	block_size;		//	Size of block in bytes
 	char			Reserved3 [2];
 
 }	DBT_HEADER;
+
+static_assert(sizeof(DBF_HEADER) == 32, "DBF header is 32 bytes on disk");
+static_assert(sizeof(DBF_FIELD) == 32, "DBF field descriptor is 32 bytes on disk");
+static_assert(sizeof(DBT_HEADER) == 24, "DBT header layout");
 
 #define	DBF_MEMO_BLKSIZE	512	//	for dBase III & dBase III plus
 
