@@ -287,7 +287,7 @@ int16_t obtain_diff(int16_t arg) {
 }
 ////////////
 
-void complete_bas(char *txt) {
+void complete_bas(const char *txt) {
 	CSTR_rast B1;
 	CSTR_rast_attr attr;
 

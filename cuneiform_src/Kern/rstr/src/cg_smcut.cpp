@@ -541,7 +541,7 @@ accept:
 #endif
         {
           sprintf(snap_text,"keep: (%d,%d) %c",ib0,*il,let);
-          show_and_wait(snap_text);
+          show_and_wait(snap_text); snap_text[0]=0;
         }
       if (*ib2>=ie2)
         if (*ib2==ie2 || on_path(*ib2,iemax,cut_list))
@@ -773,7 +773,7 @@ accept:
 #endif
         {
           sprintf(snap_text,"keep: (%d,%d) %c",*ir,ie0,let);
-          show_and_wait(snap_text);
+          show_and_wait(snap_text); snap_text[0]=0;
         }
       if (ib2>=*ie2)
         if (ib2==*ie2 || on_path(*ie2,ib2,cut_list))  return 1;

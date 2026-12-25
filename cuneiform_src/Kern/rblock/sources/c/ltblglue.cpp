@@ -224,11 +224,11 @@ static Bool IsIncorrectBreaking (BLOCK *p, BLOCK *q)
 
 static Bool IsIncorrectSmartBreaking (BLOCK *p, BLOCK *q)
 {
-    register ROOT *pRoot;
-    register int xLeft   = q -> Rect.xLeft;
-    register int xRight  = q -> Rect.xRight;
-    register int yTop    = q -> Rect.yTop;
-    register int yBottom = q -> Rect.yBottom;
+    ROOT *pRoot;
+    int xLeft   = q -> Rect.xLeft;
+    int xRight  = q -> Rect.xRight;
+    int yTop    = q -> Rect.yTop;
+    int yBottom = q -> Rect.yBottom;
     int nDistance1;
     int nDistance2;
     Bool bNearRootFound;

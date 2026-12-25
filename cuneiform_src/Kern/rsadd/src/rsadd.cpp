@@ -1090,7 +1090,7 @@ return TRUE;
 }
 
 
-static char *rsadd_prev_eng_group[]={
+static const char *rsadd_prev_eng_group[]={
 "www",
 "http",
 "mail",
@@ -1098,7 +1098,7 @@ static char *rsadd_prev_eng_group[]={
 "http:",
 "\0"
 };
-static char *rsadd_prev_eng_group_err[]={
+static const char *rsadd_prev_eng_group_err[]={
 "wvw",
 "ww",
 "\0"

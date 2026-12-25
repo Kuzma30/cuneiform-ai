@@ -87,7 +87,7 @@ extern KEYTYPE codepermit[256];
 int16_t findstat(int16_t * currw,LTIMG * wrddef[],
              struct dict_state * dict)
 { KEYTYPE wordin[MAX_WORD_SIZE],c;
-  register int16_t i;
+  int16_t i;
 
   /* ---------- decoding input word -----------------------------------*/
   for (i=0; i<=*currw ;i++)

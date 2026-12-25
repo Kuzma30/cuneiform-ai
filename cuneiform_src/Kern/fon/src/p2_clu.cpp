@@ -138,7 +138,7 @@ static uint32_t allFields[4][NFIELDDWORD];
 static int16_t keglBuffer[MAXKEGL + 1];
 ////////////////
 // ctb-functions
-int StartCTB(char *outname, CTB_handle *ccc, int16_t countFont, uint32_t *allFil);
+int StartCTB(const char *outname, CTB_handle *ccc, int16_t countFont, uint32_t *allFil);
 void EndCTB(CTB_handle *ccc);
 int SaveWeletAsCTB(welet *wel, CTB_handle *ccc);
 ///////////////////
@@ -1247,8 +1247,8 @@ int16_t SaveCluster(int16_t fh, CTB_handle *CTBfile, int16_t fhSnap,
 }
 ////////////////////
 /*************************/
-void MakRas(char *inp, char *ras, int16_t point) {
-	register int16_t i;
+void MakRas(char *inp, const char *ras, int16_t point) {
+	int16_t i;
 	int16_t j = MIN(3, strlen(ras));
 	int16_t lens = strlen(inp);
 

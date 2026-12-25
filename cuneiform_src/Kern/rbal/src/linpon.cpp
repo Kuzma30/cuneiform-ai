@@ -112,7 +112,7 @@ void p_prot(int16_t x)
 #endif
 
 
-void li_snap(char *t)
+void li_snap(const char *t)
 {
  int n1, n2, n3, n4;
  CSTR_rast C;

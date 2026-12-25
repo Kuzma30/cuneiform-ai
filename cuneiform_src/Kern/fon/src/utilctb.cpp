@@ -74,7 +74,7 @@ void EndCTB(CTB_handle *CTBFile) {
 	//	CTB_done();
 }
 /////////////////
-int StartCTB(char *outname, CTB_handle *CTBFile, int16_t countFont,
+int StartCTB(const char *outname, CTB_handle *CTBFile, int16_t countFont,
 		uint32_t *fields) {
 	uchar CTBdata[CTB_DATA_SIZE];
 	int16_t *pint16 = (int16_t *) (CTBdata + 6);

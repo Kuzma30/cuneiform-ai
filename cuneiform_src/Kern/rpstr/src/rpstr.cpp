@@ -80,7 +80,7 @@ Handle      hSnapEndWord=NULL,hSnapStartWord=NULL;
 Handle      hVertCompD;
 Bool32      gbFax100 = FALSE;
 Bool32      gbGarbage = TRUE;
-char*       sp_err="no spell errors";
+const char *       sp_err="no spell errors";
 // from COR_SPEL.C
 Bool32 correct_line_spell(CSTR_line line, CSTR_rast* re, CSTR_rast* rb, int32_t line_num,
 						  Bool32 disable_new_dict, Bool32 disable_check_word, int32_t* rf);
@@ -90,7 +90,7 @@ extern Bool32   rpstr_correct_spell(CSTR_line ln,
     int32_t num_ln,Bool32 disable_new_dict, Bool32 disable_check_word);
 extern Bool32 rpstr_txt_spell(char * s,uchar lang);
 
-extern int Snap_Console(char *text);;
+extern int Snap_Console(const char *text);;
 uchar    language=3;
 
 static uchar   s_lang4page = -1;

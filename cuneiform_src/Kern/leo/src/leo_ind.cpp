@@ -221,7 +221,7 @@ for(prob=i=0;i<v->lnAltCnt&&i<REC_MAX_VERS;i++)
 return prob;
 }
 
-static void leo_ndx_snapSimpleKey(char *str, SnpTreeNode *stnRecog)
+static void leo_ndx_snapSimpleKey(const char *str, SnpTreeNode *stnRecog)
 {
 SnpLog("%s",str);
 SnpLog("");
@@ -243,7 +243,7 @@ SnpDrawRaster( &object->recData.recRaster );
 return;
 }
 
-static void leo_snapNdx(RecVersions *loc,char *tit,int enable)
+static void leo_snapNdx(RecVersions *loc,const char *tit,int enable)
 {
 char buf[256], *t;
 int i;

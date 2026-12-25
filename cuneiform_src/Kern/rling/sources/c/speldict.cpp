@@ -276,7 +276,7 @@ int16_t next_level(KEYTYPE ch) {
 	Begin: if (indpos)
 		if (poslevel != maxlevel) {
 			if (maxlevel > 2) {
-				register uint16_t i;
+				uint16_t i;
 				for (i = maxlevel - poslevel - 1, shift = 1L; i > 0; --i) {
 					shift *= dictInfo->abcSize;
 					shift++;
@@ -495,7 +495,7 @@ int16_t test_tail(uchar * ptr, int16_t * accounter, int16_t * tailmaxl, LTIMG * 
 
 int16_t comp_tail(int16_t varnum, int16_t rest, int16_t cnt, KEYTYPE * wptr, int16_t * tailmaxl,
 		LTIMG * wrddef[], int16_t * tailfound) {
-	register int16_t j, k;
+	int16_t j, k;
 	uchar * ptr;
 	uchar * tailptr;
 	uint32_t mask;
@@ -583,7 +583,7 @@ int16_t fillgap(KEYTYPE * word, int16_t cnt, LTIMG * wrddef[], int16_t gapcont) 
 	if (xindpos) {
 		if (xposlevel != xmaxlevel) {
 
-			register int16_t i;
+			int16_t i;
 			uint16_t abcSize = dictInfo->abcSize;
 			;
 

@@ -2167,12 +2167,12 @@ void LT_GraphicsRootsOutput (const char *pTitle)
 	ScreenOutput (pTitle, RootsUpdate);
 }
 
-void LT_GraphicsRootStripsOutput (char *pTitle)
+void LT_GraphicsRootStripsOutput (const char *pTitle)
 {
 	ScreenOutput (pTitle, RootStripsUpdate);
 }
 
-void LT_GraphicsPageMatrixOutput (char *pTitle)
+void LT_GraphicsPageMatrixOutput (const char *pTitle)
 {
 	ScreenOutput (pTitle, PageMatrixUpdate);
 }
@@ -2192,27 +2192,27 @@ void LT_GraphicsHystogramOutput (const char *pTitle)
 	ScreenOutput (pTitle, HystogramUpdate);
 }
 
-void LT_GraphicsSpecialCuttingOutput (char *pTitle)
+void LT_GraphicsSpecialCuttingOutput (const char *pTitle)
 {
 	ScreenOutput (pTitle, SpecialCuttingUpdate);
 }
 
-void LT_GraphicsSB_MatrixOutput (char *pTitle)
+void LT_GraphicsSB_MatrixOutput (const char *pTitle)
 {
 	ScreenOutput (pTitle, SB_MatrixUpdate);
 }
 
-void LT_GraphicsWSB_Hystogram_1_Output (char *pTitle)
+void LT_GraphicsWSB_Hystogram_1_Output (const char *pTitle)
 {
 	ScreenOutput (pTitle, WSB_Hystogram_1_Update);
 }
 
-void LT_GraphicsWSB_Hystogram_2_Output (char *pTitle)
+void LT_GraphicsWSB_Hystogram_2_Output (const char *pTitle)
 {
 	ScreenOutput (pTitle, WSB_Hystogram_2_Update);
 }
 
-void LT_GraphicsWSB_PointsOutput (char *pTitle)
+void LT_GraphicsWSB_PointsOutput (const char *pTitle)
 {
 	BlocksSetRootsNumbers ();
 	ScreenOutput (pTitle, WSB_PointsUpdate);
@@ -2246,7 +2246,7 @@ void LT_GraphicsLowEmbeddingBlocksListOutput (char *pTitle)
 	ScreenOutput (pTitle, BlocksListUpdate);
 }
 
-void LT_GraphicsLeftBlocksListOutput (char *pTitle)
+void LT_GraphicsLeftBlocksListOutput (const char *pTitle)
 {
 	BLOCK Dummy;
 
@@ -2255,7 +2255,7 @@ void LT_GraphicsLeftBlocksListOutput (char *pTitle)
 	ScreenOutput (pTitle, BlocksListUpdate);
 }
 
-void LT_GraphicsRightBlocksListOutput (char *pTitle)
+void LT_GraphicsRightBlocksListOutput (const char *pTitle)
 {
 	BLOCK Dummy;
 
@@ -2264,7 +2264,7 @@ void LT_GraphicsRightBlocksListOutput (char *pTitle)
 	ScreenOutput (pTitle, BlocksListUpdate);
 }
 
-void LT_GraphicsTopBlocksListOutput (char *pTitle)
+void LT_GraphicsTopBlocksListOutput (const char *pTitle)
 {
 	BLOCK Dummy;
 
@@ -2273,7 +2273,7 @@ void LT_GraphicsTopBlocksListOutput (char *pTitle)
 	ScreenOutput (pTitle, BlocksListUpdate);
 }
 
-void LT_GraphicsBottomBlocksListOutput (char *pTitle)
+void LT_GraphicsBottomBlocksListOutput (const char *pTitle)
 {
 	BLOCK Dummy;
 
@@ -2289,7 +2289,7 @@ void LT_GraphicsBottomBlocksListOutput (char *pTitle)
  }
  ****************/
 
-void LT_GraphicsBlocksOrderOutput (char *pTitle)
+void LT_GraphicsBlocksOrderOutput (const char *pTitle)
 {
 	ScreenOutput (pTitle, BlocksOrderUpdate);
 }
@@ -2334,7 +2334,7 @@ void LT_GraphicsBreakingOutput (const char *pTitle)
 	ScreenOutput (pTitle, BreakingUpdate);
 }
 
-void LT_GraphicsBlockOutput2 (char *pTitle)
+void LT_GraphicsBlockOutput2 (const char *pTitle)
 {
 	ROOT *pRoot;
 
@@ -2365,24 +2365,24 @@ void LT_GraphicsBlockOutput2 (char *pTitle)
 	LT_GraphicsTitle (pTitle);
 }
 
-void LT_GraphicsPictureRemovingConditionsOutput2 (char *pTitle)
+void LT_GraphicsPictureRemovingConditionsOutput2 (const char *pTitle)
 {
 	PictureRemovingConditionsUpdate (0, 0, MAX_SCALING);
 	LT_GraphicsTitle (pTitle);
 }
-void LT_ShowBlock (char *pTitle)
+void LT_ShowBlock (const char *pTitle)
 {
 	ShowBlock(0, 0, MAX_SCALING);
 	LT_GraphicsTitle (pTitle);
 }
 
-void LT_GraphicsDD_RemovingConditionsOutput2 (char *pTitle)
+void LT_GraphicsDD_RemovingConditionsOutput2 (const char *pTitle)
 {
 	DD_RemovingConditionsUpdate (0, 0, MAX_SCALING);
 	LT_GraphicsTitle (pTitle);
 }
 
-void LT_GraphicsLinearRemovingConditionsOutput2 (char *pTitle)
+void LT_GraphicsLinearRemovingConditionsOutput2 (const char *pTitle)
 {
 	int xLeft, yTop, nScaling;
 	char szTextBuffer [32];

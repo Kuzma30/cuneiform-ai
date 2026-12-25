@@ -128,10 +128,10 @@ void	Korob_statistic_print (void);
 void	memory_allocation (void);
 void	memory_alloc_from_body (void);
 void	memory_free (void);
-void	pr_ERR (char *text);
-void	pr_ERR_1 (char *text, int16_t n1);
-void	pr_ERR_2 (char *text, int16_t n1, int16_t n2);
-void	pr_ERR_3 (char *text, int16_t n1, int16_t n2, int16_t n3);
+void	pr_ERR (const char *text);
+void	pr_ERR_1 (const char *text, int16_t n1);
+void	pr_ERR_2 (const char *text, int16_t n1, int16_t n2);
+void	pr_ERR_3 (const char *text, int16_t n1, int16_t n2, int16_t n3);
 void	pr_MES (char *text);
 void	pr_MES_1 (char *text, int16_t n1);
 void	pr_MES_2 (char *text, int16_t n1, int16_t n2);
@@ -1053,10 +1053,10 @@ void	Korob_statistic_print (void);
 void	memory_allocation (void);
 void	memory_alloc_from_body (void);
 void	memory_free (void);
-void	pr_ERR (char *text);
-void	pr_ERR_1 (char *text, int16_t n1);
-void	pr_ERR_2 (char *text, int16_t n1, int16_t n2);
-void	pr_ERR_3 (char *text, int16_t n1, int16_t n2, int16_t n3);
+void	pr_ERR (const char *text);
+void	pr_ERR_1 (const char *text, int16_t n1);
+void	pr_ERR_2 (const char *text, int16_t n1, int16_t n2);
+void	pr_ERR_3 (const char *text, int16_t n1, int16_t n2, int16_t n3);
 void	pr_MES (char *text);
 void	pr_MES_1 (char *text, int16_t n1);
 void	pr_MES_2 (char *text, int16_t n1, int16_t n2);
@@ -2034,22 +2034,22 @@ void	memory_free ()
 	hPPMEM = 0;
 }
 /*----------------------------------------------------------------------*/
-void	pr_ERR (char *text)	{			//12.08.1992
+void	pr_ERR (const char *text)	{			//12.08.1992
 	wsprintf (mkText, text);		MMM;
 //////	MessageBox (GetFocus(), mkText, 0, MB_SYSTEMMODAL);
 }
 /*----------------------------------------------------------------------*/
-void	pr_ERR_1 (char *text, int16_t n1)	{ 		//12.08.1992
+void	pr_ERR_1 (const char *text, int16_t n1)	{ 		//12.08.1992
 //////	wsprintf (mkText, "MK GREY MESSAGE [1] %s %d", text, n1);
 	wsprintf (mkText, text, n1);		MMM;
 }
 /*----------------------------------------------------------------------*/
-void	pr_ERR_2 (char *text, int16_t n1, int16_t n2)	{	//12.08.1992
+void	pr_ERR_2 (const char *text, int16_t n1, int16_t n2)	{	//12.08.1992
 //////	wsprintf (mkText, "MK GREY MESSAGE [2] %s %d,%d", text, n1, n2);
 	wsprintf (mkText, text, n1, n2);	MMM;
 }
 /*----------------------------------------------------------------------*/
-void	pr_ERR_3 (char *text, int16_t n1, int16_t n2, int16_t n3) {	//12.08.1992
+void	pr_ERR_3 (const char *text, int16_t n1, int16_t n2, int16_t n3) {	//12.08.1992
 	wsprintf (mkText, text, n1, n2, n3);	MMM;
 }
 /*----------------------------------------------------------------------*/

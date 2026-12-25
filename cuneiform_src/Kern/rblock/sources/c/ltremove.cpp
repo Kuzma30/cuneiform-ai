@@ -102,7 +102,7 @@ extern Handle hRemoveEmptyBlocks;
 # define BOTTOM 3
 
 # ifdef LT_DEBUG
-char *apDirName [N_DIRECTIONS] = { "Left  ", "Top   ", "Right ", "Bottom" };
+const char *apDirName [N_DIRECTIONS] = { "Left  ", "Top   ", "Right ", "Bottom" };
 # endif
 
 typedef struct _Dir

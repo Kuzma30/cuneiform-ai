@@ -201,7 +201,7 @@ LEO_FUNC(void) LEO_ClearStat(void)
 }
 ////////////////////
 //            russian ДдЦцЩщ
-static char *nonStandard="\x84\xA4\x96\xE6\x99\xE9";
+static const char *nonStandard="\x84\xA4\x96\xE6\x99\xE9";
 LEO_FUNC(int32_t) LEO_AddStat(int32_t name,int32_t width,int32_t height,int32_t valid)
 {
 	  // add only good

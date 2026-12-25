@@ -212,7 +212,7 @@ void ConvertBWLine(  void*      image_line_ptr
 
    image_line_ptr = FillGap3_SubstLine( (uchar*)image_line_ptr );
 
-	register uchar* pb = (uchar*)image_line_ptr + left_pixel_/8;
+	uchar* pb = (uchar*)image_line_ptr + left_pixel_/8;
    uchar* pfirst = (uchar*)image_line_ptr;
    uchar* plast  = (uchar*)image_line_ptr + right_pixel_/8;
 	uchar last_byte = *plast;

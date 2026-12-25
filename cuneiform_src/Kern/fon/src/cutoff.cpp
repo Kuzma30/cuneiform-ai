@@ -190,7 +190,7 @@ int16_t MakeIdeal(welet *wel,int16_t porog)
 int16_t AnalisFirstRow(uchar *row,int16_t fir,int16_t las,uchar *out,
 						 int16_t sizex,int16_t sizey,int16_t fullx)
 {
- register int16_t i,j;
+ int16_t i,j;
  int16_t PrevDist;
  uchar *nextRow;
 
@@ -238,7 +238,7 @@ int16_t AnalisFirstRow(uchar *row,int16_t fir,int16_t las,uchar *out,
 int16_t AnalisNextRow (uchar *row,int16_t fir,int16_t las, uchar *out,
 						 int16_t sizex,int16_t sizey,int16_t fullx)
 {
- register int16_t i,j;
+ int16_t i,j;
  int16_t PrevDist;
  uchar *nextRow;
 
@@ -341,7 +341,7 @@ int16_t FindDistanceWr(welet *wel,welet *outwel)
  uchar *cur;
  int16_t startx,starty;
  uchar *out;
- register int16_t i,j;
+ int16_t i,j;
  int16_t bound;
  int16_t sizex,sizey;
  int16_t fill;

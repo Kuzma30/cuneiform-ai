@@ -146,7 +146,7 @@ static void SetFirstNext(void) {
 	fonbase.isFirst=TRUE;
 }
 	///////////////////
-static int CheckFileClu(char *name) {
+static int CheckFileClu(const char *name) {
 	access_tab act;
 	long ln;
 	int fh;
@@ -240,7 +240,7 @@ static int GetCTBasWelet(CTB_handle *CTBhandle, int num, welet *wel) {
 	return 1;
 }
 /////////////
-static int LoadCTB(char *name) {
+static int LoadCTB(const char *name) {
 	CTB_handle ctbhan;
 	uchar CTBdata[CTB_DATA_SIZE];
 	welet *wel, *twel;
@@ -300,7 +300,7 @@ static int LoadCTB(char *name) {
 	return num;
 }
 ////////////////////
-FON_FUNC(int32_t) FONInit(char *name)
+FON_FUNC(int32_t) FONInit(const char *name)
 {
 	int i,j;
 	welet *wel;

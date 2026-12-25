@@ -234,13 +234,13 @@ int16_t decidust(cell *);
 int16_t estcomp(char, cell *, SVERS *, int16_t, int16_t, int16_t, s_glue *, cut_pos*, cut_pos*,
 		char, char, char);
 void snBOX(cell *);
-void est_snap(char user, cell *C, pchar txt);
+void est_snap(char user, cell *C, const char *txt);
 void promote(uchar, cell *, uchar, int16_t);
 void collect_pat(cell *, s_glue *, cell *);
 
 // module dm2.c
 void dm2();
-void glsnap(char, cell *, pchar);
+void glsnap(char, cell *, const char *);
 
 // module dms.c
 void save_vers(cell *, SVERS *);
@@ -352,7 +352,7 @@ int16_t shift_raster(uchar *r, int16_t dy, int16_t dx, int16_t tab[], int16_t ma
  int16_t tab_angle[],
  int16_t left_mode,int16_t right_mode,int16_t opt,int16_t wide,
  int16_t inc_v,int16_t t);
- void short_snap(char *s,int16_t t);
+ void short_snap(const char *s,int16_t t);
  *******************************/
 
 // module dis_stic.c

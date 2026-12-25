@@ -483,7 +483,7 @@ void adjust_3x5(Bool prerecog)
 /*-----------------02-28-95 03:51pm----------------------------------
   cg_show_rast  выводит на экран изображение растра r и сообщения msg
 --------------------------------------------------------------------*/
-void cg_show_rast(cell *C, raster *r, char *msg, struct cut_elm *cut_list)
+void cg_show_rast(cell *C, raster *r, const char *msg, struct cut_elm *cut_list)
 {
   int16_t   i,n;
   MN *mn1;
@@ -584,7 +584,7 @@ char *show_dp( puchar s, struct cut_elm *cut_list, int16_t i0)
   return (char*)(s);
 }
 
-void det_snap(cell *C, char *txt)
+void det_snap(cell *C, const char *txt)
 {
   if (db_status)
 #ifndef MY_DEBUG
@@ -599,7 +599,7 @@ void det_snap(cell *C, char *txt)
   snap=snap_text; *snap=0;  //освобождение буфера
 }
 
-void show_and_wait(char *txt)
+void show_and_wait(const char *txt)
 {
   snap_show_text(txt);
 #ifdef MY_DEBUG
@@ -607,5 +607,5 @@ void show_and_wait(char *txt)
 #else
   snap_newcell(cell_f());   snap_monitor();
 #endif
-  txt[0]=0;
+  // (it also cleared txt; callers passing a buffer now do that)
 }

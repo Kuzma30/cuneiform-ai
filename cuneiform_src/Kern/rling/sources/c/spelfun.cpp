@@ -419,7 +419,7 @@ int16_t setdef (LTIMG wrdimg[],
         int16_t * lth
        )
 {
- register int16_t i;
+ int16_t i;
  for (i=0; wrdimg[i].lt; i++)
   wrddef[i]=&wrdimg[i];
  wrddef[i]=NULL;

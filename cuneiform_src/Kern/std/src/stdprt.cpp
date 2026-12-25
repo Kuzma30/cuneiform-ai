@@ -154,12 +154,11 @@ CTableEvnFiller::CTableEvnFiller()
    //xsTblEventData.CreateOf(100);
    //xsTblEventData.reserve(100);
    xsTblEventData.resize(100);
-   //for(int i = 0 ; i < xsTblEventData.GetCurCnt(); i++)
+   m_Formats.assign(xsTblEventData.size(), std::array<char, 256>());
    for(size_t i = 0 ; i < xsTblEventData.size(); i++)
    {
-      xsTblEventData[i].szFormat = new char[256];
-      if(xsTblEventData[i].szFormat)
-         memset(xsTblEventData[i].szFormat,0,256);
+      m_Formats[i].fill(0);
+      xsTblEventData[i].szFormat = m_Formats[i].data();
    }
 //   ReadFromEvnTable(m_szTableName);
 
@@ -188,10 +187,10 @@ CTableEvnFiller::CTableEvnFiller()
          char f_string[256];
          EvnParseFormat(r_string,f_string);
          int TblEvnNo = atoi(n_string);
-         if(TblEvnNo < 100)
-            continue;
+         if(TblEvnNo < 100 || TblEvnNo - 100 >= (int)xsTblEventData.size())
+            continue;	// (was not checked against the table size)
          xsTblEventData[TblEvnNo-100].hEvent = i;
-         strcpy(xsTblEventData[TblEvnNo-100].szFormat,r_string);
+         SetFormat(TblEvnNo-100, r_string);	// (was strcpy of up to 4K into 256)
          xsTblEventData[TblEvnNo-100].nFlags = /*(p_string==NULL) ? */SPE_PUBLIC|SPE_WAIT|SPE_WITHTIME/* : atoi(p_string)*/;
          xsEventTypeData[i].iEvnNo = TblEvnNo;
          strcpy(xsEventTypeData[i].FrmtEvnString,f_string);
@@ -201,64 +200,9 @@ CTableEvnFiller::CTableEvnFiller()
    };
 }
 
-CTableEvnFiller::~CTableEvnFiller()
+void CTableEvnFiller::SetFormat(size_t i, const char *s)
 {
-//   for(int i = 0 ; i < xsTblEventData.GetCurCnt(); i++)
-   for(size_t i = 0 ; i < xsTblEventData.size(); i++)
-   {
-      char *p = xsTblEventData[i].szFormat;
-      if(p)
-      {
-         delete p;
-         xsTblEventData[i].szFormat = NULL;
-      }
-   }
-}
-
-bool CTableEvnFiller::OpenEvnTable(char *TableName)
-{
-//   return ReadFromEvnTable(TableName);
-   if(m_szTableName[0]==0||stdAccess(m_szTableName,0)==-1 )
-      RET_FALSE;
-   FILE* fl = fopen(m_szTableName,"rt");
-   if(fl)
-      RET_FALSE;
-   char r_string[1024*4+256] = {0}; // 1024*4 - макс. размер строки в таблице
-   int i = 99;
-//   for(int ii = 0 ; ii < xsTblEventData.GetCurCnt(); ii++)
-   for(size_t ii = 0 ; ii < xsTblEventData.size(); ii++)
-      memset(xsTblEventData[ii].szFormat,0,256);
-
-   while(fgets(r_string,(1024*4+256-1),fl))
-   {
-      char* n_string = strchr(r_string,'\t'); // указатель на данные
-      if(!n_string)
-        continue;
-      *n_string = 0; // отрезание данных от строки сообщения
-      n_string++;
-      char *p = strchr(n_string,'\n');
-      if(p)
-         *p=0;
-      char* p_string = strchr(n_string,'\t');
-      if(p_string)
-      {
-         *p_string = 0;
-         p++;
-      };
-      char f_string[256];
-      EvnParseFormat(r_string,f_string);
-      int TblEvnNo = atoi(n_string);
-      if(TblEvnNo < 100)
-         continue;
-      xsTblEventData[TblEvnNo-100].hEvent = i;
-      strcpy(xsTblEventData[TblEvnNo-100].szFormat,r_string);
-      xsTblEventData[TblEvnNo-100].nFlags = (p_string==NULL) ? SPE_PUBLIC|SPE_WAIT|SPE_WITHTIME : atoi(p_string);
-      xsEventTypeData[i].iEvnNo = TblEvnNo;
-      strcpy(xsEventTypeData[i].FrmtEvnString,f_string);
-      ++i;
-   };
-   fclose(fl);
-   return true;
+   snprintf(m_Formats[i].data(), m_Formats[i].size(), "%s", s);
 }
 
 
@@ -297,11 +241,11 @@ Bool32 stdPrtConsole::AllocPrtConsole()
 
 
 
-Bool32 EvnParseFormat(char* in, char* out)
+Bool32 EvnParseFormat(const char* in, char* out)
 {
    if(!in || !out)
       RET_ZERO;
-   char *str = in;
+   const char *str = in;
    char out_str[256] = {0};
    Bool startf = FALSE;
    int i = 0;

@@ -1080,7 +1080,7 @@ result:
 /*
       *show_dp(msg,prev_layer,ir)=0;
       *show_dp(msg+strlen(msg),cur_layer,ir)=0;
-      show_and_wait(msg);
+      show_and_wait(msg); msg[0]=0;
 */
     }
 
@@ -1296,7 +1296,7 @@ static void show_layer(uchar let, int32_t prev, int32_t imax)
     }
     layer=cur_layer;
   }
-  show_and_wait(msg);
+  show_and_wait(msg); msg[0]=0;
 
 }
 

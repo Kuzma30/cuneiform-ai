@@ -73,10 +73,10 @@
 
 CTB_FUNC(int32_t) CTB_GetVersion(void );
 //***************** open/close function prototypes **********************
-CTB_FUNC(Bool32) CTB_create(char *file_name,uchar *data);
-CTB_FUNC(Bool32) CTB_create_gray(char *file_name,uchar *data);
+CTB_FUNC(Bool32) CTB_create(const char *file_name,uchar *data);
+CTB_FUNC(Bool32) CTB_create_gray(const char *file_name,uchar *data);
 CTB_FUNC(void) CTB_done(void );
-CTB_FUNC(Bool32) CTB_open(char *file_name,CTB_handle *hnd,char *attr);
+CTB_FUNC(Bool32) CTB_open(const char *file_name,CTB_handle *hnd,const char *attr);
 CTB_FUNC(void) CTB_close(CTB_handle *hnd);
 
 //***************** read function prototypes ****************************
@@ -102,7 +102,7 @@ CTB_FUNC(int32_t) CTB_compress(char *file_name);
 CTB_FUNC(int32_t) CTB_copy(char *newn, char *oldn);
 CTB_FUNC(int32_t) CTB_move(char *newn, char *oldn);
 CTB_FUNC(int32_t) CTB_rename(char *newn, char *oldn);
-CTB_FUNC(void) CTB_unlink(char *newn);
+CTB_FUNC(void) CTB_unlink(const char *newn);
 CTB_FUNC(void) CTB_align8_lines(uchar *bin,int32_t w, int32_t h);
 CTB_FUNC(void) CTB_align1_lines(uchar *bin,int32_t w, int32_t h);
 CTB_FUNC(void) CTB_align8_124lines(uchar *bin,int32_t w, int32_t h,
@@ -128,7 +128,7 @@ CTB_FUNC(Bool32) CTB_prot_gray_write(char *file_name,
 		unsigned char *PROT_raster,unsigned char let, int w, int h,
 		int align);
 //**************** CT FormReader data I/O **********************************
-CTB_FUNC(int32_t) CTB_AddRecRaster(char *fname, RecRaster *r,uchar let);
+CTB_FUNC(int32_t) CTB_AddRecRaster(const char *fname, RecRaster *r,uchar let);
 CTB_FUNC(int32_t) CTB_AddRecRaster_data(char *fname, RecRaster *r,uchar *data);
 CTB_FUNC(Bool32) CTB_ReadRecRaster(CTB_handle *hnd, int32_t num ,
 		uchar *let,RecRaster *r, uchar *data );

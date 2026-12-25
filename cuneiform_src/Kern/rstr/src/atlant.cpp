@@ -105,7 +105,7 @@ static uchar pens_leg[32] = {
 36
 };
 static uchar pen_ne_12[] = {0,12,36,64,96,100,128,160 };
-static char *legs_err[]={
+static const char *legs_err[]={
  "ok",
  "1st bad", "1st uneven", "1st like \\",
  "2nd bad", "2nd uneven", "2nd like \\",
@@ -120,7 +120,7 @@ static char *legs_err[]={
 static char roof_incompl[]={"incomplete roof/floor"};
 static char roof_hole[]={"gap not in place"};
 
-void est_snap(char user,cell *C,pchar txt);
+void est_snap(char user,cell *C,const char *txt);
 static uchar pen_roofm[8]={0,2,4,12,24,36,48,100};
 static uchar pen_roofn[8]={0,2,4,12,24,36,48,100};
 static uchar pen_iroofn[8]={0,0,0,0,12,36,48,100};

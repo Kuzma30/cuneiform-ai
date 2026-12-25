@@ -200,7 +200,7 @@ void set_bad_cell(CSTR_rast c) {
 ////////////////////////////////////////////
 //////////
 // dm2.c
-void glsnap(char I, CSTR_rast C, char *txt) {
+void glsnap(char I, CSTR_rast C, const char *txt) {
 
 	if (!db_status)
 		return;

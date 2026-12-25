@@ -369,7 +369,7 @@ int16_t  partbrk(SOBJ*obj,SPART  part[])
 /* ********************************************************************** */
  int16_t nextart (SOBJ * obj)
  {
-  register int16_t  ind_in_part;
+  int16_t  ind_in_part;
   int16_t  ind_in_art;
   int16_t  fst_in_obj;
   int16_t  nxt_in_obj;

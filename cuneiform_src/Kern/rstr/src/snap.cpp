@@ -136,7 +136,7 @@ static  uchar *snap_fict[]={
 (uchar*)("Fict0"),(uchar*)("Fict1"),(uchar*)("Fict2"),(uchar*)("Fict3"),(uchar*)("Fict4"),(uchar*)("Fict5"),(uchar*)("Fict6"),(uchar*)("Fict7"),(uchar*)("Fict8"),(uchar*)("Fict9"),(uchar*)("Fict10"),(uchar*)("Fict11"),(uchar*)("Fict12"),(uchar*)("Fict13"),(uchar*)("Fict14"),(uchar*)("\0")
 // a    b       c       d       e       f       g       h       i       j       k        l        m         n        o
 };
-static char *snap_pass_help[]={
+static const char *snap_pass_help[]={
 /* a */"разрезание (и склеивание для русского)",
 /* b */"склеивание ( для нерусского)",
 /* c */"контекст (+выпрямление)",
@@ -170,7 +170,7 @@ static  uchar *snap_bl[]={
 (uchar*)("STAT Base Lines"),(uchar*)("PUMA & STAT Base Lines"), (uchar*)("PUMA & STAT Base Lines & Differences"),(uchar*)("\0")
 // a   b
 };
-static char *snap_bl_help[]={
+static const char *snap_bl_help[]={
 /* a */"Статистический метод определения базовых линий\x0D\x0AОстанов и прорисовка базовых линий осуществляется в режиме установки точки",
 /* b */"PUMA + cтатистический метод.\x0D\x0AСтатистический метод работает фиктивно.\x0D\x0AОстанов и прорисовка базовых линий осуществляется в режиме установки точки",
 /* c */"PUMA + cтатистический метод.\x0D\x0AСтатистический метод работает фиктивно.\x0D\x0AПоказать различия на всей странице.",
@@ -189,7 +189,7 @@ LDPUMA_SetConsoleProperty(0,0,
         CodePages[3],   NULL);
 return;
 }
-static int Lang_Console(char *text, uchar lang)
+static int Lang_Console(const char *text, uchar lang)
 {
 char    buf[1024];
 //LDPUMA_SetConsoleProperty(Bool32 bold,Bool32 italic,
@@ -203,12 +203,12 @@ strcat(buf,"\n");
 return LDPUMA_Console(buf);
 }
 
-static int Snap_Console(char *text)
+static int Snap_Console(const char *text)
 {
 return Lang_Console(text,language);
 }
 
-static int RUS_Console(char *text)
+static int RUS_Console(const char *text)
 {
 return Lang_Console(text,3);
 }
@@ -554,7 +554,7 @@ snap_show_text((const char*)(buf));
 return;
 }
 
-int32_t snap_AddRecRaster(char *fname, RecRaster *r,uchar let, uchar font)
+int32_t snap_AddRecRaster(const char *fname, RecRaster *r,uchar let, uchar font)
 {
 #ifdef _USE_CTB_
 CTB_handle  hnd;

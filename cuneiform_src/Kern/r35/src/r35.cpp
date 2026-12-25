@@ -131,8 +131,8 @@ typedef struct eltab
  uint16_t vect[15];             /* the vector of the letter */
  } elm3x5;
 
-static Bool32 r35_init(char *, elm3x5 **, ind3x5 **);
-static Bool32 r35_save(char *name,elm3x5 *tab3x5this, ind3x5 *header3x5this, int num);
+static Bool32 r35_init(const char *, elm3x5 **, ind3x5 **);
+static Bool32 r35_save(const char *name,elm3x5 *tab3x5this, ind3x5 *header3x5this, int num);
 static Bool32 r35_delete_elm3x5(uchar let, int32_t   num_del);
 static Bool32 r35_close( elm3x5 **, ind3x5 **);
 static int32_t r35_cpu=0;
@@ -528,7 +528,7 @@ switch(cpu)
 return;
 }
 
-Bool32 r35_init(char *name,elm3x5 **tab3x5this, ind3x5 **header3x5this)
+Bool32 r35_init(const char *name,elm3x5 **tab3x5this, ind3x5 **header3x5this)
 {
 int32_t f=open_data_file(name, O_BINARY|O_RDONLY); /* , S_IREAD */
 uint32_t num;
@@ -578,7 +578,7 @@ close(f);
 return 1;
 }
 
-Bool32 r35_save(char *name,elm3x5 *tab3x5this, ind3x5 *header3x5this, int num)
+Bool32 r35_save(const char *name,elm3x5 *tab3x5this, ind3x5 *header3x5this, int num)
 {
 int32_t f,i;
 

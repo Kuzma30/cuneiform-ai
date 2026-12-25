@@ -1530,7 +1530,7 @@ int16_t type_acc(cell *c,Bool enable_mark_satellit)
 static int16_t acc_lr(cell *c,cell *cc,puchar r)
  {
  int16_t l,r1,r2,r3,b,s1,s2,s3,s4,s13,s24,i,j,d;
- char *sCanHaveLRAccents = NULL;     // 21.08.1997 E.P. for Polish
+ const char *sCanHaveLRAccents = NULL;     // 21.08.1997 E.P. for Polish
  int16_t nCanHaveLRAccents = 0;
  uchar let;
 

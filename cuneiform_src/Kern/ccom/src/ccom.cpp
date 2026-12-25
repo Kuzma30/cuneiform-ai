@@ -81,14 +81,14 @@ void *ma = malloc(len);
     return ma;
 }
 static void     ccom_free(void *ptr,uint32_t len) { free(ptr);};
-static FILE *   ccom_fopen(char *name,char *type) { return fopen(name,type);};
+static FILE *   ccom_fopen(const char *name,const char *type) { return fopen(name,type);};
 static void     ccom_fclose(FILE *file) { fclose(file);};
 static int      ccom_fread(void *dst, int len , int num,FILE *file) { return fread(dst,len,num,file);};
 static int      ccom_fwrite(void *dst, int len, int num,FILE *file) { return fwrite(dst,len,num,file);};
 
 static void * (*my_alloc)(uint32_t len)                 = ccom_alloc;
 static void   (*my_free )(void *,uint32_t len)          = ccom_free;
-static FILE * (*my_fopen)(char *name,char *type) = ccom_fopen;
+static FILE * (*my_fopen)(const char *name,const char *type) = ccom_fopen;
 static void   (*my_fclose)(FILE *file)           = ccom_fclose;
 static int    (*my_fread) (void *dst, int len, int num,FILE *file) = ccom_fread;
 static int    (*my_fwrite)(void *dst, int len, int num,FILE *file) = ccom_fwrite;

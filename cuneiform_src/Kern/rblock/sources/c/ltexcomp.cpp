@@ -287,9 +287,9 @@ static void RewriteAllStripsPointers
     int   nLength
 )
 {
-    register STRIP *pStrip;
-    register COMP  *pComp;
-    register int   offset;
+    STRIP *pStrip;
+    COMP  *pComp;
+    int   offset;
 
     if (pOldStripsPool == NULL || pStripsPool == pOldStripsPool)
         return;
@@ -388,9 +388,9 @@ static void RewriteAllCompsPointers
     int  nLength
 )
 {
-    register COMP  *pComp;
-    register INTERVAL *pInt;
-    register int   offset;
+    COMP  *pComp;
+    INTERVAL *pInt;
+    int   offset;
 
     if (pOldCompsPool == NULL || pCompsPool == pOldCompsPool)
         return;

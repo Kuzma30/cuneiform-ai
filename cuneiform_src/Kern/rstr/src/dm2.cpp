@@ -1126,7 +1126,7 @@ static int16_t contain(cell *new_, cell *old)
  return 1;
  }
 
-void glsnap(char I, cell *C, char *txt)
+void glsnap(char I, cell *C, const char *txt)
  {
 
  if (!db_status) return;

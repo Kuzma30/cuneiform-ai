@@ -111,7 +111,7 @@ void ErrorNoEnoughMemory (const char *message)
 //    exit (-1);
 }
 
-void ErrorInternal (char * s)
+void ErrorInternal (const char *s)
 {
     LDPUMA_Console ("Internal error: %s - press any key\n", s);
 //    LT_Getch ();
@@ -419,7 +419,7 @@ void ErrorNoEnoughMemory (const char *message)
     error_exit (ERR_comp, ERROR_NO_ENOUGH_MEMORY);
 }
 
-void ErrorInternal (char * s)
+void ErrorInternal (const char *s)
 {
 
 

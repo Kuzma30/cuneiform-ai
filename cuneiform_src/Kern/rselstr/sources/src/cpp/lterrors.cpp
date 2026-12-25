@@ -106,7 +106,7 @@ void ErrorNoEnoughMemory (const char *message)
 	longjmp (fatal_error_exit, -1);
 }
 
-void ErrorInternal (char * s)
+void ErrorInternal (const char *s)
 {
 	LDPUMA_Console ("Internal error: %s - press any key\n", s);
 	FreeAllData ();

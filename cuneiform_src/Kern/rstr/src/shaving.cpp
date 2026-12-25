@@ -171,7 +171,7 @@ static int16_t Guo_and_Hall_algorithm       (void);
 static int16_t skin                         (int16_t, int16_t);
 static int16_t Karzanov_and_Komissarchik_algorithm (void);
 static int16_t is_internal                  (int16_t, int16_t);
-static int16_t check_shape                  (int16_t, int16_t, pchar, int16_t);
+static int16_t check_shape                  (int16_t, int16_t, const char *, int16_t);
 static int16_t check_picture                (int16_t, int16_t);
 static int16_t Talalai_algorithm            (void);
 
@@ -899,7 +899,7 @@ typedef struct
       {
       int16_t   max_neighbors;
       int16_t   min_neighbors;
-      pchar string;
+      const char *string;
       } SHAPE;
 
 SHAPE picture_shape [] =
@@ -923,7 +923,7 @@ static int16_t is_internal (int16_t x, int16_t y)
 }
 
 
-static int16_t check_shape (int16_t x, int16_t y, pchar sh_string, int16_t offset)
+static int16_t check_shape (int16_t x, int16_t y, const char *sh_string, int16_t offset)
 {
     int16_t i, j;
 

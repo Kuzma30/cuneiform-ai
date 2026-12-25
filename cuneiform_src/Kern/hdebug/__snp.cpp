@@ -535,7 +535,7 @@
 		DrawRaster((DPUMA_RecRaster *)raster);
 	};
 	//////////////////////////////////////////////
-	void LDPUMA_RasterText(char * lpText)
+	void LDPUMA_RasterText(const char *lpText)
 	{
 		if(RasterText)
 		RasterText(lpText);
@@ -718,7 +718,8 @@
 	//////////////////////////////////////////////
 	char * LDPUMA_GetFileName(Handle wnd)
 	{
-		char * rc = "";
+		static char empty[1] = "";
+		char * rc = empty;
 		if(fGetFileName)
 		rc = fGetFileName(wnd);
 		return rc;

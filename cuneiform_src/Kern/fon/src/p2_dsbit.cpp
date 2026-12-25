@@ -67,7 +67,7 @@ extern const int Num11[256];
 // black point == 1 !
 static int16_t DistanceBitDLL(uchar *b1, int16_t xbyte1, int16_t yrow1, uchar *b2,
 		int16_t xbyte2, int16_t yrow2, int16_t porog) {
-	register int16_t i, j;
+	int16_t i, j;
 	int16_t xbyte = MIN(xbyte1, xbyte2);
 	int16_t yrow = MIN(yrow1, yrow2);
 	int16_t dist;
@@ -113,7 +113,7 @@ static int16_t DistanceBitDLL(uchar *b1, int16_t xbyte1, int16_t yrow1, uchar *b
 /**************************************/
 int16_t DistanceBitFull(uchar *b1, int16_t xbyte1, int16_t yrow1, uchar *b2,
 		int16_t xbyte2, int16_t yrow2) {
-	register int16_t i, j;
+	int16_t i, j;
 	int16_t xbyte = MIN(xbyte1, xbyte2);
 	int16_t yrow = MIN(yrow1, yrow2);
 	int16_t dist;
@@ -146,7 +146,7 @@ int16_t DistanceBitFull(uchar *b1, int16_t xbyte1, int16_t yrow1, uchar *b2,
 /**************************************/
 // move bitmaps left-right on mov bit ( <8!)
 void MoveRightBmp(uchar *buf, int16_t mov, int16_t xbyte, int16_t yrow) {
-	register int16_t i, j;
+	int16_t i, j;
 	int16_t mov1 = 8 - mov;
 
 	for (i = 0; i < yrow; i++, buf += xbyte) {
@@ -157,7 +157,7 @@ void MoveRightBmp(uchar *buf, int16_t mov, int16_t xbyte, int16_t yrow) {
 }
 ////////////
 void MoveLeftBmp(uchar *buf, int16_t mov, int16_t xbyte, int16_t yrow) {
-	register int16_t i, j;
+	int16_t i, j;
 	int16_t mov1 = 8 - mov;
 
 	for (i = 0; i < yrow; i++, buf += xbyte) {
@@ -171,7 +171,7 @@ void MoveLeftBmp(uchar *buf, int16_t mov, int16_t xbyte, int16_t yrow) {
 int16_t CheckCenterSymbol(uchar *b1, int16_t xbyte, int16_t yrow, uchar *b2,
 		uchar *tbuf, int16_t xbit2, int16_t yrow2, int16_t *sdvigx, int16_t *sdvigy,
 		int16_t firdist) {
-	register int16_t i;
+	int16_t i;
 	int16_t dist, bestdist;
 	int16_t xbyte2 = (xbit2 >> 3) + 1; // bytes in row
 	int16_t bestx = 0;

@@ -163,15 +163,15 @@ double NegBlack(uchar* pmasp,Rect16 Rc)
  int w=Rc.right-Rc.left+1;
  const int bytewide=(w+7)/8;
  int h=Rc.bottom-Rc.top+1;
- register int i=7-(bytewide*8-w);
+ int i=7-(bytewide*8-w);
  int k;
  int rect=w&7;
  if(!rect)
 	 rect=8;
- register uchar bytep;
- register int count_black=w*h;
- register uchar* p=pmasp;
- register uchar* pend=p+h*bytewide;
+ uchar bytep;
+ int count_black=w*h;
+ uchar* p=pmasp;
+ uchar* pend=p+h*bytewide;
  i=1;
  for(;p<pend;p++)
  {
@@ -273,15 +273,15 @@ void CutNeg(Handle hCPage,NegList** proot,int& nRc,int skew)
  int rect;
  int top;
  int oldtop;
- register uchar bytep;
- register int count_black;
+ uchar bytep;
+ int count_black;
  double proc;
  Bool neg;
  Rect16 Rc;
  NegList* temp;
  int stop;
- register uchar* p;
- register uchar* pend;
+ uchar* p;
+ uchar* pend;
  int neg_top;
  int neg_bottom;
  int neg_left;
@@ -600,13 +600,13 @@ void NormNeg(Handle hCPage,NegList* now,NegList** proot,int& nRc)
  int w;
  int h;
  int rect;
- register uchar bytep;
- register int count_black;
+ uchar bytep;
+ int count_black;
  int topp,lp;
  double proc;
  int stop;
- register uchar* p;
- register uchar* pend;
+ uchar* p;
+ uchar* pend;
  uchar* pbeg;
 
 
@@ -1029,15 +1029,15 @@ Bool IsNegBlack(Handle hCPage,NegList* now)
  int w=(now->neg).pRc[0].right-(now->neg).pRc[0].left+1;
  int h=(now->neg).pRc[0].bottom-(now->neg).pRc[0].top+1;
  const int bytewide=(w+7)/8;
- register int count_black=w*h;
- register uchar bytep;
+ int count_black=w*h;
+ uchar bytep;
  i=7-(bytewide*8-w);
  j=128;
  int rect=w&7;
  if(!rect)
 	 rect=8;
 
- register uchar* p=pmasp;
+ uchar* p=pmasp;
  const uchar* pend=p+h*bytewide;
  i=1;
  for(;p<pend;p++)

@@ -57,6 +57,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef _PRT_H_
 #define _PRT_H_
 
+#include <array>
 #include <string>
 #include <list>
 #include <vector>
@@ -129,10 +130,13 @@ class CTableEvnFiller
 {
    char m_szTableName[MAX_PATH];
 public:
-   vector<StdPrtEvent> xsTblEventData;
+   vector<StdPrtEvent> xsTblEventData;	// szFormat points into m_Formats
    CTableEvnFiller();
-   ~CTableEvnFiller();
-   bool OpenEvnTable(char *TableName);
+   CTableEvnFiller(const CTableEvnFiller &) = delete;
+   CTableEvnFiller & operator=(const CTableEvnFiller &) = delete;
+private:
+   vector<std::array<char, 256> > m_Formats;
+   void SetFormat(size_t i, const char *s);
 };
 
 // console
@@ -403,7 +407,7 @@ typedef struct tagStdPrtEventData
 
 
 bool ReadFromEvnTable(char* TableName);
-Bool32 EvnParseFormat(char* in, char* out);
+Bool32 EvnParseFormat(const char* in, char* out);
 bool PrtLoad();
 void PrtUnload();
 

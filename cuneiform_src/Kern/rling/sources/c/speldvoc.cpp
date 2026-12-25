@@ -195,7 +195,7 @@ int16_t voc_init (
 void voc_open (
       voc_state * voc         /*structure of current state of vocabulary */
       )
-{ register int16_t i;
+{ int16_t i;
 
   voc->lev=-1;
   for ( i=0; i < MAX_WORD_SIZE ; i++ ) voc->path[i]=0;

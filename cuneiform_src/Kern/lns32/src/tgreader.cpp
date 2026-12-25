@@ -160,7 +160,7 @@ void*   TigerReader::getLine(void)
          if (bFotoMetrics == 0x00)  // white is zero
 			{
 				#ifdef NO_ASM
-               register int32_t* cur_dword = (int32_t*)line_buf;
+               int32_t* cur_dword = (int32_t*)line_buf;
                int ww16 = dword_len >> 4;
                while (ww16--)
                {

@@ -152,7 +152,7 @@ static void NHdiff                  (cell *);
 static void TYcell                  (cell *);
 static void GCcell                  (cell *);
 static void set_mem                 (void);
-static int16_t  check_two_case          (cell *, pchar);
+static int16_t  check_two_case          (cell *, const char *);
 static void comptorast              (puchar, cell *);
 static void make_hor_vert           (cell *);
 static void make_hist               (void);
@@ -712,7 +712,7 @@ static void set_mem ()
     for (i = 0; i < NFUNC; i++, c += MAX_HOR_IL1 / 4)       peak_vect [i] = (puchar)(c);
 }
 
-static int16_t check_two_case (cell *C, pchar c)
+static int16_t check_two_case (cell *C, const char *c)
 {
     int16_t     i, n;
     version *v;

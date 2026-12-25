@@ -56,7 +56,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "ctb.h"
 
-CTB_FUNC(int32_t) CTB_AddRecRaster(char *fname, RecRaster *r,uchar let)
+CTB_FUNC(int32_t) CTB_AddRecRaster(const char *fname, RecRaster *r,uchar let)
 {
 CTB_handle  hnd;
 int32_t       num;

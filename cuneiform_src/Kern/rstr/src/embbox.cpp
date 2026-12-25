@@ -104,7 +104,7 @@ static indBOX *wiptr, *indp;
 static uchar curlet;
 
 char forbidBOX[]={"&#@!-."};
-char *db_m1[]={"3x3 tab","3x7 tbl", "5x11 t","7x13 march","16x16 cell"};
+const char *db_m1[]={"3x3 tab","3x7 tbl", "5x11 t","7x13 march","16x16 cell"};
 
 static puchar full_list[512];
 static puchar font_full_list[512];
@@ -618,7 +618,7 @@ static puchar list_BOX(puchar free, int16_t typl)
 {
  int16_t flp;
  uchar tlw;
- register unsigned ocurlet;
+ unsigned ocurlet;
  uint16_t list;
  indBOX *owiptr;
  elmBOX *matr, *wmatr;

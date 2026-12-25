@@ -957,7 +957,7 @@ static void make_dig_chr_chain() {
 	up_rest_str();
 }
 
-static void up_substr(pchar substr) {
+static void up_substr(const char *substr) {
 	int16_t wlet, n, i, shift;
 	dv *cv;
 	cell *wc;
@@ -994,7 +994,7 @@ static void up_rest_str() {
 	}
 }
 
-static int16_t get_est_substr_in_word(pchar str) {
+static int16_t get_est_substr_in_word(const char *str) {
 	dv *cv;
 	int16_t n, m, sump, lstr, shift;
 
@@ -1043,7 +1043,7 @@ static int16_t est_rest_dig(dv *from) {
 	ERD_Ret: return ret_est;
 }
 
-static int16_t test_var(pchar str_var) {
+static int16_t test_var(const char *str_var) {
 	int16_t rc, curest;
 
 	curest = 0;

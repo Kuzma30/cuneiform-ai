@@ -2358,28 +2358,28 @@ void CKronrodBinarizator::memory_free()
 	hPPMEM = 0;
 }
 
-void CKronrodBinarizator::pr_ERR(pchar text)
+void CKronrodBinarizator::pr_ERR(const char *text)
 {
 	wsprintf ((char *)(mkText), (char *)text);
 	MMM;
 	//////	MessageBox (GetFocus(), mkText, 0, MB_SYSTEMMODAL);
 }
 
-void CKronrodBinarizator::pr_ERR_1(pchar text, int32_t n1)
+void CKronrodBinarizator::pr_ERR_1(const char *text, int32_t n1)
 {
 	//////	wsprintf (mkText, "MK GREY MESSAGE [1] %s %d", text, n1);
 	wsprintf ((char *)mkText, (char *)text, n1);
 	MMM;
 }
 
-void CKronrodBinarizator::pr_ERR_2(pchar text, int32_t n1, int32_t n2)
+void CKronrodBinarizator::pr_ERR_2(const char *text, int32_t n1, int32_t n2)
 {
 	//////	wsprintf (mkText, "MK GREY MESSAGE [2] %s %d,%d", text, n1, n2);
 	wsprintf ((char *)mkText, (char *)text, n1, n2);
 	MMM;
 }
 
-void CKronrodBinarizator::pr_ERR_3(pchar text, int32_t n1, int32_t n2, int32_t n3)
+void CKronrodBinarizator::pr_ERR_3(const char *text, int32_t n1, int32_t n2, int32_t n3)
 {
 	wsprintf ((char *)mkText, (char *)text, n1, n2, n3);
 	MMM;

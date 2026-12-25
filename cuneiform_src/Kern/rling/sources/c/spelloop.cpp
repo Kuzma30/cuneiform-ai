@@ -616,7 +616,7 @@ int16_t anal_part_wrd(SOBJ * obj, LTIMG * wrddef[], struct dict_state * dict,
 int16_t pull_to_stat(int16_t status,SOBJ*obj,SPART *part,
 		LTIMG wrdimg[],LTIMG *wrddef[])
 {
-	register int16_t i;
+	int16_t i;
 	int16_t lth;
 
 	if(obj->pos_part_nmb!=1)
@@ -653,7 +653,7 @@ int16_t pull_to_stat(int16_t status,SOBJ*obj,SPART *part,
 
 void investigate_word(int16_t status,SOBJ *obj,LTIMG *wrddef[],
 		WTOKEN *token)
-{	register char fst_lt=1;
+{	char fst_lt=1;
 	token->nmb=obj->nmb;
 	token->segm=obj->tif_ref.segm;
 	token->symb=obj->tif_ref.symb;
@@ -722,7 +722,7 @@ void set_context(WTOKEN *left,WTOKEN *right)
 /****************************************************************************/
 
 int16_t set_img_for_found(SOBJ *obj,SPART *part,LTIMG wrdimg[])
-{	register int16_t in_obj,in_part=0,in_word=0;
+{	int16_t in_obj,in_part=0,in_word=0;
 	int16_t in_art;
 	for( in_obj= part->beg; in_obj < part->end; in_obj++,in_part++,in_word++)
 	{	wrdimg[in_word].blank=0;
@@ -760,7 +760,7 @@ int16_t set_img_for_found(SOBJ *obj,SPART *part,LTIMG wrdimg[])
 /*    alternatives. BLANK is treated as ordinal letter.                     */
 /****************************************************************************/
 int16_t set_img_for_notfound(SOBJ *obj,SPART *part,LTIMG wrdimg[])
-{	register int16_t in_obj,in_word=0;
+{	int16_t in_obj,in_word=0;
 
 	for( in_obj= part->beg; in_obj < part->end; in_obj++,in_word++)
 	{	wrdimg[in_word].blank=0;
@@ -774,7 +774,7 @@ int16_t set_img_for_notfound(SOBJ *obj,SPART *part,LTIMG wrdimg[])
 /* alternatives  occured over page.                                        */
 /***************************************************************************/
 int16_t stat_replacements(SOBJ *obj)
-{	register int16_t in_obj,in_tab,in_pos;
+{	int16_t in_obj,in_tab,in_pos;
 	int16_t ret=No;
 	for(in_obj=0;in_obj<obj->pos_part[obj->pos_part_nmb];in_obj++)
 	for(in_tab=0; in_tab<rst_last;in_tab++)

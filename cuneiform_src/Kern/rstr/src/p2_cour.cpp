@@ -97,7 +97,7 @@ void set_alphabet(unsigned char *alpha,unsigned char *letters)
     return;
 }
 
-static void print_method(FILE *fp,RecVersions *res,char *s,int ansi)
+static void print_method(FILE *fp,RecVersions *res,const char *s,int ansi)
 {
     int ii;
     fprintf(fp, "%s", s);

@@ -798,8 +798,8 @@ if (multy_language&&language==PUMA_LANG_RUSSIAN)
  void collect_repl_stat(SOBJ *obj,int16_t npos,int16_t nalt)
 {
  if( rst_last < RST_BUFF_SIZE)
-  { register int16_t i;
-    register uchar was,be,ex=No;
+  { int16_t i;
+    uchar was,be,ex=No;
     was=obj->pos[npos].alt[0].orig.code;
      be=obj->pos[npos].alt[nalt].orig.code;
     for( i=0; i<rst_last;i++)

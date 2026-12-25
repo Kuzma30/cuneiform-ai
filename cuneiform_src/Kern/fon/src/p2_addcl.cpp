@@ -108,7 +108,7 @@ void EndHausdorfDLL(void);
 int16_t MakeClusters(int16_t fir,int16_t NumAll,int16_t CurClus,int16_t porog,int16_t AllCount);
 int16_t SaveSym(char *NameWr,int16_t NumAll,uchar *buf,int16_t size,MKFAM accept);
 int16_t ReadAllFromWr(char  *name,uchar *buf,int16_t size,int16_t *nClu,char *movxy,int16_t NumAll,int16_t AllCount);
-void MakRas(char *inp,char *ras,int16_t point);
+void MakRas(char *inp,const char *ras,int16_t point);
 int16_t GetNumSym(char *NameWr);
 
 #define MAXWELHAU  16

@@ -157,7 +157,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	 //		   == 0 no file or invalid file
 	 //		   > 0 O.K
 	 //
-	FON_FUNC(int32_t)  FONInit(char *);
+	FON_FUNC(int32_t)  FONInit(const char *);
 
     FON_FUNC(void)   FONDone(void);
 

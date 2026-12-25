@@ -104,7 +104,7 @@ void full_snap (cell *c,
 		int16_t tab_angle[],
 		int16_t left_mode, int16_t right_mode, int16_t opt, int16_t wide,
 		int16_t inc_v, int16_t t);
-void short_snap (char *s, int16_t t);
+void short_snap (const char *s, int16_t t);
 /*----------------------------------------------------------------------*/
 						// STIC_MAK.C MODULES:
 

@@ -161,9 +161,9 @@ int16_t check_art_dict (char word[], int16_t * wordlth, int16_t * vockind)
       char                    pref;
       char                   postf;
       char  CapWord[MAX_WORD_SIZE];
- register pchar             body_b;
+ pchar             body_b;
       pchar                 body_e;
- register uchar             *p;
+ uchar             *p;
   word[*wordlth+1]=0;
 
   for ( p =(uchar*)(word),body_b = CapWord; *p  ; p++,body_b++)

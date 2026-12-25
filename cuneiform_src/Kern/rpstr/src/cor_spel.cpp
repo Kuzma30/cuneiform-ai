@@ -1117,7 +1117,7 @@ BALTIC_CHARSET				 , // LANG_ESTONIAN	    26
 TURKISH_CHARSET				   // LANG_TURKISH		27
 };
 
-static int Lang_Console(char *text, uchar lang)
+static int Lang_Console(const char *text, uchar lang)
 {
 char    buf[1024];
 LDPUMA_SetConsoleProperty(0,0,0,0,0,0,0,CodePages[lang],NULL);
@@ -1126,12 +1126,12 @@ strcat(buf,"\n");
 return LDPUMA_Console(buf);
 }
 
-int Snap_Console(char *text)
+int Snap_Console(const char *text)
 {
 return Lang_Console(text,language);
 }
 
-int Snap_ConsoleLang(char *text,uchar lang)
+int Snap_ConsoleLang(const char *text,uchar lang)
 {
 return Lang_Console(text,lang);
 }
@@ -1642,7 +1642,7 @@ for(n=0;*wrd;wrd++)
 return n;
 }
 
-static char *rpstr_short_prefix[]={
+static const char *rpstr_short_prefix[]={
 "по",
 "в",
 "и",
@@ -1663,7 +1663,7 @@ static char *rpstr_short_prefix[]={
 "кто",
 "\0"
 };
-static char *rpstr_short_postfix[]={
+static const char *rpstr_short_postfix[]={
 "по",
 "в",
 "и",
@@ -1684,7 +1684,7 @@ static char *rpstr_short_postfix[]={
 "кто",
 "\0"
 };
-static char *rpstr_disable_words[]={
+static const char *rpstr_disable_words[]={
 "=",
 "+",
 "-",
@@ -1701,7 +1701,7 @@ static char *rpstr_disable_words[]={
 "#",
 "\0"
 };
-Bool32 rpstr_is_voc_word(uchar *wrd, char *voc[])
+Bool32 rpstr_is_voc_word(uchar *wrd, const char *voc[])
 {
 int32_t   i;
 for(i=0; voc[i][0]!=0;i++)
@@ -2552,9 +2552,9 @@ Bool32 wasLiga = FALSE;
 // Nick 7.01.2002
 // попытка типичных для распознавания замен
 #define MAX_STANDARD 15
-static char *standIni[MAX_STANDARD]={
+static const char *standIni[MAX_STANDARD]={
 	"m", "m", "rn", "ri", "rri", "n","ll","g","g","li","h","U","Li","nn","nn"};
-static char *standReplace[MAX_STANDARD]={
+static const char *standReplace[MAX_STANDARD]={
 	"rn", "rri", "m", "n", "m", "ri","g","ll","il","h","li","Li","U","rm","mr"};
 /////////
 // найти нужное место

@@ -271,7 +271,7 @@ void std_init(void)
 
 void initcode( void )
 {
-  register int16_t i;
+  int16_t i;
 
   memset( all_lt, 0, sizeof(all_lt));
 
@@ -340,7 +340,7 @@ int16_t symcode(char  *ed)
 /**********************************************************************/
 void initstdn(void)
 {
-  register int16_t i, j;
+  int16_t i, j;
 
   memset( tabstdn, 0xFF, sizeof(tabstdn) );
 

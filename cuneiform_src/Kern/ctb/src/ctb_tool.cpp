@@ -79,7 +79,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //********************************************************************
 static uchar save_pack[256*128+3+CTB_DATA_SIZE]; // global bit map buffer
 static uchar zero_data[CTB_DATA_SIZE]={0};  // zero attributes              //
-static char *error_strings[]={
+static const char *error_strings[]={
 "Error free!",
 "Can't open .CTB-file",
 "Seek error",
@@ -111,7 +111,7 @@ static void     xor_one_line(uchar *bin,uchar *bin1,int32_t wb);
 //************ global functions : ************************************
 //********************************************************************
 char *  ctb_last_punct(char *word);
-Bool32  CTB_files_init(char *file_name,uchar *data,int16_t maxX,int16_t maxY,
+Bool32  CTB_files_init(const char *file_name,uchar *data,int16_t maxX,int16_t maxY,
                     int16_t dpb,uchar signums, uchar attr_size);
 //********************************************************************
 //************ global data : *****************************************
@@ -168,15 +168,15 @@ static void free_tmp_pattern(char* tmp) {
   free(tmp);
 }
 #else
-static char* get_tmp_pattern() {
+static const char* get_tmp_pattern() {
   return "/tmp/cuneiform-XXXXXXX";
 }
-static void free_tmp_pattern(char* dummy) {
+static void free_tmp_pattern(const char* dummy) {
 }
 #endif
 
 CTB_FUNC(int32_t) CTB_gettmpdirname(void) {
-    char* tmp = get_tmp_pattern();
+    const char* tmp = get_tmp_pattern();
     ctb_tmp_dir = (char*)(malloc(strlen(tmp) + 1));
     strncpy(ctb_tmp_dir, tmp, strlen(tmp) + 1);
     ctb_tmp_dir = mkdtemp(ctb_tmp_dir);
@@ -198,25 +198,26 @@ strcpy(str, error_strings[ctb_err_code-1] );
 return str;
 }
 
-CTB_FUNC(Bool32)  CTB_open(char *filename, CTB_handle *hnd, char *attr)
+CTB_FUNC(Bool32)  CTB_open(const char *filename, CTB_handle *hnd, const char *attr)
 {
 char lin[MAXPATH],file_name[MAXPATH],*p;
 H_CTB_file HCTB;
 ctb_err_code = CTB_ERR_NONE;
 strcpy(file_name,filename);
 p=ctb_last_punct(file_name);
-strlwr(attr);
+// (strlwr(attr) wrote into the caller's string, usually a literal)
+const char mode = (char)tolower((unsigned char)attr[0]);
 memset(hnd,0,sizeof(CTB_handle));
 if( p ) *p='\0';
 SPRINTF(lin,"%s/%s.CTB",ctb_tmp_dir,file_name);
 
-hnd->bas = fopen(lin,*attr=='r' ? R_B : R_B_PLUS);
+hnd->bas = fopen(lin,mode=='r' ? R_B : R_B_PLUS);
 if( hnd->bas==BAD_FOPEN )
         {
         ctb_err_code = CTB_ERR_OPEN_CTB;
         return 0;    //  can't open CTBile //
         }
-hnd->attr = *attr=='r' ? 'r' : 'w';
+hnd->attr = mode=='r' ? 'r' : 'w';
 
 if( fseek(hnd->bas,0,SEEK_SET))
         {
@@ -273,7 +274,7 @@ if( fseek(hnd->bas,0,SEEK_END) )  // ???? //
         }
 
 SPRINTF(lin,"%s/%s.IND",ctb_tmp_dir,file_name);
-hnd->ndx = fopen(lin,*attr=='r' ? R_B : R_B_PLUS);
+hnd->ndx = fopen(lin,mode=='r' ? R_B : R_B_PLUS);
 if( hnd->ndx==BAD_FOPEN )
         {
         ctb_err_code = CTB_ERR_OPEN_NDX;
@@ -367,7 +368,7 @@ return FALSE;
 }
 
 // for LEM PRO 256x128x2 ONLY
-CTB_FUNC(Bool32)  CTB_create(char *file_name,uchar *data)
+CTB_FUNC(Bool32)  CTB_create(const char *file_name,uchar *data)
 {
 uchar   attr_size=32+2; // version 7
 
@@ -383,7 +384,7 @@ if( data && data[0] )
 return  CTB_files_init(file_name,data,256,128,8,CTB_NON_SIGNUMS,attr_size);
 }
 
-CTB_FUNC(Bool32)  CTB_create_gray(char *file_name,uchar *data)
+CTB_FUNC(Bool32)  CTB_create_gray(const char *file_name,uchar *data)
 {
 uchar   attr_size=32+2; // version 7
 if( data && data[0] )
@@ -1389,7 +1390,7 @@ do{
 return NULL;     // i==4                         //
 }
 
-Bool32  CTB_files_init(char *filename,uchar *data,int16_t maxX, int16_t maxY,
+Bool32  CTB_files_init(const char *filename,uchar *data,int16_t maxX, int16_t maxY,
       int16_t dpb, uchar signums, uchar attr_size)
 {
 H_CTB_file H_CTB={{'C','T'},0,0,0,0,0,0,0,0,{0}}; // signatura only //

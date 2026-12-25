@@ -815,7 +815,7 @@ return( prob);
 
 
 /* out text string */
-void short_snap(char *s,int16_t typ_snap)
+void short_snap(const char *s,int16_t typ_snap)
 {
 //////mk_INT_short_snap_last_typ = typ_snap;	// DELETE 24.06.1993
 if ( db_status && ( typ_snap==0 ||
@@ -850,7 +850,7 @@ uchar	cUR = (r->up_hook)   ? '~' : ' ',  dUR = r->up_serif;
 uchar	cDL = (l->down_hook) ? '_' : ' ',  dDL = l->down_serif;
 uchar	cDR = (r->down_hook) ? '_' : ' ',  dDR = r->down_serif;
 int16_t	cut_0123;
-static	char	*vars_cut_0123 [] =  {	"NO CUT",	// 0
+static	const char *vars_cut_0123 [] =  {	"NO CUT",	// 0
 					"CUT R",	// 1
 					"CUT L",	// 2
 					"CUT L,R" };	// 3

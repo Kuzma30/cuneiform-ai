@@ -356,7 +356,7 @@ void test_match_cell_word(B_LINES *my_bases, int16_t cut_width);
 
 static void close_ds(struct cut_elm *, int16_t , int16_t );  //AK 23.03.97 add    ???
 void set_bad_vers(SVERS *);                          //AK 23.03.97 add
-//extern void det_snap(cell *, char *);                //AK 23.03.97 add
+//extern void det_snap(cell *, const char *);                //AK 23.03.97 add
 
 /**************************************************************************/
 
@@ -2057,7 +2057,7 @@ uchar addij(cell *C, raster *r0, struct cut_elm *cut_list,
     {
       s=msg+sprintf(msg,"measures corrected");
       *show_dp((puchar)(s),cut_list,(int16_t)(MIN(i0+10,ie)))=0;
-      show_and_wait(msg);
+      show_and_wait(msg); msg[0]=0;
     }
   return 0;
 }
@@ -2315,7 +2315,7 @@ static uchar accept_segment(cell *C, raster *r0, struct cut_elm *cut_list,
 #endif
     {
       *show_dp((puchar)(msg+strlen(msg)),cut_list,i0)=0;
-      show_and_wait(msg);
+      show_and_wait(msg); msg[0]=0;
     }
     seci0->lv.v1=cur_meas;
     seci0->rv.v1=ro;
@@ -2336,7 +2336,7 @@ ret:
 #endif
   {
     *show_dp((puchar)(msg+strlen(msg)),cut_list,i0)=0;
-    show_and_wait(msg);
+    show_and_wait(msg); msg[0]=0;
   }
   return retv;
 }

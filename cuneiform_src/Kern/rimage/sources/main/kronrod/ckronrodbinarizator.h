@@ -262,10 +262,10 @@ protected:
 	void pr_MES_2(pchar  text, int32_t n1, int32_t n2);
 	void pr_MES_1(pchar  text, int32_t n1);
 	void pr_MES(pchar  text);
-	void pr_ERR_3(pchar  text, int32_t n1, int32_t n2, int32_t n3);
-	void pr_ERR_2(pchar  text, int32_t n1, int32_t n2);
-	void pr_ERR_1(pchar  text, int32_t n1);
-	void pr_ERR(pchar  text);
+	void pr_ERR_3(const char *text, int32_t n1, int32_t n2, int32_t n3);
+	void pr_ERR_2(const char *text, int32_t n1, int32_t n2);
+	void pr_ERR_1(const char *text, int32_t n1);
+	void pr_ERR(const char *text);
 	void memory_free(void);
 	void memory_alloc_from_body(void);
 	void memory_allocation(void);

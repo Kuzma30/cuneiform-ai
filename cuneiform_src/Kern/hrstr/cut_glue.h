@@ -213,12 +213,12 @@ seg_vers *store_vers(seg_vers *cur_vers, seg_vers **vers_list,
          int16_t i1, int16_t i0, SVERS *vers, int16_t ro, int16_t width, char gvar);
 void adjust_3x5(Bool prerecog);
 
-void cg_show_rast(cell *C, raster *r, char *msg,
+void cg_show_rast(cell *C, raster *r, const char *msg,
                struct cut_elm *cut_list);
 void cg_show_list(cell **cells, int16_t N, uchar *msg);
 char *show_dp( puchar s, struct cut_elm *cut_list, int16_t i0);
-void det_snap(cell *C, char *txt);
-void show_and_wait(char *txt);
+void det_snap(cell *C, const char *txt);
+void show_and_wait(const char *txt);
 
 //cg_hcut.c
 void  base_lines_cut();

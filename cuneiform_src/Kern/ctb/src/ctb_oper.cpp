@@ -66,7 +66,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 /// extern fuxntions and data
 extern char * ctb_last_punct(char *word);
-extern Bool32 CTB_files_init(char *file_name,uchar *data,int16_t maxX,int16_t maxY,
+extern Bool32 CTB_files_init(const char *file_name,uchar *data,int16_t maxX,int16_t maxY,
                     int16_t dpb,uchar signums,uchar attr_size);
 extern int32_t ctb_err_code ;   // error code                   //
 
@@ -191,16 +191,19 @@ CTB_unlink(old_name);
 return n;
 }
 
-CTB_FUNC(void) CTB_unlink(char *name)
+CTB_FUNC(void) CTB_unlink(const char *name)
 {
-char str[MAXPATH],*p=ctb_last_punct(name);
+char base[MAXPATH],str[MAXPATH],*p;
 
+// strip the extension from a copy (it used to cut the caller's string)
+STRCPY(base,name);
+p=ctb_last_punct(base);
 if( p )	*p='\0';
-STRCPY(str,name);
+STRCPY(str,base);
 STRCAT(str,".CTB");
 UNLINK(str);
 
-STRCPY(str,name);
+STRCPY(str,base);
 STRCAT(str,".IND");
 UNLINK(str);
 return ;

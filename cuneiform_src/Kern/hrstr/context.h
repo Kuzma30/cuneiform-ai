@@ -189,11 +189,11 @@ void test_irish_name_cur_sym(int16_t Let);
 #ifdef MAIN_CONTEXT_MODULE
 static int16_t find_dig_chr_var ();
 static void make_dig_chr_chain ();
-static void up_substr ( pchar substr );
+static void up_substr ( const char *substr );
 static void up_rest_str ();
-static int16_t get_est_substr_in_word ( pchar );
+static int16_t get_est_substr_in_word ( const char * );
 static int16_t est_rest_dig ( dv *);
-static int16_t test_var ( pchar );
+static int16_t test_var ( const char * );
 /*****************/
 static dv * cdv, *last_dv, *last_dig_dv, *beg_dv;
 static int16_t best_l, num_v, admvar = 0, maxest;

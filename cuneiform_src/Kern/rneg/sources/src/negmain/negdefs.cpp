@@ -162,11 +162,11 @@ uchar* NegImage::GetPmasp(Rect16* pRc)
 		}
 	}
 
-	register uchar* to=pmasp;
-	register uchar* from=lp+(Height-top-1)*cbytewide+(left>>3);
-	register uchar* now;
-	register int i;
-	register int j;
+	uchar* to=pmasp;
+	uchar* from=lp+(Height-top-1)*cbytewide+(left>>3);
+	uchar* now;
+	int i;
+	int j;
 	switch(left&7)
 	{
 	case 0:

@@ -136,7 +136,7 @@ int16_t w_to_show, h_to_show, row_to_show, col_to_show;
 
 static char log_str[256], *log_s;
 
-static void lsnap(char user,cell *C,pchar txt, int16_t p)
+static void lsnap(char user,cell *C,const char *txt, int16_t p)
 {
  char wrk[16];
  if (!db_status) return;
@@ -151,7 +151,7 @@ static void lsnap(char user,cell *C,pchar txt, int16_t p)
   }
 }
 
-void est_snap(char user,cell *C,pchar txt)
+void est_snap(char user,cell *C,const char *txt)
 {
  if (!db_status) return;
  snap_newcell(C);
@@ -634,7 +634,7 @@ static int16_t allow_comp(cell *B1, int16_t bnd1, int16_t bnd2, int16_t p0)
 }
 
 
-void cmp_snap (cell *B1, char *txt, int16_t n, cell **clist)
+void cmp_snap (cell *B1, const char *txt, int16_t n, cell **clist)
 {
   c_comp *my_list [8];
   if (n > 1)

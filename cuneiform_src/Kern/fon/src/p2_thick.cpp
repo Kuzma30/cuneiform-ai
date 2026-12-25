@@ -72,7 +72,7 @@ extern const int Num11[256];
 //  ��ୠ� �窠 == 1  !!!
 //
 int16_t MoveUpDownBitmap(uchar *bSource, int16_t xbyte, int16_t yrow, uchar *bDest) {
-	register int16_t i;
+	int16_t i;
 	uchar *b1;
 	uchar *b2;
 	int16_t size = xbyte * yrow;
@@ -94,7 +94,7 @@ int16_t MoveUpDownBitmap(uchar *bSource, int16_t xbyte, int16_t yrow, uchar *bDe
 }
 /***********************/
 int16_t MoveLeftRightBitmap(uchar *bSource, int16_t xbyte, int16_t yrow) {
-	register int16_t i, j;
+	int16_t i, j;
 	uchar stay, stay1;
 	uchar stay2;
 	uchar *b1;
@@ -273,7 +273,7 @@ static int16_t MoveLeftRightBitmap2(uchar *bSource, int16_t xbyte, int16_t yrow)
 /***********************/
 int16_t Razmaz2(uchar *bSource, uchar *bDest, int16_t xbit, int16_t yrow, int16_t porogX,
 		int16_t porogY) {
-	register int16_t i, j;
+	int16_t i, j;
 	uchar mas;
 	uchar *b1, *b2;
 	int16_t xbyte = (xbit + 7) >> 3; // bytes in row bSource
@@ -319,7 +319,7 @@ int16_t Razmaz2(uchar *bSource, uchar *bDest, int16_t xbit, int16_t yrow, int16_
 /***********************/
 int16_t Razmaz2xByte(uchar *bSource, uchar *bDest, int16_t xbyteAll, int16_t xbit,
 		int16_t yrow, int16_t porogX, int16_t porogY) {
-	register int16_t i, j;
+	int16_t i, j;
 	uchar mas;
 	uchar *b1, *b2;
 	int16_t xbyte = (xbit + 7) >> 3; // actual bytes in row bSource

@@ -136,7 +136,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 int32_t my_filelth (int16_t);                      /* / handle    */
 int16_t  my_open    (int16_t, char *, int16_t, int16_t);    /* / stream, name, ... */
-FILE *my_fopen  (int16_t, char *, char *);      /* / stream, name, ... */
+FILE *my_fopen  (int16_t, const char *, char *);      /* / stream, name, ... */
 void my_file_rem (int16_t, char *);             /* / stream, name      */
 int16_t  my_close   (int16_t);                      /* / handle            */
 int32_t my_read    (int16_t, char *, int32_t);        /* / handle, addr, lth */

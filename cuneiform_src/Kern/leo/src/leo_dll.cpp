@@ -180,7 +180,7 @@ if (!SnpSkip(&stnCharRecog) )
 return;
 }
 
-void leo_snapChar(RecVersions *ver, char *tit, int enable)
+void leo_snapChar(RecVersions *ver, const char *tit, int enable)
 {
 char buf[256], *t, title[256];
 int i;
@@ -244,7 +244,7 @@ if (!SnpSkip(&stnCharRecog)||enable || leo_Snp_In_Rect)
 return;
 }
 
-void leo_snapSimpleKey(char *str, SnpTreeNode *stnRecog)
+void leo_snapSimpleKey(const char *str, SnpTreeNode *stnRecog)
 {
 SnpLog("%s",str);
 SnpLog("");
