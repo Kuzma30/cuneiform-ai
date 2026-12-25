@@ -72,7 +72,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 int32_t  EVNRecog_lp(/*c_comp*/CCOM_comp *ec, uchar * lp, uint16_t lth, uchar *res    );
 extern char db_pass;
 extern int16_t nIncline;
-extern void ErrorExit(int Code);
+[[noreturn]] extern void ErrorExit(int Code);
 //#define NUMBER_OF_CELLS (0x30000/sizeof (cell))
 extern puchar ED_file_bound,ED_file_end/* memory_pool_end*/;
 static puchar kit_start, kit_curr;

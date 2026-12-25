@@ -62,9 +62,9 @@
 #endif
 #define _STORE_LETTERS1
 
+#include <vector>
 #include <string.h>
 #include <stdlib.h>
-#include <setjmp.h>
 #include <time.h>
 #include <fcntl.h>
 #include "leo.h"
@@ -97,25 +97,20 @@ uint32_t local_ret_error_code = 0;
 typedef uchar *(*fun_error)(uint32_t);
 static uchar lnOcrPath[256], lnOcrLingPath[256];
 static void store_colors(CSTR_line lino);
-static void * rstr_realloc(uchar*buf, uint32_t len) {
-	return realloc(buf, len);
+// Storage of the working memory RSTRInit sets up (cells and rasters, the
+// kit, the memory pool); the pointers below are views of it.
+static std::vector<uchar> CellsPageStorage, KitStorage, MemoryPoolStorage;
+
+static uchar *ZeroedStorage(std::vector<uchar> &storage, size_t n) {
+	storage.assign(n, 0);
+	return storage.data();
 }
-static void * rstr_alloc(uint32_t len) {
-	return calloc(len, 1);
-}
-static void rstr_free(void *ptr, uint32_t len) {
-	free(ptr);
-}
-;
 static void rstr_get_colors(int16_t row, int16_t col, int16_t w, int16_t h,
 		int32_t *ColorLtr, int32_t *ColorBack) {
 	*ColorBack = 0xFFFFFF;
 	*ColorLtr = 0;
 }
 ;
-static inline void * my_alloc(uint32_t a0) { return rstr_alloc(a0); }
-static inline void *my_realloc(uchar *a0, uint32_t a1) { return rstr_realloc(a0, a1); }
-static inline void my_free(void *a0, uint32_t a1) { rstr_free(a0, a1); }
 static void (*my_get_colors)(int16_t row, int16_t col, int16_t w, int16_t h,
 		int32_t *ColorLrt, int32_t *ColorBack) = rstr_get_colors;
 static int32_t RemoveDustIfPointLine(CSTR_line lin);
@@ -386,12 +381,16 @@ uchar * ForRaster3;
 uchar * ED_file_bound, *ED_file_end;
 puchar kit_curr, kit_end, kit_start;
 int32_t kit_size = 65536* 4 ;
-Bool32 kit_max_size = FALSE;
 uint16_t wHeightRC = 0;
 uint16_t wLowRC = RSTR_ERR_NO;
 
-#define FIELD_RESTART 1
-void ErrorExit(int Code);
+// Thrown by ErrorExit: abandons the recognition of the current line;
+// caught in RSTRRecognizeMain.
+struct RstrAbort
+{
+	int code;
+};
+[[noreturn]] void ErrorExit(int Code);
 void pass3(CSTR_line lin, CSTR_line lino);
 void correct_letters_pidx_table(void);
 //extern "C" Bool16 matrix_field();
@@ -412,7 +411,6 @@ uchar work_raster[2048* 4 ], work_raster_1[2048*4];
 //=============== External data ==============
 extern int16_t page_nIncline;
 //=============== Local data ==============
-static jmp_buf jumper;
 static int32_t nResolutionY = 300; // setup in RSTR_SetOptions
 
 //=============== Code implementation ======
@@ -515,31 +513,12 @@ RSTR_FUNC(Bool32) RSTR_IsLanguage(uchar language)
 }
 
 
-Bool32 rstr_kit_realloc(void) {
-	kit_max_size = TRUE;
-	kit_size *= 2;
-	kit_start = (puchar)(my_realloc(kit_start, kit_size));
-	if (kit_start == NULL) {
-		wLowRC = RSTR_ERR_NOMEMORY;
-		return FALSE;
-	}
-	kit_curr = kit_start;
-	kit_end = kit_start + kit_size;
-	return TRUE;
-}
-
-
 RSTR_FUNC(Bool32) RSTRInit(void)
 {
 	local_ret_error_code=0;
 	wLowRC = RSTR_ERR_NO;
 	line_number=0;
-	CellsPage_rstr = (uchar*)(my_alloc(10*65536+3*R_S));
-	if (CellsPage_rstr==NULL) {
-		wLowRC = RSTR_ERR_NOMEMORY;
-		fprintf(stderr, "RSTR_ERR_NOMEMORY");
-		return FALSE;
-	}
+	CellsPage_rstr = ZeroedStorage(CellsPageStorage, 10*65536+3*R_S);
 	CellsPageEnd_rstr = CellsPage_rstr + 65536*4;
 	MemForCutPoints = CellsPageEnd_rstr;
 	MemForCutPointsTwo = MemForCutPoints + 65536;
@@ -548,23 +527,13 @@ RSTR_FUNC(Bool32) RSTRInit(void)
 	ForRaster3 = ForRaster2 + R_S;
 	ED_file_bound = ForRaster3 + R_S;
 	ED_file_end = ED_file_bound + 65536*4;
-	kit_start = (puchar)(my_alloc(kit_size));
-	if (kit_start==NULL) {
-		wLowRC = RSTR_ERR_NOMEMORY;
-		fprintf(stderr, "RSTR_ERR_NOMEMORY");
-		return FALSE;
-	}
+	kit_start = ZeroedStorage(KitStorage, kit_size);
 	kit_curr = kit_start;
 	kit_end = kit_start + kit_size;
 	num_of_lines=0;
 	Flag_Courier=FALSE;
 	memory_length=MEMORY;
-	memory_pool=(puchar)(my_alloc(memory_length));
-	if (memory_pool==NULL) {
-		wLowRC = RSTR_ERR_NOMEMORY;
-		fprintf(stderr, "RSTR_ERR_NOMEMORY");
-		return FALSE;
-	}
+	memory_pool = ZeroedStorage(MemoryPoolStorage, memory_length);
 	memory_pool_end = (puchar)(memory_pool + memory_length);
 	tableBOX = memory_pool;
 	cell_f()->next =cell_l();
@@ -1507,108 +1476,103 @@ RSTR_FUNC(Bool32) RSTRRecognizeMain(
 		}
 		return TRUE;
 	}
-	if((rc=setjmp(jumper)) != 0 && rc != FIELD_RESTART)
+	try
 	{
-		if( rc == RSTR_ERR_NOPLACE )
-		{ // can be warning
-			if(0)
-			if( !kit_max_size )
-			{
-				rstr_kit_realloc();
-				line_number--;
-				goto start;
-			}
-			return TRUE;
+		if( p2_active )
+		{
+			if( stop_user )
+			ErrorExit(RSTR_ERR_USERBREAK);
 		}
+		stop_user = FALSE;
+		kit_curr= kit_start;
+		kit_end = kit_curr + kit_size;
+
+		line_scale=0;
+		line_minus=0;
+		line_alphabet=0;
+		line_pointsusp=0;
+		line_handfragment=FALSE;
+		line_readyBL=FALSE;
+		line_tabcell=0;
+		enable_table_recog=FALSE;
+		line_number++;
+		erection_inc=0;
+		valid_word_number=0;
+		if( line_number==1 )
+		{
+			nIncline = page_nIncline;
+		}
+		if( !spec_camera )
+		{
+			CSTR_UnpackLine(lin);
+			if( p2_active )
+			CSTR_UnpackLine(lino);
+		}
+		if( (lattr.Flags & CSTR_STR_PlusMinus) ||
+				(lattr.Flags & CSTR_STR_ReadyResults) )
+		{
+			if( !p2_active )
+			CSTR_CopyLine(lino,lin);
+			if( rstr_is_plusminus(lin) &&
+					(lattr.Flags & CSTR_STR_ReadyResults) )
+			{
+				rstr_set_kegl(lino);
+			}
+			if( !rstr_rerecog_plusminus(lin))
+			{
+				if( !p2_active )
+				CSTR_ClearLine(lino,-16000,32000);
+				goto step_pass3;
+			}
+
+		}
+		else
+		{
+			step_pass3:
+			pass3( lin, lino ); // recognize
+			if( (lattr.Flags & (CSTR_STR_Digital |CSTR_STR_DigitalFuzzy )) &&
+					rstr_bad_recog_line(lino) )
+			{
+				CSTR_DeleteLine(CSTR_GetLineHandle(lattr.number, CSTR_LINVERS_SAVE));
+				CSTR_DeleteLine(CSTR_GetLineHandle(lattr.number, CSTR_LINVERS_ENGOUT));
+				CSTR_DeleteLine(CSTR_GetLineHandle(lattr.number, CSTR_LINVERS_ENG));
+				CSTR_DeleteLine(CSTR_GetLineHandle(lattr.number, CSTR_LINVERS_PASS2));
+				CSTR_ClearLine(CSTR_GetLineHandle(lattr.number, CSTR_LINVERS_MAINOUT),-16000,32000);
+
+				if( lattr.Flags & CSTR_STR_Digital )
+				lattr.Flags -= CSTR_STR_Digital;
+				if( lattr.Flags & CSTR_STR_DigitalFuzzy )
+				lattr.Flags -= CSTR_STR_DigitalFuzzy;
+				CSTR_SetLineAttr (lin, &lattr);
+				line_number--;
+				line_rerecog=TRUE;
+				goto start; // recognize
+			}
+			// Nick 14.05.2001
+			// удалить мелочь, если есть точечные линии
+			RemoveDustIfPointLine( lino );
+		}
+
+		set_empty_line(lino);
+		store_colors(lino);
+
+		if( !spec_camera )
+		{
+			CSTR_PackLine(lin);
+		}
+
+		return TRUE;
+	}
+	catch (const RstrAbort &abort)
+	{
+		rc = abort.code;
+		if( rc == RSTR_ERR_NOPLACE ) // can be warning
+			return TRUE;
 		stop_user =( rc==RSTR_ERR_USERBREAK );
 		wLowRC = rc;
 		set_empty_line(lino);
 		return FALSE;
 	}
-	if( p2_active )
-	{
-		if( stop_user )
-		ErrorExit(RSTR_ERR_USERBREAK);
-	}
-	stop_user = FALSE;
-	kit_curr= kit_start;
-	kit_end = kit_curr + kit_size;
-
-	line_scale=0;
-	line_minus=0;
-	line_alphabet=0;
-	line_pointsusp=0;
-	line_handfragment=FALSE;
-	line_readyBL=FALSE;
-	line_tabcell=0;
-	enable_table_recog=FALSE;
-	line_number++;
-	erection_inc=0;
-	valid_word_number=0;
-	if( line_number==1 )
-	{
-		nIncline = page_nIncline;
-	}
-	if( !spec_camera )
-	{
-		CSTR_UnpackLine(lin);
-		if( p2_active )
-		CSTR_UnpackLine(lino);
-	}
-	if( (lattr.Flags & CSTR_STR_PlusMinus) ||
-			(lattr.Flags & CSTR_STR_ReadyResults) )
-	{
-		if( !p2_active )
-		CSTR_CopyLine(lino,lin);
-		if( rstr_is_plusminus(lin) &&
-				(lattr.Flags & CSTR_STR_ReadyResults) )
-		{
-			rstr_set_kegl(lino);
-		}
-		if( !rstr_rerecog_plusminus(lin))
-		{
-			if( !p2_active )
-			CSTR_ClearLine(lino,-16000,32000);
-			goto step_pass3;
-		}
-
-	}
-	else
-	{
-		step_pass3:
-		pass3( lin, lino ); // recognize
-		if( (lattr.Flags & (CSTR_STR_Digital |CSTR_STR_DigitalFuzzy )) &&
-				rstr_bad_recog_line(lino) )
-		{
-			CSTR_DeleteLine(CSTR_GetLineHandle(lattr.number, CSTR_LINVERS_SAVE));
-			CSTR_DeleteLine(CSTR_GetLineHandle(lattr.number, CSTR_LINVERS_ENGOUT));
-			CSTR_DeleteLine(CSTR_GetLineHandle(lattr.number, CSTR_LINVERS_ENG));
-			CSTR_DeleteLine(CSTR_GetLineHandle(lattr.number, CSTR_LINVERS_PASS2));
-			CSTR_ClearLine(CSTR_GetLineHandle(lattr.number, CSTR_LINVERS_MAINOUT),-16000,32000);
-
-			if( lattr.Flags & CSTR_STR_Digital )
-			lattr.Flags -= CSTR_STR_Digital;
-			if( lattr.Flags & CSTR_STR_DigitalFuzzy )
-			lattr.Flags -= CSTR_STR_DigitalFuzzy;
-			CSTR_SetLineAttr (lin, &lattr);
-			line_number--;
-			line_rerecog=TRUE;
-			goto start; // recognize
-		}
-		// Nick 14.05.2001
-		// удалить мелочь, если есть точечные линии
-		RemoveDustIfPointLine( lino );
-	}
-
-	set_empty_line(lino);
-	store_colors(lino);
-
-	if( !spec_camera )
-	{
-		CSTR_PackLine(lin);
-	}
-
-	return TRUE;
 }
 
 //********************************************
@@ -1661,9 +1625,10 @@ RSTR_FUNC(void) RSTRDone(void)
 	DFON_Done();
 	FONEndSnap();
 #endif
-	my_free(CellsPage_rstr,0);
-	my_free(kit_start,0);
-	my_free(memory_pool,0);
+	std::vector<uchar>().swap(CellsPageStorage);
+	std::vector<uchar>().swap(KitStorage);
+	std::vector<uchar>().swap(MemoryPoolStorage);
+	CellsPage_rstr = kit_start = memory_pool = NULL;
 	if( !p2_disable )
 	{
 #ifdef _USE_FON_
@@ -1688,7 +1653,7 @@ RSTR_FUNC(void) RSTRDone(void)
 
 
 void ErrorExit(int Code) {
-	longjmp(jumper, Code);
+	throw RstrAbort {Code};
 }
 
 

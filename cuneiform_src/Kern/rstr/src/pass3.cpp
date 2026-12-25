@@ -64,7 +64,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /* #include <io.h> */
  
  #include <stdlib.h>
- #include <setjmp.h>
  #include <assert.h>
  #include <stdio.h>
  #include <fcntl.h>
@@ -106,9 +105,8 @@ extern uchar*   EVNMakeLine( RecRaster   *rRaster,int32_t parm);
 // RCM.C
 extern  STRLN   page_lines[];
 extern  int32_t   num_of_lines;
-extern Bool32 rstr_kit_realloc(void);
 extern Bool32 trees_load(void);
-extern void ErrorExit(int Code);
+[[noreturn]] extern void ErrorExit(int Code);
 extern Bool32 trees_load_fict(void);
 extern puchar string_curr;
 extern uchar line_scale,line_alphabet, line_minus,line_pointsusp;

@@ -61,7 +61,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /* #include <io.h>*/
 
  
- #include <setjmp.h>
  #include <assert.h>
  #include <stdio.h>
  #include <fcntl.h>

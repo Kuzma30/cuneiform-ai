@@ -63,7 +63,6 @@
 #ifndef KERNEL_H_INCLUDE
 #define KERNEL_H_INCLUDE
 
-#include <setjmp.h>
 
 #include "struct.h"
 #include "extract.h"
@@ -643,7 +642,7 @@ void rstr_close_cont(void);
 Bool32 rstr_open_cont(void);
 // rcm.c
 Bool32 Reload_lang_vocs(uchar language);
-void ErrorExit(int Code);
+[[noreturn]] void ErrorExit(int Code);
 #endif
 
 // font_ser.c
