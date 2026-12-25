@@ -115,7 +115,7 @@ typedef struct tagRSTR_info {
 
 RSTR_FUNC(Bool32) RSTRInit(void);
 
-RSTR_FUNC(Bool32) RSTRNewPage( int32_t resolutiony, Handle myPage );
+RSTR_FUNC(Bool32) RSTRNewPage( int32_t resolutiony, CPAGE_page myPage );
 
 RSTR_FUNC(void) RSTRRegisterSnpTree(
 		SnpTreeNode* parent, // parent Snp Node, may be NULL
@@ -177,10 +177,10 @@ enum RSTRFunctions {
 };
 
 // 1)   RSTR_FNNEWPAGE      новая страница
-typedef Bool32(*FNRSTR_NewPage)(int32_t resolutiony, Handle myPage);
-RSTR_FUNC(Bool32) RSTR_NewPage (int32_t resolutiony, Handle myPage);
-//typedef Bool32(*FNRSTR_NewPage)(FrhPageSetup* setup, Handle myPage);
-//RSTR_FUNC(Bool32)  RSTR_NewPage (FrhPageSetup* setup, Handle myPage);
+typedef Bool32(*FNRSTR_NewPage)(int32_t resolutiony, CPAGE_page myPage);
+RSTR_FUNC(Bool32) RSTR_NewPage (int32_t resolutiony, CPAGE_page myPage);
+//typedef Bool32(*FNRSTR_NewPage)(FrhPageSetup* setup, CPAGE_page myPage);
+//RSTR_FUNC(Bool32)  RSTR_NewPage (FrhPageSetup* setup, CPAGE_page myPage);
 // 2)   RSTR_FNSETOPTIONS   установка опций
 typedef Bool32(*FNRSTR_SetOptions)(RSTR_Options *opt);
 RSTR_FUNC(Bool32) RSTR_SetOptions (RSTR_Options *opt);
@@ -196,8 +196,8 @@ RSTR_FUNC(Bool32) RSTR_Recog (CSTR_line lini, CSTR_line lino);
 typedef Bool32(*FNRSTR_IsLanguage)(uchar language);
 RSTR_FUNC(Bool32) RSTR_IsLanguage(uchar language);
 // 7    RSTR_FNSTRENDPAGE    операции после после последней строки
-typedef Bool32 (*FNRSTR_EndPage)(Handle myPage);
-RSTR_FUNC(Bool32) RSTR_EndPage( Handle myPage );
+typedef Bool32 (*FNRSTR_EndPage)(CPAGE_page myPage);
+RSTR_FUNC(Bool32) RSTR_EndPage( CPAGE_page myPage );
 // 8    RSTR_FNNEEDPASS2        возможен ли второй проход
 typedef Bool32 (*FNRSTR_NeedPass2)(void);
 RSTR_FUNC(Bool32) RSTR_NeedPass2( void );

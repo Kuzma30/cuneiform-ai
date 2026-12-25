@@ -84,13 +84,13 @@ void PageLayoutPart1 (void);
 void PageLayoutPart2 (void);
 
 void PageLayoutBlocks(CCOM_handle hCCOM);
-void PageLayoutStrings(CCOM_handle hCCOM,Handle hCPAGE);
+void PageLayoutStrings(CCOM_handle hCCOM,CPAGE_page hCPAGE);
 
 void SetReturnCode_rblock(uint32_t rc);
 uint32_t GetReturnCode_rblock( void );
 char * GetModulesString(uint32_t dwError);
 
-Bool32 OutputFragments( Handle hPage );
+Bool32 OutputFragments( CPAGE_page hPage );
 void CalculatePageIncline(CCOM_handle hCCOM, int32_t * lpNominator, int32_t * lpDenominator);
 
 Bool32 Open_Res_Log( void );

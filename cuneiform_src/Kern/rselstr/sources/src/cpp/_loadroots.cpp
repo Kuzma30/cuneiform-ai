@@ -216,10 +216,10 @@ Bool32 Close_Res_Log( void )
 }
 
 
-Bool32 FillBigLetters (CCOM_handle hCCOM,Handle hCPAGE)
+Bool32 FillBigLetters (CCOM_handle hCCOM,CPAGE_page hCPAGE)
 {
-	Handle BlockType;
-	Handle pBlock;
+	CPAGE_type BlockType;
+	CPAGE_block pBlock;
 	RPIC_Comp_Rect CompRect;
 
 	BlockType = CPAGE_GetInternalType("pic's to letters boxes");
@@ -245,10 +245,10 @@ Bool32 FillBigLetters (CCOM_handle hCCOM,Handle hCPAGE)
 }
 
 
-Bool32 FillPicsInTables(CCOM_handle hCCOM, Handle hCPAGE)
+Bool32 FillPicsInTables(CCOM_handle hCCOM, CPAGE_page hCPAGE)
 {
 	POLY_	block;
-	Handle h = NULL;
+	CPAGE_block h = NULL;
 
 	CCOM_comp * comp;
 
@@ -302,7 +302,7 @@ Bool32 IsNotBigLetter (CCOM_comp *comp)
 Bool32 ReadRoots(CCOM_handle hCCOM)
 {
 	CCOM_comp * comp = NULL;
-	Handle		pPage;
+	CPAGE_page		pPage;
 	PAGEINFO	pInfo;
 	uint32_t i;
 	int max_h=50;

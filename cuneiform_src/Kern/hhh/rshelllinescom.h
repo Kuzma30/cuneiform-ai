@@ -484,8 +484,8 @@ RSHELLLINES_FUNC(void)       DrawLosedVerticalLines(GLM* friendlinesmass, int Co
 //  void                     GetBigComps(Handle hCComp);
 RSHELLLINES_FUNC(void)       DrawBigComps(CLINE_container hContainer); //
 
-RSHELLLINES_FUNC(void)       FindDotLines(CCOM_handle hCCOM,Handle hCPAGE, CLINE_container hContainer); //
-  Bool                     GetDotComps(CCOM_handle hCCOM,Handle hCPAGE, HANDLE &hbuf,char* &pDotBuffer, int32_t *CountDotComps); //
+RSHELLLINES_FUNC(void)       FindDotLines(CCOM_handle hCCOM,CPAGE_page hCPAGE, CLINE_container hContainer); //
+  Bool                     GetDotComps(CCOM_handle hCCOM,CPAGE_page hCPAGE, HANDLE &hbuf,char* &pDotBuffer, int32_t *CountDotComps); //
   void                     FindChains(CCOM_handle hCCOM, char* &pDotBuffer, int32_t CountDotComps, CLINE_container hContainer); //
   void                     CheckChains(CCOM_handle hCCOM, char* &pDotBuffer, int32_t BegIndex,int32_t CountDots, CLINE_container hContainer); //
   void                     AddNewDotLines(CCOM_handle hCCOM, char* &pDotBuffer, int32_t CountDots, CLINE_container hContainer); //
@@ -494,7 +494,7 @@ RSHELLLINES_FUNC(void)       FindDotLines(CCOM_handle hCCOM,Handle hCPAGE, CLINE
 RSHELLLINES_FUNC(void)       SetLinesAndCompsRelationship(CLINE_container hContainer, CLINE_container hFictContainer); //
 
 RSHELLLINES_FUNC(void)       DrowAllLines(CLINE_container hContainer, Handle hDrowAllLines); //
-/*  int                      SetImage(Handle hCPage);
+/*  int                      SetImage(CPAGE_page hCPage);
 };
 */
 RSHELLLINES_FUNC(Bool32) FindLineFrag(CLINE_line processedline, Bool32 OnlyPosyAndStat, Bool32 Is2ndPath, CLINE_container hContainer, Bool32 IfNeedFragment = TRUE, Bool32 IfStraightFrag = FALSE); //

@@ -99,7 +99,7 @@ typedef struct tagRSPreProcessImage
 	Bool32  gbFax100;
 	uint32_t  gnLanguage;
 	uint32_t  gnTables;
-	Handle	hCPAGE;
+	CPAGE_page	hCPAGE;
 	Handle  hDebugCancelSearchPictures;
 	Handle  hDebugCancelComponent;
 	Handle  hDebugCancelTurn;

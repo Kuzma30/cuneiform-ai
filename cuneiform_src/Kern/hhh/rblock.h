@@ -103,8 +103,8 @@ typedef enum
 
 #define DEC_FUN(a,b,c) typedef a (*FN##b)c; RBLOCK_FUNC(a) b c
 
-DEC_FUN(Bool32, RBLOCK_ExtractTextBlocks,(CCOM_handle hCCOM, Handle hCPAGE, CLINE_container hCLINE));
-DEC_FUN(Bool32, RBLOCK_ExtractTextStrings,(CCOM_handle hCCOM,Handle hCPAGE));
+DEC_FUN(Bool32, RBLOCK_ExtractTextBlocks,(CCOM_handle hCCOM, CPAGE_page hCPAGE, CLINE_container hCLINE));
+DEC_FUN(Bool32, RBLOCK_ExtractTextStrings,(CCOM_handle hCCOM,CPAGE_page hCPAGE));
 DEC_FUN(Bool32, RBLOCK_GetAnglePage,(CCOM_handle hCCOM,int32_t * lpNominator,int32_t * lpDenominator));
 #undef DEC_FUN
 

@@ -487,7 +487,7 @@ Bool _FinalRecognition()
 		INT16 nBlocks = 0;
 		int i;
 		// Сохраним описание страницы перед выделением
-		Handle hPage = CPAGE_GetHandlePage(CPAGE_GetCurrentPage());
+		CPAGE_page hPage = CPAGE_GetHandlePage(CPAGE_GetCurrentPage());
 
 		// Проинициализируем ядро выделением одной колонки
 		Bool bOneColumn = g_bOneColumn;
@@ -550,7 +550,7 @@ Bool _FinalRecognition()
 		i = CPAGE_GetCountBlock(hPage);
 		if(rc)
 		{
-			for(Handle h = CPAGE_GetBlockFirst(hPage,TYPE_TEXT);
+			for(CPAGE_block h = CPAGE_GetBlockFirst(hPage,TYPE_TEXT);
 				h!=NULL;
 				h = CPAGE_GetBlockNext(hPage,h,TYPE_TEXT))
 			{

@@ -57,7 +57,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rselstr.h"
 #include "puttocont.h"
 
-RSELSTR_FUNC(Bool32) RSELSTR_PutObjects (Handle hCPage,CCOM_handle hCCOM,CHSTR_Objects* pObjects,int nObjects)
+RSELSTR_FUNC(Bool32) RSELSTR_PutObjects (CPAGE_page hCPage,CCOM_handle hCCOM,CHSTR_Objects* pObjects,int nObjects)
 {
  list.reset(new CLhstr);
 

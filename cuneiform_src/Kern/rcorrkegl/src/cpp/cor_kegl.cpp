@@ -125,7 +125,7 @@ typedef struct tagFontStat   //для определения серифност�
 
 typedef struct tagFragStat   //для выявления мусора
 {
-  Handle hBlock;
+  CPAGE_block hBlock;
   Rect32 rect;     //охватывающий прямоугольник
   int16_t nsym;      //всего символов во фрагменте
   int16_t nbig;      //больших (буквы, цифры, "?" и т.д.)
@@ -170,7 +170,7 @@ Handle hSnapGarbage = 0;
 Handle hSnapGarbageLine = 0;
 Handle hSnapTable = 0;
 
-static Handle hCPAGE;
+static CPAGE_page hCPAGE;
 static int32_t nIncline;
 static KegTab  keg_tab;
 static int32_t num_keg,num_keg_opt;     //количество кеглей на странице исходное и оптимальное
@@ -210,7 +210,7 @@ static Bool rtf_correct();
 
 static void  garbage_fragments();
 static void draw_fragments(uint32_t color);
-static void draw_fragment(Handle hBlock, uint32_t color, uint32_t key);
+static void draw_fragment(CPAGE_block hBlock, uint32_t color, uint32_t key);
 static void display_fragment(RecStat *rsti, uint32_t color, uint32_t key);
 static Bool in_gap(int32_t top, int32_t bottom, uchar *proj);
 static Bool condition1(RecStat *rsti);
@@ -233,7 +233,7 @@ static Bool contain(Rect32 *b, Rect32 *s);
 static void to_real(Rect32 *rect);
 static void to_real16(Rect16 *rect);
 
-static Handle find_hBlock(int32_t fragment);
+static CPAGE_block find_hBlock(int32_t fragment);
 static void pull_rect(Rect32 *rect, Point32 *point);
 static void cover_rect(Rect32 *main_area, Rect32 *rect);
 static int32_t rect_dist(Rect32 *main, Rect32 *test);
@@ -1013,7 +1013,7 @@ static Bool rtf_correct()
   CSTR_rast_attr  attr;
   PAGEINFO     PageInfo;
 
-//  Handle hCPAGE = CPAGE_GetHandlePage( CPAGE_GetCurrentPage());
+//  CPAGE_page hCPAGE = CPAGE_GetHandlePage( CPAGE_GetCurrentPage());
   GetPageInfo(hCPAGE,&PageInfo);
   dpi  = (uint16_t)PageInfo.DPIY;    //разрешение сканера по вертикали
   dpi2=2*dpi;
@@ -1090,7 +1090,7 @@ static void garbage_fragments()
   Bool main_found=FALSE;
   int32_t mainsize;
   Bool add=FALSE,ingap;
-  Handle  hBlock;
+  CPAGE_block  hBlock;
   uint32_t k_cur=key+1;
   uchar vproj[V_SIZE]={0};
 
@@ -1344,7 +1344,7 @@ static void garbage_fragments()
 	hBlock = CPAGE_GetBlockFirst(hCPAGE,TYPE_TEXT);
 	while(hBlock)
 	{
-		Handle hNext = CPAGE_GetBlockNext(hCPAGE,hBlock,TYPE_TEXT);
+		CPAGE_block hNext = CPAGE_GetBlockNext(hCPAGE,hBlock,TYPE_TEXT);
     int32_t i;
     uint32_t bl_flg=CPAGE_GetBlockFlags(hCPAGE,hBlock);
     if (!(bl_flg & USER_FRAG) || rsti->flag==RS_STRANGE)
@@ -1427,7 +1427,7 @@ static void draw_fragments(uint32_t color)
 {
 	if(hCPAGE)
   {
-	  Handle hBlock = CPAGE_GetBlockFirst(hCPAGE,TYPE_TEXT);
+	  CPAGE_block hBlock = CPAGE_GetBlockFirst(hCPAGE,TYPE_TEXT);
 	  while(hBlock)
 	  {
       draw_fragment(hBlock,color,key);
@@ -1457,7 +1457,7 @@ static void display_fragment(RecStat *rsti, uint32_t color, uint32_t key)
   }
 }
 
-static void draw_fragment(Handle hBlock, uint32_t color, uint32_t key)
+static void draw_fragment(CPAGE_block hBlock, uint32_t color, uint32_t key)
 {
 	POLY_ poly;
   uint32_t  v;
@@ -1497,15 +1497,15 @@ static void draw_fragment(Handle hBlock, uint32_t color, uint32_t key)
 	}
 }
 
-static Handle find_hBlock(int32_t fragment)
+static CPAGE_block find_hBlock(int32_t fragment)
 {
   static int32_t  number[BIG_FRAG_PAGE+1]; int32_t  *n=number;
-  static Handle handle[BIG_FRAG_PAGE+1]; Handle *h=handle;
+  static CPAGE_block handle[BIG_FRAG_PAGE+1]; CPAGE_block *h=handle;
 
   if (fragment<0)    //инициализация
   {
     int32_t i;
-	  Handle hBlock = CPAGE_GetBlockFirst(hCPAGE,TYPE_TEXT);
+	  CPAGE_block hBlock = CPAGE_GetBlockFirst(hCPAGE,TYPE_TEXT);
     for (i=0; hBlock && i<BIG_FRAG_PAGE; i++)
 	  {
       *h++=hBlock;
@@ -1522,7 +1522,7 @@ static Handle find_hBlock(int32_t fragment)
 
 static Bool set_frag_ptrs(int32_t *num_frag, Handle frag_hdl[], int32_t frag_num[])
 {
-	Handle hBlock = CPAGE_GetBlockFirst(hCPAGE,TYPE_TEXT);
+	CPAGE_block hBlock = CPAGE_GetBlockFirst(hCPAGE,TYPE_TEXT);
   *num_frag=0;
 	while(hBlock)
 	{
@@ -1767,10 +1767,10 @@ static void keg_frag_stats()
 
 /*
     // delete all
-    	Handle hBlock = CPAGE_GetBlockFirst(hCPAGE,TYPE_TEXT);
+    	CPAGE_block hBlock = CPAGE_GetBlockFirst(hCPAGE,TYPE_TEXT);
 	    while(hBlock)
 	    {
-		    Handle hNext = CPAGE_GetBlockNext(hCPAGE,hBlock,TYPE_TEXT);
+		    CPAGE_block hNext = CPAGE_GetBlockNext(hCPAGE,hBlock,TYPE_TEXT);
 		    CPAGE_DeleteBlock(hCPAGE,hBlock);
 		    hBlock = hNext;
 	    }

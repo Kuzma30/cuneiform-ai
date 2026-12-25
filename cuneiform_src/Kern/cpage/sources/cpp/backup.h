@@ -62,17 +62,17 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 class BACKUPPAGE : public PAGE
 {
 public:
-	PtrList<PAGE> BackUpPage;
-	Handle		  hCurBackUp;
+	PtrList<PAGE,CPAGE_backup> BackUpPage;
+	CPAGE_backup  hCurBackUp;
 
 public:
 	BACKUPPAGE();
 	virtual ~BACKUPPAGE();
 
 	void Clear();
-	Handle BackUp(Handle backup = NULL);
-	Bool32 Redo(Handle backup);
-	Bool32 Undo(Handle backup);
+	CPAGE_backup BackUp(CPAGE_backup backup = NULL);
+	Bool32 Redo(CPAGE_backup backup);
+	Bool32 Undo(CPAGE_backup backup);
 
 	Bool32 Save(Handle to);
 	Bool32 SaveCompress(Handle to);
@@ -94,13 +94,13 @@ public:
 
 void DefConvertInit();
 uint32_t DefConvertBlock( uint32_t dwContext,
-					Handle TypeIn,void * lpDataIn,uint32_t SizeIn,
-					Handle TypeOut,void * LpDataOut, uint32_t SizeOut);
+					CPAGE_type TypeIn,void * lpDataIn,uint32_t SizeIn,
+					CPAGE_type TypeOut,void * LpDataOut, uint32_t SizeOut);
 uint32_t DefConvertPage( uint32_t dwContext,
-					Handle TypeIn,void * lpDataIn,uint32_t SizeIn,
-					Handle TypeOut,void * LpDataOut, uint32_t SizeOut);
-void CleanData(Handle Type,void * lpData,uint32_t Size);
-Bool32 ComplianceVersions(Handle Type, std::vector<char> & data);
+					CPAGE_type TypeIn,void * lpDataIn,uint32_t SizeIn,
+					CPAGE_type TypeOut,void * LpDataOut, uint32_t SizeOut);
+void CleanData(CPAGE_type Type,void * lpData,uint32_t Size);
+Bool32 ComplianceVersions(CPAGE_type Type, std::vector<char> & data);
 Bool32 Compress(const std::vector<char> & data, std::vector<char> & compressed);
 Bool32 Decompress(const std::vector<char> & data, std::vector<char> & decompressed);
 

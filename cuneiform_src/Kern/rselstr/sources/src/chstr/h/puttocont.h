@@ -78,4 +78,4 @@ extern Handle SkewFromRLTABLE;
 
 /*-------------------------------------------------------------------------------------*/
 
-Bool32 GetObjects (CCOM_handle hCCOM,Handle hCPage);
+Bool32 GetObjects (CCOM_handle hCCOM,CPAGE_page hCPage);

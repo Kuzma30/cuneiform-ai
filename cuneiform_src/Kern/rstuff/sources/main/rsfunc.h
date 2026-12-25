@@ -85,7 +85,7 @@ void DebugDPumaShowComponents(PRSPreProcessImage, Handle, uint32_t, int32_t, uin
 Bool32    Binarise( void );
 Bool32    Normalise( PRSPreProcessImage );
 Bool32    VerifyN( PRSPreProcessImage );
-Bool32    DeleteLines(Handle hCPage, CLINE_container* phCLINE, const char* ImageDelLines);
+Bool32    DeleteLines(CPAGE_page hCPage, CLINE_container* phCLINE, const char* ImageDelLines);
 Bool32    DeleteDotLines(CLINE_container* phCLINE, const char* ImageDelLines);
 
 Bool32    KillLinesN( PRSPreProcessImage );
@@ -114,7 +114,7 @@ Bool32    CheckSquare          ( LineInfo*, Rect16*, uint32_t, uint32_t);
 //
 Bool32    ExtractComponents    ( Bool32, CCOM_handle *, puchar, PRSPreProcessImage );
 Bool32    RemoveLines          ( PRSPreProcessImage, puchar *);
-Bool32    MyGetZher            ( void **, int32_t *, int32_t, Handle );
+Bool32    MyGetZher            ( void **, int32_t *, int32_t, CPAGE_page );
 Bool32    remove_overlayed     ( CCOM_comp *,CCOM_handle );
 Bool32    comp_over            ( CCOM_comp *,CCOM_comp * );
 //Bool32    AboutLines           ( PRSPreProcessImage, Bool32 *, int32_t * );

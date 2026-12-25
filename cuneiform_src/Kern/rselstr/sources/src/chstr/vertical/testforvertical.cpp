@@ -82,7 +82,7 @@ CCOM_handle hCCOM_new;
 
 
 
-RSELSTR_FUNC(Bool32) RSELSTR_TestForVertical(CCOM_handle hCCOM,Handle hCPage,Rect16 RC,Bool32 neg,int param)
+RSELSTR_FUNC(Bool32) RSELSTR_TestForVertical(CCOM_handle hCCOM,CPAGE_page hCPage,Rect16 RC,Bool32 neg,int param)
 {
  if(RC.top<0||RC.left<0||RC.bottom<=RC.top||RC.right<=RC.left)
 	 return FALSE;
@@ -425,7 +425,7 @@ RSELSTR_FUNC(Bool32) RSELSTR_TestForVertical(CCOM_handle hCCOM,Handle hCPage,Rec
 }
 
 
-CCOM_handle CreateContainer(Handle hCPage,CCOM_handle hCCOM_old,Rect16 Rc)
+CCOM_handle CreateContainer(CPAGE_page hCPage,CCOM_handle hCCOM_old,Rect16 Rc)
 {
  hCCOM_new=0;
  my_top=Rc.top;
@@ -466,7 +466,7 @@ CCOM_handle CreateContainer(Handle hCPage,CCOM_handle hCCOM_old,Rect16 Rc)
   return hCCOM_new;
 }
 
-Bool AddToCpage(Handle hCPAGE,CPrepHstr* temp)
+Bool AddToCpage(CPAGE_page hCPAGE,CPrepHstr* temp)
 {
  int size_phstr=sizeof(CPrepHstr);
  int i;
@@ -495,12 +495,12 @@ Bool AddToCpage(Handle hCPAGE,CPrepHstr* temp)
 	 return FALSE;
 }
 
-Bool InitPrepList(Handle hCPAGE)
+Bool InitPrepList(CPAGE_page hCPAGE)
 {
  prelist.reset(new CLPrepHstr);
 
- Handle pBlock;
- Handle pBlock_prev;
+ CPAGE_block pBlock;
+ CPAGE_block pBlock_prev;
  int size_phstr=sizeof(CPrepHstr);
  int size_neg=sizeof(NegTemp);
  NegTemp neg_tmp;
@@ -797,7 +797,7 @@ int GetMinCol(CCOM_comp** pC,int nN,Bool vert)
  }
 }
 
-Bool MainVertDiagnostic(Handle hCPage,CCOM_handle hCCOM,CPrepHstr* temp,Rect16* pRc,int nRc,int param)
+Bool MainVertDiagnostic(CPAGE_page hCPage,CCOM_handle hCCOM,CPrepHstr* temp,Rect16* pRc,int nRc,int param)
 {
 
  PAGEINFO info = {0};

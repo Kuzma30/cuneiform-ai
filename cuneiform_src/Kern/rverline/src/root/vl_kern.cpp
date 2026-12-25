@@ -97,21 +97,19 @@ void   SetReturnCode_rverline (uint16_t rc);
 uint16_t GetReturnCode_rverline ();
 Bool WasInitRVERLINE ();
 void GiveMemFor_FWP_Inst (int **ppWhatDo, int *nLimComp);
-Bool MyGetLines (LinesTotalInfo *pLti, int MaxNumLin, Handle hCPage, uint32_t *pHoriType, uint32_t *pVertType, char *pStr);
-Bool MyReSetLines (void *vLti, int MaxNumLin, Handle hCPage, uint32_t HoriType, uint32_t VertType);
 Bool MyGetLines (LinesTotalInfo *pLti, int MaxNumLin, CLINE_container hCLINE, char *pStr);
 Bool MyReSetLines (void *vLti, int MaxNumLin, CLINE_container hCLINE);
-void MySetNegative (void *vB, Handle hCPage);
+void MySetNegative (void *vB, CPAGE_page hCPage);
 Bool MyGetComp (CCOM_handle hCCOM, Rect16 *pRc, int *nRC, int MyMaxC, int Filter);
-void New_MarkVerifiedLines (void *vLti, Handle hCPage, Rect16 *pRc, int *pWhatDo
+void New_MarkVerifiedLines (void *vLti, CPAGE_page hCPage, Rect16 *pRc, int *pWhatDo
 		, int nComp, int *nZher, int *iZher, int MaxZher, Bool AbleShortVert);
 void AnyWarning (char *pStr);
 Bool MyFormZhertvy (CCOM_handle hCCOM, void **vvZher, int *iZher, int nZher, int Filter);
 void WriteResForLines (void *vLti);
-Bool MySetZher (void **vvZher, int nZher, Handle hCPage);
-Bool MyGetZher (void **vvZher, int *nZher, int MaxZher, Handle hCPage);
+Bool MySetZher (void **vvZher, int nZher, CPAGE_page hCPage);
+Bool MyGetZher (void **vvZher, int *nZher, int MaxZher, CPAGE_page hCPage);
 /*----------------------------------------------------------------------------*/
-RVERLINE_FUNC(Bool32) RVERLINE_MarkLines (CCOM_handle hCComp, Handle hCPage)
+RVERLINE_FUNC(Bool32) RVERLINE_MarkLines (CCOM_handle hCComp, CPAGE_page hCPage)
 {
 	uchar  err8;
 	uint16_t Code;

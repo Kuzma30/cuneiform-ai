@@ -89,7 +89,7 @@ int	DPIY;
 
 
 
-Bool32 GetObjects (CCOM_handle hCCOM,Handle hCPage)
+Bool32 GetObjects (CCOM_handle hCCOM,CPAGE_page hCPage)
 {
  if(list==NULL)
 	return FALSE;
@@ -680,7 +680,7 @@ void CleanCont()
 
 
 
-Bool StrGetRaster(Handle hCPage,uchar* ImageName,Rect16 N,CCOM_comp* comp,RecRaster* rec,Bool vert,Bool neg,int scale)
+Bool StrGetRaster(CPAGE_page hCPage,uchar* ImageName,Rect16 N,CCOM_comp* comp,RecRaster* rec,Bool vert,Bool neg,int scale)
 {
 	//Andrey - 05.03.2003 - в структуру RecRaster больше, чем REC_MAX_RASTER_SIZE, не влезет
 	if (comp->h*REC_GW_WORD8(((comp->w + (1<<comp->scale) - 1)>>comp->scale)) > REC_MAX_RASTER_SIZE)

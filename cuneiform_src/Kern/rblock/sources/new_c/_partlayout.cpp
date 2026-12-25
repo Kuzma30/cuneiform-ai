@@ -85,7 +85,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //extern CCOM_comp *pComps;
 //extern uchar *CellsPage; // *** Rom 03-03-99
 /*
-#define ROM_TYPE_TABLE 111;
 #define BOUND 15
 #define PICS_QUANTUM 16
 #define COMPS_QUANTUM 128
@@ -504,9 +503,9 @@ Bool32 PolysIsCrossed (POLY_ * poly1, POLY_ * poly2,Bool32 pic)
 	return TRUE;
 }
 
-Bool32 PageRoatateBlocks (Handle hPage)
+Bool32 PageRoatateBlocks (CPAGE_page hPage)
 {
-	Handle hBlock;
+	CPAGE_block hBlock;
 	POLY_	block;
 	int i,j;
 	div_t d1;
@@ -591,7 +590,7 @@ Bool32 PageRoatateBlocks (Handle hPage)
 ////////////////////////////////////
 void PageLayoutBlocks(CCOM_handle hCCOM)
 {
-	Handle hPage = CPAGE_GetHandlePage(CPAGE_GetCurrentPage( ));
+	CPAGE_page hPage = CPAGE_GetHandlePage(CPAGE_GetCurrentPage( ));
 	file_name = LDPUMA_GetFileName(NULL);
 	hCcom = hCCOM;
 
@@ -746,7 +745,7 @@ AGAIN_PQ:
 }
 /**/
 ////////////////////////////////////
-Bool32 OutputFragments(Handle hPage)
+Bool32 OutputFragments(CPAGE_page hPage)
 {
 	extern BLOCK *pBlocksList;
 	BLOCK * p = NULL;
@@ -754,9 +753,9 @@ Bool32 OutputFragments(Handle hPage)
 	int    count;
 	uint32_t BlockNumber;
 	int32_t  Min, PrevMin;
-	Handle hBlock = NULL; // ***** Rom 01-03-99
-	Handle h;
-	Handle h_next;
+	CPAGE_block hBlock = NULL; // ***** Rom 01-03-99
+	CPAGE_block h;
+	CPAGE_block h_next;
 
 	//Point16 Point;
 	int i,j,max,nPics;
@@ -791,12 +790,6 @@ Bool32 OutputFragments(Handle hPage)
 	i=0;
 	for (p = pTopBlocksList; p != NULL; p = p -> pDown)
     {
-		if( p->Type == 111)
-		{
-			CPAGE_SetBlockUserNum(hPage, p->pHystogram, ++BlockNumber);
-			continue;
-		}
-
 		if (i % COMPS_QUANTUM == 0)
 				{
 					all_polys = (POLY_*)realloc (all_polys,

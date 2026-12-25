@@ -68,22 +68,22 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // extern functions
 
 //###########################################
-CPAGE_FUNC(Handle)  CPAGE_PictureGetFirst		(Handle hPage)
+CPAGE_FUNC(CPAGE_block)  CPAGE_PictureGetFirst		(CPAGE_page hPage)
 {
 	PROLOG;
   SetReturnCode_cpage(IDS_ERR_NO);
 
-	Handle rc = CPAGE_GetBlockFirst(hPage, TYPE_CPAGE_PICTURE);
+	CPAGE_block rc = CPAGE_GetBlockFirst(hPage, TYPE_CPAGE_PICTURE);
 	EPILOG;
 	return rc;
 }
 //###########################################
-CPAGE_FUNC(Handle)  CPAGE_PictureGetNext(Handle hPage,Handle hPicture)
+CPAGE_FUNC(CPAGE_block)  CPAGE_PictureGetNext(CPAGE_page hPage,CPAGE_block hPicture)
 {
 	PROLOG;
   SetReturnCode_cpage(IDS_ERR_NO);
 
-	Handle rc = CPAGE_GetBlockNext(hPage,hPicture, TYPE_CPAGE_PICTURE);
+	CPAGE_block rc = CPAGE_GetBlockNext(hPage,hPicture, TYPE_CPAGE_PICTURE);
 	EPILOG;
 	return rc;
 }
@@ -93,7 +93,7 @@ CPAGE_FUNC(Handle)  CPAGE_PictureGetNext(Handle hPage,Handle hPicture)
              p.x = (int32_t) (p.x + (int32_t) p.y * a / 2048);\
 		}
 
-CPAGE_FUNC(Bool32)  CPAGE_PictureGetPlace(Handle hPage,Handle hPicture,int32_t Skew2048, Point32 * lpLr, Point32 * lpWh)
+CPAGE_FUNC(Bool32)  CPAGE_PictureGetPlace(CPAGE_page hPage,CPAGE_block hPicture,int32_t Skew2048, Point32 * lpLr, Point32 * lpWh)
 {
 	PROLOG;
 	Bool32 rc = FALSE;
@@ -147,7 +147,7 @@ static int GetIndex(long * lpLong,long nLong,long n)
 return i;
 }
 
-CPAGE_FUNC(Bool32)  CPAGE_PictureGetMask(Handle hPage, Handle hPicture, int32_t Skew2048,
+CPAGE_FUNC(Bool32)  CPAGE_PictureGetMask(CPAGE_page hPage, CPAGE_block hPicture, int32_t Skew2048,
 									  char * lpData, uint32_t * lpSize)
 {
 	PROLOG;

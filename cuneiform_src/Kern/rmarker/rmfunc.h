@@ -87,7 +87,7 @@ void GiveWorkBuff (char **ccBuff, int *Size);
 void SetMainBuff(void *vBuff, int Size);
 void SetWorkBuff(void *vBuff, int Size);
 void ReSetMem(void);
-void MySetNegative (void *vB, Handle hCPage);
+void MySetNegative (void *vB, CPAGE_page hCPage);
 //
 #define DEC_CB_TYPE(a)  PF##a
 #define DEC_CB_FUN(a,b,c) typedef a (*DEC_CB_TYPE(b))c; a b c;

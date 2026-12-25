@@ -138,7 +138,7 @@ EXTERN char szFormatStorageName[] VAL("%sstorage.tmp");
 EXTERN char szFormatTbl1[] VAL("%stbl1%s.dat");
 EXTERN int32_t gnNumberTables VAL(0);
 EXTERN CCOM_handle hCCOM VAL(NULL);
-EXTERN Handle hCPAGE VAL(NULL);
+EXTERN CPAGE_page hCPAGE VAL(NULL);
 EXTERN CLINE_container hCLINE VAL(0);
 EXTERN CCOM_handle hLinesCCOM VAL(NULL);
 // компоненты с линиями
@@ -305,7 +305,7 @@ long _EnumPicture(long prev);
 void ClearAll(void);
 Bool32 rexcProgressStep(uint32_t);
 Bool32 ExtractComponents(Bool32 bIsRotate, CCOM_handle * prev_ccom, puchar name);
-Bool32 RemoveLines(Handle hccom, Handle hcpage, puchar * pDIB);
+Bool32 RemoveLines(Handle hccom, CPAGE_page hcpage, puchar * pDIB);
 void SetOptionsToFRMT(void);
 Bool32 SaveToText(char * lpOutFileName, int code);
 // Функции прогресс индикатора.
@@ -340,7 +340,7 @@ Bool32 ProgressStepAutoLayout(uint32_t step, uint32_t percent);
 Bool32 PreProcessImage();
 Bool32 BinariseImage();
 
-Bool32 PrintResult(int num, CSTR_line lout, Handle hCPAGE);
+Bool32 PrintResult(int num, CSTR_line lout, CPAGE_page hCPAGE);
 Bool32 ConverROUT(char * lpOutFileName, int32_t lnFormat, int32_t lnCode,
 		Bool32 bAppend);
 uint32_t ConverROUTtoMemory(Handle hEd, int32_t lnFormat, int32_t lnCode,

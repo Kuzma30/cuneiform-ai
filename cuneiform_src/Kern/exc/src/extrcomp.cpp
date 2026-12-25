@@ -1123,7 +1123,7 @@ if (*ori == 5)
 {
 	const double formatA4 = 1.4;
 	uint32_t PageNumber = CPAGE_GetCurrentPage();
-	Handle h_Page = CPAGE_GetHandlePage(PageNumber);
+	CPAGE_page h_Page = CPAGE_GetHandlePage(PageNumber);
 	PAGEINFO page_info = {0};
     if(GetPageInfo(h_Page,&page_info))
 	{

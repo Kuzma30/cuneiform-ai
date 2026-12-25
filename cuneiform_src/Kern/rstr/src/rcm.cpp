@@ -669,7 +669,7 @@ RSTR_FUNC(Bool32) RSTRInit(void)
 	return TRUE;
 }
 
-RSTR_FUNC(Bool32) RSTRNewPage(int32_t resolutiony, Handle myPage )
+RSTR_FUNC(Bool32) RSTRNewPage(int32_t resolutiony, CPAGE_page myPage )
 {
 #ifdef _USE_FON_
 #ifndef _FON_CLU_MEMORY_
@@ -804,7 +804,7 @@ static Bool rcm_find(int16_t Ax, int16_t Ay, int16_t Bx, int16_t By) {
 	return FALSE;
 }
 
-RSTR_FUNC(Bool32) RSTR_EndPage( Handle myPage )
+RSTR_FUNC(Bool32) RSTR_EndPage( CPAGE_page myPage )
 {
 	uchar lang=language;
 	snap_page_disable = FALSE;
@@ -1926,7 +1926,7 @@ RSTR_FUNC(uchar *) RSTR_GetReturnString(uint32_t dwError)
 	return szBuffer;
 }
 
-RSTR_FUNC(Bool32) RSTR_NewPage(int32_t resolutiony, Handle Page)
+RSTR_FUNC(Bool32) RSTR_NewPage(int32_t resolutiony, CPAGE_page Page)
 {
 	return RSTRNewPage( resolutiony, Page);
 }

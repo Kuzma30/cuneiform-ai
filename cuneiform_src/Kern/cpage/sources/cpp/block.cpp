@@ -73,7 +73,7 @@ BLOCK::~BLOCK()
 {
 }
 //##############################
-Bool32  BLOCK::Create(Handle type, uint32_t usernum , uint32_t flags ,void * lpdata , uint32_t size )
+Bool32  BLOCK::Create(CPAGE_type type, uint32_t usernum , uint32_t flags ,void * lpdata , uint32_t size )
 {
 	UserNum = usernum;
 	Flags = flags;
@@ -161,7 +161,7 @@ CPAGE_CONVERTOR SetConvertorBlocks(CPAGE_CONVERTOR convertor)
 	return old;
 }
 //#################################
-uint32_t BLOCK::Convert(Handle type,void * lpdata,uint32_t size)
+uint32_t BLOCK::Convert(CPAGE_type type,void * lpdata,uint32_t size)
 {
 	uint32_t rc = 0;
 	rc = (*s_ConvertorBlocks.fnConvertor)(s_ConvertorBlocks.dwContext,

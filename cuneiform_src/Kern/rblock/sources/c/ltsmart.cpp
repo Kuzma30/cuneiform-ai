@@ -76,7 +76,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 # include "dpuma.h"
 
-extern Handle hBlocksBreaking;
+extern CPAGE_block hBlocksBreaking;
 uchar *pSB_Matrix = NULL;
 int  nSB_Width;
 int  nSB_Height;

@@ -226,7 +226,7 @@ void CRtfPage::Rtf_CED_CreatePage(void)
 	PAGEINFO PageInfo = {0};
 	Bool     resizeToFit=FALSE;
 
-	Handle hCPAGE = CPAGE_GetHandlePage( CPAGE_GetCurrentPage());
+	CPAGE_page hCPAGE = CPAGE_GetHandlePage( CPAGE_GetCurrentPage());
 	GetPageInfo(hCPAGE,&PageInfo);
 	PageNumber     = atoi((char*)WriteRtfPageNumber);
 	sizeOfImage.cx = (int32_t)PageInfo.Width;
@@ -3848,7 +3848,7 @@ void CRtfWord::get_coordinates_and_probability()
  CRtfChar  *pRtfChar, *pRtfCharFirst, *pRtfCharLast;
  PAGEINFO  PageInfo;
 
-	Handle hCPAGE = CPAGE_GetHandlePage( CPAGE_GetCurrentPage());
+	CPAGE_page hCPAGE = CPAGE_GetHandlePage( CPAGE_GetCurrentPage());
 	GetPageInfo(hCPAGE,&PageInfo);
 
  m_wcl = m_wct = 32000;
@@ -4247,11 +4247,11 @@ void  Rtf_CED_CreateChar( EDRECT* slayout, letterEx* Letter, CRtfChar* pRtfChar 
 Bool CheckLines(RECT* Rect, Bool FlagVer, RtfSectorInfo *SectorInfo)
 {
 // LinesTotalInfo     lti;
-// Handle             hVH;
-// Handle             hBlock;
+// CPAGE_block             hVH;
+// CPAGE_block             hBlock;
 // uint32_t             size;
 // LineInfo           lineinfo;
- Handle             hPage;
+ CPAGE_page             hPage;
  int32_t              VCentre,HCentre;
 // extern Handle hUseCLine;
  uint32_t size_line_com=sizeof(LINE_COM);
@@ -4400,11 +4400,11 @@ Bool CheckLines(RECT* Rect, Bool FlagVer, RtfSectorInfo *SectorInfo)
 void Cleaning_LI_FRMT_Used_Flag(void)
 {
 // LinesTotalInfo     lti;
-// Handle             hVH;
-// Handle             hBlock;
+// CPAGE_block             hVH;
+// CPAGE_block             hBlock;
 // uint32_t             size;
 // LineInfo           lineinfo;
- Handle             hPage;
+ CPAGE_page             hPage;
 // extern Handle hUseCLine;
  uint32_t size_line_com=sizeof(LINE_COM);
 

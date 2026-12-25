@@ -82,7 +82,7 @@ jmp_buf fatal_error_exit;
 int16_t nStrings;
 extern int16_t nIncline;
 CCOM_handle HCCOM;
-Handle HCPAGE;
+CPAGE_page HCPAGE;
 
 struct PL;
 struct PL
@@ -118,7 +118,7 @@ extern Handle hDrawComp;
 extern BLOCK** pBlockPointer;
 
 //////////////////////////////////
-static void LayoutFromCPAGE(Handle hCPAGE,CCOM_handle hCCOM);
+static void LayoutFromCPAGE(CPAGE_page hCPAGE,CCOM_handle hCCOM);
 int IsInPoly(Point16 a, void * pPoly);
 Bool dphShowString;
 
@@ -141,7 +141,7 @@ void DrawComps(CCOM_handle hCCOM);
 
 
 
-RSELSTR_FUNC(Bool32) RSELSTR_ExtractTextStrings(CCOM_handle hCCOM,Handle hCPAGE)
+RSELSTR_FUNC(Bool32) RSELSTR_ExtractTextStrings(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 {
  LDPUMA_Skip(RselstrTime);
  int t;
@@ -191,7 +191,7 @@ RSELSTR_FUNC(Bool32) RSELSTR_ExtractTextStrings(CCOM_handle hCCOM,Handle hCPAGE)
 }
 
 
-void PageLayoutStrings(CCOM_handle hCCOM,Handle hCPAGE)
+void PageLayoutStrings(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 {
 	if(ReadRoots(hCCOM))
 	{
@@ -215,9 +215,9 @@ void PageLayoutStrings(CCOM_handle hCCOM,Handle hCPAGE)
 	}
 }
 
-void LayoutFromCPAGE(Handle hCPAGE,CCOM_handle hCCOM)
+void LayoutFromCPAGE(CPAGE_page hCPAGE,CCOM_handle hCCOM)
 {
-	Handle h = NULL;
+	CPAGE_block h = NULL;
 	POLY_	block;
 	int nBlocks = FIRST_REGULAR_BLOCK_NUMBER;
 	Point16 pLeftTop, pRightTop, pLeftBottom, pRightBottom;

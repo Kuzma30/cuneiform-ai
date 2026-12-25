@@ -152,10 +152,10 @@ Bool32 ReadSVLFromPageContainer ( LinesTotalInfo *LTInfo, PRMPreProcessImage Ima
 {
  Bool32         bRet = TRUE;
 
-// Handle         hBlockLine;
-// Handle         hBlockLineHor;
-// Handle         hBlockLineVer;
-// Handle         hBlockLinePrev;
+// CPAGE_block         hBlockLine;
+// CPAGE_block         hBlockLineHor;
+// CPAGE_block         hBlockLineVer;
+// CPAGE_block         hBlockLinePrev;
  uint32_t         nTagSize;
 // uint32_t         nReal;
 // uint32_t         wErr32;
@@ -165,7 +165,7 @@ Bool32 ReadSVLFromPageContainer ( LinesTotalInfo *LTInfo, PRMPreProcessImage Ima
  Bool32 fl_break;
  int num=0;
  int count=0;
- Handle hPage=Image->hCPAGE;
+ CPAGE_page hPage=Image->hCPAGE;
  CLINE_container hCLINE=Image->hCLINE;
 
 

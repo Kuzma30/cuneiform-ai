@@ -106,7 +106,7 @@ Bool CreateInternalFileForFormatter(FILE *pIFName)
  CFPage       Page;
  PAGEINFO     PageInfo;
 
- Handle hCPAGE = CPAGE_GetHandlePage( CPAGE_GetCurrentPage());
+ CPAGE_page hCPAGE = CPAGE_GetHandlePage( CPAGE_GetCurrentPage());
  GetPageInfo(hCPAGE,&PageInfo);
 
  if(PageInfo.X && PageInfo.Y){
@@ -238,8 +238,8 @@ CFPage::~CFPage()
 //                    CFPage::CreateArray_For_TextFragments
 void CFPage::CreateArray_For_TextFragments( )
 {
- Handle hPage  = CPAGE_GetHandlePage( CPAGE_GetCurrentPage() );
- Handle hBlock = CPAGE_GetBlockFirst( hPage , 0 );
+ CPAGE_page hPage  = CPAGE_GetHandlePage( CPAGE_GetCurrentPage() );
+ CPAGE_block hBlock = CPAGE_GetBlockFirst( hPage , 0 );
 
  while( hBlock )
  {
@@ -290,8 +290,8 @@ void CFPage::ProcessingComingLine( CSTR_line* Comingline )
  CSTR_line  line;
  CSTR_attr  attr;
  CFragment* Fragment;
- Handle     hCPAGE;
- Handle     hBlock;
+ CPAGE_page     hCPAGE;
+ CPAGE_block     hBlock;
  POLY_      poly;
 
  line = *Comingline;

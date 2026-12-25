@@ -103,7 +103,7 @@ Bool DelLineFromInside(uchar* pmasp,const int bytewide,int num_str,CLINE_line hl
 
 
 
-Bool32 DeleteLines(Handle hCPage,CLINE_container* phCLINE, const char* ImageDelLines)
+Bool32 DeleteLines(CPAGE_page hCPage,CLINE_container* phCLINE, const char* ImageDelLines)
 {
 //	LDPUMA_ConsoleN("Активизируется функция тривиального удаления линий");
 	int time=clock();
@@ -128,7 +128,7 @@ Bool32 DeleteLines(Handle hCPage,CLINE_container* phCLINE, const char* ImageDelL
 //	LinesTotalInfo          lti;
 //	LineInfo			  linfo;     // собственно, что и надо
 	PAGEINFO              info = {0};	 // Описание страницы
-//	Handle                pBlock;
+//	CPAGE_block                pBlock;
 //	uint32_t				  size32;
 	int					  i;
 //	uint32_t    HorType;
@@ -1052,7 +1052,7 @@ Bool DelOneVerLine(uchar* pmasp,int bytewide,int num_str,int begx,int begy,int e
 }
 
 /*
-Bool GetMasP(Handle hCPage,uchar* ImageName,int x1,int y1,int x2,int y2,uchar** ppmasp)
+Bool GetMasP(CPAGE_page hCPage,uchar* ImageName,int x1,int y1,int x2,int y2,uchar** ppmasp)
 {
     int prewide;
 	int left=x1;

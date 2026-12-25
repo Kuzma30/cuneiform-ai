@@ -271,14 +271,14 @@ RSL_FUNC(Bool32) RSL_SetImportData(uint32_t dwType, void * pData)
     if (dwType != RSL_HANDLE)
         return FALSE;
 
-    Handle* phCPage = (Handle*) pData;
+    CPAGE_page* phCPage = (CPAGE_page*) pData;
 
     RSPreProcessImage IImage;
     PRSPreProcessImage Image = &IImage;
 
     uint32_t nTeor = sizeof (RSPreProcessImage);
-    Handle hPage = CPAGE_GetHandlePage(CPAGE_GetCurrentPage());
-    Handle VerifyN = CPAGE_GetBlockFirst (*phCPage, RSL_VERLINE);//hPage, RSL_VERLINE);
+    CPAGE_page hPage = CPAGE_GetHandlePage(CPAGE_GetCurrentPage());
+    CPAGE_block VerifyN = CPAGE_GetBlockFirst (*phCPage, RSL_VERLINE);//hPage, RSL_VERLINE);
     uint32_t nReal = CPAGE_GetBlockData (*phCPage, VerifyN, RSL_VERLINE, Image, nTeor);
 //     uint32_t err32 = CPAGE_GetReturnCode ();
 //     if (err32)
@@ -651,7 +651,7 @@ RSHELLLINES_FUNC( void) InitLine(DLine* linedata)
 {
 }
 
-RSHELLLINES_FUNC( void) FindDotLines(CCOM_handle hCCOM,Handle hCPAGE, CLINE_container hContainer)
+RSHELLLINES_FUNC( void) FindDotLines(CCOM_handle hCCOM,CPAGE_page hCPAGE, CLINE_container hContainer)
 {
 }
 

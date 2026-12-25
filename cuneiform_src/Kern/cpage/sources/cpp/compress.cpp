@@ -61,7 +61,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "polyblock.h"
 #include "resource.h"
 
-void CleanData(Handle Type,void * lpData,uint32_t Size)
+void CleanData(CPAGE_type Type,void * lpData,uint32_t Size)
 // Неиспользуемые части массивов заполняем нулями для лучшей упаковки
 {
     if(Type == TYPE_TEXT || Type == TYPE_IMAGE)
@@ -89,7 +89,7 @@ void CleanData(Handle Type,void * lpData,uint32_t Size)
 	}
 }
 
-Bool32 ComplianceVersions(Handle Type, std::vector<char> & data)
+Bool32 ComplianceVersions(CPAGE_type Type, std::vector<char> & data)
 //Сравнивает размер блока данных с размером структуры;
 // если структура больше - дополняется нулями, если меньше - ошибка
 {

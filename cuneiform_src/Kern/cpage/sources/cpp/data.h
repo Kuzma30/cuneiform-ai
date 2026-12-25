@@ -72,7 +72,7 @@ typedef struct tagCompressHeader
 
 class DATA {
 public:
-	Handle Type = reinterpret_cast<Handle>(-1);
+	CPAGE_type Type = reinterpret_cast<CPAGE_type>(-1);
 	std::vector<char> Buf;	// the data (empty: none)
 
 	uint32_t Size() const { return (uint32_t)Buf.size(); }
@@ -83,18 +83,18 @@ public:
 	DATA(const DATA &) = default;
 	virtual ~DATA() = default;
 
-	Bool32  SetData(Handle type, void * lpData, uint32_t Size);
-	uint32_t  GetData(Handle type, void * lpData, uint32_t Size);
-	inline Bool32  GetDataPtr(Handle type, void ** lpdata){ Bool32 rc = FALSE; _ASSERT(lpdata); if(type == Type ){ *lpdata=lpData(); rc = TRUE; } return rc;}
+	Bool32  SetData(CPAGE_type type, void * lpData, uint32_t Size);
+	uint32_t  GetData(CPAGE_type type, void * lpData, uint32_t Size);
+	inline Bool32  GetDataPtr(CPAGE_type type, void ** lpdata){ Bool32 rc = FALSE; _ASSERT(lpdata); if(type == Type ){ *lpdata=lpData(); rc = TRUE; } return rc;}
 
-	inline Handle GetType(){ return Type;};
-	inline Handle SetType(Handle dwType) { Handle old = Type; Type = dwType; return old;};
+	inline CPAGE_type GetType(){ return Type;};
+	inline CPAGE_type SetType(CPAGE_type dwType) { CPAGE_type old = Type; Type = dwType; return old;};
 
 	DATA & operator = (DATA & data);
 	Bool32 operator == (DATA & data);
 
 public:
-	virtual uint32_t Convert(Handle type,void * lpdata, uint32_t size) = 0;
+	virtual uint32_t Convert(CPAGE_type type,void * lpdata, uint32_t size) = 0;
 
 	Bool32 Save(Handle to);
 	Bool32 Restore(Handle from);

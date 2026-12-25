@@ -62,9 +62,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define SAVE_COMPRESSED  // Сохранять данные в блоках в упакованном виде
 
-extern PtrList<BACKUPPAGE> Page;
-extern Handle              hCurPage;
-extern PtrList<NAMEDATA>	NameData;
+extern PtrList<BACKUPPAGE,CPAGE_page> Page;
+extern CPAGE_page              hCurPage;
+extern PtrList<NAMEDATA,CPAGE_type>	NameData;
 
 #define PAGE_H(page) Page.GetItem(page)
 #define PAGE_N(page) PAGE_H(Page.GetHandle(page))
@@ -77,13 +77,13 @@ extern PtrList<NAMEDATA>	NameData;
 #define BLOCK_N_N(page,block) _BLOCK_N(PAGE_N(page),block)
 
 //###########################################
-CPAGE_FUNC(Handle) CPAGE_CreatePage(Handle type,void * lpdata, uint32_t size)
+CPAGE_FUNC(CPAGE_page) CPAGE_CreatePage(CPAGE_type type,void * lpdata, uint32_t size)
 {
 	PROLOG;
 	BACKUPPAGE tail;
   SetReturnCode_cpage(IDS_ERR_NO);
 
-  Handle hPage = Page.AddTail(tail);
+  auto hPage = Page.AddTail(tail);
 
 
   if(hPage)
@@ -102,16 +102,16 @@ CPAGE_FUNC(Handle) CPAGE_CreatePage(Handle type,void * lpdata, uint32_t size)
   return hPage;
 }
 //###########################################
-CPAGE_FUNC(Handle)  CPAGE_GetPageType(Handle page)
+CPAGE_FUNC(CPAGE_type)  CPAGE_GetPageType(CPAGE_page page)
 {
 	PROLOG;
 	SetReturnCode_cpage(IDS_ERR_NO);
-	Handle rc = PAGE_H(page).GetType();
+	CPAGE_type rc = PAGE_H(page).GetType();
 	EPILOG;
 	return rc;
 }
 //###########################################
-CPAGE_FUNC(void) CPAGE_DeletePage(Handle page)
+CPAGE_FUNC(void) CPAGE_DeletePage(CPAGE_page page)
 {
 	PROLOG;
 	SetReturnCode_cpage(IDS_ERR_NO);
@@ -121,7 +121,7 @@ CPAGE_FUNC(void) CPAGE_DeletePage(Handle page)
 	EPILOG;
 }
 //###########################################
-CPAGE_FUNC(void) CPAGE_ClearBackUp(Handle page)
+CPAGE_FUNC(void) CPAGE_ClearBackUp(CPAGE_page page)
 {
 	PROLOG;
 	SetReturnCode_cpage(IDS_ERR_NO);
@@ -129,17 +129,17 @@ CPAGE_FUNC(void) CPAGE_ClearBackUp(Handle page)
 	EPILOG;
 }
 //###########################################
-CPAGE_FUNC(Handle) CPAGE_BackUp(Handle page)
+CPAGE_FUNC(CPAGE_backup) CPAGE_BackUp(CPAGE_page page)
 {
 	PROLOG;
 	SetReturnCode_cpage(IDS_ERR_NO);
-	Handle rc = PAGE_H(page).BackUp();
+	CPAGE_backup rc = PAGE_H(page).BackUp();
 	EPILOG;
 	return rc;
 }
 //###########################################
 
-CPAGE_FUNC(Bool32) CPAGE_Undo(Handle page,Handle num)
+CPAGE_FUNC(Bool32) CPAGE_Undo(CPAGE_page page,CPAGE_backup num)
 {
 	PROLOG;
 	Bool32 rc = FALSE;
@@ -168,7 +168,7 @@ lOut:EPILOG;
 	return rc;
 }
 //###########################################
-CPAGE_FUNC(Bool32) CPAGE_Redo(Handle page,Handle num)
+CPAGE_FUNC(Bool32) CPAGE_Redo(CPAGE_page page,CPAGE_backup num)
 {
 	PROLOG;
 	Bool32 rc = FALSE;
@@ -197,7 +197,7 @@ lOut:EPILOG;
 	return rc;
 }
 //###########################################
-CPAGE_FUNC(uint32_t) CPAGE_GetBuckUpCount(Handle page)
+CPAGE_FUNC(uint32_t) CPAGE_GetBuckUpCount(CPAGE_page page)
 {
 	PROLOG;
 	uint32_t rc = PAGE_H(page).BackUpPage.GetCount();
@@ -205,15 +205,15 @@ CPAGE_FUNC(uint32_t) CPAGE_GetBuckUpCount(Handle page)
 	return rc;
 }
 //###########################################
-CPAGE_FUNC(Handle) CPAGE_GetBuckUpHandle(Handle page,uint32_t number)
+CPAGE_FUNC(CPAGE_backup) CPAGE_GetBuckUpHandle(CPAGE_page page,uint32_t number)
 {
 	PROLOG;
-	Handle rc = PAGE_H(page).BackUpPage.GetHandle(number);
+	CPAGE_backup rc = PAGE_H(page).BackUpPage.GetHandle(number);
 	EPILOG;
 	return rc;
 }
 //###########################################
-CPAGE_FUNC(uint32_t) CPAGE_GetBuckUpCurPos(Handle page)
+CPAGE_FUNC(uint32_t) CPAGE_GetBuckUpCurPos(CPAGE_page page)
 {
 	PROLOG;
 	uint32_t rc = PAGE_H(page).GetCurPos();
@@ -221,7 +221,7 @@ CPAGE_FUNC(uint32_t) CPAGE_GetBuckUpCurPos(Handle page)
 	return rc;
 }
 //###########################################
-CPAGE_FUNC(Handle)	CPAGE_CreateBlock(Handle page, Handle Type, uint32_t UserNum , uint32_t Flags,void * lpData, uint32_t Size)
+CPAGE_FUNC(CPAGE_block)	CPAGE_CreateBlock(CPAGE_page page, CPAGE_type Type, uint32_t UserNum , uint32_t Flags,void * lpData, uint32_t Size)
 {
 	PROLOG;
 	SetReturnCode_cpage(IDS_ERR_NO);
@@ -230,12 +230,12 @@ CPAGE_FUNC(Handle)	CPAGE_CreateBlock(Handle page, Handle Type, uint32_t UserNum 
 	_ASSERT(CPAGE_GetNameInternalType(Type));
 #endif
 
-	Handle rc = PAGE_H(page).CreateBlock(Type ,UserNum ,Flags ,lpData , Size);
+	CPAGE_block rc = PAGE_H(page).CreateBlock(Type ,UserNum ,Flags ,lpData , Size);
 	EPILOG;
 	return rc;
 }
 //###########################################
-CPAGE_FUNC(Bool32) CPAGE_SetPageData(Handle page, Handle type, void * lpdata, uint32_t size)
+CPAGE_FUNC(Bool32) CPAGE_SetPageData(CPAGE_page page, CPAGE_type type, void * lpdata, uint32_t size)
 {
 	PROLOG;
 	SetReturnCode_cpage(IDS_ERR_NO);
@@ -247,7 +247,7 @@ CPAGE_FUNC(Bool32) CPAGE_SetPageData(Handle page, Handle type, void * lpdata, ui
 	return rc;
 }
 //###########################################
-CPAGE_FUNC(uint32_t) CPAGE_GetPageData(Handle page, Handle type, void * lpdata, uint32_t size)
+CPAGE_FUNC(uint32_t) CPAGE_GetPageData(CPAGE_page page, CPAGE_type type, void * lpdata, uint32_t size)
 {
 	PROLOG;
 	SetReturnCode_cpage(IDS_ERR_NO);
@@ -262,16 +262,16 @@ CPAGE_FUNC(uint32_t) CPAGE_GetPageData(Handle page, Handle type, void * lpdata, 
 	return rc;
 }
 //###########################################
-CPAGE_FUNC(Handle)  CPAGE_GetBlockType(Handle page,Handle block)
+CPAGE_FUNC(CPAGE_type)  CPAGE_GetBlockType(CPAGE_page page,CPAGE_block block)
 {
 	PROLOG;
 	SetReturnCode_cpage(IDS_ERR_NO);
-	Handle rc = BLOCK_H_H(page,block).GetType();
+	CPAGE_type rc = BLOCK_H_H(page,block).GetType();
 	EPILOG;
 	return rc;
 }
 //###########################################
-CPAGE_FUNC(uint32_t)  CPAGE_GetBlockUserNum(Handle page,Handle block)
+CPAGE_FUNC(uint32_t)  CPAGE_GetBlockUserNum(CPAGE_page page,CPAGE_block block)
 {
 	PROLOG;
 	SetReturnCode_cpage(IDS_ERR_NO);
@@ -280,7 +280,7 @@ CPAGE_FUNC(uint32_t)  CPAGE_GetBlockUserNum(Handle page,Handle block)
 	return rc;
 }
 //###########################################
-CPAGE_FUNC(void)    CPAGE_SetBlockUserNum(Handle page,Handle block,uint32_t user)
+CPAGE_FUNC(void)    CPAGE_SetBlockUserNum(CPAGE_page page,CPAGE_block block,uint32_t user)
 {
 	PROLOG;
 	SetReturnCode_cpage(IDS_ERR_NO);
@@ -288,7 +288,7 @@ CPAGE_FUNC(void)    CPAGE_SetBlockUserNum(Handle page,Handle block,uint32_t user
 	EPILOG;
 }
 //###########################################
-CPAGE_FUNC(uint32_t)  CPAGE_GetBlockFlags(Handle page,Handle block)
+CPAGE_FUNC(uint32_t)  CPAGE_GetBlockFlags(CPAGE_page page,CPAGE_block block)
 {
 	PROLOG;
 	SetReturnCode_cpage(IDS_ERR_NO);
@@ -297,7 +297,7 @@ CPAGE_FUNC(uint32_t)  CPAGE_GetBlockFlags(Handle page,Handle block)
 	return rc;
 }
 //###########################################
-CPAGE_FUNC(void)    CPAGE_SetBlockFlags(Handle page,Handle block,uint32_t flags)
+CPAGE_FUNC(void)    CPAGE_SetBlockFlags(CPAGE_page page,CPAGE_block block,uint32_t flags)
 {
 	PROLOG;
 	SetReturnCode_cpage(IDS_ERR_NO);
@@ -305,7 +305,7 @@ CPAGE_FUNC(void)    CPAGE_SetBlockFlags(Handle page,Handle block,uint32_t flags)
 	EPILOG;
 }
 //###########################################
-CPAGE_FUNC(Bool32)  CPAGE_SetBlockData(Handle page, Handle block, Handle Type, void * lpData, uint32_t Size)
+CPAGE_FUNC(Bool32)  CPAGE_SetBlockData(CPAGE_page page, CPAGE_block block, CPAGE_type Type, void * lpData, uint32_t Size)
 {
 	PROLOG;
 	SetReturnCode_cpage(IDS_ERR_NO);
@@ -317,7 +317,7 @@ CPAGE_FUNC(Bool32)  CPAGE_SetBlockData(Handle page, Handle block, Handle Type, v
 	return rc;
 }
 //###########################################
-CPAGE_FUNC(uint32_t)  CPAGE_GetBlockData(Handle page, Handle block, Handle Type, void * lpData, uint32_t Size)
+CPAGE_FUNC(uint32_t)  CPAGE_GetBlockData(CPAGE_page page, CPAGE_block block, CPAGE_type Type, void * lpData, uint32_t Size)
 {
 	PROLOG;
 	SetReturnCode_cpage(IDS_ERR_NO);
@@ -339,7 +339,7 @@ CPAGE_FUNC(uint32_t) CPAGE_GetCountPage()
 	return rc;
 }
 //###########################################
-CPAGE_FUNC(uint32_t) CPAGE_GetCountBlock(Handle page)
+CPAGE_FUNC(uint32_t) CPAGE_GetCountBlock(CPAGE_page page)
 {
 	PROLOG;
 	SetReturnCode_cpage(IDS_ERR_NO);
@@ -348,7 +348,7 @@ CPAGE_FUNC(uint32_t) CPAGE_GetCountBlock(Handle page)
 	return rc;
 }
 //###########################################
-CPAGE_FUNC(void)  CPAGE_DeleteBlock(Handle page,Handle block)
+CPAGE_FUNC(void)  CPAGE_DeleteBlock(CPAGE_page page,CPAGE_block block)
 {
 	PROLOG;
 	SetReturnCode_cpage(IDS_ERR_NO);
@@ -359,7 +359,7 @@ CPAGE_FUNC(void)  CPAGE_DeleteBlock(Handle page,Handle block)
 #define VERSION_FILE            0xF002
 #define VERSION_FILE_COMPRESSED 0xF003
 
-CPAGE_FUNC(Bool32)  CPAGE_SavePage(Handle page,char * lpName)
+CPAGE_FUNC(Bool32)  CPAGE_SavePage(CPAGE_page page,char * lpName)
 {
 	PROLOG;
 	Bool32 rc = FALSE;
@@ -403,10 +403,10 @@ CPAGE_FUNC(Bool32)  CPAGE_SavePage(Handle page,char * lpName)
 	return rc;
 }
 //###########################################
-CPAGE_FUNC(Handle)  CPAGE_RestorePage(Bool32 remove,char * lpName)
+CPAGE_FUNC(CPAGE_page)  CPAGE_RestorePage(Bool32 remove,char * lpName)
 {
 	PROLOG;
-	Handle rc = NULL;
+	CPAGE_page rc = NULL;
 	Bool decompress=FALSE;
 
 	SetReturnCode_cpage(IDS_ERR_NO);
@@ -453,18 +453,18 @@ CPAGE_FUNC(Handle)  CPAGE_RestorePage(Bool32 remove,char * lpName)
 return rc;
 }
 //###########################################
-CPAGE_FUNC(Handle)  CPAGE_GetHandlePage(uint32_t page)
+CPAGE_FUNC(CPAGE_page)  CPAGE_GetHandlePage(uint32_t page)
 {
 	PROLOG;
-	Handle rc = Page.GetHandle(page);
+	CPAGE_page rc = Page.GetHandle(page);
 	EPILOG;
 	return rc;
 }
 //###########################################
-CPAGE_FUNC(Handle)  CPAGE_GetHandleBlock(Handle page,uint32_t block)
+CPAGE_FUNC(CPAGE_block)  CPAGE_GetHandleBlock(CPAGE_page page,uint32_t block)
 {
 	PROLOG;
-	Handle rc = PAGE_H(page).Block.GetHandle(block);
+	CPAGE_block rc = PAGE_H(page).Block.GetHandle(block);
 	EPILOG;
 	return rc;
 }
@@ -477,7 +477,7 @@ CPAGE_FUNC(CPAGE_CONVERTOR)  CPAGE_SetConvertorPages(CPAGE_CONVERTOR data)
 	return rc;
 }
 //###########################################
-CPAGE_FUNC(CPAGE_CONVERTOR)  CPAGE_SetConvertorBlocks(Handle page,CPAGE_CONVERTOR data)
+CPAGE_FUNC(CPAGE_CONVERTOR)  CPAGE_SetConvertorBlocks(CPAGE_page page,CPAGE_CONVERTOR data)
 {
 	PROLOG;
 CPAGE_CONVERTOR rc = SetConvertorBlocks(data);
@@ -485,30 +485,30 @@ CPAGE_CONVERTOR rc = SetConvertorBlocks(data);
 	return rc;
 }
 //###########################################
-CPAGE_FUNC(Handle)  CPAGE_GetUserPageType()
+CPAGE_FUNC(CPAGE_type)  CPAGE_GetUserPageType()
 {
 	PROLOG;
 	/*
 	static uint32_t number = 0x10000000;
 	return number++;
 	*/
-	Handle rc = CPAGE_GetUserBlockType();
+	CPAGE_type rc = CPAGE_GetUserBlockType();
 	EPILOG;
 	return rc;
 }
 //###########################################
-CPAGE_FUNC(Handle)  CPAGE_GetUserBlockType()
+CPAGE_FUNC(CPAGE_type)  CPAGE_GetUserBlockType()
 {
 	PROLOG;
 	static uint32_t number = 1;
 	char Name[260];
 	sprintf(Name,"UserType:%i",number++);
-	Handle rc = CPAGE_GetInternalType(Name);
+	CPAGE_type rc = CPAGE_GetInternalType(Name);
 	EPILOG;
 	return rc;
 }
 //###########################################
-CPAGE_FUNC(Handle)  CPAGE_GetPageFirst(Handle type)
+CPAGE_FUNC(CPAGE_page)  CPAGE_GetPageFirst(CPAGE_type type)
 {
 	PROLOG;
 	int count = Page.GetCount();
@@ -524,12 +524,12 @@ CPAGE_FUNC(Handle)  CPAGE_GetPageFirst(Handle type)
 		   PAGE_N(i).Convert(type,NULL,0))
 			break;
 	}
-	Handle rc = i < count ? Page.GetHandle(i):NULL;
+	CPAGE_page rc = i < count ? Page.GetHandle(i):NULL;
 	EPILOG;
 	return rc;
 }
 //###########################################
-CPAGE_FUNC(Handle)  CPAGE_GetPageNext(Handle page, Handle type)
+CPAGE_FUNC(CPAGE_page)  CPAGE_GetPageNext(CPAGE_page page, CPAGE_type type)
 {
 	PROLOG;
 	int count = Page.GetCount();
@@ -547,12 +547,12 @@ CPAGE_FUNC(Handle)  CPAGE_GetPageNext(Handle page, Handle type)
 		    PAGE_N(i).Convert(type,NULL,0))
 			break;
 	}
-	Handle rc = i < count ? Page.GetHandle(i):NULL;
+	CPAGE_page rc = i < count ? Page.GetHandle(i):NULL;
 	EPILOG;
 	return rc;
 }
 //###########################################
-CPAGE_FUNC(Handle)  CPAGE_GetBlockFirst(Handle page, Handle type)
+CPAGE_FUNC(CPAGE_block)  CPAGE_GetBlockFirst(CPAGE_page page, CPAGE_type type)
 {
 	PROLOG;
 	int count = PAGE_H(page).Block.GetCount();
@@ -570,12 +570,12 @@ CPAGE_FUNC(Handle)  CPAGE_GetBlockFirst(Handle page, Handle type)
 		    BLOCK_H_N(page,i).Convert(type,NULL,0))
 			break;
 	}
-	Handle rc = i < count ? PAGE_H(page).Block.GetHandle(i):NULL;
+	CPAGE_block rc = i < count ? PAGE_H(page).Block.GetHandle(i):NULL;
 	EPILOG;
 	return rc;
 }
 //###########################################
-CPAGE_FUNC(Handle)  CPAGE_GetBlockNext(Handle page,Handle block, Handle type)
+CPAGE_FUNC(CPAGE_block)  CPAGE_GetBlockNext(CPAGE_page page,CPAGE_block block, CPAGE_type type)
 {
 	PROLOG;
 	int count = PAGE_H(page).Block.GetCount();
@@ -594,7 +594,7 @@ CPAGE_FUNC(Handle)  CPAGE_GetBlockNext(Handle page,Handle block, Handle type)
 		    BLOCK_H_N(page,i).Convert(type,NULL,0))
 			break;
 	}
-	Handle rc = i < count ? PAGE_H(page).Block.GetHandle(i):NULL;
+	CPAGE_block rc = i < count ? PAGE_H(page).Block.GetHandle(i):NULL;
 	EPILOG;
 	return rc;
 }
@@ -637,7 +637,7 @@ CPAGE_FUNC(Bool32)  CPAGE_SetCurrentPage(uint32_t page)
 	return rc;
 }
 //###########################################
-CPAGE_FUNC(uint32_t)  CPAGE_GetNumberPage( Handle hPage )
+CPAGE_FUNC(uint32_t)  CPAGE_GetNumberPage( CPAGE_page hPage )
 {
 	PROLOG;
 	uint32_t rc = (uint32_t)-1;
@@ -650,13 +650,13 @@ CPAGE_FUNC(uint32_t)  CPAGE_GetNumberPage( Handle hPage )
 // Если блоки конвертируемы один в другой, тогда имеет смысл оставить только один,
 // наиболее полный тип. Именно это и делает эта функция.
 //
-CPAGE_FUNC(Bool32)  CPAGE_UpdateBlocks( Handle hPage, Handle type )
+CPAGE_FUNC(Bool32)  CPAGE_UpdateBlocks( CPAGE_page hPage, CPAGE_type type )
 {
 	PROLOG;
 	Bool32  rc = TRUE;
 	uint32_t	size = 0;
 	std::vector<char> data;	// buffer of the converted block data
-	Handle  temporaray = 0;
+	CPAGE_type  temporaray = 0;
 
 	SetReturnCode_cpage(IDS_ERR_NO);
 #ifdef _DEBUG
@@ -665,7 +665,7 @@ CPAGE_FUNC(Bool32)  CPAGE_UpdateBlocks( Handle hPage, Handle type )
 
 	SetReturnCode_cpage(IDS_ERR_NO);
 
-	Handle hBlock = CPAGE_GetBlockFirst(hPage,type);
+	auto hBlock = CPAGE_GetBlockFirst(hPage,type);
 	if(!hBlock)
 	{
 		rc = TRUE;
@@ -676,8 +676,8 @@ CPAGE_FUNC(Bool32)  CPAGE_UpdateBlocks( Handle hPage, Handle type )
 	temporaray = CPAGE_GetInternalType("temporary");
 	while(hBlock)
 	{
-		Handle hNextBlock = CPAGE_GetBlockNext(hPage,hBlock,type);// type - запрашиваемый тип блока
-		Handle dwType	  = CPAGE_GetBlockType(hPage,hBlock); // dwType - Реальный тип блока
+		auto hNextBlock = CPAGE_GetBlockNext(hPage,hBlock,type);// type - запрашиваемый тип блока
+		auto dwType	  = CPAGE_GetBlockType(hPage,hBlock); // dwType - Реальный тип блока
 		if(dwType != type) // Была произведена конвертация из типа dwType !
 		{
 			uint32_t UserNum = CPAGE_GetBlockUserNum(hPage,hBlock);
@@ -721,7 +721,7 @@ lOut:EPILOG;
 return rc;
 }
 //###########################################
-CPAGE_FUNC(uint32_t)  CPAGE_GetBlockInterNum(Handle page,Handle block)
+CPAGE_FUNC(uint32_t)  CPAGE_GetBlockInterNum(CPAGE_page page,CPAGE_block block)
 {
 	PROLOG;
 	SetReturnCode_cpage(IDS_ERR_NO);
@@ -730,7 +730,7 @@ CPAGE_FUNC(uint32_t)  CPAGE_GetBlockInterNum(Handle page,Handle block)
 	return rc;
 }
 //###########################################
-CPAGE_FUNC(void)    CPAGE_SetBlockInterNum(Handle page,Handle block,uint32_t inter)
+CPAGE_FUNC(void)    CPAGE_SetBlockInterNum(CPAGE_page page,CPAGE_block block,uint32_t inter)
 {
 	PROLOG;
 	SetReturnCode_cpage(IDS_ERR_NO);
@@ -738,7 +738,7 @@ CPAGE_FUNC(void)    CPAGE_SetBlockInterNum(Handle page,Handle block,uint32_t int
 	EPILOG;
 }
 //###########################################
-CPAGE_FUNC(Bool32)  CPAGE_GetBlockDataPtr(Handle page, Handle block, Handle Type, void ** lpData)
+CPAGE_FUNC(Bool32)  CPAGE_GetBlockDataPtr(CPAGE_page page, CPAGE_block block, CPAGE_type Type, void ** lpData)
 {
 	PROLOG;
 	SetReturnCode_cpage(IDS_ERR_NO);
@@ -750,10 +750,10 @@ CPAGE_FUNC(Bool32)  CPAGE_GetBlockDataPtr(Handle page, Handle block, Handle Type
 	return rc;
 }
 //###########################################
-CPAGE_FUNC(Handle)  CPAGE_GetInternalType(const char * name)
+CPAGE_FUNC(CPAGE_type)  CPAGE_GetInternalType(const char * name)
 {
 	PROLOG;
-	Handle rc = 0;
+	CPAGE_type rc = 0;
 	NAMEDATA nd(name);
 	SetReturnCode_cpage(IDS_ERR_NO);
 	rc = NameData.FindFirst(nd);
@@ -763,7 +763,7 @@ CPAGE_FUNC(Handle)  CPAGE_GetInternalType(const char * name)
 	return rc;
 }
 //###########################################
-CPAGE_FUNC(char *)  CPAGE_GetNameInternalType(Handle type)
+CPAGE_FUNC(char *)  CPAGE_GetNameInternalType(CPAGE_type type)
 {
 	char * rc = NULL;
 	PROLOG;

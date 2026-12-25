@@ -66,9 +66,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	#define IS_VALID(a)
 #endif
 
-// Doubly linked list whose element handles (Handle) are node pointers that
-// stay valid until the element is deleted. The list owns its nodes.
-template<class TYPE> class PtrList
+// Doubly linked list whose element handles (H, an opaque pointer type) are
+// node pointers that stay valid until the element is deleted. The list
+// owns its nodes.
+template<class TYPE, class H> class PtrList
 {
 	struct Node
 	{
@@ -83,7 +84,8 @@ template<class TYPE> class PtrList
 	Node * Head = nullptr;
 	Node * Tail = nullptr;
 
-	static Node * node(Handle h) { IS_VALID(h); return static_cast<Node *>(h); }
+	static Node * node(H h) { IS_VALID(h); return reinterpret_cast<Node *>(h); }
+	static H handle(Node * n) { return reinterpret_cast<H>(n); }
 
 public:
 	PtrList() = default;
@@ -94,30 +96,30 @@ public:
 	void Clear()
 	{
 		while(Head)
-			Del(Head);
+			Del(handle(Head));
 	}
 
-	Handle AddTail(TYPE & tpData)
+	H AddTail(TYPE & tpData)
 	{
 		Node * n = new Node;
 		n->Data = tpData;
 		n->Prev = Tail;
 		(Tail ? Tail->Next : Head) = n;
 		Tail = n;
-		return n;
+		return handle(n);
 	}
 
-	Handle AddHead(TYPE & tpData)
+	H AddHead(TYPE & tpData)
 	{
 		Node * n = new Node;
 		n->Data = tpData;
 		n->Next = Head;
 		(Head ? Head->Prev : Tail) = n;
 		Head = n;
-		return n;
+		return handle(n);
 	}
 
-	bool   Del(Handle ptr)
+	bool   Del(H ptr)
 	{
 		if(!ptr)
 			return false;
@@ -129,22 +131,22 @@ public:
 	}
 
 	// The list must not be empty.
-	TYPE & GetHead(Handle & hPos) { hPos = Head; return Head->Data; }
-	TYPE & GetTail(Handle & hPos) { hPos = Tail; return Tail->Data; }
+	TYPE & GetHead(H & hPos) { hPos = handle(Head); return Head->Data; }
+	TYPE & GetTail(H & hPos) { hPos = handle(Tail); return Tail->Data; }
 
 	// The item at pos; pos moves to the next (previous) one if there is one.
-	TYPE & GetNext(Handle & pos)
+	TYPE & GetNext(H & pos)
 	{
 		Node * n = node(pos);
 		if(n->Next)
-			pos = n->Next;
+			pos = handle(n->Next);
 		return n->Data;
 	}
-	TYPE & GetPrev(Handle & pos)
+	TYPE & GetPrev(H & pos)
 	{
 		Node * n = node(pos);
 		if(n->Prev)
-			pos = n->Prev;
+			pos = handle(n->Prev);
 		return n->Data;
 	}
 
@@ -156,40 +158,40 @@ public:
 		return i;
 	}
 
-	TYPE & GetItem(Handle hPos) { return node(hPos)->Data; }
+	TYPE & GetItem(H hPos) { return node(hPos)->Data; }
 
 	// Index of the item, -1 if it is not in the list.
-	int    GetPos(Handle hPos)
+	int    GetPos(H hPos)
 	{
 		int i = 0;
 		for(Node * n = Head; n; n = n->Next, i++)
-			if(n == hPos)
+			if(handle(n) == hPos)
 				return i;
 		return -1;
 	}
 
 	// Handle of the item with that index, NULL if there is none.
-	Handle GetHandle(int Number)
+	H GetHandle(int Number)
 	{
 		Node * n = Head;
 		for(int i = 0; n && i != Number; i++)
 			n = n->Next;
-		return n;
+		return handle(n);
 	}
 
-	Handle FindFirst(TYPE & type)
+	H FindFirst(TYPE & type)
 	{
 		for(Node * n = Head; n; n = n->Next)
 			if(type == n->Data)
-				return n;
+				return handle(n);
 		return NULL;
 	}
 
-	Handle FindNext(TYPE & type,Handle hPos)
+	H FindNext(TYPE & type,H hPos)
 	{
 		for(Node * n = node(hPos)->Next; n; n = n->Next)
 			if(type == n->Data)
-				return n;
+				return handle(n);
 		return NULL;
 	}
 };

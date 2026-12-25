@@ -68,7 +68,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
-PtrList<NAMEDATA> NameData;
+PtrList<NAMEDATA,CPAGE_type> NameData;
 
 NAMEDATA::NAMEDATA(const char * name)
 {

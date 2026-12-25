@@ -130,6 +130,11 @@ typedef CEvent*     CLINE_event;
 typedef CCutPoint*  CLINE_cutpoint;
 typedef CComponent* CLINE_comp;
 typedef CInterval*  CLINE_interval;	// an interval of an event or a cut point
+// Handles of CPAGE objects (opaque: nodes of cpage's lists)
+typedef struct CPAGE_page_t *   CPAGE_page;
+typedef struct CPAGE_block_t *  CPAGE_block;	// a block of a page
+typedef struct CPAGE_type_t *   CPAGE_type;	// a registered data type (CPAGE_GetInternalType)
+typedef struct CPAGE_backup_t * CPAGE_backup;	// an undo step of a page
 
 #ifndef   FALSE
 #define FALSE               0

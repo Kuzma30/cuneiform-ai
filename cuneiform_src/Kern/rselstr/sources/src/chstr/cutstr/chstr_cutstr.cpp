@@ -127,7 +127,7 @@ void StrDrawRect(Handle wnd,uint32_t OperCode,uint32_t color,Rect16 Rc)
 }
 
 
-CCOM_handle GetStrCCOM(Handle hCPage,uchar* ImageName,Rect16 Rc,Bool neg,Bool vertical)
+CCOM_handle GetStrCCOM(CPAGE_page hCPage,uchar* ImageName,Rect16 Rc,Bool neg,Bool vertical)
 {
  int min_h,min_w,max_h,max_w;
  int j;
@@ -635,7 +635,7 @@ void StrMoveMasR(Rect16* pRc,int& nRc,int num)
   nRc++;
 }
 
-Bool GetMasP(Handle hCPage,uchar* ImageName,Rect16 Rc,uchar** ppmasp)
+Bool GetMasP(CPAGE_page hCPage,uchar* ImageName,Rect16 Rc,uchar** ppmasp)
 {
     int prewide;
 	int left=Rc.left;

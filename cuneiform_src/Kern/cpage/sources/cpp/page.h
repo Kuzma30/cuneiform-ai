@@ -67,10 +67,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 class PAGE:public DATA
 {
 public:
-	PtrList<BLOCK>  Block;
+	PtrList<BLOCK,CPAGE_block>  Block;
 
 public:
-	Handle	CreateBlock(Handle Type, uint32_t UserNum = 0, uint32_t Flags = 0,void * lpData = NULL, uint32_t Size = 0);
+	CPAGE_block	CreateBlock(CPAGE_type Type, uint32_t UserNum = 0, uint32_t Flags = 0,void * lpData = NULL, uint32_t Size = 0);
 
 public:
 	PAGE ();
@@ -83,7 +83,7 @@ public:
 	Bool32 SaveCompress(Handle to);
 	Bool32 RestoreCompress(Handle from);
 
-	virtual uint32_t Convert(Handle type,void * lpdata,uint32_t size);
+	virtual uint32_t Convert(CPAGE_type type,void * lpdata,uint32_t size);
 
 };
 

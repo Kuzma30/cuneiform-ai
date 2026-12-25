@@ -90,7 +90,7 @@ extern Handle hShowString;
 extern Handle hShowCells;
 
 //////////////////////////////////
-static void LayoutFromCPAGE(Handle hCPAGE);
+static void LayoutFromCPAGE(CPAGE_page hCPAGE);
 static int IsInPoly(Point16 a, void * pPoly);
 
 // Piter /////////////////////////////////////
@@ -98,7 +98,7 @@ void RotatePageToIdeal (void);
 void RotatePageToReal (void);
 
 /////////////////////////////////
-void PageLayoutStrings(CCOM_handle hCCOM,Handle hCPAGE)
+void PageLayoutStrings(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 {
 	if(ReadRoots(hCCOM, FALSE))
 	{
@@ -309,9 +309,9 @@ if( s->nDust > s->nLetters*1 )
 };
 /////////////////////////////////////
 
-static void LayoutFromCPAGE(Handle hCPAGE)
+static void LayoutFromCPAGE(CPAGE_page hCPAGE)
 {
-	Handle h = NULL;
+	CPAGE_block h = NULL;
 	POLY_	block;
 	int nBlocks = FIRST_REGULAR_BLOCK_NUMBER;
 	Point16 pLeftTop, pRightTop, pLeftBottom, pRightBottom;

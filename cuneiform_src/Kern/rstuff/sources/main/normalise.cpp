@@ -133,7 +133,7 @@ extern Handle hWndTurn;
 extern Handle hDebugPrintResolution;
 
 Bool32    AutoTemplate          ( PRSPreProcessImage );
-void checkResolution(CCOM_handle hCCOM, Handle hCPAGE);
+void checkResolution(CCOM_handle hCCOM, CPAGE_page hCPAGE);
 ////////////////////////////////////////////////////////////////////////////////
 // Нормализация сырь
 // (07.07.2000) Изначально взято из puma.dll без изменений
@@ -223,7 +223,7 @@ Bool32 SearchNewLines( PRSPreProcessImage Image )
 {
     Bool32 ret = TRUE;
     bool searchlines = LDPUMA_Skip(Image->hDebugCancelSearchDotLines) && !LDPUMA_Skip(hDotLine);
-    Handle hSaveImage = CPAGE_CreateBlock(Image->hCPAGE, RSL_VERLINE, 0, 0, Image, sizeof (RSPreProcessImage));
+    CPAGE_block hSaveImage = CPAGE_CreateBlock(Image->hCPAGE, RSL_VERLINE, 0, 0, Image, sizeof (RSPreProcessImage));
 
     if(LDPUMA_Skip(Image->hDebugCancelVerifyLines))
     {
@@ -241,7 +241,7 @@ Bool32 SearchNewLines( PRSPreProcessImage Image )
 Bool32 CreateContainerBigComp( PRSPreProcessImage Image )
 {
  CCOM_handle hCCOM_old=(*(Image->phCCOM));
- Handle hCPage=Image->hCPAGE;
+ CPAGE_page hCPage=Image->hCPAGE;
  CCOM_handle hCCOM_new=0;
  BIG_IMAGE big_Image;
  PAGEINFO info = {0};
@@ -307,7 +307,7 @@ Bool32 PreProcessImage( PRSPreProcessImage Image )
 
 	Bool32 gbAutoRotate          = Image->gbAutoRotate;
 	puchar *gpRecogDIB           = Image->pgpRecogDIB;
-	Handle hCPAGE                = Image->hCPAGE;
+	CPAGE_page hCPAGE                = Image->hCPAGE;
 	const char * glpRecogName    = *Image->pglpRecogName;
 	PCIMAGEBITMAPINFOHEADER info = (PCIMAGEBITMAPINFOHEADER)Image->pinfo;
 	/////////////////////////////////
@@ -711,10 +711,10 @@ Bool32 VerifyLines ( PRSPreProcessImage Image )
 	LinesTotalInfo *LTInfo = (LinesTotalInfo *) pInf;
 	LineInfo       *pLHor, *pLVer;
 
-	Handle         hBlockLine;
-	Handle         hBlockLineHor;
-	Handle         hBlockLineVer;
-	Handle         hBlockLinePrev;
+	CPAGE_block         hBlockLine;
+	CPAGE_block         hBlockLineHor;
+	CPAGE_block         hBlockLineVer;
+	CPAGE_block         hBlockLinePrev;
 	uint32_t         nTagSize;
 	uint32_t         nReal;
 	uint32_t         wErr32;
@@ -870,7 +870,7 @@ Bool32    KillLines(PRSPreProcessImage Image)
 Bool32 RemoveLines(PRSPreProcessImage Image, puchar * lppDIB)
 {
 	CCOM_handle hccom = *Image->phCCOM;
-	Handle hcpage = Image->hCPAGE;
+	CPAGE_page hcpage = Image->hCPAGE;
 	CCOM_handle *hLinesCCOM = Image->phLinesCCOM;
 
 	puchar hDIB = NULL;
@@ -1007,11 +1007,11 @@ return rc;
 }
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 MyGetZher (void **vvZher, int32_t *nZher, int32_t MaxZher, Handle hCPage)
+Bool32 MyGetZher (void **vvZher, int32_t *nZher, int32_t MaxZher, CPAGE_page hCPage)
 {
 	uint32_t err32, nTeor, nReal;
-	Handle hBlockZher;
-	Handle hBlockPrev;
+	CPAGE_block hBlockZher;
+	CPAGE_block hBlockPrev;
 	int i;
 	nTeor = sizeof (void *);
 	i=0;
@@ -1177,7 +1177,7 @@ Bool32 CalcIncline(PRSPreProcessImage Image)
 	UN_BUFF MainBuff = {0};
 	void *vMain;
 	char *cWork;
-	Handle hCPage=Image->hCPAGE;
+	CPAGE_page hCPage=Image->hCPAGE;
 	CLINE_container hCLINE=*(Image->phCLINE);
 
 	GetPageInfo(hCPage,&info);
@@ -1270,7 +1270,7 @@ Bool32 CalcIncline(PRSPreProcessImage Image)
 	return TRUE;
 }
 ////////////////////////////////////////////////////////////////////////////////////////////////////
-void checkResolution(CCOM_handle hCCOM, Handle hCPAGE)
+void checkResolution(CCOM_handle hCCOM, CPAGE_page hCPAGE)
 {
 	PAGEINFO page_info = {0};
 	const int min_res = 99;

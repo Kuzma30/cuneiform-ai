@@ -115,15 +115,15 @@ void SeparatorsGet (void)
 	PAGEINFO			  pInfo;
 //	LineInfo			  lInfo;
 //	LinesTotalInfo        lti;
-//	Handle                pBlock;
-	Handle                pPage;
+//	CPAGE_block                pBlock;
+	CPAGE_page                pPage;
 //	uint32_t				  HorType;
 //	uint32_t				  VerType;
 	uint32_t				  ResolutionCoeff;
 	uint32_t i,j;
 
-	Handle hPage = CPAGE_GetHandlePage(CPAGE_GetCurrentPage( ));
-	Handle hBlock;
+	CPAGE_page hPage = CPAGE_GetHandlePage(CPAGE_GetCurrentPage( ));
+	CPAGE_block hBlock;
 //	Point16 p_start, p_end;
 	uint32_t key;
 	uint32_t color;

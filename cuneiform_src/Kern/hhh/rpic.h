@@ -90,7 +90,7 @@ typedef enum
 
 
 #define DEC_FUN(a,b,c) typedef a (*FN##b)c; RPIC_FUNC(a) b c
-DEC_FUN(Bool32, RPIC_SearchPictures,(CCOM_handle hCCOM, CCOM_handle hCCOM_big,Handle hCPAGE));
+DEC_FUN(Bool32, RPIC_SearchPictures,(CCOM_handle hCCOM, CCOM_handle hCCOM_big,CPAGE_page hCPAGE));
 #undef DEC_FUN
 
 /*

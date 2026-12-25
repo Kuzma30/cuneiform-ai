@@ -163,7 +163,7 @@ extern Bool32 gbRSLT;
 // {
 //     uint32_t wTbl;
 //     CCOM_handle hCCOM;
-//     Handle hCPAGE;
+//     CPAGE_page hCPAGE;
 //     PBool32 pneed_clean;
 //     Bool32 bCheck;
 // };
@@ -187,10 +187,10 @@ CLINE_line FindLine(CLINE_container hContainer, CLINE_line processedline, Bool v
 //Bool AddLenLineMas(LineInfo** ppRc,int& len,int add);
 //void DelLineMas(LineInfo* masp);
 Bool MyPutLines(CLINE_container hContainerOut, CLINE_container hCLINE, Bool dotline);
-void DeleteBadDotLine(CLINE_container hCLINE,CCOM_handle hCCOM,Handle hCPAGE);
+void DeleteBadDotLine(CLINE_container hCLINE,CCOM_handle hCCOM,CPAGE_page hCPAGE);
 void SetLineDegree(DLine* line);
 //void DeletePLines(CPageLines* PLines);
-Bool MyGetLines(/*CLINE_container linecontainer,Handle hCPage,*/CLINE_container hCLINE, int32_t* CountLines);
+Bool MyGetLines(/*CLINE_container linecontainer,CPAGE_page hCPage,*/CLINE_container hCLINE, int32_t* CountLines);
 void PrintLines(CLINE_container hContainer, const char* FileName);
 Bool32 GlueLines(CLINE_container hContainer, CCOM_handle hCCOM);
 Bool32 FindExtLines(CLINE_line* hLinesMass, int32_t CountLines, CLINE_container hExtContainer, Bool32 IsHor, CCOM_comp *pCompMass, int32_t CountMass, CLINE_container hContainer);
@@ -206,7 +206,7 @@ int32_t findLostLines(CLINE_container hCLINE, PAGEINFO* info);
 //PAGEINFO gl_page_info;
 /*----------------------------------------------------------------------------*/
 
-RLINE_FUNC(Bool32) RLINE_LinesPass1(Handle hCPage,CCOM_handle hCCOM,CLINE_container* phCLINE,PBool32 pgneed_clean_line, Bool32 sdl, uchar lang)
+RLINE_FUNC(Bool32) RLINE_LinesPass1(CPAGE_page hCPage,CCOM_handle hCCOM,CLINE_container* phCLINE,PBool32 pgneed_clean_line, Bool32 sdl, uchar lang)
 {
 //int32_t* a = new int32_t;
 
@@ -219,7 +219,7 @@ RLINE_FUNC(Bool32) RLINE_LinesPass1(Handle hCPage,CCOM_handle hCCOM,CLINE_contai
  if(gbRSLT)
  {
      uint32_t type = RSL_HANDLE;
-     Handle* phCPAGE = &hCPage;
+     CPAGE_page* phCPAGE = &hCPage;
      void* aa = (void*) phCPAGE;
      RSL_SetImportData(type, aa);
      return RESULT;
@@ -737,7 +737,7 @@ RLINE_FUNC(Bool32) RLINE_LinesPass1(Handle hCPage,CCOM_handle hCCOM,CLINE_contai
 }
 
 
-RLINE_FUNC(Bool32) RLINE_LinesPass3(Handle hCPAGE,CLINE_container hCLINE, CCOM_handle hCCOM, uchar lang)
+RLINE_FUNC(Bool32) RLINE_LinesPass3(CPAGE_page hCPAGE,CLINE_container hCLINE, CCOM_handle hCCOM, uchar lang)
 {
  return TRUE;
 }
@@ -847,7 +847,7 @@ CLINE_line FindLine(CLINE_container hContainer, CLINE_line processedline,Bool ve
 }
 
 /*********************************************************************************************************/
-Bool MyGetLines(/*CLINE_container linecontainer, Handle hCPage, */CLINE_container hCLINE, int32_t* CountLines)
+Bool MyGetLines(/*CLINE_container linecontainer, CPAGE_page hCPage, */CLINE_container hCLINE, int32_t* CountLines)
 {
 //	Bool fl_cont;
 
@@ -880,7 +880,7 @@ Bool MyGetLines(/*CLINE_container linecontainer, Handle hCPage, */CLINE_containe
  {
 	uint32_t    HorType;
     uint32_t    VerType;
-	Handle    pBlock;
+	CPAGE_block    pBlock;
 	uint32_t	  size32;
 	uint32_t size_lineinfo=sizeof(LineInfo);
 
@@ -1636,7 +1636,7 @@ Bool MyGetLines(CPageLines* PLines,CLINE_container hCLINE)
  return TRUE;
 }
 */
-void DeleteBadDotLine(CLINE_container hCLINE,CCOM_handle hCCOM,Handle hCPAGE)
+void DeleteBadDotLine(CLINE_container hCLINE,CCOM_handle hCCOM,CPAGE_page hCPAGE)
 {
 
  int count_comp=0;
@@ -1966,7 +1966,7 @@ static int CompareCompByUpper( const void *elem1, const void *elem2 )
 }
 
 /***********************************************************************************************/
-RLINE_FUNC(Bool32) RLINE_LinesPass2(CCOM_handle hCCOM,CLINE_container* phCLINE, Handle hCPAGE)
+RLINE_FUNC(Bool32) RLINE_LinesPass2(CCOM_handle hCCOM,CLINE_container* phCLINE, CPAGE_page hCPAGE)
 {
 	if (!LDPUMA_Skip(hLinesPass2)) return TRUE;
 
@@ -2030,7 +2030,7 @@ Bool32 CorrectDoubleLines(CLINE_container hContainer)
 	CLINE_line hLine1, hLine2;
 	CPDLine cpLine1, cpLine2;
 	uint32_t PageNumber = CPAGE_GetCurrentPage();
-	Handle h_Page = CPAGE_GetHandlePage(PageNumber);
+	CPAGE_page h_Page = CPAGE_GetHandlePage(PageNumber);
 	PAGEINFO page_info = {0};
 
 	if (!GetPageInfo(h_Page,&page_info)) return FALSE;
@@ -2363,7 +2363,7 @@ Bool32 FindExtLines(CLINE_line* hLinesMass, int32_t CountLines, CLINE_container 
 	CLINE_line hLineExt = NULL;
 	int32_t LineBeg, LineEnd, LineBegS, LineEndS, LineLen, spread = 0, simple_shift = 0;
 	uint32_t PageNumber = CPAGE_GetCurrentPage();
-	Handle h_Page = CPAGE_GetHandlePage(PageNumber);
+	CPAGE_page h_Page = CPAGE_GetHandlePage(PageNumber);
 	PAGEINFO page_info = {0};
 	int32_t dpi;
 

@@ -449,7 +449,7 @@ Bool InclinesAccount (void)
 	// *************** Rom
 	Handle h = NULL;
 	int32_t nNom,nDenom;
-	Handle hPage = CPAGE_GetHandlePage(CPAGE_GetCurrentPage( ));
+	CPAGE_page hPage = CPAGE_GetHandlePage(CPAGE_GetCurrentPage( ));
 	h = CPAGE_TableGetFirst(hPage);
 	if (h!=NULL)
 	{

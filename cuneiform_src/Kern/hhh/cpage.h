@@ -82,8 +82,8 @@ CPAGE_FUNC(char *) CPAGE_GetReturnString(uint32_t dwError);
 /////////////////////////////////////////////////////////////
 
 typedef uint32_t (*CPAGE_ExtConvert)(uint32_t dwContext,
-								   Handle TypeIn ,void * lpDataIn,uint32_t SizeIn,
-								   Handle TypeOut,void * LpDataOut, uint32_t SizeOut);
+								   CPAGE_type TypeIn ,void * lpDataIn,uint32_t SizeIn,
+								   CPAGE_type TypeOut,void * LpDataOut, uint32_t SizeOut);
 typedef struct {
 	uint32_t				dwContext;		// Контекст конвертора
 	CPAGE_ExtConvert	fnConvertor;	// Функция конвертировани
@@ -93,74 +93,74 @@ typedef struct {
 
 #define DEC_FUN(a,b,c) typedef a (*FN##b)c; CPAGE_FUNC(a) b c
 
-DEC_FUN(Handle,  CPAGE_CreatePage,(Handle Type, void * lpData, uint32_t Size));
-DEC_FUN(void,    CPAGE_DeletePage,(Handle hPage));
+DEC_FUN(CPAGE_page,  CPAGE_CreatePage,(CPAGE_type Type, void * lpData, uint32_t Size));
+DEC_FUN(void,    CPAGE_DeletePage,(CPAGE_page hPage));
 DEC_FUN(uint32_t,  CPAGE_GetCountPage,());
-DEC_FUN(Handle,  CPAGE_GetHandlePage,(uint32_t number));
+DEC_FUN(CPAGE_page,  CPAGE_GetHandlePage,(uint32_t number));
 DEC_FUN(uint32_t,  CPAGE_GetCurrentPage,( ));
 DEC_FUN(Bool32,  CPAGE_SetCurrentPage,(uint32_t page));
-DEC_FUN(uint32_t,  CPAGE_GetNumberPage,( Handle hPage ));
+DEC_FUN(uint32_t,  CPAGE_GetNumberPage,( CPAGE_page hPage ));
 
-DEC_FUN(Bool32,  CPAGE_SavePage,(Handle page,char * lpName));
-DEC_FUN(Handle,  CPAGE_RestorePage,(Bool32 remove,char * lpName));
+DEC_FUN(Bool32,  CPAGE_SavePage,(CPAGE_page page,char * lpName));
+DEC_FUN(CPAGE_page,  CPAGE_RestorePage,(Bool32 remove,char * lpName));
 
 
-DEC_FUN(Handle,  CPAGE_GetPageType,(Handle hPage));
-DEC_FUN(Bool32,  CPAGE_SetPageData,(Handle page, Handle Type, void * lpData, uint32_t Size));
-DEC_FUN(uint32_t,  CPAGE_GetPageData,(Handle page, Handle Type, void * lpData, uint32_t Size));
+DEC_FUN(CPAGE_type,  CPAGE_GetPageType,(CPAGE_page hPage));
+DEC_FUN(Bool32,  CPAGE_SetPageData,(CPAGE_page page, CPAGE_type Type, void * lpData, uint32_t Size));
+DEC_FUN(uint32_t,  CPAGE_GetPageData,(CPAGE_page page, CPAGE_type Type, void * lpData, uint32_t Size));
 
-DEC_FUN(void,    CPAGE_ClearBackUp,(Handle page));   //Paul 19-01-2001
-DEC_FUN(Handle,  CPAGE_BackUp,(Handle page));
-DEC_FUN(Bool32,  CPAGE_Undo,(Handle page,Handle backup));
-DEC_FUN(Bool32,  CPAGE_Redo,(Handle page,Handle backup));
+DEC_FUN(void,    CPAGE_ClearBackUp,(CPAGE_page page));   //Paul 19-01-2001
+DEC_FUN(CPAGE_backup,  CPAGE_BackUp,(CPAGE_page page));
+DEC_FUN(Bool32,  CPAGE_Undo,(CPAGE_page page,CPAGE_backup backup));
+DEC_FUN(Bool32,  CPAGE_Redo,(CPAGE_page page,CPAGE_backup backup));
 
-DEC_FUN(Handle,   CPAGE_CreateBlock,(Handle page, Handle Type, uint32_t UserNum , uint32_t Flags,void * lpData, uint32_t Size));
-DEC_FUN(void  ,  CPAGE_DeleteBlock,(Handle page,Handle block));
+DEC_FUN(CPAGE_block,   CPAGE_CreateBlock,(CPAGE_page page, CPAGE_type Type, uint32_t UserNum , uint32_t Flags,void * lpData, uint32_t Size));
+DEC_FUN(void  ,  CPAGE_DeleteBlock,(CPAGE_page page,CPAGE_block block));
 
-DEC_FUN(uint32_t,  CPAGE_GetCountBlock,(Handle page));
-DEC_FUN(Handle,  CPAGE_GetHandleBlock,(Handle page, uint32_t number));
+DEC_FUN(uint32_t,  CPAGE_GetCountBlock,(CPAGE_page page));
+DEC_FUN(CPAGE_block,  CPAGE_GetHandleBlock,(CPAGE_page page, uint32_t number));
 
-DEC_FUN(Handle,  CPAGE_GetBlockType,(Handle page,Handle block));
-DEC_FUN(uint32_t,  CPAGE_GetBlockUserNum,(Handle page,Handle block));
-DEC_FUN(void  ,  CPAGE_SetBlockUserNum,(Handle page,Handle block,uint32_t user));
+DEC_FUN(CPAGE_type,  CPAGE_GetBlockType,(CPAGE_page page,CPAGE_block block));
+DEC_FUN(uint32_t,  CPAGE_GetBlockUserNum,(CPAGE_page page,CPAGE_block block));
+DEC_FUN(void  ,  CPAGE_SetBlockUserNum,(CPAGE_page page,CPAGE_block block,uint32_t user));
 
-DEC_FUN(uint32_t,  CPAGE_GetBlockFlags,(Handle page,Handle block));
-DEC_FUN(void  ,  CPAGE_SetBlockFlags,(Handle page,Handle block,uint32_t flags));
+DEC_FUN(uint32_t,  CPAGE_GetBlockFlags,(CPAGE_page page,CPAGE_block block));
+DEC_FUN(void  ,  CPAGE_SetBlockFlags,(CPAGE_page page,CPAGE_block block,uint32_t flags));
 //Paul 09-08-99
 #define CPAGE_BLOCK_USER       0x1  //выделен пользователем
 #define CPAGE_BLOCK_UNCERTAIN  0x2  //грязь или нет ?
 //
-DEC_FUN(Bool32,  CPAGE_SetBlockData,(Handle page,Handle block, Handle Type, void * lpData, uint32_t Size));
-DEC_FUN(uint32_t,  CPAGE_GetBlockData,(Handle page,Handle block, Handle Type, void * lpData, uint32_t Size));
+DEC_FUN(Bool32,  CPAGE_SetBlockData,(CPAGE_page page,CPAGE_block block, CPAGE_type Type, void * lpData, uint32_t Size));
+DEC_FUN(uint32_t,  CPAGE_GetBlockData,(CPAGE_page page,CPAGE_block block, CPAGE_type Type, void * lpData, uint32_t Size));
 
 DEC_FUN(CPAGE_CONVERTOR,  CPAGE_SetConvertorPages,(CPAGE_CONVERTOR func));
-DEC_FUN(CPAGE_CONVERTOR,  CPAGE_SetConvertorBlocks,(Handle page,CPAGE_CONVERTOR func));
+DEC_FUN(CPAGE_CONVERTOR,  CPAGE_SetConvertorBlocks,(CPAGE_page page,CPAGE_CONVERTOR func));
 
-DEC_FUN(Handle,  CPAGE_GetUserPageType,());
-DEC_FUN(Handle,  CPAGE_GetUserBlockType,());
-DEC_FUN(uint32_t, CPAGE_GetBuckUpCount,(Handle page));
-DEC_FUN(Handle, CPAGE_GetBuckUpHandle,(Handle page,uint32_t number));
-DEC_FUN(uint32_t, CPAGE_GetBuckUpCurPos,(Handle page));
+DEC_FUN(CPAGE_type,  CPAGE_GetUserPageType,());
+DEC_FUN(CPAGE_type,  CPAGE_GetUserBlockType,());
+DEC_FUN(uint32_t, CPAGE_GetBuckUpCount,(CPAGE_page page));
+DEC_FUN(CPAGE_backup, CPAGE_GetBuckUpHandle,(CPAGE_page page,uint32_t number));
+DEC_FUN(uint32_t, CPAGE_GetBuckUpCurPos,(CPAGE_page page));
 
-DEC_FUN(Handle,  CPAGE_GetPageFirst,(Handle type));
-DEC_FUN(Handle,  CPAGE_GetPageNext,(Handle page, Handle type));
-DEC_FUN(Handle,  CPAGE_GetBlockFirst,(Handle page, Handle type));
-DEC_FUN(Handle,  CPAGE_GetBlockNext,(Handle page,Handle block, Handle type));
+DEC_FUN(CPAGE_page,  CPAGE_GetPageFirst,(CPAGE_type type));
+DEC_FUN(CPAGE_page,  CPAGE_GetPageNext,(CPAGE_page page, CPAGE_type type));
+DEC_FUN(CPAGE_block,  CPAGE_GetBlockFirst,(CPAGE_page page, CPAGE_type type));
+DEC_FUN(CPAGE_block,  CPAGE_GetBlockNext,(CPAGE_page page,CPAGE_block block, CPAGE_type type));
 DEC_FUN(Bool32,  CPAGE_DeleteAll,());
 
-DEC_FUN(Bool32,  CPAGE_UpdateBlocks,( Handle hPage, Handle type ));
+DEC_FUN(Bool32,  CPAGE_UpdateBlocks,( CPAGE_page hPage, CPAGE_type type ));
 
-DEC_FUN(Handle,  CPAGE_PictureGetFirst,		(Handle hPage));
-DEC_FUN(Handle,  CPAGE_PictureGetNext,		(Handle hPage,Handle hPicture));
-DEC_FUN(Bool32,  CPAGE_PictureGetPlace,		(Handle hPage,Handle hPicture,int32_t Skew2048, Point32 * lpLr,Point32 * lpWh));
-DEC_FUN(Bool32,  CPAGE_PictureGetMask,			(Handle hPage,Handle hPicture,int32_t Skew2048,char * lpData,uint32_t * lpSize));
+DEC_FUN(CPAGE_block,  CPAGE_PictureGetFirst,		(CPAGE_page hPage));
+DEC_FUN(CPAGE_block,  CPAGE_PictureGetNext,		(CPAGE_page hPage,CPAGE_block hPicture));
+DEC_FUN(Bool32,  CPAGE_PictureGetPlace,		(CPAGE_page hPage,CPAGE_block hPicture,int32_t Skew2048, Point32 * lpLr,Point32 * lpWh));
+DEC_FUN(Bool32,  CPAGE_PictureGetMask,			(CPAGE_page hPage,CPAGE_block hPicture,int32_t Skew2048,char * lpData,uint32_t * lpSize));
 
-DEC_FUN(uint32_t,  CPAGE_GetBlockInterNum,	(Handle page,Handle block));
-DEC_FUN(void,    CPAGE_SetBlockInterNum,	(Handle page,Handle block,uint32_t inter));
-DEC_FUN(Bool32,  CPAGE_GetBlockDataPtr,		(Handle page, Handle block, Handle Type, void ** lpData));
+DEC_FUN(uint32_t,  CPAGE_GetBlockInterNum,	(CPAGE_page page,CPAGE_block block));
+DEC_FUN(void,    CPAGE_SetBlockInterNum,	(CPAGE_page page,CPAGE_block block,uint32_t inter));
+DEC_FUN(Bool32,  CPAGE_GetBlockDataPtr,		(CPAGE_page page, CPAGE_block block, CPAGE_type Type, void ** lpData));
 
-DEC_FUN(Handle,  CPAGE_GetInternalType,		(const char * name));
-DEC_FUN(char *,  CPAGE_GetNameInternalType,	(Handle type));
+DEC_FUN(CPAGE_type,  CPAGE_GetInternalType,		(const char * name));
+DEC_FUN(char *,  CPAGE_GetNameInternalType,	(CPAGE_type type));
 
 #undef DEC_FUN
 

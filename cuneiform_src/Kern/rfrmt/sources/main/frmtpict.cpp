@@ -109,9 +109,9 @@ uint32_t GetPictCount(void)
 {
 	uint32_t PictCount = 0;
 	uint32_t NumberPage = CPAGE_GetCurrentPage();
-	Handle h_Page = CPAGE_GetHandlePage(NumberPage);
+	CPAGE_page h_Page = CPAGE_GetHandlePage(NumberPage);
 
-	Handle h_Pict = CPAGE_PictureGetFirst(h_Page);
+	CPAGE_block h_Pict = CPAGE_PictureGetFirst(h_Page);
 	while(h_Pict)
 	{
 		PictCount++;
@@ -127,8 +127,8 @@ uchar GetPictRect( uint32_t NumberPict , Rect16* RectPict,uint32_t* UserNumber )
 	Point32 Lr = {0};
 	Point32 Wh = {0};
 	uint32_t  NumberPage = CPAGE_GetCurrentPage();
-	Handle  h_Page     = CPAGE_GetHandlePage(NumberPage);
-	Handle  h_Pict     = CPAGE_PictureGetFirst(h_Page);
+	CPAGE_page  h_Page     = CPAGE_GetHandlePage(NumberPage);
+	CPAGE_block  h_Pict     = CPAGE_PictureGetFirst(h_Page);
 
 	while( h_Pict && PictCount < NumberPict )
 	{
@@ -180,8 +180,8 @@ Bool WritePict( uint32_t IndexPict,RtfSectorInfo* SectorInfo /*, CString* PictSt
 #endif
 
 	uint32_t   NumberPage    = CPAGE_GetCurrentPage();
-	Handle   h_Page        = CPAGE_GetHandlePage(NumberPage);
-	Handle   h_Pict        = CPAGE_PictureGetFirst(h_Page);
+	CPAGE_page   h_Page        = CPAGE_GetHandlePage(NumberPage);
+	CPAGE_block   h_Pict        = CPAGE_PictureGetFirst(h_Page);
 //	CString  str;
 /*
 	if(RtfWriteMode)

@@ -95,10 +95,10 @@ extern Handle Root;
 /*-------------------------------------------------------------------------------------*/
 
 void CleanCont(void);
-Bool StrGetRaster(Handle, uchar*, Rect16, CCOM_comp*, RecRaster*, Bool, Bool,
+Bool StrGetRaster(CPAGE_page, uchar*, Rect16, CCOM_comp*, RecRaster*, Bool, Bool,
 		int);
 void StrAr2(uchar*, int, int);
-Bool GetMasP(Handle, uchar*, Rect16, uchar**);
+Bool GetMasP(CPAGE_page, uchar*, Rect16, uchar**);
 void Invert(RecRaster*);
 int MyGetMaxFragment(int);
 void StrDrawRect(Handle, uint32_t, uint32_t, Rect16);
@@ -113,8 +113,8 @@ void StrMoveMas(int*, int&, int);
 void StrMoveMas(CCOM_comp**, int&, int);
 void StrMoveMasR(Rect16*, int&, int);
 int IfStr(Rect16*, int, Bool);
-Bool GetMasP(Handle, uchar*, Rect16, uchar**);
-CCOM_handle GetStrCCOM(Handle, uchar*, Rect16, Bool, Bool);
+Bool GetMasP(CPAGE_page, uchar*, Rect16, uchar**);
+CCOM_handle GetStrCCOM(CPAGE_page, uchar*, Rect16, Bool, Bool);
 Bool InitStrMas(Rect16**, int);
 Bool InitStrMas(CCOM_comp***, int);
 void InitRc(Rect16*, int, CCOM_comp *);
@@ -137,16 +137,16 @@ int GetStrW(uchar*, int, int, int, int, int&, int&);
 int GetMediumSize(CCOM_handle, Rect16, int&, Bool);
 int GetMaxSize(CCOM_handle hCCOM, Rect16 Rc, int& num, Bool vert);
 //Bool IfBadCut(Handle,Rect16*,Rect16,int,uchar*,CHstr*);
-CCOM_handle CreateContainer(Handle hCPage, CCOM_handle hCCOM_old, Rect16 Rc);
+CCOM_handle CreateContainer(CPAGE_page hCPage, CCOM_handle hCCOM_old, Rect16 Rc);
 int GetMinCol(CCOM_comp** pC, int nN, Bool vert);
 Bool AddToPrepList(CPrepHstr* temp);
-Bool AddToCpage(Handle hCPAGE, CPrepHstr* temp);
-Bool InitPrepList(Handle hCPAGE);
+Bool AddToCpage(CPAGE_page hCPAGE, CPrepHstr* temp);
+Bool InitPrepList(CPAGE_page hCPAGE);
 CPrepHstr* WasAlreadyPrep(CHstr* my_str);
 void GetIdealRect(CCOM_handle HCCOM, Rect16 Rc, Rect16* Rect);
 void GetStrBounds(CCOM_handle hCCOM, Rect16* pRc, int nRc, int num, int* ptop,
 		int* pbottom, Bool vert, Rect16 Rc);
-Bool MainVertDiagnostic(Handle hCPage, CCOM_handle hCCOM, CPrepHstr* temp,
+Bool MainVertDiagnostic(CPAGE_page hCPage, CCOM_handle hCCOM, CPrepHstr* temp,
 		Rect16* pRc, int nRc, int param);
 Bool NotIn(CCOM_handle, Rect16 Rc, Rect16* pRc, int nRc, Bool vert, int);
 Bool NotInAll(CCOM_handle, Rect16 Rc, Rect16* pRc, int& nRc, Bool vert);

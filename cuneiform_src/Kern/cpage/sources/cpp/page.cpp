@@ -69,10 +69,10 @@ PAGE::~PAGE()
 	Block.Clear();
 }
 //#################################
-Handle	PAGE::CreateBlock(Handle Type, uint32_t UserNum , uint32_t Flags ,void * lpData , uint32_t Size )
+CPAGE_block	PAGE::CreateBlock(CPAGE_type Type, uint32_t UserNum , uint32_t Flags ,void * lpData , uint32_t Size )
 {
     BLOCK tmp;
-	Handle hBlock = Block.AddTail(tmp);
+	auto hBlock = Block.AddTail(tmp);
 	if(hBlock)
 	{
 	if(!Block.GetItem(hBlock).Create(Type, UserNum , Flags ,lpData ,Size))
@@ -178,7 +178,7 @@ CPAGE_CONVERTOR SetConvertorPages(CPAGE_CONVERTOR convertor)
 	return old;
 }
 //#################################
-uint32_t PAGE::Convert(Handle type,void * lpdata,uint32_t size)
+uint32_t PAGE::Convert(CPAGE_type type,void * lpdata,uint32_t size)
 {
 	uint32_t rc = 0;
 	rc = (*s_ConvertorPages.fnConvertor)(s_ConvertorPages.dwContext,

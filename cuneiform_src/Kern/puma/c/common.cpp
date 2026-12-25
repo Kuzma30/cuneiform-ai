@@ -97,7 +97,7 @@ void ClearAll( void )
 	if(hCPAGE && CPAGE_GetCountBlock(hCPAGE))
 	{
 		CPAGE_BackUp(hCPAGE);
-		Handle hBlock = CPAGE_GetBlockFirst(hCPAGE,0);
+		CPAGE_block hBlock = CPAGE_GetBlockFirst(hCPAGE,0);
 		while(hBlock)
 		{
 			CPAGE_DeleteBlock(hCPAGE,hBlock);
@@ -265,11 +265,11 @@ return (over>0);
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 // будет перенесено в RSource.dll
 // авторство принадлежит AlMi
-Bool32 MyGetZher (void **vvZher, int32_t *nZher, int32_t MaxZher, Handle hCPage)
+Bool32 MyGetZher (void **vvZher, int32_t *nZher, int32_t MaxZher, CPAGE_page hCPage)
 {
 	uint32_t err32, nTeor, nReal;
-	Handle hBlockZher;
-	Handle hBlockPrev;
+	CPAGE_block hBlockZher;
+	CPAGE_block hBlockPrev;
 	int i;
 	nTeor = sizeof (void *);
 	i=0;
@@ -307,7 +307,7 @@ Bool32 MyGetZher (void **vvZher, int32_t *nZher, int32_t MaxZher, Handle hCPage)
 }
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 // будет перенесено в RSource.dll
-Bool32 RemoveLines(Handle hccom,Handle hcpage,puchar * lppDIB)
+Bool32 RemoveLines(Handle hccom,CPAGE_page hcpage,puchar * lppDIB)
 {
 	puchar hDIB = NULL;
 	Bool32 rc = TRUE;
@@ -615,7 +615,7 @@ void RestorePRGTIME(PRGTIME	prev)
 	g_PrgTime  = prev;
 }
 /////////////////////////////////////////////////////////////////////
-Bool32 PrintResult(int num,CSTR_line lout,Handle hCPAGE)
+Bool32 PrintResult(int num,CSTR_line lout,CPAGE_page hCPAGE)
 {
 	Bool32 rc = FALSE;
 	CSTR_rast       start = CSTR_GetFirstRaster (lout),
@@ -643,7 +643,7 @@ Bool32 PrintResult(int num,CSTR_line lout,Handle hCPAGE)
 	{
 		nFragment = -1;
 		deftextcolor = 0;
-		Handle hBlock = CPAGE_GetBlockFirst(hCPAGE,0);
+		CPAGE_block hBlock = CPAGE_GetBlockFirst(hCPAGE,0);
 		while(hBlock)
 		{
 			if(CPAGE_GetBlockInterNum(hCPAGE,hBlock) == (uint32_t)line_attr.fragment)
@@ -753,7 +753,7 @@ lNext:
 }
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-Bool32  HL_TableExtractEx( Handle hPAGE, uint32_t perc, Rect32 rect )
+Bool32  HL_TableExtractEx( CPAGE_page hPAGE, uint32_t perc, Rect32 rect )
 {
 	return RMARKER_SearchTableInZone(hPAGE,hCCOM,perc,rect);
 }

@@ -172,7 +172,7 @@ Bool32 ClearLogRes(void)
 ////////////////////////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////////////////////////
-Bool32 LastCheck(CCOM_handle hCCOM, CCOM_handle hCCOM_big,Handle hCPAGE)
+Bool32 LastCheck(CCOM_handle hCCOM, CCOM_handle hCCOM_big,CPAGE_page hCPAGE)
 {
 	uint32_t i,j;
 	CCOM_comp pic;
@@ -372,7 +372,7 @@ Bool32 IsNotGoodComp (PAGEINFO	pInfo, CCOM_comp *comp)
 
 
 ////////////////////////////////////////////////////////////////////////////////
-RPIC_FUNC(Bool32) RPIC_SearchPictures (CCOM_handle hCCOM, CCOM_handle hCCOM_big,Handle hCPAGE)
+RPIC_FUNC(Bool32) RPIC_SearchPictures (CCOM_handle hCCOM, CCOM_handle hCCOM_big,CPAGE_page hCPAGE)
 {
 	CCOM_comp * comp =	NULL;
 	CCOM_comp common;
@@ -777,7 +777,7 @@ lNextComp:
 	CloseLogRes();
 
 
-    Handle h = NULL;
+    CPAGE_block h = NULL;
 
 	if(!LDPUMA_Skip(hShowFirstAttempt))
 	{
@@ -827,7 +827,7 @@ lNextComp:
 	 }
 	}
 
-    Handle BlockType = CPAGE_GetInternalType("pic's to letters boxes");
+    CPAGE_type BlockType = CPAGE_GetInternalType("pic's to letters boxes");
     RPIC_Comp_Rect CompRect;
     if(!LDPUMA_Skip(hShowBigLetters))
 	{

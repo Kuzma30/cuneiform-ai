@@ -82,7 +82,7 @@ extern uint16_t run_options;
 /*********************************/
 extern Handle hPageBeforeEditing ;
 extern Handle hInclineCalculating ;
-extern Handle hBlocksGlueing ;
+extern CPAGE_block hBlocksGlueing ;
 extern Handle hFirstDustAbsorbtion ;
 extern Handle hRemoveEmptyBlocks ;
 extern Handle hSecondDustAbsorbtion ;

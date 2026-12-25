@@ -84,121 +84,18 @@ void MyErrorNoMem (const char* str);
 void   SetReturnCode_rverline (uint16_t rc);
 /*------------own functions---------------------------------------------------*/
 Bool MyInit_CPage ();
-Bool MyGetLines (LinesTotalInfo *pLti, int MaxNumLin, Handle hCPage, uint32_t *pHoriType, uint32_t *pVertType, char *pStr);
 Bool MyGetComp (CCOM_handle hCCOM, Rect16 *pRc, int *nRC, int MyMaxC, int Filter);
 void Error_CPage (const char *str);
 Bool MyFormZhertvy (CCOM_handle hCCOM, void **vvZher, int *iZher, int nZher, int Filter);
-Bool MySetZher (void **vvZher, int nZher, Handle hCPage);
-Bool MyGetZher (void **vvZher, int *nZher, int MaxZher, Handle hCPage);
-Bool MyGetRaster (Handle hCPage, VL_I_TASK *pTask, uchar **ppData);
+Bool MySetZher (void **vvZher, int nZher, CPAGE_page hCPage);
+Bool MyGetZher (void **vvZher, int *nZher, int MaxZher, CPAGE_page hCPage);
+Bool MyGetRaster (CPAGE_page hCPage, VL_I_TASK *pTask, uchar **ppData);
 /*----------------------------------------------------------------------------*/
 Bool MyInit_CPage ()
 {
 	return TRUE;
 }
 /*----------------------------------------------------------------------------*/
-Bool MyGetLines (LinesTotalInfo *pLti, int MaxNumLin, Handle *hCPage, Handle *pHoriType, Handle *pVertType, char *pStr)
-{
-	int i;
-	uint32_t err32, nTeor, nReal;
-	Handle hBlockLine;
-	Handle hBlockLineHor;
-	Handle hBlockLineVer;
-	Handle hBlockLinePrev;
-	LineInfo *pLHor, *pLVer;
-	/***    ***/
-	pLHor = pLti->Hor.Lns;
-	pLVer = pLti->Ver.Lns;
-	/***  Общая информация о линиях  ***/
-	hBlockLine = CPAGE_GetBlockFirst (hCPage, RLINE_BLOCK_TYPE);
-	if (!hBlockLine)
-	{
-		sprintf (pStr, "Линии не выделялись.");
-		return RV_EMPTY;
-	}
-	err32 = CPAGE_GetReturnCode ();
-	if (err32!=0)
-	{
-		Error_CPage ("[GetBlockFirst]");
-		return FALSE;
-	}
-	nTeor = sizeof (LinesTotalInfo);
-	nReal = CPAGE_GetBlockData (hCPage, hBlockLine, RLINE_BLOCK_TYPE, (void *)pLti, nTeor);
-	err32 = CPAGE_GetReturnCode ();
-	if ((nReal!=nTeor)||(err32!=0))
-	{
-		Error_CPage ("[GetBlockData]");
-		return FALSE;
-	}
-	if (pLti->Hor.Cnt + pLti->Ver.Cnt >= MaxNumLin)
-	{
-		sprintf (pStr, "Не хватило памяти под %d линии!", pLti->Hor.Cnt + pLti->Ver.Cnt);
-		return RV_DOUBT;
-	}
-	if ((pLti->Hor.Cnt==0)&&(pLti->Ver.Cnt==0))
-	{
-		sprintf (pStr, "Линии выделялись, но ни одной не выделено.");
-		return RV_EMPTY;
-	}
-	/***  Горизонтальные линии  ***/
-	for (i=0; i<pLti->Hor.Cnt; i++)
-	{
-		if (i==0)
-			hBlockLineHor = CPAGE_GetBlockFirst (hCPage, (pLti->Hor.Lns));
-		else
-			hBlockLineHor = CPAGE_GetBlockNext (hCPage, hBlockLinePrev, (pLti->Hor.Lns));
-		err32 = CPAGE_GetReturnCode ();
-		if (err32!=0)
-		{
-			if (i==0)
-				Error_CPage ("[GetBlockFirst]");
-			else
-				Error_CPage ("[GetBlockNext]");
-			return FALSE;
-		}
-		nTeor = sizeof (LineInfo);
-		nReal = CPAGE_GetBlockData (hCPage, hBlockLineHor, (pLti->Hor.Lns), (void *)&(pLHor[i]), nTeor);
-		err32 = CPAGE_GetReturnCode ();
-		if ((nReal!=nTeor)||(err32!=0))
-		{
-			Error_CPage ("[GetBlockData]");
-			return FALSE;
-		}
-		hBlockLinePrev = hBlockLineHor;
-	}
-	/***  Вертикальные линии  ***/
-	for (i=0; i<pLti->Ver.Cnt; i++)
-	{
-		if (i==0)
-			hBlockLineVer = CPAGE_GetBlockFirst (hCPage, (pLti->Ver.Lns));
-		else
-			hBlockLineVer = CPAGE_GetBlockNext (hCPage, hBlockLinePrev, (pLti->Ver.Lns));
-		err32 = CPAGE_GetReturnCode ();
-		if (err32!=0)
-		{
-			if (i==0)
-				Error_CPage ("[GetBlockFirst]");
-			else
-				Error_CPage ("[GetBlockNext]");
-			return FALSE;
-		}
-		nTeor = sizeof (LineInfo);
-		nReal = CPAGE_GetBlockData (hCPage, hBlockLineVer, (pLti->Ver.Lns), (void *)&(pLVer[i]), nTeor);
-		err32 = CPAGE_GetReturnCode ();
-		if ((nReal!=nTeor)||(err32!=0))
-		{
-			Error_CPage ("[GetBlockData]");
-			return FALSE;
-		}
-		hBlockLinePrev = hBlockLineVer;
-	}
-	/***    ***/
-	*pHoriType = pLti->Hor.Lns;
-	*pVertType = pLti->Ver.Lns;
-	pLti->Hor.Lns = pLHor;
-	pLti->Ver.Lns = pLVer;
-	return TRUE;
-}
 /*----------------------------------------------------------------------------*/
 Bool MyGetLines (LinesTotalInfo *pLti, int MaxNumLin,CLINE_container hCLINE,char *pStr)
 {
@@ -267,101 +164,6 @@ Bool MyGetLines (LinesTotalInfo *pLti, int MaxNumLin,CLINE_container hCLINE,char
 	return TRUE;
 }
 /*----------------------------------------------------------------------------*/
-Bool MyReSetLines (void *vLti, int MaxNumLin, Handle hCPage, Handle HoriType, Handle VertType)
-{
-	int i;
-	uint32_t err32, nTeor;//, nReal;
-	Bool32 nReal;//differ
-	Handle hBlockLine;
-	Handle hBlockLineHor;
-	Handle hBlockLineVer;
-	Handle hBlockLinePrev;
-	void *Hor, *Ver;
-	LinesTotalInfo *pLti;
-	pLti = (LinesTotalInfo *)vLti;
-	/***  Общая информация о линиях  ***/
-	Hor = pLti->Hor.Lns;
-	Ver = pLti->Ver.Lns;
-	pLti->Hor.Lns = (LineInfo *)HoriType;
-	pLti->Ver.Lns = (LineInfo *)VertType;
-	hBlockLine = CPAGE_GetBlockFirst (hCPage, RLINE_BLOCK_TYPE);
-	err32 = CPAGE_GetReturnCode ();
-	if (err32!=0)
-	{
-		Error_CPage ("[GetBlockFirst]");
-		return FALSE;
-	}
-	nTeor = sizeof (LinesTotalInfo);
-	nReal = CPAGE_SetBlockData (hCPage, hBlockLine, RLINE_BLOCK_TYPE, (void *)pLti, nTeor);
-	err32 = CPAGE_GetReturnCode ();
-//	if ((nReal!=nTeor)||(err32!=0))
-	if (!nReal||(err32!=0))
-	{
-		Error_CPage ("[SetBlockData]");
-		return FALSE;
-	}
-	pLti->Hor.Lns = (LineInfo *)Hor;
-	pLti->Ver.Lns = (LineInfo *)Ver;
-	/***  Горизонтальные линии  ***/
-	for (i=0; i<pLti->Hor.Cnt; i++)
-	{
-		if (i==0)
-			hBlockLineHor = CPAGE_GetBlockFirst (hCPage, HoriType);
-		else
-			hBlockLineHor = CPAGE_GetBlockNext (hCPage, hBlockLinePrev, HoriType);
-		err32 = CPAGE_GetReturnCode ();
-		if (err32!=0)
-		{
-			if (i==0)
-				Error_CPage ("[GetBlockFirst]");
-			else
-				Error_CPage ("[GetBlockNext]");
-			return FALSE;
-		}
-		nTeor = sizeof (LineInfo);
-		if(pLti->Hor.Lns[i].Flags&LI_Pointed)
-		  pLti->Hor.Lns[i].Flags|=LI_IsTrue;
-		nReal = CPAGE_SetBlockData (hCPage, hBlockLineHor, HoriType, (void *)&(pLti->Hor.Lns[i]), nTeor);
-		err32 = CPAGE_GetReturnCode ();
-//		if ((nReal!=nTeor)||(err32!=0))
-		if (!nReal||(err32!=0))
-		{
-			Error_CPage ("[SetBlockData]");
-			return FALSE;
-		}
-		hBlockLinePrev = hBlockLineHor;
-	}
-	/***  Вертикальные линии  ***/
-	for (i=0; i<pLti->Ver.Cnt; i++)
-	{
-		if (i==0)
-			hBlockLineVer = CPAGE_GetBlockFirst (hCPage, VertType);
-		else
-			hBlockLineVer = CPAGE_GetBlockNext (hCPage, hBlockLinePrev, VertType);
-		err32 = CPAGE_GetReturnCode ();
-		if (err32!=0)
-		{
-			if (i==0)
-				Error_CPage ("[GetBlockFirst]");
-			else
-				Error_CPage ("[GetBlockNext]");
-			return FALSE;
-		}
-		nTeor = sizeof (LineInfo);
-		if(pLti->Ver.Lns[i].Flags&LI_Pointed)
-		  pLti->Ver.Lns[i].Flags|=LI_IsTrue;
-		nReal = CPAGE_SetBlockData (hCPage, hBlockLineVer, VertType, (void *)&(pLti->Ver.Lns[i]), nTeor);
-		err32 = CPAGE_GetReturnCode ();
-//		if ((nReal!=nTeor)||(err32!=0))
-		if (!nReal||(err32!=0))
-		{
-			Error_CPage ("[SetBlockData]");
-			return FALSE;
-		}
-		hBlockLinePrev = hBlockLineVer;
-	}
-	return TRUE;
-}
 /*----------------------------------------------------------------------------*/
 Bool MyReSetLines (void *vLti, int MaxNumLin, CLINE_container hCLINE)
 {
@@ -544,10 +346,10 @@ Bool MyFormZhertvy (CCOM_handle hCCOM, void **vvZher, int *iZher, int nZher, int
 		return FALSE;
 }
 /*----------------------------------------------------------------------------*/
-Bool MySetZher (void **vvZher, int nZher, Handle hCPage)
+Bool MySetZher (void **vvZher, int nZher, CPAGE_page hCPage)
 {
 	uint32_t err32, nTeor;//, nReal;//dwTableType
-	Handle hBlockZher;
+	CPAGE_block hBlockZher;
 	int i;
 	nTeor = sizeof (void *);
 	for (i=0; i<nZher; i++)
@@ -572,11 +374,11 @@ Bool MySetZher (void **vvZher, int nZher, Handle hCPage)
 	return TRUE;
 }
 /*----------------------------------------------------------------------------*/
-Bool MyGetZher (void **vvZher, int *nZher, int MaxZher, Handle hCPage)
+Bool MyGetZher (void **vvZher, int *nZher, int MaxZher, CPAGE_page hCPage)
 {
 	uint32_t err32, nTeor, nReal;
-	Handle hBlockZher;
-	Handle hBlockPrev;
+	CPAGE_block hBlockZher;
+	CPAGE_block hBlockPrev;
 	int i;
 	nTeor = sizeof (void *);
 	i=0;
@@ -614,7 +416,7 @@ Bool MyGetZher (void **vvZher, int *nZher, int MaxZher, Handle hCPage)
 	return TRUE;
 }
 /*----------------------------------------------------------------------------*/
-Bool MyGetRaster (Handle hCPage, VL_I_TASK *pTask, uchar **ppData)
+Bool MyGetRaster (CPAGE_page hCPage, VL_I_TASK *pTask, uchar **ppData)
 {
     PAGEINFO info = {0};
 	CIMAGEInfoDataInGet DataInto = {0};

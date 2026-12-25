@@ -84,7 +84,7 @@ int sup_dust_w = 5;
 int min_cut_down_let_w = 3;
 int sup_prob_w = 20;
 Bool type_let;
-extern Handle HCPAGE;
+extern CPAGE_page HCPAGE;
 extern Handle hDebugCutStr;
 extern Handle CutStrD;
 extern Handle MainWindowD;
@@ -108,7 +108,7 @@ extern FILE* f_temp_cut;
 extern FILE* f_old_cut;
 
 int GetMediumHeight(POLY_*);
-Bool GetMasP(Handle hCPage, Rect16 Rc, uchar** ppmasp);
+Bool GetMasP(CPAGE_page hCPage, Rect16 Rc, uchar** ppmasp);
 Bool Increase2(RecRaster* rast, CCOM_comp* comp);
 int GetCountNumbers(int num);
 void StrDrawRect(Handle wnd, uint32_t OperCode, uint32_t color, int top,
@@ -119,14 +119,14 @@ Bool AddLenBlockMas(POLY_** ppRc, int& len, int add);
 void DelBlockMas(POLY_* masp);
 Bool InitBlockMas(POLY_** ppRc, int len);
 int IsInPoly(Point16 a, void * pPoly);
-Bool CutComp(Handle hCPAGE, CCOM_handle hCCOM, CCOM_comp* comp, int bound,
+Bool CutComp(CPAGE_page hCPAGE, CCOM_handle hCCOM, CCOM_comp* comp, int bound,
 		Bool fl_cut);
-void UndoCutInRect(Handle hCPAGE, CCOM_handle hCCOM, Rect32* Rc);
+void UndoCutInRect(CPAGE_page hCPAGE, CCOM_handle hCCOM, Rect32* Rc);
 
-void RSELSTR_CutCompInTableZones(Handle hCPAGE, CCOM_handle hCCOM) {
+void RSELSTR_CutCompInTableZones(CPAGE_page hCPAGE, CCOM_handle hCCOM) {
 }
 
-void UndoCutInRect(Handle hCPAGE, CCOM_handle hCCOM, Rect32* Rc) {
+void UndoCutInRect(CPAGE_page hCPAGE, CCOM_handle hCCOM, Rect32* Rc) {
 	CCOM_comp * comp;
 	int16_t top = (int16_t) Rc->top;
 	int16_t bottom = (int16_t) Rc->bottom;
@@ -338,7 +338,7 @@ int GetStatisticsH() {
 	return sum / count;
 }
 
-Bool GetMasP(Handle hCPage, Rect16 Rc, uchar** ppmasp) {
+Bool GetMasP(CPAGE_page hCPage, Rect16 Rc, uchar** ppmasp) {
 	int prewide;
 	int left = Rc.left;
 	int h = Rc.bottom - Rc.top + 1;

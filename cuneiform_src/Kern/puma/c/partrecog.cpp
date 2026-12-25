@@ -99,7 +99,7 @@ static void   rselstrProgressFinish( void )
 }
 
 ////////////////////////////////////////
-static Bool32 MakeStrings(CCOM_handle hccom,Handle hcpage)
+static Bool32 MakeStrings(CCOM_handle hccom,CPAGE_page hcpage)
 {
 	Bool32 rc = TRUE;
 	if(LDPUMA_Skip(hDebugStrings))
@@ -567,7 +567,7 @@ Bool32 Recognize()
                         CSTR_line   ln;
                         CSTR_attr   attr;
                         int32_t       nf=CSTR_GetMaxFragment(0),i;
-                        Handle      hBlock = CPAGE_GetBlockFirst(hCPAGE,TYPE_TEXT);
+                        CPAGE_block      hBlock = CPAGE_GetBlockFirst(hCPAGE,TYPE_TEXT);
                         if( hBlock)
                         {
                             int32_t       *flagfrag;

@@ -73,9 +73,9 @@ public:
 	BLOCK();
 	virtual ~BLOCK();
 
-	Bool32  Create(Handle Type, uint32_t UserNum = 0, uint32_t Flags = 0,void * lpData = NULL, uint32_t Size = 0);
+	Bool32  Create(CPAGE_type Type, uint32_t UserNum = 0, uint32_t Flags = 0,void * lpData = NULL, uint32_t Size = 0);
 
-	Handle  GetType() { return DATA::GetType();};
+	CPAGE_type  GetType() { return DATA::GetType();};
 	uint32_t  GetUserNum() { return UserNum;};
 	void    SetUserNum(uint32_t user) { UserNum = user;};
 	uint32_t  GetFlags() { return Flags;};
@@ -91,7 +91,7 @@ public:
 	Bool32 SaveCompress(Handle to);
 	Bool32 RestoreCompress(Handle from);
 
-	virtual uint32_t Convert(Handle type,void * lpdata,uint32_t size);
+	virtual uint32_t Convert(CPAGE_type type,void * lpdata,uint32_t size);
 };
 
 	CPAGE_CONVERTOR SetConvertorBlocks(CPAGE_CONVERTOR convertor);

@@ -83,7 +83,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 uchar * PageMatrix;  ////  [PAGE_MATRIX_SIZE];
 extern uchar *CellsPage;
-extern Handle hPageMatrix;
+extern CPAGE_page hPageMatrix;
 
 Bool bPageMatrixInitialized = FALSE;
 

@@ -56,8 +56,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "backup.h"
 
-PtrList<BACKUPPAGE>	Page;
-Handle				hCurPage = NULL;
+PtrList<BACKUPPAGE,CPAGE_page>	Page;
+CPAGE_page				hCurPage = NULL;
 
 
 //#################################
@@ -77,11 +77,11 @@ void BACKUPPAGE::Clear()
 	hCurBackUp = NULL;
 }
 //#################################
-Handle BACKUPPAGE::BackUp(Handle backup)
+CPAGE_backup BACKUPPAGE::BackUp(CPAGE_backup backup)
 {
-	Handle hBackupPage = backup == NULL ? hCurBackUp : backup;
+	CPAGE_backup hBackupPage = backup == NULL ? hCurBackUp : backup;
 // Удалить все страницы позднее текущей.
-	Handle prevPage  = NULL;
+	CPAGE_backup prevPage  = NULL;
 	while(hBackupPage != prevPage)
 	{
 		prevPage = hBackupPage;
@@ -90,7 +90,7 @@ Handle BACKUPPAGE::BackUp(Handle backup)
 			BackUpPage.Del(prevPage);
 	}
 
-	Handle hPage = BackUpPage.AddTail(*this);
+	auto hPage = BackUpPage.AddTail(*this);
 
 	if(hPage==NULL)
 		return NULL;
@@ -99,7 +99,7 @@ Handle BACKUPPAGE::BackUp(Handle backup)
 	return  hCurBackUp;
 }
 //#################################
-Bool32 BACKUPPAGE::Redo(Handle backup)
+Bool32 BACKUPPAGE::Redo(CPAGE_backup backup)
 {
 	if(hCurBackUp)
 	{
@@ -116,7 +116,7 @@ Bool32 BACKUPPAGE::Redo(Handle backup)
 return FALSE;
 }
 //#################################
-Bool32 BACKUPPAGE::Undo(Handle backup)
+Bool32 BACKUPPAGE::Undo(CPAGE_backup backup)
 {
 	if(hCurBackUp)
 	{

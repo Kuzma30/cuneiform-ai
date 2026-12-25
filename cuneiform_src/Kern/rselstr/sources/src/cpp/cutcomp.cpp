@@ -99,7 +99,7 @@ extern uint32_t Code_UB_Create;
 
 Bool IfNeedCutComp(CCOM_comp* comp, Point32 beg, Point32 end, int& yCut);
 int GetLineY(Point32 beg, Point32 end, int x);
-Bool CutComp(Handle hCPAGE, CCOM_handle hCCOM, CCOM_comp* comp, int bound,
+Bool CutComp(CPAGE_page hCPAGE, CCOM_handle hCCOM, CCOM_comp* comp, int bound,
 		Bool fl_cut);
 void CleanRaster(RecRaster* rast, Rect16* rect, int scale);
 Bool Increase2(RecRaster* rast, CCOM_comp* comp);
@@ -111,7 +111,7 @@ int GetMediumH(CCOM_handle hCCOM);
 void IfDifCutComp(void);
 Bool IfEqv(char* buf1, char* buf2);
 Bool IfEqv(Rect16 r1, Rect16 r2);
-CCOM_handle GetStrCCOM(Handle hCPage, uchar* ImageName, Rect16 Rc, Bool neg,
+CCOM_handle GetStrCCOM(CPAGE_page hCPage, uchar* ImageName, Rect16 Rc, Bool neg,
 		Bool vertical, RecRaster* rast, int min_h);
 void MyKillComp(CCOM_comp* comp);
 void MyCreateComp(CCOM_comp* comp);
@@ -178,7 +178,7 @@ int GetLineY(Point32 beg, Point32 end, int x) {
 	return beg.y - ((x - beg.x + 1) * spusk) / lenght;
 }
 
-Bool CutComp(Handle hCPAGE, CCOM_handle hCCOM, CCOM_comp* comp, int bound,
+Bool CutComp(CPAGE_page hCPAGE, CCOM_handle hCCOM, CCOM_comp* comp, int bound,
 		Bool fl_cut) {
 	RecRaster rast;
 	int ii;
@@ -635,7 +635,7 @@ void IfDifCutComp(void) {
 
 }
 
-CCOM_handle GetStrCCOM(Handle hCPage, uchar* ImageName, Rect16 Rc, Bool neg,
+CCOM_handle GetStrCCOM(CPAGE_page hCPage, uchar* ImageName, Rect16 Rc, Bool neg,
 		Bool vertical, RecRaster* rast, int min_h) {
 	int min_w, max_h, max_w;
 	// int j;

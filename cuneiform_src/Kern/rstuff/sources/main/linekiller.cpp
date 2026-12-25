@@ -113,7 +113,7 @@ Bool32 SearchAndKill ( PRSPreProcessImage Image, LinesTotalInfo *LTInfo )
 	nTagSize = sizeof (LinesTotalInfo);
 
 	uint32_t size_line_com=sizeof(LINE_COM);
-	Handle hCPage=Image->hCPAGE;
+	CPAGE_page hCPage=Image->hCPAGE;
 	LineInfo linfo;
 	CLINE_container* pCLINE=(Image->phCLINE);
 

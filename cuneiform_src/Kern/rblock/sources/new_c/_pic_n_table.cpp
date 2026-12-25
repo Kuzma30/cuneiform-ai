@@ -170,8 +170,8 @@ Bool32 DeleteRootsFromTables (void)
 
 Bool32 DeleteRootsFromPictures (void)
 {
-	Handle		pPage;
-	Handle h = NULL;
+	CPAGE_page		pPage;
+	CPAGE_block h = NULL;
 	POLY_ block;
 //	int i;
 //	CCOM_comp comp;

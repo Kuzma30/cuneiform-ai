@@ -89,7 +89,7 @@ Handle MainWindowD;
 
 
 //###########################################
-RBLOCK_FUNC(Bool32) RBLOCK_ExtractTextBlocks(CCOM_handle hCCOM,Handle hCPAGE,CLINE_container hCLINE)
+RBLOCK_FUNC(Bool32) RBLOCK_ExtractTextBlocks(CCOM_handle hCCOM,CPAGE_page hCPAGE,CLINE_container hCLINE)
 {
   SetReturnCode_rblock(IDS_ERR_NO);
   Open_Res_Log();
@@ -121,7 +121,7 @@ RBLOCK_FUNC(Bool32) RBLOCK_ExtractTextBlocks(CCOM_handle hCCOM,Handle hCPAGE,CLI
 }
 
 ////////////////////////////////////////////////
-RBLOCK_FUNC(Bool32) RBLOCK_ExtractTextStrings(CCOM_handle hCCOM,Handle hCPAGE)
+RBLOCK_FUNC(Bool32) RBLOCK_ExtractTextStrings(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 {
   SetReturnCode_rblock(IDS_ERR_NO);
   Open_Res_Log();

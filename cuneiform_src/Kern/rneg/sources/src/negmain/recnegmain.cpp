@@ -112,7 +112,7 @@ NegImage* pNegImage;
 
 
 
-RNEG_FUNC(void) RNEG_RecogNeg(CCOM_handle hCCOM, Handle hCPage,uchar* pImageName,int skew)
+RNEG_FUNC(void) RNEG_RecogNeg(CCOM_handle hCCOM, CPAGE_page hCPage,uchar* pImageName,int skew)
 {
 
  MainWindowD=NULL;
@@ -642,7 +642,7 @@ RNEG_FUNC(void) RNEG_RecogNeg(CCOM_handle hCCOM, Handle hCPage,uchar* pImageName
 }
 
 
-Bool NegRotate(Handle hCPage,NegList* root,int nRc,int skew)
+Bool NegRotate(CPAGE_page hCPage,NegList* root,int nRc,int skew)
 {
  Bool ret=FALSE;
  int oldskew=skew;

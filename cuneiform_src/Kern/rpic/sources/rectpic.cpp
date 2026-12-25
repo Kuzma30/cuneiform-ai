@@ -220,7 +220,7 @@ lNextComp:
 
 
 ////////////////////////////////////////////////////////////////////////////////
-Bool32 SearchRectanglePictures(CCOM_handle hCCOM, CCOM_handle hCCOM_big,Handle hCPAGE)
+Bool32 SearchRectanglePictures(CCOM_handle hCCOM, CCOM_handle hCCOM_big,CPAGE_page hCPAGE)
 {
 	uint32_t i,j;
 	CCOM_comp pic;
@@ -231,7 +231,7 @@ Bool32 SearchRectanglePictures(CCOM_handle hCCOM, CCOM_handle hCCOM_big,Handle h
 	uint32_t Result1, Result2, Result3, Result4, tmp1, tmp2;
 	Rect32 rect;
 	int32_t LengthTotal,LengthByIntervals;
-	Handle BlockType;
+	CPAGE_type BlockType;
 	RecRaster rec;
 	RecVersions vs;
 	int16_t Language;

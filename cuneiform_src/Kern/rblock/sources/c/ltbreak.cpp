@@ -78,7 +78,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "dpuma.h"
 #include "minmax.h"
 
-extern Handle hBlocksBreaking;
+extern CPAGE_block hBlocksBreaking;
 extern Handle hNotWholeLine ;
 extern Handle hHystogramNull ;
 extern uint32_t ZagolovokBreakingCoeff;

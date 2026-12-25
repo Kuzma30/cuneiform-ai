@@ -200,13 +200,13 @@ Bool32 MyFiltrateIn (int32_t upper, int32_t left, int32_t w, int32_t h)
 ////////////////////////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////////////////////////
-Bool32 PicturesSecondStage(CCOM_handle hCCOM,Handle hCPAGE)
+Bool32 PicturesSecondStage(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 {
 	/************** final union all crossed and included pictures ******************/
 
 	CCOM_comp common;
 	POLY_	block;
-	Handle h = NULL;
+	CPAGE_block h = NULL;
 
 	uint32_t i,j;
 	CCOM_comp pic;
@@ -331,7 +331,7 @@ Bool32 PicturesSecondStage(CCOM_handle hCCOM,Handle hCPAGE)
 //	h = CPAGE_GetBlockNext(hCPAGE,h,TYPE_IMAGE)	Paul 02-04-2002
 	)
 	{
-		Handle hNext = CPAGE_GetBlockNext(hCPAGE,h,TYPE_IMAGE);	 // Paul 02-04-2002
+		CPAGE_block hNext = CPAGE_GetBlockNext(hCPAGE,h,TYPE_IMAGE);	 // Paul 02-04-2002
 		CPAGE_GetBlockData(hCPAGE,h,TYPE_IMAGE, &block, sizeof(block));
 		CPAGE_DeleteBlock(hCPAGE, h);
 		h = hNext;												 // Paul 02-04-2002
@@ -488,10 +488,10 @@ Bool32 PicturesSecondStage(CCOM_handle hCCOM,Handle hCPAGE)
 	return TRUE;
 }
 
-Bool32 FillBigLetters (CCOM_handle hCCOM,Handle hCPAGE)
+Bool32 FillBigLetters (CCOM_handle hCCOM,CPAGE_page hCPAGE)
 {
-	Handle BlockType;
-	Handle pBlock;
+	CPAGE_type BlockType;
+	CPAGE_block pBlock;
 	RPIC_Comp_Rect CompRect; // типичный Rect16
 
 	BlockType = CPAGE_GetInternalType("pic's to letters boxes");
@@ -518,10 +518,10 @@ Bool32 FillBigLetters (CCOM_handle hCCOM,Handle hCPAGE)
 }
 
 
-Bool32 FillPicsInTables (CCOM_handle hCCOM,Handle hCPAGE)
+Bool32 FillPicsInTables (CCOM_handle hCCOM,CPAGE_page hCPAGE)
 {
 	POLY_	block;
-	Handle h = NULL;
+	CPAGE_block h = NULL;
 
 	CCOM_comp * comp;
 
@@ -529,7 +529,7 @@ Bool32 FillPicsInTables (CCOM_handle hCCOM,Handle hCPAGE)
 	h!=NULL;
 	)
 	{
-		Handle hNext = CPAGE_GetBlockNext(hCPAGE,h,POSSIBLE_PICTURES);	 // Paul 02-04-2002
+		CPAGE_block hNext = CPAGE_GetBlockNext(hCPAGE,h,POSSIBLE_PICTURES);	 // Paul 02-04-2002
 		CPAGE_GetBlockData(hCPAGE,h,POSSIBLE_PICTURES, &block, sizeof(block));
 		CPAGE_DeleteBlock(hCPAGE, h);
 		h = hNext;												 // Paul 02-04-2002
@@ -577,7 +577,7 @@ Bool32 IsNotBigLetter (CCOM_comp *comp)
 Bool32 ReadRoots(CCOM_handle hCCOM, Bool32 BLOCKS)
 {
 	CCOM_comp * comp = NULL;
-	Handle		pPage;
+	CPAGE_page		pPage;
 	PAGEINFO	pInfo;
 	uint32_t i;
 

@@ -59,7 +59,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 
-void DelIn(Handle hCPage,NegList** proot,int& nRc)
+void DelIn(CPAGE_page hCPage,NegList** proot,int& nRc)
 {
  NegList* root=*proot;
  NegList* nowin=root;
@@ -192,7 +192,7 @@ double NegBlack(uchar* pmasp,Rect16 Rc)
  return (double)(count_black)/(double)(w*h);
 }
 
-void CutNegStr(Handle hCPage,NegList** proot,int& nRc,int skew)
+void CutNegStr(CPAGE_page hCPage,NegList** proot,int& nRc,int skew)
 {
  if(nRc<=0)
 	 return;
@@ -260,7 +260,7 @@ void CutNegStr(Handle hCPage,NegList** proot,int& nRc,int skew)
 }
 
 
-void CutNeg(Handle hCPage,NegList** proot,int& nRc,int skew)
+void CutNeg(CPAGE_page hCPage,NegList** proot,int& nRc,int skew)
 {
  int k;
  int h,w;
@@ -470,7 +470,7 @@ Bool IfNegIn(NegList* root,int nRc,int top,int bottom,int left,int right)
 
 
 
-Bool SearchNegBySize(CCOM_handle hCCOM, Handle hCPage,NegList** ROOT,int& nRC)
+Bool SearchNegBySize(CCOM_handle hCCOM, CPAGE_page hCPage,NegList** ROOT,int& nRC)
 {
  NegList* root=NULL;
  NegList* temp=NULL;
@@ -527,7 +527,7 @@ Bool SearchNegBySize(CCOM_handle hCCOM, Handle hCPage,NegList** ROOT,int& nRC)
 }
 
 
-void SearchNegByBlack(Handle hCPage,NegList** proot,int& nRC)
+void SearchNegByBlack(CPAGE_page hCPage,NegList** proot,int& nRC)
 {
  NegList* now=(*proot);
  NegList* temp;
@@ -548,7 +548,7 @@ void SearchNegByBlack(Handle hCPage,NegList** proot,int& nRC)
 }
 
 /*
-Bool IfDrob(Handle hCPage,Rect16* pRc,int num,CCOM_comp * pdr)
+Bool IfDrob(CPAGE_page hCPage,Rect16* pRc,int num,CCOM_comp * pdr)
 {
  int inteps=2;
  int delta=5;
@@ -591,7 +591,7 @@ Bool IfDrob(Handle hCPage,Rect16* pRc,int num,CCOM_comp * pdr)
 
 
 
-void NormNeg(Handle hCPage,NegList* now,NegList** proot,int& nRc)
+void NormNeg(CPAGE_page hCPage,NegList* now,NegList** proot,int& nRc)
 {
  double black_del;
  int i,j,k;
@@ -998,7 +998,7 @@ Bool IsNegSize(int16_t h,int16_t w)
  return TRUE;
 }
 
-Bool IsNegBlack(Handle hCPage,NegList* now)
+Bool IsNegBlack(CPAGE_page hCPage,NegList* now)
 {
  int i,j,k;
  uchar *pmasp;
@@ -1066,7 +1066,7 @@ Bool IsNegBlack(Handle hCPage,NegList* now)
 }
 
 
-Bool GetMasP(Handle hCPage,Rect16 Rc,uchar** ppmasp)
+Bool GetMasP(CPAGE_page hCPage,Rect16 Rc,uchar** ppmasp)
 {
     int prewide;
 	int left=Rc.left;
@@ -1121,7 +1121,7 @@ Bool GetMasP(Rect16* pRc,uchar** ppmasp)
 	return TRUE;
 }
 
-void PrintFrameComp(Handle hCPage,Rect16* pRc,int num)
+void PrintFrameComp(CPAGE_page hCPage,Rect16* pRc,int num)
 {
  int i,j,k,bytewide;
  uchar bytep;

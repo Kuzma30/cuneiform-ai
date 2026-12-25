@@ -85,7 +85,7 @@ Handle hNoSeePict;
 
 Handle hMainTime;
 Handle hPrep;
-Handle hPicture;
+CPAGE_block hPicture;
 Handle hNegative;
 Handle hTableZones;
 Handle hPrintCrossedPics;
@@ -93,7 +93,7 @@ Handle hVCutInZones;
 Handle hSearchTables;
 Handle hAnalTables;
 Handle hSVLP;
-Handle hBlocks;
+CPAGE_block hBlocks;
 Handle hLines3;
 Handle hNegaTestCells;
 Handle hVertTestCells;
@@ -113,7 +113,7 @@ RMARKER_FUNC(Bool32) RMARKER_PageMarkup(PRMPreProcessImage Image,void* vBuff,int
 	return rc;
 }
 
-RMARKER_FUNC(Bool32) RMARKER_SearchTableInZone(Handle hPage,CCOM_handle hCCOM,uint32_t perc,Rect32 rect)
+RMARKER_FUNC(Bool32) RMARKER_SearchTableInZone(CPAGE_page hPage,CCOM_handle hCCOM,uint32_t perc,Rect32 rect)
 {
 	return TRUE;
 }

@@ -106,12 +106,12 @@ extern Handle hNoGiveNeg;
 extern Handle hNoSeePict;
 
 extern Handle hPrep;
-extern Handle hPicture;
+extern CPAGE_block hPicture;
 extern Handle hNegative;
 extern Handle hPrintCrossedPics;
 extern Handle hVCutInZones;
 extern Handle hSVLP;
-extern Handle hBlocks;
+extern CPAGE_block hBlocks;
 extern Handle hLines3;
 extern Handle hNegaTestCells;
 extern Handle hVertTestCells;
@@ -151,7 +151,7 @@ Bool32 PageMarkup(PRMPreProcessImage Image)
 		rc = ShortVerticalLinesProcess( PUMA_SVL_FIRST_STEP, Image );
 	}
 
-    Handle h = NULL;
+    CPAGE_block h = NULL;
     BIG_IMAGE big_Image;
 	int i;
 
@@ -317,7 +317,7 @@ int GetCountNumbers(int num)
 	return count;
 }
 
-void MySetNegative (void *vB, Handle hCPage)
+void MySetNegative (void *vB, CPAGE_page hCPage)
 {
 	int i, Ind, nRc;
 	Bool WasNegTabl;

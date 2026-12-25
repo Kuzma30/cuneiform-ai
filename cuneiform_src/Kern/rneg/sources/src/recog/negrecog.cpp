@@ -71,7 +71,7 @@ extern Bool dpRecOneLetter;
 #define TYPE_RNEG_TEMP_PHSTR CPAGE_GetInternalType("TYPE_RNEG_TEMP_PHSTR")
 
 
-void NegRecog(Handle hCPage,NegList** proot,int& nRC,int skew)
+void NegRecog(CPAGE_page hCPage,NegList** proot,int& nRC,int skew)
 {
  uint32_t code_recd=512<<19;
  uint32_t code_resd=(512<<19)+(512<<16);
@@ -918,7 +918,7 @@ int GetMediumH(Rect16* pN,int n)
 }
 
 
-Bool NegGetRaster(Handle hCPage,Rect16 N,RecRaster* rec,Bool vert)
+Bool NegGetRaster(CPAGE_page hCPage,Rect16 N,RecRaster* rec,Bool vert)
 {
  int i,j,k;
  uchar Data[1000];
@@ -1257,7 +1257,7 @@ void NegInvert(RecRaster* rec,Rect16 N)
 
 
 
-CCOM_handle GetNegCCOM(Handle hCPage,Rect16* pRc,int i)
+CCOM_handle GetNegCCOM(CPAGE_page hCPage,Rect16* pRc,int i)
 {
  int min_h,min_w,max_h,max_w;
  ExcControl Control;
@@ -1491,7 +1491,7 @@ void NegMoveMas(CCOM_handle* hCCOM,int n,int num)
   hCCOM[n-1]=0;
 }
 
-void PutTempToCPAGE(Handle hCPage,NegList* root)
+void PutTempToCPAGE(CPAGE_page hCPage,NegList* root)
 {
  NegList* now;
  NegTemp temp;

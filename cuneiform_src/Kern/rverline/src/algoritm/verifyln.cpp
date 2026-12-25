@@ -87,7 +87,7 @@ typedef struct tagAM_ZHERTVY
 /*------------extern functions------------------------------------------------*/
 Bool HaveLinePartAtReg (Point16 *pA, Point16 *pB, Rect16 *pRc, int32_t Skew
 						, int NearHor, int NearVer);
-int InvestShortLineWithRastr_rv_pne (Handle hCPage, LineInfo *pLns);
+int InvestShortLineWithRastr_rv_pne (CPAGE_page hCPage, LineInfo *pLns);
 /*------------own functions---------------------------------------------------*/
 void ChoiseQuasiLetters (Rect16 *pRc, int *pWhatDo, int nComp);
 void OldFormalVerification (LineInfo *pLns, int Lent);
@@ -102,7 +102,7 @@ void InvestLongLineWithBoxes (LineInfo *pLns, Rect16 *pRc, int *pWhatDo
 					, int nComp, int *nZher, int *iZher, AM_ZHERTVY *pZher
 					, int MaxZher, Bool Hori, int Lent);
 void WriteResForLines (void *vLti);
-void New_MarkVerifiedLines (void *vLti, Handle hCPage, Rect16 *pRc, int *pWhatDo
+void New_MarkVerifiedLines (void *vLti, CPAGE_page hCPage, Rect16 *pRc, int *pWhatDo
 		, int nComp, int *nZher, int *iZher, int MaxZher, Bool AbleShortVert);
 /*----------------------------------------------------------------------------*/
 void ChoiseQuasiLetters (Rect16 *pRc, int *pWhatDo, int nComp)
@@ -512,7 +512,7 @@ void WriteResForLines (void *vLti)
 		rot = AM_WriteRes_rv_fte (RU_VL_D_WrResLine, "  <4 К Вер.Линии\n");
 }
 /*----------------------------------------------------------------------------*/
-void New_MarkVerifiedLines (void *vLti, Handle hCPage, Rect16 *pRc, int *pWhatDo
+void New_MarkVerifiedLines (void *vLti, CPAGE_page hCPage, Rect16 *pRc, int *pWhatDo
 		, int nComp, int *nZher, int *iZher, int MaxZher, Bool AbleShortVert)
 {
 	int i, n, Lent, ret;

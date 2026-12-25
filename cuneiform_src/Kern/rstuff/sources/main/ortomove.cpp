@@ -93,7 +93,7 @@ Bool32 OrtoMove(PRSPreProcessImage Image)
 
 // LDPUMA_ConsoleN("Активизируется ортосдвиг");
 // int time=clock();
- Handle hCPage=Image->hCPAGE;
+ CPAGE_page hCPage=Image->hCPAGE;
  PAGEINFO info = {0};
  uchar OldImage[CPAGE_MAXNAME];
  GetPageInfo(hCPage,&info);

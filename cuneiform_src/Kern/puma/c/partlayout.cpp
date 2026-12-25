@@ -297,7 +297,7 @@ Bool32 Layout(puchar lpdata)
 	if(!LDPUMA_Skip(hDebugPrintBlocksCPAGE))
 	{
 		LDPUMA_Console("Контейнер CPAGE содержит: \n имя : размер\n");
-		Handle block = CPAGE_GetBlockFirst(hCPAGE,0);
+		CPAGE_block block = CPAGE_GetBlockFirst(hCPAGE,0);
 		while(block)
 		{
 			LDPUMA_Console("%s : %i\n",

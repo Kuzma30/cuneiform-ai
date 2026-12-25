@@ -475,7 +475,7 @@ Bool32 RLINE_SubInit(void) {
 
 //////////////////////////////////////////////////////////////////////////////////
 
-Bool32 RLINE_SearchLines(void* lpInPage, CLINE_container* phCLINE) {
+Bool32 RLINE_SearchLines(CPAGE_page lpInPage, CLINE_container* phCLINE) {
 
 	CLINE_container* PHCLINE = phCLINE;
 	CLINE_DeleteContainer(*PHCLINE);
@@ -690,7 +690,7 @@ Bool32 RLINE_SearchLines(void* lpInPage, CLINE_container* phCLINE) {
 	return TRUE;
 }
 
-Bool32 RLINE_DeleteLines(void* lpInPage, const char* lpOutDIB) {
+Bool32 RLINE_DeleteLines(CPAGE_page lpInPage, const char* lpOutDIB) {
 	LinesTotalInfo lti2;
 	PAGEINFO PInfo; // Описание страницы
 	char* pImage; // Указатель на изображение

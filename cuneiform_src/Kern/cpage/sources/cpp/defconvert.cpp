@@ -72,8 +72,8 @@ void DefConvertInit()
 #undef TYPE_CPAGE_PICTURE
 
 uint32_t DefConvertBlock(uint32_t dwContext,
-				  Handle TypeIn,void * lpDataIn,uint32_t SizeIn,
-				  Handle TypeOut,void * LpDataOut, uint32_t SizeOut)
+				  CPAGE_type TypeIn,void * lpDataIn,uint32_t SizeIn,
+				  CPAGE_type TypeOut,void * LpDataOut, uint32_t SizeOut)
 {
 	uint32_t rc = 0;
 	SetReturnCode_cpage(IDS_ERR_NO);
@@ -102,8 +102,8 @@ uint32_t DefConvertBlock(uint32_t dwContext,
 }
 
 uint32_t DefConvertPage(uint32_t dwContext,
-				  Handle TypeIn,void * lpDataIn,uint32_t SizeIn,
-				  Handle TypeOut,void * LpDataOut, uint32_t SizeOut)
+				  CPAGE_type TypeIn,void * lpDataIn,uint32_t SizeIn,
+				  CPAGE_type TypeOut,void * LpDataOut, uint32_t SizeOut)
 {
 	uint32_t rc = 0;
 	SetReturnCode_cpage(IDS_ERR_NO);
