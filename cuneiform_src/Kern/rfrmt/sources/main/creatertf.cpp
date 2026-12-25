@@ -3127,14 +3127,10 @@ Bool CRtfFragment::FWriteText(int16_t NumberCurrentFragment,RtfSectorInfo *Secto
 #ifdef EdWrite
   if(!frmt_st.RtfWriteMode && !pRtfChar->m_bFlg_cup_drop)
 
-#ifdef CHEREDOV
-	  hString = CED_CreateLine(hParagraph,pRtfString->m_bLineTransfer,(int)((pRtfWord->m_wRealFontPointSize-1)*2));
-#else
   if((frmt_st.FlagMode & NOSIZE) &&  !(frmt_st.FlagMode & USE_FRAME))
 	  hString = CED_CreateLine(hParagraph,pRtfString->m_bLineTransfer,DefFontSize); //line is text line
   else
 	  hString = CED_CreateLine(hParagraph,pRtfString->m_bLineTransfer,(int)(pRtfWord->m_wRealFontPointSize*2));
-#endif
 #endif
 
 //--- Цикл по словам
@@ -3222,23 +3218,15 @@ Bool CRtfFragment::FWriteText(int16_t NumberCurrentFragment,RtfSectorInfo *Secto
 				pRtfChar->m_chrVersions[0].m_bProbability = 0;
 
 			if(nw==0 && nz==0 && pRtfChar->m_bFlg_cup_drop )
-#ifdef CHEREDOV
-				EDFontPointSize = (int)((pRtfChar->m_wFontPointSize-1)*2);
-#else
 			if((frmt_st.FlagMode & NOSIZE) &&  !(frmt_st.FlagMode & USE_FRAME))
 				EDFontPointSize = DefFontSize;
 			else
 				EDFontPointSize = (int)(pRtfChar->m_wFontPointSize*2);
-#endif
 			else
-#ifdef CHEREDOV
-				EDFontPointSize = (int)((pRtfWord->m_wRealFontPointSize-1)*2);
-#else
 			if((frmt_st.FlagMode & NOSIZE) &&  !(frmt_st.FlagMode & USE_FRAME))
 				EDFontPointSize = DefFontSize;
 			else
 				EDFontPointSize = (int)(pRtfWord->m_wRealFontPointSize*2);
-#endif
 
 #endif
 			flag_end_word_with_hiphen = 0;
@@ -3274,14 +3262,10 @@ Bool CRtfFragment::FWriteText(int16_t NumberCurrentFragment,RtfSectorInfo *Secto
 								EDFontAttribs, pRtfChar->m_blanguage, -1, -1);
 
 							hParagraph = Rtf_CED_CreateParagraph( m_fi, m_li, m_ri, m_sb, SectorInfo, m_wvid_parag,/*m_Flag*/ pRtfString->S_Flags, pRtfString->m_LengthStringInTwips, m_rectReal.right - m_rectReal.left ); //NEGA_STR
-     #ifdef CHEREDOV
-							hString = CED_CreateLine(hParagraph,pRtfString->m_bLineTransfer,(int)((pRtfWord->m_wRealFontPointSize-1)*2));
-     #else
 							if((frmt_st.FlagMode & NOSIZE) &&  !(frmt_st.FlagMode & USE_FRAME))
 								hString = CED_CreateLine(hParagraph,pRtfString->m_bLineTransfer,DefFontSize);
 							else
 								hString = CED_CreateLine(hParagraph,pRtfString->m_bLineTransfer,(int)(pRtfWord->m_wRealFontPointSize*2));
-     #endif
 
 						}
 						else
@@ -3321,14 +3305,10 @@ Bool CRtfFragment::FWriteText(int16_t NumberCurrentFragment,RtfSectorInfo *Secto
 		                    EDFontAttribs, pRtfChar->m_blanguage, -1, -1);
 
 							hParagraph = Rtf_CED_CreateParagraph( m_fi, m_li, m_ri, m_sb, SectorInfo, m_wvid_parag,/*m_Flag*/ pRtfString->S_Flags, pRtfString->m_LengthStringInTwips, m_rectReal.right - m_rectReal.left ); //NEGA_STR
-     #ifdef CHEREDOV
-							hString = CED_CreateLine(hParagraph,pRtfString->m_bLineTransfer,(int)((pRtfWord->m_wRealFontPointSize-1)*2));
-     #else
 							if((frmt_st.FlagMode & NOSIZE) &&  !(frmt_st.FlagMode & USE_FRAME))
 								hString = CED_CreateLine(hParagraph,pRtfString->m_bLineTransfer,DefFontSize);
 							else
 								hString = CED_CreateLine(hParagraph,pRtfString->m_bLineTransfer,(int)(pRtfWord->m_wRealFontPointSize*2));
-     #endif
 
 						}
 						else
@@ -3365,17 +3345,12 @@ Bool CRtfFragment::FWriteText(int16_t NumberCurrentFragment,RtfSectorInfo *Secto
 	  if(!frmt_st.RtfWriteMode && !pRtfChar->m_bFlg_cup_drop)
 	  {
 		  Rtf_CED_CreateChar( &slayout, Letter, NULL );
-#ifdef CHEREDOV
-		  CED_CreateChar(hString, slayout, Letter, (int)((pRtfWord->m_wRealFontPointSize-1)*2), (int)tmp_font_name,
-			  EDFontAttribs, -1, -1, -1);
-#else
 
 		  if((frmt_st.FlagMode & NOSIZE) &&  !(frmt_st.FlagMode & USE_FRAME))
 			  CED_CreateChar(hString, slayout, Letter, DefFontSize, (int)tmp_font_name, EDFontAttribs, -1, -1, -1);
 		  else
 			  CED_CreateChar(hString, slayout, Letter, (int)(pRtfWord->m_wRealFontPointSize*2), (int)tmp_font_name,
                    EDFontAttribs, -1, -1, -1);
-#endif
 	  }
 #endif
 	  if(!pRtfChar->m_bFlg_cup_drop)
@@ -3388,16 +3363,11 @@ Bool CRtfFragment::FWriteText(int16_t NumberCurrentFragment,RtfSectorInfo *Secto
 	  if(!frmt_st.RtfWriteMode)
 	  {
 		  Rtf_CED_CreateChar( &slayout, Letter, NULL );
-#ifdef CHEREDOV
-		  CED_CreateChar(hString, slayout, Letter, (int)((pRtfWord->m_wRealFontPointSize-1)*2), (int)tmp_font_name,
-                    EDFontAttribs, -1, -1, -1);
-#else
 		  if((frmt_st.FlagMode & NOSIZE) &&  !(frmt_st.FlagMode & USE_FRAME))
 			  CED_CreateChar(hString, slayout, Letter, DefFontSize, (int)tmp_font_name, EDFontAttribs, -1, -1, -1);
 		  else
 			  CED_CreateChar(hString, slayout, Letter, (int)(pRtfWord->m_wRealFontPointSize*2), (int)tmp_font_name,
                     EDFontAttribs, -1, -1, -1);
-#endif
 	  }
 #endif
 

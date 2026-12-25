@@ -98,23 +98,8 @@ FrmtState frmt_st;
 // extern functions
 void    SetReturnCode_rfrmt(uint16_t rc);
 
-#ifdef alDebug
-std::vector <tagRECT>   *pInputArray;
-std::vector <tagRECT>   *pTheGeomStep1;
-std::vector <tagRECT>   *pTheGeomStep2;
-std::vector <tagRECT>   *pTheGeomTemp ;
-vectorWord             *pFragRectColor;
-uint16_t                   *CountRect;
-uint16_t                    Draw_Step;
-uint16_t                    Draw_Cycle;
-#endif
 ///////////////////////////////////////////////////////////////
 
-extern Handle hDebugMy;
-extern Handle hDebugKegl;
-extern Handle hDebugFrame;
-extern Handle hDebugLineTransfer;
-extern Handle hDebugAlign;
 
 static void errord(const char *msg) {
     printf("%s\n", msg);
@@ -138,32 +123,6 @@ RFRMT_FUNC(Bool32)  RFRMT_Formatter(char* lpInputImageName , CED_page* PtrEdTree
  frmt_st.RtfWriteMode = FALSE;
  strcpy((char*)frmt_st.WriteRtfImageName,lpInputImageName);
 
-#ifdef alDebug
-CRtfFragRect  RtfFragRect;
-RtfFragRect.m_arInputFragRect.clear()    ;
-RtfFragRect.m_arGeomFragRectStep1.clear();
-RtfFragRect.m_arGeomFragRectStep2.clear();
-RtfFragRect.m_arGeomFragRectTemp.clear() ;
-RtfFragRect.m_arGeomFragRectColor.clear();
-RtfFragRect.m_GeomFragCountRect           = 0;
-RtfFragRect.m_Cycle                       = 0;
-RtfFragRect.m_Step                        = 0;
-
-#ifdef GLOBAL_DEBUG_AND_DRAW
- RtfFragRect.m_Cycle = 1;
-#else
- RtfFragRect.m_Cycle = 0;
-#endif
-
- pInputArray    = &RtfFragRect.m_arInputFragRect     ;
- pTheGeomStep1  = &RtfFragRect.m_arGeomFragRectStep1 ;
- pTheGeomStep2  = &RtfFragRect.m_arGeomFragRectStep2 ;
- pTheGeomTemp   = &RtfFragRect.m_arGeomFragRectTemp  ;
- pFragRectColor = &RtfFragRect.m_arGeomFragRectColor ;
- CountRect      = &RtfFragRect.m_GeomFragCountRect   ;
- Draw_Step      =  RtfFragRect.m_Step                ;
- Draw_Cycle     =  RtfFragRect.m_Cycle               ;
-#endif
 
  SetReturnCode_rfrmt(IDS_ERR_NO);
  if(CreateInternalFileForFormatter(fpInternalFile) == FALSE){
@@ -199,8 +158,6 @@ RtfFragRect.m_Step                        = 0;
 	errord (ch);
  }
 
- #ifdef alDebug
-#endif
 
   return TRUE;
 #else
@@ -211,10 +168,3 @@ RtfFragRect.m_Step                        = 0;
 
 
 
-#ifdef alDebug
-void MyDrawForDebug(void)
-{
- Draw_Step=3;
- Draw_Cycle=0;
-}
-#endif

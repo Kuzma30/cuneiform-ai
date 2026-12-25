@@ -77,9 +77,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "minmax.h"
 #include "frmtstate.h"
 
-#ifdef alDebug
-extern std::vector<RECT>   *pInputArray;
-#endif
 
 static int32_t	PageIncline2048 = 2048;
 static uint32_t CountTable=0;
@@ -463,15 +460,6 @@ void CFString::ExtractWordsFromString( CSTR_line* Comingline , PageElementCount*
 	                  line_attr.col - frmt_st.TemplateOffset.x + line_attr.wid,
                       line_attr.row - frmt_st.TemplateOffset.y + line_attr.hei);
 
- #ifdef alDebug //obsolete option
- {
-  RECT rect;
-  SetRect(&rect,line_attr.col, line_attr.row,
-                         line_attr.col + line_attr.wid,
-					     line_attr.row + line_attr.hei);
-  pInputArray->push_back(rect);
- }
- #endif
 
  rast =  CSTR_GetFirstRaster( line );            // I фикт. растр
  rast =  CSTR_GetNextRaster( rast , CSTR_f_all );

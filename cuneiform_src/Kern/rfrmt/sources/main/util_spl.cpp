@@ -62,11 +62,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "lst3_win.h"
 #include <vector>
-#ifdef SPELL_NEW
-  #include "b_open.h"
-  #include "spell.h"
-  #include "lm.h"
-#endif
 
 #ifdef DLL_MOD
  #define LST_WWIN
@@ -82,9 +77,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "decl.h"
 #include "frmtstate.h"
 	////////////// functions, which are moved from other modules //////////////
-#ifdef alDebug
-static int dets=1;
-#endif
 static HWND h_found=NULL;
 
 /* These were in ful_txt.h. That caused missing symbols
@@ -326,16 +318,10 @@ int CalcStatTiger(void)
       #endif
       if(!Upp.empty()) //ревизия линейки b2
       { med=1; Statist(Upp.data(),(int)Upp.size(),&ave,&sig,&med,&mod,0);
-        #ifdef DRAWxxx
-          if(viz){setcol(14);vector_w(rr.left,med,rr.right,med);pause();}
-        #endif
         rS->top=med;
       }
       if(!arrB1.empty()) //ревизия линейки b2
       { med=1; Statist(arrB1.data(),(int)arrB1.size(),&ave,&sig,&med,&mod,0);
-        #ifdef DRAWxxx
-          if(viz){setcol(15);vector_w(rr.left,med,rr.right,med);pause();}
-        #endif
         rS->left=med;//?или только если med < old b1?
       }
     }
@@ -381,9 +367,6 @@ int CalcStatTiger(void)
 short __cdecl  OpenFullOutTiger(FILE *in)
 {
 	int nc,ns,nw,nz,k_word,k_z,i;
-#ifdef alDebug
-	if(dets)	{ ConsMess("OpenFullOutTiger Begin "); }
-#endif
 
 	rewind(in);
 
@@ -393,13 +376,6 @@ short __cdecl  OpenFullOutTiger(FILE *in)
  fread(&NumW,sizeof(uint16_t),1,in);
  fread(&NumS,sizeof(uint16_t),1,in);
 
-#ifdef alDebug
-		if(dets)	{ ConsMess("OpenFullOutTiger ScanResolution=%d ",frmt_st.ScanResolution); }
-		if(dets)	{ ConsMess("OpenFullOutTiger NumCol=%d ",ful.NumCol); }
-		if(dets)	{ ConsMess("OpenFullOutTiger NumZ=%d ",NumZ); }
-		if(dets)	{ ConsMess("OpenFullOutTiger NumW=%d ",NumW); }
-		if(dets)	{ ConsMess("OpenFullOutTiger NumS=%d ",NumS); }
-#endif
 
  fread(&MonoSpaceAllPage,2,1,in);
  fread(&HeiStrAllPage,2,1,in);
@@ -413,9 +389,6 @@ short __cdecl  OpenFullOutTiger(FILE *in)
 		if(ful.NumStr==NULL||StatCol==NULL)
 		{
 
-#ifdef alDebug
-		if(dets)	{ ConsMess("OpenFullOutTiger Memory str2367 Numstr,StatCol"); }
-#endif
 		goto BadReturn;
 		}
 	}
@@ -437,9 +410,6 @@ short __cdecl  OpenFullOutTiger(FILE *in)
 
  if(BndCol==NULL||ful.UserNumber==NULL||frmt_st.RectFragm==NULL)
 	{
-#ifdef alDebug
-		if(dets)	{ ConsMess("OpenFullOutTiger Memory str2385 BndCol,UserNumber,RectFragm"); }
-#endif
   goto BadReturn;
 	}
  // *********** РАССЧИТАТЬ slope,SizeXGlob,SizeYGlob + OneColStat *********
@@ -454,9 +424,6 @@ short __cdecl  OpenFullOutTiger(FILE *in)
 			lenStr=NumT*sizeof(PTR)+NumS*sizeof(TITLE_STR);
 			if((fl=InitSubAlloc(2*(lenZn+lenWord+lenStr)+10000,&ful.SubZn)))
 			{
-#ifdef alDebug
-  		if(dets)	{ ConsMess("OpenFullOutTiger str2400 InitSubAlloc"); }
-#endif
 				goto BadReturn;
 			}
 		}
@@ -469,9 +436,6 @@ short __cdecl  OpenFullOutTiger(FILE *in)
 			ful.TitleWord=(TITLE_WORD***)Submalloc(ful.NumCol*sizeof(TITLE_WORD**),&ful.SubZn);
 			if(ful.Zn==NULL||ful.TitleStr==NULL||ful.TitleWord==NULL)
 			{
-#ifdef alDebug
-  		if(dets)	{ ConsMess("OpenFullOutTiger Memory str2413 Zn,TitleStr,TitleWord"); }
-#endif
 				goto BadReturn;
 			}
 		}
@@ -589,14 +553,8 @@ short __cdecl  OpenFullOutTiger(FILE *in)
 		}
 	}
 	--ful.NumCol;
-#ifdef alDebug
-	if(dets)	{ ConsMess("OpenFullOutTiger  End"); }
-#endif
  return TRUE;
 BadReturn:
-#ifdef alDebug
-	if(dets)	{ ConsMess("OpenFullOutTiger  End"); }
-#endif
 	return FALSE;
 
 }
@@ -687,28 +645,7 @@ int FreeStructFull(void)
 	 free(ful.TitleStr);
   #endif
 
-  #ifdef CMP
-    free(CoorComp);
-  #endif
-  #ifndef PROF_COL
   	free(BndCol);
-  #else
-  	//---Секция колонок---
-  	free(BndCol);
-		free(ful.NumStr);
-		free(StatCol);
-	  #ifndef TIGER_CORR
-	  { int nlev; //Освобождение памяти под иерархию колонок
-	    do0(nlev,0,ful.k_lev)
-	    { do0(nc,0,ful.k_col[nlev])
-	        if(knot[nlev][nc].kp >= 0)
-						free(knot[nlev][nc].Addr);
-	      free(knot[nlev]);
-	    }
-	    free(knot);
-	  }
-		#endif
-  #endif //PROF_COL
   //---Секция имен баз---
   #ifndef TIGER_CORR
   	free(FntName);
@@ -792,16 +729,6 @@ int FreeStructFull(void)
 	#endif
 #endif
 
-#ifdef SPELL_NEW
-/* // !!! Art - устарело
-  int b_close(void)
-  { SpellClose(); LmClose(); }
-  svocab far* PASC b_char(unsigned kod);
-  int PASC GetWordOcr(uint16_t inst, uint16_t instb,uint16_t del,uint16_t  Else,uint16_t unknow,float delta1,ZN *zz,int kz);
-  void PASC SetRegimDelta(int in,int Porog);
-  void PASC SetTimerOwn(uint32_t NumMs);
-*/ // !!! Art - устарело
-#endif
 
 #if !defined (LST_WWIN) && !defined (TIGER_CORR)
 /*====*/
@@ -848,60 +775,6 @@ int OpenFullOut(char *FileName)
   if((in=fopen_m(FileName,OF_READ)) == NULL) return -1;
   //ВВОД ЗАГОЛОВКА ФАЙЛА .ful
   fread_m(&TitleFul,sizeof(TITLE_FUL),1,in);
-  #ifdef CMP
-    CoorComp=(COOR_COMP*)malloc((K_MultiComp+1)*sizeof(COOR_COMP));
-    NumComp=-1L;
-  #endif
-  #ifdef PROF_COL
-  //ВВОД СЕКЦИИ КОЛОНОК
-  //---Терминал. колонки---
-  fseek_m(in,TitleFul.ColOffset,SEEK_SET);
-  fread_m(&SizeSectionCol,sizeof(int),1,in);
-  fread_m(&NumCol,sizeof(int),1,in);
-  ++NumCol;
-  BndCol=(SRECT*)malloc(NumCol*sizeof(SRECT));
-  NumStr=(int*)malloc(NumCol*sizeof(int));
-  StatCol=(STAT_COL*)malloc(NumCol*sizeof(STAT_COL));
-  if(BndCol==NULL||NumStr==NULL||StatCol==NULL)return -3;
-  fread_m(BndCol,NumCol*sizeof(SRECT),1,in);
-  fread_m(NumStr,NumCol*sizeof(int),1,in);
-  --NumCol;
-  do0(nc,0,NumCol)
-  { fread_m(&StatCol[nc].dx_col,sizeof(int),1,in);
-    fread_m(&StatCol[nc].dy_col,sizeof(int),1,in);
-    fread_m(&StatCol[nc].dsym_col,sizeof(int),1,in);
-    fread_m(&StatCol[nc].dy_Upp,sizeof(int),1,in);
-    fread_m(&StatCol[nc].dy_Low,sizeof(int),1,in);
-  }
-  { int nlev; //---Иерархия колонок---
-    //Чтение заголовка ST-файла
-    fread_m(&len_col,sizeof(uint),1,in);
-    fread_m(name,20,1,in); fl_EditStruct = (name[17]=='Y');
-    fread_m(name1,LEN_PATH,1,in);
-    fread_m(&k_lev,sizeof(int),1,in);
-    do0(j,0,MAX_LEV)fread_m(&k_col[j],sizeof(int),1,in);
-    fread_m(&k_colt,sizeof(int),1,in);fread_m(&slope,sizeof(int),1,in);
-    fread_m(&k_frm,sizeof(int),1,in); fread_m(&space,sizeof(int),1,in);
-    fread_m(&SizeXGlob,sizeof(int),1,in); fread_m(&SizeYGlob,sizeof(int),1,in);
-    //k_colt1=-1;//счетчик терминал. колонок
-    knot=(LEV**)malloc((k_lev+1)*sizeof(LEV*));
-    do0(nlev,0,k_lev) //чтение дерева колонок
-    { knot[nlev]=(LEV*)malloc((k_col[nlev]+1)*sizeof(LEV));
-      do0(nc,0,k_col[nlev])
-      { fread_m(&knot[nlev][nc].bnd,sizeof(SRECT),1,in);
-        fread_m(&knot[nlev][nc].SpecInt,sizeof(uint16_t),1,in);
-        fread_m(&knot[nlev][nc].kp,sizeof(int),1,in);
-        if(knot[nlev][nc].kp >= 0)
-        { knot[nlev][nc].Addr=(ADDR*)malloc((knot[nlev][nc].kp+1)*sizeof(ADDR));
-          do0(i,0,knot[nlev][nc].kp)
-          { fread_m(&knot[nlev][nc].Addr[i].ind,sizeof(int),1,in);
-            fread_m(&knot[nlev][nc].Addr[i].lev,sizeof(int),1,in);
-          }
-        }
-      }
-    }
-  }
-  #endif
   //ВВОД СЕКЦИИ ИМЕН БАЗ
   fseek_m(in,TitleFul.FntNameOffset,SEEK_SET);
   SizeSectionFntName=(int)(TitleFul.ColOffset-TitleFul.FntNameOffset);//начиная с 1
@@ -1273,30 +1146,6 @@ int OpenFullOut(char *FileName)
             }
           }
           alt:
-          #ifdef CMP
-          { int NumC=tz->Z_NumComp-1;
-            if(!NumC) //Односвязный чаще всего
-            { if(!fread_m(tz->CoorComp.start_pos,LEN_START,1,in)||
-                 !fread_m(&tz->CoorComp.lenght,sizeof(int),1,in))
-                   return -42;
-               //{ long ww=0;
-               //  memmove_m(&ww,tz->CoorComp.start_pos,3);
-               //  ww=ww;
-               //}
-            }
-            else if(NumC > 0)//Многосвязный
-            { long w=NumComp+1;
-              memmove_m(tz->CoorComp.start_pos,&w,3);
-              do0(i,0,NumC)
-              { if(++NumComp > K_MultiComp) return -43;
-                if(!fread_m(CoorComp[NumComp].start_pos,LEN_START,1,in)||
-                   !fread_m(&CoorComp[NumComp].lenght,sizeof(int),1,in))
-                     return -44;
-              }
-            }
-            else return -41;
-          }
-          #endif
           { int ka=tz->Z_Num_Alt-1,ii;
             float Dmin;
             ALT_ZN Alt,*AltZ=Zn[nc][ns][nw][nz].Alt;
@@ -1344,44 +1193,6 @@ int OpenFullOut(char *FileName)
   if((in=fopen_m(FileName,OF_WRITE)) == NULL) return -1;
   //ВЫВОД ЗАГОЛОВКА ФАЙЛА .ful
   fwrite_m(&TitleFul,sizeof(TITLE_FUL),1,in);
-  #ifdef PROF_COL
-    //ВЫВОД СЕКЦИИ КОЛОНОК
-    fseek_m(in,TitleFul.ColOffset,SEEK_SET);
-    fwrite_m(&SizeSectionCol,sizeof(int),1,in);
-    fwrite_m(&NumCol,sizeof(int),1,in);
-    fwrite_m(BndCol,(NumCol+1)*sizeof(SRECT),1,in);
-    fwrite_m(NumStr,(NumCol+1)*sizeof(int),1,in);
-    do0(nc,0,NumCol)
-    { fwrite_m(&StatCol[nc].dx_col,sizeof(int),1,in);
-      fwrite_m(&StatCol[nc].dy_col,sizeof(int),1,in);
-      fwrite_m(&StatCol[nc].dsym_col,sizeof(int),1,in);
-      fwrite_m(&StatCol[nc].dy_Upp,sizeof(int),1,in);
-      fwrite_m(&StatCol[nc].dy_Low,sizeof(int),1,in);
-    }
-    { int j,nlev; //---Иерархия колонок---
-      fwrite_m(&len_col,sizeof(uint),1,in);
-      fwrite_m(name,20,1,in); fl_EditStruct = (name[17]=='Y');
-      fwrite_m(name1,LEN_PATH,1,in);
-      fwrite_m(&k_lev,sizeof(int),1,in);
-      do0(j,0,MAX_LEV)fwrite_m(&k_col[j],sizeof(int),1,in);
-      fwrite_m(&k_colt,sizeof(int),1,in);fwrite_m(&slope,sizeof(int),1,in);
-      fwrite_m(&k_frm,sizeof(int),1,in); fwrite_m(&space,sizeof(int),1,in);
-      fwrite_m(&SizeXGlob,sizeof(int),1,in); fwrite_m(&SizeYGlob,sizeof(int),1,in);
-      do0(nlev,0,k_lev)
-      { do0(nc,0,k_col[nlev])
-        { fwrite_m(&knot[nlev][nc].bnd,sizeof(SRECT),1,in);
-          fwrite_m(&knot[nlev][nc].SpecInt,sizeof(uint16_t),1,in);
-          fwrite_m(&knot[nlev][nc].kp,sizeof(int),1,in);
-          if(knot[nlev][nc].kp >= 0)
-          { do0(i,0,knot[nlev][nc].kp)
-            { fwrite_m(&knot[nlev][nc].Addr[i].ind,sizeof(int),1,in);
-              fwrite_m(&knot[nlev][nc].Addr[i].lev,sizeof(int),1,in);
-            }
-          }
-        }
-      }
-    }
-  #endif
   //ВЫВОД СЕКЦИИ ИМЕН БАЗ
   fseek_m(in,TitleFul.FntNameOffset,SEEK_SET);
   fwrite_m(FntName,SizeSectionFntName,1,in);
@@ -1409,27 +1220,8 @@ int OpenFullOut(char *FileName)
         if(k_z<0 ||  k_z>100) return -45;
         do0(nz,0,k_z)
         {
-          #ifndef CMP
             Zn[nc][ns][nw][nz].Title.Z_NumComp=0;
-          #endif
           fwrite_m(&Zn[nc][ns][nw][nz].Title,TitleFul.wZHSize,1,in);
-          #ifdef CMP
-          { int NumC=Zn[nc][ns][nw][nz].Title.Z_NumComp;
-            if(NumC == 1) //Односвязный чаще всего
-            { fwrite_m(Zn[nc][ns][nw][nz].Title.CoorComp.start_pos,LEN_START,1,in);
-              fwrite_m(&Zn[nc][ns][nw][nz].Title.CoorComp.lenght,sizeof(int),1,in);
-            }
-            else if(NumC > 1)//Многосвязный
-            { long w=0L;
-              memmove_m(&w,Zn[nc][ns][nw][nz].Title.CoorComp.start_pos,3);
-              do0(i,0,NumC)
-              { fwrite_m(CoorComp[w].start_pos,LEN_START,1,in);
-                fwrite_m(&CoorComp[w].lenght,sizeof(int),1,in);
-                ++w;
-              }
-            }
-          }
-          #endif
           do0(na,0,Zn[nc][ns][nw][nz].Title.Z_Num_Alt-1)
             fwrite_m(&Zn[nc][ns][nw][nz].Alt[na],sizeof(ALT_ZN),1,in);
         }
@@ -1695,10 +1487,8 @@ int PASC InitSpell(char *PathName,int cod,int TypeDoc)
 		WinPath[0]=0;
 		_splitpath(WinPath,drive,dir,NULL,NULL);
 
-    #ifndef SPELL_NEW
       if(TypeDoc!=NORV) _makepath(FileParSpel,drive,dir,"orfo","ini");
       else _makepath(FileParSpel,drive,dir,"norveg","ini");
-    #endif
   }
   else strcpy_m(FileParSpel,PathName);
   #if defined (WIN_MOD) && !defined (TIGER_CORR)
@@ -1934,32 +1724,17 @@ int init_ful()
   if(TypeDoc==NORV) strcpy_m((char*)WordOneSymb,"&");
   do0(i,0,255) {Upper[i]=Lower[i]=EndSentence[i]=0;UppLow[i]=(uchar)i;}
   #if defined (WIN_MOD) && !defined (TIGER_CORR)
-    #ifndef SPELL_NEW
       b_getlang(buf);//Символьная цепочка кодов языков ("RE")
-    #else
-      SpellGetLang(buf);
-    #endif
     p=buf; k=-1;
     while(*p!=0)
     { svocab *pl=b_char(*p);
-      #ifndef SPELL_NEW
        char *Lo=pl->tablet0,*Up=pl->tabletl0;//Цепочки больших и малых текущ.яз.
-      #else
-       char *LoIn,*UpIn,*Lo,*Up;
-       if(pl==NULL) return -5;
-       LoIn=pl->Ltablet; UpIn=pl->Ltabletl;
-       Lo=malloc(strlen_m(LoIn)+2); strcpy_m(Lo,LoIn); LmUnWord(Lo);
-       Up=malloc(strlen_m(UpIn)+2); strcpy_m(Up,UpIn); LmUnWord(Up);
-      #endif
       while(*Lo != 0)
       { Upper[(uchar)(*Up)]=1; Lower[(uchar)(*Lo)]=1;
         Upp[++k]=*Up;Low[k]=*Lo;
         ++Lo;++Up;
       }
       ++p;
-      #ifdef SPELL_NEW
-        free(Lo); free(Up);
-      #endif
     }
   #else
     { uchar *loR=(uchar*)malloc(40),*upR=(uchar*)malloc(40),*Lo,*Up;
@@ -1987,22 +1762,8 @@ int init_ful()
   NumOne=strlen_m((char*)WordOneSymb)-1;
   do0(i,0,NumOne) WordOne[(int)WordOneSymb[i]]=1;
   #if defined (WIN_MOD) && !defined (TIGER_CORR)
-    #ifndef SPELL_NEW
      ParSpell=b_charg();
      par_ful.KodNoRecog=ParSpell->unknow;
-    #else
-     ParSpell=(svocabg*)malloc(sizeof(svocabg));
-     GetPrivateProfileString("b_dll","UNKNOW","@",s,20,FileParSpel);
-     par_ful.KodNoRecog=s[0];
-     { char *p=&s[2],*pp=p;
-       while(*pp++ != ')'); *(--pp)=0;
-       ParSpell->reunknow=atoi(p);
-     }
-     ParSpell->reinst=GetPrivateProfileInt("b_dll","REINST",0,FileParSpel);
-     ParSpell->reinstb= GetPrivateProfileInt("b_dll","REINSTB",0,FileParSpel);
-     ParSpell->redel=   GetPrivateProfileInt("b_dll","REDEL",0,FileParSpel);
-     ParSpell->reelse=  GetPrivateProfileInt("b_dll","REELSE",0,FileParSpel);
-    #endif
   #else
     GetPrivateProfileString("b_dll","UNKNOW","@",(char*)s,20,FileParSpel);
     par_ful.KodNoRecog=s[0];
@@ -2029,11 +1790,7 @@ int init_ful()
   return 0;
 }
 */ // !!! Art - устарело
-#ifndef BLANK
  #define SPACE_RED 4
-#else
- #define SPACE_RED 0
-#endif
 //nc - номер форматируемой колонки
 //Bnd - ее текстовая рамка (рамка в текстовых координатах)
 //Return:
@@ -2047,39 +1804,7 @@ int FormatStr(int nc,SRECT *Bnd,char ***Str,int **Ksym,int ncO)
 	int DelStr=0,ks=NumStr[nc],ns,LeftMargin=0,kw,kz,nw,nz,ksy,i,k=0,del=0,fl,len,
       Fract,Znam=0,Chisl=0,inWord;
   uchar LastCod,sy=0;
-  #ifdef PROF_COL
-    //---Расчет среднего межстроч. интервала DelStr---
-    if(!ks)
-			DelStr=2*StatCol[nc].dy_col;
-    else
-    {
-			DelStr=0; k=0; fl=0;
-      do0(ns,1,ks) //расстояние м/ЦТ
-      {
-				if(Zn[nc][ns][0][0].Title.Z_Num_Alt != 0 &&
-           ((sy=Zn[nc][ns-1][0][0].Alt[0].a_Code) == '$' || sy == '#'))
-					 			continue;
-        del=(TitleStr[nc][ns].S_Rect.bottom+TitleStr[nc][ns].S_Rect.top)/2 -
-            (TitleStr[nc][ns-1].S_Rect.bottom+TitleStr[nc][ns-1].S_Rect.top)/2;
-        if(!del)
-					{fl=1;break;}
-        DelStr+=del; ++k;
-      }
-      if(!fl && !k)
-				DelStr/=k;
-			else
-				DelStr=2*StatCol[nc].dy_col;
-      if(!DelStr)
-				DelStr=2*StatCol[nc].dy_col;
-    }
-    Bnd->top=Zn[nc][0][0][0].Title.Z_Rect.top/DelStr;
-    LeftMargin=Zn[nc][0][0][0].Title.Z_Rect.left;
-    do0(ns,0,ks)
-			LeftMargin=MIN(LeftMargin,(Zn[nc][ns][0][0].Title.Z_Rect.left));
-    Bnd->left=LeftMargin/(StatCol[nc].dx_col+StatCol[nc].dsym_col);
-  #else
     Bnd->left=Bnd->top=0;
-  #endif
   if(nc < 0 || ncO < 0)
 		return -10;
   Bnd->bottom=Bnd->top+ks; Bnd->right=-32000;
@@ -2173,10 +1898,6 @@ int FormatStr(int nc,SRECT *Bnd,char ***Str,int **Ksym,int ncO)
   return 0;
 }
 */ // !!! Art - устарело
-#ifdef PROF_COL
-/* int PASC GenFullTxtfromTree(char *FileNameFul,char *FileNameOut,INF_TREE *Inf)
- {;}*/ // !!! Art - устарело
-#else
 //Извлечь узел Curr из дерева без физ.удаления из списка(без занесения в ListFree)
 //back и next - соседи узла (нужны для вставки его обратно в тоже место)
 //==
@@ -2577,7 +2298,6 @@ int PASC GenFullTxtfromTree(char *FileNameFul,char *FileNameOut,INF_TREE *Inf)
 int compKNOTT_RectRight(KNOTT **a,KNOTT **b)
   {return (*a)->Rect.right >= (*b)->Rect.right ? 1:-1;}
 */// !!! Art - устарело
-#endif
 
 //InitSpell()
 //{

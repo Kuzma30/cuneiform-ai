@@ -88,55 +88,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "minmax.h"
 #include "frmtstate.h"
 
-#ifdef alDebug
-#define CONS_MESS1 if(det1)	ConsMess
-#define CONS_MESS2 if(det2)	ConsMess
-#define CONS_MESS3 if(det3)	ConsMess
-#define CONS_MESS4 if(det4)	ConsMess
-#define CONS_MESS6 if(det6)	ConsMess
-#define CONS_MESS9 if(det9)	ConsMess
-#define CONS_MESS20 if(det20)	ConsMess
-#define CONS_MESS21 if(det21)	ConsMess
-#define CONS_MESS22 if(det22)	ConsMess
-#define CONS_MESS23 if(det23)	ConsMess
-int det0 =1,     //draw step
-    det1 =0,     //common
-    det2 =0,     //search_interval
-    det3 =0,     //SearchColHist
-    det4 =0,     //geometry rtf
-	   det5 =0,     //write rtf
-	   det6 =0,     //sort && show fragm
-    det7 =0,     //print string
-	   det8 =0,     //font
-	   det9 =0,     //bad return
-    det10=0,     //ierarxiya colonok
-	   det11=0,     //Get_all_term_fragms
-	   det12=0,     //calculate ideal size of fragms
-	   det13=0,     //Size page
-	   det14=0,     //control frame
-	   det15=0,     //frame_coor
-	   det16=0,     //ordering and recalc colons
-	   det17=0,     //indent
-	   det18=0,     //межстрочное растояние
-				det19=0,     //отладка ошибок
-				det20=0,     //отладка realese version
-				det21=0,     //отладка realese version
-				det22=0,     //отладка realese version--memory
-				det23=1,     //отладка realese version only name file
-    dets =0;     //tmp break points
-
-
-
-short FlagGraphic1=0,Graphic1Color=0;
-std::vector <tagRECT>         *pTheGeomStep=NULL;
-extern  std::vector <tagRECT> *pTheGeomStep1;
-extern  std::vector <tagRECT> *pTheGeomStep2;
-extern  std::vector <tagRECT> *pTheGeomTemp ;
-extern  vectorWord           *pFragRectColor;
-extern  void MyDrawForDebug(void);
-extern  uint16_t                 *CountRect;
-
-#else
 	#define CONS_MESS1 1 ? 0 : ConsMess
 	#define CONS_MESS2 1 ? 0 : ConsMess
 	#define CONS_MESS3 1 ? 0 : ConsMess
@@ -147,7 +98,6 @@ extern  uint16_t                 *CountRect;
 	#define CONS_MESS21 1 ? 0 : ConsMess
 	#define CONS_MESS22 1 ? 0 : ConsMess
 	#define CONS_MESS23 1 ? 0 : ConsMess
-#endif
 
 #define  My_Debug ON
 #define  COLH   struct h_colh
@@ -345,73 +295,6 @@ int statis1(TYPE *arr,int n,TYPE *ave1,TYPE *sig1,TYPE *med,TYPE *mod,int regim)
 //Память под beg_as[][] захват-тся внутри, память под списк.пр-во KNOT3 снаружи
 //==Генерация плоской АС на двусвязных списках
 
-#ifdef alDebug
-	//===if ColFrm < 0, no draw frm
-	//================================================================================
-	//=================================   ImageKnot1  ================================
-  //================================================================================
-	void ImageKnot1(KNOTT *ptr,LINE_KNOT *LineVK,LINE_KNOT *LineHK,int16_t col,
-	                int16_t line_style,int16_t fill,int16_t ColFrm,FRAME **f,int16_t NumFrm,
-									int16_t NumVK,int16_t NumHK)
-	{
-		RECT r,r1=ptr->Rect;
-		int16_t fl= (ColFrm != INDEF) ? 0 : 1;
-
-		if(ColFrm == INDEF)
- 			  ColFrm=col;
-	  r.left=LineVK[r1.left].beg;
-		r.right=LineVK[r1.right].beg;
-	  r.top=LineHK[r1.top].beg;
-		r.bottom=LineHK[r1.bottom].beg;
-	  image_rect(&r,col,line_style,fill);
-	  if(ColFrm>=0 && ptr->InBegFrm >= 0 && ptr->NumFrm >= 0)
-	  {
-		 TestKNOTT1(ptr,LineVK,LineHK,NumFrm,NumVK,NumHK);
-	   image_frame(&f[ptr->InBegFrm],ptr->NumFrm-1,0,line_style,fill);
-	  }
-	}
-
-	//проход по дереву с отображением
-	//================================================================================
-	//=================================   ImageTree1  ================================
-  //================================================================================
-	int16_t ImageTree1(KNOTT *Root,LINE_KNOT *LineVK,LINE_KNOT *LineHK,
-	  FRAME **frm,int16_t NumFrm,int16_t NumVK,int16_t NumHK)
-	{
-		STACK St;
-	  int16_t DepthTree=20,col,ColFrm,i=1;
-	  KNOTT *Curr;
-	  char *err="ImageTree1";
-
-		if(NewStack(DepthTree,&St))
-			return NOT_ALLOC;
-	  Curr=Root;
-		col=0;
-
-	  while(Curr != NULL)
-	   {if(++col > 15)
-	  		col=1;
-	  	ColFrm=col;
-	    //ImageKnot1(Curr,LineVK,LineHK,col,0xFFFF,_GBORDER,ColFrm,frm,NumFrm,NumVK,NumHK);
-	    //--Рисуем по перекрестным ссылкам терминал. H-графы,списки их V-ссылок и им обратные
-	    //if(Curr->InBegFrm == IN_NO && Curr->down == NULL) //Терм. H-узел
-			if(det10)	{ConsMess("i=%2d   InBegFrm=%2d  NumFrm=%2d  InColA=%6d  OrderChild=%2d",
-			 		                 i,Curr->InBegFrm,Curr->NumFrm,Curr->InColA,Curr->OrderChild);
-		              ++i;}
-
-			ImageKnot1(Curr,LineVK,LineHK,col,(int16_t)0xFFFF,_GBORDER,(int16_t)-1,frm,NumFrm,NumVK,
-				         NumHK);
-	    Curr=NextKnot(Curr,&St);
-	    if(OverflowStack(&St))
-	    	return NOT_ALLOC;
-	   }
-	  DelStack(&St);
-	  return 0;
-	}
-
-	void init_font(void)
-	{ ;	}
-#endif /*DRAW*/
 
 //==
 static int16_t Realloc2(KNOTT*** colt,KNOTT*** colnt,KNOTT*** colnt1,
@@ -434,19 +317,6 @@ void ConvertRect16ToBnd(Rect16 *r,SRECT *b)
 	b->left=r->left; b->right=r->right; b->top=r->top; b->bottom=r->bottom;
 }
 
-#ifdef alDebug
-void show_frm(int16_t NumFragm,FRAME **frm)
-{
-	int16_t i;
-
-	for(i=0; i < NumFragm; ++i)
-	{
-		if(det6 || det17)
-			ConsMess(" i=%d start_pos=%d l=%d r=%d t=%d b=%d",i,frm[i]->start_pos,
-		           frm[i]->left,frm[i]->right,frm[i]->up,frm[i]->down);
-	}
-}
-#endif
 
 //==Generate Columns Tree by Cunei-array of fragments
 //tree generation:
@@ -480,10 +350,6 @@ int16_t GenerateTreeByFragm(Rect16 *RectFragm,int16_t NumFragm,
 		ArrFrm[i].right=RectFragm[i].right;
 		ArrFrm[i].up   =RectFragm[i].top;
 		ArrFrm[i].down =RectFragm[i].bottom;
-#ifdef alDebug
-		if (dets) ConsMess("i=%d  l=%d,r=%d,u=%d,d=%d",i,
-			          RectFragm[i].left,RectFragm[i].right,RectFragm[i].top,RectFragm[i].bottom);
-#endif
 		BndAll.left =MIN(BndAll.left ,RectFragm[i].left);
 		BndAll.right=MAX(BndAll.right,RectFragm[i].right);
 		BndAll.up   =MIN(BndAll.up   ,RectFragm[i].top);
@@ -899,17 +765,6 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 		CONS_MESS9("1053    fl-11");
 		return fl-11;
 	}
-#ifdef alDebug
-	pTheGeomStep = pTheGeomStep2;
-	for(i=0; i <= k_colt; ++i)
-    ImageKnot1(colt[i],LineVK,LineHK,14,(int16_t)0xFFFF,_GBORDER,(int16_t)-1,frm,NumFrm,nV,nH);
-
-	pTheGeomStep = pTheGeomStep1;
-	FlagGraphic1=1;
-	Graphic1Color=0;
-	fl=ImageTree1(Tree.Root,LineVK,LineHK,frm,NumFrm,nV,nH);
-	FlagGraphic1=0;
-#endif
 	//заносим в выходную "деревянную" структуру дерево и его причандалы
 	Inf->Tree=Tree;           //дерево
 	Inf->StatCell=StatCell;   //
@@ -1156,23 +1011,9 @@ int16_t SearchInterval1(FRAME **frm,int16_t k_frm,int16_t **beg1,int16_t **end1,
 	}
 
 	CONS_MESS2("k_frm=%d ",k_frm+1);
-#ifdef alDebug
-	{	pTheGeomTemp->clear();
-		tagRECT rct;
-		SetRect(&rct,bnd->left,bnd->up,bnd->right,bnd->down);
-		pTheGeomTemp->push_back(rct);
-	}
-#endif
 
 	do0(i,0,k_frm)
 	{
-	#ifdef alDebug
-	{
-		tagRECT rct;
-		SetRect(&rct,frm[i]->left,frm[i]->up,frm[i]->right,frm[i]->down);
-		pTheGeomTemp->push_back(rct);
-	}
-	#endif
 
 		if(reg==HOR)
 		{
@@ -1196,11 +1037,6 @@ int16_t SearchInterval1(FRAME **frm,int16_t k_frm,int16_t **beg1,int16_t **end1,
 
 		do0(j,mi,ma) ++his[j];
 	}
-#ifdef alDebug
-	*CountRect = pTheGeomTemp->size();
-	CONS_MESS2("---Поиск межколон. интервалов---");
-	if(det0) MyDrawForDebug();
-#endif
 	//--Поиск межколон. интервалов--
 	k_int=-1; pos=-1;
 	while((int16_t)his[++pos] < minh) /*поиск I позиции текста*/
@@ -1256,21 +1092,6 @@ int16_t SearchInterval1(FRAME **frm,int16_t k_frm,int16_t **beg1,int16_t **end1,
 			end_int=pos;
 
 			CONS_MESS2("end_int=%d",end_int);
-		#ifdef alDebug
-			if(reg==VER)
-			{
-				tagRECT rct;
-				SetRect(&rct,bnd->left,tmp_pos+Home,bnd->right,tmp_pos+Home);
-				pTheGeomTemp->push_back(rct);//~
-			}
-			else
-			{
-				tagRECT rct;
-				SetRect(&rct,tmp_pos+Home,bnd->up,tmp_pos+Home,bnd->down);
-				pTheGeomTemp->push_back(rct);
-			}
-			if(det0) MyDrawForDebug();
-		#endif
 
 			if(pos < len-min_col) //не тривиальный интервал - т.е. еще не правая граница
 			{
@@ -1696,9 +1517,6 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 	ColH_New=NULL;
 
 	CONS_MESS23("Begin FileName=%s ",OutFileName);
-	#ifdef alDebug
-		FlagGraphic1=0;
-	#endif
 
 	//settings for GenFullTxtfromTree
 	ful.par_ful.AllowSpell=0;
@@ -1712,14 +1530,6 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 
 	if(!OpenFullOutTiger(InFileName))
 	{
-#ifdef alDebug
-		free((KNOT**)Inf.Tree.Root);
-  		if(det20 || det23)
-		{	ConsMess("Formatter End ");
-			if(frmt_st.RtfWriteMode)
- 			ConsMess("*************************************************************");
-		}
-#endif
 		return TRUE;
 	}
 	CONS_MESS20("OpenFullOutTiger ");
@@ -1786,10 +1596,6 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 		}
 
 		CONS_MESS6("beg=%d num=%d inCol=%d",n_beg,num,ful.NumCol-inCol);
-	#ifdef alDebug
-		 if(det6 && num>1 && !Inf.ColT[i]->Type) {ConsMess(" Фрагмент не отсортирован !!! ");
-		                                         ConsMess("********* end multiframe ********");}
-	#endif
    //многофрагментная колонка => объединяем строки фрагментов
 		if( num>1 && (Inf.ColT[i]->Type  || ( FlagOdinSectorOdnaColonka && !Inf.NumT ) ))
 		{
@@ -1821,9 +1627,6 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 				nc = (int16_t)frm[n_beg+j]->start_pos;  //прибавить строки колонки nc к inCol
 				if(j)
 					ful.TitleStr[nc][0].S_Attr=1;
-			#ifdef alDebug
-				if(dets && det6) ConsMess("nc=%d ",ful.NumCol-nc);
-			#endif
 				for(ns=0; ns <= ful.NumStr[nc]; ++ns)
 				{
 					tS[m] = ful.TitleStr[nc][ns];
@@ -1906,19 +1709,12 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 					if((Colt[0][ih]=(int16_t*)malloc((K_Ver[0][ih]+1)*sizeof(int16_t)))==NULL)
 						return NOT_ALLOC;
 					Get_all_term_fragms1( ptr,Colt[0][ih],&iv,ful.NumCol,frm );
-				#ifdef alDebug
-					if(det4 && ptr->NumFrm>1 && !ptr->Type)
-						ConsMess("Колонка сложной структуры (фреймы) ");
-				 #endif
 				}
 				else
 				{
 					K_Ver[0][ih]=ptr->NumFrm-1;
 					if((Colt[0][ih]=(int16_t*)malloc((K_Ver[0][ih]+1)*sizeof(int16_t)))==NULL)
 						return NOT_ALLOC;
-				#ifdef alDebug
-					if(det4 && dets) ConsMess(" Выдельяем память для %d term fragm",ptr->NumFrm);
-				#endif
 
 					for(iv1=0,iv=0,ptr1=ptr->down; iv1 <= kp; ++iv1,ptr1=ptr1->next)
 					{
@@ -1953,19 +1749,7 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 						}
 					}
 					K_Ver[0][ih] = --iv;
-				#ifdef alDebug
-					if(det4 && dets) ConsMess("Кол-во терм. колонок=%d",K_Ver[0][ih]+1);
-				 #endif
 				}
-			#ifdef alDebug
-				if(det4)
-				{
-					if(!K_Ver_Flag_Term[0][ih])  ConsMess("Колонка простая");
- 					else
-					if(det4 && K_Ver_Flag_Term[0][ih]==1) ConsMess("Колонка простая и состоит из терм.фраг-тов");
-					else  ConsMess("Колонка сложной структуры (фреймы) ");
-				}
-			#endif
 			}
 		}
 /*****************     Начал. порядок - вертикал. *********************************/
@@ -2084,9 +1868,6 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 							K_Ver[i][ih]=ptr1->NumFrm-1;
 							if((Colt[i][ih]=(int16_t*)malloc((K_Ver[i][ih]+1)*sizeof(int16_t)))==NULL)
 								return -3;
-						#ifdef alDebug
-						 	if(det4 && dets) ConsMess(" Выдельяем память для %d term fragm",ptr1->NumFrm);
-						#endif
 
 							for(iv1=0,iv=0,ptr2=ptr1->down; iv1 <= kp1; ++iv1,ptr2=ptr2->next)
 							{
@@ -2124,18 +1905,8 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 								}
 							}
 							K_Ver[i][ih] = --iv;
-						#ifdef alDebug
-							if(det4 && dets) ConsMess("Кол-во терм. колонок=%d",K_Ver[i][ih]+1);
-						#endif
 
 						}
-					#ifdef alDebug
-						if(det4){
-						if(!K_Ver_Flag_Term[i][ih])  ConsMess("Колонка простая");
-						else
-						if(K_Ver_Flag_Term[i][ih]==1) ConsMess("Колонка простая и состоит из терм.фраг-тов");
-						else  ConsMess("Колонка сложной структуры (фреймы) ");}
-					#endif
 
 					}
 					//************ Конец цикла по H-дочерям секции ****************************
@@ -2477,13 +2248,6 @@ BadReturn:
 		}//hor.end
 	}//sec.end
 
-#ifdef alDebug
-	if(det20 || det23)
-	{ ConsMess("Formatter End ");
-	  if(frmt_st.RtfWriteMode)
-	  ConsMess("*************************************************************");
-	}
-#endif
 	do0(i,0,K_Sect)
 	{
 		do0(ih,0,K_Hor[i])
@@ -2552,25 +2316,16 @@ void Get_all_term_fragms1( KNOTT* ptr,int16_t* Colt,int16_t* iv,int16_t NumCol,F
 
   if(ptr->NumFrm>1 && !ptr->Type)
 		{
-			#ifdef alDebug
-    if(det4) ConsMess(">>> %d не отсортированных фрагмента",ptr->NumFrm);
-			#endif
 
    i_nse=ptr->InBegFrm+ptr->NumFrm;
    for(i_nsb=ptr->InBegFrm; i_nsb<i_nse; ++*iv,++i_nsb)
 			{
     Colt[*iv]=(int16_t)frm[i_nsb]->start_pos;
-				#ifdef alDebug
-     if(det4)  ConsMess(" #term=%d",NumCol+1-Colt[*iv]);
-				#endif
 			}
 		}
   else
 	 {
 	  Colt[*iv]=ptr->InBegFrm;  ++*iv;
-			#ifdef alDebug
-	   if(det11) ConsMess(" #term=%d",NumCol+1-ptr->InBegFrm);
-			#endif
 		}
 }
 
@@ -2606,10 +2361,6 @@ void Get_all_term_fragms( KNOTT* ptr,int16_t* Colt,int16_t* iv,int16_t NumCol,FR
 				     kp4=CalcNumDau(ptr4)-1;
 						   if(kp4 < 0)            //Терм. col
 								 	Get_all_term_fragms1( ptr4, Colt, iv, NumCol,frm);
-										#ifdef alDebug
-            else
-          	 if(det11)  ConsMess("   Ошибка !!!   ");
-									#endif
 
 								}
 							}
@@ -2679,61 +2430,3 @@ void MyUnionRect(SRECT *s1,SRECT *s2,SRECT *u)
 }
 
 
-#ifdef alDebug
-void clear(void)  {;}
-void pause_internal(void)  {;}
-
-void image_frm(FRAME *f,int col,int line_style,int fill)
-{
-	RECT f1;
-	f1.left=f->left;
-  f1.right=f->right;
-	f1.top=f->up;
-	f1.bottom=f->down;
-	image_rect(&f1,col,line_style,fill);
-}
-
-void image_bnd(BOUND *f,int col,int line_style,int fill){}
-
-void image_frame(FRAME **frm,int k,int col,int line_style,int fill)
-{
-	int i;
-  do0(i,0,k)
-		image_frm(frm[i],col,line_style,fill);
-}
-
-void bounds_frm(int ii,FRAME **frm,int nx){}
-
-void BoundsRect(int ii,RECT *frm,int nx){}
-
-void image_rect(RECT *f,int col,int line_style,int fill)
-{
-	CONS_MESS1(" left=%d,  right=%d,  up=%d,  down=%d",f->left,f->right,f->top,f->bottom);
-	if( pTheGeomStep == pTheGeomStep1 )
-	{
-		pFragRectColor->push_back(Graphic1Color);
-		if(Graphic1Color==0)
-		{
-			f->left=MAX(0,f->left-12);
-			f->top=MAX(0,f->top-12);
-	        f->right+=12;f->bottom+=12;
-		}
-		if(Graphic1Color==1)
-		{
-			f->left=MAX(0,f->left-8);
-			f->top=MAX(0,f->top-8);
-	        f->right+=8;f->bottom+=8;
-		}
-		if(Graphic1Color==2)
-		{
-			f->left=MAX(0,f->left-4);
-			f->top=MAX(0,f->top-4);
-	        f->right+=4;f->bottom+=4;
-		}
-	}
-	tagRECT rct;
-	SetRect(&rct,f->left,f->top,f->right,f->bottom);
-	pTheGeomStep->push_back(rct);
-}
-
-#endif

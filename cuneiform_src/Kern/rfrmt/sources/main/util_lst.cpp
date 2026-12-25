@@ -69,9 +69,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif
 
 
-#ifdef alDebug
- extern short FlagGraphic1,Graphic1Color;
-#endif
 
 /*=========*/
 KNOT *inc_lst(KNOT **beg,KNOT **beg_free)
@@ -319,17 +316,11 @@ KNOTT *NextKnot(KNOTT *Curr,STACK *St)
   if(Curr->down)        //Есть дочерние узлы, идем вниз
    {
 		if(Next) PushStack(Next,St);
-#ifdef alDebug
-    if(FlagGraphic1)  ++Graphic1Color;
-#endif
 		return Curr->down;
 	 }
   else                  //Если есть правый сосед, идем к нему, иначе выбираем из стека
 	 {
 		if(!Next)  {Next=PopStack(St);
-#ifdef alDebug
-		if(FlagGraphic1)  --Graphic1Color;
-#endif
 		}
 		return (Next);
    }

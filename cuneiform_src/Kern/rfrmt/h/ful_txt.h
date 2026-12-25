@@ -130,9 +130,6 @@ TITLE_ZN { uchar Z_Code; // identification code header (= 0)
            SRECT Z_RealRect;// Real frame
            uchar Z_Num_Alt;// # of alternatives
            uchar Z_NumComp;
-           #ifdef CMP
-            COOR_COMP CoorComp;// Address components (component)
-           #endif
          };
 ALT_ZN { uchar a_Code; //Код символа
          uchar a_Base; //Номер базы
@@ -166,9 +163,7 @@ TITLE_WORD { uchar Z_Code; //Опознавательный код заголо�
              int PosFirstCorr;//позиция первой правки типа Ins,Del
              ALT_SPELL *AltSpell;//Подсказки
              uint16_t W_Attr; //Атрибуты слова
-             #ifndef ID4
               uchar Dummy[DELTA_TITLE];
-             #endif
            };
 
 S_GEN {
@@ -184,9 +179,7 @@ TITLE_STR {
 			SRECT    S_Real_Rect;  //Координаты строки
             uint16_t     S_Attr;       //Атрибуты строки
 			uint32_t   S_Flags;      //NEGA_STR vmk 10-06-2001
-            #ifndef ID4
 				uchar Dummy[DELTA_TITLE];
-            #endif
           };
 RECOG_MODES
 {
@@ -413,11 +406,9 @@ void MyUnionRect(SRECT *s1,SRECT *s2,SRECT *u);
 // (was #pragma pack(1))
 //#ifdef FUL
 
-#ifndef V_LOCK
   //#define PASCAL
   //#define FAR
   //#include "vocab.h"
-#endif
 
 //#endif
 // (was #pragma pack(2), left active for every later declaration)
