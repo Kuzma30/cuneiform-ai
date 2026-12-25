@@ -133,6 +133,7 @@ Bool16 FlagMixedText;
 puchar ED_file_start = NULL;
 puchar ED_file_end = NULL;
 puchar ED_out_end = NULL;
+puchar ED_out_bound = NULL;	// end of the ED output buffer
 puchar svbox_pool = NULL;
 int16_t CheckOpenBinType = (int16_t) (O_RDONLY | O_BINARY);
 int16_t CheckOpenTxtType = (int16_t) (O_RDONLY | O_TEXT);
@@ -161,7 +162,7 @@ static int16_t file_handle[16] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
 static int16_t file_stream[16] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 		0 };
 static int16_t stream_op[10] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-static char *lang_suff[] = { "", "grm", "frn", "rus", "swe", "spa", "ita",
+static const char * const lang_suff[] = { "", "grm", "frn", "rus", "swe", "spa", "ita",
 		"r&e", "ukr", "ser", "cro", "pol", "dan", "por", "dut", "dig", "uzb",
 		"kaz", "kaz", // 04.09.2000 E.P.
 		"cze", "rom", "hun", "bul", // 04.09.2000 E.P. LANG_CZECH и т.д.
@@ -404,6 +405,8 @@ int32_t TE_file_length(int16_t fn) {
 
 void ed_out_write(puchar p, uint16_t size) {
 	if (ED_out_end) {
+		if (ED_out_bound && ED_out_end + size > ED_out_bound)
+			ErrorExit(RLING_ERROR_MEMORY_FAULT);	// (was an unchecked overrun)
 		memcpy(ED_out_end, p, size);
 	}
 

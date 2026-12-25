@@ -65,6 +65,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #pragma once
 #endif // _MSC_VER > 1000
 
+#include <vector>
 #include "globus.h"
 #include "cstr.h"
 #include "recdefs.h"
@@ -149,7 +150,10 @@ public:
 	Bool32 AddWord(CSTR_rast b, CSTR_rast e, puchar pLanguage);
 	Bool32 MakeWord(CSTR_rast b, CSTR_rast e,puchar Language);
 	void   Init();
+	uint32_t GetEdOutPoolCapacity(void) { return CRL_ED_BUFFER_SIZE; };
 	CRLEd();
+	CRLEd(const CRLEd &) = delete;
+	CRLEd & operator=(const CRLEd &) = delete;
 	virtual ~CRLEd();
 
 protected:
@@ -157,8 +161,8 @@ protected:
 	Rect16 mEdRect[CRL_ED_RECT_ARRAY_SIZE];
 	RecVersions mEdVers[CRL_ED_VERS_ARRAY_SIZE];
 	int32_t miEdNVers;
-	Handle mhEdOutBuffer;
-	Handle mhEdBuffer;
+	std::vector<uchar> mEdOutStorage;	// CRL_ED_BUFFER_SIZE each
+	std::vector<uchar> mEdStorage;
 	puchar mpEdFileBound;
 	puchar mpEdFileEnd;
 	puchar mpEdOutBuffer;

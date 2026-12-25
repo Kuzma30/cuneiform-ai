@@ -66,8 +66,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 CRLEd::CRLEd()
 {
-	mpEdBuffer = (puchar)RLINGLock(mhEdBuffer = RLINGAlloc(CRL_ED_BUFFER_SIZE));
-	mpEdOutBuffer = (puchar)RLINGLock(mhEdOutBuffer = RLINGAlloc(CRL_ED_BUFFER_SIZE));
+	mEdStorage.resize(CRL_ED_BUFFER_SIZE);
+	mEdOutStorage.resize(CRL_ED_BUFFER_SIZE);
+	mpEdBuffer = mEdStorage.data();
+	mpEdOutBuffer = mEdOutStorage.data();
+	mpEdFileEnd = mpEdBuffer;
+	mpEdFileBound = mpEdBuffer + CRL_ED_BUFFER_SIZE;
+	miEdNVers = 0;
 	memcpy(mHalfSpaces,"\x1e\x1f",3);
 	memset(&mSdd, 0, sizeof(mSdd));
 	memset(&mFdd, 0, sizeof(mFdd));
@@ -77,8 +82,6 @@ CRLEd::CRLEd()
 
 CRLEd::~CRLEd()
 {
-	RLINGFree(mhEdBuffer);
-	RLINGFree(mhEdOutBuffer);
 }
 
 void CRLEd::Init()

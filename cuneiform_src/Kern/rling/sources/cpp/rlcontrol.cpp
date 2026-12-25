@@ -92,6 +92,7 @@ typedef void(*pExitByCatchFunc)(int32_t);
 	extern    puchar    ED_file_start;
 	extern    puchar    ED_file_end;
 	extern    puchar    ED_out_end;
+	extern    puchar    ED_out_bound;
 	extern    int16_t     CheckOpenBinType;
 	extern    int16_t     CheckOpenTxtType;
 	extern    int16_t     CheckOpenSubType;
@@ -111,17 +112,7 @@ CRLControl::CRLControl()
 {
 	m_Language          = -1;
 	m_SecLanguage       = -1;
-	m_TablePool         = NULL;
-	m_SecTablePool      = NULL;
-	m_LastEDPool        = NULL;
-	m_LastEDPoolSize    = 0;
-	m_hLastEDOutPool    = NULL;
-	m_LastEDOutPool     = NULL;
-	m_LastEDOutPoolSize = 0;
-	m_hLastEDWorkPool   = NULL;
-	m_LastEDWorkPool    = NULL;
-
-	AllocEDBuffer();
+	m_EDWorkPool.resize(RLING_ED_BUFFER_SIZE);
 
 	SetErrorExit(ExitByCatch);
 }
@@ -130,8 +121,6 @@ CRLControl::CRLControl()
 CRLControl::~CRLControl()
 {
 	UnLoadDictonary();
-	FreeEDBuffer();
-	FreeEDBuffer();
 }
 ///////////////////////////////////////////////////////////////////////////////////
 //
@@ -223,8 +212,8 @@ Bool32 CRLControl::LoadDictonary(uint32_t wLang, char* pDictPath)
 
 	if ( svbox_pool == NULL )
 	{
-		m_TablePool = RLINGAlloc(SizeTables);
-		svbox_pool  = (puchar)RLINGLock(m_TablePool);
+		m_TablePool.assign(SizeTables, 0);
+		svbox_pool  = m_TablePool.data();
 	}
 	else
 	{
@@ -272,13 +261,8 @@ Bool32 CRLControl::UnLoadDictonary()
 	if ( m_SecLanguage != -1 )
 		UnLoadSecDictonary();
 
-	if ( m_TablePool )
-	{
-		RLINGUnlock(m_TablePool);
-		RLINGFree(m_TablePool);
-	}
-
-	m_TablePool = NULL;
+	m_TablePool.clear();
+	m_TablePool.shrink_to_fit();
 	svbox_pool = NULL;
 
 	return TRUE;
@@ -338,7 +322,7 @@ Bool32 CRLControl::CheckWord(char* cWord, int32_t * pOutCheck)
 	return bRet;
 }
 //////////////////////////////////////////////////////////////////////////////////
-Bool32 CRLControl::CheckED(void *pEDPool, void * pEDOutPool, uint32_t wEDPoolSize, uint32_t * pwEDOutPoolSize, int32_t * pOut)
+Bool32 CRLControl::CheckED(void *pEDPool, void * pEDOutPool, uint32_t wEDPoolSize, uint32_t * pwEDOutPoolSize, int32_t * pOut, uint32_t wEDOutCapacity)
 {
 	Bool32     bRet = FALSE;
 	uint32_t     wHexSize = RLING_ED_BUFFER_SIZE / RLING_ED_DECREATOR;
@@ -354,11 +338,7 @@ Bool32 CRLControl::CheckED(void *pEDPool, void * pEDOutPool, uint32_t wEDPoolSiz
 	m_LastEDPool = (puchar)pEDPool;
 	m_LastEDPoolSize = wEDPoolSize;
 
-	if ( !AllocEDBuffer() )
-	{
-		SetReturnCode_rling(IDS_RLING_ERR_NO_MEMORY);
-		return FALSE;
-	}
+	m_EDOutPool.assign((size_t)m_LastEDPoolSize * 4, 0);
 
  	if ( m_Language < 0 )
 	{
@@ -370,7 +350,8 @@ Bool32 CRLControl::CheckED(void *pEDPool, void * pEDOutPool, uint32_t wEDPoolSiz
 		////////////////////////////////////////////////////////////////
 		ED_file_start = m_LastEDPool;
 		ED_file_end   = m_LastEDPool + m_LastEDPoolSize;
-		ED_out_end    = m_LastEDOutPool;
+		ED_out_end    = m_EDOutPool.data();
+		ED_out_bound  = m_EDOutPool.data() + m_EDOutPool.size();
 		////////////////////////////////////////////////////////////////
 #ifdef RLING_DUMP
 
@@ -387,10 +368,18 @@ Bool32 CRLControl::CheckED(void *pEDPool, void * pEDOutPool, uint32_t wEDPoolSiz
 		try
 		{
 			*pwEDOutPoolSize = 0;
-			m_LastCheck = spelling((puchar)m_LastEDWorkPool, wHexSize/*m_LastEDWorkPoolSize*/);
-			m_LastEDOutPoolSize = ED_out_end - m_LastEDOutPool;
-			*pwEDOutPoolSize = m_LastEDOutPoolSize;
-			memcpy(pEDOutPool, m_LastEDOutPool, m_LastEDOutPoolSize);
+			m_LastCheck = spelling(m_EDWorkPool.data(), wHexSize);
+			m_LastEDOutPoolSize = ED_out_end - m_EDOutPool.data();
+			if ( m_LastEDOutPoolSize > wEDOutCapacity )
+			{
+				SetReturnCode_rling(IDS_RLING_ERR_NO_MEMORY);
+				bRet = FALSE;
+			}
+			else
+			{
+				*pwEDOutPoolSize = m_LastEDOutPoolSize;
+				memcpy(pEDOutPool, m_EDOutPool.data(), m_LastEDOutPoolSize);
+			}
 		}
 		/////////////////////////////////////////////////////////////////
 		catch( int32_t PumaExceptCode )
@@ -401,7 +390,10 @@ Bool32 CRLControl::CheckED(void *pEDPool, void * pEDOutPool, uint32_t wEDPoolSiz
 		/////////////////////////////////////////////////////////////////////
 	}
 	*pOut = m_LastCheck;
-	FreeEDBuffer();
+	ED_out_end = ED_out_bound = NULL;
+	m_EDOutPool.clear();
+	m_EDOutPool.shrink_to_fit();
+	m_LastEDOutPoolSize = 0;
 	return bRet;
 }
 //////////////////////////////////////////////////////////////////////////////////
@@ -437,72 +429,6 @@ Bool32 CRLControl::CheckFile(char* pFile, int32_t * pCheck)
 void CRLControl::ExitByCatch(int32_t ExitCode)
 {
 	throw ExitCode;
-}
-
-Bool32 CRLControl::AllocEDBuffer()
-{
-	Bool32 bRet = TRUE;
-
-	if ( m_LastEDPoolSize != 0 )
-	{
-		if ( m_hLastEDWorkPool != NULL )
-		{
-			if ( m_hLastEDOutPool != NULL )
-				FreeEDBuffer();
-
-			m_hLastEDOutPool = RLINGAlloc(m_LastEDPoolSize * 4);
-
-			if ( m_hLastEDOutPool == NULL )
-			{
-				bRet =  FALSE;
-			}
-			else
-			{
-				m_LastEDOutPool  = (puchar)RLINGLock(m_hLastEDOutPool);
-			}
-		}
-		else
-			bRet = FALSE;
-	}
-	else
-	{
-		if ( m_hLastEDOutPool == NULL )
-		{
-			m_hLastEDWorkPool = RLINGAlloc(m_LastEDWorkPoolSize = RLING_ED_BUFFER_SIZE);
-
-			if ( m_hLastEDWorkPool == NULL )
-			{
-				FreeEDBuffer();
-				bRet = FALSE;
-			}
-			else
-			{
-				m_LastEDWorkPool = (puchar)RLINGLock(m_hLastEDWorkPool);
-			}
-		}
-		else
-			bRet = FALSE;
-	}
-
-	return bRet;
-}
-
-void CRLControl::FreeEDBuffer()
-{
-	if ( m_hLastEDOutPool != NULL )
-	{
-		RLINGFree(m_hLastEDOutPool);
-		m_hLastEDOutPool = m_LastEDOutPool = NULL;
-		m_LastEDOutPoolSize = 0;
-	}
-	else
-	{
-		if ( m_hLastEDWorkPool != NULL)
-		{
-			RLINGFree(m_hLastEDWorkPool);
-			m_hLastEDWorkPool = m_LastEDWorkPool = NULL;
-		}
-	}
 }
 
 Bool32 CRLControl::CheckSecED(void *pEDPool, void *pEDOutPool, uint32_t wEDPoolSize, uint32_t * pwEDOutPoolSize, int32_t * pOut)
@@ -616,7 +542,7 @@ Bool32 CRLControl::CorrectWord(CSTR_rast Beg, CSTR_rast End, uint32_t * pLanguag
 
 	if ( mcEderator.MakeWord(Beg, End, (puchar)pLanguage) )
 	{
-		if ( CheckED(mcEderator.GetEdPool(), mcEderator.GetEdOutPool(), mcEderator.GetEdPoolSize(), &wSizeOut, &iOut) )
+		if ( CheckED(mcEderator.GetEdPool(), mcEderator.GetEdOutPool(), mcEderator.GetEdPoolSize(), &wSizeOut, &iOut, mcEderator.GetEdOutPoolCapacity()) )
 		{
 			bRet = mcEderator.ExcludeToVers(wSizeOut, CorrWord);
 		}
@@ -649,7 +575,7 @@ Bool32 CRLControl::CorrectHypWord(CSTR_rast BegF, CSTR_rast EndF, uint32_t * pLa
 		// Это уже делается в CheckED
 		//PumaMemoryToFileDumper Dmp(mcEderator.GetEdPool(), mcEderator.GetEdPoolSize(), "RLingMakeHypWord.ed");
 
-		if ( CheckED(mcEderator.GetEdPool(), mcEderator.GetEdOutPool(), mcEderator.GetEdPoolSize(), &wSizeOut, &iOut) )
+		if ( CheckED(mcEderator.GetEdPool(), mcEderator.GetEdOutPool(), mcEderator.GetEdPoolSize(), &wSizeOut, &iOut, mcEderator.GetEdOutPoolCapacity()) )
 		{
 			bRet = mcEderator.ExcludeToVers(wSizeOut, CorrWord);
 		}

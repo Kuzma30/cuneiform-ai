@@ -64,6 +64,7 @@
 #if _MSC_VER > 1000
 #pragma once
 #endif // _MSC_VER > 1000
+#include <vector>
 #include "globus.h"
 #include "crlmemory.h"
 #include "crled.h"	// Added by ClassView
@@ -92,8 +93,10 @@ public:
 	Bool32 LoadUserDictonary(char* pUserDictonaryList, char* pPoint);
 	Bool32 CheckSecED(void *pEDPool, void * pEDOutPool, uint32_t wEDPoolSize,
 			uint32_t * pwEDOutPoolSize, int32_t * pOut);
+	// wEDOutCapacity: size of pEDOutPool (the public API does not know it)
 	Bool32 CheckED(void * pEDPool, void * pEDOutPool, uint32_t wEDPoolsize,
-			uint32_t * pwEDOutPoolSize, int32_t * pOut);
+			uint32_t * pwEDOutPoolSize, int32_t * pOut,
+			uint32_t wEDOutCapacity = UINT32_MAX);
 	Bool32 CheckSecWord(char* cWord, int32_t * pOutCheck);
 	Bool32 UnLoadSecDictonary(void);
 	Bool32 LoadSecDictonary(uint32_t wLang, char* pDictPath);
@@ -105,30 +108,26 @@ public:
 	int32_t IsDictonaryAvailable(uint32_t wLang, char* pDictPath);
 
 	CRLControl();
+	CRLControl(const CRLControl &) = delete;
+	CRLControl & operator=(const CRLControl &) = delete;
 	virtual ~CRLControl();
 
 protected:
-	Bool32 AllocEDBuffer(void);
 	Bool32 CheckEDFile(char* pEDFile);
-	void FreeEDBuffer(void);
 	void SetCodeWhenExit(int32_t Code);
 
 protected:
 	CRLEd mcEderator;
-	Handle m_hLastEDOutPool;
-	Handle m_hLastEDWorkPool;
-	puchar m_LastEDOutPool;
-	puchar m_LastEDWorkPool;
-	uint32_t m_LastEDPoolSize;
-	uint32_t m_LastEDOutPoolSize;
-	uint32_t m_LastEDWorkPoolSize;
-	puchar m_LastEDPool;
+	std::vector<uchar> m_EDWorkPool;	// spelling() work area, RLING_ED_BUFFER_SIZE
+	std::vector<uchar> m_EDOutPool;	// ED written by CheckED, 4 x its input
+	std::vector<uchar> m_TablePool;	// dictionary tables (svbox_pool), SizeTables
+	uint32_t m_LastEDPoolSize = 0;
+	uint32_t m_LastEDOutPoolSize = 0;
+	puchar m_LastEDPool = nullptr;
 	//char   m_SecLastWord[RLING_MAX_WORD_LENGHT + 4];
 	//int32_t   m_SecLastCheck;
 	//char   m_SecLastDictonaryPath[512];
-	Handle m_SecTablePool;
 	int32_t m_SecLanguage;
-	Handle m_TablePool;
 	char m_LastDictonaryPath[512];
 	int32_t m_Language;
 	int32_t m_LastCheck;
