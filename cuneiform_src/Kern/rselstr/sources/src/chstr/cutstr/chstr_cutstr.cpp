@@ -58,6 +58,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rselstr.h"
 #include <assert.h>
 #include "compat_defs.h"
+#include "strparams.h"
 
 
 
@@ -78,7 +79,7 @@ int IfStr(Rect16* pN,int nN,Bool vertical)
 			let_h=pN[i].bottom-pN[i].top+1;
 			let_w=pN[i].right-pN[i].left+1;
 		}
-		if(let_h>inf_let_h&&let_w>inf_let_h/3)
+		if(let_h>str_par.inf_let_h&&let_w>str_par.inf_let_h/3)
 			count++;
 		if(count>=1)
 			return 1;
@@ -114,16 +115,16 @@ CCOM_handle GetStrCCOM(CPAGE_page hCPage,uchar* ImageName,Rect16 Rc,Bool neg,Boo
  ExcControl Control;
  if( vertical )
  {
-	  min_h=min_let_w;
-	  min_w=min_let_h;
+	  min_h=str_par.min_let_w;
+	  min_w=str_par.min_let_h;
 	  max_w=Rc.right-Rc.left+1;
 	  max_h=max_w*2;
 
  }
  else
  {
-      min_h=min_let_h;
-	  min_w=min_let_w;
+      min_h=str_par.min_let_h;
+	  min_w=str_par.min_let_w;
 	  max_h=Rc.bottom-Rc.top+1;
 	  max_w=max_h*2;
  }
@@ -242,21 +243,21 @@ void ToHorizont(Rect16* pRc,uchar* Raster,uchar* pmasp)
 
 RSELSTR_FUNC(Bool32) RSELSTR_CutStr(Rect16** ppRc,int& nRc,int& len_mas,uchar* pmasp,int DPIX,int DPIY,int str_w)
 {
- inf_str_h=15;
+ str_par.inf_str_h=15;
  if(str_w<=0)
-	 inf_str_w=8;
+	 str_par.inf_str_w=8;
  else
-	 inf_str_w=str_w;
- inf_let_h=10;
- min_let_w=2;
- min_let_h=2;
- inf_betw_str_h=10;
- inf_str_h=inf_str_h*((int)(DPIY)+1)/300;
- inf_str_w=inf_str_w*((int)(DPIY)+1)/300;
- inf_let_h=inf_let_h*((int)(DPIY)+1)/300;
- inf_betw_str_h=inf_betw_str_h*((int)(DPIY)+1)/300;
- min_let_w=min_let_w*((int)(DPIY)+1)/300;
- min_let_h=min_let_h*((int)(DPIY)+1)/300;
+	 str_par.inf_str_w=str_w;
+ str_par.inf_let_h=10;
+ str_par.min_let_w=2;
+ str_par.min_let_h=2;
+ str_par.inf_betw_str_h=10;
+ str_par.inf_str_h=str_par.inf_str_h*((int)(DPIY)+1)/300;
+ str_par.inf_str_w=str_par.inf_str_w*((int)(DPIY)+1)/300;
+ str_par.inf_let_h=str_par.inf_let_h*((int)(DPIY)+1)/300;
+ str_par.inf_betw_str_h=str_par.inf_betw_str_h*((int)(DPIY)+1)/300;
+ str_par.min_let_w=str_par.min_let_w*((int)(DPIY)+1)/300;
+ str_par.min_let_h=str_par.min_let_h*((int)(DPIY)+1)/300;
 
 
  if(nRc<=0) return FALSE;
@@ -299,8 +300,8 @@ RSELSTR_FUNC(Bool32) RSELSTR_CutStr(Rect16** ppRc,int& nRc,int& len_mas,uchar* p
    count_black=0;
    leftbyte=0;
    rightbyte=bytewide-1;
-   if(pRc[i].bottom-top>=inf_let_h)
-	   W=GetStrW(pmasp,inf_let_h,top-oldoldtop,h,w,leftbyte,rightbyte);
+   if(pRc[i].bottom-top>=str_par.inf_let_h)
+	   W=GetStrW(pmasp,str_par.inf_let_h,top-oldoldtop,h,w,leftbyte,rightbyte);
    else
 	   W=w;
    if(W==w) rightbyte--;
@@ -328,7 +329,7 @@ RSELSTR_FUNC(Bool32) RSELSTR_CutStr(Rect16** ppRc,int& nRc,int& len_mas,uchar* p
    proc=((double)(W-count_black))/((double)(W));
    if(white==TRUE)
    {
-	 if(proc<=cut_str)
+	 if(proc<=str_par.cut_str)
 	 {
 	    		 if(nRc==1&&!str)
 	    		    up=top;
@@ -352,7 +353,7 @@ RSELSTR_FUNC(Bool32) RSELSTR_CutStr(Rect16** ppRc,int& nRc,int& len_mas,uchar* p
    }
    else
    {
-	 if(proc>=cut_white)
+	 if(proc>=str_par.cut_white)
 	 {
 		white=TRUE;
         oldtop=top;
@@ -364,12 +365,12 @@ RSELSTR_FUNC(Bool32) RSELSTR_CutStr(Rect16** ppRc,int& nRc,int& len_mas,uchar* p
   }
  }
 
- if(pRc[nRc-1].top<up-inf_let_h)
-	 pRc[nRc-1].top=up-inf_let_h;
+ if(pRc[nRc-1].top<up-str_par.inf_let_h)
+	 pRc[nRc-1].top=up-str_par.inf_let_h;
 
  for(i=nRc-1;i>=0;i--)
  {
-	 if(pRc[i].bottom-pRc[i].top+1<inf_str_h)
+	 if(pRc[i].bottom-pRc[i].top+1<str_par.inf_str_h)
 		 StrMoveMas(pRc,nRc,i);
  }
  return TRUE;
@@ -392,7 +393,7 @@ int GetStrW(uchar* pmasp,int spusk,int from,int h,int w,int& leftbyte,int& right
  rightbyte=bytewide-1;
 
 
- while(w-(leftbyte<<3)>=inf_str_w)
+ while(w-(leftbyte<<3)>=str_par.inf_str_w)
  {
   count_black=0;
   for(j=from;j<from+real_spusk;j++)
@@ -404,7 +405,7 @@ int GetStrW(uchar* pmasp,int spusk,int from,int h,int w,int& leftbyte,int& right
 	   if( (bytep&32)==0 ) count_black++;
 	   if( (bytep&16)==0 ) count_black++;
   }
-  if((double)(count_black)/(double)(real_spusk<<2)>=inf_let_black)
+  if((double)(count_black)/(double)(real_spusk<<2)>=str_par.inf_let_black)
 	  break;
 
   for(j=from;j<from+real_spusk;j++)
@@ -417,12 +418,12 @@ int GetStrW(uchar* pmasp,int spusk,int from,int h,int w,int& leftbyte,int& right
 	   if( (bytep&1)==0 ) count_black++;
 
   }
-  if((double)(count_black)/(double)(real_spusk<<2)>=inf_let_black)
+  if((double)(count_black)/(double)(real_spusk<<2)>=str_par.inf_let_black)
 	  break;
   leftbyte++;
  }
 
- if(w-leftbyte*8<inf_str_w)
+ if(w-leftbyte*8<str_par.inf_str_w)
  {
 	leftbyte=0;
 	rightbyte=bytewide-1;
@@ -436,11 +437,11 @@ int GetStrW(uchar* pmasp,int spusk,int from,int h,int w,int& leftbyte,int& right
    for(k=128;k>=rect;k=k>>1)
 	   if( (bytep&k)==0 ) count_black++;
  }
- if((double)(count_black)/(double)((8-(bytewide*8-w))*real_spusk)>=inf_let_black)
+ if((double)(count_black)/(double)((8-(bytewide*8-w))*real_spusk)>=str_par.inf_let_black)
    return w-leftbyte*8;
 
  rightbyte--;
- while(((rightbyte-leftbyte+1)<<3)>=inf_str_w)
+ while(((rightbyte-leftbyte+1)<<3)>=str_par.inf_str_w)
  {
   count_black=0;
   for(j=from;j<from+real_spusk;j++)
@@ -452,7 +453,7 @@ int GetStrW(uchar* pmasp,int spusk,int from,int h,int w,int& leftbyte,int& right
 	   if( (bytep&32)==0 ) count_black++;
 	   if( (bytep&16)==0 ) count_black++;
   }
-  if((double)(count_black)/(double)(real_spusk<<2)>=inf_let_black)
+  if((double)(count_black)/(double)(real_spusk<<2)>=str_par.inf_let_black)
 	  break;
 
 
@@ -466,12 +467,12 @@ int GetStrW(uchar* pmasp,int spusk,int from,int h,int w,int& leftbyte,int& right
 	   if( (bytep&1)==0 ) count_black++;
 
   }
-  if((double)(count_black)/(double)(real_spusk<<2)>=inf_let_black)
+  if((double)(count_black)/(double)(real_spusk<<2)>=str_par.inf_let_black)
 	  break;
   rightbyte--;
  }
 
- if((rightbyte-leftbyte+1)*8<inf_str_w)
+ if((rightbyte-leftbyte+1)*8<str_par.inf_str_w)
  {
 	leftbyte=0;
 	rightbyte=bytewide-1;

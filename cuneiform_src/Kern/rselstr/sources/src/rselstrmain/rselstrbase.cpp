@@ -63,6 +63,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "lhstr.h"
 
 #include "compat_defs.h"
+#include "strparams.h"
 
 //////////////////////////////////////////////////////////////////GLOBAL VARIABLES
 static uint16_t gwHeightRC = 0;
@@ -75,12 +76,7 @@ static uint32_t gwRC = 0;
 
 std::unique_ptr<CLhstr> list;
 std::unique_ptr<CLPrepHstr> prelist;
-Handle MainWindowD;
-double cut_white=.90;
-double cut_str=.85;
-double inf_let_black=.2;
-int inf_str_h=15;
-int inf_str_w=8;
+StrParams str_par;
 
 /////////////////////////////////////////
 

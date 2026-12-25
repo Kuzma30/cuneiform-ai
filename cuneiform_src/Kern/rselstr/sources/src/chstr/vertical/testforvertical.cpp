@@ -61,6 +61,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rneg.h"
 #include <memory>
 #include <vector>
+#include "strparams.h"
 
 
 extern int32_t my_top;
@@ -68,10 +69,6 @@ extern int32_t my_left;
 extern int32_t my_right;
 extern int32_t my_bottom;
 
-extern int inf_let_h;
-extern int min_let_w;
-extern int min_let_h;
-extern int inf_betw_str_h;
 
 
 
@@ -264,7 +261,7 @@ int GetMinCol(CCOM_comp** pC,int nN,Bool vert)
  {
   for(int i=nN-1;i>=0;i--)
   {
-	 if(pC[i]->upper<min&&pC[i]->w>=min_let_h&&pC[i]->h>=min_let_w)
+	 if(pC[i]->upper<min&&pC[i]->w>=str_par.min_let_h&&pC[i]->h>=str_par.min_let_w)
 		 min=pC[i]->upper;
   }
   return min;
@@ -273,7 +270,7 @@ int GetMinCol(CCOM_comp** pC,int nN,Bool vert)
  {
   for(int i=nN-1;i>=0;i--)
   {
-	 if(pC[i]->upper+pC[i]->h-1>max&&pC[i]->w>=min_let_h&&pC[i]->h>=min_let_w)
+	 if(pC[i]->upper+pC[i]->h-1>max&&pC[i]->w>=str_par.min_let_h&&pC[i]->h>=str_par.min_let_w)
 		 max=pC[i]->upper+pC[i]->h-1;
   }
   return max;

@@ -73,10 +73,6 @@
 /*----------------------------------------------------------------------------*/
 
 //Настройки
-extern int inf_str_h;
-extern int inf_str_w;
-extern double cut_white;
-extern double cut_str;
 
 /*----------------------------------------------------------------------------*/
 //Параметры
@@ -84,7 +80,6 @@ extern double cut_str;
 
 extern std::unique_ptr<CLhstr> list;
 extern std::unique_ptr<CLPrepHstr> prelist;
-extern Handle MainWindowD;
 extern Handle StrD;
 extern Handle Root;
 

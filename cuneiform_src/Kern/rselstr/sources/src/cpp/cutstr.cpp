@@ -74,8 +74,6 @@
 # define ROOTS_QUANTUM			1024
 #define k_cut 1.8
 
-extern int inf_let_h;
-extern Handle MainWindowD;
 extern int medium_h;
 
 

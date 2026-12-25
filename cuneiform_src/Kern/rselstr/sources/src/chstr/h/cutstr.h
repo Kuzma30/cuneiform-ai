@@ -70,23 +70,13 @@
 
 //Настройки
 
-extern int inf_str_h;
-extern int inf_let_h;
-extern int inf_str_w;
-extern int min_let_w;
-extern int min_let_h;
-extern int inf_betw_str_h;
-extern double cut_white;
-extern double cut_str;
 
 /*----------------------------------------------------------------------------*/
 //Параметры
 
-extern double inf_let_black;
 extern std::unique_ptr<CLhstr> list;
 extern Handle StrD;
 extern Handle CutStrV;
-extern Handle MainWindowD;
 extern Handle StrPix;
 extern Handle CutStrDel;
 

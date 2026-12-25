@@ -68,12 +68,10 @@
 
 extern int inf_let_w;
 
-extern Handle MainWindowD;
 extern FILE* f_old_cut_comp;
 extern FILE* f_temp_cut_comp;
 extern FILE* f_temp_cut;
 extern FILE* f_old_cut;
-extern int inf_let_h;
 extern int inf_dust_h;
 
 void CleanRaster(RecRaster* rast, Rect16* rect, int scale);

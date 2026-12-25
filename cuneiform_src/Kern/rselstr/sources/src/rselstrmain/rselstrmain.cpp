@@ -103,7 +103,6 @@ struct PL
 /////////////////////////////////
 
 extern uint16_t run_options;
-extern Handle MainWindowD;
 extern Handle hStrPointedD;
 extern Handle hDrawComp;
 
@@ -127,10 +126,6 @@ void PointedProc(void);
 
 RSELSTR_FUNC(Bool32) RSELSTR_ExtractTextStrings(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 {
- MainWindowD=NULL;
- MainWindowD=NULL;
- if(!MainWindowD)
-    MainWindowD=NULL;
 
  PAGEINFO info={0};
 

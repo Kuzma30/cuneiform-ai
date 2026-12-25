@@ -67,7 +67,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 //Настройки
 
-extern int inf_betw_str_h;
 /*----------------------------------------------------------------------------*/
 //Параметры
 

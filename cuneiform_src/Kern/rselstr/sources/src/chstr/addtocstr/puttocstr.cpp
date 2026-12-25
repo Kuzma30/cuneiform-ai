@@ -61,16 +61,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rselstr.h"
 
 #include "compat_defs.h"
+#include "strparams.h"
 
 /*----------------------------------------------------------------------------*/
 
 //Настройки
 
 
-int inf_let_h=10;
-int min_let_w=2;
-int min_let_h=2;
-int inf_betw_str_h=10;
 
 int32_t my_top;
 int32_t my_left;
@@ -101,17 +98,13 @@ Bool32 GetObjects (CCOM_handle hCCOM,CPAGE_page hCPage)
  int* hi=NULL;
  uchar* flmovey=NULL;
 
- MainWindowD=NULL;
- MainWindowD=NULL;
- if(!MainWindowD)
-    MainWindowD=NULL;
 
- inf_str_h=15;
- inf_str_w=8;
- inf_let_h=10;
- min_let_w=2;
- min_let_h=2;
- inf_betw_str_h=10;
+ str_par.inf_str_h=15;
+ str_par.inf_str_w=8;
+ str_par.inf_let_h=10;
+ str_par.min_let_w=2;
+ str_par.min_let_h=2;
+ str_par.inf_betw_str_h=10;
  const int neg_w=30;
 
  PAGEINFO info = {0};
@@ -125,12 +118,12 @@ Bool32 GetObjects (CCOM_handle hCCOM,CPAGE_page hCPage)
 // uchar RotateImageName[CPAGE_MAXNAME];
 
 
- inf_str_h=inf_str_h*((int)(DPIY)+1)/300;
- inf_str_w=inf_str_w*((int)(DPIY)+1)/300;
- inf_let_h=inf_let_h*((int)(DPIY)+1)/300;
- inf_betw_str_h=inf_betw_str_h*((int)(DPIY)+1)/300;
- min_let_w=min_let_w*((int)(DPIY)+1)/300;
- min_let_h=min_let_h*((int)(DPIY)+1)/300;
+ str_par.inf_str_h=str_par.inf_str_h*((int)(DPIY)+1)/300;
+ str_par.inf_str_w=str_par.inf_str_w*((int)(DPIY)+1)/300;
+ str_par.inf_let_h=str_par.inf_let_h*((int)(DPIY)+1)/300;
+ str_par.inf_betw_str_h=str_par.inf_betw_str_h*((int)(DPIY)+1)/300;
+ str_par.min_let_w=str_par.min_let_w*((int)(DPIY)+1)/300;
+ str_par.min_let_h=str_par.min_let_h*((int)(DPIY)+1)/300;
 
  uchar* pmaspold;
  uchar* pmasp;
@@ -254,7 +247,7 @@ Bool32 GetObjects (CCOM_handle hCCOM,CPAGE_page hCPage)
    else
    {
     time=clock();
-    fl_rotate=RSELSTR_RotateRaster(pmasp,-skew,&(pRc[0]),begx,movey,flmovey,inf_betw_str_h);
+    fl_rotate=RSELSTR_RotateRaster(pmasp,-skew,&(pRc[0]),begx,movey,flmovey,str_par.inf_betw_str_h);
 //    if(fl_rotate)
 //     LDPUMA_ConsoleN("Time rotate=%d",clock()-time);
    }
@@ -538,9 +531,9 @@ Bool32 GetObjects (CCOM_handle hCCOM,CPAGE_page hCPage)
    for(j=0;j<nN;j++)
    {
     Rect16 RastRec;
-	if(!my_str->vertical&&pN[j].bottom-pN[j].top+1<min_let_h&&pN[j].right-pN[j].left+1<min_let_w)
+	if(!my_str->vertical&&pN[j].bottom-pN[j].top+1<str_par.min_let_h&&pN[j].right-pN[j].left+1<str_par.min_let_w)
 		continue;
-	if(my_str->vertical&&pN[j].bottom-pN[j].top+1<min_let_w&&pN[j].right-pN[j].left+1<min_let_h)
+	if(my_str->vertical&&pN[j].bottom-pN[j].top+1<str_par.min_let_w&&pN[j].right-pN[j].left+1<str_par.min_let_h)
 		continue;
 
 	//correction
