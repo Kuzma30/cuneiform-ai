@@ -77,7 +77,7 @@ ProgressFns progress_fn;
 
 #include "layout.h"
 
-#include "new_c.h" /* FIXME: to compile in MS VC++, Handle exthCCOM */
+#include "new_c.h" // exthCCOM
 
 
 uint16_t run_options = 0;

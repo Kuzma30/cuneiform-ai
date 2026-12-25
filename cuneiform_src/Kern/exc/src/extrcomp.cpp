@@ -184,8 +184,6 @@ static void save_gcomp(ExtComponent *c);
 static Bool process_comp(void * pool,uint32_t size);
 static Bool flush_cache(void);
 static void reset_cache(void);
-static Bool init_dump_file(void);
-static Bool write_dump(void * pool,int32_t size);
 static Bool extrcomp_setup_memory(void);
 
 //========== Import data
@@ -205,7 +203,6 @@ ExtrParams ex_par;
 #define CACHESIZE       (64*1024)
 
 static uchar cache[CACHESIZE],*cache_end,*cache_curr;
-static char dumpfile[]= EXC_DUMP_FILE;
 static int16_t  MaxScale;
 static jmp_buf jumper;
 static uint16_t            wHeightRC =                         0;
@@ -281,8 +278,6 @@ Tiger_ImageRead     = tir;
 Tiger_ProcessComp   = tipc;
 ex_par.ExControl = ExCW.Control;
 
-if(ex_par.ExControl & Ex_DumpFile)
-    init_dump_file();
 
 if(ExCW.MaxCompWid > 0)
     ex_par.comp_max_w = ExCW.MaxCompWid;
@@ -1000,8 +995,6 @@ Bool process_comp(void * pool,uint32_t size)
  {
     if(!Tiger_ProcessComp(cache,cache_curr-cache))
        error_exit(0,ExRc_ErrorInCallback);
-    if(ex_par.ExControl & Ex_DumpFile)
-      write_dump(cache,cache_curr-cache);
 
     reset_cache();
  }
@@ -1016,19 +1009,6 @@ Bool flush_cache(void)
 void reset_cache(void)
 { assert(cache < cache_end); cache_curr = cache; }
 
-Bool init_dump_file(void)
-{ return remove(dumpfile) == 0; }
-
-Bool write_dump(void * pool,int32_t size)
-{
-int h;
-
- if((h=open(dumpfile, O_CREAT|O_RDWR|O_BINARY, S_IREAD|S_IWRITE)) == -1)
-  error_exit(0,ExRc_DumpOpenFail);
- lseek(h,0,SEEK_END); // append to the end
- if(write(h,pool,size) != size) error_exit(0,ExRc_DumpWriteFail);
- return close(h)==0;
-}
 
 EXC_FUNC(Bool32)  REXCMakeLP( RecRaster   *rRaster , uchar *lp, int16_t *lp_size, int16_t *numcomp)
 {

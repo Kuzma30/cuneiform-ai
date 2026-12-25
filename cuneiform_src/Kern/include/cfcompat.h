@@ -68,9 +68,6 @@ CFCOMPAT_FUNC(HANDLE) CreateFile(const char * lpFileName, uint32_t dwDesiredAcce
 CFCOMPAT_FUNC(HWND) FindWindow(const char * lpClassName, const char * lpWindowName);
 CFCOMPAT_FUNC(uint) RegisterWindowMessage(const char * lpString);
 
-CFCOMPAT_FUNC(int) _findclose(long handle);
-CFCOMPAT_FUNC(long) _findfirst(const char *filespec, struct _finddata_t *fileinfo);
-CFCOMPAT_FUNC(int) _findnext(long handle, struct _finddata_t *fileinfo);
 CFCOMPAT_FUNC(long) _tell(int handle);
 
 CFCOMPAT_FUNC(Bool) GetComputerName(char* lpBuffer, long unsigned int *lpnSize);

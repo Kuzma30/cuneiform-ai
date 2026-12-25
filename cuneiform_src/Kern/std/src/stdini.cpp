@@ -68,8 +68,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "compat_defs.h"
 
-/* FIXME */
-#define itoa(a, b, c)
 
 static Bool32 IsFullName(const char* szFileName)
 {

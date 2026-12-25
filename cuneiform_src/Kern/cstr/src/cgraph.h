@@ -62,7 +62,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "cstrdefs.h"
 #include "resource.h"
 
-/* FIXME: to compile in MS VC++ */
 
 
 

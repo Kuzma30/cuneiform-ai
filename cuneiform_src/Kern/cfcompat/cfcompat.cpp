@@ -142,9 +142,6 @@ uint RegisterWindowMessage(const char * lpString) {
 	return 0;
 }
 
-int _findclose(long handle);
-long _findfirst(const char *filespec, struct _finddata_t *fileinfo);
-int _findnext(long handle, struct _finddata_t *fileinfo);
 
 
 

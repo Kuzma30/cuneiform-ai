@@ -216,15 +216,6 @@ typedef struct tagBITMAPCOREHEADER {
 
 #pragma pack(pop)
 
-struct _finddata_t {
-	unsigned attrib;
-	time_t time_create; /*-1forFATfilesystems*/
-	time_t time_access; /*-1forFATfilesystems */
-	time_t time_write;
-	unsigned int size;
-	char name[260];
-};
-
 typedef struct tagRGBQUAD {
 	uchar rgbBlue;
 	uchar rgbGreen;

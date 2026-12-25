@@ -70,7 +70,6 @@
 #include "cstr.h"
 #include "alphabet.h"
 
-/* FIXME: to compile in MS VC++ */
 #define c_locomp EVN_CLocomp
 
 extern uchar *let_linpos, *let_lindef, *let_lincomp, *let_linshape,

@@ -88,7 +88,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 ////////////////////////////////////////////////////////////////////////////////
-/* FIXME: to build in MS VC++*/
 	
 
 extern CCOM_handle exthCCOM;

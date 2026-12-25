@@ -60,5 +60,4 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "stdafx.h"
 
-// TODO: reference any additional headers you need in STDAFX.H
 // and not in this file

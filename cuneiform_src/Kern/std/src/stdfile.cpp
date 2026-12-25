@@ -68,7 +68,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*#include <io.h>*/
 #include <fcntl.h>
 #include "xpath.h"
-#include "xfindfil.h"
 #ifdef WIN32
    #include "win_mini.h"
 #endif
@@ -122,7 +121,7 @@ STD_FUNC( const char* ) stdGetHomeDirectory(void)
    return _HomeDirectory;
 #else
    //   RETFALSE;   // to be implemented
-   return "."; // FIXME, read from /proc/self/exe or something like that.
+   return "."; // the current directory: the ini and print files go there
 #endif
 }
 

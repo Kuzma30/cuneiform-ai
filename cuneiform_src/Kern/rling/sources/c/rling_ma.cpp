@@ -126,7 +126,6 @@ static puchar memory_pool_end = NULL; /* end of memory pool */
 static puchar box_pool = NULL; /* boxes pool for extr_comp */
 static uchar sv_lang = 255;
 static char seq_name[] = "rec0";
-static char txt_ext[16] = { "txt" };
 static int16_t file_handle[16] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
 		-1, -1, -1, -1, -1 };
 static int16_t file_stream[16] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -152,58 +151,6 @@ void SetErrorExit(pExitByCatchFunc pExternalExitFunc) {
 void ErrorExit(int Code) {
 	if (pExitFunc != NULL)
 		pExitFunc(Code);
-}
-////////////////////////////////////////////////////////////////////////////////////
-//
-void TE_make_name(int16_t stream, pchar name, pchar wname) {
-	pchar pn;
-	int16_t l;
-
-	switch (stream) {
-	case TG_STREAM:
-	case TB_STREAM:
-		/* FIXME: own_dir gets changed somewhere so it points to "/" rather than "./".
-		 an = own_dir;
-		 strcpy (wname, an);
-		 */
-		strcpy(wname, "./");
-		strcat(wname, name);
-		break;
-
-	case ED_STREAM:
-	case TX_STREAM:
-
-		l = strlen(name);
-		pn = name + l;
-
-		while (l--) {
-			if (*(--pn) == '.') {
-				strcpy(wname, name);
-				return;
-			}
-
-			if (*pn == DIRSEP)
-				break;
-		}
-		strcpy(wname, name);
-		switch (stream) {
-		case ED_STREAM:
-
-			strcat(wname, ".ed");
-			break;
-
-		case TX_STREAM:
-
-			strcat(wname, txt_ext);
-			break;
-		}
-		break;
-
-	default:
-
-		strcpy(wname, name);
-		break;
-	}
 }
 ////////////////////////////////////////////////////////////////////////////////////
 //
@@ -250,11 +197,8 @@ void append_by_lang(int16_t lang, pchar src, pchar dst) {
 ////////////////////////////////////////////////////////////////////////////////////
 //
 int16_t TE_open(int16_t Stream, pchar Name, int16_t Type, int16_t SubType) {
-	char Wname[160];
 	int16_t i;
 	int16_t fn;
-
-	TE_make_name(Stream, Name, Wname);
 
 	for (fn = 1; fn < 16; fn++) {
 		if (file_handle[fn] == -1) {

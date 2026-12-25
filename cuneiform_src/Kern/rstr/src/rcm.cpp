@@ -85,11 +85,6 @@
 
 #define LOCAL_GREY_CTB "page6666"
 #define LOCAL_CTB_NAME "ct666666"
-/* FIXME: to compile under MS VC++, look at /ctb/src/ctb_tool.c */
-/*
- extern char    local_grey_ctb[];
- extern char    local_ctb_name[];
- */
 static char local_grey_ctb[256] = "page6666";
 char local_ctb_name[256] = "ct666666";
 

@@ -724,21 +724,14 @@ static RecRaster workRaster;
  * Since it was only used on Windows (not Mac) I'm assuming it means
  * "swap 32 bytes between big endian and current byte order".
  */
-#if defined(HAVE_ENDIAN_H)
-
-#include <endian.h>
-#define swapbytes(a) do { (a) = htobe32(a); } while (0)
-
-#elif defined(WIN32) && defined(_MSC_VER) && (_MSC_VER > 800)
-  #define   swapbytes(a) __asm {                      \
-                                 __asm   mov   EAX,a  \
-                                 __asm   bswap EAX    \
-                                 __asm   mov   a,EAX  \
-                               }
-#elif defined(__GNUC__) /* FIXME: also check that we are on x86. And little-endian. */
-    #define swapbytes(a) asm ("bswap %0;" :"=r"(a) :"0"(a));
+// to big-endian (the raster's bit order); was x86 bswap asm for GCC
+#if defined(_MSC_VER)
+  #include <stdlib.h>
+  #define swapbytes(a) do { (a) = _byteswap_ulong(a); } while (0)
+#elif defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+  #define swapbytes(a) do { } while (0)
 #else
-  #error You must define swapbytes for your platform
+  #define swapbytes(a) do { (a) = __builtin_bswap32(a); } while (0)
 #endif
 
 Bool makeRasterC( c_comp* comp, RecRaster** rast )

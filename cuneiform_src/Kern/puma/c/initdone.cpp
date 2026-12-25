@@ -218,9 +218,6 @@ Bool32 ModulesInit(Handle  ghStorage)
 //#ifdef _DEBUG
 
 	My_SJTL_Init();
-/* FIXME: could not figure out what to do with this in Linux, so disabled it.
-	_CrtMemCheckpoint( &g_dbgMemState );
-*/
 //#endif
 return TRUE;
 lError:

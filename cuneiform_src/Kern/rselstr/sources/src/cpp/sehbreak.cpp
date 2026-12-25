@@ -73,13 +73,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include    "ccom.h"
 #include	"evn.h"
 #include	"newfunc.h"
-#include	"new_c.h" /* FIXME: to compile in MS VC++, Handle exthCCOM */
+#include	"new_c.h" // exthCCOM
 #include "roots.h"
 #include "cf_strings.h"
 # define EXTENDED_RASTER_MAX_WIDTH  RASTER_MAX_WIDTH
 # define EXTENDED_RASTER_MAX_HEIGHT (RASTER_MAX_HEIGHT * 2)
 
-/* FIXME: JussiP, I added this here to make it link. Don't know if it's correct. */
+// EVN_CLocomp is c_locomp with left clamped to >= 0 (evn32/src/evn.cpp)
 #define c_locomp(a, b, c, d, e)        EVN_CLocomp((a), (b), (c), (d), (e))
 
 static uchar *pRaster;

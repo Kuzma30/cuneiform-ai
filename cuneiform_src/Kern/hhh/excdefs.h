@@ -199,7 +199,6 @@ typedef struct tagExtInterval
 
 //  Pass parameters to extrcomp
 
-   #define EXC_DUMP_FILE "hardcopy.cmp" // TODO: "tmp\\hardcopy.cmp"
 
 typedef struct tagExcControl
 {
@@ -209,7 +208,7 @@ typedef struct tagExcControl
             // 1 - result -> ExtComponent+...
             // 0 - just frames, not intervals -> ExcBox[]
          #define Ex_DumpFile             0x00000002
-            // additionally, writes to EXC_DUMP_FILE
+            // unused: the dump file was dropped
          #define Ex_EvnRecog             0x00000004
             // additionally, recognizing all comps without evn
          #define Ex_Picture              0x00000008
