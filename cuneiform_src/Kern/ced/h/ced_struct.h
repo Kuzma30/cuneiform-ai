@@ -65,6 +65,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //#include "edfile.h"
 #include "ced.h"
 
+#include <string>
+#include <vector>
+
 #define		FICTIVE			0xf000
 #define		COLUMN_BEGIN	(1|FICTIVE)
 #define		LAST_IN_COLUMN	(2|FICTIVE)
@@ -136,23 +139,23 @@ typedef struct edRowDescr
 	Bool32 header;
 }EDROWDESCR;
 
-typedef struct fontEntry
+struct fontEntry
 {
-	uchar fontNumber;
-    uchar fontPitchAndFamily;
-    uchar fontCharset;
-    char* fontName;
-}FONTENTRY;
-typedef struct pictEntry
+	uchar fontNumber = 0;
+	uchar fontPitchAndFamily = 0;
+	uchar fontCharset = 0;
+	std::string fontName;
+};
+struct pictEntry
 {
-	uint16_t pictNumber;
-	EDSIZE pictSize;
-	EDSIZE pictGoal;
-	uchar pictAlign;
-	uchar type;
-        uint32_t len;
-	void* data;
-}PICTENTRY;
+	uint16_t pictNumber = 0;
+	EDSIZE pictSize = {0, 0};
+	EDSIZE pictGoal = {0, 0};
+	uchar pictAlign = 0;
+	uchar type = 0;
+	std::vector<char> data;	// picture bytes (a DIB)
+	uint32_t len() const { return (uint32_t)data.size(); }
+};
 #define DEC_FUN(a,b,c) typedef a (*FN##b)c
 
 DEC_FUN(Bool32,CED_FormattedWrite,(char * fileName, CEDPage *page));
@@ -167,31 +170,28 @@ class CED_FUNC(CEDPage)
 public:
 
 	//picture data
-	EDSIZE	sizeOfImage;		// The size of the original image in pixels
-	EDSIZE	dpi;				//scanner resolution for this picture
-	int		turn;				// Tangent angle on the vertical images * 2048
-	char*	imageName;			// Filename image. If the path is not specified, is searched in one
+	EDSIZE	sizeOfImage = {0, 0};	// The size of the original image in pixels
+	EDSIZE	dpi = {0, 0};			//scanner resolution for this picture
+	int		turn = 0;			// Tangent angle on the vertical images * 2048
+	std::string imageName;		// Filename image. If the path is not specified, is searched in one
 	                            // Directory with the file ed
 
-	int		pageNumber;			// Number of Pages (= 0 not in batch mode)
-	EDSIZE	pageSizeInTwips;	// The width of the page in twip (1dyuym = 1440tvipov) for text editor
-	EDRECT	pageBordersInTwips;
-	char	unrecogChar;
-	char	recogLang;
-	Bool32  resizeToFit;
+	int		pageNumber = 0;		// Number of Pages (= 0 not in batch mode)
+	EDSIZE	pageSizeInTwips = {0, 0};	// The width of the page in twip (1dyuym = 1440tvipov) for text editor
+	EDRECT	pageBordersInTwips = {0, 0, 0, 0};
+	char	unrecogChar = 0;
+	char	recogLang = PUMA_LANG_RUSENG;
+	Bool32  resizeToFit = 0;
 
-	int		fontsUsed;			//РљThe number of fonts used in table
-	int		fontsCreated;		//РљThe number of fonts created in the table
-	fontEntry*	fontTable;		// Pointer to the table fonts
-	int		picsUsed;			//РљNumber of images used in table
-	int		picsCreated;		//РљNumber of images created in the table
-	pictEntry*	picsTable;		// pointer to a table of images
+	std::vector<fontEntry> fontTable;	// table of fonts
+	std::vector<pictEntry> picsTable;	// table of pictures
+	int FontCount() const { return (int)fontTable.size(); }
+	int PictCount() const { return (int)picsTable.size(); }
 
-	char *	extData;			// Data cat. will be recorded in the file after the title
-	int		extDataLen;			// Its size
-
-	CEDPage();
+	CEDPage() = default;
 	~CEDPage();
+	CEDPage(const CEDPage &) = delete;
+	CEDPage &operator=(const CEDPage &) = delete;
 
 	Bool32	FormattedWriteRtf(const char * fileName, Bool merge);
 
@@ -211,13 +211,13 @@ public:
 	int	GetNumberOfChars();
 
 	Bool32 CreateFont(uchar fontNumber, uchar fontPitchAndFamily, uchar fontCharset,
-				char* fontName);
+				const char* fontName);
 	Bool32 GetFont(int number, uchar* fontNumber, uchar* fontPitchAndFamily, uchar* fontCharset,
 				char** fontName);
 
 	int GetFontByNum(uchar fontNumber);
 
-	Bool32 CreatePicture(int pictNumber, EDSIZE pictSize, EDSIZE pictGoal, int pictAlign, int type, void * data, int len);
+	Bool32 CreatePicture(int pictNumber, EDSIZE pictSize, EDSIZE pictGoal, int pictAlign, int type, const void * data, int len);
 
 	CEDSection * InsertSection();	//inserts new section after current one. inserted one becomes current
 								//sets pointer to the inserted one
@@ -233,39 +233,33 @@ public:
 	CEDSection * NextSection();	//returns next section, 0 if last
 	CEDSection * PrevSection();	//return previous section, 0 if first
 
-	int NumberOfSections,NumberOfParagraphs,NumberOfLines,NumberOfChars;
+	int NumberOfSections = 0;
 
-	CEDSection * sections;		//connected list of sections
-//	CEDParagraph * paragraphs;	//connected list of paragraphs
-//	CEDLine * lines;
-//	CEDChar * chars;
-
-	CEDSection * curSect;		//current section
+	CEDSection * sections = nullptr;	//connected list of sections
+	CEDSection * curSect = nullptr;		//current section
 	};
 
 class CED_FUNC(CEDSection)
 {
 public:
-	int		numberOfColumns;	//Рљ The number of columns in the section (n pieces)
+	int		numberOfColumns = 0;	//Рљ The number of columns in the section (n pieces)
 //	int		numberOfFrames;		//РљNumber of frames-1 in the section (n-1 pieces)
 	//SIZE *	pColSize;		// Pointer to n-1 piece structures SIZE.cx-width columns,
 								// SIZE.cy - the distance to the next column in twip
 	                            // width_last_column width = page - width_fields --
 	                            // width_columns_before - width_between_columns_itervalov
 
-	EDRECT	borders;			// padding from the edge of paper
-	int colInterval;
-	char sectionBreak;
-	int width;
-	int height;
-	char orientation;
-	int headerY;
-	int footerY;
-	int numSnakeCols;
-	Bool lineBetCol;
-	EDCOL *colInfo;
-	char *	extData;			// Data cat. will be recorded in the file after the title;
-	int		extDataLen;			// Data size.
+	EDRECT	borders = {0, 0, 0, 0};	// padding from the edge of paper
+	int colInterval = 0;
+	char sectionBreak = 0;
+	int width = 0;
+	int height = 0;
+	char orientation = 0;
+	int headerY = 0;
+	int footerY = 0;
+	int numSnakeCols = 0;
+	Bool lineBetCol = 0;
+	std::vector<EDCOL> colInfo;	// numSnakeCols entries
 
 	CEDParagraph * CreateColumn();
 	CEDParagraph * CreateFrame(CEDParagraph* hObject, edBox rect, char position=-1, int borderSpace=-1, int dxfrtextx=-1, int dxfrtexty=-1);
@@ -289,8 +283,7 @@ public:
 	CEDParagraph * GetColumn( int _num);
 //	CEDParagraph * GetFrame( int _num);
 
-	CEDSection();
-	~CEDSection();
+	CEDSection() = default;
 
 	CEDParagraph * InsertParagraph(Bool32 AfterCurrent=TRUE);	// Inserts new paragraph after the current. Current becomes a new paragraph
 								// Returns pointer to the newly created bullet
@@ -307,12 +300,12 @@ public:
 	CEDParagraph * PrevParagraph(Bool32 _goThroughSect);	//returns previous paragraph, 0 if first
 		//If _goThroughSect = TRUE, then we consider boundary paragraphs in file, othrwise in section
 
-	CEDParagraph * paragraphs;	//connected list of paragraphs
-	CEDParagraph * columnsBeg,*columnsEnd,*columnsCur/*,*framesBeg,*framesEnd,*framesCur*/;
+	CEDParagraph * paragraphs = nullptr;	//connected list of paragraphs
+	CEDParagraph * columnsBeg = nullptr, *columnsEnd = nullptr, *columnsCur = nullptr;
 
-	CEDParagraph * curPara;//current paragraph
-	CEDSection * prev,*next;		//pointer to neibor elements in connected list
-	int internalNumber;			//number of paragraph from start of the file
+	CEDParagraph * curPara = nullptr;	//current paragraph
+	CEDSection * prev = nullptr, *next = nullptr;	//pointer to neibor elements in connected list
+	int internalNumber = 0;			//number of paragraph from start of the file
 
 friend class CEDPage;
 };
@@ -320,37 +313,34 @@ friend class CEDPage;
 class CED_FUNC(CEDParagraph)
 {
 public:
-	int		type;					// Type paragraph
-	int		alignment;				// Alignment abzattsa
-	EDRECT	indent;					// Indentation: left = left, right = width, top = red.line (in twip)
-	int		userNumber;				// ID number, the user at the stage of fragmentation
-	int		border;					//  frame around abzattsa
-	EDSIZE	interval;				//  cx-upper indentation, cy-bottom
+	int		type = 0;					// Type paragraph
+	int		alignment = 0;				// Alignment abzattsa
+	EDRECT	indent = {0, 0, 0, 0};					// Indentation: left = left, right = width, top = red.line (in twip)
+	int		userNumber = 0;				// ID number, the user at the stage of fragmentation
+	int		border = 0;					//  frame around abzattsa
+	EDSIZE	interval = {0, 0};				//  cx-upper indentation, cy-bottom
 
-	edBox		layout;					//  Location paragraph on page
-	int		color;
-	int		shading;
-	int		spaceBetweenLines;
-	char	spcBtwLnsMult;
-	char	keep;
+	edBox		layout = {0, 0, 0, 0};					//  Location paragraph on page
+	int		color = 0;
+	int		shading = 0;
+	int		spaceBetweenLines = 0;
+	char	spcBtwLnsMult = 0;
+	char	keep = 0;
 
-	int leftBrdrType;
-	int rightBrdrType;
-	int topBrdrType;
-	int bottomBrdrType;
-	int leftBrdrWidth;
-	int rightBrdrWidth;
-	int topBrdrWidth;
-	int bottomBrdrWidth;
-	int brdrBtw;
+	int leftBrdrType = 0;
+	int rightBrdrType = 0;
+	int topBrdrType = 0;
+	int bottomBrdrType = 0;
+	int leftBrdrWidth = 0;
+	int rightBrdrWidth = 0;
+	int topBrdrWidth = 0;
+	int bottomBrdrWidth = 0;
+	int brdrBtw = 0;
 
-	void *	descriptor;			// Pointer to advanced descriptor of special structures
+	void *	descriptor = nullptr;			// Pointer to advanced descriptor of special structures
 
-	char *	extData;			// Data cat. will be recorded in the file after the title;
-	int		extDataLen;			// Its size
 
-	CEDParagraph();
-	~CEDParagraph();
+	CEDParagraph() = default;
 
 	CEDLine*	GetLine(int _num);
 	int	GetCountLine();
@@ -378,12 +368,12 @@ public:
 	CEDLine * PrevLine(Bool32 _goThroughPara);	//returns previous line, 0 if first
 		//If _goThroughSect = TRUE, then we consider boundary lines in file, otherwise in paragraph
 
-	CEDLine * lines;	//connected list of lines
-	int		numOfLines;
-	CEDLine * curLine;		//current line
-	CEDParagraph * prev,*next;		//pointer to neibor elements in connected list
-	int internalNumber;			//number of paragraph from start of file
-	int parentNumber;			//number of parent in file
+	CEDLine * lines = nullptr;	//connected list of lines
+	int		numOfLines = 0;
+	CEDLine * curLine = nullptr;	//current line
+	CEDParagraph * prev = nullptr, *next = nullptr;	//pointer to neibor elements in connected list
+	int internalNumber = 0;			//number of paragraph from start of file
+	int parentNumber = 0;			//number of parent in file
 friend class CEDSection;
 friend class CEDPage;
 };
@@ -391,13 +381,10 @@ friend class CEDPage;
 class CED_FUNC(CEDLine)
 {
 public:
-	char *	extData;			//data to be written in file after header
-	int		extDataLen;			//their length
-	Bool32	hardBreak;
-	int defChrFontHeight;
+	Bool32	hardBreak = FALSE;
+	int defChrFontHeight = -1;
 
-	CEDLine();
-	~CEDLine();
+	CEDLine() = default;
 
 	CEDChar*	GetChar(int _num);
 	int	GetCountChar();
@@ -417,13 +404,13 @@ public:
 	CEDChar * PrevChar(Bool32 _goThroughLines);	//returns previous symbol, 0 if first
 		//if _goThroughSect = TRUE, then we consider last symbol in file, otherwise in line
 
-	CEDChar * chars;	//connected list of symbols
-	int		numOfChars;
+	CEDChar * chars = nullptr;	//connected list of symbols
+	int		numOfChars = 0;
 
-	CEDChar * curChar;			//current symbol
-	CEDLine * prev,*next;		//pointer to neibor elements in connected list
-	int internalNumber;			//number of line from start of file
-	int parentNumber;			//number of parent in a file
+	CEDChar * curChar = nullptr;	//current symbol
+	CEDLine * prev = nullptr, *next = nullptr;	//pointer to neibor elements in connected list
+	int internalNumber = 0;			//number of line from start of file
+	int parentNumber = 0;			//number of parent in a file
 friend class CEDParagraph;
 friend class CEDPage;
 };
@@ -431,23 +418,30 @@ friend class CEDPage;
 class CED_FUNC(CEDChar)
 {
 public:
-	edRect		layout;			//layout of symbol in input image (in pixel)
-	int		fontHeight,fontAttribs;	//font parameters
-	int fontNum;
-	int fontLang;
-	int foregroundColor;
-	int backgroundColor;
-	letterEx * alternatives;	//array of alternatives
-	int		numOfAltern;
-	char *	extData;			//data to be written in file after header
-	int		extDataLen;			//their length
+	edRect		layout = {0, 0, 0, 0};	//layout of symbol in input image (in pixel)
+	int		fontHeight = 0, fontAttribs = 0;	//font parameters
+	int fontNum = 0;
+	int fontLang = 0;
+	int foregroundColor = 0;
+	int backgroundColor = 0;
+	std::vector<letterEx> alternatives;	//recognition alternatives
+	int NumOfAltern() const { return (int)alternatives.size(); }
 
-	CEDChar();
-	~CEDChar();
-	CEDChar * prev,*next;		//pointer to neibor elements in connected list
+	CEDChar() = default;
+	// copy layout and font attributes, not the alternatives or the links
+	void CopyFormat(const CEDChar &o)
+	{
+		layout = o.layout;
+		fontHeight = o.fontHeight;
+		fontAttribs = o.fontAttribs;
+		fontNum = o.fontNum;
+		fontLang = o.fontLang;
+		foregroundColor = o.foregroundColor;
+		backgroundColor = o.backgroundColor;
+	}
+	CEDChar * prev = nullptr, *next = nullptr;	//pointer to neibor elements in connected list
 protected:
-//	int internalNumber;			//number of lines from start of file
-	int parentNumber;			//number of parent in a file
+	int parentNumber = 0;			//number of parent in a file
 friend class CEDLine;
 friend class CEDPage;
 friend void FormattedTR(const text_ref* pt);

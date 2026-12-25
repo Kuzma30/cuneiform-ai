@@ -189,7 +189,6 @@ void FormattedSDD(const sheet_disk_descr* pt)
 	mainPage->dpi.cx=mainPage->dpi.cy=pt->resolution;
 	mainPage->pageNumber=pt->sheet_numb;
 	mainPage->turn=pt->incline;
-	mainPage->NumberOfParagraphs=pt->quant_fragm;
 	mainPage->InsertSection();
 }
 
@@ -371,11 +370,8 @@ void FormattedL(const letter* pt,const uint32_t alternatives)
 	if (!lin)
 		lin=mainPage->GetCurSection()->GetCurParagraph()->InsertLine();//In case of wrong 'ed', such that symbols are before the definition of line
 	CEDChar *chr=lin->InsertChar();
-//	char * lpData = (char *)malloc(alternatives*sizeof(letter));
-	letterEx * lpData = new letterEx[alternatives];
-	memcpy(lpData,(void*)pt,alternatives*sizeof(letterEx));
-	chr->alternatives=/*(letter*)*/lpData;
-	chr->numOfAltern=alternatives;
+	const letterEx *alts = reinterpret_cast<const letterEx *>(pt);
+	chr->alternatives.assign(alts, alts + alternatives);
 	memcpy(&(chr->layout),&refBox,sizeof(edBox));
 	chr->fontHeight=kegl;
 	chr->fontAttribs=font;

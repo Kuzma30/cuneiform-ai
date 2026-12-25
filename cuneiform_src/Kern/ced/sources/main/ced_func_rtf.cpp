@@ -91,14 +91,13 @@ Bool32	CEDPage::FormattedWriteRtf(const char * fileName, Bool merge)
 //       WriteEndCol=LineLen(WriteEndRow);     // last uchar not included
 
     // allocate space for the Strrtf info structure
-    if (NULL==(rtf=new StrRtfOut))
+    if (NULL==(rtf=new StrRtfOut()))	// value-initialized: scalars are zero
 	{
 		SetReturnCode_ced(IDS_ERR_NO_MEMORY);
 //       PrintError(w,MSG_OUT_OF_MEM,"RtfWrite");
 		return FALSE;
     }
 
-    memset(rtf,0,sizeof(struct StrRtfOut));  // initialize with zeros
 
 	//read old rtf
 	HANDLE oldRtfHndl;
@@ -141,8 +140,8 @@ Bool32	CEDPage::FormattedWriteRtf(const char * fileName, Bool merge)
     rtf->PrevChar.foregroundColor=-1;
     rtf->PrevChar.backgroundColor=-1;
 
-	rtf->table=new int[rtf->page->fontsUsed];
-	memset(rtf->table,-1,sizeof(int)*rtf->page->fontsUsed);
+	rtf->table=new int[rtf->page->FontCount()];
+	memset(rtf->table,-1,sizeof(int)*rtf->page->FontCount());
 
 	//    rtf->output=output;                         // output type
     /*if (rtf->output==RTF_FILE)*/
@@ -179,7 +178,7 @@ Bool32	CEDPage::FormattedWriteRtf(const char * fileName, Bool merge)
     if (!WriteRtfControl(rtf,"deff",PARAM_INT,0)) goto WRITE_END;
     if (!WriteRtfControl(rtf,"deflang",PARAM_INT,1024)) goto WRITE_END;
     //fill in font table with default values
-	for (int i=0;i<rtf->page->fontsUsed;i++)
+	for (int i=0;i<rtf->page->FontCount();i++)
 		rtf->table[i]=rtf->page->fontTable[i].fontNumber;
 	rtf->maxFntNum=-1;
 	if (!WriteRtfFont(rtf,TRUE)) goto WRITE_END; //write the font table
@@ -474,7 +473,7 @@ Bool WriteRtfPara(struct StrRtfOut far *rtf,CEDParagraph* p, Bool brk)
           // write picture and parabreak
 		   if(chr&&CED_IsPicture(chr))
 			{
-				for (int pict=0;pict<rtf->page->picsUsed;pict++)
+				for (int pict=0;pict<rtf->page->PictCount();pict++)
 				{
 					if (rtf->page->picsTable[pict].pictNumber==chr->fontNum-ED_PICT_BASE)
 					{
@@ -552,7 +551,7 @@ Bool WriteRtfPara(struct StrRtfOut far *rtf,CEDParagraph* p, Bool brk)
 		{
 			if (lastLin&&lastLin->defChrFontHeight>0)
 			{
-				memcpy(&lastChar,&(rtf->PrevChar),sizeof(CEDChar));
+				lastChar.CopyFormat(rtf->PrevChar);
 				lastChar.fontHeight=lastLin->defChrFontHeight;
 //			int ttt=lastLin->GetChar(lastLin->GetCountChar()-1)->fontHeight;
 //			lastLin->GetChar(lastLin->GetCountChar()-1)->fontHeight=lastLin->defChrFontHeight;
@@ -706,7 +705,7 @@ Bool WriteRtfFont(struct StrRtfOut far *rtf, Bool head)
 	fontDiscr fond;
 	CEDPage* page=rtf->page;
 
-	for (int q=0;q<page->fontsUsed;q++)
+	for (int q=0;q<page->FontCount();q++)
 	{
 		if (rtf->table[q]<=rtf->maxFntNum) continue;
 		page->GetFont(q,&(fond.fontNumber),&(fond.fontPitchAndFamily),
@@ -865,7 +864,7 @@ Bool WriteRtfSection(struct StrRtfOut far *rtf, CEDSection* sect)
 		if (!WriteRtfControl(rtf,"cols",PARAM_INT,sect->numSnakeCols)) return FALSE;
 		if (!WriteRtfControl(rtf,"colsx",PARAM_INT,MAX(sect->colInterval,0))) return FALSE;
 		//dont write column info if first width is -1, i.e. user set different-width property
-		if (sect->colInfo&&sect->colInfo[0].width>=0)
+		if (!sect->colInfo.empty()&&sect->colInfo[0].width>=0)
 			for (i=0;i<sect->numSnakeCols;i++)
 			{
 				if (!WriteRtfControl(rtf,"colno",PARAM_INT,i+1)) return FALSE;
@@ -894,7 +893,7 @@ Bool WriteRtfCharFmt(struct StrRtfOut far *rtf,CEDChar* curChar)
 
 	CEDChar* prevChar=&(rtf->PrevChar);//curChar->prev;
     if (curChar==0) return TRUE;
-//    if (curChar->fontNum>=rtf->page->fontsUsed || (prevChar&&prevChar->fontNum>=rtf->page->fontsUsed)) return TRUE;
+//    if (curChar->fontNum>=rtf->page->FontCount() || (prevChar&&prevChar->fontNum>=rtf->page->FontCount())) return TRUE;
 
     // extract value for comparison
     if (prevChar!=NULL) { /* was prevChar>0: pointer vs int comparison is invalid in C++ */
@@ -1123,7 +1122,7 @@ Bool WriteRtfCharFmt(struct StrRtfOut far *rtf,CEDChar* curChar)
        if (!WriteRtfControl(w,rtf,"sub",PARAM_NONE,0)) return TRUE; // turn on
     }
 */
-	memcpy(&rtf->PrevChar,curChar,sizeof(CEDChar));
+	rtf->PrevChar.CopyFormat(*curChar);
     return TRUE;
 }
 
@@ -1740,7 +1739,7 @@ Bool WriteRtfDIB(struct StrRtfOut far *rtf,int pict)
    // get picture height/width
    height=rtf->page->picsTable[pict].pictGoal.cy;             // picture height in pointsize
    width=rtf->page->picsTable[pict].pictGoal.cx;               // picture width in pointsize
-   pInfo=(LPBITMAPINFO)rtf->page->picsTable[pict].data;
+   pInfo=(LPBITMAPINFO)rtf->page->picsTable[pict].data.data();
 
    width_bytes = ((width * pInfo->bmiHeader.biBitCount + 31) / 32) * 4;
 
@@ -1764,9 +1763,9 @@ Bool WriteRtfDIB(struct StrRtfOut far *rtf,int pict)
    // write picture alignment
    if (!WriteRtfControl(rtf,"sspicalign",PARAM_INT,(int)(rtf->page->picsTable[pict].pictAlign) )) return FALSE;  // write picture format
 
-  pMem=(uchar *)rtf->page->picsTable[pict].data;
+  pMem=(uchar *)rtf->page->picsTable[pict].data.data();
    // write the picture information
-   for (uint32_t l(0); l < rtf->page->picsTable[pict].len; ++l) {
+   for (uint32_t l(0); l < rtf->page->picsTable[pict].len(); ++l) {
       if (!(result=PutRtfHexChar(rtf,pMem[l]))) break;
    }
 
@@ -1860,9 +1859,9 @@ Bool WriteRtfMetafile(struct StrRtfOut far *rtf,int pict)
 
 
    // retrieve picture handle
-	pMem=(uchar *)rtf->page->picsTable[pict].data;
+	pMem=(uchar *)rtf->page->picsTable[pict].data.data();
 
-	for (l=0;l<(long)rtf->page->picsTable[pict].len;l++) {
+	for (l=0;l<(long)rtf->page->picsTable[pict].len();l++) {
       result=PutRtfHexChar(rtf,pMem[l]);
       if (!result) break;
    }
@@ -1906,7 +1905,7 @@ Bool WriteRtfMergedHeader(struct StrRtfOut far *rtf, const char * name)
 //	if (m=-1) m=0;
 	rtf->maxFntNum=m;
 	m++;
-	for (i=0;i<rtf->page->fontsUsed;i++)
+	for (i=0;i<rtf->page->FontCount();i++)
 	{
 		if (rtf->table[i]==-1)
 		{
@@ -1970,7 +1969,7 @@ OK:
 }
 
 Bool GetRtfWord(struct StrRtfOut far *rtf);
-int nameCmp(char* s1,char* s2);
+int nameCmp(const char* s1,const char* s2);
 void StrTrim(char* string);
 /******************************************************************************
     ReadRtfFontTable:
@@ -1996,10 +1995,10 @@ int ReadRtfFontTable(struct StrRtfOut far *rtf,int * maxFontNum)//PTERWND w,stru
           if (rtf->GroupLevel<ControlGroupLevel)
 		  {
 				if(	maxNum<font.FontId) maxNum=font.FontId;
-				for (int i=0;i<rtf->page->fontsUsed;i++)
+				for (int i=0;i<rtf->page->FontCount();i++)
 				{
 					if (rtf->page->fontTable[i].fontCharset==font.CharSet
-						&&nameCmp(rtf->page->fontTable[i].fontName,font.name)==0)
+						&&nameCmp(rtf->page->fontTable[i].fontName.c_str(),font.name)==0)
 					rtf->table[i]=font.FontId;
 				}
 				break;    // font group ended
@@ -2012,9 +2011,9 @@ int ReadRtfFontTable(struct StrRtfOut far *rtf,int * maxFontNum)//PTERWND w,stru
        if (font.FontId!=-1)
 	   {
 			if(	maxNum<font.FontId) maxNum=font.FontId;
-			for (int i=0;i<rtf->page->fontsUsed;i++)
+			for (int i=0;i<rtf->page->FontCount();i++)
 			{
-				if (nameCmp(rtf->page->fontTable[i].fontName,font.name)==0&&rtf->page->fontTable[i].fontCharset==font.CharSet)
+				if (nameCmp(rtf->page->fontTable[i].fontName.c_str(),font.name)==0&&rtf->page->fontTable[i].fontCharset==font.CharSet)
 				rtf->table[i]=font.FontId;
 			}
 	   }
@@ -2113,15 +2112,25 @@ int ReadRtfFontTable(struct StrRtfOut far *rtf,int * maxFontNum)//PTERWND w,stru
 }
 
 //compare fonts names
-int nameCmp(char* s1,char* s2)
+// Font name without a " Cyr" or " CE" script suffix.
+static std::string baseFontName(const char *s)
+{
+	std::string n(s);
+	for (const char *suffix : {" Cyr", " CE"})
+	{
+		size_t l = strlen(suffix);
+		if (n.size() >= l && n.compare(n.size() - l, l, suffix) == 0)
+			n.erase(n.size() - l);
+	}
+	return n;
+}
+
+// 0 if the names are equal ignoring a script suffix. (It used to cut the
+// suffix off both strings in place, altering the page's font table.)
+int nameCmp(const char* s1,const char* s2)
 {
 	if (strcmp(s1,s2)==0) return 0;
-	if (strcmp(s1+strlen(s1)-4," Cyr")==0) s1[strlen(s1)-4]=0;
-	if (strcmp(s2+strlen(s2)-4," Cyr")==0) s2[strlen(s2)-4]=0;
-	if (strcmp(s1+strlen(s1)-3," CE")==0) s1[strlen(s1)-3]=0;
-	if (strcmp(s2+strlen(s2)-3," CE")==0) s2[strlen(s2)-3]=0;
-	if (strcmp(s1,s2)==0) return 0;
-	return 1;
+	return baseFontName(s1) == baseFontName(s2) ? 0 : 1;
 }
 
 Bool GetRtfChar(struct StrRtfOut far *rtf);

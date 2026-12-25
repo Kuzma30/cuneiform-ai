@@ -86,7 +86,7 @@ CED_FUNC(Handle) CED_CreatePage(char * _imageName,EDSIZE _sizeOfImage,EDSIZE _dp
 		fflush(logStream);
 	}
 	CEDPage * ret=new CEDPage;
-	ret->imageName=strdup(_imageName);
+	ret->imageName=_imageName ? _imageName : "";
 	ret->sizeOfImage.cx=_sizeOfImage.cx;
 	ret->sizeOfImage.cy=_sizeOfImage.cy;
 	ret->dpi.cx=_dpi.cx;
@@ -166,11 +166,14 @@ CED_FUNC(Handle) CED_CreateSection(Handle hEdPage,EDRECT border, int colInterval
 	sect->headerY=headerY;
 	sect->footerY=footerY;
 	sect->numSnakeCols=numOfCols;
-	sect->colInfo=new EDCOL[numOfCols];
 	if (colInfo)
-		memcpy(sect->colInfo,colInfo,sizeof(EDCOL)*numOfCols);
+		sect->colInfo.assign(colInfo, colInfo + numOfCols);
 	else
-		memset(sect->colInfo,-1,sizeof(EDCOL)*numOfCols);
+	{
+		EDCOL unset;
+		unset.width = unset.space = -1;	// was memset(-1): all bits set
+		sect->colInfo.assign(numOfCols, unset);
+	}
 	if (logStream)
 	{
 		fprintf(logStream,"CreateSection returned %x\n", pointer_to_num(sect));
@@ -448,22 +451,21 @@ CED_FUNC(Handle) CED_CreateChar(Handle hEdLine, EDRECT layout,
 	int i=0;
 	if (alternatives!=0)
 	{
-		while (alternatives[i].probability&1==1)
+		while ((alternatives[i].probability & 1) == 1)	// more alternatives follow
 		{
 			if(alternatives[i].alternative<' ')
 				alternatives[i].alternative=' ';
 			i++;
 		}
-		chr->numOfAltern=i+1;
-		chr->alternatives=new letterEx [i+1];
-		memcpy(chr->alternatives, alternatives,(i+1)*sizeof(letterEx));
+		chr->alternatives.assign(alternatives, alternatives + i + 1);
 	}
 	else
 	{
-		chr->numOfAltern=1;
-		chr->alternatives=new letterEx [1];
-		chr->alternatives[0].alternative=' ';
-		chr->alternatives[0].probability=254;
+		letterEx blank;
+		memset(&blank, 0, sizeof(blank));
+		blank.alternative=' ';
+		blank.probability=254;
+		chr->alternatives.assign(1, blank);
 	}
 	memcpy(&(chr->layout),&layout,sizeof(layout));
 	return (Handle)chr;
@@ -507,7 +509,7 @@ CED_FUNC(Bool32) CED_WriteFormattedEd(char * lpEdFileName, Handle hEdPage)
 ////////////////////////////////////////////////////////////////////////////////
 CED_FUNC(char*) CED_GetPageImageName(Handle hEdPage)
 {
-return ((CEDPage*)hEdPage)->imageName;
+return ((CEDPage*)hEdPage)->imageName.data();
 }
 
 CED_FUNC(EDSIZE) CED_GetPageImageSize(Handle hEdPage)
@@ -576,13 +578,13 @@ CED_FUNC(Bool32) CED_GetFont(Handle hEdPage,int number, uchar* fontNumber, uchar
 }
 CED_FUNC(uint32_t) CED_GetNumOfFonts(Handle hEdPage)
 {
-	return ((CEDPage*)hEdPage)->fontsUsed;
+	return ((CEDPage*)hEdPage)->FontCount();
 }
 
 CED_FUNC(Bool32) CED_GetPicture(Handle hEdPage,int number, int* pictNumber, EDSIZE* pictSize, EDSIZE* pictGoal, int* pictAlign , int* type, void ** data, int* len)
 {
 	CEDPage * pg=(CEDPage*)hEdPage;
-	if(number>=pg->picsCreated)
+	if(number<0 || number>=pg->PictCount())	// was checked against the capacity
 		return FALSE;
 	pictEntry* tmp=&(pg->picsTable[number]);
 	if (pictNumber)
@@ -596,14 +598,14 @@ CED_FUNC(Bool32) CED_GetPicture(Handle hEdPage,int number, int* pictNumber, EDSI
 	if(type)
 		*type=tmp->type;
 	if(data)
-		*data=tmp->data;
+		*data=tmp->data.data();
 	if(len)
-		*len=tmp->len;
+		*len=tmp->len();
 	return TRUE;
 }
 CED_FUNC(uint32_t) CED_GetNumOfPics(Handle hEdPage)
 {
-	return ((CEDPage*)hEdPage)->picsUsed;
+	return ((CEDPage*)hEdPage)->PictCount();
 }
 ////////////////////////////////////////////////////////////////////////////////////////
 CED_FUNC(uint32_t) CED_GetCountSection(Handle hEdPage)
@@ -1004,7 +1006,7 @@ CED_FUNC(Bool32) CED_IsPicture(Handle hEdChar)
 
 CED_FUNC(struct) letterEx* CED_GetAlternatives(Handle hEdChar)
 {
-	return ((CEDChar*)hEdChar)->alternatives;
+	return ((CEDChar*)hEdChar)->alternatives.data();
 }
 
 CED_FUNC(int32_t) CED_GetCharFontHeight(Handle hEdChar)

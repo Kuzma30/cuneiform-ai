@@ -62,38 +62,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "ced_struct.h"
 #include "cedint.h"
-//step of expansion of font table
-#define FONTS_STEPPING 5
-//step of expansion of picture table
-#define PICS_STEPPING  3
-CEDPage::CEDPage()
-{
-	sizeOfImage.cx=sizeOfImage.cy=0;
-	dpi.cx=dpi.cy=0;
-	turn=0;
-	imageName=0;
-	pageNumber=0;
-	pageSizeInTwips.cx=pageSizeInTwips.cy=0;
-	pageBordersInTwips.top=pageBordersInTwips.bottom=pageBordersInTwips.left=pageBordersInTwips.right=0;
-	extData=0;
-	extDataLen=0;
-	sections=0;
-//	paragraphs=0;
-//	lines=0;
-//	chars=0;
-	curSect=0;
-	unrecogChar=0;
-	NumberOfSections=0;
-	fontsUsed=0;			//number of fonts used in table
-	fontsCreated=0;			//number of fonts created in table
-	fontTable=0;			//pointer to font table
-	picsUsed=0;			//number of picture used in table
-	picsCreated=0;			//number of pictures created in table
-	picsTable=0;			//pointer to picture table
-	resizeToFit=0;
-	recogLang=PUMA_LANG_RUSENG;
-}
-
 CEDPage::~CEDPage()
 {
 	CEDChar * ch1,*ch;
@@ -101,8 +69,6 @@ CEDPage::~CEDPage()
 	while (ch1)
 	{
 		ch=ch1->next;
-		if(ch1->alternatives)
-			delete[] ch1->alternatives;
 		delete ch1;
 		ch1=ch;
 	}
@@ -142,25 +108,10 @@ CEDPage::~CEDPage()
 	se1=se=GetSection(0);
 	while (se1)
 	{
-		if (se1->colInfo)
-			delete[] se1->colInfo;
 		se=se1->next;
 		delete se1;
 		se1=se;
 	}
-	//delete font table
-	int i;
-	for ( i=0;i<fontsUsed;i++)
-		free(fontTable[i].fontName);
-	delete[] fontTable;
-
-	//delete picture table
-	for ( i=0;i<picsUsed;i++)
-		free(picsTable[i].data);
-	delete[] picsTable;
-
-	if (imageName)
-		free(imageName);
 }
 
 CEDSection * CEDPage::InsertSection()
@@ -382,123 +333,59 @@ int	CEDPage::GetNumberOfChars()
 }
 
 Bool32 CEDPage::CreateFont(uchar fontNumber, uchar fontPitchAndFamily, uchar fontCharset,
-				char* fontName)
+				const char* fontName)
 {
-	if(fontsUsed>=fontsCreated)
-	{
-		fontEntry* tmp;
-		tmp = new fontEntry[fontsCreated+FONTS_STEPPING];
-		if (!tmp)
-			return FALSE;
-		if (fontTable)
-		{
-			memcpy(tmp,fontTable,sizeof(fontEntry)*fontsCreated);
-			delete[] fontTable;
-		}
-		fontsCreated+=FONTS_STEPPING;
-		fontTable=tmp;
-	}
-	fontTable[fontsUsed].fontNumber=fontNumber;
-	fontTable[fontsUsed].fontPitchAndFamily=fontPitchAndFamily;
-	fontTable[fontsUsed].fontCharset=fontCharset;
 	if (!fontName)
 		return FALSE;
-	fontTable[fontsUsed].fontName=strdup(fontName);
-	if (!fontTable[fontsUsed].fontName)
-		return FALSE;
-	fontsUsed++;
+	fontEntry f;
+	f.fontNumber = fontNumber;
+	f.fontPitchAndFamily = fontPitchAndFamily;
+	f.fontCharset = fontCharset;
+	f.fontName = fontName;
+	fontTable.push_back(std::move(f));
 	return TRUE;
 }
 
 Bool32 CEDPage::GetFont(int number, uchar* fontNumber, uchar* fontPitchAndFamily, uchar* fontCharset,
 				char** fontName)
 {
-	if (number>=fontsUsed)
+	if (number < 0 || number >= FontCount())
 		return FALSE;
+	fontEntry &f = fontTable[number];
 	if (fontNumber)
-		*fontNumber=fontTable[number].fontNumber;
+		*fontNumber = f.fontNumber;
 	if (fontPitchAndFamily)
-		*fontPitchAndFamily=fontTable[number].fontPitchAndFamily;
+		*fontPitchAndFamily = f.fontPitchAndFamily;
 	if (fontCharset)
-		*fontCharset=fontTable[number].fontCharset;
+		*fontCharset = f.fontCharset;
 	if (fontName)
-		*fontName=fontTable[number].fontName;
+		*fontName = f.fontName.data();
 	return TRUE;
 }
 
 int CEDPage::GetFontByNum(uchar fontNumber)
 {
-	for (int i=0;i<fontsUsed;i++)
-		if (fontTable[i].fontNumber==fontNumber) return i;
+	for (int i = 0; i < FontCount(); i++)
+		if (fontTable[i].fontNumber == fontNumber)
+			return i;
 	return 0;
 }
 
-Bool32 CEDPage::CreatePicture(int pictNumber, EDSIZE pictSize, EDSIZE pictGoal, int pictAlign, int type, void * data, int len)
+Bool32 CEDPage::CreatePicture(int pictNumber, EDSIZE pictSize, EDSIZE pictGoal, int pictAlign, int type, const void * data, int len)
 {
-	if(picsUsed>=picsCreated)
-	{
-		pictEntry* tmp;
-		tmp = new pictEntry[picsCreated+PICS_STEPPING];
-		if (!tmp)
-			return FALSE;
-		if (picsTable)
-		{
-			memcpy(tmp,picsTable,sizeof(pictEntry)*picsCreated);
-			delete[] picsTable;
-		}
-		picsCreated+=PICS_STEPPING;
-		picsTable=tmp;
-	}
-	picsTable[picsUsed].pictNumber=pictNumber;
-	picsTable[picsUsed].pictSize=pictSize;
-	picsTable[picsUsed].pictGoal=pictGoal;
-	picsTable[picsUsed].type=type;
-	picsTable[picsUsed].pictAlign=pictAlign;
-	picsTable[picsUsed].len=len;
-	picsTable[picsUsed].data=malloc(len);
-	if (!picsTable[picsUsed].data)
-		return FALSE;
-	memcpy(picsTable[picsUsed].data,data,len);
-	picsUsed++;
+	pictEntry p;
+	p.pictNumber = pictNumber;
+	p.pictSize = pictSize;
+	p.pictGoal = pictGoal;
+	p.type = type;
+	p.pictAlign = pictAlign;
+	const char *bytes = static_cast<const char *>(data);
+	p.data.assign(bytes, bytes + len);
+	picsTable.push_back(std::move(p));
 	return TRUE;
 }
 
 /////////////////////////////////////////////////////////////////////
-CEDSection::CEDSection()
-{
-	numberOfColumns/*=numberOfFrames*/=0;
-//	pColSize=0;
-	borders.top=borders.bottom=borders.right=borders.left=0;
-	sectionBreak=0;
-	width=0;
-	height=0;
-	orientation=0;
-	headerY=0;
-	footerY=0;
-	numSnakeCols=0;
-	lineBetCol=0;
-	colInfo=0;
-	extData=0;
-	extDataLen=0;
-	paragraphs=0;
-	curPara=0;
-	internalNumber=0;
-	prev=next=0;
-	/*framesEnd=framesBeg=framesCur=*/columnsBeg=columnsEnd=columnsCur=0;
-}
-
-CEDSection::~CEDSection()
-{
-/*	curPara=paragraphs;
-	CEDParagraph * qq;
-	while (curPara)
-	{
-		qq=curPara->next;
-		delete curPara;
-		curPara=qq;
-	}
-*/}
-
 CEDParagraph * CEDSection::CreateColumn()
 {
 	if(!columnsBeg)
@@ -972,47 +859,6 @@ CEDParagraph * CEDSection::PrevParagraph(Bool32 _goThroughSect)
 }
 
 /////////////////////////////////////////////////////////////////////
-CEDParagraph::CEDParagraph()
-{
-	type = 0;
-	alignment=0;
-	layout.x=layout.w=layout.y=layout.h=0;
-	indent.left=indent.bottom=indent.right=indent.top=0;
-	userNumber=0;
-	border=0;
-	interval.cx=interval.cy=0;
-	descriptor=0;
-	leftBrdrType=0;
-	rightBrdrType=0;
-	topBrdrType=0;
-	bottomBrdrType=0;
-	leftBrdrWidth=0;
-	rightBrdrWidth=0;
-	topBrdrWidth=0;
-	bottomBrdrWidth=0;
-	brdrBtw=0;
-	extData=0;
-	extDataLen=0;
-	lines=0;
-	curLine=0;
-	internalNumber=0;
-	parentNumber=0;
-	prev=next=0;
-	numOfLines=0;
-}
-
-CEDParagraph::~CEDParagraph()
-{
-/*	curLine=lines;
-	CEDLine * qq;
-	while (curLine)
-	{
-		qq=curLine->next;
-		delete curLine;
-		curLine=qq;
-	}
-*/}
-
 CEDLine * CEDParagraph::InsertLine()
 {
 	CEDLine * line = new CEDLine;
@@ -1356,32 +1202,6 @@ int	CEDParagraph::GetCountLine()
 }
 
 /////////////////////////////////////////////////////////////////////
-CEDLine::CEDLine()
-{
-	extData=0;
-	extDataLen=0;
-	chars=0;
-	curChar=0;
-	internalNumber=0;
-	parentNumber=0;
-	prev=next=0;
-	numOfChars=0;
-	hardBreak=FALSE;
-	defChrFontHeight=-1;
-}
-
-CEDLine::~CEDLine()
-{
-/*	curChar=chars;
-	CEDChar * qq;
-	while (curChar)
-	{
-		qq=curChar->next;
-		delete curChar;
-		curChar=qq;
-	}
-*/}
-
 CEDChar * CEDLine::InsertChar()
 {
 	CEDChar * chr = new CEDChar;
@@ -1495,21 +1315,3 @@ int	CEDLine::GetCountChar()
 }
 
 /////////////////////////////////////////////////////////////////////
-CEDChar::CEDChar()
-{
-	layout.top=layout.bottom=layout.left=layout.right=0;
-	fontHeight=fontNum=fontAttribs=fontNum=fontLang=0;
-	foregroundColor=backgroundColor=0;
-	alternatives=0;
-	numOfAltern=0;
-	extData=0;
-	extDataLen=0;
-//	internalNumber=0;
-	parentNumber=0;
-	prev=next=0;
-}
-
-CEDChar::~CEDChar()
-{
-}
-

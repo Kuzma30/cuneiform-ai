@@ -139,7 +139,6 @@ void NewFormattedSDD(const sheet_disk_descr* pt)
 	mainPage->dpi.cx=mainPage->dpi.cy=pt->resolution;
 	mainPage->pageNumber=pt->sheet_numb;
 	mainPage->turn=pt->incline;
-	mainPage->NumberOfParagraphs=pt->quant_fragm;
 	mainPage->turn=pt->incline;
 }
 
@@ -187,7 +186,7 @@ void NewFormattedE(const edExtention* pt,const void* ptExt)
 		mainPage->dpi.cx=  fond->resolutionX;
 		mainPage->dpi.cy=  fond->resolutionY;
 		mainPage->unrecogChar=   fond->unrecogSymbol;
-		mainPage->imageName=strdup((char*)ptExt+sizeof(originalImageDesc));
+		mainPage->imageName=(const char*)ptExt+sizeof(originalImageDesc);
 		break;
 	}
 /*	case EDEXT_PICS:
@@ -211,17 +210,16 @@ void NewFormattedE(const edExtention* pt,const void* ptExt)
 		sect->numberOfColumns=0;//  sp->columns		;
 		sect->colInterval=   sp->colInterval	;
 		sect->numSnakeCols=  sp->numSnakeCols;
-		sect->colInfo=new EDCOL[sect->numSnakeCols];
+		sect->colInfo.assign(sect->numSnakeCols, EDCOL());
 		char * c=(char*)ptExt+sizeof(sectParams1);
-		int i;
-		for(i=0;i<sect->numSnakeCols;i++)
+		for (EDCOL &col : sect->colInfo)	// unaligned 32-bit values
 		{
-			sect->colInfo[i].width=*((int32_t*)c);
+			int32_t v; memcpy(&v, c, 4); col.width = v;
 			c+=4;
 		}
-		for(i=0;i<sect->numSnakeCols;i++)
+		for (EDCOL &col : sect->colInfo)
 		{
-			sect->colInfo[i].space=*((int32_t*)c);
+			int32_t v; memcpy(&v, c, 4); col.space = v;
 			c+=4;
 		}
 		sectParams2* sp2=(sectParams2*)c;
@@ -453,10 +451,8 @@ void NewFormattedL(const letter* pt,const uint32_t alternatives)
 	if (!lin)
 		lin=mainPage->GetCurSection()->GetCurParagraph()->InsertLine();//In case of wrong 'ed', such that symbols are before the definition of line
 */	CEDChar *chr=lin->InsertChar();
-	letterEx * lpData = new letterEx[alternatives];
-	memcpy(lpData,(void*)pt,alternatives*sizeof(letterEx));
-	chr->alternatives=/*(letter*)*/lpData;
-	chr->numOfAltern=alternatives;
+	const letterEx *alts = reinterpret_cast<const letterEx *>(pt);
+	chr->alternatives.assign(alts, alts + alternatives);
 	chr->layout.left=refBox.x;
 	chr->layout.top=refBox.y;
 	chr->layout.right=refBox.x+refBox.w;
@@ -976,9 +972,9 @@ Bool32	CED_FormattedWrite(char * fileName, CEDPage *page)
 						fl.language=lang=chr->fontLang;
 						if (!Write(hFile,(pchar)&fl,sizeof(fl))) goto ED_WRITE_END;
 					}
-					if (chr->alternatives)
+					if (!chr->alternatives.empty())
 					{
-						if (!Write(hFile,(pchar)chr->alternatives,chr->numOfAltern*sizeof(letterEx))) goto ED_WRITE_END;
+						if (!Write(hFile,(pchar)chr->alternatives.data(),chr->alternatives.size()*sizeof(letterEx))) goto ED_WRITE_END;
 					}
 					else
 					{
@@ -1019,18 +1015,18 @@ Bool32 WriteFontTable(HANDLE hFile, CEDPage* page)
 	//define the sum of lengths of all names of fonts
 	int len=0;
 	int q;
-	if (!(page->fontsUsed))
+	if (!page->FontCount())
 		return TRUE;
-	for (q=0;q<page->fontsUsed;q++)
+	for (q=0;q<page->FontCount();q++)
 	{
 		page->GetFont(q,0,0,0,&ch);
 		if (ch)
 			len+=strlen(ch)+1;
 	}
-	if (!WriteExtCode(hFile,EDEXT_FONTS,0,0,len+sizeof(fontDiscr)*page->fontsUsed)) return FALSE;
+	if (!WriteExtCode(hFile,EDEXT_FONTS,0,0,len+sizeof(fontDiscr)*page->FontCount())) return FALSE;
 
 	fontDiscr fond; memset(&fond,0,sizeof(fond));  /* no stack garbage in the file */
-	for (q=0;q<page->fontsUsed;q++)
+	for (q=0;q<page->FontCount();q++)
 	{
 		page->GetFont(q,&(fond.fontNumber),&(fond.fontPitchAndFamily),
 			&(fond.fontCharset),&ch);
@@ -1053,8 +1049,8 @@ Bool32 WriteTiffDescr(HANDLE hFile, CEDPage* page)
 	fond.resolutionX=(uint16_t)page->dpi.cx;
 	fond.resolutionY=(uint16_t)page->dpi.cy;
 	fond.unrecogSymbol=page->unrecogChar;
-	if (!WriteExtCode(hFile,EDEXT_TIFF_DESC,&fond,sizeof(fond),strlen(page->imageName)+1)) return FALSE;
-	if (!Write(hFile,(pchar)page->imageName,strlen(page->imageName)+1)) return FALSE;
+	if (!WriteExtCode(hFile,EDEXT_TIFF_DESC,&fond,sizeof(fond),page->imageName.size()+1)) return FALSE;
+	if (!Write(hFile,(pchar)page->imageName.c_str(),page->imageName.size()+1)) return FALSE;
 	return TRUE;
 }
 
@@ -1063,16 +1059,16 @@ Bool32 WritePictTable(HANDLE hFile, CEDPage* page)
 	//define sum of lengths of all pictures
 	int len=0;
 	int q;
-	if (!(page->picsUsed))
+	if (!page->PictCount())
 		return TRUE;
-	for (q=0;q<page->picsUsed;q++)
+	for (q=0;q<page->PictCount();q++)
 	{
-		len+=page->picsTable[q].len;
+		len+=page->picsTable[q].len();
 	}
-	if (!WriteExtCode(hFile,EDEXT_PICS,0,0,len+sizeof(pictDescr)*page->picsUsed)) return FALSE;
+	if (!WriteExtCode(hFile,EDEXT_PICS,0,0,len+sizeof(pictDescr)*page->PictCount())) return FALSE;
 
 	pictDescr picd; memset(&picd,0,sizeof(picd));  /* no stack garbage in the file */
-	for (q=0;q<page->picsUsed;q++)
+	for (q=0;q<page->PictCount();q++)
 	{
 		picd.pictAlign=page->picsTable[q].pictAlign;
 		picd.pictGoal.cx=page->picsTable[q].pictGoal.cx;
@@ -1080,13 +1076,13 @@ Bool32 WritePictTable(HANDLE hFile, CEDPage* page)
 		picd.pictNumber=page->picsTable[q].pictNumber;
 		picd.pictSize.cx=page->picsTable[q].pictSize.cx;
 		picd.pictSize.cy=page->picsTable[q].pictSize.cy;
-		picd.len=page->picsTable[q].len;
+		picd.len=page->picsTable[q].len();
 		picd.type=page->picsTable[q].type;
-		picd.size=page->picsTable[q].len+sizeof(picd);
+		picd.size=page->picsTable[q].len()+sizeof(picd);
 		//write picture info.
 		if (!Write(hFile,(pchar)&picd,sizeof(picd))) return FALSE;
 		//write picture
-		if (!Write(hFile,(pchar)page->picsTable[q].data,page->picsTable[q].len)) return FALSE;
+		if (!Write(hFile,(pchar)page->picsTable[q].data.data(),page->picsTable[q].len())) return FALSE;
 	}
 	return TRUE;
 }
