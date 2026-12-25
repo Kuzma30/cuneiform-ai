@@ -64,9 +64,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "diskrtab.h"
 #include "recdefs.h"
 
-extern  int16_t      minrow,bbs1,bbs2,bbs3,bbs4,Nb1,Nb2,Nb3;
 
 #include "minmax.h"
+#include "rcutp_prot.h"
 
 void snap_clear_screen(void);
 
@@ -203,8 +203,8 @@ MasIntervals1 MI1[MAX_CUT_POINT_NUMBER];
  raster_frag=raster_frag;
 
  hor_byte=(dx+7)>>3;
- i=((row+dy)-(minrow+bbs3)+1);
- dif=abs((row+dy+1)-(minrow+bbs3));
+ i=((row+dy)-(cut_bl.minrow+cut_bl.bbs3)+1);
+ dif=abs((row+dy+1)-(cut_bl.minrow+cut_bl.bbs3));
  if(i>2)
   {
    /*  ┌КГ╔А╚О╔БАО ╝А╜╝╒═╜╗╔ └ */
@@ -567,7 +567,7 @@ Coor_brus CB[MaxCountBrus+1];  // +1 Nick 24.08.2002, was bug
    Pcut_points  = cut_points + *cut_points;
    PPen         = penalty;
    memset(CB,0,sizeof(struct tag_brus) * MaxCountBrus);
-   min_height_t=((bbs3-bbs2)>>1)-2;
+   min_height_t=((cut_bl.bbs3-cut_bl.bbs2)>>1)-2;
    for(i=0; i<rx_bite; i++)
     {
      if(*Pproduct_two>0 && *Pproduct_two<=MaxHeightBrus && *CountCut==1 &&
@@ -825,7 +825,7 @@ uint16_t  min_pen;
  raster_frag=raster_frag;
  hor_byte =(dx+7)>>3;
  ver_byte =(dy+7)>>3;
- i=(row+dy)-(minrow+bbs3);
+ i=(row+dy)-(cut_bl.minrow+cut_bl.bbs3);
  if(i>=5)
   {
    if(i==5)  dw_ot_bbs3=2;
@@ -1253,7 +1253,7 @@ puchar  CurPos;
  CurPos=bufer;
  PPen=penalty;
  ver_byte=(dy+7)>>3;
- hgt_bbs=MIN(bbs3-bbs2,hgt);
+ hgt_bbs=MIN(cut_bl.bbs3-cut_bl.bbs2,hgt);
  up_position=0; dw_position=0;
  in_up=0; in_dw=0; out_up=0; out_dw=0;
 
@@ -1297,22 +1297,22 @@ void Alik_my_correct_base_lines(pint16_t bl_up,pint16_t bl_dw,int16_t dy,int16_t
 {
 int16_t hgt;
  up_position=0; dw_position=0;
- hgt=dy-abs((row+dy)-(minrow+bbs3));
+ hgt=dy-abs((row+dy)-(cut_bl.minrow+cut_bl.bbs3));
  up_position=Alik_up_position_double_serif(bufer,dy,dx,penalty,IntBuf,hgt);
  if(up_position<=1) up_position=0;
  if(
-   ((Nb1==127 || Nb1==-1) && (Nb2==127 || Nb2==-1) && (Nb3==127 || Nb3==-1))
+   ((cut_bl.Nb1==127 || cut_bl.Nb1==-1) && (cut_bl.Nb2==127 || cut_bl.Nb2==-1) && (cut_bl.Nb3==127 || cut_bl.Nb3==-1))
      ||
-   (Nb2<=0 || (abs(row-minrow)<POGRESHNOST &&
-              abs(hgt-(bbs3-bbs1))<POGRESHNOST)))
+   (cut_bl.Nb2<=0 || (abs(row-cut_bl.minrow)<POGRESHNOST &&
+              abs(hgt-(cut_bl.bbs3-cut_bl.bbs1))<POGRESHNOST)))
       {
        if((up_position<POGRESHNOST && dw_position!=dy)|| !dw_position)
                                    {*bl_up=0; *bl_dw=hgt; return;}
        else  {*bl_up=up_position;  *bl_dw=dw_position;    return;}
       }
 
- if((Nb1==127 || Nb1==-1) && abs(row-(minrow+bbs2))<POGRESHNOST &&
-               abs(hgt-(bbs3-bbs2))<POGRESHNOST)
+ if((cut_bl.Nb1==127 || cut_bl.Nb1==-1) && abs(row-(cut_bl.minrow+cut_bl.bbs2))<POGRESHNOST &&
+               abs(hgt-(cut_bl.bbs3-cut_bl.bbs2))<POGRESHNOST)
       {
        if((up_position<POGRESHNOST && abs(dw_position-hgt)<POGRESHNOST
           && dw_position!=dy) || !dw_position)
@@ -1321,9 +1321,9 @@ int16_t hgt;
 	    { *bl_up=up_position; *bl_dw=dw_position;  return;}
       }
  else
-   if(Nb1==127 || Nb1==-1)
+   if(cut_bl.Nb1==127 || cut_bl.Nb1==-1)
       {
-       if((up_position<POGRESHNOST && abs(hgt-(bbs3-bbs2))<POGRESHNOST &&
+       if((up_position<POGRESHNOST && abs(hgt-(cut_bl.bbs3-cut_bl.bbs2))<POGRESHNOST &&
                dw_position!=dy)|| !dw_position)
                                    {*bl_up=0; *bl_dw=hgt; return;}
        else  {*bl_up=up_position;  *bl_dw=dw_position;    return;}

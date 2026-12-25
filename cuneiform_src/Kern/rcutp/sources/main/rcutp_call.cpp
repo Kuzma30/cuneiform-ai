@@ -66,7 +66,6 @@
 #include "rcutp.h"
 
 #include "rcutp_prot.h"
-extern int16_t minrow, bbs1, bbs2, bbs3, bbs4, Nb1, Nb2, Nb3;
 extern uchar language;
 
 //-------------------------------------------------------
@@ -74,14 +73,14 @@ RCUTP_FUNC(Bool32) RCUTP_SetBL_for_CutPoints(
 		int16_t minrow0,int16_t bbs10,int16_t bbs20,int16_t bbs30,int16_t bbs40,
 		int16_t Nb10,int16_t Nb20,int16_t Nb30, uchar language0)
 {
-	minrow=minrow0;
-	bbs1 =bbs10;
-	bbs2 =bbs20;
-	bbs3 =bbs30;
-	bbs4 =bbs40;
-	Nb1 =Nb10;
-	Nb2 =Nb20;
-	Nb3 =Nb30;
+	cut_bl.minrow=minrow0;
+	cut_bl.bbs1 =bbs10;
+	cut_bl.bbs2 =bbs20;
+	cut_bl.bbs3 =bbs30;
+	cut_bl.bbs4 =bbs40;
+	cut_bl.Nb1 =Nb10;
+	cut_bl.Nb2 =Nb20;
+	cut_bl.Nb3 =Nb30;
 	language=language0;
 	return TRUE;
 }

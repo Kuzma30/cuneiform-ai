@@ -70,8 +70,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "lang_def.h"
 #include "recdefs.h"
 #include "minmax.h"
+#include "rcutp_prot.h"
 
-extern  int16_t      minrow,bbs1,bbs2,bbs3,bbs4,Nb1,Nb2,Nb3;
 extern  uchar      language;
 #ifndef MAX
 #define MAX(a,b)            (((a) > (b)) ? (a) : (b))
@@ -81,8 +81,8 @@ extern  uchar      language;
 #define MIN(a,b)            (((a) < (b)) ? (a) : (b))
 #endif
 
-alignas(16) uchar MemForCutPoints[65536];
-alignas(16) uchar MemForCutPointsTwo[65536];
+alignas(16) static uchar MemForCutPoints[65536];
+alignas(16) static uchar MemForCutPointsTwo[65536];
 
 /* The work buffers are carved into byte and int16_t arrays with byte
    sizes that may be odd; int16_t arrays must start at an even address. */
@@ -118,8 +118,8 @@ int16_t Alik_define_cut_points(
 char snap[380],*buf=snap;
 #endif
 
- bl_up=bbs2;
- bl_dw=bbs3;
+ bl_up=cut_bl.bbs2;
+ bl_dw=cut_bl.bbs3;
  adr_cut_points=(pint16_t)ForRaster3;
  ans_ptr=ans;
  hor_byte=(dx+7)>>3;
@@ -200,9 +200,9 @@ if(CP)
 #ifdef AlikBl
      buf+=sprintf(buf,"bl_up=%2d,bl_dw=%2d \n",bl_up,bl_dw); //,up_position); // Bound
      buf+=sprintf(buf,"bbs1=%2d, bbs2=%2d, bbs3=%2d, bbs4=%2d,  minrow=%2d,  row=%2d \n",
-                  bbs1,bbs2,bbs3,bbs4,minrow,row);
+                  cut_bl.bbs1,cut_bl.bbs2,cut_bl.bbs3,cut_bl.bbs4,cut_bl.minrow,row);
      buf+=sprintf(buf,"Nb1=%2d,  Nb2=%2d,  Nb3=%2d,  Nb4=%2d,  up=%2d,  dw=%2d",
-                  Nb1,Nb2,Nb3,Nb4,up_position,dw_position);
+                  cut_bl.Nb1,cut_bl.Nb2,cut_bl.Nb3,Nb4,up_position,dw_position);
 #endif
 
      if(bl_up>=0 && bl_dw<=dy)
@@ -224,7 +224,7 @@ if(CP)
 
      Alik_del_equal(cut_points);
      Alik_del_3_cut(adrw,cut_points,nshort,ver_byte,dx,CountCut);
-    if(abs((row+dy)-(minrow+bbs3))>3)
+    if(abs((row+dy)-(cut_bl.minrow+cut_bl.bbs3))>3)
      Alik_del_p_cut(adrw,cut_points,dx,dy,nshort,(char)(bl_dw-bl_up-3));
     if(language==PUMA_LANG_RUSSIAN)
      Alik_Check_Rus_D(raster_frag,SourceRaster,dy,dx,cut_points,IntBuf,row,

@@ -68,6 +68,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 int16_t  Alik_define_cut_points(pchar,struct own_cut *,int16_t,int16_t,int16_t);
 
+// The base lines of the line being cut (RCUTP_SetBL); defined in rcutp_main.cpp.
+struct CutBases
+{
+    int16_t minrow = 0;
+    int16_t bbs1 = 0, bbs2 = 0, bbs3 = 0, bbs4 = 0;
+    int16_t Nb1 = 0, Nb2 = 0, Nb3 = 0;
+};
+extern CutBases cut_bl;
+
 
 
 
