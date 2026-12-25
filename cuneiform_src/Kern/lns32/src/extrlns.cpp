@@ -745,12 +745,14 @@ static Bool _PreSwp( LnsInfoArray& larr, Bool hor )
 	}
    return TRUE;
 }
-Bool ExtractEvents(CLINE_handle hCLINE, LinesTotalInfo  *lti)
+Bool ExtractEvents(CLINE_container hCLINE, LinesTotalInfo  *lti)
 {
 
 	Bool hor;//горизонтальный - вертикальный
 	LnsInfoArray larr;
-	CLINE_handle hLine, hEvent, hInterval;//хэндлы
+	CLINE_line hLine;
+	CLINE_event hEvent;
+	CLINE_interval hInterval;//хэндлы
 	DEvent Event;//структура для дэшей
 	DInterval Interval;//структура для интервалов
 	CPDLine pLine;//указатель на структуру для линии

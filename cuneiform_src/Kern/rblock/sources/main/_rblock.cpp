@@ -78,7 +78,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 	jmp_buf fatal_error_exit;	// For error handling
 	int16_t nStrings;
-	CLINE_handle HCLINE=0;
+	CLINE_container HCLINE=0;
 	int16_t nIncline;
 
 
@@ -89,7 +89,7 @@ Handle MainWindowD;
 
 
 //###########################################
-RBLOCK_FUNC(Bool32) RBLOCK_ExtractTextBlocks(CCOM_handle hCCOM,Handle hCPAGE,CLINE_handle hCLINE)
+RBLOCK_FUNC(Bool32) RBLOCK_ExtractTextBlocks(CCOM_handle hCCOM,Handle hCPAGE,CLINE_container hCLINE)
 {
   SetReturnCode_rblock(IDS_ERR_NO);
   Open_Res_Log();

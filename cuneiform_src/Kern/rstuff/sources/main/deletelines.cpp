@@ -99,15 +99,15 @@ Bool InitLineMas(MyLine** ppLines,int len);
 void DelLineMas(MyLine *masp);
 Bool DelOneHorLine(uchar* pmasp,const int bytewide,int num_str,int begx,int begy,int endx,int endy,int wide10);
 Bool DelOneVerLine(uchar* pmasp,const int bytewide,int num_str,int begx,int begy,int endx,int endy,int wide10);
-Bool DelLineFromInside(uchar* pmasp,const int bytewide,int num_str,CLINE_handle hline);
+Bool DelLineFromInside(uchar* pmasp,const int bytewide,int num_str,CLINE_line hline);
 
 
 
-Bool32 DeleteLines(Handle hCPage,void* phCLINE, const char* ImageDelLines)
+Bool32 DeleteLines(Handle hCPage,CLINE_container* phCLINE, const char* ImageDelLines)
 {
 //	LDPUMA_ConsoleN("Активизируется функция тривиального удаления линий");
 	int time=clock();
-	CLINE_handle* pCLINE=(CLINE_handle*)phCLINE;
+	CLINE_container* pCLINE=phCLINE;
     MyLine* pHorLines=NULL;
 	MyLine* pVerLines=NULL;
 	int nHorLines=0;
@@ -178,7 +178,7 @@ Bool32 DeleteLines(Handle hCPage,void* phCLINE, const char* ImageDelLines)
 //	uchar* pos2=(uchar*)(ctdib->GetPtrToPixel (pHorLines[0].begx,pHorLines[0].begy));
 
 	uint32_t size_line_com=sizeof(LINE_COM);
-	CLINE_handle hline;
+	CLINE_line hline;
 
    if(LDPUMA_Skip(ObvKillLines))
    {
@@ -1090,10 +1090,10 @@ Bool GetMasP(Handle hCPage,uchar* ImageName,int x1,int y1,int x2,int y2,uchar** 
 }
 */
 
-Bool DelLineFromInside(uchar* pmasp,const int bytewide,int num_str,CLINE_handle hline)
+Bool DelLineFromInside(uchar* pmasp,const int bytewide,int num_str,CLINE_line hline)
 {
- CLINE_handle hevent;
- CLINE_handle hinv;
+ CLINE_event hevent;
+ CLINE_interval hinv;
  CPDLine data_line;
  CPDEvent data_event;
  CPDInterval data_inv;
@@ -1581,9 +1581,9 @@ Bool DelLineFromInside(uchar* pmasp,const int bytewide,int num_str,CLINE_handle 
 }
 
 /************************************************************************************************/
-Bool32 DeleteDotLines(void* phCLINE, const char* ImageDelLines)
+Bool32 DeleteDotLines(CLINE_container* phCLINE, const char* ImageDelLines)
 {
-	CLINE_handle* pCLINE=(CLINE_handle*)phCLINE;
+	CLINE_container* pCLINE=phCLINE;
 
 	CIMAGEIMAGECALLBACK         cbk;
 	CIMAGEIMAGECALLBACK         cbk1;
@@ -1619,7 +1619,7 @@ Bool32 DeleteDotLines(void* phCLINE, const char* ImageDelLines)
     int num_str=ctdib->GetLinesNumber ();
 
     uchar* pmasp=(uchar*)(ctdib->GetPtrToBitFild());
-	CLINE_handle hline;
+	CLINE_line hline;
 
     for(hline=CLINE_GetFirstLine(*pCLINE);hline;hline=CLINE_GetNextLine(hline))
     {

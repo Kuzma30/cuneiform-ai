@@ -122,6 +122,14 @@ typedef int16_t * pint16_t;
 
 typedef void * Handle;
 typedef struct _CCOM_cont * CCOM_handle;	// a CCOM component container
+// Handles of the CLINE objects (classes defined inside cline)
+class CHLine; class CLine; class CEvent; class CCutPoint; class CComponent; class CInterval;
+typedef CHLine*     CLINE_container;	// a container of lines
+typedef CLine*      CLINE_line;
+typedef CEvent*     CLINE_event;
+typedef CCutPoint*  CLINE_cutpoint;
+typedef CComponent* CLINE_comp;
+typedef CInterval*  CLINE_interval;	// an interval of an event or a cut point
 
 #ifndef   FALSE
 #define FALSE               0

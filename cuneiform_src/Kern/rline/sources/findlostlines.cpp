@@ -103,7 +103,7 @@ using namespace std;
 /***********************************************************************************************/
 typedef struct tagLineData
 {
-	CLINE_handle hLine;
+	CLINE_line hLine;
 	Rect32 rect;
 	uint32_t flag;
 #define FL_GOOD 1
@@ -112,8 +112,8 @@ typedef struct tagLineData
 
 typedef struct tagFLLData
 {
-	CLINE_handle hCLINE;
-	CLINE_handle hTempContainer;
+	CLINE_container hCLINE;
+	CLINE_container hTempContainer;
 	int32_t line_distance_x;
 	int32_t line_distance_y;
 	PAGEINFO* pInfo;
@@ -147,7 +147,7 @@ extern Handle hPrintCheckedRects;
 void getLineIdealStrictRectangular(const NR_SimpLine *pdLine, Rect32* pRect, bool is_horiz,
 								   int32_t nIncline, int32_t spread = 0);
 Bool32 addLine(CPDLine pLine, LineData* aLines, int32_t *used_lines, int32_t *nCP, int32_t nLines,
-			   bool is_horiz, int32_t nIncline, CLINE_handle hLine, int32_t spread = 0);
+			   bool is_horiz, int32_t nIncline, CLINE_line hLine, int32_t spread = 0);
 Bool32 getLostLines(const FLLData *work_data, const LineData* aCPLines, const int32_t nCPLines,
 					const LineData* aContLines, const int32_t nContLines, const bool is_horiz,
 					Point32* aCP, const int32_t nCP);
@@ -157,7 +157,7 @@ Bool32 checkBlack(int32_t black, bool is_good);
 int32_t getRasterBlack(NR_SimpLine* term, bool is_horiz, const FLLData* work_data);
 Bool32 getEnds(Point32* cur_end, const Point32* finish_end, double angle, bool is_horiz,
 			 int32_t lend1, int32_t lend2, const FLLData* work_data, bool checkupper);
-void updateLine(/*CLINE_handle* hLine, */const FLLData* work_data, bool is_horiz, Point32* begin,
+void updateLine(/*CLINE_line* hLine, */const FLLData* work_data, bool is_horiz, Point32* begin,
 				Point32* end);
 Bool32 checkCross(const Rect32* rect1, const Rect32* rect2, bool is_horiz);
 
@@ -202,7 +202,7 @@ static int CompareDesc( const void *elem1, const void *elem2 )
 }
 
 /***********************************************************************************************/
-Bool32 findLostLines(CLINE_handle hCLINE, PAGEINFO* info)
+Bool32 findLostLines(CLINE_container hCLINE, PAGEINFO* info)
 {
 	if (!LDPUMA_Skip(hLinesPass2DebugSkipFindLost))
 		return TRUE;
@@ -257,7 +257,7 @@ Bool32 findLostLines(CLINE_handle hCLINE, PAGEINFO* info)
 	const int32_t spread = 5;
 	const int32_t break_cp = 500;
 
-	for (CLINE_handle hLine = CLINE_GetFirstLine(hCLINE); hLine; hLine = CLINE_GetNextLine(hLine))
+	for (CLINE_line hLine = CLINE_GetFirstLine(hCLINE); hLine; hLine = CLINE_GetNextLine(hLine))
 	{
 		if (!(pLine = CLINE_GetLineData(hLine)))
 			continue;
@@ -337,7 +337,7 @@ Bool32 findLostLines(CLINE_handle hCLINE, PAGEINFO* info)
 
 				//remove crossed lines
 				//--------------------
-				CLINE_handle hNewLine;
+				CLINE_line hNewLine;
 				for (hNewLine = CLINE_GetFirstLine(fll_data.hTempContainer); hNewLine; hNewLine = CLINE_GetNextLine(hNewLine))
 				{
 					CPDLine pNewLine = CLINE_GetLineData(hNewLine);
@@ -354,7 +354,7 @@ Bool32 findLostLines(CLINE_handle hCLINE, PAGEINFO* info)
 					rect.top -= spread;
 					rect.bottom += spread;
 
-					CLINE_handle hLine = CLINE_GetFirstLine(hCLINE);
+					CLINE_line hLine = CLINE_GetFirstLine(hCLINE);
 
 					while(hLine)
 					{
@@ -367,7 +367,7 @@ Bool32 findLostLines(CLINE_handle hCLINE, PAGEINFO* info)
 							continue;
 						}
 
-						CLINE_handle hTemp = CLINE_GetNextLine(hLine);
+						CLINE_line hTemp = CLINE_GetNextLine(hLine);
 
 						if (pLine->Line.Beg_X >= rect.left && pLine->Line.End_X >= rect.left &&
 							pLine->Line.Beg_Y >= rect.top && pLine->Line.End_Y >= rect.top &&
@@ -383,7 +383,7 @@ Bool32 findLostLines(CLINE_handle hCLINE, PAGEINFO* info)
 
 				while (hNewLine)
 				{
-					CLINE_handle hTemp = CLINE_GetNextLine(hNewLine);
+					CLINE_line hTemp = CLINE_GetNextLine(hNewLine);
 
 					if (!CLINE_MoveLine(hCLINE, fll_data.hTempContainer, hNewLine))
 					{
@@ -427,7 +427,7 @@ void PrintErrorString(char* errstring)
 #endif
 /********************************************************************************************/
 Bool32 addLine(CPDLine pLine, LineData* aLines, int32_t *used_lines, int32_t *nCP, int32_t nLines,
-			   bool is_horiz, int32_t nIncline, CLINE_handle hLine, int32_t spread)
+			   bool is_horiz, int32_t nIncline, CLINE_line hLine, int32_t spread)
 {
 	if (*used_lines >= nLines)
 	{
@@ -470,7 +470,7 @@ Bool32 getLostLines(const FLLData *work_data, const LineData* aCPLines, const in
 	//-----------------------
 	const int32_t hyst_spread = is_horiz ? work_data->line_distance_x>>1 : work_data->line_distance_y>>1;
 	const uint32_t good_line = FL_GOOD | FL_HAS_CP;
-	CLINE_handle hCP;
+	CLINE_cutpoint hCP;
 	CPDCutPoint pCP;
 	int32_t cp = 0, cp_level;
 	int32_t nIncline = work_data->pInfo->Incline2048;
@@ -1398,13 +1398,13 @@ Bool32 getEnds(Point32* cur_end, const Point32* finish_end, double angle, bool i
 	return FALSE;
 }
 /********************************************************************************************/
-void updateLine(/*CLINE_handle* hLine, */const FLLData* work_data, bool is_horiz, Point32* begin,
+void updateLine(/*CLINE_line* hLine, */const FLLData* work_data, bool is_horiz, Point32* begin,
 				Point32* end)
 {
 	int32_t nIncline = work_data->pInfo->Incline2048;
 	DLine dLine;
-//	CLINE_handle hContainer = work_data->hCLINE;
-	CLINE_handle hContainer = work_data->hTempContainer;
+//	CLINE_container hContainer = work_data->hCLINE;
+	CLINE_container hContainer = work_data->hTempContainer;
 	int32_t bad_lines;
 	LineData *aBadLines;
 	Rect32 rect;
@@ -1454,7 +1454,7 @@ void updateLine(/*CLINE_handle* hLine, */const FLLData* work_data, bool is_horiz
 		is_horiz && dLine.Line.End_Y - dLine.Line.Beg_Y <= abs(dLine.Line.End_X - dLine.Line.Beg_X))
 		return;
 
-	CLINE_handle hTempLine = CLINE_AddNewLine(hContainer);
+	CLINE_line hTempLine = CLINE_AddNewLine(hContainer);
 
 	CLINE_SetLineData(hTempLine, &dLine);
 

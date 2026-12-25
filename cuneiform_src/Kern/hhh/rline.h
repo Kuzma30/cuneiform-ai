@@ -96,11 +96,11 @@ typedef enum
 
 #define DEC_FUN(a,b,c) typedef a (*FN##b)c; RLINE_FUNC(a) b c
 
-DEC_FUN(Bool32,  RLINE_SearchLines,(void* lpInPage,void* hpCLINE));
+DEC_FUN(Bool32,  RLINE_SearchLines,(void* lpInPage,CLINE_container* phCLINE));
 DEC_FUN(Bool32,  RLINE_DeleteLines,(void* lpInPage, const char* lpOutDIB));
-DEC_FUN(Bool32,  RLINE_LinesPass1, (Handle hCPage,CCOM_handle hCCOM,void* phCLINE,PBool32 pgneed_clean_line, Bool32 sdl, uchar lang));
-DEC_FUN(Bool32,  RLINE_LinesPass2, (CCOM_handle hCCOM,void* phCLINE, Handle hCPAGE));
-DEC_FUN(Bool32,  RLINE_LinesPass3, (Handle hCPage, Handle hCLINE, CCOM_handle hCCOM, uchar lang));
+DEC_FUN(Bool32,  RLINE_LinesPass1, (Handle hCPage,CCOM_handle hCCOM,CLINE_container* phCLINE,PBool32 pgneed_clean_line, Bool32 sdl, uchar lang));
+DEC_FUN(Bool32,  RLINE_LinesPass2, (CCOM_handle hCCOM,CLINE_container* phCLINE, Handle hCPAGE));
+DEC_FUN(Bool32,  RLINE_LinesPass3, (Handle hCPage, CLINE_container hCLINE, CCOM_handle hCCOM, uchar lang));
 //DEC_FUN(Bool32,  RLINE_DeleteLines,(void* lpInName , void* lpDIB, void** lpOutName));
 
 /*

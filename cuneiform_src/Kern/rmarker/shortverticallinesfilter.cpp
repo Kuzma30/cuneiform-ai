@@ -166,12 +166,12 @@ Bool32 ReadSVLFromPageContainer ( LinesTotalInfo *LTInfo, PRMPreProcessImage Ima
  int num=0;
  int count=0;
  Handle hPage=Image->hCPAGE;
- CLINE_handle hCLINE=Image->hCLINE;
+ CLINE_container hCLINE=Image->hCLINE;
 
 
 //   if(!LDPUMA_Skip(hUseCLine))
 //   {
-	 CLINE_handle hline;
+	 CLINE_line hline;
 	 CPDLine cpdata;
 	 hline=CLINE_GetFirstLine(hCLINE);
      LTInfo->Hor.Cnt=0;

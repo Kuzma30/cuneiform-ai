@@ -147,7 +147,7 @@ Bool LoadLinesVP_rv (Handle hC, int Type, void *vB, char *pStr, uint16_t *pCode)
 }
 #endif
 /*---------------------------------------------------------------------------*/
-Bool LoadLinesVP_rv (CLINE_handle hC, int Type, void *vB, char *pStr, uint16_t *pCode)
+Bool LoadLinesVP_rv (CLINE_container hC, int Type, void *vB, char *pStr, uint16_t *pCode)
 {
 	Bool ret;
 	UN_BUFF *pB;
@@ -258,7 +258,7 @@ Bool LoadLinesTotalInfo_rv (Handle hC, void *vB, char *pStr)
 	return RV_TRUE;
 }
 /*---------------------------------------------------------------------------*/
-Bool LoadLinesInfo_rv (CLINE_handle hC, void *vB, char *pStr,Bool Hori)
+Bool LoadLinesInfo_rv (CLINE_container hC, void *vB, char *pStr,Bool Hori)
 {
 	int Cnt;
 	uint32_t err32, nTeor;
@@ -274,7 +274,7 @@ Bool LoadLinesInfo_rv (CLINE_handle hC, void *vB, char *pStr,Bool Hori)
 		return RV_DOUBT;
 	}
 	Cnt=0;
-	for(CLINE_handle hline=CLINE_GetFirstLine(hC);hline;hline=CLINE_GetNextLine(hline))
+	for(CLINE_line hline=CLINE_GetFirstLine(hC);hline;hline=CLINE_GetNextLine(hline))
 	{
 		CPDLine cpdata=CLINE_GetLineData(hline);
 		err32 = CLINE_GetReturnCode ();
@@ -435,7 +435,7 @@ Bool MyReSetLines (void *vLti, int MaxNumLin, Handle hCPage, Handle HoriType
 	return TRUE;
 }
 /*----------------------------------------------------------------------------*/
-Bool MyReSetLines(void* vLines,int count,CLINE_handle hCLINE,char *pStr)
+Bool MyReSetLines(void* vLines,int count,CLINE_container hCLINE,char *pStr)
 {
 	uint32_t nTeor;
 	nTeor=sizeof(DLine);
@@ -447,7 +447,7 @@ Bool MyReSetLines(void* vLines,int count,CLINE_handle hCLINE,char *pStr)
 	int End_X;
 	int Beg_Y;
 	int End_Y;
-	for(CLINE_handle hline=CLINE_GetFirstLine(hCLINE);hline&&count;hline=CLINE_GetNextLine(hline))
+	for(CLINE_line hline=CLINE_GetFirstLine(hCLINE);hline&&count;hline=CLINE_GetNextLine(hline))
 	{
 	 cpdata=CLINE_GetLineData(hline);
 	 if(!cpdata)

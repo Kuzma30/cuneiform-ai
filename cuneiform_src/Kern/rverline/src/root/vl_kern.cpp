@@ -99,8 +99,8 @@ Bool WasInitRVERLINE ();
 void GiveMemFor_FWP_Inst (int **ppWhatDo, int *nLimComp);
 Bool MyGetLines (LinesTotalInfo *pLti, int MaxNumLin, Handle hCPage, uint32_t *pHoriType, uint32_t *pVertType, char *pStr);
 Bool MyReSetLines (void *vLti, int MaxNumLin, Handle hCPage, uint32_t HoriType, uint32_t VertType);
-Bool MyGetLines (LinesTotalInfo *pLti, int MaxNumLin, CLINE_handle hCLINE, char *pStr);
-Bool MyReSetLines (void *vLti, int MaxNumLin, CLINE_handle hCLINE);
+Bool MyGetLines (LinesTotalInfo *pLti, int MaxNumLin, CLINE_container hCLINE, char *pStr);
+Bool MyReSetLines (void *vLti, int MaxNumLin, CLINE_container hCLINE);
 void MySetNegative (void *vB, Handle hCPage);
 Bool MyGetComp (CCOM_handle hCCOM, Rect16 *pRc, int *nRC, int MyMaxC, int Filter);
 void New_MarkVerifiedLines (void *vLti, Handle hCPage, Rect16 *pRc, int *pWhatDo
@@ -130,7 +130,7 @@ RVERLINE_FUNC(Bool32) RVERLINE_MarkLines (CCOM_handle hCComp, Handle hCPage)
 	int iZher[MaxZherTotal], nZher;
 	void *Zhertvy[MaxZherTotal];
     PAGEINFO info = {0};
-	CLINE_handle hCLINE=CLINE_GetMainContainer();
+	CLINE_container hCLINE=CLINE_GetMainContainer();
 	ret = WasInitRVERLINE ();
 	if (!ret)
 		return FALSE;

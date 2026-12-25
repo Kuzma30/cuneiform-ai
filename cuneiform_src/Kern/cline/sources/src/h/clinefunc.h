@@ -58,8 +58,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "lcline.h"
 
 
-CLINE_handle GetHandle(void* lp);
-void* GetLP(CLINE_handle handle);
 Bool CopyData(const void* from,void* to,int size);
 Bool IfExistContainer(CHLine* pelem);
 Bool IfExistLine(CLine* pelem);

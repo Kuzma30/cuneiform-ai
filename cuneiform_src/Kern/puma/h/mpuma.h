@@ -139,7 +139,7 @@ EXTERN char szFormatTbl1[] VAL("%stbl1%s.dat");
 EXTERN int32_t gnNumberTables VAL(0);
 EXTERN CCOM_handle hCCOM VAL(NULL);
 EXTERN Handle hCPAGE VAL(NULL);
-EXTERN CLINE_handle hCLINE VAL(0);
+EXTERN CLINE_container hCLINE VAL(0);
 EXTERN CCOM_handle hLinesCCOM VAL(NULL);
 // компоненты с линиями
 EXTERN Handle ghEdPage VAL(NULL);

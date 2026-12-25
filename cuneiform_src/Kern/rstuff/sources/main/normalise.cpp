@@ -1178,7 +1178,7 @@ Bool32 CalcIncline(PRSPreProcessImage Image)
 	void *vMain;
 	char *cWork;
 	Handle hCPage=Image->hCPAGE;
-	CLINE_handle hCLINE=*((CLINE_handle*)Image->phCLINE);
+	CLINE_container hCLINE=*(Image->phCLINE);
 
 	GetPageInfo(hCPage,&info);
 

@@ -115,14 +115,14 @@ Bool32 SearchAndKill ( PRSPreProcessImage Image, LinesTotalInfo *LTInfo )
 	uint32_t size_line_com=sizeof(LINE_COM);
 	Handle hCPage=Image->hCPAGE;
 	LineInfo linfo;
-	CLINE_handle* pCLINE=(CLINE_handle*)(Image->phCLINE);
+	CLINE_container* pCLINE=(Image->phCLINE);
 
 	int count_comp=CCOM_GetContainerVolume(*(Image->phCCOM));
 	int count_line=CLINE_GetLineCount(*pCLINE);
 	if(count_comp>10000||count_line>600)
 		return TRUE;
 
-	 CLINE_handle hline;
+	 CLINE_line hline;
 	 CPDLine cpdata;
 	 LineCount=0;
 	 hline=CLINE_GetFirstLine(*pCLINE);

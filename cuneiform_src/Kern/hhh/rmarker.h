@@ -107,7 +107,7 @@ typedef struct tagRMPreProcessImage
 	uint32_t  gnTables;
 	Handle	hCPAGE;
 	CCOM_handle  hCCOM;
-	Handle  hCLINE;
+	CLINE_container  hCLINE;
 	Handle  hDebugCancelSearchPictures;
 	Handle  hDebugCancelComponent;
 	Handle  hDebugCancelTurn;

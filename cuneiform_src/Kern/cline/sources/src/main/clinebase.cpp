@@ -71,7 +71,6 @@ Handle Root = NULL;
 Handle MainDebug = NULL;
 Handle MemStat = NULL;
 
-CLINE_handle hcode;
 int CLINE_Debug;
 int CLINE_Debug_2;
 int size_inv = 0;
@@ -130,9 +129,6 @@ CLINE_FUNC Bool CLINE_Init(int, Handle) {
 		return FALSE;
 	}
 
-	int time = clock();
-	time = abs(time);
-	hcode = (CLINE_handle)(intptr_t) time;
 	CLINE_Debug = 0;
 	CLINE_Debug_2 = 0;
 

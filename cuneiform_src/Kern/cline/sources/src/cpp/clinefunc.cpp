@@ -60,7 +60,6 @@
 #include "dpuma.h"
 #include "compat_defs.h"
 
-extern CLINE_handle hcode;
 extern Handle MemStat;
 #define ADD_LEN_MAS   50
 
@@ -72,14 +71,6 @@ extern int len_line_mas;
 extern int len_hline_mas;
 
 extern LIST<CHLine>* pLCont;
-
-CLINE_handle GetHandle(void* lp) {
-	return (CLINE_handle)(lp);
-}
-
-void* GetLP(CLINE_handle handle) {
-	return (void*) handle;
-}
 
 Bool CopyData(const void* from, void* to, int size) {
 #ifdef _DEBUG

@@ -143,7 +143,7 @@ LNS_FUNC( Bool16 )          LnsExtractLines( int32_t   min_h_len,
                                     *result_h_count, *result_v_count );
 	return lnserr == 0;
 }
-LNS_FUNC( Bool16 )			ExtractAllEvents(CLINE_handle hCLINE, LinesTotalInfo  *lti)
+LNS_FUNC( Bool16 )			ExtractAllEvents(CLINE_container hCLINE, LinesTotalInfo  *lti)
 {
 	return ExtractEvents(hCLINE, lti);
 }

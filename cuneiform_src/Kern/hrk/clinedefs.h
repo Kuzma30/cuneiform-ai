@@ -64,7 +64,6 @@
 
 #define CLINE_MaxVerticsNumber        4
 
-typedef void* CLINE_handle;
 
 typedef union {
 	struct {
@@ -136,7 +135,7 @@ typedef struct Line_Data_struct {
 	Bool32 ProcessingType; // тип обработки линии(гор. или верт.)
 	int32_t LineEventsLength; // сумма черных точек линии
 	double Degree;
-	Handle RelationshipIndex; // индекс коробки компонент
+	CLINE_line RelationshipIndex; // индекс коробки компонент
 	Bool32 FlagCalculatedWidth;
 	Bool32 FlagExtensible;
 	Bool32 FlagDot; // устанавливается когда линия точечная

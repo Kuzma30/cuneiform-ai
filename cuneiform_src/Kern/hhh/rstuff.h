@@ -114,7 +114,7 @@ typedef struct tagRSPreProcessImage
 	CCOM_handle* phCCOM;
 	void *  pinfo;
 	CCOM_handle* phLinesCCOM;
-	void *  phCLINE;
+	CLINE_container*  phCLINE;
 	PBool32 pgneed_clean_line;
 	int32_t *  pgnNumberTables;
 	uint32_t  gnPictures;

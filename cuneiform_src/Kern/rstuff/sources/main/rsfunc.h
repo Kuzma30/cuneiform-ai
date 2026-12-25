@@ -85,8 +85,8 @@ void DebugDPumaShowComponents(PRSPreProcessImage, Handle, uint32_t, int32_t, uin
 Bool32    Binarise( void );
 Bool32    Normalise( PRSPreProcessImage );
 Bool32    VerifyN( PRSPreProcessImage );
-Bool32    DeleteLines(Handle hCPage, void* phCLINE, const char* ImageDelLines);
-Bool32    DeleteDotLines(void* phCLINE, const char* ImageDelLines);
+Bool32    DeleteLines(Handle hCPage, CLINE_container* phCLINE, const char* ImageDelLines);
+Bool32    DeleteDotLines(CLINE_container* phCLINE, const char* ImageDelLines);
 
 Bool32    KillLinesN( PRSPreProcessImage );
 Bool32    Layout( PRSPreProcessImage );

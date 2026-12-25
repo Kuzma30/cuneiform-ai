@@ -701,11 +701,11 @@ RSTR_FUNC(Bool32) RSTRNewPage(int32_t resolutiony, Handle myPage )
 #ifdef _USE_CPAGE_
 	if( myPage )
 	{
-		CLINE_handle hCLINE=CLINE_GetMainContainer();
+		CLINE_container hCLINE=CLINE_GetMainContainer();
 
 		//	if(!LDPUMA_Skip(hUseCLine))
 		//    {
-		CLINE_handle hline;
+		CLINE_line hline;
 		CPDLine cpdata;
 		hline=CLINE_GetFirstLine(hCLINE);
 		if(!hline)
@@ -873,11 +873,11 @@ RSTR_FUNC(Bool32) RSTR_EndPage( Handle myPage )
 		{
 			uint32_t size_line_com=sizeof(LINE_COM);
 			int size_line_data=sizeof(DLine);
-			CLINE_handle hCLINE=CLINE_GetMainContainer();
+			CLINE_container hCLINE=CLINE_GetMainContainer();
 
 			//	if(!LDPUMA_Skip(hUseCLine))
 			//    {
-			CLINE_handle hline;
+			CLINE_line hline;
 			CPDLine cpdata;
 			DLine data;
 			hline=CLINE_GetFirstLine(hCLINE);

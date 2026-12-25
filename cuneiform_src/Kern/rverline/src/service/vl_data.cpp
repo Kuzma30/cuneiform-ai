@@ -200,9 +200,9 @@ Bool MyGetLines (LinesTotalInfo *pLti, int MaxNumLin, Handle *hCPage, Handle *pH
 	return TRUE;
 }
 /*----------------------------------------------------------------------------*/
-Bool MyGetLines (LinesTotalInfo *pLti, int MaxNumLin,CLINE_handle hCLINE,char *pStr)
+Bool MyGetLines (LinesTotalInfo *pLti, int MaxNumLin,CLINE_container hCLINE,char *pStr)
 {
-	CLINE_handle hline;
+	CLINE_line hline;
 	int count_hor=0;
 	int count_ver=0;
 	LineInfo *pLHor, *pLVer;
@@ -363,11 +363,11 @@ Bool MyReSetLines (void *vLti, int MaxNumLin, Handle hCPage, Handle HoriType, Ha
 	return TRUE;
 }
 /*----------------------------------------------------------------------------*/
-Bool MyReSetLines (void *vLti, int MaxNumLin, CLINE_handle hCLINE)
+Bool MyReSetLines (void *vLti, int MaxNumLin, CLINE_container hCLINE)
 {
 	LinesTotalInfo *pLti;
 	pLti = (LinesTotalInfo *)vLti;
-	CLINE_handle hline;
+	CLINE_line hline;
 	DLine data;
 	LineInfo* HorLine=pLti->Hor.Lns;
 	LineInfo* VerLine=pLti->Ver.Lns;

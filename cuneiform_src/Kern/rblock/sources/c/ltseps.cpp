@@ -132,8 +132,8 @@ void SeparatorsGet (void)
 	POLY_  *pPics;
 //	extern Handle hUseCLine;
     uint32_t size_line_com=sizeof(LINE_COM);
-	CLINE_handle hline;
-	extern CLINE_handle HCLINE;
+	CLINE_line hline;
+	extern CLINE_container HCLINE;
 
 
 	pPage = CPAGE_GetHandlePage(CPAGE_GetCurrentPage( ));

@@ -4260,13 +4260,13 @@ Bool CheckLines(RECT* Rect, Bool FlagVer, RtfSectorInfo *SectorInfo)
    return FALSE;
 
   hPage  = CPAGE_GetHandlePage ( CPAGE_GetCurrentPage()  );
-  CLINE_handle hCLINE = CLINE_GetMainContainer();
+  CLINE_container hCLINE = CLINE_GetMainContainer();
   HCentre = Rect->left+(Rect->right-Rect->left)/2;
   VCentre = Rect->top+(Rect->bottom-Rect->top)/2;
 
 //   if(!LDPUMA_Skip(hUseCLine))
 //   {
-	 CLINE_handle hline;
+	 CLINE_line hline;
 	 CPDLine cpdata;
 	 DLine data;
 	 hline=CLINE_GetFirstLine(hCLINE);
@@ -4409,11 +4409,11 @@ void Cleaning_LI_FRMT_Used_Flag(void)
  uint32_t size_line_com=sizeof(LINE_COM);
 
  hPage  = CPAGE_GetHandlePage ( CPAGE_GetCurrentPage()  );
- CLINE_handle hCLINE=CLINE_GetMainContainer();
+ CLINE_container hCLINE=CLINE_GetMainContainer();
 
 //  if(!LDPUMA_Skip(hUseCLine))
 //  {
-  CLINE_handle hline;
+  CLINE_line hline;
   CPDLine cpdata;
   DLine data;
   hline=CLINE_GetFirstLine(hCLINE);

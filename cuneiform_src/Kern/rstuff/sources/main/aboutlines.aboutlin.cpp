@@ -199,9 +199,9 @@ Bool32 AboutLines (PRSPreProcessImage Image, Bool32 *BadScan, int32_t *ScanQual)
 			if (Image->pgneed_clean_line!=NULL)
 			{
 				*Image->pgneed_clean_line = FALSE;
-				CLINE_handle hCLINE=*((CLINE_handle*)(Image->phCLINE));
+				CLINE_container hCLINE=*((Image->phCLINE));
 				Bool fl_break=FALSE;
-				for(CLINE_handle hline=CLINE_GetFirstLine(hCLINE);hline;hline=CLINE_GetNextLine(hline))
+				for(CLINE_line hline=CLINE_GetFirstLine(hCLINE);hline;hline=CLINE_GetNextLine(hline))
 				{
 					CPDLine cpdata=CLINE_GetLineData(hline);
 					if(!cpdata)

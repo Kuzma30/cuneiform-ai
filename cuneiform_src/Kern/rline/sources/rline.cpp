@@ -475,9 +475,9 @@ Bool32 RLINE_SubInit(void) {
 
 //////////////////////////////////////////////////////////////////////////////////
 
-Bool32 RLINE_SearchLines(void* lpInPage, void* phCLINE) {
+Bool32 RLINE_SearchLines(void* lpInPage, CLINE_container* phCLINE) {
 
-	CLINE_handle* PHCLINE = (CLINE_handle*) phCLINE;
+	CLINE_container* PHCLINE = phCLINE;
 	CLINE_DeleteContainer(*PHCLINE);
 	LinesTotalInfo lti; // Структура хранения линий
 	PAGEINFO PInfo; // Описание страницы
@@ -608,10 +608,10 @@ Bool32 RLINE_SearchLines(void* lpInPage, void* phCLINE) {
 	///////////////////////////////////////////////////////////////////////////////////////////////////
 	int i;
 
-	CLINE_handle hCLINE = CLINE_CreateContainer(TRUE);
+	CLINE_container hCLINE = CLINE_CreateContainer(TRUE);
 	if (!hCLINE)
 		return FALSE;
-	CLINE_handle hline;
+	CLINE_line hline;
 	DLine data;
 	int size_line = sizeof(DLine);
 	LineInfo* linfo;
@@ -700,7 +700,7 @@ Bool32 RLINE_DeleteLines(void* lpInPage, const char* lpOutDIB) {
 	int32_t result_h_count, result_v_count;
 	Bool DelAllLines;
 	DelAllLines = FALSE;
-	CLINE_handle hCLINE = CLINE_GetMainContainer();
+	CLINE_container hCLINE = CLINE_GetMainContainer();
 
 	// Получаем PAGEINFO текущей страницы
 	if (!CPAGE_GetPageData(lpInPage, PT_PAGEINFO, (void*) &PInfo, sizeof(PInfo))) {
@@ -789,7 +789,7 @@ Bool32 RLINE_DeleteLines(void* lpInPage, const char* lpOutDIB) {
 		return FALSE;
 	}
 
-	CLINE_handle hline;
+	CLINE_line hline;
 	if (DelAllLines) {
 		for (i = lti2.Hor.Cnt - 1; i >= 0; i--)
 			lti2.Hor.Lns[i].Flags = LI_SWEEP;

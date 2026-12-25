@@ -145,8 +145,8 @@ Bool32 AboutLines (PRSPreProcessImage Image, Bool32 *BadScan, int32_t *ScanQual)
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //                     FindLineFrag
-RSHELLLINES_FUNC(Bool32) FindLineFrag(CLINE_handle processedline, Bool32 OnlyPosyAndStat,
-									Bool32 Is2ndPath, CLINE_handle hContainer,
+RSHELLLINES_FUNC(Bool32) FindLineFrag(CLINE_line processedline, Bool32 OnlyPosyAndStat,
+									Bool32 Is2ndPath, CLINE_container hContainer,
 									Bool32 IfNeedFragment, Bool32 IfStraightFrag)
 {
     return TRUE;
@@ -154,7 +154,7 @@ RSHELLLINES_FUNC(Bool32) FindLineFrag(CLINE_handle processedline, Bool32 OnlyPos
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //                     FindLineAttr
-RSHELLLINES_FUNC(Bool32) FindLineAttr(CLINE_handle line, DLine* pCLine, Bool32 AbleSeeOldAttr)
+RSHELLLINES_FUNC(Bool32) FindLineAttr(CLINE_line line, DLine* pCLine, Bool32 AbleSeeOldAttr)
 {
     //SetWidth(line, pCLine);
     return TRUE;
@@ -411,9 +411,9 @@ Bool32 AboutLines (PRSPreProcessImage Image, Bool32 *BadScan, int32_t *ScanQual)
 			if (Image->pgneed_clean_line!=NULL)
 			{
 				*Image->pgneed_clean_line = FALSE;
-				CLINE_handle hCLINE=*((CLINE_handle*)(Image->phCLINE));
+				CLINE_container hCLINE=*((Image->phCLINE));
 				Bool fl_break=FALSE;
-				for(CLINE_handle hline=CLINE_GetFirstLine(hCLINE);hline;hline=CLINE_GetNextLine(hline))
+				for(CLINE_line hline=CLINE_GetFirstLine(hCLINE);hline;hline=CLINE_GetNextLine(hline))
 				{
 					CPDLine cpdata=CLINE_GetLineData(hline);
 					if(!cpdata)
@@ -521,12 +521,12 @@ static int mycompare( const void *elem1, const void *elem2 )
 // 	int32_t VoteResult;
 // };
 
-void   DeleteNoiseEvents(CLINE_handle hLine, DLine* pLine)
+void   DeleteNoiseEvents(CLINE_line hLine, DLine* pLine)
 {
 	return;
 }
 
-void CheckUnderlining(CLINE_handle hLine, DLine* pLine, char* pSourceRaster)
+void CheckUnderlining(CLINE_line hLine, DLine* pLine, char* pSourceRaster)
 {
 	return;
 }
@@ -536,12 +536,12 @@ Bool32 CompareRasterParts(CPDLine pLine, char* pSourceRaster, Bool32 CheckSerif)
     return TRUE;
 }
 
-RSHELLLINES_FUNC( Bool32) RSL_CorrectDoubleLines(CLINE_handle hLine1, CLINE_handle hLine2)
+RSHELLLINES_FUNC( Bool32) RSL_CorrectDoubleLines(CLINE_line hLine1, CLINE_line hLine2)
 {
 	return TRUE;
 }
 
-RSHELLLINES_FUNC( Bool32)     RSL_SplitLine(CLINE_handle hLine, CLINE_handle hContainer)
+RSHELLLINES_FUNC( Bool32)     RSL_SplitLine(CLINE_line hLine, CLINE_container hContainer)
 {
 	return TRUE;
 }
@@ -572,7 +572,7 @@ void DrowPolynomia(DLine* pCLine)
 {
 }
 
-void   DrowVerticalLineStripesIntervals(CLINE_handle line, Handle HndMyWindow)
+void   DrowVerticalLineStripesIntervals(CLINE_line line, Handle HndMyWindow)
 {
 }
 
@@ -592,12 +592,12 @@ void   Transpose_bit_matrixes(pchar buf_in,pchar buf_out, Rect32* rect)
 {
 }
 
-Bool GetLineStripesIntervals(CLINE_handle line, DLine* pCLine, pchar  pRaster, Bool FlagVerticalLine)
+Bool GetLineStripesIntervals(CLINE_line line, DLine* pCLine, pchar  pRaster, Bool FlagVerticalLine)
 {
     return TRUE;
 }
 
-void   FillingStripes(CLINE_handle line, int y, int16_t Count, uint16_t* pIntervals, Bool FlagVerticalLine, DLine* pCLine)
+void   FillingStripes(CLINE_line line, int y, int16_t Count, uint16_t* pIntervals, Bool FlagVerticalLine, DLine* pCLine)
 {
 }
 
@@ -609,25 +609,25 @@ void   TypeIntervals(int y, int16_t Count, uint16_t* pIntervals)
 {
 }
 
-void   TypeStripe(CLINE_handle hStripe, DEvent* pStripe)
+void   TypeStripe(CLINE_line hStripe, DEvent* pStripe)
 {
 }
 
-Bool   GetLineFragments(CLINE_handle line, DLine* pCLine)
+Bool   GetLineFragments(CLINE_line line, DLine* pCLine)
 {
     return TRUE;
 }
 
-Handle DrawLineFragments(CLINE_handle line, CPDLine pCLine, Handle HndMyWindow, int ColorIndex, Bool32 ForAllLines)// = FALSE)
+Handle DrawLineFragments(CLINE_line line, CPDLine pCLine, Handle HndMyWindow, int ColorIndex, Bool32 ForAllLines)// = FALSE)
 {
     return NULL;
 }
 
-RSHELLLINES_FUNC( void) DrawFriendLines(CLINE_handle hContainer, GLM* friendlinesmass)
+RSHELLLINES_FUNC( void) DrawFriendLines(CLINE_container hContainer, GLM* friendlinesmass)
 {
 }
 
-void DrawGroupOfExtensibleLines(CLINE_handle hContainer, GLM* hGroup, int CountLines)
+void DrawGroupOfExtensibleLines(CLINE_container hContainer, GLM* hGroup, int CountLines)
 {
 }
 
@@ -635,15 +635,15 @@ RSHELLLINES_FUNC( void) DrawLosedVerticalLines(GLM* friendlinesmass, int CountLi
 {
 }
 
-RSHELLLINES_FUNC( void) DrowAllLines(CLINE_handle hContainer, Handle hDrowAllLines)
+RSHELLLINES_FUNC( void) DrowAllLines(CLINE_container hContainer, Handle hDrowAllLines)
 {
 }
 
-RSHELLLINES_FUNC( void) DrawBigComps(CLINE_handle hContainer)
+RSHELLLINES_FUNC( void) DrawBigComps(CLINE_container hContainer)
 {
 }
 
-RSHELLLINES_FUNC( void) DrawFragsForAllLines(CLINE_handle hContainer, Handle hDebugDrawAllLineFragments)
+RSHELLLINES_FUNC( void) DrawFragsForAllLines(CLINE_container hContainer, Handle hDebugDrawAllLineFragments)
 {
 }
 
@@ -651,11 +651,11 @@ RSHELLLINES_FUNC( void) InitLine(DLine* linedata)
 {
 }
 
-RSHELLLINES_FUNC( void) FindDotLines(CCOM_handle hCCOM,Handle hCPAGE, CLINE_handle hContainer)
+RSHELLLINES_FUNC( void) FindDotLines(CCOM_handle hCCOM,Handle hCPAGE, CLINE_container hContainer)
 {
 }
 
-RSHELLLINES_FUNC( Bool32) CheckSeparationPoints(CLINE_handle hLine, CLINE_handle hComp)
+RSHELLLINES_FUNC( Bool32) CheckSeparationPoints(CLINE_line hLine, CLINE_comp hComp)
 {
     return FALSE;
 }
@@ -665,15 +665,15 @@ RSHELLLINES_FUNC( Bool) SL_GetRaster(Rect32* rect, uchar** ppData, PAGEINFO* pag
     return TRUE;
 }
 
-RSHELLLINES_FUNC( void) SetLinesAndCompsRelationship(CLINE_handle hContainer, CLINE_handle hFictContainer)
+RSHELLLINES_FUNC( void) SetLinesAndCompsRelationship(CLINE_container hContainer, CLINE_container hFictContainer)
 {
 }
 
-RSHELLLINES_FUNC(void) FindFriendLines(CLINE_handle hContainer, GLM* friendlinesmass)
+RSHELLLINES_FUNC(void) FindFriendLines(CLINE_container hContainer, GLM* friendlinesmass)
 {
 }
 
-RSHELLLINES_FUNC(void) FindGroupOfExtensibleLines(CLINE_handle hContainer, GLM* friendlinesmass, Bool32 IfDrawResult)
+RSHELLLINES_FUNC(void) FindGroupOfExtensibleLines(CLINE_container hContainer, GLM* friendlinesmass, Bool32 IfDrawResult)
 {
 }
 
@@ -682,12 +682,12 @@ RSHELLLINES_FUNC(int32_t) RSL_VerifyShortLine(CPDLine pLine, CCOM_handle hCCOM, 
     return 0;
 }
 
-RSHELLLINES_FUNC(Bool32) GetNextPartOfLine(CLINE_handle hContainer, CLINE_handle hLine)
+RSHELLLINES_FUNC(Bool32) GetNextPartOfLine(CLINE_container hContainer, CLINE_line hLine)
 {
     return FALSE;
 }
 
-Bool32 SetExtLines(CLINE_handle hExtContainer, CLINE_handle hContainer, CLINE_handle* hLinesMass,
+Bool32 SetExtLines(CLINE_container hExtContainer, CLINE_container hContainer, CLINE_line* hLinesMass,
                    int32_t CountLines)
 {
     return FALSE;

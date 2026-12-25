@@ -679,8 +679,8 @@ void PointedProc()
  Bool fl_end;
 // Rect32 CellRect;
 
- CLINE_handle hCLINE=CLINE_GetMainContainer();
- CLINE_handle hline;
+ CLINE_container hCLINE=CLINE_GetMainContainer();
+ CLINE_line hline;
  CPDLine data_line;
 
  PL po_li[max_po_li];
