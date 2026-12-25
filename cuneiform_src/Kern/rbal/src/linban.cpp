@@ -98,7 +98,6 @@ static int16_t doubt_bas();
 
 //IGOR
 extern uchar language;
-extern CSTR_line lin_str;
 //IGOR
 
 int16_t obtain_diff(int16_t arg);
@@ -202,7 +201,7 @@ int16_t def_locbas(CSTR_rast cl) {
 		bal.Nb4 = -1;
 	bal.all_caps = fl_defb & c_fdef_cap;
 	retps: bal.Psf = bal.Ps;
-	if (fax1x2)
+	if (rb_in.fax1x2)
 		bal.Psf += 3; // AL 940329 was +2 TWICE ??!!
 	return bal.Ps;
 }
@@ -223,7 +222,7 @@ void complete_bas(const char *txt) {
 		bal.Ps = 1;
 		bal.bbs2 = bal.bbs3 - 1;
 	}
-	if (fax1x2)
+	if (rb_in.fax1x2)
 		bal.Psf = bal.Ps + 3; // AL 940329  was '+2' TWO TIMES
 
 	//IGOR
@@ -767,7 +766,7 @@ int16_t defbas(int16_t filter) {
 	bal.forbiset = 0;
 	diffs_made = 0;
 	ret = filter & f_retain;
-	HIST_STATISTIC = 0;
+	bstat.HIST_STATISTIC = 0;
 
 	B1 = cell_f();
 	//while((B1=B1->next)->next)
@@ -797,7 +796,7 @@ int16_t defbas(int16_t filter) {
 	if ( // for English
 	(((bal.Ns3 < 4) || ((i < 5) && (3* i < bal.ncbs)) || sum_ans) && language
 			!= PUMA_LANG_RUSSIAN) || // for Russian
-			(sum_ans && language == PUMA_LANG_RUSSIAN && HIST_STATISTIC == 0))
+			(sum_ans && language == PUMA_LANG_RUSSIAN && bstat.HIST_STATISTIC == 0))
 	// unable to make averages
 	{
 		if (mult && (mb1 = mult_b1(3, 4, 1, 4))) // caps only
@@ -857,7 +856,7 @@ int16_t defbas(int16_t filter) {
 			if( 1 ) return 1; // UFA has no long strings for histogram
 #endif
 			//IGOR
-							if ((bbh < 0 && (!HIST_STATISTIC && language == PUMA_LANG_RUSSIAN))
+							if ((bbh < 0 && (!bstat.HIST_STATISTIC && language == PUMA_LANG_RUSSIAN))
 									&& (!(bbh = bas_by_hist(-32000, 32000, 3))))
 							// histogramms unable to make b1/b2
 							{
@@ -899,7 +898,7 @@ int16_t defbas(int16_t filter) {
 			 }
 			 *******************************************************/
 			//IGOR
-							if ((bbh < 0 && (!HIST_STATISTIC && language == PUMA_LANG_RUSSIAN))
+							if ((bbh < 0 && (!bstat.HIST_STATISTIC && language == PUMA_LANG_RUSSIAN))
 									&& (!(bbh = bas_by_hist(-32000, 32000, 3))))
 							// histogramms unable to make b1/b2
 							{
@@ -988,7 +987,7 @@ void diffs_by_cells() {
 	diffs_made = 1;
 	// if( hist_diffs() ) return;
 	mdif = ndif = 0;
-	difet = (fax1x2) ? 4 : 2;
+	difet = (rb_in.fax1x2) ? 4 : 2;
 
 	//while ((B1=B1->next)->next)
 	for (B1 = CSTR_GetNext(B1); B1; B1 = CSTR_GetNext(B1)) {
@@ -1241,8 +1240,8 @@ void set_difflg(CSTR_rast B1, int16_t filter) {
 	for (i = 0; i < vers.lnAltCnt; i++) {
 		let = vers.Alt[i].Liga;
 
-		tbe = let_lindef[let];
-		tshp = let_linshape[let];
+		tbe = rb_in.let_lindef[let];
+		tshp = rb_in.let_linshape[let];
 		cap_shape &= tshp;
 		if (let == 't') {
 			flt = CSTR_bs_bt;
@@ -1320,7 +1319,6 @@ void set_difflg(CSTR_rast B1, int16_t filter) {
 	CSTR_SetAttr(B1, &attr);
 }
 
-uchar disable_twins; // only for russian
 void all_cell_levcut( int16_t);
 ///////////////////////////////////////////////////////////////////////////////////////////////////////
 //
@@ -1336,8 +1334,8 @@ int16_t dbsum(int16_t filter) {
 
 	hi_ac *ha;
 	draft_cut_12 = draft_cut_3 = 0;
-	disable_twins = 0; // enable all
-	page_stat = 0; // clear stat flag
+	bstat.disable_twins = 0; // enable all
+	bstat.page_stat = 0; // clear stat flag
 	recalc: bal.Ns1 = bal.Ns2 = bal.Ns3 = bal.Ns4 = Nst = nctot = bal.ncbs = bal.ncletrs = nab1 = bal.sbs1
 			= bal.sbs2 = bal.sbs3 = bal.sbs4 = sbst = bal.sbsu = sbsd = 0;
 	max_height = sum_maxrow = bal.sum_cellth = bal.sum_letlth = 0;
@@ -1444,7 +1442,7 @@ int16_t dbsum(int16_t filter) {
 
 	if (!draft_cut_3) {
 		tell_for_b3(hist_b3);
-		if (stable_b3) {
+		if (bstat.stable_b3) {
 			draft_cut_3 = 1;
 			if (draft_cut_hyps(3, 0))
 				goto recalc;
@@ -1464,14 +1462,14 @@ int16_t dbsum(int16_t filter) {
 	if (language == PUMA_LANG_RUSSIAN) {
 		if (bal.Ns2 == 0 && bal.Ns1 == 0 && bal.Ns3 > 1 && !draft_cut_3) {
 			draft_cut_3 = 1;
-			disable_twins = 2; // pPyY
+			bstat.disable_twins = 2; // pPyY
 			if (draft_cut_hyps(3, 0))
 				goto recalc;
 			// if Some cuttings was made - recalc
 		} // Valdemar 11.12.93
-		if (rz >= 10 && (page_stat || HIST_STATISTIC) && !draft_cut_12) { // set b1/b2 by page statistics
+		if (rz >= 10 && (bstat.page_stat || bstat.HIST_STATISTIC) && !draft_cut_12) { // set b1/b2 by page statistics
 			draft_cut_12 = 1;
-			disable_twins = 1; // disable all twins
+			bstat.disable_twins = 1; // disable all twins
 			if (draft_cut_hyps((int16_t)(rz / 10) /* == 2 ? 1 : 2*/, 0))
 				goto recalc;
 		}
@@ -1561,7 +1559,7 @@ int16_t calc_base() {
 			}
 			else
 			{
-				if(HIST_STATISTIC)
+				if(bstat.HIST_STATISTIC)
 				{
 					bal.Nb3=128; bal.Nb1=128;
 				}
@@ -1621,7 +1619,7 @@ int16_t calc_base() {
 	else
 	bal.Nb4=-1;
 
-	if( language == PUMA_LANG_RUSSIAN && (stable_b3 || bal.Ns3<5))
+	if( language == PUMA_LANG_RUSSIAN && (bstat.stable_b3 || bal.Ns3<5))
 	{
 		int16_t pSt;
 		if( pSt=GetPsFromHeights(), pSt!=0)
@@ -1810,7 +1808,7 @@ static int16_t doubt_bas() {
 				bal.Ps = 1;
 				bal.bbs2 = bal.bbs3-1;
 			}
-			if (fax1x2) bal.Psf = bal.Ps + 2;
+			if (rb_in.fax1x2) bal.Psf = bal.Ps + 2;
 
 			if (bal.histiter)
 			{	int16_t wd;

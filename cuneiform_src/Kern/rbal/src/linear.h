@@ -92,10 +92,6 @@ typedef struct hi_ac_t { int16_t all, b1, a1, b2, a2, bc; } hi_ac;
 #define PROP_MAX 20	// VERY TALL PATTERN criterium
 
 
-extern int16_t  line_number;
-extern uchar fax1x2;
-extern unsigned char spec_camera;
-extern unsigned char no_linpen;
 
 int16_t defbas(int16_t filter);
 void diffs_by_vers();
@@ -172,9 +168,6 @@ extern BalState bal;
 #define cpsf1(i)   cpsaf(i)+1
 #define cpsf2(i)   cpsaf(i)-1
 
-extern uchar     *let_linpos,    *let_lindef,
-                *let_lincomp,   *let_linshape,
-                *let_sans_acc,  *let_lindef3;
 
 ///// added
 
@@ -225,5 +218,26 @@ uint16_t el_pidx_crit(uint16_t t_let,int16_t pidx);
 #define f_letter ( CSTR_f_let | CSTR_f_bad )
 
 // внешние функции
-extern int16_t (*RSTR_skew_corr)(CSTR_line ln, int16_t pool_src);
-extern int16_t (*RSTR_rast_is_BOX_solid) (CSTR_rast B1, int16_t scale);
+// What RSTR hands over with each line (GetRstrGlobals); defined in lin_ext.cpp.
+// The tables point to an empty one until RSTR gives its own.
+struct RbalInput
+{
+    CSTR_line lin_str = NULL;           // the line being balanced
+    int16_t line_number = 0;
+    uchar fax1x2 = 0;
+    uint16_t actual_resolution = 300;
+    uchar fEdCode = 0;                  // ASCII
+    Bool line_BL = FALSE;
+    uchar spec_camera = 0;
+    uchar no_linpen = 0;
+    int16_t prop_l_delta = 0, prop_r_delta = 0;
+    uchar *let_lindef3 = NULL;
+    uchar *let_lindef = NULL;
+    uchar *let_linpos = NULL;
+    uchar *let_linshape = NULL;
+    uchar *let_sans_acc = NULL;         // [257]
+    uchar *letters_pidx_table = NULL;   // [512]
+    int16_t (*RSTR_skew_corr)(CSTR_line ln, int16_t pool_src) = NULL;
+    int16_t (*RSTR_rast_is_BOX_solid)(CSTR_rast B1, int16_t scale) = NULL;
+};
+extern RbalInput rb_in;

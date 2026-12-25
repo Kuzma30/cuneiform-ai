@@ -66,16 +66,14 @@
 #include "evn.h"
 
 //////
-extern int16_t prop_l_delta, prop_r_delta;
-extern uchar *letters_pidx_table;
 //////////////
 // proport.c    - no more !!
 uint16_t el_pidx_crit(uint16_t t_let, int16_t pidx) {
 	uint16_t let;
 
 	let = (uchar) t_let * 2;
-	if ((pidx + prop_l_delta < letters_pidx_table[let]) || (pidx - prop_r_delta
-			> letters_pidx_table[let + 1]))
+	if ((pidx + rb_in.prop_l_delta < rb_in.letters_pidx_table[let]) || (pidx - rb_in.prop_r_delta
+			> rb_in.letters_pidx_table[let + 1]))
 		return FALSE;
 	else
 		return TRUE;
@@ -83,7 +81,7 @@ uint16_t el_pidx_crit(uint16_t t_let, int16_t pidx) {
 /////////////////
 // prop.c
 int16_t prop_index(int16_t h, int16_t w) {
-	if (fax1x2)
+	if (rb_in.fax1x2)
 		h += 2;
 
 	if (h <= 0)
@@ -124,15 +122,15 @@ static void v2_pidx_crit(CSTR_rast c) {
 			let = ((uint16_t) vers.Alt[i].Liga) * 2;
 		else
 			//let = (let_sans_acc[wv->let=v->let]) * 2;
-			let = (let_sans_acc[vers.Alt[i].Liga]) * 2;
+			let = (rb_in.let_sans_acc[vers.Alt[i].Liga]) * 2;
 
 		//   wv->prob = v->prob;
-		if (pidx + prop_l_delta < letters_pidx_table[let]) {
+		if (pidx + rb_in.prop_l_delta < rb_in.letters_pidx_table[let]) {
 			attr.reasno |= CSTR_rn_left;
 			continue;
 		}
 
-		if (pidx - prop_r_delta > letters_pidx_table[let + 1]) {
+		if (pidx - rb_in.prop_r_delta > rb_in.letters_pidx_table[let + 1]) {
 			attr.reasno |= CSTR_rn_right;
 			continue;
 		}

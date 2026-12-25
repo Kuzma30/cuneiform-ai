@@ -115,13 +115,15 @@ NOT_TYPES = {'return', 'case', 'else', 'sizeof', 'goto', 'throw', 'delete', 'new
 def rename(t, mp, obj, path, log):
     b = strip_comments(t)   # macro bodies count, comments and strings do not
     b = re.sub(r'(?m)^([ \t]*#[ \t]*include\b)[^\n]*', lambda m: m.group(1) + ' ' * (len(m.group(0)) - len(m.group(1))), b)
-    rx = re.compile(r'(?<![\w.$])(' + '|'.join(map(re.escape, mp)) + r')\b(?!\s*\()')
+    rx = re.compile(r'(?<![\w.$])(' + '|'.join(map(re.escape, mp)) + r')\b')   # calls through a pointer member too
     out = []; pos = 0; n = 0
     hidden = []     # (name, start, end): a local or parameter hides the global
     for m in rx.finditer(b):
         pre = b[max(0, m.start() - 80):m.start()].rstrip()   # 'p -> x' too
         if pre.endswith('->') or pre.endswith('.') or pre.endswith('::'):
             continue
+        if re.search(r'\bgoto$', pre) or (re.match(r'\s*:(?!:)', b[m.end():m.end() + 4]) and pre[-1:] in ';{}'):
+            continue    # a label of the same name
         if any(nm == m.group(1) and s <= m.start() < e for nm, s, e in hidden):
             continue
         if is_declarator(b, m.start()):

@@ -86,8 +86,16 @@ int16_t GetPsFromHeights(void);
 uchar BracketIn(UniVersions *v);
 int16_t def_upper_side(void);
 
-extern uchar page_stat,ufa,stable_b3;
-extern int16_t HIST_STATISTIC;
+// Statistics of the page and of the balancing pass; defined in linutil.cpp.
+struct BalStat
+{
+    uchar page_stat = 0;
+    uchar stable_b3 = 0;
+    int16_t HIST_STATISTIC = 0;
+    uchar disable_twins = 0;    // only for russian
+    int16_t it_done = 0;
+};
+extern BalStat bstat;
 
 struct uf_bases { int16_t bb1,bb2; };
 

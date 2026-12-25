@@ -80,7 +80,6 @@ int16_t draft_cut_hyps(int16_t bs, int16_t fl);
 #define MAX_HEIGHT 70  // such was...  change ?
 extern uchar language;
 
-extern uchar fEdCode; // Change code letter in module LINUTIL.C
 
 /*============= Local function portotypes ==============*/
 
@@ -97,7 +96,7 @@ extern uchar fEdCode; // Change code letter in module LINUTIL.C
 int16_t is_lower(uchar ch) {
 
 	if (language == PUMA_LANG_RUSSIAN)
-		switch (fEdCode) {
+		switch (rb_in.fEdCode) {
 		case ED_ASCII: // for ASCII
 			if ((ch >= (uchar) '†' && ch <= (uchar) 'ѓ') || (ch >= (uchar) 'а'
 					&& ch <= (uchar) 'п') || memchr("рсхчшэј", ch, 7))
@@ -118,7 +117,7 @@ int16_t is_lower(uchar ch) {
 }
 int16_t is_upper(uchar ch) {
 	if (language == PUMA_LANG_RUSSIAN)
-		switch (fEdCode) {
+		switch (rb_in.fEdCode) {
 		case ED_ASCII:
 		case ED_MAC: // for ASCII and Macintosh
 			if (ch >= (uchar) 'А' && ch <= (uchar) 'Я' || ch
@@ -165,7 +164,7 @@ uchar to_upper(uchar c) {
 	if (c >= (uchar) 'a' && c <= (uchar) 'z')
 		return c - (uchar) 'a' + (uchar) 'A';
 	if (language == PUMA_LANG_RUSSIAN)
-		switch (fEdCode) {
+		switch (rb_in.fEdCode) {
 		case ED_ASCII: // for ASCII
 			if (c >= (uchar) '†' && c <= (uchar) 'ѓ')
 				return c - (uchar) '†' + (uchar) 'А';
@@ -191,7 +190,7 @@ uchar to_lower(uchar c) {
 	if (c >= (uchar) 'A' && c <= (uchar) 'Z')
 		return c - (uchar) 'A' + (uchar) 'a';
 	if (language == PUMA_LANG_RUSSIAN)
-		switch (fEdCode) {
+		switch (rb_in.fEdCode) {
 		case ED_ASCII: // for ASCII
 			if (c >= (uchar) 'А' && c <= (uchar) 'П')
 				return c - (uchar) 'А' + (uchar) '†';
@@ -240,9 +239,9 @@ int16_t count_line_hi(void) {
 	uchar ch;
 	UniVersions vers;
 
-	if (line_number >= arrnum(lht))
+	if (rb_in.line_number >= arrnum(lht))
 		return 0;
-	memset(&lht[line_number], 0, sizeof(lht[0])); //init
+	memset(&lht[rb_in.line_number], 0, sizeof(lht[0])); //init
 	/* check validate of base 2 and base 3                       */
 	if (!(bal.ncletrs > 6 && bal.ncletrs * 2 > bal.ncbs)) // Presentable line ?
 		return 0;// NO
@@ -260,7 +259,7 @@ int16_t count_line_hi(void) {
 		if (vers.lnAltCnt <= 0 || vers.Alt[0].Prob < 140)
 			continue;
 
-		ch = let_lindef[vers.Alt[0].Liga];
+		ch = rb_in.let_lindef[vers.Alt[0].Liga];
 		if ((ch & (v_bs1 | v_bs3)) == (v_bs1 | v_bs3)) {
 			d13[attr.h]++;
 			nbcaps++;
@@ -280,7 +279,7 @@ int16_t count_line_hi(void) {
 	}
 
 	if (max > 0)
-		lht[line_number].caps = (uchar) index;
+		lht[rb_in.line_number].caps = (uchar) index;
 
 	for (i = 0, max = 0, index = 0; i < sizeof(d23) / sizeof(d23[0]); i++) {
 		if (max < d23[i]) {
@@ -290,12 +289,12 @@ int16_t count_line_hi(void) {
 	}
 
 	if (max > 0)
-		lht[line_number].lcase = (uchar) index;
+		lht[rb_in.line_number].lcase = (uchar) index;
 
-	lht[line_number].ns1 = nbcaps;
-	lht[line_number].ns2 = nbsmall;
+	lht[rb_in.line_number].ns1 = nbcaps;
+	lht[rb_in.line_number].ns2 = nbsmall;
 
-	return (lht[line_number].caps != 0 || lht[line_number].lcase != 0); /* if there some information */
+	return (lht[rb_in.line_number].caps != 0 || lht[rb_in.line_number].lcase != 0); /* if there some information */
 }
 
 /* Return  most usable height in line */
@@ -323,7 +322,7 @@ int16_t h_hist(void) {
 		if (!(attr.flg & CSTR_f_let) || vers.lnAltCnt <= 0)
 			continue;
 
-		ch = let_lindef[vers.Alt[0].Liga];
+		ch = rb_in.let_lindef[vers.Alt[0].Liga];
 		if ((ch & v_bs3) && ((ch & v_bs1) || (ch & v_bs2))) {
 			recognized++;
 			h[attr.h]++;
@@ -387,24 +386,24 @@ int16_t h_hist(void) {
  *		1 - base line 1		*
  *		2 - base line 2		*
  *--------------------------------------*/
-uchar page_stat, stable_b3;
+BalStat bstat;
 
 int16_t setup_let_case(int16_t ckH) {
 	int16_t i, umax, lmax, lh, uprob, lprob, ret = 0;
 	int16_t uc[MAX_HEIGHT] = { 0 }, lc[MAX_HEIGHT] = { 0 };
 
 	// Nick 26.01.2000  - в таблицах могут быть очень большие номера строк!
-	int lastLineNumber = MIN(sizeof(lht) / sizeof(lht[0]), line_number);
+	int lastLineNumber = MIN(sizeof(lht) / sizeof(lht[0]), rb_in.line_number);
 	int firLineNumber = 1; // у нас нет линии 0
 
-	page_stat = 0;
+	bstat.page_stat = 0;
 	//if(line_number < 2) return 0;
 	if (ckH)
 		lh = ckH;
 	else if ((lh = h_hist()) == 0)
 		return 0;
 
-	for (i = firLineNumber; i < line_number && i < sizeof(lht) / sizeof(lht[0]); i++) {
+	for (i = firLineNumber; i < rb_in.line_number && i < sizeof(lht) / sizeof(lht[0]); i++) {
 		uc[MIN(lht[i].caps, MAX_HEIGHT - 1)]++; /* Calc histogram */
 		lc[MIN(lht[i].lcase, MAX_HEIGHT - 1)]++; // Nick 25.05.2001
 	}
@@ -424,12 +423,12 @@ int16_t setup_let_case(int16_t ckH) {
 	if (lmax >= umax && lmax > 0) {
 		ret = 2;
 		if (!ckH)
-			page_stat = 1;
+			bstat.page_stat = 1;
 	}
 	if (umax > lmax && umax > 0) {
 		ret = 1;
 		if (!ckH)
-			page_stat = 1;
+			bstat.page_stat = 1;
 	}
 	return ret;
 }
@@ -489,7 +488,7 @@ int16_t draft_cut_hyps(int16_t bs, int16_t flag) {
 				dist = abs((attr.row + attr.h) - (bal.minrow + bal.bbs3 + diff)); // Is it far from bbs3
 				let = vers.Alt[i].Liga;
 
-				ldef = let_linpos[let] & 0x0f;
+				ldef = rb_in.let_linpos[let] & 0x0f;
 				if (memchr("КЯЖ", let, 3))
 					continue; // don't discrim
 				if (memchr("РаУг", let, 4))
@@ -531,7 +530,7 @@ int16_t draft_cut_hyps(int16_t bs, int16_t flag) {
 			for (i = 0; i < vers.lnAltCnt; i++) {
 				let = vers.Alt[i].Liga;
 
-				ldef = let_linpos[let] >> 4;
+				ldef = rb_in.let_linpos[let] >> 4;
 				dist = (bal.bbs3 - bal.Ps) - (attr.row - bal.minrow);
 
 				if ((ldef & 2) == 2 && dist > 3) { // Is it letter lay on bb2
@@ -563,7 +562,7 @@ int16_t draft_cut_hyps(int16_t bs, int16_t flag) {
 			//   for (v=c->vers; (let=v->let) != 0; v++)
 			for (i = 0; i < vers.lnAltCnt; i++) {
 				let = vers.Alt[i].Liga;
-				ldef = let_linpos[let] >> 4;
+				ldef = rb_in.let_linpos[let] >> 4;
 				dist = (bal.bbs3 - bal.Ps) - (attr.row - bal.minrow);
 				if (ldef & 1 && dist <= 3) // Is it lay near bb2
 				{
@@ -588,8 +587,6 @@ int16_t draft_cut_hyps(int16_t bs, int16_t flag) {
 	return (cutting_made || gtwin);
 }
 /////////////
-extern uchar disable_twins;
-extern int16_t it_done;
 
 void set_rus_difflg(CSTR_rast B1, int16_t filter) {
 	//CSTR_comp *env;
@@ -608,7 +605,7 @@ void set_rus_difflg(CSTR_rast B1, int16_t filter) {
 	fl1 = 0xff; // all lines defined
 	fl2 = fl2t = 0;
 	solid = 0;
-	notwins = disable_twins == 1 ? 1 : 0;
+	notwins = bstat.disable_twins == 1 ? 1 : 0;
 	flt = 0;
 	flnt = 0; // 't' only
 
@@ -629,8 +626,8 @@ void set_rus_difflg(CSTR_rast B1, int16_t filter) {
 		 */
 		let = vers.Alt[i].Liga;
 
-		tbe = let_lindef[let];
-		tshp = let_linshape[let];
+		tbe = rb_in.let_lindef[let];
+		tshp = rb_in.let_linshape[let];
 		cap_shape &= tshp;
 
 		// Nick - check ?
@@ -651,7 +648,7 @@ void set_rus_difflg(CSTR_rast B1, int16_t filter) {
 		if (vers.Alt[i].Prob & 1) // cutten version
 			continue;
 
-		if (disable_twins == 2) {
+		if (bstat.disable_twins == 2) {
 			if (memchr("РаУг", let, 4))
 				notwins = 1;
 		}
@@ -685,7 +682,7 @@ void set_rus_difflg(CSTR_rast B1, int16_t filter) {
 			break; //
 	} // FOR versions
 
-	if ((notwins || it_done) && fl1 != 0xff) {
+	if ((notwins || bstat.it_done) && fl1 != 0xff) {
 		fl1 &= (uchar) ~c_df_twins;
 		fl2 &= (uchar) ~c_df_twins;
 	}
@@ -708,7 +705,7 @@ void set_rus_difflg(CSTR_rast B1, int16_t filter) {
 				if (attr.bas_acc & CSTR_ba_chance) // gleb
 					attr.basflg |= (CSTR_bs_b1a | CSTR_bs_b2a); // agrees to be both b1. b2
 			}
-			if (disable_twins == 0 && fl1 & CSTR_db_b4)
+			if (bstat.disable_twins == 0 && fl1 & CSTR_db_b4)
 				fl1 &= ~CSTR_db_b4;
 		}
 		if (fl2 & (CSTR_db_b1 | c_df_b1a))
@@ -782,7 +779,6 @@ int16_t smart_diff(CSTR_rast c) {
 	return attr.bdiff;
 }
 
-int16_t HIST_STATISTIC = 0;
 
 extern int16_t hist_b3[];
 extern int16_t hist_b3_f[];
@@ -796,7 +792,7 @@ int16_t GetPsFromHeights(void) {
 			b1_or_b2_rong;
 	int16_t Hh[RASTER_MAX_HEIGHT * 2] = { 0 };
 
-	HIST_STATISTIC = 0;
+	bstat.HIST_STATISTIC = 0;
 
 	cDefs = BPs = peak2 = n_sunk = 0;
 	h_size = RASTER_MAX_HEIGHT * 2;
@@ -956,10 +952,10 @@ int16_t GetPsFromHeights(void) {
 	// default :
 	//           H > 30 : caps letters
 	//           else   : small
-	HIST_STATISTIC = 2;
+	bstat.HIST_STATISTIC = 2;
 	return (ind1 > 30) ? (-ind1) : ind1;
 
-	ret: HIST_STATISTIC = 1;
+	ret: bstat.HIST_STATISTIC = 1;
 	return BPs;
 }
 
@@ -1078,7 +1074,7 @@ void tell_for_b3(int16_t hist_array[]) {
 	int16_t i;
 	uint32_t NDisp, ON3;
 
-	stable_b3 = FALSE;
+	bstat.stable_b3 = FALSE;
 
 	if (language != PUMA_LANG_RUSSIAN)
 		return;
@@ -1093,7 +1089,7 @@ void tell_for_b3(int16_t hist_array[]) {
 
 	ON3 = (bal.Ns3 - 1) * (bal.Ns3 - 1);
 	if (25* NDisp < ON3)
-		stable_b3 = TRUE;
+		bstat.stable_b3 = TRUE;
 	return;
 }
 

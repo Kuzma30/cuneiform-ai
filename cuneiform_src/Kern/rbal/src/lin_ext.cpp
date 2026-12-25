@@ -61,6 +61,7 @@
 #include "status.h"
 #include "cstr.h"
 #include "linear.h"
+#include "linutil.h"
 static int16_t oldmult;
 static int16_t bsdust_upper;
 static int16_t bsdust_lower;
@@ -70,53 +71,40 @@ static int16_t bsdust_ps;
 #include "bal.h"
 #include "minmax.h"
 
-extern int16_t it_done;
 static int16_t skew_corr_stat(CSTR_line ln, int16_t pool_src);
 static int16_t rast_is_BOX_solid(CSTR_rast B1, int16_t scale);
 
 static uchar let_linempty[512] = { 0 };
 
-int16_t (*RSTR_skew_corr)(CSTR_line ln, int16_t pool_src) = skew_corr_stat;
-int16_t (*RSTR_rast_is_BOX_solid)(CSTR_rast B1, int16_t scale) =
-		rast_is_BOX_solid;
-
-CSTR_line lin_str = (CSTR_line) NULL;
-
 uchar language = 3;
-int16_t line_number = 0;
-
-uchar fax1x2 = 0;
-uint16_t actual_resolution = 300;
-uchar fEdCode = 0; // ASCII
-Bool line_BL = FALSE;
-uchar spec_camera = 0;
 static int32_t nIncline = 0;
-uchar no_linpen = 0;
-int16_t prop_l_delta = 0, prop_r_delta = 0;
-
 static uchar db_pass = 0;
 
-uchar *let_lindef3 = &let_linempty[0];
-uchar *let_lindef = &let_linempty[0];
-uchar *let_linpos = &let_linempty[0];
-uchar *let_linshape = &let_linempty[0];
-uchar *let_sans_acc = &let_linempty[0]; // [257]
-uchar *letters_pidx_table = &let_linempty[0]; // 512
+static RbalInput make_input()
+{
+	RbalInput in;
+	in.let_lindef3 = in.let_lindef = in.let_linpos = in.let_linshape =
+		in.let_sans_acc = in.letters_pidx_table = &let_linempty[0];
+	in.RSTR_skew_corr = skew_corr_stat;
+	in.RSTR_rast_is_BOX_solid = rast_is_BOX_solid;
+	return in;
+}
+RbalInput rb_in = make_input();
 static uchar decode_ASCII_to_[256][4] = { 0 };
 
 ///////////////////////////////
 CSTR_rast cell_f() {
-	if (!lin_str)
+	if (!rb_in.lin_str)
 		return NULL;
 
-	return CSTR_GetFirstRaster(lin_str);
+	return CSTR_GetFirstRaster(rb_in.lin_str);
 }
 ///////////
 CSTR_rast cell_l() {
-	if (!lin_str)
+	if (!rb_in.lin_str)
 		return NULL;
 
-	return CSTR_GetLastRaster(lin_str);
+	return CSTR_GetLastRaster(rb_in.lin_str);
 }
 ///////////
 
@@ -217,7 +205,7 @@ void promote(uchar sn, CSTR_rast cl, uchar let, int16_t delta) {
 	if (vers.lnAltCnt <= 0)
 		return;
 
-	let_sacc = let_sans_acc[let];
+	let_sacc = rb_in.let_sans_acc[let];
 
 	dlt = delta;
 	fld = 0;
@@ -231,7 +219,7 @@ void promote(uchar sn, CSTR_rast cl, uchar let, int16_t delta) {
 		wl = vers.Alt[i].Liga;
 		p1 = vers.Alt[i].Prob;
 
-		wl_sacc = let_sans_acc[wl];
+		wl_sacc = rb_in.let_sans_acc[wl];
 
 		if (wl_sacc == let_sacc) {
 			if (delta > 0) {
@@ -380,12 +368,12 @@ static int basedraft(CSTR_line ln, uchar isDust) {
 	int16_t i;
 	CSTR_rast C;
 
-	lin_str = ln;
+	rb_in.lin_str = ln;
 
 	if (!isDust) // начальный проход
 	{
 		//if (line_number == 0)
-		if (line_number <= 1)
+		if (rb_in.line_number <= 1)
 			bal.oldPs2 = -1;
 		else {
 			bal.oldPs2 = bal.bbs3 - bal.bbs2;
@@ -397,7 +385,7 @@ static int basedraft(CSTR_line ln, uchar isDust) {
 			oldmult = bal.multi_bas;
 		}
 
-		it_done = 0;
+		bstat.it_done = 0;
 	}
 
 	bal.lin_pass = 1;
@@ -423,7 +411,7 @@ static int basedraft(CSTR_line ln, uchar isDust) {
 			goto drfin; // line emptied
 
 		// найти-уточнить наклон nIncline ; второй параметр 1 - если по cell!
-		nIncline = RSTR_skew_corr(ln, 2);
+		nIncline = rb_in.RSTR_skew_corr(ln, 2);
 
 		C = cell_f();
 		//   while (C && C->next && (C=C->next)->next != NULL)            //AK add c/g 06.03.98
@@ -493,7 +481,7 @@ static int basedraft(CSTR_line ln, uchar isDust) {
 
 
 		// найти-уточнить наклон nIncline
-		nIncline = RSTR_skew_corr(ln, 2);
+		nIncline = rb_in.RSTR_skew_corr(ln, 2);
 
 		C = cell_f();
 		//   while (C && C->next && (C=C->next)->next != NULL)            //AK add c/g 06.03.98
@@ -520,30 +508,30 @@ static int basedraft(CSTR_line ln, uchar isDust) {
 //////////////////////
 static void GetRstrGlobals(BAL_RSTR_GLOBALS *rstrGlob) {
 	language = (uchar) rstrGlob->language;
-	line_number = (int16_t) rstrGlob->line_number;
-	fax1x2 = (uchar) rstrGlob->fax1x2;
-	actual_resolution = (uint16_t) rstrGlob->actual_resolution;
-	fEdCode = (uchar) rstrGlob->fEdCode; // ASCII
-	line_BL = (int16_t) rstrGlob->line_BL;
-	spec_camera = (uchar) rstrGlob->spec_camera;
-	no_linpen = (uchar) rstrGlob->no_linpen;
+	rb_in.line_number = (int16_t) rstrGlob->line_number;
+	rb_in.fax1x2 = (uchar) rstrGlob->fax1x2;
+	rb_in.actual_resolution = (uint16_t) rstrGlob->actual_resolution;
+	rb_in.fEdCode = (uchar) rstrGlob->fEdCode; // ASCII
+	rb_in.line_BL = (int16_t) rstrGlob->line_BL;
+	rb_in.spec_camera = (uchar) rstrGlob->spec_camera;
+	rb_in.no_linpen = (uchar) rstrGlob->no_linpen;
 
-	prop_l_delta = rstrGlob->prop_l_delta;
-	prop_r_delta = rstrGlob->prop_r_delta;
+	rb_in.prop_l_delta = rstrGlob->prop_l_delta;
+	rb_in.prop_r_delta = rstrGlob->prop_r_delta;
 
-	let_lindef3 = rstrGlob->let_lindef3;
-	let_lindef = rstrGlob->let_lindef;
-	let_linpos = rstrGlob->let_linpos;
-	let_linshape = rstrGlob->let_linshape;
-	let_sans_acc = rstrGlob->let_sans_acc; // [257]
-	letters_pidx_table = rstrGlob->letters_pidx_table;
+	rb_in.let_lindef3 = rstrGlob->let_lindef3;
+	rb_in.let_lindef = rstrGlob->let_lindef;
+	rb_in.let_linpos = rstrGlob->let_linpos;
+	rb_in.let_linshape = rstrGlob->let_linshape;
+	rb_in.let_sans_acc = rstrGlob->let_sans_acc; // [257]
+	rb_in.letters_pidx_table = rstrGlob->letters_pidx_table;
 	// 512
 
 	memcpy(&decode_ASCII_to_[0][0], rstrGlob->decode_ASCII_to_, 256* 4 );
 	// [256][4]
 
-	RSTR_skew_corr = (int16_t (*)(CSTR_line, int16_t))(rstrGlob->skew_corr);
-	RSTR_rast_is_BOX_solid = (int16_t (*)(CSTR_rast, int16_t))(rstrGlob->rast_is_BOX_solid);
+	rb_in.RSTR_skew_corr = (int16_t (*)(CSTR_line, int16_t))(rstrGlob->skew_corr);
+	rb_in.RSTR_rast_is_BOX_solid = (int16_t (*)(CSTR_rast, int16_t))(rstrGlob->rast_is_BOX_solid);
 
 	db_pass = rstrGlob->db_pass;
 }
@@ -645,7 +633,7 @@ BAL_FUNC(Bool32) BAL_basedraft(CSTR_line ln, uchar isDust,
 {
 	int ret;
 
-	lin_str = ln;
+	rb_in.lin_str = ln;
 
 	GetRstrGlobals(rstrGlob);
 	GetBalGlobals(balGlob);
@@ -664,7 +652,7 @@ BAL_FUNC(Bool32) BAL_linpos(CSTR_line ln,
 		BAL_INOUT_GLOBALS *balGlob,
 		BAL_bas_ln *bal_bases)
 {
-	lin_str = ln;
+	rb_in.lin_str = ln;
 
 	GetRstrGlobals(rstrGlob);
 	GetBalGlobals(balGlob);
@@ -683,7 +671,7 @@ BAL_FUNC(Bool32) BAL_basefin(CSTR_line ln,
 		BAL_INOUT_GLOBALS *balGlob,
 		BAL_bas_ln *bal_bases )
 {
-	lin_str = ln;
+	rb_in.lin_str = ln;
 
 	GetRstrGlobals(rstrGlob);
 	GetBalGlobals(balGlob);

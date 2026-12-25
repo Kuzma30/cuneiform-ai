@@ -77,7 +77,6 @@ static void mutual_influence();
 
 static int16_t sMALL_SIZE=SMALL_SIZE;  //NB 3.4.95
 
-extern CSTR_line lin_str;
 
 static void cell_position(CSTR_rast c);
 int16_t if_dust(CSTR_rast C);
@@ -86,10 +85,7 @@ void   save_dust(void);
 void   restore_dust(void);
 
 #define no__MULTI_PROT__
-extern uint16_t actual_resolution;
 extern uchar let_captype[];
-extern int16_t line_number;
-int16_t it_done;
 
 #define noPEN_TAB
 static int16_t DPs, DPsf;
@@ -97,7 +93,6 @@ static int16_t DPs, DPsf;
 
 #ifdef __POS_PROT__
 static FILE *ff;
-extern int16_t line_number;
 static int16_t os2;
 void p_prot(int16_t x)
 {
@@ -133,8 +128,8 @@ static void cell_position(CSTR_rast c)
  os2 &= 1;
  if (
       (
-        ((c->row==1667) && (c->col==491) && (line_number==26) ) ||
-        ((c->row==59) && (c->col==139) && (line_number==1) )
+        ((c->row==1667) && (c->col==491) && (rb_in.line_number==26) ) ||
+        ((c->row==59) && (c->col==139) && (rb_in.line_number==1) )
       ) &&
       (c->vers[0].let=='y')
     )
@@ -452,7 +447,7 @@ int16_t cut_by_posu(CSTR_rast C, uchar chr, int16_t wp, uchar flg, uchar arg)
     b1=bs1; b2=bs2; b3=bs3; b4=bs4;
   }
 
-  up = let_linpos[chr];
+  up = rb_in.let_linpos[chr];
   if (up==0)
   {
     if ((chr=='<' || chr=='>') && (bot<=(b2+b3)/2 ||
@@ -463,7 +458,7 @@ int16_t cut_by_posu(CSTR_rast C, uchar chr, int16_t wp, uchar flg, uchar arg)
     return wp;
   }
   dn=up & 15; up >>= 4;
-  dflag = let_lindef[chr];
+  dflag = rb_in.let_lindef[chr];
    pen_up=pen_dn=0;
 
    if (bal.all_caps)
@@ -483,7 +478,7 @@ int16_t cut_by_posu(CSTR_rast C, uchar chr, int16_t wp, uchar flg, uchar arg)
 	 }
 
      // smalls are forbidden
-     if (let_linshape[chr] & 8)
+     if (rb_in.let_linshape[chr] & 8)
 		 pen_up = 140;   // small - penalize deadly
     /*******************************************
      // 940125  not too small
@@ -854,7 +849,7 @@ int16_t cut_by_posf(CSTR_rast C, uchar chr, int16_t wp, uchar flg, uchar arg)
 	  b1=bs1; b2=bs2; b3=bs3; b4=bs4;
   }
 
-  up = let_linpos[chr];
+  up = rb_in.let_linpos[chr];
   if (up==0)
   {
     if ((chr=='<' || chr=='>') && (bot<=(b2+b3)/2 || attr.h>=b3-b1))
@@ -862,7 +857,7 @@ int16_t cut_by_posf(CSTR_rast C, uchar chr, int16_t wp, uchar flg, uchar arg)
     return wp;
   }
   dn=up & 15; up >>= 4;
-  dflag = let_lindef[chr];
+  dflag = rb_in.let_lindef[chr];
    pen_up=pen_dn=0;
    if (bal.all_caps)
    {
@@ -871,7 +866,7 @@ int16_t cut_by_posf(CSTR_rast C, uchar chr, int16_t wp, uchar flg, uchar arg)
      // p is less solid
      if (chr=='p') { pen_up = 24; goto decide; }
      // smalls are forbidden
-     if (let_linshape[chr] & 8) pen_up = 140;   // small - penalize deadly
+     if (rb_in.let_linshape[chr] & 8) pen_up = 140;   // small - penalize deadly
      goto decide;
    }
    pen_up=pen_dn=0;
@@ -1111,10 +1106,10 @@ cut:
 
 int16_t cut_by_pos(CSTR_rast C, uchar chr, int16_t wp, uchar flg, uchar arg)
 {
-  if (actual_resolution > 64 )
+  if (rb_in.actual_resolution > 64 )
   {
-    DPs  = (bal.Ps  * 300 )/ actual_resolution;
-    DPsf = (bal.Psf * 300 )/ actual_resolution;
+    DPs  = (bal.Ps  * 300 )/ rb_in.actual_resolution;
+    DPsf = (bal.Psf * 300 )/ rb_in.actual_resolution;
     if( DPs<1  ) DPs=1;
     if( DPsf<1 ) DPsf=1;
   }
@@ -1123,9 +1118,9 @@ int16_t cut_by_pos(CSTR_rast C, uchar chr, int16_t wp, uchar flg, uchar arg)
 	  DPs = bal.Ps; DPsf = bal.Psf;
   }
 
-  if( no_linpen )
+  if( rb_in.no_linpen )
     return wp;
-  else if (fax1x2)
+  else if (rb_in.fax1x2)
     return cut_by_posf(C, chr, wp, flg, arg);
   else
     return cut_by_posu(C, chr, wp, flg, arg);
@@ -1491,7 +1486,7 @@ void linpos(CSTR_line ln)
  int32_t sumbox;
  int16_t sum_n, finCSTR_n, dead_cells=0,v_prom;
 
- lin_str = ln;
+ rb_in.lin_str = ln;
 
 //  iterate dust_to_let AND let_to_dust
 
@@ -1503,7 +1498,7 @@ void linpos(CSTR_line ln)
  finCSTR_n = 0;
  ///////////// ???  cut_sunk_let();    //////// ???????????? 940104
 #ifdef __POS_PROT__
-p_prot (10000+line_number);
+p_prot (10000+rb_in.line_number);
 #endif
 
 all_again:
@@ -1516,7 +1511,7 @@ all_again:
 
  gen_reset();
 
- it_done=riter1 = 0;
+ bstat.it_done=riter1 = 0;
  while (riter1 < 10)
  {
 //   if (cell_f()->nextl->next == NULL)
@@ -1538,9 +1533,9 @@ all_again:
 	   break; // 1:b1 split; 2:b2 split
    if (bal.histofl > 1)
 	   break; // multiple base case
-   if (page_stat)
+   if (bstat.page_stat)
 	   break; // Valdemar: base lines defined by page statistic
-   it_done++;
+   bstat.it_done++;
    all_cell_levcut(0);   // forbid versions
 
 #ifdef __POS_PROT__
@@ -1578,7 +1573,7 @@ p_prot (11001);
 		   uchar chr;
 
 //  no scaling h,w,... - we scaled on input to BAL !
-           weight = RSTR_rast_is_BOX_solid(wc,0);     // solid BOX estimate -- killed
+           weight = rb_in.RSTR_rast_is_BOX_solid(wc,0);     // solid BOX estimate -- killed
            // 940105
            //wd = wc->next;
 		   wd = CSTR_GetNext(wc);
@@ -1709,7 +1704,7 @@ p_prot (killed_box);
    if ((killed_box > 32000) && (dead_cells > 1))
  {
  try_multi:
-   if(language == PUMA_LANG_RUSSIAN && !stable_b3)
+   if(language == PUMA_LANG_RUSSIAN && !bstat.stable_b3)
 	   goto no_multi;  // gleb
    if (bal.multi_bas == 0)
 	   bal.multi_bas = 4;
@@ -1759,7 +1754,7 @@ no_multi:
    if (bal.multi_bas & 64)  mi+=100;
    if (bal.multi_bas & 128) mi+=200;
  ff = fopen ("multi.pro","a");
- fprintf(ff,"%s%2d %2d %3d --> %d\n ",group_name,page_number,line_number+1,mi,bal.bs_int_no);
+ fprintf(ff,"%s%2d %2d %3d --> %d\n ",group_name,page_number,rb_in.line_number+1,mi,bal.bs_int_no);
  fclose (ff);
  }
  #endif
@@ -1799,7 +1794,7 @@ static int16_t influate(CSTR_rast c, CSTR_rast b)
 	  cc = 0;
 
 //  dfc = let_lindef[(cc = c->vers[0].let)];
-  dfc = let_lindef[cc];
+  dfc = rb_in.let_lindef[cc];
 
 //  v0 = b->vers;
   CSTR_GetCollectionUni(b,&vers);
@@ -1814,7 +1809,7 @@ static int16_t influate(CSTR_rast c, CSTR_rast b)
     //wp = v0->prob;
 	wp = vers.Alt[i].Prob;
 
-    dfb = let_lindef[bc];
+    dfb = rb_in.let_lindef[bc];
 
     cut_by_pos(b,bc,254,1,1);
 
@@ -2056,9 +2051,9 @@ void basefin(CSTR_line ln)
  UniVersions vers;
  int i;
 
- lin_str = ln;
+ rb_in.lin_str = ln;
 
- it_done=0;
+ bstat.it_done=0;
  if (bal.multi_bas & 0x40)
 	 return;
  // if (all_bases[0].endcol != 32000) return;  // array of bases
@@ -2359,7 +2354,7 @@ void all_cell_levcut(int16_t arg) // Valdemar makes func global
   if ( arg &&
        (vers.lnAltCnt==1) &&
        (memchr("4ERAFMbm",vers.Alt[0].Liga,8)) &&
-       ( RSTR_rast_is_BOX_solid(C,0) > 31500)
+       ( rb_in.RSTR_rast_is_BOX_solid(C,0) > 31500)
 	 )
   {
 	  vers.Alt[0].Prob &= 0xfe;
@@ -2472,12 +2467,12 @@ int16_t if_dust(CSTR_rast C)
    goto chks;
  }
 
- w1=w1+1+attr.h+((fax1x2)?2:0);
+ w1=w1+1+attr.h+((rb_in.fax1x2)?2:0);
  if (w1 < 0)
   rb |= 2;
 			       // Check height of cell:
 chks:              // height(cell) + 4 >= main_base-small_base
- wh=attr.h+((fax1x2)?2:0);
+ wh=attr.h+((rb_in.fax1x2)?2:0);
 
  if ((wh <= sMALL_SIZE) || (5*wh < 3*wps))  //NB 3.4.94
   return (rb | 4);
@@ -2503,10 +2498,10 @@ int16_t dust_to_let()
  CSTR_rast_attr attr;
  int line_scale = 0;
 
- if( lin_str )
+ if( rb_in.lin_str )
  {
 	 CSTR_attr at;
-	 CSTR_GetLineAttr(lin_str, &at);
+	 CSTR_GetLineAttr(rb_in.lin_str, &at);
 	 line_scale = at.scale;
  }
 

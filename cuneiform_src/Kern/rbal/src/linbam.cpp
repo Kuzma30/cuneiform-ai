@@ -127,8 +127,6 @@ static CSTR_rast Fail_cell;
 #include "lang_def.h"	// 08.09.2000 E.P.
 #include "minmax.h"
 
-extern Bool line_BL;
-extern CSTR_line lin_str;
 
 static void set_basint(void);
 static void make_intpairs(void);
@@ -440,7 +438,7 @@ void stand_bas() {
 			bal.bs_got=1;
 			finpspsf:
 			bal.Ps=bal.Psf=bal.bbs3-bal.bbs2;
-			if (fax1x2) bal.Psf +=2;
+			if (rb_in.fax1x2) bal.Psf +=2;
 			if (bal.Ps <= 0)
 			{	bal.Ps = bal.Psf = 1;
 				bal.bbs2=bal.bbs3-1;
@@ -505,7 +503,7 @@ void cut_sunk_let() {
 
 		for (i = 0; i < vers.lnAltCnt; i++) {
 			chr = vers.Alt[i].Liga;
-			pos = let_linpos[chr];
+			pos = rb_in.let_linpos[chr];
 
 			switch (pos & 0x0f) {
 			case 1:
@@ -530,8 +528,8 @@ void cut_sunk_let() {
 					goto delvers;
 			}
 
-			tbe = let_lindef3[chr];
-			tshp = let_linshape[chr];
+			tbe = rb_in.let_lindef3[chr];
+			tshp = rb_in.let_linshape[chr];
 			cap_shape &= tshp;
 			above_b1 |= tshp;
 			if (chr == 't') {
@@ -1365,7 +1363,7 @@ static void set_basint()
 	//
 
 	// search proper place for new interval
-	if ((spec_camera || line_BL) && n_again && oldStart_cell == Start_cell)
+	if ((rb_in.spec_camera || rb_in.line_BL) && n_again && oldStart_cell == Start_cell)
 		return;
 	if (n_again < 0) // OLEG : KNOT for clear cycling 11 apr 2002
 		return;
@@ -1705,9 +1703,9 @@ int16_t int_caps(bas_ln *bc) {
 			goto forw; // bad cell
 		for (i = 0; i < vers.lnAltCnt; i++) {
 			chr = vers.Alt[i].Liga;
-			if (let_linshape[chr] & 8) // NO Cap
+			if (rb_in.let_linshape[chr] & 8) // NO Cap
 				dsmall++;
-			if (let_linshape[chr] & 1) // NO small
+			if (rb_in.let_linshape[chr] & 1) // NO small
 				dcap++;
 		}
 		if (dsmall == nv)
@@ -1756,9 +1754,9 @@ int16_t int_smalls(bas_ln *bc) {
 			goto forw; // bad cell
 		for (i = 0; i < vers.lnAltCnt; i++) {
 			chr = vers.Alt[i].Liga;
-			if (let_linshape[chr] & 8) // NO Cap
+			if (rb_in.let_linshape[chr] & 8) // NO Cap
 				dsmall++;
-			if (let_linshape[chr] & 1) // NO small
+			if (rb_in.let_linshape[chr] & 1) // NO small
 				dcap++;
 		}
 		if (dsmall == nv)
