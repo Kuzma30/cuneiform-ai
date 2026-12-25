@@ -207,32 +207,32 @@ public:
   void                 SetPaperSize(int32_t LeftPos,int32_t RightPos,int32_t TopPos,int32_t BottomPos,int32_t* PaperW,int32_t* PaperH,
 																												        int32_t* MargL,int32_t* MargR,int32_t* MargT,int32_t* MargB);
 
-  OwnedPtrVector<CRtfFragment>	            m_arFragments;
-  OwnedPtrVector<CRtfSector>	            m_arSectors;
+  OwnedPtrVector<CRtfFragment>	            m_arFragments{};
+  OwnedPtrVector<CRtfSector>	            m_arSectors{};
   /*CArray <KEGL,KEGL>*/std::vector<KEGL>   arKegls;
 
-		RtfPageElementCount  Count;
-	 uint16_t                 m_wDpi;
-		float                m_fTwips;
-  RECT	               m_rect;
-  RECT	               m_rectReal;
-  int32_t                PaperW;
-		int32_t                PaperH;
-		int32_t                MargL;
-		int32_t                MargR;
-		int32_t                MargT;
-		int32_t                MargB;
+		RtfPageElementCount  Count{};
+	 uint16_t                 m_wDpi{};
+		float                m_fTwips{};
+  RECT	               m_rect{};
+  RECT	               m_rectReal{};
+  int32_t                PaperW{};
+		int32_t                PaperH{};
+		int32_t                MargL{};
+		int32_t                MargR{};
+		int32_t                MargT{};
+		int32_t                MargB{};
 
-		int32_t                InitMargL;
-		int32_t                InitMargR;
-		int32_t                InitMargT;
-		int32_t                InitMargB;
+		int32_t                InitMargL{};
+		int32_t                InitMargR{};
+		int32_t                InitMargT{};
+		int32_t                InitMargB{};
 
-		uchar                 FlagBadColumn;
-  int		                m_nIndex;
-  int                  m_nCurSectorNumber;
-  int                  m_nPrevSectorNumber;
-  CED_page               m_hED;
+		uchar                 FlagBadColumn{};
+  int		                m_nIndex{};
+  int                  m_nCurSectorNumber{};
+  int                  m_nPrevSectorNumber{};
+  CED_page               m_hED{};
 };
 
 /////////////////////////////////////////////////////////////////////////////
@@ -243,7 +243,7 @@ public:
   CRtfFragment();
  ~CRtfFragment();
 
-  CRtfPage*            pRtfParent;
+  CRtfPage*            pRtfParent{};
   CRtfString*	       GetFirstString();
   CRtfString*	       GetNextString();
   Bool	               Write(RtfSectorInfo* SectorInfo);
@@ -294,75 +294,75 @@ public:
 
   void                 PrintTheResult(const char*);
 
-  OwnedPtrVector<CRtfString>	           m_arStrings;
+  OwnedPtrVector<CRtfString>	           m_arStrings{};
 
-  uint16_t     	           m_wStringsCount;
-  uint16_t	               m_wIndex;
-  RECT	               m_rect;
-  RECT	               m_rectReal;
-  RECT                m_rectFree;
-  uint16_t	               m_wType;
-uint32_t                m_wInternalNumber;
-uint32_t                m_wUserNumber;
-uint32_t                m_wUserNumberForFormattedMode;
-  int32_t                 m_LeftOffsetFragmentFromVerticalColumn;
-  int32_t                 m_RightOffsetFragmentFromVerticalColumn;
-  uint16_t                 m_wOffsetFromPrevTextFragment;
+  uint16_t     	           m_wStringsCount{};
+  uint16_t	               m_wIndex{};
+  RECT	               m_rect{};
+  RECT	               m_rectReal{};
+  RECT                m_rectFree{};
+  uint16_t	               m_wType{};
+uint32_t                m_wInternalNumber{};
+uint32_t                m_wUserNumber{};
+uint32_t                m_wUserNumberForFormattedMode{};
+  int32_t                 m_LeftOffsetFragmentFromVerticalColumn{};
+  int32_t                 m_RightOffsetFragmentFromVerticalColumn{};
+  uint16_t                 m_wOffsetFromPrevTextFragment{};
 
-  uint16_t                 m_wBegStr;
-  uint16_t                 m_wEndStr;
+  uint16_t                 m_wBegStr{};
+  uint16_t                 m_wEndStr{};
 
-  Bool                 m_bFlagObjectInColumn;
-  Bool                 m_bFlagUsed;
-  Bool                 m_bOutPutType;
-  Bool                 m_bflag_new_column;
-  Bool                 m_bflag_new_parag;
-  Bool                 m_bflag_new_str;
-  Bool                 m_bflag_new_line;
-  Bool                 m_bflag_change;
-  Bool                 m_bflag_LineTransfer;
-  uint16_t                 m_wprev_font_name;
-  uint16_t                 m_wprev_Underline;
-  uint16_t                 m_wprev_Bold;
-  uint16_t                 m_wprev_Italic;
-  uint16_t                 m_wprev_lang;
-  uint16_t                 m_wprev_font_size;
-  uint16_t                 m_wvid_parag;
+  Bool                 m_bFlagObjectInColumn{};
+  Bool                 m_bFlagUsed{};
+  Bool                 m_bOutPutType{};
+  Bool                 m_bflag_new_column{};
+  Bool                 m_bflag_new_parag{};
+  Bool                 m_bflag_new_str{};
+  Bool                 m_bflag_new_line{};
+  Bool                 m_bflag_change{};
+  Bool                 m_bflag_LineTransfer{};
+  uint16_t                 m_wprev_font_name{};
+  uint16_t                 m_wprev_Underline{};
+  uint16_t                 m_wprev_Bold{};
+  uint16_t                 m_wprev_Italic{};
+  uint16_t                 m_wprev_lang{};
+  uint16_t                 m_wprev_font_size{};
+  uint16_t                 m_wvid_parag{};
 
-  uint16_t                 m_CountLeftEqual;
-  uint16_t                 m_CountRightEqual;
-  uint16_t                 m_CountLeftRightEqual;
-  uint16_t                 m_CountCentreEqual;
+  uint16_t                 m_CountLeftEqual{};
+  uint16_t                 m_CountRightEqual{};
+  uint16_t                 m_CountLeftRightEqual{};
+  uint16_t                 m_CountCentreEqual{};
 
-  int16_t                m_l_fragment;
-  int16_t                m_r_fragment;
-  int16_t                m_l_fragmentLocal;
-  int16_t                m_r_fragmentLocal;
+  int16_t                m_l_fragment{};
+  int16_t                m_r_fragment{};
+  int16_t                m_l_fragmentLocal{};
+  int16_t                m_r_fragmentLocal{};
 
-  int16_t                m_LengthStringInTwips;
-  int16_t                m_WidthVerticalColumn;
+  int16_t                m_LengthStringInTwips{};
+  int16_t                m_WidthVerticalColumn{};
 
-  int16_t                m_posx;
-  int16_t                m_posy;
-  int16_t                m_absw;
-  int16_t                m_absh;
+  int16_t                m_posx{};
+  int16_t                m_posy{};
+  int16_t                m_absw{};
+  int16_t                m_absh{};
 
-  int16_t                m_tmp_fi;
-  int16_t                m_li;
-  int16_t                m_ri;
-  int16_t                m_fi;
-  int16_t                m_sb;
-  int16_t                m_sa;
-  int16_t                m_sl;
+  int16_t                m_tmp_fi{};
+  int16_t                m_li{};
+  int16_t                m_ri{};
+  int16_t                m_fi{};
+  int16_t                m_sb{};
+  int16_t                m_sa{};
+  int16_t                m_sl{};
 
-  int16_t                m_max_dist;
-  uchar                 m_Attr;
-  uchar                 m_FlagCarry;
-  uchar                 m_FlagLeft;
-  uchar                 m_FlagStrongLeft;
-  uchar                 m_FlagRight;
-  uchar                 m_FlagBigSpace;
-uint32_t                m_Flag;
+  int16_t                m_max_dist{};
+  uchar                 m_Attr{};
+  uchar                 m_FlagCarry{};
+  uchar                 m_FlagLeft{};
+  uchar                 m_FlagStrongLeft{};
+  uchar                 m_FlagRight{};
+  uchar                 m_FlagBigSpace{};
+uint32_t                m_Flag{};
 };
 
 /////////////////////////////////////////////////////////////////////////////
@@ -373,7 +373,7 @@ public:
 	 CRtfSector();
  ~CRtfSector();
 
-	 CRtfPage             *m_PagePtr;
+	 CRtfPage             *m_PagePtr{};
 
   Bool	                Write(void);
   void                 WriteTerminalColumns(void);
@@ -384,25 +384,25 @@ public:
   void                 ToPlacePicturesAndTables(CRtfFragment* Frament);
   void                 FillingSectorInfo(void);
 
-  OwnedPtrVector<CRtfHorizontalColumn>	            m_arHorizontalColumns;
+  OwnedPtrVector<CRtfHorizontalColumn>	            m_arHorizontalColumns{};
 		vectorWord/*CWordArray*/           m_arHTerminalColumnsIndex;
 		vectorWord/*CWordArray*/           m_arRightBoundTerminalColumns;
 		vectorWord/*CWordArray*/           m_arWidthTerminalColumns;
-  RtfSectorInfo        SectorInfo;
+  RtfSectorInfo        SectorInfo{};
 
-  uint16_t     	           m_wHorizontalColumnsCount;
-  uint16_t     	           m_wFragmentsCount;
-  uint16_t     	           m_wTextFragmentsCount;
-  uint16_t     	           m_wPictureFragmentsCount;
-  uint16_t     	           m_wTableFragmentsCount;
-  uint16_t	                m_wIndex;
-  RECT	               m_rect;
-  RECT	               m_rectReal;
-  uint16_t	                m_wType;
-  CED_section          m_hEDSector;
-		Bool                 m_FlagOneString;
-		Bool                 m_bFlagLine;
-	int32_t			m_VTerminalColumnNumber;
+  uint16_t     	           m_wHorizontalColumnsCount{};
+  uint16_t     	           m_wFragmentsCount{};
+  uint16_t     	           m_wTextFragmentsCount{};
+  uint16_t     	           m_wPictureFragmentsCount{};
+  uint16_t     	           m_wTableFragmentsCount{};
+  uint16_t	                m_wIndex{};
+  RECT	               m_rect{};
+  RECT	               m_rectReal{};
+  uint16_t	                m_wType{};
+  CED_section          m_hEDSector{};
+		Bool                 m_FlagOneString{};
+		Bool                 m_bFlagLine{};
+	int32_t			m_VTerminalColumnNumber{};
 };
 
 /////////////////////////////////////////////////////////////////////////////
@@ -413,7 +413,7 @@ public:
 	 CRtfHorizontalColumn();
  ~CRtfHorizontalColumn();
 
-	 CRtfPage             *m_PagePtr;
+	 CRtfPage             *m_PagePtr{};
 
   Bool	                Write(/*CWordArray*/vectorWord* arRightBoundTerminalColumns, int32_t* VTerminalColumnNumber);
   void                 WriteTerminalColumns(/*CWordArray*/vectorWord* arRightBoundTerminalColumns,
@@ -436,17 +436,17 @@ public:
   Bool                 GetOverLayedFlag(int CurFragmentNumber);
   void                 SetFlagObjectInColumnForPageFragment( CRtfFragment* CurFragment );
 
-  OwnedPtrVector<CRtfVerticalColumn>	            m_arVerticalColumns;
-  OwnedPtrVector<vectorWord>	            m_arVTerminalColumnsGroup;
-  OwnedPtrVector<vectorWord>	            m_arVTerminalColumnsIndex;
+  OwnedPtrVector<CRtfVerticalColumn>	            m_arVerticalColumns{};
+  OwnedPtrVector<vectorWord>	            m_arVTerminalColumnsGroup{};
+  OwnedPtrVector<vectorWord>	            m_arVTerminalColumnsIndex{};
   /*CWordArray*/vectorWord           m_arSpacePlace;
 		/*CByteArray*/std::vector<uchar>           m_arOrderingNumber;
 
-  uint16_t     	           m_wVerticalColumnsCount;
-  uint16_t	                m_wIndex;
-  RECT	               m_rect;
-  RECT	               m_rectReal;
-  uint16_t	                m_wType;
+  uint16_t     	           m_wVerticalColumnsCount{};
+  uint16_t	                m_wIndex{};
+  RECT	               m_rect{};
+  RECT	               m_rectReal{};
+  uint16_t	                m_wType{};
 };
 
 /////////////////////////////////////////////////////////////////////////////
@@ -460,17 +460,17 @@ public:
   Bool	                Write( Bool OutPutType ,RtfSectorInfo* SectorInfo);
   void                 SetSpaceRect(CRtfFragment* CurrentFragment, RtfSectorInfo* SectorInfo);
 
-  OwnedPtrVector<CRtfFragment>	            m_arFragments;
-	 CRtfPage             *m_PagePtr;
+  OwnedPtrVector<CRtfFragment>	            m_arFragments{};
+	 CRtfPage             *m_PagePtr{};
 
-  uint16_t     	           m_wFragmentsCount;
-  uint16_t	                m_wIndex;
-		Bool                 m_bSortFlag;
-  RECT	               m_rect;
-  RECT	               m_rectReal;
-  uint16_t	                m_wType;
-  Bool                 m_bFlagObjectInColumn;
-		Bool                 m_bFlagSmall;
+  uint16_t     	           m_wFragmentsCount{};
+  uint16_t	                m_wIndex{};
+		Bool                 m_bSortFlag{};
+  RECT	               m_rect{};
+  RECT	               m_rectReal{};
+  uint16_t	                m_wType{};
+  Bool                 m_bFlagObjectInColumn{};
+		Bool                 m_bFlagSmall{};
 };
 
 /////////////////////////////////////////////////////////////////////////////
@@ -488,35 +488,35 @@ public:
   int16_t                GetStringSizeInTwips   (void);
   uint16_t                 GetRealStringSize      (void);
 
-  OwnedPtrVector<CRtfWord>             m_arWords;
+  OwnedPtrVector<CRtfWord>             m_arWords{};
 
-  uint16_t  	           m_wWordsCount;
-  uint16_t	               m_wIndex;
-  CRtfFragment*        m_Frag;
-  RECT	               m_rect;
-  uint16_t	               m_wType;
+  uint16_t  	           m_wWordsCount{};
+  uint16_t	               m_wIndex{};
+  CRtfFragment*        m_Frag{};
+  RECT	               m_rect{};
+  uint16_t	               m_wType{};
 
 
-  int32_t                m_LeftBorder;
-  int32_t                m_RightBorder;
-  uint16_t	               m_wLeftIndent;
-  uint16_t	               m_wRightIndent;
-  uint16_t	               m_wCentre;
-  uint16_t	               m_wFirstIndent;
-  uint16_t	               m_wFlagBeginParagraph;
-  uint16_t	               m_wAlignment;
-  uint16_t	               m_wPrevAlignment;
-  uint16_t	               m_LengthStringInTwips;
-  uint16_t	               m_wSpaceBefore;
-  uchar                 m_wLeftBorderEqual;
-  uchar                 m_wRightBorderEqual;
-  uchar                 m_wCentreEqual;
-  uchar                 m_bLineTransfer;
-  uchar                 m_LastChar;
-  uchar                 m_FirstChar;
-  uchar                 m_Attr;
-  uchar                 m_FlagCarry;
-  uint32_t               S_Flags; //NEGA_STR vmk 10-06-2001
+  int32_t                m_LeftBorder{};
+  int32_t                m_RightBorder{};
+  uint16_t	               m_wLeftIndent{};
+  uint16_t	               m_wRightIndent{};
+  uint16_t	               m_wCentre{};
+  uint16_t	               m_wFirstIndent{};
+  uint16_t	               m_wFlagBeginParagraph{};
+  uint16_t	               m_wAlignment{};
+  uint16_t	               m_wPrevAlignment{};
+  uint16_t	               m_LengthStringInTwips{};
+  uint16_t	               m_wSpaceBefore{};
+  uchar                 m_wLeftBorderEqual{};
+  uchar                 m_wRightBorderEqual{};
+  uchar                 m_wCentreEqual{};
+  uchar                 m_bLineTransfer{};
+  uchar                 m_LastChar{};
+  uchar                 m_FirstChar{};
+  uchar                 m_Attr{};
+  uchar                 m_FlagCarry{};
+  uint32_t               S_Flags{}; //NEGA_STR vmk 10-06-2001
 };
 
 /////////////////////////////////////////////////////////////////////////////
@@ -532,23 +532,23 @@ public:
   Bool	                Write();
   void                 get_coordinates_and_probability(void);
 
-  OwnedPtrVector<CRtfChar>             m_arChars;
+  OwnedPtrVector<CRtfChar>             m_arChars{};
 
-		uint16_t	                m_wCharsCount;
-  uint16_t	                m_wIndex;
-  CRtfString*          m_String;
-  RECT	               m_rect;
+		uint16_t	                m_wCharsCount{};
+  uint16_t	                m_wIndex{};
+  CRtfString*          m_String{};
+  RECT	               m_rect{};
 
-  int16_t                m_wcl;
-  int16_t                m_wct;
-  int16_t                m_wcr;
-  int16_t                m_wcb;
-  int16_t                m_wcs;
-  int16_t                m_wcp;
+  int16_t                m_wcl{};
+  int16_t                m_wct{};
+  int16_t                m_wcr{};
+  int16_t                m_wcb{};
+  int16_t                m_wcs{};
+  int16_t                m_wcp{};
 
-  uint16_t	                m_wFontNumber;
-  uint16_t	                m_wIdealFontPointSize;
-  uint16_t	                m_wRealFontPointSize;
+  uint16_t	                m_wFontNumber{};
+  uint16_t	                m_wIdealFontPointSize{};
+  uint16_t	                m_wRealFontPointSize{};
 };
 
 /////////////////////////////////////////////////////////////////////////////
@@ -565,16 +565,16 @@ public:
   uchar	        m_bChar;
   uchar	        m_bProbability;
   } m_chrVersions[REC_MAX_VERS];//!!! Art
-  RECT	               m_Idealrect;
-  RECT	               m_Realrect;
-		uchar                 m_blanguage;
-		uchar                 m_bFlg_spell;
-		uchar                 m_bFlg_spell_nocarrying;
-		uchar                 m_bFlg_cup_drop;
-	 uint16_t                 m_wCountAlt;
-	 uint16_t                 m_wFontNumber;
-  uint16_t                 m_wFontPointSize;
-  uint16_t	                m_wIndex;
+  RECT	               m_Idealrect{};
+  RECT	               m_Realrect{};
+		uchar                 m_blanguage{};
+		uchar                 m_bFlg_spell{};
+		uchar                 m_bFlg_spell_nocarrying{};
+		uchar                 m_bFlg_cup_drop{};
+	 uint16_t                 m_wCountAlt{};
+	 uint16_t                 m_wFontNumber{};
+  uint16_t                 m_wFontPointSize{};
+  uint16_t	                m_wIndex{};
  };
 
 #endif // __CreateRtf_h__
