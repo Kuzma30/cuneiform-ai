@@ -108,17 +108,16 @@ Bool32 OrtoMove(PRSPreProcessImage Image)
  if(!CIMAGE_ReadDIB(OldImage,&lpDIB,1))
 	  return FALSE;
 
- CTDIB* olddib = new CTDIB;
- if(!(olddib->SetDIBbyPtr (lpDIB)) )
+ CTDIB olddib;  // both DIBs are released by their destructors on every return
+ if(!(olddib.SetDIBbyPtr (lpDIB)) )
  {
-	 delete olddib;
 	 return FALSE;
  }
- int oldbytewide=olddib->GetLineWidthInBytes();
- int num_str=olddib->GetLinesNumber ();
- uchar* pmasp=(uchar*)(olddib->GetPtrToBitFild());
+ int oldbytewide=olddib.GetLineWidthInBytes();
+ int num_str=olddib.GetLinesNumber ();
+ uchar* pmasp=(uchar*)(olddib.GetPtrToBitFild());
 
- int oldwide=(int)(olddib->GetLineWidth());
+ int oldwide=(int)(olddib.GetLineWidth());
 // uchar* oldpmasp=NULL;
 // oldpmasp=new uchar[oldbytewide*num_str];
 // if(!oldpmasp)
@@ -134,51 +133,36 @@ Bool32 OrtoMove(PRSPreProcessImage Image)
  int max_move=abs((num_str*move)/2048);
  if(!max_move)
  {
-  olddib->ResetDIB();
-  delete olddib;
   return TRUE;
  }
- CTDIB* newdib = new CTDIB;
+ CTDIB newdib;
  int newwide=oldwide+max_move;
  lpDIB=NULL;
- if(!(newdib->SetExternals(&MyMemAlloc,&MyMemDelete,&MyMemLock,&MyMemUnLock)))
+ if(!(newdib.SetExternals(&MyMemAlloc,&MyMemDelete,&MyMemLock,&MyMemUnLock)))
  {
-  olddib->ResetDIB();
-  delete olddib;
-  delete newdib;
   return TRUE;
  }
- lpDIB=newdib->CreateDIBBegin(newwide,num_str,info.BitPerPixel);
+ lpDIB=newdib.CreateDIBBegin(newwide,num_str,info.BitPerPixel);
  if(!lpDIB)
  {
-	 olddib->ResetDIB();
-     delete olddib;
-	 delete newdib;
 	 return TRUE;
  }
  uint32_t X_DPM=0;
  uint32_t Y_DPM=0;
- olddib->GetResolutionDPM(&X_DPM,&Y_DPM);
- newdib->SetResolutionDPI(info.DPIX,info.DPIY);
- newdib->SetResolutionDPM(X_DPM,Y_DPM);
- if(!(newdib->CreateDIBEnd()))
+ olddib.GetResolutionDPM(&X_DPM,&Y_DPM);
+ newdib.SetResolutionDPI(info.DPIX,info.DPIY);
+ newdib.SetResolutionDPM(X_DPM,Y_DPM);
+ if(!(newdib.CreateDIBEnd()))
  {
-	 olddib->ResetDIB();
-     delete olddib;
-	 delete newdib;
 	 return TRUE;
  }
- int newbytewide=newdib->GetLineWidthInBytes();
- uchar* newpmasp=(uchar*)(newdib->GetPtrToBitFild());
- if(newwide>(int)(newdib->GetLineWidth()))
+ int newbytewide=newdib.GetLineWidthInBytes();
+ uchar* newpmasp=(uchar*)(newdib.GetPtrToBitFild());
+ if(newwide>(int)(newdib.GetLineWidth()))
  {
-	 olddib->ResetDIB();
-     delete olddib;
-	 newdib->DestroyDIB();
-	 delete newdib;
 	 return TRUE;
  }
- CleanImage(pmasp,oldbytewide,num_str,(int)(olddib->GetLineWidth()));
+ CleanImage(pmasp,oldbytewide,num_str,(int)(olddib.GetLineWidth()));
  CopyMove(newpmasp,pmasp,newbytewide,oldbytewide,num_str,move);
 
 
@@ -193,17 +177,12 @@ Bool32 OrtoMove(PRSPreProcessImage Image)
 	 }
 	 else
 	 {
-      olddib->ResetDIB();
-      delete olddib;
-      newdib->DestroyDIB();
-      delete newdib;
 		 return FALSE;
 	 }
 
-     olddib->ResetDIB();
-     delete olddib;
-     newdib->DestroyDIB();
-     delete newdib;
+     // free both images before the components are extracted again
+     olddib.ResetDIB();
+     newdib.DestroyDIB();
 
  //снова выделим компоненты
 	 if(!ExtractComponents(FALSE,NULL,(uchar*)PUMA_IMAGE_ORTOMOVE,Image))
@@ -218,10 +197,6 @@ Bool32 OrtoMove(PRSPreProcessImage Image)
  }
  else
  {
-     olddib->ResetDIB();
-     delete olddib;
-     newdib->DestroyDIB();
-     delete newdib;
 	 return FALSE;
  }
 
