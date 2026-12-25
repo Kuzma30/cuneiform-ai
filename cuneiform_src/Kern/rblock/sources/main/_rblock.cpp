@@ -55,7 +55,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 /*#include <windows.h>*/
-#include <setjmp.h>
 #include <assert.h>
 
 #include "resource.h"
@@ -68,6 +67,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 //# include "new_c.h"
 #include "compat_defs.h"
+#include "lterrors.h"
 ////////////// KERNEL //////////////////
 
 
@@ -75,7 +75,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	void progress_finish(void);
 	void EnableDebug( void );
 
-	jmp_buf fatal_error_exit;	// For error handling
 	CLINE_container HCLINE=0;
 	int16_t nIncline;
 
@@ -104,15 +103,17 @@ RBLOCK_FUNC(Bool32) RBLOCK_ExtractTextBlocks(CCOM_handle hCCOM,CPAGE_page hCPAGE
   else
 	  nIncline=0;
 
-  if (setjmp (fatal_error_exit))
-	{
-		  progress_finish();
-		  return FALSE;
-	}
-
-  EnableDebug();
-  PageLayoutBlocks(hCCOM);
-  OutputFragments(hCPAGE);
+  try
+  {
+    EnableDebug();
+    PageLayoutBlocks(hCCOM);
+    OutputFragments(hCPAGE);
+  }
+  catch (const LayoutAbort &)
+  {
+    progress_finish();
+    return FALSE;
+  }
   Close_Res_Log();
 
   return TRUE;

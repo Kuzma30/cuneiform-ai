@@ -60,7 +60,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //
 // dll_cpage.cpp :
 // ============================================================================
-#include <setjmp.h>
 
 # include "resource.h"
 # include "rblock.h"
@@ -78,7 +77,6 @@ static uint16_t            gwHeightRC = 0;
 static uint32_t            gwRC = 0;
 /////////////////////////////////////////
 
-extern jmp_buf fatal_error_exit;	// For error handling
 extern unsigned short int run_options;
 
 

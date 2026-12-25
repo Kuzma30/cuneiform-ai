@@ -81,8 +81,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 # include "c_types.h"
 
+// Thrown by the fatal error handlers below (after FreeAllData and setting
+// the module return code); caught at the module entry point.
+struct LayoutAbort {};
+
 void FreeAllData (void);
-void ErrorNoEnoughMemory (const char *);
-void ErrorInternal (const char *s);
-void ErrorEmptyPage(void);
+[[noreturn]] void ErrorNoEnoughMemory (const char *);
+[[noreturn]] void ErrorInternal (const char *s);
+[[noreturn]] void ErrorEmptyPage(void);
 # endif

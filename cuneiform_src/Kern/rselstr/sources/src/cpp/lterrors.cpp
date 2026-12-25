@@ -69,7 +69,6 @@
  ***************************************************************************/
 #define __LTERRORS__
 
-# include <setjmp.h>
 # include <stdio.h>
 # include <stdlib.h>
 
@@ -85,7 +84,6 @@
 
 #include "compat_defs.h"
 
-extern jmp_buf fatal_error_exit;
 
 void FreeAllData(void) {
 	SE_FreeAllData();
@@ -97,14 +95,14 @@ void ErrorNoEnoughMemory (const char *message)
 {
 	FreeAllData ();
 	SetReturnCode_rselstr(IDS_ERR_NO_MEMORY);
-	longjmp (fatal_error_exit, -1);
+	throw LayoutAbort{};
 }
 
 void ErrorInternal (const char *s)
 {
 	FreeAllData ();
 	SetReturnCode_rselstr(IDS_ERR_INTERNAL);
-	longjmp (fatal_error_exit, -1);
+	throw LayoutAbort{};
 }
 
 
@@ -113,6 +111,6 @@ void ErrorEmptyPage (void)
 	//    LT_Getch ();
 	FreeAllData ();
 	SetReturnCode_rselstr(IDS_ERR_EMPTYPAGE);
-	longjmp (fatal_error_exit, -1);
+	throw LayoutAbort{};
 	//    exit (-1);
 }

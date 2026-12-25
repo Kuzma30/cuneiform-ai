@@ -82,8 +82,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define RESFILENAME_BLOCKS "rom_BLOCKS.res"
 
 # define ROOTS_QUANTUM			1024
-# define PICS_QUANTUM		16
-# define BIG_LETTERS_QUANTUM	16
 # define MinHeightOfLetter 10
 # define MaxHeightOfLetter 100
 ////////////////////////////////////////////////////////////////////////////////
@@ -110,13 +108,12 @@ EXTERN Handle logFile_pict;
 EXTERN Handle resFile_blocks;
 EXTERN Handle logFile_blocks;
 
-EXTERN RPIC_Comp_Rect * pBigLetters VAL1(NULL);
-EXTERN int nBigLetters  VAL1(0);
-EXTERN uint32_t nPics;
-EXTERN CCOM_comp * pPics VAL1(NULL);
 EXTERN uint16_t pBlockHystogram[MaxHeightOfLetter];
 EXTERN uint32_t nComps;
 EXTERN CCOM_handle exthCCOM;
+
+// Resize the root storage (ltroots.cpp); pRoots follows it.
+void RootsResize (size_t n);
 ////////////////////////////////////////////////////////////////////////////////
 
 

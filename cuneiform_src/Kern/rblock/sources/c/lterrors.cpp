@@ -72,7 +72,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define __LTERRORS__
 
 //# include <conio.h>
-# include <setjmp.h>
 # include <stdio.h>
 # include <stdlib.h>
 /*# include <conio.h>*/
@@ -87,7 +86,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "my_mem.h"
 # include "glalloc.h"
 
-extern jmp_buf fatal_error_exit;
 
 void FreeAllData (void)
 {
@@ -101,7 +99,7 @@ void ErrorNoEnoughMemory (const char *message)
 //    LT_Getch ();
     FreeAllData ();
 	SetReturnCode_rblock(IDS_ERR_NO_MEMORY);
-	longjmp (fatal_error_exit, -1);
+	throw LayoutAbort{};
 //    exit (-1);
 }
 
@@ -110,7 +108,7 @@ void ErrorInternal (const char *s)
 //    LT_Getch ();
     FreeAllData ();
 	SetReturnCode_rblock(IDS_ERR_INTERNAL);
-	longjmp (fatal_error_exit, -1);
+	throw LayoutAbort{};
 //    exit (-1);
 }
 
@@ -119,7 +117,7 @@ void ErrorEmptyPage (void)
 //    LT_Getch ();
     FreeAllData ();
 	SetReturnCode_rblock(IDS_ERR_EMPTYPAGE);
-	longjmp (fatal_error_exit, -1);
+	throw LayoutAbort{};
 //    exit (-1);
 }
 

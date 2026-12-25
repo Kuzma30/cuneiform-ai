@@ -69,20 +69,19 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include <stdlib.h>
 # include <string.h>
 
+# include <vector>
+
 # include "c_memory.h"
 # include "layout.h"
 # include "my_mem.h"
 
+// The page hystogram: the storage owns the memory, pHystogram is the
+// view the layout code indexes (NULL while nothing is allocated).
+static std::vector<int> HystogramStorage;
 int  *pHystogram           = NULL;
-int  *pHystVertHeightesSum = NULL;
-int  *pHystHorzHeightesSum = NULL;
-int  *pHystInt1            = NULL;
-int  *pHystInt2            = NULL;
-int  *pHystTops            = NULL;
-int  *pHystBottoms         = NULL;
 int  nHystColumns          = 0;
 int  nHystColumnWidth      = 0;
-
+
 Bool HystogramAllocateBody (void)
 {
     BLOCK *p;
@@ -109,94 +108,15 @@ Bool HystogramAllocateBody (void)
         return (FALSE);
 
     nMaxValue++;
-    pHystogram =(int*) malloc (nMaxValue * sizeof (int));
-
-    if (pHystogram == NULL)
-        ErrorNoEnoughMemory ("in LTHYST.C,HystogramAllocateBody,part 1");
-
-    pHystVertHeightesSum =(int*) malloc (nMaxValue * sizeof (int));
-
-    if (pHystVertHeightesSum == NULL)
-    ErrorNoEnoughMemory ("in LTHYST.C,HystogramAllocateBody,part 2");
-
-    pHystHorzHeightesSum =(int*) malloc (nMaxValue * sizeof (int));
-
-    if (pHystHorzHeightesSum == NULL)
-    ErrorNoEnoughMemory ("in LTHYST.C,HystogramAllocateBody,part 3");
-
-    pHystInt1 =(int*) malloc (nMaxValue * sizeof (int));
-
-    if (pHystInt1 == NULL)
-    ErrorNoEnoughMemory ("in LTHYST.C,HystogramAllocateBody,part 4");
-
-    pHystInt2 = (int*)malloc (nMaxValue * sizeof (int));
-
-    if (pHystInt2 == NULL)
-    ErrorNoEnoughMemory ("in LTHYST.C,HystogramAllocateBody,part 5");
-
-    if (bOptionSpecialHorizontalCutting)
-    {
-        pHystTops =(int*) malloc (nMaxValue * sizeof (int));
-
-        if (pHystTops == NULL)
-        ErrorNoEnoughMemory ("in LTHYST.C,HystogramAllocateBody,part 6");
-
-        pHystBottoms =(int*) malloc (nMaxValue * sizeof (int));
-
-        if (pHystBottoms == NULL)
-        ErrorNoEnoughMemory ("in LTHYST.C,HystogramAllocateBody,part 7");
-    }
-
+    HystogramStorage.assign (nMaxValue, 0);
+    pHystogram = HystogramStorage.data ();
     return (TRUE);
 }
-
+
 void HystogramFreeData (void)
 {
-    if (pHystogram != NULL)
-    {
-        free (pHystogram);
-        pHystogram = NULL;
-    }
-
-    if (pHystVertHeightesSum != NULL)
-    {
-        free (pHystVertHeightesSum);
-        pHystVertHeightesSum = NULL;
-    }
-
-    if (pHystHorzHeightesSum != NULL)
-    {
-        free (pHystHorzHeightesSum);
-        pHystHorzHeightesSum = NULL;
-    }
-
-    if (pHystInt1 != NULL)
-    {
-        free (pHystInt1);
-        pHystInt1 = NULL;
-    }
-
-    if (pHystInt2 != NULL)
-    {
-        free (pHystInt2);
-        pHystInt2 = NULL;
-    }
-
-    if (bOptionSpecialHorizontalCutting)
-    {
-        if (pHystTops != NULL)
-        {
-            free (pHystTops);
-            pHystTops = NULL;
-        }
-
-        if (pHystBottoms != NULL)
-        {
-            free (pHystBottoms);
-            pHystBottoms = NULL;
-        }
-    }
-
+    std::vector<int> ().swap (HystogramStorage);
+    pHystogram           = NULL;
     nHystColumns         = 0;
     nHystColumnWidth     = 0;
 }

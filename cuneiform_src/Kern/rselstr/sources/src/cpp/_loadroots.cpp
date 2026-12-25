@@ -54,7 +54,6 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-# include <setjmp.h>
 # include <string.h>
 /*# include <crtdbg.h>*/
 #include <assert.h>
@@ -64,6 +63,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 # include "new_c.h"
+
+#include <vector>
 
 # undef __LOAD_ROOTS_C__
 
@@ -138,7 +139,11 @@ Bool32 Close_Res_Log( void )
 }
 
 
-Bool32 FillBigLetters (CCOM_handle hCCOM,CPAGE_page hCPAGE)
+// Boxes of the big letters RPIC found ("pic's to letters boxes" blocks),
+// kept while the roots are read.
+static std::vector<RPIC_Comp_Rect> BigLetters;
+
+static void FillBigLetters (CPAGE_page hCPAGE)
 {
 	CPAGE_type BlockType;
 	CPAGE_block pBlock;
@@ -146,70 +151,35 @@ Bool32 FillBigLetters (CCOM_handle hCCOM,CPAGE_page hCPAGE)
 
 	BlockType = CPAGE_GetInternalType("pic's to letters boxes");
 
-	pBlock = CPAGE_GetBlockFirst(hCPAGE, BlockType);
-	while(pBlock)
+	BigLetters.clear();
+	for (pBlock = CPAGE_GetBlockFirst(hCPAGE, BlockType); pBlock;
+	     pBlock = CPAGE_GetBlockNext(hCPAGE, pBlock, BlockType))
 	{
-		if (nBigLetters % BIG_LETTERS_QUANTUM == 0)
-		{
-			pBigLetters = (RPIC_Comp_Rect*)realloc (pBigLetters,
-				(size_t) ((nBigLetters / BIG_LETTERS_QUANTUM + 1)
-				* BIG_LETTERS_QUANTUM * sizeof (RPIC_Comp_Rect)));
-		}
-
 		CPAGE_GetBlockData(hCPAGE, pBlock, BlockType, &CompRect, sizeof(CompRect));
-		nBigLetters++;
-		pBigLetters[nBigLetters-1] = CompRect;
-
-		pBlock = CPAGE_GetBlockNext(hCPAGE, pBlock, BlockType);
+		BigLetters.push_back(CompRect);
 	}
-
-	return TRUE;
 }
 
-
-Bool32 FillPicsInTables(CCOM_handle hCCOM, CPAGE_page hCPAGE)
+// The possible pictures inside tables are of no use for the strings:
+// drop those blocks.
+static void DropPicsInTables (CPAGE_page hCPAGE)
 {
-	POLY_	block;
-	CPAGE_block h = NULL;
+	CPAGE_block h;
 
-	CCOM_comp * comp;
-
-	for(h = CPAGE_GetBlockFirst(hCPAGE,POSSIBLE_PICTURES);
-	h!=NULL;
-	h = CPAGE_GetBlockNext(hCPAGE,h,POSSIBLE_PICTURES))
-	{
-		CPAGE_GetBlockData(hCPAGE,h,POSSIBLE_PICTURES, &block, sizeof(block));
+	while ((h = CPAGE_GetBlockFirst(hCPAGE, POSSIBLE_PICTURES)) != NULL)
 		CPAGE_DeleteBlock(hCPAGE, h);
-
-		if (nPics % PICS_QUANTUM == 0)
-		{
-			pPics = (CCOM_comp *) realloc (pPics,
-				(size_t) ((nPics / PICS_QUANTUM + 1)* PICS_QUANTUM * sizeof (CCOM_comp)));
-		}
-
-
-		comp = &pPics[nPics++];
-		comp->upper = block.com.Vertex[0].y;
-		comp->left  = block.com.Vertex[0].x;
-		comp->w     = block.com.Vertex[1].x - block.com.Vertex[0].x;
-		comp->h     = block.com.Vertex[2].y - block.com.Vertex[1].y;
-	}
-
-	return TRUE;
 }
 
 
 Bool32 IsNotBigLetter (CCOM_comp *comp)
 {
-	int i;
-
 	if(comp->scale > 3) return TRUE;
-	for(i=0; i<nBigLetters; i++)
+	for (const RPIC_Comp_Rect &big : BigLetters)
 	{
-		if( (comp->upper >= pBigLetters[i].upper)&&
-			(comp->left >= pBigLetters[i].left)&&
-			(comp->upper + comp->h <= pBigLetters[i].upper + pBigLetters[i].h)&&
-			(comp->left + comp->w <= pBigLetters[i].left + pBigLetters[i].w))
+		if( (comp->upper >= big.upper)&&
+			(comp->left >= big.left)&&
+			(comp->upper + comp->h <= big.upper + big.h)&&
+			(comp->left + comp->w <= big.left + big.w))
 		{
 			return FALSE;
 		}
@@ -238,10 +208,8 @@ Bool32 ReadRoots(CCOM_handle hCCOM)
 	CPAGE_GetPageData( pPage, PT_PAGEINFO, (void*)&pInfo, sizeof(pInfo));
 
 	max_h=(max_h*(pInfo.DPIY+1))/300;
-	nBigLetters = 0;
-	pBigLetters = NULL;
-	FillBigLetters(hCCOM, pPage);
-	FillPicsInTables(hCCOM, pPage);
+	FillBigLetters(pPage);
+	DropPicsInTables(pPage);
 
 
 
@@ -284,12 +252,7 @@ Bool32 ReadRoots(CCOM_handle hCCOM)
 
 	//*********** Rom 08-02-99 *************
 
-	nBigLetters = 0;
-	if(pBigLetters!=NULL)
-	{
-		free(pBigLetters);
-		pBigLetters = NULL;
-	}
+	std::vector<RPIC_Comp_Rect>().swap(BigLetters);
 
 
 	//**************************************
@@ -344,9 +307,7 @@ int w=comp->w;
 
         if (nRoots % ROOTS_QUANTUM == 0 && FirstTime)
         {
-            pRoots =(ROOT*) realloc (pRoots,
-                              (size_t) ((nRoots / ROOTS_QUANTUM + 10)
-                                * ROOTS_QUANTUM * sizeof (ROOT)));
+            RootsResize ((size_t) (nRoots / ROOTS_QUANTUM + 10) * ROOTS_QUANTUM);
 
         }
 

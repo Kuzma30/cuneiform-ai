@@ -57,12 +57,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <setjmp.h>
 
 #include "c_types.h"
 #include "msgerr.h"
 #include "kernel.h"
 #include "face_lng.h"
+#include "lterrors.h"
 
 #if MORDA==LANG_ENGLISH
 /*=============	English definitions for error messages ========	*/
@@ -258,7 +258,6 @@ const char * * message_groups[]={format_msg,comp_msg,image_msg,run_msg,
 			voc_msg,copyr_msg,rtf_msg,kernel_msg,edout_msg};
 
 //---------------------- Errors processing ------------------
-extern jmp_buf fatal_error_exit;
 static uint16_t status_code = 0;
 static char mess[512],add_mess[256];
 //	Fatal error break processing
@@ -277,7 +276,7 @@ void error_exit (int16_t group, int16_t element)
     FreeAllData();
     add_mess[0]='\0';
     msg_err (group,element);                    /* show message */
-    longjmp (fatal_error_exit, element);
+    throw LayoutAbort{};
     //MsgBox("longjump done");
 
 }

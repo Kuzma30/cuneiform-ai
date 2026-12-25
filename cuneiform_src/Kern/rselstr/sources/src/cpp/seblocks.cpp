@@ -70,8 +70,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "c_memory.h"
 # include "my_mem.h"
 
+#include <vector>
+
 
 BLOCK **pBlockPointer = NULL;
+// Block number -> block; the storage owns the table.
+static std::vector<BLOCK *> BlockPointerStorage;
 int nBlocks;
 int nMinBlock;
 int nMaxBlock;
@@ -108,12 +112,8 @@ uint32_t i(0);
         ErrorInternal ((char *)"No blocks");
 
     nBlocks = nMaxBlock + 1;
-    pBlockPointer =(BLOCK**) malloc (nBlocks * sizeof (BLOCK *));
-
-    if (pBlockPointer == NULL)
-        ErrorNoEnoughMemory ("in SEBLOCKS.C,BlocksAccessTableBuild,part 1");
-
-    memset (pBlockPointer, 0, nBlocks * sizeof (BLOCK *));
+    BlockPointerStorage.assign (nBlocks, NULL);
+    pBlockPointer = BlockPointerStorage.data ();
 
 	//*********************************** Rom
 	PrevMin = 0;
@@ -145,9 +145,6 @@ uint32_t i(0);
 
 void BlocksAccessTableFree (void)
 {
-    if (pBlockPointer != NULL)
-    {
-        free (pBlockPointer);
-        pBlockPointer = NULL;
-    }
+    std::vector<BLOCK *> ().swap (BlockPointerStorage);
+    pBlockPointer = NULL;
 }

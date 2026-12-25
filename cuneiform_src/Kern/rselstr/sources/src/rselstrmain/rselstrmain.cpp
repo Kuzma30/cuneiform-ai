@@ -54,7 +54,6 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-# include <setjmp.h>
 # include <string.h>
 #include<math.h>
 #include<time.h>
@@ -69,13 +68,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "compat_defs.h"
 #include "minmax.h"
+#include "lterrors.h"
 
 #define max_po_li 1000
 
 
 ////////////// KERNEL //////////////////
 
-jmp_buf fatal_error_exit;
 
 
 
@@ -148,17 +147,18 @@ RSELSTR_FUNC(Bool32) RSELSTR_ExtractTextStrings(CCOM_handle hCCOM,CPAGE_page hCP
   SetReturnCode_rselstr(IDS_ERR_NO);
   Open_Res_Log();
 
-  if (setjmp (fatal_error_exit))
-	{
-		  progress_finish();
-		  return FALSE;
-	}
+  try
+  {
+    EnableDebug();
+    PageLayoutStrings(hCCOM,hCPAGE);
 
-
-  EnableDebug();
-  PageLayoutStrings(hCCOM,hCPAGE);
-
-  PointedProc();
+    PointedProc();
+  }
+  catch (const LayoutAbort &)
+  {
+    progress_finish();
+    return FALSE;
+  }
 
   Close_Res_Log();
 
@@ -216,7 +216,7 @@ void LayoutFromCPAGE(CPAGE_page hCPAGE,CCOM_handle hCCOM)
 		if(CPAGE_GetBlockData(hCPAGE,h,TYPE_TEXT, &block, sizeof(block))!=sizeof(block))
 		{
 			SetReturnCode_rselstr(CPAGE_GetReturnCode());
-			longjmp (fatal_error_exit, -1);
+			throw LayoutAbort{};
 		}
 		if(block.negative==TYPE_NEGATIVE||block.orient==TYPE_DOWNUP||block.orient==TYPE_UPDOWN)
 			continue;
@@ -251,7 +251,7 @@ void LayoutFromCPAGE(CPAGE_page hCPAGE,CCOM_handle hCCOM)
 	if(CPAGE_GetReturnCode())
 	{
 		SetReturnCode_rselstr(CPAGE_GetReturnCode());
-		longjmp (fatal_error_exit, -1);
+		throw LayoutAbort{};
 	}
 
 	BlocksExtract();
@@ -378,7 +378,7 @@ void file_string(STRING * s)
     if( lin_in == (CSTR_line)NULL )
         {
          SetReturnCode_rselstr(CSTR_GetReturnCode());
-		 longjmp (fatal_error_exit, -1);
+		 throw LayoutAbort{};
         }
     else
         {

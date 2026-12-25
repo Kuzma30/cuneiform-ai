@@ -77,19 +77,28 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "compat_defs.h"
 
-# ifdef LT_STAND_ALONE
+#include <vector>
+
+// The roots: RootsStorage owns them, pRoots/nRoots is the view the
+// layout code works with.
+static std::vector<ROOT> RootsStorage;
 ROOT  *pRoots = NULL;
 uint32_t   nRoots = 0;
-# endif
+
+void RootsResize (size_t n)
+{
+    RootsStorage.resize (n);
+    pRoots = RootsStorage.data ();
+}
 
 ROOT  *pAfterRoots;
 
 static int16_t  nOriginalRoots;
 ROOT *pAfterOriginalRoots;
 
-static ROOT_EXT *pRootExts      = NULL;
-static ROOT_EXT *pAfterRootExts = NULL;
-static int nRootExts = 0;
+// Segment data of the roots saved over the layout pass.
+static std::vector<ROOT_EXT> RootExts;
+static bool bRootExtsSaved = false;
 
 int nRootSpaceWidth;
 int nRootSpaceHeight;
@@ -99,16 +108,12 @@ int   nPageHeight;
 static int   nSuitablePageHeight;
 static int   nPageOffset;
 
-static ROOT_STRIP *pRootStrips = NULL;
+static std::vector<ROOT_STRIP> RootStrips;
 static int nRootStrips = 0;
 
 static int nRootStripsStep;
 static int nRootStripsOffset;
 
-# ifdef LT_STAND_ALONE
-# define ROOTS_MEMORY_QUANTUM   1024
-
-# endif
 
 void CalculatePageParameters (void)
 {
@@ -188,15 +193,7 @@ void RootStripsCalculate (void)
                          + (nRootStripsStep - 1))
                         / nRootStripsStep
                         + 1;
-	if(pRootStrips)// Piter
-	{
-		free(pRootStrips);// Piter
-		pRootStrips=NULL;// Piter
-	}// Piter
-    pRootStrips =(ROOT_STRIP*) malloc (nRootStrips * sizeof (ROOT_STRIP));
-    if (pRootStrips==NULL)
-            ErrorNoEnoughMemory ("in LTROOTS.C,RootStripsCalculate,part 1");
-    memset (pRootStrips, 0, nRootStrips * sizeof (ROOT_STRIP));
+    RootStrips.assign (nRootStrips, ROOT_STRIP ());
 
     for (pRoot = pRoots; pRoot < pAfterRoots; pRoot++)
     {
@@ -211,16 +208,16 @@ void RootStripsCalculate (void)
 		_ASSERT(nRootStrips>iStripBegin);// Piter
         for (iStrip = iStripBegin; iStrip <= iStripEnd; iStrip++)
         {
-            if (pRootStrips [iStrip].pBegin == NULL ||
-                pRoot < pRootStrips [iStrip].pBegin)
+            if (RootStrips [iStrip].pBegin == NULL ||
+                pRoot < RootStrips [iStrip].pBegin)
             {
-                pRootStrips [iStrip].pBegin = pRoot;
+                RootStrips [iStrip].pBegin = pRoot;
             }
 
-            if (pRootStrips [iStrip].pEnd == NULL ||
-                pRoot > pRootStrips [iStrip].pEnd)
+            if (RootStrips [iStrip].pEnd == NULL ||
+                pRoot > RootStrips [iStrip].pEnd)
             {
-                pRootStrips [iStrip].pEnd   = pRoot;
+                RootStrips [iStrip].pEnd   = pRoot;
             }
         }
     }
@@ -264,21 +261,21 @@ void RootStripsGetLoopParameters
 
     for (iStrip = iStripBegin; iStrip <= iStripEnd; iStrip++)
     {
-        if (pRootStrips [iStrip].pBegin == NULL)
+        if (RootStrips [iStrip].pBegin == NULL)
             continue;
 
         if (pBegin == NULL)
         {
-            pBegin = pRootStrips [iStrip].pBegin;
-            pEnd   = pRootStrips [iStrip].pEnd;
+            pBegin = RootStrips [iStrip].pBegin;
+            pEnd   = RootStrips [iStrip].pEnd;
         }
         else
         {
-            if (pRootStrips [iStrip].pBegin < pBegin)
-                pBegin = pRootStrips [iStrip].pBegin;
+            if (RootStrips [iStrip].pBegin < pBegin)
+                pBegin = RootStrips [iStrip].pBegin;
 
-            if (pRootStrips [iStrip].pEnd   > pEnd)
-                pEnd   = pRootStrips [iStrip].pEnd;
+            if (RootStrips [iStrip].pEnd   > pEnd)
+                pEnd   = RootStrips [iStrip].pEnd;
         }
     }
 
@@ -317,88 +314,61 @@ void RootsRemoveFromRulers (void)
 
 void RootsSaveNonLayoutData (void)
 {
-    int i;
+    if (bRootExtsSaved)
+        ErrorInternal ((char *)"RootsSaveNonLayoutData: already saved");
 
-    if (pRootExts != NULL)
-        ErrorInternal ((char *)"RootsSaveNonLayoutData: pRootExts != NULL");
+    RootExts.resize (nRoots);
+    bRootExtsSaved = true;
 
-    nRootExts = nRoots;
-
-    pRootExts = (PROOT_EXT) malloc (nRootExts * sizeof (ROOT_EXT));
-
-    if (pRootExts == NULL)
-            ErrorNoEnoughMemory ("in LTROOTS.C,RootStripsCalculate,part 2");
-
-    pAfterRootExts = pRootExts + nRootExts;
-
-    for (i = 0; i < nRootExts; i++)
+    for (uint32_t i = 0; i < nRoots; i++)
     {
-        pRootExts [i].wSegmentPtr = pRoots [i].u1.u2.wSegmentPtr;
-        pRootExts [i].wLength     = pRoots [i].u1.u2.wLength;
+        RootExts [i].wSegmentPtr = pRoots [i].u1.u2.wSegmentPtr;
+        RootExts [i].wLength     = pRoots [i].u1.u2.wLength;
     }
 }
-
+
 void RootsRestoreNonLayoutData_ForDustAndRemoved (void)
 {
-    int i;
+    if (!bRootExtsSaved)
+        ErrorInternal ((char *)"RootsRestoreNonLayoutData: not saved");
 
-    if (pRootExts == NULL)
-        ErrorInternal ((char *)"RootsRestoreNonLayoutData: pRootExts == NULL");
-
-    for (i = 0; i < nRootExts; i++)
+    for (size_t i = 0; i < RootExts.size (); i++)
     {
         if (pRoots [i].nBlock == DUST_BLOCK_NUMBER ||
             pRoots [i].nBlock == REMOVED_BLOCK_NUMBER)
         {
-            pRoots [i].u1.u2.wSegmentPtr = pRootExts [i].wSegmentPtr;
-            pRoots [i].u1.u2.wLength     = pRootExts [i].wLength;
+            pRoots [i].u1.u2.wSegmentPtr = RootExts [i].wSegmentPtr;
+            pRoots [i].u1.u2.wLength     = RootExts [i].wLength;
         }
     }
 }
-
+
 void RootsRestoreNonLayoutData (void)
 {
-    int i;
+    if (!bRootExtsSaved)
+        ErrorInternal ((char *)"RootsRestoreNonLayoutData: not saved");
 
-    if (pRootExts == NULL)
-        ErrorInternal ((char *)"RootsRestoreNonLayoutData: pRootExts == NULL");
-
-    for (i = 0; i < nRootExts; i++)
+    for (size_t i = 0; i < RootExts.size (); i++)
     {
-        pRoots [i].u1.u2.wSegmentPtr = pRootExts [i].wSegmentPtr;
-        pRoots [i].u1.u2.wLength     = pRootExts [i].wLength;
+        pRoots [i].u1.u2.wSegmentPtr = RootExts [i].wSegmentPtr;
+        pRoots [i].u1.u2.wLength     = RootExts [i].wLength;
     }
 
-    free (pRootExts);
-
-    pRootExts      = NULL;
-    pAfterRootExts = NULL;
-    nRootExts      = 0;
+    std::vector<ROOT_EXT> ().swap (RootExts);
+    bRootExtsSaved = false;
 }
-
+
 void RootsFreeData (void)
 {
-# ifdef LT_STAND_ALONE
-    if (pRoots != NULL)
-    {
-        free (pRoots);
-        pRoots = NULL;
-        pAfterRoots = NULL;
-        nRoots = 0;
-    }
-# endif
+    std::vector<ROOT> ().swap (RootsStorage);
+    pRoots = NULL;
+    pAfterRoots = NULL;
+    nRoots = 0;
 
-    if (pRootExts != NULL)
-    {
-        free (pRootExts);
-        pRootExts = NULL;
-        pAfterRootExts = NULL;
-    }
+    std::vector<ROOT_EXT> ().swap (RootExts);
+    bRootExtsSaved = false;
 
-    if (pRootStrips != NULL)
-    {
-        free (pRootStrips);
-        pRootStrips = NULL;
-        nRootStrips = 0;
-    }
+    std::vector<ROOT_STRIP> ().swap (RootStrips);
+    nRootStrips = 0;
 }
+
