@@ -108,7 +108,7 @@ Bool HystogramAllocateBody (void)
     HystogramFreeData ();
     nMaxValue = 0;
 
-    for (p = pBlocksList; p != NULL; p = p -> pNext)
+    for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
     {
         nBlockWidth  = p -> Rect.xRight  - p -> Rect.xLeft + 1;
         nBlockHeight = p -> Rect.yBottom - p -> Rect.yTop  + 1;

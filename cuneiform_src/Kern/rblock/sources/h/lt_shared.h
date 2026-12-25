@@ -69,6 +69,5 @@ extern int nPageHeight;
 extern int nRootSpaceWidth;
 extern int nRootSpaceHeight;
 extern RECTANGLE rRootSpace;
-extern BLOCK *pTopBlocksList;
 
 #endif

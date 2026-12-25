@@ -306,11 +306,11 @@ Bool BlockBreakOnVertical (BLOCK *p, BLOCK **pq, BLOCK **pr,
         return (FALSE);
 
     q            = BlocksAddDescriptor ();
-    q -> nNumber = ++nNextBlockNumber;
+    q -> nNumber = ++blocks_st.nNextBlockNumber;
     q -> Type    = BLOCK_TEXT;
 
     r            = BlocksAddDescriptor ();
-    r -> nNumber = ++nNextBlockNumber;
+    r -> nNumber = ++blocks_st.nNextBlockNumber;
     r -> Type    = BLOCK_TEXT;
 
     if (p -> uFlags & BF_SMART_BREAKING_APPLIED)
@@ -720,11 +720,11 @@ Bool BlockBreakOnHorizontal (BLOCK *p, BLOCK **pq, BLOCK **pr,
         return (FALSE);
 
     q            = BlocksAddDescriptor ();
-    q -> nNumber = ++nNextBlockNumber;
+    q -> nNumber = ++blocks_st.nNextBlockNumber;
     q -> Type    = BLOCK_TEXT;
 
     r            = BlocksAddDescriptor ();
-    r -> nNumber = ++nNextBlockNumber;
+    r -> nNumber = ++blocks_st.nNextBlockNumber;
     r -> Type    = BLOCK_TEXT;
 
     if (p -> uFlags & BF_SMART_BREAKING_APPLIED)
@@ -1024,11 +1024,11 @@ Bool BlockBreakByRectangle (BLOCK *p, BLOCK **pq, BLOCK **pr,
         return (FALSE);
 
     q            = BlocksAddDescriptor ();
-    q -> nNumber = ++nNextBlockNumber;
+    q -> nNumber = ++blocks_st.nNextBlockNumber;
     q -> Type    = BLOCK_TEXT;
 
     r            = BlocksAddDescriptor ();
-    r -> nNumber = ++nNextBlockNumber;
+    r -> nNumber = ++blocks_st.nNextBlockNumber;
     r -> Type    = BLOCK_TEXT;
 
     if (p -> uFlags & BF_SMART_BREAKING_APPLIED)
@@ -1232,7 +1232,7 @@ void BlocksBreak (void)
 
     nRootsInNotBreakedBlocks = 0;
  AGAIN:
-    for (p = pBlocksList; p != NULL; p = p -> pNext)
+    for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
     {
         if (p -> uFlags & BF_NOT_BREAK_BLOCK)
 			continue;

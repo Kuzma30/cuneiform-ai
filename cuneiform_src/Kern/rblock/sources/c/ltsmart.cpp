@@ -279,12 +279,12 @@ Bool BlockBreakByMatrix (BLOCK *p, BLOCK **pq, BLOCK **pr)
         return (FALSE);
 
     q            = BlocksAddDescriptor ();
-    q -> nNumber = ++nNextBlockNumber;
+    q -> nNumber = ++blocks_st.nNextBlockNumber;
     q -> Type    = BLOCK_TEXT;
     q -> uFlags  |= BF_SMART_BREAKING_APPLIED;
 
     r            = BlocksAddDescriptor ();
-    r -> nNumber = ++nNextBlockNumber;
+    r -> nNumber = ++blocks_st.nNextBlockNumber;
     r -> Type    = BLOCK_TEXT;
     r -> uFlags  |= BF_SMART_BREAKING_APPLIED;
 

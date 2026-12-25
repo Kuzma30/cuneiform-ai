@@ -410,7 +410,7 @@ void BlocksRemoveEmptyBlocks (void)
 
 
 
-    pNext = pBlocksList;
+    pNext = blocks_st.pBlocksList;
 
     while (pNext != NULL)
     {

@@ -66,6 +66,7 @@
 
 #include "status.h"
 #include "roots.h"
+#include "extract.h"
 
 // settings declared in status.h
 unsigned char language = 3;
@@ -154,6 +155,6 @@ Bool save_MN(MN *mn) {
 	if (!AddRoot(p, FALSE))
 		return FALSE;
 
-	BlockAccountRoot(pCurrentBlock, &roots_st.pRoots[roots_st.nRoots - 1]);
+	BlockAccountRoot(blk_st.pCurrentBlock, &roots_st.pRoots[roots_st.nRoots - 1]);
 	return TRUE;
 }

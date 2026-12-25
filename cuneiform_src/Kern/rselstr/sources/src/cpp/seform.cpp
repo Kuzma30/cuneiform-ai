@@ -152,7 +152,7 @@ void StringCalculateParameters (STRING *pString)
     int  nSumBottomDispersion;
     Bool bSpecialFound;
 
-    pString -> language = pCurrentBlock -> language; // Pit 02-??-94
+    pString -> language = blk_st.pCurrentBlock -> language; // Pit 02-??-94
 
     if (pString -> nLetters == 0)
     {
@@ -289,23 +289,23 @@ void StringsFill (void)
 
         iMax = 0;
 
-        for (i = 0; i < pCurrentBlock -> nHystColumns; i++)
+        for (i = 0; i < blk_st.pCurrentBlock -> nHystColumns; i++)
         {
-            if (pCurrentBlock -> pHystogram [i]
-                   > pCurrentBlock -> pHystogram [iMax])
+            if (blk_st.pCurrentBlock -> pHystogram [i]
+                   > blk_st.pCurrentBlock -> pHystogram [iMax])
             {
                 iMax = i;
             }
         }
 
-        if (pCurrentBlock -> pHystogram [iMax] == 0)
+        if (blk_st.pCurrentBlock -> pHystogram [iMax] == 0)
             break;
 
-        y = pCurrentBlock -> Rect.yTop + iMax;
+        y = blk_st.pCurrentBlock -> Rect.yTop + iMax;
 
         StringNewDescriptor ();
 
-        for (CorrectHist=FALSE,pRoot = pCurrentBlock -> pRoots;
+        for (CorrectHist=FALSE,pRoot = blk_st.pCurrentBlock -> pRoots;
                  pRoot != NULL;
                      pRoot = pRoot -> u1.pNext)
         {
@@ -322,7 +322,7 @@ void StringsFill (void)
                 StringAddLetter1 (pRoot - roots_st.pRoots);
                 pRoot -> bType |= ROOT_USED;
 
-                BlockHystogramDiscountRoot (pCurrentBlock, pRoot);
+                BlockHystogramDiscountRoot (blk_st.pCurrentBlock, pRoot);
                 CorrectHist=TRUE;
             }
         }
@@ -348,7 +348,7 @@ void StringsListEdit (void)
         if(p->nUserNum != IS_IN_TABLE)
         {
         if (p -> nRecognized  == 0  &&
-            p -> yBottom - p -> yTop + 1 < pCurrentBlock -> nAverageHeight)
+            p -> yBottom - p -> yTop + 1 < blk_st.pCurrentBlock -> nAverageHeight)
         {
             if (p == pStringsList)
                 {
@@ -397,7 +397,7 @@ static Bool PassForDust (STRING *pString, ROOT *pRootsBegin, ROOT *pRootsAfter)
 
     for (pRoot = pRootsBegin; pRoot < pRootsAfter; pRoot++)
     {
-        if (pRoot -> nBlock != nCurrentBlock &&
+        if (pRoot -> nBlock != blk_st.nCurrentBlock &&
             pRoot -> nBlock != 0)
         {
             continue;

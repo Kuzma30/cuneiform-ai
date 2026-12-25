@@ -72,16 +72,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <vector>
 #include "roots.h"
+#include "layout.h"
 
 
-BLOCK **pBlockPointer = NULL;
+BlockAccess blk_st;
 // Block number -> block; the storage owns the table.
 static std::vector<BLOCK *> BlockPointerStorage;
-int nBlocks;
-int nMinBlock;
-int nMaxBlock;
-int nCurrentBlock;
-BLOCK *pCurrentBlock;
 
 void BlocksAccessTableBuild (void)
 {
@@ -93,28 +89,28 @@ uint32_t i(0);
 	int  AllBlocksIsDone;
 	long BlockNumber;
 
-    nMinBlock = 0;
-    nMaxBlock = 0;
+    blk_st.nMinBlock = 0;
+    blk_st.nMaxBlock = 0;
 
     for (i = 0; i < roots_st.nRoots; i++)
     {
         w = roots_st.pRoots[i].nBlock;
         if ((w != DUST_BLOCK_NUMBER) && (w != REMOVED_BLOCK_NUMBER ))
         {
-            if (w < nMinBlock || nMinBlock == 0)
-                nMinBlock = w;
+            if (w < blk_st.nMinBlock || blk_st.nMinBlock == 0)
+                blk_st.nMinBlock = w;
 
-            if (w > nMaxBlock || nMaxBlock == 0)
-                nMaxBlock = w;
+            if (w > blk_st.nMaxBlock || blk_st.nMaxBlock == 0)
+                blk_st.nMaxBlock = w;
         }
     }
 
-    if (nMinBlock == 0 || nMaxBlock == 0)
+    if (blk_st.nMinBlock == 0 || blk_st.nMaxBlock == 0)
         ErrorInternal ((char *)"No blocks");
 
-    nBlocks = nMaxBlock + 1;
-    BlockPointerStorage.assign (nBlocks, NULL);
-    pBlockPointer = BlockPointerStorage.data ();
+    blk_st.nBlocks = blk_st.nMaxBlock + 1;
+    BlockPointerStorage.assign (blk_st.nBlocks, NULL);
+    blk_st.pBlockPointer = BlockPointerStorage.data ();
 
 	//*********************************** Rom
 	PrevMin = 0;
@@ -123,7 +119,7 @@ uint32_t i(0);
 	{
 		CurrMin = 32000;
 		AllBlocksIsDone = TRUE;
-		for (p = pBlocksList; p != NULL; p = p -> pNext)
+		for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
 		{
 			BlockNumber = p->nUserNum;
 			if((BlockNumber>PrevMin)&&(BlockNumber<CurrMin))
@@ -135,10 +131,10 @@ uint32_t i(0);
 		PrevMin = CurrMin;
 
 
-		for (p = pBlocksList; p != NULL; p = p -> pNext)
+		for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
 		{
 			if ((p -> Type == BLOCK_TEXT)&&(p->nUserNum == CurrMin))
-				pBlockPointer [p -> nNumber] = p;
+				blk_st.pBlockPointer [p -> nNumber] = p;
 		}
 	}
 	//*******************************************************
@@ -147,5 +143,5 @@ uint32_t i(0);
 void BlocksAccessTableFree (void)
 {
     std::vector<BLOCK *> ().swap (BlockPointerStorage);
-    pBlockPointer = NULL;
+    blk_st.pBlockPointer = NULL;
 }

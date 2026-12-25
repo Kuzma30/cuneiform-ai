@@ -518,8 +518,20 @@ inline void BlockHystogramFree (BLOCK *p)
     p -> pHystogram = NULL;
 }
 
-extern BLOCK *pBlocksList;
-extern int nNextBlockNumber;
+// The blocks of the page: the list of all of them and the orderings of
+// ltblocks.cpp; each library using layout.h defines its own instance.
+struct BlockLists
+{
+    BLOCK *pBlocksList = NULL;
+    BLOCK *pHighEmbeddingBlocksList = NULL;
+    BLOCK *pLowEmbeddingBlocksList = NULL;
+    BLOCK *pLeftBlocksList = NULL;
+    BLOCK *pRightBlocksList = NULL;
+    BLOCK *pTopBlocksList = NULL;
+    BLOCK *pBottomBlocksList = NULL;
+    int nNextBlockNumber = 0;
+};
+extern BlockLists blocks_st;
 
 Bool RectIsCrossed (RECTANGLE *p, RECTANGLE *q);
 void RectAsgPlus (RECTANGLE *p, RECTANGLE *q);

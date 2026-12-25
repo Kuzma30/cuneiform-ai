@@ -114,7 +114,7 @@ uint32_t i;
 //        ErrorInternal ((uchar*)"Page is empty");
 		ErrorEmptyPage();
 
-    nNextBlockNumber = FIRST_REGULAR_BLOCK_NUMBER;
+    blocks_st.nNextBlockNumber = FIRST_REGULAR_BLOCK_NUMBER;
 
 
     RootsSaveNonLayoutData ();

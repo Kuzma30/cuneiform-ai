@@ -126,7 +126,7 @@ i=0; i=i;
         //ErrorInternal ("Page is empty");
 		return;
 
-    nNextBlockNumber = FIRST_REGULAR_BLOCK_NUMBER;
+    blocks_st.nNextBlockNumber = FIRST_REGULAR_BLOCK_NUMBER;
 
 
     CalculatePageParameters ();
@@ -204,7 +204,7 @@ void PageStrings1 (void)
 		ErrorEmptyPage();
 //        ErrorInternal ("Page is empty");
 
-    nNextBlockNumber = FIRST_REGULAR_BLOCK_NUMBER;
+    blocks_st.nNextBlockNumber = FIRST_REGULAR_BLOCK_NUMBER;
 
 
     CalculatePageParameters ();

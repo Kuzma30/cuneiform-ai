@@ -85,7 +85,7 @@ void BlocksCutPageEdges ()
     int xLeftBlockEdge;
     int xRightBlockEdge;
 
-    pNext = pBlocksList;
+    pNext = blocks_st.pBlocksList;
 
     while (pNext != NULL)
     {

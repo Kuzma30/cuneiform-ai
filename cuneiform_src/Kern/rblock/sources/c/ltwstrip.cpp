@@ -306,7 +306,7 @@ void WSB_BuildPoints (void)
 
         Point.xMain = xx;
 
-        for (pBlock = pBlocksList; pBlock != NULL; pBlock = pBlock -> pNext)
+        for (pBlock = blocks_st.pBlocksList; pBlock != NULL; pBlock = pBlock -> pNext)
         {
             if (pBlock -> Type != BLOCK_TEXT)
                 continue;
@@ -681,13 +681,13 @@ void WhiteStripsBreaking (void)
 
     for (iPoint = 0; iPoint < nWSB_Points; iPoint++)
     {
-        for (pBlock = pBlocksList; pBlock != NULL; pBlock = pBlock -> pNext)
+        for (pBlock = blocks_st.pBlocksList; pBlock != NULL; pBlock = pBlock -> pNext)
             pBlock -> uFlags &= ~BF_WHITE_STRIPS_BREAKING_APPLIED;
 
         Point = pWSB_Points [iPoint];
 
       AGAIN:
-        for (pBlock = pBlocksList; pBlock != NULL; pBlock = pBlock -> pNext)
+        for (pBlock = blocks_st.pBlocksList; pBlock != NULL; pBlock = pBlock -> pNext)
         {
             if (pBlock -> Type != BLOCK_TEXT)
                 continue;

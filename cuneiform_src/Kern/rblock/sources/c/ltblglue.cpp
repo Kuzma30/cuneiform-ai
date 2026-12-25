@@ -140,7 +140,7 @@ static Bool IsColumn (BLOCK *p, BLOCK *q)
         return (FALSE);
     }
 
-    for (r = pBlocksList; r != NULL; r = r -> pNext)
+    for (r = blocks_st.pBlocksList; r != NULL; r = r -> pNext)
     {
         if (r == p ||
             r == q ||
@@ -198,7 +198,7 @@ static Bool IsIncorrectBreaking (BLOCK *p, BLOCK *q)
         return (FALSE);
     }
 
-    for (r = pBlocksList; r != NULL; r = r -> pNext)
+    for (r = blocks_st.pBlocksList; r != NULL; r = r -> pNext)
     {
         if (r == p ||
             r == q ||
@@ -343,7 +343,7 @@ void BlocksGlue (void)
 
     // Glue incorrect breakings
 
-    for (p = pBlocksList; p != NULL; p = p -> pNext)
+    for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
     {
         for (q = p -> pNext; q != NULL; q = q -> pNext)
         {
@@ -353,14 +353,14 @@ void BlocksGlue (void)
             if (IsIncorrectBreaking (p, q))
             {
                 BlocksGlueTwo (p, q);
-                q = pBlocksList;
+                q = blocks_st.pBlocksList;
             }
         }
     }
 
     // Glue columns
 
-    for (p = pBlocksList; p != NULL; p = p -> pNext)
+    for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
     {
         for (q = p -> pNext; q != NULL; q = q -> pNext)
         {
@@ -371,14 +371,14 @@ void BlocksGlue (void)
             {
                 BlocksGlueTwo (p, q);
                 p -> uFlags |= BF_GLUED_FROM_ONE_LINE_BLOCKS;
-                q = pBlocksList;
+                q = blocks_st.pBlocksList;
             }
         }
     }
 
     // Glue incorrect breakings
 
-    for (p = pBlocksList; p != NULL; p = p -> pNext)
+    for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
     {
         for (q = p -> pNext; q != NULL; q = q -> pNext)
         {
@@ -388,7 +388,7 @@ void BlocksGlue (void)
             if (IsIncorrectSmartBreaking (p, q))
             {
                 BlocksGlueTwo (p, q);
-                q = pBlocksList;
+                q = blocks_st.pBlocksList;
             }
         }
     }

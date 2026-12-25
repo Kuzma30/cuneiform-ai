@@ -77,57 +77,50 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "minmax.h"
 #include "roots.h"
 
-BLOCK *pBlocksList              = NULL;
-static BLOCK *pHighEmbeddingBlocksList = NULL;
-static BLOCK *pLowEmbeddingBlocksList  = NULL;
-static BLOCK *pLeftBlocksList          = NULL;
-static BLOCK *pRightBlocksList         = NULL;
-static BLOCK *pTopBlocksList           = NULL;
-static BLOCK *pBottomBlocksList        = NULL;
-int nNextBlockNumber;
+BlockLists blocks_st;
 
 BLOCK *BlocksAddDescriptor (void)
 {
-    if (pBlocksList == NULL)
+    if (blocks_st.pBlocksList == NULL)
     {
-        pBlocksList = new BlockNode ();
+        blocks_st.pBlocksList = new BlockNode ();
     }
     else
     {
-        pBlocksList -> pPrev = new BlockNode ();
-        pBlocksList -> pPrev -> pNext = pBlocksList;
-        pBlocksList = pBlocksList -> pPrev;
+        blocks_st.pBlocksList -> pPrev = new BlockNode ();
+        blocks_st.pBlocksList -> pPrev -> pNext = blocks_st.pBlocksList;
+        blocks_st.pBlocksList = blocks_st.pBlocksList -> pPrev;
     }
 
-    pBlocksList->language=language; // Pit 02-??-94
+    blocks_st.pBlocksList->language=language; // Pit 02-??-94
 
-    return (pBlocksList);
+    return (blocks_st.pBlocksList);
 }
 
 void BlocksRemoveDescriptor (BLOCK *p)
 {
     if (p != NULL)
     {
-        if (p == pBlocksList)
-            pBlocksList = p -> pNext;
+        if (p == blocks_st.pBlocksList)
+            blocks_st.pBlocksList = p -> pNext;
 
-        if (p == pHighEmbeddingBlocksList)
-            pHighEmbeddingBlocksList = p -> pLowerEmbedding;
+        if (p == blocks_st.pHighEmbeddingBlocksList)
+            blocks_st.pHighEmbeddingBlocksList = p -> pLowerEmbedding;
 
-        if (p == pLowEmbeddingBlocksList)
-            pLowEmbeddingBlocksList = p -> pHigherEmbedding;
+        if (p == blocks_st.pLowEmbeddingBlocksList)
+            blocks_st.pLowEmbeddingBlocksList = p -> pHigherEmbedding;
 
-        if (p == pLeftBlocksList)
-            pLeftBlocksList = p -> pRight;
+        if (p == blocks_st.pLeftBlocksList)
+            blocks_st.pLeftBlocksList = p -> pRight;
 
-        if (p == pRightBlocksList)
-            pRightBlocksList = p -> pLeft;
+        if (p == blocks_st.pRightBlocksList)
+            blocks_st.pRightBlocksList = p -> pLeft;
 
-        if (p == pTopBlocksList)
-            pTopBlocksList = p -> pDown;
+        if (p == blocks_st.pTopBlocksList)
+            blocks_st.pTopBlocksList = p -> pDown;
 
-        if (p == pBottomBlocksList)
-            pBottomBlocksList = p -> pUp;
+        if (p == blocks_st.pBottomBlocksList)
+            blocks_st.pBottomBlocksList = p -> pUp;
 
 
 
@@ -233,7 +226,7 @@ void BlocksExtract ()
             continue;
         }
 
-        for (p = pBlocksList; p != NULL; p = p -> pNext)
+        for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
         {
             if (p -> nNumber == pRoot -> nBlock)
             {
@@ -255,7 +248,7 @@ FOUND:
     }
 
 
-    for (p = pBlocksList; p != NULL; p = p -> pNext)
+    for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
     {
         BlockSetAverageHeight (p);
         BlockCalculateBreakingParameters (p);
@@ -274,13 +267,13 @@ void BlocksSetRootsNumbers (void)
 {
     BLOCK *p;
 
-    for (p = pBlocksList; p != NULL; p = p -> pNext)
+    for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
         BlockSetRootsNumbers (p);
 }
 
 
 void BlocksFreeData (void)
 {
-    while (pBlocksList != NULL)
-        BlocksRemoveDescriptor (pBlocksList);
+    while (blocks_st.pBlocksList != NULL)
+        BlocksRemoveDescriptor (blocks_st.pBlocksList);
 }

@@ -308,7 +308,7 @@ Bool GluedLettersProcess (ROOT *pRoot)
         return (FALSE);
     }
 
-	for (pTmpRoot = pCurrentBlock -> pRoots;
+	for (pTmpRoot = blk_st.pCurrentBlock -> pRoots;
 	(pTmpRoot -> u1.pNext != NULL)&&(pTmpRoot != NULL);
 	pTmpRoot = pTmpRoot -> u1.pNext)
 	{
@@ -324,19 +324,19 @@ Bool GluedLettersProcess (ROOT *pRoot)
 
 			nMN++;
 			IDEAL_XY ((roots_st.pAfterRoots - 1)->xColumn, (roots_st.pAfterRoots - 1)->yRow);
-            (roots_st.pAfterRoots - 1)-> nBlock = nCurrentBlock;
+            (roots_st.pAfterRoots - 1)-> nBlock = blk_st.nCurrentBlock;
 
            }
     }
 
 	CCOM_Delete(exthCCOM, (CCOM_comp*)(pRoot->pComp));
 
-	if (pCurrentBlock -> pRoots == pRoot)
+	if (blk_st.pCurrentBlock -> pRoots == pRoot)
 	{
-		pCurrentBlock -> pRoots = pRoot-> u1.pNext;
+		blk_st.pCurrentBlock -> pRoots = pRoot-> u1.pNext;
 	}
 
-	for (pTmpRoot = pCurrentBlock -> pRoots;
+	for (pTmpRoot = blk_st.pCurrentBlock -> pRoots;
 	     (pTmpRoot -> u1.pNext != NULL)&&(pTmpRoot != NULL);
 		 pTmpRoot = pTmpRoot -> u1.pNext)
 	{
@@ -377,7 +377,7 @@ void StringsProcessSpecials (void)
 
     for (pString = pStringsUpList; pString != NULL; pString = pString -> pDown)
     {
-		if (pCurrentBlock->nUserNum == IS_IN_TABLE)
+		if (blk_st.pCurrentBlock->nUserNum == IS_IN_TABLE)
 		{
 			continue;
 		}

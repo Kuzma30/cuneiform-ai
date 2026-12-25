@@ -90,12 +90,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /****************************************************************************
  *   Blocks access table                                                    *
  ***************************************************************************/
-extern BLOCK **pBlockPointer;
-extern int nBlocks;
-extern int nMinBlock;
-extern int nMaxBlock;
-extern int nCurrentBlock;
-extern BLOCK *pCurrentBlock;
+// Block number -> block table of string extraction and the block being
+// worked on; defined in rselstr's seblocks.cpp.
+struct BlockAccess
+{
+    BLOCK **pBlockPointer = NULL;
+    int nBlocks = 0;
+    int nMinBlock = 0;
+    int nMaxBlock = 0;
+    int nCurrentBlock = 0;
+    BLOCK *pCurrentBlock = NULL;
+};
+extern BlockAccess blk_st;
 
 void BlocksAccessTableBuild (void);
 void BlocksAccessTableFree  (void);

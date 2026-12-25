@@ -74,6 +74,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "cpage.h"
 
 # include "extract.h"
+#include "layout.h"
 
 
 
@@ -89,7 +90,7 @@ void SE_FreeAllData (void)
 
 void StringsExtract (void)
 {
-    if (pBlocksList == NULL)
+    if (blocks_st.pBlocksList == NULL)
         return;
 
 
@@ -100,11 +101,11 @@ void StringsExtract (void)
     nCurrentFillingRoots = 0;
 
 
-    for (nCurrentBlock = nMinBlock; nCurrentBlock <= nMaxBlock; nCurrentBlock++)
+    for (blk_st.nCurrentBlock = blk_st.nMinBlock; blk_st.nCurrentBlock <= blk_st.nMaxBlock; blk_st.nCurrentBlock++)
     {
-        pCurrentBlock = pBlockPointer [nCurrentBlock];
+        blk_st.pCurrentBlock = blk_st.pBlockPointer [blk_st.nCurrentBlock];
 
-        if (pCurrentBlock != NULL)
+        if (blk_st.pCurrentBlock != NULL)
             StringsForming ();
     }
 

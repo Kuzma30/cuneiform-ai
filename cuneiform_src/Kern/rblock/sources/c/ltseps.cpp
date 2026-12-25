@@ -380,7 +380,7 @@ void BlocksAddVirtualSeparatorsBlocks (void)
         }
 
         p                 = BlocksAddDescriptor ();
-        p -> nNumber      = ++nNextBlockNumber;
+        p -> nNumber      = ++blocks_st.nNextBlockNumber;
         p -> Type         = BlockType;
         p -> Rect.xLeft   = pSeps [i].xBegin;
         p -> Rect.yTop    = pSeps [i].yBegin;

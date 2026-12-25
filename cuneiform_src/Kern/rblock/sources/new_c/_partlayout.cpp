@@ -618,7 +618,7 @@ Bool32 BlockAnalyse()
 
 AGAIN_PQ:
 	//for (p = r; p->pNext != NULL; p = p -> pNext)
-	for (p = pBlocksList; p != NULL; p = p -> pNext)
+	for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
     {
 		//if(p->pNext->Rect.yBottom - p->pNext->Rect.yTop < nAverageHeight*0.7)
 		if(p->Rect.yBottom - p->Rect.yTop < nAverageHeight*0.7)
@@ -737,7 +737,7 @@ Bool32 OutputFragments(CPAGE_page hPage)
 	count = 0;
 	BlockNumber = 0;
 	i=0;
-	for (p = pTopBlocksList; p != NULL; p = p -> pDown)
+	for (p = blocks_st.pTopBlocksList; p != NULL; p = p -> pDown)
     {
 		if (i % COMPS_QUANTUM == 0)
 				{

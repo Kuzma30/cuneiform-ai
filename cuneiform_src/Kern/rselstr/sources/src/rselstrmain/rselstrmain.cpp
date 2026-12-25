@@ -106,7 +106,6 @@ extern uint16_t run_options;
 extern Handle MainWindowD;
 extern Handle hStrPointedD;
 extern Handle hDrawComp;
-extern BLOCK** pBlockPointer;
 
 //////////////////////////////////
 static void LayoutFromCPAGE(CPAGE_page hCPAGE,CCOM_handle hCCOM);
@@ -187,7 +186,7 @@ void LayoutFromCPAGE(CPAGE_page hCPAGE,CCOM_handle hCCOM)
 {
 	CPAGE_block h = NULL;
 	POLY_	block;
-	int nBlocks = FIRST_REGULAR_BLOCK_NUMBER;
+	int nBlockCount = FIRST_REGULAR_BLOCK_NUMBER;
 	Point16 pLeftTop, pRightTop, pLeftBottom, pRightBottom;
 	ROOT * pRoot = NULL;
 	uint32_t BlockNumber;
@@ -219,7 +218,7 @@ void LayoutFromCPAGE(CPAGE_page hCPAGE,CCOM_handle hCCOM)
 		}
 		if(block.negative==TYPE_NEGATIVE||block.orient==TYPE_DOWNUP||block.orient==TYPE_UPDOWN)
 			continue;
-		nBlocks++;
+		nBlockCount++;
 		for (pRoot = roots_st.pRoots; pRoot < roots_st.pAfterRoots; pRoot++)
 		{
 			pLeftTop.x  = pRoot->xColumn + 1;

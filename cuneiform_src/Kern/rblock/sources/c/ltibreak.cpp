@@ -220,7 +220,7 @@ void InitialBreakingProceed (void)
     // -- матрицу страницы и остальное можно возвращать в исходные (позиции))
     ClearSeries (pCompSeriesBegin, NULL);
 
-    nNextBlockNumber = nCompShift + nComp + 1;
+    blocks_st.nNextBlockNumber = nCompShift + nComp + 1;
     CompsFreeData ();      // все стираем: и список компонент,
     IntervalsFreeData ();  // и стрипы, и (разумеется) интервалы.
 

@@ -404,8 +404,8 @@ void StringSortDust (STRING *pString)
 void StringOutput (void)
 {
     extern void file_string(STRING * n);
-    String.nBlock = nCurrentBlock;
-    String.nUserNum = pCurrentBlock->nUserNum;// Piter 08-17-95 06:41pm
+    String.nBlock = blk_st.nCurrentBlock;
+    String.nUserNum = blk_st.pCurrentBlock->nUserNum;// Piter 08-17-95 06:41pm
     String.yBottom++;
     String.xRight++;
 

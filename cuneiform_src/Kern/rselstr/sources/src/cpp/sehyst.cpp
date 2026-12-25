@@ -74,13 +74,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "my_mem.h"
 # include "newfunc.h"
 #include "roots.h"
+#include "layout.h"
 
 
 void BlocksHystogramsAllocate (void)
 {
     BLOCK *p;
 
-    for (p = pBlocksList; p != NULL; p = p -> pNext)
+    for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
     {
         p -> nHystColumns = p -> Rect.yBottom - p -> Rect.yTop + 1;
         BlockHystogramAlloc (p, p -> nHystColumns);
@@ -102,12 +103,12 @@ void BlocksHystogramsBuild (void)
         if (pRoot -> nBlock == REMOVED_BLOCK_NUMBER)
             continue;
 
-        if (pRoot -> nBlock > nBlocks)
+        if (pRoot -> nBlock > blk_st.nBlocks)
             ErrorInternal ((char *)"Bad number of blocks");
 		if (IS_LAYOUT_DUST (*pRoot))
             continue;
 
-        pBlock = pBlockPointer [pRoot -> nBlock];
+        pBlock = blk_st.pBlockPointer [pRoot -> nBlock];
 
         if (pBlock == NULL)
             continue;
@@ -154,7 +155,7 @@ void BlocksHystogramsFreeData (void)
 {
     BLOCK *p;
 
-    for (p = pBlocksList; p != NULL; p = p -> pNext)
+    for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
     {
         BlockHystogramFree (p);
     }

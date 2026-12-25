@@ -74,6 +74,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "extract.h"
 # include "my_mem.h"
 # include "newfunc.h"
+#include "layout.h"
 
 
 
@@ -83,7 +84,7 @@ void BlocksHystogramsFreeData (void)
 {
     BLOCK *p;
 
-    for (p = pBlocksList; p != NULL; p = p -> pNext)
+    for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
     {
         BlockHystogramFree (p);
     }

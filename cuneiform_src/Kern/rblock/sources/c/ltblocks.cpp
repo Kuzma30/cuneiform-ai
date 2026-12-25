@@ -85,14 +85,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 // int16_t LayoutUserNumber = 0; // Piter 08-17-95 06:26pm
 
-BLOCK *pBlocksList              = NULL;
-static BLOCK *pHighEmbeddingBlocksList = NULL;
-static BLOCK *pLowEmbeddingBlocksList  = NULL;
-static BLOCK *pLeftBlocksList          = NULL;
-static BLOCK *pRightBlocksList         = NULL;
-BLOCK *pTopBlocksList           = NULL;
-static BLOCK *pBottomBlocksList        = NULL;
-int nNextBlockNumber;
+BlockLists blocks_st;
 
 
 Bool RectIsCrossed (RECTANGLE *p, RECTANGLE *q)
@@ -113,46 +106,46 @@ void RectAsgPlus (RECTANGLE *p, RECTANGLE *q)
 // создание нового блока или инициализация самого списка блоков
 BLOCK *BlocksAddDescriptor (void)
 {
-    if (pBlocksList == NULL)
+    if (blocks_st.pBlocksList == NULL)
     {
-        pBlocksList = new BlockNode ();
+        blocks_st.pBlocksList = new BlockNode ();
     }
     else
     {
-        pBlocksList -> pPrev = new BlockNode ();
-        pBlocksList -> pPrev -> pNext = pBlocksList;
-        pBlocksList = pBlocksList -> pPrev;
+        blocks_st.pBlocksList -> pPrev = new BlockNode ();
+        blocks_st.pBlocksList -> pPrev -> pNext = blocks_st.pBlocksList;
+        blocks_st.pBlocksList = blocks_st.pBlocksList -> pPrev;
     }
 
-    pBlocksList->language=language; // Pit 02-??-94
+    blocks_st.pBlocksList->language=language; // Pit 02-??-94
 
-    return (pBlocksList);
+    return (blocks_st.pBlocksList);
 }
 
 void BlocksRemoveDescriptor (BLOCK *p)
 {
     if (p != NULL)
     {
-        if (p == pBlocksList)
-            pBlocksList = p -> pNext;
+        if (p == blocks_st.pBlocksList)
+            blocks_st.pBlocksList = p -> pNext;
 
-        if (p == pHighEmbeddingBlocksList)
-            pHighEmbeddingBlocksList = p -> pLowerEmbedding;
+        if (p == blocks_st.pHighEmbeddingBlocksList)
+            blocks_st.pHighEmbeddingBlocksList = p -> pLowerEmbedding;
 
-        if (p == pLowEmbeddingBlocksList)
-            pLowEmbeddingBlocksList = p -> pHigherEmbedding;
+        if (p == blocks_st.pLowEmbeddingBlocksList)
+            blocks_st.pLowEmbeddingBlocksList = p -> pHigherEmbedding;
 
-        if (p == pLeftBlocksList)
-            pLeftBlocksList = p -> pRight;
+        if (p == blocks_st.pLeftBlocksList)
+            blocks_st.pLeftBlocksList = p -> pRight;
 
-        if (p == pRightBlocksList)
-            pRightBlocksList = p -> pLeft;
+        if (p == blocks_st.pRightBlocksList)
+            blocks_st.pRightBlocksList = p -> pLeft;
 
-        if (p == pTopBlocksList)
-            pTopBlocksList = p -> pDown;
+        if (p == blocks_st.pTopBlocksList)
+            blocks_st.pTopBlocksList = p -> pDown;
 
-        if (p == pBottomBlocksList)
-            pBottomBlocksList = p -> pUp;
+        if (p == blocks_st.pBottomBlocksList)
+            blocks_st.pBottomBlocksList = p -> pUp;
 
 //	if (p -> pChildren != NULL)	// ATAL - no more children list
 //	    free (p -> pChildren);
@@ -361,7 +354,7 @@ void BlocksExtract ()
         // по списку текстовых блоков происходит накопление
         // суммы высот рутов (?) и создается обтягивающий
         // эту группу рутов прямоугольник
-        for (p = pBlocksList; p != NULL; p = p -> pNext)
+        for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
         {
             if (p -> nNumber == pRoot -> nBlock)
             {
@@ -394,7 +387,7 @@ FOUND:
     }
 
 
-    for (p = pBlocksList; p != NULL; p = p -> pNext)
+    for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
     {
         // здесь происходит нечто странное, но,
         // полагая число пылинок (<=8x8) << числа рутов,
@@ -487,7 +480,7 @@ void BlocksSetRootsNumbers (void)
 {
     BLOCK *p;
 
-    for (p = pBlocksList; p != NULL; p = p -> pNext)
+    for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
         BlockSetRootsNumbers (p);
 }
 
@@ -503,7 +496,7 @@ BLOCK * BlockBuildNewWithoutRoot (BLOCK *p, ROOT *pRemovedRoot)
     pRemovedRoot -> nBlock = REMOVED_BLOCK_NUMBER;
 
     pNew            = BlocksAddDescriptor ();
-    pNew -> nNumber = ++nNextBlockNumber;
+    pNew -> nNumber = ++blocks_st.nNextBlockNumber;
     pNew -> Type    = BLOCK_TEXT;
 
     if (p -> uFlags & BF_SMART_BREAKING_APPLIED)
@@ -561,7 +554,7 @@ void BlocksRemoveFrameLikeRoots (void)
 
 
   AGAIN:
-    for (p = pBlocksList; p != NULL; p = p -> pNext)
+    for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
     {
         if (p -> Type != BLOCK_TEXT ||
             (p -> uFlags & BF_NOT_REMOVE_FRAME_LIKE_ROOTS))
@@ -600,7 +593,7 @@ void BlocksAbsorbDust (void)
 
     BlocksSetRootsNumbers ();
 
-    for (p = pHighEmbeddingBlocksList;
+    for (p = blocks_st.pHighEmbeddingBlocksList;
 	p != NULL;
 	p = p -> pLowerEmbedding)
     {
@@ -634,7 +627,7 @@ void BlocksAbsorbDust (void)
         }
     }
 
-	for (p = pBlocksList; p != NULL; p = p -> pNext)
+	for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
     {
 		//WasExtendedUp = FALSE; //Rom
 		//WasExtendedDown = FALSE; //Rom
@@ -686,7 +679,7 @@ void BlocksDisAbsorbBoundaryDust (void)     /* STDG4, STDG19 */
 
     BlocksSetRootsNumbers ();
 
-    for (p = pBlocksList; p != NULL; p = p -> pNext)
+    for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
     {
         for (q = p -> pNext; q != NULL; q = q -> pNext)
         {
@@ -698,7 +691,7 @@ void BlocksDisAbsorbBoundaryDust (void)     /* STDG4, STDG19 */
         }
     }
 
-    for (p = pBlocksList; p != NULL; p = p -> pNext)
+    for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
     {
         if (p -> Type != BLOCK_TEXT || ! (p -> uFlags & BF_CROSSED))
             continue;
@@ -737,7 +730,7 @@ void BlocksDisAbsorbBoundaryDust (void)     /* STDG4, STDG19 */
         }
     }
 
-    for (p = pBlocksList; p != NULL; p = p -> pNext)
+    for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
     {
         if (p -> Type != BLOCK_TEXT)
             continue;
@@ -793,12 +786,12 @@ void BlocksBuildEmbeddingLists ()
     BLOCK *p;
     BLOCK *pInserted;
 
-    pHighEmbeddingBlocksList    = NULL;
-    pLowEmbeddingBlocksList = NULL;
+    blocks_st.pHighEmbeddingBlocksList    = NULL;
+    blocks_st.pLowEmbeddingBlocksList = NULL;
 
     for (;;)
     {
-        for (p = pBlocksList; p != NULL; p = p -> pNext)
+        for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
         {
             if (p -> Type != BLOCK_TEXT)
                 continue;
@@ -821,18 +814,18 @@ void BlocksBuildEmbeddingLists ()
             }
         }
 
-        if (pHighEmbeddingBlocksList == NULL)
+        if (blocks_st.pHighEmbeddingBlocksList == NULL)
         {
-            pLowEmbeddingBlocksList = pInserted;
+            blocks_st.pLowEmbeddingBlocksList = pInserted;
         }
         else
         {
-            pHighEmbeddingBlocksList -> pHigherEmbedding = pInserted;
+            blocks_st.pHighEmbeddingBlocksList -> pHigherEmbedding = pInserted;
         }
 
         pInserted -> uFlags |= BF_INSERTED_INTO_EMBEDDING_LISTS;
-        pInserted -> pLowerEmbedding = pHighEmbeddingBlocksList;
-        pHighEmbeddingBlocksList = pInserted;
+        pInserted -> pLowerEmbedding = blocks_st.pHighEmbeddingBlocksList;
+        blocks_st.pHighEmbeddingBlocksList = pInserted;
     }
 }
 
@@ -841,12 +834,12 @@ void BlocksBuildLeftAndRightLists ()
     BLOCK *p;
     BLOCK *pInserted;
 
-    pLeftBlocksList    = NULL;
-    pRightBlocksList = NULL;
+    blocks_st.pLeftBlocksList    = NULL;
+    blocks_st.pRightBlocksList = NULL;
 
     for (;;)
     {
-        for (p = pBlocksList; p != NULL; p = p -> pNext)
+        for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
         {
             if (! (p -> uFlags & BF_INSERTED_INTO_LEFT_AND_RIGHT_LISTS))
                 break;
@@ -866,18 +859,18 @@ void BlocksBuildLeftAndRightLists ()
             }
         }
 
-        if (pLeftBlocksList == NULL)
+        if (blocks_st.pLeftBlocksList == NULL)
         {
-            pRightBlocksList = pInserted;
+            blocks_st.pRightBlocksList = pInserted;
         }
         else
         {
-            pLeftBlocksList -> pLeft = pInserted;
+            blocks_st.pLeftBlocksList -> pLeft = pInserted;
         }
 
         pInserted -> uFlags |= BF_INSERTED_INTO_LEFT_AND_RIGHT_LISTS;
-        pInserted -> pRight = pLeftBlocksList;
-        pLeftBlocksList = pInserted;
+        pInserted -> pRight = blocks_st.pLeftBlocksList;
+        blocks_st.pLeftBlocksList = pInserted;
     }
 }
 
@@ -886,12 +879,12 @@ void BlocksBuildTopAndBottomLists ()
     BLOCK *p;
     BLOCK *pInserted;
 
-    pTopBlocksList    = NULL;
-    pBottomBlocksList = NULL;
+    blocks_st.pTopBlocksList    = NULL;
+    blocks_st.pBottomBlocksList = NULL;
 
     for (;;)
     {
-        for (p = pBlocksList; p != NULL; p = p -> pNext)
+        for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
         {
             if (! (p -> uFlags & BF_INSERTED_INTO_TOP_AND_BOTTOM_LISTS))
                 break;
@@ -911,23 +904,23 @@ void BlocksBuildTopAndBottomLists ()
             }
         }
 
-        if (pTopBlocksList == NULL)
+        if (blocks_st.pTopBlocksList == NULL)
         {
-            pBottomBlocksList = pInserted;
+            blocks_st.pBottomBlocksList = pInserted;
         }
         else
         {
-            pTopBlocksList -> pUp = pInserted;
+            blocks_st.pTopBlocksList -> pUp = pInserted;
         }
 
         pInserted -> uFlags |= BF_INSERTED_INTO_TOP_AND_BOTTOM_LISTS;
-        pInserted -> pDown = pTopBlocksList;
-        pTopBlocksList = pInserted;
+        pInserted -> pDown = blocks_st.pTopBlocksList;
+        blocks_st.pTopBlocksList = pInserted;
     }
 }
 
 void BlocksFreeData (void)
 {
-    while (pBlocksList != NULL)
-        BlocksRemoveDescriptor (pBlocksList);
+    while (blocks_st.pBlocksList != NULL)
+        BlocksRemoveDescriptor (blocks_st.pBlocksList);
 }
