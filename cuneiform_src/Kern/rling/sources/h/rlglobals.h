@@ -54,29 +54,48 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-  #include "spelmode.h"
+#ifndef __RLGLOBALS_H__
+#define __RLGLOBALS_H__
 
-  #if defined(TURBO_C)
-    #include "tc_types.h"
-    #include <dir.h>
-  #elif defined(WATCOM)
-    #include "spelwatc.h"
-//    #include <direct.h>
-  #else
-    #error   NO TOOOL SPECIFIED
-  #endif
+#include "speldefs.h"
 
-  #include <fcntl.h>
-  #include <ctype.h>
-  #include <time.h>
+// The ED buffers rling reads and writes; defined in rling_ma.cpp.
+struct RlingEd
+{
+    puchar ED_file_start = NULL;
+    puchar ED_file_end = NULL;
+    puchar ED_out_end = NULL;
+    puchar ED_out_bound = NULL;     // end of the ED output buffer
+    puchar svbox_pool = NULL;
+};
+extern RlingEd rl_ed;
 
+// rling's own copies of the recognition settings; defined in rling_ma.cpp.
+struct RlingState
+{
+    uchar multy_language = 0;
+    uchar fax1x2 = 0;
+    int16_t vocs_NOK = 0;           // 0 - vocs found at load
+};
+extern RlingState rl_st;
 
-  #include "speldefs.h"
-  #include "spelfunc.h"
+// The loaded user vocabularies; defined in speldici.cpp.
+struct RlingDicts
+{
+    struct dict_state *load_dict = NULL;
+    user_voc voc_array[MAX_VOC_NUMBER];
+    int16_t real_voc_no = 0;
+};
+extern RlingDicts rl_dicts;
 
+// The word being spell-checked; defined in speldat1.cpp.
+struct SpellWord
+{
+    SOBJ obj;                       // the whole object being considered
+    SPART part[MAX_PARTS];          // its fundamental parts
+    LTIMG wrdimg[MAX_WORD_SIZE];
+    LTIMG *wrddef[MAX_WORD_SIZE];
+};
+extern SpellWord rl_word;
 
-/* ------------------------------------------------------------------ */
-
-  SOBJ obj;   /* basic structure of the whole object being considered */
-
-/* ------------------------------------------------------------------ */
+#endif

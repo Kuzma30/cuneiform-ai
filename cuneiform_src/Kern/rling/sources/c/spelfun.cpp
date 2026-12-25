@@ -86,6 +86,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   #include "speldefs.h"
   #include "spelfunc.h"
   #include "tigeremulate.h"
+#include "rlglobals.h"
 
 #define st Q.st
 

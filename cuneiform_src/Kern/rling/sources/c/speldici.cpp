@@ -105,6 +105,8 @@
 #include "spelfunc.h"
 #include "udicfunc.h"
 #include "tigeremulate.h"
+#include "crlmemory.h"
+#include "rlglobals.h"
 
 #ifndef MAXPATH
 #define MAXPATH 128
@@ -123,8 +125,6 @@
  * Tentative definitions (without extern) in multiple TUs are technically
  * valid C99 but cause 'multiple definition' errors with modern linkers
  * especially in C++ mode. Declare as extern to make the dependency explicit. */
-extern void * (*my_alloc)(uint32_t len);
-extern void (*my_free)(void *);
 void ErrorExit(int Code);
 //uint32_t  LoadUserDict( char*, char*, uint32_t, voc_state*);
 
@@ -157,16 +157,13 @@ extern int32_t read_all_vtab(int16_t seqn, char *p);
 
 /* -- Data -- */
 
-struct dict_state * load_dict = NULL; //Allex 09.07.98
+RlingDicts rl_dicts;
 /*-----------------17-02-93 02:49pm-----------------
  Global work pointer to static dictionary control structure.
  --------------------------------------------------*/
 
-user_voc voc_array[MAX_VOC_NUMBER];
-int16_t real_voc_no = 0;
 
 // 08-13-93 06:35pm, Mike after Joe...
-extern int16_t vocs_NOK;
 
 /**************************************************************************/
 /***********      Import section.       ***********************************/
@@ -222,7 +219,7 @@ uchar * load_stat_dict(char *point)
 	}
 
 	/* -- Initialize control pointers. -- */
-	load_dict = dict = (PTDictState) point;
+	rl_dicts.load_dict = dict = (PTDictState) point;
 	point += sizeof(TDictState);
 
 	/* -- Read whole static dictionary file. -- */
@@ -358,7 +355,7 @@ void init_stat_dict(struct dict_state * dict)
  <load_dict> into NEAR control structure <dict>.
  --------------------------------------------------*/
 {
-	memcpy(dict, load_dict, sizeof(struct dict_state));
+	memcpy(dict, rl_dicts.load_dict, sizeof(struct dict_state));
 }
 
 /* ------------------------------------------------------------------ */
@@ -366,7 +363,7 @@ void init_stat_dict(struct dict_state * dict)
 // From Joe...
 
 void user_voc_init(void) {
-	real_voc_no = 0;
+	rl_dicts.real_voc_no = 0;
 }
 
 /* ------------------------------------------------------------------ */
@@ -375,10 +372,10 @@ void user_voc_init(void) {
 
 void unload_user_dicts(void) {
 	int i;
-	for (i = 0; i < real_voc_no; i++) {
-		my_free(voc_array[i].voc.vocseg/*,0*/);
+	for (i = 0; i < rl_dicts.real_voc_no; i++) {
+		RLINGFree(rl_dicts.voc_array[i].voc.vocseg/*,0*/);
 	}
-	real_voc_no = 0;
+	rl_dicts.real_voc_no = 0;
 }
 
 /* ------------------------------------------------------------------ */
@@ -400,7 +397,7 @@ void load_user_dicts(char * list_of_names, char * point) {
 	unload_user_dicts();
 
 	while ((*list_of_names) != 0) {
-		if (real_voc_no == MAX_VOC_NUMBER) {
+		if (rl_dicts.real_voc_no == MAX_VOC_NUMBER) {
 			errorNo = RLING_ERROR_TOO_MANY_USER_DICTONARY;
 			break;
 		}
@@ -409,20 +406,20 @@ void load_user_dicts(char * list_of_names, char * point) {
 			continue;
 		}
 
-		if ((point = (char*)(my_alloc(VOCMEMSIZE))) == NULL) {
+		if ((point = (char*)(RLINGAlloc(VOCMEMSIZE))) == NULL) {
 			errorNo = RLING_ERROR_CANT_OPEN_USER_DICTONARY;
 			break;
 		}
 
-		if (LoadUserDict(nm, point, VOCMEMSIZE, &(voc_array[real_voc_no].voc))
+		if (LoadUserDict(nm, point, VOCMEMSIZE, &(rl_dicts.voc_array[rl_dicts.real_voc_no].voc))
 				== 0L) {
-			my_free(point /*,0*/);
+			RLINGFree(point /*,0*/);
 			errorNo = RLING_ERROR_CANT_OPEN_USER_DICTONARY;
 			break;
 		}
 
 		list_of_names += (strlen(list_of_names) + 1);
-		real_voc_no++;
+		rl_dicts.real_voc_no++;
 	}
 
 	if (errorNo != 0) {

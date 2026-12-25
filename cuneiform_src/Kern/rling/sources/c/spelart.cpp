@@ -88,11 +88,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   #include "lang.h"
 
 #include "compat_defs.h"
+#include "rlglobals.h"
 
 extern STD std_abc;
-extern uchar fax1x2;
 extern int16_t ABCSize;
-extern int16_t vocs_NOK;
 static LT stddig[] =
   {
     {'0',0}, {'1',0}, {'2',0}, {'3',0}, {'4',0}, {'5',0},
@@ -167,13 +166,13 @@ Bool loadArtBase (int16_t CountryCode)
 
 	// 08-13-93 09:44pm, Mike
 	// Load *.tab file.
-	if (vocs_NOK)
+	if (rl_st.vocs_NOK)
 		return FALSE;
 
 	h = TBOPEN( (int16_t)9, (int16_t)language, (int16_t)(O_RDONLY|O_BINARY), (int16_t)S_IREAD );
 	if ( h == -1)
 	{
-		vocs_NOK |= 1<<9;
+		rl_st.vocs_NOK |= 1<<9;
 		return FALSE;
 	}
 	if ( TGREAD(h, (char *) (&f), sizeof (f))!= sizeof(f))
@@ -544,7 +543,7 @@ static uchar wide_let[]={ 0xec,0xe6,0xf8,0xf9,0xfe,0xce,0xcf };
 		     (int16_t)obj->pos[pi1].tif_ref.col -
 		     (int16_t)obj->pos[pi1].tif_ref.width>1) return(No);
 		  break;
-    case FAX_M :  if (!fax1x2) return(No);
+    case FAX_M :  if (!rl_st.fax1x2) return(No);
 		  break;
   }
  /*

@@ -18,7 +18,7 @@ def rd(p): return open(p, 'rb').read().decode('latin-1')
 def wr(p, t):
     open(p + '.n', 'wb').write(t.encode('latin-1')); os.replace(p + '.n', p)
 
-TYPE = r'(?:extern\s+)?(?:static\s+)?(?:const\s+)?(?:unsigned\s+|signed\s+)?[A-Za-z_]\w*\s*'
+TYPE = r'(?:extern\s+)?(?:static\s+)?(?:const\s+)?(?:unsigned\s+|signed\s+)?(?:(?:struct|union|enum)\s+)?[A-Za-z_]\w*\s*'
 
 def brace_depth(b, pos):
     return b.count('{', 0, pos) - b.count('}', 0, pos)
@@ -150,6 +150,7 @@ def known_types():
             s = blank(open(h, 'rb').read().decode('latin-1'))
             _typedefs.update(re.findall(r'\btypedef\b[^;]*?\b(\w+)\s*(?:\[[^\]]*\]\s*)*;', s))
             _typedefs.update(re.findall(r'\b(?:struct|class|union|enum)\s+(\w+)', s))
+            _typedefs.update(re.findall(r'\}\s*(\w+)\s*(?:,[^;{}]*)?;', s))   # typedef struct {...} T;
     return _typedefs
 
 
@@ -168,6 +169,9 @@ def is_declarator(b, pos):
         return False
     # a declaration starts a statement, a parameter or a member: 'a[i*x]'
     # or 'y = i *x' are expressions however the names look
+    tline = before[before.rfind('\n', 0, m.start(1)) + 1:m.start(1)]
+    if tline.lstrip().startswith('#'):
+        return False    # '#endif x', '#else x': a directive, not a type
     lead = before[:m.start(1)].rstrip()
     if lead and lead[-1] in '[=+-*/%<>&|!?^~':
         return False

@@ -77,13 +77,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 /* ------------------------------------------------------------------ */
 
-  SPART   part[MAX_PARTS];                /* fundamental parts of     */
-                                          /* the object:              */
+#include "rlglobals.h"
 
-                                          /* fundamental parts        */
-                                          /* ( mixed buf for parts):  */
-
-  LTIMG   wrdimg[MAX_WORD_SIZE];
-  LTIMG * wrddef[MAX_WORD_SIZE];
+SpellWord rl_word;
 
 /* ------------------------------------------------------------------ */

@@ -102,6 +102,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include  "tigeremulate.h"
 
 #include "compat_defs.h"
+#include "rlglobals.h"
 // --------------------------------------------------------------------
   void	ErrorExit(int Code);
   void ed_out_write(puchar p, uint16_t size);
@@ -114,8 +115,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 // --------------------------------------------------------------------
 
-  extern uchar * ED_file_start;
-  extern uchar * ED_file_end;
   extern dQ SPQ;            //Q;
 
 // --------------------------------------------------------------------
@@ -168,8 +167,8 @@ int16_t read_file( uchar batch_run )
 
 	for ( i=0; i <= read_cnt; i++ )
 	{
-		SPQ.buff_l = SPQ.file_lth = ( ED_file_end - ED_file_start );
-		SPQ.buff_ptr = (uchar*)(SPQ.text_buff = (char*)(ED_file_start));
+		SPQ.buff_l = SPQ.file_lth = ( rl_ed.ED_file_end - rl_ed.ED_file_start );
+		SPQ.buff_ptr = (uchar*)(SPQ.text_buff = (char*)(rl_ed.ED_file_start));
 		SPQ.l=0;
 
 		for ( SPQ.l=0; SPQ.l < SPQ.buff_l; SPQ.buff_ptr++ )

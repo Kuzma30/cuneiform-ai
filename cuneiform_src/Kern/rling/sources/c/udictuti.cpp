@@ -98,10 +98,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   #include "tigeremulate.h"
 
 #include "compat_defs.h"
+#include "rlglobals.h"
 
 	      /***        P R O T O T Y P E S       ****/
 
- extern uchar multy_language;
 
 
 /* ------------------------------------------------------------------ */
@@ -150,7 +150,7 @@ static byte tab_alphas [256] =
 void init_tab_alpha(uchar *s1,uchar *s2,int16_t num)
 {
 int16_t i;
-if( language==PUMA_LANG_RUSSIAN && multy_language || language==PUMA_LANG_RUSENG)
+if( language==PUMA_LANG_RUSSIAN && rl_st.multy_language || language==PUMA_LANG_RUSENG)
   memset(&tab_alphas[128],0,128);
 else
   memset(tab_alphas,0,256);

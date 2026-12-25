@@ -89,6 +89,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   #include "tigeremulate.h"
 
 #include "compat_defs.h"
+#include "rlglobals.h"
 //////////////////
 // AK change   27.01.99
 //  #include "iolib.h"
@@ -96,7 +97,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 /* ------------------------------------------------------------------ */
 
-  extern int16_t vocs_NOK;
 
   void std_init(void);
   void initcode(void);
@@ -164,7 +164,7 @@ Bool InitializeAlphabet (int16_t CountryCode)
   int16_t  h;
 
   if ( (h = TBOPEN( 6, language, BO_READ_TEXT, S_IREAD )) < 0 ) {
-    vocs_NOK |= 1<<6;
+    rl_st.vocs_NOK |= 1<<6;
     return FALSE;
   }
 

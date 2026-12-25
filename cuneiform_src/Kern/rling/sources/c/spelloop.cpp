@@ -108,6 +108,7 @@
 //  #include "iolib.h"        // IO stream library
 #include "lang.h"         // language trigger
 #include "compat_defs.h"
+#include "rlglobals.h"
 ///////////////////////////////////////////////////////////////////////////////
 //
 #ifdef _DEBUG
@@ -130,8 +131,6 @@
 
 //////////////////////////////////////////////////////////////////////////////////////
 extern int16_t total_words;
-extern user_voc voc_array[];
-extern int16_t real_voc_no;
 
 uint32_t progress_set_step(uint32_t volume);
 uint32_t progress_set_percent(uint32_t volume);
@@ -175,7 +174,6 @@ static char time_buf[80]; /* buff to output time */
 static char *q_free_alloc_mem; /* poiter to save SPQ.free_alloc_mem */
 
 extern dQ SPQ; //Q;
-extern int16_t vocs_NOK; // 08-13-93 07:45pm, Mike
 extern char spell_buff_pool[]; // 08-13-93 07:40pm, Mike
 extern char spell_buff_out[]; // 08-13-93 07:40pm, Mike
 
@@ -185,7 +183,6 @@ WSTACK wstack;
 #endif
 
 #ifdef  RUS_ENG_LANG
-extern uchar multy_language;
 #endif
 
 /************************************************************************/
@@ -244,10 +241,10 @@ static int16_t run_page() /* run one page */
 	}
 
 	// TG_SPELL
-	obj_nmb = ed_conv(&SPQ.d_state, voc_array, real_voc_no);
+	obj_nmb = ed_conv(&SPQ.d_state, rl_dicts.voc_array, rl_dicts.real_voc_no);
 
 #ifdef  RUS_ENG_LANG
-	if (!multy_language||language!=PUMA_LANG_RUSSIAN)
+	if (!rl_st.multy_language||language!=PUMA_LANG_RUSSIAN)
 #endif
 	//Set up spelling flag
 	*find_byte_flag() |= FIR_CHECKED;
@@ -264,14 +261,14 @@ int32_t read_all_vtab( int16_t tabn, char *buff)
 	int f;
 	int32_t lth;
 
-	if (vocs_NOK)
+	if (rl_st.vocs_NOK)
 	return -1;
 
 	f=TBOPEN((int16_t)tabn,(int16_t)language,(int16_t)(O_RDONLY|O_BINARY),(int16_t)(S_IREAD));
 
 	if(f==-1)
 	{
-		vocs_NOK = vocs_NOK | (1 << tabn);
+		rl_st.vocs_NOK = rl_st.vocs_NOK | (1 << tabn);
 		return(-1);
 	}
 
@@ -301,14 +298,10 @@ int16_t ed_conv(struct dict_state * dict, user_voc voc_array[], int16_t voc_no)
 /* extern insted of static -- from Mike */
 {
 	/* basic structure of the whole object being considered: */
-	extern SOBJ obj;
 	/* fundamental parts of the object: */
-	extern SPART part[MAX_PARTS];
 	/* best words within object fundamental parts (mixed buf for parts):  */
 	static uchar word[MAX_WORDS * sizeof(SWORD)];
 
-	extern LTIMG wrdimg[MAX_WORD_SIZE];
-	extern LTIMG * wrddef[MAX_WORD_SIZE];
 
 	int16_t ret; /* return flag: check=proc results       */
 	//int16_t sperc;
@@ -326,76 +319,76 @@ int16_t ed_conv(struct dict_state * dict, user_voc voc_array[], int16_t voc_no)
 	memset(ast,0,sizeof(ast));
 #endif
 
-	obj.nmb = 0;
+	rl_word.obj.nmb = 0;
 
 	/************************ F I R S T    P A S S  ****************************/
 
 	obj_number = 0;
 	//sperc = (int16_t)progress_set_step (total_words);
-	while (readobj(S_NEWOBJ, &obj)) {
+	while (readobj(S_NEWOBJ, &rl_word.obj)) {
 		int16_t bpart, epart;
 		obj_number++;
 
 		//if (obj_number >= sperc)  sperc = progress_set_percent (obj_number);
-		genobj(&obj); /* set object init state via its positions    */
+		genobj(&rl_word.obj); /* set object init state via its positions    */
 
-		if (multy_language && language == PUMA_LANG_RUSSIAN)
-			if ((obj.type & (T_CAP | T_LOW)) == 0)
+		if (rl_st.multy_language && language == PUMA_LANG_RUSSIAN)
+			if ((rl_word.obj.type & (T_CAP | T_LOW)) == 0)
 				continue;
 		/*  printf ( "Obj # %d\n", obj.nmb ); */
 
 		TPR(genobj)
-		if (checkobj(&obj) == No) /* object rejected */
+		if (checkobj(&rl_word.obj) == No) /* object rejected */
 			continue;
 
-		obj.word = (SWORD *) &word[0];
+		rl_word.obj.word = (SWORD *) &word[0];
 		tempword = (puchar) word + sizeof(word) - sizeof(SWORD);
 		TPR(chkobj=yes)
 		/*Start_part:*/
 		sp_n = 0;
 		part_var_counter = 0;
 
-		for (bpart = 0; bpart <= obj.pos_part_nmb; bpart++) {
-			obj.part_beg = obj.pos_part[bpart];
-			obj.part_begi = bpart;
+		for (bpart = 0; bpart <= rl_word.obj.pos_part_nmb; bpart++) {
+			rl_word.obj.part_beg = rl_word.obj.pos_part[bpart];
+			rl_word.obj.part_begi = bpart;
 
-			for (epart = obj.pos_part_nmb; epart > bpart; epart--) {
+			for (epart = rl_word.obj.pos_part_nmb; epart > bpart; epart--) {
 				if (++part_var_counter >= MAX_PART_VARS)
 					goto Select;
 
 				perebor_threshold = 0;
-				obj.part_end = obj.pos_part[epart];
-				obj.part_endi = epart;
+				rl_word.obj.part_end = rl_word.obj.pos_part[epart];
+				rl_word.obj.part_endi = epart;
 
-				obj.type_art &= ~(T_REPL | T_GC | T_BRK);
-				obj.type_orig = 0;
+				rl_word.obj.type_art &= ~(T_REPL | T_GC | T_BRK);
+				rl_word.obj.type_orig = 0;
 
-				if (!(setpart(&obj, part)))
+				if (!(setpart(&rl_word.obj, rl_word.part)))
 					continue;
 
 				TPR(setp=yes)
-				obj.word->next = NULL;
-				obj.allowedlth = 0;
+				rl_word.obj.word->next = NULL;
+				rl_word.obj.allowedlth = 0;
 				/* ---------------- start words generation for a given part ---------------- */
-				Start_wrd_gen: obj.nmb_wrdfound = 0;
+				Start_wrd_gen: rl_word.obj.nmb_wrdfound = 0;
 
-				if (checkpart(&obj) == No) /* part rejected                          */
+				if (checkpart(&rl_word.obj) == No) /* part rejected                          */
 					goto No_part;
 
 				TPR(chkpart=yes)
 				/* ----- dict (static) : ----- */
-				setimg(&obj, wrdimg); /* set part image                         */
+				setimg(&rl_word.obj, rl_word.wrdimg); /* set part image                         */
 				TPR(setimg)
-				setdef(wrdimg, wrddef, &(obj.lthok)); /* set part wrddef               */
+				setdef(rl_word.wrdimg, rl_word.wrddef, &(rl_word.obj.lthok)); /* set part wrddef               */
 				TPR(setdef)
-				obj.voc_kind = 2; /* dict is currently being used           */
+				rl_word.obj.voc_kind = 2; /* dict is currently being used           */
 
-				if (anal_part_wrd(&obj, wrddef, dict, voc_array, voc_no) == No)
+				if (anal_part_wrd(&rl_word.obj, rl_word.wrddef, dict, voc_array, voc_no) == No)
 					goto SetBlue;
 
 				TPR(analpart=yes)
 				sp_n++;
-				ret = selectpart(&obj); /* have we gathered smth worth ?    */
+				ret = selectpart(&rl_word.obj); /* have we gathered smth worth ?    */
 				TPR(selectpart=?)
 
 				if (ret == Ok) /* Yes, dynamic spelling not needed */
@@ -409,7 +402,7 @@ int16_t ed_conv(struct dict_state * dict, user_voc voc_array[], int16_t voc_no)
 					/*  if (obj.nmb_wrdfound)     if smth found in a regular way =>      */
 					/*    goto No_part;           then don't touch it                    */
 
-					if (partspec(&obj,part)) /* Try to apply special replacements    */
+					if (partspec(&rl_word.obj,rl_word.part)) /* Try to apply special replacements    */
 					/* like "m"->"rn", "rn"->"m", ...       */
 					goto Start_wrd_gen; /* restart the changed part treatment   */
 #endif
@@ -418,29 +411,29 @@ int16_t ed_conv(struct dict_state * dict, user_voc voc_array[], int16_t voc_no)
 					/* ???? obj.part_max--; */
 					/*remove the part & set once more(partspec changes!)*/
 
-					if (!(obj.type_art & T_GC)) /* 1-st glue-cut of the part => :       */
+					if (!(rl_word.obj.type_art & T_GC)) /* 1-st glue-cut of the part => :       */
 					{
-						if (!(setpart (&obj,part))) /*alloc new part buff                  */
+						if (!(setpart (&rl_word.obj,rl_word.part))) /*alloc new part buff                  */
 						break; /* buff overflowed !!!                 */
 						TPR(setpart glue == yes)
 					}
 
-					if (partgc(&obj,part)) /* Try to apply glue-cut of the part    */
+					if (partgc(&rl_word.obj,rl_word.part)) /* Try to apply glue-cut of the part    */
 					goto Start_wrd_gen; /* restart the changed part treatment   */
 
 					TPR(partgc == no)
 
-					if(!(obj.type_art&T_BRK))
+					if(!(rl_word.obj.type_art&T_BRK))
 					{
-						if (!(setpart (&obj,part))) /*alloc new part buff                  */
+						if (!(setpart (&rl_word.obj,rl_word.part))) /*alloc new part buff                  */
 						break; /* buff overflowed !!!                 */
 
 						TPR(setpart partgc = yes)
 					}
 
-					if(!(obj.type_sp&T_BLANK))
+					if(!(rl_word.obj.type_sp&T_BLANK))
 					{
-						if(partbrk(&obj,part))
+						if(partbrk(&rl_word.obj,rl_word.part))
 						goto Start_wrd_gen;
 
 						TPR(partbrk = no)
@@ -448,15 +441,15 @@ int16_t ed_conv(struct dict_state * dict, user_voc voc_array[], int16_t voc_no)
 
 #endif
 					No_part: TPR(NO part)
-					obj.part_max--; /* remove the part:             */
+					rl_word.obj.part_max--; /* remove the part:             */
 					continue;
 				} else
 					/* Ok - select-part :              */
 					Ok_part: {
 						TPR(OK part)
 
-						if (obj.part_end == obj.pos_part[obj.pos_part_nmb]) /* last part ?  */
-							if (ret = selectobj(&obj, bpart, part)) /* select best parts-chain,    */
+						if (rl_word.obj.part_end == rl_word.obj.pos_part[rl_word.obj.pos_part_nmb]) /* last part ?  */
+							if (ret = selectobj(&rl_word.obj, bpart, rl_word.part)) /* select best parts-chain,    */
 								goto Out_obj;
 						/*  ending with this part      */
 						ret = Ok;
@@ -464,13 +457,13 @@ int16_t ed_conv(struct dict_state * dict, user_voc voc_array[], int16_t voc_no)
 				/* change part of complex obj and restart wrd generation : */
 			} /* ==================== end of for loop ========================= */
 		} /* ==================== end of for loop ========================= */
-		Select: ret = selectopt(&obj, part);/*find opt parts-chain, no matter entire or not*/
+		Select: ret = selectopt(&rl_word.obj, rl_word.part);/*find opt parts-chain, no matter entire or not*/
 		TPR(selectopt)
 
 		if (ret == Ok) /* best part-chain found                            */
 			Out_obj: {
 				TPR(before outobj)
-				outobj(&obj, part); /* modify ed, if any best alts differ from originals*/
+				outobj(&rl_word.obj, rl_word.part); /* modify ed, if any best alts differ from originals*/
 TPR			(outobj done)
 		}
 #ifndef SECOND_PASS
@@ -480,7 +473,7 @@ TPR			(outobj done)
 			SetBlue:
 			{
 				TPR(setblue)
-				setobj_blue (&obj); /* the object is to be blue (not reliable) */
+				setobj_blue (&rl_word.obj); /* the object is to be blue (not reliable) */
 				TPR(setblue done)
 			}
 		}
@@ -488,12 +481,12 @@ TPR			(outobj done)
 
 #ifdef SECOND_PASS
 		TPR(pull to stat)
-		pull_to_stat(ret,&obj,part,wrdimg,wrddef);
+		pull_to_stat(ret,&rl_word.obj,rl_word.part,rl_word.wrdimg,rl_word.wrddef);
 		TPR(pull to stat done)
 #endif
 	}
 	/* ====================== end of readobj loop =========================== */
-	ret=obj.nmb;
+	ret=rl_word.obj.nmb;
 	/*dbg_f=fopen("dbg.dbg","a");
 	 fprintf(dbg_f,"before 2nd pass\n");
 	 fclose(dbg_f);
@@ -509,10 +502,10 @@ TPR			(outobj done)
 		if((*wstack.last)->voc) continue;/* do not consider word from dictionary*/
 		SPQ.ns_segm=(*wstack.last)->segm;
 		SPQ.ns_symb=(*wstack.last)->symb;
-		obj.nmb=(*wstack.last)->nmb-1;
-		readobj(S_OLDOBJ,&obj);
-		stat_replacements(&obj);
-		setobj_blue (&obj);
+		rl_word.obj.nmb=(*wstack.last)->nmb-1;
+		readobj(S_OLDOBJ,&rl_word.obj);
+		stat_replacements(&rl_word.obj);
+		setobj_blue (&rl_word.obj);
 	}
 #endif
 	return (ret);

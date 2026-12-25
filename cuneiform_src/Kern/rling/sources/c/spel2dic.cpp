@@ -75,6 +75,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif
 #include "speldefs.h"
 #include "spelfunc.h"
+#include "rlglobals.h"
 
 extern  uchar alphabet[][ABCSIZE];
 
@@ -109,8 +110,6 @@ int16_t findstat(int16_t * currw,LTIMG * wrddef[],
 /*	WARRNING !!! Only for 32-bits mode because load_dict points to	 */
 /*			far memory					 */
 /*************************************************************************/
-extern struct dict_state  * load_dict;
-extern int16_t vocs_NOK;   // 0 - vocs found at load
 
 int16_t text_findstat_rling(char * word)
 { KEYTYPE wordin[MAX_WORD_SIZE],c;
@@ -118,7 +117,7 @@ int16_t text_findstat_rling(char * word)
   LTIMG wrdim[MAX_WORD_SIZE];
   struct letter lt[MAX_WORD_SIZE];
   int16_t i;
-  if (vocs_NOK) return 0;
+  if (rl_st.vocs_NOK) return 0;
   /* ---------- decoding input word -----------------------------------*/
   for (i=0; *word ;i++, word++)
    {
@@ -135,7 +134,7 @@ int16_t text_findstat_rling(char * word)
   /* ---------- search word in dictionary -----------------------------*/
   wrddef[i] = 0;
   i--;
-  return (search(wordin,&i,wrddef,load_dict));
+  return (search(wordin,&i,wrddef,rl_dicts.load_dict));
 }
 
 /*************************************************************************/

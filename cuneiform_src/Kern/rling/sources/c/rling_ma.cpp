@@ -99,6 +99,7 @@
 #include "speldefs.h"
 #include "spelfunc.h"
 #include "compat_defs.h"
+#include "rlglobals.h"
 //      NEED
 //      1)      proceeding ED-file
 //      2)      setup language and alphabet
@@ -106,8 +107,6 @@
 //      4)      call function spelling
 
 
-void * (*my_alloc)(uint32_t) = RLINGAlloc; //rling_alloc;
-void (*my_free)(void *) = RLINGFree; //rling_free;
 void user_voc_init(void);
 void GetRecFileName(int16_t tab, int16_t lang, pchar wname);
 void append_by_lang(int16_t lang, pchar src, pchar dst);
@@ -120,23 +119,13 @@ static void correct_let_tables(void); // ўл§лў Ґвбп ў д ©«Ґ EMBBOX
 static void correct_letters_pidx_table(void);
 
 uchar language;
-uchar multy_language;
-int16_t vocs_NOK;
-uchar fax1x2;
-puchar ED_file_start = NULL;
-puchar ED_file_end = NULL;
-puchar ED_out_end = NULL;
-puchar ED_out_bound = NULL;	// end of the ED output buffer
-puchar svbox_pool = NULL;
-int16_t CheckOpenBinType = (int16_t) (O_RDONLY | O_BINARY);
-int16_t CheckOpenTxtType = (int16_t) (O_RDONLY | O_TEXT);
-int16_t CheckOpenSubType = (int16_t) (S_IREAD);
+RlingEd rl_ed;
+RlingState rl_st;
 static puchar memory_pool = NULL; /* start of memory pool */
 static puchar memory_pool_end = NULL; /* end of memory pool */
 static puchar box_pool = NULL; /* boxes pool for extr_comp */
 static uchar sv_lang = 255;
 static char seq_name[] = "rec0";
-char own_dir[256] = { "./" };
 static char txt_ext[16] = { "txt" };
 static int16_t file_handle[16] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
 		-1, -1, -1, -1, -1 };
@@ -375,13 +364,13 @@ int32_t TE_file_length(int16_t fn) {
 }
 
 void ed_out_write(puchar p, uint16_t size) {
-	if (ED_out_end) {
-		if (ED_out_bound && ED_out_end + size > ED_out_bound)
+	if (rl_ed.ED_out_end) {
+		if (rl_ed.ED_out_bound && rl_ed.ED_out_end + size > rl_ed.ED_out_bound)
 			ErrorExit(RLING_ERROR_MEMORY_FAULT);	// (was an unchecked overrun)
-		memcpy(ED_out_end, p, size);
+		memcpy(rl_ed.ED_out_end, p, size);
 	}
 
-	ED_out_end += size;
+	rl_ed.ED_out_end += size;
 }
 ///////////////////////////////////////////////////////////////////////////////////
 // протащено
@@ -389,7 +378,7 @@ void trees_load_rling() {
 	// exeption
 	//////////////////////////////////////////////////////////////////////
 	// грузим только словари, память только под них
-	memory_pool = svbox_pool;
+	memory_pool = rl_ed.svbox_pool;
 	memory_pool_end = memory_pool + SizeTables;
 
 	reload_lang_vocs();
@@ -404,16 +393,16 @@ void reload_lang_vocs() {
 
 	correct_letters_pidx_table();
 	correct_let_tables();
-	vocs_NOK = 0;
+	rl_st.vocs_NOK = 0;
 	sv_lang = language;
 
-	box_pool = svbox_pool;
+	box_pool = rl_ed.svbox_pool;
 	box_pool = load_stat_dict((char*)(box_pool));
 	box_pool += (memory_pool - box_pool) & 0xf;
 	user_voc_init();
 
-	if (vocs_NOK)
-		box_pool = svbox_pool;
+	if (rl_st.vocs_NOK)
+		box_pool = rl_ed.svbox_pool;
 
 	if ((memory_pool + SizeTables) < box_pool)
 		ErrorExit(RLING_ERROR_MEMORY_FAULT);

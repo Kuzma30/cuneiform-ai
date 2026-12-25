@@ -21,7 +21,6 @@ sources/c/spelart.cpp
 sources/c/spelbuf.cpp
 sources/c/spelchk.cpp
 sources/c/speldat1.cpp
-sources/c/speldat2.cpp
 sources/c/speldici.cpp
 sources/c/speldict.cpp
 sources/c/speldvoc.cpp

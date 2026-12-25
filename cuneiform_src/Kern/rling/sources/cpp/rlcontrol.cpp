@@ -74,6 +74,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifdef RLING_DUMP
   #include "PumaMemoryToFileDumper.h"
 #endif
+
+#include <fcntl.h>
+#include <sys/stat.h>
+#include "compat_defs.h"
+#include "rlglobals.h"
+// open modes of the dictionary tables
+static const int16_t CheckOpenBinType = (int16_t) (O_RDONLY | O_BINARY);
+static const int16_t CheckOpenTxtType = (int16_t) (O_RDONLY | O_TEXT);
+static const int16_t CheckOpenSubType = (int16_t) (S_IREAD);
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
@@ -87,15 +96,6 @@ typedef void(*pExitByCatchFunc)(int32_t);
 
 	// global variables
 	extern    uchar     language;
-	extern    char      own_dir[];
-	extern    puchar    svbox_pool;
-	extern    puchar    ED_file_start;
-	extern    puchar    ED_file_end;
-	extern    puchar    ED_out_end;
-	extern    puchar    ED_out_bound;
-	extern    int16_t     CheckOpenBinType;
-	extern    int16_t     CheckOpenTxtType;
-	extern    int16_t     CheckOpenSubType;
 	// C-typef functions
 	void      SetErrorExit( pExitByCatchFunc );
 	int16_t     TE_table_op(int16_t, int16_t, int16_t, int16_t);
@@ -138,13 +138,11 @@ int32_t  CRLControl::IsDictonaryAvailable(uint32_t wLang, char* pDictPath)
 
 		if ( strlen( m_LastDictonaryPath ) < 256 )
 		{
-			strcpy((char*)own_dir, m_LastDictonaryPath);
 			iRet = 0;
 		}
 		else
 		{
 			SetReturnCode_rling(IDS_RLING_PATH_UNVAILABLE);
-			strcpy((char*)own_dir, "./");
 		}
 	}
 
@@ -200,20 +198,18 @@ Bool32 CRLControl::LoadDictonary(uint32_t wLang, char* pDictPath)
 
 		if ( strlen( m_LastDictonaryPath ) < 256 )
 		{
-			strcpy((char*)own_dir, m_LastDictonaryPath);
 			bRet = TRUE;
 		}
 		else
 		{
 			SetReturnCode_rling(IDS_RLING_PATH_UNVAILABLE);
-			strcpy((char*)own_dir, "./");
 		}
 	}
 
-	if ( svbox_pool == NULL )
+	if ( rl_ed.svbox_pool == NULL )
 	{
 		m_TablePool.assign(SizeTables, 0);
-		svbox_pool  = m_TablePool.data();
+		rl_ed.svbox_pool  = m_TablePool.data();
 	}
 	else
 	{
@@ -263,7 +259,7 @@ Bool32 CRLControl::UnLoadDictonary()
 
 	m_TablePool.clear();
 	m_TablePool.shrink_to_fit();
-	svbox_pool = NULL;
+	rl_ed.svbox_pool = NULL;
 
 	return TRUE;
 }
@@ -348,10 +344,10 @@ Bool32 CRLControl::CheckED(void *pEDPool, void * pEDOutPool, uint32_t wEDPoolSiz
 	{
 		bRet        = TRUE;
 		////////////////////////////////////////////////////////////////
-		ED_file_start = m_LastEDPool;
-		ED_file_end   = m_LastEDPool + m_LastEDPoolSize;
-		ED_out_end    = m_EDOutPool.data();
-		ED_out_bound  = m_EDOutPool.data() + m_EDOutPool.size();
+		rl_ed.ED_file_start = m_LastEDPool;
+		rl_ed.ED_file_end   = m_LastEDPool + m_LastEDPoolSize;
+		rl_ed.ED_out_end    = m_EDOutPool.data();
+		rl_ed.ED_out_bound  = m_EDOutPool.data() + m_EDOutPool.size();
 		////////////////////////////////////////////////////////////////
 #ifdef RLING_DUMP
 
@@ -369,7 +365,7 @@ Bool32 CRLControl::CheckED(void *pEDPool, void * pEDOutPool, uint32_t wEDPoolSiz
 		{
 			*pwEDOutPoolSize = 0;
 			m_LastCheck = spelling(m_EDWorkPool.data(), wHexSize);
-			m_LastEDOutPoolSize = ED_out_end - m_EDOutPool.data();
+			m_LastEDOutPoolSize = rl_ed.ED_out_end - m_EDOutPool.data();
 			if ( m_LastEDOutPoolSize > wEDOutCapacity )
 			{
 				SetReturnCode_rling(IDS_RLING_ERR_NO_MEMORY);
@@ -390,7 +386,7 @@ Bool32 CRLControl::CheckED(void *pEDPool, void * pEDOutPool, uint32_t wEDPoolSiz
 		/////////////////////////////////////////////////////////////////////
 	}
 	*pOut = m_LastCheck;
-	ED_out_end = ED_out_bound = NULL;
+	rl_ed.ED_out_end = rl_ed.ED_out_bound = NULL;
 	m_EDOutPool.clear();
 	m_EDOutPool.shrink_to_fit();
 	m_LastEDOutPoolSize = 0;

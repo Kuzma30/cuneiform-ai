@@ -79,9 +79,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   #include "tuner.h"
 
   #include "tigeremulate.h"
+#include "rlglobals.h"
 
 #ifdef  RUS_ENG_LANG
-extern uchar multy_language ;
 #endif
 
 

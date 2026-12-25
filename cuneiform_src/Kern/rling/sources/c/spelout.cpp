@@ -79,6 +79,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   //////////////////////
   //AK change : 27.01.99
   #include "tigeremulate.h"
+#include "rlglobals.h"
   void	ErrorExit(int Code);
   // end AK
 
@@ -94,7 +95,6 @@ extern struct artstr artbase[MAX_ARTS];  /* was [24]; defined [MAX_ARTS] in spel
    /* base of artificial changes      */
 #endif
 #ifdef  RUS_ENG_LANG
-extern uchar multy_language ;
 #endif
 /*=================================================================== */
 /*                    Local  functions prototypes                     */
@@ -778,7 +778,7 @@ int16_t  getpos_bel (SOBJ * obj, int16_t pos,
  int16_t setpart_blue(SOBJ *obj,int16_t beg, int16_t end)
   { int16_t i = 0;
 #ifdef  RUS_ENG_LANG
-if (multy_language&&language==PUMA_LANG_RUSSIAN)
+if (rl_st.multy_language&&language==PUMA_LANG_RUSSIAN)
     for(i=beg;i<end;i++)
       if ((obj ->pos[i].type & (T_CAP|T_LOW)))
                 break;

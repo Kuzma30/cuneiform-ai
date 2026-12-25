@@ -15,7 +15,6 @@ c/spelart.cpp
 c/spelbuf.cpp
 c/spelchk.cpp
 c/speldat1.cpp
-c/speldat2.cpp
 c/speldici.cpp
 c/speldict.cpp
 c/speldvoc.cpp
