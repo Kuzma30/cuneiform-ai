@@ -99,7 +99,6 @@ static uint16_t wHighErrCode=0;
 
 #define RESULT 2
 
-Bool32 gbRSLT = FALSE;
 
 /////////////////////////////////////////////////////////////////////////////////////////
 //Handle hUseCLine;
@@ -150,8 +149,6 @@ RSTUFF_FUNC(Bool32) RSTUFF_Init(uint16_t wHeightCode,Handle hStorage)
         return FALSE;
 	}
 
-    if (rc == RESULT)
-        gbRSLT = TRUE;
 
 	DebugInit();
 

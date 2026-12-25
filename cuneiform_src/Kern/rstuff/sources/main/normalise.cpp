@@ -106,7 +106,6 @@ struct BIG_IMAGE
 };
 
 #define RSL_VERLINE CPAGE_GetInternalType("RVL_VERIFY")
-extern Bool32 gbRSLT;
 
 extern Handle ObvKillLines;
 extern Handle hNewLine;
@@ -208,8 +207,6 @@ Bool32 SearchNewLines( PRSPreProcessImage Image )
 
     ret=RLINE_LinesPass1(Image->hCPAGE,*(Image->phCCOM),Image->phCLINE,Image->pgneed_clean_line, searchlines, (uchar)Image->gnLanguage);
 
-    if (ret && !gbRSLT)
-        ret = RLINE_LinesPass2(*(Image->phCCOM),Image->phCLINE, Image->hCPAGE);
 
     CPAGE_DeleteBlock(Image->hCPAGE, hSaveImage);
 

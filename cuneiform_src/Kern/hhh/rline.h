@@ -88,9 +88,7 @@ typedef enum
         RLINE_Bool32_NOFILLGAP3,
         RLINE_Bool32_NOHBORDER,
         RLINE_Bool32_NOVBORDER,
-		RLINE_FNRLINE_LinesPass1,
-		RLINE_FNRLINE_LinesPass2,
-		RLINE_FNRLINE_LinesPass3
+		RLINE_FNRLINE_LinesPass1
 } RLINE_EXPORT_ENTRIES;
 
 
@@ -99,8 +97,6 @@ typedef enum
 DEC_FUN(Bool32,  RLINE_SearchLines,(CPAGE_page lpInPage,CLINE_container* phCLINE));
 DEC_FUN(Bool32,  RLINE_DeleteLines,(CPAGE_page lpInPage, const char* lpOutDIB));
 DEC_FUN(Bool32,  RLINE_LinesPass1, (CPAGE_page hCPage,CCOM_handle hCCOM,CLINE_container* phCLINE,PBool32 pgneed_clean_line, Bool32 sdl, uchar lang));
-DEC_FUN(Bool32,  RLINE_LinesPass2, (CCOM_handle hCCOM,CLINE_container* phCLINE, CPAGE_page hCPAGE));
-DEC_FUN(Bool32,  RLINE_LinesPass3, (CPAGE_page hCPage, CLINE_container hCLINE, CCOM_handle hCCOM, uchar lang));
 //DEC_FUN(Bool32,  RLINE_DeleteLines,(void* lpInName , void* lpDIB, void** lpOutName));
 
 /*

@@ -85,17 +85,6 @@
 
 
 
-int32_t hMinInterval = 10;
-int32_t h1Interval = 25;
-int32_t h2Interval = 63;
-int32_t hMaxInterval = 150;
-int32_t hSmallLineLen = 20;
-int32_t hLongLineLen = 50;
-int32_t hMaxDegreeDiff = 5;
-int32_t hMaxShift = 36;
-int32_t hRastDelta = 1;
-int32_t hRLINE_Pass2Lost1 = 75;
-int32_t hRLINE_Pass2Lost2 = 95;
 //Handle    hUseCLine;
 
 
@@ -111,9 +100,6 @@ static uint16_t min_h_len = 40, min_v_len = 40;
 static uint16_t rc16;
 static uint32_t rc32;
 
-//Almi 16.05.01
-int MinHorLenForTrue = 129;//113;//было 100
-int MinVerLenForTrue = 94;//58; //было  50
 //////////////////////////////////////////////////////////////////////////////////////////////
 
 void SetReturnCode_rline(uint32_t);

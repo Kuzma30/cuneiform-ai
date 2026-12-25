@@ -72,7 +72,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rsl.h"
 #define PUMA_MODULE_RSL         116
 #define RESULT                  2
-/*extern*/ Bool32 gbRSLT = FALSE;
 /// BogDmitry
 
 #include "compat_defs.h"
@@ -104,8 +103,6 @@ RLINE_FUNC(Bool32) RLINE_Init(uint16_t wHeightCode,HANDLE hStorage)
     if (!b)
         return FALSE;
 
-    if (b == RESULT)
-        gbRSLT = TRUE;
 
     return b;
 }
