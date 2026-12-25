@@ -472,10 +472,8 @@ Bool TryCutBlockOnVertical (BLOCK *p, int bcr_cut, Bool32 SecondStage)
 
     BLOCK *q, *r;
 
-# ifdef LT_DEBUG
     if (p -> pHorzHystogram == NULL)
         ErrorInternal ("pHorzHystogram not builded in TryCutBlockOnVertical");
-# endif
 
     nHystColumnWidth = p -> nStartColumnWidth;
 
@@ -554,9 +552,6 @@ Bool TryCutBlockOnVertical (BLOCK *p, int bcr_cut, Bool32 SecondStage)
 		}
 		/* Rom */
 
-# ifdef LT_DEBUG
-        //if (LT_DebugGraphicsLevel >= 4)
-# endif
 
         bNotSpace = FALSE;
 
@@ -707,9 +702,6 @@ Bool TryCutBlockOnVertical (BLOCK *p, int bcr_cut, Bool32 SecondStage)
         BlockBreakOnVertical
           (p, &q, &r, iBestPointSizeBreakingColumn + p -> Rect.xLeft, 0))
     {
-# ifdef LT_DEBUG
-        //if (LT_DebugGraphicsLevel >= 3)
-# endif
         return (TRUE);
     }
 
@@ -823,19 +815,14 @@ Bool TryCutBlockOnHorizontal (BLOCK *p)
 
     BLOCK *q, *r;
 
-# ifdef LT_DEBUG
     if (p -> pHorzHystogram == NULL)
         ErrorInternal ("pHorzHystogram not builded in TryCutBlockOnHorizontal");
-# endif
 
     nHystColumnWidth = 1;
     nHystColumns     = p -> Rect.yBottom - p -> Rect.yTop + 1;
 
     memcpy (pHystogram, p -> pHorzHystogram, nHystColumns * sizeof (int));
 
-# ifdef LT_DEBUG
-    //if (LT_DebugGraphicsLevel >= 4)
-# endif
 
     bNotSpace = FALSE;
     for (iColumn = 0; iColumn < nHystColumns; iColumn++)
@@ -938,9 +925,6 @@ Bool TryCutBlockOnHorizontal (BLOCK *p)
     if (BlockBreakOnHorizontal
           (p, &q, &r, iBestPointSizeBreakingColumn + p -> Rect.yTop))
     {
-# ifdef LT_DEBUG
-        //if (LT_DebugGraphicsLevel >= 3)
-# endif
         return (TRUE);
     }
 
@@ -1121,10 +1105,8 @@ Bool TrySpecialHorizontalCutting (BLOCK *p) /* Debugging not completed */
     int  iRightMaximum;
     int  iMinBreakingPoint;
 
-# ifdef LT_DEBUG
     if (p -> pHorzHystogram == NULL)
         ErrorInternal ("pHorzHystogram not builded in TrySpecialHorizontalCutting");
-# endif
 
     if (p -> nAverageHeight == 0)
         return (FALSE);
@@ -1197,9 +1179,6 @@ Bool TrySpecialHorizontalCutting (BLOCK *p) /* Debugging not completed */
 
     iRightMaximum = i;
 
-# ifdef LT_DEBUG
-    //if (LT_DebugGraphicsLevel >= 1)
-# endif
 
     /*
      *      Finding minimum break point
@@ -1251,9 +1230,6 @@ void BlocksBreak (void)
 
     nRootsInNotBreakedBlocks = 0;
  AGAIN:
-# ifdef LT_DEBUG
-    //if (LT_DebugGraphicsLevel >= 4)
-# endif
     for (p = pBlocksList; p != NULL; p = p -> pNext)
     {
         if (p -> uFlags & BF_NOT_BREAK_BLOCK)
@@ -1331,9 +1307,6 @@ void BlocksBreak (void)
         nRootsInNotBreakedBlocks += p -> nRoots;
         progress_set_percent (nRootsInNotBreakedBlocks * 100 / nRoots);
 
-# ifdef LT_DEBUG
-        //if (LT_DebugGraphicsLevel >= 4)
-# endif
     }
 
     WhiteStripsBreaking ();

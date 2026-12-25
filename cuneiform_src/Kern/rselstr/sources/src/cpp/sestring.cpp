@@ -178,28 +178,10 @@ Bool StringIncludes (STRING *p, STRING *q)
 
     if (bNotIncludes)
     {
-# ifdef SE_DEBUG
-        if (SE_DebugGraphicsLevel >= 2)
-        {
-         char bf[64];
-         sprintf (bf, "Not Incl fl %x l %d r %d" ,
-           q->uFlags,q->nLetters, q->nRecognized );
-            LT_GraphicsStringsOutput (bf);
-        }
-# endif
         return (FALSE);
     }
     else
     {
-# ifdef SE_DEBUG
-        if (SE_DebugGraphicsLevel >= 2)
-        {
-         char bf[64];
-         sprintf (bf, "Incl fl %x l %d r %d" ,
-           q->uFlags,q->nLetters, q->nRecognized );
-            LT_GraphicsStringsOutput (bf);
-        }
-# endif
         return (TRUE);
     }
 }
@@ -431,31 +413,15 @@ void StringOutput (void)
 
 void StringsListOutput (void)
 {
-# ifdef LT_DUMP
-    extern FILE *pfListing;
-# endif
 
     while (pStringsUpList != NULL)
     {
-# ifdef LT_DUMP
-        fprintf (pfListing,
-             "String: Letters: %d, Dust: %d, Rect: [%d, %d]-[%d, %d]\n",
-             (int) pStringsUpList -> nLetters,
-             (int) pStringsUpList -> nDust,
-             (int) pStringsUpList -> xLeft,
-             (int) pStringsUpList -> yTop,
-             (int) pStringsUpList -> xRight,
-             (int) pStringsUpList -> yBottom);
-# endif
         memcpy (&String, pStringsUpList, sizeof (String));
         StringOutput ();
         StringRemove (pStringsUpList);
     }
 
     StringsFreeMemory ();
-# ifdef LT_DUMP
-    fprintf (pfListing, "\n");
-# endif
 }
 
 void StringUpdate (STRING *pString)
@@ -481,10 +447,6 @@ void StringsListUpdate (void)
 {
     STRING *pString, *pNext;
 
-# ifdef SE_DEBUG
-    if (SE_DebugGraphicsLevel >= 4)
-        LT_GraphicsStringsOutput ("Before remove");
-# endif
 
     for (pString = pStringsList; pString != NULL; pString = pNext)
     {
@@ -494,10 +456,6 @@ void StringsListUpdate (void)
             StringRemove (pString);
     }
 
-# ifdef SE_DEBUG
-    if (SE_DebugGraphicsLevel >= 4)
-        LT_GraphicsStringsOutput ("Before update");
-# endif
 
     for (pString = pStringsList; pString != NULL; pString = pString -> pNext)
     {
@@ -505,10 +463,6 @@ void StringsListUpdate (void)
             StringUpdate (pString);
     }
 
-# ifdef SE_DEBUG
-    if (SE_DebugGraphicsLevel >= 4)
-        LT_GraphicsStringsOutput ("Updated");
-# endif
 }
 
 void StringsFreeMemory (void)

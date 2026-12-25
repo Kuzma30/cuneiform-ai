@@ -489,8 +489,6 @@ void BlocksSetRootsNumbers (void)
         BlockSetRootsNumbers (p);
 }
 
-# ifdef LT_DEBUG
-# endif
 
 BLOCK * BlockBuildNewWithoutRoot (BLOCK *p, ROOT *pRemovedRoot)
 {
@@ -558,13 +556,7 @@ void BlocksRemoveFrameLikeRoots (void)
     BLOCK *p;
     BLOCK *pBuilded;
     ROOT  *pFrameLikeRoot;
-# ifdef LT_DEBUG
-# endif
 
-# ifdef LT_DEBUG
-    //if (LT_DebugGraphicsLevel == 2)
-    //    LT_GraphicsClearScreen ();
-# endif
 
   AGAIN:
     for (p = pBlocksList; p != NULL; p = p -> pNext)
@@ -583,16 +575,6 @@ void BlocksRemoveFrameLikeRoots (void)
         if (p -> nRoots - p -> nDust > 3 &&
             pFrameLikeRoot -> nWidth > 2 * pFrameLikeRoot -> nHeight)
         {
-# ifdef LT_DEBUG
-			/*
-            if (LT_DebugGraphicsLevel == 2)
-            {
-                pDebugBlock = p;
-                LT_GraphicsBlockOutput2 ("Blocks with frame-like roots");
-                bAtLeastOneOutput = TRUE;
-            }
-			*/
-# endif
             pBuilded = BlockBuildNewWithoutRoot (p, pFrameLikeRoot);
 
             if (pBuilded != NULL)
@@ -602,10 +584,6 @@ void BlocksRemoveFrameLikeRoots (void)
         }
     }
 
-# ifdef LT_DEBUG
-    //if (LT_DebugGraphicsLevel == 2 && bAtLeastOneOutput)
-    //    LT_Getch ();
-# endif
 }
 
 void BlocksAbsorbDust (void)

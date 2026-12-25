@@ -128,10 +128,6 @@ void FormOneRootString (int iRoot)
     StringCalculateParameters (&String);
     String.uFlags  |= SF_SPECIAL;
 
-# ifdef SE_DEBUG
-    if (SE_DebugGraphicsLevel >= 3)
-        LT_GraphicsCurrentStringOutput ("One-root string");
-# endif
 
     StringAddToList ();
 }
@@ -297,10 +293,6 @@ Bool GluedLettersProcess (ROOT *pRoot)
         return (FALSE);
     }
 
-# ifdef SE_DEBUG
-    if (SE_DebugGraphicsLevel >= 1)
-        LT_GraphicsBreakingOutput ("Glued component");
-# endif
 
     oBreakLine      = yRasterBreakLine * nRasterByteWidth;
     oAfterBreakLine = (yRasterBreakLine + 1) * nRasterByteWidth;
@@ -366,32 +358,6 @@ Bool GluedLettersProcess (ROOT *pRoot)
         }
     }
 
-# ifdef SE_DEBUG
-    if (SE_DebugGraphicsLevel >= 1)
-    {
-        ROOT *p;
-
-        for (p = pPreviousAfterRoots; p < pAfterRoots; p++)
-        {
-            nRasterWidth     = p -> nWidth;
-            nRasterHeight    = p -> nHeight;
-            nRasterByteWidth = (nRasterWidth + 7) / 8;
-
-            pComp = get_CCOM_comp (p);
-
-            if (pComp -> scale == 0)
-            {
-               pRaster = make_raster_CCOM( pComp );
-            }
-            else
-            {
-                pRaster = make_raster_CCOM( pComp );
-            }
-
-            LT_GraphicsRasterOutput ("Cutted component");
-        }
-    }
-# endif
 
     return (TRUE);
 }

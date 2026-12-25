@@ -73,18 +73,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 # define noLT_STAND_ALONE
 
-# ifdef PC_TYPE
-# define LT_DEBUG
-# define noLT_DEBUG_CALIBRATE
-# define SE_DEBUG
-# define noLT_DUMP
-# endif
-
-# ifdef LT_DEBUG_CALIBRATE
-#   ifndef LT_DEBUG
-#     define LT_DEBUG
-#   endif
-# endif
 
 # define LT_USE_STRINGS_EXTRACTION
 # endif

@@ -73,7 +73,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 	void PageLayout (void);
 	void progress_finish(void);
-	void EnableDebug( void );
 
 	CLINE_container HCLINE=0;
 	int16_t nIncline;
@@ -105,7 +104,6 @@ RBLOCK_FUNC(Bool32) RBLOCK_ExtractTextBlocks(CCOM_handle hCCOM,CPAGE_page hCPAGE
 
   try
   {
-    EnableDebug();
     PageLayoutBlocks(hCCOM);
     OutputFragments(hCPAGE);
   }

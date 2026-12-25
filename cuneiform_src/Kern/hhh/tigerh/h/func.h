@@ -67,8 +67,6 @@
 #include "extract.h"
 #include "stick.h"
 
-extern uchar *let_linpos, *let_lindef, *let_lincomp, *let_linshape,
-		*let_sans_acc, *let_lindef3, *accent_tab;
 
 // module diffrv.c
 void r_criteria(cell *c, const s_glue * gl);

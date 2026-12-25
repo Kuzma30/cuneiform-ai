@@ -454,10 +454,8 @@ Bool InclinesAccount (void)
     if (nRoots == 0)
         return (FALSE);
 
-# ifdef SE_DEBUG
     if (pBar != NULL)
         ErrorInternal ("pBar != NULL in InclinesAccount");
-# endif
 
     if (!CalculateLetterRepresentativeHeight ())
         return (FALSE);

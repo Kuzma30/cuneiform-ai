@@ -279,33 +279,18 @@ void PageMatrixBuild (void)
 	PageMatrixInit (3000, 3000);//DDD
     PageMatrixPutRoots ();
 
-# ifdef LT_DEBUG
-    //if (LT_DebugGraphicsLevel >= 4)
-# endif
 
     PageMatrixHorzGlue ();
 
-# ifdef LT_DEBUG
-    //if (LT_DebugGraphicsLevel >= 4)
-# endif
 
     PageMatrixVertGlue ();
 
-# ifdef LT_DEBUG
-    //if (LT_DebugGraphicsLevel >= 4)
-# endif
 
     PageMatrixExcludeIntersections ();
 
-# ifdef LT_DEBUG
-    //if (LT_DebugGraphicsLevel >= 4)
-# endif
 
     PageMatrixPutSeparators (FALSE); //Bool bConvertToRealCoords:=FALSE
 
-# ifdef LT_DEBUG
-    //if (LT_DebugGraphicsLevel >= 4)
-# endif
 }
 
 typedef void (*DRAW_ACTION) (int, int, int);

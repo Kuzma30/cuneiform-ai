@@ -132,9 +132,6 @@ void BlocksHystogramsAllocate (void);
 void BlocksHystogramsBuild    (void);
 void BlockHystogramDiscountRoot (BLOCK *pBlock, ROOT *pRoot);
 void BlocksHystogramsFreeData (void);
-# ifdef SE_DEBUG
-void BlockHystogramShow (BLOCK *pBlock);
-# endif
 
 extern uchar *pRaster;
 extern int   nRasterWidth;
@@ -159,7 +156,4 @@ void SE_FreeAllData (void);
 
 extern int nCurrentFillingRoots;
 
-# ifdef SE_DEBUG
-extern int SE_DebugGraphicsLevel;
-# endif
 # endif

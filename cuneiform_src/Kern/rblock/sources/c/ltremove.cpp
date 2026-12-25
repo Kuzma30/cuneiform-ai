@@ -99,9 +99,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # define RIGHT  2
 # define BOTTOM 3
 
-# ifdef LT_DEBUG
-const char *apDirName [N_DIRECTIONS] = { "Left  ", "Top   ", "Right ", "Bottom" };
-# endif
 
 typedef struct _Dir
         {
@@ -192,10 +189,6 @@ static int CompDirsPictureDensity (const void *pi,
 // new page
 static RECTANGLE rMatrix;
 
-# ifdef LT_DEBUG
-
-// new page
-# endif
 // new page
 static void CalculateDirectionsValues (BLOCK *pBlock)
 {
@@ -371,17 +364,11 @@ void CalculateDustDistribution (BLOCK *p)
     qsort ((char*)DSD_Matrix, DD_MATRIX_SIZE, sizeof (int), DD_CompProc); //AK 04.03.97
 }
 // new page
-# ifdef LT_DEBUG
-# endif
 
 void BlockRemove (BLOCK *p)
 {
     ROOT *pRoot;
 
-# ifdef LT_DEBUG
-    //if (LT_DebugGraphicsLevel == 2)
-
-# endif
 // for pictures
 	//DDD
     //DDD if(p -> Type == BLOCK_PICTURE){
@@ -405,9 +392,6 @@ void BlockConvertToDust (BLOCK *p)
 {
     ROOT *pRoot;
 
-# ifdef LT_DEBUG
-    //if (LT_DebugGraphicsLevel == 2)
-# endif
 
     for (pRoot = p -> pRoots; pRoot != NULL; pRoot = pRoot -> u1.pNext)
     {
@@ -422,12 +406,7 @@ void BlocksRemoveEmptyBlocks (void)
     BLOCK *p, *pNext;
     int nBlockWidth, nBlockHeight;
 
-# ifdef LT_DEBUG_CALIBRATE
-# endif
 
-# ifdef LT_DEBUG
-    //if (LT_DebugGraphicsLevel == 2)
-# endif
 
     pNext = pBlocksList;
 
@@ -439,9 +418,6 @@ void BlocksRemoveEmptyBlocks (void)
         if (p -> Type != BLOCK_TEXT)
             continue;
 
-# ifdef LT_DEBUG
-            //if (LT_DebugGraphicsLevel >= 3)
-# endif
 
         nBlockWidth  = p -> Rect.xRight  - p -> Rect.xLeft + 1;
         nBlockHeight = p -> Rect.yBottom - p -> Rect.yTop  + 1;
@@ -471,9 +447,6 @@ void BlocksRemoveEmptyBlocks (void)
             Dirs [1].nPictureSquare >= Dirs [1].nWidth * 2 &&
             Dirs [2].nPictureSquare >= Dirs [2].nWidth / 3)
         {
-# ifdef LT_DEBUG
-            //if (LT_DebugGraphicsLevel >= 3)
-# endif
             BlockRemove (p);
             continue;
         }
@@ -481,8 +454,6 @@ void BlocksRemoveEmptyBlocks (void)
       AFTER_REMOVING_BY_PAGE_MATRIX:
         ;
 
-# ifdef LT_DEBUG_CALIBRATE
-# endif
 
         if (! bOptionBlocksRemovingByDustDistribution)
             goto AFTER_REMOVING_BY_DUST_DISTRIBUTION;
@@ -503,9 +474,6 @@ void BlocksRemoveEmptyBlocks (void)
             &&  CalculateSquareOfLetters (p) == 0       // Pit
             )
         {
-# ifdef LT_DEBUG
-            //if (LT_DebugGraphicsLevel >= 3)
-# endif
             BlockRemove (p);
             continue;
         }
@@ -513,8 +481,6 @@ void BlocksRemoveEmptyBlocks (void)
       AFTER_REMOVING_BY_DUST_DISTRIBUTION:
         ;
 
-# ifdef LT_DEBUG_CALIBRATE
-# endif
 
         if ((
              p -> nLetters == 0                     &&
@@ -549,15 +515,10 @@ void BlocksRemoveEmptyBlocks (void)
              nBlockWidth  > MAX_DUST_WIDTH
             ))
         {
-# ifdef LT_DEBUG
-            //if (LT_DebugGraphicsLevel >= 3)
-# endif
             BlockConvertToDust (p);
             continue;
         }
 
-# ifdef LT_DEBUG_CALIBRATE
-# endif
 
 /*
         if (p -> nLetters <= (p -> nRoots - p -> nDust) / 10)
@@ -568,10 +529,5 @@ void BlocksRemoveEmptyBlocks (void)
 */
     }
 
-# ifdef LT_DEBUG
-    //if (LT_DebugGraphicsLevel == 2 && bAtLeastOneOutput)
-# endif
 
-# ifdef LT_DEBUG_CALIBRATE
-# endif
 }

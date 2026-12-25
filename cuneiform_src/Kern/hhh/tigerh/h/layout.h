@@ -542,8 +542,6 @@ void BlockSetRootsNumbers (BLOCK *p);
 void BlocksSetRootsNumbers (void);
 void BlocksRestoreBreakedBlock (BLOCK *p, BLOCK *q, BLOCK *r);
 
-# ifdef LT_DEBUG
-# endif
 
 void BlockRenameRoots (BLOCK *p, int nBlock);
 void BlocksFreeData (void);
@@ -587,9 +585,6 @@ void HystogramFreeData (void);
 # define SUSPICION_COMP_CELL  4
 
 
-# if defined (LT_DEBUG) || defined (SE_DEBUG)
-extern BLOCK *pSB_Block;
-# endif
 
 Bool SB_MatrixBuild (BLOCK *pBlock, int nCellWidth, int nCellHeight);
 void SB_MatrixFreeData (void);
@@ -651,35 +646,6 @@ void WSB_FreeData (void);
  *   Graphics output                                                        *
  ***************************************************************************/
 
-# if defined (LT_DEBUG) || defined (SE_DEBUG)
-void LT_GraphicsOpen (void);
-void LT_GraphicsTitle (const char *pTitle);
-int  LT_Getch (void);
-
-void LT_GraphicsRootsOutput (const char *pTitle);
-void LT_GraphicsBlocksOutput (const char *pTitle);
-void LT_GraphicsHystogramOutput (const char *pTitle);
-void LT_GraphicsWSB_Hystogram_1_Output (const char *pTitle);
-void LT_GraphicsWSB_Hystogram_2_Output (const char *pTitle);
-void LT_GraphicsWSB_PointsOutput (const char *pTitle);
-void LT_GraphicsTreeOutput (char *pTitle);
-void LT_GraphicsCurrentStringOutput (const char *pTitle);
-void LT_GraphicsStringsOutput (const char *pTitle);
-void LT_GraphicsStringsForwardOrderOutput (const char *pTitle);
-void LT_GraphicsStringsBackwardOrderOutput (const char *pTitle);
-void LT_GraphicsStringsUpOrderOutput (const char *pTitle);
-void LT_GraphicsStringsDownOrderOutput (const char *pTitle);
-void LT_GraphicsRasterOutput (const char *pTitle);
-void LT_GraphicsBreakingOutput (const char *pTitle);
-
-void LT_GraphicsBlockOutput2 (const char *pTitle);
-
-void LT_GraphicsClose (void);
-
-extern BLOCK *pDebugBlock;
-extern RECTANGLE rDebugRect;
-extern int xDebugVertLine;
-# endif
 
 /****************************************************************************
  *   Blocks processing tools                                                *
@@ -724,9 +690,6 @@ void LT_FreeAllData (void);
 void LayoutPart1 (void);
 void LayoutPart2 (void);
 
-# ifdef LT_DEBUG
-extern int  LT_DebugGraphicsLevel;
-# endif
 
 extern Bool bOptionBusinessCardsLayout;
 

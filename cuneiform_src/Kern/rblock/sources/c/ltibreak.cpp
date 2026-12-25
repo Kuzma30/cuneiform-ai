@@ -187,11 +187,6 @@ void InitialBreakingProceed (void)
             // настроить поле nBlock рута на номер компоненты (связности)
             SetRootsBlocks (nCompShift);
 
-# ifdef LT_DEBUG
-            //if (LT_DebugGraphicsLevel >= 4)
-			// попросту снова выводим на экран матрицу страницы
-      // (шо, в общем-то, интересно -- но не так уж и нужно)
-# endif
 
             // чистим матрицу страницы, оставляя только базовые флаги:
             // рута, дуста и картинки (для компонент с pCompSeriesBegin

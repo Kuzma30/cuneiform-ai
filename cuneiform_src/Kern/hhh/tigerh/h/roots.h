@@ -91,13 +91,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # define ROOT_SPECIAL_DUST   0x20
 # define ROOT_HORZ_BREAKED   0x40
 
-# if defined (LT_DEBUG) || defined (SE_DEBUG)
-# define ROOT_DEBUG          0x80
-# endif
 
-# ifdef SE_DEBUG
-#    define ROOT_FIRST  0x10
-# endif
 
 # define DUST_BLOCK_NUMBER           0
 # define REMAINDER_BLOCK_NUMBER      1

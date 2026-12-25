@@ -66,7 +66,6 @@
 #include "status.h"
 
 // settings declared in status.h
-unsigned char layout = 0;
 int image_blth = 0;
 unsigned char cut_page_left = 0;
 unsigned char cut_page_right = 0;

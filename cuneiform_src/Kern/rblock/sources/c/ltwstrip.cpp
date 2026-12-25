@@ -87,9 +87,6 @@ template <class T> static inline T *vb_resize (std::vector<T> &v, size_t n)
 }
 
 
-# ifdef LT_DEBUG
-/*# include <conio.h>*/
-# endif
 
 int  * pWSB_Hyst1       = NULL;
 static std::vector<int> pWSB_Hyst1_storage;
@@ -325,14 +322,6 @@ void WSB_BuildPoints (void)
         WSB_AddPoint (Point);
     }
 
-# ifdef LT_DEBUG
-    if (LT_DebugGraphicsLevel >= 2)
-    {
-        LT_GraphicsWSB_Hystogram_1_Output ("Vertical Page Hystogram 1");
-        LT_GraphicsWSB_Hystogram_2_Output ("Vertical Page Hystogram 2");
-        LT_GraphicsWSB_PointsOutput       ("WhiteStripBreaking Points");
-    }
-# endif
 }
 
 Bool WSB_BreakBlock (BLOCK * p, WSB_POINT Point)
@@ -352,10 +341,8 @@ Bool WSB_BreakBlock (BLOCK * p, WSB_POINT Point)
     if (p -> uFlags & BF_WHITE_STRIPS_BREAKING_APPLIED)
         return FALSE;
 
-# ifdef LT_DEBUG
     if (p -> pHorzHystogram == NULL)
         ErrorInternal ("pHorzHystogram not builded in WSB_BreakBlock");
-# endif
 
     /*
      *  Hystograms building
@@ -384,17 +371,6 @@ Bool WSB_BreakBlock (BLOCK * p, WSB_POINT Point)
     xBreakingLine   = Point.xMain + xWSB_HystOffset;
     iBreakingColumn = xBreakingLine - p -> Rect.xLeft;
 
-# ifdef LT_DEBUG
-    if (LT_DebugGraphicsLevel >= 4)
-    {
-        pDebugBlock    = p;
-        xDebugVertLine = xBreakingLine;
-        LT_GraphicsBlockOutput2    ("Break, breaked with WSB");
-        LT_Getch ();
-        LT_GraphicsHystogramOutput ("Hystogram for WSB_BreakBlock");
-        xDebugVertLine = -1;
-    }
-# endif
 
     xBreakingLine   = Point.xMain + xWSB_HystOffset;
     iBreakingColumn = xBreakingLine - p -> Rect.xLeft;
@@ -434,18 +410,6 @@ Bool WSB_BreakBlock (BLOCK * p, WSB_POINT Point)
         }
     }
 
-# ifdef LT_DEBUG
-    if (LT_DebugGraphicsLevel >= 3 && bLineCorrected)
-    {
-        pDebugBlock    = p;
-        xDebugVertLine = iBreakingColumn + p -> Rect.xLeft; ;
-        LT_GraphicsBlockOutput2    ("Corrected WSB line");
-        LT_Getch ();
-        LT_GraphicsHystogramOutput
-            ("WSB_BreakBlock Hyst with corrected line");
-        xDebugVertLine = -1;
-    }
-# endif
 
     /*
      *  Discrimination
@@ -507,10 +471,8 @@ Bool WSB_CutUpperLine (BLOCK * p, WSB_POINT Point)
     int yUpperCutLine,   yLowerCutLine;
     int yFirstLineToCut, ySecondLineToCut;
 
-# ifdef LT_DEBUG
     if (p -> pHorzHystogram == NULL)
         ErrorInternal ("pHorzHystogram not builded in WSB_BreakBlock");
-# endif
 
     /*
      *  Precondition : Hystogram, builded by
@@ -673,17 +635,6 @@ Bool WSB_CutUpperLine (BLOCK * p, WSB_POINT Point)
         return (FALSE);
     }
 
-# ifdef LT_DEBUG
-    if (LT_DebugGraphicsLevel >= 2)
-    {
-        pDebugBlock    = p;
-        xDebugVertLine = Point.xMain + xWSB_HystOffset;
-        LT_GraphicsBlockOutput2 ("?? WSB Cut Line ??");
-        LT_Getch ();
-        LT_GraphicsHystogramOutput ("?? WSB Cut Line");
-        xDebugVertLine = -1;
-    }
-# endif
 
     if (yUpperCutLine <= p -> Rect.yTop)
         return (BlockBreakOnHorizontal (p, NULL, NULL, yLowerCutLine));

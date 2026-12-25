@@ -128,9 +128,6 @@ Bool SB_MatrixBuild (BLOCK *p, int nCellWidth, int nCellHeight)
     int xExtension = nCellWidth  / 2;
     int yExtension = nCellHeight / 4;
 
-# ifdef LT_DEBUG
-    pDebugBlock = p;
-# endif
 
     if (! SB_MatrixAllocateBody (p, nCellWidth, nCellHeight))
         return (FALSE);
@@ -367,32 +364,20 @@ Bool TrySmartBreaking (BLOCK *pBlock)
         switch (FCC_Status)
         {
             case FCC_NOT_FOUND:
-# ifdef LT_DEBUG
-                //if (LT_DebugGraphicsLevel >= 3)
-# endif
                 SmartBreakingFreeData ();
                 return (FALSE);
 
             case FCC_FOUND:
-# ifdef LT_DEBUG
-                //if (LT_DebugGraphicsLevel >= 3)
-# endif
                 CompOR_Matrix (pComp, MARKED_CELL);
                 bSuccess = BlockBreakByMatrix (pBlock, NULL, NULL);
                 SmartBreakingFreeData ();
                 return (bSuccess);
 
             case FCC_CANT_FOUND:
-# ifdef LT_DEBUG
-                //if (LT_DebugGraphicsLevel >= 3)
-# endif
                 SmartBreakingFreeData ();
                 return (FALSE);
 
             case FCC_FOUND_SUSPICION:
-# ifdef LT_DEBUG
-                //if (LT_DebugGraphicsLevel >= 3)
-# endif
                 SmartBreakingFreeData ();
                 continue;
         }

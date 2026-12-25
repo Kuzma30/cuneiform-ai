@@ -89,5 +89,3 @@ void BlocksHystogramsFreeData (void)
     }
 }
 
-# ifdef SE_DEBUG
-# endif

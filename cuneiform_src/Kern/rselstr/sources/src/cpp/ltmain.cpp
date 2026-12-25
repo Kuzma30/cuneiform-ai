@@ -87,25 +87,9 @@ Bool bOptionBlocksRemovingByPageMatrix       = TRUE;
 Bool bOptionBlocksRemovingByDustDistribution = TRUE;
 Bool bOptionSpecialHorizontalCutting         = TRUE;
 
-# ifdef LT_DEBUG
-int  LT_DebugGraphicsLevel = 0;
-
-
-# endif
 
 # ifdef LT_STAND_ALONE
-# ifdef LT_DEBUG
 
-# else
-static char szQuickHelpText [] =
-"usage: layout [-h] [<roots_file>]\n";
-
-static char szHelpText [] =
-"Layout Version 1.0  - Stand-alone program for page layout debugging\n"
-"Written in 1991 by Yuri Panchul\n"
-"\n"
-"Usage: layout [-h] [<roots_file>]\n";
-# endif
 # endif
 
 # ifdef LT_STAND_ALONE
@@ -121,14 +105,8 @@ void LT_FreeAllData (void)
 //    InclinesFreeData ();
     RootsFreeData ();
 
-# ifdef LT_DEBUG
-    LT_GraphicsClose ();
-# endif
 }
 
-# ifdef LT_DUMP
-FILE *pfListing;
-# endif
 
 void PageStrings1 (void)
 {
@@ -141,19 +119,10 @@ uint32_t i;
 
     nNextBlockNumber = FIRST_REGULAR_BLOCK_NUMBER;
 
-# ifdef LT_DEBUG
-    if (LT_DebugGraphicsLevel > 0)
-        LT_GraphicsOpen ();
-
-# endif
 
     RootsSaveNonLayoutData ();
     CalculatePageParameters ();
 
-# ifdef LT_DEBUG
-    if (LT_DebugGraphicsLevel >= 2)
-        LT_GraphicsRootsOutput ("Roots");
-# endif
 
 //    InclinesAccount ();
     RotatePageToIdeal ();
@@ -163,17 +132,9 @@ uint32_t i;
     for (i = 0; i < nRoots; i++)
         pRoots [i].nBlock = FIRST_REGULAR_BLOCK_NUMBER;
 
-# ifdef LT_DEBUG
-    if (LT_DebugGraphicsLevel >= 2)
-        LT_GraphicsRootsOutput ("Roots after page rotation");
-# endif
 
     BlocksExtract ();
 
-# ifdef LT_DEBUG
-    if (LT_DebugGraphicsLevel >= 2)
-        LT_GraphicsBlocksOutput ("Blocks after extraction");
-# endif
 }
 
 void PageStrings2 (void)
@@ -187,49 +148,13 @@ void PageStrings2 (void)
     RootsRestoreNonLayoutData ();
     LT_FreeAllData ();
 
-# ifdef LT_DEBUG
-# endif
 
 }
 
 void LayoutPart1 (void)
 {
 //extern SheetsCorrectRoots();
-# ifdef LT_DEBUG
-    switch (layout)
-    {
-        case 0:  LT_DebugGraphicsLevel = 0;  break;
-        case 1:  LT_DebugGraphicsLevel = 1;  break;
-        case 2:  LT_DebugGraphicsLevel = 2;  break;
-        case 3:  LT_DebugGraphicsLevel = 3;  break;
-        case 4:  LT_DebugGraphicsLevel = 4;  break;
-        case 5:  LT_DebugGraphicsLevel = 1;  break;
-        case 6:  LT_DebugGraphicsLevel = 1;  break;
-        case 7:  LT_DebugGraphicsLevel = 1;  break;
-        case 8:  LT_DebugGraphicsLevel = 1;  break;
-        case 9:  LT_DebugGraphicsLevel = 0;  break;
-        case 10: LT_DebugGraphicsLevel = 0;  break;
-    }
 
-
-# endif
-
-# ifdef SE_DEBUG
-    switch (layout)
-    {
-        case 0:  SE_DebugGraphicsLevel = 0;  break;
-        case 1:  SE_DebugGraphicsLevel = 0;  break;
-        case 2:  SE_DebugGraphicsLevel = 0;  break;
-        case 3:  SE_DebugGraphicsLevel = 0;  break;
-        case 4:  SE_DebugGraphicsLevel = 0;  break;
-        case 5:  SE_DebugGraphicsLevel = 1;  break;
-        case 6:  SE_DebugGraphicsLevel = 2;  break;
-        case 7:  SE_DebugGraphicsLevel = 3;  break;
-        case 8:  SE_DebugGraphicsLevel = 4;  break;
-        case 9:  SE_DebugGraphicsLevel = 0;  break;
-        case 10: SE_DebugGraphicsLevel = 0;  break;
-    }
-# endif
 
 
     bOptionForceOneColumn      = ((run_options & FORCE_ONE_COLUMN) != 0);

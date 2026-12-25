@@ -71,11 +71,6 @@
 
 ////////////////////////////////////////////////////////////////////
 
-//------------------ Name fields -------------------------
-
-extern unsigned char layout;
-// using layout processing
-
 //------------------ Image attributes ---------------------
 extern int image_blth;
 // pixels per line

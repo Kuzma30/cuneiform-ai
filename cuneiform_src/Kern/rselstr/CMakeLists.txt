@@ -8,14 +8,12 @@ sources/src/chstr/h
 
 add_library(rselstr ${LIBTYPE}
 sources/src/win_c/_adaptive.cpp
-sources/src/win_c/_dlldummy.cpp
 sources/src/cpp/_loadroots.cpp
 sources/src/chstr/cutstr/chstr_cutstr.cpp
 sources/src/chstr/list/chstr_lhstr.cpp
 sources/src/cpp/compdata.cpp
 sources/src/cpp/cutcomp.cpp
 sources/src/cpp/cutstr.cpp
-sources/src/win_c/graphics.cpp
 sources/src/cpp/ltblocks.cpp
 sources/src/cpp/ltbreak.cpp
 sources/src/cpp/lterrors.cpp

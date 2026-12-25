@@ -285,10 +285,6 @@ void StringsFill (void)
 
     for (;;)
     {
-# ifdef SE_DEBUG
-        if (SE_DebugGraphicsLevel >= 4)
-            BlockHystogramShow (pCurrentBlock);
-# endif
 
         iMax = 0;
 
@@ -333,10 +329,6 @@ void StringsFill (void)
             break;
         StringCalculateParameters (&String);
 
-# ifdef SE_DEBUG
-        if (SE_DebugGraphicsLevel >= 4)
-            LT_GraphicsCurrentStringOutput ("Current string");
-# endif
         StringSortLetters (&String);
         StringAddToList ();
 
@@ -548,13 +540,6 @@ void StringsRemoveTrash (void)
 
 void StringsForming (void)
 {
-# ifdef SE_DEBUG
-    if (pCurrentBlock -> pHystogram == NULL ||
-        pCurrentBlock -> nHystColumns == 0)
-    {
-        ErrorInternal ((char *)"Empty hystogram");
-    }
-# endif
 
     StringPrepare ();
     StringsFill ();
@@ -565,37 +550,17 @@ void StringsForming (void)
         StringsBreakOnVertical ();
         StringPrepare ();
 
-# ifdef SE_DEBUG
-        if (SE_DebugGraphicsLevel >= 1)
-            LT_GraphicsStringsOutput ("After breaking on vertical");
-# endif
     }
 
-# ifdef SE_DEBUG
-    if (SE_DebugGraphicsLevel >= 2)
-        LT_GraphicsStringsOutput ("Before edit");
-# endif
 
     StringsListEdit ();
 
-# ifdef SE_DEBUG
-    if (SE_DebugGraphicsLevel >= 2)
-        LT_GraphicsStringsOutput ("After edit");
-# endif
 
     StringsProcessSpecials ();
 
-# ifdef SE_DEBUG
-    if (SE_DebugGraphicsLevel >= 2)
-        LT_GraphicsStringsOutput ("After processing specials");
-# endif
 
     StringsDustAccount ();
 
-# ifdef SE_DEBUG
-    if (SE_DebugGraphicsLevel >= 1)
-        LT_GraphicsStringsOutput ("After dust accounting");
-# endif
 
     StringFree ();
 
@@ -603,26 +568,10 @@ void StringsForming (void)
     {
         StringsBreakOnVertical ();
 
-# ifdef SE_DEBUG
-        if (SE_DebugGraphicsLevel >= 1)
-            LT_GraphicsStringsOutput ("After breaking on vertical");
-# endif
     }
 
     StringsRemoveTrash ();
 
-# ifdef SE_DEBUG
-    if (SE_DebugGraphicsLevel >= 1)
-        LT_GraphicsStringsOutput ("After removing trash strings");
-
-    if (SE_DebugGraphicsLevel >= 3)
-    {
-        LT_GraphicsStringsForwardOrderOutput  ("Forward strings order");
-        LT_GraphicsStringsBackwardOrderOutput ("Backward strings order");
-        LT_GraphicsStringsUpOrderOutput       ("Up strings order");
-        LT_GraphicsStringsDownOrderOutput     ("Down strings order");
-    }
-# endif
 
 	StringsUpdatedByBukvica();
     StringsListOutput ();

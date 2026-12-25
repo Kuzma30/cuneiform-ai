@@ -77,8 +77,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "status.h"
 
 
-//#define LT_DUMP 1
-//#pragma message(__FILE__"(34): здесь закомментировать '#define LT_DUMP 1'")
 
 extern uint16_t run_options;
 
@@ -92,25 +90,9 @@ Bool bOptionBlocksRemovingByPageMatrix       = TRUE;
 Bool bOptionBlocksRemovingByDustDistribution = TRUE;
 Bool bOptionSpecialHorizontalCutting         = TRUE;
 
-# ifdef LT_DEBUG
-int  LT_DebugGraphicsLevel = 0;
-
-
-# endif
 
 # ifdef LT_STAND_ALONE
-# ifdef LT_DEBUG
 
-# else
-static char szQuickHelpText [] =
-"usage: layout [-h] [<roots_file>]\n";
-
-static char szHelpText [] =
-"Layout Version 1.0  - Stand-alone program for page layout debugging\n"
-"Written in 1991 by Yuri Panchul\n"
-"\n"
-"Usage: layout [-h] [<roots_file>]\n";
-# endif
 # endif
 
 # ifdef LT_STAND_ALONE
@@ -132,50 +114,15 @@ void LT_FreeAllData (void)
 //    InclinesFreeData ();
     RootsFreeData ();
 
-# ifdef LT_DEBUG
-    LT_GraphicsClose ();
-# endif
 
 }
 
-# ifdef LT_DUMP
-FILE *pfListing;
-# endif
 
 void PageLayoutPart1 (void)
 {
 int i;
 i=0; i=i;
 
-# ifdef LT_DUMP
-    pfListing = fopen ("layout.dmp", "w");
-
-    if (pfListing == NULL)
-        ErrorInternal ("Can't open dump file");
-
-    fprintf (pfListing, "nRoots: %d\n", (int) nRoots);
-
-    {
-        int i;
-
-        for (i = 0; i < nRoots; i++)
-        {
-            fprintf (pfListing,
-                "x: %4d, y: %4d, w: %4d, h: %4d, block: %4d/%4d [%4x %4x] %4x\n",
-                (int) pRoots [i].xColumn,
-                (int) pRoots [i].yRow,
-                (int) pRoots [i].nWidth,
-                (int) pRoots [i].nHeight,
-                (int) pRoots [i].nBlock,
-                (int) pRoots [i].nUserNum,
-                0, //(int) pRoots [i].wSegmentPtr,
-                0, //(int) pRoots [i].wLength);
-                (int) pRoots [i].bType);
-        }
-    }
-    fclose (pfListing);
-
-# endif
 
     if (nRoots == 0)
         //ErrorInternal ("Page is empty");
@@ -183,48 +130,28 @@ i=0; i=i;
 
     nNextBlockNumber = FIRST_REGULAR_BLOCK_NUMBER;
 
-# ifdef LT_DEBUG
-    //if (LT_DebugGraphicsLevel > 0)
-
-# endif
 
     CalculatePageParameters ();
     SeparatorsGet ();
 
-# ifdef LT_DEBUG
-    //if (LT_DebugGraphicsLevel >= 2)
-# endif
 
     PageMatrixBuild ();
 
-# ifdef LT_DEBUG
-    //if (LT_DebugGraphicsLevel >= 2)
-# endif
 
     // выделить в матрице страницы компоненты связности;
     // настроить в рутах поле nBlock на хранение этой
     // полезной информации; сами компоненты связности -- не хранятся.
     InitialBreakingProceed ();
 
-# ifdef LT_DEBUG
-    //if (LT_DebugGraphicsLevel >= 3)
-# endif
 
 //    InclinesAccount ();
     RotatePageToIdeal ();
 //    InclinesFreeData ();
     RootStripsCalculate ();
 
-# ifdef LT_DEBUG
-    //if (LT_DebugGraphicsLevel >= 3)
-# endif
 
     BlocksExtract ();
 	//BlockAnalyse();
-# ifdef LT_DEBUG
-    //if (LT_DebugGraphicsLevel >= 2)
-    //    LT_GraphicsBlocksOutput ("Blocks after extraction.1");
-# endif
  /*    Pit 09-27-94 03:42pm
     new_picture(3,5,300,500);
     del_picture(0);
@@ -232,81 +159,39 @@ i=0; i=i;
 
     BlocksExtract ();
 
-# ifdef LT_DEBUG
-    if (LT_DebugGraphicsLevel >= 2)
-        LT_GraphicsBlocksOutput ("Blocks after extraction.2");
-# endif
 */
     BlocksBreak ();
 
-# ifdef LT_DEBUG
-    //if (LT_DebugGraphicsLevel >= 2)
-# endif
 
     BlocksAddVirtualSeparatorsBlocks ();
 
-# ifdef LT_DEBUG
-    //if (LT_DebugGraphicsLevel >= 2)
-    //    LT_GraphicsBlocksOutput ("Blocks after adding separators");
-# endif
 
     BlocksRemoveFrameLikeRoots ();
 
-# ifdef LT_DEBUG
-    //if (LT_DebugGraphicsLevel >= 2)
-    //    LT_GraphicsBlocksOutput ("After removing frame like roots");
-# endif
 
     BlocksGlue ();
 
-# ifdef LT_DEBUG
-    //if (LT_DebugGraphicsLevel >= 2)
-# endif
 
     BlocksBuildEmbeddingLists ();
 
-# ifdef LT_DEBUG
-    //if (LT_DebugGraphicsLevel >= 3)
-    //{
-    //    LT_GraphicsHighEmbeddingBlocksListOutput ("High embedding blocks list");
-    //    LT_GraphicsLowEmbeddingBlocksListOutput  ("Low embedding blocks list");
-    //}
-# endif
 
     BlocksAbsorbDust ();
 
-# ifdef LT_DEBUG
-    //if (LT_DebugGraphicsLevel >= 2)
-# endif
 
     PageMatrixExcludeSeparators (TRUE);
 
-# ifdef LT_DEBUG
-    //if (LT_DebugGraphicsLevel >= 2)
-    //    LT_GraphicsPageMatrixOutput ("Matrix after excluding separators");
-# endif
 
     BlocksRemoveEmptyBlocks ();
 
-# ifdef LT_DEBUG
-    //if (LT_DebugGraphicsLevel >= 2)
-# endif
 
     BlocksAbsorbDust ();
     BlocksDisAbsorbBoundaryDust ();
 
-# ifdef LT_DEBUG
-    //if (LT_DebugGraphicsLevel >= 2)
-# endif
 
     if (cut_page_left || cut_page_right)
     {
         BlocksCutPageEdges ();
 
-# ifdef LT_DEBUG
-     //   if (LT_DebugGraphicsLevel >= 2)
-     //       LT_GraphicsBlocksOutput ("After BlocksCutPageEdges");
-# endif
     }
 
 }
@@ -323,18 +208,9 @@ void PageStrings1 (void)
 
     nNextBlockNumber = FIRST_REGULAR_BLOCK_NUMBER;
 
-# ifdef LT_DEBUG
-    if (LT_DebugGraphicsLevel > 0)
-        LT_GraphicsOpen ();
-
-# endif
 
     CalculatePageParameters ();
 
-# ifdef LT_DEBUG
-    if (LT_DebugGraphicsLevel >= 2)
-        LT_GraphicsRootsOutput ("Roots");
-# endif
 
 //    InclinesAccount ();
     RotatePageToIdeal ();
@@ -344,58 +220,16 @@ void PageStrings1 (void)
     for (i = 0; i < nRoots; i++)
         pRoots [i].nBlock = FIRST_REGULAR_BLOCK_NUMBER;
 
-# ifdef LT_DEBUG
-    if (LT_DebugGraphicsLevel >= 2)
-        LT_GraphicsRootsOutput ("Roots after page rotation");
-# endif
 
     BlocksExtract ();
 	//BlockAnalyse();
 
-# ifdef LT_DEBUG
-    if (LT_DebugGraphicsLevel >= 2)
-        LT_GraphicsBlocksOutput ("Blocks after extraction");
-# endif
 }
 
 
 void LayoutPart1 (void)
 {
-# ifdef LT_DEBUG
-    switch (layout)
-    {
-        case 0:  LT_DebugGraphicsLevel = 0;  break;
-        case 1:  LT_DebugGraphicsLevel = 1;  break;
-        case 2:  LT_DebugGraphicsLevel = 2;  break;
-        case 3:  LT_DebugGraphicsLevel = 3;  break;
-        case 4:  LT_DebugGraphicsLevel = 4;  break;
-        case 5:  LT_DebugGraphicsLevel = 1;  break;
-        case 6:  LT_DebugGraphicsLevel = 1;  break;
-        case 7:  LT_DebugGraphicsLevel = 1;  break;
-        case 8:  LT_DebugGraphicsLevel = 1;  break;
-        case 9:  LT_DebugGraphicsLevel = 0;  break;
-        case 10: LT_DebugGraphicsLevel = 0;  break;
-    }
 
-
-# endif
-
-# ifdef SE_DEBUG
-    switch (layout)
-    {
-        case 0:  SE_DebugGraphicsLevel = 0;  break;
-        case 1:  SE_DebugGraphicsLevel = 0;  break;
-        case 2:  SE_DebugGraphicsLevel = 0;  break;
-        case 3:  SE_DebugGraphicsLevel = 0;  break;
-        case 4:  SE_DebugGraphicsLevel = 0;  break;
-        case 5:  SE_DebugGraphicsLevel = 1;  break;
-        case 6:  SE_DebugGraphicsLevel = 2;  break;
-        case 7:  SE_DebugGraphicsLevel = 3;  break;
-        case 8:  SE_DebugGraphicsLevel = 4;  break;
-        case 9:  SE_DebugGraphicsLevel = 0;  break;
-        case 10: SE_DebugGraphicsLevel = 0;  break;
-    }
-# endif
 
 
     bOptionForceOneColumn      = ((run_options & FORCE_ONE_COLUMN) != 0);
@@ -451,19 +285,9 @@ void main (int nArgc, char **pArgv)
             for (p = pArgv[i] + 1; *p; p++)
                 switch (*p)
                 {
-# ifdef LT_DEBUG
-                    case 'g':
-                        LT_DebugGraphicsLevel++;
-                        break;
-# endif
                     case 'h':
                         printf (szHelpText);
                         exit (0);
-# ifdef LT_DEBUG
-                    case 't':
-                        bDebugTimeFlag = TRUE;
-                        break;
-# endif
                     default:
                         fprintf (stderr, "Bad option: \"%s\"\n%s\n",
                                 pArgv [i], szQuickHelpText);

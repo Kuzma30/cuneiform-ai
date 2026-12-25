@@ -75,17 +75,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 # include "extract.h"
 
-# ifdef SE_DEBUG
-int SE_DebugGraphicsLevel = 0;
-# endif
 
 void SE_FreeAllData (void)
 {
     BlocksHystogramsFreeData ();
 
-# if defined (SE_DEBUG) && ! defined (LT_DEBUG)
-    if (SE_DebugGraphicsLevel > 0)
-        LT_GraphicsClose ();
-# endif
 }
 

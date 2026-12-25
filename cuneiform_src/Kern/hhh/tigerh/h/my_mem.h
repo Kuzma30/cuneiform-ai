@@ -66,8 +66,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #ifdef  DebugFile
    #ifndef __KERNEL__  // ЇҐаҐ¬Ґ­­лҐ ®ЇаҐ¤Ґ«Ґ­л ў KERNEL.C
-        extern char  StringError[];
-        extern FILE * FileError;
    #endif
 #endif
 

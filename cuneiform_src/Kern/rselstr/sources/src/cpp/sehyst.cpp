@@ -101,10 +101,8 @@ void BlocksHystogramsBuild (void)
         if (pRoot -> nBlock == REMOVED_BLOCK_NUMBER)
             continue;
 
-# ifdef SE_DEBUG
         if (pRoot -> nBlock > nBlocks)
             ErrorInternal ((char *)"Bad number of blocks");
-# endif
 		if (IS_LAYOUT_DUST (*pRoot))
             continue;
 
@@ -161,21 +159,3 @@ void BlocksHystogramsFreeData (void)
     }
 }
 
-# ifdef SE_DEBUG
-void BlockHystogramShow (BLOCK *pBlock)
-{
-    char szBuffer [128];
-
-    HystogramAllocateBody ();
-    nHystColumns     = pBlock -> nHystColumns;
-    nHystColumnWidth = 1;
-
-    memcpy (pHystogram,
-            pBlock -> pHystogram,
-            nHystColumns * sizeof (int));
-
-    sprintf (szBuffer, "Block %d", pBlock -> nNumber);
-    LT_GraphicsHystogramOutput (szBuffer);
-    HystogramFreeData ();
-}
-# endif

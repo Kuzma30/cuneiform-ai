@@ -67,7 +67,6 @@
 #include "status.h"
 
 // settings declared in status.h
-unsigned char layout = 0;
 unsigned char language = 3;
 
 #include "newfunc.h"

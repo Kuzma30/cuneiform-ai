@@ -9,8 +9,6 @@ add_library(rblock ${LIBTYPE}
 sources/winc/_adaptive.cpp
 sources/new_c/_debug.cpp
 sources/main/_dll.cpp
-sources/winc/_dlldummy.cpp
-sources/winc/_graphics.cpp
 sources/new_c/_loadroots.cpp
 sources/main/_mymem.cpp
 sources/new_c/_partlayout.cpp

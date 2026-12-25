@@ -74,7 +74,6 @@ puchar get_picture(int16_t handle);
 int16_t merge_pictures(int16_t ha1, int16_t ha2);
 int16_t undo_pictures(puchar pool, uint32_t size);
 
-extern uchar pic_state;
 #define  pic_non_exist	0
 #define  pic_in_core	1
 #define  pic_flushed	2

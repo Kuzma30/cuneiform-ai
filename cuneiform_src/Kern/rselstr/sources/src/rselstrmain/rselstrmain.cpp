@@ -117,7 +117,6 @@ void LayoutPart2 (void);
 void LayoutPart1 (void);
 void BlocksExtract (void);
 Bool32 ReadRoots(CCOM_handle hCCOM);
-void EnableDebug(void);
 void progress_finish(void);
 Bool InitHstrMas(CHSTR_Objects** ppRc,int len);
 void DelHstrMas(CHSTR_Objects *masp);
@@ -149,7 +148,6 @@ RSELSTR_FUNC(Bool32) RSELSTR_ExtractTextStrings(CCOM_handle hCCOM,CPAGE_page hCP
 
   try
   {
-    EnableDebug();
     PageLayoutStrings(hCCOM,hCPAGE);
 
     PointedProc();

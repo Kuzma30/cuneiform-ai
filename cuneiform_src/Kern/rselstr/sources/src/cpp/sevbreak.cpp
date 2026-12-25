@@ -105,10 +105,6 @@ Bool StringBreakOnVertical (STRING *p,  int x,
     String.uFlags      |= SF_NEED_UPDATE;
     String.xRight      = pRootLastInQ -> xColumn + pRootLastInQ -> nWidth;
 
-# ifdef SE_DEBUG
-    if (SE_DebugGraphicsLevel >= 4)
-        LT_GraphicsCurrentStringOutput ("First part of breaked string");
-# endif
 
     *pq = StringAddToList ();
     (*pq) -> uFlags |= (SF_NEED_UPDATE | SF_VERTCUT);  // 940223 AL
@@ -123,10 +119,6 @@ Bool StringBreakOnVertical (STRING *p,  int x,
     String.uFlags       |= SF_NEED_UPDATE;
     String.xLeft        = pRootFirstInR -> xColumn;
 
-# ifdef SE_DEBUG
-    if (SE_DebugGraphicsLevel >= 4)
-        LT_GraphicsCurrentStringOutput ("Second part of breaked string");
-# endif
 
     *pr = StringAddToList ();
     (*pr) -> uFlags |= (SF_NEED_UPDATE | SF_VERTCUT);  // 940223 AL
@@ -190,10 +182,6 @@ static Bool StringProcessVerticalBreaking (STRING *p)
 
         String = *p;
 
-# ifdef SE_DEBUG
-        if (SE_DebugGraphicsLevel >= 1)
-            LT_GraphicsCurrentStringOutput ("May be shifted string");
-# endif
     }
 
     //   Search for big spaces in string

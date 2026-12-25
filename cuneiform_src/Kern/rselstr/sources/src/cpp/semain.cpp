@@ -75,9 +75,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 # include "extract.h"
 
-# ifdef SE_DEBUG
-int SE_DebugGraphicsLevel = 0;
-# endif
 
 
 
@@ -88,10 +85,6 @@ void SE_FreeAllData (void)
     BlocksAccessTableFree ();
     StringsFreeMemory ();
 
-# if defined (SE_DEBUG) && ! defined (LT_DEBUG)
-    if (SE_DebugGraphicsLevel > 0)
-        LT_GraphicsClose ();
-# endif
 }
 
 void StringsExtract (void)
@@ -99,10 +92,6 @@ void StringsExtract (void)
     if (pBlocksList == NULL)
         return;
 
-# ifdef SE_DEBUG
-    if (SE_DebugGraphicsLevel > 0)
-        LT_GraphicsOpen ();
-# endif
 
     RootsRestoreNonLayoutData_ForDustAndRemoved ();
     BlocksAccessTableBuild ();
