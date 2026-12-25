@@ -72,7 +72,7 @@ int16_t russian_context_process(cell * c)
 int16_t return_code, nv;
 
   return_code = NO_ACTION;
-if (n_ltr == 1 )             /** single letter case: **/
+if (wctx.n_ltr == 1 )             /** single letter case: **/
   {
   nv = get_nvers(c, (uchar)'О');
   if( nv>0 && memchr("0",c->vers[0].let,1) &&
@@ -120,12 +120,12 @@ if (n_ltr == 1 )             /** single letter case: **/
   int16_t num_dig;
   uchar let;
 #ifdef INTERSEPTOR
-  for( wc=c,num_dig=i=0; i < n_ltr;wc=wc->nextl,i++ ) // scan to word end
+  for( wc=c,num_dig=i=0; i < wctx.n_ltr;wc=wc->nextl,i++ ) // scan to word end
    if( memchr("1234567890+-/О°ЗТВ.,",wc->vers[0].let,20) )
     num_dig++;
-  if( num_dig==n_ltr )
+  if( num_dig==wctx.n_ltr )
     { // russian word
-    for( wc=c,num_dig=i=0; i < n_ltr;wc=wc->nextl,i++ ) // scan to word end
+    for( wc=c,num_dig=i=0; i < wctx.n_ltr;wc=wc->nextl,i++ ) // scan to word end
       if( memchr("ОЗ°В",wc->vers[0].let,4) )
              {  // add russian versions
              switch( wc->vers[0].let )
@@ -150,12 +150,12 @@ if (n_ltr == 1 )             /** single letter case: **/
              }
     }
 #endif
-   for( wc=c,num_dig=i=0; i < n_ltr;wc=wc->nextl,i++ ) // scan to word end
+   for( wc=c,num_dig=i=0; i < wctx.n_ltr;wc=wc->nextl,i++ ) // scan to word end
    if( memchr("036ОЗ°",wc->vers[0].let,6) )
     num_dig++;
-  if( num_dig!=n_ltr )
+  if( num_dig!=wctx.n_ltr )
     { // russian word
-    for( wc=c,num_dig=i=0; i < n_ltr;wc=wc->nextl,i++ ) // scan to word end
+    for( wc=c,num_dig=i=0; i < wctx.n_ltr;wc=wc->nextl,i++ ) // scan to word end
       if( memchr("036",wc->vers[0].let,3) )
              {  // add russian versions
              switch( wc->vers[0].let )
@@ -173,8 +173,8 @@ if (n_ltr == 1 )             /** single letter case: **/
                 }
              }
     }
-  if( n_ltr > 3 )
-   for( wc=c,i=0; i < n_ltr;wc=wc->nextl,i++ ) // scan to word end
+  if( wctx.n_ltr > 3 )
+   for( wc=c,i=0; i < wctx.n_ltr;wc=wc->nextl,i++ ) // scan to word end
    {
     if( wc->nvers==1 && wc->vers[0].let==(uchar)'б' &&
         wc->vers[0].prob < 254 && !(wc->cg_flag & c_cg_cut) &&
@@ -190,7 +190,7 @@ if (n_ltr == 1 )             /** single letter case: **/
          {
 		  // ћалый твердый знак в Ѕолгарском основна€ буква.  08.09.2000 E.P.
           if( !langBul &&
-			  i == n_ltr-1 && wc->vers[0].prob > 150 ) // last letter in word
+			  i == wctx.n_ltr-1 && wc->vers[0].prob > 150 ) // last letter in word
             {  wc->vers[0].let=(uchar)'м';
         /*  else  wc->vers[0].prob=MAX(0,wc->vers[0].prob-20); // decrease prob
           sort_vers(wc);*/

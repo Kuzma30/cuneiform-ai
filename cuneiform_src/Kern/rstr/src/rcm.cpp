@@ -92,9 +92,7 @@
 static char local_grey_ctb[256] = "page6666";
 char local_ctb_name[256] = "ct666666";
 
-uchar * (*local_ret_error_str)(uint32_t dwError);
 static uint32_t local_ret_error_code = 0;
-typedef uchar *(*fun_error)(uint32_t);
 static uchar lnOcrPath[256], lnOcrLingPath[256];
 static void store_colors(CSTR_line lino);
 // Storage of the working memory RSTRInit sets up (cells and rasters, the
@@ -560,7 +558,6 @@ RSTR_FUNC(Bool32) RSTRInit(void)
 	{
 		wLowRC = RSTR_ERR_NOINITRSTR;
 		local_ret_error_code=RLING_GetReturnCode();
-		local_ret_error_str =(fun_error)RLING_GetReturnString;
 		fprintf(stderr, "RLING - RSTR_ERR_NOINITRSTR\n");
 		return FALSE;
 	}
@@ -1513,7 +1510,6 @@ Bool32 Reload_lang_vocs(uchar lang) {
 	{
 		wLowRC = RSTR_ERR_NOINITRSTR;
 		local_ret_error_code=RLING_GetReturnCode();
-		local_ret_error_str =(fun_error)RLING_GetReturnString;
 		return FALSE;
 	}
 #endif
@@ -1531,7 +1527,6 @@ Bool32 Reload_lang_vocs_aux(uchar lang) {
 		{
 			wLowRC = RSTR_ERR_NOINITRSTR;
 			local_ret_error_code=RLING_GetReturnCode();
-			local_ret_error_str =(fun_error)RLING_GetReturnString;
 			return FALSE;
 		}
 	}

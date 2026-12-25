@@ -71,7 +71,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 /* ������⢮ ���ࢠ��� � ���� 		*/
 /* piece_cnt[ 5=0x05=0b00000101 ] = 2 ���ࢠ��	*/
-uchar piece_cnt[]={
+inline constexpr uchar piece_cnt[]={
 		0,1,1,1,1,2,1,1,1,2,2,2,1,2,1,1,
 		1,2,2,2,2,3,2,2,1,2,2,2,1,2,1,1,
 		1,2,2,2,2,3,2,2,2,3,3,3,2,3,2,2,
@@ -92,7 +92,7 @@ uchar piece_cnt[]={
 
 /* ������⢮ ��� � ���� 		*/
 /* bit_cnt[ 15=0x0F=0b00001111 ] = 4	*/
-uchar bit_cnt[]={
+inline constexpr uchar bit_cnt[]={
 		0,1,1,2,1,2,2,3,
 		1,2,2,3,2,3,3,4,
 		1,2,2,3,2,3,3,4,
@@ -129,7 +129,7 @@ uchar bit_cnt[]={
 
 /* ����� ��ࢮ�� ᫥�� ��� � ���� 	*/
 /* start_pos[ 27=0x1B=0b00011011 ] = 3	*/
-uchar start_pos[]={
+inline constexpr uchar start_pos[]={
 		8,
 		7,
 		6,6, 					/* 2 dup (6) */
@@ -154,7 +154,7 @@ uchar start_pos[]={
 
 /* ����� ��ࢮ�� �ࠢ� ��� � ���� 	*/
 /* last_pos[ 56=0x38=0x00111000 ] = 3	*/
-uchar last_pos[]={
+inline constexpr uchar last_pos[]={
 		8,
 		0,1,0,
 		2,
@@ -289,18 +289,18 @@ uchar last_pos[]={
 
 /* ��᪠ ��� ���㫥��� ����� ��⮢ 	*/
 /* mask_l[3] = 31 = 0x1F = 0b00011111	*/
-uchar mask_l[]   ={ 255, 127,  63,  31,  15,   7,   3,   1};
+inline constexpr uchar mask_l[]   ={ 255, 127,  63,  31,  15,   7,   3,   1};
 
 /* ��᪠ ��� ���㫥��� �ࠢ�� ��⮢ 	*/
 /* mask_r[5] = 248 = 0xF8 = 0b11111000	*/
-uchar mask_r[]   ={   0, 128, 192, 224, 240, 248, 252, 254};
+inline constexpr uchar mask_r[]   ={   0, 128, 192, 224, 240, 248, 252, 254};
 
 /* ��᪠ ��� �뤥����� ��� 		*/
 /* mask_byte[4] = 8 = 0x08 = 0b00001000 */
-uchar mask_byte[]={ 128,  64,  32,  16,   8,   4,   2,   1};
+inline constexpr uchar mask_byte[]={ 128,  64,  32,  16,   8,   4,   2,   1};
 
 /* ࠧ������ 4 ��� � 4 ���� � ���浪� ᫥������� ���⮢ ⨯� int32_t */
-uint32_t tab_4bits_to_DWORD[]={
+inline constexpr uint32_t tab_4bits_to_DWORD[]={
 	0x00000000l,
 	0x01000000l,
 	0x00010000l,
@@ -321,7 +321,7 @@ uint32_t tab_4bits_to_DWORD[]={
 
 /* ���� ����� ��᫥����� �୮�� ��� �	*/
 /* ��ࢮ� ᫥�� ����� ���� ��⮢		*/
-uchar tab_last_black_bit[]={
+inline constexpr uchar tab_last_black_bit[]={
   0,   7,   6,   7,   5,   5,   6,   7,   4,   4,   4,   4,   5,   5,   6,   7,
   3,   3,   3,   3,   3,   3,   3,   3,   4,   4,   4,   4,   5,   5,   6,   7,
   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,

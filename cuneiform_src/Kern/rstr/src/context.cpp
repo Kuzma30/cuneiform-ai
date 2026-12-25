@@ -105,12 +105,8 @@ static int16_t make_best_choice (int16_t);
 #include "status.h"
 #include "linestate.h"
 
-uchar word_flag;
-int16_t n_ltr;
+WordContext wctx;
 static int16_t total_words;
-int16_t roman_sym_num;
-uchar swed_lju_flag;
-uchar fl_beg_irish_name;
 
 static void contextNumberTable(void);
 /****************/
@@ -146,7 +142,7 @@ void context_proc_line() {
 	pDotComCell = NULL;
 	after_word_flag = 0;
 	EB = C = cell_f(); // setup pointer to first (dummy) cell in string
-	while ((n_ltr = find_and_class_word(EB)) != 0) {
+	while ((wctx.n_ltr = find_and_class_word(EB)) != 0) {
 		C = WB;
 		total_words++;
 		switch (language) {
@@ -205,7 +201,7 @@ void context_proc_line() {
 		if (C->nextl->vers[0].let != bad_char) {
 			if ((language == PUMA_LANG_ENGLISH) && (Lbs_word()))
 				continue;
-			if ((language == PUMA_LANG_SWEDISH) && (swed_lju_flag == TRUE))
+			if ((language == PUMA_LANG_SWEDISH) && (wctx.swed_lju_flag == TRUE))
 				continue;
 			if (!p2_active) // Oleg
 				Livers(C);
@@ -221,16 +217,16 @@ void context_proc_line() {
 				if( memchr("0123456789Ћ®‡§Ў",c->vers[0].let,15) ) num_dig++;
 			}
 			if( num==1 || num_dig!=num )
-			if (word_flag & COMPLEX)
+			if (wctx.word_flag & COMPLEX)
 			complex_word(); // mixed alphanumeric or lower_upper type
 		}
 #else
 		//if( !p2_active )
-		if (word_flag & COMPLEX)
+		if (wctx.word_flag & COMPLEX)
 			complex_word(); // mixed alphanumeric or lower_upper type
 #endif
 		C = WB;
-		if ((pDotComCell != NULL) && ((word_flag & AFTERDOTCOM) && (word_flag
+		if ((pDotComCell != NULL) && ((wctx.word_flag & AFTERDOTCOM) && (wctx.word_flag
 				& AFTERDOT)) && check_lower(C->vers[0].let) && (!fl_cap_first))
 			vers_to_first_place(pDotComCell, 1);
 		pDotComCell = NULL;
@@ -260,12 +256,12 @@ static int16_t find_and_class_word(cell *first_C)
 	possible_delim_flag = 0;
 	wc = first_C;
 
-	FCW_Init: word_flag = wf;
-	fl_cap_first = fl_beg = fl_beg_irish_name = 0;
-	word_flag |= (UINT | NUMBER | LOWER | UPPER); // all types initially allowed
+	FCW_Init: wctx.word_flag = wf;
+	fl_cap_first = fl_beg = wctx.fl_beg_irish_name = 0;
+	wctx.word_flag |= (UINT | NUMBER | LOWER | UPPER); // all types initially allowed
 	irish_name_pos = 0;
-	n_ltr = num_let = num_dig = num_lower = 0;
-	num_upper = num_bad = roman_sym_num = 0;
+	wctx.n_ltr = num_let = num_dig = num_lower = 0;
+	num_upper = num_bad = wctx.roman_sym_num = 0;
 	after_word_flag = 0;
 	C = wc;
 
@@ -273,7 +269,7 @@ static int16_t find_and_class_word(cell *first_C)
 		C = C->next;
 		if (C->next == NULL)
 			break; // reached end of string
-		if (n_ltr > MAX_SYMB)
+		if (wctx.n_ltr > MAX_SYMB)
 			break;
 
 		class_ = classify(C);
@@ -286,9 +282,9 @@ static int16_t find_and_class_word(cell *first_C)
 				fl_beg = 1;
 				WB = C;
 			}
-			n_ltr++;
-			if (fl_beg_irish_name == AFTER_C)
-				irish_name_pos = (uchar) n_ltr; // store first letter position
+			wctx.n_ltr++;
+			if (wctx.fl_beg_irish_name == AFTER_C)
+				irish_name_pos = (uchar) wctx.n_ltr; // store first letter position
 			//  of the actual irish name
 			break;
 		case SPEC_SYM_SLASH:
@@ -330,7 +326,7 @@ static int16_t find_and_class_word(cell *first_C)
 		}
 	}
 	EB = C->prev;
-	return (n_ltr);
+	return (wctx.n_ltr);
 }
 
 static uchar classify(cell *curc) {
@@ -438,7 +434,7 @@ static Bool find_delim(int16_t Let) {
 		if (possible_delim_flag & REAL_WORD_DELIM)
 			return TRUE;
 		possible_delim_flag |= DELIM_WORD_IS_POSSIBLE;
-		if ((n_ltr) && (num_dig + num_bad < n_ltr))
+		if ((wctx.n_ltr) && (num_dig + num_bad < wctx.n_ltr))
 			return TRUE;
 		else
 			return FALSE;
@@ -446,7 +442,7 @@ static Bool find_delim(int16_t Let) {
 		if (possible_delim_flag & REAL_DIG_DELIM)
 			return TRUE;
 		possible_delim_flag |= DELIM_DIG_IS_POSSIBLE;
-		if ((n_ltr) && (word_flag & NUMBER))
+		if ((wctx.n_ltr) && (wctx.word_flag & NUMBER))
 			return FALSE;
 		else
 			return TRUE;
@@ -457,18 +453,18 @@ static Bool find_delim(int16_t Let) {
 
 static void set_word_flag(int16_t Let) {
 	if ((strchr("!?.", Let)) || (Let == liga_exm))
-		word_flag |= AFTERDOT;
+		wctx.word_flag |= AFTERDOT;
 	if (pDotComCell != NULL)
-		word_flag |= AFTERDOTCOM;
+		wctx.word_flag |= AFTERDOTCOM;
 	if (Let == APOSTROPH)
-		word_flag |= AFTERAPOSTROPHE;
+		wctx.word_flag |= AFTERAPOSTROPHE;
 }
 
 static void set_after_word_flag(int16_t Let) {
 	if ((strchr("!?.", Let)) || (Let == liga_exm))
 		after_word_flag |= AFTERDOT;
 	if (pDotComCell != NULL)
-		word_flag |= AFTERDOTCOM;
+		wctx.word_flag |= AFTERDOTCOM;
 	if (Let == APOSTROPH)
 		after_word_flag |= AFTERAPOSTROPHE;
 }
@@ -498,7 +494,7 @@ static void check_vers(cell *curc) //AK 04.07.97
 			continue;
 		}
 	}
-	if ((fl & UPPER) && (n_ltr == 1))
+	if ((fl & UPPER) && (wctx.n_ltr == 1))
 		fl_cap_first = 1;
 	if (fl & LOWER)
 		num_lower++;
@@ -509,26 +505,26 @@ static void check_vers(cell *curc) //AK 04.07.97
 	if ((fl & (LOWER | UPPER)) && (fl & NUMBER == 0))
 		num_let++;
 	if ((curc->nvers == 1) && (check_numb_2_9((uchar) Let)))
-		word_flag &= ~UINT;
+		wctx.word_flag &= ~UINT;
 	if ((fl & NUMBER) == 0)
-		word_flag &= ~NUMBER;
-	if (((fl & LOWER) == 0) && (n_ltr > 1))
-		word_flag &= ~LOWER;
+		wctx.word_flag &= ~NUMBER;
+	if (((fl & LOWER) == 0) && (wctx.n_ltr > 1))
+		wctx.word_flag &= ~LOWER;
 	if ((fl & UPPER) == 0)
-		word_flag &= ~UPPER;
+		wctx.word_flag &= ~UPPER;
 }
 /******************************************/
 static void set_word_type() {
 	if ((num_dig > 0) && (num_lower + num_upper > 0))
-		word_flag |= COMPLEX;
+		wctx.word_flag |= COMPLEX;
 	if ((num_lower > 0) && (num_upper > 0))
-		word_flag |= COMPLEX;
+		wctx.word_flag |= COMPLEX;
 }
 
 static Bool real_delim() {
 	if (possible_delim_flag & DELIM_WORD_IS_POSSIBLE) {
-		if ((n_ltr) && (num_dig + num_bad < n_ltr)) {
-			if (num_let + num_bad < n_ltr) // mixed word
+		if ((wctx.n_ltr) && (num_dig + num_bad < wctx.n_ltr)) {
+			if (num_let + num_bad < wctx.n_ltr) // mixed word
 				return FALSE;
 			possible_delim_flag |= REAL_WORD_DELIM;
 			return TRUE;
@@ -536,7 +532,7 @@ static Bool real_delim() {
 			return FALSE;
 	}
 	if (possible_delim_flag & DELIM_DIG_IS_POSSIBLE) {
-		if ((n_ltr) && (word_flag & NUMBER))
+		if ((wctx.n_ltr) && (wctx.word_flag & NUMBER))
 			return FALSE;
 		else {
 			possible_delim_flag |= REAL_DIG_DELIM;
@@ -588,7 +584,7 @@ static void Livers(cell *NC)
 					(v->let == i_sans_accent || v->let == II_dot_accent))
 				v->prob = MAX(v->prob - MONUS, 10);
 			if (v->let == 'I') {
-				if ((kt == 1) && (check_upper(W->vers[0].let)) && (word_flag
+				if ((kt == 1) && (check_upper(W->vers[0].let)) && (wctx.word_flag
 						& UPPER))
 					continue;
 				else
@@ -645,7 +641,7 @@ static void negspace()
 
 static Bool roma_num() {
 
-	if (n_ltr != roman_sym_num)
+	if (wctx.n_ltr != wctx.roman_sym_num)
 		return FALSE;
 	else {
 		make_roma_num();
@@ -657,7 +653,7 @@ void complex_word() {
 	cell * C;
 	int16_t i, j, est_dc;
 
-	if (n_ltr > MAX_SYMB)
+	if (wctx.n_ltr > MAX_SYMB)
 		return;
 	if (roma_num())
 		return;
@@ -822,7 +818,7 @@ static void estimate_letter(cell *C, int16_t pos) {
 				(cdv + L_SMALL)->est = p - i;
 				if (pos != 0)
 					(cdv + L_SMALL)->est += SMALL_INC;
-				if ((pos == 0) && (word_flag & AFTERDOT))
+				if ((pos == 0) && (wctx.word_flag & AFTERDOT))
 					(cdv + L_SMALL)->est -= TITLE_JMP;
 			}
 			break;
@@ -1162,7 +1158,7 @@ static void make_roma_num() {
 	cell *wc;
 	int16_t i, j;
 
-	for (wc = WB, i = 1; ((i <= n_ltr) && (wc->prev != EB)); i++, wc
+	for (wc = WB, i = 1; ((i <= wctx.n_ltr) && (wc->prev != EB)); i++, wc
 			= wc->nextl) {
 		for (j = 0; j < wc->nvers; j++) {
 			if (strchr("XVILC", wc->vers[j].let)) {

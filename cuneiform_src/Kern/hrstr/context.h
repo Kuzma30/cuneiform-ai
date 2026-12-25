@@ -155,11 +155,16 @@ typedef struct din_var {
 #define CONTINUE_ACTION     0
 #define NO_ACTION           1
 /***** Common variables and functions **********/
-extern uchar word_flag;
-extern int16_t n_ltr; // number of letters in word
-extern int16_t roman_sym_num;
-extern uchar swed_lju_flag;
-extern uchar fl_beg_irish_name;
+// The word context.cpp is working on; defined there.
+struct WordContext
+{
+    uchar word_flag;
+    int16_t n_ltr;          // number of letters in word
+    int16_t roman_sym_num;
+    uchar swed_lju_flag;
+    uchar fl_beg_irish_name;
+};
+extern WordContext wctx;
 
 void vers_to_first_place(cell *A, int16_t nver);
 int16_t get_nvers(cell *A, int16_t Let);

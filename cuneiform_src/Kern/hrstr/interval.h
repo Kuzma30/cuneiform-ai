@@ -58,7 +58,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 struct tag_interval {uchar C; uchar L; uchar R; uchar I[8];};
 typedef struct tag_interval MasInterval;
 
-MasInterval P[]=
+inline constexpr MasInterval P[]=
 	{
    {0,0,0,{0,0,0,0,0,0,0,0}},  // 00000000
    {1,0,1,{8,8,0,0,0,0,0,0}},  // 00000001

@@ -146,7 +146,7 @@ uchar Alik_find_black_interval(puchar str,uchar len,puchar intrvl)
 {
 uchar  Flag_P=0,Col=0;
 int16_t   i,j,offset;
-MasInterval *Ptr;
+const MasInterval *Ptr;
 
 for(i=0; i<len; ++i,++str)
  {

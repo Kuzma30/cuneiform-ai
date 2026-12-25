@@ -1067,38 +1067,38 @@ int16_t check_foreign_language_ligature_slavic(uchar c)
 
 void test_irish_name_cur_sym( int16_t Let )
 {
-    switch ( fl_beg_irish_name )
+    switch ( wctx.fl_beg_irish_name )
     {
       case CAPITAL_M:
         if ( Let == 'c' )
-          fl_beg_irish_name = LOWER_C;
+          wctx.fl_beg_irish_name = LOWER_C;
         else
           if ( Let == 'a' )
-            fl_beg_irish_name = LOWER_A;
+            wctx.fl_beg_irish_name = LOWER_A;
           else
-            fl_beg_irish_name = NO_IRISH_NAME;
+            wctx.fl_beg_irish_name = NO_IRISH_NAME;
         break;
 
       case LOWER_A  :
         if ( Let == 'c' )
-          fl_beg_irish_name = LOWER_C;
+          wctx.fl_beg_irish_name = LOWER_C;
         else
-          fl_beg_irish_name = NO_IRISH_NAME;
+          wctx.fl_beg_irish_name = NO_IRISH_NAME;
         break;
 
       case LOWER_C  :
         if ( check_upper( (uchar)Let )  )
-          fl_beg_irish_name = AFTER_C;
+          wctx.fl_beg_irish_name = AFTER_C;
         else
-          fl_beg_irish_name = NO_IRISH_NAME;
+          wctx.fl_beg_irish_name = NO_IRISH_NAME;
         break;
 
       case AFTER_C  :
       default       :
-        if ( ( n_ltr == 0 ) && ( Let == 'M' ) )    // first letter
-          fl_beg_irish_name = CAPITAL_M;
+        if ( ( wctx.n_ltr == 0 ) && ( Let == 'M' ) )    // first letter
+          wctx.fl_beg_irish_name = CAPITAL_M;
         else
-          fl_beg_irish_name = NO_IRISH_NAME;
+          wctx.fl_beg_irish_name = NO_IRISH_NAME;
         break;
     }
 }
@@ -1176,7 +1176,7 @@ int16_t return_code, nv;
 
   return_code = NO_ACTION;
 
-  if (n_ltr == 1 )
+  if (wctx.n_ltr == 1 )
   //** single letter case: **
   {
     nv = get_nvers(C, 'O');
@@ -1208,7 +1208,7 @@ int16_t return_code, nv;
     }
   }
 
-  if ((n_ltr == 2) && (word_flag & AFTERAPOSTROPHE))
+  if ((wctx.n_ltr == 2) && (wctx.word_flag & AFTERAPOSTROPHE))
   /***  'll case ***/
   {
     if (apostr_ll(C))
@@ -1311,7 +1311,7 @@ int16_t i, nvI, nvl, nvs;
 
   return_code = NO_ACTION;
 
-  if (n_ltr == 1 && (C->next->flg&c_f_punct) &&
+  if (wctx.n_ltr == 1 && (C->next->flg&c_f_punct) &&
                 (C->next->vers[0].let== APOSTROPH ) )
   /**** shorted article case: *****/
   {
@@ -1342,9 +1342,9 @@ int16_t i, nvI, nvl, nvs;
         goto FCP_Ret;
     }
   }
-  if ( ( (n_ltr == 2) || (n_ltr == 3) ) &&
-       ( ( word_flag & AFTERDOTCOM ) ||
-         ( word_flag & AFTERDOT ) ||
+  if ( ( (wctx.n_ltr == 2) || (wctx.n_ltr == 3) ) &&
+       ( ( wctx.word_flag & AFTERDOTCOM ) ||
+         ( wctx.word_flag & AFTERDOT ) ||
          ( C->prev->flg & c_f_fict ) ) )
       /*** "Il" or "Ils" case ***/
   {
@@ -1358,7 +1358,7 @@ int16_t i, nvI, nvl, nvs;
         goto    FCP_Ret;
     if ( C->nextl->vers[ nvl ].prob < ADM_PROB )
         goto    FCP_Ret;
-    if ( n_ltr == 2 )
+    if ( wctx.n_ltr == 2 )
         goto FCP_Il_case;
     nvs = get_nvers( C->nextl->nextl, 's' );
     if ( nvs < 0 )
@@ -1386,7 +1386,7 @@ int16_t  nv_c, nv_h, nv_b;
 
     return_code = NO_ACTION;
 
-    if ( ( n_ltr == 1 ) && ( C->vers[0].let == ss_deaf_sound ) )
+    if ( ( wctx.n_ltr == 1 ) && ( C->vers[0].let == ss_deaf_sound ) )
     {
         C->vers[0].prob = MAX( MIN_PROB, C->vers[0].prob - GER_DOUBLE_S_MONUS );
         sort_vers( C );
@@ -1394,7 +1394,7 @@ int16_t  nv_c, nv_h, nv_b;
         goto    GCP_Ret;
     }
 
-    if ( n_ltr > 1 )
+    if ( wctx.n_ltr > 1 )
     {
         if ( C->vers[0].let == ss_deaf_sound )
         {
@@ -1402,7 +1402,7 @@ int16_t  nv_c, nv_h, nv_b;
                 MAX( MIN_PROB, C->vers[0].prob - GER_DOUBLE_S_MONUS );
             sort_vers( C );
         }
-        for ( i = 0, wc = C; i < n_ltr - 1; wc = wc->nextl, i++ )
+        for ( i = 0, wc = C; i < wctx.n_ltr - 1; wc = wc->nextl, i++ )
         {
             nv_c = get_nvers( wc, 'c' );
             if ( nv_c < 0 ) continue;
@@ -1431,16 +1431,16 @@ int16_t swedish_context_process     ( cell* C )
 {
 int16_t return_code;
 
-    swed_lju_flag = FALSE;
+    wctx.swed_lju_flag = FALSE;
     return_code = NO_ACTION;
-    if (n_ltr == 1 && !(C->next->flg&c_f_punct && C->next->vers[0].let=='.'))
+    if (wctx.n_ltr == 1 && !(C->next->flg&c_f_punct && C->next->vers[0].let=='.'))
     /** single letter case: **/
     {
       LiliI(C);
       return_code = CONTINUE_ACTION;
       goto SwCP_Ret;
     }
-    if ( n_ltr > 2 )        // Process 'lju' at start of word
+    if ( wctx.n_ltr > 2 )        // Process 'lju' at start of word
     {
       int16_t nv_l, nv_j, nv_u;
 
@@ -1462,7 +1462,7 @@ int16_t return_code;
       sort_vers( C->nextl );
       cell_bonus( C->nextl->nextl, &(C->nextl->nextl->vers[nv_u]), SWED_LJU_BONUS );
       sort_vers( C->nextl->nextl );
-      swed_lju_flag = TRUE;
+      wctx.swed_lju_flag = TRUE;
     }
 SwCP_Ret:
     return return_code;
@@ -1473,7 +1473,7 @@ int16_t spanish_context_process     ( cell* C )
 int16_t return_code;
 
     return_code = NO_ACTION;
-    if ( n_ltr > 2 )
+    if ( wctx.n_ltr > 2 )
     {
       if ( apostr_ll( C ) )
         goto SpCP_Ret;
@@ -1524,44 +1524,44 @@ void test_roma_num_sym( cell *C )
     {
         case    'X':
             if ( ( C->nvers == 1 ) || (C->vers[1].let == 'x' ) )
-                roman_sym_num ++;
+                wctx.roman_sym_num ++;
             break;
         case    'x':
             if ( (C->nvers > 1) && (C->vers[1].let == 'X' ) )
                //  ( C->vers[0].prob - C->vers[1].prob  < REFUSE_BOUND ) )
-                roman_sym_num ++;
+                wctx.roman_sym_num ++;
             break;
         case    'V':
             if ( ( C->nvers == 1 ) || (C->vers[1].let == 'v' ) )
-                roman_sym_num ++;
+                wctx.roman_sym_num ++;
             break;
         case    'v':
             if ( (C->nvers > 1) && (C->vers[1].let == 'V' ) &&
                  ( C->vers[0].prob - C->vers[1].prob  < REFUSE_BOUND ) )
-                roman_sym_num ++;
+                wctx.roman_sym_num ++;
             break;
         case    'L':
             if ( ( C->nvers == 1 ) ||
                  ( C->vers[0].prob - C->vers[1].prob  > REFUSE_BOUND/2 ) )
-                roman_sym_num ++;
+                wctx.roman_sym_num ++;
             break;
         case    'I':
             if ( ( C->nvers == 1 ) || (C->vers[1].let == 'l') )
-                roman_sym_num ++;
+                wctx.roman_sym_num ++;
             break;
         case    'l':
             if ( ( C->nvers > 1 ) && (C->vers[1].let == 'I') &&
                  ( C->vers[0].prob - C->vers[1].prob  < REFUSE_BOUND ) )
-                roman_sym_num ++;
+                wctx.roman_sym_num ++;
             break;
         case    'C':
             if ( ( C->nvers == 1 ) || (C->vers[1].let == 'c' ) )
-                roman_sym_num ++;
+                wctx.roman_sym_num ++;
             break;
         case    'c':
             if ( (C->nvers > 1) && (C->vers[1].let == 'C' )  &&
                  ( C->vers[0].prob - C->vers[1].prob  < REFUSE_BOUND ) )
-                roman_sym_num ++;
+                wctx.roman_sym_num ++;
             break;
         default:
             break;

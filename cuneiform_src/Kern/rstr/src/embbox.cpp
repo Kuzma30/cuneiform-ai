@@ -101,7 +101,6 @@ static indBOX *wiptr, *indp;
 static uchar curlet;
 
 static char forbidBOX[]={"&#@!-."};
-const char *db_m1[]={"3x3 tab","3x7 tbl", "5x11 t","7x13 march","16x16 cell"};
 
 static puchar full_list[512];
 static puchar omni_full_list[512];

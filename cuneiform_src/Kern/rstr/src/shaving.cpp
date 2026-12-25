@@ -645,26 +645,26 @@ static int16_t  account_neighbors (int16_t x, int16_t y)
 	counter += IS_PIXEL(x+path_x[i],y+path_y[i]);
 *******************************************************/
 
-    wmod8 = (SHAVE_CELL->w+7)>>3;
+    wmod8 = (shave_st.SHAVE_CELL->w+7)>>3;
     for (i = 0; i < PATH_LEN; i++)
     {
         Xwrk=(x+path_x[i]);
 		Ywrk=(y+path_y[i]);
 		if (
 			  Xwrk >= 0 &&
-			  Xwrk < SHAVE_CELL->w &&
+			  Xwrk < shave_st.SHAVE_CELL->w &&
 			  Ywrk >= 0 &&
-			  Ywrk < SHAVE_CELL->h
+			  Ywrk < shave_st.SHAVE_CELL->h
 		   )
 
 	       counter +=
         	 (
-			  ((*(SHAVE_RASTER + Ywrk * wmod8 + Xwrk /8)
+			  ((*(shave_st.SHAVE_RASTER + Ywrk * wmod8 + Xwrk /8)
 			    & (0x80 >> (Xwrk % 8))) != 0 )
 
 			 ||
 
-			  ((*(SHAVE_FLAGS + Ywrk * wmod8 + Xwrk /8)
+			  ((*(shave_st.SHAVE_FLAGS + Ywrk * wmod8 + Xwrk /8)
 			    & (0x80 >> (Xwrk % 8))) != 0 )
 			 );
 	 }

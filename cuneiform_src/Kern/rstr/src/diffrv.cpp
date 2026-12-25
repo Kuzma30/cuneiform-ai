@@ -67,6 +67,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "linutil.h"
 #include "tuner.h"
 #include "compwork.h"
+#include "diffstate.h"
 extern uchar *EVN_GetSegmentPool (void);
 #include "tm.h"  //NB 4.4.95
 #include "diffrb.h"
@@ -170,8 +171,6 @@ static uint16_t check_bb(void);
 
 extern uchar db_pass      ;    // snap-pass indicator
 
-extern uchar broken_flag  ;    // broken raster discrim safety
-extern uchar broken_ii    ;    // two sticks flag for rus discr
 
 /*extern*/ static uchar *segment_pool;
 
@@ -194,10 +193,9 @@ static s_glue glc;
 //AK!
 static int16_t l_abris[80],r_abris[80];
 
-static int16_t top_dnri_hook; int16_t dnri_hook;// bootom right hook samll russian italic letters III,II
+static int16_t top_dnri_hook;// bootom right hook samll russian italic letters III,II
 static int16_t upri_hook, bot_upri_hook;
-static int16_t bot_uple_hook; int16_t uple_hook;
-int16_t up_jack;
+static int16_t bot_uple_hook;
 /*
  number of foots < 16 +
  iclineness :
@@ -275,9 +273,9 @@ snvers=c->nvers;
     return;
 
  if( (gl != NULL && gl->ncell > 1) )
-    broken_flag = 1;
+    diff_st.broken_flag = 1;
   else
-    broken_flag = 0;
+    diff_st.broken_flag = 0;
  memset(&glc,0,sizeof(glc));
  if( gl )
    glc = *gl;
@@ -290,10 +288,10 @@ snvers=c->nvers;
 
  // init zone
  multicell_hist(c,gl,hist_n, hist_d);
- dnri_hook = check_dnri_hook( &glc, c );
+ diff_st.dnri_hook = check_dnri_hook( &glc, c );
  upri_hook = check_upri_hook_cell( c );
- uple_hook = check_uple_hook_cell( c );
- up_jack   = RE_rus_Ge(hist_n, hist_d, (int16_t)(c->h<30?4:6),c->w);
+ diff_st.uple_hook = check_uple_hook_cell( c );
+ diff_st.up_jack   = RE_rus_Ge(hist_n, hist_d, (int16_t)(c->h<30?4:6),c->w);
 
  init_diskrim(_rst.raster,_rst.h,_rst.w);
  _init_();
@@ -333,7 +331,7 @@ snvers=c->nvers;
    {
     if( v0->prob>maxprob )
        maxprob=v0->prob; /* Oleg : 30-05-1994 */
-    if( v0->let == r_cu_m && (!broken_flag || !inc) )
+    if( v0->let == r_cu_m && (!diff_st.broken_flag || !inc) )
       { // Analize m
        cell C=*c;
        uchar p=v0->prob;
@@ -350,7 +348,7 @@ snvers=c->nvers;
    }
  if( !c->broken_II  )
    {
-    if( !broken_ii && broken_flag ) // Oleg : 1-07-1994 : set signum two sticks
+    if( !diff_st.broken_ii && diff_st.broken_flag ) // Oleg : 1-07-1994 : set signum two sticks
       {
        int16_t num;
        for(num=0,i=0;i < gl->ncell ;i++)
@@ -362,10 +360,10 @@ snvers=c->nvers;
                  gl->celist[i]->stick_inc!=0 ) // rotate
              num++; // count big comp
        if( num==2 )
-         broken_ii=1;
+         diff_st.broken_ii=1;
       }
 
-    if( broken_ii && c )
+    if( diff_st.broken_ii && c )
       c->broken_II=1;
    }
 
@@ -428,7 +426,7 @@ snvers=c->nvers;
         case  (uchar)'ƒ':
         case  (uchar)'â':
         case  (uchar)'’':
-            if(cc && !broken_flag)
+            if(cc && !diff_st.broken_flag)
                 d_cun += check_tg( cc, v0->let,_rst.raster,_rst.w,_rst.h);
             if( cc && dust_near_rusG(cc) )
                 d += 80;
@@ -463,7 +461,7 @@ snvers=c->nvers;
         case  (uchar)'':
             if(cc)
 	            d_cun += check_pl( cc,c, v0->let,&_rst);
-	        if( broken_flag && glc.ncell==2 &&
+	        if( diff_st.broken_flag && glc.ncell==2 &&
 		        dust_in_glue(cc,&glc,33,33,66,66) )
     	     d_cun += 80;
              break;
@@ -496,7 +494,7 @@ snvers=c->nvers;
             break;
         case  (uchar)'›':
         case  (uchar)'ë':
-            if(cc && !broken_flag)
+            if(cc && !diff_st.broken_flag)
 	            d_cun = check_iee( cc,v0->let );
             break;
         case  (uchar)'å':
@@ -510,7 +508,7 @@ snvers=c->nvers;
         case  (uchar)'ª':
             d_cun += check_xk(_rst.h,v0->let);
             if( inc && !(corners[0]==128 && corners[2]==128) )
-                if( dnri_hook && !upri_hook )
+                if( diff_st.dnri_hook && !upri_hook )
                     d_cun+=40;
             break;
         case  (uchar)'ì':
@@ -642,7 +640,7 @@ if( v0->let=='|'                ||
  c->vers[c->nvers].prob= 0;
  if (dens)
     s+=sprintf(s," dens:%d",dens);
- broken_ii=0;   /* Oleg : 24-05-1994 : clear two sticks flag    */
+ diff_st.broken_ii=0;   /* Oleg : 24-05-1994 : clear two sticks flag    */
 if( comp_versions(c->vers,save,c->nvers,snvers) )
      {
      c->recsource |= c_rs_deskr;
@@ -1651,7 +1649,7 @@ if( nstick == 1)
 Bool suspect_italic_nn(void)
 {
 if(  nstick>3 )                  return TRUE;
-if(  nstick==1 && !broken_flag ) return TRUE;
+if(  nstick==1 && !diff_st.broken_flag ) return TRUE;
 if(  nstick==3 && stick[0].incl+stick[1].incl+stick[2].incl<=200 )
  return TRUE;
 if( nstick == 2)
@@ -1663,7 +1661,7 @@ if( nstick == 2)
 Bool suspect_italic_ii(void)
 {
 if( nstick>3 )                  return TRUE;
-if( nstick==1 && !broken_flag ) return TRUE;
+if( nstick==1 && !diff_st.broken_flag ) return TRUE;
 if( nstick == 3)
  if( stick[0].incl==0 && stick[2].incl==0 ||
      stick[1].incl==0 && stick[2].incl==0 ||
@@ -1864,7 +1862,7 @@ if( nstick==2 || nstick_broken==2)
 	   break;
   case  (uchar)'¯'     :
   case  (uchar)''     :
-	  if(suspect_italic_nn()&&!dnri_hook)
+	  if(suspect_italic_nn()&&!diff_st.dnri_hook)
 	    {
 		 pen += old_diskr;
 		 break;
@@ -1910,7 +1908,7 @@ uint16_t check_III_bend(cell *c,int16_t dest_foot[])
 {
 uint16_t pen=0;
 int16_t w=c->w,h=c->h,i,j,hh=c->h>>1,num;
-if( broken_flag )
+if( diff_st.broken_flag )
 	return 0;
    stick_online(c);
    if( nstick != 3 && nstick!=4 ) return 80;
@@ -1953,7 +1951,7 @@ int16_t h=dy-dy*3/8,s2,ss,d;
 uint16_t pen=0;
 
 stick_online(c);
-if( nstick != 3 && !broken_flag) return 60;
+if( nstick != 3 && !diff_st.broken_flag) return 60;
 
 for(i=0;i < nstick;i++)
     if( stick[i].l*4 <= c->h*3 ) pen += 40;
@@ -2100,7 +2098,7 @@ if( dest_foot>8 )
 
 
 lim = foot_wid*2+dest_foot;
-if( broken_flag ) lim--;
+if( diff_st.broken_flag ) lim--;
 
 for(i=0;i<3;i++,beg++)
         if( hist_d[beg]<lim )
@@ -2290,7 +2288,7 @@ switch( let )
 		{
 		if( n_3==0 && n_long==0 )
 			pen += 160;
-		if( stair<6 && dnri_hook )
+		if( stair<6 && diff_st.dnri_hook )
 			{
 			if( up_n_signum   && dest_foot-dop>2 )
 				pen += 80;
@@ -2299,7 +2297,7 @@ switch( let )
 			if( down_n_signum && up_n_signum )
 				pen += 80;
 			}
-		if( stair<4 && dnri_hook )
+		if( stair<4 && diff_st.dnri_hook )
 			{
 			if( up_n_signum   && dest_foot-dop>1 )
 				pen += 80;
@@ -2322,7 +2320,7 @@ switch( let )
 			pen += 60;
 		break;
   case (uchar)'ª' : case (uchar)'Š' :
-    if( !(stick[0].incl!=stick[1].incl&&uple_hook&&dnri_hook) )
+    if( !(stick[0].incl!=stick[1].incl&&diff_st.uple_hook&&diff_st.dnri_hook) )
     if( nstick==2 && stick[1].incl || nstick_broken==2   )
       {
       if( up_n_signum   && dest_foot-dop>=2 )
@@ -2345,8 +2343,8 @@ int16_t i,lim,beg=h>>2,end=h-beg,n_3;
 
 if( nstick==1 )
 	return 0;
-if( uple_hook ) beg = bot_uple_hook;
-if( dnri_hook ) end = top_dnri_hook;
+if( diff_st.uple_hook ) beg = bot_uple_hook;
+if( diff_st.dnri_hook ) end = top_dnri_hook;
 lim = h>18 ? 5 :4;
 
 for(n_3=0,i=beg;i<end;i++)
@@ -2365,7 +2363,7 @@ uint16_t check_inc_foots(cell * c,int16_t nums)
 int16_t i,dis=0;
 
       stick_online(c);
-      if( nstick != nums && !broken_flag ) return 40;
+      if( nstick != nums && !diff_st.broken_flag ) return 40;
    for(i=0;i < nstick;i++)
     if( stick[i].l*4 >= c->h*3 && stick[i].incl  < 200 ) dis += 40;
   return dis;
@@ -2660,7 +2658,7 @@ interval *in;
  if( let == (uchar)' ' && gaps == 1 && c->recsource & c_rs_ev )
         goto ret; // I trust events
     if(!abris_online){  calc_abris((puchar)segm,h); abris_online=TRUE;  }
-if(!broken_flag){
+if(!diff_st.broken_flag){
 if(c && let != (uchar)' ' && check_bend_up(c)){ pen_v+=80; pen_z+=80;pen_ie+=80; }
 if(c && let != (uchar)' ' && check_bend_dn(c))
  { pen_v+=80; pen_z+=80; pen_ie+=80; }
@@ -2787,7 +2785,7 @@ int16_t i,cs=0;
   for(i=0;i < nstick;i++)
     if( stick[i].l*5 >= c->h*4 )
      cs += valid_inc( stick[i].incl);
-if( broken_flag && cs==0 )
+if( diff_st.broken_flag && cs==0 )
 	cs = broken_sym_italic(&glc, let);
    return (cs > 0);
 }

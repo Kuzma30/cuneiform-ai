@@ -84,10 +84,7 @@
 #include <string.h>
 #include "cttypes.h"
 #include "diskrtab.h"      	// таблицы
-uchar BUFFER[256]; // вертикальная проекция
-uchar LOCAL[50]; // список центров ног
-uchar LOCAL_W[50]; // список ширин   ног
-uchar beg2, end1; // начало 2-ой, конец 1-ой ног
+#include "diffstate.h"
 
 #define bytlen(bits)  ((bits+7)>>3)
 
@@ -258,25 +255,25 @@ int16_t FOOT_A(uchar *RASTER, int16_t Wx, uchar NWIDTH, uchar NLENGTH) {
 	uchar *p, c;
 
 	d = bytlen(NWIDTH);
-	memset(BUFFER, 0, NWIDTH);
+	memset(diff_st.BUFFER, 0, NWIDTH);
 	for (i = 0; i < NLENGTH; i++, RASTER += Wx) {
 		p = RASTER;
 		for (k = j = 0; j < d; j++) {
 			c = *p++;
 
 #ifndef __MAC__
-			*((uint32_t *) &BUFFER[k]) += tab_4bits_to_DWORD[c >> 4];
-			*((uint32_t *) &BUFFER[k + 4]) += tab_4bits_to_DWORD[c & 15];
+			*((uint32_t *) &diff_st.BUFFER[k]) += tab_4bits_to_DWORD[c >> 4];
+			*((uint32_t *) &diff_st.BUFFER[k + 4]) += tab_4bits_to_DWORD[c & 15];
 
 #else
-			BUFFER[k+7] += ((c&0x01)!=0);
-			BUFFER[k+6] += ((c&0x02)!=0);
-			BUFFER[k+5] += ((c&0x04)!=0);
-			BUFFER[k+4] += ((c&0x08)!=0);
-			BUFFER[k+3] += ((c&0x10)!=0);
-			BUFFER[k+2] += ((c&0x20)!=0);
-			BUFFER[k+1] += ((c&0x40)!=0);
-			BUFFER[k ] += ((c&0x80)!=0);
+			diff_st.BUFFER[k+7] += ((c&0x01)!=0);
+			diff_st.BUFFER[k+6] += ((c&0x02)!=0);
+			diff_st.BUFFER[k+5] += ((c&0x04)!=0);
+			diff_st.BUFFER[k+4] += ((c&0x08)!=0);
+			diff_st.BUFFER[k+3] += ((c&0x10)!=0);
+			diff_st.BUFFER[k+2] += ((c&0x20)!=0);
+			diff_st.BUFFER[k+1] += ((c&0x40)!=0);
+			diff_st.BUFFER[k ] += ((c&0x80)!=0);
 #endif
 			k += 8;
 		}
@@ -292,10 +289,10 @@ int16_t FOOT3_2(uchar *RASTER, int16_t Wx, uchar NWIDTH, uchar NLENGTH) {
 	FOOT_A(RASTER, Wx, NWIDTH, (uchar)(NLENGTH / 2)); /* проекция */
 
 	for (i = 0; i < NWIDTH; i++)
-		BUFFER[i] = (BUFFER[i] > 0); /* бинаризация */
+		diff_st.BUFFER[i] = (diff_st.BUFFER[i] > 0); /* бинаризация */
 
 	for (old = du = i = 0; i < NWIDTH; i++) {
-		c = BUFFER[i];
+		c = diff_st.BUFFER[i];
 		if (old ^ c)
 			du++;
 		old = c;
@@ -307,10 +304,10 @@ int16_t FOOT3_2(uchar *RASTER, int16_t Wx, uchar NWIDTH, uchar NLENGTH) {
 	FOOT_A(RASTER + (NLENGTH / 2) * Wx, Wx, NWIDTH, (uchar)(NLENGTH / 2)); /* проекция */
 
 	for (i = 0; i < NWIDTH; i++)
-		BUFFER[i] = (BUFFER[i] > 0); /* бинаризация */
+		diff_st.BUFFER[i] = (diff_st.BUFFER[i] > 0); /* бинаризация */
 
 	for (old = dd = i = 0; i < NWIDTH; i++) {
-		c = BUFFER[i];
+		c = diff_st.BUFFER[i];
 		if (old ^ c)
 			dd++;
 		old = c;
@@ -331,10 +328,10 @@ int16_t FOOT3(uchar *RASTER, int16_t Wx, uchar START, uchar NWIDTH, uchar NLENGT
 	d = NLENGTH;
 	d = (d >> SHIFT); /* 1/4 */
 	for (i = 0; i < NWIDTH; i++)
-		BUFFER[i] = (BUFFER[i] >= d); /* бинаризация */
+		diff_st.BUFFER[i] = (diff_st.BUFFER[i] >= d); /* бинаризация */
 
 	for (old = d = 0, i = START; i < NWIDTH; i++) {
-		c = BUFFER[i];
+		c = diff_st.BUFFER[i];
 		if (old ^ c)
 			d++;
 		old = c;
@@ -351,41 +348,41 @@ int16_t FOOT3(uchar *RASTER, int16_t Wx, uchar START, uchar NWIDTH, uchar NLENGT
 int16_t FOOT(uchar *RASTER, int16_t Wx, uchar NWIDTH, uchar NLENGTH, uchar HARD_FILTER) {
 	int16_t i, old, d, l, k;
 	uchar c, curr, first, second;
-	memset(LOCAL, 0, 50);
-	memset(LOCAL_W, 0, 50);
+	memset(diff_st.LOCAL, 0, 50);
+	memset(diff_st.LOCAL_W, 0, 50);
 	FOOT_A(RASTER, Wx, NWIDTH, NLENGTH); /* проекция */
 
 	d = NLENGTH;
 	d -= (d >> 3); /* 7/8 */
 	for (i = 0; i < NWIDTH; i++)
-		BUFFER[i] = (BUFFER[i] >= d); /* бинаризация */
+		diff_st.BUFFER[i] = (diff_st.BUFFER[i] >= d); /* бинаризация */
 
 	for (old = d = i = 0; i < NWIDTH; i++) {
-		c = BUFFER[i];
+		c = diff_st.BUFFER[i];
 		if (old == 0 && c == 1)
 			d++;
 		old = c;
 	} /* d - число ног */
 
 	if (HARD_FILTER == 0 || d <= 2 && HARD_FILTER != 2) { /* слабый фильтр */
-		first = BUFFER[0];
-		second = BUFFER[1];
+		first = diff_st.BUFFER[0];
+		second = diff_st.BUFFER[1];
 		for (i = 2; i < NWIDTH; i++) {
-			curr = BUFFER[i];
+			curr = diff_st.BUFFER[i];
 			if (first == 1 && second == 0 && curr == 1)
-				BUFFER[i - 1] = 1;
+				diff_st.BUFFER[i - 1] = 1;
 			first = second;
 			second = curr;
 		}
 	} else { /* сильный фильтр */
-		first = BUFFER[0];
-		second = BUFFER[1];
+		first = diff_st.BUFFER[0];
+		second = diff_st.BUFFER[1];
 		for (i = 2; i < NWIDTH; i++) {
-			curr = BUFFER[i];
+			curr = diff_st.BUFFER[i];
 			if (first == 1 && second == 0 && curr == 1)
-				BUFFER[i - 1] = 1;
+				diff_st.BUFFER[i - 1] = 1;
 			if (first == 0 && second == 1 && curr == 0)
-				BUFFER[i - 1] = 0;
+				diff_st.BUFFER[i - 1] = 0;
 			first = second;
 			second = curr;
 		}
@@ -393,32 +390,32 @@ int16_t FOOT(uchar *RASTER, int16_t Wx, uchar NWIDTH, uchar NLENGTH, uchar HARD_
 	/* отфильтровали */
 
 	for (old = k = l = i = 0; i < NWIDTH; i++) {
-		c = BUFFER[i];
+		c = diff_st.BUFFER[i];
 		if (old ^ c) {
 			if (c)
 				l = i; /* черная  : начало ноги */
 			else
-				LOCAL_W[k++] = i - l; /* белая : ширина ноги 	 */
+				diff_st.LOCAL_W[k++] = i - l; /* белая : ширина ноги 	 */
 		}
 		old = c;
 	}
 	if (old)
-		LOCAL_W[k++] = i - l; /* последняя точка черная : ширина ноги */
+		diff_st.LOCAL_W[k++] = i - l; /* последняя точка черная : ширина ноги */
 
 	for (old = d = l = k = i = 0; i < NWIDTH; i++) {
-		c = BUFFER[i];
+		c = diff_st.BUFFER[i];
 		if (old ^ c) {
 			d++;
 			if (d % 2)
 				l = i; /* начало ноги 	*/
 			else {
-				LOCAL[k++] = (l + i) >> 1; /* конец ноги 	*/
+				diff_st.LOCAL[k++] = (l + i) >> 1; /* конец ноги 	*/
 			}
 		}
 		old = c;
 	}
 	if (old) {
-		LOCAL[k++] = (l + i) >> 1; /* конец последней ноги */
+		diff_st.LOCAL[k++] = (l + i) >> 1; /* конец последней ноги */
 		d++;
 	}
 	d >>= 1; /* d - число скачков */
@@ -428,13 +425,13 @@ int16_t FOOT(uchar *RASTER, int16_t Wx, uchar NWIDTH, uchar NLENGTH, uchar HARD_
 
 	/* 2 ноги */
 	for (i = 1; i < NWIDTH; i++)
-		if (BUFFER[i] == 0 && BUFFER[i - 1] == 1)
+		if (diff_st.BUFFER[i] == 0 && diff_st.BUFFER[i - 1] == 1)
 			break;
-	end1 = (uchar) i; /* конец 1-ой ноги */
+	diff_st.end1 = (uchar) i; /* конец 1-ой ноги */
 	for (i = NWIDTH - 2; i >= 0; i--)
-		if (BUFFER[i] == 0 && BUFFER[i + 1] == 1)
+		if (diff_st.BUFFER[i] == 0 && diff_st.BUFFER[i + 1] == 1)
 			break;
-	beg2 = (uchar) i; /* начало 2-ой ноги */
+	diff_st.beg2 = (uchar) i; /* начало 2-ой ноги */
 
 	return (2);
 }

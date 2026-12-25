@@ -157,6 +157,9 @@ def is_declarator(b, pos):
     """True when the name at pos is declared here: 'T x', or 'T *x' / 'T &x'
     with T a known type (a product or a bit-and looks the same otherwise)."""
     before = b[max(0, pos - 120):pos]
+    line = before[before.rfind('\n') + 1:]
+    if re.match(r'\s*#\s*define\s+\w+(\([^)]*\))?\s*$', line):
+        return False    # first token of a macro body, not 'T x'
     m = re.search(r'([A-Za-z_]\w*)(\s*[*&]+\s*|\s+)$', before)
     if not m or m.group(1) in NOT_TYPES:
         return False

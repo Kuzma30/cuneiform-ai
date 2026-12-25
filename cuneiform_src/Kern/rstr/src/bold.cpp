@@ -64,10 +64,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "struct.h"
 #include "cuthdr.h"
 #include "func.h"
+#include "shaving.h"
 
-cell *SHAVE_CELL;
-char *SHAVE_RASTER;
-char *SHAVE_FLAGS;
+ShaveState shave_st;
 static int16_t SHAVE_HEIGHT;
 static int16_t SHAVE_WIDTH ;
 
@@ -86,12 +85,12 @@ Bool boldshave(cell *C,int16_t method)
  // memcpy (&c,C,sizeof(c));
  memcpy (sv,&C->nvers,sizeof(C->nvers)+sizeof(C->vers));
  svf = (uchar)C->flg;
- SHAVE_CELL=C;
- SHAVE_RASTER=(char*)(save_raster(C));
- SHAVE_FLAGS=(char*)(t_raster());
- memset(SHAVE_FLAGS,0,1024);
+ shave_st.SHAVE_CELL=C;
+ shave_st.SHAVE_RASTER=(uchar*)(save_raster(C));
+ shave_st.SHAVE_FLAGS=(uchar*)(t_raster());
+ memset(shave_st.SHAVE_FLAGS,0,1024);
  shaving(method);
- mn=c_locomp((puchar)(SHAVE_RASTER),(int16_t)((C->w+7)/8),C->h,C->r_row,C->r_col);
+ mn=c_locomp((puchar)(shave_st.SHAVE_RASTER),(int16_t)((C->w+7)/8),C->h,C->r_row,C->r_col);
  if (!mn) return 0;
  D=C->prev;
  bd=C->bdiff; df = C->difflg & 0xf0;
@@ -125,7 +124,7 @@ static void clear_pixel(int16_t H,int16_t BW,int16_t row,int16_t col,int16_t dir
 {
 rotate_coords(&row,&col,direct,H);
 
-SHAVE_RASTER[ BW*row + (col>>3)] &= ~mask[ col&7 ];
+shave_st.SHAVE_RASTER[ BW*row + (col>>3)] &= ~mask[ col&7 ];
 return;
 }
 
@@ -136,7 +135,7 @@ static void set_pixel(int16_t H,int16_t BW,int16_t row,int16_t col,int16_t direc
 {
 rotate_coords(&row,&col,direct,H);
 
-SHAVE_RASTER[ BW*row + (col>>3)] |= mask[ col&7 ];
+shave_st.SHAVE_RASTER[ BW*row + (col>>3)] |= mask[ col&7 ];
 return;
 }
 
@@ -150,7 +149,7 @@ rotate_coords(&row,&col,direct,H);
 
 if( row<0 || row>=SHAVE_HEIGHT )  return 0;
 if( col<0 || col>=SHAVE_WIDTH  )  return 0;
-return( (SHAVE_RASTER[ BW*row + (col>>3)] & mask[ col&7 ])!=0);
+return( (shave_st.SHAVE_RASTER[ BW*row + (col>>3)] & mask[ col&7 ])!=0);
 }
 
 static int16_t enable_shl(int16_t ch,int16_t cw,int16_t row,int16_t col)
@@ -368,7 +367,7 @@ Bool pimpleshave(cell *C, int16_t shave, int16_t incline)
  svf = (uchar)C->flg;
  // BEFORE SHAVE
 
- SHAVE_RASTER=(char*)(save_raster(C));
+ shave_st.SHAVE_RASTER=(uchar*)(save_raster(C));
  SHAVE_HEIGHT=C->h;
  SHAVE_WIDTH =C->w;
  if( incline )
@@ -377,16 +376,16 @@ bd=C->bdiff; df = C->difflg & 0xf0;
 if( shave )
  {
  pimples_deleting(C,1); // modify SHAVE_RASTER
- mn=c_locomp((puchar)(SHAVE_RASTER),(int16_t)((C->w+7)/8),C->h,C->r_row,C->r_col);
+ mn=c_locomp((puchar)(shave_st.SHAVE_RASTER),(int16_t)((C->w+7)/8),C->h,C->r_row,C->r_col);
  if (!mn) return 0;
 
  WW=create_cell(mn,C,(char)bd, df);
  // FIRST SHAVING
 
- SHAVE_RASTER=(char*)(save_raster(WW));
+ shave_st.SHAVE_RASTER=(uchar*)(save_raster(WW));
  SHAVE_HEIGHT=WW->h;
  SHAVE_WIDTH =WW->w;
- c_rastror((puchar)(SHAVE_RASTER),t_raster(),WW->w,WW->h);
+ c_rastror((puchar)(shave_st.SHAVE_RASTER),t_raster(),WW->w,WW->h);
 			      // turn s_raster for 90 degrees clockwise
 
  if (WW->h%8 == 0)
@@ -401,7 +400,7 @@ if( shave )
  CC=create_cell(mn,WW,(char)bd, df);
  pimples_deleting(CC,0); // modify SHAVE_RASTER
  del_cell(CC);
- mn=c_locomp((puchar)(SHAVE_RASTER),(int16_t)((WW->w+7)/8),WW->h,WW->r_row,WW->r_col);
+ mn=c_locomp((puchar)(shave_st.SHAVE_RASTER),(int16_t)((WW->w+7)/8),WW->h,WW->r_row,WW->r_col);
  del_cell(WW);
  if (!mn) return 0;
  WW=create_cell(mn,C,(char)bd, df);
@@ -411,7 +410,7 @@ if( shave )
  }
  else
   { // without SHAVING : correct rotate defectes only
-  mn=c_locomp((puchar)(SHAVE_RASTER),(int16_t)((C->w+7)/8),C->h,C->r_row,C->r_col);
+  mn=c_locomp((puchar)(shave_st.SHAVE_RASTER),(int16_t)((C->w+7)/8),C->h,C->r_row,C->r_col);
   if (!mn)
     return 0;
   WW=create_cell(mn,C,(char)bd, df);

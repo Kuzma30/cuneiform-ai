@@ -55,17 +55,23 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 
-extern cell *SHAVE_CELL;
-extern unsigned char *SHAVE_RASTER;
-extern unsigned char *SHAVE_FLAGS;
+// The cell bold.cpp is shaving, its raster and the flag raster;
+// defined in bold.cpp.
+struct ShaveState
+{
+    cell *SHAVE_CELL = NULL;
+    unsigned char *SHAVE_RASTER = NULL;
+    unsigned char *SHAVE_FLAGS = NULL;
+};
+extern ShaveState shave_st;
 
 #define USE_HALL_ALGORITHM
 
-#define WIDTH  SHAVE_CELL->w
-#define HEIGHT SHAVE_CELL->h
+#define WIDTH  shave_st.SHAVE_CELL->w
+#define HEIGHT shave_st.SHAVE_CELL->h
 
-#define R(x,y)	(SHAVE_RASTER + y * ((SHAVE_CELL->w+7)/8) + x/8)
-#define F(x,y)	(SHAVE_FLAGS  + y * ((SHAVE_CELL->w+7)/8) + x/8)
+#define R(x,y)	(shave_st.SHAVE_RASTER + y * ((shave_st.SHAVE_CELL->w+7)/8) + x/8)
+#define F(x,y)	(shave_st.SHAVE_FLAGS  + y * ((shave_st.SHAVE_CELL->w+7)/8) + x/8)
 
 #define IS_PIXEL(x,y)  	((x) >= 0 && (x) < WIDTH &&  \
 			 (y) >= 0 && (y) < HEIGHT && \

@@ -76,6 +76,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "tuner.h"
 
 #include "compat_defs.h"
+#include "diffstate.h"
 
 static char txg6[]={"n,a,m,e,l"};
 // bad letters are allowed to eat good letters:
@@ -497,7 +498,6 @@ int16_t glue_to_o (uchar c2, uchar c3, cell *BC, cell *EC)
   return 0;
 }
 
-uchar broken_ii; // broken '¯','­','¨'
 
 static void glue_let_bad()
  {
@@ -532,7 +532,7 @@ passfb:
     continue; // Oleg : 06/10/97 17:51 : can't glued fictive images
   fgd=0;  		               // no dust inside
   rus_iee = 0;                          // flag to promote 'ë'
-  broken_ii = 0;                        // two sticks flag
+  diff_st.broken_ii = 0;                        // two sticks flag
    if (!tsimple(BC)) continue;          // not simple ( "glued" earlier)
    if (!tsimple(EC)) continue;          // not simple ( "glued" earlier)
    if(BC->cg_flag & c_cg_noglue ||
@@ -716,7 +716,7 @@ trygl:
 	 )
 	   ndist += BC->h/10 + 1;
    else if(BC->stick_inc && EC->stick_inc )
-   {  ndist += BC->h/6; broken_ii=1; ltoi=NULL;}
+   {  ndist += BC->h/6; diff_st.broken_ii=1; ltoi=NULL;}
   }      // end if lang RUSSIAN
   if (dist > ndist)
   {    continue; }
@@ -738,7 +738,7 @@ trygl:
   mn=glue(S,2);        // allow distant glue at top and bottom
   if (mn == NULL) {  continue; }
 
-  if (mn->mnnext || broken_ii)   // glued
+  if (mn->mnnext || diff_st.broken_ii)   // glued
    {
    flgBOX=1;                            // try to recognize by BOX
 				       //     compound component
