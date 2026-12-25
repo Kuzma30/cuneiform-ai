@@ -75,10 +75,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   #include "status.h"
 #include "minmax.h"
 #include "stickstate.h"
-extern uchar multy_language;
 
 extern int16_t pitchsize ;
-extern uchar fax1x2;	// MK NEW 05.01.1993
 /*......................................................................*/
 #ifdef	MKPRINT_ENABLE				// MK OTLADKA Variables
 extern uint16_t	mkm1, mkm2;
@@ -431,7 +429,7 @@ else if (t<wid && !l->up_serif && !r->up_serif &&	// 28.07.1993
 DIS_DIFFERENT_SERIFS(l,r,0,4,wid,tab_J[3]);				// *6
 
 DIS_CENTER_FLAGS(l,r,1,wid,inc,tab_J[4],tab_J[5]);		// *40/6
-if( language==PUMA_LANG_RUSSIAN && langSer )
+if( language==PUMA_LANG_RUSSIAN && status_st.langSer )
   {
   int16_t dis0=dis;
   DIS_CENTER_FLAGS(l,r,2,wid,inc,tab_J[4],tab_J[5]);    // *40/6
@@ -544,7 +542,7 @@ int16_t	porog;
 	      (s->height>20) +
 	      (s->height>27) +
 //////	      (wid>10)*4 +	// stdj1/44(45) "TAJ MAHAL" 'T'=>'Y' DEL.27.07.1993
-	      (fax1x2<<1)) )
+	      (status_st.fax1x2<<1)) )
 		dis += tab_T[9];				// 100
   else if( s->height>25 && MAX(r->mount[0],r->mount[1])<3 && tl>6 )
     dis += tab_T[9];        // 04.08.1995: ASSIMETR !!! similar 1
@@ -1063,7 +1061,7 @@ if( t<2 )
 if( u<signums->height/4 )
 	dis += 60;	/* similar 'I'  or left part broken '▐' */
 
-if( language==PUMA_LANG_RUSSIAN && multy_language )
+if( language==PUMA_LANG_RUSSIAN && status_st.multy_language )
   {
   if( r->mount[1]==0 && r->mount[2]>2 )
     dis += 30;

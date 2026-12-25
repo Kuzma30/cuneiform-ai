@@ -70,13 +70,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "bal.h"
 #include "pagestate.h"
+#include "status.h"
 
-extern uchar fax1x2;
 extern uchar language;
-extern uchar multy_language;
 
-extern uchar  spec_camera;
-extern uchar  no_linpen;
 extern uchar  db_pass;
 
 extern uchar *letters_pidx_table;  // 512
@@ -159,7 +156,7 @@ make:
 
 retps:
  lbs.Psf = lbs.Ps;
- if (fax1x2) lbs.Psf += 3;  // AL 940329 was +2 TWICE ??!!
+ if (status_st.fax1x2) lbs.Psf += 3;  // AL 940329 was +2 TWICE ??!!
 
  return lbs.Ps;
 }
@@ -250,7 +247,7 @@ Bool is_liga_ffl(uchar c)
 
 int16_t is_russian(uchar ch)
 {
-if( language==PUMA_LANG_RUSSIAN || language==PUMA_LANG_ENGLISH && multy_language )
+if( language==PUMA_LANG_RUSSIAN || language==PUMA_LANG_ENGLISH && status_st.multy_language )
 switch(fEdCode){
   case ED_ASCII: // for ASCII
    if((ch >=(uchar)' ' && ch <=(uchar)'¯') ||
@@ -716,12 +713,12 @@ int16_t if_dust(cell *C)
  w1=(C->row - lbs.minrow)-lbs.bbsm-C->bdiff;
  if (w1 >= 0)
   { rb |= 1; goto chks; }
- w1=w1+1+C->h+((fax1x2)?2:0);
+ w1=w1+1+C->h+((status_st.fax1x2)?2:0);
  if (w1 < 0)
   rb |= 2;
 			       // Check height of cell:
 chks:              // height(cell) + 4 >= main_base-small_base
- wh=C->h+((fax1x2)?2:0);
+ wh=C->h+((status_st.fax1x2)?2:0);
  if ((wh <= sMALL_SIZE) || (5*wh < 3*wps))  //NB 3.4.94
   return (rb | 4);
  if (4*wh < 3*wps)
@@ -736,12 +733,12 @@ int16_t rast_is_BOX_solid (CSTR_rast B1,int16_t scale);
 
 	rstrGlob->language = language;
 	rstrGlob->line_number = page_st.line_number;
-	rstrGlob->fax1x2 =fax1x2;
+	rstrGlob->fax1x2 =status_st.fax1x2;
 	rstrGlob->actual_resolution = page_st.actual_resolution;
     rstrGlob->fEdCode   = fEdCode ; // ASCII
     rstrGlob->line_BL   = cur_line.BL;
-    rstrGlob->spec_camera = spec_camera;
-    rstrGlob->no_linpen   = no_linpen;
+    rstrGlob->spec_camera = status_st.spec_camera;
+    rstrGlob->no_linpen   = status_st.no_linpen;
 
     rstrGlob->prop_l_delta  = prop_st.prop_l_delta;
 	rstrGlob->prop_r_delta  = prop_st.prop_r_delta;

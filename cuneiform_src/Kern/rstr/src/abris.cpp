@@ -656,7 +656,7 @@ uchar M_filt()
  uchar flit, i3, fax_corr, mode_linh;
 
  pen=0; flit=0; fax_corr = 0;
- if ( fax1x2 ) fax_corr = 1;
+ if ( status_st.fax1x2 ) fax_corr = 1;
 //AK! add
  if ( fax_corr < 127 && fax_corr >= -1 &&
 	  ab.linh[1+fax_corr] <2)  pen += 40;
@@ -1626,7 +1626,7 @@ int16_t pnl;
  if ( lgap < 0 ) goto DF_around;
  if ( lgap > (ab.fullh-twoint)/3 )  // there is a long chink near right stick
   {
-   if ( fax1x2 )
+   if ( status_st.fax1x2 )
     {
      int16_t j,k;
 	 for ( j=0, k=0, i=MAX(twoint,0); ((i < ab.fullh-2) && k<5 && i < 127); k++,i++ )
@@ -1808,7 +1808,7 @@ int16_t h_filt(cell *c, int16_t prob, s_glue *GL, uchar h_or_b_Let)
  nc = 0; pnl = 0;
  // ALLD 940331 ... fullh = c->h;
  letter = h_or_b_Let, fax_corr = 0;
- if ( fax1x2 ) fax_corr = 2;
+ if ( status_st.fax1x2 ) fax_corr = 2;
 
  if (ab.abriflag==0)  make_abris(GL,c);
  if (ab.abriflag==0)  return prob;

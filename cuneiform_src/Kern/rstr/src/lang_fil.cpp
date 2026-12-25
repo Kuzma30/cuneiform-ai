@@ -70,12 +70,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "tuner.h"
 #include "alphabet.h"
 #include "linestate.h"
+#include "status.h"
 
 extern uchar language;
-extern uchar langUkr;
-extern uchar langBul;
-extern uchar langSer;
-extern uchar multy_language ;
 extern uchar alphabet[];
 //////////////////////////////////////////////////////////////////////////////////////
 //
@@ -103,19 +100,18 @@ static uchar Only_symbols[257]={
 static Bool proplet_tg(uchar let)
 {
 
-	extern uchar NO_Punct;
 
 	if ( language == PUMA_LANG_DIG )
 		return is_digit(let);
 
-	if ( NO_Punct )
+	if ( status_st.NO_Punct )
 		return Only_symbols[let];
     if( cur_line.alphabet==ALPHA_DIGITAL_TRUE )
         return is_digit(let);
 
 	if( language==PUMA_LANG_RUSSIAN )
 	{
-		if( langUkr )
+		if( status_st.langUkr )
 		{
 			if( memchr("љк›лќн",let,6) )
 				return  FALSE;
@@ -127,7 +123,7 @@ static Bool proplet_tg(uchar let)
 				return  FALSE;
 		}
 
-		if( langSer )
+		if( status_st.langSer )
 		{
 			if( memchr("‰©™йљк›лњмќнћоџп",let,16) )
 				return  FALSE;
@@ -142,7 +138,7 @@ static Bool proplet_tg(uchar let)
 		}
 
 		// В Болгарском нет трех русских букв. 05.09.2000 E.P.
-		if (langBul &&
+		if (status_st.langBul &&
 			( let == r_EE_2dot ||
 			  let == r_e_2dot ||
 			  let==155 || let==235 || // Ыы 08.09.2000 E.P.
@@ -153,7 +149,7 @@ static Bool proplet_tg(uchar let)
 	}
 
 	// for INTERSEPTOR need "S"
-	if(language==PUMA_LANG_RUSSIAN && multy_language && (is_english(let)||let=='$'||let==(uchar)'Я'))
+	if(language==PUMA_LANG_RUSSIAN && status_st.multy_language && (is_english(let)||let=='$'||let==(uchar)'Я'))
 		return FALSE;
 	// Oleg : 20-10-1994 : kill english versions for Rus-Eng mode
 	if(language==PUMA_LANG_ENGLISH && (is_russian(let)||let=='|'))

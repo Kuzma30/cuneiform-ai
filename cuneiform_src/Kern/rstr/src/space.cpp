@@ -78,7 +78,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //#define NEW_PROBEL
 
 extern int16_t pitchsize;
-extern uchar fax1x2;
 #define sp_min      897
 #define sp_min1     725
 #define sp_max      392
@@ -128,8 +127,8 @@ void space_size(int16_t h)
  snap_newpass('f');
 /* order();*/
  gap=0;
- H=(h+((fax1x2)?2:0))*256;
- sm=nh=3*h/2+((fax1x2)?5:2);
+ H=(h+((status_st.fax1x2)?2:0))*256;
+ sm=nh=3*h/2+((status_st.fax1x2)?5:2);
 
  if (pitchsize)
 	nh=4*pitchsize/3+2;  // pitchsize - стандартная ширина + пробел между символами
@@ -1259,7 +1258,7 @@ void insert_space(cell *c1,cell *c2,int16_t mode)
  {
  cell *c;
 
-if( p2_active  )
+if( status_st.p2_active  )
     {
     if( (c1->flg_new&CSTR_fn_val2odd) && (c2->flg_new&CSTR_fn_val2odd)||
         (c2->flg_new&CSTR_fn_val2even) && (c1->flg_new&CSTR_fn_val2even) )

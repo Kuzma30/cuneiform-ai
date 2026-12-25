@@ -857,7 +857,7 @@ if(language==PUMA_LANG_RUSSIAN){
         alphabet[liga_qm]=1;
         alphabet[liga_uperc]=1;
         alphabet[liga_lperc]=1;
-        if( multy_language )
+        if( status_st.multy_language )
             {
             strcpy((char*)(decode_ASCII_to_[(uchar)liga_i      ]),   "_i_");
             strcpy((char*)(decode_ASCII_to_[(uchar)liga_j      ]),   "_j_");
@@ -873,7 +873,7 @@ if(language==PUMA_LANG_RUSSIAN){
             strcpy((char*)(decode_ASCII_to_[(uchar)liga_ri     ]),   "ri");
             strcpy((char*)(decode_ASCII_to_[(uchar)liga_ffl    ]),   "ffl");
             }
-if( !langUkr && !langSer && !langBul )	// 31.08.2000 E.P.
+if( !status_st.langUkr && !status_st.langSer && !status_st.langBul )	// 31.08.2000 E.P.
      {
      alphabet[r_EE_2dot]=1;
      alphabet[r_e_2dot]=1;
@@ -902,7 +902,7 @@ if( !langUkr && !langSer && !langBul )	// 31.08.2000 E.P.
      let_lindef3[r_e_2dot]= 0;
      }
 
-  if( langUkr ){
+  if( status_st.langUkr ){
         alphabet[UKR_I ]=1;
         alphabet[UKR_i ]=1;
         alphabet[liga_i]=1;
@@ -997,7 +997,7 @@ if( !langUkr && !langSer && !langBul )	// 31.08.2000 E.P.
      let_lindef3[UKR_G] = 0;
      let_lindef3[UKR_g] = 0;
   }
-  if( langSer ){
+  if( status_st.langSer ){
         alphabet[SERB_HH]=1;
         alphabet[SERB_hh]=1;
         alphabet[SERB_L ]=1;
@@ -1117,7 +1117,7 @@ if( !langUkr && !langSer && !langBul )	// 31.08.2000 E.P.
      let_lindef3['J']=  0;
      let_lindef3['j']=  0;
   }
-  if( langBul ){ // В Болгарском нет трех русских букв. 31.08.2000 E.P.
+  if( status_st.langBul ){ // В Болгарском нет трех русских букв. 31.08.2000 E.P.
 	  // Ы=155, ы=235, Э= 157, э=237
 		// BULGAR
 		alphabet[r_EE_2dot]=0;		alphabet[r_e_2dot]=0;

@@ -1006,7 +1006,7 @@ int16_t reco2_cell(cell *c)
 {
  c->reasno=0;
  second_recog(c);
- if ((db_pidx_crit) && c->nvers)
+ if ((status_st.db_pidx_crit) && c->nvers)
  {
    v2_pidx_crit(c);
  }

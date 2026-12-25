@@ -120,7 +120,6 @@
 #define DISTANCED_BASE_LINES   12
 
 /****** Global Variables: *************/
-extern uchar fax1x2;
 extern char db_pass;
 /***** Common variables and functions **********/
 /***** State shared by abris.cpp and abrtools.cpp **********/

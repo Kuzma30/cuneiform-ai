@@ -79,6 +79,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 #include "linestate.h"
 #include "pagestate.h"
+#include "status.h"
 
 static uchar incline_main[]     ="­è¯ç¨â…ƒ˜—ˆ’irbtfnBTEIPDFHLN"; // "íøï÷èòÅÍÃØÏÐ×ÈÒirbtfnBTEIPDFHLN"
 static uchar incline_chars[]    =
@@ -95,12 +96,9 @@ static int16_t  local_pass;
 static int16_t  hist[256], num_extr, max_incline, line_incline;
 static uchar extr[4];
 
-  extern uchar langSer, langUkr;
   extern uchar db_pass         ;    // snap-pass indicator
   extern int16_t  pitchsize       ;    // string pitch
-  extern uchar erection_enable ;
   extern uchar    decode_ASCII_to_[256][4];
-  extern uchar p2_active;
 
   extern int16_t LeftDistance(uchar *RASTER, int16_t NWIDTH);
 
@@ -1107,7 +1105,7 @@ int16_t erection_incline_word(cell *b, cell *e, int16_t base_3, int16_t n_call)
 {
 cell  *c, *tmp, *cnext                  ;
 int32_t  inc,    i                         ;
-int16_t   shave=(erection_enable==2)        ;
+int16_t   shave=(status_st.erection_enable==2)        ;
 version save_versions[VERS_IN_CELL]     ;
 int16_t   save_nvers                        ;
 
@@ -1271,11 +1269,11 @@ B_LINES bl;
 
 get_b_lines(b,&bl);
 for(c=b;c!=e;c=c->next)
-  if( erection_enable && (c->pos_inc&erect_rot) && c->stick_inc!=NO_INCLINE )
+  if( status_st.erection_enable && (c->pos_inc&erect_rot) && c->stick_inc!=NO_INCLINE )
     {
     c->save_stick_inc =  c->stick_inc;
     erect_cell_value(c, (int16_t)(-c->stick_inc), 0, FALSE);
-    erect_rotate_bl(c,(int16_t)((p2_active&&cur_line.scale)?(bl.b3>>cur_line.scale):bl.b3),(int32_t)(-c->stick_inc),+1);
+    erect_rotate_bl(c,(int16_t)((status_st.p2_active&&cur_line.scale)?(bl.b3>>cur_line.scale):bl.b3),(int32_t)(-c->stick_inc),+1);
     c->stick_inc = NO_INCLINE;
     c->pos_inc   = erect_rest;
     c->left      = c->col;
@@ -1304,12 +1302,12 @@ B_LINES bl;
  get_b_lines(b,&bl);
  for(c=b;c!=e;c=c->next)
  {
-  if( erection_enable   &&
+  if( status_st.erection_enable   &&
       c->save_stick_inc && c->save_stick_inc!=NO_INCLINE )
     {
 		c = erect_cell_value(c, c->save_stick_inc, 0, FALSE);
 
-		erect_rotate_bl(c,(int16_t)((p2_active&&cur_line.scale)?(bl.b3>>cur_line.scale):bl.b3),(int32_t)(c->save_stick_inc),-1);
+		erect_rotate_bl(c,(int16_t)((status_st.p2_active&&cur_line.scale)?(bl.b3>>cur_line.scale):bl.b3),(int32_t)(c->save_stick_inc),-1);
     }
  }
 return;
@@ -1494,7 +1492,7 @@ return FALSE;
 
 int16_t erection_cond_language(uchar lang)
 {
-return !(lang==PUMA_LANG_RUSSIAN && !langSer && !langUkr);
+return !(lang==PUMA_LANG_RUSSIAN && !status_st.langSer && !status_st.langUkr);
 }
 
 

@@ -272,7 +272,7 @@ while(1)
             _spell((pchar)(wrd),llanguage) ||
             short_spell_re(wrd,llanguage )) )
         {
-        if( !p2_active )
+        if( !status_st.p2_active )
             {
             cc=c;
             ce=e;
@@ -410,7 +410,7 @@ while(1)
   e = end_word(c,wrd,&word_len,(uchar*)(""));
   val = 0;
 
-  if(!spec_camera&&russian_dictionary_word(c,e->prev,&BadWord))
+  if(!status_st.spec_camera&&russian_dictionary_word(c,e->prev,&BadWord))
     {
     BadWord = is_eng = 0;
     }
@@ -604,7 +604,7 @@ for(pw=w; *s; s++)
  }
 if( strlen(w)<4 )
     return 0;
-if( lang==PUMA_LANG_ENGLISH && multy_language )
+if( lang==PUMA_LANG_ENGLISH && status_st.multy_language )
     ret = text_findstat_aux( w);
 else
     ret = text_findstat(w);
@@ -1204,7 +1204,7 @@ while(1)
   if( prev_wrd && curr_wrd && next_wrd )
     { // prev is russian, curr is mixed, next is russian
     eng_word_to_rus_word(c, e);
-    if( !p2_active &&  c->dupstart && e->prev->dupend )
+    if( !status_st.p2_active &&  c->dupstart && e->prev->dupend )
         {
         c->dupstart=0;
         e->prev->dupend=0;
@@ -1239,7 +1239,7 @@ while(1)
   if( prev_wrd && curr_wrd && next_wrd )
     { // prev is russian, curr is mixed, next is russian
     rus_word_to_eng_word(c, e);
-    if( !p2_active &&  c->dupstart && e->prev->dupend )
+    if( !status_st.p2_active &&  c->dupstart && e->prev->dupend )
         {
         c->dupstart=0;
         e->prev->dupend=0;

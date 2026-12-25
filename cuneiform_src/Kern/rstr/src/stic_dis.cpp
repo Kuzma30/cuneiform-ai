@@ -81,11 +81,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 extern uchar no_linear_crit;
 #endif
 
-extern uchar multy_language;
 
 extern int16_t pitchsize ;
 
-extern uchar fax1x2;	// MK NEW 05.01.1993
 /*......................................................................*/
 #ifdef	MKPRINT_ENABLE				// MK OTLADKA Variables
 extern uint16_t	mkm1, mkm2;
@@ -252,7 +250,7 @@ switch( let )
   default  : dis = 0;     break;
 	}
 
-  if( language == PUMA_LANG_RUSSIAN && langUkr )
+  if( language == PUMA_LANG_RUSSIAN && status_st.langUkr )
     if( let == 'i' ){
        if( dis > 0 )
          dis = MIN(dis,dis_i(l,r,s,2));
@@ -423,7 +421,7 @@ else	{	// (1) small flags
 
 //////		if( s->base_2>=dy/3 )		// OLD OLEG
 //////		if ( s->base_2 >= (dy + fax1x2 + fax1x2)/3 + fax1x2 )
-		if ( s->base_2 >= (dy + fax1x2 + fax1x2)/3 )	// 24.02.1993
+		if ( s->base_2 >= (dy + status_st.fax1x2 + status_st.fax1x2)/3 )	// 24.02.1993
 			dis += tab_0xBA[10];	/* true stick     */	// 40
 /***********************************
 if (!fax1x2) {	if( s->base_2>=dy/3 )			// NO FAX
@@ -446,7 +444,7 @@ if (!fax1x2) {	if( s->base_2>=dy/3 )			// NO FAX
 //////	if( s->neck<2 )		// OLD OLEG before 02.02.1993
 //////	if ( (s->neck<2) && (s->base_2<dy/3) )		// SOPLI (see BETTER)
 //////	if ( (s->neck<2) && (s->base_2<dy/3-1) )	// 22.02.1993
-	if ( (s->neck<2) && (s->base_2<dy/3-fax1x2) )	// 23.02.1993
+	if ( (s->neck<2) && (s->base_2<dy/3-status_st.fax1x2) )	// 23.02.1993
 	    DIS_CENTER_FLAGS(l,r,2,wid,inc,tab_0xBA[6],tab_0xBA[7]);	//60,12
 	DIS_CENTER_FLAGS(l,r,3,wid,inc,tab_0xBA[6],tab_0xBA[7]);	//60,12
 
@@ -616,8 +614,8 @@ if( lmu<=t )				/* no left upper flag */
 //if( multy_language )
 //#endif
 if( language != PUMA_LANG_RUSSIAN ||
-    language == PUMA_LANG_RUSSIAN && !multy_language && lmd<1 && rmd<1 ||
-    language == PUMA_LANG_RUSSIAN && multy_language )
+    language == PUMA_LANG_RUSSIAN && !status_st.multy_language && lmd<1 && rmd<1 ||
+    language == PUMA_LANG_RUSSIAN && status_st.multy_language )
 {
 if( rmu>1 && !inc || rmu>2 && inc)	/* exist right upper flag */
 	{	/* different nonlinear (dis=f(rmu)) discrim */

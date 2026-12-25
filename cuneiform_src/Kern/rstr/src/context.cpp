@@ -203,7 +203,7 @@ void context_proc_line() {
 				continue;
 			if ((language == PUMA_LANG_SWEDISH) && (wctx.swed_lju_flag == TRUE))
 				continue;
-			if (!p2_active) // Oleg
+			if (!status_st.p2_active) // Oleg
 				Livers(C);
 		}
 #ifdef UFA

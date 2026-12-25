@@ -73,7 +73,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 #include "pagestate.h"
 
-extern uchar langUkr , langSer;
 //#define  PROTOCOL
 
 #define  STRRCHR  strrchr
@@ -268,7 +267,7 @@ typedef struct grup_struct grup;
 
 #define stick(x)   ( strchr(sticks,(x)) )
 
-#define Alik cuts_point_methode
+#define Alik status_st.cuts_point_methode
 
 //------------------  functions  --------------------------------------
 
@@ -774,7 +773,7 @@ static cell *process_frame (cell *WB, cell *WE)
 
     if(!pass4_in)
       {
-      if( language==PUMA_LANG_RUSSIAN && langSer &&
+      if( language==PUMA_LANG_RUSSIAN && status_st.langSer &&
         (B->flg&c_f_let) && B->nvers && (B->vers[0].let==SERB_j||B->vers[0].let=='j') &&
         ij_dot(B)==0 )
         dis = TRUE;
@@ -3344,7 +3343,7 @@ static cell *recover_path(void *kita, raster *r, struct cut_elm *cut_list,
   cut_pos    cpos;
   MN *mn1;
 
-  if( langBul && LC && LC->nvers > 0 &&
+  if( status_st.langBul && LC && LC->nvers > 0 &&
 	  ( LC->vers[0].let == 154 || LC->vers[0].let ==234 ||
 	    LC->vers[0].let == 156 || LC->vers[0].let ==236
 	  )
@@ -3769,7 +3768,7 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
   {// OLEG : SERBIAN PASS4
   int16_t ret =estletter(B1,gl0);
   if (B1->vers[0].let==0)  B1->vers[0].let=bad_char;
-  if( language==PUMA_LANG_RUSSIAN && langSer &&
+  if( language==PUMA_LANG_RUSSIAN && status_st.langSer &&
       (B1->flg&c_f_let) && B1->nvers && (B1->vers[0].let==SERB_j||B1->vers[0].let=='j') &&
       ij_dot(B1)>0 )
     ret -= 100;
@@ -4193,7 +4192,7 @@ cell * create_my_cell(MN * mn, cell * ci, char bdiff, char dflag)
 
  if( !dust(C) && ( C->row>cgs.my_bases.bm || C->row+C->h<cgs.my_bases.b2 )
 	 // Nick - 17.05.99
-	 && (!p2_active || C->h <= CCOM_DUST_SIZE || C->w <= CCOM_DUST_SIZE) )
+	 && (!status_st.p2_active || C->h <= CCOM_DUST_SIZE || C->w <= CCOM_DUST_SIZE) )
  {
    set_dust(C);  set_bad_cell(C);
    C->prevl->nextl=C->nextl;

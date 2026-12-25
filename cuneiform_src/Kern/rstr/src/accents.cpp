@@ -288,7 +288,7 @@ int16_t accent(cell *c)
 
   if (language==PUMA_LANG_ITALIAN && memchr("o",v1->let,1) &&
       acc_type==ACC_LEFT ||
-	language==PUMA_LANG_RUSSIAN && !langUkr && !langSer && memchr("¥…",v1->let,2) &&
+	language==PUMA_LANG_RUSSIAN && !status_st.langUkr && !status_st.langSer && memchr("¥…",v1->let,2) &&
 			acc_type==ACC_2DOT
 	)
 	goto _ok;
@@ -694,7 +694,7 @@ _ok:
      switch (acc_type)
       {
       case ACC_2DOT :
-		  if( language==PUMA_LANG_RUSSIAN && !langUkr && !langSer  && !langBul) // 31.08.2000 E.P.
+		  if( language==PUMA_LANG_RUSSIAN && !status_st.langUkr && !status_st.langSer  && !status_st.langBul) // 31.08.2000 E.P.
                 {
                 v2->let = r_e_2dot;
                 break;
@@ -706,7 +706,7 @@ _ok:
      switch (acc_type)
       {
       case ACC_2DOT :
-		  if( language==PUMA_LANG_RUSSIAN && !langUkr && !langSer && !langBul ) // 31.08.2000 E.P.
+		  if( language==PUMA_LANG_RUSSIAN && !status_st.langUkr && !status_st.langSer && !status_st.langBul ) // 31.08.2000 E.P.
                 {
                 v2->let = r_EE_2dot;
                 break;
@@ -960,7 +960,7 @@ int16_t type_acc(cell *c,Bool enable_mark_satellit)
   acc_base_num = 6;
   memcpy(acc_base,"SZCszc",acc_base_num);
   }
- else if( language==PUMA_LANG_RUSSIAN && !langUkr && !langSer )
+ else if( language==PUMA_LANG_RUSSIAN && !status_st.langUkr && !status_st.langSer )
   {
   acc_base_num = 2;
   memcpy(acc_base,"¥…",acc_base_num);
@@ -1274,8 +1274,8 @@ int16_t type_acc(cell *c,Bool enable_mark_satellit)
 			 memchr("ao",c->vers[1].let,2)) ||
 		language==PUMA_LANG_SPANISH && memchr("Uu",let,2) ||
 		language==PUMA_LANG_RUSSIAN &&
-				!langUkr && !langSer &&
-				!langBul && // 04.09.2000 E.P.
+				!status_st.langUkr && !status_st.langSer &&
+				!status_st.langBul && // 04.09.2000 E.P.
 			memchr("…¥",let,2) ||
 
 		language==PUMA_LANG_HUNGAR && // 04.09.2000 E.P.
@@ -1774,7 +1774,7 @@ static int16_t acc_2dot(cell *c,cell *cc,puchar r,uchar let)
  if (cc->row<bl.b1-1 && cc->row+cc->h<c->row-MAX(4,cc->h)-1)
   return 0;
 
- if( !(language==PUMA_LANG_RUSSIAN && !langUkr && !langSer) )
+ if( !(language==PUMA_LANG_RUSSIAN && !status_st.langUkr && !status_st.langSer) )
  {
   if (
 	 (
@@ -2007,7 +2007,6 @@ static int16_t acc_tild(cell *c,puchar r)
 
  static int16_t acc_dot(cell *c,cell *cc)
  {
- extern uchar fax1x2;
 
  H=bl.ps;
  acc_cells.accadr1 = acc_cells.accadr2 = NULL;
@@ -2024,7 +2023,7 @@ static int16_t acc_tild(cell *c,puchar r)
 
          if (8*cc->w>=c->w &&
              (abs(cc->h-cc->w)<=H/5 ||
-              cc->h<cc->w && cc->w-(cc->h+((fax1x2)?2:0))<=H/4 ||
+              cc->h<cc->w && cc->w-(cc->h+((status_st.fax1x2)?2:0))<=H/4 ||
               cc->h<cc->w && 3*(c->row-cc->row)>=c->h && abs(cc->w-c->w)<=1 ||
               cc->h>=2*cc->w ) &&   // Added 23.10.97
              cc->col+3>=c->col &&

@@ -65,10 +65,8 @@
 
 #include "status.h"
 
-// settings declared in status.h
-int image_blth = 0;
-unsigned char cut_page_left = 0;
-unsigned char cut_page_right = 0;
+// settings of status.h
+StatusSettings status_st;
 unsigned char language = 3;
 
 #include "newfunc.h"

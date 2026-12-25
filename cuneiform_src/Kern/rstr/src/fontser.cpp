@@ -73,7 +73,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 extern Handle hSnapSerifTrace;
 extern int16_t    erection_inc;
-extern uchar   p2_active;
 
 Bool32 p2_Line2Raster(c_comp *comp, RecRaster *rec);
 
@@ -192,7 +191,7 @@ static cell *serif_word(cell *c)
 
   serif=meas;  reliable = MAX(np,nm) >= 2*MIN(np,nm);
 
-  if (!reliable && p2_active)  //let's use database
+  if (!reliable && status_st.p2_active)  //let's use database
   {
     c=beg;  meas=np=nm=0;
     do
@@ -276,7 +275,7 @@ static int32_t new_serif(cell *c)
     return meas;
 
   if (abs(meas)<2)  meas=0;
-  if (meas==0 && p2_active)  meas=fon_test(c);
+  if (meas==0 && status_st.p2_active)  meas=fon_test(c);
   return meas;
 /*
   else

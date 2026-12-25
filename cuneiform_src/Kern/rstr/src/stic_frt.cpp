@@ -71,11 +71,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   #include "tuner.h"
 #include "minmax.h"
 #include "stickstate.h"
-extern uchar multy_language;
+#include "status.h"
 
 extern int16_t pitchsize ;
 
-extern uchar fax1x2;	// MK NEW 05.01.1993
 /*......................................................................*/
 #ifdef	MKPRINT_ENABLE				// MK OTLADKA Variables
 extern uint16_t	mkm1, mkm2;
@@ -147,7 +146,7 @@ if( t<0 )  {
 		if( lm==0 && rm && r->mb_pos[0]<2 && r->mount[4]>0 &&
 		    r->mount[3]==0 && r->mount[2]==0 && r->mount[1]==0 )
 //////			dis += r->up_hook?tab_f[0]<<2:tab_f[0];       //160,40
-			if (!fax1x2)		// OLD OLEG
+			if (!status_st.fax1x2)		// OLD OLEG
 			    dis += r->up_hook?tab_f[0]<<2:tab_f[0];   //160,40
 			else			// NEW MK PROBA
 			    dis += tab_f[0];	// 160 (4*40) ==> 40	// 40
@@ -485,7 +484,7 @@ if( t<0 )  {						// BAD BEAM:
 		if( t==0 && r->mb_pos[0]<2 &&
 //////		    !(s->base_2!=-1 && abs(r->m_pos[0]-s->base_2)<2 ) &&
 		    !(s->base_2!=-1 &&			// 18.11.1993
-		      abs(r->m_pos[0]-s->base_2) < (fax1x2 ? 3 : 2 )) &&
+		      abs(r->m_pos[0]-s->base_2) < (status_st.fax1x2 ? 3 : 2 )) &&
 		    !(r->m_pos[0]>dy/6&&r->me_pos[0]>dy/3) )
 			dis += tab_t[24];				//100
 				//long right flag belong 0-zone
@@ -517,12 +516,12 @@ else	{						// NORMAL BEAM:
 //////		dis += 122;	// MK PROBA 03.02.1993		// ###########
 		dis += 22;	// MK PROBA 04.02.1993			// 22
 
-if (!fax1x2)	{				// OTLADKA 20.01.1993
+if (!status_st.fax1x2)	{				// OTLADKA 20.01.1993
 	if ( (l->me_pos[t] - l->mb_pos[t]) > dx &&	// OLD ###########
 	     (r->me_pos[t] - r->mb_pos[t]) > dx )
 		dis += tab_t[21]; /* bad overlay beam-flags */	      // 100
 	}
-if (fax1x2)	{				// OTLADKA 20.01.1993
+if (status_st.fax1x2)	{				// OTLADKA 20.01.1993
 	if ( ((l->mb_pos[t] - r->me_pos[t]) > 1) ||	// NEW PROBA
 	     ((r->mb_pos[t] - l->me_pos[t]) > 1) )
 		dis += tab_t[21]; /* bad overlay beam-flags */	      // 100
@@ -531,7 +530,7 @@ if (fax1x2)	{				// OTLADKA 20.01.1993
 /* N.B. in TC-interface base lines are not known */
   if( s->base_2!=-1 )  {  /* base lines known */
     t2=2;
-if( multy_language ) t2=4;
+if( status_st.multy_language ) t2=4;
 	    if (s->base_2>MAX(s->height/6,3) &&
     (MAX(l->m_pos[t],r->m_pos[t]) < s->base_2-t2 ||
 //////		 MIN(l->m_pos[t],r->m_pos[t]) > s->base_2+4))	// 18.10.1993
@@ -668,7 +667,7 @@ if( s->l_f_symptom==2 && s->r_f_symptom==2 && sign_f &&
 
 if (l->down_hook ||			// 04/07.06.1993
 ////l->mount[4]>1)			// 04.06.1993
-    l->mount[4] >= 2 + inc + fax1x2)	// 07.06.1993
+    l->mount[4] >= 2 + inc + status_st.fax1x2)	// 07.06.1993
 	dis += tab_t[16];		// similar 'f'			// 70
 	// NB: I can use SERIF==2, SERIF==1, !INC in combinations with L.M.4
 

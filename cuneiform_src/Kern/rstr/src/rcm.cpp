@@ -150,33 +150,14 @@ uchar convert_eng_liga(uchar c);
 #define  __KERNEL__
 #include "status.h"
 
-// settings declared in status.h
+// settings of status.h
+StatusSettings status_st;
 static unsigned char spell_check = 0;
 static unsigned char matrix = 0;
-unsigned char db_pidx_crit = 1;
-unsigned char fax1x2 = 0;
-unsigned char bcr_layout = 0;
 unsigned char language = 3;
-unsigned char langSer = 0;
-unsigned char langUkr = 0;
-unsigned char langBul = 0;
-unsigned char multy_language = 0;
-unsigned char enable_table_recog = 0;
 static char user_dict_name[256] = "";
-unsigned char cuts_glues_methode = 1;
-unsigned char erection_enable = 2;
-unsigned char cuts_point_methode = 1;
-#ifdef _SR_NO_ED_FILE_
-unsigned char p2_active = 0; // disabled if no ed file option
-#else
-unsigned char p2_active = 2;
-#endif
 static unsigned char mmx = 0;
-unsigned char spec_camera = 0;
-unsigned char no_linpen = 0;
 static unsigned char p2_disable = 0;
-unsigned char NO_Punct = 0;
-unsigned char db_special_project = 0;
 #include "func.h"
 #include "ligas.h"
 #include "alik_rec.h"
@@ -456,7 +437,7 @@ Bool32 trees_load(void) {
 	int lang = language;
 	if (language >= PUMA_LANG_TOTAL)
 		return FALSE;
-	if (language == PUMA_LANG_RUSSIAN && multy_language)
+	if (language == PUMA_LANG_RUSSIAN && status_st.multy_language)
 		lang = PUMA_LANG_RUSENG;
 	//if( !EVNInitLanguage( tabevn1[lang], tabevn2[lang],language) )
 	//   return FALSE;
@@ -599,7 +580,7 @@ RSTR_FUNC(Bool32) RSTRNewPage(int32_t resolutiony, CPAGE_page myPage )
 #endif
 	page_st.line_number=0;
 	local_ret_error_code=0;
-	no_linpen=0;
+	status_st.no_linpen=0;
 	pass4_in = FALSE;
 	wLowRC = RSTR_ERR_NO;
 	nResolutionY=resolutiony;
@@ -724,14 +705,14 @@ static Bool rcm_find(int16_t Ax, int16_t Ay, int16_t Bx, int16_t By) {
 RSTR_FUNC(Bool32) RSTR_EndPage( CPAGE_page myPage )
 {
 	uchar lang=language;
-	if( language==PUMA_LANG_RUSSIAN && langSer)
+	if( language==PUMA_LANG_RUSSIAN && status_st.langSer)
 	lang=PUMA_LANG_SERBIAN;
-	if( language==PUMA_LANG_RUSSIAN && langUkr)
+	if( language==PUMA_LANG_RUSSIAN && status_st.langUkr)
 	lang=PUMA_LANG_UKRAINIAN;
-	if( language==PUMA_LANG_RUSSIAN && langBul) // 01.09.2000 E.P.
+	if( language==PUMA_LANG_RUSSIAN && status_st.langBul) // 01.09.2000 E.P.
 	lang=PUMA_LANG_BULGAR;
 
-	if( p2_active==0 )
+	if( status_st.p2_active==0 )
 	{
 #ifdef _USE_FON_
 #ifndef _FON_CLU_MEMORY_
@@ -1269,16 +1250,16 @@ RSTR_FUNC(Bool32) RSTRRecognizeMain(
 	CSTR_GetLineAttr (lin, &lattr);
 	cur_line.rerecog=FALSE;
 	start:;
-	if( multy_language && language==PUMA_LANG_ENGLISH )
+	if( status_st.multy_language && language==PUMA_LANG_ENGLISH )
 	language=PUMA_LANG_RUSSIAN;
-	if( multy_language && language==PUMA_LANG_RUSSIAN )
+	if( status_st.multy_language && language==PUMA_LANG_RUSSIAN )
 	{
 		lang=PUMA_LANG_RUSENG;
 		CSTR_SetLineAttr (lin, &lattr);
-		if( p2_active )
+		if( status_st.p2_active )
 		correct_let_tables();
 	}
-	if( p2_active )
+	if( status_st.p2_active )
 	{
 		if( free_line(lino) )
 		return TRUE;
@@ -1288,7 +1269,7 @@ RSTR_FUNC(Bool32) RSTRRecognizeMain(
 	if( lattr.Flags & CSTR_STR_CapDrop )
 	{
 		page_st.line_number++;
-		if( !p2_active )
+		if( !status_st.p2_active )
 		if( !copy_cap_drop(lin, lino) )
 		{
 			lattr.Flags -= CSTR_STR_CapDrop;
@@ -1299,7 +1280,7 @@ RSTR_FUNC(Bool32) RSTRRecognizeMain(
 	}
 	try
 	{
-		if( p2_active )
+		if( status_st.p2_active )
 		{
 			if( stop_user )
 			ErrorExit(RSTR_ERR_USERBREAK);
@@ -1309,7 +1290,7 @@ RSTR_FUNC(Bool32) RSTRRecognizeMain(
 		rmem.kit_end = rmem.kit_curr + kit_size;
 
 		cur_line.ResetAttributes();
-		enable_table_recog=FALSE;
+		status_st.enable_table_recog=FALSE;
 		page_st.line_number++;
 		erection_inc=0;
 		valid_word_number=0;
@@ -1317,16 +1298,16 @@ RSTR_FUNC(Bool32) RSTRRecognizeMain(
 		{
 			page_st.nIncline = page_nIncline;
 		}
-		if( !spec_camera )
+		if( !status_st.spec_camera )
 		{
 			CSTR_UnpackLine(lin);
-			if( p2_active )
+			if( status_st.p2_active )
 			CSTR_UnpackLine(lino);
 		}
 		if( (lattr.Flags & CSTR_STR_PlusMinus) ||
 				(lattr.Flags & CSTR_STR_ReadyResults) )
 		{
-			if( !p2_active )
+			if( !status_st.p2_active )
 			CSTR_CopyLine(lino,lin);
 			if( rstr_is_plusminus(lin) &&
 					(lattr.Flags & CSTR_STR_ReadyResults) )
@@ -1335,7 +1316,7 @@ RSTR_FUNC(Bool32) RSTRRecognizeMain(
 			}
 			if( !rstr_rerecog_plusminus(lin))
 			{
-				if( !p2_active )
+				if( !status_st.p2_active )
 				CSTR_ClearLine(lino,-16000,32000);
 				goto step_pass3;
 			}
@@ -1371,7 +1352,7 @@ RSTR_FUNC(Bool32) RSTRRecognizeMain(
 		set_empty_line(lino);
 		store_colors(lino);
 
-		if( !spec_camera )
+		if( !status_st.spec_camera )
 		{
 			CSTR_PackLine(lin);
 		}
@@ -1404,28 +1385,28 @@ RSTR_FUNC(Bool32) RSTRRecognizePostMain(
 	if( !p2_disable )
 	{
 #ifdef _USE_FON_
-		if( !p2_active )
+		if( !status_st.p2_active )
 		{
 			CSTR_ligas(lino);
 		}
 #endif
 	}
 
-	if( !p2_active )
+	if( !status_st.p2_active )
 	{
 		rstr_make_multylang_loops(lino);
 		CSTR_DeleteLine(CSTR_GetLineHandle(lattr.number, CSTR_LINVERS_ENGOUT));
 		rsrt_del_dupes(lino);
 	}
 
-	if( !spec_camera )
+	if( !status_st.spec_camera )
 	{
 		CSTR_PackLine(lino);
 	}
 	CSTR_GetLineAttr (lino, &lattr);
 	lattr.pageSkew2048=page_nIncline;
 	lattr.ResolutionY=(int16_t)nResolutionY;
-	if( fax1x2 )
+	if( status_st.fax1x2 )
 	lattr.Flags |= CSTR_STR_Fax100x200;
 	if( matrix )
 	lattr.Flags |= CSTR_STR_Matrix;
@@ -1563,39 +1544,39 @@ RSTR_FUNC(Bool32) RSTR_SetOptions (RSTR_Options *opt)
 	page_st.actual_resolution=300;
 	nResolutionY=page_st.actual_resolution;
 	page_st.current_fragment=0;
-	fax1x2=0;
-	double_fax=fax1x2;
+	status_st.fax1x2=0;
+	double_fax=status_st.fax1x2;
 	cur_line.ResetAttributes();
 	cur_line.rerecog=FALSE;
-	langSer=langUkr=langBul=0; // langBul 01.09.2000 E.P.
+	status_st.langSer=status_st.langUkr=status_st.langBul=0; // langBul 01.09.2000 E.P.
 
 	if( mmx )
 	set_MMX_addr();
 	else
 	set_all_addr();
 	chdir((const char*)(lnOcrPath));
-	multy_language=FALSE;
+	status_st.multy_language=FALSE;
 	slanguage=language;
 
 	if( language==PUMA_LANG_RUSENG )
 	{
 		language = PUMA_LANG_RUSSIAN;
-		multy_language=TRUE;
+		status_st.multy_language=TRUE;
 	}
 	if( language==PUMA_LANG_UKRAINIAN )
 	{
 		language = PUMA_LANG_RUSSIAN;
-		langUkr =TRUE;
+		status_st.langUkr =TRUE;
 	}
 	if( language==PUMA_LANG_SERBIAN )
 	{
 		language = PUMA_LANG_RUSSIAN;
-		langSer =TRUE;
+		status_st.langSer =TRUE;
 	}
 	if( language==PUMA_LANG_BULGAR ) // 01.09.2000 E.P.
 	{
 		language = PUMA_LANG_RUSSIAN;
-		langBul =TRUE;
+		status_st.langBul =TRUE;
 	}
 
 	if( old_language!=opt->language )
@@ -1611,7 +1592,7 @@ RSTR_FUNC(Bool32) RSTR_SetOptions (RSTR_Options *opt)
 			wLowRC = RSTR_ERR_NOINITRSTR;
 			return FALSE;
 		}
-		if( language==PUMA_LANG_RUSSIAN && multy_language )
+		if( language==PUMA_LANG_RUSSIAN && status_st.multy_language )
 		{
 			if( !Reload_lang_vocs_aux(PUMA_LANG_ENGLISH) )
 			{
@@ -1622,13 +1603,13 @@ RSTR_FUNC(Bool32) RSTR_SetOptions (RSTR_Options *opt)
 	}
 	if( language== PUMA_LANG_RUSSIAN )
 	{
-		cuts_glues_methode = 1;
-		cuts_point_methode = 1;
+		status_st.cuts_glues_methode = 1;
+		status_st.cuts_point_methode = 1;
 	}
 	else
 	{
-		cuts_glues_methode = 0;
-		cuts_point_methode = 0;
+		status_st.cuts_glues_methode = 0;
+		status_st.cuts_point_methode = 0;
 	}
 	old_language=slanguage;
 	trees_load_fict();
@@ -1667,7 +1648,7 @@ RSTR_FUNC(Bool32) RSTR_RecogOneLetter_all (RecRaster *Rs,char *letters,RecVersio
 
 RSTR_FUNC(Bool32) RSTR_SetSpecPrj(uchar nSpecPrj)
 {
-	db_special_project = nSpecPrj;
+	status_st.db_special_project = nSpecPrj;
 	return TRUE;
 }
 
@@ -1683,37 +1664,37 @@ RSTR_FUNC(Bool32) RSTR_SetImportData (uint32_t dwType, const void * pData)
 	{
 		case RSTR_Word8_Language:
 		language=*(uchar*)pData;
-		multy_language=FALSE;
+		status_st.multy_language=FALSE;
 		if( language==PUMA_LANG_RUSENG )
 		{
 			language= PUMA_LANG_RUSSIAN;
-			multy_language=TRUE;
+			status_st.multy_language=TRUE;
 		}
 		if( language==PUMA_LANG_SERBIAN )
 		{
 			language= PUMA_LANG_RUSSIAN;
-			langSer=TRUE;
+			status_st.langSer=TRUE;
 		}
 		if( language==PUMA_LANG_UKRAINIAN )
 		{
 			language= PUMA_LANG_RUSSIAN;
-			langUkr=TRUE;
+			status_st.langUkr=TRUE;
 		}
 		if( language==PUMA_LANG_BULGAR ) // 01.09.2000 E.P.
 		{
 			language= PUMA_LANG_RUSSIAN;
-			langBul=TRUE;
+			status_st.langBul=TRUE;
 		}
 
 		break;
 		CASE_DATA( RSTR_Word16_Resolution ,uint16_t,page_st.actual_resolution);
-		CASE_DATA( RSTR_Word8_Fax1x2,uchar ,fax1x2);
+		CASE_DATA( RSTR_Word8_Fax1x2,uchar ,status_st.fax1x2);
 		CASE_DATA( RSTR_Word8_P2_disable,uchar ,p2_disable);
 		CASE_DATA( RSTR_Word8_Matrix,uchar ,matrix);
-		CASE_DATA( RSTR_Word8_P2_active,uchar ,p2_active);
+		CASE_DATA( RSTR_Word8_P2_active,uchar ,status_st.p2_active);
 		CASE_DATA( RSTR_Word8_Spell_check,uchar ,spell_check);
-		CASE_DATA( RSTR_Word8_spec_camera,uchar ,spec_camera);
-		CASE_DATA( RSTR_Word8_spec_nolinpen,uchar ,no_linpen);
+		CASE_DATA( RSTR_Word8_spec_camera,uchar ,status_st.spec_camera);
+		CASE_DATA( RSTR_Word8_spec_nolinpen,uchar ,status_st.no_linpen);
 		CASE_ADATA(RSTR_pchar_user_dict_name ,user_dict_name);
 		case RSTR_OcrPath:
 		strcpy((char*)(lnOcrPath),(char *)pData);

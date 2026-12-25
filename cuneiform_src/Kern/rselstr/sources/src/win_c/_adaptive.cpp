@@ -68,7 +68,7 @@
 #include "roots.h"
 #include "extract.h"
 
-// settings declared in status.h
+// settings of status.h
 unsigned char language = 3;
 
 #include "newfunc.h"

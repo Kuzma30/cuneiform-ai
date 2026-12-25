@@ -896,8 +896,8 @@ void make_all_glues(void);
  if( language!=PUMA_LANG_RUSSIAN )
  {
   cell *c;
-  uchar sv = cuts_point_methode;
-  cuts_point_methode = 0 ;       // leman def cut points
+  uchar sv = status_st.cuts_point_methode;
+  status_st.cuts_point_methode = 0 ;       // leman def cut points
 
   for(c=cell_f()->next; c->next != NULL; c=c->next)
    if(c->flg & (c_f_bad|c_f_let)) set_bad_cell(c); // kill
@@ -905,7 +905,7 @@ void make_all_glues(void);
   make_all_cuts();
   make_all_glues();
 
-  cuts_point_methode = sv;
+  status_st.cuts_point_methode = sv;
 
  // в результате разрезания/склейки
  // к буквам могут быть приклеены куски
@@ -916,15 +916,14 @@ void make_all_glues(void);
  { // Paul
   void cuts_glues(void);
   void proc_Ukr(void);
-  extern uchar langUkr;
 
   cuts_glues();
 
   if( language == PUMA_LANG_RUSSIAN )
   {
-   if( !langUkr )
+   if( !status_st.langUkr )
     proc_bI(0);//paste cutted '|'
-   else if( langUkr )
+   else if( status_st.langUkr )
     proc_Ukr();//UKRAINIAN "iI & .."
 
     proc_ii();//paste '©'
@@ -1057,9 +1056,9 @@ void p2_DecodeCode(char *pCode,int let)
 int32_t p2_GetP2Globals(P2GLOBALS *p2globals)
 {
       p2globals->language = language;
-	  p2globals->multy_language = multy_language;
-	  p2globals->langUkr = langUkr;
-	  p2globals->langSer = langSer;
+	  p2globals->multy_language = status_st.multy_language;
+	  p2globals->langUkr = status_st.langUkr;
+	  p2globals->langSer = status_st.langSer;
 
 	  p2globals->line_number = page_st.line_number;
 	  p2globals->line_alphabet = cur_line.alphabet;
@@ -1068,8 +1067,8 @@ int32_t p2_GetP2Globals(P2GLOBALS *p2globals)
 
 	  p2globals->nIncline = page_st.nIncline;
 
-	  p2globals->cuts_point_methode = cuts_point_methode;
-      p2globals->langBul = langBul;  // Nick 13.09.2000
+	  p2globals->cuts_point_methode = status_st.cuts_point_methode;
+      p2globals->langBul = status_st.langBul;  // Nick 13.09.2000
 
 
 	  return 1;
@@ -1078,9 +1077,9 @@ int32_t p2_GetP2Globals(P2GLOBALS *p2globals)
 int32_t p2_SetP2Globals(P2GLOBALS *p2globals)
 {
       language = p2globals->language ;
-	  multy_language = p2globals->multy_language ;
-	  langUkr = p2globals->langUkr;
-	  langSer = p2globals->langSer ;
+	  status_st.multy_language = p2globals->multy_language ;
+	  status_st.langUkr = p2globals->langUkr;
+	  status_st.langSer = p2globals->langSer ;
 
 	  page_st.line_number = p2globals->line_number;
 	  cur_line.alphabet = p2globals->line_alphabet;
@@ -1089,8 +1088,8 @@ int32_t p2_SetP2Globals(P2GLOBALS *p2globals)
 
 	  page_st.nIncline = p2globals->nIncline;
 
-	  cuts_point_methode = p2globals->cuts_point_methode;
-      langBul = p2globals->langBul;  // Nick 13.09.2000
+	  status_st.cuts_point_methode = p2globals->cuts_point_methode;
+      status_st.langBul = p2globals->langBul;  // Nick 13.09.2000
 
 
 	  return 1;
@@ -2115,7 +2114,7 @@ static int p2_checkUpperLower(void)
  uchar sav_lang=language;
 
  // на втором проходе языки могут смешиваться!
- if( language == PUMA_LANG_ENGLISH && multy_language )
+ if( language == PUMA_LANG_ENGLISH && status_st.multy_language )
      language = PUMA_LANG_RUSSIAN;
 
  memset(bufHeight,0,MAXHEI*sizeof(int));

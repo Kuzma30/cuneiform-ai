@@ -827,9 +827,8 @@ int16_t dmBOX(cell *BC, s_glue *GL)
 {int16_t ret=0;
 if(pass4_in)
   {// OLEG : SERBIAN PASS4
-  extern uchar langSer;
   ret =estletter(BC,GL);
-  if( language==PUMA_LANG_RUSSIAN && langSer &&
+  if( language==PUMA_LANG_RUSSIAN && status_st.langSer &&
       BC->nvers && BC->vers[0].let==SERB_j && ij_dot(BC)<=0 )
     ret -= 100;
   return ret;

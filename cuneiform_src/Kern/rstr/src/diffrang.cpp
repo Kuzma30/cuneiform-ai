@@ -123,7 +123,7 @@ if( a==255 )
 
 if( def_a==A_C && a==0 )
         {/* образец-скругление, скачков нет, кегль > 8     */
-        if( dy <= SMALL_KEGL || fax1x2 )
+        if( dy <= SMALL_KEGL || status_st.fax1x2 )
                 ret = 0;
         else
                 ret = 2;
@@ -314,7 +314,7 @@ if( MEMCHR(Let_Width_Bottom_Right_Curve,let,
       memcpy(&cut_crn,&cut_crn1,sizeof(cut_crn));
 #endif
 
-if( multy_language )
+if( status_st.multy_language )
   {
   default_corners[(uchar)'5'].tl=N_C;
   default_corners[(uchar)'5'].bl=A_C;

@@ -78,7 +78,6 @@ void   save_dust(void);
 void   restore_dust(void);
 
 extern uchar let_captype[];
-extern uchar fax1x2;
 extern uchar language;
 
 /// static variables
@@ -1028,9 +1027,9 @@ int16_t cut_by_pos(cell *C, uchar chr, int16_t wp, uchar flg, uchar arg)
   }
   else
   { DPs = lbs.Ps; DPsf = lbs.Psf; }
-  if( no_linpen )
+  if( status_st.no_linpen )
     return wp;
-  else if (fax1x2)
+  else if (status_st.fax1x2)
     return cut_by_posf(C, chr, wp, flg, arg);
   else
     return cut_by_posu(C, chr, wp, flg, arg);

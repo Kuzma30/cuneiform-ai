@@ -71,10 +71,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "linestate.h"
 #include "rstrmem.h"
 #include "pagestate.h"
+#include "status.h"
 
-extern uchar p2_active;
 extern int16_t  page_nIncline;
-extern uchar fax1x2;
 
 #define WORDMAX  100
 struct word_inf {cell *c; int16_t dens,n;} static bld[WORDMAX];
@@ -173,7 +172,7 @@ if( c->pos_inc==erect_no )
     c->vers[0].prob==254);
  if(language==PUMA_LANG_RUSSIAN &&
     (memchr(solid_italic,c->vers[0].let,sizeof(solid_italic))||
-    p2_active&&sv_save_stick_inc>250&&sv_save_stick_inc!=NO_INCLINE)&&
+    status_st.p2_active&&sv_save_stick_inc>250&&sv_save_stick_inc!=NO_INCLINE)&&
       !bad_cur_ge )
     {
      c->font      |= c_fp_it;
@@ -275,7 +274,7 @@ if( c->pos_inc==erect_no )
         if (maxni<prob[i])
             maxni=prob[i];
     }
-  if( !(p2_active              &&
+  if( !(status_st.p2_active              &&
              sv_save_stick_inc>240  &&
              sv_save_stick_inc!=NO_INCLINE
              ) )
@@ -567,7 +566,7 @@ static int16_t pitch()
    }
  if (n==1)
   return 0;
- h=get_size()+((fax1x2)?2:0);
+ h=get_size()+((status_st.fax1x2)?2:0);
  for (averwid=nl=0,min=10000,i=1; i<n; i++)
   {
   if (left[i]-right[i-1]<h)
@@ -598,14 +597,14 @@ static int16_t pitch()
     d=center[i]-center[i-1]-w;
     if (d>-DELTMAX && 5*d<=2*w)
      {
-     if (!fax1x2 || abs(d)>1)
+     if (!status_st.fax1x2 || abs(d)>1)
       s+=d*d;
      n1++;
      if (!sp && bad)
       {
       d=(center[i-1]-center[j])%w;
       d=MIN(d,w-d);
-      if (!fax1x2 || abs(d)>1)
+      if (!status_st.fax1x2 || abs(d)>1)
        s+=d*d;
       n1++;
       }
@@ -638,11 +637,11 @@ static int16_t pitch()
   return p;
  if (abs(p/2-total_pitch)<=1)
   return total_pitch;
- if (p>2*h+((fax1x2)?1:0))
+ if (p>2*h+((status_st.fax1x2)?1:0))
   return 0;
  if (min<BNDOK*h && nl>1 || min<BND0*h && nl>=LSTRMIN && total_pitch)
   return p;
- if (nl<LSTRMIN && !fax1x2 || nl<LSTRMINF || nl<n/2 ||
+ if (nl<LSTRMIN && !status_st.fax1x2 || nl<LSTRMINF || nl<n/2 ||
      !total_pitch && 3*(n-nl-1)>nl)
   return 0;
  for (n1=0,s=0,i=1; i<n; i++)
@@ -652,7 +651,7 @@ static int16_t pitch()
   d=center[i]-center[i-1]-p;
   if (d>=-DELTMAX && 700l*d*d<min)
    {
-   if (!fax1x2 || abs(d)>1)
+   if (!status_st.fax1x2 || abs(d)>1)
     s+=d*d;
    n1++;
    }
@@ -994,7 +993,7 @@ void font_str()
 	if (!keg)
 	{
 		get_b_lines(NULL,&bl);
-		keg=(bl.ps+((fax1x2)?2:0))<<cur_line.scale;
+		keg=(bl.ps+((status_st.fax1x2)?2:0))<<cur_line.scale;
 	}
 
 	for (c1=(cell_f())->next; c1!=c; c1=c1->next)
@@ -1152,7 +1151,7 @@ static uchar keg_word(cell *c1,cell *c2,int16_t n,B_LINES *bl)
    if (i>0)
     {
     m[i-1]++;
-    s[i-1]+=c->h+((fax1x2)?2:0);
+    s[i-1]+=c->h+((status_st.fax1x2)?2:0);
     if (bl->n1>0 && i==2 && (abs(c->row-bl->b1-c->bdiff)+
 			     abs(c->row+c->h-bl->b3-c->bdiff)>3))
      bm1++;
@@ -1191,8 +1190,8 @@ static uchar keg_word(cell *c1,cell *c2,int16_t n,B_LINES *bl)
   }
  if ((bl->n2<0 || bl->n3<0) && bl->n1>0 && pitchsize)
   bl->ps=(6*bl->ps+2)/5;
- if (ss && abs(ss-(bl->ps+((fax1x2)?2:0)))<=1)
-  ss=bl->ps+((fax1x2)?2:0);
+ if (ss && abs(ss-(bl->ps+((status_st.fax1x2)?2:0)))<=1)
+  ss=bl->ps+((status_st.fax1x2)?2:0);
  return (uchar)ss;
  }
 
@@ -1622,7 +1621,7 @@ static int16_t dens_let(cell *c)
   }
  if (c->keg<=16) d++;
  if (c->keg<=12) d++;
- if (fax1x2) d++;
+ if (status_st.fax1x2) d++;
 
 #ifdef STAT_PIT
 //  ▒║╝Ю АЮ╔╓╜╔═Ю╗Д╛╔Б╗Г╔А╙╝ё╝ ╝ ╞╚╝Б╜╝АБ╗ А╗╛╒╝╚╝╒

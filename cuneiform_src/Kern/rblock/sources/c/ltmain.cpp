@@ -186,7 +186,7 @@ i=0; i=i;
     BlocksDisAbsorbBoundaryDust ();
 
 
-    if (cut_page_left || cut_page_right)
+    if (status_st.cut_page_left || status_st.cut_page_right)
     {
         BlocksCutPageEdges ();
 

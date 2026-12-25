@@ -65,7 +65,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define TRSPNLT  120    // penalty to be treated as reason to cut
 #define TRSCUT   36     // penalty to be treated as cut
 
-extern uchar fax1x2;
 
 void bring_dust(int16_t);
 void all_cell_levcut(int16_t);

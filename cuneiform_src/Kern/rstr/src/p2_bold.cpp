@@ -1410,13 +1410,13 @@ int p2_SetBoldLine(CSTR_line line)
    if(nl==0 && nb>0 )
    {
       LineThick.bold=P2_BOLD;
-          if( corRet==P2_BOLD &&  p2_active && LineThick.nLet > MIN_SIZE_LINE)
+          if( corRet==P2_BOLD &&  status_st.p2_active && LineThick.nLet > MIN_SIZE_LINE)
                   acceptLineBold=MIN(acceptLineBold,LineThick.thick);
    }
    else  if(nl>0 && nb==0 )
    {
      LineThick.bold=P2_LIGHT;
-         if( corRet==P2_LIGHT && p2_active && LineThick.nLet > MIN_SIZE_LINE)
+         if( corRet==P2_LIGHT && status_st.p2_active && LineThick.nLet > MIN_SIZE_LINE)
                  acceptLineLight=MAX(acceptLineLight,LineThick.thick);
    }
    else LineThick.bold=0;
@@ -1434,7 +1434,7 @@ int p2_SetBoldLine(CSTR_line line)
 	 int nCol=lineAttr.tab_column-1;
 	 int nRow = lineAttr.tab_row-1;
 
-	 if(p2_active && ( corRet == P2_BOLD || corRet == P2_LIGHT ) )
+	 if(status_st.p2_active && ( corRet == P2_BOLD || corRet == P2_LIGHT ) )
 	 {
 	  if(  thickCol[nTab][nCol].nThick != 0  )
 	  {
@@ -1451,7 +1451,7 @@ int p2_SetBoldLine(CSTR_line line)
           thickRow[nTab][nRow].bold = corRet;
 	  }
 	 }
-	 else if(!p2_active)
+	 else if(!status_st.p2_active)
 	 {
 		 if(thickCol[nTab][nCol].minThick==0 ||
 			LineThick.thick < thickCol[nTab][nCol].minThick
@@ -1481,7 +1481,7 @@ int p2_SetBoldLine(CSTR_line line)
 	 }
  }
 
- if( !p2_active )
+ if( !status_st.p2_active )
  {
   for(i=0;i<nWord;i++)
   {
@@ -1491,7 +1491,7 @@ int p2_SetBoldLine(CSTR_line line)
  }
 
 #ifdef _PRINT_BOLD_
- if( p2_active )
+ if( status_st.p2_active )
          fbold=fopen("mybold.txt","at");
  else
          fbold=NULL;

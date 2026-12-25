@@ -70,9 +70,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "compat_defs.h"
 #include "rstrmem.h"
+#include "status.h"
 
 extern int16_t pitchsize;
-extern uchar bcr_layout;
 extern uchar language;
 
 static void dif_DO(cell *);
@@ -386,7 +386,7 @@ static void dif_add(cell *c)
  int16_t l,i,j,n1,n2;
  uchar b;
 
- if (bcr_layout)
+ if (status_st.bcr_layout)
   if (c->flg&c_f_bad || c->vers[0].prob<=120 ||
       memchr("CQ(",c->vers[0].let,3))
    if (c->nextl->col<c->col+c->w)
@@ -427,7 +427,7 @@ static void dif_add(cell *c)
   }
  if (n1<3 || n1>5 || n2<3 || n2>5)
   {v->prob=0; goto ret;}
- if (!bcr_layout)
+ if (!status_st.bcr_layout)
   return;
  v->let=c->vers[0].let;
  v->prob=c->vers[0].prob;

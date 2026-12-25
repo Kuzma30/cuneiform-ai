@@ -189,7 +189,7 @@ if (wctx.n_ltr == 1 )             /** single letter case: **/
          if(wc->vers[0].let==(uchar)'к')
          {
 		  // Малый твердый знак в Болгарском основная буква.  08.09.2000 E.P.
-          if( !langBul &&
+          if( !status_st.langBul &&
 			  i == wctx.n_ltr-1 && wc->vers[0].prob > 150 ) // last letter in word
             {  wc->vers[0].let=(uchar)'м';
         /*  else  wc->vers[0].prob=MAX(0,wc->vers[0].prob-20); // decrease prob

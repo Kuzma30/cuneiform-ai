@@ -114,7 +114,6 @@ static int16_t forbid_stick_cut(cell *,cut_pos *,int16_t);
 
 #define TUR_PALKA_POROG 211
 
-extern uchar fax1x2;
 extern char db_pass;
 extern uchar language;
 static int16_t  dust_monus;
@@ -1500,7 +1499,7 @@ init_est_done:
 
  rp1=(uchar*)save_raster(B1);
 
- if( !cuts_point_methode )
+ if( !status_st.cuts_point_methode )
       N=cut_points(mw, mh, rp1, cpnt0);
  else                                   //AK attention
       N=Alik_cut_points(mw, mh, rp1, cpnt0,B1->row);

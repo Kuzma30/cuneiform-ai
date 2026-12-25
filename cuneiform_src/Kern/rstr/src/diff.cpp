@@ -77,7 +77,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 #include "pagestate.h"
 
-extern uchar fax1x2;
 extern int16_t pitchsize;
 extern uchar language;
 
@@ -228,7 +227,7 @@ snvers=c->nvers;
 	  language==PUMA_LANG_POLISH && memchr("qQ",let,2) ||
 
 	  // BULGAR 08.09.2000 E.P.
-	  language==PUMA_LANG_RUSSIAN && langBul &&
+	  language==PUMA_LANG_RUSSIAN && status_st.langBul &&
 		(
 		let==155 || let==235 || // Ыы 08.09.2000 E.P.
 		let==157 || let==237 || // Ээ 08.09.2000 E.P.
@@ -441,9 +440,9 @@ cell *dot_ri(cell *c)
  get_b_lines(c,&bl);
  for (e=c->col+c->w,cc=c->prevl->next; cc->col<=e; cc=cc->next)
   if (cc->flg&(c_f_dust+c_f_punct) &&
-      (fax1x2 || cc->h>=2) && cc->w>=2 &&
-      abs(cc->h-cc->w)<=H/6+((fax1x2)?2:0) &&
-      (!fax1x2 || cc->h<=cc->w) &&
+      (status_st.fax1x2 || cc->h>=2) && cc->w>=2 &&
+      abs(cc->h-cc->w)<=H/6+((status_st.fax1x2)?2:0) &&
+      (!status_st.fax1x2 || cc->h<=cc->w) &&
       cc->col+cc->w-(((c->font|c->font_new)&c_fp_it)?c->w/3:5)<=c->col+c->w &&
       (cc->col+cc->w/2<=c->col+c->w || (c->font|c->font_new)&c_fp_it ||
       c->save_stick_inc>300 && c->pos_inc==erect_rest) &&
@@ -573,7 +572,7 @@ int16_t ij_test(cell *c)
 		return 0;
 */
 
-   if( language == PUMA_LANG_RUSSIAN && langUkr )
+   if( language == PUMA_LANG_RUSSIAN && status_st.langUkr )
      if( c->w >= c->h - 2 )
        goto ret0;
 
@@ -777,7 +776,7 @@ cell *dot_ij(cell *c)
  int16_t e,d,H;
  uchar let = 0;
 
-   if( language == PUMA_LANG_RUSSIAN && langUkr )
+   if( language == PUMA_LANG_RUSSIAN && status_st.langUkr )
      return  dot_iUkr(c);
 
  csv=NULL;
@@ -797,7 +796,7 @@ cell *dot_ij(cell *c)
 	!(cc->cg_flag&c_cg_just) && cc->h+cc->w >=3)
      if (8*cc->w>=c->w &&
 	 (abs(cc->h-cc->w)<=H/5 ||
-	  cc->h<cc->w && cc->w-(cc->h+((fax1x2)?2:0))<=H/4 ||
+	  cc->h<cc->w && cc->w-(cc->h+((status_st.fax1x2)?2:0))<=H/4 ||
 	  cc->h<cc->w && 3*(c->row-cc->row)>=c->h && abs(cc->w-c->w)<=1) &&
 	 cc->col+3>=c->col &&
 	 c->col+c->w/2-(cc->col+cc->w/2)<=MAX(2,c->w/4) &&
@@ -871,8 +870,8 @@ cell *dot_excl(cell *c)
  {
   get_b_lines(cc,&bl); H=bl.ps;
   if (cc->flg&(c_f_dust+c_f_punct) && 2*cc->h<H &&
-      ((fax1x2 || cc->h>=2) && cc->w>=2 || c->w<=3) &&
-      cc->h-cc->w<=H/6 && cc->w-cc->h-((fax1x2)?2:1)<=H/6 &&
+      ((status_st.fax1x2 || cc->h>=2) && cc->w>=2 || c->w<=3) &&
+      cc->h-cc->w<=H/6 && cc->w-cc->h-((status_st.fax1x2)?2:1)<=H/6 &&
       (cc->col+3>=c->col || cc->col+5>=c->col && cc->w>3) &&
       cc->col+cc->w-3<=c->col+c->w &&
       cc->col<=c->col+c->w/2 &&
@@ -920,8 +919,8 @@ cell *dot_inv(cell *c)
  for (e=c->col+c->w,cc=c->prevl->next; cc->col<=e; cc=cc->next)
   if (cc->flg&(c_f_dust+c_f_punct))
    if (2*cc->h<H)
-    if ((fax1x2 || cc->h>=2) && cc->w>=2 || c->w<=3)
-     if (cc->h-cc->w<=H/6 && cc->w-cc->h-((fax1x2)?2:1)<=H/6)
+    if ((status_st.fax1x2 || cc->h>=2) && cc->w>=2 || c->w<=3)
+     if (cc->h-cc->w<=H/6 && cc->w-cc->h-((status_st.fax1x2)?2:1)<=H/6)
       if (cc->col+3>=c->col && cc->col+cc->w-6<=c->col+c->w)
        if (cc->row+MAX(2,cc->h/3)>=bl.b2)
 	if (cc->row+cc->h<=bl.bm)

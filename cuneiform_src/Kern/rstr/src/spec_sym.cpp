@@ -117,11 +117,10 @@ static Bool ray_head_and_feets(cell *c);
 #define BAD_CODE         126
 #define CODE_BULLET      liga_bull
 
-extern uchar fax1x2;
 #define INC_FAX( val )            \
-	if( fax1x2 ) val += 2;
+	if( status_st.fax1x2 ) val += 2;
 #define DEC_FAX( val )            \
-	if( fax1x2 ) val -= 2;
+	if( status_st.fax1x2 ) val -= 2;
 
 /* is letter bullet ? */
 int16_t chkbullet( uchar let )
@@ -532,7 +531,7 @@ for(fo=fun[imin],i=imin+1;i<n;i++)
 		return(FALSE);          /* fun must increase */
 	fo=ff;
 	}
-w=(w>>2)-((fax1x2)?2:1);
+w=(w>>2)-((status_st.fax1x2)?2:1);
 if( (fun[0]-minim)<w || (fun[n-1]-minim)<w )
 	return(FALSE);                  /* flat curve        */
 return(TRUE);                           /* similar arc       */
@@ -626,7 +625,7 @@ if( height<6 || width<6 ) return(0);      /* no star : small c_comp      */
 #define NUM   2
 #define DEN   3                           /* treshold NUM/DEN          */
 
-if(width*DEN < NUM*height || (height+((fax1x2)?2:0))*DENOM < NUMER*width )
+if(width*DEN < NUM*height || (height+((status_st.fax1x2)?2:0))*DENOM < NUMER*width )
 			  return(0);      /* no star : bad proportions */
 #undef NUMER
 #undef DENOM
@@ -675,7 +674,7 @@ for (line=(lnhead *)((pchar)(c->env)+c->env->lines+sizeof(int16_t));
 			i<h;i++,inter++)
 		work[line->row+i] ++;
 
-for( ll=0, i = height-( (work[height-1]!=2) ? ((fax1x2)?3:2) : 1 ) ;
+for( ll=0, i = height-( (work[height-1]!=2) ? ((status_st.fax1x2)?3:2) : 1 ) ;
  i>=0 && work[i]==2 ; i--, ll++);
 			    /* ll - number of 2-interval downer lines  */
 			    /* downer area : 2 feets                   */
@@ -694,7 +693,7 @@ h_c = ( h_c>3 ? h_c/3 : 1); /* h_c - number of rows with 2 intervals    */
 if( h_c==1 && height<11 && (work[height-1]==2 || work[height-2]==2) )
 	h_c=0; /* for small stars : exist more one row with 2 intervals */
 
-return( (i>=height/4) && (l>skip_h/2) && (ll>h_c-((fax1x2)?1:0)) );
+return( (i>=height/4) && (l>skip_h/2) && (ll>h_c-((status_st.fax1x2)?1:0)) );
 }
 
 static Bool pit(uchar fun[],int16_t h)
@@ -720,5 +719,5 @@ static Bool concave_line(uchar fun[],int16_t n)
 {
 int16_t st = (fun[0]+fun[n-1])*n/2;        /* place of trapeze         */
 int16_t sf = place_fun(fun,n);             /* integral of function     */
-return( (n<5 || fax1x2)? (sf >= st) : (sf > st) ); /* fun is up convexity      */
+return( (n<5 || status_st.fax1x2)? (sf >= st) : (sf > st) ); /* fun is up convexity      */
 }

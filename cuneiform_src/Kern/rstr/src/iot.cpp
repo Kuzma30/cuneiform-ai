@@ -71,8 +71,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  #include "ligas.h"
  #include "func.h"
 #include "minmax.h"
+#include "status.h"
 
-extern uchar p2_active;
 // Discrim © by base lines                              *
 static int16_t rec_ii(cell*c,cell*cap);
 static int16_t rec_ii_halo(cell * c);
@@ -187,7 +187,7 @@ uchar let;
    if( let == r_cu_u)  // 'u' with cap
    if( c->col+c->w < cap->col ||
        c->col      > cap->col+cap->w) return 0;  // not centered dust
-if(0&&!p2_active)  // OLEG
+if(0&&!status_st.p2_active)  // OLEG
    if( let==r_cu_u || let==(uchar)'¨' )
        {
         B_LINES bl;

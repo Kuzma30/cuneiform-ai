@@ -71,39 +71,39 @@
 
 ////////////////////////////////////////////////////////////////////
 
-//------------------ Image attributes ---------------------
-extern int image_blth;
-// pixels per line
-extern int image_lth;
-// bytes per line
-extern unsigned char image_black;
-// mask for black pixels adding
-
-extern unsigned char db_pidx_crit;
-extern unsigned char fax1x2;
-extern unsigned char bcr_layout;
-extern unsigned char cut_page_left;
-extern unsigned char cut_page_right;
-/////////////////////////////////////////////////////////////////////////////////////
-////////////////////////////////////////////////////////////////////////////////////
+// language is a plain global of each library: the liga_* macros of
+// ligas.h, used by several libraries, read it.
 extern unsigned char language;
-extern unsigned char langSer;
-extern unsigned char langUkr;
-extern unsigned char langBul;
-// BULGAR 31.08.2000 E.P.
-extern unsigned char multy_language;
-extern unsigned char enable_table_recog;
-extern unsigned char cuts_glues_methode;
-extern unsigned char erection_enable;
-extern unsigned char cuts_point_methode;
-///////////////////////////////////////////////////////////////////////////////////////////////
-extern unsigned char p2_active;
-///////////////////////////////////////////////////////////////////////////////////////////////
-extern unsigned char spec_camera;
-extern unsigned char no_linpen;
-extern unsigned char NO_Punct;
-extern unsigned char db_special_project;
-///////////////////////////////////////////////////////////////////////////////////////////////
+
+// Recognition settings of rstr, rblock and rselstr; each of them defines
+// its own status_st.
+struct StatusSettings
+{
+    int image_blth = 0;                 // pixels per line
+    unsigned char db_pidx_crit = 1;
+    unsigned char fax1x2 = 0;
+    unsigned char bcr_layout = 0;
+    unsigned char cut_page_left = 0;
+    unsigned char cut_page_right = 0;
+    unsigned char langSer = 0;
+    unsigned char langUkr = 0;
+    unsigned char langBul = 0;
+    unsigned char multy_language = 0;
+    unsigned char enable_table_recog = 0;
+    unsigned char cuts_glues_methode = 1;
+    unsigned char erection_enable = 2;
+    unsigned char cuts_point_methode = 1;
+    unsigned char p2_active = 2;
+    unsigned char spec_camera = 0;
+    unsigned char no_linpen = 0;
+    unsigned char NO_Punct = 0;
+    unsigned char db_special_project = 0;
+};
+extern StatusSettings status_st;
+
+// exc's image geometry
+extern int image_lth;                   // bytes per line
+extern unsigned char image_black;       // mask for black pixels adding
 #ifdef Ecom
 extern Ecom Q;
 #else

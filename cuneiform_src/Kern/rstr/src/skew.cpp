@@ -67,12 +67,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "struct.h"
 #include "func.h"
 #include "pagestate.h"
+#include "status.h"
 
 struct pairs {int16_t x,y; char f;};
 typedef struct pairs pairs;
 
 extern int16_t page_nIncline;
-extern uchar fax1x2;
 
 static int16_t row,row_prev;
 static int16_t incline_prev;
@@ -239,7 +239,7 @@ static int16_t incl_init(int16_t n,pairs *pool)
   w+=d*d;
   }
  sigma=(w+n/2)/n;
- if (sigma<=((fax1x2)?2:1))
+ if (sigma<=((status_st.fax1x2)?2:1))
   {
   if (n>=NRELABMIN)
    relab=1;
@@ -278,8 +278,8 @@ static int16_t incl_init(int16_t n,pairs *pool)
     w+=d*d;
     }
   sigma=(w+m/2)/m;
-  if (m>=NRELABMIN && sigma<=((fax1x2)?2:1) ||
-      m>=NRELABMAX && sigma<=((fax1x2)?3:2))
+  if (m>=NRELABMIN && sigma<=((status_st.fax1x2)?2:1) ||
+      m>=NRELABMAX && sigma<=((status_st.fax1x2)?3:2))
    relab=1;
   else
    relab=0;
@@ -320,7 +320,7 @@ static void total_skew()
  if (page_st.line_number>1 && abs(row-row_prev)<=DPREVL)
   totincl=incline_prev;
  else totincl=page_nIncline;
- if (abs(page_st.nIncline-totincl)>((fax1x2)?DINCLF:DINCL))
+ if (abs(page_st.nIncline-totincl)>((status_st.fax1x2)?DINCLF:DINCL))
   page_st.nIncline=totincl;
  }
 

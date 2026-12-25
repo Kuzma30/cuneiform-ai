@@ -1469,7 +1469,7 @@ agacut:;
 			if ((uchar)(*c & bt) != 0)   // interval starts or continues
 			{
 				// Lepik:
-				if( !cuts_point_methode )
+				if( !status_st.cuts_point_methode )
 					if ((fl ==0) &&(!(f1 & 1)))      // beginning of vertical interval
 					{
 						int16_t ret;

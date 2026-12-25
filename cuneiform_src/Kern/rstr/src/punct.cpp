@@ -78,7 +78,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include"compat_defs.h"
 #include "linestate.h"
 
-extern uchar fax1x2;
 extern int16_t pitchsize;
 
 #define HPERMIN 4
@@ -398,8 +397,8 @@ static void bad_to_dust()
    }
   if ((c->flg&c_f_bad || c->vers[0].prob<PROBMIN) &&
       c->h<=bl.ps &&
-      (c->row+((fax1x2)?2:0)+1>=bl.bm ||
-       c->row+c->h-1-((fax1x2)?2:0)<=bl.bm ||
+      (c->row+((status_st.fax1x2)?2:0)+1>=bl.bm ||
+       c->row+c->h-1-((status_st.fax1x2)?2:0)<=bl.bm ||
        c->row+1>=bl.b2 && c->row+c->h-1<=bl.b3 && c->h<bl.ps ||
        c->cpos==ce_p_ex && (c->h>c->w || c->h<=2*bl.ps/3)))
    {
@@ -460,7 +459,7 @@ static void glue_dust()
     if (c3==NULL &&
 	(c1->h<=4*c1->w/3 && c2->h<=4*c2->w/3 || exclam(c1,c2,&bl)))
      continue;
-    if ((s>h || (c3!=NULL || fax1x2) && s>=h-1) &&
+    if ((s>h || (c3!=NULL || status_st.fax1x2) && s>=h-1) &&
 	(c1->row<bl.b2 || c2->row<bl.b2 || c3!=NULL &&
 		 (c3->row<bl.b2 || c4!=NULL && c4->row<bl.b2)) &&
 	(c1->row+c1->h>bl.bm || c2->row+c2->h>bl.bm || c3!=NULL &&
@@ -566,7 +565,7 @@ if( !compose_cell(n,clist,c) )
  c->keg=(uchar)bl->ps;
  c->nvers=0;
  // AL-JOE decicion-making was here; all c1-c4 were deleted
- if( (r&MBI) && !(language==PUMA_LANG_RUSSIAN&&!langUkr&&!langSer))
+ if( (r&MBI) && !(language==PUMA_LANG_RUSSIAN&&!status_st.langUkr&&!status_st.langSer))
   {
   c->vers[c->nvers].let='i';
   c->vers[c->nvers].prob=128;
@@ -945,7 +944,7 @@ static void punctsign(cell **ac1,cell **ac2)
    }
    else
     {
-    if( multy_language && c2->w>SMALL_SIZE &&
+    if( status_st.multy_language && c2->w>SMALL_SIZE &&
         c2->row>bl.b1 && c2->row+c2->h<bl.b4 )
         {
         dust_to_bad(c2);
@@ -1006,9 +1005,9 @@ static int16_t dustpos(int16_t h,cell *c)
 //  if (bl.n1>0 && mid+h/7<bl.b1 || c->row+c->h<=bl.b1)
   if (mid<bl.b1)    //Paul  04-10-96
            return 5;
-  if (mid<bl.b2 || !fax1x2 && mid==bl.b2)
+  if (mid<bl.b2 || !status_st.fax1x2 && mid==bl.b2)
            return 0;
-  if (c->row-(h+6)/12-fax1x2<=bl.b2 && c->row+c->h-1<=bl.bm)
+  if (c->row-(h+6)/12-status_st.fax1x2<=bl.b2 && c->row+c->h-1<=bl.bm)
    return 1;
   return 2;
   }
@@ -1040,25 +1039,25 @@ static int16_t chkdotcom(int16_t h,int16_t dp,cell *c)
  x=c->h-c->w;
  y=c->h+c->w;
  dt=cm=0;
- if (dp!=5 && !fax1x2 && c->h==1 && c->w>=3 ||
+ if (dp!=5 && !status_st.fax1x2 && c->h==1 && c->w>=3 ||
      dp==3 && 4*y<h && bl.b3-(c->row+c->h)>=MAX(2,c->h))
   goto ret;
  if (dp==5 ||
      5*y<=6*h &&
-     2*c->w+((c->h==2 || dp==3)?1:0)>c->h+((fax1x2 && c->h>2)?2:0) &&
-     (8*(x+((fax1x2)?3:0)+((c->cg_flag&c_cg_cutl)?2:0))>=-h ||
+     2*c->w+((c->h==2 || dp==3)?1:0)>c->h+((status_st.fax1x2 && c->h>2)?2:0) &&
+     (8*(x+((status_st.fax1x2)?3:0)+((c->cg_flag&c_cg_cutl)?2:0))>=-h ||
 	 5*x>=-y || dp>=3 &&4*x>=-y || dp!=2 && c->h<=3 && c->w<=2*c->h) &&
-     (x<=0 || ((!dp || dp==4)?8:5)*(x+((fax1x2)?1:0))<=h) &&
+     (x<=0 || ((!dp || dp==4)?8:5)*(x+((status_st.fax1x2)?1:0))<=h) &&
      (x<=0 || ((!dp || dp==4)?6:3)*x<=y) &&
-     (dp!=2 || x+1+((fax1x2)?2:0)>=0 || c->w<=3) &&
-     (c->h+((fax1x2)?2:0)>3 || dp!=4) &&
+     (dp!=2 || x+1+((status_st.fax1x2)?2:0)>=0 || c->w<=3) &&
+     (c->h+((status_st.fax1x2)?2:0)>3 || dp!=4) &&
      (c->w<3 || c->h<2*c->w || c->row+c->h<=bl.b3) &&
-     (!fax1x2 || dp!=4 || c->h<c->w))
+     (!status_st.fax1x2 || dp!=4 || c->h<c->w))
   dt=1;
  if (dp!=5 && dp!=2 && (dp!=3 || c->row>=bl.bm-1) &&
      27*y>=8*h && 2*y<=3*h &&
-     (x+((fax1x2)?3:0)>=((!dp || dp==4)?-1:0) &&
-	      (c->h>=((fax1x2 || dp==4)?4:5) || dp<2) || x>0))
+     (x+((status_st.fax1x2)?3:0)>=((!dp || dp==4)?-1:0) &&
+	      (c->h>=((status_st.fax1x2 || dp==4)?4:5) || dp<2) || x>0))
   cm=1;
  if (cm && dp<=1 && c->row>bl.b2)
   {cm=0; dt=1;}
@@ -1067,7 +1066,7 @@ static int16_t chkdotcom(int16_t h,int16_t dp,cell *c)
   if (rstr==NULL) rstr=save_raster(c);
   hc=c->h; wc=c->w;
   ls=(wc+7)>>3;
-  if ((dp==4 || fax1x2 && dp==3 && -3*x<=2*c->h) && hc>=3)
+  if ((dp==4 || status_st.fax1x2 && dp==3 && -3*x<=2*c->h) && hc>=3)
    {
    for (j=0; !(rstr[j>>3]&(128>>(j%8))); j++) ;
    for (k=0; !(rstr[(hc-1)*ls+(k>>3)]&(128>>(k%8))); k++) ;
@@ -1081,7 +1080,7 @@ static int16_t chkdotcom(int16_t h,int16_t dp,cell *c)
    for (k=wc-1; !(rstr[i*ls+(k>>3)]&(128>>(k%8))); k--) ;
    if (wm<(k-j+1)) wm=k-j+1;
    }
-  if ((8*(hc-wm+((fax1x2)?1:0)+((!dp || dp==4)?1:0))>=h || 5*wm<=3*hc) &&
+  if ((8*(hc-wm+((status_st.fax1x2)?1:0)+((!dp || dp==4)?1:0))>=h || 5*wm<=3*hc) &&
       wm<wc)
    dt=0;
   else
@@ -1090,7 +1089,7 @@ static int16_t chkdotcom(int16_t h,int16_t dp,cell *c)
    for (j=0; !(rstr[i+(j>>3)]&(128>>(j%8))); j++) ;
    for (k=wc-1; !(rstr[i+(k>>3)]&(128>>(k%8))); k--) ;
    if (2*(k-j+1)<=wc || dp==4 && 7*(k-j+1)<=4*wc ||
-       x+((fax1x2)?3:0)>1 && 4*(k-j+1)<=3*wc ||
+       x+((status_st.fax1x2)?3:0)>1 && 4*(k-j+1)<=3*wc ||
        (dp==0 || dp==4) && 4*j>=wc && 4*(k-j+1)<=3*wc)
     {
     if (hc>4 || dp<2) dt=0;
@@ -1122,7 +1121,7 @@ static int16_t chkdotcom(int16_t h,int16_t dp,cell *c)
     }
    }
   }
- if (dt && cm && (hc>=5 || fax1x2 && hc==4))
+ if (dt && cm && (hc>=5 || status_st.fax1x2 && hc==4))
   {
   for (s=0,i=1; i<hc-1; i++,s+=k-j+1)
    {
@@ -1130,7 +1129,7 @@ static int16_t chkdotcom(int16_t h,int16_t dp,cell *c)
    for (k=wc-1; !(rstr[i*ls+(k>>3)]&(128>>(k%8))); k--) ;
    }
   s=(s+(hc-2)/2)/(hc-2);
-  if ((6*(hc-s+((fax1x2 || !dp || dp==4)?1:0))<h && 5*s>3*hc) || s==wc)
+  if ((6*(hc-s+((status_st.fax1x2 || !dp || dp==4)?1:0))<h && 5*s>3*hc) || s==wc)
    cm=0;
   }
 ret:
@@ -1172,7 +1171,7 @@ static int16_t chkquot(int16_t h,int16_t dp,cell *c)
     i=i1; j=j1; k=k1;
     }
    }
-  if (min<c->h && 14*min<=11*((c->h)+((fax1x2)?2:0)))
+  if (min<c->h && 14*min<=11*((c->h)+((status_st.fax1x2)?2:0)))
    {
    j1=j; k1=k;
    if (j) j--;
@@ -1389,9 +1388,8 @@ static int16_t chkquocks(int16_t h,int16_t dp,cell *c)
    }
    if(chkquocks2(c,rstr,c->h,c->w,d)) goto ret;
 {
-extern uchar multy_language;
    // >> similar з , << similar Є,­
-   if( multy_language && d!=0 && c->h>12 )
+   if( status_st.multy_language && d!=0 && c->h>12 )
     {
     int16_t ii,jj,ll;
     if( d>0 && j1*8<c->w )
@@ -1583,7 +1581,7 @@ static void intval(cell *c,cell *cb)
 	 {
 	 if (c1->col+MAX(3,c1->w)+((italic && c1->row>c2->row)?3:0)<c2->col
 	     || MIN(c1->row,c2->row)<
-			     cbb->row-((fax1x2)?3:2)-((pitchsize)?1:0) &&
+			     cbb->row-((status_st.fax1x2)?3:2)-((pitchsize)?1:0) &&
 		MAX(c1->row,c2->row)>=bl.bm
 	      /*|| (d=c1->row-c2->row)<=4 && d>=-4*/)
 	  {fe=1; fm=0;}
@@ -1591,16 +1589,16 @@ static void intval(cell *c,cell *cb)
 	  {
 	  if (((l1==':' || l1=='-' || l1==0x27 && 7*(c1->h-c1->w)<=h &&
 		  (abs(c1->h+c1->w-(c2->h+c2->w))<=3 || dustpos(h,c1)) ||
-						   fax1x2 && l1=='=') &&
+						   status_st.fax1x2 && l1=='=') &&
 	       (l2=='.' && c2->row<bl.b3 ||
-		  (l2==':' || fax1x2 && l2=='=') && dustpos(h,c2)>=2 ||
+		  (l2==':' || status_st.fax1x2 && l2=='=') && dustpos(h,c2)>=2 ||
 		  l2==',' && abs(c1->h+c1->w-(c2->h+c2->w))<=3 &&
 						  c2->row+c2->h<=bl.b3) ||
 	       (l2==':' || l2=='-' || l2==0x27 && 7*(c2->h-c2->w)<=h &&
 		  (abs(c1->h+c1->w-(c2->h+c2->w))<=3 || dustpos(h,c2)) ||
-						   fax1x2 && l2=='=') &&
+						   status_st.fax1x2 && l2=='=') &&
 	       (l1=='.' && c1->row<bl.b3 ||
-		  (l1==':' || fax1x2 && l1=='=') && dustpos(h,c1)>=2 ||
+		  (l1==':' || status_st.fax1x2 && l1=='=') && dustpos(h,c1)>=2 ||
 		  l1==',' && abs(c1->h+c1->w-(c2->h+c2->w))<=3 &&
 						  c1->row+c1->h<=bl.b3)) &&
 	      (abs(c1->h-c2->h)<=2 ||
@@ -1627,11 +1625,11 @@ static void intval(cell *c,cell *cb)
 	   {
 	   if (((l1==':' || l1=='-' && 2*c1->h>=c1->w ||
 		 l1==0x27 && 7*(c1->h-c1->w)<=h ||
-		 fax1x2 && l1=='=') && c1->row<=bl.bm &&
+		 status_st.fax1x2 && l1=='=') && c1->row<=bl.bm &&
 		(l2==',' || l2=='.' && dustpos(h,c2)==3 && c2->h>c1->h) ||
 		(l2==':' || l2=='-' ||
 		 l2==0x27 && 7*(c2->h-c2->w)<=h ||
-		 fax1x2 && l2=='=') && c2->row<=bl.bm &&
+		 status_st.fax1x2 && l2=='=') && c2->row<=bl.bm &&
 		(l1==',' || l1=='.' && dustpos(h,c1)==3 && c1->h>c2->h)))
 	    {
 	    if (abs(c1->w-c2->w)<=3 ||
@@ -1691,7 +1689,7 @@ static void intval(cell *c,cell *cb)
      {
      if ((d==2 || d==1 && c1->row>bl.b2) &&
 	 bl.b3-(c1->row+c1->h)>=3 && (bl.n2>0 || c1->row<=bl.bm) &&
-	 c1->w+((c1->next->flg&c_f_fict)?1:0)>c1->h+((fax1x2)?2:0))
+	 c1->w+((c1->next->flg&c_f_fict)?1:0)>c1->h+((status_st.fax1x2)?2:0))
       {
       c1->vers[0].let=c1->h>c1->w+1?'-':'.'; // Oleg
       c1->vers[0].prob=150;
@@ -1701,7 +1699,7 @@ static void intval(cell *c,cell *cb)
       if (d>2 ||
 	  d==2 && c1->row+c1->h/2>bl.bm && !(c1->cg_flag&c_cg_cut) &&
 	  (c1->row>bl.bm+1 || c1->row+c1->h+MAX(2,bl.ps/6)>=bl.b3) ||
-	  d<2 && c1->row<bl.b2 && c1->h+((fax1x2)?2:0)>=c1->w &&
+	  d<2 && c1->row<bl.b2 && c1->h+((status_st.fax1x2)?2:0)>=c1->w &&
 							   c1->h>=bl.ps/4)
        {
        c1->vers[0].let=(d<2)?0x27:'.';

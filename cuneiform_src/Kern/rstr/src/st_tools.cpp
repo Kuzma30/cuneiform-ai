@@ -86,6 +86,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "minmax.h"
 #include "linestate.h"
 #include "stickstate.h"
+#include "status.h"
 
 static int16_t correct_braces(uchar fun[],int16_t n,int16_t lev,int16_t typ);
 static int16_t num_zero_intervals(uchar fun[],int16_t n,int16_t lev);
@@ -97,7 +98,6 @@ static int16_t kill_version( uchar prob);
 //////  extern int16_t pen_up, pen_dn;	// 10.01.1994	for OTLADKA PRINT ONLY;
 //  extern int16_t pen_up;		// 17.01.1994	for OTLADKA 't'
 
-  extern uchar enable_table_recog; // Oleg : 10-02-95 09:05pm : sheet version
   extern Bool test_alphabet_elem(uchar let);
 /*......................................................................*/
 static uint16_t mkm3=0x3333,	// MK Variables
@@ -123,7 +123,7 @@ void new_vers( cell *c, uchar vers, uchar prob)
 int16_t n=(c->flg&c_f_dust)?0:c->nvers,spec_sym=( chkbullet(vers) || vers=='*' );
 cell *tmp = c->prev;
 
-if( enable_table_recog )
+if( status_st.enable_table_recog )
 if( !test_alphabet_elem(vers) )  return;
 
 if( !(c->flg&(c_f_let|c_f_bad)) )

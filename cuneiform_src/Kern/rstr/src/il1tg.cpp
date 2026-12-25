@@ -96,7 +96,6 @@ struct statist             // structure for statistics
  };
 
 
-extern uchar fax1x2;
 
 PeakState peak_st;
 
@@ -208,13 +207,13 @@ loop:;
         NHcell  (C);
         TYcell  (C);
         GCcell  (C);
-   if( language == PUMA_LANG_RUSSIAN && langUkr ){
+   if( language == PUMA_LANG_RUSSIAN && status_st.langUkr ){
       int16_t  i;
       for(i=0;i<C->nvers;i++)
         if( C->vers[i].let == liga_i )
           C->vers[i].let = 'i';
    }
-   if( language == PUMA_LANG_RUSSIAN && langSer ){
+   if( language == PUMA_LANG_RUSSIAN && status_st.langSer ){
       int16_t  i;
       for(i=0;i<C->nvers;i++){
         if( C->vers[i].let == liga_j )
@@ -736,7 +735,7 @@ static void oarecog(cell *C)
         goto fin;
     }
     d = 1;
-    if ( fax1x2 ) d = 0;
+    if ( status_st.fax1x2 ) d = 0;
     if (difference (hist [4], (int16_t)(dy * 1 / 10), (int16_t)(dy * 9/10)) <= d)
     {
         strcat (recog_res, "a");

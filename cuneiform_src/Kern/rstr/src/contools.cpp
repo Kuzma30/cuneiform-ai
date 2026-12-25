@@ -59,14 +59,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "context.h"
 #include "linutil.h"
 #include "lang.h"
+#include "status.h"
 
 
 static int16_t LiliI                (cell *);
 static int16_t bon_to_dig           (cell *);
 static Bool apostr_ll           (cell *);
 static void inc_or_dec_slash    (cell *wc, int16_t numv);
-extern uchar langUkr;
-extern uchar langSer;
 
 int16_t check_numb_2_9 (uchar c)
 //
@@ -101,7 +100,7 @@ int16_t check_numb_2_9 (uchar c)
  if (is_upper(c))
         return TRUE;
 
- if( language == PUMA_LANG_RUSSIAN && langSer ){
+ if( language == PUMA_LANG_RUSSIAN && status_st.langSer ){
     switch( c )
     {
        case SERB_HH:     return TRUE;
@@ -412,7 +411,7 @@ int16_t check_numb_2_9 (uchar c)
     }
  }
 
- if( language==PUMA_LANG_RUSSIAN && langUkr ){
+ if( language==PUMA_LANG_RUSSIAN && status_st.langUkr ){
   switch(c)
     {
     case UKR_E  : return TRUE;
@@ -433,7 +432,7 @@ int16_t check_numb_2_9 (uchar c)
 
  if (is_lower(c)) return TRUE;
 
- if( language == PUMA_LANG_RUSSIAN && langSer ){
+ if( language == PUMA_LANG_RUSSIAN && status_st.langSer ){
     switch( c )
     {
        case SERB_hh:     return TRUE;
@@ -756,7 +755,7 @@ int16_t check_numb_2_9 (uchar c)
     }
  }
 
-if( language==PUMA_LANG_RUSSIAN && langUkr ){
+if( language==PUMA_LANG_RUSSIAN && status_st.langUkr ){
   switch(c)
     {
     case UKR_e  : return TRUE;
@@ -894,7 +893,7 @@ int16_t check_foreign_language_ligature_slavic(uchar c)
 // if ((c >= ligas_beg)&&(c <= ligas_end)) return 1;    // ligatures B1-BF
 
  if ( language != PUMA_LANG_ENGLISH &&
-      !(language == PUMA_LANG_RUSSIAN && langSer) &&
+      !(language == PUMA_LANG_RUSSIAN && status_st.langSer) &&
 	  ! is_cen_language(language) &&		// 07.09.2000 E.P.
 	  ! is_baltic_language(language) &&		// 09.07.2001 E.P.
 	  ! is_turkish_language(language) &&	// 21.05.2002 E.P.
@@ -921,7 +920,7 @@ int16_t check_foreign_language_ligature_slavic(uchar c)
   if ( language == PUMA_LANG_HUNGAR && is_hungar_special (c))
     return 1;
 
-  if( language == PUMA_LANG_RUSSIAN && langSer &&
+  if( language == PUMA_LANG_RUSSIAN && status_st.langSer &&
       is_serbian_special( c ) )
     return 1;
 
@@ -1139,7 +1138,7 @@ int16_t nv;
    }
   nv = get_nvers(C, '/');
   if ( nv == -1 ) continue;
-  if( language == PUMA_LANG_RUSSIAN && langSer  && nv &&
+  if( language == PUMA_LANG_RUSSIAN && status_st.langSer  && nv &&
       C->nvers && C->vers[0].let==SERB_j )
       continue;
   inc_or_dec_slash(C, nv);

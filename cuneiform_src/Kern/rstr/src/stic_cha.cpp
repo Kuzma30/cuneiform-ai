@@ -75,8 +75,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   #include "stick.h"
 #include "minmax.h"
 #include "stickstate.h"
+#include "status.h"
 
-extern uchar fax1x2;	// MK NEW 06.01.1993
 //////extern uchar left0[], right0[];	// MK NEW 19.01.1993
 /*......................................................................*/
 #ifdef	MKPRINT_ENABLE				// MK OTLADKA Variables
@@ -1345,7 +1345,7 @@ if( sig_wide )	mode = (mode>>1) - 1;		/* thick stick */
 if( base<2 )  { if( n>12 ) return(0); };	/* too high base */
 
 /*......................................................................*/
-if (!fax1x2)  {					// OLD OLEG: NO FAX
+if (!status_st.fax1x2)  {					// OLD OLEG: NO FAX
 	n /= 3;			// (h/3): limit of neck begin  */
 //////	base -= base<5?1:2;	// NB: OLEG used mod.base &zB [base+i]
 	i1 = (base<5) ? (base-1) : (base-2);	// (-1,0,+1) or (-2,-1,0)
@@ -1400,7 +1400,7 @@ if( mode==1 && ml==0 )				// OLD: NOT CHANGED #####
 if ( ml < (mode - 2) )	return (3);	// 18.02.1993	NECK=3 !!!!!!!!!!
 /*......................................................................*/
 					// 16.02.1993 MK: similar 't'
-if ( fax1x2 && base<=5 && ml>=(mode-1) &&
+if ( status_st.fax1x2 && base<=5 && ml>=(mode-1) &&
      (right[0] - left[0]) < (right[2] - left[2]) &&
      (right[2] - left[2]) < (right[4] - left[4]) )
 	return (0);
@@ -1424,7 +1424,7 @@ if( n_less==0 ) {  // not find neck belong diapason base,base+3 (base correct)
 	else	{			/* width neck > width stick - 1 */
 					// MK PROBAS 04.02.1993
 //////		if (fax1x2)  f = ( (f-1) & 0xFE ) + 1;	// FAX: 5->5, 6->5;
-		if (fax1x2)  f = (f-1) & 0xFE;		// FAX: 5->4, 6->4;
+		if (status_st.fax1x2)  f = (f-1) & 0xFE;		// FAX: 5->4, 6->4;
 //////mkmb |= (f&0xFF);
 //mkm2 |= (f&0xFF);
 		if( f>=n-1 ) return (1);  /* low neck  */

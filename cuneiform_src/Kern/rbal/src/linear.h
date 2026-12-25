@@ -94,6 +94,8 @@ typedef struct hi_ac_t { int16_t all, b1, a1, b2, a2, bc; } hi_ac;
 
 extern int16_t  line_number;
 extern uchar fax1x2;
+extern unsigned char spec_camera;
+extern unsigned char no_linpen;
 
 int16_t defbas(int16_t filter);
 void diffs_by_vers();

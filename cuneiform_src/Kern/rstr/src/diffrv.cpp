@@ -261,7 +261,7 @@ snvers=c->nvers;
  if( c->vers[0].let == bad_char )
     return;
 
- if(  erection_enable && (c->pos_inc&erect_rot)   &&
+ if(  status_st.erection_enable && (c->pos_inc&erect_rot)   &&
       c->stick_inc!=NO_INCLINE && c->stick_inc>200 )
         inc = c->stick_inc;
 
@@ -380,7 +380,7 @@ snvers=c->nvers;
       } // reject weak letters
 
     dd = 1;
-    if( enable_table_recog )
+    if( status_st.enable_table_recog )
       dd = test_alphabet_elem( v0->let ) ;
 
     if( dd )
@@ -467,7 +467,7 @@ snvers=c->nvers;
              break;
         case  (uchar)'®':
             if( cc )
-                if(  !(erection_enable && (cc->pos_inc&erect_rot))  )
+                if(  !(status_st.erection_enable && (cc->pos_inc&erect_rot))  )
                     d_cun = check_oa( cc,'®',&_rst);
             break;
         case  (uchar)' ':
@@ -475,7 +475,7 @@ snvers=c->nvers;
             break;
         case  (uchar)'н':
 						// В болгарском нет Ээ. 08.09.2000 E.P.
-			if (language==PUMA_LANG_RUSSIAN && langBul)
+			if (language==PUMA_LANG_RUSSIAN && status_st.langBul)
 				{d_cun = 200;break;}
 
             d_cun += check_veza(cc,(seg_bw*)segment_pool,_rst.h,_rst.w,v0->let);
@@ -571,7 +571,7 @@ snvers=c->nvers;
        }
 
     dd=-1;
-    if( enable_table_recog )
+    if( status_st.enable_table_recog )
       if( !test_alphabet_elem(v0->let) )
         dd=digital_string_penalty;
     if( dd<0 )
@@ -1586,7 +1586,7 @@ Bool check_dnri_hook_cell( cell * c , int16_t w)
       {
       if( i->e>ri )
         ri = i->e;
-      if( !erection_enable )
+      if( !status_st.erection_enable )
         {
         hist_d[ind] -= i->l;  /* number of bits      in row   */
         hist_n[ind] --;   /* number of intervals in row   */
@@ -2729,7 +2729,7 @@ ret:
     case (uchar)'§'  : return pen_z;
     case (uchar)'н'  :
 			   // В болгарском нет э. 08.09.2000 E.P.
-	   if (language==PUMA_LANG_RUSSIAN && langBul)
+	   if (language==PUMA_LANG_RUSSIAN && status_st.langBul)
 			return 200;
 
 		return pen_ie;
@@ -3061,7 +3061,7 @@ while((c=c->nextl) != NULL )
         if(pass == 0 && !(c->nextl->cg_flag & c_cg_cut))
             continue;
         if(
-			langBul || // В Болгарском нет Ыы! // 08.09.2000 E.P.
+			status_st.langBul || // В Болгарском нет Ыы! // 08.09.2000 E.P.
 
 			// heights very different
 			abs(c->h - c->nextl->h) > 3 ||

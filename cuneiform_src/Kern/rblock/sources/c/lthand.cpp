@@ -72,7 +72,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "my_mem.h"
 #include "minmax.h"
 
-# define xLastImagePixel  (image_blth - 1)
+# define xLastImagePixel  (status_st.image_blth - 1)
 
 void BlocksCutPageEdges ()
 {
@@ -115,11 +115,11 @@ void BlocksCutPageEdges ()
 
         xRightBlockEdge = MAX (x1, x2);
 
-	if (cut_page_left                          &&
+	if (status_st.cut_page_left                          &&
             xLeftBlockEdge  < 32                   &&
             xRightBlockEdge < xLastImagePixel / 2
                 ||
-	    cut_page_right                         &&
+	    status_st.cut_page_right                         &&
             xRightBlockEdge > xLastImagePixel - 32 &&
             xLeftBlockEdge  > xLastImagePixel / 2)
         {

@@ -64,6 +64,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "struct.h"
 #include "func.h"
+#include "status.h"
 
 #define P   'd'        /* snap identifier for module PROP.C */
 #define MaxNumPass 14  /* maximal number of passes */
@@ -93,9 +94,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 cell *cell_f();         /* get first cell of the string */
 /*  short_recog_cell(cell *);  */   /* recognition of the cell */
 puchar proptab_ptr();          /* obtain ptr to proportional table */
-extern uchar db_pidx_crit;     /* use or not use proportional crit. */
 extern uchar *letters_pidx_table;
-extern uchar fax1x2;
 
 typedef struct prop_struct
  {
@@ -157,7 +156,7 @@ void prop(int16_t call_num)
 {
 prop_struct glstr;
   call_flag = call_num;
-  if (!db_pidx_crit) return;
+  if (!status_st.db_pidx_crit) return;
   glp=&glstr;
   glp->npass=0;              /* clean the pass number on the string */
   prop_st.prop_in_trouble = 0;
@@ -399,7 +398,7 @@ DRR_Ret:
 
 int16_t prop_index(int16_t h, int16_t w)
 {
- if (fax1x2)	h+=2;
+ if (status_st.fax1x2)	h+=2;
  if (w <= h)   	return ((uint16_t)w << 6) / h;
  else		return 128 - ((uint16_t)h << 6) / w;
 }

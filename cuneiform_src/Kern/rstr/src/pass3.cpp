@@ -207,13 +207,13 @@ attrlin.l_hei=0;
 attrlin.incline             =page_st.nIncline;
 attrlin.language                =language;
 attrlin.erection                =erection_inc;
-if( language==PUMA_LANG_RUSSIAN && multy_language )
+if( language==PUMA_LANG_RUSSIAN && status_st.multy_language )
     attrlin.language            =PUMA_LANG_RUSENG;
-if( language==PUMA_LANG_RUSSIAN && langUkr )
+if( language==PUMA_LANG_RUSSIAN && status_st.langUkr )
     attrlin.language            =PUMA_LANG_UKRAINIAN;
-if( language==PUMA_LANG_RUSSIAN && langSer )
+if( language==PUMA_LANG_RUSSIAN && status_st.langSer )
     attrlin.language            =PUMA_LANG_SERBIAN;
-if( language==PUMA_LANG_RUSSIAN && langBul )
+if( language==PUMA_LANG_RUSSIAN && status_st.langBul )
     attrlin.language            =PUMA_LANG_BULGAR;
 strcpy((char*)attrlin.VersionName,"EmptyLine");
 //attrlin.Flags|=CSTR_STR_EMPTY;
@@ -346,7 +346,7 @@ void pass3(CSTR_line ln,CSTR_line lout)
     pass_start();
     font_ready=FALSE;
 
-    if(p2_active)
+    if(status_st.p2_active)
         { // some init
         extern Bool pass4_in;
         pass4_in = TRUE;
@@ -360,10 +360,10 @@ void pass3(CSTR_line ln,CSTR_line lout)
         Step         = 0;
         no_crit      = 0;
         setup_string();
-        if(p2_active)
+        if(status_st.p2_active)
             {
             lbs.bs_got=0;
-            if( language==PUMA_LANG_RUSSIAN && multy_language )
+            if( language==PUMA_LANG_RUSSIAN && status_st.multy_language )
                 {
                 lneout = CSTR_GetLineHandle(page_st.line_number, CSTR_LINVERS_ENGOUT);
                 if( lneout )
@@ -376,7 +376,7 @@ void pass3(CSTR_line ln,CSTR_line lout)
             goto got_line;          // skip bilingual block
             }
 
-            pass2 = (  multy_language );
+            pass2 = (  status_st.multy_language );
 
             Lang=language;
 
@@ -400,7 +400,7 @@ void pass3(CSTR_line ln,CSTR_line lout)
 
 for (Step=0; Step<pass2+1; Step++ )
     {
-        if(p2_active && Step > 0)
+        if(status_st.p2_active && Step > 0)
             break;
 
         if( pass2 )
@@ -468,7 +468,7 @@ for (Step=0; Step<pass2+1; Step++ )
             }
 
 no_ready_BL:;
-        if(!p2_active&&!Step)
+        if(!status_st.p2_active&&!Step)
             avdens();
         if ((cell_f()->nextl)->next==NULL)
         {
@@ -478,7 +478,7 @@ no_ready_BL:;
             goto cont;
         }
 
-        if( !spec_camera && pass2 && language==PUMA_LANG_ENGLISH)
+        if( !status_st.spec_camera && pass2 && language==PUMA_LANG_ENGLISH)
             ReRecognizeComponents();
 
 // удалить "черные квадраты"
@@ -496,7 +496,7 @@ no_ready_BL:;
 // ищутся допустимые пропорции букв в строке
          prop(0);
 
-        if( spec_camera )
+        if( status_st.spec_camera )
             no_crit      = 0;
         else
             no_crit=small_english_str();
@@ -510,9 +510,9 @@ no_ready_BL:;
             {
             bring_dust(0);
             }
-        if( spec_camera && test_bl_comps(!Step?ln:lne) )
+        if( status_st.spec_camera && test_bl_comps(!Step?ln:lne) )
             {
-            no_linpen=1; // NO CUT
+            status_st.no_linpen=1; // NO CUT
             }
 
 // характеристики по позиции на БЛ
@@ -530,7 +530,7 @@ no_ready_BL:;
             }
 
 ready_BL:;
-        if( spec_camera )
+        if( status_st.spec_camera )
             no_crit      = 0;
         else if( !no_crit )
             no_crit = test_short_english_blines();
@@ -568,7 +568,7 @@ ready_BL:;
 //проверка-поиск стандартной высоты, ширины
         checkpitch();
         clear_dust_alternates();
-        if( !Step && !p2_active)
+        if( !Step && !status_st.p2_active)
             {
             if(  cur_line.scale )
                 {
@@ -586,7 +586,7 @@ ready_BL:;
             }
 
 // проверка букв на наклонность, выпрямление с бритьем, перераспознвание
-        if(erection_enable)
+        if(status_st.erection_enable)
             {
             erection_incline_words(0);
             if( erection_cond_language(language) )
@@ -601,7 +601,7 @@ ready_BL:;
 
 
 // распознать звезду,процент. Распознаём отдельно, так как единообразно не удаётся
-        if ( !( language == PUMA_LANG_DIG || NO_Punct ) )
+        if ( !( language == PUMA_LANG_DIG || status_st.NO_Punct ) )
             {
             star();
             perc();
@@ -609,21 +609,21 @@ ready_BL:;
 
 // распознать 'Й'. Русская буква с шапкой распознаётся уникальным алгоритмом,
 //		а не через accent(), как русская буква 'Ё'
-        if( language == PUMA_LANG_RUSSIAN && !langUkr && !langSer ) //&& !langBul) Almi&Oleg
+        if( language == PUMA_LANG_RUSSIAN && !status_st.langUkr && !status_st.langSer ) //&& !langBul) Almi&Oleg
             proc_ii();//paste '©'
 
 
         // чистим версии
-        if ( language == PUMA_LANG_DIG || NO_Punct )
+        if ( language == PUMA_LANG_DIG || status_st.NO_Punct )
             AKClearVers();
 
 ///////// Common code block
 got_line:
-        if(!p2_active && Step == 0)
+        if(!status_st.p2_active && Step == 0)
             {
             set_cells_language(language);
             }
-        else if(p2_active && Step == 0)
+        else if(status_st.p2_active && Step == 0)
             {
             int32_t ret;
 #ifdef _USE_PASS2_
@@ -697,9 +697,9 @@ got_line:
             }
 
 
-                if(language == PUMA_LANG_RUSSIAN && !langUkr && !langSer && !langBul)
+                if(language == PUMA_LANG_RUSSIAN && !status_st.langUkr && !status_st.langSer && !status_st.langBul)
                         proc_bI(1);//glue all 'л'
-        if( p2_active && cell_f()->next==cell_l() )
+        if( status_st.p2_active && cell_f()->next==cell_l() )
             {
             if( language==PUMA_LANG_ENGLISH && Step )
                 { eng=0;  break;  }
@@ -707,7 +707,7 @@ got_line:
             goto end;
             }
         }
-        if(!p2_active)
+        if(!status_st.p2_active)
             {
             // Oleg : 11-01-1999 for trash bad lines
             B_LINES my_bases;
@@ -723,7 +723,7 @@ got_line:
                 }
 
 // разрезание-склейка тем или иным методом (зависит от языка и установок)
-            if( !cuts_glues_methode )
+            if( !status_st.cuts_glues_methode )
                     {
                     make_all_cuts();
                     }
@@ -736,40 +736,40 @@ got_line:
                             }
                     else
                             {
-                            uchar sv = cuts_point_methode;
+                            uchar sv = status_st.cuts_point_methode;
 
-                            cuts_point_methode = 0 ;       // leman def cut points
+                            status_st.cuts_point_methode = 0 ;       // leman def cut points
                             make_all_cuts();               // leman cut process
-                            cuts_point_methode = sv;
+                            status_st.cuts_point_methode = sv;
 
                             }
                     }
 // распознавание Ы. Это, действительно уникальная буква, состоящая из двух компонент, стоящих рядом.
 //			Аналога в латинице нет.
 // распознавание особых украинских букв, а также сербских, болгарских и других, производимых из алфавита кириллицы
-            if( language == PUMA_LANG_RUSSIAN && !langUkr && !langSer && !langBul)
+            if( language == PUMA_LANG_RUSSIAN && !status_st.langUkr && !status_st.langSer && !status_st.langBul)
                     proc_bI(0);                        //paste cutted '|'
-            if( language == PUMA_LANG_RUSSIAN && langUkr )
+            if( language == PUMA_LANG_RUSSIAN && status_st.langUkr )
                     proc_Ukr();                        //UKRAINIAN "iI & .."
-            if( language == PUMA_LANG_RUSSIAN && !langSer ) //&& !langBul)Almi&Oleg
+            if( language == PUMA_LANG_RUSSIAN && !status_st.langSer ) //&& !langBul)Almi&Oleg
                     proc_ii();                         //paste '©'
 
-            if( !cuts_glues_methode ||
-                    cuts_glues_methode && language != PUMA_LANG_RUSSIAN )
+            if( !status_st.cuts_glues_methode ||
+                    status_st.cuts_glues_methode && language != PUMA_LANG_RUSSIAN )
                     make_all_glues();
 
-            if(language == PUMA_LANG_RUSSIAN && !langUkr && !langSer && !langBul)
+            if(language == PUMA_LANG_RUSSIAN && !status_st.langUkr && !status_st.langSer && !status_st.langBul)
                     proc_bI(1);                       //glue all 'л'
             }
 
 // распознавание особых символов TM
         if (!pass2 || !Step)
             TM_control();
-        if(p2_active)
+        if(status_st.p2_active)
             delete_spaces();
 
 // проверка букв на наклонность, выпрямление с бритьем, перераспознвание после выпрямления
-        if(!p2_active && erection_enable)
+        if(!status_st.p2_active && status_st.erection_enable)
             erection_incline_words(1);
 
         if( erection_cond_language(language) )
@@ -782,16 +782,16 @@ got_line:
             erection_delete();
 
         // чистим версии
-        if ( language == PUMA_LANG_DIG || NO_Punct)
+        if ( language == PUMA_LANG_DIG || status_st.NO_Punct)
             AKClearVers();
 
 // проверка сходных английских версий (DO FP ...)
-        if( !p2_active )
+        if( !status_st.p2_active )
             differ();
 
 // проверка il1. Явно устаревшая функция
-        if( !p2_active )
-            if( !(language==PUMA_LANG_RUSSIAN && langSer) )
+        if( !status_st.p2_active )
+            if( !(language==PUMA_LANG_RUSSIAN && status_st.langSer) )
                 il1();
 
 // распознавание особых символов BULLET (прямоугольник, эллипс, треугольник)
@@ -842,11 +842,11 @@ got_line:
 
 // финальное уточнение БЛ
         if( !Step || Step && !no_crit )
-            if(!p2_active && !cur_line.readyBL ) // ???
+            if(!status_st.p2_active && !cur_line.readyBL ) // ???
                 basefin(!Step?ln:lne);  // Nick 12.02.001
 			// was basefin(Step?ln:lne);  // Nick 12.02.001
 
-        if( (language==PUMA_LANG_RUSSIAN && langSer) )
+        if( (language==PUMA_LANG_RUSSIAN && status_st.langSer) )
             {
 // распознавание особых сербских букв. Эвристики, корректирующие недостатки 3х5
             serbian_J2j();
@@ -860,7 +860,7 @@ got_line:
             erection_delete();
 
 // распознавание-расстановка пунктуации
-        if( !(language == PUMA_LANG_DIG || NO_Punct ) )
+        if( !(language == PUMA_LANG_DIG || status_st.NO_Punct ) )
             punct();
 
         clear_punct_twin_flags();
@@ -913,7 +913,7 @@ got_line:
 
 // замена альтернатив по контексту
         context();
-        if( p2_active )
+        if( status_st.p2_active )
             {
             set_spell_solid();
             }
@@ -959,9 +959,9 @@ got_line:
             }
 
 merge_lines:;
-    if( !p2_active )
+    if( !status_st.p2_active )
         set_cells_language(language);
-    if( spec_camera )
+    if( status_st.spec_camera )
         kill_dusts_spaces();
 
 // перевод в строку CSTR
@@ -990,7 +990,7 @@ if( pass2 )
         language = PUMA_LANG_RUSSIAN;
         trees_load_fict();
 
-        RSADD_SetRSTR(spec_camera);
+        RSADD_SetRSTR(status_st.spec_camera);
         res=RSADD_take(lout,lneout);
 
         p2_Cstr2Cell( lout,NULL,NULL,TRUE,CSTR_f_dust);
@@ -1011,17 +1011,17 @@ if( pass2 )
     }
 
 //распознавание особых символов - '®','©'
-if( !( language == PUMA_LANG_DIG || NO_Punct ) )
+if( !( language == PUMA_LANG_DIG || status_st.NO_Punct ) )
     trade_marks ();
 
 if( pass2 )
     language = PUMA_LANG_RUSSIAN;
 
 // русско-английский контекст
-if( pass2 && !p2_active )
+if( pass2 && !status_st.p2_active )
     russian_english_context();
 
-if(!p2_active)
+if(!status_st.p2_active)
     {
     if( pass2 )
         {
@@ -1031,7 +1031,7 @@ if(!p2_active)
         }
     }
 clean_line();
-if( p2_active)
+if( status_st.p2_active)
     {
     int16_t p2Ps= p2_GetPs();
     if(p2Ps )
@@ -1063,12 +1063,12 @@ clear_twin_flags();
 snap_newpass('g');
 
 // перевод лигатур
-if( p2_active || language!=PUMA_LANG_RUSSIAN&&language!=PUMA_LANG_ENGLISH )
+if( status_st.p2_active || language!=PUMA_LANG_RUSSIAN&&language!=PUMA_LANG_ENGLISH )
     convert_ligas();
 
 ready_result:;
 // пишем в ту же строку - старое содержимое удалим
-if( p2_active )  // p2_active ?
+if( status_st.p2_active )  // p2_active ?
     {
     void p2_CellsToCSTR(CSTR_line lino);
 
@@ -1079,7 +1079,7 @@ if( p2_active )  // p2_active ?
         nextRast=CSTR_GetNext(curRast);
         CSTR_DelRaster(curRast);
         }
-    if( language==PUMA_LANG_RUSSIAN && multy_language )
+    if( language==PUMA_LANG_RUSSIAN && status_st.multy_language )
         {
         russian_english_context();
 
@@ -1098,7 +1098,7 @@ else
         cell_f()->nextl && (cell_f()->nextl->font&c_fp_narrow) )
         cstr_rerecog_leo(lout);
 
-    if( language==PUMA_LANG_RUSSIAN && multy_language )
+    if( language==PUMA_LANG_RUSSIAN && status_st.multy_language )
         {
         lneout = CSTR_GetLineHandle(page_st.line_number, CSTR_LINVERS_ENGOUT);
         if( lneout )
@@ -1112,7 +1112,7 @@ else
  p2_SetBoldLine(lout);
 }
 
-if( line_scale0 && !p2_active )
+if( line_scale0 && !status_st.p2_active )
     {
     if( cstr_scaled_in_res(lout) )
         {
@@ -1128,9 +1128,9 @@ end:
 skew_end();
 
 // проверка моноширинности
-if( p2_active && page_st.Flag_Courier )
+if( status_st.p2_active && page_st.Flag_Courier )
     courier_let(lout);
-if( p2_active )
+if( status_st.p2_active )
     {
     extern void p2_add_probs(CSTR_line ln);
     p2_add_probs(lout);
@@ -1145,7 +1145,7 @@ cont:;
 
 // удаление мусора из выходной строки
 #ifdef _USE_RSADD_
-if( !p2_active )
+if( !status_st.p2_active )
     RSADD_kill_dusts(lout);
 if( eng )
     RSADD_kill_dusts(lneout);
@@ -1154,7 +1154,7 @@ if( eng )
 // перекодировка особых случаев
 pass3_special_recode(lout);
 // проверка многоточий - замена в них запятых на точки
-if( !p2_active )
+if( !status_st.p2_active )
     pass3_table_points_suspension(lout);
 else
     {
@@ -1164,7 +1164,7 @@ else
         pass3_table_points_suspension2(lout);
     }
 // чистим версии
-if ( language == PUMA_LANG_DIG || NO_Punct )
+if ( language == PUMA_LANG_DIG || status_st.NO_Punct )
     AKClearVers();
 clear_cells();
 del_spaces_before_carry(lout);
@@ -1173,7 +1173,7 @@ if( cur_line.alphabet==ALPHA_DIGITAL_TRUE )
     {
     trees_load_fict();
     clear_digital_mode();
-    enable_table_recog=FALSE;
+    status_st.enable_table_recog=FALSE;
     }
 return;
 }
@@ -1249,11 +1249,11 @@ void set_cells_language(uchar lang)
 cell *c;
 if( lang==PUMA_LANG_RUSSIAN )
     {
-    if( langSer )
+    if( status_st.langSer )
         lang=PUMA_LANG_SERBIAN;
-    if( langUkr )
+    if( status_st.langUkr )
         lang=PUMA_LANG_UKRAINIAN;
-	if( langBul )
+	if( status_st.langBul )
         lang=PUMA_LANG_BULGAR;
     }
 for(c=cell_f()->next;c!=cell_l();c=c->next)
@@ -1470,7 +1470,7 @@ void letters_ini(CSTR_line lin, Bool enable_scaling)
         language = PUMA_LANG_DIG;
         trees_load_fict();
         set_digital_mode();
-        enable_table_recog=TRUE;
+        status_st.enable_table_recog=TRUE;
         }
  curr=CSTR_GetFirstRaster(lin);
  last=CSTR_GetLastRaster (lin);
@@ -1529,7 +1529,7 @@ void letters_ini(CSTR_line lin, Bool enable_scaling)
         }
     }
   }
- if( spec_camera && ndust>20 && ndust>nlet*2 )
+ if( status_st.spec_camera && ndust>20 && ndust>nlet*2 )
     {
     curr=CSTR_GetFirstRaster(lin);
     last=CSTR_GetLastRaster (lin);
@@ -1569,7 +1569,7 @@ void letters_ini(CSTR_line lin, Bool enable_scaling)
 
         }
      if( nall>3 && nall==nsmall ||
-        multy_language && language==PUMA_LANG_ENGLISH && ssc==0 ||
+        status_st.multy_language && language==PUMA_LANG_ENGLISH && ssc==0 ||
         !enable_scaling )
         {
         cur_line.scale=0;
@@ -1790,7 +1790,7 @@ void dust_ini(CSTR_line lin)
         c1=del_cell(c1);
     }
 
- if(db_special_project==SPEC_PRJ_GIP)   // OLEG : 02-05-18 : FOR GiP
+ if(status_st.db_special_project==SPEC_PRJ_GIP)   // OLEG : 02-05-18 : FOR GiP
  {
      int16_t   nSmall=0, nAll=0;
      curr=CSTR_GetFirstRaster(lin);
@@ -2111,7 +2111,7 @@ int cell2UniVers(UniVersions *ver, cell *c)
 int16_t i,let, ret=0;
 int16_t lang=c->language;
 
-if( lang==PUMA_LANG_ENGLISH && multy_language )
+if( lang==PUMA_LANG_ENGLISH && status_st.multy_language )
     lang    = PUMA_LANG_RUSENG;
 memset(ver,0,sizeof(RecVersions));
 ver->lnAltCnt = MIN(c->nvers, REC_MAX_VERS);
@@ -2345,13 +2345,13 @@ attrlin.Psf=lbs.Psf;
 attrlin.incline             =page_st.nIncline;
 attrlin.language                =language;
 attrlin.erection                =erection_inc;
-if( language==PUMA_LANG_RUSSIAN && multy_language )
+if( language==PUMA_LANG_RUSSIAN && status_st.multy_language )
     attrlin.language            =PUMA_LANG_RUSENG;
-if( language==PUMA_LANG_RUSSIAN && langUkr )
+if( language==PUMA_LANG_RUSSIAN && status_st.langUkr )
     attrlin.language            =PUMA_LANG_UKRAINIAN;
-if( language==PUMA_LANG_RUSSIAN && langSer )
+if( language==PUMA_LANG_RUSSIAN && status_st.langSer )
     attrlin.language            =PUMA_LANG_SERBIAN;
-if( language==PUMA_LANG_RUSSIAN && langBul )
+if( language==PUMA_LANG_RUSSIAN && status_st.langBul )
     attrlin.language            =PUMA_LANG_BULGAR;
 strcpy((char*)attrlin.VersionName,"RecogVersions");
 CSTR_SetLineAttr(lino, &attrlin);
@@ -2857,7 +2857,7 @@ CSTR_rast       rst;
 CSTR_rast_attr  attr;
 UniVersions     uni;
 
-if( !(language==PUMA_LANG_RUSSIAN && multy_language) )
+if( !(language==PUMA_LANG_RUSSIAN && status_st.multy_language) )
     return;
 
 for(rst=CSTR_GetNext(CSTR_GetFirstRaster(ln));rst;rst=CSTR_GetNext(rst))
