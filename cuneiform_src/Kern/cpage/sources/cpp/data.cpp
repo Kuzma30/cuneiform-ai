@@ -64,41 +64,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "backup.h"
 
 //##############################
-DATA::DATA()
-{
-	Type = reinterpret_cast<void*> (-1);
-	Size = 0;
-	lpData = NULL;
-}
-//##############################
-DATA::~DATA()
-{
-	if(lpData)
-		delete []lpData;
-}
-//##############################
 Bool32   DATA::SetData(Handle type, void * lpdata, uint32_t size)
 {
 	Type = type;
-	Size = size;
-
-	if(lpData)
-	{
-		delete [] lpData;
-		lpData = NULL;
-	}
-
-	if(lpdata && size)
-	{
-		lpData = new char[size];
-		if(lpData==NULL)
-		{
-			Size = 0;
-			return FALSE;
-		}
-		memcpy(lpData,lpdata,size);
-	}
-return TRUE;
+	if(lpdata)
+		Buf.assign((const char *)lpdata, (const char *)lpdata + size);
+	else
+		Buf.assign(size, 0);	// was: Size set with no buffer behind it
+	return TRUE;
 }
 //##############################
 uint32_t   DATA::GetData(Handle type, void * lpdata,uint32_t size)
@@ -106,32 +79,26 @@ uint32_t   DATA::GetData(Handle type, void * lpdata,uint32_t size)
 	if(type==Type)
 	{
 		if(lpdata==NULL)
-			return Size;
-		if(Size && lpData)
-			memcpy(lpdata,lpData,Size);
+			return Size();
+		if(!Buf.empty())
+			memcpy(lpdata,Buf.data(),Buf.size());
 	}
 	else
 		return Convert(type,lpdata,size);
 
-return Size;
+return Size();
 }
 //#################################
 DATA & DATA::operator = (DATA & data)
 {
-	SetData(data.Type,data.lpData,data.Size);
+	Type = data.Type;
+	Buf = data.Buf;
 return *this;
 }
 //#################################
 Bool32 DATA::operator == (DATA & data)
 {
-	if( Type == data.Type &&
-		Size == data.Size)
-	{
-		if(lpData == data.lpData && lpData == NULL)
-			return TRUE;
-		return memcmp(lpData,data.lpData,Size)==0;
-	}
-	return FALSE;
+	return Type == data.Type && Buf == data.Buf;
 }
 //#################################
 Bool32 DATA::Save(Handle to)
@@ -139,11 +106,12 @@ Bool32 DATA::Save(Handle to)
 	char * lpName = CPAGE_GetNameInternalType(Type);
 	_ASSERT(lpName);
 	uint32_t len = strlen(lpName) + 1;
+	uint32_t size = Size();
 
 	if(myWrite(to,&len,sizeof(len)) == sizeof(len) &&
 	   myWrite(to,lpName,len) == len &&
-	   myWrite(to,&Size,sizeof(Size)) == sizeof(Size) &&
-	   (Size==0 ||	myWrite(to,lpData,Size)==Size))
+	   myWrite(to,&size,sizeof(size)) == sizeof(size) &&
+	   (size==0 ||	myWrite(to,Buf.data(),size)==size))
 		return TRUE;
 	return FALSE;
 }
@@ -153,26 +121,17 @@ Bool32 DATA::Restore(Handle from)
 	uint32_t len = 0;
 	char Name[260];
 	if(myRead(from,&len,sizeof(len)) == sizeof(len) &&
+	   len <= sizeof(Name) &&
 	   myRead(from,Name,len) == len)
 	{
+		Name[sizeof(Name) - 1] = 0;
 		Type = CPAGE_GetInternalType(Name);
-		if(myRead(from,&Size,sizeof(Size)) == sizeof(Size))
+		uint32_t size = 0;
+		if(myRead(from,&size,sizeof(size)) == sizeof(size))
 		{
-			Bool32 rc = FALSE;
-		   if(!Size)
-			   rc = TRUE;
-		   else
-		   {
-			   if(lpData)
-			   {
-				   delete [] lpData;
-				   lpData = NULL;
-			   }
-			   lpData = new char[Size];
-			   if(lpData)
-				   rc = myRead(from,lpData,Size) == Size;
-		   }
-		   return rc;
+			// (an empty record used to keep the previous contents)
+			Buf.assign(size, 0);
+			return size == 0 || myRead(from,Buf.data(),size) == size;
 		}
 	}
 	return FALSE;
@@ -180,19 +139,16 @@ Bool32 DATA::Restore(Handle from)
 //#################################
 Bool32 DATA::SaveCompress(Handle to)
 {
-	if (Size==0)
+	if (Buf.empty())
 		return 	Save(to);
 
-	Bool32 rv;
-	char *compressedData, *lpDataSave=lpData;
-	uint32_t compressedSize, SizeSave=Size;
-	CleanData(Type,lpData,Size);
-	if (!Compress(lpData,Size,&compressedData,&compressedSize))
+	CleanData(Type,Buf.data(),Size());
+	std::vector<char> compressed;
+	if (!Compress(Buf,compressed))
 		return FALSE;
-	lpData=compressedData; 	Size=compressedSize;
-	rv=Save(to);
-	lpData=lpDataSave; 	Size=SizeSave;
-	delete []compressedData;
+	Buf.swap(compressed);
+	Bool32 rv=Save(to);
+	Buf.swap(compressed);
 	return rv;
 }
 
@@ -202,18 +158,13 @@ Bool32 DATA::RestoreCompress(Handle from)
 	if (!Restore(from))
 		return FALSE;
 
-	if (Size==0)
+	if (Buf.empty())
 		return TRUE;
 
-	char *decomData;  uint32_t decomSize;
-	if (!Decompress(lpData,Size,&decomData,&decomSize))
+	std::vector<char> decompressed;
+	if (!Decompress(Buf,decompressed))
 		return FALSE;
+	Buf.swap(decompressed);
 
-	if(lpData)	delete [] lpData;
-	lpData=decomData;  Size=decomSize;
-
-	if (!ComplianceVersions(Type,&lpData,&Size))
-		return FALSE;
-
-	return TRUE;
+	return ComplianceVersions(Type,Buf);
 }

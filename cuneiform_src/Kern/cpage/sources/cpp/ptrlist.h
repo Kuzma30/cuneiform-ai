@@ -66,261 +66,132 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	#define IS_VALID(a)
 #endif
 
+// Doubly linked list whose element handles (Handle) are node pointers that
+// stay valid until the element is deleted. The list owns its nodes.
 template<class TYPE> class PtrList
 {
-protected:
-	TYPE Data;
+	struct Node
+	{
+		TYPE Data;
+		Node * Next = nullptr;
+		Node * Prev = nullptr;
 
-private:
-	PtrList * Bot;// для корня - TAIL, остальные NEXT
-	PtrList * Top;// для корня - HEAD, остальные PREV
+		void * operator new ( size_t stAllocateBlock ) { return myAlloc(stAllocateBlock); }
+		void   operator delete( void * mem ) { myFree(mem); }
+	};
 
-protected:
-	void * operator new ( size_t stAllocateBlock );
-	void   operator delete( void * mem );
+	Node * Head = nullptr;
+	Node * Tail = nullptr;
 
+	static Node * node(Handle h) { IS_VALID(h); return static_cast<Node *>(h); }
 
 public:
-	PtrList() ;
-	~PtrList();
+	PtrList() = default;
+	PtrList(const PtrList &) = delete;
+	PtrList & operator=(const PtrList &) = delete;
+	~PtrList() { Clear(); }
 
-	void Clear();
-
-	Handle AddTail(TYPE & Data);
-	Handle AddHead(TYPE & Data);
-
-	bool   Del(Handle ptr);
-
-	TYPE & GetHead(Handle & hPos);
-	TYPE & GetTail(Handle & hPos);
-	TYPE & GetNext(Handle & hPos);
-	TYPE & GetPrev(Handle & hPos);
-
-	int	GetCount();
-
-	TYPE & GetItem(Handle hPos);
-	int    GetPos(Handle hPos);
-	Handle GetHandle(int Number);
-
-	Handle FindFirst(TYPE & type);
-	Handle FindNext(TYPE & type,Handle hPos);
-};
-
-//#################################
-template<class TYPE> PtrList<TYPE>::PtrList()
-{
-	Top = Bot = NULL;
-}
-//#################################
-template<class TYPE> PtrList<TYPE>::~PtrList()
-{
-}
-//#################################
-template<class TYPE> int PtrList<TYPE>::GetCount()
-{
-	PtrList * tmp;
-	int i;
-
-	for(i=0,tmp=Top;tmp;i++,tmp=tmp->Bot) IS_VALID(tmp);
-return i;
-}
-//#################################
-template<class TYPE> Handle PtrList<TYPE>::AddTail(TYPE & tpData)
-{
-	PtrList * NewItem = new PtrList;
-
-	if(NewItem)
+	void Clear()
 	{
-		NewItem->Data = tpData;
-		if(Bot == NULL)
-		{
-			Top = Bot = NewItem;
-		}
-		else {
-			Bot->Bot = NewItem;
-			NewItem->Top = Bot;
-			Bot = NewItem;
-			}
+		while(Head)
+			Del(Head);
 	}
 
-return NewItem;
-}
-//#################################
-template<class TYPE> Handle PtrList<TYPE>::AddHead(TYPE & tpData)
-{
-	PtrList * NewItem = new PtrList;
-	if(NewItem)
+	Handle AddTail(TYPE & tpData)
 	{
-		NewItem->Data = tpData;
-
-		if(Top == NULL)
-		{
-			Top = Bot = NewItem;
-		}
-		else {
-			Top->Top = NewItem;
-			NewItem->Bot = Top;
-			Top = NewItem;
-			}
+		Node * n = new Node;
+		n->Data = tpData;
+		n->Prev = Tail;
+		(Tail ? Tail->Next : Head) = n;
+		Tail = n;
+		return n;
 	}
-return NewItem;
-}
-//#################################
-template<class TYPE> bool  PtrList<TYPE>::Del(Handle ptr)
-{
-	PtrList * p = (PtrList *)ptr;
-	if(ptr)
+
+	Handle AddHead(TYPE & tpData)
 	{
-		IS_VALID(ptr);
+		Node * n = new Node;
+		n->Data = tpData;
+		n->Next = Head;
+		(Head ? Head->Prev : Tail) = n;
+		Head = n;
+		return n;
+	}
 
-		PtrList * top = p->Top;
-		PtrList * bot = p->Bot;
-
-		if(top)
-		{
-			IS_VALID(top);
-			top->Bot = bot;
-		}
-		else
-			Top = bot;
-
-		if(bot)
-		{
-			IS_VALID(bot);
-			bot->Top = top;
-		}
-		else
-			Bot = top;
-
-		delete p;
+	bool   Del(Handle ptr)
+	{
+		if(!ptr)
+			return false;
+		Node * n = node(ptr);
+		(n->Prev ? n->Prev->Next : Head) = n->Next;
+		(n->Next ? n->Next->Prev : Tail) = n->Prev;
+		delete n;
 		return true;
 	}
-return false;
-}
-//#################################
-template<class TYPE> TYPE & PtrList<TYPE>::GetHead(Handle & hPos)
-{
-	IS_VALID(Top);
 
-	hPos = Top;
+	// The list must not be empty.
+	TYPE & GetHead(Handle & hPos) { hPos = Head; return Head->Data; }
+	TYPE & GetTail(Handle & hPos) { hPos = Tail; return Tail->Data; }
 
-	return Top->Data;
-}
-//#################################
-template<class TYPE> TYPE & PtrList<TYPE>::GetTail(Handle & hPos)
-{
-	IS_VALID(Bot);
-
-	hPos = Bot;
-
-	return Bot->Data;
-}
-//#################################
-template<class TYPE> TYPE & PtrList<TYPE>::GetNext(Handle & pos)
-{
-	IS_VALID(pos);
-
-	PtrList * tmp = (PtrList *)pos;
-
-	if(tmp->Bot)
-		pos = tmp->Bot;
-	return tmp->Data;
-}
-//#################################
-template<class TYPE> TYPE & PtrList<TYPE>::GetPrev(Handle & pos)
-{
-	IS_VALID(pos);
-
-	PtrList * tmp = (PtrList *)pos;
-
-	if(tmp->Top)
-		pos = tmp->Top;
-	return tmp->Data;
-}
-//#################################
-template<class TYPE> Handle PtrList<TYPE>::GetHandle(int pos)
-{
-	int i;
-	PtrList * rc = NULL;
-	PtrList * tmp;
-
-	for(i=0,tmp=Top; tmp && i!=pos;i++,tmp=tmp->Bot) IS_VALID(tmp);
-	if(i==pos)
-		rc = tmp;
-
-return rc;
-}
-//#################################
-template<class TYPE> int PtrList<TYPE>::GetPos(Handle handle)
-{
-	int i;
-	PtrList * tmp;
-
-	IS_VALID(handle);
-
-	for(i=0,tmp=Top; tmp && tmp!=handle;i++,tmp=tmp->Bot) IS_VALID(tmp);
-	if(!tmp)
-		i = -1;
-return i;
-}
-//#################################
-template<class TYPE> TYPE & PtrList<TYPE>::GetItem(Handle pos)
-{
-	IS_VALID(pos);
-	return ((PtrList *)pos)->Data;
-}
-//#################################
-template<class TYPE> void PtrList<TYPE>::Clear()
-{
-	PtrList * curr = Top;
-	while(curr)
+	// The item at pos; pos moves to the next (previous) one if there is one.
+	TYPE & GetNext(Handle & pos)
 	{
-	  IS_VALID(curr);
+		Node * n = node(pos);
+		if(n->Next)
+			pos = n->Next;
+		return n->Data;
+	}
+	TYPE & GetPrev(Handle & pos)
+	{
+		Node * n = node(pos);
+		if(n->Prev)
+			pos = n->Prev;
+		return n->Data;
+	}
 
-	  PtrList * next = curr->Bot;
-	  Del(curr);
-	  curr = next;
-	}
-}
-//#################################
-template<class TYPE> void * PtrList<TYPE>:: operator new ( size_t stAllocateBlock )
-{
-	return myAlloc(stAllocateBlock);
-}
-//#################################
-template<class TYPE> void   PtrList<TYPE>::operator delete( void * mem )
-{
-	myFree(mem);
-}
-//#################################
-template<class TYPE>	Handle PtrList<TYPE>::FindFirst(TYPE & type)
-{
-	Handle rc = NULL;
-	PtrList * tmp = Top;
-	for(;tmp;tmp=tmp->Bot)
+	int	GetCount()
 	{
-		if(type == tmp->Data)
-		{
-			rc = tmp;
-			break;
-		}
+		int i = 0;
+		for(Node * n = Head; n; n = n->Next)
+			i++;
+		return i;
 	}
-	return rc;
-}
-//#################################
-template<class TYPE>	Handle PtrList<TYPE>::FindNext(TYPE & type,Handle hPos)
-{
-	Handle rc = NULL;
-	PtrList * tmp = hPos;
-	for(tmp=tmp->Bot;tmp;tmp=tmp->Bot)
+
+	TYPE & GetItem(Handle hPos) { return node(hPos)->Data; }
+
+	// Index of the item, -1 if it is not in the list.
+	int    GetPos(Handle hPos)
 	{
-		if(type == tmp->Data)
-		{
-			rc = tmp;
-			break;
-		}
+		int i = 0;
+		for(Node * n = Head; n; n = n->Next, i++)
+			if(n == hPos)
+				return i;
+		return -1;
 	}
-	return rc;
-}
+
+	// Handle of the item with that index, NULL if there is none.
+	Handle GetHandle(int Number)
+	{
+		Node * n = Head;
+		for(int i = 0; n && i != Number; i++)
+			n = n->Next;
+		return n;
+	}
+
+	Handle FindFirst(TYPE & type)
+	{
+		for(Node * n = Head; n; n = n->Next)
+			if(type == n->Data)
+				return n;
+		return NULL;
+	}
+
+	Handle FindNext(TYPE & type,Handle hPos)
+	{
+		for(Node * n = node(hPos)->Next; n; n = n->Next)
+			if(type == n->Data)
+				return n;
+		return NULL;
+	}
+};
 
 #endif

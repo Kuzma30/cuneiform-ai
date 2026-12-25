@@ -54,6 +54,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
+#include <vector>
 #include "resource.h"
 #include "cpage.h"
 #include "backup.h"
@@ -654,7 +655,7 @@ CPAGE_FUNC(Bool32)  CPAGE_UpdateBlocks( Handle hPage, Handle type )
 	PROLOG;
 	Bool32  rc = TRUE;
 	uint32_t	size = 0;
-	char *	lpData = NULL;
+	std::vector<char> data;	// buffer of the converted block data
 	Handle  temporaray = 0;
 
 	SetReturnCode_cpage(IDS_ERR_NO);
@@ -681,19 +682,11 @@ CPAGE_FUNC(Bool32)  CPAGE_UpdateBlocks( Handle hPage, Handle type )
 		{
 			uint32_t UserNum = CPAGE_GetBlockUserNum(hPage,hBlock);
 			uint32_t Flags   = CPAGE_GetBlockFlags(hPage,hBlock);
-			if(lpData == NULL)
+			if(data.empty())
 			{ // Определим необходимый размер и отведем память.
 				size = CPAGE_GetBlockData(hPage,hBlock,type,NULL,0);
 				if(size)
-				{
-					lpData = (char *)myAlloc(size);
-					if(!lpData)
-					{
-						rc = FALSE;
-						SetReturnCode_cpage(IDS_ERR_NO_MEMORY);
-						break;
-					}
-				}
+					data.resize(size);
 				else
 				{
 					SetReturnCode_cpage(IDS_ERR_DISCREP);
@@ -701,10 +694,10 @@ CPAGE_FUNC(Bool32)  CPAGE_UpdateBlocks( Handle hPage, Handle type )
 					break;
 				}
 			}
-			if(CPAGE_GetBlockData(hPage,hBlock,type,lpData,size)==size)
+			if(CPAGE_GetBlockData(hPage,hBlock,type,data.data(),size)==size)
 			{
 				CPAGE_DeleteBlock(hPage,hBlock);
-				if(!CPAGE_CreateBlock(hPage,temporaray, UserNum , Flags, lpData, size))
+				if(!CPAGE_CreateBlock(hPage,temporaray, UserNum , Flags, data.data(), size))
 				{
 					SetReturnCode_cpage(IDS_ERR_NO_MEMORY);
 					rc = FALSE;
@@ -715,9 +708,8 @@ CPAGE_FUNC(Bool32)  CPAGE_UpdateBlocks( Handle hPage, Handle type )
 		hBlock = hNextBlock;
 	}
 	// Переименуем временные блоки
-	if(lpData) // Проверка на существование таких блоков
+	if(!data.empty()) // Проверка на существование таких блоков
 	{
-		myFree(lpData);
 		for(hBlock = CPAGE_GetBlockFirst(hPage,temporaray);
 			hBlock;
 			hBlock = CPAGE_GetBlockNext(hPage,hBlock,temporaray))

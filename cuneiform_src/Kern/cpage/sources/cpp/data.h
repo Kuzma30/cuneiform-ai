@@ -60,6 +60,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*#include <crtdbg.h>*/
 #include <assert.h>
 #include "compat_defs.h"
+#include <vector>
 
 typedef struct tagCompressHeader
 {
@@ -71,17 +72,20 @@ typedef struct tagCompressHeader
 
 class DATA {
 public:
-	Handle Type;
-	uint32_t Size;
-	char * lpData;
+	Handle Type = reinterpret_cast<Handle>(-1);
+	std::vector<char> Buf;	// the data (empty: none)
+
+	uint32_t Size() const { return (uint32_t)Buf.size(); }
+	char * lpData() { return Buf.empty() ? nullptr : Buf.data(); }
 
 public:
-	DATA();
-	virtual ~DATA();
+	DATA() = default;
+	DATA(const DATA &) = default;
+	virtual ~DATA() = default;
 
 	Bool32  SetData(Handle type, void * lpData, uint32_t Size);
 	uint32_t  GetData(Handle type, void * lpData, uint32_t Size);
-	inline Bool32  GetDataPtr(Handle type, void ** lpdata){ Bool32 rc = FALSE; _ASSERT(lpdata); if(type == Type ){ *lpdata=lpData; rc = TRUE; } return rc;}
+	inline Bool32  GetDataPtr(Handle type, void ** lpdata){ Bool32 rc = FALSE; _ASSERT(lpdata); if(type == Type ){ *lpdata=lpData(); rc = TRUE; } return rc;}
 
 	inline Handle GetType(){ return Type;};
 	inline Handle SetType(Handle dwType) { Handle old = Type; Type = dwType; return old;};

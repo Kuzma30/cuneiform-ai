@@ -57,6 +57,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "globus.h"
 #include "cpage.h"
 #include "backup.h"
+#include <cstddef>
 #include "polyblock.h"
 #include "resource.h"
 
@@ -88,52 +89,43 @@ void CleanData(Handle Type,void * lpData,uint32_t Size)
 	}
 }
 
-Bool32 ComplianceVersions(Handle Type, char ** lpData, uint32_t *Size)
+Bool32 ComplianceVersions(Handle Type, std::vector<char> & data)
 //Сравнивает размер блока данных с размером структуры;
 // если структура больше - дополняется нулями, если меньше - ошибка
 {
-	uint32_t NewSize=*Size;
+	size_t NewSize=data.size();
 	if (Type==TYPE_TEXT  ||  Type==TYPE_IMAGE)
 		 NewSize = sizeof(POLY_);
 	else
 	if (Type==TYPE_TABLE)
 		 NewSize = sizeof(TABLE_);
-	if (NewSize < *Size)
+	if (NewSize < data.size())
 		return FALSE;
-	if (NewSize > *Size)
-	{
-		char *lpNewData = new char[NewSize];
-		if (!lpNewData)
-			return FALSE;
-		memcpy(lpNewData,*lpData,*Size);
-		memset(lpNewData+(*Size),0,NewSize-(*Size));
-		delete *lpData;
-		*lpData=lpNewData; 	*Size=NewSize;
-	}
+	data.resize(NewSize, 0);
 	return TRUE;
 }
 
-Bool32 Compress(char * lpData, uint32_t Size, char ** compressedData, uint32_t * compressedSize)
+Bool32 Compress(const std::vector<char> & data, std::vector<char> & compressed)
 {
 // Заменяем группу из не менее MIN_REPEAT одинаковых символов на счетчик повторений
 #define MIN_REPEAT 2*sizeof(CompressHeader)
 
-	if (Size==0)
+	if (data.empty())
 		return FALSE;
+	uint32_t Size = (uint32_t)data.size();
 
-   char *newData = new char[Size+sizeof(CompressHeader)]; //размер станет таким, если уплотнить не получилось,
-   if (!newData)										  //иначе - не больше исходного
-	   return FALSE;
+   compressed.resize(Size+sizeof(CompressHeader));
+   char *newData = compressed.data(); //размер станет таким, если уплотнить не получилось, иначе - не больше исходного
    char *lpNewData = newData;
 
 	// Находим пару - обычный фрагмент и фрагмент, заполненный одинаковыми символами;
 	// затем оба отписываем
-	char * ordinary=lpData,	  //обычный фрагмент
+	const char * ordinary=data.data(),	  //обычный фрагмент
 		 * end=ordinary+Size;
 	do
 	{
 		uint32_t count=1;
-		char * current=ordinary+1,
+		const char * current=ordinary+1,
 			 * repeating=ordinary; //фрагмент, заполненный одинаковыми символами;
 		while (current<end)
 		{
@@ -169,48 +161,55 @@ Bool32 Compress(char * lpData, uint32_t Size, char ** compressedData, uint32_t *
 		ordinary=current;
 	}
 	while(ordinary<end);
-	*compressedData = newData;  *compressedSize = lpNewData-newData;
+	compressed.resize(lpNewData-newData);
 	return TRUE;
 }
 
 //#################################
-Bool32 Decompress(char * lpData, uint32_t Size, char ** decomData, uint32_t * decomSize)
+Bool32 Decompress(const std::vector<char> & data, std::vector<char> & decompressed)
 {
-	if (Size==0)
+	if (data.empty())
 		return FALSE;
 
-	char * old=lpData, *end=lpData+Size;
+	const char * old=data.data(), *end=old+data.size();
 
 	//Определяем размер после декомпрессии
 	uint32_t newSize=0;
 	while (old<end)
 	{
-		CompressHeader *head = (CompressHeader *)old;
+		CompressHeader head;	// the records are not aligned
+		if (end - old < (std::ptrdiff_t)sizeof(head))
+			return FALSE;
+		memcpy(&head, old, sizeof(head));
 		old += sizeof(CompressHeader);
-		if (!head->bCompressed) old += head->wCount;
-		newSize += head->wCount;
+		if (!head.bCompressed)
+		{
+			if ((uint32_t)(end - old) < head.wCount)
+				return FALSE;
+			old += head.wCount;
+		}
+		newSize += head.wCount;
 	}
 
 	//Распаковываем
-	char *newData = new char[newSize], *modern=newData;
-	if (!newData)
-		return FALSE;
+	decompressed.assign(newSize, 0);
+	char *modern=decompressed.data();
 
-	old=lpData;
+	old=data.data();
 	while (old<end)
 	{
-		CompressHeader *head = (CompressHeader *)old;
+		CompressHeader head;
+		memcpy(&head, old, sizeof(head));
 		old += sizeof(CompressHeader);
-		if (head->bCompressed)
-			memset(modern,head->cRepeater,head->wCount);
+		if (head.bCompressed)
+			memset(modern,head.cRepeater,head.wCount);
 		else
 		{
-			memcpy(modern,old,head->wCount);
-			old += head->wCount;
+			memcpy(modern,old,head.wCount);
+			old += head.wCount;
 		}
-		modern += head->wCount;
+		modern += head.wCount;
 	}
-	*decomData=newData;  *decomSize=newSize;
 	return TRUE;
 }
 

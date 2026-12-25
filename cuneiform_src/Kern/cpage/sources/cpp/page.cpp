@@ -182,7 +182,7 @@ uint32_t PAGE::Convert(Handle type,void * lpdata,uint32_t size)
 {
 	uint32_t rc = 0;
 	rc = (*s_ConvertorPages.fnConvertor)(s_ConvertorPages.dwContext,
-									Type,lpData,Size,
+									Type,lpData(),Size(),
 									type,lpdata,size);
 return rc;
 }

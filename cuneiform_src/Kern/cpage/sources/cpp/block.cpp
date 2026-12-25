@@ -165,7 +165,7 @@ uint32_t BLOCK::Convert(Handle type,void * lpdata,uint32_t size)
 {
 	uint32_t rc = 0;
 	rc = (*s_ConvertorBlocks.fnConvertor)(s_ConvertorBlocks.dwContext,
-									Type,lpData,Size,
+									Type,lpData(),Size(),
 									type,lpdata,size);
 return rc;
 }
