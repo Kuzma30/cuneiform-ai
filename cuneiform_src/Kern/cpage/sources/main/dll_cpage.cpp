@@ -67,10 +67,6 @@
 #include "backup.h"
 #include "dpuma.h"
 #include <time.h>
-//
-// Виртуальные функции
-//
-FNCPAGE_HL_TableExtract CPAGE_HL_TableExtract = NULL;
 
 //////////////////////////////////////////////////////////////////GLOBAL VARIABLES
 static uint16_t gwHeightRC = 0;
@@ -161,28 +157,6 @@ CPAGE_FUNC(char *) CPAGE_GetReturnString(uint32_t dwError)
 
 	return szBuffer;
 }
-//////////////////////////////////////////////////////////////////////////////////
-//
-CPAGE_FUNC(Bool32) CPAGE_SetImportData(uint32_t dwType, void * pData)
-{
-	Bool rc = FALSE;
-	gwLowRC = IDS_ERR_NOTIMPLEMENT;
-
-#define CASE_FUNCTION(a)	case CPAGE_FN##a:	a = (FN##a)pData; break
-
-	switch(dwType)
-	{
-		CASE_FUNCTION(CPAGE_HL_TableExtract);
-		default:
-		*(Handle *)pData = NULL;
-		gwLowRC = IDS_ERR_NOTIMPLEMENT;
-		rc = FALSE;
-	}
-#undef CASE_FUNCTION
-
-	return rc;
-}
-
 void SetReturnCode_cpage(uint16_t rc) {
 	gwLowRC = rc;
 }
