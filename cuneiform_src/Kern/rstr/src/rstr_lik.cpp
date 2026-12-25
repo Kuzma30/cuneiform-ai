@@ -71,7 +71,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "linutil.h"
 #include "tuner.h"
 
-#ifdef _BAL_VERSION_   // Nick 10.02.2001
 
 //extern Bool  FlagRestDust;
 void   save_dust(void);
@@ -100,18 +99,18 @@ void cell_position(cell *c)
  {
  int16_t w,f, row;
 
- if (Nb2==-2)
+ if (lbs.Nb2==-2)
  {
    c->cpos=ce_p_large;
    return;
  }
 
  c->cpos=ce_p_all;
- row = c->row - minrow - c->bdiff;
+ row = c->row - lbs.minrow - c->bdiff;
  f=0;
- if (Nb1!=-1)
+ if (lbs.Nb1!=-1)
   {
-  if (row < (bbs1+bbs2)/2)
+  if (row < (lbs.bbs1+lbs.bbs2)/2)
   {
     c->cpos=ce_p_large+ce_p_Q+ce_p_Ql+ce_p_ex;
   }
@@ -120,19 +119,19 @@ void cell_position(cell *c)
    }
   }
 
- if (!f && Nb2!=-1)
+ if (!f && lbs.Nb2!=-1)
   {
-  if ((w=row-bbs2)>-2)
+  if ((w=row-lbs.bbs2)>-2)
    { c->cpos&=ce_p_small+ce_p_low;
    }
   else
    if (w<-4) { c->cpos &= ce_p_all-ce_p_small-ce_p_low;
    }
   }
- if (Nb3!=-1)
+ if (lbs.Nb3!=-1)
   {
   f=0;
-  if ((w=row+c->h-bbs3)>0)
+  if ((w=row+c->h-lbs.bbs3)>0)
    {
    if (w>=4) { c->cpos &= ce_p_all-ce_p_large-ce_p_small-ce_p_ex;
    }
@@ -158,9 +157,9 @@ void cell_position(cell *c)
     }
    f=1;
    }
-  if (!f && Nb4!=-1)
+  if (!f && lbs.Nb4!=-1)
    {
-   if (row+c->h-bbs4>-3) { c->cpos &= ce_p_low+ce_p_Ql+ce_p_bra;
+   if (row+c->h-lbs.bbs4>-3) { c->cpos &= ce_p_low+ce_p_Ql+ce_p_bra;
    }
    else { c->cpos &= ce_p_all-ce_p_Ql-ce_p_low;
    }
@@ -185,20 +184,20 @@ void cell_position(cell *c)
 int16_t smart_diff(cell * c)
 {
 int16_t d1,d2,bm,row;
- row = c->row - minrow;
- d1 = row - bbs1;
- d2 = row - bbs2;
- bm = (bbs3 + bbs2)/2;
+ row = c->row - lbs.minrow;
+ d1 = row - lbs.bbs1;
+ d2 = row - lbs.bbs2;
+ bm = (lbs.bbs3 + lbs.bbs2)/2;
   #ifdef UFA // Valdemar 12-05-94 08:25pm
   return c->bdiff;
   #endif
-  if(c->h >= Ps && (abs(d1) < 2 || abs(d2) < 2) && row+c->h >= bbs3)
+  if(c->h >= lbs.Ps && (abs(d1) < 2 || abs(d2) < 2) && row+c->h >= lbs.bbs3)
   {
    c->bdiff=0; // don't touch letter
    c->difflg &= ~(c_db_down | c_db_up);
   }  // ж,й,¤
 
- if(c->h >= Ps + 2 ) // large letter
+ if(c->h >= lbs.Ps + 2 ) // large letter
  {
   if(abs(d1) < 2 || abs(d2) < 2)
   {
@@ -208,9 +207,9 @@ int16_t d1,d2,bm,row;
   }
   else
   { // letter d'not lay on base
-   if( row < (bbs1+bbs2)/2 ) return 0;    // farewell !
-   if( row < bbs2 )
-        if( row+c->h < bbs3 ) return 0;   // farewell !
+   if( row < (lbs.bbs1+lbs.bbs2)/2 ) return 0;    // farewell !
+   if( row < lbs.bbs2 )
+        if( row+c->h < lbs.bbs3 ) return 0;   // farewell !
         else if( c->bdiff > 0 )
                 {
                 c->bdiff=0; // don't touch letter
@@ -219,7 +218,7 @@ int16_t d1,d2,bm,row;
   }
  }
 
-  if( c->h < Ps-1 && c->flg & (c_f_let+c_f_bad) ) // letter < Ps may be dust
+  if( c->h < lbs.Ps-1 && c->flg & (c_f_let+c_f_bad) ) // letter < Ps may be dust
    if(abs(d1) < 2 || abs(d2) < 2){
       c->bdiff=0; // don't touch letter
    c->difflg &= ~(c_db_down | c_db_up);
@@ -231,12 +230,12 @@ return c->bdiff ;
 void interdif(cell *P, cell *N, cell *B1)
 {
  int16_t bsc, bsp, bsn, wdn, wdp, clp, cln, clc;
- bsp=P->h+P->row-minrow;
- bsn=N->h+N->row-minrow;
+ bsp=P->h+P->row-lbs.minrow;
+ bsn=N->h+N->row-lbs.minrow;
  clp=P->col; cln=N->col;
  wdp=P->bdiff;
  wdn=N->bdiff;
- bsc=B1->h+B1->row-minrow;
+ bsc=B1->h+B1->row-lbs.minrow;
  clc=B1->col;
  if (B1->flg & (c_f_let|c_f_bad))
  // 93.01.26 to be done for letters only;
@@ -301,7 +300,7 @@ void interdif(cell *P, cell *N, cell *B1)
    B1->bdiff=(char)wdp;
  retcv:
 // if (abs(B1->bdiff) < 2)
-if(Ns1+Ns2 > 0 && B1->bdiff != 0) smart_diff( B1 ); // Valdemar
+if(lbs.Ns1+lbs.Ns2 > 0 && B1->bdiff != 0) smart_diff( B1 ); // Valdemar
 if (abs(B1->bdiff) < 2 && language != PUMA_LANG_RUSSIAN) // Valdemar
   {
    if ((wdn==0) && (wdp==0) && (diff_curv==0))
@@ -408,11 +407,11 @@ static int16_t cut_by_posf(cell *C, uchar chr, int16_t wp, uchar flg, uchar arg)
 
   if (flg==1)
   {
-    top=C->row-minrow;
+    top=C->row-lbs.minrow;
 	bot=top+C->h;
     db=C->bdiff;
     def_locbas(C);
-    b1=bbs1+db; b2=bbs2+db; b3=bbs3+db; b4=bbs4+db;
+    b1=lbs.bbs1+db; b2=lbs.bbs2+db; b3=lbs.bbs3+db; b4=lbs.bbs4+db;
   }
   else
   { b1=bs1; b2=bs2; b3=bs3; b4=bs4; }
@@ -426,7 +425,7 @@ static int16_t cut_by_posf(cell *C, uchar chr, int16_t wp, uchar flg, uchar arg)
   dn=up & 15; up >>= 4;
   dflag = let_lindef[chr];
    pen_up=pen_dn=0;
-   if (all_caps)
+   if (lbs.all_caps)
    {
      // letters with twins --> penalize to allow context to overrule
      if (is_lower(chr) && twin(chr)) { pen_up=12; goto decide; }
@@ -437,7 +436,7 @@ static int16_t cut_by_posf(cell *C, uchar chr, int16_t wp, uchar flg, uchar arg)
      goto decide;
    }
    pen_up=pen_dn=0;
-   if (all_caps)
+   if (lbs.all_caps)
    {
      // letters with twins --> penalize to allow context to overrule
      if (is_lower(chr) && twin(chr)) { pen_up=12; goto decide; }
@@ -452,34 +451,34 @@ static int16_t cut_by_posf(cell *C, uchar chr, int16_t wp, uchar flg, uchar arg)
    {
    case 0: break;
    case 1:
-    if (Nb3<=0) break;
+    if (lbs.Nb3<=0) break;
     bsi=i=bot-b3; j=cpsf(abs(i));
     if (j > 7) goto cut;
     pen_dn=ftd1[j];
     break;
    case 2:
-    if (Nb3>0)
+    if (lbs.Nb3>0)
      { if (cpsf1(bot-b3) < 3) goto cut; }
-    if (Nb4<=0) break;
+    if (lbs.Nb4<=0) break;
     if ((i=cpsaf(b4-bot)) < 0) break;
     if (i > 7) goto cut;
     pen_dn=ftd2[i]; break;
    case 3:
    case 5:
-    if (Nb3<=0) break;
+    if (lbs.Nb3<=0) break;
     if ((i=cpsf(bot-b3)) < 0) goto cut;
     if (i > 7) break;
     if (memchr("[]{}",chr,4))
      i++;
     pen_dn=ftd3[i]; break;
    case 4:
-    if (Nb3>0)
+    if (lbs.Nb3>0)
      { if (cpsf2(bot-b3) > 3) goto cut; }
-    if (Nb4>0)
+    if (lbs.Nb4>0)
      { if (cpsaf(b4-bot) < 4) goto cut; }
     break;
    case 6:  /* at bbs3 or lower */
-    if (Nb3 <= 0 ) break;
+    if (lbs.Nb3 <= 0 ) break;
     i=bot-b3;
     if (i >= 0) break;
     j=cpsf(-i);
@@ -488,12 +487,12 @@ static int16_t cut_by_posf(cell *C, uchar chr, int16_t wp, uchar flg, uchar arg)
     break;
    } // switch DOWN
 
-  if ((Nb1 <= 0) && (Nb2 <= 0)) goto decide;
+  if ((lbs.Nb1 <= 0) && (lbs.Nb2 <= 0)) goto decide;
    switch (up)
    {
    case 0: break;
    case 1:       // large
-    if (Nb1>0)   // b1 known
+    if (lbs.Nb1>0)   // b1 known
     {
       i=top-b1;
       if (i<=0) break;
@@ -524,7 +523,7 @@ static int16_t cut_by_posf(cell *C, uchar chr, int16_t wp, uchar flg, uchar arg)
       pen_up=ftu1130[i];
       break;
     }
-    if (Nb2<=0) break;
+    if (lbs.Nb2<=0) break;
     if ((i=cpsf(top-b2)+4) <= 0) break;
     if (bsi > 0)  i=cpsf(top-b2-bsi)+4;
     if (i <= 0) break;
@@ -532,7 +531,7 @@ static int16_t cut_by_posf(cell *C, uchar chr, int16_t wp, uchar flg, uchar arg)
     pen_up=ftu12[i]; break;
 
    case 2:
-    if ((Nb1<=0) && (Nb2<=0)) goto cut;
+    if ((lbs.Nb1<=0) && (lbs.Nb2<=0)) goto cut;
     i = (bot-top)-(b3-b2);    // must be of "Ps" size
     if (abs(i) < 2) break;    // OK !!
     if (i < -1) goto case_sm;  // too small - penalize as is
@@ -542,18 +541,18 @@ static int16_t cut_by_posf(cell *C, uchar chr, int16_t wp, uchar flg, uchar arg)
 
    case 10:  // at bs2
    case_sm:
-    if ((Nb1<=0) && (Nb2<=0)) goto cut;
-    if ((C->difflg & c_db_up)  && (C->h < Ps))     // small, base corrected "up"
+    if ((lbs.Nb1<=0) && (lbs.Nb2<=0)) goto cut;
+    if ((C->difflg & c_db_up)  && (C->h < lbs.Ps))     // small, base corrected "up"
       { b1+=1; b2+=1; b3+=1;}
-    if ((C->difflg & c_db_down)  && (C->h > Ps))     // tall, base corrected "down"
+    if ((C->difflg & c_db_down)  && (C->h > lbs.Ps))     // tall, base corrected "down"
       { b1-=1; b2-=1; b3-=1;}
-    if (Nb1>0)
+    if (lbs.Nb1>0)
     { if ((i=top+top+2-b1-b2) < 0)
         { if (bsi >= 0)  goto cut;
           if (i+bsi+bsi < 0) goto cut;
         }
     }
-    if (Nb2<=0)
+    if (lbs.Nb2<=0)
     {
       //if (bbsm <= top)  pen_up=120;
       if ((b3-(b3-b1)*2/5) <= top) pen_up=120;
@@ -561,7 +560,7 @@ static int16_t cut_by_posf(cell *C, uchar chr, int16_t wp, uchar flg, uchar arg)
     }
     if ((i=top-b2) > 0)      // too small
     {
-      i = i*16/Ps;     // penalize prorated to Ps
+      i = i*16/lbs.Ps;     // penalize prorated to Ps
       if (i>7) goto cut;
       pen_up=ftu22[i];
       break;
@@ -618,14 +617,14 @@ static int16_t cut_by_posf(cell *C, uchar chr, int16_t wp, uchar flg, uchar arg)
       pen_up=ftu3[j1][i];
     }
     //if ((Nb1>0) && (j > 4) && (top <= (b1+2)))
-    if ((Nb1>0) && (j > 5) && (top <= (b1+2)))
+    if ((lbs.Nb1>0) && (j > 5) && (top <= (b1+2)))
       pen_up+=4;   /* prevent too tall 't'  */
     break;
 
     case 4:
-     if (Nb1>0)
+     if (lbs.Nb1>0)
       { if ((i=top+top-b1-b2) < 0) break; }
-     if (Nb2<=0) break;
+     if (lbs.Nb2<=0) break;
      if ((i=cpsf(b2-top)) < 0)
        {
 	if (bsi <= 0) goto cut;
@@ -636,7 +635,7 @@ static int16_t cut_by_posf(cell *C, uchar chr, int16_t wp, uchar flg, uchar arg)
      pen_up=ftu4[i]; break;
 
     case 5:   // 'g'
-     if (Nb2<=0)
+     if (lbs.Nb2<=0)
      {
        //if (bbsm <= top)  pen_up=120;
        if ((b3-(b3-b1)*2/5) <= top) pen_up=120;
@@ -647,7 +646,7 @@ static int16_t cut_by_posf(cell *C, uchar chr, int16_t wp, uchar flg, uchar arg)
      if ((i < 0) && (bsi > 0))  i+=bsi;
      if ((i=top-b2) > 0)      // too small
      {
-       i = i*16/Ps;     // penalize prorated to Ps
+       i = i*16/lbs.Ps;     // penalize prorated to Ps
        if (i>7) goto cut;
        pen_up=ftu22[i];
        break;
@@ -715,17 +714,17 @@ int16_t cut_by_posu(cell *C, uchar chr, int16_t wp, uchar flg, uchar arg)
   // Nick 31.01.2001
   // Если базовые линии - совершенно ненадежны, ничего по
   // ним не резать !
-  if( (Nb1 == 128 || Nb1 <=0) && (Nb2 == 128 || Nb2 <=0) &&
-	  (Nb3 == 128 || Nb3 <=0)
+  if( (lbs.Nb1 == 128 || lbs.Nb1 <=0) && (lbs.Nb2 == 128 || lbs.Nb2 <=0) &&
+	  (lbs.Nb3 == 128 || lbs.Nb3 <=0)
      )
 	 return wp;
 
   if (flg==1)
   {
-    top=C->row-minrow; bot=top+C->h;
+    top=C->row-lbs.minrow; bot=top+C->h;
     db=C->bdiff;
     def_locbas(C);
-    b1=bbs1+db; b2=bbs2+db; b3=bbs3+db; b4=bbs4+db;
+    b1=lbs.bbs1+db; b2=lbs.bbs2+db; b3=lbs.bbs3+db; b4=lbs.bbs4+db;
   }
   else
   {
@@ -743,7 +742,7 @@ int16_t cut_by_posu(cell *C, uchar chr, int16_t wp, uchar flg, uchar arg)
   dn=up & 15; up >>= 4;
   dflag = let_lindef[chr];
    pen_up=pen_dn=0;
-   if (all_caps)
+   if (lbs.all_caps)
    {
      // letters with twins --> penalize to allow context to overrule
      if (is_lower(chr) && twin(chr)) { pen_up=12; goto decide; }
@@ -767,34 +766,34 @@ int16_t cut_by_posu(cell *C, uchar chr, int16_t wp, uchar flg, uchar arg)
    {
    case 0: break;
    case 1:
-    if (Nb3<=0) break;
+    if (lbs.Nb3<=0) break;
     bsi=i=bot-b3; j=cpsu(abs(i));
     if (j > 7) goto cut;
     pen_dn=ptd1[j];
     break;
    case 2:
-    if (Nb3>0 )            // OLEG for under cells
+    if (lbs.Nb3>0 )            // OLEG for under cells
      { if (cpsau(bot-b3+((C->flg_new&c_fn_under)?1:0)) < 3) goto cut; }
-    if (Nb4<=0) break;
+    if (lbs.Nb4<=0) break;
     if ((i=cpsu(b4-bot)) < 0) break;
     if (i > 7) goto cut;
     pen_dn=ptd2[i]; break;
    case 3:
    case 5:
-    if (Nb3<=0) break;
+    if (lbs.Nb3<=0) break;
     if ((i=cpsu(bot-b3)) < 0) goto cut;
     if (i > 7) break;
     if (memchr("[]{}",chr,4) && i < 7)  /* i==7 used to read ptd3[8], past the array */
      i++;
     pen_dn=ptd3[i]; break;
    case 4:
-    if (Nb3>0)
+    if (lbs.Nb3>0)
      { if (cpsau(bot-b3) > 3) goto cut; }
-    if (Nb4>0)
+    if (lbs.Nb4>0)
      { if (cpsu(b4-bot) < 4) goto cut; }
     break;
    case 6:  /* at bbs3 or lower */
-    if (Nb3 <= 0 ) break;
+    if (lbs.Nb3 <= 0 ) break;
     i=bot-b3;
     if (i >= 0) break;
     j=cpsu(-i);
@@ -802,19 +801,19 @@ int16_t cut_by_posu(cell *C, uchar chr, int16_t wp, uchar flg, uchar arg)
     pen_dn=ptd6[j];
     break;
    case 7: // Valdemar slightly lower bbs3 ж ¤ й
-   if (Nb3<=0) break;
+   if (lbs.Nb3<=0) break;
    if ((i=cpsu(bot-b3)) < 0) goto cut;
    if (i > 7) break;
    pen_dn=ptd7[i]; break;
    } // switch DOWN
 
-  if ((Nb1 <= 0) && (Nb2 <= 0)) goto decide;
+  if ((lbs.Nb1 <= 0) && (lbs.Nb2 <= 0)) goto decide;
 
    switch (up)
    {
    case 0: break;
    case 1:       // large
-    if (Nb1>0)   // b1 known
+    if (lbs.Nb1>0)   // b1 known
     {
       i=top-b1;
       if (i<=0) break;
@@ -864,7 +863,7 @@ int16_t cut_by_posu(cell *C, uchar chr, int16_t wp, uchar flg, uchar arg)
 #endif
     } // NB1 known
 
-    if (Nb2<=0) break;
+    if (lbs.Nb2<=0) break;
     if ((i=cpsu(top-b2)+4) <= 0) break;  // Valdemar: what is bsi ?
     if (bsi > 0 && language != PUMA_LANG_RUSSIAN)  i=cpsu(top-b2-bsi)+4;
     if (i <= 0) break;
@@ -872,7 +871,7 @@ int16_t cut_by_posu(cell *C, uchar chr, int16_t wp, uchar flg, uchar arg)
     pen_up=ptu12[i]; break;
 
    case 2:
-    if ((Nb1<=0) && (Nb2<=0)) goto cut;
+    if ((lbs.Nb1<=0) && (lbs.Nb2<=0)) goto cut;
     i = (bot-top)-(b3-b2);    // must be of "Ps" size
     if (abs(i) < 2) break;    // OK !!
     if (i < -1) goto case_sm;  // too small - penalize as is
@@ -882,30 +881,30 @@ int16_t cut_by_posu(cell *C, uchar chr, int16_t wp, uchar flg, uchar arg)
 
    case 10:  // at bs2
    case_sm:
-    if ((Nb1<=0) && (Nb2<=0)) goto cut;
-    if ((C->difflg & c_db_up)  && (C->h < Ps))     // small, base corrected "up"
+    if ((lbs.Nb1<=0) && (lbs.Nb2<=0)) goto cut;
+    if ((C->difflg & c_db_up)  && (C->h < lbs.Ps))     // small, base corrected "up"
       { b1+=1; b2+=1; b3+=1;}
-    if ((C->difflg & c_db_down)  && (C->h > Ps))     // tall, base corrected "down"
+    if ((C->difflg & c_db_down)  && (C->h > lbs.Ps))     // tall, base corrected "down"
       { b1-=1; b2-=1; b3-=1;}
-    if (Nb1>0)
+    if (lbs.Nb1>0)
     { if ((i=top+top-b1-b2) < 0)
         { if (bsi >= 0)  goto cut;
           if (i+bsi+bsi < 0) goto cut;
         }
     }
-    if (Nb2<=0)
+    if (lbs.Nb2<=0)
     {
       if ((b3-(b3-b1)*2/5) <= top) { pen_up=120; break; }
       i = b3-top;   // compare to Ps
       if (i < 0) goto cut;
-      i = i*8/Ps;
+      i = i*8/lbs.Ps;
       if (i > 7) break;
       pen_up=ptu22p[i];
       break;
     }
     if ((i=top-b2) > 0)      // too small
     {
-      i = i*16/Ps;     // penalize prorated to Ps
+      i = i*16/lbs.Ps;     // penalize prorated to Ps
       if (i>7) goto cut;
       pen_up=ptu22[i];
       break;
@@ -969,14 +968,14 @@ int16_t cut_by_posu(cell *C, uchar chr, int16_t wp, uchar flg, uchar arg)
       j1 = (j <= 5)? j:5;
       pen_up=ptu3[j1][i];
     }
-    if ((Nb1>0) && (j > 5) && (top <= (b1+2)))
+    if ((lbs.Nb1>0) && (j > 5) && (top <= (b1+2)))
     pen_up+=4;   /* prevent too tall 't'  */
     break;
 
     case 4:
-     if (Nb1>0)
+     if (lbs.Nb1>0)
       { if ((i=top+top-b1-b2) < 0) break; }
-     if (Nb2<=0) break;
+     if (lbs.Nb2<=0) break;
      if ((i=cpsu(b2-top)) < 0)
        {
 	if (bsi <= 0) goto cut;
@@ -987,7 +986,7 @@ int16_t cut_by_posu(cell *C, uchar chr, int16_t wp, uchar flg, uchar arg)
      pen_up=ptu4[i]; break;
 
     case 5:   // 'g'
-     if (Nb2<=0)
+     if (lbs.Nb2<=0)
      {
        //if (bbsm <= top)  pen_up=120;
        if ((b3-(b3-b1)*2/5) <= top) pen_up=120;
@@ -998,7 +997,7 @@ int16_t cut_by_posu(cell *C, uchar chr, int16_t wp, uchar flg, uchar arg)
      if ((i < 0) && (bsi > 0))  i+=bsi;
      if ((i=top-b2) > 0)      // too small
      {
-       i = i*16/Ps;     // penalize prorated to Ps
+       i = i*16/lbs.Ps;     // penalize prorated to Ps
        if (i>7) goto cut;
        pen_up=ptu22[i];
        break;
@@ -1023,13 +1022,13 @@ int16_t cut_by_pos(cell *C, uchar chr, int16_t wp, uchar flg, uchar arg)
 {
   if (actual_resolution > 64 )
   {
-    DPs  = (Ps  * 300 )/ actual_resolution;
-    DPsf = (Psf * 300 )/ actual_resolution;
+    DPs  = (lbs.Ps  * 300 )/ actual_resolution;
+    DPsf = (lbs.Psf * 300 )/ actual_resolution;
     if( DPs<1  ) DPs=1;
     if( DPsf<1 ) DPsf=1;
   }
   else
-  { DPs = Ps; DPsf = Psf; }
+  { DPs = lbs.Ps; DPsf = lbs.Psf; }
   if( no_linpen )
     return wp;
   else if (fax1x2)
@@ -1046,7 +1045,7 @@ int16_t levcut(cell *C, int16_t arg)
  version  *v0;
  uchar  chr, surviver;
 
- top=C->row-minrow;
+ top=C->row-lbs.minrow;
  bot=top+C->h;
  db=C->bdiff;
  flcv = 0;
@@ -1057,7 +1056,7 @@ int16_t levcut(cell *C, int16_t arg)
  C->bas_acc &= ~c_ba_killed;
  if( arg && (C->flg & c_f_solid)) return 0; // Valdemar 12-21-95 08:35pm
  def_locbas(C);
- bs1=bbs1+db; bs2=bbs2+db; bs3=bbs3+db; bs4=bbs4+db;
+ bs1=lbs.bbs1+db; bs2=lbs.bbs2+db; bs3=lbs.bbs3+db; bs4=lbs.bbs4+db;
  for (; v0->let != 0;  v0++)
  {
    chr=v0->let; wp=v0->prob; pold = wp & 1; wp &= 0xfe;
@@ -1213,7 +1212,7 @@ static void all_cell_ledust()
    if ((df & 7) && ((df & 16) == 0))
    {
 //     trans_total++;
-     let_to_dust = 1;
+     lbs.let_to_dust = 1;
      C->flg = c_f_dust;
 ////// 93.08.19  No more RQDOT
         // C->cg_flag &= ~c_cg_rqdot;
@@ -1250,7 +1249,7 @@ static int16_t dust_to_let()
        //if (wr & 8)    // not sized as large - retain as dust
        //  continue;   // LARGE ??? -- maybe, use some other method ??
        // eliminate as dust; if "inside" -- bring as letter
-       if (((wr=c->row - minrow + c->h/2) <= bbs1) || (wr >= bbs4))
+       if (((wr=c->row - lbs.minrow + c->h/2) <= lbs.bbs1) || (wr >= lbs.bbs4))
          continue;   // outside the line - not to be letter
        // AL 940411
 //       trans_total++;
@@ -1277,7 +1276,7 @@ void bring_dust(int16_t arg)
  {
    dust_ini(lin_str);
    glsnap('d',cell_f()->next,"dust initted");
-   dust_in = 1;
+   lbs.dust_in = 1;
  }
  all_cell_ledust();
  glsnap('d',cell_f()->next,"letters to dust");
@@ -1287,4 +1286,3 @@ void bring_dust(int16_t arg)
  glsnap('d',cell_f()->next,"discrim by dust");
 }
 ////////////////////////
-#endif

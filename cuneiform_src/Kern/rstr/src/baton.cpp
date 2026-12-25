@@ -68,6 +68,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "compat_defs.h"
 #include "minmax.h"
+#include "linear.h"
 
 #define VERTMAX  64*2
 #define HORMAX  128
@@ -88,7 +89,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /* from O.S.  */
 #define lr    HORMAX
 
-extern int16_t bs_got;
 
 static STICK cane[NSTICKMAX];
 static int32_t hist[ /*** HORSZMAX*NINCL ***/  4000 ];    // 4000
@@ -153,7 +153,7 @@ int16_t sticks_in_letter(cell *c,int16_t mode,STICK **res)
  int32_t l;                                                          //20.02.97
  int16_t    ret;
 
- if (!bs_got) return -1;
+ if (!lbs.bs_got) return -1;
  if (c->flg&c_f_space || !tenv(c))
   return -2;
  if( c->n_baton>0 && c->n_baton<4 )

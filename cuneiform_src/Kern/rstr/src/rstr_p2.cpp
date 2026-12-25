@@ -951,7 +951,6 @@ void make_all_glues(void);
 
 int32_t p2_setBasLines(CSTR_line lineIn)
 {  // from Vlad version
- extern int16_t     bs_got;
  CSTR_rast_attr attr;
  CSTR_rast      rst;
  int16_t            i,minr=0, row;
@@ -979,16 +978,16 @@ int32_t p2_setBasLines(CSTR_line lineIn)
             }
         }
     }
- minrow=(int16_t)lineAttr.l_row;
+ lbs.minrow=(int16_t)lineAttr.l_row;
  if( minr==32000 )
-    minr=minrow;
+    minr=lbs.minrow;
 
- bbs1  =lineAttr.bs1;//+minrow-minr;
- bbs2  =lineAttr.bs2;//+minrow-minr;
- bbs3  =lineAttr.bs3;//+minrow-minr;
- bbs4  =lineAttr.bs4;//+minrow-minr;
+ lbs.bbs1  =lineAttr.bs1;//+minrow-minr;
+ lbs.bbs2  =lineAttr.bs2;//+minrow-minr;
+ lbs.bbs3  =lineAttr.bs3;//+minrow-minr;
+ lbs.bbs4  =lineAttr.bs4;//+minrow-minr;
 
- bbsm =lineAttr.bsm;
+ lbs.bbsm =lineAttr.bsm;
 
 /* not need !!!!
  if( line_readyBL==TRUE&& lineAttr.tab_number )
@@ -1005,22 +1004,22 @@ int32_t p2_setBasLines(CSTR_line lineIn)
  minrow = minr;
 */
 
- Nb1  =lineAttr.Nb1;
- Nb2  =lineAttr.Nb2;
- Nb3  =lineAttr.Nb3;
- Nb4  =lineAttr.Nb4;
- Nbt  =lineAttr.Nbt;
- Ps   =lineAttr.Ps;
+ lbs.Nb1  =lineAttr.Nb1;
+ lbs.Nb2  =lineAttr.Nb2;
+ lbs.Nb3  =lineAttr.Nb3;
+ lbs.Nb4  =lineAttr.Nb4;
+ lbs.Nbt  =lineAttr.Nbt;
+ lbs.Ps   =lineAttr.Ps;
 
 
- bs_got = 1;   // set for faragev's sticks_in_letter()
+ lbs.bs_got = 1;   // set for faragev's sticks_in_letter()
 
-    bsdust_ps = Ps;
-    i = bbs2 - (bbs3-bbs2)/2;
-    bsdust_upper = MIN(i,bbs1) - 2 + minrow;
+    lbs.bsdust_ps = lbs.Ps;
+    i = lbs.bbs2 - (lbs.bbs3-lbs.bbs2)/2;
+    lbs.bsdust_upper = MIN(i,lbs.bbs1) - 2 + lbs.minrow;
     if (language != PUMA_LANG_ENGLISH)
-    bsdust_upper -= (MAX(2,(bbs3-bbs2)/7));
-    bsdust_lower = bbs4 + minrow;
+    lbs.bsdust_upper -= (MAX(2,(lbs.bbs3-lbs.bbs2)/7));
+    lbs.bsdust_lower = lbs.bbs4 + lbs.minrow;
 
  nIncline=(int16_t)lineAttr.incline;
 

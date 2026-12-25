@@ -100,7 +100,7 @@ int16_t pen=0,upper=32000,dis,i;
   else pen = 160; // letter lower than bbs2
   if( gl->ncell==1 && (gl->celist[0]->recsource == c_rs_ev ||
       gl->celist[0]->recsource == (c_rs_ev|c_rs_deskr) ))// events brought vers
-   if((Ns1+Ns2)>0 && bl.b2-bl.b1>6){
+   if((lbs.Ns1+lbs.Ns2)>0 && bl.b2-bl.b1>6){
     dis=upper-bl.b1;
     pen +=  dis<3 ? 60 : 0;
    }

@@ -67,7 +67,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "linear.h"
 #include "linestate.h"
 
-#ifdef _BAL_VERSION_   // Nick 10.02.2001
 
 #include "bal.h"
 
@@ -85,24 +84,15 @@ extern uchar *letters_pidx_table;  // 512
 extern uchar decode_ASCII_to_[256][4];
 
 
-int16_t     minrow,mincol, maxrow, maxcol;
-int16_t     bs_got=0;     // in baton.c - int32_t - error!?
 
-int16_t			  bbs0,bbs1, bbs2, bbs3, bbs4, bbsm;  // bbst,
-int16_t           bsdust_upper, bsdust_lower, bsdust_ps;
-int16_t           Nb1, Nb2, Nb3, Nb4, Nbt, Ps, Psf;
-uchar          multi_bas;
 
-int16_t           Ns1=0,Ns2=0;        // in Iot.c   only  !!!
 //int16_t           pen_up;         // for otladka 't' in St_tools.c
 
-uchar          let_to_dust=0;
 
-char          all_caps=0;
-char          all_diffs_made=0;
 CSTR_line     lin_str=(CSTR_line)NULL;     // pass3.c only
 
-char          dust_in = 0;
+LineBases lbs;
+
 
 static BAL_bas_ln all_bases[32];
 
@@ -114,7 +104,7 @@ int16_t obtain_diff(int16_t arg);
 /////////////////////
 
 int16_t get_bsm()
- { return (bbsm+minrow); }
+ { return (lbs.bbsm+lbs.minrow); }
 /////////
 int16_t def_locbas(cell *cl)
 {
@@ -122,7 +112,7 @@ int16_t def_locbas(cell *cl)
  int16_t i, x, y, dc, dn;
  uchar fl_defb;
 
- if ((multi_bas & 128) == 0)
+ if ((lbs.multi_bas & 128) == 0)
    goto retps;  // multiple bases not set
 
  if (cl==NULL)
@@ -145,34 +135,34 @@ int16_t def_locbas(cell *cl)
  }
 make:
  bsp=bc;
- Ps   = bsp->ps;
- bbs1 = bsp->b1;
- bbs2 = bsp->b2;
- bbs3 = bsp->b3;
- bbs4 = bsp->b4;
- Ps = bbs3-bbs2;    //?????????????? 940119 ????
- if (Ps <= 0)
+ lbs.Ps   = bsp->ps;
+ lbs.bbs1 = bsp->b1;
+ lbs.bbs2 = bsp->b2;
+ lbs.bbs3 = bsp->b3;
+ lbs.bbs4 = bsp->b4;
+ lbs.Ps = lbs.bbs3-lbs.bbs2;    //?????????????? 940119 ????
+ if (lbs.Ps <= 0)
  {
-   Ps = 1;
-   bbs2 = bbs3-1;
+   lbs.Ps = 1;
+   lbs.bbs2 = lbs.bbs3-1;
  }
- bbsm = (bbs2+bbs3)/2;
+ lbs.bbsm = (lbs.bbs2+lbs.bbs3)/2;
  fl_defb = bsp->fl_def;
- Nb1 = (fl_defb & c_db_b1)? bsp->n1 : -1;
- Nb2 = (fl_defb & c_db_b2)? bsp->n2 : -1;
- Nb3 = (fl_defb & c_db_b3)? bsp->n3 : -1;
- Nb4 = (fl_defb & c_db_b4)? bsp->n4 : -1;
- if (Nb1==0) Nb1=-1;
- if (Nb2==0) Nb2=-1;
- if (Nb3==0) Nb3=-1;
- if (Nb4==0) Nb4=-1;
- all_caps = fl_defb & c_fdef_cap;
+ lbs.Nb1 = (fl_defb & c_db_b1)? bsp->n1 : -1;
+ lbs.Nb2 = (fl_defb & c_db_b2)? bsp->n2 : -1;
+ lbs.Nb3 = (fl_defb & c_db_b3)? bsp->n3 : -1;
+ lbs.Nb4 = (fl_defb & c_db_b4)? bsp->n4 : -1;
+ if (lbs.Nb1==0) lbs.Nb1=-1;
+ if (lbs.Nb2==0) lbs.Nb2=-1;
+ if (lbs.Nb3==0) lbs.Nb3=-1;
+ if (lbs.Nb4==0) lbs.Nb4=-1;
+ lbs.all_caps = fl_defb & c_fdef_cap;
 
 retps:
- Psf = Ps;
- if (fax1x2) Psf += 3;  // AL 940329 was +2 TWICE ??!!
+ lbs.Psf = lbs.Ps;
+ if (fax1x2) lbs.Psf += 3;  // AL 940329 was +2 TWICE ??!!
 
- return Ps;
+ return lbs.Ps;
 }
 //////////
 void get_b_lines(cell *C, B_LINES *bas)
@@ -182,7 +172,7 @@ void get_b_lines(cell *C, B_LINES *bas)
  if (C)
  {
    def_locbas(C);
-   if (all_diffs_made)    // are all diffs already defined ?
+   if (lbs.all_diffs_made)    // are all diffs already defined ?
    {
      dif = C->bdiff;
      if (C->difflg & (c_db_down + c_db_up))
@@ -196,42 +186,42 @@ void get_b_lines(cell *C, B_LINES *bas)
    }
    else      // diff not defined yet
      dif = obtain_diff(C->col);
-   dif += minrow;
+   dif += lbs.minrow;
  }
  else
  {
    def_locbas(NULL);
-   dif=minrow;
+   dif=lbs.minrow;
  }
 
- if (Ps <= 0)
+ if (lbs.Ps <= 0)
  {
-   Ps = 1;
-   bbs2 = bbs3-1;
+   lbs.Ps = 1;
+   lbs.bbs2 = lbs.bbs3-1;
  }
- if (bbs2 >= bbs3)
-   bbs2 = bbs3-1;
- if (bbs1 >= bbs2)
-   bbs1 = bbs2-1;
- if (bbs4 <= bbs3)
-   bbs4=bbs3+1;
- bas->ps = bbs3-bbs2; //////////?????????? 940119 ???
- bas->b0=bbs0+minrow;
- bas->b1=bbs1+dif;
- bas->b2=bbs2+dif;
- bas->b3=bbs3+dif;
- bas->b4=bbs4+dif;
- bas->bm=bbsm+dif;
- bas->n1=Nb1;
- bas->n2=Nb2;
- bas->n3=Nb3;
- bas->n4=Nb4;
+ if (lbs.bbs2 >= lbs.bbs3)
+   lbs.bbs2 = lbs.bbs3-1;
+ if (lbs.bbs1 >= lbs.bbs2)
+   lbs.bbs1 = lbs.bbs2-1;
+ if (lbs.bbs4 <= lbs.bbs3)
+   lbs.bbs4=lbs.bbs3+1;
+ bas->ps = lbs.bbs3-lbs.bbs2; //////////?????????? 940119 ???
+ bas->b0=lbs.bbs0+lbs.minrow;
+ bas->b1=lbs.bbs1+dif;
+ bas->b2=lbs.bbs2+dif;
+ bas->b3=lbs.bbs3+dif;
+ bas->b4=lbs.bbs4+dif;
+ bas->bm=lbs.bbsm+dif;
+ bas->n1=lbs.Nb1;
+ bas->n2=lbs.Nb2;
+ bas->n3=lbs.Nb3;
+ bas->n4=lbs.Nb4;
  }
 ///////////////////////////
 int32_t get_size()                                                   //16.01.97
- { if (multi_bas & 128)
+ { if (lbs.multi_bas & 128)
       def_locbas(NULL);
-   return (int32_t) Ps;                                              //16.01.97
+   return (int32_t) lbs.Ps;                                              //16.01.97
  }
 ///////////////////////
 //
@@ -707,11 +697,11 @@ int16_t is_russian_baltic_conflict(uchar c)
 int16_t is_defis(cell *C)
  {   int16_t bs2m, bsm3;
  int16_t i, j;
- if ((C->w < 3) || (C->h < 2) || (2*C->h > C->w) || (9 * (C->h) > 4 * Ps))
+ if ((C->w < 3) || (C->h < 2) || (2*C->h > C->w) || (9 * (C->h) > 4 * lbs.Ps))
   return 0;
- i=C->row-minrow+C->bdiff; j=i+C->h;
- bs2m=(bbs2+bbsm)/2;
- bsm3=(bbsm+bbs3)/2;
+ i=C->row-lbs.minrow+C->bdiff; j=i+C->h;
+ bs2m=(lbs.bbs2+lbs.bbsm)/2;
+ bsm3=(lbs.bbsm+lbs.bbs3)/2;
  if ((i < bs2m) || (j > bsm3)) return 0;
  return 1;
  }
@@ -724,7 +714,7 @@ int16_t if_dust(cell *C)
  rb = 0;
  wps = def_locbas(C);
  /////////  931230 if (5*C->h > 3*wps) rb |= 16;    // indicate LARGE
- w1=(C->row - minrow)-bbsm-C->bdiff;
+ w1=(C->row - lbs.minrow)-lbs.bbsm-C->bdiff;
  if (w1 >= 0)
   { rb |= 1; goto chks; }
  w1=w1+1+C->h+((fax1x2)?2:0);
@@ -773,70 +763,70 @@ int16_t rast_is_BOX_solid (CSTR_rast B1,int16_t scale);
 //////////////////////
 static void GetBalGlobals(BAL_INOUT_GLOBALS  *balGlob)
 {
-	all_caps       = balGlob->all_caps;
-    all_diffs_made = balGlob->all_diffs_made;
-	bbs0 = balGlob->bbs0;
-	bbs1 = balGlob->bbs1;
-	bbs2 = balGlob->bbs2;
-	bbs3 = balGlob->bbs3;
-	bbs4 = balGlob->bbs4;
-	bbsm = balGlob->bbsm;
+	lbs.all_caps       = balGlob->all_caps;
+    lbs.all_diffs_made = balGlob->all_diffs_made;
+	lbs.bbs0 = balGlob->bbs0;
+	lbs.bbs1 = balGlob->bbs1;
+	lbs.bbs2 = balGlob->bbs2;
+	lbs.bbs3 = balGlob->bbs3;
+	lbs.bbs4 = balGlob->bbs4;
+	lbs.bbsm = balGlob->bbsm;
 
-	bs_got       = balGlob->bs_got      ;
-	bsdust_lower = balGlob->bsdust_lower;
-	bsdust_ps    = balGlob->bsdust_ps   ;
-	bsdust_upper = balGlob->bsdust_upper;
-	let_to_dust  = balGlob->let_to_dust ;
-	maxcol = balGlob->maxcol ;
-	mincol = balGlob->mincol ;
-	maxrow = balGlob->maxrow ;
-	minrow = balGlob->minrow ;
-	multi_bas = balGlob->multi_bas;
+	lbs.bs_got       = balGlob->bs_got      ;
+	lbs.bsdust_lower = balGlob->bsdust_lower;
+	lbs.bsdust_ps    = balGlob->bsdust_ps   ;
+	lbs.bsdust_upper = balGlob->bsdust_upper;
+	lbs.let_to_dust  = balGlob->let_to_dust ;
+	lbs.maxcol = balGlob->maxcol ;
+	lbs.mincol = balGlob->mincol ;
+	lbs.maxrow = balGlob->maxrow ;
+	lbs.minrow = balGlob->minrow ;
+	lbs.multi_bas = balGlob->multi_bas;
 
-	Nb1 = balGlob->Nb1 ;
-	Nb2 = balGlob->Nb2 ;
-	Nb3 = balGlob->Nb3 ;
-	Nb4 = balGlob->Nb4 ;
+	lbs.Nb1 = balGlob->Nb1 ;
+	lbs.Nb2 = balGlob->Nb2 ;
+	lbs.Nb3 = balGlob->Nb3 ;
+	lbs.Nb4 = balGlob->Nb4 ;
 
-	Ns1 = balGlob->Ns1 ;
-	Ns2 = balGlob->Ns2 ;
-	Ps  = balGlob->Ps  ;
-	Psf = balGlob->Psf ;
+	lbs.Ns1 = balGlob->Ns1 ;
+	lbs.Ns2 = balGlob->Ns2 ;
+	lbs.Ps  = balGlob->Ps  ;
+	lbs.Psf = balGlob->Psf ;
 
 	nIncline = (int16_t)balGlob->nIncline;
 }
 /////////////////////
 static void SetBalGlobals(BAL_INOUT_GLOBALS  *balGlob)
 {
-	balGlob->all_caps       = all_caps;
-    balGlob->all_diffs_made = all_diffs_made;
-	balGlob->bbs0 = bbs0;
-	balGlob->bbs1 = bbs1;
-	balGlob->bbs2 = bbs2;
-	balGlob->bbs3 = bbs3;
-	balGlob->bbs4 = bbs4;
-	balGlob->bbsm = bbsm;
+	balGlob->all_caps       = lbs.all_caps;
+    balGlob->all_diffs_made = lbs.all_diffs_made;
+	balGlob->bbs0 = lbs.bbs0;
+	balGlob->bbs1 = lbs.bbs1;
+	balGlob->bbs2 = lbs.bbs2;
+	balGlob->bbs3 = lbs.bbs3;
+	balGlob->bbs4 = lbs.bbs4;
+	balGlob->bbsm = lbs.bbsm;
 
-	balGlob->bs_got       = bs_got;
-	balGlob->bsdust_lower = bsdust_lower;
-	balGlob->bsdust_ps    = bsdust_ps;
-	balGlob->bsdust_upper = bsdust_upper;
-	balGlob->let_to_dust  = let_to_dust;
-	balGlob->maxcol = maxcol;
-	balGlob->mincol = mincol;
-	balGlob->maxrow = maxrow;
-	balGlob->minrow = minrow;
-	balGlob->multi_bas = multi_bas;
+	balGlob->bs_got       = lbs.bs_got;
+	balGlob->bsdust_lower = lbs.bsdust_lower;
+	balGlob->bsdust_ps    = lbs.bsdust_ps;
+	balGlob->bsdust_upper = lbs.bsdust_upper;
+	balGlob->let_to_dust  = lbs.let_to_dust;
+	balGlob->maxcol = lbs.maxcol;
+	balGlob->mincol = lbs.mincol;
+	balGlob->maxrow = lbs.maxrow;
+	balGlob->minrow = lbs.minrow;
+	balGlob->multi_bas = lbs.multi_bas;
 
-	balGlob->Nb1 = Nb1;
-	balGlob->Nb2 = Nb2;
-	balGlob->Nb3 = Nb3;
-	balGlob->Nb4 = Nb4;
+	balGlob->Nb1 = lbs.Nb1;
+	balGlob->Nb2 = lbs.Nb2;
+	balGlob->Nb3 = lbs.Nb3;
+	balGlob->Nb4 = lbs.Nb4;
 
-	balGlob->Ns1 = Ns1;
-	balGlob->Ns2 = Ns2;
-	balGlob->Ps  = Ps;
-	balGlob->Psf = Psf;
+	balGlob->Ns1 = lbs.Ns1;
+	balGlob->Ns2 = lbs.Ns2;
+	balGlob->Ps  = lbs.Ps;
+	balGlob->Psf = lbs.Psf;
 
 	balGlob->nIncline = nIncline;
 }
@@ -991,7 +981,7 @@ void basedraft(CSTR_line ln)
 	lattr_bal.hei=lattr.hei;
 	CSTR_SetLineAttr(line_bal,&lattr_bal);
 
-	dust_in = 0;
+	lbs.dust_in = 0;
 	BAL_basedraft(line_bal, 0, &rstrGlob, &balGlob, all_bases);
 
     //  вернем истину
@@ -1006,7 +996,7 @@ void basedraft(CSTR_line ln)
 
     // добавим мусор
 	dust_ini(ln); //bring_dust(0);
-	dust_in = 1;
+	lbs.dust_in = 1;
 
     // очистим нашу линию
 	for(rast=CSTR_GetNext(CSTR_GetFirstRaster(line_bal));
@@ -1049,7 +1039,7 @@ void basedraft(CSTR_line ln)
 	{
 	// добавим мусор
 	 dust_ini(ln); //bring_dust(0);
-	 dust_in = 1;
+	 lbs.dust_in = 1;
 
     // очистим нашу линию
 	 for(rast=CSTR_GetNext(CSTR_GetFirstRaster(line_bal));
@@ -1198,4 +1188,3 @@ void BaseLineStatisticInit(void)
 }
 /////////////////
 
-#endif

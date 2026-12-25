@@ -124,9 +124,7 @@ extern int32_t Flag_Courier;
 extern int16_t line_number;
 extern FILE *dbg_f;
 extern uchar prop_in_trouble;
-extern uchar let_to_dust;
 extern Bool bCancelled;
-extern int16_t bs_got;
 extern uchar language;
 extern uchar CodePages[];
 extern uchar decode_ASCII_to_[256][4];
@@ -368,7 +366,7 @@ void pass3(CSTR_line ln,CSTR_line lout)
         setup_string();
         if(p2_active)
             {
-            bs_got=0;
+            lbs.bs_got=0;
             if( language==PUMA_LANG_RUSSIAN && multy_language )
                 {
                 lneout = CSTR_GetLineHandle(line_number, CSTR_LINVERS_ENGOUT);
@@ -378,7 +376,7 @@ void pass3(CSTR_line ln,CSTR_line lout)
 // разбирательство c курсивом и прямым шрифтом с использованием кластеров
             cstr_erection_pass2(lout);
             if( language==PUMA_LANG_RUSSIAN )
-                multi_bas=0;
+                lbs.multi_bas=0;
             goto got_line;          // skip bilingual block
             }
 
@@ -417,7 +415,7 @@ for (Step=0; Step<pass2+1; Step++ )
                 language = PUMA_LANG_ENGLISH;
             trees_load_fict();
             }
-        bs_got=0;
+        lbs.bs_got=0;
 
         setup_dump ();
 
@@ -449,7 +447,7 @@ for (Step=0; Step<pass2+1; Step++ )
             }
             bring_dust(0);
             prop(0);
-            all_caps = 0;
+            lbs.all_caps = 0;
             bado = pass3_num_killed_line();
             all_cell_levcut(1);    // apply penalties
             badn = pass3_num_killed_line();
@@ -469,7 +467,7 @@ for (Step=0; Step<pass2+1; Step++ )
                 }
             if( recog_minus() )
                 goto ready_result;
-            bs_got=1;
+            lbs.bs_got=1;
             goto ready_BL;
             }
 
@@ -546,7 +544,7 @@ ready_BL:;
         if( Step && no_crit )    // bad base lines on the eng line in Rus/Eng cycle
             {
             save_rest_bases(1,1);    // restore base lines on 2 Step in Rus/Eng cycle
-            bs_got=1;
+            lbs.bs_got=1;
             }
 
         if ((cell_f()->nextl)->next == NULL)
@@ -568,7 +566,7 @@ ready_BL:;
             }
 
 // перепроверка пропорций (по условию)
-        if (prop_in_trouble && let_to_dust)
+        if (prop_in_trouble && lbs.let_to_dust)
             prop(1);
 
 //проверка-поиск стандартной высоты, ширины
@@ -1042,14 +1040,14 @@ if( p2_active)
     int16_t p2Ps= p2_GetPs();
     if(p2Ps )
         {
-        if( cur_line.readyBL && abs(p2Ps-(bbs3-bbs2))>1 ||
-            abs(p2Ps-(bbs3-bbs2))>3 )
-            bbs2=bbs3-p2Ps;
+        if( cur_line.readyBL && abs(p2Ps-(lbs.bbs3-lbs.bbs2))>1 ||
+            abs(p2Ps-(lbs.bbs3-lbs.bbs2))>3 )
+            lbs.bbs2=lbs.bbs3-p2Ps;
         }
     else if( cur_line.tabcell &&
             (cur_line.alphabet==ALPHA_DIGITAL_TRUE ||cur_line.alphabet==ALPHA_DIGITAL) &&
-             abs(Ps*3/2-(bbs3-bbs1))>2 && (p2Ps= p2_GetPs_up()) )
-            bbs2=bbs3-p2Ps;
+             abs(lbs.Ps*3/2-(lbs.bbs3-lbs.bbs1))>2 && (p2Ps= p2_GetPs_up()) )
+            lbs.bbs2=lbs.bbs3-p2Ps;
     }
 
 //уточнение в расстановке пробелов
@@ -1290,44 +1288,44 @@ static int16_t ominrow, omincol,
    oPs  ,   oPsf ,   omulti_bas;
 if( mode==0 )
   {
-  ominrow=minrow;
-  omincol=mincol;
-  obbs1=bbs1;
-  obbs2=bbs2;
-  obbs3=bbs3;
-  obbs4=bbs4;
-  obbsm=bbsm;
-  oNb1 =Nb1;
-  oNb2 =Nb2;
-  oNb3 =Nb3;
-  oNb4 =Nb4;
-  oNbt =Nbt;
-  oPs  =Ps;
-  oPsf =Psf;
-  omulti_bas=multi_bas;
+  ominrow=lbs.minrow;
+  omincol=lbs.mincol;
+  obbs1=lbs.bbs1;
+  obbs2=lbs.bbs2;
+  obbs3=lbs.bbs3;
+  obbs4=lbs.bbs4;
+  obbsm=lbs.bbsm;
+  oNb1 =lbs.Nb1;
+  oNb2 =lbs.Nb2;
+  oNb3 =lbs.Nb3;
+  oNb4 =lbs.Nb4;
+  oNbt =lbs.Nbt;
+  oPs  =lbs.Ps;
+  oPsf =lbs.Psf;
+  omulti_bas=lbs.multi_bas;
   }
 else if( mode==1 )
   {
-  minrow=ominrow;
-  bbs1=obbs1;
-  bbs2=obbs2;
-  bbs3=obbs3;
-  bbs4=obbs4;
-  bbsm=obbsm;
-  Nb1 =oNb1;
-  Nb2 =oNb2;
-  Nb3 =oNb3;
-  Nb4 =oNb4;
-  Nbt =oNbt;
-  Ps  =oPs;
-  Psf =oPsf;
-  multi_bas=(uchar)omulti_bas;
+  lbs.minrow=ominrow;
+  lbs.bbs1=obbs1;
+  lbs.bbs2=obbs2;
+  lbs.bbs3=obbs3;
+  lbs.bbs4=obbs4;
+  lbs.bbsm=obbsm;
+  lbs.Nb1 =oNb1;
+  lbs.Nb2 =oNb2;
+  lbs.Nb3 =oNb3;
+  lbs.Nb4 =oNb4;
+  lbs.Nbt =oNbt;
+  lbs.Ps  =oPs;
+  lbs.Psf =oPsf;
+  lbs.multi_bas=(uchar)omulti_bas;
   if( line_crit )
     all_cell_levcut(1);    // apply penalties
   }
 else if( mode==2 )
     {
-    mincol=omincol;
+    lbs.mincol=omincol;
     }
 return;
 }
@@ -1900,10 +1898,10 @@ void dust_ini(CSTR_line lin)
 
   c2->flg_new |= c_fn_taken; // Nick 13.02.2001
 
-  if (c2->row+c2->h < bsdust_upper + c2->bdiff ||
-      (c2->row+(c2->h+1)/2>bsdust_lower+c2->bdiff) &&
-             !(c2->h<bsdust_ps/2 && c2->w>=bsdust_ps) ||
-      c2->h>(bsdust_lower-bsdust_upper)<<1 || (c2->env && c2->env->scale>cur_line.scale ))
+  if (c2->row+c2->h < lbs.bsdust_upper + c2->bdiff ||
+      (c2->row+(c2->h+1)/2>lbs.bsdust_lower+c2->bdiff) &&
+             !(c2->h<lbs.bsdust_ps/2 && c2->w>=lbs.bsdust_ps) ||
+      c2->h>(lbs.bsdust_lower-lbs.bsdust_upper)<<1 || (c2->env && c2->env->scale>cur_line.scale ))
     {
     free_cell(c2);
     curr=CSTR_DelRaster(curr);
@@ -1938,10 +1936,10 @@ for(c2=cell_f()->next;c2!=cell_l();c2=c2->next)
     {
     if( c2->flg&c_f_dust )
         {
-        if(  c2->row+c2->h < bsdust_upper + c2->bdiff ||
-            (c2->row+(c2->h+1)/2>bsdust_lower+c2->bdiff) &&
-           !(c2->h<bsdust_ps/2 && c2->w>=bsdust_ps) ||
-             c2->h>(bsdust_lower-bsdust_upper)<<1 || (c2->env && c2->env->scale>cur_line.scale ))
+        if(  c2->row+c2->h < lbs.bsdust_upper + c2->bdiff ||
+            (c2->row+(c2->h+1)/2>lbs.bsdust_lower+c2->bdiff) &&
+           !(c2->h<lbs.bsdust_ps/2 && c2->w>=lbs.bsdust_ps) ||
+             c2->h>(lbs.bsdust_lower-lbs.bsdust_upper)<<1 || (c2->env && c2->env->scale>cur_line.scale ))
             {
             for(curr=CSTR_GetNext( CSTR_GetFirstRaster(lin) );
                 curr ; curr=CSTR_GetNext(curr) )
@@ -2010,8 +2008,8 @@ return;
 Bool test_short_english_blines(void)
 {
 int16_t bad;
-bad = (Nb1==-1)+(Nb2==-1)+(Nb3==-1)+(Nb4==-1);
-return Nb2==-1 || Nb3==-1 || bad==2 ;
+bad = (lbs.Nb1==-1)+(lbs.Nb2==-1)+(lbs.Nb3==-1)+(lbs.Nb4==-1);
+return lbs.Nb2==-1 || lbs.Nb3==-1 || bad==2 ;
 }
 
 
@@ -2315,13 +2313,13 @@ for (c = cell_f()->next; c != cell_l(); c = c -> next)
 if( cur_line.scale && enable_scaled )
       attrlin.Flags|=CSTR_STR_SCALED;
 if( micol==32767 )
-        micol=mincol;
+        micol=lbs.mincol;
 if( mirow==32767 )
-        mirow=minrow;
+        mirow=lbs.minrow;
 if( macol==-16000 )
-        macol=maxcol;
+        macol=lbs.maxcol;
 if( marow==-16000 )
-        marow=maxrow;
+        marow=lbs.maxrow;
 attrlin.col=micol;//<<need_scale;
 attrlin.row=mirow;//<<need_scale;
 attrlin.wid=macol-micol;
@@ -2332,23 +2330,23 @@ attrlin.r_row=rmirow;
 attrlin.r_wid=rmacol-rmicol;
 attrlin.r_hei=rmarow-rmirow;
 
-attrlin.l_col=mincol;
-attrlin.l_row=minrow;
+attrlin.l_col=lbs.mincol;
+attrlin.l_row=lbs.minrow;
 attrlin.l_wid=macol-micol;
-attrlin.l_hei=maxrow-minrow;//(maxrow-minrow)<<need_scale;
+attrlin.l_hei=lbs.maxrow-lbs.minrow;//(maxrow-minrow)<<need_scale;
 
-attrlin.bs1=bbs1;
-attrlin.bs2=bbs2;
-attrlin.bs3=bbs3;
-attrlin.bs4=bbs4;
-attrlin.Nb1=Nb1;
-attrlin.Nb2=Nb2;
-attrlin.Nb3=Nb3;
-attrlin.Nb4=Nb4;
-attrlin.Nbt=Nbt;
-attrlin.bsm=bbsm;
-attrlin.Ps =Ps;
-attrlin.Psf=Psf;
+attrlin.bs1=lbs.bbs1;
+attrlin.bs2=lbs.bbs2;
+attrlin.bs3=lbs.bbs3;
+attrlin.bs4=lbs.bbs4;
+attrlin.Nb1=lbs.Nb1;
+attrlin.Nb2=lbs.Nb2;
+attrlin.Nb3=lbs.Nb3;
+attrlin.Nb4=lbs.Nb4;
+attrlin.Nbt=lbs.Nbt;
+attrlin.bsm=lbs.bbsm;
+attrlin.Ps =lbs.Ps;
+attrlin.Psf=lbs.Psf;
 attrlin.incline             =nIncline;
 attrlin.language                =language;
 attrlin.erection                =erection_inc;
@@ -2577,7 +2575,7 @@ int16_t up, uploc;
 for(i=0;i<num_of_lines;i++)
     {
     up=MIN(page_lines[i].beg.y, page_lines[i].end.y) - page_lines[i].width/2;
-    if( abs(up-maxrow)<10 )
+    if( abs(up-lbs.maxrow)<10 )
         {
         for(c=b;c!=e;c=c->next)
             {
@@ -2719,7 +2717,7 @@ Bool recog_minus(void)
 int16_t up, dn, dh, rn, con, wn, hn;
 cell    *c=cell_f()->next, *cn, *clist[2];
 
-dh=(bbs3-bbs2)/4;
+dh=(lbs.bbs3-lbs.bbs2)/4;
 if( c->next!=cell_l() )
     {
     cn=c->next;
@@ -2730,12 +2728,12 @@ if( c->next!=cell_l() )
         hn = MAX(c->row+c->h,cn->row+cn->h)-rn;
         con = c->col;
         wn = cn->col+cn->w-con;
-        up = rn-minrow;
-        dn = MAX(c->row+c->h,cn->row+cn->h)-minrow;
+        up = rn-lbs.minrow;
+        dn = MAX(c->row+c->h,cn->row+cn->h)-lbs.minrow;
         if( hn*12<wn*5 &&
-            wn>=Ps/2 &&
-            up>=bbs2+dh &&
-            dn<=bbs3-dh )
+            wn>=lbs.Ps/2 &&
+            up>=lbs.bbs2+dh &&
+            dn<=lbs.bbs3-dh )
             {
             clist[0]=c;
             clist[1]=cn;
@@ -2746,7 +2744,7 @@ if( c->next!=cell_l() )
             c->nvers=1;
             c->flg = c_f_punct;
             c->nvers=1;
-            c->keg=Ps<<cur_line.scale;
+            c->keg=lbs.Ps<<cur_line.scale;
             c->language=language;
             cur_line.minus=1;
             return TRUE;
@@ -2755,18 +2753,18 @@ if( c->next!=cell_l() )
     else
         return FALSE;
     }
-up=c->row-minrow;
+up=c->row-lbs.minrow;
 dn=up+c->h;
 
 if( c->h*12<c->w*5 &&
-    c->w>=Ps/2  /*&& up>=bbs1 && dn<=bbs4 */)
+    c->w>=lbs.Ps/2  /*&& up>=bbs1 && dn<=bbs4 */)
     {
     c->vers[0].let='-';
-    c->vers[0].prob=( up>=bbs2+dh && dn<=bbs3-dh)?254:150;
+    c->vers[0].prob=( up>=lbs.bbs2+dh && dn<=lbs.bbs3-dh)?254:150;
     c->vers[1].let=0;
     c->flg = c_f_punct;
     c->nvers=1;
-    c->keg=Ps<<cur_line.scale;
+    c->keg=lbs.Ps<<cur_line.scale;
     c->language=language;
     cur_line.minus=1;
     return TRUE;

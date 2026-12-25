@@ -1362,7 +1362,7 @@ int16_t Alik_cut_points(int16_t width,int16_t height,uchar *r,struct cut_elm *an
  if ((i=(char)make_graph()) <= 0 && width<20)  return i;        // make graph of shortened lines for  turned raster
 
  //Alik_define_cut_points((pchar)ForRaster1,&oct[1],width,height,row);
- RCUTP_SetBL_for_CutPoints(minrow,bbs1,bbs2,bbs3,bbs4,Nb1,Nb2,Nb3,language);
+ RCUTP_SetBL_for_CutPoints(lbs.minrow,lbs.bbs1,lbs.bbs2,lbs.bbs3,lbs.bbs4,lbs.Nb1,lbs.Nb2,lbs.Nb3,language);
  RCUTP_CutPoints((uchar*)((pchar)ForRaster1), &oct[1], width, height, row);
 
  for (a1=&ans[1],oc1=&oct[1],n=0, a=0; n<STK_H-1; n++)

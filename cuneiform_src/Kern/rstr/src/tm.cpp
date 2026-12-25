@@ -402,8 +402,8 @@ static int16_t check_TM (cell **first_cell)
   cell *c, *c1, *suspect, *first_suspect, *last_at_all;
   cell *predcessor, *successor;
 
-  greater = (bbs3-bbs2)*GREATER_MULTIPLIER;
-  bottom = bbs2+greater+minrow;
+  greater = (lbs.bbs3-lbs.bbs2)*GREATER_MULTIPLIER;
+  bottom = lbs.bbs2+greater+lbs.minrow;
   last_at_all=cell_l();
   for (c = *first_cell; c != cell_l(); c = c->next)
   {
@@ -516,8 +516,8 @@ static int16_t create_new_bas (cell *first, int16_t cmps)
       zone1_top, zone1_bot,
       zone2_top, zone2_bot;
 
-  cbot = (bbs3-bbs2)*GREATER_MULTIPLIER; // see check_TM()
-  Botto = bbs2+cbot+minrow;             // see check_TM()
+  cbot = (lbs.bbs3-lbs.bbs2)*GREATER_MULTIPLIER; // see check_TM()
+  Botto = lbs.bbs2+cbot+lbs.minrow;             // see check_TM()
   // Find top & bottom
   for (i=0, c=first; i<cmps; i++, c=c->next)
       {
@@ -596,15 +596,15 @@ static int16_t create_new_bas (cell *first, int16_t cmps)
 	if (zones_used>1 && zone1_bot<zone2_top)  // zone1 & zone2 have no intersection
      return 1;
 
-  minrow=top;
-  bbs1=0;
-  bbs3=bottom-minrow;
+  lbs.minrow=top;
+  lbs.bbs1=0;
+  lbs.bbs3=bottom-lbs.minrow;
 
-  bbs2=((bbs1<<1)+bbs3)/3;
-  bbs4=((bbs3<<2)-bbs1)/3;
-  bbsm=(bbs2+bbs3)>>1;
-  Ps=Psf=bbs3-bbs2;
-  if (Ps<=min_TM_Ps)
+  lbs.bbs2=((lbs.bbs1<<1)+lbs.bbs3)/3;
+  lbs.bbs4=((lbs.bbs3<<2)-lbs.bbs1)/3;
+  lbs.bbsm=(lbs.bbs2+lbs.bbs3)>>1;
+  lbs.Ps=lbs.Psf=lbs.bbs3-lbs.bbs2;
+  if (lbs.Ps<=min_TM_Ps)
      no_bases_set=1;
   return no_bases_set;
 }
@@ -709,15 +709,15 @@ static int16_t try_TM (cell **first_cell_ptr, int16_t num)
 
 
 // Store old bases && language
-	 ominrow=minrow;
-	 obbs1=bbs1;
-	 obbs2=bbs2;
-	 obbs3=bbs3;
-	 obbs4=bbs4;
-	 obbsm = bbsm; // Nick 28.01.2002
-	 oPs  =Ps;
-	 oPsf =Psf;
-	 omulti_bas=multi_bas;
+	 ominrow=lbs.minrow;
+	 obbs1=lbs.bbs1;
+	 obbs2=lbs.bbs2;
+	 obbs3=lbs.bbs3;
+	 obbs4=lbs.bbs4;
+	 obbsm = lbs.bbsm; // Nick 28.01.2002
+	 oPs  =lbs.Ps;
+	 oPsf =lbs.Psf;
+	 omulti_bas=lbs.multi_bas;
 	if (create_new_bas (cell_f()->next,num)) // Change base lines && language
 		 goto restore;  // no bases are set
 	components_may_be_modified=1;
@@ -725,7 +725,7 @@ static int16_t try_TM (cell **first_cell_ptr, int16_t num)
 	init_sublist(0);
   sMALL_SIZE=min_TM_comp_h;
 // Sublist is modified
-	multi_bas &=0x7f;
+	lbs.multi_bas &=0x7f;
 			 // When (multi_bas & 128 == 0) def_locbas() does not change bbs*, etc
 	ReRecogComponents(1);
 			 // Set new nextl references BUT IN OTHER ITEMS DON'T DELETE OLD!?
@@ -951,7 +951,7 @@ hard_case:    // (1) *T*, no M,    (2) i=-1 - *M*, no T
 		 {
 			 tc = fc->prev;
 			 if (tc==cell_f()
-		|| tc->row<minrow || tc->row+tc->h > minrow+bbs3
+		|| tc->row<lbs.minrow || tc->row+tc->h > lbs.minrow+lbs.bbs3
 		|| (fc->col-tc->col < TM_DUST_W)             // too thin  "T"
 		|| (fc->col-cell_f()->next->col > fc->w+10)  // too width "T"
 
@@ -974,7 +974,7 @@ hard_case:    // (1) *T*, no M,    (2) i=-1 - *M*, no T
 		 {
 			 fc = tc->next;
 			 if (fc==cell_l()
-		 || fc->row<minrow || fc->row+fc->h>minrow+bbs3
+		 || fc->row<lbs.minrow || fc->row+fc->h>lbs.minrow+lbs.bbs3
 		 || (fc->col+fc->w-(tc->col+tc->w) < TM_DUST_W)
 
 		 || (tc->col-cell_f()->next->col > tc->w)  // too wide * in *T
@@ -995,7 +995,7 @@ anal:
    if (chkTM<2 && (TM_found&3)!=3 && TM_found!=CR128)
       {
 	if (!chkTM) goto cont_TM;
-	if (Ps>NOT_SMALLEST_SIZE)
+	if (lbs.Ps>NOT_SMALLEST_SIZE)
 	   goto gogo_TM;
       }
 // 18.4.95  e of
@@ -1036,7 +1036,7 @@ restore:
 			 if (c==end)
 					break;
 			 c=c->next;
-			 if (c->row<minrow || c->row+c->h>minrow+bbs3)
+			 if (c->row<lbs.minrow || c->row+c->h>lbs.minrow+lbs.bbs3)
 					{                      // dust upper base 0 or below base 3
 			if (first_dust)
 				 {
@@ -1087,16 +1087,16 @@ restore:
  restore_bases:
 #endif
 	 // Restore old bases
-	 minrow=ominrow;
-	 bbs1=obbs1;
-	 bbs2=obbs2;
-	 bbs3=obbs3;
-	 bbs4=obbs4;
-	 bbsm = obbsm; // Nick 28.01.2002
+	 lbs.minrow=ominrow;
+	 lbs.bbs1=obbs1;
+	 lbs.bbs2=obbs2;
+	 lbs.bbs3=obbs3;
+	 lbs.bbs4=obbs4;
+	 lbs.bbsm = obbsm; // Nick 28.01.2002
 
-	 Ps  =oPs;
-	 Psf =oPsf;
-	 multi_bas=omulti_bas;
+	 lbs.Ps  =oPs;
+	 lbs.Psf =oPsf;
+	 lbs.multi_bas=omulti_bas;
 //   language = olang;  // Restore language
 
 	// Restore first & last cell links
@@ -1164,7 +1164,7 @@ static void ReRecogComponents (int16_t mode)
 	if (mode)  // initial re-recognition
 	   {
 	     c->flg=0;
-	     if ( c->row<minrow || c->row+c->h>minrow+bbs3
+	     if ( c->row<lbs.minrow || c->row+c->h>lbs.minrow+lbs.bbs3
 //      || (c->w <TM_DUST_W && c->h<=TM_DUST_H)
       || c->h<=TM_DUST_H        // 18.4.95
 		)
