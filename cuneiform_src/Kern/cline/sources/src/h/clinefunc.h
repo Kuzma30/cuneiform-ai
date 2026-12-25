@@ -70,7 +70,3 @@ Bool IfExistEventInv(CInterval* pelem);
 Bool IfExistCutPointInv(CInterval* pelem);
 Bool InitData(void);
 void DeleteData(void);
-void MyDelete(void* vElem,int size_type);
-void MyDeleteAll(void* vRoot,void* vTail,int size_type);
-void* MyNew(int size_type);
-Bool MyRealloc(void** pMem,int size);

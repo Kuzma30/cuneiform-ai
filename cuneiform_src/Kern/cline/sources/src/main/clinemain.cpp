@@ -66,39 +66,27 @@ extern int size_cupoint;
 extern int size_comp;
 extern int size_line;
 extern Handle MemStat;
-extern CAllMem* pMyMem;
-extern int len_inv_mas;
-extern int len_event_mas;
-extern int len_cupoint_mas;
-extern int len_comp_mas;
-extern int len_line_mas;
-extern int len_hline_mas;
-extern int size_class_inv;
-extern int size_class_event;
-extern int size_class_cupoint;
-extern int size_class_comp;
-extern int size_class_line;
-extern int size_class_hline;
 
 CLINE_FUNC void CLINE_Reset() {
 	if (!LDPUMA_Skip(MemStat) && LDPUMA_IsActive()) {
 		FILE* f = fopen("clstat.res", "w");
-		fprintf(f, "Interval -   %d\n", pMyMem->pInvMas.m_count * len_inv_mas);
-		fprintf(f, "Event    -   %d\n", pMyMem->pEventMas.m_count
-				* len_event_mas);
-		fprintf(f, "Comp     -   %d\n", pMyMem->pCompMas.m_count * len_comp_mas);
-		fprintf(f, "Cupoint  -   %d\n", pMyMem->pCupointMas.m_count
-				* len_cupoint_mas);
-		fprintf(f, "Line     -   %d\n", pMyMem->pLineMas.m_count * len_line_mas);
-		fprintf(f, "HLine    -   %d\n", pMyMem->pHLineMas.m_count
-				* len_hline_mas);
-		fprintf(f, "All Mem  -   %d\n", pMyMem->pInvMas.m_count * len_inv_mas
-				* size_class_inv + pMyMem->pEventMas.m_count * len_event_mas
-				* size_class_event + pMyMem->pCompMas.m_count * len_comp_mas
-				* size_class_comp + pMyMem->pCupointMas.m_count
-				* len_cupoint_mas * size_class_cupoint
-				+ pMyMem->pLineMas.m_count * len_line_mas * size_class_line
-				+ pMyMem->pHLineMas.m_count * len_hline_mas * size_class_hline);
+		// objects reserved by each pool
+		int inv = Pool<CInterval>::BlockCount() * Pool<CInterval>::BlockLength();
+		int event = Pool<CEvent>::BlockCount() * Pool<CEvent>::BlockLength();
+		int comp = Pool<CComponent>::BlockCount() * Pool<CComponent>::BlockLength();
+		int cupoint = Pool<CCutPoint>::BlockCount() * Pool<CCutPoint>::BlockLength();
+		int line = Pool<CLine>::BlockCount() * Pool<CLine>::BlockLength();
+		int hline = Pool<CHLine>::BlockCount() * Pool<CHLine>::BlockLength();
+		fprintf(f, "Interval -   %d\n", inv);
+		fprintf(f, "Event    -   %d\n", event);
+		fprintf(f, "Comp     -   %d\n", comp);
+		fprintf(f, "Cupoint  -   %d\n", cupoint);
+		fprintf(f, "Line     -   %d\n", line);
+		fprintf(f, "HLine    -   %d\n", hline);
+		fprintf(f, "All Mem  -   %d\n", (int) (inv * sizeof(CInterval)
+				+ event * sizeof(CEvent) + comp * sizeof(CComponent)
+				+ cupoint * sizeof(CCutPoint) + line * sizeof(CLine)
+				+ hline * sizeof(CHLine)));
 		fclose(f);
 	}
 

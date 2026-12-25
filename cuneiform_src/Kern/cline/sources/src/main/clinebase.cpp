@@ -80,12 +80,6 @@ int size_cupoint = 0;
 int size_comp = 0;
 int size_line = 0;
 
-int size_class_inv = 0;
-int size_class_event = 0;
-int size_class_cupoint = 0;
-int size_class_comp = 0;
-int size_class_line = 0;
-int size_class_hline = 0;
 
 int len_inv_mas = 10000;
 int len_event_mas = 1000;
@@ -94,13 +88,6 @@ int len_comp_mas = 100;
 int len_line_mas = 100;
 int len_hline_mas = 10;
 
-CAllMem* pMyMem;
-CInterval* pInvMem = NULL;
-CEvent* pEventMem = NULL;
-CCutPoint* pCupointMem = NULL;
-CComponent* pCompMem = NULL;
-CLine* pLineMem = NULL;
-CHLine* pHLineMem = NULL;
 
 LIST<CHLine>* pLCont;
 CHLine* pMainCont;
@@ -138,25 +125,6 @@ CLINE_FUNC Bool CLINE_Init(int, Handle) {
 	size_comp = sizeof(DComponent);
 	size_line = sizeof(DLine);
 
-	size_class_inv = sizeof(CInterval);
-	size_class_event = sizeof(CEvent);
-	size_class_cupoint = sizeof(CCutPoint);
-	size_class_comp = sizeof(CComponent);
-	size_class_line = sizeof(CLine);
-	size_class_hline = sizeof(CHLine);
-
-	_ASSERT(size_class_inv != size_class_event && size_class_inv
-			!= size_class_cupoint && size_class_inv != size_class_comp
-			&& size_class_inv != size_class_line && size_class_inv
-			!= size_class_hline);
-	_ASSERT(size_class_event != size_class_cupoint && size_class_event
-			!= size_class_comp && size_class_event != size_class_line
-			&& size_class_event != size_class_hline);
-	_ASSERT(size_class_cupoint != size_class_comp && size_class_cupoint
-			!= size_class_line && size_class_cupoint != size_class_hline);
-	_ASSERT(size_class_comp != size_class_line && size_class_comp
-			!= size_class_hline);
-	_ASSERT(size_class_line != size_class_hline);
 
 	if (!InitData()) {
 		return FALSE;

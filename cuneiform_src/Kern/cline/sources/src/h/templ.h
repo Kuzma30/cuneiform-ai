@@ -56,9 +56,64 @@
 
 #include"compat_defs.h"
 
-void MyDelete(void* vElem, int size_type);
-void MyDeleteAll(void* vRoot, void* vTail, int size_type);
-void* MyNew(int size_type);
+#include <memory>
+#include <vector>
+
+// Free-list pool of TYPE objects (TYPE has a 'next' link and a
+// ReleaseChildren() that returns its sub-lists to their pools). Objects
+// are carved from blocks of BlockLength() and reused LIFO; a reused
+// object keeps its old 'data' (callers fill it). The blocks are freed by
+// Clear(). This replaces the allocator that picked the pool by
+// sizeof(TYPE) and so depended on all pooled classes differing in size.
+template<class TYPE> class Pool {
+	inline static TYPE* s_free = nullptr;
+	inline static std::vector<std::unique_ptr<TYPE[]> > s_blocks;
+	inline static int s_blockLen = 0;
+
+	static void Grow() {
+		std::unique_ptr<TYPE[]> b(new TYPE[s_blockLen]);
+		for (int i = s_blockLen - 1; i > 0; i--)
+			b[i - 1].next = &b[i];
+		s_free = b.get();
+		s_blocks.push_back(std::move(b));
+	}
+
+public:
+	static void Init(int blockLen) {
+		Clear();
+		s_blockLen = blockLen;
+		Grow();
+	}
+	static void Clear() {
+		s_blocks.clear();
+		s_free = nullptr;
+	}
+	static int BlockCount() { return (int) s_blocks.size(); }
+	static int BlockLength() { return s_blockLen; }
+
+	static TYPE* Alloc() {
+		if (!s_free)
+			Grow();
+		TYPE* ret = s_free;
+		s_free = s_free->next;
+		return ret;
+	}
+	// Return one object and its sub-lists.
+	static void Release(TYPE* p) {
+		if (!p)
+			return;
+		p->next = s_free;
+		s_free = p;
+		p->ReleaseChildren();
+	}
+	// Return a whole chain at once, without releasing sub-lists.
+	static void ReleaseChain(TYPE* root, TYPE* tail) {
+		if (!tail)
+			return;
+		tail->next = s_free;
+		s_free = root;
+	}
+};
 
 template<class TYPE> class LIST {
 public:
@@ -73,9 +128,6 @@ public:
 		m_count = 0;
 	}
 
-	~LIST() {
-	}
-
 	TYPE* GetRoot() {
 		return m_root;
 	}
@@ -88,19 +140,25 @@ public:
 	TYPE* Add();
 	void Attach(TYPE* att);
 	Bool Detach(TYPE* det);
-	TYPE* RealAdd();
 	void Del(TYPE* now);
-	void RealDelAll();
 	Bool IfExistElem(TYPE* now);
+	// Return all elements (and their sub-lists) to the pool.
 	void FastDel() {
 		TYPE* temp;
 		while (m_root) {
 			temp = m_root;
 			m_root = m_root->next;
-			MyDelete(temp, sizeof(TYPE));
+			Pool<TYPE>::Release(temp);
 		}
 		m_count = 0;
 		m_tail = NULL;
+	}
+	// Return all elements to the pool in one splice; only for element
+	// types without sub-lists.
+	void ReleaseChain() {
+		Pool<TYPE>::ReleaseChain(m_root, m_tail);
+		m_root = m_tail = NULL;
+		m_count = 0;
 	}
 };
 
@@ -112,23 +170,7 @@ template<class TYPE> TYPE* LIST<TYPE>::GetNext(TYPE* now) {
 
 template<class TYPE> TYPE* LIST<TYPE>::Add() {
 	TYPE* temp = NULL;
-	temp = (TYPE*) MyNew(sizeof(TYPE));
-	if (!temp)
-		return NULL;
-	if (!m_root)
-		m_root = m_tail = temp;
-	else {
-		m_tail->next = temp;
-		m_tail = temp;
-	}
-	m_count++;
-	temp->next = NULL;
-	return temp;
-}
-
-template<class TYPE> TYPE* LIST<TYPE>::RealAdd() {
-	TYPE* temp = NULL;
-	temp = new TYPE;
+	temp = Pool<TYPE>::Alloc();
 	if (!temp)
 		return NULL;
 	if (!m_root)
@@ -149,11 +191,11 @@ template<class TYPE> void LIST<TYPE>::Del(TYPE* now) {
 		return;
 	if (now == m_root) {
 		if (m_root == m_tail) {
-			MyDelete(m_root, sizeof(TYPE));
+			Pool<TYPE>::Release(m_root);
 			m_root = m_tail = NULL;
 		} else {
 			m_root = m_root->next;
-			MyDelete(now, sizeof(TYPE));
+			Pool<TYPE>::Release(now);
 		}
 		m_count--;
 		return;
@@ -166,19 +208,8 @@ template<class TYPE> void LIST<TYPE>::Del(TYPE* now) {
 	temp->next = now->next;
 	if (m_tail == now)
 		m_tail = temp;
-	MyDelete(now, sizeof(TYPE));
+	Pool<TYPE>::Release(now);
 	m_count--;
-}
-
-template<class TYPE> void LIST<TYPE>::RealDelAll() {
-	TYPE* temp;
-	while (m_root) {
-		temp = m_root;
-		m_root = m_root->next;
-		delete temp;
-	}
-	m_count = 0;
-	m_tail = NULL;
 }
 
 template<class TYPE> Bool LIST<TYPE>::IfExistElem(TYPE* now) {

@@ -69,7 +69,7 @@ public:
   CInterval* next;
 
   CInterval(){next=NULL;}
-  ~CInterval(){};
+  void ReleaseChildren() {}
 
 };
 
@@ -86,7 +86,7 @@ public:
   CEvent* next;
 
   CEvent(){next=NULL;};
-  ~CEvent(){};
+  void ReleaseChildren() { m_interval.ReleaseChain(); }
 
 };
 
@@ -107,7 +107,7 @@ public:
   CCutPoint* next;
 
   CCutPoint(){next=NULL;};
-  ~CCutPoint(){};
+  void ReleaseChildren() { m_interval.ReleaseChain(); }
 };
 
 #define  InitialPointHasCrossPoint  1  //defines for Component
@@ -124,7 +124,7 @@ public:
   CComponent* next;
 
   CComponent(){next=NULL;};
-  ~CComponent(){};
+  void ReleaseChildren() {}
 };
 
 
@@ -142,7 +142,12 @@ public:
  CLine* next;
 
 CLine(){next=NULL;};
-~CLine(){};
+void ReleaseChildren()
+{
+	m_cut_point.FastDel();
+	m_event.FastDel();
+	m_comp.ReleaseChain();
+}
 
 };
 
@@ -158,32 +163,10 @@ public:
 	uint32_t reserv;
 
 	CHLine(){next=NULL;}
-	~CHLine(){}
+	void ReleaseChildren() { m_line.FastDel(); }
 };
 
-class CInvMem;
 
-class CMem
-{
-public:
-	void* lp;
-	CMem* next;
-	CMem(){next=NULL;lp=NULL;}
-	~CMem(){}
-};
-
-class CAllMem
-{
-public:
- LIST<CMem> pInvMas;
- LIST<CMem> pEventMas;
- LIST<CMem> pCompMas;
- LIST<CMem> pCupointMas;
- LIST<CMem> pLineMas;
- LIST<CMem> pHLineMas;
- CAllMem(){};
- ~CAllMem(){};
-};
 
 
 
