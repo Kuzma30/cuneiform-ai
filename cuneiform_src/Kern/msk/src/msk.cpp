@@ -74,6 +74,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "mmx.h"
 #include "msk32fun.h"
 
+#include <vector>
 #include "compat_defs.h"
 #include "minmax.h"
 
@@ -88,10 +89,19 @@ int is_latin;
 uint16_t iobraz[16],iobraz1[16],iobraz2[16];
 uint32_t obraz[32*4];
 
-uint16_t abc_n, Hnd_abc_n[11];				//всего эт-ов
-MSK_abc_ind *abc_ind, *Hnd_abc_ind[11];
-MSK_abc *abc, *Hnd_abc[10];
-short *ptr_ind , *Hnd_ptr_ind[11];
+// Loaded mask tables; slot 0 means "no table". abc_n/abc/abc_ind/ptr_ind
+// point into the table chosen by MSKSetHndTab.
+struct MskTable {
+    std::vector<MSK_abc> abc;
+    std::vector<MSK_abc_ind> abc_ind = std::vector<MSK_abc_ind>(256);
+    std::vector<short> ptr_ind = std::vector<short>(260, -1);
+};
+static std::vector<MskTable> tables(1);
+
+uint16_t abc_n;
+MSK_abc_ind *abc_ind;
+MSK_abc *abc;
+short *ptr_ind;
 
 /***************************************************************/
 /***************************************************************/
@@ -398,7 +408,6 @@ MSK_FUNC(Bool32)  MSKInit( MemFunc* mem, const char *NameFile)
     iobraz[0]=0;
 
     if ( tch_in( NameFile ) == -1 ) {
-        initiated--;
         fprintf(stderr, "MSKInit: Error with file \"%s\"\n", NameFile);
         return FALSE;
     }
@@ -569,30 +578,22 @@ MSK_FUNC(Bool32)  MSKRecogCharExpPuma(
 
 MSK_FUNC(void)  MSKDone(void)
 {
-    int i;
-    if( initiated >= 0)
-    {
-        for(i=1; i<=initiated; i++)
-        {
-            free(Hnd_abc[i]);
-            free(Hnd_abc_ind[i]);
-            free(Hnd_ptr_ind[i]);
-            Hnd_abc_n[i]=0;
-        }
-        initiated=0;
-    }
+    tables.resize(1);
+    initiated=0;
+    MSKSetHndTab(0);
 }
 
 
 
 MSK_FUNC(Bool32)  MSKSetHndTab(int hndTab)
 {
-    if(hndTab > initiated  ||  hndTab >= 11)
+    if(hndTab < 0 || (size_t)hndTab >= tables.size())
         return -1;
-    abc_n=Hnd_abc_n[hndTab];
-    abc=Hnd_abc[hndTab];
-    abc_ind=Hnd_abc_ind[hndTab];
-    ptr_ind=Hnd_ptr_ind[hndTab];
+    MskTable &t = tables[hndTab];
+    abc_n=(uint16_t)t.abc.size();
+    abc=t.abc.empty() ? NULL : t.abc.data();
+    abc_ind=hndTab ? t.abc_ind.data() : NULL;
+    ptr_ind=hndTab ? t.ptr_ind.data() : NULL;
     return hndTab;
 
 }
@@ -643,63 +644,36 @@ MSK_FUNC(Bool32)  MSKRecogNDX(
 /////////////
 int tch_in(const char *NameFile)
 {
-    uint16_t num_mask,tmp;
-    int hnd,i,j;
+    uint16_t num_mask,tmp,n=0;
     char NameTab[32];
 
-    initiated++;
-    Hnd_abc_n[initiated]=0;
-    if((hnd = open_data_file(NameFile, O_RDONLY|O_BINARY)) > 0) {
-        read(hnd,NameTab,32*sizeof(char));
-        read(hnd,(uint16_t *)&Hnd_abc_n[initiated],sizeof(short));
-        read(hnd,(uint16_t *)&num_mask,sizeof(short));
-        read(hnd,(uint16_t *)&tmp,sizeof(short));
-        read(hnd,(uint16_t *)&tmp,sizeof(short));
-    }
-    else {
+    int hnd = open_data_file(NameFile, O_RDONLY|O_BINARY);
+    if(hnd <= 0) {
         fprintf(stderr, "tch_in: can't open file: \"%s\"\n", NameFile);
         return -1;
     }
-
-    if(!Hnd_abc_n[initiated])
+    struct Closer { int h; ~Closer() { close(h); } } closer{hnd};
+    read(hnd,NameTab,32*sizeof(char));
+    read(hnd,&n,sizeof(short));
+    read(hnd,&num_mask,sizeof(short));
+    read(hnd,&tmp,sizeof(short));
+    read(hnd,&tmp,sizeof(short));
+    if(!n)
         return -1;
 
-    if( (Hnd_abc[initiated]=(MSK_abc *)
-        calloc(Hnd_abc_n[initiated],sizeof(MSK_abc))) == NULL)
-        {	close(hnd);
+    MskTable t;
+    t.abc.resize(n);
+    if( read(hnd, t.abc_ind.data(),256*sizeof(MSK_abc_ind)) != 256*(int)sizeof(MSK_abc_ind))
         return -1;
-    }
-    if((Hnd_abc_ind[initiated]=(MSK_abc_ind *)
-        calloc(256,sizeof(MSK_abc_ind))) == NULL)
-        {	close(hnd);
+    int j=0;
+    for(int i=0; i<256; i++)
+        if(t.abc_ind[i].vol != 0)
+            t.ptr_ind[j++]=(short)i;
+    if( read(hnd, t.abc.data(), n*sizeof(MSK_abc)) != (int)(n*sizeof(MSK_abc)))
         return -1;
-    }
-    if((Hnd_ptr_ind[initiated]=(short *)
-        calloc(260,sizeof(short))) == NULL)
-        {	close(hnd);
-        return -1;
-    }
 
-
-    if( read(hnd, Hnd_abc_ind[initiated],256*sizeof(MSK_abc_ind))== -1)
-    {	close ( hnd );
-        return -1;
-    }
-    memset(Hnd_ptr_ind[initiated],-1,260*sizeof(short));
-    j=0;
-    for(i=0; i<256; i++)
-    {	if(Hnd_abc_ind[initiated][i].vol != 0)
-        {	Hnd_ptr_ind[initiated][j]=i;  j++; }
-    }
-
-    for ( i = 0; i < Hnd_abc_n[initiated]; i++ )
-    {	if( read( hnd, &Hnd_abc[initiated][i],sizeof(MSK_abc)) == -1)
-        {	close ( hnd );
-            return -1;
-        }
-    }
-
-    close(hnd);
+    tables.push_back(std::move(t));
+    initiated=(short)(tables.size()-1);
     return MSKSetHndTab(initiated);
 }
 

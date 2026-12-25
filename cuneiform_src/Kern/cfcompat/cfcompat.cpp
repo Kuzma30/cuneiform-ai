@@ -756,24 +756,17 @@ create_temp_file(void) {
 
 CFCOMPAT_FUNC (FILE*)
 create_temp_file(void) {
-	FILE *tmp_file;
-	int tmp_fd;
-	char* pattrn = (char*)malloc(100);
-	strcpy(pattrn, "/tmp/CF.XXXXXX");
-
-	tmp_fd = mkstemp(pattrn);
-
-	/* unlink file immediatly, it gets unlinked when file descriptor is closed */
-	unlink(pattrn);
-	free(pattrn);
-
+	char pattrn[] = "/tmp/CF.XXXXXX";
+	int tmp_fd = mkstemp(pattrn);
 	if (tmp_fd == -1)
 	return NULL;
 
-	if (!(tmp_file = fdopen(tmp_fd, "w+b"))) {
-		return NULL;
-	}
+	/* unlink file immediatly, it gets unlinked when file descriptor is closed */
+	unlink(pattrn);
 
+	FILE *tmp_file = fdopen(tmp_fd, "w+b");
+	if (!tmp_file)
+	close(tmp_fd);
 	return tmp_file;
 }
 #endif

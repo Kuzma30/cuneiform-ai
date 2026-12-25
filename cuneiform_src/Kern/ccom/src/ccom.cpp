@@ -180,7 +180,7 @@ prev = curr->prev;
 next = curr->next;
 prev->next = next;
 next->prev = prev;
-free( cont);
+my_free( cont, sizeof(CCOM_cont) );  // allocated with my_alloc
 num_containers--;
 return TRUE;
 }
