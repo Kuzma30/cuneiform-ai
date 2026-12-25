@@ -706,11 +706,9 @@ int CopyFile_my(char *NameIn, char *NameOut);
 char *get1_param(char *str, char *param, int max_len);
 #endif
 
- extern FILE *out;
 extern const char *s1,*s2,*s3; /*Сообщения для интерактива*/
 extern const char *abcd;
 extern int SizeYGlob;
-extern uint16_t ScanResolution;extern float MulScanRes;
 
 /*Макросы*/
 /*dv - вертикал. размер=минимуму из невязок низов,верхов и середин
@@ -847,7 +845,6 @@ int CopyBMPLMem(BMPL *BmpIn,BMPL *BmpOut);
 #endif
 /**/
 //пересчет к не300-dpi SCAN RESOLUTION
-#define NORM_SCAN(value) ((int)(MulScanRes*value))
 //Диагностика
 #include "undef32.h"
 #include "tabl.h"

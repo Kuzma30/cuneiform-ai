@@ -78,13 +78,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define TABL__ ON
 
 #include "lst3_win.h"
-  FILE *out;
-const char *s1="Esc - continue;",*s2="Up,Down,Left,Right - Move image;",
-*s3="Ctrl/<Up,Down,Left,Right> - Scale image";
-const char *abcd="|\\-/";
 //char NameFuncErr[100],Buff[60]; int NumErr;
- int SizeYGlob;
-uint16_t ScanResolution;float MulScanRes;//Разрешения сканера и нормир.множитель
 #include "ful_txt.h"
 #include "globus.h"
 #include "wind32.h"
@@ -92,6 +86,7 @@ uint16_t ScanResolution;float MulScanRes;//Разрешения сканера �
 
 #include "decl.h"
 #include "minmax.h"
+#include "frmtstate.h"
 
 #ifdef alDebug
 #define CONS_MESS1 if(det1)	ConsMess
@@ -165,12 +160,9 @@ typedef struct tagSETUP_GENERATE_TREE
 
 static int16_t   FlagOdinSectorOdnaColonka = FALSE;
 static int16_t   MaxLev;
-const char    *errRtf="ED_RTF";
-Rect16  *RectFragm;
+static const char *errRtf="ED_RTF";
 static FRAME   *ArrFrm;
 
-extern  SUB_ALLOC SubZn;
-extern  uint32_t   RtfWriteMode;
 
 /*
 util     - memory alloc
@@ -1559,7 +1551,7 @@ int16_t SortHorLine1(LINE_KNOT *LineHK,int16_t NumH,LINE_KNOT *LineVK,int16_t Nu
 	KNOTT *Curr,**colt;
 	int16_t k_colt;
 
-	StDefault.dyLow=NORM_SCAN(20);
+	StDefault.dyLow=0; // was NORM_SCAN(20), but its scale MulScanRes was never set
   //--сортировка H-линий--
   for(i=0; i < NumH; ++i) {Ind[i].ind=i;Ind[i].value=LineHK[i].beg;}
   u4sort(Ind,NumH,sizeof(INDEX_SORT),(COMP_FUN)compINDEX_SORT1);
@@ -1628,7 +1620,6 @@ int16_t SortHorLine1(LINE_KNOT *LineHK,int16_t NumH,LINE_KNOT *LineVK,int16_t Nu
 
 
 #define MAX_STYLE 100
-extern float Twips;
 #define FONT_OCR struct h_font_ocr
 #define STYLE struct h_style
 #define PARAG struct h_parag
@@ -1710,8 +1701,8 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 	#endif
 
 	//settings for GenFullTxtfromTree
-	par_ful.AllowSpell=0;
-	par_ful.KodNoRecogOut='~';
+	ful.par_ful.AllowSpell=0;
+	ful.par_ful.KodNoRecogOut='~';
 	Inf.TypeDoc=PLAIN;
 
 	FlagOdinSectorOdnaColonka = TRUE;
@@ -1725,7 +1716,7 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 		free((KNOT**)Inf.Tree.Root);
   		if(det20 || det23)
 		{	ConsMess("Formatter End ");
-			if(RtfWriteMode)
+			if(frmt_st.RtfWriteMode)
  			ConsMess("*************************************************************");
 		}
 #endif
@@ -1733,18 +1724,18 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 	}
 	CONS_MESS20("OpenFullOutTiger ");
 
-	if( NumCol>=0 )
+	if( ful.NumCol>=0 )
 		fl=CalcStatTiger();
 	else
 		fl=1;
 
-	setup.size_x=setup.size_y=SizeYGlob;
-	OldNumCol = NumCol;
-	++NumCol;
+	setup.size_x=setup.size_y=frmt_st.SizeYGlob;
+	OldNumCol = ful.NumCol;
+	++ful.NumCol;
 	// Форматирование текстовых фрагментов
-	if(fl=GenerateTreeByFragm(RectFragm,NumCol,&setup,&frm,&Inf))
+	if(fl=GenerateTreeByFragm(frmt_st.RectFragm,ful.NumCol,&setup,&frm,&Inf))
 	{
-		--NumCol;
+		--ful.NumCol;
 		FlagBadBad=TRUE;
 		CONS_MESS22("  NameFile-> %s ",OutFileName);
 		goto BadReturn;
@@ -1794,7 +1785,7 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 			if(Inf.ColT[i]->Type) inCol = Inf.ColT[i]->InBegFrm=(int)frm[n_beg]->start_pos;
 		}
 
-		CONS_MESS6("beg=%d num=%d inCol=%d",n_beg,num,NumCol-inCol);
+		CONS_MESS6("beg=%d num=%d inCol=%d",n_beg,num,ful.NumCol-inCol);
 	#ifdef alDebug
 		 if(det6 && num>1 && !Inf.ColT[i]->Type) {ConsMess(" Фрагмент не отсортирован !!! ");
 		                                         ConsMess("********* end multiframe ********");}
@@ -1804,24 +1795,24 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 		{
 			TotalNumStr=0;
 			m=0;
-			RectFragm[inCol].left=Inf.bnd_col[i].left;
-			RectFragm[inCol].right=Inf.bnd_col[i].right;
-			RectFragm[inCol].top=Inf.bnd_col[i].up;
-			RectFragm[inCol].bottom=Inf.bnd_col[i].down;
+			frmt_st.RectFragm[inCol].left=Inf.bnd_col[i].left;
+			frmt_st.RectFragm[inCol].right=Inf.bnd_col[i].right;
+			frmt_st.RectFragm[inCol].top=Inf.bnd_col[i].up;
+			frmt_st.RectFragm[inCol].bottom=Inf.bnd_col[i].down;
 
 			for(j=0; j < num; ++j)
 			{
 				nc=(int16_t)frm[n_beg+j]->start_pos;
-				TotalNumStr += NumStr[nc]+1;
+				TotalNumStr += ful.NumStr[nc]+1;
 			}
 
 			TITLE_STR    *tS;
 			TITLE_WORD  **tW;
 			ZN          ***Z;
 
-			tS=(TITLE_STR*  )Submalloc(TotalNumStr*sizeof(TITLE_STR),&SubZn);
-			tW=(TITLE_WORD**)Submalloc(TotalNumStr*sizeof(PTR),&SubZn);
-			Z =(ZN***)       Submalloc(TotalNumStr*sizeof(PTR),&SubZn);
+			tS=(TITLE_STR*  )Submalloc(TotalNumStr*sizeof(TITLE_STR),&ful.SubZn);
+			tW=(TITLE_WORD**)Submalloc(TotalNumStr*sizeof(PTR),&ful.SubZn);
+			Z =(ZN***)       Submalloc(TotalNumStr*sizeof(PTR),&ful.SubZn);
 			if(!tS || !tW || !Z)
 				return NOT_ALLOC;
 
@@ -1829,43 +1820,43 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 			{
 				nc = (int16_t)frm[n_beg+j]->start_pos;  //прибавить строки колонки nc к inCol
 				if(j)
-					TitleStr[nc][0].S_Attr=1;
+					ful.TitleStr[nc][0].S_Attr=1;
 			#ifdef alDebug
-				if(dets && det6) ConsMess("nc=%d ",NumCol-nc);
+				if(dets && det6) ConsMess("nc=%d ",ful.NumCol-nc);
 			#endif
-				for(ns=0; ns <= NumStr[nc]; ++ns)
+				for(ns=0; ns <= ful.NumStr[nc]; ++ns)
 				{
-					tS[m] = TitleStr[nc][ns];
-					tW[m] = TitleWord[nc][ns];
-					Z[m]  = Zn[nc][ns];
+					tS[m] = ful.TitleStr[nc][ns];
+					tW[m] = ful.TitleWord[nc][ns];
+					Z[m]  = ful.Zn[nc][ns];
 					m++;
 				}
-				NumStr[nc]=-1; //для неосвобождения повторно их памяти или уплотнени
+				ful.NumStr[nc]=-1; //для неосвобождения повторно их памяти или уплотнени
 			}
 
 			if(FlagOdinSectorOdnaColonka)
 				inCol=0;
-			TitleStr[inCol]  = tS;
-			TitleWord[inCol] = tW;
-			Zn[inCol]        = Z ;
-			NumStr[inCol]    = TotalNumStr-1;
+			ful.TitleStr[inCol]  = tS;
+			ful.TitleWord[inCol] = tW;
+			ful.Zn[inCol]        = Z ;
+			ful.NumStr[inCol]    = TotalNumStr-1;
 			CONS_MESS6("********* end multiframe ********");
 		}
 	}
 
  	pRoot=Inf.Tree.Root;
-	Inf.StatCell=(STAT_CELL*)malloc(NumCol*sizeof(STAT_CELL));
+	Inf.StatCell=(STAT_CELL*)malloc(ful.NumCol*sizeof(STAT_CELL));
 	Inf.StatCell[0].HeiStr=42;//~т.к. из ED-файла приходит неверные значени
 	Inf.MonoSpaceTrue     =22;//~
-	Inf.k_str=NumStr;
+	Inf.k_str=ful.NumStr;
 
 	 //---Заполнение структуры колонок K_Sect,K_Hor,K_Ver,Colt,ColH---***********************
-	k_lev=MaxLev-1;
-	--NumCol;
+	ful.k_lev=MaxLev-1;
+	--ful.NumCol;
 	if(FlagOdinSectorOdnaColonka)
 	{
-		OldNumCol=NumCol;
-		NumCol=0;
+		OldNumCol=ful.NumCol;
+		ful.NumCol=0;
 	}
 
  	//converter from Inf, где лежит дерево, в трехуровневую uint16_t-схему
@@ -1876,16 +1867,16 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 	 // K_Ver_Flag_Term указывает свойства колонки :
 	 // 0----простая колонка; 1----простая колонка c терм. фрагментами; 2----- сложная колонка
 	{
-		k_col[1]=CalcNumDau(pRoot)-1;
+		ful.k_col[1]=CalcNumDau(pRoot)-1;
    /*****************     Начал. порядок - горизон. *********************************/
 		if(pRoot->OrderChild == HOR)
 		{
 			CONS_MESS4("Начал. порядок - горизон.");
-			CONS_MESS4("Количество колон =%d",k_col[1]+1);
+			CONS_MESS4("Количество колон =%d",ful.k_col[1]+1);
 
 			K_Sect=0;
 			K_Hor=(int16_t*)malloc((K_Sect+1)*sizeof(int16_t));
-			K_Hor[0]=k_col[1];
+			K_Hor[0]=ful.k_col[1];
 			K_Ver=(int16_t**)malloc((K_Sect+1)*sizeof(int16_t*));
 			K_Ver_Flag_Term=(int16_t**)malloc((K_Sect+1)*sizeof(int16_t*));
 			Colt=(int16_t***)malloc((K_Sect+1)*sizeof(int16_t**));
@@ -1914,7 +1905,7 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 
 					if((Colt[0][ih]=(int16_t*)malloc((K_Ver[0][ih]+1)*sizeof(int16_t)))==NULL)
 						return NOT_ALLOC;
-					Get_all_term_fragms1( ptr,Colt[0][ih],&iv,NumCol,frm );
+					Get_all_term_fragms1( ptr,Colt[0][ih],&iv,ful.NumCol,frm );
 				#ifdef alDebug
 					if(det4 && ptr->NumFrm>1 && !ptr->Type)
 						ConsMess("Колонка сложной структуры (фреймы) ");
@@ -1935,7 +1926,7 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 						kp1=CalcNumDau(ptr1)-1;
 						if(kp1 >= 0)
 						{
-							Get_all_term_fragms( ptr1,Colt[0][ih],&iv,NumCol,frm );
+							Get_all_term_fragms( ptr1,Colt[0][ih],&iv,ful.NumCol,frm );
 							K_Ver_Flag_Term[0][ih]=2;
 						}
 						else
@@ -1949,14 +1940,14 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 								for(i_nsb=ptr1->InBegFrm; i_nsb<i_nse; ++iv,++i_nsb)
 								{
 									Colt[0][ih][iv]=(int16_t)frm[i_nsb]->start_pos;
-									CONS_MESS4(" #term=%d",NumCol+1-Colt[0][ih][iv]);
+									CONS_MESS4(" #term=%d",ful.NumCol+1-Colt[0][ih][iv]);
 								}
 							}
 							else
 							{
 								if(!K_Ver_Flag_Term[0][ih])  K_Ver_Flag_Term[0][ih]=1;
 									Colt[0][ih][iv]=ptr1->InBegFrm;
-								CONS_MESS4(" #term=%d",NumCol+1-Colt[0][ih][iv]);
+								CONS_MESS4(" #term=%d",ful.NumCol+1-Colt[0][ih][iv]);
 								iv++;
 							}
 						}
@@ -1982,9 +1973,9 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 		if(pRoot->OrderChild == VER)
 		{
 		 	CONS_MESS4("Начал. порядок - вертикал.");
-			CONS_MESS4("Количество секций =%d",k_col[1]+1);
+			CONS_MESS4("Количество секций =%d",ful.k_col[1]+1);
 
-			K_Sect=k_col[1];
+			K_Sect=ful.k_col[1];
 			K_Hor=(int16_t*)malloc((K_Sect+1)*sizeof(int16_t));
 			K_Ver=(int16_t**)malloc((K_Sect+1)*sizeof(int16_t*));
 			K_Ver_Flag_Term=(int16_t**)malloc((K_Sect+1)*sizeof(int16_t*));
@@ -2029,14 +2020,14 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 						for(i_ns1=0,i_nsb=ptr->InBegFrm; i_nsb<i_nse; ++i_ns1,++i_nsb)
 						{
 							Colt[i][0][i_ns1]=(int16_t)frm[i_nsb]->start_pos;
-							CONS_MESS4(" #term=%d",NumCol+1-Colt[i][0][i_ns1]);
+							CONS_MESS4(" #term=%d",ful.NumCol+1-Colt[i][0][i_ns1]);
 						}
 						CONS_MESS4("Колонка сложной структуры (фреймы) ");
 					}
 					else
 					{
 						Colt[i][0][0]=ptr->InBegFrm;
-						CONS_MESS4(" #term=%d",NumCol+1-Colt[i][0][0]);
+						CONS_MESS4(" #term=%d",ful.NumCol+1-Colt[i][0][0]);
 					}
 				}
 	//Секция - из kp H-колонок
@@ -2079,13 +2070,13 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 								for(i_ns1=0,i_nsb=ptr1->InBegFrm; i_nsb<i_nse; ++i_ns1,++i_nsb)
 								{
 									Colt[i][ih][i_ns1]=(int16_t)frm[i_nsb]->start_pos;
-									CONS_MESS4(" #term=%d",NumCol+1-Colt[i][ih][i_ns1]);
+									CONS_MESS4(" #term=%d",ful.NumCol+1-Colt[i][ih][i_ns1]);
 								}
 							}
 							else
 							{
 								Colt[i][ih][0]=ptr1->InBegFrm;
-								CONS_MESS4(" #term=%d",NumCol+1-Colt[i][ih][0]);
+								CONS_MESS4(" #term=%d",ful.NumCol+1-Colt[i][ih][0]);
 							}
 						}
 						else
@@ -2103,7 +2094,7 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 								kp2=CalcNumDau(ptr2)-1;
 								if(kp2 >= 0)
 								{
-									Get_all_term_fragms( ptr2,Colt[i][ih],&iv,NumCol,frm );
+									Get_all_term_fragms( ptr2,Colt[i][ih],&iv,ful.NumCol,frm );
 									K_Ver_Flag_Term[i][ih]=2;
 								}
 								else
@@ -2117,7 +2108,7 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 										for(i_nsb=ptr2->InBegFrm; i_nsb<i_nse; ++iv,++i_nsb)
 										{
 											Colt[i][ih][iv]=(int16_t)frm[i_nsb]->start_pos;
-											CONS_MESS4(" #term=%d",NumCol+1-Colt[i][ih][iv]);
+											CONS_MESS4(" #term=%d",ful.NumCol+1-Colt[i][ih][iv]);
 
 										}
 									}
@@ -2126,7 +2117,7 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 										if(!K_Ver_Flag_Term[i][ih])
 											K_Ver_Flag_Term[i][ih]=1;
 										Colt[i][ih][iv]=ptr2->InBegFrm;
-										CONS_MESS4(" #term=%d",NumCol+1-Colt[i][ih][iv]);
+										CONS_MESS4(" #term=%d",ful.NumCol+1-Colt[i][ih][iv]);
 
 										iv++;
 									}
@@ -2153,7 +2144,7 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 		}
 		else
 		{
-			if(!NumCol) //090899 update
+			if(!ful.NumCol) //090899 update
 			{
 				K_Sect=0;
 				K_Hor=(int16_t*)malloc((K_Sect+1)*sizeof(int16_t));
@@ -2193,12 +2184,12 @@ BadReturn:
 	 				return NOT_ALLOC;
 
 				K_Ver_Flag_Term[0][0]=2;
-				K_Ver[0][0]=NumCol;
+				K_Ver[0][0]=ful.NumCol;
 
 				if((Colt[0][0]=(int16_t*)malloc((K_Ver[0][0]+1)*sizeof(int16_t)))==NULL)
 					return NOT_ALLOC;
 
-				do0(i,0,NumCol)
+				do0(i,0,ful.NumCol)
 				{
 					Colt[0][0][i]=i;
 				}
@@ -2214,10 +2205,10 @@ BadReturn:
 			do0(iv,0,K_Ver[i][ih])
 			{
 				nc=Colt[i][ih][iv];
- 				RectFragm[nc].left   = (int16_t)(RectFragm[nc].left   * Twips);
-	 			RectFragm[nc].right  = (int16_t)(RectFragm[nc].right  * Twips);
-		 		RectFragm[nc].top    = (int16_t)(RectFragm[nc].top    * Twips);
-				RectFragm[nc].bottom = (int16_t)(RectFragm[nc].bottom * Twips);
+ 				frmt_st.RectFragm[nc].left   = (int16_t)(frmt_st.RectFragm[nc].left   * frmt_st.Twips);
+	 			frmt_st.RectFragm[nc].right  = (int16_t)(frmt_st.RectFragm[nc].right  * frmt_st.Twips);
+		 		frmt_st.RectFragm[nc].top    = (int16_t)(frmt_st.RectFragm[nc].top    * frmt_st.Twips);
+				frmt_st.RectFragm[nc].bottom = (int16_t)(frmt_st.RectFragm[nc].bottom * frmt_st.Twips);
 			}
 		}
 	}
@@ -2254,10 +2245,10 @@ BadReturn:
 			{
 				nc=Colt[i][ih][iv];
 				if(!iv)
-					ConvertRect16ToBnd(&RectFragm[nc],&bnd); //!! или берем по линиям с выравниванием
+					ConvertRect16ToBnd(&frmt_st.RectFragm[nc],&bnd); //!! или берем по линиям с выравниванием
 				else
 				{
-					ConvertRect16ToBnd(&RectFragm[nc],&BndTmp);
+					ConvertRect16ToBnd(&frmt_st.RectFragm[nc],&BndTmp);
 					MyUnionRect(&bnd,&BndTmp,&bnd);
 				}
 			}
@@ -2282,33 +2273,33 @@ BadReturn:
 			do0(iv,0,K_Ver[i][ih])
 			{	//vert. col.  begin
 				nc=Colt[i][ih][iv];
-				if( NumStr[nc] < 0)
+				if( ful.NumStr[nc] < 0)
 					continue;
 				RtfPage->m_arFragments.push_back( new CRtfFragment() );
 				RtfPage->Count.RtfTextFragments++;
 				j = RtfPage->m_arFragments.size();
 				pRtfFragment = RtfPage->m_arFragments[j-1];
-				pRtfFragment->m_wStringsCount = NumStr[nc]+1;
+				pRtfFragment->m_wStringsCount = ful.NumStr[nc]+1;
 				pRtfFragment->m_wType         = FT_TEXT;
-				pRtfFragment->m_rect.left     = RectFragm[nc].left;
-				pRtfFragment->m_rect.right    = RectFragm[nc].right;
-				pRtfFragment->m_rect.top      = RectFragm[nc].top;
-				pRtfFragment->m_rect.bottom   = RectFragm[nc].bottom;
-				pRtfFragment->m_Flag          = FragFlag [nc]; //nega_str сделать цикл и занести в массив RtfString признаки негативности
+				pRtfFragment->m_rect.left     = frmt_st.RectFragm[nc].left;
+				pRtfFragment->m_rect.right    = frmt_st.RectFragm[nc].right;
+				pRtfFragment->m_rect.top      = frmt_st.RectFragm[nc].top;
+				pRtfFragment->m_rect.bottom   = frmt_st.RectFragm[nc].bottom;
+				pRtfFragment->m_Flag          = ful.FragFlag [nc]; //nega_str сделать цикл и занести в массив RtfString признаки негативности
 
-				do0(ns,0,NumStr[nc])
+				do0(ns,0,ful.NumStr[nc])
 				{	//str. begin
-					if(TitleStr[nc][ns].S_Gen.S_NumWord<=0)
+					if(ful.TitleStr[nc][ns].S_Gen.S_NumWord<=0)
 						continue;
 					pRtfFragment->m_arStrings.push_back( new CRtfString() );
 
 					pRtfString=pRtfFragment->m_arStrings[ns];
-					pRtfString->m_wWordsCount = TitleStr[nc][ns].S_Gen.S_NumWord;//nega_str добавить m_Flag в RtfString и занести туда признак NEGATIVE
-					pRtfString->S_Flags       = TitleStr[nc][ns].S_Flags; //NEGA_STR
+					pRtfString->m_wWordsCount = ful.TitleStr[nc][ns].S_Gen.S_NumWord;//nega_str добавить m_Flag в RtfString и занести туда признак NEGATIVE
+					pRtfString->S_Flags       = ful.TitleStr[nc][ns].S_Flags; //NEGA_STR
 
-					do0(nw,0,TitleStr[nc][ns].S_Gen.S_NumWord-1)
+					do0(nw,0,ful.TitleStr[nc][ns].S_Gen.S_NumWord-1)
 					{//word begin
-						if(TitleWord[nc][ns][nw].W_Gen.W_NumSym == 0)
+						if(ful.TitleWord[nc][ns][nw].W_Gen.W_NumSym == 0)
 						{
 							pRtfString->m_wWordsCount--;
 							continue;
@@ -2316,31 +2307,31 @@ BadReturn:
 						pRtfString->m_arWords.push_back( new CRtfWord() );
 						index_word = pRtfString->m_arWords.size();
 						pRtfWord=pRtfString->m_arWords[index_word-1];
-						pRtfWord->m_wCharsCount = TitleWord[nc][ns][nw].W_Gen.W_NumSym;
-						pRtfWord->m_wIdealFontPointSize = ((TitleWord[nc][ns][nw]).W_Gen).FontSize;
-						pRtfWord->m_wFontNumber         = ((TitleWord[nc][ns][nw]).W_Gen).FontNumber;
+						pRtfWord->m_wCharsCount = ful.TitleWord[nc][ns][nw].W_Gen.W_NumSym;
+						pRtfWord->m_wIdealFontPointSize = ((ful.TitleWord[nc][ns][nw]).W_Gen).FontSize;
+						pRtfWord->m_wFontNumber         = ((ful.TitleWord[nc][ns][nw]).W_Gen).FontNumber;
 
-						do0(nz,0,TitleWord[nc][ns][nw].W_Gen.W_NumSym-1)
+						do0(nz,0,ful.TitleWord[nc][ns][nw].W_Gen.W_NumSym-1)
 						{	//char begin
 							pRtfWord->m_arChars.push_back( new CRtfChar() );
 							pRtfChar=pRtfWord->m_arChars[nz];
 
 
-							pRtfChar->m_wCountAlt=MIN(Zn[nc][ns][nw][nz].Title.Z_Num_Alt,REC_MAX_VERS);
-							for (int alt=0;alt<Zn[nc][ns][nw][nz].Title.Z_Num_Alt&&alt<REC_MAX_VERS;alt++)
+							pRtfChar->m_wCountAlt=MIN(ful.Zn[nc][ns][nw][nz].Title.Z_Num_Alt,REC_MAX_VERS);
+							for (int alt=0;alt<ful.Zn[nc][ns][nw][nz].Title.Z_Num_Alt&&alt<REC_MAX_VERS;alt++)
 							{
-								pRtfChar->m_chrVersions[alt].m_bChar        = Zn[nc][ns][nw][nz].Alt[alt].a_Code;
-								pRtfChar->m_chrVersions[alt].m_bProbability = Zn[nc][ns][nw][nz].Alt[alt].a_Prob;
+								pRtfChar->m_chrVersions[alt].m_bChar        = ful.Zn[nc][ns][nw][nz].Alt[alt].a_Code;
+								pRtfChar->m_chrVersions[alt].m_bProbability = ful.Zn[nc][ns][nw][nz].Alt[alt].a_Prob;
 							}
-							pRtfChar->m_bFlg_spell_nocarrying    = Zn[nc][ns][nw][nz].Alt[0].a_SpellNoCarrying; //~ не знак переноса, а дефис в слове (пр: красно-белый)
-							pRtfChar->m_bFlg_cup_drop            = Zn[nc][ns][nw][nz].Alt[0].a_FlagCupDrop;
-							pRtfChar->m_blanguage                = Zn[nc][ns][nw][nz].Alt[0].a_language;
-							pRtfChar->m_bFlg_spell               = Zn[nc][ns][nw][nz].Alt[0].a_Spell;
-							pRtfChar->m_wFontNumber              = ((TitleWord[nc][ns][nw]).W_Gen).FontNumber;
-							pRtfChar->m_wFontPointSize           = ((TitleWord[nc][ns][nw]).W_Gen).FontSize;
+							pRtfChar->m_bFlg_spell_nocarrying    = ful.Zn[nc][ns][nw][nz].Alt[0].a_SpellNoCarrying; //~ не знак переноса, а дефис в слове (пр: красно-белый)
+							pRtfChar->m_bFlg_cup_drop            = ful.Zn[nc][ns][nw][nz].Alt[0].a_FlagCupDrop;
+							pRtfChar->m_blanguage                = ful.Zn[nc][ns][nw][nz].Alt[0].a_language;
+							pRtfChar->m_bFlg_spell               = ful.Zn[nc][ns][nw][nz].Alt[0].a_Spell;
+							pRtfChar->m_wFontNumber              = ((ful.TitleWord[nc][ns][nw]).W_Gen).FontNumber;
+							pRtfChar->m_wFontPointSize           = ((ful.TitleWord[nc][ns][nw]).W_Gen).FontSize;
 
-							RtfAssignRect_CRect_SRect( &pRtfChar->m_Realrect,  &Zn[nc][ns][nw][nz].Title.Z_RealRect );
-							RtfAssignRect_CRect_SRect( &pRtfChar->m_Idealrect, &Zn[nc][ns][nw][nz].Title.Z_Rect );
+							RtfAssignRect_CRect_SRect( &pRtfChar->m_Realrect,  &ful.Zn[nc][ns][nw][nz].Title.Z_RealRect );
+							RtfAssignRect_CRect_SRect( &pRtfChar->m_Idealrect, &ful.Zn[nc][ns][nw][nz].Title.Z_Rect );
 						}//char end
 					}//word end
 				}//str end
@@ -2397,10 +2388,10 @@ BadReturn:
 			do0(iv,0,K_Ver[i][ih])
 			{	//vert. col.  begin
 				nc=Colt[i][ih][iv];
-				if( NumStr[nc] < 0)
+				if( ful.NumStr[nc] < 0)
 					continue;
 
-				if( K_Hor[i]==0 && K_Ver[i][ih]==0 && NumStr[nc]==0 )
+				if( K_Hor[i]==0 && K_Ver[i][ih]==0 && ful.NumStr[nc]==0 )
 					pRtfSector->m_FlagOneString = TRUE;
 
 				pRtfHorizontalColumn->m_arVerticalColumns.push_back( new CRtfVerticalColumn() );
@@ -2410,24 +2401,24 @@ BadReturn:
 				pRtfVerticalColumn->m_arFragments.push_back( new CRtfFragment() );
 				pRtfFragment=pRtfVerticalColumn->m_arFragments[/*iv*/ 0]; //nega ~? м.б. [iv] вместо [0]?
 				pRtfFragment->m_wType = FT_TEXT;
-				RtfAssignRect_CRect_Rect16( &pRtfVerticalColumn->m_rect,     &RectFragm[nc] );
-				RtfAssignRect_CRect_Rect16( &pRtfVerticalColumn->m_rectReal, &RectFragm[nc] );
+				RtfAssignRect_CRect_Rect16( &pRtfVerticalColumn->m_rect,     &frmt_st.RectFragm[nc] );
+				RtfAssignRect_CRect_Rect16( &pRtfVerticalColumn->m_rectReal, &frmt_st.RectFragm[nc] );
 
-				RtfAssignRect_CRect_Rect16( &pRtfFragment->m_rect,     &RectFragm[nc] );
-				RtfAssignRect_CRect_Rect16( &pRtfFragment->m_rectReal, &RectFragm[nc] );
+				RtfAssignRect_CRect_Rect16( &pRtfFragment->m_rect,     &frmt_st.RectFragm[nc] );
+				RtfAssignRect_CRect_Rect16( &pRtfFragment->m_rectReal, &frmt_st.RectFragm[nc] );
 
-				pRtfFragment->m_wStringsCount = NumStr[nc]+1;
-				pRtfFragment->m_Flag          = FragFlag[nc]; //nega
+				pRtfFragment->m_wStringsCount = ful.NumStr[nc]+1;
+				pRtfFragment->m_Flag          = ful.FragFlag[nc]; //nega
 
-				do0(ns,0,NumStr[nc])
+				do0(ns,0,ful.NumStr[nc])
 				{	//str. begin
-					if(TitleStr[nc][ns].S_Gen.S_NumWord<=0)
+					if(ful.TitleStr[nc][ns].S_Gen.S_NumWord<=0)
 						continue;
 
 					pRtfFragment->m_arStrings.push_back( new CRtfString() );
 					pRtfString=pRtfFragment->m_arStrings[ns];
 
-					if(TitleStr[nc][ns].S_Attr)
+					if(ful.TitleStr[nc][ns].S_Attr)
 					{
 						pRtfFragment->m_Attr=1;
 						pRtfString->m_Attr=TRUE;
@@ -2435,12 +2426,12 @@ BadReturn:
 					else
 						pRtfString->m_Attr=FALSE;
 
-					pRtfString->m_wWordsCount = TitleStr[nc][ns].S_Gen.S_NumWord;
-					pRtfString->S_Flags       = TitleStr[nc][ns].S_Flags; //NEGA_STR
+					pRtfString->m_wWordsCount = ful.TitleStr[nc][ns].S_Gen.S_NumWord;
+					pRtfString->S_Flags       = ful.TitleStr[nc][ns].S_Flags; //NEGA_STR
 
-					do0(nw,0,TitleStr[nc][ns].S_Gen.S_NumWord-1)
+					do0(nw,0,ful.TitleStr[nc][ns].S_Gen.S_NumWord-1)
 					{	//word begin
-						if(TitleWord[nc][ns][nw].W_Gen.W_NumSym == 0)
+						if(ful.TitleWord[nc][ns][nw].W_Gen.W_NumSym == 0)
 						{
 							pRtfString->m_wWordsCount--;
 							continue;
@@ -2449,36 +2440,36 @@ BadReturn:
 						index_word = pRtfString->m_arWords.size();
 						pRtfWord=pRtfString->m_arWords[index_word-1];
 
-						pRtfWord->m_wCharsCount        = TitleWord[nc][ns][nw].W_Gen.W_NumSym;
-						pRtfWord->m_wFontNumber        = ((TitleWord[nc][ns][nw]).W_Gen).FontNumber;
-						pRtfWord->m_wIdealFontPointSize= ((TitleWord[nc][ns][nw]).W_Gen).FontSize;
+						pRtfWord->m_wCharsCount        = ful.TitleWord[nc][ns][nw].W_Gen.W_NumSym;
+						pRtfWord->m_wFontNumber        = ((ful.TitleWord[nc][ns][nw]).W_Gen).FontNumber;
+						pRtfWord->m_wIdealFontPointSize= ((ful.TitleWord[nc][ns][nw]).W_Gen).FontSize;
 
-						if(NumStr[nc]==0 && TitleStr[nc][ns].S_Gen.S_NumWord==1)
+						if(ful.NumStr[nc]==0 && ful.TitleStr[nc][ns].S_Gen.S_NumWord==1)
 							pRtfWord->m_wRealFontPointSize = RtfPage->GetMinKegl(pRtfWord->m_wIdealFontPointSize);
 						else
 							pRtfWord->m_wRealFontPointSize = RtfPage->GetNewKegl(pRtfWord->m_wIdealFontPointSize);
 
-						do0(nz,0,TitleWord[nc][ns][nw].W_Gen.W_NumSym-1)
+						do0(nz,0,ful.TitleWord[nc][ns][nw].W_Gen.W_NumSym-1)
 						{
 							pRtfWord->m_arChars.push_back( new CRtfChar() );
 							pRtfChar=pRtfWord->m_arChars[nz];
 
 
-							pRtfChar->m_wCountAlt=MIN(Zn[nc][ns][nw][nz].Title.Z_Num_Alt,REC_MAX_VERS);
-							for (int alt=0;alt<Zn[nc][ns][nw][nz].Title.Z_Num_Alt&&alt<REC_MAX_VERS;alt++)
+							pRtfChar->m_wCountAlt=MIN(ful.Zn[nc][ns][nw][nz].Title.Z_Num_Alt,REC_MAX_VERS);
+							for (int alt=0;alt<ful.Zn[nc][ns][nw][nz].Title.Z_Num_Alt&&alt<REC_MAX_VERS;alt++)
 							{
-								pRtfChar->m_chrVersions[alt].m_bChar        = Zn[nc][ns][nw][nz].Alt[alt].a_Code;
-								pRtfChar->m_chrVersions[alt].m_bProbability = Zn[nc][ns][nw][nz].Alt[alt].a_Prob;
+								pRtfChar->m_chrVersions[alt].m_bChar        = ful.Zn[nc][ns][nw][nz].Alt[alt].a_Code;
+								pRtfChar->m_chrVersions[alt].m_bProbability = ful.Zn[nc][ns][nw][nz].Alt[alt].a_Prob;
 							}
-							pRtfChar->m_bFlg_spell_nocarrying    = Zn[nc][ns][nw][nz].Alt[0].a_SpellNoCarrying;
-							pRtfChar->m_bFlg_cup_drop            = Zn[nc][ns][nw][nz].Alt[0].a_FlagCupDrop;
-							pRtfChar->m_blanguage                = Zn[nc][ns][nw][nz].Alt[0].a_language;
-							pRtfChar->m_bFlg_spell               = Zn[nc][ns][nw][nz].Alt[0].a_Spell;
-							pRtfChar->m_wFontNumber              = ((TitleWord[nc][ns][nw]).W_Gen).FontNumber;
-							pRtfChar->m_wFontPointSize           = ((TitleWord[nc][ns][nw]).W_Gen).FontSize;
+							pRtfChar->m_bFlg_spell_nocarrying    = ful.Zn[nc][ns][nw][nz].Alt[0].a_SpellNoCarrying;
+							pRtfChar->m_bFlg_cup_drop            = ful.Zn[nc][ns][nw][nz].Alt[0].a_FlagCupDrop;
+							pRtfChar->m_blanguage                = ful.Zn[nc][ns][nw][nz].Alt[0].a_language;
+							pRtfChar->m_bFlg_spell               = ful.Zn[nc][ns][nw][nz].Alt[0].a_Spell;
+							pRtfChar->m_wFontNumber              = ((ful.TitleWord[nc][ns][nw]).W_Gen).FontNumber;
+							pRtfChar->m_wFontPointSize           = ((ful.TitleWord[nc][ns][nw]).W_Gen).FontSize;
 
-							RtfAssignRect_CRect_SRect( &pRtfChar->m_Realrect,  &Zn[nc][ns][nw][nz].Title.Z_RealRect );
-							RtfAssignRect_CRect_SRect( &pRtfChar->m_Idealrect, &Zn[nc][ns][nw][nz].Title.Z_Rect );
+							RtfAssignRect_CRect_SRect( &pRtfChar->m_Realrect,  &ful.Zn[nc][ns][nw][nz].Title.Z_RealRect );
+							RtfAssignRect_CRect_SRect( &pRtfChar->m_Idealrect, &ful.Zn[nc][ns][nw][nz].Title.Z_Rect );
 						}
 					}//word end
 				}//str end
@@ -2489,7 +2480,7 @@ BadReturn:
 #ifdef alDebug
 	if(det20 || det23)
 	{ ConsMess("Formatter End ");
-	  if(RtfWriteMode)
+	  if(frmt_st.RtfWriteMode)
 	  ConsMess("*************************************************************");
 	}
 #endif
@@ -2521,19 +2512,19 @@ BadReturn:
 	if(FlagOdinSectorOdnaColonka)
 	{
 		int16_t tmpNumCol;
-		tmpNumCol = NumCol;
-		NumCol    = OldNumCol;
-		if(NumStr)
+		tmpNumCol = ful.NumCol;
+		ful.NumCol    = OldNumCol;
+		if(ful.NumStr)
 			FreeStructFull();
-		NumCol    = tmpNumCol;
+		ful.NumCol    = tmpNumCol;
 	}
 	else
-		if(NumStr)           FreeStructFull();
+		if(ful.NumStr)           FreeStructFull();
 
-	if(NumStr)           free(NumStr);
-	if(UserNumber)	      free(UserNumber);
-	if(FragFlag)	      free(FragFlag);
-	if(RectFragm)        free(RectFragm);
+	if(ful.NumStr)           free(ful.NumStr);
+	if(ful.UserNumber)	      free(ful.UserNumber);
+	if(ful.FragFlag)	      free(ful.FragFlag);
+	if(frmt_st.RectFragm)        free(frmt_st.RectFragm);
 
 //#ifdef alDebug
 //if(det20)	{ ConsMess("End FileName=%s ",OutFileName); }

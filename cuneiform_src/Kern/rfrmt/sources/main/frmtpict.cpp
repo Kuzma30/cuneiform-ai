@@ -87,14 +87,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rfrmt_prot.h"
 
 #include "minmax.h"
+#include "frmtstate.h"
 
 #define  USE_NONE              0x0040   // no formatting
 
-extern   uint32_t FlagMode;
-extern   uint32_t RtfWriteMode;
-extern   POINT  TemplateOffset;
 
-extern	  char   RtfFileName[MAX_PATH];
 //Bool SaveMetafile(CString * str, /*CIMAGE*/BITMAPINFOHEADER * lpDIB);
 
 /*
@@ -144,10 +141,10 @@ uchar GetPictRect( uint32_t NumberPict , Rect16* RectPict,uint32_t* UserNumber )
 
 	if(CPAGE_PictureGetPlace (h_Page, h_Pict, 0, &Lr, &Wh))
 	{
-		RectPict->left   = (int16_t)( Lr.x - TemplateOffset.x);
-		RectPict->right  = (int16_t)( Lr.x - TemplateOffset.x + Wh.x );
-		RectPict->top    = (int16_t)( Lr.y - TemplateOffset.y);
-		RectPict->bottom = (int16_t)( Lr.y - TemplateOffset.y + Wh.y );
+		RectPict->left   = (int16_t)( Lr.x - frmt_st.TemplateOffset.x);
+		RectPict->right  = (int16_t)( Lr.x - frmt_st.TemplateOffset.x + Wh.x );
+		RectPict->top    = (int16_t)( Lr.y - frmt_st.TemplateOffset.y);
+		RectPict->bottom = (int16_t)( Lr.y - frmt_st.TemplateOffset.y + Wh.y );
 	}
 	return TRUE;
 }
@@ -209,8 +206,8 @@ Bool WritePict( uint32_t IndexPict,RtfSectorInfo* SectorInfo /*, CString* PictSt
 		CPAGE_PictureGetPlace (h_Page, h_Pict, 0, &Lr, &Wh);
 		CPAGE_PictureGetPlace (h_Page, h_Pict,-pinfo.Incline2048, &LrN, &WhN);
 
-		Lr.x -= TemplateOffset.x;
-		Lr.y -= TemplateOffset.y;
+		Lr.x -= frmt_st.TemplateOffset.x;
+		Lr.y -= frmt_st.TemplateOffset.y;
 
 		FrameOffset = abs(WhN.x - Wh.x);
 		if(Lr.x<0)
@@ -399,7 +396,7 @@ Bool WritePict( uint32_t IndexPict,RtfSectorInfo* SectorInfo /*, CString* PictSt
 				}
 				if(rc)
 				{
-					if(RtfWriteMode)
+					if(frmt_st.RtfWriteMode)
 						/*SaveMetafile(PictString,(BITMAPINFOHEADER*) pOutDIB)*/;
 					else
 					{
@@ -409,8 +406,8 @@ Bool WritePict( uint32_t IndexPict,RtfSectorInfo* SectorInfo /*, CString* PictSt
 
 					pictSize.cx = int(Wh.x);
 					pictSize.cy = int(Wh.y);
-					pictGoal.cx = int((uint32_t)(Twips* pTmpDIB->GetLineWidth()));
-					pictGoal.cy = int((uint32_t)(Twips* pTmpDIB->GetLinesNumber()));
+					pictGoal.cx = int((uint32_t)(frmt_st.Twips* pTmpDIB->GetLineWidth()));
+					pictGoal.cy = int((uint32_t)(frmt_st.Twips* pTmpDIB->GetLinesNumber()));
 
 					int32_t iDIBSize = pTmpDIB->GetDIBSize();
 					delete pTmpDIB;
@@ -444,7 +441,7 @@ Bool WritePict( uint32_t IndexPict,RtfSectorInfo* SectorInfo /*, CString* PictSt
 						SectorInfo->FlagFictiveParagraph = FALSE;
 					}
 
-					if( FlagMode & USE_NONE || SectorInfo->CountFragments==1 )
+					if( frmt_st.FlagMode & USE_NONE || SectorInfo->CountFragments==1 )
 						SectorInfo->hObject = SectorInfo->hColumn;
 					else
 					{
@@ -452,17 +449,17 @@ Bool WritePict( uint32_t IndexPict,RtfSectorInfo* SectorInfo /*, CString* PictSt
 						{
  							EdFragmRect.x = MAX(0,SectorInfo->OffsetFromColumn.x);
 							EdFragmRect.y = MAX(0,SectorInfo->OffsetFromColumn.y);
- 							EdFragmRect.w = (int)(MAX(0, Wh.x-FrameOffset)*Twips);
-	 						EdFragmRect.h = (int)(Wh.y*Twips);
+ 							EdFragmRect.w = (int)(MAX(0, Wh.x-FrameOffset)*frmt_st.Twips);
+	 						EdFragmRect.h = (int)(Wh.y*frmt_st.Twips);
 		 					SectorInfo->hObject = CED_CreateFrame(SectorInfo->hEDSector, SectorInfo->hColumn,
 							                                      EdFragmRect, 0x22,-1, -1, -1);
 						}
 						else
 						{
-							EdFragmRect.x = (int)(Lr.x*Twips - SectorInfo->Offset.x);
-							EdFragmRect.y = (int)(Lr.y*Twips - SectorInfo->Offset.y);
- 							EdFragmRect.w = (int)(MAX(0, Wh.x-FrameOffset)*Twips);
-	 						EdFragmRect.h = (int)(Wh.y*Twips);
+							EdFragmRect.x = (int)(Lr.x*frmt_st.Twips - SectorInfo->Offset.x);
+							EdFragmRect.y = (int)(Lr.y*frmt_st.Twips - SectorInfo->Offset.y);
+ 							EdFragmRect.w = (int)(MAX(0, Wh.x-FrameOffset)*frmt_st.Twips);
+	 						EdFragmRect.h = (int)(Wh.y*frmt_st.Twips);
 		 					SectorInfo->hObject = CED_CreateFrame(SectorInfo->hEDSector, SectorInfo->hColumn,
 			                                       			EdFragmRect, 0x22,-1, 0, 0);
 						}
@@ -505,7 +502,7 @@ Bool WritePict( uint32_t IndexPict,RtfSectorInfo* SectorInfo /*, CString* PictSt
 */	}
 
 #ifdef EdWrite
-	if(!RtfWriteMode)
+	if(!frmt_st.RtfWriteMode)
  	SectorInfo->hObject = hPrevObject ;
 #endif
 

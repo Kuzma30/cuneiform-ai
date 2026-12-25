@@ -421,83 +421,25 @@ void MyUnionRect(SRECT *s1,SRECT *s2,SRECT *u);
 
 //#endif
 // (was #pragma pack(2), left active for every later declaration)
-#ifdef MAIN2
-/* Moved all these to util_spl.cpp.
-  //---Из секции колонок---
-  int NumCol,SizeSectionCol;
-  int *NumStr;//[nc]
-  uint32_t *UserNumber;//[nc]
-  uint32_t *FragFlag;//[nc]
-  SRECT *BndCol;//[nc]
-  STAT_COL *StatCol;//[nc]
-  int len_col,k_frm;
-  //int k_colt,slope,space;
-  char name[80],name1[LEN_PATH];
-  int k_col[MAX_LEV+1],k_lev; LEV **knot; //Дерево
-  int fl_EditStruct; //Признак несоответствия дерева терминал. колонкам
-  //---Из секции имен баз---
-  int SizeSectionFntName; char *FntName;
-  //---Из секции знакомест---
-  ZN ****Zn;//[nc][ns][nw][nz]
-  TITLE_STR **TitleStr;//[nc][ns]
-  TITLE_WORD ***TitleWord;//[nc][ns][nw]
-  TITLE_FUL TitleFul;
-  COOR_COMP *CoorComp; long NumComp;
-  //--FullSpellFull
-  uchar word[MAX_SYM_WORD+1],word1[MAX_SYM_WORD+1];
-  float dist[MAX_SYM_WORD+1],dist1[MAX_SYM_WORD+1];
-  PAR_FUL par_ful;
-  char PunctuationMarks[256];
-  int ExtSettings;
-  //char AlphabetAllow[256];
-  char WordOne[256];
-  uchar Upper[256],Lower[256],UppLow[256],UppLowOther[256],EndSentence[256];
-  uchar KoderRus[256],KoderLat[256];
-  int FlCarryStr;
-  #ifdef FUL
-   // svocabg far *ParSpell;
-  #endif
-  char FileParSpel[MAXFILENAME],FileParSpelOut[MAXFILENAME];
-  int *Pen;
-  int MaxValue;
-  //--КОРРЕКТОР ПО ОДНОРОДНОСТИ
-  FEAT_LET FeatLet[256];
-  uchar **ClustOCR;int K_Clust;//Кластеры перепутывания
-  //---WORK---
-  uchar buf[1024],buf1[1024];
-*/
-#else
-  //---Из секции колонок---
-  extern int16_t NumCol;
-  extern int16_t *NumStr;//[nc]
-  extern uint32_t *UserNumber;//[nc]
-  extern uint32_t *FragFlag;//[nc]
-  extern int len_col,k_colt,slope,k_frm,space;
-  extern char name[80],name1[LEN_PATH];
-  extern int k_col[MAX_LEV+1],k_lev; extern LEV **knot; //Дерево
-  //---Из секции имен баз---
-  extern int SizeSectionFntName; extern char *FntName;
-  //---Из секции знакомест---
-  extern ZN ****Zn;//[nc][ns][nw][nz]
-  extern TITLE_STR **TitleStr;//[nc][ns]
-  extern TITLE_WORD ***TitleWord;//[nc][ns][nw]
-  extern COOR_COMP *CoorComp; extern long NumComp;
-  //--FullSpellFull
-  extern uchar word[MAX_SYM_WORD+1],word1[MAX_SYM_WORD+1];
-  extern float dist[MAX_SYM_WORD+1],dist1[MAX_SYM_WORD+1];
-  extern PAR_FUL par_ful;
-  //extern char AlphabetAllow[256];
-  extern uchar Upper[256],Lower[256],UppLow[256],UppLowOther[256],EndSentence[256];
-  extern uchar KoderRus[256],KoderLat[256];
-  #ifdef FUL
- // extern svocabg far *ParSpell;
-  #endif
-  extern char FileParSpel[MAXFILENAME],FileParSpelOut[MAXFILENAME];
-  //--КОРРЕКТОР ПО ОДНОРОДНОСТИ
-  extern uchar **ClustOCR;extern int K_Clust;
-  //---WORK---
-  extern uchar buf[1024],buf1[1024];
-#endif
+#include "tabl.h"
+
+// The text of the page split into columns, strings and words;
+// defined in util_spl.cpp.
+struct FulText
+{
+  int16_t NumCol = 0;
+  int16_t *NumStr = NULL;       //[nc]
+  uint32_t *UserNumber = NULL;  //[nc]
+  uint32_t *FragFlag = NULL;    //[nc]
+  int k_col[MAX_LEV+1] = {};    // the tree
+  int k_lev = 0;
+  ZN ****Zn = NULL;             //[nc][ns][nw][nz]
+  TITLE_STR **TitleStr = NULL;  //[nc][ns]
+  TITLE_WORD ***TitleWord = NULL; //[nc][ns][nw]
+  PAR_FUL par_ful = {};
+  SUB_ALLOC SubZn = {};         // memory of Zn, TitleStr, TitleWord
+};
+extern FulText ful;
 void FreeClustOCR(void);
 //#ifdef BLANK
 //void ExtrKnot(KNOTT *Curr,KNOTT **back,KNOTT **next);

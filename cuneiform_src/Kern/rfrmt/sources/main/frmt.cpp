@@ -79,6 +79,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rtffragrect.h"
 #include "aldebug.h"
 #include "rfrmt_prot.h"
+#include "frmtstate.h"
 #include <cstring>
 
 
@@ -90,24 +91,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define  NOCURSIV             0x0008
 #define  NOSIZE               0x0020
 
-uint32_t   FlagMode;
-uint32_t   ExFlagMode;
-
-uint32_t   RtfWriteMode;
-char     RtfFileName[MAX_PATH];
-char     WriteRtfImageName[MAX_PATH];
-char     lpMyNameSerif[MAX_PATH];
-char     lpMyNameNonSerif[MAX_PATH];
-char     lpMyNameMono[MAX_PATH];
+FrmtState frmt_st;
 
 
-extern   Bool32   gbBold		;
-extern   Bool32   gbItalic;
-extern   Bool32   gbSize		;
-extern   uint32_t   gnFormat;
-extern   const char*    gpSerifName;
-extern   const char*    gpSansSerifName;
-extern   const char*    gpCourierName;
 
 // extern functions
 void    SetReturnCode_rfrmt(uint16_t rc);
@@ -146,11 +132,11 @@ RFRMT_FUNC(Bool32)  RFRMT_Formatter(char* lpInputImageName , CED_page* PtrEdTree
  }
 
 
- FlagMode = 0;
- ExFlagMode = FALSE;
+ frmt_st.FlagMode = 0;
+ frmt_st.ExFlagMode = FALSE;
 
- RtfWriteMode = FALSE;
- strcpy((char*)WriteRtfImageName,lpInputImageName);
+ frmt_st.RtfWriteMode = FALSE;
+ strcpy((char*)frmt_st.WriteRtfImageName,lpInputImageName);
 
 #ifdef alDebug
 CRtfFragRect  RtfFragRect;
@@ -185,18 +171,18 @@ RtfFragRect.m_Step                        = 0;
    return FALSE;
  }
 
- if( !gbBold )      FlagMode |= NOBOLD;
- if( !gbItalic )    FlagMode |= NOCURSIV;
- if( !gbSize )      FlagMode |= NOSIZE;
+ if( !frmt_opt.bBold )      frmt_st.FlagMode |= NOBOLD;
+ if( !frmt_opt.bItalic )    frmt_st.FlagMode |= NOCURSIV;
+ if( !frmt_opt.bSize )      frmt_st.FlagMode |= NOSIZE;
 
- if( gnFormat==1 && ExFlagMode==FALSE)
-     FlagMode |= USE_FRAME_AND_COLUMN;
+ if( frmt_opt.nFormat==1 && frmt_st.ExFlagMode==FALSE)
+     frmt_st.FlagMode |= USE_FRAME_AND_COLUMN;
    else
-     FlagMode |= USE_NONE;
+     frmt_st.FlagMode |= USE_NONE;
 
- strcpy( (char*)lpMyNameSerif	   , gpSerifName     );
- strcpy( (char*)lpMyNameNonSerif	, gpSansSerifName );
- strcpy( (char*)lpMyNameMono 	   , gpCourierName   );
+ strcpy( (char*)frmt_st.lpMyNameSerif	   , frmt_opt.pSerifName     );
+ strcpy( (char*)frmt_st.lpMyNameNonSerif	, frmt_opt.pSansSerifName );
+ strcpy( (char*)frmt_st.lpMyNameMono 	   , frmt_opt.pCourierName   );
 
 
 
@@ -218,7 +204,7 @@ RtfFragRect.m_Step                        = 0;
 
   return TRUE;
 #else
-  strcpy(WriteRtfImageName,lpInputImageName);
+  strcpy(frmt_st.WriteRtfImageName,lpInputImageName);
   return TRUE;
 #endif
 }

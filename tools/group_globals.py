@@ -173,7 +173,7 @@ def is_declarator(b, pos):
     if tline.lstrip().startswith('#'):
         return False    # '#endif x', '#else x': a directive, not a type
     lead = before[:m.start(1)].rstrip()
-    if lead and lead[-1] in '[=+-*/%<>&|!?^~':
+    if lead and lead[-1] in '[=+-*/%<>&|!?^~.':   # 'a.left*x' is a member
         return False
     if op:
         return m.group(1) in known_types() or m.group(1).endswith('_t')

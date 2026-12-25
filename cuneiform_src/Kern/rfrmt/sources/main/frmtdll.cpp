@@ -67,21 +67,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "pumadef.h"
 #include "rfrmt_prot.h"
 #include "compat_defs.h"
+#include "frmtstate.h"
 
 //////////////////////////////////////////////////////////////////GLOBAL VARIABLES
 static uint16_t     gwHeightRC = 0;
 static uint16_t     gwLowRC    = 0;
-Bool32     gbBold     = TRUE;
-Bool32     gbItalic   = TRUE;
-Bool32     gbSize     = TRUE;
-uint32_t     gnFormat	  = 1;    // 0 - не форматировать
-							  // 1 - форматировать с фреймами и  колонками
-							  // 2 - только фреймы
-const char * gpSerifName	  = "MS Serif Cyr";
-const char * gpSansSerifName= "MS Sans Serif Cyr";
-const char * gpCourierName  = "Courier Cyr";
-char   UnRecogSymbol  = '~';
-uint32_t gnLanguage = PUMA_LANG_RUSENG;
+FrmtOptions frmt_opt;
 
 
 ///////////////////////////////////////////////////////////////
@@ -138,15 +129,15 @@ RFRMT_FUNC(Bool32) RFRMT_SetImportData(uint32_t dwType, const void * pData)
 #define CASE_PDATA(a,b,c)	case a: c = (b)pData; break
  switch(dwType)
  {
-	CASE_DATA(RFRMT_Bool32_Bold,Bool32,gbBold);
-	CASE_DATA(RFRMT_Bool32_Italic,Bool32,gbItalic);
-	CASE_DATA(RFRMT_Bool32_Size,Bool32,gbSize);
-	CASE_DATA(RFRMT_Word32_Format,uint32_t,gnFormat);
-	CASE_PDATA(RFRMT_char_SerifName,const char *,gpSerifName);
-	CASE_PDATA(RFRMT_char_SansSerifName,const char *,gpSansSerifName);
-	CASE_PDATA(RFRMT_char_CourierName,const char *,gpCourierName);
-	CASE_DATA(RFRMT_Word8_UnRecogSymbol,uchar,UnRecogSymbol);
-	CASE_DATA(RFRMT_Word32_Language,uint32_t,gnLanguage);// !!!Art - язык распознавания понадобился для умолчания в редактор
+	CASE_DATA(RFRMT_Bool32_Bold,Bool32,frmt_opt.bBold);
+	CASE_DATA(RFRMT_Bool32_Italic,Bool32,frmt_opt.bItalic);
+	CASE_DATA(RFRMT_Bool32_Size,Bool32,frmt_opt.bSize);
+	CASE_DATA(RFRMT_Word32_Format,uint32_t,frmt_opt.nFormat);
+	CASE_PDATA(RFRMT_char_SerifName,const char *,frmt_opt.pSerifName);
+	CASE_PDATA(RFRMT_char_SansSerifName,const char *,frmt_opt.pSansSerifName);
+	CASE_PDATA(RFRMT_char_CourierName,const char *,frmt_opt.pCourierName);
+	CASE_DATA(RFRMT_Word8_UnRecogSymbol,uchar,frmt_opt.UnRecogSymbol);
+	CASE_DATA(RFRMT_Word32_Language,uint32_t,frmt_opt.nLanguage);// !!!Art - язык распознавания понадобился для умолчания в редактор
 	 default:
 		gwLowRC = IDS_ERR_NOTIMPLEMENT;
 		rc = FALSE;

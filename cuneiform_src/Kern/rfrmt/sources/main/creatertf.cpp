@@ -82,6 +82,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "cline.h"
 
 #include "minmax.h"
+#include "frmtstate.h"
 
 extern Bool  FullRtf( FILE *fpFileNameIn, const char *FileNameOut ,CED_page* hEdTree);
 extern Bool  PageTree(FILE *fpFileNameIn, CRtfPage* RtfPage, const char *FileNameOut);
@@ -110,23 +111,10 @@ void    WriteCupDrop(CRtfChar* pRtfChar,int16_t font);
 Bool    CheckLines(RECT* Rect, Bool FlagVer, RtfSectorInfo *SectorInfo);
 void    Cleaning_LI_FRMT_Used_Flag(void);
 
-float   Twips;
-int16_t   K_TwipsInInch=1440;
 static char    WriteRtfPageNumber[MAX_PATH]="1";
-uchar   Frmt_CharSet = (uchar)204;
 
-extern  uint32_t FlagMode;
-extern  char   UnRecogSymbol;
-extern  uint32_t   gnLanguage;
 
-extern  char   lpMyNameSerif[MAX_PATH];
-extern  char   lpMyNameNonSerif[MAX_PATH];
-extern  char   lpMyNameMono[MAX_PATH];
-extern	 char   WriteRtfImageName[MAX_PATH];
-extern	 char   RtfFileName[MAX_PATH];
-extern  uint32_t CountPict;
-extern  uint32_t RtfWriteMode;
-extern  POINT  TemplateOffset;
+static FILE *out;  // the RTF file being written
 
 #define  TwipsToEMU_Koef (360000 * 2.54)/1440
 
@@ -139,10 +127,10 @@ Bool FullRtf(FILE *fpFileNameIn, const char* FileNameOut, CED_page* hEdTree)
 {
 	CRtfPage RtfPage;
 
-	if(RtfWriteMode) // is activated ONLY in debug mode (нажать ??? в LDPUMA)
+	if(frmt_st.RtfWriteMode) // is activated ONLY in debug mode (нажать ??? в LDPUMA)
 		Cleaning_LI_FRMT_Used_Flag(); //обнуление флажков, что линии между колонок
 
-	if(FlagMode & USE_FRAME_AND_COLUMN)
+	if(frmt_st.FlagMode & USE_FRAME_AND_COLUMN)
 	{
 		if(!RtfPage.FindPageTree(fpFileNameIn,FileNameOut))
 			return FALSE;
@@ -162,14 +150,14 @@ Bool FullRtf(FILE *fpFileNameIn, const char* FileNameOut, CED_page* hEdTree)
 //	RtfPage.AddTables();
 	RtfPage.AddPictures();
 
-	if(FlagMode & USE_NONE)
+	if(frmt_st.FlagMode & USE_NONE)
         RtfPage.SortUserNumber();//в ручном layout user can establish own order of the fragments
 
 
 #ifndef EdWrite
 	RtfPage.Write(FileNameOut);
 #else
-	if(RtfPage.Write(FileNameOut) && 	!RtfWriteMode)
+	if(RtfPage.Write(FileNameOut) && 	!frmt_st.RtfWriteMode)
 		RtfPage.Rtf_CED_WriteFormattedEd(FileNameOut , hEdTree);
 #endif
 
@@ -212,7 +200,7 @@ CRtfPage::~CRtfPage()
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 void CRtfPage::Rtf_CED_CreatePage(void)
 {
-	if(RtfWriteMode)
+	if(frmt_st.RtfWriteMode)
 		return;
 #ifdef EdWrite
 	int      PageNumber;
@@ -238,7 +226,7 @@ void CRtfPage::Rtf_CED_CreatePage(void)
 	pageBordersInTwips.right  = MargR;
 	pageBordersInTwips.bottom = MargB;
 
-	if(FlagMode & /*==*/ USE_NONE) //VMK1
+	if(frmt_st.FlagMode & /*==*/ USE_NONE) //VMK1
 		resizeToFit = FALSE;
 	else
 		resizeToFit = TRUE;
@@ -247,9 +235,9 @@ void CRtfPage::Rtf_CED_CreatePage(void)
 //	CED_SetLogFileName("ced.log");
 #endif
 
-	m_hED = CED_CreatePage((char*)WriteRtfImageName, sizeOfImage, dpi, (int)PageInfo.Incline2048,
-			                     PageNumber, sizeInTwips, pageBordersInTwips, UnRecogSymbol,resizeToFit);
-	CED_SetPageRecogLang(m_hED,(char)gnLanguage);
+	m_hED = CED_CreatePage((char*)frmt_st.WriteRtfImageName, sizeOfImage, dpi, (int)PageInfo.Incline2048,
+			                     PageNumber, sizeInTwips, pageBordersInTwips, frmt_opt.UnRecogSymbol,resizeToFit);
+	CED_SetPageRecogLang(m_hED,(char)frmt_opt.nLanguage);
 #endif
 }
 
@@ -260,7 +248,7 @@ void CRtfPage::Rtf_CED_WriteFormattedEd(const char* RtfFileName, CED_page* hEdTr
 {
 #ifdef EdWrite
 
-	if(RtfWriteMode)
+	if(frmt_st.RtfWriteMode)
 	{
 		return;
 
@@ -362,8 +350,8 @@ Bool ReadInternalFileRelease(FILE *in, CRtfPage* RtfPage)
 	RtfPage->m_wDpi = tmp;
 	if(tmp)
 	{
-		Twips = ((float)K_TwipsInInch)/tmp;
-		Twips = (float)((int)(Twips+0.5));
+		frmt_st.Twips = ((float)K_TwipsInInch)/tmp;
+		frmt_st.Twips = (float)((int)(frmt_st.Twips+0.5));
 	}
 	fread(&tmp,2,1,in);
 	RtfPage->Count.RtfTextFragments = tmp;
@@ -381,10 +369,10 @@ Bool ReadInternalFileRelease(FILE *in, CRtfPage* RtfPage)
 		pRtfFragment->m_wType = FT_TEXT;
 
 		fread(&RectFragm,1,sizeof(Rect16),in);
-		pRtfFragment->m_rect.left  = (int32_t)(RectFragm.left*Twips);
-		pRtfFragment->m_rect.top   = (int32_t)(RectFragm.top*Twips);
-		pRtfFragment->m_rect.right = (int32_t)(RectFragm.right*Twips);
-		pRtfFragment->m_rect.bottom= (int32_t)(RectFragm.bottom*Twips);
+		pRtfFragment->m_rect.left  = (int32_t)(RectFragm.left*frmt_st.Twips);
+		pRtfFragment->m_rect.top   = (int32_t)(RectFragm.top*frmt_st.Twips);
+		pRtfFragment->m_rect.right = (int32_t)(RectFragm.right*frmt_st.Twips);
+		pRtfFragment->m_rect.bottom= (int32_t)(RectFragm.bottom*frmt_st.Twips);
 		fread(&tmp,2,1,in);
 		pRtfFragment->m_wStringsCount = tmp;
 		fread(&wtmp,4,1,in);
@@ -464,7 +452,7 @@ Bool ReadInternalFileRelease(FILE *in, CRtfPage* RtfPage)
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 void CRtfPage::SetTwips(void)
 {
-	m_fTwips = Twips;
+	m_fTwips = frmt_st.Twips;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -499,15 +487,15 @@ void CRtfPage::AddPictures(void)
 	CRtfFragment* pRtfFragment;
  Rect16  RectPict;
 
- Count.RtfPictureFragments = (uint16_t)CountPict;
- for(int i=0; i < (int)CountPict; i++ )
+ Count.RtfPictureFragments = (uint16_t)frmt_st.CountPict;
+ for(int i=0; i < (int)frmt_st.CountPict; i++ )
 	{
   pRtfFragment = GetNextFragment();
   GetPictRect( i, &RectPict, (uint32_t*)&pRtfFragment->m_wUserNumber );
   RtfAssignRect_CRect_Rect16(&pRtfFragment->m_rect, &RectPict);
-		RtfCalcRectSizeInTwips(&pRtfFragment->m_rect, Twips);
+		RtfCalcRectSizeInTwips(&pRtfFragment->m_rect, frmt_st.Twips);
   pRtfFragment->m_wType = FT_PICTURE;
- 	if(FlagMode & USE_FRAME_AND_COLUMN)
+ 	if(frmt_st.FlagMode & USE_FRAME_AND_COLUMN)
 		{
 			pRtfFragment->m_wUserNumberForFormattedMode = pRtfFragment->m_wUserNumber;
    pRtfFragment->m_wUserNumber = i;
@@ -631,7 +619,7 @@ void CRtfPage::ReCalcPageWidthAndHeight(void)
 	int32_t LeftPos = 32000, TopPos=32000, RightPos =-32000, BottomPos=-32000, Width=0;
 	CRtfSector*           pRtfSector;
 
-	if( FlagMode & USE_NONE )
+	if( frmt_st.FlagMode & USE_NONE )
 	{// Фрагменты отписываются по пользовательским номерам
 		MargL = DefMargL;   MargR = DefMargR;
 		MargT = DefMargT;   MargB = DefMargB;
@@ -643,7 +631,7 @@ void CRtfPage::ReCalcPageWidthAndHeight(void)
 		PaperH = DefaultHeightPage;
 	}
 	else
-	if( (FlagMode & USE_FRAME) || FlagBadColumn )
+	if( (frmt_st.FlagMode & USE_FRAME) || FlagBadColumn )
 	{// Все фрагменты фреймы
 
 		m_arSectors.push_back( new CRtfSector());
@@ -955,17 +943,17 @@ int16_t CRtfPage::GetMinKegl( int16_t OldKegl )
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 Bool CRtfPage::Write(const char *FileNameOut)
 {
-	if(RtfWriteMode)
+	if(frmt_st.RtfWriteMode)
 	{
 		if(!OpenOutputFile( FileNameOut ))
 			return FALSE;
 	}
 
-	if( FlagMode & USE_NONE )                      // Фрагменты отписываются по пользовательским номерам
+	if( frmt_st.FlagMode & USE_NONE )                      // Фрагменты отписываются по пользовательским номерам
 	{
 		ReCalcPageWidthAndHeight();
 #ifdef EdWrite
-		if(!RtfWriteMode)
+		if(!frmt_st.RtfWriteMode)
 			Rtf_CED_CreatePage();
 #endif
 		if(!WriteHeaderRtf())
@@ -973,11 +961,11 @@ Bool CRtfPage::Write(const char *FileNameOut)
 		Write_USE_NONE();
 	}
 	else
-	if( (FlagMode & USE_FRAME) || FlagBadColumn  ) // Все фрагменты фреймы
+	if( (frmt_st.FlagMode & USE_FRAME) || FlagBadColumn  ) // Все фрагменты фреймы
 	{
 		ReCalcPageWidthAndHeight();
 #ifdef EdWrite
-		if(!RtfWriteMode)
+		if(!frmt_st.RtfWriteMode)
 			Rtf_CED_CreatePage();
 #endif
 
@@ -991,7 +979,7 @@ Bool CRtfPage::Write(const char *FileNameOut)
 		ToPlacePicturesAndTables();
 		ReCalcPageWidthAndHeight();
 #ifdef EdWrite
-		if(!RtfWriteMode)
+		if(!frmt_st.RtfWriteMode)
  			Rtf_CED_CreatePage();
 #endif
 		if(!WriteHeaderRtf())
@@ -1001,7 +989,7 @@ Bool CRtfPage::Write(const char *FileNameOut)
 		Write_USE_FRAME_AND_COLUMN();   // Фрагменты отписываются после изучения структуры страницы
 	}
 
-	if(RtfWriteMode)
+	if(frmt_st.RtfWriteMode)
  		CloseOutputFile();
 
 	return TRUE;
@@ -1085,7 +1073,7 @@ Bool CRtfPage::Write_USE_FRAME()
 	Put("\\pard\\fs6\\par");
 
 #ifdef EdWrite
- 	 if(!RtfWriteMode && CountFragments)
+ 	 if(!frmt_st.RtfWriteMode && CountFragments)
 		 {
     indent.left   =  0;
     indent.right  =  0;
@@ -1136,7 +1124,7 @@ Bool CRtfPage::Write_USE_FRAME()
 			 Put("\\dxfrtext86\\dfrmtxtx86\\dfrmtxty43\\adjustright");
 
     #ifdef EdWrite
-  	 if(!RtfWriteMode)
+  	 if(!frmt_st.RtfWriteMode)
     {
      EdFragmRect.x = pRtfFragment->m_rect.left;
      EdFragmRect.w = pRtfFragment->m_rect.right-pRtfFragment->m_rect.left;
@@ -1341,16 +1329,16 @@ Bool CRtfPage::WriteHeaderRtf(void)
  		switch(i)
 			{
 				case 0:
-								Font[i].name=(char*)malloc(strlen_m((const char*)lpMyNameNonSerif)+1);
-											strcpy_m(Font[i].name,(char*)lpMyNameNonSerif);
+								Font[i].name=(char*)malloc(strlen_m((const char*)frmt_st.lpMyNameNonSerif)+1);
+											strcpy_m(Font[i].name,(char*)frmt_st.lpMyNameNonSerif);
 	  					break;
 				case 1:
-								Font[i].name=(char*)malloc(strlen_m((char*)lpMyNameSerif)+1);
-											strcpy_m(Font[i].name,(char*)lpMyNameSerif);
+								Font[i].name=(char*)malloc(strlen_m((char*)frmt_st.lpMyNameSerif)+1);
+											strcpy_m(Font[i].name,(char*)frmt_st.lpMyNameSerif);
 			  			break;
 				case 2:
-								Font[i].name=(char*)malloc(strlen_m((char*)lpMyNameMono)+1);
-											strcpy_m(Font[i].name,(char*)lpMyNameMono);
+								Font[i].name=(char*)malloc(strlen_m((char*)frmt_st.lpMyNameMono)+1);
+											strcpy_m(Font[i].name,(char*)frmt_st.lpMyNameMono);
 								break;
 				case 3:
 								Font[i].name=(char*)malloc(strlen_m("Arial Narrow")+1);
@@ -1368,7 +1356,7 @@ Bool CRtfPage::WriteHeaderRtf(void)
    PutCom("\\f",i,0);
 			Put("\\");
 			Put(Font[i].family);
-		 PutCom("\\fcharset",Frmt_CharSet,0);
+		 PutCom("\\fcharset",frmt_st.Frmt_CharSet,0);
    Put(" ");
    Put(Font[i].name);
    Put(";}");
@@ -1391,8 +1379,8 @@ Bool CRtfPage::WriteHeaderRtf(void)
 	  					break;
 			}
 
-   if(!RtfWriteMode)
-    CED_CreateFont(m_hED, (uchar)i, fontPitchAndFamily, (uchar)Frmt_CharSet, Font[i].name);
+   if(!frmt_st.RtfWriteMode)
+    CED_CreateFont(m_hED, (uchar)i, fontPitchAndFamily, (uchar)frmt_st.Frmt_CharSet, Font[i].name);
 #endif
 		}
   Put("}");
@@ -1411,7 +1399,7 @@ Bool CRtfPage::WriteHeaderRtf(void)
 
  //WRITE IMAGE INFORMATION
 	Put("{\\*\\imagename \"");
- strcpy(Nname,(const char*)WriteRtfImageName);
+ strcpy(Nname,(const char*)frmt_st.WriteRtfImageName);
 	Put(Nname);
 	Put("\" \\imagepage");
  strcpy(Nname,(const char*)WriteRtfPageNumber);
@@ -1455,7 +1443,7 @@ void CRtfPage::WriteSectorsHeader(int16_t i)
 	pRtfSector->SectorInfo.PaperH = PaperH;
 
     // m_bFlagLine (есть линии) => не пытаться сдвигать margL для красоты
-	if( FlagMode & USE_FRAME_AND_COLUMN && pRtfSector->m_bFlagLine == FALSE)
+	if( frmt_st.FlagMode & USE_FRAME_AND_COLUMN && pRtfSector->m_bFlagLine == FALSE)
 	{
 		pRtfSector->GetCountAndRightBoundVTerminalColumns();
 		CountHTerminalColumns = pRtfSector->m_arWidthTerminalColumns.size();
@@ -1475,7 +1463,7 @@ void CRtfPage::WriteSectorsHeader(int16_t i)
 
 	PutCom("\\margl", MargL,0);
 
-	if(FlagMode & USE_FRAME_AND_COLUMN && pRtfSector->m_bFlagLine == FALSE)
+	if(frmt_st.FlagMode & USE_FRAME_AND_COLUMN && pRtfSector->m_bFlagLine == FALSE)
 	{
 		if(CountHTerminalColumns)
 		{
@@ -1493,7 +1481,7 @@ void CRtfPage::WriteSectorsHeader(int16_t i)
 	PutCom("\\margr", MargR,0);
 	PutCom("\\margt", MargT,0);
 	PutCom("\\margb", MargB,0);
-	if(!CountHTerminalColumns && !(FlagMode & USE_FRAME))
+	if(!CountHTerminalColumns && !(frmt_st.FlagMode & USE_FRAME))
 		Put("\\pard\\fs6\\par");
 
 	pRtfSector->SectorInfo.Offset.x = MargL;
@@ -1501,7 +1489,7 @@ void CRtfPage::WriteSectorsHeader(int16_t i)
 	pRtfSector->SectorInfo.MargL = MargL;
 	pRtfSector->SectorInfo.MargR = MargR;
 
-	if(RtfWriteMode)
+	if(frmt_st.RtfWriteMode)
 		return;
 
 #ifdef EdWrite
@@ -1510,12 +1498,12 @@ void CRtfPage::WriteSectorsHeader(int16_t i)
 	border.top    = MargT;
 	border.bottom = MargB;
 
-	if(FlagMode & USE_FRAME_AND_COLUMN)
+	if(frmt_st.FlagMode & USE_FRAME_AND_COLUMN)
 		pRtfSector->SectorInfo.userNum = -1;
 	else
 		CountHTerminalColumns =0;
 
-	if( FlagMode & USE_FRAME_AND_COLUMN && pRtfSector->m_bFlagLine == TRUE)
+	if( frmt_st.FlagMode & USE_FRAME_AND_COLUMN && pRtfSector->m_bFlagLine == TRUE)
 		CountHTerminalColumns =0;
 
 	EDCountHTerminalColumns = CountHTerminalColumns;
@@ -1532,7 +1520,7 @@ void CRtfPage::WriteSectorsHeader(int16_t i)
 
 	for(j=0; j<CountHTerminalColumns; j++)
 	{
-		if( FlagMode & USE_FRAME_AND_COLUMN && pRtfSector->SectorInfo.FlagOneString == TRUE )
+		if( frmt_st.FlagMode & USE_FRAME_AND_COLUMN && pRtfSector->SectorInfo.FlagOneString == TRUE )
  			pEDColumn->width = PaperW - (MargL + MargR);
 		else
 			pEDColumn->width = pRtfSector->m_arWidthTerminalColumns[j];
@@ -1680,7 +1668,7 @@ Bool CRtfSector::Write(void)
 		Put("\\par}");
 	}
 
-	if(RtfWriteMode)
+	if(frmt_st.RtfWriteMode)
 		return TRUE;
 
 #ifdef EdWrite
@@ -2420,7 +2408,7 @@ void CRtfHorizontalColumn::WriteTerminalColumns(vectorWord* arRightBoundTerminal
 	{
 		*VTerminalColumnNumber+=1;
 
-		if(FlagMode&USE_FRAME_AND_COLUMN && *VTerminalColumnNumber==1 && CountVTerminalColumns>1)
+		if(frmt_st.FlagMode&USE_FRAME_AND_COLUMN && *VTerminalColumnNumber==1 && CountVTerminalColumns>1)
 		{
 			Rect.top    = m_rectReal.top;
 			Rect.bottom = m_rectReal.bottom;
@@ -2428,7 +2416,7 @@ void CRtfHorizontalColumn::WriteTerminalColumns(vectorWord* arRightBoundTerminal
 			Rect.right  = (*arRightBoundTerminalColumns)[*VTerminalColumnNumber];
 			if( CheckLines( &Rect,TRUE,SectorInfo ))
 			{
-  				if(RtfWriteMode)
+  				if(frmt_st.RtfWriteMode)
   					Put("\\linebetcol");
 				else
 				CED_SetSectLineBetCol( SectorInfo->hEDSector, TRUE );
@@ -2437,7 +2425,7 @@ void CRtfHorizontalColumn::WriteTerminalColumns(vectorWord* arRightBoundTerminal
 
 		PutCom("\\colno",*VTerminalColumnNumber,1);
 
-		if( FlagMode & USE_FRAME_AND_COLUMN && SectorInfo->FlagOneString == TRUE )
+		if( frmt_st.FlagMode & USE_FRAME_AND_COLUMN && SectorInfo->FlagOneString == TRUE )
 			colw = MAX(0,SectorInfo->PaperW - (SectorInfo->MargL + SectorInfo->MargR));
 		else
 			colw = m_rectReal.right - m_rectReal.left;
@@ -2453,7 +2441,7 @@ void CRtfHorizontalColumn::WriteTerminalColumns(vectorWord* arRightBoundTerminal
 		}
 
 	#ifdef EdWrite
-		if(!RtfWriteMode)
+		if(!frmt_st.RtfWriteMode)
 		{
 			if(*VTerminalColumnNumber == 1)
 				SectorInfo->hColumn = SectorInfo->hFirstColumn;
@@ -2488,7 +2476,7 @@ void CRtfHorizontalColumn::WriteTerminalColumns(vectorWord* arRightBoundTerminal
 
 			pRtfFragment->m_WidthVerticalColumn = int16_t(m_rect.right - m_rect.left);
 #ifdef EdWrite
-			if(!RtfWriteMode)
+			if(!frmt_st.RtfWriteMode)
 				SectorInfo->hObject = SectorInfo->hColumn;
 #endif
 
@@ -2507,7 +2495,7 @@ void CRtfHorizontalColumn::WriteTerminalColumns(vectorWord* arRightBoundTerminal
 
 				SectorInfo->OffsetFromColumn.y = pRtfFragment->m_wOffsetFromPrevTextFragment;
 #ifdef EdWrite
-				if(!RtfWriteMode)
+				if(!frmt_st.RtfWriteMode)
 					SectorInfo->hObject = SectorInfo->hColumn;
 #endif
  				pRtfVerticalColumn->Write(FOT_SINGLE, SectorInfo);
@@ -2558,7 +2546,7 @@ void CRtfHorizontalColumn::WriteTerminalColumns(vectorWord* arRightBoundTerminal
 			}
 
 #ifdef EdWrite
-	if(!RtfWriteMode)
+	if(!frmt_st.RtfWriteMode)
 	{
   if(*VTerminalColumnNumber == 1)
    SectorInfo->hColumn = SectorInfo->hFirstColumn;
@@ -2580,7 +2568,7 @@ void CRtfHorizontalColumn::WriteTerminalColumns(vectorWord* arRightBoundTerminal
 		SectorInfo->VerticalOffsetFragmentInColumn = FreeSpace;
 
 #ifdef EdWrite
-		if(!RtfWriteMode)
+		if(!frmt_st.RtfWriteMode)
 			SectorInfo->hObject = SectorInfo->hColumn;
 #endif
 
@@ -2817,7 +2805,7 @@ void CRtfHorizontalColumn::WriteFramesInTerminalColumn(RtfSectorInfo* SectorInfo
 			Put("\\pard\\fs6\\par");
 			fri=1;
 #ifdef EdWrite
- 			if(!RtfWriteMode)
+ 			if(!frmt_st.RtfWriteMode)
 			{
 				indent.left   =  0;
 				indent.right  =  0;
@@ -2854,7 +2842,7 @@ void CRtfHorizontalColumn::WriteFramesInTerminalColumn(RtfSectorInfo* SectorInfo
 			Put("\\dxfrtext86\\dfrmtxtx86\\dfrmtxty43\\adjustright");
 
 #ifdef EdWrite
-  	if(!RtfWriteMode)
+  	if(!frmt_st.RtfWriteMode)
    {
     EdFragmRect.x = pRtfVerticalColumn->m_rectReal.left - m_rectReal.left;
     EdFragmRect.w = pRtfVerticalColumn->m_rectReal.right - pRtfVerticalColumn->m_rectReal.left;
@@ -3053,7 +3041,7 @@ Bool CRtfFragment::FWriteText(int16_t NumberCurrentFragment,RtfSectorInfo *Secto
   pRtfChar   = (CRtfChar*)pRtfWord->m_arChars[0];
   if(pRtfChar->m_bFlg_cup_drop==TRUE) //заносим буквицы во frame
   {
-   if((FlagMode & USE_FRAME) || OutPutType)
+   if((frmt_st.FlagMode & USE_FRAME) || OutPutType)
     pRtfChar->m_bFlg_cup_drop=FALSE;
    else
     pRtfString->m_wFlagBeginParagraph = TRUE;
@@ -3088,12 +3076,12 @@ Bool CRtfFragment::FWriteText(int16_t NumberCurrentFragment,RtfSectorInfo *Secto
 	m_ri                  = pRtfString->m_wRightIndent;
 	m_sb                  = pRtfString->m_wSpaceBefore;
 #ifdef EdWrite
-	if(!RtfWriteMode && OutPutType)
+	if(!frmt_st.RtfWriteMode && OutPutType)
 		m_sb = 0;
 #endif
   	m_wprev_font_size     = pRtfWord->m_wRealFontPointSize;
 
-	if( FlagMode & USE_FRAME_AND_COLUMN )
+	if( frmt_st.FlagMode & USE_FRAME_AND_COLUMN )
 	{
 		if(	SectorInfo->FlagOneString == TRUE)
 		{
@@ -3104,19 +3092,19 @@ Bool CRtfFragment::FWriteText(int16_t NumberCurrentFragment,RtfSectorInfo *Secto
 	}
 	new_paragraph( OutPutType );
 #ifdef EdWrite
-	if(!RtfWriteMode)
+	if(!frmt_st.RtfWriteMode)
 	{
 		pRtfWord   = (CRtfWord*)pRtfString->m_arWords[0];
 		pRtfChar   = (CRtfChar*)pRtfWord->m_arChars[0];
 
 		int colWidth=0;
 
-		if (pRtfParent&&!(FlagMode & USE_NONE))
+		if (pRtfParent&&!(frmt_st.FlagMode & USE_NONE))
 		{
 			CRtfSector*  curSect=(CRtfSector* )pRtfParent->m_arSectors[pRtfParent->m_nCurSectorNumber];
 
 			//Если пишем с форматированием и однострочная колонка
-			if( FlagMode & USE_FRAME_AND_COLUMN && curSect->SectorInfo.FlagOneString == TRUE )
+			if( frmt_st.FlagMode & USE_FRAME_AND_COLUMN && curSect->SectorInfo.FlagOneString == TRUE )
  				colWidth = SectorInfo->PaperW - (SectorInfo->MargL + SectorInfo->MargR);
 			//Если пишем в колонку
 			else if (SectorInfo->hColumn==SectorInfo->hObject)
@@ -3137,12 +3125,12 @@ Bool CRtfFragment::FWriteText(int16_t NumberCurrentFragment,RtfSectorInfo *Secto
   }
 
 #ifdef EdWrite
-  if(!RtfWriteMode && !pRtfChar->m_bFlg_cup_drop)
+  if(!frmt_st.RtfWriteMode && !pRtfChar->m_bFlg_cup_drop)
 
 #ifdef CHEREDOV
 	  hString = CED_CreateLine(hParagraph,pRtfString->m_bLineTransfer,(int)((pRtfWord->m_wRealFontPointSize-1)*2));
 #else
-  if((FlagMode & NOSIZE) &&  !(FlagMode & USE_FRAME))
+  if((frmt_st.FlagMode & NOSIZE) &&  !(frmt_st.FlagMode & USE_FRAME))
 	  hString = CED_CreateLine(hParagraph,pRtfString->m_bLineTransfer,DefFontSize); //line is text line
   else
 	  hString = CED_CreateLine(hParagraph,pRtfString->m_bLineTransfer,(int)(pRtfWord->m_wRealFontPointSize*2));
@@ -3192,14 +3180,14 @@ Bool CRtfFragment::FWriteText(int16_t NumberCurrentFragment,RtfSectorInfo *Secto
 			EDFontAttribs = EDFontAttribs | TG_EDW_UNDERLINE;
 #endif
 		}
-		if( !(FlagMode & NOBOLD)   && (pRtfWord->m_wFontNumber & TG_EDW_BOLD))
+		if( !(frmt_st.FlagMode & NOBOLD)   && (pRtfWord->m_wFontNumber & TG_EDW_BOLD))
 		{
 			Put("\\b");
 #ifdef EdWrite
 			EDFontAttribs = EDFontAttribs | TG_EDW_BOLD;
 #endif
 		}
-		if( !(FlagMode & NOCURSIV) && (pRtfWord->m_wFontNumber & TG_EDW_ITALIC))
+		if( !(frmt_st.FlagMode & NOCURSIV) && (pRtfWord->m_wFontNumber & TG_EDW_ITALIC))
 		{
 			Put("\\i");
 #ifdef EdWrite
@@ -3208,7 +3196,7 @@ Bool CRtfFragment::FWriteText(int16_t NumberCurrentFragment,RtfSectorInfo *Secto
 		}
 		if(m_wprev_lang !=1024)
 			PutCom("\\lang",1024,0);
-		if((FlagMode & NOSIZE) &&  !(FlagMode & USE_FRAME))
+		if((frmt_st.FlagMode & NOSIZE) &&  !(frmt_st.FlagMode & USE_FRAME))
 			PutCom("\\fs",DefFontSize,1);
 		else
 			PutCom("\\fs",pRtfWord->m_wRealFontPointSize*2,1);
@@ -3237,7 +3225,7 @@ Bool CRtfFragment::FWriteText(int16_t NumberCurrentFragment,RtfSectorInfo *Secto
 #ifdef CHEREDOV
 				EDFontPointSize = (int)((pRtfChar->m_wFontPointSize-1)*2);
 #else
-			if((FlagMode & NOSIZE) &&  !(FlagMode & USE_FRAME))
+			if((frmt_st.FlagMode & NOSIZE) &&  !(frmt_st.FlagMode & USE_FRAME))
 				EDFontPointSize = DefFontSize;
 			else
 				EDFontPointSize = (int)(pRtfChar->m_wFontPointSize*2);
@@ -3246,7 +3234,7 @@ Bool CRtfFragment::FWriteText(int16_t NumberCurrentFragment,RtfSectorInfo *Secto
 #ifdef CHEREDOV
 				EDFontPointSize = (int)((pRtfWord->m_wRealFontPointSize-1)*2);
 #else
-			if((FlagMode & NOSIZE) &&  !(FlagMode & USE_FRAME))
+			if((frmt_st.FlagMode & NOSIZE) &&  !(frmt_st.FlagMode & USE_FRAME))
 				EDFontPointSize = DefFontSize;
 			else
 				EDFontPointSize = (int)(pRtfWord->m_wRealFontPointSize*2);
@@ -3262,7 +3250,7 @@ Bool CRtfFragment::FWriteText(int16_t NumberCurrentFragment,RtfSectorInfo *Secto
 				if( pRtfString->m_bLineTransfer == TRUE )
 				{
 #ifdef EdWrite
-					if(!RtfWriteMode)
+					if(!frmt_st.RtfWriteMode)
 					{
 						if(nw==0 && nz==0 && pRtfChar->m_bFlg_cup_drop )
 						{
@@ -3289,7 +3277,7 @@ Bool CRtfFragment::FWriteText(int16_t NumberCurrentFragment,RtfSectorInfo *Secto
      #ifdef CHEREDOV
 							hString = CED_CreateLine(hParagraph,pRtfString->m_bLineTransfer,(int)((pRtfWord->m_wRealFontPointSize-1)*2));
      #else
-							if((FlagMode & NOSIZE) &&  !(FlagMode & USE_FRAME))
+							if((frmt_st.FlagMode & NOSIZE) &&  !(frmt_st.FlagMode & USE_FRAME))
 								hString = CED_CreateLine(hParagraph,pRtfString->m_bLineTransfer,DefFontSize);
 							else
 								hString = CED_CreateLine(hParagraph,pRtfString->m_bLineTransfer,(int)(pRtfWord->m_wRealFontPointSize*2));
@@ -3313,7 +3301,7 @@ Bool CRtfFragment::FWriteText(int16_t NumberCurrentFragment,RtfSectorInfo *Secto
 						  flag_end_word_with_hiphen && pRtfChar->m_bFlg_spell_nocarrying))
 				{
 #ifdef EdWrite
-					if(!RtfWriteMode)
+					if(!frmt_st.RtfWriteMode)
 					{
 						if(nw==0 && nz==0 && pRtfChar->m_bFlg_cup_drop)
 						{
@@ -3336,7 +3324,7 @@ Bool CRtfFragment::FWriteText(int16_t NumberCurrentFragment,RtfSectorInfo *Secto
      #ifdef CHEREDOV
 							hString = CED_CreateLine(hParagraph,pRtfString->m_bLineTransfer,(int)((pRtfWord->m_wRealFontPointSize-1)*2));
      #else
-							if((FlagMode & NOSIZE) &&  !(FlagMode & USE_FRAME))
+							if((frmt_st.FlagMode & NOSIZE) &&  !(frmt_st.FlagMode & USE_FRAME))
 								hString = CED_CreateLine(hParagraph,pRtfString->m_bLineTransfer,DefFontSize);
 							else
 								hString = CED_CreateLine(hParagraph,pRtfString->m_bLineTransfer,(int)(pRtfWord->m_wRealFontPointSize*2));
@@ -3359,7 +3347,7 @@ Bool CRtfFragment::FWriteText(int16_t NumberCurrentFragment,RtfSectorInfo *Secto
 				else
 				{
 #ifdef EdWrite
-					if(!RtfWriteMode)
+					if(!frmt_st.RtfWriteMode)
 					{
 						EDFontAttribs = EDFontAttribs | 0x02;
 						Rtf_CED_CreateChar( &slayout, Letter, pRtfChar );
@@ -3374,7 +3362,7 @@ Bool CRtfFragment::FWriteText(int16_t NumberCurrentFragment,RtfSectorInfo *Secto
   if(nw < CountWords-1)
   {
 #ifdef EdWrite
-	  if(!RtfWriteMode && !pRtfChar->m_bFlg_cup_drop)
+	  if(!frmt_st.RtfWriteMode && !pRtfChar->m_bFlg_cup_drop)
 	  {
 		  Rtf_CED_CreateChar( &slayout, Letter, NULL );
 #ifdef CHEREDOV
@@ -3382,7 +3370,7 @@ Bool CRtfFragment::FWriteText(int16_t NumberCurrentFragment,RtfSectorInfo *Secto
 			  EDFontAttribs, -1, -1, -1);
 #else
 
-		  if((FlagMode & NOSIZE) &&  !(FlagMode & USE_FRAME))
+		  if((frmt_st.FlagMode & NOSIZE) &&  !(frmt_st.FlagMode & USE_FRAME))
 			  CED_CreateChar(hString, slayout, Letter, DefFontSize, (int)tmp_font_name, EDFontAttribs, -1, -1, -1);
 		  else
 			  CED_CreateChar(hString, slayout, Letter, (int)(pRtfWord->m_wRealFontPointSize*2), (int)tmp_font_name,
@@ -3397,14 +3385,14 @@ Bool CRtfFragment::FWriteText(int16_t NumberCurrentFragment,RtfSectorInfo *Secto
 				  && !flag_end_word_with_hiphen )
   {
 #ifdef EdWrite
-	  if(!RtfWriteMode)
+	  if(!frmt_st.RtfWriteMode)
 	  {
 		  Rtf_CED_CreateChar( &slayout, Letter, NULL );
 #ifdef CHEREDOV
 		  CED_CreateChar(hString, slayout, Letter, (int)((pRtfWord->m_wRealFontPointSize-1)*2), (int)tmp_font_name,
                     EDFontAttribs, -1, -1, -1);
 #else
-		  if((FlagMode & NOSIZE) &&  !(FlagMode & USE_FRAME))
+		  if((frmt_st.FlagMode & NOSIZE) &&  !(frmt_st.FlagMode & USE_FRAME))
 			  CED_CreateChar(hString, slayout, Letter, DefFontSize, (int)tmp_font_name, EDFontAttribs, -1, -1, -1);
 		  else
 			  CED_CreateChar(hString, slayout, Letter, (int)(pRtfWord->m_wRealFontPointSize*2), (int)tmp_font_name,
@@ -3558,7 +3546,7 @@ void CRtfFragment::new_paragraph( Bool OutPutType )
 										Put("\\qj");
 		  						break;
 			case RTF_TP_CENTER:
-										if(FlagMode & USE_NONE)
+										if(frmt_st.FlagMode & USE_NONE)
 											Put("\\ql");
 										else
 											Put("\\qc");
@@ -3603,7 +3591,7 @@ void CRtfFragment::new_paragraph( Bool OutPutType )
 	}
 
  PutCom("\\lang",m_wprev_lang,0);
-	if((FlagMode & NOSIZE) &&  !(FlagMode & USE_FRAME))
+	if((frmt_st.FlagMode & NOSIZE) &&  !(frmt_st.FlagMode & USE_FRAME))
   PutCom("\\fs",DefFontSize,1);
 	else
   PutCom("\\fs",m_wprev_font_size*2,1);
@@ -3623,7 +3611,7 @@ void CRtfFragment::new_paragraph( Bool OutPutType )
          Put("\\qj");
 		  				 break;
 	 case RTF_TP_CENTER:
-			      if(FlagMode & USE_NONE)
+			      if(frmt_st.FlagMode & USE_NONE)
           Put("\\ql");
 									else
           Put("\\qc");
@@ -3816,7 +3804,7 @@ int16_t GetRealSizeKegl( /*CString**/const char* str, int16_t width, int16_t Fon
 		len++;
 //		*str +=" ";
 
-	if( !(FlagMode & NOBOLD) && ((char)FontNumber & TG_EDW_BOLD))
+	if( !(frmt_st.FlagMode & NOBOLD) && ((char)FontNumber & TG_EDW_BOLD))
 		koef = float(4./5.);
 
 	sz=new char[len+1];
@@ -3834,7 +3822,7 @@ int16_t GetRealSizeKegl( /*CString**/const char* str, int16_t width, int16_t Fon
 		for( int i=0; i<Count; i++ )
 		{
 			int16_t RealSize=GetRealSize(sz, strlen(sz), FontPointSize, FontNumber, &strHeight);
-			if( RealSize > (int16_t)(width*Twips*koef) ) //криретий окончания итераций- чтобы все символы влезли в строку по ширине
+			if( RealSize > (int16_t)(width*frmt_st.Twips*koef) ) //криретий окончания итераций- чтобы все символы влезли в строку по ширине
 			{
 				PenaltyKeglForString++;
 				FontPointSize--;
@@ -3851,7 +3839,7 @@ int16_t GetRealSizeKegl( /*CString**/const char* str, int16_t width, int16_t Fon
 void PutCom(const char *Command,int32_t value,int16_t space)
 //==
 { char Num[10]; int16_t i,len;
-	if(RtfWriteMode == FALSE)
+	if(frmt_st.RtfWriteMode == FALSE)
   return;
   len=strlen_m(Command); do0(i,0,len-1) PutC(Command[i]);
   if(value >= 0)
@@ -3864,7 +3852,7 @@ void PutCom(const char *Command,int32_t value,int16_t space)
 void Put(const char *Data)
 //==
 { int16_t i,len;
-	if(RtfWriteMode == FALSE)
+	if(frmt_st.RtfWriteMode == FALSE)
   return;
  len=strlen_m(Data); do0(i,0,len-1) PutC(Data[i]);
 }
@@ -3872,7 +3860,7 @@ void Put(const char *Data)
 //==
 void PutChar(uchar sym)
 { char s[10]; int16_t i,len;
-	if(RtfWriteMode == FALSE)
+	if(frmt_st.RtfWriteMode == FALSE)
   return;
   if(sym == '{' || sym == '}') return;
   if((uint)sym < (uint)0xC0 || sym == '}')
@@ -3896,7 +3884,7 @@ void PutChar(uchar sym)
 void PutC(char sym)
 //==
 { static char *b; static int16_t pos=-1;
-	if(RtfWriteMode == FALSE)
+	if(frmt_st.RtfWriteMode == FALSE)
   return;
   if(sym==0)
     {b=(char*)malloc(SIZE_BLOC);pos=-1;return;} //Init
@@ -3915,12 +3903,12 @@ int16_t GetRealSize( char* str,int16_t len,int16_t FontSize,int16_t FontNumber,i
 	uchar        bItalic;
 //	TEXTMETRIC  tm;
 
-	if( !(FlagMode & NOBOLD) && ((char)FontNumber & TG_EDW_BOLD))
+	if( !(frmt_st.FlagMode & NOBOLD) && ((char)FontNumber & TG_EDW_BOLD))
 		n_Weight=800;
 
-	if(FlagMode & NOSIZE) FontSize=DefFontSize/2;
+	if(frmt_st.FlagMode & NOSIZE) FontSize=DefFontSize/2;
 
-	if(!(FlagMode & NOCURSIV) && ((char)FontNumber & TG_EDW_ITALIC))
+	if(!(frmt_st.FlagMode & NOCURSIV) && ((char)FontNumber & TG_EDW_ITALIC))
 		bItalic = TRUE;
 	else
 		bItalic = FALSE;
@@ -4008,10 +3996,10 @@ int16_t CreateEmptyRtfFile(void)
 		"Courier Cyr"          , "fmodern"     // Fixed_Pitch
 	};
 	uint16_t cr=13/*0x0d*/,lf=10/*0x0a*/;
- if(RtfWriteMode)
+ if(frmt_st.RtfWriteMode)
  {
 	Eol[0]=(char)cr; Eol[1]=(char)lf; Eol[2]=0;
-	if((out=fopen((char*)RtfFileName, "w")) == NULL) 	return -6;
+	if((out=fopen((char*)frmt_st.RtfFileName, "w")) == NULL) 	return -6;
  PutChar(0);
 
   Put("{");
@@ -4038,7 +4026,7 @@ int16_t CreateEmptyRtfFile(void)
 
 //WRITE IMAGE INFORMATION
 	Put("{\\*\\imagename \"");
- strcpy(Nname,(char*)WriteRtfImageName);
+ strcpy(Nname,(char*)frmt_st.WriteRtfImageName);
 	Put(Nname);
 	Put("\" \\imagepage");
 // strcpy(Nname,WriteRtfPageNumber);
@@ -4114,15 +4102,15 @@ CED_para Rtf_CED_CreateParagraph(int16_t FirstIndent, int16_t LeftIndent,int16_t
 
 void  Rtf_CED_CreateChar( EDRECT* slayout, letterEx* Letter, CRtfChar* pRtfChar )
 {
-	if(RtfWriteMode)
+	if(frmt_st.RtfWriteMode)
 		return;
 	if(pRtfChar)
 	{
 	    int i;
-		slayout->left       = pRtfChar->m_Realrect.left   +  TemplateOffset.x;
-		slayout->right      = pRtfChar->m_Realrect.right  +  TemplateOffset.x;
-		slayout->top        = pRtfChar->m_Realrect.top    +  TemplateOffset.y;
-		slayout->bottom     = pRtfChar->m_Realrect.bottom +  TemplateOffset.y;
+		slayout->left       = pRtfChar->m_Realrect.left   +  frmt_st.TemplateOffset.x;
+		slayout->right      = pRtfChar->m_Realrect.right  +  frmt_st.TemplateOffset.x;
+		slayout->top        = pRtfChar->m_Realrect.top    +  frmt_st.TemplateOffset.y;
+		slayout->bottom     = pRtfChar->m_Realrect.bottom +  frmt_st.TemplateOffset.y;
 		for (i=0;i<pRtfChar->m_wCountAlt;i++)
 		{
 			Letter[i].alternative = pRtfChar->m_chrVersions[i].m_bChar;
@@ -4187,27 +4175,27 @@ Bool CheckLines(RECT* Rect, Bool FlagVer, RtfSectorInfo *SectorInfo)
 		{
   			if(FlagVer)
 			{
-					 if(cpdata->Line.Beg_X*Twips > Rect->left   && cpdata->Line.End_X*Twips > Rect->left   &&
-					    cpdata->Line.Beg_X*Twips < Rect->right  && cpdata->Line.End_X*Twips < Rect->right  &&
-						VCentre >cpdata->Line.Beg_Y*Twips       && VCentre < cpdata->Line.End_Y*Twips      &&
-					    abs(cpdata->Line.Beg_Y - cpdata->Line.End_Y)*Twips > (Rect->bottom-Rect->top)/2 )
+					 if(cpdata->Line.Beg_X*frmt_st.Twips > Rect->left   && cpdata->Line.End_X*frmt_st.Twips > Rect->left   &&
+					    cpdata->Line.Beg_X*frmt_st.Twips < Rect->right  && cpdata->Line.End_X*frmt_st.Twips < Rect->right  &&
+						VCentre >cpdata->Line.Beg_Y*frmt_st.Twips       && VCentre < cpdata->Line.End_Y*frmt_st.Twips      &&
+					    abs(cpdata->Line.Beg_Y - cpdata->Line.End_Y)*frmt_st.Twips > (Rect->bottom-Rect->top)/2 )
                           return TRUE;
 			}
 			else
 			{//Hor
-					 if( ((cpdata->Line.Beg_Y*Twips > Rect->top   && cpdata->Line.Beg_Y*Twips < Rect->bottom) ||
-						 (cpdata->Line.End_Y*Twips > Rect->top   && cpdata->Line.End_Y*Twips < Rect->bottom)) &&
-						 abs(cpdata->Line.Beg_X - cpdata->Line.End_X)*Twips > SectorInfo->PaperW/2 )
+					 if( ((cpdata->Line.Beg_Y*frmt_st.Twips > Rect->top   && cpdata->Line.Beg_Y*frmt_st.Twips < Rect->bottom) ||
+						 (cpdata->Line.End_Y*frmt_st.Twips > Rect->top   && cpdata->Line.End_Y*frmt_st.Twips < Rect->bottom)) &&
+						 abs(cpdata->Line.Beg_X - cpdata->Line.End_X)*frmt_st.Twips > SectorInfo->PaperW/2 )
 					 {
-					  if(cpdata->Line.Beg_Y*Twips > Rect->top   && cpdata->Line.Beg_Y*Twips < Rect->bottom)
+					  if(cpdata->Line.Beg_Y*frmt_st.Twips > Rect->top   && cpdata->Line.Beg_Y*frmt_st.Twips < Rect->bottom)
 					  {
-					   Rect->top = (int32_t)(cpdata->Line.Beg_Y*Twips);
-					   Rect->bottom = (int32_t)(cpdata->Line.Beg_Y*Twips+10);
+					   Rect->top = (int32_t)(cpdata->Line.Beg_Y*frmt_st.Twips);
+					   Rect->bottom = (int32_t)(cpdata->Line.Beg_Y*frmt_st.Twips+10);
 					  }
 					  else
 					  {
-					   Rect->top = (int32_t)(cpdata->Line.End_Y*Twips);
-					   Rect->bottom = (int32_t)(cpdata->Line.End_Y*Twips+10);
+					   Rect->top = (int32_t)(cpdata->Line.End_Y*frmt_st.Twips);
+					   Rect->bottom = (int32_t)(cpdata->Line.End_Y*frmt_st.Twips+10);
 					  }
 					  CLINE_CopyData(&data,cpdata,sizeof(DLine));
 					  data.Flags |= LI_FRMT_Used;

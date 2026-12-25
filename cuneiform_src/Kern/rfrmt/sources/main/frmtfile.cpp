@@ -75,23 +75,19 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "resource.h"
 
 #include "minmax.h"
+#include "frmtstate.h"
 
 #ifdef alDebug
 extern std::vector<RECT>   *pInputArray;
 #endif
 
 static int32_t	PageIncline2048 = 2048;
-static uint32_t CountTable=0; uint32_t CountPict=0;
+static uint32_t CountTable=0;
 void    SetReturnCode_rfrmt(uint16_t rc);
-POINT   TemplateOffset;
 
 extern uint32_t   GetPictCount(void);
 extern uint32_t   GetTablCount(void);
-extern  uchar       Frmt_CharSet;
 extern  int16_t       CreateEmptyRtfFile(void);
-extern  char        UnRecogSymbol;
-extern  uint32_t      FlagMode;
-extern  uint32_t      ExFlagMode;
 
 #define HalfDefMargL   900 // Left margin in twips    (the default is 1800).
 #define HalfDefMargT   720 // Top  margin in twips    (the default is 1440).
@@ -109,12 +105,12 @@ Bool CreateInternalFileForFormatter(FILE *pIFName)
  GetPageInfo(hCPAGE,&PageInfo);
 
  if(PageInfo.X && PageInfo.Y){
-	 TemplateOffset.x = PageInfo.X;
-     TemplateOffset.y = PageInfo.Y;
+	 frmt_st.TemplateOffset.x = PageInfo.X;
+     frmt_st.TemplateOffset.y = PageInfo.Y;
  }
  else{
-	 TemplateOffset.x = 0;
-     TemplateOffset.y = 0;
+	 frmt_st.TemplateOffset.x = 0;
+     frmt_st.TemplateOffset.y = 0;
  }
 
  //Создание массива текстовых фрагментов
@@ -131,14 +127,14 @@ Bool CreateInternalFileForFormatter(FILE *pIFName)
      line = CSTR_NextLine ( line, 1 );
  }
 
- CountPict  = GetPictCount();
+ frmt_st.CountPict  = GetPictCount();
 // CountTable = GetTablCount();
 
  if(Page.Count.Chars>32000){
-    ExFlagMode = TRUE;
+    frmt_st.ExFlagMode = TRUE;
  }
 
- if(!(Page.Count.Frags + (int)CountPict + (int)CountTable)){
+ if(!(Page.Count.Frags + (int)frmt_st.CountPict + (int)CountTable)){
 	if(CreateEmptyRtfFile()<0){
  	   SetReturnCode_rfrmt(IDS_ERR_SIZEFRAGMENT);
  	   return FALSE;
@@ -302,10 +298,10 @@ void CFPage::ProcessingComingLine( CSTR_line* Comingline )
            Fragment->m_Flags = attr.Flags; //nega
            if(attr.Flags == CSTR_STR_NEGATIVE){ //nega_str
  		      CPAGE_GetBlockData(hCPAGE,hBlock,TYPE_TEXT, &poly, sizeof(POLY_));
-              Fragment->m_rectFrag.left   = poly.com.Vertex[0].x - TemplateOffset.x;
-              Fragment->m_rectFrag.right  = poly.com.Vertex[2].x - TemplateOffset.x;
-              Fragment->m_rectFrag.top    = poly.com.Vertex[0].y - TemplateOffset.y;
-              Fragment->m_rectFrag.bottom = poly.com.Vertex[2].y - TemplateOffset.y;
+              Fragment->m_rectFrag.left   = poly.com.Vertex[0].x - frmt_st.TemplateOffset.x;
+              Fragment->m_rectFrag.right  = poly.com.Vertex[2].x - frmt_st.TemplateOffset.x;
+              Fragment->m_rectFrag.top    = poly.com.Vertex[0].y - frmt_st.TemplateOffset.y;
+              Fragment->m_rectFrag.bottom = poly.com.Vertex[2].y - frmt_st.TemplateOffset.y;
            }
 		   break;
         }
@@ -362,10 +358,10 @@ void CFragment::AddString( CSTR_line* Comingline, PageElementCount* Count)
 	return;
  line = *Comingline;
  CSTR_GetLineAttr(line , &line_attr);
- SetRect(&TmpRect, line_attr.col - TemplateOffset.x ,
-                 line_attr.row - TemplateOffset.y,
-                 line_attr.col - TemplateOffset.x+ line_attr.wid,
-  				 line_attr.row - TemplateOffset.y + line_attr.hei);
+ SetRect(&TmpRect, line_attr.col - frmt_st.TemplateOffset.x ,
+                 line_attr.row - frmt_st.TemplateOffset.y,
+                 line_attr.col - frmt_st.TemplateOffset.x+ line_attr.wid,
+  				 line_attr.row - frmt_st.TemplateOffset.y + line_attr.hei);
  UnionRect(&m_rectFrag, &m_rectFrag, &TmpRect);
  dist = line_attr.hei/2;
 
@@ -462,10 +458,10 @@ void CFString::ExtractWordsFromString( CSTR_line* Comingline , PageElementCount*
 
  SetRect(&m_rectBaseLine, line_attr.bs1, line_attr.bs2,
                         line_attr.bs3, line_attr.bs4); //don't used now
- SetRect(&m_rectString, line_attr.col - TemplateOffset.x,
-                      line_attr.row - TemplateOffset.y,
-	                  line_attr.col - TemplateOffset.x + line_attr.wid,
-                      line_attr.row - TemplateOffset.y + line_attr.hei);
+ SetRect(&m_rectString, line_attr.col - frmt_st.TemplateOffset.x,
+                      line_attr.row - frmt_st.TemplateOffset.y,
+	                  line_attr.col - frmt_st.TemplateOffset.x + line_attr.wid,
+                      line_attr.row - frmt_st.TemplateOffset.y + line_attr.hei);
 
  #ifdef alDebug //obsolete option
  {
@@ -589,15 +585,15 @@ void CChar::AddingLetter(CSTR_rast* rast, int index, Bool* FlagCapDrop)
  CSTR_GetCollectionUni( *rast,&vers );
  CSTR_GetAttr( *rast,&rast_attr );
 
- SetRect(&m_rectChar, rast_attr.col - TemplateOffset.x,
- 	                rast_attr.row - TemplateOffset.y,
-	                rast_attr.col - TemplateOffset.x + rast_attr.w,
-                    rast_attr.row - TemplateOffset.y + rast_attr.h);
+ SetRect(&m_rectChar, rast_attr.col - frmt_st.TemplateOffset.x,
+ 	                rast_attr.row - frmt_st.TemplateOffset.y,
+	                rast_attr.col - frmt_st.TemplateOffset.x + rast_attr.w,
+                    rast_attr.row - frmt_st.TemplateOffset.y + rast_attr.h);
 
- SetRect(&m_RealRectChar, rast_attr.r_col - TemplateOffset.x,
- 	                    rast_attr.r_row - TemplateOffset.y,
-	                    rast_attr.r_col - TemplateOffset.x + rast_attr.w,
-                        rast_attr.r_row - TemplateOffset.y + rast_attr.h);
+ SetRect(&m_RealRectChar, rast_attr.r_col - frmt_st.TemplateOffset.x,
+ 	                    rast_attr.r_row - frmt_st.TemplateOffset.y,
+	                    rast_attr.r_col - frmt_st.TemplateOffset.x + rast_attr.w,
+                        rast_attr.r_row - frmt_st.TemplateOffset.y + rast_attr.h);
 
  m_wCountAlt  = MIN(vers.lnAltCnt,REC_MAX_VERS);
  m_bFlg_spell = 0;
@@ -605,7 +601,7 @@ void CChar::AddingLetter(CSTR_rast* rast, int index, Bool* FlagCapDrop)
  if(!vers.lnAltCnt)
  {
 	m_wCountAlt=1;
-	m_chrVersions[0].m_bChar = UnRecogSymbol;
+	m_chrVersions[0].m_bChar = frmt_opt.UnRecogSymbol;
 	m_chrVersions[0].m_bProbability = 0;
  }
  else
@@ -615,7 +611,7 @@ void CChar::AddingLetter(CSTR_rast* rast, int index, Bool* FlagCapDrop)
 		m_chrVersions[i].m_bChar = vers.Alt[i].Code[index];
 		m_chrVersions[i].m_bProbability = vers.Alt[i].Prob;
 	}
-	Frmt_CharSet = vers.Alt[0].Charset;
+	frmt_st.Frmt_CharSet = vers.Alt[0].Charset;
  }
 
  if( rast_attr.flg_spell & CSTR_fa_spell_nocarrying )

@@ -80,6 +80,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "wind32.h"
 #include "aldebug.h"
 #include "decl.h"
+#include "frmtstate.h"
 	////////////// functions, which are moved from other modules //////////////
 #ifdef alDebug
 static int dets=1;
@@ -91,21 +92,13 @@ static HWND h_found=NULL;
  */
 
 //---Из секции колонок---
-int16_t NumCol;
-int16_t *NumStr;//[nc]
-uint32_t *UserNumber;//[nc]
-uint32_t *FragFlag;//[nc]
 static SRECT *BndCol;//[nc]
 static STAT_COL *StatCol;//[nc]
 //int k_colt,slope,space;
-int k_col[MAX_LEV+1],k_lev; //Дерево
+FulText ful;
 //---Из секции имен баз---
 //---Из секции знакомест---
-ZN ****Zn;//[nc][ns][nw][nz]
-TITLE_STR **TitleStr;//[nc][ns]
-TITLE_WORD ***TitleWord;//[nc][ns][nw]
 //--FullSpellFull
-PAR_FUL par_ful;
 //char AlphabetAllow[256];
 //--КОРРЕКТОР ПО ОДНОРОДНОСТИ
 static FEAT_LET FeatLet[256];
@@ -141,9 +134,6 @@ Bool __stdcall FindByPartOfTitle(
 }
 
 extern int ConsMess( const char* str, ... );
-#ifdef SUB_ZN
-  SUB_ALLOC SubZn;
-#endif
 /* // !!! Art - устарело
 
 #ifdef SUB_FRM
@@ -199,11 +189,11 @@ int CalcStatTiger(void)
 
   // -- Расчет глобал.размеров с учетом OCR --
   Low.clear(); Upp.clear();
-  for(nc=0; nc <= NumCol ; ++nc)
-    for(ns=0; ns <= NumStr[nc]; ++ns)
-      for(nw=0; nw < TitleStr[nc][ns].S_Gen.S_NumWord; ++nw)
-        for(nz=0; nz < TitleWord[nc][ns][nw].W_Gen.W_NumSym; ++nz)
-        { ZN *z=&Zn[nc][ns][nw][nz];
+  for(nc=0; nc <= ful.NumCol ; ++nc)
+    for(ns=0; ns <= ful.NumStr[nc]; ++ns)
+      for(nw=0; nw < ful.TitleStr[nc][ns].S_Gen.S_NumWord; ++nw)
+        for(nz=0; nz < ful.TitleWord[nc][ns][nw].W_Gen.W_NumSym; ++nz)
+        { ZN *z=&ful.Zn[nc][ns][nw][nz];
 					     SRECT *r=&z->Title.Z_Rect;
           if(a=Get1Alt(z,0)) //распознанно
           { if(IsB1(a))
@@ -214,35 +204,35 @@ int CalcStatTiger(void)
             }
         	}
 				}
-  sig=0; SizeYGlob=SizeYGlobUpp=INDEF;
+  sig=0; frmt_st.SizeYGlob=SizeYGlobUpp=INDEF;
   if((int)Upp.size() > 2)
 		   Statist(Upp.data(),(int)Upp.size(),&ave,&sig,(int*)&SizeYGlobUpp,&mod,0);
   if((int)Low.size() > 10)
-		   Statist(Low.data(),(int)Low.size(),&ave,&sig,&SizeYGlob   ,&mod,0);
+		   Statist(Low.data(),(int)Low.size(),&ave,&sig,&frmt_st.SizeYGlob   ,&mod,0);
   else //Расчет глобал.размеров без учета OCR
   { Low.clear(); Upp.clear();
-    for(nc=0; nc <= NumCol; ++nc)
-      for(ns=0; ns <= NumStr[nc]; ++ns)
-        for(nw=0; nw < TitleStr[nc][ns].S_Gen.S_NumWord; ++nw)
-          for(nz=0; nz < TitleWord[nc][ns][nw].W_Gen.W_NumSym; ++nz)
+    for(nc=0; nc <= ful.NumCol; ++nc)
+      for(ns=0; ns <= ful.NumStr[nc]; ++ns)
+        for(nw=0; nw < ful.TitleStr[nc][ns].S_Gen.S_NumWord; ++nw)
+          for(nz=0; nz < ful.TitleWord[nc][ns][nw].W_Gen.W_NumSym; ++nz)
           {
-											 ZN *z=&Zn[nc][ns][nw][nz];
+											 ZN *z=&ful.Zn[nc][ns][nw][nz];
 												SRECT *r=&z->Title.Z_Rect;
             Low.push_back(r->bottom-r->top);
           }
     if(!Low.empty())           //ALIK 01.05.99
-					  Statist(Low.data(),(int)Low.size(),&ave,&sig,&SizeYGlob,&mod,0);
+					  Statist(Low.data(),(int)Low.size(),&ave,&sig,&frmt_st.SizeYGlob,&mod,0);
     else
 					  return -1;
   }
   // -- расчет колонных размеров --
-  if(NumCol)
-  { for(nc=0; nc <= NumCol; ++nc)
+  if(ful.NumCol)
+  { for(nc=0; nc <= ful.NumCol; ++nc)
     { Low.clear(); Upp.clear();
-      for(ns=0; ns <= NumStr[nc]; ++ns)
-        for(nw=0; nw < TitleStr[nc][ns].S_Gen.S_NumWord; ++nw)
-          for(nz=0; nz < TitleWord[nc][ns][nw].W_Gen.W_NumSym; ++nz)
-          { ZN *z=&Zn[nc][ns][nw][nz]; SRECT *r=&z->Title.Z_Rect;
+      for(ns=0; ns <= ful.NumStr[nc]; ++ns)
+        for(nw=0; nw < ful.TitleStr[nc][ns].S_Gen.S_NumWord; ++nw)
+          for(nz=0; nz < ful.TitleWord[nc][ns][nw].W_Gen.W_NumSym; ++nz)
+          { ZN *z=&ful.Zn[nc][ns][nw][nz]; SRECT *r=&z->Title.Z_Rect;
             if(a=Get1Alt(z,0))
             { if(IsB1(a))
               { Upp.push_back(r->bottom-r->top);
@@ -261,26 +251,26 @@ int CalcStatTiger(void)
         StatCol[nc].dy_col=StatCol[nc].dy_Low=med;
       }
       else
-				StatCol[nc].dy_col=StatCol[nc].dy_Low=SizeYGlob;
+				StatCol[nc].dy_col=StatCol[nc].dy_Low=frmt_st.SizeYGlob;
     }
   }
   else
   {
-		StatCol[0].dy_col=StatCol[0].dy_Low=SizeYGlob;StatCol[0].dy_Upp=SizeYGlobUpp;
+		StatCol[0].dy_col=StatCol[0].dy_Low=frmt_st.SizeYGlob;StatCol[0].dy_Upp=SizeYGlobUpp;
 	}
   // -- расчет строчных размеров малых букв и ревизия линейки b2 --
-  for(nc=0; nc <= NumCol; ++nc)
+  for(nc=0; nc <= ful.NumCol; ++nc)
   { int Dif_b1b2;//признак различия линеек b1 и b2
-    ThrDif_b1b2=NORM_SCAN(3);
+    ThrDif_b1b2=0; // was NORM_SCAN(3), but its scale MulScanRes was never set
     ThrDif_b1b2=MAX(ThrDif_b1b2,(StatCol[nc].dy_Upp - StatCol[nc].dy_Low)/2);
-    if((StatCol[nc].stat_str=(STAT_STR*)malloc((NumStr[nc]+1)*sizeof(STAT_STR)))==NULL)
+    if((StatCol[nc].stat_str=(STAT_STR*)malloc((ful.NumStr[nc]+1)*sizeof(STAT_STR)))==NULL)
 			return NOT_ALLOC;
-    for(ns=0; ns <= NumStr[nc]; ++ns)
-    { SRECT *rS=&TitleStr[nc][ns].S_Rect;
+    for(ns=0; ns <= ful.NumStr[nc]; ++ns)
+    { SRECT *rS=&ful.TitleStr[nc][ns].S_Rect;
       Low.clear(); Upp.clear(); arrB1.clear(); Dif_b1b2=(rS->top - rS->left > ThrDif_b1b2);
-      for(nw=0; nw < TitleStr[nc][ns].S_Gen.S_NumWord; ++nw)
-        for(nz=0; nz < TitleWord[nc][ns][nw].W_Gen.W_NumSym; ++nz)
-        { ZN *z=&Zn[nc][ns][nw][nz]; SRECT *r=&z->Title.Z_Rect;
+      for(nw=0; nw < ful.TitleStr[nc][ns].S_Gen.S_NumWord; ++nw)
+        for(nz=0; nz < ful.TitleWord[nc][ns][nw].W_Gen.W_NumSym; ++nz)
+        { ZN *z=&ful.Zn[nc][ns][nw][nz]; SRECT *r=&z->Title.Z_Rect;
           if(a=Get1Alt(z,0))
           { if(IsB2(a))
             { Low.push_back(r->bottom-r->top);
@@ -312,19 +302,19 @@ int CalcStatTiger(void)
       #ifdef DRAWxxxx
       if(viz && (!Upp.empty() || !arrB1.empty()))
       { clear(); rr.left=32000;rr.top=32000;rr.right=-32000;rr.bottom=-32000;
-        for(nw=0; nw < TitleStr[nc][ns].S_Gen.S_NumWord; ++nw)
-          { for(nz=0; nz < TitleWord[nc][ns][nw].W_Gen.W_NumSym; ++nz)
-            { rr.left  =MIN(rr.left  ,Zn[nc][ns][nw][nz].Title.Z_Rect.left  );
-              rr.top   =MIN(rr.top   ,Zn[nc][ns][nw][nz].Title.Z_Rect.top   );
-              rr.right =MAX(rr.right ,Zn[nc][ns][nw][nz].Title.Z_Rect.right );
-              rr.bottom=MAX(rr.bottom,Zn[nc][ns][nw][nz].Title.Z_Rect.bottom);
+        for(nw=0; nw < ful.TitleStr[nc][ns].S_Gen.S_NumWord; ++nw)
+          { for(nz=0; nz < ful.TitleWord[nc][ns][nw].W_Gen.W_NumSym; ++nz)
+            { rr.left  =MIN(rr.left  ,ful.Zn[nc][ns][nw][nz].Title.Z_Rect.left  );
+              rr.top   =MIN(rr.top   ,ful.Zn[nc][ns][nw][nz].Title.Z_Rect.top   );
+              rr.right =MAX(rr.right ,ful.Zn[nc][ns][nw][nz].Title.Z_Rect.right );
+              rr.bottom=MAX(rr.bottom,ful.Zn[nc][ns][nw][nz].Title.Z_Rect.bottom);
             }
           }
         rr.top=MIN(rr.top,rS->top); rr.top-=30;
         rr.bottom=MAX(rr.bottom,rS->bottom); rr.bottom+=30;
-        for(nw=0; nw < TitleStr[nc][ns].S_Gen.S_NumWord; ++nw)
-        { for(nz=0; nz < TitleWord[nc][ns][nw].W_Gen.W_NumSym; ++nz)
-              image_rect((RECT*)&Zn[nc][ns][nw][nz].Title.Z_Rect,9,0xFFFF,_GBORDER);
+        for(nw=0; nw < ful.TitleStr[nc][ns].S_Gen.S_NumWord; ++nw)
+        { for(nz=0; nz < ful.TitleWord[nc][ns][nw].W_Gen.W_NumSym; ++nz)
+              image_rect((RECT*)&ful.Zn[nc][ns][nw][nz].Title.Z_Rect,9,0xFFFF,_GBORDER);
         }
         { struct {int b1,b2,b3,b4;} bl; memcpy(&bl,rS,8);
           setcol(10);vector_w(rr.left,bl.b1,rr.right,bl.b1);pause();
@@ -387,9 +377,6 @@ int CalcStatTiger(void)
 //     ++k_parag[nc];
 
 
-extern Rect16  *RectFragm;
-extern float    Twips;
-extern int16_t   K_TwipsInInch;
 
 short __cdecl  OpenFullOutTiger(FILE *in)
 {
@@ -400,15 +387,15 @@ short __cdecl  OpenFullOutTiger(FILE *in)
 
 	rewind(in);
 
- fread(&ScanResolution,sizeof(uint16_t),1,in);
- fread(&NumCol,sizeof(uint16_t),1,in);
+ fread(&frmt_st.ScanResolution,sizeof(uint16_t),1,in);
+ fread(&ful.NumCol,sizeof(uint16_t),1,in);
  fread(&NumZ,sizeof(uint16_t),1,in);
  fread(&NumW,sizeof(uint16_t),1,in);
  fread(&NumS,sizeof(uint16_t),1,in);
 
 #ifdef alDebug
-		if(dets)	{ ConsMess("OpenFullOutTiger ScanResolution=%d ",ScanResolution); }
-		if(dets)	{ ConsMess("OpenFullOutTiger NumCol=%d ",NumCol); }
+		if(dets)	{ ConsMess("OpenFullOutTiger ScanResolution=%d ",frmt_st.ScanResolution); }
+		if(dets)	{ ConsMess("OpenFullOutTiger NumCol=%d ",ful.NumCol); }
 		if(dets)	{ ConsMess("OpenFullOutTiger NumZ=%d ",NumZ); }
 		if(dets)	{ ConsMess("OpenFullOutTiger NumW=%d ",NumW); }
 		if(dets)	{ ConsMess("OpenFullOutTiger NumS=%d ",NumS); }
@@ -417,13 +404,13 @@ short __cdecl  OpenFullOutTiger(FILE *in)
  fread(&MonoSpaceAllPage,2,1,in);
  fread(&HeiStrAllPage,2,1,in);
 
- Twips = ((float)K_TwipsInInch)/ScanResolution;
+ frmt_st.Twips = ((float)K_TwipsInInch)/frmt_st.ScanResolution;
 // Twips = (float)((int)(Twips+0.5));
-	if(NumCol)
+	if(ful.NumCol)
 	{
-		NumStr    = (int16_t*)malloc(NumCol*sizeof(int16_t));
-		StatCol   = (STAT_COL*)malloc(NumCol*sizeof(STAT_COL));
-		if(NumStr==NULL||StatCol==NULL)
+		ful.NumStr    = (int16_t*)malloc(ful.NumCol*sizeof(int16_t));
+		StatCol   = (STAT_COL*)malloc(ful.NumCol*sizeof(STAT_COL));
+		if(ful.NumStr==NULL||StatCol==NULL)
 		{
 
 #ifdef alDebug
@@ -434,7 +421,7 @@ short __cdecl  OpenFullOutTiger(FILE *in)
 	}
 	else
 	{
-		NumStr    = NULL;
+		ful.NumStr    = NULL;
 		StatCol   = NULL;
 //#ifdef alDebug
 //		if(dets)	{ ConsMess("OpenFullOutTiger  str2375 NumCol=0"); }
@@ -442,13 +429,13 @@ short __cdecl  OpenFullOutTiger(FILE *in)
   goto BadReturn;
 	}
 
- BndCol     = (SRECT*)malloc(NumCol * sizeof(SRECT));
- UserNumber = (uint32_t*)malloc(NumCol*sizeof(uint32_t));
- FragFlag   = (uint32_t*)malloc(NumCol*sizeof(uint32_t));
+ BndCol     = (SRECT*)malloc(ful.NumCol * sizeof(SRECT));
+ ful.UserNumber = (uint32_t*)malloc(ful.NumCol*sizeof(uint32_t));
+ ful.FragFlag   = (uint32_t*)malloc(ful.NumCol*sizeof(uint32_t));
 
- RectFragm = (Rect16*)malloc(NumCol*sizeof(Rect16));
+ frmt_st.RectFragm = (Rect16*)malloc(ful.NumCol*sizeof(Rect16));
 
- if(BndCol==NULL||UserNumber==NULL||RectFragm==NULL)
+ if(BndCol==NULL||ful.UserNumber==NULL||frmt_st.RectFragm==NULL)
 	{
 #ifdef alDebug
 		if(dets)	{ ConsMess("OpenFullOutTiger Memory str2385 BndCol,UserNumber,RectFragm"); }
@@ -459,13 +446,13 @@ short __cdecl  OpenFullOutTiger(FILE *in)
 
 	{
 		int fl;                //---Calculate Common Size Section Zn---
-  long lenZn,lenWord,lenStr,NumT=NumCol;
+  long lenZn,lenWord,lenStr,NumT=ful.NumCol;
   if(NumT+NumS+NumW)
 		{
 			lenZn=(NumT+NumS+NumW)*sizeof(PTR)+NumZ*sizeof(ZN);
 			lenWord=(NumT+NumS)*sizeof(PTR)+NumW*sizeof(TITLE_WORD);
 			lenStr=NumT*sizeof(PTR)+NumS*sizeof(TITLE_STR);
-			if((fl=InitSubAlloc(2*(lenZn+lenWord+lenStr)+10000,&SubZn)))
+			if((fl=InitSubAlloc(2*(lenZn+lenWord+lenStr)+10000,&ful.SubZn)))
 			{
 #ifdef alDebug
   		if(dets)	{ ConsMess("OpenFullOutTiger str2400 InitSubAlloc"); }
@@ -475,12 +462,12 @@ short __cdecl  OpenFullOutTiger(FILE *in)
 		}
 	}
 
-  if(NumCol)
+  if(ful.NumCol)
 		{
-			Zn=(ZN****)Submalloc(NumCol*sizeof(ZN***),&SubZn);
-			TitleStr=(TITLE_STR**)Submalloc(NumCol*sizeof(TITLE_STR*),&SubZn);
-			TitleWord=(TITLE_WORD***)Submalloc(NumCol*sizeof(TITLE_WORD**),&SubZn);
-			if(Zn==NULL||TitleStr==NULL||TitleWord==NULL)
+			ful.Zn=(ZN****)Submalloc(ful.NumCol*sizeof(ZN***),&ful.SubZn);
+			ful.TitleStr=(TITLE_STR**)Submalloc(ful.NumCol*sizeof(TITLE_STR*),&ful.SubZn);
+			ful.TitleWord=(TITLE_WORD***)Submalloc(ful.NumCol*sizeof(TITLE_WORD**),&ful.SubZn);
+			if(ful.Zn==NULL||ful.TitleStr==NULL||ful.TitleWord==NULL)
 			{
 #ifdef alDebug
   		if(dets)	{ ConsMess("OpenFullOutTiger Memory str2413 Zn,TitleStr,TitleWord"); }
@@ -489,24 +476,24 @@ short __cdecl  OpenFullOutTiger(FILE *in)
 			}
 		}
 
- for(nc=0; nc < NumCol; ++nc)
+ for(nc=0; nc < ful.NumCol; ++nc)
 	{
-  fread(&RectFragm[nc],1,sizeof(Rect16),in);
+  fread(&frmt_st.RectFragm[nc],1,sizeof(Rect16),in);
 	 // *********** РАСЧЕТ КОЛОННОЙ СТАТИСТИКИ *************
-  fread(&NumStr[nc],sizeof(int16_t),1,in);
-  fread(&UserNumber[nc],sizeof(uint32_t),1,in);
-  fread(&FragFlag[nc],sizeof(uint32_t),1,in);
+  fread(&ful.NumStr[nc],sizeof(int16_t),1,in);
+  fread(&ful.UserNumber[nc],sizeof(uint32_t),1,in);
+  fread(&ful.FragFlag[nc],sizeof(uint32_t),1,in);
 
-  Zn[nc]=(ZN***)Submalloc((NumStr[nc])*sizeof(ZN**),&SubZn);
-  TitleStr[nc]=(TITLE_STR*)Submalloc((NumStr[nc])*sizeof(TITLE_STR),&SubZn);
-  TitleWord[nc]=(TITLE_WORD**)Submalloc((NumStr[nc])*sizeof(TITLE_WORD*),&SubZn);
-  if(Zn[nc]==NULL||TitleStr[nc]==NULL||TitleWord[nc]==NULL)
+  ful.Zn[nc]=(ZN***)Submalloc((ful.NumStr[nc])*sizeof(ZN**),&ful.SubZn);
+  ful.TitleStr[nc]=(TITLE_STR*)Submalloc((ful.NumStr[nc])*sizeof(TITLE_STR),&ful.SubZn);
+  ful.TitleWord[nc]=(TITLE_WORD**)Submalloc((ful.NumStr[nc])*sizeof(TITLE_WORD*),&ful.SubZn);
+  if(ful.Zn[nc]==NULL||ful.TitleStr[nc]==NULL||ful.TitleWord[nc]==NULL)
    goto BadReturn;
-  --NumStr[nc];
+  --ful.NumStr[nc];
 
-		for(ns=0; ns <= NumStr[nc]; ++ns)
+		for(ns=0; ns <= ful.NumStr[nc]; ++ns)
 		{
-			TITLE_STR *t = &TitleStr[nc][ns];
+			TITLE_STR *t = &ful.TitleStr[nc][ns];
 			int16_t        tmp;
 
 			t->Z_Code = 2;
@@ -527,15 +514,15 @@ short __cdecl  OpenFullOutTiger(FILE *in)
 			fread(&t->S_Flags,sizeof(t->S_Flags),1,in); //NEGA_STR
 
 			t->S_Gen.HeadLine = 0; // zero HeadLine
-			k_word            = TitleStr[nc][ns].S_Gen.S_NumWord-1;
-			Zn[nc][ns]        = (ZN**)        Submalloc((k_word+1)*sizeof(ZN*),&SubZn);
-			TitleWord[nc][ns] = (TITLE_WORD*) Submalloc((k_word+1)*sizeof(TITLE_WORD),&SubZn);
-			if(Zn[nc][ns] == NULL || TitleWord[nc][ns] == NULL)
+			k_word            = ful.TitleStr[nc][ns].S_Gen.S_NumWord-1;
+			ful.Zn[nc][ns]        = (ZN**)        Submalloc((k_word+1)*sizeof(ZN*),&ful.SubZn);
+			ful.TitleWord[nc][ns] = (TITLE_WORD*) Submalloc((k_word+1)*sizeof(TITLE_WORD),&ful.SubZn);
+			if(ful.Zn[nc][ns] == NULL || ful.TitleWord[nc][ns] == NULL)
 				goto BadReturn;
 
  			for(nw=0; nw <= k_word; ++nw)
 			{
-				TITLE_WORD *tw=&TitleWord[nc][ns][nw];
+				TITLE_WORD *tw=&ful.TitleWord[nc][ns][nw];
 
 				tw->Z_Code=1;
 				fread(&tmp, sizeof(int16_t), 1, in);
@@ -548,12 +535,12 @@ short __cdecl  OpenFullOutTiger(FILE *in)
 				fread(&tmp, sizeof(int16_t), 1, in);
 				tw->W_Gen.FontSize=(uint16_t)tmp;
 
-				if((Zn[nc][ns][nw]=(ZN*)Submalloc((k_z+1)*sizeof(ZN),&SubZn))==NULL)
+				if((ful.Zn[nc][ns][nw]=(ZN*)Submalloc((k_z+1)*sizeof(ZN),&ful.SubZn))==NULL)
 					goto BadReturn;
 
 				for(nz=0; nz <= k_z; ++nz)
 				{
-					ZN        *z  = &Zn[nc][ns][nw][nz];
+					ZN        *z  = &ful.Zn[nc][ns][nw][nz];
 					TITLE_ZN  *tz = &z->Title;
 					int16_t     num;
 #pragma pack(1)
@@ -601,7 +588,7 @@ short __cdecl  OpenFullOutTiger(FILE *in)
 			}
 		}
 	}
-	--NumCol;
+	--ful.NumCol;
 #ifdef alDebug
 	if(dets)	{ ConsMess("OpenFullOutTiger  End"); }
 #endif
@@ -662,42 +649,42 @@ int FreeStructFull(void)
 //================
 { int nc;
   #ifdef SUB_ZN
-   do0(nc,0,NumCol)
+   do0(nc,0,ful.NumCol)
    {
 		if(StatCol[nc].stat_str) free(StatCol[nc].stat_str);
 
    }
 	 free(StatCol);
-	 DeleteSubAlloc(&SubZn);
+	 DeleteSubAlloc(&ful.SubZn);
   #else
    //---Секция знакомест---
-   do0(nc,0,NumCol)
+   do0(nc,0,ful.NumCol)
    {
 		 if(StatCol[nc].stat_str) free(StatCol[nc].stat_str);
-		 do0(ns,0,NumStr[nc])
-     { kw=TitleStr[nc][ns].S_Gen.S_NumWord-1;
+		 do0(ns,0,ful.NumStr[nc])
+     { kw=ful.TitleStr[nc][ns].S_Gen.S_NumWord-1;
        do0(nw,0,kw)
-       { free(Zn[nc][ns][nw]);
-         if((sp=TitleWord[nc][ns][nw].W_Gen.W_Spell) == SPELL_CORR)
+       { free(ful.Zn[nc][ns][nw]);
+         if((sp=ful.TitleWord[nc][ns][nw].W_Gen.W_Spell) == SPELL_CORR)
          {
            #ifndef FUL
              ERR(1,err);
            #endif
-           if((num=TitleWord[nc][ns][nw].NumAltSpell) <= 0) ERR(1,err);
-           do0(i,0,num-1) free(TitleWord[nc][ns][nw].AltSpell[i].Alt);
-           free(TitleWord[nc][ns][nw].AltSpell);
+           if((num=ful.TitleWord[nc][ns][nw].NumAltSpell) <= 0) ERR(1,err);
+           do0(i,0,num-1) free(ful.TitleWord[nc][ns][nw].AltSpell[i].Alt);
+           free(ful.TitleWord[nc][ns][nw].AltSpell);
          }
        }
-       free(Zn[nc][ns]);
-			 free(TitleWord[nc][ns]);
+       free(ful.Zn[nc][ns]);
+			 free(ful.TitleWord[nc][ns]);
      }
-     free(Zn[nc]);
-		 free(TitleWord[nc]);
-		 free(TitleStr[nc]);
+     free(ful.Zn[nc]);
+		 free(ful.TitleWord[nc]);
+		 free(ful.TitleStr[nc]);
    }
-   free(Zn);
-	 free(TitleWord);
-	 free(TitleStr);
+   free(ful.Zn);
+	 free(ful.TitleWord);
+	 free(ful.TitleStr);
   #endif
 
   #ifdef CMP
@@ -708,12 +695,12 @@ int FreeStructFull(void)
   #else
   	//---Секция колонок---
   	free(BndCol);
-		free(NumStr);
+		free(ful.NumStr);
 		free(StatCol);
 	  #ifndef TIGER_CORR
 	  { int nlev; //Освобождение памяти под иерархию колонок
-	    do0(nlev,0,k_lev)
-	    { do0(nc,0,k_col[nlev])
+	    do0(nlev,0,ful.k_lev)
+	    { do0(nc,0,ful.k_col[nlev])
 	        if(knot[nlev][nc].kp >= 0)
 						free(knot[nlev][nc].Addr);
 	      free(knot[nlev]);

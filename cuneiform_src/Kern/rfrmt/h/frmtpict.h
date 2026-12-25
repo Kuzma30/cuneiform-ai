@@ -64,7 +64,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef __frmtpict_h__
 #define __frmtpict_h__
 
-extern   float      Twips;
 
 
 uint32_t GetPictCount  ( void );

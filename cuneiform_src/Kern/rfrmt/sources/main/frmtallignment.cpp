@@ -69,9 +69,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <cstring>
 #include "globus.h"
 #include "creatertf.h"
+#include "frmtstate.h"
 
-extern float  Twips;
-extern uint32_t FlagMode;
 
 /*------------------------------------------------------------------------------------------------------------
    RTF_TP_LEFT_ALLIGN                   0   -  выравниваение по левому краю
@@ -128,7 +127,7 @@ Bool CRtfFragment::ProcessingUseNoneMode(void)
  CRtfString  *pRtfString;
  int ns;
 
-  if(!(FlagMode & USE_NONE))
+  if(!(frmt_st.FlagMode & USE_NONE))
    return FALSE;
 
   for( ns=0; ns<m_wStringsCount; ns++ )
@@ -288,7 +287,7 @@ Bool CRtfFragment::ProcessingOverLayedFragment(RtfSectorInfo* SectorInfo)
 		if(ns==0)
 		{
 			if(pRtfString->m_wLeftIndent>m_max_dist/2)
-				pRtfString->m_wFirstIndent = (uint16_t)(m_max_dist*Twips);
+				pRtfString->m_wFirstIndent = (uint16_t)(m_max_dist*frmt_st.Twips);
 			else
 				pRtfString->m_wFirstIndent = 0;
 
@@ -304,7 +303,7 @@ Bool CRtfFragment::ProcessingOverLayedFragment(RtfSectorInfo* SectorInfo)
 			if((pRtfString->m_wLeftIndent-pRtfStringPrev->m_wLeftIndent)>(m_max_dist/2))
 			{
     pRtfString->m_wLeftIndent         = 0;
-				pRtfString->m_wFirstIndent        = (uint16_t)(m_max_dist*Twips);
+				pRtfString->m_wFirstIndent        = (uint16_t)(m_max_dist*frmt_st.Twips);
  	 	pRtfString->m_wFlagBeginParagraph = TRUE;
 			}
 		}
@@ -315,7 +314,7 @@ Bool CRtfFragment::ProcessingOverLayedFragment(RtfSectorInfo* SectorInfo)
 				   ((pRtfString->m_wLeftIndent - pRtfStringNext->m_wLeftIndent)>(m_max_dist/2)) )
 				{
      pRtfString->m_wLeftIndent         = 0;
-					pRtfString->m_wFirstIndent        = (uint16_t)(m_max_dist*Twips);
+					pRtfString->m_wFirstIndent        = (uint16_t)(m_max_dist*frmt_st.Twips);
  	 		pRtfString->m_wFlagBeginParagraph = TRUE;
 				}
   }
@@ -1145,13 +1144,13 @@ void CRtfFragment::SetFirstLeftAndRightIndentOfParagraph()
  int16_t       twp_dist;
  int16_t       Dif=0;
 
- twp_dist = (int16_t)(3*m_max_dist * Twips);
+ twp_dist = (int16_t)(3*m_max_dist * frmt_st.Twips);
 	for(ns=0; ns<m_wStringsCount; ns++ )
 	{
 		pRtfString                         =(CRtfString*)m_arStrings[ns];
 		pRtfString->m_LengthStringInTwips  =pRtfString->GetRealStringSize();
-  pRtfString->m_wLeftIndent          =(int16_t)((int16_t)(pRtfString->m_wLeftIndent  * Twips)+m_LeftOffsetFragmentFromVerticalColumn);
-  pRtfString->m_wRightIndent         =(int16_t)((int16_t)(pRtfString->m_wRightIndent * Twips)+m_RightOffsetFragmentFromVerticalColumn);
+  pRtfString->m_wLeftIndent          =(int16_t)((int16_t)(pRtfString->m_wLeftIndent  * frmt_st.Twips)+m_LeftOffsetFragmentFromVerticalColumn);
+  pRtfString->m_wRightIndent         =(int16_t)((int16_t)(pRtfString->m_wRightIndent * frmt_st.Twips)+m_RightOffsetFragmentFromVerticalColumn);
 		pRtfString->m_wRightIndent         =MIN(pRtfString->m_wRightIndent,
 			m_WidthVerticalColumn - (pRtfString->m_LengthStringInTwips + pRtfString->m_wLeftIndent + pRtfString->m_wRightIndent));
 	}
