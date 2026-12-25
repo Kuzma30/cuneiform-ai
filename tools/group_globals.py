@@ -12,7 +12,7 @@ declarator goes away whole.  Each .cpp that ends up using OBJ gets
 """
 import argparse, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ctext import blank
+from ctext import blank, split_top
 
 def rd(p): return open(p, 'rb').read().decode('latin-1')
 def wr(p, t):
@@ -23,11 +23,12 @@ TYPE = r'(?:extern\s+)?(?:static\s+)?(?:const\s+)?(?:unsigned\s+|signed\s+)?[A-Z
 def drop_decls(t, names, log, path):
     b = blank(t)
     # statements that start with a type and whose declarators include a name
-    pat = re.compile(r'(?m)^([ \t]*)(' + TYPE + r')([^;{}()]*?);[ \t]*(//[^\n]*)?\n?')
+    pat = re.compile(r'(?m)^([ \t]*)(' + TYPE + r')((?:[^;{}()]|\{[^{}]*\})*?);[ \t]*(//[^\n]*)?\n?')
     out = []; pos = 0
     for m in pat.finditer(b):
         decls = m.group(3)
-        parts = [d.strip() for d in decls.split(',')]
+        parts = [p for p, _ in split_top(decls)]
+        parts = [d.strip() for d in parts]
         keep = []; hit = False
         for d in parts:
             nm = re.match(r'\**\s*([A-Za-z_]\w*)', d)
@@ -42,7 +43,7 @@ def drop_decls(t, names, log, path):
             continue
         # take real text for kept declarators (positions in t equal those in b)
         real = t[m.start(3):m.end(3)]
-        rparts = [d.strip() for d in real.split(',')]
+        rparts = [d.strip() for d, _ in split_top(real)]
         rkeep = [rp for rp, d in zip(rparts, parts) if d in keep]
         out.append(t[pos:m.start()])
         if rkeep:
@@ -55,7 +56,10 @@ def drop_decls(t, names, log, path):
     out.append(t[pos:])
     return ''.join(out)
 
-def rename(t, mp, obj):
+NOT_TYPES = {'return', 'case', 'else', 'sizeof', 'goto', 'throw', 'delete', 'new', 'do'}
+
+
+def rename(t, mp, obj, path, log):
     b = blank(t)
     rx = re.compile(r'(?<![\w.$])(' + '|'.join(map(re.escape, mp)) + r')\b(?!\s*\()')
     out = []; pos = 0; n = 0
@@ -63,9 +67,26 @@ def rename(t, mp, obj):
         pre = b[max(0, m.start() - 2):m.start()]
         if pre.endswith('->') or pre.rstrip().endswith('.') or pre.endswith('::'):
             continue
+        if is_declarator(b, m.start()):
+            log.append('%s:%d: own declaration of %s left alone' % (path, t.count('\n', 0, m.start()) + 1, m.group(1)))
+            continue
         out.append(t[pos:m.start()]); out.append('%s.%s' % (obj, mp[m.group(1)])); pos = m.end(); n += 1
     out.append(t[pos:])
     return ''.join(out), n
+
+def is_declarator(b, pos):
+    """True when the name at pos follows a type: 'int x', 'T *x', 'T &x'."""
+    before = b[max(0, pos - 120):pos]
+    m = re.search(r'([A-Za-z_]\w*)(\s*[*&]+\s*|\s+)$', before)
+    if not m or m.group(1) in NOT_TYPES:
+        return False
+    if m.group(2).strip():
+        # 'a * x' could be a product: a type only when the word before
+        # it is not preceded by an operand-ending token
+        prev = before[:m.start()].rstrip()
+        return not prev or prev[-1] in '(,;{}' or re.search(r'\b(const|struct|unsigned|signed|static|extern)$', prev) is not None
+    return True
+
 
 def add_include(t, hdr):
     if ('"%s"' % hdr) in t:
@@ -97,7 +118,7 @@ log = []
 for p in a.files:
     t = rd(p); o = t
     t = drop_decls(t, set(mp), log, p)
-    t, n = rename(t, mp, a.object)
+    t, n = rename(t, mp, a.object, p, log)
     if n and p.endswith('.cpp'):
         t = add_include(t, a.header)
     if t != o:

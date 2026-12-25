@@ -75,6 +75,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   #include "tuner.h"
   #include "linutil.h"	// 31.05.2002 E.P.
 #include "minmax.h"
+#include "stickstate.h"
 
 #ifdef UFA
 extern uchar no_linear_crit;
@@ -86,10 +87,6 @@ extern int16_t pitchsize ;
 
 extern int16_t nIncline  ;
 extern uchar fax1x2;	// MK NEW 05.01.1993
-extern int  inc_num_EEM;	// in ST_TOOLS.C
-extern int  dis_LIMIT_EEM;	// in ST_TOOLS.C;
-extern int  mk_dis_for_liga_exm;	// 06.01.1994
-extern uchar left_letter_EEM;	// 17.01.1994
 /*......................................................................*/
 #ifdef	MKPRINT_ENABLE				// MK OTLADKA Variables
 extern uint16_t	mkm1, mkm2;
@@ -97,7 +94,6 @@ extern uint16_t	mkma, mkmb, mkmc, mkmd;
 ///extern uint16_t	d,d0,d1,d2,d3,d4,d5,d6,d7,d8,d9;
 #endif
 /*......................................................................*/
-extern	uint16_t	left_mode_EEM;	// NOTA BENE:  NEPORJADOK; see ST_TOOLS, CHA;
 /*......................................................................*/
 #define MIN_ADD_DIS  10		/* max discrim for adding '(',')','!'	*/
 #define MAX_ADD_DIS  30		/* max discrim for adding 'º','1'	*/
@@ -167,7 +163,7 @@ int16_t dis=0;
 #ifdef UFA
 if( no_linear_crit )
   {
-  left_mode_EEM=0;
+  sticks_st.left_mode_EEM=0;
   s->neck = 0;
   }
 #endif
@@ -530,8 +526,8 @@ if (npoints_1_or_2==1  &&	// 07.12.1993: NO DISCRIM in Case "n==2"
 ////s->up_dot_dCOL - left_mode_EEM > wid + 2)	// 05.08.1993 first PROBA
 ////(s->up_dot_dCOL - left_mode_EEM >= wid  ||	// 22.11.1993 second PROBA
 				// 22.11.1993 next PROBA:
-    (s->up_dot_dCOL - left_mode_EEM >= wid + (r->mount[0] ? 1 : 0) || //RIGHT;
-     s->up_dot_dCOL + s->up_dot_W <= left_mode_EEM  ||		      // LEFT;
+    (s->up_dot_dCOL - sticks_st.left_mode_EEM >= wid + (r->mount[0] ? 1 : 0) || //RIGHT;
+     s->up_dot_dCOL + s->up_dot_W <= sticks_st.left_mode_EEM  ||		      // LEFT;
      s->cut_l &&		// 07.01.1994 for CUTTED 'n' and SMALL DUST;
      (r->conc[0] || r->conc[1]) &&	// CONCAVE EXIST (???);
      wid > (s->up_dot_W<<1)))		// SMALL DUST:  WID > 2*DOT_WID;
@@ -560,7 +556,7 @@ if (l->mount[0] >	// see frae7/10,  stdm11/8:		// 29.07.1993
 				// 17.01.1994  PROBA FOR CUTTED 'h':
 if (s->up_dot_H==0  &&		// POINT NOT EXIST
     inc  &&			// and INC
-    (left_letter_EEM=='l' || left_letter_EEM=='/'))
+    (sticks_st.left_letter_EEM=='l' || sticks_st.left_letter_EEM=='/'))
 	dis += 40;		// for der Laterne;			// 40
 /*......................................................................*/
 return(dis);
@@ -590,8 +586,8 @@ int16_t	wid=s->stick_width, inc=s->inc;
 				// 22.11.1993 about DOT:  COPY from dis_i:
 if (s->up_dot_H  &&		// POINT EXIST	26.08.1993
     !inc  &&			// I can not work with inc TODAY
-    (s->up_dot_dCOL - left_mode_EEM >= wid + (r->mount[0] ? 1 : 0) || // RGT.
-     s->up_dot_dCOL + s->up_dot_W <= left_mode_EEM))		      // LEFT
+    (s->up_dot_dCOL - sticks_st.left_mode_EEM >= wid + (r->mount[0] ? 1 : 0) || // RGT.
+     s->up_dot_dCOL + s->up_dot_W <= sticks_st.left_mode_EEM))		      // LEFT
 	return 666;		// for FARAJEV
 /*......................................................................*/
 return(dis);
@@ -791,7 +787,7 @@ int16_t	wid=s->stick_width, inc=s->inc;
 int16_t	tt;		// MK WORK 28.01.1992
 int16_t	d_L, d_R;	// 23.02.1993
 
-	dis = dis_LIMIT_EEM;		// 18.11.1993 (0 or 100);
+	dis = sticks_st.dis_LIMIT_EEM;		// 18.11.1993 (0 or 100);
 //////	dis += mk_dis_for_liga_exm;	// 06.01.1994 (0 or 2);	MOVE TO END;
 
 tt = (dy>30) ? 2 : 1;	// used in some places... (see also BUMERANG)
@@ -1100,7 +1096,7 @@ if (wid*2+1>=dy &&	// k11/31 "PERFORMERCE", last 'E' 21*11, wid=10
 	dis += 100;						// 100
 /*......................................................................*/
 					// 17.01.1994 MOVE IT TO END:
-	if (dis==0)  dis += mk_dis_for_liga_exm;	// (0 or 2);
+	if (dis==0)  dis += sticks_st.mk_dis_for_liga_exm;	// (0 or 2);
 
 	return(dis);
 }
@@ -1112,7 +1108,7 @@ int16_t	wid=s->stick_width, inc=s->inc;
 int16_t	tt;		// MK WORK 28.01.1992
 int16_t	d_L, d_R;	// 23.02.1993
 
-	dis = dis_LIMIT_EEM;		// 18.11.1993 (0 or 100);
+	dis = sticks_st.dis_LIMIT_EEM;		// 18.11.1993 (0 or 100);
 
 tt = (dy>30) ? 2 : 1;	// used in some places... (see also BUMERANG)
 
@@ -1360,7 +1356,7 @@ if (wid*2+1>=dy &&	// k11/31 "PERFORMERCE", last 'E' 21*11, wid=10
 	dis += 100;						// 100
 /*......................................................................*/
 					// 17.01.1994 MOVE IT TO END:
-	if (dis==0)  dis += mk_dis_for_liga_exm;	// (0 or 2);
+	if (dis==0)  dis += sticks_st.mk_dis_for_liga_exm;	// (0 or 2);
 
 	return(dis);
 }

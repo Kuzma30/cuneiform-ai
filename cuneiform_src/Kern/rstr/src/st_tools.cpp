@@ -85,6 +85,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "linutil.h"	// 31.05.2002 E.P.
 #include "minmax.h"
 #include "linestate.h"
+#include "stickstate.h"
 
 static int16_t correct_braces(uchar fun[],int16_t n,int16_t lev,int16_t typ);
 static int16_t num_zero_intervals(uchar fun[],int16_t n,int16_t lev);
@@ -107,13 +108,7 @@ uint16_t	mkma=0xAAAA, mkmb=0xBBBB, mkmc=0xCCCC, mkmd=0xDDDD, mkme=0xEEEE;
 uint16_t	d,d0,d1,d2,d3,d4,d5,d6,d7,d8,d9,d10;	// MK OTLADKA
 #endif
 //////static	int16_t	mk_INT_short_snap_last_typ;	// 18.06.1993	SOPLI
-uint16_t	N_eq_Neck;					// 28.07.1993
-uint16_t	left_mode_EEM;	// NOTA BENE:  NEPORJADOK; see CHA, DEF, DIS;
-int	inc_num_EEM;	// 15.11.1993;  formed in STIC_MAK.C;
-uchar	inc_char_EEM;	// 16.11.1993 for SNAP only;  formed in STIC_MAK.C;
-int	dis_LIMIT_EEM;	// 18.11.1993;
-int	mk_dis_for_liga_exm;	// 06.01.1994
-uchar	left_letter_EEM;	// 17.01.1994
+StickState sticks_st;
 /*......................................................................*/
 
 #define bytlen(bit) (((bit)+7)>>3)
@@ -673,7 +668,7 @@ if ((s->right_mode - s->left_mode < 5)  &&	// 07.01.1994
 		    add_stick_vers (c, (char)liga_exm, (uchar)prob_new);
             //////		sort_vers (c);			// VERY VERY OLD (COPY OF...);
             //////		mk_dis_for_liga_exm = 2;	// 06.01.1994
-		    mk_dis_for_liga_exm = (prob_l==254) ? 2 : 0;	// l 254->252;
+		    sticks_st.mk_dis_for_liga_exm = (prob_l==254) ? 2 : 0;	// l 254->252;
 		    }
 	    }
 					// NOTA BENE: without TEST of LINEAR;

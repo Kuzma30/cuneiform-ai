@@ -67,15 +67,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   #include "func.h"
   #include "stick.h"
 #include "minmax.h"
+#include "stickstate.h"
 
 //////  #include "inc_tab_rstr.h"
 extern int16_t nIncline  ;
 
 extern uchar fax1x2;	// MK NEW 14.01.1993
 
-extern int  inc_num_EEM;	// in ST_TOOLS.C;
-extern uchar inc_char_EEM;	// in ST_TOOLS.C;
-extern int  dis_LIMIT_EEM;	// in ST_TOOLS.C;
 /*......................................................................*/
 #ifdef	MKPRINT_ENABLE				// MK OTLADKA Variables
 extern uint16_t	mkm1, mkm2;
@@ -234,7 +232,7 @@ wid = max_center_hist_new (GL_hist,len_hist_LENs,center,nc,tab_angle,0) >> 1;
 	mk_len_limit = wid*2/3;		// used here (LENs) and for CENTERs
 	wid = calc_LENs_LIMITED (GL_hist, mk_len_limit, sum) >> 1;
 
-m_OK:	dis_LIMIT_EEM = mk_len_limit ? 100 : 0;	// 18.11.1993
+m_OK:	sticks_st.dis_LIMIT_EEM = mk_len_limit ? 100 : 0;	// 18.11.1993
 /*......................................................................*/
 if ( wid*5>4*dx && dx*3>dy*2 && comp_wide  ||	// OLD CONDITION
      wid*4>dy*3)				// 21.10.1993 SECOND CONDITION
@@ -394,22 +392,22 @@ if (imax<0)
 if (imax<0)					// 17.11.1993 RESTORE
 	imax = 0;
 if (en==3)
-	inc_num_EEM = *inc_v = 0;		// 17.11.1993
+	sticks_st.inc_num_EEM = *inc_v = 0;		// 17.11.1993
 else	{
-	inc_num_EEM = angles[imax]->num;	// 17.11.1993
+	sticks_st.inc_num_EEM = angles[imax]->num;	// 17.11.1993
 	*inc_v = angles[imax]->tg;		// 16.11.1993
-	if (inc_char_EEM==' ')	{	// m.b. L ( _ ) R;
-	    if (inc_num_EEM>0)  inc_char_EEM = '/';	// FORW INC;
-	    if (inc_num_EEM<0)  inc_char_EEM = '\\';	// BACK INC;
+	if (sticks_st.inc_char_EEM==' ')	{	// m.b. L ( _ ) R;
+	    if (sticks_st.inc_num_EEM>0)  sticks_st.inc_char_EEM = '/';	// FORW INC;
+	    if (sticks_st.inc_num_EEM<0)  sticks_st.inc_char_EEM = '\\';	// BACK INC;
 	    }
 	}
 
 if( enable_correct )
   {
 //////if (inc_num_EEM)	// 22.11.1993 move it here with new condition;
-  if (inc_num_EEM>0)        // 10.12.1993: FORW/BACK INC:
+  if (sticks_st.inc_num_EEM>0)        // 10.12.1993: FORW/BACK INC:
     correct_result (GL_cent, tab_angle, dy);
-  if (inc_num_EEM<0)
+  if (sticks_st.inc_num_EEM<0)
     correct_result_BACK (GL_cent, tab_angle, dy);
   }
 
@@ -992,16 +990,16 @@ static int16_t enable_shift(uchar left[],uchar right[],int16_t h,int16_t w,
 			int16_t inc[])
 {
 if( abris_convexity(left,h,w) )
-	{ inc_char_EEM = '(';  return(1); }	/* left arc         */
+	{ sticks_st.inc_char_EEM = '(';  return(1); }	/* left arc         */
 if( abris_convexity(right,h,w) )
-	{ inc_char_EEM = ')';  return(2); }	/* right arc        */
+	{ sticks_st.inc_char_EEM = ')';  return(2); }	/* right arc        */
 
 if( abris_inc_line(left,h,inc,0) )
-	{ inc_char_EEM = 'L';  return(3); }	/* left vert line   */
+	{ sticks_st.inc_char_EEM = 'L';  return(3); }	/* left vert line   */
 if( abris_inc_line(right,h,inc,1) )
-	{ inc_char_EEM = 'R';  return(3); }	/* right vert line  */
+	{ sticks_st.inc_char_EEM = 'R';  return(3); }	/* right vert line  */
 
-inc_char_EEM = ' ';
+sticks_st.inc_char_EEM = ' ';
 return ( 0 );		/* no lines, no arcs */
 }
 /*----------------------------------------------------------------------*/

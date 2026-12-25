@@ -74,6 +74,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   #include "func.h"
   #include "stick.h"
 #include "minmax.h"
+#include "stickstate.h"
 
 extern uchar fax1x2;	// MK NEW 06.01.1993
 //////extern uchar left0[], right0[];	// MK NEW 19.01.1993
@@ -83,8 +84,6 @@ extern	uint16_t	mkm1, mkm2;
 extern	uint16_t	mkma, mkmb, mkmc, mkmd, mkme;
 extern	uint16_t	d,d0,d1,d2,d3,d4,d5,d6,d7,d8,d9;
 #endif
-extern	uint16_t	N_eq_Neck;	// for sign_neck;  see ST_TOOLS.C;
-extern	uint16_t	left_mode_EEM;	// NOTA BENE:  NEPORJADOK; see ST_TOOLS.C;
 /*......................................................................*/
 
 static int16_t fun_ge(uchar fun[],int16_t n, int16_t level);
@@ -257,8 +256,8 @@ num_flag_conc (l, wide);
 //////*l_mode = (lm-corr_mode)>>2;
 ///*l_mode = left_mode_EEM = (lm-corr_mode)>>2;	// 05.08.1993	SOPLI I WOPLI
 ///*r_mode = (rm-corr_mode)>>2;
-*l_mode = left_mode_EEM = (lm-corr_mode)>>2;	// 07.01.1994
-s->left_mode  = (uchar)(left_mode_EEM);
+*l_mode = sticks_st.left_mode_EEM = (lm-corr_mode)>>2;	// 07.01.1994
+s->left_mode  = (uchar)(sticks_st.left_mode_EEM);
 *r_mode = (rm-corr_mode)>>2;
 s->right_mode = (uchar)(*r_mode);
 //////s->full_width = l->max_flag + wide + r->max_flag;	// 07.01.1994	###
@@ -1252,7 +1251,7 @@ if( c->row<bl->b2 )  {		/* normal position */
 	else  if( l->down_serif==0 && r->down_serif==0 ||
 		  l->mount[4]<4 && r->mount[4]<4   )  {
 		s->dis_0xBA = 80;
-		if (N_eq_Neck >= 2  &&	// 28.07.1993 PROBA for frad6/14
+		if (sticks_st.N_eq_Neck >= 2  &&	// 28.07.1993 PROBA for frad6/14
 		    s->stick_width > 2  &&		// 29.07.1993
 		    (l->mount[1]  &&
 		     !r->mount[1]  &&			// 29.07.1993
@@ -1389,7 +1388,7 @@ for(f=-1,ml=mode,n_less=n_eq=0,i=i1;i<i2;i+=di)  {
 //mkm4 = ml;			//   00.ml
 //mkm5 = (i1m<<8) | i2;
 /*......................................................................*/
-	N_eq_Neck = n_eq;
+	sticks_st.N_eq_Neck = n_eq;
 /*......................................................................*/
 if( mode==1 && ml==0 )				// OLD: NOT CHANGED #####
 	{

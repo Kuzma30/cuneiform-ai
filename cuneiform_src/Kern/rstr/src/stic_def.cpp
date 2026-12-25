@@ -68,12 +68,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   #include "lang.h"
   #include "inc_tab_rstr.h"
 #include "minmax.h"
+#include "stickstate.h"
 extern int16_t nIncline  ;
 
 extern uchar fax1x2;	// MK NEW 14.01.1993
-extern int  inc_num_EEM;	// in ST_TOOLS.C;
-extern int  mk_dis_for_liga_exm;	// 06.01.1994
-extern uchar left_letter_EEM;	// 17.01.1994
 /*......................................................................*/
 #ifdef	MKPRINT_ENABLE				// MK OTLADKA Variables
 extern uint16_t	mkm1, mkm2;
@@ -258,7 +256,7 @@ abris_expansion (GL_left0, GL_right0, dy, dx, GL_tab_angle);
 /* --------- shift abris if inc; step of abris = 4 ---------- */
 
 opt = (opt>>1)<<1;
-typ_inc = (inc_num_EEM!=0);	// 09.12.1993, because OLD CONDITION
+typ_inc = (sticks_st.inc_num_EEM!=0);	// 09.12.1993, because OLD CONDITION
 
 calc_skipped_lines (GL_hist_int, GL_left0, GL_right0, dy, dx, wide, opt,
 		    (Bool)(c_r|c_Y), &skip_ul, &skip_ur, &skip_dl, &skip_dr);
@@ -310,12 +308,12 @@ Bool c_slash = check_let(c,'/'),c_t=check_let(c,'t'),c_f=check_let(c,'f');
 Bool c_T = check_let(c,'T'),c_r=check_let(c,'r'),c_Y=check_let(c,'Y');
 Bool corr = ( c->nvers==1 && c->vers[0].let=='r' );
 
-	left_letter_EEM = ' ';	// 17.01.1994  for dis_i (similar 'h');
+	sticks_st.left_letter_EEM = ' ';	// 17.01.1994  for dis_i (similar 'h');
   if (c!=NULL&&(c->flg&(c_f_let|c_f_bad)))
     {   // see also ST_TOOLS;
     cell  *cell_LEFT = c->prevl;
     if (cell_LEFT!=NULL  &&  cell_LEFT->nvers!=0)
-      left_letter_EEM = cell_LEFT->vers[0].let;
+      sticks_st.left_letter_EEM = cell_LEFT->vers[0].let;
     }
 num_lines = 0;
 if( !(c->pos_inc&erect_rot) )
@@ -424,7 +422,7 @@ abris_expansion (GL_left0, GL_right0, dy, dx, GL_tab_angle);
 opt = (opt>>1)<<1;
 
 //////typ_inc = (GL_tab_angle[0]!=GL_tab_angle[dy-1]);	BEFORE 09.12.1993
-typ_inc = (inc_num_EEM!=0);	// 09.12.1993, because OLD CONDITION
+typ_inc = (sticks_st.inc_num_EEM!=0);	// 09.12.1993, because OLD CONDITION
 				// was WRONG; zB swea11/50 'r' ("ar"),
 				// it was INC, but the same values was
 				// on the both ends of stick !!!!!!!!!!!!!
@@ -453,7 +451,7 @@ if (GL_tab_angle[0]!=GL_tab_angle[dy-1]  &&
 set_stick_char (GL_left0, GL_right0, GL_hooks, dy, dx, opt, wide,
 		(int16_t)(opt - MIN (GL_tab_angle[0], GL_tab_angle[dy-1])),
 		skip_ul, skip_dl, skip_ur, skip_dr,
-		(int16_t)inc_num_EEM,
+		(int16_t)sticks_st.inc_num_EEM,
 		&left_chars, &right_chars, &signums,
 		&left_mode, &right_mode);
 if( c_Y )
@@ -517,7 +515,7 @@ set_stick_aux_signums (c, GL_left0, GL_right0, dy, wide_up,
 		&bl,num_lines,(int16_t)(inc_v-nIncline));
 /* -------------  all chars and signums are ready -------------- */
 
-mk_dis_for_liga_exm = 0;	// 06.01.1994	MK NEW PAREMETR;
+sticks_st.mk_dis_for_liga_exm = 0;	// 06.01.1994	MK NEW PAREMETR;
 
 	// NOTA BENE: VERSION ARE SORTED NOW (used for liga_exm):
 add_thick_stick_versions(c,dx,wide,typ_inc,typ_snap,		// є, 1, !,

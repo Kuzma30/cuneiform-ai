@@ -74,13 +74,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   #include "tuner.h"
   #include "status.h"
 #include "minmax.h"
+#include "stickstate.h"
 extern uchar multy_language;
 
 extern int16_t pitchsize ;
 extern int16_t nIncline  ;
 extern uchar fax1x2;	// MK NEW 05.01.1993
-extern int  dis_LIMIT_EEM;	// in ST_TOOLS.C;
-extern int  mk_dis_for_liga_exm;	// 06.01.1994
 /*......................................................................*/
 #ifdef	MKPRINT_ENABLE				// MK OTLADKA Variables
 extern uint16_t	mkm1, mkm2;
@@ -188,7 +187,7 @@ int16_t	porog_down;
 		dis += tab_F[5];	// TOO SHORT FLAGS		//100
 /*......................................................................*/
 	if (l->mount[0]>=3  &&			// 18.11.1993	j10/27 'P'
-	    dis_LIMIT_EEM   &&		// m.b. without this ???
+	    sticks_st.dis_LIMIT_EEM   &&		// m.b. without this ???
 	    r->mount[0] <= l->mount[0]+1)
 		dis += tab_F[5];					//100
 /*......................................................................*/
@@ -203,7 +202,7 @@ int16_t	wid=s->stick_width, inc=s->inc, dy=s->height;
 int16_t	max_u, max_d;
 int16_t	d_L, d_R;	// 24.02.1993
 
-	dis = dis_LIMIT_EEM;		// 18.11.1993 (0 or 100);
+	dis = sticks_st.dis_LIMIT_EEM;		// 18.11.1993 (0 or 100);
 //////	dis += mk_dis_for_liga_exm;	// 06.01.1994 (0 or 2);	MOVE TO END;
 
 lmu = l->mount[0];  rmu = r->mount[0];	max_u = MAX (lmu, rmu);
@@ -394,7 +393,7 @@ if (wid*2+1>=dy &&	// k11/31 "PERFORMERCE", last 'E' 21*11, wid=10
 /*......................................................................*/
 //////m_ex:
 					// 17.01.1994 MOVE IT TO END:
-	if (dis==0)  dis += mk_dis_for_liga_exm;	// (0 or 2);
+	if (dis==0)  dis += sticks_st.mk_dis_for_liga_exm;	// (0 or 2);
 
 	return(dis);
 }

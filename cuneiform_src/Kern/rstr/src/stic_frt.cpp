@@ -70,14 +70,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   #include "ligas.h"
   #include "tuner.h"
 #include "minmax.h"
+#include "stickstate.h"
 extern uchar multy_language;
 
 extern int16_t pitchsize ;
 
 extern int16_t nIncline  ;
 extern uchar fax1x2;	// MK NEW 05.01.1993
-extern int  inc_num_EEM;	// in ST_TOOLS.C
-extern int  dis_LIMIT_EEM;	// in ST_TOOLS.C;
 /*......................................................................*/
 #ifdef	MKPRINT_ENABLE				// MK OTLADKA Variables
 extern uint16_t	mkm1, mkm2;
@@ -85,7 +84,6 @@ extern uint16_t	mkma, mkmb, mkmc, mkmd;
 ///extern uint16_t	d,d0,d1,d2,d3,d4,d5,d6,d7,d8,d9;
 #endif
 /*......................................................................*/
-extern	uint16_t	left_mode_EEM;	// NOTA BENE:  NEPORJADOK; see ST_TOOLS, CHA;
 /*......................................................................*/
 #define MIN_ADD_DIS  10		/* max discrim for adding '(',')','!'	*/
 #define MAX_ADD_DIS  30		/* max discrim for adding '╨','1'	*/
@@ -326,7 +324,7 @@ if( lmu>=1 && rmu>=1 )  {
 
 //////	if( (lmu<3||!inc) && lmu>1 && lmu==rmu && nr==1 && nl==1 )
 				// 17.01.1994	PROBA CORRECT for SMALL 'r':
-	if ((!inc  ||  lmu<3 && (inc_num_EEM!=1 || dy>16))  &&
+	if ((!inc  ||  lmu<3 && (sticks_st.inc_num_EEM!=1 || dy>16))  &&
 	    lmu>1 && lmu==rmu && nr==1 && nl==1)	// OLD OLEG CONDITIONS
 		dis += tab_r[13];	/* simmetrial upper zone */	// 100
 	}
@@ -541,7 +539,7 @@ if( multy_language ) t2=4;
 //////		 MAX(l->m_pos[t],r->m_pos[t]) > s->base_2+4))	// 18.10.1993
 		 MAX(l->mb_pos[t],r->mb_pos[t]) > s->base_2+4))	// 19.10.1993
 			dis += tab_t[18];			      // 100
-	    else if (inc_num_EEM>=2  &&		// 18.11.1993 similar '7'
+	    else if (sticks_st.inc_num_EEM>=2  &&		// 18.11.1993 similar '7'
 		     t==0  &&			// j10/29 "08/77" first '7'
 		     l->mb_pos[0] <= 1 &&
 		     l->me_pos[0] + 2 <= r->me_pos[0]  &&
