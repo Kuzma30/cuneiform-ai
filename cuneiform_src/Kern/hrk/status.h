@@ -70,81 +70,47 @@
 #include "tuner.h"
 
 ////////////////////////////////////////////////////////////////////
-#ifdef  CREATE_STATUS
-#define Edef
-#define VAL(a)  = a
-#else
-#define Edef extern
-#define VAL(a)
-#endif
 
 //------------------ Name fields -------------------------
-Edef char group_name[5] VAL("PAGE");
-// group of files name
-Edef int page_number VAL(1);
-// current page number
 
-Edef unsigned char spell_check VAL(0);
-// using spell checker for test result
-Edef unsigned char layout VAL(0);
+extern unsigned char layout;
 // using layout processing
 
 //------------------ Image attributes ---------------------
-Edef int image_blth VAL(0);
+extern int image_blth;
 // pixels per line
-Edef int image_height VAL(0);
-// lines in file number
-Edef int image_lth VAL(0);
+extern int image_lth;
 // bytes per line
-Edef unsigned char image_black VAL(0);
+extern unsigned char image_black;
 // mask for black pixels adding
-Edef unsigned char image_white VAL(0);
-// mask for wite pixels adding
-Edef unsigned char matrix VAL(0);
-// dot-matrix
 
-Edef unsigned char db_pidx_crit VAL(1);
-Edef unsigned char fax1x2 VAL(0);
-Edef unsigned char bcr_layout VAL(0);
-Edef unsigned char cut_page_left VAL(0);
-Edef unsigned char cut_page_right VAL(0);
+extern unsigned char db_pidx_crit;
+extern unsigned char fax1x2;
+extern unsigned char bcr_layout;
+extern unsigned char cut_page_left;
+extern unsigned char cut_page_right;
 /////////////////////////////////////////////////////////////////////////////////////
-//#if MORDA==LANG_ENGLISH
-//Edef unsigned char language             VAL(0);
-//#else
-//Edef unsigned char language             VAL(3);
-//#endif
 ////////////////////////////////////////////////////////////////////////////////////
-Edef unsigned char language VAL(3);
-Edef unsigned char langSer VAL(0);
-Edef unsigned char langUkr VAL(0);
-Edef unsigned char langBul VAL(0);
+extern unsigned char language;
+extern unsigned char langSer;
+extern unsigned char langUkr;
+extern unsigned char langBul;
 // BULGAR 31.08.2000 E.P.
-Edef unsigned char multy_language VAL(0);
-Edef char windows_tmp_dir[256] VAL("");
-// system directory
-Edef unsigned char enable_table_recog VAL(0);
-Edef char user_dict_name[256] VAL("");
-Edef unsigned char cuts_glues_methode VAL(1);
-Edef unsigned char erection_enable VAL(2);
-Edef unsigned char cuts_point_methode VAL(1);
+extern unsigned char multy_language;
+extern unsigned char enable_table_recog;
+extern unsigned char cuts_glues_methode;
+extern unsigned char erection_enable;
+extern unsigned char cuts_point_methode;
 ///////////////////////////////////////////////////////////////////////////////////////////////
-#ifdef _SR_NO_ED_FILE_
-Edef unsigned char p2_active VAL(0); // disabled if no ed file option
-#else
-Edef unsigned char p2_active VAL(2);
-#endif
+extern unsigned char p2_active;
 ///////////////////////////////////////////////////////////////////////////////////////////////
-Edef unsigned char mmx VAL(0);
-Edef unsigned char spec_camera VAL(0);
-Edef unsigned char no_linpen VAL(0);
-Edef unsigned char p2_disable VAL(0);
-///////////////////////////////////////////////////////////////////////////////////////////////
-Edef unsigned char NO_Punct VAL(0);
-Edef unsigned char db_special_project VAL(0);
+extern unsigned char spec_camera;
+extern unsigned char no_linpen;
+extern unsigned char NO_Punct;
+extern unsigned char db_special_project;
 ///////////////////////////////////////////////////////////////////////////////////////////////
 #ifdef Ecom
-Edef Ecom Q;
+extern Ecom Q;
 #else
 extern unsigned char Q[];
 #endif

@@ -74,8 +74,8 @@ extern	center_interval GL_cent [LIMIT_HEIGHT];	// center of intervals
 extern  uchar GL_left1 [LIMIT_HEIGHT], // auxiliary left and
 	     GL_right1[LIMIT_HEIGHT];	//    right abris-arrays
 static int16_t inc_periods[LIMIT_HEIGHT];
-int inc_num_EEM ;
-uchar inc_char_EEM;
+static int inc_num_EEM ;
+static uchar inc_char_EEM;
 /////////////////////// Functions prototypes //////////////////////////
 int16_t make_center_line_dif (center_interval center[], int16_t nc,
       uchar left[], uchar right[],

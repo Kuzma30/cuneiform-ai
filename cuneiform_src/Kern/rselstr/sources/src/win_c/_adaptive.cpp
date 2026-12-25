@@ -64,10 +64,18 @@
 #include "exc.h"
 #include "loc.h"
 
-#define CREATE_STATUS
 #include "status.h"
 
+// settings declared in status.h
+unsigned char layout = 0;
+unsigned char language = 3;
+
 #include "newfunc.h"
+
+Bool32 bSearchPicture = FALSE;
+FNRSELSTR_ProgressStart fnProgressStart_rsel = NULL;
+FNRSELSTR_ProgressStep fnProgressStep_rsel = NULL;
+FNRSELSTR_ProgressFinish fnProgressFinish_rsel = NULL;
 
 #include "layout.h"
 

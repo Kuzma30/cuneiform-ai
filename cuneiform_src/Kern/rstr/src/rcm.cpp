@@ -149,9 +149,36 @@ extern void prop_init(void);
 // from PASS3.C
 uchar convert_eng_liga(uchar c);
 
-#define  CREATE_STATUS
 #define  __KERNEL__
 #include "status.h"
+
+// settings declared in status.h
+static unsigned char spell_check = 0;
+static unsigned char matrix = 0;
+unsigned char db_pidx_crit = 1;
+unsigned char fax1x2 = 0;
+unsigned char bcr_layout = 0;
+unsigned char language = 3;
+unsigned char langSer = 0;
+unsigned char langUkr = 0;
+unsigned char langBul = 0;
+unsigned char multy_language = 0;
+unsigned char enable_table_recog = 0;
+static char user_dict_name[256] = "";
+unsigned char cuts_glues_methode = 1;
+unsigned char erection_enable = 2;
+unsigned char cuts_point_methode = 1;
+#ifdef _SR_NO_ED_FILE_
+unsigned char p2_active = 0; // disabled if no ed file option
+#else
+unsigned char p2_active = 2;
+#endif
+static unsigned char mmx = 0;
+unsigned char spec_camera = 0;
+unsigned char no_linpen = 0;
+static unsigned char p2_disable = 0;
+unsigned char NO_Punct = 0;
+unsigned char db_special_project = 0;
 #include "func.h"
 #include "ligas.h"
 #include "alik_rec.h"
@@ -678,9 +705,6 @@ RSTR_FUNC(Bool32) RSTRNewPage(int32_t resolutiony, CPAGE_page myPage )
 		 }
 		 }*/
 	}
-#endif
-#ifdef _USE_DFON_
-	DFon_NewPage(windows_tmp_dir);
 #endif
 	p2_BoldInit(0);
 
@@ -1415,10 +1439,6 @@ RSTR_FUNC(Bool32) RSTRRecognizePostMain(
 
 RSTR_FUNC(void) RSTRDone(void)
 {
-#ifdef _USE_DFON_
-	DFON_Done();
-	FONEndSnap();
-#endif
 	std::vector<uchar>().swap(CellsPageStorage);
 	std::vector<uchar>().swap(KitStorage);
 	std::vector<uchar>().swap(MemoryPoolStorage);

@@ -69,11 +69,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define IS_IN_TABLE 111
 
-Edef Bool32 bSearchPicture                          VAL(FALSE);
+extern Bool32 bSearchPicture;
 
-Edef FNRBLOCK_ProgressStart   fnProgressStart_rblock		VAL(NULL);
-Edef FNRBLOCK_ProgressStep 	fnProgressStep_rblock			VAL(NULL);
-Edef FNRBLOCK_ProgressFinish  fnProgressFinish_rblock		VAL(NULL);
+extern FNRBLOCK_ProgressStart fnProgressStart_rblock;
+extern FNRBLOCK_ProgressStep fnProgressStep_rblock;
+extern FNRBLOCK_ProgressFinish fnProgressFinish_rblock;
 
 void InitDebug(void);
 

@@ -69,11 +69,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define IS_IN_TABLE 111
 
-Edef Bool32 bSearchPicture                          VAL(FALSE);
+extern Bool32 bSearchPicture;
 
-Edef FNRSELSTR_ProgressStart   fnProgressStart_rsel		VAL(NULL);
-Edef FNRSELSTR_ProgressStep 	fnProgressStep_rsel		VAL(NULL);
-Edef FNRSELSTR_ProgressFinish  fnProgressFinish_rsel	VAL(NULL);
+extern FNRSELSTR_ProgressStart fnProgressStart_rsel;
+extern FNRSELSTR_ProgressStep fnProgressStep_rsel;
+extern FNRSELSTR_ProgressFinish fnProgressFinish_rsel;
 
 void PageLayoutStrings(CCOM_handle hCCOM,CPAGE_page hCPAGE);
 void SetReturnCode_rselstr(uint32_t rc);

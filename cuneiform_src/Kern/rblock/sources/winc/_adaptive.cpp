@@ -63,10 +63,21 @@
 #include "ccom.h"
 #include "exc.h"
 
-#define CREATE_STATUS
 #include "status.h"
 
+// settings declared in status.h
+unsigned char layout = 0;
+int image_blth = 0;
+unsigned char cut_page_left = 0;
+unsigned char cut_page_right = 0;
+unsigned char language = 3;
+
 #include "newfunc.h"
+
+Bool32 bSearchPicture = FALSE;
+FNRBLOCK_ProgressStart fnProgressStart_rblock = NULL;
+FNRBLOCK_ProgressStep fnProgressStep_rblock = NULL;
+FNRBLOCK_ProgressFinish fnProgressFinish_rblock = NULL;
 
 extern int16_t nIncline;
 
