@@ -92,6 +92,8 @@ class CTCMemoryHeader : public CTCGlobalHeader
 {
 public:
 	CTCMemoryHeader();
+	CTCMemoryHeader(const CTCMemoryHeader &) = delete;	// owns heap data or files
+	CTCMemoryHeader & operator=(const CTCMemoryHeader &) = delete;
 	CTCMemoryHeader(Handle hMemory, uint32_t wBlockSize);
 	~CTCMemoryHeader();
 	char* GetOwner(void) { return mcOwner; };
@@ -135,6 +137,8 @@ public:
 	Bool32 UnlockFromStorage(void);
 	Bool32 LockToStorage(void);
 	CTCFileHeader();
+	CTCFileHeader(const CTCFileHeader &) = delete;	// owns heap data or files
+	CTCFileHeader & operator=(const CTCFileHeader &) = delete;
 	CTCFileHeader(CTCGlobalFile * pNewFile,
 		          uint32_t Flag =CFIO_FILE_READ|CFIO_FILE_WRITE,
 				  Handle hStorage = NULL);
@@ -213,6 +217,8 @@ private:
 
 public:
 	CTCStorageHeader();
+	CTCStorageHeader(const CTCStorageHeader &) = delete;	// owns heap data or files
+	CTCStorageHeader & operator=(const CTCStorageHeader &) = delete;
 	CTCStorageHeader( CTCGlobalFile * pNewStorage,
 	                  uint32_t Flag = CFIO_FILE_READ|CFIO_FILE_WRITE,
 					  const char* pcNewStorageFolder = NULL );
@@ -249,6 +255,8 @@ private:
 
 public:
 	CTCMemoryList();
+	CTCMemoryList(const CTCMemoryList &) = delete;	// owns heap data or files
+	CTCMemoryList & operator=(const CTCMemoryList &) = delete;
 	~CTCMemoryList();
 
 public:
@@ -280,6 +288,8 @@ private:
 public:
 	Handle FindFile(char* lpFileName);
 	CTCFileList();
+	CTCFileList(const CTCFileList &) = delete;	// owns heap data or files
+	CTCFileList & operator=(const CTCFileList &) = delete;
 	~CTCFileList();
 
 public:
@@ -311,6 +321,8 @@ private:
 public:
 	Handle FindStorage(char* lpName);
 	CTCStorageList();
+	CTCStorageList(const CTCStorageList &) = delete;	// owns heap data or files
+	CTCStorageList & operator=(const CTCStorageList &) = delete;
 	~CTCStorageList();
 
 public:

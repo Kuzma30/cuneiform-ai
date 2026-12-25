@@ -241,7 +241,13 @@ CTCStorageList::CTCStorageList()
 //
 CTCStorageList::~CTCStorageList()
 {
-
+	// close the storages still open (each header owns its file)
+	while ( pFirst()->GetNext() != pLast() )
+	{
+		CTCStorageHeader * Erase = pFirst()->GetNext();
+		pFirst()->SetNext(Erase->GetNext());
+		delete Erase;
+	}
 }
 //////////////////////////////////////////////////////////////////////////////////
 //

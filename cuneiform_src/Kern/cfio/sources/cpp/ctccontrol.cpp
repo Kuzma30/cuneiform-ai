@@ -775,8 +775,11 @@ Handle CTCControl::OpenFileAndAttach(char* lpName, uint32_t Flag,
 Handle CTCControl::AddFileInList(CTCGlobalFile * File, uint32_t Flag,
 		Handle Storage) {
 	Handle ret = FileList.AddItem(File, Flag, Storage);
-	if (!ret)
+	if (!ret) {
+		// not taken by the list (not open, or already there)
+		delete File;
 		SetReturnCode_cfio(IDS_CFIO_ERR_CANT_OPEN_FILE);
+	}
 	return ret;
 }
 //////////////////////////////////////////////////////////////////////////////////
@@ -789,7 +792,10 @@ Bool32 CTCControl::DeleteFileFromList(Handle File, uint32_t Flag,
 //
 Handle CTCControl::AddStorageInList(CTCGlobalFile * lpNewStorageName,
 		uint32_t wNewFlag) {
-	return StorageList.AddItem(lpNewStorageName, wNewFlag);
+	Handle ret = StorageList.AddItem(lpNewStorageName, wNewFlag);
+	if (!ret)
+		delete lpNewStorageName;	// not taken by the list
+	return ret;
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
@@ -1067,7 +1073,9 @@ Handle CTCControl::CompliteStorage(Handle Storage, uint32_t Flag) {
 		// GlobalFile
 		pStorage = new CTCGlobalFile(&StorageName[0], CFIO_GF_CREATE);
 		// Handle
-		ReStorage = StorageList.AddItem(pStorage, StorageFlag);
+		ReStorage = AddStorageInList(pStorage, StorageFlag);
+		if (!ReStorage)
+			return 0;
 		// Header
 		pStorageHeader = StorageList.GetItemHeader(ReStorage);
 	} else {
@@ -1079,8 +1087,7 @@ Handle CTCControl::CompliteStorage(Handle Storage, uint32_t Flag) {
 	// собираем хранилище
 	while (pItemHeader = FileList.GetItemHeader(FileList.GetAttachedFileHeader(
 			Storage, (pItemHeader == NULL ? NULL : pItemHeader->GetNext())))) {
-		if (pItemHeader->CanWrite() && (Flag | CS_FILE_DELETE || Flag
-				| CS_FILE_SAVE)) {
+		if (pItemHeader->CanWrite() && (Flag & (CS_FILE_DELETE | CS_FILE_SAVE))) {
 			pItemHeader->LockToStorage();
 		}
 		//  отписываем файл
@@ -1141,7 +1148,8 @@ uint32_t CTCControl::DecompileStorage(Handle Storage) {
 			ReadedFromStorage += ItemSize;
 			hExtractFile = AddFileInList(pExtractFile, ExtractInfo.siFlag,
 					Storage);
-			FileList.GetItemHeader(hExtractFile)->AttachToStorage(Storage);
+			if (hExtractFile)
+				FileList.GetItemHeader(hExtractFile)->AttachToStorage(Storage);
 		} else {
 			// close file if not successful
 			delete pExtractFile;
@@ -1203,7 +1211,7 @@ Bool32 CTCControl::CloseStorageFile(Handle Storage, uint32_t Flag) {
 	CTCFileHeader * pFileHeader = NULL;
 	char StorageFolder[_MAX_PATH];
 
-	if (Flag & CS_FILE_DELETE) {
+	if (pStorageHeader && (Flag & CS_FILE_DELETE)) {
 		if (CFIO_STRLEN(pStorageHeader->GetStorageFolder()) < _MAX_PATH)
 			CFIO_STRCPY(StorageFolder, pStorageHeader->GetStorageFolder());
 	} else {

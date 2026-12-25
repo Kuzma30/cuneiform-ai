@@ -105,6 +105,8 @@ private:
 
 public:
 	CTCControl();
+	CTCControl(const CTCControl &) = delete;	// owns heap data or files
+	CTCControl & operator=(const CTCControl &) = delete;
 	~CTCControl();
 
 // import functions

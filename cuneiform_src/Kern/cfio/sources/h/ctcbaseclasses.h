@@ -225,6 +225,8 @@ private:
 
 public:
 	CTCGlobalFile();
+	CTCGlobalFile(const CTCGlobalFile &) = delete;	// owns heap data or files
+	CTCGlobalFile & operator=(const CTCGlobalFile &) = delete;
 	CTCGlobalFile(char* Name, uint32_t Flag);
 	~CTCGlobalFile();
 

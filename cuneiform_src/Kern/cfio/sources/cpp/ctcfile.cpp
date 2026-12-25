@@ -152,7 +152,13 @@ CTCFileList::CTCFileList()
 //
 CTCFileList::~CTCFileList()
 {
-
+	// close the files still open (each header owns its file)
+	while ( pFirst()->GetNext() != pLast() )
+	{
+		CTCFileHeader * Erase = pFirst()->GetNext();
+		pFirst()->SetNext(Erase->GetNext());
+		delete Erase;
+	}
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
