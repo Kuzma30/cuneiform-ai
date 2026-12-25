@@ -66,14 +66,6 @@
 Bool32 func_char(puchar p, uint32_t lth);
 Bool32 func_spec(puchar p, uint32_t lth);
 
-FNCFIOReadMemoryFromFile MemFromFile;
-FNCFIOLockMemory Lock;
-FNCFIOUnlockMemory Unlock;
-FNCFIOFreeMemory Free;
-//FNCFIOAllocMemory					Alloc;
-FNCFIOOpenFreeFile Open;
-FNCFIOCloseFreeFile Close;
-FNCFIOWriteToFile Write;
 
 static unsigned char ed_table[] = { sizeof(struct bit_map_ref), /* 0  SS_BITMAP_REF         */
 sizeof(struct text_ref), /* 1  SS_TEXT_REF           */
@@ -154,13 +146,13 @@ void CED_SetRawDataProc(FNRDProc proc) {
 	puchar start, edscan_stop;
 
 	if (readFromFile) {
-		ret = MemFromFile((pchar) file, &PedHandle);
+		ret = CFIO_ReadMemoryFromFile((pchar) file, &PedHandle);
 		if (ret == 0)
 			return 0;
-		start = (puchar) Lock(PedHandle);
+		start = (puchar) CFIO_LockMemory(PedHandle);
 		if (!start) {
-			Unlock(PedHandle);
-			Free(PedHandle);
+			CFIO_UnlockMemory(PedHandle);
+			CFIO_FreeMemory(PedHandle);
 			return 0;
 		}
 	} else {
@@ -242,8 +234,8 @@ void CED_SetRawDataProc(FNRDProc proc) {
 
 	quit: ret = (int) (edscan_stop - start);
 	if (readFromFile) {
-		Unlock(PedHandle);
-		Free(PedHandle);
+		CFIO_UnlockMemory(PedHandle);
+		CFIO_FreeMemory(PedHandle);
 	}
 	return ret;
 }

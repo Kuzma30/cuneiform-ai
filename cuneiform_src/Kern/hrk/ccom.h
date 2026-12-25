@@ -125,7 +125,6 @@ CCOM_FUNC(void) CCOM_Done(void);
 CCOM_FUNC(uint32_t) CCOM_GetReturnCode(void);
 CCOM_FUNC(char*) CCOM_GetReturnString(uint32_t dwError);
 CCOM_FUNC(Bool32) CCOM_SetImportData(enum CCOMFunctionsImp dwType, void * pData);
-CCOM_FUNC(Bool32) CCOM_GetExportData(enum CCOMFunctionsExt dwType, void * pData);
 
 // 1    CCOM_FNNEW          создать новую компоненту
 typedef CCOM_comp * (*FNCCOM_New)(CCOM_handle cont, int32_t upper,

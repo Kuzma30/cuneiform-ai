@@ -217,36 +217,6 @@ RFRMT_FUNC(char *) RFRMT_GetReturnString(uint32_t dwError)
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-RFRMT_FUNC(Bool32) RFRMT_GetExportData(uint32_t dwType, void * pData)
-{
- Bool32 rc = TRUE;
-
- gwLowRC = 0;
-
-#define CASE_FUNCTION(a)	case RFRMT_FN##a:	*(FN##a *)pData = a; break
-#define CASE_DATA(a,b,c)	case a: *(b *)pData = c; break
-
- switch(dwType)
- {
-    CASE_FUNCTION(RFRMT_Formatter);
-	CASE_FUNCTION(RFRMT_SaveRtf);
-	CASE_DATA(RFRMT_Bool32_Bold,Bool32,gbBold);
-	CASE_DATA(RFRMT_Bool32_Italic,Bool32,gbItalic);
-	CASE_DATA(RFRMT_Bool32_Size,Bool32,gbSize);
-	CASE_DATA(RFRMT_Word8_UnRecogSymbol,uchar,UnRecogSymbol);
-
-	default:
-	*(Handle *)pData = NULL;
-	gwLowRC = IDS_ERR_NOTIMPLEMENT;
-	rc = FALSE;
- }
-#undef CASE_DATA
-#undef CASE_FUNCTION
-
-return rc;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
 RFRMT_FUNC(Bool32) RFRMT_SetImportData(uint32_t dwType, const void * pData)
 {
  Bool32 rc = TRUE;

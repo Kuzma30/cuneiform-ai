@@ -99,14 +99,6 @@ void SetReturnCode_ced(uint32_t rc);//set error code
 uint32_t GetReturnCode_ced();
 
 //function, exported from CFIO
-extern	FNCFIOReadMemoryFromFile    MemFromFile;              //19
-extern	FNCFIOLockMemory					Lock;
-extern	FNCFIOUnlockMemory				Unlock;
-extern	FNCFIOFreeMemory					Free;
-//extern	FNCFIOAllocMemory					Alloc;
-extern	FNCFIOOpenFreeFile					Open;
-extern	FNCFIOCloseFreeFile					Close;
-extern	FNCFIOWriteToFile					Write;
 
 #define DEC_FUN(a,b,c) a My##b c;a MyRawData##b c;extern FN##b b
 

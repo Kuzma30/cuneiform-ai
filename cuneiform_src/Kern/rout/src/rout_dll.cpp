@@ -166,35 +166,6 @@ ROUT_FUNC(char *) ROUT_GetReturnString(uint32_t dwError)
 	return szBuffer;
 }
 //********************************************************************
-ROUT_FUNC(Bool32) ROUT_GetExportData(uint32_t dwType, void * pData)
-{
-// Экспорт моих функций
-	Bool32 rc = TRUE;
-
-	gwLowRC_rout = 0;
-
-//#define CASE_FUNCTION(a) case ROUT_FN##a: *(FN##a *)pData = a; break
-
-	switch(dwType)
-	{
-
-	case ROUT_LONG_TableTextOptions:
-		*(long*) pData = gTableTextOptions;
-		break;
-
-	case ROUT_HANDLE_PageHandle:
-		*(Handle*) pData = gPageHandle;
-		break;
-
-	default:
-		gwLowRC_rout = IDS_ERR_NOTIMPLEMENT;
-		rc = FALSE;
-	}
-
-//#undef CASE_FUNCTION
-
-	return rc;
-}
 //********************************************************************
 ROUT_FUNC(Bool32) ROUT_SetImportData(uint32_t dwType, void * pData)
 {

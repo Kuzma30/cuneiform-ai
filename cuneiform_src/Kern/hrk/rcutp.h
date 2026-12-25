@@ -90,7 +90,6 @@ RCUTP_FUNC(Bool32) RCUTP_Init(uint16_t wHeightCode,Handle hStorage);
 RCUTP_FUNC(Bool32) RCUTP_Done();
 RCUTP_FUNC(uint32_t) RCUTP_GetReturnCode();
 RCUTP_FUNC(char *) RCUTP_GetReturnString(uint32_t dwError);
-RCUTP_FUNC(Bool32) RCUTP_GetExportData(uint32_t dwType, void * pData);
 RCUTP_FUNC(Bool32) RCUTP_SetImportData(uint32_t dwType, void * pData);
 
 /////////////////////////////////////////////////////////////

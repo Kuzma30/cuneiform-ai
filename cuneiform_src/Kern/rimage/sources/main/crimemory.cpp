@@ -85,15 +85,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //void SetReturnCode_rimage(uint16_t rc);
 //uint16_t GetReturnCode_rimage();
 /////////////////////////////////////////////////////////////////////////////////////////////////////
-//CFIO Entries
-static void* (*pDAlloc)(uint32_t, uint32_t, puchar, puchar) = NULL;
-static void* (*pAlloc)(uint32_t, uint32_t)                  = NULL;
-static void  (*pFree)(void *)                           = NULL;
-static void* (*pLock)(void *)                           = NULL;
-static void  (*pUnlock)(void *)                         = NULL;
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-#define TAKE_ENTRIE(Name,Pointer,Out)     	if ( !CFIO_GetExportData(Name, (void*)(&Pointer)) ) Out= FALSE;
 Bool32 InitCFIOInterface(Bool32 Status)
 {
 	Bool32 bRet = TRUE;
@@ -102,11 +95,6 @@ Bool32 InitCFIOInterface(Bool32 Status)
 	{
 		CFIO_Init(0, NULL);
 
-		TAKE_ENTRIE(CFIO_FNDAllocMemory, pDAlloc, bRet)
-		TAKE_ENTRIE(CFIO_FNAllocMemory, pAlloc, bRet)
-		TAKE_ENTRIE(CFIO_FNFreeMemory, pFree, bRet)
-		TAKE_ENTRIE(CFIO_FNLockMemory, pLock, bRet)
-		TAKE_ENTRIE(CFIO_FNUnlockMemory, pUnlock, bRet)
 	}
 	else
 	{

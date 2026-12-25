@@ -82,7 +82,6 @@ RSELSTR_FUNC(Bool32) RSELSTR_Init(uint16_t wHeightCode,Handle hStorage);
 RSELSTR_FUNC(Bool32) RSELSTR_Done();
 RSELSTR_FUNC(uint32_t) RSELSTR_GetReturnCode();
 RSELSTR_FUNC(char *) RSELSTR_GetReturnString(uint32_t dwError);
-RSELSTR_FUNC(Bool32) RSELSTR_GetExportData(uint32_t dwType, void * pData);
 RSELSTR_FUNC(Bool32) RSELSTR_SetImportData(uint32_t dwType, void * pData);
 /////////////////////////////////////////////////////////////
 typedef struct struct_CHSTR_Objects

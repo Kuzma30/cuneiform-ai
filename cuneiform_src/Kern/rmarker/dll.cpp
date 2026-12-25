@@ -256,9 +256,6 @@ RMARKER_FUNC(char *) RMARKER_GetReturnString(uint32_t dwError)
 {return NULL;
 }
 
-RMARKER_FUNC(Bool32) RMARKER_GetExportData(uint32_t dwType, void * pData)
-{return FALSE;
-}
 
 uint32_t RMARKER_GetReturnCode(void)
 {

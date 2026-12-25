@@ -333,23 +333,6 @@ RNEG_FUNC(char *) RNEG_GetReturnString(uint32_t dwError)
 	return NULL;
 }
 /*---------------------------------------------------------------------------*/
-RNEG_FUNC(Bool32) RNEG_GetExportData(uint32_t dwType, void * pData)
-{
-
-
-#define CASE_FUNCTION(a)	case RNEG_FN##a:	*(FN##a *)pData = a; break
-
-	switch(dwType)
-	{
-		CASE_FUNCTION(RNEG_RecogNeg);
-		CASE_FUNCTION(RNEG_TestForNegative);
-
-		default:
-			*(Handle *)pData = NULL;
-			return FALSE;
-	}
-	return TRUE;
-}
 
 /*---------------------------------------------------------------------------*/
 RNEG_FUNC(Bool32) RNEG_SetImportData(uint32_t dwType, void *pData)

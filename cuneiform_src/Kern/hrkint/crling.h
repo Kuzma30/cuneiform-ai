@@ -113,7 +113,6 @@ RLING_FUNC(Bool32) RLING_Init(uint16_t wHeightCode,Handle hStorage);
 RLING_FUNC(Bool32) RLING_Done();
 RLING_FUNC(uint32_t) RLING_GetReturnCode();
 RLING_FUNC(char *) RLING_GetReturnString(uint32_t dwError);
-RLING_FUNC(Bool32) RLING_GetExportData(uint32_t dwType, void * pData);
 RLING_FUNC(Bool32) RLING_SetImportData(uint32_t dwType, void * pData);
 #endif
 /////////////////////////////////////////////////////////////////////////////////////////
@@ -122,7 +121,6 @@ RLINGS_FUNC(Bool32) RLINGS_Init(uint16_t wHeightCode,Handle hStorage);
 RLINGS_FUNC(Bool32) RLINGS_Done();
 RLINGS_FUNC(uint32_t) RLINGS_GetReturnCode();
 RLINGS_FUNC(char *) RLINGS_GetReturnString(uint32_t dwError);
-RLINGS_FUNC(Bool32) RLINGS_GetExportData(uint32_t dwType, void * pData);
 RLINGS_FUNC(Bool32) RLINGS_SetImportData(uint32_t dwType, void * pData);
 #endif
 /////////////////////////////////////////////////////////////////////////////////////////

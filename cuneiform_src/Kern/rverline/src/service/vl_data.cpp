@@ -79,9 +79,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*  interface my-my      */
 #include "am_buff.h"
 /*------------own objects-----------------------------------------------------*/
-FNCPAGE_GetBlockFirst GetBlockFirst;
-FNCPAGE_GetBlockNext GetBlockNext;
-FNCPAGE_GetBlockData GetBlockData;
 /*------------extern functions------------------------------------------------*/
 void MyErrorNoMem (const char* str);
 void   SetReturnCode_rverline (uint16_t rc);
@@ -97,25 +94,6 @@ Bool MyGetRaster (Handle hCPage, VL_I_TASK *pTask, uchar **ppData);
 /*----------------------------------------------------------------------------*/
 Bool MyInit_CPage ()
 {
-	Bool ret;
-	ret = CPAGE_GetExportData (CPAGE_FNCPAGE_GetBlockFirst, &GetBlockFirst);
-	if (!ret)
-	{
-		Error_CPage ("[GetExportData][GetBlockFirst]");
-		return FALSE;
-	}
-	ret = CPAGE_GetExportData (CPAGE_FNCPAGE_GetBlockNext, &GetBlockNext);
-	if (!ret)
-	{
-		Error_CPage ("[GetExportData][GetBlockNext]");
-		return FALSE;
-	}
-	ret = CPAGE_GetExportData (CPAGE_FNCPAGE_GetBlockData, &GetBlockData);
-	if (!ret)
-	{
-		Error_CPage ("[GetExportData][GetBlockData]");
-		return FALSE;
-	}
 	return TRUE;
 }
 /*----------------------------------------------------------------------------*/

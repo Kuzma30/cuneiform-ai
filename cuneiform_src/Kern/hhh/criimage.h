@@ -96,7 +96,6 @@ RIMAGE_FUNC(Bool32) RIMAGE_Done();
 RIMAGE_FUNC(Bool32) RIMAGE_Reset();
 RIMAGE_FUNC(uint32_t) RIMAGE_GetReturnCode();
 RIMAGE_FUNC(char *) RIMAGE_GetReturnString(uint32_t dwError);
-RIMAGE_FUNC(Bool32) RIMAGE_GetExportData(uint32_t dwType, void * pData);
 RIMAGE_FUNC(Bool32) RIMAGE_SetImportData(uint32_t dwType, void * pData);
 /////////////////////////////////////////////////////////////
 typedef enum

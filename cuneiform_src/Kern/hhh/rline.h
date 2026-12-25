@@ -78,7 +78,6 @@ RLINE_FUNC(Bool32) RLINE_Init(uint16_t wHeightCode,void * hStorage);
 RLINE_FUNC(Bool32) RLINE_Done();
 RLINE_FUNC(uint32_t) RLINE_GetReturnCode();
 RLINE_FUNC(char *) RLINE_GetReturnString(uint32_t dwError);
-RLINE_FUNC(Bool32) RLINE_GetExportData(uint32_t dwType, void * pData);
 RLINE_FUNC(Bool32) RLINE_SetImportData(uint32_t dwType, void * pData);
 /////////////////////////////////////////////////////////////
 

@@ -157,7 +157,6 @@ typedef struct tagRRecComControl
    RRECCOM_FUNC(char*)  RRECCOM_GetReturnString(uint32_t dwError);
    RRECCOM_FUNC(Bool32) RRECCOM_Init(uint16_t wHeightCode, Handle hStorage);
    RRECCOM_FUNC(Bool32) RRECCOM_Done(void);
-   RRECCOM_FUNC(Bool32) RRECCOM_GetExportData(uint32_t dwType, void * pData);
    RRECCOM_FUNC(Bool32) RRECCOM_SetImportData(uint32_t dwType, const void * pData);
 
 // 1    RRECCOM_FNRECOG   опознать компоненты

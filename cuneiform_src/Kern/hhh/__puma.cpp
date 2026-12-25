@@ -218,14 +218,6 @@ char * LPUMA_GetReturnString(uint32_t dwError)
 return rc;
 }
 //////////////////////////////////////////////////////////////////
-Bool32 LPUMA_GetExportData(uint32_t dwType, void * pData)
-{
-        Bool32 rc = FALSE;
-        if(s_hLib && GetExportData)
-                rc = GetExportData(dwType,pData);
-return rc;
-}
-//////////////////////////////////////////////////////////////////
 Bool32 LPUMA_SetImportData(uint32_t dwType, void * pData)
 {
         Bool32 rc = FALSE;

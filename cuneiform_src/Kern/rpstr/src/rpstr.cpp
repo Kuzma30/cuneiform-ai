@@ -514,47 +514,6 @@ for(i=0;i<=n;i++)
 return TRUE;
 }
 
-RPSTR_FUNC(Bool32) RPSTR_GetExportData(uint32_t dwType, void * pData)
-{
-	Bool32 rc = TRUE;
-  #define RPSTR_VERSION_CODE 1
-    int32_t  vers = RPSTR_VERSION_CODE;
-#define EXPORT(name) *(intptr_t*)(pData)=(intptr_t)name;
-#define EXPORTNUM(name) *(uint32_t*)(pData)=(uint32_t)name;
-  wLowRC = RPSTR_ERR_NO;
-	switch(dwType)
-	{
-//    case    RPSTR_FNCORRECTKEGL: //      post correction kegl
-//        EXPORT(RPSTR_CorrectKegl );
-//        break;
-    case    RPSTR_FNNEWPAGE:    //      init new page
-        EXPORT(RPSTR_NewPage);
-        break;
-    case    RPSTR_FNCORRECTSPELL:    //      init new page
-        EXPORT(RPSTR_CorrectSpell);
-        break;
-    case    RPSTR_FNCORRECTLINESPELL:
-        EXPORT(RPSTR_CorrectLineSpell);
-        break;
-    case    RPSTR_FNCORRECTINCLINE:
-        EXPORT(RPSTR_CorrectIncline);
-        break;
-    case    RPSTR_FNCOLLECTCAPDROP:
-        EXPORT( RPSTR_CollectCapDrops);
-        break;
-    case    RPSTR_FNNORMVERTSTR:
-        EXPORT( RPSTR_NormalizeVertStr);
-        break;
-
-    default:
-        wLowRC = RPSTR_ERR_NOTIMPLEMENT;
-        rc = FALSE;
-        break;
-	}
-#undef EXPORT
-#undef EXPORTNUM
-return rc;
-}
 
 RPSTR_FUNC(Bool32) RPSTR_SetImportData(uint32_t dwType, void * pData)
 {

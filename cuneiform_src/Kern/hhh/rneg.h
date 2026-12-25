@@ -97,7 +97,6 @@ RNEG_FUNC(Bool32) RNEG_Init(uint16_t wHeightCode,Handle parent);
 RNEG_FUNC(Bool32) RNEG_Done();
 RNEG_FUNC(uint32_t) RNEG_GetReturnCode();
 RNEG_FUNC(char *) RNEG_GetReturnString(uint32_t dwError);
-RNEG_FUNC(Bool32) RNEG_GetExportData(uint32_t dwType, void * pData);
 RNEG_FUNC(Bool32) RNEG_SetImportData(uint32_t dwType, void * pData);
 /////////////////////////////////////////////////////////////
 

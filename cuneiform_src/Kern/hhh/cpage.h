@@ -79,7 +79,6 @@ CPAGE_FUNC(Bool32) CPAGE_Init(uint16_t wHeightCode,Handle hStorage);
 CPAGE_FUNC(Bool32) CPAGE_Done();
 CPAGE_FUNC(uint32_t) CPAGE_GetReturnCode();
 CPAGE_FUNC(char *) CPAGE_GetReturnString(uint32_t dwError);
-CPAGE_FUNC(Bool32) CPAGE_GetExportData(uint32_t dwType, void * pData);
 CPAGE_FUNC(Bool32) CPAGE_SetImportData(uint32_t dwType, void * pData);
 /////////////////////////////////////////////////////////////
 

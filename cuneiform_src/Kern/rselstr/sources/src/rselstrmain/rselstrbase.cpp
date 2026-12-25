@@ -317,31 +317,6 @@ return NULL;
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-RSELSTR_FUNC(Bool32) RSELSTR_GetExportData(uint32_t dwType, void * pData)
-{
-	Bool32 rc = TRUE;
-
-#define CASE_FUNCTION(a)	case RSELSTR_FN##a:	*(FN##a *)pData = a; break
-
-	switch(dwType)
-	{
-	CASE_FUNCTION(RSELSTR_ExtractTextStrings);
-	CASE_FUNCTION(RSELSTR_PutObjects);
-	CASE_FUNCTION(RSELSTR_CutStr);
-	CASE_FUNCTION(RSELSTR_RotateRaster);
-	CASE_FUNCTION(RSELSTR_UnRotateRect);
-	CASE_FUNCTION(RSELSTR_CleanStr);
-	CASE_FUNCTION(RSELSTR_TestForVertical);
-	CASE_FUNCTION(RSELSTR_CutCompInTableZones);
-
-	default:
-		*(Handle *)pData = NULL;
-		rc = FALSE;
-	}
-return rc;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
 RSELSTR_FUNC(Bool32) RSELSTR_SetImportData(uint32_t dwType, void * pData)
 {
 	Bool32 rc = TRUE;

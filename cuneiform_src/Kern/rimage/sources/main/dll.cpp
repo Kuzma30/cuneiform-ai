@@ -188,31 +188,6 @@ RIMAGE_FUNC(char *) RIMAGE_GetReturnString(uint32_t dwError)
 #define CASE_FUNCTION(a)	case RIMAGE_FN_##a:	*(FNRIMAGE##a *)pData = RIMAGE_##a; break
 //////////////////////////////////////////////////////////////////////////////////
 //
-RIMAGE_FUNC(Bool32) RIMAGE_GetExportData(uint32_t dwType, void * pData)
-{
-	Bool32 rc = TRUE;
-
-	gwLowRC = 0;
-
-
-	switch(dwType)
-	{
-	CASE_FUNCTION(SetMargins);
-	CASE_FUNCTION(Binarise);
-	CASE_FUNCTION(Rotate);
-	CASE_FUNCTION(Turn);
-	CASE_FUNCTION(Inverse);
-
-	default:
-		*(Handle *)pData = NULL;
-		gwLowRC = IDS_RIMAGE_ERR_NOTIMPLEMENT;
-		rc = FALSE;
-	}
-
-	return rc;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
 RIMAGE_FUNC(Bool32) RIMAGE_SetImportData(uint32_t dwType, void * pData)
 {
 	Bool rc = FALSE;

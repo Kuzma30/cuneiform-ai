@@ -1842,34 +1842,3 @@ RSADD_FUNC(Bool32)  RSADD_SetImportData(uint32_t dwType, void * pData)
 return TRUE;
 }
 
-RSADD_FUNC(Bool32)  RSADD_GetExportData(uint32_t dwType, void * pData)
-{
-	Bool32 rc = TRUE;
-
-#define EXPORT(a) *(uint32_t*)(pData)=          (uint32_t)a;
-  wLowRC = RSADD_ERR_NO;
-	switch(dwType)
-	{
-	case    RSADD_TAKE:				// главная функция слияния двух строк
-        *(FNRSADD_take*)(pData)=			RSADD_take;
-		break;
-    case    RSADD_GETALIASES:		// список родственных символов
-        *(FNRSADD_get_aliases*)(pData)=		RSADD_get_aliases;
-        break;
-    case    RSADD_GETALIASCLASS:    // класс родственных символов
-        *(FNRSADD_get_alias_class*)(pData)=	RSADD_get_alias_class;
-        break;
-	case    RSADD_KILL_DUSTS:		// уничтожить лишние дусты
-        *(FNRSADD_kill_dusts*)(pData)=		RSADD_kill_dusts;
-        break;
-	case    RSADD_SETRSTR:			// приём информации и функций из б-ки RSTR
-        *(FNRSADD_SetRSTR*)(pData)=	RSADD_SetRSTR;
-        break;
-
-    default:
-		wLowRC = RSADD_ERR_NOTIMPLEMENT;
-		rc = FALSE;
-	}
-#undef EXPORT
-return rc;
-}

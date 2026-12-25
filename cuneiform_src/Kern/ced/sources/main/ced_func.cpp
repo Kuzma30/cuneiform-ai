@@ -738,7 +738,7 @@ Bool32	CED_FormattedWrite(char * fileName, CEDPage *page)
 	int fn;
 	int sec;
 	CEDChar *tmpChr;
-	HANDLE hFile=Open(0, (pchar)fileName,OSF_CREATE|OSF_BINARY|OSF_WRITE);
+	HANDLE hFile=CFIO_OpenFreeFile(0, (pchar)fileName,OSF_CREATE|OSF_BINARY|OSF_WRITE);
 	fragm_disk_descr fdd;
 	pageDescr pd; memset(&pd,0,sizeof(pd));  /* no stack garbage in the file */
 
@@ -756,10 +756,10 @@ Bool32	CED_FormattedWrite(char * fileName, CEDPage *page)
 	sdd.resolution=(uint16_t)page->dpi.cx;
 	sdd.incline=page->turn;
 	sdd.version=2000;
-	if (!Write(hFile,(pchar)&sdd,sizeof(sdd))) goto ED_WRITE_END;
+	if (!CFIO_WriteToFile(hFile,(pchar)&sdd,sizeof(sdd))) goto ED_WRITE_END;
 	memset((void*)&fdd,0,sizeof(fdd));
 	fdd.code=SS_FRAGMENT;
-	if (!Write(hFile,(pchar)&fdd,sizeof(fdd))) goto ED_WRITE_END;
+	if (!CFIO_WriteToFile(hFile,(pchar)&fdd,sizeof(fdd))) goto ED_WRITE_END;
 	//Write text description of version
 	if (!WriteExtCode(hFile,EDEXT_VERSION,(void*)"CuneiForm2000 file format",strlen("CuneiForm2000 file format")+1)) goto ED_WRITE_END;
 	//Write table of fonts
@@ -793,9 +793,9 @@ Bool32	CED_FormattedWrite(char * fileName, CEDPage *page)
 		sp.numSnakeCols=sect->numSnakeCols;
 		if (!WriteExtCode(hFile,EDEXT_SECTION,&sp,sizeof(sp),sizeof(sectParams2)+sect->numSnakeCols*8)) goto ED_WRITE_END;
 		for (i=0;i<sect->numSnakeCols;i++)
-			if (!Write(hFile,(pchar)&(sect->colInfo[i].width),4)) goto ED_WRITE_END;
+			if (!CFIO_WriteToFile(hFile,(pchar)&(sect->colInfo[i].width),4)) goto ED_WRITE_END;
 		for (i=0;i<sect->numSnakeCols;i++)
-			if (!Write(hFile,(pchar)&(sect->colInfo[i].space),4)) goto ED_WRITE_END;
+			if (!CFIO_WriteToFile(hFile,(pchar)&(sect->colInfo[i].space),4)) goto ED_WRITE_END;
 		sectParams2	sp2; memset(&sp2,0,sizeof(sp2));  /* no stack garbage in the file */
 		sp2.footerY=sect->footerY;
 		sp2.headerY=sect->headerY;
@@ -804,7 +804,7 @@ Bool32	CED_FormattedWrite(char * fileName, CEDPage *page)
 		sp2.orientation=sect->orientation;
 		sp2.sectionBreak=sect->sectionBreak;
 		sp2.lineBetCol=sect->lineBetCol;
-		if (!Write(hFile,(pchar)&sp2,sizeof(sp2))) goto ED_WRITE_END;
+		if (!CFIO_WriteToFile(hFile,(pchar)&sp2,sizeof(sp2))) goto ED_WRITE_END;
 		if (!WriteRemark(hFile,SSR_FRAG_TYPE,TP_MCOL_BEG)) goto ED_WRITE_END;
 		if (!WriteRemark(hFile,SSR_FRAG_PNUM,MIN(sect->numberOfColumns,1))) goto ED_WRITE_END;
 		//Write headers of paragraphs in rows
@@ -914,7 +914,7 @@ Bool32	CED_FormattedWrite(char * fileName, CEDPage *page)
 		fk.code=SS_FONT_KEGL;
 		font=fk.new_font=tmpChr->fontAttribs;
 		kegl=fk.new_kegl=tmpChr->fontHeight;
-		if (!Write(hFile,(pchar)&fk,sizeof(fk))) goto ED_WRITE_END;
+		if (!CFIO_WriteToFile(hFile,(pchar)&fk,sizeof(fk))) goto ED_WRITE_END;
 		charParams	chp; memset(&chp,0,sizeof(chp));  /* no stack garbage in the file */
 		chp.fontNumber=fontNum=tmpChr->fontNum;
 		chp.foregroundColor=foregroundColor=tmpChr->foregroundColor;
@@ -923,7 +923,7 @@ Bool32	CED_FormattedWrite(char * fileName, CEDPage *page)
 		EdTagLanguage fl; memset(&fl,0,sizeof(fl));  /* no stack garbage in the file */
 		fl.code=SS_LANGUAGE;
 		fl.language=lang=tmpChr->fontLang;
-		if (!Write(hFile,(pchar)&fl,sizeof(fl))) goto ED_WRITE_END;
+		if (!CFIO_WriteToFile(hFile,(pchar)&fl,sizeof(fl))) goto ED_WRITE_END;
 	}
 	else
 		font=kegl=0;
@@ -934,7 +934,7 @@ Bool32	CED_FormattedWrite(char * fileName, CEDPage *page)
 	{
 		do
 		{
-			//Write(hFile,(char*)&lb,sizeof(lb));
+			//CFIO_WriteToFile(hFile,(char*)&lb,sizeof(lb));
 			if (!WriteRemark(hFile,SSR_LINE_FN,line->parentNumber)) goto ED_WRITE_END;
 			if(line->SetCurChar(0))
 			{
@@ -948,14 +948,14 @@ Bool32	CED_FormattedWrite(char * fileName, CEDPage *page)
 					bmr.row=(uint16_t)chr->layout.top;
 					bmr.height=(uint16_t)(chr->layout.bottom-chr->layout.top);
 					bmr.width=uint16_t(chr->layout.right-chr->layout.left);
-					if (!Write(hFile,(pchar)(&bmr),sizeof(bmr))) goto ED_WRITE_END;
+					if (!CFIO_WriteToFile(hFile,(pchar)(&bmr),sizeof(bmr))) goto ED_WRITE_END;
 					if(chr->fontHeight!=kegl||chr->fontAttribs!=font)
 					{
 						font_kegl fk; memset(&fk,0,sizeof(fk));  /* no stack garbage in the file */
 						fk.code=SS_FONT_KEGL;
 						font=fk.new_font=chr->fontAttribs;
 						kegl=fk.new_kegl=chr->fontHeight;
-						if (!Write(hFile,(pchar)&fk,sizeof(fk))) goto ED_WRITE_END;
+						if (!CFIO_WriteToFile(hFile,(pchar)&fk,sizeof(fk))) goto ED_WRITE_END;
 					}
 					if(chr->fontNum!=fontNum||chr->foregroundColor!=foregroundColor||chr->backgroundColor!=backgroundColor)
 					{
@@ -970,18 +970,18 @@ Bool32	CED_FormattedWrite(char * fileName, CEDPage *page)
 						EdTagLanguage fl; memset(&fl,0,sizeof(fl));  /* no stack garbage in the file */
 						fl.code=SS_LANGUAGE;
 						fl.language=lang=chr->fontLang;
-						if (!Write(hFile,(pchar)&fl,sizeof(fl))) goto ED_WRITE_END;
+						if (!CFIO_WriteToFile(hFile,(pchar)&fl,sizeof(fl))) goto ED_WRITE_END;
 					}
 					if (!chr->alternatives.empty())
 					{
-						if (!Write(hFile,(pchar)chr->alternatives.data(),chr->alternatives.size()*sizeof(letterEx))) goto ED_WRITE_END;
+						if (!CFIO_WriteToFile(hFile,(pchar)chr->alternatives.data(),chr->alternatives.size()*sizeof(letterEx))) goto ED_WRITE_END;
 					}
 					else
 					{
 						letterEx l; memset(&l,0,sizeof(l));  /* no stack garbage in the file */
 						l.alternative=' ';
 						l.probability=254;
-						if (!Write(hFile,(pchar)&l,sizeof(letterEx))) goto ED_WRITE_END;
+						if (!CFIO_WriteToFile(hFile,(pchar)&l,sizeof(letterEx))) goto ED_WRITE_END;
 					}
 					chr=line->NextChar(FALSE);
 				}while(chr);
@@ -992,7 +992,7 @@ Bool32	CED_FormattedWrite(char * fileName, CEDPage *page)
 				lb.code=SS_LINE_BEG;
 				lb.base_line=!line->hardBreak;
 				lb.height=line->defChrFontHeight;
-				if (!Write(hFile,(pchar)&lb,sizeof(line_beg))) goto ED_WRITE_END;
+				if (!CFIO_WriteToFile(hFile,(pchar)&lb,sizeof(line_beg))) goto ED_WRITE_END;
 			}
 			line=line->next;//para->NextLine(FALSE);
 		}while(line);
@@ -1005,7 +1005,7 @@ ED_WRITE_END:
 	SetReturnCode_ced(CFIO_GetReturnCode());
 	ret=FALSE;
 FINAL:
-	Close(hFile,CSF_SAVEDISK);
+	CFIO_CloseFreeFile(hFile,CSF_SAVEDISK);
 	return ret;
 }
 
@@ -1032,9 +1032,9 @@ Bool32 WriteFontTable(HANDLE hFile, CEDPage* page)
 			&(fond.fontCharset),&ch);
 		fond.size=strlen(ch)+1+sizeof(fontDiscr);
 		//write info about font
-		if (!Write(hFile,(pchar)&fond,sizeof(fontDiscr))) return FALSE;
+		if (!CFIO_WriteToFile(hFile,(pchar)&fond,sizeof(fontDiscr))) return FALSE;
 		//write font's name
-		if (!Write(hFile,(pchar)ch,strlen(ch)+1)) return FALSE;
+		if (!CFIO_WriteToFile(hFile,(pchar)ch,strlen(ch)+1)) return FALSE;
 	}
 	return TRUE;
 }
@@ -1050,7 +1050,7 @@ Bool32 WriteTiffDescr(HANDLE hFile, CEDPage* page)
 	fond.resolutionY=(uint16_t)page->dpi.cy;
 	fond.unrecogSymbol=page->unrecogChar;
 	if (!WriteExtCode(hFile,EDEXT_TIFF_DESC,&fond,sizeof(fond),page->imageName.size()+1)) return FALSE;
-	if (!Write(hFile,(pchar)page->imageName.c_str(),page->imageName.size()+1)) return FALSE;
+	if (!CFIO_WriteToFile(hFile,(pchar)page->imageName.c_str(),page->imageName.size()+1)) return FALSE;
 	return TRUE;
 }
 
@@ -1080,9 +1080,9 @@ Bool32 WritePictTable(HANDLE hFile, CEDPage* page)
 		picd.type=page->picsTable[q].type;
 		picd.size=page->picsTable[q].len()+sizeof(picd);
 		//write picture info.
-		if (!Write(hFile,(pchar)&picd,sizeof(picd))) return FALSE;
+		if (!CFIO_WriteToFile(hFile,(pchar)&picd,sizeof(picd))) return FALSE;
 		//write picture
-		if (!Write(hFile,(pchar)page->picsTable[q].data.data(),page->picsTable[q].len())) return FALSE;
+		if (!CFIO_WriteToFile(hFile,(pchar)page->picsTable[q].data.data(),page->picsTable[q].len())) return FALSE;
 	}
 	return TRUE;
 }
@@ -1125,7 +1125,7 @@ Bool32 WriteExtCode(HANDLE hFile,int Ecode, void* object, int lenOfObj, int extr
 		ext.code=SS_EXTENTION;
 		ext.Ecode=Ecode;
 		ext.length=lenOfObj+extraLen+sizeof(ext);
-		if (!Write(hFile,(pchar)&ext,sizeof(ext))) return FALSE;
+		if (!CFIO_WriteToFile(hFile,(pchar)&ext,sizeof(ext))) return FALSE;
 	}
 	else
 	{
@@ -1133,10 +1133,10 @@ Bool32 WriteExtCode(HANDLE hFile,int Ecode, void* object, int lenOfObj, int extr
 		ext.code=SS_EXTENTION;
 		ext.Ecode=Ecode;
 		ext.length=lenOfObj+extraLen+sizeof(ext);
-		if (!Write(hFile,(pchar)&ext,sizeof(ext))) return FALSE;
+		if (!CFIO_WriteToFile(hFile,(pchar)&ext,sizeof(ext))) return FALSE;
 	}
 		if (lenOfObj)
-			if (!Write(hFile,(pchar)object,lenOfObj)) return FALSE;
+			if (!CFIO_WriteToFile(hFile,(pchar)object,lenOfObj)) return FALSE;
 	return TRUE;
 }
 
@@ -1146,7 +1146,7 @@ Bool32 WriteRemark(HANDLE hFile,int type, int object)
 	tr.code=SS_REMARK;
 	tr.type=type;
 	tr.object=object;
-	if (!Write(hFile,(pchar)&tr,sizeof(tr))) return FALSE;
+	if (!CFIO_WriteToFile(hFile,(pchar)&tr,sizeof(tr))) return FALSE;
 	return TRUE;
 }
 
@@ -1159,14 +1159,14 @@ uint32_t CED_IsEdFile (char * file,Bool32 readFromFile, uint32_t bufLen)
 
 	if (readFromFile)
 	{
-		len=MemFromFile((pchar)file,&PedHandle);
+		len=CFIO_ReadMemoryFromFile((pchar)file,&PedHandle);
 		if (len==0)
 			return 0;
-		start = (puchar)Lock(PedHandle);
+		start = (puchar)CFIO_LockMemory(PedHandle);
 		if ( !start )
 		{
-			Unlock(PedHandle);
-			Free(PedHandle);
+			CFIO_UnlockMemory(PedHandle);
+			CFIO_FreeMemory(PedHandle);
 			return 0;
 		}
 	}
@@ -1201,8 +1201,8 @@ uint32_t CED_IsEdFile (char * file,Bool32 readFromFile, uint32_t bufLen)
 END:
 	if (readFromFile)
 	{
-		Unlock(PedHandle);
-		Free(PedHandle);
+		CFIO_UnlockMemory(PedHandle);
+		CFIO_FreeMemory(PedHandle);
 	}
 	return ret;
 }

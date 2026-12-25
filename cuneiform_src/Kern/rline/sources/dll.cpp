@@ -171,42 +171,6 @@ RLINE_FUNC(char *) RLINE_GetReturnString(uint32_t dwError)
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-RLINE_FUNC(Bool32) RLINE_GetExportData(uint32_t dwType, void * pData)
-{
-	Bool32 rc = TRUE;
-
-	gwLowRC = 0;
-
-#define CASE_FUNCTION(a)	case RLINE_FN##a:	*(FN##a *)pData = a; break
-#define CASE_DATA(a,b,c)	case a: *(b *)pData = c; break
-
-	switch(dwType)
-	{
-	CASE_FUNCTION(RLINE_SearchLines);
-	CASE_FUNCTION(RLINE_DeleteLines);
-	CASE_FUNCTION(RLINE_LinesPass1);
-	CASE_FUNCTION(RLINE_LinesPass2);
-	CASE_FUNCTION(RLINE_LinesPass3);
-	CASE_DATA(RLINE_Bool32_NOFILLGAP3,Bool32,gbNOFILLGAP3);
-	CASE_DATA(RLINE_Bool32_NOHBORDER,Bool32,gbNOHBORDER);
-	CASE_DATA(RLINE_Bool32_NOVBORDER,Bool32,gbNOVBORDER);
-	/* reserv
-	CASE_FUNCTION();
-	CASE_FUNCTION();
-	CASE_FUNCTION();
-	*/
-	 default:
-		*(char **)pData = NULL;
-		gwLowRC = IDS_ERR_NOTIMPLEMENT;
-		rc = FALSE;
-	}
-
-#undef CASE_DATA
-#undef CASE_FUNCTION
-return rc;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
 RLINE_FUNC(Bool32) RLINE_SetImportData(uint32_t dwType, void * pData)
 {
 	Bool32 rc = TRUE;

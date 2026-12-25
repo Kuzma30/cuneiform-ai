@@ -134,34 +134,6 @@ RPIC_FUNC(char *) RPIC_GetReturnString(uint32_t dwError)
 	return szBuffer;
 }
 //////////////////////////////////////////////////////////////////////////////////
-RPIC_FUNC(Bool32) RPIC_GetExportData(uint32_t dwType, void * pData)
-{
-	Bool32 rc = TRUE;
-
-	gwLowRC = 0;
-
-#define CASE_FUNCTION(a)	case RPIC_FN##a:	*(FN##a *)pData = a; break
-#define CASE_DATA(a,b,c)	case a: *(b *)pData = c; break
-
-	switch(dwType)
-	{
-	CASE_FUNCTION(RPIC_SearchPictures);
-	/* reserv
-	CASE_FUNCTION();
-	CASE_FUNCTION();
-	CASE_FUNCTION();
-	*/
-	 default:
-		*(char **)pData = NULL;
-		gwLowRC = IDS_ERR_NOTIMPLEMENT;
-		rc = FALSE;
-	}
-
-#undef CASE_DATA
-#undef CASE_FUNCTION
-return rc;
-}
-//////////////////////////////////////////////////////////////////////////////////
 RPIC_FUNC(Bool32) RPIC_SetImportData(uint32_t dwType, void * pData)
 {
 	Bool32 rc = TRUE;

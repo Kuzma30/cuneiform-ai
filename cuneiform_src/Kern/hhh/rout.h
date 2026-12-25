@@ -145,7 +145,6 @@ ROUT_FUNC(Bool32) ROUT_Init(uint16_t wHeightCode,Handle hStorage);
 ROUT_FUNC(Bool32) ROUT_Done();
 ROUT_FUNC(uint32_t) ROUT_GetReturnCode();
 ROUT_FUNC(char *) ROUT_GetReturnString(uint32_t dwError);
-ROUT_FUNC(Bool32) ROUT_GetExportData(uint32_t dwType, void * pData);
 ROUT_FUNC(Bool32) ROUT_SetImportData(uint32_t dwType, void * pData);
 //*****************************************************************
 // Экспорт

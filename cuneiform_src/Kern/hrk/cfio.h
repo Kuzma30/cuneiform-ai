@@ -80,7 +80,6 @@ CFIO_FUNC(Bool32) CFIO_Init(uint16_t wHeightCode,Handle hStorage);
 CFIO_FUNC(Bool32) CFIO_Done();
 CFIO_FUNC(uint32_t) CFIO_GetReturnCode();
 CFIO_FUNC(char *) CFIO_GetReturnString(uint32_t dwError);
-CFIO_FUNC(Bool32) CFIO_GetExportData(uint32_t dwType, void * pData);
 CFIO_FUNC(Bool32) CFIO_SetImportData(uint32_t dwType, void * pData);
 ///////////////////////////////////////////////////////////////////////////////////////////////
 enum Parameters {

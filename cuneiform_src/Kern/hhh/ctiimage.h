@@ -211,7 +211,6 @@ CIMAGE_FUNC(Bool32) CIMAGE_Init(uint16_t wHeightCode,Handle hStorage);
 CIMAGE_FUNC(Bool32) CIMAGE_Done();
 CIMAGE_FUNC(uint32_t) CIMAGE_GetReturnCode();
 CIMAGE_FUNC(char *) CIMAGE_GetReturnString(uint32_t dwError);
-CIMAGE_FUNC(Bool32) CIMAGE_GetExportData(uint32_t dwType, void * pData);
 CIMAGE_FUNC(Bool32) CIMAGE_SetImportData(uint32_t dwType, void * pData);
 /////////////////////////////////////////////////////////////
 

@@ -130,33 +130,6 @@ RCUTP_FUNC(char *) RCUTP_GetReturnString(uint32_t dwError)
 	return szBuffer;
 }
 
-//////////////////////////////////////////////////////////////////////////////////
-//
-RCUTP_FUNC(Bool32) RCUTP_GetExportData(uint32_t dwType, void * pData)
-{
-	Bool32 rc = TRUE;
-
-	gwLowRC = 0;
-
-#define CASE_FUNCTION(a)	case RCUTP_FN##a:	*(FN##a *)pData = a; break
-#define CASE_DATA(a,b,c)	case a: *(b *)pData = c; break
-
-	switch(dwType)
- {
-		CASE_FUNCTION(RCUTP_CutPoints);
-		CASE_FUNCTION(RCUTP_SetBL_for_CutPoints);
-
-  default:
-        		*(Handle *)pData = NULL;
-		        gwLowRC = IDS_ERR_NOTIMPLEMENT;
-		        rc = FALSE;
-	}
-
-#undef CASE_DATA
-#undef CASE_FUNCTION
-
-return rc;
-}
 
 //////////////////////////////////////////////////////////////////////////////////
 //

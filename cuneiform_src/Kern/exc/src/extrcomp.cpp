@@ -229,7 +229,6 @@ static uint16_t            wLowRC =                            REXC_ERR_NO;;
 EXC_FUNC(Bool32)  ExtrcompInit( void )
 {
 FNCCOM_MakeLP      MLP=(FNCCOM_MakeLP)REXCMakeLP;
-int32_t                ccom_vers, vers=REXC_VERSION_CODE;
 
 if( Q.boxstart )
     {
@@ -239,16 +238,6 @@ if( Q.boxstart )
 if( !CCOM_SetImportData(CCOM_FNIMP_MAKELP,(void*)MLP) )
     {
     wLowRC = REXC_ERR_NOIMPORT;
-    return FALSE;
-    }
-if( !CCOM_GetExportData(CCOM_FNVERSION,(void*)&ccom_vers) )
-    {
-    wLowRC = REXC_ERR_NOEXPORT;
-    return FALSE;
-    }
-if( ccom_vers!=vers )
-    {
-    wLowRC = REXC_ERR_DIFVERSIONS;
     return FALSE;
     }
 return extrcomp_setup_memory();
@@ -1173,53 +1162,6 @@ else
 return TRUE;
 }
 
-EXC_FUNC(Bool32) REXC_GetExportData(uint32_t dwType, void * pData)
-{
-#define CASE_DATA(a,b,c)        case a: *(b *)pData = c; break
-        Bool32 rc = TRUE;
-
-  wLowRC = REXC_ERR_NO;
-        switch(dwType)
-        {
-        CASE_DATA(REXC_Word8_Matrix                     ,uchar,matrix);
-        CASE_DATA(REXC_Word8_Fax1x2                     ,uchar,fax1x2);
-        CASE_DATA(REXC_Word16_ActualResolution  ,uint16_t,actual_resolution);
-        case REXC_FNEXTRACOMP :
-            *(intptr_t*)pData =          (intptr_t)REXCExtracomp;
-            break;
-        case REXC_FNEXTRA :
-            *(intptr_t*)pData =          (intptr_t)REXCExtra;
-            break;
-        case REXC_FNEXTRADIB:
-            *(intptr_t*)pData =          (intptr_t)REXCExtraDIB;
-            break;
-
-        case    REXC_FNGETCONTAINER:
-            *(intptr_t*)pData =          (intptr_t)REXCGetContainer;
-            break;
-
-        case    REXC_FNGETLENEREP:
-            *(intptr_t*)pData =          (intptr_t)REXCMakeLP;
-            break;
-        case    REXC_FNVERSION:
-            *(intptr_t*)pData =          (intptr_t)REXC_VERSION_CODE;
-            break;
-        case    REXC_FNMN2CCOM:
-            *(intptr_t*)pData =          (intptr_t)REXC_MN2CCOM;
-            break;
-        case    REXC_FNGETINVERTION:
-            *(intptr_t*)pData =          (intptr_t)REXC_GetInvertion;
-            break;
-        case    REXC_FNEXTRACOMP3CB:    // 3 коллбэка
-            *(intptr_t*)pData =          (intptr_t)REXCExtracomp3CB;
-            break;
-        default:
-                wLowRC = REXC_ERR_NOTIMPLEMENT;
-                rc = FALSE;
-        }
-#undef CASE_DATA
-return rc;
-}
 
 EXC_FUNC(Bool32) REXC_SetImportData(uint32_t dwType, void * pData)
 {

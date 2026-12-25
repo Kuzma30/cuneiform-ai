@@ -289,34 +289,6 @@ RVERLINE_FUNC(char *) RVERLINE_GetReturnString(uint32_t dwError)
 	return szBuffer;
 }
 /*----------------------------------------------------------------------------*/
-RVERLINE_FUNC(Bool32) RVERLINE_GetExportData(uint32_t dwType, void * pData)
-{
-	uchar err8;
-	if (gwHeightRC_rver==0)
-	{
-		err8 = (uchar)ER_ROUGH_CALL_REFUSED;
-		gwLowRC_rver = (uint16_t)(err8<<8);
-		err8 = (uchar)ER_DETAIL_WAS_NOT_INIT;
-		gwLowRC_rver |= (uint16_t)err8;
-		return FALSE;
-	}
-	gwLowRC_rver = ER_ROUGH_NONE;
-
-#define CASE_FUNCTION(a)	case RVERLINE_FN##a:	*(FN##a *)pData = a; break
-
-	switch(dwType)
-	{
-		CASE_FUNCTION(RVERLINE_MarkLines);
-		default:
-			*(Handle *)pData = NULL;
-			err8 = (uchar)ER_ROUGH_CALL_REFUSED;
-			gwLowRC_rver = (uint16_t)(err8<<8);
-			err8 = (uchar)ER_DETAIL_NOT_MADE_SUCH_DATA;
-			gwLowRC_rver |= (uint16_t)err8;
-			return FALSE;
-	}
-	return TRUE;
-}
 /*----------------------------------------------------------------------------*/
 void SetReturnCode_rverline(uint16_t rc)
 {
