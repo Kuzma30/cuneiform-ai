@@ -60,7 +60,7 @@
 #ifndef SFONT_H
 #define SFONT_H
 
-#define int16_t signed short int
+#include <cstdint>
 #define WR_MAX_HEIGHT   64
 #define WR_MAX_WIDTH    128
 #define WR_SMALL_LET    8

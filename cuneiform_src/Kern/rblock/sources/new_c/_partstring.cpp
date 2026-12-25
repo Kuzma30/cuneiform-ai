@@ -153,7 +153,7 @@ return rc;
 void file_string(STRING * s)
 {
 	CSTR_line lin_in;
-	Rect16 r = {s->xLeft,s->yTop,s->xRight,s->yBottom};
+	Rect16 r = {(int16_t)(s->xLeft),(int16_t)(s->yTop),(int16_t)(s->xRight),(int16_t)(s->yBottom)};
     Rect32  left, right ;
     Bool32  filtr=FALSE;
 

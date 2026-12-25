@@ -623,12 +623,14 @@ for(eng=all=rus=leo_alpha_type=i=0;i<256;i++)
 	}
 leo_current_alpha_ndx=leo_register_alphabet((char*)(alphabet));
 prn_roma_regim = (
-        !ansi_letters[(uchar)'А'] &&
+        // cp1251 codes of the Cyrillic letters; the UTF-8 literals that
+        // stood here were multichar constants indexing 0x90..0xA1
+        !ansi_letters[0xC0] &&	// А
         ansi_letters['I'] &&
-        ansi_letters[(uchar)'Б'] &&
-        ansi_letters[(uchar)'С'] &&
-        ansi_letters[(uchar)'Д'] &&
-        ansi_letters[(uchar)'Е'] &&
+        ansi_letters[0xC1] &&	// Б
+        ansi_letters[0xD1] &&	// С
+        ansi_letters[0xC4] &&	// Д
+        ansi_letters[0xC5] &&	// Е
         ansi_letters['1']);
 
 if( leo_alpha_type&ALPH_R_E )

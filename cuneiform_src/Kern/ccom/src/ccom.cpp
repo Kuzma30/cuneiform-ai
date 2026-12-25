@@ -1276,7 +1276,7 @@ return TRUE;
 CCOM_FUNC(Bool32) CCOM_LargeNewInterval(CCOM_comp   *comp,int16_t e,int16_t l)
 {
 uchar   *p=(uchar*)comp->user_block;
-CCOM_interval16 inter={l,e};
+CCOM_interval16 inter={(uint16_t)(l),(uint16_t)(e)};
 memcpy( p,   (uchar*)&inter, 4 );
 p+=4;
 comp->user_block=(CCOM_USER_BLOCK   *)p; // +=4 bytes = 2 word16

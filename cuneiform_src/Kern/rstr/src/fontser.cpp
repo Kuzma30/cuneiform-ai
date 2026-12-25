@@ -262,7 +262,7 @@ static cell *serif_word(cell *c)
     {
       cell *last=end->prev;
       Rect16 box;
-      Point16 pa={beg->col,my_bases.b1-1},pb={last->col+last->w,my_bases.b4+1};
+      Point16 pa={(int16_t)(beg->col),(int16_t)(my_bases.b1-1)},pb={(int16_t)(last->col+last->w),(int16_t)(my_bases.b4+1)};
       ideal2rc(&pa);   ideal2rc(&pb);
       box.left=pa.x;  box.top=pa.y;
       box.right=pb.x; box.bottom=pb.y;
@@ -620,7 +620,7 @@ static int32_t downserif(c_comp *env, uchar shape, int16_t H, STICK *st)
       if (rv != 0)
         if( !LDPUMA_SkipEx(hSnapSerifTrace,FALSE,TRUE,1))
         {
-          Point16 pa={env->left+st->x,env->upper+env->h-st->y},pb={pa.x+st->incl*H/4/INCL_FAC,pa.y-H/4};
+          Point16 pa={(int16_t)(env->left+st->x),(int16_t)(env->upper+env->h-st->y)},pb={(int16_t)(pa.x+st->incl*H/4/INCL_FAC),(int16_t)(pa.y-H/4)};
           LDPUMA_DrawLine(NULL,&pa,&pb,0/*nIncline*/,(rv>0) ? wRGB(255,0,0) : wRGB(0,255,0),1,1);
         }
       return rv;
@@ -741,8 +741,8 @@ static int32_t upserif(c_comp *env, uchar shape, int16_t H, STICK *st)
       if (rv != 0)
         if( !LDPUMA_SkipEx(hSnapSerifTrace,FALSE,TRUE,1))
         {
-          Point16 pa={env->left+st->x+st->incl*st->l/INCL_FAC,env->upper+env->h-st->y-st->l};
-          Point16 pb={pa.x-st->incl*H/4/INCL_FAC,pa.y+H/4};
+          Point16 pa={(int16_t)(env->left+st->x+st->incl*st->l/INCL_FAC),(int16_t)(env->upper+env->h-st->y-st->l)};
+          Point16 pb={(int16_t)(pa.x-st->incl*H/4/INCL_FAC),(int16_t)(pa.y+H/4)};
           LDPUMA_DrawLine(NULL,&pa,&pb,0/*nIncline*/,(rv>0) ? wRGB(255,0,0) : wRGB(0,255,0),1,1);
         }
       return rv;
@@ -770,7 +770,7 @@ static void ideal2rc(Point16 *p)
 static void bound_cell(cell *c, uint32_t color)
 {
   Rect16 box;
-  Point16 pa={c->col,c->row},pb={c->col+c->w-1,c->row+c->h-1};
+  Point16 pa={(int16_t)(c->col),(int16_t)(c->row)},pb={(int16_t)(c->col+c->w-1),(int16_t)(c->row+c->h-1)};
   ideal2rc(&pa);   ideal2rc(&pb);
   box.left=pa.x;  box.top=pa.y;
   box.right=pb.x; box.bottom=pb.y;

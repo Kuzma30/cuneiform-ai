@@ -777,7 +777,7 @@ PUMA_FUNC(Bool32) PUMA_XSetTemplate(Rect32 rect)
 
     if(CIMAGE_GetImageInfo((puchar)PUMA_IMAGE_USER,&info))
     {
-        CIMAGE_Rect full = {0,0,info.biWidth,info.biHeight};
+        CIMAGE_Rect full = {0,0,(uint32_t)(info.biWidth),(uint32_t)(info.biHeight)};
         PAGEINFO           PInfo = {0};
 
         GetPageInfo(hCPAGE,&PInfo);
@@ -809,14 +809,14 @@ PUMA_FUNC(Bool32) PUMA_XSetTemplate(Rect32 rect)
                (rect.bottom - rect.top)<=info.biHeight)
 
             {
-                CIMAGE_Rect r = {rect.left,rect.top,rect.right-rect.left,rect.bottom-rect.top};
+                CIMAGE_Rect r = {rect.left,rect.top,(uint32_t)(rect.right-rect.left),(uint32_t)(rect.bottom-rect.top)};
                 rc = CIMAGE_RemoveReadCloseRects((puchar)PUMA_IMAGE_USER,1, &r);
                 PInfo.X = rect.left;
                 PInfo.Y = rect.top;
             }
             else
             {
-                CIMAGE_Rect r = {0,0,info.biWidth-1,info.biHeight-1};
+                CIMAGE_Rect r = {0,0,(uint32_t)(info.biWidth-1),(uint32_t)(info.biHeight-1)};
                 rc = CIMAGE_RemoveReadCloseRects((puchar)PUMA_IMAGE_USER,1, &r);
                 PInfo.X = 0;
                 PInfo.Y = 0;

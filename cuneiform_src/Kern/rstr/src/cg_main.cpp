@@ -2751,7 +2751,7 @@ int16_t recogij(cell *C, cell **org_cells, int16_t N, uchar cut_fl,
         if ( bottom.a>my_bases.bm && bottom.b<my_bases.b3+3 )
           goto ret;
         break;
-      case 'ç':
+      case 0xE7:	// c cedilla, cp1252 (as '\xe7' it never matched an uchar)
 		if (is_russian_turkish_conflict(vers->vers[0].let)) // 21.05.2002 E.P.
 			break;
 

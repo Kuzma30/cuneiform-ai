@@ -130,7 +130,7 @@ int16_t  isKlasterFull( int16_t typl )
    return  0;
 }/*isWideLetter*/
 
-static void store_many(uint16_t ibcos, char let, char ff, int16_t typl)
+static void store_many(uint16_t ibcos, uchar let, char ff, int16_t typl)
 {
      if(language==PUMA_LANG_RUSSIAN) return;
   switch (let)
@@ -220,7 +220,7 @@ static void store_new_bests(uint16_t ibcos, char pl, char ff,char n_rsn)
 
 static char rbfo, rbfc, rbfv, rbfw, rbfx, rbfs, rbfp, rbfz, rbil;
 
-static int16_t letagain(char curleta,int16_t fl)
+static int16_t letagain(uchar curleta,int16_t fl)
 {
    int16_t fl1, fl2, fl4;
    fl1 = fl;

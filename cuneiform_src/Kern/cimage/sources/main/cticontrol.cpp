@@ -1554,7 +1554,7 @@ Bool32 CTIControl::ApplayMaskToDIB(PCTDIB pDIB, PCTIMask pMask, uint32_t wAtX, u
 	wXe = (wXb = wAtX) + pDIB->GetLineWidth();
 	wYe = (wYb = wAtY) + pDIB->GetLinesNumber();
 
-	CIMAGE_Rect cRectAllDIB = {wXb, wYb, wXe - wXb, wYe - wYb};
+	CIMAGE_Rect cRectAllDIB = {(int32_t)(wXb), (int32_t)(wYb), (uint32_t)(wXe - wXb), (uint32_t)(wYe - wYb)};
 
 	if ( !pMask->IsRectOnMask( &cRectAllDIB ) )
 		return FALSE;

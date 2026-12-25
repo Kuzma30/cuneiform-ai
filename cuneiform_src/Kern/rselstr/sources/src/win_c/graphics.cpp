@@ -109,7 +109,7 @@ void _setcolor (int color)
 
 void _rectangle (int t,int left,int top,int right,int bottom)
 {
-	Rect16 rect = {left,top,right,bottom};
+	Rect16 rect = {(int16_t)(left),(int16_t)(top),(int16_t)(right),(int16_t)(bottom)};
 	switch(t)
 	{
 	case _GFILLINTERIOR:
@@ -134,7 +134,7 @@ void _moveto (int x,int y)
 
 void _lineto (int x,int y)
 {
-	Point16 end = {x,y};
+	Point16 end = {(int16_t)(x),(int16_t)(y)};
 	LDPUMA_DrawLine(NULL,&sBeg,&end,0,swColor,-16,PUMA_MODULE_RBLOCK);
 	sBeg = end;
 }
@@ -207,7 +207,7 @@ void _setcharsize (int n1, int n2) {}
 
 void _grtext (int x, int y, const char * text)
 {
-	Point16 p = {x,y};
+	Point16 p = {(int16_t)(x),(int16_t)(y)};
 	LDPUMA_DrawString(NULL,&p,text,swAlign,swColor,120/*12*/,PUMA_MODULE_RBLOCK);
 }
 

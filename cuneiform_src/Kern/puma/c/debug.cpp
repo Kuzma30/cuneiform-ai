@@ -70,7 +70,7 @@ void InitDebug()
 LDPUMA_RegistryHelp(hDebugRoot,
 "<Ответственный: П.Хлебутин> В переменных этой вершины \
 можно посмотреть и изменить текущие значения параметров распознавания и отладки. "
-                ,NULL);
+                ,FALSE);
         LDPUMA_RegVariable(NULL,"Язык распознавания.",&gnLanguage,"unsigned");
         LDPUMA_RegVariable(NULL,"Одна колонка.",&gbOneColumn,"unsigned");
         LDPUMA_RegVariable(NULL,"Словарный контроль.",&gbSpeller,"unsigned");
@@ -300,7 +300,7 @@ REGSVR32 Layout.ocx"
                 ,FALSE);*/
         LDPUMA_RegistryHelp(hDebugBinarize,
                 "<Ответственный: А.Коноплёв> Этап бинаризации цветных и серых изображений \"по Кронроду\". \
-При успешной цветновой обработке исходное изображение записывается в окно "NAME_IMAGE_INPUT" \
+При успешной цветновой обработке исходное изображение записывается в окно " NAME_IMAGE_INPUT " \
 Бинаризованное - в окно Main."
                 ,FALSE);
 		//автотемплейт

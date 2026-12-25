@@ -159,10 +159,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
          #define FUN_EXPO__ __attribute__ ((visibility("default")))
          #define __FUN_EXPO
          #ifndef PASCAL
-            #define PASCAL __attribute__ ((stdcall))
+            #if defined(__i386__)
+               #define PASCAL __attribute__ ((stdcall))
+            #else  /* calling-convention attributes are ignored on 64-bit */
+               #define PASCAL
+            #endif
          #endif
          #ifndef CDECL
-            #define CDECL __attribute__ ((cdecl))
+            #if defined(__i386__)
+               #define CDECL __attribute__ ((cdecl))
+            #else
+               #define CDECL
+            #endif
          #endif
     #else /* unknown compiler ******************************************/
 	     #define CLA_IMPO

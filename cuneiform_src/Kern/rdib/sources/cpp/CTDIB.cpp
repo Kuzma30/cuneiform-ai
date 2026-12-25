@@ -538,7 +538,7 @@ Bool32 CTDIB::GetDIBHandle(Handle* phDIB) {
 }
 
 Bool32 CTDIB::GetDIBPtr(pvoid* ppDIB) {
-	CTDIB_IFNODIB(NULL);
+	CTDIB_IFNODIB(FALSE);
 
 	*ppDIB = pDIB;
 	return TRUE;
@@ -636,8 +636,7 @@ uint32_t CTDIB::GetPixelShiftInByte(uint32_t dwX) {
 }
 
 Bool32 CTDIB::IsExternalsSets() {
-	return (pExternalAlloc && pExternalFree && pExternalLock && pExternalUnlock)
-			!= NULL;
+	return pExternalAlloc && pExternalFree && pExternalLock && pExternalUnlock;
 }
 
 Bool32 CTDIB::GetRGBQuad(uint32_t wQuad, PCTDIBRGBQUAD pQuad) {

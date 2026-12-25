@@ -100,7 +100,7 @@ Bool32 InitCFIOInterface(Bool32 Status)
 
 	if ( Status == TRUE )
 	{
-		CFIO_Init(NULL, NULL);
+		CFIO_Init(0, NULL);
 
 		TAKE_ENTRIE(CFIO_FNDAllocMemory, pDAlloc, bRet)
 		TAKE_ENTRIE(CFIO_FNAllocMemory, pAlloc, bRet)

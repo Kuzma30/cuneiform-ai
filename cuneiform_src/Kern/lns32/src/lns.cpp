@@ -162,8 +162,8 @@ LNS_FUNC( Bool16 )          LnsGetCount(  int32_t   min_h_len,
 #include "lns_skew1024.h"
 static Bool32  __HasCorners( LineInfo& li, LinesTotalInfo* plti, Bool32 is_hor )
 {
-   Rect16 rcA = { li.A.x-8, li.A.y-8, li.A.x+8, li.A.y+8 };
-   Rect16 rcB = { li.B.x-8, li.B.y-8, li.B.x+8, li.B.y+8 };
+   Rect16 rcA = { (int16_t)(li.A.x-8), (int16_t)(li.A.y-8), (int16_t)(li.A.x+8), (int16_t)(li.A.y+8) };
+   Rect16 rcB = { (int16_t)(li.B.x-8), (int16_t)(li.B.y-8), (int16_t)(li.B.x+8), (int16_t)(li.B.y+8) };
    LnsInfoArray & ar = is_hor ? plti->Ver : plti->Hor;
    for (int i=0; i<ar.Cnt; i++)
    {
