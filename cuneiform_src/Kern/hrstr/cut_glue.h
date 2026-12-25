@@ -115,14 +115,18 @@ typedef struct raster_struct raster;
  extern uchar letters_right_to_bad[];
  extern uchar prob_right_to_bad[];
 
- extern B_LINES my_bases; //базовые линии
- extern int16_t minw;         //минимальная ширина буквы
- extern int16_t minp;         //минимальная ширина точки
- extern int16_t sym_width;    //средняя ширина символа
-
- extern char snap_text[],*snap;
-
- extern uchar trs2;             // >trs2 - буква хорошая во всех отношениях
+ // State of the cutting and gluing of the current word (cg_main.cpp).
+ struct CutGlueState
+ {
+   B_LINES my_bases;       //базовые линии
+   int16_t minw;           //минимальная ширина буквы
+   int16_t minp;           //минимальная ширина точки
+   int16_t sym_width;      //средняя ширина символа
+   char snap_text[80];
+   char *snap = snap_text;
+   uchar trs2;             // >trs2 - буква хорошая во всех отношениях
+ };
+ extern CutGlueState cgs;
 
 //---------------------  macros  --------------------------------------
 

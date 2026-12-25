@@ -242,19 +242,14 @@ typedef struct grup_struct grup;
  static uchar unify_width[] =   //символы "стандартной" ширины
   {"023456789абвгезиклнопрстуфхцчъьэяАБВГЕЗИКЛНОПРСТУФХЦЧЪЬЭЯЁёў°¤"};
 
- B_LINES my_bases; //базовые линии
+ CutGlueState cgs;
  static int16_t        blank; //ширина пробела
- int16_t minw;         //минимальная ширина буквы
- int16_t minp;         //минимальная ширина точки
  static int16_t ps3;          // 1/3 высоты строчной буквы
  static int16_t sym_dist=0;   //среднее расстояние между символами
  static int16_t line_sym_width=0;  //средняя ширина символа в строке
- int16_t sym_width=0;       // то же в текущем слове
  static int16_t cut_width=0;  //при ширине > cut_width можно резать
 
- char snap_text[80]={0},*snap=snap_text;
 
- uchar trs2;             // >trs2 - буква хорошая во всех отношениях
  static uchar trg;              //порог для склеивания
 
 // char bs_cut_en=0;
@@ -388,19 +383,19 @@ void cuts_glues()
 	}
 
 // if (pass4_in) { trs2=trg=180; }
- if (pass4_in) { trs2=trg=200; }
- else          { trs2=220; trg=190; }
+ if (pass4_in) { cgs.trs2=trg=200; }
+ else          { cgs.trs2=220; trg=190; }
 
  snap_newpass('a');
- get_b_lines(NULL,&my_bases);
+ get_b_lines(NULL,&cgs.my_bases);
  WB=cell_f()->next;
 
 //оцениваем величину пробела и мин. ширину буквы
 
- blank=my_bases.ps>>1;  // 1/2 высоты строчной буквы
- ps3=my_bases.ps/3;
- minw=my_bases.ps/5;  minp=minw>>1;
- line_sym_width=my_bases.ps; cut_width=0;
+ blank=cgs.my_bases.ps>>1;  // 1/2 высоты строчной буквы
+ ps3=cgs.my_bases.ps/3;
+ cgs.minw=cgs.my_bases.ps/5;  cgs.minp=cgs.minw>>1;
+ line_sym_width=cgs.my_bases.ps; cut_width=0;
  if ( language == PUMA_LANG_RUSSIAN && !pass4_in )
  {
    get_sym_width(&line_sym_width,&cut_width,&sym_dist);
@@ -409,7 +404,7 @@ void cuts_glues()
 //   minp=minw>>1;
  }
  else
-   minw=minp;
+   cgs.minw=cgs.minp;
 //   minw=minp=my_bases.ps/10;
 // minw=MAX(minw,1); minp=max(minp,1);
 
@@ -420,13 +415,13 @@ adjust_3x5(TRUE);
 
 //еще раз пробуем оценить ширину символа
  if (line_sym_width==0)  line_sym_width=get_sym_width2();
- sprintf(snap,"dist=%d  width: aver=%d max=%d",
+ sprintf(cgs.snap,"dist=%d  width: aver=%d max=%d",
          sym_dist,line_sym_width,cut_width);
  WB=cell_f()->next;
  det_snap(WB,"");
 
 #ifdef MATCH_WORD
- test_match_cell_word(&my_bases,cut_width);
+ test_match_cell_word(&cgs.my_bases,cut_width);
 #endif
 
  perc();  //// '╣' ш '%'
@@ -443,7 +438,7 @@ adjust_3x5(TRUE);
    }
    while ( WE->next && ( WE->col - end_col ) < blank );
    WE=B;
-   sym_width = (line_sym_width) ? line_sym_width : get_sym_width3(WB,WE);
+   cgs.sym_width = (line_sym_width) ? line_sym_width : get_sym_width3(WB,WE);
    WB=process_word(WB,WE);
  }
  while ( WB->next ) ;
@@ -485,7 +480,7 @@ static char get_sym_width(int16_t *sw, int16_t *mw, int16_t *md)
  int16_t width_hist[MAX_WIDTH]={0};  //гистограмма "черных" отрезков
  int16_t *top1,*top2,*bot;           //вершины I и II мод и граница между ними
  int16_t sq_hist=0,main_sq;          //площади: общая и II моды
- int16_t ps2=my_bases.ps>>1;
+ int16_t ps2=cgs.my_bases.ps>>1;
  int16_t w,pick;
 
  memset(proj,'0',MAX_COL);
@@ -521,7 +516,7 @@ static char get_sym_width(int16_t *sw, int16_t *mw, int16_t *md)
   }
 
   top1=arr_top(width_hist+1,ps2);           // I  мода
-  top2=arr_top(width_hist+ps2,my_bases.ps); // II мода (ширина букв)
+  top2=arr_top(width_hist+ps2,cgs.my_bases.ps); // II мода (ширина букв)
   bot=arr_bot(top1,(int16_t)(top2-top1));              //граница между ними
   main_sq=hist_sq(bot,top2);                //площадь II моды
   if ( main_sq+(main_sq<<1) <= sq_hist<<1 )
@@ -643,7 +638,7 @@ static int16_t get_sym_width3(cell *WB, cell *WE)
 	   )
 		{ ws += B->w; s++; }
   if (s>0)  return  ws/s;
-  return  my_bases.ps-(my_bases.ps>>3);
+  return  cgs.my_bases.ps-(cgs.my_bases.ps>>3);
 }
 
 /*-----------------06-22-95 11:12am--------------------------------
@@ -661,7 +656,7 @@ cell *process_word (cell *WB, cell *WE)
   uchar let;
   cell *C;
 
- RW=WE->next; B=WB; max_gate=my_bases.ps/3;
+ RW=WE->next; B=WB; max_gate=cgs.my_bases.ps/3;
 
  B=WB;
  do  // цикл по "компактным" участкам
@@ -685,7 +680,7 @@ cell *process_word (cell *WB, cell *WE)
            if ( E != WB && !let(E->prev) || E != WE && !let(E->next) )
            {
              let_to_bad(E);
-             full_recog(E,NULL,0,trs2);
+             full_recog(E,NULL,0,cgs.trs2);
            }
        }
        else
@@ -786,11 +781,11 @@ static cell *process_frame (cell *WB, cell *WE)
       }
 
      if( !dis )
-     if ( dh<=RASTER_HEIGHT && w < dh + dh - (dh>>1) && w > minw )
+     if ( dh<=RASTER_HEIGHT && w < dh + dh - (dh>>1) && w > cgs.minw )
        if ( (C=B->prev) == LW || !lefter(B,C->r_col+C->w) )
          if ( E == RW || lefter(E->prev,E->r_col) )
 		 {
-           if ( one_glue(n,&B,trs2) )
+           if ( one_glue(n,&B,cgs.trs2) )
 			   continue;  //дальше по слову
 		 }
    }
@@ -815,7 +810,7 @@ static cell *process_frame (cell *WB, cell *WE)
              if ( !complete_recog(C) )
              {
                let_to_bad(C);
-               full_recog(C,NULL,0,trs2);
+               full_recog(C,NULL,0,cgs.trs2);
              }
              p=C->vers[0].prob;
              //фора для развалившихся букв:
@@ -848,7 +843,7 @@ static cell *process_frame (cell *WB, cell *WE)
              if ( !complete_recog(C) )
              {
                let_to_bad(C);
-               full_recog(C,NULL,0,trs2);
+               full_recog(C,NULL,0,cgs.trs2);
              }
              p=C->vers[0].prob;
              //фора для развалившихся букв:
@@ -894,7 +889,7 @@ static cell *process_frame (cell *WB, cell *WE)
        if ( !complete_recog(C) )  //по 3x5, если не распознавалась
        {
          let_to_bad(C);
-         full_recog(C,NULL,0,trs2);
+         full_recog(C,NULL,0,cgs.trs2);
        }
        if ( bad(C) || strchr(left_to_dust,let) )  add=1;
      }
@@ -906,7 +901,7 @@ static cell *process_frame (cell *WB, cell *WE)
        if ( !complete_recog(C) )  //по 3x5, если не распознавалась
        {
          let_to_bad(C);
-         full_recog(C,NULL,0,trs2);
+         full_recog(C,NULL,0,cgs.trs2);
        }
        add=1;
      }
@@ -940,7 +935,7 @@ static cell *process_frame (cell *WB, cell *WE)
        if ( !complete_recog(E) )  //по 3x5, если не распознавалась
        {
          let_to_bad(E);
-         full_recog(E,NULL,0,trs2);
+         full_recog(E,NULL,0,cgs.trs2);
        }
        set_let(E);  let=E->vers[0].let;
        E=E->next;
@@ -978,7 +973,7 @@ static cell *process_frame (cell *WB, cell *WE)
      //получился тот же подинтервал, что в прошлый раз
        B=E1;                  //пропускаем его полностью
      }
-     if ( w<minw || B==E ) break;
+     if ( w<cgs.minw || B==E ) break;
      C=B->prev;
      E1P=E1;
      B=cut_glue(C,E1,(char)(E1 != E));
@@ -1123,7 +1118,7 @@ static cell *cut_glue (cell *LC, cell *E, char ovfl)
 #define vers_list vers_pool.node[0]
   int16_t pass;       //номер прохода
   void *kita;     //указатель стека kit
-  int16_t b4=my_bases.b2+(my_bases.ps<<1);
+  int16_t b4=cgs.my_bases.b2+(cgs.my_bases.ps<<1);
 
 
 #ifdef PROTOCOL
@@ -1168,7 +1163,7 @@ static cell *cut_glue (cell *LC, cell *E, char ovfl)
     if ( dust(C) )
     {
       int16_t mid=C->row+(C->h>>1);
-      if ( C->h>my_bases.ps>>1 && mid<my_bases.b1 || mid>b4 )  continue;            //с соседней строки
+      if ( C->h>cgs.my_bases.ps>>1 && mid<cgs.my_bases.b1 || mid>b4 )  continue;            //с соседней строки
     }                                             //с соседней строки
 
     if ( j>=MAX_SECT )
@@ -1373,8 +1368,8 @@ static int16_t init_dp(struct cut_elm *cut_list, seg_vers **vers_list,
       else
         if ( !dust_sect    //dust перекрывается "большим" компонентом
              && C->r_col+C->w>maxcl
-             && C->row+C->h<my_bases.b3+(my_bases.ps>>1)
-             && ( C->row>my_bases.bm || is_defis(C) )
+             && C->row+C->h<cgs.my_bases.b3+(cgs.my_bases.ps>>1)
+             && ( C->row>cgs.my_bases.bm || is_defis(C) )
            )               //может быть точка или запятая
         {                  //открываем dust-секцию
           (seci-1)->x=((seci-1)->x+(C->r_col-rastlc))>>1;
@@ -1537,13 +1532,13 @@ static int16_t init_dp(struct cut_elm *cut_list, seg_vers **vers_list,
       C->col=seci->lv.v3;
       C->h=seci->rv.v2-seci->lv.v2;
       if (--seci->duflm)    //есть сопутствующие dust'ы
-        isdust=C->row>my_bases.bm || C->row+C->h<my_bases.b2 ||
+        isdust=C->row>cgs.my_bases.bm || C->row+C->h<cgs.my_bases.b2 ||
                if_dust(C)&0xC;
       else
         isdust=dust(versi);
       if (isdust)
-        if (C->w<minp)       ro=0;
-        else                 ro=norm(PASS_PEN,my_bases.ps);
+        if (C->w<cgs.minp)       ro=0;
+        else                 ro=norm(PASS_PEN,cgs.my_bases.ps);
       else
         if ( versi->nvers )  ro=norm(loc_err(versi),C->w);
         else                 ro=norm(MAX_RO,C->w);
@@ -1770,7 +1765,7 @@ void dp_bound(struct cut_elm *cut_list,seg_vers **vers_list,
         else
           if ( bad(versi)
                ||
-               !( versi->nvers>0 && versi->vers[0].prob>trs2 )
+               !( versi->nvers>0 && versi->vers[0].prob>cgs.trs2 )
                ||                //не распознавался с dust'ами
                (cur_vers=find_vers(cut->px,i,vers_list)) && cur_vers->ro<0
              )  type=1;
@@ -1951,7 +1946,7 @@ uchar addij(cell *C, raster *r0, struct cut_elm *cut_list,
          ) )
       {                   //текущая versi должна быть заменена
         int16_t width=seci->x-seci0->x;
-        width=MAX(width,my_bases.ps);
+        width=MAX(width,cgs.my_bases.ps);
         seci->rv.v1=norm(MAX_RO,width);
         seci->lv.v1=seci0->lv.v1+seci->rv.v1;
         if (accept_segment(C,r0,cut_list,vers_list,i0,i,1)==0)
@@ -2049,7 +2044,7 @@ static uchar accept_segment(cell *C, raster *r0, struct cut_elm *cut_list,
   versi0=&seci0->versm;
   seci1=&cut_list[i1];
   x1=seci1->x;
-  if ( i1>=i0 || x0-x1-1 < minw && seci1->dh != 0 && seci0->dh != 0 )
+  if ( i1>=i0 || x0-x1-1 < cgs.minw && seci1->dh != 0 && seci0->dh != 0 )
   {
     s += sprintf(s,"too thick");
     retv=4; goto ret;    //слишком узкий
@@ -2166,7 +2161,7 @@ static uchar accept_segment(cell *C, raster *r0, struct cut_elm *cut_list,
     else
     {
       set_dust(&vers);  set_bad_vers(&vers);
-      if (width>=minp) ro=PASS_PEN;
+      if (width>=cgs.minp) ro=PASS_PEN;
       else             ro=0;
       if (cut_fl) roi[3] += CUT_PEN<<1;
     }
@@ -2190,7 +2185,7 @@ static uchar accept_segment(cell *C, raster *r0, struct cut_elm *cut_list,
 
   if ( language == PUMA_LANG_RUSSIAN )
   {
-    if ( width < my_bases.ps>>1 )  width=my_bases.ps>>1;
+    if ( width < cgs.my_bases.ps>>1 )  width=cgs.my_bases.ps>>1;
   }
   else
     if ( width < ps3 )  width=ps3;
@@ -2206,7 +2201,7 @@ static uchar accept_segment(cell *C, raster *r0, struct cut_elm *cut_list,
       while( (i=not_connect_sect(i1,i,cut_list))>0 )
       {
         int16_t dr=(cut_list+i)->rv.v3;
-        roi[1]=MAX(dr,0)*200/my_bases.ps;  //20 баллов за 1/10ps
+        roi[1]=MAX(dr,0)*200/cgs.my_bases.ps;  //20 баллов за 1/10ps
       }
     }
 
@@ -2220,7 +2215,7 @@ static uchar accept_segment(cell *C, raster *r0, struct cut_elm *cut_list,
       roi[2] += MONstick;
   }
 
-  if ( dust(&vers) ) width=my_bases.ps;
+  if ( dust(&vers) ) width=cgs.my_bases.ps;
   s += sprintf (s," ro=(%d",ro);
   for (i=1; i<ROI_LEN; i++)
   {
@@ -2342,7 +2337,7 @@ static char *unite_list(char *resstr,int16_t i1,int16_t i0,struct cut_elm *cut_l
             let=vers1->vers[0].let;
             pt = (let==(uchar)'т' &&
 					!is_russian_turkish_conflict(let) // 21.05.2002 E.P.
-				 ) ? trs2 : trg;
+				 ) ? cgs.trs2 : trg;
             if (vers1->vers[0].prob>=pt)
             {
               res1 = res_for(let,sticks_left_to_bad,letters_left_to_bad,
@@ -2355,7 +2350,7 @@ static char *unite_list(char *resstr,int16_t i1,int16_t i0,struct cut_elm *cut_l
             let=vers2->vers[0].let;
             pt = (let==(uchar)'т' &&
 				!is_russian_turkish_conflict(let) // 21.05.2002 E.P.
-				) ? trs2 : trg;
+				) ? cgs.trs2 : trg;
             if (vers2->vers[0].prob>=pt)
             {
               res2 = res_for(let,sticks_right_to_bad,letters_right_to_bad,
@@ -2471,7 +2466,7 @@ static int16_t select_cells(cell *C,MN *mn1,int16_t pos1, int16_t pos2, uchar cu
                         cell_list *left_list, cell_list *right_list)
 {
   int16_t i;
-  int16_t minrow=my_bases.b2; //минимальная строка для right_list
+  int16_t minrow=cgs.my_bases.b2; //минимальная строка для right_list
   int16_t li=0,ri=0;          //счетчики cell'ов слева и справа
   cell *CI;
 
@@ -2502,7 +2497,7 @@ static int16_t select_cells(cell *C,MN *mn1,int16_t pos1, int16_t pos2, uchar cu
      mn1=mn1->mnnext;
   }
   left_list->N=li; right_list->N=ri;
-  return my_bases.b3-minrow;
+  return cgs.my_bases.b3-minrow;
 }
 
 /*-----------------04-05-95 05:35pm-----------------------------------
@@ -2546,7 +2541,7 @@ int16_t recogij(cell *C, cell **org_cells, int16_t N, uchar cut_fl,
     B0->cg_flag |= cut_fl;
     inter_diff(B0);
     set_erection(B0, inc);
-    ro=recog_one(B0,NULL,trs2,vers);
+    ro=recog_one(B0,NULL,cgs.trs2,vers);
     *width=B0->w;
     goto ret;
   }
@@ -2586,7 +2581,7 @@ int16_t recogij(cell *C, cell **org_cells, int16_t N, uchar cut_fl,
 //распознаем
 
   if ( vers->flg==0 || box.n>1 )
-    ro=recog_set(C,org_cells,box.n,cut_fl,cut_fine,inc,trs2,gvar,vers,width);
+    ro=recog_set(C,org_cells,box.n,cut_fl,cut_fine,inc,cgs.trs2,gvar,vers,width);
   if ( let_or_bad(vers) )
     switch(vers->vers[0].let)
     {
@@ -2597,7 +2592,7 @@ int16_t recogij(cell *C, cell **org_cells, int16_t N, uchar cut_fl,
         if ( *gvar & glued )
         {
           uchar  gvardd=2;     //без склеивания
-          rod=recog_set(C,org_cells,box.n,cut_fl,cut_fine,inc,trs2,
+          rod=recog_set(C,org_cells,box.n,cut_fl,cut_fine,inc,cgs.trs2,
                         &gvardd,&versd,width);
           if ( rod<ro )
           {
@@ -2611,7 +2606,7 @@ int16_t recogij(cell *C, cell **org_cells, int16_t N, uchar cut_fl,
         if ( top.n )  ro += PEN_TOP_DUST;    //возможно "й"
         break;
       case (uchar)'и':
-        if ( ro<RO_DUST_OFF && top.b<my_bases.b2 && !bottom.n )  //"й"
+        if ( ro<RO_DUST_OFF && top.b<cgs.my_bases.b2 && !bottom.n )  //"й"
           goto ret;
         break;
       case (uchar)'о':
@@ -2630,7 +2625,7 @@ int16_t recogij(cell *C, cell **org_cells, int16_t N, uchar cut_fl,
           up_used=1;
           //распознаем с верхним dust'ом
           rod=recog_set(C,org_cells,(int16_t)(box.n+top.n),cut_fl,cut_fine,
-                        inc,trs2,&gvard,&versd,&widthd);
+                        inc,cgs.trs2,&gvard,&versd,&widthd);
           if ( rod<ro+fora )
           {
             ro=rod;
@@ -2643,7 +2638,7 @@ int16_t recogij(cell *C, cell **org_cells, int16_t N, uchar cut_fl,
         break;
       case '!':
       case '?':
-        if ( bottom.a>my_bases.bm && bottom.b<my_bases.b3+3 )
+        if ( bottom.a>cgs.my_bases.bm && bottom.b<cgs.my_bases.b3+3 )
           goto ret;
         break;
       case 0xE7:	// c cedilla, cp1252 (as '\xe7' it never matched an uchar)
@@ -2659,14 +2654,14 @@ int16_t recogij(cell *C, cell **org_cells, int16_t N, uchar cut_fl,
         if ( ro<110 && bottom.n==0 ) goto ret;  //чтобы не клеить в 'l'
         break;
       default:
-        if ( MAX_RO-ro > trs2 )  goto ret;
+        if ( MAX_RO-ro > cgs.trs2 )  goto ret;
     }
 
   //все вместе
 
   if ( top.n && !up_used || bottom.n )
   {
-    rod=recog_set(C,org_cells,(int16_t)(box.n+top.n+bottom.n),cut_fl,cut_fine,inc,trs2,
+    rod=recog_set(C,org_cells,(int16_t)(box.n+top.n+bottom.n),cut_fl,cut_fine,inc,cgs.trs2,
                   &gvard,&versd,&widthd);
     if ( let_or_bad(&versd) )
       if ( rod<ro+fora || dust(vers) )
@@ -2720,7 +2715,7 @@ static int16_t recog_one (cell *B0, s_glue *GL, int16_t tol, SVERS *vers)
 
   if ( dust(B0) )   //все вместе - dust; не распознаем
   {
-    if (B0->w<minp)
+    if (B0->w<cgs.minp)
       ro=0;
     else
     {
@@ -2732,7 +2727,7 @@ static int16_t recog_one (cell *B0, s_glue *GL, int16_t tol, SVERS *vers)
     }
   }
   else
-    if (B0->w>=minw && !wide(B0))
+    if (B0->w>=cgs.minw && !wide(B0))
     {
       if (full_recog(B0,GL,tol,2))  ro=loc_err(B0);
     }
@@ -2888,8 +2883,8 @@ static uchar classify (cell **cells, int16_t N, grup *box, grup *bottom,
   int16_t gb,ge;        //начало и конец просвета
   int16_t gba,gea,gma;  //то же плюс середина абсолютные
   int16_t width;               //ширина просвета: широкий,
-  int16_t wide=my_bases.ps>>1; // если на краю шире wide,
-  int16_t mid=my_bases.ps/3;   // а в середине шире mid
+  int16_t wide=cgs.my_bases.ps>>1; // если на краю шире wide,
+  int16_t mid=cgs.my_bases.ps/3;   // а в середине шире mid
   uchar proj[RASTER_HEIGHT+1];  //проекция на вертикальную ось
 
   far_top->n=far_bottom->n=top->n=bottom->n=0;
@@ -2908,7 +2903,7 @@ static uchar classify (cell **cells, int16_t N, grup *box, grup *bottom,
     gma=(gba+gea)>>1;
     width=ge-gb;
     if ( width>wide )           //широкий
-      if ( gma<my_bases.b2 )    //верхние dust'ы
+      if ( gma<cgs.my_bases.b2 )    //верхние dust'ы
       {
         i=0;
         while ( i<N )
@@ -2921,7 +2916,7 @@ static uchar classify (cell **cells, int16_t N, grup *box, grup *bottom,
         far_top->b=gba;
       }
       else
-        if ( gma>my_bases.b3 )         //нижние dust'ы
+        if ( gma>cgs.my_bases.b3 )         //нижние dust'ы
         {
           i=0;
           while ( i<N )
@@ -2938,7 +2933,7 @@ static uchar classify (cell **cells, int16_t N, grup *box, grup *bottom,
         else                          //широкий просвет в середине
           return 0;
     else
-      if ( width>=mid && gma>my_bases.b2 && gma<my_bases.b3) return 0;
+      if ( width>=mid && gma>cgs.my_bases.b2 && gma<cgs.my_bases.b3) return 0;
   }
   while ( width>0 );
 
@@ -2955,7 +2950,7 @@ static uchar classify (cell **cells, int16_t N, grup *box, grup *bottom,
     gba=gb+upper; gea=ge+upper;
     width=ge-gb;
     if ( width>0 )
-      if ( gba<=my_bases.b2 )           //верхние dust'ы
+      if ( gba<=cgs.my_bases.b2 )           //верхние dust'ы
       {
         i=0;
         while ( i<N )
@@ -2968,7 +2963,7 @@ static uchar classify (cell **cells, int16_t N, grup *box, grup *bottom,
             i++;
       }
       else
-        if ( gea>=my_bases.bm )         //нижние dust'ы
+        if ( gea>=cgs.my_bases.bm )         //нижние dust'ы
         {
           i=0;
           while ( i<N )
@@ -3230,7 +3225,7 @@ static uchar accept_vers(char *s, struct cut_elm *cut_list,
 			  		!is_russian_turkish_conflict(let) // 21.05.2002 E.P.
 			     ||
 				let==(uchar)'О'
-			   ) && versi->vers[0].prob>trs2
+			   ) && versi->vers[0].prob>cgs.trs2
 			 ) goto retb;
 
           seci=cut_list+(seci->px);
@@ -3380,7 +3375,7 @@ static cell *recover_path(void *kita, raster *r, struct cut_elm *cut_list,
       char *ilet;
       version *v0;
       versi0=&seci0->versm;  v0=&versi0->vers[0];
-      if (versi0->nvers && v0->prob<trs2) set_bad(versi0);
+      if (versi0->nvers && v0->prob<cgs.trs2) set_bad(versi0);
       if (seci0->px != 0)
         if ( bad(versi0) || v0->let==(uchar)'ы' ||
             ( (ilet=(char*)(strchr(letters_left_to_bad,v0->let))) &&
@@ -3597,7 +3592,7 @@ static int16_t is_stick(cell *B)
   lnhead *lp;         //текущая линия
   struct int_s *intp; //текущий интервал
 
-  if ( !B->env || B->h < my_bases.ps-(my_bases.ps>>2) ||
+  if ( !B->env || B->h < cgs.my_bases.ps-(cgs.my_bases.ps>>2) ||
        ( B->w+(B->w>>1) > B->h ) )  return 0;
 
   //строим гистограмму и вычисляем hmax
@@ -3865,7 +3860,7 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
      goto test_BOX_request;
    }
 
-   if (B1->w < minw)
+   if (B1->w < cgs.minw)
 //   if (B1->w <= 3)
    {
      pans=B1->vers[0].prob;
@@ -4033,11 +4028,11 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
      if(!B1->nvers) if ( bad(B1) && !cut(B1)
             && B1->env && (B1->env->nl==1) && 3*B1->w<=B1->h  )
        {
-         int16_t d=my_bases.ps>>2, bottom=B1->row+B1->h;
+         int16_t d=cgs.my_bases.ps>>2, bottom=B1->row+B1->h;
 
          if ( is_stick(B1)
-              && B1->row>=my_bases.b2-d && B1->row<=my_bases.b2+d
-              &&  bottom>=my_bases.b3-d &&  bottom<=my_bases.b3+d
+              && B1->row>=cgs.my_bases.b2-d && B1->row<=cgs.my_bases.b2+d
+              &&  bottom>=cgs.my_bases.b3-d &&  bottom<=cgs.my_bases.b3+d
             )
          {                                  //'i' без точки не распознается
            B1->vers[0].prob=I_wo_point;
@@ -4104,14 +4099,14 @@ static int16_t have_upper_dot(cell *c)
 {
  cell *cc;
  int16_t H;
- H=my_bases.ps;
+ H=cgs.my_bases.ps;
  cc=c->prev;
  if ((cc->flg & c_f_dust) &&
       (c->w>4 && cc->h>=2 && cc->w>=2 &&
 	(abs(cc->h-cc->w)<=H/6 || cc->h<cc->w && cc->w-cc->h<=H/4) &&
 	cc->col+1>=c->col && cc->col+cc->w-5<=c->col+c->w ||
        c->w<=4 && abs(c->col-cc->col+(c->w-cc->w)/2)<=2) &&
-      cc->row+cc->h-2<=my_bases.b2)
+      cc->row+cc->h-2<=cgs.my_bases.b2)
    return 1;
  cc=c->next;
  if ((cc->flg & c_f_dust) &&
@@ -4119,7 +4114,7 @@ static int16_t have_upper_dot(cell *c)
 	(abs(cc->h-cc->w)<=H/6 || cc->h<cc->w && cc->w-cc->h<=H/4) &&
 	cc->col+1>=c->col && cc->col+cc->w-5<=c->col+c->w ||
        c->w<=4 && abs(c->col-cc->col+(c->w-cc->w)/2)<=2) &&
-      cc->row+cc->h-2<=my_bases.b2)
+      cc->row+cc->h-2<=cgs.my_bases.b2)
    return 1;
  return 0;
 }
@@ -4157,11 +4152,11 @@ static int16_t forbid_stick_cut(cell *c, SVERS *vers, int16_t h, cut_pos *cpos,
     return 1;
   //93.01.28 allow the non_full cut for strong 'i' (with dot)
   if ((l=='i') && (prob >= 200)) return 0;
-  b3=my_bases.b3 + c->bdiff;
+  b3=cgs.my_bases.b3 + c->bdiff;
   ///////////
-  if (2*(b3-row2)-1 > my_bases.ps) return 0;  // above middle line (b2/b3)
+  if (2*(b3-row2)-1 > cgs.my_bases.ps) return 0;  // above middle line (b2/b3)
   ///////////
-  bm3=(my_bases.bm+my_bases.b3)/2+c->bdiff;  bm = my_bases.bm + c->bdiff;
+  bm3=(cgs.my_bases.bm+cgs.my_bases.b3)/2+c->bdiff;  bm = cgs.my_bases.bm + c->bdiff;
 
   // first try to retain, then to abort;
   // before 01.06 the 2 lines of code were after 'thickness' check
@@ -4196,7 +4191,7 @@ cell * create_my_cell(MN * mn, cell * ci, char bdiff, char dflag)
 
  //меняем не dust на dust, если смещен по высоте
 
- if( !dust(C) && ( C->row>my_bases.bm || C->row+C->h<my_bases.b2 )
+ if( !dust(C) && ( C->row>cgs.my_bases.bm || C->row+C->h<cgs.my_bases.b2 )
 	 // Nick - 17.05.99
 	 && (!p2_active || C->h <= CCOM_DUST_SIZE || C->w <= CCOM_DUST_SIZE) )
  {

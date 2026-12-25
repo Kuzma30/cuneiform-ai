@@ -130,7 +130,7 @@ void dp_pass0(cell *CP, raster *rp, struct cut_elm *cutp,
   else
     if (cut_list->gvarm & c_cg_cutdone)  ib2=on_path(0,ie2,cut_list);
   iec=ib2;  ibc=ie2;
-  w1=sym_width-(sym_width>>2);  w2=sym_width+(sym_width>>2);  h2=r->h<<1;
+  w1=cgs.sym_width-(cgs.sym_width>>2);  w2=cgs.sym_width+(cgs.sym_width>>2);  h2=r->h<<1;
   cut=cut_list+ie1;
 /*
 //отщепляем правые dust'ы
@@ -172,7 +172,7 @@ void dp_pass0(cell *CP, raster *rp, struct cut_elm *cutp,
 
       if (il<iemax && iec>il &&
           (cut=cut_list+il)->dh==0 &&
-          (x=cut->x-cut_list->x) < h2 && x > sym_width>>1 &&
+          (x=cut->x-cut_list->x) < h2 && x > cgs.sym_width>>1 &&
           cut->versm.vers[0].prob>=190 &&
           !not_connect_sect(0,il,cut_list))
       {                 //оставим, как есть, и попробуем дальше
@@ -186,7 +186,7 @@ void dp_pass0(cell *CP, raster *rp, struct cut_elm *cutp,
         }
       }
     }
-    if (ibc != 0 && abs(cut_list[ie2].x-cut_list[ib2].x)>minw)
+    if (ibc != 0 && abs(cut_list[ie2].x-cut_list[ib2].x)>cgs.minw)
     {
     //слева не вышло, пробуем справа налево
 
@@ -196,7 +196,7 @@ void dp_pass0(cell *CP, raster *rp, struct cut_elm *cutp,
 
       if (ir>0 && ibc<ir &&
           (cut=cut_list+ir)->dh==0 &&
-          (x=cut_list[iemax].x-cut->x) < h2 && x > sym_width>>1 &&
+          (x=cut_list[iemax].x-cut->x) < h2 && x > cgs.sym_width>>1 &&
           cut_list[iemax].versm.vers[0].prob>=190 &&
           !not_connect_sect(ir,iemax,cut_list))
       {                 //оставим, как есть, и попробуем дальше
@@ -210,7 +210,7 @@ void dp_pass0(cell *CP, raster *rp, struct cut_elm *cutp,
         }
       }
     }
-    if (abs(cut_list[ie2].x-cut_list[ib2].x)<=minw)
+    if (abs(cut_list[ie2].x-cut_list[ib2].x)<=cgs.minw)
     {
       j=on_path(ie2,iemax,cut_list);
       if (j==0)  break;
@@ -232,7 +232,7 @@ void dp_pass0(cell *CP, raster *rp, struct cut_elm *cutp,
       if (connect_ && cut_list[il].dh==0)
       {
         addij(LC,r,cut_list,vers_list,ncut,ib2,ie2,0);
-        if (cut_list[ie2].versm.vers[0].prob>trs2)  goto finish;
+        if (cut_list[ie2].versm.vers[0].prob>cgs.trs2)  goto finish;
       }
       if (ir != ie2 && cut_list[ie2].x-cut_list[ir].x > w2)
       {
@@ -393,13 +393,13 @@ static char l2r(int16_t *ib1, int16_t *ib2, int16_t *il)
       for (i=iec+1,cut=cute+1; i<=iemax; i++,cut++)
       {
         if (cut->dh != 0)  continue;
-        if (cut->rv.v3 > minp)  break;   //широкий просвет
-        if (cut->x-cute->x > sym_width &&
-            cute->x-x0 > sym_width)  break;
+        if (cut->rv.v3 > cgs.minp)  break;   //широкий просвет
+        if (cut->x-cute->x > cgs.sym_width &&
+            cute->x-x0 > cgs.sym_width)  break;
         iec=i; cute=cut;                 //кандидат на конец
       }
       if (i>iemax)  { i--; cut--; }
-      if (cut->x-cute->x <= sym_width || cute->x-x0 <= sym_width)
+      if (cut->x-cute->x <= cgs.sym_width || cute->x-x0 <= cgs.sym_width)
         { iec=i; cute=cut; }
     }
     else
@@ -416,7 +416,7 @@ static char l2r(int16_t *ib1, int16_t *ib2, int16_t *il)
       {
         ib0=*ib2;
         if ((addij(LC,r,cut_list,vers_list,ncut,ib0,ie2,0) & (2+4+8)) == 0)
-          if (cut_list[ie2].versm.vers[0].prob>trs2)
+          if (cut_list[ie2].versm.vers[0].prob>cgs.trs2)
             { *ib1=*il=ie2;  goto accept; }
       }
       pmax=-1;
@@ -424,20 +424,20 @@ static char l2r(int16_t *ib1, int16_t *ib2, int16_t *il)
       for (set=1; set<=3; set++)
       {
         ib0=*ib2;                                   //пробуем следующую
-        cc=lcut_out(ib0,*ib2,iec,wmin,wmax,set,trs2,il,&pmax);
+        cc=lcut_out(ib0,*ib2,iec,wmin,wmax,set,cgs.trs2,il,&pmax);
         if (cc)  { *ib1=*il; goto accept; }
       }
-      wmin=minw; wmax=h2;
+      wmin=cgs.minw; wmax=h2;
       for (set=1; set<=4; set++)
       {
         ib0=*ib2;
-        cc=lcut_out(ib0,*ib2,iec,wmin,wmax,set,trs2,il,&pmax);
+        cc=lcut_out(ib0,*ib2,iec,wmin,wmax,set,cgs.trs2,il,&pmax);
                                                     //пробуем следующую
         if (cc)  { *ib1=*il; goto accept; }
         if (*ib1 != *ib2)
         {             //слева буква может быть частью более широкой
           ib0=*ib1;
-          cc=lcut_out(ib0,*ib2,iec,minw,h2,set,trs2,il,&pmax);
+          cc=lcut_out(ib0,*ib2,iec,cgs.minw,h2,set,cgs.trs2,il,&pmax);
                                                     //расширяем предыдущую
           if (cc) { *ib1=*ib2; goto accept; }
         }
@@ -445,7 +445,7 @@ static char l2r(int16_t *ib1, int16_t *ib2, int16_t *il)
       if (*ib2>ib2p)
       {
         ib0=*ib2;
-        cc=ladjust_cut(ib2p,&ib0,il,iec,minw,&pmax);
+        cc=ladjust_cut(ib2p,&ib0,il,iec,cgs.minw,&pmax);
         if (cc) { *ib1=*il; goto accept; }
       }
       return 0;
@@ -500,7 +500,7 @@ static char lcut_out(int16_t ib, int16_t ii, int16_t ie, int16_t wmin, int16_t w
   struct cut_elm  *cut; int16_t i;
   struct cut_elm *cute=cut_list+ie;
   int16_t xb=cut_list[ib].x;
-  int16_t x0=xb+sym_width;      //начальное сечение
+  int16_t x0=xb+cgs.sym_width;      //начальное сечение
   int16_t xe=xb+wmax;           //правая граница
   struct cut_elm  *cutl,*cutr; int16_t il,ir;   //сечения слева и справа от x0
   uchar p;
@@ -616,13 +616,13 @@ static char r2l(int16_t *ir, int16_t *ie2, int16_t *ie1, int16_t mode)
       for (i=ibc-1,cut=cutb-1; i>=0; i--,cut--)
       {
         if (cut->dh != 0)  continue;
-        if (cut->rv.v3 > minp)  break;   //широкий просвет
-        if (cutb->x-cut->x > sym_width &&
-            x0-cutb->x > sym_width)  break;
+        if (cut->rv.v3 > cgs.minp)  break;   //широкий просвет
+        if (cutb->x-cut->x > cgs.sym_width &&
+            x0-cutb->x > cgs.sym_width)  break;
         ibc=i; cutb=cut;                 //кандидат на конец
       }
       if (i<0)  { i++; cut++; }
-      if (cutb->x-cut->x <= sym_width || x0-cutb->x <= sym_width)
+      if (cutb->x-cut->x <= cgs.sym_width || x0-cutb->x <= cgs.sym_width)
         { ibc=i;  cutb=cut; }
     }
     else
@@ -639,7 +639,7 @@ static char r2l(int16_t *ir, int16_t *ie2, int16_t *ie1, int16_t mode)
       {
         ie0=*ie2;
         if ((addij(LC,r,cut_list,vers_list,ncut,ib2,ie0,0) & (2+4+8)) == 0)
-          if (cut_list[*ie2].versm.vers[0].prob>trs2)
+          if (cut_list[*ie2].versm.vers[0].prob>cgs.trs2)
             { *ie1=*ir=ib2;  goto accept; }
       }
       pmax=-1;
@@ -647,20 +647,20 @@ static char r2l(int16_t *ir, int16_t *ie2, int16_t *ie1, int16_t mode)
       for (set=1; set<=3; set++)
       {
         ie0=*ie2;                                   //пробуем следующую
-        cc=rcut_out(ibc,ie0,ie0,wmin,wmax,set,trs2,ir,&pmax,mode);
+        cc=rcut_out(ibc,ie0,ie0,wmin,wmax,set,cgs.trs2,ir,&pmax,mode);
         if (cc)  { *ie1=*ir; goto accept; }
       }
-      wmin=minw; wmax=h2;
+      wmin=cgs.minw; wmax=h2;
       for (set=1; set<=4; set++)
       {
         ie0=*ie2;
-        cc=rcut_out(ibc,ie0,ie0,wmin,wmax,set,trs2,ir,&pmax,mode);
+        cc=rcut_out(ibc,ie0,ie0,wmin,wmax,set,cgs.trs2,ir,&pmax,mode);
                                                     //пробуем следующую
         if (cc)  { *ie1=*ir; goto accept; }
         if (*ie1 != *ie2)
         {                 //справа буква может быть частью более широкой
           ie0=*ie1;
-          cc=rcut_out(ibc,*ie2,ie0,minw,h2,set,trs2,ir,&pmax,mode);
+          cc=rcut_out(ibc,*ie2,ie0,cgs.minw,h2,set,cgs.trs2,ir,&pmax,mode);
                                                   //расширяем предыдущую
           if (cc) { *ie1=*ie2; goto accept; }
         }
@@ -668,7 +668,7 @@ static char r2l(int16_t *ir, int16_t *ie2, int16_t *ie1, int16_t mode)
       if (*ie2<ie2p)
       {
         ie0=*ie2;
-        cc=radjust_cut(ibc,ir,&ie0,ie2p,minw,&pmax,mode);
+        cc=radjust_cut(ibc,ir,&ie0,ie2p,cgs.minw,&pmax,mode);
         if (cc) { *ie1=*ir; goto accept; }
       }
       return 0;
@@ -717,7 +717,7 @@ static char rcut_out(int16_t ib, int16_t ii, int16_t ie, int16_t wmin, int16_t w
   struct cut_elm  *cut; int16_t i;
   struct cut_elm *cutb=cut_list+ib;
   int16_t xe=cut_list[ie].x;
-  int16_t x0=xe-sym_width;      //начальное сечение
+  int16_t x0=xe-cgs.sym_width;      //начальное сечение
   int16_t xb=xe-wmax;           //левая граница
   struct cut_elm  *cutl,*cutr; int16_t il,ir;   //сечения слева и справа от x0
   uchar p;
@@ -854,8 +854,8 @@ static char one_cut(int16_t i1, int16_t ib, int16_t ie, int16_t i2)
   int16_t set;
 
 
-  if (cut_list[i2].x-cut_list[i1].x<=sym_width)  return 0;
-  xb=x0-(sym_width>>2); xe=x0+(sym_width>>2);
+  if (cut_list[i2].x-cut_list[i1].x<=cgs.sym_width)  return 0;
+  xb=x0-(cgs.sym_width>>2); xe=x0+(cgs.sym_width>>2);
   for (set=1; set<=4; set++)
   {
   //первый разрез примерно на середине, далее смещаемся в обе стороны
@@ -886,8 +886,8 @@ rec:
       fll=flr=0;
       addij(LC,r,cut_list,vers_list,ncut,i1,i,0);
       addij(LC,r,cut_list,vers_list,ncut,i,i2,0);
-      if (let_or_bad(vers=&cut->versm))   fll=vers->vers[0].prob>trs2;
-      if (let_or_bad(vers=&cute->versm))  flr=vers->vers[0].prob>trs2;
+      if (let_or_bad(vers=&cut->versm))   fll=vers->vers[0].prob>cgs.trs2;
+      if (let_or_bad(vers=&cute->versm))  flr=vers->vers[0].prob>cgs.trs2;
       if (fll && flr)  return 1;
       if (fll || flr)  return 0;
     }
@@ -931,19 +931,19 @@ static char ladjust_cut(int16_t ib, int16_t *ib0, int16_t *il, int16_t ie, int16
     {
       addij(LC,r,cut_list,vers_list,ncut,ib,i,0);
       pl=(let_or_bad(vers=&cut->versm)) ? vers->vers[0].prob : 0;
-      if (pl<=trs2)  break;   //хорошая испортилась
+      if (pl<=cgs.trs2)  break;   //хорошая испортилась
       if (i==ie)  { *ib0=*il=i; *pmax=pl; return 1; }
       wmin=w1;  wmax=w2;  pr=-1;  iln=i;
       for (set=1; set<=3; set++)
       {
-        cc=lcut_out(i,i,ie,wmin,wmax,set,trs2,&iln,&pr);
+        cc=lcut_out(i,i,ie,wmin,wmax,set,cgs.trs2,&iln,&pr);
                                              //от новой границы вправо
         if (cc) { *ib0=i; *il=iln; *pmax=pr; return 1; }
       }
-      wmin=minw; wmax=h2;
+      wmin=cgs.minw; wmax=h2;
       for (set=1; set<=4; set++)
       {
-        cc=lcut_out(i,i,ie,wmin,wmax,set,trs2,&iln,&pr);
+        cc=lcut_out(i,i,ie,wmin,wmax,set,cgs.trs2,&iln,&pr);
                                              //от новой границы вправо
         if (cc) { *ib0=i; *il=iln; *pmax=pr; return 1; }
       }
@@ -997,19 +997,19 @@ static char radjust_cut(int16_t ib, int16_t *ir, int16_t *ie0, int16_t ie, int16
       pr=0;
       if (cur_vers=find_vers(i,ie,vers_list))
         if (let_or_bad(vers=&cur_vers->vers)) pr=vers->vers[0].prob;
-      if (pr<=trs2)  break;   //хорошая испортилась
+      if (pr<=cgs.trs2)  break;   //хорошая испортилась
       if (i==ib)  { *ie0=*ir=i; *pmax=pr; return 1; }
       wmin=w1;  wmax=w2;  pl=-1;  irn=i;
       for (set=1; set<=3; set++)
       {
-        cc=rcut_out(ib,i,i,wmin,wmax,set,trs2,&irn,&pl,mode);
+        cc=rcut_out(ib,i,i,wmin,wmax,set,cgs.trs2,&irn,&pl,mode);
                               //от новой границы влево
         if (cc) { *ie0=i; *ir=irn; *pmax=pl; return 1; }
       }
-      wmin=minw; wmax=h2;
+      wmin=cgs.minw; wmax=h2;
       for (set=1; set<=4; set++)
       {
-        cc=rcut_out(ib,i,i,wmin,wmax,set,trs2,&irn,&pl,mode);
+        cc=rcut_out(ib,i,i,wmin,wmax,set,cgs.trs2,&irn,&pl,mode);
                               //от новой границы влево
         if (cc) { *ie0=i; *ir=irn; *pmax=pl; return 1; }
       }
@@ -1086,7 +1086,7 @@ static void spec_pairs()
 				 !is_russian_turkish_conflict(let) &&	// 21.05.2002 E.P.
 				 (letp==(uchar)'г' || letp==(uchar)'Г'))	// у├
                {
-                m_row=my_bases.bm+(int16_t)((int32_t)nIncline*(r->left+cut->x)/2048);
+                m_row=cgs.my_bases.bm+(int16_t)((int32_t)nIncline*(r->left+cut->x)/2048);
                 x0=right_bound(r,0,cut->x,(int16_t)(m_row-r->top+1),(int16_t)(r->h-1));
                }
               else
@@ -1094,7 +1094,7 @@ static void spec_pairs()
 					!is_russian_baltic_conflict(let) && // 17.07.2001 E.P.
 				    (letp==(uchar)'п' || letp==(uchar)'П'))
                   {
-                   m_row=my_bases.bm+(int16_t)((int32_t)nIncline*(r->left+cut->x)/2048);
+                   m_row=cgs.my_bases.bm+(int16_t)((int32_t)nIncline*(r->left+cut->x)/2048);
                    x0=right_bound(r,0,cut->x,0,(int16_t)(m_row-r->top));
                   }
                  else

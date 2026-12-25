@@ -74,7 +74,6 @@ int16_t recogij(cell *C, cell **org_cells, int16_t N, uchar cut_fl,
                    SVERS *vers, int16_t *width );
 
 extern uchar mwInput[];
-extern B_LINES my_bases;
 
 #define LINE_WIDTH 8000            //line length in pixels
 #define LINE_HEIGHT RASTER_HEIGHT

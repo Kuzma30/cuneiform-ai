@@ -159,7 +159,7 @@ static int16_t dirt_frag(cell **B, cell **E, cell *first, cell *last, Bool stop_
     if (fb1 && c->row+bl_lim < bl.b1)      { dirtup++;   goto mark; }
     if (fb4 && c->row+c->h-bl_lim > bl.b4) { dirtdown++; goto mark; }
 
-    if (c->vers[0].prob<trs2)
+    if (c->vers[0].prob<cgs.trs2)
     {
       uchar let=c->vers[0].let;
       uchar letpos = let_linpos[let];
@@ -309,7 +309,7 @@ static void bl_cut(cell *B, cell *E, int16_t cut)
     cell *c=f;
     f=f->next;
     c->cg_flag &= ~c_cg_cutdone;  //c_cg_cutdone flag prevents cell to cut in smart_cut
-    if (let_or_bad(c) && c->vers[0].prob>=trs2)
+    if (let_or_bad(c) && c->vers[0].prob>=cgs.trs2)
     {
       c->flg &= ~c_f_bad;  c->flg |= c_f_let;
     }
@@ -411,7 +411,7 @@ static Bool clip_cell(int16_t j, cell *c, int16_t b1, int16_t b2, int16_t b3, in
         nbig++;
         if (bad(t))
         {
-          full_recog(t,NULL,trs2,trs2);
+          full_recog(t,NULL,cgs.trs2,cgs.trs2);
           if (!let(t))  repair &= clip_cell((int16_t)(j+1),t,0,(int16_t)(crow+b2-t->row),(int16_t)(crow+b3-t->row),0,st_inc);
         }
       }

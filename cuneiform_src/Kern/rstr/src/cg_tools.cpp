@@ -207,8 +207,8 @@ Bool glue_overlap(cell *LC, cell *E)
       }
       del_cell(B); del_cell(C);
       B=P;
-      if (B->w>=minw && !wide(B))
-        full_recog(B,NULL,trs2,trs2);
+      if (B->w>=cgs.minw && !wide(B))
+        full_recog(B,NULL,cgs.trs2,cgs.trs2);
     }
     else
       B=C;
@@ -330,8 +330,8 @@ pa:
  if (wc->flg  & c_f_dust)
  {
    if (wc->cg_flag & c_cg_noglue) goto pa;
-   if ( ((row=wc->row)+wc->h >= my_bases.b1) &&
-        (row <= my_bases.b2) &&
+   if ( ((row=wc->row)+wc->h >= cgs.my_bases.b1) &&
+        (row <= cgs.my_bases.b2) &&
         ((B1->col - wc->col) <= 2)
       )
      goto ret2;
@@ -343,8 +343,8 @@ fa:
  if (wc->flg & c_f_dust)
  {
    if (wc->cg_flag & c_cg_noglue) goto fa;
-   if ( ((row=wc->row)+wc->h >= my_bases.b1) &&
-        (row <= my_bases.b2) &&
+   if ( ((row=wc->row)+wc->h >= cgs.my_bases.b1) &&
+        (row <= cgs.my_bases.b2) &&
         (wc->col < B1->col+B1->w)
       ) // dust in our vicinity
        goto ret2;
@@ -417,12 +417,12 @@ void adjust_3x5(Bool prerecog)
        if (prerecog)  set_bad_cell(B);
        if (may_glue(B))
        {
-         if (prerecog)  full_recog(B,NULL,(int16_t)(-((int16_t)trs2)),trs2);
+         if (prerecog)  full_recog(B,NULL,(int16_t)(-((int16_t)cgs.trs2)),cgs.trs2);
          if ( let(B) &&
               ((let=B->vers[0].let)=='m' || let=='n' || let==liga_rt) )
            if ( dust_monus=up_dust_mon(B) )
            {
-             if ( discr_vers(B,dust_monus,0)<trs2 )  let_to_bad(B);
+             if ( discr_vers(B,dust_monus,0)<cgs.trs2 )  let_to_bad(B);
              det_snap(B,"upper dust");
            }
        }
@@ -437,9 +437,9 @@ void adjust_3x5(Bool prerecog)
          stick_center_study(B,NULL,1);      // AL, IF : 94.01.07
          det_snap(B,"bring sticks");
        }
-       if ( let(B) && B->vers[0].prob<trs2 )  //ненадежные - как плохие
+       if ( let(B) && B->vers[0].prob<cgs.trs2 )  //ненадежные - как плохие
          set_bad(B);
-       full_recog(B,NULL,(int16_t)(-((int16_t)trs2)),trs2);
+       full_recog(B,NULL,(int16_t)(-((int16_t)cgs.trs2)),cgs.trs2);
        if ( let(B) && language != PUMA_LANG_RUSSIAN ||
             B->nvers && memchr("мнпцы",B->vers[0].let,5) &&
 		    !is_russian_baltic_conflict(B->vers[0].let) // 17.07.2001 E.P.
@@ -447,14 +447,14 @@ void adjust_3x5(Bool prerecog)
          if ( dust_monus=up_dust_mon(B) )
            if (language != PUMA_LANG_RUSSIAN)
            {
-             if ( discr_vers(B,dust_monus,0)<trs2 )  set_bad(B);
+             if ( discr_vers(B,dust_monus,0)<cgs.trs2 )  set_bad(B);
              det_snap(B,"upper dust");
            }
            else
              if ( !complete_recog(B) )
              {
                let_to_bad(B);
-               full_recog(B,NULL,0,trs2);
+               full_recog(B,NULL,0,cgs.trs2);
              }
        if (quote(B))  //помечаем ">>": все равно плохо распознаются
        {
@@ -551,6 +551,6 @@ void det_snap(cell *C, const char *txt)
     if ( 0 )
 #endif
       ;
-  snap=snap_text; *snap=0;  //освобождение буфера
+  cgs.snap=cgs.snap_text; *cgs.snap=0;  //освобождение буфера
 }
 
