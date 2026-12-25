@@ -680,7 +680,7 @@ for (j=0,i=dy-1; cent[i].len==0 &&
 /* skip free centers in last period */
 /*......................................................................*/
 for (pp=num_periods-1, i=dy-1, d=j;			// DOWNER PARTS
-     i>=0;
+     i>=0 && pp>=0;
      i-=inc_periods[pp], d=0, pp--)  {
 	for (j=d;
 	     j<inc_periods[pp] &&
@@ -704,9 +704,11 @@ m1_ex:	for (j--; j>=0; j--)  {		/* modify   */
 		}
 	}
 /*......................................................................*/
+// the step reads the next period only while there is one; it used to read
+// inc_periods[-1] once the periods covered all dy rows
 for (pp=num_periods-1, i=dy-1-inc_periods[num_periods-1]+1;	// UPPER PARTS
-     i>=0;
-     i-=inc_periods[--pp])  {
+     i>=0 && pp>=0;
+     i-= --pp>=0 ? inc_periods[pp] : 0)  {
 					// HERE WAS MAC.ERR. 10.05.1993:
 //////	if( inc[i]<inc[i-1] )             /* next group is'n changed */
 	/**************************************	BEFORE 26.10.1993
@@ -896,7 +898,7 @@ for (j=0,i=dy-1; cent[i].len==0 &&
 /* skip free centers in last period */
 /*......................................................................*/
 for (pp=num_periods-1, i=dy-1, d=j;			// DOWNER PARTS
-     i>=0;
+     i>=0 && pp>=0;
      i-=inc_periods[pp], d=0, pp--)  {
 	for (j=d;
 	     j<inc_periods[pp] &&
@@ -922,9 +924,11 @@ m1_ex:	for (j--; j>=0; j--)  {		/* modify   */
 		}
 	}
 /*......................................................................*/
+// the step reads the next period only while there is one; it used to read
+// inc_periods[-1] once the periods covered all dy rows
 for (pp=num_periods-1, i=dy-1-inc_periods[num_periods-1]+1;	// UPPER PARTS
-     i>=0;
-     i-=inc_periods[--pp])  {
+     i>=0 && pp>=0;
+     i-= --pp>=0 ? inc_periods[pp] : 0)  {
 					// HERE WAS MAC.ERR. 10.05.1993:
 //////	if( inc[i]<inc[i-1] )             /* next group is'n changed */
 	/**************************************	BEFORE 26.10.1993

@@ -89,11 +89,13 @@ static int16_t func_mode_val( puchar func, uchar from, uchar to);
 static int16_t left_right_dist();
 /*************************************************************************/
 
-static uchar str_left[128];
-static uchar str_right[128];
+// Indexed by row within the glued box. The box height (comp_h) is a uchar, so
+// 256 rows cover every box.
+static uchar str_left[256];
+static uchar str_right[256];
 
-static uchar l_tab_shift[128];       // the tables of shifts ( avoiding italic
-static uchar r_tab_shift[128];       //  and oblique )
+static uchar l_tab_shift[256];       // the tables of shifts ( avoiding italic
+static uchar r_tab_shift[256];       //  and oblique )
 
 #define ST_PEN_NUM 5
 static int16_t pen_for_staires[ST_PEN_NUM+1] = { 0, 14, 36, 60, 72, 120 };
@@ -175,8 +177,10 @@ static void make_straight_abris (s_glue *GL, puchar left_shift, puchar right_shi
         y = maxrow - WC->row - (Line -> row) - 1; // uppermost y-coordinate
         cur_int = (interval *)(Line + 1);           // first interval
 
-        for ( i = y; (cur_int -> l > 0 ); i--)     // loop for all intervals
+        for ( i = y; (cur_int -> l > 0 ); i--, cur_int++)     // loop for all intervals
         {
+            if ( i < 0 || i >= (int16_t)sizeof(str_left) )
+              continue;     // row outside the box (a cell taller than 256 rows)
             beg = cur_int->e - cur_int->l + CONST_PLUS;
             beg = WC->col - mincol + ( beg - left_shift[i] );
             if ( beg < str_left[i] )
@@ -185,8 +189,6 @@ static void make_straight_abris (s_glue *GL, puchar left_shift, puchar right_shi
             end = maxcol - WC->col - ( cur_int->e + right_shift[i] );
             if ( end < str_right[i] )
               str_right[i] = end;
-
-            cur_int++;
         }
         Line = (lnhead *)( (puchar)Line + Line->lth );
     }

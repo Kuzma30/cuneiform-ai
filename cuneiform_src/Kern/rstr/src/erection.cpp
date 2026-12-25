@@ -699,7 +699,7 @@ if( calc )
         if( c->stick_inc<300 ||
             c->stick_inc<400 && get_baton_inc(c)==0 )
             {
-            if( calc  )
+            if( calc && c->stick_inc>=0 )   // only those counted into hist
                 hist[ c->stick_inc/16 ]--;
             ninc--;
             if( !local_pass )

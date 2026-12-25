@@ -955,12 +955,14 @@ Bool32  remove_overlayed(CCOM_comp *sour,CCOM_handle haCCOM)
 			cur=curn;
 			continue;
 			}
+		// test before cur may be deleted
+		Bool32 below = cur->upper-sour->upper>10*sour->h;
 		if( comp_over(sour,cur) )
 			{
 			CCOM_Delete(haCCOM,cur);
 			over++;
 			}
-		if( cur->upper-sour->upper>10*sour->h)
+		if( below )
 			break; // downer zone
 		cur = curn;
 	}while( cur!=NULL );

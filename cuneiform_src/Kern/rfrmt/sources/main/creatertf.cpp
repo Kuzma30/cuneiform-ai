@@ -390,7 +390,7 @@ Bool ReadInternalFileRelease(FILE *in, CRtfPage* RtfPage)
 			fread(&tmp,2,1,in);
 			pRtfString->m_wWordsCount = tmp;
 
-			fread(&tmp,sizeof(uint32_t),1,in);//NEGA_STR
+			fread(&wtmp,sizeof(uint32_t),1,in);//NEGA_STR
  			for(nw=0; nw < pRtfString->m_wWordsCount; ++nw)
 			{
 				pRtfWord = pRtfString->GetNextWord();

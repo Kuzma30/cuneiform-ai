@@ -81,7 +81,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <vector>
 #include "roots.h"
 
-static uint16_t pBlockHystogram[MaxHeightOfLetter];
+// one more slot than heights counted: PicturesSecondStage reads [h+1]; it stays 0
+static uint16_t pBlockHystogram[MaxHeightOfLetter+1];
 static uint32_t nComps;
 FilterRect filter_rc;
 static CCOM_handle exthCCOM;
@@ -170,7 +171,7 @@ Bool32 PicturesSecondStage(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 	uint32_t i,j;
 	CCOM_comp pic;
 	CCOM_comp * comp;
-	uint16_t pLocalHystogram[MaxHeightOfLetter];
+	uint16_t pLocalHystogram[MaxHeightOfLetter+1] = {};	// [h+1] is read, see pBlockHystogram
 	uint32_t nLocalComps;
 	uint32_t MaxLocal, nMaxLocal;
 	uint32_t Result1, Result2;

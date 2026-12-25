@@ -750,7 +750,8 @@ static int CompareFonts(int numF,FONTFIELD *fontF,
  int best=-1,bestCount;
  int commonCount;
 
- for(i=0;i<numF;i++)
+ // numF counts every font found, which can exceed the MAXFONT stored ones
+ for(i=0;i<numF && i<MAXFONT;i++)
  {
 
 			if(sBig >0 && fontF[i].sBig > 0 &&
