@@ -142,23 +142,25 @@ void set_difflg(CSTR_rast , int16_t filter);
 
 
 
-// EXTLIN  int16_t  mindef_col, maxdef_col;
-extern int16_t minrow, mincol, maxrow, maxcol, minold, min_crow, ncut_vers, ntot_cells, ncut_cells, bs_got;
-extern int16_t ncut_old, nmult_old, ndead_old, nvers_old, ntot_old;
-extern char fl_artifact, all_caps, b2_solid, dust_in, diff_curv, all_diffs_made, histofl, histiter, lin_pass;
-extern int16_t oldPs2, oldPs1, oldPs4, oldn1, oldn2, oldn4, sbs1, sbs2, sbs3, sbs4, Ns1, Ns2, Ns3, Ns4, sum_cellth, sum_letlth, ncletrs, ncbs, sbsu;
-extern int16_t change_vote, cells_inln, bbs0, bbs1, bbs2, bbs3, bbs4, bbsm, Nb1, Nb2, Nb3, Nb4, Ps, Psf;
+// Base-line state of the line being balanced (definitions in linban.cpp).
+struct BalState
+{
+    int16_t minrow, mincol, maxrow, maxcol, minold, min_crow, ncut_vers, ntot_cells, ncut_cells, bs_got;
+    int16_t ncut_old, nmult_old, ndead_old, nvers_old, ntot_old;
+    char fl_artifact, all_caps, b2_solid, dust_in, diff_curv, all_diffs_made, histofl, histiter, lin_pass;
+    int16_t oldPs2, oldPs1, oldPs4, oldn1, oldn2, oldn4, sbs1, sbs2, sbs3, sbs4, Ns1, Ns2, Ns3, Ns4, sum_cellth, sum_letlth, ncletrs, ncbs, sbsu;
+    int16_t change_vote, cells_inln, bbs0, bbs1, bbs2, bbs3, bbs4, bbsm, Nb1, Nb2, Nb3, Nb4, Ps, Psf;
 
-extern int16_t bs_int_no, trans_total;
-extern int16_t obs1, obs2, obs3, obs4, oNb1, oNb2, oNb3, oNb4, oPs;
+    int16_t bs_int_no, trans_total;
+    int16_t obs1, obs2, obs3, obs4, oNb1, oNb2, oNb3, oNb4, oPs;
 
-//EXTLIN CSTR_rast RUndef, LUndef;
-//EXTLIN cell *Curr_cell, *Start_cell, *End_cell, *Fail_Scell, *Fail_Ecell, *Fail_cell;
-extern int16_t krit_hist;
-extern int16_t forbiset, all_doubts;
-extern uchar multi_bas, hist_done;
-extern uchar let_to_dust;
-extern bas_ln all_bases[32];
+    int16_t krit_hist;
+    int16_t forbiset, all_doubts;
+    uchar multi_bas, hist_done;
+    uchar let_to_dust;
+    bas_ln all_bases[32];
+};
+extern BalState bal;
 
 #define cpsu(i)  ((((i)<3) && ((i)>-3))? i : ((i) * 26 / DPs))
 #define cpsau(i)  ((i) * 26 / DPs)

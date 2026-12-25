@@ -192,7 +192,7 @@ CSTR_rast def_init_cell() {
 
 	Start_cell = NULL;
 	pass = 0;
-	again: if (b2_solid) {
+	again: if (bal.b2_solid) {
 		int16_t w;
 		int16_t dmin = 32000;
 		b1 = NULL;
@@ -206,8 +206,8 @@ CSTR_rast def_init_cell() {
 				continue;
 
 			CSTR_GetAttr(b2, ab2);
-			up = ab2->row - minrow - ab2->bdiff;
-			if ((w = abs(up - bbs2)) < dmin) {
+			up = ab2->row - bal.minrow - ab2->bdiff;
+			if ((w = abs(up - bal.bbs2)) < dmin) {
 				dmin = w;
 				Start_cell = b2;
 			}
@@ -232,7 +232,7 @@ CSTR_rast def_init_cell() {
 			continue;
 
 		CSTR_GetAttr(b2, ab2);
-		up = ab2->row - minrow - ab2->bdiff;
+		up = ab2->row - bal.minrow - ab2->bdiff;
 		dflg = ab2->difflg & 3;
 		nacc = 0;
 		b3 = cell_f();
@@ -246,7 +246,7 @@ CSTR_rast def_init_cell() {
 			if (ab2->basflg & dflg) // agrees to be same type ?
 			{
 				int16_t rw;
-				rw = ab2->row - minrow - ab2->bdiff;
+				rw = ab2->row - bal.minrow - ab2->bdiff;
 				if (abs(rw - up) < 2)
 					nacc++;
 			}
@@ -265,7 +265,7 @@ CSTR_rast def_init_cell() {
 		return Start_cell;
 	}
 
-	if (multi_bas & 4)
+	if (bal.multi_bas & 4)
 	// killed cells - accept cells at b1
 	{
 		init_type = CSTR_db_b1;
@@ -282,8 +282,8 @@ CSTR_rast def_init_cell() {
 				continue;
 
 			CSTR_GetAttr(b2, ab2);
-			up = ab2->row - minrow - ab2->bdiff;
-			if (abs(up - obs1) >= 3)
+			up = ab2->row - bal.minrow - ab2->bdiff;
+			if (abs(up - bal.obs1) >= 3)
 				continue;
 			nacc = 0;
 			b3 = cell_f();
@@ -300,7 +300,7 @@ CSTR_rast def_init_cell() {
 				{
 					int16_t rw;
 
-					rw = ab2->row - minrow - ab2->bdiff;
+					rw = ab2->row - bal.minrow - ab2->bdiff;
 					if (abs(rw - up) < 2)
 						nacc++;
 				}
@@ -341,54 +341,54 @@ void stand_bas() {
 	int16_t i, j;
 	int32_t w1, w2;
 	// b3 assured
-	Nb2 = Ns2;
-	Nb1 = Ns1;
-	Nb4 = Ns4;
-	if (Ns1)
-		bbs1 = (sbs1 + (Ns1 >> 1)) / Ns1;
+	bal.Nb2 = bal.Ns2;
+	bal.Nb1 = bal.Ns1;
+	bal.Nb4 = bal.Ns4;
+	if (bal.Ns1)
+		bal.bbs1 = (bal.sbs1 + (bal.Ns1 >> 1)) / bal.Ns1;
 	else
-		Nb1 = -1;
-	if (Ns4)
-		bbs4 = (sbs4 + (Ns4 >> 1)) / Ns4;
+		bal.Nb1 = -1;
+	if (bal.Ns4)
+		bal.bbs4 = (bal.sbs4 + (bal.Ns4 >> 1)) / bal.Ns4;
 	else
-		Nb4 = -1;
-	if (Ns2) {
-		if (3* Ns2 > Ns3)
-			bbs2 = (sbs2 + (Ns2 >> 1)) / Ns2;
+		bal.Nb4 = -1;
+	if (bal.Ns2) {
+		if (3* bal.Ns2 > bal.Ns3)
+			bal.bbs2 = (bal.sbs2 + (bal.Ns2 >> 1)) / bal.Ns2;
 		else {
 			int16_t i;
-			w1 = sbs3;
-			w1 *= Ns2;
-			w2 = sbs2;
-			w2 *= Ns3;
+			w1 = bal.sbs3;
+			w1 *= bal.Ns2;
+			w2 = bal.sbs2;
+			w2 *= bal.Ns3;
 			w1 -= w2;
-			j = Ns2 * Ns3;
+			j = bal.Ns2 * bal.Ns3;
 			i = (w1 + j / 2) / j;
-			bbs2 = bbs3 - i;
+			bal.bbs2 = bal.bbs3 - i;
 		}
-		if (Nb1 < 0)
-			bbs1 = (3* bbs2 - bbs3) >> 1;
-		if (Nb4 < 0)
-			bbs4 = (3* bbs3 - bbs2) >> 1;
+		if (bal.Nb1 < 0)
+			bal.bbs1 = (3* bal.bbs2 - bal.bbs3) >> 1;
+		if (bal.Nb4 < 0)
+			bal.bbs4 = (3* bal.bbs3 - bal.bbs2) >> 1;
 	}
 
 	else // B2 absent
 	{
-		if (Nb1 > 0) {
-			bbs2 = ((bbs1 << 1) + bbs3) / 3;
-			if (Nb4 < 0)
-				bbs4 = ((bbs3 << 2) - bbs1) / 3;
+		if (bal.Nb1 > 0) {
+			bal.bbs2 = ((bal.bbs1 << 1) + bal.bbs3) / 3;
+			if (bal.Nb4 < 0)
+				bal.bbs4 = ((bal.bbs3 << 2) - bal.bbs1) / 3;
 		} else // B1, B2 absent
 		{
-			if (Nb4 > 0) {
-				i = bbs4 - bbs3;
-				bbs2 = bbs3 - (i << 1);
-				bbs1 = bbs2 - i;
+			if (bal.Nb4 > 0) {
+				i = bal.bbs4 - bal.bbs3;
+				bal.bbs2 = bal.bbs3 - (i << 1);
+				bal.bbs1 = bal.bbs2 - i;
 			} else // B3 only present
 			{
-				bbs1 = sbsu / ncbs;
-				bbs2 = ((bbs1 << 1) + bbs3) / 3;
-				bbs4 = ((bbs3 << 2) - bbs1) / 3;
+				bal.bbs1 = bal.sbsu / bal.ncbs;
+				bal.bbs2 = ((bal.bbs1 << 1) + bal.bbs3) / 3;
+				bal.bbs4 = ((bal.bbs3 << 2) - bal.bbs1) / 3;
 				{
 					CSTR_rast B1;
 					CSTR_rast_attr at;
@@ -400,54 +400,54 @@ void stand_bas() {
 						CSTR_SetAttr(B1, &at);
 					}
 				}
-				bs_got = 0;
+				bal.bs_got = 0;
 				goto finpspsf;
 			}
 		}
 	}
 	// check mutually
-	if (bbs2 < bbs1) {
-		if (Nb2 > Nb1) // b2 more reliable
-			bbs1 = (3* bbs2 - bbs3) >> 1;
+	if (bal.bbs2 < bal.bbs1) {
+		if (bal.Nb2 > bal.Nb1) // b2 more reliable
+			bal.bbs1 = (3* bal.bbs2 - bal.bbs3) >> 1;
 		else
-			bbs2 = ((bbs1 << 1) + bbs3) / 3;
+			bal.bbs2 = ((bal.bbs1 << 1) + bal.bbs3) / 3;
 	}
-	if (bbs3 > bbs4) {
-		if (Nb3 > Nb4) // b3 more reliable
-			bbs4 = (3* bbs3 - bbs2) >> 1;
+	if (bal.bbs3 > bal.bbs4) {
+		if (bal.Nb3 > bal.Nb4) // b3 more reliable
+			bal.bbs4 = (3* bal.bbs3 - bal.bbs2) >> 1;
 		else
-			bbs3 = ((bbs4 << 1) + bbs2) / 3;
+			bal.bbs3 = ((bal.bbs4 << 1) + bal.bbs2) / 3;
 	}
 
-	if ((8* (bbs2 -bbs1)) < (bbs3-bbs2)) // upper level doubtful
+	if ((8* (bal.bbs2 -bal.bbs1)) < (bal.bbs3-bal.bbs2)) // upper level doubtful
 			{
-				if ((Nb1 < 4) && ((Nb1+Nb1) <= Nb2))
-				{	bbs1=(3*bbs2-bbs3)>>1; Nb1=-1; goto setb;}
-				if ((Nb2 < 4) && ((Nb2+Nb2) <= Nb1))
-				{	bbs2=(bbs3+(bbs1<<1))/3; Nb2=-1; goto setb;}
+				if ((bal.Nb1 < 4) && ((bal.Nb1+bal.Nb1) <= bal.Nb2))
+				{	bal.bbs1=(3*bal.bbs2-bal.bbs3)>>1; bal.Nb1=-1; goto setb;}
+				if ((bal.Nb2 < 4) && ((bal.Nb2+bal.Nb2) <= bal.Nb1))
+				{	bal.bbs2=(bal.bbs3+(bal.bbs1<<1))/3; bal.Nb2=-1; goto setb;}
 			}
-			if (bbs2 > (bbs1+(bbs3-bbs1)/2))
+			if (bal.bbs2 > (bal.bbs1+(bal.bbs3-bal.bbs1)/2))
 			{
-				bbs2 = (bbs3+2*bbs1)/3;
-				Nb2=-1; goto setb;
+				bal.bbs2 = (bal.bbs3+2*bal.bbs1)/3;
+				bal.Nb2=-1; goto setb;
 			}
-			if (bbs2 < (bbs1+(bbs3-bbs1)/8))
+			if (bal.bbs2 < (bal.bbs1+(bal.bbs3-bal.bbs1)/8))
 			{
-				bbs2 = (bbs3+2*bbs1)/3;
-				Nb2=-1; goto setb;
+				bal.bbs2 = (bal.bbs3+2*bal.bbs1)/3;
+				bal.Nb2=-1; goto setb;
 			}
 			setb:
-			bs_got=1;
+			bal.bs_got=1;
 			finpspsf:
-			Ps=Psf=bbs3-bbs2;
-			if (fax1x2) Psf +=2;
-			if (Ps <= 0)
-			{	Ps = Psf = 1;
-				bbs2=bbs3-1;
-				if (bbs1 >= bbs2)
-				bbs1 = bbs2-1;
+			bal.Ps=bal.Psf=bal.bbs3-bal.bbs2;
+			if (fax1x2) bal.Psf +=2;
+			if (bal.Ps <= 0)
+			{	bal.Ps = bal.Psf = 1;
+				bal.bbs2=bal.bbs3-1;
+				if (bal.bbs1 >= bal.bbs2)
+				bal.bbs1 = bal.bbs2-1;
 			}
-			bbsm=(bbs2+bbs3)>>1;
+			bal.bbsm=(bal.bbs2+bal.bbs3)>>1;
 		}
 
 void cut_sunk_let() {
@@ -480,7 +480,7 @@ void cut_sunk_let() {
 		flcut = 0;
 		CSTR_GetAttr(wc, &attr);
 
-		rowdn = attr.row + attr.h - minrow - attr.bdiff;
+		rowdn = attr.row + attr.h - bal.minrow - attr.bdiff;
 		rowup = rowdn - attr.h;
 		fl1 = 0xff; // all lines defined
 		fl2 = fl2t = 0;
@@ -496,7 +496,7 @@ void cut_sunk_let() {
 		cap_shape = 1; // capital in shape
 		above_b1 = 0;
 
-		if (rowdn < bbsm) // keep anomalies out of sight
+		if (rowdn < bal.bbsm) // keep anomalies out of sight
 		{
 			attr.flg = CSTR_f_dust;
 			CSTR_SetAttr(wc, &attr); // wc = B1 !
@@ -509,24 +509,24 @@ void cut_sunk_let() {
 
 			switch (pos & 0x0f) {
 			case 1:
-				if (abs(rowdn - bbs3) > 3)
+				if (abs(rowdn - bal.bbs3) > 3)
 					goto delvers;
 				// all on b3
 				break;
 			case 3:
-				if (rowdn - bbs3 < 3)
+				if (rowdn - bal.bbs3 < 3)
 					goto delvers;
 				// 'p'
 				break;
 			case 6:
-				if (bbs3 - rowdn > 3)
+				if (bal.bbs3 - rowdn > 3)
 					goto delvers;
 				// 'f'
 				break;
 				// case 4: quest_excl = 1;
 			}
 			if (chr == 'n') {
-				if ((bbs2 - rowup) > 2)
+				if ((bal.bbs2 - rowup) > 2)
 					goto delvers;
 			}
 
@@ -623,14 +623,14 @@ int16_t multi_hist(int16_t p) {
 	stand_bas();
 	txt[0] = 0;
 	complete_bas(txt);
-	multi_bas |= 0xc0;
-	bs_int_no = 0;
+	bal.multi_bas |= 0xc0;
+	bal.bs_int_no = 0;
 	/**********/
 #ifdef DBG
 	// printf ("line: %d  mr: %d linpos: %d\n",line_number,sum_ans,linpos_arg);
 #endif
 	/**********/
-	set_basarr(&all_bases[0], -32000, 32000);
+	set_basarr(&bal.all_bases[0], -32000, 32000);
 
 	BC = cell_f();
 	BC = CSTR_GetNextRaster(BC, f_letter);
@@ -731,7 +731,7 @@ void set_int()
 	CSTR_GetAttr(Start_cell, &attr);
 
 	//int_up = int_upper = int_ini = Start_cell->row - minrow - Start_cell->bdiff;
-	int_up = int_upper = int_ini = attr.row - minrow - attr.bdiff;
+	int_up = int_upper = int_ini = attr.row - bal.minrow - attr.bdiff;
 	int_dn = int_lower = int_upper + (ch = attr.h);
 	int_dup = int_ddn = 1;
 	if ((ch > 24) && (attr.basflg & CSTR_bs_round)) {
@@ -774,7 +774,7 @@ int16_t same_int(CSTR_rast St, uchar dir) {
 	}
 	fbd = attr.difflg;
 	fbs = attr.basflg;
-	cur_up = attr.row - minrow - attr.bdiff;
+	cur_up = attr.row - bal.minrow - attr.bdiff;
 	cur_h = ch = attr.h;
 	cur_ps1 = cur_ps2 = 0;
 	if ((fbd & (CSTR_db_b3 | CSTR_db_b2)) == (CSTR_db_b3 | CSTR_db_b2))
@@ -900,7 +900,7 @@ static void int_basfin(bas_ln *bc) {
 	while (wc) // OLEG
 	{
 		CSTR_GetAttr(wc, &attr);
-		row = attr.row - minrow - attr.bdiff;
+		row = attr.row - bal.minrow - attr.bdiff;
 		if (abs(row - bc->b1) < 2) {
 			sumb1 += row;
 			nsum1++;
@@ -919,7 +919,7 @@ static void int_basfin(bas_ln *bc) {
 				fl4 = 1;
 		}
 
-		if ((((rowd = (row + attr.h)) - 3) > bbs3) && fl4) {
+		if ((((rowd = (row + attr.h)) - 3) > bal.bbs3) && fl4) {
 			sumb4 += rowd;
 			nsum4++;
 		}
@@ -1026,7 +1026,7 @@ int16_t comp_Slet(uchar dir, CSTR_rast St) // Small initiator
 		return 5;
 	if (attr.bas_acc & CSTR_ba_b2) // already aceepted at b2
 	{
-		if (adifi * 5 < (bbs3 - int_mid2))
+		if (adifi * 5 < (bal.bbs3 - int_mid2))
 			return -1;
 		if (adifi < 3)
 			return -1;
@@ -1035,7 +1035,7 @@ int16_t comp_Slet(uchar dir, CSTR_rast St) // Small initiator
 	{
 		if ((fbs & CSTR_bs_bt) == 0) // new doesn't agree to be t
 		{ // - new "b1" should not be too low
-			if (adifi * 5 < (bbs3 - int_mid2))
+			if (adifi * 5 < (bal.bbs3 - int_mid2))
 				return -1;
 			if (adifi < 3)
 				return -1;
@@ -1169,7 +1169,7 @@ int16_t comp_Llet(uchar dir, CSTR_rast St) // Large initiator
 		return -1;
 	if (attr.bas_acc & CSTR_ba_b1) // already aceepted at b1
 	{
-		if (adifi * 6 < (bbs3 - int_mid1))
+		if (adifi * 6 < (bal.bbs3 - int_mid1))
 			return -1;
 		if (adifi < 3)
 			return -1;
@@ -1179,7 +1179,7 @@ int16_t comp_Llet(uchar dir, CSTR_rast St) // Large initiator
 	{
 		if ((fbs & CSTR_bs_bt) == 0) // new doesn't agree to be 't'
 		{ // new "b2" should not be too high
-			if (adifi * 6 < (bbs3 - int_mid1))
+			if (adifi * 6 < (bal.bbs3 - int_mid1))
 				return -1;
 			if (adifi < 3)
 				return -1;
@@ -1257,7 +1257,7 @@ int16_t comp_Lbad(CSTR_rast St) {
 	}
 	if (cur_up < int_mid1)
 		return -1; // larger
-	if (cur_dn < (bbs3 - 2))
+	if (cur_dn < (bal.bbs3 - 2))
 		return 2; // too short (not till b3)
 	// smaller - must be not a large letter
 	// 931029      if (St->bas1 != -128)     // some base inside
@@ -1281,7 +1281,7 @@ int16_t comp_Sbad(CSTR_rast St) {
 			return 1;
 		}
 		// IN FUTURE: CHECK AGAINST HISTOGRAMM; now lin eto be not too low
-		if ((bbs3 - attr.bas1) < 8)
+		if ((bal.bbs3 - attr.bas1) < 8)
 			goto set_to_b2;
 		return -1; // base inside - stop
 	}
@@ -1310,13 +1310,13 @@ void extend_int() {
 
 static void insert_int(bas_ln *bp) {
 	bas_ln *b1, *b2;
-	for (b1 = &all_bases[31], b2 = b1 - 1; b2 >= bp; b1--, b2--)
+	for (b1 = &bal.all_bases[31], b2 = b1 - 1; b2 >= bp; b1--, b2--)
 		memmove(b1, b2, sizeof(bas_ln));
 }
 
 static void delete_int(bas_ln *bp) {
 	bas_ln *b1, *b2;
-	for (b1 = bp, b2 = b1 + 1; b2 < &(all_bases[31]); b1++, b2++) {
+	for (b1 = bp, b2 = b1 + 1; b2 < &(bal.all_bases[31]); b1++, b2++) {
 		memmove(b1, b2, sizeof(bas_ln));
 		if (b1->endcol == 32000)
 			break;
@@ -1380,12 +1380,12 @@ static void set_basint()
 	CSTR_GetAttr(End_cell, &attr);
 	e1c = attr.col;
 	e1 = e1c + attr.w;
-	if (all_bases[0].endcol == 32000) // 1st interval to be inserted
+	if (bal.all_bases[0].endcol == 32000) // 1st interval to be inserted
 	{
-		bn = all_bases;
+		bn = bal.all_bases;
 		goto insleft;
 	}
-	for (i = 0, bp = NULL, bn = all_bases; i < 30; bp = bn, bn++, i++) {
+	for (i = 0, bp = NULL, bn = bal.all_bases; i < 30; bp = bn, bn++, i++) {
 		if (bn->endcol == 32000) // insert at right side ?
 			break;
 		if ((s1 >= bn->startcol) && (e1 <= bn->endcol)) // new covered
@@ -1494,7 +1494,7 @@ static void set_basint()
 	bn->cf1 = bn->c1 = Start_cell;
 	bn->cf2 = bn->c2 = End_cell;
 	bn->fl_def = CSTR_db_b3;
-	bn->b3 = bbs3;
+	bn->b3 = bal.bbs3;
 	bn->n3 = 127;
 	bn->n1 = bn->n2 = bn->n4 = 0; //940128
 	bn->startf = bn->startcol;
@@ -1520,7 +1520,7 @@ static void set_basint()
 		if (int_sbst != -128) // bt accepted -- int_b2 is actual b2
 			goto mkb2;
 		if ((int_sfbd & CSTR_bs_bt) || (int_sbs2 == -128)) // b2 doubtful
-			bn->b2 = ((bn->b1 << 1) + bbs3) / 3;
+			bn->b2 = ((bn->b1 << 1) + bal.bbs3) / 3;
 		else {
 			mkb2: if ((bn->n2 = int_snb2) > 0)
 				bn->fl_def |= CSTR_db_b2;
@@ -1536,7 +1536,7 @@ static void set_basint()
 		if (int_sbst != -128) // bt accepted -- int_b1 is actual b1
 			goto mkb1;
 		if ((int_sfbd & CSTR_bs_bt) || (int_sbs1 == -128)) // b1 doubtful
-			bn->b1 = (3* bn ->b2 - bbs3) >> 1;
+			bn->b1 = (3* bn ->b2 - bal.bbs3) >> 1;
 		else {
 			mkb1: if ((bn->n1 = int_snb1) > 0)
 				bn->fl_def |= CSTR_db_b1;
@@ -1555,7 +1555,7 @@ static void set_basint()
 		bn->b4 = int_lower;
 		bn->n4 = 127;
 	} else
-		bn->b4 = (3* bbs3 - bn->b2) >> 1;
+		bn->b4 = (3* bal.bbs3 - bn->b2) >> 1;
 	if (bn->b1 > (bn->b2 - 3))
 		bn->b1 = bn->b2 - 2;
 	if (bn->b4 < (bn->b3 + 3))
@@ -2023,9 +2023,9 @@ static void make_intpairs() {
 	CSTR_GetAttr(CSTR_GetPrev(cell_l()), &attr);
 	Ecol = attr.col + attr.w;
 
-	for (i = 0, bc = all_bases; i < 30; bc++, i++)
+	for (i = 0, bc = bal.all_bases; i < 30; bc++, i++)
 		bc->fl_ext = 0;
-	again: for (i = 0, bc = all_bases, bs_int_no = 0, maxn = 0; i < 30; bc++, i++) {
+	again: for (i = 0, bc = bal.all_bases, bal.bs_int_no = 0, maxn = 0; i < 30; bc++, i++) {
 		if (bc->endcol == 32000)
 			break;
 		bc->ncells = 0;
@@ -2040,7 +2040,7 @@ static void make_intpairs() {
 		if (attr.flg & CSTR_f_fict) // AL 940405
 			break;
 
-		bs_int_no++;
+		bal.bs_int_no++;
 		bc->c1 = sw;
 		if ((bc->fl_ext & 2) == 0) {
 			bc -> startcol = attr.col; // sw->col;
@@ -2072,12 +2072,12 @@ static void make_intpairs() {
 			maxi = i;
 		}
 	}
-	if (bs_int_no <= 1)
+	if (bal.bs_int_no <= 1)
 		goto all_done;
 
 	// try to eat everybody by max
 	bc = bmax;
-	again_m0: if (bs_int_no <= 1)
+	again_m0: if (bal.bs_int_no <= 1)
 		goto all_done;
 	if (maxi > 0) {
 		int16_t intsim;
@@ -2096,13 +2096,13 @@ static void make_intpairs() {
 			maxi--;
 			bmax--;
 			bc--;
-			bs_int_no--;
+			bal.bs_int_no--;
 			goto again_m0;
 		}
 	}
-	again_mm: if (bs_int_no <= 1)
+	again_mm: if (bal.bs_int_no <= 1)
 		goto all_done;
-	if (maxi < (bs_int_no - 1)) {
+	if (maxi < (bal.bs_int_no - 1)) {
 		int16_t intsim;
 		bn = bc + 1;
 		if (((intsim = int_similar(bc, bn)) != 0) || // not to eat close intvl blindly
@@ -2111,7 +2111,7 @@ static void make_intpairs() {
 			bc->c2 = bn->c2;
 			bc->ncells += bn->ncells;
 			bc->endf = MAX(bc->endf, bn->endf);
-			bs_int_no--;
+			bal.bs_int_no--;
 			if (intsim)
 				merge_bases(bc, bn);
 			else
@@ -2121,8 +2121,8 @@ static void make_intpairs() {
 		}
 	}
 
-	again_tripples: for (i = 0, bc = &all_bases[1], bn = bc + 1, bp = bc - 1; i
-			< bs_int_no - 2; bp++, bc++, bn++, i++) {
+	again_tripples: for (i = 0, bc = &bal.all_bases[1], bn = bc + 1, bp = bc - 1; i
+			< bal.bs_int_no - 2; bp++, bc++, bn++, i++) {
 		if (int_dream(bp, bc, bn)) // similar bn, bp; bc fits
 		{
 			bp->endcol = bn->endcol;
@@ -2132,7 +2132,7 @@ static void make_intpairs() {
 			bp->endf = MAX(bp->endf, bc->endf);
 			bp->startf = MIN(bp->startf, bn->startf);
 			bp->startf = MIN(bp->startf, bc->startf);
-			bs_int_no -= 2;
+			bal.bs_int_no -= 2;
 			bp->c2 = bn->c2; // AL 940318
 			merge_bases(bp, bn);
 			delete_int(bc);
@@ -2149,7 +2149,7 @@ static void make_intpairs() {
 			bp->startf = MIN(bp->startf, bn->startf);
 			bp->startf = MIN(bp->startf, bc->startf);
 			bp->c2 = bn->c2; // AL 940318
-			bs_int_no -= 2;
+			bal.bs_int_no -= 2;
 			merge_bas1(bp, bn);
 			delete_int(bc);
 			delete_int(bc); // 'bn' came to 'bc' position
@@ -2160,7 +2160,7 @@ static void make_intpairs() {
 			bp->ncells += bc->ncells;
 			bp->endf = MAX(bp->endf, bc->endf);
 			bp->c2 = bc->c2; // AL 940318
-			bs_int_no--;
+			bal.bs_int_no--;
 			merge_b4(bp, bc);
 			delete_int(bc); // 'bn' comes to 'bc' position
 			goto again_tripples;
@@ -2170,7 +2170,7 @@ static void make_intpairs() {
 			bn->ncells += bc->ncells;
 			bp->startf = MIN(bp->startf, bc->startf);
 			bn->c1 = bc->c1; // AL 940318
-			bs_int_no--;
+			bal.bs_int_no--;
 			merge_b4(bn, bc);
 			delete_int(bc); // 'bn' comes to 'bc' position
 			goto again_tripples;
@@ -2178,9 +2178,9 @@ static void make_intpairs() {
 	}
 
 	again_sims: pairfl = 0;
-	if (bs_int_no <= 1)
+	if (bal.bs_int_no <= 1)
 		goto all_done;
-	bc = all_bases;
+	bc = bal.all_bases;
 	bn = bc + 1;
 	if (int_similar(bc, bn)) {
 		bc->c2 = bn->c2;
@@ -2189,7 +2189,7 @@ static void make_intpairs() {
 		bc->endf = MAX(bc->endf, bn->endf);
 		merge_bases(bc, bn);
 		delete_int(bn);
-		bs_int_no--;
+		bal.bs_int_no--;
 		goto again_sims;
 	}
 
@@ -2201,7 +2201,7 @@ static void make_intpairs() {
 		bn->startf = MIN(bc->startf, bn->startf);
 		merge_b4(bn, bc);
 		delete_int(bc);
-		bs_int_no--;
+		bal.bs_int_no--;
 		goto again_sims;
 	}
 
@@ -2213,9 +2213,9 @@ static void make_intpairs() {
 		bc->c1 = s1; // same, later
 	}
 
-	again_sime: if (bs_int_no <= 1)
+	again_sime: if (bal.bs_int_no <= 1)
 		goto all_done;
-	bc = &all_bases[bs_int_no - 1];
+	bc = &bal.all_bases[bal.bs_int_no - 1];
 	bp = bc - 1;
 	if (int_similar(bc, bp)) {
 		bc->ncells += bp->ncells;
@@ -2224,7 +2224,7 @@ static void make_intpairs() {
 		bc->startf = MIN(bc->startf, bp->startf);
 		merge_bases(bc, bp);
 		delete_int(bp);
-		bs_int_no--;
+		bal.bs_int_no--;
 		goto again_sime;
 	}
 	closfl = ((bc->startcol - bp->endcol) < 4) ? 1 : 0;
@@ -2235,7 +2235,7 @@ static void make_intpairs() {
 		bp->endf = MAX(bc->endf, bp->endf);
 		merge_b4(bp, bc);
 		delete_int(bc);
-		bs_int_no--;
+		bal.bs_int_no--;
 		goto again_sime;
 	}
 
@@ -2246,9 +2246,9 @@ static void make_intpairs() {
 		bc->fl_ext |= 1; // AL 940405
 		bc->c2 = sn; // same, later
 	}
-	again_dead: if (bs_int_no <= 1)
+	again_dead: if (bal.bs_int_no <= 1)
 		goto all_done;
-	for (i = 0, bc = all_bases, bn = bc + 1; i < bs_int_no - 1; bc++, bn++, i++) {
+	for (i = 0, bc = bal.all_bases, bn = bc + 1; i < bal.bs_int_no - 1; bc++, bn++, i++) {
 		// AL 940405  check columns, not cells
 		// old if was:  if (bn->c1 != bc->c2->nextl)  // dead zone exists
 		CSTR_GetAttr(bn->c1, &attr);
@@ -2262,7 +2262,7 @@ static void make_intpairs() {
 				bc->endf = MAX(bc->endf, bn->endf);
 				bc->c2 = bn->c2;
 				bc->ncells += bn->ncells;
-				bs_int_no--;
+				bal.bs_int_no--;
 				merge_bases(bc, bn);
 				delete_int(bn);
 				goto again_dead;
@@ -2286,9 +2286,9 @@ static void make_intpairs() {
 
 	goto pairs_loop;
 	again_pairs: pairfl = 1;
-	pairs_loop: if (bs_int_no <= 1)
+	pairs_loop: if (bal.bs_int_no <= 1)
 		goto all_done;
-	for (i = 0, bc = all_bases, bn = bc + 1; i < bs_int_no - 1; bc++, bn++, i++) {
+	for (i = 0, bc = bal.all_bases, bn = bc + 1; i < bal.bs_int_no - 1; bc++, bn++, i++) {
 		if (int_similar(bc, bn)) {
 			bc->endcol = bn->endcol;
 			bc->endf = MAX(bc->endf, bn->endf);
@@ -2296,7 +2296,7 @@ static void make_intpairs() {
 			bc->ncells += bn->ncells;
 			merge_bases(bc, bn);
 			delete_int(bn);
-			bs_int_no--;
+			bal.bs_int_no--;
 			goto again_pairs;
 		}
 		if (int_sim_base2(bc, bn)) {
@@ -2306,7 +2306,7 @@ static void make_intpairs() {
 			bc->ncells += bn->ncells;
 			merge_bas1(bc, bn);
 			delete_int(bn);
-			bs_int_no--;
+			bal.bs_int_no--;
 			goto again_pairs;
 		}
 		if ((simfl = int_sim_base1(bc, bn)) != 0) {
@@ -2321,15 +2321,15 @@ static void make_intpairs() {
 			}
 			merge_b4(bc, bn);
 			delete_int(bn);
-			bs_int_no--;
+			bal.bs_int_no--;
 			goto again_pairs;
 		}
 	}
 	if (pairfl)
 		goto again_sims;
-	if (bs_int_no <= 1)
+	if (bal.bs_int_no <= 1)
 		goto all_done;
-	bc = all_bases;
+	bc = bal.all_bases;
 	bn = bc + 1;
 	if ((bc->ncells == 1) && (bn->ncells > 2)) {
 		if (int_smalls(bc) // small single - take it
@@ -2341,12 +2341,12 @@ static void make_intpairs() {
 			bn->startf = MIN(bc->startf, bn->startf);
 			merge_b4(bn, bc);
 			delete_int(bc);
-			bs_int_no--;
+			bal.bs_int_no--;
 		}
 	}
-	if (bs_int_no <= 1)
+	if (bal.bs_int_no <= 1)
 		goto all_done;
-	bc = &all_bases[bs_int_no - 1];
+	bc = &bal.all_bases[bal.bs_int_no - 1];
 	bp = bc - 1;
 	if ((bc->ncells == 1) && (bp->ncells > 2)) {
 		if (int_smalls(bc) // small single - take it
@@ -2358,11 +2358,11 @@ static void make_intpairs() {
 			bp->endf = MAX(bc->endf, bp->endf);
 			merge_b4(bp, bc);
 			delete_int(bc);
-			bs_int_no--;
+			bal.bs_int_no--;
 		}
 	}
-	again_trisingl: for (i = 0, bc = &all_bases[1], bn = bc + 1, bp = bc - 1; i
-			< bs_int_no - 2; bp++, bc++, bn++, i++) {
+	again_trisingl: for (i = 0, bc = &bal.all_bases[1], bn = bc + 1, bp = bc - 1; i
+			< bal.bs_int_no - 2; bp++, bc++, bn++, i++) {
 		if (bc->ncells == 1) {
 			if ((bn->startcol - bc->endcol) > (bc->startcol - bp->endcol)) {
 				bp->endcol = bc->endcol;
@@ -2371,7 +2371,7 @@ static void make_intpairs() {
 				bp->endf = MAX(bc->endf, bp->endf);
 				merge_b4(bp, bc);
 				delete_int(bc);
-				bs_int_no--;
+				bal.bs_int_no--;
 				goto again_trisingl;
 			} else {
 				bn->startcol = bc->startcol;
@@ -2380,21 +2380,21 @@ static void make_intpairs() {
 				bn->startf = MIN(bc->startf, bn->startf);
 				merge_b4(bn, bc);
 				delete_int(bc);
-				bs_int_no--;
+				bal.bs_int_no--;
 			}
 		}
 	}
 
-	all_done: if (bs_int_no == 0)
-		bs_int_no = 1;
+	all_done: if (bal.bs_int_no == 0)
+		bal.bs_int_no = 1;
 	else
-		all_bases[0].startcol = Scol;
-	for (i = 0, bc = all_bases, bs_int_no = 0; i < 30; bc++, i++) {
+		bal.all_bases[0].startcol = Scol;
+	for (i = 0, bc = bal.all_bases, bal.bs_int_no = 0; i < 30; bc++, i++) {
 		prt_interval(bc);
 		if (bc->endcol == 32000)
 			break;
-		bs_int_no++;
+		bal.bs_int_no++;
 	}
-	all_bases[bs_int_no].endcol = Ecol;
+	bal.all_bases[bal.bs_int_no].endcol = Ecol;
 }
 

@@ -245,7 +245,7 @@ int16_t count_line_hi(void) {
 		return 0;
 	memset(&lht[line_number], 0, sizeof(lht[0])); //init
 	/* check validate of base 2 and base 3                       */
-	if (!(ncletrs > 6 && ncletrs * 2 > ncbs)) // Presentable line ?
+	if (!(bal.ncletrs > 6 && bal.ncletrs * 2 > bal.ncbs)) // Presentable line ?
 		return 0;// NO
 
 	c = cell_f();
@@ -487,7 +487,7 @@ int16_t draft_cut_hyps(int16_t bs, int16_t flag) {
 
 			//   for (v=c->vers; (let=v->let) != 0; v++)
 			for (i = 0; i < vers.lnAltCnt; i++) {
-				dist = abs((attr.row + attr.h) - (minrow + bbs3 + diff)); // Is it far from bbs3
+				dist = abs((attr.row + attr.h) - (bal.minrow + bal.bbs3 + diff)); // Is it far from bbs3
 				let = vers.Alt[i].Liga;
 
 				ldef = let_linpos[let] & 0x0f;
@@ -533,7 +533,7 @@ int16_t draft_cut_hyps(int16_t bs, int16_t flag) {
 				let = vers.Alt[i].Liga;
 
 				ldef = let_linpos[let] >> 4;
-				dist = (bbs3 - Ps) - (attr.row - minrow);
+				dist = (bal.bbs3 - bal.Ps) - (attr.row - bal.minrow);
 
 				if ((ldef & 2) == 2 && dist > 3) { // Is it letter lay on bb2
 					//v->prob |= 1; // Exclude from statistic by base line detection
@@ -565,7 +565,7 @@ int16_t draft_cut_hyps(int16_t bs, int16_t flag) {
 			for (i = 0; i < vers.lnAltCnt; i++) {
 				let = vers.Alt[i].Liga;
 				ldef = let_linpos[let] >> 4;
-				dist = (bbs3 - Ps) - (attr.row - minrow);
+				dist = (bal.bbs3 - bal.Ps) - (attr.row - bal.minrow);
 				if (ldef & 1 && dist <= 3) // Is it lay near bb2
 				{
 					//v->prob |= 1; // Exclude from statistic by base line detection
@@ -661,9 +661,9 @@ void set_rus_difflg(CSTR_rast B1, int16_t filter) {
 
 		if (tshp & 4) // stick allows to define bs1 ( iI1l )
 		{
-			if (oNb2 > 3) // base 2 defined
+			if (bal.oNb2 > 3) // base 2 defined
 			{
-				if (attr.h > (oPs + 3)) {
+				if (attr.h > (bal.oPs + 3)) {
 					tbe |= 1;
 				} // allow to def bs1
 			} else
@@ -677,7 +677,7 @@ void set_rus_difflg(CSTR_rast B1, int16_t filter) {
 
 		fl1 &= tbe;
 
-		if (lin_pass == 3 &&
+		if (bal.lin_pass == 3 &&
 		//		v0 == B1->vers && B1->nvers > 1 &&
 				i == 0 && vers.lnAltCnt > 1 &&
 		//       (v0->prob - (v0+1)->prob) > 60 &&
@@ -731,33 +731,33 @@ int16_t smart_diff(CSTR_rast c) {
 
 	CSTR_GetAttr(c, &attr);
 
-	row = attr.row - minrow;
-	d1 = row - bbs1;
-	d2 = row - bbs2;
-	bm = (bbs3 + bbs2) / 2;
+	row = attr.row - bal.minrow;
+	d1 = row - bal.bbs1;
+	d2 = row - bal.bbs2;
+	bm = (bal.bbs3 + bal.bbs2) / 2;
 
 #ifdef UFA // Valdemar 12-05-94 08:25pm
 	return attr.bdiff;
 #endif
 
-	if (attr.h >= Ps && (abs(d1) < 2 || abs(d2) < 2) && row + attr.h >= bbs3) {
+	if (attr.h >= bal.Ps && (abs(d1) < 2 || abs(d2) < 2) && row + attr.h >= bal.bbs3) {
 		attr.bdiff = 0; // don't touch letter
 		attr.difflg &= ~(CSTR_db_down | CSTR_db_up);
 
 		CSTR_SetAttr(c, &attr);
 	} // æ,é,¤
 
-	if (attr.h >= Ps + 2) // large letter
+	if (attr.h >= bal.Ps + 2) // large letter
 	{
 		if (abs(d1) < 2 || abs(d2) < 2) {
 			attr.bdiff = 0; // don't touch letter
 			attr.difflg &= ~(CSTR_db_down | CSTR_db_up);
 			attr.difflg |= CSTR_db_forbid;
 		} else { // letter d'not lay on base
-			if (row < (bbs1 + bbs2) / 2)
+			if (row < (bal.bbs1 + bal.bbs2) / 2)
 				return 0; // farewell !
-			if (row < bbs2) {
-				if (row + attr.h < bbs3)
+			if (row < bal.bbs2) {
+				if (row + attr.h < bal.bbs3)
 					return 0; // farewell !
 				else if (attr.bdiff > 0) {
 					attr.bdiff = 0; // don't touch letter
@@ -768,7 +768,7 @@ int16_t smart_diff(CSTR_rast c) {
 
 	}
 
-	if (attr.h < Ps - 1 && (attr.flg & (CSTR_f_let | CSTR_f_bad)))
+	if (attr.h < bal.Ps - 1 && (attr.flg & (CSTR_f_let | CSTR_f_bad)))
 	// letter < Ps may be dust
 	{
 		if (abs(d1) < 2 || abs(d2) < 2) {
@@ -802,8 +802,8 @@ int16_t GetPsFromHeights(void) {
 	cDefs = BPs = peak2 = n_sunk = 0;
 	h_size = RASTER_MAX_HEIGHT * 2;
 
-	if (Ns1 && Ns2)
-		b1_or_b2_rong = (abs(bbs1 - bbs2) > 3) ? FALSE : TRUE;
+	if (bal.Ns1 && bal.Ns2)
+		b1_or_b2_rong = (abs(bal.bbs1 - bal.bbs2) > 3) ? FALSE : TRUE;
 	else
 		b1_or_b2_rong = FALSE;
 
@@ -816,8 +816,8 @@ int16_t GetPsFromHeights(void) {
 		df = attr.bdiff;
 		if (df == 127)
 			df = 0;
-		b_top = attr.row - minrow;
-		sn = (b_top + attr.h) - (df + bbs3);
+		b_top = attr.row - bal.minrow;
+		sn = (b_top + attr.h) - (df + bal.bbs3);
 		if (abs(sn) > ((attr.h + 2) / 5 - 2)) // far from b3
 		{
 			if (sn > attr.h >> 2)
@@ -856,7 +856,7 @@ int16_t GetPsFromHeights(void) {
 		ind1 = flood_peak(Hh, ind1);
 
 	if (cDefs >> 1 > max1) {
-		multi_bas = 4;
+		bal.multi_bas = 4;
 		return 0;
 	} // flooded
 
@@ -894,7 +894,7 @@ int16_t GetPsFromHeights(void) {
 
 	if (max2 > 3 && peak2) {
 		BPs = MIN(ind1, ind2);
-		bbs1 = bbs3 - MAX(ind1, ind2);
+		bal.bbs1 = bal.bbs3 - MAX(ind1, ind2);
 		goto ret;
 	} // two peaks
 
@@ -910,8 +910,8 @@ int16_t GetPsFromHeights(void) {
 	}
 
 	if (b1_or_b2_rong == FALSE) {
-		if (Ns2 > 0 && Ns2 >= Ns1) {
-			int16_t BS2 = bbs3 - bbs2;
+		if (bal.Ns2 > 0 && bal.Ns2 >= bal.Ns1) {
+			int16_t BS2 = bal.bbs3 - bal.bbs2;
 			if (abs(ind1 - BS2) < 3) {
 				BPs = ind1;
 				goto ret;
@@ -920,8 +920,8 @@ int16_t GetPsFromHeights(void) {
 				goto ret;
 			}
 		}
-		if (Ns1 > 0) {
-			int16_t BS1 = bbs3 - bbs1;
+		if (bal.Ns1 > 0) {
+			int16_t BS1 = bal.bbs3 - bal.bbs1;
 			if (abs(ind1 - BS1) < 3) {
 				BPs = -ind1;
 				goto ret;
@@ -1005,8 +1005,8 @@ int16_t def_upper_side(void) {
 		df = attr.bdiff;
 		if (df == 127)
 			df = 0; // + diff
-		b_top = attr.row - minrow;
-		sn = (b_top + attr.h) - (df + bbs3);
+		b_top = attr.row - bal.minrow;
+		sn = (b_top + attr.h) - (df + bal.bbs3);
 
 		if (b_top - df < 0 || b_top - df >= RASTER_MAX_HEIGHT * 2)
 			continue; // Oleg : for trash lines; < 0 wrote before h_top/h_sunk
@@ -1071,7 +1071,7 @@ int16_t def_upper_side(void) {
 	if (!max_sn || n_sn >> 1 > max_sn)
 		return FALSE; // flooded sunk tops
 
-	return (abs(ind - ind_sn) <= 3) ? bbs3 - ind : FALSE;
+	return (abs(ind - ind_sn) <= 3) ? bal.bbs3 - ind : FALSE;
 }
 //////////////
 
@@ -1083,16 +1083,16 @@ void tell_for_b3(int16_t hist_array[]) {
 
 	if (language != PUMA_LANG_RUSSIAN)
 		return;
-	if (Ns3 < 5)
+	if (bal.Ns3 < 5)
 		return;
 
 	NDisp = 0;
-	bbs3 = (sbs3 + (Ns3 >> 1)) / Ns3;
+	bal.bbs3 = (bal.sbs3 + (bal.Ns3 >> 1)) / bal.Ns3;
 
 	for (i = 0; i < RASTER_MAX_HEIGHT * 2; i++)
-		NDisp += hist_array[i] * ((i - bbs3) * (i - bbs3));
+		NDisp += hist_array[i] * ((i - bal.bbs3) * (i - bal.bbs3));
 
-	ON3 = (Ns3 - 1) * (Ns3 - 1);
+	ON3 = (bal.Ns3 - 1) * (bal.Ns3 - 1);
 	if (25* NDisp < ON3)
 		stable_b3 = TRUE;
 	return;

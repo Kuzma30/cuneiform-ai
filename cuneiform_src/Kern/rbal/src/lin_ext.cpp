@@ -386,23 +386,23 @@ static int basedraft(CSTR_line ln, uchar isDust) {
 	{
 		//if (line_number == 0)
 		if (line_number <= 1)
-			oldPs2 = -1;
+			bal.oldPs2 = -1;
 		else {
-			oldPs2 = bbs3 - bbs2;
-			oldPs1 = bbs3 - bbs1;
-			oldPs4 = bbs3 - bbs4;
-			oldn1 = Nb1;
-			oldn2 = Nb2;
-			oldn4 = Nb4;
-			oldmult = multi_bas;
+			bal.oldPs2 = bal.bbs3 - bal.bbs2;
+			bal.oldPs1 = bal.bbs3 - bal.bbs1;
+			bal.oldPs4 = bal.bbs3 - bal.bbs4;
+			bal.oldn1 = bal.Nb1;
+			bal.oldn2 = bal.Nb2;
+			bal.oldn4 = bal.Nb4;
+			oldmult = bal.multi_bas;
 		}
 
 		it_done = 0;
 	}
 
-	lin_pass = 1;
+	bal.lin_pass = 1;
 
-	dust_in = isDust ? 1 : 0;
+	bal.dust_in = isDust ? 1 : 0;
 
 	//  riter0=2;
 
@@ -411,8 +411,8 @@ static int basedraft(CSTR_line ln, uchar isDust) {
 
 	if (isDust) // второй проход - уже с дустом
 	{
-		trans_total = forbiset;
-		hist_done = 0;
+		bal.trans_total = bal.forbiset;
+		bal.hist_done = 0;
 
 		//  old version - add dust from lin_str (riter1==0),
 		//   now - only check dust-letter
@@ -430,7 +430,7 @@ static int basedraft(CSTR_line ln, uchar isDust) {
 		for (C = CSTR_GetNext(C); C; C = CSTR_GetNext(C))
 			ideal_rc(C);
 
-		if (!trans_total)
+		if (!bal.trans_total)
 			goto drfin;
 		//	   break;
 		//   if (riter0)
@@ -440,38 +440,38 @@ static int basedraft(CSTR_line ln, uchar isDust) {
 	//again_for_dust:
 
 	//  riter0--;
-	let_to_dust = 0;
-	diff_curv = 0;
-	change_vote = 0;
-	hist_done = 0;
-	oNb1 = oNb2 = oNb3 = oNb4 = 0;
-	cells_inln = 0;
+	bal.let_to_dust = 0;
+	bal.diff_curv = 0;
+	bal.change_vote = 0;
+	bal.hist_done = 0;
+	bal.oNb1 = bal.oNb2 = bal.oNb3 = bal.oNb4 = 0;
+	bal.cells_inln = 0;
 
 	// все обнулить
 	gen_reset();
 
-	trans_total = 0;
-	fl_artifact = 0;
-	ntot_old = ncut_old = nmult_old = ndead_old = nvers_old = 0;
+	bal.trans_total = 0;
+	bal.fl_artifact = 0;
+	bal.ntot_old = bal.ncut_old = bal.nmult_old = bal.ndead_old = bal.nvers_old = 0;
 
 	// сбор статистики, поиск БЛ
 	defbas(0);
 
-	bsdust_ps = Ps;
-	sum_letlth = sum_cellth = 0;
-	ncut_vers = ncut_cells = ntot_cells = 0;
+	bsdust_ps = bal.Ps;
+	bal.sum_letlth = bal.sum_cellth = 0;
+	bal.ncut_vers = bal.ncut_cells = bal.ntot_cells = 0;
 
-	i = bbs2 - (bbs3 - bbs2) / 2;
-	bsdust_upper = MIN(i, bbs1) - 2 + minrow;
+	i = bal.bbs2 - (bal.bbs3 - bal.bbs2) / 2;
+	bsdust_upper = MIN(i, bal.bbs1) - 2 + bal.minrow;
 
 	if (language != PUMA_LANG_ENGLISH)
-		bsdust_upper -= (MAX(2, (bbs3 - bbs2) / 7));
-	bsdust_lower = bbs4 + minrow;
+		bsdust_upper -= (MAX(2, (bal.bbs3 - bal.bbs2) / 7));
+	bsdust_lower = bal.bbs4 + bal.minrow;
 
 
 	if (!isDust) {
-		trans_total = forbiset;
-		hist_done = 0;
+		bal.trans_total = bal.forbiset;
+		bal.hist_done = 0;
 	}
 
 	return 0; // вернемся за дустом -
@@ -480,8 +480,8 @@ static int basedraft(CSTR_line ln, uchar isDust) {
 
 
 	mainCircle: for (riter1 = 0; riter1 < 3; riter1++) {
-		trans_total = forbiset;
-		hist_done = 0;
+		bal.trans_total = bal.forbiset;
+		bal.hist_done = 0;
 
 		//  old version - add dust from lin_str (riter1==0),
 		//   now - only check dust-letter
@@ -500,12 +500,12 @@ static int basedraft(CSTR_line ln, uchar isDust) {
 		for (C = CSTR_GetNext(C); C; C = CSTR_GetNext(C))
 			ideal_rc(C);
 
-		if (!trans_total)
+		if (!bal.trans_total)
 			break;
 		//   if (riter0)
 		//	   goto again_for_dust;
 
-		if (fl_artifact > 1)
+		if (bal.fl_artifact > 1)
 			break;
 
 		// уточнить БЛ
@@ -513,7 +513,7 @@ static int basedraft(CSTR_line ln, uchar isDust) {
 	}
 
 	drfin: 
-	bbs0 = min_crow;
+	bal.bbs0 = bal.min_crow;
 
 	return 1;
 }
@@ -549,69 +549,69 @@ static void GetRstrGlobals(BAL_RSTR_GLOBALS *rstrGlob) {
 }
 //////////////////////
 static void GetBalGlobals(BAL_INOUT_GLOBALS *balGlob) {
-	all_caps = balGlob->all_caps;
-	all_diffs_made = balGlob->all_diffs_made;
-	bbs0 = balGlob->bbs0;
-	bbs1 = balGlob->bbs1;
-	bbs2 = balGlob->bbs2;
-	bbs3 = balGlob->bbs3;
-	bbs4 = balGlob->bbs4;
-	bbsm = balGlob->bbsm;
+	bal.all_caps = balGlob->all_caps;
+	bal.all_diffs_made = balGlob->all_diffs_made;
+	bal.bbs0 = balGlob->bbs0;
+	bal.bbs1 = balGlob->bbs1;
+	bal.bbs2 = balGlob->bbs2;
+	bal.bbs3 = balGlob->bbs3;
+	bal.bbs4 = balGlob->bbs4;
+	bal.bbsm = balGlob->bbsm;
 
-	bs_got = balGlob->bs_got;
+	bal.bs_got = balGlob->bs_got;
 	bsdust_lower = balGlob->bsdust_lower;
 	bsdust_ps = balGlob->bsdust_ps;
 	bsdust_upper = balGlob->bsdust_upper;
-	let_to_dust = balGlob->let_to_dust;
-	maxcol = balGlob->maxcol;
-	mincol = balGlob->mincol;
-	maxrow = balGlob->maxrow;
-	minrow = balGlob->minrow;
-	multi_bas = balGlob->multi_bas;
+	bal.let_to_dust = balGlob->let_to_dust;
+	bal.maxcol = balGlob->maxcol;
+	bal.mincol = balGlob->mincol;
+	bal.maxrow = balGlob->maxrow;
+	bal.minrow = balGlob->minrow;
+	bal.multi_bas = balGlob->multi_bas;
 
-	Nb1 = balGlob->Nb1;
-	Nb2 = balGlob->Nb2;
-	Nb3 = balGlob->Nb3;
-	Nb4 = balGlob->Nb4;
+	bal.Nb1 = balGlob->Nb1;
+	bal.Nb2 = balGlob->Nb2;
+	bal.Nb3 = balGlob->Nb3;
+	bal.Nb4 = balGlob->Nb4;
 
-	Ns1 = balGlob->Ns1;
-	Ns2 = balGlob->Ns2;
-	Ps = balGlob->Ps;
-	Psf = balGlob->Psf;
+	bal.Ns1 = balGlob->Ns1;
+	bal.Ns2 = balGlob->Ns2;
+	bal.Ps = balGlob->Ps;
+	bal.Psf = balGlob->Psf;
 
 	nIncline = balGlob->nIncline;
 }
 /////////////////////
 static void SetBalGlobals(BAL_INOUT_GLOBALS *balGlob) {
-	balGlob->all_caps = all_caps;
-	balGlob->all_diffs_made = all_diffs_made;
-	balGlob->bbs0 = bbs0;
-	balGlob->bbs1 = bbs1;
-	balGlob->bbs2 = bbs2;
-	balGlob->bbs3 = bbs3;
-	balGlob->bbs4 = bbs4;
-	balGlob->bbsm = bbsm;
+	balGlob->all_caps = bal.all_caps;
+	balGlob->all_diffs_made = bal.all_diffs_made;
+	balGlob->bbs0 = bal.bbs0;
+	balGlob->bbs1 = bal.bbs1;
+	balGlob->bbs2 = bal.bbs2;
+	balGlob->bbs3 = bal.bbs3;
+	balGlob->bbs4 = bal.bbs4;
+	balGlob->bbsm = bal.bbsm;
 
-	balGlob->bs_got = bs_got;
+	balGlob->bs_got = bal.bs_got;
 	balGlob->bsdust_lower = bsdust_lower;
 	balGlob->bsdust_ps = bsdust_ps;
 	balGlob->bsdust_upper = bsdust_upper;
-	balGlob->let_to_dust = let_to_dust;
-	balGlob->maxcol = maxcol;
-	balGlob->mincol = mincol;
-	balGlob->maxrow = maxrow;
-	balGlob->minrow = minrow;
-	balGlob->multi_bas = multi_bas;
+	balGlob->let_to_dust = bal.let_to_dust;
+	balGlob->maxcol = bal.maxcol;
+	balGlob->mincol = bal.mincol;
+	balGlob->maxrow = bal.maxrow;
+	balGlob->minrow = bal.minrow;
+	balGlob->multi_bas = bal.multi_bas;
 
-	balGlob->Nb1 = Nb1;
-	balGlob->Nb2 = Nb2;
-	balGlob->Nb3 = Nb3;
-	balGlob->Nb4 = Nb4;
+	balGlob->Nb1 = bal.Nb1;
+	balGlob->Nb2 = bal.Nb2;
+	balGlob->Nb3 = bal.Nb3;
+	balGlob->Nb4 = bal.Nb4;
 
-	balGlob->Ns1 = Ns1;
-	balGlob->Ns2 = Ns2;
-	balGlob->Ps = Ps;
-	balGlob->Psf = Psf;
+	balGlob->Ns1 = bal.Ns1;
+	balGlob->Ns2 = bal.Ns2;
+	balGlob->Ps = bal.Ps;
+	balGlob->Psf = bal.Psf;
 
 	balGlob->nIncline = nIncline;
 }
@@ -621,20 +621,20 @@ static void SetBalBases(BAL_bas_ln *bal_bases) {
 	int i;
 
 	for (i = 0; i < 32; i++) {
-		bal_bases[i].b1 = all_bases[i].b1;
-		bal_bases[i].b2 = all_bases[i].b2;
-		bal_bases[i].b3 = all_bases[i].b3;
-		bal_bases[i].b4 = all_bases[i].b4;
+		bal_bases[i].b1 = bal.all_bases[i].b1;
+		bal_bases[i].b2 = bal.all_bases[i].b2;
+		bal_bases[i].b3 = bal.all_bases[i].b3;
+		bal_bases[i].b4 = bal.all_bases[i].b4;
 
-		bal_bases[i].n1 = all_bases[i].n1;
-		bal_bases[i].n2 = all_bases[i].n2;
-		bal_bases[i].n3 = all_bases[i].n3;
-		bal_bases[i].n4 = all_bases[i].n4;
+		bal_bases[i].n1 = bal.all_bases[i].n1;
+		bal_bases[i].n2 = bal.all_bases[i].n2;
+		bal_bases[i].n3 = bal.all_bases[i].n3;
+		bal_bases[i].n4 = bal.all_bases[i].n4;
 
-		bal_bases[i].fl_def = all_bases[i].fl_def;
+		bal_bases[i].fl_def = bal.all_bases[i].fl_def;
 
-		bal_bases[i].startcol = all_bases[i].startcol;
-		bal_bases[i].endcol = all_bases[i].endcol;
+		bal_bases[i].startcol = bal.all_bases[i].startcol;
+		bal_bases[i].endcol = bal.all_bases[i].endcol;
 	}
 }
 /////////////////////
