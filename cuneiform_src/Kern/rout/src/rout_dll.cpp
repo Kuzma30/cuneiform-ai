@@ -67,7 +67,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //********************************************************************
 #include <stdafx.h>
 
-#define __ROUT_DLL__	// Только в этом модуле, перед rout_own.h
 
 #include "rout_own.h"
 
@@ -96,60 +95,10 @@ static long gLine = 0;
 static uint16_t gwHighRC_rout = 0;
 uint16_t gwLowRC_rout = 0;
 static HANDLE ghStorage_rout = NULL;
-long gLanguage = -1;
-long gFormat = 0;
-long gActiveCode = ROUT_CODE_ANSI;
-Byte *gActiveCodeTable = NULL;
-Bool gPreserveLineBreaks = FALSE;
-char gBadChar = '~';
-Handle gOwnMemory = NULL;
-long gOwnMemorySize = 16384;
-long gBumperSize = 16;
-Byte *gMemStart = 0;
-Byte *gMemEnd = 0;
-Byte *gMemCur = 0;
-long gCountTigerToUserCharSet = 0;
-uchar **gTigerToUserCharSet = {0};
-Bool langUzbek = FALSE;
-Bool langKaz = FALSE;
-char gPageName[_MAX_PATH] = "PageName";
-CED_page gPageHandle = 0;
-long gHitTables = 0;
-long gTableRows = 0;
-long gTableCols = 0;
-long gTableCells = 0;
-long *gLogicalCells = 0;
-long gIndexTableRow = 0;
-CED_para gCellHandle = 0;
-long gHitCells = 0;
-long gIndexTableCol = 0;
-long gIndexTableCell = 0;
-CED_para gParagraphHandle = 0;
-long gHitParagraphs = 0;
-CED_line gLineHandle = 0;
-long gHitLines = 0;
-Bool gEdLineHardBreak = FALSE;
-Bool gEdCharHidden = FALSE;
-Byte *gCharBack = NULL;
-ulong gCharCode = 0;
-long gHitChars = 0;
-long gHitPictures = 0;
-Byte gAlphabetTable[256] = {0};
-long gMaxTextLinesInOneTable = 5000;
-LINE_TEXT *gBegLineText = NULL;
-LINE_TEXT *gCurLineText = NULL;
-long *gTableColWidths = NULL;
-long gTableTextIntervalBetweenCellsYY = 0;
-long gTableTextIntervalBetweenCellsXX = 4;
-long gTableTextLeftIndent = 0;
-char gTableTextSeparators[8] = "";
-long gTableTextOptions = ROUT_TABLE_TEXT_INCLUDED |
-				ROUT_TABLE_TEXT_ALIGN_COLUMNS |
-				0;
-long gPictureNumber = 0;
-Byte *gPictureData = 0;
-long gPictureLength = 0;
-EDSIZE gPictureGoal = {0};
+RoutOptions rout_opt;
+RoutMemory rout_mem;
+RoutCodes rout_codes;
+RoutBrowse rout_br;
 
 //********************************************************************
 ROUT_FUNC(Bool32) ROUT_Init(uint16_t wHighCode,HANDLE hStorage)
@@ -161,8 +110,8 @@ ROUT_FUNC(Bool32) ROUT_Init(uint16_t wHighCode,HANDLE hStorage)
 	gwLowRC_rout = 0;
 
 	// Собственный кусок памяти на одну страницу
-	gOwnMemory = MyAlloc(gOwnMemorySize,0);
-	if ( !gOwnMemory )
+	rout_mem.OwnMemory = MyAlloc(rout_mem.OwnMemorySize,0);
+	if ( !rout_mem.OwnMemory )
 		NO_MEMORY;
 
 	return ROUT_GetReturnCode()==0? TRUE:FALSE;
@@ -173,9 +122,9 @@ ROUT_FUNC(Bool32) ROUT_Done()
 //	DEBUG_PRINT("ROUT_Done");
 	ROUT_UnloadEd();
 
-	if (gOwnMemory)
-		MyFree(gOwnMemory);
-	gOwnMemory  = NULL;
+	if (rout_mem.OwnMemory)
+		MyFree(rout_mem.OwnMemory);
+	rout_mem.OwnMemory  = NULL;
 
 	return TRUE;
 }
@@ -203,7 +152,7 @@ ROUT_FUNC(Bool32) ROUT_SetImportData(uint32_t dwType, void * pData)
 		{
 		// Страница в контейнере CED
 		case ROUT_HANDLE_PageHandle:
-			gPageHandle = (CED_page)pData;
+			rout_br.PageHandle = (CED_page)pData;
 			break;
 
 		// Язык
@@ -223,27 +172,27 @@ ROUT_FUNC(Bool32) ROUT_SetImportData(uint32_t dwType, void * pData)
 
 		// Сохранение концов строк
 		case ROUT_BOOL_PreserveLineBreaks:
-			gPreserveLineBreaks = (pData!=0);
+			rout_opt.PreserveLineBreaks = (pData!=0);
 			break;
 
 		// Нераспознанный символ
 		case ROUT_PCHAR_BAD_CHAR:
-			gBadChar = *(char*) pData;
+			rout_opt.BadChar = *(char*) pData;
 			break;
 
 		// Количество подстановок из REC6.DAT
 		case ROUT_LONG_CountTigerToUserCharSet:
-			gCountTigerToUserCharSet = (long) pData;
+			rout_codes.CountTigerToUserCharSet = (long) pData;
 			break;
 
 		// Массив подстановок [3][128] (Tiger/Windows/DOS)
 		case ROUT_PPBYTE_TigerToUserCharSet:
-			gTigerToUserCharSet = (uchar**) pData;
+			rout_codes.TigerToUserCharSet = (uchar**) pData;
 			break;
 
 		// Максимальное количество строк текста в одной таблице
 		case ROUT_LONG_MaxTextLinesInOneTable:
-			gMaxTextLinesInOneTable	= (long) pData;
+			rout_opt.MaxTextLinesInOneTable	= (long) pData;
 			break;
 
 		// Интервал между ячейками таблицы по вертикали
@@ -256,7 +205,7 @@ ROUT_FUNC(Bool32) ROUT_SetImportData(uint32_t dwType, void * pData)
 				break;
 				}
 			else
-                                gTableTextIntervalBetweenCellsYY = (ulong) pData;
+                                rout_opt.TableTextIntervalBetweenCellsYY = (ulong) pData;
 			}
 			break;
 
@@ -270,7 +219,7 @@ ROUT_FUNC(Bool32) ROUT_SetImportData(uint32_t dwType, void * pData)
 				break;
 				}
 			else
-                                gTableTextIntervalBetweenCellsXX = (ulong) pData;
+                                rout_opt.TableTextIntervalBetweenCellsXX = (ulong) pData;
 			}
 			break;
 
@@ -284,22 +233,22 @@ ROUT_FUNC(Bool32) ROUT_SetImportData(uint32_t dwType, void * pData)
 				break;
 				}
 			else
-				gTableTextLeftIndent = ul;
+				rout_opt.TableTextLeftIndent = ul;
 			}
 			break;
 
 	 	// Имя страницы без расширения .tif или .fed
 		case ROUT_PCHAR_PageName:
-			memset(gPageName,0,sizeof(gPageName));
+			memset(rout_opt.PageName,0,sizeof(rout_opt.PageName));
 			if (pData)
 				{
 				if ( strlen((char*)pData)
 						+ 20 // Запас для суффиксов и расширения
-						>= sizeof(gPageName)
+						>= sizeof(rout_opt.PageName)
 					)
 					WRONG_ARGUMENT;
 				else
-					strcpy (gPageName, (char*)pData);
+					strcpy (rout_opt.PageName, (char*)pData);
 				}
 
 			break;
@@ -312,7 +261,7 @@ ROUT_FUNC(Bool32) ROUT_SetImportData(uint32_t dwType, void * pData)
 		// Опции табличного текста (экспорт-импорт выполняются
 		// по одинаковому номеру, см. enum ROUT_EXPORT_ENTRIES)
 		case ROUT_LONG_TableTextOptions:
-			gTableTextOptions = (long) pData;
+			rout_opt.TableTextOptions = (long) pData;
 			break;
 
 		default:
@@ -497,11 +446,11 @@ Bool InitMemory(Byte *memStart,
 	if ( !memStart )
 		{
 		// Reuse memory
-		memStart = gMemStart;
-		sizeMem = gMemEnd - gMemStart + gBumperSize;
+		memStart = rout_mem.MemStart;
+		sizeMem = rout_mem.MemEnd - rout_mem.MemStart + rout_mem.BumperSize;
 		}
 
-	else if(sizeMem < gBumperSize)
+	else if(sizeMem < rout_mem.BumperSize)
 		{
 		NO_MEMORY;
 		return FALSE;
@@ -511,9 +460,9 @@ Bool InitMemory(Byte *memStart,
 	memset(memStart, 0, sizeMem);
 
 	// Отвести область данных
-	gMemStart = memStart;
-	gMemEnd = gMemStart + sizeMem - gBumperSize;
-	gMemCur = gMemStart;
+	rout_mem.MemStart = memStart;
+	rout_mem.MemEnd = rout_mem.MemStart + sizeMem - rout_mem.BumperSize;
+	rout_mem.MemCur = rout_mem.MemStart;
 
 	return TRUE;
 }
@@ -522,19 +471,19 @@ Bool SetTableTextSeparators(char* s)
 {
 // Список разделителей табличного текста:
 
-	if (!s || strlen(s) >= sizeof(gTableTextSeparators))
+	if (!s || strlen(s) >= sizeof(rout_opt.TableTextSeparators))
 		{
 		WRONG_ARGUMENT;
 		return FALSE;
 		}
 
-	memset(gTableTextSeparators,0,sizeof(gTableTextSeparators));
-	strcpy(gTableTextSeparators,s);
+	memset(rout_opt.TableTextSeparators,0,sizeof(rout_opt.TableTextSeparators));
+	strcpy(rout_opt.TableTextSeparators,s);
 
 	// Заменить пробелы на нули, а t на табуляцию
-	for(long n = 0; n < sizeof(gTableTextSeparators)-1; n++)
+	for(long n = 0; n < sizeof(rout_opt.TableTextSeparators)-1; n++)
 		{
-		char *p = &gTableTextSeparators[n];
+		char *p = &rout_opt.TableTextSeparators[n];
 		if (*p == ' ')
 			*p = 0;
 		else if (*p == 't')

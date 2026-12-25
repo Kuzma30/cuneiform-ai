@@ -128,8 +128,8 @@ strm2buf(const ostringstream& outStrm)
 	// проверим достаточность памяти
 	CHECK_MEMORY(sizeMem + 10);
 
-	::memcpy(gMemCur, outStrm.str().c_str(), sizeMem);
-	gMemCur += sizeMem;
+	::memcpy(rout_mem.MemCur, outStrm.str().c_str(), sizeMem);
+	rout_mem.MemCur += sizeMem;
 
 	return TRUE;
 }
@@ -151,14 +151,14 @@ writeHocrLineStartTag(Byte* pLineStart, const edRect& rcLine, const unsigned int
 		<< rcLine.top << " "
 		<< rcLine.right << " "
 		<< rcLine.bottom << "\">";
-	outStrm.write(reinterpret_cast<const char*>(pLineStart), gMemCur - pLineStart);
+	outStrm.write(reinterpret_cast<const char*>(pLineStart), rout_mem.MemCur - pLineStart);
 
 	unsigned long sizeMem = outStrm.str().size();
 	// проверим достаточность памяти
 	CHECK_MEMORY(sizeMem + 10);
 
 	::memcpy(pLineStart, outStrm.str().c_str(), sizeMem);
-	gMemCur = pLineStart + sizeMem;
+	rout_mem.MemCur = pLineStart + sizeMem;
 
 	return TRUE;
 }
@@ -199,8 +199,8 @@ writeHocrCharBBoxesInfo(const std::vector<edRect > &charBboxes, const unsigned i
 	// проверим достаточность памяти
 	CHECK_MEMORY(sizeMem + 10);
 
-	::memcpy(gMemCur, outStrm.str().c_str(), sizeMem);
-	gMemCur += sizeMem;
+	::memcpy(rout_mem.MemCur, outStrm.str().c_str(), sizeMem);
+	rout_mem.MemCur += sizeMem;
 
 	return TRUE;
 }
@@ -241,7 +241,7 @@ Bool Static_MakeHTML(
 		{
 			// Установить язык
 			long lang = CED_GetCharFontLang(static_cast<CED_char>(hObject));
-			if (lang != gLanguage)
+			if (lang != rout_opt.Language)
 				SetLanguage(lang);
 			// Стиль шрифта
 			FontStyle(CED_GetCharFontAttribs(static_cast<CED_char>(hObject)));
@@ -281,7 +281,7 @@ Bool Static_MakeHTML(
 		}
 		case BROWSE_LINE_START:
 			// Начало строки текста
-			pLineStart = gMemCur;
+			pLineStart = rout_mem.MemCur;
 			::memset(&rcLine, 0, sizeof(rcLine));
 			break;
 
@@ -299,7 +299,7 @@ Bool Static_MakeHTML(
 
 
 			isInLine = false;
-			if ( gPreserveLineBreaks || gEdLineHardBreak )
+			if ( rout_opt.PreserveLineBreaks || rout_br.EdLineHardBreak )
 			{
 				PUT_STRING("<br>");
 			}
@@ -333,7 +333,7 @@ Bool Static_MakeHTML(
 					       "Transitional//EN\""
 						   " \"http://www.w3.org/TR/html4/loose.dtd\">" << endl;
 				outStrm << "<html><head><title></title>" << endl;
-				if (gActiveCode==ROUT_CODE_UTF8)
+				if (rout_opt.ActiveCode==ROUT_CODE_UTF8)
 				{
 					outStrm << "<meta http-equiv=\"Content-Type\""
 						       " content=\"text/html;charset=utf-8\" >" << endl;
@@ -507,11 +507,11 @@ static Bool CalcCellSpan()
 	colspan = 0;
 
 	// Просмотр вниз от текущей ячейки
-	row = gIndexTableRow;
-	col = gIndexTableCol;
+	row = rout_br.IndexTableRow;
+	col = rout_br.IndexTableCol;
 
-	while ( row < gTableRows &&
-			gIndexTableCell == gLogicalCells[row*gTableCols+col]
+	while ( row < rout_br.TableRows &&
+			rout_br.IndexTableCell == rout_br.LogicalCells[row*rout_br.TableCols+col]
 		  )
 		{
 		rowspan++;
@@ -519,11 +519,11 @@ static Bool CalcCellSpan()
 		}
 
 	// Просмотр вправо от текущей ячейки
-	row = gIndexTableRow;
-	col = gIndexTableCol;
+	row = rout_br.IndexTableRow;
+	col = rout_br.IndexTableCol;
 
-	while ( col < gTableCols &&
-			gIndexTableCell == gLogicalCells[row*gTableCols+col]
+	while ( col < rout_br.TableCols &&
+			rout_br.IndexTableCell == rout_br.LogicalCells[row*rout_br.TableCols+col]
 		  )
 		{
 		colspan++;
@@ -543,11 +543,11 @@ static Bool OptimizeTags()
 #define SUBST(a,b) {\
 		l1 = strlen(a);\
 		l2 = strlen(b);\
-		p = (char*)gMemCur - l1;\
+		p = (char*)rout_mem.MemCur - l1;\
 		if (!memcmp(a,p,l1))\
 			{\
 			strcpy(p,b);\
-			gMemCur -= l1 - l2;\
+			rout_mem.MemCur -= l1 - l2;\
 			}\
 		}
 
@@ -582,22 +582,22 @@ static Bool Picture()
 		return FALSE;
 
 	// create file name
-	split_path(gPageName, dir, name, ext);
+	split_path(rout_opt.PageName, dir, name, ext);
 
 	// write picture to bmp file
 	if(dir[0])
 	    sprintf(absPicFileName,"%s/%s/%ld.bmp", dir,
-	            gPageFilesFolder, gPictureNumber);
+	            gPageFilesFolder, rout_br.PictureNumber);
 	else
 	    sprintf(absPicFileName,"%s/%ld.bmp",
-	            gPageFilesFolder, gPictureNumber);
+	            gPageFilesFolder, rout_br.PictureNumber);
 
 	sprintf (relPicFileName,"%s/%ld.bmp",
-		gPageFilesFolder, gPictureNumber);
+		gPageFilesFolder, rout_br.PictureNumber);
 
 	if ( !WritePictureToBMP_File(
-					gPictureData,
-					gPictureLength,
+					rout_br.PictureData,
+					rout_br.PictureLength,
 					absPicFileName)
 		)
 		return FALSE;
@@ -607,8 +607,8 @@ static Bool Picture()
 "width=%ld height=%ld "
 "alt=\"%s\">",
 		relPicFileName,
-		gPictureGoal.cx * 72L / 1440L,
-		gPictureGoal.cy * 72L / 1440L,
+		rout_br.PictureGoal.cx * 72L / 1440L,
+		rout_br.PictureGoal.cy * 72L / 1440L,
 		relPicFileName
 		);
 
@@ -625,11 +625,11 @@ static Bool CreatePageFilesFolder() {
     char dir[_MAX_PATH], name[_MAX_PATH], ext[_MAX_EXT], path[_MAX_PATH];
 
     // Задано ли имя страницы?
-    if (!gPageName[0])
+    if (!rout_opt.PageName[0])
         return FALSE;
 
     // Изготовить имя подпапки
-    split_path(gPageName, dir, name, ext);
+    split_path(rout_opt.PageName, dir, name, ext);
     memset(gPageFilesFolder, 0, sizeof(gPageFilesFolder));
     sprintf(gPageFilesFolder, "%s_files", name);
 

@@ -96,20 +96,20 @@ Bool MakeTableDBF()
 		return FALSE;
 
 	// Сохранить конец памяти
-	Byte *saveMemEnd = gMemEnd;
+	Byte *saveMemEnd = rout_mem.MemEnd;
 
 	// Конец оставшейся свободной памяти,
 	// предусмотреть бампер на конце
-	gMemEnd = (Byte*)gBegLineText - gBumperSize;
+	rout_mem.MemEnd = (Byte*)rout_br.BegLineText - rout_mem.BumperSize;
 
 	// Текущий указатель в памяти
-	gMemCur = gMemStart;
+	rout_mem.MemCur = rout_mem.MemStart;
 
 	// Финальная сборка DBF
 	Bool good = BrowseTableText(TableDBF_Finish);
 
 	// Восстановить конец памяти
-	gMemEnd = saveMemEnd;
+	rout_mem.MemEnd = saveMemEnd;
 
 	// Удалить построчное представление
 	TableText_Delete();
@@ -147,7 +147,7 @@ static Bool TableDBF_Finish(
 
 			// Адрес первой записи
 			rec_num = 0;
-			rec_ptr = gMemCur;
+			rec_ptr = rout_mem.MemCur;
 			break;
 
 		case BROWSE_TABLE_TEXT_TABLE_END:
@@ -158,7 +158,7 @@ static Bool TableDBF_Finish(
 			dbf_header->records = rec_num;
 
 			// Байт "конец файла"
-			*gMemCur++ = DBF_TERM_FILE;	// Конец DBF-файла
+			*rout_mem.MemCur++ = DBF_TERM_FILE;	// Конец DBF-файла
 			break;
 
 		case BROWSE_TABLE_TEXT_RECORD_START:
@@ -172,7 +172,7 @@ static Bool TableDBF_Finish(
 			// Конец записи
 			rec_ptr += dbf_header->record_size;
 			rec_num++;
-			gMemCur = rec_ptr;
+			rout_mem.MemCur = rec_ptr;
 			break;
 
 		case BROWSE_TABLE_TEXT_STRING:
@@ -180,16 +180,16 @@ static Bool TableDBF_Finish(
 
 			{
 			// Дескриптор поля
-			DBF_FIELD *f = &dbf_fields[gIndexTableCol];
+			DBF_FIELD *f = &dbf_fields[rout_br.IndexTableCol];
 
 			// Адрес куда положить
-			gMemCur = rec_ptr + f->offset;
+			rout_mem.MemCur = rec_ptr + f->offset;
 
 			// Не более ширины поля, без нулевого байта
-			long w = MIN(f->length,gCurLineText->ltext);
+			long w = MIN(f->length,rout_br.CurLineText->ltext);
 
 			// Скопировать текст
-			memcpy(gMemCur,gCurLineText->text,w);
+			memcpy(rout_mem.MemCur,rout_br.CurLineText->text,w);
 			}
 			break;
 		}
@@ -201,10 +201,10 @@ static Bool MakeDbfHeader()
 {
 // Создать заголовок DBF-файла включая дескрипторы полей
 	CHECK_MEMORY(sizeof(DBF_HEADER) +
-				gTableCols * sizeof(DBF_FIELD) + 10);
+				rout_br.TableCols * sizeof(DBF_FIELD) + 10);
 
-	dbf_header = (DBF_HEADER*) gMemCur;
-	gMemCur += sizeof(DBF_HEADER);
+	dbf_header = (DBF_HEADER*) rout_mem.MemCur;
+	rout_mem.MemCur += sizeof(DBF_HEADER);
 
 	// Приготовить дату и время
 	struct tm *today = 0;
@@ -218,7 +218,7 @@ static Bool MakeDbfHeader()
 	dbf_header->month = today->tm_mon+1;
 	dbf_header->day   = today->tm_mday;
 	dbf_header->header_size = sizeof(DBF_HEADER) +
-							gTableCols * sizeof(DBF_FIELD)
+							rout_br.TableCols * sizeof(DBF_FIELD)
 							+ 1;
 	dbf_header->record_size = 1;	// Пробел в начале записи
 
@@ -226,25 +226,25 @@ static Bool MakeDbfHeader()
 	dbf_header->language = DbfLanguage();
 
 	// Создать дескрипторы полей
-	dbf_fields = (DBF_FIELD*) gMemCur;
+	dbf_fields = (DBF_FIELD*) rout_mem.MemCur;
 
-	for(gIndexTableCol = 0;
-		gIndexTableCol < gTableCols;
-		gIndexTableCol++,
-		gMemCur += sizeof(DBF_FIELD)
+	for(rout_br.IndexTableCol = 0;
+		rout_br.IndexTableCol < rout_br.TableCols;
+		rout_br.IndexTableCol++,
+		rout_mem.MemCur += sizeof(DBF_FIELD)
 		)
 		{
 		// Дескриптор поля
-		DBF_FIELD *f = &dbf_fields[gIndexTableCol];
+		DBF_FIELD *f = &dbf_fields[rout_br.IndexTableCol];
 
 		// Имя поля "col_n"
-		sprintf(f->name,"col_%ld",gIndexTableCol+1);
+		sprintf(f->name,"col_%ld",rout_br.IndexTableCol+1);
 
 		// Тип поля всегда текстовый
 		f->type = 'C';
 
 		// Ширина колонки
-		long w = gTableColWidths[gIndexTableCol];
+		long w = rout_br.TableColWidths[rout_br.IndexTableCol];
 		if (w > 254)
 			POSSIBLE_LOSS_OF_DATA;
 
@@ -258,7 +258,7 @@ static Bool MakeDbfHeader()
 		}
 
 	// Признак конца заголовка
-	*gMemCur++ = DBF_TERM_BYTE;
+	*rout_mem.MemCur++ = DBF_TERM_BYTE;
 	return TRUE;
 }
 //********************************************************************

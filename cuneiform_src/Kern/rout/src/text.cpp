@@ -104,7 +104,7 @@ Bool Static_MakeText(
 			// Установить язык
 			{
 			long lang = CED_GetCharFontLang(static_cast<CED_char>(hObject));
-			if (lang != gLanguage)
+			if (lang != rout_opt.Language)
 				SetLanguage(lang);
 			}
 
@@ -115,8 +115,8 @@ Bool Static_MakeText(
 		case BROWSE_LINE_END:
 			// Конец строки
 			if ( 0 ||
-				gFormat==ROUT_FMT_SmartText ||
-				( gPreserveLineBreaks || gEdLineHardBreak)
+				rout_opt.Format==ROUT_FMT_SmartText ||
+				( rout_opt.PreserveLineBreaks || rout_br.EdLineHardBreak)
 				)
 				NEW_LINE;
 			break;
@@ -130,7 +130,7 @@ Bool Static_MakeText(
 			// Начало таблицы
 
 			// Включить таблицу в текст страницы
-			if (gTableTextOptions & ROUT_TABLE_TEXT_INCLUDED)
+			if (rout_opt.TableTextOptions & ROUT_TABLE_TEXT_INCLUDED)
 				{if (!IncludeTable()) return FALSE;}
 			else
 				// Обозначить место таблицы в тексте страницы
@@ -158,11 +158,11 @@ Bool NewLine()
 	CHECK_MEMORY(10);
 
 	// Для модуля Words.cpp
-	gCharBack = gMemCur;
+	rout_br.CharBack = rout_mem.MemCur;
 
-	Byte *p = (Byte*)gEOL;
+	const Byte *p = (const Byte*)gEOL;
 	while(*p)
-		*gMemCur++ = *p++;
+		*rout_mem.MemCur++ = *p++;
 
 	return TRUE;
 }
@@ -178,19 +178,19 @@ Bool OneChar(CED_char charHandle)
 	// source symbol
 	Byte c1 = alt->alternative;
 
-	Byte c2 = gActiveCodeTable[c1];
+	Byte c2 = rout_codes.ActiveCodeTable[c1];
 
 	// remember for the  Words.cpp module
 	gCharHandle = charHandle;
 	gAlt = alt;
-	gCharCode = c1;
-	gCharBack = gMemCur;
+	rout_br.CharCode = c1;
+	rout_br.CharBack = rout_mem.MemCur;
 
 	// Пробелы, вставленные для выравнивания SmartText,
 	// имеют оценку 253; их следует пропускать
 	// для всех остальных форматов
 	if (c1 == ' ' && alt->probability == 253 &&
-		gFormat != ROUT_FMT_SmartText
+		rout_opt.Format != ROUT_FMT_SmartText
 	    )
 		return TRUE;
 
@@ -199,14 +199,14 @@ Bool OneChar(CED_char charHandle)
 		{
 		// unknows symbol
 		case bad_char:
-			c2 = gBadChar;
+			c2 = rout_opt.BadChar;
 			break;
 
 		case 0x97:
 			//  long dash -> double hyphen
 			// except SmartText и HTML
 			// 29.02.2000
-			if (gFormat == ROUT_FMT_HTML || gFormat == ROUT_FMT_HOCR || gActiveCode==ROUT_CODE_UTF8)
+			if (rout_opt.Format == ROUT_FMT_HTML || rout_opt.Format == ROUT_FMT_HOCR || rout_opt.ActiveCode==ROUT_CODE_UTF8)
 				{
 				// there is long dash in html and unicode
 				c2 = c1;
@@ -214,30 +214,30 @@ Bool OneChar(CED_char charHandle)
 			else
 				{
 				c2 = '-';
-				if (gFormat != ROUT_FMT_SmartText)
-					*gMemCur++ = '-';
+				if (rout_opt.Format != ROUT_FMT_SmartText)
+					*rout_mem.MemCur++ = '-';
 				}
 			break;
 
 		// Угловые скобки в HTML заменяются на круглые
 		case '<':
 		case '>':
-			if (gFormat == ROUT_FMT_HTML || gFormat == ROUT_FMT_HOCR) {
-				*gMemCur++ = '&';
-				*gMemCur++ = (c1 == '<' ? 'l' : 'g');
-				*gMemCur++ = 't';
-				*gMemCur++ = ';';
+			if (rout_opt.Format == ROUT_FMT_HTML || rout_opt.Format == ROUT_FMT_HOCR) {
+				*rout_mem.MemCur++ = '&';
+				*rout_mem.MemCur++ = (c1 == '<' ? 'l' : 'g');
+				*rout_mem.MemCur++ = 't';
+				*rout_mem.MemCur++ = ';';
 				return TRUE;
 			}
 			break;
 
 		case '&':
-                        if(gFormat == ROUT_FMT_HTML || gFormat == ROUT_FMT_HOCR) {
-                            *gMemCur++ = '&';
-                            *gMemCur++ = 'a';
-                            *gMemCur++ = 'm';
-                            *gMemCur++ = 'p';
-                            *gMemCur++ = ';';
+                        if(rout_opt.Format == ROUT_FMT_HTML || rout_opt.Format == ROUT_FMT_HOCR) {
+                            *rout_mem.MemCur++ = '&';
+                            *rout_mem.MemCur++ = 'a';
+                            *rout_mem.MemCur++ = 'm';
+                            *rout_mem.MemCur++ = 'p';
+                            *rout_mem.MemCur++ = ';';
                             return TRUE;
                         }
                         break;
@@ -245,30 +245,30 @@ Bool OneChar(CED_char charHandle)
 		// Дифтонг oe / OE
 		case oe_deaf_sound:
 			if( FALSE == (
-					gLanguage==PUMA_LANG_RUSSIAN ||
-					langKaz ||   // 18.08.98 E.P.
-					gLanguage==PUMA_LANG_FRENCH &&
-					gActiveCode==ROUT_CODE_ANSI
+					rout_opt.Language==PUMA_LANG_RUSSIAN ||
+					rout_opt.langKaz ||   // 18.08.98 E.P.
+					rout_opt.Language==PUMA_LANG_FRENCH &&
+					rout_opt.ActiveCode==ROUT_CODE_ANSI
 					) ||
-					gFormat == ROUT_FMT_HTML || gFormat == ROUT_FMT_HOCR
+					rout_opt.Format == ROUT_FMT_HTML || rout_opt.Format == ROUT_FMT_HOCR
 				)
 				{
-				*gMemCur++ = 'o';
+				*rout_mem.MemCur++ = 'o';
 				c2='e';
 				}
 			break;
 
 		case OE_cap_deaf_sound:
 			if( FALSE == (
-					gLanguage==PUMA_LANG_RUSSIAN ||
-					langKaz ||   // 18.08.98 E.P.
-					gLanguage==PUMA_LANG_FRENCH &&
-					gActiveCode==ROUT_CODE_ANSI
+					rout_opt.Language==PUMA_LANG_RUSSIAN ||
+					rout_opt.langKaz ||   // 18.08.98 E.P.
+					rout_opt.Language==PUMA_LANG_FRENCH &&
+					rout_opt.ActiveCode==ROUT_CODE_ANSI
 					) ||
-					gFormat == ROUT_FMT_HTML || gFormat == ROUT_FMT_HOCR
+					rout_opt.Format == ROUT_FMT_HTML || rout_opt.Format == ROUT_FMT_HOCR
 				)
 				{
-				*gMemCur++ = 'O';
+				*rout_mem.MemCur++ = 'O';
 				c2='E';
 				}
 			break;
@@ -276,46 +276,46 @@ Bool OneChar(CED_char charHandle)
 		//	0xA9 © -> (C),
 		//	0xAE ® -> (R)
 		case  0xA9:  case  0xAE:
-		    if(gActiveCode == ROUT_CODE_UTF8)
+		    if(rout_opt.ActiveCode == ROUT_CODE_UTF8)
 		        break;
 
-			if( gActiveCode==ROUT_CODE_ASCII ||
-				gActiveCode==ROUT_CODE_ISO
+			if( rout_opt.ActiveCode==ROUT_CODE_ASCII ||
+				rout_opt.ActiveCode==ROUT_CODE_ISO
 			  )
-				*gMemCur++ = '(';
+				*rout_mem.MemCur++ = '(';
 
-			*gMemCur++ = c2;
+			*rout_mem.MemCur++ = c2;
 
-			if( gActiveCode==ROUT_CODE_ASCII ||
-				gActiveCode==ROUT_CODE_ISO
+			if( rout_opt.ActiveCode==ROUT_CODE_ASCII ||
+				rout_opt.ActiveCode==ROUT_CODE_ISO
 			  )
-				*gMemCur++ = ')';
+				*rout_mem.MemCur++ = ')';
 
 			return TRUE;
 
 		// 0x99 ™ -> (TM) except ANSI and UTF8
 		case  0x99:
-            if( gActiveCode!=ROUT_CODE_ANSI && gActiveCode!=ROUT_CODE_UTF8)
+            if( rout_opt.ActiveCode!=ROUT_CODE_ANSI && rout_opt.ActiveCode!=ROUT_CODE_UTF8)
 				{
-				*gMemCur++ = '(';
-				*gMemCur++ = c2;	// 'T'
-				*gMemCur++ = 'M';
-				*gMemCur++ = ')';
+				*rout_mem.MemCur++ = '(';
+				*rout_mem.MemCur++ = c2;	// 'T'
+				*rout_mem.MemCur++ = 'M';
+				*rout_mem.MemCur++ = ')';
 				return TRUE;
 				}
 
 			break;
 
 		}	// switch(c1)
-		if(gActiveCode!=ROUT_CODE_UTF8){
-				*gMemCur++ = c2;
+		if(rout_opt.ActiveCode!=ROUT_CODE_UTF8){
+				*rout_mem.MemCur++ = c2;
 		}
 		else {
 			const unsigned char *utfchar; /* type matches getUTF8Str return */
 			utfchar = getUTF8Str((unsigned char)c2, GetCodePage());
 			int i;
 			for(i=0; utfchar[i] != '\0' ;i++){
-				*gMemCur++ = utfchar[i];
+				*rout_mem.MemCur++ = utfchar[i];
 			}
 		}
 	return TRUE;
@@ -334,8 +334,8 @@ Bool PutString(char *s)
 
 	CHECK_MEMORY(lth+10);	// С запасом
 
-	strcpy((char*)gMemCur,s);
-	gMemCur += lth;
+	strcpy((char*)rout_mem.MemCur,s);
+	rout_mem.MemCur += lth;
 	return TRUE;
 }
 //********************************************************************
@@ -348,8 +348,8 @@ Bool PutSpaces(long lth)
 
 	CHECK_MEMORY(lth+10);	// С запасом
 
-	memset (gMemCur,' ', lth);
-	gMemCur += lth;
+	memset (rout_mem.MemCur,' ', lth);
+	rout_mem.MemCur += lth;
 	return TRUE;
 }
 //********************************************************************
@@ -372,10 +372,10 @@ char word1[40]="", word2[40]="", word3[40]="", word4[40]="";
 	char buf[1000] = "";
 	sprintf(buf,
 			"<< %s %ld: %s %ld, %s %ld, %s %ld >>",
-			word1, gHitTables,
-			word2, gTableRows,
-			word3, gTableCols,
-			word4, gTableCells);
+			word1, rout_br.HitTables,
+			word2, rout_br.TableRows,
+			word3, rout_br.TableCols,
+			word4, rout_br.TableCells);
 
 	PUT_STRING(buf);
 	NEW_LINE;
@@ -390,19 +390,19 @@ static Bool IncludeTable()
 */
 
 	// Сохранить начало памяти
-	Byte *saveMemStart = gMemStart;
+	Byte *saveMemStart = rout_mem.MemStart;
 
 	// Начало оставшейся свободной памяти
-	gMemStart = gMemCur;
+	rout_mem.MemStart = rout_mem.MemCur;
 
 	// Обнулить свободную память
-	memset(gMemStart,0,gMemEnd - gMemStart);
+	memset(rout_mem.MemStart,0,rout_mem.MemEnd - rout_mem.MemStart);
 
 	// Вызвать табличный текст
 	Bool good = MakeTableText();
 
 	// Восстановить начало памяти
-	gMemStart = saveMemStart;
+	rout_mem.MemStart = saveMemStart;
 
 	return good;
 }

@@ -166,6 +166,11 @@ def is_declarator(b, pos):
     op = m.group(2).strip()
     if '&&' in op:
         return False
+    # a declaration starts a statement, a parameter or a member: 'a[i*x]'
+    # or 'y = i *x' are expressions however the names look
+    lead = before[:m.start(1)].rstrip()
+    if lead and lead[-1] in '[=+-*/%<>&|!?^~':
+        return False
     if op:
         return m.group(1) in known_types() or m.group(1).endswith('_t')
     return True

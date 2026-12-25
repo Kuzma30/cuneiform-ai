@@ -630,7 +630,7 @@ Bool UpdateActiveCodeTable()
 
 	// Индекс в code_table[]
 	long indexCodeTable = 1;
-	switch(gActiveCode)
+	switch(rout_opt.ActiveCode)
 		{
 		case ROUT_CODE_ASCII: indexCodeTable  = 0; break;
 		case ROUT_CODE_ANSI:  indexCodeTable  = 1; break;
@@ -641,19 +641,19 @@ Bool UpdateActiveCodeTable()
 
 	/* SetActiveCode() runs before SetLanguage(), while gLanguage is still -1:
 	   that used to index ansi_table[-1]. SetLanguage() calls us again. */
-	if ( gLanguage < 0 || gLanguage >= PUMA_LANG_TOTAL )
+	if ( rout_opt.Language < 0 || rout_opt.Language >= PUMA_LANG_TOTAL )
 		{
-		gActiveCodeTable = NULL;
+		rout_codes.ActiveCodeTable = NULL;
 		return FALSE;
 		}
-	gActiveCodeTable = code_table[indexCodeTable ][gLanguage];
-	if ( !gActiveCodeTable )
+	rout_codes.ActiveCodeTable = code_table[indexCodeTable ][rout_opt.Language];
+	if ( !rout_codes.ActiveCodeTable )
 		{
 		NOT_IMPLEMENTED;
 		return FALSE;
 		}
 	// Специальная настройка ASCIII для Узбекского и Казахского
-	if (gActiveCode == ROUT_CODE_ASCII)
+	if (rout_opt.ActiveCode == ROUT_CODE_ASCII)
 		{
 		// Корректное сохранение и восстановление
 		// оригинальной таблицы. 17.10.98  E.P.
@@ -671,10 +671,10 @@ Bool UpdateActiveCodeTable()
 			}
 
 		// Change ascii_cyr for Uzbek language. 06.05.98 E.P.
-		if (langUzbek)
+		if (rout_opt.langUzbek)
 			{
 			// По информации из секции [TigerToUserCharSet] REC6UZB.DAT
-			if ( gCountTigerToUserCharSet )
+			if ( rout_codes.CountTigerToUserCharSet )
 				ChangeUserFontToAscii();
 			else  // Перекодировка из шрифта "PANDA Courier UZ" в DOS-кодировку
 				{
@@ -698,10 +698,10 @@ Bool UpdateActiveCodeTable()
 			fromcp1250_to_cp852();
 
 		// Change ascii_cyr for Kazakh language. 17.08.98 E.P.
-		if (langKaz)
+		if (rout_opt.langKaz)
 			{
 			// По информации из секции [TigerToUserCharSet] REC6KAZ.DAT
-			if ( gCountTigerToUserCharSet )
+			if ( rout_codes.CountTigerToUserCharSet )
 				ChangeUserFontToAscii();
 			else
 				{
@@ -732,9 +732,9 @@ Bool UpdateActiveCodeTable()
 	// символы, набираемые на клавиатуре
 	if (gWinFrench)
 		{
-		gActiveCodeTable[0x91/*KEY_D5*/] = 0xd5;
-		gActiveCodeTable[0x92/*KEY_D7*/] = 0xd7;
-		gActiveCodeTable[0x93/*KEY_D8*/] = 0xd8;
+		rout_codes.ActiveCodeTable[0x91/*KEY_D5*/] = 0xd5;
+		rout_codes.ActiveCodeTable[0x92/*KEY_D7*/] = 0xd7;
+		rout_codes.ActiveCodeTable[0x93/*KEY_D8*/] = 0xd8;
 		}
 
 	return TRUE;
@@ -748,11 +748,11 @@ long code1,code2,code3;
 
 // For Uzbek and Kazakh. 17.10.98.   E.P.
 
-for (index=0;index < gCountTigerToUserCharSet; index++ )
+for (index=0;index < rout_codes.CountTigerToUserCharSet; index++ )
     {
-    code1 = gTigerToUserCharSet[0][index];  // Tiger
-    code2 = gTigerToUserCharSet[1][index];  // Windows
-    code3 = gTigerToUserCharSet[2][index];  // DOS
+    code1 = rout_codes.TigerToUserCharSet[0][index];  // Tiger
+    code2 = rout_codes.TigerToUserCharSet[1][index];  // Windows
+    code3 = rout_codes.TigerToUserCharSet[2][index];  // DOS
 
     // Argument is in Windows font coding.
     // Value is in DOS coding.
@@ -842,10 +842,10 @@ static long cp_ansi[PUMA_LANG_TOTAL]={
 	1254	// LANG_TURKISH	   27
 };
 
-	if(gActiveCode == ROUT_CODE_ASCII)
-		return cp_ascii[gLanguage];
+	if(rout_opt.ActiveCode == ROUT_CODE_ASCII)
+		return cp_ascii[rout_opt.Language];
 	else
-		return cp_ansi[gLanguage];
+		return cp_ansi[rout_opt.Language];
 }
 //*************************************************************************
 void fromcp1250_to_cp852()	// 05.09.2000 E.P.

@@ -71,7 +71,7 @@ static Byte *gDefis = NULL;
 //********************************************************************
 Bool IsLetter(Byte c)
 {
-	Byte type = gAlphabetTable[c];
+	Byte type = rout_codes.AlphabetTable[c];
 
 	return (type & CASE_UPPER) ||
 		   (type & CASE_LOWER);
@@ -98,7 +98,7 @@ Bool WordsControl(
 			gLastEOL = NULL;
 			gBegWord = NULL;
 			gDefis = NULL;
-			gCharBack = NULL;
+			rout_br.CharBack = NULL;
 			break;
 
 		case BROWSE_PARAGRAPH_END:
@@ -110,35 +110,35 @@ Bool WordsControl(
 			gLastEOL = NULL;
 			gBegWord = NULL;
 			gDefis = NULL;
-			gCharBack = NULL;
+			rout_br.CharBack = NULL;
 			break;
 
 		case BROWSE_LINE_END:
 			// Конец строки
 			// Запоминается адрес до записи конца строки
 			// или пробела в начале следующей строки
-			if ( gCharBack && IsEOL(*gCharBack) )
-				gLastEOL = gCharBack;
+			if ( rout_br.CharBack && IsEOL(*rout_br.CharBack) )
+				gLastEOL = rout_br.CharBack;
 			else
-				gLastEOL = gMemCur;
+				gLastEOL = rout_mem.MemCur;
 			break;
 
 		case BROWSE_LINE_START:
 			// Начало строки
 			{
 			/* nothing before the first character of the buffer */
-			Byte c = (gMemCur > gMemStart) ? *(gMemCur-1) : 0;	// Предыдущий символ
+			Byte c = (rout_mem.MemCur > rout_mem.MemStart) ? *(rout_mem.MemCur-1) : 0;	// Предыдущий символ
 			if (gLastEOL &&			// Предыдущая строка
 				c &&				// Не кончается нулем
 				!IsEOL(c) &&		// Нет конца строки текста
-				!(gFormat==ROUT_FMT_HTML && gMemCur - gMemStart >= 4 && // Нет конца строки HTML
-				  !memcmp("<br>",(char*)gMemCur-4,4)
+				!(rout_opt.Format==ROUT_FMT_HTML && rout_mem.MemCur - rout_mem.MemStart >= 4 && // Нет конца строки HTML
+				  !memcmp("<br>",(char*)rout_mem.MemCur-4,4)
 				 ) &&
 				c != ' '			// На конце не пробел
 				)
 				{
 				// Вставить пробел перед новой строкой
-				*gMemCur++ = ' ';
+				*rout_mem.MemCur++ = ' ';
 				}
 			}
 			break;
@@ -147,32 +147,32 @@ Bool WordsControl(
 			// Символ
 
 			// Буква
-			if (IS_LETTER(gCharCode))
+			if (IS_LETTER(rout_br.CharCode))
 				{
 				// Начало слова
 				if(!gBegWord)
-					gBegWord = gCharBack;
+					gBegWord = rout_br.CharBack;
 				}
 			// Не буква. А слово есть.
 			else if (gBegWord)
 				{
 				// Дефис
-				if (gCharCode == '-')
+				if (rout_br.CharCode == '-')
 					{
-					Byte c = *(gMemCur-2);	// Предыдущий символ
+					Byte c = *(rout_mem.MemCur-2);	// Предыдущий символ
 					if ( c == '-' )
 						{
 						// Два дефиса подряд это тире
-						if ( gDefis == gMemCur-2 )
+						if ( gDefis == rout_mem.MemCur-2 )
 							gDefis = 0;
 						}
 					else
 						{
 						// Скрытый дефис в "мягкой" строке может быть удален
-						if ( gEdCharHidden &&
-							!(gPreserveLineBreaks || gEdLineHardBreak)
+						if ( rout_br.EdCharHidden &&
+							!(rout_opt.PreserveLineBreaks || rout_br.EdLineHardBreak)
 						   )
- 							gDefis = gCharBack;
+ 							gDefis = rout_br.CharBack;
 						}
 					}
 
@@ -210,9 +210,9 @@ Bool WordEnd()
 		// Стереть дефис и пробел между строками
 		long lth = 2;
 		memmove(gDefis, gDefis + lth,
-			   gMemCur - gDefis - lth);
-		gMemCur -= lth;
-		*gMemCur = 0;
+			   rout_mem.MemCur - gDefis - lth);
+		rout_mem.MemCur -= lth;
+		*rout_mem.MemCur = 0;
 		}
 
 	gBegWord = NULL;

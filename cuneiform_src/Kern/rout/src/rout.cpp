@@ -98,10 +98,10 @@ Bool32 ROUT_UnloadEd(void)
     // Страница была загружена мной?
     if(gPageLoadedByMe)
     {
-        CED_DeletePage(gPageHandle);
+        CED_DeletePage(rout_br.PageHandle);
     }
 
-    gPageHandle = NULL;
+    rout_br.PageHandle = NULL;
     gPageLoadedByMe = FALSE;
 
     return TRUE;
@@ -119,7 +119,7 @@ Bool32 ROUT_SaveObject(
     ClearError();
 
     // Загружена ли страница
-    if ( !gPageHandle )
+    if ( !rout_br.PageHandle )
     {
         PAGE_NOT_LOADED;
         return FALSE;
@@ -167,9 +167,9 @@ Bool32 ROUT_SaveObject(
     }
 
     // Дополнение в конец файла
-    if (append && (gFormat == ROUT_FMT_Text ||
-                   gFormat == ROUT_FMT_SmartText ||
-                   gFormat == ROUT_FMT_TableText ||
+    if (append && (rout_opt.Format == ROUT_FMT_Text ||
+                   rout_opt.Format == ROUT_FMT_SmartText ||
+                   rout_opt.Format == ROUT_FMT_TableText ||
                    0))
     {
         pos = fseek(f, 0, SEEK_END);
@@ -193,8 +193,8 @@ Bool32 ROUT_SaveObject(
     }
 
     // Записать данные из памяти
-    ulong lth = gMemCur - gMemStart;
-    if ( fwrite((char*)gMemStart, 1, lth, f) != lth)
+    ulong lth = rout_mem.MemCur - rout_mem.MemStart;
+    if ( fwrite((char*)rout_mem.MemStart, 1, lth, f) != lth)
     {
         fclose(f);
         FreeWorkMem();
@@ -226,7 +226,7 @@ Bool32 ROUT_GetObject
     ClearError();
 
     // Загружена ли страница
-    if ( !gPageHandle )
+    if ( !rout_br.PageHandle )
     {
         PAGE_NOT_LOADED;
         return FALSE;
@@ -235,7 +235,7 @@ Bool32 ROUT_GetObject
     // Установить рабочую память
     INIT_MEMORY(lpMem,*sizeMem);
 
-    switch(gFormat)
+    switch(rout_opt.Format)
     {
                 case ROUT_FMT_Text:
                 case ROUT_FMT_SmartText:
@@ -266,7 +266,7 @@ Bool32 ROUT_GetObject
     }
 
     // Сколько использовано памяти
-    *sizeMem = gMemCur - gMemStart;
+    *sizeMem = rout_mem.MemCur - rout_mem.MemStart;
 
     return (gwLowRC_rout?FALSE:TRUE);
 }
@@ -294,11 +294,11 @@ Bool SetLanguage(long language)
 
     ASSERT(PUMA_LANG_UZBEK==16);
 
-    gLanguage = language;
+    rout_opt.Language = language;
 
-    langUzbek = ( gLanguage == PUMA_LANG_UZBEK );
-    langKaz = ( gLanguage == PUMA_LANG_KAZ ||
-                gLanguage == PUMA_LANG_KAZ_ENG
+    rout_opt.langUzbek = ( rout_opt.Language == PUMA_LANG_UZBEK );
+    rout_opt.langKaz = ( rout_opt.Language == PUMA_LANG_KAZ ||
+                rout_opt.Language == PUMA_LANG_KAZ_ENG
                 );
 
     if ( !UpdateActiveAlphabet() )
@@ -324,7 +324,7 @@ Bool SetFormat(long format)
          format == ROUT_FMT_HOCR ||
          0)
     {
-        gFormat = format;
+        rout_opt.Format = format;
         return TRUE;
     }
 
@@ -342,7 +342,7 @@ Bool SetActiveCode(long code)
         return FALSE;
     }
 
-    gActiveCode = code;
+    rout_opt.ActiveCode = code;
 
     UpdateActiveCodeTable();
     return TRUE;
@@ -359,7 +359,7 @@ long ROUT_CountObjects()
     //
     ClearError();
 
-    switch ( gFormat )
+    switch ( rout_opt.Format )
     {
                 case ROUT_FMT_Text:
                 case ROUT_FMT_SmartText:
@@ -380,7 +380,7 @@ long ROUT_CountObjects()
                    TRUE	// wantSkipParagraphs
                    );
 
-        return gHitTables;
+        return rout_br.HitTables;
 
                 default:
         {
@@ -405,13 +405,13 @@ Bool Static_GetTargetObject(
     if(reason == BROWSE_PAGE_START)
         countObjectsFound = 0;
 
-    switch ( gFormat )
+    switch ( rout_opt.Format )
     {
                 case ROUT_FMT_Text:
                 case ROUT_FMT_SmartText:
                 case ROUT_FMT_HTML:
                 case ROUT_FMT_HOCR:
-        gTargetObjectHandle = gPageHandle;
+        gTargetObjectHandle = rout_br.PageHandle;
         return FALSE;	// Закончить поиск
 
                 case ROUT_FMT_TableText:
@@ -452,7 +452,7 @@ Bool32 ROUT_SetAlphabet(
     memset( &gUpper[0], 0, sizeof(gUpper));
     memset( &gLower[0], 0, sizeof(gLower));
     memset( &gVowels[0], 0, sizeof(gVowels));
-    memset( &gAlphabetTable[0], 0, sizeof(gAlphabetTable));
+    memset( &rout_codes.AlphabetTable[0], 0, sizeof(rout_codes.AlphabetTable));
 
     if (strlen(upper) != sizeAlphabet ||
         strlen(lower) != sizeAlphabet ||
@@ -480,16 +480,16 @@ Bool32 ROUT_SetAlphabet(
     Byte *p = NULL;
 
     for ( p = gUpper; * p; p++)
-        gAlphabetTable[*p] |= CASE_UPPER;
+        rout_codes.AlphabetTable[*p] |= CASE_UPPER;
 
     for ( p = gLower; * p; p++)
-        gAlphabetTable[*p] |= CASE_LOWER;
+        rout_codes.AlphabetTable[*p] |= CASE_LOWER;
 
     for ( p = gVowels; * p; p++)
-        gAlphabetTable[*p] |= CASE_VOWEL;
+        rout_codes.AlphabetTable[*p] |= CASE_VOWEL;
 
     for ( p = (Byte*)"0123456789"; * p; p++)
-        gAlphabetTable[*p] |= CASE_DIGIT;
+        rout_codes.AlphabetTable[*p] |= CASE_DIGIT;
 
     return TRUE;
 }
@@ -506,7 +506,7 @@ char *ROUT_GetDefaultObjectName(
     char suffix[40] = "", ext[5] = "";
     static char name[_MAX_PATH] = "";
 
-    switch(gFormat)
+    switch(rout_opt.Format)
     {
                 case ROUT_FMT_Text:
         //strcpy(suffix,"");
@@ -550,13 +550,13 @@ char *ROUT_GetDefaultObjectName(
         }
     }
 
-    switch(gActiveCode)
+    switch(rout_opt.ActiveCode)
     {
                 case ROUT_CODE_ASCII:
-        if ( gFormat != ROUT_FMT_Text &&
-             gFormat != ROUT_FMT_SmartText &&
-             gFormat != ROUT_FMT_TableText &&
-             gFormat != ROUT_FMT_DBF
+        if ( rout_opt.Format != ROUT_FMT_Text &&
+             rout_opt.Format != ROUT_FMT_SmartText &&
+             rout_opt.Format != ROUT_FMT_TableText &&
+             rout_opt.Format != ROUT_FMT_DBF
              )
         {
             NOT_IMPLEMENTED;
@@ -571,12 +571,12 @@ char *ROUT_GetDefaultObjectName(
         break;
 
                 case ROUT_CODE_KOI8R:
-        if ( gFormat != ROUT_FMT_Text &&
-             gFormat != ROUT_FMT_SmartText &&
-             gFormat != ROUT_FMT_TableText &&
-             gFormat != ROUT_FMT_DBF &&
-             gFormat != ROUT_FMT_HTML &&
-             gFormat != ROUT_FMT_HOCR
+        if ( rout_opt.Format != ROUT_FMT_Text &&
+             rout_opt.Format != ROUT_FMT_SmartText &&
+             rout_opt.Format != ROUT_FMT_TableText &&
+             rout_opt.Format != ROUT_FMT_DBF &&
+             rout_opt.Format != ROUT_FMT_HTML &&
+             rout_opt.Format != ROUT_FMT_HOCR
              )
         {
             NOT_IMPLEMENTED;
@@ -587,12 +587,12 @@ char *ROUT_GetDefaultObjectName(
         break;
 
                 case ROUT_CODE_ISO:
-        if ( gFormat != ROUT_FMT_Text &&
-             gFormat != ROUT_FMT_SmartText &&
-             gFormat != ROUT_FMT_TableText &&
-             gFormat != ROUT_FMT_DBF &&
-             gFormat != ROUT_FMT_HTML &&
-             gFormat != ROUT_FMT_HOCR
+        if ( rout_opt.Format != ROUT_FMT_Text &&
+             rout_opt.Format != ROUT_FMT_SmartText &&
+             rout_opt.Format != ROUT_FMT_TableText &&
+             rout_opt.Format != ROUT_FMT_DBF &&
+             rout_opt.Format != ROUT_FMT_HTML &&
+             rout_opt.Format != ROUT_FMT_HOCR
              )
         {
             NOT_IMPLEMENTED;
@@ -603,10 +603,10 @@ char *ROUT_GetDefaultObjectName(
         break;
 
                 case ROUT_CODE_UTF8:
-        if ( gFormat != ROUT_FMT_Text &&
-             gFormat != ROUT_FMT_SmartText &&
-             gFormat != ROUT_FMT_TableText &&
-             gFormat != ROUT_FMT_HTML
+        if ( rout_opt.Format != ROUT_FMT_Text &&
+             rout_opt.Format != ROUT_FMT_SmartText &&
+             rout_opt.Format != ROUT_FMT_TableText &&
+             rout_opt.Format != ROUT_FMT_HTML
              )
         {
             NOT_IMPLEMENTED;
@@ -623,7 +623,7 @@ char *ROUT_GetDefaultObjectName(
         }
     }
 
-    strcpy(name,gPageName);	// Имя страницы без расширения
+    strcpy(name,rout_opt.PageName);	// Имя страницы без расширения
     strcat(name,suffix);
 
     // Добавить индекс объекта начиная от 2
@@ -649,8 +649,8 @@ static Bool GetWorkMem()
     if (!p )
     {
         // Использовать собственный кусок памяти
-        p = (Byte*)gOwnMemory;
-        lth = gOwnMemorySize;
+        p = (Byte*)rout_mem.OwnMemory;
+        lth = rout_mem.OwnMemorySize;
 
         DEBUG_PRINT("ROUT.CPP MyGetFreeMem: MyAlloc failed, using own memory");
     }
@@ -668,15 +668,15 @@ static Bool FreeWorkMem()
     Bool good = TRUE;
 
     // Собственную память не сдавать
-    if (gMemStart &&
-        gMemStart != gOwnMemory
+    if (rout_mem.MemStart &&
+        rout_mem.MemStart != rout_mem.OwnMemory
         )
-        good =  MyFree(gMemStart);
+        good =  MyFree(rout_mem.MemStart);
 
     // Забыть адрес памяти
-    gMemStart = NULL;
-    gMemEnd = NULL;
-    gMemCur = NULL;
+    rout_mem.MemStart = NULL;
+    rout_mem.MemEnd = NULL;
+    rout_mem.MemCur = NULL;
 
     return good;
 
@@ -713,7 +713,7 @@ uint32_t ROUT_GetObjectSize(
             )
             {
             FreeWorkMem();
-            return sizeMem + 2*gBumperSize;
+            return sizeMem + 2*rout_mem.BumperSize;
         }
 
         // Повторить попытку с большей памятью
@@ -877,15 +877,15 @@ static Bool UpdateActiveAlphabet()
 
 */
 
-    if (!gAT_sizeAlphabet[gLanguage] ||
-        !gAT_upper[gLanguage] ||
-        !gAT_lower[gLanguage] ||
-        !gAT_vowels[gLanguage] ||
+    if (!gAT_sizeAlphabet[rout_opt.Language] ||
+        !gAT_upper[rout_opt.Language] ||
+        !gAT_lower[rout_opt.Language] ||
+        !gAT_vowels[rout_opt.Language] ||
         !ROUT_SetAlphabet(
-                gAT_sizeAlphabet[gLanguage],
-                gAT_upper[gLanguage],
-                gAT_lower[gLanguage],
-                gAT_vowels[gLanguage]
+                gAT_sizeAlphabet[rout_opt.Language],
+                gAT_upper[rout_opt.Language],
+                gAT_lower[rout_opt.Language],
+                gAT_vowels[rout_opt.Language]
                 )
         )
     {

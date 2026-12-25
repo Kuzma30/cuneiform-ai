@@ -124,20 +124,20 @@ Bool MakeTableText()
 		return FALSE;
 
 	// Сохранить конец памяти
-	Byte *saveMemEnd = gMemEnd;
+	Byte *saveMemEnd = rout_mem.MemEnd;
 
 	// Конец оставшейся свободной памяти,
 	// предусмотреть бампер на конце
-	gMemEnd = (Byte*)gBegLineText - gBumperSize;
+	rout_mem.MemEnd = (Byte*)rout_br.BegLineText - rout_mem.BumperSize;
 
 	// Текущий указатель в памяти
-	gMemCur = gMemStart;
+	rout_mem.MemCur = rout_mem.MemStart;
 
 	// Финальная сборка табличного текста
 	Bool good = BrowseTableText(TableText_Finish);
 
 	// Восстановить конец памяти
-	gMemEnd = saveMemEnd;
+	rout_mem.MemEnd = saveMemEnd;
 
 	// Удалить построчное представление
 	TableText_Delete();
@@ -217,56 +217,56 @@ Bool TableText_Prepare()
 #define USE_MEMORY(a)\
 			{lth = (a);\
 			CHECK_MEMORY(lth);\
-			memset(gMemCur,0,lth);\
-			gMemCur+=lth;}
+			memset(rout_mem.MemCur,0,lth);\
+			rout_mem.MemCur+=lth;}
 
 	long lth = 0;
 
 	// Середина свободной памяти, округленная до 8
-        gMemCur = (Byte*)((((ulong)gMemStart + (ulong)gMemEnd) >>4) <<3);
+        rout_mem.MemCur = (Byte*)((((ulong)rout_mem.MemStart + (ulong)rout_mem.MemEnd) >>4) <<3);
 
 	// Массив дескрипторов строк текста
-	gBegLineText = (LINE_TEXT*)gMemCur;
-	USE_MEMORY(gMaxTextLinesInOneTable*sizeof(gBegLineText[0]));
-	gEndLineText = (LINE_TEXT*)gMemCur;
-	gCurLineText = gBegLineText;
+	rout_br.BegLineText = (LINE_TEXT*)rout_mem.MemCur;
+	USE_MEMORY(rout_opt.MaxTextLinesInOneTable*sizeof(rout_br.BegLineText[0]));
+	gEndLineText = (LINE_TEXT*)rout_mem.MemCur;
+	rout_br.CurLineText = rout_br.BegLineText;
 
 	// Массив верхних координат строк таблицы
-	gTableRowTops = (long*)gMemCur;
-	USE_MEMORY(gTableRows * sizeof(gTableRowTops[0]));
+	gTableRowTops = (long*)rout_mem.MemCur;
+	USE_MEMORY(rout_br.TableRows * sizeof(gTableRowTops[0]));
 
 	// Массив нижних координат строк таблицы
-	gTableRowBottoms = (long*)gMemCur;
-	USE_MEMORY(gTableRows * sizeof(gTableRowBottoms[0]));
+	gTableRowBottoms = (long*)rout_mem.MemCur;
+	USE_MEMORY(rout_br.TableRows * sizeof(gTableRowBottoms[0]));
 
 	// Массив "ширин" колонок таблицы
-	gTableColWidths = (long*)gMemCur;
-	USE_MEMORY(gTableCols * sizeof(gTableColWidths[0]));
+	rout_br.TableColWidths = (long*)rout_mem.MemCur;
+	USE_MEMORY(rout_br.TableCols * sizeof(rout_br.TableColWidths[0]));
 
 	// Массив левых координат колонок таблицы
-	gTableColLefts = (long*)gMemCur;
-	USE_MEMORY(gTableCols * sizeof(gTableColLefts[0]));
+	gTableColLefts = (long*)rout_mem.MemCur;
+	USE_MEMORY(rout_br.TableCols * sizeof(gTableColLefts[0]));
 
 	// Массив правых координат колонок таблицы
-	gTableColRights = (long*)gMemCur;
-	USE_MEMORY(gTableCols * sizeof(gTableColRights[0]));
+	gTableColRights = (long*)rout_mem.MemCur;
+	USE_MEMORY(rout_br.TableCols * sizeof(gTableColRights[0]));
 
 	// Массив дескрипторов ячеек
-	gTableText = (CELL_TEXT*)gMemCur;
-	USE_MEMORY(gTableCells * sizeof(gTableText[0]));
+	gTableText = (CELL_TEXT*)rout_mem.MemCur;
+	USE_MEMORY(rout_br.TableCells * sizeof(gTableText[0]));
 
 	// Текущие объекты на всех уровнях
-	gCellHandle = NULL;
-	gParagraphHandle = NULL;
-	gLineHandle = NULL;
+	rout_br.CellHandle = NULL;
+	rout_br.ParagraphHandle = NULL;
+	rout_br.LineHandle = NULL;
 
 	// Счетчики найденных объектов
-	gHitCells = 0;
-	gHitParagraphs = 0;
-	gHitLines = 0;
+	rout_br.HitCells = 0;
+	rout_br.HitParagraphs = 0;
+	rout_br.HitLines = 0;
 
-	gHitChars = 0;
-	gHitPictures = 0;
+	rout_br.HitChars = 0;
+	rout_br.HitPictures = 0;
 
 	// Дескриптор ячейки
 	gCellText = NULL;
@@ -291,13 +291,13 @@ Bool TableText_Delete()
 
 // Удалить временные массивы, созданные
 // в функции TableText_Prepare().
-	gBegLineText = NULL;
+	rout_br.BegLineText = NULL;
 	gEndLineText = NULL;
-	gCurLineText = NULL;
+	rout_br.CurLineText = NULL;
 
 	gTableRowTops = NULL;
 	gTableRowBottoms = NULL;
-	gTableColWidths = NULL;
+	rout_br.TableColWidths = NULL;
 	gTableColLefts = NULL;
 	gTableColRights = NULL;
 	gTableText = NULL;
@@ -323,7 +323,7 @@ Bool Static_TableText_Prepare(
 			// Установить язык
 			{
 			long lang = CED_GetCharFontLang(static_cast<CED_char>(hObject));
-			if (lang != gLanguage)
+			if (lang != rout_opt.Language)
 				SetLanguage(lang);
 			}
 
@@ -334,12 +334,12 @@ Bool Static_TableText_Prepare(
 		case BROWSE_PARAGRAPH_START:
 			// Начало абзаца
 
-			if (!gPreserveLineBreaks
+			if (!rout_opt.PreserveLineBreaks
 				&& gCellText->lines	// 21.03.2000
 			   )
 				{
 				// Занести адрес строки в дескриптор строки
-				gCurLineText->text = gMemCur;
+				rout_br.CurLineText->text = rout_mem.MemCur;
 
 				// Количество строк в ячейке
 				gCellText->lines++;
@@ -350,14 +350,14 @@ Bool Static_TableText_Prepare(
 		case BROWSE_LINE_START:
 			// Начало строки текста
 
-			if ( (gPreserveLineBreaks || gEdLineHardBreak ||
+			if ( (rout_opt.PreserveLineBreaks || rout_br.EdLineHardBreak ||
 				 !gCellText->lines			// 21.03.2000
 				 )
-				 && !gCurLineText->text		// 21.03.2000
+				 && !rout_br.CurLineText->text		// 21.03.2000
 			   )
 				{
 				// Занести адрес строки в дескриптор строки
-				gCurLineText->text = gMemCur;
+				rout_br.CurLineText->text = rout_mem.MemCur;
 
 				// Количество строк в ячейке
 				gCellText->lines++;
@@ -367,13 +367,13 @@ Bool Static_TableText_Prepare(
 
 		case BROWSE_PARAGRAPH_END:
 			// Конец абзаца
-			if (gCurLineText->text)	// 21.02.2000
+			if (rout_br.CurLineText->text)	// 21.02.2000
 				LineEnd();
 			break;
 
 		case BROWSE_LINE_END:
 			// Конец строки текста
-			if (gPreserveLineBreaks || gEdLineHardBreak)
+			if (rout_opt.PreserveLineBreaks || rout_br.EdLineHardBreak)
 				LineEnd();
 			break;
 
@@ -381,28 +381,28 @@ Bool Static_TableText_Prepare(
 			// Начало ячейки таблицы
 
 			// Дескриптор ячейки
-			gCellText = &gTableText[gIndexTableCell];
+			gCellText = &gTableText[rout_br.IndexTableCell];
 
 			// Занести адрес свободного дескриптора строки
-			gCellText->line = gCurLineText;
+			gCellText->line = rout_br.CurLineText;
 
 			// Занести строку и колонку таблицы
-			gCellText->row = gIndexTableRow;
-			gCellText->col = gIndexTableCol;
+			gCellText->row = rout_br.IndexTableRow;
+			gCellText->col = rout_br.IndexTableCol;
 			break;
 
 		case BROWSE_CELL_END:
 			// Конец ячейки таблицы
 
 			// Ширина колонки таблицы
-			pl = &gTableColWidths[gIndexTableCol];
+			pl = &rout_br.TableColWidths[rout_br.IndexTableCol];
 			*pl = MAX(*pl,gCellText->width);
 
 			// Координата низа строки таблицы для строки таблицы,
 			// в которой заканчивается текущая ячейка
 			pl = &gTableRowBottoms[BottomRow()];
 			*pl = MAX(*pl,
-					gTableRowTops[gIndexTableRow] +
+					gTableRowTops[rout_br.IndexTableRow] +
 						gCellText->lines);
 
 			gCellText = NULL;
@@ -411,13 +411,13 @@ Bool Static_TableText_Prepare(
 		case BROWSE_ROW_START:
 			// Начало строки таблицы
 
-			if ( gIndexTableRow > 0 )
+			if ( rout_br.IndexTableRow > 0 )
 				{
 				// Координата верха строки таблицы
 				// по предыдущей строке таблицы
-				gTableRowTops[gIndexTableRow] =
-					gTableRowBottoms[gIndexTableRow - 1] +
-						gTableTextIntervalBetweenCellsYY;
+				gTableRowTops[rout_br.IndexTableRow] =
+					gTableRowBottoms[rout_br.IndexTableRow - 1] +
+						rout_opt.TableTextIntervalBetweenCellsYY;
 				}
 			break;
 
@@ -425,7 +425,7 @@ Bool Static_TableText_Prepare(
 			// Конец таблицы
 
 			// Высота таблицы по последней строке
-			gTableTextHeight = gTableRowBottoms[gTableRows - 1];
+			gTableTextHeight = gTableRowBottoms[rout_br.TableRows - 1];
 
 			break;
 		}
@@ -440,24 +440,24 @@ static Bool LineEnd()
 {
 // Конец строки текста
 
-	ASSERT(gCurLineText->text);
+	ASSERT(rout_br.CurLineText->text);
 
 	// Длина строки текста
-	long lth = gMemCur - gCurLineText->text;
+	long lth = rout_mem.MemCur - rout_br.CurLineText->text;
 
-	gCurLineText->ltext = lth;
+	rout_br.CurLineText->ltext = lth;
 
 	// Ширина ячейки
 	long *pl = &gCellText->width;
 	*pl = MAX(*pl,lth);
 
 	// Дописать ноль на конце строки текста
-	*gMemCur++ = 0;
+	*rout_mem.MemCur++ = 0;
 
 	// Свободный элемент в массиве дескрипторов строк
-	gCurLineText++;
+	rout_br.CurLineText++;
 
-	if (gCurLineText >= gEndLineText)
+	if (rout_br.CurLineText >= gEndLineText)
 		{
 		NO_MEMORY;
 		return FALSE;
@@ -482,75 +482,75 @@ static Bool TableText_Columns()
 
 	// Справочная обхода ячеек
 	Byte sprav[10000];
-	ASSERT(gTableCells < sizeof(sprav));
+	ASSERT(rout_br.TableCells < sizeof(sprav));
 	memset(&sprav,0,sizeof(sprav));
 
 	// Цикл по колонкам таблицы
-	for (gIndexTableCol = 0;
-		gIndexTableCol < gTableCols;
-		gIndexTableCol++
+	for (rout_br.IndexTableCol = 0;
+		rout_br.IndexTableCol < rout_br.TableCols;
+		rout_br.IndexTableCol++
 		)
 		{
 		// Начало колонки таблицы
-		if ( gIndexTableCol > 0 )
+		if ( rout_br.IndexTableCol > 0 )
 			{
 			// Интервал между колонками
-			gTableColLefts[gIndexTableCol] =
-				gTableColRights[gIndexTableCol-1] +
-					gTableTextIntervalBetweenCellsXX;
+			gTableColLefts[rout_br.IndexTableCol] =
+				gTableColRights[rout_br.IndexTableCol-1] +
+					rout_opt.TableTextIntervalBetweenCellsXX;
 
 			// Разделитель между колонками
-			if (gTableTextSeparators[1])
-				gTableColLefts[gIndexTableCol]++;
+			if (rout_opt.TableTextSeparators[1])
+				gTableColLefts[rout_br.IndexTableCol]++;
 			}
 		else
 			{
 			// Смещение первой колонки от начала строки
-			gTableColLefts[0] = gTableTextLeftIndent;
+			gTableColLefts[0] = rout_opt.TableTextLeftIndent;
 
 			// Разделитель перед первой колонкой
-			if (gTableTextSeparators[0])
+			if (rout_opt.TableTextSeparators[0])
 				gTableColLefts[0]++;
 			}
 
 		// Цикл по строкам таблицы
-		for (gIndexTableRow = 0;
-			gIndexTableRow < gTableRows;
-			gIndexTableRow++
+		for (rout_br.IndexTableRow = 0;
+			rout_br.IndexTableRow < rout_br.TableRows;
+			rout_br.IndexTableRow++
 			)
 			{
 			// Логический номер ячейки
-			gIndexTableCell = gLogicalCells[
-								gIndexTableRow * gTableCols +
-								gIndexTableCol];
+			rout_br.IndexTableCell = rout_br.LogicalCells[
+								rout_br.IndexTableRow * rout_br.TableCols +
+								rout_br.IndexTableCol];
 
 			// Проверить по справочной
-			if(sprav[gIndexTableCell])
+			if(sprav[rout_br.IndexTableCell])
 				continue;	// В этой логической ячейке уже были
 
-			sprav[gIndexTableCell] = 1;
+			sprav[rout_br.IndexTableCell] = 1;
 
 			// Дескриптор ячейки
-			gCellText = &gTableText[gIndexTableCell];
+			gCellText = &gTableText[rout_br.IndexTableCell];
 
 			// Координата правой границы колонки таблицы
 			// для самой правой колонки таблицы,
 			// в которой заканчивается текущая ячейка
 			long *pl = &gTableColRights[RightmostCol()];
 			*pl = MAX(*pl,
-					gTableColLefts[gIndexTableCol] +
+					gTableColLefts[rout_br.IndexTableCol] +
 						gCellText->width);
 
 			} // Конец строки таблицы
 		} // Конец колонки таблицы
 
 	// Ширина таблицы по последней колонке
-	gTableTextWidth = gTableColRights[gTableCols - 1];
+	gTableTextWidth = gTableColRights[rout_br.TableCols - 1];
 
 	gCellText = NULL;
-	gIndexTableCell = 0;
-	gIndexTableRow = 0;
-	gIndexTableCol = 0;
+	rout_br.IndexTableCell = 0;
+	rout_br.IndexTableRow = 0;
+	rout_br.IndexTableCol = 0;
 
 	return TRUE;
 }
@@ -560,21 +560,21 @@ static Bool TableText_CellWidths()
 // Рассчитать ширины ячеек с учетом охваченных колонок
 
 	// Цикл по ячейкам таблицы
-	for (gIndexTableCell = 0;
-		gIndexTableCell < gTableCells;
-		gIndexTableCell++
+	for (rout_br.IndexTableCell = 0;
+		rout_br.IndexTableCell < rout_br.TableCells;
+		rout_br.IndexTableCell++
 		)
 		{
-		gCellText = &gTableText[gIndexTableCell];
-		gIndexTableRow = gCellText->row;
-		gIndexTableCol = gCellText->col;
+		gCellText = &gTableText[rout_br.IndexTableCell];
+		rout_br.IndexTableRow = gCellText->row;
+		rout_br.IndexTableCol = gCellText->col;
 
 		// Правая охваченная колонка
 		long col2 = RightmostCol();
 
 		// Ширина ячейки с учетом охваченных колонок
 		long w = gTableColRights[col2] -
-				 gTableColLefts[gIndexTableCol];
+				 gTableColLefts[rout_br.IndexTableCol];
 
 
 		ASSERT(gCellText->width <=w);
@@ -616,11 +616,11 @@ Bool BrowseTableText(
 
 	Bool empty_line = FALSE;
 
-	gCurLineText = NULL;
+	rout_br.CurLineText = NULL;
 	gCellText = NULL;
-	gIndexTableCell = 0;
-	gIndexTableRow = 0;
-	gIndexTableCol = 0;
+	rout_br.IndexTableCell = 0;
+	rout_br.IndexTableRow = 0;
+	rout_br.IndexTableCol = 0;
 	gYpos = 0;
 	gXpos = 0;
 
@@ -640,12 +640,12 @@ Bool BrowseTableText(
 			if (!empty_line) do
 				{
 				// Выбрать в ячейке строку текста нужного уровня
-				long line = gYpos - gTableRowTops[gIndexTableRow];
+				long line = gYpos - gTableRowTops[rout_br.IndexTableRow];
 
 				if ( line >= 0 && line < gCellText->lines)
 					{
 					// Дескриптор строки текста
-					gCurLineText = &gCellText->line[line];
+					rout_br.CurLineText = &gCellText->line[line];
 
 					// Обработка строки текста
 					BROWSE_TABLE_TEXT_FUNCTION(BROWSE_TABLE_TEXT_STRING);
@@ -655,7 +655,7 @@ Bool BrowseTableText(
 //					ASSERT ( line >= 0 && line < gCellText->lines);
 					}
 
-				gCurLineText = NULL;
+				rout_br.CurLineText = NULL;
 
 				// Переход к самой левой ячейке справа от
 				// текущей ячейки на том же уровне текста
@@ -683,12 +683,12 @@ static long BottomRow()
 // Определить номер самой нижней строки таблицы,
 // которую занимает текущая ячейка
 
-	long row = gIndexTableRow,
-		 col = gIndexTableCol;
+	long row = rout_br.IndexTableRow,
+		 col = rout_br.IndexTableCol;
 
-	while( row < gTableRows &&
-			gIndexTableCell == gLogicalCells[
-							gTableCols * row + col]
+	while( row < rout_br.TableRows &&
+			rout_br.IndexTableCell == rout_br.LogicalCells[
+							rout_br.TableCols * row + col]
 		 )
 		row++;
 
@@ -700,12 +700,12 @@ static long RightmostCol()
 // Определить номер самой правой колонки таблицы,
 // которую занимает текущая ячейка
 
-	long row = gIndexTableRow,
-		 col = gIndexTableCol;
+	long row = rout_br.IndexTableRow,
+		 col = rout_br.IndexTableCol;
 
-	while( col < gTableCols &&
-			gIndexTableCell == gLogicalCells[
-							gTableCols * row + col]
+	while( col < rout_br.TableCols &&
+			rout_br.IndexTableCell == rout_br.LogicalCells[
+							rout_br.TableCols * row + col]
 		 )
 		col++;
 
@@ -746,7 +746,7 @@ static Bool SearchTable(
 
 	// Просмотреть все строки таблицы от верха таблицы
 	// до строки, начинающейся ниже заданного уровня
-	for (long row = 0; row < gTableRows; row++ )
+	for (long row = 0; row < rout_br.TableRows; row++ )
 		{
 		// Стоит ли искать в этой строке
 		if (gYpos > gTableRowBottoms[row])
@@ -758,10 +758,10 @@ static Bool SearchTable(
 
 		// Искать справа от начальной колонки
 		// до первого кандидата
-		for (long col = fromCol; col < gTableCols; col++)
+		for (long col = fromCol; col < rout_br.TableCols; col++)
 			{
 			// Ячейка-кандидат
-			long cell = gLogicalCells[gTableCols * row + col];
+			long cell = rout_br.LogicalCells[rout_br.TableCols * row + col];
 
 			// Диапазон уровней текста в ячейке
 			if (gYpos >= gTableRowTops[row] &&
@@ -785,11 +785,11 @@ static Bool SearchTable(
 		return FALSE;
 
 	// Выдать ответ
-	gIndexTableCell = bestCell;
+	rout_br.IndexTableCell = bestCell;
 	gCellText = &gTableText[bestCell];
-	gIndexTableRow = gCellText->row;
-	gIndexTableCol =  gCellText->col;
-	gXpos = gTableColLefts[gIndexTableCol];
+	rout_br.IndexTableRow = gCellText->row;
+	rout_br.IndexTableCol =  gCellText->col;
+	gXpos = gTableColLefts[rout_br.IndexTableCol];
 	return TRUE;
 
 }
@@ -810,7 +810,7 @@ static Bool CellRight()
 
 	// Колонка справа от исходной ячейки
 	long fromCol = RightmostCol() + 1;
-	if ( fromCol >= gTableCols )
+	if ( fromCol >= rout_br.TableCols )
 		return FALSE;
 
 	// Искать справа на том же уровне текста
@@ -909,10 +909,10 @@ static Bool TableText_Finish(
 
 			// Вставить пробелы и разделитель
 			// перед первой колонкой
-			PUT_SPACES(gTableTextLeftIndent);
+			PUT_SPACES(rout_opt.TableTextLeftIndent);
 
-			if (gTableTextSeparators[0])
-				*gMemCur++ = gTableTextSeparators[0];
+			if (rout_opt.TableTextSeparators[0])
+				*rout_mem.MemCur++ = rout_opt.TableTextSeparators[0];
 
 			break;
 
@@ -921,7 +921,7 @@ static Bool TableText_Finish(
 			// Конец уровня текста
 
 			// Вставить пустые колонки
-			if (!EmptyColumns(col+1,gTableCols-1))
+			if (!EmptyColumns(col+1,rout_br.TableCols-1))
 				return FALSE;
 
 			NEW_LINE;
@@ -932,22 +932,22 @@ static Bool TableText_Finish(
 			// Строка текста
 
 			// Вставить пустые колонки
-			if (!EmptyColumns(col+1,gIndexTableCol-1))
+			if (!EmptyColumns(col+1,rout_br.IndexTableCol-1))
 				return FALSE;
 
 			// Правая охваченная колонка
 			col = RightmostCol();
 
 			// Выложить строку текста
-			PUT_STRING(gCurLineText->text);
+			PUT_STRING(rout_br.CurLineText->text);
 
 			// Добавить пробелов до ширины ячейки,
 			// с учетом всех охваченных ячейкой колонок
 			// и интервалов между ними
-			if ( gTableTextOptions & ROUT_TABLE_TEXT_ALIGN_COLUMNS )
+			if ( rout_opt.TableTextOptions & ROUT_TABLE_TEXT_ALIGN_COLUMNS )
 				PUT_SPACES( gCellText->width -
-							gCurLineText->ltext +
-							gTableTextIntervalBetweenCellsXX
+							rout_br.CurLineText->ltext +
+							rout_opt.TableTextIntervalBetweenCellsXX
 							);
 
 			// Разделитель после колонки
@@ -970,9 +970,9 @@ for(long col = fromCol; col <= toCol; col++)
 	{
 	// Заполнение пустой колонки пробелами
 	// и интервал после колонки
-	if ( gTableTextOptions & ROUT_TABLE_TEXT_ALIGN_COLUMNS )
+	if ( rout_opt.TableTextOptions & ROUT_TABLE_TEXT_ALIGN_COLUMNS )
 		PUT_SPACES(gTableColRights[col] - gTableColLefts[col] +
-				   gTableTextIntervalBetweenCellsXX);
+				   rout_opt.TableTextIntervalBetweenCellsXX);
 
 	// Разделитель после колонки
 	if(!AfterColumn(col))
@@ -988,15 +988,15 @@ static Bool AfterColumn(long col)
 // Разделитель после колонки
 	char sep = 0;
 
-	if(col < gTableCols-1)
+	if(col < rout_br.TableCols-1)
 		// Разделитель между колонками
-		sep = gTableTextSeparators[1];
+		sep = rout_opt.TableTextSeparators[1];
 	else
 		// Разделитель после последней колонки
-		sep = gTableTextSeparators[2];
+		sep = rout_opt.TableTextSeparators[2];
 
 	if (sep)
-		*gMemCur++ = sep;
+		*rout_mem.MemCur++ = sep;
 
 	return TRUE;
 }

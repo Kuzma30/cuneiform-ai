@@ -78,34 +78,34 @@ Bool PictureFromChar(CED_char charHandle)
 	gPictureLength - Длина DIB включая заголовок
 
 */
-	gPictureData = 0;
-	gPictureLength = 0;
+	rout_br.PictureData = 0;
+	rout_br.PictureLength = 0;
 	memset (&gPictureSize,0,sizeof(gPictureSize));
-	memset (&gPictureGoal,0,sizeof(gPictureGoal));
+	memset (&rout_br.PictureGoal,0,sizeof(rout_br.PictureGoal));
 
-	gPictureNumber = GetPictureNumber(charHandle);
+	rout_br.PictureNumber = GetPictureNumber(charHandle);
 
 	long pictUserNumber=0, pictAlign=0, type=0;
-	long picturesCount = CED_GetNumOfPics(gPageHandle);
+	long picturesCount = CED_GetNumOfPics(rout_br.PageHandle);
 
 	for ( long index = 0; index < picturesCount; index++ )
 		{
 		if( CED_GetPicture(
-			gPageHandle,
+			rout_br.PageHandle,
 			index,
 			(int*)&pictUserNumber, // Пользовательский номер
 			&gPictureSize, // Размер картинки в TIFF-файле в пикселах
-			&gPictureGoal, // Размер картинки на экране в twips
+			&rout_br.PictureGoal, // Размер картинки на экране в twips
 			(int*)&pictAlign,	   // Вертикальное расположение
 			(int*)&type,		   // Тип = 1 (DIB)
-			(void**)&gPictureData, // Адрес DIB включая заголовок
-			(int*)&gPictureLength  // Длина DIB включая заголовок
+			(void**)&rout_br.PictureData, // Адрес DIB включая заголовок
+			(int*)&rout_br.PictureLength  // Длина DIB включая заголовок
 			) &&
-			pictUserNumber == gPictureNumber
+			pictUserNumber == rout_br.PictureNumber
 		   )
 			{
-			if (!gPictureData ||
-				gPictureLength < 0
+			if (!rout_br.PictureData ||
+				rout_br.PictureLength < 0
 				)
 				{
 				ERR_PICTURE_DATA;
@@ -118,11 +118,11 @@ Bool PictureFromChar(CED_char charHandle)
 //	ASSERT(gPictureData);
 //	ASSERT(gPictureLength >= 0);
 Fail:
-	gPictureData = 0;
-	gPictureLength = 0;
+	rout_br.PictureData = 0;
+	rout_br.PictureLength = 0;
 	memset (&gPictureSize,0,sizeof(gPictureSize));
-	memset (&gPictureGoal,0,sizeof(gPictureGoal));
-	gPictureNumber = -1;
+	memset (&rout_br.PictureGoal,0,sizeof(rout_br.PictureGoal));
+	rout_br.PictureNumber = -1;
 
 	return FALSE;
 }

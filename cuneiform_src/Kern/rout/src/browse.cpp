@@ -108,37 +108,37 @@ Bool BrowsePage(
 	gColumnHandle = NULL;
 	gFrameHandle = NULL;
 	gTableHandle = NULL;
-	gCellHandle = NULL;
-	gParagraphHandle = NULL;
-	gLineHandle = NULL;
+	rout_br.CellHandle = NULL;
+	rout_br.ParagraphHandle = NULL;
+	rout_br.LineHandle = NULL;
 
 	// Счетчики найденных объектов
 	gHitSections = 0;
 	gHitColumns = 0;
 	gHitFrames = 0;
-	gHitTables = 0;
-	gHitCells = 0;
-	gHitParagraphs = 0;
-	gHitLines = 0;
+	rout_br.HitTables = 0;
+	rout_br.HitCells = 0;
+	rout_br.HitParagraphs = 0;
+	rout_br.HitLines = 0;
 
-	gHitChars = 0;
-	gHitPictures = 0;
+	rout_br.HitChars = 0;
+	rout_br.HitPictures = 0;
 
 	// Загружена ли страница
-	if ( !gPageHandle )
+	if ( !rout_br.PageHandle )
 		{
 		PAGE_NOT_LOADED;
 		return FALSE;
 		}
 
 	// Начало страницы
-	BROWSE_FUNCTION(gPageHandle,BROWSE_PAGE_START);
+	BROWSE_FUNCTION(rout_br.PageHandle,BROWSE_PAGE_START);
 
 	// Разделы
-	sections = CED_GetCountSection(gPageHandle);
+	sections = CED_GetCountSection(rout_br.PageHandle);
 	for (indexSection = 0; indexSection < sections; indexSection++)
 		{
-		gSectionHandle = CED_GetSection(gPageHandle,indexSection);
+		gSectionHandle = CED_GetSection(rout_br.PageHandle,indexSection);
 
 		// Начало раздела
 		ASSERT(gSectionHandle);
@@ -203,7 +203,7 @@ Bool BrowsePage(
 		}
 
 	// Конец страницы
-	BROWSE_FUNCTION(gPageHandle,BROWSE_PAGE_END);
+	BROWSE_FUNCTION(rout_br.PageHandle,BROWSE_PAGE_END);
 
 	return TRUE;
 
@@ -232,8 +232,8 @@ Bool BrowseParagraphs(CED_para hParentObject,
 	long indexLine=0, indexChar=0;
 	CED_para hObject = NULL;
 
-	gParagraphHandle = NULL;
-	gLineHandle = NULL;
+	rout_br.ParagraphHandle = NULL;
+	rout_br.LineHandle = NULL;
 
 	ASSERT (hParentObject);
 
@@ -280,17 +280,17 @@ Bool BrowseParagraphs(CED_para hParentObject,
 
 			// Количество строк и столбцов таблицы
 			EDSIZE dim = CED_GetSize(gTableHandle);
-			gTableRows = dim.cy;
-			gTableCols = dim.cx;
+			rout_br.TableRows = dim.cy;
+			rout_br.TableCols = dim.cx;
 
 			// Количество логических ячеек
-			gTableCells = CED_GetCountLogicalCell(gTableHandle);
+			rout_br.TableCells = CED_GetCountLogicalCell(gTableHandle);
 
 			// Массив логических номеров ячеек
-			gLogicalCells = (long*)CED_GetTableOfCells(gTableHandle);
+			rout_br.LogicalCells = (long*)CED_GetTableOfCells(gTableHandle);
 
 			// Начало таблицы
-			gHitTables++;
+			rout_br.HitTables++;
 			BROWSE_FUNCTION(gTableHandle,BROWSE_TABLE_START);
 
 			// Обход ячеек таблицы
@@ -302,10 +302,10 @@ Bool BrowseParagraphs(CED_para hParentObject,
 			// Конец таблицы
 			BROWSE_FUNCTION(gTableHandle,BROWSE_TABLE_END);
 			gTableHandle = NULL;
-			gTableRows = 0;
-			gTableCols = 0;
-			gTableCells = 0;
-			gLogicalCells = NULL;
+			rout_br.TableRows = 0;
+			rout_br.TableCols = 0;
+			rout_br.TableCells = 0;
+			rout_br.LogicalCells = NULL;
 			}
 
 		else if (CED_IsParagraph(hObject))
@@ -315,29 +315,29 @@ Bool BrowseParagraphs(CED_para hParentObject,
 				continue;
 
 			// Абзац
-			gParagraphHandle = hObject;
+			rout_br.ParagraphHandle = hObject;
 
 			// Начало абзаца
-			gHitParagraphs++;
-			BROWSE_FUNCTION(gParagraphHandle, BROWSE_PARAGRAPH_START);
+			rout_br.HitParagraphs++;
+			BROWSE_FUNCTION(rout_br.ParagraphHandle, BROWSE_PARAGRAPH_START);
 
 			// Обход строк в абзаце
-			lines = CED_GetCountLine(gParagraphHandle);
+			lines = CED_GetCountLine(rout_br.ParagraphHandle);
 			for (indexLine = 0; indexLine < lines; indexLine++)
 				{
-				gLineHandle = CED_GetLine(gParagraphHandle,indexLine);
+				rout_br.LineHandle = CED_GetLine(rout_br.ParagraphHandle,indexLine);
 
 				// Начало строки
-				ASSERT(gLineHandle);
-				gHitLines++;
-			    gEdLineHardBreak = CED_GetLineHardBreak(gLineHandle);
-				BROWSE_FUNCTION(gLineHandle,BROWSE_LINE_START);
+				ASSERT(rout_br.LineHandle);
+				rout_br.HitLines++;
+			    rout_br.EdLineHardBreak = CED_GetLineHardBreak(rout_br.LineHandle);
+				BROWSE_FUNCTION(rout_br.LineHandle,BROWSE_LINE_START);
 
 				// Обход символов в строке
-				chars = CED_GetCountChar(gLineHandle);
+				chars = CED_GetCountChar(rout_br.LineHandle);
 				for (indexChar = 0; indexChar < chars; indexChar++)
 					{
-					CED_char charHandle = CED_GetChar(gLineHandle,
+					CED_char charHandle = CED_GetChar(rout_br.LineHandle,
 													indexChar);
 					ASSERT(charHandle);
 
@@ -348,20 +348,20 @@ Bool BrowseParagraphs(CED_para hParentObject,
 						if (!PictureFromChar(charHandle))
 							return FALSE;
 
-						gHitPictures++;
+						rout_br.HitPictures++;
 						BROWSE_FUNCTION(charHandle, BROWSE_PICTURE);
 
-						gPictureNumber = 0;
-						gPictureData = 0;
-						gPictureLength = 0;
+						rout_br.PictureNumber = 0;
+						rout_br.PictureData = 0;
+						rout_br.PictureLength = 0;
 						}
 					else
 						{
 						// Обычный символ
-						gHitChars++;
+						rout_br.HitChars++;
 
 						// Скрытый ли символ
-						gEdCharHidden =
+						rout_br.EdCharHidden =
 								CED_GetCharFontAttribs(charHandle) &
 								ED_HIDDEN;
 
@@ -370,13 +370,13 @@ Bool BrowseParagraphs(CED_para hParentObject,
 					}
 
 				// Конец строки
-				BROWSE_FUNCTION(gLineHandle,BROWSE_LINE_END);
-				gLineHandle = NULL;
+				BROWSE_FUNCTION(rout_br.LineHandle,BROWSE_LINE_END);
+				rout_br.LineHandle = NULL;
 				}
 
 			// Конец абзаца
-			BROWSE_FUNCTION(gParagraphHandle, BROWSE_PARAGRAPH_END);
-			gParagraphHandle = NULL;
+			BROWSE_FUNCTION(rout_br.ParagraphHandle, BROWSE_PARAGRAPH_END);
+			rout_br.ParagraphHandle = NULL;
 			}
 		else
 			{
@@ -402,53 +402,53 @@ Bool BrowseCells(FNROUT_BrowseFunction BrowseFunction)
 
 	// Справочная обхода ячеек
 	Byte sprav[10000];
-	ASSERT(gTableCells < sizeof(sprav));
+	ASSERT(rout_br.TableCells < sizeof(sprav));
 	memset(&sprav,0,sizeof(sprav));
 
 	// Цикл по строкам таблицы
-	for (gIndexTableRow = 0;
-		gIndexTableRow < gTableRows;
-		gIndexTableRow++
+	for (rout_br.IndexTableRow = 0;
+		rout_br.IndexTableRow < rout_br.TableRows;
+		rout_br.IndexTableRow++
 		)
 		{
 		// Начало строки таблицы
-		gRowHandle = CED_GetTableRow(gTableHandle,gIndexTableRow);
-		BROWSE_FUNCTION((Handle)gIndexTableRow, BROWSE_ROW_START);
+		gRowHandle = CED_GetTableRow(gTableHandle,rout_br.IndexTableRow);
+		BROWSE_FUNCTION((Handle)rout_br.IndexTableRow, BROWSE_ROW_START);
 
 		// Цикл по столбцам таблицы
-		for (gIndexTableCol = 0;
-			gIndexTableCol < gTableCols;
-			gIndexTableCol++
+		for (rout_br.IndexTableCol = 0;
+			rout_br.IndexTableCol < rout_br.TableCols;
+			rout_br.IndexTableCol++
 			)
 			{
 			// Логический номер ячейки
-			gIndexTableCell = gLogicalCells[
-								gIndexTableRow * gTableCols +
-								gIndexTableCol];
+			rout_br.IndexTableCell = rout_br.LogicalCells[
+								rout_br.IndexTableRow * rout_br.TableCols +
+								rout_br.IndexTableCol];
 
 			// Проверить по справочной
-			if( gIndexTableCell < 0 ||
-				sprav[gIndexTableCell]
+			if( rout_br.IndexTableCell < 0 ||
+				sprav[rout_br.IndexTableCell]
 			  )
 				{
 				// В этой логической ячейке уже были
-				gCellHandle = NULL;
+				rout_br.CellHandle = NULL;
 				continue;
 				}
 
-			sprav[gIndexTableCell] = 1;
+			sprav[rout_br.IndexTableCell] = 1;
 
 			// Начало ячейки
-			gCellHandle = CED_GetLogicalCell(
+			rout_br.CellHandle = CED_GetLogicalCell(
 							gTableHandle,
-							gIndexTableCell);
-			ASSERT(gCellHandle);
+							rout_br.IndexTableCell);
+			ASSERT(rout_br.CellHandle);
 
-			gHitCells++;
-			BROWSE_FUNCTION(gCellHandle, BROWSE_CELL_START);
+			rout_br.HitCells++;
+			BROWSE_FUNCTION(rout_br.CellHandle, BROWSE_CELL_START);
 
 			// Обход абзацев в ячейке
-			if ( !BrowseParagraphs(gCellHandle,
+			if ( !BrowseParagraphs(rout_br.CellHandle,
 							BrowseFunction,
 							FALSE,	// wantSkipTableCells
 							FALSE	// wantSkipParagraphs
@@ -456,18 +456,18 @@ Bool BrowseCells(FNROUT_BrowseFunction BrowseFunction)
 				return FALSE;
 
 			// Конец ячейки
-			BROWSE_FUNCTION(gCellHandle, BROWSE_CELL_END);
-			gCellHandle = NULL;
+			BROWSE_FUNCTION(rout_br.CellHandle, BROWSE_CELL_END);
+			rout_br.CellHandle = NULL;
 			}
 
 		// Конец строки таблицы
-		BROWSE_FUNCTION((Handle)gIndexTableRow, BROWSE_ROW_END);
+		BROWSE_FUNCTION((Handle)rout_br.IndexTableRow, BROWSE_ROW_END);
 		gRowHandle = 0;
 		}
 
-	gIndexTableCell = 0;
-	gIndexTableRow = 0;
-	gIndexTableCol = 0;
+	rout_br.IndexTableCell = 0;
+	rout_br.IndexTableRow = 0;
+	rout_br.IndexTableCol = 0;
 
 	return TRUE;
 

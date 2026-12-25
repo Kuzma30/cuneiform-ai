@@ -113,20 +113,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define WORDS_CONTROL(a) {if(!WordsControl(a)) return FALSE;}
 #define IS_LETTER(c) IsLetter((Byte)c)
 #define INIT_MEMORY(a,b) {if(!InitMemory(a,b)) return FALSE;}
-#define CHECK_MEMORY(a) {if(gMemCur+(a)>gMemEnd)\
+#define CHECK_MEMORY(a) {if(rout_mem.MemCur+(a)>rout_mem.MemEnd)\
 						{NO_MEMORY; return FALSE;}}
 
 //*****************************************************************
 // Глобальные данные.
-#ifdef __ROUT_DLL__
-	#define EXTERN
-	#define VAL(a) = a
-	#define VAL2(a,b) = {a,b}
-#else
-	#define EXTERN extern
-	#define VAL(a)
-	#define VAL2(a,b)
-#endif
 
 //*****************************************************************
 // Функции из CFIO
@@ -140,58 +131,40 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 extern uint16_t gwLowRC_rout;
 
 // Язык распознавания, см. lang_def.h
-extern long gLanguage;
 
 // Для Французского Windows
 
 // Формат, см. enum ROUT_FMT
-extern long gFormat;
 
 // Текущая кодировка, см. enum ROUT_CODE
-extern long gActiveCode;
 
 // Активная таблица перекодировки
-extern Byte *gActiveCodeTable;
 
 // Сохранять ли концы строк в текстовых форматах
-extern Bool gPreserveLineBreaks;
 
 // Нераспознанный символ
-extern char gBadChar;
 
 // Собственный кусок памяти, выделяется при инициации
-extern Handle gOwnMemory;
-extern long gOwnMemorySize;
 
 // Рабочая память: внешняя или своя.
 // В начале памяти и в конце отводятся бамперы для страховки.
-extern long gBumperSize; // Длина бампера
-extern Byte *gMemStart; // Начало данных
-extern Byte *gMemEnd; // Конец области данных
-extern Byte *gMemCur; // Текущий конец данных
 
 // Настройка перекодировки, загружаемая из REC6.DAT
 // для Узбекского и Казахского.
-extern long gCountTigerToUserCharSet;
-extern uchar **gTigerToUserCharSet; // [3][128]; // SPELABC.C
 
 // Для удобства
-extern Bool langUzbek;
-extern Bool langKaz;
 
 // Конец строки
 #if defined(_WIN32) || defined(__CYGWIN__)
-EXTERN char gEOL[4]		VAL2(0x0d,0x0a);
+inline constexpr char gEOL[4] = {0x0d, 0x0a};
 #else
-EXTERN char gEOL[4]             VAL2(0x0a, 0x00);
+inline constexpr char gEOL[4] = {0x0a, 0x00};
 #endif
 
 // Имя страницы без расширения .tif или .fed;
 // может включать или не включать путь
-extern char gPageName[_MAX_PATH];
 
 // Загруженная страница
-extern CED_page gPageHandle;
 
 // Страница была загружена мной
 
@@ -205,50 +178,30 @@ extern CED_page gPageHandle;
 // Фрейм
 
 // Таблица
-extern long gHitTables;
 
 // Формат таблицы
-extern long gTableRows;
-extern long gTableCols;
-extern long gTableCells;
-extern long *gLogicalCells;
 
 // Строка таблицы
-extern long gIndexTableRow;
 
 // Клетка
-extern CED_para gCellHandle;
-extern long gHitCells;
-extern long gIndexTableCol;
-extern long gIndexTableCell;
 
 // Абзац
-extern CED_para gParagraphHandle;
-extern long gHitParagraphs;
 
 // Строка
-extern CED_line gLineHandle;
-extern long gHitLines;
 
 // Конец строки "жесткий" (TRUE) или "скрытый" (FALSE)
-extern Bool gEdLineHardBreak;
 
 // Символ
 
 // Скрытый символ
-extern Bool gEdCharHidden;
 
 // Куда был записан символ
-extern Byte *gCharBack;
 
 // Исходный код символа
-extern ulong gCharCode;
 
 // Набор альтернатив
 
 // Символы и картинки
-extern long gHitChars;
-extern long gHitPictures;
 
 // Поиск объекта на странице
 
@@ -266,7 +219,6 @@ extern long gHitPictures;
 #define CASE_LOWER	2	// Строчная буква
 #define CASE_VOWEL	4	// Гласная буква
 #define CASE_DIGIT	8	// Цифра
-extern Byte gAlphabetTable[256];
 
 // Последний конец строки в текущем абзаце
 
@@ -286,11 +238,8 @@ typedef struct {
 // Для упрощения распределения памяти для массива
 // дескрипторов строк текста устанавливается
 // максимальное количество строк текста в одной таблице:
-extern long gMaxTextLinesInOneTable;
 
 // Массив дескрипторов строк текста:
-extern LINE_TEXT *gBegLineText;
-extern LINE_TEXT *gCurLineText;
 
 // Построчное представление текста в одной ячейке таблицы:
 typedef struct {
@@ -319,7 +268,6 @@ typedef struct {
 // Массив ширин колонок таблицы. Определяется для каждой
 // колонки как максимум ширины ячеек, НАЧИНАЮЩИХСЯ
 // в данной колонке таблицы.
-extern long *gTableColWidths;
 
 // Массив левых координат колонок таблицы
 // (измеряется в текстовых символах от левого края таблицы)
@@ -329,11 +277,8 @@ extern long *gTableColWidths;
 
 // Интервалы между ячейками таблицы
 // по вертикали и по горизонтали
-extern long gTableTextIntervalBetweenCellsYY;
-extern long gTableTextIntervalBetweenCellsXX;
 
 // Смещение таблицы от начала строки
-extern long gTableTextLeftIndent;
 
 // Текушие текстовые координаты
 
@@ -341,31 +286,98 @@ extern long gTableTextLeftIndent;
 // 0 - перед первой колонкой таблицы
 // 1 - между колонками таблицы
 // 2 - после последней колонки таблицы
-extern char gTableTextSeparators[8];
 
 // Опции табличного текста
-extern long gTableTextOptions;
 
 // Картинка
-extern long gPictureNumber;
-extern Byte *gPictureData; // Адрес DIB включая заголовок
-extern long gPictureLength; // Длина DIB включая заголовок
 
 // Размер картинки в TIFF-файле в пикселах
 
 // Размер картинки на экране в twips
-extern EDSIZE gPictureGoal;
 
 // Имя подпапки для картинок "<page>_files". Путь не включается.
 
 // Таблица алфавитов
 #define kMaxSizeAlphabet 63
 
+// Output options, set through ROUT_SetImportData; defined in rout_dll.cpp.
+struct RoutOptions
+{
+    long Language = -1;
+    long Format = 0;
+    long ActiveCode = ROUT_CODE_ANSI;
+    Bool PreserveLineBreaks = FALSE;
+    char BadChar = '~';
+    Bool langUzbek = FALSE;
+    Bool langKaz = FALSE;
+    char PageName[_MAX_PATH] = "PageName";
+    long MaxTextLinesInOneTable = 5000;
+    long TableTextIntervalBetweenCellsYY = 0;
+    long TableTextIntervalBetweenCellsXX = 4;
+    long TableTextLeftIndent = 0;
+    char TableTextSeparators[8] = "";
+    long TableTextOptions = ROUT_TABLE_TEXT_INCLUDED | ROUT_TABLE_TEXT_ALIGN_COLUMNS | 0;
+};
+extern RoutOptions rout_opt;
+
+// The output buffer; defined in rout_dll.cpp.
+struct RoutMemory
+{
+    Handle OwnMemory = NULL;
+    long OwnMemorySize = 16384;
+    long BumperSize = 16;
+    Byte *MemStart = 0;
+    Byte *MemEnd = 0;
+    Byte *MemCur = 0;
+};
+extern RoutMemory rout_mem;
+
+// Code conversion tables; defined in rout_dll.cpp.
+struct RoutCodes
+{
+    Byte *ActiveCodeTable = NULL;
+    long CountTigerToUserCharSet = 0;
+    uchar **TigerToUserCharSet = NULL;
+    Byte AlphabetTable[256] = {};
+};
+extern RoutCodes rout_codes;
+
+// Walk over the CED page being written out; defined in rout_dll.cpp.
+struct RoutBrowse
+{
+    CED_page PageHandle = 0;
+    long HitTables = 0;
+    long TableRows = 0;
+    long TableCols = 0;
+    long TableCells = 0;
+    long *LogicalCells = 0;
+    long IndexTableRow = 0;
+    CED_para CellHandle = 0;
+    long HitCells = 0;
+    long IndexTableCol = 0;
+    long IndexTableCell = 0;
+    CED_para ParagraphHandle = 0;
+    long HitParagraphs = 0;
+    CED_line LineHandle = 0;
+    long HitLines = 0;
+    Bool EdLineHardBreak = FALSE;
+    Bool EdCharHidden = FALSE;
+    Byte *CharBack = NULL;
+    ulong CharCode = 0;
+    long HitChars = 0;
+    long HitPictures = 0;
+    LINE_TEXT *BegLineText = NULL;
+    LINE_TEXT *CurLineText = NULL;
+    long *TableColWidths = NULL;
+    long PictureNumber = 0;
+    Byte *PictureData = 0;
+    long PictureLength = 0;
+    EDSIZE PictureGoal = {};
+};
+extern RoutBrowse rout_br;
+
 //*****************************************************************
 // Конец глобальных данных
-#undef EXTERN
-#undef VAL
-#undef VAL2
 //*****************************************************************
 // Rout_DLL.cpp
 
