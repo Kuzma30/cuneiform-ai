@@ -200,7 +200,7 @@ Bool BrowsePage(
 
 }
 //********************************************************************
-Bool BrowseParagraphs(Handle hParentObject,
+Bool BrowseParagraphs(CED_para hParentObject,
 	FNROUT_BrowseFunction BrowseFunction, // Вызывать при обходе
 	Bool wantSkipTableCells,	// Пропускать клетки таблиц
 	Bool wantSkipParagraphs		// Пропускать абзацы
@@ -221,7 +221,7 @@ Bool BrowseParagraphs(Handle hParentObject,
 */
 	long objects=0, lines=0, chars=0;
 	long indexObject=0, indexLine=0, indexChar=0;
-	Handle hObject = NULL;
+	CED_para hObject = NULL;
 
 	gParagraphHandle = NULL;
 	gLineHandle = NULL;
@@ -328,7 +328,7 @@ Bool BrowseParagraphs(Handle hParentObject,
 				chars = CED_GetCountChar(gLineHandle);
 				for (indexChar = 0; indexChar < chars; indexChar++)
 					{
-					Handle charHandle = CED_GetChar(gLineHandle,
+					CED_char charHandle = CED_GetChar(gLineHandle,
 													indexChar);
 					ASSERT(charHandle);
 

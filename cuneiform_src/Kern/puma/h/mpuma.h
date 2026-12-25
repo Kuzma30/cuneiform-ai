@@ -142,7 +142,7 @@ EXTERN CPAGE_page hCPAGE VAL(NULL);
 EXTERN CLINE_container hCLINE VAL(0);
 EXTERN CCOM_handle hLinesCCOM VAL(NULL);
 // компоненты с линиями
-EXTERN Handle ghEdPage VAL(NULL);
+EXTERN CED_page ghEdPage VAL(NULL);
 // 1. Отладочная информаци
 EXTERN Handle hDebugRoot VAL(NULL);
 EXTERN Handle hDebugCancelStrings VAL(NULL);
@@ -343,7 +343,7 @@ Bool32 BinariseImage();
 Bool32 PrintResult(int num, CSTR_line lout, CPAGE_page hCPAGE);
 Bool32 ConverROUT(char * lpOutFileName, int32_t lnFormat, int32_t lnCode,
 		Bool32 bAppend);
-uint32_t ConverROUTtoMemory(Handle hEd, int32_t lnFormat, int32_t lnCode,
+uint32_t ConverROUTtoMemory(CED_page hEd, int32_t lnFormat, int32_t lnCode,
 		Byte * lpMem, uint32_t size);
 //////////////////////////////////////////////////////////////////////////////////
 

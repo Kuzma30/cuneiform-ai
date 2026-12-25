@@ -78,11 +78,11 @@ struct RtfSectorInfo
  RECT   m_rectFree;
 
  uint16_t    CountFragments;
- Handle  hEDPage;
- Handle  hEDSector;
-	Handle  hColumn;
-	Handle  hFirstColumn;
- Handle  hObject;
+ CED_page  hEDPage;
+ CED_section  hEDSector;
+	CED_para  hColumn;
+	CED_para  hFirstColumn;
+ CED_para  hObject;
  Handle  hEdTable;
 	Handle  hEdTableRow;
 	Handle  hEdTableCell;

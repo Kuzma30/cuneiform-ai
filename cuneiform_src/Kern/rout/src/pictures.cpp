@@ -67,7 +67,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 
 //********************************************************************
-Bool PictureFromChar(Handle charHandle)
+Bool PictureFromChar(CED_char charHandle)
 {
 /* Прочесть описание кортинки из спецсимвола
 	Записывает:
@@ -125,7 +125,7 @@ Fail:
 	return FALSE;
 }
 //********************************************************************
-long GetPictureNumber(Handle charHandle)
+long GetPictureNumber(CED_char charHandle)
 {
 // Извлечь номер картинки из спецсимвола
 	long fontNum = 0, pictureNumber = 0;

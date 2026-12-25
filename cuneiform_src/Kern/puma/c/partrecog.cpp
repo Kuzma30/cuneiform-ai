@@ -78,7 +78,6 @@ int32_t   global_buf_len=0;   // OLEG fot Consistent
 
 #ifdef _DEBUG
 #pragma warning(disable:4273)
-Bool32 PUMA_Save(Handle hEdPage, const char * lpOutFileName, int32_t lnFormat, int32_t lnCode, Bool32 bAppend );
 #endif
 
 static Bool32 rblockProgressStep(uint32_t perc)

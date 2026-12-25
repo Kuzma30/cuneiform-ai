@@ -143,7 +143,7 @@ static void errord(const char *msg) {
 
 //###########################################
 #define New On
-RFRMT_FUNC(Bool32)  RFRMT_Formatter(char* lpInputImageName , Handle* PtrEdTree )
+RFRMT_FUNC(Bool32)  RFRMT_Formatter(char* lpInputImageName , CED_page* PtrEdTree )
 {
 #ifdef New
  FILE *fpInternalFile = create_temp_file();

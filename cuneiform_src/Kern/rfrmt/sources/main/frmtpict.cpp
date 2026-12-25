@@ -165,8 +165,8 @@ Bool WritePict( uint32_t IndexPict,RtfSectorInfo* SectorInfo /*, CString* PictSt
 	LDPUMA_Skip(hTest);
 
 #ifdef EdWrite
-	Handle 	hParagraph=NULL;
-	Handle 	hString=NULL;
+	CED_para 	hParagraph=NULL;
+	CED_line 	hString=NULL;
 
 	EDSIZE   pictSize;
 	EDSIZE   pictGoal;
@@ -176,7 +176,7 @@ Bool WritePict( uint32_t IndexPict,RtfSectorInfo* SectorInfo /*, CString* PictSt
 	EDSIZE   interval;
 	EDBOX    EdFragmRect;
 	letterEx Letter;
-	Handle   hPrevObject;
+	CED_para   hPrevObject;
 #endif
 
 	uint32_t   NumberPage    = CPAGE_GetCurrentPage();

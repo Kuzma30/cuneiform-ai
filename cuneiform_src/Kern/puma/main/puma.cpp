@@ -616,10 +616,10 @@ PUMA_FUNC(Bool) PUMA_XSave(const char * lpOutFileName, int32_t lnFormat, int32_t
     return res;
 }
 //////////////////////////////////////////////////
-PUMA_FUNC(Bool32) PUMA_Save(Handle hEdPage, const char * lpOutFileName, int32_t lnFormat, int32_t lnCode, Bool32 bAppend )
+PUMA_FUNC(Bool32) PUMA_Save(CED_page hEdPage, const char * lpOutFileName, int32_t lnFormat, int32_t lnCode, Bool32 bAppend )
 {
     Bool32 rc = TRUE;
-    Handle prevEdPage = ghEdPage;
+    CED_page prevEdPage = ghEdPage;
 
     if(hEdPage == NULL)
         hEdPage = ghEdPage;
@@ -684,10 +684,10 @@ PUMA_FUNC(Bool32) PUMA_Save(Handle hEdPage, const char * lpOutFileName, int32_t 
     return rc;
 }
 /////////////////////////////////////////////////////////////////////////
-PUMA_FUNC(uint32_t) PUMA_SaveToMemory(Handle hEdPage, int32_t lnFormat, int32_t lnCode, char * lpMem, uint32_t size )
+PUMA_FUNC(uint32_t) PUMA_SaveToMemory(CED_page hEdPage, int32_t lnFormat, int32_t lnCode, char * lpMem, uint32_t size )
 {
     Bool32 rc = 0;
-    Handle prevEdPage = ghEdPage;
+    CED_page prevEdPage = ghEdPage;
 
     if(hEdPage == NULL)
         hEdPage = ghEdPage;

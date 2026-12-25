@@ -98,7 +98,7 @@ typedef enum
 
 #define DEC_FUN(a,b,c) typedef a (*FN##b)c; RFRMT_FUNC(a) b c
 
-DEC_FUN(Bool32,  RFRMT_Formatter,(char * lpInputFileName , Handle* PtrEdTree));
+DEC_FUN(Bool32,  RFRMT_Formatter,(char * lpInputFileName , CED_page* PtrEdTree));
 DEC_FUN(Bool32,  RFRMT_SaveRtf,(char * lpOutputFileName,uint32_t code));
 
 #undef DEC_FUN

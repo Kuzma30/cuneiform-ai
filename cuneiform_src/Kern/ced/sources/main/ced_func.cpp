@@ -594,7 +594,7 @@ void RepairStructure()
 
 #ifdef _DEBUG
 void PrintPara(FILE *stream,Handle para);
-void CED_ShowTree(char * name, Handle hEdPage)
+void CED_ShowTree(char * name, CED_page hEdPage)
 {
 //	CEDPage * page=(CEDPage *)hEdPage;
 	Bool32 inFrm=FALSE, inTbl=FALSE;

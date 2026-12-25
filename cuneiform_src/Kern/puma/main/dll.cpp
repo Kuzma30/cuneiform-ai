@@ -210,7 +210,7 @@ PUMA_FUNC(Bool) PUMA_SetImportData(uint32_t dwType, void * pData)
 	CASE_PDATA(PUMA_FNPUMA_ProgressFinish,FNPUMA_ProgressFinish,fnProgressFinish);
 	CASE_PDATA(PUMA_FNPUMA_ProgressStep,  FNPUMA_ProgressStep  ,fnProgressStep);
 	CASE_DATAUP(PUMA_Bool32_AutoRotate,Bool32,gbAutoRotate,FLG_UPDATE);
-	CASE_DATA(PUMA_Handle_CurrentEdPage,Handle,ghEdPage);
+	CASE_DATA(PUMA_Handle_CurrentEdPage,CED_page,ghEdPage);
 	 default:
 		SetReturnCode_puma(IDS_ERR_NOTIMPLEMENT);
 		rc = FALSE;

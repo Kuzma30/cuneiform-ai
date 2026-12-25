@@ -207,7 +207,7 @@ EXTERN char gEOL[4]             VAL2(0x0a, 0x00);
 EXTERN char gPageName[_MAX_PATH] VAL("PageName");
 
 // Загруженная страница
-EXTERN Handle gPageHandle		VAL(0);
+EXTERN CED_page gPageHandle		VAL(0);
 
 // Страница была загружена мной
 EXTERN Bool gPageLoadedByMe		VAL(FALSE);
@@ -216,19 +216,19 @@ EXTERN Bool gPageLoadedByMe		VAL(FALSE);
 // Модуль Browse.cpp.
 
 // Раздел
-EXTERN Handle gSectionHandle	VAL(0);
+EXTERN CED_section gSectionHandle	VAL(0);
 EXTERN long gHitSections		VAL(0);
 
 // Колонка
-EXTERN Handle gColumnHandle		VAL(0);
+EXTERN CED_para gColumnHandle		VAL(0);
 EXTERN long gHitColumns			VAL(0);
 
 // Фрейм
-EXTERN Handle gFrameHandle		VAL(0);
+EXTERN CED_para gFrameHandle		VAL(0);
 EXTERN long gHitFrames			VAL(0);
 
 // Таблица
-EXTERN Handle gTableHandle		VAL(0);
+EXTERN CED_para gTableHandle		VAL(0);
 EXTERN long gHitTables			VAL(0);
 
 // Формат таблицы
@@ -242,24 +242,24 @@ EXTERN long gIndexTableRow		VAL(0);
 EXTERN Handle gRowHandle		VAL(0);
 
 // Клетка
-EXTERN Handle gCellHandle		VAL(0);
+EXTERN CED_para gCellHandle		VAL(0);
 EXTERN long gHitCells			VAL(0);
 EXTERN long gIndexTableCol		VAL(0);
 EXTERN long gIndexTableCell		VAL(0);
 
 // Абзац
-EXTERN Handle gParagraphHandle	VAL(0);
+EXTERN CED_para gParagraphHandle	VAL(0);
 EXTERN long gHitParagraphs		VAL(0);
 
 // Строка
-EXTERN Handle gLineHandle		VAL(0);
+EXTERN CED_line gLineHandle		VAL(0);
 EXTERN long gHitLines			VAL(0);
 
 // Конец строки "жесткий" (TRUE) или "скрытый" (FALSE)
 EXTERN Bool gEdLineHardBreak	VAL(FALSE);
 
 // Символ
-EXTERN Handle gCharHandle		VAL(0);
+EXTERN CED_char gCharHandle		VAL(0);
 
 // Скрытый символ
 EXTERN Bool gEdCharHidden		VAL(FALSE);
@@ -492,7 +492,7 @@ Bool BrowseTable(FNROUT_BrowseFunction BrowseFunction);
 
 // Обход абзацев, таблиц и фреймов
 // в родительском объекте (колонке, фрейме, ячейке)
-Bool BrowseParagraphs(Handle hParentObject,
+Bool BrowseParagraphs(CED_para hParentObject,
 			FNROUT_BrowseFunction BrowseFunction,
 			Bool wantSkipTableCells,
 			Bool wantSkipParagraphs
@@ -536,7 +536,7 @@ typedef enum {
 // Text.cpp
 Bool MakeText();
 Bool NewLine();
-Bool OneChar(Handle charHandle);
+Bool OneChar(CED_char charHandle);
 Bool PutString(char *s);
 Bool PutSpaces(long lth);
 
@@ -605,10 +605,10 @@ Bool MakeTableDBF();
 // Pictures.cpp
 
 // Получить кортинку из спецсимвола
-Bool PictureFromChar(Handle charHandle);
+Bool PictureFromChar(CED_char charHandle);
 
 // Извлечь номер картинки из спецсимвола
-long GetPictureNumber(Handle charHandle);
+long GetPictureNumber(CED_char charHandle);
 
 // Записать картинку в BMP-файл
 Bool WritePictureToBMP_File(

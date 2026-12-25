@@ -80,7 +80,7 @@ using namespace std;
 static Bool Static_MakeHTML(Handle hObject, long reason);
 
 static Bool FontStyle(ulong newStyle);
-static Bool BeginParagraph(Handle hObject);
+static Bool BeginParagraph(CED_para hObject);
 static Bool CellStart();
 static Bool CalcCellSpan();
 static Bool OptimizeTags();
@@ -239,13 +239,13 @@ Bool Static_MakeHTML(
 		case BROWSE_CHAR: // Символ
 		{
 			// Установить язык
-			long lang = CED_GetCharFontLang(hObject);
+			long lang = CED_GetCharFontLang(static_cast<CED_char>(hObject));
 			if (lang != gLanguage)
 				SetLanguage(lang);
 			// Стиль шрифта
-			FontStyle(CED_GetCharFontAttribs(hObject));
+			FontStyle(CED_GetCharFontAttribs(static_cast<CED_char>(hObject)));
 
-			r = CED_GetCharLayout(hObject);
+			r = CED_GetCharLayout(static_cast<CED_char>(hObject));
            		currentLineCharBBoxes.push_back(r);
 
 			// Записать символ
@@ -274,7 +274,7 @@ Bool Static_MakeHTML(
 					}
 				}
             }
-            ONE_CHAR(hObject);
+            ONE_CHAR(static_cast<CED_char>(hObject));
 
 			break;
 		}
@@ -313,7 +313,7 @@ Bool Static_MakeHTML(
 		case BROWSE_PARAGRAPH_START:
 			// Начало абзаца
 			FontStyle(0);
-			BeginParagraph(hObject);
+			BeginParagraph(static_cast<CED_para>(hObject));
 			break;
 
 		case BROWSE_PARAGRAPH_END:
@@ -343,8 +343,8 @@ Bool Static_MakeHTML(
 			}
 			{
 				ostringstream outStrm;
-				EDSIZE sizeImage(CED_GetPageImageSize(hObject));
-				const char* pImageName = CED_GetPageImageName(hObject);
+				EDSIZE sizeImage(CED_GetPageImageSize(static_cast<CED_page>(hObject)));
+				const char* pImageName = CED_GetPageImageName(static_cast<CED_page>(hObject));
 				assert(pImageName);
 				//пример <div class='ocr_page' title='image "page-000.pbm"; bbox 0 0 4306 6064'>
 				outStrm << "<div class='ocr_page' id='page_" << iPage << "' ";
@@ -435,7 +435,7 @@ sFontStyle = newStyle;
 return TRUE;
 }
 //********************************************************************
-static Bool BeginParagraph(Handle hObject)
+static Bool BeginParagraph(CED_para hObject)
 {
 	const char *p = NULL;
 	char buf[80] = "";

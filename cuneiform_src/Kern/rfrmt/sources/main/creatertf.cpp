@@ -84,7 +84,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "minmax.h"
 
-extern Bool  FullRtf( FILE *fpFileNameIn, const char *FileNameOut ,Handle* hEdTree);
+extern Bool  FullRtf( FILE *fpFileNameIn, const char *FileNameOut ,CED_page* hEdTree);
 extern Bool  PageTree(FILE *fpFileNameIn, CRtfPage* RtfPage, const char *FileNameOut);
 extern Bool	 WriteTable( uint32_t IndexTable, RtfSectorInfo* SectorInfo, /*CString* TableString ,*/Bool OutPutMode);
 extern Bool	 WritePict( uint32_t IndexPict, RtfSectorInfo* SectorInfo/*, CString* PictString*/, Bool OutPutTypeFrame);
@@ -105,7 +105,7 @@ int16_t   get_font_name(int16_t FontNumber);
 int16_t   GetRealSizeKegl( const char * /*CString**/ str, int16_t width, int16_t FontPointSize, int16_t FontNumber );
 int16_t   GetRealSize( char* str,int16_t len,int16_t FontSize ,int16_t FontNumber,int16_t* strHeight);
 Bool    ReadInternalFileRelease(FILE *fpFileNameIn, CRtfPage* RtfPage);
-Handle  Rtf_CED_CreateParagraph(int16_t FirstIndent,int16_t LeftIndent,int16_t RightIndent,int16_t IntervalBefore, RtfSectorInfo *SectorInfo, int AlignParagraph,int shad, int LenthStringInTwips, int LengthFragmInTwips);
+CED_para  Rtf_CED_CreateParagraph(int16_t FirstIndent,int16_t LeftIndent,int16_t RightIndent,int16_t IntervalBefore, RtfSectorInfo *SectorInfo, int AlignParagraph,int shad, int LenthStringInTwips, int LengthFragmInTwips);
 void    Rtf_CED_CreateChar( EDRECT* slayout, letterEx* Letter, CRtfChar* pRtfChar );
 void    WriteCupDrop(CRtfChar* pRtfChar,int16_t font);
 Bool    CheckLines(RECT* Rect, Bool FlagVer, RtfSectorInfo *SectorInfo);
@@ -138,7 +138,7 @@ extern  POINT  TemplateOffset;
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 //                                 FullRtf                                                        //
 ////////////////////////////////////////////////////////////////////////////////////////////////////
-Bool FullRtf(FILE *fpFileNameIn, const char* FileNameOut, Handle* hEdTree)
+Bool FullRtf(FILE *fpFileNameIn, const char* FileNameOut, CED_page* hEdTree)
 {
 	CRtfPage RtfPage;
 
@@ -259,7 +259,7 @@ void CRtfPage::Rtf_CED_CreatePage(void)
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 //                                 Rtf_CED_WriteFormattedEd                                       //
 ////////////////////////////////////////////////////////////////////////////////////////////////////
-void CRtfPage::Rtf_CED_WriteFormattedEd(const char* RtfFileName, Handle* hEdTree)
+void CRtfPage::Rtf_CED_WriteFormattedEd(const char* RtfFileName, CED_page* hEdTree)
 {
 #ifdef EdWrite
 char lpEdFileName[MAX_PATH];
@@ -1085,8 +1085,8 @@ Bool CRtfPage::Write_USE_FRAME()
 
 #ifdef EdWrite
  EDBOX       EdFragmRect;
-	Handle     	hParagraph=NULL;
-	Handle     	hString=NULL;
+	CED_para     	hParagraph=NULL;
+	CED_line     	hString=NULL;
  int         align;
 	EDRECT      indent;
  EDSIZE      interval;
@@ -1674,8 +1674,8 @@ void CRtfSector::CalcSector(void)
 Bool CRtfSector::Write(void)
 {
 #ifdef EdWrite
-	Handle  hParagraph=NULL;
-	Handle  hString=NULL;	EDRECT  indent;
+	CED_para  hParagraph=NULL;
+	CED_line  hString=NULL;	EDRECT  indent;
 	EDBOX   playout;
 	EDSIZE  interval;
 	int     align;
@@ -2820,8 +2820,8 @@ void CRtfHorizontalColumn::WriteFramesInTerminalColumn(RtfSectorInfo* SectorInfo
 #ifdef EdWrite
  EDBOX EdFragmRect;
 
-	Handle     	hParagraph=NULL;
-	Handle     	hString=NULL;
+	CED_para     	hParagraph=NULL;
+	CED_line     	hString=NULL;
  int         align;
 	EDRECT      indent;
  EDSIZE      interval;
@@ -3119,8 +3119,8 @@ Bool CRtfFragment::FWriteText(int16_t NumberCurrentFragment,RtfSectorInfo *Secto
 
 #ifdef EdWrite
 	int         EDFontAttribs,EDFontPointSize;
-	Handle     	hParagraph=NULL;
-	Handle     	hString=NULL;
+	CED_para     	hParagraph=NULL;
+	CED_line     	hString=NULL;
 	EDRECT      slayout;
 	letterEx    Letter[REC_MAX_VERS];
     int         shading = -1;
@@ -3355,16 +3355,16 @@ Bool CRtfFragment::FWriteText(int16_t NumberCurrentFragment,RtfSectorInfo *Secto
 							slayout.top     = 0;
 							slayout.bottom  = 0;
 							EDBOX   playout__  ={0,0,0,0};
-							Handle hObject__ = CED_CreateFrame(SectorInfo->hEDSector, SectorInfo->hColumn, playout__, 0x22,-1, -1, -1);
+							CED_para hObject__ = CED_CreateFrame(SectorInfo->hEDSector, SectorInfo->hColumn, playout__, 0x22,-1, -1, -1);
 							CED_SetFrameFlag(hObject__, ED_DROPCAP);
 							EDSIZE  interval__ ={0,0};
 //							if(m_Flag & CSTR_STR_NEGATIVE) //nega
 							if(pRtfString->S_Flags & CSTR_STR_NEGATIVE) //NEGA_STR
 								shading = 10000;
-							Handle  hParagraph__ = CED_CreateParagraph(SectorInfo->hEDSector, hObject__, TP_LEFT_ALLIGN, slayout,
+							CED_para  hParagraph__ = CED_CreateParagraph(SectorInfo->hEDSector, hObject__, TP_LEFT_ALLIGN, slayout,
 	 	                                         0, -1, interval__, playout__, -1, shading, -1, -1, FALSE);
 
-							Handle  hString__    = CED_CreateLine( hParagraph__, FALSE , 6);
+							CED_line  hString__    = CED_CreateLine( hParagraph__, FALSE , 6);
 							Rtf_CED_CreateChar( &slayout, Letter, pRtfChar );
 							CED_CreateChar(hString__, slayout, Letter, EDFontPointSize, (int)tmp_font_name,
 								EDFontAttribs, pRtfChar->m_blanguage, -1, -1);
@@ -3406,12 +3406,12 @@ Bool CRtfFragment::FWriteText(int16_t NumberCurrentFragment,RtfSectorInfo *Secto
 							slayout.top     = 0;
 							slayout.bottom  = 0;
 							EDBOX   playout__  ={0,0,0,0};
-							Handle hObject__ = CED_CreateFrame(SectorInfo->hEDSector, SectorInfo->hColumn, playout__, 0x22,-1, -1, -1);
+							CED_para hObject__ = CED_CreateFrame(SectorInfo->hEDSector, SectorInfo->hColumn, playout__, 0x22,-1, -1, -1);
 							CED_SetFrameFlag(hObject__, ED_DROPCAP);
 							EDSIZE  interval__ ={0,0};
-							Handle  hParagraph__ = CED_CreateParagraph(SectorInfo->hEDSector, hObject__, TP_LEFT_ALLIGN, slayout,
+							CED_para  hParagraph__ = CED_CreateParagraph(SectorInfo->hEDSector, hObject__, TP_LEFT_ALLIGN, slayout,
 								0, -1, interval__, playout__, -1, -1, -1, -1, FALSE);
-							Handle  hString__    = CED_CreateLine( hParagraph__, FALSE , 6);
+							CED_line  hString__    = CED_CreateLine( hParagraph__, FALSE , 6);
 							Rtf_CED_CreateChar( &slayout, Letter, pRtfChar );
 							CED_CreateChar(hString__, slayout, Letter, EDFontPointSize, (int)tmp_font_name,
 		                    EDFontAttribs, pRtfChar->m_blanguage, -1, -1);
@@ -4150,7 +4150,7 @@ int16_t CreateEmptyRtfFile(void)
 return TRUE;
 }
 
-Handle Rtf_CED_CreateParagraph(int16_t FirstIndent, int16_t LeftIndent,int16_t RightIndent,int16_t IntervalBefore, RtfSectorInfo *SectorInfo, int AlignParagraph, int m_Flag, int LengthStringInTwips, int LengthFragmInTwips)
+CED_para Rtf_CED_CreateParagraph(int16_t FirstIndent, int16_t LeftIndent,int16_t RightIndent,int16_t IntervalBefore, RtfSectorInfo *SectorInfo, int AlignParagraph, int m_Flag, int LengthStringInTwips, int LengthFragmInTwips)
 {
 	EDRECT  indent;
 	EDBOX   playout;

@@ -310,13 +310,13 @@ Bool Static_TableText_Prepare(
 			// Символ
 			// Установить язык
 			{
-			long lang = CED_GetCharFontLang(hObject);
+			long lang = CED_GetCharFontLang(static_cast<CED_char>(hObject));
 			if (lang != gLanguage)
 				SetLanguage(lang);
 			}
 
 			// Записать символ
-			ONE_CHAR(hObject);
+			ONE_CHAR(static_cast<CED_char>(hObject));
 			break;
 
 		case BROWSE_PARAGRAPH_START:

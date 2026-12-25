@@ -276,11 +276,11 @@ DEC_FUN(Bool32, PUMA_XSetTemplate,(Rect32 rect))
 ;
 DEC_FUN(Bool32, PUMA_XGetTemplate,(Rect32 *pRect))
 ;
-DEC_FUN(Bool32, PUMA_Save,(Handle hEdPage, const char * lpOutFileName, int32_t lnFormat, int32_t lnCode, Bool32 bAppend ))
+DEC_FUN(Bool32, PUMA_Save,(CED_page hEdPage, const char * lpOutFileName, int32_t lnFormat, int32_t lnCode, Bool32 bAppend ))
 ;
 DEC_FUN(Bool32, PUMA_XOpenClbk,(PUMAIMAGECALLBACK CallBack,const char * lpFileName))
 ;
-DEC_FUN(uint32_t, PUMA_SaveToMemory,(Handle hEdPage, int32_t lnFormat, int32_t lnCode, char * lpMem, uint32_t size ))
+DEC_FUN(uint32_t, PUMA_SaveToMemory,(CED_page hEdPage, int32_t lnFormat, int32_t lnCode, char * lpMem, uint32_t size ))
 ;
 DEC_FUN(void , PUMA_GetSpecialBuffer,(char * szResult,int32_t *nResultLength))
 ;

@@ -412,7 +412,7 @@ CEDParagraph * CEDSection::GetColumn( int _num)
 		return 0;
 	CEDParagraph *para=columnsBeg;
 	for (int i=0;i<_num;i++)
-		para=(CEDParagraph*)(para->Descr<EDCOLDESCR>())->next;
+		para=(para->Descr<EDCOLDESCR>())->next;
 	return para;
 }
 
@@ -446,7 +446,7 @@ CEDParagraph * CEDSection::CreateFrame(CEDParagraph* hObject, edBox rect, char p
 #endif
 	//if this column is not not last one - go to column's last paragraph
 	if (colde->next)
-		SetCurParagraph((CEDParagraph *)(colde->next)->prev);
+		SetCurParagraph((colde->next)->prev);
 	//otherwise do the same
 	else
 	{
@@ -508,7 +508,7 @@ CEDParagraph * CEDSection::CreateTable(CEDParagraph * hObject)
 		return 0;
 	}
 	if (colde->next)
-		SetCurParagraph((CEDParagraph *)(colde->next));
+		SetCurParagraph((colde->next));
 	else
 	{
 //		switch(hObject->type)
@@ -711,7 +711,7 @@ CEDParagraph * CEDSection::CreateParagraph(CEDParagraph * hObject,int align, EDR
 	}
 #endif
 	if (colde->next)
-		SetCurParagraph((CEDParagraph *)(colde->next));
+		SetCurParagraph((colde->next));
 	else
 	{
 //		switch(hObject->type)

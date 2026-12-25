@@ -99,13 +99,13 @@ Bool Static_MakeText(
 			// Символ
 			// Установить язык
 			{
-			long lang = CED_GetCharFontLang(hObject);
+			long lang = CED_GetCharFontLang(static_cast<CED_char>(hObject));
 			if (lang != gLanguage)
 				SetLanguage(lang);
 			}
 
 			// Записать символ
-			ONE_CHAR(hObject);
+			ONE_CHAR(static_cast<CED_char>(hObject));
 			break;
 
 		case BROWSE_LINE_END:
@@ -163,7 +163,7 @@ Bool NewLine()
 	return TRUE;
 }
 //********************************************************************
-Bool OneChar(Handle charHandle)
+Bool OneChar(CED_char charHandle)
 {
 	// write one symbol
 	char sCodePageName[200]={0};

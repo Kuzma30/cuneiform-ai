@@ -70,7 +70,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 Bool CreateInternalFileForFormatter(FILE *fpInternalFileName);
 
- Bool FullRtf(FILE *fpFileNameIn, const char *FileNameOut, Handle* hEdTree);
+ Bool FullRtf(FILE *fpFileNameIn, const char *FileNameOut, CED_page* hEdTree);
 
 
 //////////////////////////////////////////////////////////////////////////////////

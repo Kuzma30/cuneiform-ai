@@ -139,7 +139,7 @@ Bool32 ConverROUT(char * lpOutFileName, int32_t lnFormat, int32_t lnCode,Bool32 
 	return TRUE;
 }
 
-uint32_t ConverROUTtoMemory(Handle hEd, int32_t lnFormat, int32_t lnCode, Byte * lpMem, uint32_t size)
+uint32_t ConverROUTtoMemory(CED_page hEd, int32_t lnFormat, int32_t lnCode, Byte * lpMem, uint32_t size)
 {
 uint32_t rc = 0;
 	if (

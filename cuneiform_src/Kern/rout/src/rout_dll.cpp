@@ -178,7 +178,7 @@ ROUT_FUNC(Bool32) ROUT_SetImportData(uint32_t dwType, void * pData)
 		{
 		// Страница в контейнере CED
 		case ROUT_HANDLE_PageHandle:
-			gPageHandle = (Handle)pData;
+			gPageHandle = (CED_page)pData;
 			break;
 
 		// Язык

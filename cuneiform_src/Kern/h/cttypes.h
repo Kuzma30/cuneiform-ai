@@ -135,6 +135,13 @@ typedef struct CPAGE_page_t *   CPAGE_page;
 typedef struct CPAGE_block_t *  CPAGE_block;	// a block of a page
 typedef struct CPAGE_type_t *   CPAGE_type;	// a registered data type (CPAGE_GetInternalType)
 typedef struct CPAGE_backup_t * CPAGE_backup;	// an undo step of a page
+// Handles of CED (formatted document) objects; classes defined in ced
+class CEDPage; class CEDSection; class CEDParagraph; class CEDLine; class CEDChar;
+typedef CEDPage*      CED_page;
+typedef CEDSection*   CED_section;
+typedef CEDParagraph* CED_para;	// a paragraph, or a table/row/cell/frame/column (same class)
+typedef CEDLine*      CED_line;
+typedef CEDChar*      CED_char;
 
 #ifndef   FALSE
 #define FALSE               0
