@@ -92,12 +92,11 @@ void  InitLNS( TImageOpen   f_op,
 #define Tiger_Callback_ImageClose      (*__f_cl)
 
 #define BUF_LEN   0x7FFF
-static int lines_counter=0;
 
 extern LnsSetupStr lnsSetup;
 
 TigerReader::TigerReader(void)
-	{  lines_counter=0;
+	{  
       wImageByteWidth=0;
       errCode = Tiger_Callback_ImageOpen( (Tiger_ImageInfo*)this) ?
                   ER_NONE      :

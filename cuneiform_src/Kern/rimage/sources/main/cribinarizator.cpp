@@ -232,7 +232,6 @@ Bool32 CRIBinarizator::CloseBinarizator()
 
 		if (mpszGreyBuffer)
 		{
-			RIMAGEUnlock(mhszGreyBuffer);
 			mpszGreyBuffer = NULL;
 		}
 		if (mhszGreyBuffer)

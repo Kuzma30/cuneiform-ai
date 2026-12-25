@@ -64,7 +64,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "cut_glue.h"
 #include "match_wd.h"
 #include "rstr.h"
-#include "dpuma.h"
 #include "wrgb.h"
 #include "minmax.h"
 
@@ -1222,10 +1221,8 @@ static void mw_show_rast()
       Point16 vh,vl;
       vh.y=(int16_t)str_raster.top;  vl.y=(int16_t)(str_raster.top+str_raster.h);
       vh.x=vl.x=(int16_t)(str_raster.left+cut_list[i].x);
-      LDPUMA_DrawLine(NULL,&vh,&vl,0,wRGB(255,0,0),1,key);
     }
     glsnap('a',c,"raster too big to show");
-    LDPUMA_DeleteLines(NULL, key);
     return;
   }
 

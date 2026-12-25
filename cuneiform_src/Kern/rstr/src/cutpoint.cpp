@@ -79,7 +79,6 @@ extern uchar *ForRaster1;
 
 static void begin(int16_t,int16_t);
 static void allcuts();
-static void interlines();
 static void minlincut(char);
 static void fixcut(int16_t,int16_t,int16_t,int16_t);
 static int16_t scamin(int16_t,int16_t,int16_t);
@@ -247,9 +246,6 @@ try2:
   }
  }
 
-static void interlines()
-{  // NOT USED YET      analyze points at lines
-}
 
 static void minlincut(char arg)
 //
@@ -1332,7 +1328,6 @@ int16_t cut_points(int16_t width,int16_t height,uchar *r,struct cut_elm *ans)
  make_info();
  make_limits();
  allcuts();
- interlines();
  minlincut(1);
  minlincut(2);
  minlincut(3);

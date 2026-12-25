@@ -78,14 +78,12 @@
 #include "common.h"
 #include "lang_def.h"
 #include "crling.h"
-#include "dpuma.h"
 #include "cline.h"
 
 #include "compat_defs.h"
 
 #define LOCAL_GREY_CTB "page6666"
 #define LOCAL_CTB_NAME "ct666666"
-unsigned char alpha_used_mode = 0;
 /* FIXME: to compile under MS VC++, look at /ctb/src/ctb_tool.c */
 /*
  extern char    local_grey_ctb[];
@@ -412,7 +410,6 @@ BOX * boxchain, *dl_last_in_chain;
 c_comp wcomp;
 uchar work_raster[2048* 4 ], work_raster_1[2048*4];
 //uchar language; // setup in RSTR_SetOptions
-Bool FirstField;
 
 //=============== External data ==============
 extern cell *stopcell;
@@ -642,7 +639,6 @@ RSTR_FUNC(Bool32) RSTRNewPage(int32_t resolutiony, CPAGE_page myPage )
 	line_number=0;
 	local_ret_error_code=0;
 	no_linpen=0;
-	FirstField=TRUE;
 	pass4_in = FALSE;
 	wLowRC = RSTR_ERR_NO;
 	nResolutionY=resolutiony;
@@ -1533,7 +1529,6 @@ RSTR_FUNC(Bool32) RSTRRecognizeMain(
 	}
 	if((rc=setjmp(jumper)) != 0 && rc != FIELD_RESTART)
 	{
-		reset_snap();
 		if( rc == RSTR_ERR_NOPLACE )
 		{ // can be warning
 			if(0)
@@ -1641,7 +1636,6 @@ RSTR_FUNC(Bool32) RSTRRecognizeMain(
 		CSTR_PackLine(lin);
 	}
 
-	reset_snap();
 	return TRUE;
 }
 
@@ -1713,7 +1707,6 @@ RSTR_FUNC(Bool32) RSTRRecognizeBL(
 
 	if((rc=setjmp(jumper)) != 0 && rc != FIELD_RESTART)
 	{
-		reset_snap();
 		if( rc == RSTR_ERR_NOPLACE )
 		{ // can be warning
 			if(0)
@@ -1753,7 +1746,6 @@ RSTR_FUNC(Bool32) RSTRRecognizeBL(
 	nIncline = page_nIncline;
 
 	ret = pass3BL( lin);
-	reset_snap();
 	line_BL=FALSE;
 	line_handfragment=FALSE;
 	line_rerecog=FALSE;
@@ -1766,7 +1758,6 @@ RSTR_FUNC(void) RSTRDone(void)
 	DFON_Done();
 	FONEndSnap();
 #endif
-	LDPUMA_Done();
 	my_free(CellsPage_rstr,0);
 	my_free(kit_start,0);
 	my_free(memory_pool,0);
@@ -2145,7 +2136,6 @@ RSTR_FUNC(Bool32) RSTR_StudyAlphabetPass2(RSTR_info *str)
 
 ///////////////////////////////////////
 
-static Handle hSnapMain;
 static Bool32 RecognizeStringsPass1(void) {
 	Bool32 rc = TRUE;
 	// распознавание строк
@@ -2153,7 +2143,6 @@ static Bool32 RecognizeStringsPass1(void) {
 		int count = CSTR_GetMaxNumber();
 		int i;
 
-		LDPUMA_StartLoop(hSnapMain, count);
 		//if(!ProgressStep(2,GetResourceString(IDS_PRG_RECOG),0))
 		//	rc = FALSE;
 
@@ -2162,12 +2151,6 @@ static Bool32 RecognizeStringsPass1(void) {
 			//	if(!ProgressStep(2,NULL,i*100/count))
 			//		rc = FALSE;
 
-			LDPUMA_LoopNext(hSnapMain);
-			if (!LDPUMA_Skip(hSnapMain)) {
-				LDPUMA_Console("Остановились перед %i строкой.\n", i);
-				LDPUMA_Console("Нажмите любую клавишу...\n");
-				LDPUMA_WaitUserInput(hSnapMain, NULL);
-			}
 
 			lin_out = CSTR_NewLine(i, CSTR_LINVERS_MAINOUT, -1); // OLEG
 			if (lin_out == (CSTR_line) NULL) {
@@ -2191,7 +2174,6 @@ static Bool32 RecognizeStringsPass1(void) {
 			}
 
 		}
-		LDPUMA_DestroyRasterWnd();
 	}
 	if (rc) {
 		//if(!ProgressStep(2,GetResourceString(IDS_PRG_RECOG2),100))
@@ -2217,7 +2199,6 @@ static Bool32 RecognizeStringsPass2() {
 		return TRUE;
 
 	//    RSTR_SetImportData(RSTR_Word8_P2_active,&w8);
-	LDPUMA_StartLoop(hSnapMain, count);
 	//if(!ProgressStep(2,GetResourceString(IDS_PRG_RECOG2),0))
 	//	rc = FALSE;
 
@@ -2226,12 +2207,6 @@ static Bool32 RecognizeStringsPass2() {
 		//	if(!ProgressStep(2,NULL,i*100/count))
 		//		rc = FALSE;
 
-		LDPUMA_LoopNext(hSnapMain);
-		if (!LDPUMA_Skip(hSnapMain)) {
-			LDPUMA_Console("Остановились перед %i строкой.\n", i);
-			LDPUMA_Console("Нажмите любую клавишу...\n");
-			LDPUMA_WaitUserInput(hSnapMain, NULL);
-		}
 
 		lin_out = CSTR_GetLineHandle(i, CSTR_LINVERS_MAINOUT);
 		if (lin_out == (CSTR_line) NULL) {
@@ -2254,7 +2229,6 @@ static Bool32 RecognizeStringsPass2() {
 		}
 
 	}
-	LDPUMA_DestroyRasterWnd();
 	if (rc) {
 		rc = RSTR_EndPage(NULL);
 		if (!rc)
@@ -2472,9 +2446,6 @@ int16_t text_findstat_aux(char * w) {
 #endif
 }
 
-int16_t text_findstat_agressive(char * w) {
-	return 0;
-}
 
 jmp_buf * Control_Point() {
 	return &jumper;

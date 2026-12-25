@@ -64,7 +64,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "kernel.h"
 # include "status.h"
 
-# include "dpuma.h"
 # include "pumadef.h"
 # include "ccom.h"
 # include "newfunc.h"
@@ -86,8 +85,6 @@ extern jmp_buf fatal_error_exit;	// For error handling
 extern int16_t nStrings;
 extern uint16_t run_options;
 
-extern Handle hShowString;
-extern Handle hShowCells;
 
 //////////////////////////////////
 static void LayoutFromCPAGE(CPAGE_page hCPAGE);
@@ -109,12 +106,6 @@ void PageLayoutStrings(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 		LayoutFromCPAGE(hCPAGE);
 
 		LayoutPart2 ();
-		if(!LDPUMA_Skip(hShowString))
-		{
-			LDPUMA_Console("Нажмите любую клавишу...");
-			LDPUMA_WaitUserInput(NULL,NULL);
-			LDPUMA_DeleteRects(NULL,PUMA_MODULE_RBLOCK);
-		}
 		//free (CellsPage); // *** Rom 03-03-99
 		//CellsPage = NULL; // *** Rom 03-03-99
 	}
@@ -159,8 +150,6 @@ void file_string(STRING * s)
 
 	nStrings++;
 
-	if(!LDPUMA_Skip(hShowString))
-		LDPUMA_DrawRect(NULL,&r,nIncline/2,__RGB__(0,127,0), 1,PUMA_MODULE_RBLOCK);
 
     lin_in = CSTR_NewLine(nStrings, 0, -1);
     if( lin_in == (CSTR_line)NULL )

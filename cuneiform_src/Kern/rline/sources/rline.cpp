@@ -72,74 +72,18 @@
 #include "ctiimage.h"
 #include "cpage.h"
 #include "lns.h"
-#include "dpuma.h"
 #include "pumadef.h"
 #include "rshelllinescom.h"
 
 #include "compat_defs.h"
 
-Handle hMainWindow;
 
-Handle RLINE_Root;
 
-Handle hRLINE_Pass1;
-Handle hRLINE_Pass2;
-Handle hRLINE_Pass3;
 
-Handle hMainDebug;
 
-Handle RLINE_Search;
-Handle hRLINE_Correct;
 
-Handle hRLINE_Search_Debug;
-Handle hRLINE_Search_Output;
-Handle hRLINE_Search_Output_ShowFrags;
-Handle hRLINE_CorrectOutput;
-Handle hRLINE_CorrectDebug;
-Handle hRLINE_CorrectDebugFrag;
-Handle hRLINE_CorrectControl;
-Handle hRLINE_CorrectDrawLines;
-Handle hRLINE_CorrectDrawFrags;
-Handle hRLINE_Pass3_Control;
-Handle hRLINE_Pass3Input;
-Handle hRLINE_Pass3Output;
-Handle hRLINE_Pass3DrawLines;
-Handle hRLINE_Pass3DrawFrags;
-Handle RLINE_NoFillgap;
-Handle RLINE_NoHorBorder;
-Handle RLINE_NoVerBorder;
-Handle RLINE_ShowLines;
-Handle RLINE_ShowWithoutLines;
-Handle hDotKilledD;
-Handle hWriteLineInFile;
-Handle hWriteLineInFile3;
-Handle hSkipDelSmallLines;
-Handle hLinesPass2;
-Handle hPrint1Cr;
-Handle hPrint2Cr;
-Handle hPrint3Cr;
-Handle hPrint4Cr;
-Handle hDrawCrRast;
-Handle hRLINE_Pass2Output;
-Handle hRLINE_Pass2DrawLines;
-Handle hRLINE_Pass2DrawFrags;
-Handle hLinesPass2Debug;
-Handle hLinesPass2DebugSkipDouble;
-Handle hLinesPass2DebugSkipGlue;
-Handle hLinesPass2DebugSkipFindLost;
-Handle hDebugPrintCrossCheck;
 
-Handle hDebugDrowTableZone;
-Handle hDebugDrowFriendLines;
-Handle hDebugDrowGroupOfExtensibleLines;
-Handle hDebugDrawLosedVerticalLines;
-Handle hWriteLineInFile2;
 
-Handle hDebugShortLinesPrint;
-Handle hShowCP;
-Handle hShowCheckedRects;
-Handle hPrintCheckedRects;
-Handle hShowCPLines;
 
 int32_t hMinInterval = 10;
 int32_t h1Interval = 25;
@@ -154,17 +98,6 @@ int32_t hRLINE_Pass2Lost1 = 75;
 int32_t hRLINE_Pass2Lost2 = 95;
 //Handle    hUseCLine;
 
-Handle Part2;
-Handle Part3;
-Handle Exit2;
-Handle Exit3;
-Handle MainWork2;
-Handle MainWork3;
-Handle Prep2;
-Handle GetContainer3;
-Handle PutContainer2;
-Handle PutContainer3;
-Handle Epilog2;
 
 Bool32 gbNOFILLGAP3 = FALSE;
 Bool32 gbNOHBORDER = FALSE;
@@ -209,101 +142,20 @@ Bool16 DibClose(void) {
 }
 
 Bool32 RLINE_SubInit(void) {
-	hMainWindow = LDPUMA_CreateWindow(NULL, NULL);
 
-	LDPUMA_Registry(&hMainDebug, SNAP_ROOT_MAIN_DEBUG, NULL);
 
-	LDPUMA_Registry(&RLINE_Root, SNAP_ROOT_LINES, NULL); // регистрация вершины отладки
 
-	LDPUMA_Registry(&hRLINE_Pass1, SNAP_PASS1_LINES, RLINE_Root);
-	LDPUMA_Registry(&hRLINE_Pass2, SNAP_PASS2_LINES, RLINE_Root);
-	LDPUMA_RegistryHelp(hRLINE_Pass2, "При выделении - пропустить II проход",
-			FALSE);
-	LDPUMA_RegVariable(hRLINE_Pass2, "Почернение (%) при подтв. линии",
-			&hRLINE_Pass2Lost1, "long");
-	LDPUMA_RegVariable(hRLINE_Pass2, "Почернение (%) без подтв. линии",
-			&hRLINE_Pass2Lost2, "long");
-	LDPUMA_Registry(&hRLINE_Pass3, SNAP_PASS3_LINES, RLINE_Root);
 
-	LDPUMA_Registry(&RLINE_Search, "Линии LNS", hRLINE_Pass1); // регистрация вершины отладки
-	LDPUMA_RegistryHelp(RLINE_Search,
-			"Выполнить поиск линий используя LNS32.DLL.", FALSE);
-	LDPUMA_Registry(&hRLINE_Correct, "Коррекция линий LNS", hRLINE_Pass1);
-	LDPUMA_RegistryHelp(hRLINE_Correct, "Коррекция линий, найденных LNS.",
-			FALSE);
 
-	LDPUMA_Registry(&hRLINE_CorrectOutput, "Результат коррекции линий",
-			hRLINE_Correct);
-	LDPUMA_Registry(&hRLINE_CorrectDrawLines,
-			"Рисовать скорректированные линии (I)", hRLINE_CorrectOutput);
-	LDPUMA_Registry(&hRLINE_CorrectDrawFrags, "Рисовать фрагменты линий (I)",
-			hRLINE_CorrectOutput);
-	LDPUMA_Registry(&hRLINE_CorrectDebug, "Отладка коррекции линий",
-			hRLINE_Correct);
-	LDPUMA_Registry(&hRLINE_CorrectDebugFrag,
-			"Использовать фрагментацию от LNS", hRLINE_CorrectDebug);
-	LDPUMA_RegistryHelp(hRLINE_CorrectDebugFrag,
-			"т.е. не перефрагментировывать линию при коррекции", FALSE);
-	LDPUMA_Registry(&hRLINE_CorrectControl, "Контроль коррекции линий",
-			hRLINE_Correct);
-	LDPUMA_Registry(&Part2, "Этапирование коррекции линий", hRLINE_Correct);
 
-	LDPUMA_Registry(&hRLINE_Pass3Input, "Входные данные III прохода",
-			hRLINE_Pass3);
-	LDPUMA_Registry(&hRLINE_Pass3Output, "Результат III прохода", hRLINE_Pass3);
-	LDPUMA_Registry(&hRLINE_Pass3DrawLines, "Рисовать линии (III)",
-			hRLINE_Pass3Output);
-	LDPUMA_Registry(&hRLINE_Pass3DrawFrags, "Рисовать фрагменты линий (III)",
-			hRLINE_Pass3Output);
-	LDPUMA_Registry(&hRLINE_Pass3_Control, "Контроль третьего прохода",
-			hRLINE_Pass3);
-	LDPUMA_Registry(&Part3, "Этапирование третьего прохода", hRLINE_Pass3);
 
-	LDPUMA_Registry(&hRLINE_Search_Output, "Результат LNS", RLINE_Search);
-	LDPUMA_Registry(&hRLINE_Search_Debug, "Отладка LNS", RLINE_Search);
 
 	//LDPUMA_Registry(&RLINE_NoFillgap,"Не выполнять 'размазывание' линий", RLINE_Root); // регистрация вершины отладки
-	LDPUMA_Registry(&RLINE_NoFillgap, "Выполнить 'размазывание' линий",
-			hRLINE_Search_Debug); // регистрация вершины отладки
-	LDPUMA_RegistryHelp(
-			RLINE_NoFillgap,
-			"Под 'размазыванием' понимается удлинение базовых линий на 3 пиксела. Этот режим используется \
-при работе с изображением от матричного принтера.",
-			FALSE);
 	//LDPUMA_Registry(&RLINE_NoHorBorder,"Не выделять горизонтальные поля", RLINE_Root); // регистрация вершины отладки
-	LDPUMA_Registry(&RLINE_NoHorBorder, "Выделять горизонтальные поля",
-			hRLINE_Search_Debug); // регистрация вершины отладки
-	LDPUMA_RegistryHelp(RLINE_NoHorBorder,
-			"Специальный случай обработки граничных участков изображения",
-			FALSE); // регистрация вершины отладки
 	//LDPUMA_Registry(&RLINE_NoVerBorder,"Не выделять вертикальные поля", RLINE_Root); // регистрация вершины отладки
-	LDPUMA_Registry(&RLINE_NoVerBorder, "Выделять вертикальные поля",
-			hRLINE_Search_Debug); // регистрация вершины отладки
-	LDPUMA_RegistryHelp(RLINE_NoVerBorder,
-			"Специальный случай обработки граничных участков изображения",
-			FALSE); // регистрация вершины отладки
 
-	LDPUMA_Registry(&RLINE_ShowLines, "Показывать линии после выделения",
-			hRLINE_Search_Output); // регистрация вершины отладки
-	LDPUMA_RegistryHelp(RLINE_ShowLines, "Показывать линии после выделения",
-			FALSE); // регистрация вершины отладки
-	LDPUMA_Registry(&hRLINE_Search_Output_ShowFrags,
-			"Показывать фрагменты линий LNS", hRLINE_Search_Output); // регистрация вершины отладки
-	LDPUMA_RegistryHelp(
-			hRLINE_Search_Output_ShowFrags,
-			"Показывать фрагменты линий после выделения (работает, если при коррекции линий на первом проходе используется фрагментация LNS)",
-			FALSE); // регистрация вершины отладки
 
-	LDPUMA_Registry(&hWriteLineInFile, "Отпись линий после коррекции",
-			hRLINE_CorrectControl);
-	LDPUMA_RegistryHelp(hWriteLineInFile,
-			"Записать результаты первого прохода в файл lines.res", FALSE);
 
-	LDPUMA_Registry(&hWriteLineInFile3,
-			"Отпись результатов работы третьего прохода по линиям",
-			hRLINE_Pass3_Control);
-	LDPUMA_RegistryHelp(hWriteLineInFile3,
-			"Записать результаты третьего прохода в файл lines3.res", FALSE);
 
 	/*	//вершина перенесена в RStuff
 	 LDPUMA_Registry(&RLINE_ShowWithoutLines,"Показать изображение после снятия линий", RLINE_Root); // регистрация вершины отладки
@@ -316,141 +168,18 @@ Bool32 RLINE_SubInit(void) {
 	 LDPUMA_RegistryHelp(Parts,"Этапирование второго и третьего прохода по линиям",FALSE);
 	 */
 	//	LDPUMA_Registry(&Part2,"Второй проход",Parts);
-	LDPUMA_Registry(&Prep2, "Подготовительная часть (2)", Part2);
-	LDPUMA_Registry(&MainWork2, "Содержательная часть (2)", Part2);
-	LDPUMA_Registry(&PutContainer2, "Складка в контейнер (2)", Part2);
-	LDPUMA_Registry(&Epilog2, "Эпилог (2)", Part2);
-	LDPUMA_Registry(&Exit2, "Выход из функции (2)", Part2);
 
 	//	LDPUMA_Registry(&Part3,"Третий проход",Parts);
-	LDPUMA_Registry(&GetContainer3, "Взятие из контейнера (3)", Part3);
-	LDPUMA_Registry(&MainWork3, "Содержательная часть (3)", Part3);
-	LDPUMA_Registry(&PutContainer3, "Складка в контейнер (3)", Part3);
-	LDPUMA_Registry(&Exit3, "Выход из функции (3)", Part3);
 
 	//Almi 16.05.01
-	LDPUMA_RegVariable(hRLINE_Correct, "Подтверждать ГорЛин НеКороче",
-			&MinHorLenForTrue, "unsigned");
-	LDPUMA_RegVariable(hRLINE_Correct, "Подтверждать ВерЛин НеКороче",
-			&MinVerLenForTrue, "unsigned");
 
-	LDPUMA_Registry(&hDotKilledD, "Прорисовка удалённых точечных линий",
-			hRLINE_CorrectControl);
-	LDPUMA_RegistryHelp(hDotKilledD, "Прорисовка удалённых точечных линий",
-			FALSE);
 
-	LDPUMA_Registry(&hSkipDelSmallLines, "НЕ удалять маленькие остатки линий",
-			hRLINE_CorrectDebug);
-	LDPUMA_RegistryHelp(
-			hSkipDelSmallLines,
-			"Оставлять в контейнере короткие (длиной меньше 30) отделенные от линий остатки",
-			FALSE);
 
-	LDPUMA_Registry(&hRLINE_Pass2Output, "Результат II прохода", hRLINE_Pass2);
-	LDPUMA_Registry(&hRLINE_Pass2DrawLines, "Рисовать линии (II)",
-			hRLINE_Pass2Output);
-	LDPUMA_Registry(&hRLINE_Pass2DrawFrags, "Рисовать фрагменты линий (II)",
-			hRLINE_Pass2Output);
-	LDPUMA_Registry(&hLinesPass2, "Контроль II прохода по линиям", hRLINE_Pass2);
-	LDPUMA_RegistryHelp(hLinesPass2, "При выделении - пропустить II проход",
-			FALSE);
-	LDPUMA_Registry(&hLinesPass2Debug, "Отладка II прохода по линиям",
-			hRLINE_Pass2);
-	LDPUMA_Registry(&hLinesPass2DebugSkipDouble,
-			"Пропустить коррекцию двойных", hLinesPass2Debug);
-	LDPUMA_Registry(&hLinesPass2DebugSkipGlue, "Пропустить склейку линий",
-			hLinesPass2Debug);
-	LDPUMA_Registry(&hLinesPass2DebugSkipFindLost,
-			"Пропустить восстановление потерянных", hLinesPass2Debug);
 
-	LDPUMA_Registry(&hWriteLineInFile2,
-			"Отпись результатов работы второго прохода по линиям", hLinesPass2);
-	LDPUMA_RegistryHelp(hWriteLineInFile2,
-			"Записать результаты второго прохода в файл lines2.res", FALSE);
 
-	LDPUMA_RegVariable(hRLINE_Pass2, "Минимальный интервал между линиями",
-			&hMinInterval, "unsigned");
-	LDPUMA_RegVariable(hRLINE_Pass2, "Первый интервал между линиями",
-			&h1Interval, "unsigned");
-	LDPUMA_RegVariable(hRLINE_Pass2, "Второй интервал между линиями",
-			&h2Interval, "unsigned");
-	LDPUMA_RegVariable(hRLINE_Pass2, "Максимальный интервал между линиями",
-			&hMaxInterval, "unsigned");
-	LDPUMA_RegVariable(hRLINE_Pass2, "Длина маленькой линии", &hSmallLineLen,
-			"unsigned");
-	LDPUMA_RegVariable(hRLINE_Pass2, "Длина большой линии", &hLongLineLen,
-			"unsigned");
-	LDPUMA_RegVariable(hRLINE_Pass2,
-			"Максимальное различие угла наклона (в сотых долях радиана)",
-			&hMaxDegreeDiff, "unsigned");
-	LDPUMA_RegVariable(hRLINE_Pass2, "Максимальный боковой сдвиг (в квадрате)",
-			&hMaxShift, "unsigned");
-	LDPUMA_RegVariable(hRLINE_Pass2, "Размывание растра", &hRastDelta,
-			"unsigned");
 
-	LDPUMA_Registry(&hPrint1Cr, "Печать проверки 1 критерия", hLinesPass2);
-	LDPUMA_RegistryHelp(
-			hPrint1Cr,
-			"Печать в консоль результатов проверки 1 критерия (в случае успеха)",
-			FALSE);
-	LDPUMA_Registry(&hPrint2Cr, "Печать проверки 2 критерия", hLinesPass2);
-	LDPUMA_RegistryHelp(
-			hPrint2Cr,
-			"Печать в консоль результатов проверки 2 критерия (в случае успеха)",
-			FALSE);
-	LDPUMA_Registry(&hPrint3Cr, "Печать проверки 3 критерия", hLinesPass2);
-	LDPUMA_RegistryHelp(
-			hPrint3Cr,
-			"Печать в консоль результатов проверки 3 критерия (в случае успеха)",
-			FALSE);
-	LDPUMA_Registry(&hPrint4Cr, "Печать проверки 4 критерия", hLinesPass2);
-	LDPUMA_RegistryHelp(
-			hPrint4Cr,
-			"Печать в консоль результатов проверки 4 критерия (в случае успеха)",
-			FALSE);
-	LDPUMA_Registry(&hDrawCrRast, "Рисовать растр между линиями", hLinesPass2);
-	LDPUMA_RegistryHelp(hDrawCrRast,
-			"Рисовать растр между линиями при проверке почернения", FALSE);
-	LDPUMA_Registry(&hShowCPLines, "Показать линии перед восстановлением",
-			hLinesPass2);
-	LDPUMA_RegistryHelp(hShowCPLines,
-			"Показать линии перед восстановлением по штырям в основном окне",
-			FALSE);
-	LDPUMA_Registry(&hShowCP, "Показать точки пересечения", hLinesPass2);
-	LDPUMA_RegistryHelp(hShowCP,
-			"Показать точки пересечения линий в основном окне", FALSE);
-	LDPUMA_Registry(&hShowCheckedRects, "Показать проверяемые интервалы",
-			hLinesPass2);
-	LDPUMA_RegistryHelp(
-			hShowCheckedRects,
-			"Показать проверяемые прямоугольники интервалов-кандидатов на восстановление в основном окне",
-			FALSE);
-	LDPUMA_Registry(&hPrintCheckedRects, "Печать проверки интервалов",
-			hLinesPass2);
-	LDPUMA_RegistryHelp(
-			hPrintCheckedRects,
-			"Печатать в консоль результаты проверки почернения прямоугольников интервалов-кандидатов на восстановление",
-			FALSE);
 
-	LDPUMA_Registry(&hDebugDrowTableZone,
-			"Рисуются зоны таблиц после II прохода", hRLINE_Pass3Input);
-	LDPUMA_Registry(&hDebugDrowFriendLines,
-			"Рисуются линии, попавшие в зоны таблиц", hRLINE_Pass3_Control);
-	LDPUMA_Registry(
-			&hDebugDrowGroupOfExtensibleLines,
-			"Рисуются группы линий(которые могут создать новую линию) в основном окне",
-			hRLINE_Pass3_Control);
-	LDPUMA_Registry(
-			&hDebugDrawLosedVerticalLines,
-			"Рисуются группы вертикальных линий(которые в случае потери LNS-ом будем восстанавливать) в основном окне",
-			hRLINE_Pass3_Control);
-	LDPUMA_Registry(&hDebugPrintCrossCheck,
-			"Печать проверки точек пересечения кор. линий",
-			hRLINE_Pass3_Control);
 
-	LDPUMA_Registry(&hDebugShortLinesPrint,
-			"Вывод результатов проверки коротких линий на консоль",
-			hRLINE_CorrectControl);
 	//	LDPUMA_Registry(&hDebugShortLinesDrawRect, "Рисовать прямоугольники коротких линий", hRLINE_CorrectControl);
 	//  LDPUMA_RegistryHelp(hDebugShortLinesDrawRect, "Рисовать прямоугольники растров линий или содержащих их компонент", FALSE);
 
@@ -483,7 +212,6 @@ Bool32 RLINE_SearchLines(CPAGE_page lpInPage, CLINE_container* phCLINE) {
 
 	// Получаем PAGEINFO текущей страницы
 	if (!CPAGE_GetPageData(lpInPage, PT_PAGEINFO, (void*) &PInfo, sizeof(PInfo))) {
-		LDPUMA_Console(" Error in GetPageData ");
 		rc32 = CPAGE_GetReturnCode();
 		SetReturnCode_rline(rc32);
 		return FALSE;
@@ -496,7 +224,6 @@ Bool32 RLINE_SearchLines(CPAGE_page lpInPage, CLINE_container* phCLINE) {
 	min_v_len = (uint16_t) (PInfo.DPIY * 40 / 300);
 
 	if (!CIMAGE_GetCallbackImage((puchar) pImage, &cbk)) {
-		LDPUMA_Console(" Error in GetCallbackImage ");
 		rc32 = CIMAGE_GetReturnCode();
 		SetReturnCode_rline(rc32);
 		return FALSE;
@@ -514,25 +241,13 @@ Bool32 RLINE_SearchLines(CPAGE_page lpInPage, CLINE_container* phCLINE) {
 	ls.nOptions = 0;
 	LnsSetup(&ls);
 
-	if (!LDPUMA_Skip(RLINE_NoFillgap)) {
-		gbNOFILLGAP3 = TRUE;
-	} else {
-		gbNOFILLGAP3 = FALSE;
-	}
+	gbNOFILLGAP3 = FALSE;
 	ls.nOptions |= gbNOFILLGAP3 ? 0 : LSS_NOFILLGAP3_FILTER;
 
-	if (!LDPUMA_Skip(RLINE_NoHorBorder)) {
-		gbNOHBORDER = TRUE;
-	} else {
-		gbNOHBORDER = FALSE;
-	}
+	gbNOHBORDER = FALSE;
 	ls.nOptions |= gbNOHBORDER ? 0 : LSS_NOHBORDER_FILTER;
 
-	if (!LDPUMA_Skip(RLINE_NoVerBorder)) {
-		gbNOVBORDER = TRUE;
-	} else {
-		gbNOVBORDER = FALSE;
-	}
+	gbNOVBORDER = FALSE;
 	ls.nOptions |= gbNOVBORDER ? 0 : LSS_NOVBORDER_FILTER;
 
 	LnsSetup(&ls);
@@ -559,34 +274,6 @@ Bool32 RLINE_SearchLines(CPAGE_page lpInPage, CLINE_container* phCLINE) {
 		return FALSE;
 	}
 
-	if (!LDPUMA_Skip(RLINE_ShowLines)) {
-		Handle draw_window = LDPUMA_GetWindowHandle(NAME_IMAGE_ORTOMOVE);
-		if (!draw_window)
-			draw_window = LDPUMA_GetWindowHandle(PUMA_IMAGE_TURN);
-		if (!draw_window)
-			draw_window = LDPUMA_CreateWindow(NULL, NULL);
-
-		uint32_t x = 255 << 8;
-		int32_t temp;
-		int i;
-		for (i = 0; i < lti.Hor.Cnt; i++) {
-			temp = (-100) * lti.Hor.Lns[i].Thickness;
-			_ASSERT(lti.Hor.Lns[i].Thickness > 0);
-			LDPUMA_DrawLine(draw_window, &lti.Hor.Lns[i].A, &lti.Hor.Lns[i].B,
-					0, x, (uint16_t) temp, 512);
-		}
-		for (i = 0; i < lti.Ver.Cnt; i++) {
-			temp = (-100) * lti.Ver.Lns[i].Thickness;
-			_ASSERT(lti.Ver.Lns[i].Thickness > 0);
-			LDPUMA_DrawLine(draw_window, &lti.Ver.Lns[i].A, &lti.Ver.Lns[i].B,
-					0, x, (uint16_t) temp, 512);
-		}
-		if (lti.Hor.Cnt || lti.Ver.Cnt) {
-			LDPUMA_Console("Нажмите любую клавишу...\n");
-			LDPUMA_WaitUserInput(RLINE_ShowLines, draw_window);
-			LDPUMA_DeleteLines(draw_window, 512);
-		}
-	}
 
 	///////////////////////////////////////////////////////////////////////////////////////////////////
 	int i;
@@ -650,21 +337,11 @@ Bool32 RLINE_SearchLines(CPAGE_page lpInPage, CLINE_container* phCLINE) {
 	}
 	*PHCLINE = hCLINE;
 
-	if (!LDPUMA_Skip(hRLINE_CorrectDebugFrag)) {
-		ExtractAllEvents(hCLINE, &lti);
-
-		if (!LDPUMA_Skip(hRLINE_Search_Output_ShowFrags))
-			DrawFragsForAllLines(hCLINE, hRLINE_Search_Output_ShowFrags);
-	}
 
 
 	// Завершаем работу со страницей
 	LnsPageFinish();
 
-	if (!LDPUMA_Skip(RLINE_Search)) {
-		LDPUMA_Console("Остановка перед завершением SerachLines");
-		LDPUMA_WaitUserInput(RLINE_Search, NULL);
-	}
 
 	return TRUE;
 }
@@ -683,7 +360,6 @@ Bool32 RLINE_DeleteLines(CPAGE_page lpInPage, const char* lpOutDIB) {
 
 	// Получаем PAGEINFO текущей страницы
 	if (!CPAGE_GetPageData(lpInPage, PT_PAGEINFO, (void*) &PInfo, sizeof(PInfo))) {
-		LDPUMA_Console(" Error in GetPageData ");
 		rc32 = CPAGE_GetReturnCode();
 		SetReturnCode_rline(rc32);
 		return FALSE;
@@ -697,7 +373,6 @@ Bool32 RLINE_DeleteLines(CPAGE_page lpInPage, const char* lpOutDIB) {
 	min_v_len = (uint16_t) (PInfo.DPIY * 40 / 300);
 
 	if (!CIMAGE_GetCallbackImage((puchar) pImage, &cbk)) {
-		LDPUMA_Console(" Error in GetCallbackImage ");
 		rc32 = CIMAGE_GetReturnCode();
 		SetReturnCode_rline(rc32);
 		return FALSE;
@@ -714,25 +389,13 @@ Bool32 RLINE_DeleteLines(CPAGE_page lpInPage, const char* lpOutDIB) {
 	ls.nOptions = 0;
 	LnsSetup(&ls);
 
-	if (!LDPUMA_Skip(RLINE_NoFillgap)) {
-		gbNOFILLGAP3 = TRUE;
-	} else {
-		gbNOFILLGAP3 = FALSE;
-	}
+	gbNOFILLGAP3 = FALSE;
 	ls.nOptions |= gbNOFILLGAP3 ? 0 : LSS_NOFILLGAP3_FILTER;
 
-	if (!LDPUMA_Skip(RLINE_NoHorBorder)) {
-		gbNOHBORDER = TRUE;
-	} else {
-		gbNOHBORDER = FALSE;
-	}
+	gbNOHBORDER = FALSE;
 	ls.nOptions |= gbNOHBORDER ? 0 : LSS_NOHBORDER_FILTER;
 
-	if (!LDPUMA_Skip(RLINE_NoVerBorder)) {
-		gbNOVBORDER = TRUE;
-	} else {
-		gbNOVBORDER = FALSE;
-	}
+	gbNOVBORDER = FALSE;
 	ls.nOptions |= gbNOVBORDER ? 0 : LSS_NOVBORDER_FILTER;
 
 	LnsSetup(&ls);
@@ -828,13 +491,6 @@ Bool32 RLINE_DeleteLines(CPAGE_page lpInPage, const char* lpOutDIB) {
 
 	LnsPageFinish();
 
-	if (!LDPUMA_Skip(RLINE_ShowWithoutLines)) {
-		BITMAPINFOHEADER * lp = NULL;
-		CIMAGE_ReadDIB((puchar) PUMA_IMAGE_DELLINE, (Handle*) &lp, TRUE);
-		Handle hwnd = LDPUMA_CreateWindow("После снятия линий", lp);
-		LDPUMA_Console("Нажмите любую клавишу...");
-		LDPUMA_WaitUserInput(RLINE_ShowWithoutLines, hwnd);
-	}
 
 
 	return TRUE;

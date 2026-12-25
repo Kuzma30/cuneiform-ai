@@ -91,7 +91,6 @@ int InvestShortLineWithRastr_rv_pne (CPAGE_page hCPage, LineInfo *pLns);
 /*------------own functions---------------------------------------------------*/
 void ChoiseQuasiLetters (Rect16 *pRc, int *pWhatDo, int nComp);
 void OldFormalVerification (LineInfo *pLns, int Lent);
-void FormalVerification (LineInfo *pLns, int Lent);
 void PutNewFlagOfLine (LineInfo *pLns, uint32_t Flag);
 void GetAllZhertvy (LineInfo *pLns, AM_ZHERTVY *pZher, Rect16 *pRc
 					, int *pWhatDo, int nComp, int Near, Bool Hori);
@@ -168,24 +167,6 @@ void OldFormalVerification (LineInfo *pLns, int Lent)
 		pLns->Flags |= LI_IsFalse;
 }
 /*----------------------------------------------------------------------------*/
-void FormalVerification (LineInfo *pLns, int Lent)
-{
-	int Qual;
-	Qual = 2;
-	if ((Lent>=256)||(pLns->SegCnt==1))
-		Qual = TRUE;
-	if ((pLns->SegCnt==2)&&(Lent<128))
-		Qual = FALSE;
-	if ((pLns->SegCnt>2)&&(Lent<256))
-		Qual = FALSE;
-	if (Qual)
-	{
-		if (Qual==TRUE)
-			pLns->Flags |= LI_IsTrue;
-	}
-	else
-		pLns->Flags |= LI_IsFalse;
-}
 /*----------------------------------------------------------------------------*/
 void PutNewFlagOfLine (LineInfo *pLns, uint32_t Flag)
 {
@@ -425,8 +406,6 @@ void WriteResForLines (void *vLti)
 	char str[256];
 	pLti = (LinesTotalInfo *)vLti;
 	/*****************  горизонтальная  ******************************/
-	if (!AM_Skip (AM_GetKeyOfRule (RU_VL_D_WrResLine)))
-		rot = AM_WriteRes_rv_fte (RU_VL_D_WrResLine, "  <4 Н Гор.Линии\n");
 	n = pLti->Hor.Cnt;
 	L_Bad = 0; L_Doubt = 0; L_Good = 0;
 	pLns = pLti->Hor.Lns;
@@ -437,8 +416,6 @@ void WriteResForLines (void *vLti)
 			L_Bad++;
 			sprintf (str, "  <4 О 1 %c %4d %4d %4d %4d %4d\n"
 				, '-', pLns->A.x, pLns->A.y, pLns->B.x, pLns->B.y, pLns->Thickness);
-			if (!AM_Skip (AM_GetKeyOfRule (RU_VL_D_WrResLine)))
-				rot = AM_WriteRes_rv_fte (RU_VL_D_WrResLine, str);
 		}
 		else
 		{
@@ -448,28 +425,18 @@ void WriteResForLines (void *vLti)
 				L_Doubt++;
 				sprintf (str, "  <4 О 1 %c %4d %4d %4d %4d %4d\n"
 					, '?', pLns->A.x, pLns->A.y, pLns->B.x, pLns->B.y, pLns->Thickness);
-				if (!AM_Skip (AM_GetKeyOfRule (RU_VL_D_WrResLine)))
-					rot = AM_WriteRes_rv_fte (RU_VL_D_WrResLine, str);
 			}
 			else
 			{
 				L_Good++;
 				sprintf (str, "  <4 О 1 %c %4d %4d %4d %4d %4d\n"
 					, '+', pLns->A.x, pLns->A.y, pLns->B.x, pLns->B.y, pLns->Thickness);
-				if (!AM_Skip (AM_GetKeyOfRule (RU_VL_D_WrResLine)))
-					rot = AM_WriteRes_rv_fte (RU_VL_D_WrResLine, str);
 			}
 		}
 		pLns++;
 	}
 	sprintf (str, "  <4 Р %4d %4d %4d\n", L_Good, L_Doubt, L_Bad);
-	if (!AM_Skip (AM_GetKeyOfRule (RU_VL_D_WrResLine)))
-		rot = AM_WriteRes_rv_fte (RU_VL_D_WrResLine, str);
-	if (!AM_Skip (AM_GetKeyOfRule (RU_VL_D_WrResLine)))
-		rot = AM_WriteRes_rv_fte (RU_VL_D_WrResLine, "  <4 К Гор.Линии\n");
 	/*****************  вериткальная  ******************************/
-	if (!AM_Skip (AM_GetKeyOfRule (RU_VL_D_WrResLine)))
-		rot = AM_WriteRes_rv_fte (RU_VL_D_WrResLine, "  <4 Н Вер.Линии\n");
 	n = pLti->Ver.Cnt;
 	L_Bad = 0; L_Doubt = 0; L_Good = 0;
 	pLns = pLti->Ver.Lns;
@@ -480,8 +447,6 @@ void WriteResForLines (void *vLti)
 			L_Bad++;
 			sprintf (str, "  <4 О 1 %c %4d %4d %4d %4d %4d\n"
 				, '-', pLns->A.x, pLns->A.y, pLns->B.x, pLns->B.y, pLns->Thickness);
-			if (!AM_Skip (AM_GetKeyOfRule (RU_VL_D_WrResLine)))
-				rot = AM_WriteRes_rv_fte (RU_VL_D_WrResLine, str);
 		}
 		else
 		{
@@ -491,25 +456,17 @@ void WriteResForLines (void *vLti)
 				L_Doubt++;
 				sprintf (str, "  <4 О 1 %c %4d %4d %4d %4d %4d\n"
 					, '?', pLns->A.x, pLns->A.y, pLns->B.x, pLns->B.y, pLns->Thickness);
-				if (!AM_Skip (AM_GetKeyOfRule (RU_VL_D_WrResLine)))
-					rot = AM_WriteRes_rv_fte (RU_VL_D_WrResLine, str);
 			}
 			else
 			{
 				L_Good++;
 				sprintf (str, "  <4 О 1 %c %4d %4d %4d %4d %4d\n"
 					, '+', pLns->A.x, pLns->A.y, pLns->B.x, pLns->B.y, pLns->Thickness);
-				if (!AM_Skip (AM_GetKeyOfRule (RU_VL_D_WrResLine)))
-					rot = AM_WriteRes_rv_fte (RU_VL_D_WrResLine, str);
 			}
 		}
 		pLns++;
 	}
 	sprintf (str, "  <4 Р %4d %4d %4d\n", L_Good, L_Doubt, L_Bad);
-	if (!AM_Skip (AM_GetKeyOfRule (RU_VL_D_WrResLine)))
-		rot = AM_WriteRes_rv_fte (RU_VL_D_WrResLine, str);
-	if (!AM_Skip (AM_GetKeyOfRule (RU_VL_D_WrResLine)))
-		rot = AM_WriteRes_rv_fte (RU_VL_D_WrResLine, "  <4 К Вер.Линии\n");
 }
 /*----------------------------------------------------------------------------*/
 void New_MarkVerifiedLines (void *vLti, CPAGE_page hCPage, Rect16 *pRc, int *pWhatDo
@@ -556,25 +513,16 @@ void New_MarkVerifiedLines (void *vLti, CPAGE_page hCPage, Rect16 *pRc, int *pWh
 			}
 		}*/ //Almi 13.09.01
 		/*  верификация формальная (для всех)  */
-		if (!AM_Skip (AM_GetKeyOfRule (RU_VL_U_NewFormalVerify)))
-			FormalVerification (pLns, Lent);
-		else
-			OldFormalVerification (pLns, Lent);
+		OldFormalVerification (pLns, Lent);
 		/*  верификация по тифу (для коротких)  */
 		ret = RV_EMPTY;
-		if ((Lent>60)&&(Lent<=350)&&(AM_Skip (AM_GetKeyOfRule (RU_VL_U_NoInvestImage))))
+		if ((Lent>60) && (Lent<=350))
 			ret = InvestShortLineWithRastr_rv_pne (hCPage, pLns);
 		if (ret==RV_NEGATIVE)
 			PutNewFlagOfLine (pLns, LI_IsFalse);
 		if (ret==RV_POSITIVE)
 			PutNewFlagOfLine (pLns, LI_IsTrue);
 		/*  верификация по коробкам (для длинных и не отифенных коротких)  */
-		if (!AM_Skip (AM_GetKeyOfRule (RU_VL_U_AbleHoriZher)))
-		{
-			if (((Lent>350)||(ret==RV_EMPTY))&&(AM_Skip (AM_GetKeyOfRule (RU_VL_U_NoInvestLongLines))))
-				InvestLongLineWithBoxes (pLns, pRc, pWhatDo, nComp, nZher, iZher
-					, &ZherOfLine, MaxZher, TRUE, Lent);
-		}
 		pLns++;
 	}
 	//******** горизонтальные отточия проверим ********//
@@ -606,25 +554,16 @@ void New_MarkVerifiedLines (void *vLti, CPAGE_page hCPage, Rect16 *pRc, int *pWh
 		Lent  = (pLns->A.x - pLns->B.x) * (pLns->A.x - pLns->B.x);
 		Lent += (pLns->A.y - pLns->B.y) * (pLns->A.y - pLns->B.y);
 		Lent  = (int) sqrt ((double)Lent);
-		if (!AM_Skip (AM_GetKeyOfRule (RU_VL_U_NewFormalVerify)))
-			FormalVerification (pLns, Lent);
+		OldFormalVerification (pLns, Lent);
+		if (Lent<=100)
+			if (pLns->Flags & LI_IsFalse)
+				pLns->Flags &= AntiFalse;
+		if (AbleShortVert&&(Lent>=94))
+			InvestLongLineWithBoxes (pLns, pRc, pWhatDo, nComp, nZher, iZher
+			, &ZherOfLine, MaxZher, FALSE, Lent);
 		else
-			OldFormalVerification (pLns, Lent);
-		if (AM_Skip (AM_GetKeyOfRule (RU_VL_U_NoInvestLongLines)))
-		{
-			if (Lent<=100)
-				if (pLns->Flags & LI_IsFalse)
-					pLns->Flags &= AntiFalse;
-		}
-		if (AM_Skip (AM_GetKeyOfRule (RU_VL_U_NoInvestLongLines)))
-		{
-			if (AbleShortVert&&(Lent>=94))
-				InvestLongLineWithBoxes (pLns, pRc, pWhatDo, nComp, nZher, iZher
-				, &ZherOfLine, MaxZher, FALSE, Lent);
-			else
-				if (pLns->Flags & LI_IsTrue)
-					pLns->Flags &= AntiTrue;
-		}
+			if (pLns->Flags & LI_IsTrue)
+				pLns->Flags &= AntiTrue;
 		pLns++;
 	}
 }

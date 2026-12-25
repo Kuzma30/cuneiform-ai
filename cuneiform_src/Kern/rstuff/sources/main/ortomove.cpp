@@ -64,7 +64,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "cpage.h"
 #include "lns.h"
 #include "rline.h"
-#include "dpuma.h"
 #include "ctdib.h"
 #include "rstuff.h"
 #include "rsfunc.h"
@@ -87,8 +86,6 @@ void CleanImage(uchar* pmasp,int bytewide,int num_str,int wide);
 
 Bool32 OrtoMove(PRSPreProcessImage Image)
 {
- if(!LDPUMA_Skip(OrtMove))
-	 return TRUE;
 
 // LDPUMA_ConsoleN("Активизируется ортосдвиг");
 // int time=clock();
@@ -190,7 +187,7 @@ Bool32 OrtoMove(PRSPreProcessImage Image)
 	 BITMAPINFOHEADER * lp = NULL ;
 	 if(CIMAGE_ReadDIB((puchar)ImageName,(Handle*)&lp,TRUE))
 	 {
-	  Handle hwnd = LDPUMA_CreateWindow(NAME_IMAGE_ORTOMOVE,lp);
+	  Handle hwnd = NULL;
 	  info.Images|=IMAGE_ORTOMOVE;
 	  strcpy((char*)info.szImageName,PUMA_IMAGE_ORTOMOVE);
 	  SetPageInfo(hCPage,info);

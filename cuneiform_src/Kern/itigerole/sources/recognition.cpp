@@ -524,7 +524,6 @@ STDMETHODIMP CRecognition::Load(Bool *rc)
 	// TODO: Add your implementation code here
 	RCODE_CLEAR;
 	EnterCriticalSection(&Critical);
-	LDPUMA_Init(0,0);
 	__try {
 		*rc = _Load(this);
 		if(*rc)
@@ -557,7 +556,6 @@ STDMETHODIMP CRecognition::Unload()
 	{
 //		SetError(IDS_ERROR_SYSTEM);
 	}
-	LDPUMA_Done();
 	LeaveCriticalSection(&Critical);
 	return RCODE_VAL;
 }
@@ -721,7 +719,6 @@ STDMETHODIMP CRecognition::XOpen(long hDIB, BSTR FileName, Bool *hRc)
 		s_hDIB = (HANDLE)hDIB;
 		char * pDIB = (char *)GlobalLock(s_hDIB);
 
-		LDPUMA_CreateWindow(NULL,pDIB);
 
 		*hRc = _Open(pDIB,OLE2T(FileName));
 		bIsOpen = *hRc > 0;

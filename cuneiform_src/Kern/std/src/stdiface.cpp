@@ -307,7 +307,6 @@ static Bool WINAPI DialogProc( HWND hwndDlg,uint uMsg,WPARAM wParam,LPARAM lPara
 {
     float fXScale=1,fYScale=1;
     GetDlgUnitsScale(fXScale,fYScale,hwndDlg);
-    HWND hWndCtrl=NULL;
     HWND hWnds[10]={0};
     TDlgProcParms* pParm;
 	HWND hChk=NULL;

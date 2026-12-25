@@ -62,7 +62,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ccom.h"
 #include "rpstr.h"
 #include "resource.h"
-#include "dpuma.h"
 #include "cor_incl.h"
 #include "cap_drop.h"
 #include "ligas.h"	// 12.06.2002 E.P.
@@ -74,10 +73,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 uint16_t              wHeightRC      = 0;
 uint16_t              wLowRC         = RPSTR_ERR_NO;
 Bool32      snap_enable = TRUE;
-Bool32      exit_enable = FALSE, skip_line=FALSE;;
-Handle      hSnapSpell = 0,hSnapWordSpell = 0,hSnapMatch = 0, hSnapCapDrop = 0;
-Handle      hSnapEndWord=NULL,hSnapStartWord=NULL;
-Handle      hVertCompD;
 Bool32      gbFax100 = FALSE;
 const char *       sp_err="no spell errors";
 // from COR_SPEL.C
@@ -104,119 +99,7 @@ static uchar set_lang4page(const uchar lang)
 
 
 
-static void show_spell(CSTR_rast c)
-{
-uchar   wrd[80],buf[160],*w=wrd, lang;
-Bool32  nonrec=FALSE;
-CSTR_rast_attr  attr;
-UniVersions     uni;
-CSTR_rast       co=c;
-*w=0;
-do{
-    CSTR_GetAttr(c, &attr);
-    c=CSTR_GetPrev(c);
-    }
-    while( c && attr.flg&(CSTR_f_let|CSTR_f_bad) );
-if( !c )
-    c=CSTR_GetNext(CSTR_GetFirstRaster(CSTR_GetRasterLine(co)));
-else
-    c=CSTR_GetNext(CSTR_GetNext(c));
-CSTR_GetAttr(c,&attr);
-for(lang=attr.language;c;c=CSTR_GetNext(c))
-    {
-    CSTR_GetAttr(c,&attr);
-    if(!(attr.flg&(CSTR_f_let|CSTR_f_bad)) )
-        break;
-    if( attr.flg&CSTR_f_bad )
-        nonrec=TRUE;
-    CSTR_GetCollectionUni(c,&uni);
-    strcat((char*)(w),(const char*)(uni.Alt[0].Code));
-    }
 
-strcpy((char*)(buf),"<");
-strcat((char*)(buf),(const char*)(wrd));
-strcat((char*)(buf),"> static : ");
-if( rpstr_txt_spell((char*)(wrd),lang)        )
-    strcat((char*)(buf),"y");
-else
-    strcat((char*)(buf)," n");
-Snap_Console((char*)(buf));
-return;
-}
-
-uint32_t myMonitorProc(Handle wnd,Handle hwnd,uint32_t message,uint32_t wParam,uint32_t lParam)
-{
-int             ret=0;
-uint32_t          pos;
-CSTR_rast       r=(CSTR_rast)0;
-CSTR_rast_attr  attr;
-
-pos=LDPUMA_CSTR_GetPosition((uint32_t *)&r);
-
-if (!is_turkish_language(language)) // 12.06.2002 E.P.
-	language=3;
-
-switch(message)
-	{
-    // ALT + KEY
-    case WM_SYSKEYDOWN:
-        switch((int)wParam)
-        {
-        case    'X':    // ALT + X
-            exit_enable=TRUE;
-            ret=-1;
-            break;
-        case    'S':
-            if( r )
-                {
-                CSTR_GetAttr(r,&attr);
-                if( attr.flg&(CSTR_f_bad|CSTR_f_let) )
-                    show_spell(r);
-                else
-                    Snap_Console("Не буква");
-                ret=1;
-                }
-            break;
-        default:
-            break;
-        }
-    break;
-    // KEYS
-	case WM_KEYDOWN:
-
-		switch((int)wParam)
-		{
-        case    VK_ESCAPE:
-            snap_enable = FALSE;
-            Snap_Console("корректируй до конца");
-            ret=-1;
-            break;
-        case    VK_RETURN:
-        case    VK_SPACE:
-            ret=-1;
-            break;
-        case    VK_F1:
-            Snap_Console("ESC - до конца без снэпа");
-            Snap_Console("F1  - справка");
-            Snap_Console("F2  - новая строка");
-            Snap_Console("Alt+F  - запись FRH");
-            Snap_Console("Alt+S  - словари");
-            Snap_Console("Alt+X  - прервать");
-            Snap_Console("Home/End - начало/конец строки");
-            Snap_Console("+/- - увеличить/уменьшить шрифт");
-            break;
-        case    VK_F2:
-            skip_line=TRUE;
-            ret=-1;
-            break;
-        default:
-            break;
-        }
-		break;
-	}
-
-return (uint32_t)(ret);
-}
 
 /////////////////////
 // common functions
@@ -228,24 +111,9 @@ RPSTR_FUNC(Bool32)  RPSTR_Init( uint16_t wHeightCode , Handle hStorage)
 wHeightRC = wHeightCode;
 wLowRC    = RPSTR_ERR_NO;
 snap_enable = TRUE;
-exit_enable = FALSE;
-LDPUMA_Init(0,NULL);
 //kegl_snap_init();
-LDPUMA_Registry(&hSnapSpell,"Словарь и постобработка",NULL);
-LDPUMA_RegistryHelp(hSnapSpell,"Словарь",FALSE);
-LDPUMA_Registry(&hSnapWordSpell,"Запретить проверку словами",hSnapSpell);
-LDPUMA_Registry(&hSnapMatch,"Показать проверку словами",hSnapWordSpell);
-LDPUMA_RegistryHelp(hSnapWordSpell,"Разрешить проверку словами",FALSE);
-LDPUMA_Registry(&hSnapCapDrop,"Запретить обработку БУКВИЦ",hSnapSpell);
-LDPUMA_RegistryHelp(hSnapCapDrop,"Запретить обработку БУКВИЦ",FALSE);
 
-LDPUMA_Registry(&hSnapEndWord,"Отменить проверку окончаний",hSnapSpell);
-LDPUMA_RegistryHelp(hSnapEndWord,"Разрешить или нет любые замены окончаний",FALSE);
-LDPUMA_Registry(&hSnapStartWord,"Отменить осторожность в именах",hSnapSpell);
-LDPUMA_RegistryHelp(hSnapStartWord,"Обращаться или нет одинаково со всеми словами",FALSE);
 
-LDPUMA_Registry(&hVertCompD,"Прорисовка букв в вертикальных строках!",NULL);
-LDPUMA_RegistryHelp(hVertCompD,"Разрешить прорисовку букв в вертикальных строках",FALSE);
 return TRUE;
 }
 
@@ -255,8 +123,6 @@ RPSTR_FUNC(void)    RPSTR_Done(void)
 wLowRC    = RPSTR_ERR_NO;
 wHeightRC = 0;
 snap_enable = TRUE;
-exit_enable = FALSE;
-LDPUMA_Done();
 return;
 }
 
@@ -288,7 +154,6 @@ RPSTR_FUNC(Bool32) RPSTR_NewPage(void)
 {
 wLowRC    = RPSTR_ERR_NO;
 snap_enable = TRUE;
-exit_enable = FALSE;
 return TRUE;
 }
 
@@ -320,43 +185,15 @@ Bool32 correct_line_spell(CSTR_line line, CSTR_rast* re, CSTR_rast* rb, int32_t 
 	char            snapstr[256];
 //	CSTR_attr       lattr;
 
-	exit_enable = FALSE;
 	snap_enable=TRUE;
-	skip_line=FALSE;
 
 //    CSTR_GetLineAttr(line,&lattr);
 //    if( !(lattr.Flags & CSTR_STR_CapDrop) )
-    if( !LDPUMA_SkipEx(hSnapSpell,TRUE,TRUE,1) && snap_enable )
-        {
-        sprintf(snapstr,"before spelling line %d",line_num);
-        Snap_Console(snapstr);
-        LDPUMA_RasterText("before spelling");
-        LDPUMA_CSTR_Monitor(hSnapSpell,line,0,myMonitorProc);
-
-        if( exit_enable )
-            {
-            LDPUMA_DestroyRasterWnd();
-            return FALSE;
-            }
-        }
 
     if( !rpstr_correct_spell(line,rb, re, rf,line_num,disable_new_dict, disable_check_word) )
         {
         sprintf(snapstr, "speller error : %s ",sp_err);
         Snap_Console(snapstr);
-        LDPUMA_DestroyRasterWnd();
-        return FALSE;
-        }
-    if( !skip_line && !LDPUMA_SkipEx(hSnapSpell,TRUE,TRUE,1) && snap_enable )
-        {
-        sprintf(snapstr,"after spelling line %d",line_num);
-        Snap_Console(snapstr);
-        LDPUMA_RasterText("after spelling");
-        LDPUMA_CSTR_Monitor(hSnapSpell,line,0,myMonitorProc);
-        }
-    if( exit_enable )
-        {
-        LDPUMA_DestroyRasterWnd();
         return FALSE;
         }
 
@@ -370,9 +207,7 @@ RPSTR_FUNC(Bool32) RPSTR_CorrectLineSpell(CSTR_line line, int32_t line_num, CSTR
 //	int32_t rf = -1;
 	Bool32 disable_new_dict=FALSE, disable_check_word=FALSE;
 
-	exit_enable = FALSE;
 	snap_enable=TRUE;
-	skip_line=FALSE;
 
 	// 12.06.2002 E.P.
 	if (is_turkish_language(language))
@@ -390,8 +225,6 @@ RPSTR_FUNC(Bool32) RPSTR_CorrectLineSpell(CSTR_line line, int32_t line_num, CSTR
 		CSTR_SetAttr(re,&attr);
     }
 */
-	if( !LDPUMA_SkipEx(hSnapSpell,TRUE,TRUE,1) )
-		LDPUMA_DestroyRasterWnd();
 
 	return TRUE;
 }
@@ -405,23 +238,18 @@ CSTR_rast       rb=(CSTR_rast)0, re=(CSTR_rast)0;
 Bool32          disable_new_dict=FALSE, disable_check_word=FALSE;
 //CSTR_attr       lattr;
 
-exit_enable = FALSE;
 snap_enable=TRUE;
-skip_line=FALSE;
 n=CSTR_GetMaxNumber ();
 
 // 12.06.2002 E.P.
 if (is_turkish_language(language))
 	disable_new_dict = TRUE;
 
-LDPUMA_StartLoop( hSnapSpell, n );
 for(i=1;i<=n;i++)
     {
-	LDPUMA_LoopNext( hSnapSpell );
     line = CSTR_GetLineHandle (i, version);
     if( !line )
         continue;
-    skip_line=FALSE;
 
 	if (!correct_line_spell(line, &re, &rb, i, disable_new_dict, disable_check_word, &rf))
 		return FALSE;
@@ -474,8 +302,6 @@ if( re )
     attr.flg_spell |= CSTR_fa_spell_nocarrying;
     CSTR_SetAttr(re,&attr);
     }
-if( !LDPUMA_SkipEx(hSnapSpell,TRUE,TRUE,1) )
-    LDPUMA_DestroyRasterWnd();
 return TRUE;
 }
 
@@ -483,8 +309,6 @@ RPSTR_FUNC(Bool32) RPSTR_CollectCapDrops(int32_t version)
 {
 int32_t   n=CSTR_GetMaxFragment(version),i;
 CSTR_line   ln_cd, ln_main;
-if( !LDPUMA_SkipEx(hSnapCapDrop,FALSE,FALSE,0)  )
-    return FALSE;
 for(i=0;i<=n;i++)
     {
     if( capdrop_test_fragment(version,i,&ln_cd,&ln_main) )

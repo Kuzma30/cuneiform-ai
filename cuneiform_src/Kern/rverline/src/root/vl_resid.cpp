@@ -81,7 +81,6 @@ static HANDLE      ghInst     = NULL;   // Указатель на свое ок
 static char szBuffer[512];               // Для докладов наверх
 Handle RltVertix_VL; // корневая вершина отладки для верификации линий
 /*------------extern functions------------------------------------------------*/
-Bool MyInit_CPage ();
 /*------------own functions---------------------------------------------------*/
 void   SetReturnCode_rverline (uint16_t rc);
 Bool WasInitRVERLINE ();
@@ -117,11 +116,10 @@ RVERLINE_FUNC(Bool32) RVERLINE_Init (uint16_t wHeightCode, HANDLE hStorage)
 		return FALSE;
 	}
 	/*  регистрация корневых вершин отладки  */
-	AM_RegiVert (&RltVertix_VL, "Верификация линий...", NULL);
 	/*  построение деревьев корневых вершин отладки  */
 	AM_MakeTreeRules_VerifLines (RltVertix_VL);
 	/*  отметить важнейшие переменные  */
-	ret = MyInit_CPage ();
+	ret = TRUE;
 	if (!ret)
 		return FALSE;
 	gwHeightRC_rver = wHeightCode;

@@ -884,7 +884,6 @@ Bool ExtrLinesPrepearToSweep( LinesTotalInfo * lti )
 //**********************Rom***************
 Bool  SortList ( RomBubble* rptr)
 {
-	Bool			IsOk = TRUE;
 	Bool			Unsorted = TRUE;
 	RomBubble*		Rptr0=NULL;
 	RomBubble*		Rptr1=NULL;
@@ -914,6 +913,6 @@ Bool  SortList ( RomBubble* rptr)
 		}
 	}
 
-	return IsOk;
+	return TRUE;
 }
 

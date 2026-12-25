@@ -64,7 +64,6 @@
 #include "ctiimage.h"
 #include "recdefs.h"
 #include "rstr.h"
-#include "dpuma.h"
 #include "cpage.h"
 #include "cstr.h"
 #include "exc.h"
@@ -100,12 +99,9 @@ Bool StrGetRaster(CPAGE_page, uchar*, Rect16, CCOM_comp*, RecRaster*, Bool, Bool
 void StrAr2(uchar*, int, int);
 Bool GetMasP(CPAGE_page, uchar*, Rect16, uchar**);
 void Invert(RecRaster*);
-void StrDrawRect(Handle, uint32_t, uint32_t, Rect16);
 void Invert(Rect16*, uchar*);
 void CopyP(Rect16*, uchar*, uchar*);
 void ToHorizont(Rect16*, uchar*, uchar*);
-Bool IfNewStr(uchar*, int, int, int, int, int&, int);
-void StrDrawRect(Handle, uint32_t, uint32_t, Rect16*, int, Bool, Rect16);
 void SortLetter(CCOM_comp** ppComp, int, Bool);
 void StrMoveMas(Rect16*, int&, int);
 void StrMoveMas(int*, int&, int);

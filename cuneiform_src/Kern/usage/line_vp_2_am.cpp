@@ -355,8 +355,6 @@ void FullNewMyLine (RLT_LINE *pLine, LineInfo *pLns, Bool Hori, Bool ContWarn)
 	if (pLine->Wid<=0)
 	{
      #ifdef Almi
-		if (ContWarn)
-           AM_Console ("Rlt-Warning-Continue : Обнаружена линия неположительной толщины!");
      #endif
 		pLine->Wid = 1;
 	}
@@ -387,8 +385,6 @@ void FullNewMyLine (RLT_LINE* pLine,DLine* pline,Bool Hori,Bool ContWarn)
 	if (pLine->Wid<=0)
 	{
      #ifdef Almi
-		if (ContWarn)
-			AM_Console ("Rlt-Warning-Continue : Обнаружена линия неположительной толщины!");
      #endif
 		pLine->Wid = 1;
 	}

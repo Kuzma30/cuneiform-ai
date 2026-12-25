@@ -61,16 +61,13 @@
 #include "stdafx.h"
 #include "rcorrkegl.h"
 #include "resource.h"
-#include "dpuma.h"
 #include "compat_defs.h"
 
 Bool32 CorrectKegl(int32_t version);
-void kegl_snap_init();
 
 static uint16_t gwHeightRC = 0;
 static uint16_t gwLowRC = 0;
 Bool32 snap_enable = TRUE;
-Bool32 exit_enable = FALSE;
 Bool32 gbFax100 = FALSE;
 uchar language = 3;
 
@@ -79,17 +76,13 @@ RCK_FUNC(Bool32) RCORRKEGL_Init(uint16_t wHeightCode,HANDLE hStorage)
 {
 	gwHeightRC = wHeightCode;
 	snap_enable = TRUE;
-	exit_enable = FALSE;
 
-	kegl_snap_init();
-	LDPUMA_Init(0,NULL);
 
 	return TRUE;
 }
 
 RCK_FUNC(Bool32) RCORRKEGL_Done()
 {
-	LDPUMA_Done();
 
 	return TRUE;
 }

@@ -86,9 +86,6 @@ static struct {int16_t row,col,count;} debug_try_cut ={0};
 
 struct cut_elm *my_cut_points;  //ALIK 01-31-96 04:56pm
 int16_t    show_cut_points;
-char   StopPoint;
-int16_t    flag_cut_point=0;
-int16_t    flag_ShiftF9=0;
 
 static SVERS sv00, svown;
 static B_LINES my_bases;
@@ -128,7 +125,6 @@ static uchar dust_mon_flag;
 
 extern int16_t line_number;
 extern FILE *dbg_f;
-char Ldb_flag = 0;
 static void corr_cut();
 c_comp * env_to_show;
 int16_t w_to_show, h_to_show, row_to_show, col_to_show;
@@ -1494,7 +1490,6 @@ void make_all_cuts()
  MN *mn1;
  int16_t num_shaves=0;       // Oleg : use pimples shaving
 
- flag_cut_point=0;
 
  Z=&string;
  cpnt0 = cut_pnts;
@@ -1536,10 +1531,8 @@ void make_all_cuts()
       B1->cg_flag = c_cg_cutdone+c_cg_noglue; // Vald don't touch this cell
  B1=cell_f();
 
- Ldb_flag = 0;
 
 forwb:;
- if(flag_cut_point)  { flag_cut_point=0; db_status=1;}
 
  if (!B1) goto fin;
  if (!B1->next) goto fin;
@@ -1685,9 +1678,7 @@ init_est_done:
   //ALIK 10-09-95
  if (snap_activity('a'))
    {
-    if(flag_ShiftF9)   { flag_ShiftF9=0;  db_status=1; }
     show_cut_points=1;
-    flag_cut_point=0;
    }
 
  glsnap('a',B1,"show cut points");
@@ -1725,11 +1716,6 @@ repeat_with_doubles:
      if (!doubles_allowed) continue;                   // 1st pass - avoid doublecuts
    }
 
-   if(flag_cut_point && cpnt1->x >= StopPoint)       //Alik 16.10.95
-         {
-          flag_cut_point=0;
-          db_status=1;
-         }
 
 
    fo1=fo2=fo3=0;
@@ -2539,7 +2525,6 @@ fin:
  }
 
  //Alik 16.10.95
-   if(flag_cut_point)    { flag_cut_point=0;  db_status=1; }
 
 
 }

@@ -86,7 +86,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "struct.h"
 #include "cstr.h" // OLEG
 #include "fon.h"
-#include "dpuma.h"
 #include "rsadd.h"
 
 #include "lang.h"
@@ -1040,9 +1039,7 @@ return 0;
 //////////////////////
 Bool p2_NoStopSnapLEO(void)
 {
-	if( !hSnapLEO|| LDPUMA_SkipEx(hSnapLEO,TRUE,FALSE,1))
-	 return TRUE;
-	return FALSE;
+	return TRUE;
 }
 
 ///////////////

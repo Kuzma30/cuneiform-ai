@@ -397,10 +397,6 @@ Bool GluedLettersProcess (ROOT *pRoot)
     return (TRUE);
 }
 
-void AddAllCuttedComponentsToStrings (void)
-{
-    return;
-}
 
 void StringsProcessSpecials (void)
 {
@@ -475,7 +471,6 @@ void StringsProcessSpecials (void)
 
     if (bSpecialsFounded)
     {
-        AddAllCuttedComponentsToStrings ();
         StringsListUpdate ();
     }
 }

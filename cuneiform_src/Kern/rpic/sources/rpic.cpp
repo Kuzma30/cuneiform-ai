@@ -86,13 +86,6 @@ static void ClearPics()
 #undef __RPIC_CPP__
 
 /************************* External Handles for DPUMA *************************/
-extern Handle hRectanglePictures;
-extern Handle hPolyPictures;
-extern Handle hShowFirstAttempt;
-extern Handle hShowAllGreat;
-extern Handle hShowAllCancelledGreat;
-extern Handle hShowBigLetters;
-extern Handle hShowPossiblePics;
 /******************************************************************************/
 
 #define POSSIBLE_PICTURES CPAGE_GetInternalType("possible pictures")
@@ -104,12 +97,12 @@ extern Handle hShowPossiblePics;
 ////////////////////////////////////////////////////////////////////////////////
 Bool32 OpenLogRes(void)
 {
-	logFile_comp   = LDPUMA_FOpen(LOGFILENAME_COMP  ,"at");
-	resFile_comp   = LDPUMA_FOpen(RESFILENAME_COMP  ,"at");
-	logFile_pict   = LDPUMA_FOpen(LOGFILENAME_PICT  ,"at");
-	resFile_pict   = LDPUMA_FOpen(RESFILENAME_PICT  ,"at");
-	logFile_blocks = LDPUMA_FOpen(LOGFILENAME_BLOCKS,"at");
-	resFile_blocks = LDPUMA_FOpen(RESFILENAME_BLOCKS,"at");
+	logFile_comp   = NULL;
+	resFile_comp   = NULL;
+	logFile_pict   = NULL;
+	resFile_pict   = NULL;
+	logFile_blocks = NULL;
+	resFile_blocks = NULL;
 
 	return TRUE;
 }
@@ -121,32 +114,26 @@ Bool32 CloseLogRes(void)
 
 	if (logFile_comp!=NULL)
 	{
-		LDPUMA_FClose(logFile_comp  );
 		logFile_comp=NULL;
 	}
 	if (resFile_comp!=NULL)
 	{
-		LDPUMA_FClose(resFile_comp  );
 		resFile_comp=NULL;
 	}
 	if (logFile_pict!=NULL)
 	{
-		LDPUMA_FClose(logFile_pict  );
 		logFile_pict=NULL;
 	}
 	if (resFile_pict!=NULL)
 	{
-		LDPUMA_FClose(resFile_pict  );
 		resFile_pict=NULL;
 	}
 	if (logFile_blocks!=NULL)
 	{
-		LDPUMA_FClose(logFile_blocks  );
 		logFile_blocks=NULL;
 	}
 	if (resFile_blocks!=NULL)
 	{
-		LDPUMA_FClose(resFile_blocks  );
 		resFile_blocks=NULL;
 	}
 
@@ -158,12 +145,12 @@ Bool32 CloseLogRes(void)
 Bool32 ClearLogRes(void)
 {
 
-	logFile_comp   = LDPUMA_FOpen(LOGFILENAME_COMP  ,"wt");
-	resFile_comp   = LDPUMA_FOpen(RESFILENAME_COMP  ,"wt");
-	logFile_pict   = LDPUMA_FOpen(LOGFILENAME_PICT  ,"wt");
-	resFile_pict   = LDPUMA_FOpen(RESFILENAME_PICT  ,"wt");
-	logFile_blocks = LDPUMA_FOpen(LOGFILENAME_BLOCKS,"wt");
-	resFile_blocks = LDPUMA_FOpen(RESFILENAME_BLOCKS,"wt");
+	logFile_comp   = NULL;
+	resFile_comp   = NULL;
+	logFile_pict   = NULL;
+	resFile_pict   = NULL;
+	logFile_blocks = NULL;
+	resFile_blocks = NULL;
 
 	CloseLogRes();
 
@@ -386,13 +373,13 @@ RPIC_FUNC(Bool32) RPIC_SearchPictures (CCOM_handle hCCOM, CCOM_handle hCCOM_big,
 	uint32_t tmp_comp=0;
 
 	Handle MainWindowD=NULL;
-    MainWindowD=LDPUMA_GetWindowHandle ("Изображение после разворота");
+    MainWindowD=NULL;
     if(!MainWindowD)
-       MainWindowD=LDPUMA_GetWindowHandle ("Main");
+       MainWindowD=NULL;
 
 
 	OpenLogRes();
-	file_name = LDPUMA_GetFileName(NULL);
+	file_name = "";
 	//color = 23650;
 	color = 200;
 	key = 111;
@@ -408,8 +395,6 @@ RPIC_FUNC(Bool32) RPIC_SearchPictures (CCOM_handle hCCOM, CCOM_handle hCCOM_big,
 
 
 	//LDPUMA_FPuts(hFile, (char*)&pInfo.szImageName);
-	LDPUMA_FPuts(logFile_comp, "*******************************************************\n");
-	LDPUMA_FPuts(logFile_comp, "new_file \n");
 
 	if((pInfo.Angle == 90)||(pInfo.Angle == 270))
 	{
@@ -441,14 +426,6 @@ RPIC_FUNC(Bool32) RPIC_SearchPictures (CCOM_handle hCCOM, CCOM_handle hCCOM_big,
 		*/
 		if( IsNotGoodComp(pInfo, comp) )
 		{
-			if(!LDPUMA_Skip(hShowAllCancelledGreat))
-			{
-				rect.left = comp->left;
-				rect.top = comp->upper;
-				rect.right = comp->left + comp->w;
-				rect.bottom = comp->upper + comp->h;
-				LDPUMA_DrawRect(MainWindowD, &rect, 0, color, 4, key);
-			}
 			goto lNextComp_big;
 		}
 
@@ -481,14 +458,6 @@ lNextComp_big:
 		*/
 		if( IsNotGoodComp(pInfo, comp) )
 		{
-			if(!LDPUMA_Skip(hShowAllCancelledGreat))
-			{
-				rect.left = comp->left;
-				rect.top = comp->upper;
-				rect.right = comp->left + comp->w;
-				rect.bottom = comp->upper + comp->h;
-				LDPUMA_DrawRect(MainWindowD, &rect, 0, color, 4, key);
-			}
 			goto lNextComp;
 		}
 
@@ -499,12 +468,6 @@ lNextComp:
 
 	}
 
-	if(!LDPUMA_Skip(hShowAllCancelledGreat))
-	{
-		LDPUMA_Console("RPIC_Отмененные большие компоненты \n");
-		LDPUMA_WaitUserInput(hShowAllCancelledGreat, MainWindowD);
-		LDPUMA_DeleteRects(MainWindowD, key);
-	}
 
 	if( !nComps ) // OLEG
     return TRUE; // STEPA_AM
@@ -524,7 +487,6 @@ lNextComp:
 	}
 	nAverageHeight /= nComps;
 	sprintf(tmp_str, "Average height %i (nAverageHeight)\n", nAverageHeight);
-	LDPUMA_FPuts(logFile_comp,tmp_str);
 	/**************************************************/
 
 	/************** first union all crossed and included pictures ******************/
@@ -580,20 +542,6 @@ lNextComp:
 
 	color = 200;
 	key = 111;
-	if((!LDPUMA_Skip(hShowAllGreat))&&nPics)
-	{
-		for (i=0; i<nPics; i++)
-		{
-			rect.left = pPics[i].left;
-			rect.top = pPics[i].upper;
-			rect.right = pPics[i].left + pPics[i].w;
-			rect.bottom = pPics[i].upper + pPics[i].h;
-			LDPUMA_DrawRect(MainWindowD, &rect, 0, color, 2, key);
-		}
-		LDPUMA_Console("RPIC_Рассматриваемые большие компоненты \n");
-		LDPUMA_WaitUserInput(hShowAllGreat,MainWindowD);
-		LDPUMA_DeleteRects(MainWindowD, key);
-	}
 
 	//sprintf(tmp_str, "Amount of 'letters' on the first step %i (nComps)\n", nComps);
 	//LDPUMA_FPuts(logFile_comp,tmp_str);
@@ -603,23 +551,13 @@ lNextComp:
 	//char* str;
 	//str = LDPUMA_GetFileName(NULL);
 
-	LDPUMA_FPuts(resFile_comp, "  <2 Н Страница =");
-	LDPUMA_FPuts(resFile_comp, file_name);
-	LDPUMA_FPuts(resFile_comp, " \n");
 	//LDPUMA_FPuts(resFile_comp, "  <2 Н Страница \n");
-	LDPUMA_FPuts(resFile_comp, "  <3 Н Компоненты \n");
 	sprintf(tmp_str, "  <4 П Перед выделением линий \n", nComps);
-	LDPUMA_FPuts(resFile_comp,tmp_str);
 	sprintf(tmp_str, "  <4 Р %d \n", nComps);
-	LDPUMA_FPuts(resFile_comp, tmp_str);
 	sprintf(tmp_str, "Amount of pictures on the before first step %i (nPics)\n", nPics);
-	LDPUMA_FPuts(logFile_comp,tmp_str);
 
 	/*******************************************************************/
-	if(LDPUMA_Skip(hRectanglePictures))
-		SearchRectanglePictures(hCCOM,hCCOM_big, hCPAGE);
-	if(LDPUMA_Skip(hPolyPictures))
-		SearchPolyPictures(hCCOM, hCPAGE);
+	SearchRectanglePictures(hCCOM,hCCOM_big, hCPAGE);
 	/*******************************************************************/
 
 	/************** final union all crossed and included pictures ******************/
@@ -717,13 +655,7 @@ lNextComp:
 
 	LastCheck( hCCOM,hCCOM_big, hCPAGE);
 
-	LDPUMA_FPuts(resFile_pict, "  <2 Н Страница =");
-	LDPUMA_FPuts(resFile_pict, file_name);
-	LDPUMA_FPuts(resFile_pict, " \n");
-	LDPUMA_FPuts(resFile_pict, "  <3 Н Картинки \n");
-	LDPUMA_FPuts(resFile_pict, "  <4 Н После первого прохода \n");
 	sprintf(tmp_str, "  <4 Р %d %d %d \n", nPics,0 ,0);
-	LDPUMA_FPuts(resFile_pict, tmp_str);
 
 	int32_t min_image_width = (int32_t)(100*((double)(pInfo.DPIX + 1)/300));
 	int32_t min_image_height = (int32_t)(100*((double)(pInfo.DPIY + 1)/300));
@@ -751,7 +683,6 @@ lNextComp:
 
 		sprintf(tmp_str, "  <4 О 1 %4d %4d %4d %4d %d \n",
 			pPics[i].left, pPics[i].upper, pPics[i].left + pPics[i].w, pPics[i].upper, pPics[i].h);
-		LDPUMA_FPuts(resFile_pict,tmp_str);
 
 		if(pPics[i].large & CCOM_LR_TAKEN || pPics[i].w < min_image_width && pPics[i].h < min_image_height)
 		{
@@ -764,12 +695,8 @@ lNextComp:
 	}
 
 
-	LDPUMA_FPuts(resFile_pict, "  <4 К После первого прохода \n");
 	sprintf(tmp_str, "Amount of comps on the first step %i (tmp_comp) \n", tmp_comp);
-	LDPUMA_FPuts(logFile_comp,tmp_str);
 	sprintf(tmp_str, "Amount of pictures on the first step %i (nPics) \n", nPics);
-	LDPUMA_FPuts(logFile_comp,tmp_str);
-	LDPUMA_FPuts(logFile_comp, "*******************************************************\n");
 
 
 	ClearPics();
@@ -779,79 +706,10 @@ lNextComp:
 
     CPAGE_block h = NULL;
 
-	if(!LDPUMA_Skip(hShowFirstAttempt))
-	{
-	 h=NULL;
-	 nPics = 0;
-	 for(h = CPAGE_GetBlockFirst(hCPAGE,TYPE_IMAGE);
-	 h!=NULL;
-	 h = CPAGE_GetBlockNext(hCPAGE,h,TYPE_IMAGE))
-	 {
-	  nPics++;
-	  CPAGE_GetBlockData(hCPAGE,h,TYPE_IMAGE, &block, sizeof(block));
-       rect.left =(int16_t)(block.com.Vertex[0].x);
-	   rect.top =(int16_t)(block.com.Vertex[0].y);
-	   rect.right =(int16_t)(block.com.Vertex[1].x);
-	   rect.bottom =(int16_t)(block.com.Vertex[2].y);
-	  LDPUMA_DrawRect(MainWindowD, &rect, 0, color, 2, key);
-	 }
-	 if(nPics)
-	 {
-		LDPUMA_Console("RPIC_Картинки после первого прохода \n");
-		LDPUMA_WaitUserInput(hShowFirstAttempt, MainWindowD);
-		LDPUMA_DeleteRects(MainWindowD, key);
-	 }
-	}
 
-	if(!LDPUMA_Skip(hShowPossiblePics))
-	{
-	 h=NULL;
-	 nPics = 0;
-	 for(h = CPAGE_GetBlockFirst(hCPAGE,POSSIBLE_PICTURES);
-	 h!=NULL;
-	 h = CPAGE_GetBlockNext(hCPAGE,h,POSSIBLE_PICTURES))
-	 {
-	  nPics++;
-	  CPAGE_GetBlockData(hCPAGE,h,POSSIBLE_PICTURES, &block, sizeof(block));
-       rect.left =(int16_t)(block.com.Vertex[0].x);
-	   rect.top =(int16_t)(block.com.Vertex[0].y);
-	   rect.right =(int16_t)(block.com.Vertex[1].x);
-	   rect.bottom =(int16_t)(block.com.Vertex[2].y);
-	  LDPUMA_DrawRect(MainWindowD, &rect, 0, color, 2, key);
-	 }
-	 if(nPics)
-	 {
-		LDPUMA_Console("RPIC_Неуверенные картинки после первого прохода \n");
-		LDPUMA_WaitUserInput(hShowPossiblePics, MainWindowD);
-		LDPUMA_DeleteRects(MainWindowD, key);
-	 }
-	}
 
     CPAGE_type BlockType = CPAGE_GetInternalType("pic's to letters boxes");
     RPIC_Comp_Rect CompRect;
-    if(!LDPUMA_Skip(hShowBigLetters))
-	{
-	 h=NULL;
-	 nPics = 0;
-	 for(h = CPAGE_GetBlockFirst(hCPAGE,BlockType);
-	 h!=NULL;
-	 h = CPAGE_GetBlockNext(hCPAGE,h,BlockType))
-	 {
-	  nPics++;
-	  CPAGE_GetBlockData(hCPAGE,h,BlockType, &CompRect, sizeof(CompRect));
-       rect.left = CompRect.left;
-	   rect.top = CompRect.upper;
-	   rect.right = CompRect.left+CompRect.w-1;
-	   rect.bottom = CompRect.upper+CompRect.h-1;
-	  LDPUMA_DrawRect(MainWindowD, &rect, 0, color, 2, key);
-	 }
-	 if(nPics)
-	 {
-		LDPUMA_Console("RPIC_Буквицы \n");
-		LDPUMA_WaitUserInput(hShowBigLetters, MainWindowD);
-		LDPUMA_DeleteRects(MainWindowD, key);
-	 }
-	}
 	return TRUE;
 }
 

@@ -746,8 +746,6 @@ create_temp_file(void) {
 	if(retval >= BUFSIZE || retval == 0)
 	return NULL;
 
-	if(GetTempFileName(temppath, "CF", 0, tempfname) == 0)
-	return NULL;
 
 	return fopen(tempfname, "w+bD");
 }

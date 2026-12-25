@@ -73,7 +73,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif
 
 #ifndef __SNPDEFS_H
-   #include "snpdefs.h"
 #endif
 
    #ifdef __LEO__
@@ -151,14 +150,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    LEO_FUNC(void)   LEOSetPlatform(int32_t Cpu);
    LEO_FUNC(void)   LEOSortVersProb(RecVersions *v);
 
-   LEO_FUNC( void   )      LEORegisterSnpTree(
-            SnpTreeNode* parent,         // parent Snp Node, may be NULL
-            __SnpToolBox* p_snp_tools     // tools complect, may be NULL
-                                 );
-   LEO_FUNC( void   )      LEOIndRegisterSnpTree(
-            SnpTreeNode* parent,         // parent Snp Node, may be NULL
-            __SnpToolBox* p_snp_tools     // tools complect, may be NULL
-                                 );
       // Registartion SubTree for Debug  (SNP)
 
 

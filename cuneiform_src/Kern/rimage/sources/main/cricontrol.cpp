@@ -461,7 +461,6 @@ Bool32 CRIControl::CloseSourceDIB()
 
 	if ( mpSourceDIB->GetDIBHandle(&hDIB) )
 	{
-		RIMAGEUnlock(hDIB);
 	}
 
 	delete mpSourceDIB;

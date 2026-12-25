@@ -764,11 +764,10 @@ int16_t  getpos_bel (SOBJ * obj, int16_t pos,
   return(OK);
 }
 /***********************************************************************/
-char suppress_voc = 0;
  int16_t setobj_blue(SOBJ *obj)
  {
   int i;
-  if (suppress_voc) return (OK);	/* no paintings */
+  	/* no paintings */
   for(i=0;i<obj->pos_part[obj->pos_part_nmb];i++)
     {
       ((LT *)(obj->pos[i].tif_ref.symb))->attr&=EOLIST;

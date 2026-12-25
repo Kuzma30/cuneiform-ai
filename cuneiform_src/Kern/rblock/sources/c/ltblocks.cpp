@@ -75,11 +75,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "lang.h"
 # include "my_mem.h"
 
-#include "dpuma.h" //George, 12.11.01 (dd.mm.yy)
 #include "minmax.h"
 /* Defined with initializer in new_c/_debug.c.
  * Tentative definition here causes 'multiple definition' with modern linkers. */
-extern Handle hSetTrivAverHeight; /* George, 12.11.01 */
+ /* George, 12.11.01 */
 
 
 // int16_t LayoutUserNumber = 0; // Piter 08-17-95 06:26pm
@@ -334,43 +333,27 @@ void BlockAccountRoot (BLOCK *p, ROOT *pRoot)
 // при nDust->nRoots (ибо среднее стремится к нулю).
 void BlockSetAverageHeight (BLOCK *p)
 {
-	if(!LDPUMA_Skip(hSetTrivAverHeight))
-  {
-    // вычисление средних по стандарной формуле
-    if (p -> nRoots == 0)
-        p -> nAverageHeight = 1;
-    else
-        p -> nAverageHeight =
-            MAX (p -> nHeightesSum / p -> nRoots, 1);
+	if (p -> nRoots - p -> nDust == 0)
+	{
+	    if (p -> nRoots == 0)
+	        p -> nAverageHeight = 1;
+	    else
+	        p -> nAverageHeight =
+	            MAX (p -> nHeightesSum / p -> nRoots, 1);
+	}
+	else
+	{
+	    // меня смущает, что при превышении числом пылинок
+	    // числа основных блоков среднее будет отрицательно.
+	    p -> nAverageHeight =
+	        MAX (p -> nHeightesSum / (p -> nRoots - p -> nDust), 1);
+	    // то есть добавляя пылинку (точку), я почему-то
+	    // увеличиваю среднюю высоту. я (GF) отказываюсь это понимать.
 
-    // хотя.. если считать, что пыль образована из осколков
-    // букв, то среднее разумно чуть увеличить.. только вот --
-    // -- почему пропорционально nRoots/(nRoots-nDust) ?
-  }
-  else // старый вариант по умолчанию:
-  {
-    if (p -> nRoots - p -> nDust == 0)
-    {
-        if (p -> nRoots == 0)
-            p -> nAverageHeight = 1;
-        else
-            p -> nAverageHeight =
-                MAX (p -> nHeightesSum / p -> nRoots, 1);
-    }
-    else
-    {
-        // меня смущает, что при превышении числом пылинок
-        // числа основных блоков среднее будет отрицательно.
-        p -> nAverageHeight =
-            MAX (p -> nHeightesSum / (p -> nRoots - p -> nDust), 1);
-        // то есть добавляя пылинку (точку), я почему-то
-        // увеличиваю среднюю высоту. я (GF) отказываюсь это понимать.
-
-        // хотя.. если считать, что пыль образована из осколков
-        // букв, то среднее разумно чуть увеличить.. только вот --
-        // -- почему пропорционально nRoots/(nRoots-nDust) ?
-    }
-  }
+	    // хотя.. если считать, что пыль образована из осколков
+	    // букв, то среднее разумно чуть увеличить.. только вот --
+	    // -- почему пропорционально nRoots/(nRoots-nDust) ?
+	}
 }
 
 // на деле -- здесь, похоже, собирается первоначальный (единственный)
@@ -596,7 +579,6 @@ void BlocksRemoveFrameLikeRoots (void)
     BLOCK *pBuilded;
     ROOT  *pFrameLikeRoot;
 # ifdef LT_DEBUG
-    Bool  bAtLeastOneOutput = FALSE;
 # endif
 
 # ifdef LT_DEBUG

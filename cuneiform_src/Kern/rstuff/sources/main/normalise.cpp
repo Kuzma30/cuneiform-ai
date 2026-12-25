@@ -88,7 +88,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "cpage.h"
 #include "criimage.h"
 #include "ctiimage.h"
-#include "dpuma.h"
 #include "exc.h"
 #include "puma.h"
 #include "rpic.h"
@@ -141,37 +140,30 @@ Bool32 Normalise( PRSPreProcessImage Image)
 {
 	Bool32 rc;
 
-	LDPUMA_Skip(hPrep);
 
 	rc =  PreProcessImage( Image );
 
-  LDPUMA_Skip(hDebugAutoTemplate);
 
 //	if( rc )
 //		rc = AutoTemplate( Image );
 //		rc = RNORM_AutoTemplate( Image );
 
-  LDPUMA_Skip(hSearchLine);
 
 	if ( rc )
 		rc = SearchLines( Image );
 
-    LDPUMA_Skip(hCalcIncline);
 
 	if( rc )
 		rc = CalcIncline( Image );
 
-	LDPUMA_Skip(hOrto);
 
 	if (rc)
 		rc = OrtoMove( Image );
 
-	LDPUMA_Skip(hContBigComp);
 
 	if(rc)
 	    rc= CreateContainerBigComp( Image );
 
-	LDPUMA_Skip(hVerOrNewLine);
 
 /*    if (rc &&
 
@@ -188,20 +180,17 @@ Bool32 Normalise( PRSPreProcessImage Image)
 	if ( rc )
         rc = SearchNewLines( Image );
 
-    LDPUMA_Skip(hKillLine);
 
 	// снятие линий
 	if ( rc )
 		rc = KillLinesN( Image );
 
-	LDPUMA_Skip(hKillLineAfter);
 
 	// убиваем остатки линии после сняти
-	if ( rc && LDPUMA_Skip(Image->hDebugCancelRemoveLines))
+	if (rc)
 //		rc = //almi 28.11.00
              LineKiller(Image);
 
-	LDPUMA_Skip(hEnd);
 
     return rc;
 }
@@ -222,16 +211,13 @@ Bool32    VerifyN( PRSPreProcessImage Image )
 Bool32 SearchNewLines( PRSPreProcessImage Image )
 {
     Bool32 ret = TRUE;
-    bool searchlines = LDPUMA_Skip(Image->hDebugCancelSearchDotLines) && !LDPUMA_Skip(hDotLine);
+    bool searchlines = TRUE && FALSE;
     CPAGE_block hSaveImage = CPAGE_CreateBlock(Image->hCPAGE, RSL_VERLINE, 0, 0, Image, sizeof (RSPreProcessImage));
 
-    if(LDPUMA_Skip(Image->hDebugCancelVerifyLines))
-    {
-        ret=RLINE_LinesPass1(Image->hCPAGE,*(Image->phCCOM),Image->phCLINE,Image->pgneed_clean_line, searchlines, (uchar)Image->gnLanguage);
+    ret=RLINE_LinesPass1(Image->hCPAGE,*(Image->phCCOM),Image->phCLINE,Image->pgneed_clean_line, searchlines, (uchar)Image->gnLanguage);
 
-        if (ret && !gbRSLT)
-            ret = RLINE_LinesPass2(*(Image->phCCOM),Image->phCLINE, Image->hCPAGE);
-    }
+    if (ret && !gbRSLT)
+        ret = RLINE_LinesPass2(*(Image->phCCOM),Image->phCLINE, Image->hCPAGE);
 
     CPAGE_DeleteBlock(Image->hCPAGE, hSaveImage);
 
@@ -269,10 +255,7 @@ Bool32 CreateContainerBigComp( PRSPreProcessImage Image )
 	   new_comp=CCOM_New(hCCOM_new,comp->upper,comp->left,comp->w,comp->h);
 	   if(new_comp)
 	   {
-		if(comp->size_linerep<0)
-			;
-		else
-		{
+		if(!(comp->size_linerep<0)) {
          if(!CCOM_Copy(new_comp,comp) )
 		       CCOM_Delete(hCCOM_new,comp);
 		}
@@ -355,7 +338,7 @@ Bool32 PreProcessImage( PRSPreProcessImage Image )
 
 	if(rc)
 	{
-		if(LDPUMA_Skip(Image->hDebugCancelComponent)/*DPumaSkipComponent()*/)
+		if(TRUE/*DPumaSkipComponent()*/)
 		{
 //			uchar ori;
 			PRGTIME prev = StorePRGTIME(65, 85);
@@ -436,7 +419,7 @@ Bool32 PreProcessImage( PRSPreProcessImage Image )
 
 		}
 		else
-			LDPUMA_Console("Пропущен этап выделения компонент.\n");
+			;
 	}
 	//
 	// Переинициализируем контейнер CPAGE
@@ -579,7 +562,6 @@ Bool32 SearchLines ( PRSPreProcessImage Image )
 {
 	Bool32 rc = TRUE;
 
-	if(LDPUMA_Skip(Image->hDebugCancelSearchLines))
 	{
 		Bool32 b32 = !Image->gbDotMatrix;
 		RLINE_SetImportData(RLINE_Bool32_NOFILLGAP3,&b32);
@@ -592,11 +574,8 @@ Bool32 SearchLines ( PRSPreProcessImage Image )
 			//SetReturnCode_rstuff(RLINE_GetReturnCode());
 			//rc = FALSE;
 			*Image->pgrc_line = FALSE;
-			LDPUMA_Console("ПРЕДУПРЕЖДЕНИЕ: RLINE(0x%X) %s\n",RLINE_GetReturnCode(),RLINE_GetReturnString(RLINE_GetReturnCode()));
 		}
 	}
-	else
-		LDPUMA_Console("Пропущен этап поиска линий.\n");
 	return rc;
 
 }
@@ -608,7 +587,6 @@ Bool32 VerifyLines ( PRSPreProcessImage Image )
 #ifdef _USE_RVERLINE_
 	if( *Image->pgrc_line )
 	{
-		if(LDPUMA_Skip(Image->hDebugCancelVerifyLines))
 		{
 			Regime_VerifyLines val = Image->gnTables ? RVL_FutuTablCorr:RVL_Default;
 
@@ -626,11 +604,7 @@ Bool32 VerifyLines ( PRSPreProcessImage Image )
 				AboutLines(Image, &BadScan, &ScanQual);
 			}
 
-			if(!*Image->pgneed_clean_line)
-				LDPUMA_Console("Предупреждение: RSTUFF говорит, что снимать линии не надо.\n");
 			}
-		else
-			LDPUMA_Console("Пропущен этап оценки линий.\n");
 ////		if(LDPUMA_Skip(hDebugCancelVerifyLines))
 ////		{
 ////			Regime_VerifyLines val = gnTables ? RVL_FutuTablCorr:RVL_Default;
@@ -845,7 +819,6 @@ Bool32    KillLines(PRSPreProcessImage Image)
 
 	if( rc && *Image->pgrc_line && *Image->pgneed_clean_line)
 	{
-		if(LDPUMA_Skip(Image->hDebugCancelRemoveLines)	)
 		{
 			puchar pDIB = NULL;
 			PRGTIME	prev = StorePRGTIME(30, 40);
@@ -855,12 +828,9 @@ Bool32    KillLines(PRSPreProcessImage Image)
 			if(rc)
 			{
 				*Image->pgpRecogDIB = pDIB;
-				LDPUMA_CreateWindow(NAME_IMAGE_DELLINE,*Image->pgpRecogDIB);
 			}
 			RestorePRGTIME(prev);
 		}
-		else
-			LDPUMA_Console("Пропущен этап снятия линий.\n");
 	}
 
 	return rc;
@@ -882,20 +852,8 @@ Bool32 RemoveLines(PRSPreProcessImage Image, puchar * lppDIB)
 	//
 	// Удалим линии
 	//
-	if(!LDPUMA_Skip(ObvKillLines)||(LDPUMA_Skip(hNewLine)&&LDPUMA_Skip(Image->hDebugCancelVerifyLines)))
-		rc=DeleteLines(hcpage,Image->phCLINE,PUMA_IMAGE_DELLINE);
-	else
-	{
-	 if(rc && !RLINE_DeleteLines(hcpage,PUMA_IMAGE_DELLINE))
-	 {
-		SetReturnCode_rstuff(RLINE_GetReturnCode());
-		rc = FALSE;
-	 }
-     if (rc && LDPUMA_Skip(NotKillPointed) && LDPUMA_Skip(Image->hDebugCancelSearchDotLines))
-         rc = DeleteDotLines(Image->phCLINE, PUMA_IMAGE_DELLINE);
-	}
+	rc=DeleteLines(hcpage,Image->phCLINE,PUMA_IMAGE_DELLINE);
 
-	LDPUMA_Skip(hPrep2);
 	//
 	// Получим изображение с удаленными линиями
 	//
@@ -999,8 +957,6 @@ Bool32 RemoveLines(PRSPreProcessImage Image, puchar * lppDIB)
                 CCOM_DeleteContainer(*hLinesCCOM);
                 }
 			}
-			else
-				LDPUMA_Console("Пропущен этап выделения компонент после удаления линий.\n");
 		}
 	}
 return rc;
@@ -1236,8 +1192,8 @@ Bool32 CalcIncline(PRSPreProcessImage Image)
 	SkewReg=0;
 	Bool ContWarn = 0;
 	SkewLocVerLin = 0;
-	CalcMuchSkew = (!LDPUMA_Skip(hCalcMuchSkew));
-	TalkMuchSkew = (!LDPUMA_Skip(hTalkMuchSkew));
+	CalcMuchSkew = (FALSE);
+	TalkMuchSkew = (FALSE);
 
 //  5.1 Определяем угол наклона страницы (ее заполнения в целом).
 //	if(!LDPUMA_Skip(hUseCLine))
@@ -1330,8 +1286,6 @@ void checkResolution(CCOM_handle hCCOM, CPAGE_page hCPAGE)
 	{
 		SetPageInfo(hCPAGE, page_info);
 
-		if (!LDPUMA_Skip(hDebugPrintResolution))
-			LDPUMA_ConsoleN("новое разрешение: DPIX=%d, DPIY=%d", page_info.DPIX, page_info.DPIY);
 	}
 }
 ////////////////////////////////////////////////////////////////////////////////////////////////////

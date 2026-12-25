@@ -531,7 +531,6 @@ void write_events(cell *);
 void * snap_ev_res();
 void snap_ev_reset();
 void snap_keep(uchar user, puchar addr, uint16_t lth);
-void snap_sticks(cell *);
 
 // module v0compmn.asm
 void extrcomp(void);

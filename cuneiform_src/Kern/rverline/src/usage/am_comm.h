@@ -66,36 +66,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef Handle
 	#define Handle void *
 #endif
-typedef int (*FN_AM_Console) (const char * lpFormat,...);
-typedef int (*FN_AM_ConsolN) (const char * lpFormat,...);
-typedef void (*FN_AM_MessageBoxOk) (const char * lpFormat,...);
 /*------------own functions---------------------------------------------------*/
-int AM_OpenRes_rv_fte (int Code, const char *pFile);
-int AM_SaveRes_rv_fte (int Code, const char *pFile);
-int AM_WriteRes_rv_fte (int Code, const char *pStr);
 void CloseAllRes ();
 Bool   AM_InitComm (uint16_t wRltOwnCode);
 void AM_DoneComm ();
 uint32_t AM_GetOperCode (uint16_t wLocCode);
-void   AM_RegiVert (Handle owner, const char *lpName, Handle parent);
-void AM_RegiHelp (Handle owner, const char *lpName, Bool32 bAppend);
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -*/
-uint32_t AM_WaitUserInput (Handle owner, Handle wnd);
-void   AM_DrawLine (Handle wnd, Point16 *start, Point16 *end, int32_t skew, uint32_t rgb, int16_t pen, uint32_t key);
-void   AM_DrawRect (Handle wnd, Rect16 *pRc, int32_t skew, uint32_t rgb, int16_t pen, uint32_t key);
-void   AM_DeleteLines (Handle wnd, uint32_t key);
-void   AM_DeleteRects (Handle wnd, uint32_t key);
-Bool16 AM_Skip (Handle owner);
-#ifdef _AM_Comm_
-	FN_AM_Console AM_Console;
-	FN_AM_ConsolN AM_ConsolN;
-	FN_AM_MessageBoxOk AM_MessageBoxOk;
-#else
-	extern FN_AM_Console AM_Console;
-	extern FN_AM_ConsolN AM_ConsolN;
-	extern FN_AM_MessageBoxOk AM_MessageBoxOk;
-#endif
-Handle AM_CreateWindow (const char *lpTitle, void *lpDib);
-Handle AM_GetWindowHandle (const char *name);
-char * AM_GetFileName (Handle wnd);
 /*----------------------------------------------------------------------------*/

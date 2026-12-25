@@ -9913,7 +9913,7 @@ public:
 // Attributes
 	Bool IsVisible() const
 	{
-		return IsWindowVisible();
+		return 0;
 	}
 
 	int GetHeight() const
@@ -10033,7 +10033,7 @@ public:
 // Attributes
 	Bool IsVisible() const
 	{
-		return IsWindowVisible();
+		return 0;
 	}
 
 #if (_WIN32_IE >= 0x0400)

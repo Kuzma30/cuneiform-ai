@@ -64,7 +64,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "recdefs.h"
 #include "negdefs.h"
 #include "rstr.h"
-#include "dpuma.h"
 #include "cpage.h"
 #include "cstr.h"
 #include "rselstr.h"
@@ -79,7 +78,6 @@ extern int min_let_h;
 extern int min_let_w;
 //extern int max_let_h;
 //extern int max_let_w;
-extern int NegRecTYPEE;
 extern double inf_prob;
 /*----------------------------------------------------------------------------*/
 
@@ -125,22 +123,16 @@ void NegRecog(CPAGE_page,NegList**,int&,int);
 void NegInvert(RecRaster*,Rect16);
 void SortLetter(Rect16*,int,Bool);
 void ToHoriz(Rect16*,int);
-void NegPrintConsol(uchar*,int);
-void NegPrintConsol(double);
-void NegPrintConsol(int,int,int,int);
 void NegMoveMas(Rect16*,int&,int);
 void NegMoveMas(Rotating*,int,int);
 void NegPutLetter(uchar*,int&,RecAlt,Bool);
 int GetMediumW(Rect16*,int);
 int GetMediumH(Rect16*,int);
 Bool IfNegIn(NegList*,int,int,int,int,int);
-void NegDrawRect(Handle,uint32_t,uint32_t,Rect16);
 void NegAr2(uchar*,int,int);
 double NegStrControl(Rect16*,int,Bool,Rect16*);
 double NegRecControl(int);
 int CountLetter(Rect16*,int,Bool);
-void NegPrintInFile(FILE*,NegList*,int);
-int NegCountNumbers(int);
 void NegSetAlf(char*);
 void DeleteRotateMas(uchar**,int16_t**,int16_t**,uchar**,int**);
 void NegMoveMas(CCOM_handle* hCCOM,int n,int num);

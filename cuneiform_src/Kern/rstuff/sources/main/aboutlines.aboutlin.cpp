@@ -67,7 +67,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*#include <windows.h>*/
 /*  interface our-other  */
 #include "lnsdefs.h"
-#include "dpuma.h"
 #include "rsdefines.h"
 #include "rsmemory.h"
 #include "rsfunc.h"
@@ -214,20 +213,11 @@ Bool32 AboutLines (PRSPreProcessImage Image, Bool32 *BadScan, int32_t *ScanQual)
 					if(fl_break)
 						break;
 				}
-				if (1)
-				{
-					if (*Image->pgneed_clean_line)
-						LDPUMA_ConsoleN ("RSource: Нужно снять линии.");
-					else
-						LDPUMA_ConsoleN ("RSource: Не надо снимать линии!");
-				}
 			}
 //		   }
 
 			if (BadScan!=NULL)
 			{
-				if (1)
-					LDPUMA_ConsoleN ("RSource: Качество сканирования : не умею пока определять.");
 				*BadScan = TRUE;
 				*ScanQual = 100;
 			}

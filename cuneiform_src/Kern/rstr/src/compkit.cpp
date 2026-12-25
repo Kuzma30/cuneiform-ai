@@ -67,7 +67,6 @@ extern uchar lpool[];
 extern uint16_t lpool_lth;
 extern uchar work_raster[];
 //extern version * start_rec, * rec_ptr;
-extern uchar records_change;
 
 static void boxes_to_line();
 

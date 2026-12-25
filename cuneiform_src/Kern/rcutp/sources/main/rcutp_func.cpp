@@ -338,7 +338,7 @@ MasIntervals1 MI1[MAX_CUT_POINT_NUMBER];
 	      if((MI[i].lb<=lb+4) && MI[i].wf>2 &&
 	         (rb-lb+1 >= (MI[i].wf<<1) || rb-lb+1 > dif))
 	                                continue;
-	      MI[i].lb=lb; MI[i].cvl=1; goto con;;
+	      MI[i].lb=lb; MI[i].cvl=1; goto con;
 	     }
 	   if(lb-MI[i].lb<MINCOL) continue;
 	  }

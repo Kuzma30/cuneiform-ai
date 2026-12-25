@@ -89,7 +89,7 @@ LNS_FUNC( uint32_t ) LnsGetProfileInt(const char* szKey, int nDefault)
       ChangNameEx(szIniFileName, "lns32.ini");
    }
 
-   return GetPrivateProfileInt(szSection, szKey, nDefault, szIniFileName);
+   return 0;
 }
 
 LNS_FUNC( uint32_t ) LnsGetProfileString(   char* szKey,
@@ -109,7 +109,7 @@ LNS_FUNC( uint32_t ) LnsGetProfileString(   char* szKey,
       szDefault = szDef;
    }
 
-   return GetPrivateProfileString(szSection, szKey, szDefault, szResult, nResult, szIniFileName);
+   return 0;
 }
 
 LNS_FUNC( Bool32 ) LnsWriteProfileInt( char* szKey, int nValue )
@@ -126,5 +126,5 @@ LNS_FUNC( Bool32 ) LnsWriteProfileString( char* szKey, char* szValue )
       ChangNameEx(szIniFileName, "Lns32.ini");
    }
 
-   return WritePrivateProfileString(szSection, szKey, szValue, szIniFileName);
+   return 0;
 }

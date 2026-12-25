@@ -73,7 +73,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*
 # include "exc.h"
 # include "excdefs.h"
-# include "dpuma.h"
 # include "ctp.h"
 # include "pic&table.h"
 */
@@ -89,7 +88,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define PICS_QUANTUM 16
 #define COMPS_QUANTUM 128
 */
-extern Handle hNotUseAntonCross;
 static int IsInPoly(Point32 a, POLY_ * pPoly);
 
 CCOM_handle hCcom;
@@ -523,7 +521,6 @@ Bool32 PageRoatateBlocks (CPAGE_page hPage)
 			block.com.Vertex[0].x, block.com.Vertex[0].y,
 			block.com.Vertex[1].x, block.com.Vertex[1].y,
 			block.com.Vertex[2].y - block.com.Vertex[1].y);
-		LDPUMA_FPuts(resFile_pict,tmp_str);
 		/*********************/
 
 		CPAGE_SetBlockData(hPage, hBlock, TYPE_IMAGE, &block, sizeof(block));
@@ -531,7 +528,6 @@ Bool32 PageRoatateBlocks (CPAGE_page hPage)
 	}
 
 	sprintf(tmp_str, "  <4 Р %d %d %d \n", j, 0 ,0);
-	LDPUMA_FPuts(resFile_pict, tmp_str);
 
 
 	return TRUE;
@@ -541,7 +537,7 @@ Bool32 PageRoatateBlocks (CPAGE_page hPage)
 void PageLayoutBlocks(CCOM_handle hCCOM)
 {
 	CPAGE_page hPage = CPAGE_GetHandlePage(CPAGE_GetCurrentPage( ));
-	file_name = LDPUMA_GetFileName(NULL);
+	file_name = "";
 	hCcom = hCCOM;
 
   //RootsLoadFile (DEFAULT_ROOTS_FILENAME);
@@ -551,13 +547,9 @@ void PageLayoutBlocks(CCOM_handle hCCOM)
 	{
 		LayoutPart1 ();
 
-		LDPUMA_FPuts(resFile_pict, "  <4 Н После поворота \n");
 
 		PageRoatateBlocks (hPage);
 
-		LDPUMA_FPuts(resFile_pict, "  <4 К После поворота \n");
-		LDPUMA_FPuts(resFile_pict, "  <3 К Картинки \n");
-		LDPUMA_FPuts(resFile_pict, "  <2 К Страница \n");
 
 		// ************************************************
 		free (CellsPage); // *** Rom 03-03-99
@@ -716,13 +708,8 @@ Bool32 OutputFragments(CPAGE_page hPage)
 	POLY_	block;
 	POLY_	* all_polys;
 
-	LDPUMA_FPuts(resFile_blocks, "  <2 Н Страница =");
-	LDPUMA_FPuts(resFile_blocks, file_name);
-	LDPUMA_FPuts(resFile_blocks, " \n");
 	//LDPUMA_FPuts(resFile_blocks, "  <2 Н Страница \n");
-	LDPUMA_FPuts(resFile_blocks, "  <3 Н Фрагменты \n");
 	//LDPUMA_FPuts(resFile_blocks, "  <4 Н Перед обработкой пересечений \n");
-	LDPUMA_FPuts(resFile_blocks, "  <4 Н Результат работы старого фрагментатора \n");
 
 
 	BlocksExtract(); // inserted by Rom to remove NULL-sized blocks
@@ -766,7 +753,6 @@ Bool32 OutputFragments(CPAGE_page hPage)
 			all_polys[i].com.Vertex[0].x, all_polys[i].com.Vertex[0].y,
 			all_polys[i].com.Vertex[1].x, all_polys[i].com.Vertex[1].y,
 			all_polys[i].com.Vertex[2].y - all_polys[i].com.Vertex[1].y);
-		LDPUMA_FPuts(resFile_blocks,tmp_str);
 
 		i++;
 
@@ -774,8 +760,6 @@ Bool32 OutputFragments(CPAGE_page hPage)
 	max = i;
 
 	sprintf(tmp_str, "  <4 Р %d %d %d \n", i,0 ,0);
-	LDPUMA_FPuts(resFile_blocks, tmp_str);
-	LDPUMA_FPuts(resFile_blocks, "  <4 К Результат работы старого фрагментатора \n");
 
 	i=0;
 	for(h = CPAGE_GetBlockFirst(hPage,TYPE_IMAGE);
@@ -945,10 +929,7 @@ AGAIN:
 			{
 			case 1:
 				//PolysIsCrossed(&block, &all_polys[i]);
-				if(!LDPUMA_Skip(hNotUseAntonCross))
-					PolysIsCrossed(&all_polys[i], &block,TRUE);
-				else
-				    PolysIsCrossed(&all_polys[i], &block,FALSE);
+				PolysIsCrossed(&all_polys[i], &block,FALSE);
 				break;
 			case 2:
 				if(all_polys[i].alphabet != block.com.number)
@@ -971,7 +952,6 @@ AGAIN:
 	// **********************************************
 
    	//LDPUMA_FPuts(resFile_blocks, "  <4 Н После обработки пересечений \n");
-	LDPUMA_FPuts(resFile_blocks, "  <4 Н Финал \n");
 
 	PrevMin = -2000;
 	Min = -1000;
@@ -1016,7 +996,6 @@ AGAIN:
 				all_polys[i].com.Vertex[0].x, all_polys[i].com.Vertex[0].y,
 				all_polys[i].com.Vertex[1].x, all_polys[i].com.Vertex[1].y,
 				all_polys[i].com.Vertex[2].y - all_polys[i].com.Vertex[1].y);
-			LDPUMA_FPuts(resFile_blocks,tmp_str);
 
 		}
 
@@ -1031,10 +1010,6 @@ AGAIN:
     }
 
 	sprintf(tmp_str, "  <4 Р %d %d %d \n", j, 0 ,0);
-	LDPUMA_FPuts(resFile_blocks, tmp_str);
-	LDPUMA_FPuts(resFile_blocks, "  <4 К Финал \n");
-	LDPUMA_FPuts(resFile_blocks, "  <3 К Фрагменты \n");
-	LDPUMA_FPuts(resFile_blocks, "  <2 К Страница \n");
 
 
 

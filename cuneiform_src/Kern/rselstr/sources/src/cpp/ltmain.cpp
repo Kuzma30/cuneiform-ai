@@ -75,38 +75,22 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "kernel.h"
 # include "status.h"
 
-# include "dpuma.h"
 
 extern uint16_t run_options;
 
 /*********************************/
-extern Handle hPageBeforeEditing ;
-extern Handle hInclineCalculating ;
-extern CPAGE_block hBlocksGlueing ;
-extern Handle hFirstDustAbsorbtion ;
-extern Handle hRemoveEmptyBlocks ;
-extern Handle hSecondDustAbsorbtion ;
 
 Bool bOptionForceOneColumn      = FALSE;
 Bool bOptionBusinessCardsLayout = FALSE;
 
-Bool bOptionPointSizeAnalysis                = TRUE;
-Bool bOptionSmartBreaking                    = TRUE;
-Bool bOptionInitialBreakingByPageMatrix      = TRUE;
 Bool bOptionBlocksRemovingByPageMatrix       = TRUE;
 Bool bOptionBlocksRemovingByDustDistribution = TRUE;
 Bool bOptionSpecialHorizontalCutting         = TRUE;
-Bool bOptionWhiteStripsBreaking              = TRUE;
 
 # ifdef LT_DEBUG
 int  LT_DebugGraphicsLevel = 0;
 
-Bool bDebugOptionCalibratePictureRemovingCriteria = FALSE;
-Bool bDebugOptionCalibrateDD_RemovingCriteria     = FALSE;
-Bool bDebugOptionCalibrateLinearRemovingCriteria  = FALSE;
 
-Bool bDebugTimeFlag = FALSE;
-static clock_t tTimeTotal;
 # endif
 
 # ifdef LT_STAND_ALONE
@@ -161,8 +145,6 @@ uint32_t i;
     if (LT_DebugGraphicsLevel > 0)
         LT_GraphicsOpen ();
 
-    if (bDebugTimeFlag)
-        tTimeTotal = clock ();
 # endif
 
     RootsSaveNonLayoutData ();
@@ -206,8 +188,6 @@ void PageStrings2 (void)
     LT_FreeAllData ();
 
 # ifdef LT_DEBUG
-    if (bDebugTimeFlag)
-        tTimeTotal = clock () - tTimeTotal;
 # endif
 
 }
@@ -231,11 +211,7 @@ void LayoutPart1 (void)
         case 10: LT_DebugGraphicsLevel = 0;  break;
     }
 
-    bDebugTimeFlag = FALSE;
 
-    bDebugOptionCalibratePictureRemovingCriteria = FALSE;
-    bDebugOptionCalibrateDD_RemovingCriteria     = FALSE;
-    bDebugOptionCalibrateLinearRemovingCriteria  = FALSE;
 # endif
 
 # ifdef SE_DEBUG
@@ -259,13 +235,9 @@ void LayoutPart1 (void)
     bOptionForceOneColumn      = ((run_options & FORCE_ONE_COLUMN) != 0);
     bOptionBusinessCardsLayout = ((run_options & BCRLOUT) != 0);
 
-    bOptionPointSizeAnalysis                = TRUE;
-    bOptionSmartBreaking                    = TRUE;
-    bOptionInitialBreakingByPageMatrix      = TRUE;
     bOptionBlocksRemovingByPageMatrix       = ! bOptionBusinessCardsLayout;
     bOptionBlocksRemovingByDustDistribution = ! bOptionBusinessCardsLayout;
     bOptionSpecialHorizontalCutting         = FALSE;
-    bOptionWhiteStripsBreaking              = TRUE;
 
         PageStrings1 ();
 // ¬ аЄЁаговбп ROOTл Ї®Ї ¤ ойЁҐ ў пзҐ©ЄЁ в Ў«Ёж

@@ -1,9 +1,8 @@
 include_directories(BEFORE src)
 
-add_definitions(-DDPUMA_SNAP) # See warning below.
 
 add_library(leo32 ${LIBTYPE}
-${SNP_SRC} # WARNING: was not in the original dsp files, but I had to add this to make it link.
+ # WARNING: was not in the original dsp files, but I had to add this to make it link.
 src/leo.cpp
 src/leo_cont.cpp
 src/leo_dll.cpp

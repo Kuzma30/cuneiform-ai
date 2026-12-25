@@ -1369,7 +1369,7 @@ static void put_ec_case (cell *C)
     case   2  :   cell_bonus_let ( C, 'e', MON_NOT_FILLED_HEAD ); break;
     case   20 :   cell_bonus_let ( C, 'c', mon_c );               break;
     case   22 :   cell_bonus_let ( C, 'c', MON_FILLED_HEAD );     break;
-    case   222:   cell_bonus_let ( C, 'c', MON_IMITATION );       break;                                      break;
+    case   222:   cell_bonus_let ( C, 'c', MON_IMITATION );       break;                                      
     case   3  :   cell_bonus_let ( C, 'c', MON_LARGE_LEFT_SIDE ); break;
     case   33 :   cell_bonus_let ( C, 'c', MON_LARGE_LEFT_SIDE ); break;
     case   333:   cell_bonus_let ( C, 'e', MON_NOT_E );           break;
@@ -1384,7 +1384,6 @@ static void put_ec_case (cell *C)
 static void oa_accent_restoring( cell *resC )
 {
 int16_t i, j;
-int16_t recogAccent_o=0;	// 14.08.2001 E.P.
 
 version    *srcv, *resv;
     for ( resv = resC->vers, i = 0; i < resC->nvers; i++, resv++ )

@@ -1525,17 +1525,6 @@ Bool       erect_solid_stick(cell *c)
 {
 int16_t i;
 return FALSE;
-for(i=0;i<c->nvers;i++)
-    {
-    if( !memchr(solid_sticks,c->vers[i].let,sizeof(solid_sticks)) &&
-		c->vers[i].let!= liga_i	&& // 08.09.2000 E.P.
-		!(language == PUMA_LANG_TURKISH &&  // 30.05.2002 E.P.
-			(c->vers[i].let==i_sans_accent||c->vers[i].let==II_dot_accent)
-		 )
-		)
-        return FALSE;
-    }
-return (c->nvers>0);
 }
 
 int16_t erection_cond_language(uchar language)
@@ -1543,10 +1532,6 @@ int16_t erection_cond_language(uchar language)
 return !(language==PUMA_LANG_RUSSIAN && !langSer && !langUkr);
 }
 
-int16_t erection_language(uchar language)
-{
-return TRUE;
-}
 
 int16_t erection_cyr_language(uchar language)
 {

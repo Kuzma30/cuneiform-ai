@@ -70,11 +70,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // добавлены для обратной связи из RStuff
 Bool32 DPumaSkipComponent( void )
 {
-	return LDPUMA_Skip(hDebugCancelComponent);
+	return TRUE;
 }
 Bool32 DPumaSkipTurn( void )
 {
-	return LDPUMA_Skip(hDebugCancelTurn);
+	return TRUE;
 }
 /////////////////////////////////////////////////////////////////////////
 //end Allex
@@ -83,8 +83,6 @@ Bool32 Layout(puchar lpdata)
 {
 	Bool32 rc = TRUE;
 	int nBlock = 0;
-	int32_t  Nominator = 0;   // числитель
-	int32_t  Denominator = 0;	// знаменатель определяемого угла поворота
 
 	RSCBProgressPoints CBforRS;
 	RSPreProcessImage  DataforRS;
@@ -267,38 +265,7 @@ Bool32 Layout(puchar lpdata)
 	// Запустим отладчик для редактирования Layout
 	//
 
-	if(rc && !LDPUMA_Skip(hDebugHandLayout))
-	{
-				// Покажем довернутое изображение
-		Handle hRotateDIB = NULL;
-		Point32 p  = {0};
-
-		if(PUMA_XGetRotateDIB(&hRotateDIB,&p)==FALSE)
-		{
-			LDPUMA_Console("ПРЕДУПРЕЖДЕНИЕ: <%s>.\
-Для показа в Layout будет использовано не повернутое изображение.\n",PUMA_GetReturnString(PUMA_GetReturnCode()));
-			PAGEINFO           PInfo = {0};
-			GetPageInfo(hCPAGE,&PInfo);
-			CIMAGE_ReadDIB((puchar )PInfo.szImageName,(Handle*)&hRotateDIB,TRUE);
-		}
-		//LDPUMA_CreateWindow("Повернутое изображение",hRotateDIB);
-		LDPUMA_HandLayout(hRotateDIB, 0 ,&p);
-		CIMAGE_DeleteImage((puchar)PUMA_IMAGE_ROTATE);
-	}
 	//
-	if(!LDPUMA_Skip(hDebugPrintBlocksCPAGE))
-	{
-		LDPUMA_Console("Контейнер CPAGE содержит: \n имя : размер\n");
-		CPAGE_block block = CPAGE_GetBlockFirst(hCPAGE,0);
-		while(block)
-		{
-			LDPUMA_Console("%s : %i\n",
-				CPAGE_GetNameInternalType(CPAGE_GetBlockType(hCPAGE,block)),
-				CPAGE_GetBlockData(hCPAGE,block,CPAGE_GetBlockType(hCPAGE,block),NULL,0)
-				);
-			block = CPAGE_GetBlockNext(hCPAGE,block,0);
-		}
-	}
 
 	if(rc)
 		SetUpdate(FLG_UPDATE_NO,FLG_UPDATE_CPAGE);

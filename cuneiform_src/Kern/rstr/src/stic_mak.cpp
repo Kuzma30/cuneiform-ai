@@ -890,9 +890,7 @@ static int16_t correct_result_BACK (center_interval cent[], int16_t inc[], int16
 /* step of incline = 4 */
 int16_t	i, j, n1=dy>>2, n2=dy-(dy>>2), d, num_periods, pp;
 int16_t	len_tek, len_old;
-static	int16_t	OTL_key_RET=0;
 
-	if (OTL_key_RET)  return (0);	////// OTLADKA //////	stic_mak@530
 
 for (i=n1; i<n2; i++)
 	if ((cent[i].col<<1)!=inc[i])

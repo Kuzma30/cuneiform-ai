@@ -103,7 +103,7 @@ STD_FUNC( Bool32 ) stdGetProfileString(char* szString,int32_t* nStrLen,const cha
 {
     char szFullFileName[_MAX_PATH]={0};
 	SetFullName(szFullFileName,szIniFileName,nFlags);
-    if(GetPrivateProfileString(szSection,szKey,pszStrDefault,szString,*nStrLen,szFullFileName)==(uint32_t)(*nStrLen-1))
+    if(0==(uint32_t)(*nStrLen-1))
        return FALSE;
     return TRUE;
 }
@@ -112,16 +112,14 @@ STD_FUNC( int32_t ) stdGetProfileInt(const char* szIniFileName,const char* szSec
 {
     char szFullFileName[_MAX_PATH]={0};
 	SetFullName(szFullFileName,szIniFileName,nFlags);
-    return GetPrivateProfileInt(szSection,szKey,nValDefault,szFullFileName);
+    return 0;
 }
 
 STD_FUNC( Bool32 ) stdSetProfileString(const char* szString,const char* szIniFileName,const char* szSection,const char* szKey,int32_t nFlags)
 {
     char szFullFileName[_MAX_PATH]={0};
 	SetFullName(szFullFileName,szIniFileName,nFlags);
-    if(!WritePrivateProfileString(szSection,szKey,szString,szFullFileName))
-        return FALSE;
-    return TRUE;
+    return FALSE;
 }
 
 STD_FUNC( Bool32 ) stdSetProfileInt(int32_t nValue,const char* szIniFileName,const char* szSection,const char* szKey,int32_t nFlags)
@@ -130,7 +128,5 @@ STD_FUNC( Bool32 ) stdSetProfileInt(int32_t nValue,const char* szIniFileName,con
     itoa(nValue,szStrNumber,10);
     char szFullFileName[_MAX_PATH]={0};
 	SetFullName(szFullFileName,szIniFileName,nFlags);
-    if(!WritePrivateProfileString(szSection,szKey,szStrNumber,szFullFileName))
-        return FALSE;
-    return TRUE;
+    return FALSE;
 }

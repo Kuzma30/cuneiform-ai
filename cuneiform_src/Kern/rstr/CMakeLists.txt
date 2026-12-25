@@ -1,8 +1,6 @@
 #include_subdirectories(src)
-add_definitions(-DDPUMA_SNAP)
 
 add_library(rstr ${LIBTYPE}
-${SNP_SRC}
 src/abris.cpp
 src/abrtools.cpp
 src/acc_tabs.cpp

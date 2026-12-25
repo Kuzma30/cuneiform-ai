@@ -1,7 +1,6 @@
 include_directories(BEFORE sources)
 
 add_library(rline ${LIBTYPE}
-${SNP_SRC}
 sources/dll.cpp
 sources/findlostlines.cpp
 sources/newline.cpp

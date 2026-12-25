@@ -58,7 +58,6 @@
 
 #include "resource.h"
 #include "puma.h"
-#include "dpuma.h"
 #include "pumadef.h"
 #include "mymem.h"
 #include "ccom.h"
@@ -271,9 +270,6 @@ void GiveWorkBuff(void **vvBuff, int *Size);
 
 //use SJTL.dll
 void My_SJTL_Init(void);
-int My_SJTL_save(const char* filename);
-int My_SJTL_open(const char *frmname, const char *jtlname);
-void My_SJTL_close(void);
 void My_SJTL_Done(void);
 
 Bool32 ModulesInit(Handle ghStorage);
@@ -284,7 +280,6 @@ Bool32 Layout(puchar lpdata);
 Bool32 Recognize();
 
 void InitDebug();
-void DoneDebug();
 
 // STATIC
 static char lang_suff[][4] = { "", "GRM", "FRN", "RUS", "SWE", "SPA", "ITA",
@@ -336,7 +331,6 @@ Bool32 ProgressStepAutoLayout(uint32_t step, uint32_t percent);
 Bool32 PreProcessImage();
 Bool32 BinariseImage();
 
-Bool32 PrintResult(int num, CSTR_line lout, CPAGE_page hCPAGE);
 Bool32 ConverROUT(char * lpOutFileName, int32_t lnFormat, int32_t lnCode,
 		Bool32 bAppend);
 uint32_t ConverROUTtoMemory(CED_page hEd, int32_t lnFormat, int32_t lnCode,

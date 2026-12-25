@@ -65,7 +65,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "cticontrol.h"
 #include "ctimemory.h"
-#include "dpuma.h"
 
 /////////////////////////////////////////////////
 //#define CIMAGE_DUMP_ENABLE
@@ -775,7 +774,6 @@ Bool32 CTIControl::ApplayBitMaskToDIB(puchar pMask, PCTDIB pDIB)
 		catch(...)
 		{
 			SetReturnCode_cimage(IDS_CIMAGE_INVALID_MASK_MEMORY);
-			LDPUMA_Console("CImage: Mask unvailable or mask memory blok less then needed!\n        Mask not applied.\n");
 			return TRUE;
 		}
 		// конец проверки

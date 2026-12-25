@@ -69,12 +69,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <cstring>
 #include "globus.h"
 #include "creatertf.h"
-#include "dpuma.h"
 
 extern float  Twips;
 extern uint32_t FlagMode;
-extern Bool32 FlagLineTransfer;
-extern Bool32 FlagDebugAlign;
 
 /*------------------------------------------------------------------------------------------------------------
    RTF_TP_LEFT_ALLIGN                   0   -  выравниваение по левому краю
@@ -780,7 +777,6 @@ return TRUE;
 Bool CRtfFragment::DeterminationOfListType(int beg, int end)
 {
  CRtfString  *pRtfString;
-	uchar        FlagListParagraph = 0;
  int32_t       MinLeft,MaxLeft,MaxRight;
  int32_t       CountMinLeft=0, CountMaxLeft=0, CountMaxRight=0;
  uint16_t        CountCentreEqual=0;
@@ -1307,8 +1303,7 @@ void CRtfFragment::DefineLineTransfer()
 	for( int ns=0; ns<m_wStringsCount; ns++ )
 	{
 		pRtfString = (CRtfString*)m_arStrings[ns];
-  if(pRtfString->m_wFlagBeginParagraph == TRUE  &&
-			 (FlagLineTransfer || pRtfString->m_wAlignment == RTF_TP_CENTER ))
+  if(pRtfString->m_wFlagBeginParagraph == TRUE && pRtfString->m_wAlignment == RTF_TP_CENTER)
 		{
    Count = GetCountLine(ns);
 			SetLineTransfer(ns,ns+Count);

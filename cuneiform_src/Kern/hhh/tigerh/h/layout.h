@@ -387,7 +387,6 @@ void PageMatrixFreeData (void);
 # define COMP_SERIES_LENGTH      7
 
 void InitialBreakingProceed (void);
-void InitialBreakingFreeData (void);
 
 /****************************************************************************
  *   Working with separators                                                *
@@ -643,17 +642,12 @@ void WSB_FreeData (void);
 
 # if defined (LT_DEBUG) || defined (SE_DEBUG)
 void LT_GraphicsOpen (void);
-void LT_GraphicsClearScreen (void);
 void LT_GraphicsTitle (const char *pTitle);
 int  LT_Getch (void);
 
 void LT_GraphicsRootsOutput (const char *pTitle);
-void LT_GraphicsRootStripsOutput (const char *pTitle);
-void LT_GraphicsPageMatrixOutput (const char *pTitle);
 void LT_GraphicsBlocksOutput (const char *pTitle);
 void LT_GraphicsHystogramOutput (const char *pTitle);
-void LT_GraphicsSpecialCuttingOutput (const char *pTitle);
-void LT_GraphicsSB_MatrixOutput (const char *pTitle);
 void LT_GraphicsWSB_Hystogram_1_Output (const char *pTitle);
 void LT_GraphicsWSB_Hystogram_2_Output (const char *pTitle);
 void LT_GraphicsWSB_PointsOutput (const char *pTitle);
@@ -671,13 +665,9 @@ void LT_GraphicsStringsUpOrderOutput (const char *pTitle);
 void LT_GraphicsStringsDownOrderOutput (const char *pTitle);
 void LT_GraphicsRasterOutput (const char *pTitle);
 void LT_GraphicsBreakingOutput (const char *pTitle);
-void LT_ShowBlock(const char *pTitle);
 
 void LT_GraphicsBlockOutput2 (const char *pTitle);
 
-void LT_GraphicsPictureRemovingConditionsOutput2 (const char *pTitle);
-void LT_GraphicsDD_RemovingConditionsOutput2 (const char *pTitle);
-void LT_GraphicsLinearRemovingConditionsOutput2 (const char *pTitle);
 void LT_GraphicsClose (void);
 
 extern BLOCK *pDebugBlock;
@@ -764,23 +754,15 @@ void LayoutPart1 (void);
 void LayoutPart2 (void);
 
 # ifdef LT_DEBUG
-extern Bool bDebugTimeFlag;
 extern int  LT_DebugGraphicsLevel;
-extern Bool bDebugOptionCalibratePictureRemovingCriteria;
-extern Bool bDebugOptionCalibrateDD_RemovingCriteria;
-extern Bool bDebugOptionCalibrateLinearRemovingCriteria;
 # endif
 
 extern Bool bOptionForceOneColumn;
 extern Bool bOptionBusinessCardsLayout;
 
-extern Bool bOptionPointSizeAnalysis;
-extern Bool bOptionSmartBreaking;
-extern Bool bOptionInitialBreakingByPageMatrix;
 extern Bool bOptionBlocksRemovingByPageMatrix;
 extern Bool bOptionBlocksRemovingByDustDistribution;
 extern Bool bOptionSpecialHorizontalCutting;
-extern Bool bOptionWhiteStripsBreaking;
 
 
 //Bool AddRoot(CCOM_comp * comp);// Piter

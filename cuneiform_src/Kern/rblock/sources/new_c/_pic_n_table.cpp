@@ -113,10 +113,6 @@ void DeleteRoot(ROOT * lpRoot)
 
 	nRoots --;
 }
-Bool32 DeleteRootsFromTables (void)
-{
-	return TRUE;
-}
 
 Bool32 DeleteRootsFromPictures (void)
 {
@@ -152,7 +148,3 @@ Bool32 DeleteRootsFromPictures (void)
 	return TRUE;
 }
 
-Bool32 SearchPicturesSecond (CCOM_handle hCCOM, Bool32 BLOCKS, CCOM_comp * comp)
-{
-	return TRUE;
-}

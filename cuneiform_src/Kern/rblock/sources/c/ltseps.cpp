@@ -78,7 +78,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //#include "lns.h"
 //#include "rline.h"
 
-#include "dpuma.h"
 #include "minmax.h"
 
 # ifndef LT_STAND_ALONE
@@ -228,17 +227,6 @@ void SeparatorsGet (void)
 				DeleteSeps(i);
 				i--;
 			}
-			else
-			{
-				/*
-				p_start.x = pSeps[i].xBegin;
-				p_start.y = pSeps[i].yBegin;
-				p_end.x   = pSeps[i].xEnd;
-				p_end.y   = pSeps[i].yEnd;
-
-				LDPUMA_DrawLine(NULL, &p_start, &p_end, 0, color, 4, key);
-				*/
-			}
 		}
 		else
 		{
@@ -246,17 +234,6 @@ void SeparatorsGet (void)
 			{
 				DeleteSeps(i);
 				i--;
-			}
-			else
-			{
-				/*
-				p_start.x = pSeps[i].xBegin;
-				p_start.y = pSeps[i].yBegin;
-				p_end.x   = pSeps[i].xEnd;
-				p_end.y   = pSeps[i].yEnd;
-
-				LDPUMA_DrawLine(NULL, &p_start, &p_end, 0, color, 4, key);
-				*/
 			}
 		}
 	}

@@ -74,7 +74,6 @@ static HINSTANCE         ghInst =  NULL;
 RPIC_FUNC(Bool32) RPIC_Init(uint16_t wHeightCode,HANDLE hStorage)
 {
 	gwHeightRC = wHeightCode;
-	LDPUMA_Init(0,NULL);
 	InitDebug();
 
 	ClearLogRes();
@@ -86,8 +85,6 @@ RPIC_FUNC(Bool32) RPIC_Done()
 {
 
 	CloseLogRes();
-	LDPUMA_Done();
-	DoneDebug();
 	return TRUE;
 }
 //////////////////////////////////////////////////////////////////////////////////

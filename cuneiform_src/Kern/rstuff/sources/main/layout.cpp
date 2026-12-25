@@ -73,7 +73,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rstuff.h"
 #include "rsfunc.h"
 #include "rsglobaldata.h"
-#include "dpuma.h"
 
 #include "mpumatime.h"
 #include "pumadef.h"

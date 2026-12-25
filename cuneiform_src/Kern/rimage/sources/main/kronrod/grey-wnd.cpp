@@ -326,7 +326,6 @@ char	buf [888];
 	Flag_OTL  = FALSE;
 	return;
 
-	n = fread (buf, 1, 888, mkFile_GREY_INI);
 	if (n>=888)  PR_BEG "GREY.INI too int32_t [%d]", n);	PR_END
 	for (k=1; k<n; k++)  {
 	    b1 = buf [k - 1];

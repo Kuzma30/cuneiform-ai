@@ -76,7 +76,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "kernel.h"
 # include "status.h"
 
-# include "dpuma.h"
 
 //#define LT_DUMP 1
 //#pragma message(__FILE__"(34): здесь закомментировать '#define LT_DUMP 1'")
@@ -84,37 +83,19 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 extern uint16_t run_options;
 
 /*********************************/
-extern Handle hPageBeforeEditing ;
-extern CPAGE_page hPageMatrix ;
-extern Handle hInitialBreaking ;
-extern Handle hInclineCalculating ;
 //CPAGE_block hBlocksAfterFirstExtraction = NULL;
-extern CPAGE_block hBlocksBreaking ;
-extern CPAGE_block hBlocksGlueing ;
-extern Handle hFirstDustAbsorbtion ;
-extern Handle hRemoveEmptyBlocks ;
-extern Handle hSecondDustAbsorbtion ;
 
 Bool bOptionForceOneColumn      = FALSE;
 Bool bOptionBusinessCardsLayout = FALSE;
 
-Bool bOptionPointSizeAnalysis                = TRUE;
-Bool bOptionSmartBreaking                    = TRUE;
-Bool bOptionInitialBreakingByPageMatrix      = TRUE;
 Bool bOptionBlocksRemovingByPageMatrix       = TRUE;
 Bool bOptionBlocksRemovingByDustDistribution = TRUE;
 Bool bOptionSpecialHorizontalCutting         = TRUE;
-Bool bOptionWhiteStripsBreaking              = TRUE;
 
 # ifdef LT_DEBUG
 int  LT_DebugGraphicsLevel = 0;
 
-Bool bDebugOptionCalibratePictureRemovingCriteria = FALSE;
-Bool bDebugOptionCalibrateDD_RemovingCriteria     = FALSE;
-Bool bDebugOptionCalibrateLinearRemovingCriteria  = FALSE;
 
-Bool bDebugTimeFlag = FALSE;
-static clock_t tTimeTotal;
 # endif
 
 # ifdef LT_STAND_ALONE
@@ -145,7 +126,6 @@ void LT_FreeAllData (void)
     HystogramFreeData ();
     SeparatorsFreeData ();
     BlocksFreeData ();
-    InitialBreakingFreeData ();
     PageMatrixFreeData ();
     CompsFreeData ();
     IntervalsFreeData ();
@@ -206,21 +186,7 @@ i=0; i=i;
 
 # ifdef LT_DEBUG
     //if (LT_DebugGraphicsLevel > 0)
-	if( !LDPUMA_Skip (hPageBeforeEditing) ||
-		!LDPUMA_Skip (hPageMatrix) ||
-		!LDPUMA_Skip (hInitialBreaking) ||
-		!LDPUMA_Skip (hInclineCalculating) ||
-		!LDPUMA_Skip (hBlocksBreaking) ||
-		!LDPUMA_Skip (hBlocksGlueing) ||
-		!LDPUMA_Skip (hFirstDustAbsorbtion) ||
-		!LDPUMA_Skip (hRemoveEmptyBlocks) ||
-		!LDPUMA_Skip (hSecondDustAbsorbtion))
-	{
-        LT_GraphicsOpen ();
-	}
 
-    if (bDebugTimeFlag)
-        tTimeTotal = clock ();
 # endif
 
     RootsSaveNonLayoutData ();
@@ -229,20 +195,12 @@ i=0; i=i;
 
 # ifdef LT_DEBUG
     //if (LT_DebugGraphicsLevel >= 2)
-	if (!LDPUMA_Skip(hPageBeforeEditing))
-        LT_GraphicsRootsOutput ("Page");
 # endif
 
-    if (bOptionInitialBreakingByPageMatrix ||
-        bOptionBlocksRemovingByPageMatrix)
-    {
-        PageMatrixBuild ();
-    }
+    PageMatrixBuild ();
 
 # ifdef LT_DEBUG
     //if (LT_DebugGraphicsLevel >= 2)
-	if (!LDPUMA_Skip(hPageMatrix))
-        LT_GraphicsPageMatrixOutput ("Page matrix");
 # endif
 
     // выделить в матрице страницы компоненты связности;
@@ -252,8 +210,6 @@ i=0; i=i;
 
 # ifdef LT_DEBUG
     //if (LT_DebugGraphicsLevel >= 3)
-	if (!LDPUMA_Skip(hInitialBreaking))
-        LT_GraphicsBlocksOutput ("Initial breaking");
 # endif
 
 //    InclinesAccount ();
@@ -263,11 +219,6 @@ i=0; i=i;
 
 # ifdef LT_DEBUG
     //if (LT_DebugGraphicsLevel >= 3)
-	if(!LDPUMA_Skip(hInclineCalculating))
-    {
-        LT_GraphicsRootsOutput ("Roots after page rotation");
-        LT_GraphicsRootStripsOutput ("Root strips");
-    }
 # endif
 
     BlocksExtract ();
@@ -292,8 +243,6 @@ i=0; i=i;
 
 # ifdef LT_DEBUG
     //if (LT_DebugGraphicsLevel >= 2)
-	if(!LDPUMA_Skip(hBlocksBreaking))
-        LT_GraphicsBlocksOutput ("Blocks after breaking");
 # endif
 
     BlocksAddVirtualSeparatorsBlocks ();
@@ -314,8 +263,6 @@ i=0; i=i;
 
 # ifdef LT_DEBUG
     //if (LT_DebugGraphicsLevel >= 2)
-	if(!LDPUMA_Skip(hBlocksGlueing))
-        LT_GraphicsBlocksOutput ("Blocks after glueing");
 # endif
 
     BlocksBuildEmbeddingLists ();
@@ -332,8 +279,6 @@ i=0; i=i;
 
 # ifdef LT_DEBUG
     //if (LT_DebugGraphicsLevel >= 2)
-	if(!LDPUMA_Skip(hFirstDustAbsorbtion))
-        LT_GraphicsBlocksOutput ("After first dust absorbtion");
 # endif
 
     PageMatrixExcludeSeparators (TRUE);
@@ -347,8 +292,6 @@ i=0; i=i;
 
 # ifdef LT_DEBUG
     //if (LT_DebugGraphicsLevel >= 2)
-	if(!LDPUMA_Skip(hRemoveEmptyBlocks))
-        LT_GraphicsBlocksOutput ("After removing empty blocks");
 # endif
 
     BlocksAbsorbDust ();
@@ -356,8 +299,6 @@ i=0; i=i;
 
 # ifdef LT_DEBUG
     //if (LT_DebugGraphicsLevel >= 2)
-	if(!LDPUMA_Skip(hSecondDustAbsorbtion))
-        LT_GraphicsBlocksOutput ("After second dust absorbtion");
 # endif
 
     if (cut_page_left || cut_page_right)
@@ -445,11 +386,6 @@ void PageLayoutPart2 (void)
     RootsRemoveFromRulers ();
 
 # ifdef LT_DEBUG
-    if (bDebugTimeFlag)
-    {
-//      printf ("\nLayout Time : %f\n",
-//          (double) (clock () - tTimeTotal) / CLK_TCK);
-    }
 # endif
 
 # ifdef LT_USE_STRINGS_EXTRACTION
@@ -460,11 +396,6 @@ void PageLayoutPart2 (void)
     LT_FreeAllData ();
 
 # ifdef LT_DEBUG
-    if (bDebugTimeFlag)
-    {
-//      tTimeTotal = clock () - tTimeTotal;
-//      printf ("\nLayout Time : %f\n", (double) tTimeTotal / CLK_TCK);
-    }
 # endif
 
 
@@ -509,8 +440,6 @@ void PageStrings1 (void)
     if (LT_DebugGraphicsLevel > 0)
         LT_GraphicsOpen ();
 
-    if (bDebugTimeFlag)
-        tTimeTotal = clock ();
 # endif
 
     RootsSaveNonLayoutData ();
@@ -555,8 +484,6 @@ void PageStrings2 (void)
     LT_FreeAllData ();
 
 # ifdef LT_DEBUG
-    if (bDebugTimeFlag)
-        tTimeTotal = clock () - tTimeTotal;
 # endif
 
 }
@@ -579,11 +506,7 @@ void LayoutPart1 (void)
         case 10: LT_DebugGraphicsLevel = 0;  break;
     }
 
-    bDebugTimeFlag = FALSE;
 
-    bDebugOptionCalibratePictureRemovingCriteria = FALSE;
-    bDebugOptionCalibrateDD_RemovingCriteria     = FALSE;
-    bDebugOptionCalibrateLinearRemovingCriteria  = FALSE;
 # endif
 
 # ifdef SE_DEBUG
@@ -607,13 +530,9 @@ void LayoutPart1 (void)
     bOptionForceOneColumn      = ((run_options & FORCE_ONE_COLUMN) != 0);
     bOptionBusinessCardsLayout = ((run_options & BCRLOUT) != 0);
 
-    bOptionPointSizeAnalysis                = TRUE;
-    bOptionSmartBreaking                    = TRUE;
-    bOptionInitialBreakingByPageMatrix      = TRUE;
     bOptionBlocksRemovingByPageMatrix       = ! bOptionBusinessCardsLayout;
     bOptionBlocksRemovingByDustDistribution = ! bOptionBusinessCardsLayout;
     bOptionSpecialHorizontalCutting         = FALSE;
-    bOptionWhiteStripsBreaking              = TRUE;
 
     if (bOptionForceOneColumn)
         PageStrings1 ();

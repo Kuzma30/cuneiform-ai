@@ -104,23 +104,13 @@ struct PL
 
 extern uint16_t run_options;
 extern Handle MainWindowD;
-extern Handle hShowString;
-extern Handle hShowCells;
-extern Handle ShowVertCells;
-extern Handle VertCells;
-extern Handle NegaCells;
-extern Handle ShowNegaCells;
 extern Handle hStrPointedD;
-extern Handle RselstrTime;
-extern Handle hExit;
-extern Handle hTime;
 extern Handle hDrawComp;
 extern BLOCK** pBlockPointer;
 
 //////////////////////////////////
 static void LayoutFromCPAGE(CPAGE_page hCPAGE,CCOM_handle hCCOM);
 int IsInPoly(Point16 a, void * pPoly);
-Bool dphShowString;
 
 void RotatePageToIdeal (void);
 void RotatePageToReal (void);
@@ -130,24 +120,20 @@ void BlocksExtract (void);
 Bool32 ReadRoots(CCOM_handle hCCOM);
 void EnableDebug(void);
 void progress_finish(void);
-void DrawRect(Handle wnd,uint32_t OperCode,uint32_t color,int top,int bottom,int left,int right);
 Bool InitHstrMas(CHSTR_Objects** ppRc,int len);
 void DelHstrMas(CHSTR_Objects *masp);
 Bool AddLenHstrMas(CHSTR_Objects** ppRc,int& len,int add);
 void PointedProc(void);
-void SomeDraw(void);
-void DrawComps(CCOM_handle hCCOM);
 
 
 
 RSELSTR_FUNC(Bool32) RSELSTR_ExtractTextStrings(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 {
- LDPUMA_Skip(RselstrTime);
  int t;
  MainWindowD=NULL;
- MainWindowD=LDPUMA_GetWindowHandle ("Изображение после разворота");
+ MainWindowD=NULL;
  if(!MainWindowD)
-    MainWindowD=LDPUMA_GetWindowHandle ("Main");
+    MainWindowD=NULL;
 
  PAGEINFO info={0};
 
@@ -159,7 +145,6 @@ RSELSTR_FUNC(Bool32) RSELSTR_ExtractTextStrings(CCOM_handle hCCOM,CPAGE_page hCP
   HCCOM=hCCOM;
   HCPAGE=hCPAGE;
 
-  dphShowString=!LDPUMA_Skip(hShowString);
 
   SetReturnCode_rselstr(IDS_ERR_NO);
   Open_Res_Log();
@@ -170,22 +155,14 @@ RSELSTR_FUNC(Bool32) RSELSTR_ExtractTextStrings(CCOM_handle hCCOM,CPAGE_page hCP
 		  return FALSE;
 	}
 
-  if(!LDPUMA_Skip(hDrawComp))
-	  DrawComps(hCCOM);
 
   EnableDebug();
   PageLayoutStrings(hCCOM,hCPAGE);
 
-  if(!LDPUMA_Skip(hTime))
-	  t=clock();
   PointedProc();
-  if(!LDPUMA_Skip(hTime))
-	  LDPUMA_ConsoleN("Точечность = %d",clock()-t);
 
-  SomeDraw();
   Close_Res_Log();
 
-  LDPUMA_Skip(hExit);
   return TRUE;
 }
 
@@ -205,12 +182,6 @@ void PageLayoutStrings(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 		nStrings = CSTR_GetMaxNumber ();
 
 		LayoutPart2 ();
-		if(!LDPUMA_Skip(hShowString))
-		{
-			LDPUMA_Console("Нажмите любую клавишу...");
-			LDPUMA_WaitUserInput(NULL,NULL);
-			LDPUMA_DeleteRects(NULL,PUMA_MODULE_RBLOCK);
-		}
 	}
 }
 
@@ -222,11 +193,6 @@ void LayoutFromCPAGE(CPAGE_page hCPAGE,CCOM_handle hCCOM)
 	Point16 pLeftTop, pRightTop, pLeftBottom, pRightBottom;
 	ROOT * pRoot = NULL;
 	uint32_t BlockNumber;
-	Bool WasVertCells=FALSE;
-	Bool WasNegaCells=FALSE;
-	Bool dpShowVertCells=!LDPUMA_Skip(ShowVertCells);
-	Bool dpShowNegaCells=!LDPUMA_Skip(ShowNegaCells);
-	Bool dphShowCells=!LDPUMA_Skip(hShowCells);
     // piter 08.07.99
 	PAGEINFO    PInfo = {0};
 
@@ -395,12 +361,8 @@ void LayoutFromCPAGE(CPAGE_page hCPAGE,CCOM_handle hCCOM)
 	}
 
 	int t;
-	if(!LDPUMA_Skip(hTime))
-		t=clock();
 	if(nObjects>0)
 		RSELSTR_PutObjects(hCPAGE,hCCOM,Hstr,nObjects);
-	if(!LDPUMA_Skip(hTime))
-		LDPUMA_ConsoleN("Время формирования необычных строк = %d",clock()-t);
 
 	DelHstrMas(Hstr);
 }
@@ -415,8 +377,6 @@ void file_string(STRING * s)
 
 	nStrings++;
 
-	if(dphShowString)
-		LDPUMA_DrawRect(NULL,&r,nIncline/2,__RGB__(0,127,0),-100,PUMA_MODULE_RBLOCK);
 
     lin_in = CSTR_NewLine(nStrings, 0, -1);
     if( lin_in == (CSTR_line)NULL )
@@ -774,38 +734,4 @@ void PointedProc()
 
 
 
-void SomeDraw()
-{
- if(!LDPUMA_Skip(hStrPointedD))
- {
-	CSTR_line str;
-	CSTR_attr lattr;
-	Rect16 r;
-	PAGEINFO info={0};
-	GetPageInfo(HCPAGE,&info);
-	nIncline=info.Incline2048;
-	Bool fl_exist=FALSE;
-
-	for(str=CSTR_FirstLine(0);str;str=CSTR_NextLine(str,0))
-	{
-	 if(CSTR_GetLineAttr(str,&lattr))
-	 {
-		 if(lattr.Flags&(CSTR_STR_END_POINTED|CSTR_STR_BEGIN_POINTED))
-		 {
-			 r.bottom=lattr.row+lattr.hei-1;
-			 r.top=lattr.row;
-			 r.left=lattr.col;
-			 r.right=lattr.col+lattr.wid-1;
-		 	 LDPUMA_DrawRect(MainWindowD,&r,nIncline/2,__RGB__(255,0,0),-100,117);
-			 fl_exist=TRUE;
-		 }
-	 }
-	}
-    if(fl_exist)
-	{
-	 LDPUMA_WaitUserInput(hStrPointedD,MainWindowD);
-	 LDPUMA_DeleteRects(MainWindowD,117);
-	}
- }
-}
 

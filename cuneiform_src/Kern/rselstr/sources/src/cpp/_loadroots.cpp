@@ -67,22 +67,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 # undef __LOAD_ROOTS_C__
 
-extern Handle hDebugCancelPicturesAndTables;
-extern Handle CutStrPrintFILE;
-extern Handle DifferenCutToHistory;
 extern Rect16 oldRoot;
-extern Handle hDebugCutStr;
-extern Handle CutCompPrintFILE;
-extern Handle hCutComp;
-extern Handle DifferenCutCompToHistory;
 
 
 FILE* f_cut_str=NULL;
-FILE* f_old_cut=NULL;
-FILE* f_temp_cut=NULL;
 FILE* f_cut_comp=NULL;
-FILE* f_old_cut_comp=NULL;
-FILE* f_temp_cut_comp=NULL;
 
 #define POSSIBLE_PICTURES CPAGE_GetInternalType("possible pictures")
 
@@ -90,63 +79,18 @@ FILE* f_temp_cut_comp=NULL;
 Bool32 Open_Res_Log( void )
 {
 
-	logFile_comp   = LDPUMA_FOpen(LOGFILENAME_COMP  ,"at");
-	resFile_comp   = LDPUMA_FOpen(RESFILENAME_COMP  ,"at");
-	logFile_pict   = LDPUMA_FOpen(LOGFILENAME_PICT  ,"at");
-	resFile_pict   = LDPUMA_FOpen(RESFILENAME_PICT  ,"at");
-	logFile_blocks = LDPUMA_FOpen(LOGFILENAME_BLOCKS,"at");
-	resFile_blocks = LDPUMA_FOpen(RESFILENAME_BLOCKS,"at");
+	logFile_comp   = NULL;
+	resFile_comp   = NULL;
+	logFile_pict   = NULL;
+	resFile_pict   = NULL;
+	logFile_blocks = NULL;
+	resFile_blocks = NULL;
 
 
  char* name;
- if(!LDPUMA_Skip(CutStrPrintFILE)&&!LDPUMA_Skip(hDebugCutStr))
- {
-  f_cut_str=fopen("cutstr.res","a");
-  if(f_cut_str==NULL)
- 	 f_cut_str=fopen("cutstr.res","w+");
-  if(f_cut_str)
-  {
-   name=LDPUMA_GetFileName (NULL);
-   fprintf(f_cut_str,"%s\n",name);
-  }
- oldRoot.top=-1;
- oldRoot.bottom=-1;
- oldRoot.left=-1;
- oldRoot.right=-1;
 
- }
 
- if(!LDPUMA_Skip(DifferenCutToHistory))
- {
-  f_old_cut=fopen("oldcutst.res","r");
-  f_temp_cut=fopen("tempcut.res","w");
-  name=LDPUMA_GetFileName (NULL);
-  if(f_temp_cut)
-       fprintf(f_temp_cut,"%s\n",name);
 
- }
-
- if(!LDPUMA_Skip(CutCompPrintFILE)&&LDPUMA_Skip(hCutComp))
- {
-  f_cut_comp=fopen("cutcomp.res","a");
-  if(f_cut_comp==NULL)
- 	 f_cut_comp=fopen("cutcomp.res","w+");
-  if(f_cut_comp)
-  {
-   name=LDPUMA_GetFileName (NULL);
-   fprintf(f_cut_comp,"%s\n",name);
-  }
- }
-
- if(!LDPUMA_Skip(DifferenCutCompToHistory))
- {
-  f_old_cut_comp=fopen("oldcutco.res","r");
-  f_temp_cut_comp=fopen("tempcutc.res","w");
-  name=LDPUMA_GetFileName (NULL);
-  if(f_temp_cut_comp)
-       fprintf(f_temp_cut_comp,"%s\n",name);
-
- }
 
 
 
@@ -158,56 +102,36 @@ Bool32 Close_Res_Log( void )
 
 	if (logFile_comp!=NULL)
 	{
-		LDPUMA_FClose(logFile_comp  );
 		logFile_comp=NULL;
 	}
 	if (resFile_comp!=NULL)
 	{
-		LDPUMA_FClose(resFile_comp  );
 		resFile_comp=NULL;
 	}
 	if (logFile_pict!=NULL)
 	{
-		LDPUMA_FClose(logFile_pict  );
 		logFile_pict=NULL;
 	}
 	if (resFile_pict!=NULL)
 	{
-		LDPUMA_FClose(resFile_pict  );
 		resFile_pict=NULL;
 	}
 	if (logFile_blocks!=NULL)
 	{
-		LDPUMA_FClose(logFile_blocks  );
 		logFile_blocks=NULL;
 	}
 	if (resFile_blocks!=NULL)
 	{
-		LDPUMA_FClose(resFile_blocks  );
 		resFile_blocks=NULL;
 	}
 
 	if(f_cut_str)
 		fclose(f_cut_str);
 
-	if(!LDPUMA_Skip(DifferenCutToHistory))
-	{
-     if(f_temp_cut)
-         fclose(f_temp_cut);
-	 if(f_old_cut)
-	     fclose(f_old_cut);
-	}
 
 	if(f_cut_comp)
 		fclose(f_cut_comp);
 
-	if(!LDPUMA_Skip(DifferenCutToHistory))
-	{
-	 if(f_temp_cut_comp)
-         fclose(f_temp_cut_comp);
-	 if(f_old_cut_comp)
-	     fclose(f_old_cut_comp);
-	}
 
 
 

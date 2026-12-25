@@ -77,7 +77,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rfrmt.h"
 #include "mymem.h"
 #include "rtffragrect.h"
-#include "dpuma.h"
 #include "aldebug.h"
 #include "rfrmt_prot.h"
 #include <cstring>
@@ -100,9 +99,6 @@ char     lpMyNameSerif[MAX_PATH];
 char     lpMyNameNonSerif[MAX_PATH];
 char     lpMyNameMono[MAX_PATH];
 
-Bool32   FlagChangeSizeKegl;
-Bool32   FlagLineTransfer;
-Bool32   FlagDebugAlign;
 
 extern   Bool32   gbBold		;
 extern   Bool32   gbItalic;
@@ -128,7 +124,6 @@ uint16_t                    Draw_Cycle;
 #endif
 ///////////////////////////////////////////////////////////////
 
-Handle hDbgWnd = NULL;
 extern Handle hDebugMy;
 extern Handle hDebugKegl;
 extern Handle hDebugFrame;
@@ -150,7 +145,6 @@ RFRMT_FUNC(Bool32)  RFRMT_Formatter(char* lpInputImageName , CED_page* PtrEdTree
 	errord ("Could not create tmpfile\n");
  }
 
- LDPUMA_Skip(hDebugProfStart);
 
  FlagMode = 0;
  ExFlagMode = FALSE;
@@ -195,10 +189,7 @@ RtfFragRect.m_Step                        = 0;
  if( !gbItalic )    FlagMode |= NOCURSIV;
  if( !gbSize )      FlagMode |= NOSIZE;
 
- if(!LDPUMA_Skip(hDebugFrame))
-	 FlagMode |= USE_FRAME;
- else
-   if( gnFormat==1 && ExFlagMode==FALSE)
+ if( gnFormat==1 && ExFlagMode==FALSE)
      FlagMode |= USE_FRAME_AND_COLUMN;
    else
      FlagMode |= USE_NONE;
@@ -207,23 +198,8 @@ RtfFragRect.m_Step                        = 0;
  strcpy( (char*)lpMyNameNonSerif	, gpSansSerifName );
  strcpy( (char*)lpMyNameMono 	   , gpCourierName   );
 
- FlagChangeSizeKegl=TRUE;
- if(!LDPUMA_Skip(hDebugKegl))
-	FlagChangeSizeKegl=FALSE;
- else
-    FlagChangeSizeKegl=TRUE;
 
- FlagLineTransfer=FALSE;
- if(!LDPUMA_Skip(hDebugLineTransfer))
-	FlagLineTransfer=TRUE;
- else
-    FlagLineTransfer=FALSE;
 
- FlagDebugAlign=FALSE;
- if(!LDPUMA_Skip(hDebugAlign))
-	FlagDebugAlign=TRUE;
- else
-    FlagDebugAlign=FALSE;
 
  if( !FullRtf(fpInternalFile, NULL, PtrEdTree) ){
    fclose(fpInternalFile);
@@ -238,45 +214,8 @@ RtfFragRect.m_Step                        = 0;
  }
 
  #ifdef alDebug
-  if(!LDPUMA_Skip(hDebugMy)){
-    int i;
-	for( i=0;i<pInputArray->size();i++)
-    {
-	    RECT rect = (*pInputArray)[i];
-	    Rect16 rect16 = {(int16_t)rect.left,(int16_t)rect.top,(int16_t)rect.right,(int16_t)rect.bottom};
-	    LDPUMA_DrawRect(hDbgWnd,&rect16, 0, RGB(0,127,0),1,(uint32_t)hDbgWnd);
-    }
-
-	LDPUMA_Console("Press any key...pInputArray");
-	LDPUMA_WaitUserInput(hDebugMy,hDbgWnd);
-	LDPUMA_DeleteRects(hDbgWnd,(uint32_t)hDbgWnd);
-
-	for( i=0;i<pTheGeomStep1->size();i++)
-    {
-		RECT rect = (*pTheGeomStep1)[i];
-		Rect16 rect16 = {(int16_t)rect.left,(int16_t)rect.top,(int16_t)rect.right,(int16_t)rect.bottom};
-		LDPUMA_DrawRect(hDbgWnd,&rect16, 0, RGB(0,127,0),1,(uint32_t)hDbgWnd);
-    }
-
- 	LDPUMA_Console("Press any key...pTheGeomStep1");
-	LDPUMA_WaitUserInput(hDebugMy,hDbgWnd);
-    LDPUMA_DeleteRects(hDbgWnd,(uint32_t)hDbgWnd);
-
-    for( i=0;i<pTheGeomStep2->size();i++)
-    {
-	    RECT rect = (*pTheGeomStep2)[i];
-	    Rect16 rect16 = {(int16_t)rect.left,(int16_t)rect.top,(int16_t)rect.right,(int16_t)rect.bottom};
-	    LDPUMA_DrawRect(hDbgWnd,&rect16, 0, RGB(0,127,0),1,(uint32_t)hDbgWnd);
-    }
-
-	LDPUMA_Console("Press any key...pTheGeomStep2");
-	LDPUMA_WaitUserInput(hDebugMy,hDbgWnd);
-    LDPUMA_DeleteRects(hDbgWnd,(uint32_t)hDbgWnd);
-
-  }
 #endif
 
-  LDPUMA_Skip(hDebugProfEnd);
   return TRUE;
 #else
   strcpy(WriteRtfImageName,lpInputImageName);
@@ -292,14 +231,10 @@ RFRMT_FUNC(Bool32)  RFRMT_SaveRtf(char* lpOutputFileName,uint32_t code)
 	errord ("Could not create tmpfile\n");
  }
 
- LDPUMA_Skip(hDebugProfStart);
 
  FlagMode = 0;
  ExFlagMode = FALSE;
  RtfWriteMode = TRUE;
- if(!LDPUMA_Skip(hDebugMy)){
-   hDbgWnd = LDPUMA_CreateWindow("Форматирование",LDPUMA_GetDIBptr(NULL));
- }
 
  strcpy( (char*)RtfFileName, lpOutputFileName );
 
@@ -332,7 +267,6 @@ RFRMT_FUNC(Bool32)  RFRMT_SaveRtf(char* lpOutputFileName,uint32_t code)
 
  SetReturnCode_rfrmt(IDS_ERR_NO);
  if(CreateInternalFileForFormatter(fpInternalFile) == FALSE){
- 	LDPUMA_Skip(hDebugProfEnd);
 	fclose(fpInternalFile);
 	return FALSE;
  }
@@ -341,10 +275,7 @@ RFRMT_FUNC(Bool32)  RFRMT_SaveRtf(char* lpOutputFileName,uint32_t code)
  if( !gbItalic )    FlagMode |= NOCURSIV;
  if( !gbSize )      FlagMode |= NOSIZE;
 
- if(!LDPUMA_Skip(hDebugFrame))
-   FlagMode |= USE_FRAME;
- else
-   if( gnFormat==1 && ExFlagMode==FALSE)
+ if( gnFormat==1 && ExFlagMode==FALSE)
       FlagMode |= USE_FRAME_AND_COLUMN;
    else
       FlagMode |= USE_NONE;
@@ -353,26 +284,10 @@ RFRMT_FUNC(Bool32)  RFRMT_SaveRtf(char* lpOutputFileName,uint32_t code)
  strcpy( (char*)lpMyNameNonSerif	, gpSansSerifName );
  strcpy( (char*)lpMyNameMono 	   , gpCourierName   );
 
- FlagChangeSizeKegl=TRUE;
- if(!LDPUMA_Skip(hDebugKegl))
-	FlagChangeSizeKegl=FALSE;
- else
-    FlagChangeSizeKegl=TRUE;
 
- FlagLineTransfer=FALSE;
- if(!LDPUMA_Skip(hDebugLineTransfer))
-	FlagLineTransfer=TRUE;
- else
-    FlagLineTransfer=FALSE;
 
- FlagDebugAlign=FALSE;
- if(!LDPUMA_Skip(hDebugAlign))
-	FlagDebugAlign=TRUE;
- else
-    FlagDebugAlign=FALSE;
 
  if(!FullRtf(fpInternalFile,lpOutputFileName,NULL) ){
-	LDPUMA_Skip(hDebugProfEnd);
 	fclose(fpInternalFile);
 	return FALSE;
  }
@@ -385,45 +300,8 @@ RFRMT_FUNC(Bool32)  RFRMT_SaveRtf(char* lpOutputFileName,uint32_t code)
  }
 
 #ifdef alDebug
- if(!LDPUMA_Skip(hDebugMy)){
-   int i;
-   for( i=0;i<pInputArray->size();i++)
-   {
-	    RECT rect = (*pInputArray)[i];
-	    Rect16 rect16 = {(int16_t)rect.left,(int16_t)rect.top,(int16_t)rect.right,(int16_t)rect.bottom};
-	    LDPUMA_DrawRect(hDbgWnd,&rect16, 0, RGB(0,127,0),1,(uint32_t)hDbgWnd);
-   }
-
-   LDPUMA_Console("Press any key...pInputArray");
-   LDPUMA_WaitUserInput(hDebugMy,hDbgWnd);
-   LDPUMA_DeleteRects(hDbgWnd,(uint32_t)hDbgWnd);
-
-   for( i=0;i<pTheGeomStep1->size();i++)
-   {
-		RECT rect = (*pTheGeomStep1)[i];
-		Rect16 rect16 = {(int16_t)rect.left,(int16_t)rect.top,(int16_t)rect.right,(int16_t)rect.bottom};
-		LDPUMA_DrawRect(hDbgWnd,&rect16, 0, RGB(0,127,0),1,(uint32_t)hDbgWnd);
-   }
-
-   LDPUMA_Console("Press any key...pTheGeomStep1");
-   LDPUMA_WaitUserInput(hDebugMy,hDbgWnd);
-   LDPUMA_DeleteRects(hDbgWnd,(uint32_t)hDbgWnd);
-
-   for( i=0;i<pTheGeomStep2->size();i++)
-   {
-		RECT rect = (*pTheGeomStep2)[i];
-	    Rect16 rect16 = {(int16_t)rect.left,(int16_t)rect.top,(int16_t)rect.right,(int16_t)rect.bottom};
-	    LDPUMA_DrawRect(hDbgWnd,&rect16, 0, RGB(0,127,0),1,(uint32_t)hDbgWnd);
-   }
-
-   LDPUMA_Console("Press any key...pTheGeomStep2");
-   LDPUMA_WaitUserInput(hDebugMy,hDbgWnd);
-   LDPUMA_DeleteRects(hDbgWnd,(uint32_t)hDbgWnd);
-
- }
 #endif
 
- LDPUMA_Skip(hDebugProfEnd);
  return TRUE;
 }
 

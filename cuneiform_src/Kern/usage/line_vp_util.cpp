@@ -147,7 +147,6 @@ Bool LoadLinesInfo_rv (CLINE_container hC, void *vB, char *pStr,Bool Hori)
 		if(!cpdata)
 		{
          #ifdef Almi
-			AM_Console ("RLTABLE : Ошибка чужой библиотеки - [CLINE]%s", "[GetLineData]");
          #endif
 			return FALSE;
 		}
@@ -176,16 +175,12 @@ Bool IsWarnAtLine (void *vLns, Bool Hori)
 		if (abs(pLns->A.y - pLns->B.y) > abs(pLns->A.x - pLns->B.x))
 		{
 		   #ifdef Almi
-			if (!AM_Skip (FT_GetKeyOfRule (RU_FT_C_ContErr)))
-				AM_Console ("Rlt-Error-Ignore : Переданная линия не является горизонтальной! Она игнорируется.");
            #endif
 			return TRUE;
 		}
 		if (pLns->A.x > pLns->B.x)
 		{
 		   #ifdef Almi
-			if (!AM_Skip (FT_GetKeyOfRule (RU_FT_C_ContWarn)))
-				AM_Console ("Rlt-Warning-Continue : Плохо описана горизонтальная линия!");
            #endif
 			return TRUE;
 		}
@@ -195,16 +190,12 @@ Bool IsWarnAtLine (void *vLns, Bool Hori)
 		if (abs(pLns->A.y - pLns->B.y) < abs(pLns->A.x - pLns->B.x))
 		{
           #ifdef Almi
-			if (!AM_Skip (FT_GetKeyOfRule (RU_FT_C_ContErr)))
-				AM_Console ("Rlt-Error-Ignore : Переданная линия не является вертикальной! Она игнорируется.");
           #endif
 			return TRUE;
 		}
 		if (pLns->A.y > pLns->B.y)
 		{
           #ifdef Almi
-			if (!AM_Skip (FT_GetKeyOfRule (RU_FT_C_ContWarn)))
-				AM_Console ("Rlt-Warning-Continue : Плохо описана вертикальная линия!");
           #endif
 			return TRUE;
 		}
@@ -220,16 +211,12 @@ Bool IsWarnAtLine (void *vLine,Bool Hori,Bool zero)
 		if (abs(pLine->Beg_Y-pLine->End_Y)>abs(pLine->Beg_X-pLine->End_X))
 		{
           #ifdef Almi
-			if (!AM_Skip (FT_GetKeyOfRule (RU_FT_C_ContErr)))
-				AM_Console ("Rlt-Error-Ignore : Переданная линия не является горизонтальной! Она игнорируется.");
           #endif
 			return TRUE;
 		}
 		if (pLine->Beg_X>pLine->End_X)
 		{
           #ifdef Almi
-			if (!AM_Skip (FT_GetKeyOfRule (RU_FT_C_ContWarn)))
-				AM_Console ("Rlt-Warning-Continue : Плохо описана горизонтальная линия!");
           #endif
 			return TRUE;
 		}
@@ -239,16 +226,12 @@ Bool IsWarnAtLine (void *vLine,Bool Hori,Bool zero)
 		if (abs(pLine->Beg_Y-pLine->End_Y)<abs(pLine->Beg_X-pLine->End_X))
 		{
           #ifdef Almi
-			if (!AM_Skip (FT_GetKeyOfRule (RU_FT_C_ContErr)))
-				AM_Console ("Rlt-Error-Ignore : Переданная линия не является вертикальной! Она игнорируется.");
           #endif
 			return TRUE;
 		}
 		if (pLine->Beg_Y>pLine->End_Y)
 		{
           #ifdef Almi
-			if (!AM_Skip (FT_GetKeyOfRule (RU_FT_C_ContWarn)))
-				AM_Console ("Rlt-Warning-Continue : Плохо описана вертикальная линия!");
           #endif
 			return TRUE;
 		}

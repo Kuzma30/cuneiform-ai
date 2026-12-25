@@ -988,8 +988,8 @@ uint16_t check_EK(uchar let,cell * c)
      pen_E += 100;
 
  switch( let ){
- case (uchar)'Š' :  return (pen_K + ( pen_E == 0 ? 100 : 0 )); break;
- case (uchar)'…' :  return pen_E; break;
+ case (uchar)'Š' :  return (pen_K + ( pen_E == 0 ? 100 : 0 )); 
+ case (uchar)'…' :  return pen_E; 
  }
 
   return 0;

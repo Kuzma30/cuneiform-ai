@@ -77,7 +77,6 @@ extern uchar langSer;
 extern c_comp wcomp;
 extern uchar multy_language ;
 extern uchar alphabet[];
-extern uchar alpha_used_mode;
 extern uchar line_tabcell;
 //////////////////////////////////////////////////////////////////////////////////////
 //
@@ -317,7 +316,5 @@ static Bool proplet_tg(uchar let)
 Bool proplet(uchar let)
 {
 Bool rc = proplet_tg(let) ;
-if( !alpha_used_mode )
-    return rc;
-return (alphabet[let] && rc);
+return rc;
 }

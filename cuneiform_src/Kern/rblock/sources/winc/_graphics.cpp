@@ -61,7 +61,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "graphics.h"
 
-#include "dpuma.h"
 #include "pumadef.h"
 
 ////////////////////////////////////////////////
@@ -69,14 +68,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 extern void EnableDebug(void);
 ////////////////////////////////////////////////
 
-void _setvideomode (int mode){};
-void _clearscreen (int mode)
-{
-	LDPUMA_DeleteRects(NULL,PUMA_MODULE_RBLOCK);
-	LDPUMA_DeleteLines(NULL,PUMA_MODULE_RBLOCK);
-	LDPUMA_DeleteStrings(NULL,PUMA_MODULE_RBLOCK);
-	//LDPUMA_UpdateView(NULL);
-};
 static uint32_t swColor = 0;
 void _setcolor (int color)
 {
@@ -127,20 +118,15 @@ void _rectangle (int t,int left,int top,int right,int bottom)
 	switch(t)
 	{
 	case _GFILLINTERIOR: // закрасить прямоугольник
-		LDPUMA_DrawRect(NULL,&rect,0,swColor,0,PUMA_MODULE_RBLOCK);
 		break;
 	case _GBORDER: // границы в 16/100 пиксела изображения
-		LDPUMA_DrawRect(NULL,&rect,0,swColor,-16,PUMA_MODULE_RBLOCK);
 		break;
 //	case _G...: // толщина линии -- адын пиксел экрана
 //		LDPUMA_DrawRect(NULL,&rect,0,swColor,1,PUMA_MODULE_RBLOCK);
 //		break;
-	default:
-		LDPUMA_DrawRect(NULL,&rect,0,swColor,-16,PUMA_MODULE_RBLOCK);
+	default: ;
 	}
 };
-void _getfillmask (char * OldMask){};
-void _setfillmask (char * OldMask){};
 static Point16 sBeg = {0,0};
 void _moveto (int x,int y)
 {
@@ -150,10 +136,8 @@ void _moveto (int x,int y)
 void _lineto (int x,int y)
 {
 	Point16 end = {(int16_t)(x),(int16_t)(y)};
-	LDPUMA_DrawLine(NULL,&sBeg,&end,0,swColor,-16,PUMA_MODULE_RBLOCK);
 	sBeg = end;
 };
-void _setlinestyle (int style){};
 
 #ifndef WIN32
 typedef struct tagBITMAPINFOHEADER{
@@ -173,7 +157,7 @@ uint32_t      biClrImportant;
 
 void _gettextsettings (struct textsettings *ts)
 {
-	LPBITMAPINFOHEADER lp = (LPBITMAPINFOHEADER)(LDPUMA_GetDIBptr(NULL));
+	LPBITMAPINFOHEADER lp = (LPBITMAPINFOHEADER)(NULL);
 	if(lp)
 	{
 		ts->height = lp->biHeight;
@@ -181,54 +165,16 @@ void _gettextsettings (struct textsettings *ts)
 	}
 };
 
-static uint32_t swAlign = 0;
-void _settextalign (int right,int top)
-{
-	swAlign = 0;
-	switch(right)
-	{
-		case _RIGHT:
-			swAlign |= TA_RIGHT;
-			break;
-		case _TOP:
-			swAlign |= TA_TOP;
-			break;
-		case _CENTER:
-			swAlign |= TA_CENTER;
-			break;
-		case _HALF:
-			swAlign |= TA_CENTER;
-			break;
-	}
-	switch(top)
-	{
-		case _RIGHT:
-			swAlign |= TA_RIGHT;
-			break;
-		case _TOP:
-			swAlign |= TA_TOP;
-			break;
-		case _CENTER:
-			swAlign |= TA_CENTER;
-			break;
-		case _HALF:
-			swAlign |= TA_CENTER;
-			break;
-	}
-};
-void _setcharsize (int n1, int n2){};
 void _grtext (int x, int y, const char * text)
 {
 	Point16 p = {(int16_t)(x),(int16_t)(y)};
-	LDPUMA_DrawString(NULL,&p,text,swAlign,swColor,120/*12*/,PUMA_MODULE_RBLOCK);
 };
-unsigned _getlinestyle (){return 0;};
  // Andrew Theer
 
 int LT_Getch (void)
 {
 	uint32_t rc;
-	rc = LDPUMA_WaitUserInput(NULL,NULL);
+	rc = 0;
 	EnableDebug();
 	return rc;
 }

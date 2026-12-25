@@ -84,7 +84,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  static int16_t ir;   //последняя вероятная граница при движении справа
  static int16_t ibc;  //граница при движении по связным компонентам
  static int16_t iemax;       //правая граница
- static char right_dust; //флаг: справа dust (воможно точка или запятая)
  static char fl_b;       //флаг: при движении слева встретился "ь"
  static uchar connect_;    //флаг режима по связным компонентам
 
@@ -106,7 +105,6 @@ static char adjust_cut(cell *LC, raster *r, struct cut_elm *cut_list,
        seg_vers **vers_list, int16_t ncut, int16_t ib, int16_t *i0, int16_t ie, int16_t d);
 static void spec_pairs();
 static int16_t right_bound(raster *r, int16_t x1, int16_t x2, int16_t y1, int16_t y2);
-static char glue_right_dust();
 static int good_path(struct cut_elm *cut_list, int16_t ncut);
 
 /*------------------------------------------------------------------
@@ -128,7 +126,7 @@ void dp_pass0(cell *CP, raster *rp, struct cut_elm *cutp,
 
   if ((ncut=n)<2)  return;
   LC=CP; r=rp; cut_list=cutp; vers_list=versp;
-  iemax=ncut-1;  right_dust=0;  fl_b=0;  connect_=1;
+  iemax=ncut-1;    fl_b=0;  connect_=1;
   ie1=iemax;  vers=&cut_list[ie1].versm;
   ie2=ir=(let(vers) || dust(vers)) ? ie1-1 : ie1;
   ib1=ib2=0;      vers=&cut_list[1].versm;
@@ -321,11 +319,6 @@ void dp_pass0(cell *CP, raster *rp, struct cut_elm *cutp,
   }
   while (!connect_);
 
-  if (right_dust)
-    if (glue_right_dust())
-    {
-      spec_pairs();  return;
-    }
 
   if (debug_on)
 #ifndef MY_DEBUG
@@ -417,13 +410,11 @@ DP:
   return;
 
 test_right_dust:
-  if (right_dust)  glue_right_dust();
   if (!good_path(cut_list,ncut))  { ib1=ib2=0; ie2=ie1=ncut-1; goto DP; }
   spec_pairs();
   return;
 
 finish:
-  if (right_dust)  glue_right_dust();
   spec_pairs();
   return;
 }
@@ -1153,12 +1144,9 @@ static void spec_pairs()
      if (dust(vers))
        {
         cuts=cut_list+cut->px;  //«Ґўл© Єа © dust' 
-        if (cuts->dh != 0 &&      //dust ®ваҐ§ ­ б«Ґў 
+        if(!(cuts->dh != 0 &&      //dust ®ваҐ§ ­ б«Ґў 
             addij(LC,r,cut_list,vers_list,ncut,cuts->px,i,0)==0 &&
-            cut->versm.vers[0].prob > cuts->versm.vers[0].prob
-           ) ;                     //ЇаЁЄ«ҐЁ«Ё
-          else
-            if (cut->dh != 0)       //dust ®ваҐ§ ­ бЇа ў 
+            cut->versm.vers[0].prob > cuts->versm.vers[0].prob)) if (cut->dh != 0)       //dust ®ваҐ§ ­ бЇа ў 
               addij(LC,r,cut_list,vers_list,ncut,i,ip,0);
        }
       else
@@ -1291,20 +1279,6 @@ static int16_t right_bound(raster *r, int16_t x1, int16_t x2, int16_t y1, int16_
 /*--------------------------------------------------------------
   glue_right_dust ЇаЁб®Ґ¤Ё­пҐв Їа ўлҐ dust'л, Ґб«Ё ­г¦­®
 --------------------------------------------------------------*/
-static char glue_right_dust()
-{
-  SVERS *vers;
-  if (let_or_bad(vers=&cut_list[iemax].versm))
-    if (vers->vers[0].prob>trs2)  return 1;
-  ie1=ie2=ncut-1;
-  addij(LC,r,cut_list,vers_list,ncut,ib2,ie1,0);
-  if (let_or_bad(vers=&cut_list[ie1].versm))
-    if (vers->vers[0].prob>trs2)  return 1;
-  addij(LC,r,cut_list,vers_list,ncut,il,ie1,0);
-  if (let_or_bad(vers=&cut_list[ie1].versm))
-    if (vers->vers[0].prob>trs2)  return 1;
-  return 0;
-}
 
 /*-------------------------------------------------------------
   good_path ў®§ўа й Ґв 1, Ґб«Ё Їгвм ў бЇЁбЄҐ ncut в®зҐЄ ­Ґ б®¤Ґа¦Ёв

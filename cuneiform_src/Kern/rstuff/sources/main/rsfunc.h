@@ -79,14 +79,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 void SetReturnCode_rstuff(uint16_t);
 void SetReturnCode_rstuff(uint32_t);
 void DebugInit (void );
-void DebugDPumaDrawRect(Handle, Point16 *, uint32_t, int32_t, uint32_t);
-void DebugDPumaShowComponents(PRSPreProcessImage, Handle, uint32_t, int32_t, uint32_t);
 
 Bool32    Binarise( void );
 Bool32    Normalise( PRSPreProcessImage );
 Bool32    VerifyN( PRSPreProcessImage );
 Bool32    DeleteLines(CPAGE_page hCPage, CLINE_container* phCLINE, const char* ImageDelLines);
-Bool32    DeleteDotLines(CLINE_container* phCLINE, const char* ImageDelLines);
 
 Bool32    KillLinesN( PRSPreProcessImage );
 Bool32    Layout( PRSPreProcessImage );

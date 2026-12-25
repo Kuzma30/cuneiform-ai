@@ -800,7 +800,6 @@ Bool32 CRRotator::DescewGray(PCTDIB cDIBIn, PCTDIB cDIBOut)
 		}
 	}
 
-	RIMAGEUnlock( hMask );
 	RIMAGEFree( hMask );
 
 	return bRet;

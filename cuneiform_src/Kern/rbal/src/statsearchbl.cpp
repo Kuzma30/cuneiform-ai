@@ -78,7 +78,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif
 
 //#include "puma.h"
-#include "dpuma.h"
 #include "statsearchbl.h"
 #include "gistogramma.h"
 

@@ -74,9 +74,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "std.h"
 #include "leo_tune.h"
 #include "leo_func.h"
-#include "snptools.h"
 
-extern Bool32 leo_Snp_In_Rect;
 extern int  LEO_error_code;
 extern int nNdxWid , nNdxHei;
 extern uchar nIsPrint;
@@ -653,7 +651,6 @@ if( leo_enable_fon_recog )
     if( ver.lnAltCnt && ver.Alt[0].Prob>200 )
         {
         leo_compress_prn(&ver);
-        leo_snapChar(&ver,"LEO PRN FON : ",0);
         leo_decode_to_ansi( &ver );
         memcpy(&object->recResults,&ver,sizeof(RecVersions));
         return TRUE;
@@ -725,7 +722,6 @@ if( ver.lnAltCnt && per.lnAltCnt && per.Alt[0].Prob>80 &&
                             break;
                         }
                     }
-                leo_snapChar(&ver,"LEO PRN EVN & PER & DIS : ",0);
                 ver = per;
                 goto XOPOIII_HET3X5;
                 }
@@ -761,7 +757,6 @@ if( alphabet['N'] )
     }
 
 
-leo_snapChar(&ver,"LEO PRN EVN : ",0);
 
 if( !(object->recData.lwStatus & REC_STATUS_V3X5) )
 	{
@@ -809,7 +804,6 @@ if( ver.lnAltCnt  )
 	    object->lwStatusMethods |= REC_STATUS_METHODS_NCU;
     }
   leo_sort_vers_prob( &ver );
-  leo_snapChar(&ver,"LEO PRN EXPERT Per+3x5+MSK : ",0);
   }
 
 if( !ver.lnAltCnt               ||
@@ -853,7 +847,6 @@ if( !ver.lnAltCnt               ||
     if( leo_add_vers(&ver,&per) )
         object->lwStatusMethods |= REC_STATUS_METHODS_NCU;
     leo_sort_vers_prob( &ver );
-	leo_snapChar(&ver,"LEO PRN CONSILIUM Per+3x5+MSK : ",0);
 	}
 
 disable_dis=FALSE;
@@ -889,7 +882,6 @@ if( ver.lnAltCnt && per.lnAltCnt && r35.lnAltCnt && msk.lnAltCnt)
             i_msk==1 && msk.Alt[0].Prob==msk.Alt[1].Prob && per.Alt[0].Prob>100)
             {
             leo_kill_3x5_unique(&ver,first);
-            leo_snapChar(&ver,"LEO PRN kill unique 3x5 Alt: ",0);
             }
         }
 if( !leo_strchr_codes_ansi((uchar*)("Ўў∆«Ё"), ver.Alt[0].Code) )
@@ -918,8 +910,6 @@ if( !leo_strchr_codes_ansi((uchar*)("Ўў∆«Ё"), ver.Alt[0].Code) )
             disable_dis=TRUE;
         }
     }
-if( disable_dis )
-    leo_snapChar(&ver,"LEO PRN disable diskrim : ",0);
 }
 disable_r35=FALSE;
 
@@ -939,8 +929,6 @@ if( per.Alt[0].Code==r35.Alt[0].Code &&
     per.Alt[0].Code==msk.Alt[0].Code &&
     ver.Alt[0].Prob<170 )
     disable_r35=TRUE;
-if( disable_r35 )
-    leo_snapChar(&ver,"LEO PRN disable rerecog 3x5 : ",0);
 
 leo_compress_prn(&ver);
 leo_reduce_typefaces(&ver);
@@ -952,7 +940,6 @@ over_bonus = leo_no_hist_leader(over,&ver);
 if( over_bonus>2 && !disable_r35 )
 {
 disable_r35=TRUE;
-leo_snapChar(&ver,"LEO PRN disable rerecog 3x5 : ",0);
 }
 
 if( over_bonus<2 && ver.lnAltCnt>1 &&
@@ -962,7 +949,6 @@ if( over_bonus<2 && ver.lnAltCnt>1 &&
     over_bonus = over[ver.Alt[1].Code];
     ver.Alt[1].Code=ver.Alt[0].Code;
     ver.Alt[0].Code=tmp;
-    leo_snapChar(&ver,"LEO PRN exclude from tables of bonus : ",0);
     }
 if( wid*3<=hei && ver.lnAltCnt>1 &&
     (   leo_strchr_codes_ansi((uchar*)("Ё«3"), ver.Alt[0].Code) && ver.Alt[1].Code==')' ||
@@ -971,16 +957,13 @@ if( wid*3<=hei && ver.lnAltCnt>1 &&
     uchar tmp=ver.Alt[1].Code;
     ver.Alt[1].Code=ver.Alt[0].Code;
     ver.Alt[0].Code=tmp;
-    leo_snapChar(&ver,"LEO PRN up braces : ",0);
     }
 if( leo_strchr_codes((uchar*)("1|iI()[]tl"), ver.Alt[0].Code) )
     {
     if( !(wid*5>=hei*2 && disable_dis &&
         (ver.lnAltCnt==1||ver.lnAltCnt>1&&ver.Alt[0].Prob>ver.Alt[1].Prob+100) ) )
         {
-        leo_snapChar(&ver,"LEO PRN BEFORE DISKRIM STICKS : ",0);
         leo_diskrim_stick(&ver);
-        leo_snapChar(&ver,"LEO PRN AFTER DISKRIM STICKS : ",0);
         }
     }
 else
@@ -989,28 +972,21 @@ else
             leo_strchr_codes_ansi((uchar*)("ћN»Ќѕ¬минпв"), ver.Alt[0].Code) );
     Bool32 ce=( ver.lnAltCnt>1 && // тут должны быть разделители
             leo_strchr_codes_ansi((uchar*)("—се"), ver.Alt[0].Code) );
-    if( (inp && (object->recData.lwStatus&REC_STATUS_BROKEN_II)) )
-        {
-        leo_snapChar(&ver,"LEO PRN Broken II disable rerecog 3x5 : ",0);
-        }
     if( !disable_r35 &&
         ver.lnAltCnt &&
         leo_strchr_codes((uchar*)("%#"), ver.Alt[0].Code) &&
         ver.Alt[0].Prob>200 )
         {
         disable_r35=TRUE;
-        leo_snapChar(&ver,"LEO PRN disable rerecog 3x5 : ",0);
         }
     if( !disable_r35 &&
         inp &&
         (object->recData.lwStatus&REC_STATUS_BROKEN_II)   )
         {
         disable_r35=TRUE;
-        leo_snapChar(&ver,"LEO PRN disable rerecog 3x5 : ",0);
         }
     if( !disable_r35 )
         {
-        leo_snapChar(&ver,"LEO PRN BEFORE RERECOG3x5 : ",0);
         if( !(object->recData.lwStatus & REC_STATUS_V3X5) )
 	        {
 	        R35Pack(&object->recData.recRaster, object->recData.v3x5,3,5);
@@ -1028,7 +1004,6 @@ else
         uchar   pr;
 
         loc = ver;
-        leo_snapChar(&ver,"LEO PRN BEFORE DISKRIMINATORs : ",0);
         DIFPenaltyChar( &object->recData.recRaster,  &loc);
         pr = loc.Alt[0].Prob;
         if( pr!=ver.Alt[0].Prob && !inp && !ce )
@@ -1038,7 +1013,6 @@ else
                 loc.Alt[1].Prob<pr )
                 pr = loc.Alt[1].Prob;
             leo_set_max_vers(&ver, pr);
-            leo_snapChar(&ver,"LEO PRN AFTER DISKRIMS : ",0);
             }
         else
             { // “ут работа с »Ќѕами - то есть насто€щие перестановки
@@ -1050,7 +1024,6 @@ else
                 !(leo_strchr_codes((uchar*)("%#"), ver.Alt[0].Code)&&ver.Alt[0].Prob>200) &&
                 !(inp && (object->recData.lwStatus&REC_STATUS_BROKEN_II)))
                     {
-                    leo_snapChar(&ver,"LEO PRN BEFORE RERECOG3x5 : ",0);
                     if( !(object->recData.lwStatus & REC_STATUS_V3X5) )
 	                    {
 	                    R35Pack(&object->recData.recRaster, object->recData.v3x5,3,5);
@@ -1062,7 +1035,6 @@ else
 
                     }
 
-            leo_snapChar(&ver,"LEO PRN AFTER DISKRIMS : ",0);
             }
         } // end non TW
 
@@ -1070,7 +1042,6 @@ else
 if( leo_enable_fon_recog )
     {
     leo_set_max_vers(&ver, ver.Alt[0].Prob>60 ? ver.Alt[0].Prob-60 : 1);
-    leo_snapChar(&ver,"LEO PRN DOWN PROBs (refuse FONT recog) : ",0);
     }
 XOPOIII_HET3X5:;
 
@@ -1094,7 +1065,6 @@ if( per.lnAltCnt && ver.lnAltCnt && leo_comp_codes(ver.Alt[1].Code,per.Alt[0].Co
                 {
                 ver.Alt[1].Code = ver.Alt[0].Code;
                 ver.Alt[0].Code = per.Alt[0].Code;
-                leo_snapChar(&ver,"LEO PRN Per-expert : ",0);
                 }
             break;
         case    2: // C1(P),C2(P),...
@@ -1102,7 +1072,6 @@ if( per.lnAltCnt && ver.lnAltCnt && leo_comp_codes(ver.Alt[1].Code,per.Alt[0].Co
                 {
                 ver.Alt[1].Code = ver.Alt[0].Code;
                 ver.Alt[0].Code = per.Alt[0].Code;
-                leo_snapChar(&ver,"LEO PRN Per-expert : ",0);
                 }
             break;
         case    3: // C1(P),C2(P),C3(P),...
@@ -1110,7 +1079,6 @@ if( per.lnAltCnt && ver.lnAltCnt && leo_comp_codes(ver.Alt[1].Code,per.Alt[0].Co
             leo_compress_prn(&ver);
             leo_reduce_typefaces(&ver);
             leo_compress( &ver );
-            leo_snapChar(&ver,"LEO PRN Per-expert : ",0);
             break;
         default:
             break;
@@ -1121,7 +1089,6 @@ if( per.lnAltCnt && ver.lnAltCnt>1 && ver.Alt[0].Prob==ver.Alt[1].Prob && ver.Al
     {
     ver.Alt[1].Code=ver.Alt[0].Code;
     ver.Alt[0].Code=per.Alt[0].Code;
-    leo_snapChar(&ver,"LEO PRN Per-expert : ",0);
     }
 if( alphabet['N'] )
     {
@@ -1130,7 +1097,6 @@ if( alphabet['N'] )
         ver.Alt[0].Prob>240 &&  ver.Alt[i_N].Prob>200 )
         {
         ver.Alt[i_N].Prob=199;
-        leo_snapChar(&ver,"LEO PRN Down \'N\'-Alt : ",0);
         }
     }
 if( per_nonrec && ver.lnAltCnt && ver.Alt[0].Prob>10 )
@@ -1210,7 +1176,6 @@ if( leo_enable_fon_recog )
     if( ver.lnAltCnt && ver.Alt[0].Prob>200 )
         {
         leo_compress_prn(&ver);
-        leo_snapChar(&ver,"LEO PRN FON : ",0);
         leo_decode_to_ansi( &ver );
         memcpy(&object->recResults,&ver,sizeof(RecVersions));
         return TRUE;
@@ -1257,7 +1222,6 @@ if( alphabet['N'] )
         {
         if( (leo_exist_code(&ver, (uchar)'N')!=-1 ) && ver.lnAltCnt==1 )
             {
-            leo_snapChar(&ver,"LEO PRN MTR EVN No : ",0);
             goto XOPOIII_HET3X5;
             }
         }
@@ -1316,7 +1280,6 @@ if( !(object->recData.lwStatus & REC_STATUS_V3X5) )
     if( leo_add_vers(&ver,&per) )
         object->lwStatusMethods |= REC_STATUS_METHODS_NCU;
     leo_sort_vers_prob( &ver );
-	leo_snapChar(&ver,"LEO PRN MTR CONSILIUM 3x5+MSK+Per : ",0);
 	}
 
 
@@ -1352,7 +1315,6 @@ if( ver.Alt[0].Prob>150 && ver.Alt[0].Method==REC_METHOD_3X5 &&
     if( i_msk==0 || i_msk==1 && msk.Alt[0].Prob==msk.Alt[1].Prob && per.Alt[0].Prob>100)
         {
         leo_kill_3x5_unique(&ver,first);
-        leo_snapChar(&ver,"LEO PRN MTR kill unique 3x5 Alt: ",0);
         }
     }
 
@@ -1375,8 +1337,6 @@ if( !leo_strchr_codes_ansi((uchar*)("Ўў∆"), ver.Alt[0].Code) )
             disable_dis=TRUE;
         }
     }
-if( disable_dis )
-    leo_snapChar(&ver,"LEO PRN MTR disable diskrim : ",0);
 }
 disable_r35=FALSE;
 
@@ -1396,8 +1356,6 @@ if( per.Alt[0].Code==r35.Alt[0].Code &&
     per.Alt[0].Code==msk.Alt[0].Code &&
     ver.Alt[0].Prob<170 )
     disable_r35=TRUE;
-if( disable_r35 )
-    leo_snapChar(&ver,"LEO PRN MTR disable rerecog 3x5 : ",0);
 
 over_bonus = leo_no_hist_leader(over,&ver);
 if( over_bonus<2 && ver.lnAltCnt>1 && over[ver.Alt[1].Code]>2 )
@@ -1410,13 +1368,11 @@ if( over_bonus<2 && ver.lnAltCnt>1 && over[ver.Alt[1].Code]>2 )
 if( over_bonus>2 && !disable_r35 )
     {
     disable_r35=TRUE;
-    leo_snapChar(&ver,"LEO PRN MTR disable rerecog 3x5 : ",0);
     }
 if( !disable_r35 &&   ver.lnAltCnt && ver.Alt[0].Prob>200 &&
     leo_strchr_codes((uchar*)("%#"), ver.Alt[0].Code) )
         {
         disable_r35=TRUE;
-        leo_snapChar(&ver,"LEO PRN MTR disable rerecog 3x5 : ",0);
         }
 if( !(object->recData.lwStatus & REC_STATUS_V3X5) )
 	        {
@@ -1427,7 +1383,6 @@ if( !(object->recData.lwStatus & REC_STATUS_V3X5) )
     { // NON STICKs
     if( !disable_r35 && !leo_strchr_codes((uchar*)("1|iI()[]tl"), ver.Alt[0].Code))
         {
-        leo_snapChar(&ver,"LEO PRN MTR BEFORE RERECOG3x5 : ",0);
 
 
         leo_expert_prob(   &ver, object->recData.v3x5, &object->recData.recRaster,
@@ -1438,7 +1393,6 @@ if( !(object->recData.lwStatus & REC_STATUS_V3X5) )
     if(  (leo_typ_of_font&(LEO_FONT_MTR)) && over_bonus<3 )
         {
         loc = ver;
-        leo_snapChar(&ver,"LEO PRN BEFORE MTR DISKRs : ",0);
         if( LEO_DIFPenaltyCharMTR(&rr, (short int*)(object->recData.v3x5), &loc) )
         if( ver.lnAltCnt>1 )
             {
@@ -1454,14 +1408,12 @@ if( ver.lnAltCnt==1 &&
     ver.Alt[0].Prob<100 &&
     !not_n)
     {
-    leo_snapChar(&ver,"LEO PRN REFUSE EVN No : ",0);
     not_n++;
     goto NOT_N;
     }
 if( leo_enable_fon_recog )
     {
     leo_set_max_vers(&ver, ver.Alt[0].Prob>60 ? ver.Alt[0].Prob-60 : 1);
-    leo_snapChar(&ver,"LEO PRN MTR DOWN PROBs (refuse FONT recog) : ",0);
     }
 XOPOIII_HET3X5:;
 
@@ -1522,7 +1474,6 @@ if( !ver.lnAltCnt && R35Pack(recRaster, CompImage,16,16) )
 	R35Binarize(&recR, CompImage,16,16);
 	EVNRecogCharPRN(&recR, &ver);
     LeoAddPVers(Cnts,&ver);
-    leo_snapChar(&ver,"EXPERT EVN PRN: ",0);
     }
 
 R35Pack(recRaster, Im3x5,3,5);
@@ -1530,13 +1481,11 @@ memset(&ver,0,sizeof(RecVersions));
 ver.lnAltMax = REC_MAX_VERS;
 R35RecogPrintCharIm3x5(Im3x5, &ver);
 LeoAddPVers(Cnts,&ver);
-leo_snapChar(&ver,"EXPERT R35 PRN: ",0);
 
 memset(&ver,0,sizeof(RecVersions));
 ver.lnAltMax = REC_MAX_VERS;
 MSKRecogChar(leo_MSK_ndx[1],recRaster, &ver);
 LeoAddPVers(Cnts,&ver);
-leo_snapChar(&ver,"EXPERT MSK PRN: ",0);
 
 //leo_snapChar(over,"EXPERT TEST COLLECTION: ",0);
 leoProbsToVer_expert(Cnts,&ver,over);
@@ -1544,7 +1493,6 @@ leo_sort_vers_prob(&ver);
 leo_compress( &ver );
 memcpy(over,&ver,sizeof(RecVersions));
 
-leo_snapChar(&ver,"EXPERT PROP HIST PRN: ",0);
 leo_decode_to_ansi(over);
 
 return TRUE;

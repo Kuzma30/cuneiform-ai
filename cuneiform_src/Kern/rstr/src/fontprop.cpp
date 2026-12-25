@@ -283,14 +283,7 @@ if( c->pos_inc==erect_no )
         if (maxni<prob[i])
             maxni=prob[i];
     }
-  if( !erection_language(language) )
-      {
-      if (maxi>PROBMIN && maxi-maxni>DPROB)
-       c->font|=c_fp_it;
-      if (maxni>PROBMIN && maxni-maxi>DPROB)
-       c->font|=c_fp_str;
-      }
-  else if( !(p2_active              &&
+  if( !(p2_active              &&
              sv_save_stick_inc>240  &&
              sv_save_stick_inc!=NO_INCLINE
              ) )
@@ -721,30 +714,27 @@ void font_str()
 		if (c->flg&c_f_let)
 		{
 
-            if( erection_language(language) )
-			{
-				if (c->font&c_fp_it)
-				{
-					ni1++;
-					if( memchr(strong_italic,c->vers[0].let,sizeof(strong_italic)) )
-                        {
-                        if( c->vers[0].prob>180 )
-						    ni1 += 2;
-                        else if( c->vers[0].prob>70 )
-                            ni1 += 1;
-                        }
-				}
+            				if (c->font&c_fp_it)
+            				{
+            					ni1++;
+            					if( memchr(strong_italic,c->vers[0].let,sizeof(strong_italic)) )
+                                    {
+                                    if( c->vers[0].prob>180 )
+            						    ni1 += 2;
+                                    else if( c->vers[0].prob>70 )
+                                        ni1 += 1;
+                                    }
+            				}
 
-				if (c->font&c_fp_str)
-				{
-					ni2++;
-					if( memchr(bad_italic,c->vers[0].let,sizeof(bad_italic)) &&
-						!is_russian_baltic_conflict(c->vers[0].let)&&// 17.07.2001 E.P.
-						!is_russian_turkish_conflict(c->vers[0].let) // 21.05.2002 E.P.
-					  )
-						ni2 -= 1;
-				}
-			}
+            				if (c->font&c_fp_str)
+            				{
+            					ni2++;
+            					if( memchr(bad_italic,c->vers[0].let,sizeof(bad_italic)) &&
+            						!is_russian_baltic_conflict(c->vers[0].let)&&// 17.07.2001 E.P.
+            						!is_russian_turkish_conflict(c->vers[0].let) // 21.05.2002 E.P.
+            					  )
+            						ni2 -= 1;
+            				}
 
 			if (c->font&c_fp_ser)
 				ns1++;

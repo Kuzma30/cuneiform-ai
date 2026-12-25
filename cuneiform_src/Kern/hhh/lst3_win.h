@@ -761,7 +761,6 @@ extern int KbAll;
 extern int CountCol,Percent1,Percent2,Percent3,NumColt;
 extern char FileParStr[MAXFILENAME];
 extern uint16_t ScanResolution;extern float MulScanRes;
-extern int Break_on;
 extern FUN_POMP pump;
 extern FUN_MESS FunMessage;
 extern int WidthPRS,MaxShtrih;
@@ -792,7 +791,6 @@ int KbAll;
 int CountCol,Percent1=5,Percent2=55,Percent3=40,NumColt;
 char FileParStr[MAXFILENAME];
 uint16_t ScanResolution;float MulScanRes;//Разрешения сканера и нормир.множитель
-int Break_on=0; // if == 1 => break process
 FUN_POMP pump; // вставляем в цикле
 FUN_MESS FunMessage; //в режиме DLL вместо SendMessage
 int WidthPRS,MaxShtrih;

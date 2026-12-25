@@ -72,7 +72,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include <time.h>
 # include "c_memory.h"
 #include "cpage.h"
-#include "dpuma.h"
 
 # include "extract.h"
 

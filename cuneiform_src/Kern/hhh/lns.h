@@ -66,7 +66,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif
 
 #ifndef __SNPDEFS_H
-   #include "snpdefs.h"
 #endif
 
    #ifdef __LNS__
@@ -137,10 +136,6 @@ typedef struct tagLnsSetupStr
    LNS_FUNC( Bool32 ) LnsWriteProfileInt( char* szKey, int nValue );
    LNS_FUNC( Bool32 ) LnsWriteProfileString( char* szKey, char* szValue );
    //////////////////////////////////////////////////////////////////////
-   LNS_FUNC( void   )      LnsRegisterSnpTree(
-                     SnpTreeNode* parent,         // parent Snp Node, may be NULL
-                     __SnpToolBox* p_snp_tools     // tools complect, may be NULL
-                              );
 
 
 

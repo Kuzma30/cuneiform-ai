@@ -86,45 +86,8 @@ int IfStr(Rect16* pN,int nN,Bool vertical)
  return 0;
 }
 
-void StrDrawRect(Handle wnd,uint32_t OperCode,uint32_t color,Rect16 *pRc,int nRc,Bool vert,Rect16 Rc)
-{
-	int i;
-	Rect16 Rect;
-	for (i=0; i<nRc; i++)
-	{
-	 if(!vert)
-	 {
-		Rect.bottom=pRc[i].bottom;
-		Rect.left=pRc[i].left;
-		Rect.right=pRc[i].right+1;
-		Rect.top=pRc[i].top-1;
-	 }
-	 else
-	 {
-		 Rect.left=pRc[i].top;
-		 Rect.right=pRc[i].bottom+1;
-		 Rect.bottom=Rc.bottom;
-		 Rect.top=Rc.top-1;
-	 }
-		LDPUMA_DrawRect (wnd, &(Rect),0, color, 1,OperCode );
-	}
-
-}
 
 
-void StrDrawRect(Handle wnd,uint32_t OperCode,uint32_t color,Rect16 Rc)
-{
-
-	Rect16 Rect;
-
-		Rect.bottom=Rc.bottom;
-		Rect.left=Rc.left;
-		Rect.right=Rc.right+1;
-		Rect.top=Rc.top-1;
-
-		LDPUMA_DrawRect (wnd, &(Rect),0, color, 1,OperCode );
-
-}
 
 
 CCOM_handle GetStrCCOM(CPAGE_page hCPage,uchar* ImageName,Rect16 Rc,Bool neg,Bool vertical)
@@ -367,42 +330,22 @@ RSELSTR_FUNC(Bool32) RSELSTR_CutStr(Rect16** ppRc,int& nRc,int& len_mas,uchar* p
    {
 	 if(proc<=cut_str)
 	 {
-	    if(IfNewStr(pmasp,top-oldoldtop,h,bytewide,w,k,rect))
-		{
-		 if(nRc==1&&!str)
-		    up=top;
-		 white=FALSE;
-		   if(str)
-		   {
-			if (nRc>=len_mas)
-			{
-		     if(!(AddLenStrMas(ppRc,len_mas,add_len_mas)) )
-				 return FALSE;
-			 pRc=(*ppRc);
-			}
-            StrMoveMasR(pRc,nRc,i);
-			pRc[i+1].top=pRc[i].top;
-			pRc[i+1].bottom=oldtop+(top-oldtop)/3;
-			pRc[i].top=pRc[i+1].bottom+1;
-		   }
-		}
-		else
-		{
-		   if(str)
-		   {
-			if (nRc>=len_mas)
-			{
-		     if(!(AddLenStrMas(ppRc,len_mas,add_len_mas)) )
-				 return FALSE;
-			 pRc=(*ppRc);
-			}
-            StrMoveMasR(pRc,nRc,i);
-			pRc[i+1].top=pRc[i].top;
-			pRc[i+1].bottom=top-1;
-		   }
-		   top+=k-1;
-		   pRc[i].top=top;
-		}
+	    		 if(nRc==1&&!str)
+	    		    up=top;
+	    		 white=FALSE;
+	    		   if(str)
+	    		   {
+	    			if (nRc>=len_mas)
+	    			{
+	    		     if(!(AddLenStrMas(ppRc,len_mas,add_len_mas)) )
+	    				 return FALSE;
+	    			 pRc=(*ppRc);
+	    			}
+	                StrMoveMasR(pRc,nRc,i);
+	    			pRc[i+1].top=pRc[i].top;
+	    			pRc[i+1].bottom=oldtop+(top-oldtop)/3;
+	    			pRc[i].top=pRc[i+1].bottom+1;
+	    		   }
 
 	 }
 
@@ -541,53 +484,6 @@ int GetStrW(uchar* pmasp,int spusk,int from,int h,int w,int& leftbyte,int& right
 
 
 
-Bool IfNewStr(uchar* pmasp,int i,int h,int bytewide,int w,int& l,int rect)
-{
-// if(LDPUMA_Skip (CutStrDel) )
-	 return TRUE;
- int count_black=0;
- double proc;
- int j;
- int W;
- uchar bytep;
- int k;
- int leftbyte;
- int rightbyte;
- int nowbyte=0;
-  for(l=i;l<h;l++)
-  {
-   nowbyte=l*bytewide;
-   count_black=0;
-   W=GetStrW(pmasp,inf_let_h,l,h,w,leftbyte,rightbyte);
-   if(w==W) rightbyte--;
-   for(j=leftbyte;j<=rightbyte;j++)
-   {
-    bytep=pmasp[nowbyte+j];
-
-       if( (bytep&128)==0 ) count_black++;
-	   if( (bytep&64)==0 ) count_black++;
-	   if( (bytep&32)==0 ) count_black++;
-	   if( (bytep&16)==0 ) count_black++;
-	   if( (bytep&8)==0 ) count_black++;
-	   if( (bytep&4)==0 ) count_black++;
-	   if( (bytep&2)==0 ) count_black++;
-	   if( (bytep&1)==0 ) count_black++;
-
-  }
-   if(w==W)
-   {
-    bytep=pmasp[nowbyte+bytewide-1];
-    for(k=128;k>=rect;k=k>>1)
-      if( (bytep&k)==0 ) count_black++;
-   }
-   proc=((double)(W-count_black))/((double)(W));
-   if(proc>=cut_white)
-	   break;
-  }
- if(l-i-1>=inf_let_h)
-	 return TRUE;
- return FALSE;
-}
 
 
 void StrMoveMas(Rect16* pRc,int& nRc,int num)

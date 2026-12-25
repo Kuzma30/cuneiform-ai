@@ -58,7 +58,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*#include <windows.h>*/
 #include <time.h>
 
-#include "dpuma.h"
 #include "rselstr.h"
 #include "cpage.h"
 #include "ctiimage.h"
@@ -103,7 +102,6 @@ extern Handle NegPrintFILE;
 extern Handle TestCHSTR;
 extern Handle PutToCHSTR;
 extern Handle PutToCPage;
-extern Handle hTime;
 extern int TOP;
 extern int BOTTOM;
 extern int LEFT;
@@ -135,8 +133,6 @@ Bool SearchNegBySize(CCOM_handle,CPAGE_page,NegList**,int&);
 void SearchNegByBlack(CPAGE_page,NegList**,int&);
 void NegRecog(CPAGE_page,NegList**,int&,int);
 void NegMoveMas(Rect16*,int&,int);
-void NegDrawRect(Handle,uint32_t,uint32_t,Rect16);
-void NegPrintInFile(FILE*,NegList*,int);
 Bool NegRotate(CPAGE_page,NegList*,int,int);
 Bool GetMasP(CPAGE_page,Rect16,uchar**);
 Bool GetMasP(Rect16*,uchar**);

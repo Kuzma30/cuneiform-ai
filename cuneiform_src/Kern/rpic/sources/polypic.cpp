@@ -58,9 +58,3 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 /****************************************************************************/
 
-Bool32 SearchPolyPictures(CCOM_handle hCCOM,CPAGE_page hCPAGE)
-{
-
-
-	return TRUE;
-}

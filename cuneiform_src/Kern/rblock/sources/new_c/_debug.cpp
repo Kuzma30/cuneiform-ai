@@ -60,29 +60,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "kernel.h"
 # include "status.h"
 
-# include "dpuma.h"
 # include "pumadef.h"
 
 //////////////////////////////////
-Handle hDebugLayout = NULL;
-Handle hShowString = NULL;
-Handle hDebugCancelPicturesAndTables = NULL;
-Handle hPageBeforeEditing = NULL;
-CPAGE_page hPageMatrix = NULL;
-Handle hInitialBreaking = NULL;
-Handle hInclineCalculating = NULL;
 //CPAGE_block hBlocksAfterFirstExtraction = NULL;
-CPAGE_block hBlocksBreaking = NULL;
-CPAGE_block hBlocksGlueing = NULL;
-Handle hFirstDustAbsorbtion = NULL;
-Handle hRemoveEmptyBlocks = NULL;
-Handle hSecondDustAbsorbtion = NULL;
-Handle hAlgoritmWork = NULL;
-Handle hNotWholeLine = NULL;
-Handle hHystogramNull = NULL;
-Handle hNotUseAntonCross = NULL;
 //Handle hUseCLine = NULL;
-Handle hSetTrivAverHeight = NULL;//George, 12.11.01 (dd.mm.yy)
 
 
 uint32_t ZagolovokBreakingCoeff = 3;
@@ -93,14 +75,8 @@ void InitDebug()
 
 //Beg of Almi Corr
 //	LDPUMA_Registry(&hDebugLayout,SNAP_ROOT_LAYOUT,NULL);
-	LDPUMA_Registry(&hDebugLayout,SNAP_LAYOUT_LAYOUT,NULL);
 //End of Almi 05.12.00; не вполне правильно, но и так сойдёт; (не прав был Лёха)
-    LDPUMA_RegVariable(hDebugLayout,"Установить уровень отладки.",&layout,"unsigned char");
-	LDPUMA_RegistryHelp(hDebugLayout,"В переменных можно установить значение уровня \
-отладки от 1 до 4",TRUE);
 
-	LDPUMA_RegVariable(hDebugLayout,"Коэффициент для выделения заголовков * 2.",
-		&ZagolovokBreakingCoeff,"unsigned int");
 	//LDPUMA_RegistryHelp(hDebugLayout,"rrrrrrrrrrrrr",TRUE);
 
 	/*
@@ -120,64 +96,28 @@ void InitDebug()
 
 
 
-	LDPUMA_Registry(&hAlgoritmWork,"Работа алгоритма",hDebugLayout);
-	LDPUMA_RegistryHelp(hAlgoritmWork,"Управление работой фрагментатора.",FALSE);
 
 
 
-	LDPUMA_Registry(&hNotWholeLine,"Отменить разрезание блока по неполной линиии.",hAlgoritmWork);
-	LDPUMA_RegistryHelp(hNotWholeLine,"Отменить разрезание блока по неполной линиии.",FALSE);
 
-	LDPUMA_Registry(&hNotUseAntonCross,"Отменить алгоритм определения вставляемого фрагмента.",hAlgoritmWork);
-	LDPUMA_RegistryHelp(hNotUseAntonCross,"Отменить предложенный Антоном алгоритм определения вставляемого фрагмента.",FALSE);
 
-	LDPUMA_Registry(&hHystogramNull,"Отменить обнуление верт. гистограм.",hAlgoritmWork);
-	LDPUMA_RegistryHelp(hHystogramNull,"Отменить обнуление минимумов в вертикальных \
- гистограммах, (например в случае текста под картинкой посреди двухколончатого фрагмента).",FALSE);
 
   //George, 12.11.01 (dd.mm.yy)
-	LDPUMA_Registry(&hSetTrivAverHeight,"Тривиальное вычисление nAverageHeight",hAlgoritmWork);
-	LDPUMA_RegistryHelp(hSetTrivAverHeight,"Заменить вычисление среднего в поле nAverageHeight " \
-                                         "на тривиальную (обычную) формулу вычисления среднего",FALSE);
 
 
-	LDPUMA_Registry(&hPageBeforeEditing,"Страница перед началом",hDebugLayout);
-	LDPUMA_RegistryHelp(hPageBeforeEditing,"Показывает компоненты на странице \
-перед началом работы",FALSE);
 
-	LDPUMA_Registry(&hPageMatrix,"Построение PageMatrix",hDebugLayout);
-	LDPUMA_RegistryHelp(hPageMatrix,"Показывает процесс построения PageMatrix \
-(матрицы страницы)",FALSE);
 
-	LDPUMA_Registry(&hInitialBreaking,"Начальное разбиение",hDebugLayout);
-	LDPUMA_RegistryHelp(hInitialBreaking,"Показывает начальное разбиение страницы \
-на блоки в результате использования PageMatrix'a",FALSE);
 
-	LDPUMA_Registry(&hInclineCalculating,"Вычисление угла наклона",hDebugLayout);
-	LDPUMA_RegistryHelp(hInclineCalculating,"Показывает процесс вычисления угла \
-наклона страницы",FALSE);
 
 	/*
 	LDPUMA_Registry(&hBlocksAfterFirstExtraction,"Блоки после первого выделения",hShowAlgoritm);
 	LDPUMA_RegistryHelp(hBlocksAfterFirstExtraction,"Пропустить работу",FALSE);
 	*/
 
-	LDPUMA_Registry(&hBlocksBreaking,"Разбиение",hDebugLayout);
-	LDPUMA_RegistryHelp(hBlocksBreaking,"Показывает процесс разбиения блоков",FALSE);
 
-	LDPUMA_Registry(&hBlocksGlueing,"Склейка",hDebugLayout);
-	LDPUMA_RegistryHelp(hBlocksGlueing,"Показывает результат склейки блоков",FALSE);
 
-	LDPUMA_Registry(&hFirstDustAbsorbtion,"Первый этап добавления дустов",hDebugLayout);
-	LDPUMA_RegistryHelp(hFirstDustAbsorbtion,"Показывает блоки после первого этапа \
-добавления дустов",FALSE);
 
-	LDPUMA_Registry(&hRemoveEmptyBlocks,"Удаление пустых блоков",hDebugLayout);
-	LDPUMA_RegistryHelp(hRemoveEmptyBlocks,"Показывает процесс удаления пустых блоков",FALSE);
 
-	LDPUMA_Registry(&hSecondDustAbsorbtion,"Второй этап добавления дустов",hDebugLayout);
-	LDPUMA_RegistryHelp(hSecondDustAbsorbtion,"Показывает блоки после второго этапа \
-удаления дустов",FALSE);
 /*
 	LDPUMA_Registry(&hDebugStrings,SNAP_ROOT_STRINGS,NULL);
     LDPUMA_RegVariable(hDebugStrings,"Установить уровень отладки.",&layout,"unsigned char");
@@ -194,65 +134,7 @@ void InitDebug()
 //	LDPUMA_Registry(&hUseCLine,"Работа с контейнером линий",NULL);
 
 
-#define REGVAR(a)	LDPUMA_RegVariable(hDebugLayout,#a,&a,"short int")
 
-# ifdef LT_DEBUG
-    LDPUMA_RegVariable(hDebugLayout,"LT_DebugGraphicsLevel",&LT_DebugGraphicsLevel,"int");
-
-	REGVAR(bDebugTimeFlag);
-	REGVAR(bDebugOptionCalibratePictureRemovingCriteria);
-	REGVAR(bDebugOptionCalibrateDD_RemovingCriteria);
-	REGVAR(bDebugOptionCalibrateLinearRemovingCriteria);
-# endif
-	REGVAR(bOptionForceOneColumn);
-	REGVAR(bOptionBusinessCardsLayout);
-	REGVAR(bOptionPointSizeAnalysis);
-	REGVAR(bOptionSmartBreaking);
-	REGVAR(bOptionInitialBreakingByPageMatrix);
-	REGVAR(bOptionBlocksRemovingByPageMatrix);
-	REGVAR(bOptionBlocksRemovingByDustDistribution);
-	REGVAR(bOptionSpecialHorizontalCutting);
-	REGVAR(bOptionWhiteStripsBreaking);
-# ifdef SE_DEBUG
-    REGVAR(SE_DebugGraphicsLevel);
-# endif
-# ifdef MA_DEBUG
-    REGVAR(MA_DebugLevel);
-# endif
-
-#undef REGVAR
-
-}
-/////////////////////////////////////////
-void DoneDebug()
-{
-#define UNREGVAR(a)	LDPUMA_UnregVariable(&a)
-
-# ifdef LT_DEBUG
-    LDPUMA_UnregVariable(&LT_DebugGraphicsLevel);
-
-	UNREGVAR(bDebugTimeFlag);
-	UNREGVAR(bDebugOptionCalibratePictureRemovingCriteria);
-	UNREGVAR(bDebugOptionCalibrateDD_RemovingCriteria);
-	UNREGVAR(bDebugOptionCalibrateLinearRemovingCriteria);
-# endif
-	UNREGVAR(bOptionForceOneColumn);
-	UNREGVAR(bOptionBusinessCardsLayout);
-	UNREGVAR(bOptionPointSizeAnalysis);
-	UNREGVAR(bOptionSmartBreaking);
-	UNREGVAR(bOptionInitialBreakingByPageMatrix);
-	UNREGVAR(bOptionBlocksRemovingByPageMatrix);
-	UNREGVAR(bOptionBlocksRemovingByDustDistribution);
-	UNREGVAR(bOptionSpecialHorizontalCutting);
-	UNREGVAR(bOptionWhiteStripsBreaking);
-# ifdef SE_DEBUG
-    UNREGVAR(SE_DebugGraphicsLevel);
-# endif
-# ifdef MA_DEBUG
-    UNREGVAR(MA_DebugLevel);
-# endif
-
-#undef UNREGVAR
 }
 ////////////////////////////////////////
 void EnableDebug()

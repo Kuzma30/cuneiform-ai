@@ -69,7 +69,6 @@ extern uchar lpool[];
 extern uint16_t lpool_lth;
 extern uchar work_raster[];
 extern version * start_rec, * rec_ptr;
-extern uchar records_change;
 extern uint16_t comp_max_h, comp_max_w, comp_min_h, comp_min_w; // defined in extrcomp.c
 
 static void boxes_to_line();

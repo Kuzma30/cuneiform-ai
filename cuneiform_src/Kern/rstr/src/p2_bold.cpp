@@ -456,7 +456,6 @@ static int p2_SetBoldWord(CSTR_rast first,CSTR_rast last,
 {
   CSTR_rast fRast;
   CSTR_rast_attr  attr;
-  int       numLet=0;
   int       nLet;
   RecVersions     rv;
   WORDThick   tmpThick={0};

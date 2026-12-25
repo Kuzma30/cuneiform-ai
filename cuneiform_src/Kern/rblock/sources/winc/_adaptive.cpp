@@ -66,7 +66,6 @@
 #define CREATE_STATUS
 #include "status.h"
 
-#include "dpuma.h"
 #include "newfunc.h"
 
 extern int16_t nIncline;
@@ -107,7 +106,6 @@ void progress_finish(void) {
 #undef free
 
 void Tiger_ReportError(uint16_t status, puchar message) {
-	LDPUMA_Console("Tiger_ReportError (%u,%s )", status, message);
 }
 ;
 ;

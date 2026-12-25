@@ -68,7 +68,6 @@ extern uint16_t lpool_lth;
 extern uint16_t DIF_typ_thin_stick(uchar *lin,int16_t dy,int16_t dx);
 //------------------ Common working fields
 extern c_comp wcomp;
-extern uchar records_change;
 extern int16_t evfulln;
 extern version *start_rec, *rec_ptr;
 static version records[128];
@@ -179,7 +178,6 @@ void recog_one()
  //// Reset	/////
  wcomp.cs = 0;
  wcomp.nvers = 0;
- records_change = 0;
  wcomp.reasno = 0;
  wcomp.large = 0;
 // wcomp.scale = 0;

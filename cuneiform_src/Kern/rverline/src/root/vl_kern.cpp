@@ -119,7 +119,7 @@ RVERLINE_FUNC(Bool32) RVERLINE_MarkLines (CCOM_handle hCComp, CPAGE_page hCPage)
 	Handle myMainWindow;
 	Handle myKeyWarn;
 	char Str[256];
-	char *file_name;
+	const char *file_name;
 	Rect16 *pRc;
 	int nRC, LimComp, rot;
 	int *pWhatDo;
@@ -133,16 +133,9 @@ RVERLINE_FUNC(Bool32) RVERLINE_MarkLines (CCOM_handle hCComp, CPAGE_page hCPage)
 	Regime = MainRegime;
 	AbleShortVert = Regime&RVL_FutuTablCorr;
 	/*  открыть файлы отписи результатов  */
-	if (!AM_Skip (AM_GetKeyOfRule (RU_VL_D_WrResLine)))
-		rot = AM_OpenRes_rv_fte (RU_VL_D_WrResLine, "C:\\Temp\\res_vl_");
-	file_name = AM_GetFileName (NULL);
+	file_name = "";
 	sprintf (Str, "  <2 Н Страница = %s\n", file_name);
-	if (!AM_Skip (AM_GetKeyOfRule (RU_VL_D_WrResLine)))
-		rot = AM_WriteRes_rv_fte (RU_VL_D_WrResLine, Str);
     GetPageInfo(hCPage, &info);
-	if (!AM_Skip (AM_GetKeyOfRule (RU_VL_D_Info)))
-		AM_ConsolN ("Res_X = %d  Res_Y = %d  W_page = %d  H_page = %d\n"
-				, info.DPIX, info.DPIY, info.Width, info.Height);
 	err8 = (uchar)ER_ROUGH_NORMAL;
 	Code = (uint16_t)(err8<<8);
 	err8 = (uchar)ER_DETAIL_EMPTY_FUNC;
@@ -161,12 +154,6 @@ RVERLINE_FUNC(Bool32) RVERLINE_MarkLines (CCOM_handle hCComp, CPAGE_page hCPage)
 			break;
 		case RV_EMPTY :
 			myKeyWarn = AM_GetKeyOfRule (RU_VL_C_ContWarn);
-			if (!AM_Skip (myKeyWarn))
-				AM_ConsolN ("Rlt-WarningExternal-Abort : \
-				\n Функция верификации линий реально не исполнялась. \
-				\n Причина - отсутствие линий. \n%s", Str);
-			if (!AM_Skip (AM_GetKeyOfRule (RU_VL_D_WrResLine)))
-				rot = AM_WriteRes_rv_fte (RU_VL_D_WrResLine, "  <2 К Страница\n");
 			return TRUE;
 		case RV_DOUBT :
 			err8 = (uchar)ER_ROUGH_CALL_REFUSED;
@@ -175,19 +162,9 @@ RVERLINE_FUNC(Bool32) RVERLINE_MarkLines (CCOM_handle hCComp, CPAGE_page hCPage)
 			Code |= (uint16_t)err8;
 			SetReturnCode_rverline (Code);
 			myKeyWarn  = AM_GetKeyOfRule (RU_VL_C_ContWarn);
-			if (!AM_Skip (myKeyWarn))
-				AM_ConsolN ("Rlt-WarningCommon-Abort : \
-				\n Функция верификации линий реально не исполнялась. \
-				\n Вероятны неверное выделение линий либо неверный вызов \
-				   данной функции.\
-				\n%s", Str);
-			if (!AM_Skip (AM_GetKeyOfRule (RU_VL_D_WrResLine)))
-				rot = AM_WriteRes_rv_fte (RU_VL_D_WrResLine, "  <2 К Страница\n");
 			return TRUE;
 		case RV_FALSE :
 		default :
-			if (!AM_Skip (AM_GetKeyOfRule (RU_VL_D_WrResLine)))
-				rot = AM_WriteRes_rv_fte (RU_VL_D_WrResLine, "  <2 К Страница\n");
 			return FALSE;
 	}
 	/*  Считываю компоненты  */
@@ -197,44 +174,29 @@ RVERLINE_FUNC(Bool32) RVERLINE_MarkLines (CCOM_handle hCComp, CPAGE_page hCPage)
 	ret = MyGetComp (hCComp, pRc, &nRC, LimComp, 2);
 	if (!ret)
 	{
-		if (!AM_Skip (AM_GetKeyOfRule (RU_VL_C_ContWarn)))
-			AM_ConsolN ("Rlt-Restart : Нет, попробуем продолжить! \
-				\n Ужесточен отбор коробок компонент для верификации линий!");
 		ret = MyGetComp (hCComp, pRc, &nRC, LimComp, 3);
 	}
 	if (!ret)
 	{
-		if (!AM_Skip (AM_GetKeyOfRule (RU_VL_D_WrResLine)))
-			rot = AM_WriteRes_rv_fte (RU_VL_D_WrResLine, "  <2 К Страница\n");
 		return TRUE;
 	}
 	// Получение дескриптора моего окна
-	myMainWindow = AM_GetWindowHandle (PUMA_IMAGE_TURN);
+	myMainWindow = NULL;
 	if (myMainWindow==NULL)
-		myMainWindow = AM_CreateWindow (NULL, NULL);
+		myMainWindow = NULL;
 	/*  Отрисовка входных данных  */
 	RLTDraw_O_VerifLines ((void *)(&lti), RU_VL_I_PrimLines, RU_Unknown, myMainWindow);
 	RLTDraw_I_PrimBoxes (pRc, NULL, nRC, myMainWindow, RU_VL_I_PrimBoxes);
 	/*  Содержательная часть  */
-	if (!AM_Skip (AM_GetKeyOfRule (RU_VL_D_WrResLine)))
-		rot = AM_WriteRes_rv_fte (RU_VL_D_WrResLine, "  <3 Н Линии\n");
 	New_MarkVerifiedLines ((void *)(&lti), hCPage, pRc, pWhatDo, nRC, &nZher, iZher, MaxZherTotal, AbleShortVert);
 	ret = MyFormZhertvy (hCComp, Zhertvy, iZher, nZher, 2);
 	if (!ret)
 	{
-		if (!AM_Skip (AM_GetKeyOfRule (RU_VL_D_WrResLine)))
-			rot = AM_WriteRes_rv_fte (RU_VL_D_WrResLine, "  <3 К Линии\n");
-		if (!AM_Skip (AM_GetKeyOfRule (RU_VL_D_WrResLine)))
-			rot = AM_WriteRes_rv_fte (RU_VL_D_WrResLine, "  <2 К Страница\n");
 		return FALSE;
 	}
 	ret = MySetZher (Zhertvy, nZher, hCPage);
 	if (!ret)
 	{
-		if (!AM_Skip (AM_GetKeyOfRule (RU_VL_D_WrResLine)))
-			rot = AM_WriteRes_rv_fte (RU_VL_D_WrResLine, "  <3 К Линии\n");
-		if (!AM_Skip (AM_GetKeyOfRule (RU_VL_D_WrResLine)))
-			rot = AM_WriteRes_rv_fte (RU_VL_D_WrResLine, "  <2 К Страница\n");
 		return FALSE;
 	}
 	/*  Проверка
@@ -254,18 +216,8 @@ RVERLINE_FUNC(Bool32) RVERLINE_MarkLines (CCOM_handle hCComp, CPAGE_page hCPage)
 //	    ret = MyReSetLines ((void *)(&lti), MaxLines, hCPage, HoriType, VertType);
 	if (!ret)
 	{
-		if (!AM_Skip (AM_GetKeyOfRule (RU_VL_D_WrResLine)))
-			rot = AM_WriteRes_rv_fte (RU_VL_D_WrResLine, "  <3 К Линии\n");
-		if (!AM_Skip (AM_GetKeyOfRule (RU_VL_D_WrResLine)))
-			rot = AM_WriteRes_rv_fte (RU_VL_D_WrResLine, "  <2 К Страница\n");
 		return FALSE;
 	}
-	if (!AM_Skip (AM_GetKeyOfRule (RU_VL_D_WrResLine)))
-		rot = AM_WriteRes_rv_fte (RU_VL_D_WrResLine, "  <3 К Линии\n");
-	if (!AM_Skip (AM_GetKeyOfRule (RU_VL_D_WrResLine)))
-		rot = AM_WriteRes_rv_fte (RU_VL_D_WrResLine, "  <2 К Страница\n");
-	if (!AM_Skip (AM_GetKeyOfRule (RU_VL_D_WrResLine)))
-		rot = AM_SaveRes_rv_fte  (RU_VL_D_WrResLine, "C:\\Temp\\res_vl_");
 	return TRUE;
 }
 /*----------------------------------------------------------------------------*/

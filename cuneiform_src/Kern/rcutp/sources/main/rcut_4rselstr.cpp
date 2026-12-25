@@ -61,7 +61,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //#include "cpage.h"
 //#include "ctiimage.h"
 #include "ccom.h"
-#include "dpuma.h"
 /*********************************************************************************************/
 static int count_cut_let;
 //static PAGEINFO info = {0};
@@ -281,7 +280,6 @@ int IfNeedCut(CCOM_comp* comp, Bool* type_let)
 	 bound=ExBound(comp,bound);
  }
 
-LDPUMA_ConsoleN("bound=%d", bound);
 
  return bound;
 }
@@ -615,12 +613,7 @@ Bool IfHightLetters(CCOM_comp* comp,Bool Up,int real_left,int real_right)
 	  {
 		if((co->upper+co->h>Root_Up+2)&&((co->upper+co->h+co->upper-1)/2<Root_Up))
 		{
-			if(left<co->left)
-			{
-			    ;
-			}
-            else
-			{
+			if(!(left<co->left)) {
 				if(left-(co->left+co->w)<double_width)
 					return TRUE;
 			}

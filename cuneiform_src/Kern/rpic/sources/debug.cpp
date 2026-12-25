@@ -60,123 +60,29 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //# include "kernel.h"
 //# include "status.h"
 
-# include "dpuma.h"
 # include "debug.h"
 //# include "pumadef.h"
 
 //////////////////////////////////
-Handle hDebugPictures = NULL;
-Handle hRectanglePictures = NULL;
-Handle hPolyPictures = NULL;
-Handle hShowFirstAttempt = NULL;
-Handle hShowAllGreat = NULL;
-Handle hShowAllCancelledGreat = NULL;
-Handle hShowCheckLetters = NULL;
-Handle hShowBigLetters = NULL;
-Handle hShowPossiblePics = NULL;
 //Handle hDebugStrings = NULL;
 //////////////////////////////////
 void InitDebug()
 {
 	//layout = 0;
 
-	LDPUMA_Registry(&hDebugPictures,"Выделение картинок...",NULL);
     //LDPUMA_RegVariable(hDebugLayout,"Установить уровень отладки.",&layout,"unsigned char");
-	LDPUMA_RegistryHelp(hDebugPictures,"Модуль выделения картинок",FALSE);
-
-    LDPUMA_Registry(&hShowPossiblePics,"Показать неуверенные картинки 1",hDebugPictures);
-	LDPUMA_RegistryHelp(hShowPossiblePics,"Показывает неуверенные картинки, выделенные \
-после первого прохода.",FALSE);
-
-	LDPUMA_Registry(&hShowBigLetters,"Показать буквицы",hDebugPictures);
-	LDPUMA_RegistryHelp(hShowBigLetters,"Показывает буквицы.",FALSE);
 
 
-	LDPUMA_Registry(&hRectanglePictures,"Отменить поиск прямоугольных картинок",hDebugPictures);
-	LDPUMA_RegistryHelp(hRectanglePictures,"Отменить поиск прямоугольных картинок \
-(непрямоугольные ищутся отдельно).",FALSE);
 
-	LDPUMA_Registry(&hPolyPictures,"Отменить поиск непрямоугольных картинок",hDebugPictures);
-	LDPUMA_RegistryHelp(hPolyPictures,"Отменить поиск непрямоугольных картинок. \
-(прямоугольные ищутся отдельно).",FALSE);
 
-	LDPUMA_Registry(&hShowAllGreat,"Показать все бльшие компоненты 1",hDebugPictures);
-	LDPUMA_RegistryHelp(hShowAllGreat,"Показывает все бльшие компоненты, \
-из которых на первом проходе будут собираться картинки.",FALSE);
 
-	LDPUMA_Registry(&hShowAllCancelledGreat,"Показать все забракованные бльшие компоненты 1",hDebugPictures);
-	LDPUMA_RegistryHelp(hShowAllCancelledGreat,"Показывает все забракованные бльшие компоненты, \
-из которых на первом проходе будут собираться картинки.",FALSE);
 
-	LDPUMA_Registry(&hShowCheckLetters,"Показать проверку на заголовки 1",hDebugPictures);
-	LDPUMA_RegistryHelp(hShowCheckLetters,"Показывает процесс проверки на заголовки",FALSE);
 
-	LDPUMA_Registry(&hShowFirstAttempt,"Показать картинки 1",hDebugPictures);
-	LDPUMA_RegistryHelp(hShowFirstAttempt,"Показывает картинки, выделенные \
-после первого прохода.",FALSE);
+
+
 
 	/*
-#define REGVAR(a)	LDPUMA_RegVariable(hDebugLayout,#a,&a,"short int")
-
-# ifdef LT_DEBUG
-    LDPUMA_RegVariable(hDebugLayout,"LT_DebugGraphicsLevel",&LT_DebugGraphicsLevel,"int");
-
-	REGVAR(bDebugTimeFlag);
-	REGVAR(bDebugOptionCalibratePictureRemovingCriteria);
-	REGVAR(bDebugOptionCalibrateDD_RemovingCriteria);
-	REGVAR(bDebugOptionCalibrateLinearRemovingCriteria);
-# endif
-	REGVAR(bOptionForceOneColumn);
-	REGVAR(bOptionBusinessCardsLayout);
-	REGVAR(bOptionPointSizeAnalysis);
-	REGVAR(bOptionSmartBreaking);
-	REGVAR(bOptionInitialBreakingByPageMatrix);
-	REGVAR(bOptionBlocksRemovingByPageMatrix);
-	REGVAR(bOptionBlocksRemovingByDustDistribution);
-	REGVAR(bOptionSpecialHorizontalCutting);
-	REGVAR(bOptionWhiteStripsBreaking);
-# ifdef SE_DEBUG
-    REGVAR(SE_DebugGraphicsLevel);
-# endif
-# ifdef MA_DEBUG
-    REGVAR(MA_DebugLevel);
-# endif
-
-#undef REGVAR
   */
 
-}
-/////////////////////////////////////////
-void DoneDebug()
-{
-	/*
-#define UNREGVAR(a)	LDPUMA_UnregVariable(&a)
-
-# ifdef LT_DEBUG
-    LDPUMA_UnregVariable(&LT_DebugGraphicsLevel);
-
-	UNREGVAR(bDebugTimeFlag);
-	UNREGVAR(bDebugOptionCalibratePictureRemovingCriteria);
-	UNREGVAR(bDebugOptionCalibrateDD_RemovingCriteria);
-	UNREGVAR(bDebugOptionCalibrateLinearRemovingCriteria);
-# endif
-	UNREGVAR(bOptionForceOneColumn);
-	UNREGVAR(bOptionBusinessCardsLayout);
-	UNREGVAR(bOptionPointSizeAnalysis);
-	UNREGVAR(bOptionSmartBreaking);
-	UNREGVAR(bOptionInitialBreakingByPageMatrix);
-	UNREGVAR(bOptionBlocksRemovingByPageMatrix);
-	UNREGVAR(bOptionBlocksRemovingByDustDistribution);
-	UNREGVAR(bOptionSpecialHorizontalCutting);
-	UNREGVAR(bOptionWhiteStripsBreaking);
-# ifdef SE_DEBUG
-    UNREGVAR(SE_DebugGraphicsLevel);
-# endif
-# ifdef MA_DEBUG
-    UNREGVAR(MA_DebugLevel);
-# endif
-
-#undef UNREGVAR
-  */
 }
 ////////////////////////////////////////

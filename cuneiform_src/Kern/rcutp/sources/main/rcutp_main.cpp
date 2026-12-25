@@ -63,8 +63,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rcutp_prot.h"
 #define __RCUTP_EXTERN__
 
-#include "dpuma.h"
-#include "dsnap.h"
 
 #include "compat_defs.h"
 
@@ -75,17 +73,11 @@ uchar      language;
 HINSTANCE  ghInst = NULL;
 uint16_t     gwHeightRC = 0;
 uint16_t     gwLowRC = 0;
-Handle     hDebugRoot, hDebugMy,hDebugCutP;
 
 ///////////////////////////////////////////////////////////////
 RCUTP_FUNC(Bool32) RCUTP_Init(uint16_t wHeightCode,Handle hStorage)
 {
-	LDPUMA_Init(0,NULL);
-	LDPUMA_Registry(&hDebugRoot,SNAP_ROOT_CONVERTERS,NULL);
-	LDPUMA_Registry(&hDebugMy,"Отладка точек разрезания",hDebugRoot);
 
-	LDPUMA_Registry(&hDebugCutP,"Просмотр точек разрезания",hDebugMy);
-	LDPUMA_RegistryHelp(hDebugCutP,"Эта опция предназначена для вывода точек разрезания",FALSE);
 
 	gwHeightRC = wHeightCode;
 
@@ -96,7 +88,6 @@ RCUTP_FUNC(Bool32) RCUTP_Init(uint16_t wHeightCode,Handle hStorage)
 //
 RCUTP_FUNC(Bool32) RCUTP_Done()
 {
-	LDPUMA_Done();
 	return TRUE;
 }
 

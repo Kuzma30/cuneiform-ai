@@ -66,7 +66,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "wind32.h"
 
 #ifdef WIN32
-	#include "snptools.h"
 #endif
 
 

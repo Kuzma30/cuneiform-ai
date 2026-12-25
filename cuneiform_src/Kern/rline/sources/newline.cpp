@@ -70,7 +70,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rshelllinescom.h"
 #include "rline.h"
 
-#include "dpuma.h"
 #include "cline.h"
 #include "ccom.h"
 #include "pumadef.h"
@@ -189,7 +188,6 @@ void DeleteBadDotLine(CLINE_container hCLINE,CCOM_handle hCCOM,CPAGE_page hCPAGE
 void SetLineDegree(DLine* line);
 //void DeletePLines(CPageLines* PLines);
 Bool MyGetLines(/*CLINE_container linecontainer,CPAGE_page hCPage,*/CLINE_container hCLINE, int32_t* CountLines);
-void PrintLines(CLINE_container hContainer, const char* FileName);
 Bool32 GlueLines(CLINE_container hContainer, CCOM_handle hCCOM);
 Bool32 FindExtLines(CLINE_line* hLinesMass, int32_t CountLines, CLINE_container hExtContainer, Bool32 IsHor, CCOM_comp *pCompMass, int32_t CountMass, CLINE_container hContainer);
 void MergeLines(CLINE_line hLine, CLINE_line hLineExt, CLINE_container hContainer);
@@ -208,7 +206,6 @@ RLINE_FUNC(Bool32) RLINE_LinesPass1(CPAGE_page hCPage,CCOM_handle hCCOM,CLINE_co
 {
 //int32_t* a = new int32_t;
 
- LDPUMA_Skip(Prep2);
 
  if((!hCPage)||(!hCCOM))
 	 return FALSE;
@@ -229,9 +226,9 @@ RLINE_FUNC(Bool32) RLINE_LinesPass1(CPAGE_page hCPage,CCOM_handle hCCOM,CLINE_co
  if(!GetPageInfo(hCPage,&info)) return FALSE;
 
  MainWindowD=NULL;
- MainWindowD=LDPUMA_GetWindowHandle ("Изображение после разворота");
+ MainWindowD=NULL;
  if(!MainWindowD)
-    MainWindowD=LDPUMA_GetWindowHandle ("Main");
+    MainWindowD=NULL;
 
 
  int time=clock();
@@ -250,7 +247,6 @@ RLINE_FUNC(Bool32) RLINE_LinesPass1(CPAGE_page hCPage,CCOM_handle hCCOM,CLINE_co
 
  time=clock();
 
- LDPUMA_Skip(MainWork2);
 
 // int32_t CountLines = CLINE_GetLineCount(/*linecontainer*/hCLINE);
 
@@ -397,93 +393,6 @@ RLINE_FUNC(Bool32) RLINE_LinesPass1(CPAGE_page hCPage,CCOM_handle hCCOM,CLINE_co
 //        LDPUMA_Console("in \n");
         FindDotLines(hCCOM, hCPage, /*linecontainer*/hCLINE);
     }
-    else
-    {
-/*
-        CLine* myDotLine;
-//        CEvent* myDotLineEvent;
-//        CInterval* myDotLineEventInterval;
-        CLINE_line hmyDotLine = CLINE_GetFirstLine(hCLINE);
-        while (hmyDotLine)
-        {
-            CPDLine myDotLineData = CLINE_GetLineData(hmyDotLine);
-            if (!(myDotLineData->Flags&LI_Pointed))
-            {
-                hmyDotLine = CLINE_GetNextLine(hmyDotLine);
-                continue;
-            }
-            myDotLine = new CLine;
-            myDotLine->Flags  = myDotLineData->Flags;
-            myDotLine->Tail = myDotLineData->Tail;
-            myDotLine->BeginPoint.x = myDotLineData->Line.Beg_X;
-            myDotLine->BeginPoint.y = myDotLineData->Line.Beg_Y;
-            myDotLine->EndPoint.x = myDotLineData->Line.End_X;
-            myDotLine->EndPoint.y = myDotLineData->Line.End_Y;
-            myDotLine->ProcessingType = myDotLineData->ProcessingType;
-            myDotLine->Width = myDotLineData->Line.Wid10/10;
-            myDotLine->LineEventsLength = myDotLineData->LineEventsLength;
-            myDotLine->Degree = myDotLineData->Degree;
-            myDotLine->RelationshipIndex = myDotLineData->RelationshipIndex;
-            myDotLine->FlagCalculatedWidth = myDotLineData->FlagCalculatedWidth;
-            myDotLine->FlagExtensible = myDotLineData->FlagExtensible;
-            myDotLine->FlagDot = myDotLineData->FlagDot;
-            myDotLine->FlagBad = myDotLineData->FlagBad;
-            myDotLine->Line = myDotLineData->Line;
-            myDotLine->Status = myDotLineData->Status;
-            myDotLine->Type = myDotLineData->Type;
-            myDotLine->Dir = myDotLineData->Dir;
-            myDotLine->Qual = myDotLineData->Qual;
-            myDotLine->Dens = myDotLineData->Dens;
-
-            myDotLine->Specline = new NR_PoinLine;
-            NR_PoinLine*  pSpecline = (NR_PoinLine*)myDotLine->Specline;
-            pSpecline->Lef_0 = myDotLineData->Specline.point_line.data.Lef_0;
-            pSpecline->Top_0 = myDotLineData->Specline.point_line.data.Top_0;
-            pSpecline->Size = myDotLineData->Specline.point_line.data.Size;
-            pSpecline->Step1000 = myDotLineData->Specline.point_line.data.Step1000;
-            pSpecline->nRc = myDotLineData->Specline.point_line.data.nRc;
-
-            myDotLine->poly.count = myDotLineData->poly.count;
-            for(int cv=0; cv<CLINE_MaxVerticsNumber; cv++)
-            {
-                myDotLine->poly.Vertex[cv].x = myDotLineData->poly.Vertex[cv].x;
-                myDotLine->poly.Vertex[cv].y = myDotLineData->poly.Vertex[cv].y;
-            }
-
-//-------------------------------------------------------------------------------
-            CLINE_event hmyDotLineEvent = CLINE_GetFirstEvent(hmyDotLine);
-            myDotLine->m_arEvents.SetSize(0, myDotLineData->Specline.point_line.data.nRc);
-            while (hmyDotLineEvent)
-            {
-                CPDEvent myDotLineEventData = CLINE_GetEventData(hmyDotLineEvent);
-                myDotLineEvent = myDotLine->GetNewEvent();
-                myDotLineEvent->Hori = myDotLineEventData->Hori;
-                myDotLineEvent->Increase = myDotLineEventData->Increase;
-                myDotLineEvent->Lev_0 = myDotLineEventData->Lev_0;
-                myDotLineEvent->Width = myDotLineEventData->Width;
-                myDotLineEvent->EventLength = myDotLineEventData->EventLength;
-
-                CLINE_interval hmyDotLineEventInterval = CLINE_GetFirstEventInv(hmyDotLineEvent);
-                myDotLineEvent->m_arIntervals.SetSize(0, myDotLineEventData->Width);
-                while(hmyDotLineEventInterval)
-                {
-                    CPDInterval myDotLineEventIntervalData = CLINE_GetEventInvData(hmyDotLineEventInterval);
-                    myDotLineEventInterval = myDotLineEvent->GetNewInterval();
-                    myDotLineEventInterval->Pos = myDotLineEventIntervalData->Pos;
-                    myDotLineEventInterval->Lent = myDotLineEventIntervalData->Lent;
-
-                    hmyDotLineEventInterval = CLINE_GetNextEventInv(hmyDotLineEventInterval);
-                }
-
-                hmyDotLineEvent = CLINE_GetNextEvent(hmyDotLineEvent);
-            }
-//---------------------------------------------------------------------------------------------------
-
-            PLines.m_arLines.Add(myDotLine);
-            hmyDotLine = CLINE_GetNextLine(hmyDotLine);
-        }
-*/
-    }
 /*****************  Добавляем короткие линии  II проход ******************************/
     currentline = CLINE_GetFirstLine(/*linecontainer*/hCLINE);
     i = 0;
@@ -602,7 +511,6 @@ RLINE_FUNC(Bool32) RLINE_LinesPass1(CPAGE_page hCPage,CCOM_handle hCCOM,CLINE_co
   DCutPoint cut_point_obj;
   CLINE_cutpoint hCutPoint;
 
-  if (!LDPUMA_Skip(hDebugShortLinesPrint)) debug_flags |= 1;
 
   for(currentline = CLINE_GetFirstLine(/*linecontainer*/hCLINE); currentline; currentline = CLINE_GetNextLine(currentline))
   {
@@ -620,14 +528,6 @@ RLINE_FUNC(Bool32) RLINE_LinesPass1(CPAGE_page hCPage,CCOM_handle hCCOM,CLINE_co
 		  {
 			  if(clinedata->Line.End_X-clinedata->Line.Beg_X<MinHorLenForTrue)
 			  {
-				if (RSL_VerifyShortLine(clinedata, hCCOM, &info, lang, debug_flags, cross_point))
-				{
-					pCLine->FlagBad = TRUE;
-					pCLine->Flags = LI_IsFalse;
-					pCLine->Status = ST_Bad;
-				}
-				else
-				{
 				  pCLine->Flags&=My_False;
 				  pCLine->Status = ST_Basil_Short;
 
@@ -642,7 +542,6 @@ RLINE_FUNC(Bool32) RLINE_LinesPass1(CPAGE_page hCPage,CCOM_handle hCCOM,CLINE_co
 						if (hCutPoint) CLINE_SetCutPointData(hCutPoint, &cut_point_obj);
 					}
 					else break;//cross points array is filled consequently
-				}
 			  }
 		  }
 		  else
@@ -655,14 +554,6 @@ RLINE_FUNC(Bool32) RLINE_LinesPass1(CPAGE_page hCPage,CCOM_handle hCCOM,CLINE_co
 
 			  if(abs(clinedata->Line.Beg_Y-clinedata->Line.End_Y)<MinVerLenForTrue)
 			  {
-				if (RSL_VerifyShortLine(clinedata, hCCOM, &info, lang, debug_flags, cross_point))
-				{
-					pCLine->FlagBad = TRUE;
-					pCLine->Flags = LI_IsFalse;
-					pCLine->Status = ST_Bad;
-				}
-				else
-				{
 				  pCLine->Flags&=My_False;
 				  pCLine->Status = ST_Basil_Short;
 
@@ -677,7 +568,6 @@ RLINE_FUNC(Bool32) RLINE_LinesPass1(CPAGE_page hCPage,CCOM_handle hCCOM,CLINE_co
 						if (hCutPoint) CLINE_SetCutPointData(hCutPoint, &cut_point_obj);
 					}
 					else break;
-				}
 			  }
 		  }
 
@@ -687,17 +577,11 @@ RLINE_FUNC(Bool32) RLINE_LinesPass1(CPAGE_page hCPage,CCOM_handle hCCOM,CLINE_co
   }
 
 //delete short tails of vertical lines
-  if (LDPUMA_Skip(hSkipDelSmallLines))
-  {
-	  for (int32_t it = 0; it < CountShortLines; it++)
-		  CLINE_DelLine(/*linecontainer*/hCLINE, linesmass[it]);
-  }
+    for (int32_t it = 0; it < CountShortLines; it++)
+  	  CLINE_DelLine(/*linecontainer*/hCLINE, linesmass[it]);
 
-  if (!LDPUMA_Skip(hRLINE_CorrectDrawLines)) DrowAllLines(/*linecontainer*/hCLINE, hRLINE_CorrectDrawLines);
-  if (!LDPUMA_Skip(hRLINE_CorrectDrawFrags)) DrawFragsForAllLines(hCLINE, hRLINE_CorrectDrawFrags);
 // LDPUMA_ConsoleN("Функционирование %d",clock()-time);
  time=clock();
- LDPUMA_Skip(PutContainer2);
 
 /*------------------------------------------------------------------------------*/
 // Кладём новые линии
@@ -718,7 +602,6 @@ RLINE_FUNC(Bool32) RLINE_LinesPass1(CPAGE_page hCPage,CCOM_handle hCCOM,CLINE_co
      DeleteBadDotLine(hCLINE,hCCOM,hCPage);
 
 // LDPUMA_ConsoleN("Складка в контейнер %d",clock()-time);
- LDPUMA_Skip(Epilog2);
 
 // DelLineMas(pLti->Hor.Lns);
 // DelLineMas(pLti->Ver.Lns);
@@ -726,10 +609,7 @@ RLINE_FUNC(Bool32) RLINE_LinesPass1(CPAGE_page hCPage,CCOM_handle hCCOM,CLINE_co
  delete[] linesmass;
 // CLINE_DeleteContainer(linecontainer);
 
- LDPUMA_Skip(Exit2);
 
- if (!LDPUMA_Skip(hWriteLineInFile))
-	 PrintLines(hCLINE, "lines.res");
 
  return TRUE;
 }
@@ -773,29 +653,15 @@ CLINE_line FindLine(CLINE_container hContainer, CLINE_line processedline,Bool ve
 	     pCLine->Dir=LD_Horiz;
 */
 
-	 Bool32 IfNeedFrag = LDPUMA_Skip(hRLINE_CorrectDebugFrag) || !CLINE_GetEventCount(processedline);
+	 Bool32 IfNeedFrag = TRUE || !CLINE_GetEventCount(processedline);
 
-	 if(FindLineFrag (processedline, TRUE, TRUE, hContainer, IfNeedFrag)==FALSE)
-     {
-//      CLINE_DelLine(hContainer, processedline);
-      delete pCLine;
-//      delete pCLineCopy;
-	  return NULL;
-     }
-     else memcpy(pCLine, CLINE_GetLineData(processedline), sizeof(DLine));
+	 memcpy(pCLine, CLINE_GetLineData(processedline), sizeof(DLine));
 
 /*
      if(pCLine->FlagDot)
          pPLines->FlagDot = TRUE;
 */
-	 if(FindLineAttr (processedline, pCLine, FALSE)==FALSE)
-     {
-//      CLINE_DelLine(hContainer, processedline);
-      delete pCLine;
-//      delete pCLineCopy;
-	  return NULL;
-     }
-     else CLINE_SetLineData(processedline, pCLine);
+	 CLINE_SetLineData(processedline, pCLine);
 
      if(pCLine->FlagBad == TRUE)
 	 {
@@ -806,40 +672,9 @@ CLINE_line FindLine(CLINE_container hContainer, CLINE_line processedline,Bool ve
 	 }
      else
      {//take'em away!
-       Bool32 IsSeparationPoints = CheckSeparationPoints(processedline);
-       if(IsSeparationPoints && pCLine->Tail==0)
-       {/*
-        for(int i=0; i<=CountSeparationPoints; i++)
-        {
-             pCLineNextPart = new CLine;
-
-     	     pCLineNextPart->Line.Wid10 = 10 * pLns->Thickness;
-             pCLineNextPart->Type = NR_DT_Unknown;
-             pCLineNextPart->Dir  = LD_Unknown;
-             pCLineNextPart->Dens = (pLns->Quality*100)/255;
-             pCLineNextPart->Flags=pLns->Flags;
-             pCLineNextPart->PathNumber = SecondPath;  */
-
-             if(GetNextPartOfLine(hContainer, processedline/*, pCLineCopy pPLines,pCLine, pCLineNextPart, i*/))
-			 {
-//             CLINE_DelLine(hContainer, processedline);
-        //}
-				delete pCLine;
-//             delete pCLineCopy;
-				return NULL;
-			 }
-			 else
-			 {
-				 delete pCLine;
-				 return processedline;
-			 }
-       }
-       else
-	   {
-           delete pCLine;
-//           delete pCLineCopy;
-		   return processedline;
-	   }
+                  delete pCLine;
+       //           delete pCLineCopy;
+       		   return processedline;
      }
 
 }
@@ -1196,8 +1031,6 @@ void DeleteBadDotLine(CLINE_container hCLINE,CCOM_handle hCCOM,CPAGE_page hCPAGE
 
  int count_comp=0;
  const int My_False=~((int)LI_IsTrue);
- const Bool fl_show=!LDPUMA_Skip(hDotKilledD);
- Bool WasKilled=FALSE;
  Point16 start;
  Point16 end;
  count_comp=CCOM_GetContainerVolume(hCCOM);
@@ -1259,15 +1092,6 @@ void DeleteBadDotLine(CLINE_container hCLINE,CCOM_handle hCCOM,CPAGE_page hCPAGE
 						data.Flags&=My_False;
 						CLINE_SetLineData(hline,&data);
 						fl_break=TRUE;
-						if(fl_show)
-						{
-							WasKilled=TRUE;
-							start.x=(int16_t)left;
-							end.x=(int16_t)right;
-							start.y=(int16_t)cpdata->Line.Beg_Y;
-							end.y=(int16_t)cpdata->Line.End_Y;
-							LDPUMA_DrawLine(MainWindowD,&start,&end,0,RGB(255,0,0),(int16_t)(-10*cpdata->Line.Wid10),117);
-						}
 					  }
 					}
 				}
@@ -1279,11 +1103,6 @@ void DeleteBadDotLine(CLINE_container hCLINE,CCOM_handle hCCOM,CPAGE_page hCPAGE
 	 }
  }
 
- if(fl_show&&WasKilled)
- {
-	 LDPUMA_WaitUserInput(hDotKilledD,MainWindowD);
-	 LDPUMA_DeleteLines(MainWindowD,117);
- }
 
 }
 /************************************************************************************************/
@@ -1390,71 +1209,6 @@ void DeleteBadDotLine(CLINE_container hCLINE,CCOM_handle hCCOM,CPAGE_page hCPAGE
 */
 
 /***********************************************************************************************/
-void PrintLines(CLINE_container hContainer, const char* FileName)
-{
-	std::ofstream outfile;
-	outfile.open(FileName, std::ios::out|std::ios::binary|std::ios::app);
-	if (outfile.fail()) return;
-
-    char* buff = LDPUMA_GetFileName(NULL);
-    char szFileName[MAX_PATH];
-	memset(szFileName, 0, MAX_PATH);
-    strcpy(szFileName, buff);
-    outfile.write(szFileName, MAX_PATH);
-	int count = CLINE_GetLineCount(hContainer);
-	outfile.write((char*)&count, sizeof(int));
-
-	for (CLINE_line hLine = CLINE_GetFirstLine(hContainer); hLine; hLine = CLINE_GetNextLine(hLine))
-	{
-		CPDLine pLine = CLINE_GetLineData(hLine);
-
-		if (pLine->Flags & LI_Pointed) continue;
-
-		outfile.write((char*)pLine, sizeof(DLine));
-		count = CLINE_GetEventCount(hLine);
-		outfile.write((char*)&count, sizeof(int));
-
-		for (CLINE_event hEvent = CLINE_GetFirstEvent(hLine); hEvent; hEvent = CLINE_GetNextEvent(hEvent))
-		{
-			CPDEvent pEvent = CLINE_GetEventData(hEvent);
-			outfile.write((char*)pEvent, sizeof(DEvent));
-			count = CLINE_GetEventInvCount(hEvent);
-			outfile.write((char*)&count, sizeof(int));
-
-			for (CLINE_interval hInv = CLINE_GetFirstEventInv(hEvent); hInv; hInv = CLINE_GetNextEventInv(hInv))
-			{
-				CPDInterval pInv = CLINE_GetEventInvData(hInv);
-				outfile.write((char*)pInv, sizeof(DInterval));
-			}
-		}
-
-		count = CLINE_GetCutPointCount(hLine);
-		outfile.write((char*)&count, sizeof(int));
-
-		for (CLINE_cutpoint hCutPoint = CLINE_GetFirstCutPoint(hLine); hCutPoint; hCutPoint = CLINE_GetNextCutPoint(hCutPoint))
-		{
-			CPDCutPoint pCutPoint = CLINE_GetCutPointData(hCutPoint);
-			outfile.write((char*)pCutPoint, sizeof(DCutPoint));
-			count = CLINE_GetCutPointInvCount(hCutPoint);
-			outfile.write((char*)&count, sizeof(int));
-
-			for (CLINE_interval hInv = CLINE_GetFirstCutPointInv(hCutPoint); hInv; hInv = CLINE_GetNextCutPointInv(hInv))
-			{
-				CPDInterval pInv = CLINE_GetCutPointInvData(hInv);
-				outfile.write((char*)pInv, sizeof(DInterval));
-			}
-		}
-
-		count = CLINE_GetCompCount(hLine);
-		outfile.write((char*)&count, sizeof(int));
-
-		for (CLINE_comp hComp = CLINE_GetFirstComp(hLine); hComp; hComp = CLINE_GetNextComp(hComp))
-		{
-			CPDComponent pComp = CLINE_GetCompData(hComp);
-			outfile.write((char*)pComp, sizeof(DComponent));
-		}
-	}
-}
 
 /**********************************************************************************************/
 static int CompareByY( const void *elem1, const void *elem2 )
@@ -1507,7 +1261,6 @@ static int CompareCompByUpper( const void *elem1, const void *elem2 )
 /***********************************************************************************************/
 RLINE_FUNC(Bool32) RLINE_LinesPass2(CCOM_handle hCCOM,CLINE_container* phCLINE, CPAGE_page hCPAGE)
 {
-	if (!LDPUMA_Skip(hLinesPass2)) return TRUE;
 
 	if (!hCPAGE)
 		return FALSE;
@@ -1543,8 +1296,6 @@ RLINE_FUNC(Bool32) RLINE_LinesPass2(CCOM_handle hCCOM,CLINE_container* phCLINE, 
 
 		if (ret)
 		{
-			if (!LDPUMA_Skip(hShowCPLines))
-				DrowAllLines(hCLINE, hShowCPLines);
 
 			ret = findLostLines(hCLINE, &info);
 		}
@@ -1553,10 +1304,7 @@ RLINE_FUNC(Bool32) RLINE_LinesPass2(CCOM_handle hCCOM,CLINE_container* phCLINE, 
 
 	} while (ret && (nOldLines1 != nLines || nOldLines2 != nLines || nOldLines3 != nLines) && i < max_loop);
 
-	if (ret && !LDPUMA_Skip(hWriteLineInFile2)) PrintLines(hCLINE, "lines2.res");
 
-	if (!LDPUMA_Skip(hRLINE_Pass2DrawLines)) DrowAllLines(hCLINE, hRLINE_Pass2DrawLines);
-	if (!LDPUMA_Skip(hRLINE_Pass2DrawFrags)) DrawFragsForAllLines(hCLINE, hRLINE_Pass2DrawFrags);
 
 	return ret;
 }
@@ -1564,7 +1312,6 @@ RLINE_FUNC(Bool32) RLINE_LinesPass2(CCOM_handle hCCOM,CLINE_container* phCLINE, 
 /***********************************************************************************************/
 Bool32 CorrectDoubleLines(CLINE_container hContainer)
 {
-	if (!LDPUMA_Skip(hLinesPass2DebugSkipDouble)) return TRUE;
 
 	CLINE_line hLine1, hLine2;
 	CPDLine cpLine1, cpLine2;
@@ -1662,10 +1409,9 @@ Bool32 CorrectDoubleLines(CLINE_container hContainer)
 			if (min_level > lDown || max_level < lUp) continue;
 
 			//вот и вторая линия из связки нашлась (а возможно, их больше)
-			if (RSL_CorrectDoubleLines(hLine1, hLine2)) break;
+			break;
 		}
 
-		if (!hLine2) RSL_SplitLine(hLine1, hContainer);
 	}
 
 	return TRUE;
@@ -1674,7 +1420,6 @@ Bool32 CorrectDoubleLines(CLINE_container hContainer)
 /***********************************************************************************************/
 Bool32 GlueLines(CLINE_container hContainer, CCOM_handle hCCOM)
 {
-	if (!LDPUMA_Skip(hLinesPass2DebugSkipGlue)) return TRUE;
 
 //	int32_t CountHor, CountVert;
 	int32_t CountLines;
@@ -1682,7 +1427,6 @@ Bool32 GlueLines(CLINE_container hContainer, CCOM_handle hCCOM)
 //	CLINE_line *hHorLines, *hVertLines;
 	CLINE_line *hLinesMass = NULL;
 	CLINE_container hExtContainer = CLINE_CreateContainer(FALSE);
-	Bool32 NeedNextLoop = FALSE;
 	CCOM_comp* pCompMass = NULL;
 	int32_t CountComps, max_line_width = 0;
 
@@ -1701,7 +1445,7 @@ Bool32 GlueLines(CLINE_container hContainer, CCOM_handle hCCOM)
 				if (pLine->Dir == LD_Horiz)
 				{
 					CountLines++;
-					if (!NeedNextLoop && max_line_width < pLine->Line.Wid10)
+					if (max_line_width < pLine->Line.Wid10)
 						max_line_width = pLine->Line.Wid10;
 				}
 			}
@@ -1709,11 +1453,8 @@ Bool32 GlueLines(CLINE_container hContainer, CCOM_handle hCCOM)
 
 		if (!CountLines) break;
 
-		if (!NeedNextLoop)
-		{
-			CountComps = getLineComps(&pCompMass, 0, max_line_width/10 + 2, hCCOM);
-			if (CountComps) qsort(pCompMass, CountComps, sizeof(CCOM_comp), CompareCompByLeft);
-		}
+		CountComps = getLineComps(&pCompMass, 0, max_line_width/10 + 2, hCCOM);
+		if (CountComps) qsort(pCompMass, CountComps, sizeof(CCOM_comp), CompareCompByLeft);
 
 		hLinesMass = new CLINE_line[CountLines];
 
@@ -1741,15 +1482,8 @@ Bool32 GlueLines(CLINE_container hContainer, CCOM_handle hCCOM)
 			return FALSE;
 		}
 
-		NeedNextLoop = SetExtLines(hExtContainer, hContainer, hLinesMass, CountLines);
 
-		if (NeedNextLoop)
-		{
-			delete[] hLinesMass;
-			hLinesMass = NULL;
-			CLINE_CleanContainer(hExtContainer);
-		}
-	} while(NeedNextLoop);
+	} while(FALSE);
 
 	if (hLinesMass)
 	{
@@ -1758,7 +1492,6 @@ Bool32 GlueLines(CLINE_container hContainer, CCOM_handle hCCOM)
 		hLinesMass = NULL;
 	}
 
-	NeedNextLoop = FALSE;
 	max_line_width = 0;
 	if (pCompMass)
 	{
@@ -1780,7 +1513,7 @@ Bool32 GlueLines(CLINE_container hContainer, CCOM_handle hCCOM)
 				if (pLine->Dir != LD_Horiz)
 				{
 					CountLines++;
-					if (!NeedNextLoop && max_line_width < pLine->Line.Wid10)
+					if (max_line_width < pLine->Line.Wid10)
 						max_line_width = pLine->Line.Wid10;
 				}
 			}
@@ -1788,11 +1521,8 @@ Bool32 GlueLines(CLINE_container hContainer, CCOM_handle hCCOM)
 
 		if (!CountLines) break;
 
-		if (!NeedNextLoop)
-		{
-			CountComps = getLineComps(&pCompMass, max_line_width/10 + 2, 0, hCCOM);
-			if (CountComps) qsort(pCompMass, CountComps, sizeof(CCOM_comp), CompareCompByUpper);
-		}
+		CountComps = getLineComps(&pCompMass, max_line_width/10 + 2, 0, hCCOM);
+		if (CountComps) qsort(pCompMass, CountComps, sizeof(CCOM_comp), CompareCompByUpper);
 
 		hLinesMass = new CLINE_line[CountLines];
 
@@ -1820,15 +1550,8 @@ Bool32 GlueLines(CLINE_container hContainer, CCOM_handle hCCOM)
 			return FALSE;
 		}
 
-		NeedNextLoop = SetExtLines(hExtContainer, hContainer, hLinesMass, CountLines);
 
-		if (NeedNextLoop)
-		{
-			delete[] hLinesMass;
-			hLinesMass = NULL;
-			CLINE_CleanContainer(hExtContainer);
-		}
-	} while(NeedNextLoop);
+	} while(FALSE);
 /*
 	for (CLINE_line hLine = CLINE_GetFirstLine(hContainer); hLine; hLine = CLINE_GetNextLine(hLine))
 	{
@@ -1987,11 +1710,6 @@ Bool32 FindExtLines(CLINE_line* hLinesMass, int32_t CountLines, CLINE_container 
 			if (spread <= 3 || spread <= min_interval && LineLen >= small_line ||
 				spread <= first_interval && LineLen >= long_line)
 			{
-				if (!LDPUMA_Skip(hPrint1Cr))
-				{
-					LDPUMA_ConsoleN("(%d,%d)(%d,%d) присоединяется к (%d,%d)(%d,%d) согласно", pLine->Line.Beg_X, pLine->Line.Beg_Y, pLine->Line.End_X, pLine->Line.End_Y, pLineExt->Line.Beg_X, pLineExt->Line.Beg_Y, pLineExt->Line.End_X, pLineExt->Line.End_Y);
-					LDPUMA_ConsoleN("1 критерий(dpi = %d): расст. - %d, длина - %d", dpi, spread, LineLen);
-				}
 
 				break;
 			}
@@ -2007,11 +1725,6 @@ Bool32 FindExtLines(CLINE_line* hLinesMass, int32_t CountLines, CLINE_container 
 
 				if (CheckAllLines(&CurrLine, &pLineExt->rect, IsHor, page_info.Incline2048, hLinesMass, CountLines, min_interval, long_line))
 				{
-					if (!LDPUMA_Skip(hPrint2Cr))
-					{
-						LDPUMA_ConsoleN("(%d,%d)(%d,%d) присоединяется к (%d,%d)(%d,%d) согласно", pLine->Line.Beg_X, pLine->Line.Beg_Y, pLine->Line.End_X, pLine->Line.End_Y, pLineExt->Line.Beg_X, pLineExt->Line.Beg_Y, pLineExt->Line.End_X, pLineExt->Line.End_Y);
-						LDPUMA_ConsoleN("2 критерий(dpi = %d): расст. - %d, длина - %d, гр. проверка полож.", dpi, spread, LineLen);
-					}
 
 					break;
 				}
@@ -2030,7 +1743,7 @@ Bool32 FindExtLines(CLINE_line* hLinesMass, int32_t CountLines, CLINE_container 
 
 				if (!IfMerge)
 				{
-						CountBlackR = CountBlackRaster(pLine, pLineExt, IsHor, hRastDelta, hDrawCrRast);
+						CountBlackR = 0;
 						IfMerge = spread - CountBlackR <= min_interval && LineLen >= small_line;
 				}
 /*				if (!IfMerge && spread - CountBlack + 10 <= first_interval && LineLen >= long_line ||
@@ -2040,11 +1753,6 @@ Bool32 FindExtLines(CLINE_line* hLinesMass, int32_t CountLines, CLINE_container 
 */
 				if (IfMerge)
 				{
-					if (!LDPUMA_Skip(hPrint3Cr))
-					{
-						LDPUMA_ConsoleN("(%d,%d)(%d,%d) присоединяется к (%d,%d)(%d,%d) согласно", pLine->Line.Beg_X, pLine->Line.Beg_Y, pLine->Line.End_X, pLine->Line.End_Y, pLineExt->Line.Beg_X, pLineExt->Line.Beg_Y, pLineExt->Line.End_X, pLineExt->Line.End_Y);
-						LDPUMA_ConsoleN("3 критерий(dpi = %d): расст. - %d, длина - %d, почерн.(по комп.) - %d, почерн.(по раст.) - %d", dpi, spread, LineLen, CountBlack, CountBlackR);
-					}
 
 					break;
 				}
@@ -2067,11 +1775,6 @@ Bool32 FindExtLines(CLINE_line* hLinesMass, int32_t CountLines, CLINE_container 
 
 					if (5*CountBlack >= spread/* || spread - CountBlack <= second_interval*/)
 					{
-						if (!LDPUMA_Skip(hPrint4Cr))
-						{
-							LDPUMA_ConsoleN("(%d,%d)(%d,%d) присоединяется к (%d,%d)(%d,%d) согласно", pLine->Line.Beg_X, pLine->Line.Beg_Y, pLine->Line.End_X, pLine->Line.End_Y, pLineExt->Line.Beg_X, pLineExt->Line.Beg_Y, pLineExt->Line.End_X, pLineExt->Line.End_Y);
-							LDPUMA_ConsoleN("4 критерий(dpi = %d): расст. - %d, длина - %d, почерн. - %d. гр. проверка полож.", dpi, spread, LineLen, CountBlack);
-						}
 
 						break;
 					}
@@ -2203,9 +1906,7 @@ void MergeLines(CLINE_line hLine, CLINE_line hLineExt, CLINE_container hContaine
 		memcpy(&pLineCopy, &pLine, sizeof(DLine));
 		InitLine(&pLine);
 		CLINE_SetLineData(hLine, &pLine);
-		if (!FindLineFrag(hLine, FALSE, TRUE+1, NULL))
-			CLINE_SetLineData(hLine, &pLineCopy);
-		else if (!CLINE_GetEventCount(hLine))
+		if (!CLINE_GetEventCount(hLine))
 			CLINE_SetLineData(hLine, &pLineCopy);
 		else
 		{
@@ -2220,24 +1921,21 @@ void MergeLines(CLINE_line hLine, CLINE_line hLineExt, CLINE_container hContaine
 		CLINE_line hLostLine = CLINE_AddNewLine(hContainer);
 
 		CLINE_SetLineData(hLostLine, &pLostLine);
-		if (FindLineFrag(hLostLine, FALSE, TRUE+1, NULL))
+		if (CLINE_GetEventCount(hLostLine))
 		{
-			if (CLINE_GetEventCount(hLostLine))
+			for(CLINE_event hEvent = CLINE_GetFirstEvent(hLostLine); hEvent; hEvent = CLINE_GetNextEvent(hEvent))
 			{
-				for(CLINE_event hEvent = CLINE_GetFirstEvent(hLostLine); hEvent; hEvent = CLINE_GetNextEvent(hEvent))
-				{
-					CLINE_event hNewEvent = CLINE_AddNewEvent(hLine);
-					DEvent pNewEvent;
-					memcpy(&pNewEvent, CLINE_GetEventData(hEvent), sizeof(DEvent));
-					CLINE_SetEventData(hNewEvent, &pNewEvent);
+				CLINE_event hNewEvent = CLINE_AddNewEvent(hLine);
+				DEvent pNewEvent;
+				memcpy(&pNewEvent, CLINE_GetEventData(hEvent), sizeof(DEvent));
+				CLINE_SetEventData(hNewEvent, &pNewEvent);
 
-					for (CLINE_interval hInv = CLINE_GetFirstEventInv(hEvent); hInv; hInv = CLINE_GetNextEventInv(hInv))
-					{
-						CLINE_interval hNewInv = CLINE_AddNewEventInv(hNewEvent);
-						DInterval pNewInv;
-						memcpy(&pNewInv, CLINE_GetEventInvData(hInv), sizeof(DInterval));
-						CLINE_SetEventInvData(hNewInv, &pNewInv);
-					}
+				for (CLINE_interval hInv = CLINE_GetFirstEventInv(hEvent); hInv; hInv = CLINE_GetNextEventInv(hInv))
+				{
+					CLINE_interval hNewInv = CLINE_AddNewEventInv(hNewEvent);
+					DInterval pNewInv;
+					memcpy(&pNewInv, CLINE_GetEventInvData(hInv), sizeof(DInterval));
+					CLINE_SetEventInvData(hNewInv, &pNewInv);
 				}
 			}
 		}

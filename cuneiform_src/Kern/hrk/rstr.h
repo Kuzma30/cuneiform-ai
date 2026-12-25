@@ -73,7 +73,6 @@
 #endif
 
 #ifndef __SNPDEFS_H
-#include "snpdefs.h"
 #endif
 
 #include "rstrdefs.h"
@@ -117,10 +116,6 @@ RSTR_FUNC(Bool32) RSTRInit(void);
 
 RSTR_FUNC(Bool32) RSTRNewPage( int32_t resolutiony, CPAGE_page myPage );
 
-RSTR_FUNC(void) RSTRRegisterSnpTree(
-		SnpTreeNode* parent, // parent Snp Node, may be NULL
-		__SnpToolBox* p_snp_tools // tools complect, may be NULL
-);
 
 RSTR_FUNC(void) RSTRDone(void);
 

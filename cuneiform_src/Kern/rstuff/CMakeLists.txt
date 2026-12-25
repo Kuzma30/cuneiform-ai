@@ -1,7 +1,6 @@
 include_directories(BEFORE sources/main)
 
 add_library(rstuff ${LIBTYPE}
-${SNP_SRC}
 sources/main/aboutlines.aboutlin.cpp
 sources/main/aboutlines.buffer.cpp
 sources/main/binarise.cpp

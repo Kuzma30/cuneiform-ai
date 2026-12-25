@@ -75,7 +75,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "pumadef.h"
 #include "cpage.h"
 #include "ctiimage.h"
-#include "dpuma.h"
 #include "rstuff.h"	// before rshelllines.h: it #defines step
 #include "rshelllinescom.h"
 #include "rshelllines.h"
@@ -104,20 +103,6 @@ static uint16_t            gwHeightRC = 0;
 static uint16_t            gwLowRC = 0;
 static HINSTANCE         ghInst =  NULL;
 //DVP DLine*             tempLine;
-HANDLE			  hSkipDeleteNoiseEvents = NULL;
-HANDLE			  hPrintUnderlineTest = NULL;
-HANDLE			  hSkipCheckUnderlining = NULL;
-HANDLE			  hPrintUnderlines = NULL;
-HANDLE			  hSkipCheckRaster = NULL;
-HANDLE			  hPrintRasterCheck = NULL;
-HANDLE			  hSkipCorrectPolynomia = NULL;
-HANDLE			  hPrintCorrectPolynomia = NULL;
-HANDLE			  hSkipDelFragLines = NULL;
-HANDLE			  hPrintFragLines = NULL;
-HANDLE			  hPreRSL_Root = NULL;
-HANDLE			  hPreRSL_Control = NULL;
-HANDLE			  hPreRSL_Debug = NULL;
-HANDLE			  hDebugFragOwnerControl = NULL;
 
 
 typedef Bool32 (*FNPUMA_XSetTemplate)(Rect32 rect);
@@ -162,55 +147,12 @@ RSHELLLINES_FUNC(Bool32) FindLineAttr(CLINE_line line, DLine* pCLine, Bool32 Abl
 ///////////////////////////////////////////////////////////////
 RSL_FUNC(Bool32) RSL_Init(uint16_t wHeightCode,HANDLE hStorage)
 {
-	LDPUMA_Init(0,NULL);
-	LDPUMA_Registry(&hDebugRSL,SNAP_STUFF_RSL,NULL);
-	LDPUMA_Registry(&hPreRSL_Root, "Предварительная обработка линий", hDebugRSL);
-	LDPUMA_Registry(&hPreRSL_Debug, "Отладка работы (pre)", hPreRSL_Root);
-	LDPUMA_Registry(&hPreRSL_Control, "Контроль работы (pre)", hPreRSL_Root);
 
-	LDPUMA_Registry(&hSkipCheckUnderlining, "Выключить проверку подчерков", hPreRSL_Debug);
-	LDPUMA_Registry(&hPrintUnderlineTest, "Вывод результатов проверки подчеркивания", hPreRSL_Control);
-	LDPUMA_RegistryHelp(hPrintUnderlineTest, "В Console печатается количество черных точек (на 1000) в верхней части растра линии", FALSE);
-	LDPUMA_Registry(&hPrintUnderlines, "Вывод координат подчерков", hPreRSL_Control);
-	LDPUMA_RegistryHelp(hPrintUnderlines, "В Console печатаются координаты линий, определенных как подчерки", FALSE);
 
-	LDPUMA_Registry(&hSkipCheckRaster, "Не проверять линии по растру", hPreRSL_Debug);
-	LDPUMA_RegistryHelp(hSkipCheckRaster, "Если выключить проверку линий по растру, могут подтвердиться линии, выделенные по жирному тексту", FALSE);
-	LDPUMA_Registry(&hPrintRasterCheck, "Вывод результатов проверки растра", hPreRSL_Control);
-	LDPUMA_RegistryHelp(hPrintRasterCheck, "В Console печатается количество черных точек (на 1000) в растре линии", FALSE);
 
-	LDPUMA_Registry(&hDebugFrag,"Поиск фрагментов линии",hDebugRSL);
-    LDPUMA_Registry(&hDebugFragOwner,"Отладка поиска фрагментов линии",hDebugFrag);
-    LDPUMA_Registry(&hDebugFragOwnerControl,"Контроль поиска фрагментов линии",hDebugFrag);
 
-	LDPUMA_Registry(&hDebugDrowRectForRaster,"Рисуется прямоугольник линии",hDebugFragOwnerControl);
-	LDPUMA_Registry(&hSkipCorrectPolynomia,"Не корректировать 4-хугольник линии",hDebugFragOwner);
-	LDPUMA_Registry(&hPrintCorrectPolynomia,"Результат проверки 4-хугольника линии",hDebugFragOwnerControl);
-	LDPUMA_RegistryHelp(hPrintCorrectPolynomia,"Вывод на консоль результатов проверки 4-хугольника линии",FALSE);
-	LDPUMA_Registry(&hDebugDrowPolynomia,"Рисуется контур линии",hDebugFragOwnerControl);
-	LDPUMA_Registry(&hDebugDrowCleanedRaster,"Рисуется прямоугольник линии после подчистки",hDebugFragOwnerControl);
-	LDPUMA_Registry(&hDebugDrowGetCorrectedLineStripesIntervals,"Рисуется интервальное представление линии",hDebugFragOwnerControl);
 
-	LDPUMA_Registry(&hDebugDrowVerticalLineRaster,"Рисуется растр вертикальной линии",hDebugFragOwnerControl);
-	LDPUMA_Registry(&hDebugDrowVerticalLineStripesIntervals,"Рисуется интервальное представление вертикальной линии",hDebugFragOwnerControl);
-	LDPUMA_Registry(&hDebugDrowVerticalLineCutPoints,"Рисуется точки пересечения вертикальной линии",hDebugFragOwnerControl);
-	LDPUMA_Registry(&hDebugTypeIntervals,"Вывод на Consol координат интервалов линии",hDebugFragOwnerControl);
-	LDPUMA_Registry(&hDebugTypeStripe,"Вывод на Consol интервальное представление линии",hDebugFragOwnerControl);
-	LDPUMA_Registry(&hSkipDeleteNoiseEvents, "Не выполнять удаление шумовых фрагментов", hDebugFragOwner);
-	LDPUMA_RegistryHelp(hSkipDeleteNoiseEvents, "Не удалять шумовые фрагменты", FALSE);
-	LDPUMA_Registry(&hSkipDelFragLines, "Не удалять сильно фрагментированную линии", hDebugFragOwner);
-	LDPUMA_RegistryHelp(hSkipDelFragLines, "Не удалять линии с числом фрагментов больше 5", FALSE);
-	LDPUMA_Registry(&hPrintFragLines, "Печать результатов проверки фрагментации", hDebugFragOwnerControl);
-	LDPUMA_RegistryHelp(hPrintFragLines, "Вывод на Consol результатов проверки кандидатов на удаление", FALSE);
-	LDPUMA_Registry(&hDebugDrawLineFragmentsOwnWindow,"Рисуются фрагменты линии в отдельном окне",hDebugFragOwnerControl);
-	LDPUMA_Registry(&hDebugDroweparationPoints,"Рисуются точки деления линии в отдельном окне",hDebugFragOwnerControl);
-    LDPUMA_Registry(&hDebugDrawLineFragments,"Рисуются фрагменты линии в основном окне",hDebugFragOwnerControl);
-    LDPUMA_RegistryHelp(hDebugDrawLineFragments, "Фрагменты рисуются для каждой линии в отдельности", FALSE);
 
-	LDPUMA_Registry(&hDebugAttr,"Поиск атрибутов линий",hDebugRSL);
-    LDPUMA_Registry(&hDebugAttrOwner,"Контроль поиска атрибутов линии",hDebugAttr);
-	LDPUMA_Registry(&hDebugTypeWidth,"Вывод на Consol ширины линии",hDebugAttrOwner);
-	LDPUMA_Registry(&hDebugTypeDegree,"Вывод на Consol угла наклона линии",hDebugAttrOwner);
 
     gwHeightRC = wHeightCode;
 
@@ -226,7 +168,6 @@ void SetReturnCode_rshelllines(uint16_t rc)
 //
 RSL_FUNC(Bool32) RSL_Done()
 {
- 	LDPUMA_Done();
 	return TRUE;
 }
 
@@ -257,7 +198,6 @@ RSL_FUNC(char *) RSL_GetReturnString(uint32_t dwError)
 		return NULL;
 
 	return szBuffer;
-    return 0;
 }
 
 
@@ -285,7 +225,6 @@ RSL_FUNC(Bool32) RSL_SetImportData(uint32_t dwType, void * pData)
 
     if( *Image->pgrc_line )
     {
-        if(LDPUMA_Skip(Image->hDebugCancelVerifyLines))
         {
             Regime_VerifyLines val = Image->gnTables ? RVL_FutuTablCorr:RVL_Default;
 
@@ -302,11 +241,7 @@ RSL_FUNC(Bool32) RSL_SetImportData(uint32_t dwType, void * pData)
                 AboutLines(Image, &BadScan, &ScanQual);
             }
 
-            if(!*Image->pgneed_clean_line)
-                LDPUMA_Console("Warning: RSL said that the lines don't need to be erased from the picture.\n");
         }
-        else
-            LDPUMA_Console("Missing stage of the evaluation lines.\n");
     }
 
     //CPAGE_DeleteBlock(&phCPage, VerifyN);
@@ -425,20 +360,11 @@ Bool32 AboutLines (PRSPreProcessImage Image, Bool32 *BadScan, int32_t *ScanQual)
 					if(fl_break)
 						break;
 				}
-				if (1)
-				{
-					if (*Image->pgneed_clean_line)
-						LDPUMA_ConsoleN ("RSource: Нужно снять линии.");
-					else
-						LDPUMA_ConsoleN ("RSource: Не надо снимать линии!");
-				}
 			}
 //		   }
 
 			if (BadScan!=NULL)
 			{
-				if (1)
-					LDPUMA_ConsoleN ("RSource: Качество сканирования : не умею пока определять.");
 				*BadScan = TRUE;
 				*ScanQual = 100;
 			}

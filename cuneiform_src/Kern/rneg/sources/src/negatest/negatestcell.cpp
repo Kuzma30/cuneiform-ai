@@ -85,9 +85,9 @@ extern uchar ImageName[CPAGE_MAXNAME];
 RNEG_FUNC(Bool32) RNEG_TestForNegative(CCOM_handle hCCOM,CPAGE_page hCPage,uchar* pImageName,Rect16 Rc)
 {
  MainWindowD=NULL;
- MainWindowD=LDPUMA_GetWindowHandle ("Изображение после разворота");
+ MainWindowD=NULL;
  if(!MainWindowD)
-    MainWindowD=LDPUMA_GetWindowHandle ("Main");
+    MainWindowD=NULL;
 
  inf_neg_h=30;
  inf_neg_w=100;
@@ -166,124 +166,91 @@ RNEG_FUNC(Bool32) RNEG_TestForNegative(CCOM_handle hCCOM,CPAGE_page hCPage,uchar
 /* Осуществляется удаление(если повезёт) грязи, т.е. приведение
           негатива к каноническому виду*/
 
- if(LDPUMA_Skip (NegNorm) )
- {
+ /* Поворот (если необходим) негативов*/
 
-/* Поворот (если необходим) негативов*/
+   flag_rotate=NegRotate(hCPage,root,nRC,skew);
 
-  flag_rotate=NegRotate(hCPage,root,nRC,skew);
+    now=root;
+    for(i=1;i<nRC;i++)
+       now=now->next;
+    i=nRC-1;
+    while(i>=0)
+    {
+ 	temp=now->prev;
+     NormNeg(hCPage,now,&root,nRC);
+     i--;
+ 	now=temp;
+    }
 
-   now=root;
-   for(i=1;i<nRC;i++)
-      now=now->next;
-   i=nRC-1;
-   while(i>=0)
+
+ /*Обратное преобразование*/
+    if(flag_rotate)
+    {
+ 	  now=root;
+ 	  while(now)
+ 	  {
+ 		   if((now->neg).rot.pmasp)
+              RSELSTR_UnRotateRect(skew,&((now->neg).pRc[0]),1,(now->neg).rot.Rc,(now->neg).rot.begx,(now->neg).rot.movey,(now->neg).rot.flmovey,(now->neg).rot.hi);
+ 	       DeleteRotateMas(&((now->neg).rot.pmasp),&((now->neg).rot.begx),&((now->neg).rot.movey),&((now->neg).rot.flmovey),&((now->neg).rot.hi));
+       now=now->next;
+ 	  }
+    }
+
+
+   /* Прорисовка нормализованных кандидатов в негативы*/
+
+   if(nRC>0)
    {
-	temp=now->prev;
-    NormNeg(hCPage,now,&root,nRC);
-    i--;
-	now=temp;
+ 	  now=root;
    }
-
-
-/*Обратное преобразование*/
-   if(flag_rotate)
-   {
-	  now=root;
-	  while(now)
-	  {
-		   if((now->neg).rot.pmasp)
-             RSELSTR_UnRotateRect(skew,&((now->neg).pRc[0]),1,(now->neg).rot.Rc,(now->neg).rot.begx,(now->neg).rot.movey,(now->neg).rot.flmovey,(now->neg).rot.hi);
-	       DeleteRotateMas(&((now->neg).rot.pmasp),&((now->neg).rot.begx),&((now->neg).rot.movey),&((now->neg).rot.flmovey),&((now->neg).rot.hi));
-      now=now->next;
-	  }
-   }
-
-
-  /* Прорисовка нормализованных кандидатов в негативы*/
-
-  if(nRC>0)
-  {
-	  now=root;
-   if(!(LDPUMA_Skip (NegNormD)) )
-   {
-	for(i=0;i<nRC;i++)
-	{
-     NegDrawRect(MainWindowD,code_normd,RGB(0,255,0),(now->neg).pRc[0]);
-     now=now->next;
-	}
-	LDPUMA_ConsoleN("Нормализованные");
-    LDPUMA_WaitUserInput (NegNormD,MainWindowD);
-    if(LDPUMA_Skip (NegNormDC) )
-      LDPUMA_DeleteRects (MainWindowD,code_normd);
-   }
-  }
- }
 
 
 
 /* Резка сложных негативов*/
 
- if(LDPUMA_Skip (NegCut) )
- {
-
-/* Поворот (если необходим) негативов*/
- flag_rotate=NegRotate(hCPage,root,nRC,skew);
-
-
-  CutNeg(hCPage,&root,nRC,skew);
-
-
-   /* Поворот (если необходим) негативов*/
+ /* Поворот (если необходим) негативов*/
   flag_rotate=NegRotate(hCPage,root,nRC,skew);
 
 
-   now=root;
-   for(i=1;i<nRC;i++)
-      now=now->next;
-   i=nRC-1;
-   while(i>=0)
+   CutNeg(hCPage,&root,nRC,skew);
+
+
+    /* Поворот (если необходим) негативов*/
+   flag_rotate=NegRotate(hCPage,root,nRC,skew);
+
+
+    now=root;
+    for(i=1;i<nRC;i++)
+       now=now->next;
+    i=nRC-1;
+    while(i>=0)
+    {
+ 	temp=now->prev;
+     NormNeg(hCPage,now,&root,nRC);
+     i--;
+ 	now=temp;
+    }
+
+    /*Обратное преобразование*/
+    if(flag_rotate)
+    {
+ 	   now=root;
+        while(now)
+ 	   {
+ 		   if((now->neg).rot.pmasp)
+              RSELSTR_UnRotateRect(skew,&((now->neg).pRc[0]),1,(now->neg).rot.Rc,(now->neg).rot.begx,(now->neg).rot.movey,(now->neg).rot.flmovey,(now->neg).rot.hi);
+ 	       DeleteRotateMas(&((now->neg).rot.pmasp),&((now->neg).rot.begx),&((now->neg).rot.movey),&((now->neg).rot.flmovey),&((now->neg).rot.hi));
+ 	   now=now->next;
+ 	   }
+    }
+
+
+   /* Прорисовка разрезанных негативов*/
+
+   if(nRC>0)
    {
-	temp=now->prev;
-    NormNeg(hCPage,now,&root,nRC);
-    i--;
-	now=temp;
+ 	  now=root;
    }
-
-   /*Обратное преобразование*/
-   if(flag_rotate)
-   {
-	   now=root;
-       while(now)
-	   {
-		   if((now->neg).rot.pmasp)
-             RSELSTR_UnRotateRect(skew,&((now->neg).pRc[0]),1,(now->neg).rot.Rc,(now->neg).rot.begx,(now->neg).rot.movey,(now->neg).rot.flmovey,(now->neg).rot.hi);
-	       DeleteRotateMas(&((now->neg).rot.pmasp),&((now->neg).rot.begx),&((now->neg).rot.movey),&((now->neg).rot.flmovey),&((now->neg).rot.hi));
-	   now=now->next;
-	   }
-   }
-
-
-  /* Прорисовка разрезанных негативов*/
-
-  if(nRC>0)
-  {
-	  now=root;
-   if(!(LDPUMA_Skip (NegCutD)) )
-   {
-	for(i=0;i<nRC;i++)
-	{
-     NegDrawRect(MainWindowD,code_cutd,RGB(255,0,0),(now->neg).pRc[0]);
-     now=now->next;
-	}
-	LDPUMA_ConsoleN("Разрезанные");
-    LDPUMA_WaitUserInput (NegCutD,MainWindowD);
-    if(LDPUMA_Skip (NegCutDC) )
-      LDPUMA_DeleteRects (MainWindowD,code_cutd);
-   }
-  }
-
- }
 
 
   now=root;
@@ -294,49 +261,29 @@ RNEG_FUNC(Bool32) RNEG_TestForNegative(CCOM_handle hCCOM,CPAGE_page hCPage,uchar
  int w;
 
  /*Отсев по размеру*/
- if(LDPUMA_Skip (NegSize) )
- {
-  while(now)
-  {
-	   h=(now->neg).pRc[0].bottom-(now->neg).pRc[(now->neg).nRc-1].top+1;
-	   w=(now->neg).pRc[0].right-(now->neg).pRc[0].left+1;
-	  if( ((h<2*w)&&(w<2*h)) || ((h*w)>sup_square) )
-	  {
-		  temp=now;
-		  if(!temp->prev)
-			  root=temp->next;
-		  nRC--;
-		  now=now->prev;
-		  delete temp;
-	  }
-	  else
-		  now=now->prev;
-  }
-
-  /* Прорисовка отсеянных по размеру*/
-
-  if(nRC>0)
-  {
-	  now=root;
-   if(!(LDPUMA_Skip (NegSizeD)) )
+   while(now)
    {
-	for(i=0;i<nRC;i++)
-	{
-	 Rc.left=(now->neg).pRc[0].left;
-	 Rc.right=(now->neg).pRc[0].right;
-	 Rc.bottom=(now->neg).pRc[0].bottom;
-	 Rc.top=(now->neg).pRc[(now->neg).nRc-1].top;
-     NegDrawRect(MainWindowD,code_sized,RGB(255,255,0),Rc);
-     now=now->next;
-	}
-	LDPUMA_ConsoleN("Окончательная прорисовка");
-    LDPUMA_WaitUserInput (NegSizeD,MainWindowD);
-    if(LDPUMA_Skip (NegSizeDC) )
-      LDPUMA_DeleteRects (MainWindowD,code_sized);
+ 	   h=(now->neg).pRc[0].bottom-(now->neg).pRc[(now->neg).nRc-1].top+1;
+ 	   w=(now->neg).pRc[0].right-(now->neg).pRc[0].left+1;
+ 	  if( ((h<2*w)&&(w<2*h)) || ((h*w)>sup_square) )
+ 	  {
+ 		  temp=now;
+ 		  if(!temp->prev)
+ 			  root=temp->next;
+ 		  nRC--;
+ 		  now=now->prev;
+ 		  delete temp;
+ 	  }
+ 	  else
+ 		  now=now->prev;
    }
-  }
 
- }
+   /* Прорисовка отсеянных по размеру*/
+
+   if(nRC>0)
+   {
+ 	  now=root;
+   }
 
 /* Поворот (если необходим) негативов*/
  flag_rotate=NegRotate(hCPage,root,nRC,skew);
@@ -345,59 +292,27 @@ RNEG_FUNC(Bool32) RNEG_TestForNegative(CCOM_handle hCCOM,CPAGE_page hCPage,uchar
 /* Осуществляется отсев кандидатов в негативы по насыщенности
             чёрного цвета*/
 
- if(LDPUMA_Skip (NegColor) )
- {
-  SearchNegByBlack(hCPage,&root,nRC);
+   SearchNegByBlack(hCPage,&root,nRC);
 
-  /*Прорисовка кандидатов в негативы после отсева по цветовой гамме*/
+   /*Прорисовка кандидатов в негативы после отсева по цветовой гамме*/
 
-  if(nRC>0)
-  {
-	  now=root;
-   if(!(LDPUMA_Skip (NegColorD)) )
+   if(nRC>0)
    {
-	for(i=0;i<nRC;i++)
-	{
-     NegDrawRect(MainWindowD,code_colord,RGB(0,255,255),(now->neg).pRc[0]);
-     now=now->next;
-	}
-	LDPUMA_ConsoleN("Отсеянные по цветовой гамме");
-    LDPUMA_WaitUserInput (NegColorD,MainWindowD);
-    if(LDPUMA_Skip (NegColorDC) )
-      LDPUMA_DeleteRects (MainWindowD,code_colord);
+ 	  now=root;
    }
-  }
- }
 
  /* Резка многострочных негативов*/
 
 
- if(LDPUMA_Skip (NegCutStr) )
- {
-  CutNegStr(hCPage,&root,nRC,skew);
+   CutNegStr(hCPage,&root,nRC,skew);
 
 
-  /* Прорисовка разрезанных негативов*/
+   /* Прорисовка разрезанных негативов*/
 
-  if(nRC>0)
-  {
-	  now=root;
-   if(!(LDPUMA_Skip (NegCutStrD)) )
+   if(nRC>0)
    {
-	while(now)
-	{
-	 for(i=0;i<(now->neg).nRc;i++)
-      NegDrawRect(MainWindowD,code_cutstrd,RGB(255,0,255),(now->neg).pRc[i]);
-     now=now->next;
-	}
-	LDPUMA_ConsoleN("Разрезанные на строки");
-    LDPUMA_WaitUserInput (NegCutStrD,MainWindowD);
-    if(LDPUMA_Skip (NegCutStrDC) )
-      LDPUMA_DeleteRects (MainWindowD,code_cutstrd);
+ 	  now=root;
    }
-  }
-
- }
 
 
 
@@ -408,10 +323,7 @@ RNEG_FUNC(Bool32) RNEG_TestForNegative(CCOM_handle hCCOM,CPAGE_page hCPage,uchar
 
 /* Осуществляется распознование из массива кандидатов*/
 
- if(LDPUMA_Skip (NegRec) )
- {
-  NegRecog(hCPage,&root,nRC,skew);
- }
+ NegRecog(hCPage,&root,nRC,skew);
 
  Bool32 ret=FALSE;
  now=root;

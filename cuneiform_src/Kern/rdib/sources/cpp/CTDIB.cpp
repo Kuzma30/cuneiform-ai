@@ -398,7 +398,6 @@ uint32_t CTDIB::UsedColors(uint32_t wBitCount, uint32_t wClrUsed) {
 		case 0:
 			RGBCount = 0;
 			break;
-			RGBCount = 0;
 		case 1:
 			RGBCount = 2;
 			break;
@@ -623,7 +622,6 @@ uint32_t CTDIB::GetPixelShiftInByte(uint32_t dwX) {
 	switch (GetPixelSize()) {
 	case 1:
 		return (dwX % 8);
-		break;
 	case 4:
 		if (dwX % 2 == 0)
 			return 0;
@@ -803,7 +801,6 @@ uint32_t CTDIB::GetWhitePixel() {
 			return FirstQUADLighterThenSecond(&sQ, &fQ);
 		}
 		return 0;
-		break;
 	case 4:
 	case 8:
 		if (GetRGBQuad(0, &fQ)) {
@@ -817,16 +814,12 @@ uint32_t CTDIB::GetWhitePixel() {
 			}
 		}
 		return Color;
-		break;
 	case 16:
 		return 0x00007fff;
-		break;
 	case 24:
 		return 0x00ffffff;
-		break;
 	case 32:
 		return 0xffffffff;
-		break;
 	default:
 		return 0;
 	}
@@ -846,7 +839,6 @@ uint32_t CTDIB::GetBlackPixel() {
 		if (GetRGBQuad(0, &fQ) && GetRGBQuad(1, &sQ))
 			return FirstQUADLighterThenSecond(&fQ, &sQ);
 		return 0;
-		break;
 	case 4:
 	case 8:
 		if (GetRGBQuad(0, &fQ)) {
@@ -860,12 +852,10 @@ uint32_t CTDIB::GetBlackPixel() {
 			}
 		}
 		return Color;
-		break;
 	case 16:
 	case 24:
 	case 32:
 		return 0;
-		break;
 	default:
 		return 0;
 	}

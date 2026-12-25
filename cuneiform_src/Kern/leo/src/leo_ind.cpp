@@ -68,30 +68,17 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "r35.h"
 #include "msk.h"
 
-#include "snptools.h"
 
-static Bool32 leo_ndx_in_rect;
 extern int  LEO_error_code;
 extern int nNdxWid , nNdxHei;
 extern Bool32  no_init_ndx;
 extern int32_t try_call_vec;
 
-static SnpTreeNode  stnNdxRecog;       // stops after ndx recog
-static SnpTreeNode  stnSnapNdxRecog;
 // functions from module MYSORT.C
 extern  void stdQsort(void *pMas,int Num, int width,
         int (*compare)(const void *elm1,const void *elm2) );
 extern  Bool32  leo_init_ndx(void);
 
-static void Ind_SnpWaitUserInput(SnpTreeNode *stnCharRecog)
-{
-int sstatus=stnCharRecog->Status;
-stnCharRecog->Status|= (STN_STOP | STN_DRAW);
-SnpWaitUserInput(stnCharRecog);
-if( (stnCharRecog->Status&(STN_STOP | STN_DRAW)) )
-stnCharRecog->Status=sstatus;
-    return;
-}
 
 static int32_t cmp_ndx_prob( const void *a, const void *b)
 {
@@ -221,81 +208,12 @@ for(prob=i=0;i<v->lnAltCnt&&i<REC_MAX_VERS;i++)
 return prob;
 }
 
-static void leo_ndx_snapSimpleKey(const char *str, SnpTreeNode *stnRecog)
-{
-SnpLog("%s",str);
-SnpLog("");
-Ind_SnpWaitUserInput(stnRecog); // pass control to user
-SnpHideRects((uintptr_t)stnRecog);
-return;
-}
-
-static void leo_ndx_snapRaster(RecObject* object, SnpTreeNode *stnRecog)
-{
-
-SnpDrawRect(&object->recData.rect,
-     0, //Skew - zero to real coords
-     wRGB(0,0,255),
-     -16, // one image pixel width
-     (uintptr_t)stnRecog    );
-
-SnpDrawRaster( &object->recData.recRaster );
-return;
-}
-
-static void leo_snapNdx(RecVersions *loc,const char *tit,int enable)
-{
-char buf[256], *t;
-int i;
-
-if (!SnpSkip(&stnNdxRecog)||enable|| leo_ndx_in_rect)
-		{
-		t = buf;
-		if( loc->lnAltCnt )
-			{
-			for(i=0;i<loc->lnAltCnt-1;i++)
-				t += sprintf(t,"%c(%d),",
-				loc->Alt[i].Code,loc->Alt[i].Prob	);
-			t += sprintf(t,"%c(%d)",
-					loc->Alt[i].Code,loc->Alt[i].Prob	);
-			}
-		else
-			strcpy(buf,"-");
-		SnpLog("%s %s", tit, buf);
-		}
 
 
-return;
-}
-
-static Bool leo_ndx_InsideRect( const Rect16* r, const Point16 * p)
-{ return !( (p->x < r->left)||(p->x > r->right )||
-            (p->y < r->top) ||(p->y > r->bottom)
-          );
-}
-
-static Bool32 leo_ndx_SnpInRect( Rect16* pRect/*, int32_t nSkew*/ )
-{
-   Point16 pt;
-   if (!SnpIsActive())
-      return FALSE;
-   if (!SnpGetUserPoint( &pt))
-      return FALSE;
-   return leo_ndx_InsideRect(pRect, &pt);
-}
 
 
-LEO_FUNC( void   )      LEOIndRegisterSnpTree(
-         SnpTreeNode* parent,         // parent Snp Node, may be NULL
-         __SnpToolBox* p_snp_tools     // tools complect, may be NULL
-                              )
-{
-   SnpSetTools( p_snp_tools );    // may be NULL, it's OK
-   SnpAddNode( &stnNdxRecog,
-      "Show Leo NDX Recognize results",  parent);
-   SnpAddNode( &stnSnapNdxRecog,
-      "Show Leo NDX Extended Recognize results",  &stnNdxRecog);
-};
+
+
 
 
 LEO_FUNC(Bool32)  LEORecogInd( RecObject*  object )
@@ -315,7 +233,6 @@ if( no_init_ndx )
     no_init_ndx=FALSE;
     }
 
-leo_ndx_in_rect=leo_ndx_SnpInRect(&object->recData.rect/*, 0*/);
 no_vit  = bad_35= TRUE;
 let_vit = 0;
 LEO_error_code=ER_LEO_NO_ERROR;
@@ -329,37 +246,17 @@ hlim = (nNdxHei)?nNdxHei/2:15;
 if( leo_ndx_small_object(object,wlim,hlim) )
 	{
 	LEO_error_code=ER_LEO_SMALL_OBJECT;
-	if (!SnpSkip(&stnNdxRecog)|| leo_ndx_in_rect)
-
-
-
-	{
-            leo_ndx_snapRaster(object, &stnNdxRecog);
-            leo_ndx_snapSimpleKey("TOO SMALL RASTER", &stnNdxRecog);
-			}
 	return FALSE;
 	}
 if( leo_ndx_big_object(object,150,150) )
 	{
 	LEO_error_code=ER_LEO_LARGE_OBJECT;
-	if (!SnpSkip(&stnNdxRecog)|| leo_ndx_in_rect)
-			{
-            leo_ndx_snapRaster(object, &stnNdxRecog);
-            leo_ndx_snapSimpleKey("TOO BIG RASTER", &stnNdxRecog);
-			}
 	return FALSE;
 	}
 //
 object->recResults.lnAltMax=REC_MAX_VERS;
 //
-if(1)
-if( leo_ndx_in_rect )
-    {
-    leo_ndx_snapRaster(object, &stnNdxRecog);
-    leo_ndx_snapSimpleKey("Before recog NDX", &stnNdxRecog);
-    }
 memset(Cnts,0,sizeof(Cnts));
-leo_snapNdx(&object->recResults,"LEO VIT : ",0);
 
 if(object->recResults.lnAltCnt>0)
    {
@@ -369,14 +266,6 @@ if(object->recResults.lnAltCnt>0)
 
 if( object->recResults.Alt[0].Prob==255 )
 	{
-	if (!SnpSkip(&stnNdxRecog)|| leo_ndx_in_rect)
-			{
-            leo_ndx_snapRaster(object, &stnNdxRecog);
-			SnpLog("%s","MAX VITA");
-			SnpLog("");
-			Ind_SnpWaitUserInput(&stnNdxRecog); // pass control to user
-			SnpHideRects((intptr_t)&stnNdxRecog);
-			}
 	return TRUE;
 	}
 else if( leo_ndx_max_prob(&object->recResults)>=MIN_REC_VIT )
@@ -384,21 +273,12 @@ else if( leo_ndx_max_prob(&object->recResults)>=MIN_REC_VIT )
 	memcpy(&loc,&object->recResults,sizeof(RecVersions) );
 	R35Pack(&object->recData.recRaster, object->recData.v3x5,3,5);
 	R35RecogNdxIm3x5_expert(object->recData.v3x5, &loc);
-	leo_snapNdx(&loc,"LEO EXPERT 3x5 : ",0);
 	if( leo_ndx_max_prob(&loc)>MIN_REC_VIT1 )
 		{
 		ver = loc;
 		leo_ndx_sort_vers_prob( &ver );
 
 		memcpy(&object->recResults,&ver,sizeof(RecVersions));
-		leo_snapNdx(&loc,"LEO RECOG NDX : ",0);
-		if (!SnpSkip(&stnNdxRecog)|| leo_ndx_in_rect)
-			{
-            leo_ndx_snapRaster(object, &stnNdxRecog);
-			SnpLog("%s","");
-			Ind_SnpWaitUserInput(&stnNdxRecog); // pass control to user
-			SnpHideRects((intptr_t)&stnNdxRecog);
-			}
 
 		return TRUE;
 		}
@@ -420,7 +300,6 @@ R35Pack(&object->recData.recRaster, object->recData.v3x5,3,5);
 if( leo_ndx_max_prob(&loc)>MIN_REC_PROB )
 	{
 	leo_ndx_AddDigits(Cnts,&loc,MIN_DIG_PROB);
-	leo_snapNdx(&loc,"LEO NET3x5 : ",0);
 	}
 
 R35RecogNdxIm3x5(object->recData.v3x5, &loc);
@@ -428,14 +307,12 @@ R35RecogNdxIm3x5(object->recData.v3x5, &loc);
 if( leo_ndx_max_prob(&loc)>MIN_REC_PROB )
 	{
 	leo_ndx_AddDigits(Cnts,&loc,MIN_DIG_PROB);
-	leo_snapNdx(&loc,"LEO 3x5 : ",0);
 	}
 if( loc.lnAltCnt>0 && loc.Alt[0].Prob>MID_LTR_PROB )
     bad_35=FALSE;
 
 MSKRecogNDX(&object->recData.recRaster, &loc);
 leo_ndx_AddDigits(Cnts,&loc,MIN_DIG_PROB);
-leo_snapNdx(&loc,"LEO NDX MSK : ",0);
 
 if( !leo_ndx_ReadyDigits(Cnts) )
 	{
@@ -448,44 +325,11 @@ if( no_vit && bad_35 ||
     )
     {
     leo_ndx_monus_prob( &ver );
-    leo_snapNdx(&ver,"LEO DESCR : ",0);
     }
 
 leo_ndx_sort_vers_prob( &ver );
 
 memcpy(&object->recResults,&ver,sizeof(RecVersions));
-if (!SnpSkip(&stnNdxRecog)|| leo_ndx_in_rect)
-      {
-      t = buf;
-	  if( ver.lnAltCnt )
-		{
-		for(i=0;i<ver.lnAltCnt-1;i++)
-			t += sprintf(t,"%c(%d),",
-				ver.Alt[i].Code,ver.Alt[i].Prob);
-		t += sprintf(t,"%c(%d) ",
-				ver.Alt[i].Code,ver.Alt[i].Prob);
-		}
-	  else
-		{
-		t += sprintf(t,"Nonrecog");
-		}
-
-      leo_ndx_snapRaster(object, &stnNdxRecog);
-      SnpLog("LEO RECOG NDX: %s", buf);
-      SnpLog("%s","");
-      Ind_SnpWaitUserInput(&stnNdxRecog); // pass control to user
-	  if( !SnpSkip(&stnSnapNdxRecog) )
-				{
-				t = buf;
-				for(i=0;i<10;i++)
-					t += sprintf(t,"%c(%d),",i+'0',Cnts[i]);
-				SnpLog(buf);
-				Ind_SnpWaitUserInput(&stnSnapNdxRecog); // pass control to user
-				stnSnapNdxRecog.Status &= ~(STN_DRAW|STN_STOP);
-				}
-	  SnpHideRects((intptr_t)&stnNdxRecog);
-      }
-leo_ndx_in_rect=FALSE;
 return TRUE;
 }
 ////////////////////////////////////////////

@@ -65,16 +65,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 /////////////////////////////////////////////////////
 // Snp section
-#include "snptools.h"
-static SnpTreeNode  stnHLiner;
-LNS_FUNC( void   )      LnsRegisterSnpTree(
-         SnpTreeNode* parent,         // parent Snp Node, may be NULL
-         __SnpToolBox* p_snp_tools     // tools complect, may be NULL
-                              )
-{
-   SnpSetTools( p_snp_tools );    // may be NULL, it's OK
-   SnpAddNode( &stnHLiner,"HLiner",  parent);
-}
 //////////////////////////////////////////////////////
 
 
@@ -283,16 +273,6 @@ int32_t    HLiner_Analyze(void) // returns count of extracted lines
       }
    }
 
-   if (!SnpSkip(&stnHLiner))
-   {
-      for (i=0; i<xsLines.GetCurCnt(); i++)
-      {
-         Line16& li= xsLines[i];
-         SnpDrawLine( &li.A,&li.B,0,wRGB(255,0,255),2, &stnHLiner);
-      }
-      SnpWaitUserInput(&stnHLiner);
-      SnpHideLines(&stnHLiner);
-   }
 
    xmImageMap.Destroy(); // free, currently not used later
 

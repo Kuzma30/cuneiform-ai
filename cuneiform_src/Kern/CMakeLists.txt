@@ -1,12 +1,5 @@
 set(LIBTYPE SHARED)
 
-if(LIBTYPE STREQUAL SHARED)
-    set(SNP_SRC ${CMAKE_CURRENT_SOURCE_DIR}/hdebug/__snp.cpp)
-    message(STATUS "Adding __snp.cpp to individual libraries.")
-    #add_library(snp SHARED hdebug/__snp.cpp)
-    #set(SNP_LIBS snp)
-endif()
-
 add_subdirectory(ccom)
 add_subdirectory(cstr)
 add_subdirectory(rstr)

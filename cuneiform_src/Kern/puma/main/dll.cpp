@@ -100,7 +100,6 @@ PUMA_FUNC(Bool) PUMA_Done()
 {
 Bool32 rc = ModulesDone((void*)ghStorage);
 
-	DoneDebug();
 
 	DoneMem();
 
@@ -208,12 +207,7 @@ uint16_t hei = (uint16_t)(rc >> 16);
 			gwRC = low;
 	}
 
-	if(low > 0 && low != IDS_ERR_NO)
-		LDPUMA_Console("%s\n",GetModulesString(gwRC));
 
-	if(gwRC == nDebugReturnCode &&
-		nDebugReturnCode)
-			LDPUMA_Stop();
 }
 
 ////////////////////////////////////////////////////////////

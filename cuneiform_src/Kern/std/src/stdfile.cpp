@@ -651,7 +651,7 @@ Bool32 stdNetPathFromLocal(char* pszNetPath,int32_t nNetPathSize,const char* psz
     szDrv[0]=(char)stdUpperAscii((char)szDrv[0]);
     XPath xpPathWoDrv(pszLocalPath);
     xpPathWoDrv.EraseDrive();
-uint32_t nValType=0; uchar szValData[256]={0}; uint32_t nDataLen=sizeof(szValData);
+ uchar szValData[256]={0}; uint32_t nDataLen=sizeof(szValData);
     if(nDrvType==DRIVE_FIXED)
     {
         char szComputer[128]={0}; ulong nSize=sizeof(szComputer);
@@ -663,10 +663,9 @@ uint32_t nValType=0; uchar szValData[256]={0}; uint32_t nDataLen=sizeof(szValDat
         char szKeyPath[256]={0};
         sprintf(szKeyPath,"%s\\%c","Network\\Persistent",szDrv[0]);
         HKEY hkThisDrive;
-        if(RegOpenKeyEx(HKEY_CURRENT_USER,szKeyPath,0,KEY_ALL_ACCESS,&hkThisDrive)!=ERROR_SUCCESS)
+        if(0!=ERROR_SUCCESS)
             return FALSE;
-        if(RegQueryValueEx(hkThisDrive,"RemotePath",NULL,
-            (DWORD*)&nValType,szValData,(DWORD*)&nDataLen)!=ERROR_SUCCESS)
+        if(0!=ERROR_SUCCESS)
             return FALSE;
     }
     sprintf(pszNetPath,"%s%s",szValData,xpPathWoDrv.buf);

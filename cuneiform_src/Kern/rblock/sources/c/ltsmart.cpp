@@ -74,9 +74,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "layout.h"
 # include "my_mem.h"
 
-# include "dpuma.h"
 
-extern CPAGE_block hBlocksBreaking;
 uchar *pSB_Matrix = NULL;
 int  nSB_Width;
 int  nSB_Height;
@@ -364,8 +362,6 @@ Bool TrySmartBreaking (BLOCK *pBlock)
             case FCC_NOT_FOUND:
 # ifdef LT_DEBUG
                 //if (LT_DebugGraphicsLevel >= 3)
-				if(!LDPUMA_Skip(hBlocksBreaking))
-                    LT_GraphicsSB_MatrixOutput ("Matrix (not found)");
 # endif
                 SmartBreakingFreeData ();
                 return (FALSE);
@@ -373,8 +369,6 @@ Bool TrySmartBreaking (BLOCK *pBlock)
             case FCC_FOUND:
 # ifdef LT_DEBUG
                 //if (LT_DebugGraphicsLevel >= 3)
-				if(!LDPUMA_Skip(hBlocksBreaking))
-                    LT_GraphicsSB_MatrixOutput ("Matrix (found)");
 # endif
                 CompOR_Matrix (pComp, MARKED_CELL);
                 bSuccess = BlockBreakByMatrix (pBlock, NULL, NULL);
@@ -384,8 +378,6 @@ Bool TrySmartBreaking (BLOCK *pBlock)
             case FCC_CANT_FOUND:
 # ifdef LT_DEBUG
                 //if (LT_DebugGraphicsLevel >= 3)
-				if(!LDPUMA_Skip(hBlocksBreaking))
-                    LT_GraphicsSB_MatrixOutput ("Matrix (can't found)");
 # endif
                 SmartBreakingFreeData ();
                 return (FALSE);
@@ -393,8 +385,6 @@ Bool TrySmartBreaking (BLOCK *pBlock)
             case FCC_FOUND_SUSPICION:
 # ifdef LT_DEBUG
                 //if (LT_DebugGraphicsLevel >= 3)
-				if(!LDPUMA_Skip(hBlocksBreaking))
-                    LT_GraphicsSB_MatrixOutput ("Matrix (not found)");
 # endif
                 SmartBreakingFreeData ();
                 continue;

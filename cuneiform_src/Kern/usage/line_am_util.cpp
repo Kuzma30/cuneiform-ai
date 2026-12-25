@@ -119,10 +119,6 @@ void MarkLineType (void *vLine, Bool Hori, Bool ContWarn)
 		if (ContWarn)
 		{
           #ifdef Almi
-			if (Hori)
-				AM_Console ("Rlt-Warning-Continue : Обнаружена косая горизонтальная линия!");
-			else
-				AM_Console ("Rlt-Warning-Continue : Обнаружена косая вертикальная линия!");
           #endif
 			if (Hori)
 			{
@@ -130,8 +126,6 @@ void MarkLineType (void *vLine, Bool Hori, Bool ContWarn)
 				{
 					pLine->Type |= RLT_LT_Vertic;
                 #ifdef Almi
-					if (ContWarn)
-						AM_Console ("Rlt-Warning-Continue : Косая горизонтальная линия будет описана как косая вертикальная!");
                 #endif
 				}
 			}
@@ -144,8 +138,6 @@ void MarkLineType (void *vLine, Bool Hori, Bool ContWarn)
 				else
 				{
                  #ifdef Almi
-					if (ContWarn)
-						AM_Console ("Rlt-Warning-Continue : Косая вертикальная линия будет описана как косая горизонтальная!");
                  #endif
 				}
 			}

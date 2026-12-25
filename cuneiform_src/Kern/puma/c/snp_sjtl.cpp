@@ -88,29 +88,10 @@ void My_SJTL_Init()
 	}
 }
 
-int My_SJTL_save(const char* filename)
-{
-	if(fSJTL_save!=NULL)
-		return fSJTL_save(filename);
-	else
-		return 0;
-}
 
 
-int My_SJTL_open(const char *frmname, const char *jtlname)
-{
-	if(fSJTL_open!=NULL)
-		return fSJTL_open(frmname,jtlname);
-	else
-		return 0;
-}
 
 
-void My_SJTL_close(void)
-{
-	if(fSJTL_close!=NULL)
-		fSJTL_close();
-}
 
 void My_SJTL_Done()
 {

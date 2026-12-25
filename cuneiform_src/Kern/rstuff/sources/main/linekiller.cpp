@@ -71,7 +71,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rstuff.h"
 #include "rsfunc.h"
 #include "rsglobaldata.h"
-#include "dpuma.h"
 
 #include "mpumatime.h"
 #include "pumadef.h"
@@ -129,24 +128,10 @@ Bool32 SearchAndKill ( PRSPreProcessImage Image, LinesTotalInfo *LTInfo )
 
 	 if(!hline)
 		 return TRUE;
-	 hLineKillerWindow = LDPUMA_GetWindowHandle(NAME_IMAGE_DELLINE);
+	 hLineKillerWindow = NULL;
 
-	 if ( !LDPUMA_Skip(hDebugKillLines) )
-	 {
-		bShowLineDebug = TRUE;
-	 }
-	 else
-	 {
-		bShowLineDebugData = bShowStepLineDebug = bShowLineDebug = FALSE;
-	 }
+	 bShowLineDebugData = bShowStepLineDebug = bShowLineDebug = FALSE;
 
-	 if ( !LDPUMA_Skip(hDebugKillLinesShowComponentsBefore) )
-	 {
-		DebugDPumaShowComponents( Image, hLineKillerWindow,0xfefe00, 1, 314);
-		LDPUMA_Console("Вот, то что было сначала.. теперь нажми что нибудь и пошли дальше...\n");
-		LDPUMA_WaitUserInput( NULL, hLineKillerWindow );
-		LDPUMA_DeleteRects(hLineKillerWindow, 314);
-	 }
 	 while(hline)
 	 {
       cpdata=CLINE_GetLineData(hline);
@@ -158,27 +143,12 @@ Bool32 SearchAndKill ( PRSPreProcessImage Image, LinesTotalInfo *LTInfo )
 	   {
             if ( gKillComponents == 2 || (cpdata->Flags & LI_IsTrue) )
 			{
-				if ( !LDPUMA_Skip(hDebugKillLinesStep) )
-				{
-					bShowStepLineDebug = TRUE;
-				}
-				else
-				{
-					bShowStepLineDebug = FALSE;
-				}
+				bShowStepLineDebug = FALSE;
 
-				if ( !LDPUMA_Skip(hDebugKillLinesData) )
-				{
-					bShowLineDebugData = TRUE;
-				}
-				else
-				{
-					bShowLineDebugData = FALSE;
-				}
+				bShowLineDebugData = FALSE;
 
 				if ( LineCount++ != 0 && bShowStepLineDebug )
 				{
-					LDPUMA_WaitUserInput( NULL, hLineKillerWindow );
 					//LDPUMA_DeleteRects(hLineKillerWindow, 316);
 				}
 
@@ -205,11 +175,8 @@ Bool32 SearchAndKill ( PRSPreProcessImage Image, LinesTotalInfo *LTInfo )
 
 					j += sprintf ( str + j, "\n");
 
-					if ( bShowLineDebugData )
-						LDPUMA_Console(str);
 
 					//LDPUMA_DrawLine(hLineKillerWindow, &pLHor[1].A, &pLHor[1].B, 0/*LtiB->Skew1024*/, 0x00ff00, (pLHor[1].Thickness * (-100)), 315 );
-					DebugDPumaDrawRect(hLineKillerWindow, LinePoints, 0x00ff00, 1, 315 );
 
 					if ( gKillZone > 0 )
 					{
@@ -222,7 +189,6 @@ Bool32 SearchAndKill ( PRSPreProcessImage Image, LinesTotalInfo *LTInfo )
 						KillPoints[3].x = LinePoints[3].x - (int16_t)gKillZone;
 						KillPoints[3].y = LinePoints[3].y + (int16_t)gKillZone;
 
-						DebugDPumaDrawRect(hLineKillerWindow, KillPoints, 0x0fef00, -25, 315 );
 					}
 				}
 				linfo.A.x=(int16_t)(cpdata->Line.Beg_X);
@@ -238,27 +204,12 @@ Bool32 SearchAndKill ( PRSPreProcessImage Image, LinesTotalInfo *LTInfo )
 		  {
 		    if ( gKillComponents == 2 || (cpdata->Flags & LI_IsTrue) )
 			{
-				if ( !LDPUMA_Skip(hDebugKillLinesStep) )
-				{
-					bShowStepLineDebug = TRUE;
-				}
-				else
-				{
-					bShowStepLineDebug = FALSE;
-				}
+				bShowStepLineDebug = FALSE;
 
-				if ( !LDPUMA_Skip(hDebugKillLinesData) )
-				{
-					bShowLineDebugData = TRUE;
-				}
-				else
-				{
-					bShowLineDebugData = FALSE;
-				}
+				bShowLineDebugData = FALSE;
 
 				if ( LineCount++ != 0 && bShowStepLineDebug )
 				{
-					LDPUMA_WaitUserInput( NULL, hLineKillerWindow );
 					//LDPUMA_DeleteRects(hLineKillerWindow, 316);
 				}
 
@@ -286,11 +237,8 @@ Bool32 SearchAndKill ( PRSPreProcessImage Image, LinesTotalInfo *LTInfo )
 
 					j += sprintf ( str + j, "\n");
 
-					if ( bShowLineDebugData )
-						LDPUMA_Console(str);
 
 					//LDPUMA_DrawLine(hLineKillerWindow, &pLVer[1].A, &pLVer[1].B, 0/*LtiB->Skew1024*/, 0x00ff00, ( pLVer[1].Thickness * (-100) ), 315 );
-					DebugDPumaDrawRect(hLineKillerWindow, LinePoints, 0x00ff00, -25, 315 );
 
 					if ( gKillZone > 0 )
 					{
@@ -303,7 +251,6 @@ Bool32 SearchAndKill ( PRSPreProcessImage Image, LinesTotalInfo *LTInfo )
 						KillPoints[3].x = LinePoints[3].x - (int16_t)gKillZone;
 						KillPoints[3].y = LinePoints[3].y - (int16_t)gKillZone;
 
-						DebugDPumaDrawRect(hLineKillerWindow, KillPoints, 0x00ef00, 1, 315 );
 					}
 				}
 
@@ -320,26 +267,12 @@ Bool32 SearchAndKill ( PRSPreProcessImage Image, LinesTotalInfo *LTInfo )
 	 }
 	 if ( bShowLineDebug || bShowStepLineDebug )
 	 {
-		if ( bShowStepLineDebug )
-		{
-			LDPUMA_Console("LineKiller: Нажми на что нибудь и пойдем дальше...\n");
-			LDPUMA_WaitUserInput( NULL, hLineKillerWindow );
-		}
 
-		LDPUMA_DeleteLines(hLineKillerWindow, 315);
-		LDPUMA_DeleteRects(hLineKillerWindow, 316);
 		ZoomRect.top    = 0;
 		ZoomRect.bottom = 0;
 
 		//if ( bShowStepLineDebug )
 			//LDPUMA_ZoomToRect(NULL, &ZoomRect);
-	 }
-	 if ( !LDPUMA_Skip(hDebugKillLinesShowComponentsAfter) )
-	 {
-		DebugDPumaShowComponents( Image, hLineKillerWindow,0xfefe00, -100, 314);
-		LDPUMA_Console("Вот, то что стало после.. теперь нажми что нибудь и пошли дальше...\n");
-		LDPUMA_WaitUserInput( NULL, hLineKillerWindow );
-		LDPUMA_DeleteRects(hLineKillerWindow, 314);
 	 }
 	return TRUE;
 }
@@ -423,10 +356,7 @@ Bool32 ComponentFilter( PRSPreProcessImage Image, LineInfo *Line)
 
 						j += sprintf( str + j, "\n" );
 
-						if ( bShowLineDebugData )
-							LDPUMA_Console(str);
 
-						LDPUMA_DrawRect(hLineKillerWindow, &Rc, 0, 0xff0000, -50, 316);
 						bDieComponent = FALSE;
 					}
 				}
@@ -773,39 +703,6 @@ Bool32 CheckSquare(LineInfo *Line, Rect16 *Rect, uint32_t KillZone, uint32_t Rat
 	}
 
 	return bRet;
-}
-/////////////////////////////////////////////////////////////////////////////////////////////////////
-//
-void DebugDPumaDrawRect(Handle hWindow, Point16 * Points, uint32_t Color, int32_t Thickness, uint32_t Group)
-{
-	LDPUMA_DrawLine(hWindow, &Points[0], &Points[1], 0, Color, (int16_t)Thickness, Group );
-	LDPUMA_DrawLine(hWindow, &Points[1], &Points[2], 0, Color, (int16_t)Thickness, Group );
-	LDPUMA_DrawLine(hWindow, &Points[2], &Points[3], 0, Color, (int16_t)Thickness, Group );
-	LDPUMA_DrawLine(hWindow, &Points[3], &Points[0], 0, Color, (int16_t)Thickness, Group );
-}
-/////////////////////////////////////////////////////////////////////////////////////////////////////
-//
-void DebugDPumaShowComponents(PRSPreProcessImage Image, Handle hWindow, uint32_t Color, int32_t Thickness, uint32_t Group)
-{
-	CCOM_comp * pcomp;
-	Rect16 Rc;
-
-	pcomp = CCOM_GetFirst (*Image->phCCOM, NULL);
-	if(!pcomp)
-		return;
-
-	do
-	{
-		Rc.left   = pcomp->left;
-		Rc.right  = pcomp->left + pcomp->w /*- 1*/;
-		Rc.top    = pcomp->upper;
-		Rc.bottom = pcomp->upper + pcomp->h /*- 1*/;
-
-		LDPUMA_DrawRect(hWindow, &Rc, 0, Color, (int16_t)Thickness, Group);
-
-		pcomp = CCOM_GetNext (pcomp, NULL);
-
-	} while( pcomp != NULL );
 }
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 // end of file

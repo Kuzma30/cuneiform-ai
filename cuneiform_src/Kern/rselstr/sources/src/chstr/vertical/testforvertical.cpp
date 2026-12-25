@@ -99,9 +99,9 @@ RSELSTR_FUNC(Bool32) RSELSTR_TestForVertical(CCOM_handle hCCOM,CPAGE_page hCPage
  uchar* flmovey=NULL;
 
  MainWindowD=NULL;
- MainWindowD=LDPUMA_GetWindowHandle ("Изображение после разворота");
+ MainWindowD=NULL;
  if(!MainWindowD)
-    MainWindowD=LDPUMA_GetWindowHandle ("Main");
+    MainWindowD=NULL;
 
  inf_str_h=15;
  inf_str_w=8;
@@ -449,10 +449,7 @@ CCOM_handle CreateContainer(CPAGE_page hCPage,CCOM_handle hCCOM_old,Rect16 Rc)
 	   new_comp=CCOM_New(hCCOM_new,comp->upper,comp->left,comp->w,comp->h);
 	   if(new_comp)
 	   {
-		if(comp->size_linerep<0)
-			;
-		else
-		{
+		if(!(comp->size_linerep<0)) {
          if(!CCOM_Copy(new_comp,comp) )
 		       CCOM_Delete(hCCOM_new,comp);
 		}

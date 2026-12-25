@@ -3,7 +3,6 @@ include_directories(src/incl)
 include_directories(src/capdrop)
 
 add_library(rpstr ${LIBTYPE}
-${SNP_SRC}
 src/capdrop/cap_drop.cpp 
 src/incl/cor_incl.cpp 
 src/cor_spel.cpp 

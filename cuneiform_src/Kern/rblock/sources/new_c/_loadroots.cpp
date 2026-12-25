@@ -73,7 +73,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "newfunc.h"
 # include "exc.h"
 # include "excdefs.h"
-# include "dpuma.h"
 # include "polyblock.h"
 # include "ctp.h" //Rom 08-02-99
 # include "pic&table.h"
@@ -90,18 +89,17 @@ int NPFGetBD(void);
 
 # undef __LOAD_ROOTS_C__
 
-extern Handle hDebugCancelPicturesAndTables;
 #define POSSIBLE_PICTURES CPAGE_GetInternalType("possible pictures")
 
 Bool32 Open_Res_Log( void )
 {
 
-	logFile_comp   = LDPUMA_FOpen(LOGFILENAME_COMP  ,"at");
-	resFile_comp   = LDPUMA_FOpen(RESFILENAME_COMP  ,"at");
-	logFile_pict   = LDPUMA_FOpen(LOGFILENAME_PICT  ,"at");
-	resFile_pict   = LDPUMA_FOpen(RESFILENAME_PICT  ,"at");
-	logFile_blocks = LDPUMA_FOpen(LOGFILENAME_BLOCKS,"at");
-	resFile_blocks = LDPUMA_FOpen(RESFILENAME_BLOCKS,"at");
+	logFile_comp   = NULL;
+	resFile_comp   = NULL;
+	logFile_pict   = NULL;
+	resFile_pict   = NULL;
+	logFile_blocks = NULL;
+	resFile_blocks = NULL;
 
 
 
@@ -113,32 +111,26 @@ Bool32 Close_Res_Log( void )
 
 	if (logFile_comp!=NULL)
 	{
-		LDPUMA_FClose(logFile_comp  );
 		logFile_comp=NULL;
 	}
 	if (resFile_comp!=NULL)
 	{
-		LDPUMA_FClose(resFile_comp  );
 		resFile_comp=NULL;
 	}
 	if (logFile_pict!=NULL)
 	{
-		LDPUMA_FClose(logFile_pict  );
 		logFile_pict=NULL;
 	}
 	if (resFile_pict!=NULL)
 	{
-		LDPUMA_FClose(resFile_pict  );
 		resFile_pict=NULL;
 	}
 	if (logFile_blocks!=NULL)
 	{
-		LDPUMA_FClose(logFile_blocks  );
 		logFile_blocks=NULL;
 	}
 	if (resFile_blocks!=NULL)
 	{
-		LDPUMA_FClose(resFile_blocks  );
 		resFile_blocks=NULL;
 	}
 
@@ -266,11 +258,8 @@ Bool32 PicturesSecondStage(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 			Result1 = 0;
 			Result2 = 0;
 			sprintf(tmp_str, " %i Result1 (must be 0)\n", Result1);
-			LDPUMA_FPuts(logFile_comp,tmp_str);
 			sprintf(tmp_str, " %i Result2 (must be 0)\n", Result2);
-			LDPUMA_FPuts(logFile_comp,tmp_str);
 			sprintf(tmp_str, " %i (nComps)\n", nComps);
-			LDPUMA_FPuts(logFile_comp,tmp_str);
 
 			comp = CCOM_GetFirst(hCCOM, &MyFiltrateIn);
 			while(comp)
@@ -281,9 +270,7 @@ Bool32 PicturesSecondStage(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 				{
 
 					sprintf(tmp_str, " %i  (comp->h)\n", comp->h);
-					LDPUMA_FPuts(logFile_comp,tmp_str);
 					sprintf(tmp_str, " %i  (pBlockHystogram[comp->h])\n", pBlockHystogram[comp->h]);
-					LDPUMA_FPuts(logFile_comp,tmp_str);
 
 
 					//Result1 += OVERALL*pBlockHystogram[comp->h];
@@ -306,11 +293,8 @@ Bool32 PicturesSecondStage(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 			Result2 = Result2/40;
 
 			sprintf(tmp_str , " Picture %i (i)\n", i);
-			LDPUMA_FPuts(logFile_comp,tmp_str);
 			sprintf(tmp_str, " %i (Result1)\n", Result1);
-			LDPUMA_FPuts(logFile_comp,tmp_str);
 			sprintf(tmp_str, " %i (Result2)\n", Result2);
-			LDPUMA_FPuts(logFile_comp,tmp_str);
 
 			if(Result1 + Result2 > CONDITION1)
 			{
@@ -396,10 +380,7 @@ Bool32 PicturesSecondStage(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 				 (pPics[i].left  + pPics[i].w + HOR_BOUND_SIZE > pPics[j].left)&&
 				 (pPics[i].upper + pPics[i].h + VER_BOUND_SIZE > pPics[j].upper) )
 			{
-			   if(NPFArbitr(&(pPics[j]),&(pPics[i]),1))
-					;
-               else
-			   {
+			   if(!(NPFArbitr(&(pPics[j]),&(pPics[i]),1))) {
 				common = pPics[i];
 				if (pPics[i].upper >= pPics[j].upper)
 					common.upper = pPics[j].upper;
@@ -425,9 +406,7 @@ Bool32 PicturesSecondStage(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 
 //	LastCheck( hCCOM, hCPAGE);
 
-	LDPUMA_FPuts(resFile_pict, "  <4 Н После второго прохода \n");
 	sprintf(tmp_str, "  <4 Р %d %d %d \n", nPics,0 ,0);
-	LDPUMA_FPuts(resFile_pict, tmp_str);
 
 //Almi 12.07.00
     GetPageInfo(hCPAGE, &info);
@@ -475,13 +454,11 @@ Bool32 PicturesSecondStage(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 
 		sprintf(tmp_str, "  <4 О 1 %4d %4d %4d %4d %d \n",
 			pPics[i].left, pPics[i].upper, pPics[i].left + pPics[i].w, pPics[i].upper, pPics[i].h);
-		LDPUMA_FPuts(resFile_pict,tmp_str);
 
 
 	  CPAGE_CreateBlock(hCPAGE, TYPE_IMAGE,0,0,&block,sizeof(POLY_));
 	}
 
-	LDPUMA_FPuts(resFile_pict, "  <4 К После второго прохода \n");
 
 
 	return TRUE;
@@ -639,18 +616,15 @@ Bool32 ReadRoots(CCOM_handle hCCOM, Bool32 BLOCKS)
 			if (BLOCKS)  //Если мы находимся на этапе выделения фрагментов
 			{
 				//if(!SearchPicturesSecond(hCCOM,  BLOCKS, comp)) goto lNextComp;
-				if(SearchPicturesSecond(hCCOM,  BLOCKS, comp))
+				if(!IsNotGoodComp(pInfo, comp))
 				{
-					if(!IsNotGoodComp(pInfo, comp))
+					if (nPics % PICS_QUANTUM == 0)
 					{
-						if (nPics % PICS_QUANTUM == 0)
-						{
-							pPics = (CCOM_comp *) realloc (pPics,
-								(size_t) ((nPics / PICS_QUANTUM + 1)* PICS_QUANTUM * sizeof (CCOM_comp)));
-						}
-
-						pPics[nPics++] = *comp; // составляем перечень картинок
+						pPics = (CCOM_comp *) realloc (pPics,
+							(size_t) ((nPics / PICS_QUANTUM + 1)* PICS_QUANTUM * sizeof (CCOM_comp)));
 					}
+
+					pPics[nPics++] = *comp; // составляем перечень картинок
 				}
 			}
 			goto lNextComp;
@@ -667,19 +641,11 @@ Bool32 ReadRoots(CCOM_handle hCCOM, Bool32 BLOCKS)
 	if (BLOCKS)
 	{
 		sprintf(tmp_str, "  <4 П После снятия линий %d компонент \n", nComps);
-		LDPUMA_FPuts(resFile_comp,tmp_str);
 		sprintf(tmp_str, "  <4 Р %d \n", i);
-		LDPUMA_FPuts(resFile_comp, tmp_str);
-		LDPUMA_FPuts(resFile_comp, "  <3 К Компоненты \n");
-		LDPUMA_FPuts(resFile_comp, "  <2 К Страница \n");
 
 		PicturesSecondStage(hCCOM, pPage); // объединить все картинки (теоретически)
 
-		if (LDPUMA_Skip(hDebugCancelPicturesAndTables))
-		{
-			DeleteRootsFromTables();
-			DeleteRootsFromPictures();
-		}
+		DeleteRootsFromPictures();
 	}
 
 	nBigLetters = 0;

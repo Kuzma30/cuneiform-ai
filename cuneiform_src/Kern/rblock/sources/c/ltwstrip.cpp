@@ -390,7 +390,6 @@ Bool WSB_BreakBlock (BLOCK * p, WSB_POINT Point)
 # ifdef LT_DEBUG
     if (LT_DebugGraphicsLevel >= 4)
     {
-        LT_GraphicsClearScreen ();
         pDebugBlock    = p;
         xDebugVertLine = xBreakingLine;
         LT_GraphicsBlockOutput2    ("Break, breaked with WSB");
@@ -441,7 +440,6 @@ Bool WSB_BreakBlock (BLOCK * p, WSB_POINT Point)
 # ifdef LT_DEBUG
     if (LT_DebugGraphicsLevel >= 3 && bLineCorrected)
     {
-        LT_GraphicsClearScreen ();
         pDebugBlock    = p;
         xDebugVertLine = iBreakingColumn + p -> Rect.xLeft; ;
         LT_GraphicsBlockOutput2    ("Corrected WSB line");
@@ -681,7 +679,6 @@ Bool WSB_CutUpperLine (BLOCK * p, WSB_POINT Point)
 # ifdef LT_DEBUG
     if (LT_DebugGraphicsLevel >= 2)
     {
-        LT_GraphicsClearScreen ();
         pDebugBlock    = p;
         xDebugVertLine = Point.xMain + xWSB_HystOffset;
         LT_GraphicsBlockOutput2 ("?? WSB Cut Line ??");

@@ -57,10 +57,8 @@
 #include<stdio.h>
 #include<string.h>
 #include "clinefunc.h"
-#include "dpuma.h"
 #include "compat_defs.h"
 
-extern Handle MemStat;
 #define ADD_LEN_MAS   50
 
 extern int len_inv_mas;

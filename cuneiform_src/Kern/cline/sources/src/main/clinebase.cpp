@@ -57,7 +57,6 @@
 #include <assert.h>
 #include <stdlib.h>
 
-# include "dpuma.h"
 # include "lcline.h"
 # include "time.h"
 
@@ -67,11 +66,7 @@
 #define SNAP_ROOT_MAIN_DEBUG                "Главная отладка"
 
 //////////////////////////////////////////////////////////////////GLOBAL VARIABLES
-Handle Root = NULL;
-Handle MemStat = NULL;
 
-int CLINE_Debug;
-int CLINE_Debug_2;
 int size_inv = 0;
 int size_event = 0;
 int size_cupoint = 0;
@@ -98,7 +93,6 @@ void DeleteData(void);
 //////////////////////////////////////////////////////////////////////////////////
 //
 CLINE_FUNC Bool CLINE_Init(int, Handle) {
-	LDPUMA_Init(0, NULL);
 
 	pLCont = NULL;
 	pMainCont = NULL;
@@ -114,23 +108,10 @@ CLINE_FUNC Bool CLINE_Init(int, Handle) {
 		return FALSE;
 	}
 
-	CLINE_Debug = 0;
-	CLINE_Debug_2 = 0;
 
 	//    LDPUMA_Registry(&MainDebug,SNAP_ROOT_MAIN_DEBUG,NULL);
 
-	LDPUMA_Registry(&Root, "Контейнер линий", NULL);
-	LDPUMA_RegistryHelp(
-			Root,
-			"<Ответственный тов. Степаненков> \
-                        \n Вершина отладки контейнера линий.",
-			FALSE);
-	LDPUMA_RegVariable(Root, "CLINE_DEBUG", &CLINE_Debug, "int");
-	LDPUMA_RegVariable(Root, "CLINE_DEBUG_WEAK", &CLINE_Debug_2, "int");
 
-	LDPUMA_Registry(&MemStat, "Отпись статистики по памяти", Root);
-	LDPUMA_RegistryHelp(MemStat,
-			"Разрешить отпись статистики по памяти в файл clstat.res", FALSE);
 
 	return TRUE;
 }
@@ -138,7 +119,6 @@ CLINE_FUNC Bool CLINE_Init(int, Handle) {
 //
 CLINE_FUNC Bool CLINE_Done() {
 	DeleteData();
-	LDPUMA_Done();
 	return TRUE;
 }
 //////////////////////////////////////////////////////////////////////////////////

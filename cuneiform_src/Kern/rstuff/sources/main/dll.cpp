@@ -70,7 +70,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rstuff.h"
 #include "rsfunc.h"
 #include "rsmemory.h"
-#include "dpuma.h"
 #include "pumadef.h"
 #include "smetric.h"
 
@@ -102,35 +101,9 @@ Bool32 gbRSLT = FALSE;
 
 /////////////////////////////////////////////////////////////////////////////////////////
 static Handle            ghInst =  NULL;
-Handle ObvKillLines;
-Handle OKL;
-Handle Zone;
-Handle OrtMove;
-Handle hNewLine;
-Handle hDotLine;
 //Handle hUseCLine;
-Handle hAngles;
-Handle hCalcMuchSkew;
-Handle hTalkMuchSkew;
-Handle MainDebug;
-Handle hNotTestAlik;
-Handle NotKillPointed;
 
-Handle hMainTime;
-Handle hPrep;
-Handle hContBigComp;
-Handle hSearchLine;
-Handle hCalcIncline;
-Handle hOrto;
-Handle hVerOrNewLine;
-Handle hKillLine;
-Handle hPrep2;
-Handle hKillLineAfter;
-Handle hEnd;
-Handle hDebugAutoTemplate;
 Handle hWndTurn=NULL;
-Handle hDebugPreprocess;
-Handle hDebugPrintResolution;
 
 int KVO=1;
 int move;
@@ -149,7 +122,6 @@ RSTUFF_FUNC(Bool32) RSTUFF_Init(uint16_t wHeightCode,Handle hStorage)
 
 	wHighErrCode = wHeightCode;
 
-	LDPUMA_Init(0, NULL);
 //	Buffer=NULL;
 //	Buffer=(uchar*)RSTUFFAlloc(BufferSize*sizeof(uchar));
 //	if(!Buffer)
@@ -207,12 +179,7 @@ RSTUFF_FUNC(Bool32)RSTUFF_Done()
         return FALSE;
 	}*/
 
-    if (!RLINE_Done())
-    {
-        return FALSE;
-    }
 
-	LDPUMA_Done();
 
 	return TRUE;
 }
@@ -358,91 +325,25 @@ void SetReturnCode_rstuff(uint32_t rc)
 void DebugInit (void)
 {
 	hWndTurn=NULL;
-	LDPUMA_Registry(&hMainTime,SNAP_ROOT_MAIN_TIME_CONTROL,NULL);
 
-	LDPUMA_Registry(&hPrep,"Подготовка.",hMainTime);
-	LDPUMA_RegistryHelp(hPrep,"Автоповорот.Выделение компонент.Формирование изображения.",FALSE);
-	LDPUMA_Registry(&hSearchLine,"LNS.Поиск линий.",hMainTime);
-	LDPUMA_Registry(&hCalcIncline,"Вычисление углов наклона..",hMainTime);
-	LDPUMA_Registry(&hOrto,"Ортосдвиг страницы.",hMainTime);
-  LDPUMA_Registry(&hContBigComp,"Заполнение контейнера BigComp",hMainTime);
-	LDPUMA_Registry(&hVerOrNewLine,"Верификация или второй проход.",hMainTime);
-	LDPUMA_Registry(&hKillLine,"Снятие линий.",hMainTime);
-	LDPUMA_Registry(&hPrep2,"После снятия.",hMainTime);
-	LDPUMA_RegistryHelp(hPrep2,"Выделение компонент.Формирование изображения.",FALSE);
-	LDPUMA_Registry(&hKillLineAfter,"Доубитие линий.",hMainTime);
-	LDPUMA_Registry(&hEnd,"От RSTUFF до RMARKER",hMainTime);
 
-	 LDPUMA_Registry(&MainDebug,SNAP_ROOT_MAIN_DEBUG, NULL );
 
-	 LDPUMA_Registry(&hDebugRoot, SNAP_ROOT_STUFF, NULL);
 
-	LDPUMA_Registry(&hDebugPreprocess, SNAP_STUFF_BINARIZE, hDebugRoot);
-	LDPUMA_Registry(&hDebugPrintResolution, "Печать нового разрешения", hDebugPreprocess);
-	LDPUMA_RegistryHelp(hDebugPrintResolution, "Вывести на консоль разрешение, установленноге по компонентам, в случае его отличия от исходного", FALSE);
 
-	LDPUMA_Registry(&hDebugKillLines, SNAP_STUFF_KILL_LINES, hDebugRoot);
-    LDPUMA_RegistryHelp(hDebugKillLines,
-            "<Ответственный: A.Коноплев> Поиск и удаление линий и прилежащих к ним компонент."
-            ,FALSE);
-    LDPUMA_RegVariable(hDebugKillLines,"Убить найденышей",&gKillComponents,"unsigned");
-    LDPUMA_RegVariable(hDebugKillLines,"Зона поражения (в пикселах)",&gKillZone,"unsigned");
-    LDPUMA_RegVariable(hDebugKillLines,"Покрытие (0 - 255)",&gKillRate,"unsigned");
 
-    LDPUMA_Registry(&hDebugKillLinesStep,SNAP_KILL_LINES_STEP, hDebugKillLines);
-    LDPUMA_RegistryHelp(hDebugKillLinesStep,
-            "Пошаговый проход."
-            ,FALSE);
 
-    LDPUMA_Registry(&hDebugKillLinesData,SNAP_KILL_LINES_DATA, hDebugKillLines);
-    LDPUMA_RegistryHelp(hDebugKillLinesData,
-            "Сама по себе не функционирует"
-            ,FALSE);
 
-    LDPUMA_Registry(&hDebugKillLinesShowComponentsBefore,SNAP_KILL_LINES_SHOW_BEFORE, hDebugKillLines);
-    LDPUMA_RegistryHelp(hDebugKillLinesData,
-            "Показывает компоненты до удаления всех линий"
-            ,FALSE);
-    LDPUMA_Registry(&hDebugKillLinesShowComponentsAfter,SNAP_KILL_LINES_SHOW_AFTER, hDebugKillLines);
-    LDPUMA_RegistryHelp(hDebugKillLinesData,
-            "Показывает компоненты после удаления всех линий"
-            ,FALSE);
 
-	LDPUMA_Registry(&OKL,"Тривиальное удаление линий" ,hDebugRoot);
-    LDPUMA_RegistryHelp(OKL,
-            "<Ответственный тов. Степаненков> \
-              \n Корневая вершина отладки тривиального удаления линий\
-			  Активизация вершины приведёт именно к этому способу их удаления.",FALSE);
 
-    LDPUMA_Registry(&Zone,"Расширить КВО",OKL);
-    LDPUMA_RegistryHelp(Zone,"Увеличить ширину линии на 2*...",FALSE);
-    LDPUMA_RegVariable(Zone,"Height+",&KVO,"int");
-    LDPUMA_Registry(&hNotTestAlik,"Не проверять Алика",OKL);
-    LDPUMA_RegistryHelp(hNotTestAlik,"Не проверять Алика",FALSE);
 
 //	LDPUMA_Registry(&InsideKill,"Удаление линий Алика" ,MainDebug);
 //	LDPUMA_RegistryHelp(InsideKill,"Разрешить удаление линий Алика",FALSE);
-	LDPUMA_Registry(&NotKillPointed,"Не удалять точечные линии" ,MainDebug);
-	LDPUMA_RegistryHelp(NotKillPointed,"Не удалять точечные линии",FALSE);
-	LDPUMA_Registry(&OrtMove,"Этап ортогонализующего сдвига." ,NULL);
-	LDPUMA_Registry(&ObvKillLines,"Тривиальное удаление линий." ,MainDebug);
-	LDPUMA_RegistryHelp(ObvKillLines,"Разрешить тривиальное удаление линий.",FALSE);
 
-    LDPUMA_Registry (&hDotLine,"Поиск точечных линий.", MainDebug);
-    LDPUMA_RegistryHelp(hDotLine, "Включить поиск точечных линий библиотекой RShellLines", FALSE);
 
 //    LDPUMA_RegVariable(OrtMove,"Сдвиг",&move,"int");
 
-    LDPUMA_Registry (&hNewLine,"Верификация линий.",MainDebug);
-    LDPUMA_RegistryHelp (hNewLine,"Веривикация линий вместо второго прохода Алика", FALSE);
 //	LDPUMA_Registry (&hUseCLine,"Работа с контейнером линий",NULL);
 
-	LDPUMA_Registry(&hAngles, "Вычисление углов.",hDebugRoot);
-	LDPUMA_RegistryHelp(hAngles, "Вычисление углов.",FALSE);
-	LDPUMA_Registry(&hCalcMuchSkew, "Вычислить разные углы.",hAngles);
-	LDPUMA_RegistryHelp(hCalcMuchSkew, "Вычислить разные углы.", FALSE);
-	LDPUMA_Registry(&hTalkMuchSkew, "Рассказать о разных углах.",hAngles);
-	LDPUMA_RegistryHelp(hTalkMuchSkew, "Рассказать о разных углах.", FALSE);
 /*-Andrey: moved to RNORM
 //-----------------------
 	LDPUMA_Registry(&hDebugAutoTemplate,"Автоматическое ограничение области распознавания.",hMainTime);

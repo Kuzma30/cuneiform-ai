@@ -77,7 +77,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "cpagetyps.h"
 #include "rtfedwrite.h"
 #include "frmtpict.h"
-#include "dpuma.h"
 #include "pumadef.h"
 #include "ctdib.h"
 #include "ctiimage.h"
@@ -162,7 +161,6 @@ Bool WritePict( uint32_t IndexPict,RtfSectorInfo* SectorInfo /*, CString* PictSt
 	CPAGE_PICTURE pict = {0};
 
 
-	LDPUMA_Skip(hTest);
 
 #ifdef EdWrite
 	CED_para 	hParagraph=NULL;
@@ -300,7 +298,6 @@ Bool WritePict( uint32_t IndexPict,RtfSectorInfo* SectorInfo /*, CString* PictSt
 				break;
 			}
 			// end piter
-			LDPUMA_Skip(hTestDIBData);
 			in.MaskFlag = FALSE;
 			if(CIMAGE_GetDIBData((puchar)PUMA_IMAGE_USER,&in,&pOutDIB))
 			{// Соберем изображение
@@ -310,7 +307,6 @@ Bool WritePict( uint32_t IndexPict,RtfSectorInfo* SectorInfo /*, CString* PictSt
 				char * lpName = szPictName;
 
 
-				LDPUMA_Skip(hTestTurn);
 				if(CIMAGE_WriteDIB((puchar)szPictName,pOutDIB,TRUE))
 				{
 					switch(pinfo.Angle)
@@ -338,7 +334,6 @@ Bool WritePict( uint32_t IndexPict,RtfSectorInfo* SectorInfo /*, CString* PictSt
 				}
 
 				// Довернем изображение на малый угол.
-				LDPUMA_Skip(hTestRotate);
 				if(!RIMAGE_Rotate((puchar)lpName,(puchar)szRotateName,
 					pinfo.Incline2048,2048, 0))
 				{
@@ -382,7 +377,6 @@ Bool WritePict( uint32_t IndexPict,RtfSectorInfo* SectorInfo /*, CString* PictSt
 					in.MaskFlag = TRUE;
 					// Получим размер маски
 					uint32_t nSize = 0;
-					LDPUMA_Skip(hTestGetMaskDIB);
 					if(CPAGE_PictureGetMask (h_Page,h_Pict,0,NULL,&nSize))
 					{
 						char * lpMask = (char*)malloc(sizeof(in) + nSize );
@@ -408,7 +402,6 @@ Bool WritePict( uint32_t IndexPict,RtfSectorInfo* SectorInfo /*, CString* PictSt
 						rc = FALSE;
 					}
 				}
-				LDPUMA_Skip(hTestWriteMetafile);
 				if(rc)
 				{
 					if(RtfWriteMode)
@@ -416,7 +409,6 @@ Bool WritePict( uint32_t IndexPict,RtfSectorInfo* SectorInfo /*, CString* PictSt
 					else
 					{
 #ifdef EdWrite
-  					LDPUMA_Skip(hTestWriteED);
 					PCTDIB pTmpDIB = new CTDIB;
 					pTmpDIB->SetDIBbyPtr(pOutDIB);
 
@@ -497,7 +489,6 @@ Bool WritePict( uint32_t IndexPict,RtfSectorInfo* SectorInfo /*, CString* PictSt
 						return FALSE;
 					}
 #endif
-					LDPUMA_Skip(hTestDeleteImage);
 					}
 				}
 				// piter
@@ -522,7 +513,6 @@ Bool WritePict( uint32_t IndexPict,RtfSectorInfo* SectorInfo /*, CString* PictSt
 	if(!RtfWriteMode)
  	SectorInfo->hObject = hPrevObject ;
 #endif
-	LDPUMA_Skip(hTestEnd);
 
 	return TRUE;
 }

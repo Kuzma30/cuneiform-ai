@@ -56,7 +56,6 @@
 
 #include <stdio.h>
 #include "clinefunc.h"
-#include "dpuma.h"
 
 extern LIST<CHLine>* pLCont;
 extern CHLine* pMainCont;
@@ -65,30 +64,8 @@ extern int size_event;
 extern int size_cupoint;
 extern int size_comp;
 extern int size_line;
-extern Handle MemStat;
 
 CLINE_FUNC void CLINE_Reset() {
-	if (!LDPUMA_Skip(MemStat) && LDPUMA_IsActive()) {
-		FILE* f = fopen("clstat.res", "w");
-		// objects reserved by each pool
-		int inv = Pool<CInterval>::BlockCount() * Pool<CInterval>::BlockLength();
-		int event = Pool<CEvent>::BlockCount() * Pool<CEvent>::BlockLength();
-		int comp = Pool<CComponent>::BlockCount() * Pool<CComponent>::BlockLength();
-		int cupoint = Pool<CCutPoint>::BlockCount() * Pool<CCutPoint>::BlockLength();
-		int line = Pool<CLine>::BlockCount() * Pool<CLine>::BlockLength();
-		int hline = Pool<CHLine>::BlockCount() * Pool<CHLine>::BlockLength();
-		fprintf(f, "Interval -   %d\n", inv);
-		fprintf(f, "Event    -   %d\n", event);
-		fprintf(f, "Comp     -   %d\n", comp);
-		fprintf(f, "Cupoint  -   %d\n", cupoint);
-		fprintf(f, "Line     -   %d\n", line);
-		fprintf(f, "HLine    -   %d\n", hline);
-		fprintf(f, "All Mem  -   %d\n", (int) (inv * sizeof(CInterval)
-				+ event * sizeof(CEvent) + comp * sizeof(CComponent)
-				+ cupoint * sizeof(CCutPoint) + line * sizeof(CLine)
-				+ hline * sizeof(CHLine)));
-		fclose(f);
-	}
 
 	pLCont->FastDel();
 	pMainCont = NULL;

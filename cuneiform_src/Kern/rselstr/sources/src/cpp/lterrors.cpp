@@ -82,7 +82,6 @@
 
 # include "my_mem.h"
 # include "glalloc.h"
-# include "dpuma.h"
 
 #include "compat_defs.h"
 
@@ -96,7 +95,6 @@ void FreeAllData(void) {
 
 void ErrorNoEnoughMemory (const char *message)
 {
-	LDPUMA_Console ("No enough memory - press any key\nMESSAGE:%s",message);
 	FreeAllData ();
 	SetReturnCode_rselstr(IDS_ERR_NO_MEMORY);
 	longjmp (fatal_error_exit, -1);
@@ -104,7 +102,6 @@ void ErrorNoEnoughMemory (const char *message)
 
 void ErrorInternal (const char *s)
 {
-	LDPUMA_Console ("Internal error: %s - press any key\n", s);
 	FreeAllData ();
 	SetReturnCode_rselstr(IDS_ERR_INTERNAL);
 	longjmp (fatal_error_exit, -1);
@@ -113,7 +110,6 @@ void ErrorInternal (const char *s)
 
 void ErrorEmptyPage (void)
 {
-	LDPUMA_Console ("Internal error: page is empty - press any key\n");
 	//    LT_Getch ();
 	FreeAllData ();
 	SetReturnCode_rselstr(IDS_ERR_EMPTYPAGE);

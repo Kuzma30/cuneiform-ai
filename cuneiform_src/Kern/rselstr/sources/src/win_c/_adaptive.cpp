@@ -67,7 +67,6 @@
 #define CREATE_STATUS
 #include "status.h"
 
-#include "dpuma.h"
 #include "newfunc.h"
 
 #include "layout.h"

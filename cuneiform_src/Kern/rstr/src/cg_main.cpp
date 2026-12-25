@@ -69,7 +69,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "p2libr.h"
 //#include "Alik_rec.h"
 #include "cut_glue.h"
-#include "dpuma.h"
 
 #include "compat_defs.h"
 
@@ -131,7 +130,6 @@ typedef struct grup_struct grup;
  extern uchar db_trace_flag;  // 2 - more detailed estimate (ALT-F7)
  extern Bool pass4_in;   //флаг: второй проход по странице
  extern int16_t  sMALL_SIZE; //минимальная высота "большого" элемента
- Handle hSnapBLcut;
 
  uchar sticks_left_to_bad[]  =  {"  1/!|l1IJ)}[]"};  // 0,1st pos reserved for liga_i, liga_exm
 												    // 2nd	for turkish i_sans_accent - Nick 12.06.02
@@ -470,7 +468,7 @@ adjust_3x5(TRUE);
 
 
 // if (pass4_in && bs_cut_en)
- if (pass4_in && LDPUMA_SkipEx(hSnapBLcut,FALSE,FALSE,1))
+ if (pass4_in)
  {
    glsnap('o',B, "pass2 cut by bases");
    base_lines_cut();
@@ -4185,19 +4183,7 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
    }
 
    if ( language != PUMA_LANG_RUSSIAN )
-     if ( B1->nvers )
-     {
-/*
-       if ( cut(B1) )
-         if ( (c=B1->vers[0].let)=='l' || c=='I' )
-         {
-           int16_t p=(int16_t)B1->vers[0].prob-trs2-2;
-           if ( p>0 )  discr_vers(B1,p,1);   //для всех версий -p1
-         }
-*/
-     }
-     else
-       if ( bad(B1) && !cut(B1)
+     if(!B1->nvers) if ( bad(B1) && !cut(B1)
             && B1->env && (B1->env->nl==1) && 3*B1->w<=B1->h  )
        {
          int16_t d=my_bases.ps>>2, bottom=B1->row+B1->h;

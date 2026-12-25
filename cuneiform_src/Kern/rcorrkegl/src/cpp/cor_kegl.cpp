@@ -70,7 +70,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "wrgb.h"
 #include "lst3_win.h"
 //#include "table.h"
-#include "dpuma.h"
 //#include "leodefs.h"
 #include "cor_kegl.h"
 #include "garbage.h"
@@ -160,14 +159,8 @@ typedef struct tagLineList       //список строк
 
 extern Bool32      gbFax100;
 extern Bool32 snap_enable;
-extern Bool32 exit_enable;
 extern uchar language;
 
-Bool32 gbGarbage = TRUE;
-Handle hSnapMain = 0;
-Handle hSnapEndPage = 0;
-Handle hSnapGarbage = 0;
-Handle hSnapGarbageLine = 0;
 
 static CPAGE_page hCPAGE;
 static KegTab  keg_tab;
@@ -176,7 +169,6 @@ static KegStat  keg_stats;            //статистика кеглей на �
 static uchar max_keg=0,min_keg=255;   //минимальный и максимальный кегли на страницы
 static int32_t version;                 //версия строки
 static uint32_t key=1;                  //для snap'а
-static int32_t skew=0;                  //поворот страницы (или строки?)
 static int32_t num_frag=0;              //число фрагментов на странице
 static Bool fr_ovf;                   //на странице больше FRAG_PAGE фрагментов
 static int16_t fragments[LINE_PAGE+FRAG_PAGE],*fragments_end=NULL,*cur_fragment;
@@ -193,10 +185,6 @@ static RecStat recstat[FRAG_PAGE];
 
 static PageWord cur_word;
 
-int Snap_Console(const char *text)
-{
-	return LDPUMA_Console(text);
-}
 
 static Bool32 get_stats();
 static void get_keg_tab();
@@ -207,9 +195,6 @@ static void  cor_gen_fragment();
 static Bool rtf_correct();
 
 static void  garbage_fragments();
-static void draw_fragments(uint32_t color);
-static void draw_fragment(CPAGE_block hBlock, uint32_t color, uint32_t key);
-static void display_fragment(RecStat *rsti, uint32_t color, uint32_t key);
 static Bool in_gap(int32_t top, int32_t bottom, uchar *proj);
 static Bool condition1(RecStat *rsti);
 static Bool condition2(RecStat *rsti);
@@ -235,7 +220,6 @@ static int32_t rect_dist(Rect32 *main, Rect32 *test);
 static int32_t dist_border(Rect32 *rect);
 static Bool add2list(LineNumber **frag_lines, int32_t fn, int32_t ln);
 
-static void draw_keg(const char *str);
 
 static void kegl_by_frag();
 static void keg_frag_stats();
@@ -251,28 +235,18 @@ Bool32 CorrectKegl(int32_t ver)
   version=ver;
   get_stats();
 
-  draw_keg("");
   make_correct();
-  draw_keg("after correction");
 
   rtf_correct();
 
 //выравнивание по фрагментам (kegf)
   kegl_by_frag();
-  draw_keg("by fragments");
   rtf_correct();
 
-  LDPUMA_DeleteRects(NULL, key);
 
-  if (gbGarbage)
-  {
-    if (!fr_ovf)
-      garbage_fragments();
-    else
-      if (snap_enable)  LDPUMA_Console("Мусор не чищен: много фраментов\n");
-  }
+  if (!fr_ovf)
+    garbage_fragments();
 
-  LDPUMA_DeleteRects(NULL, key);
   return TRUE;
 
 }
@@ -310,8 +284,6 @@ static Bool32 get_stats()
   {
     line = CSTR_GetLineHandle (i, version);
 
-	  if( exit_enable )
-		  return FALSE;
 
 //    if (!LDPUMA_SkipEx(hSnapMain,TRUE,FALSE,1))
 //      LDPUMA_CSTR_Monitor(hSnapMain,line,0,myMonitorProc);
@@ -580,7 +552,6 @@ static Bool make_correct()
 //проставляет кегль для надежного слова (опорный) и далее влево и вправо,
 // пока в вариантах есть опорный
 {
-  LDPUMA_DeleteRects(NULL, key);
 
   for (cur_fragment=fragments,cur_font=fragfont;
        cur_fragment<fragments_end;
@@ -652,20 +623,6 @@ static void  cor_fax_fragment()
   {
     set_word_keg(opt_keg);
     mark_word(RGB(0,0,0));
-    if( snap_enable && !LDPUMA_SkipEx(hSnapMain,TRUE,FALSE,1))
-    {
-      CSTR_line line = CSTR_GetLineHandle (cur_fragment[cur_word.line], version);
-      if (line)
-      {
-        uchar msg[20];
-        CSTR_attr  l_attr;
-        CSTR_GetLineAttr(line,&l_attr);
-        sprintf((char*)msg,"fragment=%d",l_attr.fragment);
-        LDPUMA_Console((const char*)msg);
-        LDPUMA_RasterText((char*)msg);
-//        LDPUMA_CSTR_Monitor(hSnapMain,line,0,myMonitorProc);
-      }
-    }
   }
   while(next_word());
 }
@@ -751,42 +708,12 @@ static void  cor_gen_fragment()
         break;
 
     }
-    if( snap_enable && !LDPUMA_SkipEx(hSnapMain,TRUE,FALSE,1))
-    {
-      CSTR_line line = CSTR_GetLineHandle (cur_fragment[rely.line], version);
-      if (line)
-      {
-        uchar msg[20];
-        CSTR_attr  l_attr;
-        CSTR_GetLineAttr(line,&l_attr);
-        sprintf((char*)msg,"fragment=%d",l_attr.fragment);
-        LDPUMA_Console((const char*)msg);
-        LDPUMA_RasterText((char*)msg);
-//        LDPUMA_CSTR_Monitor(hSnapMain,line,0,myMonitorProc);
-      }
-    }
   }
 }
 
 static void mark_word(uint32_t color)
 {
   CSTR_rast_attr  attr;
-  if( snap_enable && !LDPUMA_SkipEx(hSnapMain,FALSE,TRUE,1))
-  {
-    CSTR_rast cur=cur_word.beg;
-
-    if (!cur)
-      return;
-
-    for ( ; cur != cur_word.end; cur=CSTR_GetNextRaster(cur, flg_all))
-    {
-      Rect16 box;
-      CSTR_GetAttr(cur,&attr);
-      box.left=attr.r_col;  box.right=box.left+attr.w-1;
-      box.top=attr.r_row;   box.bottom=box.top+attr.h-1;
-      LDPUMA_DrawRect(NULL,&box,skew,color,1,key);
-    }
-  }
 }
 
 static Bool  set_cur_word(PageWord *pw)
@@ -1018,8 +945,6 @@ static Bool rtf_correct()
     line = CSTR_GetLineHandle (i, version);
     if( line )
     {
-		  if( exit_enable )
-			  return FALSE;
 
       rst = CSTR_GetFirstRaster(line);
       for(;rst;rst=CSTR_GetNext(rst))
@@ -1039,14 +964,6 @@ static Bool rtf_correct()
         attr.kegf=keg;
         CSTR_SetAttr(rst,&attr);
       }
-    }
-    if (snap_enable && !LDPUMA_SkipEx(hSnapMain,FALSE,TRUE,1))
-    {
-      uchar msg[80];
-      sprintf((char*)msg,"Line %d corrected\n",i);
-      LDPUMA_Console((const char*)msg);
-      LDPUMA_RasterText((char*)msg);
-//      LDPUMA_CSTR_Monitor(hSnapMain,line,0,myMonitorProc);
     }
   }
   return TRUE;
@@ -1072,12 +989,6 @@ static void garbage_fragments()
 
   min_keg=255,max_keg=0;
 
-  if( snap_enable && !LDPUMA_SkipEx(hSnapGarbage,FALSE,TRUE,1) )
-  {
-    draw_fragments(wRGB(255,0,255));
-//    if (line)  LDPUMA_CSTR_Monitor(hSnapGarbage,line,0,myMonitorProc);
-    LDPUMA_DeleteLines(NULL, key);
-  }
 
 //маркировка хороших фрагментов и охватывающий прямоугольник
   for (cur_fragment=fragments,rsti=recstat;
@@ -1172,20 +1083,6 @@ static void garbage_fragments()
         page_num=NULL;
     }
 
-    if (snap_enable && !LDPUMA_SkipEx(hSnapGarbage,FALSE,TRUE,1) )
-    {
-      uint32_t color=wRGB(255,0,255);
-      if (rsti->flag & RS_GOOD)  color=wRGB(0,255,0);
-      else
-      if (rsti->flag & RS_BAD)   color=wRGB(255,255,0);
-      else
-      if (rsti->flag & RS_STRANGE)
-      {
-        color=wRGB(255,196,0);
- 				Snap_Console("Ошибки в атрибутах растра\n");
-      }
-      display_fragment(rsti,color,key);
-    }
   }
 
 
@@ -1227,10 +1124,6 @@ static void garbage_fragments()
     if (main_found)    //есть костяк из надежный фрагментов
     {
       rsti->flag=RS_BAD;
-      if( snap_enable && !LDPUMA_SkipEx(hSnapGarbage,FALSE,TRUE,1) )
-      {
-        display_fragment(rsti,wRGB(255,0,0),k_cur);
-      }
 
       rect=&rsti->rect;
       d=MIN(rect->bottom-rect->top,rect->right-rect->left);
@@ -1307,8 +1200,6 @@ static void garbage_fragments()
         page_num=NULL;
 
     }
-    if( snap_enable && !LDPUMA_SkipEx(hSnapGarbage,FALSE,TRUE,1) )
-      draw_fragment(rsti->hBlock,(rsti->flag & RS_GOOD) ? wRGB(0,0,255) : wRGB(0,255,255),key);
 
   }
 
@@ -1334,14 +1225,6 @@ static void garbage_fragments()
 		hBlock = hNext;
 	}
 
-  if( snap_enable && !LDPUMA_SkipEx(hSnapGarbage,FALSE,TRUE,1) )
-  {
-    LDPUMA_DeleteRects(NULL, key);
-    draw_fragments(wRGB(0,0,0));
-    line=CSTR_GetLineHandle (1, version);
-//    if (line)  LDPUMA_CSTR_Monitor(hSnapGarbage,line,0,myMonitorProc);
-    LDPUMA_DeleteRects(NULL, key);
-  }
 
 }
 
@@ -1399,79 +1282,8 @@ static Bool condition34(RecStat *rsti, int32_t ngood)
   return FALSE;
 }
 
-static void draw_fragments(uint32_t color)
-{
-	if(hCPAGE)
-  {
-	  CPAGE_block hBlock = CPAGE_GetBlockFirst(hCPAGE,TYPE_TEXT);
-	  while(hBlock)
-	  {
-      draw_fragment(hBlock,color,key);
-		  hBlock = CPAGE_GetBlockNext (hCPAGE,hBlock,TYPE_TEXT);
-	  }
-/*    if (line)
-      LDPUMA_CSTR_Monitor(hSnapMain,line,0,myMonitorProc);*/
-  }
-}
 
-static void display_fragment(RecStat *rsti, uint32_t color, uint32_t key)
-{
-  uchar msg[90];
 
-  draw_fragment(rsti->hBlock,color,key);
-
-  sprintf((char*)msg,"nsym=%d\n nbig=%d\n nlet=%d\n ndig=%d\n ngood=%d\n npunct=%d\n",
-               rsti->nsym, rsti->nbig, rsti->nlet, rsti->ndig, rsti->ngood, rsti->npunct);
-  LDPUMA_Console((const char*)msg);
-  LDPUMA_RasterText((char*)msg);
-
-  for (cur_line=1; cur_line<=*cur_fragment; cur_line++)
-  {
-    CSTR_line line = CSTR_GetLineHandle (cur_fragment[cur_line], version);
-//    if (line)  LDPUMA_CSTR_Monitor(hSnapGarbage,line,0,myMonitorProc);
-    if (LDPUMA_SkipEx(hSnapGarbageLine,FALSE,TRUE,1))  break;
-  }
-}
-
-static void draw_fragment(CPAGE_block hBlock, uint32_t color, uint32_t key)
-{
-	POLY_ poly;
-  uint32_t  v;
-
-  if (!hBlock)
-    return;
-
-  v=CPAGE_GetBlockData(hCPAGE,hBlock,TYPE_TEXT, &poly, sizeof(POLY_));
-	if(v==sizeof(POLY_))
-	{
-  //....
-	  COMMON *com=&poly.com;
-    Point32 p32=com->Vertex[0];
-    Point16 cv,pv,v0;
-    int32_t   i;
-    v0.x=(int16_t)p32.x;  v0.y=(int16_t)p32.y;
-    cv=v0;
-    for (i=1; i<com->count; i++)
-    {
-      Point32 p32=com->Vertex[i];
-      pv=cv;
-      cv.x=(int16_t)p32.x;  cv.y=(int16_t)p32.y;
-      LDPUMA_DrawLine(NULL,&pv,&cv,0,color,1,key);
-    }
-    LDPUMA_DrawLine(NULL,&v0,&cv,0,color,1,key);
-    if( snap_enable && !LDPUMA_SkipEx(hSnapGarbage,FALSE,TRUE,1) )
-    {
-      uchar msg[80];
-      sprintf((char*)msg,"draw=%d handle=%x\n",com->number,(unsigned int)((unsigned long)CPAGE_GetHandleBlock(hCPAGE, com->number)));
-      LDPUMA_Console((const char*)msg);
-      LDPUMA_RasterText((char*)msg);
-    }
-	}
-	else
-	{
-//			  ASSERT(0);
-	}
-}
 
 static CPAGE_block find_hBlock(int32_t fragment)
 {
@@ -1560,87 +1372,7 @@ static Bool add2list(LineNumber **frag_lines_list, int32_t fn, int32_t ln)
   return FALSE;
 }
 
-static void draw_keg(const char *str)
-{
-  if( snap_enable &&
-      ( !LDPUMA_SkipEx(hSnapMain,FALSE,TRUE,1) || !LDPUMA_SkipEx(hSnapEndPage,FALSE,TRUE,1) )
-    )
-  {
-    CSTR_line line = CSTR_GetLineHandle (1, version);
-    CSTR_rast       rst;
-    CSTR_rast_attr  attr;
-    uchar msg[1024],*s=msg,*se=msg+950;
-    uchar keg_range=max_keg-min_keg+1;
-    int32_t i;
-    int32_t n=CSTR_GetMaxNumber();
 
-    s += sprintf((char*)s,"%s\n",str);
-//      s += sprintf(s,"Фрагменты:\n");
-
-    LDPUMA_DeleteRects(NULL, key);
-    for(i=1;i<=n;i++)
-    {
-      CSTR_line line = CSTR_GetLineHandle (i, version);
-      if( line )
-      {
-        CSTR_attr  l_attr;
-        CSTR_GetLineAttr(line,&l_attr);
-        if (l_attr.Flags & CSTR_STR_CapDrop)  continue;
-
-        rst = CSTR_GetFirstRaster(line);
-        for(;rst;rst=CSTR_GetNext(rst))
-        {
-          CSTR_GetAttr(rst,&attr);
-          if (attr.keg)
-          {
-            Rect16 box;
-            int32_t keg = attr.keg;
-            uchar green;
-//             if (j==1)  keg /= 2;
-            keg=MIN(keg,max_keg);
-            green=(uchar)(255*(max_keg-keg)/keg_range);
-
-            box.left=attr.r_col;  box.right=box.left+attr.w-1;
-            box.top=attr.r_row;   box.bottom=box.top+attr.h-1;
-            LDPUMA_DrawRect(NULL,&box,skew,wRGB(255-green,green,0),1,key);
-          }
-        }
-/*
-        if (s<se)
-        {
-          CSTR_attr  l_attr;
-          CSTR_GetLineAttr(line,&l_attr);
-          if ((i-1)%10==0)  s += sprintf(s,"\n");
-          s += sprintf(s," %d",l_attr.fragment);
-        }
-*/
-      }
-    }
-//      s += sprintf(s,"\n");
-    for (i=1; i<=num_keg && keg_stats[i]==0; i++);
-    for (   ; i<=num_keg && s<se; i++)
-      if (keg_stats[i])
-        s += sprintf((char*)s,"keg=%d num=%d\n",i,keg_stats[i]);
-    LDPUMA_Console((const char*)msg);
-    LDPUMA_RasterText((char*)msg);
-//    LDPUMA_CSTR_Monitor(hSnapMain,line,0,myMonitorProc);
-  }
-}
-
-void kegl_snap_init()
-{
-  LDPUMA_Registry(&hSnapMain,"Коррекция кегля...",NULL);
-  LDPUMA_RegistryHelp(hSnapMain,"Коррекция кегля...",FALSE);
-  LDPUMA_Registry(&hSnapEndPage,"Конец страницы",hSnapMain);
-  LDPUMA_RegistryHelp(hSnapEndPage,"Конец страницы",FALSE);
-//  LDPUMA_Registry(&hSnapTable,"Единый кегль в таблице",hSnapMain);
-  LDPUMA_Registry(&hSnapGarbage,"Удаление мусора",NULL);
-  LDPUMA_Registry(&hSnapGarbageLine,"Просмотр строк",hSnapGarbage);
-  LDPUMA_RegistryHelp(hSnapGarbage,"Удаление мусора",FALSE);
-  LDPUMA_RegistryHelp(hSnapGarbageLine,"Остановка на каждой строке фрагмента",FALSE);
-  LDPUMA_RegVariable(hSnapGarbage,"Чистить мусор",&gbGarbage,"long");
-  LDPUMA_RegVariable(hSnapMain,"Факс",&gbFax100,"long");
-}
 
 static void kegl_by_frag()
 {

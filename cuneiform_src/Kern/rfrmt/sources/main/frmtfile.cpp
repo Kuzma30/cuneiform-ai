@@ -72,7 +72,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rfrmtfile.h"
 #include "polyblock.h"
 #include "aldebug.h"
-#include "dpuma.h"
 #include "resource.h"
 
 #include "minmax.h"
@@ -660,7 +659,6 @@ Bool CheckRect(InternalRect* Inner)
    sprintf(str, " Left = %d, Right = %d, Top = %d, Bottom = %d ",
    Inner->left,Inner->right,Inner->top,Inner->bottom );
 
-   LDPUMA_Console(str);
    SetReturnCode_rfrmt(IDS_ERR_SIZEFRAGMENT);
    return FALSE;
  }

@@ -81,7 +81,6 @@ extern uchar decode_ASCII_to_[256][4];
 extern uchar valid_word_number;
 extern int16_t  text_findstat(char * w);
 extern int16_t  text_findstat_aux(char * w);
-extern int16_t  text_findstat_agressive(char * w);
 static int16_t  get_right_coord(cell *c);
 static int16_t  get_left_coord(cell *c);
 static uchar is_english_word(cell *c,cell *e);
@@ -108,7 +107,6 @@ static Bool left_over(cell *b,int16_t limit);
 //============== Local func =================
 static Bool russian_dictionary_word(cell * first, cell * last,puchar);
 Bool _spell(pchar s,uchar lang);
-Bool _spell_agressive(pchar s,uchar lang);
 Bool short_spell(uchar *wrd,uchar language, uchar nextlet );
 extern void final_descriminate(cell *b, cell *e);
 extern void del_word_for2lang(int16_t left_limit,int16_t right_limit);
@@ -684,29 +682,6 @@ else
 return  ret > 0;
 }
 
-Bool _spell_agressive(pchar s,uchar lang)
-{
-
-char        w[76]="",*pw; uchar ss;
-int16_t         ret;
-
-if( lang!=PUMA_LANG_RUSSIAN )
-    return FALSE;
-
-for(pw=w; *s; s++)
- {
- ss = *s;
- //strcat(pw,decode_ASCII_to_[ss]); // recode to MS Windows code table
- if( strlen(pw) + strlen((const char*)(decode_ASCII_to_[ss]))<75 )
-	strcat(pw,(const char*)(decode_ASCII_to_[ss]));    // recode to MS Windows code table
- else
-	break;
- }
-if( strlen(w)<4 )
-    return 0;
-ret = text_findstat_agressive( w);
-return  ret > 0;
-}
 
 static uchar russian_letters[] ="©ζ­θικδλΆ«¤¦νο¬¨βμ΅‰–“ƒ™”‹„†—πρχψΐΘ";
 static uchar english_letters[] ="Ili";

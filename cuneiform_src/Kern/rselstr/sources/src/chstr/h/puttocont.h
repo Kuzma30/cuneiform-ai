@@ -59,7 +59,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 #include "lhstr.h"
-#include "dpuma.h"
 #include "cpage.h"
 
 

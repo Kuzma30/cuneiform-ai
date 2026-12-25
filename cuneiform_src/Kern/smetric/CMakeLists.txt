@@ -1,7 +1,6 @@
 include_directories(BEFORE src)
 
 add_library(smetric ${LIBTYPE}
-${SNP_SRC}
 src/skewmain.cpp
 src/sm_kern.cpp
 src/ugol.cpp

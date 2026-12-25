@@ -993,7 +993,7 @@ CBDWORD Tiger_CallBack (uint16_t wFuncNumber, LPDWORD lpParams)
                                 (uint16_t)  lpParams [2]
                             ));
 		case TCB_TIGER_GET_WORD:
-			return ((uint32_t) Tiger_Callback_Get_One_Word( (char*) lpParams[0] ));
+			return ((uint32_t) TRUE);
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////

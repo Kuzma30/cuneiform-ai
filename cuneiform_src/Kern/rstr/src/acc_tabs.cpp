@@ -66,7 +66,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ligas.h"
 
 // RCM.C
-extern  uchar alpha_used_mode;
 
 uint16_t accent_tab_lat[256] =
 	{
@@ -823,7 +822,6 @@ extern  uchar    decode_rus_ASCII_to_[256][4];
 extern  uchar    CodePages[];
 extern  char    alphabet[256];
 int32_t   i;
-alpha_used_mode=0;
 for(i=128;i<256;i++)
     {
     switch( language )

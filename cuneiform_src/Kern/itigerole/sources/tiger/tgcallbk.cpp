@@ -63,7 +63,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //# include "tgcall.h"
 # include "tgcallbk.h"
 # include "tigerdef.h"
-# include "dpuma.h"
 
 HANDLE ToMono(HANDLE hDIB);
 
@@ -162,7 +161,6 @@ FNBOOL16 Tiger_Callback_ImageOpen (LPTIGER_IMAGEINFO lpImageInfo)
 	s_hTempDIB = ToMono(g_pDIB);
 	if(s_hTempDIB)
 		s_pDIB = (char *)GlobalLock(s_hTempDIB);
-	LDPUMA_CreateWindow(NULL,s_pDIB);
  }
 
  if(s_pDIB == NULL)

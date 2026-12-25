@@ -61,9 +61,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rpstr.h"
 
 #include "cstr.h"
-#include "dpuma.h"
 
-void DrawRect(Handle wnd,uint32_t OperCode,uint32_t color,int top,int bottom,int left,int right);
 
 extern Handle hVertCompD;
 //Bool dpVertCompD;
@@ -73,18 +71,16 @@ RPSTR_FUNC(void) RPSTR_NormalizeVertStr(void)
 
 #if 0
  Handle MainWindowD=NULL;
- MainWindowD=LDPUMA_GetWindowHandle ("Изображение после разворота");
+ MainWindowD=NULL;
  if(!MainWindowD)
-    MainWindowD=LDPUMA_GetWindowHandle ("Main");
+    MainWindowD=NULL;
 
- dpVertCompD=!LDPUMA_Skip(hVertCompD);
 
  int32_t version=0;
  int count_str=CSTR_GetMaxNumber();
  if(!count_str)
 	 return;
 
- Bool WasDraw=FALSE;
  CSTR_line string;
  CSTR_rast rast;
  CSTR_attr attr;
@@ -129,14 +125,6 @@ RPSTR_FUNC(void) RPSTR_NormalizeVertStr(void)
 	  r_attr.r_col=r_attr.r_row;
 	  r_attr.r_row=temp;
 
-	  if(dpVertCompD)
-	  {
-       WasDraw=TRUE;
-	   if(attr.Flags&CSTR_STR_UPDOWN)
-       	  DrawRect(MainWindowD,117,RGB(0,0,255),r_attr.r_row,r_attr.r_row+r_attr.w-1,r_attr.r_col-r_attr.h+1,r_attr.r_col);
-       else
-	      DrawRect(MainWindowD,117,RGB(0,0,255),r_attr.r_row-r_attr.w+1,r_attr.r_row,r_attr.r_col,r_attr.r_col+r_attr.h-1);
-	  }
 
 	  CSTR_SetAttr(rast,&r_attr);
 	}
@@ -169,14 +157,6 @@ RPSTR_FUNC(void) RPSTR_NormalizeVertStr(void)
 	  r_attr.r_col=r_attr.r_row;
 	  r_attr.r_row=temp;
 
-      if(dpVertCompD)
-	  {
-       WasDraw=TRUE;
-	   if(attr.Flags&CSTR_STR_UPDOWN)
-       	  DrawRect(MainWindowD,117,RGB(0,0,255),r_attr.r_row,r_attr.r_row+r_attr.w-1,r_attr.r_col-r_attr.h+1,r_attr.r_col);
-       else
-	      DrawRect(MainWindowD,117,RGB(0,0,255),r_attr.r_row-r_attr.w+1,r_attr.r_row,r_attr.r_col,r_attr.r_col+r_attr.h-1);
-	  }
 
 	  CSTR_SetAttr(rast,&r_attr);
 	}
@@ -192,11 +172,6 @@ RPSTR_FUNC(void) RPSTR_NormalizeVertStr(void)
 	attr.r_row=temp;
 	CSTR_SetLineAttr(string,&attr);
   }
- }
- if(dpVertCompD&&WasDraw)
- {
-	 LDPUMA_WaitUserInput(hVertCompD,MainWindowD);
-	 LDPUMA_DeleteRects(MainWindowD,117);
  }
 #endif
 }

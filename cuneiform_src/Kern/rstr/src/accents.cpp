@@ -732,7 +732,6 @@ _ok:
          }
 		continue;
 
-      break;
 
 	case 'G':
 	  if (language==PUMA_LANG_TURKISH)
@@ -742,7 +741,6 @@ _ok:
          }
 		continue;
 
-      break;
 
     case 'i':
      switch (acc_type)

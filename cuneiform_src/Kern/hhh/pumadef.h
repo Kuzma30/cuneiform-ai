@@ -62,7 +62,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif
 
 #include "lang_def.h"
-#include "dsnap.h"
 
 // constants
 #define PUMA_MODULE_CCOM	      1

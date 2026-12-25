@@ -73,7 +73,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "cfio.h"
 #include "ced.h"
 #include "edfile.h"
-#include "dpuma.h"
 #include "rtfedwrite.h"
 #include "lnsdefs.h"
 //#include "Rline.h"
@@ -267,13 +266,7 @@ char lpEdTestFileName[MAX_PATH];
 	if(RtfWriteMode)
 	{
 		return;
-  strcpy( (char*)lpEdFileName, RtfFileName );
-	 strncpy( (char*)lpEdFileName + strlen((char*)lpEdFileName) -3, "fed", 3 );
 
-  strcpy( (char*)lpEdTestFileName, RtfFileName );
-	 strncpy( (char*)lpEdTestFileName + strlen((char*)lpEdTestFileName) -3, "txt", 3 );
-  CED_WriteFormattedEd( (char*)lpEdFileName, m_hED );
- 	CED_DeletePage( m_hED );
 	}
 	else
   *hEdTree = m_hED;

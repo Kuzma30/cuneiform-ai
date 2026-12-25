@@ -74,10 +74,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "func.h"
 # include "my_mem.h"
 
-# include "dpuma.h"
 
-extern Handle hNotWholeLine ;
-extern Handle hHystogramNull ;
 extern uint32_t ZagolovokBreakingCoeff;
 
 

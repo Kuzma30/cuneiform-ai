@@ -322,7 +322,6 @@ int CalcStatTiger(void)
           }
         rr.top=MIN(rr.top,rS->top); rr.top-=30;
         rr.bottom=MAX(rr.bottom,rS->bottom); rr.bottom+=30;
-        BoundsRect(0,(RECT*)&rr,0);
         for(nw=0; nw < TitleStr[nc][ns].S_Gen.S_NumWord; ++nw)
         { for(nz=0; nz < TitleWord[nc][ns][nw].W_Gen.W_NumSym; ++nz)
               image_rect((RECT*)&Zn[nc][ns][nw][nz].Title.Z_Rect,9,0xFFFF,_GBORDER);

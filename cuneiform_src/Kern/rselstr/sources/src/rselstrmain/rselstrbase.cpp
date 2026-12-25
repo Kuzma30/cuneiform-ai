@@ -56,7 +56,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <setjmp.h>
 
-# include "dpuma.h"
 # include "rselstr.h"
 # include "resource.h"
 # include "newfunc.h"
@@ -69,45 +68,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //////////////////////////////////////////////////////////////////GLOBAL VARIABLES
 static uint16_t gwHeightRC = 0;
 static uint32_t gwRC = 0;
-Handle Root;
-Handle VertCells=NULL;
-Handle NegaCells=NULL;
-Handle hShowCells=NULL;
-Handle ShowNegaCells=NULL;
-Handle ShowVertCells=NULL;
-Handle hShowString;
-Handle CutStrPrintFILE=NULL;
-Handle hCutStr=NULL;
-Handle hDebugCutStr=NULL;
-Handle CutStrD=NULL;
-Handle DifferenCutToHistory=NULL;
-Handle hCutComp=NULL;
-Handle CutCompPrintFILE=NULL;
-Handle CutCompD=NULL;
-Handle DifferenCutCompToHistory=NULL;
-Handle MainDebug=NULL;
 //Handle hVertCellsWork=NULL;
 //Handle hNegaCellsWork=NULL;
-Handle hTime=NULL;
 //Handle hUseCLine=NULL;
-Handle hStrPointedD;
 //Handle hStrPointed;
-Handle RselstrTime=NULL;
-Handle hExit=NULL;
-Handle MainTime=NULL;
-Handle hDrawComp;
 
 
 std::unique_ptr<CLhstr> list;
 std::unique_ptr<CLPrepHstr> prelist;
-Handle Root_CHSTR=NULL;
-Handle PutToCHSTR;
-Handle PutToCSTR;
-Handle StrD;
 Handle MainWindowD;
-Handle CutStrV;
-Handle StrPix;
-Handle CutStrDel;
 double cut_white=.90;
 double cut_str=.85;
 double inf_let_black=.2;
@@ -122,18 +91,13 @@ int inf_str_w=8;
 RSELSTR_FUNC(Bool32) RSELSTR_Init(uint16_t wHeightCode,HANDLE hStorage)
 {
 	gwHeightRC = wHeightCode;
-	LDPUMA_Init(0,NULL);
 /*------------------------------------------------------------------------------------------*/
 
 //	CHSTR_Init(wHeightCode,NULL);
 
 /*------------------------------------------------------------------------------------------*/
 
-    LDPUMA_Registry(&MainDebug,SNAP_ROOT_MAIN_DEBUG,NULL);
-    LDPUMA_Registry(&MainTime,SNAP_ROOT_MAIN_TIME_CONTROL,NULL);
 
-    LDPUMA_Registry(&RselstrTime,"Выделение строк..",MainTime);
-	LDPUMA_Registry(&hExit,"От RSELSTR до распознавания",MainTime);
 
 
 //	LDPUMA_Registry(&hVertCellsWork,"Обработка вертикальных ячеек таблиц",MainDebug);
@@ -142,72 +106,31 @@ RSELSTR_FUNC(Bool32) RSELSTR_Init(uint16_t wHeightCode,HANDLE hStorage)
 //	LDPUMA_Registry(&hNegaCellsWork,"Обработка негативных ячеек таблиц",MainDebug);
 //    LDPUMA_RegistryHelp(hNegaCellsWork,"Активизация вершины разрешит обработку негативных ячеек таблиц.",FALSE);
 
-	LDPUMA_Registry(&hDebugCutStr,"Резка слипшихся компонент повсеместно",MainDebug);
-	LDPUMA_RegistryHelp(hDebugCutStr,"Разрешить резку слипшихся компонент повсеместно",FALSE);
 
 //	LDPUMA_Registry(&hStrPointed,"Проставка флагов точечных линий на строки",MainDebug);
 //    LDPUMA_RegistryHelp(hStrPointed,"Активизация вершины разрешит проставку флагов точечных линий на строки.",FALSE);
 
 
-	LDPUMA_Registry(&Root,SNAP_ROOT_STRINGS,NULL);
-    LDPUMA_RegVariable(Root,"Установить уровень отладки.",&layout,"unsigned char");
-	LDPUMA_RegistryHelp(Root,"В переменных можно установить значение уровня \
-отладки от 5 до 8. При продавление вершины строки будут выделяться модулем RBLOCK.",TRUE);
 
 
-	LDPUMA_Registry(&hShowString,"Показать выделенные строки",Root);
-	LDPUMA_RegistryHelp(hShowString,"Будут показаны позитивные строки с нормальной ориентацией в виде прямоугольников.",FALSE);
-
-	LDPUMA_Registry(&hStrPointedD,"Показать строки с флагом пунктирности",Root);
-	LDPUMA_RegistryHelp(hStrPointedD,"Будут показаны строки с флагом пунктирности.",FALSE);
-
-	LDPUMA_Registry(&hShowCells,"Показать выделенные ячейки с компонентами!",Root);
-	LDPUMA_RegistryHelp(hShowCells,"Будут подсвечиваться ячейка и входящие \
-в нее компоненты.",FALSE);
 
 
-	LDPUMA_Registry(&VertCells,"Работа с вертикальными ячейками таблиц",NULL);
-	LDPUMA_RegistryHelp(VertCells,"Работа с вертикальными ячейками таблиц",FALSE);
-
-	LDPUMA_Registry(&NegaCells,"Работа с негативными ячейками таблиц",NULL);
-	LDPUMA_RegistryHelp(NegaCells,"Работа с негативными ячейками таблиц",FALSE);
-
-	LDPUMA_Registry(&ShowVertCells,"Показать вертикальные ячейки таблиц",VertCells);
-	LDPUMA_RegistryHelp(ShowVertCells,"Будут показаны ячейки таблиц с вертикальным расположением строк.",FALSE);
-
-	LDPUMA_Registry(&ShowNegaCells,"Показать негативные ячейки таблиц",NegaCells);
-	LDPUMA_RegistryHelp(ShowNegaCells,"Будут показаны негативные ячейки таблиц.",FALSE);
-
-    LDPUMA_Registry(&hCutStr,"Резка слипшихся компонент повсеместно!",Root);
-	LDPUMA_RegistryHelp(hCutStr,"Вершина резки слипшихся компонент повсеместно",FALSE);
-
-    LDPUMA_Registry(&CutStrPrintFILE,"Печать в файл разрезанных компонент повсеместно",hCutStr);
-	LDPUMA_RegistryHelp(CutStrPrintFILE,"Разрешить печать в файл cutstr.res разрезанных компонент повсеместно",FALSE);
-
-    LDPUMA_Registry(&CutStrD,"Визуальный просмотр результатов резки",hCutStr);
-	LDPUMA_RegistryHelp(CutStrD,"Разрешить визуальный просмотр результатов резки компонент повсеместнов",FALSE);
-
-    LDPUMA_Registry(&DifferenCutToHistory,"Визуальный просмотр отличий",hCutStr);
-	LDPUMA_RegistryHelp(DifferenCutToHistory,"Разрешить визуальный просмотр отличий от предыдущего варианта",FALSE);
-
-    LDPUMA_Registry(&hCutComp,"Резка слипшихся компонент",Root);
-	LDPUMA_RegistryHelp(hCutComp,"Запретить резку слипшихся компонент на пересечении линий таблицы",FALSE);
 
 
-    LDPUMA_Registry(&CutCompPrintFILE,"Печать в файл разрезанных компонент",hCutComp);
-	LDPUMA_RegistryHelp(CutCompPrintFILE,"Разрешить печать в файл cutcomp.res разрезанных компонент",FALSE);
 
-    LDPUMA_Registry(&CutCompD,"Визуальный просмотр результатов резки!!",hCutComp);
-	LDPUMA_RegistryHelp(CutCompD,"Разрешить визуальный просмотр результатов резки компонент",FALSE);
 
-    LDPUMA_Registry(&DifferenCutCompToHistory,"Визуальный просмотр отличий!",hCutComp);
-	LDPUMA_RegistryHelp(DifferenCutCompToHistory,"Разрешить визуальный просмотр отличий от предыдущего варианта",FALSE);
 
-    LDPUMA_Registry(&hTime,"Контроль времени!!!",Root);
-	LDPUMA_RegistryHelp(hTime,"Разрешить контроль времени",FALSE);
 
-    LDPUMA_Registry(&hDrawComp,"Прорисовка компонент !!!",Root);
-	LDPUMA_RegistryHelp(hDrawComp,"Прорисовка компонент.",FALSE);
+
+
+
+
+
+
+
+
+
+
 
 
 //	LDPUMA_Registry (&hUseCLine,"Работа с контейнером линий",NULL);
@@ -218,48 +141,29 @@ RSELSTR_FUNC(Bool32) RSELSTR_Init(uint16_t wHeightCode,HANDLE hStorage)
 // list=new CLhstr;
 // prelist=new CLPrepHstr;
 
- LDPUMA_Registry (&Root_CHSTR,"Выделитель строк в нестандартных объектах", Root);
  const char *pText;
 
  /*  Корневая вершина  */
  pText = "<Ответственный тов. Степаненков> \
  \n Корневая вершина выделителя строк в нестандартных объектах.";
- LDPUMA_RegistryHelp (Root_CHSTR, pText, FALSE);
 
  /*  Положить в контейнер*/
- LDPUMA_Registry (&PutToCHSTR,"Положить в контейнер", Root_CHSTR);
  pText = "Положить объект в контейнер сложных строк";
- LDPUMA_RegistryHelp (PutToCHSTR, pText, FALSE);
 
  /*  Вершина резки на строки*/
- LDPUMA_Registry (&CutStrV,"Резка на строки",PutToCHSTR);
  pText = "Осуществляется резка объектов на строки";
- LDPUMA_RegistryHelp (CutStrV, pText, FALSE);
- LDPUMA_RegVariable (CutStrV,"cut_white",&cut_white,"double");
- LDPUMA_RegVariable (CutStrV,"cut_str",&cut_str,"double");
- LDPUMA_RegVariable (CutStrV,"inf_let_black",&inf_let_black,"double");
- LDPUMA_RegVariable (CutStrV,"inf_str_h",&inf_str_h,"int");
- LDPUMA_RegVariable (CutStrV,"inf_str_w",&inf_str_w,"int");
 
  /*  Положить в контейнер CSTR*/
- LDPUMA_Registry (&PutToCSTR,"Положить в контейнер CSTR", Root_CHSTR);
  pText = "Выгрузить строки из CHSTR в CSTR";
- LDPUMA_RegistryHelp (PutToCSTR, pText, FALSE);
 
  /*Вершина прорисовки положенных только что строк*/
- LDPUMA_Registry (&StrD,"Прорисовать строки", CutStrV);
  pText = "Прорисовать строки, которые кладутся в данный момент";
- LDPUMA_RegistryHelp (StrD, pText, FALSE);
 
  /*Вершина прорисовки строки пикселей при резке*/
- LDPUMA_Registry (&StrPix,"Прорисовать строку пикселей при резке", CutStrV);
  pText = "Прорисовать строку пикселей при резке";
- LDPUMA_RegistryHelp (StrPix, pText, FALSE);
 
  /*Вершина чистки при резке*/
- LDPUMA_Registry (&CutStrDel,"Чистка при резке", CutStrV);
  pText = "Удалять по возможности мусор при резке";
- LDPUMA_RegistryHelp (CutStrDel, pText, FALSE);
 
 
  return TRUE;
@@ -277,7 +181,6 @@ RSELSTR_FUNC(Bool32) RSELSTR_Done()
 	list.reset();
 	prelist.reset();
 
-	LDPUMA_Done();
 	return TRUE;
 }
 //////////////////////////////////////////////////////////////////////////////////

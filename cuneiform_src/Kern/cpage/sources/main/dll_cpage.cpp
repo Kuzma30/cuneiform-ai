@@ -65,7 +65,6 @@
 #include "resource.h"
 #include "cpage.h"
 #include "backup.h"
-#include "dpuma.h"
 #include <time.h>
 
 //////////////////////////////////////////////////////////////////GLOBAL VARIABLES
@@ -74,8 +73,6 @@ static uint16_t gwLowRC = 0;
 static HINSTANCE ghInst = NULL;
 
 #ifdef DPUMA_ON
-Handle hSnapTimerBeg = NULL;
-Handle hSnapTimerEnd = NULL;
 #endif
 
 //////////////////////////////////////////////////////////////////////////////////
@@ -84,16 +81,6 @@ CPAGE_FUNC(Bool32) CPAGE_Init(uint16_t wHeightCode,HANDLE hStorage)
 {
 	gwHeightRC = wHeightCode;
 #ifdef DPUMA_ON
-	Handle hSnap = NULL;
-	LDPUMA_Init(0,NULL);
-	LDPUMA_Registry(&hSnap,"Контейнер CPAGE", NULL);
-	LDPUMA_RegistryHelp(hSnap,
-			"<Ответственный:П.Хлебутин> Эта вершина предназначена для тестирования работы с контейнером CPAGE."
-			,FALSE);
-	LDPUMA_Registry(&hSnapTimerBeg,"Время работы CPAGE", hSnap);
-	LDPUMA_RegistryHelp(hSnapTimerBeg,
-			"Эта вершина предназначена для определения времени работы контейнера."
-			,FALSE);
 	/*
 	 LDPUMA_Registry(&hSnapTimerEnd,"Время работы остальных модулей.", hSnap);
 	 LDPUMA_RegistryHelp(hSnapTimerEnd,
@@ -109,7 +96,6 @@ CPAGE_FUNC(Bool32) CPAGE_Done()
 {
 	Bool32 rc = CPAGE_DeleteAll();
 #ifdef DPUMA_ON
-	LDPUMA_Done();
 #endif
 	return rc;
 }
@@ -162,10 +148,9 @@ Handle ProfileProlog()
 #ifdef TIMECONTROL
 		s_tbeg = clock();
 #endif
-		rc = LDPUMA_GetPrevSkipOwner();
-		LDPUMA_Skip(hSnapTimerBeg);
+		rc = NULL;
 		// Проверим - используется ли эта вершина на самом деле.
-		if(LDPUMA_GetPrevSkipOwner() == rc)
+		if(NULL == rc)
 		rc = NULL;// Нет. Иначе, она равнялась бы hSnapTimerBeg
 	}
 	s_prolog++;
@@ -183,7 +168,6 @@ void ProfileEpilog(Handle prev)
 			uint32_t c = clock() - s_tbeg;
 			_ASSERT(c < 99);
 #endif
-			LDPUMA_Skip(prev);
 		}
 	}
 }

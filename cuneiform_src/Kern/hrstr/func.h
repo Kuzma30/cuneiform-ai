@@ -149,7 +149,6 @@ Bool is_digital_string(void);
 void serbian_J2j(void);
 
 // module snap.c
-void reset_snap(void);
 Bool snap_init(void);
 Bool snap_init_variables(void);
 Bool snap_finish(void);
@@ -633,7 +632,6 @@ Bool russian_word(uchar *wrd);
 //module erection.c
 int16_t erection_cyr_language(uchar language);
 int16_t erection_cond_language(uchar language);
-int16_t erection_language(uchar language);
 void calcErection(cell *c);
 void erect_init_global_tab(void);
 void erect_set_global(void);

@@ -2,7 +2,6 @@ include_directories(Kern/include
 Kern/h
 Kern/hh
 Kern/hhh
-Kern/hdebug
 Kern/hrk
 Kern/hrkint
 Kern/hrstr

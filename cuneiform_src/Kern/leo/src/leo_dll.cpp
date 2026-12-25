@@ -76,22 +76,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "msk.h"
 
 #include "std.h"
-#include "snptools.h"
-#include "snpdefs.h"
 
 #include "minmax.h"
 #include "cfcompat.h"
 
 uchar field_number=0;
 Bool32 leo_enable_fon_recog=FALSE;
-Bool32 leo_Snp_In_Rect=FALSE;
 int  LEO_error_code=ER_LEO_NO_ERROR;
 FILE *  fp_glob;
 Bool32 leo_enable_stored=FALSE;
- SnpTreeNode  stnCharRecog;      // stops afeter char recog
- SnpTreeNode  stnSnapCharRecog;
- SnpTreeNode  stnSnapCharProt;
- SnpTreeNode  stnReRecog;
 // for registartion of alphabet set
 int32_t leo_alpha_count=1;
 char  *leo_alpha_reg[256];
@@ -139,128 +132,21 @@ if( str_no>=MAX_FIELDS || str_no<=0 )
 return fields_tab[str_no];
 }
 
-static Bool leoInsideRect( const Rect16* r, const Point16 * p)
-{ return !( (p->x < r->left)||(p->x > r->right )||
-            (p->y < r->top) ||(p->y > r->bottom)
-          );
-}
-
-void Leo_SnpWaitUserInput(SnpTreeNode *stnCharRecog)
-{
-int sstatus=stnCharRecog->Status;
-stnCharRecog->Status|= (STN_STOP | STN_DRAW);
-SnpWaitUserInput(stnCharRecog);
-if( (stnCharRecog->Status&(STN_STOP | STN_DRAW)) )
-    stnCharRecog->Status=sstatus;
-    return;
-}
-
-Bool32 leoSnpInRect( Rect16* pRect, int32_t nSkew )
-{
-   Point16 pt;
-   if (!SnpIsActive())
-      return FALSE;
-   if (!SnpGetUserPoint( &pt))
-      return FALSE;
-   return leoInsideRect(pRect, &pt);
-}
-
-
-void    leo_SnpLog(char *tmp)
-{
-if (!SnpSkip(&stnCharRecog) )
-    SnpLog(tmp);
-return;
-}
-
-void leo_snapChar(RecVersions *ver, const char *tit, int enable)
-{
-char buf[256], *t, title[256];
-int i;
-
-if (!SnpSkip(&stnCharRecog)||enable || leo_Snp_In_Rect)
-	{
-	t = buf;
-	if( ver->lnAltCnt )
-		{
-
-		for(i=0;i<ver->lnAltCnt-1;i++)
-            {
-			t += sprintf(t,"%c(%d,%s),",
-                stdAsciiToAnsi(ver->Alt[i].Code),
-				ver->Alt[i].Prob,
-				LEOGetMetName(ver->Alt[i].Method, title)
-				);
-            }
-        t += sprintf(t,"%c(%d,%s)",
-            stdAsciiToAnsi(ver->Alt[i].Code),
-			ver->Alt[i].Prob,
-			LEOGetMetName(ver->Alt[i].Method, title)
-			);
-		}
-	else
-			strcpy(buf,"-");
-	SnpLog("%s %s", tit, buf);
-	}
-return;
-}
 
 
 
 
 
 
-void leo_snapSimpleKey(const char *str, SnpTreeNode *stnRecog)
-{
-SnpLog("%s",str);
-SnpLog("");
-Leo_SnpWaitUserInput(stnRecog); // pass control to user
-SnpHideRects((intptr_t)stnRecog);
-return;
-}
-
-void leo_snapRes2Str(RecVersions *ver, char *buf)
-{
-char *t=buf, title[256];
-int i;
-if( ver->lnAltCnt )
-    {
-	for(i=0;i<ver->lnAltCnt-1;i++)
-        {
-	    t += sprintf(t,"%c(%d,%s),",
-		    ver->Alt[i].Code,ver->Alt[i].Prob,
-			LEOGetMetName(ver->Alt[i].Method, title));
-        }
-	t += sprintf(t,"%c(%d,%s)",
-		ver->Alt[i].Code,ver->Alt[i].Prob,
-		LEOGetMetName(ver->Alt[i].Method, title));
-		}
-else
-    {
-	t += sprintf(t,"Nonrecog");
-	}
-return;
-}
-
-void leo_store_for_pass2(RecObject* object,uchar let)
-{
-object->recData.recRaster.Raster[REC_MAX_RASTER_SIZE-1]=stdAnsiToAscii(let);
-return;
-}
 
 
-void leo_snapRaster(RecObject* object, SnpTreeNode *stnRecog)
-{
 
-SnpDrawRect(&object->recData.rect,
-     0, //Skew - zero to real coords
-     wRGB(0,0,255),
-     -16, // one image pixel width
-     (intptr_t)stnRecog    );
 
-SnpDrawRaster( &object->recData.recRaster );
-return;
-}
+
+
+
+
+
 
 
 void leoSetAlphabet(char     alphabet[], int leo_alpha_type)
@@ -365,11 +251,6 @@ if( !leo_init_r35_ndx )
 return TRUE;
 }
 
-static Bool32 leo_init_all(void)
-{
-//LEOInitPass2( ); // DEBUG mode
-return TRUE;
-}
 
 LEO_FUNC(Bool32)  LEOInit(void)
 {
@@ -392,8 +273,6 @@ if( !set_cpu )
 leo_clear_stat();
 
 
-if( !leo_init_all() )
-    return FALSE;
 
 if( access("C:\\method.txt",0)!=-1) // DEBUG
     fp_glob=fopen("D:\\method.txt","wb");
@@ -675,29 +554,6 @@ return;
 
 
 
-LEO_FUNC( void   )      LEORegisterSnpTree(
-         SnpTreeNode* parent,         // parent Snp Node, may be NULL
-         __SnpToolBox* p_snp_tools     // tools complect, may be NULL
-                              )
-{
-   SnpSetTools( p_snp_tools );    // may be NULL, it's OK
-#ifdef DPUMA_SNAP
-   {
-	SnpTreeNode p;
-	SnpAddNode(&p,"������������� �����...",NULL);
-    parent = (SnpTreeNode*)&p;
-   }
-// ��� Parent = NULL, ���� �������� -  ������
-#endif
-   SnpAddNode( &stnCharRecog,
-      "Show Leo LTR Recognize results",  parent);
-   SnpAddNode( &stnSnapCharRecog,
-      "Show Leo LTR Extended Recognize results",  &stnCharRecog);
-   SnpAddNode( &stnReRecog,
-      "Show Font Rerecog",  &stnCharRecog);
-   SnpAddNode( &stnSnapCharProt,
-      "Show Leo LTR Save Char to CTBase",  &stnCharRecog);
-};
 
 
 
@@ -736,7 +592,6 @@ DIFClearRightZone(object->recData.recRaster.Raster ,
         (int16_t)(REC_GW_WORD8(object->recData.recRaster.lnPixWidth)),
         (int16_t)object->recData.recRaster.lnPixHeight);
 
-leo_Snp_In_Rect=leoSnpInRect(&object->recData.rect, 0);
 if( leo_alpha_type==ALPH_ENG || leo_alpha_type==ALPH_R_E )
    small_wid=3;
 if( leo_typ_of_font&LEO_FONT_MTR )
@@ -749,11 +604,6 @@ pen_prop = leo_proport_penalty(0,0, object->recData.recRaster.lnPixWidth,
 if( pen_prop>50 )
     {
     LEO_error_code=ER_LEO_SMALL_OBJECT;
-	if (!SnpSkip(&stnCharRecog)|| leo_Snp_In_Rect)
-			{
-			leo_snapRaster(object, &stnCharRecog);
-            leo_snapSimpleKey("TOO WIDE KILL ", &stnCharRecog);
-			}
 	return FALSE;
     }
 if( !object )
@@ -766,17 +616,11 @@ if( object->recResults.Alt[0].Info )
     {
     char tmp[256];
     sprintf(tmp,"Restored raster. CTBase Number = %d",object->recResults.Alt[0].Info-1);
-    leo_SnpLog(tmp);
     }
 
 if(leo_small_object(object,small_wid,small_wid))
 	{
 	LEO_error_code=ER_LEO_SMALL_OBJECT;
-	if (!SnpSkip(&stnCharRecog)|| leo_Snp_In_Rect)
-			{
-			leo_snapRaster(object, &stnCharRecog);
-            leo_snapSimpleKey("TOO SMALL RASTER", &stnCharRecog);
-			}
 	return FALSE;
 	}
 pen_size=leo_sizes_penalty( object->recData.recRaster.lnPixWidth,
@@ -787,29 +631,13 @@ if(  pen_size>73 && !(object->recData.recRaster.lnPixWidth*3<
                     object->recData.recRaster.lnPixHeight>10) )
     {
     LEO_error_code=ER_LEO_SMALL_OBJECT;
-	if (!SnpSkip(&stnCharRecog)|| leo_Snp_In_Rect)
-			{
-			leo_snapRaster(object, &stnCharRecog);
-            leo_snapSimpleKey("TOO SMALL RASTER", &stnCharRecog);
-			}
 	return FALSE;
     }
 if(leo_big_object(object,150,150) )
 	{
 	LEO_error_code=ER_LEO_LARGE_OBJECT;
-	if (!SnpSkip(&stnCharRecog)|| leo_Snp_In_Rect)
-			{
-			leo_snapRaster(object, &stnCharRecog);
-            leo_snapSimpleKey("TOO BIG RASTER", &stnCharRecog);
-			}
 	return FALSE;
 	}
-if(1)
-if( leo_Snp_In_Rect )
-    {
-    leo_snapRaster(object, &stnCharRecog);
-    leo_snapSimpleKey("Before recog", &stnCharRecog);
-    }
 
 object->recResults.lnAltMax=REC_MAX_VERS;
 if( object->recData.lwCompCnt==0 )
@@ -861,8 +689,6 @@ if( prop<33 || pen_prop>10 )
         }
 
     object->recResults = ver;
-    if (!SnpSkip(&stnCharRecog) || leo_Snp_In_Rect )
-        SnpLog("LEO BAD PROPORT MONUS: ");
     }
 
 }
@@ -902,28 +728,7 @@ if(leo_enable_stored )
 object->recResults.Alt[0].Info = id_rast;
 for(i=0;i<n;i++)
     object->recResults.Alt[i].Info = id_rast;
-if (!SnpSkip(&stnCharRecog)|| leo_Snp_In_Rect)
-      {
-         char buf[256];
-         memcpy(&ver,&object->recResults,sizeof(RecVersions));
-         leo_snapRes2Str(&ver,buf);
 
-         leo_snapRaster(object, &stnCharRecog);
-         SnpLog("LEO PRN LTR : %s", buf);
-         SnpLog("%s","");
-         Leo_SnpWaitUserInput(&stnCharRecog);
-		 SnpHideRects( (intptr_t)&stnCharRecog );
-      }
-
-if (!SnpSkip(&stnSnapCharProt))
-    {
-	uchar let='~';
-    memcpy(&ver,&object->recResults,sizeof(RecVersions));
-	if( ver.lnAltCnt )
-       let = stdAnsiToAscii(ver.Alt[0].Code);
-    CTB_AddRecRaster("sqprot", &object->recData.recRaster , let);
-	}
-leo_Snp_In_Rect=FALSE;
 return TRUE;
 }
 
@@ -1130,28 +935,14 @@ for(i=0;i<n;i++)
             }
         // final result
 		  memcpy(&r16,&data[6],sizeof(Rect16));
-		  local_snap=leoSnpInRect(&r16, 0);
+		  local_snap=FALSE;
         if( data[5]==0 && (data[15]&LEO_VALID_DIGIT)  )
             {
             data2RecVersions(data,&old);
             if( old.lnAltCnt && old.Alt[0].Prob>=250 )
                 {
-                if (/*!SnpSkip(&stnReRecog)||*/ local_snap)
-					{
-					leo_snapChar(&old,"PASS1.51 NICE LEO COLLECTION : ",TRUE);
-					SnpDrawRect(&r16,0, wRGB(0,0,255), -16, (intptr_t)&stnReRecog);
-					SnpDrawRaster( &r );
-					Leo_SnpWaitUserInput(&stnReRecog);
-					}
                 continue;
                 }
-            if (!SnpSkip(&stnReRecog)|| local_snap)
-					{
-					leo_snapChar(&old,"PASS1.51 LEO COLLECTION : ",TRUE);
-					SnpDrawRect(&r16,0, wRGB(0,0,255), -16, (intptr_t)&stnReRecog);
-					SnpDrawRaster( &r );
-					Leo_SnpWaitUserInput(&stnReRecog);
-					}
             FONSetAlphabet(alphabet_dig);
 
             enable_correct_case =  ((data[27]&LEO_CONTROL_CASE)==0);
@@ -1169,33 +960,12 @@ for(i=0;i<n;i++)
                 data[14]= old.Alt[0].Prob    ;
                 data[28]= REC_METHOD_FON  ;
                 CTB_write_data(&hnd,i, data);
-                if (!SnpSkip(&stnReRecog)|| local_snap)
-                    {
-                    leo_snapChar(&old,"PASS1.51 FNT RERECOG DIGITAL HAND : ",TRUE);
-				    SnpDrawRect(&r16, 0 ,wRGB(0,0,255), -16, (intptr_t)&stnReRecog    );
-				    SnpDrawRaster( &r );
-				    Leo_SnpWaitUserInput(&stnReRecog);
-                    }
-                }
-            else if (!SnpSkip(&stnReRecog)|| local_snap)
-                {
-                leo_snapChar(&ver,"PASS1.51 FNT UNKNOWN CASE FOR DIGITAL HAND : ",TRUE);
-				SnpDrawRect(&r16, 0, wRGB(0,0,255), -16, (intptr_t)&stnReRecog);
-				SnpDrawRaster( &r );
-				Leo_SnpWaitUserInput(&stnReRecog);
                 }
             continue;
             }
         if( data[5] && !(data[15]&LEO_VALID_LINGVO) )
             { // Print text & non CNT valid
             data2RecVersions(data,&old);
-            if (!SnpSkip(&stnReRecog)|| local_snap)
-					{
-					leo_snapChar(&old,"PASS1.5 LEO COLLECTION : ",TRUE);
-					SnpDrawRect(&r16,0, wRGB(0,0,255), -16, (intptr_t)&stnReRecog);
-					SnpDrawRaster( &r );
-					Leo_SnpWaitUserInput(&stnReRecog);
-					}
             if( data[26] )
                 FONSetAlphabet(leo_alpha_reg[data[26]]);
             else
@@ -1212,13 +982,6 @@ for(i=0;i<n;i++)
 
             FONRecogChar(&r,&ver,&specInfo);
 
-			   if (!SnpSkip(&stnReRecog)|| local_snap)
-				   {
-				   leo_snapChar(&ver,"PASS1.5 FNT COLLECTION : ",TRUE);
-				   SnpDrawRect(&r16,0, wRGB(0,0,255), -16, (intptr_t)&stnReRecog);
-				   SnpDrawRaster( &r );
-				   Leo_SnpWaitUserInput(&stnReRecog);
-				   }
             if( FONGetFontCount()==1 )
                 enable_correct_case = FALSE;
 
@@ -1292,16 +1055,6 @@ for(i=0;i<n;i++)
                   data[27] |= LEO_CONTROL_FON_CHANGE;
                 if( ver.lnAltCnt>4 )
                     ver.lnAltCnt=4;
-				    if (!SnpSkip(&stnReRecog)|| local_snap)
-					   {
-					   if( data[15] & LEO_VALID_FONT )
-                           leo_snapChar(&ver,"PASS1.5 FNT+LEO CONFIRMING : ",TRUE);
-					   else
-                           leo_snapChar(&ver,"PASS1.5 FNT+LEO CHANGING : ",TRUE);
-					   SnpDrawRect(&r16,0, wRGB(0,0,255), -16, (intptr_t)&stnReRecog);
-					   SnpDrawRaster( &r );
-					   Leo_SnpWaitUserInput(&stnReRecog);
-					   }
                 RecVersions2data(&ver,data);
                 }
             else if( data[14]>253 && ver.lnAltCnt && //leo_comp_codes(ver.Alt[0].Code,data[3]) )
@@ -1311,11 +1064,9 @@ for(i=0;i<n;i++)
                data[14]=255;
                data[15] |= LEO_VALID_FONT;
                data[27] |= LEO_CONTROL_FON_CONFIRMED;
-				   if (!SnpSkip(&stnReRecog)|| local_snap)
+				   if (local_snap)
 					   {
                        data2RecVersions(data,&ver);
-					   leo_snapChar(&ver,"PASS1.5 FNT+LEO CONFIRMING : ",TRUE);
-					   Leo_SnpWaitUserInput(&stnReRecog);
 					   }
 				   }
             else if( data[14]>1 && data[14]!=255 )
@@ -1329,14 +1080,11 @@ for(i=0;i<n;i++)
                     if( data[18+k*2] )
                      data[18+k*2]--;
                     }
-				   if (!SnpSkip(&stnReRecog)|| local_snap)
+				   if (local_snap)
 					   {
                   data2RecVersions(data,&ver);
                   if( data[27] &= LEO_CONTROL_FON_TWIN )
-                     leo_snapChar(&ver,"PASS1.5 FNT+LEO ALERTING&TWIN : ",TRUE);
-                  else
-                     leo_snapChar(&ver,"PASS1.5 FNT+LEO ALERTING : ",TRUE);
-                  Leo_SnpWaitUserInput(&stnReRecog);
+                     ;
 					   }
 				   } // end of last elseif
             CTB_write_data(&hnd,i, data);
@@ -1399,32 +1147,6 @@ if( ltr!='~' )
 
    }
 
-leo_Snp_In_Rect=leoSnpInRect(&rect, 0);
-if (!SnpSkip(&stnCharRecog)|| leo_Snp_In_Rect)
-      {
-        RecObject object;
-        RecVersions ver;
-        char buf[256];
-
-         ver = *resout;
-         for(i=0;i<ver.lnAltCnt;i++)
-            ver.Alt[i].Code = stdAsciiToAnsi(ver.Alt[i].Code);
-         leo_snapRes2Str(&ver,buf);
-         memcpy(&object.recData.recRaster,&rr,sizeof(RecRaster));
-         memcpy(&object.recData.rect,&rect,sizeof(Rect16));
-
-         if(object.recResults.lnAltCnt )
-            object.recData.recRaster.Raster[REC_MAX_RASTER_SIZE-1] =
-               stdAnsiToAscii(object.recResults.Alt[0].Code);
-
-         leo_snapRaster(&object, &stnCharRecog);
-         leo_store_for_pass2(&object,
-            (uchar)(ver.lnAltCnt ? ver.Alt[0].Code : (uchar)'0'));
-         SnpLog("LEO PRN RERECOG FNT LTR (num=%d): %s", idr-1, buf);
-         SnpLog("%s","");
-         Leo_SnpWaitUserInput(&stnCharRecog); // pass control to user
-		 SnpHideRects( (intptr_t)&stnCharRecog );
-      }
 return data[27]&(~LEO_CONTROL_CASE) ;
 }
 
@@ -1447,7 +1169,6 @@ return leo_cont_del_final(LEO_CONT_STD_PAGE_ID, id_rast);
 LEO_FUNC(Bool32) LEORecogCharPRN_expert(RecObject*  object)
 {
 
-leo_Snp_In_Rect=leoSnpInRect(&object->recData.rect, 0);
 LEO_error_code=ER_LEO_NO_ERROR;
 if( !object )
 	{
@@ -1464,40 +1185,12 @@ if(object->recData.recRaster.lnPixWidth<5 ||
    object->recData.recRaster.lnPixHeight<5 )
 	{
 	LEO_error_code=ER_LEO_SMALL_OBJECT;
-	if (!SnpSkip(&stnCharRecog)|| leo_Snp_In_Rect)
-			{
-
-			SnpDrawRect(&object->recData.rect,
-                      0, //Skew - zero to real coords
-                     wRGB(255,0,0),
-                     -16, // one image pixel width
-                     (intptr_t)&stnCharRecog
-                    );
-			SnpDrawRaster( &object->recData.recRaster );
-			SnpLog("%s","TOO SMALL RASTER");
-			Leo_SnpWaitUserInput(&stnCharRecog); // pass control to user
-			SnpHideRects((intptr_t)&stnCharRecog);
-			}
 	return FALSE;
 	}
 if(object->recData.recRaster.lnPixWidth>150 ||
    object->recData.recRaster.lnPixHeight>150 )
 	{
 	LEO_error_code=ER_LEO_LARGE_OBJECT;
-	if (!SnpSkip(&stnCharRecog)|| leo_Snp_In_Rect)
-			{
-
-			SnpDrawRect(&object->recData.rect,
-                      0, //Skew - zero to real coords
-                     wRGB(255,0,0),
-                     -16, // one image pixel width
-                     (intptr_t)&stnCharRecog
-                    );
-			SnpDrawRaster( &object->recData.recRaster );
-			SnpLog("%s","TOO BIG RASTER");
-			Leo_SnpWaitUserInput(&stnCharRecog); // pass control to user
-			SnpHideRects((intptr_t)&stnCharRecog);
-			}
 
 	return FALSE;
 	}
@@ -1506,20 +1199,6 @@ if(object->recData.recRaster.lnPixWidth>150 ||
 leo_decode_to_acsii(&object->recResults);
 leoRecogCharPRN_expert(&object->recData.recRaster, &object->recResults);
 
-if (!SnpSkip(&stnCharRecog)|| leo_Snp_In_Rect)
-      {
-         char buf[256];
-         RecVersions ver;
-
-         memcpy(&ver,&object->recResults,sizeof(RecVersions));
-         leo_snapRes2Str(&ver,buf);
-
-         leo_snapRaster(object, &stnCharRecog);
-         SnpLog("EXPERT PRN LTR : %s", buf);
-         SnpLog("%s","");
-         Leo_SnpWaitUserInput(&stnCharRecog); // pass control to user
-         SnpHideRects( (intptr_t)&stnCharRecog );
-      }
 
 return TRUE;
 }

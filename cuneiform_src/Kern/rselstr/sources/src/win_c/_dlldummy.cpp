@@ -130,7 +130,6 @@ void LT_GraphicsOpen (void)
     if (! bGraphicsModeWasChanged)
     {
         bGraphicsModeWasChanged = TRUE;
-        _setvideomode (_VRES16COLOR);
     }
 }
 
@@ -138,15 +137,10 @@ void LT_GraphicsClose (void)
 {
     if (bGraphicsModeWasChanged)
     {
-        _setvideomode (_DEFAULTMODE);
         bGraphicsModeWasChanged = FALSE;
     }
 }
 
-void LT_GraphicsClearScreen (void)
-{
-    _clearscreen (_GCLEARSCREEN);
-}
 
 # define VIEW_LEFT      (MAX_SCALING * 50)
 # define VIEW_TOP       (MAX_SCALING * 50)
@@ -220,8 +214,8 @@ static void SeparatorOutput (SEPARATOR *pSep,
     switch (OutputMode)
     {
         case SEPOUT_LINE:   break;
-        case SEPOUT_DASH_1: _setlinestyle (0xf0f0); break;
-        case SEPOUT_DASH_2: _setlinestyle (0x0f0f); break;
+        case SEPOUT_DASH_1:  break;
+        case SEPOUT_DASH_2:  break;
     }
 
     switch (pSep -> Type)
@@ -246,7 +240,6 @@ static void SeparatorOutput (SEPARATOR *pSep,
             break;
     }
 
-    _setlinestyle (0xffff);
 }
 
 static void SeparatorsOutput (int xLeft, int yTop, int nScaling)
@@ -258,7 +251,6 @@ static void RootsUpdate (int xLeft, int yTop, int nScaling)
 {
     ROOT *pRoot;
 
-    LT_GraphicsClearScreen ();
 
     for (pRoot = pRoots; pRoot < pAfterRoots; pRoot++)
     {
@@ -288,7 +280,6 @@ static void BlocksUpdate (int xLeft, int yTop, int nScaling)
     ROOT *pRoot;
     int  nColor;
 
-    LT_GraphicsClearScreen ();
 
     for (p = pBlocksList; p != NULL; p = p -> pNext)
     {
@@ -306,12 +297,7 @@ static void BlocksUpdate (int xLeft, int yTop, int nScaling)
 
     for (pRoot = pRoots; pRoot < pAfterRoots; pRoot++)
     {
-        if (pRoot -> nBlock == REMOVED_BLOCK_NUMBER)
-        {
-
-        }
-        else
-        {
+        if(!(pRoot -> nBlock == REMOVED_BLOCK_NUMBER)) {
             if (pRoot -> nBlock == DUST_BLOCK_NUMBER)
                 _setcolor (15);
             else
@@ -338,7 +324,6 @@ static void HystogramUpdate (int xLeft, int yTop, int nScaling)
     int nCharHeight;
 	ROOT *pRoot;//Rom
 
-    LT_GraphicsClearScreen ();
 
     nMaxValue  = 0;
     iMaxColumn = 0;
@@ -383,12 +368,7 @@ static void HystogramUpdate (int xLeft, int yTop, int nScaling)
 
     for (i = 0; i < nHystColumns; i++)
     {
-        if (pHystogram [i] == 0)
-        {
-
-        }
-        else
-        {
+        if(!(pHystogram [i] == 0)) {
             _setcolor (9);
 
             _rectangle (_GFILLINTERIOR,
@@ -417,9 +397,7 @@ static void HystogramUpdate (int xLeft, int yTop, int nScaling)
                         - xLeft) / nScaling, SCREEN_HEIGHT);
 
     _setcolor (15);
-    _settextalign (_RIGHT, _TOP);
     nCharHeight = VIEW_HEIGHT / 10 / nScaling / 2;
-    _setcharsize (nCharHeight, nCharHeight / 2);
 
     for (i = 0; i < nMaxValue - nMaxValue / 20; i += MAX (nMaxValue / 10, 1))
     {
@@ -448,7 +426,6 @@ static void HystogramUpdate (int xLeft, int yTop, int nScaling)
                 (VIEW_RIGHT  - xLeft) / nScaling,
                 (VIEW_BOTTOM - yTop)  / nScaling);
 
-    _setcharsize (ts.height, ts.width);
 }
 
 static void CurrentStringUpdate (int xLeft, int yTop, int nScaling)
@@ -457,7 +434,6 @@ static void CurrentStringUpdate (int xLeft, int yTop, int nScaling)
     int i;
     unsigned old_style;
 
-    LT_GraphicsClearScreen ();
 
     for (i = 0; i < String.nLetters; i++)
     {
@@ -484,8 +460,7 @@ static void CurrentStringUpdate (int xLeft, int yTop, int nScaling)
             (pRoot -> yRow    + pRoot -> nHeight - 1 - yTop)  / nScaling + 1);
     }
 
-    old_style = _getlinestyle ();
-    _setlinestyle (0xcccc);
+    old_style = 0;
 
     _moveto ((String.xLeft  - xLeft) / nScaling,
              (String.yMin   - yTop)  / nScaling);
@@ -496,7 +471,6 @@ static void CurrentStringUpdate (int xLeft, int yTop, int nScaling)
              (String.yMax   - yTop)  / nScaling);
     _lineto ((String.xRight - xLeft) / nScaling,
              (String.yMax   - yTop)  / nScaling);
-    _setlinestyle (old_style);
 
     _setcolor (12);
     _rectangle (_GBORDER,
@@ -527,7 +501,6 @@ static void StringsUpdate (int xLeft, int yTop, int nScaling)
     int i;
     unsigned old_style;
 
-    LT_GraphicsClearScreen ();
 
     for (pString = pStringsUpList, nString = 0;
              pString != NULL;
@@ -594,8 +567,7 @@ static void StringsUpdate (int xLeft, int yTop, int nScaling)
 
         _setcolor (nColor + 8);
 
-        old_style = _getlinestyle ();
-        _setlinestyle (0xcccc);
+        old_style = 0;
 
         _moveto ((pString -> xLeft  - xLeft) / nScaling,
                  (pString -> yMin   - yTop)  / nScaling);
@@ -606,7 +578,6 @@ static void StringsUpdate (int xLeft, int yTop, int nScaling)
                  (pString -> yMax   - yTop)  / nScaling);
         _lineto ((pString -> xRight - xLeft) / nScaling,
                  (pString -> yMax   - yTop)  / nScaling);
-        _setlinestyle (old_style);
 
         _setcolor (12);
         _rectangle (_GBORDER,
@@ -639,11 +610,8 @@ static void StringsForwardOrderUpdate (int xLeft, int yTop, int nScaling)
     int x, y;
     char szTextBuffer [128];
 
-    LT_GraphicsClearScreen ();
 
     _gettextsettings (&ts);
-    _setcharsize (ts.height / 2, ts.width / 2);
-    _settextalign (_CENTER, _HALF);
 
     for (nString = 1, p = pStringsList; p != NULL; p = p -> pNext, nString++)
     {
@@ -662,7 +630,6 @@ static void StringsForwardOrderUpdate (int xLeft, int yTop, int nScaling)
         _grtext (x, y, szTextBuffer);
     }
 
-    _setcharsize (ts.height, ts.width);
 }
 
 static void StringsBackwardOrderUpdate (int xLeft, int yTop, int nScaling)
@@ -674,11 +641,8 @@ static void StringsBackwardOrderUpdate (int xLeft, int yTop, int nScaling)
     int x, y;
     char szTextBuffer [128];
 
-    LT_GraphicsClearScreen ();
 
     _gettextsettings (&ts);
-    _setcharsize (ts.height / 2, ts.width / 2);
-    _settextalign (_CENTER, _HALF);
 
     for (nString = 1, p = pStringsListEnd; p != NULL; p = p -> pPrev, nString++)
     {
@@ -697,7 +661,6 @@ static void StringsBackwardOrderUpdate (int xLeft, int yTop, int nScaling)
         _grtext (x, y, szTextBuffer);
     }
 
-    _setcharsize (ts.height, ts.width);
 }
 
 static void StringsUpOrderUpdate (int xLeft, int yTop, int nScaling)
@@ -709,11 +672,8 @@ static void StringsUpOrderUpdate (int xLeft, int yTop, int nScaling)
     int x, y;
     char szTextBuffer [128];
 
-    LT_GraphicsClearScreen ();
 
     _gettextsettings (&ts);
-    _setcharsize (ts.height / 2, ts.width / 2);
-    _settextalign (_CENTER, _HALF);
 
     for (nString = 1, p = pStringsUpList; p != NULL; p = p -> pDown, nString++)
     {
@@ -732,7 +692,6 @@ static void StringsUpOrderUpdate (int xLeft, int yTop, int nScaling)
         _grtext (x, y, szTextBuffer);
     }
 
-    _setcharsize (ts.height, ts.width);
 }
 
 static void StringsDownOrderUpdate (int xLeft, int yTop, int nScaling)
@@ -744,11 +703,8 @@ static void StringsDownOrderUpdate (int xLeft, int yTop, int nScaling)
     int x, y;
     char szTextBuffer [128];
 
-    LT_GraphicsClearScreen ();
 
     _gettextsettings (&ts);
-    _setcharsize (ts.height / 2, ts.width / 2);
-    _settextalign (_CENTER, _HALF);
 
     for (nString = 1, p = pStringsDownList; p != NULL; p = p -> pUp, nString++)
     {
@@ -767,7 +723,6 @@ static void StringsDownOrderUpdate (int xLeft, int yTop, int nScaling)
         _grtext (x, y, szTextBuffer);
     }
 
-    _setcharsize (ts.height, ts.width);
 }
 
 static void RasterUpdate (int xLeft, int yTop, int nScaling)
@@ -775,7 +730,6 @@ static void RasterUpdate (int xLeft, int yTop, int nScaling)
     int x, y;
     int nStep;
 
-    LT_GraphicsClearScreen ();
 
     nStep = MIN (FIELD_WIDTH / nRasterWidth, FIELD_HEIGHT / nRasterHeight);
 
@@ -829,7 +783,6 @@ static void BreakingUpdate (int xLeft, int yTop, int nScaling)
     int x, y;
     int nStep;
 
-    LT_GraphicsClearScreen ();
 
     nStep = MIN (FIELD_WIDTH / nRasterWidth, FIELD_HEIGHT / nRasterHeight);
 
@@ -898,7 +851,6 @@ static void BreakingUpdate (int xLeft, int yTop, int nScaling)
 void LT_GraphicsTitle (const char *pTitle)
 {
     _setcolor (15);
-    _settextalign (_CENTER, _HALF);
     _grtext (320, 450, pTitle);
 }
 
@@ -911,8 +863,7 @@ char c;
         static char stop_here_byte=0;
         static unsigned short int * stop_here_check=0;
 
-	 break_point_data(&stop_here_byte);
-        stop_here_byte++; break_point_data(0);
+        stop_here_byte++; 
         }
     return ((int)c);
 }

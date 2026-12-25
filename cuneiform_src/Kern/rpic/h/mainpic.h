@@ -59,7 +59,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 //# include
 # include "resource.h"
-# include "dpuma.h"
 # include "pumadef.h"
 # include "debug.h"
 # include "rpic.h"
@@ -109,7 +108,7 @@ EXTERN uint32_t nAverageHeight;
 EXTERN int my_upper, my_left, my_bottom, my_right;
 EXTERN char tmp_str[200];
 EXTERN uint32_t page_count VAL1(0);
-EXTERN char* file_name;
+EXTERN const char* file_name;
 
 EXTERN Handle resFile_comp;
 EXTERN Handle logFile_comp;
@@ -122,7 +121,6 @@ EXTERN Handle logFile_blocks;
 
 //////////////////////////////////////////////////////////
 Bool32 SearchRectanglePictures(CCOM_handle hCCOM, CCOM_handle hCCOM_big, CPAGE_page hCPAGE);
-Bool32 SearchPolyPictures(CCOM_handle hCCOM,CPAGE_page hCPAGE);
 Bool32 MyFiltrateIn (int32_t upper, int32_t left, int32_t w, int32_t h);
 Bool32 DeleteFromPics(uint32_t position);
 

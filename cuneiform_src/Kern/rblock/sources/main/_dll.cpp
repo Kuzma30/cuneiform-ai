@@ -63,7 +63,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <setjmp.h>
 
 # include "resource.h"
-# include "dpuma.h"
 # include "rblock.h"
 # include "newfunc.h"
 # include "kernel.h"
@@ -89,7 +88,6 @@ extern unsigned short int run_options;
 RBLOCK_FUNC(Bool32) RBLOCK_Init(uint16_t wHeightCode,HANDLE hStorage)
 {
 	gwHeightRC = wHeightCode;
-	LDPUMA_Init(0,NULL);
 	InitDebug();
 
 	//Open_Res_Log();
@@ -103,8 +101,6 @@ RBLOCK_FUNC(Bool32) RBLOCK_Done()
 
 	Close_Res_Log();
 
-	DoneDebug();
-	LDPUMA_Done();
 	return TRUE;
 }
 //////////////////////////////////////////////////////////////////////////////////

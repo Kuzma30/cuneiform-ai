@@ -87,7 +87,7 @@ void My_WaitUserInput (Handle myKey, Handle myWindow)
 {
 	uint32_t Key;
 //	if (AM_Skip (AM_GetKeyOfRule (RU_FT_D_StopUnderHL)))
-		Key = AM_WaitUserInput (myKey, myWindow);
+		Key = 0;
 //	else
 //		AM_MessageBoxOk ("Ok!");
 }
@@ -117,7 +117,6 @@ void Draw_Lines_Verif (LinesTotalInfo *pLti, uint32_t OperCode, Handle myWindow
 			ColorLine = RGB(255,  0,255); //фиолетовый
 		if (pLns->Flags & LI_COMPLEX)
 			ColorLine = RGB(200,100,100); //коричневый
-		AM_DrawLine (myWindow, &(pLns->A), &(pLns->B), 0, ColorLine, -100*pLns->Thickness, OperCode);
 /*		AM_ConsolN ("линия [%d] : Seg = %d Qua = %d Wid = %d Fla = %d Bib = %d "
 			, i, pLns->SegCnt, pLns->Quality, pLns->Thickness
 			, pLns->Flags, pLns->Extractor);
@@ -138,7 +137,6 @@ void Draw_Lines_Verif (LinesTotalInfo *pLti, uint32_t OperCode, Handle myWindow
 		if (pLns->Flags & LI_COMPLEX)
 			ColorLine = RGB(200,100,100); //коричневый
 //			ColorLine = (128+RGB(255,255,  0))/2;//RGB(255,100,100); //коричневый
-		AM_DrawLine (myWindow, &(pLns->A), &(pLns->B), 0, ColorLine, -100*pLns->Thickness, OperCode);
 		pLns++;
 	}
 }
@@ -153,16 +151,12 @@ void Draw_Lines_Corrected (LinesTotalInfo *pLti, uint32_t OperCode, Handle myWin
 	pLns = pLti->Hor.Lns;
 	for (i=0; i<n; i++)
 	{
-		if ((pLns->Flags & LI_NOTWHOLE))
-			AM_DrawLine (myWindow, &(pLns->Anew), &(pLns->Bnew), 0, ColorLine, -100*pLns->Thickness, OperCode);
 		pLns++;
 	}
 	n = pLti->Ver.Cnt;
 	pLns = pLti->Ver.Lns;
 	for (i=0; i<n; i++)
 	{
-		if ((pLns->Flags & LI_NOTWHOLE))
-			AM_DrawLine (myWindow, &(pLns->Anew), &(pLns->Bnew), 0, ColorLine, -100*pLns->Thickness, OperCode);
 		pLns++;
 	}
 }
@@ -179,13 +173,13 @@ void RLTDraw_O_VerifLines (void *vLti, int Code_1, int Code_2, Handle myWindow)
 	/*******************************************/
 	OperCode1 = AM_GetOperCode ((uint16_t)Code_1);
 	myKey1 = AM_GetKeyOfRule ((VL_RULES)Code_1);
-	NoSnap1 = AM_Skip (myKey1);
+	NoSnap1 = TRUE;
 	if (!NoSnap1)
 		Draw_Lines_Verif (pLti, OperCode1, myWindow, myKey1);
 	/*******************************************/
 	OperCode2 = AM_GetOperCode ((uint16_t)Code_2);
 	myKey2 = AM_GetKeyOfRule ((VL_RULES)Code_2);
-	NoSnap2 = AM_Skip (myKey2);
+	NoSnap2 = TRUE;
 	if (!NoSnap2)
 		Draw_Lines_Corrected (pLti, OperCode2, myWindow);
 	/*******************************************/
@@ -201,10 +195,6 @@ void RLTDraw_O_VerifLines (void *vLti, int Code_1, int Code_2, Handle myWindow)
 	if (myKey!=NULL)
 		My_WaitUserInput (myKey, myWindow);
 	/*******************************************/
-	if (!NoSnap1)
-		AM_DeleteLines (myWindow, OperCode1);
-	if (!NoSnap2)
-		AM_DeleteLines (myWindow, OperCode2);
 }
 /*---------------------------------------------------------------------------*/
 void RLTDraw_VL_R_Zhertvy (void **vvZher, int nZher, Handle myWindow, int Code)
@@ -216,7 +206,7 @@ void RLTDraw_VL_R_Zhertvy (void **vvZher, int nZher, Handle myWindow, int Code)
 	CCOM_comp *pZher;
 	Rect16 Rc;
 	myKey = AM_GetKeyOfRule ((VL_RULES)Code);
-	NoSnap = AM_Skip (myKey);
+	NoSnap = TRUE;
 	if (NoSnap)
 		return;
 	OperCode = AM_GetOperCode ((uint16_t)Code);
@@ -228,10 +218,8 @@ void RLTDraw_VL_R_Zhertvy (void **vvZher, int nZher, Handle myWindow, int Code)
 		Rc.right  = pZher->left + pZher->w - 1;
 		Rc.top    = pZher->upper;
 		Rc.bottom = pZher->upper + pZher->h - 1;
-		AM_DrawRect (myWindow, &Rc, 0, ColorBox, 1, OperCode);
 	}
 	My_WaitUserInput (myKey, myWindow);
-	AM_DeleteRects (myWindow, OperCode);
 }
 /*---------------------------------------------------------------------------*/
 void RLTDraw_I_PrimBoxes (Rect16 *pRc, int *pNote, int nRc, Handle myWindow, int Code)
@@ -241,7 +229,7 @@ void RLTDraw_I_PrimBoxes (Rect16 *pRc, int *pNote, int nRc, Handle myWindow, int
 	uint32_t ColorBox, OperCode;
 	Handle myKey;
 	myKey = AM_GetKeyOfRule ((VL_RULES)Code);
-	NoSnap = AM_Skip (myKey);
+	NoSnap = TRUE;
 	if (NoSnap)
 		return;
 	OperCode = AM_GetOperCode ((uint16_t)Code);
@@ -250,10 +238,8 @@ void RLTDraw_I_PrimBoxes (Rect16 *pRc, int *pNote, int nRc, Handle myWindow, int
 		ColorBox = RGB(0  ,  0,255); //синий
 		if ((pNote!=NULL)&&(pNote[i]!=1))
 			ColorBox = RGB(255,  0,  0); //красный
-		AM_DrawRect (myWindow, &(pRc[i]), 0, ColorBox, 1, OperCode);
 	}
 	My_WaitUserInput (myKey, myWindow);
-	AM_DeleteRects (myWindow, OperCode);
 }
 /*---------------------------------------------------------------------------*/
 void MyErrorNoMem (const char *pStr)
@@ -267,8 +253,6 @@ void MyErrorNoMem (const char *pStr)
 	Code |= (uint16_t)err8;
 	SetReturnCode_rverline (Code);
 	myKeyErr  = AM_GetKeyOfRule (RU_VL_C_ContErr);
-	if (!AM_Skip (myKeyErr))
-		AM_ConsolN ("Rlt-Error-Stop : Не хватило памяти под %s! Аварийное завершение.", pStr);
 }
 /*---------------------------------------------------------------------------*/
 /*---------------------------------------------------------------------------*/

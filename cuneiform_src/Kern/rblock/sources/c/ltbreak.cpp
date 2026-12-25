@@ -75,12 +75,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "func.h"
 # include "my_mem.h"
 
-# include "dpuma.h"
 #include "minmax.h"
 
-extern CPAGE_block hBlocksBreaking;
-extern Handle hNotWholeLine ;
-extern Handle hHystogramNull ;
 extern uint32_t ZagolovokBreakingCoeff;
 
 
@@ -576,11 +572,6 @@ Bool TryCutBlockOnVertical (BLOCK *p, int bcr_cut, Bool32 SecondStage)
 
 # ifdef LT_DEBUG
         //if (LT_DebugGraphicsLevel >= 4)
-		if(!LDPUMA_Skip(hBlocksBreaking))
-		{
-			pDebugBlock = p; // Piter 02-10-98
-            LT_GraphicsHystogramOutput ("Hystogram for vertical breaking");
-		}
 # endif
 
         bNotSpace = FALSE;
@@ -642,7 +633,7 @@ Bool TryCutBlockOnVertical (BLOCK *p, int bcr_cut, Bool32 SecondStage)
      *  Analysis with font accounting
      */
 
-    if (! (bOptionPointSizeAnalysis && bOptionBusinessCardsLayout))
+    if (!(bOptionBusinessCardsLayout))
         return (FALSE);
     if (!bcr_cut)
        return (FALSE);    // 940228
@@ -734,17 +725,6 @@ Bool TryCutBlockOnVertical (BLOCK *p, int bcr_cut, Bool32 SecondStage)
     {
 # ifdef LT_DEBUG
         //if (LT_DebugGraphicsLevel >= 3)
-		if(!LDPUMA_Skip(hBlocksBreaking))
-        {
-            pDebugBlock = q;
-            LT_GraphicsBlockOutput2 ("Block was breaked using "
-                                         "Vert PointSizeAnalysis");
-            pDebugBlock = r;
-            LT_GraphicsBlockOutput2 ("Block was breaked using "
-                                         "Vert PointSizeAnalysis");
-            LT_Getch ();
-            LT_GraphicsClearScreen ();
-        }
 # endif
         return (TRUE);
     }
@@ -871,8 +851,6 @@ Bool TryCutBlockOnHorizontal (BLOCK *p)
 
 # ifdef LT_DEBUG
     //if (LT_DebugGraphicsLevel >= 4)
-	if(!LDPUMA_Skip(hBlocksBreaking))
-        LT_GraphicsHystogramOutput ("Hystogram for horizontal breaking");
 # endif
 
     bNotSpace = FALSE;
@@ -909,8 +887,6 @@ Bool TryCutBlockOnHorizontal (BLOCK *p)
      *  Analysis with font accounting
      */
 
-    if (! bOptionPointSizeAnalysis)
-        return (FALSE);
 
     BlockBuild_HystHorzHeightesSum (p);
 
@@ -980,17 +956,6 @@ Bool TryCutBlockOnHorizontal (BLOCK *p)
     {
 # ifdef LT_DEBUG
         //if (LT_DebugGraphicsLevel >= 3)
-		if(!LDPUMA_Skip(hBlocksBreaking))
-        {
-            pDebugBlock = q;
-            LT_GraphicsBlockOutput2 ("Block was breaked using "
-                                         "Horz PointSizeAnalysis");
-            pDebugBlock = r;
-            LT_GraphicsBlockOutput2 ("Block was breaked using "
-                                         "Horz PointSizeAnalysis");
-            LT_Getch ();
-            LT_GraphicsClearScreen ();
-        }
 # endif
         return (TRUE);
     }
@@ -1251,11 +1216,6 @@ Bool TrySpecialHorizontalCutting (BLOCK *p) /* Debugging not completed */
 
 # ifdef LT_DEBUG
     //if (LT_DebugGraphicsLevel >= 1)
-	if(!LDPUMA_Skip(hBlocksBreaking))
-    {
-        pDebugBlock = p;
-        LT_GraphicsSpecialCuttingOutput ("Special cutting condition");
-    }
 # endif
 
     /*
@@ -1310,8 +1270,6 @@ void BlocksBreak (void)
  AGAIN:
 # ifdef LT_DEBUG
     //if (LT_DebugGraphicsLevel >= 4)
-	if(!LDPUMA_Skip(hBlocksBreaking))
-        LT_GraphicsBlocksOutput ("Blocks while breaking: again");
 # endif
     for (p = pBlocksList; p != NULL; p = p -> pNext)
     {
@@ -1352,8 +1310,7 @@ void BlocksBreak (void)
 
         if (TryCutBlockOnHorizontal (p))        goto AGAIN;
 
-        if (bOptionSmartBreaking &&
-            TrySmartBreaking (p))               goto AGAIN;
+        if (TrySmartBreaking (p))               goto AGAIN;
 
         if ( bOptionBusinessCardsLayout &&
              TryCutBlockOnVertical (p,1, FALSE))       goto AGAIN;
@@ -1362,34 +1319,28 @@ void BlocksBreak (void)
 		//Handle hNotWholeLine = NULL;
 		//Handle hHystogramNull = NULL;
 
-		if(LDPUMA_Skip(hNotWholeLine))
-		{
-			for (i = 0; i < nSeps; i++)
-			{
-				switch (pSeps [i].Type)
-				{
-                default:
-                    break;
+					for (i = 0; i < nSeps; i++)
+					{
+						switch (pSeps [i].Type)
+						{
+		                default:
+		                    break;
 
-                case SEP_VERT:
-					if (TryCutBlockByVerticalSeparator   (p, i, FALSE))
-						goto AGAIN;
-                    break;
+		                case SEP_VERT:
+							if (TryCutBlockByVerticalSeparator   (p, i, FALSE))
+								goto AGAIN;
+		                    break;
 
-					/*
-					case SEP_HORZ:
-                    if (TryCutBlockByHorizontalSeparator (p, i))  goto AGAIN;
-                    break;
-					*/
-				}
-			}
-		}
+							/*
+							case SEP_HORZ:
+		                    if (TryCutBlockByHorizontalSeparator (p, i))  goto AGAIN;
+		                    break;
+							*/
+						}
+					}
 
 		/* Rom */
-		if(LDPUMA_Skip(hHystogramNull))
-		{
-			if (TryCutBlockOnVertical (p,0, TRUE))          goto AGAIN;
-		}
+		if (TryCutBlockOnVertical (p,0, TRUE))          goto AGAIN;
 
 
 
@@ -1399,13 +1350,10 @@ void BlocksBreak (void)
 
 # ifdef LT_DEBUG
         //if (LT_DebugGraphicsLevel >= 4)
-		if(!LDPUMA_Skip(hBlocksBreaking))
-            LT_GraphicsBlocksOutput ("Blocks while breaking: set not break");
 # endif
     }
 
-    if (bOptionWhiteStripsBreaking)
-        WhiteStripsBreaking ();
+    WhiteStripsBreaking ();
 
     HystogramFreeData ();
 }

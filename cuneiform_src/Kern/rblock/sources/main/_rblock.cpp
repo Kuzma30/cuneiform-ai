@@ -62,7 +62,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rblock.h"
 #include "mymem.h"
 #include "newfunc.h"
-#include "dpuma.h"
 #include "ccom.h"
 #include "cline.h"
 #include "cpage.h"
@@ -95,9 +94,9 @@ RBLOCK_FUNC(Bool32) RBLOCK_ExtractTextBlocks(CCOM_handle hCCOM,CPAGE_page hCPAGE
   Open_Res_Log();
 
   MainWindowD=NULL;
-  MainWindowD=LDPUMA_GetWindowHandle ("Изображение после разворота");
+  MainWindowD=NULL;
   if(!MainWindowD)
-    MainWindowD=LDPUMA_GetWindowHandle ("Main");
+    MainWindowD=NULL;
   HCLINE=hCLINE;
 
   PAGEINFO info={0};

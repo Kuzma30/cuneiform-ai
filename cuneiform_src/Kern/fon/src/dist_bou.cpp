@@ -1819,7 +1819,6 @@ FON_FUNC(int) FONRecogGlue(CSTR_rast firLeo,CSTR_rast lasLeo,
 		 porog=UpdateSpisokAlter(porog,&summaErrors);
 		 //if(porog==0)
 			 break;
-		 k=-1;
 	 }
 
      // надо вернуться ?

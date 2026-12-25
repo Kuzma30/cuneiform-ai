@@ -84,7 +84,6 @@ static Handle VL_U_NoPointedLines;
 static Handle VL_U_AbleKillShortVert;
 static Handle VL_U_NewFormalVerify;
 static Handle VL_U_NoInvestLongLines;
-static Handle VL_U_NoInvestImage;
 static Handle VL_U_AbleHoriZher;
 static Handle VL_Debug;
 static Handle VL_D_Info;
@@ -116,21 +115,13 @@ pText = " \
 \n Узел г) предназначен для управления алгоритмами библиотеки. \
 \n Узел д) предназначен для разработчика библиотеки. \
 \n Almi 26.05.99";
-AM_RegiHelp (parent, pText, TRUE);
 	/*  Первый узел  */
-	AM_RegiVert (&VL_Into, "Входные данные /ВЛ/", parent);
 	pText = " \
 \n Входными данными для этой части библиотеки 'RLTABLE' являются : \
 \n - линии \
 \n - коробки компонент \
 \n Almi 26.05.99";
-	AM_RegiHelp (VL_Into, pText, FALSE);
-		AM_RegiVert (&VL_I_PrimLines, "Линии /ВЛ/", VL_Into);
-		AM_RegiHelp (VL_I_PrimLines, "Линии", FALSE);
-		AM_RegiVert (&VL_I_PrimBoxes, "Коробки компонент /ВЛ/", VL_Into);
-		AM_RegiHelp (VL_I_PrimBoxes, "Коробки компонент", FALSE);
 	/*  Второй узел  */
-	AM_RegiVert (&VL_Out, "Результаты работы /ВЛ/", parent);
 	pText = " \
 \n Результатами работы этой части библиотеки 'RLTABLE' являются : \
 \n - выставленные флаги верификации линий \
@@ -138,61 +129,22 @@ AM_RegiHelp (parent, pText, TRUE);
 \n - заново смоделированные линии \
 \n - спасенные компоненты \
 \n Almi 29.05.99";
-	AM_RegiHelp (VL_Out, pText, FALSE);
-		AM_RegiVert (&VL_O_VerifLines, "Верификация линий", VL_Out);
 		pText = "Верификация линий : \
 \n Синие - реальные, красные - ложные, желтые - сомнительные или неисследованные, \
 \n фиолетовые - краевые захваты компонент, коричневые - составные";
-		AM_RegiHelp (VL_O_VerifLines, pText, FALSE);
-		AM_RegiVert (&VL_O_CorrLines, "Скорректированные линии", VL_Out);
 		pText = "Скорректированные линии : \
 \n Это - внесенные в пул линий общего пользования указания о истинном \
 \n расположении линий, выделенных с краевыми захватами компонент.";
-		AM_RegiHelp (VL_O_CorrLines, pText, FALSE);
-		AM_RegiVert (&VL_O_ModelLines, "(н/р)Смоделированные линии", VL_Out);
 		pText = "Смоделированные линии : \
 \n Это - пул альтернативных данных, предназначенный  взамен составных линий \
 \n для разбора страницы.";
-		AM_RegiHelp (VL_O_ModelLines, pText, FALSE);
-		AM_RegiVert (&VL_O_SaveComps, "Жертвы линий (спасенные компоненты)", VL_Out);
 		pText = "Жертвы линий (спасенные компоненты) : \
 \n Это - пул спасенных компонент, которые неизбежно пострадают от чистки \
 \n некорректно выделенных линий. Он предназначен для использования в \
 \n формировании и распознавании строк.";
-		AM_RegiHelp (VL_O_SaveComps, pText, FALSE);
 	/*  Третий узел  */
-	AM_RegiVert (&VL_Control, "Контроль работы /ВЛ/", parent);
-	AM_RegiHelp (VL_Control, "Контроль работы", FALSE);
-		AM_RegiVert (&VL_C_ContErr , "Контроль ошибок /ВЛ/", VL_Control);
-		AM_RegiHelp (VL_C_ContErr  , "Контроль ошибок", FALSE);
-		AM_RegiVert (&VL_C_ContWarn, "Контроль неточностей /ВЛ/", VL_Control);
-		AM_RegiHelp (VL_C_ContWarn , "Контроль неточностей", FALSE);
-		AM_RegiVert (&VL_C_ContRare, "Контроль редких ситуаций /ВЛ/", VL_Control);
-		AM_RegiHelp (VL_C_ContRare , "Контроль редких ситуаций", FALSE);
 	/*  Четвертый узел  */
-	AM_RegiVert (&VL_Upravlenie, "Управление алгоритмами /ВЛ/", parent);
-	AM_RegiHelp (VL_Upravlenie, "Управление алгоритмами", FALSE);
-		AM_RegiVert (&VL_U_NoPointedLines , "Не искать отточия", VL_Upravlenie);
-		AM_RegiHelp (VL_U_NoPointedLines  , "Не искать отточия", FALSE);
-		AM_RegiVert (&VL_U_AbleKillShortVert , "Можно опровергать короткие вертикальные", VL_Upravlenie);
-		AM_RegiHelp (VL_U_AbleKillShortVert  , "Можно опровергать короткие вертикальные", FALSE);
-		AM_RegiVert (&VL_U_NewFormalVerify , "Новая формальная верификация", VL_Upravlenie);
-		AM_RegiHelp (VL_U_NewFormalVerify  , "Новая формальная верификация", FALSE);
-		AM_RegiVert (&VL_U_NoInvestLongLines, "Отменить поиск линий с захватами", VL_Upravlenie);
-		AM_RegiHelp (VL_U_NoInvestLongLines , "Отменить поиск линий с захватами", FALSE);
-		AM_RegiVert (&VL_U_NoInvestImage, "Отменить проверку линий с анализом растра", VL_Upravlenie);
-		AM_RegiHelp (VL_U_NoInvestImage , "Отменить проверку линий с анализом растра", FALSE);
-		AM_RegiVert (&VL_U_AbleHoriZher, "Искать жертвы горизонтальных линий", VL_Upravlenie);
-		AM_RegiHelp (VL_U_AbleHoriZher , "Искать жертвы горизонтальных линий", FALSE);
 	/*  Пятый узел  */
-	AM_RegiVert (&VL_Debug, "Отладка /ВЛ/", parent);
-	AM_RegiHelp (VL_Debug, "Узел разработчика", FALSE);
-		AM_RegiVert (&VL_D_Info , "Общая информация", VL_Debug);
-		AM_RegiHelp (VL_D_Info  , "Общая информация", FALSE);
-		AM_RegiVert (&VL_D_InvestImage , "Проверка по тифу", VL_Debug);
-		AM_RegiHelp (VL_D_InvestImage  , "Проверка по тифу", FALSE);
-		AM_RegiVert (&VL_D_WrResLine , "Отписывание результатов поиска линий", VL_Debug);
-		AM_RegiHelp (VL_D_WrResLine  , "Отписывание результатов поиска линий", FALSE);
 //	    AM_RegiVert(&hUseCLine,"Работа с контейнером линий",NULL);
 }
 /*----------------------------------------------------------------------------*/

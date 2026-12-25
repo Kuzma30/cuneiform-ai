@@ -65,7 +65,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ctiimage.h"
 #include "cpage.h"
 #include "lns.h"
-#include "dpuma.h"
 #include "linedefs.h"
 #include "rshelllinescom.h"
 
@@ -98,7 +97,6 @@ RLINE_FUNC(Bool32) RLINE_Init(uint16_t wHeightCode,HANDLE hStorage)
 {
 	Bool32 b;
 	gwHeightRC = wHeightCode;
-	LDPUMA_Init(0,NULL);
 	b = RLINE_SubInit();
     if (!b)
         return FALSE;
@@ -116,12 +114,7 @@ RLINE_FUNC(Bool32) RLINE_Init(uint16_t wHeightCode,HANDLE hStorage)
 //
 RLINE_FUNC(Bool32) RLINE_Done()
 {
-    if (!RSL_Done())
-    {
-        return FALSE;
-	}
 
-	LDPUMA_Done();
 	return TRUE;
 }
 //////////////////////////////////////////////////////////////////////////////////

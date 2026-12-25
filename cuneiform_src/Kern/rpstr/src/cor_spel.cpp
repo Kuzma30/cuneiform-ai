@@ -69,7 +69,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "std.h"
 
 #include "rstr.h"
-#include "dpuma.h"
 
 #pragma pack(push, 1)
 #include "cor_spel.h"
@@ -897,44 +896,13 @@ switch( language )
 return s;
 }
 
-static uchar CodePages[PUMA_LANG_TOTAL]={
-CSTR_ANSI_CHARSET            , // LANG_ENGLISH		0
-CSTR_ANSI_CHARSET            , // LANG_GERMAN		1
-CSTR_ANSI_CHARSET            , // LANG_FRENCH		2
-CSTR_RUSSIAN_CHARSET         , // LANG_RUSSIAN		3
-CSTR_ANSI_CHARSET            , // LANG_SWEDISH		4
-CSTR_ANSI_CHARSET            , // LANG_SPANISH		5
-CSTR_ANSI_CHARSET            , // LANG_ITALIAN		6
-CSTR_RUSSIAN_CHARSET         , // LANG_RUSENG		7
-CSTR_RUSSIAN_CHARSET         , // LANG_UKRAINIAN	8
-CSTR_RUSSIAN_CHARSET         , // LANG_SERBIAN		9
-CSTR_EASTEUROPE_CHARSET      , // LANG_CROATIAN		10
-CSTR_EASTEUROPE_CHARSET      , // LANG_POLISH		11
-CSTR_ANSI_CHARSET            , // LANG_DANISH		12
-CSTR_ANSI_CHARSET            , // LANG_PORTUGUESE	13
-CSTR_ANSI_CHARSET            , // LANG_DUTCH		14
-CSTR_ANSI_CHARSET            , // LANG_DIG			15
-CSTR_RUSSIAN_CHARSET         , // LANG_UZBEK		16
-CSTR_RUSSIAN_CHARSET         , // LANG_KAZ			17
-CSTR_RUSSIAN_CHARSET         , // LANG_KAZ_ENG		18
-CSTR_EASTEUROPE_CHARSET      , // LANG_CZECH		19
-CSTR_EASTEUROPE_CHARSET      , // LANG_ROMAN		20
-CSTR_EASTEUROPE_CHARSET      , // LANG_HUNGAR		21
-CSTR_RUSSIAN_CHARSET         , // LANG_BULGAR		22
-CSTR_EASTEUROPE_CHARSET	     , // LANG_SLOVENIAN    23
-BALTIC_CHARSET				 , // LANG_LATVIAN	    24
-BALTIC_CHARSET				 , // LANG_LITHUANIAN   25
-BALTIC_CHARSET				 , // LANG_ESTONIAN	    26
-TURKISH_CHARSET				   // LANG_TURKISH		27
-};
 
 static int Lang_Console(const char *text, uchar lang)
 {
 char    buf[1024];
-LDPUMA_SetConsoleProperty(0,0,0,0,0,0,0,CodePages[lang],NULL);
 strcpy(buf,text);
 strcat(buf,"\n");
-return LDPUMA_Console(buf);
+return 0;
 }
 
 int Snap_Console(const char *text)
@@ -1407,7 +1375,7 @@ multy_language=(lattr.language==7);
 *addend=(CSTR_rast)0;
 *linefrag=-1;
 first=TRUE;
-snap = ( !LDPUMA_SkipEx(hSnapSpell,TRUE,TRUE,1) && !skip_line && snap_enable );
+snap = ( FALSE && TRUE && snap_enable );
 senge = enge = CSTR_GetFirstRaster(ln);
 while(1)
     {
@@ -1542,7 +1510,6 @@ while(1)
                         Snap_Console((char*)(snapstr));
                         }
                     break;
-                    continue; // внутренн€€ ошибка
                     }
                 // out ed is ready
                 chg=strcmp((const char*)(pwrd), (const char*)(sec_wrd));

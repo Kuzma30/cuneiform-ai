@@ -113,7 +113,7 @@ FON_FUNC(int32_t) FONInitSnap(Handle hwnd)
 			NULL, NULL,
 			hGluInstance, NULL);
 
-	if(hwndSnap && !IsWindowVisible(hwndSnap) )
+	if(hwndSnap)
 	ShowWindow(hwndSnap,TRUE);
 
 	IsSnap=TRUE;
@@ -233,7 +233,6 @@ FON_FUNC(int32_t) FONShowSnap(void)
 	if(hwndSnap==NULL)
 	return -3;
 
-	if(IsIconic (hwndSnap )) return 0;
 
 	GetClientRect(hwndSnap,&rect);
 
@@ -315,7 +314,7 @@ static Bool RegisterGlu(HANDLE hInstance, char* szAppName) {
 	WndClass.cbClsExtra = NULL;
 	WndClass.cbWndExtra = NULL;
 
-	bSuccess = RegisterClass(&WndClass);
+	bSuccess = 0;
 
 	return bSuccess;
 }

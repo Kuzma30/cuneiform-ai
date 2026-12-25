@@ -88,7 +88,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "std.h"
 #include "rsadd.h"
 #include "cuthdr.h"
-#include "dpuma.h"
 #include "match_wd.h"
 #include "specprj.h"
 
@@ -134,7 +133,6 @@ extern uchar prop_in_trouble;
 extern uchar let_to_dust;
 extern Bool bCancelled;
 extern int16_t bs_got;
-extern int16_t flag_cut_point;
 extern uchar language;
 extern uchar CodePages[];
 extern uchar decode_ASCII_to_[256][4];
@@ -390,8 +388,6 @@ void pass3(CSTR_line ln,CSTR_line lout)
     snap_is_active();
     font_ready=FALSE;
 
-    if( !erection_language(language) )
-        erection_enable    = 0;
     if(p2_active)
         { // some init
         extern Bool pass4_in;
@@ -691,7 +687,7 @@ ready_BL:;
             }
 
 // проверка букв на наклонность, выпрямление с бритьем, перераспознвание
-        if( erection_enable &&   erection_language(language))
+        if(erection_enable)
             {
             erection_incline_words(0);
             if( erection_cond_language(language) )
@@ -769,7 +765,7 @@ got_line:
                 p2_setBasLines(ln);
                 // fill values - language,...
                 p2_GetP2Globals(&p2globals);
-	            p2globals.enable_smart_cut = ( !hSnapSmartCut|| LDPUMA_SkipEx(hSnapSmartCut,TRUE,FALSE,1));
+	            p2globals.enable_smart_cut = ( !hSnapSmartCut|| TRUE);
                 CSTR_GetLineAttr(lout,&lattr);
                 line_tabcell= lattr.tab_number;
                 if( (i=p2_proc(ln,lout,&p2globals)) < 0 )
@@ -912,7 +908,7 @@ got_line:
             delete_spaces();
 
 // проверка букв на наклонность, выпрямление с бритьем, перераспознвание после выпрямления
-        if( !p2_active && erection_enable &&   erection_language(language))
+        if(!p2_active && erection_enable)
             erection_incline_words(1);
 
         if( erection_cond_language(language) )
@@ -1332,11 +1328,6 @@ if( !p2_active )
 if( eng )
     RSADD_kill_dusts(lneout);
 #endif
-if(flag_cut_point)
-    {
-    flag_cut_point=0;
-    db_status=1;
-    }
 
 // перекодировка особых случаев
 pass3_special_recode(lout);
@@ -2725,14 +2716,6 @@ Bool32  cstr_scaled_in_res(CSTR_line ln)
 CSTR_rast       r=CSTR_GetNext(CSTR_GetFirstRaster(ln));
 CCOM_comp   *   cmp;
 return TRUE;
-for(; r ; r=CSTR_GetNext(r))
-    {
-    cmp=CSTR_GetComp(r);
-    if( cmp && cmp->scale &&
-        (cmp->w>RASTER_MAX_WIDTH || cmp->h>RASTER_MAX_HEIGHT) )
-        return TRUE;
-    }
-return FALSE;
 }
 
 Bool32  cstr_kill_scaled(CSTR_line ln)
@@ -2945,8 +2928,6 @@ Bool match_word_prepare(CSTR_line ln, uchar *alphabet, MatchWordPar *param)
     language=param->language;
     p2_active=param->p2_active;
 
-    if( !erection_language(language) )
-        erection_enable    = 0;
     pass4_in = FALSE;
     if(p2_active)
         { // some init
@@ -3033,8 +3014,7 @@ Bool match_word_prepare(CSTR_line ln, uchar *alphabet, MatchWordPar *param)
 
     checkpitch();
     clear_dust_alternates();
-    if( erection_enable &&
-        erection_language(language))
+    if(erection_enable)
         {
         erection_incline_words(0);
         if( erection_cond_language(language) )

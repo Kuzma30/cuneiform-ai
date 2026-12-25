@@ -2697,19 +2697,14 @@ char* GetLiteralBorderType(int type)
 		{
 		case ED_BRDR_SINGLE:
 			return brdS;
-			break;
 		case ED_BRDR_SHADOWED:
 			return brdSh;
-			break;
 		case ED_BRDR_DOTTED:
 			return brdDot;
-			break;
 		case ED_BRDR_DASHED:
 			return brdDash;
-			break;
 		case ED_BRDR_DOUBLE:
 			return brdDb;
-			break;
 		}
 	return brdS;
 }

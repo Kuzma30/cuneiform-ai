@@ -132,7 +132,6 @@ static void   rblockProgressFinish( void )
 Bool32 PageMarkup(PRMPreProcessImage Image)
 {
 
-	LDPUMA_Skip(hPrep);
 //	int32_t  Nominator = 0;   // числитель
 //	int32_t  Denominator = 0;	// знаменатель определяемого угла поворота
 	PAGEINFO           PInfo = {0};
@@ -168,28 +167,19 @@ Bool32 PageMarkup(PRMPreProcessImage Image)
 //    if(big_Image.hCCOM==NULL)
 //		big_Image.hCCOM=(CCOM_handle)(Image->hCCOM);
 
-	LDPUMA_Skip(hPicture);
 
 //Поиск очевидных картинок
 	if(rc)
 	 rc=SearchPictures(Image,big_Image);
 
-	LDPUMA_Skip(hNegative);
 
 //Поиск негативов
 	if(rc)
      rc=SearchNeg(Image,big_Image,info.Incline2048);
 
-	LDPUMA_Skip(hLines3);
 
 //Третий проход по линиям
-	if(LDPUMA_Skip(hDebugLinePass3)&&LDPUMA_Skip(hDebugVerifLine)&&LDPUMA_Skip(hDebugLinePass2))
-	{
-	 if(rc)
-		 RLINE_LinesPass3(Image->hCPAGE, Image->hCLINE, Image->hCCOM, (uchar)Image->gnLanguage);
-	}
 
-	LDPUMA_Skip(hSVLP);
 
 	//////////////////////////////////////////////////////////////////////////////////////////
 	//
@@ -206,55 +196,34 @@ Bool32 PageMarkup(PRMPreProcessImage Image)
 	/////////////////////////////////////////////////////////////////////////////////////////////////////
 	//
 
-	LDPUMA_Skip(hBlocks);
 
 	if(!ProgressStepAutoLayout(1, 40))
 		rc = FALSE;
-	if(!LDPUMA_Skip(Image->hDebugLayoutFromFile))
-	{
-		Image->hCPAGE = CPAGE_RestorePage(TRUE,(pchar)(Image->szLayoutFileName));
-		if(Image->hCPAGE==NULL)
-		{
-			SetReturnCode_rmarker(CPAGE_GetReturnCode());
-			rc= FALSE;
-		}
-		else
-		{
-			CPAGE_SetCurrentPage(CPAGE_GetNumberPage(Image->hCPAGE));
-			LDPUMA_Console("Layout восстановлен из файла '%s'\n",Image->szLayoutFileName);
-		}
-	}
-	else {
-		if(rc)
-		{
-			if(LDPUMA_Skip(Image->hDebugCancelExtractBlocks))
+			if(rc)
 			{
-                Bool32  bEnableSearchPicture;
-				PRGTIME	prev = StorePRGTIME(40, 100);
-				RBLOCK_SetImportData(RBLOCK_FNRBLOCK_ProgressStep,(void*)rblockProgressStep);
-				RBLOCK_SetImportData(RBLOCK_FNRBLOCK_ProgressFinish,(void*)rblockProgressFinish);
-                bEnableSearchPicture = Image->gnPictures ;
-                RBLOCK_SetImportData(RBLOCK_Bool32_SearchPicture,&bEnableSearchPicture);
-                RBLOCK_SetImportData(RBLOCK_Bool32_OneColumn,&(Image->gbOneColumn));
-
-				if(!RBLOCK_ExtractTextBlocks(Image->hCCOM,Image->hCPAGE,Image->hCLINE))
 				{
-					SetReturnCode_rmarker(RBLOCK_GetReturnCode());
-					rc = FALSE;
-				}
-				RestorePRGTIME( prev );
+	                Bool32  bEnableSearchPicture;
+					PRGTIME	prev = StorePRGTIME(40, 100);
+					RBLOCK_SetImportData(RBLOCK_FNRBLOCK_ProgressStep,(void*)rblockProgressStep);
+					RBLOCK_SetImportData(RBLOCK_FNRBLOCK_ProgressFinish,(void*)rblockProgressFinish);
+	                bEnableSearchPicture = Image->gnPictures ;
+	                RBLOCK_SetImportData(RBLOCK_Bool32_SearchPicture,&bEnableSearchPicture);
+	                RBLOCK_SetImportData(RBLOCK_Bool32_OneColumn,&(Image->gbOneColumn));
 
+					if(!RBLOCK_ExtractTextBlocks(Image->hCCOM,Image->hCPAGE,Image->hCLINE))
+					{
+						SetReturnCode_rmarker(RBLOCK_GetReturnCode());
+						rc = FALSE;
+					}
+					RestorePRGTIME( prev );
+
+				}
 			}
-			else
-				LDPUMA_Console("Пропущен этап автоматического Layout.\n");
-		}
-	}
 	if(!ProgressStepAutoLayout(1,100))
 		rc = FALSE;
 
     CCOM_DeleteContainer(big_Image.hCCOM);
 
-	LDPUMA_Skip(hEnd);
 
 	return rc;
 }
@@ -272,8 +241,6 @@ uint32_t GetReturnCode_rmarker(void)
 
 Bool32 SearchNeg( PRMPreProcessImage Image,BIG_IMAGE big_Image,int skew)
 {
- if(!LDPUMA_Skip(hDebugNeg))
-	 return TRUE;
 
  RNEG_RecogNeg(big_Image.hCCOM,Image->hCPAGE,big_Image.ImageName,skew);
  return TRUE;
@@ -283,12 +250,10 @@ Bool32 SearchPictures ( PRMPreProcessImage Image, BIG_IMAGE big_Image )
 {
 	Bool32 rc=TRUE;
 
-	if(!LDPUMA_Skip(hDebugPictures))
-		return TRUE;
 
 //	rc = ProgressStep(1,/*GetResourceString(IDS_PRG_OPEN),*/10);
 
-	if(rc && LDPUMA_Skip(Image->hDebugCancelSearchPictures))
+	if(rc)
 	{
 		if( Image->gnPictures )
 		{

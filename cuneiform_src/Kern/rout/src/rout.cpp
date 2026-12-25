@@ -435,7 +435,6 @@ long ROUT_CountObjects()
                 case ROUT_FMT_HTML:
                 case ROUT_FMT_HOCR:
         return 1;
-        break;
 
                 case ROUT_FMT_TableText:
                 case ROUT_FMT_CSV:
@@ -483,7 +482,6 @@ Bool Static_GetTargetObject(
                 case ROUT_FMT_HOCR:
         gTargetObjectHandle = gPageHandle;
         return FALSE;	// Закончить поиск
-        break;
 
                 case ROUT_FMT_TableText:
                 case ROUT_FMT_CSV:

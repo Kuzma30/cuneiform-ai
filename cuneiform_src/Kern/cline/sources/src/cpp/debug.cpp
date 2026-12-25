@@ -56,8 +56,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "clinefunc.h"
 
-extern int CLINE_Debug;
-extern int CLINE_Debug_2;
 extern LIST<CHLine>* pLCont;
 
 

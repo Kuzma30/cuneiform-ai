@@ -60,20 +60,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define _DEFAULTMODE 0
 #define _VRES16COLOR 1
-void _setvideomode (int mode);
 #define _GCLEARSCREEN 0
-void _clearscreen (int mode);
 void _setcolor (int color);
 #define _GFILLINTERIOR 0
 #define _GBORDER 1
 //#define _GPIXELBORDER _GBORDER
 //#define _GSCREENBORDER 2
 void _rectangle (int t,int left,int top,int right,int bottom);
-void _getfillmask (char * OldMask);
-void _setfillmask (char * OldMask);
 void _moveto (int x,int y);
 void _lineto (int x,int y);
-void _setlinestyle (int style);
 
 struct textsettings {
 	int height;
@@ -84,11 +79,7 @@ void _gettextsettings (struct textsettings *ts);
 #define _TOP 1
 #define _CENTER 2
 #define _HALF 3
-void _settextalign (int right,int top);
-void _setcharsize (int n1, int n2);
 void _grtext (int x, int y, const char * text);
-unsigned _getlinestyle ();
-void break_point_data (char * c);
 int LT_Getch (void);
 // 16.10.2001 (George Fedorov)
 // 16 цветов в порядке, заданном DOS (см. хэлп к MENUCOLOR )

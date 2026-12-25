@@ -65,7 +65,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "fondefs.h"
 #include "ctbdefs.h"
 #include "wrgb.h"
-#include "dpuma.h"
 #include "ligas.h"
 #include "status.h"
 #include "minmax.h"
@@ -129,7 +128,6 @@ static uint16_t tabvserif[256]={
 //      а б      в г д е ж з и й к л м н о п
         0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};                       // 240 - 255
 //      р с т у ф х ц ч ш щ ъ ы ь э ю
-static uint32_t key=2;                  //для snap'а
 
 static cell *serif_word(cell *c);
 static int32_t new_serif(cell *c);
@@ -138,8 +136,6 @@ static void find_serif(cell *c, uint16_t map, int32_t *meas, int32_t *np, int32_
 static int32_t downserif(c_comp *env, uchar shape, int16_t H, STICK *st);
 static int32_t upserif(c_comp *env, uchar shape, int16_t H, STICK *st);
 static interval *interval_fit(int16_t i, lnhead *line, int16_t H, STICK *st);
-static void ideal2rc(Point16 *p);
-static void bound_cell(cell *c, uint32_t color);
 
 void serif_let()
 {
@@ -188,8 +184,6 @@ static cell *serif_word(cell *c)
         {
           if (m>0)  c->font |= c_fp_ser;
           else      c->font |= c_fp_gelv;
-          if (!LDPUMA_SkipEx(hSnapSerifTrace,FALSE,TRUE,1))
-            bound_cell(c,(m>0) ? wRGB(255,0,0) : wRGB(0,255,0));
         }
 //        if (!(c->font&c_fp_it))
         meas += m;
@@ -232,8 +226,6 @@ static cell *serif_word(cell *c)
           if (m>0)  { np++; m = 1; }
           else
           if (m<0)  { nm++; m =-1; }
-          if (m != 0 && !LDPUMA_SkipEx(hSnapSerifTrace,FALSE,TRUE,1))
-            bound_cell(c,(m>0) ? wRGB(255,0,0) : wRGB(0,255,0));
   //        if (!(c->font&c_fp_it))
             meas += m;
         }
@@ -258,16 +250,6 @@ static cell *serif_word(cell *c)
         c->font |= font;
       }
 
-    if( !LDPUMA_SkipEx(hSnapSerifTrace,FALSE,TRUE,1))
-    {
-      cell *last=end->prev;
-      Rect16 box;
-      Point16 pa={(int16_t)(beg->col),(int16_t)(my_bases.b1-1)},pb={(int16_t)(last->col+last->w),(int16_t)(my_bases.b4+1)};
-      ideal2rc(&pa);   ideal2rc(&pb);
-      box.left=pa.x;  box.top=pa.y;
-      box.right=pb.x; box.bottom=pb.y;
-      LDPUMA_DrawRect(NULL,&box,0/*nIncline*/,(serif>0) ? wRGB(255,0,0) : wRGB(0,255,0),1,key);
-    }
   }
 
   return c;
@@ -617,12 +599,6 @@ static int32_t downserif(c_comp *env, uchar shape, int16_t H, STICK *st)
 //      if (shape>2)  rv /= 2;
 //      rv -= H/16+1;
 
-      if (rv != 0)
-        if( !LDPUMA_SkipEx(hSnapSerifTrace,FALSE,TRUE,1))
-        {
-          Point16 pa={(int16_t)(env->left+st->x),(int16_t)(env->upper+env->h-st->y)},pb={(int16_t)(pa.x+st->incl*H/4/INCL_FAC),(int16_t)(pa.y-H/4)};
-          LDPUMA_DrawLine(NULL,&pa,&pb,0/*nIncline*/,(rv>0) ? wRGB(255,0,0) : wRGB(0,255,0),1,1);
-        }
       return rv;
     }
   return 0;
@@ -738,13 +714,6 @@ static int32_t upserif(c_comp *env, uchar shape, int16_t H, STICK *st)
 //      if (shape>2)  rv /= 2;
 //      rv -= H/16+1;
 
-      if (rv != 0)
-        if( !LDPUMA_SkipEx(hSnapSerifTrace,FALSE,TRUE,1))
-        {
-          Point16 pa={(int16_t)(env->left+st->x+st->incl*st->l/INCL_FAC),(int16_t)(env->upper+env->h-st->y-st->l)};
-          Point16 pb={(int16_t)(pa.x-st->incl*H/4/INCL_FAC),(int16_t)(pa.y+H/4)};
-          LDPUMA_DrawLine(NULL,&pa,&pb,0/*nIncline*/,(rv>0) ? wRGB(255,0,0) : wRGB(0,255,0),1,1);
-        }
       return rv;
     }
   return 0;
@@ -760,19 +729,4 @@ static interval *interval_fit(int16_t i, lnhead *line, int16_t H, STICK *st)
   return intv;
 }
 
-static void ideal2rc(Point16 *p)
-{
-  int16_t y=p->y;
-  p->y=y+(int16_t)((int32_t)nIncline*p->x/2048);
-  p->x=p->x-(int16_t)((int32_t)nIncline*y/2048);
-}
 
-static void bound_cell(cell *c, uint32_t color)
-{
-  Rect16 box;
-  Point16 pa={(int16_t)(c->col),(int16_t)(c->row)},pb={(int16_t)(c->col+c->w-1),(int16_t)(c->row+c->h-1)};
-  ideal2rc(&pa);   ideal2rc(&pb);
-  box.left=pa.x;  box.top=pa.y;
-  box.right=pb.x; box.bottom=pb.y;
-  LDPUMA_DrawRect(NULL,&box,0/*nIncline*/,color,1,key);
-}

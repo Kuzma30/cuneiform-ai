@@ -1,9 +1,8 @@
 include_directories(BEFORE src)
 
-add_definitions(-DDPUMA_SNAP) # See warning below.
 
 add_library(lns32 ${LIBTYPE}
-${SNP_SRC} # WARNING: not here in original VS solution.
+ # WARNING: not here in original VS solution.
 src/bit_data.cpp
 src/extrlns.cpp
 src/fillgap3.cpp

@@ -2389,11 +2389,6 @@ void recover_dusts()
 {
   cell *B=cell_l();
 return;
-  while (sv_fantom)
-  {
-    B=rest_cell(sv_fantom,B);
-    sv_fantom=(puchar)(B->complist);
-  }
 }
 void clear_twin_flags(void)
 {

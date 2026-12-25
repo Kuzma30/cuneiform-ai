@@ -6,7 +6,6 @@ sources/main
 
 add_library(rblock ${LIBTYPE}
 #sources/main/rblock.rc
-${SNP_SRC}
 sources/winc/_adaptive.cpp
 sources/new_c/_debug.cpp
 sources/main/_dll.cpp

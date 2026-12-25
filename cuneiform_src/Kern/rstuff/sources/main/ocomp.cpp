@@ -61,7 +61,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <stdio.h>
 #include <assert.h>
 #include "wRGB.h"
-#include "dpuma.h"
 #include "CCom.h"
 #include "RStuff.H"
 #include "AutoTemplate.h"

@@ -67,9 +67,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  ***************************************************************************/
 
 # include "layout.h"
-# include "dpuma.h"
 
-extern Handle hInitialBreaking;
 
 // настроить поле nBlock рута на номер компоненты (связности)
 void SetRootsBlocks (int nShift)
@@ -168,8 +166,6 @@ void InitialBreakingProceed (void)
                 REMAINDER_BLOCK_NUMBER; // единственное место в коде, где ставится этот флаг
     }
 
-    if (! bOptionInitialBreakingByPageMatrix)
-        return;
 
     CompsBuild
     (
@@ -195,8 +191,6 @@ void InitialBreakingProceed (void)
             //if (LT_DebugGraphicsLevel >= 4)
 			// попросту снова выводим на экран матрицу страницы
       // (шо, в общем-то, интересно -- но не так уж и нужно)
-      if (!LDPUMA_Skip(hInitialBreaking))
-                LT_GraphicsPageMatrixOutput ("Comps series");
 # endif
 
             // чистим матрицу страницы, оставляя только базовые флаги:
@@ -238,6 +232,3 @@ void InitialBreakingProceed (void)
     // в матрице страницы -- то, что было до входа в эту функцию.
 }
 
-void InitialBreakingFreeData (void)
-{
-}

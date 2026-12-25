@@ -218,10 +218,6 @@ Bool32 ModulesInit(Handle  ghStorage)
 //#ifdef _DEBUG
 
 	My_SJTL_Init();
-	if( !LDPUMA_Skip(hDebugEnableSaveJtl) )
-	{
-		My_SJTL_open("one.frm", "one.jtl");
-	}
 /* FIXME: could not figure out what to do with this in Linux, so disabled it.
 	_CrtMemCheckpoint( &g_dbgMemState );
 */
@@ -237,21 +233,12 @@ Bool32 ModulesDone(Handle  ghStorage)
 	Bool32 rc = TRUE;
 
 	ROUT_Done();
-	CED_Done();
 //#ifdef _DEBUG
-if( !LDPUMA_Skip(hDebugEnableSaveJtl) )
-{
-    My_SJTL_close();
-}
 //#endif
 	My_SJTL_Done();
-	RCORRKEGL_Done();
 	RPIC_Done();
 	RIMAGE_Done();
-	RFRMT_Done();
-	RSL_Done();
     REXC_Done();
-	RLINE_Done();
 	RMARKER_Done();
 	RBLOCK_Done();
 	RSELSTR_Done();
@@ -263,7 +250,6 @@ if( !LDPUMA_Skip(hDebugEnableSaveJtl) )
 	CLINE_Done();
 	RPSTR_Done();
 	RSTUFF_Done();
-	RRECCOM_Done();
 
 #ifdef _USE_RVERLINE_
 	RVERLINE_Done();

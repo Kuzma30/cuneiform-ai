@@ -80,14 +80,6 @@ int32_t   global_buf_len=0;   // OLEG fot Consistent
 #pragma warning(disable:4273)
 #endif
 
-static Bool32 rblockProgressStep(uint32_t perc)
-{
-	return ProgressStep(2,NULL,perc);
-}
-static void   rblockProgressFinish( void )
-{
-	ProgressStep(2,NULL,100);
-}
 static Bool32 rselstrProgressStep(uint32_t perc)
 {
 	return ProgressStep(2,NULL,perc);
@@ -101,34 +93,17 @@ static void   rselstrProgressFinish( void )
 static Bool32 MakeStrings(CCOM_handle hccom,CPAGE_page hcpage)
 {
 	Bool32 rc = TRUE;
-	if(LDPUMA_Skip(hDebugStrings))
-    {
-	 RSELSTR_SetImportData(RSELSTR_FNRSELSTR_ProgressStep, (void*) rselstrProgressStep);
-	 RSELSTR_SetImportData(RSELSTR_FNRSELSTR_ProgressFinish, (void*) rselstrProgressFinish);
+		 RSELSTR_SetImportData(RSELSTR_FNRSELSTR_ProgressStep, (void*) rselstrProgressStep);
+		 RSELSTR_SetImportData(RSELSTR_FNRSELSTR_ProgressFinish, (void*) rselstrProgressFinish);
 
- 	 if(!ProgressStep(1,GetResourceString(IDS_MAKESTRING),5))
-		rc = FALSE;
+	 	 if(!ProgressStep(1,GetResourceString(IDS_MAKESTRING),5))
+			rc = FALSE;
 
-	 if(rc && !RSELSTR_ExtractTextStrings(hccom,hcpage))
-	 {
-		SetReturnCode_puma(RSELSTR_GetReturnCode());
-		rc=FALSE;
-	 }
-	}
-	else
-	{
-	 RBLOCK_SetImportData(RBLOCK_FNRBLOCK_ProgressStep, (void*) rblockProgressStep);
-	 RBLOCK_SetImportData(RBLOCK_FNRBLOCK_ProgressFinish, (void*) rblockProgressFinish);
-
- 	 if(!ProgressStep(1,GetResourceString(IDS_MAKESTRING),5))
-		rc = FALSE;
-
-	 if(rc && !RBLOCK_ExtractTextStrings(hccom,hcpage))
-	 {
-		SetReturnCode_puma(RBLOCK_GetReturnCode());
-		rc = FALSE;
-	 }
-	}
+		 if(rc && !RSELSTR_ExtractTextStrings(hccom,hcpage))
+		 {
+			SetReturnCode_puma(RSELSTR_GetReturnCode());
+			rc=FALSE;
+		 }
 //	RSELSTR_GetObjects(hccom,hcpage);
 	return rc;
 }
@@ -185,8 +160,6 @@ static Bool32 RecognizeSetup(int language)
 		RSTR_SetImportData(RSTR_Word8_P2_active,&w8);
 
         w8 = 1;
-        if(!LDPUMA_Skip(hDebugCancelStringsPass2))
-            RSTR_SetImportData(RSTR_Word8_P2_disable,&w8);
 
 		w8 = (uchar)gbSpeller;
 		RSTR_SetImportData(RSTR_Word8_Spell_check,&w8);
@@ -214,7 +187,6 @@ static Bool32 RecognizeStringsPass1(void)
 		int count = CSTR_GetMaxNumber();
 		int i;
 
-		LDPUMA_StartLoop( hDebugRecognition, count );
 		if(!ProgressStep(2,GetResourceString(IDS_PRG_RECOG),0))
 			rc = FALSE;
 
@@ -224,13 +196,6 @@ static Bool32 RecognizeStringsPass1(void)
 			if(!ProgressStep(2,NULL,i*100/count))
 				rc = FALSE;
 
-			LDPUMA_LoopNext( hDebugRecognition );
-			if(!LDPUMA_Skip(hDebugRecognition))
-			{
-				LDPUMA_Console("Остановились перед %i строкой.\n",i);
-				LDPUMA_Console("Нажмите любую клавишу...\n");
-				LDPUMA_WaitUserInput(hDebugRecognition,NULL);
-			}
 
 			lin_out = CSTR_NewLine(i, CSTR_LINVERS_MAINOUT, -1); // OLEG
 			if(lin_out == (CSTR_line)NULL)
@@ -286,7 +251,6 @@ static Bool32 RecognizeStringsPass1(void)
 			}
 #endif
 		}
-		LDPUMA_DestroyRasterWnd();
 	}
 
 #ifdef _USE_REF_    // Nick 23.05.2001
@@ -317,7 +281,6 @@ static Bool32 RecognizeStringsPass2()
 	int count = CSTR_GetMaxNumber();
 	int i;
 
-	LDPUMA_StartLoop( hDebugRecognition, count );
 	if(!ProgressStep(2,GetResourceString(IDS_PRG_RECOG2),0))
 		rc = FALSE;
 
@@ -327,13 +290,6 @@ static Bool32 RecognizeStringsPass2()
 		if(!ProgressStep(2,NULL,i*100/count))
 			rc = FALSE;
 
-		LDPUMA_LoopNext( hDebugRecognition );
-		if(!LDPUMA_Skip(hDebugRecognition))
-		{
-			LDPUMA_Console("Остановились перед %i строкой.\n",i);
-			LDPUMA_Console("Нажмите любую клавишу...\n");
-			LDPUMA_WaitUserInput(hDebugRecognition,NULL);
-		}
 
 		lin_out = CSTR_GetLineHandle(i, CSTR_LINVERS_MAINOUT);
 		if(lin_out == (CSTR_line)NULL)
@@ -370,7 +326,6 @@ static Bool32 RecognizeStringsPass2()
 		*/
 
 	}
-	LDPUMA_DestroyRasterWnd();
 	if(rc)
 	{
 		rc = RSTR_EndPage(hCPAGE);
@@ -472,43 +427,13 @@ Bool32 Recognize()
 	//
 	// Сохраним опсиание Layout в файл.
 	//
-	if(!LDPUMA_Skip(hDebugLayoutToFile))
-	{
-//Paul 29-12-2000
-#ifdef NOSAVEBACKUP
-        CPAGE_ClearBackUp(hCPAGE);
-#endif
-//
-		if(!CPAGE_SavePage(hCPAGE,(char*)szLayoutFileName))
-		{
-			SetReturnCode_puma(CPAGE_GetReturnCode());
-			return FALSE;
-		}
-		else
-			LDPUMA_Console("Layout сохранен в файле '%s'\n",szLayoutFileName);
-	}
 	//
 	// Прочитаем опсиание Layout из файла.
 	//
-	if(!LDPUMA_Skip(hDebugLayoutFromFile))
-	{
-		hCPAGE = CPAGE_RestorePage(TRUE,(char*)szLayoutFileName);
-		if(hCPAGE==NULL)
-		{
-			SetReturnCode_puma(CPAGE_GetReturnCode());
-			rc= FALSE;
-		}
-		else
-		{
-			CPAGE_SetCurrentPage(CPAGE_GetNumberPage(hCPAGE));
-			LDPUMA_Console("Layout восстановлен из файла '%s'\n",szLayoutFileName);
-		}
-	}
 
 
 	if(rc && IsUpdate(FLG_UPDATE_CCOM) )
 	{
-		if(LDPUMA_Skip(hDebugCancelComponent))
 		{
 			PRGTIME prev = StorePRGTIME(0, 5);
 			PAGEINFO info = {0};
@@ -523,8 +448,6 @@ Bool32 Recognize()
 			}
 			RestorePRGTIME(prev);
 		}
-		else
-			LDPUMA_Console("Пропущен этап выделения компонент.\n");
 	}
 	//
 	// Получим описатель страницы
@@ -536,7 +459,6 @@ Bool32 Recognize()
 
 	if(rc)
 	{
-		if(LDPUMA_Skip(hDebugCancelStrings))
 		{
 			PRGTIME prev = StorePRGTIME(5, 10);
 			rc = MakeStrings(hCCOM,hCPAGE);
@@ -554,9 +476,8 @@ Bool32 Recognize()
 			{
 				CSTR_SortFragm( 0 );
 				rc = RecognizeSetup(gnLanguage);
-				LDPUMA_DestroyRasterWnd();
 
-				if(rc && LDPUMA_Skip(hDebugCancelRecognition))
+				if(rc)
 				{
 					PRGTIME prev = StorePRGTIME(10, 60);
 
@@ -612,26 +533,8 @@ Bool32 Recognize()
                         }
 
                     }
-                    if(!LDPUMA_Skip(hDebugEnableSaveCstr1))
-						{
-							char    szCstrFileName[260];
-							int     len=strlen( szInputFileName );
-							strcpy( szCstrFileName, szInputFileName);
-							szCstrFileName[len-4]=0;
-							strcat( szCstrFileName, "_1.cst");
-							CSTR_SaveCont(szCstrFileName);
-						}
 					rc = RecognizeStringsPass1();
 					RestorePRGTIME( prev );
-                    if(!LDPUMA_Skip(hDebugEnableSaveCstr2))
-						{
-							char    szCstrFileName[260];
-							int     len=strlen( szInputFileName );
-							strcpy( szCstrFileName, szInputFileName);
-							szCstrFileName[len-4]=0;
-							strcat( szCstrFileName, "_2.cst");
-							CSTR_SaveCont(szCstrFileName);
-						}
 					if(rc)
 					{
                         ///////////////////////////////
@@ -670,27 +573,12 @@ Bool32 Recognize()
                                 RestorePRGTIME( prev );
                             }
                         }
-						if(RSTR_NeedPass2())
 						{
 							PRGTIME prev = StorePRGTIME(60, 85);
 
-							if(LDPUMA_Skip(hDebugCancelStringsPass2))
-								rc = RecognizeStringsPass2();
-							else
-								LDPUMA_Console("Пропущен этап второго прохода распознавания.\n");
+							rc = RecognizeStringsPass2();
 
 							RestorePRGTIME( prev );
-						}
-						else
-							LDPUMA_Console("RSTR считает, что второй проход не нужен.\n");
-						if(!LDPUMA_Skip(hDebugEnableSaveCstr3))
-						{
-							char    szCstrFileName[260];
-							int     len=strlen( szInputFileName );
-							strcpy( szCstrFileName, szInputFileName);
-							szCstrFileName[len-4]=0;
-							strcat( szCstrFileName, "_3.cst");
-							CSTR_SaveCont(szCstrFileName);
 						}
                         //
 						// Дораспознаем по словарю
@@ -699,8 +587,7 @@ Bool32 Recognize()
                         RPSTR_CollectCapDrops(1);
                         if(rc)
                             rc = ProgressStep(2,GetResourceString(IDS_CORRECTSPELL),85);
-						if(rc && LDPUMA_Skip(hDebugCancelPostSpeller) &&
-							gbSpeller )
+						if(rc && gbSpeller)
 						{
 							if( !RPSTR_CorrectSpell(1))
 							{
@@ -714,7 +601,7 @@ Bool32 Recognize()
                         CSTR_SortFragm( 1 );
                         if(rc)
                             rc = ProgressStep(2,GetResourceString(IDS_CORRECTRESULT),90);
-						if(rc && LDPUMA_Skip(hDebugCancelPostRecognition))
+						if(rc)
 						{
 //							if( !RPSTR_SetImportData(RPSTR_Bool32_Fax100,&gbFax100) ||
 //                              !RPSTR_CorrectKegl(1))
@@ -729,39 +616,12 @@ Bool32 Recognize()
                         RPSTR_CorrectIncline(1);
 //                        RPSTR_CollectCapDrops(1);
 //#ifdef _DEBUG
-                        if( rc && !LDPUMA_Skip(hDebugEnableSaveJtl) && szInputFileName[0] )
-						{
-                            if( My_SJTL_save(szInputFileName)==-1 )
-							{
-                                My_SJTL_open("one.frm", "one.jtl");
-                                My_SJTL_save(szInputFileName);
-							}
-						}
 //#endif
-                        if(!LDPUMA_Skip(hDebugEnableSaveCstr4))
-						{
-							char    szCstrFileName[260];
-							int     len=strlen( szInputFileName );
-							strcpy( szCstrFileName, szInputFileName);
-							szCstrFileName[len-4]=0;
-							strcat( szCstrFileName, "_4.cst");
-							CSTR_SaveCont(szCstrFileName);
-						}
 						//
 						// Печать результатов в консоль
 						//
-						LDPUMA_DestroyRasterWnd();
 
                         int count = CSTR_GetMaxNumber();
-						if( rc &&
-							LDPUMA_Skip(hDebugCancelConsoleOutputText) &&
-							LDPUMA_IsActive())
-						{
-							for(int i=1;i<=count;i++)
-                                {
-								PrintResult(i,CSTR_GetLineHandle(i, CSTR_LINVERS_MAINOUT),hCPAGE);
-                                }
-						}
                         /*
                         //
                         // Печать строк во временный файл
@@ -813,45 +673,22 @@ Bool32 Recognize()
 							rc = FALSE;
 						if(rc)
 						{
-							if(LDPUMA_Skip(hDebugCancelFormatted))
+							SetOptionsToFRMT();
+							if(ghEdPage)
 							{
-								SetOptionsToFRMT();
-								if(ghEdPage)
-								{
-									CED_DeletePage(ghEdPage);
-									ghEdPage = NULL;
-								}
-								if(!RFRMT_Formatter(szInputFileName,&ghEdPage))
-								{
-									SetReturnCode_puma(RFRMT_GetReturnCode());
-									rc = FALSE;
-								}
-								else
-								{
-									if(!LDPUMA_Skip(hDebugEnablePrintFormatted))
-									{
-										char szFileName[260];
-										strcpy(szFileName,szInputFileName);
-										strcat(szFileName,"_tmp_.rtf");
-										SetOptionsToFRMT();
-										rc = RFRMT_SaveRtf((char*)szFileName,8);
-										strcpy(szFileName,szInputFileName);
-										strcat(szFileName,"_tmp_.fed");
-										PUMA_Save(ghEdPage, szFileName, 0, 0, FALSE);
-									}
-								}
+								CED_DeletePage(ghEdPage);
+								ghEdPage = NULL;
 							}
-							else
-								LDPUMA_Console("Пропущен этап форматирования.\n");
+							if(!RFRMT_Formatter(szInputFileName,&ghEdPage))
+							{
+								SetReturnCode_puma(RFRMT_GetReturnCode());
+								rc = FALSE;
+							}
 						}
 					}
                                 }
-                                else
-									LDPUMA_Console("Пропущен этап распознавания.\n");
                         }
                 }
-                else
-					LDPUMA_Console("Пропущен этап выделения строк.\n");
 					}/*
 					 if(rc)
 					 {
@@ -866,7 +703,6 @@ Bool32 Recognize()
 					 LDPUMA_Console("Пропущен этап определения цвета букв и фона.\n");
 					 }
 					 */
-					 LDPUMA_Skip(hDebugCancelFictive);
 					 if(!ProgressStep(2,NULL,100))
 						 rc = FALSE;
 					 return rc;

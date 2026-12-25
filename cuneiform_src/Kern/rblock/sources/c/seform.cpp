@@ -75,7 +75,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "my_mem.h"
 # include "newfunc.h"
 
-# include "dpuma.h"
 # include "cstr.h"
 #include "minmax.h"
 

@@ -104,9 +104,9 @@ Bool32 GetObjects (CCOM_handle hCCOM,CPAGE_page hCPage)
  uchar* flmovey=NULL;
 
  MainWindowD=NULL;
- MainWindowD=LDPUMA_GetWindowHandle ("Изображение после разворота");
+ MainWindowD=NULL;
  if(!MainWindowD)
-    MainWindowD=LDPUMA_GetWindowHandle ("Main");
+    MainWindowD=NULL;
 
  inf_str_h=15;
  inf_str_w=8;
@@ -618,34 +618,6 @@ Bool32 GetObjects (CCOM_handle hCCOM,CPAGE_page hCPage)
 
 
 // Прорисовка строк
-  if(!fl_rotate)
-  {
-   if(nRc>0)
-   {
-    if(!(LDPUMA_Skip (StrD)) )
-    {
-
-      StrDrawRect(MainWindowD,code_strd,RGB(0,0,255),pRc,nRc,my_str->vertical,Rc);
-      LDPUMA_WaitUserInput (StrD,MainWindowD);
-      LDPUMA_DeleteRects (MainWindowD,code_strd);
-    }
-   }
-  }
-  else
-  {
-   if(nRc>0)
-   {
-    if(!(LDPUMA_Skip (StrD)) )
-    {
-	 for(i=nRc-1;i>=0;i--)
-	 {
-      StrDrawRect(MainWindowD,code_strd,RGB(0,0,255),&(pRc[i]),1,my_str->vertical,Rc);
-      LDPUMA_WaitUserInput (StrD,MainWindowD);
-      LDPUMA_DeleteRects (MainWindowD,code_strd);
-	 }
-    }
-   }
-  }
 
   my_str=list->GetNext(my_str);
   // GF: killed memory leak on 2004.01.29

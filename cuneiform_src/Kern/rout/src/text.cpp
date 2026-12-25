@@ -290,7 +290,6 @@ Bool OneChar(CED_char charHandle)
 				*gMemCur++ = ')';
 
 			return TRUE;
-			break;
 
 		// 0x99 ™ -> (TM) except ANSI and UTF8
 		case  0x99:

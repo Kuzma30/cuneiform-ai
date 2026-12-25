@@ -64,7 +64,6 @@
 #include "exc.h"
 #include "recdefs.h"
 #include "rstr.h"
-#include "dpuma.h"
 #include "cpage.h"
 
 /*----------------------------------------------------------------------------*/
@@ -96,10 +95,7 @@ extern Handle CutStrDel;
 void Invert(Rect16*, uchar*);
 void CopyP(Rect16*, uchar*, uchar*);
 void ToHorizont(Rect16*, uchar*, uchar*);
-Bool IfNewStr(uchar*, int, int, int, int, int&, int);
 int GetStrW(uchar*, int, int, int, int, int&, int&);
-void StrDrawRect(Handle, uint32_t, uint32_t, Rect16*, int, Bool, Rect16);
-void StrDrawRect(Handle, uint32_t, uint32_t, Rect16);
 void SortLetter(CCOM_comp** ppComp, int, Bool);
 int IfStr(Rect16*, int, Bool);
 void StrMoveMas(Rect16*, int&, int);

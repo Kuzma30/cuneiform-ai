@@ -58,7 +58,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define __NEW_C_H__
 
 # include "resource.h"
-# include "dpuma.h"
 # include "pumadef.h"
 # include "layout.h"
 # include "extract.h"

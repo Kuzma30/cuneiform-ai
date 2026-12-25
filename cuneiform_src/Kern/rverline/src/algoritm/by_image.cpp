@@ -334,9 +334,6 @@ int InvestShortLineWithRastr_rv_pne (CPAGE_page hCPage, LineInfo *pLns)
 	ret = NoInvest (pLns, &Task);
 	if (ret)
 	{
-		if (!AM_Skip (AM_GetKeyOfRule (RU_VL_C_ContWarn)))
-			AM_Console ("Отказ от проверки по тифу линии (%d %d) (%d %d)\n"
-			,pLns->A.x ,pLns->A.y, pLns->B.x, pLns->B.y);
 		return RV_EMPTY;
 	}
 	/*  4. Чтение части изображения.  */
@@ -345,25 +342,10 @@ int InvestShortLineWithRastr_rv_pne (CPAGE_page hCPage, LineInfo *pLns)
 	ret = MyGetRaster (hCPage, &Task, &Buffer);
 	if (!ret)
 	{
-		if (!AM_Skip (AM_GetKeyOfRule (RU_VL_C_ContWarn)))
-			AM_Console ("Не дали данные по тифу для линии (%d %d) (%d %d)\n"
-			,pLns->A.x ,pLns->A.y, pLns->B.x, pLns->B.y);
 		return RV_EMPTY;
 	}
 	/*  5. Гистограмма.  */
 	MakeLightProfil (&Task, Profil, Buffer, FALSE, &Beg, &End, TRUE);
-	if (!AM_Skip (AM_GetKeyOfRule (RU_VL_D_InvestImage)))
-	{
-		Okrug = (Task.MyNormWidth + 1)/2;
-		AM_Console ("Результат для области (%d %d) (%d %d)\n"
-		, Task.MyLeft, Task.MyTop, Task.MyLeft + Task.MyNormWidth - 1, Task.MyTop + Task.MyHeight - 1);
-		for (i=Beg; i<=End; i++)
-		{
-			AM_Console ("Level = %d Dark = %4d   [%3d]\n"
-				, Task.MyTop + i, Profil[i]
-				, (100*Profil[i] + Okrug)/(Task.MyNormWidth));
-		}
-	}
 	/*  5-1. Бессмыслица ради Коноплева, который четные разы не дает.
 	memset (Data, 0, sizeof (Data));
 	Buffer = Data;
@@ -380,15 +362,6 @@ int InvestShortLineWithRastr_rv_pne (CPAGE_page hCPage, LineInfo *pLns)
 		ret = DecisionByImage (Profil, Beg, End, Task.MyNormWidth, 10, 69);//70);
 	else
 		ret = DecisionByImage (Profil, Beg, End, Task.MyNormWidth, 10, 90);
-	if (!AM_Skip (AM_GetKeyOfRule (RU_VL_D_InvestImage)))
-	{
-		if (ret)
-			AM_Console ("Нормальна линия (%d %d)-(%d %d) ширины %d\n"
-			, pLns->A.x ,pLns->A.y, pLns->B.x, pLns->B.y, pLns->Thickness);
-		else
-			AM_Console ("Ложна линия (%d %d)-(%d %d) ширины %d\n"
-			, pLns->A.x ,pLns->A.y, pLns->B.x, pLns->B.y, pLns->Thickness);
-	}
 	if (ret)
 		return RV_POSITIVE;
 	else

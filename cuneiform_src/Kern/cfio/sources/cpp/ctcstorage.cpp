@@ -116,45 +116,11 @@ CTCStorageHeader::CTCStorageHeader(CTCGlobalFile * pNewStorage,
 		Control_ctc->GetFolder(CFIO_TEMP_FOLDER, ShFolder);
 		CFIO_MAKEFOLDER(ShFolder);
 		//CreateDirectory(ShFolder, NULL);
-		if ( GetTempFileName(ShFolder,"STG",0, ShFile) )
-		{
-			unlink(ShFile);
-			CFIO_STRCPY(ShBuffer, ShFile);
-			CFIO_GETFOLDERSITEMS(ShBuffer, ShFolder, ShFile, ShExtension);
-			CFIO_MAKEPATH(pcFolder, ShFolder, ShFile, NULL);
-			//CFIO_STRCPY(pcFolder, ShFile);
-		}
-		else
-		{
-#ifdef _DEBUG
-            uint32_t Err = GetLastError();
-            // попробуем сообщить об ошибке  №№№№№№№№№№№№№№№№№№№№№№№№№№№№№№№
-			pvoid lpMsgBuf;
-
-			FormatMessage(
-				FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM,
-				NULL,
-				Err,                                       //GetLastError(),
-				MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), // Default language
-				(char*) &lpMsgBuf,
-				0,
-				NULL
-			);
-
-			// Display the string.
-			MessageBox ( NULL,
-				         ( char* ) lpMsgBuf,
-						 "CFIO: Storage can't create own unpack folder",
-						 MB_OK|MB_ICONINFORMATION );
-
-			// Free the buffer.
-			LocalFree( lpMsgBuf );
-			Control_ctc->GetFolder(CFIO_STORAGE_FOLDER, ShFile);
-			//  кончаем пробовать №№№№№№№№№№№№№№№№№№№№№№№№№№№№№№№№№№№№№№№№
-#endif      // _DEBUG
-			CFIO_STRCPY(pcFolder,ShFile);
-			//MAKEPATH(pcFolder,NULL,ShFolder,ShFile,ShExtension);
-		}
+		unlink(ShFile);
+		CFIO_STRCPY(ShBuffer, ShFile);
+		CFIO_GETFOLDERSITEMS(ShBuffer, ShFolder, ShFile, ShExtension);
+		CFIO_MAKEPATH(pcFolder, ShFolder, ShFile, NULL);
+		//CFIO_STRCPY(pcFolder, ShFile);
 	}
 	//MAKEFULLPATH(pcFolder,StorageFolder,_MAX_PATH);
 }

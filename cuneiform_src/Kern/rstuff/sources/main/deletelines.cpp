@@ -68,7 +68,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "lns.h"
 #include "rline.h"
 #include "cline.h"
-#include "dpuma.h"
 #include "ctdib.h"
 #include "linedefs.h"
 
@@ -92,8 +91,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	extern Handle NotKillPointed;
 	extern Handle ObvKillLines;
 
-	Bool fl_not_kill_pointed;
-	Bool dphNotTestAlik;
 
 
 Bool DelOneHorLine(uchar* pmasp,const int bytewide,int num_str,int begx,int begy,int endx,int endy,int wide10);
@@ -105,11 +102,6 @@ Bool DelLineFromInside(uchar* pmasp,const int bytewide,int num_str,CLINE_line hl
 Bool32 DeleteLines(CPAGE_page hCPage,CLINE_container* phCLINE, const char* ImageDelLines)
 {
 	CLINE_container* pCLINE=phCLINE;
-	if(!LDPUMA_Skip(NotKillPointed))
-		fl_not_kill_pointed=TRUE;
-	else
-		fl_not_kill_pointed=FALSE;
-	dphNotTestAlik=!LDPUMA_Skip(hNotTestAlik);
 
 
 	CIMAGEIMAGECALLBACK         cbk;
@@ -151,46 +143,10 @@ Bool32 DeleteLines(CPAGE_page hCPage,CLINE_container* phCLINE, const char* Image
     uchar* pmasp=(uchar*)(ctdib.GetPtrToBitFild());
 	CLINE_line hline;
 
-   if(LDPUMA_Skip(ObvKillLines))
-   {
-	   for(hline=CLINE_GetFirstLine(*pCLINE);hline;hline=CLINE_GetNextLine(hline))
-	   {
-		DelLineFromInside(pmasp,bytewide,num_str,hline);
-	   }
-   }
-   else//тривиальное снятие линий
-   {
-	 std::vector<MyLine> HorLines, VerLines;
-	 for(hline=CLINE_GetFirstLine(*pCLINE);hline;hline=CLINE_GetNextLine(hline))
-	 {
-	  CPDLine cpdata=CLINE_GetLineData(hline);
-	  if(!cpdata || !(cpdata->Flags & LI_IsTrue) ||
-	     (fl_not_kill_pointed && cpdata->Type==NR_DT_LinePointed))
-		  continue;
-	  MyLine l;
-	  l.begx=cpdata->Line.Beg_X;
-	  l.begy=cpdata->Line.Beg_Y;
-	  l.endx=cpdata->Line.End_X;
-	  l.endy=cpdata->Line.End_Y;
-	  l.wide10=cpdata->Line.Wid10;
-	  (cpdata->Dir==LD_Horiz ? HorLines : VerLines).push_back(l);
-	 }
-
-	for(const MyLine& l : HorLines)
-	{
-		if(l.begx>l.endx)
-			DelOneHorLine(pmasp,bytewide,num_str,l.endx,l.endy,l.begx,l.begy,l.wide10);
-		else
-			DelOneHorLine(pmasp,bytewide,num_str,l.begx,l.begy,l.endx,l.endy,l.wide10);
-	}
-	for(const MyLine& l : VerLines)
-	{
-		if(l.begy>l.endy)
-			DelOneVerLine(pmasp,bytewide,num_str,l.endx,l.endy,l.begx,l.begy,l.wide10);
-		else
-			DelOneVerLine(pmasp,bytewide,num_str,l.begx,l.begy,l.endx,l.endy,l.wide10);
-	}
-   }//конец тривиального удаления
+      for(hline=CLINE_GetFirstLine(*pCLINE);hline;hline=CLINE_GetNextLine(hline))
+      {
+   	DelLineFromInside(pmasp,bytewide,num_str,hline);
+      }
 
     ctdib.ResetDIB ();
 
@@ -829,13 +785,6 @@ Bool DelLineFromInside(uchar* pmasp,const int bytewide,int num_str,CLINE_line hl
 	 return TRUE;
 
 #ifdef _DEBUG
- if(dphNotTestAlik)
- {
- _ASSERT(data_line->Line.Beg_Y>=0&&data_line->Line.End_Y>=0);
- _ASSERT(data_line->Line.Beg_X>=0&&data_line->Line.End_X>=0);
- _ASSERT(data_line->Line.Beg_Y<num_str&&data_line->Line.End_Y<num_str);
- _ASSERT(data_line->Line.Beg_X<=endw&&data_line->Line.End_X<=endw);
- }
 #endif
 
  if(!data_line)
@@ -843,8 +792,6 @@ Bool DelLineFromInside(uchar* pmasp,const int bytewide,int num_str,CLINE_line hl
 
  if(data_line->Type==NR_DT_LinePointed)
  {
-	 if(fl_not_kill_pointed)
-		 return TRUE;
 
 	 if(data_line->Dir==LD_Horiz)
 		 DelOneHorLine(pmasp,bytewide,num_str,data_line->Line.Beg_X,data_line->Line.Beg_Y,data_line->Line.End_X,data_line->Line.End_Y,data_line->Line.Wid10);
@@ -1293,49 +1240,4 @@ Bool DelLineFromInside(uchar* pmasp,const int bytewide,int num_str,CLINE_line hl
 }
 
 /************************************************************************************************/
-Bool32 DeleteDotLines(CLINE_container* phCLINE, const char* ImageDelLines)
-{
-	CLINE_container* pCLINE=phCLINE;
-
-	CIMAGEIMAGECALLBACK         cbk;
-	CIMAGEIMAGECALLBACK         cbk1;
-
-    if (!CIMAGE_GetCallbackImage((uchar*)ImageDelLines,&cbk))
-		return FALSE;
-
-	cbk1.CIMAGE_ImageOpen  = cbk.CIMAGE_ImageOpen;
-	cbk1.CIMAGE_ImageRead  = cbk.CIMAGE_ImageRead;
-	cbk1.CIMAGE_ImageClose = cbk.CIMAGE_ImageClose;
-
-	if (!CIMAGE_WriteCallbackImage((uchar*)ImageDelLines,cbk1))
-	{
-	    return FALSE;
-	}
-
-    Handle lpDIB;
-    if(!CIMAGE_ReadDIB((uchar*)ImageDelLines,&lpDIB,1))
-	{
-	  CIMAGE_DeleteImage((uchar*)ImageDelLines);
-	  return FALSE;
-	}
-
-    CTDIB ctdib;
-    ctdib.SetDIBbyPtr (lpDIB);
-    const int bytewide=ctdib.GetLineWidthInBytes();
-    int num_str=ctdib.GetLinesNumber ();
-
-    uchar* pmasp=(uchar*)(ctdib.GetPtrToBitFild());
-	CLINE_line hline;
-
-    for(hline=CLINE_GetFirstLine(*pCLINE);hline;hline=CLINE_GetNextLine(hline))
-    {
-        CPDLine data_line=CLINE_GetLineData(hline);
-        if(data_line->Type==NR_DT_LinePointed && data_line->Dir==LD_Horiz)
-    		 DelOneHorLine(pmasp,bytewide,num_str,data_line->Line.Beg_X,data_line->Line.Beg_Y,data_line->Line.End_X,data_line->Line.End_Y,data_line->Line.Wid10);
-    }
-
-    ctdib.ResetDIB ();
-
-    return TRUE;
-}
 

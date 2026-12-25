@@ -74,7 +74,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "cpage.h"
 #include "cpagetyps.h"
 #include "creatertf.h"
-#include "dpuma.h"
 
 #define MAIN
 #define ZAGL
@@ -243,7 +242,6 @@ int ConsMess( const char* str, ... )
 {
    // 1. find window
    h_found=NULL;
-   EnumWindows( (WNDENUMPROC)FindByPartOfTitle, (LPARAM)"Console32" );
    if (!h_found)
       return 0;
    // 2. make string
@@ -838,9 +836,6 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 						}
 					}
 
- 					if(LineVK[left].beg-30 >= LineVK[right].beg ||
-								LineHK[top].beg -10 >= LineHK[bottom].beg)  //LineHK[top].beg >= LineHK[bottom].beg)
-						LDPUMA_Console(" Неправильные координаты фрагмента!!! ");
 
 
 					if(LineVK[left].beg-30 >= LineVK[right].beg ||

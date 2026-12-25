@@ -64,7 +64,6 @@
 #include "ccomdefs.h"
 #include "ctiimage.h"
 #include "cpage.h"
-#include "dpuma.h"
 #include "polyblock.h"
 #include "rcutp.h"
 #include "compat_defs.h"
@@ -74,15 +73,10 @@
 
 # define ROOTS_QUANTUM			1024
 #define k_cut 1.8
-Rect16 oldRoot;
 
 extern int inf_let_h;
 extern CPAGE_page HCPAGE;
-extern Handle hDebugCutStr;
-extern Handle CutStrD;
 extern Handle MainWindowD;
-extern Handle DifferenCutToHistory;
-extern Handle hTime;
 extern int medium_h;
 
 
@@ -92,8 +86,6 @@ extern FILE* f_temp_cut;
 extern FILE* f_old_cut;
 
 Bool GetMasP(CPAGE_page hCPage, Rect16 Rc, uchar** ppmasp);
-void StrDrawRect(Handle wnd, uint32_t OperCode, uint32_t color, int top,
-		int bottom, int left, int right);
 int IsInPoly(Point16 a, void * pPoly);
 
 void RSELSTR_CutCompInTableZones(CPAGE_page hCPAGE, CCOM_handle hCCOM) {

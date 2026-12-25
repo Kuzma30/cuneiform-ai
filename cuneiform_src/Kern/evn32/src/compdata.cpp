@@ -66,5 +66,4 @@ version * start_rec, *rec_ptr;
 //uchar string[8192];
 uint16_t lpool_lth;
 uchar lpool[6000];
-uchar records_change;
 int16_t evfulln;

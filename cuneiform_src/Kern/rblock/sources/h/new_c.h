@@ -61,7 +61,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 //# include "iolib.h"
 # include "resource.h"
-# include "dpuma.h"
 # include "pumadef.h"
 # include "layout.h"
 # include "extract.h"
@@ -137,7 +136,7 @@ EXTERN int my_upper, my_left, my_bottom, my_right;
 EXTERN char tmp_str[200];
 EXTERN uint32_t nComps;
 EXTERN uint32_t page_count VAL1(0);
-EXTERN char* file_name;
+EXTERN const char* file_name;
 EXTERN CCOM_handle exthCCOM;
 ////////////////////////////////////////////////////////////////////////////////
 

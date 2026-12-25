@@ -226,7 +226,7 @@ Bool32 stdPrtConsole::AllocPrtConsole()
 {
    if(hConsoleOutput)
       return TRUE;
-   hConsoleOutput = FindWindow( NULL, "PrtConsole");
+   hConsoleOutput = 0;
 
    bUseConsole = TRUE;
    if(hConsoleOutput)
@@ -606,7 +606,6 @@ STD_FUNC(Bool32) stdPrtEndTransaction(char* user_name,char* prog_id)
 }
 
 static char*   pParamsString = NULL;
-static int     iParamsStringLen = 0;
 static XStack<int>  xsParamsShift;
 //vector<xsParamsShift>
 typedef XStack<char> XString;
@@ -673,7 +672,6 @@ STD_FUNC(int32_t) stdPrtStartParsePrt(char *file_name)
    {
       delete pParamsString;
       pParamsString = NULL;
-      iParamsStringLen = 0;
    };
    return 1;
 }
@@ -685,7 +683,6 @@ STD_FUNC(int32_t) stdPrtGetNextEvent(StdPrtEvent* pspe)
    {
       delete pParamsString;
       pParamsString = NULL;
-      iParamsStringLen = 0;
    };
    RET_ZERO;
 }

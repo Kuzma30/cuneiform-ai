@@ -67,7 +67,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <string.h>
 /*#include <windows.h>*/
 /*  interface our-other  */
-#include "dpuma.h"
 /*  interface my        */
 #define _AM_Comm_
 #include "am_comm.h"  // Own functions
@@ -87,10 +86,6 @@ Bool AM_InitComm (uint16_t wRltOwnCode)
 {
 	int i;
 	wRltMainCode = (uint32_t)(wRltOwnCode<<16);
-	LDPUMA_Init(0,NULL);
-	AM_Console = (FN_AM_Console)LDPUMA_Console;
-	AM_ConsolN = (FN_AM_Console)LDPUMA_ConsoleN;
-	AM_MessageBoxOk = LDPUMA_MessageBoxOk;
 	for (i=0; i<MaxResCodes; i++)
 	{
 		fRes[i] = NULL;
@@ -102,7 +97,7 @@ Bool AM_InitComm (uint16_t wRltOwnCode)
 void AM_DoneComm ()
 {
 	Bool ret;
-	ret = LDPUMA_Done();
+	ret = FALSE;
 	return;
 }
 /*----------------------------------------------------------------------------*/

@@ -72,9 +72,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "linedefs.h"
 #include "cline.h"
 
-static Bool32 bShowDebug     = FALSE;
-static Bool32 bShowStepDebug = FALSE;
-static Bool32 bShowDebugData = FALSE;
 //extern Handle hUseCLine;
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -332,7 +329,6 @@ Bool32 ReadSVLFromPageContainer ( LinesTotalInfo *LTInfo, PRMPreProcessImage Ima
 
    }
 */
-	return bRet;
 }
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 //
@@ -346,9 +342,6 @@ Bool32 SVLFilter(LinesTotalInfo *LtiA, LinesTotalInfo *LtiB, PRMPreProcessImage 
 	uint32_t SVLCount = 0;
 	Rect16 ZoomRect;
 
-	bShowDebug     = !LDPUMA_Skip(Image->hDebugSVLines);
-	bShowStepDebug = !LDPUMA_Skip(Image->hDebugSVLinesStep);
-	bShowDebugData = !LDPUMA_Skip(Image->hDebugSVLinesData);
 
 	if ( LtiA == NULL || LtiB == NULL )
 	{
@@ -359,11 +352,6 @@ Bool32 SVLFilter(LinesTotalInfo *LtiA, LinesTotalInfo *LtiB, PRMPreProcessImage 
 	LinesTotalA = LtiA->Ver.Cnt;
 	LinesTotalB = LtiB->Ver.Cnt;
 
-	if ( ( bShowDebug || bShowStepDebug )&& bShowDebugData )
-	{
-		sprintf( str, "VSL: до поиска таблиц - %i, после - %i\n", LinesTotalA, LinesTotalB);
-		LDPUMA_Console(str);
-	}
 
 	for (uint32_t i=0; i<LinesTotalB; i++)
 	{
@@ -372,42 +360,7 @@ Bool32 SVLFilter(LinesTotalInfo *LtiA, LinesTotalInfo *LtiB, PRMPreProcessImage 
 			if ( !(LtiA->Ver.Lns[i].Flags & LI_IsTrue) && (LtiB->Ver.Lns[i].Flags & LI_IsTrue) )
 			{
 
-				if ( SVLCount != 0 && bShowStepDebug )
-					LDPUMA_WaitUserInput( Image->hDebugSVLinesStep, NULL );
 
-				if ( bShowDebug || bShowStepDebug)
-				{
-					j = sprintf( str, "VSL: < %4.4i, %4.4i > < %4.4i, %4.4i > x %3.3i flag: from %#8.8x to %#8.8x",
-								 LtiB->Ver.Lns[i].A.x,
-								 LtiA->Ver.Lns[i].A.y,
-								 LtiB->Ver.Lns[i].B.x,
-								 LtiB->Ver.Lns[i].B.y,
-								 LtiB->Ver.Lns[i].Thickness,
-								 LtiA->Ver.Lns[i].Flags,
-								 LtiB->Ver.Lns[i].Flags);
-
-					j += sprintf( str + j, " - удалить");
-
-					j += sprintf ( str + j, "\n");
-
-					if ( bShowDebugData )
-						LDPUMA_Console(str);
-
-					LDPUMA_DrawLine(NULL, &LtiB->Ver.Lns[i].A, &LtiB->Ver.Lns[i].B, 0/*LtiB->Skew1024*/, 0x00ff00, LtiB->Ver.Lns[i].Thickness, 315 );
-
-					ZoomRect.top    = LtiB->Ver.Lns[i].A.y <= LtiB->Ver.Lns[i].B.y ? LtiB->Ver.Lns[i].A.y : LtiB->Ver.Lns[i].B.y;
-					ZoomRect.bottom = LtiB->Ver.Lns[i].A.y >  LtiB->Ver.Lns[i].B.y ? LtiB->Ver.Lns[i].A.y : LtiB->Ver.Lns[i].B.y;
-					ZoomRect.left   = LtiB->Ver.Lns[i].A.x <= LtiB->Ver.Lns[i].B.x ? LtiB->Ver.Lns[i].A.x : LtiB->Ver.Lns[i].B.x;
-					ZoomRect.right  = LtiB->Ver.Lns[i].A.x >  LtiB->Ver.Lns[i].B.x ? LtiB->Ver.Lns[i].A.x : LtiB->Ver.Lns[i].B.x;
-					ZoomRect.bottom -= ((ZoomRect.top - ZoomRect.bottom) / 3) >= ZoomRect.bottom ? ZoomRect.bottom : ((ZoomRect.top - ZoomRect.bottom) / 3);
-					ZoomRect.top    += ((ZoomRect.top - ZoomRect.bottom) / 3);
-					ZoomRect.left   -= ((ZoomRect.right - ZoomRect.left) / 3) >= ZoomRect.left ? ZoomRect.left : ((ZoomRect.right - ZoomRect.left) / 3);
-					ZoomRect.right  += ((ZoomRect.right - ZoomRect.left) / 3);
-
-					if ( bShowStepDebug )
-						LDPUMA_ZoomToRect(NULL, &ZoomRect);
-
-				}
 
 				if ( !SVLComponentFilter(&LtiB->Ver.Lns[i], Image) )
 				{
@@ -419,25 +372,6 @@ Bool32 SVLFilter(LinesTotalInfo *LtiA, LinesTotalInfo *LtiB, PRMPreProcessImage 
 		}
 	}
 
-	if ( bShowDebug || bShowStepDebug )
-	{
-		if ( j == 0 && bShowDebugData )
-		{
-			LDPUMA_Console("VSL: Нужных изменений не найдено\n");
-		}
-		else
-		{
-			LDPUMA_Console("VSL: Найдено %i линий. Нажми на что нибудь и пойдем дальше...\n", SVLCount);
-			LDPUMA_WaitUserInput( Image->hDebugSVLines, NULL );
-			LDPUMA_DeleteLines(NULL, 315);
-			LDPUMA_DeleteRects(NULL, 316);
-			ZoomRect.top    = 0;
-			ZoomRect.bottom = 0;
-
-			if ( bShowStepDebug )
-				LDPUMA_ZoomToRect(NULL, &ZoomRect);
-		}
-	}
 	return rc;
 }
 /////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -496,21 +430,6 @@ Bool32 SVLComponentFilter(LineInfo *Line, PRMPreProcessImage Image)
 					bDieComponent = CCOM_Delete(Image->hCCOM, pdeadcom);
 				}
 
-				if ( bShowDebug || bShowStepDebug )
-				{
-					j = sprintf( str, "VSL: intersect component < %4.4i, %4.4i > < %4.4i, %4.4i >", Rc.left, Rc.top, Rc.right, Rc.bottom );
-
-					if ( bDieComponent )
-						j += sprintf( str + j, " +dead+" );
-
-					j += sprintf( str + j, "\n" );
-
-					if ( bShowDebugData )
-						LDPUMA_Console(str);
-
-					LDPUMA_DrawRect(NULL, &Rc, 0, 0xff0000, 1, 316);
-					bDieComponent = FALSE;
-				}
 			}
 		}
 

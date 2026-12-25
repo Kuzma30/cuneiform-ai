@@ -77,13 +77,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "struct.h"
 # include "msgerr.h"
 
-# include "dpuma.h"
 #include "minmax.h"
 #include "compat_defs.h"
 
 uchar * PageMatrix;  ////  [PAGE_MATRIX_SIZE];
 extern uchar *CellsPage;
-extern CPAGE_page hPageMatrix;
 
 Bool bPageMatrixInitialized = FALSE;
 
@@ -276,40 +274,30 @@ void PageMatrixBuild (void)
 
 # ifdef LT_DEBUG
     //if (LT_DebugGraphicsLevel >= 4)
-	if (!LDPUMA_Skip(hPageMatrix))
-        LT_GraphicsPageMatrixOutput ("After put roots");
 # endif
 
     PageMatrixHorzGlue ();
 
 # ifdef LT_DEBUG
     //if (LT_DebugGraphicsLevel >= 4)
-	if (!LDPUMA_Skip(hPageMatrix))
-        LT_GraphicsPageMatrixOutput ("After horz glue");
 # endif
 
     PageMatrixVertGlue ();
 
 # ifdef LT_DEBUG
     //if (LT_DebugGraphicsLevel >= 4)
-	if (!LDPUMA_Skip(hPageMatrix))
-        LT_GraphicsPageMatrixOutput ("After vert glue");
 # endif
 
     PageMatrixExcludeIntersections ();
 
 # ifdef LT_DEBUG
     //if (LT_DebugGraphicsLevel >= 4)
-	if (!LDPUMA_Skip(hPageMatrix))
-        LT_GraphicsPageMatrixOutput ("After excluding intersections");
 # endif
 
     PageMatrixPutSeparators (FALSE); //Bool bConvertToRealCoords:=FALSE
 
 # ifdef LT_DEBUG
     //if (LT_DebugGraphicsLevel >= 4)
-	if (!LDPUMA_Skip(hPageMatrix))
-        LT_GraphicsPageMatrixOutput ("After put separators");
 # endif
 }
 

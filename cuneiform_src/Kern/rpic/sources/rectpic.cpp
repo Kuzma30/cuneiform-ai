@@ -57,7 +57,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*# include <windows.h>*/
 # include <stdio.h>
 
-#include "dpuma.h"
 #include "pumadef.h"
 #include "mainpic.h"
 #include "cpage.h"
@@ -66,7 +65,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rpic.h"
 
 /************************ External Handles from DPUMA *************************/
-extern Handle hShowCheckLetters;
 /******************************************************************************/
 
 
@@ -82,22 +80,14 @@ Bool32 CheckAreaForComps(CCOM_handle hCCOM, CCOM_handle hCCOM_big, Rect32 rect, 
 	uint32_t color = 23000;
 
 	Handle MainWindowD=NULL;
-    MainWindowD=LDPUMA_GetWindowHandle ("Изображение после разворота");
+    MainWindowD=NULL;
     if(!MainWindowD)
-       MainWindowD=LDPUMA_GetWindowHandle ("Main");
+       MainWindowD=NULL;
 
 
 	*Result1 = 0;
 	*Result2 = 0;
 
-	if(!LDPUMA_Skip(hShowCheckLetters))
-	{
-		rect1.top = (uint16_t)rect.top;
-		rect1.left = (uint16_t)rect.left;
-		rect1.bottom = (uint16_t)rect.bottom;
-		rect1.right = (uint16_t)rect.right;
-		LDPUMA_DrawRect(MainWindowD, &rect1, 0, 23635, 4, key);
-	}
 
 //stepa_am
 comp = CCOM_GetFirst(hCCOM_big,NULL);
@@ -124,28 +114,12 @@ comp = CCOM_GetFirst(hCCOM_big,NULL);
 		if((comp->h > Height*0.5)&&(comp->h < Height*1.5))
 		{
 			(*Result1)++;
-			if(!LDPUMA_Skip(hShowCheckLetters))
-			{
-				rect1.left = comp->left;
-				rect1.top = comp->upper;
-				rect1.right = comp->left + comp->w;
-				rect1.bottom = comp->upper + comp->h;
-				LDPUMA_DrawRect(MainWindowD, &rect1, 0, color, 8, key);
-			}
 			goto lNextComp_big;
 		}
 
 		if((comp->h > Height/3*0.5)&&(comp->h < Height/3*1.5))
 		{
 			(*Result2)++;
-			if(!LDPUMA_Skip(hShowCheckLetters))
-			{
-				rect1.left = comp->left;
-				rect1.top = comp->upper;
-				rect1.right = comp->left + comp->w;
-				rect1.bottom = comp->upper + comp->h;
-				LDPUMA_DrawRect(MainWindowD, &rect1, 0, color, 2, key);
-			}
 			goto lNextComp_big;
 		}
 
@@ -178,28 +152,12 @@ lNextComp_big:
 		if((comp->h > Height*0.5)&&(comp->h < Height*1.5))
 		{
 			(*Result1)++;
-			if(!LDPUMA_Skip(hShowCheckLetters))
-			{
-				rect1.left = comp->left;
-				rect1.top = comp->upper;
-				rect1.right = comp->left + comp->w;
-				rect1.bottom = comp->upper + comp->h;
-				LDPUMA_DrawRect(MainWindowD, &rect1, 0, color, 8, key);
-			}
 			goto lNextComp;
 		}
 
 		if((comp->h > Height/3*0.5)&&(comp->h < Height/3*1.5))
 		{
 			(*Result2)++;
-			if(!LDPUMA_Skip(hShowCheckLetters))
-			{
-				rect1.left = comp->left;
-				rect1.top = comp->upper;
-				rect1.right = comp->left + comp->w;
-				rect1.bottom = comp->upper + comp->h;
-				LDPUMA_DrawRect(MainWindowD, &rect1, 0, color, 2, key);
-			}
 			goto lNextComp;
 		}
 
@@ -207,12 +165,6 @@ lNextComp:
 		comp = CCOM_GetNext(comp,NULL);
 	}
 
-	if(!LDPUMA_Skip(hShowCheckLetters))
-	{
-		LDPUMA_Console("RPIC_Анализ на заголовки  \n");
-		LDPUMA_WaitUserInput(hShowCheckLetters, MainWindowD);
-		LDPUMA_DeleteRects(MainWindowD, key);
-	}
 
 	return TRUE;
 }
@@ -296,11 +248,8 @@ Bool32 SearchRectanglePictures(CCOM_handle hCCOM, CCOM_handle hCCOM_big,CPAGE_pa
 			Result1 = 0;
 			Result2 = 0;
 			sprintf(tmp_str, " %i Result1 (must be 0)\n", Result1);
-			LDPUMA_FPuts(logFile_comp,tmp_str);
 			sprintf(tmp_str, " %i Result2 (must be 0)\n", Result2);
-			LDPUMA_FPuts(logFile_comp,tmp_str);
 			sprintf(tmp_str, " %i (nComps)\n", nComps);
-			LDPUMA_FPuts(logFile_comp,tmp_str);
 
 //stepa_am
 			comp = CCOM_GetFirst(hCCOM_big, &MyFiltrateIn);
@@ -312,9 +261,7 @@ Bool32 SearchRectanglePictures(CCOM_handle hCCOM, CCOM_handle hCCOM_big,CPAGE_pa
 				{
 
 					sprintf(tmp_str, " %i  (comp->h)\n", comp->h);
-					LDPUMA_FPuts(logFile_comp,tmp_str);
 					sprintf(tmp_str, " %i  (pHystogram[comp->h])\n", pHystogram[comp->h]);
-					LDPUMA_FPuts(logFile_comp,tmp_str);
 
 
 					//Result1 += OVERALL*pHystogram[comp->h];
@@ -338,9 +285,7 @@ Bool32 SearchRectanglePictures(CCOM_handle hCCOM, CCOM_handle hCCOM_big,CPAGE_pa
 				{
 
 					sprintf(tmp_str, " %i  (comp->h)\n", comp->h);
-					LDPUMA_FPuts(logFile_comp,tmp_str);
 					sprintf(tmp_str, " %i  (pHystogram[comp->h])\n", pHystogram[comp->h]);
-					LDPUMA_FPuts(logFile_comp,tmp_str);
 
 
 					//Result1 += OVERALL*pHystogram[comp->h];
@@ -360,11 +305,8 @@ Bool32 SearchRectanglePictures(CCOM_handle hCCOM, CCOM_handle hCCOM_big,CPAGE_pa
 			Result2 = Result2/20;
 
 			sprintf(tmp_str , " Picture %i (i)\n", i);
-			LDPUMA_FPuts(logFile_comp,tmp_str);
 			sprintf(tmp_str, " %i (Result1)\n", Result1);
-			LDPUMA_FPuts(logFile_comp,tmp_str);
 			sprintf(tmp_str, " %i (Result2)\n", Result2);
-			LDPUMA_FPuts(logFile_comp,tmp_str);
 
 			if(Result1 + Result2 > CONDITION1)
 			{

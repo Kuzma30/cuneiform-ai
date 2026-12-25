@@ -114,28 +114,25 @@ Bool HystogramAllocateBody (void)
     if (pHystogram == NULL)
         ErrorNoEnoughMemory ("in LTHYST.C,HystogramAllocateBody,part 1");
 
-    if (bOptionPointSizeAnalysis)
-    {
-        pHystVertHeightesSum =(int*) malloc (nMaxValue * sizeof (int));
+    pHystVertHeightesSum =(int*) malloc (nMaxValue * sizeof (int));
 
-        if (pHystVertHeightesSum == NULL)
-        ErrorNoEnoughMemory ("in LTHYST.C,HystogramAllocateBody,part 2");
+    if (pHystVertHeightesSum == NULL)
+    ErrorNoEnoughMemory ("in LTHYST.C,HystogramAllocateBody,part 2");
 
-        pHystHorzHeightesSum =(int*) malloc (nMaxValue * sizeof (int));
+    pHystHorzHeightesSum =(int*) malloc (nMaxValue * sizeof (int));
 
-        if (pHystHorzHeightesSum == NULL)
-        ErrorNoEnoughMemory ("in LTHYST.C,HystogramAllocateBody,part 3");
+    if (pHystHorzHeightesSum == NULL)
+    ErrorNoEnoughMemory ("in LTHYST.C,HystogramAllocateBody,part 3");
 
-        pHystInt1 =(int*) malloc (nMaxValue * sizeof (int));
+    pHystInt1 =(int*) malloc (nMaxValue * sizeof (int));
 
-        if (pHystInt1 == NULL)
-        ErrorNoEnoughMemory ("in LTHYST.C,HystogramAllocateBody,part 4");
+    if (pHystInt1 == NULL)
+    ErrorNoEnoughMemory ("in LTHYST.C,HystogramAllocateBody,part 4");
 
-        pHystInt2 = (int*)malloc (nMaxValue * sizeof (int));
+    pHystInt2 = (int*)malloc (nMaxValue * sizeof (int));
 
-        if (pHystInt2 == NULL)
-        ErrorNoEnoughMemory ("in LTHYST.C,HystogramAllocateBody,part 5");
-    }
+    if (pHystInt2 == NULL)
+    ErrorNoEnoughMemory ("in LTHYST.C,HystogramAllocateBody,part 5");
 
     if (bOptionSpecialHorizontalCutting)
     {
@@ -161,31 +158,28 @@ void HystogramFreeData (void)
         pHystogram = NULL;
     }
 
-    if (bOptionPointSizeAnalysis)
+    if (pHystVertHeightesSum != NULL)
     {
-        if (pHystVertHeightesSum != NULL)
-        {
-            free (pHystVertHeightesSum);
-            pHystVertHeightesSum = NULL;
-        }
+        free (pHystVertHeightesSum);
+        pHystVertHeightesSum = NULL;
+    }
 
-        if (pHystHorzHeightesSum != NULL)
-        {
-            free (pHystHorzHeightesSum);
-            pHystHorzHeightesSum = NULL;
-        }
+    if (pHystHorzHeightesSum != NULL)
+    {
+        free (pHystHorzHeightesSum);
+        pHystHorzHeightesSum = NULL;
+    }
 
-        if (pHystInt1 != NULL)
-        {
-            free (pHystInt1);
-            pHystInt1 = NULL;
-        }
+    if (pHystInt1 != NULL)
+    {
+        free (pHystInt1);
+        pHystInt1 = NULL;
+    }
 
-        if (pHystInt2 != NULL)
-        {
-            free (pHystInt2);
-            pHystInt2 = NULL;
-        }
+    if (pHystInt2 != NULL)
+    {
+        free (pHystInt2);
+        pHystInt2 = NULL;
     }
 
     if (bOptionSpecialHorizontalCutting)

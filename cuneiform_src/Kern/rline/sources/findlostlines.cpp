@@ -64,7 +64,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "stdafx.h"
 #include "rshelllinescom.h"
 #include "rline.h"
-#include "dpuma.h"
 #include "pumadef.h"
 
 #ifdef _DEBUG
@@ -204,13 +203,10 @@ static int CompareDesc( const void *elem1, const void *elem2 )
 /***********************************************************************************************/
 Bool32 findLostLines(CLINE_container hCLINE, PAGEINFO* info)
 {
-	if (!LDPUMA_Skip(hLinesPass2DebugSkipFindLost))
-		return TRUE;
 
 	if (!hCLINE || !info)
 	{
 #ifdef _DEBUG
-		PrintErrorString("null pointer to the line container or to the info");
 #endif
 
 		return TRUE;
@@ -229,7 +225,6 @@ Bool32 findLostLines(CLINE_container hCLINE, PAGEINFO* info)
 	if (!aHoriLines || !aVertLines || !aBadHoriLines || !aBadVertLines)
 	{
 #ifdef _DEBUG
-		PrintErrorString("unable to create line arrays");
 #endif
 
 		if (aHoriLines)
@@ -294,17 +289,17 @@ Bool32 findLostLines(CLINE_container hCLINE, PAGEINFO* info)
 				fll_data.aBadVertLines = aBadVertLines;
 				fll_data.hori_bad_lines = hori_bad_lines;
 				fll_data.vert_bad_lines = vert_bad_lines;
-				fll_data.bShowCP = !LDPUMA_Skip(hShowCP);
-				fll_data.bShowCheckedRects = !LDPUMA_Skip(hShowCheckedRects);
-				fll_data.bPrintCheckedRects = !LDPUMA_Skip(hPrintCheckedRects);
+				fll_data.bShowCP = FALSE;
+				fll_data.bShowCheckedRects = FALSE;
+				fll_data.bPrintCheckedRects = FALSE;
 
-				fll_data.hWnd = LDPUMA_GetWindowHandle (PUMA_IMAGE_BINARIZE);
+				fll_data.hWnd = NULL;
 
-				if (!fll_data.hWnd) fll_data.hWnd = LDPUMA_GetWindowHandle (NAME_IMAGE_ORTOMOVE);
+				if (!fll_data.hWnd) fll_data.hWnd = NULL;
 
-				if (!fll_data.hWnd) fll_data.hWnd = LDPUMA_GetWindowHandle (PUMA_IMAGE_TURN);
+				if (!fll_data.hWnd) fll_data.hWnd = NULL;
 
-				if (!fll_data.hWnd) fll_data.hWnd = LDPUMA_CreateWindow(NULL, NULL);
+				if (!fll_data.hWnd) fll_data.hWnd = NULL;
 
 				if ((info->Angle==90) || (info->Angle==270))
 				{
@@ -388,7 +383,6 @@ Bool32 findLostLines(CLINE_container hCLINE, PAGEINFO* info)
 					if (!CLINE_MoveLine(hCLINE, fll_data.hTempContainer, hNewLine))
 					{
 #ifdef _DEBUG
-						PrintErrorString("unable to move line");
 #endif
 
 						break;
@@ -413,16 +407,10 @@ Bool32 findLostLines(CLINE_container hCLINE, PAGEINFO* info)
 #ifdef _DEBUG
 void PrintErrorString(char* errstring)
 {
-	if (!LDPUMA_IsActive())
-		return;
+	return;
 
-	ofstream f("naverror.log", ios::out|ios::app);
 
-	if (f.fail())
-		return;
 
-	f << LDPUMA_GetFileName(NULL) <<": " << errstring <<" - " << SOURCE_FILE_NAME <<"\n";
-	f.close();
 }
 #endif
 /********************************************************************************************/
@@ -432,7 +420,6 @@ Bool32 addLine(CPDLine pLine, LineData* aLines, int32_t *used_lines, int32_t *nC
 	if (*used_lines >= nLines)
 	{
 #ifdef _DEBUG
-		PrintErrorString("lines number exceeded");
 #endif
 
 		return FALSE;
@@ -460,7 +447,6 @@ Bool32 getLostLines(const FLLData *work_data, const LineData* aCPLines, const in
 	if (!work_data || !aCPLines || !aContLines || !aCP)
 	{
 #ifdef _DEBUG
-		PrintErrorString("invalid input data for getLostLines function");
 #endif
 
 		return FALSE;
@@ -499,7 +485,6 @@ Bool32 getLostLines(const FLLData *work_data, const LineData* aCPLines, const in
 			if (cp >= nCP)
 			{
 #ifdef _DEBUG
-				PrintErrorString("cross point array overflow");
 #endif
 
 				return FALSE;
@@ -527,7 +512,6 @@ Bool32 getLostLines(const FLLData *work_data, const LineData* aCPLines, const in
 				rect_cp.left = aCP[cp].x - 3;
 				rect_cp.right = aCP[cp].x + 3;
 
-				LDPUMA_DrawRect(hWnd, &rect_cp, 0, RGB(0, 255, 0), -100, 1);
 			}
 
 			IDEAL_XY(aCP[cp].x, aCP[cp].y);
@@ -547,11 +531,6 @@ Bool32 getLostLines(const FLLData *work_data, const LineData* aCPLines, const in
 	if (cp < 1)
 		return TRUE;
 
-	if (bshowcp)
-	{
-		LDPUMA_WaitUserInput(hShowCP, hWnd);
-		LDPUMA_DeleteRects(hWnd, 1);
-	}
 
 	//analysing cross points
 	//----------------------
@@ -566,7 +545,6 @@ Bool32 getLostLines(const FLLData *work_data, const LineData* aCPLines, const in
 	if (!cp_hyst || !cp_dist)
 	{
 #ifdef _DEBUG
-		PrintErrorString("unable to create an array for cross points hystogramm");
 #endif
 
 		if (cp_hyst)
@@ -644,7 +622,6 @@ Bool32 extractLines(const FLLData *work_data, Point32 *aCP, const int32_t nCP,
 	if (!work_data || !aContLines || !aCP)
 	{
 #ifdef _DEBUG
-		PrintErrorString("invalid input data for extractLines function");
 #endif
 
 		return FALSE;
@@ -661,7 +638,6 @@ Bool32 extractLines(const FLLData *work_data, Point32 *aCP, const int32_t nCP,
 	if (!aCPStatus)
 	{
 #ifdef _DEBUG
-		PrintErrorString("unable to create cross point status array");
 #endif
 
 		return FALSE;
@@ -735,7 +711,6 @@ Bool32 extractLines(const FLLData *work_data, Point32 *aCP, const int32_t nCP,
 			if (!aInterval)
 			{
 #ifdef _DEBUG
-				PrintErrorString("unable to create intervals array");
 #endif
 
 				break;
@@ -828,21 +803,11 @@ Bool32 extractLines(const FLLData *work_data, Point32 *aCP, const int32_t nCP,
 						dr.right = (int16_t)r.right;
 						was_drawn = true;
 
-						LDPUMA_DrawRect(work_data->hWnd, &dr, 0, RGB(0, 255, 0), -100, 2);
 					}
 
-					if (bPrintCR)
-						LDPUMA_ConsoleN("interval (%d, %d)-(%d, %d), black=%d", aInterval[i].term.Beg_X, aInterval[i].term.Beg_Y, aInterval[i].term.End_X, aInterval[i].term.End_Y, aInterval[i].black);
 				}
 
-				if (was_drawn)
-				{
-					LDPUMA_WaitUserInput(hShowCheckedRects, work_data->hWnd);
-					LDPUMA_DeleteRects(work_data->hWnd, 2);
-				}
 
-				if (bPrintCR)
-					LDPUMA_ConsoleN("-------------- Finish Line ---------------");
 
 				//extract lines by intervals
 				//--------------------------
@@ -886,7 +851,6 @@ Bool32 extractLines(const FLLData *work_data, Point32 *aCP, const int32_t nCP,
 					if (!aLEnd1 || !aLEnd2)
 					{
 #ifdef _DEBUG
-						PrintErrorString("unable to create free end arrays");
 #endif
 
 						if (aLEnd1)
@@ -1164,21 +1128,12 @@ int32_t getRasterBlack(NR_SimpLine* term, bool is_horiz, const FLLData* work_dat
 		if (rterm.left > rterm.right || rterm.top > rterm.bottom)
 		{
 #ifdef _DEBUG
-			PrintErrorString("invalid extended interval rectangular");
 #endif
 			return -1;
 		}
 
 		char* pRaster = NULL;
 
-		if (!SL_GetRaster(&rterm, (uchar**)&pRaster, page_info/*, NULL*/))
-		{
-#ifdef _DEBUG
-			PrintErrorString("failed to get interval raster");
-#endif
-
-			return -1;
-		}
 
 		int32_t rast_size = ((rterm.right - rterm.left + 8)>>3)*(rterm.bottom - rterm.top + 1);
 		int32_t black_byte = 0;
@@ -1208,7 +1163,6 @@ int32_t getRasterBlack(NR_SimpLine* term, bool is_horiz, const FLLData* work_dat
 	if (rterm.left > rterm.right || rterm.top > rterm.bottom)
 	{
 #ifdef _DEBUG
-		PrintErrorString("invalid interval rectangular");
 #endif
 
 		return -1;
@@ -1216,14 +1170,6 @@ int32_t getRasterBlack(NR_SimpLine* term, bool is_horiz, const FLLData* work_dat
 
 	char* pRaster = NULL;
 
-	if (!SL_GetRaster(&rterm, (uchar**)&pRaster, page_info/*, NULL*/))
-	{
-#ifdef _DEBUG
-		PrintErrorString("failed to get interval raster");
-#endif
-
-		return -1;
-	}
 
 	//analyse raster
 	//--------------
@@ -1241,7 +1187,6 @@ int32_t getRasterBlack(NR_SimpLine* term, bool is_horiz, const FLLData* work_dat
 		if (term->End_X == term->Beg_X)
 		{
 #ifdef _DEBUG
-			PrintErrorString("horizontal line ends coincedence");
 #endif
 
 			return -1;
@@ -1296,7 +1241,6 @@ int32_t getRasterBlack(NR_SimpLine* term, bool is_horiz, const FLLData* work_dat
 		if (term->End_Y == term->Beg_Y)
 		{
 #ifdef _DEBUG
-			PrintErrorString("vertical line ends coincedence");
 #endif
 
 			return -1;
@@ -1351,7 +1295,6 @@ int32_t getRasterBlack(NR_SimpLine* term, bool is_horiz, const FLLData* work_dat
 	if (rast_len < 1)
 	{
 #ifdef _DEBUG
-		PrintErrorString("invalid length of interval");
 #endif
 
 		return -1;
@@ -1458,9 +1401,6 @@ void updateLine(/*CLINE_line* hLine, */const FLLData* work_data, bool is_horiz, 
 
 	CLINE_SetLineData(hTempLine, &dLine);
 
-	if (!FindLineFrag(hTempLine, TRUE, TRUE, hContainer, TRUE, TRUE))
-		CLINE_DelLine(hContainer, hTempLine);
-	else
 	{
 		CPDLine pLine = CLINE_GetLineData(hTempLine);
 

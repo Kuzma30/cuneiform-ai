@@ -491,7 +491,6 @@ void ev_lang_filter()
               { v2->let=v1->let; v2->prob=v1->prob; v2++; }
           goto ret;
 
-   return;
   ret:
    rec_ptr=v2;
 }

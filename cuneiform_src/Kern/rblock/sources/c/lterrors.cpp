@@ -86,7 +86,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 # include "my_mem.h"
 # include "glalloc.h"
-# include "dpuma.h"
 
 extern jmp_buf fatal_error_exit;
 
@@ -99,7 +98,6 @@ void FreeAllData (void)
 
 void ErrorNoEnoughMemory (const char *message)
 {
-    LDPUMA_Console ("No enough memory - press any key\nMESSAGE:%s",message);
 //    LT_Getch ();
     FreeAllData ();
 	SetReturnCode_rblock(IDS_ERR_NO_MEMORY);
@@ -109,7 +107,6 @@ void ErrorNoEnoughMemory (const char *message)
 
 void ErrorInternal (const char *s)
 {
-    LDPUMA_Console ("Internal error: %s - press any key\n", s);
 //    LT_Getch ();
     FreeAllData ();
 	SetReturnCode_rblock(IDS_ERR_INTERNAL);
@@ -119,7 +116,6 @@ void ErrorInternal (const char *s)
 
 void ErrorEmptyPage (void)
 {
-    LDPUMA_Console ("Internal error: page is empty - press any key\n");
 //    LT_Getch ();
     FreeAllData ();
 	SetReturnCode_rblock(IDS_ERR_EMPTYPAGE);

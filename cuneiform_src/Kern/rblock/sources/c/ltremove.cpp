@@ -72,11 +72,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "my_mem.h"
 # include "lang.h"
 
-# include "dpuma.h"
 #include "minmax.h"
 
 
-extern Handle hRemoveEmptyBlocks;
 
 // new page
 /****************************************************************************
@@ -195,57 +193,8 @@ static int CompDirsPictureDensity (const void *pi,
 static RECTANGLE rMatrix;
 
 # ifdef LT_DEBUG
-static RECTANGLE rBoundary;
-static uchar      *pFirstLine, *pLastLine, *pLine, *p;
 
-void PrepareDebugPictureOutput (void)
-{
-    pFirstLine = PageMatrix + (rMatrix.yTop    << PAGE_MATRIX_WIDTH_SHIFT);
-    pLastLine  = PageMatrix + (rMatrix.yBottom << PAGE_MATRIX_WIDTH_SHIFT);
-
-    for (pLine = pFirstLine; pLine <= pLastLine; pLine += PAGE_MATRIX_WIDTH)
-    {
-        for (p = pLine + rMatrix.xLeft; p <= pLine + rMatrix.xRight; p++)
-        {
-            *p |= PMC_DEBUG1;
-        }
-    }
-
-    rBoundary.xLeft   =
-        MAX (0, rMatrix.xLeft - MAX_DISTANCE);
-    rBoundary.xRight  =
-        MIN (PAGE_MATRIX_WIDTH  - 1, rMatrix.xRight  + MAX_DISTANCE);
-    rBoundary.yTop    =
-        MAX (0, rMatrix.yTop  - MAX_DISTANCE);
-    rBoundary.yBottom =
-        MIN (PAGE_MATRIX_HEIGHT - 1, rMatrix.yBottom + MAX_DISTANCE);
-
-    pFirstLine = PageMatrix + (rBoundary.yTop    << PAGE_MATRIX_WIDTH_SHIFT);
-    pLastLine  = PageMatrix + (rBoundary.yBottom << PAGE_MATRIX_WIDTH_SHIFT);
-
-    for (pLine = pFirstLine; pLine <= pLastLine; pLine += PAGE_MATRIX_WIDTH)
-    {
-        for (p = pLine + rBoundary.xLeft;
-                    p <= pLine + rBoundary.xRight;
-                        p++)
-        {
-            *p |= PMC_DEBUG2;
-        }
-    }
-}
 // new page
-void UnPrepareDebugPictureOutput (void)
-{
-    for (pLine = pFirstLine; pLine <= pLastLine; pLine += PAGE_MATRIX_WIDTH)
-    {
-        for (p = pLine + rBoundary.xLeft;
-                    p <= pLine + rBoundary.xRight;
-                        p++)
-        {
-            *p &= ~(PMC_DEBUG1 | PMC_DEBUG2);
-        }
-    }
-}
 # endif
 // new page
 static void CalculateDirectionsValues (BLOCK *pBlock)
@@ -423,7 +372,6 @@ void CalculateDustDistribution (BLOCK *p)
 }
 // new page
 # ifdef LT_DEBUG
-static Bool bAtLeastOneOutput;
 # endif
 
 void BlockRemove (BLOCK *p)
@@ -432,12 +380,6 @@ void BlockRemove (BLOCK *p)
 
 # ifdef LT_DEBUG
     //if (LT_DebugGraphicsLevel == 2)
-	if(!LDPUMA_Skip(hRemoveEmptyBlocks))
-    {
-        pDebugBlock = p;
-        LT_GraphicsBlockOutput2 ("Removed or converted blocks");
-        bAtLeastOneOutput = TRUE;
-    }
 
 # endif
 // for pictures
@@ -465,12 +407,6 @@ void BlockConvertToDust (BLOCK *p)
 
 # ifdef LT_DEBUG
     //if (LT_DebugGraphicsLevel == 2)
-	if(!LDPUMA_Skip(hRemoveEmptyBlocks))
-    {
-        pDebugBlock = p;
-        LT_GraphicsBlockOutput2 ("Removed or converted blocks");
-        bAtLeastOneOutput = TRUE;
-    }
 # endif
 
     for (pRoot = p -> pRoots; pRoot != NULL; pRoot = pRoot -> u1.pNext)
@@ -487,21 +423,10 @@ void BlocksRemoveEmptyBlocks (void)
     int nBlockWidth, nBlockHeight;
 
 # ifdef LT_DEBUG_CALIBRATE
-    if (bDebugOptionCalibratePictureRemovingCriteria ||
-        bDebugOptionCalibrateDD_RemovingCriteria     ||
-        bDebugOptionCalibrateLinearRemovingCriteria)
-    {
-        LT_GraphicsOpen ();
-    }
 # endif
 
 # ifdef LT_DEBUG
     //if (LT_DebugGraphicsLevel == 2)
-	if(!LDPUMA_Skip(hRemoveEmptyBlocks))
-    {
-        LT_GraphicsClearScreen ();
-        bAtLeastOneOutput = FALSE;
-    }
 # endif
 
     pNext = pBlocksList;
@@ -516,12 +441,6 @@ void BlocksRemoveEmptyBlocks (void)
 
 # ifdef LT_DEBUG
             //if (LT_DebugGraphicsLevel >= 3)
-		if(!LDPUMA_Skip(hRemoveEmptyBlocks))
-            {
-                pDebugBlock = p;
-                LT_ShowBlock("This block...");
-                LT_Getch ();
-            }
 # endif
 
         nBlockWidth  = p -> Rect.xRight  - p -> Rect.xLeft + 1;
@@ -554,20 +473,6 @@ void BlocksRemoveEmptyBlocks (void)
         {
 # ifdef LT_DEBUG
             //if (LT_DebugGraphicsLevel >= 3)
-			if(!LDPUMA_Skip(hRemoveEmptyBlocks))
-            {
-                CalculateDirectionsValues (p);
-
-                PrepareDebugPictureOutput ();
-                pDebugBlock = p;
-                rDebugRect  = rBoundary;
-
-                LT_GraphicsPictureRemovingConditionsOutput2
-                    ("Remove by PageMatrix");
-
-                UnPrepareDebugPictureOutput ();
-                LT_Getch ();
-            }
 # endif
             BlockRemove (p);
             continue;
@@ -577,46 +482,6 @@ void BlocksRemoveEmptyBlocks (void)
         ;
 
 # ifdef LT_DEBUG_CALIBRATE
-        if (bDebugOptionCalibratePictureRemovingCriteria &&
-            p -> nLetters < 10)
-        {
-            int i;
-            char cAnswer;
-
-            CalculateDirectionsValues (p);
-
-            PrepareDebugPictureOutput ();
-            pDebugBlock = p;
-            rDebugRect  = rBoundary;
-
-            LT_GraphicsPictureRemovingConditionsOutput2
-                ("Picture removing conditions");
-
-            UnPrepareDebugPictureOutput ();
-
-            cAnswer = LT_Getch ();
-
-            if (cAnswer == '\r')
-            {
-                printf ("Roots: %4d Letters: %4d NoDust: %4d Dust: %4d ",
-                        p -> nRoots,
-                        p -> nLetters,
-                        p -> nRoots - p -> nDust,
-                        p -> nDust);
-
-                printf ("Width %4d Height: %4d [ ", nBlockWidth, nBlockHeight);
-
-                for (i = 0; i < N_DIRECTIONS; i++)
-                {
-                    printf ("%5.2f ",
-                            (double) Dirs [i].nPictureSquare / Dirs [i].nWidth);
-                }
-
-                printf ("]\n");
-            }
-
-            continue;
-        }
 # endif
 
         if (! bOptionBlocksRemovingByDustDistribution)
@@ -640,21 +505,6 @@ void BlocksRemoveEmptyBlocks (void)
         {
 # ifdef LT_DEBUG
             //if (LT_DebugGraphicsLevel >= 3)
-			if(!LDPUMA_Skip(hRemoveEmptyBlocks))
-            {
-                CalculateDustDistribution (p);
-
-                pDebugBlock = p;
-                rDebugRect.xLeft   = 0;
-                rDebugRect.xRight  = DD_MATRIX_WIDTH - 1;
-                rDebugRect.yTop    = 0;
-                rDebugRect.yBottom = DD_MATRIX_HEIGHT - 1;
-
-                LT_GraphicsDD_RemovingConditionsOutput2
-                    ("Remove by dust distribution");
-
-                LT_Getch ();
-            }
 # endif
             BlockRemove (p);
             continue;
@@ -664,43 +514,6 @@ void BlocksRemoveEmptyBlocks (void)
         ;
 
 # ifdef LT_DEBUG_CALIBRATE
-        if (bDebugOptionCalibrateDD_RemovingCriteria)
-        {
-            int i;
-            char cAnswer;
-
-            CalculateDustDistribution (p);
-
-            pDebugBlock = p;
-            rDebugRect.xLeft   = 0;
-            rDebugRect.xRight  = DD_MATRIX_WIDTH - 1;
-            rDebugRect.yTop    = 0;
-            rDebugRect.yBottom = DD_MATRIX_HEIGHT - 1;
-
-            LT_GraphicsDD_RemovingConditionsOutput2 ("Dust distribution");
-
-            cAnswer = LT_Getch ();
-
-            if (cAnswer == '\r')
-            {
-                printf ("Roots: %4d Letters: %4d NoDust: %4d Dust: %4d ",
-                        p -> nRoots,
-                        p -> nLetters,
-                        p -> nRoots - p -> nDust,
-                        p -> nDust);
-
-                printf ("Width %4d Height: %4d [ ", nBlockWidth, nBlockHeight);
-
-                for (i = 0; i < DD_MATRIX_SIZE; i++)
-                {
-                    printf ("%5.2f ", (double) DSD_Matrix [i] / DQD_Matrix [i]);
-                }
-
-                printf ("]\n");
-            }
-
-            continue;
-        }
 # endif
 
         if ((
@@ -738,50 +551,12 @@ void BlocksRemoveEmptyBlocks (void)
         {
 # ifdef LT_DEBUG
             //if (LT_DebugGraphicsLevel >= 3)
-			if(!LDPUMA_Skip(hRemoveEmptyBlocks))
-            {
-                pDebugBlock = p;
-
-                LT_GraphicsLinearRemovingConditionsOutput2
-                    ("Converted to dust by block parameter heuristic");
-
-                LT_Getch ();
-            }
 # endif
             BlockConvertToDust (p);
             continue;
         }
 
 # ifdef LT_DEBUG_CALIBRATE
-        if (bDebugOptionCalibrateLinearRemovingCriteria &&
-            p -> nRoots < 5)
-        {
-            char cAnswer;
-
-            pDebugBlock = p;
-            LT_GraphicsLinearRemovingConditionsOutput2 ("Remove");
-            cAnswer = LT_Getch ();
-
-            if (cAnswer == '\r')
-            {
-                printf ("Roots: %4d Letters: %4d NoDust: %4d Dust: %4d ",
-                        p -> nRoots,
-                        p -> nLetters,
-                        p -> nRoots - p -> nDust,
-                        p -> nDust);
-
-                printf ("Width %4d Height: %4d H/W: %5.2f\n",
-                        nBlockWidth,
-                        nBlockHeight,
-                        p -> Rect.xRight  - p -> Rect.xLeft + 1,
-                        p -> Rect.yBottom - p -> Rect.yTop  + 1,
-                        (double) (p -> Rect.yBottom - p -> Rect.yTop  + 1) /
-                                 (p -> Rect.xRight  - p -> Rect.xLeft + 1)
-                        );
-            }
-
-            continue;
-        }
 # endif
 
 /*
@@ -795,17 +570,8 @@ void BlocksRemoveEmptyBlocks (void)
 
 # ifdef LT_DEBUG
     //if (LT_DebugGraphicsLevel == 2 && bAtLeastOneOutput)
-	if (!LDPUMA_Skip(hRemoveEmptyBlocks) && bAtLeastOneOutput)
-        LT_Getch ();
 # endif
 
 # ifdef LT_DEBUG_CALIBRATE
-    if (bDebugOptionCalibratePictureRemovingCriteria ||
-        bDebugOptionCalibrateDD_RemovingCriteria     ||
-        bDebugOptionCalibrateLinearRemovingCriteria)
-    {
-        LT_GraphicsClose ();
-        ErrorInternal ("Calibrating complete");
-    }
 # endif
 }

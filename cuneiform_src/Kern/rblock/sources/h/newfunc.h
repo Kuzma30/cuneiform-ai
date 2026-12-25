@@ -76,7 +76,6 @@ Edef FNRBLOCK_ProgressStep 	fnProgressStep_rblock			VAL(NULL);
 Edef FNRBLOCK_ProgressFinish  fnProgressFinish_rblock		VAL(NULL);
 
 void InitDebug(void);
-void DoneDebug(void);
 
 Bool32 ReadRoots(CCOM_handle hCCOM, Bool32 BLOCKS);
 

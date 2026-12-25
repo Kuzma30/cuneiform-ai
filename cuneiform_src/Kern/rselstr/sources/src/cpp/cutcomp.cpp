@@ -60,7 +60,6 @@
 #include "ccom.h"
 #include "layout.h"
 #include "recdefs.h"
-#include "dpuma.h"
 #include "ctiimage.h"
 #include "exc.h"
 #include "cpagetyps.h"
@@ -70,11 +69,6 @@
 extern int inf_let_w;
 
 extern Handle MainWindowD;
-extern Handle CutCompPrintFILE;
-extern Handle hCutComp;
-extern Handle CutCompD;
-extern Handle CutStrD;
-extern Handle DifferenCutCompToHistory;
 extern FILE* f_cut_comp;
 extern FILE* f_old_cut_comp;
 extern FILE* f_temp_cut_comp;
@@ -85,8 +79,6 @@ extern int inf_let_h;
 extern int inf_dust_h;
 
 void CleanRaster(RecRaster* rast, Rect16* rect, int scale);
-void DrawRect(Handle wnd, uint32_t OperCode, uint32_t color, int top, int bottom,
-		int left, int right);
 Bool IfWhiteRow(RecRaster* rast, int row);
 int GetMediumH(CCOM_handle hCCOM);
 CCOM_handle GetStrCCOM(CPAGE_page hCPage, uchar* ImageName, Rect16 Rc, Bool neg,
@@ -95,35 +87,9 @@ CCOM_handle GetStrCCOM(CPAGE_page hCPage, uchar* ImageName, Rect16 Rc, Bool neg,
 
 
 
-void DrawRect(Handle wnd, uint32_t OperCode, uint32_t color, int top, int bottom,
-		int left, int right) {
-
-	Rect16 Rect;
-
-	Rect.bottom = bottom;
-	Rect.left = left;
-	Rect.right = right + 1;
-	Rect.top = top - 1;
-
-	LDPUMA_DrawRect(wnd, &(Rect), 0, color, -100, OperCode);
-
-}
 
 
 
 
 
 
-void DrawComps(CCOM_handle hCCOM) {
-	CCOM_handle hccom = hCCOM;
-	extern Handle hDrawComp;
-
-	CCOM_comp * comp;
-	for (comp = CCOM_GetFirst(hccom, NULL); comp; comp = CCOM_GetNext(comp,
-			NULL))
-		DrawRect(MainWindowD, 117, RGB(255,0,0), comp->upper, comp->upper
-				+ comp->h - 1, comp->left, comp->left + comp->w - 1);
-
-	LDPUMA_WaitUserInput(hDrawComp, MainWindowD);
-	LDPUMA_DeleteRects(MainWindowD, 117);
-}

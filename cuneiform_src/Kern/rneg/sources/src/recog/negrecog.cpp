@@ -63,10 +63,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //-------------------------------------
 #include "compat_defs.h"
 
-extern Bool dpPrintResConsole;
-extern Bool dpNegResD;
-extern Bool dpNegRecD;
-extern Bool dpRecOneLetter;
 
 #define TYPE_RNEG_TEMP_PHSTR CPAGE_GetInternalType("TYPE_RNEG_TEMP_PHSTR")
 
@@ -146,30 +142,6 @@ void NegRecog(CPAGE_page hCPage,NegList** proot,int& nRC,int skew)
        (now->neg).p_rec/=(double)((now->neg).nRc);
 	   (now->neg).p_str/=(double)((now->neg).nRc);
 	   (now->neg).p=((now->neg).p_rec+(now->neg).p_str)/2.;
-       if(dpPrintResConsole)
-	   {
-	    LDPUMA_ConsoleN("");
-	    LDPUMA_Console("Ќегатив с веро€тностью :");
-	    LDPUMA_ConsoleN("");
-	    LDPUMA_Console("по внутренней структуре ");
-	    NegPrintConsol((now->neg).p_str);
-	    LDPUMA_Console("по результатам распозновани€ ");
-	    NegPrintConsol((now->neg).p_rec);
-	    LDPUMA_Console("итого ");
-        NegPrintConsol((now->neg).p);
-        LDPUMA_ConsoleN("площадь=%d",(int)((now->neg).pRc[0].right-(now->neg).pRc[0].left+1)*(int)((now->neg).pRc[0].bottom-(now->neg).pRc[(now->neg).nRc-1].top+1));
-	   }
-	   if(dpNegResD )
-	   {
-        Rect16 Rect;
-        Rect.bottom=(now->neg).pRc[0].bottom;
-		Rect.left=(now->neg).pRc[0].left;
-		Rect.right=(now->neg).pRc[0].right+1;
-		Rect.top=(now->neg).pRc[(now->neg).nRc-1].top-1;
-		LDPUMA_DrawRect (MainWindowD, &(Rect),0,RGB(0,0,255), 1,code_resd );
-        LDPUMA_WaitUserInput (NegResD,MainWindowD);
-        LDPUMA_DeleteRects (MainWindowD,code_resd);
-	   }
 	  }
    }
    if(pcomp==NULL)
@@ -212,17 +184,6 @@ void NegRecog(CPAGE_page hCPage,NegList** proot,int& nRC,int skew)
 
   /*ѕрорисовка компонент в негативе*/
 
-   if(nN>0)
-   {
-    if(dpNegRecD)
-    {
-     for(j=0;j<nN;j++)
-      NegDrawRect(MainWindowD,code_recd,RGB(0,0,255),pN[j]);
-     LDPUMA_WaitUserInput (NegRecD,MainWindowD);
-     if(LDPUMA_Skip (NegRecDC) )
-      LDPUMA_DeleteRects (MainWindowD,code_recd);
-    }
-   }
 
    SortLetter(pN,nN,vertical);
 
@@ -262,159 +223,139 @@ void NegRecog(CPAGE_page hCPage,NegList** proot,int& nRC,int skew)
        prob1[j] = 0;
    }
 
-   Bool32 ShowNegByOne = !LDPUMA_Skip(hShowNegComps);
-   Handle comp_window = NULL;
 
    for(j=0;j<nN;j++)
    {
     if( NegGetRaster(hCPage,pN[j],&rec,vertical) )
     {
-     if(!dpRecOneLetter)
-	 {
-//         if (vertical) TurnOverNeg(&rec);
-         for(turn=0; turn<2; turn++)
-         {
+     //         if (vertical) TurnOverNeg(&rec);
+              for(turn=0; turn<2; turn++)
+              {
 
-//-----------------------------------------------------------
-            if (ShowNegByOne/* && vertical*/)
-            {
-               BITMAPINFOHEADER   lpBI;     // Pointer to DIB info structure
-               RGBQUAD            Palette1;
-               RGBQUAD            Palette2;
-	           uint32_t              bfSize, dwDIBSize;
-	           HANDLE             hDIB;
-	           uchar*              pDIB;
-	           uchar*              pTmpDIB;
-	           uchar*              pTmpBuffer;
-               uint16_t               Height, Width, ByteWidth;
-               CIMAGEBITMAPINFOHEADER image_info = {0};
+     //-----------------------------------------------------------
+                 if (FALSE/* && vertical*/)
+                 {
+                    BITMAPINFOHEADER   lpBI;     // Pointer to DIB info structure
+                    RGBQUAD            Palette1;
+                    RGBQUAD            Palette2;
+     	           uint32_t              bfSize, dwDIBSize;
+     	           HANDLE             hDIB;
+     	           uchar*              pDIB;
+     	           uchar*              pTmpDIB;
+     	           uchar*              pTmpBuffer;
+                    uint16_t               Height, Width, ByteWidth;
+                    CIMAGEBITMAPINFOHEADER image_info = {0};
 
-               Height    = (uint16_t)rec.lnPixHeight;
-               Width     = (uint16_t)rec.lnPixWidth;
+                    Height    = (uint16_t)rec.lnPixHeight;
+                    Width     = (uint16_t)rec.lnPixWidth;
 
-               ByteWidth = (Width+7)/8;
-               dwDIBSize = 64 * Height;
-               bfSize    = dwDIBSize + sizeof(BITMAPINFOHEADER) + 2*sizeof(RGBQUAD);
+                    ByteWidth = (Width+7)/8;
+                    dwDIBSize = 64 * Height;
+                    bfSize    = dwDIBSize + sizeof(BITMAPINFOHEADER) + 2*sizeof(RGBQUAD);
 
-               /////////////////  Bitmap  information header   //////////////////////////////////
-               lpBI.biSize           = sizeof(BITMAPINFOHEADER);
-               lpBI.biWidth          = 64;
-               lpBI.biHeight         = Height;
-               lpBI.biPlanes         = 0x1;
-               lpBI.biBitCount       = 0x1;
-               lpBI.biCompression    = 0;
-               lpBI.biSizeImage      = dwDIBSize;
-               CIMAGE_GetImageInfo((puchar)PUMA_IMAGE_USER, &image_info);
-               lpBI.biXPelsPerMeter  = image_info.biXPelsPerMeter;
-               lpBI.biYPelsPerMeter  = image_info.biYPelsPerMeter;
-               lpBI.biClrUsed        = 0;
-               lpBI.biClrImportant   = 0;
+                    /////////////////  Bitmap  information header   //////////////////////////////////
+                    lpBI.biSize           = sizeof(BITMAPINFOHEADER);
+                    lpBI.biWidth          = 64;
+                    lpBI.biHeight         = Height;
+                    lpBI.biPlanes         = 0x1;
+                    lpBI.biBitCount       = 0x1;
+                    lpBI.biCompression    = 0;
+                    lpBI.biSizeImage      = dwDIBSize;
+                    CIMAGE_GetImageInfo((puchar)PUMA_IMAGE_USER, &image_info);
+                    lpBI.biXPelsPerMeter  = image_info.biXPelsPerMeter;
+                    lpBI.biYPelsPerMeter  = image_info.biYPelsPerMeter;
+                    lpBI.biClrUsed        = 0;
+                    lpBI.biClrImportant   = 0;
 
-               ///////////////    Palette   ///////////////////////////////////////////////////////////
-               Palette1.rgbBlue      = 0xFF;
-               Palette1.rgbGreen     = 0xFF;
-               Palette1.rgbRed       = 0xFF;
-               Palette1.rgbReserved  = 0;
+                    ///////////////    Palette   ///////////////////////////////////////////////////////////
+                    Palette1.rgbBlue      = 0xFF;
+                    Palette1.rgbGreen     = 0xFF;
+                    Palette1.rgbRed       = 0xFF;
+                    Palette1.rgbReserved  = 0;
 
-               Palette2.rgbBlue      = 0;
-               Palette2.rgbGreen     = 0;
-               Palette2.rgbRed       = 0;
-               Palette2.rgbReserved  = 0;
+                    Palette2.rgbBlue      = 0;
+                    Palette2.rgbGreen     = 0;
+                    Palette2.rgbRed       = 0;
+                    Palette2.rgbReserved  = 0;
 
-               hDIB = calloc(1, bfSize);
- 	           if (hDIB != 0)
-               {
-                    pDIB = static_cast<uchar*> (hDIB);
-                    pTmpDIB = pDIB;
-
-                    /////////  filling Dib   ///////////////////////////////////////////////////////////
-
-                    memcpy(pTmpDIB, &lpBI, sizeof(BITMAPINFOHEADER));
-                    pTmpDIB += sizeof(BITMAPINFOHEADER);
-
-                    memcpy(pTmpDIB, &Palette1, sizeof(RGBQUAD));
-                    pTmpDIB += sizeof(RGBQUAD);
-
-                    memcpy(pTmpDIB, &Palette2, sizeof(RGBQUAD));
-                    pTmpDIB += sizeof(RGBQUAD);
-
-                    pTmpBuffer = rec.Raster;
-					uchar* pTempDib = pTmpDIB;
-
-                    for(int i=0; i<Height; i++ )
+                    hDIB = calloc(1, bfSize);
+      	           if (hDIB != 0)
                     {
-                        memcpy(pTmpDIB, pTmpBuffer, 8);
-                        pTmpDIB += 8;
-                        pTmpBuffer += 8;
+                         pDIB = static_cast<uchar*> (hDIB);
+                         pTmpDIB = pDIB;
+
+                         /////////  filling Dib   ///////////////////////////////////////////////////////////
+
+                         memcpy(pTmpDIB, &lpBI, sizeof(BITMAPINFOHEADER));
+                         pTmpDIB += sizeof(BITMAPINFOHEADER);
+
+                         memcpy(pTmpDIB, &Palette1, sizeof(RGBQUAD));
+                         pTmpDIB += sizeof(RGBQUAD);
+
+                         memcpy(pTmpDIB, &Palette2, sizeof(RGBQUAD));
+                         pTmpDIB += sizeof(RGBQUAD);
+
+                         pTmpBuffer = rec.Raster;
+     					uchar* pTempDib = pTmpDIB;
+
+                         for(int i=0; i<Height; i++ )
+                         {
+                             memcpy(pTmpDIB, pTmpBuffer, 8);
+                             pTmpDIB += 8;
+                             pTmpBuffer += 8;
+                         }
+
+     					TurnOverNeg(rec, pTempDib);
+
+                         const char *pText;
+                         pText = turn ? "Component up-down" : "Component down-up";
+     //                    LDPUMA_WaitUserInput(hShowNegComps, comp_window);
+                         free(hDIB);
                     }
+                 }
+     //----------------------------------------------------------------------
 
-					TurnOverNeg(rec, pTempDib);
+             	  if( !(RSTR_RecogOneLetter_all (&rec,Alf, &(vs[j]),(int32_t)(1)) ) )
+                     Prob[1]=0;
+     	          else
+                   {
+     		        if (!turn) Prob[1]=vs[j].Alt[0].Prob;
+                     prob1[turn] += NegRecControl((int)vs[j].Alt[0].Prob);
 
-                    const char *pText;
-                    pText = turn ? "Component up-down" : "Component down-up";
-                    comp_window = LDPUMA_CreateWindow(pText, pDIB);
-//                    LDPUMA_WaitUserInput(hShowNegComps, comp_window);
-                    free(hDIB);
-               }
-            }
-//----------------------------------------------------------------------
+                   }
+     //	  if( !(RSTR_RecogOneLetter_all (&rec,Alf, &(vs[j]),(int32_t)(2)) ) )
+     //            Prob[2]=0;
+     //	  else
+     //		  Prob[2]=vs[j].Alt[0].Prob;
+     	          if( !(RSTR_RecogOneLetter_all (&rec,Alf, &(vs[j]),(int32_t)(0)) ) )
+                     Prob[0]=0;
+     	          else
+                   {
+     		        if (!turn) Prob[0]=vs[j].Alt[0].Prob;
+                     prob0[turn] += NegRecControl((int)vs[j].Alt[0].Prob);
 
-        	  if( !(RSTR_RecogOneLetter_all (&rec,Alf, &(vs[j]),(int32_t)(1)) ) )
-                Prob[1]=0;
-	          else
-              {
-		        if (!turn) Prob[1]=vs[j].Alt[0].Prob;
-                prob1[turn] += NegRecControl((int)vs[j].Alt[0].Prob);
+                   }
 
-				if (ShowNegByOne)
-					LDPUMA_ConsoleN("handprint symbol: %c , probability = %d", (char)vs[j].Alt[0].Code, vs[j].Alt[0].Prob);
-              }
-//	  if( !(RSTR_RecogOneLetter_all (&rec,Alf, &(vs[j]),(int32_t)(2)) ) )
-//            Prob[2]=0;
-//	  else
-//		  Prob[2]=vs[j].Alt[0].Prob;
-	          if( !(RSTR_RecogOneLetter_all (&rec,Alf, &(vs[j]),(int32_t)(0)) ) )
-                Prob[0]=0;
-	          else
-              {
-		        if (!turn) Prob[0]=vs[j].Alt[0].Prob;
-                prob0[turn] += NegRecControl((int)vs[j].Alt[0].Prob);
 
-				if (ShowNegByOne)
-					LDPUMA_ConsoleN("print symbol: %c , probability = %d", (char)vs[j].Alt[0].Code, vs[j].Alt[0].Prob);
+                  if (!vertical) break;
+                  if (!turn) TurnRaster(&rec);
               }
 
-			 if (ShowNegByOne)
-				LDPUMA_WaitUserInput(hShowNegComps, comp_window);
 
-             if (!vertical) break;
-             if (!turn) TurnRaster(&rec);
-         }
+              vs[j].Alt[0].Prob=(uchar)( ((int)(Prob[0])+(int)(Prob[1])/*+(int)(Prob[2])*/)/2/*3*/);
 
 
-         vs[j].Alt[0].Prob=(uchar)( ((int)(Prob[0])+(int)(Prob[1])/*+(int)(Prob[2])*/)/2/*3*/);
+     	  /*else
+     	  {
+     		  vs[j].lnAltMax =uvs[j].lnAltMax;
+     		  vs[j].lnAltCnt=uvs[j].lnAltCnt;
+     		  for(int alt=0;alt<uvs[j].lnAltCnt;alt++)
+     		  {
+     			  vs[j].Alt[alt].Code=uvs[j].Alt[alt].Code[0];
+                   vs[j].Alt[alt].Prob=uvs[j].Alt[alt].Prob;
+     		  }
 
-
-	  /*else
-	  {
-		  vs[j].lnAltMax =uvs[j].lnAltMax;
-		  vs[j].lnAltCnt=uvs[j].lnAltCnt;
-		  for(int alt=0;alt<uvs[j].lnAltCnt;alt++)
-		  {
-			  vs[j].Alt[alt].Code=uvs[j].Alt[alt].Code[0];
-              vs[j].Alt[alt].Prob=uvs[j].Alt[alt].Prob;
-		  }
-
-	  }*/
-
-	 }
-     else
-	 {
-
-	  if( !(RSTR_RecogOneLetter (&rec, (uchar)(Language), &(vs[j])) ) )
-       vs[j].Alt[0].Prob=0;
-
-	 }
+     	  }*/
     }
     else
        vs[j].Alt[0].Prob=0;
@@ -534,66 +475,21 @@ void NegRecog(CPAGE_page hCPage,NegList** proot,int& nRC,int skew)
   (now->neg).Flags = 0;
   if (vertical)
   {
-	if(dpPrintResConsole)
-    {
-      LDPUMA_Console("\n down-up print:");
-      NegPrintConsol((double)prob0[0]/nN);
-      LDPUMA_Console("down-up handprint:");
-      NegPrintConsol((double)prob1[0]/nN);
-      LDPUMA_Console("up-down print:");
-      NegPrintConsol((double)prob0[1]/nN);
-      LDPUMA_Console("up-down handprint:");
-      NegPrintConsol((double)prob1[1]/nN);
-    }
       double down_up = (prob0[0]+prob1[0])/2;
       double up_down = (prob0[1]+prob1[1])/2;
       (now->neg).Flags |= FlVert;
       if (down_up > up_down) (now->neg).Flags |= FlDown2Up;
   }
 
-  if(i==(now->neg).nRc-1)
-   {
-	if(dpPrintResConsole)
-	  NegPrintConsol(pRc[0].left,pRc[(now->neg).nRc-1].top,pRc[0].right,pRc[0].bottom);
-   }
 
-   if(dpPrintResConsole)
-    NegPrintConsol(result,len_result);
 
    if(i==0)
    {
 	(now->neg).p_rec/=(double)((now->neg).nRc);
 	(now->neg).p_str/=(double)((now->neg).nRc);
 	(now->neg).p=((now->neg).p_rec+(now->neg).p_str)/2.;
-    if(dpPrintResConsole)
-	{
-	  LDPUMA_ConsoleN("");
-	  LDPUMA_Console("Ќегатив с веро€тностью :");
-	  LDPUMA_ConsoleN("");
-	  LDPUMA_Console("по внутренней структуре ");
-	  NegPrintConsol((now->neg).p_str);
-	  LDPUMA_Console("по результатам распозновани€ ");
-	  NegPrintConsol((now->neg).p_rec);
-	  LDPUMA_Console("итого ");
-      NegPrintConsol((now->neg).p);
-      LDPUMA_ConsoleN("площадь=%d",(int)((now->neg).pRc[0].right-(now->neg).pRc[0].left+1)*(int)((now->neg).pRc[0].bottom-(now->neg).pRc[(now->neg).nRc-1].top+1));
-	}
    }
 
-   if(i==0)
-   {
-    if(dpNegResD)
-    {
-        Rect16 Rect;
-        Rect.bottom=(now->neg).pRc[0].bottom;
-		Rect.left=(now->neg).pRc[0].left;
-		Rect.right=(now->neg).pRc[0].right+1;
-		Rect.top=(now->neg).pRc[(now->neg).nRc-1].top-1;
-		LDPUMA_DrawRect (MainWindowD, &(Rect),0,RGB(0,0,255), 1,code_resd );
-        LDPUMA_WaitUserInput (NegResD,MainWindowD);
-        LDPUMA_DeleteRects (MainWindowD,code_resd);
-    }
-   }
 
    DelNegMas(vs);
    DelNegMas(uvs);
@@ -747,47 +643,9 @@ void ToHoriz(Rect16* pRc,int nRc)
 
 
 
-void NegPrintConsol(uchar* result,int len)
-{
-  int k;
-
-  for(k=0;k<len;k++)
-  {
-    if(result[k]!=0)
-		LDPUMA_Console("%c",result[k]);
-	else
-        LDPUMA_Console("?");
-  }
 
 
-}
 
-void NegPrintConsol(int left,int top,int right,int bottom)
-{
-
-  LDPUMA_ConsoleN("");
-  LDPUMA_Console(" (%d,",left);
-  LDPUMA_Console("%d)",top);
-  LDPUMA_Console(" (%d,",right);
-  LDPUMA_Console("%d): ",bottom);
-
-}
-
-
-void NegPrintConsol(double p)
-{
- int i;
-
-  if((int)(p)==1)
-  {
-	  LDPUMA_ConsoleN("100%%");
-	  return;
-  }
-      i=(int)(p*100.);
-	  if((int)(p*1000.)-10*i>4)
-	    i++;
-  LDPUMA_ConsoleN("%d%%",i);
-}
 
 
 
@@ -1303,56 +1161,8 @@ void SortLetter(Rect16 *pRc,int n,Bool vert)
  }
 }
 
-void NegDrawRect(Handle wnd,uint32_t OperCode,uint32_t color,Rect16 Rc)
-{
-
-	Rect16 Rect;
-
-		Rect.bottom=Rc.bottom;
-		Rect.left=Rc.left;
-		Rect.right=Rc.right+1;
-		Rect.top=Rc.top-1;
-		LDPUMA_DrawRect (wnd, &(Rect),0, color, 1,OperCode );
 
 
-}
-
-void NegPrintInFile(FILE* f,NegList* root,int nRC)
-{
- int dob;
- int k;
- char* name=LDPUMA_GetFileName (NULL);
- fprintf(f,"%s\n",name);
- while(root)
- {
-  fprintf(f,"(%d,%d),(%d,%d): ",(root->neg).pRc[0].left,(root->neg).pRc[(root->neg).nRc-1].top,(root->neg).pRc[0].right,(root->neg).pRc[0].bottom);
-  dob=20-NegCountNumbers((root->neg).pRc[0].left)-NegCountNumbers((root->neg).pRc[0].right);
-  dob-=NegCountNumbers((root->neg).pRc[0].bottom)+NegCountNumbers((root->neg).pRc[(root->neg).nRc-1].top);
-  for(k=0;k<dob;k++)
-	  fprintf(f," ");
-  if((root->neg).pRc[0].bottom-(root->neg).pRc[(root->neg).nRc-1].top>(root->neg).pRc[0].right-(root->neg).pRc[0].left)
-	  fprintf(f,"vertical ");
-  else
-	  fprintf(f,"horizont ");
-   k=(int)((root->neg).p*100.);
-	  if((int)((root->neg).p*1000.)-10*k>4)
-	    k++;
-  fprintf(f,"%d%%\n",k);
-  root=root->next;
-
- }
-
-}
-
-int NegCountNumbers(int num)
-{
-	int count=0;
-	if(num==0)
-		return 1;
-	for(num;num>0;num=num/10)
-		count++;
-	return count;
-}
 
 void NegSetAlf(char* buf)
 {

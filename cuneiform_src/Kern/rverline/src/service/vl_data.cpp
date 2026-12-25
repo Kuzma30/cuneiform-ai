@@ -83,7 +83,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 void MyErrorNoMem (const char* str);
 void   SetReturnCode_rverline (uint16_t rc);
 /*------------own functions---------------------------------------------------*/
-Bool MyInit_CPage ();
 Bool MyGetComp (CCOM_handle hCCOM, Rect16 *pRc, int *nRC, int MyMaxC, int Filter);
 void Error_CPage (const char *str);
 Bool MyFormZhertvy (CCOM_handle hCCOM, void **vvZher, int *iZher, int nZher, int Filter);
@@ -91,10 +90,6 @@ Bool MySetZher (void **vvZher, int nZher, CPAGE_page hCPage);
 Bool MyGetZher (void **vvZher, int *nZher, int MaxZher, CPAGE_page hCPage);
 Bool MyGetRaster (CPAGE_page hCPage, VL_I_TASK *pTask, uchar **ppData);
 /*----------------------------------------------------------------------------*/
-Bool MyInit_CPage ()
-{
-	return TRUE;
-}
 /*----------------------------------------------------------------------------*/
 /*----------------------------------------------------------------------------*/
 Bool MyGetLines (LinesTotalInfo *pLti, int MaxNumLin,CLINE_container hCLINE,char *pStr)
@@ -238,7 +233,6 @@ void Error_CPage (const char *str)
 	err8 = (uchar)ER_DETAIL_FUNC_CPAGE;
 	Code |= (uint16_t)err8;
 	SetReturnCode_rverline (Code);
-	AM_Console ("RVERLINE : Ошибка чужой библиотеки - [CPAGE]%s", str);
 }
 /*----------------------------------------------------------------------------*/
 Bool CompIsGood (CCOM_comp * pcomp, int Filter)

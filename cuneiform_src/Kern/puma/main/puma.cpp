@@ -101,8 +101,7 @@ Bool32 BinariseImage()
     if(!ProgressStep(2,GetResourceString(IDS_PRG_OPEN),100))
         rc = FALSE;
 
-    LDPUMA_Console("The image depth is %d at this point.\n", (int)info.biBitCount);
-    if(rc && LDPUMA_Skip(hDebugCancelBinarize) && info.biBitCount>1)
+    if(rc && info.biBitCount>1)
     {
         PRGTIME prev = StorePRGTIME(10, 100);
         if(!RIMAGE_Binarise((puchar )PUMA_IMAGE_USER,(puchar)PUMA_IMAGE_BINARIZE,4,0))//RIMAGE_BINARISE_KRONROD
@@ -119,7 +118,6 @@ Bool32 BinariseImage()
             }
             else
             {
-                LDPUMA_CreateWindow(PUMA_IMAGE_BINARIZE,gpRecogDIB);
                 PAGEINFO info={0};
                 GetPageInfo(hCPAGE,&info);
                 info.Images|=IMAGE_BINARIZE;
@@ -165,59 +163,10 @@ static Bool32 PreOpenInitialize(const char * lpFileName)
         _CrtSetBreakAlloc(nDebugAllocMemory);
 #endif// Piter
     // Удалим предыдущие окна отладки.
-    Handle hRemWnd= LDPUMA_GetWindowHandle(NAME_IMAGE_DELLINE);
-    if(hRemWnd)
-        LDPUMA_DestroyWindow(hRemWnd);
-    hRemWnd= LDPUMA_GetWindowHandle(NAME_IMAGE_BINARIZE);
-    if(hRemWnd)
-        LDPUMA_DestroyWindow(hRemWnd);
-    hRemWnd= LDPUMA_GetWindowHandle(NAME_IMAGE_INPUT);
-    if(hRemWnd)
-        LDPUMA_DestroyWindow(hRemWnd);
-    hRemWnd= LDPUMA_GetWindowHandle(PUMA_IMAGE_TURN);
-    if(hRemWnd)
-        LDPUMA_DestroyWindow(hRemWnd);
-    hRemWnd= LDPUMA_GetWindowHandle(NAME_IMAGE_ORTOMOVE);
-    if(hRemWnd)
-        LDPUMA_DestroyWindow(hRemWnd);
 
     PUMA_XClose();
     ResetPRGTIME();
-    if(LDPUMA_Skip(hDebugRoot))
-    {
-        if(s_ConsoleLine)
-            LDPUMA_ConsoleClear(s_ConsoleLine);
-        s_ConsoleLine = LDPUMA_ConsoleGetCurLine();
-    }
-    else
-    {
-#ifdef _DEBUG
-        // Память не должна накапливаться. К этой точке вся память
-        // должна быть почищена!!
-        /*
-                _CrtMemState dbgMemState,dbgMemDiff;
-                static _CrtMemState dbgPrevMemState = {0};
-                static bInitMemState = TRUE;
-
-                _CrtMemCheckpoint( &dbgMemState );
-                if ( !bInitMemState && _CrtMemDifference( &dbgMemDiff, &dbgPrevMemState, &dbgMemState ) )
-                {
-
-                        _CrtMemDumpAllObjectsSince(&dbgMemDiff);
-                }
-                dbgPrevMemState = dbgMemState;
-                bInitMemState = FALSE;
-                */
-        //		_CrtDumpMemoryLeaks();
-        //_CrtMemDumpAllObjectsSince(&g_dbgMemState);
-        _CrtMemDumpAllObjectsSince(NULL);
-        //LDPUMA_Console("Press any key...\n");
-        //LDPUMA_WaitUserInput(NULL,NULL);
-        _CrtMemCheckpoint( &g_dbgMemState );
-
-        _CrtDbgReport(_CRT_WARN, NULL, 0, NULL, "OPEN FILE <%s>\n",lpFileName);
-#endif
-    }
+    s_ConsoleLine = -1;
     SetUpdate(FLG_UPDATE,FLG_UPDATE_NO);
     SetReturnCode_puma(IDS_ERR_NO);
     return rc;
@@ -227,8 +176,6 @@ static Bool32  PostOpenInitialize(const char * lpFileName)
 {
     Bool32 rc = TRUE;
     CIMAGEBITMAPINFOHEADER info;
-    if(lpFileName)
-        LDPUMA_SetFileName(NULL, lpFileName);
     if(!CIMAGE_GetImageInfo((puchar)PUMA_IMAGE_USER,&info))
     {
         SetReturnCode_puma(CIMAGE_GetReturnCode());
@@ -492,49 +439,45 @@ PUMA_FUNC(Bool32) PUMA_Save(CED_page hEdPage, const char * lpOutFileName, int32_
 
     if(InitPRGTIME())
         ProgressStart();
-    if(LDPUMA_Skip(hDebugCancelFormatted))
-    {
-        switch(lnFormat)
-        {
-#ifdef _DEBUG
-                case PUMA_DEBUG_TOTEXT:
-            rc = SaveToText((char*)lpOutFileName,lnCode);
-            break;
-#endif
-                case PUMA_TORTF:
-            /*
-                        SetOptionsToFRMT();
-                        rc = RFRMT_SaveRtf((char*)lpOutFileName,lnCode);
-                        if(!rc)
-                                SetReturnCode_puma(RFRMT_GetReturnCode());
-                                */
-            if(bAppend)
-                rc = CED_MergeFormattedRtf((char*)lpOutFileName, ghEdPage);
-            else
-                rc = CED_WriteFormattedRtf((char*)lpOutFileName, ghEdPage);
+            switch(lnFormat)
+            {
+    #ifdef _DEBUG
+                    case PUMA_DEBUG_TOTEXT:
+                rc = SaveToText((char*)lpOutFileName,lnCode);
+                break;
+    #endif
+                    case PUMA_TORTF:
+                /*
+                            SetOptionsToFRMT();
+                            rc = RFRMT_SaveRtf((char*)lpOutFileName,lnCode);
+                            if(!rc)
+                                    SetReturnCode_puma(RFRMT_GetReturnCode());
+                                    */
+                if(bAppend)
+                    rc = CED_MergeFormattedRtf((char*)lpOutFileName, ghEdPage);
+                else
+                    rc = CED_WriteFormattedRtf((char*)lpOutFileName, ghEdPage);
 
-            if(!rc)
-                SetReturnCode_puma(CED_GetReturnCode());
-            break;
-                case PUMA_TOEDNATIVE:
-            rc = CED_WriteFormattedEd((char*)lpOutFileName, ghEdPage);
-            if(!rc)
-                SetReturnCode_puma(CED_GetReturnCode());
-            break;
-                case PUMA_TOTEXT:
-                case PUMA_TOSMARTTEXT:
-                case PUMA_TOTABLETXT:
-                case PUMA_TOTABLEDBF:
-                case PUMA_TOHTML:
-                case PUMA_TOHOCR:
-            rc = ConverROUT((char *)lpOutFileName, lnFormat, lnCode, bAppend);
-            break;
-                default:
-            SetReturnCode_puma(IDS_ERR_NOTIMPLEMENT);
-            rc = FALSE;
-        }
-    }
-    LDPUMA_Skip(hDebugCancelFictive);
+                if(!rc)
+                    SetReturnCode_puma(CED_GetReturnCode());
+                break;
+                    case PUMA_TOEDNATIVE:
+                rc = CED_WriteFormattedEd((char*)lpOutFileName, ghEdPage);
+                if(!rc)
+                    SetReturnCode_puma(CED_GetReturnCode());
+                break;
+                    case PUMA_TOTEXT:
+                    case PUMA_TOSMARTTEXT:
+                    case PUMA_TOTABLETXT:
+                    case PUMA_TOTABLEDBF:
+                    case PUMA_TOHTML:
+                    case PUMA_TOHOCR:
+                rc = ConverROUT((char *)lpOutFileName, lnFormat, lnCode, bAppend);
+                break;
+                    default:
+                SetReturnCode_puma(IDS_ERR_NOTIMPLEMENT);
+                rc = FALSE;
+            }
     if(DonePRGTIME())
         ProgressFinish();
 
@@ -560,22 +503,18 @@ PUMA_FUNC(uint32_t) PUMA_SaveToMemory(CED_page hEdPage, int32_t lnFormat, int32_
 
     if(InitPRGTIME())
         ProgressStart();
-    if(LDPUMA_Skip(hDebugCancelFormatted))
+    switch(lnFormat)
     {
-        switch(lnFormat)
-        {
-                case PUMA_TOTEXT:
-                case PUMA_TOSMARTTEXT:
-                case PUMA_TOTABLETXT:
-                case PUMA_TOTABLEDBF:
-                case PUMA_TOHTML:
-            rc = ConverROUTtoMemory(hEdPage, lnFormat, lnCode, (Byte*)lpMem, size);
-            break;
-                default:
-            SetReturnCode_puma(IDS_ERR_NOTIMPLEMENT);
-        }
+            case PUMA_TOTEXT:
+            case PUMA_TOSMARTTEXT:
+            case PUMA_TOTABLETXT:
+            case PUMA_TOTABLEDBF:
+            case PUMA_TOHTML:
+        rc = ConverROUTtoMemory(hEdPage, lnFormat, lnCode, (Byte*)lpMem, size);
+        break;
+            default:
+        SetReturnCode_puma(IDS_ERR_NOTIMPLEMENT);
     }
-    LDPUMA_Skip(hDebugCancelFictive);
     if(DonePRGTIME())
         ProgressFinish();
 
