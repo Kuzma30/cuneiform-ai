@@ -86,7 +86,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # define LT_DEBUG
 # define noLT_DEBUG_CALIBRATE
 # define SE_DEBUG
-# define noMA_DEBUG
 # define noLT_DUMP
 # endif
 

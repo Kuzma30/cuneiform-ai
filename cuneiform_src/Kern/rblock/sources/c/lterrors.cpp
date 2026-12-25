@@ -95,9 +95,6 @@ void FreeAllData (void)
     SE_FreeAllData ();
     LT_FreeAllData ();
 
-# ifdef MA_DEBUG
-    AllocationsAccountingClose ();
-# endif
 }
 
 void ErrorNoEnoughMemory (const char *message)

@@ -158,9 +158,6 @@ void PageStrings1 (void)
 {
 uint32_t i;
 
-# ifdef MA_DEBUG
-    AllocationsAccountingOpen ();
-# endif
 
     if (nRoots == 0)
 //        ErrorInternal ((uchar*)"Page is empty");
@@ -221,9 +218,6 @@ void PageStrings2 (void)
         tTimeTotal = clock () - tTimeTotal;
 # endif
 
-# ifdef MA_DEBUG
-    AllocationsAccountingClose ();
-# endif
 }
 
 void LayoutPart1 (void)
@@ -269,22 +263,6 @@ void LayoutPart1 (void)
     }
 # endif
 
-# ifdef MA_DEBUG
-    switch (layout)
-    {
-        case 0:  MA_DebugLevel = 0;  break;
-        case 1:  MA_DebugLevel = 0;  break;
-        case 2:  MA_DebugLevel = 0;  break;
-        case 3:  MA_DebugLevel = 0;  break;
-        case 4:  MA_DebugLevel = 0;  break;
-        case 5:  MA_DebugLevel = 0;  break;
-        case 6:  MA_DebugLevel = 0;  break;
-        case 7:  MA_DebugLevel = 0;  break;
-        case 8:  MA_DebugLevel = 0;  break;
-        case 9:  MA_DebugLevel = 1;  break;
-        case 10: MA_DebugLevel = 2;  break;
-    }
-# endif
 
     bOptionForceOneColumn      = ((run_options & FORCE_ONE_COLUMN) != 0);
     bOptionBusinessCardsLayout = ((run_options & BCRLOUT) != 0);

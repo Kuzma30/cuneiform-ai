@@ -37,7 +37,6 @@ sources/c/ltseps.cpp
 sources/c/ltsmart.cpp
 sources/c/lttrees.cpp
 sources/c/ltwstrip.cpp
-sources/c/madebug.cpp
 sources/c/msgerr.cpp
 sources/c/scalar.cpp
 sources/c/seblocks.cpp
