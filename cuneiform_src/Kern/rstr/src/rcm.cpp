@@ -478,24 +478,24 @@ Bool32 trees_load_fict(void) {
 
 // call trees_load_fict() restored standart alphabet
 
-RSTR_FUNC(Bool32) RSTR_IsLanguage(uchar language)
+RSTR_FUNC(Bool32) RSTR_IsLanguage(uchar lang)
 {
-	if(language<PUMA_LANG_ENGLISH || language>=PUMA_LANG_TOTAL )
+	if(lang<PUMA_LANG_ENGLISH || lang>=PUMA_LANG_TOTAL )
 	return FALSE;
 	chdir((const char*)(lnOcrPath));
-	if(data_file_exists(tabevn1[language])==-1 )
+	if(data_file_exists(tabevn1[lang])==-1 )
 	return FALSE;
-	if(data_file_exists(tabevn2[language])==-1 )
+	if(data_file_exists(tabevn2[lang])==-1 )
 	return FALSE;
-	if(data_file_exists(tab3x5[language])==-1 )
+	if(data_file_exists(tab3x5[lang])==-1 )
 	return FALSE;
-	if(language==PUMA_LANG_RUSSIAN || language==PUMA_LANG_RUSENG )
+	if(lang==PUMA_LANG_RUSSIAN || lang==PUMA_LANG_RUSENG )
 	{
 		if( 0 )
 		return FALSE;
 	}
 #ifdef     _USE_SPELLING_
-	if( language==PUMA_LANG_RUSENG )
+	if( lang==PUMA_LANG_RUSENG )
 	{
 		if( RLING_IsDictonaryAvailable( PUMA_LANG_RUSSIAN , (pchar)lnOcrLingPath)<1 ||
 				RLING_IsDictonaryAvailable( PUMA_LANG_ENGLISH , (pchar)lnOcrLingPath)<1)
@@ -503,7 +503,7 @@ RSTR_FUNC(Bool32) RSTR_IsLanguage(uchar language)
 	}
 	else //if( language!=LANG_DIG )
 	{
-		if( RLING_IsDictonaryAvailable( language , (pchar)lnOcrLingPath)<1 )
+		if( RLING_IsDictonaryAvailable( lang , (pchar)lnOcrLingPath)<1 )
 		return FALSE;
 	}
 #endif
@@ -1517,14 +1517,14 @@ Bool32 Reload_lang_vocs(uchar lang) {
 	return TRUE;
 }
 
-Bool32 Reload_lang_vocs_aux(uchar language) {
+Bool32 Reload_lang_vocs_aux(uchar lang) {
 #ifdef     _USE_SPELLING_
 	//if( language==LANG_DIG )
 	//    return TRUE;
 	RLING_UnloadSecDictonary();
-	if( language == PUMA_LANG_RUSSIAN || language == PUMA_LANG_ENGLISH )
+	if( lang == PUMA_LANG_RUSSIAN || lang == PUMA_LANG_ENGLISH )
 	{
-		if ( !RLING_LoadSecDictonary( language , (pchar)lnOcrLingPath) )
+		if ( !RLING_LoadSecDictonary( lang , (pchar)lnOcrLingPath) )
 		{
 			wLowRC = RSTR_ERR_NOINITRSTR;
 			local_ret_error_code=RLING_GetReturnCode();

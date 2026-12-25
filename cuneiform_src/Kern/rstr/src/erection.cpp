@@ -1493,14 +1493,14 @@ Bool       erect_solid_stick(cell *c)
 return FALSE;
 }
 
-int16_t erection_cond_language(uchar language)
+int16_t erection_cond_language(uchar lang)
 {
-return !(language==PUMA_LANG_RUSSIAN && !langSer && !langUkr);
+return !(lang==PUMA_LANG_RUSSIAN && !langSer && !langUkr);
 }
 
 
-int16_t erection_cyr_language(uchar language)
+int16_t erection_cyr_language(uchar lang)
 {
-return (language==PUMA_LANG_RUSSIAN);
+return (lang==PUMA_LANG_RUSSIAN);
 }
 

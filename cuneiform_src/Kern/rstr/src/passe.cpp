@@ -113,16 +113,16 @@ extern int16_t line_number;         // number of line in ed_file
 #define MAX_LEN_WORD  48
 #define GOOD_PROB     200
 
-Bool short_spell(uchar *wrd,uchar language, uchar nextlet )
+Bool short_spell(uchar *wrd,uchar lang, uchar nextlet )
 {
 Bool    short_word_solid;
-switch( language )
+switch( lang )
     {
     case    PUMA_LANG_RUSSIAN:
-        short_word_solid=russian_word_all(wrd,language,nextlet);
+        short_word_solid=russian_word_all(wrd,lang,nextlet);
         break;
     case    PUMA_LANG_ENGLISH:
-        short_word_solid=english_word_all(wrd,language);
+        short_word_solid=english_word_all(wrd,lang);
         break;
     default:
         short_word_solid=FALSE;
@@ -131,10 +131,10 @@ switch( language )
 return short_word_solid;
 }
 
-Bool short_spell_re(uchar *wrd,uchar language )
+Bool short_spell_re(uchar *wrd,uchar lang )
 {
 Bool    short_word_solid;
-switch( language )
+switch( lang )
     {
     case    PUMA_LANG_RUSSIAN:
         short_word_solid=russian_word(wrd);
@@ -920,12 +920,12 @@ for(i=0;russian_voc[i][0]!='\0';i++)
 return FALSE;
 }
 
-Bool russian_word_all(uchar *wrd,uchar language,uchar nextlet)
+Bool russian_word_all(uchar *wrd,uchar lang,uchar nextlet)
 {
 int16_t i,ii,iv;
 uchar ww[MAX_LEN_WORD],*w=&ww[0],c;
 
-if( language!=PUMA_LANG_RUSSIAN )
+if( lang!=PUMA_LANG_RUSSIAN )
     return FALSE;
 *w=0;
 for(ii=i=0;i<MAX_LEN_WORD-1&&wrd[i]!='\0';i++)
@@ -983,11 +983,11 @@ for(i=0;english_voc[i][0]!='\0';i++)
 return FALSE;
 }
 
-Bool english_word_all(uchar *wrd,uchar language)
+Bool english_word_all(uchar *wrd,uchar lang)
 {
 int16_t i,ii,iv;
 uchar w[MAX_LEN_WORD];
-if( language!=PUMA_LANG_ENGLISH )
+if( lang!=PUMA_LANG_ENGLISH )
     return FALSE;
 for(ii=i=0;wrd[i]!='\0'&&i<MAX_LEN_WORD-1;i++)
   if( !memchr(punct_letters,wrd[i],sizeof(punct_letters)) )
