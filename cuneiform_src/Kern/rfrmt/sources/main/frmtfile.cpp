@@ -231,12 +231,7 @@ CFPage::CFPage()
 
 CFPage::~CFPage()
 {
- CFragment* cFrag;
-
- for(int i=0; i<Count.Frags;i++){
-	 cFrag = (CFragment*)m_arFrags[i];
-	 delete cFrag;
- }
+	// the children are deleted by their OwnedPtrVector members
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -369,13 +364,7 @@ CFragment::CFragment()
 
 CFragment::~CFragment()
 {
- CFString* cString;
-
- for( int i=0; i<m_wStringsCount; i++ )
- {
-	 cString = (CFString*)m_arStrings[i];
-	 delete cString;
- }
+	// the children are deleted by their OwnedPtrVector members
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -469,13 +458,7 @@ CFString::CFString()
 
 CFString::~CFString()
 {
- CWord* cWord;
-
- for( int i=0; i<m_wWordsCount; i++ )
- {
-	 cWord = (CWord*)m_arWords[i];
-	 delete cWord;
- }
+	// the children are deleted by their OwnedPtrVector members
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -586,13 +569,7 @@ CWord::CWord()
 
 CWord::~CWord()
 {
-CChar* cChar;
-
- for( int i=0; i<m_wCharsCount; i++ )
- {
-	 cChar = (CChar*)m_arChars[i];
-	 delete cChar;
- }
+	// the children are deleted by their OwnedPtrVector members
 }
 
 /////////////////////////////////////////////////////////////////////////////

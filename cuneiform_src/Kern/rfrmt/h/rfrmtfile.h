@@ -64,6 +64,7 @@
 
 #ifndef __frmtfile_h__
 #define __frmtfile_h__
+#include "owned_ptr_vector.h"
 #include <stdio.h>
 #include "cstrdefs.h"
 
@@ -120,7 +121,7 @@ public:
 	std::vector<uint32_t> FragmentsArray;
 	PageElementCount Count;
 	uint16_t m_wDpi;
-	std::vector<CFragment*>/*CObArray*/m_arFrags;
+	OwnedPtrVector<CFragment>m_arFrags;
 	int m_nIndex;
 	int m_nCurFragNumber;
 	int m_nPrevFragNumber;
@@ -141,8 +142,7 @@ public:
 	Bool Write();
 
 	uint16_t m_wStringsCount;
-	/*CObArray*/
-	std::vector<CFString*> m_arStrings;
+	OwnedPtrVector<CFString> m_arStrings;
 	uint16_t m_wIndex;
 	RECT m_rectFrag;
 	uint16_t m_wType;
@@ -166,8 +166,7 @@ public:
 	Bool Write();
 
 	uint16_t m_wWordsCount;
-	/*CObArray*/
-	std::vector<CWord*> m_arWords;
+	OwnedPtrVector<CWord> m_arWords;
 	uint16_t m_wIndex;
 	CFragment* m_Frag;
 	RECT m_rectString;
@@ -191,8 +190,7 @@ public:
 			Bool* FlagCapDrop);
 	Bool Write();
 
-	/*CObArray*/
-	std::vector<CChar*> m_arChars;
+	OwnedPtrVector<CChar> m_arChars;
 	uint16_t m_wCharsCount;
 	uint16_t m_wIndex;
 	CFString* m_String;

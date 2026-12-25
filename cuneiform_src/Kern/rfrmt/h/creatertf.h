@@ -65,6 +65,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef __CreateRtf_h__
 #define __CreateRtf_h__
 
+#include "owned_ptr_vector.h"
 #include "rtfedwrite.h"
 #include "recdefs.h"
 #include "compat_defs.h"
@@ -206,8 +207,8 @@ public:
   void                 SetPaperSize(int32_t LeftPos,int32_t RightPos,int32_t TopPos,int32_t BottomPos,int32_t* PaperW,int32_t* PaperH,
 																												        int32_t* MargL,int32_t* MargR,int32_t* MargT,int32_t* MargB);
 
-  /*CObArray*/std::vector<CRtfFragment*>	            m_arFragments;
-  /*CObArray*/std::vector<CRtfSector*>	            m_arSectors;
+  OwnedPtrVector<CRtfFragment>	            m_arFragments;
+  OwnedPtrVector<CRtfSector>	            m_arSectors;
   /*CArray <KEGL,KEGL>*/std::vector<KEGL>   arKegls;
 
 		RtfPageElementCount  Count;
@@ -293,7 +294,7 @@ public:
 
   void                 PrintTheResult(const char*);
 
-  /*CObArray*/std::vector<CRtfString*>	           m_arStrings;
+  OwnedPtrVector<CRtfString>	           m_arStrings;
 
   uint16_t     	           m_wStringsCount;
   uint16_t	               m_wIndex;
@@ -383,7 +384,7 @@ public:
   void                 ToPlacePicturesAndTables(CRtfFragment* Frament);
   void                 FillingSectorInfo(void);
 
-  /*CObArray*/std::vector<CRtfHorizontalColumn*>	            m_arHorizontalColumns;
+  OwnedPtrVector<CRtfHorizontalColumn>	            m_arHorizontalColumns;
 		vectorWord/*CWordArray*/           m_arHTerminalColumnsIndex;
 		vectorWord/*CWordArray*/           m_arRightBoundTerminalColumns;
 		vectorWord/*CWordArray*/           m_arWidthTerminalColumns;
@@ -435,9 +436,9 @@ public:
   Bool                 GetOverLayedFlag(int CurFragmentNumber);
   void                 SetFlagObjectInColumnForPageFragment( CRtfFragment* CurFragment );
 
-  /*CObArray*/std::vector<CRtfVerticalColumn*>	            m_arVerticalColumns;
-  /*CObArray*/std::vector<vectorWord*>	            m_arVTerminalColumnsGroup;
-  /*CObArray*/std::vector<vectorWord*>	            m_arVTerminalColumnsIndex;
+  OwnedPtrVector<CRtfVerticalColumn>	            m_arVerticalColumns;
+  OwnedPtrVector<vectorWord>	            m_arVTerminalColumnsGroup;
+  OwnedPtrVector<vectorWord>	            m_arVTerminalColumnsIndex;
   /*CWordArray*/vectorWord           m_arSpacePlace;
 		/*CByteArray*/std::vector<uchar>           m_arOrderingNumber;
 
@@ -459,7 +460,7 @@ public:
   Bool	                Write( Bool OutPutType ,RtfSectorInfo* SectorInfo);
   void                 SetSpaceRect(CRtfFragment* CurrentFragment, RtfSectorInfo* SectorInfo);
 
-  /*CObArray*/std::vector<CRtfFragment*>	            m_arFragments;
+  OwnedPtrVector<CRtfFragment>	            m_arFragments;
 	 CRtfPage             *m_PagePtr;
 
   uint16_t     	           m_wFragmentsCount;
@@ -487,7 +488,7 @@ public:
   int16_t                GetStringSizeInTwips   (void);
   uint16_t                 GetRealStringSize      (void);
 
-  /*CObArray*/std::vector<CRtfWord*>             m_arWords;
+  OwnedPtrVector<CRtfWord>             m_arWords;
 
   uint16_t  	           m_wWordsCount;
   uint16_t	               m_wIndex;
@@ -531,7 +532,7 @@ public:
   Bool	                Write();
   void                 get_coordinates_and_probability(void);
 
-  /*CObArray*/std::vector<CRtfChar*>             m_arChars;
+  OwnedPtrVector<CRtfChar>             m_arChars;
 
 		uint16_t	                m_wCharsCount;
   uint16_t	                m_wIndex;

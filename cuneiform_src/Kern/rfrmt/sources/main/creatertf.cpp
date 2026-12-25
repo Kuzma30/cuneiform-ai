@@ -207,28 +207,7 @@ CRtfPage::CRtfPage()
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 CRtfPage::~CRtfPage()
 {
-/* CRtfFragment* cFrag;
- CRtfSector*   cSector;
- uint32_t wCount, i;
-
-	wCount = m_arSectors.GetSize();
-	for( i=0; i<wCount; i++)
-	{
-		cSector = (CRtfSector*)m_arSectors[i];
-		delete cSector;
-	}
-
-	wCount = m_arFragments.GetSize();
-	for( i=0; i<wCount; i++)
-	{
-		cFrag = (CRtfFragment*)m_arFragments[i];
-		delete cFrag;
-	}
-	*/
-	for (std::vector<CRtfSector*>::iterator it=m_arSectors.begin();it<m_arSectors.end();it++)
-		delete *it;
-	for (std::vector<CRtfFragment*>::iterator it1=m_arFragments.begin();it1<m_arFragments.end();it1++)
-		delete *it1;
+	// the children are deleted by their OwnedPtrVector members
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -308,20 +287,7 @@ char lpEdTestFileName[MAX_PATH];
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 void CRtfPage::CRtfPageDelFragments(void)
 {
-/* CRtfFragment* cFrag;
- uint32_t wCount, i;
-
-	wCount = m_arFragments.GetSize();
-	for( i=0; i<wCount; i++)
-	{
-		cFrag = (CRtfFragment*)m_arFragments[i];
-		delete cFrag;
-	}
-m_arFragments.RemoveAll();
-*/
-	for (std::vector<CRtfFragment*>::iterator it1=m_arFragments.begin();it1<m_arFragments.end();it1++)
-		delete *it1;
-	m_arFragments.clear();
+	m_arFragments.clear();	// deletes the fragments
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1683,14 +1649,7 @@ CRtfSector::CRtfSector()
 
 CRtfSector::~CRtfSector()
 {
-	CRtfHorizontalColumn* cHorizontalColumn;
-	m_wHorizontalColumnsCount = m_arHorizontalColumns.size();
-	for( int i=0; i<m_wHorizontalColumnsCount; i++ )
-	{
-		cHorizontalColumn = m_arHorizontalColumns[i];
-		delete cHorizontalColumn;
-	}
-//	m_arHorizontalColumns.RemoveAll();
+	// the children are deleted by their OwnedPtrVector members
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1965,35 +1924,7 @@ CRtfHorizontalColumn::CRtfHorizontalColumn()
 
 CRtfHorizontalColumn::~CRtfHorizontalColumn()
 {
-	CRtfVerticalColumn* cVerticalColumn;
-	uint16_t Count;
-	int i;
-	m_wVerticalColumnsCount = m_arVerticalColumns.size();
-	for(i=0; i<m_wVerticalColumnsCount; i++ )
-	{
-		cVerticalColumn = m_arVerticalColumns[i];
-		delete cVerticalColumn;
-	}
-//	m_arVerticalColumns.RemoveAll();
-// m_arSpacePlace.RemoveAll();
-
-	Count = m_arVTerminalColumnsGroup.size();
-	for( i=0; i<Count; i++ )
-	{
-		vectorWord* pGroup = m_arVTerminalColumnsGroup[i];
-		delete pGroup;
-	}
-//	m_arVTerminalColumnsGroup.RemoveAll();
-
-	Count = m_arVTerminalColumnsIndex.size();
-	for( i=0; i<Count; i++ )
-	{
-		vectorWord* pGroupIndex = m_arVTerminalColumnsIndex[i];
-		delete pGroupIndex;
-	}
-
-// m_arVTerminalColumnsIndex.RemoveAll();
-// m_arOrderingNumber.RemoveAll();
+	// the children are deleted by their OwnedPtrVector members
 }
 //~ здесь попытка деления на колонки
 ////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -3020,15 +2951,7 @@ CRtfVerticalColumn::CRtfVerticalColumn()
 
 CRtfVerticalColumn::~CRtfVerticalColumn()
 {
-	CRtfFragment* cFrag;
-
-	m_wFragmentsCount = m_arFragments.size();
-	for(uint32_t i=0; i<m_wFragmentsCount; i++)
-	{
-		cFrag = m_arFragments[i];
-		delete cFrag;
-	}
-//	m_arFragments.RemoveAll();
+	// the children are deleted by their OwnedPtrVector members
 }
 
 
@@ -3171,15 +3094,7 @@ CRtfFragment::CRtfFragment()
 
 CRtfFragment::~CRtfFragment()
 {
-	CRtfString* cString;
-
-	m_wStringsCount = m_arStrings.size();
-	for( int i=0; i<m_wStringsCount; i++ )
-	{
-		cString = m_arStrings[i];
-		delete cString;
-	}
-//	m_arStrings.RemoveAll();
+	// the children are deleted by their OwnedPtrVector members
 }
 
 CRtfString* CRtfFragment::GetNextString()
@@ -3836,15 +3751,7 @@ CRtfString::CRtfString()
 
 CRtfString::~CRtfString()
 {
-	CRtfWord* cWord;
-
-	m_wWordsCount = m_arWords.size();
-	for( int i=0; i<m_wWordsCount; i++ )
-	{
-		cWord = m_arWords[i];
-		delete cWord;
-	}
-//	m_arWords.RemoveAll();
+	// the children are deleted by their OwnedPtrVector members
 }
 
 int16_t CRtfString::GetStringSizeInTwips()
@@ -3924,15 +3831,7 @@ CRtfWord::CRtfWord()
 
 CRtfWord::~CRtfWord()
 {
-	CRtfChar* cChar;
-
-	m_wCharsCount = m_arChars.size();
-	for( int i=0; i<m_wCharsCount; i++ )
-	{
-		cChar = m_arChars[i];
-		delete cChar;
-	}
-//	m_arChars.RemoveAll();
+	// the children are deleted by their OwnedPtrVector members
 }
 
 CRtfChar* CRtfWord::GetNextChar()
