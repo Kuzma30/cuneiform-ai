@@ -88,7 +88,6 @@ static Handle MainWindowD;
 RBLOCK_FUNC(Bool32) RBLOCK_ExtractTextBlocks(CCOM_handle hCCOM,CPAGE_page hCPAGE,CLINE_container hCLINE)
 {
   SetReturnCode_rblock(IDS_ERR_NO);
-  Open_Res_Log();
 
   MainWindowD=NULL;
   MainWindowD=NULL;
@@ -112,7 +111,6 @@ RBLOCK_FUNC(Bool32) RBLOCK_ExtractTextBlocks(CCOM_handle hCCOM,CPAGE_page hCPAGE
     progress_finish();
     return FALSE;
   }
-  Close_Res_Log();
 
   return TRUE;
 }

@@ -70,14 +70,17 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define IS_IN_TABLE 111
 
 
-extern FNRSELSTR_ProgressStart fnProgressStart_rsel;
-extern FNRSELSTR_ProgressStep fnProgressStep_rsel;
-extern FNRSELSTR_ProgressFinish fnProgressFinish_rsel;
+// The caller's progress callbacks; defined in _adaptive.cpp.
+struct ProgressFns
+{
+    FNRSELSTR_ProgressStart Start = NULL;
+    FNRSELSTR_ProgressStep Step = NULL;
+    FNRSELSTR_ProgressFinish Finish = NULL;
+};
+extern ProgressFns progress_fn;
 
 void PageLayoutStrings(CCOM_handle hCCOM,CPAGE_page hCPAGE);
 void SetReturnCode_rselstr(uint32_t rc);
-Bool32 Open_Res_Log( void );
-Bool32 Close_Res_Log( void );
 
 
 #endif

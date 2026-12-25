@@ -79,7 +79,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "lt_shared.h"
 #include "roots.h"
 
-extern uint32_t ZagolovokBreakingCoeff;
+static constexpr uint32_t ZagolovokBreakingCoeff = 3;
 
 
 # define MIN_BREAKED_BLOCK_HEIGHTES_WIDTH  4
@@ -1266,7 +1266,7 @@ void BlocksBreak (void)
         //if (TryCutBlockOnVertical (p,0))          goto AGAIN;
 		if (TryCutBlockOnVertical (p,0, FALSE))          goto AGAIN;
 
-        if (bOptionSpecialHorizontalCutting &&
+        if (lt_opt.bOptionSpecialHorizontalCutting &&
             TrySpecialHorizontalCutting (p))    goto AGAIN;
 
         if (TryCutBlockOnHorizontal (p))        goto AGAIN;

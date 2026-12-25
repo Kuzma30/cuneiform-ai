@@ -7,7 +7,6 @@ sources/main
 add_library(rblock ${LIBTYPE}
 #sources/main/rblock.rc
 sources/winc/_adaptive.cpp
-sources/new_c/_debug.cpp
 sources/main/_dll.cpp
 sources/new_c/_loadroots.cpp
 sources/main/_mymem.cpp

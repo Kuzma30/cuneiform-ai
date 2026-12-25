@@ -109,8 +109,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ////////////////////////////////////////////////////////////////////////////////
 
-extern int my_upper, my_left, my_bottom, my_right;
-extern char tmp_str[200];
 
 // Resize the root storage (ltroots.cpp); pRoots follows it.
 void RootsResize (size_t n);
@@ -119,5 +117,12 @@ void RootsResize (size_t n);
 void CellsPageFree (void);
 ////////////////////////////////////////////////////////////////////////////////
 
+
+// The rectangle the CCOM filter callbacks test against; defined in _loadroots.cpp.
+struct FilterRect
+{
+    int upper = 0, left = 0, bottom = 0, right = 0;
+};
+extern FilterRect filter_rc;
 
 #endif

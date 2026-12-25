@@ -60,13 +60,24 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "layout.h"
 
-extern Bool bOptionBlocksRemovingByPageMatrix;
-extern Bool bOptionBlocksRemovingByDustDistribution;
-extern Bool bOptionSpecialHorizontalCutting;
-extern int nPageHeight;
-extern int nRootSpaceWidth;
-extern int nRootSpaceHeight;
-extern RECTANGLE rRootSpace;
+// Layout switches; defined in ltmain.cpp.
+struct LayoutOptions
+{
+    Bool bOptionBlocksRemovingByPageMatrix = TRUE;
+    Bool bOptionBlocksRemovingByDustDistribution = TRUE;
+    Bool bOptionSpecialHorizontalCutting = TRUE;
+};
+extern LayoutOptions lt_opt;
+
+// The area the roots occupy; defined in ltroots.cpp.
+struct RootSpace
+{
+    int nPageHeight = 0;
+    int nRootSpaceWidth = 0;
+    int nRootSpaceHeight = 0;
+    RECTANGLE rRootSpace = {};
+};
+extern RootSpace root_sp;
 
 // The histogram of the block being broken (lthyst.cpp); the arrays are
 // views into lthyst.cpp's storage.

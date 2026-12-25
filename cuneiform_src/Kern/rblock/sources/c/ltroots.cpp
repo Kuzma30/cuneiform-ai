@@ -86,6 +86,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // layout code works with.
 static std::vector<ROOT> RootsStorage;
 RootsState roots_st;
+RootSpace root_sp;
 
 void RootsResize (size_t n)
 {
@@ -96,11 +97,7 @@ void RootsResize (size_t n)
 
 static int16_t  nOriginalRoots;
 
-int nRootSpaceWidth;
-int nRootSpaceHeight;
-RECTANGLE rRootSpace;
 
-int   nPageHeight;
 static int   nSuitablePageHeight;
 static int   nPageOffset;
 
@@ -122,38 +119,38 @@ void CalculatePageParameters (void)
 
     if (roots_st.nRoots == 0)
     {
-        rRootSpace.xLeft   = 0;
-        rRootSpace.yTop    = 0;
-        rRootSpace.xRight  = -1;
-        rRootSpace.yBottom = -1;
+        root_sp.rRootSpace.xLeft   = 0;
+        root_sp.rRootSpace.yTop    = 0;
+        root_sp.rRootSpace.xRight  = -1;
+        root_sp.rRootSpace.yBottom = -1;
     }
     else
     {
-        rRootSpace.xLeft   = roots_st.pRoots [0].xColumn;
-        rRootSpace.yTop    = roots_st.pRoots [0].yRow;
-        rRootSpace.xRight  = roots_st.pRoots [0].xColumn + roots_st.pRoots [0].nWidth  - 1;
-        rRootSpace.yBottom = roots_st.pRoots [0].yRow    + roots_st.pRoots [0].nHeight - 1;
+        root_sp.rRootSpace.xLeft   = roots_st.pRoots [0].xColumn;
+        root_sp.rRootSpace.yTop    = roots_st.pRoots [0].yRow;
+        root_sp.rRootSpace.xRight  = roots_st.pRoots [0].xColumn + roots_st.pRoots [0].nWidth  - 1;
+        root_sp.rRootSpace.yBottom = roots_st.pRoots [0].yRow    + roots_st.pRoots [0].nHeight - 1;
     }
 
     for (pRoot = roots_st.pRoots; pRoot < roots_st.pAfterRoots; pRoot++)
     {
         pRoot -> bReached = FALSE;
 
-        if (rRootSpace.xLeft   > pRoot -> xColumn)
-            rRootSpace.xLeft   = pRoot -> xColumn;
+        if (root_sp.rRootSpace.xLeft   > pRoot -> xColumn)
+            root_sp.rRootSpace.xLeft   = pRoot -> xColumn;
 
-        if (rRootSpace.yTop    > pRoot -> yRow)
-            rRootSpace.yTop    = pRoot -> yRow;
+        if (root_sp.rRootSpace.yTop    > pRoot -> yRow)
+            root_sp.rRootSpace.yTop    = pRoot -> yRow;
 
-        if (rRootSpace.xRight  < pRoot -> xColumn + roots_st.pRoots -> nWidth  - 1)
-            rRootSpace.xRight  = pRoot -> xColumn + roots_st.pRoots -> nWidth  - 1;
+        if (root_sp.rRootSpace.xRight  < pRoot -> xColumn + roots_st.pRoots -> nWidth  - 1)
+            root_sp.rRootSpace.xRight  = pRoot -> xColumn + roots_st.pRoots -> nWidth  - 1;
 
-        if (rRootSpace.yBottom < pRoot -> yRow    + roots_st.pRoots -> nHeight - 1)
-            rRootSpace.yBottom = pRoot -> yRow    + roots_st.pRoots -> nHeight - 1;
+        if (root_sp.rRootSpace.yBottom < pRoot -> yRow    + roots_st.pRoots -> nHeight - 1)
+            root_sp.rRootSpace.yBottom = pRoot -> yRow    + roots_st.pRoots -> nHeight - 1;
     }
 
-    nRootSpaceWidth  = rRootSpace.xRight  - rRootSpace.xLeft + 1;
-    nRootSpaceHeight = rRootSpace.yBottom - rRootSpace.yTop  + 1;
+    root_sp.nRootSpaceWidth  = root_sp.rRootSpace.xRight  - root_sp.rRootSpace.xLeft + 1;
+    root_sp.nRootSpaceHeight = root_sp.rRootSpace.yBottom - root_sp.rRootSpace.yTop  + 1;
 /*
     printf ("[%d, %d]-[%d, %d] : w: %d h: %d\n",
             (int) rRootSpace.xLeft,
@@ -165,9 +162,9 @@ void CalculatePageParameters (void)
     LT_Getch ();
 */
 
-    nPageHeight         = nRootSpaceHeight;
-    nSuitablePageHeight = nRootSpaceHeight * 2;
-    nPageOffset         = nRootSpaceHeight / 2;
+    root_sp.nPageHeight         = root_sp.nRootSpaceHeight;
+    nSuitablePageHeight = root_sp.nRootSpaceHeight * 2;
+    nPageOffset         = root_sp.nRootSpaceHeight / 2;
 }
 
 void RootStripsCalculate (void)

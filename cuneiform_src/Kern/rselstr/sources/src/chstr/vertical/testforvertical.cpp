@@ -64,10 +64,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "strparams.h"
 
 
-extern int32_t my_top;
-extern int32_t my_left;
-extern int32_t my_right;
-extern int32_t my_bottom;
 
 
 
@@ -188,10 +184,10 @@ Bool InitPrepList(CPAGE_page hCPAGE)
 
 Bool32 Filter(int32_t upper, int32_t left, int32_t w, int32_t h)
 {
-	if( (upper+(h>>1)<my_top) ||
-		(left+(w>>1)<my_left) ||
-		(upper+(h>>1)>=my_bottom) ||
-		(left+(w>>1)>=my_right) )
+	if( (upper+(h>>1)<filter_rc.top) ||
+		(left+(w>>1)<filter_rc.left) ||
+		(upper+(h>>1)>=filter_rc.bottom) ||
+		(left+(w>>1)>=filter_rc.right) )
 	{
 		return FALSE;
 	}

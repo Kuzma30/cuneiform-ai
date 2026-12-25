@@ -81,19 +81,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <vector>
 #include "roots.h"
 
-static Handle resFile_comp;
-static Handle logFile_comp;
-static Handle resFile_pict;
-static Handle logFile_pict;
-static Handle resFile_blocks;
-static Handle logFile_blocks;
 static uint16_t pBlockHystogram[MaxHeightOfLetter];
-int my_upper;
-int my_left;
-int my_bottom;
-int my_right;
-char tmp_str[200];
 static uint32_t nComps;
+FilterRect filter_rc;
 static CCOM_handle exthCCOM;
 
 // Picture candidates of the page (while the roots are read) and the boxes
@@ -121,54 +111,6 @@ int NPFGetBD(void);
 # undef __LOAD_ROOTS_C__
 
 #define POSSIBLE_PICTURES CPAGE_GetInternalType("possible pictures")
-
-Bool32 Open_Res_Log( void )
-{
-
-	logFile_comp   = NULL;
-	resFile_comp   = NULL;
-	logFile_pict   = NULL;
-	resFile_pict   = NULL;
-	logFile_blocks = NULL;
-	resFile_blocks = NULL;
-
-
-
-	return TRUE;
-}
-
-Bool32 Close_Res_Log( void )
-{
-
-	if (logFile_comp!=NULL)
-	{
-		logFile_comp=NULL;
-	}
-	if (resFile_comp!=NULL)
-	{
-		resFile_comp=NULL;
-	}
-	if (logFile_pict!=NULL)
-	{
-		logFile_pict=NULL;
-	}
-	if (resFile_pict!=NULL)
-	{
-		resFile_pict=NULL;
-	}
-	if (logFile_blocks!=NULL)
-	{
-		logFile_blocks=NULL;
-	}
-	if (resFile_blocks!=NULL)
-	{
-		resFile_blocks=NULL;
-	}
-
-
-	return TRUE;
-}
-
 
 Bool32 DeleteFromPics(uint32_t position)
 {
@@ -204,10 +146,10 @@ Bool32 IsNotGoodComp (PAGEINFO	pInfo, CCOM_comp *comp)
 ////////////////////////////////////////////////////////////////////////////////
 Bool32 MyFiltrateIn (int32_t upper, int32_t left, int32_t w, int32_t h)
 {
-	if( (upper<=my_upper) ||
-		(left<=my_left) ||
-		(upper+h>=my_bottom) ||
-		(left+w>=my_right) )
+	if( (upper<=filter_rc.upper) ||
+		(left<=filter_rc.left) ||
+		(upper+h>=filter_rc.bottom) ||
+		(left+w>=filter_rc.right) )
 	{
 		return FALSE;
 	}
@@ -244,10 +186,10 @@ Bool32 PicturesSecondStage(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 	{
 		Pics[i].nl = 0;
 		pic = Pics[i];
-		my_upper  = pic.upper;
-		my_left   = pic.left;
-		my_bottom = pic.upper + pic.h;
-		my_right  = pic.left + pic.w;
+		filter_rc.upper  = pic.upper;
+		filter_rc.left   = pic.left;
+		filter_rc.bottom = pic.upper + pic.h;
+		filter_rc.right  = pic.left + pic.w;
 
 
 		//Additional parameter - local distribution of heights
@@ -283,9 +225,6 @@ Bool32 PicturesSecondStage(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 
 			Result1 = 0;
 			Result2 = 0;
-			sprintf(tmp_str, " %i Result1 (must be 0)\n", Result1);
-			sprintf(tmp_str, " %i Result2 (must be 0)\n", Result2);
-			sprintf(tmp_str, " %i (nComps)\n", nComps);
 
 			comp = CCOM_GetFirst(hCCOM, &MyFiltrateIn);
 			while(comp)
@@ -295,8 +234,6 @@ Bool32 PicturesSecondStage(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 				if( (comp->h < MaxHeightOfLetter) && (comp->h > MinHeightOfLetter) )
 				{
 
-					sprintf(tmp_str, " %i  (comp->h)\n", comp->h);
-					sprintf(tmp_str, " %i  (pBlockHystogram[comp->h])\n", pBlockHystogram[comp->h]);
 
 
 					//Result1 += OVERALL*pBlockHystogram[comp->h];
@@ -318,9 +255,6 @@ Bool32 PicturesSecondStage(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 			//Result2 = Result2/20;
 			Result2 = Result2/40;
 
-			sprintf(tmp_str , " Picture %i (i)\n", i);
-			sprintf(tmp_str, " %i (Result1)\n", Result1);
-			sprintf(tmp_str, " %i (Result2)\n", Result2);
 
 			if(Result1 + Result2 > CONDITION1)
 			{
@@ -426,7 +360,6 @@ Bool32 PicturesSecondStage(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 
 //	LastCheck( hCCOM, hCPAGE);
 
-	sprintf(tmp_str, "  <4 Р %d %d %d \n", Pics.size (),0 ,0);
 
 //Almi 12.07.00
     GetPageInfo(hCPAGE, &info);
@@ -472,8 +405,6 @@ Bool32 PicturesSecondStage(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 			block.negative=TYPE_POSITIVE;
 		}
 
-		sprintf(tmp_str, "  <4 О 1 %4d %4d %4d %4d %d \n",
-			Pics[i].left, Pics[i].upper, Pics[i].left + Pics[i].w, Pics[i].upper, Pics[i].h);
 
 
 	  CPAGE_CreateBlock(hCPAGE, TYPE_IMAGE,0,0,&block,sizeof(POLY_));
@@ -628,8 +559,6 @@ Bool32 ReadRoots(CCOM_handle hCCOM, Bool32 BLOCKS)
 	//*********** Rom 08-02-99 *************
 	if (BLOCKS)
 	{
-		sprintf(tmp_str, "  <4 П После снятия линий %d компонент \n", nComps);
-		sprintf(tmp_str, "  <4 Р %d \n", i);
 
 		PicturesSecondStage(hCCOM, pPage); // объединить все картинки (теоретически)
 

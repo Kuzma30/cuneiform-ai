@@ -80,10 +80,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 Bool32 MyFiltrateOr (int32_t upper, int32_t left, int32_t w, int32_t h)
 {
-	if((upper<my_upper)&&(left<my_left)&&
-	    (upper+h>my_bottom)&&(left+w>my_right)) return FALSE;
-	if((upper>=my_bottom)||(left>=my_right)||
-	    (upper+h<=my_upper)||(left+w<=my_left)) return FALSE;
+	if((upper<filter_rc.upper)&&(left<filter_rc.left)&&
+	    (upper+h>filter_rc.bottom)&&(left+w>filter_rc.right)) return FALSE;
+	if((upper>=filter_rc.bottom)||(left>=filter_rc.right)||
+	    (upper+h<=filter_rc.upper)||(left+w<=filter_rc.left)) return FALSE;
 	/*
 	if(upper<my_bottom) return TRUE;
 	if(left<my_right) return TRUE;
@@ -132,10 +132,10 @@ Bool32 DeleteRootsFromPictures (void)
 		CPAGE_GetBlockData(pPage,h,TYPE_IMAGE, &block, sizeof(block));
 		for (pRoot = roots_st.pRoots; pRoot < roots_st.pRoots + roots_st.nRoots; pRoot++)
 		{
-			my_left   =  block.com.Vertex[0].x;
-			my_right  =  block.com.Vertex[1].x;
-			my_upper  =  block.com.Vertex[1].y;
-			my_bottom =  block.com.Vertex[2].y;
+			filter_rc.left   =  block.com.Vertex[0].x;
+			filter_rc.right  =  block.com.Vertex[1].x;
+			filter_rc.upper  =  block.com.Vertex[1].y;
+			filter_rc.bottom =  block.com.Vertex[2].y;
 			//if(MyFiltrateIn(pRoot -> yRow, pRoot -> xColumn, pRoot -> nWidth, pRoot -> nHeight ))
 			if(MyFiltrateOr(pRoot -> yRow, pRoot -> xColumn, pRoot -> nWidth, pRoot -> nHeight ))
 			{

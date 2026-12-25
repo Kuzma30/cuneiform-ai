@@ -72,9 +72,7 @@ unsigned char language = 3;
 #include "newfunc.h"
 
 Bool32 bSearchPicture = FALSE;
-FNRBLOCK_ProgressStart fnProgressStart_rblock = NULL;
-FNRBLOCK_ProgressStep fnProgressStep_rblock = NULL;
-FNRBLOCK_ProgressFinish fnProgressFinish_rblock = NULL;
+ProgressFns progress_fn;
 
 extern int16_t nIncline;
 
@@ -98,14 +96,14 @@ uint16_t run_options = 0;
  */
 uint32_t progress_set_percent(uint32_t volume) {
 	uint32_t rc = 0;
-	if (fnProgressStep_rblock)
-		rc = !fnProgressStep_rblock(volume);
+	if (progress_fn.Step)
+		rc = !progress_fn.Step(volume);
 	return rc;
 }
 ;
 void progress_finish(void) {
-	if (fnProgressFinish_rblock)
-		fnProgressFinish_rblock();
+	if (progress_fn.Finish)
+		progress_fn.Finish();
 }
 ;
 

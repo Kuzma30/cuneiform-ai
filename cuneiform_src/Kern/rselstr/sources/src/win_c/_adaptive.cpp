@@ -73,9 +73,7 @@ unsigned char language = 3;
 
 #include "newfunc.h"
 
-FNRSELSTR_ProgressStart fnProgressStart_rsel = NULL;
-FNRSELSTR_ProgressStep fnProgressStep_rsel = NULL;
-FNRSELSTR_ProgressFinish fnProgressFinish_rsel = NULL;
+ProgressFns progress_fn;
 
 #include "layout.h"
 
@@ -87,14 +85,14 @@ uint16_t run_options = 0;
 
 uint32_t progress_set_percent(uint32_t volume) {
 	uint32_t rc = 0;
-	if (fnProgressStep_rsel)
-		rc = !fnProgressStep_rsel(volume);
+	if (progress_fn.Step)
+		rc = !progress_fn.Step(volume);
 	return rc;
 }
 
 void progress_finish(void) {
-	if (fnProgressFinish_rsel)
-		fnProgressFinish_rsel();
+	if (progress_fn.Finish)
+		progress_fn.Finish();
 }
 
 #undef malloc
@@ -107,7 +105,7 @@ void progress_finish(void) {
 
 
 
-extern uchar work_raster[];
+static uchar work_raster[2048];
 extern uint16_t lpool_lth;
 extern uchar lpool[];
 

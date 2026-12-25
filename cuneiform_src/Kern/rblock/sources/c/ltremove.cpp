@@ -430,7 +430,7 @@ void BlocksRemoveEmptyBlocks (void)
             continue;
         }
 
-        if (! bOptionBlocksRemovingByPageMatrix)
+        if (! lt_opt.bOptionBlocksRemovingByPageMatrix)
             goto AFTER_REMOVING_BY_PAGE_MATRIX;
 
         if (p -> nLetters > 5 ||
@@ -457,7 +457,7 @@ void BlocksRemoveEmptyBlocks (void)
         ;
 
 
-        if (! bOptionBlocksRemovingByDustDistribution)
+        if (! lt_opt.bOptionBlocksRemovingByDustDistribution)
             goto AFTER_REMOVING_BY_DUST_DISTRIBUTION;
 
         if (p -> nDust < 3 * (p -> nRoots - p -> nDust) ||
@@ -510,9 +510,9 @@ void BlocksRemoveEmptyBlocks (void)
 
             ! (                                 /* Page number */
              p -> nRoots < 5 &&
-             p -> Rect.xLeft  > rRootSpace.xLeft + nRootSpaceWidth  * 3 / 10 &&
-             p -> Rect.xRight < rRootSpace.xLeft + nRootSpaceWidth  * 7 / 10 &&
-             p -> Rect.yTop   > rRootSpace.yTop  + nRootSpaceHeight * 7 / 10 &&
+             p -> Rect.xLeft  > root_sp.rRootSpace.xLeft + root_sp.nRootSpaceWidth  * 3 / 10 &&
+             p -> Rect.xRight < root_sp.rRootSpace.xLeft + root_sp.nRootSpaceWidth  * 7 / 10 &&
+             p -> Rect.yTop   > root_sp.rRootSpace.yTop  + root_sp.nRootSpaceHeight * 7 / 10 &&
              nBlockHeight > MAX_DUST_HEIGHT                                  &&
              nBlockWidth  > MAX_DUST_WIDTH
             ))

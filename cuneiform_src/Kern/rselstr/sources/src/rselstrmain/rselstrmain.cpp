@@ -139,7 +139,6 @@ RSELSTR_FUNC(Bool32) RSELSTR_ExtractTextStrings(CCOM_handle hCCOM,CPAGE_page hCP
 
 
   SetReturnCode_rselstr(IDS_ERR_NO);
-  Open_Res_Log();
 
   try
   {
@@ -153,7 +152,6 @@ RSELSTR_FUNC(Bool32) RSELSTR_ExtractTextStrings(CCOM_handle hCCOM,CPAGE_page hCP
     return FALSE;
   }
 
-  Close_Res_Log();
 
   return TRUE;
 }

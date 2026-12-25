@@ -123,7 +123,7 @@ Bool HystogramAllocateBody (void)
     hyst_st.pHystInt1            = HystogramArray (HystInt1Storage, nMaxValue);
     hyst_st.pHystInt2            = HystogramArray (HystInt2Storage, nMaxValue);
 
-    if (bOptionSpecialHorizontalCutting)
+    if (lt_opt.bOptionSpecialHorizontalCutting)
     {
         hyst_st.pHystTops    = HystogramArray (HystTopsStorage, nMaxValue);
         hyst_st.pHystBottoms = HystogramArray (HystBottomsStorage, nMaxValue);

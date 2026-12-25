@@ -529,17 +529,12 @@ Bool32 PageRoatateBlocks (CPAGE_page hPage)
 		if(block.com.Vertex[0].x!=block.com.Vertex[block.com.count-1].x)
 			block.com.Vertex[block.com.count-1].x = block.com.Vertex[0].x;
 		/*********************/
-		sprintf(tmp_str, "  <4 О 1 %4d %4d %4d %4d %d \n",
-			block.com.Vertex[0].x, block.com.Vertex[0].y,
-			block.com.Vertex[1].x, block.com.Vertex[1].y,
-			block.com.Vertex[2].y - block.com.Vertex[1].y);
 		/*********************/
 
 		CPAGE_SetBlockData(hPage, hBlock, TYPE_IMAGE, &block, sizeof(block));
 		hBlock = CPAGE_GetBlockNext(hPage, hBlock, TYPE_IMAGE);
 	}
 
-	sprintf(tmp_str, "  <4 Р %d %d %d \n", j, 0 ,0);
 
 
 	return TRUE;
@@ -760,17 +755,12 @@ Bool32 OutputFragments(CPAGE_page hPage)
 		all_polys[i].com.Vertex[3].y = p->Rect.yBottom;
 		all_polys[i].alphabet = 0;
 
-		sprintf(tmp_str, "  <4 О 1 %4d %4d %4d %4d %d \n",
-			all_polys[i].com.Vertex[0].x, all_polys[i].com.Vertex[0].y,
-			all_polys[i].com.Vertex[1].x, all_polys[i].com.Vertex[1].y,
-			all_polys[i].com.Vertex[2].y - all_polys[i].com.Vertex[1].y);
 
 		i++;
 
 	}
 	max = i;
 
-	sprintf(tmp_str, "  <4 Р %d %d %d \n", i,0 ,0);
 
 	i=0;
 	for(h = CPAGE_GetBlockFirst(hPage,TYPE_IMAGE);
@@ -1002,10 +992,6 @@ AGAIN:
 		if(all_polys[i].com.count == 4)
 		{
 			j++;
-			sprintf(tmp_str, "  <4 О 1 %4d %4d %4d %4d %d \n",
-				all_polys[i].com.Vertex[0].x, all_polys[i].com.Vertex[0].y,
-				all_polys[i].com.Vertex[1].x, all_polys[i].com.Vertex[1].y,
-				all_polys[i].com.Vertex[2].y - all_polys[i].com.Vertex[1].y);
 
 		}
 
@@ -1019,7 +1005,6 @@ AGAIN:
 		CPAGE_SetBlockUserNum(hPage, hBlock, BlockNumber);
     }
 
-	sprintf(tmp_str, "  <4 Р %d %d %d \n", j, 0 ,0);
 
 
 

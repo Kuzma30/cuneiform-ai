@@ -69,10 +69,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 
-int32_t my_top;
-int32_t my_left;
-int32_t my_right;
-int32_t my_bottom;
+FilterRect filter_rc;
 
 
 /*----------------------------------------------------------------------------*/
@@ -370,10 +367,10 @@ Bool32 GetObjects (CCOM_handle hCCOM,CPAGE_page hCPage)
 	   continue;
 
    //for filter
-   my_top=(int32_t)Rc.top;
-   my_bottom=(int32_t)Rc.bottom;
-   my_left=(int32_t)Rc.left;
-   my_right=(int32_t)Rc.right;
+   filter_rc.top=(int32_t)Rc.top;
+   filter_rc.bottom=(int32_t)Rc.bottom;
+   filter_rc.left=(int32_t)Rc.left;
+   filter_rc.right=(int32_t)Rc.right;
 
    pcomp = CCOM_GetFirst(hStrCCOM,Filter);
 

@@ -66,12 +66,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <vector>
 #include "roots.h"
 
-static Handle resFile_comp;
-static Handle logFile_comp;
-static Handle resFile_pict;
-static Handle logFile_pict;
-static Handle resFile_blocks;
-static Handle logFile_blocks;
 static uint16_t pBlockHystogram[MaxHeightOfLetter];
 static uint32_t nComps;
 CCOM_handle exthCCOM;
@@ -81,72 +75,8 @@ CCOM_handle exthCCOM;
 extern Rect16 oldRoot;
 
 
-static FILE* f_cut_str=NULL;
-static FILE* f_cut_comp=NULL;
 
 #define POSSIBLE_PICTURES CPAGE_GetInternalType("possible pictures")
-
-
-Bool32 Open_Res_Log( void )
-{
-
-	logFile_comp   = NULL;
-	resFile_comp   = NULL;
-	logFile_pict   = NULL;
-	resFile_pict   = NULL;
-	logFile_blocks = NULL;
-	resFile_blocks = NULL;
-
-
-
-
-
-
-
-
-	return TRUE;
-}
-
-Bool32 Close_Res_Log( void )
-{
-
-	if (logFile_comp!=NULL)
-	{
-		logFile_comp=NULL;
-	}
-	if (resFile_comp!=NULL)
-	{
-		resFile_comp=NULL;
-	}
-	if (logFile_pict!=NULL)
-	{
-		logFile_pict=NULL;
-	}
-	if (resFile_pict!=NULL)
-	{
-		resFile_pict=NULL;
-	}
-	if (logFile_blocks!=NULL)
-	{
-		logFile_blocks=NULL;
-	}
-	if (resFile_blocks!=NULL)
-	{
-		resFile_blocks=NULL;
-	}
-
-	if(f_cut_str)
-		fclose(f_cut_str);
-
-
-	if(f_cut_comp)
-		fclose(f_cut_comp);
-
-
-
-
-	return TRUE;
-}
 
 
 // Boxes of the big letters RPIC found ("pic's to letters boxes" blocks),

@@ -124,3 +124,10 @@ int GetStrW(uchar*, int, int, int, int, int&, int&);
 //Bool IfBadCut(Handle,Rect16*,Rect16,int,uchar*,CHstr*);
 int GetMinCol(CCOM_comp** pC, int nN, Bool vert);
 Bool InitPrepList(CPAGE_page hCPAGE);
+
+// The rectangle the CCOM filter callback tests against; defined in puttocstr.cpp.
+struct FilterRect
+{
+    int32_t top = 0, left = 0, bottom = 0, right = 0;
+};
+extern FilterRect filter_rc;

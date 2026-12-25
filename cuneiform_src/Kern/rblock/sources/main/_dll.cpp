@@ -85,7 +85,6 @@ extern unsigned short int run_options;
 RBLOCK_FUNC(Bool32) RBLOCK_Init(uint16_t wHeightCode,HANDLE hStorage)
 {
 	gwHeightRC = wHeightCode;
-	InitDebug();
 
 	//Open_Res_Log();
 
@@ -96,7 +95,6 @@ RBLOCK_FUNC(Bool32) RBLOCK_Init(uint16_t wHeightCode,HANDLE hStorage)
 RBLOCK_FUNC(Bool32) RBLOCK_Done()
 {
 
-	Close_Res_Log();
 
 	return TRUE;
 }
@@ -119,9 +117,9 @@ RBLOCK_FUNC(Bool32) RBLOCK_SetImportData(uint32_t dwType, void * pData)
 
 	switch(dwType)
 	{
-	CASE_PDATA(RBLOCK_FNRBLOCK_ProgressStart,	FNRBLOCK_ProgressStart ,fnProgressStart_rblock);
-	CASE_PDATA(RBLOCK_FNRBLOCK_ProgressStep,	FNRBLOCK_ProgressStep,	fnProgressStep_rblock);
-	CASE_PDATA(RBLOCK_FNRBLOCK_ProgressFinish,	FNRBLOCK_ProgressFinish,fnProgressFinish_rblock);
+	CASE_PDATA(RBLOCK_FNRBLOCK_ProgressStart,	FNRBLOCK_ProgressStart ,progress_fn.Start);
+	CASE_PDATA(RBLOCK_FNRBLOCK_ProgressStep,	FNRBLOCK_ProgressStep,	progress_fn.Step);
+	CASE_PDATA(RBLOCK_FNRBLOCK_ProgressFinish,	FNRBLOCK_ProgressFinish,progress_fn.Finish);
     CASE_DATA(RBLOCK_Bool32_SearchPicture,Bool32,bSearchPicture);
 	case RBLOCK_Bool32_OneColumn:
 

@@ -176,9 +176,9 @@ void WSB_AddPoint (WSB_POINT Point)
 }
 
 # define WSB_MAX_PAGE_HEIGHT()    1000
-# define WSB_HEIGHT_THRESH()      (nPageHeight / 20)
+# define WSB_HEIGHT_THRESH()      (root_sp.nPageHeight / 20)
 # define WSB_WIDTH_THRESH()       20
-# define WSB_PEAK_HEIGHT_THRESH() (nPageHeight / 3)
+# define WSB_PEAK_HEIGHT_THRESH() (root_sp.nPageHeight / 3)
 # define WSB_STEP_BACK()          64
 # define WSB_STEP_FORWARD()       64
 
@@ -191,7 +191,7 @@ void WSB_BuildPoints (void)
     int       nRightPeak;
     BLOCK   * pBlock;
 
-    if (nPageHeight < WSB_MAX_PAGE_HEIGHT())
+    if (root_sp.nPageHeight < WSB_MAX_PAGE_HEIGHT())
         return;
 
     if (pWSB_Hyst1 == NULL || pWSB_Hyst2 == NULL)

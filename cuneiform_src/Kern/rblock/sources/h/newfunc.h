@@ -71,11 +71,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 extern Bool32 bSearchPicture;
 
-extern FNRBLOCK_ProgressStart fnProgressStart_rblock;
-extern FNRBLOCK_ProgressStep fnProgressStep_rblock;
-extern FNRBLOCK_ProgressFinish fnProgressFinish_rblock;
+// The caller's progress callbacks; defined in _adaptive.cpp.
+struct ProgressFns
+{
+    FNRBLOCK_ProgressStart Start = NULL;
+    FNRBLOCK_ProgressStep Step = NULL;
+    FNRBLOCK_ProgressFinish Finish = NULL;
+};
+extern ProgressFns progress_fn;
 
-void InitDebug(void);
 
 Bool32 ReadRoots(CCOM_handle hCCOM, Bool32 BLOCKS);
 
@@ -89,8 +93,6 @@ char * GetModulesString(uint32_t dwError);
 
 Bool32 OutputFragments( CPAGE_page hPage );
 
-Bool32 Open_Res_Log( void );
-Bool32 Close_Res_Log( void );
 
 
 #endif

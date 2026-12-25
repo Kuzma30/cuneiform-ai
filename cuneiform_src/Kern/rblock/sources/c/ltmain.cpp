@@ -87,10 +87,8 @@ extern uint16_t run_options;
 
 static Bool bOptionForceOneColumn      = FALSE;
 Bool bOptionBusinessCardsLayout = FALSE;
+LayoutOptions lt_opt;
 
-Bool bOptionBlocksRemovingByPageMatrix       = TRUE;
-Bool bOptionBlocksRemovingByDustDistribution = TRUE;
-Bool bOptionSpecialHorizontalCutting         = TRUE;
 
 
 
@@ -233,9 +231,9 @@ void LayoutPart1 (void)
     bOptionForceOneColumn      = ((run_options & FORCE_ONE_COLUMN) != 0);
     bOptionBusinessCardsLayout = ((run_options & BCRLOUT) != 0);
 
-    bOptionBlocksRemovingByPageMatrix       = ! bOptionBusinessCardsLayout;
-    bOptionBlocksRemovingByDustDistribution = ! bOptionBusinessCardsLayout;
-    bOptionSpecialHorizontalCutting         = FALSE;
+    lt_opt.bOptionBlocksRemovingByPageMatrix       = ! bOptionBusinessCardsLayout;
+    lt_opt.bOptionBlocksRemovingByDustDistribution = ! bOptionBusinessCardsLayout;
+    lt_opt.bOptionSpecialHorizontalCutting         = FALSE;
 
     if (bOptionForceOneColumn)
         PageStrings1 ();
