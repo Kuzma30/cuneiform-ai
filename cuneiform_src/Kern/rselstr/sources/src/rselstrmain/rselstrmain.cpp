@@ -129,7 +129,6 @@ void PointedProc(void);
 
 RSELSTR_FUNC(Bool32) RSELSTR_ExtractTextStrings(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 {
- int t;
  MainWindowD=NULL;
  MainWindowD=NULL;
  if(!MainWindowD)
@@ -214,7 +213,6 @@ void LayoutFromCPAGE(CPAGE_page hCPAGE,CCOM_handle hCCOM)
 	h!=NULL;
 	h = CPAGE_GetBlockNext(hCPAGE,h,TYPE_TEXT))
 	{
-        uint32_t f = CPAGE_GetBlockFlags(hCPAGE,h);
 		if(CPAGE_GetBlockData(hCPAGE,h,TYPE_TEXT, &block, sizeof(block))!=sizeof(block))
 		{
 			SetReturnCode_rselstr(CPAGE_GetReturnCode());
@@ -360,7 +358,6 @@ void LayoutFromCPAGE(CPAGE_page hCPAGE,CCOM_handle hCCOM)
 	 }
 	}
 
-	int t;
 	if(nObjects>0)
 		RSELSTR_PutObjects(hCPAGE,hCCOM,Hstr,nObjects);
 
@@ -371,7 +368,6 @@ void LayoutFromCPAGE(CPAGE_page hCPAGE,CCOM_handle hCCOM)
 void file_string(STRING * s)
 {
 	CSTR_line lin_in;
-	Rect16 r = {(int16_t)(s->xLeft),(int16_t)(s->yTop),(int16_t)(s->xRight),(int16_t)(s->yBottom)};
     Rect32  left, right ;
     Bool32  filtr=FALSE;
 

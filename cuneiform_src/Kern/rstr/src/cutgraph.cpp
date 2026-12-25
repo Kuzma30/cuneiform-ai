@@ -87,7 +87,6 @@ int16_t make_graph()
 //
 {
 
-	Z = &string;
 	if (!init_list())
 		return -1; // make initial list of lines
 	max_line = n_lines;
@@ -394,7 +393,6 @@ void find_path()
 	uchar svpath[MAX_LINES];
 	int16_t svpathl, svpatot;
 
-	Z = &string;
 	svpatot = -1;
 	S_flag = 0;
 	memset(path, 0, sizeof(path)); // first line is the beginning

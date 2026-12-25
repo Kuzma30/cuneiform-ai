@@ -76,18 +76,11 @@ extern Bool16 component_account(void);
 extern void alone_comp(void);
 
 //extern void picture_process(MN * mn);
-static void picture_process(void);
 //extern void SpecCompPut (MN * mn);
 //void set_active_MN(MN * mnnew,MN * mnold); // pic_apx.c
 //MN * accept_greate_picture(MN * mn);        // pic_apx.c
 
 
-static void simple_cont();
-static void dead_line();
-static void new_line();
-static void merge_lines();
-static void new_line_cont();
-static void no_box();
 
 
 

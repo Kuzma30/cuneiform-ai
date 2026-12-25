@@ -147,7 +147,6 @@ Bool32 ShortVerticalLinesProcess ( uint32_t Step, PRMPreProcessImage Image )
 //
 Bool32 ReadSVLFromPageContainer ( LinesTotalInfo *LTInfo, PRMPreProcessImage Image )
 {
- Bool32         bRet = TRUE;
 
 // CPAGE_block         hBlockLine;
 // CPAGE_block         hBlockLineHor;
@@ -158,11 +157,9 @@ Bool32 ReadSVLFromPageContainer ( LinesTotalInfo *LTInfo, PRMPreProcessImage Ima
 // uint32_t         wErr32;
 
  nTagSize = sizeof (LinesTotalInfo);
- uint32_t size_line_com=sizeof(LINE_COM);
  Bool32 fl_break;
  int num=0;
  int count=0;
- CPAGE_page hPage=Image->hCPAGE;
  CLINE_container hCLINE=Image->hCLINE;
 
 
@@ -337,10 +334,7 @@ Bool32 SVLFilter(LinesTotalInfo *LtiA, LinesTotalInfo *LtiB, PRMPreProcessImage 
 	Bool32 rc = TRUE;
 	uint32_t LinesTotalA;
 	uint32_t LinesTotalB;
-	char str[255];
-	int32_t j = 0;
 	uint32_t SVLCount = 0;
-	Rect16 ZoomRect;
 
 
 	if ( LtiA == NULL || LtiB == NULL )
@@ -385,8 +379,6 @@ Bool32 SVLComponentFilter(LineInfo *Line, PRMPreProcessImage Image)
 	Rect16 Rl;
 	int32_t nRc = 0;
 	int32_t Filter = 0;
-	int32_t j = 0;
-	char str[255];
 	int16_t Thick = Line->Thickness / 2;
 	Bool32 bDieComponent = FALSE;
 

@@ -284,13 +284,11 @@ static int16_t hist_sq(int16_t *hist, int16_t *top);
 static int16_t get_sym_width2();
 static int16_t get_sym_width3(cell *WB, cell *WE);
 
-static void mark_own_dust(cell *B);
 //static cell *process_word (cell *WB, cell *WE);
 static cell *process_frame (cell *WB, cell *WE);
 static int16_t one_glue (int16_t n, cell **S, int16_t tol);
 static cell *cut_glue (cell *LC, cell *E, char ovfl);
 static cell *break_cell(cell *B);
-static cell *overlap_cell( cell *C, cell *D );
 static int16_t compose_raster(raster *r, cell **clist, int16_t N);
 static int16_t init_dp(struct cut_elm *cut_list, seg_vers **vers_list,
                    cell_list *list, int16_t rastlc, int16_t rastdr);
@@ -329,7 +327,6 @@ static uchar dust_chain(int16_t i1, int16_t i0, struct cut_elm *cut_list);
 static cell *recover_path(void *kita, raster *r, struct cut_elm *cut_list,
                           int16_t N, cell *LC, cell *RC, char ovfl);
 static int16_t locate(cell *B, struct cut_elm *cut_list, int16_t N, int16_t left);
-static void set_type(cell *B, SVERS *vers);
 static int16_t is_stick(cell *B);
 static void paste();
 static void compose_cg_flags(cell *B, cell *L, cell *R);
@@ -338,7 +335,6 @@ static void corr_cut();
 static int16_t have_upper_dot(cell *c);
 static int16_t forbid_stick_cut(cell *c, SVERS *vers, int16_t h, cut_pos *cpos,
                             int16_t edge);
-static int16_t contain(cell *new_, cell *old);
 cell * create_my_cell(MN * mn, cell * ci, char bdiff, char dflag);
 
 //dm2.c
@@ -362,7 +358,6 @@ void cuts_glues()
  cell     *WB,*WE; //начало и конец слова
  int16_t      end_col; //правая граница слова
 
- Z=&string;
 
  sticks[0] = liga_i;		// 08.09.2000 E.P.
  sticks[1] = liga_exm;		// 10.09.2000 E.P.
@@ -1928,7 +1923,7 @@ uchar addij(cell *C, raster *r0, struct cut_elm *cut_list,
   seg_vers *cur_vers;
   struct cut_elm *seci0,*seci,*secj; //описатели сечений
   uchar let0;       //текущая версия i0-го сечения
-  char msg[500],*s;
+  char msg[500];
   uchar err=accept_segment(C,r0,cut_list,vers_list,i1,i0,mode);
 
   if (err) return err;
@@ -3754,10 +3749,8 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
  uchar c, c_sacc, ct, svarg;
  int16_t flag_m, flg_own;
  uchar  p1, pans, porg;
- char wrk[32];
  char *pmsg,madeBOX;
  extern int16_t best_answer_BOX;
- extern char db_pass;
 
  static char ms220ready[]={"m > 220 --> ready"};
  static char msw3ready[]={"w <= 3  --> ready"};

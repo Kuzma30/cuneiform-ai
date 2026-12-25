@@ -214,7 +214,6 @@ void make_all_glues()
 
  snap_newpass('b');
  percgot = 0;
- Z=&string;
  BC=cell_f();
  while (1)
  {
@@ -312,7 +311,7 @@ static void glue_let_dust()
  int16_t bdiff; char dflag;
  int16_t i, nsc, ngc, n, p1, p1l, p2;
  SVERS svv1;
- char  defl, ww[40];
+ char  defl;
  uchar c1, c1l, c2, cp;
  cell bc;
  MN *mn;
@@ -510,7 +509,7 @@ static void glue_let_bad()
  cell  *B1, *B2, *BP, *BD, *BC, *EC, *WS;
  void  *k1, *k2, *k3;
  c_comp *S[8];
- char sgfl,fgd, flgBOX, ww[40];
+ char sgfl,fgd, flgBOX;
  MN  *mn;
  cell w;
  SVERS svv1, sav1, sav2;

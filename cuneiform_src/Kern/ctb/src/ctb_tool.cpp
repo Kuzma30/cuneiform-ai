@@ -79,24 +79,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //********************************************************************
 static uchar save_pack[256*128+3+CTB_DATA_SIZE]; // global bit map buffer
 static uchar zero_data[CTB_DATA_SIZE]={0};  // zero attributes              //
-static const char *error_strings[]={
-"Error free!",
-"Can't open .CTB-file",
-"Seek error",
-"Signature of CTB-file is bad",
-"Header of CTB-file is bad",
-"Not enaugh memory!",
-"Can't open .IND-file",
-"Read error",
-"False NDX !",
-"Not opened descriptor",
-"Zero address of attributes",
-"Can't used killed raster",
-"Unknown method of packing",
-"Write error",
-"Align Error",
-"Can't saved to CTB with different version"
-};
 static uint32_t mask_r[]={  255,    128,  192,  224,  240,  248,  252,  254, 255};
 //                        0      1      2    3      4    5     6     7     8
 //********************************************************************

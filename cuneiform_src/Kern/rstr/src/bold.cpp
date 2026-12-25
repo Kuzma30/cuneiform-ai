@@ -83,7 +83,6 @@ Bool boldshave(cell *C,int16_t method)
  uchar svf;
 // cell c;
 
- Z=&string;
  // memcpy (&c,C,sizeof(c));
  memcpy (sv,&C->nvers,sizeof(C->nvers)+sizeof(C->vers));
  svf = (uchar)C->flg;
@@ -366,7 +365,6 @@ Bool pimpleshave(cell *C, int16_t shave, int16_t incline)
  char df;
  uchar  svf;
 
- Z=&string;
  svf = (uchar)C->flg;
  // BEFORE SHAVE
 

@@ -113,8 +113,6 @@ struct  sheet_disk_descr    ed_sdd={0};
 // Nick 27.01.2001
 // Nick 18.06.2001
 // Nick 8.01.2002
-static int  rpstr_test_21( CSTR_rast eng, CSTR_rast enge,
-						   char *ewrd, int lang );
 
 ///////////////
 static void ed_write(uchar* p, uint16_t size)
@@ -1361,7 +1359,7 @@ uchar           ewrd[MAX_LEN_WORD+40],pwrd[MAX_LEN_WORD+40],
                 third_wrd[MAX_LEN_WORD+40],
                 sec_wrd[MAX_LEN_WORD+40],
                 language1, snapstr[1024];
-int32_t                   loc_debug=0, loc_debug_replace=1, chg, prevfrag=*linefrag;
+int32_t chg, prevfrag=*linefrag;
 Bool32          snap, first,pos, cd;
 CSTR_rast       prevbeg=*addbeg, prevend=*addend;
 CSTR_attr       lattr;
@@ -1768,50 +1766,6 @@ return  TRUE;
 ///////////
 // проверить альтернативы
 // с кем путаются буквы
-static uchar *twinAlts[256]={
-	(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),
-    (uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),
-	(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""), //32-47
-	(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""), // 48 - 57 (0-9)
-	(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""), //58-63
-	// @ABCDEFG
-	(uchar*)(""),(uchar*)("H"),(uchar*)("ES"),(uchar*)("OG"),(uchar*)("O"),(uchar*)("B"),(uchar*)("P"),(uchar*)("C"),// 64-79 @A
-	// HIJKLMNO
-	(uchar*)("AKMNRX"),(uchar*)("LT"),(uchar*)("I"),(uchar*)("H"),(uchar*)("I"),(uchar*)("H"),(uchar*)("H"),(uchar*)("CGQ"),
-	// PQRSTUVW
-	(uchar*)("FR"),(uchar*)("O"),(uchar*)("HP"),(uchar*)("B"),(uchar*)("I"),(uchar*)("V"),(uchar*)("UY"),(uchar*)(""),
-	// XYZ
-	(uchar*)("H"),(uchar*)("V"),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),
-	// @abcdefg
-	(uchar*)(""),(uchar*)("o"),(uchar*)("hn"),(uchar*)("og"),(uchar*)("o"),(uchar*)("cor"),(uchar*)("litr"),(uchar*)("oq"),// 64-79 @a
-	// hijklmno
-	(uchar*)("bn"),(uchar*)("fljtr"),(uchar*)("flirt"),(uchar*)(""),(uchar*)("fitr"),(uchar*)(""),(uchar*)("ho"),(uchar*)("cde"),
-	// pqrstuvw
-	(uchar*)("o"),(uchar*)("g"),(uchar*)("eflit"),(uchar*)(""),(uchar*)("flir"),(uchar*)("ov"),(uchar*)("ouy"),(uchar*)(""),
-	// xyz
-	(uchar*)(""),(uchar*)("v"),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),
-
-	(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""), // 128
-	(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""), // 144
-	(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""), // 160
-	(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""), // 176
-	//АБВГДЕЖЗ
-	(uchar*)("Д"),(uchar*)("ВЕ"),(uchar*)("БЕ"),(uchar*)("Т"),(uchar*)("А"),(uchar*)("БВ"),(uchar*)(""),(uchar*)("Э"), //192
-	//ИЙКЛМНОП
-	(uchar*)("Й"),(uchar*)("И"),(uchar*)("ИМНХЬ"),(uchar*)("АП"),(uchar*)("КИНП"),(uchar*)("КИМПХЫЯ"),(uchar*)("С"),(uchar*)("КЛИМН"), //200
-	//РСТУФХЦЧ
-    (uchar*)(""),(uchar*)("О"),(uchar*)("Г"),(uchar*)(""),(uchar*)(""),(uchar*)("КН"),(uchar*)("Ч"),(uchar*)("Ц"), // 208
-	//ШЩЪЫЬЭЮЯ
-	(uchar*)("Щ"),(uchar*)("Ш"),(uchar*)("ЬЫ"),(uchar*)("НЬЪ"),(uchar*)("КЪЫ"),(uchar*)("З"),(uchar*)(""),(uchar*)("Н"), // 216
-	//абвгдежз
-	(uchar*)("вно"),(uchar*)("ое"),(uchar*)("ае"),(uchar*)("т"),(uchar*)(""),(uchar*)("авс"),(uchar*)(""),(uchar*)("аэ"), //224
-	//ийклмноп
-	(uchar*)("кмнйя"),(uchar*)("ип"),(uchar*)("имнпхь"),(uchar*)("инп"),(uchar*)("кинп"),(uchar*)("акимпхыя"),(uchar*)("с"),(uchar*)("клиймн"), //232
-	//рстуфхцч
-    (uchar*)(""),(uchar*)("о"),(uchar*)("г"),(uchar*)(""),(uchar*)(""),(uchar*)("кн"),(uchar*)("ч"),(uchar*)("ц"), // 240
-	//шщъыьэю
-	(uchar*)("щ"),(uchar*)("ш"),(uchar*)("ьы"),(uchar*)("ньъ"),(uchar*)("къы"),(uchar*)("аз"),(uchar*)(""),(uchar*)("ан") // 248
-};
 //////////////
 
 ////////////////
@@ -1821,10 +1775,6 @@ static uchar *twinAlts[256]={
 // Nick 7.01.2002
 // попытка типичных для распознавания замен
 #define MAX_STANDARD 15
-static const char *standIni[MAX_STANDARD]={
-	"m", "m", "rn", "ri", "rri", "n","ll","g","g","li","h","U","Li","nn","nn"};
-static const char *standReplace[MAX_STANDARD]={
-	"rn", "rri", "m", "n", "m", "ri","g","ll","il","h","li","Li","U","rm","mr"};
 /////////
 // найти нужное место
 

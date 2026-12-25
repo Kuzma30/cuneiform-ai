@@ -103,17 +103,6 @@ static uchar pens_leg[32] = {
 36
 };
 static uchar pen_ne_12[] = {0,12,36,64,96,100,128,160 };
-static const char *legs_err[]={
- "ok",
- "1st bad", "1st uneven", "1st like \\",
- "2nd bad", "2nd uneven", "2nd like \\",
- "3rd bad", "3rd uneven", "3rd like \\",
- "1-2 bad", "1-2 uneven",
- "2-3 bad", "2-3 uneven",
- "1 ne 2","1 ne 3","2 ne 3",
- "1st far","last far",
- "1-2 # 2-3"
-};
 
 
 static uchar pen_roofm[8]={0,2,4,12,24,36,48,100};
@@ -162,7 +151,6 @@ void atlant(cell *AA, s_glue *GL, int16_t flag, int16_t flag_m)
  c_comp *cp1;
 /** static int16_t testi(cell *,char); **/
 
- Z=&string;
  discrim_un( AA, GL, flag_m );
  mcol=32000; mrow = 32000; Mrow=-32000;
  memset(at_sum,0,64);

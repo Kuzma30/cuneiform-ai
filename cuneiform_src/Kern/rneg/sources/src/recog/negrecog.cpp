@@ -69,8 +69,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 void NegRecog(CPAGE_page hCPage,NegList** proot,int& nRC,int skew)
 {
- uint32_t code_recd=512<<19;
- uint32_t code_resd=(512<<19)+(512<<16);
  CCOM_handle hNegCCOM;
  CCOM_comp * pcomp;
  Rect16* pN;
@@ -367,7 +365,6 @@ void NegRecog(CPAGE_page hCPage,NegList** proot,int& nRC,int skew)
 
 
    medium_w=GetMediumW(pN,nN);
-   int medium_h=GetMediumH(pN,nN);
 
    uchar* result=NULL;
    if(!(result=new uchar[nN*2]))
@@ -976,7 +973,6 @@ void NegAr2(uchar* pmasp,int h,int w)
 {
  int i,j;
  uchar bytep;
- int newh=h/2;
  int neww=w/2;
  int newbytewide=(neww)/8;
  if( ((neww)%8) != 0)

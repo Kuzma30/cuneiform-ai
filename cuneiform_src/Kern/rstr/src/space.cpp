@@ -123,7 +123,7 @@ void space_size(int16_t h)
  uint16_t s,ss,s1,n1,n2,x[128],y[128],hist[128];
  int32_t S;
  cell *c1,*c2,*c;
- uchar str[2100],let1,let2,fl;
+ uchar let1,let2,fl;
 
  snap_newpass('f');
 /* order();*/
@@ -1297,7 +1297,7 @@ void cont_space()
  cell *c1,*c2,*c3,*c4,*c5;
  uchar let1,let2,let3,let5;
  int16_t h,i,d,dd,d1,d2,cnt,ss;
- uchar str[80],word[300],*wrd=&word[0];
+ uchar word[300],*wrd=&word[0];
  *wrd=0;
  if (pitchsize)
 	 return;
@@ -1703,7 +1703,6 @@ int16_t get_space_size(void)
 //
 void set_space_size(int16_t spn)
 {
-	char str[80];
 
 	sp=spn;
 	spmin=sp-1;

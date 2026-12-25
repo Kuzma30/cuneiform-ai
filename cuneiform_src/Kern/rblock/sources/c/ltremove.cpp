@@ -290,8 +290,8 @@ static void CalculateDirectionsValues (BLOCK *pBlock)
 # define DD_MATRIX_HEIGHT  2
 # define DD_MATRIX_SIZE    (DD_MATRIX_WIDTH * DD_MATRIX_HEIGHT)
 
-int DQD_Matrix [DD_MATRIX_SIZE]; /* Dust Quantity Distribution */
-int DSD_Matrix [DD_MATRIX_SIZE]; /* Dust Square   Distribution */
+static int DQD_Matrix [DD_MATRIX_SIZE]; /* Dust Quantity Distribution */
+static int DSD_Matrix [DD_MATRIX_SIZE]; /* Dust Square   Distribution */
 
 static int DD_CompProc (const void *pi, const void *qi)
 {

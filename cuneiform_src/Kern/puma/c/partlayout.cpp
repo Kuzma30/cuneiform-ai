@@ -82,7 +82,6 @@ Bool32 DPumaSkipTurn( void )
 Bool32 Layout(puchar lpdata)
 {
 	Bool32 rc = TRUE;
-	int nBlock = 0;
 
 	RSCBProgressPoints CBforRS;
 	RSPreProcessImage  DataforRS;
@@ -90,7 +89,6 @@ Bool32 Layout(puchar lpdata)
 	RMCBProgressPoints CBforRM;
 	RMPreProcessImage  DataforRM;
 
-	PAGEINFO           PInfo = {0};
 	//Bool32 rc_line = TRUE;
 	//Bool32 need_clean_line = FALSE;
 	PRGTIME	prev;

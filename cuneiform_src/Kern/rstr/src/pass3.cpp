@@ -163,7 +163,6 @@ static  Bool32  cstr_kill_scaled(CSTR_line ln);
 static  void import_lines_features(void);
 static  void courier_let(CSTR_line ln);
 static  Bool del_spaces_before_carry(CSTR_line ln);
-static  void pass3_Ps(CSTR_line lin);
 static  void delete_far_dust(CSTR_line lin);
 static  void CSTR_refresh_flags(CSTR_line ln);
 static  void set_cells_language(uchar lang);
@@ -197,7 +196,6 @@ return n;
 static void  pass3_empty(CSTR_line lin,CSTR_line lino)
 {
 CSTR_attr               attrlin={0};
-CSTR_rast       rst=CSTR_GetNext(CSTR_GetFirstRaster(lin));
 
 if( lin )
     CSTR_GetLineAttr(lin, &attrlin);
@@ -999,7 +997,6 @@ if( pass2 )
     if(  eng )
         {
         Bool32 res;
-        CSTR_line  l[]={lout,lneout};
 
         language = PUMA_LANG_RUSSIAN;
         trees_load_fict();
@@ -2539,8 +2536,6 @@ return TRUE;
 
 Bool32  cstr_scaled_in_res(CSTR_line ln)
 {
-CSTR_rast       r=CSTR_GetNext(CSTR_GetFirstRaster(ln));
-CCOM_comp   *   cmp;
 return TRUE;
 }
 

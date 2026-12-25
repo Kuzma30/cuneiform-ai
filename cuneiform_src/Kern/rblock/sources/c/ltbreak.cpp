@@ -971,7 +971,6 @@ Bool TryCutBlockByVerticalSeparator (BLOCK *p, int i, Bool NotWholeBlock)
     BLOCK *q, *r;
 
     int x = (pSeps [i].xBegin + pSeps [i].xEnd) / 2;
-	int y = (pSeps [i].yBegin + pSeps [i].yEnd) / 2;
     int yFluc = (p -> Rect.yBottom - p -> Rect.yTop)
                     / SEPARATOR_FLUCTUATION_DIVIDER;
     int xFluc = (p -> Rect.xRight - p -> Rect.xLeft)

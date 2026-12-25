@@ -99,8 +99,6 @@ static char one_cut(int16_t i1, int16_t ib, int16_t ie, int16_t i2);
 static char ladjust_cut(int16_t ib, int16_t *ib0, int16_t *il, int16_t ie, int16_t d, int16_t *pmax);
 static char radjust_cut(int16_t ib, int16_t *ir, int16_t *ie0, int16_t ie, int16_t d,
                         int16_t *pmax, int16_t mode);
-static char adjust_cut(cell *LC, raster *r, struct cut_elm *cut_list,
-       seg_vers **vers_list, int16_t ncut, int16_t ib, int16_t *i0, int16_t ie, int16_t d);
 static void spec_pairs();
 static int16_t right_bound(raster *r, int16_t x1, int16_t x2, int16_t y1, int16_t y2);
 static int good_path(struct cut_elm *cut_list, int16_t ncut);

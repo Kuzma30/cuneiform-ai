@@ -68,8 +68,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "extract.h"
 #include "minmax.h"
 
-
-static Bool StringProcessVerticalBreaking (STRING *p);
 
 
 

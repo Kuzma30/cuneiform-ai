@@ -129,7 +129,6 @@ static char log_str[256], *log_s;
 
 static void lsnap(char user,cell *C,const char *txt, int16_t p)
 {
- char wrk[16];
  return;
 }
 
@@ -877,7 +876,6 @@ int16_t estcomp(char user, cell *B1, SVERS *save, int16_t trs, int16_t bnd1, int
  uchar c, c_sacc, ct, svarg;
  int16_t flag_m, flg_own, disd;
  uchar  p1, pans, dup;
- char wrk[32];
  char *pmsg;
  cut_pos *wcp;   // to cover dummy arg warning;
  extern int16_t best_answer_BOX;
@@ -1363,7 +1361,6 @@ void make_all_cuts()
  int16_t num_shaves=0;       // Oleg : use pimples shaving
 
 
- Z=&string;
  cpnt0 = cut_pnts;
  my_cut_points = cut_pnts;
  cposd.flag=8;  // dummy cut position

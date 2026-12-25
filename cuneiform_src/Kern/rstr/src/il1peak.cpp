@@ -98,7 +98,6 @@ void extremum (pchar func, int16_t n_func, int16_t from, int16_t to, int16_t thr
  int16_t width;
  int16_t bnd;
 
- Z=&string;
  width=to+1-from;
  min=gmin=10000;
  max=gmax=0;

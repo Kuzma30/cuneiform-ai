@@ -124,25 +124,11 @@ typedef struct tagCutAdd
   SVERS vers; //его версии
 } CutAdd;
 
-static Bool make_cell_string(CSTR_rast wb, CSTR_rast we);
-static void calc_bl();
-static void comptorast(c_comp *cp1, StrRaster *raster);
-static void inttorast( StrRaster *r, int32_t h, int32_t end, int32_t lth);
-static void fict_sect(CutPoint *sec, CutAdd *sec_add, GraphNode *node, int16_t x, int16_t px);
-static void close_ds(CutPoint *sec, CutAdd *sec_add, GraphNode *node, int16_t x, int16_t px);
-static void cor_sect(cell *C, CutPoint *cut, int16_t left, int16_t down);
-static Weight match(uchar *word);
-static int32_t inc(CutPoint **cutp, int32_t i, int32_t ie, int32_t set);
-static int32_t dec(CutPoint **cutp, int32_t i, int32_t ie, int32_t set);
-static int32_t select_cells(int32_t il, int32_t ir, uchar cut_fl, cell **cells);
-static void set_bad_vers(SVERS *c);
 
 
 
 #define MAX_CUT_POINT LINE_WIDTH/8
-static GraphNode   layer1[MAX_CUT_POINT],layer2[MAX_CUT_POINT],*cur_layer=layer1,*prev_layer=layer2;
 #define vers_list (vers_pool.node)
-static MatchWordPar *param;
 
 
 

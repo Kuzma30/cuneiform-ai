@@ -133,7 +133,6 @@ typedef struct tagFLLData
 const int line_distance = 10;
 const int size_Point32 = sizeof(Point32);
 const int size_int32_t = sizeof(int32_t);
-const int size_DLine = sizeof(DLine);
 static const uchar bits_array[] = {128, 64, 32, 16, 8, 4, 2, 1};
 
 extern int32_t hRLINE_Pass2Lost1;
@@ -461,7 +460,6 @@ Bool32 getLostLines(const FLLData *work_data, const LineData* aCPLines, const in
 	int32_t cp = 0, cp_level;
 	int32_t nIncline = work_data->pInfo->Incline2048;
 	bool bshowcp = work_data->bShowCP;
-	Handle hWnd = work_data->hWnd;
 	int32_t i;
 
 	for (i = 0; i < nCPLines; i++)
@@ -646,20 +644,13 @@ Bool32 extractLines(const FLLData *work_data, Point32 *aCP, const int32_t nCP,
 	memset(aCPStatus, 0, nCP*size_int32_t);
 	qsort(aCP, nCP, size_Point32, CompareY);
 
-	PAGEINFO* page_info = work_data->pInfo;
 	Point32 plast_cp;
 	int32_t nWork, first_cp = 0, finish_cp = nCP, last_cp;
-	int32_t nIncline = page_info->Incline2048;
-	int32_t page_beg_x = work_data->page_beg_x;
-	int32_t page_beg_y = work_data->page_beg_y;
-	int32_t page_end_x = work_data->page_end_x;
-	int32_t page_end_y = work_data->page_end_y;
 	int32_t line_distance_x = work_data->line_distance_x;
 	int32_t line_distance_y = work_data->line_distance_y;
 	int32_t near_ld_x = line_distance_x>>1;
 	int32_t near_ld_y = line_distance_y>>1;
 	bool bShowCR = work_data->bShowCheckedRects;
-	bool bPrintCR = work_data->bPrintCheckedRects;
 
 	do
 	{

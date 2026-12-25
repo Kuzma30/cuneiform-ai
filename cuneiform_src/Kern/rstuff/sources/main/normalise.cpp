@@ -281,7 +281,6 @@ Bool32 PreProcessImage( PRSPreProcessImage Image )
 {
 
 	Bool32 gbAutoRotate          = Image->gbAutoRotate;
-	puchar *gpRecogDIB           = Image->pgpRecogDIB;
 	CPAGE_page hCPAGE                = Image->hCPAGE;
 	const char * glpRecogName    = *Image->pglpRecogName;
 	PCIMAGEBITMAPINFOHEADER info = (PCIMAGEBITMAPINFOHEADER)Image->pinfo;

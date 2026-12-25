@@ -97,8 +97,6 @@ extern puchar fontBOX/*,auto_pool*/;    /* BOX table for font  */
 puchar  omniBOX;    /* BOX save table for omni  */
 
 int16_t best_answer_BOX;
-static void store_bests(int16_t);
-static void store_all_bests(int16_t);
 static indBOX *wiptr, *indp;
 static uchar curlet;
 
@@ -355,7 +353,6 @@ elmBOX  *matr,  *wmatr;
 puchar klist;
 
 t_answer *ans_ptr;
-Z=&string;
 
 memset(&RR,0,sizeof(RR));
 indp = (indBOX *) tableBOX;
@@ -460,7 +457,6 @@ t_answer *ans_ptr;
 uint16_t vect[16];
 uint16_t  nAll;
 
-Z=&string;
 
 memset(&RR,0,sizeof(RR));
 vectp=SBOX->matrBOX.vect;
@@ -570,7 +566,6 @@ static puchar list_BOX(puchar free, int16_t typl)
  indBOX *owiptr;
  elmBOX *matr, *wmatr;
 
- Z=&string;
 
  full_list[typl] = free;
 

@@ -114,10 +114,6 @@ int16_t	dis_figa_right(STICK_SIGNUMS *s);
 int16_t	dis_slash(STICK_CHARS *l,STICK_CHARS *r,STICK_SIGNUMS *s);
 int16_t	dis_vert(STICK_CHARS *l,STICK_CHARS *r,STICK_SIGNUMS *s, int16_t add_flag, char type);
 /*......................................................................*/
-static uchar config_f( STICK_CHARS *l,STICK_CHARS *r);
-static uchar config_r( STICK_CHARS *l,STICK_CHARS *r);
-static uchar config_t( STICK_CHARS *l,STICK_CHARS *r);
-static uchar config_1( STICK_CHARS *l,STICK_CHARS *r);
 /*......................................................................*/
 /*		NOTA BENE: some functions without DECLARATION:
  *  int16_t similar_excl(STICK_CHARS *l,STICK_CHARS *r,STICK_SIGNUMS *s)

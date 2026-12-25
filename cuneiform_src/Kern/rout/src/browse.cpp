@@ -91,8 +91,8 @@ Bool BrowsePage(
 		wantSkipTableCells и
 		wantSkipParagraphs
 */
-	long sections=0, columns=0, frames=0;
-	long indexSection=0, indexColumn=0, indexFrame=0;
+	long sections=0, columns=0;
+	long indexSection=0, indexColumn=0;
 
 	// Текущие объекты на всех уровнях
 	gSectionHandle = NULL;
@@ -219,8 +219,8 @@ Bool BrowseParagraphs(CED_para hParentObject,
 		wantSkipTableCells и
 		wantSkipParagraphs
 */
-	long objects=0, lines=0, chars=0;
-	long indexObject=0, indexLine=0, indexChar=0;
+	long lines=0, chars=0;
+	long indexLine=0, indexChar=0;
 	CED_para hObject = NULL;
 
 	gParagraphHandle = NULL;

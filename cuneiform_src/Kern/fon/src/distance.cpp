@@ -1026,8 +1026,6 @@ static int AddTestRecogCollection( uchar *rast,int xbit,int yrow,
 ///////////////////////
 //#define KOEFF 4
 ///////////////////////
-static int ScaleSymbol(uchar *inbuf, int fullByte, int allSizeX, int allSizeY,
-		uchar *outbuf, int newX, int newY);
 
 ///////////////////////////
 static uchar *tmpBufScale = NULL;

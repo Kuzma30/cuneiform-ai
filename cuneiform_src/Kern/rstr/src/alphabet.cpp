@@ -465,7 +465,6 @@ void serbian_J2j(void)
 B_LINES my_bases;
 cell *c,*e;
 int16_t   n;
-char bb[90];
 
 get_b_lines(NULL,&my_bases);
 for(c=cell_f()->nextl,e=cell_l();c!=e;c=c->nextl)

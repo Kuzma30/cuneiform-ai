@@ -75,9 +75,6 @@ Bool32 CheckAreaForComps(CCOM_handle hCCOM, CCOM_handle hCCOM_big, Rect32 rect, 
 	uint32_t i;
 	comp =  NULL;
 
-	Rect16 rect1;
-	uint32_t key = 111;
-	uint32_t color = 23000;
 
 	Handle MainWindowD=NULL;
     MainWindowD=NULL;

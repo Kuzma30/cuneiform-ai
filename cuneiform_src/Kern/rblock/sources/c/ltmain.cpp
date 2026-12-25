@@ -85,7 +85,7 @@ extern uint16_t run_options;
 /*********************************/
 //CPAGE_block hBlocksAfterFirstExtraction = NULL;
 
-Bool bOptionForceOneColumn      = FALSE;
+static Bool bOptionForceOneColumn      = FALSE;
 Bool bOptionBusinessCardsLayout = FALSE;
 
 Bool bOptionBlocksRemovingByPageMatrix       = TRUE;

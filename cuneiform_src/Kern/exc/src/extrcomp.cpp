@@ -1618,7 +1618,7 @@ BOXINT *pInts;
 BOXINT *pAfterInts;
 BOXINT *pInt;
 int             xEnd, xBeg, y, hmin, hmax;
-int16_t     top=upper+h, right=left+w;
+int16_t right=left+w;
 
 
 memset( work_raster,0, wcomp.rw*wcomp.h);

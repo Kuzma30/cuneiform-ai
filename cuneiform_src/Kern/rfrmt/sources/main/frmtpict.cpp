@@ -157,8 +157,6 @@ Bool WritePict( uint32_t IndexPict,RtfSectorInfo* SectorInfo /*, CString* PictSt
 {
 	uint32_t        PictNumber    = 0;
 //	int           Realx,Realy;
-	Point32       RtfLt = {0};
-	CPAGE_PICTURE pict = {0};
 
 
 
@@ -200,10 +198,8 @@ Bool WritePict( uint32_t IndexPict,RtfSectorInfo* SectorInfo /*, CString* PictSt
 	{
 		CIMAGE_InfoDataInGet in = {0};
 		CIMAGEBITMAPINFOHEADER image_info = {0};
-		uint32_t nSize = 0;
 		Point32 Lr = {0};
 		Point32 Wh = {0};
-		Point32 PLr = {0};
 		Point32 LrN = {0};
 		Point32 WhN = {0};
 		uint16_t    FrameOffset=0;
@@ -337,7 +333,6 @@ Bool WritePict( uint32_t IndexPict,RtfSectorInfo* SectorInfo /*, CString* PictSt
 				if(!RIMAGE_Rotate((puchar)lpName,(puchar)szRotateName,
 					pinfo.Incline2048,2048, 0))
 				{
-					char * lp = (char*)RIMAGE_GetReturnString(RIMAGE_GetReturnCode());
 					rc = FALSE;
 				}
 				else

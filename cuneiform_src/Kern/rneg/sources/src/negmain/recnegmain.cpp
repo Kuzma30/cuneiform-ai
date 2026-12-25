@@ -117,14 +117,7 @@ RNEG_FUNC(void) RNEG_RecogNeg(CCOM_handle hCCOM, CPAGE_page hCPage,uchar* pImage
 
 
 // LDPUMA_ConsoleN("");
- int time=clock();
 
- uint32_t code_sersized=(512<<16);
- uint32_t code_normd=(512<<17);
- uint32_t code_colord=(512<<17)+(512<<16);
- uint32_t code_cutd=(512<<18);
- uint32_t code_cutstrd=(512<<18)+(512<<16);
- uint32_t code_sized=(512<<18)+(512<<17);
 
  #define NEGA   1<<14
  #define VERTICA 1<<13
@@ -380,7 +373,6 @@ RNEG_FUNC(void) RNEG_RecogNeg(CCOM_handle hCCOM, CPAGE_page hCPage,uchar* pImage
 
  DelIn(hCPage,&root,nRC);
 
- int time_stuff=clock();
 
 /* Осуществляется распознование из массива кандидатов*/
  if(flag_rimage_rotate)
@@ -623,7 +615,6 @@ Bool IfNeedGlobalRotate(NegList* root,int& skew)
  Rect16 Rc;
  int w;
  int h;
- Bool fl_break=FALSE;
  int modskew=skew;
  if(modskew<0)
 	 modskew=-modskew;

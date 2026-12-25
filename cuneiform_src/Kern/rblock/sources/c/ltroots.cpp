@@ -86,26 +86,26 @@ uint32_t   nRoots = 0;
 
 ROOT  *pAfterRoots;
 
-int16_t  nOriginalRoots;
+static int16_t  nOriginalRoots;
 ROOT *pAfterOriginalRoots;
 
-ROOT_EXT *pRootExts      = NULL;
-ROOT_EXT *pAfterRootExts = NULL;
-int nRootExts = 0;
+static ROOT_EXT *pRootExts      = NULL;
+static ROOT_EXT *pAfterRootExts = NULL;
+static int nRootExts = 0;
 
 int nRootSpaceWidth;
 int nRootSpaceHeight;
 RECTANGLE rRootSpace;
 
 int   nPageHeight;
-int   nSuitablePageHeight;
-int   nPageOffset;
+static int   nSuitablePageHeight;
+static int   nPageOffset;
 
-ROOT_STRIP *pRootStrips = NULL;
-int nRootStrips = 0;
+static ROOT_STRIP *pRootStrips = NULL;
+static int nRootStrips = 0;
 
-int nRootStripsStep;
-int nRootStripsOffset;
+static int nRootStripsStep;
+static int nRootStripsOffset;
 
 # ifdef LT_STAND_ALONE
 # define ROOTS_MEMORY_QUANTUM   1024

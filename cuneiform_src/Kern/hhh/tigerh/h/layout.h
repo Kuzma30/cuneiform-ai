@@ -161,11 +161,7 @@ struct _RootStrip
         ROOT *pEnd;
     };
 
-extern ROOT_STRIP *pRootStrips;
-extern int nRootStrips;
 
-extern int nRootStripsStep;
-extern int nRootStripsOffset;
 
 # ifdef LT_STAND_ALONE
 # endif
@@ -235,11 +231,7 @@ struct _Interval
         COMP  *pComp;
     };
 
-extern INTERVAL *pIntervals;
-extern int nIntervals;
 
-extern INTERVAL *pPrevIntervals;
-extern int nPrevIntervals;
 
 void IntervalsInit (void);
 void IntervalsBuild (int y);
@@ -262,9 +254,6 @@ struct _Strip
 # define STRIPS_POOL_FIRST_ALLOCATION      1000
 # define STRIPS_POOL_ALLOCATION_QUANTUM    500
 
-extern STRIP *pStripsPool;
-extern int   nStripsPoolLength;
-extern STRIP *pFreeStripsList;
 
 STRIP *StripNew (void);
 void StripDelete (STRIP *pStrip);
@@ -296,9 +285,6 @@ struct _Component // equal to COMP
 # define COMPS_POOL_FIRST_ALLOCATION     100
 # define COMPS_POOL_ALLOCATION_QUANTUM   50
 
-extern COMP *pCompsPool;
-extern int  nCompsPoolLength;
-extern COMP *pFreeCompsList;
 
 extern COMP *pCompsList;
 
@@ -369,7 +355,6 @@ void CompsFreeData (void);
 # define PAGE_MATRIX_REAL_HEIGHT (PAGE_MATRIX_HEIGHT << PAGE_COMP_SHIFT)
 
 extern uchar *PageMatrix;   /* [PAGE_MATRIX_SIZE] */
-extern Bool bPageMatrixInitialized;
 
 void PageMatrixInit (int nWidth, int nHeight);
 void SpecCompPut (MN *mn);
@@ -504,12 +489,7 @@ struct _Block
 };
 
 extern BLOCK *pBlocksList;
-extern BLOCK *pHighEmbeddingBlocksList;
-extern BLOCK *pLowEmbeddingBlocksList;
-extern BLOCK *pLeftBlocksList;
-extern BLOCK *pRightBlocksList;
 extern BLOCK *pTopBlocksList;
-extern BLOCK *pBottomBlocksList;
 extern int nNextBlockNumber;
 
 Bool RectIsCrossed (RECTANGLE *p, RECTANGLE *q);
@@ -569,12 +549,6 @@ void HystogramFreeData (void);
 # define MARKED_CELL          2
 # define SUSPICION_COMP_CELL  4
 
-extern uchar *pSB_Matrix;
-extern int  nSB_Width;
-extern int  nSB_Height;
-extern int  nSB_Size;
-extern int  nSB_CellWidth;
-extern int  nSB_CellHeight;
 
 # if defined (LT_DEBUG) || defined (SE_DEBUG)
 extern BLOCK *pSB_Block;
@@ -711,10 +685,6 @@ struct _BackupCopy
     SHT          *sht;      // Ёе ®ЇЁб вҐ«Ё
 };
 
-extern BACKUP_COPY *pBC_First;
-extern BACKUP_COPY *pBC_Last;
-extern BACKUP_COPY *pBC_Current;
-extern int nBC_Copies;
 
 void LayoutBackup (void);
 void LayoutBackupFreeData (void);
@@ -751,7 +721,6 @@ void LayoutPart2 (void);
 extern int  LT_DebugGraphicsLevel;
 # endif
 
-extern Bool bOptionForceOneColumn;
 extern Bool bOptionBusinessCardsLayout;
 
 extern Bool bOptionBlocksRemovingByPageMatrix;

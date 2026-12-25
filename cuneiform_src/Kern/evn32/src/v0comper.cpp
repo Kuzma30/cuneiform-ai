@@ -107,7 +107,6 @@ static void upper_col(int16_t col);
 static void lower_row(int16_t row);
 static void lower_col(int16_t col);
 void ev_lang_filter();
-static int16_t is_english(uchar ch);
 
 extern uchar ev_rt_num_ln;
 int16_t events_recog_rt()

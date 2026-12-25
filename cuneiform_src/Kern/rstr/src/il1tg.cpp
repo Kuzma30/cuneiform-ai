@@ -162,7 +162,6 @@ static int16_t  gmin                    (puchar, int16_t, int16_t);
 static int16_t  vertsym                 (int16_t);
 static int16_t  centrsym                (int16_t);
 static Bool increase                (puchar, int16_t, int16_t);
-static Bool decrease                (puchar, int16_t, int16_t);
 static int16_t  difference              (puchar, int16_t, int16_t);
 static int16_t  valley                  (puchar, int16_t, int16_t, int16_t);
 static Bool fill                    (puchar, int16_t, int16_t, int16_t);
@@ -195,7 +194,6 @@ void il1 ()
 {
     cell *C;
 
-    Z=&string;
 
     set_mem ();
     snap_newpass ('c');

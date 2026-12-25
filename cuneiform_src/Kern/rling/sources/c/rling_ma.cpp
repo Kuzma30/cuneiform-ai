@@ -115,13 +115,9 @@ void append_by_lang(int16_t lang, pchar src, pchar dst);
 int16_t to_voc();
 ///////////////////////////////////////////////////////////
 void trees_load_rling(void);
-static void read_rec_file(int16_t fileno, puchar pool, puchar * end);
-static puchar load_BOX(puchar free);
 static void reload_lang_vocs();
 static void correct_let_tables(void); // ўл§лў Ґвбп ў д ©«Ґ EMBBOX.C: load_BOX()
 static void correct_letters_pidx_table(void);
-static puchar list_BOX(puchar free, int16_t typl);
-static void straight_BOX(puchar free);
 
 uchar language;
 uchar multy_language;

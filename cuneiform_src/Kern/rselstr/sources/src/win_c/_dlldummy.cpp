@@ -861,7 +861,6 @@ char c;
     if((c=getchar())=='d'){
         void break_point_data (char * c);
         static char stop_here_byte=0;
-        static unsigned short int * stop_here_check=0;
 
         stop_here_byte++; 
         }

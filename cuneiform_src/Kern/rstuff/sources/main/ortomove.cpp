@@ -187,7 +187,6 @@ Bool32 OrtoMove(PRSPreProcessImage Image)
 	 BITMAPINFOHEADER * lp = NULL ;
 	 if(CIMAGE_ReadDIB((puchar)ImageName,(Handle*)&lp,TRUE))
 	 {
-	  Handle hwnd = NULL;
 	  info.Images|=IMAGE_ORTOMOVE;
 	  strcpy((char*)info.szImageName,PUMA_IMAGE_ORTOMOVE);
 	  SetPageInfo(hCPage,info);

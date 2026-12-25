@@ -87,7 +87,6 @@
 
 #include "compat_defs.h"
 
-static int DiskriminatorTest(void);
 
 static char alphabet[256];
 static FONBASE fonbase = { 0, 0, 0, 0, 0 };

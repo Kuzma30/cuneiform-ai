@@ -72,11 +72,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "amt_geom.h"
 /*----------    Управление локальное    ----------------------------------------------------------*/
 /*+ (AverageRoundToBig) +*/
-static const double HALF = .5; ///< половина :-)
 /*+ (MakeInternalRectId) +*/
-static const int SIZE_SKEW_SCALE = 1024; ///< масштаб шкалы углов
 /** Максимальный по модулю угол для нормального распознавания */
-static const int MAX_ABS_SKEW = SIZE_SKEW_SCALE / 2;
 /*----------    Локальные функции    -------------------------------------------------------------*/
 /**
     \brief Функция обрезания линии по уровню

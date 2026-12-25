@@ -99,7 +99,7 @@ void progress_finish(void) {
 
 
 
-extern uchar work_raster[], work_raster_1[];
+extern uchar work_raster[];
 extern uint16_t lpool_lth;
 extern uchar lpool[];
 

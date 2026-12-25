@@ -158,16 +158,11 @@ typedef struct
 
 extern ROOT *pRoots;
 extern uint32_t  nRoots;
-extern int16_t  nOriginalRoots;
 extern ROOT *pAfterRoots;
 extern ROOT *pAfterOriginalRoots;
 
-extern ROOT_EXT *pRootExts;
-extern ROOT_EXT *pAfterRootExts;
 
 extern int   nPageHeight;
-extern int   nSuitablePageHeight;
-extern int   nPageOffset;
 
 # define MAX_DUST_WIDTH   8
 # define MAX_DUST_HEIGHT  8

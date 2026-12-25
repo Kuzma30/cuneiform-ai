@@ -168,7 +168,6 @@ static int32_t num_keg,num_keg_opt;     //количество кеглей на
 static KegStat  keg_stats;            //статистика кеглей на исходной странице
 static uchar max_keg=0,min_keg=255;   //минимальный и максимальный кегли на страницы
 static int32_t version;                 //версия строки
-static uint32_t key=1;                  //для snap'а
 static int32_t num_frag=0;              //число фрагментов на странице
 static Bool fr_ovf;                   //на странице больше FRAG_PAGE фрагментов
 static int16_t fragments[LINE_PAGE+FRAG_PAGE],*fragments_end=NULL,*cur_fragment;
@@ -212,7 +211,6 @@ static Bool prev_word();
 static Bool cur_word_eq(PageWord *cmp);
 static void set_word_keg(uchar keg);
 static uchar get_word_keg();
-static Bool contain(Rect32 *b, Rect32 *s);
 
 static CPAGE_block find_hBlock(int32_t fragment);
 static void cover_rect(Rect32 *main_area, Rect32 *rect);
@@ -228,7 +226,6 @@ static void keg_frag_stats();
 
 Bool32 CorrectKegl(int32_t ver)
 {
-  uint32_t key=1;
 
   hCPAGE = CPAGE_GetHandlePage( CPAGE_GetCurrentPage());
 
@@ -713,7 +710,6 @@ static void  cor_gen_fragment()
 
 static void mark_word(uint32_t color)
 {
-  CSTR_rast_attr  attr;
 }
 
 static Bool  set_cur_word(PageWord *pw)
@@ -977,14 +973,12 @@ static int cur_line=INT_MAX;
 static void garbage_fragments()
 {
   RecStat *rsti;
-  CSTR_line line=CSTR_GetLineHandle (1, version);
 #define  HOLE32 {0x7FFFFFF, 0x7FFFFFF,0,0}
   Rect32 main_area=HOLE32,hole=HOLE32,*page_num=NULL;
   Bool main_found=FALSE;
   int32_t mainsize;
   Bool add=FALSE,ingap;
   CPAGE_block  hBlock;
-  uint32_t k_cur=key+1;
   uchar vproj[V_SIZE]={0};
 
   min_keg=255,max_keg=0;

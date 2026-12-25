@@ -121,7 +121,7 @@ RVERLINE_FUNC(Bool32) RVERLINE_MarkLines (CCOM_handle hCComp, CPAGE_page hCPage)
 	char Str[256];
 	const char *file_name;
 	Rect16 *pRc;
-	int nRC, LimComp, rot;
+	int nRC, LimComp;
 	int *pWhatDo;
 	int iZher[MaxZherTotal], nZher;
 	void *Zhertvy[MaxZherTotal];

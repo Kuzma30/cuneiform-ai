@@ -64,6 +64,5 @@ static int16_t  create_new_bas (cell *first, int16_t cmps);
 static int16_t try_TM (cell **first, int16_t num);
 static void ReRecogComponents (int16_t mode);
 static void init_sublist (int16_t mode);
-static uchar is_dig (uchar letter);
 
 #define MAX_TM_COMPS 8

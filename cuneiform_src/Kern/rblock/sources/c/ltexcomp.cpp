@@ -82,19 +82,19 @@ static int  nHeight;
 static int  nSize;     // резонно предположить, что это -- размер матрицы
 static int  BlackMask; // что выделяем; нормальное значение -- PMC_ROOT
 
-INTERVAL *pIntervals = NULL;
-int nIntervals = 0;
+static INTERVAL *pIntervals = NULL;
+static int nIntervals = 0;
 
-INTERVAL *pPrevIntervals = NULL;
-int nPrevIntervals = 0;
+static INTERVAL *pPrevIntervals = NULL;
+static int nPrevIntervals = 0;
 
-STRIP *pStripsPool      = NULL;
-int   nStripsPoolLength = 0;
-STRIP *pFreeStripsList  = NULL;
+static STRIP *pStripsPool      = NULL;
+static int   nStripsPoolLength = 0;
+static STRIP *pFreeStripsList  = NULL;
 
-COMP  *pCompsPool       = NULL;
-int   nCompsPoolLength  = 0;
-COMP  *pFreeCompsList   = NULL;
+static COMP  *pCompsPool       = NULL;
+static int   nCompsPoolLength  = 0;
+static COMP  *pFreeCompsList   = NULL;
 
 COMP *pCompsList = NULL;
 static int nNextCompNumber = 1;

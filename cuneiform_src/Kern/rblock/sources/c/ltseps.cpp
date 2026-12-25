@@ -130,7 +130,6 @@ void SeparatorsGet (void)
 	int32_t nPics;
 	POLY_  *pPics;
 //	extern Handle hUseCLine;
-    uint32_t size_line_com=sizeof(LINE_COM);
 	CLINE_line hline;
 	extern CLINE_container HCLINE;
 

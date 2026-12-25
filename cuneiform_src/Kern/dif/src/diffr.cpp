@@ -145,8 +145,6 @@ static int16_t up_down_zones(uchar *raster, int16_t D_X, int16_t dx, int16_t dx0
       int16_t start1, int16_t stop1,   int16_t start2, int16_t stop2);
 static int16_t DiskrVertCE(uchar *RASTR,int16_t D_X,int16_t dx,int16_t dy,int16_t X,
                         uchar let, uchar inc);
-static int16_t AngleBottomRight(uchar *raster,int16_t D_X,int16_t hei);
-static int16_t AngleTopRight(uchar *raster,int16_t D_X,int16_t hei);
 static Bool32 DiskrJuCut(int16_t nfoot, int16_t dx);
 
 /*  clear diskrimination flags */

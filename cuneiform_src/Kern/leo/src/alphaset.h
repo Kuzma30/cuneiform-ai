@@ -66,7 +66,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // 2 - Digital
 // 4 - Roma digit
 //
-static uchar typ_of_alpha[256] = {
+inline uchar typ_of_alpha[256] = {
      0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 //                                                         last 0f
      0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -98,7 +98,7 @@ static uchar typ_of_alpha[256] = {
    };
 
 
-static uchar up_of_alpha[256] = {
+inline uchar up_of_alpha[256] = {
      0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 //                                                         last 0f
      0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -129,7 +129,7 @@ static uchar up_of_alpha[256] = {
 //
    };
 
-static uchar leo_accepted[256]={
+inline uchar leo_accepted[256]={
   0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 //                                                         last 0f
      0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,

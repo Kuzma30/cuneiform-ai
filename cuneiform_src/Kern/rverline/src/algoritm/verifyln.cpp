@@ -399,7 +399,7 @@ void InvestLongLineWithBoxes (LineInfo *pLns, Rect16 *pRc, int *pWhatDo
 /*----------------------------------------------------------------------------*/
 void WriteResForLines (void *vLti)
 {
-	int i, n, rot;
+	int i, n;
 	int L_Bad, L_Doubt, L_Good;
 	LineInfo *pLns;
 	LinesTotalInfo *pLti;

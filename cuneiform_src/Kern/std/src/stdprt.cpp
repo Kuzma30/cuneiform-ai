@@ -71,21 +71,6 @@ static XStack<StdPrtEventData> xsEventTypeData;
 
 
 
-static StdPrtEvent szStdPrtSysEventList[] =
-   {
-      {"Зарегистрирован тип сообщения номер %03i(%i параметров). Строка сообщения - \"%s\"",SPE_PUBLIC|SPE_WAIT|SPE_WITHTIME,0,0}, // Регистрация события
-      {"Сообщение системного таймера:\t%s",0,1,0}, // таймер
-      {"%s транзакции:\tмашина-%s\tпроцесс-%s\tпользователь-%s",SPE_PUBLIC|SPE_WAIT|SPE_WITHTIME,2,0},
-      {"",SPE_PUBLIC|SPE_WAIT,3,0},
-      {"",SPE_PUBLIC|SPE_WAIT,4,0},
-      {"",SPE_PUBLIC|SPE_WAIT,5,0},
-      {"",SPE_PUBLIC|SPE_WAIT,6,0},
-      {"",SPE_PUBLIC|SPE_WAIT,7,0},
-      {"",SPE_PUBLIC|SPE_WAIT,8,0},
-      {"На машине %s подсистема - %s %s, пользователь - %s",SPE_PUBLIC|SPE_WAIT|SPE_WITHTIME,9,0},
-      {"Процесс %s %s(машина - %s, пользователь - %s)",SPE_PUBLIC|SPE_WAIT|SPE_WITHTIME,10,0},
-      {"Документ %s %s оператором - %s, машина - %s, примечание %s",SPE_PUBLIC|SPE_WAIT|SPE_WITHTIME,11,0}
-   };
 
 //static CSysDataEventTypeList SysDataToEventTypeList; // РґРѕР±Р°РІР»РµРЅРёРµ СЃРёСЃС‚РµРјРЅС‹С… СЃРѕРѕР±С‰РµРЅРёР№ РІ xsEventTypeData
 

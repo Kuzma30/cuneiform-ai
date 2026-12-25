@@ -1262,7 +1262,6 @@ static void delete_int(bas_ln *bp) {
 }
 
 void prt_interval(bas_ln *bp) {
-	char ww[128];
 
 }
 

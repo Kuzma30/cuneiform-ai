@@ -18,6 +18,11 @@ if(CMAKE_COMPILER_IS_GNUCC AND NOT WIN32)
     endif()
 endif()
 
+# Unused file-local entities and locals: the tree is kept free of them.
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wunused-variable -Wunused-function -Wunused-const-variable")
+endif()
+
 # Stop MSVC complaints about POSIX functions.
 if(MSVC)
     add_definitions(-D_CRT_SECURE_NO_WARNINGS)

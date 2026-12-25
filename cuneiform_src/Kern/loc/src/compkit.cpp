@@ -69,7 +69,6 @@ extern uint16_t lpool_lth;
 extern uchar work_raster[];
 extern version * start_rec, * rec_ptr;
 extern uchar  *events_tree, *events_tree_rt;
-static void boxes_to_line();
 Bool16 init_event_trees(void);
 void event_close(void);
 

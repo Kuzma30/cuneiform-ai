@@ -237,7 +237,6 @@ Bool32 CRTurner::Turn180LA(PCTDIB pInDIB, PCTDIB pOutDIB) {
 	puchar sPix;
 	puchar nPix;
 	uint32_t wLines = pInDIB->GetLinesNumber();
-	uint32_t sLineWidth = pInDIB->GetLineWidth();
 	uint32_t sBytesPerLine = pOutDIB->GetUsedLineWidthInBytes();
 	uint32_t cByte;
 

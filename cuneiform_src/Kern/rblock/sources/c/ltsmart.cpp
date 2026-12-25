@@ -75,12 +75,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "my_mem.h"
 
 
-uchar *pSB_Matrix = NULL;
-int  nSB_Width;
-int  nSB_Height;
-int  nSB_Size;
-int  nSB_CellWidth;
-int  nSB_CellHeight;
+static uchar *pSB_Matrix = NULL;
+static int  nSB_Width;
+static int  nSB_Height;
+static int  nSB_Size;
+static int  nSB_CellWidth;
+static int  nSB_CellHeight;
 
 # define NEEDED_COMP_MIN_WIDTH  8
 # define NEEDED_COMP_MIN_HEIGHT 8

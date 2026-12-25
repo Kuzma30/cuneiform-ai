@@ -225,18 +225,6 @@ void RtfAssignRect_CRect_CRect(tagRECT *s1,tagRECT *s2);
 
 ////////////// functions, which are moved from other modules //////////////
 static HWND h_found=NULL;
-static Bool __stdcall FindByPartOfTitle( HWND hwnd,	      // handle to parent window
-                                             LPARAM lParam 	) // application-defined value
-{
-   char title[256];
-   ::GetWindowText(hwnd, title, sizeof(title));
-   if (strstr(title, (char*)lParam))
-   {
-		 h_found=hwnd;
-      return FALSE;  // don't continue
-   }
-   return TRUE;
-}
 
 int ConsMess( const char* str, ... )
 {
@@ -530,9 +518,9 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 //====
 {
 	int16_t     i,nVmax=3*MAX_COL,nHmax=3*MAX_COL,nV,nH,j;
-	int16_t     nT=nVmax+1,fl,tmp,InBegFrm,NumF,ThresX,ThresY;
+	int16_t fl,tmp,InBegFrm,NumF,ThresX,ThresY;
 	int16_t     left,right,top,bottom,NumMax=3*MAX_COL,MaxOld;
-	int16_t     *intr,*begI,*endI,NumT=nVmax+1;
+	int16_t     *intr,*begI,*endI;
 	int16_t     k_colnt,k_colnt1,k_colt,minz;
 	int16_t     fl_beg/*Признак первого расщепления на колонки*/;
 	int16_t     order/*Тип искомой упорядоченности:HOR - горизонт. или VER - вертикал.*/;
@@ -543,7 +531,6 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 	KNOTT     **colt,**colnt,**colnt1,*ptr;
 	LINE_KNOT *LineVK,*LineHK;
 	STAT_CELL *StatCell=(STAT_CELL*)malloc(sizeof(STAT_CELL));
-	const char*err="CreateTreePlainTxt1";
 
 	CONS_MESS1("===  CreateTreePlainTxt1  === ");
 
@@ -974,7 +961,7 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 int16_t AddLine1(LINE_KNOT **Line1,int16_t *nCurr,int16_t *nMax,int16_t Coor,int16_t Thres)
 //==
 {
-	int16_t i,fl=-1,n; LINE_KNOT *Line=*Line1;
+	int16_t i,n; LINE_KNOT *Line=*Line1;
 	for(i=0; i < *nCurr; ++i)
 		if(abs(Line[i].beg-Coor) < Thres)
 			return i;
@@ -1680,9 +1667,8 @@ int16_t CalcNumDau(KNOTT *Knot)
 Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 {
 	int16_t  nc,ns,nw,nz,fl,i,i_ns1,i_nsb,i_nse,j,ih,iv,iv1,kp,kp1,kp2,
-		      n_beg,dist_hor_col=240,dist_sec=360,flag_vse_term=1,OldNumCol;
+		      n_beg,flag_vse_term=1,OldNumCol;
 	int16_t	 FlagBadColumn;
-	const char   *err="PageTree";
 	SRECT  bnd;
 	int16_t  ***Colt,K_Sect,*K_Hor,**K_Ver_Flag_Term,**K_Ver_Add_On,**K_Ver_Offset,**K_Ver;
 	COLH   **ColH,**ColH_New;

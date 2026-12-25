@@ -94,8 +94,6 @@ Bool32 StringsUpdatedByBukvica()
 {
 	STRING* p;
 	int nString;
-	uint32_t key = 111;
-	uint32_t color = 23000;
 
 	for (nString = 0, p = pStringsUpList; p != NULL; p = p -> pDown, nString++)
     {

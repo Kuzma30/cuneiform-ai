@@ -87,7 +87,6 @@ Bool32 Open_Res_Log( void )
 	resFile_blocks = NULL;
 
 
- char* name;
 
 
 

@@ -211,7 +211,6 @@ Bool32 CRRotator::Descew(PCTDIB cDIBIn, PCTDIB cDIBOut )
 	uint32_t wBitLenght = cDIBIn->GetPixelSize();
 //	uint32_t wLines = cDIBIn->GetLinesNumber();
 //	uint32_t wLineW = cDIBIn->GetLineWidth();
-	uint32_t wLineBytesW   = cDIBIn->GetLineWidthInBytes();
 	uint32_t wLineBytesWTo = cDIBOut->GetLineWidthInBytes();
 	uint32_t HorisontalShiftInBytes = (((wBitLenght * HorisontalShift) + 7) / 8);
 	int32_t  Direction = (mfTang > 0 ? 1 : -1);

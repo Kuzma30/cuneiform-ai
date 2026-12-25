@@ -82,13 +82,6 @@ const uchar* segment_pool=(uchar*)lines;
 
 //      Internal functions
 
-static void locomp_begin();
-static void analize();
-static void simple_cont();
-static void new_line();
-static void new_line_cont();
-static void merge_line();
-static void dead_line();
 
 
 

@@ -266,7 +266,7 @@ void * realloc_m(void *ptr_old, uint size_old, uint size_new)
 
 //== ‘ЋЋЃ™…Ќ€џ ЋЃ Ћ�€ЃЉЂ• ==
 void ERR(int num, const char  *str)
-{ char str1[60];
+{ 
   WAR(num,str);
   #ifdef WIN_MOD
     wsprintf(str1,"\nERR=%d %s",num,str);

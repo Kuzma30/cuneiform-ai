@@ -66,6 +66,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "linutil.h"
 #include "tuner.h"
 
+static int16_t fincells();
+static void mutual_influence();
+
 int16_t sMALL_SIZE=SMALL_SIZE;  //NB 3.4.95
 
 EXTLIN CSTR_line lin_str;

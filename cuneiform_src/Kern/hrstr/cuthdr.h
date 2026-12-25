@@ -289,5 +289,4 @@ static_assert(sizeof(union Work) <= 8192, "union Work does not fit in rcm.cpp st
 
 #define prot_dum        W.cp.c.dum
 
-static union Work *Z;
 

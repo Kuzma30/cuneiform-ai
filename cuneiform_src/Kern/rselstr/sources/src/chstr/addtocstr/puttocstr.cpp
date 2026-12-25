@@ -96,8 +96,6 @@ Bool32 GetObjects (CCOM_handle hCCOM,CPAGE_page hCPage)
 
 
 // LDPUMA_ConsoleN("Активизируется CHSTR");
- int TIME=clock();
- int code_strd=1;
  int16_t* begx=NULL;
  int16_t* movey=NULL;
  int* hi=NULL;
@@ -151,7 +149,6 @@ Bool32 GetObjects (CCOM_handle hCCOM,CPAGE_page hCPage)
  RecRaster rec;
  Rect16 Rc;
  Rect16 unrotRc;
- CCOM_comp* comp=NULL;
  Bool32 ret;
  Bool32 fl_rotate;
  Rect16* pRc = NULL;
@@ -829,7 +826,6 @@ void StrAr2(uchar* pmasp,int h,int w)
 {
  int i,j;
  uchar bytep;
- int newh=h/2;
  int neww=w/2;
  int newbytewide=(neww)/8;
  if( ((neww)%8) != 0)

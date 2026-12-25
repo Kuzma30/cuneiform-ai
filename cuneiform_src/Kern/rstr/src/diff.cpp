@@ -962,7 +962,6 @@ void c_to_ctail(cell * c, uchar compose)
  cell *cc;
  int16_t e;
  version *v;
- uchar str[10];
 
  for (e=c->col+c->w,cc=c->next; cc->col<=e; cc=cc->next)
   if (cc->flg&(c_f_dust|c_f_punct) &&

@@ -67,7 +67,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 void snap_clear_screen(void);
 
-static int16_t Alik_count_int_number(pchar Praster,int16_t len_row);
 
 
 

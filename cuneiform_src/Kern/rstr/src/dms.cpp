@@ -82,7 +82,6 @@ extern int16_t best_answer_BOX;
 
 void min3(v_val *a, uchar b, v_val *c)
  {
-Z = &string;
 // insert value 'b' in proper place of vector 'a'; vector 'c' -- target
  if (b < 70) b = 0;
  if (b <= a->v3)

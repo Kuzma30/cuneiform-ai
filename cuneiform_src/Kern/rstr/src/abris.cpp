@@ -90,7 +90,6 @@ int16_t abris(s_glue *GL, cell *cl, uchar Let, int16_t prob)
 {
 
  scl=cl;    letter = Let; cprob = prob;
- if ( Z ) {};         // to avoid compiler warning
  if (abriflag==0)  make_abris(GL,cl);
  if (abriflag==1)
   {

@@ -110,7 +110,7 @@ return;
 Bool  tradeCR( cell *c )
 {
 	 cell  *nextc,*clist[2];
-	 uchar  snap[80],*s=snap,save_flg,save_language;
+	 uchar  save_flg,save_language;
    uchar  saveN,saveV[VERS_IN_CELL*sizeof(version)];
 
    int16_t   i,tm=0;

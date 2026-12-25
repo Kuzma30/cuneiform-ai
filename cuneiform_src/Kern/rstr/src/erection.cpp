@@ -78,7 +78,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "compat_defs.h"
 
-static uchar solid_sticks[]     ="|1!Il\xbb"; // liga_i, liga_j // liga_i ìàêğà 08.09.2000 E.P.
 static uchar incline_main[]     ="­è¯ç¨â…ƒ˜—ˆ’irbtfnBTEIPDFHLN"; // "íøï÷èòÅÍÃØÏĞ×ÈÒirbtfnBTEIPDFHLN"
 static uchar incline_chars[]    =
 	"©æ­£èéêäë¢¯àïç¨âêì¡î‰–…ƒ˜™š”›‚Ÿ—ˆ’œš\xf7\xf5ijbrtfnBTEIPDFHLNR";
@@ -118,7 +117,6 @@ static Bool mode_incline( int16_t inc);
 static int32_t calc_dens(cell *c);
 static int16_t  get_incline_of_word(cell *b, cell *e);
 static int16_t  erection_incline_word(cell *b, cell *e, int16_t base_3,int16_t n_call);
-static void shift_word( cell *c, cell *e, int16_t shift );
 static cell * erect_end_word(cell *cs,uchar *str,uchar *word_len,int16_t limit);
 static cell * erect_next_word(cell *cs);
 static Bool setup_incline_word(cell *b, cell *e, Bool t);
@@ -1491,7 +1489,6 @@ void  calcErection( cell *c )
 
 Bool       erect_solid_stick(cell *c)
 {
-int16_t i;
 return FALSE;
 }
 

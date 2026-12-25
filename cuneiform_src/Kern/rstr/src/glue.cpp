@@ -133,7 +133,6 @@ MN *glue(c_comp **cp, int16_t flag_dist)
  c_comp *cp2;
  int16_t Lc1,lc1,Lc2,lc2;
 
- Z=&string;
  i=0;
  rastur=rastlc=10000;
  arg_dist = flag_dist;

@@ -79,7 +79,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # define DUST_LIST_MEMORY_ALLOCATION_SHIFT   7
 
 STRING String;
-Bool bNeedFreeString = FALSE;
+static Bool bNeedFreeString = FALSE;
 STRING *pStringsList     = NULL;
 STRING *pStringsListEnd  = NULL;
 STRING *pStringsUpList   = NULL;

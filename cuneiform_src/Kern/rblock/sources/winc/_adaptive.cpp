@@ -118,7 +118,7 @@ void Tiger_ReportError(uint16_t status, puchar message) {
 
 extern MN * LOC_CLocomp(uchar* raster, int32_t bw, int32_t h, int16_t upper,
 		int16_t left);
-extern uchar work_raster[], work_raster_1[];
+extern uchar work_raster[];
 //extern c_comp wcomp;
 extern uint16_t lpool_lth;
 extern uchar lpool[];

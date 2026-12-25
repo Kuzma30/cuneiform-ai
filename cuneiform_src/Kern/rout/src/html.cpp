@@ -210,7 +210,6 @@ Bool Static_MakeHTML(
 			long reason	// См. enum BROWSE_REASON
 			)
 {
-	static char buf[256] = {0};
     //! \~russian прямоугольник символа
 	edRect r = {0};
 

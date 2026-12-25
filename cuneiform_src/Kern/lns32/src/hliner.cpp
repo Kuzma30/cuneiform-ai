@@ -250,7 +250,6 @@ int32_t    HLiner_Analyze(void) // returns count of extracted lines
 
    // now link lines from start to end
    //
-   uchar* line_on = NULL;
    Line16 ln={0};
    for (i=gap; i<nHeight-gap-1; i++)  // by lines
    {

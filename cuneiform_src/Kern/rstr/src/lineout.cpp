@@ -65,7 +65,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "cstr.h"
 
 
-static void ed_write(uchar* p, uint16_t size);
 
 
 

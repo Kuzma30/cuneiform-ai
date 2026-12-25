@@ -1285,7 +1285,6 @@ int16_t cut_points(int16_t width,int16_t height,uchar *r,struct cut_elm *ans)
  char n, a, i;
  struct cut_elm *a1;
  struct own_cut oct[STK_H], *oc1;
- Z=&string;
  odrans=oct;
 
  for (n=1; n<STK_H; n++)  { oct[n].var=0; oct[n].x=127; }
@@ -1306,7 +1305,6 @@ int16_t cut_points(int16_t width,int16_t height,uchar *r,struct cut_elm *ans)
   return i;
  if (i==1)
   {
-  Z=&string;
   path_lth=1;   path[0]=0;   totalh=0;       // simulate graph
   make_func();
   make_info();
@@ -1314,13 +1312,10 @@ int16_t cut_points(int16_t width,int16_t height,uchar *r,struct cut_elm *ans)
   minlincut(0);
   goto ret;          // only one line in component
   }
- Z=&string;
  find_path();		     // find maximal path from left side
                      //    to right side
- Z=&string;
  excl_connect();     // check connectivity components of graph after
                      //    deletion of each vertex of the path
- Z=&string;
  memset(prot_dum,32,prot_size);
  make_func();
  make_info();
@@ -1353,7 +1348,6 @@ int16_t Alik_cut_points(int16_t width,int16_t height,uchar *r,struct cut_elm *an
 
  memset(&oct[STK_H],0xFF,sizeof(struct own_cut));
 
- Z=&string;
  odrans=oct;
  for (n=1; n<STK_H; n++)  { oct[n].var=0; oct[n].x=127; }
  begin(width,height);                             // beginning of work

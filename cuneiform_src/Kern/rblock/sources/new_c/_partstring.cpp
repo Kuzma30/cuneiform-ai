@@ -87,8 +87,6 @@ extern uint16_t run_options;
 
 
 //////////////////////////////////
-static void LayoutFromCPAGE(CPAGE_page hCPAGE);
-static int IsInPoly(Point16 a, void * pPoly);
 
 // Piter /////////////////////////////////////
 void RotatePageToIdeal (void);

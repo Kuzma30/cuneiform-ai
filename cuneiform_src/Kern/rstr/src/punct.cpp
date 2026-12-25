@@ -759,7 +759,7 @@ static void quockets()
 static void punctsign(cell **ac1,cell **ac2)
  {
  int16_t h,d,dd,dp,fl,dc,p,lr,a;
- uchar let,str[80];
+ uchar let;
  cell *c;
  cell *c1;
  cell *c2;
@@ -1037,7 +1037,6 @@ static int16_t dustpos(int16_t h,cell *c)
 static int16_t chkdotcom(int16_t h,int16_t dp,cell *c)
  {
  int16_t x,y,dt,cm,hc,wc,wm,i,j,k,ls,s;
- uchar str[80];
  B_LINES bl;
 
  get_b_lines(c,&bl);
@@ -1144,7 +1143,6 @@ ret:
 static int16_t chkdash(int16_t h,int16_t dp,cell *c)
  {
  int16_t r;
- uchar str[80];
 
  r=(dp<=3 && /*9*(c->h)<=4*h*/27*c->h<=13*h && c->w>=MIN(4,h/3) &&
     (5*(c->w)>=2*h || dp==2 && c->w>c->h))?1:0;
@@ -1155,7 +1153,6 @@ static int16_t chkdash(int16_t h,int16_t dp,cell *c)
 static int16_t chkquot(int16_t h,int16_t dp,cell *c)
  {
  uint16_t ls,i,j,k,i1,j1,k1,min,l,s,r,lu,ru,ld,rd;
- uchar str[80];
 
  r=0;
  if ((dp<=1 || dp==4) && 3*(c->h)>=h && 4*(c->w)>=h && (c->w)<=h)
@@ -1197,7 +1194,6 @@ static int16_t chkquot(int16_t h,int16_t dp,cell *c)
 static int16_t chkstar(int16_t h,int16_t dp,cell *c)
  {
  int16_t ls,i,j,l,r,x,y,n,p;
- uchar str[80];
 
  r=0;
  x=c->h-c->w; y=c->h+c->w;
@@ -1247,7 +1243,6 @@ ret:
 static int16_t chkplus(int16_t h,int16_t dp,cell *c)
  {
  int16_t ls,i,j,l,r,x,y,lu,ru,ld,rd;
- uchar str[80];
 
  r=0;
  x=c->h-c->w; y=c->h+c->w;
@@ -1278,7 +1273,6 @@ static int16_t chkplus(int16_t h,int16_t dp,cell *c)
 static int16_t chkslash(int16_t h,int16_t dp,cell *c)
  {
  int16_t r,ls,i,j,s;
- uchar str[80];
 
  r=0;
  if ((dp==1 || dp==2) && c->h>=4 && c->h>=h/2-2 && c->w>=h-2)
@@ -1301,7 +1295,7 @@ static int16_t chkslash(int16_t h,int16_t dp,cell *c)
 static int16_t chkcircle(int16_t h,int16_t dp,cell *c)
  {
  int16_t r,i;
- uchar flgsv,str[80];
+ uchar flgsv;
 
  r=0;
  if (dp<4 && c->h>=h/2-1)
@@ -1319,7 +1313,6 @@ static int16_t chkcircle(int16_t h,int16_t dp,cell *c)
 static int16_t chkquock(int16_t h,int16_t dp,cell *c)
  {
  int16_t r,sl,sr,i,j,l;
- uchar str[80];
 
  r=0;
  if (dp==2 && 11*c->h>=4*h && c->h>=c->w)
@@ -1369,7 +1362,6 @@ int16_t chkquocks2(cell*c,puchar r,int16_t h,int16_t w,int16_t d);
 static int16_t chkquocks(int16_t h,int16_t dp,cell *c)
  {
  int16_t i,di,i1,i2,j,j1,j2,l,d,r;
- uchar str[80];
 
  d=0;
  if (dp==2 && 11*c->h>=4*h && 3*c->w>=2*c->h &&
@@ -1943,7 +1935,6 @@ return;
 void clean_punct()
 {
   cell *L,*R,*C=cell_f()->next;
-  char str[80];
   int16_t gap=get_gap();
 
   for (; C->next; C=C->next)
@@ -2035,7 +2026,6 @@ void hide_dusts(uchar mode)
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 void recover_dusts()
 {
-  cell *B=cell_l();
 return;
 }
 void clear_twin_flags(void)

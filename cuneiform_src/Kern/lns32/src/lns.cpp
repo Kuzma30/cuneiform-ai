@@ -211,7 +211,6 @@ void  __RejectNearBound(LinesTotalInfo* plti)
          && (li.B.y-li.A.y > 200)   // not too short
          )
       {  // test lines near bound for collinear neibours
-         Bool left = (mcx < imgrect.left + 200);
          int  len = li.B.y-li.A.y;
          int  ay = li.A.y + 50;
          int  by = li.B.y - 50;  // shortened for normal intersection area ( > 50)

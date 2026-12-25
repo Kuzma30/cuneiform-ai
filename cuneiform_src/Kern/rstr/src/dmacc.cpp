@@ -201,7 +201,6 @@ int16_t try_cut_top_accent(cell *C1, B_LINES *my_bases, int16_t flag)
 	)
 	return 0;
 
- Z = &string;
  cr = C1->row; cc = C1->col; cw = C1->w; ch = C1->h;
  if (((b2=my_bases->b2)-MAX(2,my_bases->ps/5)) < cr)
    return 0;
@@ -522,7 +521,6 @@ int16_t try_cut_bot_accent(cell *C1, B_LINES *my_bases, int16_t flag)
     )
   return 0;
 
- Z = &string;
  cr = C1->row; cc = C1->col; cw = C1->w; ch = C1->h;
  if (((b3=my_bases->b3)+MAX(2,my_bases->ps/5)) > cr+ch)
    return 0;

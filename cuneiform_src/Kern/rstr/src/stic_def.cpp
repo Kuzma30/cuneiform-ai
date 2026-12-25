@@ -155,10 +155,6 @@ static int16_t multicell_to_centers(cell *c,s_glue *GL, center_interval center[]
 
 static int16_t num_of_lines(center_interval center[],int16_t nc,int16_t dy,int16_t h[]);
 
-static int16_t num_zero_intervals(uchar fun[],int16_t n,int16_t lev);
-static int16_t correct_braces(uchar fun[],int16_t n,int16_t lev,int16_t typ);
-static int16_t lnhead_to_centers(lnhead *lin, int16_t wid,
-		    center_interval center[],uchar left[], uchar right[]);
 static int16_t study_typ_of_center_line(cell *c,int16_t typ_snap,
 	int16_t typ,uchar right[],int16_t dy,int16_t prob);
 

@@ -309,7 +309,6 @@ int16_t dmiBOX(cell *A, s_glue *GL, int16_t fl2)
  char wbuf[256]; // 06-09-94 09:59pm
  char flag_stick=0;  // Oleg : 31.08.92.
 
- Z=&string;
  my_Ps = def_locbas(A);
  BC=A;
  fvers=BC->nvers;
@@ -417,7 +416,7 @@ makeans:
     if (upper < lower) flnu=1; else flnu=2;
   }
  while ((c=v->ltr) != 0)
-  { char wrkb[20];
+  { 
     wcos=v->iprob;
 
   BC->nvers++;

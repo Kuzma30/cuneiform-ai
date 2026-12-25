@@ -816,7 +816,6 @@ RSTR_FUNC(Bool32) RSTR_EndPage( CPAGE_page myPage )
 #ifdef _USE_CPAGE_
 		if( myPage )
 		{
-			uint32_t size_line_com=sizeof(LINE_COM);
 			int size_line_data=sizeof(DLine);
 			CLINE_container hCLINE=CLINE_GetMainContainer();
 

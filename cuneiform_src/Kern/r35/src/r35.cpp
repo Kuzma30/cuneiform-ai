@@ -163,7 +163,6 @@ static void r35_recog(uint16_t Im3x5[],VERSION vers[], int32_t nvers, Bool32 r5x
 static void   ALL_normalize_res(uint32_t res_comp[],uint16_t res[],int32_t numx);
 static void   normalize_res_3x5(uint32_t res_comp[],uint16_t res[],int32_t numx);
 static void   (*normalize_res)(uint32_t res_comp[],uint16_t res[],int32_t numx)=ALL_normalize_res;
-static Bool32 delete_elm3x5(uchar let, int32_t   num_del);
 static int32_t  MakeScale(int32_t Xcut[],int32_t Xval[],int32_t L,int32_t dL);
 
 static void   ALL_compress_line(uchar *lin,int32_t nx,int32_t *buf_comp,int32_t numx,int32_t Xcut[],int32_t Xval[]);
@@ -180,8 +179,6 @@ static void   (*addcomp)(uint32_t res_comp[],int32_t buf_comp[],
 						 int32_t numx,int32_t numy)=ALL_addcomp;
 
 /* ******************************* */
-static const uint32_t mask_word32[] =
-	{128,     64,   32,   16,    8,    4,    2,   1};
 static const uchar mask_byte[]   =
 	{128,     64,   32,   16,    8,    4,    2,   1};
 static const uint32_t mask_l[]     =

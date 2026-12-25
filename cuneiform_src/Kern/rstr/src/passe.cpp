@@ -86,7 +86,6 @@ static uchar is_english_word(cell *c,cell *e);
 static uchar change_Il1(cell *b, cell *e);
 static uchar eng_recognize(cell *b, cell *e);
 static uchar english_cell_recognize(cell *cc);
-static void filtrate_language(cell *b,cell *e);
 static void mark_two_lang_word(cell *b, cell *e, uchar val);
 static Bool bad_chars_in_word(cell *b,cell *e);
 static Bool small_prob_in_word(cell *b,cell *e) ;
@@ -212,8 +211,7 @@ return (c->flg&c_f_fict)?TRUE:FALSE;
 void   set_spell_solid(void)
 {
 cell   *c, *e, *cc, *ce, *ee, *t;
-uchar    word_len,buf[MAX_LEN_WORD+40], *wrd, *pwrd,
-        buff[MAX_LEN_WORD+40], llanguage,
+uchar    word_len,buf[MAX_LEN_WORD+40], *wrd, *pwrd, llanguage,
 //      left_terms[]="<(◊\"\'/[",
         left_terms[]="//<(\"\'/[",
 //      right_terms[]="/)>’ÿº\"!\';?\x1e\x1f",
@@ -393,7 +391,7 @@ return FALSE;
 uchar   english_word_recognize(void)
 {
 cell *c, *e;
-uchar buf[MAX_LEN_WORD+40],is_eng,word_len,eng,r1,r2,val,BadWord;
+uchar is_eng,word_len,eng,r1,r2,val,BadWord;
 uchar wrd[MAX_LEN_WORD+40];
 int16_t  left_limit, right_limit, last_wrd;
 cell    *right_cell, *left_cell  ;
@@ -1177,7 +1175,7 @@ return ret;
 void   russian_english_context(void)
 {
 cell *c, *e, *c1, *e1;
-uchar buf[MAX_LEN_WORD+40],word_len,word_len1;
+uchar word_len,word_len1;
 uchar wrd1[MAX_LEN_WORD+40];
 int16_t  prev_wrd, next_wrd, curr_wrd;
 

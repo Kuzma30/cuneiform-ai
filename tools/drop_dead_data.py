@@ -19,6 +19,7 @@ as latin-1.
 usage: drop_dead_data.py <repo> <dead.tsv> <live_names.txt> [keep,names]
 """
 import re, sys, os, collections
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 repo, dead_tsv, live_file = sys.argv[1:4]
 live = set(open(live_file).read().split('\n'))
@@ -31,62 +32,7 @@ for line in open(dead_tsv):
         continue
     todo[src].add(dem)
 
-def blank(t):
-    """Comments, strings, chars and preprocessor lines replaced by spaces
-    (same length), so offsets stay valid."""
-    def sp(m):
-        return re.sub(r'[^\n]', ' ', m.group(0))
-    t = re.sub(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'', sp, t, flags=re.S)
-    t = re.sub(r'(?m)^[ \t]*#(?:[^\n]*\\\n)*[^\n]*', sp, t)
-    return t
-
-def strip_comments(t):
-    """Comments and literals blanked, preprocessor lines (macro bodies) kept."""
-    return re.sub(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'',
-                  lambda m: re.sub(r'[^\n]', ' ', m.group(0)), t, flags=re.S)
-
-def statements(t, b):
-    """(start, end) of file-level statements ending in ';' (end after ';')."""
-    depth = 0
-    start = 0
-    for i, c in enumerate(b):
-        if c in '({[':
-            depth += 1
-        elif c in ')}]':
-            depth -= 1
-            if depth == 0 and c == '}':
-                # a function body or a namespace/extern block closing; a
-                # struct/array initializer continues to its ';'
-                j = i + 1
-                while j < len(b) and b[j] in ' \t\r\n':
-                    j += 1
-                if j < len(b) and b[j] not in ';,=':
-                    start = i + 1
-        elif c == ';' and depth == 0:
-            yield start, i + 1
-            start = i + 1
-
-def split_top(s):
-    """Split on commas outside brackets; returns (piece, offset) pairs."""
-    out, depth, last = [], 0, 0
-    for i, c in enumerate(s):
-        if c in '({[<':
-            depth += 1
-        elif c in ')}]>':
-            depth -= 1
-        elif c == ',' and depth == 0:
-            out.append((s[last:i], last))
-            last = i + 1
-    out.append((s[last:], last))
-    return out
-
-def declared_name(piece):
-    """Name declared by a declarator (text before '=' / '[' / ':')."""
-    head = re.split(r'[=\[:]', piece, 1)[0]
-    if '(' in head:
-        return None
-    ids = re.findall(r'[A-Za-z_]\w*', head)
-    return ids[-1] if ids else None
+from ctext import blank, strip_comments, statements, split_top, declared_name
 
 def remove_var(t, name):
     b = blank(t)

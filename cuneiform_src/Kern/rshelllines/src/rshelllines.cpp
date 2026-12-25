@@ -181,9 +181,8 @@ RSL_FUNC(Bool32) RSL_SetImportData(uint32_t dwType, void * pData)
     PRSPreProcessImage Image = &IImage;
 
     uint32_t nTeor = sizeof (RSPreProcessImage);
-    CPAGE_page hPage = CPAGE_GetHandlePage(CPAGE_GetCurrentPage());
     CPAGE_block VerifyN = CPAGE_GetBlockFirst (*phCPage, RSL_VERLINE);//hPage, RSL_VERLINE);
-    uint32_t nReal = CPAGE_GetBlockData (*phCPage, VerifyN, RSL_VERLINE, Image, nTeor);
+    CPAGE_GetBlockData (*phCPage, VerifyN, RSL_VERLINE, Image, nTeor);
 //     uint32_t err32 = CPAGE_GetReturnCode ();
 //     if (err32)
 //         return FALSE;

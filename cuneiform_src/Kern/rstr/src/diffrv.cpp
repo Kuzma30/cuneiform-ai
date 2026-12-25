@@ -112,9 +112,6 @@ static Bool check_upri_hook_cell( cell * c );
 static Bool check_uple_hook_cell( cell * c );
 static Bool dust_in_glue( cell *s,s_glue *GL,int16_t c1,int16_t r1,int16_t c2, int16_t r2);
 static Bool dust_near_rusG(cell *cc);
-static void adjust_left(puchar pint,int16_t height);
-static void calc_data(puchar pint,int16_t height,int16_t width );
-static int16_t  discr_iot(cell * c,uchar let,int16_t upper);
 static void _init_(void);
 static int16_t  sym_italic( cell * c,uchar let );
 static Bool valid_inc( uint16_t inc );
@@ -162,7 +159,6 @@ static uint16_t check_veza(cell * c,seg_bw * segm,int16_t h,int16_t w,uchar let)
 static uint16_t check_nn(cell * c);
 static uint16_t check_m( cell * c);
 static uint16_t check_AL(cell * c,uchar let);
-static uint16_t check_stick( cell * c,uchar let );
 static uint16_t check_cursiv( cell * c,uchar let,int16_t old_diskr,uchar *rast);
 static uint16_t stick_bI(cell * cl);
 static int16_t  check_italic_ch(int16_t h);

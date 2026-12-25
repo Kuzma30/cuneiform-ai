@@ -80,7 +80,7 @@ extern uint16_t run_options;
 
 /*********************************/
 
-Bool bOptionForceOneColumn      = FALSE;
+static Bool bOptionForceOneColumn      = FALSE;
 Bool bOptionBusinessCardsLayout = FALSE;
 
 Bool bOptionBlocksRemovingByPageMatrix       = TRUE;

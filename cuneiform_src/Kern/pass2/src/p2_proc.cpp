@@ -202,8 +202,6 @@ static int32_t composeWords(CSTR_rast fStart, CSTR_rast fEnd,
 		CSTR_rast *lStart, CSTR_rast lEnd, FontInfo *fontinfo, Bool32 broken);
 static CSTR_rast AddRastersLine(CSTR_rast fRast, CSTR_rast eRast,
 		CSTR_rast rastOut, Bool emptyCollect, int nRotate, int nNaklon);
-static int mark_strong_letters(CSTR_rast fRecog, CSTR_rast lRecog,
-		CSTR_rast fRaw, CSTR_rast lRaw);
 ///////////////////////////
 
 #ifdef _SAVE_IN_CTB_
@@ -625,9 +623,9 @@ static int32_t p2_processWord(CSTR_line lineRaw, CSTR_line lineFon,
 
 		// try clusters cut/glue
 		if (p2globals.enable_smart_cut) {
-			int brRet = BrokenRerecog(CSTR_GetNext(firstNew),
+			BrokenRerecog(CSTR_GetNext(firstNew),
 					CSTR_GetLastRaster(lineFon), lineRaw, FALSE);
-			int glRet = GlueRerecog(CSTR_GetNext(firstNew), CSTR_GetLastRaster(
+			GlueRerecog(CSTR_GetNext(firstNew), CSTR_GetLastRaster(
 					lineFon), lineRaw, TRUE);
 
 			//		   RerecogPalki(CSTR_GetNext(firstNew), CSTR_GetLastRaster(lineFon), lineRaw);

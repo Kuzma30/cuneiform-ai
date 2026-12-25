@@ -86,7 +86,6 @@ int16_t source_read(uchar* start, uchar* ptr, uchar* end);
 // TGCV static int32_t progress_next;
 
 //--------------------- Internal functions
-static void enough_memory();
 static void initdsect();
 static void allocboxes();
 static void begin();

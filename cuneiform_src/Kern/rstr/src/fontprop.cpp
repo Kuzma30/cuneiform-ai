@@ -501,7 +501,6 @@ static int16_t kegl_prevstr=0; // =0 Nick 04.01.2002
 void checkpitch()
  {
  extern int16_t line_number;
- extern Bool pass4_in;
  B_LINES bl;
 
  get_b_lines(NULL,&bl);
@@ -757,7 +756,7 @@ void font_str()
 					fnt|=c_fp_str;
 
 					{
-						char snap[80], sg[30], tmps[30];
+						char sg[30], tmps[30];
 
 						if( ni1 == 0 && ni2 == 0 )
 							strcpy(tmps," NO ");
@@ -933,7 +932,7 @@ void font_str()
 				w_inc[i].bool_ = 0;
 				w_inc[i].fnt = (uchar)fnt;
 				{
-					char snap[80],sg[30];
+					char sg[30];
 
 					if( fnt & c_fp_it )
 						strcpy(sg," ITA");
@@ -1235,7 +1234,7 @@ static void bold_word(cell *c1,cell *c2,struct word_inf *inf)
  inf->n=nd;
 if(0)
 {
-   char snap[80],sg[30];
+   char sg[30];
    int16_t  ser,gel;
 
    ser = gel = 0;

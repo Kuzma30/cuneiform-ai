@@ -90,7 +90,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 static int IsInPoly(Point32 a, POLY_ * pPoly);
 
-CCOM_handle hCcom;
+static CCOM_handle hCcom;
 
 
 
@@ -689,7 +689,6 @@ AGAIN_PQ:
 ////////////////////////////////////
 Bool32 OutputFragments(CPAGE_page hPage)
 {
-	extern BLOCK *pBlocksList;
 	BLOCK * p = NULL;
 	Bool32 rc = TRUE;
 	int    count;

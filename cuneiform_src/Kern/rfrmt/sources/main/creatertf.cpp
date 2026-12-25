@@ -260,8 +260,6 @@ void CRtfPage::Rtf_CED_CreatePage(void)
 void CRtfPage::Rtf_CED_WriteFormattedEd(const char* RtfFileName, CED_page* hEdTree)
 {
 #ifdef EdWrite
-char lpEdFileName[MAX_PATH];
-char lpEdTestFileName[MAX_PATH];
 
 	if(RtfWriteMode)
 	{
@@ -291,8 +289,6 @@ CRtfFragment* CRtfPage::GetNextFragment()
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 Bool CRtfPage::OpenOutputFile(const char* FileNameOut)
 {
- Bool Bisy  = TRUE;
-	int  Count = 0;
 
 #ifdef _DEBUG
 	while(Bisy)
@@ -633,7 +629,7 @@ Bool CRtfPage::FindPageTree(FILE *fpFileNameIn, const char* FileNameOut)
 //////////////////////////////////////////////////////////////////////////////////////////
 void CRtfPage::ReCalcPageWidthAndHeight(void)
 {
-	int32_t LeftPos = 32000, TopPos=32000, RightPos =-32000, BottomPos=-32000, Height=-32000, Width=0;
+	int32_t LeftPos = 32000, TopPos=32000, RightPos =-32000, BottomPos=-32000, Width=0;
 	CRtfSector*           pRtfSector;
 
 	if( FlagMode & USE_NONE )
@@ -939,7 +935,7 @@ int16_t CRtfPage::GetNewKegl( int16_t OldKegl )
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 int16_t CRtfPage::GetMinKegl( int16_t OldKegl )
 {
-	int16_t FlagChange = 0,Count = 0,tmpKegl=72;
+	int16_t FlagChange = 0,tmpKegl=72;
 
 	for (std::vector<KEGL>::iterator kegl=arKegls.begin(); kegl<arKegls.end(); kegl++)
 	{
@@ -1068,7 +1064,7 @@ Bool CRtfPage::Write_USE_FRAME()
  CRtfFragment*  pRtfFragment;
  RtfSectorInfo* SectorInfo;
 	CRtfSector *pRtfSector;
-	int32_t shpleft,shptop,shpright,shpbottom,shpwr=0;
+	int32_t shpleft,shptop,shpright,shpbottom;
 
 #ifdef EdWrite
  EDBOX       EdFragmRect;
@@ -1312,7 +1308,7 @@ Bool CRtfPage::WriteHeaderRtf(void)
 {
  int16_t  NumFont = 4, i;
 	uint16_t cr=13/*0x0d*/,lf=10/*0x0a*/;
-	const char *TitleRtf="\\rtf1\\ansi\\deff0\\deflang1024",*NameStyle="PUMA";
+	const char *TitleRtf="\\rtf1\\ansi\\deff0\\deflang1024";
 	char  Eol[3],Nname[260];
 
 #ifdef EdWrite
@@ -1967,7 +1963,6 @@ return TRUE;
 void CRtfHorizontalColumn::FindHeadingAndSetFrameFlag(void)
 {
 	CRtfVerticalColumn* pRtfVerticalColumn;
-	int32_t               TmpBottom = 32000;
 	std::vector<uchar>          Hist;
 	int32_t               Left=32000,Right=0,Length,Left1,Right1;
 	int                 i,j,FlagLeft,FlagRight,tmp;
@@ -2802,7 +2797,7 @@ uint16_t CRtfHorizontalColumn::GetOffsetFromPrevTextFragment(CRtfFragment *pRtfF
 void CRtfHorizontalColumn::WriteFramesInTerminalColumn(RtfSectorInfo* SectorInfo,Bool FlagFirstTerminalFragment,int32_t TopPositionFirstTerminalFragment)
 {
 	CRtfVerticalColumn* pRtfVerticalColumn;
-	int32_t shpleft,shptop,shpright,shpbottom,shpwr=0,fri=0;
+	int32_t shpleft,shptop,shpright,shpbottom,fri=0;
 
 #ifdef EdWrite
  EDBOX EdFragmRect;
@@ -3888,7 +3883,7 @@ void PutChar(uchar sym)
     PutC(sym);
 		}
   else //Cyrillic
-  { uint cc=(uint)sym;
+  { 
     sprintf(s, "%x", (uint) sym);
     //itoa((uint)sym,s,16);
     PutC('\\');
@@ -3901,7 +3896,7 @@ void PutChar(uchar sym)
 //==Return: >0 - код символа, 0 - END_OF_FILE
 void PutC(char sym)
 //==
-{ static char *b; static int16_t len=-1,pos=-1;
+{ static char *b; static int16_t pos=-1;
 	if(RtfWriteMode == FALSE)
   return;
   if(sym==0)
@@ -4162,7 +4157,6 @@ Bool CheckLines(RECT* Rect, Bool FlagVer, RtfSectorInfo *SectorInfo)
  CPAGE_page             hPage;
  int32_t              VCentre,HCentre;
 // extern Handle hUseCLine;
- uint32_t size_line_com=sizeof(LINE_COM);
 
 	 if(FlagVer==TRUE && Rect->bottom-Rect->top<LMin/2)
    return FALSE;
@@ -4314,7 +4308,6 @@ void Cleaning_LI_FRMT_Used_Flag(void)
 // LineInfo           lineinfo;
  CPAGE_page             hPage;
 // extern Handle hUseCLine;
- uint32_t size_line_com=sizeof(LINE_COM);
 
  hPage  = CPAGE_GetHandlePage ( CPAGE_GetCurrentPage()  );
  CLINE_container hCLINE=CLINE_GetMainContainer();

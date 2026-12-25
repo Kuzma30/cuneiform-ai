@@ -201,7 +201,6 @@ LEO_FUNC(void) LEO_ClearStat(void)
 }
 ////////////////////
 //            russian ДдЦцЩщ
-static const char *nonStandard="\x84\xA4\x96\xE6\x99\xE9";
 ///////////////////////////
 //
 //  output heights of big,small letters

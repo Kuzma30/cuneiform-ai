@@ -367,7 +367,6 @@ RPIC_FUNC(Bool32) RPIC_SearchPictures (CCOM_handle hCCOM, CCOM_handle hCCOM_big,
 	POLY_ block;
 	uint32_t i,j;
 
-	Rect16 rect;
 	uint32_t key;
 	uint32_t color;
 	uint32_t tmp_comp=0;
@@ -704,12 +703,10 @@ lNextComp:
 	CloseLogRes();
 
 
-    CPAGE_block h = NULL;
 
 
 
-    CPAGE_type BlockType = CPAGE_GetInternalType("pic's to letters boxes");
-    RPIC_Comp_Rect CompRect;
+    CPAGE_GetInternalType("pic's to letters boxes");
 	return TRUE;
 }
 

@@ -208,7 +208,7 @@ Bool TableText_Prepare()
 			memset(gMemCur,0,lth);\
 			gMemCur+=lth;}
 
-	long lth = 0, row = 0, col = 0, cell = 0;
+	long lth = 0;
 
 	// Середина свободной памяти, округленная до 8
         gMemCur = (Byte*)((((ulong)gMemStart + (ulong)gMemEnd) >>4) <<3);
@@ -302,7 +302,7 @@ Bool Static_TableText_Prepare(
 {
 // В конце вызывается WordControl
 
-	long *pl = 0, lth = 0;
+	long *pl = 0;
 
 	switch(reason)
 		{

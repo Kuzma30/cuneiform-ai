@@ -77,12 +77,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "minmax.h"
 
 BLOCK *pBlocksList              = NULL;
-BLOCK *pHighEmbeddingBlocksList = NULL;
-BLOCK *pLowEmbeddingBlocksList  = NULL;
-BLOCK *pLeftBlocksList          = NULL;
-BLOCK *pRightBlocksList         = NULL;
+static BLOCK *pHighEmbeddingBlocksList = NULL;
+static BLOCK *pLowEmbeddingBlocksList  = NULL;
+static BLOCK *pLeftBlocksList          = NULL;
+static BLOCK *pRightBlocksList         = NULL;
 BLOCK *pTopBlocksList           = NULL;
-BLOCK *pBottomBlocksList        = NULL;
+static BLOCK *pBottomBlocksList        = NULL;
 int nNextBlockNumber;
 
 BLOCK *BlocksAddDescriptor (void)

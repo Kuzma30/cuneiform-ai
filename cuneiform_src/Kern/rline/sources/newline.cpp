@@ -506,7 +506,6 @@ RLINE_FUNC(Bool32) RLINE_LinesPass1(CPAGE_page hCPage,CCOM_handle hCCOM,CLINE_co
   //финальный проход по всем линиям
   const uint32_t My_False=~LI_IsTrue;
   int32_t CountShortLines = 0;
-  uchar debug_flags = 0;
   int32_t cross_point[MAX_CROSS_POINTS];
   DCutPoint cut_point_obj;
   CLINE_cutpoint hCutPoint;
@@ -649,7 +648,6 @@ CLINE_line FindLine(CLINE_container hContainer, CLINE_line processedline,Bool ve
 	     pCLine->Dir=LD_Horiz;
 */
 
-	 Bool32 IfNeedFrag = TRUE || !CLINE_GetEventCount(processedline);
 
 	 memcpy(pCLine, CLINE_GetLineData(processedline), sizeof(DLine));
 
@@ -1027,8 +1025,6 @@ void DeleteBadDotLine(CLINE_container hCLINE,CCOM_handle hCCOM,CPAGE_page hCPAGE
 
  int count_comp=0;
  const int My_False=~((int)LI_IsTrue);
- Point16 start;
- Point16 end;
  count_comp=CCOM_GetContainerVolume(hCCOM);
 
  if(count_comp>50000||count_comp==0)
@@ -1984,7 +1980,7 @@ Bool32 CheckAllLines(Rect32* CurrLine, const Rect32* pLine, Bool32 IsHor, int32_
 	if (Level2 >= Level3) return TRUE;
 
 	CPDLine pNowLine;
-	int32_t CountAllLines = 0, CountVotedLines = 0, CountLines1_2 = 0, CountLines3_4 = 0;
+	int32_t CountAllLines = 0, CountVotedLines = 0;
 
 	for (int32_t i = 0; i < CountLines; i++)
 	{

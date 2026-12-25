@@ -105,7 +105,6 @@ void make_abris(s_glue *GL, cell *cl)
  int16_t  Lc1, lc1, nc,
       hw, hm, rowd, cold;
 
- Z=&string;
  get_b_lines(cl,&bases);
  gl_mincol=gl_minrow=32000;
  gl_maxcol=gl_maxrow=-32000;

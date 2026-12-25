@@ -319,7 +319,7 @@ int InvestShortLineWithRastr_rv_pne (CPAGE_page hCPage, LineInfo *pLns)
 	uchar Data[MaxRastrSize];
 	uchar *Buffer;
 	Bool ret;
-	int i, Beg, End, Okrug;
+	int Beg, End;
 	int Profil[MaxRastrHeight];
 	/*  1. Установки.  */
 	Task.MaxHeight  = MaxRastrHeight;

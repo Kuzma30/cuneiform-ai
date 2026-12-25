@@ -76,8 +76,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace std;
 
 
-const char szDlgRptSecBr[]="[Dialog Rpt]";
-const char szDlgRptSec[]="Dialog Rpt";
 
 
 

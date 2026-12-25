@@ -71,7 +71,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "excdefs.h"
 #include "compat_defs.h"
 /*********************************************************************************************/
-const int32_t max_raster = REC_MAX_RASTER_SIZE;//2048*32;
 
 uchar alphabet[256];
 uint16_t comp_max_h, comp_max_w, comp_min_h, comp_min_w;
@@ -166,7 +165,7 @@ void recog(CCOM_handle hCCOM, uint32_t flags)
 /*********************************************************************************************/
 void recog_evn(CCOM_comp* pcomp, bool if_use_gra)
 {
-	unsigned char evn_res[17]="", gra_res[17]="";
+	unsigned char evn_res[17]="";
 	int32_t nvers = 0;
 	CCOM_comp comp = *pcomp;
 	int i;//, j;
@@ -180,7 +179,6 @@ void recog_evn(CCOM_comp* pcomp, bool if_use_gra)
 	if (comp.scale < 3 && (comp.w>>comp.scale) < comp_max_w &&
 		(comp.h>>comp.scale) < comp_max_h)
     {
-		int w = comp.w, h = comp.h, wb = comp.rw;
 
 		if (comp.scale)
         {

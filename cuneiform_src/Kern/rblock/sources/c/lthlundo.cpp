@@ -75,11 +75,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 # define MAX_BACKUP_STACK_DEPTH   10
 
-BACKUP_COPY *pBC_First   = NULL;
-BACKUP_COPY *pBC_Last    = NULL;
-BACKUP_COPY *pBC_Current = NULL;
+static BACKUP_COPY *pBC_First   = NULL;
+static BACKUP_COPY *pBC_Last    = NULL;
+static BACKUP_COPY *pBC_Current = NULL;
 
-int nBC_Copies = 0;
+static int nBC_Copies = 0;
 
 
 void FreeBackupCopy (BACKUP_COPY *p)

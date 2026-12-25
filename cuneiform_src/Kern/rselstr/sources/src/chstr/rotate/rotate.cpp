@@ -427,7 +427,6 @@ RSELSTR_FUNC(Bool32) RSELSTR_RotateRaster(uchar* pmasp,int skew,Rect16* Rc,int16
   if(!(safe=new uchar[(int)(newbytewide)*(int)(newh)]))
 	 return FALSE;
 
-  int my_temp_size = (int)(newbytewide)*(int)(newh);
 
   nowbyte=0;
 

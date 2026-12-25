@@ -119,7 +119,6 @@ int16_t Alik_define_cut_points(
 char snap[380],*buf=snap;
 #endif
 
- Z=Z;
  bl_up=bbs2;
  bl_dw=bbs3;
  adr_cut_points=(pint16_t)ForRaster3;

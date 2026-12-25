@@ -166,12 +166,10 @@ Bool NewLine()
 Bool OneChar(CED_char charHandle)
 {
 	// write one symbol
-	char sCodePageName[200]={0};
 	CHECK_MEMORY(10);
 
 	struct letterEx *alt = CED_GetAlternatives(charHandle);
 	ASSERT(alt);
-	long codePage = GetCodePage();
 
 	// source symbol
 	Byte c1 = alt->alternative;

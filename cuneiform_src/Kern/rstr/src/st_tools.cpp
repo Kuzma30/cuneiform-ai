@@ -809,23 +809,6 @@ void full_snap (cell *c,
 		int16_t wide,	// INDICAT "5!" IF NE (right_mode-left_mode+1);
 		int16_t inc_v, int16_t typ_snap)
 {
-int16_t	dx=c->w, dy=c->h;
-MN	*sh_mn;
-cell	*sh_cell;
-c_comp	*buf_cell;
-char	buf[1024],*pbuf;
-puchar	raster;
-uchar	sh_raster[1024];
-int16_t	i, d_x, off, buf_w, c_f;
-uchar	cUL = (l->up_hook)   ? '~' : ' ',  dUL = l->up_serif;
-uchar	cUR = (r->up_hook)   ? '~' : ' ',  dUR = r->up_serif;
-uchar	cDL = (l->down_hook) ? '_' : ' ',  dDL = l->down_serif;
-uchar	cDR = (r->down_hook) ? '_' : ' ',  dDR = r->down_serif;
-int16_t	cut_0123;
-static	const char *vars_cut_0123 [] =  {	"NO CUT",	// 0
-					"CUT R",	// 1
-					"CUT L",	// 2
-					"CUT L,R" };	// 3
 
 
 return;

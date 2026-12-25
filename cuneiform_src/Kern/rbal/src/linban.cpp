@@ -70,6 +70,8 @@
 #include "wrgb.h" //IGOR
 #include "minmax.h"
 
+static int16_t doubt_bas();
+
 //IGOR
 
 #ifdef UFA
@@ -1314,8 +1316,6 @@ int16_t dbsum(int16_t filter) {
 	int16_t draft_cut_12, draft_cut_3;
 	int16_t hist_b3[RASTER_MAX_HEIGHT * 2];
 
-	char ww[256];//IGOR
-	int16_t jl = 0;
 
 	hi_ac *ha;
 	draft_cut_12 = draft_cut_3 = 0;

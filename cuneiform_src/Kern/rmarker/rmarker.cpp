@@ -134,7 +134,6 @@ Bool32 PageMarkup(PRMPreProcessImage Image)
 
 //	int32_t  Nominator = 0;   // числитель
 //	int32_t  Denominator = 0;	// знаменатель определяемого угла поворота
-	PAGEINFO           PInfo = {0};
 	Bool32 rc=TRUE;
 
 	gSVLBuffer.VLinefBufferA = NULL;

@@ -1044,10 +1044,6 @@ return (rsadd_get_solid(b,e)    ||
         rsadd_eng_group_CSTR(b,e) );
 }
 
-static uchar *russian_voc_spec[]={
-(uchar*)("Ј."),
-(uchar*)("\0")
-};
 
 Bool32   rsadd_is_short_form(uchar *rwrd)
 {
@@ -1182,7 +1178,6 @@ CSTR_rast_attr  eattr,rattr, attr, tmpattr;
 int16_t           type = 0;
 //int16_t           rtri, etri;
 uchar           buf[256],buf1[256],buf2[256],buf3[256];
-CSTR_line       sln[2]={lrus, leng};
 Bool32          rsolid, esolid, verdict, aliases,
                 enorec, rnorec, equal, similar, short_russian=FALSE,
                 need_rus_coord, end_eng_space, is_one_eword, is_one_rword,
