@@ -139,14 +139,6 @@ void li_snap(const char *t)
  glsnap ('d',C,ww);
 }
 
-void cell_by_base()
-{
- CSTR_rast c;
-
- c = CSTR_GetNextRaster(cell_f(), f_letter );
- for (; c != NULL; c = CSTR_GetNextRaster(c, f_letter ))
-  cell_position(c);
-}
 
 // установить c->cpos
 static void cell_position(CSTR_rast c)
@@ -1934,64 +1926,6 @@ static int16_t influate(CSTR_rast c, CSTR_rast b)
 }
 /////////////////
 
- int16_t influ_cap(CSTR_rast b)
-{
-  uchar in_flag, bc;
-  int16_t wp;
-//  version  *v0;
-  UniVersions vers;
-  int i;
-
-  in_flag = 0;
-
-//  v0 = b->vers;
-  CSTR_GetCollectionUni(b,&vers);
-//  for (; v0->let != 0;  v0++)
-  for (i=0; i<vers.lnAltCnt;  i++)
-  {
-    //bc = v0->let;
-    bc = vers.Alt[i].Liga;
-    //wp = v0->prob;
-	wp = vers.Alt[i].Prob;
-
-    // letters with twins --> penalized 12 to allow context to overrule
-    if (is_lower(bc) && twin(bc))
-	{
-		wp += 128;
-		goto make_dp;
-	}
-
-    // p is less solid
-    if (bc=='p')
-	{
-		wp += 24; goto make_dp;
-	}
-
-    // letters with twins --> penalized 12 to allow context to overrule
-    if (is_upper(bc) && twin(bc))
-	{
-		wp -= 100; goto make_dp;
-	}
-
-  make_dp:
-    in_flag = 1;
-
-    if (wp > 254) wp=254;
-    if (wp < 0) wp = 0;
-
-    //v0->prob = wp & 0xfe;
-	vers.Alt[i].Prob = wp & 0xfe;
-    continue;
-  }  // FOR all versions
-
-  if (in_flag)
-  {
-    CSTR_StoreCollectionUni(b,&vers);
-    sort_vers(b);
-  }
-
-  return in_flag;
-}
 ////////////////
 
 static int16_t influ_b1b2(CSTR_rast b)
@@ -2379,44 +2313,6 @@ retcv:
   }
 
 }
-//////////////////
-void inter_diff(CSTR_rast B1)
-{
- CSTR_rast P, N;
- CSTR_rast_attr attr;
-
- N=P=B1;
- while (1)
- {
-//  N=N->next;
-  N=CSTR_GetNext(N);
-  if( !N )
-	  break;
-  CSTR_GetAttr(N,&attr);
-  if (attr.flg & CSTR_f_fict)
-	  break;
-  if (!(attr.flg & (CSTR_f_let | CSTR_f_bad)))
-	  continue;
-  if ((attr.difflg & 4) && (!(attr.difflg & 64))) /* defines base */
-    break;
- }
-
- while (1)
- {
-//  P=P->prev;
-  P=CSTR_GetPrev(P);
-  CSTR_GetAttr(P,&attr);
-
-  if (attr.flg & CSTR_f_fict)
-	  break;
-  if (!(attr.flg & (CSTR_f_let | CSTR_f_bad)))
-	  continue;
-  if ((attr.difflg & 4) && (!(attr.difflg & 64))) /* defines base */
-    break;
- }
-
- interdif(P,N,B1);
-}
 
 ////////////////
 
@@ -2660,16 +2556,7 @@ chks:              // height(cell) + 4 >= main_base-small_base
 }
 ////////////////
 
-int16_t get_bsm()
- { return (bbsm+minrow); }
 
-/////////////
-int32_t get_size()                                                   //16.01.97
- {
-   if (multi_bas & 128)
-      def_locbas(NULL);
-   return (int32_t) Ps;                                              //16.01.97
- }
 ///////////
 
 #define SKEW_SCALE 8

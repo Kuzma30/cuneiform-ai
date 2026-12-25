@@ -73,7 +73,6 @@ uchar to_upper(uchar c);
 int16_t is_lower(uchar ch);
 int16_t is_upper(uchar ch);
 int16_t isletter(uchar ch);
-uchar get_homot(uchar ch);
 int16_t twin(uchar ch);
 int16_t count_line_hi(void);
 int16_t draft_cut_hyps(int16_t bs, int16_t fl);
@@ -91,70 +90,12 @@ extern uchar fEdCode; // Change code letter in module LINUTIL.C
 /*static*/int16_t h_hist(void);
 
 /*============= Source code ============*/
-Bool is_liga_ff(uchar c) {
-	// Код лиги определен через макру в ligas.h 05.09.2000 E.P.
-	return (c == liga_ff);
-}
-Bool is_liga_ffl(uchar c) {
-	// Код лиги определен через макру в ligas.h 05.09.2000 E.P.
-	return (c == liga_ffl);
-}
 
-int16_t is_english(uchar ch) {
-	return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (
-	//	   ch>=ligas_beg && ch<=ligas_end &&
-			is_liga(ch) && // 14.09.2000 E.P.
 
-					ch != liga_exm && ch != liga_qm);
-}
 
-int16_t is_serbian_special(uchar ch) {
-	return (ch == SERB_j || ch == SERB_J || ch == SERB_n || ch == SERB_N || ch
-			== SERB_l || ch == SERB_L || ch == SERB_h || ch == SERB_H || ch
-			== SERB_hh || ch == SERB_HH || ch == SERB_u || ch == SERB_U);
 
-}
 
-int16_t is_polish_special(uchar ch) {
-	return (ch == POLISH_SS || ch == POLISH_s || ch == POLISH_ZZD || ch
-			== POLISH_zd || ch == POLISH_ZZR || ch == POLISH_zr || ch
-			== POLISH_LL || ch == POLISH_l || ch == POLISH_AA || ch == POLISH_a
-			|| ch == POLISH_CC || ch == POLISH_a || ch == POLISH_NN || ch
-			== POLISH_n || ch == POLISH_EE || ch == POLISH_e || ch == POLISH_OO
-			|| ch == POLISH_o);
-}
 
-int16_t is_czech_special(uchar let) {
-	return (let == AA_right_accent || let == a_right_accent || let
-			== CC_inv_roof || let == c_inv_roof || let == DD_inv_roof || let
-			== d_inv_roof || let == EE_right_accent || let == e_right_accent
-			|| let == EE_inv_roof || let == e_inv_roof || let
-			== II_right_accent || let == i_right_accent || let == NN_inv_roof
-			|| let == n_inv_roof || let == OO_right_accent || let
-			== o_right_accent || let == RR_inv_roof || let == r_inv_roof || let
-			== SS_inv_roof || let == s_inv_roof || let == TT_inv_roof || let
-			== t_inv_roof || let == UU_right_accent || let == u_right_accent
-			|| let == UU_circle_accent || let == u_circle_accent || let
-			== YY_right_accent || let == y_right_accent || let == ZZ_inv_roof
-			|| let == z_inv_roof);
-}
-
-int16_t is_roman_special(uchar let) {
-	return (let == AA_semicircle || let == a_semicircle || let
-			== AA_roof_accent || let == a_roof_accent || let == II_roof_accent
-			|| let == i_roof_accent || let == SS_bottom_accent_latin || let
-			== s_bottom_accent_latin || let == TT_bottom_accent || let
-			== t_bottom_accent);
-}
-
-int16_t is_hungar_special(uchar let) {
-	return (let == AA_right_accent || let == a_right_accent || let
-			== EE_right_accent || let == e_right_accent || let
-			== II_right_accent || let == i_right_accent || let
-			== OO_right_accent || let == o_right_accent || let
-			== OO_2dot_accent || let == o_2dot_accent || let == OO_double_right
-			|| let == o_double_right);
-}
 
 int16_t is_lower(uchar ch) {
 
@@ -197,12 +138,6 @@ int16_t is_upper(uchar ch) {
 	return 0;
 }
 
-Bool is_digit(uchar ch) {
-	if (ch >= (uchar) '0' && ch <= (uchar) '9')
-		return TRUE;
-	else
-		return FALSE;
-}
 
 int16_t isletter(uchar ch) {
 	if (is_lower(ch) || is_upper(ch))
@@ -211,15 +146,6 @@ int16_t isletter(uchar ch) {
 		return 0;
 }
 
-uchar get_homot(uchar ch) {
-	if (ch == '0')
-		return ((uchar) '®');
-	if (is_upper(ch))
-		return to_lower(ch);
-	if (is_lower(ch))
-		return to_upper(ch);
-	return ch;
-}
 
 static const uchar non_twin[] = " ЂЎЃҐ…";
 static const uchar lat_twins[] = "cCoOpPsSvVwWxXzZ";
@@ -1221,16 +1147,4 @@ int16_t flood_peak(int16_t *Hh, int16_t ind) {
 	return ((2* Num + Den) / 2 / Den);
 }
 
-/////////
-int16_t is_cen_bottom_accent(uchar c) {
-	// Определение нижнего акцента 12.09.2000 E.P.
-	return (
-
-	c == AA_bottom_accent || c == a_bottom_accent || c == CC_bottom_accent || c
-			== c_bottom_accent || c == EE_bottom_accent || c == e_bottom_accent
-			|| c == SS_bottom_accent_latin || c == s_bottom_accent_latin || c
-			== TT_bottom_accent || c == t_bottom_accent ||
-
-	0);
-}
 ////////////

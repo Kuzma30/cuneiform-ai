@@ -86,10 +86,6 @@ void NewFormattedE(const edExtention* pt,const void* ptExt);
 void NewFormattedENew(const edExtentionNew* pt,const void* ptExt);
 void NewFormattedLang(const EdTagLanguage* pt);
 
-void CED_DeleteTree(CEDPage * pg)
-{
-	delete pg;
-}
 
 void RepairStructure();
 

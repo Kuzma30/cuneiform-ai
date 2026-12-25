@@ -68,14 +68,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    #include "lnsdefs.h"
 
 
-   Bool    LCEXPORT   LC_CorrectSkew( LinesTotalInfo* lti );
    /* Can be called without LC_Init() & LC_Done() */
 
-   Bool    LCEXPORT   LC_Init( LinesTotalInfo* lti );
-   Bool    LCEXPORT   LC_MarkBadLines( LinesTotalInfo* lti );
 // RectsArray*    LC_LookForRects( LinesTotalInfo* lti );
 // ChBxArray*     LC_LookForCheckBoxes( LinesTotalInfo* lti );
-   Bool    LCEXPORT   LC_Done( LinesTotalInfo* lti );
 
 
 #endif

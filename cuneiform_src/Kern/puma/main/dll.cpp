@@ -83,43 +83,6 @@ static HINSTANCE         ghInst =  NULL;
 static char				 szPath[_MAX_PATH] = ".";
 static char				 szTempPath[_MAX_PATH] = ".";
 static char				 szStorage[_MAX_PATH];
-/////////////////////////////////////////
-Bool APIENTRY DllMain( HINSTANCE  hModule,
-uint32_t ul_reason_for_call,
-                        pvoid lpReserved )
-{
-	char * p;
-
-    switch( ul_reason_for_call )
-	{
-    case DLL_PROCESS_ATTACH:
-		ghInst = hModule;
-		GetModuleFileName(hModule,szPath,sizeof(szPath));
-		if(p = strstr(_strupr(szPath),"CUNEIFORM.DLL"))
-			*(p-1)=0;
-		else
-		{
-			MessageBox(NULL,"Start folder cuneiform.dll not found!",NULL,MB_ICONSTOP);
-			return FALSE;
-		}
-		if(GetTempPath(sizeof(szTempPath),szTempPath))
-			sprintf(szStorage,szFormatStorageName,szTempPath);
-		else
-		{
-			MessageBox(NULL,"Temporary folder PUMA.DLL not found!",NULL,MB_ICONSTOP);
-			return FALSE;
-		}
-		break;
-    case DLL_THREAD_ATTACH:
-		break;
-    case DLL_THREAD_DETACH:
-		break;
-    case DLL_PROCESS_DETACH:
-		break;
-    }
-
-    return TRUE;
-}
 //////////////////////////////////////////////////////////////////////////////////
 //
 PUMA_FUNC(Bool) PUMA_Init(uint16_t wHeightCode, void* hStorage)
@@ -255,17 +218,6 @@ uint16_t hei = (uint16_t)(rc >> 16);
 			LDPUMA_Stop();
 }
 
-uint32_t GetReturnCode_puma()
-{
-uint32_t rc = gwRC;
-uint16_t low = (uint16_t)(gwRC &  0xFFFF);
-uint16_t hei = (uint16_t)(gwRC >> 16);
-
-	if(hei == gwHeightRC || hei == 0)
-		rc = low + IDS_ERR_NO;
-
-return rc;
-}
 ////////////////////////////////////////////////////////////
 char * GetModulePath()
 {

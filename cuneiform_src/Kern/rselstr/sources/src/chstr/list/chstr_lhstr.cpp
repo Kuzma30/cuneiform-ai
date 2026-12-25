@@ -76,21 +76,6 @@ CHstr* CLhstr::Add()
  return loc;
 }
 
-void CLhstr::DelTail()
-{
- if(m_root==m_tail)
- {
-	 delete m_root;
-	 m_root=m_tail=NULL;
-	 return;
- }
- CHstr* str=m_root;
- while(GetNext(str)!=m_tail)
-	 str=GetNext(str);
- str->next=NULL;
- delete m_tail;
- m_tail=str;
-}
 
 CHstr* CLhstr::GetRoot()
 {
@@ -156,34 +141,9 @@ CPrepHstr* CLPrepHstr::Add()
  return loc;
 }
 
-void CLPrepHstr::DelTail()
-{
- if(m_root==m_tail)
- {
-	 delete m_root;
-	 m_root=m_tail=NULL;
-	 return;
- }
- CPrepHstr* str=m_root;
- while(GetNext(str)!=m_tail)
-	 str=GetNext(str);
- str->next=NULL;
- delete m_tail;
- m_tail=str;
-}
 
 
-CPrepHstr* CLPrepHstr::GetRoot()
-{
-	return m_root;
-}
 
-CPrepHstr* CLPrepHstr::GetNext(CPrepHstr* hstr)
-{
- if(!hstr)
-	 return NULL;
- return hstr->next;
-}
 
 CLPrepHstr::CLPrepHstr()
 {

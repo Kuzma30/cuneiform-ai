@@ -261,29 +261,6 @@ static int16_t run_page() /* run one page */
 
 #ifdef WATCOM
 
-int32_t read_all_vfile( char *path, char *buff)
-{
-	int f;
-	int32_t lth;
-
-	f=open(path,O_RDONLY|O_BINARY,S_IREAD);
-	if(f==-1) return(-1);
-	lth=read(f,buff, filelength(f));
-	close(f);
-
-	return(lth);
-}
-int32_t write_all_vfile( char *path, char *buff,uint32_t lth)
-{
-	int16_t f;
-
-	f=open(path,O_WRONLY|O_BINARY|O_CREAT|O_TRUNC,S_IWRITE);
-	if(f==-1) return(-1);
-	lth=write(f,buff,lth);
-	close(f);
-
-	return(lth);
-}
 
 int32_t read_all_vtab( int16_t tabn, char *buff)
 {

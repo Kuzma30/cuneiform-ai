@@ -84,6 +84,5 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 void FreeAllData (void);
 void ErrorNoEnoughMemory (const char *);
 void ErrorInternal (const char *s);
-void ErrorFile (void);
 void ErrorEmptyPage(void);
 # endif

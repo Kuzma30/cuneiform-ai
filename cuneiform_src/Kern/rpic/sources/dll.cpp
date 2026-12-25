@@ -70,24 +70,6 @@ static HANDLE            ghStorage = NULL;
 static HINSTANCE         ghInst =  NULL;
 //////////////////////////////////////////////////////////////////////////////////
 
-Bool APIENTRY DllMain( HINSTANCE hModule,
-                        uint32_t ul_reason_for_call,
-                        pvoid lpReserved )
-{
-    switch( ul_reason_for_call )
-	{
-    case DLL_PROCESS_ATTACH:
-		ghInst = hModule;
-		break;
-    case DLL_THREAD_ATTACH:
-		break;
-    case DLL_THREAD_DETACH:
-		break;
-    case DLL_PROCESS_DETACH:
-		break;
-    }
-    return TRUE;
-}
 
 /////////////////////////////////////////////////////////////////////////////////
 RPIC_FUNC(Bool32) RPIC_Init(uint16_t wHeightCode,HANDLE hStorage)
@@ -154,33 +136,7 @@ return rc;
 }
 //////////////////////////////////////////////////////////////////////////////////
 
-void SetReturnCode_rpic(uint32_t rc)
-{
-uint16_t low = (uint16_t)(rc &  0xFFFF);
-uint16_t hei = (uint16_t)(rc >> 16);
 
-	if(hei)
-		gwLowRC = (uint16_t)rc;
-	else
-	{
-		if(low - IDS_ERR_NO)
-			gwLowRC = (uint16_t)((uint32_t)(gwHeightRC<<16)|(low - IDS_ERR_NO));
-		else
-			gwLowRC = 0;
-	}
-}
-
-uint32_t GetReturnCode_rpic()
-{
-uint32_t rc = gwLowRC;
-uint16_t low = (uint16_t)(gwLowRC &  0xFFFF);
-uint16_t hei = (uint16_t)(gwLowRC >> 16);
-
-	if(hei == gwHeightRC || hei == 0)
-		rc = low + IDS_ERR_NO;
-
-return rc;
-}
 //////////////////////////////////////////////////////////////////////////////////
 //end of file
 //////////////////////////////////////////////////////////////////////////////////

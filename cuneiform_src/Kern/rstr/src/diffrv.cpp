@@ -3084,18 +3084,6 @@ return 254; // penalize deadly
 }
 
 // similar to true stick '|' or not
-Bool    test_I(cell *c)
-{
-cell    sc;
-if( c->nvers<1 || c->vers[0].let!='1' )
-    return FALSE;
-sc=*c;
-sc.nvers=1;
-sc.vers[0].let='|';
-sc.vers[0].prob=254;
-stick_center_study(&sc,&glc,1);
-return (sc.vers[0].prob>220);
-}
 
 void proc_bI(int16_t pass)
 {

@@ -389,50 +389,6 @@ static Bool32 CopyRasterToLine(CSTR_rast c, CSTR_line trg) {
 ////////////////////////////
 // pass3.c
 #define PROPMAX   25
-void dust_ini(CSTR_line lin) {
-	CSTR_rast_attr cur;
-	CSTR_attr attr;
-	CSTR_rast curr, last;
-	CCOM_comp * cmp;
-	int16_t cmpscale;
-
-	CSTR_GetLineAttr(lin, &attr);
-
-	// dust cycle
-	curr = CSTR_GetFirstRaster(lin);
-	last = CSTR_GetLastRaster(lin);
-	cmpscale = 0* ( (attr.Flags & CSTR_STR_SCALED )!=0);
-
-	for (curr=CSTR_GetNextRaster (curr, CSTR_f_all); curr&&curr!=last; curr=CSTR_GetNextRaster (curr, CSTR_f_all))
- {
-  CSTR_GetAttr(curr,&cur);
-  cmp=CSTR_GetComp(curr);
-
-  if( !(cur.flg&CSTR_f_dust) )
-        continue;
-
-  if( cmp->large & CCOM_LR_TAKEN )
-          continue;
-  if( (cmp->type&CCOM_CH_GREAT) ||cmp->scale>2-1*0 )
-      continue;
-  if( (cur.w>>cmpscale) > RASTER_MAX_WIDTH ||  //???
-      (cur.h>>cmpscale) > RASTER_MAX_HEIGHT )
-      continue;
-  if( cur.h>PROPMAX*cur.w)
-          continue;
-
-  CopyRasterToLine(curr, lin_str);
- }
-
-/*  for FUTURE...
-
-  c1=cell_f();
-  while ((c1=c1->nextl)->nextl != NULL)
-   ij_test(c1);  // do delete/confirm i/j
-*/
-
- return;
-}
 	///////////////////////
 
 Bool snap_monitor_stat(void) {

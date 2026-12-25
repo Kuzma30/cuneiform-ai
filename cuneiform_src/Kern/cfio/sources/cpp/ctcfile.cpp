@@ -126,16 +126,6 @@ Bool32 CTCFileHeader::LockToStorage(void)
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTCFileHeader::UnlockFromStorage(void)
-{
-	if ( !CanWrite() && GetAttaching() )
-	{
-		return RemoveFlag(CFIO_FILE_LOCKED);
-	}
-	return FALSE;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
 CTCFileList::CTCFileList()
 {
 	mfFirstItem.SetNext(&mfLastItem);

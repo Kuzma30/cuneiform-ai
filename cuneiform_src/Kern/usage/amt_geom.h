@@ -75,7 +75,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     \param Skew[in]    - угол наклона идеальных координат
     \note  Используется в RLTable и USAGE
 */
-void RotateRect (const Rect16 *pRcRe, Rect16 *pRcId, int32_t Skew);
 /**
     \brief Функция нахождения минимального прямоугольника, охватывающего заданные
     \param nRc [in]      - количество охватываемых прямоугольников
@@ -84,7 +83,6 @@ void RotateRect (const Rect16 *pRcRe, Rect16 *pRcId, int32_t Skew);
     \param pMIR [out]    - указатель на охватывающий прямоугольник
     \note  Используется только в SStreak
 */
-void FindMinimIdealRegion (const int nRc, const int *pDo, const Rect16 *pRcIdeal, Rect16 *pMIR);
 /**
     \brief Функция проверяет, пересекает ли линия прямоугольник
     \param pA [in/out]  - указатель на точку - начало линии в реальных координатах
@@ -105,7 +103,6 @@ bool HaveLinePartAtReg (Point16 *pA, Point16 *pB, const Rect16 *pRc, const int32
     \retval bool     - так пересекаются или нет
     \note  Используется только в MZoning
 */
-bool IsRectsCross (const Rect16 *pRc1, const Rect16 *pRc2);
 /**
     \brief Функция поворота прямоугольника - выглядит копией функции RotateRect
     \param pRcRe [in]  - указатель на прямоугольник в реальных координатах
@@ -113,5 +110,4 @@ bool IsRectsCross (const Rect16 *pRc1, const Rect16 *pRc2);
     \param Skew[in]    - угол наклона идеальных координат
     \note  Используется только в MZoning
 */
-bool MakeInternalRectId (const Rect16 *pRcRe, Rect16 *pRcId, int32_t Skew);
 /*------------------------------------------------------------------------------------------------*/

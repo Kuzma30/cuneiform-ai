@@ -79,31 +79,10 @@ static HANDLE      ghStorage  = NULL;   // Указатель на хранил�
 static HANDLE      ghInst     = NULL;   // Указатель на свое окно
 static char szBuffer[512];               // Для докладов наверх
 /*------------own functions--------------------------------------------------*/
-void   SetReturnCode_smetric (uint16_t rc);
-uint16_t GetReturnCode_smetric ();
-Bool WasInitSMetric ();
 /*------------extern functions------------------------------------------------*/
 Bool AM_InitComm (uint16_t wRltOwnCode);
 void AM_DoneComm ();
 /*---------------------------------------------------------------------------*/
-Bool APIENTRY DllMain( HANDLE hModule,
-uint32_t ul_reason_for_call,
-                        pvoid lpReserved )
-{
-    switch( ul_reason_for_call )
-	{
-    case DLL_PROCESS_ATTACH:
-		ghInst = hModule;
-		break;
-    case DLL_THREAD_ATTACH:
-		break;
-    case DLL_THREAD_DETACH:
-		break;
-    case DLL_PROCESS_DETACH:
-		break;
-    }
-    return TRUE;
-}
 /*---------------------------------------------------------------------------*/
 SMetric_FUNC(Bool32) SMetric_Init (uint16_t wHeightCode, HANDLE hStorage)
 {
@@ -350,27 +329,6 @@ SMetric_FUNC(Bool32) SMetric_SetImportData(uint32_t dwType, void *pData)
 	return TRUE;
 }
 /*---------------------------------------------------------------------------*/
-void SetReturnCode_smetric(uint16_t rc)
-{
-	gwLowRC = rc;
-}
 /*---------------------------------------------------------------------------*/
-uint16_t GetReturnCode_smetric()
-{
-	return gwLowRC;
-}
 /*---------------------------------------------------------------------------*/
-Bool WasInitSMetric ()
-{
-	uchar err8;
-	if (gwHeightRC==0)
-	{
-		err8 = (uchar)ER_ROUGH_CALL_REFUSED;
-		gwLowRC = (uint16_t)(err8<<8);
-		err8 = (uchar)ER_DETAIL_WAS_NOT_INIT;
-		gwLowRC |= (uint16_t)err8;
-		return FALSE;
-	}
-	return TRUE;
-}
 /*---------------------------------------------------------------------------*/

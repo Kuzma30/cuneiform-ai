@@ -139,7 +139,6 @@ static int16_t  call_flag;
 /*------------------------------------------------------------------------*/
 
 static prop_struct *glp;
-void pre_re_rec(void);
 void proc_string(void);
 void cnt_delta(void);
 void re_recog(void);
@@ -253,24 +252,6 @@ void re_recog(void)
       } /* end-while */
 }
 
-void pre_re_rec(void)
-{
-     glp->BC=cell_f();
-     while (1)
-      {
-       glp->BC=glp->BC->nextl;
-       if (!glp->BC) break;
-       if (!glp->BC->next) break;   /* dummy cell at end reached  */
-       short_recog_cell(glp->BC);
-       /****
-       if (glp->BC->nvers)
-	 { ij_dot(glp->BC);
-	   if (glp->BC->nvers==0)
-	     glp->BC->reasno=0;
-	 }
-       ****/
-      } /* end-while */
-}
 
 void proc_string(void)
 {

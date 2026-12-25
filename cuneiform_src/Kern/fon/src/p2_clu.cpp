@@ -1699,37 +1699,6 @@ int16_t SetAccessTab(int16_t fh, void *buf) {
 //        -20,-21,-22 - invalid  cluster file for AddClusters!
 //
 //       >=0 - number of clusters
-//
-clu_info make_font(pchar rname, MKFAM accept, puchar extern_buf, int32_t size) {
-	char szOutName[144];
-	int16_t ret;
-	clu_info cin;
-
-	memset(&cin, 0, sizeof(clu_info));
-	STRCPY(szOutName, rname);
-	MakRas(szOutName, "clu", 0);
-	my_percent = 0;
-	// wel=(welet *)mybuffer;
-	// dist_wel=wel+1;
-
-#ifdef _ADDCLU_
-	// if exist .clu - add to cluster
-	if ((ret = open(szOutName, O_RDONLY)) > 0) {
-		close(ret);
-		ret = AddClusterHausdorf(rname, szOutName, 4, 1, accept, extern_buf,
-				size, &cin);
-	}
-
-	else
-		// standard clustering
-#endif
-		ret = ClusterHausdorfDLL(rname, porogCluster, szOutName, accept,
-				extern_buf, size, &cin);
-
-	STRCPY(rname, szOutName);
-	cin.rc = ret;
-	return cin;
-}
 /////////////////
 
 //

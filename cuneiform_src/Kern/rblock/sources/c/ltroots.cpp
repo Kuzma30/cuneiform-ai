@@ -110,48 +110,6 @@ int nRootStripsOffset;
 # ifdef LT_STAND_ALONE
 # define ROOTS_MEMORY_QUANTUM   1024
 
-Bool RootsLoadFile (char * pFilename)
-{
-    int hFile;   /* a POSIX descriptor, not a Windows HANDLE */
-    ROOT   RootRecord;
-
-    RootsFreeData ();
-
-    hFile = open (pFilename, O_RDONLY | O_BINARY);
-
-    if (hFile == -1)
-    {
-        ErrorFile ();
-        return (FALSE);
-    }
-
-    while (read (hFile, &RootRecord, sizeof (ROOT)) == sizeof (ROOT))
-    {
-        RootRecord.bReached   = FALSE;
-
-        if (nRoots % ROOTS_MEMORY_QUANTUM == 0)
-        {
-            pRoots = (ROOT*)realloc (pRoots,
-                              (size_t) ((nRoots / ROOTS_MEMORY_QUANTUM + 1)
-                                * ROOTS_MEMORY_QUANTUM * sizeof (ROOT)));
-        }
-
-        nRoots++;
-
-        if (pRoots == NULL)
-        {
-            ErrorNoEnoughMemory ("in LTROOTS.C,RootsLoadFile,part 1");
-            nRoots = 0;
-            close (hFile);
-            return (FALSE);
-        }
-
-        pRoots [nRoots - 1] = RootRecord;
-    }
-
-    close (hFile);
-    return (TRUE);
-}
 # endif
 
 void CalculatePageParameters (void)
@@ -418,23 +376,6 @@ void RootsRestoreNonLayoutData_ForDustAndRemoved (void)
     }
 }
 
-void RootsRestoreNonLayoutData_ForBlock (BLOCK *p)
-{
-    ROOT *pRoot, *pNext;
-
-    if (pRootExts == NULL)
-        ErrorInternal ("RootsRestoreNonLayoutData: pRootExts == NULL");
-
-    if (p -> pRoots == NULL)
-        return;
-
-    for (pRoot = p -> pRoots; pRoot != NULL; pRoot = pNext)
-    {
-        pNext = pRoot -> u1.pNext;
-        pRoot -> u1.u2.wSegmentPtr = pRootExts [pRoot - pRoots].wSegmentPtr;
-        pRoot -> u1.u2.wLength     = pRootExts [pRoot - pRoots].wLength;
-    }
-}
 
 void RootsRestoreNonLayoutData (void)
 {

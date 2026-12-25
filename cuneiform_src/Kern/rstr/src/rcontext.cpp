@@ -238,128 +238,13 @@ if( memchr(predessor,c->prevl->vers[0].let,sizeof(predessor)) &&
 
 #define MAX_LEN_WORD  48
 
-static Bool case_convert(cell *b, cell *e);
-static uchar wave_up_abris(cell *b, cell *e);
-static void make_convert(cell *b, cell *e, uchar r);
 
 static uchar capital_rus[]="‰–Šƒ˜™‡•š”›‚Ž‹„†Ÿ—‘Œˆ’œž";
 static uchar   small_rus[]="©æª­£èé§åêäë¢¯®«¤¦íïçá¬¨âìî";
 //
 // TRY CONVERT CASE FOR ANY CELL
-//
-void correct_case(void)
-{
-cell *c, *e;
-uchar buf[MAX_LEN_WORD+40],word_len;
-uchar wrd[MAX_LEN_WORD+40];
-Bool r;
 
 
-if( db_status && snap_activity('c') )
- {
- snap_show_text("CASE : Begin case context");
- snap_monitor();
- }
-
-c=cell_f();
-while(1)
-  {
-  if( (c  = next_word(c))==NULL )break;
-  if( db_status && snap_activity('c') )
-    strcpy((char*)(buf),"CASE : Word : ");
-  e = end_word(c,wrd,&word_len,(uchar*)(""));
-  if( db_status && snap_activity('c') )
-    strcpy((char*)(&buf[13]),(const char*)(wrd));
-
-  r = case_convert(c,e);
-
-  if( r && db_status && snap_activity('c') )
-      {
-      snap_newcell(c);
-      snap_show_text((const char*)(buf));
-      snap_monitor();
-      }
-  if( e==NULL )break;
-  c = e;
-  }
-
-if( db_status && snap_activity('c') )
- {
- snap_show_text("CASE : End case context");
- snap_monitor();
- }
-
-return;
-}
 
 
-void make_convert(cell *b, cell *e, uchar r)
-{
-cell *c;
-puchar p;
-
-if( r==1 )
-  {  // to lower
-  for(c=b->next;c!=e;c=c->next)
-    {
-    if( (c->flg&c_f_let) && c->nvers>0 )
-    if( (p=(puchar)(memchr(capital_rus,c->vers[0].let,sizeof(capital_rus))))!=NULL )
-      c->vers[0].let = small_rus[p-capital_rus];
-    }
-  }
-else
-  {    // to upper
-  if( b->nvers>0 && (b->flg&c_f_let) &&
-      is_lower(b->vers[0].let) &&
-      !memchr(small_rus,b->vers[0].let,sizeof(small_rus)) )
-    return;
-  for(c=(is_lower(b->vers[0].let))?b:b->next;c!=e;c=c->next)
-    {
-    if( (c->flg&c_f_let) && c->nvers>0 )
-    if( (p=(puchar)(memchr(small_rus,c->vers[0].let,sizeof(small_rus))))!=NULL )
-      c->vers[0].let = capital_rus[p-small_rus];
-    }
-  }
-return;
-}
-
-uchar wave_up_abris(cell *b, cell *e)
-{
-cell *c;
-int16_t  up, dn, n, up1, up2;
-
-if( Nb1==-1 || Nb2==-1 || Nb2==128 || Nb1==128 )
-  return 0;
-for(up1=up2=n=up=dn=0,c=b;c!=e;c=c->next,n++)
-  {
-  if( (c->flg&c_f_let) && c->nvers>0 )
-    {
-    if(  memchr(small_rus,c->vers[0].let,sizeof(small_rus)) )
-      dn++;
-    if(  memchr(capital_rus,c->vers[0].let,sizeof(capital_rus)) )
-      up++;
-    if( abs( minrow+c->bdiff+bbs1 - c->row )<3 ) up1++;
-    if( abs( minrow+c->bdiff+bbs2 - c->row )<3 ) up2++;
-    }
-  }
-if( n<6 || up==0 || dn==0 || up1 && up2 )
-  return 0;
-
-return up2 ? 1 : 2 ;
-}
-
-Bool case_convert(cell *b, cell *e)
-{
-uchar r;
-
-if( b->next==e || (b->next->flg&c_f_fict) && b->next->next==e )
-  return FALSE;        // one or two letters in word
-
-if( (r=wave_up_abris(b->next,e))==0 )
-  return FALSE;        // non convertable word
-
-make_convert(b,e, r);
-
-return TRUE;
-}
 

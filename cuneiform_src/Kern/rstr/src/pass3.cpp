@@ -173,7 +173,6 @@ static  void CSTR_refresh_flags(CSTR_line ln);
 static  void set_cells_language(uchar lang);
 static  void pass_start();
 static  void convert_ligas(void);
-static  void postrecog();
 static  void set_normal_unrecog(void);
 static  Bool test_short_english_blines(void);
 void Cells2CSTR(CSTR_line lin,CSTR_line lino,cell *cur,Bool32 enable_scaled);
@@ -2154,34 +2153,6 @@ for(c2=cell_f()->next;c2!=cell_l();c2=c2->next)
     }
 }
 
-static void postrecog()
- {
- version vers[VERS_IN_CELL];
- cell *c;
- int16_t i,j;
-
- for (c=cell_f()->next; c->next!=NULL; c=c->next)
-  {
-  memcpy(vers,c->vers,VERS_IN_CELL*sizeof(version));
-  short_recog_cell(c);
-  for (i=0; vers[i].let; i++)
-   {
-   for (j=0; j<c->nvers; j++)
-    if (vers[i].let==c->vers[j].let)
-     {
-     c->vers[j].prob=MAX(vers[i].prob,c->vers[j].prob);
-     break;
-     }
-   if (j==c->nvers && c->nvers<VERS_IN_CELL-1)
-    {
-    c->vers[j].let=vers[i].let;
-    c->vers[j].prob=vers[i].prob;
-    c->nvers++;
-    }
-   }
-  sort_vers(c);
-  }
- }
 
 void   delete_spaces(void)
 { // Valdemar makes pass2
@@ -2333,65 +2304,6 @@ void CopyAttr2CSTR(CSTR_rast_attr *attr, cell *c)
 }
 
 
-int CopyVers2CSTR(RecVersions *ver, cell *c)
-{
-int16_t i,j,let, ret=0;
-memset(ver,0,sizeof(RecVersions));
-ver->lnAltCnt = c->nvers;
-ver->lnAltMax = REC_MAX_VERS;
-
-if( ver->lnAltCnt )
-  {
-  for(j=i=0;i<ver->lnAltCnt;i++)
-      {
-      let = (int16_t)c->vers[i].let;
-      if( decode_ASCII_to_[let][1]==0 )
-          {
-          ver->Alt[j].Code = decode_ASCII_to_[let][0];
-              ver->Alt[j].CodeExt = 0;
-              ver->Alt[j].Prob = c->vers[i].prob;
-          switch( c->recsource&0xef )
-            {
-            case c_rs_ev:
-                ver->Alt[i].Method    = REC_METHOD_EVN;
-                break;
-            case c_rs_NCU:
-                ver->Alt[i].Method    = REC_METHOD_NCU;
-                break;
-            case c_rs_BOX:
-            case c_rs_BOXs:
-                ver->Alt[i].Method    = REC_METHOD_3X5;
-                break;
-            case c_rs_bitcmp:
-                ver->Alt[i].Method    = REC_METHOD_FON;
-                break;
-            case c_rs_LEO:
-                ver->Alt[i].Method    = REC_METHOD_LEO;
-                break;
-            default:
-                ver->Alt[i].Method    = 0;
-                break;
-            }
-          j++;
-          }
-      else if( i==0 )
-          {
-          ver->Alt[j].Code = (uchar)let;
-              ver->Alt[j].CodeExt = 0;
-              ver->Alt[j].Prob = c->vers[i].prob;
-          j++;
-          ret=1;
-          }
-      }
-  }
-else
-  {
-  ver->Alt[0].Code = '~';
-  }
-if( !(c->flg & (c_f_let|c_f_bad)) )
-    ver->Alt[0].Info = 0;
-return ret;
-}
 
 int cell2UniVers(UniVersions *ver, cell *c)
 {
@@ -2456,32 +2368,6 @@ return ret;
 }
 
 
-void CSTR_kill_dusts( CSTR_line lino )
-{
-  cell *c;
-  CSTR_rast_attr  attr;
-  CSTR_rast       rst;
-  RecVersions     ver={0};
-ver.Alt[0].Code='~';
-for (c = cell_f()->next; c != cell_l(); c = c->next)
-  if(c->flg & c_f_dust)
-          {
-    if( (rst=CSTR_NewRaster (lino ,c->col, c->row,c->w))!=0 )
-        {
-        CopyAttr2CSTR(&attr, c);
-        CSTR_SetDup(rst,(CSTR_rast)c->dupstart);
-        CSTR_SetDupEnd(rst,(CSTR_rast)c->dupend);
-        CSTR_SetAttr (rst, &attr);
-
-        CSTR_StoreCollection (rst, &ver);
-
-        if( c->env /*&& c->env->scale<2*/ )
-          CSTR_StoreComp (rst, (uchar*)((uchar*)c->env+c->env->lines),1,0);
-        }
-                  c=del_cell(c);
-            } //loop for dusts
-return;
-}
 
 
 void Cells2CSTR(CSTR_line lin,CSTR_line lino,cell *cur,Bool32 enable_scaled)

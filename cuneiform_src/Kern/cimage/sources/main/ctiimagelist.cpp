@@ -223,21 +223,6 @@ CTIImageHeader * CTIImageList::FindImage(const char *lpName, CTIImageHeader ** P
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 // end of file
 
-Bool32 CTIImageList::SetImageWriteMask(const char *lpName, PCTIMask pWMask)
-{
-	Bool32 bRet;
-	CTIImageHeader * Image = FindImage(lpName);
-
-	if (Image == NULL)
-	{
-		SetReturnCode_cimage(IDS_CIMAGE_NO_IMAGE_FOUND);
-		return FALSE;
-	}
-
-	bRet = Image->SetWriteMask(pWMask);
-
-	return TRUE;
-}
 
 Bool32 CTIImageList::SetImageReadMask(const char *lpName,PCTIMask pAMask)
 {

@@ -82,9 +82,6 @@ extern  uchar language;
 //------------------ Common functions definitions
 uint16_t events_recog();
 uint16_t events_recog_rt();
-uint16_t sort_events_vers();
-void pidx_crit();
-void save_wcomp();
 //void sort_events_box(version *p, uint16_t n);
 int16_t stick_w_4();
 
@@ -136,18 +133,7 @@ static uint32_t check_iIl1();	// 04.06.2002 E.P.
 static uint32_t check_letter(uchar let); // 18.06.2002 E.P.
 
 
-void recog_save_maden()
-{
-  start_rec = rec_ptr = records;
-  wcomp.large = ch_underlined;
-  save_wcomp();
-}
 
-void alone_comp()
-{
- recog_one();
- save_wcomp();
-}
 
 #define s_ans(a) { rec_ptr->let = a; rec_ptr->prob = 254; rec_ptr++; }
 int16_t stick_w_4()
@@ -185,10 +171,6 @@ ret:
  return (wcomp.nvers = rec_ptr - start_rec);
 }
 
-void recog_cutlong()
-{
- recog_one();
-}
 extern Bool32  enable_save_stat;
 void recog_one()
 {

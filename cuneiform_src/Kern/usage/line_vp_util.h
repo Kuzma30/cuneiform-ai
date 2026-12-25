@@ -66,12 +66,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 Bool LoadLinesVP_rv (CLINE_container hC, int Type, void *vB, char *pStr, uint16_t *pCode);
 Bool LoadLinesInfo_rv (CLINE_container hC, void *vB, char *pStr,Bool Hori);
 Bool MyReSetLines(void* vLines,int Count,CLINE_container hCLINE,char *pStr);
-Bool ReferForLinesVP (void *vLti, void *vB);
 /* !!! */Bool PrepareLinesVP_rv (void *vB, void **vvData);
-Bool ReferForAndCountLinesVP (void *vB, void **vvData,int* pcount,Bool Hori);
 Bool IsWarnAtLine (void *vLns, Bool Hori);
 Bool IsWarnAtLine (void *vLine,Bool Hori,Bool zero);
 /* !!! */void MarkTableLines (void *vLti, int *pForw, int MyMaxL);
 void MarkTableLines (void *vHorLines,int hor_count,void *vVerLines,int ver_count, int *pForw, int MyMaxL);
-Bool LineBringToTable (int i, int *pForw, int MyMaxL);
 /*---------------------------------------------------------------------------*/

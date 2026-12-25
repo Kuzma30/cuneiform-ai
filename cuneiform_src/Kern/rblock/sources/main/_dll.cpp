@@ -85,25 +85,6 @@ extern jmp_buf fatal_error_exit;	// For error handling
 extern unsigned short int run_options;
 
 
-/////////////////////////////////////////
-Bool APIENTRY DllMain( HINSTANCE  hModule,
-uint32_t ul_reason_for_call,
-                        pvoid lpReserved )
-{
-    switch( ul_reason_for_call )
-	{
-    case DLL_PROCESS_ATTACH:
-		ghInst = hModule;
-		break;
-    case DLL_THREAD_ATTACH:
-		break;
-    case DLL_THREAD_DETACH:
-		break;
-    case DLL_PROCESS_DETACH:
-		break;
-    }
-    return TRUE;
-}
 //////////////////////////////////////////////////////////////////////////////////
 //
 RBLOCK_FUNC(Bool32) RBLOCK_Init(uint16_t wHeightCode,HANDLE hStorage)
@@ -205,15 +186,4 @@ uint16_t hei = (uint16_t)(rc >> 16);
 	}
 }
 
-uint32_t GetReturnCode_rblock()
-{
-uint32_t rc = gwRC;
-uint16_t low = (uint16_t)(gwRC &  0xFFFF);
-uint16_t hei = (uint16_t)(gwRC >> 16);
-
-	if(hei == gwHeightRC || hei == 0)
-		rc = low + IDS_ERR_NO;
-
-return rc;
-}
 //end of file

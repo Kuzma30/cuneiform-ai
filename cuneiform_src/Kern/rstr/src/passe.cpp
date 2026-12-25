@@ -1108,7 +1108,6 @@ static Bool mixed_eng_rus_word(cell *b, cell *e);
 static Bool mixed_rus_eng_word(cell *b, cell *e);
 static Bool eng_word_to_rus_word(cell *b, cell *e);
 static Bool rus_word_to_eng_word(cell *b, cell *e);
-static Bool russian_letter(cell *b,cell *e);
 static Bool english_letter(cell *b,cell *e);
 
 Bool mixed_eng_rus_word(cell *b, cell *e)
@@ -1220,19 +1219,6 @@ Bool rus_word_to_eng_word(cell *b, cell *e)
 return TRUE;
 }
 
-Bool russian_letter(cell *b,cell *e)
-{
-cell *c;
-for(c=b;c!=e;c=c->next)
-    {
-    if( c->nvers>0 &&
-      (is_russian(c->vers[0].let)||
-       memchr(punct_letters,c->vers[0].let,sizeof(punct_letters)) )
-     )
-        return TRUE;
-    }
-return FALSE;
-}
 
 Bool russian_letter_context(cell *b,cell *e)
 {

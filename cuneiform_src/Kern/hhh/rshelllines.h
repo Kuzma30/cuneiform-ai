@@ -81,21 +81,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define SizeBlackPicsels 16
 #define MAXRASTERSIZE    1000
 
-int    SL_IsInPoly(Point32* a, CLINE_SL_POLY* p); //
-Bool   SL_IsPointInAB(Point32 *P,Point32 *A,Point32 *B); //
 void   CalculateRectForRaster(DLine* pCLine, PAGEINFO* page_info); //
 void   CalculatePolynomia(DLine* pCLine, PAGEINFO* page_info); //
 void   DrowRectForRaster(Rect32* rect); //
 void   DrowPolynomia(DLine* pCLine); //
 //void   DrowGetCorrectedLineStripesIntervals(CLine* pCLine, Handle HndMyWindow);
-void   DrowVerticalLineStripesIntervals(CLINE_line line, Handle HndMyWindow);
-void   CleaningRaster(DLine* pCLine, char* Buffer); //
-void   DrowCleanedRaster(DLine* pCLine, char* Buffer, CIMAGEBITMAPINFOHEADER* image_info, Handle* HndMyWindow); //
-void   DrowVerticalLineRaster(DLine* pCLine, char* Buffer, CIMAGEBITMAPINFOHEADER* image_info, Handle* HndMyWindow); //
-void   Transpose_bit_matrixes(pchar buf_in,pchar buf_out, Rect32* rect); //
 Bool   GetLineStripesIntervals(CLINE_line line, DLine* pCLine, pchar  pRaster, Bool FlagVerticalLine); //
 //Bool   GetCorrectedLineStripesIntervals(CLine* pCLine);
-void   FillingStripes(CLINE_line line, int y, int16_t Count, uint16_t* pIntervals, Bool FlagVerticalLine, DLine* pCLine); //
 void   CheckDotLines(DLine* pCLine, Bool FlagVerticalLine); //
 int    Bits2Ints(uchar* pBits, int nByteWidth, int32_t* pIntervals); //
 void   TypeIntervals(int y, int16_t Count, uint16_t* pIntervals); //
@@ -109,8 +101,6 @@ void   FreeTransposedBuffer(HANDLE hbuf, char* pRaster); //
 void   DrowVerticalLineCutPoints(CLINE_line line, Handle HndMyWindowVert); //
 void   Drow2Rects(Rect32*  rect, Rect32*  rect1); //
 void   DeleteNoiseEvents(CLINE_line hLine, DLine* pLine);
-void   CheckUnderlining(CLINE_line hLine, DLine* pLine, char* pSourceRaster);
-Bool32 CompareRasterParts(CPDLine pLine, char* pSourceRaster, Bool32 CheckSerif);
 //////////////////////////////////////////////////////////////////////////////////
 //
 #ifdef __RSL_EXTERN__

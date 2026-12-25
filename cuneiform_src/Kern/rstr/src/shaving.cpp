@@ -168,7 +168,6 @@ static int16_t Hall_algorithm               (void);
 static int16_t compute_condition_N          (int16_t, int16_t);
 static int16_t compute_condition_C          (int16_t, int16_t);
 static int16_t Guo_and_Hall_algorithm       (void);
-static int16_t skin                         (int16_t, int16_t);
 static int16_t Karzanov_and_Komissarchik_algorithm (void);
 static int16_t is_internal                  (int16_t, int16_t);
 static int16_t check_shape                  (int16_t, int16_t, const char *, int16_t);
@@ -860,35 +859,8 @@ static int16_t Guo_and_Hall_algorithm (void)
  */
 
 
-static int16_t skin (int16_t x, int16_t y)
-{
-    x=y;
-    y=x+1;
-    return (0);
-}
 
 
-int16_t Karzanov_and_Komissarchik_algorithm (void)
-{
-    int16_t x, y;
-    int16_t deleted_cells = 0;
-
-    Z = &string;
-    for (x = 0; x < WIDTH; x++)
-	for (y = 0; y < HEIGHT; y++)
-	    if (skin (x, y))
-		SET_DELETABLE (x, y);
-
-    for (x = 0; x < WIDTH; x++)
-	for (y = 0; y < HEIGHT; y++)
-	    if (IS_DELETABLE (x, y))
-	    {
-		CLEAR_PIXEL (x, y);
-		deleted_cells++;
-	    }
-
-    return (deleted_cells);
-}
 
 /*
  *    N A T U R A L   T H I N N I N G   A L G O R I T H M

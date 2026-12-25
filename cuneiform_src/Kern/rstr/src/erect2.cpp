@@ -408,33 +408,6 @@ if( db_status && snap_activity(etap_name) )
 return ret;
 }
 
-Bool32 non_near_letters(RecVersions *v)
-{
-uchar   v0, v1, p0, p1;
-
-// 21.05.2002 E.P.
-if (is_baltic_language(language) ||
-    is_turkish_language(language)
-   ) return TRUE;
-
-if( v->lnAltCnt<2 )
-    return TRUE;
-
-v0 = decode_ASCII_to_[v->Alt[0].Code][0];
-v1 = decode_ASCII_to_[v->Alt[1].Code][0];
-p0 = v->Alt[0].Prob;
-p1 = v->Alt[0].Prob;
-
-// Видимо опечатка. 21.05.2002 E.P.
-//if( strchr("ииНН",v0) && strchr("ииНН",v1) && abs(p0-p1)<15 &&
-if( strchr("иИнН",v0) && strchr("иИнН",v1) && abs(p0-p1)<15 )
-    return FALSE;
-
-if( strchr("пПлЛ",v0) && strchr("лЛпП",v1) && abs(p0-p1)<15 )
-    return FALSE;
-
-return TRUE;
-}
 
 void p2_add_probs(CSTR_line ln)
 {

@@ -100,8 +100,6 @@ static void chkfill( int16_t cnt, LTIMG * wrddef[], int16_t gapcont,
                      int16_t *fillfind, uchar symb, LT  **gaplt );
  static WTOKEN  * get_wtoken(voc_state *voc);
  static WTOKEN  * alloc_wtoken(voc_state *voc);
- static int16_t AcceptAndCheck ( vert  *currvert, voc_state *voc);
- static int16_t Found ( uchar *str, voc_state *voc);
 
 /*************************************************************************/
 /*                      Main function                                    */
@@ -160,27 +158,6 @@ int16_t voc_  (
 /*                                                                       */
 /*************************************************************************/
 
-int16_t voc_init (
-      voc_state * voc         /*structure of current state of vocabulary */
-      )
-{ vert  * currvert;        /* serv pointer to current vertex in RAM   */
-
-  voc_open(voc);
-  MOVENEARTOFAR ( V_POINT(voc -> vocseg,0), DYN_DICT_HEADER,
-					       strlen(DYN_DICT_HEADER ));
-  voc->vocfree= sizeof(DYN_DICT_HEADER);
-/*
-#if ( sizeof(vert) > MAX_VOC_SIZE )
-#error Constant MAX_VOC_SIZE is too small
-#endif
-*/
-  voc->path[0]=voc_alloc(voc,sizeof(vert));
-  currvert=(vert  *)V_POINT(voc->vocseg,voc->path[0]);
-  currvert->left=currvert->right=currvert->down=currvert->wtoken=0;
-  currvert->wrdterm=currvert->accnt=currvert->key=0;
-
-  return(0);
-}
 
 /*************************************************************************/
 /*   Function initialise variables of vocabulary state lev & path[]      */
@@ -697,59 +674,12 @@ Fail:     if ( gapcont != 0 ) { wrddef[cnt]->blank=0;
 
 /* ------------------------------------------------------------------ */
 
-int16_t next_word_from_voc(uchar *str, voc_state *voc)
- { vert  * currvert;
-  if ( voc->lev == -1 )
-    currvert=(vert  *)V_POINT(voc->vocseg,sizeof(DYN_DICT_HEADER));
-  else
-    currvert=(vert  *)V_POINT(voc->vocseg,voc->path[voc->lev]);
-do {
-  if (currvert -> down)
-    do
-     { currvert = (vert  *)V_POINT(voc ->vocseg,currvert->down);
-       while (currvert -> left)
-          currvert = (vert  *)V_POINT(voc ->vocseg,currvert->left);
-       voc -> lev ++;
-       if(AcceptAndCheck(currvert, voc))
-                                           return  Found(str, voc);
-      } while (currvert -> down);
-   if( currvert -> right)
-    { currvert = (vert  *)V_POINT(voc ->vocseg,currvert->right);
-      if(AcceptAndCheck(currvert, voc))
-                                           return  Found(str, voc);
-    }
-   else
-      { do
-        {
-         voc -> lev --;
-         if ( voc-> lev ==-1)                  return -1;
-         currvert = (vert  *)V_POINT(voc ->vocseg,voc -> path [voc -> lev]);
-         } while ( currvert-> right == 0);
-         currvert = (vert  *)V_POINT(voc ->vocseg, currvert -> right);
-          if(AcceptAndCheck(currvert, voc))
-                                               return  Found(str, voc);
-      }
-  } while (1);
-
- }
 
 /* ------------------------------------------------------------------ */
 
-int16_t AcceptAndCheck ( vert  *currvert, voc_state *voc)
- {
-      voc -> path[voc->lev] =V_OFF(currvert, voc ->vocseg);
-      return ( currvert -> wrdterm) ? 1 : 0;
- }
 
 /* ------------------------------------------------------------------ */
 
-int16_t Found ( uchar *str, voc_state *voc)
- {  int16_t i;
-  for ( i = 0; i <= voc ->lev; i++)
-    str[i] = ((vert *)V_POINT(voc->vocseg, voc -> path[i]))->key;
-  str[i] = 0;
-  return ((vert  *)V_POINT(voc -> vocseg, voc -> path[voc->lev])) -> accnt;
- }
 /*************************************************************************/
 /*                           end of file                                 */
 /*************************************************************************/

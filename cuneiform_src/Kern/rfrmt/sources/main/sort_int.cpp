@@ -99,15 +99,7 @@ void  u4sort(void *base2, int  num, int  width, int  (*compare)())
 #ifndef WIN32
 #define LOWORD(l) ((uint16_t)(l))
 #endif
-int compare(TYPE *a,TYPE *b) { return (*a >= *b ? 1:-1);}
-int comp_left(FRAME **a,FRAME **b) { return ((*a)->left >= (*b)->left ? 1:-1);}
-int comp_vert(FRAME **a,FRAME **b) { return ((*a)->up >= (*b)->up ? 1:-1);}
-int comp_leftDesc(FRAME **a,FRAME **b) {return (-(*a)->left >= -(*b)->left ? 1:-1);}
-int comp_vertDesc(FRAME **a,FRAME **b) {return (-(*a)->up >= -(*b)->up ? 1:-1);}
 int comp1(TYPE *a,TYPE *b) { return (*a >= *b ? 1:-1); }
-int compF(float *a,float *b) { return (*a >= *b ? 1:-1); }
-int comp_long(uint32_t *a,uint32_t *b) {return (LOWORD(*a) >= LOWORD(*b) ? 1:-1);}
-int comp1_long(uint32_t *a,uint32_t *b) {return ( *((uint*)a) >= *((uint*)b) ? 1:-1);}
 /*  *((uint*)a+1) - нв® бв аиҐҐ б«®ў®  */
 /* ЎЁ­ а­л© Ї®ЁбЄ ў ®вб®авЁа®ў ­­®¬ ¬ ббЁўҐ    */
 int search_int(int *x,int n,int a)

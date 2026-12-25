@@ -576,23 +576,4 @@ int16_t pop_stack(void)
  return(OK);
  }
 /***********************************************************/
-void next_fragm(void)
-/*
- This procedure loads new fragm.
- */
- {
-  SPQ.cur_fragm++;
-  if(load_fragm()==NO)
-  SPQ.cur_fragm--;
- }
 
- void prev_fragm(void)
- /*
- This procedure loads previouse fragm.
- */
- {
- if(SPQ.cur_fragm==0)return;
- SPQ.cur_fragm--;
- if(load_fragm()==NO)
- SPQ.cur_fragm++;
- }

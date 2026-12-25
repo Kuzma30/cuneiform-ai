@@ -142,7 +142,6 @@ DEC_FUN(Bool32,CED_FormattedWrite,(char * fileName, CEDPage *page));
 DEC_FUN(void,CED_DeleteTree,(CEDPage * pg));
 #undef DEC_FUN
 
-CEDPage * Formattedload_96(char * file,Bool32 readFromFile, uint32_t bufLen);
 
 #pragma pack(1)
 struct pageDescr

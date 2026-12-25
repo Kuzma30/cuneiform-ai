@@ -71,14 +71,6 @@ extern uchar records_change;
 
 static void boxes_to_line();
 
-Bool component_account() {
-	if (boxes_account()) {
-		boxes_to_line();
-		wcomp.type = 0;
-		return TRUE;
-	}
-	return FALSE;
-}
 
 Bool boxes_account() {
 	MN *mn;
@@ -208,39 +200,6 @@ puchar make_raster() {
 	return work_raster;
 }
 
-puchar make_extended_raster(c_comp *cp) {
-	lnhead * lp;
-	large_interval *ip;
-	puchar p, pp;
-	int16_t x, l, sh;
-	uint16_t wd, w;
-
-	memset(work_raster, 0, cp->rw * cp->h);
-	wd = cp->rw;
-	lp = (lnhead *) ((puchar) cp + cp->lines + sizeof(uint32_t));
-	while (lp->lth) {
-		pp = work_raster + lp->row * wd;
-		ip = (large_interval *) (lp + 1);
-		while (x = ip->e, (l = (ip++)->l) != 0) {
-			p = pp + (x >> 3);
-			sh = x & 7;
-			while (l > 8) {
-				w = 0xff00 >> sh;
-				*p |= w & 0xff;
-				*(--p) |= w >> 8;
-				l -= 8;
-			}
-			w = make_fill[l];
-			w = w << (8 - sh);
-			*p |= w & 0xff;
-			if (w >> 8) /* no read before the buffer when nothing spills */
-				*(p - 1) |= w >> 8;
-			pp += wd;
-		}
-		lp = (lnhead *) ((puchar) ip - sizeof(uint16_t));
-	}
-	return work_raster;
-}
 
 lnhead *c_boxln(MN *mn) {
 	main_number_ptr = mn;

@@ -178,64 +178,9 @@ w = make_fill[len]; w = w << (8-sh); *p |= w & 0xff; if (w >> 8) *(p-1) |= w >> 
 return;
 }
 
-uchar* make_raster()
-{
- lnhead * lp;
- interval *ip;
- uchar *p, *pp;
- int16_t x, l, sh;
- uint16_t w;
-
- memset (work_raster,0,wcomp.rw*wcomp.h);
- lp = (lnhead *)lpool;
- while (lp->lth)
-  {
-   pp = work_raster + lp->row * wcomp.rw; ip = (interval *) (lp+1);
-   while (x = ip->e, (l = (ip++)->l) != 0)
-    {
-     p = pp + (x>>3); sh = x & 7;
-     while (l > 8) { w = 0xff00 >> sh; *p |= w & 0xff; *(--p) |= w>>8; l-=8; }
-     w = make_fill[l]; w = w << (8-sh); *p |= w & 0xff; if (w >> 8) *(p-1) |= w >> 8; /* no read before the buffer when nothing spills */
-     pp += wcomp.rw;
-    }
-   lp = (lnhead *)ip;
-  }
- return work_raster;
-}
 
 
-uchar* make_extended_raster(c_comp *cp)
-{
- lnhead * lp;
- large_interval *ip;
- uchar *p, *pp;
- int16_t x, l, sh;
- uint16_t wd,w;
 
- memset (work_raster,0,cp->rw * cp->h); wd = cp->rw;
- lp = (lnhead *)((uchar*)cp + cp->lines + sizeof(uint32_t));
- while (lp->lth)
-  {
-   pp = work_raster + lp->row * wd; ip = (large_interval *) (lp+1);
-   while (x = ip->e, (l = (ip++)->l) != 0)
-    {
-     p = pp + (x>>3); sh = x & 7;
-     while (l > 8) { w = 0xff00 >> sh; *p |= w & 0xff; *(--p) |= w>>8; l-=8; }
-     w = make_fill[l]; w = w << (8-sh); *p |= w & 0xff; if (w >> 8) *(p-1) |= w >> 8; /* no read before the buffer when nothing spills */
-     pp += wd;
-    }
-   lp = (lnhead *)((uchar*)ip - sizeof(uint16_t));
-  }
- return work_raster;
-}
-
-lnhead *c_boxln(MN *mn)
-{
- main_number_ptr = mn;
- boxes_account();
- boxes_to_line();
- return (lnhead *)lpool;
-}
 
 int16_t MN_to_line(MN * mn)
 {
@@ -253,23 +198,9 @@ void save_component(ExtComponent *,version *,version *,uchar*,uint16_t);
    the two structs must stay layout-identical. */
 static_assert(sizeof(c_comp) == sizeof(ExtComponent), "c_comp/ExtComponent layout differ");
 static_assert(offsetof(c_comp, dens) == offsetof(ExtComponent, dens), "c_comp/ExtComponent layout differ");
-void save_wcomp()
-{
- save_component((ExtComponent *)&wcomp,start_rec,rec_ptr,lpool,lpool_lth);
-}
 
 uint16_t length_table[] = {0x100, 0x300, 0x700,0xf00,0x1f00,0x3f00,0x7f00,0xff00};
 
-void save_dust_comp (dust_comp * dp, c_comp *cp, uchar *lp)
-{
- interval * ip;
- uchar *p;
- dp->size = 1; dp->upper = cp->upper; dp->left = cp->left;
- dp->h = (uchar)cp->h; dp->w = (uchar)cp->w;
- memset ((p=dp->raster),0,sizeof(dp->raster));
- ip =(interval *)(lp + sizeof(lnhead));
- while (ip->l) { *p++ = (length_table [ip->l - 1]) >> (ip->e); ip++; }
-}
 
 uchar byte_seg_size[256] = {
 // 0   1    2    3    4    5    6    7    8    9    a    b    c    d    e    f
@@ -291,42 +222,4 @@ uchar byte_seg_size[256] = {
 0x44,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x55,0x00,0x00,0x00,0x66,0x00,0x77,0x88         // f
 };
 
-int16_t read_dust_comp (dust_comp *cp, uchar *p)
-{
- lnhead * lp;
- interval * ip;
- int16_t n, lth;
- uchar *pp;
- uchar b;
- lp = (lnhead *)p;
- lp->row = 0; lp->flg = l_fbeg+l_fend;
- n = lp->h = cp->h; lp->lth = lth = sizeof(lnhead) + (n+1) * sizeof(interval);
- ip = (interval *)(lp+1); pp = cp->raster;
- do {
-   b = byte_seg_size[*pp++]; ip->l = b >> 4; (ip++)->e = b & 15;
- } while (--n);
- (ip++)->l = 0; ((lnhead *)ip)->lth = 0;
- return lth + sizeof(lp->lth);
-}
 
-uint16_t sort_events_vers()
-{
- version * v, *a;
- uint16_t n;
- uchar let, prob;
-
- if (records_change == 0) goto ret;
- for (n=1, v = start_rec + 1; n < wcomp.nvers; n++, v++)
-  {
-   a = v;
-   while ((a != start_rec) && (a->prob > (a-1)->prob))
-    {
-     let = a->let; prob = a->prob; a->let = (a-1)->let;
-     a->prob = (a-1)->prob; a--; a->let = let; a->prob = prob;
-    }
-  }
- while (v-- != start_rec) if (v->prob) break;
- rec_ptr = v+1; wcomp.nvers = rec_ptr-start_rec;
-ret:
- return rec_ptr - start_rec;
-}

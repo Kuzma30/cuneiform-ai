@@ -201,18 +201,5 @@ RPSTR_FUNC(void) RPSTR_NormalizeVertStr(void)
 #endif
 }
 
-void DrawRect(Handle wnd,uint32_t OperCode,uint32_t color,int top,int bottom,int left,int right)
-{
-
-	Rect16 Rect;
-
-		Rect.bottom=bottom;
-		Rect.left=left;
-		Rect.right=right+1;
-		Rect.top=top-1;
-
-		LDPUMA_DrawRect (wnd, &(Rect),0, color, -100,OperCode );
-
-}
 
 

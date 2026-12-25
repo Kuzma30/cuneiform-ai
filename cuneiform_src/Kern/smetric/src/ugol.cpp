@@ -75,7 +75,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*------------own functions--------------------------------------------------*/
 double Q_Estimate (Un_GYST *pGt);
 double M_Estimate (Un_GYST *pGt);
-int Estimate (Un_GYST *pGt);
 Bool CalcTripSkew (Rect16 *pRc, int nRc, int SkewProp, int DeltaProp
 				, int StepProp, int MaxSize, Un_GYST *pBegGt, Un_GYST *pMidGt
 				, Un_GYST *pEndGt, TRIP_SKEW *pTripSkew, Bool Hori, char *pStr);
@@ -263,13 +262,4 @@ Bool CalcUgol (Rect16 *pRc, int nRc, int MaxSize, Un_GYST *pBegGt
 	return TRUE;
 }
 /*---------------------------------------------------------------------------*/
-int Estimate (Un_GYST *pGt)
-{
-	int i, Estim;
-	Estim = 0;
-	for (i=0; i<=pGt->End; i++)
-		Estim += pGt->Signal[i]*pGt->Signal[i];
-//	Estim = ((1024*Estim + 512)/(pGt->nElem*pGt->nElem));
-	return Estim;
-}
 /*---------------------------------------------------------------------------*/

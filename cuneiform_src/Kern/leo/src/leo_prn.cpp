@@ -131,23 +131,7 @@ if( p )
 return 0;
 }
 
-static void leo_b6_reverse(RecVersions *ver)
-{
-uchar t;
-if( ver->lnAltCnt<2 )
-    return ;
-t=ver->Alt[1].Code;
-ver->Alt[1].Code = ver->Alt[0].Code;
-ver->Alt[0].Code = t;
-return;
-}
 
-static void leo_get_stat_bnd(int32_t *b1,int32_t *b2)
-{
-*b1 = 25;
-*b2 = 35;
-return;
-}
 
 static int32_t leo_no_hist_leader(uchar over[],RecVersions *ver)
 {
@@ -372,11 +356,6 @@ int le = (Im3x5[0]+Im3x5[6]+Im3x5[12])/3;
 return (Im3x5[9]>le/2 && Im3x5[3]<le/4 );
 }
 
-static Bool32 leo_diskr_right_up_hole(int16_t *Im3x5)
-{
-int le = (Im3x5[2]+Im3x5[8]+Im3x5[14])/3;
-return (Im3x5[5]>le/2 );
-}
 
 static Bool32 leo_diskr_center_hole(int16_t *Im3x5)
 {
@@ -645,14 +624,6 @@ leo_sort_vers_prob(&v);
 return;
 }
 
-uchar leo_down_prob(uchar prob, uchar dis)
-{
-if( prob>dis )
-    prob -= dis;
-else
-    prob = 1;
-return prob;
-}
 // Print letters
 Bool32 leoRecogPrintAllChar( RecObject*  object )
 {

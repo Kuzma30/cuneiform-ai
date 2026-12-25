@@ -115,8 +115,8 @@ static void rstr_get_colors(int16_t row, int16_t col, int16_t w, int16_t h,
 	*ColorLtr = 0;
 }
 ;
-static inline void *my_realloc(uchar *a0, uint32_t a1) { return rstr_realloc(a0, a1); }
 static inline void * my_alloc(uint32_t a0) { return rstr_alloc(a0); }
+static inline void *my_realloc(uchar *a0, uint32_t a1) { return rstr_realloc(a0, a1); }
 static inline void my_free(void *a0, uint32_t a1) { rstr_free(a0, a1); }
 static void (*my_get_colors)(int16_t row, int16_t col, int16_t w, int16_t h,
 		int32_t *ColorLrt, int32_t *ColorBack) = rstr_get_colors;
@@ -494,16 +494,6 @@ Bool32 trees_load_fict(void) {
 }
 
 // call trees_load_fict() restored standart alphabet
-Bool32 set_user_alphabet(uchar * usa_ascii) {
-	uchar *pusa;
-	alpha_used_mode = 1;
-	memset(alphabet, 0, 256);
-	for (pusa = usa_ascii; *pusa; pusa++) {
-		alphabet[*pusa]++;
-	}
-	EVNSetAlphabet(alphabet);
-	return TRUE;
-}
 
 RSTR_FUNC(Bool32) RSTR_IsLanguage(uchar language)
 {
@@ -537,27 +527,6 @@ RSTR_FUNC(Bool32) RSTR_IsLanguage(uchar language)
 	return TRUE;
 }
 
-static void SetAlphabet(char char_tbl_put_to[] // char string
-) // Set alphabet for recognition
-
-{
-	Bool digital = TRUE, Punct = FALSE;
-	char *c;
-
-	memset(&FieldInfo.AlphaTable, 0, sizeof(ALPHA_TABLE));
-
-	for (c = (char *) char_tbl_put_to; *c != 0; c++) {
-		digital &= ((*c) & 0xE0) == 0x20 || (*c) == '\\' || (*c) == '_' || (*c)
-				== ' ';
-		Punct |= strchr("\"*+-.,:;=<>„«»", *c) != NULL;
-		FieldInfo.AlphaTable[(uchar)(*c)] = 1;
-	}
-	if (digital)
-		FieldInfo.Style |= FIS_DIGIT;
-	if (Punct)
-		FieldInfo.Style |= FIS_PUNCT;
-
-}
 
 Bool32 rstr_kit_realloc(void) {
 	kit_max_size = TRUE;
@@ -1229,47 +1198,6 @@ void rstr_make_multylang_loops(CSTR_line lino) {
 }
 
 // превратить строку с петлями в две строки
-void rstr_make_second_line(CSTR_line lin, int32_t vers) {
-	CSTR_line le;
-	CSTR_attr la;
-	CSTR_rast r, re, rr, dup, dupend, start;
-
-	CSTR_GetLineAttr(lin, &la);
-	le = CSTR_NewLine(la.number, vers, -1);
-	re = CSTR_GetFirstRaster(le);
-	for (dup = 0, r = CSTR_GetNext(CSTR_GetFirstRaster(lin)); r; r
-			= CSTR_GetNext(r)) {
-		if (!dup) {
-			dup = CSTR_GetNextDown(r); // начало петли
-			if (dup)
-				start = r;
-		}
-		if (dup) {
-			dupend = CSTR_GetPrevDown(r); // конец петли
-		}
-		if (dup && dupend) { // клпируем слово из петли в другую строку
-			re = CSTR_InsertRaster(re); // first
-			CSTR_CopyRaster(re, dup);
-			CSTR_SetDup(start, re); // расставляем dup-ы
-			if (dup != dupend)
-				for (rr = CSTR_GetNext(dup); rr != dupend; rr
-						= CSTR_GetNext(rr)) {
-					re = CSTR_InsertRaster(re);
-					CSTR_CopyRaster(re, rr);
-				}
-			if (dup != dupend) {
-				re = CSTR_InsertRaster(re); // last
-				CSTR_CopyRaster(re, rr);
-			}
-			CSTR_SetDupEnd(r, re);
-
-			dup = 0;
-		}
-	}
-
-	CSTR_DeleteLoops(lin); // удаляем петли
-	return;
-}
 
 void rsrt_del_dupes(CSTR_line l) {
 	CSTR_rast r;
@@ -1879,9 +1807,6 @@ void ErrorExit(int Code) {
 	longjmp(jumper, Code);
 }
 
-void CErrorExit(int Code) {
-	longjmp(jumper, Code);
-}
 
 ////// OLEG for PUMA
 RSTR_FUNC(Bool32) RSTR_Init(uint16_t wHightCode, Handle hStorage)

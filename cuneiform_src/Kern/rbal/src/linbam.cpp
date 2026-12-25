@@ -81,44 +81,7 @@ int16_t int_similar(bas_ln *b1, bas_ln *b2);
 int16_t int_sim_base2(bas_ln *b1, bas_ln *b2);
 int16_t int_sim_base1(bas_ln *b1, bas_ln *b2);
 
-int16_t stick_like(CSTR_rast r) {
-	//version * v;
-	uchar c;
-	CSTR_rast_attr trr;
-	CSTR_rast_attr *tr = &trr;
-	UniVersions v;
-	UniVersions *vers = &v;
-	int i;
 
-	CSTR_GetAttr(r, tr);
-	if ((tr->flg & CSTR_f_let) == 0)
-		return 0;
-	CSTR_GetCollectionUni(r, vers);
-	//for ( v=tr->vers; (c=v->let); v++)
-	for (i = 0; i < vers->lnAltCnt; i++) {
-		c = vers->Alt[i].Liga;
-		if (!memchr("LTJ()<>[]trI1ijl!/", c, 18) && (c != liga_i) && !(language
-				== PUMA_LANG_TURKISH && // 30.05.2002 E.P.
-				(c == i_sans_accent || c == II_dot_accent)))
-			return 0;
-	}
-	return 1;
-}
-
-int16_t get_maxmax(uchar *begs) {
-	int16_t i, m, m1, lb1;
-	uchar *bp, *bc, *bn;
-	m1 = 0;
-	lb1 = -1;
-	for (i = 1, bp = begs, bc = bp + 1, bn = bc + 1; i < (bbs3 + 32 - 5); i++, bp++, bc++, bn++) {
-		if ((*bc < *bp) || (*bc < *bn))
-			continue;
-		m = *bp + 2* (* bc) + *bn;
-		if (m1 < m)
-		{	m1=m; lb1=i;}
-	}
-	return lb1;
-}
 
 int16_t can_serve(CSTR_rast b, int16_t bs, int16_t pass) {
 	CSTR_rast_attr bb2;

@@ -80,24 +80,6 @@ static int32_t             InitCount =  0;
 #undef APIENTRY
 #define APIENTRY
 
-Bool APIENTRY DllMain( HINSTANCE  hModule,
-                        uint32_t ul_reason_for_call,
-                        pvoid lpReserved )
-{
-    switch( ul_reason_for_call )
-	{
-    case DLL_PROCESS_ATTACH:
-		ghInst = hModule;
-		break;
-    case DLL_THREAD_ATTACH:
-		break;
-    case DLL_THREAD_DETACH:
-		break;
-    case DLL_PROCESS_DETACH:
-		break;
-    }
-    return TRUE;
-}
 //////////////////////////////////////////////////////////////////////////////////
 //
 CIMAGE_FUNC(Bool32) CIMAGE_Init(uint16_t wHeightCode,Handle hStorage)
@@ -188,12 +170,6 @@ void SetReturnCode_cimage(uint16_t rc)
 {
 	if ( rc == IDS_CIMAGE_ERR_NO || gwLowRC == IDS_CIMAGE_ERR_NO )
 		gwLowRC = rc;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-uint16_t GetReturnCode_cimage()
-{
-	return gwLowRC;
 }
 //////////////////////////////////////////////////////////////////////////////////
 //end of file

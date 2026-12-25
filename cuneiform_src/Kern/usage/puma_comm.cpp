@@ -78,86 +78,10 @@ static uint32_t wRltMainCode;
 static FILE *fRes[MaxResCodes];
 static int   cRes[MaxResCodes];
 /*----------------------------------------------------------------------------*/
-FILE * MyOpenFile (int k, char *pFile)
-{
-	char Name[256], a[256];
-	strcpy (Name, pFile);
-	a[0] = '0' + (char)k;
-	a[1] = '\0';
-	strcat (Name, a);
-	strcpy (a, ".txt");
-	strcat (Name, a);
-	return fopen (Name, "a");
-}
 /*----------------------------------------------------------------------------*/
-int AM_OpenRes_rv_fte (int Code, char *pFile)
-{
-	int i, k;
-	for (i=0, k=-1; i<MaxResCodes; i++)
-	{
-		if ((fRes[i]!=NULL)&&(cRes[i]==Code))
-			return RV_TRUE;
-		if ((fRes[i]!=NULL)||(cRes[i]!=-1))
-			continue;
-		k = i;
-		break;
-	}
-	if (k==-1)
-		return RV_EMPTY;
-	fRes[k] = MyOpenFile (k, pFile);
-	if (fRes[k]==NULL)
-		return RV_FALSE;
-	cRes[k] = Code;
-	return RV_TRUE;
-}
 /*----------------------------------------------------------------------------*/
-int AM_SaveRes_rv_fte (int Code, char *pFile)
-{
-	int i, k;
-	for (i=0, k=-1; i<MaxResCodes; i++)
-	{
-		if ((fRes[i]==NULL)||(cRes[i]!=Code))
-			continue;
-		k = i;
-		break;
-	}
-	if (k==-1)
-		return RV_FALSE;
-	fclose (fRes[k]);
-	fRes[k] = MyOpenFile (k, pFile);
-	if (fRes[k]==NULL)
-		return RV_FALSE;
-	return RV_TRUE;
-}
 /*----------------------------------------------------------------------------*/
-int AM_WriteRes_rv_fte (int Code, const char *pStr)
-{
-	int i, k;
-	for (i=0, k=-1; i<MaxResCodes; i++)
-	{
-		if ((fRes[i]==NULL)||(cRes[i]!=Code))
-			continue;
-		k = i;
-		break;
-	}
-	if (k==-1)
-		return RV_FALSE;
-	fprintf (fRes[k], "%s", pStr);
-	return RV_TRUE;
-}
 /*----------------------------------------------------------------------------*/
-void CloseAllRes ()
-{
-	int i;
-	for (i=0; i<MaxResCodes; i++)
-	{
-		if (fRes[i]==NULL)
-			continue;
-		fclose (fRes[i]);
-		fRes[i] = NULL;
-		cRes[i] =-1;
-	}
-}
 /*----------------------------------------------------------------------------*/
 Bool AM_InitComm (uint16_t wRltOwnCode)
 {
@@ -182,70 +106,18 @@ void AM_DoneComm ()
 	return;
 }
 /*----------------------------------------------------------------------------*/
-uint32_t AM_GetOperCode (uint16_t wLocCode)
-{
-	return (wRltMainCode|(wLocCode<<16));
-}
 /*----------------------------------------------------------------------------*/
-void AM_RegiVert (Handle owner, char *lpName, Handle parent)
-{
-	LDPUMA_Registry (owner, lpName, parent);
-}
 /*----------------------------------------------------------------------------*/
-void AM_RegiVari (Handle owner, char *lpName, void *lpData, char *lpType)
-{
-	LDPUMA_RegVariable (owner, lpName, lpData, lpType);
-}
 /*----------------------------------------------------------------------------*/
-void AM_RegiHelp (Handle owner, char *lpName, Bool32 bAppend)
-{
-	LDPUMA_RegistryHelp (owner, lpName, bAppend);
-}
 /*----------------------------------------------------------------------------*/
-uint32_t  AM_WaitUserInput (Handle owner, Handle wnd)
-{
-	return LDPUMA_WaitUserInput (owner, wnd);
-}
 /*----------------------------------------------------------------------------*/
-void  AM_DrawLine (Handle wnd, Point16 *start, Point16 *end, int32_t skew, uint32_t rgb, int16_t pen, uint32_t key)
-{
-	LDPUMA_DrawLine (wnd, start, end, skew, rgb, pen, key);
-}
 /*----------------------------------------------------------------------------*/
-void  AM_DrawRect (Handle wnd, Rect16 *pRc, int32_t skew, uint32_t rgb, int16_t pen, uint32_t key)
-{
-	LDPUMA_DrawRect (wnd, pRc, skew, rgb, pen, key);
-}
 /*----------------------------------------------------------------------------*/
-void  AM_DeleteLines (Handle wnd, uint32_t key)
-{
-	LDPUMA_DeleteLines (wnd, key);
-}
 /*----------------------------------------------------------------------------*/
-void  AM_DeleteRects (Handle wnd, uint32_t key)
-{
-	LDPUMA_DeleteRects (wnd, key);
-}
 /*----------------------------------------------------------------------------*/
-Bool16 AM_Skip (Handle owner)
-{
-	return LDPUMA_Skip (owner);
-}
 /*----------------------------------------------------------------------------*/
-Handle AM_CreateWindow (const char *lpTitle, void *lpDib)
-{
-	return LDPUMA_CreateWindow (lpTitle, lpDib);
-}
 /*----------------------------------------------------------------------------*/
-Handle AM_GetWindowHandle (char *name)
-{
-	return LDPUMA_GetWindowHandle (name);
-}
 /*----------------------------------------------------------------------------*/
-char * AM_GetFileName (Handle wnd)
-{
-	return LDPUMA_GetFileName (wnd);
-}
 /*----------------------------------------------------------------------------*/
 /*void AM_Console (const char *message, ...)
 {

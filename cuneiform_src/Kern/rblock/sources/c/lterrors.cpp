@@ -127,12 +127,3 @@ void ErrorEmptyPage (void)
 //    exit (-1);
 }
 
-void ErrorFile (void)
-{
-    LDPUMA_Console ( "File error - press any key\n");
-//    LT_Getch ();
-    FreeAllData ();
-	SetReturnCode_rblock(IDS_ERR_INTERNAL);
-	longjmp (fatal_error_exit, -1);
-//    exit (-1);
-}

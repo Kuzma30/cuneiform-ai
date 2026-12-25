@@ -120,9 +120,7 @@ void _rectangle (int t,int left,int top,int right,int bottom)
 	}
 }
 
-void _getfillmask (char * OldMask) {}
 
-void _setfillmask (char * OldMask) {}
 
 static Point16 sBeg = {0,0};
 
@@ -215,7 +213,6 @@ unsigned _getlinestyle (){return 0;}
 
 void break_point_data (char * c){}
 
-void write_prot () {}
 
-Bool snapAutofont(uchar a){ a=a; return TRUE; } // Andrew Theer
+ // Andrew Theer
 ////////////////////////////////////////////////

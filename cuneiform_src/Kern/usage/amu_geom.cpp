@@ -142,84 +142,8 @@ static bool CanUse (Point16 *pA, Point16 *pB, const int Lev, const int Lev_A, co
     \param a [in] - второе усредняемое
     \retval int   - результат
 */
-inline static int AverageRoundToBig (int16_t a, int16_t b)
-{
-    return static_cast<int>(HALF * (a + b + 1));
-}
 /*----------    Переходные функции    ------------------------------------------------------------*/
-void RotateRect (const Rect16 *pRcRe, Rect16 *pRcId, int32_t Skew)
-{
-    Point32 DirIdeal = {0};
-    /*  Координаты левого верхнего угла  */
-    DirIdeal.x = AverageRoundToBig (pRcRe->left, pRcRe->right);
-    DirIdeal.y = pRcRe->top;
-    ::Deskew (DirIdeal, -Skew);
-    pRcId->top = static_cast<int16_t>(DirIdeal.y);
-    /*  Координаты правого верхнего угла  */
-    DirIdeal.x = AverageRoundToBig (pRcRe->left, pRcRe->right);
-    DirIdeal.y = pRcRe->bottom;
-    ::Deskew (DirIdeal, -Skew);
-    pRcId->bottom = static_cast<int16_t>(DirIdeal.y);
-    /*  Координаты левого нижнего угла  */
-    DirIdeal.x = pRcRe->left;
-    DirIdeal.y = AverageRoundToBig (pRcRe->top, pRcRe->bottom);
-    ::Deskew (DirIdeal, -Skew);
-    pRcId->left = static_cast<int16_t>(DirIdeal.x);
-    /*  Координаты правого нижнего угла  */
-    DirIdeal.x = pRcRe->right;
-    DirIdeal.y = AverageRoundToBig (pRcRe->top, pRcRe->bottom);
-    ::Deskew (DirIdeal, -Skew);
-    pRcId->right = static_cast<int16_t>(DirIdeal.x);
-}
 /*------------------------------------------------------------------------------------------------*/
-void FindMinimIdealRegion (const int nRc, const int *pDo, const Rect16 *pRcIdeal, Rect16 *pMIR)
-{
-    /*  находим первую стоящую компоненту  */
-    int iFirst = -1;
-    int i(0);
-    for (i = 0; i < nRc; i++)
-    {
-        if (pDo[i] != 1)
-            continue;
-        iFirst = i;
-        break;
-    }
-    if (iFirst == -1)
-    {/*  ни одной компоненты нет в списке для анализа  */
-        pMIR->left   = 0;
-        pMIR->right  = 0;
-        pMIR->top    = 0;
-        pMIR->bottom = 0;
-        return;
-    }
-    /*  Пределы по первой компоненте  */
-    int MinTop = pRcIdeal[iFirst].top;
-    int MaxBot = pRcIdeal[iFirst].bottom;
-    int MinLef = pRcIdeal[iFirst].left;
-    int MaxRig = pRcIdeal[iFirst].right;
-    /*  Пределы по всем компонентам  */
-    for (i = iFirst; i < nRc; i++)
-    {
-        if (pDo[i] != 1)
-            continue;
-        int CurTop = pRcIdeal[i].top;
-        int CurBot = pRcIdeal[i].bottom;
-        int CurLef = pRcIdeal[i].left;
-        int CurRig = pRcIdeal[i].right;
-        if (MinTop > CurTop)
-            MinTop = CurTop;
-        if (MaxBot < CurBot)
-            MaxBot = CurBot;
-        if (MinLef > CurLef)
-            MinLef = CurLef;
-        if (MaxRig < CurRig)
-            MaxRig = CurRig;
-    }
-    pMIR->left   = MinLef;
-    pMIR->right  = MaxRig;
-    pMIR->top    = MinTop;
-    pMIR->bottom = MaxBot;
-}
 /*------------------------------------------------------------------------------------------------*/
 bool HaveLinePartAtReg (Point16 *pA, Point16 *pB, const Rect16 *pRc, const int32_t Skew
     , const int NearHor, const int NearVer)
@@ -269,61 +193,9 @@ bool HaveLinePartAtReg (Point16 *pA, Point16 *pB, const Rect16 *pRc, const int32
     return true;
 }
 /*------------------------------------------------------------------------------------------------*/
-bool IsRectsCross (const Rect16 *pRc1, const Rect16 *pRc2)
-{
-    if (pRc1->left > pRc2->right)
-        return false;
-    if (pRc2->left > pRc1->right)
-        return false;
-    if (pRc1->top  > pRc2->bottom)
-        return false;
-    if (pRc2->top  > pRc1->bottom)
-        return false;
-    return true;
-}
 /*------------------------------------------------------------------------------------------------*/
-bool MakeInternalRectId (const Rect16 *pRcRe, Rect16 *pRcId, int32_t Skew)
-{
-    Point32 LefTop = {0}, RigTop = {0}, LefBot = {0}, RigBot = {0};
-    if ((Skew > MAX_ABS_SKEW) || (Skew < -MAX_ABS_SKEW))
-        return false;
-    if (pRcRe->right - pRcRe->left < pRcRe->bottom - pRcRe->top)
-        return false;
-    LefTop.x = pRcRe->left;
-    LefTop.y = pRcRe->top;
-    RigTop.x = pRcRe->right;
-    RigTop.y = pRcRe->top;
-    LefBot.x = pRcRe->left;
-    LefBot.y = pRcRe->bottom;
-    RigBot.x = pRcRe->right;
-    RigBot.y = pRcRe->bottom;
-    ::Deskew (LefTop, -Skew);
-    ::Deskew (RigTop, -Skew);
-    ::Deskew (LefBot, -Skew);
-    ::Deskew (RigBot, -Skew);
-    if (Skew >= 0)//по часовой стрелке из левого верхнего угла
-    {
-        pRcId->top    = static_cast<int16_t>(LefTop.y);
-        pRcId->bottom = static_cast<int16_t>(RigBot.y);
-        pRcId->left   = static_cast<int16_t>(LefBot.x);
-        pRcId->right  = static_cast<int16_t>(RigTop.x);
-    }
-    else
-    {
-        pRcId->top    = static_cast<int16_t>(RigTop.y);
-        pRcId->bottom = static_cast<int16_t>(LefBot.y);
-        pRcId->left   = static_cast<int16_t>(LefTop.x);
-        pRcId->right  = static_cast<int16_t>(RigBot.x);
-    }
-    if (pRcId->top > pRcId->bottom)
-        return false;
-    if (pRcId->left > pRcId->right)
-        return false;
-    return true;
-}
 /*------------------------------------------------------------------------------------------------*/
 /*----------    Локальные функции    -------------------------------------------------------------*/
 static bool CanUse (Point16 *pA, Point16 *pB, const int Lev, const int Lev_A, const int Lev_B
     , const bool LimIsMax, int Near);
-inline static int AverageRoundToBig (int16_t a, int16_t b);
 /*------------------------------------------------------------------------------------------------*/

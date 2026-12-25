@@ -207,18 +207,6 @@ void make_abris(s_glue *GL, cell *cl)
 
 }
 /***************************************/
-void make_wid()
-{ int16_t i, ns; uchar *pfun;
- if (sfl & 1) return;
- swt=0;
- for (i=0, pfun=wid; i<fullh; pfun++,i++)
-   swt+=*pfun;
- sws=0;
- for (i=0, pfun=wid, ns=0; i<fullh; pfun++,i++)
-   if (((*pfun) * fullh) < swt) { ns++; sws+=*pfun; }
- swt /= fullh;
- if (ns) sws /= ns; else sws=1;
-}
 /*************************************/
 void make_left_max()
 { int16_t i; uchar *pfun, sb, nb;
@@ -303,29 +291,6 @@ void make_top_max()
 }
 
 
-void make_bot_max()
-{ int16_t i; uchar *pfun;
- if (botfl & 1) return;
- botfl |= 1;
- bmin1=bmin2=255;
- bmax=0;
- for (i=0, pfun=bot; i< fullw/3; i++,pfun++)
-  {
-   if (bmin1 > *pfun)  { bmin1 = *pfun; bxmin11=(uchar)i; }
-   if (bmin1 == *pfun)                  bxmin12=(uchar)i;
-  }
- for (i=fullw-i; i<fullw; i++,pfun++)
-  {
-   if (bmin2 > *pfun)  { bmin2 = *pfun; bxmin21=(uchar)i; }
-   if (bmin2 == *pfun)                  bxmin22=(uchar)i;
-  }
-
- for (i=bxmin12, pfun=&bot[i]; i<bxmin21; i++, pfun++)
-  {
-    if (bmax < *pfun) {  bmax=*pfun; bxmax1=(uchar)i; }
-    if (bmax == *pfun)   bxmax2=(uchar)i;
-  }
-}
 
 void    make_inter_white_histo()
 {

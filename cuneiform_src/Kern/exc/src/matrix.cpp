@@ -96,10 +96,6 @@ void matrix_close()
     }
 }
 
-void matrix_reset ()
-{
- matrix_close();
-}
 
 int16_t matrix_read(uchar *buff, uint16_t lth)
  {

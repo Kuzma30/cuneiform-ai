@@ -75,29 +75,6 @@ extern c_comp wcomp;
 
 extern int16_t prop_l_delta, prop_r_delta;
 extern uchar * letters_pidx_table;
-void pidx_crit ()
-{
-	/*
- int16_t pidx;
- version *v;
- int16_t i;
- uint16_t let;
- pidx = prop_index (wcomp.h, wcomp.w);
- wcomp.pidx = (uchar)pidx;
- for (i=0, v=start_rec; i<wcomp.nvers; i++, v++)
-  {
-   let = (uchar)(v->let) * 2;
-   if (pidx + prop_l_delta < letters_pidx_table[let])
-    {
-     wcomp.reasno |= c_rn_left;
-false:
-     v->prob = 0; records_change = 1; continue;
-    }
-   if (pidx - prop_r_delta > letters_pidx_table[let+1])
-    { wcomp.reasno |= c_rn_right;	goto false; }
-  }
-  */
-}
 
 void v2_pidx_crit (cell *c)
 {
@@ -143,12 +120,3 @@ Bool pidx_skip(int16_t h, int16_t w,uchar t_let)
   else return TRUE;
 }
 
-uint16_t el_pidx_crit(uint16_t t_let,int16_t pidx)
-{
-  uint16_t let;
-
-  let = (uchar)t_let * 2;
-  if( (pidx + prop_l_delta < letters_pidx_table[let]) ||
-    (pidx - prop_r_delta > letters_pidx_table[let+1]) ) return FALSE;
-  else return TRUE;
-}

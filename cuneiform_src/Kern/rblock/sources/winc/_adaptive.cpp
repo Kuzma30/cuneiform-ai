@@ -171,10 +171,6 @@ puchar make_extended_raster_CCOM(CCOM_comp *cmp) {
 	return work_raster;
 }
 
-void online_comp(c_comp *w) {
-	return;
-
-}
 
 CCOM_comp *get_CCOM_comp(PROOT r) {
 	return (CCOM_comp *) r->pComp;

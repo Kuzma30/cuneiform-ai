@@ -82,7 +82,6 @@ static Handle ghInst = NULL;
 CRLControl * Control_crl = NULL;
 ///////////////////////////////////////////////////////////////////////////////////
 void SetReturnCode_rling(uint16_t rc);
-uint16_t GetReturnCode_rling();
 ///////////////////////////////////////////////////////////////////////////////////
 
 // FIXME: temp hack
@@ -91,21 +90,6 @@ uint16_t GetReturnCode_rling();
 #define APIENTRY
 #endif
 
-Bool APIENTRY DllMain(HINSTANCE hModule, uint32_t ul_reason_for_call,
-		pvoid lpReserved) {
-	switch (ul_reason_for_call) {
-	case DLL_PROCESS_ATTACH:
-		ghInst = hModule;
-		break;
-	case DLL_THREAD_ATTACH:
-		break;
-	case DLL_THREAD_DETACH:
-		break;
-	case DLL_PROCESS_DETACH:
-		break;
-	}
-	return TRUE;
-}
 //////////////////////////////////////////////////////////////////////////////////
 //
 #if defined( __RLING__ )
@@ -254,11 +238,6 @@ RLINGS_FUNC(Bool32) RLINGS_SetImportData(uint32_t dwType, void * pData)
 void SetReturnCode_rling(uint16_t rc) {
 	if (rc == IDS_RLING_ERR_NO || gwLowRC == IDS_RLING_ERR_NO)
 		gwLowRC = rc;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-uint16_t GetReturnCode_rling() {
-	return gwLowRC;
 }
 //////////////////////////////////////////////////////////////////////////////////
 //end of file

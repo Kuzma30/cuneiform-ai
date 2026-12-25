@@ -148,21 +148,6 @@ int PutNamesSnap(int nvar, uchar *names, int *probs) {
 				(int) probs[i]);
 	return 1;
 }
-/////////////////////////
-int AddRasterToSnap(RecRaster *rr, int num) {
-	if (num < 0)
-		num = InSnap;
-	else
-		InSnap = num;
-
-	if (num >= NUM_IN_SNAP)
-		return -10;
-	if (num == 0)
-		recogResult[0] = 0;
-	memcpy(snapRaster + num, rr, sizeof(RecRaster));
-	InSnap++;
-	return 1;
-}
 //////////////
 int AddBitmapToSnap(uchar *buf, int xbit, int yrow, int name, int dist) {
 	int bytesx = ((xbit + 63) / 64) * 8;

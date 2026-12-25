@@ -154,7 +154,6 @@ extern int nRootStripsStep;
 extern int nRootStripsOffset;
 
 # ifdef LT_STAND_ALONE
-Bool RootsLoadFile (char * pFilename);
 # endif
 void CalculatePageParameters (void);
 
@@ -166,7 +165,6 @@ void RootsRemoveFromRulers (void);
 
 void RootsSaveNonLayoutData (void);
 void RootsRestoreNonLayoutData_ForDustAndRemoved (void);
-void RootsRestoreNonLayoutData_ForBlock (BLOCK *p);
 void RootsRestoreNonLayoutData (void);
 
 void RootsFreeData (void);
@@ -190,8 +188,6 @@ extern int16_t nIncline;
 Bool InclinesAccount (void);
 void InclinesFreeData (void);
 
-void IdealXY (int16_t x, int16_t y, int16_t *px, int16_t *py);
-void RealXY (int16_t x, int16_t y, int16_t *px, int16_t *py);
 
 void RotatePageToIdeal (void);
 
@@ -503,10 +499,8 @@ extern BLOCK *pTopBlocksList;
 extern BLOCK *pBottomBlocksList;
 extern int nNextBlockNumber;
 
-Bool RectEq (RECTANGLE *p, RECTANGLE *q);
 Bool RectIsCrossed (RECTANGLE *p, RECTANGLE *q);
 void RectAsgPlus (RECTANGLE *p, RECTANGLE *q);
-Bool RectIncludes (RECTANGLE *p, RECTANGLE *q);
 
 BLOCK *BlocksAddDescriptor (void);
 void BlocksRemoveDescriptor (BLOCK *p);
@@ -517,10 +511,8 @@ void BlockReCalculateBreakingParameters (BLOCK *p);
 void BlockSetRootsNumbers (BLOCK *p);
 void BlocksSetRootsNumbers (void);
 void BlocksRestoreBreakedBlock (BLOCK *p, BLOCK *q, BLOCK *r);
-void BlockEnglish(BLOCK *p); // Pit 02-11-94
 
 # ifdef LT_DEBUG
-void BlocksSetRandomRootsNumbers (void);
 # endif
 
 void BlockRenameRoots (BLOCK *p, int nBlock);
@@ -651,11 +643,7 @@ void LT_GraphicsSB_MatrixOutput (const char *pTitle);
 void LT_GraphicsWSB_Hystogram_1_Output (const char *pTitle);
 void LT_GraphicsWSB_Hystogram_2_Output (const char *pTitle);
 void LT_GraphicsWSB_PointsOutput (const char *pTitle);
-void LT_GraphicsPictureRemovingConditionsOutput (char * pTitle);
-void LT_GraphicsDD_RemovingConditionsOutput (char * pTitle);
 void LT_GraphicsTreeOutput (char *pTitle);
-void LT_GraphicsHighEmbeddingBlocksListOutput (char *pTitle);
-void LT_GraphicsLowEmbeddingBlocksListOutput (char *pTitle);
 void LT_GraphicsLeftBlocksListOutput (const char *pTitle);
 void LT_GraphicsRightBlocksListOutput (const char *pTitle);
 void LT_GraphicsTopBlocksListOutput (const char *pTitle);
@@ -730,8 +718,6 @@ extern BACKUP_COPY *pBC_Current;
 extern int nBC_Copies;
 
 void LayoutBackup (void);
-void LayoutUndo (void);
-void LayoutRedo (void);
 void LayoutBackupFreeData (void);
 
 /****************************************************************************

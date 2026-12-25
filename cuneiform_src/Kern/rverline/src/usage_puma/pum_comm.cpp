@@ -192,10 +192,6 @@ void AM_RegiVert (Handle owner, const char *lpName, Handle parent)
 	LDPUMA_Registry (owner, lpName, parent);
 }
 /*----------------------------------------------------------------------------*/
-void AM_RegiVari (Handle owner, char *lpName, void *lpData, char *lpType)
-{
-	LDPUMA_RegVariable (owner, lpName, lpData, lpType);
-}
 /*----------------------------------------------------------------------------*/
 void AM_RegiHelp (Handle owner, const char *lpName, Bool32 bAppend)
 {

@@ -89,26 +89,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <stdarg.h>
 #include "compat_defs.h"
 
-//*********************************************************************
-Bool APIENTRY DllMain( HANDLE hModule,
-uint32_t ul_reason_for_call,
-                        pvoid lpReserved )
-{
-    switch( ul_reason_for_call )
-		{
-		case DLL_PROCESS_ATTACH:
-			ghInst_rout = hModule;
-			break;
-		case DLL_THREAD_ATTACH:
-			break;
-		case DLL_THREAD_DETACH:
-			break;
-		case DLL_PROCESS_DETACH:
-			break;
-		}
-
-    return TRUE;
-}
 //********************************************************************
 ROUT_FUNC(Bool32) ROUT_Init(uint16_t wHighCode,HANDLE hStorage)
 {
@@ -298,16 +278,6 @@ ROUT_FUNC(Bool32) ROUT_SetImportData(uint32_t dwType, void * pData)
 return rc;
 }
 //********************************************************************
-void SetReturnCode_rout(uint16_t rc)
-{
-	gwLowRC_rout = rc;
-}
-//********************************************************************
-uint16_t GetReturnCode_rout()
-{
-	return gwLowRC_rout;
-}
-//********************************************************************
 // Далее идут мои переходники для CFIO.
 //
 Handle MyAlloc(uint32_t dwSize, uint32_t dwFlag)
@@ -315,29 +285,6 @@ Handle MyAlloc(uint32_t dwSize, uint32_t dwFlag)
 	return CFIO_Alloc?
 		CFIO_Alloc(dwSize, dwFlag):
 		GlobalAlloc(dwFlag, dwSize);
-}
-//********************************************************************
-Handle MyReAlloc(Handle hMem,
-				uint32_t dwSize,
-				uint32_t dwFlag)
-{
-	return CFIO_ReAlloc?
-		CFIO_ReAlloc(hMem, dwSize, dwFlag):
-		GlobalReAlloc(hMem, dwSize, dwFlag);
-}
-//********************************************************************
-Handle MyLock(Handle hMem)
-{
-	return CFIO_Lock?
-		CFIO_Lock(hMem):
-		GlobalLock(hMem);
-}
-//********************************************************************
-Bool32 MyUnlock(Handle hMem)
-{
-	return CFIO_Unlock?
-		CFIO_Unlock(hMem):
-		GlobalUnlock(hMem);
 }
 //********************************************************************
 Bool32 MyFree(Handle hMem)
@@ -428,15 +375,6 @@ void ErrCloseFile(const char *file, long line)
 	MyDebugPrint("ErrCloseFile");
 
 	gwLowRC_rout = IDS_ERR_CLOSE_FILE;
-}
-//********************************************************************
-void ErrCreateDirectory(char *file, long line)
-{
-	gFile = file;
-	gLine = line;
-	MyDebugPrint("ErrCreateDirectory");
-
-	gwLowRC_rout = IDS_ERR_CREATE_DIRECTORY;
 }
 //********************************************************************
 void ErrPageNotLoaded(const char *file, long line)

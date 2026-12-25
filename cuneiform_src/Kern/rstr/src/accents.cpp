@@ -119,43 +119,6 @@ static int16_t acc_semicircle(cell *cc,puchar r);
 #define ACC_MACRON		 4096	// LATVIAN 05.07.2001 E.P. Черта сверху над AEIU
 */
 //**************************************************************************
-void pass_accent(void)
-{
-cell *c;
-uchar  let;
-for(c=cell_f()->nextl;c!=cell_l();c=c->nextl)
-  if( c->nvers>0 )
-  {
-  let = c->vers[0].let;
-  if ( (language==PUMA_LANG_FRENCH || language==PUMA_LANG_ITALIAN) &&
-				      memchr("AEIOUaeiou",let,10) ||
-       language==PUMA_LANG_SPANISH  && memchr("AEINOUaeniou",let,12) ||
-       language==PUMA_LANG_GERMAN   && memchr("AOUaou",let,6) ||
-       language==PUMA_LANG_CROATIAN && memchr("SZCszc",let,6) ||
-       language==PUMA_LANG_DANISH   && memchr("Aa",let,2) ||
-       language==PUMA_LANG_DUTCH    && memchr("EIOeio",let,6) ||
-       language==PUMA_LANG_POLISH   && memchr("SZCNOszcno",let,10) ||
-       language==PUMA_LANG_SWEDISH  && memchr("AEOaeo",let,6) ||
-	   language==PUMA_LANG_CZECH    && memchr(// 04.09.2000 E.P.
-			"AaCcDdEeIiNnOoRrSsTtUuYyZz",let,26)
-			||
-       language==PUMA_LANG_ROMAN    && memchr("AaIi",let,4) ||
-       language==PUMA_LANG_HUNGAR   && memchr("AaEeIiOoUu",let,10) ||
-	   language==PUMA_LANG_SLOVENIAN&& memchr("CcSsZz",let,6) ||
-
-		// Как верхние, так и нижние акценты 10.07.2001 E.P.
-		language==PUMA_LANG_LATVIAN    && memchr("AaCcEeGgIiKkLlNnSsUuZz",let,22) ||
-		language==PUMA_LANG_LITHUANIAN && memchr("AaCcEeIiSsUuZz",let,14) ||
-		language==PUMA_LANG_ESTONIAN   && memchr("AaOoSsUuZz",let,10) ||
-		// 30.05.2002 E.P.
-		language==PUMA_LANG_TURKISH   && memchr("AaCcGgIiOoSsUu",let,14) ||
-	   0
-	   )
-    accent(c);
-   }
-return;
-}
-//**************************************************************************
 int16_t bottom_accent(cell *c)
 {
  int16_t i,n,chr;

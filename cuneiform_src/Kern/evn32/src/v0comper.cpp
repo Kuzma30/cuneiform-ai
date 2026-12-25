@@ -496,8 +496,3 @@ void ev_lang_filter()
    rec_ptr=v2;
 }
 
-static int16_t is_english( uchar ch )
-{
-return (ch >= 'a' && ch <= 'z')||(ch >= 'A' && ch <= 'Z')||
-       (ch>=ligas_beg && ch<=ligas_end && ch!=liga_exm && ch!=liga_qm ) ;
-}

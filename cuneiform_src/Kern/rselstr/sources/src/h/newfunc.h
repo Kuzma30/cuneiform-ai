@@ -77,7 +77,6 @@ Edef FNRSELSTR_ProgressFinish  fnProgressFinish_rsel	VAL(NULL);
 
 void PageLayoutStrings(CCOM_handle hCCOM,CPAGE_page hCPAGE);
 void SetReturnCode_rselstr(uint32_t rc);
-uint32_t GetReturnCode_rselstr( void );
 Bool32 Open_Res_Log( void );
 Bool32 Close_Res_Log( void );
 

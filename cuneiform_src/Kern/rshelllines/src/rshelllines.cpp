@@ -451,12 +451,6 @@ Bool32 AboutLines (PRSPreProcessImage Image, Bool32 *BadScan, int32_t *ScanQual)
 	return bRc;
 }
 
-//////////////////////////////////////////////////////////////////////////////////
-//
-uint16_t GetReturnCode_rshelllines()
-{
-	return gwLowRC;
-}
 
 #define two0         1
 #define two1         2
@@ -499,18 +493,6 @@ struct FictInterval
 	int32_t RelIndex;
 };
 
-static int mycompare( const void *elem1, const void *elem2 )
-{
-
-  FictInterval *a = (FictInterval*) elem1;
-  FictInterval *b = (FictInterval*) elem2;
-
-   if(a->Level == b->Level)
-   {
-	   return a->Pos - b->Pos;
-   }
-   return a->Level - b->Level;
-}
 
 // struct TieComp
 // {
@@ -521,20 +503,8 @@ static int mycompare( const void *elem1, const void *elem2 )
 // 	int32_t VoteResult;
 // };
 
-void   DeleteNoiseEvents(CLINE_line hLine, DLine* pLine)
-{
-	return;
-}
 
-void CheckUnderlining(CLINE_line hLine, DLine* pLine, char* pSourceRaster)
-{
-	return;
-}
 
-Bool32 CompareRasterParts(CPDLine pLine, char* pSourceRaster, Bool32 CheckSerif)
-{
-    return TRUE;
-}
 
 RSHELLLINES_FUNC( Bool32) RSL_CorrectDoubleLines(CLINE_line hLine1, CLINE_line hLine2)
 {
@@ -546,90 +516,28 @@ RSHELLLINES_FUNC( Bool32)     RSL_SplitLine(CLINE_line hLine, CLINE_container hC
 	return TRUE;
 }
 
-int SL_IsInPoly(Point32* a, CLINE_SL_POLY* p)
-{
-    return 0;
-}
 
-Bool SL_IsPointInAB(Point32 *P,Point32 *A,Point32 *B)
-{
-    return FALSE;
-}
 
-void CalculateRectForRaster(DLine* pCLine, PAGEINFO* page_info)
-{
-}
 
-void CalculatePolynomia(DLine* pCLine, PAGEINFO* page_info)
-{
-}
 
-void DrowRectForRaster(Rect32* rect)
-{
-}
 
-void DrowPolynomia(DLine* pCLine)
-{
-}
 
-void   DrowVerticalLineStripesIntervals(CLINE_line line, Handle HndMyWindow)
-{
-}
 
-void   CleaningRaster(DLine* pCLine, char* Buffer)
-{
-}
 
-void   DrowCleanedRaster(DLine* pCLine, char* Buffer, CIMAGEBITMAPINFOHEADER* image_info, Handle* HndMyWindow)
-{
-}
 
-void   DrowVerticalLineRaster(DLine* pCLine, char* Buffer, CIMAGEBITMAPINFOHEADER* image_info, Handle* HndMyWindow)
-{
-}
 
-void   Transpose_bit_matrixes(pchar buf_in,pchar buf_out, Rect32* rect)
-{
-}
 
-Bool GetLineStripesIntervals(CLINE_line line, DLine* pCLine, pchar  pRaster, Bool FlagVerticalLine)
-{
-    return TRUE;
-}
 
-void   FillingStripes(CLINE_line line, int y, int16_t Count, uint16_t* pIntervals, Bool FlagVerticalLine, DLine* pCLine)
-{
-}
 
-void   CheckDotLines(DLine* pCLine, Bool FlagVerticalLine)
-{
-}
 
-void   TypeIntervals(int y, int16_t Count, uint16_t* pIntervals)
-{
-}
 
-void   TypeStripe(CLINE_line hStripe, DEvent* pStripe)
-{
-}
 
-Bool   GetLineFragments(CLINE_line line, DLine* pCLine)
-{
-    return TRUE;
-}
 
-Handle DrawLineFragments(CLINE_line line, CPDLine pCLine, Handle HndMyWindow, int ColorIndex, Bool32 ForAllLines)// = FALSE)
-{
-    return NULL;
-}
 
 RSHELLLINES_FUNC( void) DrawFriendLines(CLINE_container hContainer, GLM* friendlinesmass)
 {
 }
 
-void DrawGroupOfExtensibleLines(CLINE_container hContainer, GLM* hGroup, int CountLines)
-{
-}
 
 RSHELLLINES_FUNC( void) DrawLosedVerticalLines(GLM* friendlinesmass, int CountLines)
 {

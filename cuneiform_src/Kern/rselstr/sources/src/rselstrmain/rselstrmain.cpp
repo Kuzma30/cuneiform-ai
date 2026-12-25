@@ -135,7 +135,6 @@ Bool InitHstrMas(CHSTR_Objects** ppRc,int len);
 void DelHstrMas(CHSTR_Objects *masp);
 Bool AddLenHstrMas(CHSTR_Objects** ppRc,int& len,int add);
 void PointedProc(void);
-Bool LineInCell(Rect32* CellRect,PL* po_li);
 void SomeDraw(void);
 void DrawComps(CCOM_handle hCCOM);
 
@@ -772,29 +771,6 @@ void PointedProc()
 
 }
 
-Bool LineInCell(Rect32* CellRect,PL* po_li)
-{
-	int left=po_li->Beg_X;
-	int right=po_li->End_X;
-	if(CellRect->left<left)
-	{
-		if(CellRect->right>right)
-			return TRUE;
-		else
-		{
-			if(CellRect->right-left>((right-left)>>1))
-				return TRUE;
-			return FALSE;
-		}
-	}
-	else
-	{
-		if(right-CellRect->left>((right-left)>>1))
-			return TRUE;
-		else
-			return FALSE;
-	}
-}
 
 
 

@@ -239,17 +239,6 @@ void StringRemove (STRING *p)
     free (p);
 }
 
-void StringRemoveFromUpDownLists (STRING *p)
-{
-    if (p == pStringsUpList)
-        pStringsUpList = pStringsUpList -> pDown;
-
-    if (p == pStringsDownList)
-        pStringsDownList = pStringsDownList -> pUp;
-
-    if (p -> pUp   != NULL) p -> pUp   -> pDown = p -> pDown;
-    if (p -> pDown != NULL) p -> pDown -> pUp   = p -> pUp;
-}
 
 void StringAccountRectangle1 (int iRoot)
 {
@@ -307,45 +296,7 @@ void StringAccountRectangle2 (STRING *pString, int iRoot)
     }
 }
 
-void StringAccountRepresentationParameters1 (int iRoot)
-{
-    ROOT_EXT *pExt = & pRootExts [iRoot];
-
-    if (! (String.uFlags & SF_REPRESENTATION_ACCOUNTED))
-    {
-        String.wFirst = pExt -> wSegmentPtr;
-        String.wLast  = pExt -> wSegmentPtr + pExt-> wLength;
-        String.uFlags |= SF_REPRESENTATION_ACCOUNTED;
-    }
-    else
-    {
-        if (String.wFirst > pExt -> wSegmentPtr)
-            String.wFirst = pExt -> wSegmentPtr;
-
-        if (String.wLast < pExt -> wSegmentPtr + pExt -> wLength)
-            String.wLast = pExt -> wSegmentPtr + pExt -> wLength;
-    }
-}
 
-void StringAccountRepresentationParameters2 (STRING *pString, int iRoot)
-{
-    ROOT_EXT *pExt = & pRootExts [iRoot];
-
-    if (! (pString -> uFlags & SF_REPRESENTATION_ACCOUNTED))
-    {
-        pString -> wFirst = pExt -> wSegmentPtr;
-        pString -> wLast  = pExt -> wSegmentPtr + pExt -> wLength;
-        pString -> uFlags |= SF_REPRESENTATION_ACCOUNTED;
-    }
-    else
-    {
-        if (pString -> wFirst > pExt -> wSegmentPtr)
-            pString -> wFirst = pExt -> wSegmentPtr;
-
-        if (pString -> wLast < pExt -> wSegmentPtr + pExt -> wLength)
-            pString -> wLast = pExt -> wSegmentPtr + pExt -> wLength;
-    }
-}
 
 void StringCountRecog (STRING *q)
 {
@@ -371,31 +322,7 @@ void StringAddLetter1 (int iRoot)
     //StringAccountRepresentationParameters1 (iRoot);
 }
 
-void StringAddLetter2 (STRING *pString, int iRoot)
-{
-    pString -> nLetters++;
-    pString -> pLettersList =
-        (int*)realloc (pString -> pLettersList, pString -> nLetters);
-
-    if (pString -> pLettersList == NULL)
-        ErrorNoEnoughMemory ("in SESTRING.C,StringAddLetter2 ,part 1");
-
-    pString -> pLettersList [pString -> nLetters - 1] = iRoot;
-
-    if (pRoots [iRoot].bType & ROOT_LETTER)
-        pString -> nRecognized++;
-
-    StringAccountRectangle2 (pString, iRoot);
-	// Rom 02.03.2000
-    //StringAccountRepresentationParameters2 (pString, iRoot);
-}
 
-void StringAddDust1 (int iRoot)
-{
-    String.pDustList [String.nDust++] = iRoot;
-	// Rom 02.03.2000
-    //StringAccountRepresentationParameters1 (iRoot);
-}
 
 void StringAddDust2 (STRING *pString, int iRoot)
 {

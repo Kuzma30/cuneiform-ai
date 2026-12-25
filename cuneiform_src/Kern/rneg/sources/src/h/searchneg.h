@@ -122,14 +122,11 @@ void InitRc(Rect16*,CCOM_comp *);
 Bool SearchNegBySize(CCOM_handle,CPAGE_page,NegList**,int&);
 void SearchNegByBlack(CPAGE_page,NegList**,int&);
 void NegMoveMas(Rect16*,int&,int);
-void PMoveMas(double*,int,int);
-void NegMoveMasR(Rect16*,int&,int);
 void NegMoveMas(Rotating*,int,int);
 Bool IfNegIn(NegList*,int,int,int,int,int);
 void DeleteRotateMas(uchar**,int16_t**,int16_t**,uchar**,int**);
 void NegInvert(uchar*,Rect16);
 void DelIn(CPAGE_page,NegList**,int&);
-int absolut(int);
 double NegBlack(uchar*,Rect16);
 void PostRotate(NegList* now,int skew);
 

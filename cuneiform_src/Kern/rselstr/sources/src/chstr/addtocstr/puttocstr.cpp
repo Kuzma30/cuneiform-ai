@@ -660,17 +660,6 @@ Bool32 GetObjects (CCOM_handle hCCOM,CPAGE_page hCPage)
 }
 
 
-int MyGetMaxFragment(int ver)
-{
- int n=1;
- CSTR_line line=CSTR_GetLineFirst (n,ver);
- while(line!=NULL)
- {
-  n++;
-  line=CSTR_GetLineFirst (n,ver);
- }
- return n-1;
-}
 
 
 void CleanCont()
@@ -914,106 +903,10 @@ void StrAr2(uchar* pmasp,int h,int w)
 }
 
 
-void Invert(RecRaster* rec)
-{
- int bytewide=(rec->lnPixWidth)/8;
- if( ((rec->lnPixWidth)%8) != 0)
-	 bytewide++;
- int nowbyte;
- for(int i=0;i<rec->lnPixHeight;i++)
- {
-	 nowbyte=i<<3;
-	 for(int j=0;j<bytewide;j++)
-		 rec->Raster[nowbyte+j]=~(rec->Raster[nowbyte+j]);
- }
-}
 
 
-Bool MyRotateImage(uchar* ImageName,uchar* RotateImageName,int skew,Rect16* Rc,Bool vertical,int code,MATRIX* rot,MATRIX* unrot)
-{
- int w;
- int own_skew=skew;
- int time;
- uint32_t use_marg;
- if(vertical)
-	 w=Rc->bottom-Rc->top+1;
- else
-	 w=Rc->right-Rc->left+1;
- if(skew<0)
-	 skew=-skew;
 
- if((double)(w*skew)/2048.<(double)(inf_betw_str_h))
- {
-	 InitRotateImageName(RotateImageName,ImageName);
-	 return FALSE;
- }
 
- use_marg=0;
-
- InitRotateImageName(RotateImageName,code);
-
- time=clock();
-
- if(!RIMAGE_Rotate(ImageName,RotateImageName,own_skew,2048,use_marg))
- {
-	 InitRotateImageName(RotateImageName,ImageName);
-	 return FALSE;
- }
- LDPUMA_ConsoleN("Time rotate=%d",clock()-time);
- int32_t x;
- int32_t y;
- RIMAGE_RotatePoint(RotateImageName,Rc->left,Rc->top,&x,&y);
- Rc->left=(int16_t)(x);
- Rc->top=(int16_t)(y);
- RIMAGE_RotatePoint(RotateImageName,Rc->right,Rc->bottom,&x,&y);
- Rc->right=(int16_t)(x);
- Rc->bottom=(int16_t)(y);
-
- return TRUE;
-}
-
-void InitRotateImageName(uchar* RotateImageName,uchar* ImageName)
-{
-	for(int i=0;i<CPAGE_MAXNAME;i++)
-		RotateImageName[i]=ImageName[i];
-}
-
-void InitRotateImageName(uchar* RotateImageName,int code)
-{
-	RotateImageName[0]='C';
-	RotateImageName[1]='H';
-	RotateImageName[2]='S';
-	RotateImageName[3]='T';
-	RotateImageName[4]='R';
-	RotateImageName[5]=' ';
-	RotateImageName[6]='R';
-	RotateImageName[7]='O';
-	RotateImageName[8]='T';
-	RotateImageName[9]='A';
-	RotateImageName[10]='T';
-	RotateImageName[11]='E';
-	RotateImageName[12]=' ';
-	int num=13;
-	int size=0;
-	int cod=code;
-	while(code>0)
-	{
-		code/=10;
-		size++;
-	}
-	code=1;
-	int j;
-	for(j=1;j<size;j++)
-        code*=10;
-    for(j=0;j<size;j++)
-	{
-		RotateImageName[num]=48+cod/code;
-		num++;
-		cod-=(cod/code)*code;
-		code/=10;
-	}
-	RotateImageName[num]='\0';
-}
 
 void GetRasterRect(uchar* UnRotateImageName,Rect16 N,Rect16* Rc,CSTR_attr* attr,Bool fl_rotate)
 {
@@ -1120,35 +1013,6 @@ void DeleteRotateMas(int16_t* pbegx,int16_t* pmovey,uchar* pflmovey,int* phi)
 	phi=NULL;
 }
 
-CPrepHstr* WasAlreadyPrep(CHstr* my_str)
-{
- if(!prelist)
-	 return NULL;
-
- if(my_str->vertical==0&&!my_str->neg)
-	 return NULL;
-
- const int delta=5;
-
- CPrepHstr* prestr=prelist->GetRoot();
-
- while(prestr)
- {
-	 if(my_str->neg)
-	 {
-	  if(abs(prestr->top-my_str->top)<=delta&&abs(prestr->left-my_str->left)<=delta&&abs(prestr->w-my_str->w)<=delta&&abs(prestr->h-my_str->h)<=delta&&prestr->neg)
-		 return prestr;
-	 }
-	 else
-	 {
-	  if(prestr->top==my_str->top&&prestr->oldleft==my_str->left&&prestr->w==my_str->w&&prestr->h==my_str->h&&!prestr->neg)
-		 return prestr;
-	 }
-	 prestr=prelist->GetNext(prestr);
- }
-
- return NULL;
-}
 
 
 

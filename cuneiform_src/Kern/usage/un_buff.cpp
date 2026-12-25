@@ -137,18 +137,4 @@ int FindSuchAimedData (const void *p_vB, const int WhatData, const int WhatAim)
     return Ind;
 }
 /*------------------------------------------------------------------------------------------------*/
-int FindNextSuchData (const void *p_vB, const int WhatData, const int IndPrev)
-{
-    const UN_BUFF *pB = static_cast<const UN_BUFF *>(p_vB);
-    int Ind = IndPrev;
-    /*  Перебираем все записи после заданной  */
-    for (int i = IndPrev + 1;  i < pB->nPart;  i++)
-    {
-        if (pB->TypePart[i] != WhatData)
-            continue;
-        Ind = i;
-        break;
-    }
-    return Ind;
-}
 /*------------------------------------------------------------------------------------------------*/

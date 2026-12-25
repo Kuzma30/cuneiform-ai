@@ -514,22 +514,6 @@ char * CTCGlobalFile::SetFileName(char * lpName )
 	return cFileName;
 }
 
-uint32_t CTCGlobalFile::GetFileLenght()
-{
-	if ( InMemory )
-	{
-		return wMemorySize;
-	}
-	else
-	{
-		uint32_t wFileLenght;
-		uint32_t wCurrentPos = Tell();
-
-		wFileLenght = Seek(0, CFIO_GF_SEEK_END);
-		Seek(wCurrentPos, CFIO_GF_SEEK_BEG );
-		return wFileLenght;
-	}
-}
 //////////////////////////////////////////////////////////////////////////////////
 //
 static char Folder[CFIO_MAX_PATH];
@@ -695,28 +679,6 @@ Handle CTCGlobalFile::GetLastCluster(PPCFIOMCLUSTER pmcCluster)
 	}
 
 	return pLastCluster->mcHandle;
-}
-///////////////////////////////////////////////////////////////////////////////////////////////
-//
-Handle CTCGlobalFile::GetNextCluster(Handle hCluster, PPCFIOMCLUSTER pmcCluster)
-{
-	PCFIOMCLUSTER pCluster = TakeCluster(hCluster);
-
-	if ( pCluster )
-	{
-		if ( pmcCluster )
-		{
-			*pmcCluster = pCluster;
-		}
-		return pCluster->mcNext->mcHandle;
-	}
-
-	if ( pmcCluster )
-	{
-		*pmcCluster = NULL;
-	}
-
-	return NULL;
 }
 //////////////////////////////////////////////////////////////////////////////////
 //

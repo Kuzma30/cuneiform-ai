@@ -62,7 +62,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 extern CRLControl * Control_crl;
 // extern functions
 void SetReturnCode_rling(uint16_t rc);
-uint16_t GetReturnCode_rling();
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //

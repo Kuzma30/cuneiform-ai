@@ -223,9 +223,7 @@ void _grtext (int x, int y, const char * text)
 	LDPUMA_DrawString(NULL,&p,text,swAlign,swColor,120/*12*/,PUMA_MODULE_RBLOCK);
 };
 unsigned _getlinestyle (){return 0;};
-void break_point_data (char * c){};
-void write_prot () {};
-Bool snapAutofont(uchar a){ a=a; return TRUE; } // Andrew Theer
+ // Andrew Theer
 
 int LT_Getch (void)
 {

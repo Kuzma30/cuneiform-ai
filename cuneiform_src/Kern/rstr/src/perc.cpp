@@ -190,7 +190,6 @@ static int16_t search_perc_vers();
 static int16_t search_left_dust();
 static int16_t search_right_dust(int16_t like_o);
 static int16_t compare_bound(cell *,char);
-static int16_t rec_O0(cell *);
 static int16_t change_vers();
 static void collect_cell(cell *mainc, cell *c2);
 static cell *collect_cell_save(cell *mainc, cell *c2);
@@ -658,45 +657,7 @@ version *v;
 }
 //------------------------------------------------
 
-static int16_t rec_O0(cell *pc)
-{
-int16_t wi,rc;
-uint16_t save_c_flg;
-int16_t  saveN;
-uchar saveV[VERS_IN_CELL*sizeof(version)];
-
-
-  save_c_flg=pc->flg;         /* save flag of the cell */
-  saveN = pc->nvers;
-  if( saveN>0 )
-    memcpy(saveV,pc->vers,VERS_IN_CELL*sizeof(version));
- /* the flag storing is necessary because of short_recog_cell may change
-    this flag but doas not correct the lists of the cells  */
-  short_recog_cell(pc);
-  for (wi=0; wi < pc->nvers; wi++)
-   {
-    if (
-	(pc->vers[wi].let == 'O') ||
-    (pc->vers[wi].let == 'o') ||
-        (language==PUMA_LANG_RUSSIAN && ((pc->vers[wi].let == (uchar)'Ž')  ||
-                                    (pc->vers[wi].let == (uchar)'®')))||
-  (pc->vers[wi].let == '0')
-       )
-       {  rc=pc->vers[wi].prob;goto Rexit;}
-   }  /* end-for */
-  rc=0;
-Rexit:
-    if( db_status && snap_activity('h') ){
-       snap_newcell(pc);
-       snap_monitor();
-    }
-
-  pc->flg=save_c_flg;
-  pc->nvers = saveN ;
-  if( saveN>0 )
-    memcpy(pc->vers,saveV,VERS_IN_CELL*sizeof(version));
-  return(rc);
-} /*------------------------------------------------------------------*/
+ /*------------------------------------------------------------------*/
 
 static int16_t search_underline_dust()
 {

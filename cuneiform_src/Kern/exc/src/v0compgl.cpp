@@ -71,13 +71,6 @@ static BWS *bp,*bpe;
 static uchar extrcomp_flag;
 #define SEG_DELIM -0x7000
 
-BWS *locomp_seglist(uchar* raster, BWS *bwsp, BWS *bwe, int16_t height, int16_t width)
-{
- bwsp->b = 0; bwsp->w = SEG_DELIM; bwsp++;
- bp = bwsp;  bpe = bwe;extrcomp_flag = 0;
- while (height--)  { make_seg_line (raster,width); raster+=width; }
- return bp;
-}
 
 BWS *extrcomp_seglist(uchar* raster, BWS *bwsp, BWS *bwe, int16_t width)
 {

@@ -115,7 +115,6 @@ extern   uint32_t   CountTable;
 
 // extern functions
 void    SetReturnCode_rfrmt(uint16_t rc);
-uint16_t  GetReturnCode_rfrmt();
 
 #ifdef alDebug
 std::vector <tagRECT>   *pInputArray;

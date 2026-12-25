@@ -108,70 +108,8 @@ if( PageMatrix==NULL )
     bPageMatrixInitialized = TRUE;
 }
 
-static void PutInterval (int y, int x, int l)
-{
-    memset
-    (
-        PageMatrix
-          + (XY_COMPRESS (y) << PAGE_MATRIX_WIDTH_SHIFT) +  XY_COMPRESS (x),
-        PMC_PICTURE,
-        XY_COMPRESS (l + (x & PAGE_COMP_MASK) + PAGE_COMP_FACTOR - 1)
-    );
-}
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // AK 17.02.98
-void SpecCompPut (MN *mn)
-{
-    BOX    *pBox;
-    int    nBox;
-    LNSTRT *pLine;
-
-    BOXINT *pInts;
-    BOXINT *pAfterInts;
-    BOXINT *pInt;
-
-    int xEnd = 0, y = 0;
-
-    if (! bPageMatrixInitialized)
-        return;
-
-    for ( pBox = (BOX *) mn -> mnfirstbox, nBox = 0;
-          nBox < mn -> mnboxcnt;
-          pBox = pBox -> boxnext, nBox++)
-    {
-		// AK add c/g
-        if ( !pBox->boxnext )
-			return;
-
-		if (pBox -> boxflag & BOXBEG)
-        {
-            pLine = (LNSTRT *) ((uchar *) pBox + sizeof (BOX));
-
-            xEnd = pLine -> x;
-            y    = pLine -> y;
-
-            PutInterval (y, xEnd - pLine -> l, pLine -> l);
-            pInts = (BOXINT *) ((uchar *) pBox + sizeof (BOX) + sizeof (LNSTRT));
-        }
-        else
-        {
-            if ( y == 0 )
-				return;
-			pInts = (BOXINT *) ((uchar *) pBox + sizeof (BOX));
-        }
-
-        pAfterInts = (BOXINT *) ((uchar *) pBox + pBox -> boxptr);
-
-        for (pInt = pInts;
-                 (uchar *) pAfterInts - (uchar *) pInt >= sizeof (BOXINT);
-                     pInt++)
-        {
-            xEnd += pInt -> d;
-            y++;
-            PutInterval (y, xEnd - pInt -> l, pInt -> l);
-        }
-    }
-}
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
 void PageMatrixPutRoots (void)

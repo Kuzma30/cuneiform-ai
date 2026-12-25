@@ -87,7 +87,6 @@ void PageLayoutBlocks(CCOM_handle hCCOM);
 void PageLayoutStrings(CCOM_handle hCCOM,CPAGE_page hCPAGE);
 
 void SetReturnCode_rblock(uint32_t rc);
-uint32_t GetReturnCode_rblock( void );
 char * GetModulesString(uint32_t dwError);
 
 Bool32 OutputFragments( CPAGE_page hPage );

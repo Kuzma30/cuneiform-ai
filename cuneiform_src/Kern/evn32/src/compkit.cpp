@@ -74,11 +74,6 @@ static void boxes_to_line();
 Bool16 init_event_trees(void);
 void event_close(void);
 
-Bool16 component_account()
-{
- if (boxes_account())  { boxes_to_line(); wcomp.type = 0; return TRUE; }
- return FALSE;
-}
 
 Bool16 boxes_account()
 {
@@ -192,38 +187,7 @@ uchar* make_raster()
 }
 
 
-uchar* make_extended_raster(c_comp *cp)
-{
- lnhead * lp;
- large_interval *ip;
- uchar *p, *pp;
- int16_t x, l, sh;
- uint16_t wd,w;
 
- memset (work_raster,0,cp->rw * cp->h); wd = cp->rw;
- lp = (lnhead *)((uchar*)cp + cp->lines + sizeof(uint32_t));
- while (lp->lth)
-  {
-   pp = work_raster + lp->row * wd; ip = (large_interval *) (lp+1);
-   while (x = ip->e, (l = (ip++)->l) != 0)
-    {
-     p = pp + (x>>3); sh = x & 7;
-     while (l > 8) { w = 0xff00 >> sh; *p |= w & 0xff; *(--p) |= w>>8; l-=8; }
-     w = make_fill[l]; w = w << (8-sh); *p |= w & 0xff; if (w >> 8) *(p-1) |= w >> 8; /* no read before the buffer when nothing spills */
-     pp += wd;
-    }
-   lp = (lnhead *)((uchar*)ip - sizeof(uint16_t));
-  }
- return work_raster;
-}
-
-lnhead *c_boxln(MN *mn)
-{
- main_number_ptr = mn;
- boxes_account();
- boxes_to_line();
- return (lnhead *)lpool;
-}
 
 int16_t MN_to_line(MN * mn)
 {
@@ -235,10 +199,6 @@ int16_t MN_to_line(MN * mn)
 }
 
 //void save_component(c_comp *,version *,version *,uchar*,uint16_t);
-void save_wcomp()
-{
-// save_component(&wcomp,start_rec,rec_ptr,lpool,lpool_lth);
-}
 
 uint16_t length_table[] = {0x100, 0x300, 0x700,0xf00,0x1f00,0x3f00,0x7f00,0xff00};
 
@@ -262,25 +222,4 @@ uchar byte_seg_size[256] = {
 0x44,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x55,0x00,0x00,0x00,0x66,0x00,0x77,0x88         // f
 };
 
-uint16_t sort_events_vers()
-{
- version * v, *a;
- uint16_t n;
- uchar let, prob;
-
- if (records_change == 0) goto ret;
- for (n=1, v = start_rec + 1; n < wcomp.nvers; n++, v++)
-  {
-   a = v;
-   while ((a != start_rec) && (a->prob > (a-1)->prob))
-    {
-     let = a->let; prob = a->prob; a->let = (a-1)->let;
-     a->prob = (a-1)->prob; a--; a->let = let; a->prob = prob;
-    }
-  }
- while (v-- != start_rec) if (v->prob) break;
- rec_ptr = v+1; wcomp.nvers = rec_ptr-start_rec;
-ret:
- return rec_ptr - start_rec;
-}
 

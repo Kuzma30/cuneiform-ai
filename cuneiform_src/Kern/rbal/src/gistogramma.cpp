@@ -154,38 +154,6 @@ int16_t stat_index_GlobMax(int16_t *Y, int16_t k, int16_t inequality)
 	}
 }
 
-int16_t stat_alt_indexMax(int16_t *Y, int16_t k, int16_t diff, int16_t b3)
-{
-	if(Y == NULL) return -1;
-
-	if(k > 1)
-	{
-		int16_t max = Y[0], iMax = 0;
-
-		for(int16_t i=1; i<k; i++)
-		{
-			if(Y[i] > max)
-			{
-				max  = Y[i];
-				iMax = i;
-			}
-			else
-			{
-				if(Y[i] == max && b3 - i >= diff)
-				{
-					max  = Y[i];
-					iMax = i;
-				}
-			}
-		}
-
-		return iMax;
-	}
-	else
-	{
-		return 0;
-	}
-}
 
 int16_t stat_index_GlobMin(int16_t *Y, int16_t k)
 {

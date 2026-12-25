@@ -73,10 +73,6 @@ static time_t gl_szOldTime = {0};
 //static stdPrtFILE theFile("a+");
 static XStack<StdPrtEventData> xsEventTypeData;
 
-void CPrtTransactionBuffer::FreeBuffer()
-{
-   m_buffer.clear();
-}
 
 static CPrtTransactionBuffer* pTransactionBuffer = NULL;
 
@@ -666,86 +662,8 @@ void PrtUnload()
 
 
 
-int32_t ReadEventString(FILE* fl, char* str)
-{
-   XString xsString;
-   if(!fl)
-      RET_ZERO;
-   char ch;
-   for(int i = 0; (ch=getc(fl))!=EOF &&
-                  (ch!='#' && i!=0); i++)
-   {
-      if(ch=='\n')
-         ch=' ';
-      if(ch=='\r')
-         ch=0;
-      if(ch)
-         xsString.Push(ch, NULL);
-   };
-   str = new char[xsString.GetCurCnt()+1];
-   memset(str,0,(xsString.GetCurCnt()+1)*sizeof(char));
-   strcpy(str,xsString.GetPtr());
-   return xsString.GetCurCnt();
-}
 
-int32_t GetNextEvnFld(char *evn_str,char* str)
-{
-   char buf[256] = {0};
-   int i = 0;
-   while(*evn_str && *evn_str!='\t')
-   {
-      buf[i]=*evn_str;
-      str++;
-      i++;
-   };
-   strcpy(evn_str,buf);
-   // пропускаем '\t'
-   if(*evn_str=='\t')
-      evn_str++;
-   return i;
-}
 
-int32_t ParseEventString(char* evn_str,int32_t iEvnSize)
-{
-   char *str = evn_str;
-   int32_t iEvnSqNo = 0;
-   char buf[256] = {0};
-
-   // выделение номера собития в протоколе
-   GetNextEvnFld(str,buf);
-   iEvnSqNo = atoi(buf);
-   memset(buf,0,255);
-
-   // выделение номера типа события
-   int iEvnNo = 0;
-   GetNextEvnFld(str,buf);
-   char *p = strstr(buf,"Evn=");
-   if(!p)
-      RET_ZERO;
-   iEvnNo = atoi(p+4);
-   XString xString;
-   int k = 0;
-   xsParamsShift.Destroy();
-   while(*str)
-   {
-      if(*str!='\t')
-         xString.Push(*str, NULL);
-      else
-      {
-         int32_t shift = k+1;
-         xsParamsShift.Push(&shift);
-         char ch = 0;
-         xString.Push(ch, NULL);
-      }
-      str++;
-      k++;
-   }
-   iParamsStringLen = xString.GetCurCnt()+1;
-   pParamsString = new char[iParamsStringLen];
-   memset(pParamsString ,0 ,iParamsStringLen*sizeof(char));
-   memcpy(pParamsString ,xString.GetPtr() ,xString.GetCurCnt());
-   return iEvnNo;
-}
 
 STD_FUNC(int32_t) stdPrtStartParsePrt(char *file_name)
 {

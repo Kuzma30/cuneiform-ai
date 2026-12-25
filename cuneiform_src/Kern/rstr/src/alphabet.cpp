@@ -332,33 +332,6 @@ if( db_status && snap_activity('c') )
  return 1;
 }
 
-void add_digital_versions(void)
-{
-cell *curr;
-uchar c,p;
-
-curr = cell_f();
-while(   (curr=curr->next)->next )
-    {
-    if( !(curr->flg&(c_f_let|c_f_bad)) )  continue;
-    c = curr->vers[0].let;
-    p = curr->vers[0].prob;
-    if( c=='|' && curr->nvers==2 )
-      {
-      c = curr->vers[1].let;
-      p = curr->vers[1].prob;
-      }
-    if( (curr->nvers==1 || c==(uchar)'’' && curr->nvers==2)&& p>220 )
-        switch( c )
-          {
-          case (uchar)'’' : add_stick_vers (curr, '1', p);break;
-          case (uchar)'¡' : add_stick_vers (curr, '6', p);break;
-          default        : break;
-          }
-    }
-
-return;
-}
 
 
 void setup_digital_mode_pass2(str_info *str, int16_t first_pass)
@@ -602,13 +575,6 @@ uchar test_mask[]={0x80,0x40,0x20,0x10,0x08,0x04,0x02,0x01};
 return (alphabet_set[let/8] & test_mask[ let%8 ]);
 }
 
-void copy_alphabet(puchar alph)
-{
-memcpy(alphabet_set,alph,32);
-//enable_setup_alphabet = FALSE; //???
-
-return;
-}
 
 void set_all_alphabet(void)
 {
@@ -843,31 +809,7 @@ else
 return;
 }
 
-int16_t  dichotomy_array(int16_t value,int16_t *array,int16_t start,int16_t end)
-{
-int16_t mid;
 
-do{
-  mid = (start+end)/2;
-  if( value<array[mid] )
-    end   = mid;
-  else
-    start = mid;
-}while( end-start>1 );
-return start;
-}
-
-int16_t  GetColumn(int16_t *VertLines,int16_t VertNum )
-{
-int16_t start_col, end_col;
-int16_t col;
-start_col = cell_f()->next->col;
-end_col   = cell_l()->prev->col;
-if( start_col<VertLines[0] || start_col>=VertLines[VertNum-1] ) return -1;
-col = dichotomy_array(start_col,VertLines,0,VertNum);
-if( end_col>VertLines[col+1] ) return -1;
-return col;
-}
 
 void make_simples_diff(int16_t lang)
 {

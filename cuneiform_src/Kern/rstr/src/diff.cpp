@@ -1267,21 +1267,6 @@ static int16_t upper_right_line(cell *c)
  return 0;
  }
 
-uint32_t check_letter(cell *c, uchar let)
-{
-// Проверяет наличие версии. 18.06.2002 E.P.
-version *p = c->vers;
-
-while ( p < c->vers + c->nvers)
-	{
-	if( p->let == let )
-		return 1;
-
-	p++;
-	}
-
-return 0;
-}
 /////////////
 // Nick 18.06.2002
 #define MAX_UPR 32

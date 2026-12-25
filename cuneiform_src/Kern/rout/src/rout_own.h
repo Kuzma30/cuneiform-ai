@@ -426,11 +426,6 @@ EXTERN char gAT_vowels[PUMA_LANG_TOTAL][kMaxSizeAlphabet+1] VAL({0});
 // Rout_DLL.cpp
 
 Handle MyAlloc(uint32_t dwSize, uint32_t dwFlag);
-Handle MyReAlloc(Handle hMem,
-				uint32_t dwSize,
-				uint32_t dwFlag);
-Handle MyLock(Handle hMem);
-Bool32 MyUnlock(Handle hMem);
 Bool32 MyFree(Handle hMem);
 
 void MyDebugPrint(const char *format,...);

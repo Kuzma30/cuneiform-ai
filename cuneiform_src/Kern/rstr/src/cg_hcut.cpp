@@ -141,87 +141,6 @@ static Bool dirt_frag(cell **B,cell **E)
 }
 */
 
-int32_t testDirt(CSTR_rast *beg, CSTR_rast *end)
-{
-  CSTR_rast rst=*beg,first=rst,last=CSTR_GetNext(*end);
-  CSTR_rast capb=0,cape=0;
-  int16_t dirtup=0,dirtdown=0,ncap=0;
-
-  get_b_lines(NULL,&bl);
-  fb1=bl.n1>0 && bl.n1<255;
-  fb2=bl.n2>0 && bl.n2<255;
-  fb3=bl.n3>0 && bl.n3<255;
-  fb4=bl.n4>0 && bl.n4<255;
-
-  *beg=*end=0;
-
-  for ( ; rst != last; rst=CSTR_GetNext(rst))
-  {
-    CSTR_rast_attr attr;
-    UniVersions     uni;
-    CSTR_GetAttr(rst,&attr);
-
-    if (fb1 && attr.row+bl_lim < bl.b1)      { dirtup++;   goto mark; }
-    if (fb4 && attr.row+attr.h-bl_lim > bl.b4) { dirtdown++; goto mark; }
-
-    CSTR_GetCollectionUni(rst,&uni);
-
-    if (uni.Alt[0].Prob<trs2)
-    {
-      uchar let=uni.Alt[0].Code[0],letpos = let_linpos[let];
-      int16_t bot=attr.row+attr.h;
-      Bool d2=attr.row<bl.b2-bl_lim,d3=bot>bl.b3+bl_lim;
-
-      if (uni.lnAltCnt==0)
-      {
-        if (d2)  { dirtup++;   goto mark; }
-        if (d3)  { dirtdown++; goto mark; }
-      }
-      if (rst != first && capital(let))
-      {
-        ncap++;
-        if (!capb)  capb=rst;
-        cape=rst;
-      }
-      switch(letpos & 0x0F)
-      {
-      case 1: case 4:
-        if (fb3 && d3)  { dirtdown++; goto mark; };
-        break;
-      case 2: case 5: case 6: case 7:
-        if (fb4 && bot>bl.b4-bl_lim)  { dirtdown++; goto mark; };
-        break;
-      }
-      if (!strchr("3568‚…‡šœ",let))
-      {
-        letpos >>= 4;
-        switch(letpos)
-        {
-        case 1:
-          if (fb1 && abs(attr.row-bl.b1)>bl_lim)  { dirtup++;   goto mark; }
-          break;
-        case 2: case 10:
-          if (fb2 && d2)  { dirtup++;   goto mark; }
-          break;
-        case 3:  case 4:  case 5:
-          if (fb1 && attr.row<bl.b1+bl_lim)  { dirtup++;   goto mark; }
-          break;
-        }
-      }
-    }
-    continue;
-
-mark:
-    if (!(*beg))  *beg=rst;
-    *end=rst;
-  }
-
-  if (dirtup==0 && ncap>1)  dirtup += ncap;
-  if (!(*beg))   { *beg=capb;  *end=cape; }
-  if (dirtup > 2*dirtdown)  return  1;
-  if (dirtdown > 2*dirtup)  return -1;
-  return 0;
-}
 
 static int16_t dirt_frag(cell **B, cell **E, cell *first, cell *last, Bool stop_first)
 {
@@ -576,14 +495,6 @@ static void replace_frag(cell *B, cell *E, RecogStat *rs, cell *sv_frag)
     del_hided(sv_frag);
 }
 
-static cell *hide(cell *c, cell **clink)
-{
-    cell *cp=c->prev;
-    c->complist=(c_comp *)(*clink);
-    del_retain_cell(c);
-    *clink=c;
-    return cp;
-}
 
 static void restore(cell *clink, cell *wherever)
 {

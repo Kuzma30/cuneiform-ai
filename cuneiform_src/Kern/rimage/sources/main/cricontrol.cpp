@@ -416,16 +416,6 @@ Bool32 CRIControl::Inverse(char*  cDIBIn, char*  cDIBOut, uint32_t UseMargins)
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 // взять без копировыания
-Bool32 CRIControl::GetDIB(char*  cDIB, Handle* phDIB)
-{
-	// берем с копированием, что б маска была!
-	if ( CIMAGE_ReadDIB((puchar)cDIB, phDIB, TRUE) )
-		return TRUE;
-
-	SetReturnCode_rimage(IDS_RIMAGE_NO_IMAGE_FOUND);
-	return FALSE;
-
-}
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 // положить без копировыания
 Bool32 CRIControl::SetDIB(char*  cDIB, Handle hDIB)
@@ -745,10 +735,6 @@ Bool32 CRIControl::SetProgressCallBacks(PRIMAGECBPRogressStart pcbStart, PRIMAGE
 	return mcProgress.SetExternals((CRPStart)pcbStart, (CRPFinish)pcbFinish, (CRPStep)pcbStep);
 }
 
-Bool32 CRIControl::StartProgress()
-{
-	return mcProgress.Start();
-}
 
 Bool32 CRIControl::RotatePoint(char* cDIB, int32_t iX, int32_t iY, int32_t * prX, int32_t * prY)
 {

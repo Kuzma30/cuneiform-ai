@@ -65,5 +65,4 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*----------------------------------------------------------------------------*/
 #include "cttypes.h"
 /*----------------------------------------------------------------------------*/
-Bool GetComplexData_rv (int Type, int Aim, void *vB, void **vvData);
 /*----------------------------------------------------------------------------*/

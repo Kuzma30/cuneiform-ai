@@ -458,10 +458,6 @@ void BlockRemove (BLOCK *p)
 }
 // new page
 // Pit 02-11-94
-void BlockEnglish(BLOCK *p)
-{
-  p -> language = PUMA_LANG_ENGLISH;
-}
 // new page
 void BlockConvertToDust (BLOCK *p)
 {

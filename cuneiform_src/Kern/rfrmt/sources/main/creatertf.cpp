@@ -284,11 +284,6 @@ char lpEdTestFileName[MAX_PATH];
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 //                                 CRtfPageDelFragments                                           //
-////////////////////////////////////////////////////////////////////////////////////////////////////
-void CRtfPage::CRtfPageDelFragments(void)
-{
-	m_arFragments.clear();	// deletes the fragments
-}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 //                                 GetNextFragment                                                //
@@ -3000,71 +2995,6 @@ Bool CRtfVerticalColumn::Write(Bool OutPutType, RtfSectorInfo* SectorInfo)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 //                                 SetSpaceRect                                                   //
-////////////////////////////////////////////////////////////////////////////////////////////////////
-void CRtfVerticalColumn::SetSpaceRect(CRtfFragment* CurrentFragment, RtfSectorInfo* SectorInfo)
-{
-	CRtfFragment*    pRtfFragment;
-	RECT            LeftFreePlace,RightFreePlace,TopFreePlace,BottomFreePlace,CurrentFragmentRect,RectInter;
-	int              i,CountFragments;
-	int32_t            LeftFree,RightFree,TopFree,BottomFree;
-
-
-	LeftFree  = CurrentFragment->m_rect.left;
-	RightFree = SectorInfo->PaperW - CurrentFragment->m_rect.right;
-	TopFree   = CurrentFragment->m_rect.top;
-	BottomFree = SectorInfo->PaperH - CurrentFragment->m_rect.bottom;
-
-	LeftFreePlace.left     = 0;
-	LeftFreePlace.right    = MAX(0,CurrentFragment->m_rect.left-1);
-	LeftFreePlace.top      = CurrentFragment->m_rect.top;
-	LeftFreePlace.bottom   = CurrentFragment->m_rect.bottom;
-
-	RightFreePlace.left    = CurrentFragment->m_rect.right+1;
-	RightFreePlace.right   = SectorInfo->PaperW;
-	RightFreePlace.top     = CurrentFragment->m_rect.top;
-	RightFreePlace.bottom  = CurrentFragment->m_rect.bottom;
-
-	TopFreePlace.left      = CurrentFragment->m_rect.left;
-	TopFreePlace.right     = CurrentFragment->m_rect.right;
-	TopFreePlace.top       = 0;
-	TopFreePlace.bottom    = MAX(0,CurrentFragment->m_rect.top-1);
-
-	BottomFreePlace.left   = CurrentFragment->m_rect.left;
-	BottomFreePlace.right  = CurrentFragment->m_rect.right;
-	BottomFreePlace.top    = CurrentFragment->m_rect.bottom+1;
-	BottomFreePlace.bottom = SectorInfo->PaperH;
-
-	CountFragments = m_PagePtr->m_arFragments.size();
- 	for( i=0; i<CountFragments; i++ )
-	{
-		pRtfFragment = m_PagePtr->m_arFragments[i];
-		if( pRtfFragment->m_wType == FT_PICTURE || pRtfFragment->m_wType == FT_TABLE )
-			continue;
-
-		CurrentFragmentRect.left   = pRtfFragment->m_rect.left;
-		CurrentFragmentRect.right  = pRtfFragment->m_rect.right;
-		CurrentFragmentRect.top    = pRtfFragment->m_rect.top;
-		CurrentFragmentRect.bottom = pRtfFragment->m_rect.bottom;
-
-		if(IntersectRect(&RectInter,&CurrentFragmentRect, &LeftFreePlace))
-			LeftFree   = MIN(LeftFree, LeftFreePlace.right - CurrentFragmentRect.right);
-
-		if(IntersectRect(&RectInter,&CurrentFragmentRect, &RightFreePlace))
-			RightFree  = MIN(RightFree, CurrentFragmentRect.left - RightFreePlace.left);
-
-		if(IntersectRect(&RectInter,&CurrentFragmentRect, &TopFreePlace))
-			TopFree    = MIN(TopFree, TopFreePlace.bottom - CurrentFragmentRect.bottom);
-
-		if(IntersectRect(&RectInter,&CurrentFragmentRect, &BottomFreePlace))
-			BottomFree = MIN(BottomFree, CurrentFragmentRect.top - BottomFreePlace.top);
-	}
-
-  SectorInfo->m_rectFree.left   = CurrentFragment->m_rectFree.left   = (int32_t)(MAX(0,LeftFree)   * TwipsToEMU_Koef);
-  SectorInfo->m_rectFree.right  = CurrentFragment->m_rectFree.right  = (int32_t)(MAX(0,RightFree)  * TwipsToEMU_Koef);
-  SectorInfo->m_rectFree.top    = CurrentFragment->m_rectFree.top    = (int32_t)(MAX(0,TopFree)    * TwipsToEMU_Koef);
-  SectorInfo->m_rectFree.bottom = CurrentFragment->m_rectFree.bottom = (int32_t)(MAX(0,BottomFree) * TwipsToEMU_Koef);
-
-}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 //                                 CRTFFRAGMENT                                                   //
@@ -3754,20 +3684,6 @@ CRtfString::~CRtfString()
 	// the children are deleted by their OwnedPtrVector members
 }
 
-int16_t CRtfString::GetStringSizeInTwips()
-{
- CRtfWord*       pRtfWord;
- CRtfChar        *pLastChar,*pFirstChar;
-	uint16_t CountChars;
-
-	pRtfWord   = (CRtfWord*)m_arWords[0];
- pFirstChar = (CRtfChar*)pRtfWord->m_arChars[0];
- pRtfWord   = (CRtfWord*)m_arWords[m_wWordsCount-1];
-	CountChars = pRtfWord->m_wCharsCount;
- pLastChar  = (CRtfChar*)pRtfWord->m_arChars[CountChars-1];
-	int16_t LenghtStr  = (int16_t)(( pLastChar->m_Idealrect.right - pFirstChar->m_Idealrect.left)*Twips);
-	return LenghtStr;
-}
 
 uint16_t CRtfString::GetRealStringSize(void)
 {

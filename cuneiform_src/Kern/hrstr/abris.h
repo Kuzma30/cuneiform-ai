@@ -179,7 +179,6 @@ void make_wid();
 void make_left_max();
 void make_right_max();
 void make_top_max();
-void make_bot_max();
 uchar constancy_vally_lth(puchar func, uchar from, uchar to, uchar tresh);
 uchar monotonous_decrease(puchar func, uchar from, uchar to, puchar last_decr,
 		uchar tresh);

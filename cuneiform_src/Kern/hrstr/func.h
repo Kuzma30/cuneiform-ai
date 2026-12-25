@@ -150,7 +150,6 @@ void serbian_J2j(void);
 
 // module snap.c
 void reset_snap(void);
-Bool snap_fictive_skip(int16_t i);
 Bool snap_init(void);
 Bool snap_init_variables(void);
 Bool snap_finish(void);
@@ -169,7 +168,6 @@ Bool snap_stopcell(cell *, cell *);
 Bool snap_activity(uchar);
 Bool snap_is_marked(CSTR_line ln);
 Bool snap_show_raster(puchar, int16_t, int16_t);
-Bool Alik_snap_show_raster(puchar, puchar, puchar, int16_t, int16_t, pchar, pchar, pint16_t);
 void snap_newcut(void);
 void snap_show_cuts(cell *C, struct cut_elm *cut_points);
 void snap_newpoint(int16_t i);
@@ -195,7 +193,6 @@ void v_to_y(cell * c, uchar compose);
 void c_to_ctail(cell * c, uchar compose);
 
 // module accents.c
-void pass_accent(void);
 int16_t bottom_accent(cell *c);
 int16_t accent(cell *);
 int16_t type_acc(cell *, Bool);
@@ -233,7 +230,6 @@ int16_t discrid(cell *, int16_t);
 int16_t decidust(cell *);
 int16_t estcomp(char, cell *, SVERS *, int16_t, int16_t, int16_t, s_glue *, cut_pos*, cut_pos*,
 		char, char, char);
-void snBOX(cell *);
 void est_snap(char user, cell *C, const char *txt);
 void promote(uchar, cell *, uchar, int16_t);
 void collect_pat(cell *, s_glue *, cell *);
@@ -330,7 +326,6 @@ int16_t find_minimum(uchar fun[], int16_t n, uchar *_imin);
 // module S_TOOLS.C
 void new_vers(cell *c, uchar vers, uchar prob);
 void down_all_versions(cell *c, int16_t monus);
-void filtr_shave(uchar fun[], int16_t len);
 Bool set_prob(cell *c, char let, uchar prob);
 Bool check_let(cell *c, char let);
 void add_stick_vers(cell *c, char let, uchar prob);
@@ -433,7 +428,6 @@ void set_space_size(int16_t);
 void space_cell();
 void cont_space();
 void space_valid_words(void);
-void showgap(cell *);
 int16_t get_space_size(void);
 int16_t get_gap(void);
 
@@ -443,7 +437,6 @@ void context_proc_line();
 void complex_word();
 
 // module rcontext.c
-void correct_case(void);
 
 // module spec_sym.c
 Bool abris_curve(uchar fun[], int16_t n, int16_t w);
@@ -465,7 +458,6 @@ void ed_load();
 void ed_flip();
 void ed_out_finish();
 void set_initial_edout(puchar pool, uint32_t lth);
-void ed_save(void);
 void init_sheet_tag(void);
 
 // module lout_bcr.c
@@ -487,18 +479,15 @@ void save_ed(void);
 void preprocess();
 
 // module writepro.c
-void write_prot(cell *);
 
 // module tools.c
 Bool comp_versions(version *v, version *w, int16_t n, int16_t snvers);
 void set_bad_cell(cell *);
 void sort_vers(cell *);
-void sort_v_vect(int16_t, version *);
 void setup_string();
 void kit_init();
 puchar il1_pool_ptr();
 puchar t_raster();
-c_comp * comp_vers_to_kit(MN * mn, c_comp *c);
 c_comp * comp_from_file(uint32_t, int32_t);
 c_comp * compose_comp(int16_t, c_comp **);
 Bool compose_cell(int16_t, cell **, cell *);
@@ -511,7 +500,6 @@ cell *cell_f();
 cell *cell_l();
 ////////////////////////////////////////////////
 //AK add 3 funcs for check chain of cells:
-void AKTryChainRecover(cell **);
 void AKCheckChain();
 int16_t AKCellInChain(cell *);
 void AKClearVers(void);
@@ -526,12 +514,10 @@ cell *create_cell1(MN *, cell *, char, char);
 cell *create_cell_work(MN * mn, cell * ci, char bdiff, char dflag);
 int16_t short_recog_cell(cell *);
 int16_t recog_cell(cell *);
-int16_t recop_cell(cell *);
 int16_t reco2_cell(cell *);
 puchar save_raster(cell *);
 puchar give_kit_addr();
 void take_kit_addr(puchar a);
-void add_vers(cell *, version *);
 void del_version(cell *c, uchar let);
 void online_comp(c_comp *);
 Bool save_MN(MN *);
@@ -565,8 +551,6 @@ void load_vocs(void);
 
 // module msgerr
 void error_exit(int16_t group, int16_t element);
-void error_exit_asm(int16_t element);
-void clear_error_status(void);
 
 // module testsnap
 void snap_events(cell *);
@@ -581,11 +565,9 @@ void extrcomp(void);
 
 // module v0comprq.asm
 int16_t recog_letter();
-void recog_save_maden();
 
 // module proport.c
 void v2_pidx_crit(cell *);
-void pidx_crit();
 Bool pidx_skip(int16_t h, int16_t w, uchar t_let);
 uint16_t el_pidx_crit(uint16_t t_let, int16_t pidx);
 
@@ -596,7 +578,6 @@ Bool proplet(uchar);
 // module compkit.c
 int16_t MN_to_line(MN *);
 puchar make_raster();
-puchar make_extended_raster(c_comp *);
 
 // module picture.c
 int16_t scaled(int16_t value, uchar scale);
@@ -629,7 +610,6 @@ void smart_ascii_save(puchar pool, int32_t lth);
 void ascii_save(puchar pool, int32_t lth);
 
 // module writepro
-void write_prot(cell *);
 
 // module scanjet
 int16_t give_scan_handle(void);
@@ -640,7 +620,6 @@ void write_text(uchar);
 
 // module celldump.c
 void setup_dump(void);
-void cell_to_dump(cell *);
 void dump_to_string(void);
 
 //module tm.c
@@ -663,19 +642,13 @@ int16_t erect_get_local(void);
 int16_t erect_get_represent(void);
 int16_t erect_get_words(void);
 uchar erection_incline_words(int16_t pass);
-uchar erection_one_incline_word(cell *c, cell *e);
 void erection_delete(void);
 void erection_restore(void);
 void erection_delete_seq(cell *b, cell *e);
 void erection_restore_seq(cell *b, cell *e);
 int16_t erection_compose_inc(int16_t n, cell **clist);
-int16_t erect_original_dens(cell *c);
-int16_t erect_original_width(cell *c);
 cell* erect_cell_value(cell *c, int16_t inc, int16_t shave, Bool cutting);
 cell* erect_cell_table(cell *c, int16_t tab_angle[], int16_t shave, Bool cutting);
-Bool erect_make_tab(cell *c, int16_t tab_angle[]);
-void erect_shift_intervals(void *addr, int16_t h, int16_t tab_angle[]);
-int16_t erect_raster_value(uchar *raster, int16_t dx, int16_t dy, int16_t inc);
 
 // module shevron.c
 void shevron(cell*);
@@ -701,7 +674,6 @@ void rstr_close_cont(void);
 Bool32 rstr_open_cont(void);
 // rcm.c
 Bool32 Reload_lang_vocs(uchar language);
-Bool32 set_user_alphabet(uchar * usa_ascii);
 void ErrorExit(int Code);
 jmp_buf *Control_Point();
 #endif

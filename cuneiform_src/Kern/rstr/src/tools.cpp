@@ -89,7 +89,6 @@ extern uchar lpool[];
 static puchar save_kit(puchar c, int16_t l);
 static void rest_kit(puchar s, puchar k);
 static int16_t second_recog(cell *c);
-static int16_t vers_to_cell(cell *c);
 static puchar comp_to_kit(MN * mn);
 static void comp_from_kit(cell *c);
 
@@ -246,26 +245,6 @@ int16_t AKCellInChain(cell * Cell)
 }
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-void AKTryChainRecover( cell ** c )
-{
-	AKCheckChain();
-	// если правка цепочки не принесла результата,
-	// проверяем, находится ли c в цепочке
-	if ( (*c)->next == NULL )
-	{
-		// если нет, попробуем вернуться к предыдущей, иначе к началу
-		if ( !AKCellInChain(*c) )
-		{
-			if ( AKCellInChain((*c)->prev) )
-				*c = (*c)->prev;
-			else
-				*c = cell_f()->next;
-		}
-	}
-
-}
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//
 void AKClearVers()
 {
 	cell * Count;
@@ -312,22 +291,6 @@ void set_bad_cell(cell *c)
  if (c->flg & (c_f_let+c_f_bad)) c->flg=c_f_bad;
  }
 
-void sort_v_vect(int16_t n, version *v0)
- {
- version *v,*vs,*vm;
- uchar l;
-
- for (vs=v0+1,vm=v0+n; vs<vm; vs++)
-  for (v=vs; v>v0 && (v-1)->prob<v->prob; v--)
-   {
-   l=(v-1)->prob;
-   (v-1)->prob=v->prob;
-   v->prob=l;
-   l=(v-1)->let;
-   (v-1)->let=v->let;
-   v->let=l;
-   }
- }
 
 void sort_vers(cell *c)
  {
@@ -498,44 +461,6 @@ static puchar comp_to_kit(MN * mn)
 
 
 
-c_comp * comp_vers_to_kit(MN * mn, c_comp *c)
-{
- puchar sv=kit_curr=kit_align(kit_curr);
- int16_t lth;
- MN_to_line(mn);
- if (c->size == 1)
-  {
-   lth=sizeof(c_comp) + lpool_lth;
-   if (ED_file_end - kit_curr < lth)
-	   ErrorExit (RSTR_ERR_NOPLACE);
-   wcomp.type=ch_punct; wcomp.records=0; wcomp.lines=sizeof(c_comp);
-   memcpy(kit_curr,&wcomp,sizeof(c_comp));
-   ((c_comp*)kit_curr)->size=(lth+sizeof(lpool_lth)+15)/16; // Vald 02-15-96 07:12pm
-   *(int16_t *)(kit_curr+sizeof(c_comp)) = lpool_lth;
-   kit_curr+=sizeof(c_comp)+sizeof(int16_t);
-   memcpy(kit_curr,lpool,lpool_lth);
-   kit_curr+=lpool_lth;
-   return (c_comp *)sv;
-  }
- lth = sizeof(c_comp) + lpool_lth + (c->nvers+1)*sizeof(version);
- if (ED_file_end - kit_curr < lth)
-	 ErrorExit (RSTR_ERR_NOPLACE);
- memcpy(kit_curr,c,sizeof(wcomp)+(c->nvers+1)*sizeof(version));
- {
-  c_comp * cc = (c_comp *)kit_curr;
-  cc->upper=wcomp.upper; cc->left=wcomp.left; cc->h=wcomp.h; cc->w=wcomp.w;
-  cc->rw=wcomp.rw;
-  cc->size=(lth+sizeof(lpool_lth)+15)/16; // Vald 11-24-95 05:09pm
-  cc->records=sizeof(c_comp);
-  cc->lines=lth-lpool_lth;
-  cc->nl=wcomp.nl; cc->begs=wcomp.begs; cc->ends=wcomp.ends;
- }
- kit_curr+=sizeof(wcomp)+(c->nvers+1)*sizeof(version);
- *(int16_t *)kit_curr = lpool_lth;
- memcpy(kit_curr+sizeof(lpool_lth),lpool,lpool_lth);
- kit_curr+=sizeof(lpool_lth)+lpool_lth;
- return (c_comp *)sv;
-}
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 //
@@ -1016,22 +941,6 @@ cell * create_cell_work(MN * mn, cell * ci, char bdiff, char dflag)
 
 /*=============== Cell rocognition ===========================*/
 
-static int16_t vers_to_cell(cell *c)
-{
- int16_t i;
- c->recsource = 0;
- if ((i=rec_ptr-start_rec) !=0)
-  {
-   memcpy(c->vers,start_rec,i*sizeof(version)); c->nvers=i;
-   c->vers[i].let=0;
-   c->flg = c_f_let;
-   c->recsource |= c_rs_ev;
-   c->history   |= c_rs_ev;
-   return i;
-
-  }
- set_bad_cell(c); return 0;
-}
 
 static int16_t second_recog(cell *c)
 {
@@ -1135,15 +1044,6 @@ int16_t reco2_cell(cell *c)
  return c->nvers;
 }
 
-int16_t recop_cell(cell *c)
-{
- c->reasno=0; criteria(c);  if (db_pidx_crit) v2_pidx_crit(c);
- if ( c->nvers == 0 )  {
-    c->recsource = 0;
-    c->history   = 0;
-    }
- return c->nvers;
-}
 
 /*================ Make raster function =======================*/
 puchar save_raster(cell *c)
@@ -1158,26 +1058,6 @@ puchar save_raster_align8(cell *c)
  return make_raster();
 }
 
-void add_vers(cell *bc, version *wv)
-{
- int16_t nv;
- nv=bc->nvers;
- if (nv == VERS_IN_CELL-1)
-  {
-   nv--;
-   if (bc->vers[nv].prob >= wv->prob) return;
-   bc->vers[nv].let=wv->let;
-   bc->vers[nv].prob=wv->prob;
-   sort_vers(bc);
-  }
- else
-  {
-   bc->vers[bc->nvers].let=wv->let;
-   bc->vers[bc->nvers].prob=wv->prob;
-   bc->nvers++;
-   sort_vers(bc);
-  }
-}
 
 Bool    comp_versions(version *v, version *w, int16_t n,int16_t    snvers)
 {
@@ -1217,24 +1097,3 @@ return;
 }
 
 #define s_ans(a) { rec_ptr->let = a; rec_ptr->prob = 254; rec_ptr++; }
-int16_t stick_w_4()
-{
- int16_t answ;
- answ = typ_thin_stick((lnhead *)lpool,wcomp.h,wcomp.w);
- rec_ptr = start_rec;
- if (answ == 0) goto ret;
- s_ans('!');
- if ((answ & 0xC0) == 0x80)   s_ans('1');
- if (language == PUMA_LANG_RUSSIAN ){ s_ans('|'); goto ret; }
- if ((answ & 0x03) == 0x02)   s_ans('f');
- if ((answ & 0x0C) == 0x08)   s_ans('r');
- if ((answ & 0x30) == 0x20)   s_ans('t');
-
- if (language == PUMA_LANG_POLISH )
-	if ((answ & 0x300)== 0x300)  s_ans(POLISH_l);
-
- if (rec_ptr - start_rec < 7) 	s_ans('j');
- s_ans('l'); s_ans('i'); s_ans('I');
-ret:
- return (wcomp.nvers = rec_ptr - start_rec);
-}

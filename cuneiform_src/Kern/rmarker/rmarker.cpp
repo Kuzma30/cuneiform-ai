@@ -307,45 +307,5 @@ Bool32 SearchPictures ( PRMPreProcessImage Image, BIG_IMAGE big_Image )
 	return rc;
 }
 
-int GetCountNumbers(int num)
-{
-	int count=0;
-	if(num==0)
-		return 1;
-	for(num;num>0;num=num/10)
-		count++;
-	return count;
-}
 
-void MySetNegative (void *vB, CPAGE_page hCPage)
-{
-	int i, Ind, nRc;
-	Bool WasNegTabl;
-	Rect16 *pRc;
-	POLY_ block = {0};
-	UN_BUFF *pB;
-	pB = (UN_BUFF *)vB;
-	Ind = FindSuchAimedData (vB, UN_DT_Rect16, UN_DA_NegTablCap);
-	WasNegTabl = (Ind >= 0);
-	if (WasNegTabl)
-	{
-		nRc = pB->nPartUnits[Ind];
-		pRc = (Rect16*)pB->vPart[Ind];
-		for (i=0; i<nRc; i++)
-		{
-			block.com.type = TYPE_PICTURE; //Текст, Картинка, Таблица;
-			block.com.count = 4;
-			block.com.Flags |= POS_NEGTABCAP;
-			block.com.Vertex[0].x = pRc[i].left;
-			block.com.Vertex[0].y = pRc[i].top;
-			block.com.Vertex[1].x = pRc[i].right;
-			block.com.Vertex[1].y = pRc[i].top;
-			block.com.Vertex[2].x = pRc[i].right;
-			block.com.Vertex[2].y = pRc[i].bottom;
-			block.com.Vertex[3].x = pRc[i].left;
-			block.com.Vertex[3].y = pRc[i].bottom;
-			CPAGE_CreateBlock(hCPage, TYPE_IMAGE,0,0,&block,sizeof(POLY_));
-		}
-	}
-}
 

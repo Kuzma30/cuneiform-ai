@@ -88,44 +88,6 @@ void	myFree(void * mem)
 //#endif
 }
 
-Handle  myOpenSave(char * lpName)
-{
-	Handle rc = NULL;
-//#ifdef _DEBUG
-	rc = (Handle)fopen(lpName,"wb");
-//#endif
-	return rc;
-}
-Handle  myOpenRestore(char * lpName)
-{
-	Handle rc = NULL;
-//#ifdef _DEBUG
-	rc = (Handle)fopen(lpName,"rb");
-//#endif
-	return rc;
-}
-unsigned int  myWrite(Handle h,void * lpdata,unsigned int size)
-{
-	uint32_t rc = 0;
-//#ifdef _DEBUG
-	rc = fwrite(lpdata,1,size,(FILE*)h);
-//#endif
-	return rc;
-}
-unsigned int  myRead(Handle h,void * lpdata,unsigned int size)
-{
-	uint32_t rc = 0;
-//#ifdef _DEBUG
-	rc = fread(lpdata,1,size,(FILE *)h);
-//#endif
-	return rc;
-}
-void    myClose(Handle h)
-{
-//#ifdef _DEBUG
-	fclose((FILE*)h);
-//#endif
-}
 
 
 static uchar* Buffer;

@@ -386,57 +386,6 @@ void unload_user_dicts(void) {
 #define VOCMEMSIZE 0x10000L     /* 64K */
 // old version : read list of vocs from disk file USER.LST
 
-void load_user_dicts_kzl(char * list_name, char * point)
-/*-----------------17-02-93 03:30pm-----------------
- Function loads user's dictionaries into memory by
- list of vocs.
- --------------------------------------------------*/
-{
-	char w[MAXPATH], nm[MAXPATH];
-	FILE * lst;
-	int16_t type;
-	int16_t errorNo = 0;
-
-	unload_user_dicts();
-
-	lst = fopen(list_name, "rt");
-	if (lst == NULL) {
-		return;
-	}
-
-	while (fgets(w, MAXPATH, lst) != NULL) {
-
-		if (real_voc_no == MAX_VOC_NUMBER) {
-			errorNo = VOC_TOOLARGELIST;
-			break;
-		}
-
-		if (!parce_voc_list_record(w, nm, &type)) {
-			continue;
-		}
-
-		if ((point = (char*)(my_alloc(VOCMEMSIZE))) == NULL) {
-			errorNo = VOC_NOTLOADED;
-			break;
-		}
-
-		if (LoadUserDict(nm, point, VOCMEMSIZE, &(voc_array[real_voc_no].voc))
-				== 0L) {
-			my_free(point/*, 0*/);
-			errorNo = VOC_NOTLOADED;
-			break;
-		}
-
-		real_voc_no++;
-	}
-
-	fclose(lst);
-	if (errorNo != 0) {
-		ErrorExit( /*ERR_voc,*/errorNo);
-	}
-
-	return;
-}
 //////////////////////////////////////////////////////////////////////////////
 // list_of_name if concat many vocs name, cutting '\0', last limit is "\0\0"
 /*-----------------17-02-93 03:30pm-----------------

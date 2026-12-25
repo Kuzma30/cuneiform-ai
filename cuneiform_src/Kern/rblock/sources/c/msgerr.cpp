@@ -282,20 +282,7 @@ void error_exit (int16_t group, int16_t element)
 
 }
 
-void error_exit_str(int16_t group, int16_t element,pchar s)
-{
- extern void FreeAllData(void);
 
-    FreeAllData();
-    strcpy(add_mess,s);
-    msg_err (group,element); /* show message */
-    longjmp (fatal_error_exit, element);
-}
-
-void error_exit_asm (int16_t element)
-{
-    error_exit (ERR_comp,element);
-}
 
 //	External manipulation with error status
 const char *get_message (uint16_t code)
@@ -317,22 +304,6 @@ const char *get_message (uint16_t code)
     return c;
 }
 
-uint16_t get_error_status()
-{
-    return status_code;
-}
 
-void clear_error_status()
-{
-    status_code = 0; add_mess[0]='\0';
-}
 
-Bool bool_status()
-{
-    return ((status_code) ? FALSE : TRUE);
-}
 
-void set_error_status (uint16_t group, uint16_t element)
-{
-    msg_err (group, element);
-}

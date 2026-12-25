@@ -391,29 +391,6 @@ Weight match_string(CSTR_line ln, uchar *str, MatchWordPar *param)
   return match(str);
 }
 
-Weight match_cell_word(cell *wb, cell *we, uchar *word, MatchWordPar *param)
-{
-  Weight m1={-1,-1};
-  set_param(param);
-  com_inc=compose_inc(wb,we);
-  get_b_lines(NULL,&my_bases);
-  wmin=my_bases.ps/5;
-
-  make_alphabet(word);
-
-  if (!make_str_raster(wb,we,&str_raster))
-    return m1;
-
-  if (!glue_overlap(wb->prev,we))
-    return m1;
-
-  if (!calc_cut_points(wb,we,(int16_t)str_raster.left,(int16_t)(str_raster.top+str_raster.h-1)))
-    return m1;
-
-  if (debug_on)  mw_show_rast();
-
-  return match(word);
-}
 /*
 static uchar *make_alphabet(uchar *word)
 {

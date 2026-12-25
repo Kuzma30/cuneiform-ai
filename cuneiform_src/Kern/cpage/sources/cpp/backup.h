@@ -90,7 +90,6 @@ public:
 #endif
 
  void   SetReturnCode_cpage(uint16_t rc);
- uint16_t GetReturnCode_cpage();
 
 void DefConvertInit();
 uint32_t DefConvertBlock( uint32_t dwContext,

@@ -202,38 +202,6 @@ void AddDWORDField(int i,uint32_t *fifi)
 	j=(i-1)>>5;     // 32
     fifi[j]|=((uint32_t)1)<<(i-j*32-1);
 }
-/////////////////////////
-//
-static int GetMaxFrom0(int numSymbol,Nraster_header *rh,
-				  int clusDig,int16_t *nClus,
-				  int bSize,int numClus,InfoCluster *infoC,
-				  uchar *metkaGood,uchar *metkaValid)
-{
-	int i,best;
-
-	for(i=0,best=-1;i<numClus;i++)
-	{
-		if( i==clusDig ) continue;
-		if( infoC[i].let != 48 ) //'0'
-			continue;
-		if( metkaGood[i] < 220 ) continue;
-		if( infoC[i].mh < bSize) continue;
-		if( infoC[i].count <= 1) continue;
-		if( metkaValid[i] & LEO_VALID_DIGIT ) continue;  // digit field
-		if(best==-1 || infoC[i].count > infoC[best].count ||
-		   infoC[i].count == infoC[best].count && metkaGood[i] > metkaGood[best])
-		  best=i;
-	}
-
-	if( best < 0 ) return -1;
-
-	// rename cluster !
-	infoC[best].let=142; // russian ASCII 'O'
-	best++;
-    for(i=0;i<numSymbol;i++)
-		if(nClus[i]==best) rh[i].let=142;
-    return best-1;
-}
 //////////
 //
 //  попробовать на похожесть с иными
@@ -579,82 +547,6 @@ Bool32 BadCluster(InfoCluster *infoC)
 }
 ////////////////
 #define POROG_HEIGHT 4
-static int AnalyzeInfo(int numCluster,InfoCluster *infoC,
-					   uchar *metkaGood, uchar *metkaValid,
-					   int *tipSizeBig,int *tipSizeLit,
-					   int *porSize,int *standWidth)
-{
- int i,j;
- int bSize,bWidth;
- int bSizeLeft;
- int sizeBig,sizeLit;
- int porogSize;
- //
- // now test sizes - if only one font !
- //
- memset( bestSizes,0,sizeof(bestSizes));
- memset( bestWidth,0,sizeof(bestWidth));
-
- for(j=0;j<numCluster;j++)
- {
-	 if(infoC[j].let==UNRECOG_SYMBOL) continue;
-     if(infoC[j].invalid ) continue;
-
-	 if( ( metkaValid[j] & LEO_VALID_FINAL ) == 0)
-		{metkaGood[j]=0; continue;}
-
-
-	 if(  metkaValid[j] & LEO_VALID_LINGVO )
-		   {
-		      metkaGood[j]=MAX(metkaGood[j],POROG_GOOD_DVA);
-#ifndef _ACTIVE_LINGVO_
-	          infoC[j].count+=LINGVO_COUNT;  // make more
-#endif
-		   }
-
-
-     if(infoC[j].count <= 2  && metkaGood[j] < POROG_GOOD_DVA )
-		 {metkaGood[j]=0; continue;}
-
-	 if(infoC[j].count <= 1  && (metkaGood[j] < POROG_VERYGOOD ||
-		          !LetDigSymbol(infoC[j].let) ) )
-		{metkaGood[j]=0; continue;}
-     if( infoC[j].mh < MAX_HEIGHT) bestSizes[infoC[j].mh]++;
-	 if( infoC[j].mw < MAX_WIDTH) bestWidth[infoC[j].mw]++;
- }
-
- for(i=2,bWidth=1;i<MAX_WIDTH;i++)
-	 if(bestWidth[i] > bestWidth[bWidth]) bWidth=i;
-
- for(i=2,bSize=1;i<MAX_HEIGHT;i++)
-	 if(bestSizes[i] > bestSizes[bSize]) bSize=i;
-
- for(j=bSize-POROG_HEIGHT;j>1;j--) if( bestSizes[j] > bestSizes[j+1] ) break;
- for(bSizeLeft=j,j--;j>1;j--)
-	 if(bestSizes[j] > bestSizes[bSizeLeft]) bSizeLeft=j;
-
- for(j=bSize+POROG_HEIGHT;j<MAX_HEIGHT;j++) if( bestSizes[j] > bestSizes[j-1] ) break;
- for(;j<MAX_HEIGHT;j++)
-	 if(bestSizes[j] > bestSizes[bSizeLeft]) bSizeLeft=j;
-
- if( bestSizes[bSizeLeft] < 2 )
-	{ sizeBig=sizeLit=bSize;porogSize=POROG_HEIGHT;}
- else
-	{
-	 if(bSize < bSizeLeft) {sizeLit=bSize;sizeBig=bSizeLeft;}
-	 else {sizeBig=bSize;sizeLit=bSizeLeft;}
-	 porogSize=MAX(POROG_HEIGHT,(sizeBig-sizeLit+1)/2);
-	}
-
- *tipSizeBig=sizeBig ;
- *tipSizeLit=sizeLit ;
- *porSize   =porogSize;
-
- // можно верить ?
- if(bestWidth[bWidth] > 3) *standWidth=bWidth;
- else *standWidth=0;
- return 1;
-}
 ////////////////
 #ifdef _TEST_MULTI_FONT_
 static void AnalyzeMetki(int numCluster,InfoCluster *infoC,

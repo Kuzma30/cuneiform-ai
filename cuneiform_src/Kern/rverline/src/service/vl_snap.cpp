@@ -271,18 +271,4 @@ void MyErrorNoMem (const char *pStr)
 		AM_ConsolN ("Rlt-Error-Stop : Не хватило памяти под %s! Аварийное завершение.", pStr);
 }
 /*---------------------------------------------------------------------------*/
-void MyErrorNoComment (char *pStr)
-{
-	Handle myKeyErr;
-	uchar  err8;
-	uint16_t Code;
-	err8 = (uchar)ER_ROUGH_NORMAL;
-	Code = (uint16_t)(err8<<8);
-	err8 = (uchar)ER_DETAIL_NO_COMMENT;
-	Code |= (uint16_t)err8;
-	SetReturnCode_rverline (Code);
-	myKeyErr  = AM_GetKeyOfRule (RU_VL_C_ContErr);
-	if (!AM_Skip (myKeyErr))
-		AM_ConsolN ("Rlt-Error-Stop : %s Аварийное завершение.", pStr);
-}
 /*---------------------------------------------------------------------------*/

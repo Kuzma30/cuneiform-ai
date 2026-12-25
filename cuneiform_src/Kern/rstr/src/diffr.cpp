@@ -85,7 +85,6 @@ static int16_t DiskrHoriz(uchar *R,int16_t D_X,int16_t hei);
 #include "Tab_angl.H"
 #endif
 
-int16_t  LinesWithNumIntervals(uchar *rastr,int16_t D_X,int16_t dy,int16_t num);
 int16_t  NumVertInterval(uchar *RASTER,int16_t D_X, int16_t dy, int16_t i);
 int16_t  VertSum(uchar *rastr,int16_t D_X, int16_t dy, int16_t i);
 int16_t  SumBits(uchar *rastr,int16_t D_X);
@@ -99,8 +98,6 @@ int16_t  FOOT(uchar *raster,int16_t DX,uchar dx,uchar Ly,
 int16_t  FOOT3(uchar *raster,int16_t DX,uchar start,uchar dx,uchar Ly, int16_t SHIFT);
 int16_t  FOOT3_2(uchar *raster,int16_t DX,uchar dx,uchar Ly);
 int16_t  FOOT_A(uchar *raster,int16_t DX,uchar dx,uchar Ly);
-int16_t  Asymm_let(uchar *raster,int16_t DX,uchar dx,
-		  uchar Ly,uchar TW);
 
 int16_t  LeftDistance(uchar *RASTER,int16_t dx);
 int16_t  RightDistance(uchar *RASTER,int16_t dx);

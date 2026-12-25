@@ -270,18 +270,7 @@ Bool CFPage::CheckComingLine_For_TextFragments( CSTR_line* line )
  return 0;
 }
 
-CFragment* CFPage::GetFirstFrag()
-{
- m_nIndex = 0;
- return (CFragment*)m_arFrags[m_nIndex];
-}
 
-CFragment* CFPage::GetNextFrag()
-{
- if(++m_nIndex==Count.Frags)
-    return NULL;
- return (CFragment*)m_arFrags[m_nIndex];
-}
 
 /////////////////////////////////////////////////////////////////////////////
 //                    CFPage::ProcessingComingLine
@@ -343,15 +332,6 @@ void CFPage::AddString(CSTR_line* Comingline)
 
 /////////////////////////////////////////////////////////////////////////////
 //                    CFPage::Write
-Bool CFPage::Write()
-{
- for( CFragment* pFrag = GetFirstFrag(); pFrag!=NULL; pFrag=GetNextFrag() )
- {
-	 assert(pFrag);
-	 pFrag->Write();
- }
- return TRUE;
-}
 
 /////////////////////////////////////////////////////////////////////////////
 // CFragment class implementation
@@ -444,10 +424,6 @@ Bool CheckLineForFilling( CSTR_line* Comingline )
 }
 
 
-Bool CFragment::Write()
-{
- return TRUE;
-}
 
 /////////////////////////////////////////////////////////////////////////////
 // CFString class implementation

@@ -299,20 +299,6 @@ Bool32 CTCStorageList::DeleteItem(Handle Storage, uint32_t Flag)
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-CTCGlobalFile * CTCStorageList::GetItem(Handle Storage)
-{
-	CTCStorageHeader * pCurrent;
-	CTCGlobalFile * pFounded = NULL;
-
-	if ( pCurrent = GetItemHeader(Storage)  )
-	{
-		pFounded = pCurrent->GetStorageFile();
-	}
-
-	return pFounded;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
 CTCStorageHeader * CTCStorageList::GetItemHeader(Handle Storage)
 {
 	CTCStorageHeader * pCurrent;
@@ -325,24 +311,6 @@ CTCStorageHeader * CTCStorageList::GetItemHeader(Handle Storage)
 		}
 	}
 	return NULL;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-Handle CTCStorageList::FindStorage(char* lpStorageName)
-{
-	CTCGlobalFile * pStorage;
-	CTCStorageHeader * pCurrent;
-
-	for ( pCurrent = pFirst(); pCurrent != pLast(); pCurrent = pCurrent->GetNext())
-	{
-		 pStorage = pCurrent->GetStorage();
-
-		 if ( pStorage )
-			 if ( strcmp (pStorage->GetFileName(), lpStorageName ) == 0 )
-				return pCurrent->GetHandle();
-	}
-	return NULL;
-
 }
 //////////////////////////////////////////////////////////////////////////////////
 //end of file

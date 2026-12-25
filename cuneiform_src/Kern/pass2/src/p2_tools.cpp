@@ -423,36 +423,6 @@ int p2_rotateRecRaster(RecRaster *rec, int ninc) {
 
 	return 1;
 }
-///////////////
-void p2_TextWord(CSTR_rast c, CSTR_rast stop, char *intxt, Bool ansi) {
-	CSTR_rast_attr attr;
-	UniVersions vers;
-	char *txt = intxt;
-
-	for (*txt = '\0'; c && c != stop; c = CSTR_GetNextRaster(c, CSTR_f_all)) {
-		CSTR_GetAttr(c, &attr);
-		if (!(attr.flg
-				& (CSTR_f_let | CSTR_f_punct | CSTR_f_bad | CSTR_f_space)))
-			continue;
-		CSTR_GetCollectionUni(c, &vers);
-		if (!vers.lnAltCnt)
-			strcat(txt, "~");
-		else
-			strcat(txt, (const char*)(vers.Alt[0].Code));
-	}
-
-	for (txt = intxt; *txt; txt++)
-		*txt = stdAnsiToAscii(*txt);
-
-}
-//////////////////
-void p2_FillTxt(CSTR_line cc, char *intxt, Bool ansi) {
-	CSTR_rast first = CSTR_GetFirstRaster(cc);
-	CSTR_rast last = CSTR_GetLastRaster(cc);
-	if (!first)
-		return;
-	p2_TextWord(CSTR_GetNext(first), last, intxt, ansi);
-}
 //////////////////////////////
 int32_t p2_TextProb(CSTR_line cc, CSTR_rast first, CSTR_rast last, char *intxt,
 		int maxTxt) {

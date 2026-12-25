@@ -1040,76 +1040,14 @@ int16_t similar_rcb(STICK_CHARS *l,STICK_CHARS *r,STICK_SIGNUMS *s)
 return( dis_circle_brace(l,r,s,0)<MIN_ADD_DIS );
 }
 /*----------------------------------------------------------------------*/
-uchar similar_wide_frt1(STICK_CHARS *left_chars,STICK_CHARS *right_chars)
-{
-uchar ret=0;
-ret |= config_f(left_chars,right_chars);
-ret |= config_r(left_chars,right_chars)<<2;
-ret |= config_t(left_chars,right_chars)<<4;
-ret |= config_1(left_chars,right_chars)<<6;
-return(ret);
-}
 /*----------------------------------------------------------------------*/
 /* rough propability of letter 'f' */
-static uchar config_f( STICK_CHARS *l,STICK_CHARS *r)
-{
-uchar ret=3,lf=(l->mount[0]!=0)+(l->mount[1]!=0)+(l->mount[2]!=0),
-	rf=(r->mount[0]!=0)+(r->mount[1]!=0)+(r->mount[2]!=0),
-	br_l=(r->mount[0]&&r->mount[4]&&l->mount[2]);
-if( rf<2 && r->m_meandr==2 && r->mount[4]==0 && r->mount[3]==0 )
-	rf=2;
-if( lf==1 && rf==2 || rf>1 && l->mount[4] ||
-    lf<=1 && l->conc[0] && r->mount[0]  &&
-	     !(l->conc[4]&&r->mount[4]) &&
-	     !r->conc[2] && !br_l
-    )
-	ret=2;
-else if( lf>1 || lf==1 && rf==1  )
-	ret=1;
-return(ret);
-}
 /*----------------------------------------------------------------------*/
 /* rough propability of letter 'r' */
-static uchar config_r( STICK_CHARS *l,STICK_CHARS *r)
-{
-uchar ret=3,lf=(l->mount[0]!=0)+(l->mount[1]!=0)+(l->mount[2]!=0),
-	rf=(r->mount[0]!=0)+(r->mount[1]!=0);
-if( lf==0 && rf==1 )
-	ret=r->mount[0]?2:1;
-else if( lf==1 && l->mount[0] && r->mount[0]>l->mount[0] )
-	ret=1;
-return(ret);
-}
 /*----------------------------------------------------------------------*/
 /* rough propability of letter 't' */
-static uchar config_t( STICK_CHARS *l,STICK_CHARS *r)
-{
-uchar ret=3,lf=(l->mount[0]!=0)+(l->mount[1]!=0)+(l->mount[2]!=0),
-	rf=(r->mount[0]!=0)+(r->mount[1]!=0)+(r->mount[2]!=0);
-
-if( lf==1 && l->m_meandr==1 && rf==1 )
-	ret=2;
-else if( lf==1 && rf==2 || rf==1 && lf==0 )
-	ret=1;
-return(ret);
-}
 /*----------------------------------------------------------------------*/
 /* rough propability of letter '1' */
-static uchar config_1( STICK_CHARS *l,STICK_CHARS *r)
-{
-uchar ret=3;
-
-if( r->mount[0]==0 && r->mount[1]==0 && r->mount[2]==0 &&
-    r->mount[3]==0 && r->mount[4]==0 && l->mount[2]==0 &&
-    l->mount[3]==0 && l->mount[4]==0 )
-    {
-    if( l->mount[1]==0 && l->mount[0] )
-	ret = 2;
-    else if( l->mount[0]==0 && l->mount[1] )
-	ret = 1;
-    }
-return(ret);
-}
 /*----------------------------------------------------------------------*/
 int16_t dis_RusG (STICK_CHARS *l, STICK_CHARS *r,STICK_SIGNUMS *signums)
 {
@@ -1143,28 +1081,4 @@ return	(dis);
 }
 /////////
 // Nick 14.09.2000 - special for romanian II_roof_accent
-int16_t dis_I_forRoman (STICK_CHARS *l, STICK_CHARS *r, STICK_SIGNUMS *s)
-{
- int16_t dis=0;
-
-	if( !l->mount[0] || !r->mount[0] )
-		return 0;
-
-	if( l->up_hook )
-		dis += 20;
-	if( r->up_hook )
-		dis += 20;
-
-	if( !l->mount[4] ||
-		l->me_pos[0]-l->mb_pos[0] >= 2*(l->me_pos[4]-l->mb_pos[4])
-      )
-		dis+=40;
-
-	if( !r->mount[4] ||
-		r->me_pos[0]-r->mb_pos[0] >= 2*(r->me_pos[4]-r->mb_pos[4])
-      )
-		dis+=40;
-
-    return dis;
-}
 ////////////

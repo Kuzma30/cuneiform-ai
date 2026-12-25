@@ -374,47 +374,6 @@ Bool MySetZher (void **vvZher, int nZher, CPAGE_page hCPage)
 	return TRUE;
 }
 /*----------------------------------------------------------------------------*/
-Bool MyGetZher (void **vvZher, int *nZher, int MaxZher, CPAGE_page hCPage)
-{
-	uint32_t err32, nTeor, nReal;
-	CPAGE_block hBlockZher;
-	CPAGE_block hBlockPrev;
-	int i;
-	nTeor = sizeof (void *);
-	i=0;
-	while (1)
-	{
-		if (i==0)
-			hBlockZher = CPAGE_GetBlockFirst (hCPage, RVERLINE_ZHERTVY_LINIY);
-		else
-			hBlockZher = CPAGE_GetBlockNext (hCPage, hBlockPrev, RVERLINE_ZHERTVY_LINIY);
-		err32 = CPAGE_GetReturnCode ();
-		if (err32!=0)
-		{
-			if (i==0)
-				Error_CPage ("[GetBlockFirst]");
-			else
-				Error_CPage ("[GetBlockNext]");
-			return FALSE;
-		}
-		if (!hBlockZher)
-			break;
-		if (i>=MaxZher)
-			return FALSE;
-		nReal = CPAGE_GetBlockData (hCPage, hBlockZher, RVERLINE_ZHERTVY_LINIY, (void *)&(vvZher[i]), nTeor);
-		err32 = CPAGE_GetReturnCode ();
-//		if ((nReal!=nTeor)||(err32!=0))
-		if (!nReal||(err32!=0))
-		{
-			Error_CPage ("[GetBlockData]");
-			return FALSE;
-		}
-		hBlockPrev = hBlockZher;
-		i++;
-	}
-	*nZher = i;
-	return TRUE;
-}
 /*----------------------------------------------------------------------------*/
 Bool MyGetRaster (CPAGE_page hCPage, VL_I_TASK *pTask, uchar **ppData)
 {

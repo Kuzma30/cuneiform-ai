@@ -84,27 +84,8 @@ Handle RltVertix_VL; // корневая вершина отладки для в
 Bool MyInit_CPage ();
 /*------------own functions---------------------------------------------------*/
 void   SetReturnCode_rverline (uint16_t rc);
-uint16_t GetReturnCode_rverline ();
 Bool WasInitRVERLINE ();
 /*----------------------------------------------------------------------------*/
-Bool APIENTRY DllMain( HANDLE hModule,
-uint32_t ul_reason_for_call,
-                        pvoid lpReserved )
-{
-    switch( ul_reason_for_call )
-	{
-    case DLL_PROCESS_ATTACH:
-		ghInst = hModule;
-		break;
-    case DLL_THREAD_ATTACH:
-		break;
-    case DLL_THREAD_DETACH:
-		break;
-    case DLL_PROCESS_DETACH:
-		break;
-    }
-    return TRUE;
-}
 /*----------------------------------------------------------------------------*/
 RVERLINE_FUNC(Bool32) RVERLINE_Init (uint16_t wHeightCode, HANDLE hStorage)
 {
@@ -295,10 +276,6 @@ void SetReturnCode_rverline(uint16_t rc)
 	gwLowRC_rver = rc;
 }
 /*----------------------------------------------------------------------------*/
-uint16_t GetReturnCode_rverline()
-{
-	return gwLowRC_rver;
-}
 /*----------------------------------------------------------------------------*/
 Bool WasInitRVERLINE ()
 {

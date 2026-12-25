@@ -59,12 +59,5 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 Bool CopyData(const void* from,void* to,int size);
-Bool IfExistContainer(CHLine* pelem);
-Bool IfExistLine(CLine* pelem);
-Bool IfExistEvent(CEvent* pelem);
-Bool IfExistCutPoint(CCutPoint* pelem);
-Bool IfExistComp(CComponent* pelem);
-Bool IfExistEventInv(CInterval* pelem);
-Bool IfExistCutPointInv(CInterval* pelem);
 Bool InitData(void);
 void DeleteData(void);

@@ -511,59 +511,6 @@ int16_t    i,Sum;
  else      return 0;
 }
 
-void Alik_def_cut_flg(cell *T,struct cut_elm *cpnt1,
-                      struct cut_elm *cpnt2,int16_t height,uchar WhereCutten)
-{
-int16_t begin,end;
-
- T->cg_flag_fine=0;
- switch(WhereCutten)
-  {
-   case 0:
-          begin = height-cpnt1->h;
-          end   = begin+cpnt1->dh;
-          if(begin>=0 && end<=(height>>2)) T->cg_flag_fine |= (c_cg_cut_tl);
-          else if(begin>=(height>>2) && end<=(height>>2)*3)
-                                           T->cg_flag_fine |= (c_cg_cut_ml);
-               else if(begin>=(height>>2)*3 && end<=height)
-                                           T->cg_flag_fine |= (c_cg_cut_bl);
-                    else if(abs(cpnt1->dh-height)<3)
-                                           T->cg_flag_fine |= (c_cg_cut_fl);
-          break;
-   case 1:
-          begin = height-cpnt1->h;
-          end   = begin+cpnt1->dh;
-          if(begin>=0 && end<=(height>>2)) T->cg_flag_fine |= (c_cg_cut_tr);
-          else if(begin>=(height>>2) && end<=(height>>2)*3)
-                                           T->cg_flag_fine |= (c_cg_cut_mr);
-               else if(begin>=(height>>2)*3 && end<=height)
-                                           T->cg_flag_fine |= (c_cg_cut_br);
-                    else if(abs(cpnt1->dh-height)<3)
-                                           T->cg_flag_fine |= (c_cg_cut_fr);
-          break;
-   case 2:
-          begin = height-cpnt1->h;
-          end   = begin+cpnt1->dh;
-          if(begin>=0 && end<=(height>>2)) T->cg_flag_fine |= (c_cg_cut_tl);
-          else if(begin>=(height>>2) && end<=(height>>2)*3)
-                                           T->cg_flag_fine |= (c_cg_cut_ml);
-               else if(begin>=(height>>2)*3 && end<=height)
-                                           T->cg_flag_fine |= (c_cg_cut_bl);
-                    else if(abs(cpnt1->dh-height)<3)
-                                           T->cg_flag_fine |= (c_cg_cut_fl);
-          begin = height-cpnt2->h;
-          end   = begin+cpnt2->dh;
-          if(begin>=0 && end<=(height>>2)) T->cg_flag_fine |= (c_cg_cut_tr);
-          else if(begin>=(height>>2) && end<=(height>>2)*3)
-                                           T->cg_flag_fine |= (c_cg_cut_mr);
-               else  if(begin>=(height>>2)*3 && end<=height)
-                                           T->cg_flag_fine |= (c_cg_cut_br);
-                     else if(abs(cpnt2->dh-height)<3)
-                                           T->cg_flag_fine |= (c_cg_cut_fr);
-          break;
-  }
-return;
-}
 
 void Alik_cut_short(pchar bufer,pchar bufer_two,int16_t ry,int16_t rx_bite,
                 pchar product,pint16_t penalty, pint16_t cut_points,pchar prod_two)

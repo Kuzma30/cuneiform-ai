@@ -116,9 +116,7 @@ int16_t to_voc();
 ///////////////////////////////////////////////////////////
 void trees_load_rling(void);
 static void read_rec_file(int16_t fileno, puchar pool, puchar * end);
-static puchar preload_font_BOX(puchar free);
 static puchar load_BOX(puchar free);
-static puchar preload_font_BOX(puchar free);
 static void reload_lang_vocs();
 static void correct_let_tables(void); // ўл§лў Ґвбп ў д ©«Ґ EMBBOX.C: load_BOX()
 static void correct_letters_pidx_table(void);
@@ -304,16 +302,6 @@ int16_t TE_open(int16_t Stream, pchar Name, int16_t Type, int16_t SubType) {
 }
 ////////////////////////////////////////////////////////////////////////////////////
 //
-int16_t TE_write(int16_t File, puchar Data, uint32_t Size) {
-	int16_t i;
-
-	if ((i = file_handle[File]) < 0)
-		return -1;
-
-	return write(i, Data, Size);
-}
-////////////////////////////////////////////////////////////////////////////////////
-//
 int16_t TE_table_op(int16_t Stream, int16_t Language, int16_t Type,
 		int16_t SubType) {
 	char Wname[20];
@@ -425,22 +413,6 @@ void trees_load_rling() {
 
 	//      all_loaded = 1;
 
-}
-////////////////////////////////////////////////////////
-//
-void read_rec_file(int16_t fileno, puchar pool, puchar * end) {
-	uint32_t l;
-	int16_t h;
-
-	h = TBOPEN(fileno, -1, (int16_t) (O_RDONLY | O_BINARY), 0);
-
-	if (h == -1)
-		ErrorExit(RLING_ERROR_CANT_OPEN_TABLE);
-
-	l = TGREAD(h, (pchar)pool, 0x100000);
-	TGCLOSE(h);
-	l = (l + 15) & -16;
-	*end = pool + l;
 }
 //////////////////////////////////////////////////////////////////////////////////////
 // протащено из filesys.c

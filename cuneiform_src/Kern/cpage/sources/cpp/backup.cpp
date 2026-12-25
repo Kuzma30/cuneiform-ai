@@ -133,31 +133,6 @@ Bool32 BACKUPPAGE::Undo(CPAGE_backup backup)
 return FALSE;
 }
 //#################################
-Bool32 BACKUPPAGE::Save(Handle to)
-{
-	int count = BackUpPage.GetCount();
-	Bool32 rc = FALSE;
-	int i,position;
-
-	rc = myWrite(to,&count,sizeof(count))==sizeof(count);
-	if(count)
-	{
-		position = BackUpPage.GetPos(hCurBackUp);
-		if(rc) rc = myWrite(to,&position,sizeof(position))==sizeof(position);
-
-		if(rc == TRUE && count)
-			for(i=0;i<count;i++)
-				BackUpPage.GetItem(BackUpPage.GetHandle(i)).Save(to);
-	}
-	if(rc)
-		rc = PAGE::Save(to);
-
-
-return rc;
-
-
-}
-//#################################
 Bool32 BACKUPPAGE::Restore(Handle from)
 {
  Bool32 rc = FALSE;

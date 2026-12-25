@@ -620,18 +620,6 @@ void NegRecog(CPAGE_page hCPage,NegList** proot,int& nRC,int skew)
 }
 
 
-int NegGetCountOfStr(Rect16* pRc,int num)
-{
-	int i;
-	for(i=num-1;i>=0;i--)
-	{
-		if((pRc[i].left!=pRc[num].left)||(pRc[i].right!=pRc[num].right))
-			break;
-		if(pRc[i+1].bottom+1!=pRc[i].top)
-			break;
-	}
-	return num-i;
-}
 
 double NegRecControl(int p)
 {
@@ -755,68 +743,10 @@ void ToHoriz(Rect16* pRc,int nRc)
 	}
 }
 
-Bool IfBadResult(uchar* result,int n)
-{
- int i;
- int count_q=0;
- int count_letter=0;
- double proc;
 
- for(i=0;i<n;i++)
- {
-	 if(result[i]!=' ')
-	 {
-		 count_letter++;
-		 if(result[i]=='?')
-			 count_q++;
-	 }
- }
- proc=((double)(count_q))/((double)(count_letter));
- if(proc<.5)
-	 return FALSE;
- return TRUE;
-}
 
-Bool IfExistDef(RecVersions vs)
-{
-	int i;
-	for(i=0;i<vs.lnAltCnt;i++)
-	{
-		if( (vs.Alt[i].Code=='I')||(vs.Alt[i].Code=='|') )
-			return TRUE;
-	}
-	return FALSE;
-}
 
-Bool IfExistI(RecVersions vs)
-{
-	int i;
-	for(i=0;i<vs.lnAltCnt;i++)
-	{
-		if( vs.Alt[i].Code==256+'È' )
-			return TRUE;
-	}
-	return FALSE;
-}
 
-Bool IfGl(uchar c)
-{
-	if( (c==256+'À')||(c==256+'Å')||(c==256+'Ó')||(c==256+'Û')||(c==256+'Î')||(c==256+'Ý')||(c==256+'ß')||(c==256+'È')||(c==256+'Þ') )
-		return TRUE;
-	else
-		return FALSE;
-}
-
-Bool IfExistA(RecVersions vs)
-{
-	int i;
-	for(i=0;i<vs.lnAltCnt;i++)
-	{
-		if( (vs.Alt[i].Code==256+'À')&&(vs.Alt[0].Prob-vs.Alt[i].Prob<50) )
-			return TRUE;
-	}
-	return FALSE;
-}
 void NegPrintConsol(uchar* result,int len)
 {
   int k;
@@ -859,13 +789,6 @@ void NegPrintConsol(double p)
   LDPUMA_ConsoleN("%d%%",i);
 }
 
-void NegMoveResult(uchar* result,int& len,int num)
-{
- int i;
- for(i=num;i<len-1;i++)
-	 result[i]=result[i+1];
- len--;
-}
 
 
 
@@ -1242,18 +1165,6 @@ void NegAr2(uchar* pmasp,int h,int w)
 
 
 
-void NegInvert(RecRaster* rec,Rect16 N)
-{
- int i,j;
- int h=N.bottom-N.top+1;
-
- int bytewide=8;
- j=h*bytewide-1;
-
-  for(i=0;i<j;i++)
-	(*rec).Raster[i]=~( (*rec).Raster[i] );
-
-}
 
 
 

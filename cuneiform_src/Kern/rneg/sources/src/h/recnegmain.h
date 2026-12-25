@@ -137,7 +137,6 @@ void NegRecog(CPAGE_page,NegList**,int&,int);
 void NegMoveMas(Rect16*,int&,int);
 void NegDrawRect(Handle,uint32_t,uint32_t,Rect16);
 void NegPrintInFile(FILE*,NegList*,int);
-int NegGetCountOfStr(Rect16*,int);
 Bool NegRotate(CPAGE_page,NegList*,int,int);
 Bool GetMasP(CPAGE_page,Rect16,uchar**);
 Bool GetMasP(Rect16*,uchar**);

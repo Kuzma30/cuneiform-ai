@@ -562,28 +562,18 @@ int init_lst(KNOT ***knot, int *k_bloc, int max_knot, KNOT **beg_free,
 		int size_item);
 KNOT *inc_lst(KNOT **beg, KNOT **beg_free);
 KNOT *inc_after_lst(KNOT *ptr, KNOT **beg, KNOT **beg_free);
-void del_lst(KNOT *ptr, KNOT **beg, KNOT **beg_free);
-KNOT* DelLstNext(KNOT *ptr, KNOT **beg, KNOT **beg_free);
 void free_lst(KNOT **knot, int k_bloc);
-int memmove_m(void *out, void *in, long size);
 int alloc_seg(KNOT **kn, int *kb, int max_knot, uint size_item, int *size_bloc);
 uint determine_free_memory(uint size);
 void print_ptr(KNOT *beg);
 void print_ptr_invert(KNOT *beg);
 void pr_ptr(KNOT *ptr, char *str);
-int read_frm(char *file_frm, FRAME ***frm_arr, int *k_arr_frm, FRAME ***frm,
-		int *k_frm);
-void GetOldCoor(FRAME *f, POINT *old);
-void RestoreOldCoorFrm(FRAME *f, FRAME *fo, float tg_ang);
-void RestoreOldCoorRect(FRAME *f, RECT *fo);
 int read_frmW(char *file_frm, POINT_H *CentrW, int *SizeX_W, int *SizeY_W,
 		long *k_frm);
-void PASC free_frm(FRAME **frm_arr,int k_arr_frm,FRAME **frm);
 int unfold(FRAME **frm, int k_frm, TYPE *dist1, int ave_y, BOUND *bnd);
 int clust_unfold(FRAME **frm, int k_frm, TYPE *dist, TYPE dp, int max_cl,
 		int *k_cl1, KNOT3 **beg_free1, KNOT3 **beg_cl);
 int viz_clust_word(FRAME **frm, int k_frm, int k_cl, KNOT3 **beg_cl);
-int comp_left(FRAME **a, FRAME **b);
 int sort_lett(int k_cl, KNOT3 **beg_free1, KNOT3 **beg_cl, COMP_FUN CompFun);
 int cut_word_unfold(int *k_cl1, KNOT3 **beg_cl);
 int project_frm(FRAME **frm, int k_frm, float tg_ang, int AllowW,
@@ -592,9 +582,7 @@ int project_frm(FRAME **frm, int k_frm, float tg_ang, int AllowW,
 //long time(void);
 void sort_int(TYPE *a, int num, int *nodr);
 int comp1(TYPE *a, TYPE *b);
-int compF(float *a, float *b);
 int compare(TYPE *a, TYPE *b);
-int comp_long(uint32_t *a, uint32_t *b);
 
 //	void  u4sort(void *base, int  num, int  width, int  (*compare)());
 
@@ -618,8 +606,6 @@ int EstBndMinMax(short *up, short *down, int n, int NumIter, short *t,
 		short *b, int AveY, float k1, float k2);
 int imax(short *x, int n, char *pr, int *imax);
 int imin(short *x, int n, char *pr, int *imin);
-int MaxArr(int *x, int n, int *PosExtr);
-int MinArr(int *x, int n, int *PosExtr);
 int ReAnalysStr(FRAME **f, int k, int Reg);
 int RevizRule(BOUND *bnds, int dU, int dL, FRAME **str, int ksym, int DelMax,
 		int flUpp);
@@ -647,7 +633,6 @@ void PutUpDown(KNOT3 *beg, int reg, short up, short down);
 void GetUpDown(KNOT3 *beg, int reg, short *up, short *down);
 TYPE dist_word(FRAME *f1, FRAME *f2);
 int Statist(int *arr, int n, int *ave, int *sig, int *med, int *mod, int regim);
-int statis2(TYPE *arr, int n, TYPE *med, TYPE *mod, int SizeWin, int *NumMod);
 int statis1(TYPE *arr, int n, TYPE *ave1, TYPE *sig1, TYPE *med, TYPE *mod,
 		int regim);
 int statis(TYPE *arr, int n, TYPE *ave1, TYPE *sig1, TYPE *med, TYPE *mod,
@@ -655,7 +640,6 @@ int statis(TYPE *arr, int n, TYPE *ave1, TYPE *sig1, TYPE *med, TYPE *mod,
 int statisF(float *arr, int n, float *ave, float *sig, float *med, float *mod);
 int sort_str(int k_str, KNOT3 **beg_str, FRAME **frms);
 int sort1_str(int k_str, FRAME ***str, int *ksym, FRAME **frms);
-int comp_vert(FRAME **a, FRAME **b);
 //int gen_str(KNOT3 **beg_str,int k_str,FRAME ***str,int *ksym);
 int gen_str(KNOT3 **beg_str, int k_str, FRAME ***str, int *ksym, FRAME **frm,
 		int *IndSmall, int k_frm, int k_small);
@@ -688,8 +672,6 @@ uint mark_term(uint typ_term, uint param);
 void image_prs_str(uint *sym, int len, int col);
 char *getpath(char *buf);
 //Резка рамок компонент
-int CutComp(FRAME ***str, int *ksym, int k_str, FRAME **frms, FRAME **frm,
-		int *k_frm);
 int FindCutComp(FRAME ***str, int *ksym, int k_str, FRAME **frms, int SizeY);
 int breath(int **pprs, int j, int *jj);
 //int CutVertComp(uint16_t **pprs,int *num,int up,int down,
@@ -734,8 +716,6 @@ int calc_stat_col(FRAME ***str, int *ksym, int k_str, BOUND *bnd_str);
 //---Колонизация "снизу-вверх"----
 long DistMinFrm(FRAME *f1, FRAME *f2);
 int DistFrmCol(FRAME *f1, FRAME *f2, int ph, int pv);
-int GenAS(FRAME **frm, int k_frm, int dx, int dy, BOUND *bnd, KNOT3 *beg_free,
-		int value, AS *As, RECT Rect);
 int EstBetwLine(AS *As, int *BetwLine, int k_frm);
 int ClassFrmEnv(FRAME **frm, int *k_frm1, int *k_izo1, AS *As, int BetwLine,
 		int AveX, int AveY);
@@ -750,15 +730,9 @@ int OrtFoure(float *y, float *Re, float *Im, float *ys, float *Err, int k,
 		int p, int na, int beg, int end);
 
 #ifndef V_LOCK
-int32_t filelength_m(FILE *stream);
 
 int hread_m(void *buf, int size, int count, FILE *stream);
 int CopyFile_my(char *NameIn, char *NameOut);
-int fgets_m(char *str, int max_len, FILE *f);
-char get_kod(FILE *f);
-int fgets1_m(char *str, int max_len, FILE *f);
-char get1_kod(FILE *f);
-char *get_param(char *str, char *param, int max_len);
 char *get1_param(char *str, char *param, int max_len);
 #endif
 
@@ -1023,10 +997,6 @@ int init_file_prs3(char *file_prs,FRAME **frm,int NumFrm,int TypeCall);
 void FreePrsLine(void);
 
 int ProjectFrm(FRAME **frm,int NumFrm,float tg_ang);
-int ProjectFrm1024(FRAME **frm,int NumFrm,int32_t Skew1024);
-int EstIntrvlHor(FRAME **frm,int num,BOUND *bnd,int dxAS,int dyAS,
-		RECT *Limit,int MinVol,float MinPerc,int limDX,int limDY,
-		int *dsym,int *AveX,int *AveY);
 
 /* was #pragma pack() */
 

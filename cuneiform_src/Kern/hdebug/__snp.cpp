@@ -151,25 +151,6 @@
 	static FNDPUMA_FPuts fFPuts = NULL;
 
 	static Handle hWriteFile = NULL;
-	//////////////////////////////////////////////
-	static int __DPUMA__AllocHook__( int allocType, void *userData, size_t size, int blockType,
-			long requestNumber, const unsigned char *filename, int lineNumber)
-	{
-		uint32_t prevSize = 0;
-		int rc = PrevAllocHook(allocType,userData,size,blockType,
-				requestNumber, (const char*)(filename), lineNumber);
-		if(fAllocHook && rc > 0) // Если rc меньше нуля, тогда мы уже работали
-		{
-#ifdef _DEBUG
-			if(userData)
-			prevSize = _msize_dbg(userData,blockType);
-#endif
-			if(LDPUMA_IsActive())
-			rc = fAllocHook(allocType,userData,size,prevSize,blockType,
-					requestNumber,(puchar)filename, lineNumber);
-		}
-		return rc;
-	}
 
 	//////////////////////////////////////////////
 	Bool32 LDPUMA_Init(uint16_t wHightCode, Handle hStorage)
@@ -303,42 +284,6 @@
 		return rc;
 	}
 	//////////////////////////////////////////////
-	Bool32 LDPUMA_SetImportData(uint32_t wType, void * pData)
-	{
-		if(SetImportData)
-		return SetImportData(wType,pData);
-		return FALSE;
-	}
-	//////////////////////////////////////////////
-	Bool32 LDPUMA_GetExportData(uint32_t wType, void * pData)
-	{
-		if(GetExportData)
-		return GetExportData(wType,pData);
-		return FALSE;
-	}
-	//////////////////////////////////////////////
-	void LDPUMA_DestroySnap()
-	{
-#ifdef _DEBUG
-		_CrtDbgReport( _CRT_WARN,NULL,__LINE__,__FILE__,
-				"LDPUMA_DestroySnap()\n");
-#endif
-		if(DestroySnap)
-		DestroySnap();
-	}
-	//////////////////////////////////////////////
-	uint32_t LDPUMA_CreateSnap()
-	{
-		uint32_t rc = 0;
-#ifdef _DEBUG
-		_CrtDbgReport( _CRT_WARN,NULL,__LINE__,__FILE__,
-				"LDPUMA_CreateSnap()\n");
-#endif
-		if(CreateSnap)
-		rc = CreateSnap();
-		return rc;
-	}
-	//////////////////////////////////////////////
 	void LDPUMA_Stop()
 	{
 		if(Stop)
@@ -364,13 +309,6 @@
 		DrawRect(wnd,rc,skew,rgb_color,(int16_t)pen_width,key);
 	}
 	//////////////////////////////////////////////
-	void LDPUMA_DrawRectTip(Handle wnd,Rect16* rc, int32_t skew, uint32_t rgb_color,
-			int16_t pen_width,uint32_t key,const char* pTip)
-	{
-		if(DrawRectTip)
-		DrawRectTip(wnd,rc,skew,rgb_color,(int16_t)pen_width,key,pTip);
-	}
-	//////////////////////////////////////////////
 	void LDPUMA_DeleteRects(Handle wnd, intptr_t key)
 	{
 		if(DeleteRects)
@@ -384,24 +322,11 @@
 		DrawLine(wnd,start,end,skew,rgb_color,pen_width,key);
 	};
 	//////////////////////////////////////////////
-	void LDPUMA_DrawLineTip(Handle wnd,Point16* start, Point16* end, int32_t skew,
-			uint32_t rgb_color,int16_t pen_width,uint32_t key,const char* pTip)
-	{
-		if(DrawLineTip)
-		DrawLineTip(wnd,start,end,skew,rgb_color,pen_width,key,pTip);
-	};
-	//////////////////////////////////////////////
 	void LDPUMA_DeleteLines(Handle wnd,uint32_t key)
 	{
 		if(DeleteLines)
 		DeleteLines(wnd,key);
 	};
-	//////////////////////////////////////////////
-	void LDPUMA_UpdateView(Handle wnd)
-	{
-		if(UpdateView)
-		UpdateView(wnd);
-	}
 	//////////////////////////////////////////////
 	int32_t LDPUMA_Console(const char * message,...)
 	{
@@ -441,19 +366,6 @@
 		return rc;
 	}
 	//////////////////////////////////////////////
-	void LDPUMA_StatusLine(const char * message,...)
-	{
-		if(StatusLine)
-		{
-#ifdef WIN32
-		    va_list marker;
-			va_start( marker, message);
-			StatusLine(message,marker);
-			va_end(marker);
-#endif
-		}
-	}
-	//////////////////////////////////////////////
 	void LDPUMA_MessageBoxOk( const char * message,...)
 	{
 		if(MessageBoxOk)
@@ -465,29 +377,6 @@
 			va_end(marker);
 #endif
 		}
-	};
-	//////////////////////////////////////////////
-	Bool16 LDPUMA_MessageBoxYesNo(const char * message,...)
-	{
-		Bool16 rc = FALSE;
-		if(MessageBoxYesNo)
-		{
-#ifdef WIN32
-		    va_list marker;
-			va_start( marker, message);
-			rc = MessageBoxYesNo(message,marker);
-			va_end(marker);
-#endif
-		}
-		return rc;
-	};
-	//////////////////////////////////////////////
-	Bool16 LDPUMA_GetUserRect(Handle wnd, Rect16* rect )
-	{
-		Bool16 rc = FALSE;
-		if(GetUserRect)
-		rc = GetUserRect(wnd,rect);
-		return rc;
 	};
 	//////////////////////////////////////////////
 	Bool16 LDPUMA_GetUserPoint(Handle wnd,Point16* pnt)
@@ -553,12 +442,6 @@
 		RasterHeader(lpText,num);
 	};
 	//////////////////////////////////////////////
-	void LDPUMA_DrawFocusRect(Handle wnd,Rect16* rc)
-	{
-		if(fnDrawFocusRect)
-		fnDrawFocusRect(wnd,rc);
-	};
-	//////////////////////////////////////////////
 	Bool32 LDPUMA_RegVariable(Handle owner, const char * lpText,void * lpData, const char * lpType)
 	{
 		Bool rc = FALSE;
@@ -593,52 +476,10 @@
 		DeleteStrings(wnd,key);
 	};
 	//////////////////////////////////////////////
-	DPUMA_Callback_WindowProc LDPUMA_SetCallbackWindowProc(Handle wnd, DPUMA_Callback_WindowProc func)
-	{
-		if(SetCallbackWindowProc)
-		return SetCallbackWindowProc(wnd,func);
-		return NULL;
-	};
-	//////////////////////////////////////////////
-	void LDPUMA_DeviceToImage(Handle wnd, Point32 * p, uint32_t number)
-	{
-		if(DeviceToImage)
-		DeviceToImage( wnd, p, number);
-	};
-	//////////////////////////////////////////////
-	void LDPUMA_ImageToDevice(Handle wnd, Point32 * p, uint32_t number)
-	{
-		if(ImageToDevice)
-		ImageToDevice( wnd, p, number);
-	};
-	//////////////////////////////////////////////
-	DPUMA_Callback_WindowProc LDPUMA_SetCallbackMainFrameWindowProc(DPUMA_Callback_WindowProc func)
-	{
-		if(SetCallbackMainFrameWindowProc)
-		return SetCallbackMainFrameWindowProc(func);
-		return NULL;
-	};
-	//////////////////////////////////////////////
 	void LDPUMA_DestroyWindow(Handle wnd)
 	{
 		if(fDestroyWindow)
 		fDestroyWindow( wnd );
-	};
-	//////////////////////////////////////////////
-	uint32_t LDPUMA_SendWindow(Handle wnd,uint32_t message, uint32_t wParam, uint32_t lParam)
-	{
-		uint32_t rc = 0;
-		if(SendWindow)
-		rc = SendWindow(wnd,message,wParam,lParam);
-		return rc;
-	};
-	//////////////////////////////////////////////
-	uint32_t LDPUMA_SendMainWnd(uint32_t message, uint32_t wParam, uint32_t lParam)
-	{
-		uint32_t rc = 0;
-		if(SendMainWnd)
-		rc = SendMainWnd(message,wParam,lParam);
-		return rc;
 	};
 	//////////////////////////////////////////////
 	uint32_t LDPUMA_CSTR_Monitor(Handle owner, Handle cstr_line, uint32_t pos,
@@ -708,14 +549,6 @@
 		return rc;
 	}
 	//////////////////////////////////////////////
-	Bool32 LDPUMA_OpenFile(Handle wnd, char * name )
-	{
-		Bool32 rc = FALSE;
-		if(fOpenFile)
-		rc = fOpenFile(wnd,name);
-		return rc;
-	}
-	//////////////////////////////////////////////
 	char * LDPUMA_GetFileName(Handle wnd)
 	{
 		static char empty[1] = "";
@@ -733,28 +566,10 @@
 		return rc;
 	}
 	//////////////////////////////////////////////
-	Bool32 LDPUMA_LockImage( Handle wnd, Bool32 bLock )
-	{
-		Bool32 rc = FALSE;
-
-		if(fLockImage)
-		rc = fLockImage(wnd,bLock);
-
-		return rc;
-	}
-	//////////////////////////////////////////////
 	void LDPUMA_RegistryHelp( Handle owner, const char * lpstrHelp,Bool32 bAppend )
 	{
 		if(RegistryHelp)
 		RegistryHelp(owner,lpstrHelp,bAppend);
-	}
-	//////////////////////////////////////////////
-	Bool32 LDPUMA_SaveFile( void * lpDIB,char * lpFileName,uint32_t nFormat )
-	{
-		Bool32 rc = FALSE;
-		if(fSaveFile)
-		rc = fSaveFile(lpDIB,lpFileName,nFormat);
-		return rc;
 	}
 	//////////////////////////////////////////////
 	void LDPUMA_ProgressStart( void )
@@ -790,69 +605,12 @@
 
 		return rc;
 	}
-	///////////////////////////////////////
-	Handle LDPUMA_CreateHistogramm(const char * name, uint32_t size, int32_t * lpVal)
-	{
-		Handle rc = NULL;
-		if(fCreateHistogramm)
-		rc = fCreateHistogramm(name,size,lpVal);
-		return rc;
-	}
-	//////////////////////////////////////////////
-	void LDPUMA_AddPointToHistogramm(Handle hDlg, uint32_t point)
-	{
-		if(fAddPointToHistogramm)
-		fAddPointToHistogramm(hDlg,point);
-	}
-	//////////////////////////////////////////////
-	Bool32 LDPUMA_DoHistogramm(Handle hDlg, uint32_t * lpCurpos)
-	{
-		Bool32 rc = FALSE;
-		if(fDoHistogramm)
-		rc = fDoHistogramm(hDlg,lpCurpos);
-		return rc;
-	}
-	//////////////////////////////////////////////
-	void LDPUMA_DestroyHistogramm(Handle hDlg)
-	{
-		if(fDestroyHistogramm)
-		fDestroyHistogramm(hDlg);
-	}
-	//////////////////////////////////////////////
-	Handle LDPUMA_TimeStamp(const char * name,Handle hTimer)
-	{
-		time_t ltime = 0;
-		intptr_t clock1 = 0;
-		if(LDPUMA_IsActive())
-		{
-			time( &ltime );
-			clock1=clock();
-			if(name==NULL)
-			    name = "Time stamp";
-			if(hTimer==NULL)
-			    LDPUMA_Console("%s : %s\n",name,asctime(localtime(&ltime)));
-			else
-			{
-				long clockprev = (long)hTimer;
-				LDPUMA_Console("%s : %ld msec.\n",name,clock1-clockprev);
-			}
-		}
-		return (Handle) clock1;
-	}
 	//////////////////////////////////////////////
 	Handle LDPUMA_GetWindowHandle(const char * name)
 	{
 		Handle rc = NULL;
 		if(fGetWindowHandle)
 		rc = fGetWindowHandle(name);
-		return rc;
-	}
-	//////////////////////////////////////////////
-	Handle LDPUMA_GetPrevSkipOwner()
-	{
-		Handle rc = NULL;
-		if(fGetPrevSkipOwner)
-		rc = fGetPrevSkipOwner();
 		return rc;
 	}
 	//////////////////////////////////////////////
@@ -893,21 +651,6 @@
 		fFClose(hFile);
 	}
 	//////////////////////////////////////////////
-	int32_t LDPUMA_FPrintf1024(Handle hFile,const char * lpFormat,...)
-	{
-		int32_t rc = 0;
-#ifdef WIN32
-		if(fFPrintf1024 && hFile)
-		{
-			va_list marker;
-			va_start( marker, lpFormat);
-			rc = fFPrintf1024(hFile,lpFormat,marker);
-			va_end(marker);
-		}
-#endif
-		return rc;
-	}
-	//////////////////////////////////////////////
 	int32_t LDPUMA_FPuts(Handle hFile,const char * lpString)
 	{
 		int32_t rc = 0;
@@ -924,23 +667,6 @@
 	{
 		LDPUMA_Init(0,NULL);
 	};
-	void SnpDrawFocusRect(Rect16* rc)
-	{
-		LDPUMA_DrawFocusRect(NULL,rc);
-	}
-	Bool16 SnpGetUserLong(char * static_text,int32_t * result_long)
-	{
-		return LDPUMA_MessageBoxYesNo(static_text);
-	};
-	Bool16 SnpGetUserString (char * static_text,
-			char * result_string, uint32_t result_string_length )
-	{
-		return LDPUMA_MessageBoxYesNo(static_text);
-	};
-	Bool16 SnpGetUserRect( Rect16* rect )
-	{
-		return LDPUMA_GetUserRect(NULL, rect );
-	}
 	Bool16 SnpGetUserPoint(Point16* pnt)
 	{
 		return LDPUMA_GetUserPoint(NULL,pnt);
@@ -953,14 +679,6 @@
 	{
 		LDPUMA_Registry( node, name,parent ? *(Handle *)parent:NULL );
 	};
-	void SnpStartLoop( SnpTreeNode* node, uint32_t iter_total )
-	{
-		LDPUMA_StartLoop( node ? *(Handle *)node:NULL, iter_total );
-	};
-	void SnpLoopNext( SnpTreeNode* node )
-	{
-		LDPUMA_LoopNext( node ? *(Handle *)node:NULL );
-	};
 	Bool16 SnpSkip( SnpTreeNode* node )
 	{
 		return LDPUMA_Skip( node ? *(Handle *)node:NULL);
@@ -968,18 +686,6 @@
 	void SnpDrawRaster(RecRaster * raster)
 	{
 		LDPUMA_DrawRaster((DPUMA_RecRaster *)raster);
-	};
-	void SnpRasterText(char * lpText)
-	{
-		LDPUMA_RasterText(lpText);
-	};
-	void SnpZoomToRect(Rect16 * lpRect)
-	{
-		LDPUMA_ZoomToRect(NULL,lpRect);
-	};
-	void SnpRasterHeader(char * lpText,uint32_t num)
-	{
-		LDPUMA_RasterHeader(lpText,num);
 	};
 	void SnpDrawLine(Point16* start, Point16* end, int32_t skew,
 			uint32_t rgb_color, int16_t pen_width, Handle key )
@@ -989,10 +695,6 @@
 	void SnpHideLines(Handle key)
 	{
 		LDPUMA_DeleteLines(NULL,(uint32_t)(uintptr_t)key);
-	};
-	void SnpUpdateViews(void)
-	{
-		LDPUMA_UpdateView(NULL);
 	};
 	int SnpLog(const char * message,...)
 	{
@@ -1008,26 +710,6 @@
 #endif
 		return rc;
 	}
-	void SnpStatusLine(const char * message,...)
-	{
-#ifdef WIN32
-		if(StatusLine)
-		{
-			va_list marker;
-			va_start( marker, message);
-			StatusLine(message,marker);
-			va_end(marker);
-		}
-#endif
-	}
-	void SnpMessBoxOk( char * message )
-	{
-		LDPUMA_MessageBoxOk( message );
-	}
-	Bool16 SnpMessBoxYesNo( char * message)
-	{
-		return LDPUMA_MessageBoxYesNo( message);
-	};
 	Bool SnpIsActive(void)
 	{
 		return LDPUMA_IsActive();
@@ -1041,15 +723,8 @@
 	{
 		LDPUMA_DeleteRects(NULL,key);
 	}
-	uint32_t SnpSetZoneOn(Rect16* zone_rect,
-			uint32_t rgb_color,char* status_line_comment,
-			uint32_t users_zone_handle, FTOnMouseDown on_mouse_down )
-	{	return 0;};
-	void SnpSetZoneOff( uint32_t zone_handle ) {;};
 
-	void SnpNotifyAppl(SnpTreeNode* cur_node) {;};
 	// tree manipulation
-	void __SnpIterParent( SnpTreeNode* node, Bool activate ) {;};
 #else
 	int SnpLog(const char * message,...)
 	{

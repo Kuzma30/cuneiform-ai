@@ -230,18 +230,14 @@ static Bool cur_word_eq(PageWord *cmp);
 static void set_word_keg(uchar keg);
 static uchar get_word_keg();
 static Bool contain(Rect32 *b, Rect32 *s);
-static void to_real(Rect32 *rect);
-static void to_real16(Rect16 *rect);
 
 static CPAGE_block find_hBlock(int32_t fragment);
-static void pull_rect(Rect32 *rect, Point32 *point);
 static void cover_rect(Rect32 *main_area, Rect32 *rect);
 static int32_t rect_dist(Rect32 *main, Rect32 *test);
 static int32_t dist_border(Rect32 *rect);
 static Bool add2list(LineNumber **frag_lines, int32_t fn, int32_t ln);
 
 static void draw_keg(const char *str);
-static void draw_rect(Rect32 *rect, uint32_t color, uint32_t key);
 
 static void kegl_by_frag();
 static void keg_frag_stats();
@@ -1058,28 +1054,10 @@ static Bool rtf_correct()
   return TRUE;
 }
 
-static Bool32 SomnitelnaLinia(int Nb)
-{
-			// Nbi <= 0 - ненадежная линия
-			// Nbi == 127, 128 - сомнительная линия (получена только по гистограмме)
-			// Nbi 127 - eng, 128 - rus
-
-	if( Nb <= 0 )
-		return TRUE;
-
-	if( Nb == 127 || Nb == 128 )
-		return TRUE;
-
-	return FALSE;
-}
 
 
 static int cur_line=INT_MAX;
 
-void next_fragment()
-{
-  cur_line=INT_MAX;
-}
 
 static void garbage_fragments()
 {
@@ -1520,31 +1498,7 @@ static CPAGE_block find_hBlock(int32_t fragment)
   return  *h;
 }
 
-static Bool set_frag_ptrs(int32_t *num_frag, Handle frag_hdl[], int32_t frag_num[])
-{
-	CPAGE_block hBlock = CPAGE_GetBlockFirst(hCPAGE,TYPE_TEXT);
-  *num_frag=0;
-	while(hBlock)
-	{
-    if (*num_frag>=FRAG_PAGE)  return FALSE;
-    frag_hdl[*num_frag]=hBlock;
-    frag_num[*num_frag]=CPAGE_GetBlockInterNum(hCPAGE,hBlock);
-    (*num_frag)++;
-		hBlock = CPAGE_GetBlockNext (hCPAGE,hBlock,TYPE_TEXT);
-	}
-  return  TRUE;
-}
 
-static void pull_rect(Rect32 *rect, Point32 *point)
-{
-  if (point->x<rect->left)   rect->left=point->x;
-  else
-  if (point->x>rect->right)  rect->right=point->x;
-
-  if (point->y<rect->top)   rect->top=point->y;
-  else
-  if (point->y>rect->bottom)  rect->bottom=point->y;
-}
 
 static void cover_rect(Rect32 *main_area, Rect32 *rect)
 {
@@ -1579,11 +1533,6 @@ static int32_t rect_dist(Rect32 *main, Rect32 *test)
   return (x>0) ? x : 0;
 }
 
-static Bool contain(Rect32 *big, Rect32 *little)
-{
-  return big->left<=little->left && big->top<=little->top &&
-         big->right>=little->right && big->bottom>=little->bottom;
-}
 
 static int32_t dist_border(Rect32 *rect)
 {
@@ -1596,30 +1545,8 @@ static int32_t dist_border(Rect32 *rect)
   return rv;
 }
 
-static void to_real(Rect32 *rect)
-{
-  IDEAL_XY(rect->top, rect->left);
-  IDEAL_XY(rect->bottom, rect->right);
-}
 
-static void to_real16(Rect16 *rect)
-{
-  IDEAL_XY(rect->top, rect->left);
-  IDEAL_XY(rect->bottom, rect->right);
-}
 
-static void draw_rect(Rect32 *rect, uint32_t color, uint32_t key)
-{
-  Point16 v1,v2,v3,v4;
-  v1.x=(int16_t)rect->left;   v1.y=(int16_t)rect->top;
-  v2.x=(int16_t)rect->right;  v2.y=(int16_t)rect->top;
-  v3.x=(int16_t)rect->right;  v3.y=(int16_t)rect->bottom;
-  v4.x=(int16_t)rect->left;   v4.y=(int16_t)rect->bottom;
-  LDPUMA_DrawLine(NULL,&v1,&v2,0,color,1,key);
-  LDPUMA_DrawLine(NULL,&v2,&v3,0,color,1,key);
-  LDPUMA_DrawLine(NULL,&v3,&v4,0,color,1,key);
-  LDPUMA_DrawLine(NULL,&v4,&v1,0,color,1,key);
-}
 
 static Bool add2list(LineNumber **frag_lines_list, int32_t fn, int32_t ln)
 {

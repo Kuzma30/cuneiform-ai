@@ -288,80 +288,9 @@ Bool32 FreeRptMap()
 
 #define RPD_DLG_DU_WIDTH       278
 #define RPD_DLG_DU_HEIGHT     63
-static Bool32 GetDlgUnitsScale(float& fXScale,float& fYScale,HWND hDlg)
-{
-    RECT rc={0};
-    ::GetClientRect(hDlg,&rc);
-    fXScale=static_cast<float>(1000.0 * (rc.right - rc.left) / RPD_DLG_DU_WIDTH);
-    fYScale=static_cast<float>(1000.0 * (rc.bottom-rc.top) / RPD_DLG_DU_HEIGHT);
-    fXScale/=1000;
-    fYScale/=1000;
-    return TRUE;
-}
 
-static void SetRptDlgButtonsPlacement(HWND hWnd,int32_t nBtns,HWND* pBtns)
-{
-#if 0
-    float fXScale=1,fYScale=1;
-    GetDlgUnitsScale(fXScale,fYScale,hWnd);
-    HWND* pWnd=pBtns;
-    switch(nBtns)
-    {
-    case 1:
-        ::MoveWindow(pBtns[0],RPD_BUTTON1_LFT*fXScale,RPD_BUTTON_TOP*fYScale,RPD_BUTTON1_WD*fXScale,RPD_BUTTON_HGT*fYScale,TRUE);
-        break;
-    case 2:
-        ::MoveWindow(pBtns[0],RPD_BUTTON21_LFT*fXScale,RPD_BUTTON_TOP*fYScale,RPD_BUTTON2_WD*fXScale,RPD_BUTTON_HGT*fYScale,TRUE);
-        ::MoveWindow(pBtns[1],RPD_BUTTON22_LFT*fXScale,RPD_BUTTON_TOP*fYScale,RPD_BUTTON2_WD*fXScale,RPD_BUTTON_HGT*fYScale,TRUE);
-        break;
-    case 3:
-        ::MoveWindow(pBtns[0],RPD_BUTTON31_LFT*fXScale,RPD_BUTTON_TOP*fYScale,RPD_BUTTON3_WD*fXScale,RPD_BUTTON_HGT*fYScale,TRUE);
-        ::MoveWindow(pBtns[1],RPD_BUTTON32_LFT*fXScale,RPD_BUTTON_TOP*fYScale,RPD_BUTTON3_WD*fXScale,RPD_BUTTON_HGT*fYScale,TRUE);
-        ::MoveWindow(pBtns[2],RPD_BUTTON33_LFT*fXScale,RPD_BUTTON_TOP*fYScale,RPD_BUTTON3_WD*fXScale,RPD_BUTTON_HGT*fYScale,TRUE);
-        break;
-    }
-#endif
-}
 
-static void VisualizeWindow(HWND hWnd,Bool32 bVisualize)
-{
-#if 0
-    int32_t ws=::GetWindowLong(hWnd,GWL_STYLE);
-    if(bVisualize)
-        ws|=WS_VISIBLE;
-    else
-        ws&=~WS_VISIBLE;
-    ::SetWindowLong(hWnd,GWL_STYLE,ws);
-#endif
-}
 
-static void EnableRptDlgWindows(HWND hWnd,int32_t nFlags)
-{
-#if 0
-    HWND hWndCtrl=NULL;
-    hWndCtrl=::GetDlgItem(hWnd,ID_OK);
-    if(hWndCtrl)
-        VisualizeWindow(hWndCtrl,nFlags & RPD_ENWND_OK);
-    hWndCtrl=::GetDlgItem(hWnd,ID_CANCEL);
-    if(hWndCtrl)
-        VisualizeWindow(hWndCtrl,nFlags & RPD_ENWND_CANCEL);
-    hWndCtrl=::GetDlgItem(hWnd,ID_ABORT);
-    if(hWndCtrl)
-        VisualizeWindow(hWndCtrl,nFlags & RPD_ENWND_ABORT);
-    hWndCtrl=::GetDlgItem(hWnd,ID_RETRY);
-    if(hWndCtrl)
-        VisualizeWindow(hWndCtrl,nFlags & RPD_ENWND_RETRY);
-    hWndCtrl=::GetDlgItem(hWnd,ID_IGNORE);
-    if(hWndCtrl)
-        VisualizeWindow(hWndCtrl,nFlags & RPD_ENWND_IGNORE);
-    hWndCtrl=::GetDlgItem(hWnd,ID_YES);
-    if(hWndCtrl)
-        VisualizeWindow(hWndCtrl,nFlags & RPD_ENWND_YES);
-    hWndCtrl=::GetDlgItem(hWnd,ID_NO);
-    if(hWndCtrl)
-        VisualizeWindow(hWndCtrl,nFlags & RPD_ENWND_NO);
-#endif
-}
 
 typedef struct tagDlgProcParms
 {

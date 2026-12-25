@@ -408,24 +408,6 @@ Bool32 CRLControl::CheckSecWord(char* cWord, int32_t * pOutCheck)
 	return bRet;
 }
 //////////////////////////////////////////////////////////////////////////////////
-Bool32 CRLControl::CheckFile(char* pFile, int32_t * pCheck)
-{
-	Bool32     bRet = FALSE;
-	m_LastCheck = 0;
-
-	if ( m_Language < 0 )
-	{
-		SetReturnCode_rling(IDS_RLING_DICT_NOT_LOAD);
-	}
-	else
-	{
-		bRet        = TRUE;
-	}
-
-	*pCheck = m_LastCheck;
-	return bRet;
-}
-//////////////////////////////////////////////////////////////////////////////////
 void CRLControl::ExitByCatch(int32_t ExitCode)
 {
 	throw ExitCode;

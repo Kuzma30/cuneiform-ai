@@ -72,5 +72,4 @@
 void FreeAllData(void);
 void ErrorNoEnoughMemory(const char * msg);
 void ErrorInternal(const char * msg);
-void ErrorFile(void);
 # endif

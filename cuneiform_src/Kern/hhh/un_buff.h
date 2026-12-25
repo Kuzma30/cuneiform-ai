@@ -123,5 +123,4 @@ int  FindSuchAimedData (const void *p_vB, const int WhatData, const int WhatAim)
     \param WhatData [in] - тип данных, которые надо найти на складе
     \param IndPrev [in]  - индекс последних найденных данных требуемого типа
 */
-int  FindNextSuchData (const void *p_vB, const int WhatData, const int IndPrev);
 /*------------------------------------------------------------------------------------------------*/

@@ -2218,33 +2218,9 @@ void LT_GraphicsWSB_PointsOutput (const char *pTitle)
 	ScreenOutput (pTitle, WSB_PointsUpdate);
 }
 
-void LT_GraphicsPictureRemovingConditionsOutput (char * pTitle)
-{
-	ScreenOutput (pTitle, PictureRemovingConditionsUpdate);
-}
 
-void LT_GraphicsDD_RemovingConditionsOutput (char * pTitle)
-{
-	ScreenOutput (pTitle, DD_RemovingConditionsUpdate);
-}
 
-void LT_GraphicsHighEmbeddingBlocksListOutput (char *pTitle)
-{
-	BLOCK Dummy;
 
-	pBlocksListBegin = pHighEmbeddingBlocksList;
-	oBlockNext = (uchar *) &Dummy.pLowerEmbedding - (uchar *) &Dummy;
-	ScreenOutput (pTitle, BlocksListUpdate);
-}
-
-void LT_GraphicsLowEmbeddingBlocksListOutput (char *pTitle)
-{
-	BLOCK Dummy;
-
-	pBlocksListBegin = pLowEmbeddingBlocksList;
-	oBlockNext = (uchar *) &Dummy.pHigherEmbedding - (uchar *) &Dummy;
-	ScreenOutput (pTitle, BlocksListUpdate);
-}
 
 void LT_GraphicsLeftBlocksListOutput (const char *pTitle)
 {
@@ -2429,66 +2405,5 @@ void LT_GraphicsLinearRemovingConditionsOutput2 (const char *pTitle)
 int16_t maxx, minx, maxy, miny;
 int16_t scale;
 
-static void part_minmax(DP * part) {
-	DP * p;
-	for (p = part->first; p; p++) {
-		part_minmax(p);
-		if (p == part->last)
-			break;
-	}
 
-	for (p = part; p; p = p->next) {
-		if (maxx < p->x + p->w)
-			maxx = p->x + p->w;
-		if (minx > p->x)
-			minx = p->x;
-		if (maxy < p->y + p->h)
-			maxy = p->y + p->h;
-		if (miny > p->y)
-			miny = p->y;
-	}
-}
-
-static void part_graph(DP * part, int16_t level) {
-	DP * p;
-
-	for (p = part->first; p; p++) {
-		part_graph(p, level + 1);
-		_setcolor((p - part->first) % 8 + 7);
-		if (p->type & HOR) {
-			if (p->parent && p->parent->type & (VERT | TERM) && p->parent->y
-					&& p->parent->h) {
-				_moveto((p->x - minx) / scale, p->parent->y / scale);
-				_lineto((p->x - minx) / scale, (p->parent->y + p->parent->h)
-						/ scale);
-				_moveto((p->x - minx + p->w) / scale, p->parent->y / scale);
-				_lineto((p->x - minx + p->w) / scale, (p->parent->y
-						+ p->parent->h) / scale);
-			} else {
-				_moveto((p->x - minx) / scale, 0);
-				_lineto((p->x - minx) / scale, (maxy - miny) / scale);
-				_moveto((p->x - minx + p->w) / scale, 0);
-				_lineto((p->x - minx + p->w) / scale, (maxy - miny) / scale);
-			}
-
-		} else if (p->type & (VERT | TERM)) {
-			if (p->parent && p->parent->type & (HOR) && p->parent->x
-					&& p->parent->w) {
-				_moveto(p->parent->x / scale, (p->y - miny) / scale);
-				_lineto((p->parent->x + p->parent->w) / scale, (p->y - miny)
-						/ scale);
-				_moveto(p->parent->x / scale, (p->y - miny + p->h) / scale);
-				_lineto((p->parent->x + p->parent->w) / scale, (p->y - miny
-						+ p->h) / scale);
-			} else {
-				_moveto(0, (p->y - miny) / scale);
-				_lineto((maxx - minx) / scale, (p->y - miny) / scale);
-				_moveto(0, (p->y - miny + p->h) / scale);
-				_lineto((maxx - minx) / scale, (p->y - miny + p->h) / scale);
-			}
-		}
-		if (p == part->last)
-			break;
-	}
-}
 

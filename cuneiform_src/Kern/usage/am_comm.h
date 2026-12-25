@@ -78,7 +78,6 @@ Bool   AM_InitComm (uint16_t wRltOwnCode);
 void AM_DoneComm ();
 uint32_t AM_GetOperCode (uint16_t wLocCode);
 void   AM_RegiVert (Handle owner, char *lpName, Handle parent);
-void   AM_RegiVari (Handle owner, char *lpName, void *lpData, char *lpType);
 void AM_RegiHelp (Handle owner, const char *lpName, Bool32 bAppend);
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -*/
 uint32_t AM_WaitUserInput (Handle owner, Handle wnd);

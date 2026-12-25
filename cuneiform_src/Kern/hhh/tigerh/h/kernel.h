@@ -84,10 +84,6 @@ Bool kernel_set_user_dict(uchar *user_dict);
 
 //  Error status functions
 const char *get_message(uint16_t code);
-uint16_t get_error_status(void);
-Bool bool_status(void);
-void set_error_status(uint16_t group, uint16_t element);
-void clear_error_status(void);
 
 //	Convetrt to text
 Bool convert_to_text(puchar edfile, puchar textfile, uint16_t options, uint16_t codepage,

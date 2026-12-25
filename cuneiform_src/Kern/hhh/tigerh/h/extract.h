@@ -110,20 +110,15 @@ void StringFree (void);
 void StringNewDescriptor (void);
 Bool StringIncludes (STRING *p, STRING *q);
 void StringRemove (STRING *p);
-void StringRemoveFromUpDownLists (STRING *p);
 void StringSortLetters (STRING *pString);
 void StringSortDust (STRING *pString);
 
 void StringAddLetter1 (int iRoot);
-void StringAddLetter2 (STRING *p, int iRoot);
-void StringAddDust1 (int iRoot);
 void StringAddDust2 (STRING *p, int iRoot);
 
 void StringAccountRectangle1 (int iRoot);
 void StringAccountRectangle2 (STRING *p, int iRoot);
 
-void StringAccountRepresentationParameters1 (int iRoot);
-void StringAccountRepresentationParameters2 (STRING *p, int iRoot);
 
 STRING *StringAddToList (void);
 void StringOutput (void);

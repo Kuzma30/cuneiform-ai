@@ -114,29 +114,6 @@ STAT    stat_tabcr[256];
 STAT    stat_tabmd[256];
 STAT *  stat_tab;
 
-void print_stat(FILE * f,STAT * stat)
-{
- int i,j,k;
-
- for(i=1;i<16;i++){
-   for(j=0;j<16;j++){
-   // ╞╔Г═Б═БЛ Б╝╚Л╙╝ ╜╔ ╞ЦАБК╔ АБЮ╝╙╗
-       uchar * byte = (uchar *)(stat+i*16+j);
-       for(k=0;k<sizeof(STAT);k++)
-            if(byte[k])
-                {
-  fprintf(f,  "\n\n    "); for(j=0;j<16;j++)fprintf(f," %3c",i*16+j);
-  fprintf(f,  "\nmid ");   for(j=0;j<16;j++)fprintf(f," %3i",stat[i*16+j].mid);
-  fprintf(f,  "\nreal");   for(j=0;j<16;j++)fprintf(f," %3i",stat[i*16+j].real);
-  fprintf(f,  "\nmax ");   for(j=0;j<16;j++)fprintf(f," %3i",stat[i*16+j].max);
-  fprintf(f,  "\nmin ");   for(j=0;j<16;j++)fprintf(f," %3i",stat[i*16+j].min);
-  fprintf(f,"  \nn   ");   for(j=0;j<16;j++)fprintf(f," %3i",stat[i*16+j].n);
-                break;
-                }
-  }
- }
- memset(stat,0,sizeof(STAT)*256);// ╛═АА╗╒ ╛╝╕╔Б ║КБЛ ╗А╞╝╚Л╖╝╒═╜ ╞╝╖╓╜╔╔
-}
 #endif
 
 void font_let()

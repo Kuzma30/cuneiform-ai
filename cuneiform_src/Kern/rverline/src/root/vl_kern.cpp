@@ -94,12 +94,10 @@ static Rect16 Rc[MaxComps];
 static int WhatDo[MaxComps];
 /*------------extern functions------------------------------------------------*/
 void   SetReturnCode_rverline (uint16_t rc);
-uint16_t GetReturnCode_rverline ();
 Bool WasInitRVERLINE ();
 void GiveMemFor_FWP_Inst (int **ppWhatDo, int *nLimComp);
 Bool MyGetLines (LinesTotalInfo *pLti, int MaxNumLin, CLINE_container hCLINE, char *pStr);
 Bool MyReSetLines (void *vLti, int MaxNumLin, CLINE_container hCLINE);
-void MySetNegative (void *vB, CPAGE_page hCPage);
 Bool MyGetComp (CCOM_handle hCCOM, Rect16 *pRc, int *nRC, int MyMaxC, int Filter);
 void New_MarkVerifiedLines (void *vLti, CPAGE_page hCPage, Rect16 *pRc, int *pWhatDo
 		, int nComp, int *nZher, int *iZher, int MaxZher, Bool AbleShortVert);

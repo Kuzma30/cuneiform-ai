@@ -126,9 +126,6 @@ void * CRTurner::TurnDIB(void *pDIB, uint32_t wAngle) {
 	return NULL;
 }
 
-Bool32 CRTurner::FreeDIB(void *pDIB) {
-	return TRUE;
-}
 
 Bool32 CRTurner::TurnDIB(PCTDIB pInDIB, PCTDIB pOutDIB, uint32_t wAngle) {
 	Bool32 bRet;

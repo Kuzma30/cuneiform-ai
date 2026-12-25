@@ -201,90 +201,8 @@ int16_t def_locbas(CSTR_rast cl) {
 	return Ps;
 }
 
-void get_b_lines(CSTR_rast C, B_LINES *bas) {
-	int16_t dif;
-	CSTR_rast_attr attr;
-
-	if (C) {
-		CSTR_GetAttr(C, &attr);
-		def_locbas(C);
-		if (all_diffs_made) // are all diffs already defined ?
-		{
-			dif = attr.bdiff;
-			if (attr.difflg & (CSTR_db_down + CSTR_db_up)) {
-				//       if (attr.difflg & CSTR_db_up)   dif --;     // restore proper
-				//       else          dif ++;     // base diff without corrections
-				// Nick - 16.03.2001 - accord to  set CSTR_db_up,down
-				if (attr.difflg & CSTR_db_up)
-					dif++; // restore proper
-				else
-					dif--; // base diff without corrections
-			}
-		} else
-			// diff not defined yet
-			dif = obtain_diff(attr.col);
-		dif += minrow;
-	} else {
-		def_locbas(NULL);
-		dif = minrow;
-	}
-
-	if (Ps <= 0) {
-		Ps = 1;
-		bbs2 = bbs3 - 1;
-	}
-	if (bbs2 >= bbs3)
-		bbs2 = bbs3 - 1;
-	if (bbs1 >= bbs2)
-		bbs1 = bbs2 - 1;
-	if (bbs4 <= bbs3)
-		bbs4 = bbs3 + 1;
-	bas->ps = bbs3 - bbs2; //////////?????????? 940119 ???
-	bas->b0 = bbs0 + minrow;
-	bas->b1 = bbs1 + dif;
-	bas->b2 = bbs2 + dif;
-	bas->b3 = bbs3 + dif;
-	bas->b4 = bbs4 + dif;
-	bas->bm = bbsm + dif;
-	bas->n1 = Nb1;
-	bas->n2 = Nb2;
-	bas->n3 = Nb3;
-	bas->n4 = Nb4;
-}
 ///////////////
 // arg == column
-int16_t obtain_diff(int16_t arg) {
-	int16_t wl, ce, w1m, da, d1n;
-	CSTR_rast C;
-	CSTR_rast_attr attr;
-
-	w1m = d1n = 127;
-	wl = 0;
-	C = cell_f();
-	C = CSTR_GetNextRaster(C, f_letter);
-	//while ((C=C->nextl)->nextl)
-	for (; C; C = CSTR_GetNextRaster(C, f_letter)) {
-		CSTR_GetAttr(C, &attr);
-		if (!(attr.difflg & 4)) // base was not defined here ?
-			continue;
-		wl = attr.bdiff;
-		ce = attr.col;
-		da = arg - ce;
-		if (da == 0)
-			return wl;
-		if (da < 0) {
-			if (w1m == 127)
-				return wl;
-			if ((-da) < d1n)
-				return wl;
-			else
-				return w1m;
-		}
-		d1n = da;
-		w1m = wl;
-	}
-	return wl;
-}
 ////////////
 
 void complete_bas(const char *txt) {
@@ -633,45 +551,6 @@ rtn:
  return 1;
 }
 
-		////////////////
-void add_hist(CSTR_rast a, int16_t flg, uchar *begs) {
-	int16_t hcell, hbeg;
-	//lnhead *Lp1, *Lp2;
-	CCOM_lnhead *Lp1, *Lp2;
-	//c_comp *cp1;
-	CCOM_comp *cp1;
-	int16_t Lc1, lc1, rowd;
-	CSTR_rast_attr attr;
-
-	CSTR_GetAttr(a, &attr);
-	hcell = attr.row - minrow;
-	if ((rowd = -attr.bdiff) == -127)
-		rowd = 0;
-	rowd = rowd + hcell + 32;
-	//cp1 = a->env;
-	cp1 = CSTR_GetComp(a);
-
-	Lc1 = cp1->nl; // number of lines in component
-
-	//Lp1=(lnhead *) ( (char *)cp1 + cp1->lines + 2); // beginning of first line
-	Lp1 = (CCOM_lnhead *) (cp1->linerep + 2);
-	Lp2 = Lp1;
-	for (lc1 = 0; lc1 < Lc1; lc1++, Lp1 = Lp2) {
-		int16_t th;
-		//Lp2=(lnhead *) ((char *)Lp1+Lp1->lth);   // next line
-		Lp2 = (CCOM_lnhead *) ((char *) Lp1 + Lp1->lth); // next line
-		if (!(Lp1->flg & l_fbeg))
-			continue;
-		hbeg = Lp1->row;
-		th = MIN(hcell + attr.h, bbs3) - hcell; // part of cell above bs3
-		//  part of cell above bs3
-		if (5* hbeg >= 3* th )
-			continue; // line must begin above 2/5 of
-		// the part of cell height
-		// which is above bs3
-		begs[rowd + hbeg] += flg;
-	} // for all lines
-}
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //AK! crash at memset
 void hist_bot(int16_t x1, int16_t x2) {
@@ -838,28 +717,6 @@ int16_t bas_by_hist(int16_t x1, int16_t x2, int16_t fl) {
 	return 1;
 }
 
-void histb(int16_t x1, int16_t x2, int16_t flg, uchar *begs) {
-	CSTR_rast a;
-	CSTR_rast_attr attr;
-
-	memset(begs, 0, sizeof(lin_begs));
-	a = cell_f();
-	a = CSTR_GetNextRaster(a, f_letter);
-	// while ((a=a->nextl)->nextl != NULL)
-	for (; a; a = CSTR_GetNextRaster(a, f_letter)) {
-		//if (a->env == NULL) continue;
-		if (!CSTR_GetComp(a))
-			continue;
-
-		CSTR_GetAttr(a, &attr);
-
-		if (attr.col < x1)
-			continue;
-		if (attr.col >= x2)
-			break;
-		add_hist(a, flg, begs);
-	} // while letters and bads
-}
 
 void histes() {
 	int16_t i, m, m3, lb3;
@@ -1231,36 +1088,6 @@ void diffs_by_cells() {
 	} // while let_bad
 }
 
-void dbreset(int16_t filter) {
-	CSTR_rast B1;
-	CSTR_rast_attr attr;
-	uchar ret;
-	UniVersions vers;
-	int i;
-
-	ret = filter & 0xc0; // retain suppress & solid flags only
-	B1 = cell_f();
-	//while((B1=B1->next)->next)
-	for (B1 = CSTR_GetNext(B1); B1; B1 = CSTR_GetNext(B1)) {
-		CSTR_GetAttr(B1, &attr);
-		//B1->difflg &= ret;  // retain some flags
-		attr.difflg &= ret; // retain some flags
-		CSTR_SetAttr(B1, &attr);
-		if (filter & f_cut) {
-			CSTR_GetCollectionUni(B1, &vers);
-			//for (v0=B1->vers; v0->let != 0; v0++)
-			//{
-			//  if (v0->prob < 200)                 // was initially poor
-			//    v0->prob |= 1;                    // mark as cutten
-			//}
-			for (i = 0; i < vers.lnAltCnt; i++) {
-				if (vers.Alt[i].Prob < 200)
-					vers.Alt[i].Prob |= 1;
-			}
-			CSTR_StoreCollectionUni(B1, &vers);
-		}
-	}
-}
 /***************************************************************
  **************************************************/
 void hist_max(CSTR_rast a) {

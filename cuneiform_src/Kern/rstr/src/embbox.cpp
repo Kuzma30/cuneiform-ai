@@ -549,58 +549,7 @@ allK += nAll;
 }
 
 //----------------- Sorting events by BOX -------------------------------
-void wcomp_to_box(PWORD vector);
 
-void sort_events_box (PWORD list, int16_t nl)
-{
- PWORD lend, lcur, lcp;
- PWORD ncur, ncp;
- uint16_t ev_marks[100], probest;
- uint16_t vector[15], norm;
- uchar ocurlet;
- elmBOX  *matr,  *wmatr;
-
- memset (vector,0,sizeof(vector));
- wcomp_to_box(vector);
- if ((norm = long_sqrt((*scalar)(vector, vector)))==0)  norm = 1;
-
- ncur = ev_marks;	lcur = list;	lend = list+nl;
- indp = (indBOX *) tableBOX;    matr = (elmBOX *) (tableBOX+1024);
- do
-  {
-     *ncur = 327;	ocurlet = *(puchar)lcur;
-     wiptr=&indp[ocurlet];
-     if ((!wiptr->ltr) ||                 // no such letter in table
-      (strchr(forbidBOX,ocurlet)))      // forbidden in BOX
-	 continue;
-     //wmatr=(elmBOX *)((puchar)matr+wiptr->numel);
-     wmatr=matr+wiptr->numel;
-     while(1)
-      {
-       probest=(*scalarf)(wmatr->vect, vector, norm);
-       if (probest > *ncur)
-	{
-	 if (probest > 32767)     probest=32767;
-	 *ncur = probest;
-	}
-       probest = wmatr->list;
-       if (!probest) break;
-       //wmatr=(elmBOX *)((puchar)matr+probest);
-       wmatr=matr+wiptr->numel;
-      }
-
-    ncp = ncur; lcp = lcur;
-    while (ncp != ev_marks)
-     {
-      if (*ncp <= *(ncp-1)) break;
-      if (*(((puchar)lcp)+1) < *(((puchar)lcp)-1)) break;
-      probest = *ncp; *ncp = *(ncp-1); ncp--; *ncp = probest;
-      probest = *lcp; *lcp = *(lcp-1); lcp--; *lcp = probest;
-     }
-
-  } while (ncur++, ++lcur != lend);
-
-}
 
 //--------------------- Load BOX tables ----------------------------------
 
@@ -761,77 +710,7 @@ puchar load_BOX(puchar free)
 }
 
 
-void load_font( int16_t  font )
-{
-
- if( font ){
-    memcpy(full_list,font_full_list,512*sizeof(puchar));
-    tableBOX = (char*)(fontBOX);
- }
- else{
-    memcpy(full_list,omni_full_list,512*sizeof(puchar));
-    tableBOX = (char*)(omniBOX);
- }
-
- return;
-}/*load_font*/
+/*load_font*/
 
 
-puchar  preload_font_BOX( puchar free )
-{
- int16_t   i;
-// int32_t  l;
-// uchar  workLetter;
-// StructTree *tmp=(StructTree *)auto_pool;               //AK
-
- /*
- i = 0;
- workLetter = 1;
- while( workLetter )
-   {
-    workLetter = tmp[i].let;
-    if( !workLetter )
-      { //AK 29.04.97 sizeof(struct StructTree) = 12 (!) ?
-       fontBOX = auto_pool + tmp[i].tr1;                //AK 29.04.97
-       l = tmp[i].tr2 - tmp[i].tr1;                     //AK 29.04.97
-
-	   break;
-      }
-    i++;
-   }
-
-*/
- correct_let_tables(); // overload lang depending tables А╛. Д═╘╚ ACC_TABS.c
- correct_letters_pidx_table(); // overload proportinal tab
-
- {
-  indBOX *o;
-  elmBOX *m;
-  int size_m;
-
-  size_m = sizeof(*m);                            //AK 29.04.97
-  o=(indBOX  *)fontBOX;
-  m=(elmBOX  *)(fontBOX+1024);
-//Followed makes vissssssss!                      //AK 10.04.97
-// sizeof(elmBOX) = 0 - ?        see embbox.h for def. struct elmBOX
-/*
-  while (++o != (indBOX *) m)
-     o->numel *= size_m;      //AK 29.04.97
-  while (free-(puchar)m > 0)
-    {
-     m->list *= size_m;        //AK 29.04.97
-     m++;
-    }
-*/
- }
-
- tableBOX = (char*)(fontBOX);
-
- for (i=0; i<16; i++)
-   free = list_BOX(free,i);
- for (i=32; i<512; i++)
-   free = list_BOX(free,i);
- memcpy(font_full_list,full_list,512*sizeof(puchar));
-
- return  free;
-}/*preload_font_BOX*/
+/*preload_font_BOX*/

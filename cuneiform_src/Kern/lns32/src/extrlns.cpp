@@ -86,7 +86,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "decl.h"
 
-   Bool  cdecl  ExtrLinesIsOk(void);
 	/* Implementation ************************/
 	static   THVSegBambuk  *   hvSB = NULL;
 	static   TRasterBambuk *   hRB  = NULL;
@@ -509,16 +508,6 @@ Bool ExtrLinesGetInfo(  LinesTotalInfo * lti,
    return TRUE;
 }
 
-Bool ExtrLinesIsOk(void)
-{
-	if ((hvSB == NULL) || (!hvSB->isOk()))  return WRONG();
-	if ((hRB  == NULL) || (!hRB->isOk() ))  return WRONG();
-	if ((hLB  == NULL) || (!hLB->isOk() ))  return WRONG();
-	if ((vRB  == NULL) || (!vRB->isOk() ))  return WRONG();
-	if ((vLB  == NULL) || (!vLB->isOk() ))  return WRONG();
-
-   return TRUE;
-}
 
 static Bool _PreSwp( LnsInfoArray& larr, Bool hor )
 {

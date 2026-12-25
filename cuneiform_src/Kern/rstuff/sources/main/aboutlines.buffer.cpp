@@ -81,36 +81,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "un_err.h"
 /*------------extern functions------------------------------------------------*/
 Bool LoadComps_rv (CCOM_handle hC, void *vB, char *pStr, int Filter);
-Bool ReferForLinesAM (void *vLinePool, void *vB, int Aim);
-Bool ReferForLinesVP (void *vLti, void *vB);
 /*----------------------------------------------------------------------------*/
-Bool GetComplexData_rv (int Type, int Aim, void *vB, void **vvData)
-{
-	int Ind;
-	Bool ret;
-	UN_BUFF *pB;
-	pB = (UN_BUFF *)vB;
-	*vvData = NULL;
-	switch ((UN_LOADDATA)Type)
-	{
-		case UN_LD_LinesVP :
-			Ind = FindSuchData (vB, UN_DT_LinesTotalInfo);
-			if (Ind < 0)
-				return RV_EMPTY;
-			*vvData = pB->vPart[Ind];
-			ret = ReferForLinesVP (*vvData, vB);
-			return ret;
-		case UN_LD_LinesAM :
-			Ind = FindSuchAimedData (vB, UN_DT_RltLinePool, Aim);
-			if (Ind < 0)
-				return RV_EMPTY;
-			*vvData = pB->vPart[Ind];
-			ret = ReferForLinesAM (*vvData, vB, Aim);
-			return ret;
-		default :
-			return RV_FALSE;
-	}
-}
 /*----------------------------------------------------------------------------*/
 /*----------------------------------------------------------------------------*/
 /*----------------------------------------------------------------------------*/

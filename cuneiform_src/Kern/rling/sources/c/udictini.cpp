@@ -118,49 +118,4 @@ uint32_t LoadUserDict(char *DictName, char *pool, uint32_t pool_size,
 	return MAX_VOC_SIZE;
 }
 
-uint32_t InitializeNewUserDict(char *pool, uint32_t pool_size, voc_state *user_dict) {
-#ifdef TURBO_C
-	if(TEST_PRPH(pool))
-	pool=ALI_PR(pool);
-#endif
 
-	if (pool_size < MAX_VOC_SIZE)
-		return 0;
-
-	user_dict -> vocseg = (uchar*)SET_VOC_ROOT(pool);
-	voc_init(user_dict);
-
-	return MAX_VOC_SIZE;
-}
-
-void ResetUserDict(voc_state * user_dict) {
-	user_dict ->lev = -1;
-}
-//////////////////////////////////////////////////////////////////////////////////////////////////////
-//
-Bool CloseUserDictionary(uchar * DictName, voc_state *user_dict) {
-	if (user_dict -> state & VOC_CHANGED) {
-		char w[80];
-		int32_t size;
-		int16_t h;
-
-		strcpy(w, (const char*)(DictName));
-		h = TGOPEN(VC_STREAM, w, O_CREAT, S_IREAD);
-
-		if (h == -1) {
-			/* MsgBox("failed to open"); */
-			return FALSE;
-		}
-
-		size = TGWRITE(h, V_POINT(user_dict ->vocseg, 0), user_dict ->vocfree);
-		TGCLOSE(h);
-
-		if (size != (int32_t) user_dict->vocfree) {
-			/* MsgBox("wrong size"); */
-			return FALSE;
-		}
-
-		user_dict -> state &= (~VOC_CHANGED);
-	}
-	return TRUE;
-}

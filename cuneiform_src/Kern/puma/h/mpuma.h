@@ -260,7 +260,6 @@ EXTERN CIMAGEBITMAPINFOHEADER info;
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 //functions
 void SetReturnCode_puma(uint32_t rc);
-uint32_t GetReturnCode_puma();
 char * GetModulePath();
 char * GetModuleTempPath();
 char * GetResourceString(uint32_t id);
@@ -273,9 +272,7 @@ void GiveWorkBuff(void **vvBuff, int *Size);
 //use SJTL.dll
 void My_SJTL_Init(void);
 int My_SJTL_save(const char* filename);
-int My_SJTL_save_old(char *filename, CSTR_line lino, int nfield);
 int My_SJTL_open(const char *frmname, const char *jtlname);
-int My_SJTL_mkfrm(char *frmname);
 void My_SJTL_close(void);
 void My_SJTL_Done(void);
 
@@ -307,7 +304,6 @@ Bool32 rexcProgressStep(uint32_t);
 Bool32 ExtractComponents(Bool32 bIsRotate, CCOM_handle * prev_ccom, puchar name);
 Bool32 RemoveLines(Handle hccom, CPAGE_page hcpage, puchar * pDIB);
 void SetOptionsToFRMT(void);
-Bool32 SaveToText(char * lpOutFileName, int code);
 // Функции прогресс индикатора.
 // 1. Для инициализации внутреннего счетчика надо вызвать InitPRGTIME. Возвращает TRUE, если выполняется впервые
 // 2. Внутри одной функции разбиение идет всегда от 0 до 100 процентов

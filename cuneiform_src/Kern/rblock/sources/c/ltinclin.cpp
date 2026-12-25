@@ -515,19 +515,7 @@ Bool InclinesAccount (void)
 }
 */
 
-void IdealXY (int16_t x, int16_t y, int16_t *px, int16_t *py)
-{
-    *px = (int16_t) (x + (int32_t) y * nIncline / INCLINE_FACTOR);
-    //*py = (int16_t) (y - (int32_t) *px * nIncline / INCLINE_FACTOR);
-	*py = (int16_t) (y - (int32_t) x * nIncline / INCLINE_FACTOR); // Piter
-}
 
-void RealXY (int16_t x, int16_t y, int16_t *px, int16_t *py)
-{
-    *py = (int16_t) (y + (int32_t) x * nIncline / INCLINE_FACTOR);
-    //*px = (int16_t) (x - (int32_t) *py * nIncline / INCLINE_FACTOR);
-    *px = (int16_t) (x - (int32_t) y * nIncline / INCLINE_FACTOR); // Piter
-}
 
 void RotatePageToIdeal (void)
 {

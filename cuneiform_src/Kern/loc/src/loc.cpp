@@ -92,12 +92,7 @@ extern int32_t recog_letter(void);
 extern int32_t recog_letter_lp(ExtComponent *ec, uchar *lp,uint16_t lth);
 
 
-static void *EvnAlloc(uint32_t len) { return malloc(len); }
-static void  EvnFree(void *ptr,uint32_t len) { free(ptr); }
-static int32_t GetFileLength(int32_t handle) { return filelength(handle);}
 
-static inline void* my_alloc(uint32_t a0) { return EvnAlloc(a0); }
-static inline void my_free(void *a0, uint32_t a1) { EvnFree(a0, a1); }
 
 
 

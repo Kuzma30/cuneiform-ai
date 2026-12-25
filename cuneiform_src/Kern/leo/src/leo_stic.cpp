@@ -96,16 +96,9 @@ static Bool32   leo_stick_thin_prop(RecRaster *r,int ang[],int num, int den);
 static Bool32   leo_stick_thin(RecRaster *r,int inc,int num, int den);
 static Bool32   leo_stick_make_tab(int inc, int h, int     tab_angle[]);
 static void     leo_save_rl(uint16_t *lpool);
-static uint16_t * leo_rest_rl(void);
 static int32_t    leo_num_of_long_sticks(RecVector *vSticks,int Cnt, int h);
 static Bool32   leo_wide_stick(RecVector *vSticks,int Cnt, int h, int w);
-static Bool32   leo_test_inclinable(RecVersions *v);
-static int      leo_get_first_pixel(uchar *r,int d);
-static int      leo_get_last_pixel(uchar *r,int d);
-static int      leo_shift_raster(   uchar *raster, int dx, int dy,
-                        int tab_angle[]);
 static int      leo_current_slash_level(void);
-static int32_t    leo_get_incline(RecObject*  object);
 
 Bool32 similar_i(RecRaster *rs)
 {
@@ -130,34 +123,6 @@ return  abs(i-w)<=MAX(w/4,2)||
         i>3&&i<h/5; // similar to square
 }
 
-Bool32  leoRecogSimpleStick( RecObject*  object )
-{
-Bool32 ret=FALSE;
-if( !nIsPrint )
-   {
-   ret = ( (leo_alpha_type==ALPH_ROM?1:object->recData.lwCompCnt==1) &&
-           object->recData.recRaster.lnPixWidth*4<=
-           object->recData.recRaster.lnPixHeight);
-   }
-else
-   {
-   if ( object->recData.lwCompCnt==1 &&
-           object->recData.recRaster.lnPixWidth*3<=
-           object->recData.recRaster.lnPixHeight)
-           ret=TRUE;
-   if ( object->recData.lwCompCnt==2 &&
-           object->recData.recRaster.lnPixWidth*4<=
-           object->recData.recRaster.lnPixHeight &&
-           similar_i(&object->recData.recRaster) )
-           ret=TRUE;
-   if(  (leo_typ_of_font&(LEO_FONT_MTR)) &&
-           object->recData.recRaster.lnPixWidth*4<=
-           object->recData.recRaster.lnPixHeight)
-           ret=TRUE;
-   }
-
-return ret;
-}
 
 Bool32 leo_stick_make_tab(int inc, int h, int     tab_angle[])
 {
@@ -179,13 +144,6 @@ static int  hist_wid[128],
             hist_num[128];
 static int32_t  slash_level=700;
 
-int32_t   leo_stick_horiz_hist(int h)
-{
-int s,i;
-for(s=i=0;i<h;i++)
-    s+=(hist_num[i]>1);
-return s;
-}
 
 static Bool32 leo_stick_thin_prop(RecRaster *r,int ang[],int num, int den)
 {
@@ -241,10 +199,6 @@ while(1)  {
 return;
 }
 
-static uint16_t * leo_rest_rl(void)
-{
-return save_pool;
-}
 
 // !!!!!!!!!!!!!!!!! USING FIXED STRUCT OF LNHEAD !!!!!!!!!
 // return : 0 - non stick
@@ -559,73 +513,8 @@ return;
 
 
 
-void leo_set_simple_sticks_group(RecVersions *ver,
-                      unsigned char alphabet[], int32_t nose_1)
-{
-ver->lnAltCnt=0;
-ver->lnAltMax=REC_MAX_VERS;
-if( alphabet['I'] )
-	{
-	ver->Alt[ver->lnAltCnt].Code='I';
-    ver->Alt[ver->lnAltCnt].CodeExt=0;
-	ver->Alt[ver->lnAltCnt].Prob=255;
-	ver->Alt[ver->lnAltCnt].Method=REC_METHOD_FINAL;
-	ver->lnAltCnt++;
-    if( alphabet['1'] )
-	    {
-	    ver->Alt[ver->lnAltCnt].Code='1';
-        ver->Alt[ver->lnAltCnt].CodeExt=0;
-	    ver->Alt[ver->lnAltCnt].Prob=255;
-	    ver->Alt[ver->lnAltCnt].Method=REC_METHOD_FINAL;
-	    ver->lnAltCnt++;
-	    }
-
-	}
-else
-	{
-    if( alphabet['1'] && !(leo_typ_of_font&LEO_FONT_MTR) )
-	    {
-	    ver->Alt[ver->lnAltCnt].Code='1';
-        ver->Alt[ver->lnAltCnt].CodeExt=0;
-	    ver->Alt[ver->lnAltCnt].Prob=255;
-	    ver->Alt[ver->lnAltCnt].Method=REC_METHOD_FINAL;
-	    ver->lnAltCnt++;
-	    }
-	}
-
-if( alphabet['|']||nIsPrint&&alphabet[stdAnsiToAscii(((uchar)'û'))] )
-	        {
-	        ver->Alt[ver->lnAltCnt].Code='|';
-            ver->Alt[ver->lnAltCnt].CodeExt=0;
-	        ver->Alt[ver->lnAltCnt].Prob=(leo_typ_of_font&LEO_FONT_MTR)?255:127;
-	        ver->Alt[ver->lnAltCnt].Method=REC_METHOD_FINAL;
-	        ver->lnAltCnt++;
-            }
-
-return;
-}
 
 
-void leo_set_simple_sticks_print(RecVersions *ver,
-                      unsigned char alphabet[], uchar prob_stick)
-{
-ver->lnAltCnt=0;
-ver->lnAltMax=REC_MAX_VERS;
-
-ver->Alt[ver->lnAltCnt].Code='|';
-ver->Alt[ver->lnAltCnt].CodeExt=0;
-ver->Alt[ver->lnAltCnt].Prob=prob_stick;
-ver->Alt[ver->lnAltCnt].Method=REC_METHOD_FINAL;
-ver->lnAltCnt++;
-
-ver->Alt[ver->lnAltCnt].Code='1';
-ver->Alt[ver->lnAltCnt].CodeExt=0;
-ver->Alt[ver->lnAltCnt].Prob=prob_stick/2;
-ver->Alt[ver->lnAltCnt].Method=REC_METHOD_FINAL;
-ver->lnAltCnt++;
-
-return;
-}
 
 
 Bool32 leo_small_object(RecObject *object,int wlim, int hlim)
@@ -694,14 +583,6 @@ if( is_pool && ver->lnAltCnt )
 return;
 }
 
-void leo_swap(RecAlt *Alt0,RecAlt *Alt2)
-{
-RecAlt Alt;
-Alt=*Alt2;
-*Alt2=*Alt0;
-*Alt0=Alt;
-return;
-}
 
 void Filtrate3Str(uint32_t *po,uint32_t *pc, int len32)
 {
@@ -1035,135 +916,16 @@ return FALSE;
 }
 
 
-static Bool32 leo_test_inclinable(RecVersions *v)
-{
-uchar   inc_let[]="1ÉÖÅÍÃØÙÛÂÏÐ×ÈÒÜÁÞ";
-if( v->lnAltCnt<1 )
-    return FALSE;
-return (memchr(inc_let,v->Alt[0].Code,sizeof(inc_let))!=NULL) ;
-}
-
-void leo_setup_inc(RecObject*  object)
-{
-if( !leo_test_inclinable(&object->recResults) )
-    return;
-
-return;
-}
 
 
 
-static int leo_get_first_pixel(uchar *r,int d)
-{
-int i;
 
-for(i=0;i<d && (*r)==0;i++,r++);
 
-if( i==d )
-	return(d<<3);
-
-return( (i<<3)+start_pos[*r] );
-}
-
-static int leo_get_last_pixel(uchar *r,int d)
-{
-int i;
-
-r += d-1;
-
-for(i=0;i<d && (*r)==0;i++,r--);
-
-if( i==d)
-	return(d<<3);
-
-return( (i<<3)+last_pos[*r] );
-}
 /* --------------------------------------------------------*/
 /* shift any row of raster[dy][(dx+7)>>3] to tab_angle[i]  */
 /*      max_shift - max offset of string                   */
 /* result : raster *res, return : new width of raster      */
-static int leo_shift_raster(   uchar *raster, int dx, int dy,
-                        int tab_angle[])
-{
-int  i = 0, ii = 0, j = 0, Dx = 0, d = 0, dd = 0, c = 0, db = 0;
-uchar     *r, *rr, s1, s2, s3;
-int max_shift,left;
-int dir = tab_angle[0];
-uchar   res[REC_MAX_RASTER_SIZE];
 
-d  = REC_GW_WORD8 (dx);
-db = (dx+7)/8;
-
-for (r=raster,max_shift=32000,left=i=0; i<dy; i++,r+=d)
-  {
-  c = leo_get_first_pixel(r,d)+tab_angle[i];
-  if( max_shift>c )
-    max_shift = c;
-  }
-
-for (r=raster,left=i=0; i<dy; i++,r+=d)
-  {
-  c = d*8-leo_get_last_pixel(r,d) - (max_shift-tab_angle[i]);
-  if( left<c )
-    left = c;
-  }
-
-Dx = left;
-dd = REC_GW_WORD8 (Dx);
-
-if( dir==0 )
-  {
-  memcpy (res, raster, dd*dy);
-  return (dx);
-  }
-memset (res, 0, dd*dy);
-for (r=raster,ii=i=0; i<dy; i++,r+=d, ii+=dd)
-  {
-  c = max_shift-tab_angle[i];
-  if( c>0 )
-      {
-      rr = res + ii ;
-      s1 = c&7;   s2 = 8 - s1; s3 = (c>>3);
-
-      for( j=0; j<db-1; j++)
-        rr[j] = (r[s3+j+1]>>s2) | (r[s3+j]<<s1);
-      rr[j]  |= (r[s3+j]<<s1);  // last
-      }
-  else if(c==0 )
-      {
-      memcpy(res+ii,r,db);
-      }
-  else if(c<0 )
-      {
-      c=-c;
-      rr = res + ii ;
-      s1 = c&7;   s2 = 8 - s1; s3 = (c>>3);
-      rr[s3+0] = r[0]>>s1;
-      for( j=1; j<db; j++)
-        rr[s3+j] = (r[j-1]<<s2) | (r[j]>>s1);
-      rr[s3+j]  |= (r[j-1]<<s2);
-      }
-  }
-memcpy (raster, res, dd*dy);
-return (Dx);
-}
-
-void leo_erect(RecObject* object,int inc)
-{
-int ang[256];
-if( inc>0 )
-    return;
-if( !leo_stick_make_tab(inc, object->recData.recRaster.lnPixHeight,
-                        ang) )
-    return;
-object->recData.recRaster.lnPixWidth =
-leo_shift_raster(   object->recData.recRaster.Raster,
-                    object->recData.recRaster.lnPixWidth,
-                    object->recData.recRaster.lnPixHeight,
-                    ang);
-object->recData.lwCompCnt = EVNGetNumComp(  & object->recData.recRaster  )  ;
-return;
-}
 
 
 void leo_clear_stat(void)
@@ -1213,61 +975,4 @@ return abs(leo_av_inc1/leo_av_inc_n1);
 }
 
 
-static int32_t leo_get_incline(RecObject*  object)
-{
-RecVector *v;
-int i,s,n,k,kz, h;
 
-if( !object->recData.lwSticksCnt ||
-    !leo_test_inclinable(&object->recResults) )
-    return 0;
-h = object->recData.recRaster.lnPixHeight;
-v = object->recData.vSticks;
-n = object->recData.lwSticksCnt;
-for(s=k=kz=i=0;i<n;i++,v++)
-    {
-    if( v->Mx > v->My &&  v->incline < 0 && abs(v->incline)>300 )
-        {
-        s += v->incline;
-        k++;
-        }
-    if( v->Mx > v->My &&  abs(v->incline)<=300 && (v->len*2)>=h*1)
-        {
-        kz++;
-        }
-    if( v->Mx > v->My &&  abs(v->incline)<=450 && (v->len*3)>=h*2)
-        {
-        kz++;
-        }
-    }
-if( k && !kz )
-    s /= k;
-else
-    s = 0;
-return s;
-}
-
-void leo_add_inc(RecObject*  object)
-{
-uchar   inc_let[]="1ÉÖÅÍÃØÙÛÂÏÐ×ÈÒÜÁÞ";
-RecVersions *v;
-int inc;
-
-v = &object->recResults;
-if( v->lnAltCnt<1 )
-    return ;
-if( memchr(inc_let,v->Alt[0].Code,sizeof(inc_let))==NULL)
-    return;
-if( object->recData.lwStatus & REC_STATUS_STIC )
-    {
-    inc = leo_get_incline(object);
-    leo_av_inc  += inc;
-    leo_av_inc_n++ ;
-    if( v->Alt[0].Code=='1' )
-        {
-        leo_av_inc1  += inc;
-        leo_av_inc_n1++ ;
-        }
-    }
-return;
-}

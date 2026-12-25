@@ -85,26 +85,6 @@ static int32_t             InitCount =                         0;
 static Bool32            InitDone =                          FALSE;
 //////////////////////////////////////////////////////////////////////////////////
 //
-Bool APIENTRY DllMain( Handle hModule,
-                        uint32_t ul_reason_for_call,
-                        pvoid lpReserved )
-{
-    switch( ul_reason_for_call )
-	{
-    case DLL_PROCESS_ATTACH:
-		hInst = hModule;
-		break;
-    case DLL_THREAD_ATTACH:
-		break;
-    case DLL_THREAD_DETACH:
-		break;
-    case DLL_PROCESS_DETACH:
-		break;
-    }
-    return TRUE;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
 CFIO_FUNC(Bool32) CFIO_Init(uint16_t wHeightCode,Handle hStorage)
 {
 	SetReturnCode_cfio(IDS_CFIO_ERR_NO);
@@ -178,12 +158,6 @@ void SetReturnCode_cfio(uint16_t rc)
 {
 	if ( rc == IDS_CFIO_ERR_NO || wLowRC == IDS_CFIO_ERR_NO )
 		wLowRC = rc;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-uint16_t GetReturnCode_cfio()
-{
-	return wLowRC;
 }
 //////////////////////////////////////////////////////////////////////////////////
 //

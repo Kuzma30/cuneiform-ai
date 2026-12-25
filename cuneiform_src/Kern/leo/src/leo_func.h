@@ -58,44 +58,31 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define __LEO_FUNC_H__
 // functions from module leo.c
-void    leo_kill(RecVersions *v,uchar *kill_list);
 void    leo_reduce_typefaces(RecVersions *v);
-void    leo_clear( RecVersions *v);
 int     leo_sort_vers_prob(RecVersions *v);
-int     leo_sort_vers_info(RecVersions *v);
 void    leo_compress( RecVersions *v);
 void    leo_decode_to_ansi( RecVersions *v);
 void    leo_decode_to_acsii( RecVersions *v);
 void    LeoAddPVers(int Probs[],RecVersions *v);
 void    leoProbsToVer_expert(int Probs[],RecVersions *v,RecVersions *mod);
-void    LeoProbsToVer(int Probs[],RecVersions *v);
 Bool32  leo_add_vers(RecVersions *dst, RecVersions *src);
 int     leo_exist_code(RecVersions *ver, uchar code);
 void    leo_set_max_vers(RecVersions *v,int p);
 int     leo_comp_codes(uchar c1, uchar c2);
 uchar * leo_strchr_codes(uchar *c1, uchar c2);
 uchar * leo_strchr_codes_ansi(uchar *c1, uchar c2);
-void    leo_over( RecVersions *ver, RecVersions *alph);
-int     leo_exist_codes(RecVersions *ver, uchar *codes);
 void    add_to_prob_array(uchar prob[],RecVersions *v);
-void    VersToAlph(RecVersions *ver,uchar alphabet0[]);
 void    leo_expert_prob( RecVersions *v,uint16_t *v3x5, RecRaster *r ,
                          uchar prob_3x5[], uchar prob_iva[], int32_t prn,
                          Bool32 bonus, Bool32 enable5x3);
 
 /// functions from module leo_stick
 int     leo_get_global_incline(void);
-void    leo_set_simple_sticks_group(RecVersions *v,unsigned char al[],int32_t nose);
 Bool32  leo_small_object(RecObject *object,int wlim, int hlim);
 int32_t   leo_wide_object(RecObject *object);
 Bool32  leo_big_object(RecObject *object,int wlim, int hlim);
-Bool32  leoRecogSimpleStick( RecObject*  object );
-void    leo_add_inc(RecObject*  object);
 void    leo_clear_stat(void);
-int32_t   leo_stick_horiz_hist(int h);
 Bool32  leo_is_stick(RecObject*  object);
-void    leo_setup_inc(RecObject*  object);
-void    leo_erect(RecObject* object,int inc);
 void    leo_set_sticks_group(   RecVersions *v, int32_t ret,
                                 unsigned char alph[], int32_t simple_st, int32_t nose_1);
 int32_t   leo_recog_stick(uint16_t *lpool, int w, int h);
@@ -120,7 +107,6 @@ Bool32 leoRecogCharPRN_expert(RecRaster*  recRaster, RecVersions* over);
 
 // functions from module LEO_DLL.C
 void    leo_snapChar(RecVersions *ver, const char *tit, int enable);
-void    leo_snapChar3x5(RecVersions *ver, char *tit, int enable);
 void    leo_snapRes2Str(RecVersions *ver, char *buf);
 Bool32  leoSnpInRect( Rect16* pRect, int32_t nSkew );
 

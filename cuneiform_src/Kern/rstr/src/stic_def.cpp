@@ -1092,103 +1092,12 @@ return(n);
 /* transform list of intervals *lin to array of center_interval          */
 /* and make abris-arrays left[],right[]. used in function typ_thin_stick */
 /* During EVENTS-pass comps are unknown - we have (lnhead * ) only       */
-static int16_t lnhead_to_centers(lnhead *lin, int16_t wid,
-		    center_interval center[],uchar left[], uchar right[])
-{
- int16_t ll,ind,n;
- lnhead   *line;
- interval *inter;
- uchar l,r,h;
- center_interval *p_center=&center[0];
-
-for (n=0,line=lin; (ll=line->lth)>0; line=(lnhead *)((pchar)line+ll))
-	{
-	h=(uchar)line->h;
-	n += h;
-	if( n>=LIMIT_CENTER )
-		return( 0 );
-	for( ind=line->row,inter=(interval *)((pchar)line+sizeof(lnhead));
-			h ;ind++,h--,inter++)     /* one line    */
-		{
-		uchar inter_e = inter->e, inter_l = inter->l;
-		r = wid     - inter_e;            /* one interval */
-		l = inter_e - inter_l;
-
-		if( right[ind]>r )  right[ind] = r;
-		if( left[ind]>l  )  left[ind]  = l;
-
-		p_center->col   = l + inter_e - 1 ;  /* center*2 */
-		p_center->row   = ind;
-		p_center->len   = inter_l;
-		p_center++;
-		}
-	}
-
-return(n);
-}
 
 /* typ_thin_stick : study thin stick (width<=4) for EVENTS-pass		*/
 /*     *lin - list of intervals, dy - height, dx - width of c_comp	*/
 /*     return : propabilites letters 'f','r','t'  ( 0b00ttrrff or 0 )	*/
 /*              tt,rr,ff = 01(bad),10(good),11(verybad)			*/
 			// here was DEBUG_GRAPH
-uint16_t typ_thin_stick(lnhead *lin,int16_t dy,int16_t dx)
-{
-int16_t wide,opt,left_mode,right_mode,inc_v, nc, num_angles,f_a;
-uint16_t ret=0;
-STICK_CHARS left_chars,right_chars;
-STICK_SIGNUMS signums;
-
-//////if (dx==3 && dy==18)  {mkm1=mkm2=mkm3=mkm4=mkm5=0x7777;}
-
-			// here was DEBUG_GRAPH
-//////	memset(left, 0xFF, dy );
-//////	memset(right,0xFF, dy );
-	memset(GL_left0, 0xFF, dy );
-	memset(GL_right0,0xFF, dy );
-
-//////	if( (nc = lnhead_to_centers(lin,dx,center,left,right))==0 )
-	if( (nc = lnhead_to_centers(lin,dx,GL_center,GL_left0,GL_right0))==0 )
-		return(0);  /* too many intervals */
-
-if ( num_of_lines (GL_center, nc, dy, GL_hist_int) )
-	return(0); /* non stick:>1lines*/
-
-num_angles =   sizeof(stick_inc_rs)/sizeof(stick_inc_rs[0]);
-f_a=first_tg(stick_inc_rs, num_angles, nIncline );
-num_angles=MIN(LIMIT_OF_ANGLES,
-           sizeof(stick_inc_rs)/sizeof(stick_inc_rs[0])-f_a-1);
-
-if( make_center_line(GL_center, (int16_t)(nc-(GL_center[nc-1].len==1)),
-		     GL_left0, GL_right0,dy, dx,
-		     &stick_inc_rs[f_a], num_angles, GL_tab_angle,
-         0, 0, 1, 0, &wide, GL_hooks, &inc_v, 1) ) // with correct
-	return(0); /* abnormal set of ceneters : silmular to (,) or */
-		   /* not exist center-line                         */
-
-opt = ((MAX( GL_tab_angle[0], GL_tab_angle[dy-1] ))>>1)<<1;
-abris_expansion (GL_left0, GL_right0, dy, dx, GL_tab_angle);
-
-set_stick_char (GL_left0, GL_right0, GL_hooks, dy, dx, opt, wide,
-		(int16_t)(opt - MIN ( GL_tab_angle[0], GL_tab_angle[dy-1] )),
-		0, 0, 0, 0,  0,		// NB: LAST ZERO PAR - inc_num (?????)
-		&left_chars, &right_chars, &signums,
-		&left_mode, &right_mode);
-
-ret = similar_wide_frt1(&left_chars,&right_chars);
-
-//////if (dx==3 && dy==18)  {mkm1 = dx; mkm2 = dy; mkm3 = ret;}
-
-if (dy>16 && dx<4)
-  ret |= 0x0C;  // 09.07.1993 SUPPRESS 'r'
-
-//////if (dx==3 && dy==18)  mkm4 = ret;
-if (language == PUMA_LANG_POLISH &&
-    similar_l_stroked(&left_chars,&right_chars,&signums) )
-  ret |= 0x300;
-
-return(ret);
-}
 /*-----------------------------------------------------------------------*/
 /* if abris(fun[0:n-1]) is arc curve(w-limit wide) return 1 else return 0  */
 /*static int16_t abris_convexity(uchar fun[],int16_t n,int16_t w)

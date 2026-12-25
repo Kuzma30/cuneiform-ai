@@ -72,7 +72,6 @@ int16_t *stat_gistoGramma(int16_t *X, int16_t n);
 //возвращает индекс "главного" максимального элемента массива
 int16_t stat_index_GlobMax(int16_t *Y, int16_t k, int16_t inequality);
 //уточненный поиск индекса главного" максимального элемента массива
-int16_t stat_alt_indexMax(int16_t *Y, int16_t k, int16_t diff, int16_t b3);
 //возвращает индекс второго максимального элемента массива,
 //находящего слева от "главного"
 int16_t stat_index_LeftLocMax(int16_t *Y, int16_t k0);

@@ -1239,55 +1239,6 @@ servBOX *make_broken_raster(s_glue *GL, int16_t rq)
  return &SBOX;
  }
 
-void snBOX(cell *b)
- {
- s_glue GL;
- GL.arg=GABOXt;
- crepat(b,&GL,0,0);
- crecell(b,&GL,3);
- if (b->nvers)
-  dmiBOX(b,&GL,1);
- GL.arg=0;
- set_bad_cell(b);
- dmiBOX(b,&GL,1);
- GL.arg=GABOXl;   // no LINEAR !!
- set_bad_cell(b);
- dmiBOX(b,&GL,1);
- }
 
 
-int16_t  simpleBOX( cell *C, int16_t typl ) //(cell,128) for full exept 1l
-{
-   s_glue  GL;
-
-   GL.celist[0] = C;
-   GL.celist[1] = NULL;
-   GL.complist[0] = C->env;
-   GL.complist[1] = NULL;
-   GL.ncell=1;
-
-   crecell(C,&GL,3);
-   embBOXF(&SBOX,typl,(Bool)((C->pos_inc&erect_rot)!=0));
-/*
-   if( db_status && snap_activity('h') ){
-      char  snap[80],*s=snap;
-      int16_t   i,n=0;
-
-      for(i=0;i<VERS_IN_CELL-1;i++){
-         if( SBOX.best_BOX[i].ltr == 0 )
-           break;
-         n++;
-      }
-      if( n > 8 )
-        n = 8;
-
-      s += sprintf(s,"simpleBOX : nvers = %d : ",n);
-      for(i=0;i<n;i++)
-        s += sprintf(s,"%c(%5d) ",SBOX.best_BOX[i].ltr,SBOX.best_BOX[i].iprob);
-      snap_newcell(C);
-      snap_show_text(snap);
-      snap_monitor();
-   }
-*/
-   return  1;
-}/*simpleBOX*/
+/*simpleBOX*/

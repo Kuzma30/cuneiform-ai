@@ -500,17 +500,6 @@ return;
 }
 
 /*  fultr_shave : fun[i-1]=fun[i+1] and fun[i]!=fun[i-1] set fun[i]=fun[i-1] */
-void filtr_shave(uchar fun[],int16_t len)
-{
-int16_t i;
-for( len--,i=3; i<len; i++) /* first and last elem skipped */
-    if( fun[i]==fun[i-2] && abs( fun[i-1]-fun[i] )==1 )
-		{
-		fun[i-1]=fun[i];     /* filtrate */
-		i++;            /* forward  */
-		}
-return;
-}
 
 int16_t find_minimum(uchar fun[],int16_t n,uchar *_imin)
 {

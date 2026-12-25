@@ -65,7 +65,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 extern CTIControl * Control_cti;
 // extern functions
 void SetReturnCode_cimage(uint16_t rc);
-uint16_t GetReturnCode_cimage();
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //

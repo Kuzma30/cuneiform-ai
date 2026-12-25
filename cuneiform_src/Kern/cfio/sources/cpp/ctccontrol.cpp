@@ -657,12 +657,6 @@ Bool32 CTCControl::TakeMemory(Handle hMemory, uint32_t * wMemorySize,
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTCControl::GetMemory(Handle hMemory, PPCTCMemoryHeader pHeader) {
-	*pHeader = MemoryList.GetItem(hMemory);
-	return pHeader != NULL;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
 Bool32 CTCControl::DeleteMemoryFromList(Handle hMemory) {
 	return MemoryList.DeleteItem(hMemory);
 }
@@ -781,12 +775,6 @@ Handle CTCControl::AddFileInList(CTCGlobalFile * File, uint32_t Flag,
 		SetReturnCode_cfio(IDS_CFIO_ERR_CANT_OPEN_FILE);
 	}
 	return ret;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-Bool32 CTCControl::DeleteFileFromList(Handle File, uint32_t Flag,
-		Handle Stotrage) {
-	return FileList.DeleteItem(File, Flag);
 }
 //////////////////////////////////////////////////////////////////////////////////
 //

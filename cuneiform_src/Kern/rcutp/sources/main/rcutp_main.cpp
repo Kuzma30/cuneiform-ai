@@ -139,12 +139,4 @@ RCUTP_FUNC(Bool32) RCUTP_SetImportData(uint32_t dwType, void * pData)
 return rc;
 }
 
-void SetReturnCode_rcutp(uint16_t rc)
-{
-	gwLowRC = rc;
-}
 
-uint16_t GetReturnCode_rcutp()
-{
-	return gwLowRC;
-}

@@ -82,12 +82,6 @@ DECLARE_HANDLE(HDIB);
 
 /* Function prototypes */
 //Bool      WINAPI  CreateDIBPalette(HDIB hDIB, CPalette* cPal);//!!! Art - устарело
-char*     WINAPI  FindDIBBits (char* lpbi);
-uint32_t     WINAPI  DIBWidth (char* lpDIB);
-uint32_t     WINAPI  DIBHeight (char* lpDIB);
-uint16_t      WINAPI  PaletteSize (char* lpbi);
-uint16_t      WINAPI  DIBNumColors (char* lpbi);
-HGLOBAL   WINAPI  CopyHandle (HGLOBAL h);
 
 //Bool       WINAPI       SaveDIB (Handle hDib, CFile& file);//!!! Art - устарело
 Bool              FrmtSaveFile(Handle hDib,  const char * lpszPathName);

@@ -969,26 +969,7 @@ void NegMoveMas(Rotating* rot,int nRc,int num)
    DeleteRotateMas(rot[i].pmasp,rot[i].begx,rot[i].movey,rot[i].flmovey,rot[i].hi);
 }
 */
-void PMoveMas(double* p,int nRc,int num)
-{
- int i;
-  for(i=num;i<(nRc-1);i++)
-	  p[i]=p[i+1];
 
-}
-
-void NegMoveMasR(Rect16* pRc,int& nRc,int num)
-{
- int i;
-  for(i=nRc;i>num;i--)
-  {
-	  pRc[i].left=pRc[i-1].left;
-      pRc[i].top=pRc[i-1].top;
-	  pRc[i].right=pRc[i-1].right;
-	  pRc[i].bottom=pRc[i-1].bottom;
-  }
-  nRc++;
-}
 
 
 Bool IsNegSize(int16_t h,int16_t w)
@@ -1121,66 +1102,6 @@ Bool GetMasP(Rect16* pRc,uchar** ppmasp)
 	return TRUE;
 }
 
-void PrintFrameComp(CPAGE_page hCPage,Rect16* pRc,int num)
-{
- int i,j,k,bytewide;
- uchar bytep;
- uchar Data[1000];
-
- int h=pRc[num].bottom-pRc[num].top+1;
- int w=pRc[num].right-pRc[num].left+1;
- bytewide=(w)/8;
- if( ((w)%8) != 0)
-	 bytewide++;
- uchar* pmasp;
- memset (Data, 0, sizeof (Data));
- pmasp = Data;
- if( !(GetMasP(&(pRc[num]),&pmasp)) )
-	 return;
- printf("up:");
- i=7-(bytewide*8-w);
- j=128;
- int rect=j>>i;
- for(j=0;j<(bytewide-1);j++)
-	 {
-	  bytep=pmasp[j];
-	  for(k=128;k>=1;k=k>>1)
-	   if( (bytep&k)==0 ) printf("b");
-	   else printf("w");
-	 }
-	 bytep=pmasp[j];
-     for(k=128;k>=rect;k=k>>1)
-       if( (bytep&k)==0 ) printf("b");
-	   else printf("w");
-
- printf("\ndown:");
- for(j=0;j<(bytewide-1);j++)
-	 {
-	  bytep=pmasp[(h-1)*bytewide+j];
-	  for(k=128;k>=1;k=k>>1)
-	   if( (bytep&k)==0 ) printf("b");
-	   else printf("w");
-	 }
-	 bytep=pmasp[(h-1)*bytewide+j];
-     for(k=128;k>=rect;k=k>>1)
-       if( (bytep&k)==0 ) printf("b");
-	   else printf("w");
-
- printf("\nleft:");
- for(i=0;i<h;i++)
-  {bytep=pmasp[i*bytewide];
-       if( (bytep&128)==0 ) printf("b");
-	   else printf("w");
-  }
-
- printf("\nright:");
- for(i=1;i<=h;i++)
-  {bytep=pmasp[i*bytewide-1];
-       if( (bytep&rect)==0 ) printf("b");
-	   else printf("w");
-  }
- printf("\n");
-}
 
 Bool InitNegMas(Rect16** ppRc,int len)
 {
@@ -1303,13 +1224,6 @@ void NegInvert(uchar* pmasp,Rect16 N)
 		(*p)=~(*p);
 }
 
-int absolut(int x)
-{
-	if(x<0)
-		return -x;
-	else
-		return x;
-}
 
 void PostRotate(NegList* now,int skew)
 {

@@ -140,53 +140,5 @@ void *    RIMAGELock( void * mem ) {
 //
 void     RIMAGEUnlock( void * mem ) {
 }
-/////////////////////////////////////////////////////////////////////////////////////////////////////////
-//
-Handle  RIMAGEOpenSave(char * lpName)
-{
-	Handle rc = NULL;
-#ifdef _NO_CFIO
-	rc = (Handle)fopen(lpName,"wb");
-#endif
-	return rc;
-}
-/////////////////////////////////////////////////////////////////////////////////////////
-//
-Handle  RIMAGEOpenRestore(char * lpName)
-{
-	Handle rc = NULL;
-#ifdef _NO_CFIO
-	rc = (Handle)fopen(lpName,"rb");
-#endif
-	return rc;
-}
-/////////////////////////////////////////////////////////////////////////////////////////
-//
-unsigned int  RIMAGEWrite(Handle h,void * lpdata,unsigned int size)
-{
-	uint32_t rc = 0;
-#ifdef _NO_CFIO
-	rc = fwrite(lpdata,1,size,(FILE*)h);
-#endif
-	return rc;
-}
-/////////////////////////////////////////////////////////////////////////////////////////
-//
-unsigned int  RIMAGERead(Handle h,void * lpdata,unsigned int size)
-{
-	uint32_t rc = 0;
-#ifdef _NO_CFIO
-	rc = fread(lpdata,1,size,(FILE *)h);
-#endif
-	return rc;
-}
-/////////////////////////////////////////////////////////////////////////////////////////
-//
-void    RIMAGEClose(Handle h)
-{
-#ifdef _NO_CFIO
-	fclose((FILE*)h);
-#endif
-}
 /////////////////////////////////////////////////////////////////////////////////////////
 // end of file

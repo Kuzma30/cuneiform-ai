@@ -250,7 +250,6 @@ typedef unsigned int uint;
      void        hfree_m(void *ptr);
 
   #ifdef DEBUG_MEM
-     void        heapstat(char * mess);
      void        free_m(void *ptr);
   #else
      #define halloc_m  halloc
@@ -263,7 +262,6 @@ typedef unsigned int uint;
      #define    memcpy_m  memcpy
      #define    memset_m  memset
 #endif
-void free_c(void *ptr);
 
 /* ”г­ЄжЁЁ ®ЎйЁҐ ¤«п WINDOWS & DOS */
 void    hmemmove(void * out, const void * in, long size),
@@ -284,10 +282,7 @@ void  free_t(void *ptr, uint32_t size);
 void* malloc_t(uint32_t size);
 void* malloc_u(uint32_t size);
 void  free_u(void *ptr, uint32_t size);
-void  ProjectRect1024(Rect16 *r,int32_t Skew1024);
-void ProjectPoint1024(Point16 *r,int32_t Skew1024);
 void  ProjectPoint(Point16 *r,float tg_ang);
-Bool16 GetScanRes_LenPrs(char *ImageName);
 
 /* ‘®®ЎйҐ­Ёп Ё ЇаҐ¤гЇаҐ¦¤Ґ­Ёп */
 extern char NameFuncErr[100],Buff[60]; extern short NumErr;

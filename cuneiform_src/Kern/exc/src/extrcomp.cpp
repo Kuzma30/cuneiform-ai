@@ -180,7 +180,6 @@ extern void     exc_ori_recog(RecVersions *v);
 extern int16_t  matrix_read(uchar *buff, uint16_t lth);
 extern void matrix_open ();
 extern void matrix_close();
-extern void matrix_reset();
 //========== Local func ==========
 static void save_gcomp(ExtComponent *c);
 static Bool process_comp(void * pool,uint32_t size);

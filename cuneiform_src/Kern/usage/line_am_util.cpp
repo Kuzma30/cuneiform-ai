@@ -85,19 +85,6 @@ void LastForLinesAM (void *vB)
 	pLinePool->nLine = pB->nPartUnits[pB->nPart-1];
 }
 /*----------------------------------------------------------------------------*/
-Bool ReferForLinesAM (void *vLinePool, void *vB, int Aim)
-{
-	int Ind;
-	UN_BUFF *pB;
-	RLT_LINEPOOL *pLinePool;
-	pLinePool = (RLT_LINEPOOL *)vLinePool;
-	pB = (UN_BUFF *)vB;
-	Ind = FindSuchAimedData (vB, UN_DT_RltLine, Aim);
-	if (Ind < 0)
-		return FALSE;
-	pLinePool->pLine = (RLT_LINE *)pB->vPart[Ind];
-	return TRUE;
-}
 /*---------------------------------------------------------------------------*/
 Bool TakeFixedPlace_rv (void *vB, int Type, int Aim, char *pStr)
 {
@@ -121,20 +108,6 @@ Bool TakeFixedPlace_rv (void *vB, int Type, int Aim, char *pStr)
 	}
 }
 /*----------------------------------------------------------------------------*/
-Bool PrepareLinesAM_rv (int Aim, void *vB, void **vvData)
-{
-	int Ind;
-	Bool ret;
-	UN_BUFF *pB;
-	pB = (UN_BUFF *)vB;
-	*vvData = NULL;
-	Ind = FindSuchAimedData (vB, UN_DT_RltLinePool, Aim);
-	if (Ind < 0)
-		return RV_EMPTY;
-	*vvData = pB->vPart[Ind];
-	ret = ReferForLinesAM (*vvData, vB, Aim);
-	return ret;
-}
 /*----------------------------------------------------------------------------*/
 void MarkLineType (void *vLine, Bool Hori, Bool ContWarn)
 {

@@ -94,23 +94,6 @@ PAGE & PAGE::operator = (PAGE & Page)
 }
 
 //#################################
-Bool32	PAGE::Save(Handle to)
-{
-	int count = Block.GetCount();
-	Bool32 rc = FALSE;
-	int i;
-
-	rc = myWrite(to,&count,sizeof(count))==sizeof(count);
-	if(rc == TRUE && count)
-		for(i=0;i<count;i++)
-			Block.GetItem(Block.GetHandle(i)).Save(to);
-
-	if(rc)
-		rc = DATA::Save(to);
-
-return rc;
-}
-//#################################
 Bool32	PAGE::Restore(Handle from)
 {
  Bool32 rc = FALSE;

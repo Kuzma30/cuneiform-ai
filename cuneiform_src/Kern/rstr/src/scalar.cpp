@@ -123,11 +123,6 @@ void comp_to_box (PWORD matr, c_comp * cp,
    (lnhead *)((puchar)cp + cp->lines + sizeof(uint16_t)));
 }
 
-void wcomp_to_box (PWORD matr)
-{
- make_box_raster (matr, &wcomp, wcomp.upper, 0, wcomp.h, wcomp.w,
-   (lnhead *)lpool);
-}
 
 static void make_box_raster(PWORD matr, c_comp * cp,
      int16_t row, int16_t add_col, int16_t h, int16_t w, lnhead * lp)

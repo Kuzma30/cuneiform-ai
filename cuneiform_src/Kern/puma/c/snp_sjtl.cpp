@@ -96,13 +96,6 @@ int My_SJTL_save(const char* filename)
 		return 0;
 }
 
-int My_SJTL_save_old(char *filename, CSTR_line lino,int nfield)
-{
-	if(fSJTL_save_old!=NULL)
-		return fSJTL_save_old(filename,lino,nfield);
-	else
-		return 0;
-}
 
 int My_SJTL_open(const char *frmname, const char *jtlname)
 {
@@ -112,13 +105,6 @@ int My_SJTL_open(const char *frmname, const char *jtlname)
 		return 0;
 }
 
-int My_SJTL_mkfrm(char *frmname)
-{
-	if(fSJTL_mkfrm!=NULL)
-		return fSJTL_mkfrm(frmname);
-	else
-		return 0;
-}
 
 void My_SJTL_close(void)
 {

@@ -297,26 +297,6 @@ void BlocksSetRootsNumbers (void)
         BlockSetRootsNumbers (p);
 }
 
-static ROOT *GetFrameLikeRoot (BLOCK *p)
-{
-    ROOT *pRoot;
-
-    if (p -> Type != BLOCK_TEXT)
-        return (NULL);
-
-    for (pRoot = p -> pRoots; pRoot != NULL; pRoot = pRoot -> u1.pNext)
-    {
-        if (pRoot -> xColumn                        == p -> Rect.xLeft   &&
-            pRoot -> yRow                           == p -> Rect.yTop    &&
-            pRoot -> xColumn + pRoot -> nWidth  - 1 == p -> Rect.xRight  &&
-            pRoot -> yRow    + pRoot -> nHeight - 1 == p -> Rect.yBottom)
-        {
-            return (pRoot);
-        }
-    }
-
-    return (NULL);
-}
 
 void BlocksFreeData (void)
 {

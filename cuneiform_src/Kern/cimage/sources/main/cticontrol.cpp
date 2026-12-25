@@ -737,56 +737,6 @@ Bool32 CTIControl::CopyFromFrame(PCTDIB pSrcDIB, PCTDIB pDscDIB, PCIMAGE_InfoDat
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTIControl::ApplayBitMaskToFrame(PCIMAGE_InfoDataInGet pIn, PCIMAGE_InfoDataOutGet pOut)
-{
-
-	if ( pIn->MaskFlag == 0 )
-	{
-		return TRUE;
-	}
-	else
-	{
-		uint32_t SizeInBytes;
-		uint32_t i;
-		char * pMask = (char *)pIn;
-		char * pRaster = (char *)(pOut->lpData);
-		char * Msc;
-		char * Dsc;
-
-		pMask += sizeof(CIMAGE_InfoDataInGet);
-
-		switch (pOut->byBit)
-		{
-
-		case 1:
-
-			SizeInBytes = (pOut->dwWidth) * (pOut->dwHeight);
-			SizeInBytes += 7;
-			SizeInBytes /= 8;
-
-			Dsc = pRaster;
-			Msc = pMask;
-
-			for ( i = 0; i < (SizeInBytes - 1); i++ )
-			{
-				 *Dsc = (*(Dsc++) & *(Msc++));
-			}
-
-			break;
-
-		default:
-			SetReturnCode_cimage(IDS_CIMAGE_NO_SUPPORT_DIB_FORMAT_FOR_THIS_ACTION);
-			return FALSE;
-
-		}
-
-	}
-
-	return TRUE;
-
-}
-//////////////////////////////////////////////////////////////////////////////////////////////////////////
-//
 Bool32 CTIControl::ApplayBitMaskToDIB(puchar pMask, PCTDIB pDIB)
 {
 	if ( pMask == 0 )
@@ -1145,21 +1095,6 @@ Bool32 CTIControl::FreeAlloced(Handle hDIB)
 
 	return TRUE;
 }
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//
-Bool32 CTIControl::DumpToFile(char* FileName, puchar pData, uint32_t Size)
-{
-	FILE * fDump;
-
-	fDump = fopen(FileName, "wb");
-
-	if ( fDump == NULL )
-		return FALSE;
-
-	fwrite(pData, Size, 1, fDump);
-	fclose(fDump);
-	return TRUE;
-}
 
 Bool32 CTIControl::GetDIBFromImage(char* lpName, PCIMAGE_InfoDataInGet lpIn, pchar *pDIB)
 {
@@ -1420,21 +1355,6 @@ Bool32 CTIControl::OpenMaskFromList(const char *lpName, PPCTIMask ppMask, PBool3
 	return bRet;
 }
 
-Bool32 CTIControl::SetMaskToList(char* pName, PCTIMask pMask, char* pcType)
-{
-	Bool32 bRet;
-
-	if ( pcType[0] == 'r' )
-		bRet = mlImages.SetImageReadMask(pName, pMask);
-	else
-		if ( pcType[0] == 'w' )
-			bRet = mlImages.SetImageWriteMask(pName, pMask);
-
-	if ( !bRet )
-		SetReturnCode_cimage(IDS_CIMAGE_NO_IMAGE_FOUND);
-
-	return bRet;
-}
 
 Bool32 CTIControl::OpenDIBFromList(const char *lpName, PCTDIB pcDIB)
 {

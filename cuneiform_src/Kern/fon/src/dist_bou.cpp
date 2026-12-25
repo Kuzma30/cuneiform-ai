@@ -70,7 +70,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "minmax.h"
 
 uint16_t cmp(puchar r,uint16_t fullwb,uint16_t w,uint16_t h,welet * wl);
-int16_t RazmazHalf(uchar *bSource,uchar *bDest,int16_t xbit,int16_t yrow);
 
 static int LookLeft(int *startRow,int yrow,int bits,int height,
 					int *outHeight);

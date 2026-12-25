@@ -150,7 +150,6 @@ struct segm * next_line(char tt, struct segm *cur_segm);
 void skip_letter_in_line(struct segm *segm_ptr, int16_t x);
 void shift(char dir, int16_t v_s, struct segm *cur_segm, char *cur_symb);
 int16_t test_spare_space(struct segm * segm, int16_t need_size);
-int16_t load_fragm(void);
 int16_t insert_symb(struct segm *, char *, LT *);
 int16_t processEdSymb(void);
 void puff_last_segm(void);
@@ -172,7 +171,6 @@ int16_t look_through_voc(int16_t * currw, LTIMG * wrddef[], voc_state * voc,
 
 /***   VOC    ***/
 
-int16_t voc_init(voc_state*);
 void voc_open(voc_state*);
 int16_t voc_(voc_state *voc, LTIMG **wrddef, int16_t *lth, int16_t weight, int16_t mode,
 		WTOKEN * *wtoken);

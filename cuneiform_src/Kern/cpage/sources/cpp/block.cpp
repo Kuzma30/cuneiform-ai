@@ -106,17 +106,6 @@ Bool32 BLOCK::operator == (BLOCK & Block)
 	return FALSE;
 }
 //##############################
-Bool32 BLOCK::Save(Handle to)
-{
-	if( myWrite(to,&UserNum,sizeof(UserNum))==sizeof(UserNum) &&
-		myWrite(to,&Flags,sizeof(Flags))==sizeof(Flags) &&
-		DATA::Save(to) &&
-		myWrite(to,&InterNum,sizeof(InterNum))==sizeof(InterNum))
-	   return TRUE;
-
-	return FALSE;
-}
-//##############################
 Bool32 BLOCK::Restore(Handle from)
 {
 	if( myRead(from,&UserNum,sizeof(UserNum))==sizeof(UserNum) &&

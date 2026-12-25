@@ -117,25 +117,17 @@ void	Korobs_CLEAR_and_GLUE (void);
 void	Korob_add (uint16_t j);
 void	Korob_calc_BOX (uint16_t j);
 void	Korob_calc_Factor (void);
-void	Korob_calc_TdP (void);
 void	Korob_calc_porog_x_y (void);
 void	Korob_Files_Open (void);
 void	Korob_Files_Write (void);
 void	Korob_Files_Close (void);
 void	Korob_see (void);
-void	Korob_statistic (void);
 void	Korob_statistic_print (void);
 void	memory_allocation (void);
-void	memory_alloc_from_body (void);
 void	memory_free (void);
 void	pr_ERR (const char *text);
 void	pr_ERR_1 (const char *text, int16_t n1);
 void	pr_ERR_2 (const char *text, int16_t n1, int16_t n2);
-void	pr_ERR_3 (const char *text, int16_t n1, int16_t n2, int16_t n3);
-void	pr_MES (char *text);
-void	pr_MES_1 (char *text, int16_t n1);
-void	pr_MES_2 (char *text, int16_t n1, int16_t n2);
-void	pr_MES_3 (char *text, int16_t n1, int16_t n2, int16_t n3);
 //......................................................................//
 						// MKASM.ASM  PROGRAMS:
 uint16_t	mk_1235 (void);
@@ -1042,25 +1034,17 @@ void	Korobs_CLEAR_and_GLUE (void);
 void	Korob_add (uint16_t j);
 void	Korob_calc_BOX (uint16_t j);
 void	Korob_calc_Factor (void);
-void	Korob_calc_TdP (void);
 void	Korob_calc_porog_x_y (void);
 void	Korob_Files_Open (void);
 void	Korob_Files_Write (void);
 void	Korob_Files_Close (void);
 void	Korob_see (void);
-void	Korob_statistic (void);
 void	Korob_statistic_print (void);
 void	memory_allocation (void);
-void	memory_alloc_from_body (void);
 void	memory_free (void);
 void	pr_ERR (const char *text);
 void	pr_ERR_1 (const char *text, int16_t n1);
 void	pr_ERR_2 (const char *text, int16_t n1, int16_t n2);
-void	pr_ERR_3 (const char *text, int16_t n1, int16_t n2, int16_t n3);
-void	pr_MES (char *text);
-void	pr_MES_1 (char *text, int16_t n1);
-void	pr_MES_2 (char *text, int16_t n1, int16_t n2);
-void	pr_MES_3 (char *text, int16_t n1, int16_t n2, int16_t n3);
 /*----------------------------------------------------------------------*/
 void	hist_add (LPBYTE p, uint16_t N_Lines)	{	// 01.09.1992
 uint16_t	k, n;
@@ -1602,27 +1586,6 @@ LPBYTE	pU, pC, pD;	/* Up, Centre, Down */
 /*......................................................................*/
 }
 /*----------------------------------------------------------------------*/
-void	Korob_calc_TdP ()	{			// 01.09.1992
-int16_t	i1,i2, j1,nj, Factor;				/* OTLADKA ONLY	*/
-int16_t	i, j;
-uchar	mkMax, nn/*, dd*/;
-
-	if (Flag_T==FALSE)  return;
-/*......................................................................*/
-	Factor  = Korob_Factor;
-	if (Factor<par_Q)  return;
-/*......................................................................*/
-	i1 = Korob_i1;	j1 = Korob_j1;
-	i2 = Korob_i2;	nj = Korob_nj;
-
-	for (j=0; j<nj; j++)  {
-	    mkMax = 0;
-	    for (i=i1; i<=i2; i++)  {
-		nn = ppMem [i1 + i] [j1 + j];
-		if (nn>mkMax)  mkMax = nn;		/* VERT MAXIMUM	*/
-		}
-	    }
-}
 /*----------------------------------------------------------------------*/
 void	Korob_calc_porog_x_y ()	{			// 27.10.1992
 int16_t	Factor;
@@ -1816,44 +1779,6 @@ void	Korob_see ()	{				// 04.09.1992
 		Korob_Factor, Korob_porog, Korob_x, Korob_y);	PR_END
 }
 /*----------------------------------------------------------------------*/
-void	Korob_statistic ()	{			// 11.09.1992
-uint16_t	i1,i2, j1,nj, nj_1;
-uint16_t	i, j;
-int16_t	nC, nL, nR;
-int16_t	por_tek;
-LPBYTE	pC;
-/*......................................................................*/
-	LS_Korobs += (Korob_i2 - Korob_i1 + 1) * (int32_t) Korob_nj;
-	LSH_Korobs += (Korob_i2 - Korob_i1 + 1);
-	LSL_Korobs += Korob_nj;
-/*......................................................................*/
-	i1 = Korob_i1;	j1 = Korob_j1;
-	i2 = Korob_i2;	nj = Korob_nj;	nj_1 = nj - 1;
-
-	por_tek = Korob_porog;
-
-PR_BEG	"K-%d) %d-%d %d,%d\nF=%02X P=%02X",
-N_Korob+1, i1,i2, j1,nj, Korob_Factor, por_tek);	PR_END
-
-	for (i=i1; i<=i2; i++)  {
-	    pC = ppMem [i] + j1;
-	    for (j=1; j<nj_1; j++)  {	/* NB: not including L & R !!!	*/
-		nC = pC [j];
-		nL = pC [j - 1];
-		nR = pC [j + 1];
-		if (nC<por_tek)  continue;	// mulT be BLACK
-		if (nL<por_tek)  continue;	// mulT be BLACK
-		if (nR<por_tek)  continue;	// mulT be BLACK
-		if ((nR-nC)>=16)  LNgrey16++;
-		if ((nR-nC) >= (int16_t) Diapazon_8)  LNgreyD8++;
-		if ((nR-nC) >= 8)  LNgrey08++;
-if ((nR-nC)>=16)
-PR_BEG	"%ld) %d-%d K=%d\n%02X %02X %02X\nF=%02X P=%02X",
-LNgrey16, i, j1+j, N_Korob+1, nL, nC, nR, Korob_Factor, por_tek);
-PR_END
-		}   /* FOR J */
-	    }	/* FOR I */
-}
 /*----------------------------------------------------------------------*/
 void	Korob_statistic_print ()	{		// 11.09.1992
 uint16_t	percent;
@@ -1949,62 +1874,6 @@ KEY	PR_BEG	"pMem08: %lX,%lX,%lX,%lX\n....... %lX,%lX,%lX,%lX",
 //	MKPR "MEM ALL BufQ h,p %X %lX", hBufQ, pBufQ);	MMM_NP;
 }
 /*----------------------------------------------------------------------*/
-void	memory_alloc_from_body ()	{		// 11.02.1992
-uint16_t	k;
-static	uchar	Virginity = TRUE;
-
-	if (!Virginity)  return;
-
-	PR_BEG	"MEMORY_ALLOC_FROM_BODY");	PR_END
-
-	Virginity = FALSE;
-
-	for (k=0; k<8; k++)  {	//~64 000 b (63 750) per each of 8 MEMs:
-	    hMem08[k] = KRONROD_ALLOC(0xFFFE); //GlobalAlloc (GHND, 0xFFFE);
-	    if (hMem08[k]==0)  PR_BEG "hMem08 [%d] = %04X",
-				    k, hMem08[k]);	PR_END
-	    }
-
-	hMBIT = KRONROD_ALLOC(0xFFFE); //GlobalAlloc (GHND, 0xFFFE);		//~63 800 b
-	if (hMBIT==0)  PR_BEG "hMBIT = %04X", hMBIT);	PR_END
-
-	hMREF = KRONROD_ALLOC(MAX_NJ*6); //GlobalAlloc (GHND, MAX_NJ*6);		// NJ*3 int16_t
-	if (hMREF==0)  PR_BEG "hMREF = %04X", hMREF);	PR_END
-
-	hPPMEM = KRONROD_ALLOC(MAX_NI*4); //GlobalAlloc (GHND, MAX_NI*4);		// MAX_NI far *
-//////	hPPMEM = GlobalAlloc (GHND, NI*4);		// NI far *
-	if (hPPMEM==0)  PR_BEG "hPPMEM = %04X", hPPMEM);  PR_END
-/*......................................................................*/
-	for (k=0; k<8; k++)  {
-	    pMem08 [k] = (LPBYTE)KRONROD_LOCK(hMem08[k]); //GlobalLock (hMem08 [k]);
-	    if (pMem08[k]==NULL)  PR_BEG "pMem08 [%d] = NULL", k);  PR_END
-	    }
-
-	pMBIT = (LPBYTE)KRONROD_LOCK(hMBIT); //GlobalLock (hMBIT);	// BITMAP
-	if (pMBIT==NULL)  PR_BEG "pMBIT = NULL", k);  PR_END
-
-	pMREF = (LPBYTE)KRONROD_LOCK(hMREF); //GlobalLock (hMREF);	// KOROBS REFERENCES
-	if (pMREF==NULL)  PR_BEG "pMREF = NULL", k);  PR_END
-
-	ppMem = (uchar far * far *) KRONROD_LOCK(hPPMEM); //GlobalLock (hPPMEM);	// POINTERS to LINES
-	if (ppMem==NULL)  PR_BEG "ppMem = NULL", k);  PR_END
-/*......................................................................*/
-KEY	PR_BEG "hMem08: %X,%X,%X,%X,%X,%X,%X,%X",
-		hMem08[0], hMem08[1], hMem08[2], hMem08[3],
-		hMem08[4], hMem08[5], hMem08[6], hMem08[7]);	PR_END
-
-KEY	PR_BEG	"pMem08: %lX,%lX,%lX,%lX\n....... %lX,%lX,%lX,%lX",
-		pMem08[0], pMem08[1], pMem08[2], pMem08[3],
-		pMem08[4], pMem08[5], pMem08[6], pMem08[7]);	PR_END
-
-//	MKPR "MEM ALL MemK h,p %X %lX", hMemK, pMemK);	MMM_NP;
-//	MKPR "MEM ALL Mem1 h,p %X %lX", hMem1, pMem1);	MMM_NP;
-//	MKPR "MEM ALL Mem2 h,p %X %lX", hMem2, pMem2);	MMM_NP;
-//	MKPR "MEM ALL Mem3 h,p %X %lX", hMem3, pMem3);	MMM_NP;
-//	MKPR "MEM ALL MBIT h,p %X %lX", hMBIT, pMBIT);	MMM_NP;
-//	MKPR "MEM ALL MBNK h,p %X %lX", hMBNK, pMBNK);	MMM_NP;
-//	MKPR "MEM ALL BufQ h,p %X %lX", hBufQ, pBufQ);	MMM_NP;
-}
 /*----------------------------------------------------------------------*/
 void	memory_free ()
 {				// 03.11.1992
@@ -2049,28 +1918,10 @@ void	pr_ERR_2 (const char *text, int16_t n1, int16_t n2)	{	//12.08.1992
 	wsprintf (mkText, text, n1, n2);	MMM;
 }
 /*----------------------------------------------------------------------*/
-void	pr_ERR_3 (const char *text, int16_t n1, int16_t n2, int16_t n3) {	//12.08.1992
-	wsprintf (mkText, text, n1, n2, n3);	MMM;
-}
 /*----------------------------------------------------------------------*/
-void	pr_MES (char *text)	{			//14.08.1992
-	wsprintf (mkText, text);		MMM_NP;
-//////	MessageBox (GetFocus(), mkText, 0, 0);
-}
 /*----------------------------------------------------------------------*/
-void	pr_MES_1 (char *text, int16_t n1)	{ 		//14.08.1992
-//////	wsprintf (mkText, "MK GREY MESSAGE [1] %s %d", text, n1);
-	wsprintf (mkText, text, n1);		MMM_NP;
-}
 /*----------------------------------------------------------------------*/
-void	pr_MES_2 (char *text, int16_t n1, int16_t n2)	{	//14.08.1992
-//////	wsprintf (mkText, "MK GREY MESSAGE [2] %s %d,%d", text, n1, n2);
-	wsprintf (mkText, text, n1, n2);	MMM_NP;
-}
 /*----------------------------------------------------------------------*/
-void	pr_MES_3 (char *text, int16_t n1, int16_t n2, int16_t n3) {	//14.08.1992
-	wsprintf (mkText, text, n1, n2, n3);	MMM_NP;
-}
 /*----------------------------------------------------------------------*/
 /*	END	GREY-KOR.C						*/
 /*----------------------------------------------------------------------*/

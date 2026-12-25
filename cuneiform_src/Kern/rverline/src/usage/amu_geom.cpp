@@ -60,71 +60,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*  interface my-my      */
 #include "amt_geom.h"
 /*----------------------------------------------------------------------------*/
-void RotateRect (Rect16 *pRcRe, Rect16 *pRcId, int32_t Skew)
-{
-	Point32 DirIdeal;
-	DirIdeal.x = (int)(.5 * (pRcRe->left + pRcRe->right + 1));
-	DirIdeal.y = pRcRe->top;
-	Deskew (DirIdeal, -Skew);
-	pRcId->top = (int16_t)DirIdeal.y;
-	DirIdeal.x = (int)(.5 * (pRcRe->left + pRcRe->right + 1));
-	DirIdeal.y = pRcRe->bottom;
-	Deskew (DirIdeal, -Skew);
-	pRcId->bottom = (int16_t)DirIdeal.y;
-	DirIdeal.x = pRcRe->left;
-	DirIdeal.y = (int)(.5 * (pRcRe->top + pRcRe->bottom + 1));
-	Deskew (DirIdeal, -Skew);
-	pRcId->left = (int16_t)DirIdeal.x;
-	DirIdeal.x = pRcRe->right;
-	DirIdeal.y = (int)(.5 * (pRcRe->top + pRcRe->bottom + 1));
-	Deskew (DirIdeal, -Skew);
-	pRcId->right = (int16_t)DirIdeal.x;
-}
 /*----------------------------------------------------------------------------*/
-void FindMinimIdealRegion (int nRc, int *pDo, Rect16 *pRcIdeal, Rect16 *pMIR)
-{
-	int MinTop, MaxBot, MinLef, MaxRig, CurTop, CurBot, CurLef, CurRig, i, iFirst;
-	/*  находим первую стоящую компоненту  */
-	iFirst = -1;
-	for (i=0; i<nRc; i++)
-	{
-		if (pDo[i]!=1)
-			continue;
-		iFirst = i;
-		break;
-	}
-	if (iFirst==-1)
-	{/*  ни одной компоненты нет в списке для анализа  */
-		pMIR->left   = 0;
-		pMIR->right  = 0;
-		pMIR->top    = 0;
-		pMIR->bottom = 0;
-		return;
-	}
-	/*  Пределы по первой компоненте  */
-	MinTop = pRcIdeal[iFirst].top;
-	MaxBot = pRcIdeal[iFirst].bottom;
-	MinLef = pRcIdeal[iFirst].left;
-	MaxRig = pRcIdeal[iFirst].right;
-	/*  Пределы по всем компонентам  */
-	for (i=iFirst; i<nRc; i++)
-	{
-		if (pDo[i]!=1)
-			continue;
-		CurTop = pRcIdeal[i].top;
-		CurBot = pRcIdeal[i].bottom;
-		CurLef = pRcIdeal[i].left;
-		CurRig = pRcIdeal[i].right;
-		if (MinTop > CurTop) MinTop = CurTop;
-		if (MaxBot < CurBot) MaxBot = CurBot;
-		if (MinLef > CurLef) MinLef = CurLef;
-		if (MaxRig < CurRig) MaxRig = CurRig;
-	}
-	pMIR->left   = MinLef;
-	pMIR->right  = MaxRig;
-	pMIR->top    = MinTop;
-	pMIR->bottom = MaxBot;
-}
 /*----------------------------------------------------------------------------*/
 Bool CanUse (Point16 *pA, Point16 *pB, int Lev, int Lev_A, int Lev_B, int LimIsMax, int Near)
 {
@@ -219,56 +155,5 @@ Bool HaveLinePartAtReg (Point16 *pA, Point16 *pB, Rect16 *pRc, int32_t Skew
 	return TRUE;
 }
 /*----------------------------------------------------------------------------*/
-Bool IsRectsCross (Rect16 *pRc1, Rect16 *pRc2)
-{
-	if (pRc1->left > pRc2->right)
-		return FALSE;
-	if (pRc2->left > pRc1->right)
-		return FALSE;
-	if (pRc1->top  > pRc2->bottom)
-		return FALSE;
-	if (pRc2->top  > pRc1->bottom)
-		return FALSE;
-	return TRUE;
-}
 /*----------------------------------------------------------------------------*/
-Bool MakeInternalRectId (Rect16 *pRcRe, Rect16 *pRcId, int32_t Skew)
-{
-	Point32 LefTop, RigTop, LefBot, RigBot;
-	if ((Skew>512)||(Skew<-512))
-		return FALSE;
-	if (pRcRe->right - pRcRe->left < pRcRe->bottom - pRcRe->top)
-		return FALSE;
-	LefTop.x = pRcRe->left;
-	LefTop.y = pRcRe->top;
-	RigTop.x = pRcRe->right;
-	RigTop.y = pRcRe->top;
-	LefBot.x = pRcRe->left;
-	LefBot.y = pRcRe->bottom;
-	RigBot.x = pRcRe->right;
-	RigBot.y = pRcRe->bottom;
-	Deskew (LefTop, -Skew);
-	Deskew (RigTop, -Skew);
-	Deskew (LefBot, -Skew);
-	Deskew (RigBot, -Skew);
-	if (Skew>=0)
-	{
-		pRcId->top    = (int16_t)LefTop.y;
-		pRcId->bottom = (int16_t)RigBot.y;
-		pRcId->left   = (int16_t)LefBot.x;
-		pRcId->right  = (int16_t)RigTop.x;
-	}
-	else
-	{
-		pRcId->top    = (int16_t)RigTop.y;
-		pRcId->bottom = (int16_t)LefBot.y;
-		pRcId->left   = (int16_t)LefTop.x;
-		pRcId->right  = (int16_t)RigBot.x;
-	}
-	if (pRcId->top > pRcId->bottom)
-		return FALSE;
-	if (pRcId->left > pRcId->right)
-		return FALSE;
-	return TRUE;
-}
 /*----------------------------------------------------------------------------*/

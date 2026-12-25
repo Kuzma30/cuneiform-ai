@@ -69,9 +69,7 @@ int16_t NumVertInterval( uchar *RASTER, int16_t Wx, int16_t NHEIGHT, int16_t Col
 int16_t FOOT_A( uchar *RASTER, int16_t Wx, uchar NWIDTH, uchar NLENGTH);
 int16_t FOOT3_2( uchar *RASTER, int16_t Wx, uchar NWIDTH, uchar NLENGTH);
 int16_t FOOT3( uchar *RASTER, int16_t Wx, uchar START, uchar NWIDTH, uchar NLENGTH, int16_t SHIFT);
-int16_t Asymm_let( uchar *RASTER, int16_t Wx, uchar NWIDTH, uchar NLENGTH, int16_t TW);
 int16_t FOOT( uchar *RAST, int16_t Wx, uchar NW, uchar NH,  uchar HARD_FILTER);
 int16_t CenterVertInterval( uchar *R, int16_t Wx, int16_t NH, int16_t Col,int16_t *up, int16_t *down);
-int16_t LinesWithNumIntervals(uchar *rastr,int16_t Wx, int16_t NLENGHT, int16_t num);
 int16_t LeftEdgeOfRightmostInt( uchar *rst, int16_t Wdth);
 #endif

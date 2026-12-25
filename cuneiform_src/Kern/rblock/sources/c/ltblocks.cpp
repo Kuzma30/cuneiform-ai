@@ -93,11 +93,6 @@ BLOCK *pTopBlocksList           = NULL;
 BLOCK *pBottomBlocksList        = NULL;
 int nNextBlockNumber;
 
-Bool RectEq (RECTANGLE *p, RECTANGLE *q)
-{
-    return (p -> xLeft == q -> xLeft && p -> xRight  == q -> xRight  &&
-            p -> yTop  == q -> yTop  && p -> yBottom == q -> yBottom);
-}
 
 Bool RectIsCrossed (RECTANGLE *p, RECTANGLE *q)
 {
@@ -113,13 +108,6 @@ void RectAsgPlus (RECTANGLE *p, RECTANGLE *q)
     if (q -> yBottom > p -> yBottom) p -> yBottom = q -> yBottom;
 }
 
-Bool RectIncludes (RECTANGLE *p, RECTANGLE *q)
-{
-    RECTANGLE Sum = *p;
-
-    RectAsgPlus (&Sum, q);
-    return (RectEq (&Sum, p));
-}
 
 // создание нового блока или инициализация самого списка блоков
 BLOCK *BlocksAddDescriptor (void)
@@ -539,19 +527,6 @@ void BlocksSetRootsNumbers (void)
 }
 
 # ifdef LT_DEBUG
-void BlocksSetRandomRootsNumbers (void)
-{
-    ROOT *pRoot;
-
-    for (pRoot = pRoots; pRoot < pAfterRoots; pRoot++)
-    {
-        if (pRoot -> nBlock != DUST_BLOCK_NUMBER &&
-            pRoot -> nBlock != REMOVED_BLOCK_NUMBER)
-        {
-            pRoot -> nBlock = rand () % 128 + FIRST_REGULAR_BLOCK_NUMBER;
-        }
-    }
-}
 # endif
 
 BLOCK * BlockBuildNewWithoutRoot (BLOCK *p, ROOT *pRemovedRoot)

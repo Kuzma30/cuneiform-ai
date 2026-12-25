@@ -64,37 +64,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 char NameFuncErr[100],Buff[60]; short NumErr;
 
-void heapstat(char *mess)
-{
- #ifdef _MSC_VER
-    int   status = _heapchk(), n;
-  switch (status)
-  {
-    case _HEAPOK:       // heap is fine
-    case _HEAPEMPTY:    // empty heap
-    case _HEAPEND:      // end of heap
-        return;
-  }
-
-  fprintf(stderr, "\n%s",mess);
-  switch (status)
-  {
-    case _HEAPBADPTR:   // bad pointer to heap
-         n = 1; break;
-
-    case _HEAPBADBEGIN: // bad start of heap
-         n = 2; break;
-
-    case _HEAPBADNODE:  // bad node in heap
-         n = 3; break;
-
-    default:            // ЌҐа бЇ®§­ ­­ п ®иЁЎЄ 
-         n = -1;
-  }
-
-  ERR(n, "Heapstat");
- #endif
-}
 
 //===
 #if defined (WIN_MOD) || defined (DEBUG_MEM)
@@ -255,27 +224,6 @@ void   PASC hfree_m(void *ptr)
 #endif /* defined (WIN_MOD) || defined (DEBUG_MEM) */
 
 //®бў®Ў®¦¤Ґ­ЁҐ б ЇаҐ¤ў аЁв. Їа®ўҐаЄ®© ­  NULL
-void free_c(void *ptr)
-{
-  if(ptr)
-  #ifdef WIN_MOD
-    #ifndef WIN32
-      { HANDLE h,h1;
-        #ifdef DEBUG_MEM
-         while( GlobalUnlock( h=LOWORD(GlobalHandle(SELECTOROF(ptr))) ) );
-        #else
-         GlobalUnlock( h=LOWORD(GlobalHandle(SELECTOROF(ptr))) );
-        #endif
-        if( h1 = (HANDLE) GlobalFree(h) )
-					ERR(1,"free_c");
-      }
-    #else
-      {free(ptr);}
-    #endif
-  #else
-    	{free(ptr);}
-    #endif
-}
 
 //===
 void * realloc_m(void *ptr_old, uint size_old, uint size_new)
@@ -329,21 +277,6 @@ void ERR(int num, const char  *str)
   #endif
 }
 
-//=================
-void ERRO(int num,char *str)
-{ char str1[60];
-  WAR(num,str);
-  #ifdef WIN_MOD
-    wsprintf(str1,"\nERR=%d %s",num,str);
-    MessageBox((HWND) 0,str1,(char*) "ERROR",MB_ICONHAND|MB_OK);
-    #ifndef DLL_MOD
-      FatalExit(num);
-    #endif
-  #else
-        fprintf(stderr,"\nERR=%d %s",num,str);
-    	exit(num);
-  #endif
-}
 
 extern char NameFuncErr[100]; extern  short NumErr;
 
@@ -352,19 +285,6 @@ void WAR(int num, const char *str)
   strcpy_m(NameFuncErr,str); NumErr=num;
 }
 
-//===
-void PutMess(int num, char *str)
-{
-  #ifndef WIN_MOD
-
-	    fprintf(stderr, "\n%s %d",str,num);
-
-  #else
-    char str1[160];
-    wsprintf(str1,"\n%s %d",str,num);
-    MessageBox((HWND) 0,str1,(char*) "MESS",MB_ICONHAND|MB_OK);
-  #endif
-}
 
 //------  Common functions for mrk.dll, dot.dll, ndx.dll --------
 
@@ -388,44 +308,7 @@ void ProjectPoint(Point16 *r,float tg_ang)
 	#include "skew1024.h"
 #endif
 
-//==
-void ProjectRect1024(Rect16 *r,int32_t Skew1024)
-//==
-{ int xa,ya,
-  #ifndef CT_SKEW
-   xc,yc,
-  #endif
-	 dx,dy;
-  if(Skew1024)
-  {
-		xa=(r->right + r->left)>>1; ya=(r->top + r->bottom)>>1;
-		#ifndef CT_SKEW
-	    xc=xa + (int)(((int32_t)ya*Skew1024)/1024);
-	    yc=ya - (int)(((int32_t)xa*Skew1024)/1024);
-	    dx=xc-xa; dy=yc-ya;
-		#else
-			Point16 pt;
-			pt.x=xa; pt.y=ya;
-			Deskew(pt,-Skew1024);
-	    dx=pt.x-xa; dy=pt.y-ya;
-		#endif
-  	r->left+=(int16_t)dx; r->right+=(int16_t)dx; r->bottom+=(int16_t)dy; r->top+=(int16_t)dy;
-  }
-}
 
-//==
-void ProjectPoint1024(Point16 *r,int32_t Skew1024)
-//==
-{
-	#ifndef CT_SKEW
-		int16_t xa,ya;
-	  xa=r->x; ya=r->y;
-	  r->x=xa + (int16_t)(((int32_t)ya*Skew1024)/1024);
-	  r->y=ya - (int16_t)(((int32_t)xa*Skew1024)/1024);
-	#else
-		Deskew(*r,-Skew1024);
-	#endif
-}
 
 #ifndef WIN_MOD
 

@@ -600,45 +600,6 @@ Bool InitPrepList(CPAGE_page hCPAGE)
 }
 
 
-Bool AddToPrepList(CPrepHstr* temp)
-{
- CPrepHstr* add=prelist->Add();
- if(!add)
-	 return FALSE;
-
-// add->begx=temp->begx;
- add->fl_rotate=temp->fl_rotate;
-// add->flmovey=temp->flmovey;
- add->h=temp->h;
- add->hi=temp->hi;
- add->hStrCCOM=temp->hStrCCOM;
- for(int i=0;i<CPAGE_MAXNAME;i++)
-	 add->ImageName[i]=temp->ImageName[i];
-// add->ImageName=temp->ImageName;
- add->left=temp->left;
- add->oldleft=temp->oldleft;
- add->m_num_frag=temp->m_num_frag;
-// add->movey=temp->movey;
- add->neg=temp->neg;
- add->nRc=temp->nRc;
- add->pRc=temp->pRc;
- add->top=temp->top;
- add->unrotRc.bottom=temp->unrotRc.bottom;
- add->unrotRc.top=temp->unrotRc.top;
- add->unrotRc.left=temp->unrotRc.left;
- add->unrotRc.right=temp->unrotRc.right;
- add->vertical=temp->vertical;
- add->w=temp->w;
-// temp->begx=NULL;
-// temp->flmovey=NULL;
- temp->hi=NULL;
- temp->hStrCCOM=0;
-// temp->ImageName=NULL;
-// temp->movey=NULL;
- temp->pRc=NULL;
-
- return TRUE;
-}
 
 Bool32 Filter(int32_t upper, int32_t left, int32_t w, int32_t h)
 {

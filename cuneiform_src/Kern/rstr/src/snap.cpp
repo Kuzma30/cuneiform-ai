@@ -248,27 +248,6 @@ return NULL;
 }
 
 // из cell-a в контейнер
-static   CSTR_rast snap_cell2CSTR(cell *c)
-{
-CSTR_rast       rst=CSTR_GetFirstRaster(snap_line);
-CSTR_rast_attr  attr;
-int scale;
-if( !c )
-    return (CSTR_rast)NULL;
-scale = c->env ? c->env->scale : 0;
-for(rst=CSTR_GetNext(rst);rst;rst=CSTR_GetNext(rst))
-    {
-    CSTR_GetAttr(rst,&attr);
-    if( attr.col==(c->col<<scale) &&
-        attr.row==(c->row<<scale) &&
-        attr.w  ==(c->w  <<scale) &&
-        attr.h  ==(c->h  <<scale))
-        {
-        return rst;
-        }
-    }
-return (CSTR_rast)NULL;
-}
 
 // позиция cell-a
 static uint32_t snap_cell2pos(cell *cl)
@@ -343,10 +322,6 @@ cutpoints_cell=NULL;
 return TRUE;
 }
 
-Bool snap_fictive_skip(int16_t i)
-{
-return (Bool)LDPUMA_SkipEx(hSnapFict[i],FALSE,TRUE,1);
-}
 
 // показ распознавания эвент
 static void snap_recogEVN(CSTR_rast r,cell * cl)
@@ -389,20 +364,6 @@ static void snap_recogEVN(CSTR_rast r,cell * cl)
  }
 
 // показ дискриминатора пропорций
-static void show_prop(cell *c)
-{
-int i;
-char    buf[256];
-for(i=0;i<c->nvers;i++)
-    {
-    if( !pidx_skip(c->h, c->w,c->vers[i].let) )
-        {
-        sprintf(buf,"PROP KILL : %s",decode_ASCII_to_[(uchar)c->vers[i].let]);
-        RUS_Console(buf);
-        }
-    }
-return;
-}
 
 
 // показ разных кластеров 3х5
@@ -1481,13 +1442,6 @@ return;
 
 
 // knot for Alik debug. Absent pass 'j'
-Bool Alik_snap_show_raster(puchar raster,puchar raster1,puchar buf,int16_t height,
-                           int16_t width,pchar product,pchar product_two,
-                           pint16_t penalty)
-
-{
-return FALSE;
-}
 
 // knot for EVENT snap
 void snap_keep(uchar user, puchar addr, uint16_t lth)

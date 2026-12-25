@@ -346,26 +346,6 @@ int16_t FOOT3(uchar *RASTER, int16_t Wx, uchar START, uchar NWIDTH, uchar NLENGT
 }
 
 /* Assym_let - оценить вертикальную асимметрию буквы  			*/
-int16_t Asymm_let(uchar *RASTER, int16_t Wx, uchar NWIDTH, uchar NLENGTH, int16_t TW) {
-	int16_t i, i1, i2, t1, t2;
-
-	FOOT_A(RASTER, Wx, NWIDTH, NLENGTH); /* проекция */
-
-	for (i1 = 0; BUFFER[i1] == 0 && i1 < NWIDTH; i1++)
-		;/* пропуск левых нулевых байт  */
-	if (i1 == NWIDTH)
-		return (0);
-
-	for (i2 = NWIDTH - 1; BUFFER[i2] == 0; i2--)
-		; /* пропуск правых нулевых байт */
-	i = (i1 + i2) >> 1;
-	for (t1 = 0; i1 < i; i1++)
-		t1 += BUFFER[i1];
-	for (t2 = 0; i1 < i2; i1++)
-		t2 += BUFFER[i1];
-
-	return (TW ? (t1 > 2* t2 ) : (t1 > t2));
-}
 
 /* FOOT - вычислить число ног  						*/
 int16_t FOOT(uchar *RASTER, int16_t Wx, uchar NWIDTH, uchar NLENGTH, uchar HARD_FILTER) {
@@ -514,12 +494,6 @@ int16_t CenterVertInterval(uchar *RASTER, int16_t Wx, int16_t NHEIGHT, int16_t C
 	return ((NHEIGHT << 1) - center); /* удвоенное расстояние от низа растра */
 }
 
-int16_t LinesWithNumIntervals(uchar *rastr, int16_t Wx, int16_t NLENGHT, int16_t num) {
-	int16_t i, n;
-	for (n = i = 0; i < NLENGHT; i++, rastr += Wx)
-		n += (NumHorizInterval(rastr, Wx) == num);
-	return n;
-}
 
 int16_t LeftEdgeOfRightmostInt(uchar *rst, int16_t Wdth) {
 	int16_t i, j;

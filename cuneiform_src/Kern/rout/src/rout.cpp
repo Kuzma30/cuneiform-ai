@@ -71,12 +71,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rout_own.h"
 
 static Bool Static_GetTargetObject(Handle hObject, long reason);
-static Bool Static_GetFirstTable(Handle hObject,long reason);
 static Bool GetWorkMem();
 static Bool FreeWorkMem();
 static Bool LoadAlphabet(long language,char *rec6xxxFilename);
 static Bool UpdateActiveAlphabet();
-static Bool HaveTablesOnPage();
 
 //********************************************************************
 Bool32 ROUT_LoadEd
@@ -379,102 +377,6 @@ Bool SetActiveCode(long code)
 
     UpdateActiveCodeTable();
     return TRUE;
-}
-//********************************************************************
-long ROUT_ListFormats(puchar buf, ulong sizeBuf)
-{
-    // Получение списка поддерживаемых форматов
-    // Возвращает количество форматов или -1 при ошибке
-    long count = 0;
-    ROUT_ITEM *p = (ROUT_ITEM*)buf;
-
-    ClearError();
-
-    memset(buf, 0, sizeBuf);
-    if (sizeBuf < ROUT_FMT_COUNT * sizeof(ROUT_ITEM))
-    {
-        NO_MEMORY;
-        return -1;
-    }
-
-#define ITEM(a) {\
-    p->code = ROUT_FMT_##a;\
-              LoadString((HINSTANCE)ghInst_rout, IDS_FMT_##a,\
-                         p->name,sizeof(p->name));\
-              p++; count++;\
-          }
-
-ITEM (Text);
-//ITEM (SmartText);
-ITEM (TableText);
-//ITEM (CSV);
-ITEM (DBF);
-//ITEM (WKS);
-ITEM (HTML);
-
-#undef ITEM
-
-return count;
-}
-//********************************************************************
-long ROUT_ListCodes(puchar buf, ulong sizeBuf)
-{
-    // Получение списка кодировок для данного формата
-    // Возвращает количество кодировок или -1 при ошибке
-    long count = 0;
-    ROUT_ITEM *p = (ROUT_ITEM*)buf;
-
-    ClearError();
-
-    memset(buf, 0, sizeBuf);
-    if (sizeBuf < ROUT_CODE_COUNT * sizeof(ROUT_ITEM))
-    {
-        NO_MEMORY;
-        return -1;
-    }
-
-#define ITEM(a) {\
-    p->code = ROUT_CODE_##a;\
-              LoadString((HINSTANCE)ghInst_rout, IDS_CODE_##a,\
-                         p->name,sizeof(p->name));\
-              p++; count++;\
-          }
-
-switch(gFormat)
-{
-                case ROUT_FMT_Text:
-                case ROUT_FMT_SmartText:
-                case ROUT_FMT_TableText:
-    ITEM(ASCII);
-    ITEM(ANSI);
-    ITEM(KOI8R);
-    ITEM(ISO);
-    break;
-
-                case ROUT_FMT_CSV:
-                case ROUT_FMT_WKS:
-    ITEM(ANSI);
-    break;
-
-                case ROUT_FMT_DBF:
-    ITEM(ASCII);
-    ITEM(ANSI);
-    break;
-
-                case ROUT_FMT_HTML:
-                case ROUT_FMT_HOCR:
-    ITEM(ANSI);
-    ITEM(KOI8R);
-    ITEM(ISO);
-    break;
-
-                default:
-    return -1;
-}
-
-#undef ITEM
-
-return count;
 }
 //********************************************************************
 Byte ROUT_Byte(Byte c)
@@ -1063,90 +965,5 @@ static Bool UpdateActiveAlphabet()
     }
 
     return TRUE;
-}
-//********************************************************************
-long ROUT_ListAvailableFormats(puchar buf, ulong sizeBuf)
-{
-    /*
-        Получение списка возможных форматов сохранения
-        для текущей загруженной страницы.
-        Возвращает количество форматов или -1 при ошибке
-
-        Табличные форматы включаются при наличии таблиц на странице.
-        Если страница не загружена, то
-        устанавливается ошибка PAGE_NOT_LOADED
-*/
-
-    long count = 0;
-    ROUT_ITEM *p = (ROUT_ITEM*)buf;
-
-    ClearError();
-
-    memset(buf, 0, sizeBuf);
-    if (sizeBuf < ROUT_FMT_COUNT * sizeof(ROUT_ITEM))
-    {
-        NO_MEMORY;
-        return -1;
-    }
-
-    if ( !gPageHandle )
-    {
-        PAGE_NOT_LOADED;
-        return -1;
-    }
-
-    // Наличие таблиц на странице
-    Bool haveTables = HaveTablesOnPage();
-
-#define ITEM(a) {\
-    p->code = ROUT_FMT_##a;\
-              LoadString((HINSTANCE)ghInst_rout, IDS_FMT_##a,\
-                         p->name,sizeof(p->name));\
-              p++; count++;\
-          }
-
-ITEM (Text);
-//ITEM (SmartText);
-if (haveTables )
-{
-    ITEM (TableText);
-    //ITEM (CSV);
-    ITEM (DBF);
-    //ITEM (WKS);
-}
-ITEM (HTML);
-
-#undef ITEM
-
-return count;
-}
-//********************************************************************
-Bool Static_GetFirstTable(
-        Handle hObject,
-        long reason	// См. enum BROWSE_REASON
-        )
-{
-    // Поиск первой таблицы на странице.
-
-    if (reason == BROWSE_TABLE_START)
-        return FALSE;	// Закончить поиск
-
-    return TRUE;	// Продолжить поиск
-}
-//********************************************************************
-static Bool HaveTablesOnPage()
-{
-    // Наличие таблиц на странице
-    if ( !gPageHandle )
-        return FALSE;
-
-    // Просмотреть страницу до первой таблицы
-    BrowsePage(Static_GetFirstTable,
-               TRUE,	// wantSkipTableCells
-               TRUE	// wantSkipParagraphs
-               );
-
-    return (gHitTables > 0 );
-
 }
 //********************************************************************

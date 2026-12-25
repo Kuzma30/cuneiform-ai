@@ -83,7 +83,6 @@ void RLTDraw_O_FoundTexts (void *vTexts, Handle myWindow);
 void RLTDraw_O_FoundForms (void *vForms, Handle myWindow);
 void RLTDraw_O_TableLines (void *vLti, Handle myWindow);
 void MyErrorNoMem (char* str);
-void MyErrorNoComment (char* str);
 void DrawLineOfSviazka (void *vTable, int kL, Bool HoriLine, Bool OldLine, Handle myMainWindow);
 void CleanDrawingLineOfSviazka (Handle myMainWindow);
 /*---------------------------------------------------------------------------*/

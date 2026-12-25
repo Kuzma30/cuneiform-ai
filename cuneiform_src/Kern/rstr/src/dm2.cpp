@@ -1137,8 +1137,6 @@ void glsnap(char I, cell *C, const char *txt)
   snap_monitor();
   }
  }
-void dummy_snap_place()
-{ return; }
 
 
 #ifdef UFA

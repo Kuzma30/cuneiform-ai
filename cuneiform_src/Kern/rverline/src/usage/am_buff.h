@@ -84,5 +84,4 @@ void CleanLastDataPart (void *vB);
 void EndLastDataPart (void *vB, char Aim, char Type, int SizeU, int nU);
 int  FindSuchData (void *vB, int WhatData);
 int  FindSuchAimedData (void *vB, int WhatData, int WhatAim);
-int  FindNextSuchData (void *vB, int WhatData, int IndPrev);
 /*----------------------------------------------------------------------------*/

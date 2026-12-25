@@ -147,7 +147,6 @@ static int16_t DiskrVertCE(uchar *RASTR,int16_t D_X,int16_t dx,int16_t dy,int16_
                         uchar let, uchar inc);
 static int16_t AngleBottomRight(uchar *raster,int16_t D_X,int16_t hei);
 static int16_t AngleTopRight(uchar *raster,int16_t D_X,int16_t hei);
-static int16_t BonusAnglesCurve(uchar *raster,int16_t D_X,int16_t dy);
 static Bool32 DiskrJuCut(int16_t nfoot, int16_t dx);
 
 /*  clear diskrimination flags */
@@ -1561,81 +1560,7 @@ else
 return( fill_center );
 }
 
-int16_t up_down_hist_M(uchar *rastr,int16_t D_X, int16_t Dx,int16_t dy)
-{
-int16_t i,j,d,h=dy>>1,s,t,n;
-uchar *r;
 
-Dx =  bytlen(Dx);
-for(s=j=0,i=0,r=rastr+i*D_X;i<h;j++,i++,r+=D_X)
-	{
-	n = NumHorizInterval( r, Dx ) ;
-	s += (n==2);
-	if( s>2 )               break;
-	if( j>3 && s==0 )       break;
-	}
-if( s<2 )			return(0);
-
-for(t=d=j=0,i=dy-1,r=rastr+i*D_X; i>=h;i--,j++,r-=D_X)
-	{
-	n = NumHorizInterval( r, Dx ) ;
-	t += (n==3);
-	d += (n==2);
-	if( d>2 )		break;
-	if( t>2 )   		break;
-	if( j>3 && t==0 )	break;
-	}
-
-if( t<2 )			return(0);
-
-if( s>3 && t>3 )		return( 8 );
-return(4);
-}
-
-int16_t broken_M(uchar * r,int16_t D_X,int16_t dy,int16_t left_lim,int16_t ll)
-{
-int16_t i,old,neue,dest,sign,fc,maxd,incr;
-uchar *rr;
-if( broken_M_pen>=0 )
-	return broken_M_pen;
-old=RightDistance(r,D_X);
-for(rr=r+D_X,i=1;i<dy;i++,rr+=D_X)
-	{
-	neue=RightDistance(rr,D_X);
-	if( abs(neue-old)>1 )
-		return (broken_M_pen=0);/* непрямой правый абрис */
-	old=neue;
-	}
-/* прямой правый абрис */
-old=LeftDistance(r,D_X);
-dest=old;
-
-for(maxd=fc=sign=incr=0,dest=old,rr=r+D_X,i=1;i<dy;i++,rr+=D_X)
-	{
-	neue=LeftDistance(rr,D_X);
-	if( neue<old )
-		{
-		if( neue==old-1 )
-			{
-			if( sign )	return (broken_M_pen=0);
-			else		sign=1;
-			}
-		else
-		return(broken_M_pen=0);/* немонотонность левого абриса */
-		}
-	if( neue>=ll )	fc++;
-	if( maxd<neue )
-		maxd=neue;
-  if( neue>=old  ) incr++;
-	old=neue;
-	}
-dest = neue - dest;		/* скачок монотонного левого абриса */
-if( left_lim==ll )
-	left_lim=3;
-return(broken_M_pen= ((dest>left_lim ||
-  (dest>left_lim-2&&left_lim>5||dest==left_lim&&left_lim>4)&&incr>dy/2)
-			&& fc<3 && maxd>3) );
-}
 
 
 int16_t Num2Interval(uchar *r,int16_t D_X,int16_t dx,int16_t dy)
@@ -2520,56 +2445,8 @@ return( (let==(uchar)'е')?d_e:d_c );
 }
 
 
-int16_t AngleBottomRight(uchar *raster,int16_t D_X,int16_t hei)
-{
-int i,old,neue,inc;
-uchar *r;
 
-raster += D_X * (hei-2);
-hei >>= 2;
 
-old=RightDistance(raster,D_X);
-for(inc=0,r=raster-D_X,i=1;i<hei;i++,r-=D_X)
-  {
-  neue = RightDistance(r,D_X);
-  if( neue<old )    inc++;
-  if( neue>old )    break;
-  old  = neue;
-  }
-return inc;
-}
-
-int16_t AngleTopRight(uchar *raster,int16_t D_X,int16_t hei)
-{
-int i,old,neue,inc;
-uchar *r;
-
-raster += D_X;
-hei >>= 2;
-
-old=RightDistance(raster,D_X);
-for(inc=0,r=raster+D_X,i=1;i<hei;i++,r+=D_X)
-  {
-  neue = RightDistance(r,D_X);
-  if( neue<old )    inc++;
-  if( neue>old )    break;
-  old  = neue;
-  }
-return inc;
-}
-
-int16_t BonusAnglesCurve(uchar *raster,int16_t D_X,int16_t hei)
-{
-int pen=0,inc;
-
-inc = AngleTopRight(raster,D_X,hei);
-if( inc>3 || hei<23 && inc>2 ) pen++;
-
-inc = AngleBottomRight(raster,D_X,hei);
-if( inc>3 || hei<23 && inc>2 ) pen++;
-
-return pen;
-}
 
 Bool32 DiskrJuCut(int16_t nfoot, int16_t dx)
 {

@@ -129,8 +129,6 @@ int16_t encput( uchar byt, uchar cnt,uchar *save);
 //********************************************************************
 //***********  EXPORT functions from CTB_cnvm ************************
 //********************************************************************
-Bool32  conv_bytes_to_bits( int16_t colors, uchar *text,uchar *bin, int16_t len);
-Bool32  conv_bits_to_bytes( int16_t colors, uchar *text,uchar *bin, int16_t len);
 
 //********************************************************************
 //**************** open/close CTB-files ******************************

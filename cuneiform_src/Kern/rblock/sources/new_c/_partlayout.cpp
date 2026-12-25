@@ -94,57 +94,7 @@ static int IsInPoly(Point32 a, POLY_ * pPoly);
 
 CCOM_handle hCcom;
 
-////////////////////////////////////
-uint32_t NumberOfLettersInArea(Rect32 rect, int Number)
-{
-	uint32_t Result = 0;
-	ROOT *pRoot;
-	//int i;
 
-	/*
-	for (i=0; i<nComps; i++)
-	{
-		if( (pComps[i].left > rect.right)||
-			(pComps[i].upper > rect.bottom)||
-			(pComps[i].left + pComps[i].w < rect.left)||
-			(pComps[i].upper + pComps[i].h < rect.top))
-		{
-			continue;
-		}
-		else
-		{
-			if(pComps[i].numcomp == Number)	Result++;
-		}
-	}
-	*/
-
-	for (pRoot = pRoots; pRoot < pAfterRoots; pRoot++)
-	{
-		if( (pRoot->xColumn + pRoot->nWidth - 1<= rect.right) &&
-			(pRoot->yRow + pRoot->nHeight - 1 <= rect.bottom) &&
-			(pRoot->xColumn  >= rect.left) &&
-			(pRoot->yRow >= rect.top) &&
-			(pRoot->nBlock == Number) )
-		   	  Result++;
-
-
-	}
-
-	return Result;
-}
-
-Bool32 DeleteVertex(POLY_ * poly, int position)
-{
-	int i;
-
-	poly->com.count--;
-	for(i=position;i<=poly->com.count; i++)
-	{
-		poly->com.Vertex[i] = poly->com.Vertex[i+1];
-	}
-
-	return TRUE;
-}
 
 Bool32 InsertVertex(POLY_ * poly, int position, Point32 point)
 {

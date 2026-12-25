@@ -77,38 +77,6 @@ void setup_dump (void)
     dump_list = NULL;
 }
 
-void cell_to_dump (cell *c)
-{
-    /* Convert to '~' */
-
-//    c -> flg &= ~ c_f_bad;
-//  c -> flg |=   c_f_let;
-
-    c -> nvers         = 1;
-    c -> vers [0].let  = '~';
-    c -> vers [0].prob = 254;
-    c -> vers [1].let  = 0;
-
-    c -> prev -> next = c -> next;
-    c -> next -> prev = c -> prev;
-
-    if (c -> flg & (c_f_let | c_f_bad))
-    {
-        c -> prevl -> nextl = c -> nextl;
-        c -> nextl -> prevl = c -> prevl;
-        err_pnlet (c);  // AL 940319
-    }
-
-    c->flg = c_f_let;
-
-    if (dump_list != NULL)
-        dump_list -> prev = c;
-
-    c -> next  = dump_list;
-    c -> prev  = NULL;
-
-    dump_list = c;
-}
 
 void dump_to_string (void)
 {

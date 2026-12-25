@@ -245,7 +245,6 @@ uchar to_upper(uchar c);
 int16_t  is_lower(uchar ch);
 int16_t  is_upper(uchar ch);
 int16_t  isletter(uchar ch);
-uchar get_homot(uchar ch);
 int16_t  draft_cut_hyps(int16_t bs,int16_t fl);
 
 /*============= Source code ============*/
@@ -635,13 +634,6 @@ if( language!=PUMA_LANG_RUSSIAN && memchr(lat_twins,ch,sizeof lat_twins)) return
 return 0;
 }
 
-uchar get_homot(uchar ch )
-{
- if(ch == '0') return ((uchar)'®');
- if(is_upper(ch)) return to_lower(ch);
- if(is_lower(ch)) return to_upper(ch);
- return ch;
-}
 
 /* Function returns UPPER CASE variant of the letter.             */
 uchar to_upper( uchar c )
@@ -696,22 +688,6 @@ int16_t is_cen_bottom_accent(uchar c)
 	c== SS_bottom_accent_latin || c== s_bottom_accent	||
 	c== TT_bottom_accent		|| c== t_bottom_accent	||
 
-	0);
-}
-/////////////////////
-int16_t is_baltic_bottom_accent(uchar c)
-{
-// Определение нижнего акцента 10.07.2001 E.P.
-	return (
-
-	c == AA_bottom_accent_baltic || c == a_bottom_accent_baltic ||
-	c == EE_bottom_accent_baltic || c == e_bottom_accent_baltic ||
-	c == GG_bottom_accent		 ||
-	c == II_bottom_accent		 || c == i_bottom_accent ||
-	c == KK_bottom_accent		 || c == k_bottom_accent ||
-	c == LL_bottom_accent		 || c == l_bottom_accent ||
-	c == NN_bottom_accent		 || c == n_bottom_accent ||
-	c == UU_bottom_accent		 || c == u_bottom_accent ||
 	0);
 }
 

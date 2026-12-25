@@ -200,7 +200,6 @@ void   FillFieldKNOTT1(KNOTT *ptr,int16_t Left,int16_t Right,int16_t Top,int16_t
 																					uint OrderChild,uint Type,uint AllowOCR,uint JustH,uint JustV,char *Name);
 int16_t  SortHorLine1(LINE_KNOT *LineHK,int16_t NumH,LINE_KNOT *LineVK,int16_t NumV,
                    KNOTT *Root,KNOTT ***colt1,int16_t *k_colt1,FRAME **frm);
-char   *get2_param(char *str,char *param,int16_t max_len);
 int16_t  Check_IsItFalseHorLine(int16_t recalc,int16_t reg,FRAME **frm,int16_t *his,int16_t pos,int16_t len,
 																													int16_t maxh,int16_t sum,int16_t len_group,int16_t *his_first_group,
 																													int16_t *his_second_group,BOUND *bnd,int16_t k_frm);
@@ -281,20 +280,6 @@ Bool Alik_sort_function( const void *a, const void *b)
  return 0;
 }
 
-//==
-int MaxArr(int *x,int n,int *PosExtr)
-{ int i,in=0;
-  do0(i,1,n) if(x[i] > x[in]) in=i;
-  *PosExtr=in;
-	return x[in];
-}
-//==
-int MinArr(int *x,int n,int *PosExtr)
-{ int i,in=0;
-  do0(i,1,n) if(x[i] < x[in]) in=i;
-  *PosExtr=in;
-	return x[in];
-}
 
 //==
 /* // !!! Art - устарело
@@ -332,19 +317,6 @@ void bound_frm(FRAME **frm,int k_frm,BOUND *bnd)
 	bnd->left=xmin; bnd->right=xmax; bnd->up=ymin; bnd->down=ymax;
 }
 
-//==
-void TestKNOTT1(KNOTT *ptr,LINE_KNOT *LineVK,LINE_KNOT *LineHK,int16_t NumFrm,int16_t NumVK,int16_t NumHK)
-{
-	RECT r1=ptr->Rect; KNOTT *up=ptr->up;
-	if(r1.left >= r1.right || r1.top == r1.bottom ||
-     r1.left < 0 || r1.left >= NumVK || r1.right < 0 || r1.right >= NumVK ||
-     r1.top < 0 || r1.top >= NumHK || r1.bottom < 0 || r1.bottom >= NumHK ||
-     LineVK[r1.left].beg >= LineVK[r1.right].beg ||
-     LineHK[r1.top].beg >= LineHK[r1.bottom].beg ||
-     ptr->InBegFrm < (up ? up->InBegFrm:0) ||
-     ptr->InBegFrm+ptr->NumFrm > (up ? up->InBegFrm+up->NumFrm:NumFrm))
-       ERR(1,"TestKNOTT1");
-}
 
 //===Для нераспознан.знакоместа Return=0
 uchar Get1Alt(ZN *z,int na)
@@ -389,114 +361,9 @@ int statis1(TYPE *arr,int n,TYPE *ave1,TYPE *sig1,TYPE *med,TYPE *mod,int regim)
 }
 
 //== SizeWin - ширина окна при наложении гистограммы(if =1 => стандарт.гистограмма)
-int statis2(TYPE *arr,int n,TYPE *med,TYPE *mod,int SizeWin,int *NumMod)
-{
-	int i,PosExtr,num; long ave=0,sig=0;
-	int *his,mi=32000,ma=-32000,nmax,modd=-32000,ki,sum=0,k=(n+1)>>1;
-	//---Расчет моды,медианы по гистограмме---
-	int medd=-32000; const char *err="statis2";
-
-	mi=MinArr(arr,n,&PosExtr);
-	ma=MaxArr(arr,n,&PosExtr);
-	ki=ma-mi; num=ki+SizeWin;
-	if((his=(int*)malloc(num*sizeof(int)))==NULL)
-		return NOT_ALLOC;
-	memset(his,0,num*sizeof(int));
-	if(SizeWin == 1) //стандарт.гистограмма
-	{
-		do0(i,0,n)
-			++his[arr[i]-mi];
-	}
-	else if(SizeWin > 1) //огрубление гистограммы
-	{
-		if(SizeWin > 2)
-			return -1; //!пока!
-		do0(i,0,n)
-		{
-			++his[arr[i]-mi];
-			++his[arr[i]-mi+1];
-		}
-	}
-	else
-		return -1;
-	if(mod)
-	{
-		do0(i,0,ki)
-			if(modd < his[i])
-			{
-				modd=his[i];
-				nmax=i;
-			}
-		*mod=nmax+mi;
-		*NumMod=his[nmax];
-	}
-	if(med)
-	{
-		do0(i,0,ki)
-			if((sum+=his[i]) >= k)
-			{
-				medd=mi+i;
-				break;
-			}
-		*med=medd;
-	}
-	free(his);
-	return 0;
-}
 
 //Память под beg_as[][] захват-тся внутри, память под списк.пр-во KNOT3 снаружи
 //==Генерация плоской АС на двусвязных списках
-int GenAS(FRAME **frm,int k_frm,int dx,int dy,BOUND *bnd,KNOT3 *beg_free,
-    int value,AS *As,RECT Rect)
-{
-	int xmin,xmax,ymin,ymax,kx,ky,nx,ny,i,delx,dely;
-  KNOT3 ***beg,*ptr; FRAME *f;
-  const char *err="GenAS";
-
-	/*оконтуривание решетки пустой полосой*/
-  xmin=bnd->left;xmax=bnd->right;ymin=bnd->up;ymax=bnd->down;
-  xmin-=(dx+1);kx=((xmax-xmin+1)/dx)+1;xmax=xmin+(kx+1)*dx;
-  ymin-=(dy+1);ky=((ymax-ymin+1)/dy)+1;ymax=ymin+(ky+1)*dy;
-  if((beg=(KNOT3***)malloc((ky+1)*sizeof(KNOT3**)))==NULL)return -3;
-  do0(i,0,ky)
-  {
-		if((beg[i]=(KNOT3**)malloc((kx+1)*sizeof(KNOT3*)))==NULL)
-			return NOT_ALLOC;
-    memset(beg[i],0,(kx+1)*sizeof(PTR));
-  }
-  if(value != INDEF)//заполнение ассоциат. стр-ры
-  {
-		do0(i,0,k_frm)
-    { f=frm[i];
-      ny=(((f->up  + f->down ) >>1)-ymin)/dy;
-      nx=(((f->left+ f->right) >>1)-xmin)/dx;
-			if(ny < 0 || nx < 0 || ny > ky || nx > kx)
-					return -1;
-      if( (ptr=(KNOT3*)inc_lst((KNOT**)&beg[ny][nx],(KNOT**)&beg_free))==NULL)
-				return -4;
-      ptr->f=f; ptr->cl=value;
-      #if defined (__MRK__) || defined (__DOT__)
-        ptr->beg=NULL;
-      #endif
-    }
-  }
-  else
-  {
-		do0(i,0,k_frm)
-    { f=frm[i];
-      ny=(((f->up  + f->down ) >>1)-ymin)/dy;
-      nx=(((f->left+ f->right) >>1)-xmin)/dx;
-      if( (ptr=(KNOT3*)inc_lst((KNOT**)&beg[ny][nx],(KNOT**)&beg_free))==NULL)return -4;
-      ptr->f=f; delx=f->right-f->left; dely=f->down-f->up;
-      ptr->cl= (delx >= Rect.left && delx <= Rect.right &&
-                dely >= Rect.top  && dely <= Rect.bottom) ? 1 : value;
-    }
-  }
-  As->bnd=bnd;As->kx=kx;As->ky=ky;As->dx=dx;As->dy=dy;
-  As->beg_free=beg_free;As->beg_as=beg;
-  As->xmin=xmin; As->ymin=ymin;
-  return 0;
-}
 
 #ifdef alDebug
 	//===if ColFrm < 0, no draw frm
@@ -2840,21 +2707,6 @@ void MyUnionRect(SRECT *s1,SRECT *s2,SRECT *u)
  u->bottom=MAX(s1->bottom,s2->bottom);
 }
 
-//==
-char *get2_param(char *str,char *param,int16_t max_len)
-//==
-{ int16_t len;
-  len=-1; while(str[++len]==' '); str+=len;/*Убираем пробелы слева от параметра*/
-  len=-1;
-  while(++len < max_len && str[len] != ' ') /*Поиск первого пробела справа*/
-  { if( (param[len]=str[len]) == 0) break; /*Detect END STRING*/
-    if(len && (uint)str[len-1] == cr && (uint)str[len] == lf) /*Detect <cr><lf>*/
-      { --len; break; }
-  }
-  /*Если параметр очень длинный, возвращаем неудачу его выделения*/
-  if(len < max_len-1) param[len]=0; else param[len=0]=0;
-  return str+len;
-}
 
 #ifdef alDebug
 void clear(void)  {;}

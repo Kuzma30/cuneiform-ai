@@ -72,7 +72,6 @@ int16_t is_serbian_special(uchar ch);
 int16_t is_cen_bottom_accent(uchar c); // 12.09.2000 E.P.
 int16_t  isletter(uchar ch);
 Bool is_digit(uchar ch);
-uchar get_homot(uchar ch);
 int16_t  twin(uchar ch);
 //int16_t  setup_let_case(void);
 int16_t  setup_let_case(int16_t);

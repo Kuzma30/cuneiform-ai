@@ -62,16 +62,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "lns.h"
 
 
-char* ChangEx( char* szPath, char* szEx )
-{
-   char dir[_MAX_DIR];
-   char fname[_MAX_FNAME];
-   char ext[_MAX_EXT];
-
-   split_path(szPath, dir, fname, ext);
-   make_path(szPath, dir, fname, szEx);
-   return szPath;
-}
 char* ChangNameEx( char* szPath, const char* szNameEx )
 {
    char dir[_MAX_DIR];

@@ -110,13 +110,6 @@ void ErrorInternal (const char *s)
 	longjmp (fatal_error_exit, -1);
 }
 
-void ErrorFile (void)
-{
-	LDPUMA_Console ( "File error - press any key\n");
-	FreeAllData ();
-	SetReturnCode_rselstr(IDS_ERR_INTERNAL);
-	longjmp (fatal_error_exit, -1);
-}
 
 void ErrorEmptyPage (void)
 {

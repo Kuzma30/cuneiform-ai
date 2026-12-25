@@ -81,66 +81,6 @@ BACKUP_COPY *pBC_Current = NULL;
 
 int nBC_Copies = 0;
 
-void RestoreBackupCopy (BACKUP_COPY *pCopy)
-{
-    int i;
-
-    /*
-     *  Restore roots blocks allocation
-     */
-
-    for (i = 0; i < nRoots; i++)
-    {
-        pRoots [i].nBlock = pCopy -> pRootBackups [i].nBlock;
-        pRoots [i].u1.pNext  = pCopy -> pRootBackups [i].pNext;
-    }
-
-    /*
-     *  Clear current blocks list
-     */
-
-    while (pBlocksList != NULL)
-        BlocksRemoveDescriptor (pBlocksList);
-
-    /*
-     *  Restore blocks.
-     */
-
-    for (i = 0; i < pCopy -> nBlocks; i++)
-    {
-        BLOCK *pBlock;
-        BLOCK *pSaveNext;
-        BLOCK *pSavePrev;
-
-        pBlock = BlocksAddDescriptor ();
-/*
-        {
-            char buf [128];
-
-            sprintf (buf, "Restore: [%d, %d]-[%d, %d]",
-                    (int) pCopy -> pBlocks [i].Rect.xLeft,
-                    (int) pCopy -> pBlocks [i].Rect.yTop,
-                    (int) pCopy -> pBlocks [i].Rect.xRight,
-                    (int) pCopy -> pBlocks [i].Rect.yBottom);
-            MESSAGE (buf);
-        }
-*/
-        pSaveNext = pBlock -> pNext;
-        pSavePrev = pBlock -> pPrev;
-
-        *pBlock = pCopy -> pBlocks [i];
-
-        pBlock -> pNext = pSaveNext;
-        pBlock -> pPrev = pSavePrev;
-    }
-    /* Pit 09-29-94 03:10pm
-     * Restore pictures information.
-     */
-	//DDD if(pCopy ->lPictures > 0 && pCopy -> pPictures != NULL)
-    //DDD   undo_pictures(pCopy -> pPictures,pCopy ->lPictures);
-
-    //DDDundo_sheets(pCopy->nSheets,pCopy->sht);
-}
 
 void FreeBackupCopy (BACKUP_COPY *p)
 {
@@ -347,25 +287,7 @@ void LayoutBackup (void)
 */
 
 
-void LayoutUndo (void)
-{
-    if (pBC_Current == NULL || pBC_Current == pBC_First)
-        return;
-
-    pBC_Current = pBC_Current -> pPrev;
-
-    RestoreBackupCopy (pBC_Current);
-}
 
-void LayoutRedo (void)
-{
-    if (pBC_Current == NULL || pBC_Current == pBC_Last)
-        return;
-
-    pBC_Current = pBC_Current -> pNext;
-
-    RestoreBackupCopy (pBC_Current);
-}
 
 void LayoutBackupFreeData (void)
 {

@@ -64,17 +64,7 @@ int BufferSize=0;
 int WorkMemSize=0;
 
 
-void GiveMainBuff (void **vvBuff, int *Size)
-{
-	*vvBuff = Buffer;
-	*Size = BufferSize;
-}
 
-void GiveWorkBuff (char **ccBuff, int *Size)
-{
-	*ccBuff = (char*)WorkMem;
-	*Size = WorkMemSize;
-}
 
 void SetMainBuff(void *vBuff, int Size)
 {
@@ -96,12 +86,4 @@ void ReSetMem()
 	WorkMemSize=0;
 }
 
-void *	RMARKERAlloc(int stAllocateBlock)
-{
-	return malloc(stAllocateBlock);
-}
 
-void	RMARKERFree(void * mem)
-{
- free(mem);
-}

@@ -77,7 +77,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 extern int move;
 extern Handle OrtMove;
 void CopyMove(uchar* newpmasp,uchar* oldpmasp,int newbytewide,int oldbytewide,int num_str,int move);
-void MasCopy(uchar* oldpmasp,uchar* pmasp,int oldbytewide,int num_str);
 void* MyMemAlloc(uint32_t size);
 void MyMemDelete(void* mem);
 void *  MyMemLock(void* mem);
@@ -399,12 +398,6 @@ void CleanImage(uchar* pmasp,int bytewide,int num_str,int wide)
 }
 
 
-void  MasCopy(uchar* oldpmasp,uchar* pmasp,int oldbytewide,int num_str)
-{
-	int j=oldbytewide*num_str;
-	for(int i=0;i<j;i++)
-		oldpmasp[i]=pmasp[i];
-}
 
 void* MyMemAlloc(uint32_t size)
 {

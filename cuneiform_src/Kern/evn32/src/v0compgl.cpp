@@ -79,12 +79,6 @@ BWSS *locomp_seglist(uchar* raster, BWSS *bwsp, BWSS *bwe, int16_t height, int16
  return bp;
 }
 
-BWSS *extrcomp_seglist(uchar* raster, BWSS *bwsp, BWSS *bwe, int16_t width)
-{
- bp = bwsp;  bpe = bwe; extrcomp_flag = 1;
- make_seg_line(raster,width);
- return bp;
-}
 
 #define nextw goto after_white
 #define nextb goto after_black
@@ -784,7 +778,3 @@ comm_after_white:
 
 }
 
-void invert_tiff (uchar* p, uint16_t lth)
-{
- while (lth--) {*p = ~*p; p++;}
-}

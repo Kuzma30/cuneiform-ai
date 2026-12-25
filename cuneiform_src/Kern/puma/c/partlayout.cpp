@@ -65,14 +65,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "mpuma.h"
 #include "cfio.h"
 
-static Bool32 rblockProgressStep(uint32_t perc)
-{
-	return ProgressStep(2,NULL,perc);
-}
-static void   rblockProgressFinish( void )
-{
-	ProgressStep(2,NULL,100);
-}
 /////////////////////////////////////////////////////////////////////////
 // Allex
 // добавлены для обратной связи из RStuff

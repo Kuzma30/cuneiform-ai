@@ -113,7 +113,6 @@ int16_t    erection_inc=0;
 static int16_t  erect_page_incline[2048/16],erect_page_incline_mode;
 static int16_t  erect_page_num_represent, erect_page_words=0;
 static Bool erect_solid_stick(cell *c);
-static int16_t  erection_incline_word_set(cell *b, cell *e);
 static Bool add_versions(cell *c, version *save_versions, int16_t save_nvers);
 static Bool no_bad_alias(cell *c);
 static cell * convert_to_cells(cell *c);
@@ -126,7 +125,6 @@ static cell * erect_end_word(cell *cs,uchar *str,uchar *word_len,int16_t limit);
 static cell * erect_next_word(cell *cs);
 static Bool setup_incline_word(cell *b, cell *e, Bool t);
 static void clear_incline_word(cell *b, cell *e);
-static int16_t  fict_shift_intervals(cell *c, int16_t tab_angle[] );
 static int16_t  fict_shift_left_intervals(cell *c, int16_t tab_angle[] );
 static int16_t  represent_inc(int16_t inc_list[],int16_t n, int16_t delta);
 static int16_t  num_inc_in_list(int16_t inc_list[],int16_t n);
@@ -187,111 +185,18 @@ return erect_page_words;
 
 //
 // this function shaves all components belong multicell *c
-//
-void pimple_shaving_cell( cell *c )
-{
-erect_cell_value (c, 0, 1 , TRUE);
-return;
-}
 
 //
 // make ratating table for incline c->stick_inc.
 // Return FALSE if can't make table, TRUE is table is OK
-//
-Bool erect_make_tab(cell *c, int16_t     tab_angle[])
-{
-int16_t     inc = -c->stick_inc       ;
-int16_t     dy=c->h                   ;
-int16_t     i                         ;
-
-memset(tab_angle, 0, dy*sizeof(int16_t) );
-if( c->stick_inc==NO_INCLINE ) return FALSE; // no rotating
-if( ((long)(dy-1)*abs(inc))<2048 || inc>0 )
-  inc=0;
-if( inc==0 )                   return TRUE; // zero skew
-for (i=0; i<dy; i++)
-  tab_angle[i] = ((long)(dy-1-i)*inc)/2048;
-return TRUE; // normal skew
-}
 
 //
 // calculate virtual density after restore incline (by c->stick_inc )
-//
-int16_t erect_original_dens (cell *c)
-{
-int16_t     inc = -c->stick_inc, cw       ;
-int16_t     dy=c->h                       ;
-cell    cc=*c                         ;
-int16_t     i                             ;
-int16_t     tab_angle[256]                ;
 
-if( !c->env     )              return c->w;
-if( !(c->pos_inc&erect_rot) )  return c->w;
-if( c->stick_inc==NO_INCLINE ) return c->w;
-if( ((long)(dy-1)*abs(inc))<2048 || inc>0 )
-  inc=0;
-if( inc==0 )                   return c->w;
-for (i=0; i<dy; i++)
-  tab_angle[i] = ((long)(dy-1-i)*inc)/2048;
-
-if( inc<0 )
-  {  //  rotate without shaving
-  int32_t oldw = c->w;
-  cw = fict_shift_intervals(&cc, tab_angle);
-  if( c->dens!=255 )
-    c->dens = (c->dens*oldw)/cw;
-  }
-
-return c->dens;
-}
-
-int16_t erect_original_width (cell *c)
-{
-int16_t     inc = -c->stick_inc           ;
-int16_t     dy=c->h                       ;
-int16_t     i                             ;
-int16_t     tab_angle[256]                ;
-
-if( !c->env     )              return c->w;
-if( !(c->pos_inc&erect_rot) )  return c->w;
-if( c->stick_inc==NO_INCLINE ) return c->w;
-if( ((long)(dy-1)*abs(inc))<2048 || inc>0 )
-  inc=0;
-if( inc==0 )                   return c->w;
-for (i=0; i<dy; i++)
-  tab_angle[i] = ((long)(dy-1-i)*inc)/2048;
-
-if( inc<0 )
-  {  //  rotate without shaving
-  return fict_shift_intervals(c, tab_angle);
-  }
-
-return c->w;
-}
 
 //
 // incline is VALUE, shave - enable shaving
 // use for back rotating too
-//
-int16_t erect_raster_value (uchar *raster, int16_t dx, int16_t dy, int16_t inc)
-{
-uchar    sh_raster[1024] ;
-int16_t     i               ;
-int16_t     tab_angle[256]  ;
-
-if( ((long)(dy-1)*abs(inc))<2048 )
-  inc=0;
-if( inc==0 )
-  return dx;
-
-for (i=0; i<dy; i++)
-  tab_angle[i] = ((long)(dy-1-i)*inc)/2048;
-
-dx = shift_raster (raster, dy, dx, tab_angle,
-      (int16_t)(MAX (abs(tab_angle[0]), abs(tab_angle[dy-1]))), sh_raster, inc);
-memcpy(raster,sh_raster,dy*((dx+7)>>3) );
-return dx;
-}
 
 //
 // incline is VALUE, shave - enable shaving
@@ -592,35 +497,7 @@ if( shave || inc)
 return cret;
 }
 
-Bool no_incline_word(cell *b,cell *e)
-{
-cell *c;
-for(c=b;c!=e;c=c->next)
-  if( c->pos_inc&erect_rot )
-    return FALSE;
-return TRUE;
-}
 
-uchar   erection_one_incline_word(cell *b, cell *e)
-{
-Bool    inc   ;
-B_LINES bl    ;
-
-if( !setup_incline_word(b,e, FALSE) ) // without statistic making
-  {
-  if( db_status && snap_activity('i') )
-    {
-    snap_show_text("ERECT : No erection images");
-    snap_monitor();
-    }
-  clear_incline_word(b,e);
-  return 0;
-  }
-get_b_lines(b,&bl);
-
-inc = erection_incline_word_set(b, e);
-return (uchar)inc;
-}
 
 //
 // main erection function :
@@ -1354,41 +1231,6 @@ for(i=0, c=b; c!=e; c=c->next, i++)
 return (int16_t)inc;
 }
 
-int16_t erection_incline_word_set(cell *b, cell *e)
-{
-cell  *c                  ;
-int32_t  inc                 ;
-
-if( (inc=get_incline_of_word(b,e))==0 )
-  {
-  for( c=b; c!=e; c=c->next)
-    {
-    c->pos_inc=erect_no;
-    c->stick_inc = NO_INCLINE;
-    c->save_stick_inc = NO_INCLINE;
-    }
-  return 0;
-  }
-
-for( c=b; c!=e; c=c->next)
-  {
-  // rotate cell images
-  if( c->stick_inc!=NO_INCLINE && (((long)c->stick_inc*c->h)/204l)>16 &&
-      ( (c->flg==c_f_bad) && c->stick_inc<max_incline ||
-      c->nvers>0 && (memchr(incline_chars,c->vers[0].let,sizeof(incline_chars)) &&
-		!is_russian_baltic_conflict(c->vers[0].let)&&// 17.07.2001 E.P.
-		!is_russian_turkish_conflict(c->vers[0].let) // 21.05.2002 E.P.
-	  ||
-       erect_solid_stick(c))) )
-    c->save_stick_inc=c->stick_inc;
-  else
-    c->save_stick_inc=(uchar)inc;
-  c->pos_inc=erect_no;
-  c->stick_inc = NO_INCLINE;
-  }
-
-return (int16_t)inc;
-}
 
 // finding begin of word
 cell * erect_next_word(cell *cs)
@@ -1422,32 +1264,6 @@ return c;
 
 //
 // fict_shift_intervals : calculate width of rotate cell
-//
-int16_t fict_shift_intervals(cell *c, int16_t tab_angle[] )
-{
-int16_t      ind, ll, h, min_shift, left_shift, w ;
-interval *inter;
-lnhead   *line;
-
-// calculating left offset of image
-min_shift = MIN (tab_angle[0], tab_angle[c->h-1]);
-for(line=(lnhead *)((pchar)c->env+c->env->lines+sizeof(int16_t)),left_shift=c->w;
-    (ll=line->lth)>0; line=(lnhead *)((pchar)line+ll))
-  for(h=line->h,ind=line->row,inter=(interval *)((pchar)line+sizeof(lnhead)); h; h--,inter++,ind++)
-    if( (w=inter->e - inter->l - (tab_angle[ind]-min_shift))< left_shift )
-      left_shift = w;  // max left limit
-min_shift -= left_shift;
-
-// rotating during shift table
-for(line=(lnhead *)((pchar)c->env+c->env->lines+sizeof(int16_t)),w=0;
-    (ll=line->lth)>0; line=(lnhead *)((pchar)line+ll))
-  for(h=line->h,ind=line->row,inter=(interval *)((pchar)line+sizeof(lnhead));
-        h; h--,inter++,ind++)
-    if( (inter->e-tab_angle[ind]-min_shift) > w )
-      w = inter->e-tab_angle[ind]-min_shift;  // max right limit - new width
-
-return w;  // result width
-}
 
 int16_t fict_shift_left_intervals(cell *c, int16_t tab_angle[] )
 {
@@ -1704,29 +1520,6 @@ void  calcErection( cell *c )
 
 //
 // erect_shift_intervals
-//
-void erect_shift_intervals(void *addr, int16_t h, int16_t tab_angle[] )
-{
-int16_t      ind, ll, min_shift, w ;
-interval *inter;
-lnhead   *line;
-
-// calculating left offset of image
-for(line=(lnhead *)addr,min_shift=RASTER_MAX_WIDTH;
-    (ll=line->lth)>0; line=(lnhead *)((pchar)line+ll))
-  for(h=line->h,ind=line->row,inter=(interval *)((pchar)line+sizeof(lnhead)); h; h--,inter++,ind++)
-    if( (w=inter->e - inter->l - tab_angle[ind]) < min_shift )
-      min_shift = w;  // min dest to image from left bound
-
-// rotating during shift table
-for(line=(lnhead *)addr,w=0;
-    (ll=line->lth)>0; line=(lnhead *)((pchar)line+ll))
-  for(h=line->h,ind=line->row,inter=(interval *)((pchar)line+sizeof(lnhead));
-        h; h--,inter++,ind++)
-      inter->e -= tab_angle[ind]+min_shift;  // max right limit - new width
-
-return ;  // result width
-}
 
 Bool       erect_solid_stick(cell *c)
 {

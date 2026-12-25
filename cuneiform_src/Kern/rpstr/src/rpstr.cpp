@@ -101,25 +101,7 @@ static uchar set_lang4page(const uchar lang)
    return s_lang4page;
 }
 
-static uchar get_lang4page()
-{
-   return s_lang4page;
-}
 
-// memory funct
-static void *   rpstr_alloc(uint32_t len)
-    {
-    void *ma = malloc(len);
-    if( !ma )
-        return NULL;
-    memset(ma,0,len);
-    return ma;
-    }
-static void     rpstr_free(void *ptr,uint32_t len) { free(ptr);};
-static void *   rpstr_realloc(void *ptr,uint32_t len) { return realloc(ptr,len);};
-static inline void * my_alloc(uint32_t a0) { return rpstr_alloc(a0); }
-static inline void my_free(void *a0, uint32_t a1) { rpstr_free(a0, a1); }
-static inline void * my_realloc(void *a0, uint32_t a1) { return rpstr_realloc(a0, a1); }
 
 
 

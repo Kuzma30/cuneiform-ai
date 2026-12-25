@@ -215,33 +215,6 @@ return;
 
 
 
-void leo_snapChar3x5(RecVersions *ver, char *tit, int enable)
-{
-char buf[256], *t;
-int i;
-if (!SnpSkip(&stnCharRecog)||enable || leo_Snp_In_Rect)
-	{
-	t = buf;
-	if( ver->lnAltCnt )
-		{
-		for(i=0;i<ver->lnAltCnt-1;i++)
-			t += sprintf(t,"%c(%d,3x5,%d),",
-                stdAsciiToAnsi(ver->Alt[i].Code),
-				ver->Alt[i].Prob,
-				ver->Alt[i].Info
-				);
-		t += sprintf(t,"%c(%d,3x5,%d)",
-            stdAsciiToAnsi(ver->Alt[i].Code),
-			ver->Alt[i].Prob,
-			ver->Alt[i].Info
-			);
-		}
-	else
-			strcpy(buf,"-");
-	SnpLog("%s %s", tit, buf);
-	}
-return;
-}
 
 void leo_snapSimpleKey(const char *str, SnpTreeNode *stnRecog)
 {

@@ -185,7 +185,6 @@ static int BrokenRerecog(CSTR_rast first, CSTR_rast last, CSTR_line lineRaw,
 		Bool32 single);
 static int GlueRerecog(CSTR_rast first, CSTR_rast last, CSTR_line lineRaw,
 		Bool32 boAll);
-static int RerecogPalki(CSTR_rast first, CSTR_rast last, CSTR_line lineRaw);
 static int RecogBrokenPalki(CSTR_rast firLeo, CSTR_rast lasLeo,
 		CSTR_line lineRaw, Rect32* rect, int lang, int32_t prob);
 static int p2_getIncline(CSTR_rast first, CSTR_rast last);
@@ -2183,74 +2182,6 @@ static int RecogBrokenPalki(CSTR_rast firLeo, CSTR_rast lasLeo,
 
 	return 0;
 }
-////////////
-static int RerecogPalki(CSTR_rast first, CSTR_rast last, CSTR_line lineRaw) {
-	CSTR_rast rst;
-	RecVersions verOld;
-	CSTR_rast_attr attr;
-	CSTR_rast firstNew;
-	Rect32 rect;
-	int language = p2globals.language;
-	int goodBrok;
-	int32_t prob;
-
-#ifndef _FON_2_PALKI_
-	return 0;
-#endif
-
-	if (language == PUMA_LANG_ENGLISH && p2globals.multy_language)
-		language = PUMA_LANG_RUSENG;
-
-	for (rst = first, goodBrok = 0, firstNew = NULL; rst && rst != last;) {
-		if (!CSTR_GetAttr(rst, &attr) || !CSTR_GetCollection(rst, &verOld))
-			return 0;
-
-		if (!IsKusokBroken(verOld.Alt[0].Code)) {
-			rst = CSTR_GetNext(rst);
-			continue;
-		}
-
-		prob = verOld.Alt[0].Prob;
-		AddToRect(&rect, &attr, NULL);
-		firstNew = rst;
-		rst = CSTR_GetNext(rst);
-		if (!rst || rst == last)
-			break;
-
-		if (!CSTR_GetAttr(rst, &attr) || !CSTR_GetCollection(rst, &verOld))
-			return 0;
-
-		if (!IsKusokBroken(verOld.Alt[0].Code)) {
-			rst = CSTR_GetNext(rst);
-			continue;
-		}
-
-		prob = MIN(prob, verOld.Alt[0].Prob);
-		AddToRect(&rect, &attr, firstNew);
-		rst = CSTR_GetNext(rst);
-		if (RecogBrokenPalki(firstNew, rst, lineRaw, &rect, language, prob))
-			goodBrok++;
-		else
-			rst = CSTR_GetNext(firstNew);
-	}
-
-	return goodBrok;
-}
-//////////////////
-static Bool32 left(CSTR_rast curRast, int bound) {
-	int x, w;
-	CSTR_rast_attr attr;
-
-	if (!CSTR_GetAttr(curRast, &attr))
-		return FALSE;
-
-	w = attr.w;
-	if ((x = attr.col + w) <= bound)
-		return TRUE;
-	if (attr.col < bound && (x - bound) < w / 4)
-		return TRUE;
-	return FALSE;
-}
 //////////////////
 static Bool32 right(CSTR_rast curRast, int bound, CSTR_rast nextRast) {
 	CSTR_rast_attr attr, attrNext;
@@ -3019,10 +2950,6 @@ static int32_t RecogWord(CSTR_rast first, CSTR_rast last, CSTR_line lineFon,
 	//  RSTR_p2_GetP2Globals(&p2globals);
 
 	return ret;
-}
-/////////////
-void p2_init(void) {
-	return;
 }
 //////////
 P2_FUNC(void) p2_SetShowWords(Bool32 val)
