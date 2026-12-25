@@ -72,9 +72,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   #define RPIC_FUNC  FUN_IMPO
 #endif
 
-#ifdef __cplusplus
-	extern "C" {
-#endif
 
 #pragma pack (push,8)
 
@@ -116,8 +113,5 @@ typedef struct _RPIC_Comp_Rect RPIC_Comp_Rect;
 
 #pragma pack (pop)
 
-#ifdef __cplusplus
-            }
-#endif
 
 #endif

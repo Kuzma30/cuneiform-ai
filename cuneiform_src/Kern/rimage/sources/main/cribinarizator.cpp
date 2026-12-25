@@ -347,13 +347,12 @@ Bool32 CRIBinarizator::OnBinarizeLoop()
 // Kronrod binarization
 	#undef FUN_IMPO
 	#define FUN_IMPO(a)    a
-	extern "C"
-	{
+	
 		FUN_IMPO(void)   grey_open(uint16_t Width, uint16_t Height);
 		FUN_IMPO(uint16_t) grey_to(puchar);
 		FUN_IMPO(void)   grey_from(puchar);
 		FUN_IMPO(void)   grey_close(void);
-	}
+	
 	#undef FUN_IMPO
 //////////////////////////////////////////////////////////
 //

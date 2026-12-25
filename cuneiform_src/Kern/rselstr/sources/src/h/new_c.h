@@ -103,9 +103,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ////////////////////////////////////////////////////////////////////////////////
 /* FIXME: to build in MS VC++*/
-#ifdef __cplusplus
-extern "C" {
-#endif //__cplusplus
 	
 EXTERN Handle resFile_comp;
 EXTERN Handle logFile_comp;
@@ -121,9 +118,6 @@ EXTERN CCOM_comp * pPics VAL1(NULL);
 EXTERN uint16_t pBlockHystogram[MaxHeightOfLetter];
 EXTERN uint32_t nComps;
 EXTERN Handle exthCCOM;
-#ifdef __cplusplus
-}
-#endif // __cplusplus
 ////////////////////////////////////////////////////////////////////////////////
 
 

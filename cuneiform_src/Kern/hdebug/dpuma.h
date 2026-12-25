@@ -72,9 +72,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   #define DPUMA_FUNC  FUN_IMPO
 #endif
 
-#ifdef __cplusplus
-	extern "C" {
-#endif
 
 
 #pragma pack (push,8)
@@ -489,9 +486,6 @@ DEC_FUNC(int32_t,  DPUMA_FPuts,(Handle hFile,const char * lpString));
 
 #pragma pack (pop)
 
-#ifdef __cplusplus
-      }
-#endif
 
 
 #endif

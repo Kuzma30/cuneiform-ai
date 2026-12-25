@@ -78,8 +78,6 @@
 
 /*--------------------- Include standart h-files -----------------------*/
 
-/* cttypes.h before <string.h>: glibc string.h includes <strings.h>,
- * which finds our project strings.h via -I. It needs uchar/uint16_t/Bool. */
 #include "cttypes.h"
 #include <stdio.h>
 #include <string.h>

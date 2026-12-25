@@ -76,5 +76,5 @@ struct rst {
 typedef struct {
 	uint16_t segblack, segwhite;
 	unsigned char * segbox;
-} segment;
+} seg_bw;  /* was "segment": clashes with struct segment (cutstr.h) in C++ */
 

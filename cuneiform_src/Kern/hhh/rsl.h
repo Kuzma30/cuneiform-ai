@@ -70,9 +70,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   #define RSL_FUNC  FUN_IMPO
 #endif
 
-#ifdef __cplusplus
-	extern "C" {
-#endif
 
 #pragma pack (push,8)
 
@@ -85,8 +82,5 @@ RSL_FUNC(Bool32) RSL_SetImportData(uint32_t dwType, void * pData);
 
 #pragma pack (pop)
 
-#ifdef __cplusplus
-            }
-#endif
 
 #endif

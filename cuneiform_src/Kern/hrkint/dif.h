@@ -73,9 +73,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
       #define DIF_FUNC  FUN_IMPO
    #endif
 
-   #ifdef __cplusplus
-   extern "C" {
-   #endif
 
    DIF_FUNC(Bool32)  DIFInit( RecRaster *r, Bool32 broken, Bool32 broken_II,
                     Bool32 cut_left, Bool32 cut_right);
@@ -111,9 +108,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   DIF_FUNC(int16_t) DIF_GetNoCutPoint(uchar *RASTER, int16_t Wb, uchar NWIDTH, uchar NLENGTH);
   DIF_FUNC(Bool32) DIF_SetLanguage(uchar lang);
   DIF_FUNC(uint16_t) DIF_typ_thin_stick(uchar *lin,int16_t dy,int16_t dx);
-   #ifdef __cplusplus
-            }
-   #endif
 
 #endif
 

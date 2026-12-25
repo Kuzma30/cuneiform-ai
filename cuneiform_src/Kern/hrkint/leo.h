@@ -83,9 +83,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
       #define LEO_FUNC  FUN_IMPO
    #endif
 
-   #ifdef __cplusplus
-   extern "C" {
-   #endif
 
    LEO_FUNC(Bool32)  LEOInit( MemFunc* mem );
    LEO_FUNC(Bool32)  LEOInitPass2( void );
@@ -183,9 +180,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    // store ANSI(Windows) collection
    LEO_FUNC(void)  LEOFreeAlphabets(void);
 
-   #ifdef __cplusplus
-            }
-   #endif
 
 #endif
 

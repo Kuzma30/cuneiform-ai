@@ -9,7 +9,7 @@ c/initdone.cpp
 c/out.cpp 
 c/partlayout.cpp 
 c/partrecog.cpp 
-c/snp_sjtl.c 
+c/snp_sjtl.cpp 
 main/mymem.cpp 
 main/puma.cpp 
 main/dll.cpp 

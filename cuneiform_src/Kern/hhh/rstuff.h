@@ -82,9 +82,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   #define RSTUFF_FUNC  FUN_IMPO
 #endif
 
-#ifdef __cplusplus
-        extern "C" {
-#endif
 
 #pragma pack (push,8)
 /*
@@ -191,8 +188,5 @@ DEC_FUN(Bool32, RSSetSpecPrj,          (uchar NoSpecPrj));
 
 #pragma pack (pop)
 
-#ifdef __cplusplus
-            }
-#endif
 
 #endif //

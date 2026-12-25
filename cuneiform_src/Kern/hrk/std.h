@@ -75,7 +75,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    #endif
 
    #ifdef __cplusplus
-   extern "C" {
    #define DEFAULT_ZERO =0
    #define DEFAULT_NULL =NULL
    #else
@@ -411,8 +410,5 @@ STD_FUNC(const char*) stdGetProperty(const char* pKey);
    // false - количество ошибок == 0
 
 
-   #ifdef __cplusplus
-            }
-   #endif
 
 #endif

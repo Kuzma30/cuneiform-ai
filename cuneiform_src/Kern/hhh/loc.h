@@ -73,9 +73,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
       #define LOC_FUNC  FUN_IMPO
    #endif
 
-   #ifdef __cplusplus
-   extern "C" {
-   #endif
 
    LOC_FUNC(Bool32) LOCInit( MemFunc* mem );
    LOC_FUNC(void)   LOCDone(void);
@@ -92,8 +89,5 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define ER_LOC_MEMORY   3
 #define ER_LOC_READ     4
 
-   #ifdef __cplusplus
-            }
-   #endif
 
 #endif

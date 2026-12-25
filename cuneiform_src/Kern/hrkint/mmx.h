@@ -72,9 +72,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
       #define MMX_FUNC  FUN_IMPO
    #endif
 
-   #ifdef __cplusplus
-   extern "C" {
-   #endif
 
 // for R35.dll
 MMX_FUNC(uint32_t)    MMX_scalar(uint32_t _EAX, uint32_t _EDX);
@@ -100,8 +97,5 @@ MMX_FUNC(Bool32)    MMX_anding(int32_t *image,uint16_t *etalons,int32_t L);
 MMX_FUNC(void)      MMX_open( int32_t *image);
 MMX_FUNC(void)      MMX_close(void);
 
-   #ifdef __cplusplus
-            }
-   #endif
 
 #endif

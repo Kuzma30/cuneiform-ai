@@ -67,17 +67,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define MAX(a,b) (((a)>(b))?(a):(b))
 #endif
 
-/* In C++, lowercase min/max macros conflict with std::numeric_limits<T>::min()
- * which is a no-argument member function. The preprocessor expands min() as a
- * two-argument macro call, causing: "macro 'min' requires 2 arguments".
- * Use std::min / std::max from <algorithm> in C++ code instead. */
-#ifndef __cplusplus
-#  ifndef min
-#    define min(a,b) (((a)>(b))?(b):(a))
-#  endif
-#  ifndef max
-#    define max(a,b) (((a)>(b))?(a):(b))
-#  endif
-#endif /* __cplusplus */
+/* Lowercase min/max macros are deliberately not provided: they break
+ * std::min/std::max and std::numeric_limits<T>::min() in C++. */
 
 #endif

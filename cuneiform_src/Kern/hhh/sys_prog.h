@@ -235,9 +235,6 @@ typedef unsigned int uint;
 #if !defined (SYS_INTERFACE)
 #define SYS_INTERFACE
 
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 #ifdef WIN_MOD
      char *  PASC halloc_m(long n, uint size);
@@ -313,9 +310,6 @@ int  GetERR(char *NameFunc);
 */
 #endif
 
-#ifdef __cplusplus
-}
-#endif
 
 #endif
 /**/

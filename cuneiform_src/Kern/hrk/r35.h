@@ -72,9 +72,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
       #define R35_FUNC  FUN_IMPO
    #endif
 
-   #ifdef __cplusplus
-   extern "C" {
-   #endif
 
    R35_FUNC(Bool32)  R35InitNDX( MemFunc* mem);
    R35_FUNC(Bool32)  R35InitHND( MemFunc* mem);
@@ -160,9 +157,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define ER_R35_ALPHA     8
 #define ER_R35_WRITE     9
 
-   #ifdef __cplusplus
-            }
-   #endif
 
 #endif
 

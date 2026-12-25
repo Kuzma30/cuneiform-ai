@@ -67,10 +67,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
    #include "lnsdefs.h"
 
-   #if defined( __cplusplus )
-		extern "C"
-		{
-	#endif
 
    Bool    LCEXPORT   LC_CorrectSkew( LinesTotalInfo* lti );
    /* Can be called without LC_Init() & LC_Done() */
@@ -81,8 +77,5 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // ChBxArray*     LC_LookForCheckBoxes( LinesTotalInfo* lti );
    Bool    LCEXPORT   LC_Done( LinesTotalInfo* lti );
 
-	#if defined( __cplusplus )
-		}
-	#endif
 
 #endif

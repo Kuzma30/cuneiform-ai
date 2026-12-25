@@ -66,9 +66,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "status.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 #define IS_IN_TABLE 111
 
@@ -81,7 +78,7 @@ Edef FNRBLOCK_ProgressFinish  fnProgressFinish_rblock		VAL(NULL);
 void InitDebug(void);
 void DoneDebug(void);
 
-Bool32 ReadRoots();
+Bool32 ReadRoots(Handle hCCOM, Bool32 BLOCKS);
 
 void PageLayoutPart1 (void);
 void PageLayoutPart2 (void);
@@ -100,7 +97,4 @@ Bool32 Open_Res_Log( void );
 Bool32 Close_Res_Log( void );
 
 
-#ifdef __cplusplus
-}
-#endif
 #endif

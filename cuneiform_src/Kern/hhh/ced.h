@@ -78,9 +78,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define FUN_EXPO_VOID  FUN_EXPO__  __FUN_EXPO
 
 
-#ifdef __cplusplus
-	extern "C" {
-#endif
 
 #pragma pack (push,8)
 
@@ -539,8 +536,5 @@ DEC_FUN(void, CED_SetLogFileName,(const char * name));
 
 #pragma pack (pop)
 
-#ifdef __cplusplus
-            }
-#endif
 
 #endif

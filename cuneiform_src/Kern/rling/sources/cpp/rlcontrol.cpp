@@ -84,8 +84,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 typedef void(*pExitByCatchFunc)(int32_t);
 //////////////////////////////////////////////////////////////////////////////////
 // defined at "Rling_Ma.c"
-extern "C"
-{
+
 	// global variables
 	extern    uchar     language;
 	extern    char      own_dir[];
@@ -105,7 +104,7 @@ extern "C"
 	int16_t     spelling(puchar, int32_t);
 	void      load_user_dicts (char*, char*);
 	void      unload_user_dicts(void);
-}
+
 ///////////////////////////////////////////////////////////////////////////////////
 //
 CRLControl::CRLControl()

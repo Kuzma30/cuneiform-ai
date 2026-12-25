@@ -74,9 +74,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
       #define BAL_FUNC  FUN_IMPO
    #endif
 
-   #ifdef __cplusplus
-   extern "C" {
-   #endif
 
 
   BAL_FUNC(Bool32) BAL_basedraft(CSTR_line ln, uchar isDust,
@@ -101,9 +98,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define ER_BAL_NO_ERROR  0
 #define ER_BAL_MEMORY    4
 
-   #ifdef __cplusplus
-            }
-   #endif
 
 #endif
 

@@ -67,9 +67,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   #define RCK_FUNC  FUN_IMPO
 #endif
 
-#ifdef __cplusplus
-	extern "C" {
-#endif
 
 #pragma pack (push,8)
 
@@ -89,9 +86,6 @@ RCK_FUNC(Bool32) RCORRKEGL_CorrectKegl(int32_t version);
 
 #pragma pack (pop)
 
-#ifdef __cplusplus
-            }
-#endif
 
 // error codes
 #define RCORRKEGL_ERR_MIN                2048

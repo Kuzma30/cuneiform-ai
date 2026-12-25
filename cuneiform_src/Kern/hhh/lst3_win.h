@@ -378,9 +378,6 @@ typedef struct h_spec {
 #define ORDER(arg)  ((SPEC*) &arg) -> typ
 
 #ifndef CPP
-#ifdef __cplusplus
-extern "C" {
-#endif
 #endif
 
 //typedef int(*COMP_FUN)(void);
@@ -1033,9 +1030,6 @@ int EstIntrvlHor(FRAME **frm,int num,BOUND *bnd,int dxAS,int dyAS,
 #pragma pack()
 
 #ifndef CPP
-#ifdef __cplusplus
-}
-#endif
 #endif
 
 #define STRUCT_INI "struct.ini"

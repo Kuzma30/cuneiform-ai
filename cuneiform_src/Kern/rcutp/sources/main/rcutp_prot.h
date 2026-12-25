@@ -68,13 +68,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 int16_t  Alik_define_cut_points(pchar,struct own_cut *,int16_t,int16_t,int16_t);
 
-#ifdef __cplusplus
-	extern "C" {
-#endif
 
-#ifdef __cplusplus
-	}
-#endif
 
 
 //////////////////////////////////////////////////////////////////////////////////

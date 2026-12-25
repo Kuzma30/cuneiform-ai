@@ -77,9 +77,6 @@
 #define CCOM_FUNC  FUN_IMPO
 #endif
 
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 enum CCOMFunctionsExt {
     CCOM_FNNEW,
@@ -135,7 +132,7 @@ CCOM_FUNC(Bool32) CCOM_Init( uint16_t wHeightCode, Handle hStorage );
 CCOM_FUNC(void) CCOM_Done(void);
 CCOM_FUNC(uint32_t) CCOM_GetReturnCode(void);
 CCOM_FUNC(char*) CCOM_GetReturnString(uint32_t dwError);
-CCOM_FUNC(Bool32) CCOM_SetImportData(enum CCOMFunctionsExt dwType, void * pData);
+CCOM_FUNC(Bool32) CCOM_SetImportData(enum CCOMFunctionsImp dwType, void * pData);
 CCOM_FUNC(Bool32) CCOM_GetExportData(enum CCOMFunctionsExt dwType, void * pData);
 
 // 1    CCOM_FNNEW          создать новую компоненту
@@ -264,8 +261,5 @@ CCOM_FUNC(Bool32) CCOM_AddCompToRaster(CCOM_comp * comp, int16_t relleft, int16_
 // error code
 
 
-#ifdef __cplusplus
-}
-#endif
 
 #endif

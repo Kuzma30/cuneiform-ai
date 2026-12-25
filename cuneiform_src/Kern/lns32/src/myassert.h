@@ -74,9 +74,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #  define WRONG() (assert(0),FALSE)
 #endif
 
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 #ifndef MY_DEBUG_LEVEL
    void   __assertfail( char  *__msg,
@@ -88,9 +85,6 @@ extern "C" {
 #endif
 
 
-#ifdef  __cplusplus
-}
-#endif
 
 #undef assert
 

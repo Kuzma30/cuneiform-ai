@@ -75,9 +75,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
       #define FON_FUNC  FUN_IMPO
    #endif
 
-   #ifdef __cplusplus
-   extern "C" {
-   #endif
 
 	// return < 0 - error
     // FonSpecInfo *fonSpecInfo может быть NULL
@@ -255,9 +252,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define ER_FON_READ      3
 #define ER_FON_MEMORY    4
 
-   #ifdef __cplusplus
-            }
-   #endif
 
 #endif
 

@@ -84,9 +84,6 @@ typedef struct tagLnsSetupStr
    char  buffer[60]; // резерв, заполняется 0
 } LnsSetupStr;
 
-   #ifdef __cplusplus
-      extern "C" {
-   #endif
 
    LNS_FUNC( void )            LnsPageStart( TImageAccess* img );
 
@@ -146,9 +143,6 @@ typedef struct tagLnsSetupStr
                               );
 
 
-   #ifdef __cplusplus
-               }
-   #endif
 
 #endif
 

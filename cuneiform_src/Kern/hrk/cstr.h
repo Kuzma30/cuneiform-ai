@@ -81,9 +81,6 @@
 #define CSTR_FUNC  FUN_IMPO
 #endif
 
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 ///////////////////////////////AK
 
@@ -411,8 +408,5 @@ CSTR_FUNC(int32_t) CSTR_GetLength (CSTR_line lin);
 typedef Bool32 (*FNCSTR_LineToTxt_Coord)(CSTR_line lin, char *txt, int32_t len);
 CSTR_FUNC(Bool32) CSTR_LineToTxt_Coord (CSTR_line lin, char *txt, int32_t len);
 
-#ifdef __cplusplus
-}
-#endif
 
 #endif

@@ -66,9 +66,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   #define CPAGE_FUNC  FUN_IMPO
 #endif
 
-#ifdef __cplusplus
-	extern "C" {
-#endif
 
 #pragma pack (push,8)
 
@@ -287,8 +284,5 @@ VRT_FUN(Bool32,  CPAGE_HL_TableExtract,(  Handle hPAGE, uint32_t type, Rect32 re
 
 #pragma pack (pop)
 
-#ifdef __cplusplus
-            }
-#endif
 
 #endif

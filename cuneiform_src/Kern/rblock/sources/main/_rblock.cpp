@@ -71,8 +71,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 ////////////// KERNEL //////////////////
 
-extern "C"
-{
+
 	void PageLayout (void);
 	void progress_finish(void);
 	void EnableDebug( void );
@@ -81,7 +80,7 @@ extern "C"
 	int16_t nStrings;
 	CLINE_handle HCLINE=0;
 	int16_t nIncline;
-}
+
 
 Handle MainWindowD;
 

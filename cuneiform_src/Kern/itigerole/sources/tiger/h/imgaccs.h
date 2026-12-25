@@ -287,16 +287,10 @@ typedef Tiger_ImageInfo* LPTIGER_IMAGEINFO;
   typedef int16_t  (_far _pascal _export *TImageGetBlock )(uchar* lpBuff, int16_t fstLine, int16_t nLines);
   typedef Bool16 (_far _pascal _export *TImageClose    )(void);
 #else
-	#ifdef __cplusplus
-	extern "C"  {
-	#endif
 		typedef int16_t  (*TImageGetBlock )(uchar* lpBuff, int16_t fstLine, int16_t nLines);
 		typedef Bool16 (*TImageOpen     )(Tiger_ImageInfo* lpImageInfo);
 		typedef int16_t  (*TImageRead     )(uchar* lpImage, uint16_t wMaxSize);
 		typedef Bool16 (*TImageClose    )(void);
-	#ifdef __cplusplus
-	}
-	#endif
 #endif
 
 typedef  struct tagImageAccess

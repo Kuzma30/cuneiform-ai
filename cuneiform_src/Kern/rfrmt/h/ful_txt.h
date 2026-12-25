@@ -54,9 +54,6 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 #include "wind32.h"
 #include "recdefs.h"
@@ -542,7 +539,4 @@ int CorrCol5_7(int nc);
 
 #include "undef32.h"
 
-#ifdef __cplusplus
-}
-#endif
 

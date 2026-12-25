@@ -66,9 +66,6 @@
 #define CLINE_FUNC  FUN_IMPO__
 #endif
 
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 CLINE_FUNC Bool CLINE_Init(int HeightCode, Handle parent);
 CLINE_FUNC Bool CLINE_Done();
@@ -204,8 +201,5 @@ DEC_FUN(Bool32, CLINE_CopyData, (void* to,const void* from,int size))
 
 #undef DEC_FUN
 
-#ifdef __cplusplus
-}
-#endif
 
 #endif

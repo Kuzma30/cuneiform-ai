@@ -179,7 +179,7 @@ util_spl:
 	OpenFullOutTiger  - RTF
 	CalcStatTiger     - статистика об интервалах (внутри- и меж- словные и т.п.)
 */
-extern "C" Bool PageTree(FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName);
+extern Bool PageTree(FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName);
 extern short __cdecl OpenFullOutTiger(FILE *FileName);
 void   show_frm(int16_t NumFragm,FRAME **frm);
 Bool   Alik_sort_function( const void *a, const void *b);
@@ -227,7 +227,7 @@ void RtfAssignRect_CRect_CRect(tagRECT *s1,tagRECT *s2);
 
 ////////////// functions, which are moved from other modules //////////////
 static HWND h_found=NULL;
-extern "C" Bool __stdcall FindByPartOfTitle( HWND hwnd,	      // handle to parent window
+static Bool __stdcall FindByPartOfTitle( HWND hwnd,	      // handle to parent window
                                              LPARAM lParam 	) // application-defined value
 {
    char title[256];
@@ -244,7 +244,7 @@ int ConsMess( const char* str, ... )
 {
    // 1. find window
    h_found=NULL;
-   EnumWindows( (WNDENUMPROC)FindByPartOfTitle, (long)"Console32" );
+   EnumWindows( (WNDENUMPROC)FindByPartOfTitle, (LPARAM)"Console32" );
    if (!h_found)
       return 0;
    // 2. make string

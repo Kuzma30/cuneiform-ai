@@ -66,12 +66,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "mpuma.h"
 #include "compat_defs.h"
 
-extern "C"
-{
+
     Bool32 rcolorStart( void )      { return TRUE; }
     Bool32 rcolorStep(uint32_t perc)  {return ProgressStep(1,NULL,perc); }
     void rcolorFinish( void ) {}
-}
+
 //////////////////////////////////////////////////////////////////
 // 07.07,2000 Allex
 // Вынес Бинаризацию наверх из PreProcessImage

@@ -66,9 +66,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "status.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 #define IS_IN_TABLE 111
 
@@ -85,7 +82,4 @@ Bool32 Open_Res_Log( void );
 Bool32 Close_Res_Log( void );
 
 
-#ifdef __cplusplus
-}
-#endif
 #endif

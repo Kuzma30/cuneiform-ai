@@ -65,16 +65,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #   define CPU_FUNC  FUN_IMPO
 #endif
 
-#ifdef __cplusplus
-    extern "C" {
-#endif
 
 CPU_FUNC(int) GetCPUName(void);
 CPU_FUNC(int) Get_MMX(void);
 CPU_FUNC(int) Get_XMM(void);
 
-#ifdef __cplusplus
-    }
-#endif
 
 #endif

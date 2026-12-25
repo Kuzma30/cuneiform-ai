@@ -62,15 +62,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "resource.h"
 
 /* FIXME: to compile in MS VC++ */
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 extern uint16_t wLowRC;
 
-#ifdef __cplusplus
-}
-#endif
 
 //32
 typedef struct CGRAPH_Data

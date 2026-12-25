@@ -102,9 +102,6 @@ typedef int (* _CRT_ALLOC_HOOK) (int, void *, int, int, long, const char *, int)
 #include "cttypes.h" /* Most type definitions are here. */
 #include <errno.h>
 
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 #ifndef HANDLE
 #define HANDLE void*
@@ -358,7 +355,7 @@ typedef int REGSAM;
 #endif
 
 #ifndef WPARAM
-#define WPARAM int
+#define WPARAM uintptr_t  /* UINT_PTR on Win64: wide enough for a pointer */
 #endif
 
 #ifndef COLORONCOLOR
@@ -374,7 +371,7 @@ typedef int REGSAM;
 #endif
 
 #ifndef LPARAM
-#define LPARAM int
+#define LPARAM intptr_t   /* LONG_PTR on Win64 */
 #endif
 
 #ifndef O_BINARY
@@ -410,7 +407,7 @@ typedef int REGSAM;
 #endif
 
 #ifndef LRESULT
-#define LRESULT int
+#define LRESULT intptr_t  /* LONG_PTR on Win64 */
 #endif
 
 #define HMENU void*
@@ -581,9 +578,6 @@ typedef int REGSAM;
 #define MB_ICONSTOP 888
 #endif
 
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* not WIN32 */
 

@@ -83,16 +83,10 @@ typedef struct tagImxs_ImageInfo
 
 #pragma pack()
 
-	#ifdef __cplusplus
-	extern "C"  {
-	#endif
 		typedef int16_t  (*TImageGetBlock )(uchar* lpBuff, int16_t fstLine, int16_t nLines);
       typedef Bool16 (*TImageOpen     )(Imxs_ImageInfo* lpImageInfo);
 		typedef int16_t  (*TImageRead     )(uchar* lpImage, uint16_t wMaxSize);
 		typedef Bool16 (*TImageClose    )(void);
-	#ifdef __cplusplus
-	}
-	#endif
 
 typedef  struct tagImxs
    {

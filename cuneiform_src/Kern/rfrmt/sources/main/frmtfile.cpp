@@ -86,8 +86,8 @@ uint32_t  CountPict=0,CountTable=0;
 void    SetReturnCode_rfrmt(uint16_t rc);
 POINT   TemplateOffset;
 
-extern "C" uint32_t   GetPictCount(void);
-extern "C" uint32_t   GetTablCount(void);
+extern uint32_t   GetPictCount(void);
+extern uint32_t   GetTablCount(void);
 extern  uchar       Frmt_CharSet;
 extern  int16_t       CreateEmptyRtfFile(void);
 extern  char        UnRecogSymbol;

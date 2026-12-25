@@ -189,9 +189,6 @@ CFCOMPAT_FUNC(char*) _strupr(char*s);
 #define strcasecmp(a, b) _stricmp(a, b)
 #endif
 
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 CFCOMPAT_FUNC(int)
 open_data_file(const char *basename, int mode);
@@ -215,8 +212,5 @@ CFCOMPAT_FUNC(unsigned int) curr_dir(unsigned int bsize, char* buf);
 
 CFCOMPAT_FUNC(FILE*) create_temp_file(void);
 
-#ifdef __cplusplus
-}
-#endif
 
 #endif

@@ -227,7 +227,7 @@ typedef struct int_s interval;
 	    L->num_concs<3                              &&		\
 	    (L->mount[2]>0||L->conc[0]>0&&L->conc[4]>0) &&		\
 	    R->mount[0]>0  && R->mount[4]>0  && R->m_meandr<4 )		\
-		dis += (tab) * min ((R->mount[0] + R->mount[4]), 4);	\
+		dis += (tab) * MIN ((R->mount[0] + R->mount[4]), 4);	\
 	}
 
 #define FOUR_CONC(l,r,tab)                                      \

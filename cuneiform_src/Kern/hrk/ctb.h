@@ -70,9 +70,6 @@
 #define CTB_FUNC  FUN_IMPO
 #endif
 
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 CTB_FUNC(int32_t) CTB_GetVersion(void );
 //***************** open/close function prototypes **********************
@@ -160,9 +157,6 @@ CTB_FUNC(char *) CTB_get_error_name(char *str);
 #define CTB_ERR_ALIGN           15
 #define CTB_ERR_DIF_VERSION     16
 
-#ifdef __cplusplus
-}
-#endif
 
 #endif
 

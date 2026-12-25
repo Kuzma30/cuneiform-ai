@@ -73,9 +73,6 @@
 #define EVN_FUNC  FUN_IMPO
 #endif
 
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 EVN_FUNC(Bool32) EVNInitHND( MemFunc* mem );
 EVN_FUNC(Bool32) EVNInitPRN( MemFunc* mem );
@@ -120,8 +117,5 @@ EVN_FUNC(Bool32) EVNSetLanguage( uchar lang);
 #define ER_EVN_MEMORY   3
 #define ER_EVN_READ     4
 
-#ifdef __cplusplus
-}
-#endif
 
 #endif

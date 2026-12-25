@@ -260,11 +260,11 @@ struct vers_struct      // versions with probabilities
  };
 typedef struct vers_struct version;
 
-struct POINT {int16_t x,y;} ;
+struct EXC_POINT {int16_t x,y;} ;
 
 struct rule_struct
  {
- struct POINT beg,end;
+ struct EXC_POINT beg,end;
  uchar width;
  uchar type;
 #define VERT_LN  0
@@ -275,7 +275,7 @@ struct rule_struct
 typedef struct rule_struct STRLN;
 
 struct frame_struct
- {struct POINT topleft,topright,botleft,botright;};
+ {struct EXC_POINT topleft,topright,botleft,botright;};
 typedef struct frame_struct FRAME;
 
 

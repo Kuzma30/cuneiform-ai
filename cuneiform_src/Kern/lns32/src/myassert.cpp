@@ -61,9 +61,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 /*#include <windows.h> // MB()*/
 
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 void   __assertfail( char  *__msg,
                                    char  *__cond,
@@ -73,9 +70,6 @@ void   __assertfail( char  *__msg,
 void   my_assert_fail(const char  *__cond, const char  *__file, int __line);
 
 
-#ifdef  __cplusplus
-}
-#endif
 
 #if defined( WIN32 )
    #define __ASM _asm

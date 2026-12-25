@@ -69,14 +69,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <stdio.h>
 
 Bool CreateInternalFileForFormatter(FILE *fpInternalFileName);
-#ifdef __cplusplus
-	extern "C" {
-#endif
 
  Bool FullRtf(FILE *fpFileNameIn, const char *FileNameOut, Handle* hEdTree);
-#ifdef __cplusplus
-	}
-#endif
 
 
 //////////////////////////////////////////////////////////////////////////////////

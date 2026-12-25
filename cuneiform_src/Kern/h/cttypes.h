@@ -167,7 +167,6 @@ typedef Bool16 (* FTBool16_Word32)(uint32_t);
 typedef Bool32 (* FTBool32_Word32)(uint32_t);
 
 #ifdef __cplusplus
-extern "C" {
 typedef void (* CFTVoid)(void);
 typedef void* (* CFTPVoid)(void);
 typedef Bool (* CFTBool)(void);
@@ -185,7 +184,6 @@ typedef void* (* CFTPVoid_Word32)(uint32_t);
 typedef Bool (* CFTBool_Word32)(uint32_t);
 typedef Bool16 (* CFTBool16_Word32)(uint32_t);
 typedef Bool32 (* CFTBool32_Word32)(uint32_t);
-}
 #endif   // __cplusplus
 
 /*
@@ -208,5 +206,19 @@ typedef Bool* LPBOOL;
 typedef int32_t* LPLONG;
 #endif
 
+
+#ifdef __cplusplus
+/* The code base keeps text in unsigned char buffers (see issues.txt) and calls
+ * the C string functions on them. C converts the pointers silently; C++ has
+ * const/non-const overloads for strchr/strstr/strrchr and refuses. These
+ * overloads keep the unsigned char type instead of casting at every call. */
+#include <string.h>
+inline unsigned char * strchr(unsigned char *s, int c) { return (unsigned char *)strchr((char *)s, c); }
+inline const unsigned char * strchr(const unsigned char *s, int c) { return (const unsigned char *)strchr((const char *)s, c); }
+inline unsigned char * strrchr(unsigned char *s, int c) { return (unsigned char *)strrchr((char *)s, c); }
+inline const unsigned char * strrchr(const unsigned char *s, int c) { return (const unsigned char *)strrchr((const char *)s, c); }
+inline unsigned char * strstr(unsigned char *s, const char *n) { return (unsigned char *)strstr((char *)s, n); }
+inline const unsigned char * strstr(const unsigned char *s, const char *n) { return (const unsigned char *)strstr((const char *)s, n); }
+#endif
 
 #endif   // __CTTYPES_H

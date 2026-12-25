@@ -71,9 +71,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
       #define MSK_FUNC  FUN_IMPO
    #endif
 
-   #ifdef __cplusplus
-   extern "C" {
-   #endif
 
   MSK_FUNC(void)    MSKSetPlatform(int32_t cpu);
 
@@ -119,9 +116,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
       RecVersions *Indres           );
 
 
-   #ifdef __cplusplus
-            }
-   #endif
 
 #endif
 

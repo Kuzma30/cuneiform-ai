@@ -109,9 +109,6 @@ public:
 _SETTYPES( IRstrDelta)
 _SETCLASS( IRstrDelta)
 #endif // __cplusplus
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 typedef struct tagRSTR_info {
 	int32_t ndig, nfdig, nall, alphabet, ndollars, nplus_minus;
@@ -252,9 +249,6 @@ RSTR_FUNC(Bool32) RSTRRecognizeMain(CSTR_line lin, CSTR_line lino);
 RSTR_FUNC(void) RSTR_Save2CTB(CSTR_line lino,int32_t type, int16_t line_num);
 RSTR_FUNC(Bool32) RSTRRecognizePostMain(CSTR_line lin, CSTR_line lino);
 
-#ifdef __cplusplus
-}
-#endif
 
 #ifndef __cplusplus
 typedef struct tagIRstr

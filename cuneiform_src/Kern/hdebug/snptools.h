@@ -355,9 +355,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif
 #else
 
-#ifdef __cplusplus
-   extern "C" {
-#endif
 
 	int  SnpLog(const char * s,...);
 	void SnpStatusLine(const char * s,...);
@@ -399,9 +396,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	void	SnpRasterHeader(char * lpText,uint32_t num);
 
 
-#ifdef __cplusplus
-   }
-#endif
 
 #endif
 #endif

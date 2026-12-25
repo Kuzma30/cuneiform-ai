@@ -141,7 +141,7 @@ Bool snap_init();
 Bool snap_finish();
 Bool snap_newline();
 Bool snap_newpass(uchar);
-Bool snap_show_text(puchar);
+Bool snap_show_text(const char *);
 Bool snap_show_text1(puchar);
 Bool snap_monitor();
 Bool snap_newcell(cell *);

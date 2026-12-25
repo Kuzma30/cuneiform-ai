@@ -133,9 +133,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define TBFOPEN     my_table_fop
 #define TGGETS      handle_fgets
 
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 int32_t my_filelth (int16_t);                      /* / handle    */
 int16_t  my_open    (int16_t, char *, int16_t, int16_t);    /* / stream, name, ... */
@@ -155,6 +152,3 @@ int16_t  my_table_op (int16_t, int16_t, int16_t, int16_t);      /* / table #, ..
 FILE *my_table_fop (int16_t, int16_t, char *);      /* / table #, ...          */
 char *handle_fgets ( int16_t handle, char * s, int16_t len );
 
-#ifdef __cplusplus
-}
-#endif

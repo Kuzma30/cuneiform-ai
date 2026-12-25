@@ -71,9 +71,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   #define RLINE_FUNC  FUN_IMPO
 #endif
 
-#ifdef __cplusplus
-        extern "C" {
-#endif
 
 #define __XTYPES_H
 #define RLINE_BLOCK_TYPE CPAGE_GetInternalType("RLINE_BLOCK_TYPE")
@@ -116,8 +113,5 @@ DEC_FUN();
 #undef DEC_FUN
 
 
-#ifdef __cplusplus
-            }
-#endif
 
 #endif

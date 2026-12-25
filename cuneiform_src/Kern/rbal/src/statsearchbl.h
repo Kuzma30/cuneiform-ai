@@ -61,9 +61,6 @@
 #include "cttypes.h"
 #include "cstr.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 ///////
 typedef struct tagROW_STRUCT {
@@ -139,9 +136,6 @@ void StatSearchBL(CSTR_line line, CSTR_attr *p_attr, int16_t *Ns1,
 		int16_t *Ns2, int16_t *Ns3, int16_t *Ns4);
 //////
 
-#ifdef __cplusplus
-}
-#endif
 
 #define	 __STAT_SEARCH_BL_H__
 #endif

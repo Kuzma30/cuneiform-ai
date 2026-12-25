@@ -58,13 +58,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define __CONSMESS_H
 
 #ifndef __cplusplus
-extern "C"{
+
 #endif
 
 int ConsMess( const char* str, ... );
 
 #ifndef __cplusplus
-}
+
 #endif
 
 #endif

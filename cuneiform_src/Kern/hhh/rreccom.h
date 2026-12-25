@@ -57,9 +57,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef __RRECCOM_H
    #define __RRECCOM_H
 
-#ifdef __cplusplus
-   extern "C" {
-#endif
 
    #ifndef __GLOBUS_H
    #include "globus.h"
@@ -270,8 +267,5 @@ RRECCOM_FUNC(Bool32) exc_set_all_alphabet_gra(void);
 #define RRECCOM_ERR_MAX                2068
 
 
-#ifdef __cplusplus
-            }
-#endif
 
 #endif // __RRECCOM_H
