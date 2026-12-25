@@ -64,13 +64,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "rstr.h"
 
-Bool snap_show_text(const char *txt);
 
 static HINSTANCE hDFon = NULL;
 
 static int DFon_SendRasterStat(RecRaster* rr, Handle pPaintWnd, uchar let)
 {
-	snap_show_text("version without DFON.DLL");
 	return 0;
 }
 

@@ -76,7 +76,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 extern uchar language;
 extern int16_t pitchsize;
-extern uchar db_status;
 
 cell *accadr1;
 cell *accadr2;
@@ -925,29 +924,6 @@ _ok:
  c->nvers=n;
  v2->let=0;
  memcpy(c->vers,vers,VERS_IN_CELL*sizeof(version));
- if (db_status)
-  snap_newcell(c);
- if (snap_activity('d'))
-  {
-  switch (acc_type)
-   {
-   case ACC_DOT  :         sprintf((char*)(str),"dot accent");           break; //23.10.97
-   case ACC_LEFT :         sprintf((char*)(str),"left accent");          break;
-   case ACC_RIGHT:         sprintf((char*)(str),"right accent");         break;
-   case ACC_ROOF :         sprintf((char*)(str),"roof accent");          break;
-   case ACC_ROOF_INV :     sprintf((char*)(str),"roof invert accent");   break;
-   case ACC_2DOT :         sprintf((char*)(str),"2 dot accent");         break;
-   case ACC_LR   :         sprintf((char*)(str),"left or right accent"); break;
-   case ACC_CIR  :         sprintf((char*)(str),"circle accent");        break;
-   case ACC_TILD :         sprintf((char*)(str),"tilda accent");         break;
-   case ACC_DOUBLE_RIGHT : sprintf((char*)(str),"double right accent");  break; // 31.08.2000 E.P.
-   case ACC_WEAK_ROOF :    sprintf((char*)(str),"weak roof accent");     break; // 31.08.2000 E.P.
-   case ACC_SEMICIRCLE :   sprintf((char*)(str),"semicircle accent");    break; // 19.07.2001 E.P.
-   case ACC_MACRON:		   sprintf((char*)(str),"macron accent");		break; // 19.07.2001 E.P.
-   }
-  snap_show_text((const char*)(str));
-  snap_monitor();
-  }
  return 1;
  }
 //**************************************************************************
@@ -2536,14 +2512,6 @@ static int16_t acc_double_right(cell *c,cell *cc,puchar r)
         (leftUAngle + rightDAngle ) >= (rightUAngle+leftDAngle)*3
 	  )
         {
-		  if( snap_activity('e'))
-		  {
-			  char qq[128];
-			  sprintf(qq,"found double right! numI=%d lU=%d rU=%d lD=%d rD=%d",numInt,leftUAngle,rightUAngle,
-		              leftDAngle,rightDAngle);
-			  snap_show_text(qq);
-			  snap_monitor();
-		  }
 
            accadr1 = cc;
 		   accadr2 = cc1;

@@ -1138,36 +1138,6 @@ if( v->lnAltCnt>1 && v->Alt[0].Prob==v->Alt[1].Prob )
         }
 return v->lnAltCnt;
 }
-////////////////////////
-void p2_TextWord(CSTR_rast  c,CSTR_rast stop, char *intxt,Bool ansi)
-{
-        CSTR_rast_attr attr;
-        UniVersions     vers;
-        char *txt=intxt;
-
-        for(*txt='\0'; c && c!=stop; c=CSTR_GetNextRaster (c,CSTR_f_all))
-    {
-    CSTR_GetAttr(c, &attr);
-    if( !(attr.flg & (CSTR_f_let|CSTR_f_punct|CSTR_f_bad|CSTR_f_space)) )
-        continue;
-    CSTR_GetCollectionUni(c, &vers);
-    if( !vers.lnAltCnt )
-                strcat(txt,"~");
-    else
-                strcat(txt,(const char*)(vers.Alt[0].Code));
-    }
-
-        for(txt=intxt;*txt;txt++)
-                        *txt=stdAnsiToAscii(*txt);
-}
-//////////////////
-void p2_FillTxt(CSTR_line cc,char *intxt,Bool ansi)
-{
-    CSTR_rast first=CSTR_GetFirstRaster(cc);
-    CSTR_rast last=CSTR_GetLastRaster(cc);
-    if(!first) return;
-    p2_TextWord(CSTR_GetNext(first),last,intxt,ansi);
-}
 //////////////////////////////
 Bool32 p2_Line2Raster(c_comp *comp, RecRaster *rec)
 {
@@ -1234,17 +1204,14 @@ Bool32 p2_LEORecog(RecObject *ro)
 ///////////////
 void	p2_init		(void)
 {
-#ifdef _USE_PASS2_
 	P2_SetRSTR( (Handle)(p2_RecogCutGlu),
                 (Handle)(p2_SetP2Alphabet),(Handle)(p2_GetCodePage),(Handle)(p2_DecodeCode),
                 (Handle)(p2_NoStopSnapLEO),
-				(Handle)(snap_monitor_ori), (Handle)(snap_activity), (Handle)(snap_show_text),
                 (Handle)(_spell),
 				(Handle)(p2_LEOSetupPage),
 				(Handle)(p2_LEOSetupField),
 				(Handle)(p2_LEORecog)
 				);
-#endif
 }
 ////////////////
 // проверить сомнительные большие-маленькие на втором проходе

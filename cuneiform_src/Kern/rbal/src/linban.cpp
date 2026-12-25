@@ -68,21 +68,8 @@
 #include "tuner.h"
 
 #include "wrgb.h" //IGOR
-#include "statsearchbl.h" //IGOR
 #include "minmax.h"
 
-//IGOR
-#define draw_puma_bl(n,l)	rs.y = re.y = minrow + bbs##n;	\
-							snap_draw_line_rbal(NULL, &rs, &re, (int16_t)nIncline/2, rgb, -100, 1##l)
-#define draw_stat_bl(n,l)	rs.y = re.y = minrow + m_attr.bs##n;\
-							snap_draw_line_rbal(NULL, &rs, &re, (int16_t)nIncline/2, rgb, -100, 2##l)
-#define draw_bl_marking(n,l)	rsm.y = rs.y - 1; rem.y = rs.y + 1;	\
-								for(mc = 0; mc < n; mc++)	\
-								{	\
-									rsm.x = rs.x - 1 + mc*5; rem.x = rs.x + 1 + mc*5;	\
-									snap_draw_line_rbal(NULL, &rsm, &rem, (int16_t)nIncline/2, rgb, -100, 1##l);\
-								}
-#define del_bl(m,l)			snap_del_line_rbal(NULL,  m##l);
 //IGOR
 
 #ifdef UFA
@@ -220,16 +207,14 @@ void complete_bas(const char *txt) {
 	if (fax1x2)
 		Psf = Ps + 3; // AL 940329  was '+2' TWO TIMES
 
-	if (!snap_baselines_rbal('a'))//IGOR
-	{//IGOR
-		Nb4 = Ns4;
-		if (Ns4 > 0)
-			bbs4 = (sbs4 + (Ns4 >> 1)) / Ns4;
-		else {
-			bbs4 = (3* bbs3 - bbs2) >> 1;
-			Nb4 = -1;
-		}
-	}//IGOR
+	//IGOR
+			Nb4 = Ns4;
+			if (Ns4 > 0)
+				bbs4 = (sbs4 + (Ns4 >> 1)) / Ns4;
+			else {
+				bbs4 = (3* bbs3 - bbs2) >> 1;
+				Nb4 = -1;
+			}
 	bbsm = (bbs2 + bbs3) >> 1;
 	if (bbs4 < (bbs3 + 3)) {
 		bbs4 = (3* bbs3 - bbs2) >> 1;
@@ -247,13 +232,6 @@ void complete_bas(const char *txt) {
 		CSTR_SetAttr(B1, &attr);
 	}
 
-	if (db_status) {
-		char ww[128];
-		sprintf(ww, "%s, mr=%d min=%d Ps=%d Bs: %d %d %d %d, Ns: %d %d %d %d",
-				txt, sum_ans, minrow, Ps, bbs1, bbs2, bbs3, bbs4, Ns1, Ns2,
-				Ns3, Ns4);
-		glsnap('d', cell_f()->next, ww);
-	}
 }
 
 int16_t approve_by_hist() {
@@ -809,16 +787,14 @@ int16_t defbas(int16_t filter) {
 			histofl = 2;
 			return 1;
 		}
-		if (!snap_baselines_rbal('a'))//IGOR
-		{//IGOR
-			if (!(bbh = bas_by_hist(-32000, 32000, 3))) // histogramms unable to make b1/b2
-			{
-				histofl = 3;
-				complete_bas("NO hist-bs");
-				set_basarr(&all_bases[0], -32000, 32000);
-				return 1;
-			}
-		}//IGOR
+		//IGOR
+					if (!(bbh = bas_by_hist(-32000, 32000, 3))) // histogramms unable to make b1/b2
+					{
+						histofl = 3;
+						complete_bas("NO hist-bs");
+						set_basarr(&all_bases[0], -32000, 32000);
+						return 1;
+					}
 	}
 
 	diffs_by_cells();
@@ -861,18 +837,16 @@ int16_t defbas(int16_t filter) {
 #ifdef UFA  // Valdemar 12-17-94 04:35pm
 			if( 1 ) return 1; // UFA has no long strings for histogram
 #endif
-			if (!snap_baselines_rbal('a'))//IGOR
-			{//IGOR
-				if ((bbh < 0 && (!HIST_STATISTIC && language == PUMA_LANG_RUSSIAN))
-						&& (!(bbh = bas_by_hist(-32000, 32000, 3))))
-				// histogramms unable to make b1/b2
-				{
-					histofl = 2;
-					complete_bas("NO hist-bs");
-					set_basarr(&all_bases[0], -32000, 32000);
-					return 1;
-				}
-			}//IGOR
+			//IGOR
+							if ((bbh < 0 && (!HIST_STATISTIC && language == PUMA_LANG_RUSSIAN))
+									&& (!(bbh = bas_by_hist(-32000, 32000, 3))))
+							// histogramms unable to make b1/b2
+							{
+								histofl = 2;
+								complete_bas("NO hist-bs");
+								set_basarr(&all_bases[0], -32000, 32000);
+								return 1;
+							}
 			complete_bas("hist bs");
 			set_basarr(&all_bases[0], -32000, 32000);
 			histofl = 1;
@@ -905,18 +879,16 @@ int16_t defbas(int16_t filter) {
 			 return 1;
 			 }
 			 *******************************************************/
-			if (!snap_baselines_rbal('a'))//IGOR
-			{//IGOR
-				if ((bbh < 0 && (!HIST_STATISTIC && language == PUMA_LANG_RUSSIAN))
-						&& (!(bbh = bas_by_hist(-32000, 32000, 3))))
-				// histogramms unable to make b1/b2
-				{
-					histofl = 3;
-					complete_bas("NO hist-bs");
-					set_basarr(&all_bases[0], -32000, 32000);
-					return 1;
-				}
-			}//IGOR
+			//IGOR
+							if ((bbh < 0 && (!HIST_STATISTIC && language == PUMA_LANG_RUSSIAN))
+									&& (!(bbh = bas_by_hist(-32000, 32000, 3))))
+							// histogramms unable to make b1/b2
+							{
+								histofl = 3;
+								complete_bas("NO hist-bs");
+								set_basarr(&all_bases[0], -32000, 32000);
+								return 1;
+							}
 
 			complete_bas("hist bs");
 			set_basarr(&all_bases[0], -32000, 32000);
@@ -1343,8 +1315,7 @@ int16_t dbsum(int16_t filter) {
 	int16_t hist_b3[RASTER_MAX_HEIGHT * 2];
 
 	char ww[256];//IGOR
-	int16_t jl = 0, i_method = 0;//IGOR
-	CSTR_attr m_attr;//IGOR
+	int16_t jl = 0;
 
 	hi_ac *ha;
 	draft_cut_12 = draft_cut_3 = 0;
@@ -1465,75 +1436,12 @@ int16_t dbsum(int16_t filter) {
 
 	// собственно поиск БЛ
 	//IGOR
-	if (snap_baselines_rbal('c'))
-		i_method = 3;
-	else if (snap_baselines_rbal('b'))
-		i_method = 2;
-	else if (snap_baselines_rbal('a'))
-		i_method = 1;
+	;
 
-	if (i_method != 1) {
+	if (0 != 1) {
 		rz = calc_base();
-		if (db_status && snap_is_marked_rbal(lin_str))//IGOR
-		{
-			jl
-					+= sprintf(
-							ww + jl,
-							"line %d, lin_pass %d, language %d\nBsl: %d %d %d %d (PUMA)\n",
-							line_number, lin_pass, language, minrow + bbs1,
-							minrow + bbs2, minrow + bbs3, minrow + bbs4);
-		}
 	}
 
-	if (i_method != 0) {
-		int16_t n1 = 0, n2 = 0, n3 = 0, n4 = 0;
-		m_attr.row = minrow;
-		m_attr.language = language; //IGOR
-
-		StatSearchBL(lin_str, &m_attr, &n1, &n2, &n3, &n4);
-
-		if (i_method == 1) {
-			bbs1 = m_attr.bs1;
-			bbs2 = m_attr.bs2;
-			bbs3 = m_attr.bs3;
-			bbs4 = m_attr.bs4;
-
-			bbsm = (m_attr.bs3 + m_attr.bs2) / 2;
-
-			Ps = bbs3 - bbs2;
-
-			Nb1 = m_attr.Nb1;
-			Nb2 = m_attr.Nb2;
-			Nb3 = m_attr.Nb3;
-			Nb4 = m_attr.Nb4;
-
-			Ns1 = n1, Ns2 = n2, Ns3 = n3, Ns4 = n4;
-
-			page_stat = 1;
-			//			histofl   = 1;
-			//			b2_solid  = 1;
-			//			bs_got    = 1;
-
-			rz = 1;
-		}
-
-		if (db_status && snap_is_marked_rbal(lin_str))//IGOR
-		{
-			if (jl > 0) {
-				jl += sprintf(ww + jl, "Bsl: %d %d %d %d (STAT)\n", minrow
-						+ m_attr.bs1, minrow + m_attr.bs2, minrow + m_attr.bs3,
-						minrow + m_attr.bs4);
-			} else {
-				jl
-						+= sprintf(
-								ww,
-								"line %d, lin_pass %d, language %d\nBsl: %d %d %d %d (STAT)\n",
-								line_number, lin_pass, language, minrow
-										+ m_attr.bs1, minrow + m_attr.bs2,
-								minrow + m_attr.bs3, minrow + m_attr.bs4);
-			}
-		}
-	}
 	//IGOR
 	// Valdemar 17.11.93  Russian short indefinite lines
 	if (language == PUMA_LANG_RUSSIAN) {
@@ -1561,149 +1469,6 @@ int16_t dbsum(int16_t filter) {
 	}
 
 	//IGOR
-	if (db_status || (db_status && i_method == 3 && lin_pass == 3 && (bbs1
-			!= m_attr.bs1 || bbs2 != m_attr.bs2 || bbs3 != m_attr.bs3 || bbs4
-			!= m_attr.bs4))) {
-		Point16 rs, re, rsm, rem;
-		int16_t startx, endx, mc;
-		uint32_t rgb;
-		CSTR_attr line_attr;
-
-		if (CSTR_GetLineAttr(lin_str, &line_attr)) {
-			startx = line_attr.col;
-			endx = startx + (short) line_attr.wid;
-		} else {
-			rs.x = mincol;
-			re.x = mincol + maxcol;
-		}
-
-		if (language == 3) {
-			if (i_method != 1)//PUMA
-			{
-				int16_t ic = 0;
-				rgb = wRGB(64, 128, 128);
-				rs.x = startx;
-				re.x = startx + MIN(80, endx - startx);
-				while (rs.x <= endx && re.x <= endx) {
-					draw_puma_bl(1,3);
-					if (ic == 0) {
-						draw_bl_marking(1,3);
-					}
-					draw_puma_bl(2,3);
-					if (ic == 0) {
-						draw_bl_marking(2,3);
-					}
-					draw_puma_bl(3,3);
-					if (ic == 0) {
-						draw_bl_marking(3,3);
-					}
-					if (bbs4 != -1) {
-						draw_puma_bl(4,3);
-						if (ic == 0) {
-							draw_bl_marking(4,3);
-						}
-					}
-					rs.x = re.x + 5;
-					re.x = rs.x + MIN(80, abs(endx - rs.x));
-					ic = 1;
-				}
-			}
-
-			if (i_method != 0)//STAT
-			{
-				rs.x = startx;
-				re.x = endx;
-				rgb = wRGB(128, 0, 128);
-				draw_stat_bl(1,3);
-				draw_bl_marking(1,3);
-				draw_stat_bl(2,3);
-				draw_bl_marking(2,3);
-				draw_stat_bl(3,3);
-				draw_bl_marking(3,3);
-				if (m_attr.bs4 != -1) {
-					draw_stat_bl(4,3);
-					draw_bl_marking(4,3);
-				}
-			}
-		} else {
-			if (i_method != 1)//PUMA
-			{
-				int16_t ic = 0;
-				rgb = wRGB(124, 190, 190);
-				rs.x = startx;
-				re.x = startx + MIN(80, endx - startx);
-				while (rs.x <= endx && re.x <= endx) {
-					draw_puma_bl(1,0);
-					if (ic == 0) {
-						draw_bl_marking(1,0);
-					}
-					draw_puma_bl(2,0);
-					if (ic == 0) {
-						draw_bl_marking(2,0);
-					}
-					draw_puma_bl(3,0);
-					if (ic == 0) {
-						draw_bl_marking(3,0);
-					}
-					if (bbs4 != -1) {
-						draw_puma_bl(4,0);
-						if (ic == 0) {
-							draw_bl_marking(4,0);
-						}
-					}
-					rs.x = re.x + 5;
-					re.x = rs.x + MIN(80, abs(endx - rs.x));
-					ic = 1;
-				}
-			}
-
-			if (i_method != 0)//STAT
-			{
-				rs.x = startx;
-				re.x = endx;
-				rgb = wRGB(255, 0, 255);
-				draw_stat_bl(1,0);
-				draw_bl_marking(1,0);
-				draw_stat_bl(2,0);
-				draw_bl_marking(2,0);
-				draw_stat_bl(3,0);
-				draw_bl_marking(3,0);
-				if (m_attr.bs4 != -1) {
-					draw_stat_bl(4,0);
-					draw_bl_marking(4,0);
-				}
-			}
-		}
-
-		if (db_status) {
-			sprintf(
-					ww + jl,
-					"summ: r=%d min=%d nc=%d Ps=%d Bs: %d %d %d %d, Ns: %d %d %d %d",
-					rz, minrow, ncbs, Ps, sbs1, sbs2, sbs3, sbs4, Ns1, Ns2,
-					Ns3, Ns4);
-			glsnap('d', cell_f()->next, ww);
-		}
-
-		if (db_status && snap_is_marked_rbal(lin_str)) {
-			CSTR_line ln[] = { lin_str };
-			char txt[] = "Press any key...\n";
-
-			sprintf(ww + jl, "%s", txt);
-
-			snap_show_text_rbal((uchar*)(ww));
-			snap_monitor_ori_rbal(&ln[0], 1);
-		}
-
-		if (i_method != 3 || (db_status && snap_is_marked_rbal(lin_str))) {
-			if (language == 3) {
-				del_bl(1,3);
-				del_bl(2,3);
-			} else {
-				del_bl(1,0);
-				del_bl(2,0);
-			}
-		}
-	}
 	//IGOR
 	return rz;
 }

@@ -71,8 +71,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 
 //  snap globals
-extern uchar db_status;      // snap presence byte
-extern uchar db_trace_flag;  // 2 - more detailed estimate (ALT-F7)
 extern char db_pass;
 
 extern uchar *ForRaster1;
@@ -1672,13 +1670,6 @@ int16_t  SearchObjezd(int16_t     x,         // column number where cutting is g
                   ((*cc &Accu)      == 0))
                  )
                  {
-  if (db_status && snap_activity(db_pass) &&(db_trace_flag&0x02))
-   {
-    char w[120];
-    sprintf(w, "interval %d(%d,%d) will not be cut: l found",x, r0, dh+beg_y);
-    snap_show_text (w);
-    snap_monitor();
-   }
                   return                 dh -y;
                  }
               }
@@ -1707,13 +1698,6 @@ int16_t  SearchObjezd(int16_t     x,         // column number where cutting is g
                   ((*cc &Accu)      == 0))
                  )
                  {
-  if (db_status && snap_activity(db_pass) &&(db_trace_flag&0x02))
-   {
-    char w[120];
-    sprintf(w, "interval %d(%d,%d) will not be cut: r found",x, r0, dh+beg_y);
-    snap_show_text (w);
-    snap_monitor();
-   }
                   return                 dh -y;
                 }
               }
@@ -1744,13 +1728,6 @@ int16_t  SearchObjezd(int16_t     x,         // column number where cutting is g
                   ((*cc &Accu)      == 0))
                  )
                   {
-  if (db_status && snap_activity(db_pass) &&(db_trace_flag&0x02))
-   {
-    char w[120];
-    sprintf(w, "interval %d(%d,%d) will not be cut:l found",x, r0, dh+beg_y);
-    snap_show_text (w);
-    snap_monitor();
-   }
                     return                 dh -y;
                   }
               }
@@ -1790,13 +1767,6 @@ int16_t  SearchObjezd(int16_t     x,         // column number where cutting is g
                   )
                  )
                   {
-  if (db_status && snap_activity(db_pass) &&(db_trace_flag&0x02))
-   {
-    char w[120];
-    sprintf(w, "interval %d(%d,%d) will not be cut:r(c) found",x, r0, dh+beg_y);
-    snap_show_text (w);
-    snap_monitor();
-   }
                     return                 dh -y;
                   }
               }
@@ -1827,13 +1797,6 @@ int16_t  SearchObjezd(int16_t     x,         // column number where cutting is g
                   ((beg_y +dh ==height) ||
                   ((*cc &Accu)      == 0))
                  ){
-  if (db_status && snap_activity(db_pass) &&(db_trace_flag&0x02))
-   {
-    char w[120];
-    sprintf(w, "interval %d(%d,%d) will not be cut: r found",x, r0, dh+beg_y);
-    snap_show_text (w);
-    snap_monitor();
-   }
                    return                 dh-y;
                   }
               }
@@ -1873,13 +1836,6 @@ int16_t  SearchObjezd(int16_t     x,         // column number where cutting is g
                   )
                  )
                   {
-  if (db_status && snap_activity(db_pass) &&(db_trace_flag&0x02))
-   {
-    char w[120];
-    sprintf(w, "Interval %d(%d,%d) will not be cut: l(c) found",x, r0, dh+beg_y);
-    snap_show_text (w);
-    snap_monitor();
-   }
                     return                 dh-y;
                   }
               }

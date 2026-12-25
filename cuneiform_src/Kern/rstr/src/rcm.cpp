@@ -173,7 +173,6 @@ uint16_t lpool_lth;
 uchar lpool[LPOOL_SIZE];
 int32_t Flag_Courier = FALSE;
 uchar double_fax; // setup in RSTR_SetOptions
-uchar db_trace_flag;
 uint16_t actual_resolution = 300; // setup in RSTR_SetOptions
 #define MAX_LINE_COUNT 5000
 STRLN page_lines[MAX_LINE_COUNT];
@@ -412,8 +411,6 @@ uchar work_raster[2048* 4 ], work_raster_1[2048*4];
 //uchar language; // setup in RSTR_SetOptions
 
 //=============== External data ==============
-extern cell *stopcell;
-extern Bool snap_page_disable;
 extern int16_t page_nIncline;
 //=============== Local data ==============
 static jmp_buf jumper;
@@ -534,14 +531,11 @@ Bool32 rstr_kit_realloc(void) {
 
 RSTR_FUNC(Bool32) RSTRSnapInit( void )
 {
-	snap_init();
-	snap_page_disable=FALSE;
 	return TRUE;
 }
 
 RSTR_FUNC(Bool32) RSTRInit(void)
 {
-	snap_init();
 	local_ret_error_code=0;
 	wLowRC = RSTR_ERR_NO;
 	line_number=0;
@@ -569,7 +563,6 @@ RSTR_FUNC(Bool32) RSTRInit(void)
 	kit_end = kit_start + kit_size;
 	num_of_lines=0;
 	Flag_Courier=FALSE;
-	snap_page_disable = FALSE;
 	memory_length=MEMORY;
 	memory_pool=(puchar)(my_alloc(memory_length));
 	if (memory_pool==NULL) {
@@ -766,8 +759,6 @@ static Bool rcm_find(int16_t Ax, int16_t Ay, int16_t Bx, int16_t By) {
 RSTR_FUNC(Bool32) RSTR_EndPage( CPAGE_page myPage )
 {
 	uchar lang=language;
-	snap_page_disable = FALSE;
-	db_status=0;
 	if( language==PUMA_LANG_RUSSIAN && langSer)
 	lang=PUMA_LANG_SERBIAN;
 	if( language==PUMA_LANG_RUSSIAN && langUkr)
@@ -1362,7 +1353,6 @@ RSTR_FUNC(Bool32) RSTRRecognize(
 	 stop_user = FALSE;
 	 kit_curr= kit_start;
 	 kit_end = kit_curr + kit_size;
-	 stopcell=NULL;
 
 	 line_scale=0;
 	 line_minus=0;
@@ -1553,7 +1543,6 @@ RSTR_FUNC(Bool32) RSTRRecognizeMain(
 	stop_user = FALSE;
 	kit_curr= kit_start;
 	kit_end = kit_curr + kit_size;
-	stopcell=NULL;
 
 	line_scale=0;
 	line_minus=0;
@@ -1569,8 +1558,6 @@ RSTR_FUNC(Bool32) RSTRRecognizeMain(
 	if( line_number==1 )
 	{
 		nIncline = page_nIncline;
-		if( !p2_active )
-		snap_init_variables();
 	}
 	if( !spec_camera )
 	{
@@ -1595,11 +1582,6 @@ RSTR_FUNC(Bool32) RSTRRecognizeMain(
 			goto step_pass3;
 		}
 
-		if( db_status && snap_activity('g') )
-		{
-			snap_show_text("end recog - plus_minus line");
-			snap_monitor_ori(&lino,1);
-		}
 	}
 	else
 	{
@@ -1731,7 +1713,6 @@ RSTR_FUNC(Bool32) RSTRRecognizeBL(
 	stop_user = FALSE;
 	kit_curr= kit_start;
 	kit_end = kit_curr + kit_size;
-	stopcell=NULL;
 
 	line_scale=0;
 	line_minus=0;
@@ -2030,7 +2011,6 @@ RSTR_FUNC(Bool32) RSTR_TestAlphabet(RSTR_info *str,CSTR_line lin)
 	stop_user = FALSE;
 	kit_curr= kit_start;
 	kit_end = kit_curr + kit_size;
-	stopcell=NULL;
 	line_scale=0;
 	line_minus=0;
 	line_alphabet=0;
@@ -2090,7 +2070,6 @@ RSTR_FUNC(Bool32) RSTR_TestAlphabetPass2(RSTR_info *str,CSTR_line lin)
 	stop_user = FALSE;
 	kit_curr= kit_start;
 	kit_end = kit_curr + kit_size;
-	stopcell=NULL;
 	line_scale=0;
 	line_minus=0;
 	line_alphabet=0;

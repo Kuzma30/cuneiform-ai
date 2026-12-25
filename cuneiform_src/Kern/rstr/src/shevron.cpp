@@ -67,8 +67,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "compat_defs.h"
 
-extern uchar db_trace_flag   ;    // snap-detail presence byte
-extern uchar  db_status;
 extern uchar *MemForCutPointsTwo;
 
 static cell *clbeg,*clend;
@@ -104,11 +102,6 @@ cell *nextc,*clist[2];
       nextc->vers[0].let=='<' && nextc->vers[0].prob>MAX_PROB)
     {
 
-     if(db_status && snap_activity('e') )
-      {
-       snap_show_text("<< заменяется на шеврон");
-       snap_monitor();
-      }
      clist[0]=clend;
      clist[1]=nextc;
      compose_cell(2,clist,clend);
@@ -122,11 +115,6 @@ cell *nextc,*clist[2];
     if(clend->vers[0].let=='>' && clend->vers[0].prob>MAX_PROB &&
        nextc->vers[0].let=='>' && nextc->vers[0].prob>MAX_PROB)
     {
-     if(db_status && snap_activity('e') )
-      {
-       snap_show_text(">> заменяется на шеврон");
-       snap_monitor();
-      }
      clist[0]=clend;
      clist[1]=nextc;
      compose_cell(2,clist,clend);
@@ -266,7 +254,7 @@ void analysis_words(void)
        right=check_shevron(WE,flag_qual);
       }
 
-  if(left>0 || right>0 && db_status && snap_activity('e') )
+  if(left>0)
      {
       buf+=sprintf(buf,"Shevron: Word: ");
       cl=WB;
@@ -283,11 +271,6 @@ void analysis_words(void)
      ((right>=3 && left>=2 && WB->vers[0].prob<PROB_OK) || left>=3))
    {
     flag=1;
-    if( db_status && snap_activity('e') )
-     {
-      *buf++ = WB->vers[0].let;
-       buf+=sprintf(buf,"--> заменяется на << признак шеврона=%d \n",left);
-     }
     WB->vers[0].let=left_quocket;
     WB->vers[0].prob=254;
     WB->vers[1].let=0;
@@ -299,11 +282,6 @@ void analysis_words(void)
      ((left>=3 && right>=2 && WE->vers[0].prob<PROB_OK) || right>=3))
    {
     flag=1;
-    if( db_status && snap_activity('e') )
-     {
-      *buf++ = WE->vers[0].let;
-       buf+=sprintf(buf,"--> заменяется на >> признак шеврона=%d \n",right);
-     }
     WE->vers[0].let=right_quocket;
     WE->vers[0].prob=254;
     WE->vers[1].let=0;
@@ -311,11 +289,6 @@ void analysis_words(void)
     WE->flg=c_f_let;
    }
 
-  if(flag && db_status && snap_activity('e') )
-   {
-    snap_show_text(snap);
-    snap_monitor();
-   }
 }
 /*************************************************************/
 #define  AlikSevron ON
@@ -711,12 +684,6 @@ end:
 
 #ifdef AlikSevron
   buf+=sprintf(buf,"end: priznak=%d ",priznak);
-  if(db_status && (db_trace_flag & 2) &&  snap_activity('e') )
-   {
-    snap_newcell(c);
-    snap_show_text(snap);
-    snap_monitor();
-   }
 #endif
 
  return priznak;

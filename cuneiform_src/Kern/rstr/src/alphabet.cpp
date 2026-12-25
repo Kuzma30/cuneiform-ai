@@ -106,11 +106,6 @@ Bool digital_last_context(void)
   int16_t  l = strlen(punct_list),num,num_dig,num_bad,num_broken;
   uchar c,p;
 
-if( db_status && snap_activity('c') )
- {
- snap_show_text("DIG : Digital last context");
- snap_monitor();
- }
 
  tmp = cell_f();
   while(   (tmp=tmp->next)->next )
@@ -306,11 +301,6 @@ for(curr=cell_f()->nextl;curr!=cell_l();curr=curr->nextl)
         }
     }
 
-if( db_status && snap_activity('c') )
- {
- snap_show_text("DIG : Digital last context end");
- snap_monitor();
- }
 
  num_dig = 0;   // Nick 26.02.2001
  num = 0;
@@ -647,11 +637,6 @@ CSTR_attr       lattr;
 CSTR_rast_attr  attr;
 UniVersions     uvs;
 
-if( db_status && snap_activity('n') )
- {
- snap_show_text("DIG : start selection");
- snap_monitor();
- }
 str[column].all++;
 fs.nStyle = LS_PRINT;
 buf['0']=buf['1']=buf['2']=buf['3']=buf['4']=
@@ -695,25 +680,11 @@ for(c=cell_f()->next;c!=cell_l();c=c->next)
 if( digital_mode==2 )
   {
   str[column].dig++;
-  if( db_status && snap_activity('n') )
-    {
-    sprintf((char*)(buf),"DIG : digital str, col %d, all %d, dig %d, plus_minus %d" ,
-                                    column, str[column].all,str[column].dig,str[column].pm);
-    snap_show_text((const char*)(buf));
-    snap_monitor();
-    }
 
   }
 else if( digital_mode==1 )
   {
   str[column].fuzzy_dig++;
-  if( db_status && snap_activity('n') )
-    {
-    sprintf((char*)(buf),"DIG : fuzzy digital str, col %d, all %d, dig %d, plus_minus %d" ,
-                                    column, str[column].all,str[column].dig,str[column].pm);
-    snap_show_text((const char*)(buf));
-    snap_monitor();
-    }
 
   }
 else
@@ -785,25 +756,8 @@ else
           uvs.Alt[0].Charset=CodePages[language];
           CSTR_StoreCollectionUni(rst,&uvs);
           }
-      if( db_status && snap_activity('n') )
-        {
-        sprintf((char*)(buf),"DIG : plus_minus str , col %d, all %d, dig %d, plus_min %d" ,
-                                        column, str[column].all,str[column].dig,str[column].pm);
-        snap_show_text((const char*)(buf));
-        snap_monitor();
-        }
 
       }
-    else
-        {
-        if( db_status && snap_activity('n') )
-            {
-            sprintf((char*)(buf),"DIG : unknown alphabet , col %d, all %d, dig %d, plus_min %d" ,
-                                            column, str[column].all,str[column].dig,str[column].pm);
-            snap_show_text((const char*)(buf));
-            snap_monitor();
-            }
-        }
     }
 
 return;
@@ -921,13 +875,6 @@ for(c=cell_f()->nextl,e=cell_l();c!=e;c=c->nextl)
     {
     if( (n=geom_neck((int16_t)(my_bases.b2 - my_bases.b1),c))!=0 )
       {
-      if( db_status && snap_activity('c') )
-        {
-        sprintf (bb,"serbian reverse J-->>j. bs= %d %d (%d). find neck on %d",
-          my_bases.b1, my_bases.b2, my_bases.b2 - my_bases.b1, n);
-        snap_show_text(bb);
-        snap_monitor();
-        }
       c->vers[0].let='j';
 
       }
@@ -942,11 +889,6 @@ void save_alphabet_information_pass2(str_info *str,int16_t column,CSTR_line ln)
 {
 uchar            buf[256]={0};
 
-if( db_status && snap_activity('n') )
- {
- snap_show_text("DIG : start selection");
- snap_monitor();
- }
 //str[column].all++;
 /*
 fs.nStyle = LS_PRINT;
@@ -986,13 +928,6 @@ setup_digital_mode_pass2(&str[column], 1);
 if( digital_mode==2 )
   {
   str[column].dig++;
-  if( db_status && snap_activity('n') )
-    {
-    sprintf((char*)(buf),"DIG : digital str, col %d, all %d, dig %d, plus_minus %d" ,
-                                    column, str[column].all,str[column].dig,str[column].pm);
-    snap_show_text((const char*)(buf));
-    snap_monitor();
-    }
 
   }
 

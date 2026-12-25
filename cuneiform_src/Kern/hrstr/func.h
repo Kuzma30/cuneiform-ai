@@ -149,31 +149,11 @@ Bool is_digital_string(void);
 void serbian_J2j(void);
 
 // module snap.c
-Bool snap_init(void);
-Bool snap_init_variables(void);
-Bool snap_finish(void);
-Bool snap_newline(void);
 Bool snap_newpass(uchar);
-Bool snap_show_text(const char*);
-Bool snap_show_text1(puchar);
-Bool snap_monitor(void);
-void snap_draw_line(Handle wnd, Point16 *start, Point16 *end, int32_t skew,
-		uint32_t rgb, int16_t pen, uint32_t key);//IGOR
 void snap_del_line(Handle wnd, uint32_t key);//IGOR
 Bool snap_baselines(uchar a);//IGOR
 Bool snap_monitor_ori(CSTR_line *snap_line, int32_t nums);
-Bool snap_newcell(cell *);
-Bool snap_stopcell(cell *, cell *);
-Bool snap_activity(uchar);
-Bool snap_is_marked(CSTR_line ln);
-Bool snap_show_raster(puchar, int16_t, int16_t);
-void snap_newcut(void);
-void snap_show_cuts(cell *C, struct cut_elm *cut_points);
-void snap_newpoint(int16_t i);
-void snap_stop_cuts(void);
-cell*snap_get_stopcell(void);
 
-Bool snap_is_active(void);
 
 // module prop.c
 void prop(int16_t);
@@ -229,7 +209,6 @@ int16_t discrid(cell *, int16_t);
 int16_t decidust(cell *);
 int16_t estcomp(char, cell *, SVERS *, int16_t, int16_t, int16_t, s_glue *, cut_pos*, cut_pos*,
 		char, char, char);
-void est_snap(char user, cell *C, const char *txt);
 void promote(uchar, cell *, uchar, int16_t);
 void collect_pat(cell *, s_glue *, cell *);
 
@@ -346,7 +325,6 @@ int16_t shift_raster(uchar *r, int16_t dy, int16_t dx, int16_t tab[], int16_t ma
  int16_t tab_angle[],
  int16_t left_mode,int16_t right_mode,int16_t opt,int16_t wide,
  int16_t inc_v,int16_t t);
- void short_snap(const char *s,int16_t t);
  *******************************/
 
 // module dis_stic.c
@@ -552,11 +530,7 @@ void load_vocs(void);
 void error_exit(int16_t group, int16_t element);
 
 // module testsnap
-void snap_events(cell *);
 void write_events(cell *);
-void * snap_ev_res();
-void snap_ev_reset();
-void snap_keep(uchar user, puchar addr, uint16_t lth);
 /*void snap_sticks(cell *,char *);*/
 
 // module v0compmn.asm

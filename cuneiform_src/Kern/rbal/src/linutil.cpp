@@ -80,8 +80,6 @@ int16_t draft_cut_hyps(int16_t bs, int16_t fl);
 #define MAX_HEIGHT 70  // such was...  change ?
 extern uchar language;
 
-extern uchar db_status; // snap presence byte
-extern uchar db_trace_flag; // snap-detail presence byte
 extern uchar db_pass; // snap-pass indicator
 extern uchar fEdCode; // Change code letter in module LINUTIL.C
 
@@ -433,13 +431,6 @@ int16_t setup_let_case(int16_t ckH) {
 		ret = 1;
 		if (!ckH)
 			page_stat = 1;
-	}
-	if (db_status & snap_activity_rbal(db_pass) && ret != 0) {
-		char buf[120];
-		sprintf(buf, "Page statistic lh=%u  caps=%u,%u lcase=%u,%u ", lh, umax,
-				uprob, lmax, lprob);
-		snap_show_text_rbal((uchar*)(buf));
-		snap_monitor_rbal();
 	}
 	return ret;
 }
@@ -970,14 +961,6 @@ int16_t GetPsFromHeights(void) {
 	return (ind1 > 30) ? (-ind1) : ind1;
 
 	ret: HIST_STATISTIC = 1;
-	if (db_status & snap_activity_rbal(db_pass)) {
-		char buf[120];
-		sprintf(buf,
-				"Histogramms: min=%d b3=%d peak1= %d|%d peak2= %d|%d sunk=%d",
-				minrow, bbs3, ind1, max1, ind2, max2, n_sunk);
-		snap_show_text_rbal((uchar*)(buf));
-		snap_monitor_rbal();
-	}
 	return BPs;
 }
 

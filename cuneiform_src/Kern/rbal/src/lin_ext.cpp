@@ -69,32 +69,12 @@
 extern int16_t it_done;
 static int16_t skew_corr_stat(CSTR_line ln, int16_t pool_src);
 static int16_t rast_is_BOX_solid(CSTR_rast B1, int16_t scale);
-static Bool snap_monitor_stat(void);
-static Bool snap_monitor_ori_stat(CSTR_line *snap_line, int32_t num_lines);//IGOR
-static Bool snap_is_marked_stat(CSTR_line ln);//IGOR
-static Bool snap_baselines_stat(uchar a);//IGOR
-static void snap_draw_line_stat(Handle wnd, Point16 *start, Point16 *end,
-		int32_t skew, uint32_t rgb, int16_t pen, uint32_t key);//IGOR
-static void snap_del_line_stat(Handle wnd, uint32_t key);//IGOR
-static Bool snap_show_text_stat(uchar *txt);
-static Bool snap_activity_stat(uchar a);
 
 static uchar let_linempty[512] = { 0 };
 
 int16_t (*RSTR_skew_corr)(CSTR_line ln, int16_t pool_src) = skew_corr_stat;
 int16_t (*RSTR_rast_is_BOX_solid)(CSTR_rast B1, int16_t scale) =
 		rast_is_BOX_solid;
-Bool (*snap_monitor_rbal)(void) = snap_monitor_stat;
-Bool (*snap_show_text_rbal)(uchar *txt) = snap_show_text_stat;
-Bool (*snap_activity_rbal)(uchar a) = snap_activity_stat;
-Bool (*snap_monitor_ori_rbal)(CSTR_line *snap_line, int32_t num_lines) =
-		snap_monitor_ori_stat; //IGOR
-Bool (*snap_is_marked_rbal)(CSTR_line ln) = snap_is_marked_stat;//IGOR
-Bool (*snap_baselines_rbal)(uchar a) = snap_baselines_stat;//IGOR
-void (*snap_draw_line_rbal)(Handle wnd, Point16 *start, Point16 *end,
-		int32_t skew, uint32_t rgb, int16_t pen, uint32_t key) =
-		snap_draw_line_stat;//IGOR
-void (*snap_del_line_rbal)(Handle wnd, uint32_t key) = snap_del_line_stat;//IGOR
 
 CSTR_line lin_str = (CSTR_line) NULL;
 
@@ -110,7 +90,6 @@ int32_t nIncline = 0;
 uchar no_linpen = 0;
 int16_t prop_l_delta = 0, prop_r_delta = 0;
 
-uchar db_status = 0;
 uchar db_pass = 0;
 
 uchar *let_lindef3 = &let_linempty[0];
@@ -202,14 +181,9 @@ void set_bad_cell(CSTR_rast c) {
 // dm2.c
 void glsnap(char I, CSTR_rast C, const char *txt) {
 
-	if (!db_status)
-		return;
+	return;
 
 	// snap_newcell(C);
-	if (snap_activity_rbal(I)) {
-		snap_show_text_rbal((uchar*)(txt));
-		snap_monitor_rbal();
-	}
 }
 
 // skew.c
@@ -283,8 +257,6 @@ void promote(uchar sn, CSTR_rast cl, uchar let, int16_t delta) {
 
 				sort_vers(cl);
 
-				if (sn)
-					glsnap(sn, cl, "promoted ");
 				return;
 			} else {
 				pwi = p1;
@@ -297,8 +269,6 @@ void promote(uchar sn, CSTR_rast cl, uchar let, int16_t delta) {
 
 				sort_vers(cl);
 
-				if (sn)
-					glsnap(sn, cl, "monused ");
 				return;
 			}
 		} //  IF letter found
@@ -362,44 +332,6 @@ static int16_t rast_is_BOX_solid(CSTR_rast B1, int16_t scale) {
 #define PROPMAX   25
 	///////////////////////
 
-Bool snap_monitor_stat(void) {
-	return FALSE;
-}
-///////
-Bool snap_monitor_ori_stat(CSTR_line *snap_line, int32_t num_lines)//IGOR
-{
-	return FALSE;
-}
-///////
-Bool snap_is_marked_stat(CSTR_line ln)//IGOR
-{
-	return FALSE;
-}
-///////
-Bool snap_baselines_stat(uchar a)//IGOR
-{
-	return FALSE;
-}
-///////
-void snap_draw_line_stat(Handle wnd, Point16 *start, Point16 *end,
-		int32_t skew, uint32_t rgb, int16_t pen, uint32_t key)//IGOR
-{
-	return;
-}
-///////
-void snap_del_line_stat(Handle wnd, uint32_t key)//IGOR
-{
-	return;
-}
-///////
-Bool snap_show_text_stat(uchar *txt) {
-	return FALSE;
-}
-///////
-Bool snap_activity_stat(uchar a) {
-	return FALSE;
-}
-///////
 /*
  Bool snap_newcell (CSTR_rast c)
  {
@@ -475,8 +407,6 @@ static int basedraft(CSTR_line ln, uchar isDust) {
 
 	if (isDust) // второй проход - уже с дустом
 	{
-		if ((forbiset) && (db_status))
-			li_snap("forbid=");
 		trans_total = forbiset;
 		hist_done = 0;
 
@@ -534,16 +464,8 @@ static int basedraft(CSTR_line ln, uchar isDust) {
 		bsdust_upper -= (MAX(2, (bbs3 - bbs2) / 7));
 	bsdust_lower = bbs4 + minrow;
 
-	if (db_status) {
-		char ww[128];
-		sprintf(ww, "for dust: Ps=%d upper=%d lower=%d", bsdust_ps,
-				bsdust_upper, bsdust_lower);
-		glsnap('d', cell_f()->next, ww);
-	}
 
 	if (!isDust) {
-		if ((forbiset) && (db_status))
-			li_snap("forbid=");
 		trans_total = forbiset;
 		hist_done = 0;
 	}
@@ -554,8 +476,6 @@ static int basedraft(CSTR_line ln, uchar isDust) {
 
 
 	mainCircle: for (riter1 = 0; riter1 < 3; riter1++) {
-		if ((forbiset) && (db_status))
-			li_snap("forbid=");
 		trans_total = forbiset;
 		hist_done = 0;
 
@@ -588,8 +508,7 @@ static int basedraft(CSTR_line ln, uchar isDust) {
 		defbas(0);
 	}
 
-	drfin: if (db_status)
-		li_snap("draft fin");
+	drfin: 
 	bbs0 = min_crow;
 
 	return 1;
@@ -622,16 +541,7 @@ static void GetRstrGlobals(BAL_RSTR_GLOBALS *rstrGlob) {
 	RSTR_skew_corr = (int16_t (*)(CSTR_line, int16_t))(rstrGlob->skew_corr);
 	RSTR_rast_is_BOX_solid = (int16_t (*)(CSTR_rast, int16_t))(rstrGlob->rast_is_BOX_solid);
 
-	db_status = rstrGlob->db_status;
 	db_pass = rstrGlob->db_pass;
-	snap_monitor_rbal = (Bool (*)())(rstrGlob->snap_monitor);
-	snap_activity_rbal = (Bool (*)(uchar))(rstrGlob->snap_activity);
-	snap_show_text_rbal= (Bool (*)(uchar*))(rstrGlob->snap_show_text);
-	snap_monitor_ori_rbal= (Bool (*)(CSTR_line*, int32_t))(rstrGlob->snap_monitor_ori);//IGOR
-	snap_is_marked_rbal= (Bool (*)(CSTR_line))(rstrGlob->snap_is_marked); //IGOR
-	snap_baselines_rbal= (Bool (*)(uchar))(rstrGlob->snap_baselines); //IGOR
-	snap_draw_line_rbal= (void (*)(Handle, Point16*, Point16*, int32_t, uint32_t, int16_t, uint32_t))(rstrGlob->snap_draw_line); //IGOR
-	snap_del_line_rbal = (void (*)(Handle, uint32_t))(rstrGlob->snap_del_line); //IGOR
 }
 //////////////////////
 static void GetBalGlobals(BAL_INOUT_GLOBALS *balGlob) {

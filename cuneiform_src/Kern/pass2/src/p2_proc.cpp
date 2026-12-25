@@ -202,7 +202,6 @@ static int32_t composeWords(CSTR_rast fStart, CSTR_rast fEnd,
 		CSTR_rast *lStart, CSTR_rast lEnd, FontInfo *fontinfo, Bool32 broken);
 static CSTR_rast AddRastersLine(CSTR_rast fRast, CSTR_rast eRast,
 		CSTR_rast rastOut, Bool emptyCollect, int nRotate, int nNaklon);
-static Bool32 p2_needStop(CSTR_rast first, CSTR_rast last);
 static int mark_strong_letters(CSTR_rast fRecog, CSTR_rast lRecog,
 		CSTR_rast fRaw, CSTR_rast lRaw);
 ///////////////////////////
@@ -364,25 +363,6 @@ static void ReplaceAnswer(CSTR_rast first, CSTR_rast last, CSTR_rast firstNew) {
 	}
 
 }
-/////////////////////////////////
-static int32_t p2_ShowSnap(CSTR_rast first, CSTR_rast last) {
-	CSTR_rast cur;
-
-	if (!lineSnap) {
-		RSTR_p2_snap_show_text((uchar*)("Error create CSTR_NewLine for Snap!"));
-		return 0;
-	}
-
-	for (cur = CSTR_GetNext(CSTR_GetFirstRaster(lineSnap)); cur;)
-		cur = CSTR_DelRaster(cur);
-	AddRastersLine(first, last, CSTR_GetFirstRaster(lineSnap), FALSE, 0, 0);
-
-	RSTR_p2_snap_monitor_ori(&lineSnap, 1);
-	for (cur = CSTR_GetNext(CSTR_GetFirstRaster(lineSnap)); cur;)
-		cur = CSTR_DelRaster(cur);
-
-	return 1;
-}
 ///////////////
 // put better/mixed variant in line first-last
 // return (new) first
@@ -391,21 +371,11 @@ static CSTR_rast CompareRecogVersions(CSTR_rast first, CSTR_rast last,
 		FontInfo *fontinfo, char *outt, Bool32 broken) {
 	int ret = 0;
 
-	if (RSTR_p2_snap_activity('m') || p2_ShowWords) {
+	if (p2_ShowWords) {
 		// повторим старое
 		strcpy(outt + strlen(outt) - 3, "pass1");
-		RSTR_p2_snap_show_text((uchar*)(outt));
 		p2_TextProb(CSTR_GetRasterLine(firstNew), 0, 0, outt, 1000);
 		strcat(outt, "-pass2");
-		RSTR_p2_snap_show_text((uchar*)(outt));
-		if (RSTR_p2_snap_activity('m') && p2_needStop(first, last)) {
-			CSTR_line l[] = { CSTR_GetRasterLine(firstNew), CSTR_GetRasterLine(
-					first) };
-			RSTR_p2_snap_show_text(
-					(uchar*)("Press <1> - pass2. Press <2>- pass1.<Enter>-compose"));
-			RSTR_p2_snap_monitor_ori(l, 2);
-			RSTR_p2_snap_show_text((uchar*)("End compose word."));
-		}
 	}
 
 	//  lastNew=CSTR_GetLastRaster(lineFon);
@@ -417,8 +387,6 @@ static CSTR_rast CompareRecogVersions(CSTR_rast first, CSTR_rast last,
 		// флажки для словарного слова
 		p2_setOddEvenFlag(first, last);
 
-		if (RSTR_p2_snap_activity('m') || p2_ShowWords)
-			RSTR_p2_snap_show_text((uchar*)("pass2 - not solid"));
 		return first;
 	}
 
@@ -429,8 +397,6 @@ static CSTR_rast CompareRecogVersions(CSTR_rast first, CSTR_rast last,
 		if (!first)
 			return NULL;
 
-		if (RSTR_p2_snap_activity('m') || p2_ShowWords)
-			RSTR_p2_snap_show_text((uchar*)("pass2 - solid"));
 
 		// флажки для словарного слова
 		//           first=CSTR_GetNext(savFirst?savFirst:CSTR_GetFirstRaster(savLine));
@@ -444,12 +410,6 @@ static CSTR_rast CompareRecogVersions(CSTR_rast first, CSTR_rast last,
 	ret = composeWords(firstNew, lastNew, &first, last, fontinfo, broken);
 	//	  *firOld = first;
 
-	if (RSTR_p2_snap_activity('m')) {
-		//first=CSTR_GetNext(savFirst?savFirst:CSTR_GetFirstRaster(savLine));
-		p2_TextProb((CSTR_line) NULL, first, last, outt, 1000);
-		strcat(outt, "-compose");
-		RSTR_p2_snap_show_text((uchar*)(outt));
-	}
 
 	if (ret < 0)
 		return NULL; // mark error
@@ -469,7 +429,6 @@ static int32_t p2_processWord(CSTR_line lineRaw, CSTR_line lineFon,
 	uchar isSolid = 0;
 	//  CSTR_rast       savFirst;
 	//  CSTR_line       savLine;
-	Bool vSnap = FALSE;
 	CSTR_rast first = *firOld;
 
 	// clear lineFon
@@ -483,8 +442,7 @@ static int32_t p2_processWord(CSTR_line lineRaw, CSTR_line lineFon,
 	//  savFirst=CSTR_GetPrev(first);
 	//  savLine=CSTR_GetRasterLine(first);
 
-	if ((vSnap = (RSTR_p2_snap_activity('m') && p2_needStop(first, last)))
-			|| p2_ShowWords) {
+	if (p2_ShowWords) {
 		p2_TextProb((CSTR_line) NULL, first, last, outt, 1000);
 		if (ret == 0)
 			strcat(outt, " - no letters");
@@ -500,15 +458,11 @@ static int32_t p2_processWord(CSTR_line lineRaw, CSTR_line lineFon,
 		if (isSolid && ret > 1)
 			strcat(outt, "(solid)");
 
-		RSTR_p2_snap_show_text((uchar*)(outt));
 		if (ret == 2 || ret == 4) {
 			p2_TextProb(lineFon, 0, 0, outt, 1000);
 			strcat(outt, "-pass2");
-			RSTR_p2_snap_show_text((uchar*)(outt));
 		}
 
-		if (vSnap)
-			p2_ShowSnap(first, last);
 	}
 
 	if (ret == 1) // флажки для словарного слова
@@ -573,8 +527,6 @@ static int32_t p2_processWord(CSTR_line lineRaw, CSTR_line lineFon,
 			// флажки для словарного слова
 			p2_setOddEvenFlag(first, last);
 
-			if (RSTR_p2_snap_activity('m') || p2_ShowWords)
-				RSTR_p2_snap_show_text((uchar*)("pass2 - not solid"));
 			break;
 		}
 
@@ -585,8 +537,6 @@ static int32_t p2_processWord(CSTR_line lineRaw, CSTR_line lineFon,
 
 		{
 			ReplaceAnswer(first, last, CSTR_GetNext(firstNew));
-			if (RSTR_p2_snap_activity('m') || p2_ShowWords)
-				RSTR_p2_snap_show_text((uchar*)("pass2 - solid"));
 
 			// флажки для словарного слова
 			p2_setOddEvenFlag(first, last);
@@ -703,8 +653,6 @@ static int32_t p2_processWord(CSTR_line lineRaw, CSTR_line lineFon,
 	}
 
 	//  first=CSTR_GetNext(savFirst?savFirst:CSTR_GetFirstRaster(savLine));
-	if (ret >= 0 && RSTR_p2_snap_activity('m') && p2_needStop(first, last))
-		p2_ShowSnap(first, last);
 
 	return ret;
 }
@@ -980,8 +928,6 @@ P2_FUNC(int32_t) p2_proc(CSTR_line lineRaw,CSTR_line lineOne,P2GLOBALS *p2glob)
 	ll1 =lineOne;
 	ll2 =lineFon;
 
-	if( RSTR_p2_snap_activity('m') )
-	RSTR_p2_snap_monitor_ori(&lineOne,1);
 
 	firstNew=CSTR_GetFirstRaster(lineFon);
 
@@ -1101,8 +1047,6 @@ P2_FUNC(int32_t) p2_proc(CSTR_line lineRaw,CSTR_line lineOne,P2GLOBALS *p2glob)
 				// пока не рискуем ...
 				p2_needLeo = 0; // 1 - bad results
 
-				if( RSTR_p2_snap_activity('m'))
-				RSTR_p2_snap_show_text((uchar*)("Rerecog - multi Language."));
 
 				//     prevFir=CSTR_GetPrevRaster(first,CSTR_f_all|CSTR_f_fict);
 				//     prevDup=CSTR_GetPrevRaster(dup,CSTR_f_all|CSTR_f_fict);
@@ -1162,15 +1106,6 @@ P2_FUNC(int32_t) p2_proc(CSTR_line lineRaw,CSTR_line lineOne,P2GLOBALS *p2glob)
 				// чтобы проверять русско-английский по F4 !
 				FONSetAlphabet(alphaFON);
 
-				if(RSTR_p2_snap_activity('m'))
-				{
-					//first=CSTR_GetNext(prevFir);
-					p2_TextProb((CSTR_line)NULL,first,last,outt, 1000);
-					strcat(outt,"- result multi");
-					RSTR_p2_snap_show_text((uchar*)(outt));
-					if( p2_needStop(first,last))
-					p2_ShowSnap(first,last);
-				}
 			} // end two languages
 
 			if( !first || !CSTR_GetAttr(first,&attr) )
@@ -2977,32 +2912,6 @@ static void p2_initCTB(char *nickName)
 P2_FUNC(void) p2_SetStopBound(int stopCol)
 {
 	p2_stopColumn=stopCol;
-}
-/////////////////
-static Bool32 p2_needStop(CSTR_rast first, CSTR_rast last) {
-	CSTR_rast_attr attr;
-
-	if (p2_stopColumn < 0)
-		return TRUE;
-	if (!first)
-		return FALSE;
-	if (!CSTR_GetAttr(first, &attr))
-		return FALSE;
-	if (p2_stopColumn < attr.col)
-		return FALSE;
-	if (!last)
-		last = CSTR_GetLastRaster(CSTR_GetRasterLine(first));
-	if (!last)
-		return FALSE;
-	last = CSTR_GetPrev(last);
-	if (!last)
-		return FALSE;
-	if (!CSTR_GetAttr(last, &attr))
-		return FALSE;
-	if (p2_stopColumn > attr.col)
-		return FALSE;
-	p2_stopColumn = -1;
-	return TRUE;
 }
 ////////////////
 P2_FUNC(Bool32) p2_stopPlace(void)

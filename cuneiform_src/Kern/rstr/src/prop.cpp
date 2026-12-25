@@ -171,13 +171,6 @@ prop_struct glstr;
 /*** All SNAP-activity removed temporary *****************/
 
   snap_newpass(P);
-  if (snap_activity(P))
-  {
-   sprintf(glp->wstr,"PROP-module begins - delta: l=%d, r=%d;",
-			     prop_l_delta,prop_r_delta);
-   snap_show_text(glp->wstr);
-   snap_monitor();
-  }
 /*****************************************************/
 Proc:
 //  if (line_scale)        /* if the string contains scaled components, */
@@ -187,16 +180,6 @@ Proc:
                                 the proportional bounds in the PROPTAB */
 
 /*** All SNAP-activity removed temporary *****************/
-  if (snap_activity(P))
-  {
-   sprintf(glp->wstr,
-"string is processed - pass=%d, delta: l=%d, r=%d;\n narrow=%d,extnar=%d,bndnar=%d;\n wide=%d,extwide=%d,bndwide=%d;",
-		     glp->npass,prop_l_delta,prop_r_delta,
-		     glp->n_narrow,glp->n_extnar,glp->n_mrgnar,
-		     glp->n_wide,glp->n_extwid,glp->n_mrgwid);
-   snap_show_text(glp->wstr);
-   snap_monitor();
-  }
 /*****************************************************/
 
   if (des_re_rec())   /* if it is nessessary to re-recognize */
@@ -214,13 +197,6 @@ Proc:
 Finish:
 
 /*** All SNAP-activity removed temporary *****************/
-  if (snap_activity(P))
-  {
-   sprintf(glp->wstr,"PROP-module finished - delta: l=%d, r=%d;",
-			     prop_l_delta,prop_r_delta);
-   snap_show_text(glp->wstr);
-   snap_monitor();
-  }
 /*****************************************************/
  if ( ( prop_r_delta > TROUBLE_PROP ) || ( prop_l_delta > TROUBLE_PROP )  )
    prop_in_trouble = 1;

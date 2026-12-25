@@ -85,7 +85,6 @@ extern B_LINES my_bases;
 #define middle(C)  ( (C)->r_col -1 + (((C)->w+1)>>1) )
 #define lefter(C,x)  ( middle(C) < (x) )
 
-#define debug_on ( db_status && snap_activity('a') )
 
 //cut point - graph node in dynamic matching
 typedef struct tagCutPoint
@@ -152,8 +151,6 @@ static void set_bad_vers(SVERS *c);
 static Weight add_weight(Weight *wp, uchar ro, uchar nlet);
 static void add_monitors(int32_t il, int32_t ir, uchar nlet, uchar pb);
 
-static void mw_show_rast();
-static void show_layer(uchar let, int32_t prev, int32_t imax);
 
 
 StrRaster str_raster;
@@ -385,7 +382,6 @@ Weight match_string(CSTR_line ln, uchar *str, MatchWordPar *param)
   if (!calc_cut_points(wb,we,(int16_t)str_raster.left,(int16_t)(str_raster.top+str_raster.h-1)))
     return m1;
 
-  if (debug_on)  mw_show_rast();
 
   return match(str);
 }
@@ -915,7 +911,6 @@ right:
   }
 
 ret:
-  if (debug_on && det_trace)  show_layer(let,prev,*imax);
   return rv;
 }
 
@@ -1044,21 +1039,6 @@ result:
 
 //  if ((wc & 0xFF) >= 254 && wc <= 0xFFFF)  wc <<= 4;
   cur_layer[ir].weight=wc;
-  if (change)
-    if (debug_on && det_trace)
-    {
-      uchar msg[80];
-      int32_t wpm=wp.meas,wcm=wc.meas;
-
-      sprintf((char*)(msg),"%c p=%d (%d) %d %d %d (%d) %d %d %d\n",let,*p,
-              il,wpm>>16,(wpm>>8)&0xFF,wpm&0xFF,ir,wcm>>16,(wcm>>8)&0xFF,wcm&0xFF);
-      glsnap('a',cell_f(),(pchar)(msg));
-/*
-      *show_dp(msg,prev_layer,ir)=0;
-      *show_dp(msg+strlen(msg),cur_layer,ir)=0;
-      show_and_wait(msg); msg[0]=0;
-*/
-    }
 
   return 0;
 }
@@ -1206,73 +1186,7 @@ static void set_bad_vers(SVERS *c)
  if (c->flg & (c_f_let+c_f_bad)) c->flg=c_f_bad;
  }
 
-static void mw_show_rast()
-{
-  raster r;
-  struct cut_elm cut_el[MAX_CUTS];
-  int32_t i;
-  cell *c=cell_f()->next;
 
-  if (str_raster.w>128 || str_raster.h>64)
-  {
-    uint32_t key=1;
-    for (i=1; i<ncut-1; i++)
-    {
-      Point16 vh,vl;
-      vh.y=(int16_t)str_raster.top;  vl.y=(int16_t)(str_raster.top+str_raster.h);
-      vh.x=vl.x=(int16_t)(str_raster.left+cut_list[i].x);
-    }
-    glsnap('a',c,"raster too big to show");
-    return;
-  }
-
-  r.top =(int16_t)str_raster.top;   r.w=(int16_t)str_raster.w;
-  r.left=(int16_t)str_raster.left;  r.h=(int16_t)str_raster.h;
-  memcpy(&r.pict,&str_raster.pict,str_raster.h*(str_raster.w+7)/8);
-
-  for (i=0; i<ncut; i++)
-  {
-    struct cut_elm *ce=cut_el+i;
-    CutPoint *cp=cut_list+i;
-    ce->x  =(char)cp->x;
-    ce->dh =(char)cp->dh;
-    ce->h  =(char)cp->h;
-    ce->var=(char)cp->var;
-  }
-  cut_el[ncut].x=127;
-
-  cg_show_rast(c,&r,"",cut_el);
-}
-
-static void show_layer(uchar let, int32_t prev, int32_t imax)
-{
-  char msg[600],*s=msg;
-  GraphNode *layer=prev_layer;
-  int32_t i2=imax+3,i1,i,j,shift;
-  i2=MIN(i2,ncut-1);
-  i1=i2-15;  i1=MAX(i1,0);
-
-  s += sprintf(msg,"%c %d %d\n",let,prev,imax);
-  for (i=i1; i<=i2; i++)
-    s += sprintf(s,"%4d",i);
-  s += sprintf(s,"\n");
-  for (j=0; j<2; j++)
-  {
-    for (shift=0; shift<=16; shift += 8)
-    {
-      for (i=i1; i<=i2; i++)
-      {
-        int32_t w=layer[i].weight.meas;
-        if (w>0) w = (w>>shift) & 0xFF;
-        s += sprintf(s,"%4d",w);
-      }
-      s += sprintf(s,"\n");
-    }
-    layer=cur_layer;
-  }
-  show_and_wait(msg); msg[0]=0;
-
-}
 
 #ifdef MATCH_WORD
 
@@ -1290,7 +1204,6 @@ void test_match_cell_word(B_LINES *my_bases, int16_t cut_width)
   uint32_t mon;
 
   strcpy(mwInput,"");
-  glsnap('a',wb,"match_word: input col for begin and last cell and string");
   if (strlen(mwInput)==0)
     return;
 

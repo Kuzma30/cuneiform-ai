@@ -150,16 +150,6 @@ Bool  tradeCR( cell *c )
          memcpy(saveV,nextc->vers,VERS_IN_CELL*sizeof(version));
          language = PUMA_LANG_ENGLISH;
          short_recog_cell(nextc);
-         if( db_status && snap_activity(TM_SNAP_PASS) ){
-            snap_newcell(c);
-            snap_monitor();
-            s += sprintf((char*)(s),"OCR : nvers = %d : ",nextc->nvers);
-            for(i=0;i<nextc->nvers;i++)
-              s += sprintf((char*)(s),"%c(%d) ",nextc->vers[i].let,nextc->vers[i].prob);
-            snap_show_text((const char*)(snap));
-            snap_newcell(nextc);
-            snap_monitor();
-         }
 
          if( nextc->nvers ){
 
@@ -177,14 +167,6 @@ Bool  tradeCR( cell *c )
                   tm = liga_CR;
                break;
                }
-            }
-            if( db_status && snap_activity(TM_SNAP_PASS) ){
-               s += sprintf((char*)(s),"TM is  found : nvers = %d : ",c->nvers);
-               for(i=0;i<c->nvers;i++)
-                 s += sprintf((char*)(s),"%c(%d) ",c->vers[i].let,c->vers[i].prob);
-               snap_show_text((const char*)(snap));
-               snap_newcell(c);
-               snap_monitor();
             }
             if( tm ){
                nextc->flg = save_flg;
@@ -217,8 +199,6 @@ void  trade_marks( void )
 {
    cell *c;
 
-   if (db_status)
-     snap_newpass(TM_SNAP_PASS);
 
    for (c = cell_f(); c != cell_l(); c = c -> next){
       if(tradeCR(c))
@@ -727,11 +707,6 @@ static int16_t try_TM (cell **first_cell_ptr, int16_t num)
 	fc->prevl=cell_f();
 // Sublist extracted
 
-  if (snap_activity('h'))
-     { snap_show_text("Sublist extracted");
-       snap_newcell (cell_f()->next);
-       snap_monitor();
-     }
 
 // Store old bases && language
 	 ominrow=minrow;
@@ -752,16 +727,12 @@ static int16_t try_TM (cell **first_cell_ptr, int16_t num)
 // Sublist is modified
 	multi_bas &=0x7f;
 			 // When (multi_bas & 128 == 0) def_locbas() does not change bbs*, etc
-  if (snap_activity('h'))
-      snap_show_text("TM-subrecog 0");
 	ReRecogComponents(1);
 			 // Set new nextl references BUT IN OTHER ITEMS DON'T DELETE OLD!?
 	criteries();
 	chkTM=0;
 	goto chk_TM;
 cont_TM:
-  if (snap_activity('h'))
-      snap_show_text("TM-subrecog 1");
 	make_all_cuts();
 
 //  make_all_glues();  Quite bad for small TMs 23.2.95
@@ -777,8 +748,6 @@ cont_TM:
 gogo_TM:
   chkTM++;
   make_all_glues();
-  if (snap_activity('h'))
-      snap_show_text("TM after glues");
   ReRecogComponents(0);
 	Tprob=Mprob=0;
 // 18.4.95  eof insertion
@@ -786,7 +755,6 @@ gogo_TM:
 chk_TM:    // check for TradeMark
   TM_found=0;
 
-  if (snap_activity('h')) snap_monitor();
 
 	// Check series of recognized letters
 	c=cell_f();
@@ -1177,8 +1145,6 @@ restore:
 	if (last_prevl) // if last real letter in whole string is after sublist
 			fc->prevl= last_prevl;
 	*first_cell_ptr=first_cell_after_list;
-	if (snap_activity('h'))
-	 {snap_show_text("TM-Final"); snap_monitor();}
 
 	return TM_found;
 
@@ -1315,7 +1281,6 @@ static void init_sublist (int16_t mode)   // Initialization of sublist
        cell_l()->prev=last;
        cell_f()->next=old_first_in_substr;
      }
-		 snap_newcell(cell_f()->next);
 }
 
 

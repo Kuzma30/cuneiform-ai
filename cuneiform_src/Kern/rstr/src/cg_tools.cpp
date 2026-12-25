@@ -203,7 +203,6 @@ Bool glue_overlap(cell *LC, cell *E)
     {
       if (P->next==LC)
       {
-        glsnap('a',LC,"non correct gate");
         del_cell(P);  return FALSE;
       }
       del_cell(B); del_cell(C);
@@ -310,7 +309,7 @@ static char quote(cell *B)
       uchar p1=B->vers[0].prob,p2=P->vers[0].prob;
       if ( MAX(p1,p2) >= MINlet )
       {
-        glsnap('a',B,"quotation");  return 1;
+          return 1;
       }
     }
   }
@@ -407,7 +406,6 @@ void adjust_3x5(Bool prerecog)
  cell *B=cell_f()->nextl;
  while ( !fict(B) )
  {
-   if (!pass4_in)  glsnap('a',B,"");
    if ( B->w <= 3*B->h )
    {
      int16_t dust_monus;
@@ -490,13 +488,13 @@ void cg_show_rast(cell *C, raster *r, const char *msg, struct cut_elm *cut_list)
   cell *B,*CI[MAX_SECT];
   void *KIT;
 
-  if (!debug_on) return;
+  return;
 
   KIT=give_kit_addr();     //верхушка стека
 
   if (!(mn1=c_locomp(r->pict,(int16_t)((r->w+7)>>3),r->h,r->top,r->left)))
   {
-    glsnap('a',C,"locomp error"); return;
+     return;
   }
   for ( i=0; i<MAX_SECT && mn1; i++ )
   {
@@ -511,8 +509,7 @@ void cg_show_rast(cell *C, raster *r, const char *msg, struct cut_elm *cut_list)
   }
   else
     B=CI[0];
-  if (strlen(msg)) glsnap('a',B,msg);
-  snap_show_cuts(B,cut_list);
+  if (strlen(msg)) ;
 
   del_cell(B);
   take_kit_addr((puchar)(KIT));    //освобождаем стек
@@ -529,9 +526,9 @@ void cg_show_list(cell **cells, int16_t N, uchar *msg)
   c_comp *complist[MAX_SECT];
   void *KIT;
 
-  if (!debug_on)   return;
+  return;
 #ifndef MY_DEBUG
-  if (!det_trace)  return;
+  return;
 #endif
 
   KIT=give_kit_addr();     //верхушка стека
@@ -546,66 +543,14 @@ void cg_show_list(cell **cells, int16_t N, uchar *msg)
 /*------------------------------------------------------------------
   show_dp  выводит на экран состояние графа ДП
 ------------------------------------------------------------------*/
-char *show_dp( puchar s, struct cut_elm *cut_list, int16_t i0)
-{
-  SVERS  *vers;
-  char c;
-  int16_t x,i,i1 = (i0>15) ? i0-14 : 1;  //на экран - последние 15 вершин
-
-  *s++='\n';
-  for (i=i1; i<=i0; i++)  s += sprintf((char*)(s),"%5d",i);
-  *s++='\n';
-  for (i=i1; i<=i0; i++)  s += sprintf((char*)(s),"%5d",(cut_list+i)->px);
-  *s++='\n';
-  for (i=i1; i<=i0; i++)
-  {
-    vers=&(cut_list+i)->versm;
-    if ( vers->nvers )        c=vers->vers[0].let;
-    else
-      if ( let_or_bad(vers) ) c=1;
-      else if ( dust(vers) )  c=2;
-           else               c=' ';
-    s += sprintf((char*)(s),"%5c",c);
-  }
-  *s++='\n';
-  for (i=i1; i<=i0; i++)
-  {
-    x=(cut_list+i)->rv.v1;
-    if ( x==MAXINT ) s += sprintf((char*)(s),"%5c",'*');
-    else             s += sprintf((char*)(s),"%5d",x);
-  }
-  *s++='\n';
-  for (i=i1; i<=i0; i++)
-  {
-    x=(cut_list+i)->lv.v1;
-    if ( x==MAXINT ) s += sprintf((char*)(s),"%5c",'*');
-    else             s += sprintf((char*)(s),"%5d",x);
-  }
-  return (char*)(s);
-}
 
 void det_snap(cell *C, const char *txt)
 {
-  if (db_status)
+  if (0)
 #ifndef MY_DEBUG
-    if ( det_trace )
+    if ( 0 )
 #endif
-      if (snap_activity('a'))
-      {
-        snap_newcell(C);
-        snap_show_text(strcat(snap_text,txt));
-        snap_monitor();
-      }
+      ;
   snap=snap_text; *snap=0;  //освобождение буфера
 }
 
-void show_and_wait(const char *txt)
-{
-  snap_show_text(txt);
-#ifdef MY_DEBUG
-  Tiger_BIOSKEY(0);
-#else
-  snap_newcell(cell_f());   snap_monitor();
-#endif
-  // (it also cleared txt; callers passing a buffer now do that)
-}

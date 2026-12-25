@@ -328,7 +328,6 @@ static void bl_cut(cell *B, cell *E, int16_t cut)
 
       if (b1>0 || b2>0 || b3<c->h || b4<c->h)
       {
-        glsnap('o',c,"try clip");
         repair &= clip_cell(0,c,b1,b2,b3,b4,st_inc);
       }
     }

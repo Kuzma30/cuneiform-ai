@@ -129,11 +129,6 @@ void font_let()
 
  snap_newpass('i');
 
- if( snap_activity('i') ){
-    snap_newcell((cell_f())->next);
-    snap_show_text("FOR ITALIC DEBUG");
-    snap_monitor();
- }
 
  }
 
@@ -774,13 +769,6 @@ void font_str()
 
 						sprintf(sg, "%s  it = %3d st = %3d", tmps, ni1, ni2);
 
-						if( snap_activity('i') )
-						{
-							snap_newcell(c2);
-							sprintf(snap,"Word italic: %s",sg);
-							snap_show_text(snap);
-							snap_monitor();
-						}
 					}
 				}
 				if (ns1>ns2)
@@ -956,13 +944,6 @@ void font_str()
 							strcpy(sg," NO ");
 
 					sprintf(sg,"%s  ",sg);
-					if( snap_activity('i') )
-					{
-						snap_newcell(w_inc[i].c1);
-						sprintf(snap,"Word italic after neigbor: %s",sg);
-						snap_show_text(snap);
-						snap_monitor();
-					}
 				}
 
 				for (c2=w_inc[i].c1; c2!=w_inc[i].c; c2=c2->next)
@@ -1274,12 +1255,6 @@ if(0)
      strcpy(sg," GELVE");
    else
      sprintf(sg," SG S = %3d G = %3d",ser,gel);
-   if( snap_activity('i') ){
-      snap_newcell(c1);
-      sprintf(snap,"Word density: dens = %3d   ( n = %3d )  %s",sd,nd,sg);
-      snap_show_text(snap);
-      snap_monitor();
-   }
 }
  }
 

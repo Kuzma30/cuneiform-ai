@@ -112,32 +112,6 @@ void p_prot(int16_t x)
 #endif
 
 
-void li_snap(const char *t)
-{
- int n1, n2, n3, n4;
- CSTR_rast C;
- char ww[128];
-
- C=cell_f();
- //C=C->nextl;
- C=CSTR_GetNextRaster(C,f_letter);
- n1=Ns1;
- if (Nb1==-1)
-	 n1=-Ns1;
- n2=Ns2;
- if (Nb2==-1)
-	 n2=-Ns2;
- n3=Ns3;
- if (Nb3==-1)
-	 n3=-Ns3;
- n4=Ns4;
- if (Nb4==-1)
-	 n4=-Ns4;
- sprintf(ww, "%s cv=%d, min=%d (%d) \nPs=%d Bs: %d %d %d %d  Nb: %d %d %d %d ",
-              t, ncut_vers, minrow, bbs0, Ps,
-              bbs1, bbs2, bbs3, bbs4, n1, n2, n3, n4);
- glsnap ('d',C,ww);
-}
 
 
 // установить c->cpos
@@ -1682,12 +1656,6 @@ p_prot (11001);
      }
    }
 //   if (db_status) li_snap("cut:");
-   if (db_status)
-   {
-     char txt[128];
-     sprintf(txt,"cut=%d killed=%d/%d dead=%d",ncut_mult,killed_box,sum_n,dead_cells);
-     li_snap(txt);
-   }
 
    if (ncut_vers+v_prom == 0)
      break;
@@ -1800,10 +1768,8 @@ p_prot(11003);
  bbs0 = min_crow;
  if (fincells() && (finCSTR_n++ < 3))
  {
-   if (db_status) glsnap('d',cell_f()->next,"linpos repeat");
    goto all_again;
  }
- if (db_status) li_snap("linpos ret:");
 }
 
 ///////////////
@@ -2054,20 +2020,7 @@ static void mutual_influence()
  {
    suminfl = 0;
 
-   if (all_doubts & 32)   // b1 splitted -- use influence
-   { //   b1 splitted ---> retain penalties
-     /***************************
-     C=cell_f();
-     while ((C=C->nextl)->nextl)
-     {
-       if (!(C->flg & CSTR_f_let)) continue;
-       if (C->difflg & CSTR_db_b4) continue;  // influented
-       suminfl += influ_cap(C);
-     }
-     *****************************/
-   }
-   else  // b1 solid -- use b1 versus b2
-   {
+   if(!(all_doubts & 32)) {
      C=cell_f();
 	 C=CSTR_GetNextRaster(C,f_letter);
 //     while ((C=C->nextl)->nextl)
@@ -2123,12 +2076,6 @@ void basefin(CSTR_line ln)
  {
    bbs1=obs1; bbs2=obs2; bbs3=obs3; bbs4=obs4; Ps=oPs; bbsm=obsm;
    Ns1=oNb1;  Ns2=oNb2;  Ns3=oNb3;  Ns4=oNb4;
-  if (db_status)
-  { char ww[128];
-    sprintf(ww, "use LINPOS bases: Ps=%d Bs: %d %d %d %d",
-                 Ps, bbs1, bbs2, bbs3, bbs4, Ns1, Ns2, Ns3, Ns4);
-       glsnap ('d',cell_f()->next,ww);
-  }
  }
 
 // B1=cell_f();

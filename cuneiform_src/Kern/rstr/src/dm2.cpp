@@ -77,11 +77,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "compat_defs.h"
 
-static char txg1[]={"LOCOMP ERR"};
-static char txg2[]={"NO CELL got"};
-static char txg3[]={"        p=(%d,%d)"};
-static char txg4[]={"        GL OK"};
-static char txg5[]={"        BOX OK"};
 static char txg6[]={"n,a,m,e,l"};
 // bad letters are allowed to eat good letters:
 //    if the eaten letter is in list
@@ -161,7 +156,6 @@ extern char db_pass;
 void collect_pat(cell *BC, s_glue *GL, cell *EC);
 cell * finpat(cell *BC, s_glue *GL, int16_t var, uchar flag,uchar pen);
 
-extern uchar db_status;	//snap presence
 //extern uchar accent_tab[];
 
 static void glue_let_dust();
@@ -277,19 +271,12 @@ void make_all_glues()
   if (i > 70)
     if( !(BC->flg & (c_f_solid|c_f_space)) ) BC->flg = c_f_let;
   }
- if (snap_activity('b'))
-  {
-  snap_show_text("GL end");
-  snap_monitor();
-  }
  }
 
 void collect_pat(cell *BC, s_glue *GL, cell *EC)
  {
  //cell *WC;
  int16_t  n, fl;
- if (db_status)
-   snap_newcell(BC);
  fl = 0;
  EC=EC;
  GL_to_SBOX(GL);     // GL --> SBOX
@@ -308,7 +295,6 @@ void collect_pat(cell *BC, s_glue *GL, cell *EC)
     compose_cell (GL->maxnc, GL->maxlist, BC);
  //BC->cg_flag |= c_cg_noenv;
  n = GL->ncell = GL->maxnc;
- glsnap(db_pass,BC,"cell env corrected");
  }
 
 
@@ -361,18 +347,15 @@ static void glue_let_dust()
    BC->flg |= c_f_let;
    continue;
    }
-  if (db_status)
-    snap_newcell(BC);
   nsc=crepat(BC,&GL,3,0);              // close and far cells to list
   if (nsc < 2) continue;
-  glsnap('b',BC,"B-->D");
   memcpy(&bc,BC,sizeof(bc));
   bdiff=BC->bdiff;
   dflag = BC->difflg & 0xf0;
   LC=WS=WC=BC->prevl;
   mn=glue(GL.complist, glue_pass);
   inc = erection_compose_inc(GL.ncell, GL.celist);
-  if (mn == NULL) { glsnap('b',BC,"extrcomp err"); goto bcforw; }
+  if (mn == NULL) {  goto bcforw; }
   for (n=0; n < nsc; n++)
   {
     DC=GL.celist[n];
@@ -388,7 +371,7 @@ static void glue_let_dust()
     GL.nclist[ngc++]=CC=create_cell(mn,LC,(char)bdiff,dflag);
     inter_diff(CC);
     if (!CC->env)
-      { glsnap('b',WS,txg1);  goto  delrest; }  // NOT to recog garbage
+      {   goto  delrest; }  // NOT to recog garbage
     if (if_dust(CC) & 7)              //  posed OR sized as dust
     {
       if (CC->flg & (c_f_let|c_f_bad))  // brought as letter - redo list
@@ -415,7 +398,6 @@ static void glue_let_dust()
     goto not_contains;
   if (ngc == nsc)                      // same number of comps
   {
-    glsnap ('b',WC,"not glued");
     GL.arg   = GAtigr+GAallest;
     GL.flarg = GFcut;
     cposd.flag=8;
@@ -426,7 +408,6 @@ static void glue_let_dust()
     if ((i>=TRSG2) && (i > p1) && (GL.var & 15))
 #endif
     {
-      glsnap('b',WC,"box ok");
       if (GL.var & 15)
         collect_pat(WC,&GL,NULL);
       if (WC->nextl->cg_flag & c_cg_cutl) WC->cg_flag |= c_cg_cutr;
@@ -437,7 +418,7 @@ static void glue_let_dust()
   }
   // glued - check compound cell
   if (!(WC->flg & (c_f_let|c_f_bad)))  // glued pattern doesn't contain
-     {  not_contains:  glsnap('b',WS,txg2);  goto  delrest; }
+     {  not_contains:    goto  delrest; }
   set_erection(WC, inc);
   GL.arg   = GAtigr+GAallest;
   GL.flarg = GFcut;
@@ -459,7 +440,6 @@ static void glue_let_dust()
        )
     {
       glok:
-      glsnap('b',WC,"glued");
       cp=WC->vers[0].let;
       if ((cp==liga_uperc) || (cp==liga_lperc))
 	 percgot =1;
@@ -483,8 +463,6 @@ static void glue_let_dust()
   }
 
 rejct1:
-  if (db_status)
-    { sprintf(ww,txg3,i,p1); glsnap('b',WC,ww); }
 delrest:;
   for (n=0; n < ngc; n++)
     del_cell(GL.nclist[n]);
@@ -492,11 +470,6 @@ delrest:;
     rest_cell(GL.kitlist[n],WS);
 bcforw:
   BC=WS->nextl;
-  }
- if (snap_activity('b'))
-  {
-  snap_show_text("B+D end; L+B start");
-  snap_monitor();
   }
  }
 
@@ -575,7 +548,6 @@ passfb:
     gtofl = 0;
     if (glue_to_o(c2,c3,BC,EC))
     {
-      glsnap ('b',BC,"(+) --> bad");
       gtofl = 1;
       goto asif2bad;
     }
@@ -614,7 +586,7 @@ passfb:
 		)
       if (BC->cg_flag & c_cg_cutr)        // cut at right side
         if ((c3=='c') || (c3=='(') || (c3=='<') || (c3==')'))
-          { glsnap ('b',BC,"I+<-->k,b");
+          { 
             goto asif2bad;
           }
     if (memchr("lI1/J)!",c3,7) ||         // stick character ?
@@ -626,7 +598,7 @@ passfb:
 		)
       if (EC->cg_flag & c_cg_cutl)        // cut at left  side
         if ((c2=='c') || (c2=='(') || (c2=='<') || (c2==(uchar)'ƒ'))
-          { glsnap ('b',BC,"<+I-->d");
+          { 
             goto asif2bad;
           }
   }
@@ -637,7 +609,6 @@ passfb:
   if (!(BC->flg & c_f_bad) || (!(EC->flg & c_f_bad)))
 	  continue;
 
-  glsnap('b',BC,"B+B");
   p1 = BC->vers[0].prob;
   p2 = EC->vers[0].prob;
   pt= (p2 > p1)? p2:p1;
@@ -691,8 +662,6 @@ trgl2:
   p1 = B1->vers[0].prob;
   p2 = B2->vers[0].prob;
   c2 = B2->vers[0].let;
-  if (db_status)
-    snap_newcell(B1);
   ltoi=NULL;
   /**** 93.08.19 no more RQDOT
   if (B2->cg_flag & c_cg_rqdot)
@@ -715,7 +684,6 @@ trgl2:
 		is_russian_turkish_conflict(c2)	// 21.05.2002 E.P.
 	   )
     {
-       glsnap('b',BC,"unregistered pair");
        continue;
     }
     lton=ltoi-(char*)rp2;
@@ -752,11 +720,10 @@ trygl:
    {  ndist += BC->h/6; broken_ii=1; ltoi=NULL;}
   }      // end if lang RUSSIAN
   if (dist > ndist)
-  {  glsnap('b',B1,"too far");  continue; }
+  {    continue; }
   if (wdg > 2*B1->h)
-  { glsnap('b',B1,"too wide"); continue;  }
+  {  continue;  }
 
-  glsnap('b',B2,"try glue");
 				       // Glue only 2 components
   WS=BC->prevl;
   S[0]=B1->env;
@@ -770,7 +737,7 @@ trygl:
 				       // Try to glue and if success
 				       //     try to recognize
   mn=glue(S,2);        // allow distant glue at top and bottom
-  if (mn == NULL) { glsnap('b',BC,"extrcomp err"); continue; }
+  if (mn == NULL) {  continue; }
 
   if (mn->mnnext || broken_ii)   // glued
    {
@@ -842,7 +809,6 @@ trygl:
    inter_diff(BC);
    if (!BC->env)
     {
-    glsnap('b',WS,txg1);
     goto  restc;                       // NOT to recog dust
     }
    set_erection(BC, inc);
@@ -870,15 +836,11 @@ fingb:
 		)
 	   )
     {
-      if (db_status)
-	glsnap('b',BC,"oO0 expected");
       goto restc;
     }
   }
   if ((i<pt) || (i<trsuccess))               // 50 - bad symbol penalty
   {
-    if (db_status)
-      { sprintf(ww,txg3,i,pt); glsnap('b',BC,ww); }
     goto restc;
   }
   if (!ltoi)                           // not a  restricted result
@@ -914,17 +876,14 @@ fingb:
      )
      goto unrel_rs;
 unrel_rs:
-  glsnap('b',BC,"unreliable or unknown result");
 
 restc:                                 // restore pre-glue cells
   if (flgBOX)
   {
    memcpy(BC,&w,sizeof(w));
-   glsnap('b',BC,"err BOX, restored");
   }
   else
   {
-   glsnap('b',BC,"to restore cells");
    del_cell(BC);
      // AL 940311 change order of crete_cell's: k1 [k3] k2
      BC=rest_cell(k1,WS);
@@ -946,7 +905,6 @@ restc:                                 // restore pre-glue cells
    }
    BC = BP->nextl;
    EC = BC->nextl;
-   glsnap('b',BC,"cells restored");
   }
   if (gtofl)
     goto no_gtofl;  // (+)--> o failed; make registered
@@ -955,14 +913,13 @@ accel:                                 // accept new cells
   if (BC->nextl->cg_flag & c_cg_cutl) BC->cg_flag |= c_cg_cutr;
   if (BC->prevl->cg_flag & c_cg_cutr) BC->cg_flag |= c_cg_cutl;
   if (flgBOX)
-   { glsnap('b',BC,txg5);
+   { 
      collect_pat(BC,&GL,NULL);
    }
   else
   {
      if (GL.var == 8)
         finpat(BC, &GL, 8, 0, 32);
-     glsnap('b',BC,txg4);
   }
   continue;
   }
@@ -1004,15 +961,11 @@ static void glue_dust_dust()
   j-=MIN(EC->r_row,BC->r_row);
   if (i < 10) continue;
   if (j < 10) continue;
-  if (db_status)
-    snap_newcell(BC);
-  glsnap('b',BC,"2 dusts");
 				       // Check width of compound letter
   i=EC->r_col+EC->w;
   if (i < (j=BC->r_col+BC->w)) i=j;
   i-=BC->r_col;
   if (i > (BC->h <<1)) continue;
-  glsnap('b',BC,"glue dusts");
 				       // Glue only 2 components
   WS=BC;
   while (1)
@@ -1030,7 +983,7 @@ static void glue_dust_dust()
   inc = erection_compose_inc(2, C);
 				       // Try to glue and if success
   mn=glue(S,0);        //   try to recognize
-  if (mn == NULL) { glsnap('b',BC,"extrcomp err"); continue; }
+  if (mn == NULL) {  continue; }
   if (mn->mnnext)                      // not glued
    {
    flgBOX=1;
@@ -1052,7 +1005,6 @@ static void glue_dust_dust()
    inter_diff(BC);
    if ((!BC->env) || (BC->flg & c_f_dust))
     {
-    glsnap('b',WS,"NOT a letter cell");
     goto  restc;
     }
    set_erection( BC, inc );
@@ -1071,11 +1023,9 @@ restc:
    if (flgBOX)
     {
     memcpy(BC,&w,sizeof(w));
-    glsnap('b',BC,"err BOX, restored");
     }
    else
     {
-    glsnap('b',BC,"err; cell restored");
     del_cell(BC);
     BC=rest_cell(k2,WS);
     i=0;
@@ -1098,12 +1048,9 @@ restc:
    }
   if (flgBOX)
    {
-   glsnap('b',BC,txg5);
    if (GL.var & 15)
       collect_pat(BC,&GL,NULL);
    }
-  else
-   glsnap('b',BC,txg4);
   continue;
   }
  }
@@ -1129,13 +1076,7 @@ static int16_t contain(cell *new_, cell *old)
 void glsnap(char I, cell *C, const char *txt)
  {
 
- if (!db_status) return;
- snap_newcell(C);
- if (snap_activity(I))
-  {
-  snap_show_text(txt);
-  snap_monitor();
-  }
+ return;
  }
 
 
@@ -1150,11 +1091,6 @@ cell *BC,*EC,*C;
 int16_t ngl=0,row,col,w,h,ngreat;
 int16_t rrow,rcol;
 
-      if( db_status && snap_activity('b') )
-       {
-       snap_show_text("UFA : begin many dusts");
-       snap_monitor();
-       }
 
 BC=cell_f();
 
@@ -1242,11 +1178,6 @@ while (1)
   BC = EC;
   } /* end of loop */
 
-if( db_status && snap_activity('b') )
- {
- snap_show_text("UFA : end many dusts");
- snap_monitor();
- }
 
 return;
 } /* end glue_all_dusts */
@@ -1302,11 +1233,6 @@ int16_t ngl=0,row,col,w,h, inc=0;
 int16_t rrow,rcol;
 uchar res[30];
 
-      if( db_status && snap_activity('b') )
-       {
-       snap_show_text("Glue : russian III");
-       snap_monitor();
-       }
 
 BC=cell_f();
 
@@ -1398,12 +1324,6 @@ while (1)
   BC = EC;
  } /* end of loop */
 
-if( db_status && snap_activity('b') )
- {
- snap_show_text("Glue : russian III");
- snap_newcell(cell_l()->prevl);
- snap_monitor();
- }
 
 return;
 } /* end glue_III */

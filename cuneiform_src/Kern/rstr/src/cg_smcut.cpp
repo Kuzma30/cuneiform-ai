@@ -64,8 +64,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "dmconst.h"
 #include "linutil.h"
 
- extern uchar db_status;  // snap presence byte
- extern uchar db_trace_flag;  // 2 - more detailed estimate (ALT-F7)
 
 //юс∙шх ярЁрьхЄЁ√ ёъыхщъш
  static cell *LC;                  //cell ёыхтр юЄ ёъыхщъш
@@ -170,10 +168,6 @@ void dp_pass0(cell *CP, raster *rp, struct cut_elm *cutp,
   {
     if (!fl_b && iec != iemax)
     {
-#ifndef MY_DEBUG
-    if (det_trace)
-#endif
-      cg_show_rast(LC,r,"left to right",cut_list); //растр - на экран
 
       cc=l2r(&ib1,&ib2,&il);
       if (cc)  goto finish;
@@ -188,14 +182,6 @@ void dp_pass0(cell *CP, raster *rp, struct cut_elm *cutp,
         cc=l2r(&i1,&i2,&i);
         if (cc)         //дальше - хорошо, вернемся к подозрительному участку
         {
-  if (debug_on)
-#ifndef MY_DEBUG
-    if (det_trace)
-#endif
-    {
-      sprintf(snap_text,"right side reached, return %d-%d",0,il);
-      cg_show_rast(LC,r,snap_text,cut_list); //растр - на экран
-    }
           ib1=i1;  ib2=i2;  i1=i2=il;  il=i;
           cc=r2l(&i,&i2,&i1,0);
           goto finish;
@@ -206,14 +192,6 @@ void dp_pass0(cell *CP, raster *rp, struct cut_elm *cutp,
     {
     //слева не вышло, пробуем справа налево
 
-  if (debug_on)
-#ifndef MY_DEBUG
-    if (det_trace)
-#endif
-    {
-      sprintf(snap_text,"left: reliable=%d advance=%d; try right",ib2,il);
-      cg_show_rast(LC,r,snap_text,cut_list); //растр - на экран
-    }
 
       cc=r2l(&ir,&ie2,&ie1,2);
       if (cc)  goto finish;
@@ -228,14 +206,6 @@ void dp_pass0(cell *CP, raster *rp, struct cut_elm *cutp,
         cc=r2l(&i,&i2,&i1,2);
         if (cc)         //дальше - хорошо, вернемся к подозрительному участку
         {
-  if (debug_on)
-#ifndef MY_DEBUG
-    if (det_trace)
-#endif
-    {
-      sprintf(snap_text,"left side reached, return %d-%d",ir,iemax);
-      cg_show_rast(LC,r,snap_text,cut_list); //растр - на экран
-    }
           ie1=i1;  ie2=i2;  i1=i2=ir;  ir=i;
           cc=l2r(&i1,&i2,&i);
           goto finish;
@@ -320,14 +290,6 @@ void dp_pass0(cell *CP, raster *rp, struct cut_elm *cutp,
   while (!connect_);
 
 
-  if (debug_on)
-#ifndef MY_DEBUG
-    if (det_trace)
-#endif
-    {
-      sprintf(snap_text,"right: reliable=%d advance=%d; ",ie2,ir);
-      cg_show_rast(LC,r,snap_text,cut_list); //растр - на экран
-    }
 
   //не сошлись, запускаем ДП между ними
 
@@ -350,18 +312,10 @@ DP:
       if (ib1 != 0 || ie1 != ncut-1)  spec_pairs();   //неполное ДП
       return;
     }
-#ifndef MY_DEBUG
-    if (det_trace)
-#endif
-    {
-      sprintf(snap_text,"try DP %d-%d pass=%d",il,ir,pass);
-      cg_show_rast(LC,r,snap_text,cut_list); //растр - на экран
-    }
     for ( i=il+1; i<=ir; i++ )
     {
       if ( !ben_cut(cut_list+i) )  //разрешен на данном проходе
       {
-        snap_newpoint(i);
         for (j=i-1; j>=il; j--)
           if ( !ben_cut(cut_list+j) )
             if (addij(LC,r,cut_list,vers_list,ncut,j,i,0) & 8)  break                                                               ;
@@ -389,18 +343,10 @@ DP:
       if (cut==cute)  return;  //новых точек не будет
     }
 */
-#ifndef MY_DEBUG
-    if (det_trace)
-#endif
-    {
-      sprintf(snap_text,"try DP %d-%d pass=%d",il,ir,pass);
-      cg_show_rast(LC,r,snap_text,cut_list); //растр - на экран
-    }
     for ( i=il+1; i<=ir; i++ )
     {
       if ( !ben_cut(cut_list+i) )  //разрешен на данном проходе
       {
-        snap_newpoint(i);
         for (j=i-1; j>=il; j--)
           if ( !ben_cut(cut_list+j) )
             if (addij(LC,r,cut_list,vers_list,ncut,j,i,0) & 8)  break                                                               ;
@@ -526,14 +472,6 @@ accept:
             if (vers0->prob < prob_left_to_bad[(uchar*)ilet-letters_left_to_bad])
               *ib1=ib0;            //может быть частью буквы
 
-      if (debug_on)
-#ifndef MY_DEBUG
-        if (det_trace)
-#endif
-        {
-          sprintf(snap_text,"keep: (%d,%d) %c",ib0,*il,let);
-          show_and_wait(snap_text); snap_text[0]=0;
-        }
       if (*ib2>=ie2)
         if (*ib2==ie2 || on_path(*ib2,iemax,cut_list))
 		  return 1;
@@ -758,14 +696,6 @@ accept:
                 *ie1=ie0;          //может быть частью буквы
       }
 
-      if (debug_on)
-#ifndef MY_DEBUG
-        if (det_trace)
-#endif
-        {
-          sprintf(snap_text,"keep: (%d,%d) %c",*ir,ie0,let);
-          show_and_wait(snap_text); snap_text[0]=0;
-        }
       if (ib2>=*ie2)
         if (ib2==*ie2 || on_path(*ie2,ib2,cut_list))  return 1;
     }
@@ -925,14 +855,6 @@ static char one_cut(int16_t i1, int16_t ib, int16_t ie, int16_t i2)
   SVERS *vers;
   int16_t set;
 
-  if (debug_on)
-#ifndef MY_DEBUG
-    if (det_trace)
-#endif
-    {
-      sprintf(snap_text,"one cut: %d-%d",ib,ie);
-      cg_show_rast(LC,r,snap_text,cut_list); //растр - на экран
-    }
 
   if (cut_list[i2].x-cut_list[i1].x<=sym_width)  return 0;
   xb=x0-(sym_width>>2); xe=x0+(sym_width>>2);
@@ -1000,14 +922,6 @@ static char ladjust_cut(int16_t ib, int16_t *ib0, int16_t *il, int16_t ie, int16
 
   if (i==ib || i==ie || cut->dh==0)  return 0;
 
-  if (debug_on)
-#ifndef MY_DEBUG
-    if (det_trace)
-#endif
-    {
-      sprintf(snap_text,"adjust cut: %d-%d-%d",ib,i,*il);
-      cg_show_rast(LC,r,snap_text,cut_list); //растр - на экран
-    }
 
   good=(let_or_bad(vers=&cut_list[i].versm)) ? vers->vers[0].prob : 0;
 
@@ -1070,14 +984,6 @@ static char radjust_cut(int16_t ib, int16_t *ir, int16_t *ie0, int16_t ie, int16
 
   if (i==ib || i==ie || cut->dh==0)  return 0;
 
-  if (debug_on)
-#ifndef MY_DEBUG
-    if (det_trace)
-#endif
-    {
-      sprintf(snap_text,"adjust cut: %d-%d-%d",*ir,i,ie);
-      cg_show_rast(LC,r,snap_text,cut_list); //растр - на экран
-    }
 
   good=0;
   if (cur_vers=find_vers(i,ie,vers_list))

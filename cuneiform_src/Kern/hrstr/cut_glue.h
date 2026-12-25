@@ -106,8 +106,6 @@ typedef struct raster_struct raster;
 
 //-------------------  variables  -------------------------------------
 
- extern uchar db_status;  // snap presence byte
- extern uchar db_trace_flag;  // 2 - more detailed estimate (ALT-F7)
 
 //cg_main.c
  extern uchar sticks_left_to_bad[];
@@ -184,8 +182,6 @@ typedef struct raster_struct raster;
 #define may_glue(x) \
   (!( (x)->cg_flag & c_cg_noglue || (x)->flg & (c_f_solid | c_f_confirmed \
      | c_f_detouch) ))
-#define debug_on ( db_status && snap_activity('a') )
-#define det_trace (db_trace_flag & 8)
 
 //------------------  functions  --------------------------------------
 
@@ -216,9 +212,7 @@ void adjust_3x5(Bool prerecog);
 void cg_show_rast(cell *C, raster *r, const char *msg,
                struct cut_elm *cut_list);
 void cg_show_list(cell **cells, int16_t N, uchar *msg);
-char *show_dp( puchar s, struct cut_elm *cut_list, int16_t i0);
 void det_snap(cell *C, const char *txt);
-void show_and_wait(const char *txt);
 
 //cg_hcut.c
 void  base_lines_cut();

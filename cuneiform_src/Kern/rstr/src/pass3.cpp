@@ -115,7 +115,6 @@ extern uchar line_scale,line_alphabet, line_minus,line_pointsusp;
 extern Bool line_handfragment;  /* defined Bool in rcm.cpp */
 extern Bool line_readyBL,line_BL;
 extern uchar line_tabcell;
-extern uchar db_trace_flag;
 extern int16_t nIncline;
 // PASSe.C functions
 extern void   set_spell_solid(void);
@@ -233,12 +232,6 @@ strcpy((char*)attrlin.VersionName,"EmptyLine");
 //attrlin.Flags|=CSTR_STR_EMPTY;
 CSTR_SetLineAttr(lino, &attrlin);
 CSTR_SetLineAttr(lin,  &attrlin);
-if( db_status && snap_activity('g') )
-        {
-    CSTR_line  l[]={lino};
-    snap_show_text("end recog - empty line");
-    snap_monitor_ori(&l[0],1);
-        }
 return;
 }
 
@@ -268,27 +261,6 @@ void proc_Ukr( void ); // see module UKR.C
 
 void cuts_glues(void);
 
-void cstr2txt(char *buf,CSTR_line ln,CSTR_line lout)
-{
-char        s[2]={'\0','\0'};
-CSTR_rast       c=CSTR_GetFirstRaster(p2_active?(lout?lout:ln):ln);
-RecVersions     v;
-if( !lout )
-    return;
-sprintf(buf,"line number start %d ", line_number);
-for(c=CSTR_GetNext(c);c;c=CSTR_GetNext(c))
-    {
-    CSTR_GetCollection(c,&v);
-    if( v.lnAltCnt )
-        s[0]=v.Alt[0].Code;
-    else
-        s[0]=(unsigned char)176;
-    strcat(buf, s );
-    if( strlen(buf)>=252 )
-        break;
-    }
-return;
-}
 
 void cell2txt(char *buf)
 {
@@ -385,7 +357,6 @@ void pass3(CSTR_line ln,CSTR_line lout)
     CSTR_attr   lattr;
 
     pass_start();
-    snap_is_active();
     font_ready=FALSE;
 
     if(p2_active)
@@ -396,31 +367,15 @@ void pass3(CSTR_line ln,CSTR_line lout)
         pass2=0; // safe init
         }
 
-    if( snap_is_active() || snap_is_marked(ln) )
-        {
-        char        buf[256];
-        cstr2txt(buf,ln,lout);
-
-        snap_show_text(buf);
-        snap_active=TRUE;
-        if( snap_is_marked(ln) )
-            {
-            snap_show_text("Marked line");
-            snap_monitor();
-            }
-        }
 
         set_tab_incl();
-        db_trace_flag &= 0xf8;   // reset detailed snap
         kit_init();
         Step         = 0;
         no_crit      = 0;
         setup_string();
         if(p2_active)
             {
-            snap_newline();
             bs_got=0;
-            db_trace_flag &= 0xf8;  // reset detailed snap
             if( language==PUMA_LANG_RUSSIAN && multy_language )
                 {
                 lneout = CSTR_GetLineHandle(line_number, CSTR_LINVERS_ENGOUT);
@@ -470,17 +425,9 @@ for (Step=0; Step<pass2+1; Step++ )
             trees_load_fict();
             }
         bs_got=0;
-        db_trace_flag &= 0xf8;   // reset detailed snap
 
         setup_dump ();
 
-        if(pass2)
-            {
-            if( !Step )
-                snap_newline();
-            }
-        else
-            snap_newline();
 
 // коррекция наклона строки
         skew_corr(!Step?ln:lne,0);
@@ -508,11 +455,6 @@ for (Step=0; Step<pass2+1; Step++ )
                 letters_ini(lin_str,1 );
             }
             bring_dust(0);
-            if (snap_activity('d'))
-                {
-                snap_show_text("Bring dust begin (ready BL)");
-                snap_monitor();
-                }
             prop(0);
             all_caps = 0;
             bado = pass3_num_killed_line();
@@ -555,11 +497,6 @@ no_ready_BL:;
 // удалить "черные квадраты"
         lsq = del_squares();
 
-        if (lsq && snap_activity('d'))
-            {
-            snap_show_text("Squares deleted");
-            snap_monitor();
-            }
 
         if ((cell_f()->nextl)->next==NULL)
             {
@@ -579,21 +516,11 @@ no_ready_BL:;
 
         if( !Step || Step && !no_crit )
             {
-            if (snap_activity('d'))
-                {
-                snap_show_text("Basedraft begin");
-                snap_monitor();
-                }
 // поиск БЛ, добавление мелочи
             basedraft(!Step?ln:lne);
             }
         else
             {
-            if (snap_activity('d'))
-                {
-                snap_show_text("Bring dust begin (short line)");
-                snap_monitor();
-                }
             bring_dust(0);
             }
         if( spec_camera && test_bl_comps(!Step?ln:lne) )
@@ -607,21 +534,11 @@ no_ready_BL:;
         save_rest_incline(Step);
         if( !Step || Step && !no_crit )
             {
-            if (snap_activity('d'))
-                {
-                snap_show_text("Linpos begin");
-                snap_monitor();
-                }
 // уточнение БЛ, анализ многобазовости, отсечение альтернатив по БЛ
             linpos(!Step?ln:lne);
             }
         else
             {
-            if (snap_activity('d'))
-                {
-                snap_show_text("cells levcut begin (short line)");
-                snap_monitor();
-                }
             all_cell_levcut(1);    // apply penalties
             }
 
@@ -641,11 +558,6 @@ ready_BL:;
 
         if ((cell_f()->nextl)->next == NULL)
             {
-            if (snap_activity('d'))
-                {
-                snap_show_text("Skiped as dust");
-                snap_monitor();
-                }
 
             if( Step )
                 {
@@ -696,20 +608,10 @@ ready_BL:;
 
         snap_newpass('d');
 
-        if (snap_activity('d'))
-            {
-            snap_show_text("Diffs beg");
-            snap_monitor();
-            }
 
 // проверка - уточнение распознавания сходных букв. Это цикл дискриминаторов.
         criteries();
 
-        if (snap_activity('d'))
-            {
-            snap_show_text("Diffs end");
-            snap_monitor();
-            }
 
 // распознать звезду,процент. Распознаём отдельно, так как единообразно не удаётся
         if ( !( language == PUMA_LANG_DIG || NO_Punct ) )
@@ -737,14 +639,6 @@ got_line:
         else if(p2_active && Step == 0)
             {
             int32_t ret;
-            Bool32 wasSnap=FALSE;
-            if (snap_activity('m'))
-                {
-                char ttt[256]="Before p2_proc() ";
-                p2_FillTxt (lout, ttt+strlen(ttt),TRUE);
-                snap_show_text(ttt);
-                wasSnap=TRUE;
-                }
 #ifdef _USE_PASS2_
             // make all postrecognition
 			// распознавание на втором проходе
@@ -770,27 +664,11 @@ got_line:
                 line_tabcell= lattr.tab_number;
                 if( (i=p2_proc(ln,lout,&p2globals)) < 0 )
                     {
-                    if (snap_activity('m'))
-                        {
-                        char ttt[256]="";
-                        sprintf(ttt,"Error %d in p2_proc()",i);
-                        snap_show_text(ttt);
-                        snap_monitor();
-                        return;
-                        }
                     }
                 language=slang;
                 p2_SetP2Globals(&p2globals); // 17.02.00
                 }
 
-            if (wasSnap || snap_activity('m'))
-                {
-                char ttt[256]="After p2_proc() ";
-                p2_FillTxt (lout, ttt+strlen(ttt),TRUE);
-                p2_SetShowWords(TRUE);
-                snap_show_text(ttt);
-                p2_SetShowWords(FALSE);
-                }
 #endif
             // Oleg : 17-02-2000 : extract line attribute
             CSTR_GetLineAttr(lout,&lattr);
@@ -831,10 +709,6 @@ got_line:
             p2_checkLeoCase();
             }
 
-            if (wasSnap || snap_activity('m'))
-                {
-                snap_monitor();
-                }
 
                 if(language == PUMA_LANG_RUSSIAN && !langUkr && !langSer && !langBul)
                         proc_bI(1);//glue all 'л'
@@ -958,11 +832,6 @@ got_line:
 
         snap_newpass('d');
 
-        if (snap_activity('d'))
-            {
-            snap_show_text("Basefin begin");
-            snap_monitor();
-            }
 
         if (!delgarb())
             {
@@ -1083,19 +952,6 @@ got_line:
                 final_descriminate(cell_f()->next,cell_l());
             if( pass2 )
                 {
-                if( db_status && snap_activity('g') )
-                    {
-                    if( !Step )
-                        {
-                        snap_show_text("RUS LINE");
-                        snap_monitor();
-                        }
-                    else
-                        {
-                        snap_show_text("ENG LINE");
-                        snap_monitor();
-                        }
-                    }
 
                 recover_dusts();
                 clear_punct_twin_flags();
@@ -1144,27 +1000,14 @@ if( pass2 )
         {
         Bool32 res;
         CSTR_line  l[]={lout,lneout};
-        if( db_status && snap_activity('g') )
-            {
-            snap_show_text("RUS & ENG LINES before english adding");
-            snap_monitor_ori(l,2);
-            }
 
         language = PUMA_LANG_RUSSIAN;
         trees_load_fict();
 
-        RSADD_SetRSTR( db_status,spec_camera,
-                        (Handle)snap_monitor_ori,
-                        (Handle)snap_activity,
-                        (Handle)snap_show_text);
+        RSADD_SetRSTR(spec_camera);
         res=RSADD_take(lout,lneout);
 
         p2_Cstr2Cell( lout,NULL,NULL,TRUE,CSTR_f_dust);
-        if( res && db_status && snap_activity('g') )
-            {
-            snap_show_text("RUS-ENG LINE after english adding");
-            snap_monitor();
-            }
         CSTR_ClearLine(lout,(int16_t)(-16000+1),(int16_t)(0x7fff-1));
         }
     else
@@ -1307,17 +1150,10 @@ if( p2_active )
     p2_add_probs(lout);
     }
 
-if( db_status && snap_activity('g') || snap_is_marked(ln) )
-    {
-    CSTR_line  l[]={lout,ln};
-    snap_show_text("end recog");
-    snap_monitor_ori(&l[0],2-1*0);
-    }
 if( snap_active )
     {
     char buf[256];
     cell2txt(buf);
-    snap_show_text(buf);
     }
 cont:;
 
@@ -1677,16 +1513,6 @@ void letters_ini(CSTR_line lin, Bool enable_scaling)
             page_lines[num_of_lines].type=HOR_LN;
             page_lines[num_of_lines].width=(uchar)cmp->h;
             num_of_lines++;
-            if (snap_activity('d'))
-                        {
-                char    buf[80];
-                sprintf(buf,"Add line (%d,%d)-(%d,%d).w=%d",
-                    cmp->upper+cmp->h/2,    cmp->left,
-                    cmp->upper+cmp->h/2,    cmp->left+cmp->w,
-                    cmp->h);
-                        snap_show_text(buf);
-                        snap_monitor();
-                        }
             curr=CSTR_DelRaster(curr);
             curr=CSTR_GetPrevRaster(curr,255);
             continue;
@@ -2791,33 +2617,17 @@ Bool pass3BL(CSTR_line ln)
 	int16_t   minr,maxr;
 
     pass_start();
-    snap_is_active();
     font_ready=FALSE;
     line_BL=TRUE;
 
-    if( snap_is_active() || snap_is_marked(ln) )
-        {
-        char        buf[256];
-
-        cstr2txt(buf,ln,(CSTR_line)NULL);
-        snap_show_text(buf);
-        snap_active=TRUE;
-        if( snap_is_marked(ln) )
-            {
-            snap_show_text("Marked line");
-            snap_monitor();
-            }
-        }
 
         set_tab_incl();
-        db_trace_flag &= 0xf8;   // reset detailed snap
                                                      // need keep language for interrupt
                                                      // ( used for restore in kernel_reload_vocs )
         kit_init();
         setup_string();
         bs_got=0;
         setup_dump ();
-        snap_newline();
         skew_corr(ln,0);
         snap_newpass('d');
         letters_ini(ln,0);
@@ -2838,22 +2648,12 @@ Bool pass3BL(CSTR_line ln)
                 return FALSE;
 
         lsq = del_squares();
-        if (lsq && snap_activity('d'))
-                {
-                snap_show_text("Squares deleted");
-                snap_monitor();
-                }
 
         if ((cell_f()->nextl)->next==NULL)
                 return FALSE;
 
         prop(0);
 
-        if (snap_activity('d'))
-            {
-            snap_show_text("Basedraft begin");
-            snap_monitor();
-            }
 
 		// Nick 17.02.2001
 		// установим атрибуты - для skew_corr in basedraft
@@ -2866,17 +2666,7 @@ Bool pass3BL(CSTR_line ln)
 		}
         basedraft(ln);
         cell_by_base();
-        if (snap_activity('d'))
-            {
-            snap_show_text("Linpos begin");
-            snap_monitor();
-            }
         linpos(ln);
-        if (snap_activity('d'))
-            {
-            snap_show_text("Linpos end");
-            snap_monitor();
-            }
 
     for(badn=0,c=cell_f();c!=cell_l();c=c->next)
         {
@@ -2899,12 +2689,6 @@ Bool pass3BL(CSTR_line ln)
     ret = (imlbd<2&&loc_bdiff[5]*6<mlbd);
     if( bado*3<badn || bado<3 && bado*3<=badn)
         ret = FALSE;
-    if (snap_activity('d'))
-        {
-        sprintf((char*)(str),"string agregat is %s",ret?"combined":"not combined");
-        snap_show_text((const char*)(str));
-        snap_monitor();
-        }
     CSTR_ClearLine(ln,-16000,32000);
     Cells2CSTR((CSTR_line)NULL,ln,NULL,1);
     line_BL=FALSE;
@@ -2923,7 +2707,6 @@ Bool match_word_prepare(CSTR_line ln, uchar *alphabet, MatchWordPar *param)
 
     line_scale=0;
     pass_start();
-    snap_is_active();
     font_ready=FALSE;
     language=param->language;
     p2_active=param->p2_active;
@@ -2938,7 +2721,6 @@ Bool match_word_prepare(CSTR_line ln, uchar *alphabet, MatchWordPar *param)
         }
 
         set_tab_incl();
-        db_trace_flag &= 0xf8;   // reset detailed snap
                                                      // need keep language for interrupt
                                                      // ( used for restore in kernel_reload_vocs )
             kit_init();
@@ -2949,7 +2731,6 @@ Bool match_word_prepare(CSTR_line ln, uchar *alphabet, MatchWordPar *param)
                 Lang=language;
 
         bs_got=0;
-        db_trace_flag &= 0xf8;   // reset detailed snap
 
         setup_dump ();
 
@@ -2968,11 +2749,6 @@ Bool match_word_prepare(CSTR_line ln, uchar *alphabet, MatchWordPar *param)
 
         lsq = del_squares();
 
-        if (lsq && snap_activity('n'))
-                {
-                snap_show_text("Squares deleted");
-                snap_monitor();
-                }
 
         if ((cell_f()->nextl)->next==NULL)
                 return FALSE;
@@ -2989,11 +2765,6 @@ Bool match_word_prepare(CSTR_line ln, uchar *alphabet, MatchWordPar *param)
         no_linpen=1; // NO CUT
         }
     cell_by_base();
-    if (snap_activity('d'))
-        {
-        snap_show_text("Linpos begin");
-        snap_monitor();
-        }
     linpos(ln);
 
     if( !no_crit )
@@ -3001,11 +2772,6 @@ Bool match_word_prepare(CSTR_line ln, uchar *alphabet, MatchWordPar *param)
 
     if ((cell_f()->nextl)->next == NULL)
         {
-        if (snap_activity('n'))
-                {
-                snap_show_text("Skiped as dust");
-                snap_monitor();
-                }
                         return FALSE;
         }
 
@@ -3023,19 +2789,9 @@ Bool match_word_prepare(CSTR_line ln, uchar *alphabet, MatchWordPar *param)
 
     snap_newpass('n');
 
-    if (snap_activity('n'))
-            {
-            snap_show_text("Diffs beg");
-            snap_monitor();
-            }
 
     criteries();
 
-    if (snap_activity('n'))
-            {
-            snap_show_text("Diffs end");
-            snap_monitor();
-            }
     if( alphabet['©'] &&
 		!is_russian_turkish_conflict(language)	// 21.05.2002 E.P.
 	  )
@@ -3072,7 +2828,6 @@ Bool pass1_test_alphabet(str_info *str,CSTR_line ln)
 {
 CSTR_attr   la;
 CSTR_GetLineAttr(ln,&la);
-snap_is_active();
 line_number = (int16_t)la.number;
 kit_init();
 setup_string();
@@ -3088,7 +2843,6 @@ Bool pass2_test_alphabet(str_info *str,CSTR_line ln)
 {
 CSTR_attr   la;
 CSTR_GetLineAttr(ln,&la);
-snap_is_active();
 line_number = (int16_t)la.number;
 kit_init();
 setup_string();

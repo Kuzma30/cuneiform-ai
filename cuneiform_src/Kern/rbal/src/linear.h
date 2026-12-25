@@ -97,7 +97,6 @@ typedef struct hi_ac_t { int16_t all, b1, a1, b2, a2, bc; } hi_ac;
 #define PROP_MAX 20	// VERY TALL PATTERN criterium
 
 
-extern uchar db_status;  // snap presence byte
 extern int16_t  line_number;
 extern uchar fax1x2;
 
@@ -223,7 +222,6 @@ void basefin(CSTR_line ln);
 int16_t def_locbas(CSTR_rast );
 void glsnap(char I, CSTR_rast , const char *txt);
 
-void li_snap(const char *t);
 void gen_reset(void);
 
 void sort_vers(CSTR_rast c);
@@ -241,17 +239,8 @@ uint16_t el_pidx_crit(uint16_t t_let,int16_t pidx);
  * Declaring them without 'extern' in a header creates tentative definitions
  * in every TU that includes this header, causing 'multiple definition' errors
  * with modern linkers (-fno-common, default since GCC 10). Always use extern. */
-extern Bool (*snap_monitor_rbal)(void);
 //IGOR
-extern Bool (*snap_monitor_ori_rbal)(CSTR_line *snap_line, int32_t num_lines);
-extern Bool (*snap_is_marked_rbal)(CSTR_line ln);//IGOR
-extern Bool (*snap_baselines_rbal)(uchar a);//IGOR
-extern void (*snap_draw_line_rbal)(Handle wnd, Point16 *start, Point16 *end, int32_t skew,
-										  uint32_t rgb, int16_t pen, uint32_t key);//IGOR
-extern void (*snap_del_line_rbal)(Handle wnd, uint32_t key);
 //IGOR
-extern Bool (*snap_show_text_rbal)(uchar *txt);
-extern Bool (*snap_activity_rbal)(uchar a);
 //Bool snap_newcell (CSTR_rast c);
 
 // from struct.h

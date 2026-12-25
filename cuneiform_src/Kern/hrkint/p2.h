@@ -91,8 +91,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 	P2_FUNC(void) P2_SetRSTR( Handle RecogCutGlu,
                              Handle setAlpha,Handle GetPage,Handle Decode,
-                             Handle NoStopSnapLEO, Handle monitor_ori,
-                              Handle activity,     Handle show_text,
+                             Handle NoStopSnapLEO,
                               Handle spell,
 							  Handle setupPage, Handle setupField,
 							  Handle specRecog);

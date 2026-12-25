@@ -88,7 +88,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "minmax.h"
 /////////////////
 void   clear_cells(void);
-void p2_TextWord(CSTR_rast  c,CSTR_rast stop, char *intxt,Bool ansi);
 extern int16_t  line_number;
 
 static int FindBounds(int *val,int size);
@@ -146,7 +145,6 @@ static int BoundLIGHT=0;
 static int BoundBOLD =0;
 
 #define MAXSNAP 2048
-static char snapText[MAXSNAP];
 
 #define MAXGISTHICK 50
 static int GistThickness[MAXGISTHICK];
@@ -539,15 +537,6 @@ static int p2_SetBoldWord(CSTR_rast first,CSTR_rast last,
  if(veryThin && tmpThick.thick > 0)
          tmpThick.thick+=ADD_THIN;
 
- if(snap_activity('j'))
- {
-   int j;
-   strcpy(snapText,"BoldGist.:");
-   for(j=0;j<MAXTHICK;j++)
-           if( thickBuffer[j]>0 && strlen(snapText)<MAXSNAP-32 )
-                   sprintf(snapText+strlen(snapText),"(%d,%d)",j,thickBuffer[j]);
-   snap_show_text(snapText);
- }
 
  if(nWord < BOLDMAXWORD )
   WordThick[nWord]=tmpThick;
@@ -614,13 +603,6 @@ static int SetAllBoldness(int nWord,WORDThick *wthick,int bold)
                 if(wthick[i].bold==bold)
                         continue;
                 SetBoldness(bold,wthick[i].first,wthick[i].last);
-        if(snap_activity('j') )
-                {
-          p2_TextWord(wthick[i].first,wthick[i].last,snapText,TRUE);
-                  if(bold==P2_BOLD) strcat(snapText," - BOLD");
-                  else if(bold==P2_LIGHT) strcat(snapText," - LIGHT");
-                  snap_show_text(snapText);
-                }
                 wthick[i].bold=bold;
         }
         return 1;
@@ -702,14 +684,6 @@ static int SetTestBold(int nWord,WORDThick *wthick,int maxWord,WORDThick *prevLi
 
    SetBoldness(bold,wthick[maxWord].first,wthick[maxWord].last);
    i=maxWord;
-   if( snap_activity('j') && wthick[maxWord].bold!=bold )
-         {
-          p2_TextWord(wthick[i].first,wthick[i].last,snapText,TRUE);
-          if(bold==P2_BOLD) strcat(snapText," - BOLD");
-          else if(bold==P2_LIGHT) strcat(snapText," - LIGHT");
-          else  strcat(snapText," - unknown");
-          snap_show_text(snapText);
-         }
     wthick[maxWord].bold=bold;
 
     prevThick = wthick[maxWord].thick;
@@ -721,14 +695,6 @@ static int SetTestBold(int nWord,WORDThick *wthick,int maxWord,WORDThick *prevLi
       bold=CompareBoldSosed(wthick+i,prevThick,prevBold,sosedThick);
 
       SetBoldness(bold,wthick[i].first,wthick[i].last);
-      if( snap_activity('j') && wthick[i].bold!=bold )
-                {
-          p2_TextWord(wthick[i].first,wthick[i].last,snapText,TRUE);
-                  if(bold==P2_BOLD) strcat(snapText," - BOLD");
-                  else if(bold==P2_LIGHT) strcat(snapText," - LIGHT");
-                  else  strcat(snapText," - unknown");
-                  snap_show_text(snapText);
-                }
           wthick[i].bold=bold;
 
           if( bold==prevBold)
@@ -752,14 +718,6 @@ static int SetTestBold(int nWord,WORDThick *wthick,int maxWord,WORDThick *prevLi
       bold=CompareBoldSosed(wthick+i,prevThick,prevBold,sosedThick);
 
           SetBoldness(bold,wthick[i].first,wthick[i].last);
-      if( snap_activity('j') && wthick[i].bold!=bold )
-                {
-          p2_TextWord(wthick[i].first,wthick[i].last,snapText,TRUE);
-                  if(bold==P2_BOLD) strcat(snapText," - BOLD");
-                  else if(bold==P2_LIGHT) strcat(snapText," - LIGHT");
-                  else  strcat(snapText," - unknown");
-                  snap_show_text(snapText);
-                }
           wthick[i].bold=bold;
 
           if( bold==prevBold)
@@ -839,14 +797,6 @@ static int SetTestBold(int nWord,WORDThick *wthick,int maxWord,WORDThick *prevLi
              if(bold!=wthick[i].bold)
              {
                SetBoldness(bold,wthick[i].first,wthick[i].last);
-               if( snap_activity('j') && wthick[i].bold!=bold )
-                 {
-                  p2_TextWord(wthick[i].first,wthick[i].last,snapText,TRUE);
-                  if(bold==P2_BOLD) strcat(snapText," - BOLD");
-                  else if(bold==P2_LIGHT) strcat(snapText," - LIGHT");
-                  else  strcat(snapText," - unknown");
-                  snap_show_text(snapText);
-                 }
                  wthick[i].bold=bold;
               }
         }
@@ -930,22 +880,6 @@ static int CorrectBoldness(int nWord,WORDThick *wthick,WORDThick *line,WORDThick
 			 int   nThick = thickCol[nTabl][nCol-1].nThick;
 			 int   nRowThick = thickRow[nTabl][nRow-1].nThick;
 
-			 if(snap_activity('j'))
-			 {
-			  char tmp[256];
-              sprintf(tmp,"Column thick %d,min=%d,max=%d,bold %d",
-				  (int)thickCol[nTabl][nCol-1].nThick,
-				  (int)thickCol[nTabl][nCol-1].minThick,
-				  (int)thickCol[nTabl][nCol-1].maxThick,
-				  (int)colBold);
-              snap_show_text(tmp);
-			  sprintf(tmp,"Row thick %d,min=%d,max=%d,bold %d",
-				  (int)thickRow[nTabl][nRow-1].nThick,
-				  (int)thickRow[nTabl][nRow-1].minThick,
-				  (int)thickRow[nTabl][nRow-1].maxThick,
-				  (int)rowBold);
-              snap_show_text(tmp);
-			 }
 
 			 // определено по всей строке ?
 			 if( nRowThick == 0 && rowBold )
@@ -986,12 +920,6 @@ static int CorrectBoldness(int nWord,WORDThick *wthick,WORDThick *line,WORDThick
 				 thickCol[nTabl][nRow-1].thick, rowBold,
 				 line->thick, minVal, maxVal);
 
-			 if(snap_activity('j'))
-			 {
-			  char tmp[256];
-			  sprintf(tmp,"colBold=%d, rowBold=%d",colBold,rowBold);
-              snap_show_text(tmp);
-			 }
 
 			 // совпадает ?
 			 if( colBold && colBold == rowBold )
@@ -1400,15 +1328,6 @@ int p2_SetBoldLine(CSTR_line line)
  if(veryThin)
          LineThick.thick+=ADD_THIN;
 
- if(snap_activity('j'))
- {
-   int j;
-   strcpy(snapText,"BoldLineGist.:");
-   for(j=0;j<MAXTHICK;j++)
-           if( thickBuffer[j]>0 && strlen(snapText)<MAXSNAP-32 )
-                   sprintf(snapText+strlen(snapText),"(%d,%d)",j,thickBuffer[j]);
-   snap_show_text(snapText);
- }
 
  if(LineThick.thick > POROG_BOLD)
  {
@@ -1447,11 +1366,6 @@ int p2_SetBoldLine(CSTR_line line)
         break;
    }
 
-   if(snap_activity('j'))
-   {
-    p2_TextWord(first,last,snapText,TRUE);
-        snap_show_text(snapText);
-   }
 
    i=p2_SetBoldWord(first,last,nWord,&LineThick,prevWord,veryThin, addBestHeight);
    if( i >=0 )
@@ -1460,23 +1374,6 @@ int p2_SetBoldLine(CSTR_line line)
         WordThick[nWord].first=first;
         WordThick[nWord].last =last;
 
-        if(snap_activity('j'))
-        {
-     clear_cells();
-
-         sprintf(snapText,"nLet=%d,widLine=%d,hei=%d,thick=%d",
-                 WordThick[nWord].nLet,WordThick[nWord].strih,WordThick[nWord].height,WordThick[nWord].thick);
-
-         if(WordThick[nWord].bold==P2_BOLD)
-                 strcat(snapText,"-BOLD");
-     else if(WordThick[nWord].bold==P2_LIGHT)
-                 strcat(snapText,"-LIGHT");
-
-         snap_show_text(snapText);
-     p2_Cstr2Cell( (CSTR_line)NULL,first,last,TRUE, 0);
-         snap_monitor();
-     clear_cells();
-        }
 
         if( nWord < BOLDMAXWORD -1)
         {
@@ -1492,34 +1389,12 @@ int p2_SetBoldLine(CSTR_line line)
    first=last;
  }
 
- if(snap_activity('j'))
- {
-  int jj;
-  snap_show_text("Start correct boldness");
-  sprintf(snapText,"lineThick=%d,prevThick=%d,pageLight=%d,pageBold=%d,pageLineLight=%d,pageLineBold=%d",
-          LineThick.thick,prevLineThick.thick,pageLight,pageBold,pageLineLight,pageLineBold);
-  snap_show_text(snapText);
-
-  strcpy(snapText,"WordGist.:");
-  for(jj=0;jj<MAXGISTHICK;jj++)
-           if( GistThickness[jj]>0 && strlen(snapText)<MAXSNAP-32 )
-                   sprintf(snapText+strlen(snapText),"(%d,%d)",jj,GistThickness[jj]);
-  snap_show_text(snapText);
-  sprintf(snapText,"boundLight=%d,boundBold=%d",BoundLIGHT,BoundBOLD);
-  snap_show_text(snapText);
- }
 
  corRet=CorrectBoldness(nWord,WordThick,&LineThick,&prevLineThick,
 	 lineAttr.tab_number-1,lineAttr.tab_column,lineAttr.tab_row);
  // метки для точек и т.п.
  PointsBoldness(CSTR_GetNext(CSTR_GetFirstRaster(line)),nWord,WordThick);
 
- if(snap_activity('j'))
- {
-  CSTR_line  l[]={line};
-  snap_show_text("End correct boldness");
-  snap_monitor_ori(&l[0],1);
- }
 
 
  if(LineThick.nLet > 20 || LineThick.nLet >= prevLineThick.nLet && LineThick.nLet > 5 )

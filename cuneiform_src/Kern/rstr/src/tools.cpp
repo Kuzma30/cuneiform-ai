@@ -70,8 +70,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ccomdefs.h"
 
 int32_t  EVNRecog_lp(/*c_comp*/CCOM_comp *ec, uchar * lp, uint16_t lth, uchar *res    );
-extern uchar db_status;	// snap presence byte
-extern uchar db_trace_flag;  // 2 - more detailed estimate (ALT-F7)
 extern char db_pass;
 extern int16_t nIncline;
 extern void ErrorExit(int Code);
@@ -931,11 +929,7 @@ cell * create_cell_work(MN * mn, cell * ci, char bdiff, char dflag)
 static int16_t second_recog(cell *c)
 {
  levcut(c,1);
- if (db_status && (db_trace_flag & 2))
-    est_snap(db_pass,c,"second rec linear");
   criteria(c);
- if (db_status && (db_trace_flag & 2))
-    est_snap(db_pass,c,"second rec criteria");
  if ( c->nvers == 0 )  {
     c->recsource &= 0;
     c->history   &= 0;
@@ -1020,8 +1014,6 @@ int16_t reco2_cell(cell *c)
  if ((db_pidx_crit) && c->nvers)
  {
    v2_pidx_crit(c);
-   if (db_status && (db_trace_flag & 2))
-     est_snap(db_pass,c,"second rec proport");
  }
  if ( c->nvers == 0 )  {
     c->recsource = 0;

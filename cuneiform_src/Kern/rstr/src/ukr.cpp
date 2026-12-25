@@ -236,11 +236,6 @@ Bool  proc_UKR_I( cell *c )
       }
       c->vers[c->nvers].let = 0;
       c->vers[c->nvers].prob = 0;
-      if( db_status && snap_activity('b') ){
-         snap_newcell(c);
-         snap_show_text("delete dot for UKR i");
-         snap_monitor();
-      }
    }
 
    return  FALSE;
@@ -251,8 +246,6 @@ void proc_Ukr( void )
 {
    cell *c;
 
-   if (db_status)
-     snap_newpass('b');
 
    for (c = cell_f(); c != cell_l(); c = c -> next){
       proc_UKR_I(c);

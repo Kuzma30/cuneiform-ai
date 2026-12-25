@@ -92,7 +92,6 @@ static inline pchar align_i16(pchar p)
 	return (pchar)(((uintptr_t)p + alignof(int16_t) - 1) & ~(uintptr_t)(alignof(int16_t) - 1));
 }
 uchar ForRaster3[R_S];
-extern uchar  db_status;  // snap presence byte
 void snap_clear_screen(void);
 
 
@@ -185,9 +184,6 @@ if(CP)
      Alik_del_equal_hole(cut_points,product,(pint16_t)penalty,dx,dy,nshort);
 
 #ifdef AlikBl
-     if( db_status && snap_activity('j') && snap_activity('a'))
-      Alik_snap_show_raster(raster_frag,SourceRaster,"raster mode",dy,dx,
-                           product,product_two,penalty);
 #endif
      if(language==PUMA_LANG_RUSSIAN)
        Alik_find_brus(raster_frag,SourceRaster,adr_ras_two,(int16_t)(bl_dw-bl_up),dy,dx,
@@ -209,9 +205,6 @@ if(CP)
                   bbs1,bbs2,bbs3,bbs4,minrow,row);
      buf+=sprintf(buf,"Nb1=%2d,  Nb2=%2d,  Nb3=%2d,  Nb4=%2d,  up=%2d,  dw=%2d",
                   Nb1,Nb2,Nb3,Nb4,up_position,dw_position);
-     if( db_status && snap_activity('j'))
-      Alik_snap_show_raster(raster_frag,SourceRaster,snap,dy,dx,
-                           product,product_two,penalty);
 #endif
 
      if(bl_up>=0 && bl_dw<=dy)

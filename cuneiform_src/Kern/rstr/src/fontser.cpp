@@ -160,11 +160,6 @@ static cell *serif_word(cell *c)
 
   do
   {
-    if (snap_activity('k'))
-    {
-      snap_newcell(c);
-      snap_monitor();
-    }
 
     if (c->flg & (c_f_let | c_f_bad))
     {
@@ -202,11 +197,6 @@ static cell *serif_word(cell *c)
     c=beg;  meas=np=nm=0;
     do
     {
-      if (snap_activity('k'))
-      {
-        snap_newcell(c);
-        snap_monitor();
-      }
 
       if (c->flg & (c_f_let | c_f_bad))
       {
@@ -277,11 +267,6 @@ static int32_t new_serif(cell *c)
     if (mn)
     {
       cell *CC=create_cell(mn,c,0,0);
-      if (snap_activity('k'))
-      {
-        snap_newcell(CC);
-        snap_monitor();
-      }
       find_serif(CC,map,&meas,&np,&nm);
       del_cell(CC);
     }

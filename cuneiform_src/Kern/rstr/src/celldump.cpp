@@ -82,8 +82,6 @@ void dump_to_string (void)
 {
     cell *temp;
 
-    if (db_status)
-        snap_newpass (CELLDUMP_SNAP_PASS);
 
     while (dump_list != NULL)
     {
@@ -92,12 +90,6 @@ void dump_to_string (void)
 	dump_list->left=dump_list->col;
 	dump_list->right=dump_list->col+dump_list->w;
 
-        if (db_status && snap_activity (CELLDUMP_SNAP_PASS))
-        {
-            snap_show_text ("Get from dump");
-            snap_newcell (dump_list);
-            snap_monitor ();
-        }
 
         dump_list = temp;
     }

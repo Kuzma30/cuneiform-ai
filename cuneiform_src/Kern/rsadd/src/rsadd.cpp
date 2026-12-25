@@ -117,27 +117,11 @@ static uchar rus_uni_letters[]="©‰й™д”л›¤„¦†нќпџоћЃ\xf0
 static uchar eng_uni_letters[]="iwWRFGLZz\xb1\xb2\xb3\xb4\xb5\xb6\xb9"; //+N
 static uchar true_terms[]="/-\x5F";
 
-static Bool16	my_snap_monitor_ori(CSTR_line *snap_line, int32_t num_lines){return FALSE;};
-static Bool16	my_snap_activity(uchar a){return FALSE;};
-static Bool16	my_snap_show_text(uchar *txt){return FALSE;};
-
-static Bool16	(*snap_monitor_ori)(CSTR_line *snap_line, int32_t num_lines)=my_snap_monitor_ori;
-static Bool16	(*snap_activity)(uchar a)=my_snap_activity;
-static Bool16	(*snap_show_text)(uchar *txt)=my_snap_show_text;
-static uchar	db_status=0;
 static uchar   spec_camera=0;
 
-RSADD_FUNC(void) RSADD_SetRSTR( uchar status,uchar camera,
-                                Handle monitor_ori,
-                                Handle activity,
-                                Handle show_text)
+RSADD_FUNC(void) RSADD_SetRSTR(uchar camera)
 {
-db_status       = status;
 spec_camera     = camera;
-snap_monitor_ori= (Bool16 (*)(CSTR_line*, int32_t))(monitor_ori);
-snap_activity   = (Bool16 (*)(uchar))(activity);
-snap_show_text  = (Bool16 (*)(uchar*))(show_text);
-return;
 }
 
 extern  int16_t   rec_versions_triad( char *w,uchar lang);
@@ -1343,11 +1327,6 @@ while(1)
         {
         strcpy((char*)(buf),"can't find russian for ");
         strcat((char*)(buf),(const char*)(ewrd));
-        if( db_status && snap_activity(etap_name) )
-            {
-            snap_show_text(buf);
-		    snap_monitor_ori(sln,2);
-		    }
         continue;
         }
     cn=CSTR_GetPrevRaster(enge,255);
@@ -1389,11 +1368,6 @@ while(1)
             strcpy((char*)(buf),"can't find russian for <");
             strcat((char*)(buf),(const char*)(ewrd));
             strcat((char*)(buf),">");
-            if( db_status && snap_activity(etap_name) )
-                {
-                snap_show_text(buf);
-		        snap_monitor_ori(sln,2);
-		        }
             continue;
             }
         }
@@ -1404,11 +1378,6 @@ while(1)
         strcat((char*)(buf),"> <");
         strcat((char*)(buf),(const char*)(rwrd));
         strcat((char*)(buf),">");
-        if( db_status && snap_activity(etap_name) )
-            {
-            snap_show_text(buf);
-		    snap_monitor_ori(sln,2);
-		    }
         continue;
         }
     if( !rsadd_over_words(rus, ruse, eng, enge) )
@@ -1689,14 +1658,6 @@ while(1)
         strcat((char*)(buf),(const char*)(rwrd));
         strcat((char*)(buf),">");
         }
-    if( db_status && snap_activity(etap_name) )
-        {
-		snap_show_text(buf1);
-        snap_show_text(buf2);
-        snap_show_text(buf3);
-        snap_show_text(buf);
-		snap_monitor_ori(sln,2);
-		}
     } // enf of while( 1 )
 RSADD_kill_dusts(lrus);
 RSADD_kill_dusts(leng);

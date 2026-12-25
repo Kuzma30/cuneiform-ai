@@ -103,7 +103,6 @@ void full_snap (cell *c,
 		int16_t tab_angle[],
 		int16_t left_mode, int16_t right_mode, int16_t opt, int16_t wide,
 		int16_t inc_v, int16_t t);
-void short_snap (const char *s, int16_t t);
 /*----------------------------------------------------------------------*/
 						// STIC_MAK.C MODULES:
 
@@ -155,9 +154,7 @@ static int16_t multicell_to_centers(cell *c,s_glue *GL, center_interval center[]
 			    uchar left[], uchar right[], int16_t *dy, int16_t *dx);
 
 static int16_t num_of_lines(center_interval center[],int16_t nc,int16_t dy,int16_t h[]);
-static int16_t off_shift_string( uchar string[],int16_t len );
 
-static int16_t dest_to_comp( uchar raster[],int16_t hei, int16_t wid);
 static int16_t num_zero_intervals(uchar fun[],int16_t n,int16_t lev);
 static int16_t correct_braces(uchar fun[],int16_t n,int16_t lev,int16_t typ);
 static int16_t lnhead_to_centers(lnhead *lin, int16_t wid,
@@ -220,19 +217,16 @@ num_lines = 0;
 c->stick_inc=0;
 if( dy<=MIN_LIMIT_HEIGHT || dy>=LIMIT_HEIGHT || dx>=LIMIT_WIDTH )
 	{
-    short_snap("too big c_comp",typ_snap);
 	return(2);   /* too big c_comp */
 	}
 
 if( (typ = multicell_to_centers (c, NULL, GL_center,
 				GL_left0, GL_right0, &dy, &dx)) < 0 )
 	{
-    short_snap("too many intervals in glue-list-c_comp ",typ_snap);
 	return(2);
 	}
 if( dy>=LIMIT_HEIGHT || dx>=LIMIT_WIDTH ) /* study new sizes dx,dy        */
 	{
-    short_snap(" too big c_comp ",typ_snap);
 	return(2);   /* too big c_comp */
 	}
 else nc = typ;
@@ -333,7 +327,6 @@ if( !(c->pos_inc&erect_rot) )
 if( dy<=MIN_LIMIT_HEIGHT || dy>=LIMIT_HEIGHT || dx>=LIMIT_WIDTH )
 	{
 			// here was DEBUG_GRAPH
-	short_snap("too big c_comp",typ_snap);
 	return(2);   /* too big c_comp */
 	}
 
@@ -344,19 +337,16 @@ if (c->nvers)  sort_vers(c);	// 03.01.1994
 if( (typ = multicell_to_centers (c, GLU, GL_center,
 				GL_left0, GL_right0, &dy, &dx)) < 0 )
 	{
-	short_snap("too many intervals in glue-list-c_comp ",typ_snap);
 	return(2);
 	}
 if( dy>=LIMIT_HEIGHT || dx>=LIMIT_WIDTH ) /* study new sizes dx,dy        */
 	{
-	short_snap(" too big c_comp ",typ_snap);
 	return(2);   /* too big c_comp */
 	}
 else nc = typ;
 prob = ADD_PROB(c) - abs(dy-nc)*20;
 if ( num_of_lines (GL_center, nc, dy, GL_hist_int) && !c_T )
 		{
-		short_snap("non stick : >1 heigh line in c_comp ",typ_snap);
 		if( typ_snap )
 //////			del_sticks(c,0);	// OLEG:decrease prob for stics
 			del_sticks_F_60(c);	// 05.03.1993
@@ -372,7 +362,6 @@ for(i=0; GL_hist_int[i]==2 && i<dy; i++);
 if( i>dy>>2 )  /* too big number of 2-interval-rows */
   {      /* selected upper glue dust          */
 			// here was DEBUG_GRAPH
-	short_snap("non stick : 2 upper lines in c_comp ",typ_snap);
 	if( typ_snap )
 		del_sticks(c,'Y');   /* decrease prob for stics      */
 	return(1);
@@ -711,7 +700,6 @@ switch(typ)
 		       N_lines = c->env->nl;    // 18.02.1994
 //////		    if (N_lines<2)  		// 08.07.1993
 		    if (N_lines<=2)  {		// 09.03.1993
-			short_snap ("non stick : wide c_comp", typ_snap);
                         if( typ_snap )
 				del_sticks(c,0);
 				  /* decrease prob for stics */
@@ -719,15 +707,11 @@ switch(typ)
 			}
 		    else  {			// 08/09.07.1993:
 //////			short_snap ("non stick : wide c_comp, Lines>1: r-good",
-			short_snap ("non stick : wide c_comp, Lines>2: r-good",
-					typ_snap);
                         if( typ_snap )
 				del_sticks(c,'r');
 			}
 		    }
 		else	{
-			short_snap ("non stick : wide c_comp (r-good)",
-					typ_snap);
 			if( typ_snap )
 				del_sticks(c,'r');
 			}
@@ -736,7 +720,6 @@ switch(typ)
 
 	case 3 :                                /* no stick */
 			// here was DEBUG_GRAPH
-		short_snap("non stick : non exist central line ",typ_snap);
                 if( typ_snap )
 			del_sticks(c,'Y');   /* decrease prob for stics */
 		ret=1;
@@ -744,7 +727,6 @@ switch(typ)
 
 	case 1 :                                /* find '('                */
 			// here was DEBUG_GRAPH
-		short_snap("non stick : similar (", typ_snap);
 		if( typ_snap )  {
 //////			del_sticks_OLD (c, 0);	/* decrease prob for stics */
 			del_sticks (c, '(');	// 21.10.1993
@@ -759,7 +741,6 @@ switch(typ)
 
 	case 2 :                                /* find ')'                */
 			// here was DEBUG_GRAPH
-		short_snap("non stick : similar )", typ_snap);
 		if( typ_snap )  {
 //////			del_sticks_OLD (c, 0);	/* decrease prob for stics */
 			del_sticks (c, ')');	// 21.10.1993

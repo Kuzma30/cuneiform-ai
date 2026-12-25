@@ -87,7 +87,6 @@ servBOX SBOX;
 servBOX SBOX5x3;
 uchar  bool5x3;
 
-extern uchar db_status;  // snap presence byte
 extern uchar db_pass;  // current pass letter
 extern int16_t best_answer_BOX;
 
@@ -295,7 +294,6 @@ uchar p1, p2, p3;
   BC->col=svmc;
   return typl/*(rq)?(typl|8):(typl)*/;
 }
-extern uchar db_trace_flag;
 
 int16_t dmiBOX(cell *A, s_glue *GL, int16_t fl2)
  {
@@ -320,8 +318,6 @@ int16_t dmiBOX(cell *A, s_glue *GL, int16_t fl2)
  if (GL->ncell > 1) BC->cg_flag |= c_cg_noenv;
  if (many_legs(GL))
   {  set_bad_cell(BC);
-     if (db_status && (db_trace_flag & 4))
-       est_snap(db_pass,BC,"many legs");
      return 0;
   }
  save_vers(BC,&svers);
@@ -351,8 +347,6 @@ int16_t dmiBOX(cell *A, s_glue *GL, int16_t fl2)
  {
    if (stick && (BC->w <= 5))
    {
-     if (db_status && (db_trace_flag & 4))
-       est_snap(db_pass,BC,"solid stick w<=5 no BOX");
      stick_center_study(BC,GL,1);     // Oleg : 04.09.92.
      return -1; // strong sticks not to be BOXtted
    }
@@ -362,18 +356,9 @@ int16_t dmiBOX(cell *A, s_glue *GL, int16_t fl2)
        (best_answer_BOX > 30300 && language == PUMA_LANG_RUSSIAN)
       )
    {
-     if (db_status && (db_trace_flag & 4))
-     { char wrk[32];
-       sprintf (wrk,
-       language == PUMA_LANG_RUSSIAN ? "best %d > 30300" : "best %d > 29500",
-       best_answer_BOX);
-       est_snap(db_pass,BC,wrk);
-     }
      rest_vers(BC,&svers);
      if (stick)
      {
-       if (db_status && (db_trace_flag & 4))
-         est_snap(db_pass,BC,"good stick - restore EVENT's vers");
        stick_center_study(BC,GL,1); // Oleg : 04.09.92.
        return -1;  // good sticks - no need in BOX
      }
@@ -394,8 +379,6 @@ int16_t dmiBOX(cell *A, s_glue *GL, int16_t fl2)
  else   // no solid tiger versions at all --> use full BOX
  {
    typl=0;
-   if (db_status && (db_trace_flag & 4))
-     est_snap(db_pass,BC,"use FULL BOX");
    if (GL->arg & GABOXl)
     {typl=15; embBOXF(&SBOX,typl,(Bool)((A->pos_inc&erect_rot)!=0)); goto makeans;}
    ps=(int16_t)get_size();    // try to cut some letters by linear criterion
@@ -437,29 +420,18 @@ makeans:
   { char wrkb[20];
     wcos=v->iprob;
 
-    if (db_status && (db_trace_flag & 4))
-    {
-      sprintf (wrkb,"%c(%d,%d) ",c,wcos,v->n_rsn);
-      strcat(wbuf,wrkb);
-    }
   BC->nvers++;
   switch (flnu)
    {
     case 1: if (c=='n')
             { c='u';
-              if (db_status && (db_trace_flag & 4))
-                est_snap(db_pass,BC,"n-->u");
             }
             break;
     case 2: if (c=='u')
             { c='n';
-              if (db_status && (db_trace_flag & 4))
-                est_snap(db_pass,BC,"u-->n");
             }
             if( language==PUMA_LANG_RUSSIAN && c==(uchar)'÷' )
             { c=(uchar)'¯';
-              if (db_status && (db_trace_flag & 4))
-                est_snap(db_pass,BC,"÷-->¯");
             }
             break;
    }
@@ -520,23 +492,9 @@ makeans:
   v++;
   if (!(--vx)) break;
   }                                    // while  versions
- if (db_status && (db_trace_flag & 4))
-     est_snap(db_pass,BC,wbuf);
  dv1->prob = dv1->let = 0;
 
  SBOX.best_BOX[BC->nvers].ltr=0;
- if (db_status)
-  {
-   if ((GL->arg & GABOXt) || (fvers))
-     snap_keep(7,(puchar)&SBOX.best_BOX,(int16_t)(BC->nvers*5+1));
-   else
-     {
-      if (GL->arg & GABOXl)
-    snap_keep(8,(puchar)&SBOX.best_BOX,(int16_t)(BC->nvers*5+1));
-      else
-    snap_keep(10,(puchar)&SBOX.best_BOX,(int16_t)(BC->nvers*5+1));
-     }
-  }
 
    if( !ftv ){
    dv1 = BC->vers;
@@ -552,13 +510,6 @@ makeans:
              if( wcos >= *pb2 ){
                 w1 = proport(wcos,*pb1,*pb2,*pi1,*pi2);
 
-         if( db_status && snap_activity('a') ){
-            char snap[80],*s=snap;
-            snap_newcell(BC);
-            s += sprintf(s,"5x3 : vers = %c(%3d)  3x5 : (%3d)",c,w1,dv1[i].prob);
-            snap_show_text(snap);
-            snap_monitor();
-         }
 
                 if (w1==0)  w1=2;
                 else if( w1 > dv1[i].prob )
@@ -574,8 +525,6 @@ makeans:
 
  if (fl2)    // recog2 requested
    recBOX(0,0,ftv,BC);
- if (db_status && (db_trace_flag & 4))
-   est_snap(db_pass,BC,"recog-2 done");
   BC->cg_flag = scg; // restore flag
  // -------------- Russian discrim -----------------
  if(language == PUMA_LANG_RUSSIAN) r_criteria(BC,GL);
@@ -587,17 +536,11 @@ makeans:
    {
      if (best_answer_BOX <= 29500)       // nothing valuable obtained
      {                                 // retain tiger's versions
-       if (db_status && (db_trace_flag & 4))
-          est_snap(db_pass,BC,"full BOX for stick < 29500- restore EVENTS");
        rest_vers(BC,&svers);
        if ((fvers==1) && (BC->vers[0].let == SBOX.best_BOX[0].ltr))
        {
-         if (db_status && (db_trace_flag & 4))
-           est_snap(db_pass,BC,"1 vers same as event's - to discrim");
          goto personal;    // BOX same as TIGER - not to penalize
        }
-       if (db_status && (db_trace_flag & 4))
-         est_snap(db_pass,BC,"sticks/2");
        for ( dv2=BC->vers;
             (((wc=dv2->let)!=0) && ((w1=dv2->prob)!=0));
             dv2++)
@@ -632,8 +575,6 @@ makeans:
 					(wc==i_sans_accent||wc==II_dot_accent)
 			  )  // stick
            dv2->prob = (uchar)beste;   // make all sticks equivalent by BOX
-     if (db_status && (db_trace_flag & 4))
-       est_snap(db_pass,BC,"all sticks to (best EVENT's+best BOX)/2");
          goto personal;
        }
      // else: BOX run at TIGER's letters; append BOX_best list by tiger's letters
@@ -685,8 +626,6 @@ makeans:
       }    // for all old tiger's
    }       // if fvers   (append tiger versions to BOX)
 
-  if (db_status && (db_trace_flag & 4))
-    est_snap(db_pass,BC,"BOX before discrim");
   // apply personal trial criteria
 
 personal:
@@ -825,8 +764,6 @@ personal:
    atlant(BC,GL,ftv,flag_m);                   // study legs
  apply_monus(BC);
  sort_vers(BC);
- if (db_status && (db_trace_flag & 4))
-   est_snap(db_pass,BC,"BOX after discrim");
  //
  pb = 0;
  if (BC->nvers==0)             // no versions got
@@ -872,8 +809,6 @@ make_full:
  fvers = 0;
  ftv = 0;
  ffull=1;
- if (db_status && (db_trace_flag & 4))
-   est_snap(db_pass,BC,"now use FULL BOX");
  ps=(int16_t)get_size();    // try to cut some letters by linear criterion
  if (ps)
    typl=recBOX(1,0,ftv,BC);

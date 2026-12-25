@@ -71,9 +71,6 @@ extern void  (*RSTR_p2_DecodeCode)(char *pCode,int let);
 //////////////////
 // снэр
 extern Bool (*RSTR_p2_NoStopSnapLEO)(void);
-extern Bool (*RSTR_p2_snap_show_text)(uchar *txt);
-extern Bool (*RSTR_p2_snap_activity)(uchar a);
-extern Bool (*RSTR_p2_snap_monitor_ori)(CSTR_line *snap_line, int32_t num_lines);
 ///////////////
 // проверка по словарю
 extern Bool (*RSTR_p2_spell)(pchar s,uchar lang);

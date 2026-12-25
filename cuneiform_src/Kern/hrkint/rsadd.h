@@ -107,11 +107,7 @@ RSADD_FUNC(uchar) RSADD_get_alias_class(uchar letter,uchar language);
 typedef void (*FNRSADD_kill_dusts)(CSTR_line lrus);
 RSADD_FUNC(void ) RSADD_kill_dusts(CSTR_line lrus);
 // 5 RSADD_SETRSTR			приём информации и функций из б-ки RSTR
-typedef void (*FNRSADD_SetRSTR)(uchar status, uchar camera, Handle monitor_ori,
-		Handle activity, Handle show_text);
-RSADD_FUNC(void) RSADD_SetRSTR( uchar status,uchar camera,
-		Handle monitor_ori,
-		Handle activity,
-		Handle show_text);
+typedef void (*FNRSADD_SetRSTR)(uchar camera);
+RSADD_FUNC(void) RSADD_SetRSTR(uchar camera);
 
 #endif

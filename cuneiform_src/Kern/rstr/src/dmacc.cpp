@@ -286,7 +286,6 @@ int16_t try_cut_top_accent(cell *C1, B_LINES *my_bases, int16_t flag)
  del_cell(LET);
  // est_snap(db_pass,I1,"new LET deleted");
  insert_cell(C1,I1);
- est_snap(db_pass,C1,"try cut top accent");	// 18.06.2002 E.P.
  if (flag)    // final accent's cut ?
  {
    recog_cell (C1);
@@ -313,7 +312,6 @@ int16_t try_cut_top_accent(cell *C1, B_LINES *my_bases, int16_t flag)
 
 		stick_center_study(C1,NULL,1);
 
-   est_snap(db_pass,C1,"accent's cut completed");
    return 0;
  }
  // NOW line contains:  C1 (=LET), new_cells
@@ -422,8 +420,6 @@ int16_t try_cut_top_accent(cell *C1, B_LINES *my_bases, int16_t flag)
      ret_ans=0;                        //  (don't count dot and superups)
     }
  }
- if (ret_ans)
-  est_snap(db_pass,C1,"accent's cut estimated");
  for (; n_news>0; )
    del_cell(new_cells[--n_news]);
  del_retain_cell(C1);
@@ -607,7 +603,6 @@ if (is_turkish_language(language))
  // est_snap(db_pass,I1,"new C1 inserted");
  // NOW line contains:  C1 (=LET), new_cells
 
- est_snap(db_pass,C1,"try cut bot accent");	// 18.06.2002 E.P.
 
  recog_cell (C1);
 
@@ -619,8 +614,6 @@ if (is_turkish_language(language))
         {
         save_vers(C1,&svers);
         ret_ans = C1->vers[0].prob;
-        if (!flag)
-            est_snap(db_pass,C1,"bottom accent cut estimated");
         }
    }
 
@@ -642,7 +635,6 @@ if (is_turkish_language(language))
 
  if (flag )     // final accent cut ?
     {
-    est_snap(db_pass,C1,"bottom accent end");
     return 0;
     }
 

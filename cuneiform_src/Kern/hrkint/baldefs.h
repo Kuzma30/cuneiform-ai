@@ -88,16 +88,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	  Handle skew_corr;
 	  Handle rast_is_BOX_solid;
 
-	  uchar db_status;
 	  uchar db_pass;
-	  Handle snap_monitor;
-	  Handle snap_show_text;
-	  Handle snap_activity;
-	  Handle snap_monitor_ori;//IGOR
-	  Handle snap_is_marked; //IGOR
-	  Handle snap_baselines; //IGOR
-	  Handle snap_draw_line; //IGOR
-	  Handle snap_del_line; //IGOR
   }
   BAL_RSTR_GLOBALS;
 

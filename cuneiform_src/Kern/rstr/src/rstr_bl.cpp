@@ -768,16 +768,7 @@ int16_t rast_is_BOX_solid (CSTR_rast B1,int16_t scale);
 	rstrGlob->skew_corr = (Handle)(skew_corr);
 	rstrGlob->rast_is_BOX_solid = (Handle)(rast_is_BOX_solid);
 
-	rstrGlob->db_status = db_status ;
 	rstrGlob->db_pass   = db_pass ;
-	rstrGlob->snap_activity = (Handle)(snap_activity);
-	rstrGlob->snap_monitor  = (Handle)(snap_monitor);
-	rstrGlob->snap_show_text= (Handle)(snap_show_text);
-	rstrGlob->snap_monitor_ori= (Handle)(snap_monitor_ori);//IGOR
-	rstrGlob->snap_is_marked= (Handle)(snap_is_marked);//IGOR
-	rstrGlob->snap_baselines= (Handle)(snap_baselines);//IGOR
-	rstrGlob->snap_draw_line= (Handle)(snap_draw_line);//IGOR
-	rstrGlob->snap_del_line = (Handle)(snap_del_line);//IGOR
 }
 //////////////////////
 static void GetBalGlobals(BAL_INOUT_GLOBALS  *balGlob)

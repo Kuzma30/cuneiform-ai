@@ -81,10 +81,6 @@ void context() {
 	cont_space();
 #endif
 
-	if (snap_activity('c')) {
-		snap_show_text("Context: line finished");
-		snap_monitor();
-	}
 }
 
 int16_t russian_context_process(cell * C);
@@ -102,11 +98,6 @@ void context_proc_line() {
 	while ((n_ltr = find_and_class_word(EB)) != 0) {
 		C = WB;
 		total_words++;
-		snap_newcell(C);
-		if (snap_activity('c')) {
-			snap_show_text("Context: word begins");
-			snap_monitor();
-		}
 		switch (language) {
 		case PUMA_LANG_ENGLISH:
 			lang_ret_code = english_context_process(C);
@@ -627,11 +618,6 @@ void complex_word() {
 		printf ("%c",C->vers[0].let);
 	}
 #endif
-	snap_newcell(WB);
-	if (snap_activity('c')) {
-		snap_show_text("Complex word");
-		snap_monitor();
-	}
 	setup_complex();
 	C = WB;
 	estimate_letter(C, 0);
@@ -1217,10 +1203,6 @@ static void contextNumberTable(void) {
 					cc->vers[0].let = accordDig[(uchar*) qq - letAsDig];
 			}
 
-			if (snap_activity('c')) {
-				snap_show_text("Context: set number in table");
-				snap_monitor();
-			}
 		}
 
 		if (las && !(las->flg & c_f_fict))

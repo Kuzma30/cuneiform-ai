@@ -126,8 +126,6 @@ typedef struct grup_struct grup;
 //-------------------  variables  -------------------------------------
 
  //extern char accent_tab[];
- extern uchar db_status;  // snap presence byte
- extern uchar db_trace_flag;  // 2 - more detailed estimate (ALT-F7)
  extern Bool pass4_in;   //флаг: второй проход по странице
  extern int16_t  sMALL_SIZE; //минимальная высота "большого" элемента
 
@@ -401,14 +399,6 @@ void cuts_glues()
  snap_newpass('a');
  get_b_lines(NULL,&my_bases);
  WB=cell_f()->next;
- if (debug_on)
- { char bb[90];
-   sprintf (bb,"cuts/glues begin\n bs= %d %d %d %d, Ps=%d, nb= %d %d %d %d",
-     my_bases.b1, my_bases.b2, my_bases.b3, my_bases.b4,
-     my_bases.ps,
-     my_bases.n1, my_bases.n2, my_bases.n3, my_bases.n4);
-   glsnap('a',WB,bb);
- }
 
 //оцениваем величину пробела и мин. ширину буквы
 
@@ -470,9 +460,7 @@ adjust_3x5(TRUE);
 // if (pass4_in && bs_cut_en)
  if (pass4_in)
  {
-   glsnap('o',B, "pass2 cut by bases");
    base_lines_cut();
-   glsnap('o',B, "cuts_glues's end");
  }
 
 #ifdef PROTOCOL
@@ -482,10 +470,8 @@ adjust_3x5(TRUE);
 //если p>MINlet, то "хорошая"
 
  B=cell_f()->nextl;
- glsnap('a',B, "cut end, corr start");
  corr_cut();
  B=cell_f()->nextl;
- glsnap('a',B, "corr end");
 
 }
 
@@ -1032,7 +1018,6 @@ static int16_t one_glue (int16_t n, cell **S, int16_t tol)
   uchar cg_flag=0;
 
   B=*S;
-  glsnap('a',B,"glue begin");
 
   n=MIN(n,MAX_CELLS_IN_LIST-1);
   LB=B->prev;
@@ -1088,7 +1073,6 @@ static int16_t one_glue (int16_t n, cell **S, int16_t tol)
         {                    //принимаем результат
           B->cg_flag &= ~c_cg_cut;
           for ( i=0; i<n; i++ ) del_cell(GL.celist[i]);
-          glsnap('a',B,"glued OK");
           *S=B->next;
           return 1;
         }
@@ -1111,7 +1095,6 @@ static int16_t one_glue (int16_t n, cell **S, int16_t tol)
       if ( B->vers[0].prob>tol )
       {                      //принимаем результат
         for (i=0; i<n; i++) del_cell (GL.celist[i]);
-        glsnap('a',B,"BOX OK");
         *S=B->next;
         return 1;
       }
@@ -1121,7 +1104,6 @@ static int16_t one_glue (int16_t n, cell **S, int16_t tol)
 
 ret:
   del_cell(B);
-  glsnap('a',LB->next,"glue end");
 
   return 0;
 }
@@ -1148,8 +1130,6 @@ static cell *cut_glue (cell *LC, cell *E, char ovfl)
   void *kita;     //указатель стека kit
   int16_t b4=my_bases.b2+(my_bases.ps<<1);
 
-  snap_newcut();
-  glsnap('a',B,"cut/glue begin");
 
 #ifdef PROTOCOL
 //  clock_on();
@@ -1198,7 +1178,6 @@ static cell *cut_glue (cell *LC, cell *E, char ovfl)
 
     if ( j>=MAX_SECT )
     {
-      glsnap('a',B,"too many cells");
       return NULL;
     }
     org_cells.cells[j++]=C;
@@ -1208,7 +1187,7 @@ static cell *cut_glue (cell *LC, cell *E, char ovfl)
 	  return NULL;
   if ( j==1 && org_cells.cells[0]->w<=cut_width )
   {
-     glsnap('a',E,"cut/glue end");  return NULL;
+       return NULL;
   }
   org_cells.N=j;
 
@@ -1217,7 +1196,7 @@ static cell *cut_glue (cell *LC, cell *E, char ovfl)
 
   kita=give_kit_addr();
   if (!compose_raster(&r,(cell**)&org_cells.cells,org_cells.N) || r.w>RASTER_WIDTH)
-    { glsnap('a',B,"raster too large"); return NULL;}
+    {  return NULL;}
 
 //список сечений и начальные значения
 
@@ -1230,7 +1209,7 @@ static cell *cut_glue (cell *LC, cell *E, char ovfl)
 
 
 #ifndef MY_DEBUG
-  if (!det_trace)  cg_show_rast(LC,&r,"",cut_list); //растр - на экран
+  cg_show_rast(LC,&r,"",cut_list); //растр - на экран
 #endif
 
   for ( i=2,cut=cut_list+1; i<ncut; i++,cut++ )
@@ -1241,19 +1220,7 @@ static cell *cut_glue (cell *LC, cell *E, char ovfl)
     for ( pass=1; pass<=3; pass++ )
       if (dp_passi(LC,&r,cut_list,&vers_list,ncut,pass))  break;
 
-  snap_stop_cuts();
 
-  if (debug_on)
-#ifndef MY_DEBUG
-  if (det_trace)
-#endif
-  {
-    char snap[500]="DP end";
-    *show_dp((puchar)(snap+6),cut_list,(int16_t)(ncut-1))=0;
-    snap_newcell(LC);
-    snap_show_text(snap);
-    snap_monitor();
-  }
 /*
   {
     int16_t t=clock_read();
@@ -1269,17 +1236,8 @@ static cell *cut_glue (cell *LC, cell *E, char ovfl)
 
   C=recover_path(kita,&r,cut_list,ncut,LC,E,ovfl);
 
-  if ( C )
-  {
-//    int16_t p=low_prob(cut_list,ncut-1);
-//    if (p != 255) wr_prot ("lowprob",'i',p);
-    glsnap('a',E,"cut/glue end");
-    if (ovfl && C != E)  glsnap('a',C,"return to cell displayed");
-  }
-  else
-  {
+  if(!C) {
     for (i=0; i<org_cells.N; i++)  rest_cell(org_cells.cells[i],E);
-    glsnap('a',E,"path not recovered");
   }
 
   return C;
@@ -1764,13 +1722,6 @@ static char dp_passi(cell *LC, raster *r, struct cut_elm *cut_list,
   dp_bound(cut_list,vers_list,pass,&ib,&ie);
   if (ie<=ib)  return 1;                  //ДП закончено
 
-#ifndef MY_DEBUG
-  if (det_trace)
-#endif
-  {
-    sprintf(snap_text,"pass=%d",pass);
-    cg_show_rast(LC,r,snap_text,cut_list); //растр - на экран
-  }
 
 //вычисляем меры
 
@@ -1778,7 +1729,6 @@ static char dp_passi(cell *LC, raster *r, struct cut_elm *cut_list,
   {
     if ( !ben_cut(cut_list+i) )  //разрешен на данном проходе
     {
-      snap_newpoint(i);
       for (j=i-1; j>=ib; j--)
         if ( !ben_cut(cut_list+j) )
           if (addij(LC,r,cut_list,vers_list,ncut,j,i,0) & 8)  break; //8-широкий
@@ -2048,15 +1998,6 @@ uchar addij(cell *C, raster *r0, struct cut_elm *cut_list,
     }
   }
   cut_list->rv.v1=(cut_list+ie)->lv.v1;
-  if (debug_on)
-#ifndef MY_DEBUG
-    if (det_trace)
-#endif
-    {
-      s=msg+sprintf(msg,"measures corrected");
-      *show_dp((puchar)(s),cut_list,(int16_t)(MIN(i0+10,ie)))=0;
-      show_and_wait(msg); msg[0]=0;
-    }
   return 0;
 }
 
@@ -2222,7 +2163,6 @@ static uchar accept_segment(cell *C, raster *r0, struct cut_elm *cut_list,
 
   if ( vers.flg==0 )            //не распознавался
   {
-    if (debug_on) snap_show_raster(NULL,0,0);   //стирание картинки
     width=x0-x1;
     if ( i1 != i0-1 )
     {
@@ -2307,14 +2247,6 @@ static uchar accept_segment(cell *C, raster *r0, struct cut_elm *cut_list,
   cur_meas=seci1->lv.v1+ro;        //мера i0-го сечения
   if ( accept_vers(s,cut_list,i1,i0,&vers,gvar,width,cur_meas) )
   {
-    if (debug_on)
-#ifndef MY_DEBUG
-    if (det_trace)
-#endif
-    {
-      *show_dp((puchar)(msg+strlen(msg)),cut_list,i0)=0;
-      show_and_wait(msg); msg[0]=0;
-    }
     seci0->lv.v1=cur_meas;
     seci0->rv.v1=ro;
     seci0->rv.v2=width;
@@ -2328,14 +2260,6 @@ static uchar accept_segment(cell *C, raster *r0, struct cut_elm *cut_list,
     retv |= 32;
 
 ret:
-  if (debug_on)
-#ifndef MY_DEBUG
-  if (det_trace)
-#endif
-  {
-    *show_dp((puchar)(msg+strlen(msg)),cut_list,i0)=0;
-    show_and_wait(msg); msg[0]=0;
-  }
   return retv;
 }
 
@@ -2618,14 +2542,6 @@ int16_t recogij(cell *C, cell **org_cells, int16_t N, uchar cut_fl,
 
   if ( N==0 )
   {
-    if (debug_on)
-#ifndef MY_DEBUG
-      if (det_trace)
-#endif
-      {
-        snap_show_raster(NULL,0,0);  //стирание картинки
-        show_and_wait("no cells");
-      }
     return MAX_RO;
   }
   if ( N==1 && vers->flg==0 )
@@ -2647,13 +2563,6 @@ int16_t recogij(cell *C, cell **org_cells, int16_t N, uchar cut_fl,
   if ( !classify(org_cells,N,&box,&bottom,&top,&far_bottom,&far_top) )
   {
     vers->flg=0;
-    if (debug_on)
-#ifndef MY_DEBUG
-      if (det_trace)
-#endif
-      {
-        show_and_wait("unproper cells");
-      }
     goto ret;
   }
 
@@ -2667,13 +2576,6 @@ int16_t recogij(cell *C, cell **org_cells, int16_t N, uchar cut_fl,
   N -= Nfar;
   if ( box.n>MAX_CELLS_IN_LIST-1 )
   {
-    if (debug_on)
-#ifndef MY_DEBUG
-      if (det_trace)
-#endif
-      {
-        show_and_wait("too many cells");
-      }
     goto ret;
   }
 
@@ -2833,15 +2735,12 @@ static int16_t recog_one (cell *B0, s_glue *GL, int16_t tol, SVERS *vers)
         B0->nvers=1; B0->vers[0].let='-';
       }
     }
-    glsnap('a',B0,"");
   }
   else
     if (B0->w>=minw && !wide(B0))
     {
       if (full_recog(B0,GL,tol,2))  ro=loc_err(B0);
     }
-    else
-      glsnap('a',B0,"");
   save_vers(B0,vers);
   return ro;
 }
@@ -2924,13 +2823,6 @@ static cell *unite (cell *C, cell **org_cells, int16_t N, s_glue *GL, uchar *gva
 
   if ( N>MAX_CELLS_IN_LIST-1 )
   {
-    if (debug_on)
-#ifndef MY_DEBUG
-      if (det_trace)
-#endif
-      {
-        show_and_wait("too many cells");
-      }
     return NULL;
   }
 
@@ -3384,23 +3276,10 @@ static uchar accept_vers(char *s, struct cut_elm *cut_list,
 
   //отвергаем
 ret0:
-    if (debug_on)
-#ifndef MY_DEBUG
-    if (det_trace)
-#endif
-      s += sprintf(s," pen=%d => decline %s",pen,reason);
     return 0;
 
   //принимаем
 ret1:
-    if (debug_on)
-#ifndef MY_DEBUG
-    if (det_trace)
-#endif
-    {
-      let = (vers->nvers) ? vers->vers[0].let : ' ';
-      s += sprintf(s," pen=%d => accept %c %s",pen,let,reason);
-    }
     return 1;
 
 retu:    //объединить
@@ -3934,8 +3813,6 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
  GL->var=0;
  if ( GL->arg & GAtigr )       // request for full estimation
  {   recog_cell(B1);
-  if (db_status && (db_trace_flag & 2))
-    est_snap(db_pass,B1,"events");
  }
  c = B1->vers[0].let;
  p1= B1->vers[0].prob;
@@ -3974,8 +3851,6 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
      madeBOX=1;
      atlant(B1,GL,3,flag_m);
      p1=B1->vers[0].prob;
-     if (db_status && (db_trace_flag & 2))
-       est_snap(db_pass,B1,"atlant");
      if (c_sacc != 'm')
      {
        rest_vers(B1,&svown);              // native u,n,rt -
@@ -4041,11 +3916,6 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
      stick_center_study(B1,GL,1);      // Oleg : 07.08.92.
      p1 = B1->vers[0].prob;
    deciBOX:
-     if (db_status && (db_trace_flag & 2))
-     {
-       sprintf (wrk,"single discrim; p=%d", p1);
-       est_snap(db_pass,B1,wrk);
-     }
      if (p1 <= 2) p1=2;
      if (p1 < trs)        // single version to be cut
      {
@@ -4064,15 +3934,11 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
          B1->vers[0].prob=0;
          B1->nvers = 0;
          B1->flg = c_f_bad;
-         if (db_status && (db_trace_flag & 2))
-           est_snap(db_pass,B1,"p<170 to BOX FULL");
          goto estiBOX;
        }
        // not solid, but not too bad  (170 -- trs)
        rest_vers(B1,&svown);
     argBOX_ready:
-       if (db_status && (db_trace_flag & 2))
-         est_snap(db_pass,B1,"170 < p1 < 220 --> to BOXes");
        goto estiBOX;
      }
      // reliable single >= trs after all discrim.
@@ -4082,8 +3948,6 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
  // PERSONAL DISCRIMINATIONS: unreliable cutten letters
        if (c==liga_rt)    // 'rt'
        {  p1-=50; if (p1<2) p1=2; B1->vers[0].prob = p1; }
-       if (db_status && (db_trace_flag & 2))
-         est_snap(db_pass,B1,"cutten p>220 --> to BOXes");
        goto estiBOX;        // artifact - estimate by BOX with events' value
      }
      B1->vers[0].prob=p1;
@@ -4096,8 +3960,6 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
    // cutten letter (stick & others) --> BOX
    if (GL->flarg & GFcut)
    {
-      if (db_status && (db_trace_flag & 2))
-        est_snap(db_pass,B1,"CUT/GLUE to BOX");
       goto estiBOX;    // cutten version - estimate by BOX
    }
 	 if (memchr("1lI()[]{}!",c,10) || c==liga_i ||
@@ -4108,8 +3970,6 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
     if (signif_line_count(B1) == 1)
     {
      svarg=GL->arg;
-     if (db_status && (db_trace_flag & 2))
-       est_snap(db_pass,B1,"stick, 1 big line -- test 29500");
      GL->arg |= GABOXs;         // direct request
      crepat(B1,GL,0,0);
      crecell(B1,GL,3);         // make raster, box
@@ -4126,8 +3986,6 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
      }
      // weak stick
      B1->flg = c_f_bad;  B1->vers[0].prob=0;  B1->vers[0].let=bad_char;
-     if (db_status && (db_trace_flag & 2))
-       est_snap(db_pass,B1,"p < 29500 - BOX FULL");
      goto estiBOX;
    }
    // usual native letter (unknown as to be tested against some discrim. rule
@@ -4152,8 +4010,6 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
    pans=B1->vers[0].prob;
    pmsg = msingl;
  test_BOX_request:
-   if (pmsg && db_status && (db_trace_flag & 2))
-     est_snap(db_pass,B1,pmsg);
  if ((GL->arg & GABOXR) == 0)
    goto retp;  // no direct request (for boxes ?)
  }  // let & single
@@ -4166,8 +4022,6 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
    {
  estiBOX:
     madeBOX=1;
-    if (db_status && (db_trace_flag & 2))
-      est_snap(db_pass,B1,"to make all BOXes");
     flg_own = 0;   // estimated by 5-box
     if ( crecell(B1,GL,3) < 0 )            //растр в BOX'е, B не изменился
       return 0;
@@ -4207,7 +4061,6 @@ retp:
     { B1->flg &= ~c_f_bad;  B1->flg |= c_f_let; }
   else
     { B1->flg &= ~c_f_let; B1->flg |= c_f_bad; }
-  glsnap('a',B1,"");
   return pans>tol;
 }
 

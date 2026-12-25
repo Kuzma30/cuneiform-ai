@@ -83,7 +83,6 @@ int16_t  Diskrim(uchar let,puchar raster,int16_t dw,int16_t x,int16_t y,int16_t 
 int16_t  discr_angles(uchar let, int16_t dy, int16_t type);
 void init_diskrim(puchar r,int16_t h,int16_t w);
 void calc_angles(struct rst *rast,puchar p,uchar ang[],uchar cflgl,uchar cflgr);
-Bool snap_show_raster(puchar raster, int16_t height, int16_t width);
 
 int16_t  SumIntervalBits( uchar *r, int16_t bx, int16_t ex);
 int16_t  NumHorizInterval( uchar *r, int16_t );
@@ -172,8 +171,6 @@ static uint16_t check_bb(void);
 
 /*========== Import global data ===================*/
 
-extern uchar db_status    ;    // snap presence byte
-extern uchar db_trace_flag;    // snap-detail presence byte
 extern uchar db_pass      ;    // snap-pass indicator
 
 extern uchar broken_flag  ;    // broken raster discrim safety
@@ -627,18 +624,6 @@ snvers=c->nvers;
            d = 0;
           }
 
-    if(db_status & snap_activity(db_pass))
-      {
-       if( d_abris )
-         s+=sprintf(s,"%c %d(%d,%d,%d,%d) ",v0->let,v0->prob,d,d_ang,d_cun,d_abris);
-        else
-         s+=sprintf(s,"%c %d(%d,%d,%d) ",v0->let,v0->prob,d,d_ang,d_cun);
-       if(i % 4 == 0)
-         {
-          *s++ = '\n';
-          *s = 0;
-         }
-      }
     d += d_ang;
 if( v0->let=='|'                ||
     (c->env && !c->env->scale)  ||
@@ -663,12 +648,6 @@ if( v0->let=='|'                ||
  if (dens)
     s+=sprintf(s," dens:%d",dens);
  broken_ii=0;   /* Oleg : 24-05-1994 : clear two sticks flag    */
- if(db_status & snap_activity(db_pass))
-   {
-    snap_newcell(c);
-    snap_show_text(snap);
-    snap_monitor();
-   }
 if( comp_versions(c->vers,save,c->nvers,snvers) )
      {
      c->recsource |= c_rs_deskr;
@@ -893,12 +872,6 @@ char buf[200],tmp[200];
    strcpy(buf,"Error or no quockets");
    sum1=0;sum2=0;
    snp:
-     if (snap_activity('e'))
-     {
-     snap_newcell(c);
-     snap_show_text(buf);
-     snap_monitor();
-     }
 
 return (sum1 && sum2);
 }
@@ -2909,9 +2882,6 @@ puchar rast;
     c_add_raster(work_raster_1,wb,(int16_t)(cp->upper - upper),(int16_t)(cp->left - left),
                rast,cp->h,(int16_t)((cp->w+7)/8));
     }
-     if(db_status && snap_activity(db_pass)){
-     snap_show_raster(work_raster_1,_rst.h,_rst.w);
-                                  }
    _rst.raster = work_raster_1;
    return _rst;
     }
@@ -2921,9 +2891,6 @@ if(c && !(c->cg_flag & c_cg_noenv)){
      _rst.h = c->h;
      _rst.w = c->w; // for Diskrim
      _rst.u = c->row;
-     if(db_status && snap_activity(db_pass)){
-     snap_show_raster(_rst.raster,c->h,c->w);
-       }
      return _rst;
                               }
 return _rst;

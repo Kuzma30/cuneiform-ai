@@ -79,7 +79,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 extern uchar fax1x2;
 extern int16_t pitchsize;
-extern uchar db_status;
 extern int16_t line_number;
 extern cell *accadr1;
 extern cell *accadr2;
@@ -191,13 +190,6 @@ void punct()
            c1->next->cg_flag&c_cg_cutl &&
            c1->nextl->prev->cg_flag&c_cg_cutr)
         {
-            if (db_status)
-              snap_newcell(c1->next);
-            if (snap_activity('e'))
-            {
-               snap_show_text("delete cutted dust");
-               snap_monitor();
-            }
              /*
              c1->next=c1->nextl;
              c1->nextl->prev=c1;
@@ -308,22 +300,8 @@ void punct()
               }
               else
               {
-                   if (db_status)
-                    snap_newcell(c2);
-                   if (snap_activity('e'))
-                   {
-                      snap_show_text("interval begin");
-                      snap_monitor();
-                   }
                    punctsign(&c1,&c2);  // AL 940319
                    intval(c1,c2);
-                   if (db_status)
-                      snap_newcell(c1->prev);
-                   if (snap_activity('e'))
-                   {
-                      snap_show_text("interval end");
-                      snap_monitor();
-                   }
                    break;
               }
         }//end of while (c2!=c1)
@@ -344,21 +322,9 @@ void punct()
 #endif
       )
     {
-       if (db_status)
-        snap_newcell(c);
-       if (snap_activity('e'))
-        {
-        snap_show_text("delete dust");
-        snap_monitor();
-        }
        c=hide(c);
     }
 
- if (snap_activity('e'))
-  {
-  snap_show_text("punctuation end");
-  snap_monitor();
-  }
 
  }
 
@@ -440,13 +406,6 @@ static void bad_to_dust()
        c->row+1>=bl.b2 && c->row+c->h-1<=bl.b3 && c->h<bl.ps ||
        c->cpos==ce_p_ex && (c->h>c->w || c->h<=2*bl.ps/3)))
    {
-   if (db_status)
-    snap_newcell(c);
-   if (snap_activity('e'))
-    {
-    snap_show_text("bad to dust");
-    snap_monitor();
-    }
    c->flg=(c_f_dust|c_f_bad);
    (cc = c->prevl)->nextl=c->nextl;
    c->nextl->prevl=c->prevl;
@@ -510,23 +469,10 @@ static void glue_dust()
 	(c1->row+c1->h>bl.bm || c2->row+c2->h>bl.bm || c3!=NULL &&
 		 (c3->row+c3->h>bl.bm || c4!=NULL && c4->row+c4->h>bl.bm)))
      {
-     if (db_status)
-      snap_newcell(c1);
-     if (snap_activity('e'))
-      {
-      snap_show_text("glue of dusts: before");
-      snap_monitor();
-      }
      cc1=let_gl(c1,c2,c3,c4,&bl);
      if( cc1 )
          {
          c1=cc1;
-         if (db_status) snap_newcell(c1);
-         if (snap_activity('e'))
-          {
-          snap_show_text("glue of dusts: after");
-          snap_monitor();
-          }
          }
     else
         {
@@ -556,13 +502,6 @@ static int16_t exclam(cell *c1,cell *c2,B_LINES *bl)
   cc->nextl=cc->nextl->prevl=c;
   if (dot_excl(c)!=NULL)
    {
-   if (db_status)
-    snap_newcell(c1);
-   if (snap_activity('e'))
-    {
-    snap_show_text("dust to exclam");
-    snap_monitor();
-    }
    return 1;
    }
   c->flg=c_f_dust;
@@ -688,13 +627,6 @@ static void dots()
       (let==invers_exm || let==invers_qm) && (cc=dot_inv(c))!=NULL ||
       (let=='!' || let=='?') && (cc=dot_excl(c))!=NULL)
    {
-   if (db_status)
-    snap_newcell(cc);
-   if (snap_activity('e'))
-    {
-    snap_show_text("delete dot");
-    snap_monitor();
-    }
    clist[0]=c;
    clist[1]=cc;
    // AL OK
@@ -713,13 +645,6 @@ static void dots()
       && accadr1!=NULL )
    {
    cc=accadr1;
-   if (db_status)
-    snap_newcell(cc);
-   if (snap_activity('e'))
-    {
-    snap_show_text("delete accent");
-    snap_monitor();
-    }
    clist[0]=c;
    clist[1]=cc;
    // AL OK
@@ -756,13 +681,6 @@ static void dots()
 		) && accadr2!=NULL) // ACC_2DOT 30.08.2000 E.P.
    {
    cc=accadr2;
-   if (db_status)
-    snap_newcell(cc);
-   if (snap_activity('e'))
-    {
-    snap_show_text("delete second dot or double right accent");
-    snap_monitor();
-    }
    clist[0]=c;
    clist[1]=cc;
    // AL OK
@@ -774,13 +692,6 @@ static void dots()
    {
    if (c->cpos==ce_p_ex && c->h>c->w)
     {
-    if (db_status)
-     snap_newcell(c);
-    if (snap_activity('e'))
-     {
-     snap_show_text("bad to dust");
-     snap_monitor();
-     }
     (c->prevl)->nextl=c->nextl;
     (c->nextl)->prevl=c->prevl;
     c->flg=c_f_dust|c_f_bad;
@@ -798,13 +709,6 @@ static void dots()
      c->nvers=1;
      c->vers[0].let='i'; c->vers[0].prob=128;
      c->vers[1].let=0;
-     if (db_status)
-      snap_newcell(c);
-     if (snap_activity('e'))
-      {
-      snap_show_text("bad to i");
-      snap_monitor();
-      }
      }
     else memcpy(c,&csv,sizeof(cell));
     }
@@ -812,13 +716,6 @@ static void dots()
   if ((c->flg==c_f_bad || c->vers[0].prob<=PROBMIN) && !(c->flg&c_f_dust) &&
       c->cpos==ce_p_ex && c->h<=2*bl.ps/3)
    {
-   if (db_status)
-    snap_newcell(c);
-   if (snap_activity('e'))
-    {
-    snap_show_text("bad to dust");
-    snap_monitor();
-    }
    (c->prevl)->nextl=c->nextl;
    (c->nextl)->prevl=c->prevl;
    c->flg=c_f_dust;
@@ -844,13 +741,6 @@ static void quockets()
        c->col+c->w-c->next->col<=(c->w+c->next->w)/3 &&
       abs(c->row+c->h/2-(c->next->row+c->next->h/2))<=(c->h+c->next->h)/6)
    {
-   if (db_status)
-    snap_newcell(c);
-   if (snap_activity('e'))
-    {
-    snap_show_text("quocket: before");
-    snap_monitor();
-    }
    c->nvers=1;
    c->vers[0].let=(let=='<')?left_quocket:right_quocket;
    c->vers[0].prob=254;
@@ -862,11 +752,6 @@ static void quockets()
    c->flg=c_f_let;
    c->left=c->col;
    c->right=c->col+c->w;
-   if (snap_activity('e'))
-    {
-    snap_show_text("quocket: after");
-    snap_monitor();
-    }
    }
   }
  }
@@ -893,11 +778,6 @@ static void punctsign(cell **ac1,cell **ac2)
   {
   if( c2->flg==c_f_punct )
       {
-      if (snap_activity('e'))
-        {
-        snap_show_text("skip old punct cell");
-        snap_monitor();
-        }
       c2 = c2->next;
       continue;
       }
@@ -913,14 +793,6 @@ static void punctsign(cell **ac1,cell **ac2)
    {
    dp=dustpos(h,c2);
 
-   if (db_status)
-    snap_newcell(c2);
-   if (snap_activity('e'))
-    {
-    sprintf((char*)(str),"punct recog, dustpos=%u",dp);
-    snap_show_text((const char*)(str));
-    snap_monitor();
-    }
    if (dp==5 && c2->row>bl.b3 && c2->row-bl.b3<=2 ||
       (5*c2->w>=c2->h || c2->w<=2 && !(c1->font&c_fp_ser)) &&
       ((p=c2->h+c2->w)>=HPERMIN && 5*p>=h-1 || h<=KEGM) &&
@@ -1067,24 +939,12 @@ static void punctsign(cell **ac1,cell **ac2)
     c2->vers[2].let=0;
     c2->nvers=2;
     }
-   if (db_status) snap_newcell(c2);
-   if (snap_activity('e'))
-    {
-    snap_show_text("punct recog OK");
-    snap_monitor();
-    }
    }
   else
    {
    if (c2->flg&c_f_bad)
    {
     dust_to_bad(c2);
-        if (snap_activity('e'))
-         {
-             sprintf((char*)(str),"dust to bad");
-             snap_show_text((const char*)(str));
-             snap_monitor();
-         }
    }
    else
     {
@@ -1100,12 +960,6 @@ static void punctsign(cell **ac1,cell **ac2)
         c2->flg_new |= c_fn_temp;
 
 
-        if (snap_activity('e'))
-         {
-             sprintf((char*)(str),"dust to bad");
-             snap_show_text((const char*)(str));
-             snap_monitor();
-         }
         }
     else
         {
@@ -1114,12 +968,6 @@ static void punctsign(cell **ac1,cell **ac2)
 
         no_cut(c2);
         c2=hide(c2);
-            if (snap_activity('e'))
-             {
-                 sprintf((char*)(str),"kill cell");
-                 snap_show_text((const char*)(str));
-                 snap_monitor();
-             }
         if (*ac1==cc2)
           *ac1=c2->next;
         if (*ac2==cc2)
@@ -1192,11 +1040,6 @@ static int16_t chkdotcom(int16_t h,int16_t dp,cell *c)
  uchar str[80];
  B_LINES bl;
 
- if (snap_activity('e'))
-  {
-  snap_show_text("check dotcom begin");
-  snap_monitor();
-  }
  get_b_lines(c,&bl);
  x=c->h-c->w;
  y=c->h+c->w;
@@ -1233,12 +1076,6 @@ static int16_t chkdotcom(int16_t h,int16_t dp,cell *c)
    for (j=0; !(rstr[j>>3]&(128>>(j%8))); j++) ;
    for (k=0; !(rstr[(hc-1)*ls+(k>>3)]&(128>>(k%8))); k++) ;
    for (s=0; !(rstr[(hc/2)*ls+(s>>3)]&(128>>(s%8))); s++) ;
-   if (snap_activity('e'))
-    {
-    sprintf((char*)(str),"left abris: 0-%u,%u-%u,%u-%u",j,hc/2,s,hc-1,k);
-    snap_show_text((const char*)(str));
-    snap_monitor();
-    }
    if ((!j || !k) && s>=j && s>k)
     {dt=0; goto ret;}
    }
@@ -1248,12 +1085,6 @@ static int16_t chkdotcom(int16_t h,int16_t dp,cell *c)
    for (k=wc-1; !(rstr[i*ls+(k>>3)]&(128>>(k%8))); k--) ;
    if (wm<(k-j+1)) wm=k-j+1;
    }
-  if (snap_activity('e'))
-   {
-   sprintf((char*)(str),"max width = %u",wm);
-   snap_show_text((const char*)(str));
-   snap_monitor();
-   }
   if ((8*(hc-wm+((fax1x2)?1:0)+((!dp || dp==4)?1:0))>=h || 5*wm<=3*hc) &&
       wm<wc)
    dt=0;
@@ -1262,12 +1093,6 @@ static int16_t chkdotcom(int16_t h,int16_t dp,cell *c)
    i=((2*hc+1)/3)*ls; if (hc<=4) i=(hc-1)*ls;
    for (j=0; !(rstr[i+(j>>3)]&(128>>(j%8))); j++) ;
    for (k=wc-1; !(rstr[i+(k>>3)]&(128>>(k%8))); k--) ;
-   if (snap_activity('e'))
-    {
-    sprintf((char*)(str),"width on height %u = %u, left gap = %u",i/ls,k-j+1,j);
-    snap_show_text((const char*)(str));
-    snap_monitor();
-    }
    if (2*(k-j+1)<=wc || dp==4 && 7*(k-j+1)<=4*wc ||
        x+((fax1x2)?3:0)>1 && 4*(k-j+1)<=3*wc ||
        (dp==0 || dp==4) && 4*j>=wc && 4*(k-j+1)<=3*wc)
@@ -1278,12 +1103,6 @@ static int16_t chkdotcom(int16_t h,int16_t dp,cell *c)
      i=(hc-2)*ls;
      for (j=0; !(rstr[i+(j>>3)]&(128>>(j%8))); j++) ;
      for (k=wc-1; !(rstr[i+(k>>3)]&(128>>(k%8))); k--) ;
-     if (snap_activity('e'))
-      {
-      sprintf((char*)(str),"width on height %u = %u",i/ls,k-j+1);
-      snap_show_text((const char*)(str));
-      snap_monitor();
-      }
      if (k-j+1<wc-1 || k-j+1==wc-1 && (hc>wc || dp==4))
       dt=0;
      }
@@ -1299,13 +1118,6 @@ static int16_t chkdotcom(int16_t h,int16_t dp,cell *c)
      i=(hc/3)*ls; if (hc<=4) i=0;
      for (j=0; !(rstr[i+(j>>3)]&(128>>(j%8))); j++) ;
      for (k=wc-1; !(rstr[i+(k>>3)]&(128>>(k%8))); k--) ;
-     if (snap_activity('e'))
-      {
-      sprintf((char*)(str),"width on height %u = %u, left gap = %u, right gap = %u",
-	       i/ls,k-j+1,j,wc-k-1);
-      snap_show_text((const char*)(str));
-      snap_monitor();
-      }
      if (2*(k-j+1)<=wc+1 || x>1 && 4*(k-j+1)<3*wc ||
 	 dp==0 && (4*j>=wc || 4*(wc-k-1)>=wc) && 4*(k-j+1)<3*wc)
       dt=0;
@@ -1322,23 +1134,10 @@ static int16_t chkdotcom(int16_t h,int16_t dp,cell *c)
    for (k=wc-1; !(rstr[i*ls+(k>>3)]&(128>>(k%8))); k--) ;
    }
   s=(s+(hc-2)/2)/(hc-2);
-  if (snap_activity('e'))
-   {
-   sprintf((char*)(str),"average width = %u",s);
-   snap_show_text((const char*)(str));
-   snap_monitor();
-   }
   if ((6*(hc-s+((fax1x2 || !dp || dp==4)?1:0))<h && 5*s>3*hc) || s==wc)
    cm=0;
   }
 ret:
- if (snap_activity('e'))
-  {
-  sprintf((char*)(str),"check dotcom : %s",
-		       (dt)?((cm)?"both":"point"):((cm)?"comma":"none"));
-  snap_show_text((const char*)(str));
-  snap_monitor();
-  }
  return (dt+(cm<<1));
  }
 
@@ -1350,12 +1149,6 @@ static int16_t chkdash(int16_t h,int16_t dp,cell *c)
  r=(dp<=3 && /*9*(c->h)<=4*h*/27*c->h<=13*h && c->w>=MIN(4,h/3) &&
     (5*(c->w)>=2*h || dp==2 && c->w>c->h))?1:0;
 
- if (snap_activity('e'))
-  {
-  sprintf((char*)(str),"check dash : %s",(r)?"yes":"no");
-  snap_show_text((const char*)(str));
-  snap_monitor();
-  }
  return r;
  }
 
@@ -1364,11 +1157,6 @@ static int16_t chkquot(int16_t h,int16_t dp,cell *c)
  uint16_t ls,i,j,k,i1,j1,k1,min,l,s,r,lu,ru,ld,rd;
  uchar str[80];
 
- if (snap_activity('e'))
-  {
-  snap_show_text("check quotes begin");
-  snap_monitor();
-  }
  r=0;
  if ((dp<=1 || dp==4) && 3*(c->h)>=h && 4*(c->w)>=h && (c->w)<=h)
   {
@@ -1390,12 +1178,6 @@ static int16_t chkquot(int16_t h,int16_t dp,cell *c)
     i=i1; j=j1; k=k1;
     }
    }
-  if (snap_activity('e'))
-   {
-   sprintf((char*)(str),"height in the middle (%u) = %u",i,min);
-   snap_show_text((const char*)(str));
-   snap_monitor();
-   }
   if (min<c->h && 14*min<=11*((c->h)+((fax1x2)?2:0)))
    {
    j1=j; k1=k;
@@ -1405,21 +1187,9 @@ static int16_t chkquot(int16_t h,int16_t dp,cell *c)
    ru=rstr[j*ls+((3*(c->w))>>5)]&(128>>(((3*(c->w))>>2)%8));
    ld=rstr[k*ls+((c->w)>>5)]&(128>>(((c->w)>>2)%8));
    rd=rstr[k*ls+((3*(c->w))>>5)]&(128>>(((3*(c->w))>>2)%8));
-   if (snap_activity('e'))
-    {
-    sprintf((char*)(str),"korners : lt=%u,rt=%u,lb=%u,rb=%u",lu,ru,ld,rd);
-    snap_show_text((const char*)(str));
-    snap_monitor();
-    }
    if (j1 && lu && ru || c->h-1-k1 && ld && rd)
     r=1;
    }
-  }
- if (snap_activity('e'))
-  {
-  sprintf((char*)(str),"check quotes : %s",(r)?((dp<=1)?"upper":"lower"):"no");
-  snap_show_text((const char*)(str));
-  snap_monitor();
   }
  return(r);
  }
@@ -1429,11 +1199,6 @@ static int16_t chkstar(int16_t h,int16_t dp,cell *c)
  int16_t ls,i,j,l,r,x,y,n,p;
  uchar str[80];
 
- if (snap_activity('e'))
-  {
-  snap_show_text("check star begin");
-  snap_monitor();
-  }
  r=0;
  x=c->h-c->w; y=c->h+c->w;
  if (dp>2 || x>h/5 || x<-h/7 || 3*y<2*h) goto ret;
@@ -1441,12 +1206,6 @@ static int16_t chkstar(int16_t h,int16_t dp,cell *c)
  ls=(c->w+7)>>3;
  i=(c->w)>>4; l=128>>(((c->w)>>1)%8);
  for (x=j=0; j<c->h; j++) if (rstr[j*ls+i]&l) x++;
- if (snap_activity('e'))
-  {
-  sprintf((char*)(str),"height in the middle = %u",x);
-  snap_show_text((const char*)(str));
-  snap_monitor();
-  }
  if (x<c->h-2) goto ret;
  j=((c->h)/2)*ls;
  for (n=p=x=i=0; i<c->w; i++)
@@ -1456,12 +1215,6 @@ static int16_t chkstar(int16_t h,int16_t dp,cell *c)
    if (!p) {n++; p=1;}
    }
   else p=0;
- if (snap_activity('e'))
-  {
-  sprintf((char*)(str),"width in the middle = %u, intersection number = %u",x,n);
-  snap_show_text((const char*)(str));
-  snap_monitor();
-  }
  if (n!=1 || x>2*c->w/3) goto ret;
  for (n=p=j=0; j<c->h; j++)
   if (rstr[j*ls]&64)
@@ -1472,12 +1225,6 @@ static int16_t chkstar(int16_t h,int16_t dp,cell *c)
    if (rstr[j*ls]&64)
     {if (!p) {n++; p=1;}}
    else p=0;
- if (snap_activity('e'))
-  {
-  sprintf((char*)(str),"left  intersection number=%u",n);
-  snap_show_text((const char*)(str));
-  snap_monitor();
-  }
  if (n!=2) goto ret;
  i=(c->w-1)/8; l=128>>((c->w-1)%8);
  for (n=p=j=0; j<c->h; j++)
@@ -1492,20 +1239,8 @@ static int16_t chkstar(int16_t h,int16_t dp,cell *c)
     {if (!p) {n++; p=1;}}
    else p=0;
   }
- if (snap_activity('e'))
-  {
-  sprintf((char*)(str),"right intersection number=%u",n);
-  snap_show_text((const char*)(str));
-  snap_monitor();
-  }
  if (n==2) r=1;
 ret:
- if (snap_activity('e'))
-  {
-  sprintf((char*)(str),"check star : %s",(r)?"yes":"no");
-  snap_show_text((const char*)(str));
-  snap_monitor();
-  }
  return(r);
  }
 
@@ -1514,11 +1249,6 @@ static int16_t chkplus(int16_t h,int16_t dp,cell *c)
  int16_t ls,i,j,l,r,x,y,lu,ru,ld,rd;
  uchar str[80];
 
- if (snap_activity('e'))
-  {
-  snap_show_text("check plus begin");
-  snap_monitor();
-  }
  r=0;
  x=c->h-c->w; y=c->h+c->w;
  if (dp<=2 && x<=h/8 && x>=-h/8 && y>=h)
@@ -1527,44 +1257,20 @@ static int16_t chkplus(int16_t h,int16_t dp,cell *c)
   ls=(c->w+7)>>3;
   i=(c->w)>>4; l=128>>(((c->w)>>1)%8);
   for (x=j=0; j<c->h; j++) if (rstr[j*ls+i]&l) x++;
-  if (snap_activity('e'))
-   {
-   sprintf((char*)(str),"height in the middle = %u",x);
-   snap_show_text((const char*)(str));
-   snap_monitor();
-   }
   if (x>=c->h-2)
    {
    j=((c->h)/2)*ls;
    for (x=i=0; i<c->w; i++) if (rstr[j+(i>>3)]&(128>>(i%8))) x++;
-   if (snap_activity('e'))
-    {
-    sprintf((char*)(str),"width in the middle = %u",x);
-    snap_show_text((const char*)(str));
-    snap_monitor();
-    }
    if (x>=c->h-2)
     {
     lu=rstr[((c->h)/4)*ls+(((c->w)/4)>>3)]&(128>>((c->w)/4)%8);
     ru=rstr[((c->h)/4)*ls+(((3*(c->w))/4)>>3)]&(128>>((3*(c->w))/4)%8);
     ld=rstr[((3*(c->h))/4)*ls+(((c->w)/4)>>3)]&(128>>((c->w)/4)%8);
     rd=rstr[((3*(c->h))/4)*ls+(((3*(c->w))/4)>>3)]&(128>>((3*(c->w))/4)%8);
-    if (snap_activity('e'))
-     {
-     sprintf((char*)(str),"korners : lt=%u,rt=%u,lb=%u,rb=%u",lu,ru,ld,rd);
-     snap_show_text((const char*)(str));
-     snap_monitor();
-     }
     if (!(lu|ru|ld|rd))
      r=1;
     }
    }
-  }
- if (snap_activity('e'))
-  {
-  sprintf((char*)(str),"check plus : %s",(r)?"yes":"no");
-  snap_show_text((const char*)(str));
-  snap_monitor();
   }
  return(r);
  }
@@ -1589,12 +1295,6 @@ static int16_t chkslash(int16_t h,int16_t dp,cell *c)
       !(rstr[ls*(c->h-2)+(c->w-2)/8]&(128>>((c->w-2)%8))))
    r=1;
   }
- if (snap_activity('e'))
-  {
-  sprintf((char*)(str),"check slash : %s",(r)?"yes":"no");
-  snap_show_text((const char*)(str));
-  snap_monitor();
-  }
  return r;
  }
 
@@ -1612,12 +1312,6 @@ static int16_t chkcircle(int16_t h,int16_t dp,cell *c)
   for (i=0; i<c->nvers; i++)
    if (c->vers[i].let=='o')
     {r=1; break;}
-  }
- if (snap_activity('e'))
-  {
-  sprintf((char*)(str),"check circle : %s",(r)?"yes":"no");
-  snap_show_text((const char*)(str));
-  snap_monitor();
   }
  return r;
  }
@@ -1667,12 +1361,6 @@ static int16_t chkquock(int16_t h,int16_t dp,cell *c)
    if (sl-sr>=sl/2 || 2*c->h>=3*c->w && sl-sr>=sl/3 ||
 		      c->h>=2*c->w && sl-sr>=MAX(3,sr/4))
     r=-1;
-  }
- if (snap_activity('e'))
-  {
-  sprintf((char*)(str),"check quocket : %s",(r)?((r>0)?"right":"left"):"no");
-  snap_show_text((const char*)(str));
-  snap_monitor();
   }
  return r;
  }
@@ -1776,14 +1464,6 @@ extern uchar multy_language;
    d=0;
   }
 ret:
- if (db_status)
-  snap_newcell(c);
- if (snap_activity('e'))
-  {
-  sprintf((char*)(str),"check quockets : %s",(d)?((d>0)?"right":"left"):"no");
-  snap_show_text((const char*)(str));
-  snap_monitor();
-  }
  return d;
  }
 
@@ -1792,19 +1472,12 @@ static void dust_to_bad(cell *c)
  int16_t i;
  cell *c1;
 
- if (db_status)
-  snap_newcell(c);
  short_recog_cell(c);
  levcut(c,1);
  for (i=0; i<c->nvers; i++)
   if (c->vers[i].let=='i') break;
  if (i<c->nvers)
   {
-  if (snap_activity('e'))
-   {
-   snap_show_text("dust to i");
-   snap_monitor();
-   }
   c->nvers=1;
   c->vers[0].let='i';
   c->vers[0].prob=128;
@@ -1812,11 +1485,6 @@ static void dust_to_bad(cell *c)
   }
  else
   {
-  if (snap_activity('e'))
-   {
-   snap_show_text("dust to bad");
-   snap_monitor();
-   }
   set_bad_cell(c);
   }
  for (c1=c->prev;
@@ -1846,12 +1514,6 @@ static void intval(cell *c,cell *cb)
   l1=c1->vers[0].let;
   fe=fm=0;
   c2=c1->next;
-  if (db_status) snap_newcell(c1);
-  if (snap_activity('e'))
-   {
-   snap_show_text("pairing");
-   snap_monitor();
-   }
   if (c2==c)
    fe=1;
   else
@@ -2147,13 +1809,6 @@ static void intval(cell *c,cell *cb)
        c2->left=c2->col;
        c2->right=c2->col+c2->w;
        c1=c2;
-       if (db_status)
-           snap_newcell(c1);
-       if (snap_activity('e'))
-       {
-           snap_show_text("pairing OK");
-           snap_monitor();
-       }
   }
   }
 
@@ -2305,13 +1960,6 @@ void clean_punct()
         continue;
     if (R->col - (L->col+L->w) <= gap )
     {
-      if (snap_activity('f'))
-        {
-        sprintf(str,"too closed - delete");
-        snap_show_text(str);
-        snap_newcell(C);
-        snap_monitor();
-        }
       C=hide(C);
     }
   }
@@ -2447,14 +2095,7 @@ for (c=(cell_f())->next; (cc=c->next)!=NULL; c=c->next)
 		case 't': c->vers[0].let = t_inv_roof; break;
 		}
 
-	if (db_status)
-		snap_newcell(c);
 
-	if (snap_activity('e'))
-		{
-		snap_show_text("czech_dt_glue_apostroph");
-		snap_monitor();
-		}
 	}
 
 }

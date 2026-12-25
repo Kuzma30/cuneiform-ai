@@ -78,8 +78,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define pen_roof_upright 100
 #define pen_roof_itun 32
 #define pen_roof_itm  64
-extern uchar db_trace_flag;  // 2 - more detailed estimate (ALT-F7)
-extern char db_status;
 extern char db_pass;
 static int fl_sort_vers;
 static char leg_midw, leg_uneven, leg_maxpos, leg_minpos, leg_botw, pen_ne,
@@ -117,10 +115,7 @@ static const char *legs_err[]={
  "1-2 # 2-3"
 };
 
-static char roof_incompl[]={"incomplete roof/floor"};
-static char roof_hole[]={"gap not in place"};
 
-void est_snap(char user,cell *C,const char *txt);
 static uchar pen_roofm[8]={0,2,4,12,24,36,48,100};
 static uchar pen_roofn[8]={0,2,4,12,24,36,48,100};
 static uchar pen_iroofn[8]={0,0,0,0,12,36,48,100};
@@ -310,13 +305,6 @@ void atlant(cell *AA, s_glue *GL, int16_t flag, int16_t flag_m)
 
   if (hh1 < hhmin) hh1=hhmin;
   if (hh2 > hhmax) hh2=hhmax;
-  if (db_status && (db_trace_flag & 2))
-  { char ww[80];
-    sprintf(ww,"leg zone: 1/3: (%d-%d); %d: (%d-%d) %d: (%d-%d) (%d-%d)",
-                                h1,h2, wt1, hhi1, hhi2,
-                                                    wt2, hh1,hh2, hhmin, hhmax);
-    est_snap(db_pass,AA,ww);
-  }
   thmdle=(hh1+hh2)>>1;
   R01=thmdle-1; if (R01 < hh1) R01=hh1;
   R02=thmdle+1; if (R02 > hh2) R02=hh2;
@@ -325,8 +313,6 @@ void atlant(cell *AA, s_glue *GL, int16_t flag, int16_t flag_m)
   thmdle=hzone/2;
   if ((hzone*3  < hc) && (hzone < 3))         // too small 3-leg zone
   {
-   if (db_status && (db_trace_flag & 2))
-     est_snap(db_pass,AA,"small leg zone");
     del_vers(AA,7,100);
     goto retsort;
   }
@@ -357,7 +343,6 @@ get_lines:
         //// 93.01.26 long nonfree leg begins or ends outside test zone
         if ((h1 >= R02) || (h2 <= R01))
         {
-          est_snap(db_pass,AA,"nonfree leg");
           del_vers(AA,7,100);
           goto retsort;
         }
@@ -469,19 +454,12 @@ skip:
  ehh=hhh=hzone;
  goto mn_again;
 mn_error:
-if (db_status && (db_trace_flag & 2))
-{ char ww[80];
-  sprintf(ww," %s %d %d ",legs_err[mn_err],shh+hbase, ehh+hbase);
-  est_snap(db_pass,AA,ww);
-}
  if (des & 4) goto del_all;
  if (des & 1) { shh++; hhh--; }
  if (des & 2) { ehh--; hhh--; }
 mn_again:
  if (hhh < 4)
  {
-   if (db_status && (db_trace_flag & 2))
-     est_snap(db_pass,AA,"too small leg zone");
  del_all:
    if (mn_err >= 32) mn_err=0;
    pen_leg = pens_leg[mn_err];
@@ -576,8 +554,6 @@ mn_again:
    {
      if ((flag_m & 2) && (nok==0))       // 'n'
      {
-       if (db_status && (db_trace_flag & 2))
-         est_snap(db_pass,AA,"italic n");
        if (botw1 > 2)        // 1st leg  wider at bottom
          { des=2; mn_err=1; goto u1_test; }
          //zone_err(2,1)
@@ -598,8 +574,6 @@ mn_again:
      u1_test:
      if ((flag_m & 4) && (uok == 0))  // 'u'
      {
-       if (db_status && (db_trace_flag & 2))
-          est_snap(db_pass,AA,"italic u");
        if (botw2 < -2)       // 2nd leg  wider at top
          zone_err(1,4)
        if (botw12 > 2)       // interleg wider at bottom
@@ -616,8 +590,6 @@ mn_again:
    }
    else    // NON_ITALIC legs
    {
-     if (db_status && (db_trace_flag & 2))
-        est_snap(db_pass,AA,"upright u,n");
      if (unev12 > 2)       // interleg uneven
        zone_err(3,11)
      if (unev1 > 2)
@@ -755,8 +727,6 @@ wrk3:
    }
    if (ital_un)
    {
-     if (db_status && (db_trace_flag & 2))
-        est_snap(db_pass,AA,"italic m");
      if (botw1 > 2)         // 1st leg  wider at bottom
        zone_err(2,1)
      if (botw2 > 2)         // 2nd leg  wider at bottom
@@ -791,8 +761,6 @@ wrk3:
    }
    else   // NON_ITALIC
    {
-     if (db_status && (db_trace_flag & 2))
-        est_snap(db_pass,AA,"upright m");
      if (unev1 > 2)
        zone_err(3,2)      // 1st uneven
      if (unev2 > 2)
@@ -892,14 +860,10 @@ wrk3:
       else
         p=pen_iroofn[d];
       del_vers(AA,2,(uchar)p);
-      if (db_status && (db_trace_flag & 2))
-         est_snap(db_pass,AA,roof_incompl);
       goto retsort;
     }
     else
     {
-      if (db_status && (db_trace_flag & 2))
-         est_snap(db_pass,AA,roof_incompl);
       pen_roof = (ital_un) ?  pen_roof_itun : pen_roof_upright;
       goto del_n_roof;
     }
@@ -930,8 +894,6 @@ wrk3:
         gap_bnd_up += ital_inc;
     }
     if (minrx < gap_bnd_up) goto tryu;        // close to (left leg at its top)
-    if (db_status && (db_trace_flag & 2))
-      est_snap(db_pass,AA,roof_hole);
     pen_roof = 100;
     goto del_n_roof;
   }
@@ -974,14 +936,10 @@ horizu:
       else
         p=pen_ifloor[d];
       del_vers(AA,4,(uchar)p);
-      if (db_status && (db_trace_flag & 2))
-        est_snap(db_pass,AA,roof_incompl);
       goto retsort;
     }
     else
     {
-      if (db_status && (db_trace_flag & 2))
-        est_snap(db_pass,AA,roof_incompl);
       pen_roof = 100;
       goto del_u_roof;
     }
@@ -1001,8 +959,6 @@ horizu:
   if (minrx >= (e1[thmdle]-2)) goto retsort;  // arc under leg
   if (minroof <= (i+2)) goto retsort;		// not too deep gap
 del_u_roof:
-  if (db_status && (db_trace_flag & 2))
-    est_snap(db_pass,AA,roof_hole);
   del_vers(AA,4,pen_roof);
   goto retsort;
 
@@ -1020,8 +976,6 @@ horizm:
      }
      if (d > 7) d=7;
      del_vers(AA,1,pen_roofm[d]);
-     if (db_status && (db_trace_flag & 2))
-       est_snap(db_pass,AA,roof_incompl);
      goto retsort;
    }
   else       // nonglued - all must be covered
@@ -1065,8 +1019,6 @@ horizm:
   pen_roof = 32;   // not at right side of 2nd leg
   if (minrx < (e1[thmdle] - lp1[thmdle]-1))
     pen_roof = pen_roof_upright;
-  if (db_status && (db_trace_flag & 2))
-    est_snap(db_pass,AA,roof_hole);
 del_m_roof:
   del_vers(AA,1,pen_roof);
 

@@ -307,13 +307,44 @@ def fold(files, ps):
                 break
         files[p] = fd.finalize(t)
 
+def assumed_vars(files, blanks, assume):
+    """Occurrences of variables the caller has proven constant by hand
+    (--assume name=LIT).  Reads are replaced, assignments and whole
+    declarations of that literal are deleted; anything else is reported
+    and left alone for a manual fix."""
+    out = {}
+    for name, lit in assume.items():
+        occ = []
+        rx = re.compile(r'\b%s\b' % re.escape(name))
+        for p, b in blanks.items():
+            for m in rx.finditer(b):
+                c = classify(b, m.start(), name)
+                if c[0] == 'read' or (c[0] in ('assign', 'decl') and c[1] in (None, lit)):
+                    occ.append((p, m.start(), c))
+                else:
+                    ln = b.count('\n', 0, m.start()) + 1
+                    fd.log.append('%s:%d: assumed %s left: %s' % (p, ln, name,
+                                  ' '.join(files[p].split('\n')[ln - 1].split())[:100]))
+        out[name] = (lit, occ)
+    return out
+
 def main():
     root = sys.argv[1]
     skip = set()
     if '--skip' in sys.argv:
         skip = set(sys.argv[sys.argv.index('--skip') + 1].split(','))
+    assume = {}
+    if '--assume' in sys.argv:
+        for kv in sys.argv[sys.argv.index('--assume') + 1].split(','):
+            k, v = kv.split('=')
+            assume[k] = lit_kind(v)
     files = load(root)
     orig = dict(files)
+    if assume:
+        blanks = {p: fd.blank(t) for p, t in files.items()}
+        ch = apply_vars(files, assumed_vars(files, blanks, assume))
+        fold(files, ch)
+        skip |= set(assume)
     for rnd in range(30):
         blanks = {p: fd.blank(t) for p, t in files.items()}
         vs = find_vars(files, blanks, skip)

@@ -70,7 +70,6 @@ extern  int16_t      minrow,bbs1,bbs2,bbs3,bbs4,Nb1,Nb2,Nb3;
 
 void snap_clear_screen(void);
 
-extern uchar  db_status;              // snap presence byte
 int16_t up_position,dw_position;
 static int16_t Alik_count_int_number(pchar Praster,int16_t len_row);
 int16_t LeftDistance(uchar *RASTER, int16_t NWIDTH);
@@ -160,13 +159,6 @@ pchar prod_two;
 	 if(!Alik_kill_left_right_points(cut_points,CP))
             *++Pcut_points = CP;
 #ifdef Alikc
-   if( db_status && snap_activity('j'))
-      {
-       buf=snap;
-       buf+=SPRINTF(buf,"Letter C Left=%d,Right=%d ",Left,Right);
-       Alik_snap_show_raster(raster_frag,SourceRaster,snap,hgt,rx_bite,
-                             product,prod_two,Pen);
-      }
 #endif
 	}
       }
@@ -217,11 +209,6 @@ MasIntervals1 MI1[MAX_CUT_POINT_NUMBER];
   {
    /*  ┌КГ╔А╚О╔БАО ╝А╜╝╒═╜╗╔ └ */
 #ifdef Alikd
-   if(db_status && snap_activity('j'))
-      {
-       buf=snap;
-       buf+=SPRINTF(buf,"       ▌А╜╝╒═╜╗╔ └ \n");
-      }
 #endif
 
   while(up_ot_bbs3<3)
@@ -265,8 +252,6 @@ MasIntervals1 MI1[MAX_CUT_POINT_NUMBER];
         if(lb1-lb >= MIN_OSNOV_D)
 	 {
 #ifdef Alikd
-          if( db_status && snap_activity('j') )
-          buf+=SPRINTF(buf," (%d,%d) ",lb-1,lb1-1);
 #endif
           MI[ColOst].osnl=lb;  MI[ColOst].osnr=lb1;
           MI[ColOst].lb=MI[ColOst].rb=MI[ColOst].wf=0;
@@ -277,8 +262,6 @@ MasIntervals1 MI1[MAX_CUT_POINT_NUMBER];
         if(rb-rb1 >= MIN_OSNOV_D)
 	 {
 #ifdef Alikd
-          if( db_status && snap_activity('j') )
-          buf+=SPRINTF(buf," (%d,%d) ",rb1-1,rb-1);
 #endif
           MI[ColOst].osnl=rb1;  MI[ColOst].osnr=rb;
           MI[ColOst].lb=MI[ColOst].rb=MI[ColOst].wf=0;
@@ -289,8 +272,6 @@ MasIntervals1 MI1[MAX_CUT_POINT_NUMBER];
       else
        {
 #ifdef Alikd
-   if( db_status && snap_activity('j') )
-       buf+=SPRINTF(buf," (%d,%d) ",lb-1,rb-1);
 #endif
         MI[ColOst].osnl=lb;  MI[ColOst].osnr=rb;
 	MI[ColOst].lb=MI[ColOst].rb=MI[ColOst].wf=0;
@@ -300,9 +281,6 @@ MasIntervals1 MI1[MAX_CUT_POINT_NUMBER];
      }
 
 #ifdef Alikd
-   if( db_status && snap_activity('j') && ColOst)
-       Alik_snap_show_raster(raster_frag,SourceRaster,snap,dy,dx,
-                             product,product_two,penalty);
 #endif
 
    if(ColOst)
@@ -378,13 +356,6 @@ con:	 MI[i].wf=MAX(MI[i].wf,rb-lb+1);
        if(MI[i].cvl && (MI[i].cvm || MI[i].cvr))
         {
 #ifdef Alikd
-   if( db_status && snap_activity('j'))
-      {
-       buf=snap;
-       buf+=SPRINTF(buf," ╓ left position=%3d ",MI[i].lb-1);
-       Alik_snap_show_raster(raster_frag,SourceRaster,snap,dy,dx,
-                             product,product_two,penalty);
-      }
 #endif
 	 if(MI[i].wf>1)     CP=dx-MI[i].lb;
 	 else               CP=dx-(MI[i].lb-1);
@@ -399,21 +370,6 @@ con:	 MI[i].wf=MAX(MI[i].wf,rb-lb+1);
      if(MI[i].cvl || MI[i].cvm || MI[i].cvr)
       {
 #ifdef Alikd
-   if( db_status && snap_activity('j'))
-     {
-       buf=snap;
-
-       if(MI[i].cvl && !MI[i].cvm && !MI[i].cvr)
-         buf+=SPRINTF(buf," Ф ╗╚╗ И right position=%3d ",MI[i].lb+MI[i].wf);
-       else
-         if(MI[i].cvr)
-            buf+=SPRINTF(buf," ╓ right position=%3d ",MI[i].rb);
-         else
-            buf+=SPRINTF(buf," ╓ right position=%3d ",MI[i].mb);
-
-       Alik_snap_show_raster(raster_frag,SourceRaster,snap,dy,dx,
-                             product,product_two,penalty);
-      }
 #endif
        if(MI[i].cvl && !MI[i].cvm && !MI[i].cvr)
 			  CP=MI[i].lb+MI[i].wf-1;
@@ -431,13 +387,6 @@ con:	 MI[i].wf=MAX(MI[i].wf,rb-lb+1);
        if(MI[i].cvm && MI[i].cvl && MI[i].cvr)
         {
 #ifdef Alikd
-   if( db_status && snap_activity('j'))
-      {
-       buf=snap;
-       buf+=SPRINTF(buf," ╓ seredina=%3d ",MI[i].mb);
-       Alik_snap_show_raster(raster_frag,SourceRaster,snap,dy,dx,
-                             product,product_two,penalty);
-      }
 #endif
 	 CP=dx-MI[i].mb;
 //	 if(!Alik_kill_left_right_points(cut_points,CP))
@@ -676,16 +625,6 @@ Coor_brus CB[MaxCountBrus+1];  // +1 Nick 24.08.2002, was bug
    if(CountBrus<1) return;
 
 #ifdef AlikBrus
-   if( db_status && snap_activity('j') && CountBrus)
-      {
-       buf=snap;
-       buf+=SPRINTF(buf,"LRHP \n");
-       for(j=1;j<=CountBrus;j++)
-             buf+=SPRINTF(buf,"(%2d,%2d,%d,%d) ",
-                CB[j-1].L,CB[j-1].R,CB[j-1].H,CB[j-1].P);
-       Alik_snap_show_raster(raster_frag,SourceRaster,snap,hgt,rx_bite,
-                             product,product_two,penalty);
-      }
 #endif
 
    for(j=0; j<CountBrus; ++j)
@@ -715,12 +654,6 @@ Coor_brus CB[MaxCountBrus+1];  // +1 Nick 24.08.2002, was bug
               else  break;
               interval=n;
 #ifdef AlikBrus
-   if( db_status && snap_activity('j'))
-      {
-       buf=snap; buf+=SPRINTF(buf," ╚ position=%3d ",CB[j].R-interval-1);
-       Alik_snap_show_raster(raster_frag,SourceRaster,snap,hgt,rx_bite,
-                             product,product_two,penalty);
-      }
 #endif
              *++Pcut_points = rx_bite-(CB[j].R-interval);
              j++;
@@ -742,13 +675,6 @@ Coor_brus CB[MaxCountBrus+1];  // +1 Nick 24.08.2002, was bug
 		if(*(penalty+CB[j+1].R)==0)       ++CB[j+1].R;
 
 	#ifdef Alikt
-	   if( db_status && snap_activity('j'))
-		  {
-		   buf=snap;
-		   buf+=SPRINTF(buf," Б position1=%3d position2=%3d",CB[j].L,CB[j+1].R);
-		   Alik_snap_show_raster(raster_frag,SourceRaster,snap,hgt,rx_bite,
-								 product,product_two,penalty);
-		  }
 	#endif
 
 	if(CB[j].L>MINCOL+2 &&
@@ -770,13 +696,6 @@ Coor_brus CB[MaxCountBrus+1];  // +1 Nick 24.08.2002, was bug
   if((CB[CountBrus-1].R-CB[CountBrus-1].L)>=5 && CB[CountBrus-1].H >=3)
    {
 #ifdef AlikBrus
-   if( db_status && snap_activity('j'))
-      {
-       buf=snap;
-       buf+=SPRINTF(buf," serif position=%3d ",CB[CountBrus-1].L);
-       Alik_snap_show_raster(raster_frag,SourceRaster,snap,hgt,rx_bite,
-                             product,product_two,penalty);
-      }
 #endif
        *++Pcut_points = rx_bite-CB[CountBrus-1].L-1;
    }
@@ -912,11 +831,6 @@ uint16_t  min_pen;
    if(i==5)  dw_ot_bbs3=2;
    /*  ┌КГ╔А╚О╔БАО Е╒╝АБ╗╙ ╝Б ⌠ */
 #ifdef Aliky
-   if(db_status && snap_activity('j'))
-      {
-       buf=snap;
-       buf+=SPRINTF(buf,"       •╒╝АБ╗╙ ⌠ \n");
-      }
 #endif
 
  CurPos = SourceRaster+(dy-i+dw_ot_bbs3)*hor_byte;
@@ -951,12 +865,6 @@ uint16_t  min_pen;
     CurCP = cut_points + *cut_points;
     width_tail=right-left;
 #ifdef Aliky
-    if( db_status && snap_activity('j'))
-     {
-      buf+=SPRINTF(buf,"left=%d  , right=%d \n",left,right);
-      Alik_snap_show_raster(raster_frag,SourceRaster,snap,dy,dx,product,
-                            product_two,penalty);
-     }
 #endif
 /*************     ▌╞Ю╔╓╔╚О╔╛ ╚╔╒ЦН Б╝Г╙Ц      *************/
   if(left >= MINCOL)
@@ -1010,14 +918,6 @@ uint16_t  min_pen;
     if(dx-right>=MINCOL) { *++CurCP=dx-right;*cut_points+=1;}
    }
 #ifdef Aliky
-    if( db_status && snap_activity('j'))
-     {
-      buf=snap;
-      buf+=SPRINTF(buf,"letter y: left=%d,right=%d, LeftDist=%d,RightDist=%d,flag_near=%d\n",
-                   left,right,LeftDist,RightDist,flag_near);
-      Alik_snap_show_raster(raster_frag,SourceRaster,snap,dy,dx,product,
-                            product_two,penalty);
-     }
 #endif
    }
   }

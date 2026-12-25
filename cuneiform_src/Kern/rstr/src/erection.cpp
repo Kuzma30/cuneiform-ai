@@ -94,9 +94,7 @@ static int16_t  local_pass;
 static int16_t  hist[256], num_extr, max_incline, line_incline;
 static uchar extr[4];
 
-  extern uchar db_status       ;    // snap presence byte
   extern uchar langSer, langUkr;
-  extern uchar db_trace_flag   ;    // snap-detail presence byte
   extern uchar db_pass         ;    // snap-pass indicator
   extern int16_t  nIncline        ;    // global page incline
   extern int16_t  pitchsize       ;    // string pitch
@@ -522,21 +520,11 @@ int16_t          av_inc=0, n_inc=0;
 local_pass=pass;
 if( !setup_incline_word(cell_f()->nextl,cell_l(), TRUE) )
   {
-  if( db_status && snap_activity('i') )
-    {
-    snap_show_text("ERECT : No erection images");
-    snap_monitor();
-    }
   clear_incline_word(cell_f()->nextl,cell_l());
   return 0;
   }
 
 
-if( db_status && snap_activity('i') )
- {
- snap_show_text("ERECT : Begin erection words");
- snap_monitor();
- }
 
 c       = cell_f() ;
 incline = FALSE    ;
@@ -550,7 +538,7 @@ while(1)
   e = erect_end_word(c, wrd, &word_len, (int16_t)(bl.ps/2) );
   strcpy((char*)(&buf[14]),(const char*)(wrd));
   erect_page_words++;
-  sc = snap_stopcell(c,e)?snap_get_stopcell():NULL;
+  sc = NULL;
   tmp = c->prev;
   inc = erection_incline_word(c, e, bl.b3, 0);
   if( inc && !local_pass )
@@ -562,7 +550,7 @@ while(1)
     }
 
 #ifdef STEND_INC
-  if( inc && !(db_status && snap_activity('i')) )
+  if(inc)
     {
     set_page_name(str);
     if( strcmp(str, oldstr) )
@@ -591,21 +579,6 @@ while(1)
     }
 #endif
 
-  if( db_status && snap_activity('i') )
-    {
-    if( inc || sc )
-      {
-      if( inc )
-        sprintf((char*)(wrd),"(%d)",inc);
-      else
-        sprintf((char*)(wrd),"(no erection)");
-      if( no_res )
-        strcat((char*)(buf),(const char*)(wrd))      ;
-      snap_newcell(sc?sc:tmp->next)        ;
-      snap_show_text((const char*)(buf))    ;
-      snap_monitor()         ;
-      }
-    }
   if( e==NULL )
     break;
   c = e;
@@ -613,11 +586,6 @@ while(1)
 if( n_inc )
     erection_inc = av_inc / n_inc;
 clear_incline_word(cell_f()->nextl,cell_l());
-if( db_status && snap_activity('i') )
- {
- snap_show_text("ERECT : End erection words ");
- snap_monitor();
- }
 
 return(uchar) incline ;
 }

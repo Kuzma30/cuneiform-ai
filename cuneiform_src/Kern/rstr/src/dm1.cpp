@@ -85,7 +85,6 @@ static struct cut_elm cut_pnts[64];
 static struct {int16_t row,col,count;} debug_try_cut ={0};
 
 struct cut_elm *my_cut_points;  //ALIK 01-31-96 04:56pm
-int16_t    show_cut_points;
 
 static SVERS sv00, svown;
 static B_LINES my_bases;
@@ -115,8 +114,6 @@ static int16_t forbid_stick_cut(cell *,cut_pos *,int16_t);
 
 #define TUR_PALKA_POROG 211
 
-extern uchar db_status;	// snap presence byte
-extern uchar db_trace_flag;  // 2 - more detailed estimate (ALT-F7)
 extern uchar fax1x2;
 extern char db_pass;
 extern uchar language;
@@ -127,46 +124,15 @@ extern int16_t line_number;
 extern FILE *dbg_f;
 static void corr_cut();
 c_comp * env_to_show;
-int16_t w_to_show, h_to_show, row_to_show, col_to_show;
 
 static char log_str[256], *log_s;
 
 static void lsnap(char user,cell *C,const char *txt, int16_t p)
 {
  char wrk[16];
- if (!db_status) return;
- snap_newcell(C);
- if (snap_activity(user))
-  {
-  strcat (wch, txt);
-  sprintf (wrk,"p=%d ",p);
-  strcat (wch,wrk);
-  snap_show_text(wch);
-  snap_monitor();
-  }
+ return;
 }
 
-void est_snap(char user,cell *C,const char *txt)
-{
- if (!db_status) return;
- snap_newcell(C);
- if (snap_activity(user))
- {
-   cell cWRK;
-   if (env_to_show)
-   {
-     memcpy (&cWRK, C, sizeof (cWRK));
-     C->env = env_to_show;
-     C->r_row = row_to_show; C->r_col = col_to_show;
-     C->w = w_to_show; C->h = h_to_show;
-     C->cg_flag &= ~c_cg_noenv;
-   }
-   snap_show_text(txt);
-   snap_monitor();
-   if (env_to_show)
-     memcpy (C,  &cWRK, sizeof (cWRK));
- }
-}
 
 
 //static int dc_cnt=0;
@@ -524,7 +490,6 @@ static cell * try_glue(s_glue *GL, cell *BC)
    }
 
  }
- glsnap(db_pass,CC,"collected by glue");
  return CC;
 }
 
@@ -537,10 +502,8 @@ cell * finpat(cell *BC, s_glue *GL, int16_t var, uchar flag, uchar pen)
  cell_to_svcell(BC);
  p1 = BC->vers[0].prob;
  p1-=pen;
- snap_newcell(BC);
  if ((var & 8) && language != PUMA_LANG_RUSSIAN) // Valdemar
  {
-   glsnap(db_pass,BC,"to cut accent");
 
    // В Литовском много нижних акцентов. 13.08.2001 E.P.
    if(language==PUMA_LANG_LITHUANIAN ||
@@ -560,11 +523,9 @@ cell * finpat(cell *BC, s_glue *GL, int16_t var, uchar flag, uchar pen)
 
    return BC;
  }
- glsnap(db_pass,BC,"to collect");
  nsc=crepat(BC,GL,var,flag);              // close and far cells to list
  if (nsc < 2)
  {
-   glsnap('a',BC,"??? nothing collected ");
    return BC;
  }
  crecell(BC,GL,6);   // calculate final box, don't restore row, col, w, h
@@ -581,7 +542,6 @@ cell * finpat(cell *BC, s_glue *GL, int16_t var, uchar flag, uchar pen)
      GLM.flarg = GFcut;               // artifact
      GLM.arg   = GAtigr;
      estcomp('a',BC,&sv0,TRS2,0,0,&GLM,&cposd,&cposd,0,0,0);
-     glsnap('a',GC,"Too bad estimate ");
      del_cell (GC);
      return BC;
    }
@@ -591,7 +551,6 @@ cell * finpat(cell *BC, s_glue *GL, int16_t var, uchar flag, uchar pen)
      WC=GL->celist[n];
      del_cell(WC);
    }
-   glsnap('a',GC,"cells delelted");
    return GC;
  }
  /***
@@ -604,7 +563,6 @@ cell * finpat(cell *BC, s_glue *GL, int16_t var, uchar flag, uchar pen)
  ****/
  compose_cell (nsc,GL->celist,BC);
 // BC->cg_flag |= c_cg_noenv;
- glsnap('a',BC,"cell envelope corrected");
  return BC;
 }
 
@@ -623,30 +581,10 @@ static int16_t allow_comp(cell *B1, int16_t bnd1, int16_t bnd2, int16_t p0)
 	  ) ||
       (c1==invers_exm) || (c1==invers_qm)))
     return 1;
-  if (db_status && (db_trace_flag & 2))
-    est_snap(db_pass,B1,"<= bnd - not to be 'best'");
   return 0;
 }
 
 
-void cmp_snap (cell *B1, const char *txt, int16_t n, cell **clist)
-{
-  c_comp *my_list [8];
-  if (n > 1)
-  {
-    int16_t i;
-//    est_snap (db_pass, B1, "before");
-    if (n >= 8) n=8;  // protect my_list
-    for (i=0; i<n; i++)
-      my_list[i] = clist[i]->env;
-    env_to_show = compose_comp (n,my_list);
-    row_to_show = env_to_show->upper;
-    col_to_show = env_to_show->left;
-    w_to_show = env_to_show->w;
-    h_to_show = env_to_show->h;
-  }
-  est_snap (db_pass, B1, txt);
-}
 
 
 static int16_t rec_own(cell *B1,s_glue *GL,int16_t bnd1,int16_t bnd2, int16_t dupf,int16_t *disd)
@@ -676,8 +614,6 @@ static int16_t rec_own(cell *B1,s_glue *GL,int16_t bnd1,int16_t bnd2, int16_t du
  emax=B1->vers[0].prob;
  clet=B1->vers[0].let;
  if (ncl < 0)   { rest_vers(B1,&(sv_v[0])); e=emax; goto rst1; }
-    if (db_status && (db_trace_flag & 2))
-       est_snap(db_pass,B1,"cell itself");
  dmBOX(B1,GL);
  SBOX_to_static();
  dip[0]=0;			// no dust in pattern
@@ -706,8 +642,6 @@ rst1:
   if (dupf > 1)           // upper dust near cell
     if (dust_usage)       // best letter uses dust itself
       {
-        if (db_status && (db_trace_flag & 2))
-          est_snap(db_pass,B1,"ignore Dust");
         n1=2;
         goto boxbad;
       }      // so don't make a box with dust;
@@ -718,8 +652,6 @@ rst1:
     n1=crecell(B1,GL,3);  // calculate box  (in SBOX environmemt)
     if (n1 < 0)
       goto boxbad;
-    if (db_status && (db_trace_flag & 2))
-      cmp_snap(B1,"close Dust",n1,GL->celist);
     set_bad_cell(B1);
     dmBOX(B1,GL);
     save_vers(B1,&(sv_v[1]));
@@ -740,8 +672,6 @@ boxbad:
    {
    n2=crecell(B1,GL,3);
    if (n2<0) goto dosur;
-   if (db_status && (db_trace_flag & 2))
-      cmp_snap(B1,"close Bad & Dust",n2,GL->celist);
 //     est_snap(db_pass,B1,"close Bad & Dust");
    set_bad_cell(B1);
    dmBOX(B1,GL);
@@ -767,9 +697,6 @@ dosur:
    {
      n3=crecell(B1,GL,3);
      if (n3<0) goto surbad;
-     if (db_status && (db_trace_flag & 2))
-//       est_snap(db_pass,B1,"far Dust");
-	cmp_snap(B1,"far Dust",n3,GL->celist);
      set_bad_cell(B1);
      dmBOX(B1,GL);
      save_vers(B1,&(sv_v[3]));
@@ -791,9 +718,6 @@ surbad:
    {
      n4=crecell(B1,GL,3);
      if (n4 < 0) goto fin;
-     if (db_status && (db_trace_flag & 2))
-//       est_snap(db_pass,B1,"far Bad & Dust");
-       cmp_snap(B1,"far Bad & Dust",n4,GL->celist);
      set_bad_cell(B1);
      dmBOX(B1,GL);
      save_vers(B1,&(sv_v[4]));
@@ -935,11 +859,6 @@ fin:
         GL->fres = 0;
         }
   }
-  if (db_status && (db_trace_flag & 2))
-  {  char b[32];
-     sprintf(b,"best var %d",max_var);
-     est_snap(db_pass,B1,b);
-  }
   take_kit_addr((puchar)((void*)KITA));
   env_to_show = 0;
   return ans;
@@ -983,8 +902,6 @@ int16_t estcomp(char user, cell *B1, SVERS *save, int16_t trs, int16_t bnd1, int
  GL->var=0;
  if (GL->arg & GAtigr)                    // request for full estimation
  {   recog_cell(B1);
-  if (db_status && (db_trace_flag & 2))
-    est_snap(db_pass,B1,"events");
  }
  c = B1->vers[0].let;
  p1= B1->vers[0].prob;
@@ -1042,8 +959,6 @@ int16_t estcomp(char user, cell *B1, SVERS *save, int16_t trs, int16_t bnd1, int
      madeBOX=1;
      atlant(B1,GL,3,flag_m);
      p1=B1->vers[0].prob;
-     if (db_status && (db_trace_flag & 2))
-       est_snap(db_pass,B1,"atlant");
      if (c_sacc != 'm')
      {
        rest_vers(B1,&svown);              // native u,n,rt -
@@ -1141,11 +1056,6 @@ int16_t estcomp(char user, cell *B1, SVERS *save, int16_t trs, int16_t bnd1, int
      stick_center_study(B1,GL,1);      // Oleg : 07.08.92.
      p1 = B1->vers[0].prob;
    deciBOX:
-     if (db_status && (db_trace_flag & 2))
-     {
-       sprintf (wrk,"single discrim; p=%d", p1);
-       est_snap(db_pass,B1,wrk);
-     }
      if (p1 <= 2) p1=2;
      if (p1 < trs)        // single version to be cut
      {
@@ -1164,15 +1074,11 @@ int16_t estcomp(char user, cell *B1, SVERS *save, int16_t trs, int16_t bnd1, int
          B1->vers[0].prob=0;
          B1->nvers = 0;
          B1->flg = c_f_bad;
-         if (db_status && (db_trace_flag & 2))
-           est_snap(db_pass,B1,"p<170 to BOX FULL");
          goto estiBOX;
        }
        // not solid, but not too bad  (170 -- trs)
        rest_vers(B1,&svown);
     argBOX_ready:
-       if (db_status && (db_trace_flag & 2))
-         est_snap(db_pass,B1,"170 < p1 < 220 --> to BOXes");
        goto estiBOX;
      }
      // reliable single >= trs after all discrim.
@@ -1182,8 +1088,6 @@ int16_t estcomp(char user, cell *B1, SVERS *save, int16_t trs, int16_t bnd1, int
  // PERSONAL DISCRIMINATIONS: unreliable cutten letters
        if (c==liga_rt)    // 'rt'
        {  p1-=50; if (p1<2) p1=2; B1->vers[0].prob = p1; }
-       if (db_status && (db_trace_flag & 2))
-         est_snap(db_pass,B1,"cutten p>220 --> to BOXes");
        goto estiBOX;        // artifact - estimate by BOX with events' value
      }
      B1->vers[0].prob=p1;
@@ -1196,8 +1100,6 @@ int16_t estcomp(char user, cell *B1, SVERS *save, int16_t trs, int16_t bnd1, int
    // cutten letter (stick & others) --> BOX
    if (GL->flarg & GFcut)
    {
-      if (db_status && (db_trace_flag & 2))
-        est_snap(db_pass,B1,"CUT/GLUE to BOX");
       goto estiBOX;    // cutten version - estimate by BOX
    }
 	 if (memchr("1lI()[]{}!",c,10) || c==liga_i ||
@@ -1209,8 +1111,6 @@ int16_t estcomp(char user, cell *B1, SVERS *save, int16_t trs, int16_t bnd1, int
     if (signif_line_count(B1) == 1)
     {
      svarg=GL->arg;
-     if (db_status && (db_trace_flag & 2))
-       est_snap(db_pass,B1,"stick, 1 big line -- test 29500");
      GL->arg |= GABOXs;         // direct request
      crepat(B1,GL,0,0);
      crecell(B1,GL,3);         // make raster, box
@@ -1227,16 +1127,12 @@ int16_t estcomp(char user, cell *B1, SVERS *save, int16_t trs, int16_t bnd1, int
      }
      // weak stick
      B1->flg = c_f_bad;  B1->vers[0].prob=0;  B1->vers[0].let=bad_char;
-     if (db_status && (db_trace_flag & 2))
-       est_snap(db_pass,B1,"p < 29500 - BOX FULL");
      goto estiBOX;
    }
    // usual native letter (unknown as to be tested against some discrim. rule
    pans=B1->vers[0].prob;
    pmsg = msingl;
  test_BOX_request:
-   if (pmsg && db_status && (db_trace_flag & 2))
-     est_snap(db_pass,B1,pmsg);
  if ((GL->arg & GABOXR) == 0)
    goto retp;  // no direct request (for boxes ?)
  }  // let & single
@@ -1249,8 +1145,6 @@ int16_t estcomp(char user, cell *B1, SVERS *save, int16_t trs, int16_t bnd1, int
    {
  estiBOX:
     madeBOX=1;
-    if (db_status && (db_trace_flag & 2))
-      est_snap(db_pass,B1,"to make all BOXes");
     flg_own = 0;   // estimated by 5-box
     if( !( B1->accent_leader &&
 			( is_cen_language(language)    || // 05.09.2000 E.P.
@@ -1285,23 +1179,11 @@ int16_t estcomp(char user, cell *B1, SVERS *save, int16_t trs, int16_t bnd1, int
     }
 retp:
  save_vers(B1,save);
- if (db_status)
- {
-  if (user=='a')
-    sprintf (wch,"(%d,%d) v=%d ",pnt1,pnt2,iv);
-  else
-    glsnap('b',B1,"");
- }
  if (flg_own && (dup>1))  /* upper dust near letter */
  {
    dust_mon_flag = 1;
    pans=(uchar)discrid(B1,dust_monus);
    pans &= 0xfe ;
-   if (db_status && (db_trace_flag & 2))
-   {
-      sprintf(wrk,"%d: -%d for upper dust",pans,dust_monus);
-      est_snap(db_pass,B1,wrk);
-   }
  }
  return pans;
 }
@@ -1348,11 +1230,6 @@ i1 = p-croat;
 p = (uchar*)(memchr(model,c,sizeof(model)/sizeof(model[0]) )) ;
 if( !p )
   return;
-if ( db_status && (db_trace_flag & 4) &&  snap_activity(db_pass) )
-  {
-  snap_show_text("Kill linear identical accent");
-  snap_monitor();
-  }
 i2 = p-model;
 if( i1==i2 )
   {
@@ -1439,11 +1316,6 @@ else if (c==let_sans_acc[c2])
 else
 	return;
 
-if ( db_status && (db_trace_flag & 4) &&  snap_activity(db_pass) )
-  {
-  snap_show_text("Kill linear identical accent");
-  snap_monitor();
-  }
 
 del_version(B1, c3);
 B1->vers[0].let = c4;
@@ -1547,7 +1419,6 @@ forwb:;
  if (!tsimple(B1))
    goto forwb;
  get_b_lines(B1,&my_bases);
- snap_newcell(B1);
  GL.flarg = GFbadr + GFbadl;
  GL.arg = GAallest;
  PROTO = *B1; // Oleg : saving rotate information
@@ -1562,19 +1433,10 @@ forwb:;
  {
    if ((B1->nvers==0) && (B1->env && (B1->env->nl==1) || 3*B1->w<=B1->h))
    {
-     if (db_status) glsnap('a',B1,"bring sticks");
      stick_center_study(B1,NULL,1);      // AL, IF : 94.01.07
    }
    madeBOX=0;
    wch[1]=wch[0]=0;  // clear out line
-   if (db_status)
-   { char bb[64];
-     sprintf (bb,"to estimate; bs= %d %d %d %d, Ps=%d, nb= %d %d %d %d",
-       my_bases.b1, my_bases.b2, my_bases.b3, my_bases.b4,
-       my_bases.ps,
-       my_bases.n1, my_bases.n2, my_bases.n3, my_bases.n4);
-     glsnap('a',B1,bb);
-   }
 
    try_cut_bot_accent(B1,&my_bases,0);
 
@@ -1624,10 +1486,8 @@ init_est_done:
  mh=B1->h; mw=B1->w; mrr=B1->r_row; mrc=B1->r_col;
  if (mw  > 128)                         //  Can't cut large things
   {
-	 glsnap('a',B1,"large");
 	 goto forwb;
   }
- glsnap('a',B1,"start cut");
  I1=B1->prevl;
  I3=B1->nextl;
  //AK! see 16 line down (N=Alik_cut...)
@@ -1651,7 +1511,6 @@ init_est_done:
  switch (N)
  {
    case 0:
-     glsnap('a',B1,"no points");
      goto tryfin;
    case -1:
      if( !(B1->flg_new&c_fn_shave) )
@@ -1671,21 +1530,11 @@ init_est_done:
         goto forwb;
         }
       }
-     glsnap('a',B1,"too much lines");
      goto tryfin;
  }
 
   //ALIK 10-09-95
- if (snap_activity('a'))
-   {
-    show_cut_points=1;
-   }
 
- glsnap('a',B1,"show cut points");
- if (snap_activity('a'))
-    {
-    snap_show_cuts(B1, cpnt0);
-    }
 
  num_shaves=0; // Oleg : use pimples shaving
  N &= 255;
@@ -1735,7 +1584,7 @@ repeat_with_doubles:
      goto nocut1;
    }
    mn1=cut_rast(cell_raster,mw,mh,mrr,mrc,cpnt0,n1,3,(pchar)(csv1),&cposc); // create components
-   if (mn1==NULL) { glsnap('a',I1,"locomp"); goto next1; }
+   if (mn1==NULL) {  goto next1; }
    if (mn1->mnnext == NULL)
    {
      if (cpnt1->dh == B1->h)
@@ -1750,24 +1599,6 @@ repeat_with_doubles:
    TD=I1->nextl;    // density-test cell
    T1=CL.minlet;
    T3=CL.maxlet;
-   if (nc != 2)
-   {
-     if (db_status && (db_trace_flag & 2))
-     {
-       int16_t nc; cell *X;
-       est_snap(db_pass,CL.mincl,"1st cut: not 2 large comps got");
-       for (nc=0; nc < CL.Nb; nc++)
-       {
-         X=CL.bcells[nc];
-         est_snap(db_pass,X,"large");
-       }
-       for (nc=0; nc < CL.Nd; nc++)
-       {
-         X=CL.dcells[nc];
-         est_snap(db_pass,X,"small");
-       }
-     }
-   }
    if ((nc == 0) || (nc > 2)) goto reject_1; // no letters generated
    if (nc == 2)                              // 2 comps generated
    {
@@ -2050,7 +1881,7 @@ nocut1:
        continue;
      mn1=cut_rast(cell_raster,mw,mh,mrr,mrc,cpnt0,n2,2,(pchar)(csv2),&cpos2);
      // make 2nd cut & create components
-     if (mn1==NULL) { glsnap('a',I1,"locomp"); goto next2; }
+     if (mn1==NULL) {  goto next2; }
      cpos2.row1 = cpos2.row1 - B1->r_row + B1->row;
      cpos2.row2 = cpos2.row2 - B1->r_row + B1->row;
      nc=(uchar)colcels(&CL,mn1,I1,I3,mw);
@@ -2225,7 +2056,6 @@ decide:
 restore_cell:
  B1=rest_cell(CK1,I1);
  B1->cg_flag |= c_cg_cutdone;
- glsnap ('a',B1,"cell restored");
  take_kit_addr((puchar)(KITA));
  if (gv0 & 15)    // estimate made with BOXes or accent_cut ?
  {
@@ -2266,7 +2096,7 @@ celcut:
  }
  mn1=cut_rast(cell_raster,mw,mh,mrr,mrc,cpnt0,0,3,(pchar)(csv1),&cposc); // create components
  if (mn1==NULL)
-   { glsnap('a',I1,"final locomp"); goto restore_cell; }
+   {  goto restore_cell; }
  colcels(&CL,mn1,I1,I3,mw);
 
 dontcut:  // cut was done in T1-T3 parts
@@ -2377,7 +2207,6 @@ dontcut:  // cut was done in T1-T3 parts
    if (cpnt1->versm.nvers == 100)          // middle-dust
      continue;
  }
- glsnap ('a',I1,bf_d);
 
  fljust = 0;
  T1=cell_f()->next;
@@ -2514,10 +2343,8 @@ part2:
 
 fin:
  B1=cell_f()->nextl;
- glsnap('a',B1, "cut end, corr start");
  corr_cut();
  B1=cell_f()->nextl;
- glsnap('a',B1, "corr end");
  while (B1->next)
  { // Poul
    if ( B1->flg & c_f_space )  B1->col=0;
@@ -2637,8 +2464,6 @@ void promote (uchar sn, cell *cl, uchar let, int16_t delta)
        if (pwi > 254) pwi = 254;
        vp1->prob=(uchar)pwi;  // give (max+delta) to promoted version
        sort_vers(cl);
-       if (sn)
-         glsnap(sn,cl,"promoted ");
 	return;
      }
      else
@@ -2647,8 +2472,6 @@ void promote (uchar sn, cell *cl, uchar let, int16_t delta)
        if (pwi <= 2) pwi=2;
        vp1->prob=(uchar)pwi;
        sort_vers(cl);
-       if (sn)
-         glsnap(sn,cl,"monused ");
 	return;
      }
    } //  IF letter found

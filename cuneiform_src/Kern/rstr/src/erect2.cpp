@@ -72,10 +72,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include"compat_defs.h"
 
 // SMAP.C
-extern	Bool	snap_monitor_ori(CSTR_line *snap_line, int32_t num_lines);
-extern	Bool	snap_activity(uchar a);
-extern	uchar	db_status;
-extern	Bool	snap_show_text(const char *txt);
 // ERECTION.C
 extern  int16_t   erect_get_global(void);
 extern  int16_t   erect_get_represent(void);
@@ -337,18 +333,8 @@ if( gninc>1 )
 {
 if( !ginc ) // local inc ???
     {
-    if( db_status && snap_activity(etap_name) )
-        {
-        snap_show_text((const char*)((uchar*)("Can't erection on pass2")));
-	    snap_monitor_ori(&lout,1);
-	    }
     return FALSE;
     }
-if( db_status && snap_activity(etap_name) )
-    {
-    snap_show_text((const char*)((uchar*)("Before erection on pass2")));
-	snap_monitor_ori(&lout,1);
-	}
 
 end = CSTR_GetFirstRaster(lout);
 while(1)
@@ -361,11 +347,6 @@ while(1)
         erect_valid_font(beg, end, TRUE, FALSE) )
         {
         erect_rotate(beg, end, ginc);
-        if( db_status && snap_activity(etap_name) )
-            {
-            snap_show_text((const char*)(wrd));
-		    snap_monitor_ori(&lout,1);
-		    }
         }
     }
 
@@ -376,11 +357,6 @@ if( gninc<4 || // 3
     gninc<6 && gall>300 ||  // <4 && >400
     min_inc<300)
 {
-if( db_status && snap_activity(etap_name) )
-    {
-    snap_show_text((const char*)((uchar*)("Before clear erection on pass2")));
-	snap_monitor_ori(&lout,1);
-	}
 end = CSTR_GetFirstRaster(lout);
 while(1)
     {
@@ -392,18 +368,8 @@ while(1)
         erect_valid_font(beg, end, FALSE, FALSE) )//(min_inc==256)) )
         {
         erect_clear(beg, end, ginc);
-        if( db_status && snap_activity(etap_name) )
-            {
-            snap_show_text((const char*)(wrd));
-		    snap_monitor_ori(&lout,1);
-		    }
         }
     }
-if( db_status && snap_activity(etap_name) )
-    {
-    snap_show_text((const char*)((uchar*)("After clear erection on pass2")));
-	snap_monitor_ori(&lout,1);
-	}
 }
 return ret;
 }

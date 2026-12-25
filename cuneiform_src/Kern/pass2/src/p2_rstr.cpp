@@ -79,9 +79,6 @@ void  my_p2_DecodeCode(char *pCode,int let){return;};
 //////////////////
 // снэр
 Bool    my_NoStopSnapLEO(void){return FALSE;};
-Bool16	my_snap_monitor_ori(CSTR_line *snap_line, int32_t num_lines){return FALSE;};
-Bool16	my_snap_activity(uchar a){return FALSE;};
-Bool16	my_snap_show_text(uchar *txt){return FALSE;};
 
 Bool32  mySetupField(void *letInfo,int32_t nFont,void *info) {return FALSE;};
 Bool32  mySetupPage(void *info) {return FALSE;};
@@ -105,9 +102,6 @@ void  (*RSTR_p2_DecodeCode)(char *pCode,int let)=my_p2_DecodeCode;
 //////////////////
 // снэр
 Bool    (*RSTR_p2_NoStopSnapLEO)(void)=my_NoStopSnapLEO;
-Bool16	(*RSTR_p2_snap_monitor_ori)(CSTR_line *snap_line, int32_t num_lines)=my_snap_monitor_ori;
-Bool16	(*RSTR_p2_snap_activity)(uchar a)=my_snap_activity;
-Bool16	(*RSTR_p2_snap_show_text)(uchar *txt)=my_snap_show_text;
 ///////////////
 // проверка по словарю
 Bool    (*RSTR_p2_spell)(pchar s,uchar lang)=my_p2_spell;
@@ -122,8 +116,7 @@ Bool32  (*ADDREC_Recog)(RecObject* obj)=mySpecRecog;
 
 P2_FUNC(void) P2_SetRSTR( Handle RecogCutGlu,
                           Handle setAlpha,Handle GetPage,Handle Decode,
-                          Handle NoStopSnapLEO, Handle monitor_ori,
-                          Handle activity,     Handle show_text,
+                          Handle NoStopSnapLEO,
                           Handle spell,
 						  Handle setupPage,Handle setupField,
 						  Handle specRecog)
@@ -135,9 +128,6 @@ P2_FUNC(void) P2_SetRSTR( Handle RecogCutGlu,
  RSTR_p2_DecodeCode  = (void (*)(char*, int))(Decode);
 
  RSTR_p2_NoStopSnapLEO   = (Bool (*)())(NoStopSnapLEO);
- RSTR_p2_snap_monitor_ori= (Bool16 (*)(CSTR_line*, int32_t))(monitor_ori);
- RSTR_p2_snap_activity   = (Bool16 (*)(uchar))(activity);
- RSTR_p2_snap_show_text  = (Bool16 (*)(uchar*))(show_text);
 
  RSTR_p2_spell = (Bool (*)(pchar, uchar))(spell);
 

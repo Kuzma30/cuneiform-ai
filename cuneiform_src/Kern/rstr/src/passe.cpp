@@ -76,7 +76,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "user_voc.h"
 #include "minmax.h"
 
-extern uchar db_trace_flag;
 extern uchar decode_ASCII_to_[256][4];
 extern uchar valid_word_number;
 extern int16_t  text_findstat(char * w);
@@ -236,11 +235,6 @@ for(c=cell_f()->next;c!=cell_l();c=c->next)
 c=cell_f();
 #define Etap 'l'
 
-if( db_status && snap_activity(Etap) )
- {
- snap_show_text("Begin spell word solid");
- snap_monitor();
- }
 while(1)
   {
   if( (c  = next_word(c))==NULL )break;
@@ -311,13 +305,6 @@ while(1)
                 }
             }
 
-        if( db_status && snap_activity(Etap) )
-             {
-             strcpy( (char*)(buff), "Solid word : ");
-             strcat( (char*)(buff), (const char*)(wrd));
-             snap_show_text((const char*)(buff));
-             snap_monitor();
-             }
         }
       }
   if( ee==NULL )
@@ -356,13 +343,6 @@ while(1)
       !cells_left_solid(c) && !cells_right_solid(c) )
     {
     c->flg ^= c_f_solid;
-    if( db_status && snap_activity(Etap) )
-         {
-         strcpy( (char*)(buff), "Clear solid one-letter word : ");
-         strcat( (char*)(buff), (const char*)(wrd));
-         snap_show_text((const char*)(buff));
-         snap_monitor();
-         }
     }
 
   if( ee==NULL )
@@ -370,11 +350,6 @@ while(1)
   c = ee;
   }
 
-if( db_status && snap_activity(Etap) )
- {
- snap_show_text("End spell word solid");
- snap_monitor();
- }
 #undef Etap
 
 return;
@@ -423,11 +398,6 @@ uchar wrd[MAX_LEN_WORD+40];
 int16_t  left_limit, right_limit, last_wrd;
 cell    *right_cell, *left_cell  ;
 
-if( db_status && snap_activity('c') )
- {
- snap_show_text("R&E : Begin english word select");
- snap_monitor();
- }
 
 c=cell_f();
 eng=0;
@@ -440,11 +410,7 @@ while(1)
   {
   BadWord = 0;
   if( (c  = next_word(c))==NULL )break;
-  if( db_status && snap_activity('c') )
-    strcpy((char*)(buf),"R&E : Word : ");
   e = end_word(c,wrd,&word_len,(uchar*)(""));
-  if( db_status && snap_activity('c') )
-    strcpy((char*)(&buf[13]),(const char*)(wrd));
   val = 0;
 
   if(!spec_camera&&russian_dictionary_word(c,e->prev,&BadWord))
@@ -476,17 +442,11 @@ while(1)
       {
        case 0:           break;
        case 1:  val=1;
-        if( db_status && snap_activity('c') )
-        if( strlen((const char*)(buf))+25<sizeof(buf) )
-          strcat((char*)(buf)," - non recog cell");    break;
+            break;
        case 2:  val=3;
-        if( db_status && snap_activity('c') )
-        if( strlen((const char*)(buf))+20<sizeof(buf) )
-          strcat((char*)(buf)," - many alternates");  break;
+          break;
        case 3:  val=0;
-        if( db_status && snap_activity('c') )
-        if( strlen((const char*)(buf))+20<sizeof(buf) )
-          strcat((char*)(buf)," - small prob");       break;
+               break;
       }
 
     if( russian_word(wrd) )
@@ -510,23 +470,14 @@ while(1)
   switch( is_eng )
     {
     case 2  :
-      if( db_status && snap_activity('c') )
-      if( strlen((const char*)(buf))+25<sizeof(buf) )
-        strcat((char*)(buf)," - english or russian");
       final_descriminate(c,e);
       break;
     case 1  :
-      if( db_status && snap_activity('c') )
-      if( strlen((const char*)(buf))+15<sizeof(buf) )
-        strcat((char*)(buf)," - english");
       if( exist_symbol(c,e,'$') )
         final_descriminate(c,e);
       break;
     case 0  :
     default :
-      if( db_status && snap_activity('c') )
-      if( strlen((const char*)(buf))+20<sizeof(buf) )
-        strcat((char*)(buf)," - russain");
       break;
     }
 
@@ -542,9 +493,6 @@ if( !is_eng && !BadWord )
     mark_two_lang_word(c,e,1);
     right_limit = get_left_coord(c);
     right_cell  = c;
-    if( db_status && snap_activity('c') )
-    if( strlen((const char*)(buf))+20<sizeof(buf) )
-      strcat((char*)(buf)," - broken II");
     if( !(c->prev->flg&c_f_fict) && nonpunct_interval(left_cell  ,right_cell  ))
       del_word_for2lang(left_limit,right_limit);
     e=get_nonpunct_cell(e);
@@ -557,12 +505,6 @@ if( !is_eng && !BadWord )
     }
   } // end of nonenglish word
 
-  if( (is_eng || BadWord) && db_status && snap_activity('c') )
-      {
-      snap_newcell(c);
-      snap_show_text((const char*)(buf));
-      snap_monitor();
-      }
   last_wrd = (c->rus_eng_word==0);
   if( e==NULL )break;
   c = e;
@@ -572,11 +514,6 @@ if( eng && !(e->prev->r_col==left_limit) && nonpunct_interval(left_cell  ,cell_l
   { // kill last interval
   del_word_for2lang(left_limit,0x7fff);
   }
-if( db_status && snap_activity('c') )
- {
- snap_show_text("R&E : End english word select");
- snap_monitor();
- }
 
 return( eng!=0 );
 }
@@ -629,11 +566,6 @@ cell *c,*roll;
 
        if(_spell(word,language))
        {
-        if( db_status && snap_activity('c') && (db_trace_flag & 2) )
-            {
-              snap_show_text(word);
-              snap_monitor();
-            }
 
          if(cl<5)   *BadWord=4;
          else       *BadWord=0;
@@ -1250,22 +1182,13 @@ uchar wrd1[MAX_LEN_WORD+40];
 int16_t  prev_wrd, next_wrd, curr_wrd;
 
 
-if( db_status && snap_activity('c') )
- {
- snap_show_text("R&E : Begin russian & english context");
- snap_monitor();
- }
 
 c=cell_f();
 prev_wrd=1; // russian
 while(1)
   {
   if( (c  = next_word(c))==NULL )break;
-  if( db_status && snap_activity('c') )
-    strcpy((char*)(buf),"R&E : Word : ");
   e = end_word(c,wrd1,&word_len,(uchar*)(""));
-  if( db_status && snap_activity('c') )
-    strcpy((char*)(&buf[13]),(const char*)(wrd1));
   curr_wrd = mixed_eng_rus_word(c,e);
   special_eng_to_rus(c,e);
   if( e!=NULL )
@@ -1290,14 +1213,6 @@ while(1)
         e->prev->dupend=0;
         }
 
-    if( db_status && snap_activity('c') )
-      {
-      if( strlen((const char*)(buf))+25<sizeof(buf) )
-        strcat((char*)(buf)," - english to russian");
-      snap_newcell(c);
-      snap_show_text((const char*)(buf));
-      snap_monitor();
-      }
     }
   prev_wrd = russian_letter_context(c,e);
   if( e==NULL )break;
@@ -1309,11 +1224,7 @@ prev_wrd=0; // russian
 while(1)
   {
   if( (c  = next_word(c))==NULL )break;
-  if( db_status && snap_activity('c') )
-    strcpy((char*)(buf),"R&E : Word : ");
   e = end_word(c,wrd1,&word_len,(uchar*)(""));
-  if( db_status && snap_activity('c') )
-    strcpy((char*)(&buf[13]),(const char*)(wrd1));
   curr_wrd = mixed_rus_eng_word(c,e);
   if( e!=NULL )
     {
@@ -1336,14 +1247,6 @@ while(1)
         c->dupstart=0;
         e->prev->dupend=0;
         }
-    if( db_status && snap_activity('c') )
-      {
-      if( strlen((const char*)(buf))+25<sizeof(buf) )
-        strcat((char*)(buf)," - russian to english ");
-      snap_newcell(c);
-      snap_show_text((const char*)(buf));
-      snap_monitor();
-      }
     }
   prev_wrd = english_letter(c,e);
   if( e==NULL )break;
@@ -1359,11 +1262,6 @@ for(c=cell_f();c!=cell_l();c=c->next )
         }
     }
 */
-if( db_status && snap_activity('c') )
- {
- snap_show_text("R&E : End russian & english context");
- snap_monitor();
- }
 
 return;
 }

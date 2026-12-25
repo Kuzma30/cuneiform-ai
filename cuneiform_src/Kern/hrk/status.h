@@ -184,7 +184,6 @@ Edef unsigned char db_ed_type VAL(1);
 // fragmentation of Ed
 Edef unsigned char db_pidx_crit VAL(1);
 Edef unsigned char db_box VAL(1);
-Edef unsigned char db_status VAL(0);
 Edef int db_stop_ln VAL(1);
 Edef unsigned char db_pos_letters VAL(0);
 Edef unsigned char db_convert_rtf VAL(1);

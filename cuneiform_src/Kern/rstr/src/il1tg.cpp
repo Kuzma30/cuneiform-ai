@@ -132,8 +132,6 @@ static int16_t  ecprop;
 static int16_t bon_a,mon_c;
 static int16_t  gmax_y, gmin_y;
 static uchar maxprob;
-static char text_string  [256];
-static char text_string1 [256];
 struct nose_struct
 {
     int16_t peak;
@@ -187,7 +185,6 @@ static uchar filled_head             (void);
 #define FH_Y_FILLED                 1
 #define FH_N_FILLED                 2
 #define FH_NO_IDEA                  0
-static void cell_versions_to_text   (cell *);
 static Bool not_letter              (cell *);
 
 static int16_t  oa_accent_removing      ( cell *srC );
@@ -246,13 +243,6 @@ int16_t was_a = (let_sans_acc[C->vers[0].let] == 'a')?1:0;
         oa_accent_existing_flag = oa_accent_removing( C );
     if (check_two_case (C, "oa") && tsimple(C))
     {
-        snap_newcell (C);
-        if (snap_activity ('c'))
-        {
-            snap_show_text ("Before");
-            snap_monitor   ();
-	    cell_versions_to_text (C);
-        }
 
         dx = C -> w;
         dy = C -> h;
@@ -262,13 +252,6 @@ int16_t was_a = (let_sans_acc[C->vers[0].let] == 'a')?1:0;
 	oarecog       (C);
 	put_oa_case   (C);
 
-        if (snap_activity ('c'))
-        {
-            sprintf         (text_string1, "\nAfter: nprop = %d", oaprop);
-            strcat          (text_string, text_string1);
-            snap_show_text  (text_string);
-            snap_monitor    ();
-        }
     }
     else
     {
@@ -285,13 +268,6 @@ int16_t was_a = (let_sans_acc[C->vers[0].let] == 'a')?1:0;
 		C->accent_leader = 0;
 		sort_vers(C);
 		accent(C);
-        if (C->accent_leader && snap_activity ('c'))
-        {
-            sprintf         (text_string1, "\nAccent");
-            strcat          (text_string, text_string1);
-            snap_show_text  (text_string);
-            snap_monitor    ();
-        }
 		}
 }
 
@@ -382,13 +358,6 @@ static void eccell (cell *C)
  {
     if (check_two_case (C, "ec") && tsimple(C))
     {
-        snap_newcell (C);
-        if (snap_activity ('c'))
-        {
-            snap_show_text ("Before:");
-            snap_monitor   ();
-	    cell_versions_to_text (C);
-        }
         ec_c = C;
         dx = C -> w;
         dy = C -> h;
@@ -398,13 +367,6 @@ static void eccell (cell *C)
         make_func_ec     ();
         ecrecog();
         put_ec_case     (C);
-        if (snap_activity('c'))
-        {
-            sprintf         (text_string1, "\nAfter: nprop = %d", ecprop);
-            strcat          (text_string, text_string1);
-            snap_show_text  (text_string);
-            snap_monitor    ();
-        }
     }
  }
 
@@ -423,13 +385,6 @@ static void NHcell (cell *C)
 
     if (check_two_case (C, "NH") && tsimple(C))
     {
-        snap_newcell (C);
-        if (snap_activity ('c'))
-        {
-            snap_show_text ("Before");
-            snap_monitor ();
-	    cell_versions_to_text (C);
-        }
         col = C -> col;
         row = C -> row;
         h   = C -> h;  dy = h;
@@ -470,12 +425,7 @@ static void NHcell (cell *C)
         if (C->flg & (c_f_bad | c_f_let))
           adjust_links ( C );
         memcpy (&(C -> nvers), sv, sizeof (C -> nvers) + sizeof(C -> vers));
-NHRet:
-        if (snap_activity ('c'))
-        {
-            snap_show_text (text_string);
-            snap_monitor   ();
-        }
+NHRet: ;
     }
 }
 
@@ -530,13 +480,6 @@ int16_t pnl, wd, op;
     pnl = 0;  op = 0;
     if (check_two_case (C, "GC") && tsimple(C))
     {
-        snap_newcell (C);
-        if (snap_activity ('c'))
-        {
-            snap_show_text ("Before");
-            snap_monitor   ();
-            cell_versions_to_text (C);
-        }
 
      // prepare GL-structure to call the function "make_broken_raster"
         GL.celist   [0] = C;
@@ -583,14 +526,7 @@ CGR_ApplayPenalty:
         if ( pnl > 250 ) pnl = 250;      // "normalize" penalty
         cell_bonus_let ( C, wc, (int16_t)(-pnl) );  // apply penalty
         sort_vers( C );
-CGR_Ret:
-      if (snap_activity('c'))
-        {
-            sprintf         (text_string1, "\nAfter: delta = %d op = %d", wd, op);
-            strcat          (text_string, text_string1);
-            snap_show_text  (text_string);
-            snap_monitor    ();
-        }
+CGR_Ret: ;
     }
 }
 
@@ -603,13 +539,6 @@ int16_t mon_T = 0;
 int16_t mon_Y = 0;
     if (check_two_case (C, "TY") && tsimple(C))
     {
-        snap_newcell (C);
-        if (snap_activity ('c'))
-        {
-            snap_show_text ("Before");
-            snap_monitor   ();
-	    cell_versions_to_text (C);
-        }
 
         dx = C -> w;
         dy = C -> h;
@@ -629,13 +558,6 @@ int16_t mon_Y = 0;
           cell_bonus_let( C, 'Y', mon_Y );
         sort_vers( C );
 
-        if (snap_activity ('c'))
-        {
-            sprintf         (text_string1, "\nAfter: nprop = %d", TYprop);
-            strcat          (text_string, text_string1);
-            snap_show_text  (text_string);
-            snap_monitor    ();
-        }
     }
 }
 
@@ -1292,23 +1214,6 @@ uint16_t wup, wbot;
 
 }
 
-static void cell_versions_to_text (cell *C)
-{
-    pchar t;
-    int16_t   i;
-
-    t  = text_string;
-    *t = 0;
-    if (C -> flg & c_f_let)
-    {
-        for (i = 0; i < C -> nvers; i ++)
-        {
-            t += sprintf (t, "%c %d ", C -> vers [i]. let, C -> vers [i]. prob);
-            if (t - text_string > sizeof (text_string) - 10) break;
-        }
-        *t = 0;
-    }
-}
 
 static Bool not_letter(cell * C)
 {

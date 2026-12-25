@@ -77,7 +77,6 @@ extern uchar *MemForCutPoints;
 extern uchar *MemForCutPointsTwo;
 extern uchar *ForRaster2;
 extern uchar *ForRaster3;
-extern uchar  db_status;  // snap presence byte
 void snap_clear_screen(void);
 
 

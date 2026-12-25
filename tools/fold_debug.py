@@ -508,6 +508,7 @@ def finalize(t):
         t = t.replace(k, v)
     # a label left directly before '}' needs a statement
     t = re.sub(r'(\b(?:default|case\b[^;:\n]*)[ \t]*:)([ \t]*\n[ \t]*\})', r'\1 ;\2', t)
+    t = re.sub(r'(?m)^([ \t]*(?!(?:public|private|protected|default)\b)[A-Za-z_]\w*[ \t]*:)(?!:)([ \t]*\n[ \t]*\})', r'\1 ;\2', t)
     return t
 
 # ------------------------------------------------------------ calls

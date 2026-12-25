@@ -144,7 +144,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define LIKE_O       100
 #define middle(x) ((x)->r_col + ((x)->w>>1))
 
-extern uchar db_status;
 
 
 typedef struct bnd_allowed
@@ -236,10 +235,6 @@ perc_struct glstr;
           gpt->rcps != 'N')
      continue;
 
-    if( db_status && snap_activity('h') ){
-       snap_newcell(gpt->BC);
-       snap_monitor();
-    }
 
     if (gpt->rcps==(uchar)PRO_NUMBER && gpt->BC->vers[0].prob<RELIABLE_NUM)
       improve_proN();
@@ -283,10 +278,6 @@ perc_struct glstr;
     if  ((gpt->rcps=search_perc_vers())== 0)    /* find the percent version */
      continue;
 
-    if( db_status && snap_activity('h') ){
-       snap_newcell(gpt->BC);
-       snap_monitor();
-    }
 
     if (gpt->rcps==(uchar)PRO_NUMBER && gpt->BC->vers[0].prob<RELIABLE_NUM)
       improve_proN();
@@ -550,7 +541,6 @@ cell * coll[3];
 coll[0]=mainc;
 coll[1]=c2;
 compose_cell (2,coll,mainc);
-snap_newcell(mainc);
 } /*------------------------------------------------------------------*/
 
 static cell *collect_cell_save(cell *mainc, cell *c2)
@@ -568,7 +558,6 @@ static cell *collect_cell_save(cell *mainc, cell *c2)
   compose_cell_save (2,coll,mainc);
   c2->complist=mainc->complist;
   mainc->complist=(c_comp *)del_save_cell(c2);
-  snap_newcell(mainc);
   return mainc;
 } /*------------------------------------------------------------------*/
 
@@ -641,11 +630,6 @@ version *v;
     for (v=pc->vers; v->let; v++)
       rc=MAX(rc,v->prob);
 
-    if( db_status && snap_activity('h') ){
-       pc->vers[0].prob=rc;
-       snap_newcell(pc);
-       snap_monitor();
-    }
 
   pc->flg=save_c_flg;
   pc->nvers = saveN ;

@@ -266,15 +266,6 @@ void space_size(int16_t h)
 	if (i<sm) sm=i;
 
 
-	if (snap_activity('f'))
-	{
-		if (n==1)
-			sprintf((char*)(str),"distances:\n");
-		else
-			if ((n%10)==1)
-				sprintf((char*)(str+strlen((const char*)(str))),"\n");
-		sprintf((char*)(str+strlen((const char*)(str))),"%3d(%2d)",i,d/256);
-	}
 
 	if (i<nh)
 		S+=i;
@@ -289,26 +280,7 @@ void space_size(int16_t h)
  if (sm>h/2)
 	 sm=0;
 
- if (snap_activity('f'))
- {
-	snap_newcell(cell_f()->next);
-	if (n)
-		snap_show_text((const char*)(str));
-	snap_monitor();
-  }
 
- if (snap_activity('f'))
- {
-	sprintf((char*)(str),"histogramme:\n");
-	for (i=0; i<=nh; i++)                                   //AK! add crash guard
-	{
-		if (i && !(i&15))
-			sprintf((char*)(str+strlen((const char*)(str))),"\n");
-		sprintf((char*)(str+strlen((const char*)(str))),"%3u",hist[i]);
-	}
-	snap_show_text((const char*)(str));
-	snap_monitor();
-  }
 
  if (pitchsize )
  {
@@ -336,12 +308,6 @@ void space_size(int16_t h)
 
 
 	gap=pitchsize/3;
-	if (snap_activity('f'))
-	{
-		sprintf((char*)(str),"pitch=%u,space=%u",pitchsize,sp);
-		snap_show_text((const char*)(str));
-		snap_monitor();
-	}
 	return;
  }
 
@@ -392,16 +358,6 @@ void space_size(int16_t h)
 	 s=(x[0]+x[1]+1)/2;
 
  for (gap=x[0]; gap < 128 && hist[gap] != 0; gap++);
-	if (snap_activity('f'))
-	{
-		sprintf((char*)(str),"argmax1=%u",x[0]);
-		if (n1==2)
-			sprintf((char*)(str+strlen((const char*)(str))),", argmax2=%u",x[1]);
-		if (s)
-			sprintf((char*)(str+strlen((const char*)(str))),"\ns=%u",s);
-		snap_show_text((const char*)(str));
-		snap_monitor();
-	}
 
  dd= ( language==PUMA_LANG_FRENCH || language==PUMA_LANG_GERMAN ||
 	   language==PUMA_LANG_SWEDISH) ? 2 : 0;
@@ -420,8 +376,6 @@ void space_size(int16_t h)
 	for (j=nh1; j > 0 &&  hist[j]<=s1; j--)                     //AK! add crash guard
 	{}
 
-	if (snap_activity('f'))
-		sprintf((char*)(str),"level=%u from %u to %u",s1,i,j);
 
 	for (d=0;i > 0 && i < 128 && i<j; n2+=n1*s1)
     {
@@ -435,8 +389,6 @@ void space_size(int16_t h)
 		for (pl=i++,n1=1; hist[i]<=s1; i++,n1++)
 		{}
 
-		if (snap_activity('f'))
-			sprintf((char*)(str+strlen((const char*)(str))),"\nlacune : beg=%u,length=%u",pl,n1);
 
 		if ( d<n1 && n+1>=(n-n2+1)*lw_min &&
 		     ((n-n2) && n+1<=(n-n2+1)*(lw_max+dd) ||
@@ -453,12 +405,6 @@ void space_size(int16_t h)
 			if (d>=4 || ss+d-1>H/sp_min && d>=3 || ss>2*H/sp_min && d>=2)
 				break;
 		}
-	}
-	if (snap_activity('f'))
-	{
-		if (d) sprintf((char*)(str+strlen((const char*)(str))),"\ns=%u",ss+d/2);
-		snap_show_text((const char*)(str));
-		snap_monitor();
 	}
 	if (d)
 		break;
@@ -533,12 +479,6 @@ avgap:
  if (s1>ss)
 	s1=ss;
 
- if (snap_activity('f'))
- {
-	sprintf((char*)(str),"gap : aver=%u,disp=%u",(ss+128)/256,(s1+128)/256);
-	snap_show_text((const char*)(str));
-	snap_monitor();
- }
 
  for (s=(ss+s1+128)/256; s < 128 &&  s<nh; s++)
  {
@@ -639,12 +579,6 @@ ret1:
 	d+=5;
  }
 
- if (snap_activity('f'))
- {
-	sprintf((char*)(str),"space : size=%u,var=%u",s,d);
-	snap_show_text((const char*)(str));
-	snap_monitor();
- }
 
  spmin=s-1;
  sp=s;
@@ -1319,12 +1253,6 @@ void space_cell()
     }
    }
   }
- if (snap_activity('f'))
-  {
-  snap_newcell((cell_f())->next);
-  snap_show_text("spacing end");
-  snap_monitor();
-  }
  }
 
 void insert_space(cell *c1,cell *c2,int16_t mode)
@@ -1373,12 +1301,6 @@ void cont_space()
  *wrd=0;
  if (pitchsize)
 	 return;
- if (snap_activity('f'))
- {
-	  snap_newcell((cell_f())->next);
-	  snap_show_text("post-context spacing begin");
-	  snap_monitor();
- }
 
  h=(int16_t)get_size();
  ss=sm+H/((n>=lw_aver)?sp_min:sp_min1);
@@ -1489,13 +1411,6 @@ for ( cnt=0,c1=(cell_f())->next;
 		}
 		i+=d/256;
 
-		if (snap_activity('f'))
-		{
-			snap_newcell(c1);
-			sprintf((char*)(str),"dist=%d(%d), spsize=%d",i,d/256,sp);
-			snap_show_text((const char*)(str));
-			snap_monitor();
-		}
 
 		if (i>=spmax)
             {
@@ -1555,13 +1470,6 @@ for  ( c2=((cell_f())->next)->next;
 		else
 			d2=(c3->next)->left-c2->right;
 
-		if (snap_activity('f'))
-		{
-			snap_newcell(c2);
-			sprintf((char*)(str),"distleft=%d, distright=%d",d1,d2);
-			snap_show_text((const char*)(str));
-			snap_monitor();
-		}
 
 		if (3*MAX(d1,d2)<2*spmin)
 			continue;
@@ -1619,13 +1527,6 @@ for ( c2=(cell_f())->next; /*c2->next!=NULL*/c2 != cell_l(); c2=c2->next)
 			}
 		}
 
-		if (snap_activity('f'))
-		{
-			snap_newcell(c2);
-			sprintf((char*)(str),"distleft=%d, distright=%d",d1,d2);
-			snap_show_text((const char*)(str));
-			snap_monitor();
-		}
 
 		if (2*MIN(d1,d2)>3*sp)
 			continue;
@@ -1788,12 +1689,6 @@ for (c1=(cell_f())->next; c1 != cell_l() && c1->next != cell_l(); c1=c1->next)
 	}
 }
 
-if (snap_activity('f'))
-{
-	snap_newcell((cell_f())->next);
-	snap_show_text("post-context spacing end");
-	snap_monitor();
-}
 
 if (cnt)
 	context_proc_line();
@@ -1814,13 +1709,6 @@ void set_space_size(int16_t spn)
 	spmin=sp-1;
 	spmax=sp+1;
 
-	if (snap_activity('f'))
-	{
-		sprintf(str,"R&E restore russian space size =%d,spmin=%d,spmax=%d",
-				sp,spmin,spmax);
-		snap_show_text(str);
-		snap_monitor();
-	}
 		return;
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////

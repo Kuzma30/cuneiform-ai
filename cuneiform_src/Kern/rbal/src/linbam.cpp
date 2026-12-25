@@ -560,8 +560,6 @@ int16_t multi_hist(int16_t p) {
 	char txt[32];
 	stand_bas();
 	txt[0] = 0;
-	if (db_status)
-		sprintf(txt, "mult: %d", p);
 	complete_bas(txt);
 	multi_bas |= 0xc0;
 	bs_int_no = 0;
@@ -615,7 +613,6 @@ int16_t multi_hist(int16_t p) {
 
 		Fail_cell = NULL;
 		int_nf = 0; // no failures yet
-		glsnap('d', Start_cell, "interval source");
 		End_cell = Start_cell;
 
 		while (1) {
@@ -636,7 +633,6 @@ int16_t multi_hist(int16_t p) {
 			if (End_cell == Fail_Ecell)
 				Fail_Ecell = NULL;
 		}
-		glsnap('d', End_cell, "interval end");
 		Fail_cell = NULL;
 		int_nf = 0;
 		fl_fail = 0;
@@ -659,7 +655,6 @@ int16_t multi_hist(int16_t p) {
 			if (Start_cell == Fail_Scell)
 				Fail_Scell = NULL;
 		}
-		glsnap('d', Start_cell, "interval start");
 		set_basint();
 	}
 	make_intpairs();
@@ -1268,24 +1263,6 @@ static void delete_int(bas_ln *bp) {
 
 void prt_interval(bas_ln *bp) {
 	char ww[128];
-	if (db_status) {
-		CSTR_rast wc;
-		int16_t cl1, cl2;
-
-		wc = bp->c1;
-		if (bp->startcol == -32000) {
-			cl1 = cl2 = 0;
-			wc = CSTR_GetPrevRaster(cell_l(), f_letter | CSTR_f_fict);
-		} else {
-			cl1 = bp->startf;
-			cl2 = bp->endf;
-		}
-
-		sprintf(ww, "int16_t: %d (%d (%d %d) %d)  %d: %d %d %d %d (-%d)",
-				bp->ncells, cl1, bp->startcol, bp->endcol, cl2, bp->fl_def,
-				bp->b1, bp->b2, bp->b3, bp->b4, minrow);
-		glsnap('d', wc, ww);
-	}
 
 }
 

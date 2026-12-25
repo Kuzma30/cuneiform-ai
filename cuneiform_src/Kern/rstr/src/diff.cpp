@@ -81,7 +81,6 @@ extern int16_t pitchsize;
 extern int16_t current_fragment;
 extern int16_t line_number;
 extern uchar language;
-extern uchar db_status;
 
 static B_LINES bl;
 static int16_t H;
@@ -323,13 +322,6 @@ static void test_c(cell *c)
  if (tenv(c) && !long_line_c(c))
   {
   set_bad_cell(c);
-  if (db_status)
-   snap_newcell(c);
-  if (snap_activity('d'))
-   {
-   snap_show_text("c-->bad");
-   snap_monitor();
-   }
   }
  }
 
@@ -366,38 +358,17 @@ static void crit_oa(cell *c)
     c->vers[0].prob=c->vers[1].prob;
     c->nvers=1;
     c->vers[1].let=0;
-    if (db_status)
-     snap_newcell(c);
-    if (snap_activity('d'))
-     {
-     snap_show_text("o-->a");
-     snap_monitor();
-     }
     }
    else
     {
     c->nvers=1;
     c->vers[1].let=0;
-    if (db_status)
-     snap_newcell(c);
-    if (snap_activity('d'))
-     {
-     snap_show_text("delite o");
-     snap_monitor();
-     }
     }
    }
   else
    if (!(c->cg_flag&c_cg_cutr))
     {
     promote(0,c,'o',-32);
-    if (db_status)
-     snap_newcell(c);
-    if (snap_activity('d'))
-     {
-     snap_show_text("penalty o-32");
-     snap_monitor();
-     }
     }
   }
  }
@@ -580,16 +551,6 @@ int16_t ij_test(cell *c)
   c->nvers=n;
   if (!n)
    set_bad_cell(c);
-  if (r)
-   {
-   if (db_status)
-    snap_newcell(c);
-   if (snap_activity('d'))
-    {
-    snap_show_text("reset i");
-    snap_monitor();
-    }
-   }
   }
  return 1;
  }
@@ -668,14 +629,7 @@ int16_t ij_test(cell *c)
     v2++; (c->nvers)++;
     }
   v2->let=0;
-  if (db_status)
-   snap_newcell(c);
 
-  if (snap_activity('d'))
-   {
-   snap_show_text("confirm ij");
-   snap_monitor();
-   }
 
   d=c->row-(cc->row+cc->h);
   if (d<=1) dist_point_of_i_1++;
@@ -731,13 +685,6 @@ ret0:
  v2->let=0;
  if (!c->nvers)
   set_bad_cell(c);
- if (db_status)
-  snap_newcell(c);
- if (snap_activity('d'))
-  {
-  snap_show_text("delete ij");
-  snap_monitor();
-  }
  return -1;
  }
 
@@ -901,13 +848,6 @@ static int16_t excl_dot(cell *c)
     v2++; (c->nvers)++;
     }
   v2->let=0;
-  if (db_status)
-   snap_newcell(c);
-  if (snap_activity('d'))
-   {
-   snap_show_text("confirm !?");
-   snap_monitor();
-   }
   return 1;
   }
  for (c->nvers=0,v1=v2=c->vers; v1->let; v1++)
@@ -919,13 +859,6 @@ static int16_t excl_dot(cell *c)
  v2->let=0;
  if (!c->nvers)
   set_bad_cell(c);
- if (db_status)
-  snap_newcell(c);
- if (snap_activity('d'))
-  {
-  snap_show_text("delete !?");
-  snap_monitor();
-  }
  return -1;
  }
 
@@ -965,13 +898,6 @@ static int16_t inv_dot(cell *c)
     v2++; (c->nvers)++;
     }
   v2->let=0;
-  if (db_status)
-   snap_newcell(c);
-  if (snap_activity('d'))
-   {
-   snap_show_text("confirm inv");
-   snap_monitor();
-   }
   return 1;
   }
  for (c->nvers=0,v1=v2=c->vers; v1->let; v1++)
@@ -983,13 +909,6 @@ static int16_t inv_dot(cell *c)
  v2->let=0;
  if (!c->nvers)
   set_bad_cell(c);
- if (db_status)
-  snap_newcell(c);
- if (snap_activity('d'))
-  {
-  snap_show_text("delete inv");
-  snap_monitor();
-  }
  return -1;
  }
 
@@ -1034,13 +953,6 @@ void v_to_y(cell * c, uchar compose)
      clist[1]=cc;
      compose_cell(2,clist,c);
    }
-   if (db_status)
-    snap_newcell(c);
-   if (snap_activity('d'))
-    {
-    snap_show_text("v->y");
-    snap_monitor();
-    }
    break;
    }
  }
@@ -1071,14 +983,6 @@ void c_to_ctail(cell * c, uchar compose)
     if (v->let=='C')
      v->let=CC_bottom_accent;
     }
-   if (db_status)
-    snap_newcell(c);
-   if (snap_activity('d'))
-    {
-    sprintf((char*)(str),"c->%c",c_bottom_accent);
-    snap_show_text((const char*)(str));
-    snap_monitor();
-    }
    return;
    }
  }
@@ -1098,13 +1002,6 @@ static int16_t not_rt(cell *c)
   v2->let=0;
   if (!c->nvers)
    set_bad_cell(c);
-  if (db_status)
-   snap_newcell(c);
-  if (snap_activity('d'))
-   {
-   snap_show_text("delete rt");
-   snap_monitor();
-   }
   return 1;
   }
  return 0;
@@ -1151,13 +1048,6 @@ static int16_t not_ff(cell *c)
   v2->let=0;
   if (!c->nvers)
    set_bad_cell(c);
-  if (db_status)
-   snap_newcell(c);
-  if (snap_activity('d'))
-   {
-   snap_show_text("delete ff");
-   snap_monitor();
-   }
   return 1;
   }
  return 0;

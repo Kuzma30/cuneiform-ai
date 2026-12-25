@@ -87,13 +87,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 static int16_t correct_braces(uchar fun[],int16_t n,int16_t lev,int16_t typ);
 static int16_t num_zero_intervals(uchar fun[],int16_t n,int16_t lev);
-static int16_t dest_to_comp( uchar raster[],int16_t hei, int16_t wid);
-static int16_t off_shift_string( uchar string[],int16_t len );
 static int16_t kill_stick(version *v);
 static int16_t kill_version( uchar prob);
 
-  extern uchar db_status    ;	// snap presence byte
-  extern uchar db_trace_flag;    // snap-detail presence byte
   extern uchar db_pass      ;    // snap-pass indicator
   extern int16_t nIncline      ;
   extern int16_t pitchsize     ;
@@ -104,7 +100,7 @@ static int16_t kill_version( uchar prob);
   extern uchar enable_table_recog; // Oleg : 10-02-95 09:05pm : sheet version
   extern Bool test_alphabet_elem(uchar let);
 /*......................................................................*/
-uint16_t	mkm1=0x1111, mkm2=0x2222, mkm3=0x3333,	// MK Variables
+uint16_t mkm3=0x3333,	// MK Variables
 	mkm4=0x4444, mkm5=0x5555;
 #ifdef	MKPRINT_ENABLE
 uint16_t	mkma=0xAAAA, mkmb=0xBBBB, mkmc=0xCCCC, mkmd=0xDDDD, mkme=0xEEEE;
@@ -803,18 +799,6 @@ return( prob);
 
 
 /* out text string */
-void short_snap(const char *s,int16_t typ_snap)
-{
-//////mk_INT_short_snap_last_typ = typ_snap;	// DELETE 24.06.1993
-if ( db_status && ( typ_snap==0 ||
-		    (db_trace_flag & 4) &&  snap_activity(db_pass)) )
-	{
-	snap_show_text(s);
-	if( typ_snap )
-		snap_monitor();
-	}
-return;
-}
 /*----------------------------------------------------------------------*/
 /* out full information of stick */			/* 07.01.1994	*/
 void full_snap (cell *c,
@@ -843,241 +827,6 @@ static	const char *vars_cut_0123 [] =  {	"NO CUT",	// 0
 					"CUT L",	// 2
 					"CUT L,R" };	// 3
 
-if (db_status && (typ_snap==0 ||
-		 (db_trace_flag & 4) && snap_activity(db_pass)) )
-	{
-	c_f = check_let(c,'f');
-	if (inc_v)  {			/* exist inc */
-		for (i=0; i<dy; i++)
-			tab_angle[i] = (tab_angle[i]-opt)>>2;
-		raster = save_raster (c);
-		off = off_shift_string (&raster[(dy-1)*bytlen(dx)],
-					(int16_t)(bytlen(dx)) );
-		d_x = shift_raster (raster, dy, dx, tab_angle,
-      (int16_t)(MAX (tab_angle[0], tab_angle[dy-1])), sh_raster, 1);
-		off -= off_shift_string (&sh_raster[(dy-1)*bytlen(d_x)],
-					 (int16_t)(bytlen(d_x)) );
-		off += dest_to_comp (sh_raster, dy, d_x);
-		/* off - offset shift raster */
-		right_mode -= off;
-		left_mode  -= off;
-		opt        -= off<<2;
-		sh_mn = c_locomp (sh_raster, (int16_t)(bytlen(d_x)), dy, 0, 0);
-		sh_cell = create_cell (sh_mn, c, c->bdiff, (char)(c->difflg & 0xf0));
-
-		buf_cell = c->env;
-		buf_w = c->w;
-		del_cell (sh_cell);
-		c->env = sh_cell->env;		/* show inc raster	*/
-		c->w   = sh_cell->w;
-		}
-
-	pbuf = &buf[0];
-/*......................................................................*/
-/*********************************************	MK NEW FORM  08.01.1992
-	 1         2         3         4         5         6         7         8
-123456789o123456789o123456789o123456789o123456789o123456789o123456789o123456789o
-
-   V A L U E S    ~HOOK~   P O S I T I O N S		NOTA BENE: WIN - ???
-   LEFT  RIGHT    SERIFS     LEFT  RIGHT
-   Fl Co Co Fl    SERIFS     Fl Co Co Fl
-   Mo Co Co Mo    _HOOK_     Mo Co Co Mo
---------------------------------------------------------------------------------
-0)╨ 0Ё 0╨ 0Ё 0╨V здддбддд© C╨ 0Ё 0╨ 0Ё 0╨ wid=4 (2Ж5) col=3.5 inc=0(8) {INC}
-1)╨ 0Ё 0╨ 0Ё 0╨A Ё~0 Ё 0~Ё O╨ 0Ё 0╨ 0Ё 0╨ base_2=7  NO NECK  NO CUT
-2)╨ 0Ё 0╨ 0Ё 0╨L цдддеддд╢ O╨ 0Ё 0╨ 0Ё 0╨ typ_1=1  typ_f=1,0  T40  Y80  {Ь}
-3)╨ 0Ё 0╨ 0Ё 0╨U Ё_1 Ё 2_Ё R╨ 0Ё 0╨ 0Ё 0╨ dis_1=0  d_/=0  d_╨=0  d_()=0,0
-4)╨ 0Ё 0╨ 0Ё 0╨E юдддаддды D╨ 0Ё 0╨ 0Ё 0╨ MK: 1111 2222 3333 4444 5555
-n)1,5Ё 0Ё 0Ё4,2  SER.HOOK  m) 0Ё 0Ё 0Ё 0 (meandr)
-Discrim: F-180 f-50 ╨-20 t-10 i-0 l-0
---------------------------------------------------------------------------------
-123456789o123456789o123456789o123456789o123456789o123456789o123456789o123456789o
-	 1         2         3         4         5         6         7         8
-Comments:
-Line-6: n) num_long_flags,num_flags num_concs
-	m) m_meandr, c_meandr
---------------------------------------------------------------------------------
-*************************************************************************/
-/*......................................................................*/
-for (i=0; i<5; i++)  {
-  pbuf+= sprintf(pbuf,"%d)|%2d|%2d|%2d|%2d|",
-		i, l->mount[i], l->conc[i], r->conc[i], r->mount[i]);
-	switch (i)  {	// FIRST SWITCH
-case 0: pbuf+= sprintf(pbuf,  "+---+---+");     break;
-case 1: pbuf+= sprintf(pbuf,"|%c%d | %d%c|", cUL,dUL,dUR,cUR);  break;
-case 2: pbuf+= sprintf(pbuf,  "+---+---+");     break;
-case 3: pbuf+= sprintf(pbuf,"|%c%d | %d%c|", cDL,dDL,dDR,cDR);  break;
-case 4: pbuf+= sprintf(pbuf,  "+---+---+");     break;
-default:	break;	// BBB
-		}	// END OF FIRST SWITCH
-
-  pbuf+= sprintf(pbuf,"|%2d|%2d|%2d|%2d| ",
-		l->m_pos[i], l->c_pos[i], r->c_pos[i], r->m_pos[i]);
-	switch (i)  {	// SECOND SWITCH
-					// wid=4 (2Ж5) col=3.5 inc=0(8) {INC}
-case 0:	pbuf += sprintf (pbuf,		// 25.01.1994 BREAK ONE PRINT to TWO;
-      "wid=%d%s%s (%d-%d) %d.%02d ",  // 07.01.1994
-			wide,
-			(wide!=right_mode-left_mode+1) ? "!" : "", //07.01.1994
-			(dis_LIMIT_EEM) ? "*" : "",
-			left_mode, right_mode,
-			opt>>2, (opt&3)*25);	// zB 2.00, 2.25, 2.50, 2.75;
-
-	pbuf += sprintf (pbuf,		// 25.01.1994 BREAK ONE PRINT to TWO;
-			"inc[%d]=%d (%d) %c%s",
-			inc_num_EEM,		// 15.11.1993
-			inc_v,
-			nIncline,
-			inc_char_EEM,		// m.b.  L ( _ ) R  or / \;
-			(GLU) ? " GLUE" : "");
-		break;
-				       // base_2=7,15  NO NECK  NO OVER  NO CUT
-//////case 1:	pbuf += sprintf(pbuf, "base=%d,%d  ", s->base_2, s->base_3);
-case 1:	pbuf += sprintf(pbuf, "base=");		// 03.01.1994:
-	if (s->base_2mk!=0x80)  pbuf += sprintf(pbuf, "%d,", s->base_2mk);
-			  else  pbuf += sprintf(pbuf, "*,");
-	if (s->base_3mk!=0x80)  pbuf += sprintf(pbuf, "%d,", s->base_3mk);
-			  else  pbuf += sprintf(pbuf, "*,");
-	if (s->base_4mk!=0x80)  pbuf += sprintf(pbuf, "%d  ", s->base_4mk);
-			  else  pbuf += sprintf(pbuf, "*  ");
-	if (s->neck)  pbuf += sprintf(pbuf, "NECK=%d  ", s->neck);
-		else  pbuf += sprintf(pbuf, "NO NECK  ");
-//////	pbuf += sprintf(pbuf, "CUT=%d,%d  ", s->cut_l, s->cut_r);
-	cut_0123 = (s->cut_l)  ?  2 : 0;
-	if (s->cut_r)  cut_0123++;
-	pbuf += sprintf(pbuf, "%s  ", vars_cut_0123 [cut_0123]);
-	pbuf += sprintf(pbuf, "Psz=%d", pitchsize);
-	break;
-				       // typ_1=1  typ_f=1,0  T40  Y80  {Ь}
-				       // typ_1=1  typ_f=1,0  T40  Y80  ijЬ0
-				       // typ_1=1  typ_f=1,0  T1,2,3,4  ijЬ0
-//case 2:   pbuf += sprintf(pbuf, "typ_1=%d  typ_f=%d,%d  T%d  Y%d  ijЬ%d",
-//case 2:   pbuf += sprintf(pbuf, "typ_1=%d%c t_f=%d,%d T%d,%d,%d,%d:%d ijЬ%d",
-case 2: pbuf += sprintf(pbuf, "typ_1=%d%c f%d,%d t%c T%d,%d,%d,%d:%d ij-%d",
-			s->typ_nose_1, (s->lll_nose_1) ? '*' : ' ',
-			s->l_f_symptom, s->r_f_symptom,
-			(s->t_TOP) ? '^' : '~',		// 09.01.1994 t^ or t~;
-//////			s->T_config, s->Y_config, s->dis_up_dot);
-//////			s->T_config, s->T_2, s->T_3, s->T_skok,
-			s->T_config, s->T_2, s->T_3, s->T_skok_L, s->T_skok_R,
-			s->dis_up_dot);
-	/**********************************	from 05.08.1993 to 26.08.1993
-	if (s->up_dot_NAVIS)
-		pbuf += sprintf(pbuf, "/");
-	else if (s->up_dot_W)
-	***********************************/
-	if (s->up_dot_H)			// 26.08.1993
-		pbuf += sprintf(pbuf, ",%d*%d,%d",
-				s->up_dot_H, s->up_dot_W, s->up_dot_dCOL);
-		break;
-				       // dis_1=0  d_/=0  d_╨=0  d_()=0,0
-case 3: pbuf += sprintf(pbuf, "dis_1=%d d_/=%d d_jj=%d",
-			s->dis_nose_1, s->dis_slash, s->dis_0xBA);
-	if (s->dis_0xBA)				// 28.07.1993
-		pbuf += sprintf(pbuf, ".%d", N_eq_Neck);
-	pbuf += sprintf(pbuf, " d_()=%d,%d  LM=%d",
-//////			s->dis_left_brace, s->dis_right_brace, left_mode_EEM);
-			s->dis_left_brace, s->dis_right_brace,
-			(int16_t) left_mode_EEM);	// for ERROR: 65533 => -3;
-		break;
-				       // MK: 1111 2222 3333 4444 5555
-case 4:	pbuf+= sprintf(pbuf, "MK: %04X %04X %04X %04X %04X",
-				mkm1, mkm2, mkm3, mkm4, mkm5);
-//////	pbuf+= sprintf(pbuf, "  %d,%d,%d", c->nl, c->begs, c->ends); ??? PROBA
-{///////////////////////////////////////////////////////////////////
-c_comp	*env;
-/**	if (c->env==NULL)				// 18.02.1994
-		pbuf+= sprintf(pbuf, "  ENV==NULL;");
-	else if (c->cg_flag&c_cg_noenv)  **/
-	if (!tenv(c))
-		pbuf+= sprintf(pbuf, "  noenv;");
-	else	{
-		env = c->env;
-		pbuf+= sprintf(pbuf, "  Nlines=%d", env->nl);
-		}
-}///////////////////////////////////////////////////////////////////
-		break;
-
-default:	break;	// BBB
-		}	// END OF SECOND SWITCH
-	pbuf+= sprintf(pbuf, "\n");
-	}	// FOR I
-/*......................................................................*/
-								// LINE-5:
-			//n)1,5Ё 0Ё 0Ё4,2  SER.HOOK  m) 0Ё 0Ё 0Ё 0 (meandr)
-	pbuf += sprintf(pbuf,
-//////		"n)%d,%dЁ%2dЁ%2dЁ%d,%d  SER.HOOK  m)%2dЁ%2dЁ%2dЁ%2d (meandr)",
-//////		"n)%d,%d %2d %2d %d,%d  SER.HOOK  m)%2d %2d %2d %2d (meandr)",
-//////		"  %d,%d %2d %2d %d,%d  SER.HOOK    %2d %2d %2d %2d (meandrs)",
-		"  %d,%d %2d %2d %d,%d SER.HOOK %2d %2d %2d %2d (meandrs)",
-		l->num_long_flags, l->num_flags, l->num_concs,
-		r->num_concs, r->num_flags, r->num_long_flags,
-		l->m_meandr, l->c_meandr, r->c_meandr, r->m_meandr);
-		/************************	// 07.01.1994 OTLADKA:
-		pbuf+=sprintf(pbuf,"  OTL: FULL=%d LMF=%d RMF=%d",
-			s->full_width, l->max_flag, r->max_flag);
-			*****************************************/
-						// 10.01.1994 OTLADKA:
-		cut_by_pos (c, 't', 254, 1, 1);	// LEMAN's FUNCTION
-//		pbuf+=sprintf(pbuf," pen_up t=%d,", pen_up);
-		cut_by_pos (c, 'r', 254, 1, 1);	// LEMAN's FUNCTION
-//		pbuf+=sprintf(pbuf," r=%d,", pen_up);
-	if (c!=NULL)  {		// 17.01.1994 FOR OTLADKA
-cell	*cell_LEFT = c->prevl;
-	    if (cell_LEFT!=NULL  &&  cell_LEFT->nvers!=0)
-		pbuf+=sprintf(pbuf,"  LEFT %c(%c)",
-				cell_LEFT->vers[0].let, left_letter_EEM);
-	    }
-/*......................................................................*/
-	pbuf += sprintf(pbuf,"\nDiskrim       :");
-
-  for(i=0;i<c->nvers;i++)
-    {
-    int16_t   dis ,  dis_abs;
-    uchar  let  = c->vers[i].let;
-    if( let=='|' && (c->pos_inc&erect_rot) && c->stick_inc>256 )  let='i';
-    dis = discrim_stick(let,l,r,s,c_f);
-    dis_abs = abs (dis);
-		pbuf+=sprintf(pbuf," %c%c%d",		// 10.01.1994
-			let_sans_acc [c->vers[i].let],
-			(dis>=0) ? '-' : '+',		// NORMAL or BONUS;
-			dis_abs);
-		}
-/*......................................................................*/
-#ifdef	MKPRINT_ENABLE
-	pbuf+=sprintf(pbuf,"     MK: %04X %04X %04X %04X %04X",
-				     mkma,mkmb,mkmc,mkmd,mkme);
-
-//////	pbuf+=sprintf(pbuf,"   MK: %d, %d, %d,%d, %d,%d, %d,%d, %d,%d, %d",
-//////				    d, d0, d1,d2, d3,d4, d5,d6, d7,d8, d9);
-
-//////	pbuf+=sprintf(pbuf," %d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d",
-//////			      d,d0,d1,d2,d3,d4,d5,d6,d7,d8,d9);
-/* . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .	*/
-				// MK SPEC PRINTS with AUTOINCREMENT d++
-/***************************
-	pbuf+=sprintf(pbuf,
-		"  MK-%d-770%d:  %d  %d,%d  %d,%d  %d,%d  %d,%d  %d,%d",
-		       d,  d&7,  d0, d1,d2, d3,d4, d5,d6, d7,d8, d9,d10);
-	d++;	//////////// NOTA BENE: AUTOUNCREMENT d++ ////////////////
-	*******************************************************************/
-#endif
-/*......................................................................*/
-
-	snap_show_text (buf);        /* show stick-attribute */
-
-	if ( typ_snap )
-		snap_monitor ();
-
-	if ( inc_v )  {
-		if ( !typ_snap )  {
-			snap_monitor ();
-			snap_show_text ("Please, press ENTER");
-			}
-		c->env = buf_cell;	/* restore old c_comp	*/
-		c->w   = buf_w;
-		}
-	}
 
 return;
 }
@@ -1089,30 +838,9 @@ return;
 
 /*----------------------------------------------------------------------*/
 /* position of first bit in string */
-static int16_t off_shift_string ( uchar string[], int16_t len )  {
-uchar i,f,k;
-
-for (i=0; i<len&&string[i]==0x00; i++);		/* skip  zero bytes */
-f = string [i];
-k = i<<3;
-for (i=0x80; i; i>>=1,k++)	/* find first bit in nonzero byte */
-	if ( f&i )
-		break;
-return (k);
-}
 /*----------------------------------------------------------------------*/
 /* MINIMAL number of first bit in any row of raster  */
 /* this (not optimal !) function used in SNAP only   */
-static int16_t dest_to_comp (uchar raster[], int16_t hei, int16_t wid)  {
-int16_t	i, minim, d, bwid=bytlen(wid);
-uchar	*p ;
-for (minim=wid,p=&raster[0],i=0; i<hei; i++,p+=bwid)  {
-	d = off_shift_string ( p, bwid );	/* p - pointer to curret row */
-	if ( d<minim )
-		minim = d;
-	}
-return ( minim );
-}
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // shift any row of raster[dy][(dx+7)>>3] to tab_angle[i]
 // max_shift - max offset of string
