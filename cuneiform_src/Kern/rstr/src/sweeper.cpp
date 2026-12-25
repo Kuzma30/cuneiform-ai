@@ -1,3 +1,4 @@
+#include "linestate.h"
 /*
 Copyright (c) 1993-2008, Cognitive Technologies
 All rights reserved.
@@ -102,7 +103,6 @@ int16_t delgarb()
 int16_t s,t,b3,ps,max;
 cell *c,*c1,*c2;
 B_LINES bl;
-extern Bool line_readyBL, line_handfragment;
 
 if (abs(nIncline-page_nIncline)>BIGANGLE)
     {
@@ -140,7 +140,7 @@ for (c=cell_f()->next; c!=c1; c=c2)
     get_b_lines(c,&bl);
     if(!(language==PUMA_LANG_RUSSIAN && c->w>bl.ps/2 && c->w>c->h*5))
         {
-        if( line_handfragment )
+        if( cur_line.handfragment )
             set_bad_cell(c);
         else
             del_cell(c);
@@ -158,7 +158,7 @@ for (s=0,c1=c=cell_l()->prev; c->prev!=NULL; c=c->prev)
         return 0;
     get_b_lines(c,&bl);
     b3=bl.b3;
-    if( line_readyBL && /*abs(c->row-b3)<MAX(c->h/2,1)*/
+    if( cur_line.readyBL && /*abs(c->row-b3)<MAX(c->h/2,1)*/
         c->row-1<=b3 && c->row+c->h+2>=b3 )
         break; // OLEG for tables
     ps=bl.ps;
@@ -176,7 +176,7 @@ for (s=0,c1=c=cell_l()->prev; c->prev!=NULL; c=c->prev)
 for (c=cell_l()->prev; c!=c1; c=c2)
     {
     c2=c->prev;
-    if( line_handfragment )
+    if( cur_line.handfragment )
             set_bad_cell(c);
     else
             del_cell(c);
@@ -188,7 +188,6 @@ if ((c=cell_f()->next)->vers[0].let==liga_bull && c->next->flg==c_f_fict)
 return 1;
 }
 
-extern uchar line_scale;
 
 #define WHPROP     30
 #define PRBAD     100
@@ -217,10 +216,10 @@ static Bool near_garb(cell *c)
  {
  int16_t i,imi,ima,j,jmi,jma,n;
 
- imi=(c->row<<line_scale)/BXSZ;
- ima=((c->row+c->h-1)<<line_scale)/BXSZ;
- jmi=(c->col<<line_scale)/BXSZ;
- jma=((c->col+c->w-1)<<line_scale)/BXSZ;
+ imi=(c->row<<cur_line.scale)/BXSZ;
+ ima=((c->row+c->h-1)<<cur_line.scale)/BXSZ;
+ jmi=(c->col<<cur_line.scale)/BXSZ;
+ jma=((c->col+c->w-1)<<cur_line.scale)/BXSZ;
  for (i=imi; i<=ima; i++)
   for (j=jmi; j<=jma; j++)
    if (scsweep[(n=i*nx+j)/8]&(128>>(n%8)))

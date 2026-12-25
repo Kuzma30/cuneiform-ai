@@ -1,3 +1,4 @@
+#include "linestate.h"
 /*
 Copyright (c) 1993-2008, Cognitive Technologies
 All rights reserved.
@@ -99,7 +100,7 @@ static uchar extr[4];
   extern int16_t  pitchsize       ;    // string pitch
   extern uchar erection_enable ;
   extern uchar    decode_ASCII_to_[256][4];
-  extern uchar line_scale, p2_active;
+  extern uchar p2_active;
 
   extern int16_t LeftDistance(uchar *RASTER, int16_t NWIDTH);
   extern int16_t   line_number   ;
@@ -1275,7 +1276,7 @@ for(c=b;c!=e;c=c->next)
     {
     c->save_stick_inc =  c->stick_inc;
     erect_cell_value(c, (int16_t)(-c->stick_inc), 0, FALSE);
-    erect_rotate_bl(c,(int16_t)((p2_active&&line_scale)?(bl.b3>>line_scale):bl.b3),(int32_t)(-c->stick_inc),+1);
+    erect_rotate_bl(c,(int16_t)((p2_active&&cur_line.scale)?(bl.b3>>cur_line.scale):bl.b3),(int32_t)(-c->stick_inc),+1);
     c->stick_inc = NO_INCLINE;
     c->pos_inc   = erect_rest;
     c->left      = c->col;
@@ -1309,7 +1310,7 @@ B_LINES bl;
     {
 		c = erect_cell_value(c, c->save_stick_inc, 0, FALSE);
 
-		erect_rotate_bl(c,(int16_t)((p2_active&&line_scale)?(bl.b3>>line_scale):bl.b3),(int32_t)(c->save_stick_inc),-1);
+		erect_rotate_bl(c,(int16_t)((p2_active&&cur_line.scale)?(bl.b3>>cur_line.scale):bl.b3),(int32_t)(c->save_stick_inc),-1);
     }
  }
 return;

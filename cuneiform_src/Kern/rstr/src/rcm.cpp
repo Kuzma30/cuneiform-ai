@@ -1,3 +1,4 @@
+#include "linestate.h"
 /*
  Copyright (c) 1993-2008, Cognitive Technologies
  All rights reserved.
@@ -419,10 +420,7 @@ static puchar box_pool = NULL; /* boxes pool for extr_comp */
 static puchar memory_pool = NULL, memory_pool_end = NULL;
 extern puchar load_BOX(puchar end);
 static int32_t memory_length;
-uchar line_scale = 0, line_alphabet = 0, line_minus = 0, line_pointsusp = 0; // need setup after calculation in ExStr
-Bool line_readyBL = FALSE, line_BL = FALSE, line_handfragment = FALSE,
-		line_rerecog = FALSE;
-uchar line_tabcell = 0;
+LineState cur_line;
 
 #define MEMORY                  0x50000 //500000        //0x450000
 Bool32 read_rec_file(int16_t lang, puchar pool, puchar * end) {
@@ -903,7 +901,7 @@ void save_to_ctb(CSTR_line lino, int32_t type) {
 			if( CSTR_GetCollectionUni(rst,&uni) &&
 					CSTR_GetAttr(rst,&attr) &&
 					uni.lnAltCnt &&
-					!(line_tabcell && uni.lnAltCnt && uni.Alt[0].Liga==liga_exm) &&
+					!(cur_line.tabcell && uni.lnAltCnt && uni.Alt[0].Liga==liga_exm) &&
 					CSTR_GetImage(rst,(uchar*)&rast,CSTR_TYPE_IMAGE_RS ) &&
 					(attr.flg&(CSTR_f_let)) &&
 					!(attr.dlang_dup&(CSTR_fd_equal|CSTR_fd_alias)) )
@@ -915,7 +913,7 @@ void save_to_ctb(CSTR_line lino, int32_t type) {
 				flags=LEO_VALID_FINAL;
 				if( attr.flg & CSTR_f_solid )
 				flags|=LEO_VALID_LINGVO;
-				if( line_alphabet==ALPHA_DIGITAL_TRUE )
+				if( cur_line.alphabet==ALPHA_DIGITAL_TRUE )
 				flags|=LEO_VALID_DIGIT;
 				print_type = CTB_PRINT_FONT;
 				if( attr.font & CSTR_fp_ser )
@@ -1008,14 +1006,14 @@ RSTR_FUNC(void) RSTR_Save2CTB(CSTR_line lino,int32_t type, int16_t line_num)
 	CSTR_GetLineAttr(lino,&attr);
 
 	if( attr.Flags & CSTR_STR_Digital )
-	line_alphabet=ALPHA_DIGITAL_TRUE;
+	cur_line.alphabet=ALPHA_DIGITAL_TRUE;
 
 	if (!(attr.Flags & CSTR_STR_PointSuspension) &&
 			( attr.Flags & CSTR_STR_DigitalFuzzy ))
-	line_alphabet=ALPHA_DIGITAL;
+	cur_line.alphabet=ALPHA_DIGITAL;
 
 	if( attr.tab_number )
-	line_tabcell= attr.tab_number;
+	cur_line.tabcell= attr.tab_number;
 
 	line_number = line_num;
 
@@ -1243,187 +1241,7 @@ RSTR_FUNC(Bool32) RSTRRecognize(
 
 	RSTRRecognizePostMain(lin, lino);
 
-	/* Andrey (10.06.2003): divided into 3 parts: 1. RSTRRecognizeMain, 2. RSTR_Save2CTB, 3. RSTRRecognizePostMain
-	 int rc;
-	 uchar   lang=language;
-	 CSTR_attr       lattr={0};
-
-	 //test_count_lines++;
-
-	 local_ret_error_code=0;
-	 line_BL=FALSE;
-	 line_handfragment=FALSE;
-	 line_rerecog=FALSE;
-	 CSTR_GetLineAttr (lin, &lattr);
-	 line_rerecog=FALSE;
-	 start:;
-	 if( multy_language && language==LANG_ENGLISH  )
-	 language=LANG_RUSSIAN ;
-	 if( multy_language && language==LANG_RUSSIAN )
-	 {
-	 lang=LANG_RUSENG;
-	 CSTR_SetLineAttr (lin, &lattr);
-	 if( p2_active )
-	 correct_let_tables();
-	 }
-	 if( p2_active )
-	 {
-	 if( free_line(lino) )
-	 return TRUE;
-	 if( !enable_pass2 )
-	 return TRUE;
-	 }
-	 if( lattr.Flags & CSTR_STR_CapDrop )
-	 {
-	 line_number++;
-	 if( !p2_active )
-	 if( !copy_cap_drop(lin, lino) )
-	 {
-	 lattr.Flags -= CSTR_STR_CapDrop;
-	 CSTR_SetLineAttr (lin, &lattr);
-	 CSTR_SetLineAttr (lino, &lattr);
-	 }
-	 return TRUE;
-	 }
-	 if((rc=setjmp(jumper)) != 0 && rc != FIELD_RESTART)
-	 {
-	 reset_snap();
-	 if( rc == RSTR_ERR_NOPLACE )
-	 { // can be warning
-	 if(0)
-	 if( !kit_max_size )
-	 {
-	 rstr_kit_realloc();
-	 line_number--;
-	 goto start;
-	 }
-	 return TRUE;
-	 }
-	 stop_user =( rc==RSTR_ERR_USERBREAK );
-	 wLowRC         = rc;
-	 set_empty_line(lino);
-	 return FALSE;
-	 }
-	 if( p2_active )
-	 {
-	 if( stop_user )
-	 ErrorExit(RSTR_ERR_USERBREAK);
-	 }
-	 stop_user = FALSE;
-	 kit_curr= kit_start;
-	 kit_end = kit_curr + kit_size;
-
-	 line_scale=0;
-	 line_minus=0;
-	 line_alphabet=0;
-	 line_pointsusp=0;
-	 line_handfragment=FALSE;
-	 line_readyBL=FALSE;
-	 line_tabcell=0;
-	 enable_table_recog=FALSE;
-	 line_number++;
-	 erection_inc=0;
-	 valid_word_number=0;
-	 if( line_number==1 )
-	 {
-	 nIncline = page_nIncline;
-	 if( !p2_active )
-	 snap_init_variables();
-	 }
-	 if( !spec_camera )
-	 {
-	 CSTR_UnpackLine(lin);
-	 if( p2_active )
-	 CSTR_UnpackLine(lino);
-	 }
-	 if( (lattr.Flags & CSTR_STR_PlusMinus) ||
-	 (lattr.Flags & CSTR_STR_ReadyResults) )
-	 {
-	 if( !p2_active )
-	 CSTR_CopyLine(lino,lin);
-	 if( rstr_is_plusminus(lin) &&
-	 (lattr.Flags & CSTR_STR_ReadyResults) )
-	 {
-	 rstr_set_kegl(lino);
-	 }
-	 if( !rstr_rerecog_plusminus(lin))
-	 {
-	 if( !p2_active )
-	 CSTR_ClearLine(lino,-16000,32000);
-	 goto step_pass3;
-	 }
-
-	 if( db_status && snap_activity('g') )
-	 {
-	 snap_show_text("end recog - plus_minus line");
-	 snap_monitor_ori(&lino,1);
-	 }
-	 }
-	 else
-	 {
-	 CSTR_head *lnhead =(CSTR_head *)lin;
-	 step_pass3:
-	 pass3( lin, lino ); // recognize
-	 if( (lattr.Flags &  (CSTR_STR_Digital |CSTR_STR_DigitalFuzzy )) &&
-	 rstr_bad_recog_line(lino) )
-	 {
-	 CSTR_DeleteLine(CSTR_GetLineHandle(lattr.number, CSTR_LINVERS_SAVE));
-	 CSTR_DeleteLine(CSTR_GetLineHandle(lattr.number, CSTR_LINVERS_ENGOUT));
-	 CSTR_DeleteLine(CSTR_GetLineHandle(lattr.number, CSTR_LINVERS_ENG));
-	 CSTR_DeleteLine(CSTR_GetLineHandle(lattr.number, CSTR_LINVERS_PASS2));
-	 CSTR_ClearLine(CSTR_GetLineHandle(lattr.number, CSTR_LINVERS_MAINOUT),-16000,32000);
-
-	 if( lattr.Flags &  CSTR_STR_Digital )
-	 lattr.Flags -=  CSTR_STR_Digital;
-	 if( lattr.Flags &  CSTR_STR_DigitalFuzzy  )
-	 lattr.Flags -=  CSTR_STR_DigitalFuzzy;
-	 CSTR_SetLineAttr (lin, &lattr);
-	 line_number--;
-	 line_rerecog=TRUE;
-	 goto start; // recognize
-	 }
-	 // Nick 14.05.2001
-	 // удалить мелочь, если есть точечные линии
-	 RemoveDustIfPointLine( lino );
-	 }
-
-	 set_empty_line(lino);
-	 store_colors(lino);
-	 if( !p2_disable )
-	 {
-	 #ifdef _USE_FON_
-	 if( !p2_active )
-	 {
-	 save_to_ctb(lino,0);
-
-	 CSTR_ligas(lino);
-	 }
-	 #endif
-	 }
-
-
-	 if( !p2_active )
-	 {
-	 rstr_make_multylang_loops(lino);
-	 CSTR_DeleteLine(CSTR_GetLineHandle(lattr.number, CSTR_LINVERS_ENGOUT));
-	 rsrt_del_dupes(lino);
-	 }
-
-	 if( !spec_camera )
-	 {
-	 CSTR_PackLine(lin);
-	 CSTR_PackLine(lino);
-	 }
-	 CSTR_GetLineAttr (lino, &lattr);
-	 lattr.pageSkew2048=page_nIncline;
-	 lattr.ResolutionY=(int16_t)nResolutionY;
-	 if( fax1x2 )
-	 lattr.Flags |= CSTR_STR_Fax100x200;
-	 if( matrix )
-	 lattr.Flags |= CSTR_STR_Matrix;
-	 CSTR_SetLineAttr (lino, &lattr);
-	 reset_snap();
-	 */
+	// Andrey (10.06.2003): divided into 3 parts: 1. RSTRRecognizeMain, 2. RSTR_Save2CTB, 3. RSTRRecognizePostMain
 
 	return TRUE;
 }
@@ -1442,11 +1260,11 @@ RSTR_FUNC(Bool32) RSTRRecognizeMain(
 	//test_count_lines++;
 
 	local_ret_error_code=0;
-	line_BL=FALSE;
-	line_handfragment=FALSE;
-	line_rerecog=FALSE;
+	cur_line.BL=FALSE;
+	cur_line.handfragment=FALSE;
+	cur_line.rerecog=FALSE;
 	CSTR_GetLineAttr (lin, &lattr);
-	line_rerecog=FALSE;
+	cur_line.rerecog=FALSE;
 	start:;
 	if( multy_language && language==PUMA_LANG_ENGLISH )
 	language=PUMA_LANG_RUSSIAN;
@@ -1487,13 +1305,7 @@ RSTR_FUNC(Bool32) RSTRRecognizeMain(
 		kit_curr= kit_start;
 		kit_end = kit_curr + kit_size;
 
-		line_scale=0;
-		line_minus=0;
-		line_alphabet=0;
-		line_pointsusp=0;
-		line_handfragment=FALSE;
-		line_readyBL=FALSE;
-		line_tabcell=0;
+		cur_line.ResetAttributes();
 		enable_table_recog=FALSE;
 		line_number++;
 		erection_inc=0;
@@ -1545,7 +1357,7 @@ RSTR_FUNC(Bool32) RSTRRecognizeMain(
 				lattr.Flags -= CSTR_STR_DigitalFuzzy;
 				CSTR_SetLineAttr (lin, &lattr);
 				line_number--;
-				line_rerecog=TRUE;
+				cur_line.rerecog=TRUE;
 				goto start; // recognize
 			}
 			// Nick 14.05.2001
@@ -1755,14 +1567,8 @@ RSTR_FUNC(Bool32) RSTR_SetOptions (RSTR_Options *opt)
 	current_fragment=0;
 	fax1x2=0;
 	double_fax=fax1x2;
-	line_scale=0;
-	line_minus=0;
-	line_alphabet=0;
-	line_pointsusp=0;
-	line_handfragment=FALSE;
-	line_rerecog=FALSE;
-	line_readyBL=FALSE;
-	line_tabcell=0;
+	cur_line.ResetAttributes();
+	cur_line.rerecog=FALSE;
 	langSer=langUkr=langBul=0; // langBul 01.09.2000 E.P.
 
 	if( mmx )

@@ -1,3 +1,4 @@
+#include "linestate.h"
 /*
 Copyright (c) 1993-2008, Cognitive Technologies
 All rights reserved.
@@ -78,7 +79,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 extern int16_t pitchsize;
 extern uchar fax1x2;
-extern uchar line_tabcell; // OLEG
 #define sp_min      897
 #define sp_min1     725
 #define sp_max      392
@@ -1155,7 +1155,7 @@ void space_cell()
 
    if (i>=spmin && i<sp)
    {
-    if( i>2 || !line_tabcell ) // OLEG
+    if( i>2 || !cur_line.tabcell ) // OLEG
         {
         insert_space(c1,c2,-1);
         wrd=&word[0];

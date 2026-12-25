@@ -1,3 +1,4 @@
+#include "linestate.h"
 /*
 Copyright (c) 1993-2008, Cognitive Technologies
 All rights reserved.
@@ -75,7 +76,6 @@ extern uchar language;
 extern uchar multy_language;
 
 extern uint16_t actual_resolution;
-extern Bool   line_BL;
 extern uchar  spec_camera;
 extern uchar  no_linpen;
 extern int16_t  prop_l_delta, prop_r_delta;
@@ -750,7 +750,7 @@ int16_t rast_is_BOX_solid (CSTR_rast B1,int16_t scale);
 	rstrGlob->fax1x2 =fax1x2;
 	rstrGlob->actual_resolution = actual_resolution;
     rstrGlob->fEdCode   = fEdCode ; // ASCII
-    rstrGlob->line_BL   = line_BL;
+    rstrGlob->line_BL   = cur_line.BL;
     rstrGlob->spec_camera = spec_camera;
     rstrGlob->no_linpen   = no_linpen;
 

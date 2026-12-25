@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Move a set of globals into members of one object.
+
+group_globals.py --root DIR --object OBJ --header HDR --map old=new,... files...
+
+In live code (comments and strings untouched) every bare use of an old
+name becomes OBJ.new; member accesses (a.old, p->old) are left alone.
+Declarations of the old names (extern declarations and the definitions)
+are removed from the statements that hold them; a statement left with no
+declarator goes away whole.  Each .cpp that ends up using OBJ gets
+#include "HDR" after its last top-level include.  Prints what it did.
+"""
+import argparse, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ctext import blank
+
+def rd(p): return open(p, 'rb').read().decode('latin-1')
+def wr(p, t):
+    open(p + '.n', 'wb').write(t.encode('latin-1')); os.replace(p + '.n', p)
+
+TYPE = r'(?:extern\s+)?(?:static\s+)?(?:const\s+)?(?:unsigned\s+|signed\s+)?[A-Za-z_]\w*\s*'
+
+def drop_decls(t, names, log, path):
+    b = blank(t)
+    # statements that start with a type and whose declarators include a name
+    pat = re.compile(r'(?m)^([ \t]*)(' + TYPE + r')([^;{}()]*?);[ \t]*(//[^\n]*)?\n?')
+    out = []; pos = 0
+    for m in pat.finditer(b):
+        decls = m.group(3)
+        parts = [d.strip() for d in decls.split(',')]
+        keep = []; hit = False
+        for d in parts:
+            nm = re.match(r'\**\s*([A-Za-z_]\w*)', d)
+            if nm and nm.group(1) in names:
+                hit = True
+            else:
+                keep.append(d)
+        if not hit:
+            continue
+        typ = m.group(2).strip()
+        if re.fullmatch(r'(return|goto|case|else|delete|throw)\b.*', typ):
+            continue
+        # take real text for kept declarators (positions in t equal those in b)
+        real = t[m.start(3):m.end(3)]
+        rparts = [d.strip() for d in real.split(',')]
+        rkeep = [rp for rp, d in zip(rparts, parts) if d in keep]
+        out.append(t[pos:m.start()])
+        if rkeep:
+            comment = t[m.start(4):m.end(4)] if m.group(4) else ''
+            out.append('%s%s %s;%s\n' % (m.group(1), t[m.start(2):m.end(2)].rstrip(),
+                                         ', '.join(rkeep), (' ' + comment) if comment else ''))
+        log.append('%s:%d: %s' % (path, t.count('\n', 0, m.start()) + 1,
+                                  'trimmed' if rkeep else 'removed'))
+        pos = m.end()
+    out.append(t[pos:])
+    return ''.join(out)
+
+def rename(t, mp, obj):
+    b = blank(t)
+    rx = re.compile(r'(?<![\w.$])(' + '|'.join(map(re.escape, mp)) + r')\b(?!\s*\()')
+    out = []; pos = 0; n = 0
+    for m in rx.finditer(b):
+        pre = b[max(0, m.start() - 2):m.start()]
+        if pre.endswith('->') or pre.rstrip().endswith('.') or pre.endswith('::'):
+            continue
+        out.append(t[pos:m.start()]); out.append('%s.%s' % (obj, mp[m.group(1)])); pos = m.end(); n += 1
+    out.append(t[pos:])
+    return ''.join(out), n
+
+def add_include(t, hdr):
+    if ('"%s"' % hdr) in t:
+        return t
+    b = blank(t); depth = 0; last = None; off = 0
+    for line in b.split('\n'):
+        s = line.strip()
+        if re.match(r'#\s*if', s): depth += 1
+        elif re.match(r'#\s*endif', s): depth -= 1
+        elif depth == 0 and re.match(r'#\s*include', s): last = off + len(line) + 1
+        off += len(line) + 1
+    if last is None:
+        last = 0
+    return t[:last] + '#include "%s"\n' % hdr + t[last:]
+
+ap = argparse.ArgumentParser()
+ap.add_argument('--object', required=True)
+ap.add_argument('--header', required=True)
+ap.add_argument('--map', required=True)
+ap.add_argument('files', nargs='+')
+a = ap.parse_args()
+mp = dict(kv.split('=') for kv in a.map.split(','))
+log = []
+for p in a.files:
+    t = rd(p); o = t
+    t = drop_decls(t, set(mp), log, p)
+    t, n = rename(t, mp, a.object)
+    if n and p.endswith('.cpp'):
+        t = add_include(t, a.header)
+    if t != o:
+        wr(p, t); log.append('%s: %d uses' % (p, n))
+print('\n'.join(log))

@@ -1,3 +1,4 @@
+#include "linestate.h"
 /*
 Copyright (c) 1993-2008, Cognitive Technologies
 All rights reserved.
@@ -78,7 +79,6 @@ extern  int16_t   erect_get_represent(void);
 extern  int16_t   erect_get_words(void);
 // RCM.C
 extern uchar decode_ASCII_to_[256][4];
-extern uchar line_tabcell;
 // p2_cour.c
 extern Bool32   p2_msk_inc(CSTR_rast    rst);
 #define etap_name 'i'
@@ -229,20 +229,20 @@ for(nalt=nall=nval=0,r=beg;r && r!=end; r=CSTR_GetNext(r))
         if( inc )
             { // set inc
             if( (Attribut[0].flag & CTB_PRINT_ITALIC) ||
-                (!line_tabcell && p2_msk_inc(r)) )
+                (!cur_line.tabcell && p2_msk_inc(r)) )
             nval++;
             }
         if( !inc  )
             { // clear inc
             if( !(Attribut[0].flag & CTB_PRINT_ITALIC) )
                 nval++;
-            if( (!line_tabcell&&p2_msk_inc(r)) )
+            if( (!cur_line.tabcell&&p2_msk_inc(r)) )
                 nalt++;
             }
         }
     else
         {
-        if( inc && !line_tabcell && p2_msk_inc(r))
+        if( inc && !cur_line.tabcell && p2_msk_inc(r))
             nval++;
         }
     nall++;

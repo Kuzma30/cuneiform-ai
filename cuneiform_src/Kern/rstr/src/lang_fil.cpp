@@ -1,3 +1,4 @@
+#include "linestate.h"
 /*
 Copyright (c) 1993-2008, Cognitive Technologies
 All rights reserved.
@@ -77,7 +78,6 @@ extern uchar langSer;
 extern c_comp wcomp;
 extern uchar multy_language ;
 extern uchar alphabet[];
-extern uchar line_tabcell;
 //////////////////////////////////////////////////////////////////////////////////////
 //
 static uchar Only_symbols[257]={
@@ -101,7 +101,6 @@ static uchar Only_symbols[257]={
 };
 //////////////////////////////////////////////////////////////////////////////////////
 //
-extern  uchar    line_alphabet;
 static Bool proplet_tg(uchar let)
 {
 
@@ -112,7 +111,7 @@ static Bool proplet_tg(uchar let)
 
 	if ( NO_Punct )
 		return Only_symbols[let];
-    if( line_alphabet==ALPHA_DIGITAL_TRUE )
+    if( cur_line.alphabet==ALPHA_DIGITAL_TRUE )
         return is_digit(let);
 
 	if( language==PUMA_LANG_RUSSIAN )
@@ -307,7 +306,7 @@ static Bool proplet_tg(uchar let)
 		language!=PUMA_LANG_SPANISH && (let==invers_exm || let==invers_qm ||
 		let==liga_inv_exm || let==liga_inv_qm))
 		return FALSE;
-    if( line_tabcell && let==liga_exm )
+    if( cur_line.tabcell && let==liga_exm )
         return FALSE;
 
 	return TRUE;

@@ -1,3 +1,4 @@
+#include "linestate.h"
 /*
 Copyright (c) 1993-2008, Cognitive Technologies
 All rights reserved.
@@ -95,7 +96,6 @@ static int16_t kill_version( uchar prob);
   extern int16_t pitchsize     ;
 //////  extern int16_t pen_up, pen_dn;	// 10.01.1994	for OTLADKA PRINT ONLY;
 //  extern int16_t pen_up;		// 17.01.1994	for OTLADKA 't'
-  extern uchar line_tabcell;
 
   extern uchar enable_table_recog; // Oleg : 10-02-95 09:05pm : sheet version
   extern Bool test_alphabet_elem(uchar let);
@@ -601,7 +601,7 @@ if( !(c->cg_flag & c_cg_cut) && typ_snap )	// ADD '!'
 		{
 		if( dot_excl(c)!=NULL )
 			add_stick_vers(c,'!',(uchar)pr);
-		else if( language == PUMA_LANG_RUSSIAN &&  !line_tabcell  )
+		else if( language == PUMA_LANG_RUSSIAN &&  !cur_line.tabcell  )
 			{
 			B_LINES bl;
 			get_b_lines(c,&bl);
@@ -609,7 +609,7 @@ if( !(c->cg_flag & c_cg_cut) && typ_snap )	// ADD '!'
 				add_stick_vers(c,(char)liga_exm,(uchar)pr);
 			}
 		}
-	else if( language == PUMA_LANG_RUSSIAN &&  !line_tabcell && dot_excl(c)==NULL &&
+	else if( language == PUMA_LANG_RUSSIAN &&  !cur_line.tabcell && dot_excl(c)==NULL &&
 		 similar_excl_with_dot (l, r, s) )
 		{
 		B_LINES bl;
@@ -635,7 +635,7 @@ if( !(c->cg_flag & c_cg_cut) && typ_snap )	// ADD '!'
 if ((s->right_mode - s->left_mode < 5)  &&	// 07.01.1994
     (l->conc[3] || r->conc[3])  &&		// (see DEF: "a_posteriory")
     (s->full_width <= wide+3)  &&
-    (prob_l) && !line_tabcell)
+    (prob_l) && !cur_line.tabcell)
     {			// SECOND VARIANT: 'l' #0 or #1;
     int16_t	tl, lbeg, lend, l_len,  tr, rbeg, rend, r_len,  prob_new;
     ////int16_t	mk_base = s->height - s->stick_width - 1;	// FIRST PROBA;

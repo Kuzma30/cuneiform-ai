@@ -76,7 +76,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define TRSPNLT  120    // penalty to be treated as reason to cut
 #define TRSCUT   36     // penalty to be treated as cut
 
-extern uchar line_scale;
 extern int16_t  line_number;
 extern uchar fax1x2;
 
@@ -151,7 +150,6 @@ typedef struct hi_ac_t { int16_t all, b1, a1, b2, a2, bc; } hi_ac;
 #define PROP_MAX 20	// VERY TALL PATTERN criterium
 
 
-extern uchar line_scale;
 extern int16_t line_number;
 extern uchar fax1x2;
 

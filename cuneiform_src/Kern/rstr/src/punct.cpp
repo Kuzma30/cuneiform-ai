@@ -1,3 +1,4 @@
+#include "linestate.h"
 /*
 Copyright (c) 1993-2008, Cognitive Technologies
 All rights reserved.
@@ -82,7 +83,6 @@ extern int16_t pitchsize;
 extern int16_t line_number;
 extern cell *accadr1;
 extern cell *accadr2;
-extern uchar line_tabcell;
 
 #define HPERMIN 4
 #define KEGM    14
@@ -819,7 +819,7 @@ static void punctsign(cell **ac1,cell **ac2)
 	if ((dc=chkdotcom(h,dp,c2))>0)
         {
            c2->vers[0].let=(dc&1)?((dp>2)?'.':':'):((dp>2)?',':0x27);
-           if( line_tabcell && c2->vers[0].let==',' && 4*c2->h<=5*c2->w )
+           if( cur_line.tabcell && c2->vers[0].let==',' && 4*c2->h<=5*c2->w )
                 c2->vers[0].let='.' ;
         }
 	else
@@ -1565,7 +1565,7 @@ static void intval(cell *c,cell *cb)
      {
      if (l1==',' && l2==',' && abs(c1->h-c2->h)<=(c1->h+c2->h)/4 &&
 	 abs(c1->row+c1->h/2-(c2->row+c2->h/2))<=h/4 &&
-	 c2->col-(c1->col+c1->w)<=h/2 && !line_tabcell)
+	 c2->col-(c1->col+c1->w)<=h/2 && !cur_line.tabcell)
       c2->vers[0].let=low_quotes;	// Макрос 31.05.2001 E.P.
      else
       {

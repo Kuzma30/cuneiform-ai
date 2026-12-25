@@ -1,3 +1,4 @@
+#include "linestate.h"
 /*
 Copyright (c) 1993-2008, Cognitive Technologies
 All rights reserved.
@@ -109,10 +110,6 @@ extern Bool32 trees_load(void);
 [[noreturn]] extern void ErrorExit(int Code);
 extern Bool32 trees_load_fict(void);
 extern puchar string_curr;
-extern uchar line_scale,line_alphabet, line_minus,line_pointsusp;
-extern Bool line_handfragment;  /* defined Bool in rcm.cpp */
-extern Bool line_readyBL,line_BL;
-extern uchar line_tabcell;
 extern int16_t nIncline;
 // PASSe.C functions
 extern void   set_spell_solid(void);
@@ -434,13 +431,13 @@ for (Step=0; Step<pass2+1; Step++ )
         letters_ini(!Step?ln:lne, 1);
 
         if( !Step )
-            line_scale0=line_scale;
+            line_scale0=cur_line.scale;
 // goto ready BL
 
 // если базовые линии были найдены (агрегатированная строка из таблицы)
 //		- берем готовые базовые линии, добавление мелочи из исходной строки,
 //		- отсечение альтернатив по базовым линиям. Проверка корректности.
-        if( line_readyBL && !line_scale )
+        if( cur_line.readyBL && !cur_line.scale )
             {
             int16_t old_nIncline=nIncline, bado, badn;
             lin_str=!Step?ln:lne;
@@ -579,7 +576,7 @@ ready_BL:;
         clear_dust_alternates();
         if( !Step && !p2_active)
             {
-            if(  line_scale )
+            if(  cur_line.scale )
                 {
                 lnsave = CSTR_NewLine(line_number, CSTR_LINVERS_SAVE, -1);
                 if( !lnsave )
@@ -657,7 +654,7 @@ got_line:
                 p2_GetP2Globals(&p2globals);
 	            p2globals.enable_smart_cut = ( !hSnapSmartCut|| TRUE);
                 CSTR_GetLineAttr(lout,&lattr);
-                line_tabcell= lattr.tab_number;
+                cur_line.tabcell= lattr.tab_number;
                 if( (i=p2_proc(ln,lout,&p2globals)) < 0 )
                     {
                     }
@@ -668,24 +665,24 @@ got_line:
 #endif
             // Oleg : 17-02-2000 : extract line attribute
             CSTR_GetLineAttr(lout,&lattr);
-            line_tabcell= lattr.tab_number;
+            cur_line.tabcell= lattr.tab_number;
 
 			// need FLAG !!!! Nick 06.04.2002
 			if( lattr.Flags & CSTR_STR_SCALED )
-				line_scale= lattr.scale;
+				cur_line.scale= lattr.scale;
 			else
-				line_scale = 0;
+				cur_line.scale = 0;
 
             if( lattr.Flags & CSTR_STR_Digital )
-                line_alphabet=ALPHA_DIGITAL_TRUE;
+                cur_line.alphabet=ALPHA_DIGITAL_TRUE;
             else if( lattr.Flags & CSTR_STR_DigitalFuzzy )
-                line_alphabet=ALPHA_DIGITAL;
+                cur_line.alphabet=ALPHA_DIGITAL;
             if( lattr.Flags & CSTR_STR_ReadyBL )
-                line_readyBL=TRUE;
+                cur_line.readyBL=TRUE;
             if( lattr.Flags & CSTR_STR_HandFragment )
-                line_handfragment=TRUE;
+                cur_line.handfragment=TRUE;
             if( lattr.Flags & CSTR_STR_PointSuspension )
-                line_pointsusp=TRUE;
+                cur_line.pointsusp=TRUE;
 
             // переведем в cell
             clear_cells_pass2();
@@ -851,7 +848,7 @@ got_line:
 
 // финальное уточнение БЛ
         if( !Step || Step && !no_crit )
-            if(!p2_active && !line_readyBL ) // ???
+            if(!p2_active && !cur_line.readyBL ) // ???
                 basefin(!Step?ln:lne);  // Nick 12.02.001
 			// was basefin(Step?ln:lne);  // Nick 12.02.001
 
@@ -930,7 +927,7 @@ got_line:
             {
 // финальная перепроверка сходных букв, подчеркнутых символов (vy)
             final_crit();
-            if( line_alphabet==ALPHA_DIGITAL  )
+            if( cur_line.alphabet==ALPHA_DIGITAL  )
                 {
                 stop_pass2 = ( pass2 && !Step ) ;
                 if( !digital_last_context() )
@@ -1045,12 +1042,12 @@ if( p2_active)
     int16_t p2Ps= p2_GetPs();
     if(p2Ps )
         {
-        if( line_readyBL && abs(p2Ps-(bbs3-bbs2))>1 ||
+        if( cur_line.readyBL && abs(p2Ps-(bbs3-bbs2))>1 ||
             abs(p2Ps-(bbs3-bbs2))>3 )
             bbs2=bbs3-p2Ps;
         }
-    else if( line_tabcell &&
-            (line_alphabet==ALPHA_DIGITAL_TRUE ||line_alphabet==ALPHA_DIGITAL) &&
+    else if( cur_line.tabcell &&
+            (cur_line.alphabet==ALPHA_DIGITAL_TRUE ||cur_line.alphabet==ALPHA_DIGITAL) &&
              abs(Ps*3/2-(bbs3-bbs1))>2 && (p2Ps= p2_GetPs_up()) )
             bbs2=bbs3-p2Ps;
     }
@@ -1103,7 +1100,7 @@ else
     Cells2CSTR(ln,lout,NULL,1);
 
 // Если шрифт - узкий,шкалированная строка, перераспознаем по ЛЕО
-    if( line_scale && language==PUMA_LANG_RUSSIAN &&
+    if( cur_line.scale && language==PUMA_LANG_RUSSIAN &&
         cell_f()->nextl && (cell_f()->nextl->font&c_fp_narrow) )
         cstr_rerecog_leo(lout);
 
@@ -1178,7 +1175,7 @@ if ( language == PUMA_LANG_DIG || NO_Punct )
 clear_cells();
 del_spaces_before_carry(lout);
 font_ready=FALSE;
-if( line_alphabet==ALPHA_DIGITAL_TRUE )
+if( cur_line.alphabet==ALPHA_DIGITAL_TRUE )
     {
     trees_load_fict();
     clear_digital_mode();
@@ -1458,24 +1455,24 @@ void letters_ini(CSTR_line lin, Bool enable_scaling)
  CCOM_comp      *cmp;
  int16_t             i,j,hmax,nscale=0,nsmall=0,nall=0,ndust, nlet;
  RecVersions     evn,zer={0};
- uchar            sl=language, ssc=line_scale;
+ uchar            sl=language, ssc=cur_line.scale;
 
 
  c1=cell_f();
  CSTR_GetLineAttr(lin,&attr);
  if( attr.Flags & CSTR_STR_Digital )
-    line_alphabet=ALPHA_DIGITAL_TRUE;
+    cur_line.alphabet=ALPHA_DIGITAL_TRUE;
  if( attr.Flags & CSTR_STR_PointSuspension )
-    line_pointsusp=TRUE;
+    cur_line.pointsusp=TRUE;
  else if( attr.Flags & CSTR_STR_DigitalFuzzy )
-    line_alphabet=ALPHA_DIGITAL;
+    cur_line.alphabet=ALPHA_DIGITAL;
  if( attr.Flags & CSTR_STR_ReadyBL )
-    line_readyBL=TRUE;
+    cur_line.readyBL=TRUE;
  if( attr.Flags & CSTR_STR_HandFragment )
-    line_handfragment=TRUE;
+    cur_line.handfragment=TRUE;
  if( attr.tab_number )
-    line_tabcell= attr.tab_number;
- if( line_alphabet==ALPHA_DIGITAL_TRUE )
+    cur_line.tabcell= attr.tab_number;
+ if( cur_line.alphabet==ALPHA_DIGITAL_TRUE )
         {
         language = PUMA_LANG_DIG;
         trees_load_fict();
@@ -1530,9 +1527,9 @@ void letters_ini(CSTR_line lin, Bool enable_scaling)
             continue;
         }
 */
-    if( line_scale<cmp->scale )
+    if( cur_line.scale<cmp->scale )
         {
-        line_scale=cmp->scale;
+        cur_line.scale=cmp->scale;
         hmax=cmp->h;
         nscale++;
         one=curr;
@@ -1558,7 +1555,7 @@ void letters_ini(CSTR_line lin, Bool enable_scaling)
         curr=CSTR_GetNextRaster (curr, CSTR_f_all);
       }
     }
- if( line_scale )
+ if( cur_line.scale )
      {
      if( nscale==1 )
         {
@@ -1582,7 +1579,7 @@ void letters_ini(CSTR_line lin, Bool enable_scaling)
         multy_language && language==PUMA_LANG_ENGLISH && ssc==0 ||
         !enable_scaling )
         {
-        line_scale=0;
+        cur_line.scale=0;
         curr=CSTR_GetFirstRaster(lin);
         last=CSTR_GetLastRaster (lin);
         for (curr=CSTR_GetNextRaster (curr, CSTR_f_all); curr&&curr!=last; )
@@ -1603,7 +1600,7 @@ void letters_ini(CSTR_line lin, Bool enable_scaling)
      else
          {
          attr.Flags |= CSTR_STR_SCALED;
-         attr.scale=line_scale;
+         attr.scale=cur_line.scale;
          CSTR_SetLineAttr(lin,&attr);
          }
      }
@@ -1658,16 +1655,16 @@ void letters_ini(CSTR_line lin, Bool enable_scaling)
   c2->env=NULL;
 
 
-  if(  line_scale )
+  if(  cur_line.scale )
   { //  scaling
-  if( cmp->scale<line_scale )
+  if( cmp->scale<cur_line.scale )
     {
     if( cmp->h>(CCOM_DUST_SIZE<<cmp->scale) )
         {
         RecRaster       rs;
         CCOM_comp      *scale_comp;
         uchar          *lpool;
-        int16_t           scale=line_scale-cmp->scale;
+        int16_t           scale=cur_line.scale-cmp->scale;
 
         if( !CCOM_GetScaleRaster(cmp, &rs,scale) )
             continue;
@@ -1684,7 +1681,7 @@ void letters_ini(CSTR_line lin, Bool enable_scaling)
             scale_comp->h= 1<<scale;
 
         accept_Cell(c2,&cur, scale_comp, scale);
-        c2->env->scale=(uchar)line_scale;
+        c2->env->scale=(uchar)cur_line.scale;
         if( cmp->scale )
             compress_second(c2,1);
         }
@@ -1696,7 +1693,7 @@ void letters_ini(CSTR_line lin, Bool enable_scaling)
         }
     }
   else  // compressed by REXC. cmp->scale==line_scale
-    accept_Cell(c2,&cur, cmp, line_scale);
+    accept_Cell(c2,&cur, cmp, cur_line.scale);
   }
   else // no scaling. line_scale==0
     accept_Cell(c2,&cur, cmp, FALSE);
@@ -1775,7 +1772,7 @@ void letters_ini(CSTR_line lin, Bool enable_scaling)
  c2->dupstart=0/*(int32_t)CSTR_GetDup(curr)*/;
  c2->dupend  =0/*(int32_t)CSTR_GetDupEnd(curr)*/;
 
-if( line_alphabet==ALPHA_DIGITAL_TRUE )
+if( cur_line.alphabet==ALPHA_DIGITAL_TRUE )
         language=sl;
 
 return;
@@ -1872,7 +1869,7 @@ void dust_ini(CSTR_line lin)
     RecRaster       rs;
     CCOM_comp      *scale_comp;
     uchar          *lpool;
-    int16_t           scale=line_scale-cmp->scale;
+    int16_t           scale=cur_line.scale-cmp->scale;
 
     if( !CCOM_GetScaleRaster(cmp, &rs,scale) )
         continue;
@@ -1888,7 +1885,7 @@ void dust_ini(CSTR_line lin)
     if( scale_comp->h<(1<<scale) )
         scale_comp->h= 1<<scale;
     accept_Cell(c2,&cur, scale_comp, scale); // compressed this
-    c2->env->scale=(uchar)line_scale;
+    c2->env->scale=(uchar)cur_line.scale;
     if( cmp->scale )
             compress_second(c2,1);
     }
@@ -1906,7 +1903,7 @@ void dust_ini(CSTR_line lin)
   if (c2->row+c2->h < bsdust_upper + c2->bdiff ||
       (c2->row+(c2->h+1)/2>bsdust_lower+c2->bdiff) &&
              !(c2->h<bsdust_ps/2 && c2->w>=bsdust_ps) ||
-      c2->h>(bsdust_lower-bsdust_upper)<<1 || (c2->env && c2->env->scale>line_scale ))
+      c2->h>(bsdust_lower-bsdust_upper)<<1 || (c2->env && c2->env->scale>cur_line.scale ))
     {
     free_cell(c2);
     curr=CSTR_DelRaster(curr);
@@ -1944,7 +1941,7 @@ for(c2=cell_f()->next;c2!=cell_l();c2=c2->next)
         if(  c2->row+c2->h < bsdust_upper + c2->bdiff ||
             (c2->row+(c2->h+1)/2>bsdust_lower+c2->bdiff) &&
            !(c2->h<bsdust_ps/2 && c2->w>=bsdust_ps) ||
-             c2->h>(bsdust_lower-bsdust_upper)<<1 || (c2->env && c2->env->scale>line_scale ))
+             c2->h>(bsdust_lower-bsdust_upper)<<1 || (c2->env && c2->env->scale>cur_line.scale ))
             {
             for(curr=CSTR_GetNext( CSTR_GetFirstRaster(lin) );
                 curr ; curr=CSTR_GetNext(curr) )
@@ -2194,15 +2191,15 @@ int32_t           need_scale=0;
 Bool            sfr;
 if( lin )
     CSTR_GetLineAttr(lin, &attrlin);
-if( line_pointsusp )
+if( cur_line.pointsusp )
     attrlin.Flags |= CSTR_STR_PointSuspension;
-if( line_minus )
+if( cur_line.minus )
     {
     attrlin.Flags |= CSTR_STR_PlusMinus+CSTR_STR_ReadyResults;
     sfr = font_ready;
     font_ready=TRUE;
     }
-switch( line_alphabet )
+switch( cur_line.alphabet )
     {
     case    ALPHA_DIGITAL:
         attrlin.Flags |= CSTR_STR_DigitalFuzzy;
@@ -2213,13 +2210,13 @@ switch( line_alphabet )
     default:
         break;
     }
-if( line_readyBL )
+if( cur_line.readyBL )
     attrlin.Flags |= CSTR_STR_ReadyBL;
-if( line_tabcell )
-    attrlin.tab_number=line_tabcell;
+if( cur_line.tabcell )
+    attrlin.tab_number=cur_line.tabcell;
 //if( line_tabcell )
 //    attrlin.tab_column=line_tabcell;
-if( line_handfragment )
+if( cur_line.handfragment )
     attrlin.Flags |= CSTR_STR_HandFragment;
 marow=macol=-16000;
 mirow=micol=0x7fff;
@@ -2265,16 +2262,16 @@ for (c = cell_f()->next; c != cell_l(); c = c -> next)
         }
     continue;
     }
-    if( (attrlin.Flags & CSTR_STR_SCALED) || line_scale && enable_scaled )
+    if( (attrlin.Flags & CSTR_STR_SCALED) || cur_line.scale && enable_scaled )
         {
         if( cc.env )
-            cc.env->scale=line_scale;
-        cc.col <<= line_scale;
-        cc.row <<= line_scale;
-        cc.r_col <<=line_scale;
-        cc.r_row <<=line_scale;
-        cc.w <<= line_scale;
-        cc.h <<= line_scale;
+            cc.env->scale=cur_line.scale;
+        cc.col <<= cur_line.scale;
+        cc.row <<= cur_line.scale;
+        cc.r_col <<=cur_line.scale;
+        cc.r_row <<=cur_line.scale;
+        cc.w <<= cur_line.scale;
+        cc.h <<= cur_line.scale;
         need_scale=1;
         }
 //   if( (rst=CSTR_NewRaster (lino ,cc.col, cc.row,cc.w))!=0 )
@@ -2315,7 +2312,7 @@ for (c = cell_f()->next; c != cell_l(); c = c -> next)
     }
    //
    }
-if( line_scale && enable_scaled )
+if( cur_line.scale && enable_scaled )
       attrlin.Flags|=CSTR_STR_SCALED;
 if( micol==32767 )
         micol=mincol;
@@ -2367,7 +2364,7 @@ strcpy((char*)attrlin.VersionName,"RecogVersions");
 CSTR_SetLineAttr(lino, &attrlin);
 if( lin )
     CSTR_SetLineAttr(lin,  &attrlin);
-if( line_minus )
+if( cur_line.minus )
      font_ready = sfr;
 
 return;
@@ -2444,7 +2441,7 @@ return;
 
 void del_word_for2lang(int16_t left_limit,int16_t right_limit)
 {
-CSTR_ClearLine(lne,(int16_t)(left_limit<<line_scale),(int16_t)(right_limit<<line_scale));
+CSTR_ClearLine(lne,(int16_t)(left_limit<<cur_line.scale),(int16_t)(right_limit<<cur_line.scale));
 return;
 }
 
@@ -2749,9 +2746,9 @@ if( c->next!=cell_l() )
             c->nvers=1;
             c->flg = c_f_punct;
             c->nvers=1;
-            c->keg=Ps<<line_scale;
+            c->keg=Ps<<cur_line.scale;
             c->language=language;
-            line_minus=1;
+            cur_line.minus=1;
             return TRUE;
             }
         }
@@ -2769,9 +2766,9 @@ if( c->h*12<c->w*5 &&
     c->vers[1].let=0;
     c->flg = c_f_punct;
     c->nvers=1;
-    c->keg=Ps<<line_scale;
+    c->keg=Ps<<cur_line.scale;
     c->language=language;
-    line_minus=1;
+    cur_line.minus=1;
     return TRUE;
     }
 return FALSE;
@@ -2893,7 +2890,7 @@ UniVersions     uni;
 char            dots[]=".,\xd5";
 int32_t           numdots=0;
 
-if( !line_tabcell )
+if( !cur_line.tabcell )
     return;
 for(numdots=0,rst=CSTR_GetNext(CSTR_GetFirstRaster(ln));rst;rst=CSTR_GetNext(rst))
     {
@@ -2949,7 +2946,7 @@ CSTR_rast       rst;
 UniVersions     uni;
 char            dots[]=".,\xd5\xFE\x1e\x1f\"-\x20"; //"'.,\xd5\xFE\x1e\x1f\"-\x20";
 
-if( !line_tabcell )
+if( !cur_line.tabcell )
     return;
 for(rst=CSTR_GetPrev(CSTR_GetLastRaster(ln));rst;rst=CSTR_GetPrev(rst))
     {

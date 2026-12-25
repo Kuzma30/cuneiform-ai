@@ -1,3 +1,4 @@
+#include "linestate.h"
 /*
 Copyright (c) 1993-2008, Cognitive Technologies
 All rights reserved.
@@ -108,10 +109,7 @@ extern uchar decode_ASCII_to_[256][4];
 extern uchar CodePages[];
 extern uchar fon_alphabet_language[3][256];
 
-extern uchar line_alphabet;
 extern int16_t  line_number;
-extern uchar line_scale;
-extern uchar line_tabcell;//OLEG
 extern int16_t  nIncline;   //
 ////////////
 
@@ -347,8 +345,8 @@ int32_t p2_Cstr2Cell( CSTR_line lin,CSTR_rast first,CSTR_rast last,Bool32 needVe
             continue;
       if (!cmp->scale && (cur.w > RASTER_MAX_WIDTH ||  cur.h > RASTER_MAX_HEIGHT )     )
             continue;
-      if ( cmp->scale && ((cur.w>>line_scale) > RASTER_MAX_WIDTH ||
-                          (cur.h>>line_scale) > RASTER_MAX_HEIGHT )     )
+      if ( cmp->scale && ((cur.w>>cur_line.scale) > RASTER_MAX_WIDTH ||
+                          (cur.h>>cur_line.scale) > RASTER_MAX_HEIGHT )     )
             continue;
   }
 
@@ -369,7 +367,7 @@ int32_t p2_Cstr2Cell( CSTR_line lin,CSTR_rast first,CSTR_rast last,Bool32 needVe
   c2->dens=255;    // density not yet made by BOX
 
 
-    if(! p2_accept_Cell(c2,&cur, cmp, line_scale) )//(Bool)(cmp->scale!=0)) )
+    if(! p2_accept_Cell(c2,&cur, cmp, cur_line.scale) )//(Bool)(cmp->scale!=0)) )
         {
           free_cell(c2);  // нельзя del_cell() если не было insert_cell()
           break;
@@ -385,18 +383,18 @@ int32_t p2_Cstr2Cell( CSTR_line lin,CSTR_rast first,CSTR_rast last,Bool32 needVe
     {
     c2->env->upper=c2->r_row;
     c2->env->left =c2->r_col;
-    if( line_scale )// cmp->scale )
+    if( cur_line.scale )// cmp->scale )
         {
-        c2->env->upper>>=line_scale;
-        c2->env->left >>=line_scale;
+        c2->env->upper>>=cur_line.scale;
+        c2->env->left >>=cur_line.scale;
         }
     }
-  if( line_scale ) // cmp->scale )
+  if( cur_line.scale ) // cmp->scale )
     {
-    c2->col     >>=line_scale;
-    c2->r_col   >>=line_scale;
-    c2->row     >>=line_scale;
-    c2->r_row   >>=line_scale;
+    c2->col     >>=cur_line.scale;
+    c2->r_col   >>=cur_line.scale;
+    c2->row     >>=cur_line.scale;
+    c2->r_row   >>=cur_line.scale;
     }
   if( needVers && evn.lnAltCnt )
         {
@@ -584,13 +582,13 @@ UniVersions     uvs;
     if( attrlin.Flags & CSTR_STR_SCALED )
         {
         if( cc.env )
-            cc.env->scale=line_scale;
-        cc.col <<= line_scale;
-        cc.row <<= line_scale;
-        cc.r_col <<=line_scale;
-        cc.r_row <<=line_scale;
-        cc.w <<= line_scale;
-        cc.h <<= line_scale;
+            cc.env->scale=cur_line.scale;
+        cc.col <<= cur_line.scale;
+        cc.row <<= cur_line.scale;
+        cc.r_col <<=cur_line.scale;
+        cc.r_row <<=cur_line.scale;
+        cc.w <<= cur_line.scale;
+        cc.h <<= cur_line.scale;
         }
    if( (rst=CSTR_NewRaster (lino ,cc.col, cc.row,cc.w))!=0 )
         {
@@ -613,7 +611,7 @@ int p2_checkLeoCase(void)
  int i,j;
 
  // для цифрового алфавита не удаляем версии!
- if( line_alphabet != ALPHA_DIGITAL_TRUE  )
+ if( cur_line.alphabet != ALPHA_DIGITAL_TRUE  )
  {
    for (c = cell_f()->nextl; c != cell_l(); c = c -> nextl)
    {
@@ -628,7 +626,7 @@ int p2_checkLeoCase(void)
            continue;
 
 		// цифры не отсекаем
-		if( line_alphabet == ALPHA_DIGITAL &&
+		if( cur_line.alphabet == ALPHA_DIGITAL &&
 			c->vers[0].let >= '0' && c->vers[0].let <= '9'
           )
 		  continue;
@@ -954,7 +952,6 @@ void make_all_glues(void);
 int32_t p2_setBasLines(CSTR_line lineIn)
 {  // from Vlad version
  extern int16_t     bs_got;
- extern Bool    line_readyBL;
  CSTR_rast_attr attr;
  CSTR_rast      rst;
  int16_t            i,minr=0, row;
@@ -966,7 +963,7 @@ int32_t p2_setBasLines(CSTR_line lineIn)
  minr=32000;
  if( lineAttr.Flags & CSTR_STR_ReadyBL )
     {
-    line_readyBL=TRUE;
+    cur_line.readyBL=TRUE;
 	nIncline=(int16_t)lineAttr.incline; // Nick 30.10.2000
     if( lineAttr.tab_number )
         {
@@ -1045,7 +1042,7 @@ Bool p2_NoStopSnapLEO(void)
 void p2_SetP2Alphabet(int lang,char *alBet)
 {
 	memcpy(alBet,fon_alphabet_language[lang==PUMA_LANG_DIG?2:lang==PUMA_LANG_RUSSIAN?1:0],256);
-    if( line_tabcell )
+    if( cur_line.tabcell )
         alBet[liga_exm]=0;
 
 }
@@ -1068,9 +1065,9 @@ int32_t p2_GetP2Globals(P2GLOBALS *p2globals)
 	  p2globals->langSer = langSer;
 
 	  p2globals->line_number = line_number;
-	  p2globals->line_alphabet = line_alphabet;
-      p2globals->line_scale = line_scale;
-	  p2globals->line_tabcell = line_tabcell;
+	  p2globals->line_alphabet = cur_line.alphabet;
+      p2globals->line_scale = cur_line.scale;
+	  p2globals->line_tabcell = cur_line.tabcell;
 
 	  p2globals->nIncline = nIncline;
 
@@ -1089,9 +1086,9 @@ int32_t p2_SetP2Globals(P2GLOBALS *p2globals)
 	  langSer = p2globals->langSer ;
 
 	  line_number = p2globals->line_number;
-	  line_alphabet = p2globals->line_alphabet;
-      line_scale = p2globals->line_scale;
-      line_tabcell = p2globals->line_tabcell;
+	  cur_line.alphabet = p2globals->line_alphabet;
+      cur_line.scale = p2globals->line_scale;
+      cur_line.tabcell = p2globals->line_tabcell;
 
 	  nIncline = p2globals->nIncline;
 

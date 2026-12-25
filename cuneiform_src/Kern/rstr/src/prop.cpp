@@ -95,7 +95,6 @@ cell *cell_f();         /* get first cell of the string */
 puchar proptab_ptr();          /* obtain ptr to proportional table */
 extern uchar db_pidx_crit;     /* use or not use proportional crit. */
 extern uchar *letters_pidx_table;
-extern uchar line_scale;
 extern uchar fax1x2;
 
 typedef struct prop_struct

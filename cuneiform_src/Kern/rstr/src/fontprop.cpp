@@ -1,3 +1,4 @@
+#include "linestate.h"
 /*
 Copyright (c) 1993-2008, Cognitive Technologies
 All rights reserved.
@@ -69,11 +70,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "compat_defs.h"
 
-extern Bool line_readyBL;
 extern uchar p2_active;
 extern int16_t  nIncline;
 extern int16_t  page_nIncline;
-extern uchar line_scale;
 extern uint16_t actual_resolution;
 extern uchar fax1x2;
 
@@ -92,7 +91,6 @@ static int16_t dens_let(cell *);
 static int16_t pitch();
 
 // RCM.C
-extern uchar line_tabcell;
 extern Bool pass4_in;
 static uchar bad_italic[]="03┤▌▒²╔╖╝АМeocOC"; // a g m u..."03гнящЕГНЯЩeocOC"
 static uchar nei_italic[]="02356789()%┤▌▒²╔╖╘╝АМ";	// "02356789()%гнящЕГИНЯЩ"
@@ -976,7 +974,7 @@ void font_str()
 			if (!(c1->flg&c_f_space))
 			{
 				get_b_lines(c1,&bl);
-				keg=keg_word(c1,c,n,&bl)<<line_scale;
+				keg=keg_word(c1,c,n,&bl)<<cur_line.scale;
 				if (!keg)
 					keg=kegprev;
 				for (c2=c1; c2!=c; c2=c2->next)
@@ -998,7 +996,7 @@ void font_str()
 	if (!keg)
 	{
 		get_b_lines(NULL,&bl);
-		keg=(bl.ps+((fax1x2)?2:0))<<line_scale;
+		keg=(bl.ps+((fax1x2)?2:0))<<cur_line.scale;
 	}
 
 	for (c1=(cell_f())->next; c1!=c; c1=c1->next)
@@ -1056,10 +1054,10 @@ extern int32_t num_of_lines;
   {
   if (lines[i].type&FRM_LN || !(lines[i].type&HOR_LN))
     continue;
-  bx=lines[i].beg.x>>line_scale;
-  by=lines[i].beg.y>>line_scale;
-  ex=lines[i].end.x>>line_scale;
-  ey=lines[i].end.y>>line_scale;
+  bx=lines[i].beg.x>>cur_line.scale;
+  by=lines[i].beg.y>>cur_line.scale;
+  ex=lines[i].end.x>>cur_line.scale;
+  ey=lines[i].end.y>>cur_line.scale;
   by-=(int16_t)((int32_t)nIncline*bx/2048);
   ey-=(int16_t)((int32_t)nIncline*ex/2048);
   if (MIN(by,ey)<bl.b3 || MAX(by,ey)>bl.b3+bl.ps/2 ||
@@ -1139,7 +1137,7 @@ static uchar keg_word(cell *c1,cell *c2,int16_t n,B_LINES *bl)
   return (uchar)bl->ps;
  if( bl->n1>=3 && bl->n3>=3 && bl->n2<1 && bl->n4<1 )
   return (uchar)bl->ps;
- if( line_readyBL )
+ if( cur_line.readyBL )
   return (uchar)bl->ps;
  for (ss=s[0]=s[1]=s[2]=s[3]=m[0]=m[1]=m[2]=m[3]=bm1=bm2=0,c=c1;
 							 c!=c2; c=c->next)
@@ -1617,14 +1615,14 @@ static int16_t dens_let(cell *c)
   }
  if (let=='r' && 17*c->w<=11*c->h)
   d++;
- d+=(d<<line_scale)/5;
- if (c->keg<<line_scale>STDKEG)
+ d+=(d<<cur_line.scale)/5;
+ if (c->keg<<cur_line.scale>STDKEG)
   {
   if (c->h<=3*c->keg/2+2)
-   h=c->keg>>line_scale;
+   h=c->keg>>cur_line.scale;
   else
    h=(2*c->h+1)/3;
-  d-=(d*((h<<line_scale)-STDKEG)+MKEGDENS/2)/MKEGDENS;
+  d-=(d*((h<<cur_line.scale)-STDKEG)+MKEGDENS/2)/MKEGDENS;
   }
  if (c->keg<=16) d++;
  if (c->keg<=12) d++;
@@ -1664,7 +1662,7 @@ cell *  c;
 uchar    slanguage=language;
 int16_t     prop, nall, nval, narrow, pn;
 
-if( line_tabcell || !line_scale )
+if( cur_line.tabcell || !cur_line.scale )
     return;
 for(nval=nall=narrow=0,c=cell_f()->nextl;c!=cell_l();c=c->nextl)
     {

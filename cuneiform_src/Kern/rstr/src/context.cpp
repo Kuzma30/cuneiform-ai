@@ -1,3 +1,4 @@
+#include "linestate.h"
 /*
  Copyright (c) 1993-2008, Cognitive Technologies
  All rights reserved.
@@ -72,8 +73,7 @@ void context() {
 
 	// Nick 2.11.2000
 	{
-		extern uchar line_tabcell;
-		if (line_tabcell)
+		if (cur_line.tabcell)
 			contextNumberTable();
 	}
 
