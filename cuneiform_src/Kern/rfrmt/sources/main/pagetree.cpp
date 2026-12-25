@@ -75,11 +75,16 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "cpagetyps.h"
 #include "creatertf.h"
 
-#define MAIN
-#define ZAGL
 #define TABL__ ON
 
 #include "lst3_win.h"
+  FILE *out;
+const char *s1="Esc - continue;",*s2="Up,Down,Left,Right - Move image;",
+*s3="Ctrl/<Up,Down,Left,Right> - Scale image";
+const char *abcd="|\\-/";
+//char NameFuncErr[100],Buff[60]; int NumErr;
+ int SizeYGlob;
+uint16_t ScanResolution;float MulScanRes;//Разрешения сканера и нормир.множитель
 #include "ful_txt.h"
 #include "globus.h"
 #include "wind32.h"

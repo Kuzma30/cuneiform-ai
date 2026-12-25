@@ -480,13 +480,6 @@ POS_INT GetStrBit(long pos);
 /*-----Графика-----*/
 #define EGA 16
 #define CGA 4
-#ifndef ZAGL
-extern int nxn, nyn, nxk, nyk, KX, KY, gr_regim;
-extern float xnn, ynn, xkk, ykk, xmm, ymm;
-#else
-int nxn,nyn,nxk,nyk,KX,KY,gr_regim;
-float xnn,ynn,xkk,ykk,xmm,ymm;
-#endif
 void pointt_w(int x1, int y1, int krat, int ifil);
 void point_w(int x1, int y1), point(int x, int y), vect_w(int x1, int y1),
 		vector_w(int x1, int y1, int x2, int y2), vect(int x, int y), vector(
@@ -512,28 +505,6 @@ void mess(char *s1, char *s2, char *s3, char *s4);
 uint32_t SendMessage_m(uint16_t wParam, uint32_t lParam);
 int chk_string(FRAME ***str, int *ksym, int k_str, FRAME **frms);
 int chk_ptr(void *ptr);
-#ifdef ZAGL
-int Esc= 27,Enter= 13,Del=1083,Delete=1008,Tab=1009,Home=1071,End1=1079,
-Ins=1082,Up=1072,Down=1080,Left=1075,Right=1077,PgUp=1073,PgDown=1081,
-CtrlEsc=2027,CtrlEnter=2010,CtrlDel=2127,CtrlDelete=2147,CtrlTab=2148,
-CtrlHome=2119,CtrlEnd=2117,CtrlIns=2146,CtrlUp=2141,
-CtrlDown=2145,CtrlLeft=2115,CtrlRight=2116,CtrlPgUp=2132,CtrlPgDown=2118,
-AltEsc=3001,AltEnter=3028,AltDel=3014,AltDelete=3163,AltTab=3165,
-AltHome=3151,AltEnd=3159,AltIns=3162,AltUp=3152,
-AltDown=3160,AltLeft=3155,AltRight=3157,AltPgUp=3153,AltPgDown=3161,
-ShiftEsc=4027,ShiftEnter=4013,ShiftDel=4083,ShiftDelete=4008,ShiftTab=4009,
-ShiftHome=4071,ShiftEnd=4079,ShiftIns=4082,ShiftUp=4072,ShiftDown=4080,
-ShiftLeft=4075,ShiftRight=4077,ShiftPgUp=4073,ShiftPgDown=4081;
-#else
-extern int Esc, Enter, Del, Delete, Tab, Home, End1, Ins, Up, Down, Left,
-		Right, PgUp, PgDown, CtrlEsc, CtrlEnter, CtrlDel, CtrlDelete, CtrlTab,
-		CtrlHome, CtrlEnd, CtrlIns, CtrlUp, CtrlDown, CtrlLeft, CtrlRight,
-		CtrlPgUp, CtrlPgDown, AltEsc, AltEnter, AltDel, AltDelete, AltTab,
-		AltHome, AltEnd, AltIns, AltUp, AltDown, AltLeft, AltRight, AltPgUp,
-		AltPgDown, ShiftEsc, ShiftEnter, ShiftDel, ShiftDelete, ShiftTab,
-		ShiftHome, ShiftEnd, ShiftIns, ShiftUp, ShiftDown, ShiftLeft,
-		ShiftRight, ShiftPgUp, ShiftPgDown;
-#endif
 /* was #pragma pack(1) */
 #define PRS_ONE1 struct h_prs_one1
 //#ifdef INTEL
@@ -735,65 +706,11 @@ int CopyFile_my(char *NameIn, char *NameOut);
 char *get1_param(char *str, char *param, int max_len);
 #endif
 
-#ifndef MAIN
-extern PAR par;
-extern int viz,extr;
-extern long na,ko,pos1; extern FILE *fip,*out,*out_rb;
-extern long PRSMAX;
-extern void *low; /*нижняя граница загрузки программы - для контроля*/
-extern char *s1,*s2,*s3; /*Сообщения для интерактива*/
-extern char *abcd;
-extern int count,rou;
-extern int h_term;
-extern STAT_COL stat_col;
-extern int dx_prs,dy_prs;
-extern int k_prop,k_mono;
-extern int upi;
-extern char dir[_MAX_DIR], fname[_MAX_FNAME], ext[_MAX_EXT];
-extern char Fullpath[255];
-extern int SizeXGlob,SizeYGlob;
-extern REFER *fiv;
-extern int NumCut; extern FRAME *Cut;
-extern int SizeX_W,SizeY_W;
-extern float AveNumCrossCol,AveNumCross1Col,AveThickCol,AveThick1Col;
-extern int KbAll;
-extern int CountCol,Percent1,Percent2,Percent3,NumColt;
-extern char FileParStr[MAXFILENAME];
+ extern FILE *out;
+extern const char *s1,*s2,*s3; /*Сообщения для интерактива*/
+extern const char *abcd;
+extern int SizeYGlob;
 extern uint16_t ScanResolution;extern float MulScanRes;
-extern FUN_POMP pump;
-extern FUN_MESS FunMessage;
-extern int WidthPRS,MaxShtrih;
-#else
-PAR par;
-int viz=0,extr=0;
-long na=0,ko=-1,pos1; FILE *fip,*out,*out_rb;
-long PRSMAX;
-void *low; /*нижняя граница загрузки программы - для контроля*/
-const char *s1="Esc - continue;",*s2="Up,Down,Left,Right - Move image;",
-*s3="Ctrl/<Up,Down,Left,Right> - Scale image";
-const char *abcd="|\\-/";
-int count=0,rou=0;
-int h_term;/*Счетчик текущей высоты PRS-линии(для записи в терминатор)*/
-STAT_COL stat_col;/*Статистика по строкам текущей колонки*/
-int dx_prs,dy_prs;/*Габариты PRS-файла*/
-int k_prop,k_mono;//Кол-ва пропорц. и моноспейс. колонок и общая оценка моноспейса
-int upi;/*Счетчик строк для рисовалки*/
-char drive[_MAX_DRIVE],dir[_MAX_DIR],fname[_MAX_FNAME],ext[_MAX_EXT];
-char Fullpath[255];
-//char NameFuncErr[100],Buff[60]; int NumErr;
-int SizeXGlob,SizeYGlob;
-REFER *fiv;
-int NumCut; FRAME *Cut; //Счетчик и буфер разрезанных компонент
-int SizeX_W,SizeY_W;
-float AveNumCrossCol,AveNumCross1Col,AveThickCol,AveThick1Col;
-int KbAll;
-int CountCol,Percent1=5,Percent2=55,Percent3=40,NumColt;
-char FileParStr[MAXFILENAME];
-uint16_t ScanResolution;float MulScanRes;//Разрешения сканера и нормир.множитель
-FUN_POMP pump; // вставляем в цикле
-FUN_MESS FunMessage; //в режиме DLL вместо SendMessage
-int WidthPRS,MaxShtrih;
-#endif
 
 /*Макросы*/
 /*dv - вертикал. размер=минимуму из невязок низов,верхов и середин
