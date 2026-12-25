@@ -169,7 +169,7 @@ extern Bool32 gbRSLT;
 #define RSL_HANDLE 1;
 /// BogDmitry
 
-Handle MainWindowD;
+static Handle MainWindowD;
 
 	//Almi 16.05.01
 extern int MinHorLenForTrue, MinVerLenForTrue;

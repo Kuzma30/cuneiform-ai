@@ -72,8 +72,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 /*********************************************************************************************/
 
-uchar alphabet[256];
-uint16_t comp_max_h, comp_max_w, comp_min_h, comp_min_w;
+static uchar alphabet[256];
+static uint16_t comp_max_h, comp_max_w, comp_min_h, comp_min_w;
 static int16_t MaxScale;
 
 

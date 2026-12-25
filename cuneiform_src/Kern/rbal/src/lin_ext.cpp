@@ -90,11 +90,11 @@ uint16_t actual_resolution = 300;
 uchar fEdCode = 0; // ASCII
 Bool line_BL = FALSE;
 uchar spec_camera = 0;
-int32_t nIncline = 0;
+static int32_t nIncline = 0;
 uchar no_linpen = 0;
 int16_t prop_l_delta = 0, prop_r_delta = 0;
 
-uchar db_pass = 0;
+static uchar db_pass = 0;
 
 uchar *let_lindef3 = &let_linempty[0];
 uchar *let_lindef = &let_linempty[0];
@@ -102,7 +102,7 @@ uchar *let_linpos = &let_linempty[0];
 uchar *let_linshape = &let_linempty[0];
 uchar *let_sans_acc = &let_linempty[0]; // [257]
 uchar *letters_pidx_table = &let_linempty[0]; // 512
-uchar decode_ASCII_to_[256][4] = { 0 };
+static uchar decode_ASCII_to_[256][4] = { 0 };
 
 ///////////////////////////////
 CSTR_rast cell_f() {

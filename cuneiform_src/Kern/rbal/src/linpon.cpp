@@ -75,7 +75,7 @@ static int16_t pen_dn;
 static int16_t fincells();
 static void mutual_influence();
 
-int16_t sMALL_SIZE=SMALL_SIZE;  //NB 3.4.95
+static int16_t sMALL_SIZE=SMALL_SIZE;  //NB 3.4.95
 
 extern CSTR_line lin_str;
 

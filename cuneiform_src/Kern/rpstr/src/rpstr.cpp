@@ -73,7 +73,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 static uint16_t              wHeightRC      = 0;
 static uint16_t              wLowRC         = RPSTR_ERR_NO;
 static Bool32      snap_enable = TRUE;
-Bool32      gbFax100 = FALSE;
+static Bool32      gbFax100 = FALSE;
 const char *       sp_err="no spell errors";
 // from COR_SPEL.C
 Bool32 correct_line_spell(CSTR_line line, CSTR_rast* re, CSTR_rast* rb, int32_t line_num,

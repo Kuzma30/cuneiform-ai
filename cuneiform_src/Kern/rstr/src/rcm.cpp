@@ -196,7 +196,7 @@ PageState page_st;
 int16_t text_findstat(char * w);
 uchar db_pass;
 uchar string[8192];  /* seen as "union Work string" through cuthdr.h */
-uchar double_fax; // setup in RSTR_SetOptions
+static uchar double_fax; // setup in RSTR_SetOptions
 uchar decode_ASCII_to_[256][4] = {
 /*       0      1      2      3      4      5      6      7      8      9      a      b      c      d      e      f  */
 /* 0*/"\x00", "\x01", "\x02", "\x03", "\x04", "\x05", "\x06", "\x07", "\x08",

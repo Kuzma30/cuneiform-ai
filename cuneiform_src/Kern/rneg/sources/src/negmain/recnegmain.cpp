@@ -89,7 +89,7 @@ int min_let_h;
 int min_let_w;
 //int max_let_h;
 //int max_let_w;
-int inf_betw_str_h;
+static int inf_betw_str_h;
 static int sup_square;
 /*----------------------------------------------------------------------------*/
 //Параметры
@@ -99,7 +99,7 @@ int	DPIY;
 int Height;
 int Width;
 uchar ImageName[CPAGE_MAXNAME];
-int nIncline;
+static int nIncline;
 /*----------------------------------------------------------------------------*/
 NegImage* pNegImage;
 

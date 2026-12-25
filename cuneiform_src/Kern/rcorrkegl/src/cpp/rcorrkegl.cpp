@@ -69,7 +69,7 @@ static uint16_t gwHeightRC = 0;
 static uint16_t gwLowRC = 0;
 static Bool32 snap_enable = TRUE;
 Bool32 gbFax100 = FALSE;
-uchar language = 3;
+static uchar language = 3;
 
 
 RCK_FUNC(Bool32) RCORRKEGL_Init(uint16_t wHeightCode,HANDLE hStorage)

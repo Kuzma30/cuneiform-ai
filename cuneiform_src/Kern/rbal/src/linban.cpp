@@ -99,7 +99,6 @@ static int16_t doubt_bas();
 //IGOR
 extern uchar language;
 extern CSTR_line lin_str;
-extern int32_t nIncline;
 //IGOR
 
 int16_t obtain_diff(int16_t arg);

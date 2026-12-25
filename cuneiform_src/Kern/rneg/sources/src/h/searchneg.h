@@ -79,7 +79,6 @@ extern int min_let_h;
 extern int min_let_w;
 //extern int max_let_h;
 //extern int max_let_w;
-extern int inf_betw_str_h;
 /*----------------------------------------------------------------------------*/
 
 //Параметры

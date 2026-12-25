@@ -70,7 +70,7 @@ extern  uint16_t typ_thin_stick(lnhead *lin,int16_t dy,int16_t dx);
 extern  int16_t LeftDistance(uchar *RASTER, int16_t NWIDTH);
 extern  int16_t RightDistance(uchar *RASTER, int16_t NWIDTH);
 
-uchar   alphabet[256];
+static uchar   alphabet[256];
 Bool32  digit_mode = FALSE, dif_adding_mode ;
 uchar   language;
 int32_t   dif_typ_of_font=0;

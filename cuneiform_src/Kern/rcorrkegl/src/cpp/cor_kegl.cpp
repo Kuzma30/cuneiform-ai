@@ -158,7 +158,6 @@ typedef struct tagLineList       //список строк
 
 
 extern Bool32      gbFax100;
-extern uchar language;
 
 
 static CPAGE_page hCPAGE;

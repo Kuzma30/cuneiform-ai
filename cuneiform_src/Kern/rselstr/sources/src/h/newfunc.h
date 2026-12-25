@@ -69,7 +69,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define IS_IN_TABLE 111
 
-extern Bool32 bSearchPicture;
 
 extern FNRSELSTR_ProgressStart fnProgressStart_rsel;
 extern FNRSELSTR_ProgressStep fnProgressStep_rsel;

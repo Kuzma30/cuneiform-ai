@@ -173,7 +173,7 @@ extern uchar db_pass      ;    // snap-pass indicator
 extern uchar broken_flag  ;    // broken raster discrim safety
 extern uchar broken_ii    ;    // two sticks flag for rus discr
 
-/*extern*/ uchar *segment_pool;
+/*extern*/ static uchar *segment_pool;
 
 /*========= Global data ===================*/
 

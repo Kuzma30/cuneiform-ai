@@ -84,7 +84,6 @@ static MN main_numbers[MAX_INT_NUMB];
 
    // Oleg : 18-08-1994 : link DIFFRV.C
    // Vald: 10-03-96 07:18pm set it const
-uchar* segment_pool=(uchar *)lines;
 
 #define end_line_pool  (lines + LINE_POOL_LENGTH)
 #define box_alloc(bp) bp = boxalloc; boxalloc = (BOX *)((uchar*)boxalloc + BOXSIZE)

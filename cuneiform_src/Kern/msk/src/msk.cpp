@@ -83,7 +83,7 @@ static uint32_t bit_cnt_msk[66000];
 static uint16_t Limii;
 static short initiated=0;
 static int nm, char_lst[16],number_lst[16],lst[16], ms[16];
-char alphabet[256];
+static char alphabet[256];
 static int is_latin;
 
 static uint16_t iobraz[16],iobraz1[16],iobraz2[16];

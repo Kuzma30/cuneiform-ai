@@ -102,5 +102,4 @@ LOC_FUNC(MN *) LOC_CLocomp (uchar* raster, int32_t bw, int32_t h, int16_t upper,
 {
   return c_locomp (raster,bw,h,upper,left);
 }
-extern uchar* segment_pool;
 

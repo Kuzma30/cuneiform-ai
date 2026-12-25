@@ -1242,7 +1242,7 @@ static int GetAsRecRaster(uchar *inBuf,int xbit,int yrow,
 }
 ///////////////
 // from rcm.c
-uchar decode_ASCII_to_[256][4]=
+static uchar decode_ASCII_to_[256][4]=
 {
 /*       0    1      2      3      4      5      6      7      8      9      a      b      c      d      e      f  */
 /* 0*/ "\x00","\x01","\x02","\x03","\x04","\x05","\x06","\x07","\x08","\x09","\x0a","\x0b","\x0c","\x0d","\x0e","\x0f",
@@ -1263,7 +1263,7 @@ uchar decode_ASCII_to_[256][4]=
 /* f*/ "\xe4","\xe4","\x20","\x20","\x20","\xf2","\x20","\xe8","\xe3","\x20","\x20","\x20","\x20","\xe0","\x95","\x20"
 };
 //////////////////
-uchar CodePages[PUMA_LANG_TOTAL]={
+static uchar CodePages[PUMA_LANG_TOTAL]={
 CSTR_ANSI_CHARSET            , // LANG_ENGLISH
 CSTR_ANSI_CHARSET            , // LANG_GERMAN
 CSTR_ANSI_CHARSET            , // LANG_FRENCH

@@ -72,7 +72,6 @@ unsigned char language = 3;
 
 #include "newfunc.h"
 
-Bool32 bSearchPicture = FALSE;
 FNRSELSTR_ProgressStart fnProgressStart_rsel = NULL;
 FNRSELSTR_ProgressStep fnProgressStep_rsel = NULL;
 FNRSELSTR_ProgressFinish fnProgressFinish_rsel = NULL;

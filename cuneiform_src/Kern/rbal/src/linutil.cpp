@@ -80,7 +80,6 @@ int16_t draft_cut_hyps(int16_t bs, int16_t fl);
 #define MAX_HEIGHT 70  // such was...  change ?
 extern uchar language;
 
-extern uchar db_pass; // snap-pass indicator
 extern uchar fEdCode; // Change code letter in module LINUTIL.C
 
 /*============= Local function portotypes ==============*/

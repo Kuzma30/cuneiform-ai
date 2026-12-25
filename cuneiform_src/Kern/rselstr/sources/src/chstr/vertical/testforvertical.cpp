@@ -73,8 +73,6 @@ extern int min_let_w;
 extern int min_let_h;
 extern int inf_betw_str_h;
 
-extern int DPIX;
-extern int DPIY;
 
 
 

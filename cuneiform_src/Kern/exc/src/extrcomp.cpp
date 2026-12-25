@@ -138,7 +138,7 @@ return step;
  //------------------ Image attributes ---------------------
 uint16_t image_disp_byte, image_disp_end;
 uchar image_disp_mask;
-int16_t  image_blth    ;  // pixels per line
+static int16_t  image_blth    ;  // pixels per line
 static int16_t  image_height  ;  // lines in file number
 int16_t  image_lth     ;  // bytes per line
 uchar image_black   ;  // mask for black pixels adding
@@ -198,14 +198,14 @@ extern uchar work_raster[];
 extern int32_t sz_work_raster, sz_work_raster_1;
 extern BOX *dl_last_in_chain;
 //========== Global data
-uchar       language=-1;
+static uchar       language=-1;
 static TImageOpen  Tiger_ImageOpen;
 static TImageRead  Tiger_ImageRead;
 static TImageClose Tiger_ImageClose;
 static Tiger_ProcComp    Tiger_ProcessComp;
 int32_t   box_number=BOX_NUMBER;
 static uchar matrix=0; uchar fax1x2=0;
-uint16_t  actual_resolution;
+static uint16_t  actual_resolution;
 uint16_t  comp_max_h, comp_max_w, comp_min_h, comp_min_w;
 static int16_t nAll; int16_t nBlack, nWid;
 int32_t ExControl;

@@ -58,5 +58,4 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "struct.h"
 #include "v1comp.h"
 
-uchar work_raster_1[2048*32];
 //uchar string[8192];

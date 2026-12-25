@@ -220,7 +220,7 @@ static int16_t  GL_hist_int[LIMIT_HEIGHT];	/* number of intervals in any row */
 
 static int16_t GL_tab_angle [LIMIT_HEIGHT];		/* optimal center inc line */
 static int16_t num_lines;
-int16_t nIncline=0;
+static int16_t nIncline=0;
 extern uchar language;
 
 ////////////////////Functions prototypes/////////////////////////////

@@ -67,7 +67,6 @@ extern double neg_cut_black;
 extern double neg_cut_white;
 extern int min_let_h;
 extern int min_let_w;
-extern int inf_betw_str_h;
 /*----------------------------------------------------------------------------*/
 //Параметры
 

@@ -62,7 +62,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 MN * main_number_ptr;
 BOX * boxchain, *dl_last_in_chain;
 c_comp wcomp;
-uchar work_raster[2048*32], work_raster_1[2048*32];
+static uchar work_raster_1[2048*32]; uchar work_raster[2048*32];
 int32_t sz_work_raster=sizeof(work_raster), sz_work_raster_1=sizeof(work_raster_1);
 struct main_memory_str Q;
 //uchar string[8192]; // 20.01.97 19:15
