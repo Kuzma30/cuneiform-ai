@@ -57,15 +57,10 @@
 #include <string.h>
 #include "struct.h"
 #include "func.h"
+#include "compwork.h"
 
 Bool boxes_account();
 
-extern c_comp wcomp;
-extern MN * main_number_ptr;
-extern BOX * boxchain, *dl_last_in_chain;
-extern uchar lpool[];
-extern uint16_t lpool_lth;
-extern uchar work_raster[];
 //extern version * start_rec, * rec_ptr;
 
 static void boxes_to_line();
@@ -75,37 +70,37 @@ Bool boxes_account() {
 	MN *mn;
 	BOX *bp;
 	int16_t left, right, n;
-	memset(&wcomp, 0, sizeof(wcomp));
-	mn = main_number_ptr;
+	memset(&cwork.wcomp, 0, sizeof(cwork.wcomp));
+	mn = cwork.main_number_ptr;
 	bp = (BOX*)(mn->mnfirstbox);
 	left = bp->boxleft;
 	right = bp->boxright;
-	boxchain = bp;
-	while ((bp = (dl_last_in_chain = bp)->boxnext) != NULL) {
+	cwork.boxchain = bp;
+	while ((bp = (cwork.dl_last_in_chain = bp)->boxnext) != NULL) {
 		if (bp->boxleft < left)
 			left = bp->boxleft;
 		if (bp->boxright > right)
 			right = bp->boxright;
 	}
 
-	wcomp.upper = mn->mnupper;
-	wcomp.left = left;
-	wcomp.h = mn->mnlower - mn->mnupper;
-	wcomp.rw = ((wcomp.w = right - left) + 7) / 8;
-	wcomp.nl = mn->mnlines;
-	wcomp.begs = mn->mnbegs;
-	wcomp.ends = mn->mnends;
+	cwork.wcomp.upper = mn->mnupper;
+	cwork.wcomp.left = left;
+	cwork.wcomp.h = mn->mnlower - mn->mnupper;
+	cwork.wcomp.rw = ((cwork.wcomp.w = right - left) + 7) / 8;
+	cwork.wcomp.nl = mn->mnlines;
+	cwork.wcomp.begs = mn->mnbegs;
+	cwork.wcomp.ends = mn->mnends;
 
 	if (mn->mnflag & mnpicture)
 		return FALSE;
-	if ((wcomp.w > RASTER_MAX_WIDTH) || (wcomp.h > RASTER_MAX_HEIGHT))
+	if ((cwork.wcomp.w > RASTER_MAX_WIDTH) || (cwork.wcomp.h > RASTER_MAX_HEIGHT))
 		return FALSE;
 	if (mn->mnboxcnt > great_box_count)
 		return FALSE;
-	if (wcomp.nl < usual_box_count)
+	if (cwork.wcomp.nl < usual_box_count)
 		return TRUE;
 
-	for (bp = boxchain, n = 0; bp; bp = bp->boxnext) {
+	for (bp = cwork.boxchain, n = 0; bp; bp = bp->boxnext) {
 		if ((bp->boxflag & BOXBEG) == 0)
 			continue;
 		if (bp->boxptr > sizeof(BOX) + sizeof(LNSTRT) + 2) {
@@ -129,16 +124,16 @@ static void boxes_to_line() {
 	BOXINT * bip;
 	int16_t x, n;
 
-	bp = boxchain;
-	lnp = (lnhead *) lpool;
+	bp = cwork.boxchain;
+	lnp = (lnhead *) cwork.lpool;
 	goto enter_loop;
 	next_line: bp = bp->boxnext;
 	enter_loop: lsp = (LNSTRT *) (bp + 1);
-	lnp->row = lsp->y - wcomp.upper;
+	lnp->row = lsp->y - cwork.wcomp.upper;
 	lnp->flg = bp->boxflag;
 	ip = (interval *) (lnp + 1);
 	ip->l = (uchar) lsp->l;
-	x = lsp->x - wcomp.left;
+	x = lsp->x - cwork.wcomp.left;
 	(ip++)->e = (uchar) x;
 	bip = (BOXINT *) (lsp + 1);
 	n = (bp->boxptr - sizeof(BOX) - sizeof(LNSTRT)) / sizeof(BOXINT);
@@ -158,10 +153,10 @@ static void boxes_to_line() {
 	lnp->h = (lnp->lth - sizeof(*lnp) - sizeof(*ip)) / sizeof(*ip);
 	lnp->flg |= bp->boxflag;
 	lnp = (lnhead *) ip;
-	if (bp != dl_last_in_chain)
+	if (bp != cwork.dl_last_in_chain)
 		goto next_line;
 	lnp->lth = 0;
-	lpool_lth = (puchar) lnp - lpool + sizeof(lnp->lth);
+	cwork.lpool_lth = (puchar) lnp - cwork.lpool + sizeof(lnp->lth);
 }
 
 static uchar make_fill[] = { 0, 1, 3, 7, 15, 31, 63, 127, 255 };
@@ -173,10 +168,10 @@ puchar make_raster() {
 	int16_t x, l, sh;
 	uint16_t w;
 
-	memset(work_raster, 0, wcomp.rw * wcomp.h);
-	lp = (lnhead *) lpool;
+	memset(cwork.work_raster, 0, cwork.wcomp.rw * cwork.wcomp.h);
+	lp = (lnhead *) cwork.lpool;
 	while (lp->lth) {
-		pp = work_raster + lp->row * wcomp.rw;
+		pp = cwork.work_raster + lp->row * cwork.wcomp.rw;
 		ip = (interval *) (lp + 1);
 		while (x = ip->e, (l = (ip++)->l) != 0) {
 			p = pp + (x >> 3);
@@ -192,26 +187,26 @@ puchar make_raster() {
 			*p |= w & 0xff;
 			if (w >> 8) /* no read before the buffer when nothing spills */
 				*(p - 1) |= w >> 8;
-			pp += wcomp.rw;
+			pp += cwork.wcomp.rw;
 		}
 		lp = (lnhead *) ip;
 	}
-	return work_raster;
+	return cwork.work_raster;
 }
 
 
 lnhead *c_boxln(MN *mn) {
-	main_number_ptr = mn;
+	cwork.main_number_ptr = mn;
 	boxes_account();
 	boxes_to_line();
-	return (lnhead *) lpool;
+	return (lnhead *) cwork.lpool;
 }
 
 int16_t MN_to_line(MN * mn) {
-	main_number_ptr = mn;
+	cwork.main_number_ptr = mn;
 	boxes_account();
 	boxes_to_line();
-	wcomp.type = 0;
+	cwork.wcomp.type = 0;
 	return 0;
 }
 

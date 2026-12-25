@@ -158,16 +158,15 @@ uchar convert_eng_liga(uchar c);
 #include  "alphabet.h"
 #include "linestate.h"
 #include "rstrmem.h"
+#include "compwork.h"
 
 static Bool32 enable_pass2 = TRUE;
 static Bool32 stop_user = FALSE;
 uchar valid_word_number = 0;
-version * start_rec, *rec_ptr;
+CompWork cwork;
 int16_t text_findstat(char * w);
 uchar db_pass;
 uchar string[8192];  /* seen as "union Work string" through cuthdr.h */
-uint16_t lpool_lth;
-uchar lpool[LPOOL_SIZE];
 int32_t Flag_Courier = FALSE;
 uchar double_fax; // setup in RSTR_SetOptions
 uint16_t actual_resolution = 300; // setup in RSTR_SetOptions
@@ -398,10 +397,6 @@ int16_t nIncline; // setup in RcmSetup
 int16_t current_fragment; // setup in RSTR_SetOptions
 int16_t line_number;
 Bool pass4_in;
-MN * main_number_ptr;
-BOX * boxchain, *dl_last_in_chain;
-c_comp wcomp;
-uchar work_raster[2048* 4 ], work_raster_1[2048*4];
 //uchar language; // setup in RSTR_SetOptions
 
 //=============== External data ==============

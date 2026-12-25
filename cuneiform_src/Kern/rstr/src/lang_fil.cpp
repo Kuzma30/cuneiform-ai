@@ -75,7 +75,6 @@ extern uchar language;
 extern uchar langUkr;
 extern uchar langBul;
 extern uchar langSer;
-extern c_comp wcomp;
 extern uchar multy_language ;
 extern uchar alphabet[];
 //////////////////////////////////////////////////////////////////////////////////////

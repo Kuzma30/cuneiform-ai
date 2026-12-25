@@ -69,6 +69,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "p2libr.h"
 #include "ccomdefs.h"
 #include "rstrmem.h"
+#include "compwork.h"
 
 int32_t  EVNRecog_lp(/*c_comp*/CCOM_comp *ec, uchar * lp, uint16_t lth, uchar *res    );
 extern char db_pass;
@@ -79,10 +80,6 @@ static puchar kit_start, kit_curr;
 
 static cell first_cell, last_cell;
 static cell * empty_cell, * free_cell_chain, * cell_boundary;
-extern c_comp wcomp;
-extern version * start_rec, * rec_ptr;
-extern int16_t lpool_lth;
-extern uchar lpool[];
 
 static puchar save_kit(puchar c, int16_t l);
 static void rest_kit(puchar s, puchar k);
@@ -92,12 +89,11 @@ static void comp_from_kit(cell *c);
 
 static uchar il1_pool[8192]={0};	// 19.07.2001 E.P.
 
-extern uchar work_raster_1[];
 
 
 /*======================= Memory management ===========================*/
 puchar il1_pool_ptr() { return il1_pool; }
-puchar t_raster() { return work_raster_1; }
+puchar t_raster() { return cwork.work_raster_1; }
 
 /*====================== Cell internal actions =======================*/
 
@@ -428,17 +424,17 @@ static puchar comp_to_kit(MN * mn)
  puchar sv;
  int16_t lth;
  MN_to_line(mn);
- lth = sizeof(c_comp) + lpool_lth + 2;
- wcomp.size = (lth + 15)/16; // Vald 11-24-95 05:06pm
- wcomp.lines = sizeof(c_comp);
+ lth = sizeof(c_comp) + cwork.lpool_lth + 2;
+ cwork.wcomp.size = (lth + 15)/16; // Vald 11-24-95 05:06pm
+ cwork.wcomp.lines = sizeof(c_comp);
  kit_curr = kit_align(kit_curr);
  if (rmem.ed_end - kit_curr < lth)
 	 ErrorExit (RSTR_ERR_NOPLACE);
- memcpy(kit_curr,&wcomp,sizeof(wcomp));
- *(int16_t *)(kit_curr+sizeof(wcomp)) = lpool_lth;
- memcpy(kit_curr+sizeof(c_comp)+2,lpool,lpool_lth);
+ memcpy(kit_curr,&cwork.wcomp,sizeof(cwork.wcomp));
+ *(int16_t *)(kit_curr+sizeof(cwork.wcomp)) = cwork.lpool_lth;
+ memcpy(kit_curr+sizeof(c_comp)+2,cwork.lpool,cwork.lpool_lth);
  sv=kit_curr;
- kit_curr+=sizeof(c_comp)+2+lpool_lth;
+ kit_curr+=sizeof(c_comp)+2+cwork.lpool_lth;
  return sv;
 }
 
@@ -453,23 +449,23 @@ static void comp_from_kit(cell *c)
 	//AK! add c/g close bag c->evn == NULL
 	if ( c->env )
 	{
-		memcpy (&wcomp,w,sizeof(c_comp));
+		memcpy (&cwork.wcomp,w,sizeof(c_comp));
 		w = (c_comp *)((puchar)w + w->lines);
-		lpool_lth=*(pint16_t)w;
+		cwork.lpool_lth=*(pint16_t)w;
 		w=(c_comp *)((pint16_t)w+1);
-		memcpy (lpool,w,lpool_lth);
-		rec_ptr=start_rec;
+		memcpy (cwork.lpool,w,cwork.lpool_lth);
+		cwork.rec_ptr=cwork.start_rec;
 	}
 }
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
 void online_comp(c_comp *w)
 {
- memcpy (&wcomp,w,sizeof(c_comp));
+ memcpy (&cwork.wcomp,w,sizeof(c_comp));
  w = (c_comp *)((puchar)w + w->lines);
- lpool_lth=*(pint16_t)w; w=(c_comp *)((pint16_t)w+1);
- memcpy (lpool,w,lpool_lth);
- rec_ptr=start_rec;
+ cwork.lpool_lth=*(pint16_t)w; w=(c_comp *)((pint16_t)w+1);
+ memcpy (cwork.lpool,w,cwork.lpool_lth);
+ cwork.rec_ptr=cwork.start_rec;
 }
 
 #define NCOMPMAX 8
@@ -608,24 +604,24 @@ c_comp *compose_comp(int16_t n,c_comp **c)
  lnhead *ln;
  interval *intv;
 
- memcpy(&wcomp,c[0],sizeof(c_comp));
- wcomp.lines=sizeof(c_comp);
- wcomp.nl=0;
- lower=wcomp.upper+wcomp.h;
- right=wcomp.left+wcomp.w;
+ memcpy(&cwork.wcomp,c[0],sizeof(c_comp));
+ cwork.wcomp.lines=sizeof(c_comp);
+ cwork.wcomp.nl=0;
+ lower=cwork.wcomp.upper+cwork.wcomp.h;
+ right=cwork.wcomp.left+cwork.wcomp.w;
 
  for (i=0; i<n; i++)
   if (c[i]!=NULL)
    {
-   if (c[i]->upper<wcomp.upper)
-    wcomp.upper=c[i]->upper;
+   if (c[i]->upper<cwork.wcomp.upper)
+    cwork.wcomp.upper=c[i]->upper;
    if (c[i]->upper+c[i]->h>lower)
     lower=c[i]->upper+c[i]->h;
-   if (c[i]->left<wcomp.left)
-    wcomp.left=c[i]->left;
+   if (c[i]->left<cwork.wcomp.left)
+    cwork.wcomp.left=c[i]->left;
    if (c[i]->left+c[i]->w>right)
     right=c[i]->left+c[i]->w;
-   wcomp.nl+=c[i]->nl;
+   cwork.wcomp.nl+=c[i]->nl;
    }
    /*
  if( lower-wcomp.upper>RASTER_MAX_HEIGHT )
@@ -633,11 +629,11 @@ c_comp *compose_comp(int16_t n,c_comp **c)
  if( right-wcomp.left>RASTER_MAX_WIDTH )
     return NULL;
     */
- wcomp.h=lower-wcomp.upper;
- wcomp.w=right-wcomp.left;
- wcomp.rw=(wcomp.w+7)/8;
+ cwork.wcomp.h=lower-cwork.wcomp.upper;
+ cwork.wcomp.w=right-cwork.wcomp.left;
+ cwork.wcomp.rw=(cwork.wcomp.w+7)/8;
 
- lpool_lth=2;
+ cwork.lpool_lth=2;
  for (l=2,i=0; i<n; i++)
  {
   if (c[i]!=NULL)
@@ -648,16 +644,16 @@ c_comp *compose_comp(int16_t n,c_comp **c)
  }
  if( l>LPOOL_SIZE)
 	return NULL;
- for (i=0; i<n; i++,lpool_lth+=l)
+ for (i=0; i<n; i++,cwork.lpool_lth+=l)
   if (c[i]!=NULL)
    {
    w=(puchar)(c[i])+c[i]->lines;
    nl=c[i]->nl;
-   du=c[i]->upper-wcomp.upper;
-   dl=c[i]->left-wcomp.left;
+   du=c[i]->upper-cwork.wcomp.upper;
+   dl=c[i]->left-cwork.wcomp.left;
    l=*((int16_t *)w)-((i==n-1)?0:2);
-   memcpy((puchar)lpool+lpool_lth,w+2,l);
-   for (ln=(lnhead*)((puchar)lpool+lpool_lth),j=0; j<nl;
+   memcpy((puchar)cwork.lpool+cwork.lpool_lth,w+2,l);
+   for (ln=(lnhead*)((puchar)cwork.lpool+cwork.lpool_lth),j=0; j<nl;
 					 j++,ln=(lnhead *)((puchar)ln+lth))
     {
     ln->row+=du;
@@ -671,15 +667,15 @@ c_comp *compose_comp(int16_t n,c_comp **c)
     }
    }
 
- *((int16_t *)lpool)=lpool_lth-2;
+ *((int16_t *)cwork.lpool)=cwork.lpool_lth-2;
  kit_curr = kit_align(kit_curr);
- if( (puchar)(rmem.ed_end - kit_curr)<(puchar)(lpool_lth+sizeof(c_comp)) )
+ if( (puchar)(rmem.ed_end - kit_curr)<(puchar)(cwork.lpool_lth+sizeof(c_comp)) )
   ErrorExit (RSTR_ERR_NOPLACE);
  sv=kit_curr;
- wcomp.size = (sizeof(c_comp) + lpool_lth + 15) / 16; // Vald
- memcpy(kit_curr,&wcomp,sizeof(c_comp));
- memcpy(kit_curr+sizeof(c_comp),lpool,lpool_lth);
- kit_curr+=wcomp.size*16; //sizeof(c_comp)+lpool_lth; Vald 06-22-95 04:53pm
+ cwork.wcomp.size = (sizeof(c_comp) + cwork.lpool_lth + 15) / 16; // Vald
+ memcpy(kit_curr,&cwork.wcomp,sizeof(c_comp));
+ memcpy(kit_curr+sizeof(c_comp),cwork.lpool,cwork.lpool_lth);
+ kit_curr+=cwork.wcomp.size*16; //sizeof(c_comp)+lpool_lth; Vald 06-22-95 04:53pm
  return (c_comp *)sv;
  }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -959,7 +955,7 @@ cc.ends = c->env->ends;
 cc.scale = c->env->scale;
 
 // n = (int16_t)EVNRecog_lp(c->env,lpool,lpool_lth,&res[0]);
- n = (int16_t)EVNRecog_lp(&cc,lpool,lpool_lth,&res[0]);
+ n = (int16_t)EVNRecog_lp(&cc,cwork.lpool,cwork.lpool_lth,&res[0]);
 
 //восстановление из структуры CCOM_comp результатов EVNRecog_lp
  c->env->type = cc.type;

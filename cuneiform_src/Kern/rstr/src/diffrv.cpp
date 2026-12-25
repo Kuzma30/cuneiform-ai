@@ -66,6 +66,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ligas.h"
 #include "linutil.h"
 #include "tuner.h"
+#include "compwork.h"
 extern uchar *EVN_GetSegmentPool (void);
 #include "tm.h"  //NB 4.4.95
 #include "diffrb.h"
@@ -172,8 +173,6 @@ extern uchar db_pass      ;    // snap-pass indicator
 extern uchar broken_flag  ;    // broken raster discrim safety
 extern uchar broken_ii    ;    // two sticks flag for rus discr
 
-extern uchar work_raster[];
-extern uchar work_raster_1[];
 /*extern*/ uchar *segment_pool;
 
 /*========= Global data ===================*/
@@ -2871,18 +2870,18 @@ puchar rast;
     _rst.w = right - left;
     _rst.u = upper;
     wb = (right - left + 7)/8;
-    memset(work_raster_1,0,wb*_rst.h);
+    memset(cwork.work_raster_1,0,wb*_rst.h);
     while((cp = gl->complist[i++]) != NULL){
     online_comp(cp);
     rast = make_raster();
-    c_add_raster(work_raster_1,wb,(int16_t)(cp->upper - upper),(int16_t)(cp->left - left),
+    c_add_raster(cwork.work_raster_1,wb,(int16_t)(cp->upper - upper),(int16_t)(cp->left - left),
                rast,cp->h,(int16_t)((cp->w+7)/8));
     }
-   _rst.raster = work_raster_1;
+   _rst.raster = cwork.work_raster_1;
    return _rst;
     }
 if(c && !(c->cg_flag & c_cg_noenv)){
-     memset(work_raster,0,((c->w+7)/8)*c->h);
+     memset(cwork.work_raster,0,((c->w+7)/8)*c->h);
      _rst.raster = save_raster(c);
      _rst.h = c->h;
      _rst.w = c->w; // for Diskrim

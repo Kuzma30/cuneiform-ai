@@ -108,8 +108,6 @@ int16_t long_sqrt (uint32_t n) {
 
 //	Add component to box raster
 
-extern c_comp wcomp;
-extern uchar lpool[];
 
 static void make_box_raster(PWORD matr, c_comp * cp,
      int16_t row, int16_t col, int16_t h, int16_t w, lnhead * lp);

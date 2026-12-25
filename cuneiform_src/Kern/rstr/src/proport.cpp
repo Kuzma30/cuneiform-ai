@@ -63,7 +63,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 //		Common variables
 
-extern c_comp wcomp;
 //extern version * start_rec;
 //extern uchar records_change;
 
