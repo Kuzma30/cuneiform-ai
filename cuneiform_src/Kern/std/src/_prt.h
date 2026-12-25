@@ -120,7 +120,11 @@ public:
    void Open(const char* name)
    {
       if(name)
+      {
+         if (hfile)
+            fclose(hfile);
          hfile=fopen( name, "rt" );
+      }
    };
 };
 

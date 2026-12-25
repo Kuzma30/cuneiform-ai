@@ -60,11 +60,16 @@
 #ifndef __LNSLANG_H
 #  include "lnslang.h"
 #endif
-template<class Type> class TArray //: public TFarHeap
+#include <vector>
+template<class Type> class TArray
 {
 protected:
-    Type * data;
-    long int last; // == len - 1
+    std::vector<Type> store;
+    Type * data = nullptr;   // == store.data() while allocated, else NULL
+    long int last = -1;      // == len - 1
+    void sync(void) {
+        data = store.data();
+    }
 public:
     Type & operator[](int32_t i) {
         assert( i <= last );
@@ -77,15 +82,24 @@ public:
     }
 
     TArray(void) {
-        data = NULL;
     }
 
     TArray(int32_t of_count) {
         create(of_count);
     }
 
-    ~TArray(void) {
-        flash();
+    TArray(const TArray& o) : store(o.store), last(o.last) {
+        if (o.data)
+            sync();
+    }
+
+    TArray& operator=(const TArray& o) {
+        if (this != &o) {
+            store = o.store;
+            last = o.last;
+            data = o.data ? store.data() : nullptr;
+        }
+        return *this;
     }
 
     Type * lastPtr(void) {
@@ -94,46 +108,32 @@ public:
     }
 
     Type * firstPtr(void) {
-        //?assert(!isEmpty());
         return (data);
     }
 
+    // At least one element is allocated, so fill() may write data[0] of a
+    // zero-sized array.
     Bool create(int32_t of_count) {
-        if (of_count != 0)
-            data = (Type *) malloc(of_count * sizeof(Type));
-        else
-            data = (Type *) malloc(sizeof(Type));
-        if (data != NULL)
-            last = (of_count - 1);
-        return (data != NULL);
+        store.assign(of_count > 0 ? of_count : 1, Type());
+        sync();
+        last = of_count - 1;
+        return TRUE;
     }
 
     Bool Grow(int32_t of_count = -1) {
-        if (of_count == -1) {
+        if (of_count == -1)
             of_count = (last + 1) * 2;
-        }
-
         if (of_count <= 0)
             of_count = 1;
-
-        Type * new_data = (Type *) (malloc((int32_t) (of_count
-                * (int32_t) sizeof(Type))));
-        if (new_data != NULL) {
-            if (data != NULL) {
-                memcpy(new_data, data, (last + 1) * sizeof(Type));
-                free(data);
-                data = new_data;
-                new_data = NULL;
-                last = (of_count - 1);
-            }
-        }
-        return (data != NULL);
+        store.resize(of_count);
+        sync();
+        last = of_count - 1;
+        return TRUE;
     }
 
     void flash(void) {
-        if (data != NULL)
-            free((void*) data);
-        data = NULL;
+        std::vector<Type>().swap(store);
+        data = nullptr;
     }
 
     void flush(void) {
@@ -160,31 +160,8 @@ public:
 
     void fill(Type * value, int32_t from = 0);
 
-    Bool shrink(int32_t el_count) {
+    Bool shrink(int32_t) {
         return TRUE;
-        /*
-         assert(el_count < volume() );
-         if (el_count > 0)
-         {  void* new_data = data; TFarHeap::shrinkMemBlock( data, sizeof(Type)*(int32_t)el_count );
-         if (new_data == NULL)
-         return WRONG();  // can't shrink ??
-         else {
-         data = (Type *)new_data;
-         last = el_count -1;
-         };
-         return TRUE;
-         }
-         else
-         {  void* new_data = TFarHeap::shrinkMemBlock( data, (int32_t)sizeof(Type) );
-         if (new_data == NULL)
-         return WRONG();  // can't shrink ??
-         else {
-         data = (Type *)new_data;
-         last = -1;
-         };
-         return TRUE;
-         };
-         */
     }
 
     void copy(TArray<Type> * arr) {

@@ -58,6 +58,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include"ctiimage.h" // Must be first, or else you get compile errors.
 
 #include<iostream>
+#include <memory>
 #include<sstream>
 #include<iomanip>
 #include<stdio.h>
@@ -148,9 +149,9 @@ static string supported_formats() {
 
 /**
  * Read file and return it as a BMP DIB entity. On failure write an error
- * and return NULL. Caller delete[]'s the returned result.
+ * and return an empty pointer.
  */
-static char* read_file(const char *fname);
+static std::unique_ptr<char[]> read_file(const char *fname);
 
 #ifdef USE_MAGICK
 #include <Magick++.h>
@@ -165,10 +166,10 @@ static void preprocess_image(Image &im) {
     }
 }
 
-static char* read_file(const char *fname) {
+static std::unique_ptr<char[]> read_file(const char *fname) {
     Blob blob;
     size_t data_size;
-    char *dib;
+    std::unique_ptr<char[]> dib;
     try {
         Image image(fname);
         preprocess_image(image);
@@ -180,20 +181,20 @@ static char* read_file(const char *fname) {
         return NULL;
     }
     data_size = blob.length();
-    dib = new char[data_size];
-    memcpy(dib, blob.data(), data_size);
+    dib.reset(new char[data_size]);
+    memcpy(dib.get(), blob.data(), data_size);
     return dib;
 }
 
 #else // No ImageMagick++
 
-static char* read_file(const char *fname) {
+static std::unique_ptr<char[]> read_file(const char *fname) {
     char bmpheader[2];
-    char *dib;
-    FILE *f;
+    std::unique_ptr<char[]> dib;
     int32_t dibsize, offset;
 
-    f = fopen(fname, "rb");
+    std::unique_ptr<FILE, int (*)(FILE*)> file(fopen(fname, "rb"), fclose);
+    FILE *f = file.get();
     if (!f) {
         cerr << "Could not open file " << fname << ".\n";
         return NULL;
@@ -209,21 +210,19 @@ static char* read_file(const char *fname) {
     fread(&offset, sizeof(int32_t), 1, f);
 
     dibsize -= ftell(f);
-    dib = new char[dibsize];
-    fread(dib, dibsize, 1, f);
-    fclose(f);
+    dib.reset(new char[dibsize]);
+    fread(dib.get(), dibsize, 1, f);
+    file.reset();
 
-    if (*((int32_t*)dib) != 40) {
+    if (*((int32_t*)dib.get()) != 40) {
         cerr << "BMP is not of type \"Windows V3\", which is the only supported format.\n";
         cerr << "Please convert your BMP to uncompressed V3 format and try again.\n";
-        delete[] dib;
         return NULL;
     }
 
-    if (*((int32_t*) (dib+16)) != 0) {
+    if (*((int32_t*) (dib.get()+16)) != 0) {
         cerr << fname << "is a compressed BMP. Only uncompressed BMP files are supported.\n";
         cerr << "Please convert your BMP to uncompressed V3 format and try again.";
-        delete[] dib;
         return NULL;
     }
     return dib;
@@ -232,7 +231,7 @@ static char* read_file(const char *fname) {
 #endif // USE_MAGICK
 
 int main(int argc, char **argv) {
-    char *dib;
+    std::unique_ptr<char[]> dib;
     const char *infilename = NULL;
     int langcode = PUMA_LANG_ENGLISH;
     // By default recognize plain english text
@@ -356,7 +355,7 @@ int main(int argc, char **argv) {
     PUMA_SetImportData(PUMA_Bool32_Fax100, &fax);
     PUMA_SetImportData(PUMA_Bool32_OneColumn, &onecolumn);
 
-    if(!PUMA_XOpen(dib, infilename)) {
+    if(!PUMA_XOpen(dib.get(), infilename)) {
         cerr << "PUMA_Xopen failed.\n";
         return 1;
     }
@@ -413,6 +412,5 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-    delete []dib;
     return 0;
 }

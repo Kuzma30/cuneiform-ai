@@ -59,6 +59,7 @@
 // ============================================================================
 
 
+#include <vector>
 #include <stdlib.h>
 #include <memory.h>
 #include <fstream>
@@ -545,24 +546,12 @@ Bool32 RLINE_SearchLines(CPAGE_page lpInPage, CLINE_container* phCLINE) {
 		return FALSE;
 	}
 
-	if (result_h_count) {
-		lti.Hor.Lns = (LineInfo*) malloc(result_h_count * sizeof(LineInfo));
-		if (lti.Hor.Lns == NULL) {
-			SetReturnCode_rline(rc16);
-			return FALSE;
-		}
-	} else
-		lti.Hor.Lns = NULL;
+	std::vector<LineInfo> ltiHor(result_h_count);
+	lti.Hor.Lns = ltiHor.empty() ? NULL : ltiHor.data();
 	lti.Hor.Cnt = result_h_count;
 
-	if (result_v_count) {
-		lti.Ver.Lns = (LineInfo*) malloc(result_v_count * sizeof(LineInfo));
-		if (lti.Ver.Lns == NULL) {
-			SetReturnCode_rline(rc16);
-			return FALSE;
-		}
-	} else
-		lti.Ver.Lns = NULL;
+	std::vector<LineInfo> ltiVer(result_v_count);
+	lti.Ver.Lns = ltiVer.empty() ? NULL : ltiVer.data();
 	lti.Ver.Cnt = result_v_count;
 
 	if (!LnsUpload(&lti, min_h_len, min_v_len)) {
@@ -668,10 +657,6 @@ Bool32 RLINE_SearchLines(CPAGE_page lpInPage, CLINE_container* phCLINE) {
 			DrawFragsForAllLines(hCLINE, hRLINE_Search_Output_ShowFrags);
 	}
 
-	if (lti.Hor.Lns)
-		free(lti.Hor.Lns);
-	if (lti.Ver.Lns)
-		free(lti.Ver.Lns);
 
 	// Завершаем работу со страницей
 	LnsPageFinish();
@@ -758,24 +743,12 @@ Bool32 RLINE_DeleteLines(CPAGE_page lpInPage, const char* lpOutDIB) {
 		return FALSE;
 	}
 
-	if (result_h_count) {
-		lti2.Hor.Lns = (LineInfo*) malloc(result_h_count * sizeof(LineInfo));
-		if (lti2.Hor.Lns == NULL) {
-			SetReturnCode_rline(rc16);
-			return FALSE;
-		}
-	} else
-		lti2.Hor.Lns = NULL;
+	std::vector<LineInfo> lti2Hor(result_h_count);
+	lti2.Hor.Lns = lti2Hor.empty() ? NULL : lti2Hor.data();
 	lti2.Hor.Cnt = result_h_count;
 
-	if (result_v_count) {
-		lti2.Ver.Lns = (LineInfo*) malloc(result_v_count * sizeof(LineInfo));
-		if (lti2.Ver.Lns == NULL) {
-			SetReturnCode_rline(rc16);
-			return FALSE;
-		}
-	} else
-		lti2.Ver.Lns = NULL;
+	std::vector<LineInfo> lti2Ver(result_v_count);
+	lti2.Ver.Lns = lti2Ver.empty() ? NULL : lti2Ver.data();
 	lti2.Ver.Cnt = result_v_count;
 
 	if (!LnsUpload(&lti2, min_h_len, min_v_len)) {
@@ -863,10 +836,6 @@ Bool32 RLINE_DeleteLines(CPAGE_page lpInPage, const char* lpOutDIB) {
 		LDPUMA_WaitUserInput(RLINE_ShowWithoutLines, hwnd);
 	}
 
-	if (lti2.Hor.Lns)
-		free(lti2.Hor.Lns);
-	if (lti2.Ver.Lns)
-		free(lti2.Ver.Lns);
 
 	return TRUE;
 }

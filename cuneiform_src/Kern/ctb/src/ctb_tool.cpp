@@ -196,6 +196,17 @@ strcpy(str, error_strings[ctb_err_code-1] );
 return str;
 }
 
+// Closes what a failed CTB_open has opened so far.
+static Bool32 ctb_open_fail(CTB_handle *hnd)
+{
+if( hnd->ndx!=BAD_FOPEN )
+  fclose(hnd->ndx);
+if( hnd->bas!=BAD_FOPEN )
+  fclose(hnd->bas);
+hnd->ndx = hnd->bas = BAD_FOPEN;
+return 0;
+}
+
 CTB_FUNC(Bool32)  CTB_open(const char *filename, CTB_handle *hnd, const char *attr)
 {
 char lin[MAXPATH],file_name[MAXPATH],*p;
@@ -220,23 +231,23 @@ hnd->attr = mode=='r' ? 'r' : 'w';
 if( fseek(hnd->bas,0,SEEK_SET))
         {
         ctb_err_code = CTB_ERR_SEEK;
-        return 0;    // can't seek //
+        return ctb_open_fail(hnd);    // can't seek //
         }
 fread(&HCTB,sizeof( HCTB ),1, hnd->bas);  // read header of CTBfile//
 if( HCTB.sign[0]!='C' || HCTB.sign[1]!='T' )
         {
         ctb_err_code = CTB_ERR_SIGN;
-        return 0;    // bad signature //
+        return ctb_open_fail(hnd);    // bad signature //
         }
 if( HCTB.dot_per_byte==0 )
         {
         ctb_err_code = CTB_ERR_HEAD;
-        return 0;
+        return ctb_open_fail(hnd);
         }
 if( HCTB.version<3 || HCTB.version>7 )
         {
         ctb_err_code = CTB_ERR_VERS;
-        return 0;
+        return ctb_open_fail(hnd);
         }
 hnd->len=(int32_t)(((long)HCTB.size_x*HCTB.size_y)/HCTB.dot_per_byte);
                       // store attributes    //
@@ -268,7 +279,7 @@ switch( hnd->version )
 if( fseek(hnd->bas,0,SEEK_END) )  // ???? //
         {
         ctb_err_code = CTB_ERR_SEEK;
-        return 0;
+        return ctb_open_fail(hnd);
         }
 
 SPRINTF(lin,"%s/%s.IND",ctb_tmp_dir,file_name);
@@ -276,7 +287,7 @@ hnd->ndx = fopen(lin,mode=='r' ? R_B : R_B_PLUS);
 if( hnd->ndx==BAD_FOPEN )
         {
         ctb_err_code = CTB_ERR_OPEN_NDX;
-        return 0;            // can't open IndexFile //
+        return ctb_open_fail(hnd);            // can't open IndexFile //
         }
 if( hnd->signums&CTB_PLANE )
   hnd->colors = -hnd->colors;  // special colors //

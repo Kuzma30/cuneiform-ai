@@ -575,15 +575,20 @@ Handle CTCGlobalFile::CreateNewCluster(PPCFIOMCLUSTER pmcCluster)
 	pNewCluster->mcFill = 0;
 	pNewCluster->mcNumber = wClusterCounter;
 
+	if ( !pNewCluster->mcHandle )
+	{
+		delete pNewCluster;
+		if ( pmcCluster )
+			*pmcCluster = NULL;
+		return NULL;
+	}
+
 	if ( pmcCluster )
 	{
 		*pmcCluster = pNewCluster;
 	}
 
-	if ( pNewCluster->mcHandle )
-	{
-		pCurrentCluster->mcNext = pNewCluster;
-	}
+	pCurrentCluster->mcNext = pNewCluster;
 	// increase cluster counter
 	wClusterCounter++;
 	return pNewCluster->mcHandle;

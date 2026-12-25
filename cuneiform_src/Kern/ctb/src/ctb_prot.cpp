@@ -260,7 +260,10 @@ else
 
 if( fprintf(ev,"-2 '%c' 1 \n00 %d\n-1 %d %d\n",
         code,/*prot,*/code,byteLen,height)==0 )
+    {
+    fclose(ev);
     return 0; // can't write
+    }
 
 for( i=0; i<height; i++,raster += byteMmx)
 	{

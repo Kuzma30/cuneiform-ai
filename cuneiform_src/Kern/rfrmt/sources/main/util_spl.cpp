@@ -61,6 +61,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif
 
 #include "lst3_win.h"
+#include <vector>
 #ifdef SPELL_NEW
   #include "b_open.h"
   #include "spell.h"
@@ -190,19 +191,14 @@ int IsB2(uchar a)
 int CalcStatTiger(void)
 //==
 {
-	int numL,numU,maxL=1000,maxU=300,*Upp,*Low,med,mod,sig,ave,nc,ns,nw,nz;
-  int numB1,*arrB1,maxB1=30;
+	int med,mod,sig,ave,nc,ns,nw,nz;
+  std::vector<int> Upp, Low, arrB1;
 	int ThrDif_b1b2;
   uchar a;
 	//SRECT rr;
 
-	Upp  =(int*)malloc(maxU*sizeof(int));
-	Low  =(int*)malloc(maxL*sizeof(int));
-  arrB1=(int*)malloc(maxB1*sizeof(int));
-  if(Upp==NULL || Low==NULL || arrB1==NULL)
-		return NOT_ALLOC;
   // -- Расчет глобал.размеров с учетом OCR --
-  numL=numU=0;
+  Low.clear(); Upp.clear();
   for(nc=0; nc <= NumCol ; ++nc)
     for(ns=0; ns <= NumStr[nc]; ++ns)
       for(nw=0; nw < TitleStr[nc][ns].S_Gen.S_NumWord; ++nw)
@@ -211,28 +207,20 @@ int CalcStatTiger(void)
 					     SRECT *r=&z->Title.Z_Rect;
           if(a=Get1Alt(z,0)) //распознанно
           { if(IsB1(a))
-            { if(numU >= maxU)
-              { int MaxOld=maxU*sizeof(int); maxU*=2;
-                if((Upp=(int*)realloc_m(Upp,MaxOld,maxU*sizeof(int)))==NULL)return NOT_ALLOC;
-              }
-              Upp[numU++]=r->bottom-r->top;
+            { Upp.push_back(r->bottom-r->top);
             }
             if(IsB2(a))
-            { if(numL >= maxL)
-              { int MaxOld=maxL*sizeof(int); maxL*=2;
-                if((Low=(int*)realloc_m(Low,MaxOld,maxL*sizeof(int)))==NULL)return NOT_ALLOC;
-              }
-              Low[numL++]=r->bottom-r->top;
+            { Low.push_back(r->bottom-r->top);
             }
         	}
 				}
   sig=0; SizeYGlob=SizeYGlobUpp=INDEF;
-  if(numU > 2)
-		   Statist(Upp,numU,&ave,&sig,(int*)&SizeYGlobUpp,&mod,0);
-  if(numL > 10)
-		   Statist(Low,numL,&ave,&sig,&SizeYGlob   ,&mod,0);
+  if((int)Upp.size() > 2)
+		   Statist(Upp.data(),(int)Upp.size(),&ave,&sig,(int*)&SizeYGlobUpp,&mod,0);
+  if((int)Low.size() > 10)
+		   Statist(Low.data(),(int)Low.size(),&ave,&sig,&SizeYGlob   ,&mod,0);
   else //Расчет глобал.размеров без учета OCR
-  { numL=numU=0;
+  { Low.clear(); Upp.clear();
     for(nc=0; nc <= NumCol; ++nc)
       for(ns=0; ns <= NumStr[nc]; ++ns)
         for(nw=0; nw < TitleStr[nc][ns].S_Gen.S_NumWord; ++nw)
@@ -240,48 +228,36 @@ int CalcStatTiger(void)
           {
 											 ZN *z=&Zn[nc][ns][nw][nz];
 												SRECT *r=&z->Title.Z_Rect;
-            if(numL >= maxL)
-            { int MaxOld=maxL*sizeof(int); maxL*=2;
-              if((Low=(int*)realloc_m(Low,MaxOld,maxL*sizeof(int)))==NULL)return NOT_ALLOC;
-            }
-            Low[numL++]=r->bottom-r->top;
+            Low.push_back(r->bottom-r->top);
           }
-    if(numL > 0)           //ALIK 01.05.99
-					  Statist(Low,numL,&ave,&sig,&SizeYGlob,&mod,0);
+    if(!Low.empty())           //ALIK 01.05.99
+					  Statist(Low.data(),(int)Low.size(),&ave,&sig,&SizeYGlob,&mod,0);
     else
 					  return -1;
   }
   // -- расчет колонных размеров --
   if(NumCol)
   { for(nc=0; nc <= NumCol; ++nc)
-    { numL=numU=0;
+    { Low.clear(); Upp.clear();
       for(ns=0; ns <= NumStr[nc]; ++ns)
         for(nw=0; nw < TitleStr[nc][ns].S_Gen.S_NumWord; ++nw)
           for(nz=0; nz < TitleWord[nc][ns][nw].W_Gen.W_NumSym; ++nz)
           { ZN *z=&Zn[nc][ns][nw][nz]; SRECT *r=&z->Title.Z_Rect;
             if(a=Get1Alt(z,0))
             { if(IsB1(a))
-              { if(numU >= maxU)
-                { int MaxOld=maxU*sizeof(int); maxU*=2;
-                  if((Upp=(int*)realloc_m(Upp,MaxOld,maxU*sizeof(int)))==NULL)return NOT_ALLOC;
-                }
-                Upp[numU++]=r->bottom-r->top;
+              { Upp.push_back(r->bottom-r->top);
               }
               if(IsB2(a))
-              { if(numL >= maxL)
-                { int MaxOld=maxL*sizeof(int); maxL*=2;
-                  if((Low=(int*)realloc_m(Low,MaxOld,maxL*sizeof(int)))==NULL)return NOT_ALLOC;
-                }
-                Low[numL++]=r->bottom-r->top;
+              { Low.push_back(r->bottom-r->top);
               }
           } }
       sig=0; StatCol[nc].dy_Upp=SizeYGlobUpp;
-      if(numU > 2)
-				Statist(Upp,numU,&ave,&sig,&StatCol[nc].dy_Upp,&mod,0);
+      if((int)Upp.size() > 2)
+				Statist(Upp.data(),(int)Upp.size(),&ave,&sig,&StatCol[nc].dy_Upp,&mod,0);
       else
 				StatCol[nc].dy_Upp=SizeYGlobUpp;
-      if(numL > 10)
-      { med=1;Statist(Low,numL,&ave,&sig,&med,&mod,0);
+      if((int)Low.size() > 10)
+      { med=1;Statist(Low.data(),(int)Low.size(),&ave,&sig,&med,&mod,0);
         StatCol[nc].dy_col=StatCol[nc].dy_Low=med;
       }
       else
@@ -301,17 +277,13 @@ int CalcStatTiger(void)
 			return NOT_ALLOC;
     for(ns=0; ns <= NumStr[nc]; ++ns)
     { SRECT *rS=&TitleStr[nc][ns].S_Rect;
-      numL=numU=numB1=0; Dif_b1b2=(rS->top - rS->left > ThrDif_b1b2);
+      Low.clear(); Upp.clear(); arrB1.clear(); Dif_b1b2=(rS->top - rS->left > ThrDif_b1b2);
       for(nw=0; nw < TitleStr[nc][ns].S_Gen.S_NumWord; ++nw)
         for(nz=0; nz < TitleWord[nc][ns][nw].W_Gen.W_NumSym; ++nz)
         { ZN *z=&Zn[nc][ns][nw][nz]; SRECT *r=&z->Title.Z_Rect;
           if(a=Get1Alt(z,0))
           { if(IsB2(a))
-            { if(numL >= maxL)
-              { int MaxOld=maxL*sizeof(int); maxL*=2;
-                if((Low=(int*)realloc_m(Low,MaxOld,maxL*sizeof(int)))==NULL)return NOT_ALLOC;
-              }
-              Low[numL++]=r->bottom-r->top;
+            { Low.push_back(r->bottom-r->top);
               //ревизуем ли те b2, кот. отличны от b1
               if(Dif_b1b2 && !FeatLet[a].ImUppLow)
               { TITLE_ZN *t=&z->Title; int na=t->Z_Num_Alt,flp,i;
@@ -320,33 +292,25 @@ int CalcStatTiger(void)
                   if(!IsB2(a=Get1Alt(z,i)) || FeatLet[a].ImUppLow)
                     {flp=FALSE;break;}
                 if(flp && abs(r->top-rS->left) < abs(r->top-rS->top))
-                { if(numU >= maxU)
-                  { int MaxOld=maxU*sizeof(int); maxU*=2;
-                    if((Upp=(int*)realloc_m(Upp,MaxOld,maxU*sizeof(int)))==NULL)return NOT_ALLOC;
-                  }
-                  Upp[numU++]=r->top;
+                { Upp.push_back(r->top);
                 }
               }
             }
             //==ревизия b1 делаем лишь по первой альтер.,т.к. заглав.букв мало==
             if(IsB1(a) && (!FeatLet[a].ImUppLow || FeatLet[a].Chif) &&
                abs(rS->left-r->top) > 1)
-            { if(numB1 >= maxB1)
-              { int MaxOld=maxB1*sizeof(int); maxB1*=2;
-                if((arrB1=(int*)realloc_m(arrB1,MaxOld,maxB1*sizeof(int)))==NULL)return NOT_ALLOC;
-              }
-              arrB1[numB1++]=r->top;
+            { arrB1.push_back(r->top);
             }
         } }
       sig=0;
-      if(numL > 5)
-      { med=1; Statist(Low,numL,&ave,&sig,&med,&mod,0);
+      if((int)Low.size() > 5)
+      { med=1; Statist(Low.data(),(int)Low.size(),&ave,&sig,&med,&mod,0);
         StatCol[nc].stat_str[ns].dy=med;
       }
       else
 				StatCol[nc].stat_str[ns].dy=StatCol[nc].dy_Low;
       #ifdef DRAWxxxx
-      if(viz && (numU || numB1))
+      if(viz && (!Upp.empty() || !arrB1.empty()))
       { clear(); rr.left=32000;rr.top=32000;rr.right=-32000;rr.bottom=-32000;
         for(nw=0; nw < TitleStr[nc][ns].S_Gen.S_NumWord; ++nw)
           { for(nz=0; nz < TitleWord[nc][ns][nw].W_Gen.W_NumSym; ++nz)
@@ -371,15 +335,15 @@ int CalcStatTiger(void)
         }
       }
       #endif
-      if(numU) //ревизия линейки b2
-      { med=1; Statist(Upp,numU,&ave,&sig,&med,&mod,0);
+      if(!Upp.empty()) //ревизия линейки b2
+      { med=1; Statist(Upp.data(),(int)Upp.size(),&ave,&sig,&med,&mod,0);
         #ifdef DRAWxxx
           if(viz){setcol(14);vector_w(rr.left,med,rr.right,med);pause();}
         #endif
         rS->top=med;
       }
-      if(numB1) //ревизия линейки b2
-      { med=1; Statist(arrB1,numB1,&ave,&sig,&med,&mod,0);
+      if(!arrB1.empty()) //ревизия линейки b2
+      { med=1; Statist(arrB1.data(),(int)arrB1.size(),&ave,&sig,&med,&mod,0);
         #ifdef DRAWxxx
           if(viz){setcol(15);vector_w(rr.left,med,rr.right,med);pause();}
         #endif
@@ -387,9 +351,6 @@ int CalcStatTiger(void)
       }
     }
   }
-  free(Upp);
-  free(Low);
-  free(arrB1);
   return 0;
 }
 

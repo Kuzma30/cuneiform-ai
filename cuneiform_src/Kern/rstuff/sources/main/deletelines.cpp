@@ -54,7 +54,8 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-/*#include <windows.h>*/
+/*
+#include <windows.h>*/
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -72,6 +73,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "linedefs.h"
 
 #include "compat_defs.h"
+#include <vector>
 
     struct MyLine
 	{
@@ -94,9 +96,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	Bool dphNotTestAlik;
 
 
-Bool AddLenLineMas(MyLine** ppLines,int& len,int add);
-Bool InitLineMas(MyLine** ppLines,int len);
-void DelLineMas(MyLine *masp);
 Bool DelOneHorLine(uchar* pmasp,const int bytewide,int num_str,int begx,int begy,int endx,int endy,int wide10);
 Bool DelOneVerLine(uchar* pmasp,const int bytewide,int num_str,int begx,int begy,int endx,int endy,int wide10);
 Bool DelLineFromInside(uchar* pmasp,const int bytewide,int num_str,CLINE_line hline);
@@ -105,17 +104,7 @@ Bool DelLineFromInside(uchar* pmasp,const int bytewide,int num_str,CLINE_line hl
 
 Bool32 DeleteLines(CPAGE_page hCPage,CLINE_container* phCLINE, const char* ImageDelLines)
 {
-//	LDPUMA_ConsoleN("Активизируется функция тривиального удаления линий");
-	int time=clock();
 	CLINE_container* pCLINE=phCLINE;
-    MyLine* pHorLines=NULL;
-	MyLine* pVerLines=NULL;
-	int nHorLines=0;
-	int nVerLines=0;
-	int len_hor_mas=0;
-	int len_ver_mas=0;
-	int add_len_mas=50;
-	uint32_t size_lineinfo=sizeof(LineInfo);
 	if(!LDPUMA_Skip(NotKillPointed))
 		fl_not_kill_pointed=TRUE;
 	else
@@ -125,15 +114,8 @@ Bool32 DeleteLines(CPAGE_page hCPage,CLINE_container* phCLINE, const char* Image
 
 	CIMAGEIMAGECALLBACK         cbk;
 	CIMAGEIMAGECALLBACK         cbk1;
-//	LinesTotalInfo          lti;
-//	LineInfo			  linfo;     // собственно, что и надо
 	PAGEINFO              info = {0};	 // Описание страницы
-//	CPAGE_block                pBlock;
-//	uint32_t				  size32;
 	int					  i;
-//	uint32_t    HorType;
-//    uint32_t    VerType;
-	Bool fl_cont;
     uchar ImageName[CPAGE_MAXNAME];
 	// Получаем PAGEINFO текущей страницы
 	GetPageInfo(hCPage,&info);
@@ -162,22 +144,11 @@ Bool32 DeleteLines(CPAGE_page hCPage,CLINE_container* phCLINE, const char* Image
 	  return FALSE;
 	}
 
-    CTDIB* ctdib = new CTDIB;
-	if(!ctdib)
-	{
-	  CIMAGE_DeleteImage((uchar*)ImageDelLines);
-	  return FALSE;
-	}
-
-    ctdib->SetDIBbyPtr (lpDIB);
-    const int bytewide=ctdib->GetLineWidthInBytes();
-    int num_str=ctdib->GetLinesNumber ();
-//   int bytesize=ctdib->GetImageSizeInBytes ();
-    uchar* pmasp=(uchar*)(ctdib->GetPtrToBitFild());
-//	uchar* pos=(uchar*)(ctdib->GetPtrToPixel (pHorLines[0].begx,pHorLines[0].begy));
-//	uchar* pos2=(uchar*)(ctdib->GetPtrToPixel (pHorLines[0].begx,pHorLines[0].begy));
-
-	uint32_t size_line_com=sizeof(LINE_COM);
+    CTDIB ctdib;
+    ctdib.SetDIBbyPtr (lpDIB);
+    const int bytewide=ctdib.GetLineWidthInBytes();
+    int num_str=ctdib.GetLinesNumber ();
+    uchar* pmasp=(uchar*)(ctdib.GetPtrToBitFild());
 	CLINE_line hline;
 
    if(LDPUMA_Skip(ObvKillLines))
@@ -189,305 +160,46 @@ Bool32 DeleteLines(CPAGE_page hCPage,CLINE_container* phCLINE, const char* Image
    }
    else//тривиальное снятие линий
    {
-//	if(!LDPUMA_Skip(hUseCLine))
-//	{
-	 hline = CLINE_GetFirstLine(*pCLINE);
-	 nHorLines=0;
-     len_hor_mas=50;
-	 nVerLines=0;
-	 len_ver_mas=50;
-
-     if(!InitLineMas(&pHorLines,len_hor_mas))
+	 std::vector<MyLine> HorLines, VerLines;
+	 for(hline=CLINE_GetFirstLine(*pCLINE);hline;hline=CLINE_GetNextLine(hline))
 	 {
-		 ctdib->ResetDIB ();
-	     delete ctdib;
-		 CIMAGE_DeleteImage((uchar*)ImageDelLines);
-		 return FALSE;
-	 }
-	 if(!InitLineMas(&pVerLines,len_ver_mas))
-	 {
-         DelLineMas(pHorLines);
-		 ctdib->ResetDIB ();
-	     delete ctdib;
-		 CIMAGE_DeleteImage((uchar*)ImageDelLines);
-		 return FALSE;
-	 }
-
-     while(hline)
-	 {
-	  CPDLine cpdata;
-	  fl_cont=FALSE;
-	  cpdata=CLINE_GetLineData(hline);
-      if(!cpdata)
-	     hline=CLINE_GetNextLine(hline);
-      else
-	  {
-        if((cpdata->Flags & LI_IsTrue)&&(!fl_not_kill_pointed||(fl_not_kill_pointed&&cpdata->Type!=NR_DT_LinePointed)))
-        {
-		  if(cpdata->Dir==LD_Horiz)
-		  {
-           if(nHorLines>=len_hor_mas)
-		   {
-			if(!AddLenLineMas(&pHorLines,len_hor_mas,add_len_mas))
-			{
-				fl_cont=TRUE;
-			    hline=CLINE_GetNextLine(hline);
-			}
-		   }
-		   if(!fl_cont)
-		   {
-            pHorLines[nHorLines].begx=cpdata->Line.Beg_X;
-	        pHorLines[nHorLines].begy=cpdata->Line.Beg_Y;
-		    pHorLines[nHorLines].endx=cpdata->Line.End_X;
-		    pHorLines[nHorLines].endy=cpdata->Line.End_Y;
-		    pHorLines[nHorLines].wide10=cpdata->Line.Wid10;
-		    nHorLines++;
-			hline=CLINE_GetNextLine(hline);
-		   }
-		  }
-		  else
-		  {
-		   if(nVerLines>=len_ver_mas)
-		   {
-			if(!AddLenLineMas(&pVerLines,len_ver_mas,add_len_mas))
-			{
-				fl_cont=TRUE;
-			    hline=CLINE_GetNextLine(hline);
-		    }
-           }
-		   if(!fl_cont)
-		   {
-            pVerLines[nVerLines].begx=cpdata->Line.Beg_X;
-	        pVerLines[nVerLines].begy=cpdata->Line.Beg_Y;
-		    pVerLines[nVerLines].endx=cpdata->Line.End_X;
-		    pVerLines[nVerLines].endy=cpdata->Line.End_Y;
-		    pVerLines[nVerLines].wide10=cpdata->Line.Wid10;
-		    nVerLines++;
-			hline=CLINE_GetNextLine(hline);
-		   }
-		  }
-		}
-		else
-			hline=CLINE_GetNextLine(hline);
-	  }
-	 }
-/*	}
-	else
-	{
-     pBlock=NULL;
-	 pBlock = CPAGE_GetBlockFirst (hCPage, RLINE_BLOCK_TYPE );
-	 if( pBlock==NULL)
-	 {
-		 info.Images|=IMAGE_DELLINE;
-		 SetPageInfo(hCPage,info);
-		 ctdib->ResetDIB ();
-	     delete ctdib;
-		 return TRUE;
-	 }
-	  size32 = CPAGE_GetBlockData(hCPage, pBlock, RLINE_BLOCK_TYPE, &lti, sizeof(LinesTotalInfo));
-	  if (size32 != sizeof(LinesTotalInfo) )
-	  {
-		 ctdib->ResetDIB ();
-	     delete ctdib;
-		 CIMAGE_DeleteImage((uchar*)ImageDelLines);
-		 return FALSE;
-	  }
-
-	 HorType = (uint32_t)lti.Hor.Lns;
-	 VerType = (uint32_t)lti.Ver.Lns;
-
-
-/////////////////////////////////////////////////////////////////////////////////////////////
-     nHorLines=0;
-     len_hor_mas=50;
-
-     if(!InitLineMas(&pHorLines,len_hor_mas))
-	 {
-		 ctdib->ResetDIB ();
-	     delete ctdib;
-		 CIMAGE_DeleteImage((uchar*)ImageDelLines);
-		 return FALSE;
-	 }
-
-     pBlock=NULL;
-	 pBlock = CPAGE_GetBlockFirst(hCPage,HorType);
-
-	 while (pBlock)
-	 {
-		fl_cont=FALSE;
-		size32 = CPAGE_GetBlockData(hCPage,pBlock,HorType,&linfo,size_lineinfo);
-		if(size32!=size_lineinfo)
-		{
-			fl_cont=TRUE;
-			pBlock = CPAGE_GetBlockNext(hCPage,pBlock,HorType);
-		}
-		if(fl_cont)
+	  CPDLine cpdata=CLINE_GetLineData(hline);
+	  if(!cpdata || !(cpdata->Flags & LI_IsTrue) ||
+	     (fl_not_kill_pointed && cpdata->Type==NR_DT_LinePointed))
 		  continue;
-		if(!(linfo.Flags&LI_IsTrue)||(fl_not_kill_pointed&&(linfo.Flags&LI_Pointed)))
-		{
-			fl_cont=TRUE;
-            pBlock = CPAGE_GetBlockNext(hCPage,pBlock,HorType);
-		}
-		if(fl_cont)
-			continue;
-
-        if(nHorLines>=len_hor_mas)
-		{
-			if(!AddLenLineMas(&pHorLines,len_hor_mas,add_len_mas))
-			{
-				fl_cont=TRUE;
-		    	pBlock = CPAGE_GetBlockNext(hCPage,pBlock,HorType);
-			}
-		}
-		if(fl_cont)
-			continue;
-
-		pHorLines[nHorLines].begx=linfo.A.x;
-		pHorLines[nHorLines].begy=linfo.A.y;
-		pHorLines[nHorLines].endx=linfo.B.x;
-		pHorLines[nHorLines].endy=linfo.B.y;
-		pHorLines[nHorLines].wide10=(linfo.Thickness)*10;
-		nHorLines++;
-
-		pBlock = CPAGE_GetBlockNext(hCPage,pBlock,HorType);
-
+	  MyLine l;
+	  l.begx=cpdata->Line.Beg_X;
+	  l.begy=cpdata->Line.Beg_Y;
+	  l.endx=cpdata->Line.End_X;
+	  l.endy=cpdata->Line.End_Y;
+	  l.wide10=cpdata->Line.Wid10;
+	  (cpdata->Dir==LD_Horiz ? HorLines : VerLines).push_back(l);
 	 }
 
-/////////////////////////////////////////////////////////////////////////////////////////////
-
-     nVerLines=0;
-     len_ver_mas=50;
-
-	 pBlock=NULL;
-	 pBlock = CPAGE_GetBlockFirst(hCPage,VerType);
-
-     if(!InitLineMas(&pVerLines,len_ver_mas))
-	 {
-		 ctdib->ResetDIB ();
-	     delete ctdib;
-		 CIMAGE_DeleteImage((uchar*)ImageDelLines);
-		 DelLineMas(pHorLines);
-		 return FALSE;
-	 }
-
-	 while (pBlock)
-	 {
-		fl_cont=FALSE;
-		size32 = CPAGE_GetBlockData(hCPage,pBlock,VerType,&linfo,size_lineinfo);
-		if(size32!=size_lineinfo)
-		{
-			fl_cont=TRUE;
-            pBlock = CPAGE_GetBlockNext(hCPage,pBlock,VerType);
-		}
-		if(fl_cont)
-		  continue;
-
-		if(!(linfo.Flags&LI_IsTrue)||(fl_not_kill_pointed&&(linfo.Flags&LI_Pointed)))
-		{
-			fl_cont=TRUE;
-            pBlock = CPAGE_GetBlockNext(hCPage,pBlock,VerType);
-		}
-		if(fl_cont)
-			continue;
-
-        if(nVerLines>=len_ver_mas)
-		{
-			if(!AddLenLineMas(&pVerLines,len_ver_mas,add_len_mas))
-			{
-				fl_cont=TRUE;
-			    pBlock = CPAGE_GetBlockNext(hCPage,pBlock,VerType);
-			}
-		}
-		if(fl_cont)
-			continue;
-
-		pVerLines[nVerLines].begx=linfo.A.x;
-		pVerLines[nVerLines].begy=linfo.A.y;
-		pVerLines[nVerLines].endx=linfo.B.x;
-		pVerLines[nVerLines].endy=linfo.B.y;
-		pVerLines[nVerLines].wide10=(linfo.Thickness)*10;
-		nVerLines++;
-
-		pBlock = CPAGE_GetBlockNext(hCPage,pBlock,VerType);
-
-	 }
-    }
-*/
-
-/////////////////////////////////////////////////////////////////////////////////////////////
-
-
-    int time_hor=clock();
-	for(i=0;i<nHorLines;i++)
+	for(const MyLine& l : HorLines)
 	{
-		if(pHorLines[i].begx>pHorLines[i].endx)
-			DelOneHorLine(pmasp,bytewide,num_str,pHorLines[i].endx,pHorLines[i].endy,pHorLines[i].begx,pHorLines[i].begy,pHorLines[i].wide10);
+		if(l.begx>l.endx)
+			DelOneHorLine(pmasp,bytewide,num_str,l.endx,l.endy,l.begx,l.begy,l.wide10);
 		else
-			DelOneHorLine(pmasp,bytewide,num_str,pHorLines[i].begx,pHorLines[i].begy,pHorLines[i].endx,pHorLines[i].endy,pHorLines[i].wide10);
+			DelOneHorLine(pmasp,bytewide,num_str,l.begx,l.begy,l.endx,l.endy,l.wide10);
 	}
-    time_hor=clock()-time_hor;
-//	LDPUMA_ConsoleN("Time hor=%d",time_hor);
-
-    int time_ver=clock();
-	for(i=0;i<nVerLines;i++)
+	for(const MyLine& l : VerLines)
 	{
-		if(pVerLines[i].begy>pVerLines[i].endy)
-			DelOneVerLine(pmasp,bytewide,num_str,pVerLines[i].endx,pVerLines[i].endy,pVerLines[i].begx,pVerLines[i].begy,pVerLines[i].wide10);
+		if(l.begy>l.endy)
+			DelOneVerLine(pmasp,bytewide,num_str,l.endx,l.endy,l.begx,l.begy,l.wide10);
 		else
-			DelOneVerLine(pmasp,bytewide,num_str,pVerLines[i].begx,pVerLines[i].begy,pVerLines[i].endx,pVerLines[i].endy,pVerLines[i].wide10);
+			DelOneVerLine(pmasp,bytewide,num_str,l.begx,l.begy,l.endx,l.endy,l.wide10);
 	}
-    time_ver=clock()-time_ver;
-//	LDPUMA_ConsoleN("Time ver=%d",time_ver);
-    DelLineMas(pHorLines);
-	DelLineMas(pVerLines);
    }//конец тривиального удаления
 
-    ctdib->ResetDIB ();
-	delete ctdib;
+    ctdib.ResetDIB ();
 
 	info.Images|=IMAGE_DELLINE;
 	SetPageInfo(hCPage,info);
-	time=clock()-time;
-//	LDPUMA_ConsoleN("Time work=%d",time);
 	return TRUE;
 }
 
 
-Bool InitLineMas(MyLine** ppLines,int len)
-{
-	(*ppLines)=NULL;
-	if(!((*ppLines)=new MyLine[len]))
-		return FALSE;
-	return TRUE;
-}
-
-
-void DelLineMas(MyLine *masp)
-{
-	delete[] masp;
-}
-
-
-Bool AddLenLineMas(MyLine** ppLines,int& len,int add)
-{
- MyLine *dop;
- int i;
- if(!(InitLineMas(&dop,len)) )
-	 return FALSE;
- for(i=0;i<len;i++)
-	 dop[i]=(*ppLines)[i];
- DelLineMas(*ppLines);
- if(!(InitLineMas(ppLines,len+add)) )
- {
-	 (*ppLines)=dop;
-	 return FALSE;
- }
- for(i=0;i<len;i++)
-	 (*ppLines)[i]=dop[i];
- len+=add;
- DelLineMas(dop);
- return TRUE;
-}
 
 Bool DelOneHorLine(uchar* pmasp,int bytewide,int num_str,int begx,int begy,int endx,int endy,int wide10)
 {
@@ -1607,18 +1319,12 @@ Bool32 DeleteDotLines(CLINE_container* phCLINE, const char* ImageDelLines)
 	  return FALSE;
 	}
 
-    CTDIB* ctdib = new CTDIB;
-	if(!ctdib)
-	{
-	  CIMAGE_DeleteImage((uchar*)ImageDelLines);
-	  return FALSE;
-	}
+    CTDIB ctdib;
+    ctdib.SetDIBbyPtr (lpDIB);
+    const int bytewide=ctdib.GetLineWidthInBytes();
+    int num_str=ctdib.GetLinesNumber ();
 
-    ctdib->SetDIBbyPtr (lpDIB);
-    const int bytewide=ctdib->GetLineWidthInBytes();
-    int num_str=ctdib->GetLinesNumber ();
-
-    uchar* pmasp=(uchar*)(ctdib->GetPtrToBitFild());
+    uchar* pmasp=(uchar*)(ctdib.GetPtrToBitFild());
 	CLINE_line hline;
 
     for(hline=CLINE_GetFirstLine(*pCLINE);hline;hline=CLINE_GetNextLine(hline))
@@ -1628,8 +1334,7 @@ Bool32 DeleteDotLines(CLINE_container* phCLINE, const char* ImageDelLines)
     		 DelOneHorLine(pmasp,bytewide,num_str,data_line->Line.Beg_X,data_line->Line.Beg_Y,data_line->Line.End_X,data_line->Line.End_Y,data_line->Line.Wid10);
     }
 
-    ctdib->ResetDIB ();
-	delete ctdib;
+    ctdib.ResetDIB ();
 
     return TRUE;
 }
