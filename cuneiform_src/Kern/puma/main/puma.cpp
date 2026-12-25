@@ -65,6 +65,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "mpuma.h"
 #include "compat_defs.h"
+#include "rdoc.h"
+#include "rout.h"
 
 PumaOptions puma_opt;
 PumaPage puma_pg;
@@ -479,6 +481,11 @@ PUMA_FUNC(Bool32) PUMA_Save(CED_page hEdPage, const char * lpOutFileName, int32_
                     case PUMA_TOHOCR:
                 rc = ConverROUT((char *)lpOutFileName, lnFormat, lnCode, bAppend);
                 break;
+                    case PUMA_TOPDF:
+                    case PUMA_TODOCX:
+                    case PUMA_TOLATEX:
+                rc = SaveDocument(lpOutFileName, lnFormat);
+                break;
                     default:
                 SetReturnCode_puma(IDS_ERR_NOTIMPLEMENT);
                 rc = FALSE;
@@ -654,4 +661,52 @@ PUMA_FUNC(Bool32) PUMA_SetSpecialProject(uint8_t nSpecialProject)
     RSTR_SetSpecPrj(nSpecialProject);
 
     return TRUE;
+}
+//////////////////////////////////////////////////
+// Documents with rdoc: the page as rout sees it, with the image as given.
+static size_t DibSize(const uchar *dib)
+{
+    const int32_t *h = (const int32_t *)dib;
+    int bits = ((const uint16_t *)dib)[7];
+    int32_t used = h[8];
+    size_t colours = bits <= 8 ? (used ? used : 1 << bits) : 0;
+    size_t stride = ((size_t)h[1] * bits + 31) / 32 * 4;
+    return h[0] + 4 * colours + stride * (size_t)std::abs(h[2]);
+}
+
+PUMA_FUNC(Bool32) PUMA_XGetDocPage(rdoc::Page *page)
+{
+    if (!page || !puma_pg.hEdPage) {
+        SetReturnCode_puma(IDS_ERR_PARAM);
+        return FALSE;
+    }
+    if (!ROUT_SetImportData(ROUT_HANDLE_PageHandle, puma_pg.hEdPage) ||
+        !ROUT_SetImportData(ROUT_PCHAR_BAD_CHAR, &puma_opt.nUnrecogChar) ||
+        !ROUT_MakeDocPage(page)) {
+        SetReturnCode_puma(ROUT_GetReturnCode());
+        return FALSE;
+    }
+    if (gpInputDIB) {
+        page->image.dib.assign(gpInputDIB, gpInputDIB + DibSize(gpInputDIB));
+        if (page->imageWidth <= 0 || page->imageHeight <= 0) {
+            page->imageWidth = page->image.Width();
+            page->imageHeight = page->image.Height();
+        }
+    }
+    return TRUE;
+}
+
+Bool32 SaveDocument(const char *lpOutFileName, int32_t lnFormat)
+{
+    rdoc::Document doc;
+    doc.pages.emplace_back();
+    if (!PUMA_XGetDocPage(&doc.pages.back()))
+        return FALSE;
+    std::string err;
+    bool ok = lnFormat == PUMA_TOPDF ? rdoc::WritePdf(doc, lpOutFileName, err)
+        : lnFormat == PUMA_TODOCX ? rdoc::WriteDocx(doc, lpOutFileName, err)
+        : rdoc::WriteLatex(doc, lpOutFileName, err);
+    if (!ok)
+        SetReturnCode_puma(IDS_ERR_FILEWRITE);
+    return ok;
 }

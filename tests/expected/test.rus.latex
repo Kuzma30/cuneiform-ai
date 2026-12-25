@@ -1,0 +1,29 @@
+% Recognized by Cuneiform
+\documentclass[11pt]{article}
+\usepackage[paperwidth=595.3pt,paperheight=841.9pt,left=90.0pt,right=90.0pt,top=72.0pt,bottom=72.0pt]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T2A,T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else
+  \usepackage{fontspec}
+  \IfFontExistsTF{CMU Serif}{\setmainfont{CMU Serif}}{}
+\fi
+\usepackage[english,russian]{babel}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{array}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5\baselineskip}
+\pagestyle{empty}
+\title{test.bmp}
+\begin{document}
+
+{\hspace*{18.9pt}Во время наполеоновского нашествия все дере\textasciitilde{} рой Хомутовки, а также замечательный сад сгор\textasciitilde{} Н. Б. Юсупов предпринимает большое строителы стороны сооружается «двухэтажный дом, что в с кульным «приделком» \textit{под }руководством архитек ва, а с западной стороны в том же \textit{году }Е. Тюрины вый трехэтажный дом, причем интерьеры оформл\textasciitilde{} лов.\par}
+
+{\hspace*{18.9pt}Здание предназначается для картинной гале и театра, о чем свидетельствуют «сметы и щеты \textit{пс } а также своеобразная внутренняя планировка \textit{пс }\par}
+
+{\hspace*{18.9pt}После смерти Н. Б. Юсупова \textit{его }сын и насле\textasciitilde{} начинает дело о продаже домов \textit{по }четной сторо\textasciitilde{} Попечительному совету заведений общественногс 1839 \textit{году дома }переходят в казну. Здесь устраи дом, «куда полиция приводила задержанных н; и бродяг».\par}
+
+\end{document}

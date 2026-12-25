@@ -1,0 +1,31 @@
+% Recognized by Cuneiform
+\documentclass[10pt]{article}
+\usepackage[paperwidth=595.3pt,paperheight=841.9pt,left=90.0pt,right=90.0pt,top=72.0pt,bottom=72.0pt]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[english]{babel}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{array}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5\baselineskip}
+\pagestyle{empty}
+\title{fax.bmp}
+\begin{document}
+
+{\raggedright The quick \textbf{brown fox jumps over the lazy dog near the }\\
+\textbf{river bank. Every morning the old miller opened the gates }\\
+and watched the water turn the heavy wheel. Bread from \\
+his \textbf{flour }was sold in three villages, and people said it was \\
+\textbf{the best tn the whole valley. In winter the river froze, the }\\
+vrheel stopped, and the miller mended sacks and told \\
+\textbf{stories to the childr t k t n the pond }\\
+\textbf{behind the mill.}\par}
+
+\end{document}

@@ -1,0 +1,32 @@
+% Recognized by Cuneiform
+\documentclass[10pt]{article}
+\usepackage[paperwidth=595.3pt,paperheight=841.9pt,left=45.0pt,right=45.0pt,top=36.0pt,bottom=36.0pt]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[english]{babel}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{array}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5\baselineskip}
+\pagestyle{empty}
+\title{hrules.bmp}
+\begin{document}
+
+\noindent\begin{tabular}{p{70.3pt}p{90.8pt}p{86.2pt}p{45.8pt}}
+\multicolumn{1}{p{70.3pt}}{{\raggedright Month\par}} & \multicolumn{1}{p{90.8pt}}{{\raggedright Rain\par}} & \multicolumn{1}{p{86.2pt}}{{\raggedright Wind\par}} & \multicolumn{1}{p{45.8pt}}{{\raggedright Sun\par}} \\
+\multicolumn{1}{p{70.3pt}}{{\raggedright March\par}} & \multicolumn{1}{p{90.8pt}}{{\raggedright 64\par}} & \multicolumn{1}{p{86.2pt}}{{\raggedright 18\par}} & \multicolumn{1}{p{45.8pt}}{{\raggedright 120\par}} \\
+\multicolumn{1}{p{70.3pt}}{{\raggedright April\par}} & \multicolumn{1}{p{90.8pt}}{{\raggedright 51\par}} & \multicolumn{1}{p{86.2pt}}{{\raggedright 15\par}} & \multicolumn{1}{p{45.8pt}}{{\raggedright 165\par}} \\
+\multicolumn{1}{p{70.3pt}}{{\raggedright May\par}} & \multicolumn{1}{p{90.8pt}}{{\raggedright 47\par}} & \multicolumn{1}{p{86.2pt}}{{\raggedright 12\par}} & \multicolumn{1}{p{45.8pt}}{{\raggedright 210\par}} \\
+\multicolumn{1}{p{70.3pt}}{{\raggedright June\par}} & \multicolumn{1}{p{90.8pt}}{{\raggedright 39\par}} & \multicolumn{1}{p{86.2pt}}{{\raggedright 10\par}} & \multicolumn{1}{p{45.8pt}}{{\raggedright 245\par}} \\
+\end{tabular}
+
+The quick brown fox jumps over the lazy dog near the river bank. Every morning the old miller opened the gates and watched the water turn the heavy wheel. Bread from his flour was sold in three villages, and people said it was the best in the whole valley. In winter the river froze, the wheel stoppe
+
+\end{document}

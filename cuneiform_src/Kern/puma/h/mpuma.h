@@ -246,6 +246,8 @@ Bool32 BinariseImage();
 
 Bool32 ConverROUT(char * lpOutFileName, int32_t lnFormat, int32_t lnCode,
 		Bool32 bAppend);
+// PDF, DOCX or LaTeX of the current page (document.cpp)
+Bool32 SaveDocument(const char *lpOutFileName, int32_t lnFormat);
 uint32_t ConverROUTtoMemory(CED_page hEd, int32_t lnFormat, int32_t lnCode,
 		Byte * lpMem, uint32_t size);
 //////////////////////////////////////////////////////////////////////////////////

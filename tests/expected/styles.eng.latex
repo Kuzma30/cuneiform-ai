@@ -1,0 +1,36 @@
+% Recognized by Cuneiform
+\documentclass[11pt]{article}
+\usepackage[paperwidth=595.3pt,paperheight=841.9pt,left=9.0pt,right=9.0pt,top=7.2pt,bottom=7.2pt]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[english]{babel}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{array}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5\baselineskip}
+\pagestyle{empty}
+\title{styles.bmp}
+\begin{document}
+
+{\raggedright Bread from the mill was sold in three villages 1234 \\
+Bread from the mill was sold in three villages 1234 \\
+\textbf{Bread from the mill was sold in three villages 1234 }\\
+\textit{Bread from the mill }was \textit{sold in three villages }1Z34 \\
+Bread from the mill was sold in three villages 1234 \\
+\textbf{Bread from the mill was sold in three villages 1234 }\\
+\textit{Bread from the mill }was \textit{sold in three villages }1234 \\
+Bread from the miLL was soLd in three viLLages 1234\par}
+
+{\raggedright {\LARGE Bread from the mill was sold in three villages 1234 }\\
+{\LARGE \textbf{Bread from the mill was sold in three}}\par}
+
+{\raggedright \hspace*{19.9pt}The miller \textasciitilde{}si ned the paper here.\par}
+
+\end{document}

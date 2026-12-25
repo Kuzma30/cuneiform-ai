@@ -1,0 +1,29 @@
+% Recognized by Cuneiform
+\documentclass[10pt]{article}
+\usepackage[paperwidth=595.3pt,paperheight=841.9pt,left=45.0pt,right=45.0pt,top=36.0pt,bottom=36.0pt]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T2A,T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else
+  \usepackage{fontspec}
+  \IfFontExistsTF{CMU Serif}{\setmainfont{CMU Serif}}{}
+\fi
+\usepackage[english,russian]{babel}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{array}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5\baselineskip}
+\pagestyle{empty}
+\title{rus.bmp}
+\begin{document}
+
+{\raggedright \textbf{Старая мельница}\par}
+
+{\raggedright У реки стояла старая мельница, и каждое утро мельник открывал \\
+ворота. Вода вращала тяжелое колесо, а муку возили в три деревни. \\
+Люди говорили, что лучшего хлеба нет во всей долине.\par}
+
+\end{document}

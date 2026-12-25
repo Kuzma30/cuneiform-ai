@@ -1,0 +1,32 @@
+% Recognized by Cuneiform
+\documentclass[10pt]{article}
+\usepackage[paperwidth=595.3pt,paperheight=841.9pt,left=90.0pt,right=90.0pt,top=72.0pt,bottom=72.0pt]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[english]{babel}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{array}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5\baselineskip}
+\pagestyle{empty}
+\title{clipb.bmp}
+\begin{document}
+
+GezroH aeMJre, COCTorrxqerr B 3eMIIIIHot xorre IrePIIBH XaPHTOHHH HCIIOBeqH pblH meHa Irorr\textasciitilde{}emcrroro aceccopa
+
+\textless{}\textless{}FOCIIOJHHy geHCTBHTOJIbHOMy TaHH
+
+BHTesbHDMy rcaMeprepy ypezrbHbrx rco JIJrer \textbf{H }H, raa BHO My gH perl Topy IIHHaro H. G. IOcyrroay B 1801 rorr, NCTopHIIO-apxHTerrTypHoro apxHBa vaBIIIHH Ir goMy orpoMHbrrr peryIrsrpr
+
+rraMH H HcrryCCTBCHHbIMH pyHHBMI
+
+BoqHIIH ry\textasciitilde{}rrTb Ma\textasciitilde{}eHbrroro Carrly 1 y6erazr \textbf{B }BezrHIIOJrerrHbrrr Mpaz symo
+
+\end{document}

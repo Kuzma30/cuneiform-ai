@@ -1,0 +1,34 @@
+% Recognized by Cuneiform
+\documentclass[11pt]{article}
+\usepackage[paperwidth=595.3pt,paperheight=841.9pt,left=90.0pt,right=90.0pt,top=72.0pt,bottom=72.0pt]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[english]{babel}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{array}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5\baselineskip}
+\pagestyle{empty}
+\title{colour\_png.png}
+\begin{document}
+
+{\raggedright {\Large \textbf{Colour Page }}\par}
+
+{\raggedright The quick brown fox jumps over the lazy dog near the river \\
+bank. Every morning the old miller opened the gates and \\
+watched the water turn the heavy wheel. Bread from his \\
+flour was sold in three villages, and people said it was the \\
+best in the whole valley. In\par}
+
+{\raggedright winter the river froze, the wheel stopped, and the miller \\
+mended sacks and told stories to the children who came to \\
+skate on the pond behind the mill.\par}
+
+\end{document}

@@ -127,6 +127,21 @@ PUMA_TOHTML               ,
         PUMA_CODE_UTF8            ,
         -1
     },
+PUMA_TOPDF                ,
+{
+        PUMA_CODE_UTF8            ,
+        -1
+    },
+PUMA_TODOCX               ,
+{
+        PUMA_CODE_UTF8            ,
+        -1
+    },
+PUMA_TOLATEX              ,
+{
+        PUMA_CODE_UTF8            ,
+        -1
+    },
 -1,
 {
         -1

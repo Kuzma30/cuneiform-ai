@@ -1,12 +1,16 @@
 #!/bin/sh
 # Regression test: OCR every sample image in several output formats and
 # compare with reference outputs. Images under tests/data/synth are made by
-# tests/make_images.py and stored gzipped.
+# tests/make_images.py and stored gzipped; files of other formats (TIFF,
+# PDF, PNG, JPEG, several pages) under tests/data/inputs by
+# tests/make_inputs.py.
 #   tests/regress.sh <build-dir> <out-dir> [ref-dir]
 # Without ref-dir it only produces outputs (use this to create references).
 # Reference outputs of the current tree are kept in tests/expected; to refresh
-# them, copy every output file except the *.log and *.bmp files, but do copy
-# api.log (the API test's result log).
+# them, copy the outputs, name.lang.format and name.lang-N.format, and the
+# API test's api.log and api_* files: not the other *.log files, not the
+# copies of the inputs (name.bmp, name_pdf.pdf, ...) and not the
+# directories of pictures.
 # Exit status is 1 if any case differs or fails.
 set -u
 src=$(cd "$(dirname "$0")/.." && pwd)
@@ -39,24 +43,41 @@ tests/data/synth/ruseng.bmp.gz|ruseng|
 tests/data/synth/merged.bmp.gz|eng|
 tests/data/synth/openside.bmp.gz|eng|
 tests/data/synth/borderless.bmp.gz|eng|
-tests/data/synth/hrules.bmp.gz|eng|"
+tests/data/synth/hrules.bmp.gz|eng|
+tests/data/inputs/g4.tif|eng|
+tests/data/inputs/scan.pdf|eng|
+tests/data/inputs/colour.png|eng|
+tests/data/inputs/colour.jpg|eng|
+tests/data/inputs/xrefstream.pdf|eng|
+tests/data/inputs/rebuild.pdf|eng|
+tests/data/inputs/g3.pdf|eng|"
 while IFS='|' read img lang extra; do
-  name=$(basename "$img" .gz); name=$(basename "$name" .bmp)
+  base=$(basename "$img" .gz); ext=${base##*.}; name=${base%.*}
+  # colour.png is colour_png: the names of the outputs stay apart
+  [ "$ext" = bmp ] || name="${name}_$ext"
   # The image goes into the output directory and is named relative to it, so
   # the outputs that record the input path do not depend on where the tree is.
-  input="$name.bmp"
+  input="$name.$ext"
   case "$img" in
     *.gz) gunzip -c "$src/$img" > "$out/$input" ;;
     *) cp "$src/$img" "$out/$input" ;;
   esac
-  for fmt in text smarttext html hocr rtf native; do
+  for fmt in text smarttext html hocr rtf native pdf docx latex; do
     o="$out/$name.$lang.$fmt"
     if [ $fmt = text ]; then f=""; else f="-f $fmt"; fi
     (cd "$out" && timeout 300 "$build/cuneiform" -l $lang $f $extra -o "$o" "$input") > "$o.log" 2>&1
     rc=$?
     status="rc=$rc"
     if [ -n "$ref" ]; then
-      if [ $rc -ne 0 ] || ! cmp -s "$o" "$ref/$name.$lang.$fmt"; then status="$status DIFF"; fail=1; else status="$status ok"; fi
+      differ=0
+      [ $rc -eq 0 ] && cmp -s "$o" "$ref/$name.$lang.$fmt" || differ=1
+      # the native format writes one file a page: name.lang-2.native, ...
+      for p in "$out/$name.$lang"-*."$fmt" "$ref/$name.$lang"-*."$fmt"; do
+        [ -e "$p" ] || continue
+        p=$(basename "$p")
+        cmp -s "$out/$p" "$ref/$p" || differ=1
+      done
+      if [ $differ -ne 0 ]; then status="$status DIFF"; fail=1; else status="$status ok"; fi
     fi
     echo "$name $lang $fmt $status"
   done

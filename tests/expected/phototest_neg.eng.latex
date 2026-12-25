@@ -1,0 +1,34 @@
+% Recognized by Cuneiform
+\documentclass[10pt]{article}
+\usepackage[paperwidth=595.3pt,paperheight=841.9pt,left=90.0pt,right=90.0pt,top=72.0pt,bottom=72.0pt]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[english]{babel}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{array}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5\baselineskip}
+\pagestyle{empty}
+\title{phototest\_neg.bmp}
+\begin{document}
+
+{\raggedright This is a lot of 12 point text to test the \\
+ocr code and see if it works on all types\par}
+
+{\centering \textgreater{}t riie tormat\par}
+
+{\centering I he quick brown dog jumped over the \\
+azy fox The quick brown dog jumped \\
+\textgreater{}ver the lazy fox The quick brown dog \\
+jumped over the lazy fox The quick\par}
+
+{\leftskip=6.8pt\relax rown og\textgreater{}umpe overt e azy ox.\par}
+
+\end{document}

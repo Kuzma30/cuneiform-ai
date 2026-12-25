@@ -1,0 +1,48 @@
+% Recognized by Cuneiform
+\documentclass[12pt]{article}
+\usepackage[paperwidth=595.3pt,paperheight=841.9pt,left=45.0pt,right=45.0pt,top=36.0pt,bottom=36.0pt]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[english]{babel}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{array}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5\baselineskip}
+\pagestyle{empty}
+\title{shear.bmp}
+\begin{document}
+
+{\raggedright The quick brown fox jumps over the lazy dog near the river bank. Every morning \\
+the old miller opened the gates and watched the water turn the heavy wheel. \\
+Bread from his flour was sold in three villag\par}
+
+\noindent\begin{tabular}{p{60.2pt}p{60.2pt}p{60.2pt}p{60.2pt}p{60.2pt}p{60.2pt}}
+\hline
+\multicolumn{1}{|p{60.2pt}|}{{\raggedright cell 11\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 12\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 13\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 14\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 15\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 16\par}} \\
+\hline
+\multicolumn{1}{|p{60.2pt}|}{{\raggedright cell 21\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 22\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 23\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 24\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 25\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 26\par}} \\
+\hline
+\multicolumn{1}{|p{60.2pt}|}{{\raggedright cell 31\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 32\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 33\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 34\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 35\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 36\par}} \\
+\hline
+\multicolumn{1}{|p{60.2pt}|}{{\raggedright cell 41\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 42\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 43\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 44\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 45\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 46\par}} \\
+\hline
+\multicolumn{1}{|p{60.2pt}|}{{\raggedright cell 51\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 52\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 53\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 54\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 55\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 56\par}} \\
+\hline
+\multicolumn{1}{|p{60.2pt}|}{{\raggedright cell 61\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 62\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 63\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 64\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 65\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 66\par}} \\
+\hline
+\multicolumn{1}{|p{60.2pt}|}{{\raggedright cell 71\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 72\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 73\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 74\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 75\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 76\par}} \\
+\hline
+\multicolumn{1}{|p{60.2pt}|}{{\raggedright cell 81\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 82\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 83\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 84\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 85\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 86\par}} \\
+\hline
+\multicolumn{1}{|p{60.2pt}|}{{\raggedright cell 91\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 92\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 93\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 94\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 95\par}} & \multicolumn{1}{p{60.2pt}|}{{\raggedright cell 96\par}} \\
+\hline
+\end{tabular}
+
+\end{document}

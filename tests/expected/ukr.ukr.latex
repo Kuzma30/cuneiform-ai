@@ -1,0 +1,31 @@
+% Recognized by Cuneiform
+\documentclass[12pt]{article}
+\usepackage[paperwidth=595.3pt,paperheight=841.9pt,left=45.0pt,right=45.0pt,top=36.0pt,bottom=36.0pt]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T2A,T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else
+  \usepackage{fontspec}
+  \IfFontExistsTF{CMU Serif}{\setmainfont{CMU Serif}}{}
+\fi
+\usepackage[english,ukrainian]{babel}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{array}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5\baselineskip}
+\pagestyle{empty}
+\title{ukr.bmp}
+\begin{document}
+
+{\raggedright \textbf{Старий млин}\par}
+
+{\raggedright Над річкою стояв старий млин, і щоранку мірошник відчиняв \\
+ворота. Вода крутила важке колесо, а борошно возили до трьох сіл. \\
+Люди казали, що такого хліба немає в цілій долині. Взимку річка \\
+замерзала, колесо зупинялося, і мірошник латав мішки та \\
+розповідав дітям казки.\par}
+
+\end{document}

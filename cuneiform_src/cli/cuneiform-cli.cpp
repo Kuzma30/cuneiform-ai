@@ -69,6 +69,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include"puma.h"
 #include "lang_def.h"
 #include"config.h"
+#include "rdoc.h"
+
+#include <fstream>
+#include <vector>
 
 using namespace std;
 
@@ -125,6 +129,9 @@ static const formatlist formats[] = {
     {PUMA_TORTF,        "rtf",       "RTF format"},
     {PUMA_TOSMARTTEXT,  "smarttext", "plain text with TeX paragraphs"},
     {PUMA_TOTEXT,       "text",      "plain text"},
+    {PUMA_TOPDF,        "pdf",       "searchable PDF: the page images with the text over them"},
+    {PUMA_TODOCX,       "docx",      "Word document (Office Open XML)"},
+    {PUMA_TOLATEX,      "latex",     "LaTeX document (pictures go to <name>_files/)"},
 // Table code is missing. {PUMA_TOTABLETXT,   "tabletxt",  ""},
     {-1, NULL}
 };
@@ -147,91 +154,113 @@ static string supported_formats() {
     return os.str();
 }
 
-/**
- * Read file and return it as a BMP DIB entity. On failure write an error
- * and return an empty pointer.
- */
-static std::unique_ptr<char[]> read_file(const char *fname);
-
 #ifdef USE_MAGICK
 #include <Magick++.h>
-using namespace Magick;
 
-static void preprocess_image(Image &im) {
-    // Cuneiform seems to have problems with non-bitmap images.
-    if(im.type() != BilevelType) {
-        if(im.totalColors() > 2)
-            im.monochrome();
-        im.type(BilevelType);
-    }
-}
-
-static std::unique_ptr<char[]> read_file(const char *fname) {
-    Blob blob;
-    size_t data_size;
-    std::unique_ptr<char[]> dib;
+// Formats rdoc does not read, through ImageMagick: one page.
+static bool read_with_magick(const char *fname, rdoc::Image &img) {
+    Magick::Blob blob;
     try {
-        Image image(fname);
-        preprocess_image(image);
-
-        // Write to BLOB in BMP format
+        Magick::Image image(fname);
+        // Cuneiform seems to have problems with non-bitmap images.
+        if(image.type() != Magick::BilevelType) {
+            if(image.totalColors() > 2)
+                image.monochrome();
+            image.type(Magick::BilevelType);
+        }
         image.write(&blob, "DIB");
-    } catch(Exception &error_) {
+    } catch(Magick::Exception &error_) {
         cerr << error_.what() << "\n";
-        return NULL;
+        return false;
     }
-    data_size = blob.length();
-    dib.reset(new char[data_size]);
-    memcpy(dib.get(), blob.data(), data_size);
-    return dib;
+    const uint8_t *p = (const uint8_t*)blob.data();
+    img.dib.assign(p, p + blob.length());
+    return true;
+}
+#endif
+
+/**
+ * Pages to recognize, from a list like "1,3-5,8-" (numbered from 1). Empty
+ * selects all.
+ */
+static bool parse_pages(const string &spec, size_t count, vector<size_t> &pages) {
+    pages.clear();
+    if(spec.empty()) {
+        for(size_t i = 0; i < count; i++)
+            pages.push_back(i);
+        return true;
+    }
+    stringstream ss(spec);
+    string item;
+    while(getline(ss, item, ',')) {
+        size_t dash = item.find('-');
+        long from, to;
+        char *end;
+        if(dash == string::npos) {
+            from = to = strtol(item.c_str(), &end, 10);
+            if(*end || item.empty())
+                return false;
+        } else {
+            string a = item.substr(0, dash), b = item.substr(dash + 1);
+            from = a.empty() ? 1 : strtol(a.c_str(), &end, 10);
+            if(!a.empty() && *end)
+                return false;
+            to = b.empty() ? (long)count : strtol(b.c_str(), &end, 10);
+            if(!b.empty() && *end)
+                return false;
+        }
+        if(from < 1 || to < from)
+            return false;
+        for(long p = from; p <= to && p <= (long)count; p++)
+            pages.push_back(p - 1);
+    }
+    return !pages.empty();
 }
 
-#else // No ImageMagick++
-
-static std::unique_ptr<char[]> read_file(const char *fname) {
-    char bmpheader[2];
-    std::unique_ptr<char[]> dib;
-    int32_t dibsize, offset;
-
-    std::unique_ptr<FILE, int (*)(FILE*)> file(fopen(fname, "rb"), fclose);
-    FILE *f = file.get();
-    if (!f) {
-        cerr << "Could not open file " << fname << ".\n";
-        return NULL;
-    }
-    fread(bmpheader, 1, 2, f);
-    if (bmpheader[0] != 'B' || bmpheader[1] != 'M') {
-        cerr << fname << " is not a BMP file.\n";
-        return NULL;
-    }
-    fread(&dibsize, sizeof(int32_t), 1, f);
-    fread(bmpheader, 1, 2, f);
-    fread(bmpheader, 1, 2, f);
-    fread(&offset, sizeof(int32_t), 1, f);
-
-    dibsize -= ftell(f);
-    dib.reset(new char[dibsize]);
-    fread(dib.get(), dibsize, 1, f);
-    file.reset();
-
-    if (*((int32_t*)dib.get()) != 40) {
-        cerr << "BMP is not of type \"Windows V3\", which is the only supported format.\n";
-        cerr << "Please convert your BMP to uncompressed V3 format and try again.\n";
-        return NULL;
-    }
-
-    if (*((int32_t*) (dib.get()+16)) != 0) {
-        cerr << fname << "is a compressed BMP. Only uncompressed BMP files are supported.\n";
-        cerr << "Please convert your BMP to uncompressed V3 format and try again.";
-        return NULL;
-    }
-    return dib;
+static bool is_document_format(int32_t f) {
+    return f == PUMA_TOPDF || f == PUMA_TODOCX || f == PUMA_TOLATEX;
 }
 
-#endif // USE_MAGICK
+static string read_text_file(const string &name) {
+    ifstream f(name, ios::binary);
+    return string(istreambuf_iterator<char>(f), istreambuf_iterator<char>());
+}
+
+/**
+ * Joins the outputs of the pages of a text-like format into one file:
+ * text pages are separated by form feeds, HTML pages become one document.
+ */
+static bool join_pages(const vector<string> &parts, const string &out, int32_t format) {
+    string all;
+    for(size_t i = 0; i < parts.size(); i++) {
+        string s = read_text_file(parts[i]);
+        remove(parts[i].c_str());
+        if(format == PUMA_TOHTML || format == PUMA_TOHOCR) {
+            size_t body = s.find("<body>");
+            size_t end = s.rfind("</body>");
+            if(i > 0 && body != string::npos)
+                s.erase(0, s.find('\n', body) == string::npos ? body + 6 : s.find('\n', body) + 1);
+            if(i + 1 < parts.size() && (end = s.rfind("</body>")) != string::npos)
+                s.erase(end);
+            if(i > 0) {
+                // one document: page and line ids must stay unique
+                string n = to_string(i + 1);
+                for(size_t p = 0; (p = s.find("id='page_1'", p)) != string::npos; p += 6)
+                    s.replace(p, 11, "id='page_" + n + "'");
+                for(size_t p = 0; (p = s.find("id='line_", p)) != string::npos; p += 9)
+                    s.insert(p + 9, n + "_");
+            }
+        } else if(i > 0) {
+            all += '\f';
+        }
+        all += s;
+    }
+    ofstream f(out, ios::binary | ios::trunc);
+    f << all;
+    return bool(f);
+}
 
 int main(int argc, char **argv) {
-    std::unique_ptr<char[]> dib;
     const char *infilename = NULL;
     int langcode = PUMA_LANG_ENGLISH;
     // By default recognize plain english text
@@ -240,6 +269,7 @@ int main(int argc, char **argv) {
     Bool32 onecolumn = FALSE;
     const char *defaultnamestem = "cuneiform-out.";
     string outfilename;
+    string pagespec;
     int32_t outputformat = PUMA_TOTEXT;
 
     cout << "Cuneiform for Linux " << CF_VERSION << "\n";
@@ -287,6 +317,12 @@ int main(int argc, char **argv) {
                 return 1;
             }
             outfilename = argv[i];
+        } else if(strcmp(argv[i], "-p") == 0 || strcmp(argv[i], "--pages") == 0) {
+            if(++i >= argc) {
+                cerr << "Missing page list.\n";
+                return 1;
+            }
+            pagespec = argv[i];
         } else if(strcmp(argv[i], "--dotmatrix") == 0) {
             dotmatrix = TRUE;
         } else if(strcmp(argv[i], "--fax") == 0) {
@@ -325,6 +361,18 @@ int main(int argc, char **argv) {
                 outfilename += "dbf";
                 break;
 
+            case PUMA_TOPDF:
+                outfilename += "pdf";
+                break;
+
+            case PUMA_TODOCX:
+                outfilename += "docx";
+                break;
+
+            case PUMA_TOLATEX:
+                outfilename += "tex";
+                break;
+
             default:
                 outfilename += "buginprogram";
                 break;
@@ -332,17 +380,37 @@ int main(int argc, char **argv) {
     }
 
     if(infilename == NULL) {
-        cout << "Usage: " << argv[0] << " [-l languagename -f format --dotmatrix --fax --singlecolumn -o result_file] imagefile\n";
+        cout << "Usage: " << argv[0] << " [-l languagename -f format --dotmatrix --fax --singlecolumn"
+             << " -p pages -o result_file] imagefile\n"
+             << "Image files: " << rdoc::InputFormats()
+#ifdef USE_MAGICK
+             << " and what ImageMagick reads"
+#endif
+             << "; TIFF and PDF files of several pages give one result.\n"
+             << "Pages (-p) are numbered from 1, as in 1,3-5,8-.\n";
         return 0;
     }
 
+    // the pages of the input
+    string err;
+    unique_ptr<rdoc::ImageFile> input = rdoc::ImageFile::Open(infilename, err);
+    size_t pageCount = 1;
+    if(input)
+        pageCount = input->PageCount();
 #ifdef USE_MAGICK
-    Magick::InitializeMagick("");
-#endif
-
-    dib = read_file(infilename);
-    if(!dib) // Error msg is already printed so just get out.
+    else
+        Magick::InitializeMagick("");
+#else
+    else {
+        cerr << err << "\n";
         return 1;
+    }
+#endif
+    vector<size_t> pages;
+    if(!parse_pages(pagespec, pageCount, pages)) {
+        cerr << "Bad page list " << pagespec << " (the file has " << pageCount << " pages).\n";
+        return 1;
+    }
 
     if(!PUMA_Init(0, 0)) {
         cerr << "PUMA_Init failed.\n";
@@ -355,62 +423,109 @@ int main(int argc, char **argv) {
     PUMA_SetImportData(PUMA_Bool32_Fax100, &fax);
     PUMA_SetImportData(PUMA_Bool32_OneColumn, &onecolumn);
 
-    if(!PUMA_XOpen(dib.get(), infilename)) {
-        cerr << "PUMA_Xopen failed.\n";
-        return 1;
+    rdoc::Document doc;
+    {
+        string stem = infilename;
+        size_t slash = stem.find_last_of("/\\");
+        if(slash != string::npos)
+            stem.erase(0, slash + 1);
+        doc.title = stem;
+    }
+    vector<string> parts;	// outputs of the pages, to be joined
+    bool joined = pages.size() > 1 && outputformat != PUMA_TORTF && !is_document_format(outputformat);
+    size_t done = 0;
+    int failed = 0;
+    for(size_t n = 0; n < pages.size(); n++) {
+        size_t index = pages[n];
+        rdoc::Image img;
+        if(input) {
+            if(!input->ReadPage(index, img, err)) {
+                cerr << infilename << ": page " << index + 1 << ": " << err << "\n";
+                failed++;
+                continue;
+            }
+        }
+#ifdef USE_MAGICK
+        else if(!read_with_magick(infilename, img)) {
+            return 1;
+        }
+#endif
+        if(pages.size() > 1)
+            cout << "Page " << index + 1 << " of " << pageCount << "\n";
+
+        if(!PUMA_XOpen(img.dib.data(), infilename)) {
+            cerr << "PUMA_Xopen failed.\n";
+            failed++;
+            continue;
+        }
+        if(!PUMA_XFinalRecognition()) {
+            cerr << "PUMA_XFinalrecognition failed.\n";
+            PUMA_XClose();
+            failed++;
+            continue;
+        }
+
+        bool ok;
+        if(is_document_format(outputformat)) {
+            doc.pages.emplace_back();
+            ok = PUMA_XGetDocPage(&doc.pages.back());
+            if(!ok)
+                doc.pages.pop_back();
+        } else if(outputformat == PUMA_TOEDNATIVE && pages.size() > 1) {
+            // one page a file: name-2.cf, name-3.cf, ...
+            string name = outfilename;
+            if(done > 0) {
+                size_t dot = name.rfind('.');
+                string suffix = "-" + to_string(index + 1);
+                name = dot == string::npos ? name + suffix : name.substr(0, dot) + suffix + name.substr(dot);
+            }
+            ok = PUMA_XSave(name.c_str(), outputformat, PUMA_CODE_UTF8);
+        } else if(joined) {
+            string part = outfilename + ".page" + to_string(index + 1);
+            ok = PUMA_XSave(part.c_str(), outputformat, PUMA_CODE_UTF8);
+            if(ok)
+                parts.push_back(part);
+        } else if(done > 0) {
+            // RTF: the pages go into one document
+            ok = PUMA_Save(NULL, outfilename.c_str(), outputformat, PUMA_CODE_UTF8, TRUE);
+        } else {
+            ok = PUMA_XSave(outfilename.c_str(), outputformat, PUMA_CODE_UTF8);
+        }
+        if(!ok) {
+            cerr << "PUMA_XSave failed.\n";
+            PUMA_XClose();
+            failed++;
+            continue;
+        }
+        done++;
+
+        if(!PUMA_XClose()) {
+            cerr << "PUMA_XClose failed.\n";
+            return 1;
+        }
     }
 
-    /* From recogpuma.cpp
-    LPUMA_SetSpeller(g_bSpeller);
-    LPUMA_SetOneColumn(g_bOneColumn);
-    LPUMA_SetFax100(g_bFax100);
-    LPUMA_SetDotMatrix(g_bDotMatrix);
-    LPUMA_SetPictures(g_nPicture);
-    LPUMA_SetTables(g_nTable);
-    LPUMA_SetFormatMode(g_nFormat);
-    LPUMA_SetUnrecogChar(g_btUnrecogChar);
-
-    LPUMA_SetBold(g_bBold);
-    LPUMA_SetItalic(g_bItalic);
-    LPUMA_SetSize(g_bSize);
-    LPUMA_SetFormat(g_bFormat);
-    LPUMA_SetSerifName(g_strSerifName);
-    LPUMA_SetSansSerifName(g_strSansSerifName);
-    LPUMA_SetCourierName(g_strCourierName);
-
-    rc = LPUMA_XFinalRecognition();
-    */
-
-    /* This seems to work (at least not crash). But since it is untested and
-     * I am not sure what is the proper function calling convention, it
-     * is disabled.
-     */
-    /*
-
-    if(!PUMA_XPageAnalysis()) {
-        printf("PUMA_XPageAnalysis failed.\n");
-        return 1;
+    int rc = done > 0 ? 0 : 1;
+    if(done > 0 && is_document_format(outputformat)) {
+        bool ok = outputformat == PUMA_TOPDF ? rdoc::WritePdf(doc, outfilename, err)
+            : outputformat == PUMA_TODOCX ? rdoc::WriteDocx(doc, outfilename, err)
+            : rdoc::WriteLatex(doc, outfilename, err);
+        if(!ok) {
+            cerr << err << "\n";
+            rc = 1;
+        }
     }
-    */
-    if(!PUMA_XFinalRecognition()) {
-        cerr << "PUMA_XFinalrecognition failed.\n";
-        return 1;
+    if(done > 0 && joined && !join_pages(parts, outfilename, outputformat)) {
+        cerr << "Could not write " << outfilename << ".\n";
+        rc = 1;
     }
-
-    if(!PUMA_XSave(outfilename.c_str(), outputformat, PUMA_CODE_UTF8)) {
-        cerr << "PUMA_XSave failed.\n";
-        return 1;
-    }
-
-    if(!PUMA_XClose()) {
-        cerr << "PUMA_XClose failed.\n";
-        return 1;
-    }
+    if(failed && done > 0)
+        cerr << failed << " of " << pages.size() << " pages could not be recognized.\n";
 
     if(!PUMA_Done()) {
         cerr << "PUMA_Done failed.\n";
         return 1;
     }
 
-    return 0;
+    return rc;
 }

@@ -1,0 +1,29 @@
+% Recognized by Cuneiform
+\documentclass[12pt]{article}
+\usepackage[paperwidth=595.3pt,paperheight=841.9pt,left=45.0pt,right=45.0pt,top=36.0pt,bottom=36.0pt]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[english,ngerman]{babel}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{array}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5\baselineskip}
+\pagestyle{empty}
+\title{ger.bmp}
+\begin{document}
+
+{\raggedright \textbf{Die alte Mühle}\par}
+
+{\raggedright Am Fluss stand eine alte Mühle, und jeden Morgen öffnete der Müller \\
+die Tore. Das Wasser drehte das schwere Rad, und das Mehl wurde in \\
+drei Dörfer gebracht. Die Leute sagten, es gebe im ganzen Tal kein \\
+besseres Brot. Im Winter fror der Fluss zu, und das Rad stand still.\par}
+
+\end{document}

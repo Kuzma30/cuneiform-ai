@@ -46,8 +46,10 @@ Caveats
 There are known limitations in this port. Among these are the following:
 
 - it only works on x86 and amd64 processors
-- there is no table recognition, because of
-  https://bugs.launchpad.net/cuneiform-linux/+bug/260327
+- tables are recognized when they are ruled, or when their columns are
+  set apart by white space; the cells must be plain text
+- PDF input must be scanned pages: a page without an image (text only) is
+  skipped, encrypted files are not read, nor JBIG2 or JPEG 2000 images
 
 Patches to fix any of these issues are gladly accepted.
 
@@ -100,9 +102,12 @@ For MinGW and Cygwin, cd into your build tree and run "mingw32-make" or "make".
 
 Further info on configuration and running
 
-If you have ImageMagick++ on your system, Cuneiform autodetects and builds
-against it. Then Cuneiform can process any image that ImageMagick knows how
-to open. Otherwise it can only read uncompressed BMP images.
+Cuneiform reads BMP and PNM (PBM, PGM, PPM) images and scanned PDF files
+itself, and PNG, JPEG and TIFF images when libpng, libjpeg and libtiff are
+found at build time (zlib is required). TIFF, PNM and PDF files of several
+pages are recognized page by page. If you have ImageMagick++ on your system,
+Cuneiform autodetects and builds against it, and then also reads any other
+image that ImageMagick knows how to open.
 
 If you want to run Cuneiform without installing it on your system, you
 have to point the CF_DATADIR environment variable to a directory
@@ -120,7 +125,7 @@ Running
 
 After install you simply run.
 
-cuneiform [-l language -o result_file -f [outputformat] extra_options ] <image_file>
+cuneiform [-l language -o result_file -f [outputformat] -p pages extra_options ] <image_file>
 
 Optional arguments are the following.
 
@@ -132,6 +137,10 @@ dot matrix printer.
 --singlecolumn disables page layout analysis and assumes that your
 image consists of only one column of text.
 
+-p (--pages) chooses the pages of a file of several pages, for example
+-p 1,3-5,8- (the 8th page and those after it). By default all pages are
+recognized.
+
 If you do not define an output file with the -o switch, Cuneiform
 writes the result to a file "cuneiform-out.[format]". The file extension
 depends on your output format.
@@ -141,7 +150,18 @@ command line switch -l followed by your language string. To get a list of
 supported languages type "cuneiform -l".
 
 By default Cuneiform outputs plain text. There are several other output formats.
-To get a list run the command "cuneiform -f".
+To get a list run the command "cuneiform -f". Among them:
+
+pdf    a searchable PDF: the scanned page with the recognized text over it,
+       invisible, to search, select and copy
+docx   a Word document with the page's paragraphs, fonts, tables and pictures
+latex  a LaTeX source (pictures go to <name>_files) for pdflatex,
+       xelatex or lualatex
+
+The pages of a file of several pages go into one result: text pages are
+separated by form feeds; html and hocr are one document; rtf, pdf, docx and
+latex get one page after another. The native format writes a file a page:
+result.cf, result-2.cf, ...
 
 
 Contact information

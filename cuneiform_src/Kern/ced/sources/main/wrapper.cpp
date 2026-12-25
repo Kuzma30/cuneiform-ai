@@ -441,6 +441,117 @@ CED_FUNC(char*) CED_GetPageImageName(CED_page hEdPage)
 return (hEdPage)->imageName.data();
 }
 
+// Page, section, paragraph and table properties, as rout's document
+// pages (docpage.cpp) read them.
+CED_FUNC(EDSIZE) CED_GetPageDpi(CED_page hEdPage)
+{
+	return hEdPage->dpi;
+}
+
+CED_FUNC(EDSIZE) CED_GetPageSize(CED_page hEdPage)
+{
+	return hEdPage->pageSizeInTwips;
+}
+
+CED_FUNC(EDRECT) CED_GetPageBorders(CED_page hEdPage)
+{
+	return hEdPage->pageBordersInTwips;
+}
+
+CED_FUNC(char) CED_GetPageRecogLang(CED_page hEdPage)
+{
+	return hEdPage->recogLang;
+}
+
+CED_FUNC(uint32_t) CED_GetNumOfFonts(CED_page hEdPage)
+{
+	return hEdPage->FontCount();
+}
+
+CED_FUNC(Bool32) CED_GetFont(CED_page hEdPage, int number, uchar* fontNumber, uchar* fontPitchAndFamily,
+	uchar* fontCharset, char** fontName)
+{
+	return hEdPage->GetFont(number, fontNumber, fontPitchAndFamily, fontCharset, fontName);
+}
+
+CED_FUNC(int32_t) CED_GetSnakeColumnWidth(CED_section hEdSection, int number)
+{
+	if (number < 0 || number >= (int)hEdSection->colInfo.size())
+		return -1;
+	return hEdSection->colInfo[number].width;
+}
+
+CED_FUNC(int32_t) CED_GetSnakeColumnSpacing(CED_section hEdSection, int number)
+{
+	if (number < 0 || number >= (int)hEdSection->colInfo.size())
+		return -1;
+	return hEdSection->colInfo[number].space;
+}
+
+CED_FUNC(EDRECT) CED_GetIndent(CED_para hEdParagraph)
+{
+	return hEdParagraph->indent;
+}
+
+CED_FUNC(EDSIZE) CED_GetInterval(CED_para hEdParagraph)
+{
+	return hEdParagraph->interval;
+}
+
+CED_FUNC(int32_t) CED_GetCharFontHeight(CED_char hEdChar)
+{
+	return hEdChar->fontHeight;
+}
+
+CED_FUNC(Bool32) CED_GetTableRowParams(CED_para hEdRow, int* left, int* rowHeight,
+	int* leftBrdrType, int* leftBrdrWidth, int* rightBrdrType, int* rightBrdrWidth,
+	int* topBrdrType, int* topBrdrWidth, int* bottomBrdrType, int* bottomBrdrWidth,
+	int* gaph, int* position, Bool32* header)
+{
+	if (!hEdRow || hEdRow->type != TAB_ROW_BEGIN || !hEdRow->descriptor)
+		return FALSE;
+	EDROWDESCR *td = hEdRow->Descr<EDROWDESCR>();
+	if (left) *left = td->left;
+	if (rowHeight) *rowHeight = td->rowHeight;
+	if (leftBrdrType) *leftBrdrType = td->leftBrdrType;
+	if (leftBrdrWidth) *leftBrdrWidth = td->leftBrdrWidth;
+	if (rightBrdrType) *rightBrdrType = td->rightBrdrType;
+	if (rightBrdrWidth) *rightBrdrWidth = td->rightBrdrWidth;
+	if (topBrdrType) *topBrdrType = td->topBrdrType;
+	if (topBrdrWidth) *topBrdrWidth = td->topBrdrWidth;
+	if (bottomBrdrType) *bottomBrdrType = td->bottomBrdrType;
+	if (bottomBrdrWidth) *bottomBrdrWidth = td->bottomBrdrWidth;
+	if (gaph) *gaph = td->gaph;
+	if (position) *position = td->position;
+	if (header) *header = td->header;
+	return TRUE;
+}
+
+CED_FUNC(Bool32) CED_GetCellParams(CED_para hEdCell, int* cellX, int* merging, int* vertTextAlign,
+	int* leftBrdrType, int* leftBrdrWidth, int* rightBrdrType, int* rightBrdrWidth,
+	int* topBrdrType, int* topBrdrWidth, int* bottomBrdrType, int* bottomBrdrWidth,
+	EDBOX* layout, int* shading, int* color)
+{
+	if (!hEdCell || hEdCell->type != TAB_CELL_BEGIN || !hEdCell->descriptor)
+		return FALSE;
+	EDCELLDESCR *cd = hEdCell->Descr<EDCELLDESCR>();
+	if (cellX) *cellX = cd->cellX;
+	if (merging) *merging = cd->merging;
+	if (vertTextAlign) *vertTextAlign = cd->vertTextAlign;
+	if (leftBrdrType) *leftBrdrType = cd->leftBrdrType;
+	if (leftBrdrWidth) *leftBrdrWidth = cd->leftBrdrWidth;
+	if (rightBrdrType) *rightBrdrType = cd->rightBrdrType;
+	if (rightBrdrWidth) *rightBrdrWidth = cd->rightBrdrWidth;
+	if (topBrdrType) *topBrdrType = cd->topBrdrType;
+	if (topBrdrWidth) *topBrdrWidth = cd->topBrdrWidth;
+	if (bottomBrdrType) *bottomBrdrType = cd->bottomBrdrType;
+	if (bottomBrdrWidth) *bottomBrdrWidth = cd->bottomBrdrWidth;
+	if (layout) *layout = cd->layout;
+	if (shading) *shading = cd->shading;
+	if (color) *color = cd->color;
+	return TRUE;
+}
+
 CED_FUNC(EDSIZE) CED_GetPageImageSize(CED_page hEdPage)
 {
 return (hEdPage)->sizeOfImage;

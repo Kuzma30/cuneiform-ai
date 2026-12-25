@@ -35,6 +35,7 @@ rstuff
 exc
 rreccom
 rpstr
+rdoc
 )
 
 library_hook(cuneiform)

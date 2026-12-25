@@ -1,0 +1,40 @@
+% Recognized by Cuneiform
+\documentclass[10pt]{article}
+\usepackage[paperwidth=595.3pt,paperheight=841.9pt,left=45.0pt,right=45.0pt,top=36.0pt,bottom=36.0pt]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[english]{babel}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{array}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5\baselineskip}
+\pagestyle{empty}
+\title{borderless.bmp}
+\begin{document}
+
+{\raggedright The quick brown fox jumps over the lazy dog near the river bank. Every \\
+morning the old miller opened the gates and watched the water turn the \\
+heavy wheel. Bread from his flour was sold in three villages, and people \\
+said it was the best in t\par}
+
+\noindent\begin{tabular}{p{79.5pt}p{85.8pt}p{87.5pt}p{49.6pt}}
+\multicolumn{1}{p{79.5pt}}{{\raggedright Village\par}} & \multicolumn{1}{p{85.8pt}}{{\raggedright Sacks\par}} & \multicolumn{1}{p{87.5pt}}{{\raggedright \textbf{Loaves}\par}} & \multicolumn{1}{p{49.6pt}}{{\raggedright \textbf{Price}\par}} \\
+\multicolumn{1}{p{79.5pt}}{{\raggedright Ashford\par}} & \multicolumn{1}{p{85.8pt}}{{\raggedright 120\par}} & \multicolumn{1}{p{87.5pt}}{{\raggedright 860\par}} & \multicolumn{1}{p{49.6pt}}{{\raggedright 12.50\par}} \\
+\multicolumn{1}{p{79.5pt}}{{\raggedright Brook\par}} & \multicolumn{1}{p{85.8pt}}{{\raggedright 75\par}} & \multicolumn{1}{p{87.5pt}}{{\raggedright 410\par}} & \multicolumn{1}{p{49.6pt}}{{\raggedright 11.75\par}} \\
+\multicolumn{1}{p{79.5pt}}{{\raggedright C alder\par}} & \multicolumn{1}{p{85.8pt}}{{\raggedright 210\par}} & \multicolumn{1}{p{87.5pt}}{{\raggedright 1290\par}} & \multicolumn{1}{p{49.6pt}}{{\raggedright 10.90\par}} \\
+\multicolumn{1}{p{79.5pt}}{{\raggedright Dunmore\par}} & \multicolumn{1}{p{85.8pt}}{{\raggedright 40\par}} & \multicolumn{1}{p{87.5pt}}{{\raggedright 220\par}} & \multicolumn{1}{p{49.6pt}}{{\raggedright 14.20\par}} \\
+\multicolumn{1}{p{79.5pt}}{{\raggedright Elm Cross\par}} & \multicolumn{1}{p{85.8pt}}{{\raggedright 95\par}} & \multicolumn{1}{p{87.5pt}}{{\raggedright 630\par}} & \multicolumn{1}{p{49.6pt}}{{\raggedright 12.10\par}} \\
+\end{tabular}
+
+{\raggedright he whole valley. In winter the river froze, the wheel stopped, and the \\
+miller mended sacks and told stories to the children who came to skate \\
+on the pond behind the mill.\par}
+
+\end{document}

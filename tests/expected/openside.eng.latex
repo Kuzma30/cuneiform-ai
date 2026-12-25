@@ -1,0 +1,38 @@
+% Recognized by Cuneiform
+\documentclass[10pt]{article}
+\usepackage[paperwidth=595.3pt,paperheight=841.9pt,left=45.0pt,right=45.0pt,top=36.0pt,bottom=36.0pt]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[english]{babel}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{array}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5\baselineskip}
+\pagestyle{empty}
+\title{openside.bmp}
+\begin{document}
+
+{\raggedright The quick brown fox jumps over the lazy dog near the river bank. Every \\
+morning the old miller opened the gates and watched the water turn the \\
+heavy wheel. Bread from his flour was\par}
+
+\noindent\begin{tabular}{p{96.3pt}p{84.3pt}p{84.3pt}p{96.3pt}}
+\hline
+\multicolumn{1}{p{96.3pt}|}{{\raggedright \textbf{Mill}\par}} & \multicolumn{1}{p{84.3pt}|}{{\raggedright \textbf{Stones}\par}} & \multicolumn{1}{p{84.3pt}|}{{\raggedright \textbf{Wheels}\par}} & \multicolumn{1}{p{96.3pt}}{{\raggedright \textbf{Workers}\par}} \\
+\hline
+\multicolumn{1}{p{96.3pt}|}{{\raggedright Upper\par}} & \multicolumn{1}{p{84.3pt}|}{{\raggedright 2\par}} & \multicolumn{1}{p{84.3pt}|}{{\raggedright 1\par}} & \multicolumn{1}{p{96.3pt}}{{\raggedright 6\par}} \\
+\hline
+\multicolumn{1}{p{96.3pt}|}{{\raggedright Lower\par}} & \multicolumn{1}{p{84.3pt}|}{{\raggedright 4\par}} & \multicolumn{1}{p{84.3pt}|}{{\raggedright 2\par}} & \multicolumn{1}{p{96.3pt}}{{\raggedright 11\par}} \\
+\hline
+\multicolumn{1}{p{96.3pt}|}{{\raggedright Valley\par}} & \multicolumn{1}{p{84.3pt}|}{{\raggedright 3\par}} & \multicolumn{1}{p{84.3pt}|}{{\raggedright 1\par}} & \multicolumn{1}{p{96.3pt}}{{\raggedright 8\par}} \\
+\hline
+\end{tabular}
+
+\end{document}

@@ -166,6 +166,11 @@ typedef enum
 */
 #define DEC_FUN(a,b,c) ROUT_FUNC(a) b c
 
+namespace rdoc { struct Page; }
+// The loaded page (ROUT_HANDLE_PageHandle) as a document page for the PDF,
+// DOCX and LaTeX writers of rdoc; the image is left to the caller.
+ROUT_FUNC(Bool32) ROUT_MakeDocPage(rdoc::Page *page);
+
 // Импорт алфавита, загруженного из REC6.DAT в SPELABC.C.
 // Гласные буквы отмечаются знаком "^", согласные любым отличным символом
 // Например для английского vowels = "^bcd^fgh^^klmn^pqrst^v^x^z"

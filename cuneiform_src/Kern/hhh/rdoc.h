@@ -1,0 +1,190 @@
+/*
+ * rdoc: images in, documents out.
+ *
+ * Reading: page images from BMP, PNM, PNG, JPEG, TIFF (multi-page) and
+ * scanned PDF files, as DIBs that PUMA_XOpen takes.
+ * Writing: a recognized document (one or more pages, filled by rout from
+ * CED pages) as searchable PDF (page image with invisible text), DOCX or
+ * LaTeX.
+ *
+ * All coordinates of glyphs and pictures are pixels of the page image, with
+ * the origin at its top left corner; sizes of layout are twips (1/1440 in).
+ */
+#ifndef RDOC_H
+#define RDOC_H
+
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
+
+#if defined(_WIN32)
+#  ifdef __RDOC__
+#    define RDOC_API __declspec(dllexport)
+#  else
+#    define RDOC_API __declspec(dllimport)
+#  endif
+#elif defined(HAVE_GCCVISIBILITY)
+#  define RDOC_API __attribute__((visibility("default")))
+#else
+#  define RDOC_API
+#endif
+
+namespace rdoc {
+
+// ---------------------------------------------------------------- images
+
+// A page image as a packed DIB: BITMAPINFOHEADER, palette, bottom-up rows
+// padded to 4 bytes. 1 bit (palette entry 0 black), 8 bit grey or 24 bit.
+struct RDOC_API Image
+{
+	std::vector<uint8_t> dib;
+	std::vector<uint8_t> jpeg;	// the JPEG the image came from, if it did unchanged
+	int Width() const;
+	int Height() const;
+	int Bits() const;
+	int DpiX() const;
+	int DpiY() const;
+	bool Empty() const { return dib.size() < 40; }
+	const uint8_t *Palette() const;		// nullptr for 24 bit
+	const uint8_t *Row(int y) const;	// y from the top
+	uint8_t *Row(int y);
+	int Stride() const;
+
+	// New image of w x h at the given depth, rows zeroed (black for 1 bit).
+	static Image Make(int w, int h, int bits, int dpiX, int dpiY);
+};
+
+// A file of page images.
+class RDOC_API ImageFile
+{
+public:
+	virtual ~ImageFile();
+	// nullptr and a message in err if the file is not one rdoc can read.
+	static std::unique_ptr<ImageFile> Open(const std::string &path, std::string &err);
+	virtual size_t PageCount() const = 0;
+	// Page index from 0.
+	virtual bool ReadPage(size_t index, Image &image, std::string &err) = 0;
+	// Short name of the format: "bmp", "tiff", "pdf", ...
+	virtual const char *Format() const = 0;
+};
+
+// Image file formats compiled in, as "bmp pnm png jpeg tiff pdf".
+RDOC_API std::string InputFormats();
+
+// --------------------------------------------------------------- document
+
+struct Box
+{
+	int left = -1, top = -1, right = -1, bottom = -1;
+	bool Valid() const { return left >= 0 && right > left && bottom > top; }
+};
+
+enum class Family { Serif, Sans, Mono };
+
+struct Style
+{
+	bool bold = false, italic = false, underline = false;
+	int halfPoints = 24;	// font size
+	Family family = Family::Serif;
+	bool operator==(const Style &o) const
+	{
+		return bold == o.bold && italic == o.italic && underline == o.underline &&
+			halfPoints == o.halfPoints && family == o.family;
+	}
+	bool operator!=(const Style &o) const { return !(*this == o); }
+};
+
+struct Glyph
+{
+	std::string text;	// UTF-8, usually one character
+	Box box;			// none for spaces the formatter put in
+	Style style;
+};
+
+struct RDOC_API Line
+{
+	std::vector<Glyph> glyphs;
+	bool hardBreak = false;	// the line ends here in the original too
+	Box BoundingBox() const;
+};
+
+enum class Align { Left, Right, Center, Justify };
+
+struct RDOC_API Paragraph
+{
+	Align align = Align::Left;
+	int leftIndent = 0, rightIndent = 0, firstIndent = 0;	// twips
+	int spaceBefore = 0, spaceAfter = 0;					// twips
+	std::vector<Line> lines;
+	bool Empty() const;
+};
+
+struct Picture
+{
+	Image image;
+	Box box;				// where it is on the page image, if known
+	int widthTw = 0, heightTw = 0;	// size to show it at
+};
+
+struct Table;
+
+struct Block
+{
+	enum Kind { kParagraph, kTable, kPicture } kind = kParagraph;
+	Paragraph paragraph;
+	std::shared_ptr<Table> table;
+	std::shared_ptr<Picture> picture;
+};
+
+struct Cell
+{
+	int row = 0, col = 0, rows = 1, cols = 1;
+	bool border[4] = {false, false, false, false};	// left, right, top, bottom
+	std::vector<Block> blocks;
+};
+
+struct RDOC_API Table
+{
+	std::vector<int> colWidths;		// twips
+	std::vector<int> rowHeights;	// twips
+	std::vector<Cell> cells;		// each logical cell once, row by row
+	bool Ruled() const;
+};
+
+struct Column
+{
+	int widthTw = 0, spacingTw = 0;
+	std::vector<Block> blocks;
+};
+
+struct Section
+{
+	std::vector<Column> columns;
+};
+
+struct Page
+{
+	int widthTw = 11906, heightTw = 16838;	// A4 if nothing better is known
+	int marginLeftTw = 1134, marginRightTw = 1134, marginTopTw = 1134, marginBottomTw = 1134;
+	std::string language;	// ISO 639-1 code: "en", "uk", ...
+	Image image;			// the page as scanned (for PDF), may be empty
+	int imageWidth = 0, imageHeight = 0;	// pixels the boxes refer to
+	int dpiX = 300, dpiY = 300;
+	std::vector<Section> sections;
+};
+
+struct Document
+{
+	std::string title;
+	std::vector<Page> pages;
+};
+
+// Paths of pictures written next to a LaTeX file are <stem>_files/pictN.png.
+RDOC_API bool WritePdf(const Document &doc, const std::string &path, std::string &err);
+RDOC_API bool WriteDocx(const Document &doc, const std::string &path, std::string &err);
+RDOC_API bool WriteLatex(const Document &doc, const std::string &path, std::string &err);
+
+} // namespace rdoc
+
+#endif

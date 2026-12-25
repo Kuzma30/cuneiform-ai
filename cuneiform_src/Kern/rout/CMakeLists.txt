@@ -3,6 +3,7 @@ include_directories(BEFORE src)
 add_library(rout ${LIBTYPE}
 src/browse.cpp
 src/codetables.cpp
+src/docpage.cpp
 src/html.cpp
 src/pictures.cpp
 src/rout.cpp
@@ -15,6 +16,6 @@ src/words.cpp
 )
 set_property(TARGET rout PROPERTY COMPILE_DEFINITIONS __ROUT__)
 
-target_link_libraries(rout ced cfio)
+target_link_libraries(rout ced cfio rdoc)
 
 library_hook(rout)
