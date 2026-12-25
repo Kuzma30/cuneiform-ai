@@ -155,6 +155,7 @@ struct RootsState
     uint32_t nRoots = 0;
     ROOT *pAfterRoots = NULL;          // end of the roots in use
     ROOT *pAfterOriginalRoots = NULL;  // end of the roots before cutting
+    int nCurrentFillingRoots = 0;      // progress of string forming
 };
 extern RootsState roots_st;
 

@@ -76,6 +76,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "minmax.h"
 
 #include <vector>
+#include "lt_shared.h"
 
 // Resize an owning vector and return its data, like realloc.
 template <class T> static inline T *vb_resize (std::vector<T> &v, size_t n)
@@ -109,7 +110,6 @@ static std::vector<COMP> pCompsPool_storage;
 static int   nCompsPoolLength  = 0;
 static COMP  *pFreeCompsList   = NULL;
 
-COMP *pCompsList = NULL;
 static int nNextCompNumber = 1;
 
 /****************************************************************************
@@ -308,7 +308,7 @@ static void RewriteAllStripsPointers
             pStrip -> pNext = (STRIP *) ((uchar *) pStrip -> pNext + offset);
     }
 
-    for (pComp = pCompsList; pComp != NULL; pComp = pComp -> pNext)
+    for (pComp = lt_data.pCompsList; pComp != NULL; pComp = pComp -> pNext)
     {
         if (pComp -> pStripsListBegin != NULL)
         {
@@ -424,7 +424,7 @@ static void RewriteAllCompsPointers
             pInt -> pComp = (COMP *) ((uchar *) pInt -> pComp + offset);
     }
 
-    pCompsList = (COMP *) ((uchar *) pCompsList + offset);
+    lt_data.pCompsList = (COMP *) ((uchar *) lt_data.pCompsList + offset);
 }
 
 COMP *CompNew (void)
@@ -474,12 +474,12 @@ COMP *CompNew (void)
     memset (pNew, 0, sizeof (COMP));
 
     pNew -> Number = nNextCompNumber++;
-    pNew -> pNext = pCompsList;
+    pNew -> pNext = lt_data.pCompsList;
 
-    if (pCompsList != NULL)
-        pCompsList -> pPrev = pNew;
+    if (lt_data.pCompsList != NULL)
+        lt_data.pCompsList -> pPrev = pNew;
 
-    pCompsList = pNew;
+    lt_data.pCompsList = pNew;
     return (pNew);
 }
 
@@ -487,8 +487,8 @@ void CompDelete (COMP *pComp)
 {
     STRIP *pTemp;
 
-    if (pComp == pCompsList)
-        pCompsList = pCompsList -> pNext;
+    if (pComp == lt_data.pCompsList)
+        lt_data.pCompsList = lt_data.pCompsList -> pNext;
 
     if (pComp -> pPrev != NULL) pComp -> pPrev -> pNext = pComp -> pNext;
     if (pComp -> pNext != NULL) pComp -> pNext -> pPrev = pComp -> pPrev;
@@ -646,7 +646,7 @@ void CompsFreeData (void)
         pFreeCompsList   = NULL;
     }
 
-    pCompsList = NULL;
+    lt_data.pCompsList = NULL;
     nNextCompNumber = 1;
 
     if (pStripsPool != NULL)

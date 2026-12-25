@@ -481,21 +481,21 @@ Bool32 PageRoatateBlocks (CPAGE_page hPage)
 
 		if(block.com.count==4)
 		{
-			if(nIncline>=0)
+			if(lt_par.nIncline>=0)
 			{
-				defect=((block.com.Vertex[1].x-block.com.Vertex[0].x)*nIncline)/INCLINE_FACTOR;
+				defect=((block.com.Vertex[1].x-block.com.Vertex[0].x)*lt_par.nIncline)/INCLINE_FACTOR;
 				block.com.Vertex[1].y+=defect;
 				block.com.Vertex[3].y-=defect;
-				defect=((block.com.Vertex[3].y-block.com.Vertex[0].y)*nIncline)/INCLINE_FACTOR;
+				defect=((block.com.Vertex[3].y-block.com.Vertex[0].y)*lt_par.nIncline)/INCLINE_FACTOR;
 				block.com.Vertex[0].x+=defect;
 				block.com.Vertex[2].x-=defect;
 			}
 			else
 			{
-				defect=((block.com.Vertex[1].x-block.com.Vertex[0].x)*nIncline)/INCLINE_FACTOR;
+				defect=((block.com.Vertex[1].x-block.com.Vertex[0].x)*lt_par.nIncline)/INCLINE_FACTOR;
 				block.com.Vertex[0].y-=defect;
 				block.com.Vertex[2].y+=defect;
-				defect=((block.com.Vertex[3].y-block.com.Vertex[0].y)*nIncline)/INCLINE_FACTOR;
+				defect=((block.com.Vertex[3].y-block.com.Vertex[0].y)*lt_par.nIncline)/INCLINE_FACTOR;
 				block.com.Vertex[1].x+=defect;
 				block.com.Vertex[3].x-=defect;
 			}

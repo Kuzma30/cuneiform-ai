@@ -343,7 +343,7 @@ Bool BlockBreakOnVertical (BLOCK *p, BLOCK **pq, BLOCK **pr,
 
         // Cut lower block
 
-        ! bOptionBusinessCardsLayout &&
+        ! lt_par.bOptionBusinessCardsLayout &&
         nBreakingWidth != 0 &&
         (nBreakingWidth < q -> nConditionalMinColumnWidth ||
          nBreakingWidth < r -> nConditionalMinColumnWidth)
@@ -614,7 +614,7 @@ Bool TryCutBlockOnVertical (BLOCK *p, int bcr_cut, Bool32 SecondStage)
      *  Analysis with font accounting
      */
 
-    if (!(bOptionBusinessCardsLayout))
+    if (!(lt_par.bOptionBusinessCardsLayout))
         return (FALSE);
     if (!bcr_cut)
        return (FALSE);    // 940228
@@ -775,18 +775,18 @@ Bool HorizontalBreakingCondition (BLOCK *p, int iBegin, int iEnd)
     if ((iEnd - iBegin + 1) * 4 <   p -> nAverageHeight * 3)
         return (FALSE);
 
-    for (i = 0; i < nSeps; i++)
+    for (i = 0; i < lt_data.nSeps; i++)
     {
-        if (pSeps [i].Type != SEP_HORZ)
+        if (lt_data.pSeps [i].Type != SEP_HORZ)
             continue;
 
-        x1 = pSeps [i].xBegin;
-        x2 = pSeps [i].xEnd;
+        x1 = lt_data.pSeps [i].xBegin;
+        x2 = lt_data.pSeps [i].xEnd;
 
         if (x1 > x2)
             EXCHANGE_INTS (x1, x2);
 
-        y  = (pSeps [i].yBegin + pSeps [i].yEnd) / 2;
+        y  = (lt_data.pSeps [i].yBegin + lt_data.pSeps [i].yEnd) / 2;
 
         if (y  < p -> Rect.yTop  + iBegin ||
             y  > p -> Rect.yTop  + iEnd   ||
@@ -940,7 +940,7 @@ Bool TryCutBlockByVerticalSeparator (BLOCK *p, int i, Bool NotWholeBlock)
 {
     BLOCK *q, *r;
 
-    int x = (pSeps [i].xBegin + pSeps [i].xEnd) / 2;
+    int x = (lt_data.pSeps [i].xBegin + lt_data.pSeps [i].xEnd) / 2;
     int yFluc = (p -> Rect.yBottom - p -> Rect.yTop)
                     / SEPARATOR_FLUCTUATION_DIVIDER;
     int xFluc = (p -> Rect.xRight - p -> Rect.xLeft)
@@ -951,12 +951,12 @@ Bool TryCutBlockByVerticalSeparator (BLOCK *p, int i, Bool NotWholeBlock)
 	{
 		if (x > p -> Rect.xLeft                             &&
 			x < p -> Rect.xRight                            &&
-			pSeps [i].yBegin - p -> Rect.yTop    <=   yFluc &&
-			pSeps [i].yEnd   - p -> Rect.yBottom >= - yFluc &&
+			lt_data.pSeps [i].yBegin - p -> Rect.yTop    <=   yFluc &&
+			lt_data.pSeps [i].yEnd   - p -> Rect.yBottom >= - yFluc &&
 			BlockBreakOnVertical (p, &q, &r, x, 0))
 		{
-			q -> pRightSep = &pSeps [i];
-			r -> pLeftSep  = &pSeps [i];
+			q -> pRightSep = &lt_data.pSeps [i];
+			r -> pLeftSep  = &lt_data.pSeps [i];
 			return (TRUE);
 		}
 	}
@@ -964,29 +964,29 @@ Bool TryCutBlockByVerticalSeparator (BLOCK *p, int i, Bool NotWholeBlock)
 	{
 		if(x < p -> Rect.xLeft                             ||
 		   x > p -> Rect.xRight                            ||
-		   pSeps[i].yBegin > p->Rect.yBottom			   ||
-		   pSeps[i].yEnd   < p->Rect.yTop				   ||
-		   pSeps [i].xBegin - p -> Rect.xLeft  <=   xFluc  ||
-		   p -> Rect.xRight - pSeps [i].xEnd   <=   xFluc)
+		   lt_data.pSeps[i].yBegin > p->Rect.yBottom			   ||
+		   lt_data.pSeps[i].yEnd   < p->Rect.yTop				   ||
+		   lt_data.pSeps [i].xBegin - p -> Rect.xLeft  <=   xFluc  ||
+		   p -> Rect.xRight - lt_data.pSeps [i].xEnd   <=   xFluc)
 		{
 			return FALSE;
 		}
-		if((pSeps[i].yBegin - p->Rect.yTop) > (p -> Rect.yBottom - pSeps [i].yEnd))
+		if((lt_data.pSeps[i].yBegin - p->Rect.yTop) > (p -> Rect.yBottom - lt_data.pSeps [i].yEnd))
 		{
-			if(!BlockBreakOnHorizontal (p, &q, &r, pSeps[i].yBegin - 10))
+			if(!BlockBreakOnHorizontal (p, &q, &r, lt_data.pSeps[i].yBegin - 10))
 			{
 				return FALSE;
 			}
 		}
 		else
 		{
-			if(!BlockBreakOnHorizontal (p, &q, &r, pSeps[i].yEnd + 10))
+			if(!BlockBreakOnHorizontal (p, &q, &r, lt_data.pSeps[i].yEnd + 10))
 			{
 				return FALSE;
 			}
 		}
-		q -> pDownSep = &pSeps [i];
-        r -> pUpSep   = &pSeps [i];
+		q -> pDownSep = &lt_data.pSeps [i];
+        r -> pUpSep   = &lt_data.pSeps [i];
         return (TRUE);
 	}
 
@@ -996,18 +996,18 @@ Bool TryCutBlockByVerticalSeparator (BLOCK *p, int i, Bool NotWholeBlock)
 Bool TryCutBlockByHorizontalSeparator (BLOCK *p, int i)
 {
     BLOCK *q, *r;
-    int y = (pSeps [i].yBegin + pSeps [i].yEnd) / 2;
+    int y = (lt_data.pSeps [i].yBegin + lt_data.pSeps [i].yEnd) / 2;
     int xFluc = (p -> Rect.xRight - p -> Rect.xLeft)
                         / SEPARATOR_FLUCTUATION_DIVIDER;
 
     if (y > p -> Rect.yTop                             &&
         y < p -> Rect.yBottom                          &&
-        pSeps [i].xBegin - p -> Rect.xLeft  <=   xFluc &&
-        pSeps [i].xEnd   - p -> Rect.xRight >= - xFluc &&
+        lt_data.pSeps [i].xBegin - p -> Rect.xLeft  <=   xFluc &&
+        lt_data.pSeps [i].xEnd   - p -> Rect.xRight >= - xFluc &&
         BlockBreakOnHorizontal (p, &q, &r, y))
     {
-        q -> pDownSep = &pSeps [i];
-        r -> pUpSep   = &pSeps [i];
+        q -> pDownSep = &lt_data.pSeps [i];
+        r -> pUpSep   = &lt_data.pSeps [i];
         return (TRUE);
     }
 
@@ -1078,15 +1078,15 @@ Bool BlockBreakByRectangle (BLOCK *p, BLOCK **pq, BLOCK **pr,
 
 Bool TryCutBlockByRectangleSeparator (BLOCK *p, int i)
 {
-    if (pSeps [i].xEnd   > p -> Rect.xLeft            &&
-        pSeps [i].yEnd   > p -> Rect.yTop             &&
-        pSeps [i].xBegin < p -> Rect.xRight           &&
-        pSeps [i].yBegin < p -> Rect.yBottom          &&
+    if (lt_data.pSeps [i].xEnd   > p -> Rect.xLeft            &&
+        lt_data.pSeps [i].yEnd   > p -> Rect.yTop             &&
+        lt_data.pSeps [i].xBegin < p -> Rect.xRight           &&
+        lt_data.pSeps [i].yBegin < p -> Rect.yBottom          &&
         BlockBreakByRectangle (p, NULL, NULL,
-                               pSeps [i].xBegin,
-                               pSeps [i].yBegin,
-                               pSeps [i].xEnd,
-                               pSeps [i].yEnd))
+                               lt_data.pSeps [i].xBegin,
+                               lt_data.pSeps [i].yBegin,
+                               lt_data.pSeps [i].xEnd,
+                               lt_data.pSeps [i].yEnd))
     {
         return (TRUE);
     }
@@ -1237,9 +1237,9 @@ void BlocksBreak (void)
         if (p -> uFlags & BF_NOT_BREAK_BLOCK)
 			continue;
 
-        for (i = 0; i < nSeps; i++)
+        for (i = 0; i < lt_data.nSeps; i++)
         {
-            switch (pSeps [i].Type)
+            switch (lt_data.pSeps [i].Type)
             {
                 default:
                     break;
@@ -1273,16 +1273,16 @@ void BlocksBreak (void)
 
         if (TrySmartBreaking (p))               goto AGAIN;
 
-        if ( bOptionBusinessCardsLayout &&
+        if ( lt_par.bOptionBusinessCardsLayout &&
              TryCutBlockOnVertical (p,1, FALSE))       goto AGAIN;
 
 		// Rom
 		//Handle hNotWholeLine = NULL;
 		//Handle hHystogramNull = NULL;
 
-					for (i = 0; i < nSeps; i++)
+					for (i = 0; i < lt_data.nSeps; i++)
 					{
-						switch (pSeps [i].Type)
+						switch (lt_data.pSeps [i].Type)
 						{
 		                default:
 		                    break;

@@ -78,7 +78,6 @@
 # include "cttypes.h" // Piter
 #include "roots.h"
 
-int16_t nIncline;
 
 
 

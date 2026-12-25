@@ -70,6 +70,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "minmax.h"
 #include "lterrors.h"
 #include "roots.h"
+#include "layout.h"
 
 #define max_po_li 1000
 
@@ -80,7 +81,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 static int16_t nStrings;
-extern int16_t nIncline;
 static CCOM_handle HCCOM;
 static CPAGE_page HCPAGE;
 
@@ -130,9 +130,9 @@ RSELSTR_FUNC(Bool32) RSELSTR_ExtractTextStrings(CCOM_handle hCCOM,CPAGE_page hCP
  PAGEINFO info={0};
 
  if(GetPageInfo(hCPAGE,&info))
-	 nIncline=info.Incline2048;
+	 lt_par.nIncline=info.Incline2048;
  else
-	 nIncline=0;
+	 lt_par.nIncline=0;
 
   HCCOM=hCCOM;
   HCPAGE=hCPAGE;
@@ -278,7 +278,7 @@ void LayoutFromCPAGE(CPAGE_page hCPAGE,CCOM_handle hCCOM)
 		 Rc.top=block.com.Vertex[0].y;
 		 Rc.left=block.com.Vertex[0].x;
 		 Rc.right=block.com.Vertex[2].x;
-		 if(nIncline>=0)
+		 if(lt_par.nIncline>=0)
 		 {
 		  REAL_XY(Rc.left,Rc.top);
 		  REAL_XY(Rc.right,Rc.bottom);
@@ -382,7 +382,7 @@ void file_string(STRING * s)
 			CSTR_attr       lattr = { 0 };
 
 
-			lattr.incline	= nIncline;	// Incline*2048 = tg
+			lattr.incline	= lt_par.nIncline;	// Incline*2048 = tg
 			lattr.fragment	= s->nBlock - FIRST_REGULAR_BLOCK_NUMBER;
 			lattr.col = s->xLeft;
 			lattr.row = s->yTop;
@@ -419,8 +419,8 @@ if( s->nDust > s->nLetters*1 )
         if( com->w*com->h <15 )
             {
             CCOM_comp   com1=*com;
-            com1.upper=com1.upper-(int16_t)(nIncline*com1.left /2048);
-            com1.left =com1.left +(int16_t)(nIncline*com1.upper/2048);
+            com1.upper=com1.upper-(int16_t)(lt_par.nIncline*com1.left /2048);
+            com1.left =com1.left +(int16_t)(lt_par.nIncline*com1.upper/2048);
             if( com->left+com->w <= le )
                 {
                 nle++;
@@ -450,8 +450,8 @@ if( s->nDust > s->nLetters*1 )
                 if( filtr &&  com->w*com->h <15 )
                     {
                     CCOM_comp   com1=*com;
-                    com1.upper=com1.upper-(int16_t)(nIncline*com1.left /2048);
-                    com1.left =com1.left +(int16_t)(nIncline*com1.upper/2048);
+                    com1.upper=com1.upper-(int16_t)(lt_par.nIncline*com1.left /2048);
+                    com1.left =com1.left +(int16_t)(lt_par.nIncline*com1.upper/2048);
                     if( com1.upper>=left.top && com1.upper+com1.h<=left.bottom &&
                         com1.left>=left.left && com1.left+com1.w<=left.right )
                         continue;
@@ -614,7 +614,7 @@ void PointedProc()
  CSTR_attr lattr;
  PAGEINFO info={0};
  GetPageInfo(HCPAGE,&info);
- nIncline=info.Incline2048;
+ lt_par.nIncline=info.Incline2048;
 // Bool fl_use_cline=!LDPUMA_Skip(hUseCLine);
 
  int Right;

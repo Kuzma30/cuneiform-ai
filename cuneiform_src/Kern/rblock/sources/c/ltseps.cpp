@@ -81,6 +81,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "minmax.h"
 
 #include <vector>
+#include "lt_shared.h"
 
 // Resize an owning vector and return its data, like realloc.
 template <class T> static inline T *vb_resize (std::vector<T> &v, size_t n)
@@ -90,19 +91,17 @@ template <class T> static inline T *vb_resize (std::vector<T> &v, size_t n)
 }
 
 
-SEPARATOR *pSeps = NULL;
 static std::vector<SEPARATOR> pSeps_storage;
-int nSeps       = 0;
 
 Bool32 DeleteSeps (int n)
 {
 	int32_t i;
 
-	for (i = n; i < nSeps-1; i++)
+	for (i = n; i < lt_data.nSeps-1; i++)
 	{
-		pSeps[i] = pSeps[i+1];
+		lt_data.pSeps[i] = lt_data.pSeps[i+1];
 	}
-	nSeps--;
+	lt_data.nSeps--;
 
 	return TRUE;
 }
@@ -134,7 +133,6 @@ void SeparatorsGet (void)
 	std::vector<POLY_> pPics_storage;
 //	extern Handle hUseCLine;
 	CLINE_line hline;
-	extern CLINE_container HCLINE;
 
 
 	pPage = CPAGE_GetHandlePage(CPAGE_GetCurrentPage( ));
@@ -146,7 +144,7 @@ void SeparatorsGet (void)
 
 //	 if(!LDPUMA_Skip(hUseCLine))
 //	 {
-	  hline = CLINE_GetFirstLine(HCLINE);
+	  hline = CLINE_GetFirstLine(lt_data.HCLINE);
 	  if(!hline)
 		 return;
       while(hline)
@@ -156,18 +154,18 @@ void SeparatorsGet (void)
           hline=CLINE_GetNextLine(hline);
        else
 	   {
-        nSeps++;
-		pSeps = vb_resize (pSeps_storage, nSeps);
+        lt_data.nSeps++;
+		lt_data.pSeps = vb_resize (pSeps_storage, lt_data.nSeps);
 
-		pSeps [nSeps-1].xBegin = cpdata->Line.Beg_X;
-        pSeps [nSeps-1].yBegin = cpdata->Line.Beg_Y;
-        pSeps [nSeps-1].xEnd   = cpdata->Line.End_X;
-        pSeps [nSeps-1].yEnd   = cpdata->Line.End_Y;
-        pSeps [nSeps-1].nWidth = cpdata->Line.Wid10/10;
+		lt_data.pSeps [lt_data.nSeps-1].xBegin = cpdata->Line.Beg_X;
+        lt_data.pSeps [lt_data.nSeps-1].yBegin = cpdata->Line.Beg_Y;
+        lt_data.pSeps [lt_data.nSeps-1].xEnd   = cpdata->Line.End_X;
+        lt_data.pSeps [lt_data.nSeps-1].yEnd   = cpdata->Line.End_Y;
+        lt_data.pSeps [lt_data.nSeps-1].nWidth = cpdata->Line.Wid10/10;
 		if(cpdata->Dir==LD_Horiz)
-     		pSeps [nSeps-1].Type   = SEP_HORZ;
+     		lt_data.pSeps [lt_data.nSeps-1].Type   = SEP_HORZ;
 		else
-            pSeps [nSeps-1].Type   = SEP_VERT;
+            lt_data.pSeps [lt_data.nSeps-1].Type   = SEP_VERT;
 		hline=CLINE_GetNextLine(hline);
 	   }
 	  }
@@ -220,11 +218,11 @@ void SeparatorsGet (void)
 	key = 111;
 
 	/* Deleting short separators */
-	for(i = 0; i < nSeps; i++)
+	for(i = 0; i < lt_data.nSeps; i++)
 	{
-		if(pSeps [i].Type == SEP_VERT)
+		if(lt_data.pSeps [i].Type == SEP_VERT)
 		{
-			if(pSeps[i].yEnd - pSeps[i].yBegin < ResolutionCoeff)
+			if(lt_data.pSeps[i].yEnd - lt_data.pSeps[i].yBegin < ResolutionCoeff)
 			{
 				DeleteSeps(i);
 				i--;
@@ -232,7 +230,7 @@ void SeparatorsGet (void)
 		}
 		else
 		{
-			if(pSeps[i].xEnd - pSeps[i].xBegin < ResolutionCoeff)
+			if(lt_data.pSeps[i].xEnd - lt_data.pSeps[i].xBegin < ResolutionCoeff)
 			{
 				DeleteSeps(i);
 				i--;
@@ -263,12 +261,12 @@ void SeparatorsGet (void)
 
 	for (i = 0; i < nPics; i++)
 	{
-		for (j = 0; j < nSeps; j++)
+		for (j = 0; j < lt_data.nSeps; j++)
 		{
-			if( (pSeps[j].xBegin > pPics[i].com.Vertex[0].x-10)	&&
-				(pSeps[j].yBegin > pPics[i].com.Vertex[0].y-10)	&&
-				(pSeps[j].xEnd   < pPics[i].com.Vertex[1].x+10)	&&
-				(pSeps[j].yEnd   < pPics[i].com.Vertex[2].y+10))
+			if( (lt_data.pSeps[j].xBegin > pPics[i].com.Vertex[0].x-10)	&&
+				(lt_data.pSeps[j].yBegin > pPics[i].com.Vertex[0].y-10)	&&
+				(lt_data.pSeps[j].xEnd   < pPics[i].com.Vertex[1].x+10)	&&
+				(lt_data.pSeps[j].yEnd   < pPics[i].com.Vertex[2].y+10))
 			{
 				DeleteSeps(j);
 				j--;
@@ -285,16 +283,16 @@ void SeparatorsGet (void)
 
 
 	/* Удаление близколежащих сепараторов */
-	for (i = 0; i < nSeps; i++)
+	for (i = 0; i < lt_data.nSeps; i++)
 	{
-		for (j = 0; j < nSeps; j++)
+		for (j = 0; j < lt_data.nSeps; j++)
 		{
-			if(pSeps [i].Type == SEP_VERT && pSeps [j].Type == SEP_VERT)
+			if(lt_data.pSeps [i].Type == SEP_VERT && lt_data.pSeps [j].Type == SEP_VERT)
 			{
-				if((uint32_t)(abs(pSeps[i].xBegin - pSeps[j].xEnd  ) < ResolutionCoeff/2) &&
-				   (uint32_t)(abs(pSeps[i].xEnd   - pSeps[j].xBegin) < ResolutionCoeff/2) &&
-				   (pSeps[i].yBegin < pSeps[j].yBegin)	           &&
-				   (pSeps[i].yEnd   > pSeps[j].yEnd))
+				if((uint32_t)(abs(lt_data.pSeps[i].xBegin - lt_data.pSeps[j].xEnd  ) < ResolutionCoeff/2) &&
+				   (uint32_t)(abs(lt_data.pSeps[i].xEnd   - lt_data.pSeps[j].xBegin) < ResolutionCoeff/2) &&
+				   (lt_data.pSeps[i].yBegin < lt_data.pSeps[j].yBegin)	           &&
+				   (lt_data.pSeps[i].yEnd   > lt_data.pSeps[j].yEnd))
 				{
 					DeleteSeps(j);
 					j--;
@@ -305,33 +303,33 @@ void SeparatorsGet (void)
 
 
 	/* Объединение сепараторов */
-	for (i = 0; i < nSeps; i++)
+	for (i = 0; i < lt_data.nSeps; i++)
 	{
-		for (j = 0; j < nSeps; j++)
+		for (j = 0; j < lt_data.nSeps; j++)
 		{
-			if(pSeps [i].Type == SEP_VERT && pSeps [j].Type == SEP_VERT)
+			if(lt_data.pSeps [i].Type == SEP_VERT && lt_data.pSeps [j].Type == SEP_VERT)
 			{
-				if((abs(pSeps[i].xBegin - pSeps[j].xEnd) < ABS1) &&
-				   (pSeps[i].yBegin > pSeps[j].yEnd)			 &&
-				   (uint32_t)(pSeps[i].yBegin - pSeps[j].yEnd) < ResolutionCoeff/2)
+				if((abs(lt_data.pSeps[i].xBegin - lt_data.pSeps[j].xEnd) < ABS1) &&
+				   (lt_data.pSeps[i].yBegin > lt_data.pSeps[j].yEnd)			 &&
+				   (uint32_t)(lt_data.pSeps[i].yBegin - lt_data.pSeps[j].yEnd) < ResolutionCoeff/2)
 				{
-					pSeps[i].xBegin = MIN(pSeps[i].xBegin, pSeps[j].xBegin);
-					pSeps[i].xEnd = MAX(pSeps[i].xEnd, pSeps[j].xEnd);
-					pSeps[i].yBegin = pSeps[j].yBegin;
+					lt_data.pSeps[i].xBegin = MIN(lt_data.pSeps[i].xBegin, lt_data.pSeps[j].xBegin);
+					lt_data.pSeps[i].xEnd = MAX(lt_data.pSeps[i].xEnd, lt_data.pSeps[j].xEnd);
+					lt_data.pSeps[i].yBegin = lt_data.pSeps[j].yBegin;
 					DeleteSeps(j);
 					j--;
 				}
 			}
 
-			if(pSeps [i].Type == SEP_HORZ && pSeps [j].Type == SEP_HORZ)
+			if(lt_data.pSeps [i].Type == SEP_HORZ && lt_data.pSeps [j].Type == SEP_HORZ)
 			{
-				if((abs(pSeps[i].yBegin - pSeps[j].yEnd) < ABS1) &&
-				   (pSeps[i].xBegin > pSeps[j].xEnd)			 &&
-				   (pSeps[i].xBegin - pSeps[j].xEnd) < ABS2)
+				if((abs(lt_data.pSeps[i].yBegin - lt_data.pSeps[j].yEnd) < ABS1) &&
+				   (lt_data.pSeps[i].xBegin > lt_data.pSeps[j].xEnd)			 &&
+				   (lt_data.pSeps[i].xBegin - lt_data.pSeps[j].xEnd) < ABS2)
 				{
-					pSeps[i].yBegin = MIN(pSeps[i].yBegin, pSeps[j].yBegin);
-					pSeps[i].yEnd = MAX(pSeps[i].yEnd, pSeps[j].yEnd);
-					pSeps[i].xBegin = pSeps[j].xBegin;
+					lt_data.pSeps[i].yBegin = MIN(lt_data.pSeps[i].yBegin, lt_data.pSeps[j].yBegin);
+					lt_data.pSeps[i].yEnd = MAX(lt_data.pSeps[i].yEnd, lt_data.pSeps[j].yEnd);
+					lt_data.pSeps[i].xBegin = lt_data.pSeps[j].xBegin;
 					DeleteSeps(j);
 					j--;
 				}
@@ -366,12 +364,12 @@ void BlocksAddVirtualSeparatorsBlocks (void)
     int i;
     int BlockType;
 
-    for (i = 0; i < nSeps; i++)
+    for (i = 0; i < lt_data.nSeps; i++)
     {
-        if (pSeps [i].uFlags & SEPF_IS_PART)
+        if (lt_data.pSeps [i].uFlags & SEPF_IS_PART)
             continue;
 
-        switch (pSeps [i].Type)
+        switch (lt_data.pSeps [i].Type)
         {
             case SEP_HORZ:  BlockType = BLOCK_HORZ_SEPARATOR;  break;
             case SEP_VERT:  BlockType = BLOCK_VERT_SEPARATOR;  break;
@@ -382,18 +380,18 @@ void BlocksAddVirtualSeparatorsBlocks (void)
         p                 = BlocksAddDescriptor ();
         p -> nNumber      = ++blocks_st.nNextBlockNumber;
         p -> Type         = BlockType;
-        p -> Rect.xLeft   = pSeps [i].xBegin;
-        p -> Rect.yTop    = pSeps [i].yBegin;
-        p -> Rect.xRight  = pSeps [i].xEnd;
-        p -> Rect.yBottom = pSeps [i].yEnd;
+        p -> Rect.xLeft   = lt_data.pSeps [i].xBegin;
+        p -> Rect.yTop    = lt_data.pSeps [i].yBegin;
+        p -> Rect.xRight  = lt_data.pSeps [i].xEnd;
+        p -> Rect.yBottom = lt_data.pSeps [i].yEnd;
     }
 }
 
 void SeparatorsFreeData (void)
 {
-    if (pSeps != NULL)
+    if (lt_data.pSeps != NULL)
         std::vector<SEPARATOR> ().swap (pSeps_storage);
 
-    pSeps = NULL;
-    nSeps = 0;
+    lt_data.pSeps = NULL;
+    lt_data.nSeps = 0;
 }

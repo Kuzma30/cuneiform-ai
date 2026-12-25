@@ -152,6 +152,5 @@ void StringsForming (void);
 void StringsExtract (void);
 void SE_FreeAllData (void);
 
-extern int nCurrentFillingRoots;
 
 # endif

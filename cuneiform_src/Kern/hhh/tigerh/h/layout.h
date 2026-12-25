@@ -178,7 +178,6 @@ void RootsFreeData (void);
 # define INCLINE_FACTOR  2048
 
 
-extern int16_t nIncline;
 
 Bool InclinesAccount (void);
 void InclinesFreeData (void);
@@ -189,15 +188,15 @@ void RotatePageToIdeal (void);
 // пересчет координат с учетом наклона
 # define IDEAL_XY(x, y)   \
          {\
-             y = (int16_t) (y - (int32_t) x * nIncline / INCLINE_FACTOR);\
-             x = (int16_t) (x + (int32_t) y * nIncline / INCLINE_FACTOR);\
+             y = (int16_t) (y - (int32_t) x * lt_par.nIncline / INCLINE_FACTOR);\
+             x = (int16_t) (x + (int32_t) y * lt_par.nIncline / INCLINE_FACTOR);\
          }
 
 // возврат к настоящим координатам
 # define REAL_XY(x, y)   \
          {\
-             x = (int16_t) (x - (int32_t) y * nIncline / INCLINE_FACTOR);\
-             y = (int16_t) (y + (int32_t) x * nIncline / INCLINE_FACTOR);\
+             x = (int16_t) (x - (int32_t) y * lt_par.nIncline / INCLINE_FACTOR);\
+             y = (int16_t) (y + (int32_t) x * lt_par.nIncline / INCLINE_FACTOR);\
 		}
 
 /****************************************************************************
@@ -274,7 +273,6 @@ struct _Component // equal to COMP
 # define COMPS_POOL_ALLOCATION_QUANTUM   50
 
 
-extern COMP *pCompsList;
 
 COMP *CompNew (void);
 void CompDelete (COMP *pComp);
@@ -342,7 +340,6 @@ void CompsFreeData (void);
 # define PAGE_MATRIX_REAL_WIDTH  (PAGE_MATRIX_WIDTH  << PAGE_COMP_SHIFT)
 # define PAGE_MATRIX_REAL_HEIGHT (PAGE_MATRIX_HEIGHT << PAGE_COMP_SHIFT)
 
-extern uchar *PageMatrix;   /* [PAGE_MATRIX_SIZE] */
 
 void PageMatrixInit (int nWidth, int nHeight);
 void SpecCompPut (MN *mn);
@@ -384,8 +381,6 @@ struct _Separator
         int      nWidth;
     };
 
-extern SEPARATOR *pSeps;
-extern int nSeps;
 
 void SeparatorsGet (void);
 void SeparatorsFreeData (void);
@@ -680,7 +675,14 @@ void LayoutPart1 (void);
 void LayoutPart2 (void);
 
 
-extern Bool bOptionBusinessCardsLayout;
+// Page parameters of the layout; each library that runs it (rblock,
+// rselstr) defines its own in ltmain.cpp.
+struct LayoutParams
+{
+    int16_t nIncline = 0;                       // page incline (2048 scale)
+    Bool bOptionBusinessCardsLayout = FALSE;
+};
+extern LayoutParams lt_par;
 
 
 

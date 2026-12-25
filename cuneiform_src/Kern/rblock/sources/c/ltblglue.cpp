@@ -191,7 +191,7 @@ static Bool IsIncorrectBreaking (BLOCK *p, BLOCK *q)
         return (FALSE);
     }
 
-    if (bOptionBusinessCardsLayout &&
+    if (lt_par.bOptionBusinessCardsLayout &&
         (p -> nAverageHeight >= q -> nAverageHeight * 2 ||
          q -> nAverageHeight >= p -> nAverageHeight * 3))
     {

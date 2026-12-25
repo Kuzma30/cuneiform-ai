@@ -75,6 +75,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 # include "extract.h"
 #include "layout.h"
+#include "roots.h"
 
 
 
@@ -98,7 +99,7 @@ void StringsExtract (void)
     BlocksAccessTableBuild ();
     BlocksHystogramsBuild ();
 
-    nCurrentFillingRoots = 0;
+    roots_st.nCurrentFillingRoots = 0;
 
 
     for (blk_st.nCurrentBlock = blk_st.nMinBlock; blk_st.nCurrentBlock <= blk_st.nMaxBlock; blk_st.nCurrentBlock++)

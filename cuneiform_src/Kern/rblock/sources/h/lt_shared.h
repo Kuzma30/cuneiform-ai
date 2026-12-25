@@ -79,6 +79,18 @@ struct RootSpace
 };
 extern RootSpace root_sp;
 
+// The components, the page matrix and the separators of the page;
+// defined in ltmain.cpp.
+struct LayoutData
+{
+    COMP *pCompsList = NULL;
+    uchar *PageMatrix = NULL;       // [PAGE_MATRIX_SIZE]
+    SEPARATOR *pSeps = NULL;
+    int nSeps = 0;
+    CLINE_container HCLINE = 0;     // the lines of the page
+};
+extern LayoutData lt_data;
+
 // The histogram of the block being broken (lthyst.cpp); the arrays are
 // views into lthyst.cpp's storage.
 struct HystState

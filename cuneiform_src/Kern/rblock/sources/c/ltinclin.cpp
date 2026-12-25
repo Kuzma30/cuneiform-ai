@@ -78,9 +78,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "cpage.h" // Rom
 # include "cttypes.h" // Piter
 #include "roots.h"
+#include "lt_shared.h"
 
 
-extern int16_t nIncline; /* defined in _rblock.cpp extern "C" block */
 
 
 
@@ -523,9 +523,9 @@ void RotatePageToIdeal (void)
         IDEAL_XY (roots_st.pRoots [i].xColumn, roots_st.pRoots [i].yRow);
     }
 
-    for (i = 0; i < nSeps; i++)
+    for (i = 0; i < lt_data.nSeps; i++)
     {
-        switch (pSeps [i].Type)
+        switch (lt_data.pSeps [i].Type)
         {
             case SEP_VERT:
             case SEP_HORZ:
@@ -536,14 +536,14 @@ void RotatePageToIdeal (void)
                 continue;
         }
 
-        IDEAL_XY (pSeps [i].xBegin, pSeps [i].yBegin);
-        IDEAL_XY (pSeps [i].xEnd,   pSeps [i].yEnd);
+        IDEAL_XY (lt_data.pSeps [i].xBegin, lt_data.pSeps [i].yBegin);
+        IDEAL_XY (lt_data.pSeps [i].xEnd,   lt_data.pSeps [i].yEnd);
 
-        if (pSeps [i].xBegin > pSeps [i].xEnd)
-            EXCHANGE_INTS (pSeps [i].xBegin, pSeps [i].xEnd);
+        if (lt_data.pSeps [i].xBegin > lt_data.pSeps [i].xEnd)
+            EXCHANGE_INTS (lt_data.pSeps [i].xBegin, lt_data.pSeps [i].xEnd);
 
-        if (pSeps [i].yBegin > pSeps [i].yEnd)
-            EXCHANGE_INTS (pSeps [i].yBegin, pSeps [i].yEnd);
+        if (lt_data.pSeps [i].yBegin > lt_data.pSeps [i].yEnd)
+            EXCHANGE_INTS (lt_data.pSeps [i].yBegin, lt_data.pSeps [i].yEnd);
     }
 }
 

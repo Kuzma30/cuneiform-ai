@@ -74,7 +74,6 @@ unsigned char language = 3;
 Bool32 bSearchPicture = FALSE;
 ProgressFns progress_fn;
 
-extern int16_t nIncline;
 
 uint16_t run_options = 0;
 

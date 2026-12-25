@@ -133,8 +133,8 @@ static int PassHorzInterval (int y, int x1, int x2)
 
     nCounter = 0;
 
-    for (p = PageMatrix + (y << PAGE_MATRIX_WIDTH_SHIFT) + x1;
-             p <= PageMatrix + (y << PAGE_MATRIX_WIDTH_SHIFT) + x2;
+    for (p = lt_data.PageMatrix + (y << PAGE_MATRIX_WIDTH_SHIFT) + x1;
+             p <= lt_data.PageMatrix + (y << PAGE_MATRIX_WIDTH_SHIFT) + x2;
                  p++)
     {
         if (*p & PMC_PICTURE)
@@ -166,8 +166,8 @@ static int PassVertInterval (int x, int y1, int y2)
 
     nCounter = 0;
 
-    for (p = PageMatrix + (y1 << PAGE_MATRIX_WIDTH_SHIFT) + x;
-             p <= PageMatrix + (y2 << PAGE_MATRIX_WIDTH_SHIFT) + x;
+    for (p = lt_data.PageMatrix + (y1 << PAGE_MATRIX_WIDTH_SHIFT) + x;
+             p <= lt_data.PageMatrix + (y2 << PAGE_MATRIX_WIDTH_SHIFT) + x;
                  p += PAGE_MATRIX_WIDTH)
     {
         if (*p & PMC_PICTURE)

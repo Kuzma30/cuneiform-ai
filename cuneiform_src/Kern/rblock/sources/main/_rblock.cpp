@@ -68,17 +68,16 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //# include "new_c.h"
 #include "compat_defs.h"
 #include "lterrors.h"
+#include "layout.h"
+#include "lt_shared.h"
 ////////////// KERNEL //////////////////
 
 
 	void PageLayout (void);
 	void progress_finish(void);
 
-	CLINE_container HCLINE=0;
-	int16_t nIncline;
 
 
-static Handle MainWindowD;
 
 
 
@@ -89,17 +88,13 @@ RBLOCK_FUNC(Bool32) RBLOCK_ExtractTextBlocks(CCOM_handle hCCOM,CPAGE_page hCPAGE
 {
   SetReturnCode_rblock(IDS_ERR_NO);
 
-  MainWindowD=NULL;
-  MainWindowD=NULL;
-  if(!MainWindowD)
-    MainWindowD=NULL;
-  HCLINE=hCLINE;
+  lt_data.HCLINE=hCLINE;
 
   PAGEINFO info={0};
   if(GetPageInfo(hCPAGE,&info))
-	  nIncline=info.Incline2048;
+	  lt_par.nIncline=info.Incline2048;
   else
-	  nIncline=0;
+	  lt_par.nIncline=0;
 
   try
   {

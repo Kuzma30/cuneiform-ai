@@ -88,8 +88,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "minmax.h"
 #include "roots.h"
 #include "cf_strings.h"
+#include "layout.h"
 
-int nCurrentFillingRoots;
 
 
 Bool32 StringsUpdatedByBukvica()
@@ -334,8 +334,8 @@ void StringsFill (void)
         StringSortLetters (&strings_st.String);
         StringAddToList ();
 
-        nCurrentFillingRoots += strings_st.String.nLetters;
-        progress_set_percent (nCurrentFillingRoots * 100 / roots_st.nRoots);
+        roots_st.nCurrentFillingRoots += strings_st.String.nLetters;
+        progress_set_percent (roots_st.nCurrentFillingRoots * 100 / roots_st.nRoots);
     }
 }
 
@@ -546,7 +546,7 @@ void StringsForming (void)
     StringPrepare ();
     StringsFill ();
 
-    if (bOptionBusinessCardsLayout)
+    if (lt_par.bOptionBusinessCardsLayout)
     {
         StringFree ();
         StringsBreakOnVertical ();
@@ -566,7 +566,7 @@ void StringsForming (void)
 
     StringFree ();
 
-    if (! bOptionBusinessCardsLayout)
+    if (! lt_par.bOptionBusinessCardsLayout)
     {
         StringsBreakOnVertical ();
 

@@ -76,6 +76,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <vector>
 #include "roots.h"
+#include "lt_shared.h"
 
 // Resize an owning vector and return its data, like realloc.
 template <class T> static inline T *vb_resize (std::vector<T> &v, size_t n)
@@ -234,17 +235,17 @@ int CompsFindCompToCut (COMP **ppResult)
     COMP *p;
     int  nTotalSquare;
 
-    if (pCompsList == NULL || pCompsList -> pNext == NULL)
+    if (lt_data.pCompsList == NULL || lt_data.pCompsList -> pNext == NULL)
         return (FCC_CANT_FOUND);
 
     nTotalSquare = 0;
 
-    for (p = pCompsList; p != NULL; p = p -> pNext)
+    for (p = lt_data.pCompsList; p != NULL; p = p -> pNext)
         nTotalSquare += p -> nSquare;
 
     pResult = NULL;
 
-    for (p = pCompsList; p != NULL; p = p -> pNext)
+    for (p = lt_data.pCompsList; p != NULL; p = p -> pNext)
     {
         if (p -> xRight  - p -> xLeft + 1 < NEEDED_COMP_MIN_WIDTH ||
             p -> yBottom - p -> yTop  + 1 < NEEDED_COMP_MIN_HEIGHT)

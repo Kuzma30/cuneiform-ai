@@ -76,6 +76,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include <vector>
 #include "roots.h"
 #include "cf_strings.h"
+#include "layout.h"
 
 
 
@@ -150,7 +151,7 @@ Bool StringIncludes (STRING *p, STRING *q)
     nStringSquare = (q -> xRight - q -> xLeft + 1)
                     * (q -> yBottom - q -> yTop + 1);
 
-    if (bOptionBusinessCardsLayout)
+    if (lt_par.bOptionBusinessCardsLayout)
     {
            bNotIncludes =
             (

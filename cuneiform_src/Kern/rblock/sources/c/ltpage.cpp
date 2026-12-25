@@ -82,6 +82,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <vector>
 #include "roots.h"
+#include "lt_shared.h"
 
 // Resize an owning vector and return its data, like realloc.
 template <class T> static inline T *vb_resize (std::vector<T> &v, size_t n)
@@ -90,7 +91,6 @@ template <class T> static inline T *vb_resize (std::vector<T> &v, size_t n)
     return v.data ();
 }
 
-uchar * PageMatrix;  ////  [PAGE_MATRIX_SIZE];
 static std::vector<uchar> PageMatrix_storage;
 
 static Bool bPageMatrixInitialized = FALSE;
@@ -98,11 +98,11 @@ static Bool bPageMatrixInitialized = FALSE;
 void PageMatrixInit (int nWidth, int nHeight)
 {
 #ifdef  HUGE_IMAGE
-if( PageMatrix==NULL )
-    PageMatrix = vb_resize (PageMatrix_storage, PAGE_MATRIX_SIZE);
-	memset (PageMatrix, PMC_NULL, PAGE_MATRIX_SIZE); //********* Rom 08-02-99
+if( lt_data.PageMatrix==NULL )
+    lt_data.PageMatrix = vb_resize (PageMatrix_storage, PAGE_MATRIX_SIZE);
+	memset (lt_data.PageMatrix, PMC_NULL, PAGE_MATRIX_SIZE); //********* Rom 08-02-99
 #else
-    PageMatrix = CellsPage;
+    lt_data.PageMatrix = CellsPage;
 #endif
     if (nWidth  > XY_UNCOMPRESS (PAGE_MATRIX_WIDTH) ||
         nHeight > XY_UNCOMPRESS (PAGE_MATRIX_HEIGHT))
@@ -144,8 +144,8 @@ void PageMatrixPutRoots (void)
         {
             uchar *p;
 			_ASSERT((o + r.xRight) < PAGE_MATRIX_SIZE); // < 1024^2
-            for (p = PageMatrix + o + r.xLeft; // start=&matrix+MaxW*y+left
-                     p <= PageMatrix + o + r.xRight; //end=start+right
+            for (p = lt_data.PageMatrix + o + r.xLeft; // start=&matrix+MaxW*y+left
+                     p <= lt_data.PageMatrix + o + r.xRight; //end=start+right
                          p++)
             {   // закрасить весь прямоугольник как "основной"
                 *p |= PMC_ROOT;
@@ -176,18 +176,18 @@ void PageMatrixHorzGlue (void)
 
         for (x = 0; x < PAGE_MATRIX_WIDTH; x++)
         {
-            if (PageMatrix [o + x] & PMC_PICTURE)
+            if (lt_data.PageMatrix [o + x] & PMC_PICTURE)
             {
                 xLastPicture = x;
             }
 
-            if (PageMatrix [o + x] & PMC_ROOT)
+            if (lt_data.PageMatrix [o + x] & PMC_ROOT)
             {
 //                if (xLastPicture < xLast && x - xLast <= HORZ_GLUE_DIST)
                 if (xLast>=0 && xLastPicture < xLast && x - xLast <= HORZ_GLUE_DIST) // Piter
                 {
                     for (xLast++; xLast < x; xLast++)
-                        PageMatrix [o + xLast] |= PMC_ROOT;
+                        lt_data.PageMatrix [o + xLast] |= PMC_ROOT;
                 }
                 else
                 {
@@ -200,7 +200,7 @@ void PageMatrixHorzGlue (void)
 		if (xLast>=0 && xLastPicture < xLast && x - xLast <= HORZ_GLUE_DIST) // Piter
         {
             for (xLast++; xLast < x; xLast++)
-                PageMatrix [o + xLast] |= PMC_ROOT;
+                lt_data.PageMatrix [o + xLast] |= PMC_ROOT;
         }
     }
 }
@@ -223,12 +223,12 @@ void PageMatrixVertGlue (void)
 
         for (o = x; o < PAGE_MATRIX_SIZE; o += PAGE_MATRIX_WIDTH)
         {
-            if (PageMatrix [o] & PMC_PICTURE)
+            if (lt_data.PageMatrix [o] & PMC_PICTURE)
             {
                 oLastPicture = o;
             }
 
-            if (PageMatrix [o] & PMC_ROOT)
+            if (lt_data.PageMatrix [o] & PMC_ROOT)
             {
                // if (oLastPicture < oLast && o - oLast <= VERT_GLUE_DIST)
 				 if (oLast >=0 && oLastPicture < oLast && o - oLast <= VERT_GLUE_DIST) // Piter
@@ -237,7 +237,7 @@ void PageMatrixVertGlue (void)
                              oLast < o;
                                  oLast += PAGE_MATRIX_WIDTH)
                     {
-                        PageMatrix [oLast] |= PMC_ROOT;
+                        lt_data.PageMatrix [oLast] |= PMC_ROOT;
                     }
                 }
                 else
@@ -254,7 +254,7 @@ void PageMatrixVertGlue (void)
                         oLast < o;
                             oLast += PAGE_MATRIX_WIDTH)
             {
-                PageMatrix [oLast] |= PMC_ROOT;
+                lt_data.PageMatrix [oLast] |= PMC_ROOT;
             }
         }
     }
@@ -267,10 +267,10 @@ void PageMatrixExcludeIntersections (void)
 
     for (o = 0; o < PAGE_MATRIX_SIZE; o++)
     {
-        if ((PageMatrix [o] & PMC_ROOT) &&
-            (PageMatrix [o] & PMC_PICTURE))
+        if ((lt_data.PageMatrix [o] & PMC_ROOT) &&
+            (lt_data.PageMatrix [o] & PMC_PICTURE))
         {
-            PageMatrix [o] &= ~PMC_ROOT;
+            lt_data.PageMatrix [o] &= ~PMC_ROOT;
         }
     }
 }
@@ -319,8 +319,8 @@ void PutMatrixPictureHorzInterval (int y, int x1, int x2)
     if (x2 >= PAGE_MATRIX_WIDTH)
         x2 = PAGE_MATRIX_WIDTH - 1;
 
-    pBegin = PageMatrix + (y << PAGE_MATRIX_WIDTH_SHIFT) + x1;
-    pEnd   = PageMatrix + (y << PAGE_MATRIX_WIDTH_SHIFT) + x2;
+    pBegin = lt_data.PageMatrix + (y << PAGE_MATRIX_WIDTH_SHIFT) + x1;
+    pEnd   = lt_data.PageMatrix + (y << PAGE_MATRIX_WIDTH_SHIFT) + x2;
 
     for (p = pBegin; p <= pEnd; p++)
         *p |= PMC_PICTURE;
@@ -346,8 +346,8 @@ void PutMatrixPictureVertInterval (int x, int y1, int y2)
     if (y2 >= PAGE_MATRIX_HEIGHT)
         y2 = PAGE_MATRIX_HEIGHT - 1;
 
-    pBegin = PageMatrix + (y1 << PAGE_MATRIX_WIDTH_SHIFT) + x;
-    pEnd   = PageMatrix + (y2 << PAGE_MATRIX_WIDTH_SHIFT) + x;
+    pBegin = lt_data.PageMatrix + (y1 << PAGE_MATRIX_WIDTH_SHIFT) + x;
+    pEnd   = lt_data.PageMatrix + (y2 << PAGE_MATRIX_WIDTH_SHIFT) + x;
 
     for (p = pBegin; p <= pEnd; p += PAGE_MATRIX_WIDTH)
         *p |= PMC_PICTURE;
@@ -372,8 +372,8 @@ void RemoveMatrixPictureHorzInterval (int y, int x1, int x2)
     if (x2 >= PAGE_MATRIX_WIDTH)
         x2 = PAGE_MATRIX_WIDTH - 1;
 
-    pBegin = PageMatrix + (y << PAGE_MATRIX_WIDTH_SHIFT) + x1;
-    pEnd   = PageMatrix + (y << PAGE_MATRIX_WIDTH_SHIFT) + x2;
+    pBegin = lt_data.PageMatrix + (y << PAGE_MATRIX_WIDTH_SHIFT) + x1;
+    pEnd   = lt_data.PageMatrix + (y << PAGE_MATRIX_WIDTH_SHIFT) + x2;
 
     for (p = pBegin; p <= pEnd; p++)
         *p &= ~PMC_PICTURE;
@@ -398,8 +398,8 @@ void RemoveMatrixPictureVertInterval (int x, int y1, int y2)
     if (y2 >= PAGE_MATRIX_HEIGHT)
         y2 = PAGE_MATRIX_HEIGHT - 1;
 
-    pBegin = PageMatrix + (y1 << PAGE_MATRIX_WIDTH_SHIFT) + x;
-    pEnd   = PageMatrix + (y2 << PAGE_MATRIX_WIDTH_SHIFT) + x;
+    pBegin = lt_data.PageMatrix + (y1 << PAGE_MATRIX_WIDTH_SHIFT) + x;
+    pEnd   = lt_data.PageMatrix + (y2 << PAGE_MATRIX_WIDTH_SHIFT) + x;
 
     for (p = pBegin; p <= pEnd; p += PAGE_MATRIX_WIDTH)
         *p &= ~PMC_PICTURE;
@@ -558,16 +558,16 @@ void PageMatrixPutSeparators (Bool bConvertToRealCoords)
     LPOINT Begin, End;
     int i;
 
-    for (i = 0; i < nSeps; i++)
+    for (i = 0; i < lt_data.nSeps; i++)
     {
-        switch (pSeps [i].Type)
+        switch (lt_data.pSeps [i].Type)
         {
             case SEP_VERT:
             case SEP_HORZ:
-                Begin.x = pSeps [i].xBegin;
-                Begin.y = pSeps [i].yBegin;
-                End.x   = pSeps [i].xEnd;
-                End.y   = pSeps [i].yEnd;
+                Begin.x = lt_data.pSeps [i].xBegin;
+                Begin.y = lt_data.pSeps [i].yBegin;
+                End.x   = lt_data.pSeps [i].xEnd;
+                End.y   = lt_data.pSeps [i].yEnd;
 
                 // "откатить" (назад) учет наклона
                 if (bConvertToRealCoords)
@@ -576,7 +576,7 @@ void PageMatrixPutSeparators (Bool bConvertToRealCoords)
                     REAL_XY (End.x,   End.y);
                 }
 
-                PutRealPictureLine (Begin, End, pSeps [i].nWidth);
+                PutRealPictureLine (Begin, End, lt_data.pSeps [i].nWidth);
                 break;
 
             default:
@@ -590,16 +590,16 @@ void PageMatrixExcludeSeparators (Bool bConvertToRealCoords)
     LPOINT Begin, End;
     int i;
 
-    for (i = 0; i < nSeps; i++)
+    for (i = 0; i < lt_data.nSeps; i++)
     {
-        switch (pSeps [i].Type)
+        switch (lt_data.pSeps [i].Type)
         {
             case SEP_VERT:
             case SEP_HORZ:
-                Begin.x = pSeps [i].xBegin;
-                Begin.y = pSeps [i].yBegin;
-                End.x   = pSeps [i].xEnd;
-                End.y   = pSeps [i].yEnd;
+                Begin.x = lt_data.pSeps [i].xBegin;
+                Begin.y = lt_data.pSeps [i].yBegin;
+                End.x   = lt_data.pSeps [i].xEnd;
+                End.y   = lt_data.pSeps [i].yEnd;
 
                 if (bConvertToRealCoords)
                 {
@@ -607,7 +607,7 @@ void PageMatrixExcludeSeparators (Bool bConvertToRealCoords)
                     REAL_XY (End.x,   End.y);
                 }
 
-                RemoveRealPictureLine (Begin, End, pSeps [i].nWidth);
+                RemoveRealPictureLine (Begin, End, lt_data.pSeps [i].nWidth);
                 break;
 
             default:
@@ -631,7 +631,7 @@ uchar PageMatrixFlagsByIdealXY (int xIdeal, int yIdeal)
     xReal = MIN (MAX (xReal, 0), PAGE_MATRIX_REAL_WIDTH  - 1);
     yReal = MIN (MAX (yReal, 0), PAGE_MATRIX_REAL_HEIGHT - 1);
 
-    return (PageMatrix
+    return (lt_data.PageMatrix
             [
                 XY_COMPRESS (xReal)
                 + (XY_COMPRESS (yReal) << PAGE_MATRIX_WIDTH_SHIFT)
@@ -643,6 +643,6 @@ void PageMatrixFreeData (void)
     bPageMatrixInitialized = FALSE;
 #ifdef  HUGE_IMAGE
 	std::vector<uchar> ().swap (PageMatrix_storage);
-	PageMatrix = NULL;
+	lt_data.PageMatrix = NULL;
 #endif
 }

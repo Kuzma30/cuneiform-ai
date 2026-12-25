@@ -68,6 +68,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 # include "layout.h"
 #include "roots.h"
+#include "lt_shared.h"
 
 
 // настроить поле nBlock рута на номер компоненты (связности)
@@ -89,7 +90,7 @@ void SetRootsBlocks (int nShift)
         // в которой к этому моменту уже сидит номер блока
         // (поднятый на три бита PAGE_MATRIX_MARK_SHIFT и т.п.,
         // но это уже не так существенно)
-        nBlock = PageMatrix [(r.yTop << PAGE_MATRIX_WIDTH_SHIFT) + r.xLeft]
+        nBlock = lt_data.PageMatrix [(r.yTop << PAGE_MATRIX_WIDTH_SHIFT) + r.xLeft]
                  >> PAGE_MATRIX_MARK_SHIFT;
 
         if (nBlock >= FIRST_REGULAR_BLOCK_NUMBER)
@@ -103,7 +104,7 @@ void SetRootsBlocks (int nShift)
 
         r.xRight  = XY_COMPRESS (pRoot -> xColumn + pRoot -> nWidth - 1);
 
-        nBlock = PageMatrix [(r.yTop << PAGE_MATRIX_WIDTH_SHIFT) + r.xRight]
+        nBlock = lt_data.PageMatrix [(r.yTop << PAGE_MATRIX_WIDTH_SHIFT) + r.xRight]
                  >> PAGE_MATRIX_MARK_SHIFT;
 
         if (nBlock >= FIRST_REGULAR_BLOCK_NUMBER)
@@ -114,7 +115,7 @@ void SetRootsBlocks (int nShift)
 
         r.yBottom = XY_COMPRESS (pRoot -> yRow    + pRoot -> nHeight - 1);
 
-        nBlock = PageMatrix [(r.yBottom << PAGE_MATRIX_WIDTH_SHIFT) + r.xLeft]
+        nBlock = lt_data.PageMatrix [(r.yBottom << PAGE_MATRIX_WIDTH_SHIFT) + r.xLeft]
                  >> PAGE_MATRIX_MARK_SHIFT;
 
         if (nBlock >= FIRST_REGULAR_BLOCK_NUMBER)
@@ -123,7 +124,7 @@ void SetRootsBlocks (int nShift)
             continue;
         }
 
-        nBlock = PageMatrix [(r.yBottom << PAGE_MATRIX_WIDTH_SHIFT) + r.xRight]
+        nBlock = lt_data.PageMatrix [(r.yBottom << PAGE_MATRIX_WIDTH_SHIFT) + r.xRight]
                  >> PAGE_MATRIX_MARK_SHIFT;
 
         if (nBlock >= FIRST_REGULAR_BLOCK_NUMBER)
@@ -170,7 +171,7 @@ void InitialBreakingProceed (void)
 
     CompsBuild
     (
-        PageMatrix,
+        lt_data.PageMatrix,
         PAGE_MATRIX_WIDTH,   // стандартная ширина матрицы
         PAGE_MATRIX_HEIGHT,  // стандартная высота матрицы
         PAGE_MATRIX_SIZE,    // угу :)
@@ -179,9 +180,9 @@ void InitialBreakingProceed (void)
 
     nCompShift       = 0;
     nComp            = 0;          // текущее (учтенное) кол-во компонент
-    pCompSeriesBegin = pCompsList; // начало списка компонент
+    pCompSeriesBegin = lt_data.pCompsList; // начало списка компонент
 
-    for (pComp = pCompsList; pComp != NULL; pComp = pComp -> pNext)
+    for (pComp = lt_data.pCompsList; pComp != NULL; pComp = pComp -> pNext)
     {
         if (nComp == COMP_SERIES_LENGTH)
         {

@@ -79,7 +79,6 @@ ProgressFns progress_fn;
 
 #include "new_c.h" /* FIXME: to compile in MS VC++, Handle exthCCOM */
 
-extern int16_t nIncline;
 
 uint16_t run_options = 0;
 
