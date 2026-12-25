@@ -90,8 +90,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 #include "rlglobals.h"
 
-extern STD std_abc;
-extern int16_t ABCSize;
 static LT stddig[] =
   {
     {'0',0}, {'1',0}, {'2',0}, {'3',0}, {'4',0}, {'5',0},
@@ -128,24 +126,6 @@ ARTS artbase[MAX_ARTS] =
  {'?'  ,'?'  ,BLANK,0    ,   0,   0,0x06,   0, ANY_S,BAD_S,EMB_S,ANY_S,ANY_S},
  {'?'  ,'?'  ,BLANK,0    ,   0,   0,0x06,   0, DEL_S,DEL_S,EMB_S,ANY_S,ANY_S},
 
-#ifdef S_COMMENTS
-
- {'m'  ,0    ,'r'  ,'n'  ,0x22,0x22,   0,   0, ANY_S,ANY_S,ANY_S,ANY_S,ANY_S},
- {'r'  ,'n'  ,'m'  ,0    ,0x22,   0,   0,   0, ANY_S,ANY_S,ANY_S,ANY_S,ANY_S},
- {'n'  ,'n'  ,'r'  ,'m'  ,0x22,0x22,   0,   0, ANY_S,ANY_S,ANY_S,ANY_S,ANY_S},
- {'d'  ,0    ,'c'  ,'l'  ,0x22,0x22,   0,   0, ANY_S,ANY_S,FAX_M,ANY_S,ANY_S},
- {'c'  ,'l'  ,'d'  ,0    ,0x22,   0,   0,   0, ANY_S,ANY_S,FAX_M,ANY_S,ANY_S},
-/* {'v'  ,'v'  ,'w'  ,0    ,0x22,   0,   0,   0, ANY_S,ANY_S,ANY_S,ANY_S,ANY_S},*/
- {'c'  ,0    ,'e'  ,0    ,0x22,   0,   0,   0, ANY_S,ANY_S,ANY_S,ANY_S,ANY_S},
- {'e'  ,0    ,'c'  ,0    ,0x22,   0,   0,   0, ANY_S,ANY_S,ANY_S,ANY_S,ANY_S},
-/* {'I'  ,0    ,'l'  ,0    ,0x22,   0,   0,   0,ANY_S,ANY_S,ANY_S,ANY_S,ANY_S},*/
-/*{'O'  ,0    ,'0'  ,0    ,0x04,   0,   0,   0,ANY_S,ANY_S,ANY_S,ANY_S,ANY_S},*/
-  {'l' ,0    ,'i'  ,0    ,0x22,   0,   0,   0, ANY_S,ANY_S,ANY_S,ANY_S,ANY_S},
-/*  {'I' ,0    ,'i'  ,0    ,0x22,   0,   0,   0, ANY_S,ANY_S,ANY_S,ANY_S,ANY_S},*/
-/*  {'r' ,'\'' ,'r'  ,0    ,0x22,   0,   0,   0, ANY_S,ANY_S,ANY_S,ANY_S,ANY_S},*/
-/*  {'H' ,0,    'f'  ,'f'  ,0x22,0x22,   0,   0, ANY_S,ANY_S,ANY_S,ANY_S,ANY_S},*/
- {'a'  ,','  ,'a'  ,0    ,0x22,   0, 0x0,   0, ANY_S,ANY_S,EMB_S,ANY_S,ANY_S}
-#endif
 
 };
 
@@ -594,9 +574,6 @@ if ( a->sr2)
      ai;        /* current art-change-id                                    */
  int16_t act_art [MAX_VIEW_SIZE]; /* art ids  actually used for changes         */
   SPART savepa;
-#ifdef ARTPR_ALL
- printarts(obj);
-#endif
  set_act_art(obj,act_art); /* set copy of obj->art[] for setart action:    */
 			   /* arts may overlapped, so the least important  */
 			   /* of them must be excluded                     */
@@ -658,10 +635,6 @@ int16_t  set_act_art (SOBJ * obj, int16_t act_art[])
 
 {
  int16_t pa1;       /* obj->part->art[pa1]  - old position index of obj->art[]  */
-#ifdef ARTPR_REGECT
- int16_t pa2,       /* obj->part->posn[pa2] - new position index of obj->pos[]  */
-	pi2; /* next            obj-pos to change (temporary used)       */
-#endif
  int16_t pi1=0, /* Lepik's zero,it needs to examine...*/
  pi1m,  /* curr & previous obj-pos to change                        */
      ai;        /* current art-change-id                                    */
@@ -687,15 +660,6 @@ int16_t  set_act_art (SOBJ * obj, int16_t act_art[])
      if (!(artbase[aix].sr2))       /* the prev is 2-pos art ?*/
       goto Actart_copy;             /* No => can do art       */
 				    /* cannot do art here:    */
-#ifdef ARTPR_REJECT
-     PRINTF (
-     "\n %d. WARNING (SPELLART.SET_ACT_ART): Cannot do change in pos %d\n",
-	      obj->nmb, pi1);
-     pi2 = obj->part->posn[pa1+1];  /* next pos if it were  */
-#ifdef ARTPR
-     printart1 (obj, pi1, pi2, ai);
-#endif
-#endif
      obj->art[pi1] = obj->max_art; /* max art id            */
      continue;
 Actart_copy:
@@ -735,10 +699,6 @@ int16_t  setart_new (SOBJ * obj, int16_t * pa,
  posn = obj->art_minpos;   /* curr pos-buf used to construct new pos        */
  if (posn <= obj->pos_part[obj->pos_part_nmb]) /* obj->pos[] & []pos<-obj   */
   {	 			               /*     ? overlapped ?        */
-#ifdef SYSPR_ERROR
-   PRINTF(                                     /* Yes:                      */
-     "\n SYSTEM ERROR (SPELLART.SETPART_NEW): No buf for pos to change !\n");
-#endif
    goto No_setart_new;
   }
  posn--;
@@ -751,9 +711,9 @@ int16_t  setart_new (SOBJ * obj, int16_t * pa,
    obj->pos[posn].type_sp|= (T_BLANK|T_MYBLANK); /* it's blank pos                  */
    obj->pos[posn].       orig.code = BLANK;
    obj->pos[posn].alt[0].orig.code = BLANK;
-   obj->pos[posn].       lt        = (LT  *)&(std_abc.stdlt[0]);
-   obj->pos[posn].alt[0].lt        = (LT  *)&(std_abc.stdlt[0]);
-   for (i=0, lt=(LT  *)&(std_abc.stdlt[0]); i<ABCSize; i++,lt++)                          /* set all possible alts A-Z:   */
+   obj->pos[posn].       lt        = (LT  *)&(rl_abc.std_abc.stdlt[0]);
+   obj->pos[posn].alt[0].lt        = (LT  *)&(rl_abc.std_abc.stdlt[0]);
+   for (i=0, lt=(LT  *)&(rl_abc.std_abc.stdlt[0]); i<rl_abc.ABCSize; i++,lt++)                          /* set all possible alts A-Z:   */
     obj->pos[posn].alt[i].lt = lt;              /* all ltrs in std              */
   }
  else                           /* No: certain alternative                   */
@@ -777,17 +737,13 @@ int16_t  setart_new (SOBJ * obj, int16_t * pa,
     {
      c = _2cap(code);
      stdn = getstdn(pc);
-     if (std_abc.stdlt[stdn].code == c)              /* letter ? */
+     if (rl_abc.std_abc.stdlt[stdn].code == c)              /* letter ? */
       {                                          /* Yes      */
-       obj->pos[posn].       lt = (LT  *)&(std_abc.stdlt[stdn]);
-       obj->pos[posn].alt[0].lt = (LT  *)&(std_abc.stdlt[stdn]);
+       obj->pos[posn].       lt = (LT  *)&(rl_abc.std_abc.stdlt[stdn]);
+       obj->pos[posn].alt[0].lt = (LT  *)&(rl_abc.std_abc.stdlt[stdn]);
       }
      else
       {
-#ifdef SYSPR_ERROR
-       PRINTF (
-	"\n SYSTEM ERROR (SPELLART.SETART_NEW): alt not found in std!!!\n");
-#endif
        goto No_setart_new;
       }
     }
@@ -808,56 +764,7 @@ No_setart_new:
    in accordance with the changes specified by obj->alt[]
 									  */
 /* ********************************************************************** */
-#ifdef ARTPR_ALL
 
- printarts (SOBJ * obj)
-
-{
- int16_t pa,
-     pi1, pi2, ai,
-     i;
-
- pa = obj->part->lth;         /* part end: index of obj->part->posn[]   */
-
- PRINTF ("\n ***** %d. Try artificial changes: ***** \n",obj->nmb);
-
- for (i=0; i<=pa; i++)
-  {
-   pi1= obj->part->posn[i];   /* ind of pos to modify                  */
-   pi2= obj->part->posn[i+1]; /* ind of pos to modify                  */
-   ai = obj->art[pi1];        /* id of art to apply to the pos         */
-#ifdef ARTPR
-   printart1 (obj, pi1, pi2, ai);
-#endif
-  }
-
-}
-
-#endif
-
-#ifdef ARTPR
-
-/* ********************************************************************** */
-/* This procedure outputs one modification of a part
-   specified by {obj->pos[pi1], obj->pos[pi2]} and artbase[ai]
-									  */
-/* ********************************************************************** */
- printart1 (SOBJ * obj, int16_t pi1, int16_t pi2, int16_t ai)
-
-{
- if (ai)                          /* is it real artificial change (id!=0) */
-  {                               /* Yes:                                 */
-   PRINTF ("      [%d] pos [%d] repl {%c", ai, pi1, obj->pos[pi1].orig.code);
-   if (artbase[ai].sr2)
-    PRINTF ("%c", obj->pos[pi2].orig.code);
-   PRINTF(" } by {%c", artbase[ai].obj1);
-   if (artbase[ai].obj2)
-    PRINTF("%c", artbase[ai].obj2);
-   PRINTF("} \n");
-  }
-}
-
-#endif
 		   /* END OF #ifdef ART : */
 #endif
 
@@ -877,10 +784,10 @@ int16_t init_specpos (SOBJ * obj)
  obj->pos[SPEC_POS].type_art |= obj->type_art;
  obj->pos[SPEC_POS].       orig.code = BLANK;
  obj->pos[SPEC_POS].alt[0].orig.code = BLANK;
- obj->pos[SPEC_POS].       lt = (LT  *)&(std_abc.stdlt[0]);
- obj->pos[SPEC_POS].alt[0].lt = (LT  *)&(std_abc.stdlt[0]);
- for (i=0, lt=(LT  *)&(std_abc.stdlt[0]);
-      i<ABCSize;
+ obj->pos[SPEC_POS].       lt = (LT  *)&(rl_abc.std_abc.stdlt[0]);
+ obj->pos[SPEC_POS].alt[0].lt = (LT  *)&(rl_abc.std_abc.stdlt[0]);
+ for (i=0, lt=(LT  *)&(rl_abc.std_abc.stdlt[0]);
+      i<rl_abc.ABCSize;
       i++,lt++)                          /* set all possible alts A-Z:   */
   {
    obj->pos[SPEC_POS].alt[i].lt = lt;              /* all ltrs in std    */

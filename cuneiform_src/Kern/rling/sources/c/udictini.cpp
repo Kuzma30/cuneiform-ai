@@ -62,16 +62,7 @@
  */
 #include "spelmode.h"
 /////// #include <dos.h>
-#if defined (WATCOM)
 #include "spelwatc.h"
-#elif defined (BC_FOR_WIN)
-#include "bcwtypes.h"
-typedef long signed int int32_t;
-#elif defined(TURBO_C)
-#include "tc_types.h"
-#else
-#error No tool specified
-#endif
 
 #include "speldefs.h"
 #include "spelfunc.h"
@@ -88,10 +79,6 @@ uint32_t LoadUserDict(char *DictName, char *pool, uint32_t pool_size,
 	if (_IsUserDict(DictName) != UD_PERMITTED)
 		return 0;
 
-#ifdef TURBO_C
-	if(TEST_PRPH(pool))
-	pool=ALI_PR(pool);
-#endif
 
 	user_dict -> vocseg = (uchar *) SET_VOC_ROOT(pool);
 

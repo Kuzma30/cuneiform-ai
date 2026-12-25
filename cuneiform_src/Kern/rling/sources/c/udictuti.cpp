@@ -74,18 +74,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
   #include "spelmode.h"
 
-  #if defined (TURBO_C)
-    #include "tc_types.h"
-  #elif defined (BC_FOR_WIN)
-    #include "bcwtypes.h"
-    typedef long signed int int32_t;
-  #elif defined (WATCOM)
-    #include "spelwatc.h"
-  #elif defined(THINK_C)
-    #include "spelthin.h"
-  #else
-    #error No tool has been specified
-  #endif
+#include "spelwatc.h"
 
   #include <ctype.h>
 

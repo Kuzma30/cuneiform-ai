@@ -72,14 +72,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
   #include "spelmode.h"
 
-  #if defined(TURBO_C)
-    #include "tc_types.h"
-    #include <dir.h>
-  #elif defined(WATCOM)
-    #include "spelwatc.h"
-  #else
-    #error   NO or inappropriate TOOL SPECIFIED
-  #endif
+#include "spelwatc.h"
 
   #include <stdlib.h>
 
@@ -104,15 +97,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 /* ------------------------------------------------------------------ */
 
-  int16_t      ABCSize;
-  uchar     alphabet[3][ABCSIZE];
-  KEYTYPE  codetable  [256];
-  KEYTYPE  codepermit [256];
+RlingAbc rl_abc;
 
   static uchar all_lt [256];
   static uchar tabstdn[256];    /* nmbs of STD symb in order      */
 
-  STD  std_abc;
 
 
 /* ------------------------------------------------------------------ */
@@ -132,7 +121,7 @@ uchar _2low (uchar c)
     return c;
   }
   else {
-    return alphabet[1][codetable[c]];
+    return rl_abc.alphabet[1][rl_abc.codetable[c]];
   }
 }
 
@@ -144,7 +133,7 @@ uchar _2cap(uchar c)
     return c;
   }
   else {
-    return alphabet[0][codetable[c]];
+    return rl_abc.alphabet[0][rl_abc.codetable[c]];
   }
 }
 
@@ -152,7 +141,7 @@ uchar _2cap(uchar c)
 
 Bool IsVowel(uchar c)
 {
-  return alphabet[2][codetable[c]] == (uchar)'^' ? TRUE : FALSE;
+  return rl_abc.alphabet[2][rl_abc.codetable[c]] == (uchar)'^' ? TRUE : FALSE;
 }
 
 /* ------------------------------------------------------------------ */
@@ -169,17 +158,17 @@ Bool InitializeAlphabet (int16_t CountryCode)
   }
 
   if ( TGGETS( h, w, sizeof(w)) == w ) {
-    ABCSize = atoi(w);
+    rl_abc.ABCSize = atoi(w);
   }
 
   if ( TGGETS( h, (char*)memset( w, 0, sizeof(w)), sizeof(w)) == w ) {
-    memcpy( alphabet[0], w, ABCSIZE );
+    memcpy( rl_abc.alphabet[0], w, ABCSIZE );
   }
   if ( TGGETS( h, (char*)memset( w, 0, sizeof(w)), sizeof(w)) == w ) {
-    memcpy( alphabet[1], w, ABCSIZE );
+    memcpy( rl_abc.alphabet[1], w, ABCSIZE );
   }
   if ( TGGETS( h, (char*)memset( w, 0, sizeof(w)), sizeof(w)) == w ) {
-    memcpy( alphabet[2], w, ABCSIZE );
+    memcpy( rl_abc.alphabet[2], w, ABCSIZE );
   }
   else {
     TGCLOSE(h);
@@ -194,8 +183,8 @@ Bool InitializeAlphabet (int16_t CountryCode)
 
   TGCLOSE(h);
 
-  if ( (strlen((const char*)(alphabet[0])) != (uint16_t)ABCSize)
-        || (strlen((const char*)(alphabet[1]))!=(uint16_t)ABCSize))
+  if ( (strlen((const char*)(rl_abc.alphabet[0])) != (uint16_t)rl_abc.ABCSize)
+        || (strlen((const char*)(rl_abc.alphabet[1]))!=(uint16_t)rl_abc.ABCSize))
   {
     return FALSE;
   }
@@ -204,7 +193,7 @@ Bool InitializeAlphabet (int16_t CountryCode)
   std_init();
   initcode();
   initstdn();
-  init_tab_alpha(alphabet[0],alphabet[1],ABCSize);
+  init_tab_alpha(rl_abc.alphabet[0],rl_abc.alphabet[1],rl_abc.ABCSize);
 
   CountryCode=0;
 
@@ -239,14 +228,14 @@ void dectable_init(void)
   int16_t i,j;
   uint16_t index;
 
-  memset(codetable,0,sizeof(codetable));
-  memset(codepermit,0,sizeof(codepermit));
+  memset(rl_abc.codetable,0,sizeof(rl_abc.codetable));
+  memset(rl_abc.codepermit,0,sizeof(rl_abc.codepermit));
 
   for ( i=0 ; i < 2 ; i++ ) {
-    for ( j=0 ; j < ABCSize ; j++ ) {
-      index = (uchar)alphabet[i][j];
-      codetable[index]  = (KEYTYPE)j;
-      codepermit[index] = (KEYTYPE)1;
+    for ( j=0 ; j < rl_abc.ABCSize ; j++ ) {
+      index = (uchar)rl_abc.alphabet[i][j];
+      rl_abc.codetable[index]  = (KEYTYPE)j;
+      rl_abc.codepermit[index] = (KEYTYPE)1;
     }
   }
 
@@ -259,12 +248,12 @@ void std_init(void)
 {
   int i;
 
-  memset( &std_abc, 0, sizeof(std_abc) );
+  memset( &rl_abc.std_abc, 0, sizeof(rl_abc.std_abc) );
 
-  for ( i = 0 ; i < ABCSize ; i++ ) {
-    std_abc.stdlt[i].code = alphabet[0][i];
+  for ( i = 0 ; i < rl_abc.ABCSize ; i++ ) {
+    rl_abc.std_abc.stdlt[i].code = rl_abc.alphabet[0][i];
   }
-  std_abc.stdlt[ABCSize-1].attr = 1;
+  rl_abc.std_abc.stdlt[rl_abc.ABCSize-1].attr = 1;
 }
 
 /* ------------------------------------------------------------------ */
@@ -275,9 +264,9 @@ void initcode( void )
 
   memset( all_lt, 0, sizeof(all_lt));
 
-  for ( i = 0 ; i < ABCSize ; i++ ) {
-    all_lt[alphabet[0][i]]=E_CP;
-    all_lt[alphabet[1][i]]=E_OD;
+  for ( i = 0 ; i < rl_abc.ABCSize ; i++ ) {
+    all_lt[rl_abc.alphabet[0][i]]=E_CP;
+    all_lt[rl_abc.alphabet[1][i]]=E_OD;
   }
 
   all_lt[(uchar)BLANK]     =_BLK;
@@ -294,9 +283,7 @@ void initcode( void )
   all_lt[0x21]=all_lt[0x2e]=all_lt[0x3f]=_TRM;
 
   /* !(flipped)    ?(flipped)                                      */
-#ifndef WIN_FRENCH
        all_lt[0xA1] = _TRM;
-#endif
        all_lt[0xA0]=_TRM;
   /*       <<      >>                                              */
   all_lt[0xAB] = all_lt[0xAD]=_TRM;
@@ -345,7 +332,7 @@ void initstdn(void)
   memset( tabstdn, 0xFF, sizeof(tabstdn) );
 
   for( i = 0; i < sizeof(STD)/sizeof(LT); i++ ) {
-    j=std_abc.stdlt[i].code;                      /* symb ASCII mnb */
+    j=rl_abc.std_abc.stdlt[i].code;                      /* symb ASCII mnb */
     tabstdn[j] = (uchar)i;
   }
 

@@ -57,13 +57,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "spelmode.h"
 
-#if defined(TURBO_C)
-  #include "tc_types.h"
-#elif defined(WATCOM)
-  #include "spelwatc.h"
-#else
-  #error   NO TOOOL SPECIFIED
-#endif
+#include "spelwatc.h"
 
 /////#include <dos.h>
 #include <stdio.h>
@@ -82,6 +76,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //////////////////////
 // AK 27.01.99
 #include "tigeremulate.h"
+#include "rlglobals.h"
 void	ErrorExit(int Code);
 // end AK
 /*************************************************************************/
@@ -96,7 +91,6 @@ static int16_t check_letter(int16_t j);
 static void copy_prev_level(void);
 static void stack_to_null(void);
 /*************************************************************************/
-extern dQ SPQ;     //Q;
 
 uchar  *next_symb(int16_t i, int16_t j, int16_t k,
       struct segm  *cur_segm, uchar  *cur_symb)
@@ -490,9 +484,6 @@ void create_new_stack(void)
 	{
 		if(SPQ.ns_symb == NULL)
 		{
-#ifdef SYSPR_ERROR
-			PRINTF("Wrong file...\n");
-#endif
 			ErrorExit(RLING_ERROR_WRONG_ED_FILE);
 		}
 
@@ -546,14 +537,7 @@ int16_t check_free_mem(void)
   if ((char  *)(SPQ.stack) < SPQ.free_alloc_mem +
 		      sizeof(struct state_stack_elem))
    {
-#ifdef FOR_EDIT
-    EGA_clr_wnd(SPQ.w_y-1,SPQ.w_x,SPQ.w_height,SPQ.w_width);
-    EGA_close();
-#endif
 
-#ifdef SYSPR_ERROR
-    PRINTF("Too few memory\n");
-#endif
     ErrorExit(RLING_ERROR_MEMORY_ERROR);
    }
  return (OK);
@@ -568,9 +552,6 @@ int16_t pop_stack(void)
     SPQ.stack++;
   else
    {
-#ifdef SYSPR_ERROR
-    PRINTF("ERROR: level of stack < 0\n");
-#endif
     ErrorExit(RLING_ERROR_WRONG_ED_FILE);
    }
  return(OK);

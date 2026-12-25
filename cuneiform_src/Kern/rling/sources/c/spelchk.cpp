@@ -61,13 +61,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
   #include "spelmode.h"
 
-  #if defined(TURBO_C)
-    #include "tc_types.h"
-  #elif defined(WATCOM)
-    #include "spelwatc.h"
-  #else
-    #error   NO TOOOL SPECIFIED
-  #endif
+#include "spelwatc.h"
 
   #include <stdlib.h>
   #include <ctype.h>
@@ -81,13 +75,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define RASTER_SIZE 128*64/8
 
 
-#ifdef RECOGTEST
- extern int16_t show;
- extern int16_t begshow;
-#endif
 
- extern dQ SPQ;     //Q;
- extern int16_t back_flag;             /*   ACT !!! see tg_spell */
 
 
 /*=================================================================== */
@@ -99,15 +87,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
                        int16_t cur_part[], int16_t * entire);
   static int16_t compwrd (SOBJ * obj, SWORD * w1, SWORD * w2);
 
-#ifdef V_RECOG
-  static int16_t form_raster (SOBJ *, SPOS *);
-  static int16_t back_recog (SOBJ *, SWORD *, int16_t, int16_t, int16_t * );
-  static void set_last_symb(struct segm  *,char  *);
-  static void  set_tif_strip(struct segm  *,char  *,int16_t *,int16_t *);
-  static int16_t fill_raster();
-#else
   #define back_recog(a,s,c,v,b) ((a=a),0)
-#endif
 
 
 
@@ -136,12 +116,6 @@ int16_t checkobj (SOBJ * obj)
     ||(val > RMobj_no)
     )
   {
-#ifdef OBJPR
-#ifdef OBJPR_REJECT
-   prtobj (obj,val,0);
-   PRINTF ("!*!*!*!*!*!*! OBJECT REJECTED !*!*!*!*!*!*!");
-#endif
-#endif
    return (No);
   }
 
@@ -672,19 +646,6 @@ int16_t selectwrd (SOBJ * obj, LTIMG ** wrddef)
 	      + VMwrd_low_alt_nmb * wrd->low_alt_nmb
 	      /* +  VMwrd_dif_alt_wt  *  wrd->dif_wt */ ;
 
-#ifdef S_COMMENTS
-
-	if (val > VMwrd_no)
-	{
-#ifdef WORDPR
-#ifdef WORDPR_REJECT
-		prtwrd(obj,wrd,0,val);
-		PRINTF ("-----SELECTWRD: uint16_t REJECTED -----");
-#endif
-#endif
-		return (No);
-	}
-#endif
 	{
 		int16_t  i;
 		int16_t not_first=0;
@@ -729,22 +690,10 @@ int16_t selectwrd (SOBJ * obj, LTIMG ** wrddef)
 		    ||(obj->part->type_sp & T_BLANK) /* or blank positions ?               */
 		   )
 			setwrd_changed (obj,wrddef,wrd); /* change alts of the word to be correct*/
-#ifdef WORDPR
-#ifdef WORDPR_ACCEPT
-		prtwrd(obj,wrd,wrd->mark,val);
-		PRINTF ("*****SELECTWRD: uint16_t ACCEPTED *****");
-#endif
-#endif
 		return (Ok);
 	}
 	else
 	{
-#ifdef WORDPR
-#ifdef WORDPR_REJECT
-		prtwrd(obj,wrd,wrd->mark,val);
-		PRINTF ("-----SELECTWRD: uint16_t REJECTED -----");
-#endif
-#endif
 		return (No);
 	}
 }
@@ -873,379 +822,6 @@ Compwrd_next:
 
 }
 
-#ifdef V_RECOG
-/****************************************************************************/
-/* This procedure gives estimation of the word->pos[pi]->alt[ai]->lt->code
-   with respect to the position's original image in tif-file.
-   The last one is specified by its envelope:
-    word->pos->tifref.(row, col, width, height).
-
-   Reply:
-    Yes - the alternative is estimated, *val = estimation,
-    No  - the alternative cannot be estimated (should be rejected)
-									    */
-/****************************************************************************/
-extern uchar * letters_pidx_table;
-static  back_recog(SOBJ * obj,
-                      SWORD * word,
-                      int16_t pi, int16_t ai,
-                      int16_t * val
-		     )
-{
- int16_t i,j;
- char fl=0;
- int16_t code;
- int32_t isq = 0;        /* the eBOX structure item */
- uint16_t icosinus;
- struct tifref * wt;
- char hyp[10];
- t_answer ans[10];
-
- hyp[0]=word->pos[pi]->alt[ai].lt->code;
- hyp[1]=_2low(hyp[0]);   /* LEPIK */
- hyp[2]=0;
- code = hyp[0];             /* int code is used as an arg of makeBOX() */
- wt = &(word->pos[pi]->tif_ref);
-
- *val = -VMwrd_doubt_pen;              /* default doubt penalty */
-
-#ifdef S_COMMENTS
-
-/* 1-st, check the proportionality index:                                  */
-/* may be the hyp with the given width&height is not allowed by the index  */
- if (wt->width < wt->height)
-  i = wt->width*16 / wt->height;
- if (wt->width == wt->height)
-  i = 16;
- if (wt->width > wt->height)
-  i = 32 - wt->height*16 / wt->width;
-/* proport.index index i calculated; it has to be in the range,            */
-/*  specified in the letter_pidx_table el(min,max), pointed by the hyp:    */
- j = hyp[0] * 2;   /* pointer to the letter_pidx_table el                  */
- if ( (i<letters_pidx_table[j]) || (i>letters_pidx_table[j+1]) )
-  {
-   *val=-VMwrd_propind_pen; /* the hyp is not allowed: penalty & go away ! */
-   return No;
-  }
-/* the hyp is allowed, let's check it via BOX:                             */
-
-#endif
-
-
- if (!(form_raster (obj, word->pos[pi])))
-  return (No);
-#ifdef S_COMMENTS
- if (word->pos[pi]->e_BOX.isq) /*is it 1-st time we're checking the pos ? */
-  fl=1;
- embBOX(raster,wt->height,wt->width,hyp,ans,fl,word->pos[pi]->e_BOX.isq,0);
-#endif
- embBOX(raster,wt->height,wt->width,hyp,ans,fl,isq,0);
- icosinus=ans[0].iprob;
-/***     PRINTF ("%s %u ",ans[0].ltr,icosinus);  ***/
- if (icosinus)
-  *val = make_probBOXf (code, &icosinus);
-
- if ( (*val) > PROB_SURE )
-  return (Ok);
- if ( (*val) > 0 )                 /* not sure ?                         */
-  *val = -VMwrd_doubt_pen;         /* Your default doubt penalty, please */
- return (No);
-
- }
-
-/****************************************************************************/
-/* Andrew Leman's responsibility :
-									    */
-/****************************************************************************/
-static char *Plst[]=        /* The matter of what to discriminate : */
- {"   ",
-  "MwW",
-  "1liItfr",
-  "nhu",
-  "Y",
-  "/"
- };
-static int16_t Pl=6;            /* N_of items in the Discr.Table */
-static int16_t Proi[][6]=       /* the Discriminating Table:     */
- {
-  {255,230,200,120,70, 0},  /* all DEFAULT       	 */
-  {255,180,100,70, 40, 0},  /* mw  VERY BAD		 */
-  {255,220,160,100,60, 0},  /* 1il NOT VERY BAD 	 */
-  {255,220,160,100,70, 0},  /* nu  BAD 			 */
-  {255,230,200,120,70, 0},  /* all MEDIUM       	 */
-  {255,240,220,150,70, 0}   /* /   RELIABLE 		 */
-  };
-static uint16_t prob[7]={32768, 32113, 31455, 30475, 29200, 0,0};
-
-/* ??? old static Proi independent of symbs (no discrimination) :
-static uint16_t mark[7]={32767,32685,30474, 29491, 27525, 0, 0};
-static int16_t Proi[7]={255, 240,200,150,50,0,0};
-   ??? */
-
-/****************************************************************************/
-/* This procedure converts cosinus between two BOX matrices
-   to discrete probability. The convertion depends on a symbol
-   being recognized, using a reliability (a so-called
-   "discriminating") table Proi
-									    */
-/****************************************************************************/
-static int16_t make_probBOXf(int16_t ltr, uint16_t  *fi)
-{
- int16_t result=0;
- int16_t  px, *pi1, *pi2;
- uint16_t wcos, *pb1, *pb2;
- char pl;
- int16_t  w1;
-
- for (pl=1; pl<Pl; pl++)
-  if (STRCHR(Plst[pl],(int16_t)ltr))
-   goto Discret;
- pl=0;
-Discret:
- wcos=*fi;
- for (px=0,pb1=prob,pi1=Proi[pl],pb2=pb1+1,pi2=pi1+1;
-      px<5; px++, pi1++, pb1++,pi2++,pb2++)
-  {
-   if (wcos >= *pb2)
-    {
-     w1 = proport(wcos,*pb1,*pb2,*pi1,*pi2);
-     if (w1>254)
-      w1=254;
-     result = w1 & 0x00fe;
-     break;
-    }
-  }
-
-  return(result);
-}
-
-#ifdef S_COMMENTS
-/****************************************************************************/
-/* This procedure converts cosinus between two BOX matrices
-   to discrete probability. The convertion is independent of
-   a symbol being recognized. Isn't used more
-									    */
-/****************************************************************************/
-static int16_t make_probBOXf_old (uint16_t  *fi)
- {
-  int16_t prob, px, *pi1, *pi2;
-  uint16_t wcos, *pb1, *pb2;
-  wcos = *fi;
-      for (px=0,pb1=mark,pi1=Proi,pb2=pb1+1,pi2=pi1+1;
-	   px<5; px++, pi1++, pb1++,pi2++,pb2++)
-       {
-	 if (wcos >= *pb2)
-	   { prob = proport(wcos,*pb1,*pb2,*pi1,*pi2);
-	     if (prob>254) prob=254;
-	     break;
-	   }
-       }
-
-  return(prob);
- }
-#endif
-
-/****************************************************************************/
-/*
-									    */
-/****************************************************************************/
-form_raster(SOBJ * obj, SPOS * pos)
-
-{
- if ((pos->tif_ref.width==0)||(pos->tif_ref.height==0))
-  return No;
-#ifdef S_COMMENTS
- if ( CHECKTIF ||        /* ????   */
-      (pos->type_sp & T_LINE)      /* new-line pos ?    */
-    )
-#endif
-  {
-   int32_t sh;
-   if (!adjust_tif(obj,pos))
-    return (No);
-   sh=(int32_t)tif_st.shift*Q.tif_line_lth;
-   trseek(sh);
-   if (seek_and_read(Q.tif_file,tif_st.lth,tif_st.buf,sh) == -1)
-    return (No);
-   }
- fill_raster(raster,tif_st.buf,pos->tif_ref.col,
-		     (pos->tif_ref.row-1)-tif_st.shift,
-		     pos->tif_ref.width,pos->tif_ref.height,
-		     Q.tif_line_lth,T->black_white);
- return (Ok);
-}
-
-/****************************************************************************/
-/*
-									    */
-/****************************************************************************/
-adjust_tif(SOBJ * obj, SPOS * pos)
- {
-  uint16_t  min,max;
-
-  set_tif_strip(pos->tif_ref.segm,pos->tif_ref.symb,&min,&max);
-  tif_st.shift=min;
-  tif_st.lth=(max-min+1)*Q.tif_line_lth;
-  if (tif_st.lth > tif_st.buf_size)
-   {
-#ifdef SYSPR_ERROR
-    PRINTF("TIF buffer is too small (%d) need %x\n",obj->nmb,
-		   tif_st.lth);
-#endif
-     return 0;
-   }
-  return 1;
- }
-
-/****************************************************************************/
-/*
-									    */
-/****************************************************************************/
-void set_tif_strip(struct segm  *segm,char  *symb,int16_t*min,int16_t*max)
-
- {
-  char  *savesymb;
-  char  *savesegm;
-  int16_t i;
-
-  savesymb=Q.ns_symb;
-  savesegm=Q.ns_segm;
-  Q.ns_segm=segm;
-  skip_letter_in_line(segm,0);
-  while (Q.ns_symb!=symb)
-    next_symb(YES,YES,YES,Q.ns_segm,Q.ns_symb);
-  *min=Q.stack->map_ref.row;
-  *max=*min+Q.stack->map_ref.height;
-  while (next_symb(YES,YES,YES,Q.ns_segm,Q.ns_symb))
-   {
-    if (*min > (i=Q.stack->map_ref.row))
-      *min=i;
-    if (*max < (i=i+Q.stack->map_ref.height))
-      *max=i;
-   }
-  set_last_symb(savesegm,savesymb);
- }
-
-/****************************************************************************/
-/*
-									    */
-/****************************************************************************/
-void set_last_symb(struct segm  *savesegm,char  *savesymb)
- {
-  Q.ns_segm=savesegm;
-  skip_letter_in_line(savesegm,0);
-  while ((Q.ns_symb != savesymb) &&
-    (next_symb(YES,YES,YES,Q.ns_segm,Q.ns_symb)));
- }
-
-
-/* ????    static char stick[]={'?',0}; ???? */
-
-/****************************************************************************/
-/*
-									    */
-/****************************************************************************/
-check_voc()
- {
-  if(Q.v_state.vocfree)
-    return(NO);
-  else
-   {
-    tre_st.lth=0;
-    tif_st.lth=0;
-    return(YES);
-   }
- }
-
-/****************************************************************************/
-/*
-									    */
-/****************************************************************************/
-check_tre()
- {
-  if(tre_st.lth)
-    return(NO);
-  else
-   {
-    if(Q.v_state.vocfree)
-      write_all_file(Q.temp_voc_file,V_POINT(Q.v_state.vocseg,0),
-                          (uint32_t)Q.v_state.vocfree);
-    Q.v_state.vocfree=0;
-    return(YES);
-   }
- }
-
-/****************************************************************************/
-/*
-									    */
-/****************************************************************************/
-check_tif()
- {
-  if(tif_st.lth)
-    return(NO);
-  else
-   {
-    if(Q.v_state.vocfree)
-      write_all_file(Q.temp_voc_file,MK_FP(Q.v_state.vocseg,0),
-                             (uint32_t)Q.v_state.vocfree);
-    Q.v_state.vocfree=0;
-    return(YES);
-   }
- }
-
-/****************************************************************************/
-/*
-									    */
-/****************************************************************************/
-static int16_t fill_raster(char raster[], char  *tif_buf,
-                    int16_t x_map, int16_t y_map, int16_t t_wth, int16_t t_hght,
-                    int16_t tif_line_lth, int16_t status)
-      /* check y_map ???? */
-/*
-	This procedure writes part of tif lane into raster
-	corresponding to tif address of current symbol in ed_file.
-*/
- {
-   int16_t tx_map;        /* curr byte in tiff-line                   */
-   int16_t ty_map;        /* curr         tiff-line                   */
-   int16_t tx_wth;        /* tiff width (bytes)                       */
-   int16_t  xx;      /* curr byte in curr result-line                 */
-   int16_t dest;     /* destination: x_map%8                          */
-		 /* it will be used for tiff shift (left) while   */
-		 /* move to raster                                */
-   uint16_t two; /* the two bytes to use for shift & move     */
-   uchar *c,*cc;
-   uchar  *tt;
-
-   tx_map=x_map/8;		/* |tx_map                         */
-   dest=x_map%8;		/* |dest   |    8    |    8    |.. */
-   tx_wth=(t_wth+7)/8;		/* total lth (bytes) */
-		 /* set init state:                               */
-   memset (raster,0,RASTER_SIZE);  /* of raster                   */
-   if ( tx_wth*t_hght > RASTER_SIZE )
-     return -1;
-			/* move & shift two bytes */
-   c=raster;
-   for  ( ty_map=y_map; ty_map < y_map+t_hght; ty_map++) /* tiff lines*/
-    {
-     tt=tif_buf+(int32_t)ty_map*(int32_t)tif_line_lth+tx_map;
-     for  ( xx=0; xx < tx_wth; xx++,c++,tt++)        /* tiff bytes*/
-      {
-       cc=&two;
-       *(cc+1)=*tt;
-       *cc=*(tt+1);
-       two= two << dest;		/* shift to the left bound */
-       *c=*(cc+1);			/* only senior byte has been formed */
-       if (status)
-	 *c=~(*c);
-      }
-     *(c-1) &= ( 0xFF << (tx_wth*8-t_wth));
-      /* set the rest of the last byte in the line to be zero */
-    }
- return 0;
- }
-
-#endif
 
 
 

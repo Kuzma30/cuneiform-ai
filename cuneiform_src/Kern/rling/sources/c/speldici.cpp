@@ -176,9 +176,7 @@ pchar full_name(puchar w, puchar n);
 
 /* -- Data -- */
 
-extern uchar alphabet[][ABCSIZE];
 
-extern char tiger_dir[40];
 
 /**************************************************************************/
 /***********      Locals section.     *************************************/
@@ -225,9 +223,6 @@ uchar * load_stat_dict(char *point)
 	/* -- Read whole static dictionary file. -- */
 	size = read_all_vtab(7, point);
 	if (size == -1) {
-#ifdef SYSPR_ERROR
-		PRINTF("Unable to open TREE.VOC \n");
-#endif
 		ErrorExit(RLING_ERROR_CANT_OPEN_TABLE);
 		//return (uchar  *)dict;
 	} else {
@@ -306,18 +301,10 @@ uchar * load_stat_dict(char *point)
 	point = (char*)(dict->root + dict->size); // temp: for return value counting.
 
 	if ((point = (char*)(load_specABC((uchar*)(point), language))) == NULL) {
-#ifdef SYSPR
-		PRINTF( "\n SPELLER: Unable to open Special voc...\n");
-#endif
 		return (uchar *) dict;
 	}
 
 	if (!loadArtBase(language)) {
-#ifdef SYSPR
-		PRINTF( "\n SPELLER: Problems to load special"
-				" replacement table...\n"
-		);
-#endif
 		return (uchar *) dict;
 	}
 

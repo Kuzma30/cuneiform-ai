@@ -60,15 +60,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
   #include "spelmode.h"
 
-  #if defined(TURBO_C)
-    #include "tc_types.h"
-  #elif defined(WATCOM)
-    #include "spelwatc.h"
-  #elif defined(THINK_C)
-    #include "spelthin.h"
-  #else
-    #error   NO TOOOL SPECIFIED
-  #endif
+#include "spelwatc.h"
 
   #include "speldefs.h"
   #include "spelfunc.h"
@@ -105,9 +97,6 @@ uchar  * load_specABC (uchar  *point, int16_t Country)
 // Reading *.art file ( art-dictionary ).
   size = read_all_vtab( 8, (char *)SpABCroot );
   if (size == -1L ) {
-    #ifdef SYSPR_ERROR
-      PRINTF("Unable to open %s \n", w);
-    #endif
     return NULL;
   }
 
@@ -116,9 +105,6 @@ uchar  * load_specABC (uchar  *point, int16_t Country)
   }
 
   if ( SpABCroot->voc_no >= SP_ABC_NO ) {
-    #ifdef SYSPR_ERROR
-      PRINTF("Too many specABC: %d\n", SpABCroot -> voc_no);
-    #endif
     return (NULL);
   }
 

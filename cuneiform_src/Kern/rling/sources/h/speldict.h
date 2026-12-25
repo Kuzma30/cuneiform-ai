@@ -95,11 +95,6 @@
 
 #define STAT_DICT_SIGN  "CTCDict"
 
-#ifdef S_COMMENTS
-#if sizeof( STAT_DICT_SIGN ) > 8
-#error Check header size for static dictionary.
-#endif
-#endif
 
 #define ABCSIZE  66             /* size of alfabet <= 64          ??? */
 #define POS_ROOT 0x07           /* mask on 3 first buits in VERTV ??? */

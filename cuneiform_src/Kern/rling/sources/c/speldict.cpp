@@ -67,19 +67,12 @@
 
 #include "spelmode.h"
 
-#if defined(TURBO_C)
-#include "tc_types.h"
-#elif defined(WATCOM) || defined(THINK_C_5)
 #include "spelwatc.h"
-#elif defined(THINK_C)
-#include "spelthin.h"
-#else
-#error   NO TOOOL SPECIFIED
-#endif
 
 #include "speldefs.h"
 #include "spelfunc.h"
 #include "tigeremulate.h"
+#include "rlglobals.h"
 
 /* ------ Export section. ------------------------------------------- */
 /* -- Code -- */
@@ -88,27 +81,7 @@ int16_t search(KEYTYPE *word, int16_t *wordsize, LTIMG * wrddef[],
 		struct dict_state * dict);
 
 /* -- Data -- */
-extern uchar alphabet[3][ABCSIZE];  /* defined [3] in spelabc.cpp */
-extern KEYTYPE codetable[256];
 
-#ifdef S_COMMENTS
-
-/* 03-22-93 10:51pm, Mike                 */
-/* 03-22-93 10:52pm, Mike -- See above... */
-uchar alphabet[][ABCSIZE]= {
-	{	'\'','A','.','Ћ','Џ','.','.','’','B','C','Ђ','D','E','.','.',
-		'.','ђ','F','G','H','I','.','.','.','.','J','K','L','M','N',
-		'Ґ','O','.','™','.','.','P','Q','R','S','T','U','љ','.','.',
-		'.','V','W','X','Y','.','Z'},
-	{	'\'','a','ѓ','„','†','…',' ','‘','b','c','‡','d','e','€','Љ',
-		'‰','‚','f','g','h','i','‹','Њ','Ќ','Ў','j','k','l','m','n',
-		'¤','o','“','”','•','ў','p','q','r','s','t','u','Ѓ','–','—',
-		'Ј','v','w','x','y','�','z'}
-};
-
-KEYTYPE codetable[256];
-
-#endif
 /*************************************************************************/
 /*                Locals section.                                        */
 /*************************************************************************/
@@ -603,7 +576,7 @@ int16_t fillgap(KEYTYPE * word, int16_t cnt, LTIMG * wrddef[], int16_t gapcont) 
 			for (i = 0; i < abcSize; ++i) {
 				if (VERTP_EXIST(xndptr) != 0) {
 					chkfill(word, cnt, wrddef, gapcont, &fillfind,
-							alphabet[0][i], &gaplt);
+							rl_abc.alphabet[0][i], &gaplt);
 				}
 				xndptr += shift * VERTP_SIZE;
 			}
@@ -622,11 +595,11 @@ int16_t fillgap(KEYTYPE * word, int16_t cnt, LTIMG * wrddef[], int16_t gapcont) 
 		xndptr += xlthorshift;
 
 		chkfill(word, cnt, wrddef, gapcont, &fillfind,
-				alphabet[0][VERTV_KEY(xndptr)], &gaplt);
+				rl_abc.alphabet[0][VERTV_KEY(xndptr)], &gaplt);
 		while ((shift = brother2(xndptr)) != 0) {
 			xndptr += shift;
 			chkfill(word, cnt, wrddef, gapcont, &fillfind,
-					alphabet[0][VERTV_KEY(xndptr)], &gaplt);
+					rl_abc.alphabet[0][VERTV_KEY(xndptr)], &gaplt);
 		}
 
 		if (fillfind > 0)
@@ -683,7 +656,7 @@ int16_t chkfill(KEYTYPE * word, int16_t cnt, LTIMG * wrddef[], int16_t gapcont,
 
 	CheckFirstFind: if (*fillfind == 0) { /* 1-st find */
 		if (gapcont == 0) {
-			word[cnt] = codetable[symb];
+			word[cnt] = rl_abc.codetable[symb];
 		}
 		*fillfind = 1;
 	}
@@ -714,7 +687,7 @@ int16_t tailout(int16_t cnt, int16_t rest, KEYTYPE * wptr, LTIMG * wrddef[],
 				/* ---------------------------------------------------------- */
 				wrddef[xj]->lt = xxgaplt;
 				xxgaplt->attr = 1;
-				xxgaplt->code = alphabet[0][TAILSET_CH(xxptr)];
+				xxgaplt->code = rl_abc.alphabet[0][TAILSET_CH(xxptr)];
 				wptr[xj] = TAILSET_CH(xxptr); /* output ch instead of BLANK */
 			} else if (xxgaplt == NULL || (xxgaplt && last_bl != -1 && (xxgaplt
 					== (LT *) &wrddef[last_bl]->std))) {
@@ -722,14 +695,14 @@ int16_t tailout(int16_t cnt, int16_t rest, KEYTYPE * wptr, LTIMG * wrddef[],
 				xxgaplt--;
 				do {
 					xxgaplt++;
-					if (xxgaplt->code == alphabet[0][TAILSET_CH(xxptr)]) {
+					if (xxgaplt->code == rl_abc.alphabet[0][TAILSET_CH(xxptr)]) {
 						break;
 					}
 				} while (!(xxgaplt->attr & EOLIST));
-				if (xxgaplt->code != alphabet[0][TAILSET_CH(xxptr)]) {
+				if (xxgaplt->code != rl_abc.alphabet[0][TAILSET_CH(xxptr)]) {
 					(xxgaplt)->attr = 0;
 					(++xxgaplt)->attr = 1;
-					(xxgaplt)->code = alphabet[0][TAILSET_CH(xxptr)];
+					(xxgaplt)->code = rl_abc.alphabet[0][TAILSET_CH(xxptr)];
 				}
 			}
 			/* ------------------------------------------------------------ */

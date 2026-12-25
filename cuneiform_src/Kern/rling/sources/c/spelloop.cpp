@@ -89,16 +89,7 @@
 
 #include "tigeremulate.h"
 /*
- #if defined(TURBO_C)
- #include "tc_types.h"
- #include <dir.h>
- #elif defined(WATCOM)
- #include "spelwatc.h"
- #elif defined(THINK_C)
- #include "spelthin.h"
- #else
- #error   NO TOOOL SPECIFIED
- #endif
+#include "spelwatc.h"
  */
 #include <ctype.h>
 #include <time.h>
@@ -130,21 +121,12 @@
 #endif
 
 //////////////////////////////////////////////////////////////////////////////////////
-extern int16_t total_words;
 
 uint32_t progress_set_step(uint32_t volume);
 uint32_t progress_set_percent(uint32_t volume);
 ////////////////////////////////
 void ErrorExit(int Code);
 ////////////////////////////////
-#ifdef SECOND_PASS
-
-extern RSTAT rst[];
-extern int16_t rst_last;
-extern uchar ast[MAX_ARTS];
-extern ARTS artbase[];
-
-#endif
 
 // AK kill all stupid macros
 //#define st Q.st
@@ -167,20 +149,10 @@ static int16_t anal_part_wrd(SOBJ*, LTIMG**, struct dict_state*, user_voc*, int1
 /*                                                                     */
 /***********************************************************************/
 
-#ifdef TIMETEST
-static char time_buf[80]; /* buff to output time */
-#endif
 
 static char *q_free_alloc_mem; /* poiter to save SPQ.free_alloc_mem */
 
-extern dQ SPQ; //Q;
-extern char spell_buff_pool[]; // 08-13-93 07:40pm, Mike
-extern char spell_buff_out[]; // 08-13-93 07:40pm, Mike
 
-#ifdef SECOND_PASS
-voc_state wvoc;
-WSTACK wstack;
-#endif
 
 #ifdef  RUS_ENG_LANG
 #endif
@@ -201,10 +173,6 @@ int16_t spelling(uchar *beg, int32_t size) {
 /*  Batch_setup                                                           */
 /**************************************************************************/
 static int16_t batch_setup(void) {
-#ifdef S_COMMENTS
-	initcode(); /* see spellfun : these are symb */
-	initstdn(); /*                convert tables */
-#endif
 	/*  Static dictionary initialisation */
 
 	init_stat_dict(&SPQ.d_state);
@@ -310,14 +278,7 @@ int16_t ed_conv(struct dict_state * dict, user_voc voc_array[], int16_t voc_no)
 	 fprintf(dbg_f,"ed_conv entered\n");
 	 fclose(dbg_f);
 	 */
-#ifdef V_RECOG
-	back_flag=1; /* back_recog required                  */
-#endif
 
-#ifdef SECOND_PASS
-	rst_last=0;
-	memset(ast,0,sizeof(ast));
-#endif
 
 	rl_word.obj.nmb = 0;
 
@@ -466,7 +427,6 @@ int16_t ed_conv(struct dict_state * dict, user_voc voc_array[], int16_t voc_no)
 				outobj(&rl_word.obj, rl_word.part); /* modify ed, if any best alts differ from originals*/
 TPR			(outobj done)
 		}
-#ifndef SECOND_PASS
 		else
 		{
 			if (ret==No) /* no good words found */
@@ -477,13 +437,7 @@ TPR			(outobj done)
 				TPR(setblue done)
 			}
 		}
-#endif
 
-#ifdef SECOND_PASS
-		TPR(pull to stat)
-		pull_to_stat(ret,&rl_word.obj,rl_word.part,rl_word.wrdimg,rl_word.wrddef);
-		TPR(pull to stat done)
-#endif
 	}
 	/* ====================== end of readobj loop =========================== */
 	ret=rl_word.obj.nmb;
@@ -493,21 +447,6 @@ TPR			(outobj done)
 	 */
 	/****************        S E C O N D     P A S S      **********************/
 
-#ifdef  SECOND_PASS
-
-	while(wstack.depth>0)
-	{
-		wstack.depth--;
-		wstack.last--;
-		if((*wstack.last)->voc) continue;/* do not consider word from dictionary*/
-		SPQ.ns_segm=(*wstack.last)->segm;
-		SPQ.ns_symb=(*wstack.last)->symb;
-		rl_word.obj.nmb=(*wstack.last)->nmb-1;
-		readobj(S_OLDOBJ,&rl_word.obj);
-		stat_replacements(&rl_word.obj);
-		setobj_blue (&rl_word.obj);
-	}
-#endif
 	return (ret);
 }
 
@@ -574,187 +513,3 @@ int16_t anal_part_wrd(SOBJ * obj, LTIMG * wrddef[], struct dict_state * dict,
 	return (Ok);
 }
 ///////////////////////////////////////////////////////////////////////////
-#ifdef SECOND_PASS
-/**************************************************************************/
-/*    Function put_to_stat() puts one-part object into statistical        */
-/*        vocabulary and word stack for spelling second pass.             */
-/**************************************************************************/
-
-int16_t pull_to_stat(int16_t status,SOBJ*obj,SPART *part,
-		LTIMG wrdimg[],LTIMG *wrddef[])
-{
-	int16_t i;
-	int16_t lth;
-
-	if(obj->pos_part_nmb!=1)
-	return(No);
-
-	if(wstack.depth==MAX_WSTACK_DTH)
-	error_exit(ERR_voc,MEM_ERROR);
-
-	lth= ( status == Ok ) ?
-	set_img_for_found(obj,part,wrdimg)
-	:
-	set_img_for_notfound(obj,part,wrdimg);
-
-	for(i=0;wrdimg[i].lt;i++)
-	wrddef[i]=wrdimg+i;
-	wrddef[i]=NULL;
-
-	if(look_through_voc(&lth,wrddef,&wvoc,VOC_W,1,wstack.last)<0)
-	error_exit(ERR_voc,MEM_ERROR);
-
-	investigate_word(status,obj,wrddef,*wstack.last);
-
-	if((wstack.depth)&&((*(wstack.last-1))->nmb==(obj->nmb-1)))
-	set_context(*(wstack.last-1),*wstack.last);
-	wstack.depth++;
-	wstack.last++;
-	return(Ok);
-
-}
-/**************************************************************************/
-/*  Function investigate_word() sets up word token according to object    */
-/*  and wrddef description.                                               */
-/**************************************************************************/
-
-void investigate_word(int16_t status,SOBJ *obj,LTIMG *wrddef[],
-		WTOKEN *token)
-{	char fst_lt=1;
-	token->nmb=obj->nmb;
-	token->segm=obj->tif_ref.segm;
-	token->symb=obj->tif_ref.symb;
-	token->voc= ( status == No ) ? 0 : obj->part->word->voc_kind;
-	token->r_cont=C_UNREC;
-	token->l_cont= (obj->type & T_STMT ) ? C_STBEG : C_UNREC;
-	token->type=0;
-	if(*wrddef)
-	do
-	switch(symcode((*wrddef)->lt))
-	{	case E_CP: if(fst_lt)
-		token->type|=W_NAME;
-		else
-		token->type|=W_CAP;
-		break;
-
-		case E_OD : token->type|=W_LOW;
-		break;
-
-		case _WDV:
-		case E_DL: token->type|=W_DELIM;
-		break;
-
-		case _BLK: token->type|=W_BAD;
-		break;
-
-		case _DIG: token->type|=W_DIG;
-		break;
-
-	}
-	while(fst_lt=0,*(++wrddef));
-	if(
-			((token->type&W_LOW)&&(token->type&W_CAP))
-			||
-			((token->type&W_LOW)&&(token->type&W_DIG))
-			||
-			((token->type&W_CAP)&&(token->type&W_DIG))
-	)
-	{	token->type&=~(W_DIG|W_CAP|W_LOW);
-		token->type|=W_MIXED;
-	}
-	if(token->type&W_CAP)
-	token->type&=~W_NAME;
-}
-/*****************************************************************************/
-/*  Function set_context(T1,T2) sets context flags between word 1 and 2      */
-/*****************************************************************************/
-void set_context(WTOKEN *left,WTOKEN *right)
-{	uchar flags;
-	if( right->l_cont & C_STBEG )
-	left->r_cont=C_STEND;
-	else
-	{
-		right->l_cont=left->r_cont=0;
-		if( left->l_cont & C_STBEG)
-		right->l_cont|=C_FIRST;
-		flags=(left->type)&(~(W_DELIM|W_CHECK));
-		right->l_cont|=flags;
-		flags=(right->type)&(~(W_DELIM|W_CHECK));
-		left->r_cont|=flags;
-
-	}
-}
-/****************************************************************************/
-/*           set_img_for found() sets up wrdimg for word found              */
-/****************************************************************************/
-
-int16_t set_img_for_found(SOBJ *obj,SPART *part,LTIMG wrdimg[])
-{	int16_t in_obj,in_part=0,in_word=0;
-	int16_t in_art;
-	for( in_obj= part->beg; in_obj < part->end; in_obj++,in_part++,in_word++)
-	{	wrdimg[in_word].blank=0;
-		wrdimg[in_word].lt=(LT *)&wrdimg[in_word].std;
-		if ( in_art=part->art[in_part] )
-		{	wrdimg[in_word].lt->code=artbase[in_art].obj1;
-			wrdimg[in_word].lt->attr=EOLIST;
-
-			if(artbase[in_art].sr2)
-			{	in_obj++;
-				in_part++;
-			}
-			if(artbase[in_art].obj2)
-			{	in_word++;
-				wrdimg[in_word].blank=0;
-				wrdimg[in_word].lt=(LT *)&wrdimg[in_word].std;
-				wrdimg[in_word].lt->code=artbase[in_art].obj2;
-				wrdimg[in_word].lt->attr=EOLIST;
-			}
-		}
-		else
-		{
-			wrdimg[in_word].lt->code=obj->pos[in_obj].alt[
-			part->word->altn[in_word]].orig.code;
-			wrdimg[in_word].lt->attr=obj->pos[in_obj].alt[
-			part->word->altn[in_word]].orig.attr|EOLIST;
-
-		}
-	}
-	wrdimg[in_word].lt=NULL;
-	return in_word-1; /* It seems it's true... */
-}
-/****************************************************************************/
-/* set_img_for_notfound() sets up wrdimg according original first           */
-/*    alternatives. BLANK is treated as ordinal letter.                     */
-/****************************************************************************/
-int16_t set_img_for_notfound(SOBJ *obj,SPART *part,LTIMG wrdimg[])
-{	int16_t in_obj,in_word=0;
-
-	for( in_obj= part->beg; in_obj < part->end; in_obj++,in_word++)
-	{	wrdimg[in_word].blank=0;
-		wrdimg[in_word].lt=(LT *)&obj->pos[in_obj].orig;
-	}
-	wrdimg[in_word].lt=NULL;
-	return in_word-1;
-}
-/***************************************************************************/
-/*  stat_replacements() looks for possibility to invoke replacements of    */
-/* alternatives  occured over page.                                        */
-/***************************************************************************/
-int16_t stat_replacements(SOBJ *obj)
-{	int16_t in_obj,in_tab,in_pos;
-	int16_t ret=No;
-	for(in_obj=0;in_obj<obj->pos_part[obj->pos_part_nmb];in_obj++)
-	for(in_tab=0; in_tab<rst_last;in_tab++)
-	if( obj->pos[in_obj].orig.code==rst[in_tab].was)
-	for(in_pos=1;in_pos<obj->pos[in_obj].alt_nmb;in_pos++)
-	if(obj->pos[in_obj].alt[in_pos].orig.code==rst[in_tab].be)
-	{	if(obj->pos[in_obj].orig.attr-
-				obj->pos[in_obj].alt[in_pos].orig.attr<DIF_for_stat_repl)
-		{	outpos_exch (obj,in_obj,in_pos);
-			ret=Ok;
-		}
-		break;
-	}
-	return ret;
-}
-#endif

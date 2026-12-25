@@ -69,15 +69,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
   #include "spelmode.h"
 
-  #if defined(TURBO_C)
-    #include "tc_types.h"
-  #elif defined(WATCOM)
-    #include "spelwatc.h"
-  #elif defined(THINK_C)
-    #include "spelthin.h"
-  #else
-    #error   NO TOOOL SPECIFIED
-  #endif
+#include "spelwatc.h"
 
   #include <stdlib.h>
   #include <ctype.h>
@@ -90,36 +82,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define st Q.st
 
-extern dQ  SPQ;      //Q;         /* .... */
-extern int16_t searcmode;             /* .... */
 
 /************************************************************************/
-extern STD std_abc;
 
-#ifdef S_COMMENTS
-uchar all_lt[]=
-{
-  /*0    1    2    3    4    5    6    7    8    9    A    B    C    D    E    F */
-
-    0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
-    0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,_SP1,_SP2,
- _SPC,_TRM,E_DL,E_DL,_DIG,E_DL,E_DL,_APF,E_DL,E_DL,E_DL,E_DL,E_DL,_WDV,_TRM,E_DL,
- _DIG,_DIG,_DIG,_DIG,_DIG,_DIG,_DIG,_DIG,_DIG,_DIG,E_DL,E_DL,E_DL,E_DL,E_DL,_TRM,
- E_DL,E_CP,E_CP,E_CP,E_CP,E_CP,E_CP,E_CP,E_CP,E_CP,E_CP,E_CP,E_CP,E_CP,E_CP,E_CP,
- E_CP,E_CP,E_CP,E_CP,E_CP,E_CP,E_CP,E_CP,E_CP,E_CP,E_CP,E_DL,E_DL,E_DL,   0,   0,
-    0,E_OD,E_OD,E_OD,E_OD,E_OD,E_OD,E_OD,E_OD,E_OD,E_OD,E_OD,E_OD,E_OD,E_OD,E_OD,
- E_OD,E_OD,E_OD,E_OD,E_OD,E_OD,E_OD,E_OD,E_OD,E_OD,E_OD,E_DL,E_DL,E_DL,   0,   0,
-
- R_CP,R_CP,R_CP,R_CP,R_CP,R_CP,R_CP,R_CP,R_CP,R_CP,R_CP,R_CP,R_CP,R_CP,R_CP,R_CP,
- R_CP,R_CP,R_CP,R_CP,R_CP,R_CP,R_CP,R_CP,R_CP,R_CP,R_CP,R_CP,R_CP,R_CP,R_CP,R_CP,
- R_OD,R_OD,R_OD,R_OD,R_OD,R_OD,R_OD,R_OD,R_OD,R_OD,R_OD,R_OD,R_OD,R_OD,R_OD,R_OD,
-    0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
-    0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
-    0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
- R_OD,R_OD,R_OD,R_OD,R_OD,R_OD,R_OD,R_OD,R_OD,R_OD,R_OD,R_OD,R_OD,R_OD,R_OD,R_OD,
-    0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0
-};
-#endif
 /* ------------------------------------------------------------------ */
 
 
@@ -342,22 +307,6 @@ return (wrd -> voc_prob) ? Ok : No ;
 int16_t check_and_look (int16_t *lth,LTIMG **wrddef,
                 voc_state *dindict,int16_t status,int16_t incr)
 {
-#ifdef OVERVOC
- if(CHECKVOC)
-  {
-   int32_t size;
-   size=read_all_file((char *)Q.temp_voc_file,V_POINT(Q.v_state.vocseg,0));
-   unlink(Q.temp_voc_file);
-   if ( size != -1 )
-    {
-     dindict->vocfree=size;
-     voc_open(dindict);
-    }
-   else
-    if ( voc_init(dindict) < 0 )
-     return -3;
-  }
-#endif
  return(look_through_voc(lth,wrddef,dindict,status,incr,NULL));
 
 }
@@ -384,7 +333,7 @@ int16_t setimg (SOBJ * obj,
      wrdimg[ii].source =(uchar*)((char *) &(obj->pos[pi].orig));
    if (obj->pos[pi].type_sp & T_BLANK)  /* blank in this position    */
     {
-     memcpy(&wrdimg[ii].std,&std_abc,sizeof(STD));
+     memcpy(&wrdimg[ii].std,&rl_abc.std_abc,sizeof(STD));
      wrdimg[ii].blank=1;        /* this flag is used for dict access !!! */
     }
    else                           /* not blank, copy all alts of the pos: */
@@ -468,11 +417,6 @@ int16_t setwrd (SOBJ * obj,
        obj->word->altn[i] = (uchar)ai;
      else                                       /* I've caught my tail ! */
       {
-#ifdef SYSPR
-#ifdef SYSPR_ERROR
-    PRINTF ("\n SYSTEM ERROR (SPELLSET.SETWORD): blank alt not found !!!\n");
-#endif
-#endif
        return (No);
       }
     }
@@ -494,11 +438,6 @@ int16_t setwrd (SOBJ * obj,
      else                                       /* I've caught my tail ! */
       {
         mytail1:
-#ifdef SYSPR
-#ifdef SYSPR_ERROR
-PRINTF ("\n SYSTEM ERROR (SPELLSET.SETWORD): alt specified not found !!!\n");
-#endif
-#endif
        return (No);
       }
 
@@ -540,7 +479,7 @@ int16_t nextwrd (SOBJ * obj,
      if (*(wrddef[i]->source)==BLANK)          /*blank in this position ?*/
       {                                        /* Yes:                   */
        wrddef[i]->blank = 1;   /* this flag is used for dict access !!!  */
-       memcpy(&(wrddef[i]->std),&std_abc,sizeof(STD));
+       memcpy(&(wrddef[i]->std),&rl_abc.std_abc,sizeof(STD));
       }
     }
   }

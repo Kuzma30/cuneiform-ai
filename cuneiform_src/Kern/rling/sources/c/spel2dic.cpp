@@ -66,22 +66,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "spelmode.h"
 
-#if defined(TURBO_C)
-  #include "tc_types.h"
-#elif defined(WATCOM)
-  #include "spelwatc.h"
-#else
-  #error   NO TOOOL SPECIFIED
-#endif
+#include "spelwatc.h"
 #include "speldefs.h"
 #include "spelfunc.h"
 #include "rlglobals.h"
 
-extern  uchar alphabet[][ABCSIZE];
 
 
-extern KEYTYPE codetable[256];
-extern KEYTYPE codepermit[256];
 /*************************************************************************/
 /*              decoding & search word in dictionary                     */
 /*************************************************************************/
@@ -94,8 +85,8 @@ int16_t findstat(int16_t * currw,LTIMG * wrddef[],
   for (i=0; i<=*currw ;i++)
    {
     c=wrddef[i]->lt->code;
-    if (codepermit[c])
-      wordin[i]=codetable[c];
+    if (rl_abc.codepermit[c])
+      wordin[i]=rl_abc.codetable[c];
     else
     { *currw=i;
      return 0;			/* symbol is not in codetable */
@@ -128,7 +119,7 @@ int16_t text_findstat_rling(char * word)
     wrddef[i] = p;
     p->lt = lt + i;	p->blank = 0;
 
-    if (codepermit[c])	wordin[i]=codetable[c];
+    if (rl_abc.codepermit[c])	wordin[i]=rl_abc.codetable[c];
     else 		return 0;	/* symbol is not in codetable */
    }
   /* ---------- search word in dictionary -----------------------------*/

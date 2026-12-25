@@ -189,19 +189,6 @@ void load_user_dicts(char * list_name, char * point);
 
 int32_t read_all_voc(int16_t seqn, char *name, char *p);
 
-#ifdef SECOND_PASS
-
-int16_t pull_to_stat(int16_t status,SOBJ*obj,SPART *part,
-		LTIMG wrdimg[],LTIMG *wrddef[]);
-void investigate_word(int16_t status,SOBJ *obj,LTIMG *wrddef[],
-		WTOKEN *token);
-void set_context(WTOKEN *left,WTOKEN *right);
-int16_t set_img_for_found(SOBJ *obj,SPART *part,LTIMG wrdimg[]);
-int16_t set_img_for_notfound(SOBJ *obj,SPART *part,LTIMG wrdimg[]);
-
-int16_t stat_replacements(SOBJ *obj);
-
-#endif
 
 /*** IOED_TF ~~ IOED_TST  ***/
 int16_t read_file(uchar batch_run);

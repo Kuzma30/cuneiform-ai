@@ -57,15 +57,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
   #include "spelmode.h"
 
-  #if defined(TURBO_C)
-    #include "tc_types.h"
-  #elif defined(WATCOM)
-    #include "spelwatc.h"
-  #elif defined(THINK_C)
-    #include "spelthin.h"
-  #else
-    #error   NO TOOOL SPECIFIED
-  #endif
+#include "spelwatc.h"
 
   #include <ctype.h>
 
@@ -77,6 +69,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   /////////////////////////
   // AK change  27.01.99
   #include "tigeremulate.h"
+#include "rlglobals.h"
   void	ErrorExit(int Code);
   //end AK
 
@@ -85,7 +78,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   //#define  st Q.st
   //#define N Q.N
 /**********************************************************************/
-  extern dQ SPQ;
 
 /**********************************************************************/
 /******** L o k a l    f u n c t i o n s   p r o t o t y p e s ********/
@@ -574,9 +566,6 @@ void shift(char dir,int16_t v_s,struct segm *cur_segm,char *cur_symb)
   c=cur_symb;
   if (c == NULL)
    {
-#ifdef SYSPR_ERROR
-    PRINTF("ERROR: in shift - current symbol is absent\n");
-#endif
     ErrorExit(RLING_ERROR_WRONG_ED_FILE);
    }
   if (dir == RIGHT)

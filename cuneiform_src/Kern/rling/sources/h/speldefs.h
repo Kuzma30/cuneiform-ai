@@ -877,15 +877,9 @@ typedef struct super
        uint16_t            lth;
      } ;
 #define TIF_BUF_SIZE 0x7000
-#ifdef OVERVOC
- #define CHECKVOC  check_voc()
- #define CHECKTRE  check_tre()
- #define CHECKTIF  check_tif()
-#else
  #define CHECKVOC  0
  #define CHECKTRE  0
  #define CHECKTIF  0
-#endif
 
 #define TEMPVOCFILE "t:\\tmp.voc"
  /*******************************************************************/
@@ -1473,7 +1467,6 @@ typedef struct partstr
 /**********************************************************/
 #define batch_run sp_batch_run
 //#define list sp_list
-#define tiger_dir sp_tiger_dir
 //#define tableBOX sp_tableBOX
 
 #define  STAT_ERR           0x1   /* no static vocabilary */

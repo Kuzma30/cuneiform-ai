@@ -61,9 +61,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 /*#define  RLING_USE_GLOBAL_MEM*/
 
-#ifdef RLING_USE_GLOBAL_MEM
-#include <windows.h>
-#endif
 
 #include "resource.h"
 #include "crldefines.h"
@@ -88,11 +85,7 @@ void *	RLINGAlloc(uint32_t stAllocateBlock)
 
 #ifdef _NO_CFIO
 
-  #ifdef  RLING_USE_GLOBAL_MEM
-	mem = (char *)GlobalAlloc(GPTR, stAllocateBlock);
-  #else
 	mem = ::new char[stAllocateBlock];
-  #endif
 
 	if(!mem)
 		SetReturnCode_rling(IDS_RLING_ERR_NO_MEMORY);
@@ -116,11 +109,7 @@ void	RLINGFree(void * mem)
     /*
 #ifdef _NO_CFIO
 
-  #ifdef  RLING_USE_GLOBAL_MEM
-	GlobalFree(mem);
-  #else
 	::delete []	mem;
-  #endif
 
 #else
 

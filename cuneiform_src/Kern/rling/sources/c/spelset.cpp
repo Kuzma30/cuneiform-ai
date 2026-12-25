@@ -62,13 +62,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
   #include "spelmode.h"
 
-  #if defined(TURBO_C)
-    #include "tc_types.h"
-  #elif defined(WATCOM)
-    #include "spelwatc.h"
-  #else
-    #error   NO TOOOL SPECIFIED
-  #endif
+#include "spelwatc.h"
 
   #include <stdlib.h>
   #include <ctype.h>
@@ -85,23 +79,16 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif
 
 
-extern FILE *dbg_f;
-extern dQ SPQ;              //SPQ;                        /* ED-file access common structure */
 
 static char trm_flag=0;  /* turns to 1 if .?! are occured    */
 
 /*NEW*/
-extern STD std_abc;
-extern int16_t ABCSize;
 /*END*/
 /*=================================================================== */
 /*                   local  functions prototypes                      */
 /*=================================================================== */
   static int16_t  analsymb  (SOBJ *, int16_t, int16_t *);
   static int16_t  analspsp  (SOBJ *, int16_t, int16_t *);
-#ifdef S_COMMENTS
-  static int16_t  analdash  (SOBJ *, int16_t, int16_t *);
-#endif
   static int16_t  analother (SOBJ *,int16_t,int16_t);
   static int16_t  checkexline (SOBJ *, int16_t);
   static int16_t  checkline (void);
@@ -148,12 +135,6 @@ Begobj:
 	/* ---------------- */
 	if (nobj)                      /* not the first obj considered :     */
 	{
-#ifdef S_COMMENTS
-		if (symcode(SPQ.ns_symb)==_TRM)         /* last time stopped with _TRM ? */
-		{                                    /* yes, consequently:         */
-			obj->pos[npos].type |= T_STMT;      /* position - beg of sentence */
-		}
-#endif
 		if(trm_flag)
 		{
 			obj->pos[npos].type |= T_STMT;      /* position - beg of sentence */
@@ -231,13 +212,6 @@ Analsymb:
 				continue;
 			else
 				goto Readok;
-#ifdef S_COMMENTS
-		case _WDV:
-			if (!npos)
-				continue;
-			analdash (obj, npos, &nalt);
-			break;
-#endif
 		case _SP1:
 		case _SP2:
 			if(!nalt)
@@ -423,32 +397,6 @@ int16_t analspsp (SOBJ * obj, int16_t npos, int16_t * nalt)
  return(OK);
 }
 
-#ifdef S_COMMENTS
-/***********************************************************************/
-/* This procedure analyses dash.
-   Here it considered to be an ordinary symbol
-   with the only difference that no alternatives supposed.
-   Always should go to next position.
-   Only in nextinobj it can determined to be hyphen
-   (if next line follows and there is smth in the next line)
-								       */
-/***********************************************************************/
-int16_t analdash (SOBJ * obj, int16_t npos, int16_t * nalt)
-
-{
-  LT  *lt;
-  lt=(LT *)SPQ.ns_symb;
-
-  /* store alt info : -------------------------------------------------- */
-  setalt (obj, npos, nalt, lt);
-  /* set initial pos info: --------------------------------------------- */
-  setpos (obj, npos, nalt, lt);
-  /* ------------------------------------------------------------------- */
-  (*nalt)++;                     /* (nmb of alts for curr pos) + 1       */
-
-  return (OK);
-}
-#endif
 
 /***********************************************************************\
 *  This procedure analyses current unrecognized ED-byte whether it is
@@ -585,13 +533,6 @@ int16_t nextinobj (SOBJ * obj, int16_t npos, int16_t nalt)
 			if( (obj->pos[npos].orig.code==WRDDIV) &&
 			    (!(obj->pos[npos].type_sp & T_HYPHEN)) )
 				goto No_nextinobj;                  /* yes, it is obj boundary      */
-#ifdef S_COMMENTS
-			if (!(obj->pos[npos].alt_nmb))        /* if the only alt in the pos   */
-			{
-				if (obj->pos[npos].type & T_DELIM) /* and it is delimiter        */
-					goto No_nextinobj;              /* then truncate on last pos read  */
-			}
-#endif
 		}
 		//#else
 		//   nalt++;                /* Zatichka for WATCOM */
@@ -654,11 +595,6 @@ int16_t trytruncobj (SOBJ * obj, int16_t * npos)
   goto No_trytrunc;               /* Obj is already empty        */
 /* ????
   {
-#ifdef SYSPR
-#ifdef SYSPR_ERROR
-   PRINTF ("\n SYSTEM ERROR (SPELLSET.TRYTRUNCOBJ): npos<0 !!!\n");
-#endif
-#endif
    return (No);
   }
 ???? */
@@ -799,8 +735,8 @@ void genpos (SOBJ * obj, int16_t npos, int16_t nalt)
   }
  if (obj->pos[npos].type_sp & T_BLANK)     /* if blank                     */
   {
-   for (i=0, lt=(LT  *)&(std_abc.stdlt[0]);
-	i<ABCSize;
+   for (i=0, lt=(LT  *)&(rl_abc.std_abc.stdlt[0]);
+	i<rl_abc.ABCSize;
 	i++,lt++)                          /* set all possible alts A-Z:   */
     {
      obj->pos[npos].alt[i].lt = lt;        /* all ltrs in std              */
@@ -987,12 +923,6 @@ int16_t genpart (SOBJ * obj)
 	(T_ALPHA|T_DIG|T_CAP|T_LOW) ) )
     {
    /*  obj->part->type |= T_BAD;  then: part cannot be estimated: all BADs */
-#ifdef PARTPR
-#ifdef PARTPR_REJECT
-     prtpart (obj,0,0);
-     PRINTF ("!*!*!*!*!*!*! PART REJECTED !*!*!*!*!*!*!");
-#endif
-#endif
      return (No);              /* part is not worthy of treatment         */
     }
 /* else */                                       /* if ordinary symbs     */

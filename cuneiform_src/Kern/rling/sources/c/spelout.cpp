@@ -61,13 +61,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   #include "tuner.h"
   #include "spelmode.h"
 
-  #if defined(TURBO_C)
-    #include "tc_types.h"
-  #elif defined(WATCOM)
-    #include "spelwatc.h"
-  #else
-    #error   NO TOOOL SPECIFIED
-  #endif
+#include "spelwatc.h"
 
   #include <stdlib.h>
   #include <ctype.h>
@@ -83,15 +77,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   void	ErrorExit(int Code);
   // end AK
 
-#ifdef SECOND_PASS
-  RSTAT    rst[RST_BUFF_SIZE];
-  int16_t      rst_last=0;
-  uchar     ast[MAX_ARTS];
-#endif
 
-extern dQ SPQ;                        //Q;                        /* ED-file access common structure */
 #ifdef ART
-extern struct artstr artbase[MAX_ARTS];  /* was [24]; defined [MAX_ARTS] in spelart.cpp */
    /* base of artificial changes      */
 #endif
 #ifdef  RUS_ENG_LANG
@@ -113,9 +100,6 @@ extern struct artstr artbase[MAX_ARTS];  /* was [24]; defined [MAX_ARTS] in spel
                           char * cur_symb);
   static int16_t outpos_ins_shift (SOBJ * obj, int16_t pos, uchar cnew);
 
-#ifdef SECOND_PASS
-  static void collect_repl_stat(SOBJ *,int16_t npos,int16_t nalt);
-#endif
 
 
 /***********************************************************************/
@@ -133,9 +117,6 @@ char * find_byte_flag()
    b_f=(char*)(next_symb(NO,YES,YES,sgm,(uchar*)(b_f)));
    if(b_f==NULL)
     {
-#ifdef SYSPR_ERROR
-     PRINTF("Dont make such a production,wrong file");
-#endif
       ErrorExit(RLING_ERROR_WRONG_ED_FILE);
     }
   }
@@ -228,19 +209,8 @@ int16_t outobj (SOBJ * obj, SPART * part)
     &&(!(part->type_sp  & (T_SP1|T_SP2|T_BLANK))) /* and no spsp or blanks */
     )
   {
-#ifdef EDPR_NOTCHANGE
-#ifdef WORDPR
- prtwrd(obj,part->word,part->word->mark,0);
-#endif
-   PRINTF ("+ + +SPELLOUT: part not changed");
-#endif
    goto Outpart_ok;                         /* the whole part not changed */
   }
-#ifdef WORDPR
-#ifdef EDPR_CORRWORD
- prtwrd(obj,part->word,part->word->mark,0);
-#endif
-#endif
 
  for (pa=0, pi= part->beg;  pi<part->end;  pi++)
   {
@@ -273,9 +243,6 @@ int16_t outobj (SOBJ * obj, SPART * part)
 #ifdef ART
 				/* Artificial change takes place:          */
 				/* --------------------------------------- */
-#ifdef SECOND_PASS
-   ast[arti]++;
-#endif
 
    ai = part->word->altn[pa+pa_x]; /* alt ind for 1-st pos of art-change   */
    if (artbase[arti].objts1 & T_BLANK)/* repl by blank=> alt from spec pos */
@@ -305,12 +272,6 @@ int16_t outobj (SOBJ * obj, SPART * part)
      do                         /* skip this & all next spsp & hyphen pos-s*/
       {
        pi++;
-#ifdef S_COMMENTS
-       if (obj->pos[pi].type_sp & (T_SP2|T_HYPHEN)) /* hyphen/spsp2-pos ?  */
-	continue;				    /* Yes, skip it        */
-       if (obj->pos[pi].type_sp & T_SP1)            /* spsp1-position ?    */
-	outpos_del (obj, pi);   /* delete all alts of the pos        */
-#endif
        if (obj->pos[pi].type_sp & T_HYPHEN)         /* hyphen ?            */
 	continue;				    /* Yes, skip it        */
        if (obj->pos[pi].type_sp & (T_SP1|T_SP2))    /* spsp1/spsp2 pos ?   */
@@ -351,9 +312,6 @@ Outpart_chkact:
    if (obj->pos[pi].orig.code==obj->pos[pi].alt[ai].orig.code)
     goto Outpart_next;          /* pos not changed => skip it              */
 
-#ifdef SECOND_PASS
-    collect_repl_stat(obj,pi,ai);
-#endif
    outpos_exch (obj,pi,ai);/* ordinary exchange of alts within ED-file*/
    goto Outpart_next;
 Outpart_del:
@@ -390,11 +348,6 @@ int16_t outpos_repl_bl (SOBJ * obj, SPART * part,
 
  lt1->code = c;
  lt1->attr&=EOLIST;
-#ifdef EDPR_CORR
- PRINTF (
-  "\n     %d. !!! ED-file corrected: REPLACEMENT in pos %d:  BLANK -> %c",
-	 obj->nmb, pos, c);
-#endif
 return(OK);
 }
 
@@ -407,26 +360,14 @@ return(OK);
 
 {
  LT  * lt1;
-#ifdef EDPR_CORR
- uchar c;
-#endif
  if ( obj->pos[pos].type_sp & (T_BLANK|T_SP1|T_SP2|T_HYPHEN) )
   lt1 = obj->pos[pos].lt;           /* no detailed alt-info : pos beg      */
  else
   lt1 = obj->pos[pos].alt[0].lt;    /* detailed alt info : pos beg         */
-#ifdef EDPR_CORR
- c = lt1->code;
-#endif
  lt1->code = cnew;
  lt1->attr&=EOLIST;
  if (cnew == ' ') lt1 -> attr = 255;
 
-#ifdef EDPR_CORR
- PRINTF (
-  "\n     %d. !!! ED-file corrected: REPLACEMENT in pos %d:  %c -> %c",
-	 obj->nmb, pos,
-	 c, cnew);
-#endif
  return(OK);
 }
 
@@ -448,13 +389,6 @@ int16_t outpos_exch (SOBJ * obj, int16_t pos, int16_t anew)
  lt1->code = lt2->code;
  lt2->code = c;
  lt1 -> attr &= EOLIST;               /* Lepik 09/04/92 09:43pm */
-#ifdef EDPR_CORR
- PRINTF (
-  "\n     %d. !!! ED-file corrected: pos %d, EXCHANGE %c <=> %c",
-	 obj->nmb, pos,
-	 obj->pos[pos].alt[anew].lt->code,
-	 obj->pos[pos].alt[0].lt->code);
-#endif
 return(OK);
 }
 
@@ -477,20 +411,10 @@ int16_t outpos_ins_bl (SOBJ * obj, SPART * part,
 
  if(outpos_ins_shift (obj, pos, c)==YES)
  {
-   #ifdef EDPR_CORR
-     PRINTF (
-       "\n     %d. !!! ED-file corrected: INSERT %c AFTER pos %d",
-	 obj->nmb, c, pos);
-   #endif
    return(OK);
  }
  else
  {
-   #ifdef EDPR_CORR
-     PRINTF (
-       "\n     %d. !There is no room to INSERT %c AFTER pos %d",
-	 obj->nmb, c, pos);
-   #endif
  return(NO);
  }
 }
@@ -504,20 +428,10 @@ int16_t outpos_ins_bl (SOBJ * obj, SPART * part,
 {
  if(outpos_ins_shift (obj, pos, cnew)==YES)
    {
-#ifdef EDPR_CORR
- PRINTF (
-  "\n     %d. !!! ED-file corrected: INSERT %c AFTER pos %d",
-	 obj->nmb, cnew, pos);
-#endif
 return(OK);
   }
   else
  {
-#ifdef EDPR_CORR
- PRINTF (
-  "\n     %d. ! There is no room to INSERT %c AFTER pos %d",
-	 obj->nmb, cnew, pos);
-#endif
  return(NO);
  }
 }
@@ -653,9 +567,6 @@ return(OK);
     break;
   }
 
-#ifdef EDPR_CORR
- PRINTF ("\n     %d. !!! ED-file corrected: DELETE pos %d", obj->nmb, pos);
-#endif
   return(OK);
 }
 
@@ -792,30 +703,4 @@ if (rl_st.multy_language&&language==PUMA_LANG_RUSSIAN)
   return(OK);
   }
 /*****************************************************************/
-#ifdef SECOND_PASS
-
- void collect_repl_stat(SOBJ *obj,int16_t npos,int16_t nalt)
-{
- if( rst_last < RST_BUFF_SIZE)
-  { int16_t i;
-    uchar was,be,ex=No;
-    was=obj->pos[npos].alt[0].orig.code;
-     be=obj->pos[npos].alt[nalt].orig.code;
-    for( i=0; i<rst_last;i++)
-      if((rst[i].was==was)&&(rst[i].be==be))
-	 { ex=Ok;
-	   break;
-	 }
-    if(ex==Ok)
-      rst[i].no++;
-     else
-      { rst[i].was=was;
-	rst[i].be=be;
-	rst[i].no=1;
-	rst_last++;
-      }
-   }
- }
-
-#endif
 

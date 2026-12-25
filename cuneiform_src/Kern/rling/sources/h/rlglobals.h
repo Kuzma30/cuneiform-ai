@@ -98,4 +98,19 @@ struct SpellWord
 };
 extern SpellWord rl_word;
 
+// The alphabet of the current language; defined in spelabc.cpp.
+struct RlingAbc
+{
+    int16_t ABCSize = 0;
+    uchar alphabet[3][ABCSIZE] = {};    // upper, lower case
+    KEYTYPE codetable[256] = {};        // letter -> its number
+    KEYTYPE codepermit[256] = {};       // letter allowed in a word
+    STD std_abc = {};
+};
+extern RlingAbc rl_abc;
+
+extern dQ SPQ;                          // ED-file access; spelq.cpp
+extern ARTS artbase[MAX_ARTS];          // spelart.cpp
+extern char spell_buff_pool[];          // spelbuf.cpp
+
 #endif
