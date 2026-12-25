@@ -93,7 +93,7 @@ static  uchar   ed_half_spaces[3]="\x1e\x1f";
 static  uchar   multy_language;
 extern  Bool32  skip_line;
 extern  Handle  hSnapSpell,hSnapMatch,hSnapEndWord,hSnapStartWord;
-extern  char*   sp_err;
+extern  const char*   sp_err;
 
 /* language is defined (with initializer) in rpstr.c.
  * Tentative definition here conflicts with modern linkers. Use extern. */

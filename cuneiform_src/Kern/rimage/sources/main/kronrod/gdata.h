@@ -78,7 +78,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define BUFSZ   0x4000
 
 
-extern char Main_Dir_Name [128]; // H:\CUNEI  (see zB SCANTAB.C)
 
 //EXTERN int     cancel_done;
 //EXTERN int     x_centrum, y_centrum, brt_ans, brt_arg;
@@ -93,7 +92,6 @@ extern char Main_Dir_Name [128]; // H:\CUNEI  (see zB SCANTAB.C)
 							// 03.08.1993 MK:
 //EXTERN int     cun_wparm;
 //EXTERN char     far *cun_lparm;
-extern uint16_t Itek; /////////////////// OTLADKA ONLY
 //EXTERN int     brt_ans;
 //EXTERN char    auto_flag INIT(0);
 

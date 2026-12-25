@@ -154,11 +154,9 @@ void	mk_hist_WORD (uint16_t *Hist_WORD, LPBYTE p, uint16_t n);
 static int32_t    Ln_hist;
 static int32_t	Korob_Files_Address;
 
+static uint16_t	Itek;		//current Line "FROM"
 static uint16_t	I_to;		//current Line "TO"
-/* Itek is declared via EXTERN in gdata.h (extern when MAIN is not defined).
- * Here we provide the single definition by including gdata.h with MAIN,
- * so remove the duplicate bare definition. */
-/* uint16_t Itek; -- removed: defined via gdata.h */
+static char Main_Dir_Name[128];  // H:\CUNEI (see zB SCANTAB.C); never set
 static uint16_t	NI, NJ, NI_1, NJ_1, NJ_2, NJx3;
 static uint16_t	N_Bytes_FROM;
 static uint16_t	N_Bytes_per_ONE_MEM = 64000;	// it was 0xC000: 48 Kb

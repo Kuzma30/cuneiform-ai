@@ -90,21 +90,21 @@ typedef struct
 
 
 #if pc_16_32 == 16
-	unsigned short ist0[16]={
+	static const unsigned short ist0[16]={
                        0x0080,0x0040,0x0020,0x0010,
                        0x0008,0x0004,0x0002,0x0001,
                        0x8000,0x4000,0x2000,0x1000,
                        0x0800,0x0400,0x0200,0x0100
                       };
 
-	static unsigned short ist1[16]={
+	static const unsigned short ist1[16]={
                        0xff7f,0xffbf,0xffdf,0xffef,
                        0xfff7,0xfffb,0xfffd,0xfffe,
                        0x7fff,0xbfff,0xdfff,0xefff,
                        0xf7ff,0xfbff,0xfdff,0xfeff
                       };
 #else
-	unsigned int ist0[32]={
+	static const unsigned int ist0[32]={
                        0x00800000,0x00400000,0x00200000,0x00100000,
                        0x00080000,0x00040000,0x00020000,0x00010000,
                        0x80000000,0x40000000,0x20000000,0x10000000,
@@ -115,7 +115,7 @@ typedef struct
                        0x00000800,0x00000400,0x00000200,0x00000100
                       };
 
-	static unsigned int ist1[32]={
+	static const unsigned int ist1[32]={
                        0xff7f0000,0xffbf0000,0xffdf0000,0xffef0000,
                        0xfff70000,0xfffb0000,0xfffd0000,0xfffe0000,
                        0x7fff0000,0xbfff0000,0xdfff0000,0xefff0000,
