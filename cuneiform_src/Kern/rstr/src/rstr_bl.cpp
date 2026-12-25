@@ -77,7 +77,6 @@ extern uchar multy_language;
 
 extern uchar  spec_camera;
 extern uchar  no_linpen;
-extern int16_t  prop_l_delta, prop_r_delta;
 extern uchar  db_pass;
 
 extern uchar *letters_pidx_table;  // 512
@@ -744,8 +743,8 @@ int16_t rast_is_BOX_solid (CSTR_rast B1,int16_t scale);
     rstrGlob->spec_camera = spec_camera;
     rstrGlob->no_linpen   = no_linpen;
 
-    rstrGlob->prop_l_delta  = prop_l_delta;
-	rstrGlob->prop_r_delta  = prop_r_delta;
+    rstrGlob->prop_l_delta  = prop_st.prop_l_delta;
+	rstrGlob->prop_r_delta  = prop_st.prop_r_delta;
 
 	rstrGlob->let_lindef3 = let_lindef3;
     rstrGlob->let_lindef = let_lindef;

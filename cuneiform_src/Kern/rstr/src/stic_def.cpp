@@ -157,20 +157,16 @@ static int16_t study_typ_of_center_line(cell *c,int16_t typ_snap,
 	int16_t typ,uchar right[],int16_t dy,int16_t prob);
 
 #define MIN_LIMIT_HEIGHT 4
-#define LIMIT_HEIGHT     256
+#define LIMIT_HEIGHT     STICK_LIMIT_HEIGHT
 #define LIMIT_WIDTH      64                /* N.B. LIMIT_WIDTH*4 < 256 !!! */
 #define LIMIT_CENTER     LIMIT_HEIGHT*3
 #define LIMIT_OF_ANGLES  8
 /*----------------------------------------------------------------------*/
 						// GLOBAL VARIABLES :
-uchar GL_hist [2*LIMIT_HEIGHT];			/* array for histogramm	*/
-
-center_interval GL_cent [LIMIT_HEIGHT];		/* center of intervals	*/
+StickHist gl_st;
 
 static center_interval GL_center [LIMIT_CENTER];	// center of c_comp-intervals
 
-	uchar GL_left1 [LIMIT_HEIGHT],	/* auxiliary left and		*/
-	     GL_right1[LIMIT_HEIGHT];	/*    right abris-arrays	*/
 
 static int16_t  GL_hooks[4];		/* array of "hooks"		*/
 static int16_t  GL_hist_int[LIMIT_HEIGHT];	/* number of intervals in any row */
@@ -268,9 +264,9 @@ filtrate_abris (GL_left0, GL_right0, dy, dx, wide, GL_hooks,
 if (GL_tab_angle[0]!=GL_tab_angle[dy-1]  &&
     (GL_hooks[0] || GL_hooks[2])  &&  corr)
 	{   /* redefined wide for inc by two upper hooks */
-	wide = centers_len_to_hist(GL_cent,dy,dy,dx,GL_hist);
-	wide = (max_center_hist(&GL_hist[1], (int16_t)(wide-1),
-				GL_cent, dy, GL_tab_angle, 0) >> 1) + 1;
+	wide = centers_len_to_hist(gl_st.GL_cent,dy,dy,dx,gl_st.GL_hist);
+	wide = (max_center_hist(&gl_st.GL_hist[1], (int16_t)(wide-1),
+				gl_st.GL_cent, dy, GL_tab_angle, 0) >> 1) + 1;
 	}
 
 
@@ -390,7 +386,7 @@ mkmd = (tab_angle[21]<< 8)  |  (tab_angle[22]& 0xFF);
 if( (c_brace||dx<=4) && typ!=1 && typ !=2 ) /* no recognize braces */
 	calc_discrim_braces(GL_left0, GL_right0, dy, dx, GL_center, nc,
 			wide, GL_tab_angle,
-			GL_left1, GL_right1, c_brace_l, c_brace_r,
+			gl_st.GL_left1, gl_st.GL_right1, c_brace_l, c_brace_r,
 			&dis_left_brace, &dis_right_brace);
 
 if( c_slash)
@@ -439,9 +435,9 @@ filtrate_abris (GL_left0, GL_right0, dy, dx, wide, GL_hooks,
 if (GL_tab_angle[0]!=GL_tab_angle[dy-1]  &&
     (GL_hooks[0] || GL_hooks[2])  &&  corr)
 	{   /* redefined wide for inc by two upper hooks */
-	wide = centers_len_to_hist(GL_cent,dy,dy,dx,GL_hist);
-	wide = (max_center_hist(&GL_hist[1], (int16_t)(wide-1),
-				GL_cent, dy, GL_tab_angle, 0) >> 1) + 1;
+	wide = centers_len_to_hist(gl_st.GL_cent,dy,dy,dx,gl_st.GL_hist);
+	wide = (max_center_hist(&gl_st.GL_hist[1], (int16_t)(wide-1),
+				gl_st.GL_cent, dy, GL_tab_angle, 0) >> 1) + 1;
 	}
 
 //////mkm3 = (opt<<8) | wide;
@@ -502,8 +498,8 @@ get_b_lines(c,&bl);
 if( wide<3 && left_chars.down_serif && right_chars.down_serif )
 	{    /* calculation new wide by thin stick */
 	wide_up = centers_len_to_hist (GL_center, nc, (int16_t)(bl.b2-c->row+2),
-					dx, GL_hist);
-	wide_up = max_center_hist (GL_hist, wide_up,
+					dx, gl_st.GL_hist);
+	wide_up = max_center_hist (gl_st.GL_hist, wide_up,
 				  GL_center, nc, GL_tab_angle, 0)>>1;
 	if (wide_up>wide)  wide_up = wide;	// 16.12.1993
 	}					// (I want less, not more!)
@@ -792,8 +788,8 @@ static void calc_discrim_braces(uchar left[],uchar right[],int16_t dy,int16_t dx
 				int16_t *dis_l,int16_t *dis_r)
 {
 int16_t	i, n_2, porog;	// MK 20.01.1993
-wide = centers_len_to_hist(center,nc,dy,dx,GL_hist);
-wide = max_center_hist(GL_hist,wide,center,nc,tab_angle,0)>>1;
+wide = centers_len_to_hist(center,nc,dy,dx,gl_st.GL_hist);
+wide = max_center_hist(gl_st.GL_hist,wide,center,nc,tab_angle,0)>>1;
 /* calc average width     */
 
 memcpy(left1, left , dy);

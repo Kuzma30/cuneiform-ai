@@ -72,7 +72,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //
 //
 
-extern int16_t prop_l_delta, prop_r_delta;
 extern uchar * letters_pidx_table;
 
 void v2_pidx_crit (cell *c)
@@ -97,9 +96,9 @@ void v2_pidx_crit (cell *c)
    else
     let = (let_sans_acc[wv->let=v->let]) * 2;
    wv->prob = v->prob;
-   if (pidx + prop_l_delta < letters_pidx_table[let])
+   if (pidx + prop_st.prop_l_delta < letters_pidx_table[let])
 	{ c->reasno |= c_rn_left; v++; continue; }
-   if (pidx - prop_r_delta > letters_pidx_table[let+1])
+   if (pidx - prop_st.prop_r_delta > letters_pidx_table[let+1])
 	{ c->reasno |= c_rn_right; v++; continue; }
    v++; wv++;
   }
@@ -114,8 +113,8 @@ Bool pidx_skip(int16_t h, int16_t w,uchar t_let)
 
   pidx=prop_index(h,w);
   let = t_let <<1;
-  if( (pidx + prop_l_delta < letters_pidx_table[let]) ||
-    (pidx - prop_r_delta > letters_pidx_table[let+1]) ) return FALSE;
+  if( (pidx + prop_st.prop_l_delta < letters_pidx_table[let]) ||
+    (pidx - prop_st.prop_r_delta > letters_pidx_table[let+1]) ) return FALSE;
   else return TRUE;
 }
 

@@ -99,6 +99,18 @@ typedef struct { int16_t row,  /* row in c_comp */
 		     len;  /* length      */
 		} center_interval;
 /*----------------------------------------------------------------------*/
+// Row histograms and abrises of the c_comp stic_def.cpp builds for
+// stic_mak.cpp; defined in stic_def.cpp.
+#define STICK_LIMIT_HEIGHT 256
+struct StickHist
+{
+    uchar GL_hist [2*STICK_LIMIT_HEIGHT];          // array for histogramm
+    center_interval GL_cent [STICK_LIMIT_HEIGHT];  // center of intervals
+    uchar GL_left1 [STICK_LIMIT_HEIGHT],           // auxiliary left and
+          GL_right1[STICK_LIMIT_HEIGHT];           //    right abris-arrays
+};
+extern StickHist gl_st;
+/*----------------------------------------------------------------------*/
 typedef struct						// l->xxx, r->xxx;
 	{
 	uchar

@@ -152,7 +152,7 @@ static int16_t width_of_hist(uchar hist[],int16_t len);
 /*----------------------------------------------------------------------*/
 
 /**************************************/
-#define LIMIT_HEIGHT	256
+#define LIMIT_HEIGHT	STICK_LIMIT_HEIGHT
 ///#define LIMIT_WIDTH	64		// N.B. LIMIT_WIDTH*4 < 256 !!!
 ///#define LIMIT_CENTER	LIMIT_HEIGHT*3
 ///#define LIMIT_OF_ANGLES	7
@@ -167,11 +167,6 @@ extern	uchar left1[LIMIT_HEIGHT],	// auxiliary left and
 	    right1[LIMIT_HEIGHT];	//    right abris-arrays
 	    *************************************************************/
 					// from 18.10.1993:
-extern	uchar GL_hist [2*LIMIT_HEIGHT];	// array for histogramm
-					// NO STATIC from 23.03.1993
-extern	center_interval GL_cent [LIMIT_HEIGHT];	// center of intervals
-extern	uchar GL_left1 [LIMIT_HEIGHT],	// auxiliary left and
-	     GL_right1[LIMIT_HEIGHT];	//    right abris-arrays
 /*......................................................................*/
 static int16_t inc_periods[LIMIT_HEIGHT];
 /*----------------------------------------------------------------------*/
@@ -214,10 +209,10 @@ int16_t k, sum, len_hist_LENs, mk_len_limit;
 /*......................................................................*/
 					// CALCULATIONS for LEN's:
 //////////wid = centers_len_to_hist (center, nc, dy, dx, hist_BBB);
-len_hist_LENs = centers_len_to_hist (center, nc, dy, dx, GL_hist);
+len_hist_LENs = centers_len_to_hist (center, nc, dy, dx, gl_st.GL_hist);
 //wid = max_center_hist(hist,wid,center,nc,tab_angle,0)>>1; // calc average width
 //wid = max_center_hist_new(hist_BBB,wid,center,nc,tab_angle,0)>>1;//19.02.1993
-wid = max_center_hist_new (GL_hist,len_hist_LENs,center,nc,tab_angle,0) >> 1;
+wid = max_center_hist_new (gl_st.GL_hist,len_hist_LENs,center,nc,tab_angle,0) >> 1;
 					// NB: tab_angle UNDEFINED now;
 //////mkm3 = wid;
 /*......................................................................*/
@@ -225,11 +220,11 @@ wid = max_center_hist_new (GL_hist,len_hist_LENs,center,nc,tab_angle,0) >> 1;
 //////	if (wid*2<dy)  goto m_OK;	// see k11/14 'F' 21*14 wid=11
 	if (wid*2+1<dy)  goto m_OK;	// 19.11.1993 k11/31 'F' 21*11 wid=10
 //////	for (k=wid*2/3,sum=0; k>=0; k++)  sum += GL_hist [k];  // ############
-	for (k=wid*2/3,sum=0; k>=0; k--)  sum += GL_hist [k];  // N small LENs
+	for (k=wid*2/3,sum=0; k>=0; k--)  sum += gl_st.GL_hist [k];  // N small LENs
 	if (sum*3<nc)  goto  m_OK;
 
 	mk_len_limit = wid*2/3;		// used here (LENs) and for CENTERs
-	wid = calc_LENs_LIMITED (GL_hist, mk_len_limit, sum) >> 1;
+	wid = calc_LENs_LIMITED (gl_st.GL_hist, mk_len_limit, sum) >> 1;
 
 m_OK:	sticks_st.dis_LIMIT_EEM = mk_len_limit ? 100 : 0;	// 18.11.1993
 /*......................................................................*/
@@ -241,8 +236,8 @@ make_tab_angles (angles[0], dy, tab_angle);	// NB: This is FIRST FORM!
 /*......................................................................*/
 					// CALCULATION for CENTER's:
 if (mk_len_limit==0)
-	make_hist (center,nc, GL_hist, tab_angle, dx, wid, (int16_t)(wid>4&&(sig_T==0)));
-else	make_hist_centers_LIMITED (center, nc, GL_hist, tab_angle,
+	make_hist (center,nc, gl_st.GL_hist, tab_angle, dx, wid, (int16_t)(wid>4&&(sig_T==0)));
+else	make_hist_centers_LIMITED (center, nc, gl_st.GL_hist, tab_angle,
 				dx, mk_len_limit);
 /* calc hist  for angle=0 */	// NB: really - FOR BEGIN ANGLE !!!
 
@@ -253,45 +248,45 @@ else	make_hist_centers_LIMITED (center, nc, GL_hist, tab_angle,
 					// BEFORE 14.10.1993:
 //////	opt=max_center_hist_new(hist_BBB,dx<<1,center,nc,tab_angle,(wid<<1)>dy);
 					// 14.10.1993: (k11/14, h14/1):
-	opt=max_center_hist_new(GL_hist,(int16_t)(dx<<1),center,nc,tab_angle, 0); // ???
+	opt=max_center_hist_new(gl_st.GL_hist,(int16_t)(dx<<1),center,nc,tab_angle, 0); // ???
 
-optmax = GL_hist [opt>>1];		// find maximum in hist
+optmax = gl_st.GL_hist [opt>>1];		// find maximum in hist
 //////dop_opt = MAX( hist_BBB[(opt>>1)-1],hist_BBB[(opt>>1)+1]);  MAC.ERROR
-dop_opt_BBB_1 = (opt<=2)      ? 0 : GL_hist[(opt>>1)-1];	// 09.04.1993
-dop_opt_BBB_2 = (opt>=4*dx-2) ? 0 : GL_hist[(opt>>1)+1];
+dop_opt_BBB_1 = (opt<=2)      ? 0 : gl_st.GL_hist[(opt>>1)-1];	// 09.04.1993
+dop_opt_BBB_2 = (opt>=4*dx-2) ? 0 : gl_st.GL_hist[(opt>>1)+1];
 dop_opt = MAX (dop_opt_BBB_1, dop_opt_BBB_2);
 /*......................................................................*/
-wd = width_of_hist (GL_hist, (int16_t)(dx<<1));
+wd = width_of_hist (gl_st.GL_hist, (int16_t)(dx<<1));
 ov = overlay_interval (center, nc, (int16_t)(opt>>2), (int16_t)(opt%4==0), tab_angle) ;
 
 			// here was DEBUG_GRAPH
 
 ny = dy - 2;
-memcpy (GL_left1, &left[1], ny);
-memcpy (GL_right1,&right[1],ny);   /* save for filtration */
+memcpy (gl_st.GL_left1, &left[1], ny);
+memcpy (gl_st.GL_right1,&right[1],ny);   /* save for filtration */
 
 if( dy>20 )
 	{  /* this manipulations for brace recognize only */
-	filtr_short (GL_left1, ny, 1);
-	filtr_short (GL_right1,ny, 1);
+	filtr_short (gl_st.GL_left1, ny, 1);
+	filtr_short (gl_st.GL_right1,ny, 1);
 	}
-en = enable_shift (GL_left1, GL_right1, ny, dx, &tab_angle[1]);
+en = enable_shift (gl_st.GL_left1, gl_st.GL_right1, ny, dx, &tab_angle[1]);
 /*......................................................................*/
 							// 16.11.1993:
 if (en==3  &&			// LEFT or RIGHT vert Line
     angles[0]->num!=0)	{	// and a priory NONZERO INC
 	memset (tab_angle, 0, dy*sizeof(int16_t));	// ZEROES to tab_angle and
 	if (mk_len_limit==0)		// repeat CALCULATION for CENTER's;
-		make_hist (center,nc, GL_hist, tab_angle, dx, wid,
+		make_hist (center,nc, gl_st.GL_hist, tab_angle, dx, wid,
 							(int16_t)(wid>4&&(sig_T==0)));
-	else	make_hist_centers_LIMITED (center, nc, GL_hist, tab_angle,
+	else	make_hist_centers_LIMITED (center, nc, gl_st.GL_hist, tab_angle,
 				dx, mk_len_limit);
-	opt=max_center_hist_new (GL_hist, (int16_t)(dx<<1), center, nc, tab_angle, 0);
-	optmax = GL_hist [opt>>1];	// find maximum in hist
-	dop_opt_BBB_1 = (opt<=2)      ? 0 : GL_hist[(opt>>1)-1];
-	dop_opt_BBB_2 = (opt>=4*dx-2) ? 0 : GL_hist[(opt>>1)+1];
+	opt=max_center_hist_new (gl_st.GL_hist, (int16_t)(dx<<1), center, nc, tab_angle, 0);
+	optmax = gl_st.GL_hist [opt>>1];	// find maximum in hist
+	dop_opt_BBB_1 = (opt<=2)      ? 0 : gl_st.GL_hist[(opt>>1)-1];
+	dop_opt_BBB_2 = (opt>=4*dx-2) ? 0 : gl_st.GL_hist[(opt>>1)+1];
 	dop_opt = MAX (dop_opt_BBB_1, dop_opt_BBB_2);
-	wd = width_of_hist (GL_hist, (int16_t)(dx<<1));
+	wd = width_of_hist (gl_st.GL_hist, (int16_t)(dx<<1));
 	ov = overlay_interval (center, nc, (int16_t)(opt>>2), (int16_t)(opt%4==0), tab_angle);
 	}
 /*......................................................................*/
@@ -301,12 +296,12 @@ if( en )  /* if en==0 - not similar braces or vert line */
 		{		/* almost one-line c_comp		*/
 		if( en==1 )	/* similar '('				*/
 			for (i=0; i<ny; i++)	/* can be convexity	*/
-			    GL_hist[i] = dx-1-GL_right1[i];   /* axes symm */
+			    gl_st.GL_hist[i] = dx-1-gl_st.GL_right1[i];   /* axes symm */
 		else		/* similar ')'				*/
 			for (i=0; i<ny; i++)	/* can be concave	*/
-			    GL_hist [i] = dx-1-GL_left1[i];   /* axes symm */
+			    gl_st.GL_hist [i] = dx-1-gl_st.GL_left1[i];   /* axes symm */
 		/* checking center curve : convexity or concave		*/
-		if( abris_convexity (GL_hist, ny, dx) )
+		if( abris_convexity (gl_st.GL_hist, ny, dx) )
 				brace=en;	/* OK -->> save result	*/
 		}
 	}
@@ -338,7 +333,7 @@ if ((brace==0 || wid*3<=wd) &&
 	tmp.opt    = opt;        /* first angle = 0         */
 
 	imax = find_opt_shift (angles, num_angles, dy, dx, center, nc, wid,
-			       sig_T, sig_f, tab_angle, GL_hist, &tmp);
+			       sig_T, sig_f, tab_angle, gl_st.GL_hist, &tmp);
 	ov     = tmp.over;
 	opt    = tmp.opt;
 	optmax = tmp.max;        /* optimal angle           */
@@ -370,7 +365,7 @@ if ( i )
 make_result (dy, opt, tab_angle);	/* step tab_angle = 4 */
 //MKPRINT_BUF (6, tab_angle);
 
-compress_centers (center, nc, tab_angle, dy, GL_cent, hooks );
+compress_centers (center, nc, tab_angle, dy, gl_st.GL_cent, hooks );
 
 /**************************************	BEFORE 22.11.1993 (see below);
 if (imax!=-1)		// correct base incline if exist inc
@@ -405,9 +400,9 @@ if( enable_correct )
   {
 //////if (inc_num_EEM)	// 22.11.1993 move it here with new condition;
   if (sticks_st.inc_num_EEM>0)        // 10.12.1993: FORW/BACK INC:
-    correct_result (GL_cent, tab_angle, dy);
+    correct_result (gl_st.GL_cent, tab_angle, dy);
   if (sticks_st.inc_num_EEM<0)
-    correct_result_BACK (GL_cent, tab_angle, dy);
+    correct_result_BACK (gl_st.GL_cent, tab_angle, dy);
   }
 
 return (0);	/* normal return */

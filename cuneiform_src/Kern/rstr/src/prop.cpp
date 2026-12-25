@@ -130,11 +130,10 @@ int16_t des_re_rec();
 #define TROUBLE_PROP      14
 #define ONE_LET_LINE_TRSH 4
 
-uchar prop_in_trouble;     /* if DELTA>14 then line was strange (for cutting)*/
+PropState prop_st;
 static int16_t  call_flag;
 
-/*---------- prop_l_delta and prop_r_delta are global variables ----------*/
- int16_t prop_l_delta=0, prop_r_delta=0;
+/*-------- prop_l_delta and prop_r_delta are members of prop_st --------*/
 /*------------------------------------------------------------------------*/
 
 static prop_struct *glp;
@@ -161,11 +160,11 @@ prop_struct glstr;
   if (!db_pidx_crit) return;
   glp=&glstr;
   glp->npass=0;              /* clean the pass number on the string */
-  prop_in_trouble = 0;
+  prop_st.prop_in_trouble = 0;
 
 /* set up delta = 0 avoiding extra exlarging of bounds after "wild" string */
-  if ( prop_l_delta > TROUBLE_PROP ) prop_l_delta = 0;
-  if ( prop_r_delta > TROUBLE_PROP ) prop_r_delta = 0;
+  if ( prop_st.prop_l_delta > TROUBLE_PROP ) prop_st.prop_l_delta = 0;
+  if ( prop_st.prop_r_delta > TROUBLE_PROP ) prop_st.prop_r_delta = 0;
 
 /*** All SNAP-activity removed temporary *****************/
 
@@ -190,15 +189,15 @@ Proc:
    } /* end-if */
   else
    {
-    if ( (prop_l_delta) || (prop_r_delta) )
+    if ( (prop_st.prop_l_delta) || (prop_st.prop_r_delta) )
       re_recog();
    }
 Finish:
 
 /*** All SNAP-activity removed temporary *****************/
 /*****************************************************/
- if ( ( prop_r_delta > TROUBLE_PROP ) || ( prop_l_delta > TROUBLE_PROP )  )
-   prop_in_trouble = 1;
+ if ( ( prop_st.prop_r_delta > TROUBLE_PROP ) || ( prop_st.prop_l_delta > TROUBLE_PROP )  )
+   prop_st.prop_in_trouble = 1;
  } /*------------------------------------------------------------------*/
 /**************************************************************/
 void re_recog(void)
@@ -210,7 +209,7 @@ void re_recog(void)
        if (!glp->BC) break;
        if (!glp->BC->next) break;   /* dummy cell at end reached  */
        if ( ((glp->BC->reasno) & (c_rn_right|c_rn_left) ) ||
-	    ((glp->BC->w <= 4) && (prop_l_delta > 9) )
+	    ((glp->BC->w <= 4) && (prop_st.prop_l_delta > 9) )
 	  )  // re-recognition under follow conditions:
 	     // 1. cell has refused versons by prop. crit.
 	     // 2. component has width <= 4 pixels and
@@ -269,8 +268,8 @@ int16_t  wi,             /* proportional index of the letter */
  glp->ptab=letters_pidx_table;   /* get the address of the beginning of PROPTAB */
  glp->ptab=glp->ptab+(clet*sizeof(prop_tab_el));
 			  /* the offset in the table = (letter value * 2) */
- a=*(glp->ptab);       ad=a-prop_l_delta;
- b=*(glp->ptab+1);     bd=b+prop_r_delta;
+ a=*(glp->ptab);       ad=a-prop_st.prop_l_delta;
+ b=*(glp->ptab+1);     bd=b+prop_st.prop_r_delta;
  lb=(ad*6) + b;    /* [6*(a-delta) + b] */
  rb=(bd*6) +a;     /* [6*(b+delta) + a] */
  mlb=(a*6) + b;    /* [6*a + b] */
@@ -308,35 +307,35 @@ int16_t wi;
  glp->fladd = 0;    /* to clear the changing of DELTA flag */
 
  wi=glp->n_narrow;
- if (glp->n_narrow > Normal_Num_Nar)  {glp->fladd=1; prop_l_delta++;}
- if ( (prop_l_delta == 0) || (glp->npass != 0) )
+ if (glp->n_narrow > Normal_Num_Nar)  {glp->fladd=1; prop_st.prop_l_delta++;}
+ if ( (prop_st.prop_l_delta == 0) || (glp->npass != 0) )
  {
-  if (glp->n_extnar > 1)    {glp->fladd=1; prop_l_delta++;}
+  if (glp->n_extnar > 1)    {glp->fladd=1; prop_st.prop_l_delta++;}
   else              wi=wi+((glp->n_extnar)<<1);  /* wi=narrow+ 2*extnar */
  } /* end-if */
- if ( (wi<<3) > glp->nlet ) {glp->fladd=1; prop_l_delta++;}
+ if ( (wi<<3) > glp->nlet ) {glp->fladd=1; prop_st.prop_l_delta++;}
 
  wi=glp->n_wide;
- if (glp->n_wide > Normal_Num_Wide)   {glp->fladd=1; prop_r_delta++;}
- if ( (prop_r_delta == 0) || (glp->npass != 0) )
+ if (glp->n_wide > Normal_Num_Wide)   {glp->fladd=1; prop_st.prop_r_delta++;}
+ if ( (prop_st.prop_r_delta == 0) || (glp->npass != 0) )
  {
-  if (glp->n_extwid > 1)               {glp->fladd=1; prop_r_delta++;}
+  if (glp->n_extwid > 1)               {glp->fladd=1; prop_st.prop_r_delta++;}
   else              wi=wi+((glp->n_extwid)<<1);  /* wi=wide+ 2*extwid */
  } /* end-if */
- if ( (wi<<3) > glp->nlet ) {glp->fladd=1; prop_r_delta++;}
+ if ( (wi<<3) > glp->nlet ) {glp->fladd=1; prop_st.prop_r_delta++;}
 
  if (glp->npass) goto Ret;
  wi=((glp->n_extnar)<<1) + glp->n_mrgnar;
- if ( (wi < Mrg_Num_Nar) && (8*wi < glp->nlet) ) prop_l_delta=0;
+ if ( (wi < Mrg_Num_Nar) && (8*wi < glp->nlet) ) prop_st.prop_l_delta=0;
  wi=((glp->n_extwid)<<1) + glp->n_mrgwid;
- if ( (wi < Mrg_Num_Wid) && (8*wi < glp->nlet) ) prop_r_delta=0;
+ if ( (wi < Mrg_Num_Wid) && (8*wi < glp->nlet) ) prop_st.prop_r_delta=0;
 
 Ret:;
 }
 
 void prop_init(void)
 {
- prop_l_delta=prop_r_delta=0;
+ prop_st.prop_l_delta=prop_st.prop_r_delta=0;
 }
 
 void p_prt_cell(void)
@@ -365,7 +364,7 @@ int16_t cc;
   cc=0;
 
  if ( ( glp->nlet == 1 ) &&
-      ( (prop_l_delta > ONE_LET_LINE_TRSH) || (prop_r_delta > ONE_LET_LINE_TRSH) )
+      ( (prop_st.prop_l_delta > ONE_LET_LINE_TRSH) || (prop_st.prop_r_delta > ONE_LET_LINE_TRSH) )
     )  goto DRR_Ret;
  if ((glp->n_extnar > 1) )  cc++;
  if ((glp->n_extwid > 1) )  cc++;

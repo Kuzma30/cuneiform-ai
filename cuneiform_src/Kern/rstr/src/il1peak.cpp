@@ -77,8 +77,6 @@ struct local_extremum
  int16_t jump;     // difference between peak and valley
  };
 
-extern int16_t n_peak[NFUNC];
-extern puchar peak_vect[NFUNC];
 
 void extremum (pchar func, int16_t n_func, int16_t from, int16_t to, int16_t threshold,
 	       char f2, char fbound)
@@ -153,12 +151,12 @@ void extremum (pchar func, int16_t n_func, int16_t from, int16_t to, int16_t thr
   {
   if (n_max == 0)
    {
-   n_peak[n_func]=0;	               // plateau
+   peak_st.n_peak[n_func]=0;	               // plateau
    return;
    }
   if (n_max > 1)
    {
-   n_peak[n_func]=0;	               // abend
+   peak_st.n_peak[n_func]=0;	               // abend
    return;
    }
   locmin2[0]=-1;
@@ -174,7 +172,7 @@ void extremum (pchar func, int16_t n_func, int16_t from, int16_t to, int16_t thr
  if (locmin1[n_min-1] < locmax1[n_max-1])
   locmin2[n_min+k]=-1;
 nomin:
- n_peak[n_func]=0;
+ peak_st.n_peak[n_func]=0;
  if (f2)
   bnd=2;
  else
@@ -204,12 +202,12 @@ nomin:
    continue;                           // 2 pixels height - uncertain
   if ((l >= t) || (r >= t))
    {
-   locmax2[n_peak[n_func]].x=locmax1[i];
-   locmax2[n_peak[n_func]].jump=(int16_t)f;
-   n_peak[n_func]++;
+   locmax2[peak_st.n_peak[n_func]].x=locmax1[i];
+   locmax2[peak_st.n_peak[n_func]].jump=(int16_t)f;
+   peak_st.n_peak[n_func]++;
    }
   }
- for (i=0; i < n_peak[n_func]; i++)
+ for (i=0; i < peak_st.n_peak[n_func]; i++)
   {
   f=func[locmax2[i].x]-threshold;
   t=f*(1-MAX_DIFF);
@@ -233,40 +231,40 @@ nomin:
    }
   }
 				       //  defining of peak vector
- for (i=0; i < n_peak[n_func]; i++)
+ for (i=0; i < peak_st.n_peak[n_func]; i++)
   {
-  peak_vect[n_func][i]=0;
+  peak_st.peak_vect[n_func][i]=0;
   t=width;
   if ((locmax2[i].jump >= (gmax-threshold)*SHORT_PEAK_LEVEL) &&
       (gmax-threshold >= 3))
-   peak_vect[n_func][i] |= LONG_PEAK;
+   peak_st.peak_vect[n_func][i] |= LONG_PEAK;
   if (locmax2[i].jump < (gmax-threshold)*LONG_PEAK_LEVEL)
-   peak_vect[n_func][i] |= SHORT_PEAK;
+   peak_st.peak_vect[n_func][i] |= SHORT_PEAK;
   if ((locmax2[i].end-locmax2[i].beg+1) < t*NONSHARP_PEAK_LEVEL)
-   peak_vect[n_func][i] |= SHARP_PEAK;
+   peak_st.peak_vect[n_func][i] |= SHARP_PEAK;
   if ((locmax2[i].end-locmax2[i].beg+1) >= t*SHARP_PEAK_LEVEL)
-   peak_vect[n_func][i] |= NONSHARP_PEAK;
+   peak_st.peak_vect[n_func][i] |= NONSHARP_PEAK;
   if (locmax2[i].end-from < t*LEFT_PEAK_LEVEL)
    {
-   peak_vect[n_func][i] |= LEFT_PEAK;
+   peak_st.peak_vect[n_func][i] |= LEFT_PEAK;
    continue;
    }
   if (locmax2[i].beg-from > t*RIGHT_PEAK_LEVEL)
    {
-   peak_vect[n_func][i] |= RIGHT_PEAK;
+   peak_st.peak_vect[n_func][i] |= RIGHT_PEAK;
    continue;
    }
   if (locmax2[i].end-from < t*VERY_RIGHT_PEAK_LEVEL)
    {
-   peak_vect[n_func][i] |= (LEFT_PEAK | MIDDLE_PEAK);
+   peak_st.peak_vect[n_func][i] |= (LEFT_PEAK | MIDDLE_PEAK);
    continue;
    }
   if (locmax2[i].beg-from > t*VERY_LEFT_PEAK_LEVEL)
    {
-   peak_vect[n_func][i] |= (RIGHT_PEAK | MIDDLE_PEAK);
+   peak_st.peak_vect[n_func][i] |= (RIGHT_PEAK | MIDDLE_PEAK);
    continue;
    }
-  peak_vect[n_func][i] |= MIDDLE_PEAK;
+  peak_st.peak_vect[n_func][i] |= MIDDLE_PEAK;
   }
  return;
  }

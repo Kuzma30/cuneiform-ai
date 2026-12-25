@@ -77,8 +77,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 extern uchar language;
 extern int16_t pitchsize;
 
-cell *accadr1;
-cell *accadr2;
+AccentCells acc_cells;
 
 static B_LINES bl;
 static int16_t H;
@@ -948,7 +947,7 @@ int16_t type_acc(cell *c,Bool enable_mark_satellit)
  uchar let;
  uchar acc_base[128];int16_t acc_base_num;
 
- accadr1=accadr2=NULL;
+ acc_cells.accadr1=acc_cells.accadr2=NULL;
  get_b_lines(c,&bl);
  H=bl.ps;
  if( language==PUMA_LANG_POLISH )
@@ -1485,7 +1484,7 @@ static int16_t acc_lr(cell *c,cell *cc,puchar r)
   if (3*s1>2*cc->h*cc->w)
    return 0;
   }
- accadr1=cc;
+ acc_cells.accadr1=cc;
  for (r1=cc->h-1; r1>=0 && !(r[l*r1]&0x80); r1--) ;
  j=cc->w/2;
  b=0x80>>(j%8);
@@ -1618,7 +1617,7 @@ static int16_t acc_lr(cell *c,cell *cc,puchar r)
         return ACC_RIGHT;
 
   }
- accadr1=NULL;
+ acc_cells.accadr1=NULL;
  return 0;
  }
 //**************************************************************************
@@ -1628,7 +1627,7 @@ static int16_t acc_roof(cell *cc,puchar r)
 
  if (cc->h>cc->w+2 || cc->w<=5)
   return 0;
- accadr1=cc;
+ acc_cells.accadr1=cc;
  l=(cc->w+7)/8;
  for (r1=cc->h-1; r1>=0 && !(r[l*r1]&0x80); r1--) ;
  j=cc->w/2;
@@ -1643,7 +1642,7 @@ static int16_t acc_roof(cell *cc,puchar r)
      2*r2<r1+r3-2)
   return 1;
  if (r2==cc->h-1)
-  {accadr1=NULL; return 0;}
+  {acc_cells.accadr1=NULL; return 0;}
  for (s11=s12=j=0; j<cc->w/3; j++)
   {
   for (i=0; i<cc->h/2; i++)
@@ -1680,7 +1679,7 @@ static int16_t acc_roof(cell *cc,puchar r)
       5*s31>3*ss13 || 2*(ss13-s32)>ss13 ||
       /*5*s22>3*ss2 ||*/ 2*(ss2-s21)>ss2 || 5*sm>4*sp) &&
      (2*sm>sp || 5*sm>2*ss || 5*(ss-sp)>2*ss))
-  {accadr1=NULL; return 0;}
+  {acc_cells.accadr1=NULL; return 0;}
  return 1;
  }
 //**************************************************************************
@@ -1830,13 +1829,13 @@ static int16_t acc_2dot(cell *c,cell *cc,puchar r,uchar let)
    if( language == PUMA_LANG_ESTONIAN && !IsProgib(r,cc->w,cc->h) )
 	   return 0;
 
-	 accadr1=cc; return 1;
+	 acc_cells.accadr1=cc; return 1;
    }
   }
  }
 
  // now test two points
- accadr1=cc;
+ acc_cells.accadr1=cc;
  if ((cc1=c->prevl)->col+cc1->w-c->col>=cc->w)
   if (cc->col>=c->col+c->w/2)
    if (cc1->row<=c->row-cc->h)
@@ -1886,8 +1885,8 @@ static int16_t acc_2dot(cell *c,cell *cc,puchar r,uchar let)
 	      if (!memchr("Uu",let,2) || cc1->col+cc1->w-cc->col<3*c->w/4 ||
 		  (cc->cg_flag&c_cg_cutacc)!=c_cg_cutacc &&
 		  (cc1->cg_flag&c_cg_cutacc)!=c_cg_cutacc)
-	       {accadr2=cc1; return 1;}
- accadr1=NULL;
+	       {acc_cells.accadr2=cc1; return 1;}
+ acc_cells.accadr1=NULL;
  return 0;
  }
 //**************************************************************************
@@ -1895,7 +1894,7 @@ static int16_t acc_cir(cell *c,puchar r)
  {
  int16_t l,u,v,i,j,s;
 
- accadr1=c;
+ acc_cells.accadr1=c;
  l=(c->w+7)/8;
  u=v=0;
  if (r[l*(c->h/2)]&(128+64))
@@ -1927,7 +1926,7 @@ static int16_t acc_cir(cell *c,puchar r)
     return 1;
    }
   }
- accadr1=NULL;
+ acc_cells.accadr1=NULL;
  return 0;
  }
 //**************************************************************************
@@ -1937,7 +1936,7 @@ static int16_t acc_tild(cell *c,puchar r)
  int16_t noTild = 0;
  int16_t numIntersect=0;
 
- accadr1=c;
+ acc_cells.accadr1=c;
  if (c->h<=3 && 3*c->h<=c->w)
   return 1;
  j=c->w/3;
@@ -1962,7 +1961,7 @@ static int16_t acc_tild(cell *c,puchar r)
 			 // dwo dots ?
            if( numIntersect*2 >= c->h )
 		   {
-	        accadr1=NULL;
+	        acc_cells.accadr1=NULL;
 	        return 0;
 		   }
 
@@ -1972,7 +1971,7 @@ static int16_t acc_tild(cell *c,puchar r)
 	 // old version
 	 else
 	 {
-	  accadr1=NULL;
+	  acc_cells.accadr1=NULL;
 	  return 0;
 	 }
  }
@@ -1991,14 +1990,14 @@ static int16_t acc_tild(cell *c,puchar r)
 			 	 // dwo dots ?
            if( noTild || numIntersect*2 >= c->h )
 		   {
-	        accadr1=NULL;
+	        acc_cells.accadr1=NULL;
 	        return 0;
 		   }
 		 }
 	 }
 	 else // old standard
 	 {
-	  accadr1=NULL;
+	  acc_cells.accadr1=NULL;
 	  return 0;
 	 }
  }
@@ -2011,7 +2010,7 @@ static int16_t acc_tild(cell *c,puchar r)
  extern uchar fax1x2;
 
  H=bl.ps;
- accadr1 = accadr2 = NULL;
+ acc_cells.accadr1 = acc_cells.accadr2 = NULL;
 
  if (cc->flg&(c_f_dust+c_f_punct) &&   // dust
       2*cc->h<c->h &&                  // not too high
@@ -2033,7 +2032,7 @@ static int16_t acc_tild(cell *c,puchar r)
              cc->col+cc->w-6<=c->col+c->w &&
              (c->prevl->col+c->prevl->w<cc->col))
                 {
-                accadr1 = cc;
+                acc_cells.accadr1 = cc;
                 return 1;
                 }
 
@@ -2047,7 +2046,7 @@ int16_t find_bottom_accent(cell *c)
  uchar let;
  uchar acc_base[128];int16_t acc_base_num;
 
- accadr1=accadr2=NULL;
+ acc_cells.accadr1=acc_cells.accadr2=NULL;
  get_b_lines(c,&bl);
  H=bl.ps;
 
@@ -2123,7 +2122,7 @@ int16_t find_bottom_accent(cell *c)
 			   2*cc->w >= cc->h			// proportion: not too thin
 			 )
 			  {
-			  accadr1 = cc;
+			  acc_cells.accadr1 = cc;
 			  return 1;
 			  }
 		  }
@@ -2141,7 +2140,7 @@ int16_t find_bottom_accent(cell *c)
 				   7*cc->w > 3*cc->h		// proportion: not too thin (old 2>=1)
 			  )
 			  {
-			  accadr1 = cc;
+			  acc_cells.accadr1 = cc;
 			  return 1;
 			  }
 
@@ -2152,7 +2151,7 @@ int16_t find_bottom_accent(cell *c)
 				   2*cc->w >= cc->h			// proportion: not too thin
 			  )
 			  {
-			  accadr1 = cc;
+			  acc_cells.accadr1 = cc;
 			  return 1;
 			  }
 
@@ -2163,7 +2162,7 @@ int16_t find_bottom_accent(cell *c)
 				   2*cc->w >= cc->h		// proportion: not too thin
 			  )
 			  {
-			  accadr1 = cc;
+			  acc_cells.accadr1 = cc;
 			  return 1;
 			  }
 
@@ -2172,7 +2171,7 @@ int16_t find_bottom_accent(cell *c)
 			    3*cc->w >= 2*cc->h		// proportion: not too thin
 			  )
 			  {
-			  accadr1 = cc;
+			  acc_cells.accadr1 = cc;
 			  return 1;
 			  }
 
@@ -2196,7 +2195,7 @@ static int16_t acc_semicircle(cell *cc,puchar r)
 
  if (cc->h>cc->w+2 || cc->w<=5)
   return 0;
- accadr1=cc;
+ acc_cells.accadr1=cc;
  l=(cc->w+7)/8;
  for (r1=cc->h-1; r1>=0 && !(r[l*r1]&0x80); r1--) ;
  j=cc->w/2;
@@ -2213,7 +2212,7 @@ static int16_t acc_semicircle(cell *cc,puchar r)
   return 1;
 
  if (r2==cc->h-1)
-  {accadr1=NULL; return 0;}
+  {acc_cells.accadr1=NULL; return 0;}
 
  for (s11=s12=j=0; j<cc->w/3; j++)
   {
@@ -2255,7 +2254,7 @@ static int16_t acc_semicircle(cell *cc,puchar r)
 	 &&
      (2*sm>sp || 5*sm>2*ss || 5*(ss-sp)>2*ss)
 	 )
-  {accadr1=NULL; return 0;}
+  {acc_cells.accadr1=NULL; return 0;}
 
  return 1;
 }
@@ -2426,7 +2425,7 @@ static int16_t acc_double_right(cell *c,cell *cc,puchar r)
  int leftDAngle,rightDAngle;  // down angles
  cell *cc1;  // neighbour of cc
 
- accadr1 = accadr2 = NULL;
+ acc_cells.accadr1 = acc_cells.accadr2 = NULL;
 
  if( c )
  {
@@ -2460,7 +2459,7 @@ static int16_t acc_double_right(cell *c,cell *cc,puchar r)
 		leftDAngle*3 <= rightDAngle
 	  )
         {
-           accadr1 = cc;
+           acc_cells.accadr1 = cc;
   	       return 1;
         }
 	}
@@ -2485,8 +2484,8 @@ static int16_t acc_double_right(cell *c,cell *cc,puchar r)
 		leftDAngle*3 <= rightDAngle
 	  )
         {
-           accadr1 = cc;
-		   accadr2 = cc1;
+           acc_cells.accadr1 = cc;
+		   acc_cells.accadr2 = cc1;
   	       return 1;
         }
   }
@@ -2512,8 +2511,8 @@ static int16_t acc_double_right(cell *c,cell *cc,puchar r)
 	  )
         {
 
-           accadr1 = cc;
-		   accadr2 = cc1;
+           acc_cells.accadr1 = cc;
+		   acc_cells.accadr2 = cc1;
   	       return 1;
         }
   }
@@ -2527,7 +2526,7 @@ static int16_t acc_weak_roof(cell *cc,puchar r)
 
  if (cc->h>cc->w+2 || cc->w<=5)
   return 0;
- accadr1=cc;
+ acc_cells.accadr1=cc;
  l=(cc->w+7)/8;
  for (r1=cc->h-1; r1>=0 && !(r[l*r1]&0x80); r1--) ;
  j=cc->w/2;
@@ -2542,7 +2541,7 @@ static int16_t acc_weak_roof(cell *cc,puchar r)
      2*r2<r1+r3-2)
   return 1;
  if (r2==cc->h-1)
-  {accadr1=NULL; return 0;}
+  {acc_cells.accadr1=NULL; return 0;}
 
  return 1;
  }
@@ -2603,7 +2602,7 @@ static int16_t acc_macron(cell *c,puchar r)
 	w=c->w;
 	l=(w+7)/8;	// Ўирина растра в байтах
 
-	accadr1=c;
+	acc_cells.accadr1=c;
 
 	// ¬ысота достаточно мала€, а форма достаточно выт€нута€
 	if (h<=3 && w > 2*h)  // Nick 28.08.01.  Old version - >= 3*h
@@ -2660,7 +2659,7 @@ static int16_t acc_macron(cell *c,puchar r)
 		   return 1;
 	}
 
-	accadr1 = NULL;
+	acc_cells.accadr1 = NULL;
 	return 0;
 }
 //**************************************************************************

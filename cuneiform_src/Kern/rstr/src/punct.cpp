@@ -80,8 +80,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 extern uchar fax1x2;
 extern int16_t pitchsize;
-extern cell *accadr1;
-extern cell *accadr2;
 
 #define HPERMIN 4
 #define KEGM    14
@@ -641,9 +639,9 @@ static void dots()
     }
   if ((accent_tab[let] && accent_tab[let]!=ACC_DOT && type_acc(c,FALSE) ||
             c->bottom_accent && find_bottom_accent(c))   // 17.10.97 E.P.
-      && accadr1!=NULL )
+      && acc_cells.accadr1!=NULL )
    {
-   cc=accadr1;
+   cc=acc_cells.accadr1;
    clist[0]=c;
    clist[1]=cc;
    // AL OK
@@ -677,9 +675,9 @@ static void dots()
     }
   if (accent_tab[let]& (ACC_2DOT
 		|ACC_DOUBLE_RIGHT	// 31.08.2000 E.P.
-		) && accadr2!=NULL) // ACC_2DOT 30.08.2000 E.P.
+		) && acc_cells.accadr2!=NULL) // ACC_2DOT 30.08.2000 E.P.
    {
-   cc=accadr2;
+   cc=acc_cells.accadr2;
    clist[0]=c;
    clist[1]=cc;
    // AL OK

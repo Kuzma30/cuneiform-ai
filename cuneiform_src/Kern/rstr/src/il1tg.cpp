@@ -98,8 +98,7 @@ struct statist             // structure for statistics
 
 extern uchar fax1x2;
 
-int16_t    n_peak[NFUNC];
-puchar  peak_vect[NFUNC];
+PeakState peak_st;
 
 static int16_t total_num_let;
 static struct statist *hor;
@@ -628,7 +627,7 @@ static void set_mem ()
     c    = (pchar) (vert + MAX_VERT_IL1);
     for (i = 0; i < N_HIST; i++, c += MAX_HOR_IL1)          hist      [i] = (uchar*)(c);
     for (i = 0; i < MAX_NEW_FUNC; i++, c += MAX_HOR_IL1)    funcs     [i] = (uchar*)(c);
-    for (i = 0; i < NFUNC; i++, c += MAX_HOR_IL1 / 4)       peak_vect [i] = (puchar)(c);
+    for (i = 0; i < NFUNC; i++, c += MAX_HOR_IL1 / 4)       peak_st.peak_vect [i] = (puchar)(c);
 }
 
 static int16_t check_two_case (cell *C, const char *c)
@@ -723,8 +722,8 @@ static void oarecog(cell *C)
 {
     int16_t d;
     strcpy (recog_res, "");
-    memset (peak_vect [0], 0, NFUNC * MAX_HOR_IL1 / 4);
-    memset (n_peak, 0, sizeof (n_peak));
+    memset (peak_st.peak_vect [0], 0, NFUNC * MAX_HOR_IL1 / 4);
+    memset (peak_st.n_peak, 0, sizeof (peak_st.n_peak));
     oaprop  = 0;
 
     if (!((C->font|C->font_new)&c_fp_it) && not_AvanGard_a())
@@ -994,10 +993,10 @@ static Bool middle_long_sharp_peak (int16_t nf, int16_t from, int16_t to)
     extremum ((pchar)(funcs [nf]), nf, from, to,
                 line_width (funcs [nf], from, to), YES, YES);
     i1 = 0;
-    for (i = 0; i < n_peak [nf]; i ++)
-    if ((peak_vect [nf][i] & MIDDLE_PEAK) &&
-        (peak_vect [nf][i] & LONG_PEAK) &&
-        (peak_vect [nf][i] & SHARP_PEAK))
+    for (i = 0; i < peak_st.n_peak [nf]; i ++)
+    if ((peak_st.peak_vect [nf][i] & MIDDLE_PEAK) &&
+        (peak_st.peak_vect [nf][i] & LONG_PEAK) &&
+        (peak_st.peak_vect [nf][i] & SHARP_PEAK))
     i1 ++;
     if (i1)                                     return TRUE;
                                                 return FALSE;
@@ -1055,8 +1054,8 @@ static void ecrecog ()
     int16_t n1, n2, n3, jump;
 
     strcpy (recog_res, "");
-    memset (peak_vect [0], 0, NFUNC * MAX_HOR_IL1 / 4);
-    memset (n_peak, 0, sizeof (n_peak));
+    memset (peak_st.peak_vect [0], 0, NFUNC * MAX_HOR_IL1 / 4);
+    memset (peak_st.n_peak, 0, sizeof (peak_st.n_peak));
 
     ecprop  = 0;
     mon_c = 0;

@@ -59,6 +59,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define MAX_VERT_IL1 64
 
 #define NFUNC 20	         // number of projections
+// Peaks of the projections, built by il1peak.cpp for il1tg.cpp;
+// defined in il1tg.cpp.
+struct PeakState
+{
+    int16_t n_peak[NFUNC];
+    puchar peak_vect[NFUNC];
+};
+extern PeakState peak_st;
 #define NO 0
 #define YES 1
 #define WAY_DOWN 0

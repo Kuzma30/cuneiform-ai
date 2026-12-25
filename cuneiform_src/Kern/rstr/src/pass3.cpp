@@ -120,7 +120,6 @@ void    correct_let_tables(void);
 Bool    is_russian_language(uchar lang);
 
 extern FILE *dbg_f;
-extern uchar prop_in_trouble;
 extern Bool bCancelled;
 extern uchar language;
 extern uchar CodePages[];
@@ -563,7 +562,7 @@ ready_BL:;
             }
 
 // перепроверка пропорций (по условию)
-        if (prop_in_trouble && lbs.let_to_dust)
+        if (prop_st.prop_in_trouble && lbs.let_to_dust)
             prop(1);
 
 //проверка-поиск стандартной высоты, ширины

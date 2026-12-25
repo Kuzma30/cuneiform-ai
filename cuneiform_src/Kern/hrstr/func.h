@@ -154,6 +154,13 @@ Bool snap_monitor_ori(CSTR_line *snap_line, int32_t nums);
 // module prop.c
 void prop(int16_t);
 int16_t prop_index(int16_t h, int16_t w);
+// What prop() finds out about the line; defined in prop.cpp.
+struct PropState
+{
+    uchar prop_in_trouble;         // if DELTA>14 then line was strange (for cutting)
+    int16_t prop_l_delta, prop_r_delta;  // proportional coefficients
+};
+extern PropState prop_st;
 
 // module diff.c
 int16_t ij_dot(cell *);
@@ -168,6 +175,14 @@ void v_to_y(cell * c, uchar compose);
 void c_to_ctail(cell * c, uchar compose);
 
 // module accents.c
+// The accent cells accents.cpp last found, for punct.cpp; defined in
+// accents.cpp.
+struct AccentCells
+{
+    cell *accadr1;
+    cell *accadr2;
+};
+extern AccentCells acc_cells;
 int16_t bottom_accent(cell *c);
 int16_t accent(cell *);
 int16_t type_acc(cell *, Bool);
