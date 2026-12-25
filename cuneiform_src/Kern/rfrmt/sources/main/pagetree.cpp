@@ -88,6 +88,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "minmax.h"
 #include "frmtstate.h"
 
+#include <vector>
+
+#include "freeatexit.h"
+
 	#define CONS_MESS1 1 ? 0 : ConsMess
 	#define CONS_MESS2 1 ? 0 : ConsMess
 	#define CONS_MESS3 1 ? 0 : ConsMess
@@ -390,7 +394,6 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 	KNOTT     *PrevChild,*Child;
 	KNOTT     **colt,**colnt,**colnt1,*ptr;
 	LINE_KNOT *LineVK,*LineHK;
-	STAT_CELL *StatCell=(STAT_CELL*)malloc(sizeof(STAT_CELL));
 
 	CONS_MESS1("===  CreateTreePlainTxt1  === ");
 
@@ -415,6 +418,8 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 	colt=  (KNOTT**)malloc(NumMax*sizeof(PTR));
 	colnt= (KNOTT**)malloc(NumMax*sizeof(PTR));
 	colnt1=(KNOTT**)malloc(NumMax*sizeof(PTR));
+	// Frees them on every return; what goes into Inf is set to NULL there.
+	FreeAtExit arrays(LineVK,LineHK,intr,begI,endI,colt,colnt,colnt1);
 	if(colt==NULL||colnt==NULL||colnt1==NULL)
 	{
 		CONS_MESS9("NOT_ALLOC 609");
@@ -747,11 +752,7 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 			break;
 	} //end of while
 	free(colt);
-	free(colnt);
-	free(colnt1);
-	free(intr);
-	free(begI);
-	free(endI);
+	colt=NULL;  // SortHorLine1 makes the terminal list anew
 	tmp=k_colt;
 
 	//сортируем линии разграфки и перенумеруем их в узлах дерева
@@ -767,7 +768,7 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 	}
 	//заносим в выходную "деревянную" структуру дерево и его причандалы
 	Inf->Tree=Tree;           //дерево
-	Inf->StatCell=StatCell;   //
+	Inf->StatCell=NULL;       //PageTree sets it
 	Inf->LineVK=LineVK;       //V-разграфка дерева LineVK[nV]
 	Inf->nV=nV;               //
 	Inf->LineHK=LineHK;       //H-разграфка дерева LineHK[nH]
@@ -793,7 +794,8 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 	}
 	CONS_MESS1("==  !!!! end  CreateTreePlainTxt1   == ");
 	CONS_MESS9("1103    return 0; ");
-	free((KNOT**)StatCell);
+	LineVK=LineHK=NULL;  //now Inf's
+	colt=NULL;
 
 	return 0;
 }
@@ -852,7 +854,8 @@ int16_t SearchColHist1(FRAME **frm,int16_t k_frm,BOUND *bnd,int16_t ave_x,int16_
 	int16_t ave_dir,ave_ort,i,kcol,x,in,kf,fl,ki,MaxOld=*NumMax;
 	int k_bloc;
 	int16_t *intr=*intr1;
-	KNOT4 *Free,**knot,**beg=(KNOT4**)malloc(*NumMax*sizeof(PTR)),*ptr;
+	KNOT4 *Free,**knot,*ptr;
+	std::vector<KNOT4*> beg(*NumMax);
 
 	CONS_MESS3("===beg    SearchColHist1   ===");
 
@@ -871,14 +874,15 @@ int16_t SearchColHist1(FRAME **frm,int16_t k_frm,BOUND *bnd,int16_t ave_x,int16_
       <= 0)
 	{
 		CONS_MESS3("!!!!! SearchInterval1 return<0");
-		free(beg);
 		return fl;
 	}
 	if(MaxOld != *NumMax)
 	{
-		if((intr=(int16_t*)realloc_m(intr,MaxOld*sizeof(int16_t),*NumMax*sizeof(int16_t)))==NULL ||
-		(beg=(KNOT4**)realloc_m(beg,MaxOld*sizeof(PTR),*NumMax*sizeof(PTR)))==NULL)
+		// realloc_m frees the caller's block: hand the new one back at once
+		if((intr=(int16_t*)realloc_m(intr,MaxOld*sizeof(int16_t),*NumMax*sizeof(int16_t)))==NULL)
 			return NOT_ALLOC;
+		*intr1=intr;
+		beg.resize(*NumMax);
 	}
 	kcol=*k_int+1;
 	CONS_MESS3("kcol=%d",kcol);
@@ -924,7 +928,6 @@ int16_t SearchColHist1(FRAME **frm,int16_t k_frm,BOUND *bnd,int16_t ave_x,int16_
 		return -7;
 	}
 	*k_int=ki;
-	free(beg);
 	CONS_MESS3("===SearchColHist1: normal end; kcol=%d===",kcol);
 	return kcol;
 }
@@ -955,7 +958,8 @@ int16_t SearchInterval1(FRAME **frm,int16_t k_frm,int16_t **beg1,int16_t **end1,
 {
 	int16_t k_int,pos,min_col,min_int,maxh,minh,midh,kstr,len,len_group,i,j;
 	int16_t beg_int,end_int,sumh,ave_h,mi,ma,Home,Fin;
-	int16_t *his,*his_first_group,*his_second_group,last_real_line,
+	std::vector<int16_t> his,his_first_group,his_second_group;
+	int16_t last_real_line,
 		    *Beg=*beg1,*End=*end1,tmp_pos;
 
 	//--Расчет параметров одномерной колонизации--
@@ -990,9 +994,7 @@ int16_t SearchInterval1(FRAME **frm,int16_t k_frm,int16_t **beg1,int16_t **end1,
   //--Вычисление профиля-гистограммы числа компонент, проецирующихся в данный пиксел--
 	len=Fin-Home+2;//длина гистограммы
 	CONS_MESS2("kstr=%d  len_hist=%d",kstr,len);
-	if( (his=(int16_t*)malloc(len*sizeof(int16_t))) == NULL)
-		return NOT_ALLOC;
-	memset(his,0,len*sizeof(int16_t));
+	his.assign(len,0);
 	--len;
 
 	if(reg==VER)
@@ -1002,10 +1004,8 @@ int16_t SearchInterval1(FRAME **frm,int16_t k_frm,int16_t **beg1,int16_t **end1,
    			CONS_MESS21("begin len_group=%d ",len_group);
 			len_group=0;
 		}
-		if((his_first_group=(int16_t*)malloc((len_group+4)*sizeof(int16_t))) == NULL)
-			return NOT_ALLOC;
-		if((his_second_group=(int16_t*)malloc((len_group+4)*sizeof(int16_t))) == NULL)
-			return NOT_ALLOC;
+		his_first_group.assign(len_group+4,0);
+		his_second_group.assign(len_group+4,0);
  		last_real_line=0;
 		--len_group;
 	}
@@ -1043,12 +1043,6 @@ int16_t SearchInterval1(FRAME **frm,int16_t k_frm,int16_t **beg1,int16_t **end1,
     {
 		if(pos>=len)
 	    {
-			if(reg==VER)
-			{
-				free(his_first_group);
-				free(his_second_group);
-			}
-			free(his);
 			*k_int1=-1;
 			CONS_MESS2("===колонки не обнаружены===");
 			return 0;
@@ -1069,8 +1063,8 @@ int16_t SearchInterval1(FRAME **frm,int16_t k_frm,int16_t **beg1,int16_t **end1,
 			if(pos >= len || pos-beg_int >= min_int)
 				break;
 		if(pos - beg_int < min_int &&
-		Check_IsItFalseHorLine(last_real_line,reg,frm,his,pos,len,maxh,min_int+min_col,
-			                        len_group,his_first_group,his_second_group,bnd,k_frm))
+		Check_IsItFalseHorLine(last_real_line,reg,frm,his.data(),pos,len,maxh,min_int+min_col,
+			                        len_group,his_first_group.data(),his_second_group.data(),bnd,k_frm))
 			 continue;
 		if(pos >= len)
 			break;
@@ -1113,12 +1107,6 @@ int16_t SearchInterval1(FRAME **frm,int16_t k_frm,int16_t **beg1,int16_t **end1,
 					if((Beg=(int16_t*)realloc_m(Beg,MaxOld*sizeof(int16_t),*NumMax*sizeof(int16_t)))==NULL ||
 					(End=(int16_t*)realloc_m(End,MaxOld*sizeof(int16_t),*NumMax*sizeof(int16_t)))==NULL)
 					{
-						free(his);
-						if(reg==VER)
-						{
-							free(his_first_group);
-							free(his_second_group);
-						}
 						return -5;
 					 }
 				}
@@ -1126,12 +1114,6 @@ int16_t SearchInterval1(FRAME **frm,int16_t k_frm,int16_t **beg1,int16_t **end1,
 		}
 		pos+=min_col; /*для попадания внутрь колонки,если end_pos - внутри интервала*/
 	} while(pos < len-min_int-min_col);
-	free(his);
-	if(reg==VER)
-	{
-		free(his_first_group);
-		free(his_second_group);
-	}
 
 	*beg1=Beg; *end1=End; *k_int1=k_int;
 	CONS_MESS2("k_int=%d",k_int);
@@ -1363,10 +1345,9 @@ int16_t SortHorLine1(LINE_KNOT *LineHK,int16_t NumH,LINE_KNOT *LineVK,int16_t Nu
     KNOTT *Root,KNOTT ***colt1,int16_t *k_colt1,FRAME **frm)
 //==
 {
-	INDEX_SORT *Ind=(INDEX_SORT *)malloc(MAX(NumH,NumV)*sizeof(INDEX_SORT));
+	std::vector<INDEX_SORT> Ind(MAX(NumH,NumV));
   STAT_CELL StDefault;
-  int16_t *Index=(int16_t *)malloc(NumH*sizeof(int16_t)),
-        *IndexV=(int16_t *)malloc(NumV*sizeof(int16_t));
+  std::vector<int16_t> Index(NumH),IndexV(NumV);
   int16_t i,DepthTree=20,flV;
   STACK St;
 	KNOTT *Curr,**colt;
@@ -1375,7 +1356,7 @@ int16_t SortHorLine1(LINE_KNOT *LineHK,int16_t NumH,LINE_KNOT *LineVK,int16_t Nu
 	StDefault.dyLow=0; // was NORM_SCAN(20), but its scale MulScanRes was never set
   //--сортировка H-линий--
   for(i=0; i < NumH; ++i) {Ind[i].ind=i;Ind[i].value=LineHK[i].beg;}
-  u4sort(Ind,NumH,sizeof(INDEX_SORT),(COMP_FUN)compINDEX_SORT1);
+  u4sort(Ind.data(),NumH,sizeof(INDEX_SORT),(COMP_FUN)compINDEX_SORT1);
   u4sort(LineHK,NumH,sizeof(LINE_KNOT),(COMP_FUN)compLINE_KNOT1);
   for(i=0; i < NumH; ++i) Index[Ind[i].ind]=i;
   //--сортировка V-линий--
@@ -1385,11 +1366,10 @@ int16_t SortHorLine1(LINE_KNOT *LineHK,int16_t NumH,LINE_KNOT *LineVK,int16_t Nu
     if(i && LineVK[i-1].beg > LineVK[i].beg) flV=1;
   }
   if(flV)//V-линии неупорядочены
-  { u4sort(Ind,NumV,sizeof(INDEX_SORT),(COMP_FUN)compINDEX_SORT1);
+  { u4sort(Ind.data(),NumV,sizeof(INDEX_SORT),(COMP_FUN)compINDEX_SORT1);
     u4sort(LineVK,NumV,sizeof(LINE_KNOT),(COMP_FUN)compLINE_KNOT1);
   }
   for(i=0; i < NumV; ++i) IndexV[Ind[i].ind]=i;
-  free(Ind);
   if(NewStack(DepthTree,&St)) //создать стек для обхода дерева
 		return NOT_ALLOC;
 
@@ -1434,8 +1414,6 @@ int16_t SortHorLine1(LINE_KNOT *LineHK,int16_t NumH,LINE_KNOT *LineVK,int16_t Nu
   #endif
   DelStack(&St);
   *colt1=colt; *k_colt1=k_colt;
-  free(Index);
-  free(IndexV);
   return 0;
 }
 
@@ -1484,8 +1462,13 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 		      n_beg,flag_vse_term=1,OldNumCol;
 	int16_t	 FlagBadColumn;
 	SRECT  bnd;
-	int16_t  ***Colt,K_Sect,*K_Hor,**K_Ver_Flag_Term,**K_Ver_Add_On,**K_Ver_Offset,**K_Ver;
-	COLH   **ColH,**ColH_New;
+	int16_t  K_Sect;
+	// The column hierarchy: K_Hor[K_Sect], K_Ver[K_Sect][K_Hor], Colt[K_Sect][K_Hor][K_Ver].
+	// The K_ values are last indices, so each dimension is one longer.
+	std::vector<int16_t> K_Hor;
+	std::vector<std::vector<int16_t>> K_Ver,K_Ver_Flag_Term,K_Ver_Add_On,K_Ver_Offset;
+	std::vector<std::vector<std::vector<int16_t>>> Colt;
+	std::vector<std::vector<COLH>> ColH,ColH_New;
 	INF_TREE Inf;
 	FRAME **frm;
 	Bool  FlagBadBad = FALSE;
@@ -1507,14 +1490,6 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 
 	ArrFrm  = NULL;
 	frm     = NULL;
-	K_Hor=NULL;
-	K_Ver=NULL;
-	K_Ver_Flag_Term=NULL;
-	K_Ver_Add_On=NULL;
-	K_Ver_Offset=NULL;
-	Colt=NULL;
-	ColH=NULL;
-	ColH_New=NULL;
 
 	CONS_MESS23("Begin FileName=%s ",OutFileName);
 
@@ -1678,17 +1653,14 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 			CONS_MESS4("Количество колон =%d",ful.k_col[1]+1);
 
 			K_Sect=0;
-			K_Hor=(int16_t*)malloc((K_Sect+1)*sizeof(int16_t));
+			K_Hor.assign(K_Sect+1,0);
 			K_Hor[0]=ful.k_col[1];
-			K_Ver=(int16_t**)malloc((K_Sect+1)*sizeof(int16_t*));
-			K_Ver_Flag_Term=(int16_t**)malloc((K_Sect+1)*sizeof(int16_t*));
-			Colt=(int16_t***)malloc((K_Sect+1)*sizeof(int16_t**));
-			if(K_Hor==NULL||K_Ver_Flag_Term==NULL||K_Ver==NULL||Colt==NULL)
-				return NOT_ALLOC;
-			if((K_Ver[0]=(int16_t*) malloc((K_Hor[0]+1)*sizeof(int16_t)))==NULL||
-			   (K_Ver_Flag_Term[0]=(int16_t*) malloc((K_Hor[0]+1)*sizeof(int16_t)))==NULL||
-				(Colt [0]=(int16_t**)malloc((K_Hor[0]+1)*sizeof(PTR)))==NULL)
-				return NOT_ALLOC;
+			K_Ver.assign(K_Sect+1,{});
+			K_Ver_Flag_Term.assign(K_Sect+1,{});
+			Colt.assign(K_Sect+1,{});
+			K_Ver[0].assign(K_Hor[0]+1,0);
+			K_Ver_Flag_Term[0].assign(K_Hor[0]+1,0);
+			Colt[0].assign(K_Hor[0]+1,{});
 
 			for(ih=0,ptr=pRoot->down; ih <= K_Hor[0]; ++ih,ptr=ptr->next)
 			{
@@ -1706,15 +1678,13 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 					else
 						K_Ver[0][ih]=0;
 
-					if((Colt[0][ih]=(int16_t*)malloc((K_Ver[0][ih]+1)*sizeof(int16_t)))==NULL)
-						return NOT_ALLOC;
-					Get_all_term_fragms1( ptr,Colt[0][ih],&iv,ful.NumCol,frm );
+					Colt[0][ih].assign(K_Ver[0][ih]+1,0);
+					Get_all_term_fragms1( ptr,Colt[0][ih].data(),&iv,ful.NumCol,frm );
 				}
 				else
 				{
 					K_Ver[0][ih]=ptr->NumFrm-1;
-					if((Colt[0][ih]=(int16_t*)malloc((K_Ver[0][ih]+1)*sizeof(int16_t)))==NULL)
-						return NOT_ALLOC;
+					Colt[0][ih].assign(K_Ver[0][ih]+1,0);
 
 					for(iv1=0,iv=0,ptr1=ptr->down; iv1 <= kp; ++iv1,ptr1=ptr1->next)
 					{
@@ -1722,7 +1692,7 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 						kp1=CalcNumDau(ptr1)-1;
 						if(kp1 >= 0)
 						{
-							Get_all_term_fragms( ptr1,Colt[0][ih],&iv,ful.NumCol,frm );
+							Get_all_term_fragms( ptr1,Colt[0][ih].data(),&iv,ful.NumCol,frm );
 							K_Ver_Flag_Term[0][ih]=2;
 						}
 						else
@@ -1760,12 +1730,10 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 			CONS_MESS4("Количество секций =%d",ful.k_col[1]+1);
 
 			K_Sect=ful.k_col[1];
-			K_Hor=(int16_t*)malloc((K_Sect+1)*sizeof(int16_t));
-			K_Ver=(int16_t**)malloc((K_Sect+1)*sizeof(int16_t*));
-			K_Ver_Flag_Term=(int16_t**)malloc((K_Sect+1)*sizeof(int16_t*));
-			Colt =(int16_t***)malloc((K_Sect+1)*sizeof(int16_t**));
-			if(K_Hor==NULL||K_Ver_Flag_Term==NULL||K_Ver==NULL||Colt==NULL)
-   				return NOT_ALLOC;
+			K_Hor.assign(K_Sect+1,0);
+			K_Ver.assign(K_Sect+1,{});
+			K_Ver_Flag_Term.assign(K_Sect+1,{});
+			Colt.assign(K_Sect+1,{});
 			//******  Цикл по секциям,внутри каждой - до 2-уровневой иерархии ***********
 			for(i=0,ptr=pRoot->down; i <= K_Sect; ++i,ptr=ptr->next)
 			{
@@ -1776,11 +1744,9 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 				if(kp < 0)
 				{
 					K_Hor[i]=0;
-					K_Ver[i]=(int16_t*)malloc((K_Hor[i]+1)*sizeof(int16_t));
-					K_Ver_Flag_Term[i]=(int16_t*)malloc((K_Hor[i]+1)*sizeof(int16_t));
-					Colt[i] =(int16_t**)malloc((K_Hor[i]+1)*sizeof(int16_t*));
-					if(K_Ver[i]==NULL||K_Ver_Flag_Term[i]==NULL||Colt[i]==NULL)
-     					return NOT_ALLOC;
+					K_Ver[i].assign(K_Hor[i]+1,0);
+					K_Ver_Flag_Term[i].assign(K_Hor[i]+1,0);
+					Colt[i].assign(K_Hor[i]+1,{});
 
 					if(ptr->NumFrm>1 && !ptr->Type)
 					{
@@ -1793,8 +1759,7 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 						K_Ver_Flag_Term[i][0]=0;
 					}
 
-					if((Colt[i][0]=(int16_t*)malloc((K_Ver[i][0]+1)*sizeof(int16_t)))==NULL)
-						return -3;
+					Colt[i][0].assign(K_Ver[i][0]+1,0);
 
 					if(ptr->NumFrm>1 && !ptr->Type)
 					{
@@ -1818,11 +1783,9 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 				else
 				{
 					K_Hor[i]=kp;
-					K_Ver[i]=(int16_t*)malloc((K_Hor[i]+1)*sizeof(int16_t));
-					K_Ver_Flag_Term[i]=(int16_t*)malloc((K_Hor[i]+1)*sizeof(int16_t));
-					Colt[i] =(int16_t**)malloc((K_Hor[i]+1)*sizeof(int16_t*));
-					if(K_Ver[i]==NULL||K_Ver_Flag_Term[i]==NULL||Colt[i]==NULL)
-						return NOT_ALLOC;
+					K_Ver[i].assign(K_Hor[i]+1,0);
+					K_Ver_Flag_Term[i].assign(K_Hor[i]+1,0);
+					Colt[i].assign(K_Hor[i]+1,{});
 					//************  цикл по H-дочерям секции ****************************
 					for(ih=0,ptr1=ptr->down; ih <= kp; ++ih,ptr1=ptr1->next)
 					{
@@ -1843,8 +1806,7 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 								K_Ver_Flag_Term[i][ih]=0;
 							}
 
-							if((Colt[i][ih]=(int16_t*)malloc((K_Ver[i][ih]+1)*sizeof(int16_t)))==NULL)
-								return -3;
+							Colt[i][ih].assign(K_Ver[i][ih]+1,0);
 
 							if(ptr1->NumFrm>1 && !ptr1->Type)
 							{
@@ -1866,8 +1828,7 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 						else
 						{
 							K_Ver[i][ih]=ptr1->NumFrm-1;
-							if((Colt[i][ih]=(int16_t*)malloc((K_Ver[i][ih]+1)*sizeof(int16_t)))==NULL)
-								return -3;
+							Colt[i][ih].assign(K_Ver[i][ih]+1,0);
 
 							for(iv1=0,iv=0,ptr2=ptr1->down; iv1 <= kp1; ++iv1,ptr2=ptr2->next)
 							{
@@ -1875,7 +1836,7 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 								kp2=CalcNumDau(ptr2)-1;
 								if(kp2 >= 0)
 								{
-									Get_all_term_fragms( ptr2,Colt[i][ih],&iv,ful.NumCol,frm );
+									Get_all_term_fragms( ptr2,Colt[i][ih].data(),&iv,ful.NumCol,frm );
 									K_Ver_Flag_Term[i][ih]=2;
 								}
 								else
@@ -1918,21 +1879,17 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 			if(!ful.NumCol) //090899 update
 			{
 				K_Sect=0;
-				K_Hor=(int16_t*)malloc((K_Sect+1)*sizeof(int16_t));
+				K_Hor.assign(K_Sect+1,0);
 				K_Hor[0]=0;
-				K_Ver=(int16_t**)malloc((K_Sect+1)*sizeof(int16_t*));
-				K_Ver_Flag_Term=(int16_t**)malloc((K_Sect+1)*sizeof(int16_t*));
-				Colt=(int16_t***)malloc((K_Sect+1)*sizeof(int16_t**));
-				if(K_Hor==NULL||K_Ver_Flag_Term==NULL||K_Ver==NULL||Colt==NULL)
-					return NOT_ALLOC;
-  				if((K_Ver[0]=(int16_t*) malloc((K_Hor[0]+1)*sizeof(int16_t)))==NULL||
-					(K_Ver_Flag_Term[0]=(int16_t*) malloc((K_Hor[0]+1)*sizeof(int16_t)))==NULL||
-					(Colt [0]=(int16_t**)malloc((K_Hor[0]+1)*sizeof(PTR)))==NULL)
-	 			return NOT_ALLOC;
+				K_Ver.assign(K_Sect+1,{});
+				K_Ver_Flag_Term.assign(K_Sect+1,{});
+				Colt.assign(K_Sect+1,{});
+  				K_Ver[0].assign(K_Hor[0]+1,0);
+  				K_Ver_Flag_Term[0].assign(K_Hor[0]+1,0);
+  				Colt[0].assign(K_Hor[0]+1,{});
 				K_Ver_Flag_Term[0][0]=0;
 				K_Ver[0][0]=0;
-				if((Colt[0][0]=(int16_t*)malloc((K_Ver[0][0]+1)*sizeof(int16_t)))==NULL)
-					return NOT_ALLOC;
+				Colt[0][0].assign(K_Ver[0][0]+1,0);
 				Colt[0][0][0]=0;
 			}
 			else
@@ -1940,25 +1897,21 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 BadReturn:
 				FlagBadColumn   = 1;
 				K_Sect          = 0;
-				K_Hor           = (int16_t*)malloc((K_Sect+1)*sizeof(int16_t));
+				K_Hor.assign(K_Sect+1,0);
 				K_Hor[0]        = 0;
-				K_Ver           = (int16_t**)malloc((K_Sect+1)*sizeof(int16_t*));
-				K_Ver_Flag_Term = (int16_t**)malloc((K_Sect+1)*sizeof(int16_t*));
-				Colt            = (int16_t***)malloc((K_Sect+1)*sizeof(int16_t**));
+				K_Ver.assign(K_Sect+1,{});
+				K_Ver_Flag_Term.assign(K_Sect+1,{});
+				Colt.assign(K_Sect+1,{});
 
-				if( K_Hor==NULL || K_Ver_Flag_Term==NULL || K_Ver==NULL || Colt==NULL )
-					return NOT_ALLOC;
 
-  				if(( K_Ver[0]           = (int16_t*) malloc((K_Hor[0]+1)*sizeof(int16_t)))==NULL  ||
-						( K_Ver_Flag_Term[0] = (int16_t*) malloc((K_Hor[0]+1)*sizeof(int16_t)))==NULL  ||
-						( Colt [0]           = (int16_t**)malloc((K_Hor[0]+1)*sizeof(PTR)))  ==NULL)
-	 				return NOT_ALLOC;
+  				K_Ver[0].assign(K_Hor[0]+1,0);
+  				K_Ver_Flag_Term[0].assign(K_Hor[0]+1,0);
+  				Colt[0].assign(K_Hor[0]+1,{});
 
 				K_Ver_Flag_Term[0][0]=2;
 				K_Ver[0][0]=ful.NumCol;
 
-				if((Colt[0][0]=(int16_t*)malloc((K_Ver[0][0]+1)*sizeof(int16_t)))==NULL)
-					return NOT_ALLOC;
+				Colt[0][0].assign(K_Ver[0][0]+1,0);
 
 				do0(i,0,ful.NumCol)
 				{
@@ -1989,22 +1942,17 @@ BadReturn:
 //  Создание массива укрупненных колонок Colh--*****************************************//
 //  преобр-ние из 3-уровневой в 2-уровневую систему колонок  (ideal size)               //
 //////////////////////////////////////////////////////////////////////////////////////////
-	if((ColH=(COLH**)malloc((K_Sect+1)*sizeof(COLH*)))==NULL)
-		return -3;
+	ColH.assign(K_Sect+1,{});
 
-	K_Ver_Add_On = (int16_t**)malloc((K_Sect+1)*sizeof(int16_t*));
-	K_Ver_Offset = (int16_t**)malloc((K_Sect+1)*sizeof(int16_t*));
-	if(K_Ver_Add_On==NULL||K_Ver_Offset==NULL)
-		return NOT_ALLOC;
+	K_Ver_Add_On.assign(K_Sect+1,{});
+	K_Ver_Offset.assign(K_Sect+1,{});
 
 	do0(i,0,K_Sect)
 	{
 		SRECT BndTmp;
-		if((ColH[i]=(COLH*)malloc((K_Hor[i]+1)*sizeof(COLH)))==NULL)return -3;
-		K_Ver_Add_On[i]=(int16_t*)malloc((K_Hor[i]+1)*sizeof(int16_t));
-		K_Ver_Offset[i]=(int16_t*)malloc((K_Hor[i]+1)*sizeof(int16_t));
-		if(K_Ver_Add_On[i]==NULL||K_Ver_Offset[i]==NULL)
-			return NOT_ALLOC;
+		ColH[i].assign(K_Hor[i]+1,{});
+		K_Ver_Add_On[i].assign(K_Hor[i]+1,0);
+		K_Ver_Offset[i].assign(K_Hor[i]+1,0);
 
 		do0(ih,0,K_Hor[i])
 		{
@@ -2116,10 +2064,10 @@ BadReturn:
 //////////////////////////////////////////////////////////////////////////////////////////
 //Новые координаты гор.колонок после пересчета реал. размеров вер.кол , параг. и строк  //
 //////////////////////////////////////////////////////////////////////////////////////////
-	if((ColH_New=(COLH**)malloc((K_Sect+1)*sizeof(COLH*)))==NULL)     return -3;
+	ColH_New.assign(K_Sect+1,{});
 	do0(i,0,K_Sect)
 	{
-		if((ColH_New[i]=(COLH*)malloc((K_Hor[i]+1)*sizeof(COLH)))==NULL) return -3;
+		ColH_New[i].assign(K_Hor[i]+1,{});
 		do0(ih,0,K_Hor[i])
 		{
 			ColH_New[i][ih].bnd.left    = ColH[i][ih].bnd.left;
@@ -2248,27 +2196,6 @@ BadReturn:
 		}//hor.end
 	}//sec.end
 
-	do0(i,0,K_Sect)
-	{
-		do0(ih,0,K_Hor[i])
-	    free(Colt[i][ih]);
-		free(K_Ver[i]);
-		free(K_Ver_Flag_Term[i]);
-		free(K_Ver_Add_On[i]);
-		free(K_Ver_Offset[i]);
-		free(Colt[i]);
-		free(ColH[i]);
-		free(ColH_New[i]);
-	}
-
-	if(K_Hor)            free(K_Hor);
-	if(K_Ver)	           free(K_Ver);
-	if(K_Ver_Flag_Term)		free(K_Ver_Flag_Term);
-	if(K_Ver_Add_On)		   free(K_Ver_Add_On);
-	if(K_Ver_Offset)		   free(K_Ver_Offset);
-	if(Colt)		           free(Colt);
-	if(ColH)		           free(ColH);
-	if(ColH_New)		       free(ColH_New);
 	if(RootUdal)	        free((KNOT**)RootUdal);
 	if(ArrFrm)    	      free(ArrFrm);
 	if(frm)              free(frm);
