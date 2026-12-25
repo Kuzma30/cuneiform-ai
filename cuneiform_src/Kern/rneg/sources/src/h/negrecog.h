@@ -74,24 +74,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //Настройки
 
 
-extern int min_let_h;
-extern int min_let_w;
 //extern int max_let_h;
 //extern int max_let_w;
-extern double inf_prob;
 /*----------------------------------------------------------------------------*/
 
 //Параметры
 
-extern int	DPIX;
-extern int	DPIY;
-extern int Height;
-extern int Width;
-extern double inf_prob;
-extern uchar ImageName[CPAGE_MAXNAME];
 extern Handle NegRecD;
 extern Handle NegRecDC;
-extern Handle MainWindowD;
 extern Handle RecOneLetter;
 extern Handle hShowNegComps;
 

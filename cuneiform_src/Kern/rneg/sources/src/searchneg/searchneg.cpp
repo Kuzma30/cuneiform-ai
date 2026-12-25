@@ -56,6 +56,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <string.h>
 #include "searchneg.h"
+#include "negstate.h"
 
 
 
@@ -213,7 +214,7 @@ void CutNegStr(CPAGE_page hCPage,NegList** proot,int& nRc,int skew)
 
   w=(now->neg).pRc[0].right-(now->neg).pRc[0].left+1;
   h=(now->neg).pRc[0].bottom-(now->neg).pRc[0].top+1;
-  if( (h<=inf_neg_h*2) || (w<=inf_neg_w ) || (h>w) )
+  if( (h<=neg_par.inf_neg_h*2) || (w<=neg_par.inf_neg_w ) || (h>w) )
   {
 	  now=now->prev;
 	  fl_cont=TRUE;
@@ -238,7 +239,7 @@ void CutNegStr(CPAGE_page hCPage,NegList** proot,int& nRc,int skew)
   NegInvert(pmasp,(now->neg).pRc[0]);
   Rc.top=now->neg.pRc->top;
   Rc.bottom=now->neg.pRc->bottom;
-  RSELSTR_CutStr(&((now->neg).pRc),(now->neg).nRc,(now->neg).len_mas,pmasp,DPIX,DPIY,30);
+  RSELSTR_CutStr(&((now->neg).pRc),(now->neg).nRc,(now->neg).len_mas,pmasp,neg_pg.DPIX,neg_pg.DPIY,30);
 
   if(!(now->neg).nRc)
   {
@@ -307,7 +308,7 @@ void CutNeg(CPAGE_page hCPage,NegList** proot,int& nRc,int skew)
 */
   w=(now->neg).pRc[0].right-(now->neg).pRc[0].left+1;
   h=(now->neg).pRc[0].bottom-(now->neg).pRc[0].top+1;
-  if( (h<=inf_neg_h*3) || (w<=inf_neg_w ) )
+  if( (h<=neg_par.inf_neg_h*3) || (w<=neg_par.inf_neg_w ) )
   {
 	 if((now->neg).rot.pmasp)
            RSELSTR_UnRotateRect(-skew,&((now->neg).pRc[0]),1,(now->neg).rot.Rc,(now->neg).rot.begx,(now->neg).rot.movey,(now->neg).rot.flmovey,(now->neg).rot.hi);
@@ -347,7 +348,7 @@ void CutNeg(CPAGE_page hCPage,NegList** proot,int& nRc,int skew)
 	neg_bottom=(now->neg).pRc[0].bottom;
 	neg_left=(now->neg).pRc[0].left;
 	neg_right=(now->neg).pRc[0].right;
-	stop=neg_bottom-top+1-inf_neg_h;
+	stop=neg_bottom-top+1-neg_par.inf_neg_h;
 
     while(stop>0)
 	{
@@ -370,7 +371,7 @@ void CutNeg(CPAGE_page hCPage,NegList** proot,int& nRc,int skew)
 
      if(neg==TRUE)
 	 {
-	   if(proc<=neg_cut_white)
+	   if(proc<=neg_par.neg_cut_white)
 	   {
 		neg=FALSE;
 		if(IsNegSize(top-neg_top+1,w)&&(!(IfNegIn(root,nRc,oldtop,top,neg_left,neg_right))) )
@@ -394,7 +395,7 @@ void CutNeg(CPAGE_page hCPage,NegList** proot,int& nRc,int skew)
 	 }
      else
 	 {
-	  if(proc>=neg_cut_black)
+	  if(proc>=neg_par.neg_cut_black)
 	  {
 		neg=TRUE;
         oldtop=top;
@@ -409,7 +410,7 @@ void CutNeg(CPAGE_page hCPage,NegList** proot,int& nRc,int skew)
 
     while(root->prev)
 		root=root->prev;
-    if(((now->neg).pRc[0].bottom-oldtop+1<inf_neg_h)||((IfNegIn(root,nRc,oldtop,top,(now->neg).pRc[0].left,(now->neg).pRc[0].right))) )
+    if(((now->neg).pRc[0].bottom-oldtop+1<neg_par.inf_neg_h)||((IfNegIn(root,nRc,oldtop,top,(now->neg).pRc[0].left,(now->neg).pRc[0].right))) )
 	{
 		temp=now;
 		now=now->next;
@@ -441,8 +442,8 @@ Bool IfNegIn(NegList* root,int nRc,int top,int bottom,int left,int right)
  int i;
  int d_top,d_bot;
  NegList* now=root;
- int s_top=3*(DPIY+1)/300;
- int s_bot=3*(DPIY+1)/300;
+ int s_top=3*(neg_pg.DPIY+1)/300;
+ int s_bot=3*(neg_pg.DPIY+1)/300;
  int neg_top;
  int neg_bottom;
  int neg_left;
@@ -481,8 +482,8 @@ Bool SearchNegBySize(CCOM_handle hCCOM, CPAGE_page hCPage,NegList** ROOT,int& nR
 	 return FALSE;
  PAGEINFO info = {0};
  GetPageInfo(hCPage,&info);
- DPIX=info.DPIX;
- DPIY=info.DPIY;
+ neg_pg.DPIX=info.DPIX;
+ neg_pg.DPIY=info.DPIY;
 
  InitRc(&Rc,pcomp);
  if( IsNegSize(Rc.bottom-Rc.top+1,Rc.right-Rc.left+1) )
@@ -629,17 +630,17 @@ void NormNeg(CPAGE_page hCPage,NegList* now,NegList** proot,int& nRc)
 
    	  while((*Rc).top<=0)
 		  ((*Rc).top)++;
-	  while( ((*Rc).bottom+1)>Height )
+	  while( ((*Rc).bottom+1)>neg_pg.Height )
           ((*Rc).bottom)--;
 
 
 	  while((*Rc).left<0)
 		  ((*Rc).left)++;
-	  while( ((*Rc).right+1)>Width )
+	  while( ((*Rc).right+1)>neg_pg.Width )
           ((*Rc).right)--;
 
    int prewide=(((*Rc).right-(*Rc).left+8)/8)*8;
-   if( ((*Rc).left+prewide)>Width )
+   if( ((*Rc).left+prewide)>neg_pg.Width )
 	    (*Rc).right-=8;
 
    pmasp = Data;
@@ -648,8 +649,8 @@ void NormNeg(CPAGE_page hCPage,NegList* now,NegList** proot,int& nRc)
 //Внимание!!! Здесь не должно останавливаться
     if((*Rc).top<5) top=TRUE;
     if((*Rc).left<5) left=TRUE;
-    if((*Rc).right>(int16_t)(Width)-5) right=TRUE;
-    if((*Rc).bottom>(int16_t)(Height)-5) bottom=TRUE;
+    if((*Rc).right>(int16_t)(neg_pg.Width)-5) right=TRUE;
+    if((*Rc).bottom>(int16_t)(neg_pg.Height)-5) bottom=TRUE;
     k=10;
     for(i=0;i<k;i++)
     {
@@ -684,9 +685,9 @@ void NormNeg(CPAGE_page hCPage,NegList* now,NegList** proot,int& nRc)
 	 rect=8;
  topp=0;
  lp=0;
- stop=h-topp-inf_neg_h;
+ stop=h-topp-neg_par.inf_neg_h;
 
- black_del=sup_neg_black_del;
+ black_del=neg_par.sup_neg_black_del;
  p=pmasp;
  pend=p+(bytewide-1);
  i=w-lp;
@@ -721,8 +722,8 @@ void NormNeg(CPAGE_page hCPage,NegList* now,NegList** proot,int& nRc)
   return;
  }
 
- stop=(h-topp)-inf_neg_h;
- black_del=sup_neg_black_del;
+ stop=(h-topp)-neg_par.inf_neg_h;
+ black_del=neg_par.sup_neg_black_del;
  pend=pmasp+(h-1)*bytewide;
  p=pend+(bytewide-1);
  i=w-lp;
@@ -758,11 +759,11 @@ void NormNeg(CPAGE_page hCPage,NegList* now,NegList** proot,int& nRc)
  }
 
  if( (h-topp)<(w-lp) )
-	 black_del=sup_neg_black_del-.2;
+	 black_del=neg_par.sup_neg_black_del-.2;
  else
-	 black_del=weak_neg_black_del;
+	 black_del=neg_par.weak_neg_black_del;
 
- stop=(w-lp-inf_neg_h);
+ stop=(w-lp-neg_par.inf_neg_h);
  pbeg=pmasp+topp*bytewide+(lp>>3);
  i=h-topp-1;
  pend=pbeg+i*bytewide;
@@ -842,11 +843,11 @@ void NormNeg(CPAGE_page hCPage,NegList* now,NegList** proot,int& nRc)
  }
 
  if( (h-topp)<(w-lp) )
-	 black_del=sup_neg_black_del-.2;
+	 black_del=neg_par.sup_neg_black_del-.2;
  else
-	 black_del=weak_neg_black_del;
+	 black_del=neg_par.weak_neg_black_del;
 
- stop=(w-lp-inf_neg_h);
+ stop=(w-lp-neg_par.inf_neg_h);
  pbeg=pmasp+topp*bytewide+((w-1)>>3);
  i=h-topp-1;
  pend=pbeg+i*bytewide;
@@ -974,8 +975,8 @@ void NegMoveMas(Rotating* rot,int nRc,int num)
 
 Bool IsNegSize(int16_t h,int16_t w)
 {
- if( (h<inf_neg_h) || (w<inf_neg_h) ) return FALSE;
- if( (h<inf_neg_w) && (w<inf_neg_w) ) return FALSE;
+ if( (h<neg_par.inf_neg_h) || (w<neg_par.inf_neg_h) ) return FALSE;
+ if( (h<neg_par.inf_neg_w) && (w<neg_par.inf_neg_w) ) return FALSE;
  return TRUE;
 }
 
@@ -1040,7 +1041,7 @@ Bool IsNegBlack(CPAGE_page hCPage,NegList* now)
  double proc;
  proc=((double)(count_black))/((double)(w*h));
 
- if(proc>inf_neg_black)
+ if(proc>neg_par.inf_neg_black)
      return TRUE;
  else
 	 return FALSE;
@@ -1077,7 +1078,7 @@ Bool GetMasP(CPAGE_page hCPage,Rect16 Rc,uchar** ppmasp)
 	DataInto.MaskFlag   = 0x00;
     GetPageInfo(hCPage,&info);
 	for (i=0; i<CPAGE_MAXNAME; i++)
-		Name[i] = ImageName[i];
+		Name[i] = neg_pg.ImageName[i];
 	DataOut.dwWidth    = DataInto.dwWidth;
 	DataOut.dwHeight   = DataInto.dwHeight;
 	DataOut.wByteWidth = DataInto.wByteWidth;
@@ -1096,7 +1097,7 @@ Bool GetMasP(CPAGE_page hCPage,Rect16 Rc,uchar** ppmasp)
 
 Bool GetMasP(Rect16* pRc,uchar** ppmasp)
 {
-	*ppmasp=pNegImage->GetPmasp(pRc);
+	*ppmasp=neg_pg.pNegImage->GetPmasp(pRc);
 	if(*ppmasp==NULL)
 		return FALSE;
 	return TRUE;

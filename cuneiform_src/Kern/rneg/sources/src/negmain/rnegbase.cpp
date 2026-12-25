@@ -58,14 +58,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rnegbase.h"
 #include "compat_defs.h"
 
-double inf_neg_black=.65;
-double sup_neg_black_del=.7;
-double weak_neg_black_del=.1;
 
 static Handle NegResD;
-Handle MainWindowD;
 static Handle PrintResConsole;
-double inf_prob=.6;
 
 
 

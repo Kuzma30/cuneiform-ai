@@ -58,6 +58,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rneg.h"
 #include "recnegmain.h"
 #include "compat_defs.h"
+#include "negstate.h"
 
 #define MY_IMAGE_ROTATE "RNEG Image Rotate"
 #define INF_ROTATE_H 1000
@@ -80,13 +81,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 //Настройки
 
-int inf_neg_h;
-int inf_neg_w;
-double neg_cut_black;
-double neg_cut_white;
+NegParams neg_par;
 static double neg_cut_str;
-int min_let_h;
-int min_let_w;
 //int max_let_h;
 //int max_let_w;
 static int inf_betw_str_h;
@@ -94,14 +90,9 @@ static int sup_square;
 /*----------------------------------------------------------------------------*/
 //Параметры
 
-int	DPIX;
-int	DPIY;
-int Height;
-int Width;
-uchar ImageName[CPAGE_MAXNAME];
+NegPage neg_pg;
 static int nIncline;
 /*----------------------------------------------------------------------------*/
-NegImage* pNegImage;
 
 
 
@@ -110,10 +101,6 @@ NegImage* pNegImage;
 RNEG_FUNC(void) RNEG_RecogNeg(CCOM_handle hCCOM, CPAGE_page hCPage,uchar* pImageName,int skew)
 {
 
- MainWindowD=NULL;
- MainWindowD=NULL;
- if(!MainWindowD)
-    MainWindowD=NULL;
 
 
 // LDPUMA_ConsoleN("");
@@ -123,36 +110,36 @@ RNEG_FUNC(void) RNEG_RecogNeg(CCOM_handle hCCOM, CPAGE_page hCPage,uchar* pImage
  #define VERTICA 1<<13
 
 
- inf_neg_h=30;
- inf_neg_w=100;
- neg_cut_black=.95;
- neg_cut_white=.3;
+ neg_par.inf_neg_h=30;
+ neg_par.inf_neg_w=100;
+ neg_par.neg_cut_black=.95;
+ neg_par.neg_cut_white=.3;
  neg_cut_str=.8;
- min_let_h=2;
- min_let_w=2;
+ neg_par.min_let_h=2;
+ neg_par.min_let_w=2;
  inf_betw_str_h=10;
  sup_square=500000;
 
  PAGEINFO info = {0};
  GetPageInfo(hCPage,&info);
- DPIX=info.DPIX;
- DPIY=info.DPIY;
- inf_neg_h=inf_neg_h*((int)(DPIY)+1)/300;
- inf_neg_w=inf_neg_w*((int)(DPIX)+1)/300;
- inf_betw_str_h=inf_betw_str_h*((int)(DPIY)+1)/300;
- sup_square=(int)(((double)sup_square*(double)(DPIY+1)*(double)(DPIX+1))/90000);
- min_let_w=min_let_w*((int)(DPIX)+1)/300;
- min_let_h=min_let_h*((int)(DPIY)+1)/300;
+ neg_pg.DPIX=info.DPIX;
+ neg_pg.DPIY=info.DPIY;
+ neg_par.inf_neg_h=neg_par.inf_neg_h*((int)(neg_pg.DPIY)+1)/300;
+ neg_par.inf_neg_w=neg_par.inf_neg_w*((int)(neg_pg.DPIX)+1)/300;
+ inf_betw_str_h=inf_betw_str_h*((int)(neg_pg.DPIY)+1)/300;
+ sup_square=(int)(((double)sup_square*(double)(neg_pg.DPIY+1)*(double)(neg_pg.DPIX+1))/90000);
+ neg_par.min_let_w=neg_par.min_let_w*((int)(neg_pg.DPIX)+1)/300;
+ neg_par.min_let_h=neg_par.min_let_h*((int)(neg_pg.DPIY)+1)/300;
 
  if((info.Angle==90)||(info.Angle==270))
  {
-	 Height=info.Width;
-	 Width=info.Height;
+	 neg_pg.Height=info.Width;
+	 neg_pg.Width=info.Height;
  }
  else
  {
-     Height=info.Height;
-     Width=info.Width;
+     neg_pg.Height=info.Height;
+     neg_pg.Width=info.Width;
  }
 
 
@@ -168,9 +155,9 @@ RNEG_FUNC(void) RNEG_RecogNeg(CCOM_handle hCCOM, CPAGE_page hCPage,uchar* pImage
 
 
  for(i=0;i<CPAGE_MAXNAME&&pImageName[i]!='\0';i++)
-	 ImageName[i]=pImageName[i];
+	 neg_pg.ImageName[i]=pImageName[i];
  if(i<CPAGE_MAXNAME)
-	 ImageName[i]='\0';
+	 neg_pg.ImageName[i]='\0';
 
  if(!InitMyImage())
 	 return;
@@ -194,17 +181,17 @@ RNEG_FUNC(void) RNEG_RecogNeg(CCOM_handle hCCOM, CPAGE_page hCPage,uchar* pImage
  {
       while((now->neg).pRc[0].top<=0)
 		  ((now->neg).pRc[0].top)++;
-	  while(((now->neg).pRc[0].bottom+1)>Height )
+	  while(((now->neg).pRc[0].bottom+1)>neg_pg.Height )
           ((now->neg).pRc[0].bottom)--;
 
 
 	  while((now->neg).pRc[0].left<0)
 		  ((now->neg).pRc[0].left)++;
-	  while( ((now->neg).pRc[0].right+1)>Width )
+	  while( ((now->neg).pRc[0].right+1)>neg_pg.Width )
           ((now->neg).pRc[0].right)--;
 
       int prewide=(((now->neg).pRc[0].right-(now->neg).pRc[0].left+8)/8)*8;
-      if( ((now->neg).pRc[0].left+prewide)>Width )
+      if( ((now->neg).pRc[0].left+prewide)>neg_pg.Width )
 	    (now->neg).pRc[0].right-=8;
 	  now=now->next;
  }
@@ -402,7 +389,7 @@ RNEG_FUNC(void) RNEG_RecogNeg(CCOM_handle hCCOM, CPAGE_page hCPage,uchar* pImage
  uint32_t size_poly=sizeof(POLY_);
   while(now)
   {
-   if((now->neg).p>inf_prob)
+   if((now->neg).p>neg_par.inf_prob)
    {
 	block.com.Flags=0;
     Rc.left=(now->neg).pRc[0].left;
@@ -636,18 +623,18 @@ Bool IfNeedGlobalRotate(NegList* root,int& skew)
   now=now->next;
  }
 
- if(sum_sq<pNegImage->Wide*pNegImage->Height)
+ if(sum_sq<neg_pg.pNegImage->Wide*neg_pg.pNegImage->Height)
 	 return FALSE;
 
 
  Rc.top=0;
  Rc.left=0;
- Rc.right=pNegImage->Wide-1;
- Rc.bottom=pNegImage->Height-1;
- w=pNegImage->Wide;
- h=pNegImage->Height;
+ Rc.right=neg_pg.pNegImage->Wide-1;
+ Rc.bottom=neg_pg.pNegImage->Height-1;
+ w=neg_pg.pNegImage->Wide;
+ h=neg_pg.pNegImage->Height;
 
- uchar* newlpdata=pNegImage->GetPmasp(&Rc);
+ uchar* newlpdata=neg_pg.pNegImage->GetPmasp(&Rc);
  if(!newlpdata)
 	 return FALSE;
 
@@ -663,8 +650,8 @@ Bool IfNeedGlobalRotate(NegList* root,int& skew)
 
   pRotImage->rotate.Rc.left=0;
   pRotImage->rotate.Rc.top=0;
-  pRotImage->rotate.Rc.right=pNegImage->Wide-1;
-  pRotImage->rotate.Rc.bottom=pNegImage->Height-1;
+  pRotImage->rotate.Rc.right=neg_pg.pNegImage->Wide-1;
+  pRotImage->rotate.Rc.bottom=neg_pg.pNegImage->Height-1;
 
   if(! RSELSTR_RotateRaster(newlpdata,-skew,&Rc,pRotImage->rotate.begx,pRotImage->rotate.movey,pRotImage->rotate.fl_movey,inf_betw_str_h))
   {
@@ -672,9 +659,9 @@ Bool IfNeedGlobalRotate(NegList* root,int& skew)
 	  return FALSE;
   }
 
- Height=Rc.bottom+1;
- Width=Rc.right+1;
- const int bytewide=(Width+7)/8;
+ neg_pg.Height=Rc.bottom+1;
+ neg_pg.Width=Rc.right+1;
+ const int bytewide=(neg_pg.Width+7)/8;
  int i;
  uchar* lptemp = new uchar[bytewide];
  if(!lptemp)
@@ -684,8 +671,8 @@ Bool IfNeedGlobalRotate(NegList* root,int& skew)
  }
 
  uchar* to=newlpdata;
- uchar* from=newlpdata+(Height-1)*bytewide;
- for(i=Height>>1;i>0;i--,to+=bytewide,from-=bytewide)
+ uchar* from=newlpdata+(neg_pg.Height-1)*bytewide;
+ for(i=neg_pg.Height>>1;i>0;i--,to+=bytewide,from-=bytewide)
  {
 	 memcpy(lptemp,to,bytewide);
 	 memcpy(to,from,bytewide);
@@ -693,16 +680,16 @@ Bool IfNeedGlobalRotate(NegList* root,int& skew)
  }
  delete[] lptemp;
 
- if(!pRotImage->SetDibPtr(newlpdata,Width,Height,bytewide))
+ if(!pRotImage->SetDibPtr(newlpdata,neg_pg.Width,neg_pg.Height,bytewide))
  {
 	 delete pRotImage;
 	 return FALSE;
  }
- pNegImage->pmasp=NULL;
+ neg_pg.pNegImage->pmasp=NULL;
  pRotImage->fl_delete=TRUE;
 
- delete pNegImage;
- pNegImage=pRotImage;
+ delete neg_pg.pNegImage;
+ neg_pg.pNegImage=pRotImage;
 
  now=root;
  nIncline=skew;
@@ -742,33 +729,33 @@ Bool IfNeedGlobalRotate(NegList* root,int& skew)
 */
   if(nIncline>=0)
   {
-	  now->neg.pRc->left+=pNegImage->rotate.begx[now->neg.pRc->top];
-	  now->neg.pRc->right+=pNegImage->rotate.begx[now->neg.pRc->bottom];
+	  now->neg.pRc->left+=neg_pg.pNegImage->rotate.begx[now->neg.pRc->top];
+	  now->neg.pRc->right+=neg_pg.pNegImage->rotate.begx[now->neg.pRc->bottom];
 	  if(now->neg.pRc->left<0)
 		  now->neg.pRc->left=0;
-	  if(now->neg.pRc->right>=pNegImage->Wide)
-		  now->neg.pRc->right=pNegImage->Wide-1;
+	  if(now->neg.pRc->right>=neg_pg.pNegImage->Wide)
+		  now->neg.pRc->right=neg_pg.pNegImage->Wide-1;
 	  now->neg.pRc->top-=(int16_t)((int)(now->neg.pRc->left)*nIncline/2048);
 	  now->neg.pRc->bottom-=(int16_t)((int)(now->neg.pRc->right)*nIncline/2048);
 	  if(now->neg.pRc->top<0)
 		  now->neg.pRc->top=0;
-	  if(now->neg.pRc->bottom>=pNegImage->Height)
-		  now->neg.pRc->bottom=pNegImage->Height-1;
+	  if(now->neg.pRc->bottom>=neg_pg.pNegImage->Height)
+		  now->neg.pRc->bottom=neg_pg.pNegImage->Height-1;
   }
   else
   {
-	  now->neg.pRc->left-=pNegImage->rotate.begx[now->neg.pRc->bottom];
-	  now->neg.pRc->right-=pNegImage->rotate.begx[now->neg.pRc->top];
+	  now->neg.pRc->left-=neg_pg.pNegImage->rotate.begx[now->neg.pRc->bottom];
+	  now->neg.pRc->right-=neg_pg.pNegImage->rotate.begx[now->neg.pRc->top];
 	  if(now->neg.pRc->left<0)
 		  now->neg.pRc->left=0;
-	  if(now->neg.pRc->right>=pNegImage->Wide)
-		  now->neg.pRc->right=pNegImage->Wide-1;
+	  if(now->neg.pRc->right>=neg_pg.pNegImage->Wide)
+		  now->neg.pRc->right=neg_pg.pNegImage->Wide-1;
 	  now->neg.pRc->top-=now->neg.pRc->right*nIncline/2048;
 	  now->neg.pRc->bottom-=now->neg.pRc->left*nIncline/2048;
 	  if(now->neg.pRc->top<0)
 		  now->neg.pRc->top=0;
-	  if(now->neg.pRc->bottom>=pNegImage->Height)
-		  now->neg.pRc->bottom=pNegImage->Height-1;
+	  if(now->neg.pRc->bottom>=neg_pg.pNegImage->Height)
+		  now->neg.pRc->bottom=neg_pg.pNegImage->Height-1;
   }
 
 //Andrey 08.04.2002
@@ -826,13 +813,13 @@ void UnRotateNeg(NegList* root,int& skew)
 	  {
 	   now->neg.pRc[i].top+=(int16_t)((int)(now->neg.pRc[i].left)*nIncline/2048);
 	   now->neg.pRc[i].bottom+=(int16_t)((int)(now->neg.pRc[i].right)*nIncline/2048);
-	   now->neg.pRc[i].left-=pNegImage->rotate.begx[now->neg.pRc[i].top];
-	   now->neg.pRc[i].right-=pNegImage->rotate.begx[now->neg.pRc[i].bottom];
+	   now->neg.pRc[i].left-=neg_pg.pNegImage->rotate.begx[now->neg.pRc[i].top];
+	   now->neg.pRc[i].right-=neg_pg.pNegImage->rotate.begx[now->neg.pRc[i].bottom];
 
 	   if(now->neg.pRc[i].left<0)
 		  now->neg.pRc[i].left=0;
-	   if(now->neg.pRc[i].right>pNegImage->rotate.Rc.right)
-		  now->neg.pRc->right=pNegImage->rotate.Rc.right;
+	   if(now->neg.pRc[i].right>neg_pg.pNegImage->rotate.Rc.right)
+		  now->neg.pRc->right=neg_pg.pNegImage->rotate.Rc.right;
 	  }
   }
   else
@@ -841,13 +828,13 @@ void UnRotateNeg(NegList* root,int& skew)
 	  {
 	   now->neg.pRc[i].top+=now->neg.pRc[i].right*nIncline/2048;
 	   now->neg.pRc[i].bottom+=now->neg.pRc[i].left*nIncline/2048;
-	   now->neg.pRc[i].left+=pNegImage->rotate.begx[now->neg.pRc[i].bottom];
-	   now->neg.pRc[i].right+=pNegImage->rotate.begx[now->neg.pRc[i].top];
+	   now->neg.pRc[i].left+=neg_pg.pNegImage->rotate.begx[now->neg.pRc[i].bottom];
+	   now->neg.pRc[i].right+=neg_pg.pNegImage->rotate.begx[now->neg.pRc[i].top];
 
 	   if(now->neg.pRc[i].left<0)
 		  now->neg.pRc[i].left=0;
-	   if(now->neg.pRc[i].right>pNegImage->rotate.Rc.right)
-		  now->neg.pRc->right=pNegImage->rotate.Rc.right;
+	   if(now->neg.pRc[i].right>neg_pg.pNegImage->rotate.Rc.right)
+		  now->neg.pRc->right=neg_pg.pNegImage->rotate.Rc.right;
 	  }
   }
   now=now->next;
@@ -865,12 +852,12 @@ void CheckNega(NegList* root)
 	 {
 	  if(now->neg.pRc[i].left<0)
 		  now->neg.pRc[i].left=0;
-	  if(now->neg.pRc[i].right>=pNegImage->Wide)
-		  now->neg.pRc[i].right=pNegImage->Wide-1;
+	  if(now->neg.pRc[i].right>=neg_pg.pNegImage->Wide)
+		  now->neg.pRc[i].right=neg_pg.pNegImage->Wide-1;
 	  if(now->neg.pRc[i].top<0)
 		  now->neg.pRc[i].top=0;
-	  if(now->neg.pRc[i].bottom>=pNegImage->Height)
-		  now->neg.pRc[i].bottom=pNegImage->Height-1;
+	  if(now->neg.pRc[i].bottom>=neg_pg.pNegImage->Height)
+		  now->neg.pRc[i].bottom=neg_pg.pNegImage->Height-1;
 	 }
   now=now->next;
  }
@@ -879,7 +866,7 @@ void CheckNega(NegList* root)
 Bool InitMyImage()
 {
 	Handle lpDIB;
-	if(!CIMAGE_ReadDIB(ImageName,&lpDIB,1))
+	if(!CIMAGE_ReadDIB(neg_pg.ImageName,&lpDIB,1))
 		return FALSE;
 
 	CTDIB* ctdib = new CTDIB;
@@ -897,34 +884,34 @@ Bool InitMyImage()
 	const int w=ctdib->GetImageWidth();
     uchar* pmasp=(uchar*)(ctdib->GetPtrToBitFild());
 
-	pNegImage = new NegImage;
-	if(!pNegImage)
+	neg_pg.pNegImage = new NegImage;
+	if(!neg_pg.pNegImage)
 	{
 		ctdib->ResetDIB ();
 		delete ctdib;
 		return FALSE;
 	}
 
-	if(!pNegImage->SetDibPtr(pmasp,w,num_str,bytewide))
+	if(!neg_pg.pNegImage->SetDibPtr(pmasp,w,num_str,bytewide))
 	{
 		ctdib->ResetDIB ();
 		delete ctdib;
-		delete pNegImage;
-		pNegImage=NULL;
+		delete neg_pg.pNegImage;
+		neg_pg.pNegImage=NULL;
 		return FALSE;
 	}
 
 	ctdib->ResetDIB();
 	delete ctdib;
 
-	Height=num_str;
-	Width=w;
+	neg_pg.Height=num_str;
+	neg_pg.Width=w;
 
 	return TRUE;
 }
 
 void ResetMyImage()
 {
- delete pNegImage;
- pNegImage=NULL;
+ delete neg_pg.pNegImage;
+ neg_pg.pNegImage=NULL;
 }

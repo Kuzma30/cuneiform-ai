@@ -62,6 +62,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "pumadef.h"
 //-------------------------------------
 #include "compat_defs.h"
+#include "negstate.h"
 
 
 #define TYPE_RNEG_TEMP_PHSTR CPAGE_GetInternalType("TYPE_RNEG_TEMP_PHSTR")
@@ -211,7 +212,7 @@ void NegRecog(CPAGE_page hCPage,NegList** proot,int& nRC,int skew)
    int16_t Language;
    int turn;
 
-  if(neg_str_control/2.>inf_prob-.5)
+  if(neg_str_control/2.>neg_par.inf_prob-.5)
   {
    if( !(CCOM_GetLanguage(hNegCCOM, &Language)) )
 	 Language=7;
@@ -379,7 +380,7 @@ void NegRecog(CPAGE_page hCPage,NegList** proot,int& nRC,int skew)
 
    len_result=0;
    NegPutLetter(result,len_result,vs[0].Alt[0],FALSE);
-  if(neg_str_control/2.>inf_prob-.5)
+  if(neg_str_control/2.>neg_par.inf_prob-.5)
   {
    prec=NegRecControl(vs[0].Alt[0].Prob);
    for(j=1;j<nN;j++)
@@ -598,8 +599,8 @@ double NegStrControl(Rect16* pRc,int n,Bool vertical,Rect16* pRect)
 int CountLetter(Rect16* pRc,int n,Bool vertical)
 {
  int count=0;
- const int DY=10*(DPIY+1)/300-1;
- const int DX=3*(DPIX+1)/300-1;
+ const int DY=10*(neg_pg.DPIY+1)/300-1;
+ const int DX=3*(neg_pg.DPIX+1)/300-1;
 
  if(vertical)
  {
@@ -1029,22 +1030,22 @@ CCOM_handle GetNegCCOM(CPAGE_page hCPage,Rect16* pRc,int i)
  int j;
  uchar Name[CPAGE_MAXNAME];
  for (j=0; j<CPAGE_MAXNAME; j++)
-		Name[j] = ImageName[j];
+		Name[j] = neg_pg.ImageName[j];
  Handle lpDIB;
  if(!CIMAGE_ReadDIB(Name,&lpDIB,1))
 	 return 0;
  if( pRc[i].bottom-pRc[i].top > pRc[i].right-pRc[i].left )
  {
-	  min_h=min_let_w;
-	  min_w=min_let_h;
+	  min_h=neg_par.min_let_w;
+	  min_w=neg_par.min_let_h;
 	  max_w=pRc[i].right-pRc[i].left+1;
 	  max_h=max_w*2;
 
  }
  else
  {
-      min_h=min_let_h;
-	  min_w=min_let_w;
+      min_h=neg_par.min_let_h;
+	  min_w=neg_par.min_let_w;
 	  max_h=pRc[i].bottom-pRc[i].top+1;
 	  max_w=max_h*2;
  }
@@ -1218,7 +1219,7 @@ void PutTempToCPAGE(CPAGE_page hCPage,NegList* root)
  for(now=root;now;now=now->next)
  {
    fl_cont=FALSE;
-   if((now->neg).p<=inf_prob)
+   if((now->neg).p<=neg_par.inf_prob)
 	   continue;
    int i(0);
    for(i=1;i<now->neg.nRc;i++)

@@ -97,7 +97,6 @@ extern Handle NegNormDC;
 extern Handle NegCutDC;
 extern Handle NegCutStrDC;
 extern Handle NegColorDC;
-extern Handle MainWindowD;
 extern Handle NegPrintFILE;
 extern Handle TestCHSTR;
 extern Handle PutToCHSTR;
@@ -110,7 +109,6 @@ extern int VERTICALE;
 extern int NEGATIVE;
 extern Handle SetSkew;
 extern int Skew;
-extern double inf_prob;
 extern Handle NegRecD;
 extern Handle RecOneLetter;
 

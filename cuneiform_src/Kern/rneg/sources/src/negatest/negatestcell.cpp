@@ -61,20 +61,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 //Настройки
 
-extern int inf_neg_h;
-extern int inf_neg_w;
-extern double neg_cut_black;
-extern double neg_cut_white;
-extern int min_let_h;
-extern int min_let_w;
 /*----------------------------------------------------------------------------*/
 //Параметры
 
-extern int	DPIX;
-extern int	DPIY;
-extern int Height;
-extern int Width;
-extern uchar ImageName[CPAGE_MAXNAME];
 
 /*----------------------------------------------------------------------------*/
 

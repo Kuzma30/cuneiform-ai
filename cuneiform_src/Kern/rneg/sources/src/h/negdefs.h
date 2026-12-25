@@ -53,6 +53,9 @@ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
+#ifndef __NEGDEFS_H
+#define __NEGDEFS_H
+
 
 #include <stdio.h>
 /*#include <windows.h>*/
@@ -184,3 +187,5 @@ struct NegImage
 	Bool SetDibPtr(uchar* lpDibData,int wide,int heght,int bwide);
 	uchar* GetPmasp(Rect16* pRc);
 };
+
+#endif

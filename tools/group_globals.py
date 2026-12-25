@@ -117,7 +117,7 @@ def rename(t, mp, obj, path, log):
     b = re.sub(r'(?m)^([ \t]*#[ \t]*include\b)[^\n]*', lambda m: m.group(1) + ' ' * (len(m.group(0)) - len(m.group(1))), b)
     rx = re.compile(r'(?<![\w.$])(' + '|'.join(map(re.escape, mp)) + r')\b')   # calls through a pointer member too
     out = []; pos = 0; n = 0
-    hidden = []     # (name, start, end): a local or parameter hides the global
+    hidden = member_scopes(b, mp)   # (name, start, end): a member, local or parameter hides the global
     for m in rx.finditer(b):
         pre = b[max(0, m.start() - 80):m.start()].rstrip()   # 'p -> x' too
         if pre.endswith('->') or pre.endswith('.') or pre.endswith('::'):
@@ -156,6 +156,52 @@ def known_types():
     return _typedefs
 
 
+_members = None
+
+
+def _block_end(s, i):
+    d = 0
+    for j in range(i, len(s)):
+        if s[j] == '{':
+            d += 1
+        elif s[j] == '}':
+            d -= 1
+            if d == 0:
+                return j
+    return len(s)
+
+
+def class_members():
+    """Data member names of the project's classes and structs (cached)."""
+    global _members
+    if _members is None:
+        import glob
+        _members = {}
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'cuneiform_src')
+        for h in glob.glob(os.path.join(root, '**', '*.h'), recursive=True) + \
+                 glob.glob(os.path.join(root, '**', '*.cpp'), recursive=True):
+            s = blank(open(h, 'rb').read().decode('latin-1'))
+            for m in re.finditer(r'\b(?:class|struct)\s+(\w+)\s*(?::[^{;]*)?\{', s):
+                body = s[m.end():_block_end(s, m.end() - 1)]
+                _members.setdefault(m.group(1), set()).update(
+                    re.findall(r'\b(\w+)\s*(?:\[[^\]]*\])?\s*(?:=[^;,]*)?[;,]', body))
+    return _members
+
+
+def member_scopes(b, names):
+    """(name, start, end) for each class body and out-of-line method body
+    where a data member of that class hides a global of the same name."""
+    out = []
+    mem = class_members()
+    for m in re.finditer(r'\b(?:class|struct)\s+(\w+)\s*(?::[^{;]*)?\{', b):
+        e = _block_end(b, m.end() - 1)
+        out += [(n, m.end(), e) for n in names if n in mem.get(m.group(1), ())]
+    for m in re.finditer(r'\b(\w+)::~?\w+\s*\([^;{]*\)\s*(?:const)?\s*(?::[^{;]*)?\{', b):
+        e = _block_end(b, m.end() - 1)
+        out += [(n, m.end(), e) for n in names if n in mem.get(m.group(1), ())]
+    return out
+
+
 def is_declarator(b, pos):
     """True when the name at pos is declared here: 'T x', or 'T *x' / 'T &x'
     with T a known type (a product or a bit-and looks the same otherwise)."""
@@ -163,6 +209,14 @@ def is_declarator(b, pos):
     line = before[before.rfind('\n') + 1:]
     if re.match(r'\s*#\s*define\s+\w+(\([^)]*\))?\s*$', line):
         return False    # first token of a macro body, not 'T x'
+    if re.search(r',\s*[*&]*\s*$', before):
+        # 'T a, b, *c;': a later declarator of a declaration statement
+        st = max(b.rfind(';', 0, pos), b.rfind('{', 0, pos), b.rfind('}', 0, pos)) + 1
+        stmt = b[st:pos]
+        if '(' in stmt or '=' in stmt:
+            return False
+        d = re.match(r'\s*(?:(?:static|const|extern|register|unsigned|signed|struct|union)\s+)*([A-Za-z_]\w*)\s*[*&]*\s*[A-Za-z_]\w*', stmt)
+        return bool(d) and (d.group(1) in BUILTIN or d.group(1) in known_types() or d.group(1).endswith('_t'))
     m = re.search(r'([A-Za-z_]\w*)(\s*[*&]+\s*|\s+)$', before)
     if not m or m.group(1) in NOT_TYPES:
         return False
