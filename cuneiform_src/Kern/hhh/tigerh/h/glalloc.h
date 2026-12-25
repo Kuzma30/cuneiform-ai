@@ -54,7 +54,4 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-void * TigerAllocateMemory(uint32_t size);
-void TigerFreeMemory(void * mem);
-void * TigerReallocateMemory(void * mem, uint32_t size);
 

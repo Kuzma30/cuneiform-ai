@@ -60,7 +60,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //
 //
 
-#define ONE_BLOCK  // ЇҐаҐеў в а Ў®вл б Ї ¬пвмо
 //#define DebugFile  // 03-17-94 02:26am,ЇҐз вм ЇаЁ ЇҐаҐеў зҐ­­®© Ї ¬пвЁ
 // ( Ћв« ¤®з­ п ЇҐз вм ў д ©« )
 //
@@ -72,23 +71,4 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    #endif
 #endif
 
-void * DebugMalloc(size_t);
-void * DebugRealloc(void *,size_t);
-void   DebugFree(void *);
-void   DebugFreeMem(void);
-long   GetMaxSizeFreeMem();
 
-#ifndef __LTERRORS__
-#ifdef ONE_BLOCK
-
-#undef malloc
-#undef realloc
-#undef free
-
-#define malloc(a)       DebugMalloc(a)
-#define calloc(a)       DebugMalloc(a)
-#define realloc(a,b)    DebugRealloc(a,b)
-#define free(a)         DebugFree(a)
-
-#endif
-#endif

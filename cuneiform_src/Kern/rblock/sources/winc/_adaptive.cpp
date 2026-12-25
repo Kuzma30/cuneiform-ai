@@ -111,32 +111,12 @@ void Tiger_ReportError(uint16_t status, puchar message) {
 	LDPUMA_Console("Tiger_ReportError (%u,%s )", status, message);
 }
 ;
-void * DebugMalloc(size_t size) {
-	char * buf = (char*)(malloc(size));
-	return buf;
-}
 ;
-void * DebugRealloc(void * old_blk, size_t size) {
-	char *buf = (char*)(realloc(old_blk, size));
-	return buf;
-}
 ;
-void DebugFree(void * p) {
-	free(p);
-}
 
 
-void * TigerAllocateMemory(uint32_t size) {
-	return DebugMalloc(size);
-}
 
-void TigerFreeMemory(void * mem) {
-	DebugFree(mem);
-}
 
-void * TigerReallocateMemory(void * mem, uint32_t size) {
-	return DebugRealloc(mem, size);
-}
 
 
 extern MN * LOC_CLocomp(uchar* raster, int32_t bw, int32_t h, int16_t upper,
