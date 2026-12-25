@@ -86,11 +86,6 @@ uchar field_number=0;
 Bool32 leo_enable_fon_recog=FALSE;
 Bool32 leo_Snp_In_Rect=FALSE;
 int  LEO_error_code=ER_LEO_NO_ERROR;
-int32_t   GLU_all ,
-        GLU_rus ,
-        GLU_dig ,
-        GLU_rom ,
-        GLU_rall;
 FILE *  fp_glob;
 Bool32 leo_enable_stored=FALSE;
  SnpTreeNode  stnCharRecog;      // stops afeter char recog
@@ -129,7 +124,6 @@ int nNdxWid , nNdxHei;
 Bool32  no_init_ndx=TRUE, no_init_hnd=TRUE,  no_init_prn=TRUE;
 uchar nIsPrint=0;
 static char alphabet_dig[256],alphabet_all[256];
-static   Bool32 leo_enable=TRUE;
 
 // data from module leo.c
 int set_cpu=0;

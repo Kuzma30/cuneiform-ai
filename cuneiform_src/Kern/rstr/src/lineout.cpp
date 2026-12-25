@@ -64,8 +64,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <stdio.h>
 #include "cstr.h"
 
-static uchar language;
-static uchar    ed_buffer[64000], *MED_file_bound, *MED_file_end ;
 
 static void ed_write(uchar* p, uint16_t size);
 
@@ -79,8 +77,6 @@ static void ed_write(uchar* p, uint16_t size);
 
 // dublicate with PASSE.C
 #define MAX_LEN_WORD  48
-static uchar left_limit_word[] =" .";
-static uchar right_limit_word[]=" -.РЭЮ";
 
 
 

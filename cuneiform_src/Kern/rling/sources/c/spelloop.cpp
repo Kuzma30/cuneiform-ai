@@ -152,7 +152,6 @@ extern ARTS artbase[];
 
 
 /********DEBUG*********/
-int16_t db = 187;
 /*int16_t env; */
 /* =================================================================== */
 /*                      Functions' Definition                          */
@@ -168,8 +167,6 @@ static int16_t anal_part_wrd(SOBJ*, LTIMG**, struct dict_state*, user_voc*, int1
 /*                  common used (global) variables                     */
 /*                                                                     */
 /***********************************************************************/
-int16_t back_flag = 0; /* nonzero if back_recog required */
-int16_t debug_obj_nmb = 1;
 
 #ifdef TIMETEST
 static char time_buf[80]; /* buff to output time */

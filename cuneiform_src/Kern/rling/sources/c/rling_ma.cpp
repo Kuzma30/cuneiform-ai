@@ -127,7 +127,6 @@ uchar language;
 uchar multy_language;
 int16_t vocs_NOK;
 uchar fax1x2;
-Bool16 FlagMixedText;
 puchar ED_file_start = NULL;
 puchar ED_file_end = NULL;
 puchar ED_out_end = NULL;
@@ -138,20 +137,8 @@ int16_t CheckOpenTxtType = (int16_t) (O_RDONLY | O_TEXT);
 int16_t CheckOpenSubType = (int16_t) (S_IREAD);
 static puchar memory_pool = NULL; /* start of memory pool */
 static puchar memory_pool_end = NULL; /* end of memory pool */
-static puchar auto_pool = NULL; /* boxes pool for auto & font tables */
 static puchar box_pool = NULL; /* boxes pool for extr_comp */
-static puchar events_tree = NULL;
-static puchar events_tree_rt = NULL; /* events tree memory start */
 static uchar sv_lang = 255;
-static puchar tableBOX = NULL; /* BOX table memory start */
-static uchar all_loaded = 0;
-static puchar fontBOX = NULL; /* BOX table for font  */
-static puchar omniBOX = NULL; /* BOX save table for omni  */
-static int32_t box_n = BOX_NUM0;
-static PROOT root_file = NULL; /* start of the root file */
-static puchar full_list[512];
-static puchar font_full_list[512];
-static puchar omni_full_list[512];
 static char seq_name[] = "rec0";
 char own_dir[256] = { "./" };
 static char txt_ext[16] = { "txt" };

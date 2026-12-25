@@ -101,9 +101,8 @@ extern  char*   sp_err;
 extern uchar   language;
 static  uchar   ed_buffer[32000], edo_buffer[32000], *MED_file_bound, *MED_file_end ;
 static  RecVersions ed_vers[100];
-static  UniVersions rej_vers[100], rejo_vers[100];
 static  Rect16  ed_rect[100];
-static  int32_t   ed_nvers, nrej_vers, nrejo_vers;
+static  int32_t   ed_nvers;
 ;
 
 struct  vers_ref            ed_vrs;

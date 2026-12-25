@@ -2402,8 +2402,6 @@ void LT_GraphicsLinearRemovingConditionsOutput2 (const char *pTitle)
 
 // Pit 11-21-94 04:56pm
 #include "edp.h"
-int16_t maxx, minx, maxy, miny;
-int16_t scale;
 
 
 

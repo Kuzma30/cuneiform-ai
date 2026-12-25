@@ -74,29 +74,16 @@
 
 # define ROOTS_QUANTUM			1024
 #define k_cut 1.8
-int count_cut_let;
 Rect16 oldRoot;
 
 extern int inf_let_h;
-int inf_dust_h = 4;
-int inf_let_w = 5;
-int sup_dust_w = 5;
-int min_cut_down_let_w = 3;
-int sup_prob_w = 20;
-Bool type_let;
 extern CPAGE_page HCPAGE;
 extern Handle hDebugCutStr;
 extern Handle CutStrD;
 extern Handle MainWindowD;
 extern Handle DifferenCutToHistory;
 extern Handle hTime;
-int medium_statistics_h;
 extern int medium_h;
-uint32_t code_str_cut_d = 117;
-Bool32 WasCut = FALSE;
-Bool32 WasDif = FALSE;
-uint32_t Code_UB_Kill = 0;
-uint32_t Code_UB_Create = 0;
 
 
 extern CCOM_handle HCCOM;

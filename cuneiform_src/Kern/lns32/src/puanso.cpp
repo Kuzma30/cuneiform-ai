@@ -72,9 +72,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	static double Mxy_2;		// д [delta2(y)*y]
 	static double Myy_6;		// д [delta3(y)]
 		// tensor of inertia on center mass coords;
-	double relMxx;		//	д [delta1(y)*yэ]
-	double relMxy;		// д [delta2(y)*y]
-	double relMyy;		// д [delta3(y)]
 
 	double xx1, xx2, yy;
 	static double sum;

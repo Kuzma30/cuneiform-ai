@@ -68,20 +68,9 @@ BWS *locomp_seglist(uchar* raster, BWS *bwsp, BWS *bwe, int16_t height, int16_t 
 #define MAX_INT_NUMB            32*4
 #define LINE_POOL_LENGTH        512*4
 
-static BOX * boxalloc;
-static BOX * boxallocend;
-static MN * mainalloc;
-static MN * first_dead_comp;
-static BWS * segm_repr_end;
-static BWS * op, *np;
-static int16_t ol, nl;
-static int16_t rast_lc;
-static int16_t lineno;
 
 
 static BWS lines[LINE_POOL_LENGTH+9];
-static uchar boxes[BOXSIZE * MAX_BOX_NUMB];
-static MN main_numbers[MAX_INT_NUMB];
 
    // Oleg : 18-08-1994 : link DIFFRV.C
    // Vald: 10-03-96 07:18pm set it const
@@ -90,7 +79,6 @@ const uchar* segment_pool=(uchar*)lines;
 #define end_line_pool  (lines + LINE_POOL_LENGTH)
 #define box_alloc(bp) bp = boxalloc; boxalloc = (BOX *)((uchar*)boxalloc + BOXSIZE)
 
-static jmp_buf locomp_err;
 
 //      Internal functions
 

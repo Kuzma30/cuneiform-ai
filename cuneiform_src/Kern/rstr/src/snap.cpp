@@ -89,7 +89,6 @@ Bool _spell_agressive(pchar s,uchar lang);
 Bool short_spell(uchar *wrd,uchar language, uchar nextlet );
 Bool short_spell_re(uchar *wrd,uchar language );
 
-uchar mwInput[80];
 extern int16_t      line_number;
 extern int16_t      show_cut_points;
 extern uchar     db_pass      ;

@@ -90,7 +90,6 @@ extern Handle CutStrV;
 extern Handle MainWindowD;
 extern Handle StrPix;
 extern Handle CutStrDel;
-extern Handle SkewFromRLTABLE;
 
 /*-------------------------------------------------------------------------------------*/
 

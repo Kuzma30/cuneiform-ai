@@ -108,7 +108,6 @@ Handle RLINE_NoFillgap;
 Handle RLINE_NoHorBorder;
 Handle RLINE_NoVerBorder;
 Handle RLINE_ShowLines;
-Handle RLINE_DeleteAll;
 Handle RLINE_ShowWithoutLines;
 Handle hDotKilledD;
 Handle hWriteLineInFile;
@@ -136,7 +135,6 @@ Handle hDebugDrawLosedVerticalLines;
 Handle hWriteLineInFile2;
 
 Handle hDebugShortLinesPrint;
-Handle hDebugShortLinesDrawRect;
 Handle hShowCP;
 Handle hShowCheckedRects;
 Handle hPrintCheckedRects;
@@ -154,11 +152,7 @@ int32_t hRastDelta = 1;
 int32_t hRLINE_Pass2Lost1 = 75;
 int32_t hRLINE_Pass2Lost2 = 95;
 //Handle    hUseCLine;
-void * hTmpDIB;
-uint32_t HorType;
-uint32_t VerType;
 
-Handle Parts;
 Handle Part2;
 Handle Part3;
 Handle Exit2;

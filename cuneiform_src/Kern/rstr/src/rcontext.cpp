@@ -235,12 +235,6 @@ if( memchr(predessor,c->prevl->vers[0].let,sizeof(predessor)) &&
    }
  return 0;
 }
-
-#define MAX_LEN_WORD  48
-
-
-static uchar capital_rus[]="‰–ƒ™‡•”›‚‹„†—‘’";
-static uchar   small_rus[]="©ζª­£θι§εκδλΆ―®«¤¦νοηα¬¨βμξ";
 //
 // TRY CONVERT CASE FOR ANY CELL
 

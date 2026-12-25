@@ -80,11 +80,6 @@ extern uchar *ForRaster3;
 extern uchar  db_status;  // snap presence byte
 void snap_clear_screen(void);
 
-
-static int16_t GDE_KAK[13][3] = {{1,0,0} ,{4,0,0}  ,{8,0,0} ,
-                            {1,8,0} ,{8,1,0} ,{8,8,0},
-                            {1,8,8},{8,8,1},{8,1,8},{8,8,8},
-			    {4,8,8},{8,4,8},{8,8,4}};
 
 
 

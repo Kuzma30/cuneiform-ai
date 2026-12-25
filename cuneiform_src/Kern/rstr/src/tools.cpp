@@ -94,20 +94,6 @@ static void comp_from_kit(cell *c);
 
 static uchar il1_pool[8192]={0};	// 19.07.2001 E.P.
 
-char deb_messages[]="Virtal shape set\0Skeleton match got\0"
-				"Create scaled shape\0"
-				"Vectorization in progress\0"
-				"Pattern matching: est = %d\0"
-				"Fragments separation\0"
-				"Fragm. 1 match = %d\0"
-				"Fragm. 2 match = %d\0"
-				"Fragm. 3 match = %d\0"
-				"Shape normalization\0"
-				"Roughing\0"
-				"Focusing = %d\0"
-				"Tilting done\0"
-				"Shape oscilation: %d\0"
-				"Phase shift found\0";
 extern uchar work_raster_1[];
 
 

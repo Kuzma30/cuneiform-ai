@@ -62,7 +62,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include<malloc.h>
 #endif
 
-char NameFuncErr[100],Buff[60]; short NumErr;
+char NameFuncErr[100]; short NumErr;
 
 
 //===

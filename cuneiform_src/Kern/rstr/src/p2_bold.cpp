@@ -137,7 +137,6 @@ static WORDThick WordThick[BOLDMAXWORD];
 static int thickBuffer[MAXTHICK];
 static int heiAllBuffer[MAXHEI];
 static int heiLitBuffer[MAXHEI];
-static uchar mas[8]={128,64,32,16,8,4,2,1};
 
 static int pageLight=0,pageBold=MAXTHICK;
 static int pageLineLight=0,pageLineBold=MAXTHICK;

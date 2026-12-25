@@ -81,12 +81,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 extern int16_t nIncline; /* defined in _rblock.cpp extern "C" block */
 
-int  *pnHeightesCounter;
-int  nHeightesAllocated;
-int  nHeightes;
 
-static long lInclinesSum;
-static int  nInclinesStrings;
 
 # define BAR_MEMORY_ALLOCATION_QUANTUM  256
 # define BAR_STEP                       16
@@ -102,11 +97,7 @@ struct _HorizontalBarRecord
 
 typedef struct _HorizontalBarRecord HORIZONTAL_BAR_RECORD;
 
-static HORIZONTAL_BAR_RECORD *pBar = NULL;
-static int nBarRecords             = 0;
 
-static int nMaxSkippedRecords;
-static int nLetterRepresentativeHeight;
 
 /****************************************************************************
  *   Representative letter height accounting                                *

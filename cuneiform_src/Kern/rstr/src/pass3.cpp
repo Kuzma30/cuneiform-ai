@@ -151,7 +151,6 @@ int16_t    tot_strings(void);
 Bool   kernel_reload_vocs(void);
 void   delete_spaces(void);
 
-uchar   no_linear_crit=1;
 uchar   save_sp;
 
 static  void pass3_special_recode(CSTR_line ln);

@@ -75,14 +75,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 
 //////////////////////////////////////////////////////////////////GLOBAL VARIABLES
-static char				 s_szVersion[] = "Version OCR Puma " __DATE__ ".";
 static uint16_t            gwHeightRC = 0;
 static uint32_t            gwRC = 0;
 static HANDLE            ghStorage = NULL;
 static HINSTANCE         ghInst =  NULL;
 static char				 szPath[_MAX_PATH] = ".";
 static char				 szTempPath[_MAX_PATH] = ".";
-static char				 szStorage[_MAX_PATH];
 //////////////////////////////////////////////////////////////////////////////////
 //
 PUMA_FUNC(Bool) PUMA_Init(uint16_t wHeightCode, void* hStorage)

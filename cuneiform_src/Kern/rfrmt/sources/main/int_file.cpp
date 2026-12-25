@@ -67,7 +67,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 
 
-static uint cr=13,lf=10;
 /*==Return:
     -1 - END_OF_FILE,
     -2 - int32_t STRING,

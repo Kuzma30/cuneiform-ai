@@ -67,7 +67,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 # undef __LOAD_ROOTS_C__
 
-extern Handle hDebugCancelGreatComp;
 extern Handle hDebugCancelPicturesAndTables;
 extern Handle CutStrPrintFILE;
 extern Handle DifferenCutToHistory;

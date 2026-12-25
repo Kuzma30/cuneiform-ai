@@ -300,7 +300,6 @@ if( h==4 )
 return( calc_one_angle(h) );
 }
 
-uchar Let_Width_Bottom_Right_Curve[]="ВБЭЗО";
 /* дискриминатор за углы символу let, h - высота, type - курсивность   */
 int16_t discr_angles(uchar let, int16_t h, int16_t type)
 {

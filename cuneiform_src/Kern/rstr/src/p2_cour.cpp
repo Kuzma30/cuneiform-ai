@@ -80,7 +80,6 @@ extern  char    alphabet[256];
 extern  uchar    decode_ASCII_to_[256][4];
 static  int            HndTab=0, HndTabInc=0;
 static  char    alpha_str[]="ÉÖÓÊÅÍÃØÙÇÕÚÔÛÂÀÏĞÎËÄÆİß×ÑÌÈÒÜÁŞ/0123456789éöóêåíãøùçõúôûâàïğîëäæıÿ÷ñìèòüáş#%^()";
-static  char    alpha_str_lat[]="QWERTYUIOPASDFGHJKLZXCVBNM/0123456789qwertyuiopasdfghjklzxcvbnm#%^()";
 static  char    alpha_str_cap[]="ÉÖÓÊÅÍÃØÙÇÕÚÔÛÂÀÏĞÎËÄÆİß×ÑÌÈÒÜÁŞ";
 static  char    alpha_str_lat_cap[]="QWERTYUIOPASDFGHJKLZXCVBNM";
 static  char    alpha_str_all_cap[]="ÉÖÓÊÅÍÃØÙÇÕÚÔÛÂÀÏĞÎËÄÆİß×ÑÌÈÒÜÁŞQWERTYUIOPASDFGHJKLZXCVBNM";

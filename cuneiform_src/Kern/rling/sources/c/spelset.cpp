@@ -176,7 +176,6 @@ Begobj:
 	if(SPQ.stack->language!=language)
 	{
         extern trees_load_rling(void);
-        extern Bool FlagMixedText;
 
         FlagMixedText=TRUE;
         language=SPQ.stack->language;

@@ -126,7 +126,6 @@ extern uchar language;
 static int16_t  dust_monus;
 static uchar dust_mon_flag;
 
-char fbg=0;
 extern int16_t line_number;
 extern FILE *dbg_f;
 char Ldb_flag = 0;

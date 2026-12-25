@@ -73,10 +73,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 extern uint16_t actual_resolution;
 extern int16_t idshv;
 
-static int16_t nx,ny,mstb;
+static int16_t nx;
 static uchar scsweep[512];
-static uchar work_state=0;
-static uint32_t offset;
 
 static void stat_garb(PWORD);
 static uint16_t delete_(PWORD);

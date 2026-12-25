@@ -72,15 +72,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 static int16_t evn_error_code=ER_LOC_NO_ERROR;
-char alphabet[256];
-uchar   language;
-Bool32  enable_save_stat=FALSE;
-uchar   save_event_txt[36],save_eventr_txt[36];
-uchar   save_event_txts[80],save_eventr_txts[80];
-uchar *events_treeh=NULL, *events_tree_rth=NULL;  // event tables hnd
-uchar *events_treep=NULL, *events_tree_rtp=NULL;  // event tables prn
-uchar *events_tree=NULL,  *events_tree_rt=NULL;  // event tables
-uchar ev_rt_num_ln,ev_num_ln;
 extern c_comp wcomp;         // working component structure
 extern version* start_rec;   // ptr to answer
 extern uchar lpool[];
@@ -119,7 +110,6 @@ return evn_error_code;
 
 
 
-uchar evn_multy_lpool[6000+2];
 
 
 LOC_FUNC(MN *) LOC_CLocomp (uchar* raster, int32_t bw, int32_t h, int16_t upper, int16_t left)

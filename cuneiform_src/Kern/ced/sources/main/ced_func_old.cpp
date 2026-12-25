@@ -110,16 +110,7 @@ struct lin
 	CEDLine * line;
 };
 
-static CEDPage * mainPage;
-static edBox		refBox;
-static int		font,kegl,lang;
-static uchar	level;		//level in a structure, where we put ExtData
 					//0-CEDPage,1-Section,2-Para,3-Line,4-Char
-static lin* array;//array for rearrangement of rows
-static int arPosition,arLen;//position and length in array
-static char * verInfo;
-static text_ref * TRarray;//put all text_ref-s here
-static int TRPosition,TRLen;//position and length in array
 
 
 static void ExtDataProc(uchar* _ptr, uint32_t lth);

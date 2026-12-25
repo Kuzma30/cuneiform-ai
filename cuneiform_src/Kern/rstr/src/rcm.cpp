@@ -174,7 +174,6 @@ uchar string[8192];  /* seen as "union Work string" through cuthdr.h */
 uint16_t lpool_lth;
 uchar lpool[LPOOL_SIZE];
 int32_t Flag_Courier = FALSE;
-uchar evfulln;
 uchar double_fax; // setup in RSTR_SetOptions
 uchar db_trace_flag;
 uint16_t actual_resolution = 300; // setup in RSTR_SetOptions
@@ -406,7 +405,6 @@ Err16 rcmErr;
 
 int16_t nIncline; // setup in RcmSetup
 int16_t current_fragment; // setup in RSTR_SetOptions
-int16_t iFont = 0;
 int16_t line_number;
 Bool pass4_in;
 MN * main_number_ptr;
@@ -414,10 +412,7 @@ BOX * boxchain, *dl_last_in_chain;
 c_comp wcomp;
 uchar work_raster[2048* 4 ], work_raster_1[2048*4];
 //uchar language; // setup in RSTR_SetOptions
-FIELD_INFO FieldInfo;
 Bool FirstField;
-int32_t small_size;
-Bool16 first_number; // OLEG : 26-10-1998 : best cutting of glued "#"
 
 //=============== External data ==============
 extern cell *stopcell;
@@ -433,7 +428,6 @@ puchar box_pool = NULL; /* boxes pool for extr_comp */
 puchar memory_pool = NULL, memory_pool_end = NULL;
 extern puchar load_BOX(puchar end);
 int32_t memory_length;
-puchar fontBOX = NULL;
 uchar line_scale = 0, line_alphabet = 0, line_minus = 0, line_pointsusp = 0; // need setup after calculation in ExStr
 Bool line_readyBL = FALSE, line_BL = FALSE, line_handfragment = FALSE,
 		line_rerecog = FALSE;

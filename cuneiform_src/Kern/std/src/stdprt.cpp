@@ -66,7 +66,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 static int gl_iTransaction = 0;
 static int  gl_iEventCount = 0;
 static int  gl_iLastEventNo = 200;
-static int  gl_iTableEventCount = 0;
 static time_t gl_szOldTime = {0};
 
 //static stdPrtFILE theFile("a+");
@@ -610,7 +609,6 @@ static char*   pParamsString = NULL;
 static int     iParamsStringLen = 0;
 static XStack<int>  xsParamsShift;
 //vector<xsParamsShift>
-static StdPrtEvent szCurEvn = {0};
 typedef XStack<char> XString;
 
 static stdPrtFILE theParaseFile;

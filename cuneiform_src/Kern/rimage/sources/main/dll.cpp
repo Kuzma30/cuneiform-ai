@@ -72,7 +72,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //////////////////////////////////////////////////////////////////GLOBAL VARIABLES
 static uint16_t            gwHeightRC = 0;
 static uint16_t            gwLowRC = 0;
-static Handle            ghStorage = NULL;
 static Handle            ghInst =  NULL;
 CRIControl *      Control_cri = NULL;
 static int32_t             InitCount =  0;

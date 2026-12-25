@@ -74,7 +74,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 extern std::unique_ptr<CLhstr> list;
-extern Handle SkewFromRLTABLE;
 
 /*-------------------------------------------------------------------------------------*/
 

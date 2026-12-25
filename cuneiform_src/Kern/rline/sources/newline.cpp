@@ -153,7 +153,6 @@ extern Handle hWriteLineInFile2;
 extern Handle hLinesPass2DebugSkipDouble;
 extern Handle hLinesPass2DebugSkipGlue;
 extern Handle hDebugShortLinesPrint;
-extern Handle hDebugShortLinesDrawRect;
 extern Handle hDebugPrintCrossCheck;
 extern Handle hShowCPLines;
 

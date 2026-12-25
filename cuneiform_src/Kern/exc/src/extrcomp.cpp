@@ -199,8 +199,6 @@ extern int32_t sz_work_raster, sz_work_raster_1;
 extern BOX *dl_last_in_chain;
 //========== Global data
 uchar       language=-1;
-int32_t       gra_type_ori =-1;
-int32_t       gra_type_rec =-1;
 TImageOpen  Tiger_ImageOpen;
 TImageRead  Tiger_ImageRead;
 TImageClose Tiger_ImageClose;
@@ -209,7 +207,6 @@ int32_t   box_number=BOX_NUMBER;
 uchar   fax1x2=0,matrix=0;
 uint16_t  actual_resolution;
 uint16_t  comp_max_h, comp_max_w, comp_min_h, comp_min_w;
-uchar   alphabet[256];
 int16_t   nBlack,nAll,nWid;
 int32_t ExControl;
 //========== Local data

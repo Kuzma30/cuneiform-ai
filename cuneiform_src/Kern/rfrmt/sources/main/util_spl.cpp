@@ -91,44 +91,24 @@ static HWND h_found=NULL;
 
 //---Из секции колонок---
 int16_t NumCol;
-int SizeSectionCol;
 int16_t *NumStr;//[nc]
 uint32_t *UserNumber;//[nc]
 uint32_t *FragFlag;//[nc]
 SRECT *BndCol;//[nc]
 STAT_COL *StatCol;//[nc]
-int len_col,k_frm;
 //int k_colt,slope,space;
-char name[80],name1[LEN_PATH];
-int k_col[MAX_LEV+1],k_lev; LEV **knot; //Дерево
-int fl_EditStruct; //Признак несоответствия дерева терминал. колонкам
+int k_col[MAX_LEV+1],k_lev; //Дерево
 //---Из секции имен баз---
-int SizeSectionFntName; char *FntName;
 //---Из секции знакомест---
 ZN ****Zn;//[nc][ns][nw][nz]
 TITLE_STR **TitleStr;//[nc][ns]
 TITLE_WORD ***TitleWord;//[nc][ns][nw]
-TITLE_FUL TitleFul;
-COOR_COMP *CoorComp; long NumComp;
 //--FullSpellFull
-uchar word[MAX_SYM_WORD+1],word1[MAX_SYM_WORD+1];
-float dist[MAX_SYM_WORD+1],dist1[MAX_SYM_WORD+1];
 PAR_FUL par_ful;
-char PunctuationMarks[256];
-int ExtSettings;
 //char AlphabetAllow[256];
-char WordOne[256];
-uchar Upper[256],Lower[256],UppLow[256],UppLowOther[256],EndSentence[256];
-uchar KoderRus[256],KoderLat[256];
-int FlCarryStr;
-char FileParSpel[MAXFILENAME],FileParSpelOut[MAXFILENAME];
-int *Pen;
-int MaxValue;
 //--КОРРЕКТОР ПО ОДНОРОДНОСТИ
 FEAT_LET FeatLet[256];
-uchar **ClustOCR;int K_Clust;//Кластеры перепутывания
 //---WORK---
-uchar buf[1024],buf1[1024];
 /* End of things brought from ful_txt.h. */
 
 /* Rectangles are written in frmtfile.cpp and they contain 16-bit integers.

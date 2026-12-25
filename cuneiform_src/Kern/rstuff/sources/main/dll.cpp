@@ -101,9 +101,7 @@ static uint16_t wHighErrCode=0;
 Bool32 gbRSLT = FALSE;
 
 /////////////////////////////////////////////////////////////////////////////////////////
-static Handle            ghStorage = NULL;
 static Handle            ghInst =  NULL;
-int32_t             InitCount =  0;
 Handle ObvKillLines;
 Handle OKL;
 Handle Zone;
@@ -115,7 +113,6 @@ Handle hAngles;
 Handle hCalcMuchSkew;
 Handle hTalkMuchSkew;
 Handle MainDebug;
-Handle InsideKill;
 Handle hNotTestAlik;
 Handle NotKillPointed;
 
@@ -131,11 +128,6 @@ Handle hPrep2;
 Handle hKillLineAfter;
 Handle hEnd;
 Handle hDebugAutoTemplate;
-Handle hAutoTemplate1;
-Handle hAutoTemplateBC;
-Handle hAutoTemplateBCShow;
-Handle hAutoTemplateMar;
-Handle hAutoTemplateWrite;
 Handle hWndTurn=NULL;
 Handle hDebugPreprocess;
 Handle hDebugPrintResolution;

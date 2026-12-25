@@ -74,8 +74,6 @@ extern char  local_ctb_name[];
 static CTB_handle   this_ctb={0};
 static int  datalen = 38;
 
-static CTB_handle   this_ctb1={0};
-static int  datalen1 = 38;
 
 int16_t rstr_cont_store(RecRaster *r,uchar let, uchar nLns,Rect16 *rect,uchar IsPrint,
 		uchar	Prob, uchar Valid, RecVersions *v,uchar control,

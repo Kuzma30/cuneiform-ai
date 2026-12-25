@@ -68,7 +68,6 @@
 
 //////////////////////////////////////////////////////////////////GLOBAL VARIABLES
 Handle Root = NULL;
-Handle MainDebug = NULL;
 Handle MemStat = NULL;
 
 int CLINE_Debug;

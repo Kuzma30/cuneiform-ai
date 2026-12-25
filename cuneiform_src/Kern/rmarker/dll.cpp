@@ -69,7 +69,6 @@ Handle DebugFill;
 Handle hVertCells;
 Handle hNegaCells;
 Handle hDebugUpDown;
-Handle hDebugSpell;
 Handle hDebugPictures;
 Handle hPrintFileVertCells;
 Handle hVertCellsAuto;

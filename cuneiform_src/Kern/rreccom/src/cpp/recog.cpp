@@ -74,12 +74,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 const int32_t max_raster = REC_MAX_RASTER_SIZE;//2048*32;
 
 uchar alphabet[256];
-int32_t gra_type_rec = -1;
 uint16_t comp_max_h, comp_max_w, comp_min_h, comp_min_w;
 int16_t MaxScale;
-uchar work_raster[max_raster];
 
-static uchar make_fill[] = {0, 1, 3, 7, 15, 31, 63, 127, 255};
 
 extern uint16_t gwLowRC_rrec;
 extern uchar*  lnOcrPath;

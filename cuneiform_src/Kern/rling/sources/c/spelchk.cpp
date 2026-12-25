@@ -79,7 +79,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define RASTER_SIZE 128*64/8
 
-uchar raster[RASTER_SIZE];
 
 #ifdef RECOGTEST
  extern int16_t show;
@@ -89,8 +88,6 @@ uchar raster[RASTER_SIZE];
  extern dQ SPQ;     //Q;
  extern int16_t back_flag;             /*   ACT !!! see tg_spell */
 
- struct tre_state tre_st;
- struct tif_state tif_st;
 
 /*=================================================================== */
 /*                  Local  functions  definition                      */

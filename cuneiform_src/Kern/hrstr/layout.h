@@ -179,9 +179,6 @@ extern RECTANGLE rRootSpace;
 
 # define INCLINE_FACTOR  2048
 
-extern int  *pnHeightesCounter;
-extern int  nHeightesAllocated;
-extern int  nHeightes;
 
 extern int16_t nIncline;
 

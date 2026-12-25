@@ -166,7 +166,6 @@ static int16_t FindBestClusterMemory(int16_t let,int16_t w,int16_t h,uchar *buf,
 typedef struct tagPOSXY
 	{int16_t sr_col,sr_row; }     // source row,col
 		POSXY;
-static int16_t NumClusRecog=0;
 static POSXY *posXY=NULL;
 
 int16_t FindCenterRaster(uchar *raster,int16_t xbyte,int16_t yrow,int16_t *y);

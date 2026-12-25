@@ -130,9 +130,6 @@ do
 return FALSE;
 }
 
-uchar   eng_let[]       =   "ETYOPAHKXCBM";
-uchar   rus_let[]       =   "ЕТУОРАНКХСВМ";
-uchar   rus_let_ascii[] =   "…’“ЋђЂЌЉ•‘‚Њ";
 void	capdrop_collection(int32_t version,int32_t i,CSTR_line ln_cd,CSTR_line ln_main)
 {
 CSTR_rast       mrst, crst;

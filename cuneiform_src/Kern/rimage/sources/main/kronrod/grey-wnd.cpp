@@ -199,7 +199,6 @@ uchar	Flag_OTL;	// can be used for any non-destructive OTLADKA  M.K.
 uchar	Flag_ERR_DISK;
 uchar	Flag_Korob_OK;
 
-uchar	Flag_Mem_123;
 uchar	Flag_OPEN=FALSE;
 uchar	Porog_12, Porog_34,   Porog_08, Porog_88;  // for OTLADKA
 uchar	Diapazon_8, Porog_38, Porog_58, Porog_78;

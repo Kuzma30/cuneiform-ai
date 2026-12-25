@@ -357,35 +357,6 @@ static int16_t rast_is_BOX_solid(CSTR_rast B1, int16_t scale) {
 }
 //////////
 
-static Bool32 CopyRasterToLine(CSTR_rast c, CSTR_line trg) {
-	CSTR_rast_attr attr;
-	RecRaster rs;
-	UniVersions vr;
-	CCOM_comp * comp;
-	CSTR_rast cnew;
-
-	if (!c || !trg)
-		return FALSE;
-
-	if (CSTR_GetAttr(c, &attr) && CSTR_GetImage(c, (uchar *) &rs,
-			CSTR_TYPE_IMAGE_RS) && CSTR_GetCollectionUni(c, &vr) && (comp
-			= CSTR_GetComp(c)) != NULL) {
-		if (!(cnew = CSTR_NewRaster(trg, attr.col, attr.row, attr.w)))
-			return FALSE;
-		if (!CSTR_SetAttr(cnew, &attr))
-			return FALSE;
-		if (!CSTR_StoreRaster(cnew, &rs))
-			return FALSE;
-		if (!CSTR_StoreCollectionUni(cnew, &vr))
-			return FALSE;
-		if (!CSTR_StoreScale(cnew, comp->scale))
-			return FALSE;
-
-		return TRUE;
-	}
-
-	return FALSE;
-}
 ////////////////////////////
 // pass3.c
 #define PROPMAX   25

@@ -81,13 +81,7 @@ typedef struct { XPoint16 LT; XPoint16 RT; XPoint16 LB; XPoint16 RB; int leftLin
 typedef struct { int status; int num; int top; int bot; } EDGEBOX;
 typedef struct { int flag; int part; int coord; } UsedTag;
 
-LinesTotalInfo* Lti;
 
-       	int h_count;
-       	int v_count;
-	int skew;
-	int h1_count;
-	int v1_count;
 
 	PPSArray<XSEGM> h_lns;
 	PPSArray<XSEGM> v_lns;
@@ -112,9 +106,6 @@ LinesTotalInfo* Lti;
 	PPSArray<XPoint16> Vlev;
 
         PPSArray<ADJ>      ADJA;
-	int D;  // the distance to neglect
-	int DD; // small distance (used by HBound, VBound)
-        int MD;
 
 
 

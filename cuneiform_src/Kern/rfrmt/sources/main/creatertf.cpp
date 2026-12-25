@@ -113,7 +113,6 @@ void    Cleaning_LI_FRMT_Used_Flag(void);
 
 float   Twips;
 int16_t   K_TwipsInInch=1440;
-uint16_t    FlagWriteRtfCoordinates =1 ;
 char    WriteRtfPageNumber[MAX_PATH]="1";
 uchar   Frmt_CharSet = (uchar)204;
 

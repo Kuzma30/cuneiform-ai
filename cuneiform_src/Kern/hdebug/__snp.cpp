@@ -141,7 +141,6 @@
 	static FNDPUMA_GetWindowHandle fGetWindowHandle = NULL;
 	static FNDPUMA_GetPrevSkipOwner fGetPrevSkipOwner = NULL;
 	static FNDPUMA_AllocHook fAllocHook = NULL;
-	static _CRT_ALLOC_HOOK PrevAllocHook = NULL;
 	static FNDPUMA_ConsoleClear fConsoleClear=NULL;
 	static FNDPUMA_ConsoleGetCurLine fConsoleGetCurLine=NULL;
 	static FNDPUMA_SetFileName fSetFileName = NULL;
@@ -434,12 +433,6 @@
 	{
 		if(ZoomToRect)
 		ZoomToRect(wnd,lpRect);
-	};
-	//////////////////////////////////////////////
-	void LDPUMA_RasterHeader(char * lpText,uint32_t num)
-	{
-		if(RasterHeader)
-		RasterHeader(lpText,num);
 	};
 	//////////////////////////////////////////////
 	Bool32 LDPUMA_RegVariable(Handle owner, const char * lpText,void * lpData, const char * lpType)

@@ -111,14 +111,7 @@ static clock_t tTimeTotal;
 
 # ifdef LT_STAND_ALONE
 # ifdef LT_DEBUG
-static char szQuickHelpText [] =
-"usage: layout [-ght] [<roots_file>]\n";
 
-static char szHelpText [] =
-"Layout Version 1.0  - Stand-alone program for page layout debugging\n"
-"Written in 1991 by Yuri Panchul\n"
-"\n"
-"Usage: layout [-ght] [<roots_file>]\n";
 # else
 static char szQuickHelpText [] =
 "usage: layout [-h] [<roots_file>]\n";
@@ -132,7 +125,6 @@ static char szHelpText [] =
 # endif
 
 # ifdef LT_STAND_ALONE
-char szRootsFilename [100] = DEFAULT_ROOTS_FILENAME;
 # endif
 
 

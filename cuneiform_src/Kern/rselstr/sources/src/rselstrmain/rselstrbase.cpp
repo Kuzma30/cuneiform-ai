@@ -69,8 +69,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //////////////////////////////////////////////////////////////////GLOBAL VARIABLES
 static uint16_t gwHeightRC = 0;
 static uint32_t gwRC = 0;
-static HANDLE ghStorage = NULL;
-static HINSTANCE ghInst =  NULL;
 Handle Root;
 Handle VertCells=NULL;
 Handle NegaCells=NULL;
@@ -78,7 +76,6 @@ Handle hShowCells=NULL;
 Handle ShowNegaCells=NULL;
 Handle ShowVertCells=NULL;
 Handle hShowString;
-Handle hDebugCancelPicturesAndTables = NULL;
 Handle CutStrPrintFILE=NULL;
 Handle hCutStr=NULL;
 Handle hDebugCutStr=NULL;
@@ -111,7 +108,6 @@ Handle MainWindowD;
 Handle CutStrV;
 Handle StrPix;
 Handle CutStrDel;
-Handle SkewFromRLTABLE;
 double cut_white=.90;
 double cut_str=.85;
 double inf_let_black=.2;

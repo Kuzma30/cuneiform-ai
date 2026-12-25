@@ -79,7 +79,6 @@ LNS_FUNC( void   )      LnsRegisterSnpTree(
 
 
 
-static int32_t nByteWidth;
 static int32_t nLine=0;
 
 //static Bool  bReady = FALSE;

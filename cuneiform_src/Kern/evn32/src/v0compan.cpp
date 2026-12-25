@@ -81,8 +81,6 @@ static void picture_process(void);
 //void set_active_MN(MN * mnnew,MN * mnold); // pic_apx.c
 //MN * accept_greate_picture(MN * mn);        // pic_apx.c
 
-static BWSS *op, *np;    // pointers to segment representation
-static int16_t ol,nl;       // location counters
 
 static void simple_cont();
 static void dead_line();

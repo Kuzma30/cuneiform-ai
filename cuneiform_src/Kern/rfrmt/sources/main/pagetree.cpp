@@ -160,7 +160,7 @@ typedef struct tagSETUP_GENERATE_TREE
 } SETUP_GENERATE_TREE;
 
 int16_t   FlagOdinSectorOdnaColonka = FALSE;
-int16_t   MaxLev,NumColTrue,RegimExt;
+int16_t   MaxLev;
 const char    *errRtf="ED_RTF";
 Rect16  *RectFragm;
 FRAME   *ArrFrm;
@@ -1644,10 +1644,7 @@ int16_t SortHorLine1(LINE_KNOT *LineHK,int16_t NumH,LINE_KNOT *LineVK,int16_t Nu
 
 
 #define MAX_STYLE 100
-int16_t  K_PointInInch=72;
 extern float Twips;
-float HalfPoint;
-static uint cr=13,lf=10;
 #define FONT_OCR struct h_font_ocr
 #define STYLE struct h_style
 #define PARAG struct h_parag

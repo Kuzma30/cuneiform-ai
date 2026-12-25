@@ -75,7 +75,6 @@ static  TImageClose __f_cl = NULL;
    //Romptr->next = NULL;
    RomBubble* Romptr2 = NULL;
    RomBubble* Romptr3 = Romptr;
-   uchar	  tmp_w8;
    //div_t div_result;
 //******************************************
 

@@ -88,8 +88,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   Bool test_alphabet_elem(uchar let);
 #endif
 
-double koeK=1.;                            //AK 30.04.97 It's need?
-long   allK=0,klaK=0;                      //AK -"-
+long   allK=0;                      //AK -"-
 
 
 struct res_recog RR;
@@ -107,7 +106,6 @@ char forbidBOX[]={"&#@!-."};
 const char *db_m1[]={"3x3 tab","3x7 tbl", "5x11 t","7x13 march","16x16 cell"};
 
 static puchar full_list[512];
-static puchar font_full_list[512];
 static puchar omni_full_list[512];
 
 /* A letter list in the box pool is an LST header followed by a NULL

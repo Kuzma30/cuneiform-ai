@@ -76,7 +76,6 @@ extern uchar *EVN_GetSegmentPool (void);
 
 extern int16_t digital_string_penalty;  /* defined int16_t in alphabet.cpp */
 //AK for debug
-static int32_t * AK_deb;
 /*============ Import functions ==================*/
 Bool test_alphabet_elem(uchar let);
 
@@ -182,7 +181,6 @@ extern uchar broken_ii    ;    // two sticks flag for rus discr
 
 extern uchar work_raster[];
 extern uchar work_raster_1[];
-extern int16_t iFont;
 /*extern*/ uchar *segment_pool;
 
 /*========= Global data ===================*/

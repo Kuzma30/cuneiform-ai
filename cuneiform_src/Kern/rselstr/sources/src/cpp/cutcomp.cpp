@@ -67,17 +67,7 @@
 #include "polyblock.h"
 #include "compat_defs.h"
 
-int inf_cut_h = 15;
-int sup_cut_h;
-int inf_let_h_cut_comp = 10;
-int sup_let_h = 30;
-int medium_h;
 extern int inf_let_w;
-double coef_cut = .75;
-Bool WasCutComp;
-extern Bool32 WasCut;
-Bool WasDifHis;
-int code_comp_cut_d = 117;
 
 extern Handle MainWindowD;
 extern Handle CutCompPrintFILE;
@@ -92,10 +82,7 @@ extern FILE* f_temp_cut;
 extern FILE* f_cut_str;
 extern FILE* f_old_cut;
 extern int inf_let_h;
-extern Bool type_let;
 extern int inf_dust_h;
-extern uint32_t Code_UB_Kill;
-extern uint32_t Code_UB_Create;
 
 void CleanRaster(RecRaster* rast, Rect16* rect, int scale);
 void DrawRect(Handle wnd, uint32_t OperCode, uint32_t color, int top, int bottom,

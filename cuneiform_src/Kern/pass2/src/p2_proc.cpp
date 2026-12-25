@@ -365,28 +365,6 @@ static void ReplaceAnswer(CSTR_rast first, CSTR_rast last, CSTR_rast firstNew) {
 
 }
 /////////////////////////////////
-static Bool GoodWordProb(CSTR_rast first, CSTR_rast last, int porog) {
-	CSTR_rast rst;
-	UniVersions verNew;
-	CSTR_rast_attr attr;
-
-	for (rst = first; rst && rst != last; rst = CSTR_GetNext(rst)) {
-		if (!CSTR_GetAttr(rst, &attr))
-			return FALSE;
-		if (attr.flg & CSTR_f_bad)
-			return FALSE;
-		// не буква ?
-		if (!(attr.flg & CSTR_f_let))
-			continue;
-		if (!CSTR_GetCollectionUni(rst, &verNew))
-			return FALSE;
-		if (verNew.Alt[0].Prob < porog)
-			return FALSE;
-	}
-
-	return TRUE;
-}
-/////////////////////////////////
 static int32_t p2_ShowSnap(CSTR_rast first, CSTR_rast last) {
 	CSTR_rast cur;
 

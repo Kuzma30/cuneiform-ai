@@ -115,7 +115,6 @@ static uchar rus_equal  []="в®аЄебў¬…’“ЋђЂЌЉ•‘‚ЊҐгЁ
 static uchar eng_equal  []="TOPKXCBMETYOPAHKXCBMeyuopaxcyopxcHIam1234567890‡є";
 static uchar rus_uni_letters[]="©‰й™д”л›¤„¦†нќпџоћЃ\xf0";
 static uchar eng_uni_letters[]="iwWRFGLZz\xb1\xb2\xb3\xb4\xb5\xb6\xb9"; //+N
-static uchar non_letters[]="«»()";
 static uchar true_terms[]="/-\x5F";
 
 static Bool16	my_snap_monitor_ori(CSTR_line *snap_line, int32_t num_lines){return FALSE;};

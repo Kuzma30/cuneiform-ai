@@ -90,7 +90,6 @@ int NPFGetBD(void);
 
 # undef __LOAD_ROOTS_C__
 
-extern Handle hDebugCancelGreatComp;
 extern Handle hDebugCancelPicturesAndTables;
 #define POSSIBLE_PICTURES CPAGE_GetInternalType("possible pictures")
 

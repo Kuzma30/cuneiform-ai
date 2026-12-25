@@ -70,7 +70,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 
 uchar broken_flag=0;
-uchar rec5_flag=1,font_type=0,omni=1;
+uchar font_type=0,omni=1;
 static int16_t AngleBottomLeft(uchar *raster,int16_t D_X,int16_t hei);
 static int16_t AngleTopLeft(uchar *raster,int16_t D_X,int16_t hei);
 static int16_t AngleBottomRight(uchar *raster,int16_t D_X,int16_t hei);

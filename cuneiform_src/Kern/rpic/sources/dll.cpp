@@ -66,7 +66,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ///////////////////////////////////GLOBAL VARIABLES///////////////////////////////
 static uint16_t            gwHeightRC = 0;
 static uint16_t            gwLowRC = 0;
-static HANDLE            ghStorage = NULL;
 static HINSTANCE         ghInst =  NULL;
 //////////////////////////////////////////////////////////////////////////////////
 

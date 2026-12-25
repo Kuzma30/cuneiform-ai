@@ -75,7 +75,6 @@ uchar      language;
 HINSTANCE  ghInst = NULL;
 uint16_t     gwHeightRC = 0;
 uint16_t     gwLowRC = 0;
-Handle     ghStorage = NULL;
 Handle     hDebugRoot, hDebugMy,hDebugCutP;
 
 ///////////////////////////////////////////////////////////////

@@ -79,7 +79,6 @@ Handle      hSnapSpell = 0,hSnapWordSpell = 0,hSnapMatch = 0, hSnapCapDrop = 0;
 Handle      hSnapEndWord=NULL,hSnapStartWord=NULL;
 Handle      hVertCompD;
 Bool32      gbFax100 = FALSE;
-Bool32      gbGarbage = TRUE;
 const char *       sp_err="no spell errors";
 // from COR_SPEL.C
 Bool32 correct_line_spell(CSTR_line line, CSTR_rast* re, CSTR_rast* rb, int32_t line_num,

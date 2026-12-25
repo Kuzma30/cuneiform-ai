@@ -65,12 +65,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 //////////////////////////////////
 Handle hDebugLayout = NULL;
-Handle hDebugStrings = NULL;
 Handle hShowString = NULL;
-Handle hShowCells = NULL;
 Handle hDebugCancelPicturesAndTables = NULL;
-Handle hDebugCancelGreatComp = NULL;
-Handle hShowAlgoritm;
 Handle hPageBeforeEditing = NULL;
 CPAGE_page hPageMatrix = NULL;
 Handle hInitialBreaking = NULL;

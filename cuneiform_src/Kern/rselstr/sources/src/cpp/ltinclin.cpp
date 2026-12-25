@@ -79,12 +79,7 @@
 
 int16_t nIncline;
 
-int *pnHeightesCounter;
-int nHeightesAllocated;
-int nHeightes;
 
-static long lInclinesSum;
-static int nInclinesStrings;
 
 # define BAR_MEMORY_ALLOCATION_QUANTUM  256
 # define BAR_STEP                       16
@@ -99,11 +94,7 @@ struct _HorizontalBarRecord {
 
 typedef struct _HorizontalBarRecord HORIZONTAL_BAR_RECORD;
 
-static HORIZONTAL_BAR_RECORD *pBar = NULL;
-static int nBarRecords = 0;
 
-static int nMaxSkippedRecords;
-static int nLetterRepresentativeHeight;
 
 void RotatePageToIdeal(void) {
 	for (uint32_t i = 0; i < nRoots; i++) {

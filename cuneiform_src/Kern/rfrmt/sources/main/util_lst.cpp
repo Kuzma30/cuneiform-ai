@@ -198,7 +198,6 @@ typedef FRAME PRMTR;
 #define KBUF 512
 #define KHIS 50
 
-Rect16 RectCut;
 
 #define TestExactReg(f) \
 	   (DIST_V(f.left,f.right,RectCut.left,RectCut.right)  > 0 && \

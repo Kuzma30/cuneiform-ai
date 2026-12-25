@@ -121,7 +121,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # define NUMBER_TO_COLOR(n) ((n) % 6 + 1)
 
 BLOCK   * pDebugBlock    = NULL;
-RECTANGLE rDebugRect;
 int       xDebugVertLine = -1;
 
 static Bool bGraphicsModeWasChanged = FALSE;
@@ -1087,6 +1086,4 @@ void LT_GraphicsBreakingOutput (const char *pTitle)
 
 // Pit 11-21-94 04:56pm
 #include "edp.h"
-int16_t maxx,minx,maxy,miny;
-int16_t scale;
 
