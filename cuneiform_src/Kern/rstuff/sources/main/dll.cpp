@@ -110,8 +110,6 @@ int move;
 #undef APIENRTY
 #define APIENTRY
 
-extern uchar* Buffer;
-extern uchar* WorkMem;
 //////////////////////////////////////////////////////////////////////////////////
 //
 RSTUFF_FUNC(Bool32) RSTUFF_Init(uint16_t wHeightCode,Handle hStorage)

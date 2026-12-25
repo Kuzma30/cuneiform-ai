@@ -1,4 +1,3 @@
-#include "linestate.h"
 /*
 Copyright (c) 1993-2008, Cognitive Technologies
 All rights reserved.
@@ -69,6 +68,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "prop_nar.h"
 
 #include "compat_defs.h"
+#include "linestate.h"
 
 extern uchar p2_active;
 extern int16_t  nIncline;

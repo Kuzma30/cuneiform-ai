@@ -1,4 +1,3 @@
-#include "linestate.h"
 /*
  Copyright (c) 1993-2008, Cognitive Technologies
  All rights reserved.
@@ -90,7 +89,7 @@
  extern char    local_grey_ctb[];
  extern char    local_ctb_name[];
  */
-char local_grey_ctb[256] = "page6666";
+static char local_grey_ctb[256] = "page6666";
 char local_ctb_name[256] = "ct666666";
 
 uchar * (*local_ret_error_str)(uint32_t dwError);
@@ -157,6 +156,7 @@ uchar convert_eng_liga(uchar c);
 #include "ligas.h"
 #include "alik_rec.h"
 #include  "alphabet.h"
+#include "linestate.h"
 
 static Bool32 enable_pass2 = TRUE;
 static Bool32 stop_user = FALSE;
@@ -375,15 +375,15 @@ static const char *tabevn2[] = { "rec2.dat", // LANG_ENGLISH   0
 		};
 
 uchar * CellsPage_rstr, *CellsPageEnd_rstr;
-uchar * MemForCutPoints, *MemForCutPointsTwo;
+static uchar * MemForCutPoints; uchar *MemForCutPointsTwo;
 uchar * ForRaster1;
 static uchar * ForRaster2;
-uchar * ForRaster3;
+static uchar * ForRaster3;
 uchar * ED_file_bound, *ED_file_end;
-puchar kit_curr, kit_end, kit_start;
+static puchar kit_start; puchar kit_curr, kit_end;
 static int32_t kit_size = 65536* 4 ;
-uint16_t wHeightRC = 0;
-uint16_t wLowRC = RSTR_ERR_NO;
+static uint16_t wHeightRC = 0;
+static uint16_t wLowRC = RSTR_ERR_NO;
 
 // Thrown by ErrorExit: abandons the recognition of the current line;
 // caught in RSTRRecognizeMain.

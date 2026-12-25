@@ -1,4 +1,3 @@
-#include "linestate.h"
 /*
 Copyright (c) 1993-2008, Cognitive Technologies
 All rights reserved.
@@ -70,6 +69,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "linutil.h"
 #include "tuner.h"
 #include "alphabet.h"
+#include "linestate.h"
 
 extern uchar language;
 extern uchar langUkr;

@@ -1,4 +1,3 @@
-#include "linestate.h"
 /*
 Copyright (c) 1993-2008, Cognitive Technologies
 All rights reserved.
@@ -66,6 +65,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "func.h"
 
 #include "linear.h"
+#include "linestate.h"
 
 #ifdef _BAL_VERSION_   // Nick 10.02.2001
 

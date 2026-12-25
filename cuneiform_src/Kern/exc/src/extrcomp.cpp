@@ -139,10 +139,10 @@ return step;
 uint16_t image_disp_byte, image_disp_end;
 uchar image_disp_mask;
 int16_t  image_blth    ;  // pixels per line
-int16_t  image_height  ;  // lines in file number
+static int16_t  image_height  ;  // lines in file number
 int16_t  image_lth     ;  // bytes per line
 uchar image_black   ;  // mask for black pixels adding
-uchar image_white   ;  // mask for wite pixels adding
+static uchar image_white   ;  // mask for wite pixels adding
 
 static char image_file_status = -1;
 static uchar image_invert = 0;
@@ -204,10 +204,10 @@ static TImageRead  Tiger_ImageRead;
 static TImageClose Tiger_ImageClose;
 static Tiger_ProcComp    Tiger_ProcessComp;
 int32_t   box_number=BOX_NUMBER;
-uchar   fax1x2=0,matrix=0;
+static uchar matrix=0; uchar fax1x2=0;
 uint16_t  actual_resolution;
 uint16_t  comp_max_h, comp_max_w, comp_min_h, comp_min_w;
-int16_t   nBlack,nAll,nWid;
+static int16_t nAll; int16_t nBlack, nWid;
 int32_t ExControl;
 //========== Local data
 

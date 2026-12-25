@@ -64,7 +64,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 /* FIXME: to compile in MS VC++ */
 
-extern uint16_t wLowRC;
 
 
 //32

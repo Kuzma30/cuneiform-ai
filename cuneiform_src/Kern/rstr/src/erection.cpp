@@ -1,4 +1,3 @@
-#include "linestate.h"
 /*
 Copyright (c) 1993-2008, Cognitive Technologies
 All rights reserved.
@@ -78,6 +77,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "linutil.h"	// 17.07.2001 E.P.
 
 #include "compat_defs.h"
+#include "linestate.h"
 
 static uchar incline_main[]     ="­è¯ç¨â…ƒ˜—ˆ’irbtfnBTEIPDFHLN"; // "íøï÷èòÅÍÃØÏĞ×ÈÒirbtfnBTEIPDFHLN"
 static uchar incline_chars[]    =

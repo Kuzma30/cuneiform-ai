@@ -72,9 +72,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "linear.h"
 #include "minmax.h"
 
-extern uchar *MemForCutPoints;
 extern uchar *MemForCutPointsTwo;
-extern uchar *ForRaster3;
 void snap_clear_screen(void);
 
 

@@ -193,7 +193,7 @@ int32_t evn_tab_init_prn(const char *file1, const char *file2 )
 
 
 static int evn_active=0, evn_active_prn=0;
-uchar ev_rt_num_ln,ev_num_ln;
+static uchar ev_num_ln; uchar ev_rt_num_ln;
 
 EVN_FUNC(Bool32)  EVNInitPRN(void)
 {

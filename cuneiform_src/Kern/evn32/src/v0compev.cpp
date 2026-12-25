@@ -101,7 +101,7 @@ typedef struct ev_vari VAR;
 
 uchar evline[3+12], evline1[3+12];
 VAR evvars[64], * evendvar;
-uint16_t evrow_b1, evrow_b2, evrow_b3, evrow_b4;
+static uint16_t evrow_b3, evrow_b4; uint16_t evrow_b1, evrow_b2;
 uint16_t evcol_b1, evcol_b2, evcol_b3, evcol_b4;
 uchar* seek_responce;
 extern int16_t evfulln;

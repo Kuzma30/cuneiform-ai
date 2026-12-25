@@ -1,4 +1,3 @@
-#include "linestate.h"
 /*
 Copyright (c) 1993-2008, Cognitive Technologies
 All rights reserved.
@@ -85,6 +84,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "tuner.h"
 #include "linutil.h"	// 31.05.2002 E.P.
 #include "minmax.h"
+#include "linestate.h"
 
 static int16_t correct_braces(uchar fun[],int16_t n,int16_t lev,int16_t typ);
 static int16_t num_zero_intervals(uchar fun[],int16_t n,int16_t lev);

@@ -1,4 +1,3 @@
-#include "linestate.h"
 /*
 Copyright (c) 1993-2008, Cognitive Technologies
 All rights reserved.
@@ -71,6 +70,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include"status.h"		// 17.07.2001 E.P.
 
 #include"compat_defs.h"
+#include "linestate.h"
 
 // SMAP.C
 // ERECTION.C

@@ -107,7 +107,6 @@ extern   uint32_t   gnFormat;
 extern   const char*    gpSerifName;
 extern   const char*    gpSansSerifName;
 extern   const char*    gpCourierName;
-extern   uint32_t   CountTable;
 
 // extern functions
 void    SetReturnCode_rfrmt(uint16_t rc);

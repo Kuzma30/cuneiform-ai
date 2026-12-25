@@ -207,7 +207,7 @@ uchar GL_hist [2*LIMIT_HEIGHT];			/* array for histogramm	*/
 
 center_interval GL_cent [LIMIT_HEIGHT];		/* center of intervals	*/
 
-center_interval GL_center [LIMIT_CENTER];	// center of c_comp-intervals
+static center_interval GL_center [LIMIT_CENTER];	// center of c_comp-intervals
 
 	uchar GL_left1 [LIMIT_HEIGHT],	/* auxiliary left and		*/
 	     GL_right1[LIMIT_HEIGHT];	/*    right abris-arrays	*/
@@ -215,7 +215,7 @@ center_interval GL_center [LIMIT_CENTER];	// center of c_comp-intervals
 static int16_t  GL_hooks[4];		/* array of "hooks"		*/
 static int16_t  GL_hist_int[LIMIT_HEIGHT];	/* number of intervals in any row */
 
-	uchar GL_left0 [LIMIT_HEIGHT],	/* left and right abris-arrays	*/
+	static uchar GL_left0 [LIMIT_HEIGHT],	/* left and right abris-arrays	*/
 	     GL_right0[LIMIT_HEIGHT];	// NO STATIC from 19.01.1993
 
 static int16_t GL_tab_angle [LIMIT_HEIGHT];		/* optimal center inc line */

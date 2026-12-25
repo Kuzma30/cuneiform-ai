@@ -81,7 +81,7 @@ extern std::vector<RECT>   *pInputArray;
 #endif
 
 static int32_t	PageIncline2048 = 2048;
-uint32_t  CountPict=0,CountTable=0;
+static uint32_t CountTable=0; uint32_t CountPict=0;
 void    SetReturnCode_rfrmt(uint16_t rc);
 POINT   TemplateOffset;
 

@@ -69,7 +69,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif
 
 extern int16_t line_number;
-extern char  local_grey_ctb[];
 extern char  local_ctb_name[];
 static CTB_handle   this_ctb={0};
 static int  datalen = 38;

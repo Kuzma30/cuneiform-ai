@@ -93,15 +93,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //uint16_t GetReturnCode_rstuff();
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 
-uchar* Buffer=NULL;
-uchar* WorkMem=NULL;
-int BufferSize=0;
-int WorkMemSize=0;
+static uchar* Buffer=NULL;
+static uchar* WorkMem=NULL;
+static int BufferSize=0;
+static int WorkMemSize=0;
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 //
 #define RSTUFF
-char cCommentBuffer[CFIO_MAX_COMMENT];
+static char cCommentBuffer[CFIO_MAX_COMMENT];
 
 
 

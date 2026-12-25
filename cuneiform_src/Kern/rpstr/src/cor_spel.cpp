@@ -91,7 +91,7 @@ static  uchar   ed_left_limit_word[] =" -()[{.,:!\'\"\xbb\xab?\x84</—\x99\xa9\xa
 static  uchar   ed_right_limit_word[]=" -()]}.,:;!\'\"\xbb\xab?/>\x84—\x99\xa9\xae";
 static  uchar   ed_half_spaces[3]="\x1e\x1f";
 static  uchar   multy_language;
-extern  Bool32  skip_line, snap_enable ;
+extern  Bool32  skip_line;
 extern  Handle  hSnapSpell,hSnapMatch,hSnapEndWord,hSnapStartWord;
 extern  char*   sp_err;
 
@@ -1373,7 +1373,7 @@ multy_language=(lattr.language==7);
 *addend=(CSTR_rast)0;
 *linefrag=-1;
 first=TRUE;
-snap = ( FALSE && TRUE && snap_enable );
+snap = FALSE;
 senge = enge = CSTR_GetFirstRaster(ln);
 while(1)
     {

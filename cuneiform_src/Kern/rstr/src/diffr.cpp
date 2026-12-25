@@ -70,7 +70,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 
 uchar broken_flag=0;
-uchar font_type=0,omni=1;
+static uchar font_type=0,omni=1;
 static int16_t AngleBottomLeft(uchar *raster,int16_t D_X,int16_t hei);
 static int16_t AngleTopLeft(uchar *raster,int16_t D_X,int16_t hei);
 static int16_t AngleBottomRight(uchar *raster,int16_t D_X,int16_t hei);
@@ -178,13 +178,13 @@ static int16_t diskr_g,diskr_sh,diskr_b,diskr_k,diskr_ju,diskr_f2,diskr_tsh,
     diskr_m,mii,diskr_tsche,diskr_l,
     diskr_EZ,diskr_B,diskr_E,diskr_y,
     diskr_9,diskr_6,diskr_5,diskr_2,diskr_8;
-int16_t left_dist[4], right_dist[4], num_foot, c_or_e,d_c,d_e,
+static int16_t left_dist[4], right_dist[4], num_foot, c_or_e,d_c,d_e,
     right_max,left_max,left_line,right_line,
     left_dist_big[4], right_dist_big[4],lower_long_line;
-int16_t av_tl, av_bl,av_br, rotate;
+static int16_t av_tl, av_bl,av_br, rotate;
 /* g-Ü, sh-ò, b-B, k-K, ju-û, f2-àçè, tsh-ô, ii-õ, o-O, c-C, e-E,
    h-ï, ja-ü, z-á, ee-ù, d-Ñ, ce-ñ  */
-int16_t fill_center,up_down_serif,up_down_serif_B,IN_horiz_dis,broken_M_pen;
+static int16_t fill_center,up_down_serif,up_down_serif_B,IN_horiz_dis,broken_M_pen;
 
 /*  clear diskrimination flags */
 void init_diskrim(puchar raster,int16_t height ,int16_t width)

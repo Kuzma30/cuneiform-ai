@@ -67,8 +67,8 @@ static  int32_t       num_containers = 0;
 static  int32_t       user_number    = 0xFFFF+1;
 static  Bool32      ccom_init=FALSE;
 static  Bool32      ccom_show_kill_mode=FALSE;
-uint16_t              wHeightRC      = 0;
-uint16_t              wLowRC         = CCOM_ERR_NO;
+static uint16_t              wHeightRC      = 0;
+static uint16_t              wLowRC         = CCOM_ERR_NO;
 #define     CCOM_DAT    "ccom.dat"
 
 // memory funct

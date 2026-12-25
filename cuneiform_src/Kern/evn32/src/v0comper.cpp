@@ -81,7 +81,7 @@ extern uchar* events_tree_rt;
 extern uchar evline[], evline1[];
 extern VAR evvars[64], * evendvar;
 /* defined uint16_t in v0compev.cpp (was declared uchar here) */
-extern uint16_t evrow_b1, evrow_b2, evrow_b3, evrow_b4;
+extern uint16_t evrow_b1, evrow_b2;
 extern uint16_t evcol_b1, evcol_b2, evcol_b3, evcol_b4, evcol_b5;
 extern uchar* seek_responce;
 extern MN *main_number_ptr;

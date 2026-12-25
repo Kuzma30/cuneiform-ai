@@ -67,7 +67,7 @@ Bool32 CorrectKegl(int32_t version);
 
 static uint16_t gwHeightRC = 0;
 static uint16_t gwLowRC = 0;
-Bool32 snap_enable = TRUE;
+static Bool32 snap_enable = TRUE;
 Bool32 gbFax100 = FALSE;
 uchar language = 3;
 

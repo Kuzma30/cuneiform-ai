@@ -1,4 +1,3 @@
-#include "linestate.h"
 /*
  Copyright (c) 1993-2008, Cognitive Technologies
  All rights reserved.
@@ -60,6 +59,7 @@
 #include "context.h"
 #include "tuner.h"
 #include "status.h"
+#include "linestate.h"
 
 static void contextNumberTable(void);
 /****************/

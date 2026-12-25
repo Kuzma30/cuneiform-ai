@@ -1,4 +1,3 @@
-#include "linestate.h"
 /*
 Copyright (c) 1993-2008, Cognitive Technologies
 All rights reserved.
@@ -77,6 +76,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "linutil.h"	// 31.05.2002 E.P.
 
 #include"compat_defs.h"
+#include "linestate.h"
 
 extern uchar fax1x2;
 extern int16_t pitchsize;

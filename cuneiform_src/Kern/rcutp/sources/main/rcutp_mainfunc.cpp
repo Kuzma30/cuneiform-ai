@@ -90,7 +90,7 @@ static inline pchar align_i16(pchar p)
 {
 	return (pchar)(((uintptr_t)p + alignof(int16_t) - 1) & ~(uintptr_t)(alignof(int16_t) - 1));
 }
-uchar ForRaster3[R_S];
+static uchar ForRaster3[R_S];
 void snap_clear_screen(void);
 
 

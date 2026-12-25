@@ -70,9 +70,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define  MAX_KEG    40
 #define  KEG_RANGE  34
-uint16_t              wHeightRC      = 0;
-uint16_t              wLowRC         = RPSTR_ERR_NO;
-Bool32      snap_enable = TRUE;
+static uint16_t              wHeightRC      = 0;
+static uint16_t              wLowRC         = RPSTR_ERR_NO;
+static Bool32      snap_enable = TRUE;
 Bool32      gbFax100 = FALSE;
 const char *       sp_err="no spell errors";
 // from COR_SPEL.C

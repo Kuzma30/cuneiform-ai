@@ -125,7 +125,6 @@ extern  char   lpMyNameMono[MAX_PATH];
 extern	 char   WriteRtfImageName[MAX_PATH];
 extern	 char   RtfFileName[MAX_PATH];
 extern  uint32_t CountPict;
-extern  uint32_t CountTable;
 extern  uint32_t RtfWriteMode;
 extern  POINT  TemplateOffset;
 

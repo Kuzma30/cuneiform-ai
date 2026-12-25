@@ -70,8 +70,10 @@ def rename(t, mp, obj):
 def add_include(t, hdr):
     if ('"%s"' % hdr) in t:
         return t
-    b = blank(t); depth = 0; last = None; off = 0
-    for line in b.split('\n'):
+    # blank() wipes preprocessor lines, so scan the raw text; a directive
+    # inside a comment is not expected at the top of these files
+    depth = 0; last = None; off = 0
+    for line in t.split('\n'):
         s = line.strip()
         if re.match(r'#\s*if', s): depth += 1
         elif re.match(r'#\s*endif', s): depth -= 1

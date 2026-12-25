@@ -52,6 +52,24 @@ def at_file_scope(b, pos):
 
 
 stats = collections.Counter()
+
+
+def split_statement(real, parts, decl, names):
+    """'T a, b, c' with b listed -> 'static T b; T a, c' (no ';' at the
+    end: the caller keeps the original one).  None when the statement has
+    comments inside or a declarator the parser does not understand."""
+    if None in decl or '//' in real or '/*' in real:
+        return None
+    m = re.search(r'[\s*&]*\b%s\b' % re.escape(decl[0]), parts[0][0])
+    if m is None:
+        return None
+    typ = real[:m.start()].strip()
+    ends = [off - 1 for _, off in parts[1:]] + [len(real)]
+    pieces = [real[m.start():ends[0]]] + [real[off:end] for (_, off), end in zip(parts[1:], ends[1:])]
+    pieces = [' '.join(x.split()) for x in pieces]
+    st = [x for x, d in zip(pieces, decl) if d in names]
+    rest = [x for x, d in zip(pieces, decl) if d not in names]
+    return 'static %s %s; %s %s' % (typ, ', '.join(st), typ, ', '.join(rest))
 done = set()
 for src, names in sorted(todo.items()):
     p = os.path.join(repo, src)
@@ -82,15 +100,22 @@ for src, names in sorted(todo.items()):
                 stats['const'] += 1
             continue
         if len(hit) != len(decl):
-            print('skip (shares a statement with %s)' % ','.join(n for n in decl if n not in names and n), src, ','.join(hit))
-            stats['mixed'] += len(hit)
+            new = split_statement(t[s:e - 1], parts, decl, names)
+            if new is None:
+                print('skip (shares a statement with %s)' % ','.join(n for n in decl if n not in names and n), src, ','.join(hit))
+                stats['mixed'] += len(hit)
+                continue
+            edits.append((s, e - 1, new))
+            for n in hit:
+                done.add(n)
+                stats['split'] += 1
             continue
-        edits.append(s)
+        edits.append((s, s, 'static '))
         for n in hit:
             done.add(n)
             stats['static'] += 1
-    for s in sorted(edits, reverse=True):
-        t = t[:s] + 'static ' + t[s:]
+    for s, e, new in sorted(edits, reverse=True):
+        t = t[:s] + new + t[e:]
     if edits:
         wr(p, t)
     for n in sorted(names):

@@ -63,7 +63,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "dif.h"
 #include "minmax.h"
 extern  uchar broken_flag;
-  uchar font_type=0,omni=1;
+  static uchar font_type=0,omni=1;
 int16_t  NumVertInterval(uchar *RASTER,int16_t D_X, int16_t dy, int16_t i);
 int16_t  VertSum(uchar *rastr,int16_t D_X, int16_t dy, int16_t i);
 int16_t  SumBits(uchar *rastr,int16_t D_X);
@@ -118,13 +118,13 @@ static int16_t diskr_f2,
     IN_I_Bonus,IN_IN_Monus,IN_dis,diskr_i,diskr_n,IN_N,IN_I,IN_M,IN_pics,
     mii;
 
- int16_t left_dist[4], right_dist[4], num_foot, c_or_e,d_c,d_e,
+ static int16_t left_dist[4], right_dist[4], num_foot, c_or_e,d_c,d_e,
     right_max,left_max,left_line,right_line,
     left_dist_big[4], right_dist_big[4],lower_long_line;
-int16_t av_tl, av_bl,av_br, rotate;
+static int16_t av_tl, av_bl,av_br, rotate;
 /* g-Ü, sh-ò, b-B, k-K, ju-û, f2-àçè, tsh-ô, ii-õ, o-O, c-C, e-E,
    h-ï, ja-ü, z-á, ee-ù, d-Ñ, ce-ñ  */
-int16_t fill_center,up_down_serif,up_down_serif_B,IN_horiz_dis,broken_M_pen;
+static int16_t fill_center,up_down_serif,up_down_serif_B,IN_horiz_dis,broken_M_pen;
 
 static int16_t DiskrSymSh( uchar *RASTER, int16_t Wx, uchar NWIDTH, uchar NLENGTH);
 static int16_t DiskrSh(uchar *RASTR,int16_t D_X,int16_t dx,int16_t Ly);
