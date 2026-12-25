@@ -700,7 +700,7 @@ static void GetRstrGlobals(BAL_RSTR_GLOBALS *rstrGlob) {
 	snap_monitor_rbal = (Bool (*)())(rstrGlob->snap_monitor);
 	snap_activity_rbal = (Bool (*)(uchar))(rstrGlob->snap_activity);
 	snap_show_text_rbal= (Bool (*)(uchar*))(rstrGlob->snap_show_text);
-	snap_monitor_ori_rbal= (Bool (*)(void**, int32_t))(rstrGlob->snap_monitor_ori);//IGOR
+	snap_monitor_ori_rbal= (Bool (*)(CSTR_line*, int32_t))(rstrGlob->snap_monitor_ori);//IGOR
 	snap_is_marked_rbal= (Bool (*)(CSTR_line))(rstrGlob->snap_is_marked); //IGOR
 	snap_baselines_rbal= (Bool (*)(uchar))(rstrGlob->snap_baselines); //IGOR
 	snap_draw_line_rbal= (void (*)(Handle, Point16*, Point16*, int32_t, uint32_t, int16_t, uint32_t))(rstrGlob->snap_draw_line); //IGOR

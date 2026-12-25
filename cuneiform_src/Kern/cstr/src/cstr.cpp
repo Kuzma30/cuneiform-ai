@@ -54,6 +54,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
+#include <vector>
 #include<stdlib.h>
 #include<stdio.h>
 #include<string.h>
@@ -68,8 +69,9 @@ static  int32_t     num_lines      = 0,num_fragments0=0,num_fragments1 = 0;
 static  int32_t     user_number = 0xFFFFFF+1;
 uint16_t           wHeightRC      = 0;
 uint16_t           wLowRC         = CSTR_ERR_NO;
-static  CSTR_line *FragmFirst0=NULL, *FragmLast0=NULL;
-static  CSTR_line *FragmFirst1=NULL, *FragmLast1=NULL;
+// First/last line of each fragment, per version (0/1); built by
+// CSTR_SortFragm, sized to the largest fragment number seen.
+static  std::vector<CSTR_line> FragmFirst[2], FragmLast[2];
 static  int32_t FragmMin[2], FragmMax[2];
 //int     mem=0;
 // memory funct
@@ -102,30 +104,8 @@ tail.Properties = CSTR_LN_FICT;
 head.next       = &tail;
 tail.prev       = &head;
 user_number = 0xFFFFFF+1;
-FragmFirst0=(void**)(my_alloc(8000*sizeof(CSTR_line)));
-if( !FragmFirst0 )
-    {
-    wLowRC=CSTR_ERR_NOMEMORY;
-    return FALSE;
-    }
-FragmLast0 =(void**)(my_alloc(8000*sizeof(CSTR_line)));
-if( !FragmLast0 )
-    {
-    wLowRC=CSTR_ERR_NOMEMORY;
-    return FALSE;
-    }
-FragmFirst1=(void**)(my_alloc(8000*sizeof(CSTR_line)));
-if( !FragmFirst1 )
-    {
-    wLowRC=CSTR_ERR_NOMEMORY;
-    return FALSE;
-    }
-FragmLast1 =(void**)(my_alloc(8000*sizeof(CSTR_line)));
-if( !FragmLast1 )
-    {
-    wLowRC=CSTR_ERR_NOMEMORY;
-    return FALSE;
-    }
+for(int v=0;v<2;v++)
+    { FragmFirst[v].clear(); FragmLast[v].clear(); }
 FragmMin[0]=FragmMin[1]=16000;
 FragmMax[0]=FragmMax[1]=-1;
 return TRUE;
@@ -139,7 +119,7 @@ CSTR_head       *line=head.next, *nline;
 for( ;line && line!=&tail;  )
     {
     nline   =   line->next;
-    CSTR_DeleteLine ((CSTR_line)line);
+    CSTR_DeleteLine (line);
     line    =   nline;
     }
 
@@ -147,10 +127,8 @@ wLowRC = CSTR_ERR_NO;
 wHeightRC=0;
 num_lines = 0;
 user_number = 0xFFFFFF+1;
-my_free(FragmFirst0,0);
-my_free(FragmLast0,0);
-my_free(FragmFirst1,0);
-my_free(FragmLast1,0);
+for(int v=0;v<2;v++)
+    { std::vector<CSTR_line>().swap(FragmFirst[v]); std::vector<CSTR_line>().swap(FragmLast[v]); }
 FragmMin[0]=FragmMin[1]=16000;
 FragmMax[0]=FragmMax[1]=-1;
 return;
@@ -223,8 +201,8 @@ prev->next = line;
 line->prev = prev;
 line->next = next;
 
-line->first.line_no = (CSTR_line)line ;
-line->last .line_no = (CSTR_line)line ;
+line->first.line_no = line ;
+line->last .line_no = line ;
 line->first.attr.flg= CSTR_f_fict;
 line->first.attr.col=-16000;
 line->last .attr.flg= CSTR_f_fict;
@@ -246,23 +224,23 @@ else
 
 if( lineno>num_lines && lineno<10000 )
     num_lines = lineno;
-return (CSTR_line)line;
+return line;
 }
 
 
 
 CSTR_FUNC(CSTR_line)    CSTR_NextLine(CSTR_line start, int32_t version)
 {
-CSTR_head       *line=(CSTR_head        *)start;
+CSTR_head       *line=start;
 
 for(line=line->next; line!=&tail && line->version!=version; line=line->next);
 
-return line!=&tail?(CSTR_line)line:0;
+return line!=&tail?line:0;
 }
 
 CSTR_FUNC(CSTR_line)    CSTR_FirstLine( int32_t version)
 {
-return CSTR_NextLine((CSTR_line)&head, version);
+return CSTR_NextLine(&head, version);
 }
 
 Bool32 cstr_copy_branch(CSTR_rast sta,CSTR_rast sto, CSTR_rast be, CSTR_rast en)
@@ -414,7 +392,7 @@ CSTR_FUNC(Bool32)                   CSTR_DeleteLine (CSTR_line  lin)
 {
 CSTR_rast start = CSTR_GetFirstRaster (lin),stop = CSTR_GetLastRaster (lin), c;
 CSTR_cell   *cc;
-CSTR_head *line = (CSTR_head *)lin, *prev, *next;
+CSTR_head *line = lin, *prev, *next;
 
 if( !start || !stop )
     {
@@ -444,7 +422,7 @@ return FALSE;
 
 CSTR_FUNC(Bool32)                   CSTR_GetLineAttr (CSTR_line  linel,CSTR_attr * attr)
 {
-CSTR_head *line = (CSTR_head *)linel;
+CSTR_head *line = linel;
 if( !attr || !line)
     {
     wLowRC=CSTR_ERR_NULL       ;
@@ -463,7 +441,7 @@ return TRUE;
 
 CSTR_FUNC(Bool32)               CSTR_SetLineAttr (CSTR_line      linel,CSTR_attr * attr)
 {
-CSTR_head *line = (CSTR_head *)linel;
+CSTR_head *line = linel;
 if( !attr )
     {
     wLowRC=CSTR_ERR_NULL       ;
@@ -519,7 +497,7 @@ for(; line!=&tail; line=line->next)
     {
     if( line->number==line_no &&
         line->version==version)
-        return (CSTR_line)line;
+        return line;
      }
 
 return (CSTR_line)0;
@@ -533,7 +511,7 @@ for(line = head.next; line!=&tail; line=line->next)
     {
     if( line->attr.fragment==fragment_no &&
         line->version==version)
-        return (CSTR_line)line;
+        return line;
      }
 
 return (CSTR_line)0;
@@ -548,12 +526,12 @@ if( lin==(CSTR_line)0)
     wLowRC=CSTR_ERR_NULL       ;
     return (CSTR_line)0;
     }
-line = (CSTR_head *)lin;
+line = lin;
 for(line=line->next; line!=&tail; line=line->next)
     {
     if( line->attr.fragment==fragment_no &&
         line->version==version)
-        return (CSTR_line)line;
+        return line;
      }
 
 return (CSTR_line)0;
@@ -568,7 +546,7 @@ return num_lines;
 /////////////////////////////////
 CSTR_FUNC(CSTR_rast)    CSTR_GetFirstRaster (CSTR_line  linel)
 {
-CSTR_head *line = (CSTR_head *)linel;
+CSTR_head *line = linel;
 if( line==(CSTR_head *)0 )
     {
     wLowRC=CSTR_ERR_NONEXIST ;
@@ -580,7 +558,7 @@ return (CSTR_rast)(&line->first);
 
 CSTR_FUNC(CSTR_rast)    CSTR_GetLastRaster (CSTR_line   linel)
 {
-CSTR_head *line = (CSTR_head *)linel;
+CSTR_head *line = linel;
 if( line==(CSTR_head *)0 )
     {
     wLowRC=CSTR_ERR_NONEXIST ;
@@ -623,7 +601,7 @@ return ( cell->attr.flg&type_raster ) ?
 CSTR_FUNC(CSTR_rast)    CSTR_NewRaster (CSTR_line linel, int32_t col, int32_t row, int32_t w)
 {
 CSTR_cell *cell, *start, *stop;
-CSTR_head *line = (CSTR_head *)linel;
+CSTR_head *line = linel;
 if( line==(CSTR_head *)0 )
     {
     wLowRC=CSTR_ERR_NONEXIST;
@@ -765,7 +743,7 @@ if( cell->vers )
 if( cell->recRaster )
     my_free(cell->recRaster,0);
 if( env )
-    CCOM_Delete( ((CSTR_head *)cell->line_no)->container, env);
+    CCOM_Delete( (cell->line_no)->container, env);
 my_free(cell,0);
 
 return (CSTR_rast) next;
@@ -1008,7 +986,7 @@ if( curr_raster==(CSTR_rast)0 || recr==NULL )
     }
 
 RecRaster2rst(recr,cell);
-line = (CSTR_head*)(cell->line_no);
+line = (cell->line_no);
 if( !(cell->env=CCOM_New(line->container, cell->attr.row, cell->attr.col, cell->attr.w, cell->attr.h)) )
     {
     wLowRC=CSTR_ERR_INTERNAL;
@@ -1039,7 +1017,7 @@ if( curr_raster==(CSTR_rast)0 )
     wLowRC=CSTR_ERR_NULL       ;
     return FALSE;
     }
-line = (CSTR_head*)(cell->line_no);
+line = (cell->line_no);
 if( !(comp=CCOM_New(line->container, cell->attr.row, cell->attr.col, cell->attr.w, cell->attr.h)) )
     {
     wLowRC=CSTR_ERR_INTERNAL;
@@ -1653,15 +1631,15 @@ CSTR_head       *line=head.next, *nline;
 for( ;line && line!=&tail;  )
     {
     nline   =   line->next;
-    CSTR_DeleteLine ((CSTR_line)line);
+    CSTR_DeleteLine (line);
     line    =   nline;
     }
 
 wLowRC = CSTR_ERR_NO;
 num_lines = 0;
 user_number = 0xFFFFFF+1;
-memset(FragmFirst0,0,8000*sizeof(CSTR_line));
-memset(FragmFirst1,0,8000*sizeof(CSTR_line));
+for(int v=0;v<2;v++)
+    { FragmFirst[v].clear(); FragmLast[v].clear(); }
 FragmMin[0]=FragmMin[1]=16000;
 FragmMax[0]=FragmMax[1]=-1;
 return;
@@ -1866,7 +1844,7 @@ return c;
 CSTR_FUNC(Bool32) CSTR_KillImage(CSTR_rast rst)
 {
 CSTR_cell *c=(CSTR_cell*)rst;
-CCOM_Delete(((CSTR_head*)(c->line_no))->container,c->env);
+CCOM_Delete(((c->line_no))->container,c->env);
 c->lnPixHeight = c->lnPixWidth = 0;
 my_free(c->recRaster,0);
 c->recRaster=0;
@@ -1875,7 +1853,7 @@ return 0;
 
 CSTR_FUNC(CCOM_handle) CSTR_GetContainer(CSTR_line ln)
 {
-CSTR_head       *line=(CSTR_head        *)ln;
+CSTR_head       *line=ln;
 return line->container;
 }
 
@@ -2064,59 +2042,37 @@ if( version!=1 && version!=0 )
     wLowRC = CSTR_ERR_VALUE;
     return FALSE;
     }
-memset(FragmFirst1,0,8000*sizeof(CSTR_line));
-memset(FragmFirst0,0,8000*sizeof(CSTR_line));
+FragmFirst[version].clear();
+FragmLast[version].clear();
 FragmMin[0]=FragmMin[1]=16000;
 FragmMax[0]=FragmMax[1]=-1;
 num_fragments1=num_fragments0=0;
-if( version )
+int32_t &num_fragments = version ? num_fragments1 : num_fragments0;
+std::vector<CSTR_line> &first = FragmFirst[version], &last = FragmLast[version];
+for(line=head.next; line!=&tail ; line=line->next)
     {
-
-    for(line=head.next; line!=&tail ; line=line->next)
+    if( line->version!=version )
+        continue;
+    int32_t f = line->attr.fragment;
+    if( f<0 )
+        continue;	// (was used as an index unchecked, like f>=8000)
+    if( FragmMin[version]>f )
+        FragmMin[version]=f;
+    if( FragmMax[version]<f )
+        FragmMax[version]=f;
+    if( num_fragments<f )
+        num_fragments=f;
+    if( (size_t)f>=first.size() )
         {
-        if( line->version==version )
-            {
-            if( FragmMin[version]>line->attr.fragment )
-                FragmMin[version]=line->attr.fragment ;
-            if( FragmMax[version]<line->attr.fragment )
-                FragmMax[version]=line->attr.fragment ;
-            if( num_fragments1<line->attr.fragment )
-                num_fragments1      = line->attr.fragment;
-            if( !FragmFirst1[line->attr.fragment] )
-                {
-                FragmFirst1[line->attr.fragment]=(CSTR_line)line;
-                }
-            else
-                {
-                ((CSTR_head*)FragmLast1 [line->attr.fragment])->next_fragm_line = line;
-                }
-            FragmLast1 [line->attr.fragment]=(CSTR_line)line;
-            }
+        first.resize(f+1, NULL);
+        last.resize(f+1, NULL);
         }
-    }
-else
-    {
-    for(line=head.next; line!=&tail ; line=line->next)
-        {
-        if( line->version==version )
-            {
-            if( FragmMin[version]>line->attr.fragment )
-                FragmMin[version]=line->attr.fragment ;
-            if( FragmMax[version]<line->attr.fragment )
-                FragmMax[version]=line->attr.fragment ;
-            if( num_fragments0<line->attr.fragment )
-                num_fragments0      = line->attr.fragment;
-            if( !FragmFirst0[line->attr.fragment] )
-                {
-                FragmFirst0[line->attr.fragment]=(CSTR_line)line;
-                }
-            else
-                {
-                ((CSTR_head*)FragmLast0 [line->attr.fragment])->next_fragm_line = line;
-                }
-            FragmLast0 [line->attr.fragment]=(CSTR_line)line;
-            }
-        }
+    line->next_fragm_line = NULL;	// (a stale link survived re-sorting)
+    if( !first[f] )
+        first[f]=line;
+    else
+        last[f]->next_fragm_line = line;
+    last[f]=line;
     }
 return TRUE;
 }
@@ -2133,20 +2089,20 @@ if( version!=1 && version!=0 )
     wLowRC = CSTR_ERR_VALUE;
     return 0;
     }
-if( version )
-    return FragmFirst1[fragm];
-return FragmFirst0[fragm];
+if( fragm<0 || (size_t)fragm>=FragmFirst[version].size() )
+    return 0;
+return FragmFirst[version][fragm];
 }
 
 CSTR_FUNC(CSTR_line)    CSTR_NextLineFragm( CSTR_line start)
 {
-CSTR_head       *line=(CSTR_head        *)start;
+CSTR_head       *line=start;
 if( !start )
     {
     wLowRC = CSTR_ERR_NULL;
     return 0;
     }
-return (CSTR_line)line->next_fragm_line;
+return line->next_fragm_line;
 }
 
 CSTR_FUNC(Bool32)       CSTR_CopyRaster(CSTR_rast       trg,CSTR_rast   src)

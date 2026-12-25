@@ -999,9 +999,9 @@ P2_FUNC(int32_t) p2_proc(CSTR_line lineRaw,CSTR_line lineOne,P2GLOBALS *p2glob)
 	if(lineSnap)
 	CSTR_SetLineAttr ( lineSnap, &lineAttr);
 
-	llRaw=(CSTR_head *)lineRaw;
-	ll1 =(CSTR_head *)lineOne;
-	ll2 =(CSTR_head *)lineFon;
+	llRaw=lineRaw;
+	ll1 =lineOne;
+	ll2 =lineFon;
 
 	if( RSTR_p2_snap_activity('m') )
 	RSTR_p2_snap_monitor_ori(&lineOne,1);

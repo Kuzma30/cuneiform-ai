@@ -135,7 +135,7 @@ P2_FUNC(void) P2_SetRSTR( Handle RecogCutGlu,
  RSTR_p2_DecodeCode  = (void (*)(char*, int))(Decode);
 
  RSTR_p2_NoStopSnapLEO   = (Bool (*)())(NoStopSnapLEO);
- RSTR_p2_snap_monitor_ori= (Bool16 (*)(void**, int32_t))(monitor_ori);
+ RSTR_p2_snap_monitor_ori= (Bool16 (*)(CSTR_line*, int32_t))(monitor_ori);
  RSTR_p2_snap_activity   = (Bool16 (*)(uchar))(activity);
  RSTR_p2_snap_show_text  = (Bool16 (*)(uchar*))(show_text);
 

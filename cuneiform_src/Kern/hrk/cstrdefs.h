@@ -64,7 +64,7 @@
 
 #define     CSTR_VERSION_CODE  2
 
-typedef Handle CSTR_line;
+typedef struct _strucCSTR_head * CSTR_line;	// a CSTR text line
 
 typedef struct tagCSTR_stick {
 	char x, y, l, w, top, bot;

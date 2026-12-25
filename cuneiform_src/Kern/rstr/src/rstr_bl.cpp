@@ -883,7 +883,7 @@ static uint16_t SetNoScaleLine(CSTR_line ln )
 	CCOM_comp *cmp;
 	uint16_t scale;
 
-    llRaw = (CSTR_head *)ln;
+    llRaw = ln;
 
 	CSTR_GetLineAttr(ln,&lattr);
 	if( !(lattr.Flags & CSTR_STR_SCALED) ||

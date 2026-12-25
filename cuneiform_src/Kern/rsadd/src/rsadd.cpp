@@ -135,7 +135,7 @@ RSADD_FUNC(void) RSADD_SetRSTR( uchar status,uchar camera,
 {
 db_status       = status;
 spec_camera     = camera;
-snap_monitor_ori= (Bool16 (*)(void**, int32_t))(monitor_ori);
+snap_monitor_ori= (Bool16 (*)(CSTR_line*, int32_t))(monitor_ori);
 snap_activity   = (Bool16 (*)(uchar))(activity);
 snap_show_text  = (Bool16 (*)(uchar*))(show_text);
 return;
