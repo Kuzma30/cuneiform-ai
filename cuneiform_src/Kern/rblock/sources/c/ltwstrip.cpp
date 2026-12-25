@@ -78,6 +78,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "minmax.h"
 
 #include <vector>
+#include "lt_shared.h"
 
 // Resize an owning vector and return its data, like realloc.
 template <class T> static inline T *vb_resize (std::vector<T> &v, size_t n)
@@ -88,16 +89,16 @@ template <class T> static inline T *vb_resize (std::vector<T> &v, size_t n)
 
 
 
-int  * pWSB_Hyst1       = NULL;
+static int  * pWSB_Hyst1       = NULL;
 static std::vector<int> pWSB_Hyst1_storage;
-int  * pWSB_Hyst2       = NULL;
+static int  * pWSB_Hyst2       = NULL;
 static std::vector<int> pWSB_Hyst2_storage;
-int    nWSB_HystColumns = 0;
-int    xWSB_HystOffset  = 0;
+static int    nWSB_HystColumns = 0;
+static int    xWSB_HystOffset  = 0;
 
-WSB_POINT * pWSB_Points = NULL;
+static WSB_POINT * pWSB_Points = NULL;
 static std::vector<WSB_POINT> pWSB_Points_storage;
-int         nWSB_Points = 0;
+static int         nWSB_Points = 0;
 
 void WSB_BuildHystograms (void)
 {

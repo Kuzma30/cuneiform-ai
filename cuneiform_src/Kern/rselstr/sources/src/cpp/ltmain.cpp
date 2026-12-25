@@ -83,9 +83,9 @@ extern uint16_t run_options;
 static Bool bOptionForceOneColumn      = FALSE;
 Bool bOptionBusinessCardsLayout = FALSE;
 
-Bool bOptionBlocksRemovingByPageMatrix       = TRUE;
-Bool bOptionBlocksRemovingByDustDistribution = TRUE;
-Bool bOptionSpecialHorizontalCutting         = TRUE;
+static Bool bOptionBlocksRemovingByPageMatrix       = TRUE;
+static Bool bOptionBlocksRemovingByDustDistribution = TRUE;
+static Bool bOptionSpecialHorizontalCutting         = TRUE;
 
 
 # ifdef LT_STAND_ALONE

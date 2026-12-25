@@ -139,12 +139,10 @@ extern ROOT *pRoots;
 extern int16_t nRoots;
 extern int16_t nOriginalRoots;
 extern ROOT *pAfterRoots;
-extern ROOT *pAfterOriginalRoots;
 
 extern ROOT_EXT *pRootExts;
 extern ROOT_EXT *pAfterRootExts;
 
-extern int nPageHeight;
 extern int nSuitablePageHeight;
 extern int nPageOffset;
 

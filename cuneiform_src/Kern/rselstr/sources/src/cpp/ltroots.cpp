@@ -78,6 +78,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 
 #include <vector>
+#include "se_shared.h"
 
 // The roots: RootsStorage owns them, pRoots/nRoots is the view the
 // layout code works with.
@@ -100,11 +101,11 @@ ROOT *pAfterOriginalRoots;
 static std::vector<ROOT_EXT> RootExts;
 static bool bRootExtsSaved = false;
 
-int nRootSpaceWidth;
-int nRootSpaceHeight;
-RECTANGLE rRootSpace;
+static int nRootSpaceWidth;
+static int nRootSpaceHeight;
+static RECTANGLE rRootSpace;
 
-int   nPageHeight;
+static int   nPageHeight;
 static int   nSuitablePageHeight;
 static int   nPageOffset;
 

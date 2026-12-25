@@ -76,6 +76,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "my_mem.h"
 
 #include "minmax.h"
+#include "lt_shared.h"
 /* Defined with initializer in new_c/_debug.c.
  * Tentative definition here causes 'multiple definition' with modern linkers. */
  /* George, 12.11.01 */

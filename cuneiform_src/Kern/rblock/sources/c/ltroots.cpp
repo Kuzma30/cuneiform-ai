@@ -79,6 +79,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 
 #include <vector>
+#include "lt_shared.h"
 
 // The roots: RootsStorage owns them, pRoots/nRoots is the view the
 // layout code works with.
@@ -95,7 +96,7 @@ void RootsResize (size_t n)
 ROOT  *pAfterRoots;
 
 static int16_t  nOriginalRoots;
-ROOT *pAfterOriginalRoots;
+static ROOT *pAfterOriginalRoots;
 
 int nRootSpaceWidth;
 int nRootSpaceHeight;

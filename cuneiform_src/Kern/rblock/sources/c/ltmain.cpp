@@ -75,6 +75,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "extract.h"
 # include "kernel.h"
 # include "status.h"
+#include "lt_shared.h"
 
 
 

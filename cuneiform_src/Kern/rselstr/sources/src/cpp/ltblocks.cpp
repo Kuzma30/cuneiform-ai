@@ -81,7 +81,7 @@ static BLOCK *pHighEmbeddingBlocksList = NULL;
 static BLOCK *pLowEmbeddingBlocksList  = NULL;
 static BLOCK *pLeftBlocksList          = NULL;
 static BLOCK *pRightBlocksList         = NULL;
-BLOCK *pTopBlocksList           = NULL;
+static BLOCK *pTopBlocksList           = NULL;
 static BLOCK *pBottomBlocksList        = NULL;
 int nNextBlockNumber;
 

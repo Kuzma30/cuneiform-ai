@@ -122,15 +122,7 @@ void BlocksHystogramsBuild(void);
 void BlockHystogramDiscountRoot(BLOCK *pBlock, ROOT *pRoot);
 void BlocksHystogramsFreeData(void);
 
-extern uchar *pRaster;
-extern int nRasterWidth;
-extern int nRasterHeight;
-extern int nRasterByteWidth;
 
-extern int aRasterHystogram[];
-extern int yRasterUpBreakLimit;
-extern int yRasterDownBreakLimit;
-extern int yRasterBreakLine;
 
 void StringCalculateParameters(STRING *pString);
 void StringsFill(void);

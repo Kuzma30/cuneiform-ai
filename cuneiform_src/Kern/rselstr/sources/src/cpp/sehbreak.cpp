@@ -80,15 +80,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /* FIXME: JussiP, I added this here to make it link. Don't know if it's correct. */
 #define c_locomp(a, b, c, d, e)        EVN_CLocomp((a), (b), (c), (d), (e))
 
-uchar *pRaster;
-int   nRasterWidth;
-int   nRasterHeight;
-int   nRasterByteWidth;
+static uchar *pRaster;
+static int   nRasterWidth;
+static int   nRasterHeight;
+static int   nRasterByteWidth;
 
-int   aRasterHystogram [EXTENDED_RASTER_MAX_HEIGHT];
-int   yRasterUpBreakLimit;
-int   yRasterDownBreakLimit;
-int   yRasterBreakLine;
+static int   aRasterHystogram [EXTENDED_RASTER_MAX_HEIGHT];
+static int   yRasterUpBreakLimit;
+static int   yRasterDownBreakLimit;
+static int   yRasterBreakLine;
 
 static int   nOldRoots;
 static ROOT  *pOldAfterRoots;

@@ -139,5 +139,4 @@ extern STRING String;
 extern STRING *pStringsList;
 extern STRING *pStringsListEnd;
 extern STRING *pStringsUpList;
-extern STRING *pStringsDownList;
 # endif

@@ -97,7 +97,7 @@ static StringNode *Node (STRING *p)
 STRING *pStringsList     = NULL;
 STRING *pStringsListEnd  = NULL;
 STRING *pStringsUpList   = NULL;
-STRING *pStringsDownList = NULL;
+static STRING *pStringsDownList = NULL;
 
 void StringPrepare (void)
 {

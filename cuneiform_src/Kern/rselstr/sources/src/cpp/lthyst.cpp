@@ -79,8 +79,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // view the layout code indexes (NULL while nothing is allocated).
 static std::vector<int> HystogramStorage;
 int  *pHystogram           = NULL;
-int  nHystColumns          = 0;
-int  nHystColumnWidth      = 0;
+static int  nHystColumns          = 0;
+static int  nHystColumnWidth      = 0;
 
 Bool HystogramAllocateBody (void)
 {

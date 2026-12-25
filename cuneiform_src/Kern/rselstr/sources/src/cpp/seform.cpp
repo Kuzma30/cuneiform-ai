@@ -86,6 +86,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "cstr.h"
 
 #include "minmax.h"
+#include "se_shared.h"
 
 int nCurrentFillingRoots;
 

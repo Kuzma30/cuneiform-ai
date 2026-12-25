@@ -163,9 +163,6 @@ void RootsRestoreNonLayoutData (void);
 
 void RootsFreeData (void);
 
-extern int nRootSpaceWidth;
-extern int nRootSpaceHeight;
-extern RECTANGLE rRootSpace;
 
 /****************************************************************************
  *   Inclines accounting                                                    *
@@ -484,7 +481,6 @@ extern BLOCK *pHighEmbeddingBlocksList;
 extern BLOCK *pLowEmbeddingBlocksList;
 extern BLOCK *pLeftBlocksList;
 extern BLOCK *pRightBlocksList;
-extern BLOCK *pTopBlocksList;
 extern BLOCK *pBottomBlocksList;
 extern int nNextBlockNumber;
 
@@ -519,8 +515,6 @@ extern int  *pHystInt1;
 extern int  *pHystInt2;
 extern int  *pHystTops;
 extern int  *pHystBottoms;
-extern int  nHystColumns;
-extern int  nHystColumnWidth;
 
 Bool HystogramAllocateBody (void);
 void HystogramMakeIntegral (int *pInt, int *p, int nWidth);
@@ -589,15 +583,9 @@ typedef struct _WSB_Point
     int yAverage;
 } WSB_POINT;
 
-extern int  * pWSB_Hyst1;
-extern int  * pWSB_Hyst2;
-extern int    nWSB_HystColumns;
-extern int    xWSB_HystOffset;
 
 # define WSB_POINTS_POOL_ALLOCATION_QUANTUM    32
 
-extern WSB_POINT * pWSB_Points;
-extern int         nWSB_Points;
 
 void WSB_BuildHystograms (void);
 void WSB_AddPoint (WSB_POINT Point);
@@ -662,8 +650,5 @@ void LayoutPart2 (void);
 extern Bool bOptionForceOneColumn;
 extern Bool bOptionBusinessCardsLayout;
 
-extern Bool bOptionBlocksRemovingByPageMatrix;
-extern Bool bOptionBlocksRemovingByDustDistribution;
-extern Bool bOptionSpecialHorizontalCutting;
 # endif
 

@@ -75,6 +75,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 # include <vector>
 # include "my_mem.h"
+#include "lt_shared.h"
 
 // The hystogram arrays: the storages own the memory, the pointers are
 // the views the layout code indexes (NULL while nothing is allocated).
