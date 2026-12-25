@@ -16,7 +16,8 @@ cases="images/test.bmp|rus|
 images/clip.bmp|eng|
 images/clipb.bmp|eng|
 tests/data/phototest.bmp|eng|--singlecolumn
-tests/data/book_1.bmp|rus|"
+tests/data/book_1.bmp|rus|
+tests/data/phototest_neg.bmp|eng|"
 while IFS='|' read img lang extra; do
   name=$(basename "$img" .bmp)
   for fmt in text html hocr rtf native; do

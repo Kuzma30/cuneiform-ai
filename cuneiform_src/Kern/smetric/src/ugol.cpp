@@ -125,14 +125,17 @@ double M_Estimate (Un_GYST *pGt)
 	Estim += (0.8*b);
 	Estim += (0.3*c);
 
-	Estim += (Sig[0    ]*Sig[0      ]);
-	Estim += (Sig[End-1]*Sig[End-1  ]);
-	Estim += (Sig[End  ]*Sig[End    ]);
+	// The edge terms; on a histogram shorter than three cells (a page that is
+	// all black, say) the cells past either end count as empty.
+	auto S = [Sig, End](int k) { return (k >= 0 && k <= End) ? Sig[k] : 0; };
+	Estim += (S(0    )*S(0      ));
+	Estim += (S(End-1)*S(End-1  ));
+	Estim += (S(End  )*S(End    ));
 
-	Estim += (Sig[0    ]*Sig[0    +1]*0.4);
-	Estim += (Sig[End-1]*Sig[End-1+1]*0.4);
+	Estim += (S(0    )*S(0    +1)*0.4);
+	Estim += (S(End-1)*S(End-1+1)*0.4);
 
-	Estim += (Sig[0    ]*Sig[0    +2]*0.3);
+	Estim += (S(0    )*S(0    +2)*0.3);
 	return Estim;
 }
 /*---------------------------------------------------------------------------*/
