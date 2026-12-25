@@ -62,7 +62,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "difdefs.h"
 #include "dif.h"
 #include "minmax.h"
-extern  uchar broken_flag;
+#include "difstate.h"
   static uchar font_type=0,omni=1;
 int16_t  NumVertInterval(uchar *RASTER,int16_t D_X, int16_t dy, int16_t i);
 int16_t  VertSum(uchar *rastr,int16_t D_X, int16_t dy, int16_t i);
@@ -101,12 +101,6 @@ int16_t no_serific(uchar *RASTR,int16_t dy,int16_t dx,int16_t wb);
 
 #define bytlen(bits)  (REC_GW_WORD8(bits))
 
-extern uchar BUFFER[256];        /* вертикальная   прoекция              */
-extern uchar LOCAL[50];          /* координаты     ног             */
-extern uchar LOCAL_W[50];        /* ширины         ног             */
-extern uchar end1,beg2;          /* конец 1 и начало 2-ой ног инп  */
-extern int16_t broken_ii;  /* defined int16_t in diffrb.cpp */		/* флаг двух палок			*/
-extern int16_t dnri_hook; // bottom right hook in small russian italic II,III
 extern int16_t uple_hook; // bottom left  hook in small russian italic II,III
 extern int16_t up_jack  ; // upper jack
 
@@ -340,7 +334,7 @@ case (uchar)'е' :
         rastr0= rasterN + Y*D_X+(X>>3);
         rastr = rastr0 + D_X*(dy>>2);
         F = FOOT(rastr, D_X,(uchar)Dx, (uchar)Hy,1);
-		if( F!=2 || MIN(LOCAL_W[0],LOCAL_W[1])>3 && beg2-end1<3 )
+		if( F!=2 || MIN(diff_st.LOCAL_W[0],diff_st.LOCAL_W[1])>3 && diff_st.beg2-diff_st.end1<3 )
 			{
 			if( dy>13 )
 				F=FOOT(rastr0+2*D_X, D_X,(uchar)Dx, (uchar)(dy-4),0);
@@ -361,7 +355,7 @@ case (uchar)'е' :
            IN_dis=-1;
 		   DiskrIN(rastr0,D_X,dy,bw,dx);
 		   IN_dis=-1;
-           if( 2*LOCAL[0]>5*LOCAL_W[0] && 2*(dx-LOCAL[1])<3*LOCAL_W[1])
+           if( 2*diff_st.LOCAL[0]>5*diff_st.LOCAL_W[0] && 2*(dx-diff_st.LOCAL[1])<3*diff_st.LOCAL_W[1])
             P += 2*step_diskr;
 		   if( IN_I<3 )
 			P += MIN(2*(7-IN_I+IN_equ) * step_diskr,160)/2;
@@ -388,12 +382,12 @@ case (uchar)'е' :
 		if( diskr_i<0 )
 		{
 		F = FOOT(rastr, D_X,(uchar)Dx, (uchar)Hy,1);
-        if( F==2 && LOCAL[1]*2<=Dx )
+        if( F==2 && diff_st.LOCAL[1]*2<=Dx )
             {
             diskr_i = P=120;
     		break;
             }
-		if( F!=2 || MIN(LOCAL_W[0],LOCAL_W[1])>3 && beg2-end1<3 )
+		if( F!=2 || MIN(diff_st.LOCAL_W[0],diff_st.LOCAL_W[1])>3 && diff_st.beg2-diff_st.end1<3 )
 			{
 			if( dy>13 )
 				F=FOOT(rastr0+2*D_X, D_X,(uchar)Dx, (uchar)(dy-4),0);
@@ -430,7 +424,7 @@ case (uchar)'е' :
 				P += 8*step_diskr;
 			}
 			*/
-           if( 2*LOCAL[0]>5*LOCAL_W[0] )
+           if( 2*diff_st.LOCAL[0]>5*diff_st.LOCAL_W[0] )
             P += 2*step_diskr;
 		   if( IN_I<3 )
 			P += MIN(2*(7-IN_I+IN_equ) * step_diskr,160)/2;
@@ -451,7 +445,7 @@ case (uchar)'е' :
 
       if( inc>0 )  // OLEG : ERECTION conditions : 09-12-95 07:29pm
         P >>= 1;
-      if(     IN_I_Bonus && broken_flag && (broken_ii ||
+      if(     IN_I_Bonus && diff_st.broken_flag && (diff_st.broken_ii ||
 			!IN_IN_Monus &&
 			Num2Interval(rastr0+2*D_X, (int16_t)D_X,(int16_t)Dx, (int16_t)(dy-4))) )
 			P =(IN_I_Bonus==2)?-254:-250;
@@ -465,7 +459,7 @@ case (uchar)'е' :
 		if( diskr_n<0 )
 		{
 		F =FOOT(rastr, D_X,(uchar)Dx, (uchar)Hy,1);
-		if( F!=2 || MIN(LOCAL_W[0],LOCAL_W[1])>3 && beg2-end1<3 )
+		if( F!=2 || MIN(diff_st.LOCAL_W[0],diff_st.LOCAL_W[1])>3 && diff_st.beg2-diff_st.end1<3 )
 			{
 			if( dy>13 )
 				F=FOOT(rastr0+2*D_X, D_X,(uchar)Dx,(uchar)(dy-4),0);
@@ -514,7 +508,7 @@ case (uchar)'е' :
 			*/
 		   }
 
-    if( IN_N_Bonus && broken_flag && (broken_ii ||
+    if( IN_N_Bonus && diff_st.broken_flag && (diff_st.broken_ii ||
 			!IN_IN_Monus &&
 			Num2Interval(rastr0+2*D_X, (int16_t)D_X,(int16_t)Dx, (int16_t)(dy-4))) )
 			P =(IN_N_Bonus==2)?-254:-250;
@@ -535,15 +529,15 @@ case (uchar)'е' :
         P = 6*step_diskr;
       else
         { // F==2
-        if( rotate && (dnri_hook/*||dy<22&&up_jack>1*/) )
-          fill_center_zone(rastr+D_X*(Hy>>2),D_X,(int16_t)(Hy-(Hy>>2)),end1,beg2,1);
+        if( rotate && (diff_st.dnri_hook/*||dy<22&&up_jack>1*/) )
+          fill_center_zone(rastr+D_X*(Hy>>2),D_X,(int16_t)(Hy-(Hy>>2)),diff_st.end1,diff_st.beg2,1);
         else
           //fill_center_zone(rastr,D_X,Hy,end1,beg2,0);
-          fill_center_zone(rastr+D_X*(Hy>>2),D_X,(int16_t)(Hy-(Hy>>2)),end1,beg2,1);
+          fill_center_zone(rastr+D_X*(Hy>>2),D_X,(int16_t)(Hy-(Hy>>2)),diff_st.end1,diff_st.beg2,1);
         {
         int16_t f_c=fill_center;
         DiskrIN(rastr0,D_X,dy,bw,dx);
-        if( !(rotate && (dnri_hook/*||dy<22&&up_jack>1*/)) )
+        if( !(rotate && (diff_st.dnri_hook/*||dy<22&&up_jack>1*/)) )
           f_c = fill_center;
         if( f_c==1 )
           P += 8*step_diskr;
@@ -559,14 +553,14 @@ case (uchar)'е' :
         }
         else
         { /* no omni  */
-        if( !broken_flag || n==2 )
+        if( !diff_st.broken_flag || n==2 )
           P += 4*step_diskr*n;
         else
           P += 1*step_diskr;
         }
         }
 
-      if(   IN_P_Bonus && broken_flag && (broken_ii ||
+      if(   IN_P_Bonus && diff_st.broken_flag && (diff_st.broken_ii ||
         !IN_IN_Monus &&
         Num2Interval(rastr0+2*D_X, D_X,Dx, (int16_t)(dy-4))) )
           P =(IN_P_Bonus==2)?-254:-250;
@@ -596,13 +590,13 @@ case (uchar)'е' :
         else
           P += (step_diskr>>1)*DiskrSymSh(rastr, D_X, (uchar)Dx, (uchar)Hy);
         }
-       if( inc<=0 && !broken_flag && DiskrSh0(rastr0, D_X, Dx, dy, dx)==0 )
+       if( inc<=0 && !diff_st.broken_flag && DiskrSh0(rastr0, D_X, Dx, dy, dx)==0 )
         P +=step_diskr;
        F = FOOT(rastr, D_X,(uchar)Dx, (uchar)Hy,0);
        // OLEG : ERECTION conditions : 09-20-95 08:34pm
-       if( inc>0 && dnri_hook )
+       if( inc>0 && diff_st.dnri_hook )
         {
-        if( F>1 && DiskrSh(rastr, D_X, (int16_t)(LOCAL[2]+LOCAL_W[2]/2), Hy) )
+        if( F>1 && DiskrSh(rastr, D_X, (int16_t)(diff_st.LOCAL[2]+diff_st.LOCAL_W[2]/2), Hy) )
           P += step_diskr;
         }
        else
@@ -691,7 +685,7 @@ case (uchar)'е' :
       if( diskr_m<0 )
       {
       if( mii<-100 ){
-         if(broken_flag)
+         if(diff_st.broken_flag)
             mii = DiskrimM1(rastr0, D_X, dx, dy );
          else
             mii = DiskrimM(rastr0, D_X, dx, dy );
@@ -709,7 +703,7 @@ case (uchar)'е' :
                    if( F==2 )
       {
       DiskrIN(rastr0,D_X,dy,bw,dx);
-      if( LOCAL[0] > dx/4)
+      if( diff_st.LOCAL[0] > dx/4)
         P >>=2 ;
       P += IN_M;
       }
@@ -724,7 +718,7 @@ case (uchar)'е' :
       {
       if( mii<-100 )
           {
-          if(broken_flag)
+          if(diff_st.broken_flag)
              mii = DiskrimM1(rastr0, D_X, dx, dy );
           else
              mii = DiskrimM(rastr0, D_X, dx, dy );
@@ -812,12 +806,12 @@ static void DiskrIN(uchar *RASTR,int16_t D_X,int16_t dy,int16_t bw,int16_t dx)
    int16_t   ua[256],da[256];
    int16_t  i,n2=dy-2*(dy>>2),n4,mean,fine;
    int16_t  incr,decr,old,neue,equ;
-   int16_t  l=beg2-end1-1,l_real,t,jump,rmin,rmax;
+   int16_t  l=diff_st.beg2-diff_st.end1-1,l_real,t,jump,rmin,rmax;
    int16_t  ol=1,or_=1;  /* зазор слева и справа */
    uchar *RAST ,*R;
 
 
-n4 = MAX(dy/4,(LOCAL_W[0]+LOCAL_W[1])/4);
+n4 = MAX(dy/4,(diff_st.LOCAL_W[0]+diff_st.LOCAL_W[1])/4);
 if( n4>dy/3 ) n4=dy/4;
 n2 = dy - (n4<<1);
 RAST = RASTR+D_X*n4;
@@ -849,7 +843,7 @@ memset(hist,0,dy);
 if( l<3 )
 	{	/* отменить зазоры */
 	or_=ol=0;
-	l=beg2-end1+1-ol-or_;
+	l=diff_st.beg2-diff_st.end1+1-ol-or_;
 	}
 if( l>3 )
 {
@@ -857,7 +851,7 @@ int16_t up_space=-1, down_space=-1;
 int16_t up_fill=0,down_fill=0,d;
 for(R=RAST,i=n4;i<=dy-2;i++,R+=D_X)
 	{
-	d=SumIntervalBits(R,(int16_t)(end1+ol),(int16_t)(beg2-or_+1))/3;
+	d=SumIntervalBits(R,(int16_t)(diff_st.end1+ol),(int16_t)(diff_st.beg2-or_+1))/3;
 	hist[i]=(uchar)d;
 	if( d==l && !up_fill )
 		up_fill=i;
@@ -935,10 +929,10 @@ if( no_serific(RASTR,dy,dx,bw) )
 	}
 memset(ua,0xFF,dy<<1);
 memset(da,0xFF,dy<<1);
-i = end1+ol-1;
+i = diff_st.end1+ol-1;
 n[i] =(uchar) CenterVertInterval( RAST, D_X, n2, i,&ua[i],&da[i] );
 				/* запасной левый отсчет 		*/
-for(mean=l_real=0,i=end1+ol;i<=beg2-or_;i++)
+for(mean=l_real=0,i=diff_st.end1+ol;i<=diff_st.beg2-or_;i++)
 	{	/* таблица отчетов середин вертикальных интервалов 	*/
 	n[i] =(uchar)CenterVertInterval( RAST, D_X, n2, i,&ua[i],&da[i] );
 	mean += n[i];
@@ -947,19 +941,19 @@ for(mean=l_real=0,i=end1+ol;i<=beg2-or_;i++)
 	}
 n[i] = (uchar)CenterVertInterval( RAST, D_X, n2, i,&ua[i],&da[i]);
 				/* запасной отсчет 			*/
-if( l!=l_real && (l_real==2 || (n[end1]|n[end1+1]) && (n[beg2]|n[beg2-1])) )
+if( l!=l_real && (l_real==2 || (n[diff_st.end1]|n[diff_st.end1+1]) && (n[diff_st.beg2]|n[diff_st.beg2-1])) )
 	{           	/* отсутствие перекладины 			*/
 	IN_N_Bonus=2;
 	IN_I_Bonus=2;
 	if( l_real==2 )
 		IN_P_Bonus=1;
 	}
-if( l_real<=1 && ((n[end1]==0&&n[end1+1]==0) || (n[beg2]==0&&n[beg2-1]==0)) )
+if( l_real<=1 && ((n[diff_st.end1]==0&&n[diff_st.end1+1]==0) || (n[diff_st.beg2]==0&&n[diff_st.beg2-1]==0)) )
 	{           	/* отсутствие перекладины 			*/
 	IN_N_Bonus=1;
 	IN_P_Bonus=1;
 	IN_I_Bonus=1;
-	if( n[end1]==0 && n[end1+1]==0 && n[beg2]==0 && n[beg2-1]==0 )
+	if( n[diff_st.end1]==0 && n[diff_st.end1+1]==0 && n[diff_st.beg2]==0 && n[diff_st.beg2-1]==0 )
 		{
 		IN_P_Bonus=2;
 		IN_N_Bonus=1;
@@ -970,11 +964,11 @@ if( l_real<=1 && ((n[end1]==0&&n[end1+1]==0) || (n[beg2]==0&&n[beg2-1]==0)) )
 if( no_serific(RASTR,dy,dx,bw) )
 	{	/* обратный пересчет в интервал высот [dy/4,dy-dy/4] */
   int16_t nn4,nn2,h;
-	nn4 = MAX(dy>>2,(LOCAL_W[0]+LOCAL_W[1])>>1);
+	nn4 = MAX(dy>>2,(diff_st.LOCAL_W[0]+diff_st.LOCAL_W[1])>>1);
   if( nn4>dy/3 ) nn4=dy/4;
   nn2 = dy - (nn4<<1);
   RAST = RASTR+D_X*n4;
-	for(mean=l_real=0,i=end1;i<=beg2;i++)
+	for(mean=l_real=0,i=diff_st.end1;i<=diff_st.beg2;i++)
 		{
 		h = n2+n4-(n[i]>>1);
 		if( h<nn4 || h>nn4+nn2 )
@@ -985,8 +979,8 @@ if( no_serific(RASTR,dy,dx,bw) )
 			if( n[i]>=(nn2<<1) )
 				n[i]=0;
 			else if( n[i] &&
-				 (i!=end1||i==end1&&ol==0) &&
-				 (i!=beg2||i==beg2&&or_==0) )
+				 (i!=diff_st.end1||i==diff_st.end1&&ol==0) &&
+				 (i!=diff_st.beg2||i==diff_st.beg2&&or_==0) )
 				{
         mean += n[i];
 				l_real++;
@@ -998,7 +992,7 @@ if( no_serific(RASTR,dy,dx,bw) )
 	}
 if( l_real<4 )
 	 {
-	 i = beg2-or_+1;
+	 i = diff_st.beg2-or_+1;
 	 if( or_ && n[i] && VertSum(RAST, D_X, n2, i)<n2-1 &&
 		NumVertInterval(RAST, D_X, n2, i)==1 )
 		{	/* учитываем последний отсчет */
@@ -1007,7 +1001,7 @@ if( l_real<4 )
 		l_real++;
 		l++;
 		}
-	 i = end1+ol-1;
+	 i = diff_st.end1+ol-1;
 	 if( ol && n[i] && VertSum(RAST, D_X, n2, i)<n2-1 &&
 		NumVertInterval(RAST, D_X, n2, i)==1 )
 		{	/* учитываем последний отсчет */
@@ -1021,14 +1015,14 @@ if( l_real<=1 )
 {
 int16_t dy1=n2/*dy>>1*/,nn,mm,mm1,minup,mindown,zaz;
 uchar *rrrr,*rrrr1;
-zaz = beg2 - end1;
+zaz = diff_st.beg2 - diff_st.end1;
 for(	minup=mindown=zaz, rrrr=RASTR, rrrr1=RASTR+(dy-1)*D_X, i=0;
 	i<3;	i++, rrrr+=D_X, rrrr1-=D_X)
 	{
-	mm = zaz-SumIntervalBits(rrrr,end1,beg2)/3;
+	mm = zaz-SumIntervalBits(rrrr,diff_st.end1,diff_st.beg2)/3;
 	if( minup>mm )
 		minup = mm;
-	mm1 = zaz-SumIntervalBits(rrrr1,end1,beg2)/3;
+	mm1 = zaz-SumIntervalBits(rrrr1,diff_st.end1,diff_st.beg2)/3;
 	if( mindown>mm1 )
 		mindown = mm1;
 	nn=dx-SumBits(rrrr,bw);
@@ -1041,7 +1035,7 @@ if( i<3 || (minup*2<mindown && minup*3<zaz && zaz>3) )
 	}
 else
 	{
-	if( (nn=n[end1+ol])>0 )
+	if( (nn=n[diff_st.end1+ol])>0 )
 		{
 		IN_N_Bonus=IN_I_Bonus=IN_P_Bonus=1;
 		if( abs(nn-dy1)<3 )
@@ -1049,7 +1043,7 @@ else
 		else if( nn<dy1-2 )
 			IN_I_Bonus=2;
 		}
-	else	if( (nn=n[beg2-or_])>0 )
+	else	if( (nn=n[diff_st.beg2-or_])>0 )
 		{
 		IN_N_Bonus=IN_I_Bonus=IN_P_Bonus=1;
 		if( abs(nn-dy1)<3 )
@@ -1060,7 +1054,7 @@ else
 	}
 }
 {
-int16_t z=beg2-end1+1;
+int16_t z=diff_st.beg2-diff_st.end1+1;
 if( z>4 && l_real*2>z )
 	IN_IN_Monus=1;	/* А перекладины разрыв то маленький ! */
 if( 	l_real>4 	|| 	l-l_real<=3 && l>5 ||
@@ -1077,7 +1071,7 @@ if( 	l_real>4 	|| 	l-l_real<=3 && l>5 ||
 
 if( l_real>1 )
 	{
-	for(i=end1+ol;i<=beg2-or_;i++)
+	for(i=diff_st.end1+ol;i<=diff_st.beg2-or_;i++)
 		if( (neue=n[i])!=0 )
 			hist[ neue ]++;
 
@@ -1089,44 +1083,44 @@ if( l_real>1 )
 	if( hist[mean+1]>l_real-2 )
 		mean++;
 
-if( l_real!=l && !(l_real==l-1 && (n[end1]==0||n[beg2]==0) ) )
+if( l_real!=l && !(l_real==l-1 && (n[diff_st.end1]==0||n[diff_st.beg2]==0) ) )
 if( !fill_center && l_real<=4 || l_real<=3 )
 	{
   int16_t an[2],en[2],ll,dy1=n2,san[2],sen[2],z;
 	/* поиск прыщей от 'Н' на середине высоты */
-	an[0]=n[end1];
-	an[1]=n[end1+1];
-	en[0]=n[beg2-1];
-	en[1]=n[beg2];
+	an[0]=n[diff_st.end1];
+	an[1]=n[diff_st.end1+1];
+	en[0]=n[diff_st.beg2-1];
+	en[1]=n[diff_st.beg2];
 	for(ll=i=0;i<2;i++)
 		{
-		sen[i]=n[beg2-i];
-		san[i]=n[end1+i];
+		sen[i]=n[diff_st.beg2-i];
+		san[i]=n[diff_st.end1+i];
 		if( an[i]>0 )
 			{
 			if( abs(an[i]-dy1)>2 )
 				an[i]=-1;
 			else
-				n[end1+i]=(uchar)dy1,ll++;
+				n[diff_st.end1+i]=(uchar)dy1,ll++;
 			}
 		if( en[i]>0 )
 			{
 			if( abs(en[i]-dy1)>2 )
 				en[i]=-1;
 			else
-				n[beg2-i]=(uchar)dy1,ll++;
+				n[diff_st.beg2-i]=(uchar)dy1,ll++;
 			}
 		}
 	if( IN_I_Bonus==2 && ll==1 )
 		IN_I_Bonus=1;
-	if( ll>2 || ll==2 && broken_flag )
+	if( ll>2 || ll==2 && diff_st.broken_flag )
 		{
 		for(i=0;i<2;i++)
 			{
 			if( an[i]>0 )
-				n[end1+i]=(uchar)dy1;
+				n[diff_st.end1+i]=(uchar)dy1;
 			if( en[i]>0 )
-				n[beg2-i]=(uchar)dy1;
+				n[diff_st.beg2-i]=(uchar)dy1;
 			}
 		mean =  dy1;
 		fill_center=1;
@@ -1137,27 +1131,27 @@ if( !fill_center && l_real<=4 || l_real<=3 )
 		{
 		for(i=0;i<2;i++)
 			{
-			n[beg2-i]=(uchar)sen[i];
-			n[end1+i]=(uchar)san[i];
+			n[diff_st.beg2-i]=(uchar)sen[i];
+			n[diff_st.end1+i]=(uchar)san[i];
 			}
 	/* поиск прыщей от 'И' по разные стороны от середины высоты */
-		an[0]=n[end1];
-		an[1]=n[end1+1];
-		en[0]=n[beg2-1];
-		en[1]=n[beg2];
+		an[0]=n[diff_st.end1];
+		an[1]=n[diff_st.end1+1];
+		en[0]=n[diff_st.beg2-1];
+		en[1]=n[diff_st.beg2];
 		for(ll=i=0;i<2;i++)
 			{
-			z=VertSum(RAST, D_X, n2, (int16_t)(end1+i));
+			z=VertSum(RAST, D_X, n2, (int16_t)(diff_st.end1+i));
 			if( an[i]>0 && an[i]<dy1-2 && z<n4 )
 				ll++;
-			z=VertSum(RAST, D_X, n2, (int16_t)(beg2-i));
+			z=VertSum(RAST, D_X, n2, (int16_t)(diff_st.beg2-i));
 			if( en[i]>0 && en[i]>dy1+2 && z<n4)
 				ll++;
 			}
 #ifndef Int16ERSEPTOR
-    if( ll>2 || ll==2 && broken_flag && !rotate)
+    if( ll>2 || ll==2 && diff_st.broken_flag && !rotate)
 #else
-    if( ll>3 || ll==2 && broken_flag && !rotate)
+    if( ll>3 || ll==2 && diff_st.broken_flag && !rotate)
 #endif
 			{
 			fill_center=1;
@@ -1170,8 +1164,8 @@ else
 {
 if( fill_center && l_real>l-3 && l>2 )
 {
-int16_t lim = (beg2-or_-end1+ol)>>1;
-for(t=0,i=end1+ol;i<=lim;i++)
+int16_t lim = (diff_st.beg2-or_-diff_st.end1+ol)>>1;
+for(t=0,i=diff_st.end1+ol;i<=lim;i++)
 	if( n[i]>((n2-2)<<1) )
 		t++;
 	if( t>=MAX(2,(l_real>>1)) )
@@ -1195,7 +1189,7 @@ if( fill_center && l_real<2 && l>4 )
 }
 
 
-for(old=incr=decr=fine=0,i=end1+ol,rmin=dy,rmax=0;i<=beg2-or_;i++)
+for(old=incr=decr=fine=0,i=diff_st.end1+ol,rmin=dy,rmax=0;i<=diff_st.beg2-or_;i++)
 	if( (neue=n[i])!=0 )
 		{	/* fine - сумма расстояний от среднего 	*/
 		if( old==0 )
@@ -1222,8 +1216,8 @@ if( fine && l_real==3 && incr==2 )
 if( omni ){
 int16_t fin=fine,inc=incr,dec=decr;
 
-neue = n[end1];
-if( ol && neue && neue<n[end1+1] )
+neue = n[diff_st.end1];
+if( ol && neue && neue<n[diff_st.end1+1] )
 	{
 	if( neue>mean )
 		fin += neue - mean;
@@ -1232,8 +1226,8 @@ if( ol && neue && neue<n[end1+1] )
 	inc++;   /* число скачков возрастаний 	*/
 	}
 
-neue = n[beg2];
-if( or_ && neue && neue>n[beg2-1])
+neue = n[diff_st.beg2];
+if( or_ && neue && neue>n[diff_st.beg2-1])
 	{
 	if( neue>mean )
 		fin += neue - mean;
@@ -1242,9 +1236,9 @@ if( or_ && neue && neue>n[beg2-1])
 	inc++;   /* число скачков возрастаний 	*/
 	}
 /* большое сходство с 'И' */
-if( fin>10 && inc>3 && dec<1  && LOCAL[0] <= dx/4)
+if( fin>10 && inc>3 && dec<1  && diff_st.LOCAL[0] <= dx/4)
 	IN_M=80;
-else if( fin>10 && inc>2 && dec==0 && LOCAL[0] <= dx/4)
+else if( fin>10 && inc>2 && dec==0 && diff_st.LOCAL[0] <= dx/4)
 	IN_M=80;
 else
 	IN_M=0;
@@ -1265,8 +1259,8 @@ if( incr*2<decr && l_real>4 ) /* too many incr */
 	if( fine>2 && incr<2 && decr>1 && l>3 )
 		fine -= 2;		/* всего 1 возрастание		*/
 	t = (incr<=1)&&(decr<=1);
-	for(i=end1+ol; n[i]==0 && i<=beg2-or_;i++); /* skip empty columns */
-	for(equ=incr=0,old=n[i++];i<=beg2-or_;i++)
+	for(i=diff_st.end1+ol; n[i]==0 && i<=diff_st.beg2-or_;i++); /* skip empty columns */
+	for(equ=incr=0,old=n[i++];i<=diff_st.beg2-or_;i++)
 		{
 		if( n[i] )
 			neue=n[i];
@@ -1282,7 +1276,7 @@ if( incr*2<decr && l_real>4 ) /* too many incr */
 		if( hist[i]>equ )
 			equ=hist[(t=i)];
 	if( 	fine>1 && equ>2 && t==mean && or_==0 && ol==0 &&
-		n[end1]<mean && mean<n[beg2] && equ+2==l_real )
+		n[diff_st.end1]<mean && mean<n[diff_st.beg2] && equ+2==l_real )
 			fine=0;	/* 1-ый и последний скачки в	*/
 				/* разорванном растре, интервал	*/
 				/* постоянства длины 3		*/
@@ -1291,13 +1285,13 @@ if( incr*2<decr && l_real>4 ) /* too many incr */
     int16_t fineold=fine;
 		t = n4 + n2 - (t>>1);
 		for( RAST=RASTR+D_X*(t-2),i=t-2;i<=t+2;i++,RAST+=D_X)
-			if( SumIntervalBits(RAST,end1,(int16_t)(beg2+1))==
-				(beg2-end1+1)*3 )
+			if( SumIntervalBits(RAST,diff_st.end1,(int16_t)(diff_st.beg2+1))==
+				(diff_st.beg2-diff_st.end1+1)*3 )
 				{		/* есть перекладина */
 				fine=0;
 				break;
 				}
-		if( equ==2 && (ol&&n[end1+ol] || or_&&n[beg2-or_]) )
+		if( equ==2 && (ol&&n[diff_st.end1+ol] || or_&&n[diff_st.beg2-or_]) )
 			fine=fineold;
 		}
 
@@ -1308,7 +1302,7 @@ if( incr*2<decr && l_real>4 ) /* too many incr */
 	jump=0;
 	if( equ==l-1 )
 		{		/* единственный всплеск			*/
-		i=end1+ol;
+		i=diff_st.end1+ol;
 		if( n[i]!=0 && n[i]<n[i+1] && n[i+2]==n[i+1] )
 			{
 			fine=0;	/* единственный левый всплеск		*/
@@ -1316,7 +1310,7 @@ if( incr*2<decr && l_real>4 ) /* too many incr */
 			}
 		else
 			{
-			i=beg2-or_;
+			i=diff_st.beg2-or_;
 			if( n[i-1]!=0 && n[i]>n[i-1] && n[i-2]==n[i-1] )
 				{
 				fine=0;
@@ -1343,12 +1337,12 @@ else
 	if( fill_center && l>2 )
 		fill_center=0;	/* коррекция штрафа за отстутствие перекладины */
 	if( 	!fill_center && l_real==1 &&
-		(NumVertInterval(RAST, D_X, n2, end1)==1 &&
-		 VertSum(RAST,D_X,n2,end1)<n4 &&
-		 n[end1] && abs(n[end1]-(dy>>1))<3 ||
-		 NumVertInterval(RAST, D_X, n2, beg2)==1 &&
-		 VertSum(RAST,D_X,n2,beg2)<n4 &&
-		 n[beg2] && abs(n[beg2]-(dy>>1))<3) )
+		(NumVertInterval(RAST, D_X, n2, diff_st.end1)==1 &&
+		 VertSum(RAST,D_X,n2,diff_st.end1)<n4 &&
+		 n[diff_st.end1] && abs(n[diff_st.end1]-(dy>>1))<3 ||
+		 NumVertInterval(RAST, D_X, n2, diff_st.beg2)==1 &&
+		 VertSum(RAST,D_X,n2,diff_st.beg2)<n4 &&
+		 n[diff_st.beg2] && abs(n[diff_st.beg2]-(dy>>1))<3) )
 		fill_center=2;
 
 	return;
@@ -1375,14 +1369,14 @@ if( fine==0 && jump )
 	IN_I=3;
 if( !fill_center && (l_real>3 || l_real>l-3) && l>2 && mean*4<dy*3 )
 	{
-	if( l_real>2 || n[end1] && n[beg2] )
+	if( l_real>2 || n[diff_st.end1] && n[diff_st.beg2] )
 #ifdef Int16ERSEPTOR
   if( l_real>5 )
 #endif
   if( !rotate || l_real>3 )
   fill_center=1;  /* коррекция штрафа за отстутствие перекладины */
 	}
-if( fine>5 && l_real==2 && !broken_flag && incr==0 && decr==1 )
+if( fine>5 && l_real==2 && !diff_st.broken_flag && incr==0 && decr==1 )
 	{
 	IN_N=4;
 	IN_I=2;
@@ -1399,13 +1393,13 @@ if( DiskrHorizIN(RASTR,D_X,dy) )
 			}
 if( omni )
 	{	/* 'И' путается с 'М' */
-  int16_t i,le,ri,nnn=(beg2+end1+ol-or_)/2;
+  int16_t i,le,ri,nnn=(diff_st.beg2+diff_st.end1+ol-or_)/2;
 	if( fine>15 && decr>3 || fine>20 && decr>2 ||
 	    fine>10 && incr<1 && decr>3 ) //RUS_ENG_LANG
 		IN_I=1;
 	if( l_real>4 && fine>9 )
 	{
-	for(old=n[end1+ol],le=0,i=end1+ol;i<nnn;i++)
+	for(old=n[diff_st.end1+ol],le=0,i=diff_st.end1+ol;i<nnn;i++)
 		{
 		neue = n[i];
 		if( neue )
@@ -1415,7 +1409,7 @@ if( omni )
 			old=neue;
 			}
 		}
-	for(old=n[i],ri=0;i<beg2-or_;i++)
+	for(old=n[i],ri=0;i<diff_st.beg2-or_;i++)
 		{
 		neue = n[i];
 		if( neue )
@@ -1431,8 +1425,8 @@ if( omni )
 	}
 
 {
-int16_t up_skip=vert_stairs(&ua[end1],(int16_t)(beg2-end1+1));
-int16_t down_skip=vert_stairs(&da[end1],(int16_t)(beg2-end1+1));
+int16_t up_skip=vert_stairs(&ua[diff_st.end1],(int16_t)(diff_st.beg2-diff_st.end1+1));
+int16_t down_skip=vert_stairs(&da[diff_st.end1],(int16_t)(diff_st.beg2-diff_st.end1+1));
 
 if( IN_I<=3 )
 if( up_skip>3 && down_skip>3 ||
@@ -1458,7 +1452,7 @@ int16_t DiskrHorizIN(uchar *RASTR,int16_t D_X,int16_t dy)
 /***************************************************************************/
 {  uchar n[256];
    int16_t  i,j,n2=dy-2*(dy>>2),n4=dy>>2,imax,nmax,kmax;
-   int16_t l = beg2 - end1 ,h;
+   int16_t l = diff_st.beg2 - diff_st.end1 ,h;
    uchar *RAST = RASTR+D_X*n4;
 
 
@@ -1473,7 +1467,7 @@ if( l<4 )
 
 for(imax=nmax=kmax=-1,i=n4,j=0;j<=n2;j++,i++,RAST+=D_X)
 	{	/* заливки линий 	*/
-	n[i] = SumIntervalBits(RAST,end1,beg2)/3;
+	n[i] = SumIntervalBits(RAST,diff_st.end1,diff_st.beg2)/3;
 	if( n[i]>nmax )
 		{
 		nmax = n[i];
@@ -1534,7 +1528,7 @@ for(ny=num=i=0;i<dy;i++,r+=D_X)
 
 if( ny  )
 	{
-  if( !(rotate && (dnri_hook||II) ) )
+  if( !(rotate && (diff_st.dnri_hook||II) ) )
 		{
 		if( end - beg < 5 )
 			fill_center = ( num>ny ) ;
@@ -1546,7 +1540,7 @@ if( ny  )
 		fill_center = 0;
     if( rotate )
       {
-      if( white<2 && dnri_hook )
+      if( white<2 && diff_st.dnri_hook )
         fill_center = 1;
       else if( d>2 && white<d )
         fill_center = 1;
@@ -1645,11 +1639,11 @@ static int16_t DiskrSymSh( uchar *RASTER, int16_t Wx, uchar NWIDTH, uchar NLENGT
 
 d=(NLENGTH+1)>>1;
 for(i=0;i<NWIDTH;i++)
-  BUFFER[i] = (BUFFER[i]>=d); /* binarazing */
+  diff_st.BUFFER[i] = (diff_st.BUFFER[i]>=d); /* binarazing */
 
 for(old=l=k=i=0;i<=NWIDTH;i++)
   {
-    c = (i<NWIDTH) ? BUFFER[i] : 0;
+    c = (i<NWIDTH) ? diff_st.BUFFER[i] : 0;
   if( old^c )
     {
         if( c )
@@ -1659,8 +1653,8 @@ for(old=l=k=i=0;i<=NWIDTH;i++)
             w=i-l;
             if (w>maxw)  maxw=w;
             if (w<minw)  minw=w;
-            LOCAL_W[k]=w;    /* width of foot   */
-            LOCAL[k]=(l+i);  /* center+1/2. Accuracy 1/2 pixelа */
+            diff_st.LOCAL_W[k]=w;    /* width of foot   */
+            diff_st.LOCAL[k]=(l+i);  /* center+1/2. Accuracy 1/2 pixelа */
             k++;
       }
     }
@@ -1669,7 +1663,7 @@ for(old=l=k=i=0;i<=NWIDTH;i++)
 
   if ( k != 3 || maxw-minw>1 )
     return(0);    // enigmatic image
-  i=LOCAL[2]+LOCAL[0]-(LOCAL[1]<<1);          //аassimetry
+  i=diff_st.LOCAL[2]+diff_st.LOCAL[0]-(diff_st.LOCAL[1]<<1);          //аassimetry
   if (i==0)
     return (-2);
   if (i<0) i=-i;
@@ -1695,7 +1689,7 @@ for(n2=num=i=0;i<Ly; i++, RASTER+=D_X )
 
 if( n2 )
 { /* 2-interval lines are exist */
-int16_t b=(LOCAL[0]+LOCAL[1])/2,dd=(LOCAL[1]-LOCAL[0])+(LOCAL_W[1]+LOCAL_W[0])/2;
+int16_t b=(diff_st.LOCAL[0]+diff_st.LOCAL[1])/2,dd=(diff_st.LOCAL[1]-diff_st.LOCAL[0])+(diff_st.LOCAL_W[1]+diff_st.LOCAL_W[0])/2;
 i = Ly<<1;
 i = Ly/3-(Ly>>2);
 Ly -= i;
@@ -1968,9 +1962,9 @@ static int16_t DiskrTsh(uchar *RASTR,int16_t D_X,int16_t dx,int16_t dy,int16_t D
 
 //****************    foots configuration       ******************
 
-   bit0 = LOCAL[0] ;
-   bit1 = LOCAL[1] ;
-   bit2 = LOCAL[2] ;
+   bit0 = diff_st.LOCAL[0] ;
+   bit1 = diff_st.LOCAL[1] ;
+   bit2 = diff_st.LOCAL[2] ;
 
 //************   check gluing in upper left angle gluing  *************
 
@@ -1987,7 +1981,7 @@ fine=0;
    FOOT_A(RASTR, D_X, (uchar)Dx, (uchar)n4); bool_foot=0;
 
    for(i=bit0+1;i<bit1+1;i++){
-      if(BUFFER[i]==0)  goto   bbb;//* breaking
+      if(diff_st.BUFFER[i]==0)  goto   bbb;//* breaking
    }
    goto   end;//* gluing
 
@@ -2005,7 +1999,7 @@ bbb:fine=0;
 
    if( bool_foot ) FOOT_A(RASTR, D_X, (uchar)Dx, (uchar)n4);
    for(i=bit1+1;i<bit2+1;i++){
-      if(BUFFER[i]==0)  goto   end; // breaking
+      if(diff_st.BUFFER[i]==0)  goto   end; // breaking
    }
    return( 1 );// gluing
 
@@ -2061,7 +2055,7 @@ for(n=s2=s3=i=0;i<Ly; i++, RASTER+=D_X,n++ )
 n = Ly/3;
 ret = 0 ;
 if( s3<n ) ret += n - s3;
-if( !broken_flag && s2==0 ) ret += 2;
+if( !diff_st.broken_flag && s2==0 ) ret += 2;
 return  (ret) ;
 }
 
@@ -2452,7 +2446,7 @@ int i,l,d;
 l = dx*3/4;
 d = dx/5;
 for(i=0;i<nfoot;i++)
-if( LOCAL[i]>l && LOCAL_W[i]>d )
+if( diff_st.LOCAL[i]>l && diff_st.LOCAL_W[i]>d )
     return TRUE;
 return FALSE;
 }

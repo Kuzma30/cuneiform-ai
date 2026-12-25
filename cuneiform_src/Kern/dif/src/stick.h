@@ -322,6 +322,25 @@ typedef struct int_s interval;
 #define BR 40	/* similar  braces	*/
 #define BR_i 0	/* similar  braces for case letter 'i' with point {ш} */
 #define DB 70	/* auxiliary beam	*/
+// The stick histograms and abrises; defined in sticdif.cpp.
+struct StickHist
+{
+    uchar GL_hist[2*LIMIT_HEIGHT];          // histogram
+    center_interval GL_cent[LIMIT_HEIGHT];  // centres of the intervals
+    uchar GL_left1[LIMIT_HEIGHT];           // auxiliary left and
+    uchar GL_right1[LIMIT_HEIGHT];          //   right abris arrays
+};
+extern StickHist gl_st;
+
+// How the caller asked to discriminate; defined in dif.cpp.
+struct DifMode
+{
+    Bool32 digit_mode = FALSE;
+    Bool32 dif_adding_mode = FALSE;
+    int32_t dif_typ_of_font = 0;
+};
+extern DifMode dif_md;
+
 #endif
 
 /*----------------------------------------------------------------------*/

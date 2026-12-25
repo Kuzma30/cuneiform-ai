@@ -57,6 +57,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include<string.h>
 #include "dif.h"
 #include "stick.h"
+#include "difstate.h"
 extern void init_diskrim(uchar* raster,int16_t height ,int16_t width);
 extern int16_t Diskrim(uchar let,uchar* raster,
       int16_t D_X,int16_t dx,int16_t dy,uchar, int16_t );
@@ -71,26 +72,23 @@ extern  int16_t LeftDistance(uchar *RASTER, int16_t NWIDTH);
 extern  int16_t RightDistance(uchar *RASTER, int16_t NWIDTH);
 
 static uchar   alphabet[256];
-Bool32  digit_mode = FALSE, dif_adding_mode ;
+DifMode dif_md;
 uchar   language;
-int32_t   dif_typ_of_font=0;
 #include "minmax.h"
 
-extern int16_t broken_ii;
-extern uchar broken_flag;
 static uchar  cutl_flag, cutr_flag;
 
 DIF_FUNC(void)  DIFSetFont( int32_t typ_of_font)
 {
-dif_typ_of_font=typ_of_font;
+dif_md.dif_typ_of_font=typ_of_font;
 return;
 }
 
 DIF_FUNC(Bool32)  DIFInit( RecRaster *r, Bool32 broken, Bool32 broken_II,
     Bool32 cut_left, Bool32 cut_right)
 {
-   broken_ii = (int16_t)(broken_II!=0);
-   broken_flag=(uchar)broken;
+   diff_st.broken_ii = (int16_t)(broken_II!=0);
+   diff_st.broken_flag=(uchar)broken;
    cutl_flag=(uchar)(cut_left!=0);
    cutr_flag=(uchar)(cut_right!=0);
    init_diskrim(r->Raster,(int16_t)r->lnPixHeight,(int16_t)r->lnPixWidth);
@@ -115,7 +113,7 @@ DIF_FUNC(Bool32)  DIFPenaltyChar( RecRaster*  r,
     {
 
     pen = Diskrim((char)(res->Alt[i].Code),r->Raster,(int16_t)REC_GW_WORD8(dx),(int16_t)dx,(int16_t)dy,0,0);
-    if( pen<0 && broken_flag && broken_ii )
+    if( pen<0 && diff_st.broken_flag && diff_st.broken_ii )
         { // broken II
         switch( pen )
             {
@@ -164,7 +162,7 @@ for(i=0;i<res->lnAltCnt;i++)
     if( res->Alt[i].Prob )
         break;
     }
-dif_adding_mode = ( i==res->lnAltCnt );
+dif_md.dif_adding_mode = ( i==res->lnAltCnt );
 ret=lnhead_stick_center_study((lnhead *)pool ,dy,dx,
         &res_left_chars, &res_right_chars,&res_signums);
 { // external info for stick
@@ -271,7 +269,7 @@ else
 	    switch( res->Alt[i].Code )
 		    {
             case '(':
-                if( dif_adding_mode )
+                if( dif_md.dif_adding_mode )
                     res->Alt[i].Prob = 255;
                 if( ret!=2 )
                     res->Alt[i].Prob = 1;
@@ -284,7 +282,7 @@ else
                     }
 		        break;
             case ')':
-                if( dif_adding_mode )
+                if( dif_md.dif_adding_mode )
                     res->Alt[i].Prob = 255;
 			    if( ret!=3 )
                     res->Alt[i].Prob = 1;
@@ -345,9 +343,9 @@ for(d=a=i=0;i<256;i++)
         a++;
         }
     }
-digit_mode = FALSE;
+dif_md.digit_mode = FALSE;
 if( a==d )
-    digit_mode = TRUE;
+    dif_md.digit_mode = TRUE;
 return TRUE;
 }
 

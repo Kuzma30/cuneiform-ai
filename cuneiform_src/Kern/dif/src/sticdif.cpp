@@ -203,14 +203,10 @@ static uchar tab_sq_brace[]=
 
 /*----------------------------------------------------------------------*/
 						// GLOBAL VARIABLES :
-uchar GL_hist [2*LIMIT_HEIGHT];			/* array for histogramm	*/
-
-center_interval GL_cent [LIMIT_HEIGHT];		/* center of intervals	*/
+StickHist gl_st;
 
 static center_interval GL_center [LIMIT_CENTER];	// center of c_comp-intervals
 
-	uchar GL_left1 [LIMIT_HEIGHT],	/* auxiliary left and		*/
-	     GL_right1[LIMIT_HEIGHT];	/*    right abris-arrays	*/
 
 static int16_t  GL_hooks[4];		/* array of "hooks"		*/
 static int16_t  GL_hist_int[LIMIT_HEIGHT];	/* number of intervals in any row */
@@ -257,7 +253,6 @@ extern int16_t make_center_line_dif (center_interval center[], int16_t nc,
        int16_t  tab_angle[],
        Bool16 comp_wide, Bool16 sig_T, Bool16 sig_f, Bool16 sig_r,
        int16_t  *wide, int16_t hooks[], int16_t *inc_v, uchar enable_correct);
-extern Bool32  digit_mode, dif_adding_mode ;
 //////////////////////////////////////////////////////////////////////////
 
 
@@ -335,13 +330,13 @@ switch( let )
     dis=dis_t(l,r, s, 0/*sign_f*/);
     break;
   case (uchar)'1':
-    dis=dis_1(l,r, s,(uchar)dif_adding_mode);
+    dis=dis_1(l,r, s,(uchar)dif_md.dif_adding_mode);
     break;
   case (uchar)'|':
     dis=dis_I(l,r, s);
     break;
   case (uchar)'/':
-    dis=dis_slash(l,r, s,(uchar)dif_adding_mode);
+    dis=dis_slash(l,r, s,(uchar)dif_md.dif_adding_mode);
     break;
   case (uchar)'(':
     dis=dis_circle_brace(l,r, s,1);
@@ -768,7 +763,6 @@ return(dis);
 
 
 
-extern int32_t   dif_typ_of_font;
 int16_t dis_1 (STICK_CHARS *l,STICK_CHARS *r,STICK_SIGNUMS *s, int16_t typ_add)
 {							// 17.01.1994
 int16_t   dis_sI=0;
@@ -778,7 +772,7 @@ int16_t	tt = (dy>30) ? 2 : 1;	// 25.02.1993	// CAUTION: USED TWICE ######
 //////int16_t	d_L, d_R;	// 04.06.1993
 if( typ_add && s->incline>256 )
     return 200;
-if( !digit_mode )
+if( !dif_md.digit_mode )
 {
 if( s->incline>1000 )
 	return 200;
@@ -821,7 +815,7 @@ if( lmu<=t )				/* no left upper flag */
 #else
 //if( multy_language )
 #endif
-if( !( dif_typ_of_font&LEO_FONT_TW ) )
+if( !( dif_md.dif_typ_of_font&LEO_FONT_TW ) )
 if( lmd<1 && rmd<1 ||
     rmu>2 && lmd<2 && rmd<2 ||
     rmu>8 && lmd<4 && rmd<4 ||
@@ -833,7 +827,7 @@ if( rmu>1 && !inc || rmu>2 && inc)	/* exist right upper flag */
 		dis += tab_1[1]*(rmu-1);				// *2
 	else
         {
-        if( digit_mode )
+        if( dif_md.digit_mode )
             {
             if( rmu>6 && rmu>(rmd+lmd)/2  ||
                 rmu>4 && lmd==0 && rmd==0 && abs(rmu-lmu)<2 ||
@@ -944,7 +938,7 @@ if (l->mount[1]>2  &&  			// 22.10.1993 for TOO DOWN NOSE
     if( !(l->conc[0]>1) )
 	    dis += tab_1[6];					// 60
     }
-if( digit_mode )
+if( dif_md.digit_mode )
     {
     int16_t s_dis=dis;
     dis=0;
@@ -976,7 +970,7 @@ if ( (lmu==1) && (dy<22) ) 	// 28.07.1993	SNOWA PROBA ##############
 
 if( s->dis_nose_1 )
     {
-    if( !digit_mode )
+    if( !dif_md.digit_mode )
 	    dis += s->dis_nose_1;
     else
         {
