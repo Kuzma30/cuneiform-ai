@@ -70,7 +70,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif
 
 #ifndef __MEMFUNC_H
-   #include "memfunc.h"
 #endif
 
 #ifndef __SNPDEFS_H
@@ -84,7 +83,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    #endif
 
 
-   LEO_FUNC(Bool32)  LEOInit( MemFunc* mem );
+   LEO_FUNC(Bool32)  LEOInit(void);
    LEO_FUNC(Bool32)  LEOInitPass2( void );
       // Start Initialization; TRUE - OK
       // for mem==NULL need used internal memory functions from DLL

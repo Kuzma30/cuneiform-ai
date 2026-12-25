@@ -64,7 +64,6 @@
 #ifndef __RECDEFS_H
 #include "recdefs.h"
 #endif
-#include "memfunc.h"
 #include "ccomdefs.h"
 
 #ifdef __EVN__
@@ -74,9 +73,9 @@
 #endif
 
 
-EVN_FUNC(Bool32) EVNInitHND( MemFunc* mem );
-EVN_FUNC(Bool32) EVNInitPRN( MemFunc* mem );
-EVN_FUNC(Bool32) EVNInit( MemFunc* mem );
+EVN_FUNC(Bool32) EVNInitHND(void);
+EVN_FUNC(Bool32) EVNInitPRN(void);
+EVN_FUNC(Bool32) EVNInit(void);
 // Start Initialization; FALSE - ­Ґг¤ з 
 // for mem==NULL need used inter nal memory functions from DLL
 // New call - after close library without EVNDone

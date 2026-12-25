@@ -65,7 +65,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef __RECDEFS_H
    #include "recdefs.h"
 #endif
-   #include "memfunc.h"
 
    #ifdef __LOC__
       #define LOC_FUNC  FUN_EXPO
@@ -74,7 +73,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    #endif
 
 
-   LOC_FUNC(Bool32) LOCInit( MemFunc* mem );
+   LOC_FUNC(Bool32) LOCInit(void);
    LOC_FUNC(void)   LOCDone(void);
    LOC_FUNC(int16_t)  LOCGetErr(void);
 

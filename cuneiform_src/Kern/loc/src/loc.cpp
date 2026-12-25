@@ -96,15 +96,15 @@ static void *EvnAlloc(uint32_t len) { return malloc(len); }
 static void  EvnFree(void *ptr,uint32_t len) { free(ptr); }
 static int32_t GetFileLength(int32_t handle) { return filelength(handle);}
 
-static void* (*my_alloc)(uint32_t len)=EvnAlloc;
-static void  (*my_free)(void *ptr,uint32_t len)=EvnFree;
+static inline void* my_alloc(uint32_t a0) { return EvnAlloc(a0); }
+static inline void my_free(void *a0, uint32_t a1) { EvnFree(a0, a1); }
 
 
 
 
 
 
-LOC_FUNC(Bool32)  LOCInit( MemFunc* mem )
+LOC_FUNC(Bool32)  LOCInit(void)
 {
 return TRUE;
 }

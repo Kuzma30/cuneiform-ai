@@ -66,7 +66,6 @@
 #endif
 
 #ifndef __MEMFUNC_H
-#include "memfunc.h"
 #endif
 
 #ifndef __CSTR_H
@@ -114,7 +113,7 @@ typedef struct tagRSTR_info {
 	int32_t ndig, nfdig, nall, alphabet, ndollars, nplus_minus;
 } RSTR_info;
 
-RSTR_FUNC(Bool32) RSTRInit( MemFunc* mem );
+RSTR_FUNC(Bool32) RSTRInit(void);
 
 RSTR_FUNC(Bool32) RSTRNewPage( int32_t resolutiony, Handle myPage );
 
@@ -147,8 +146,6 @@ enum RSTRFunctions {
 	RSTR_FNLINE,
 	RSTR_FNVERSION,
 	REXC_FNRSTR_ISLANGUAGE,
-	RSTR_FNIMP_FREE,
-	RSTR_FNIMP_ALLOC,
 	RSTR_Word8_Language,
 	RSTR_Word16_Resolution,
 	RSTR_Word8_Fax1x2,

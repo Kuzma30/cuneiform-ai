@@ -499,8 +499,8 @@ Bool32 RecogLEO(RecRaster *Rs,uchar Language,UniVersions *Us)
 Bool32  p2_msk_init()
 {
 #ifdef _USE_MSK_
-    HndTab = MSKInit( NULL, "rec4cour.dat");
-    HndTabInc = MSKInit( NULL, "rec4inc.dat");
+    HndTab = MSKInit("rec4cour.dat");
+    HndTabInc = MSKInit("rec4inc.dat");
 #endif
     return HndTab;
 }

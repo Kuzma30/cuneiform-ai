@@ -60,7 +60,6 @@
 #include "globus.h"
 #include "ctbdefs.h"
 #include "recdefs.h"
-#include "memfunc.h"
 
 #include <string.h>
 

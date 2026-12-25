@@ -69,7 +69,6 @@
 #include "globus.h"
 #include "ccomdefs.h"
 #include "recdefs.h"
-#include "memfunc.h"
 
 #ifdef __CCOM__
 #define CCOM_FUNC  FUN_EXPO
@@ -118,13 +117,6 @@ enum CCOMFunctionsExt {
     CCOM_FNADDCOMPTORS
 };
 enum CCOMFunctionsImp {
-    CCOM_FNIMP_ALLOC,
-    CCOM_FNIMP_REALLOC,
-    CCOM_FNIMP_FREE,
-    CCOM_FNIMP_OPEN,
-    CCOM_FNIMP_CLOSE,
-    CCOM_FNIMP_READ,
-    CCOM_FNIMP_WRITE,
     CCOM_FNIMP_MAKELP
 };
 

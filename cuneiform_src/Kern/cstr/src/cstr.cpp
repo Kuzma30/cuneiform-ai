@@ -84,9 +84,9 @@ static void *   cstr_alloc(uint32_t len)
     }
 static void     cstr_free(void *ptr,uint32_t len) { free(ptr);};
 static void *   cstr_realloc(void *ptr,uint32_t len) { return realloc(ptr,len);};
-static void * (*my_alloc)(uint32_t len)=cstr_alloc;
-static void   (*my_free)(void *,uint32_t len)=cstr_free;
-static void * (*my_realloc)(void *,uint32_t len)=cstr_realloc;
+static inline void * my_alloc(uint32_t a0) { return cstr_alloc(a0); }
+static inline void my_free(void *a0, uint32_t a1) { cstr_free(a0, a1); }
+static inline void * my_realloc(void *a0, uint32_t a1) { return cstr_realloc(a0, a1); }
 static Bool32 RecRaster2rst(RecRaster *recr,CSTR_cell  *cell);
 /////////////////////
 // common functions
@@ -2422,15 +2422,6 @@ CSTR_FUNC(Bool32) CSTR_SetImportData(uint32_t dwType, void * pData)
         wLowRC = CSTR_ERR_NO;
         switch(dwType)
         {
-    case    CSTR_FNIMP_ALLOC:
-        my_alloc=(void* (*)(uint32_t))(pData);
-        break;
-    case    CSTR_FNIMP_REALLOC:
-        my_realloc=(void* (*)(void*, uint32_t))(pData);
-        break;
-    case    CSTR_FNIMP_FREE:
-        my_free=(void (*)(void*, uint32_t))(pData);
-        break;
 
         default:
     wLowRC = CSTR_ERR_NOTIMPLEMENT;

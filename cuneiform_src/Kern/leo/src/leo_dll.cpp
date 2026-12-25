@@ -102,11 +102,10 @@ int32_t leo_alpha_count=1;
 char  *leo_alpha_reg[256];
 uchar leo_current_alpha_ndx=0;
 static int32_t fields_tab[MAX_FIELDS]={0};
-static MemFunc* leo_mem;
 static void* leo_alloc(uint32_t len){return malloc(len);}
 static void  leo_free(void *ptr,uint32_t len){ free(ptr);}
-static void* (*my_alloc)(uint32_t len)=leo_alloc;
-static void  (*my_free)(void *,uint32_t len)=leo_free;
+static inline void* my_alloc(uint32_t a0) { return leo_alloc(a0); }
+static inline void my_free(void *a0, uint32_t a1) { leo_free(a0, a1); }
 static Bool32 leo_is_load = FALSE;
 static uchar save_alpha_valid=0, save_isPrint=0;
 
@@ -328,13 +327,12 @@ LEO_FUNC(int32_t) LEOGetCPU(void)
 
 Bool32 leo_init_prn(void)
 {
-MemFunc* mem = leo_mem;
 if( !no_init_prn )
     return TRUE;
 
 if( !leo_init_evn_prn  )
   {
-  if( EVNInitPRN(mem) )
+  if( EVNInitPRN() )
     leo_init_evn_prn=TRUE;
   else
     {
@@ -345,7 +343,7 @@ if( !leo_init_evn_prn  )
 
 if( !leo_init_r35_prn )
     {
-    if( R35InitPRN(mem) )
+    if( R35InitPRN() )
         leo_init_r35_prn=TRUE;
     else
         {
@@ -356,7 +354,7 @@ if( !leo_init_r35_prn )
 
 if( !leo_init_msk_prn )
     {
-    leo_MSK_ndx[1]=MSKInit( mem, "rec4r&e.dat" );
+    leo_MSK_ndx[1]=MSKInit("rec4r&e.dat" );
     if( leo_MSK_ndx[1] )
         leo_init_msk_prn=TRUE;
     else
@@ -368,7 +366,7 @@ if( !leo_init_msk_prn )
 
 if( !leo_init_msk_prn_mtr )
     {
-    leo_MSK_ndx[2]=MSKInit( mem, "rec4mtr.dat" );
+    leo_MSK_ndx[2]=MSKInit("rec4mtr.dat" );
     if( leo_MSK_ndx[2] )
         leo_init_msk_prn_mtr=TRUE;
     else
@@ -385,11 +383,10 @@ return TRUE;
 
 Bool32 leo_init_ndx(void)
 {
-MemFunc* mem = leo_mem;
 
 if( !leo_init_r35_ndx )
     {
-    if( R35InitNDX(mem) )
+    if( R35InitNDX() )
         leo_init_r35_ndx = TRUE;
     else
         {
@@ -407,23 +404,12 @@ static Bool32 leo_init_all(void)
 return TRUE;
 }
 
-LEO_FUNC(Bool32)  LEOInit( MemFunc* mem )
+LEO_FUNC(Bool32)  LEOInit(void)
 {
 int32_t   i;
 leo_is_load = TRUE;
 leo_enable_fon_recog=FALSE;
 LEO_error_code=ER_LEO_NO_ERROR;
-
-if( mem!=NULL )
-	{
-	my_alloc  = mem->alloc;
-	my_free   = mem->free;
-	}
-else
-	{
-	my_alloc  = leo_alloc;
-	my_free   = leo_free;
-	}
 
 memset(alphabet_dig,0,256);
 memset(&alphabet_dig[48],1,10);
@@ -438,7 +424,6 @@ if( !set_cpu )
 
 leo_clear_stat();
 
-leo_mem = mem ;
 
 if( !leo_init_all() )
     return FALSE;

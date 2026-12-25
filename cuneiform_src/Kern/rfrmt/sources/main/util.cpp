@@ -371,7 +371,6 @@ void PutMess(int num, char *str)
 #include "undef32.h"
 	#include "globus.h"
 //	#include "math.h"
-	#include "memfunc.h"
 #include "wind32.h"
 /*
 //==
@@ -427,14 +426,6 @@ void ProjectPoint1024(Point16 *r,int32_t Skew1024)
 		Deskew(*r,-Skew1024);
 	#endif
 }
-
-#if defined (FIND_NDX) || defined (FIND_BOX) || defined (FIND_DOT)
-	extern MemFunc mem;
-	void* malloc_t(uint32_t size)         { return (*mem.alloc)(size); }
-	void free_t(void *ptr, uint32_t size) { (*mem.free)(ptr,size); }
-	void* malloc_u(uint32_t size)         {return malloc_m((uint16_t)size);}
-	void free_u(void *ptr, uint32_t size) {free_m(ptr);}
-#endif
 
 #ifndef WIN_MOD
 

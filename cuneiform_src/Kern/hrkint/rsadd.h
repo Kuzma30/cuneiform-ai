@@ -67,7 +67,6 @@
 
 #include "globus.h"
 #include "recdefs.h"
-#include "memfunc.h"
 
 #ifdef __RSADD__
 #define RSADD_FUNC  FUN_EXPO

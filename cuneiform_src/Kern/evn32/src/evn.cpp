@@ -107,8 +107,8 @@ static void *EvnAlloc(uint32_t len) { return malloc(len); }
 static void  EvnFree(void *ptr,uint32_t len) { free(ptr); }
 static int32_t GetFileLength(int32_t handle) { return filelength(handle);}
 
-static void* (*my_alloc)(uint32_t len)=EvnAlloc;
-static void  (*my_free)(void *ptr,uint32_t len)=EvnFree;
+static inline void* my_alloc(uint32_t a0) { return EvnAlloc(a0); }
+static inline void my_free(void *a0, uint32_t a1) { EvnFree(a0, a1); }
 int32_t evn_close(void)
 {
 if( events_treeh )
@@ -250,43 +250,23 @@ int32_t evn_tab_init_prn(const char *file1, const char *file2 )
 
 int evn_active=0, evn_active_prn=0;
 uchar ev_rt_num_ln,ev_num_ln;
-EVN_FUNC(Bool32)  EVNInitHND( MemFunc* mem )
+EVN_FUNC(Bool32)  EVNInitHND(void)
 {
-if(	mem )
-{
-	my_alloc = mem->alloc;
-	my_free  = mem->free;
-}
-else
-{
-	my_alloc = EvnAlloc;
-	my_free	 = EvnFree;
-}
 if( !evn_active )
     evn_active      =   evn_tab_init();
 return ( evn_active );
 }
 
-EVN_FUNC(Bool32)  EVNInitPRN( MemFunc* mem )
+EVN_FUNC(Bool32)  EVNInitPRN(void)
 {
-if(	mem )
-{
-	my_alloc = mem->alloc;
-	my_free  = mem->free;
-}
-else
-{
-	my_alloc = EvnAlloc;
-	my_free	 = EvnFree;
-}
 if( !evn_active_prn )
     evn_active_prn  =   evn_tab_init_prn(NAMEP,NAME_RTP);
 return ( evn_active_prn );
 }
 
-EVN_FUNC(Bool32)  EVNInit( MemFunc* mem )
+EVN_FUNC(Bool32)  EVNInit(void)
 {
-return ( EVNInitPRN(mem) & EVNInitHND(mem) );
+return ( EVNInitPRN() & EVNInitHND() );
 }
 
 

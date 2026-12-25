@@ -117,9 +117,9 @@ static void *   rpstr_alloc(uint32_t len)
     }
 static void     rpstr_free(void *ptr,uint32_t len) { free(ptr);};
 static void *   rpstr_realloc(void *ptr,uint32_t len) { return realloc(ptr,len);};
-static void * (*my_alloc)(uint32_t len)=rpstr_alloc;
-static void   (*my_free)(void *,uint32_t len)=rpstr_free;
-static void * (*my_realloc)(void *,uint32_t len)=rpstr_realloc;
+static inline void * my_alloc(uint32_t a0) { return rpstr_alloc(a0); }
+static inline void my_free(void *a0, uint32_t a1) { rpstr_free(a0, a1); }
+static inline void * my_realloc(void *a0, uint32_t a1) { return rpstr_realloc(a0, a1); }
 
 
 
@@ -565,15 +565,6 @@ RPSTR_FUNC(Bool32) RPSTR_SetImportData(uint32_t dwType, void * pData)
 	switch(dwType)
 	{
 	CASE_DATA(RPSTR_Bool32_Fax100,Bool32,gbFax100);
-    case    RPSTR_FNIMP_ALLOC:
-        my_alloc=(void* (*)(uint32_t))(pData);
-        break;
-    case    RPSTR_FNIMP_REALLOC:
-        my_realloc=(void* (*)(void*, uint32_t))(pData);
-        break;
-    case    RPSTR_FNIMP_FREE:
-        my_free=(void (*)(void*, uint32_t))(pData);
-        break;
 
 	// 12.06.2002 E.P.
     case    RPSTR_FNIMP_LANGUAGE:

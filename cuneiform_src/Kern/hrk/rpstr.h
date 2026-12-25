@@ -77,7 +77,6 @@
 #ifndef __RECDEFS_H
 #include "recdefs.h"
 #endif
-#include "memfunc.h"
 
 #ifdef __RPSTR__
 #define RPSTR_FUNC  FUN_EXPO
@@ -102,13 +101,6 @@ enum RPSTRFunctionsExt {
 	RPSTR_FNCORRECTLINESPELL
 };
 enum RPSTRFunctionsImp {
-	RPSTR_FNIMP_ALLOC,
-	RPSTR_FNIMP_REALLOC,
-	RPSTR_FNIMP_FREE,
-	RPSTR_FNIMP_OPEN,
-	RPSTR_FNIMP_CLOSE,
-	RPSTR_FNIMP_READ,
-	RPSTR_FNIMP_WRITE,
 	RPSTR_FNIMP_LANGUAGE,
 	RPSTR_Bool32_Fax100
 };

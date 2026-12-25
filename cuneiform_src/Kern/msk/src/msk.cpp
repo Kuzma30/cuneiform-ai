@@ -401,7 +401,7 @@ MSK_FUNC(void)    MSKSetPlatform(int32_t cpu)
 
 
 
-MSK_FUNC(Bool32)  MSKInit( MemFunc* mem, const char *NameFile)
+MSK_FUNC(Bool32)  MSKInit(const char *NameFile)
 {
     unsigned int i,j,k;
     Limii=LIMI;

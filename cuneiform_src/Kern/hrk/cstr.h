@@ -73,7 +73,6 @@
 #ifndef __RECDEFS_H
 #include "recdefs.h"
 #endif
-#include "memfunc.h"
 
 #ifdef __CSTR__
 #define CSTR_FUNC  FUN_EXPO
@@ -165,15 +164,6 @@ enum CSTRFunctionsExt {
 	CSTR_GETPREVUP,
 	CSTR_GETLENGTH,
 	CSTR_FNTOTXT_COORD
-};
-enum CSTRFunctionsImp {
-	CSTR_FNIMP_ALLOC,
-	CSTR_FNIMP_REALLOC,
-	CSTR_FNIMP_FREE,
-	CSTR_FNIMP_OPEN,
-	CSTR_FNIMP_CLOSE,
-	CSTR_FNIMP_READ,
-	CSTR_FNIMP_WRITE
 };
 
 // 1    CSTR_FNNEWLINE      Образовать новую строку

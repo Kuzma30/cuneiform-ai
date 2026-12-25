@@ -62,7 +62,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    #endif
 
    /*#include "mskdefs.h"*/
-   #include "memfunc.h"
    #include "recdefs.h"
 
    #ifdef __MSK__
@@ -75,7 +74,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   MSK_FUNC(void)    MSKSetPlatform(int32_t cpu);
 
 ///
-  MSK_FUNC(Bool32)  MSKInit( MemFunc* mem, const char *NameFile );
+  MSK_FUNC(Bool32)  MSKInit(const char *NameFile );
 		// Start Initialization; TRUE - OK
 		// for mem==NULL need used internal memory functions from DLL
     // New call - after close library without MSKDone

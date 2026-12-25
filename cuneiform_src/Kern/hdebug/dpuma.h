@@ -64,7 +64,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef __RECDEFS_H
    #include "recdefs.h"
 #endif
-   #include "memfunc.h"
 */
 #ifdef __DPUMA__
   #define DPUMA_FUNC  FUN_EXPO

@@ -64,7 +64,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef __RECDEFS_H
    #include "recdefs.h"
 #endif
-   #include "memfunc.h"
 
    #ifdef __R35__
       #define R35_FUNC  FUN_EXPO
@@ -73,10 +72,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    #endif
 
 
-   R35_FUNC(Bool32)  R35InitNDX( MemFunc* mem);
-   R35_FUNC(Bool32)  R35InitHND( MemFunc* mem);
-   R35_FUNC(Bool32)  R35InitPRN( MemFunc* mem);
-   R35_FUNC(Bool32)  R35Init( MemFunc* mem);
+   R35_FUNC(Bool32)  R35InitNDX(void);
+   R35_FUNC(Bool32)  R35InitHND(void);
+   R35_FUNC(Bool32)  R35InitPRN(void);
+   R35_FUNC(Bool32)  R35Init(void);
       // Start Initialization; TRUE - OK
       // for mem==NULL need used internal memory functions from DLL
       // New call - after close library without R35Done

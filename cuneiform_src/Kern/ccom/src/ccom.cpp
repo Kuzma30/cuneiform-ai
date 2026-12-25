@@ -86,12 +86,12 @@ static void     ccom_fclose(FILE *file) { fclose(file);};
 static int      ccom_fread(void *dst, int len , int num,FILE *file) { return fread(dst,len,num,file);};
 static int      ccom_fwrite(void *dst, int len, int num,FILE *file) { return fwrite(dst,len,num,file);};
 
-static void * (*my_alloc)(uint32_t len)                 = ccom_alloc;
-static void   (*my_free )(void *,uint32_t len)          = ccom_free;
-static FILE * (*my_fopen)(const char *name,const char *type) = ccom_fopen;
-static void   (*my_fclose)(FILE *file)           = ccom_fclose;
-static int    (*my_fread) (void *dst, int len, int num,FILE *file) = ccom_fread;
-static int    (*my_fwrite)(void *dst, int len, int num,FILE *file) = ccom_fwrite;
+static inline void * my_alloc(uint32_t a0) { return ccom_alloc(a0); }
+static inline void my_free(void *a0, uint32_t a1) { ccom_free(a0, a1); }
+static inline FILE * my_fopen(const char *a0, const char *a1) { return ccom_fopen(a0, a1); }
+static inline void my_fclose(FILE *a0) { ccom_fclose(a0); }
+static inline int my_fread(void *a0, int a1, int a2, FILE *a3) { return ccom_fread(a0, a1, a2, a3); }
+static inline int my_fwrite(void *a0, int a1, int a2, FILE *a3) { return ccom_fwrite(a0, a1, a2, a3); }
 static Bool32 (*my_MakeLP)( RecRaster   *rRaster , uchar *lp, int16_t *lp_size, int16_t *numcomp)=NULL;
 
 /////////////////////
@@ -1508,24 +1508,6 @@ CCOM_FUNC(Bool32) CCOM_SetImportData(enum CCOMFunctionsImp dwType, void * pData)
   wLowRC = CCOM_ERR_NO;
 	switch(dwType)
 	{
-    case    CCOM_FNIMP_ALLOC:
-        my_alloc=reinterpret_cast<decltype(my_alloc)>(pData);
-        break;
-    case    CCOM_FNIMP_FREE:
-        my_free=reinterpret_cast<decltype(my_free)>(pData);
-        break;
-    case    CCOM_FNIMP_OPEN:
-        my_fopen=reinterpret_cast<decltype(my_fopen)>(pData);
-        break;
-    case    CCOM_FNIMP_CLOSE:
-        my_fclose=reinterpret_cast<decltype(my_fclose)>(pData);
-        break;
-    case    CCOM_FNIMP_READ:
-        my_fread=reinterpret_cast<decltype(my_fread)>(pData);
-        break;
-    case    CCOM_FNIMP_WRITE:
-        my_fwrite=reinterpret_cast<decltype(my_fwrite)>(pData);
-        break;
     case    CCOM_FNIMP_MAKELP:
         my_MakeLP=reinterpret_cast<decltype(my_MakeLP)>(pData);
         break;

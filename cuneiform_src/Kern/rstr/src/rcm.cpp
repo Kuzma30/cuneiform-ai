@@ -115,9 +115,9 @@ static void rstr_get_colors(int16_t row, int16_t col, int16_t w, int16_t h,
 	*ColorLtr = 0;
 }
 ;
-static void * (*my_realloc)(uchar*buf, uint32_t len) = rstr_realloc;
-static void * (*my_alloc)(uint32_t len) = rstr_alloc;
-static void (*my_free)(void *, uint32_t len) = rstr_free;
+static inline void *my_realloc(uchar *a0, uint32_t a1) { return rstr_realloc(a0, a1); }
+static inline void * my_alloc(uint32_t a0) { return rstr_alloc(a0); }
+static inline void my_free(void *a0, uint32_t a1) { rstr_free(a0, a1); }
 static void (*my_get_colors)(int16_t row, int16_t col, int16_t w, int16_t h,
 		int32_t *ColorLrt, int32_t *ColorBack) = rstr_get_colors;
 static int32_t RemoveDustIfPointLine(CSTR_line lin);
@@ -579,7 +579,7 @@ RSTR_FUNC(Bool32) RSTRSnapInit( void )
 	return TRUE;
 }
 
-RSTR_FUNC(Bool32) RSTRInit( MemFunc* mem )
+RSTR_FUNC(Bool32) RSTRInit(void)
 {
 	snap_init();
 	local_ret_error_code=0;
@@ -642,7 +642,7 @@ RSTR_FUNC(Bool32) RSTRInit( MemFunc* mem )
 	}
 #endif
 #ifdef _USE_LEO_
-	if( !LEOInit(0) ) {
+	if( !LEOInit() ) {
 		wLowRC = RSTR_ERR_NOINITRSTR;
 		fprintf(stderr, "LEO - RSTR_ERR_NOINITRSTR\n");
 		return FALSE;
@@ -1888,7 +1888,7 @@ RSTR_FUNC(Bool32) RSTR_Init(uint16_t wHightCode, Handle hStorage)
 {
 	wHeightRC = wHightCode;
 	wLowRC = RSTR_ERR_NO;
-	return RSTRInit( NULL );
+	return RSTRInit();
 }
 
 RSTR_FUNC(Bool32) RSTR_Done(void)
@@ -2565,12 +2565,6 @@ RSTR_FUNC(Bool32) RSTR_SetImportData (uint32_t dwType, const void * pData)
 			break;
 
 		}
-		case RSTR_FNIMP_FREE:
-		my_free=(void (*)(void*, uint32_t))((void*)pData);
-		break;
-		case RSTR_FNIMP_ALLOC:
-		my_alloc=(void* (*)(uint32_t))((void*)pData);
-		break;
 		case RSTR_FNIMP_GETCOLORS:
 		my_get_colors=(void (*)(short int, short int, short int, short int, int32_t*, int32_t*))((void*)pData);
 		break;

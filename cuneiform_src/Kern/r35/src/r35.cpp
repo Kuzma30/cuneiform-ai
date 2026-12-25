@@ -96,8 +96,8 @@ static void  (*close_image)(void)=ALL_close_image;
 static void* r35_alloc(uint32_t len){return malloc(len);}
 static void  r35_free(void *ptr,uint32_t len){ free(ptr);}
 
-static void* (*my_alloc)(uint32_t len)=r35_alloc;
-static void  (*my_free)(void *,uint32_t len)=r35_free;
+static inline void* my_alloc(uint32_t a0) { return r35_alloc(a0); }
+static inline void my_free(void *a0, uint32_t a1) { r35_free(a0, a1); }
 /***********************************/
 /************* COMPRESS ************/
 /***********************************/
@@ -941,63 +941,30 @@ return ;
 }
 
 // INIT & DONE
-R35_FUNC(Bool32)  R35InitNDX( MemFunc* mem )
+R35_FUNC(Bool32)  R35InitNDX(void)
 {
 Bool32  ret=TRUE;
-if( mem!=NULL )
-	{
-	my_alloc  = mem->alloc;
-	my_free   = mem->free;
-	}
-else
-	{
-	my_alloc  = r35_alloc;
-	my_free   = r35_free;
-	}
-
 ret = r35_init(NAME_NDX,   &tab3x5ndx,  &header3x5ndx);
 return ret;
 }
 
-R35_FUNC(Bool32)  R35InitHND( MemFunc* mem )
+R35_FUNC(Bool32)  R35InitHND(void)
 {
 Bool32  ret=TRUE;
-if( mem!=NULL )
-	{
-	my_alloc  = mem->alloc;
-	my_free   = mem->free;
-	}
-else
-	{
-	my_alloc  = r35_alloc;
-	my_free   = r35_free;
-	}
-
 ret = r35_init(NAME,       &tab3x5all,  &header3x5all);
 return ret;
 }
 
-R35_FUNC(Bool32)  R35InitPRN( MemFunc* mem )
+R35_FUNC(Bool32)  R35InitPRN(void)
 {
 Bool32  ret=TRUE;
-if( mem!=NULL )
-	{
-	my_alloc  = mem->alloc;
-	my_free   = mem->free;
-	}
-else
-	{
-	my_alloc  = r35_alloc;
-	my_free   = r35_free;
-	}
-
 ret = r35_init(NAME_PRINT, &tab3x5print,&header3x5print);
 return ret;
 }
 
-R35_FUNC(Bool32)  R35Init( MemFunc* mem )
+R35_FUNC(Bool32)  R35Init(void)
 {
-return R35InitNDX( mem ) & R35InitHND( mem ) & R35InitPRN( mem );
+return R35InitNDX() & R35InitHND() & R35InitPRN();
 }
 
 R35_FUNC(void)  R35Done(void)
