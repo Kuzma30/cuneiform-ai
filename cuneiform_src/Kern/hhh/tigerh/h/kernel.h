@@ -83,7 +83,6 @@ Bool kernel_set_enable_table_recog(uchar table_recog);
 Bool kernel_set_user_dict(uchar *user_dict);
 
 //  Error status functions
-const char *get_message(uint16_t code);
 
 //	Convetrt to text
 Bool convert_to_text(puchar edfile, puchar textfile, uint16_t options, uint16_t codepage,
@@ -143,7 +142,6 @@ int16_t Tiger_ImageRead(puchar buffer, uint16_t lth);
 uint32_t Tiger_ProcessPictures(puchar buffer, uint32_t lth);
 
 //	Immediate error report
-void Tiger_ReportError(uint16_t status, puchar message);
 
 // Progress Monitor
 Bool Tiger_ProgressStart(void);

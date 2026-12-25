@@ -110,8 +110,6 @@ void progress_finish(void) {
 #undef realloc
 #undef free
 
-void Tiger_ReportError(uint16_t status, puchar message) {
-}
 ;
 ;
 ;

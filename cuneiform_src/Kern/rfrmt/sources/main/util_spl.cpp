@@ -77,7 +77,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "decl.h"
 #include "frmtstate.h"
 	////////////// functions, which are moved from other modules //////////////
-static HWND h_found=NULL;
 
 /* These were in ful_txt.h. That caused missing symbols
  * so I moved them here. JussiP.
@@ -110,22 +109,7 @@ static void readSRECT(SRECT *r, FILE *f) {
     r->bottom = r16.bottom;
 }
 
-Bool __stdcall FindByPartOfTitle(
-    HWND hwnd,	    // handle to parent window
-    LPARAM lParam 	// application-defined value
-   )
-{
-   char title[256];
-   ::GetWindowText(hwnd, title, sizeof(title));
-   if (strstr(title, (char*)lParam))
-   {
-		 h_found=hwnd;
-      return FALSE;  // don't continue
-   }
-   return TRUE;
-}
 
-extern int ConsMess( const char* str, ... );
 /* // !!! Art - устарело
 
 #ifdef SUB_FRM

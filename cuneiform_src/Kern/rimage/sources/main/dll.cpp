@@ -72,7 +72,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //////////////////////////////////////////////////////////////////GLOBAL VARIABLES
 static uint16_t            gwHeightRC = 0;
 static uint16_t            gwLowRC = 0;
-static Handle            ghInst =  NULL;
 CRIControl *      Control_cri = NULL;
 static int32_t             InitCount =  0;
 
@@ -145,23 +144,6 @@ RIMAGE_FUNC(uint32_t) RIMAGE_GetReturnCode()
 		return 0;
 
 	return (uint32_t)(gwHeightRC<<16)|(gwLowRC - IDS_RIMAGE_ERR_NO);
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-RIMAGE_FUNC(char *) RIMAGE_GetReturnString(uint32_t dwError)
-{
-	uint16_t rc = (uint16_t)(dwError & 0xFFFF) + IDS_RIMAGE_ERR_NO;
-	static char szBuffer[512];
-
-	if( dwError >> 16 != gwHeightRC)
-		gwLowRC = IDS_RIMAGE_ERR_NOTIMPLEMENT;
-
-	if( rc >= IDS_RIMAGE_ERR_NO )
-		LoadString((HINSTANCE)ghInst,rc,(char *)szBuffer,sizeof(szBuffer));
-	else
-		return NULL;
-
-	return szBuffer;
 }
 //////////////////////////////////////////////////////////////////////////////////
 //

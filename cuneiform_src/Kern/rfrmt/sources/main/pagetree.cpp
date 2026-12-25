@@ -92,16 +92,16 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "freeatexit.h"
 
-	#define CONS_MESS1 1 ? 0 : ConsMess
-	#define CONS_MESS2 1 ? 0 : ConsMess
-	#define CONS_MESS3 1 ? 0 : ConsMess
-	#define CONS_MESS4 1 ? 0 : ConsMess
-	#define CONS_MESS6 1 ? 0 : ConsMess
-	#define CONS_MESS9 1 ? 0 : ConsMess
-	#define CONS_MESS20 1 ? 0 : ConsMess
-	#define CONS_MESS21 1 ? 0 : ConsMess
-	#define CONS_MESS22 1 ? 0 : ConsMess
-	#define CONS_MESS23 1 ? 0 : ConsMess
+	#define CONS_MESS1(...) ((void)0)  // console tracing, off
+	#define CONS_MESS2(...) ((void)0)  // console tracing, off
+	#define CONS_MESS3(...) ((void)0)  // console tracing, off
+	#define CONS_MESS4(...) ((void)0)  // console tracing, off
+	#define CONS_MESS6(...) ((void)0)  // console tracing, off
+	#define CONS_MESS9(...) ((void)0)  // console tracing, off
+	#define CONS_MESS20(...) ((void)0)  // console tracing, off
+	#define CONS_MESS21(...) ((void)0)  // console tracing, off
+	#define CONS_MESS22(...) ((void)0)  // console tracing, off
+	#define CONS_MESS23(...) ((void)0)  // console tracing, off
 
 #define  My_Debug ON
 #define  COLH   struct h_colh
@@ -172,38 +172,7 @@ void RtfAssignRect_CRect_CRect(tagRECT *s1,tagRECT *s2);
 //int16_t CreateEmptyRtfFile(void);
 
 ////////////// functions, which are moved from other modules //////////////
-static HWND h_found=NULL;
 
-int ConsMess( const char* str, ... )
-{
-   // 1. find window
-   h_found=NULL;
-   if (!h_found)
-      return 0;
-   // 2. make string
-   if (str==NULL)
-      return 0;
-   int count=0;
-
-   char strbuf[4096];   // string to be put
-   //   strbuf[0]='\n';
-   {  va_list list;
-      va_start(list, str );
-      count=vsprintf( strbuf, str, list );
-      va_end( list );
-      strcat(strbuf,"\r\n");
-   }
-   // 3. send message
-   COPYDATASTRUCT cd={0};
-   cd.dwData = 1354235;
-   cd.lpData = strbuf;
-   cd.cbData = count+10;
-
-#ifdef _MSC_VER
-   SendMessage( h_found, WM_COPYDATA, (WPARAM)0, (LPARAM)(&cd) );
-#endif
-   return count;
-}
 
 Bool Alik_sort_function( const void *a, const void *b)
 {

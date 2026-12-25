@@ -652,17 +652,6 @@ int GetMediumW(Rect16* pN,int n)
 }
 
 
-int GetMediumH(Rect16* pN,int n)
-{
- int medium=0,i=0;
-
- for(i=0;i<n;i++)
- {
-	 medium+=(pN[i].bottom-pN[i].top+1);
-
- }
- return medium/n;
-}
 
 
 Bool NegGetRaster(CPAGE_page hCPage,Rect16 N,RecRaster* rec,Bool vert)

@@ -1550,28 +1550,6 @@ return;
 }
 
 
-static void save_prot(void)
-        { // protocol for exernal viewer
-         uchar* p;
-         int16_t l;
-         FILE *ev;
-         uchar wr_ltr;
-         wr_ltr = 'c';
-         ev=fopen("sqprot.pro","a");
-         if (ev==NULL) ev=fopen("sqprot.pro","w");
-
-         fprintf(ev,"-2 '%c' 1\n00 %d\n-1 %d %d\n",wr_ltr,wr_ltr,(cdata.wcomp.w+7)>>3,cdata.wcomp.h);
-         p=cdata.work_raster;
-         l=((cdata.wcomp.w+7)>>3)*cdata.wcomp.h;
-         while(--l >= 0)
-          {
-           if (*p < 16) fprintf(ev,"0%1x",*p);
-           else         fprintf(ev,"%2x",*p);
-           p++;
-          }
-         fputc('\n',ev);
-         fclose(ev);
-        }
 
 
 extern void WriteInterval ( uchar *p, int x , int l);
@@ -1671,8 +1649,6 @@ static int store_MN(MN *locmn,int16_t upper, int16_t left, int16_t w, int16_t h,
 {
 if( !locmn )
     return FALSE;
-if( 0 )
-    save_prot();
 MN_to_line(locmn);
 
 

@@ -82,36 +82,6 @@ static int  *pHystogram           = NULL;
 static int  nHystColumns          = 0;
 static int  nHystColumnWidth      = 0;
 
-Bool HystogramAllocateBody (void)
-{
-    BLOCK *p;
-    int nBlockWidth;
-    int nBlockHeight;
-    int nMaxValue;
-
-    HystogramFreeData ();
-    nMaxValue = 0;
-
-    for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
-    {
-        nBlockWidth  = p -> Rect.xRight  - p -> Rect.xLeft + 1;
-        nBlockHeight = p -> Rect.yBottom - p -> Rect.yTop  + 1;
-
-        if (nBlockWidth > nMaxValue)
-            nMaxValue = nBlockWidth;
-
-        if (nBlockHeight > nMaxValue)
-            nMaxValue = nBlockHeight;
-    }
-
-    if (nMaxValue == 0)
-        return (FALSE);
-
-    nMaxValue++;
-    HystogramStorage.assign (nMaxValue, 0);
-    pHystogram = HystogramStorage.data ();
-    return (TRUE);
-}
 
 void HystogramFreeData (void)
 {

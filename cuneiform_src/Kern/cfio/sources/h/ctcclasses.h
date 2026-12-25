@@ -219,9 +219,6 @@ public:
 	CTCStorageHeader();
 	CTCStorageHeader(const CTCStorageHeader &) = delete;	// owns heap data or files
 	CTCStorageHeader & operator=(const CTCStorageHeader &) = delete;
-	CTCStorageHeader( CTCGlobalFile * pNewStorage,
-	                  uint32_t Flag = CFIO_FILE_READ|CFIO_FILE_WRITE,
-					  const char* pcNewStorageFolder = NULL );
 	~CTCStorageHeader();
 
 public:

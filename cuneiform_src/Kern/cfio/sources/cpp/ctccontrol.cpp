@@ -555,22 +555,3 @@ Bool32 CTCControl::DeleteFileFromDisk(Handle File) {
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 //end of file
 
-Bool32 CTCControl::GetFolder(uint32_t wFolder, char* pcBuff) {
-	switch (wFolder) {
-	case CFIO_TEMP_FOLDER:
-		CFIO_STRCPY(pcBuff, (char*) szTempFolder);
-		break;
-
-	case CFIO_FILE_FOLDER:
-		CFIO_STRCPY(pcBuff, (char*) szFileFolder);
-		break;
-
-	case CFIO_STORAGE_FOLDER:
-		CFIO_STRCPY(pcBuff, (char*) szStorageFolder);
-		break;
-
-	default:
-		return FALSE;
-	}
-	return TRUE;
-}

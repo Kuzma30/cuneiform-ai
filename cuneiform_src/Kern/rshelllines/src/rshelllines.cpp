@@ -420,13 +420,7 @@ struct FictInterval
 
 
 
-RSHELLLINES_FUNC( void) InitLine(DLine* linedata)
-{
-}
 
-RSHELLLINES_FUNC( void) FindDotLines(CCOM_handle hCCOM,CPAGE_page hCPAGE, CLINE_container hContainer)
-{
-}
 
 
 

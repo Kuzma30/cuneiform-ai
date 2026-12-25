@@ -86,44 +86,6 @@ CTCStorageHeader::CTCStorageHeader():CTCGlobalHeader()
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-	static char ShFolder[_MAX_PATH];
-	static char ShFile[_MAX_PATH + 4];
-	static char ShExtension[_MAX_PATH];
-	static char ShBuffer[_MAX_PATH + 4];
-//////////////////////////////////////////////////////////////////////////////////
-//
-CTCStorageHeader::CTCStorageHeader(CTCGlobalFile * pNewStorage,
-								   uint32_t wNewFlag,
-								   const char *pcNewStorageFolder )
-								   :CTCGlobalHeader(pNewStorage,NULL,0,wNewFlag)//, Contents()
-{
-	extern CTCControl * Control_ctc;
-
-	SetHandle(AcceptFile(pNewStorage));
-	SetFlag(wNewFlag);
-	SetHeaderSize( sizeof( class CTCFileHeader ) );
-
-	if ( pcNewStorageFolder && pcNewStorageFolder[0] != 0x0)
-	{
-		CFIO_GETFOLDERSITEMS(pcNewStorageFolder, ShFolder, ShFile, ShExtension);
-		// берем временную директорию
-		Control_ctc->GetFolder(CFIO_TEMP_FOLDER, ShFolder);
-		// отписываем туда
-		CFIO_MAKEPATH(pcFolder, ShFolder, ShFile, ShExtension);
-	}
-	else
-	{
-		Control_ctc->GetFolder(CFIO_TEMP_FOLDER, ShFolder);
-		CFIO_MAKEFOLDER(ShFolder);
-		//CreateDirectory(ShFolder, NULL);
-		unlink(ShFile);
-		CFIO_STRCPY(ShBuffer, ShFile);
-		CFIO_GETFOLDERSITEMS(ShBuffer, ShFolder, ShFile, ShExtension);
-		CFIO_MAKEPATH(pcFolder, ShFolder, ShFile, NULL);
-		//CFIO_STRCPY(pcFolder, ShFile);
-	}
-	//MAKEFULLPATH(pcFolder,StorageFolder,_MAX_PATH);
-}
 //////////////////////////////////////////////////////////////////////////////////
 //
 CTCStorageHeader::~CTCStorageHeader()

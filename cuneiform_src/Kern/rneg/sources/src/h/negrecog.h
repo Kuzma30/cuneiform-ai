@@ -105,7 +105,6 @@ void NegMoveMas(Rect16*,int&,int);
 void NegMoveMas(Rotating*,int,int);
 void NegPutLetter(uchar*,int&,RecAlt,Bool);
 int GetMediumW(Rect16*,int);
-int GetMediumH(Rect16*,int);
 Bool IfNegIn(NegList*,int,int,int,int,int);
 void NegAr2(uchar*,int,int);
 double NegStrControl(Rect16*,int,Bool,Rect16*);

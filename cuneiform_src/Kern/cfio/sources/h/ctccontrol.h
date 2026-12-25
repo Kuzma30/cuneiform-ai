@@ -112,7 +112,6 @@ public:
 // import functions
 public:
 	Bool32 SetFolder(uint32_t wFolder, char* pcBuff);
-	Bool32 GetFolder(uint32_t wFolder, char* pcBuff);
 
 // import functions
 public:

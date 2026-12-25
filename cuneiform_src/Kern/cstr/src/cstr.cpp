@@ -85,10 +85,8 @@ static void *   cstr_alloc(uint32_t len)
     return ma;
     }
 static void     cstr_free(void *ptr,uint32_t len) { free(ptr);};
-static void *   cstr_realloc(void *ptr,uint32_t len) { return realloc(ptr,len);};
 static inline void * my_alloc(uint32_t a0) { return cstr_alloc(a0); }
 static inline void my_free(void *a0, uint32_t a1) { cstr_free(a0, a1); }
-static inline void * my_realloc(void *a0, uint32_t a1) { return cstr_realloc(a0, a1); }
 static Bool32 RecRaster2rst(RecRaster *recr,CSTR_cell  *cell);
 /////////////////////
 // common functions

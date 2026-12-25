@@ -92,9 +92,6 @@ CLINE_FUNC CLINE_container CLINE_GetMainContainer() {
 	return (pMainCont);
 }
 
-CLINE_FUNC void CLINE_CleanContainer(CLINE_container container) {
-	CLINE_DelAllLines(container);
-}
 
 CLINE_FUNC int CLINE_GetLineCount(CLINE_container container) {
 	if (!container)
@@ -104,22 +101,6 @@ CLINE_FUNC int CLINE_GetLineCount(CLINE_container container) {
 	return phline->m_line.m_count;
 }
 
-CLINE_FUNC Bool32 CLINE_MoveLine(CLINE_container container_to,
-		CLINE_container container_from, CLINE_line line) {
-	if (!container_from || !container_to || !line)
-		return FALSE;
-
-	CHLine* phline_from = (container_from);
-	CHLine* phline_to = (container_to);
-	CLine* pline = (line);
-
-	if (!phline_from->m_line.Detach(pline))
-		return FALSE;
-
-	phline_to->m_line.Attach(pline);
-
-	return TRUE;
-}
 
 CLINE_FUNC CLINE_line CLINE_GetFirstLine(CLINE_container container) {
 	if (!container)
@@ -149,24 +130,7 @@ CLINE_FUNC CLINE_line CLINE_AddNewLine(CLINE_container container)
 	return (pline);
 }
 
-CLINE_FUNC void CLINE_DelLine(CLINE_container container,CLINE_line line)
-{
-	if(!container||!line)
-	return;
-	CHLine* phline=(container);
-	// _ASSERT( IfExistContainer(phline) );
-	CLine* pline=(line);
-	phline->m_line.Del( pline );
-}
 
-CLINE_FUNC void CLINE_DelAllLines(CLINE_container container)
-{
-	if(!container)
-	return;
-	CHLine* phline=(container);
-	// _ASSERT( IfExistContainer(phline) );
-	phline->m_line.FastDel();
-}
 
 CLINE_FUNC CPDLine CLINE_GetLineData(CLINE_line line)
 {
@@ -186,14 +150,6 @@ CLINE_FUNC Bool32 CLINE_SetLineData(CLINE_line line,CPDLine cpdata)
 	return CopyData(cpdata,&(pline->data),size_line);
 }
 
-CLINE_FUNC int CLINE_GetEventCount(CLINE_line line)
-{
-	if(!line)
-	return 0;
-	CLine* pline=((line));
-	// _ASSERT( IfExistLine(pline) );
-	return pline->m_event.m_count;
-}
 
 CLINE_FUNC CLINE_event CLINE_GetFirstEvent(CLINE_line line)
 {
@@ -213,16 +169,6 @@ CLINE_FUNC CLINE_event CLINE_GetNextEvent(CLINE_event event)
 	return ( pevent->next );
 }
 
-CLINE_FUNC CLINE_event CLINE_AddNewEvent(CLINE_line line)
-{
-	if(!line)
-	return 0;
-	CLine* pline=((line));
-	// _ASSERT( IfExistLine(pline) );
-	CLINE_event hevent=( pline->m_event.Add() );
-	pline->data.n_event=pline->m_event.m_count;
-	return hevent;
-}
 
 
 
@@ -235,78 +181,14 @@ CLINE_FUNC CPDEvent CLINE_GetEventData(CLINE_event event)
 	return (CPDEvent)(&(pevent->data));
 }
 
-CLINE_FUNC Bool32 CLINE_SetEventData(CLINE_event event,CPDEvent cpdata)
-{
-	if(!event)
-	return 0;
-	CEvent* pevent=((event));
-	// _ASSERT( IfExistEvent(pevent) );
-	return CopyData(cpdata,&(pevent->data),size_event);
-}
-
-CLINE_FUNC int CLINE_GetCutPointCount(CLINE_line line)
-{
-	if(!line)
-	return 0;
-	CLine* pline=((line));
-	// _ASSERT( IfExistLine(pline) );
-	return pline->m_cut_point.m_count;
-}
-
-CLINE_FUNC CLINE_cutpoint CLINE_GetFirstCutPoint(CLINE_line line)
-{
-	if(!line)
-	return 0;
-	CLine* pline=((line));
-	// _ASSERT( IfExistLine(pline) );
-	return ( pline->m_cut_point.GetRoot() );
-}
-
-CLINE_FUNC CLINE_cutpoint CLINE_GetNextCutPoint(CLINE_cutpoint cupoint)
-{
-	if(!cupoint)
-	return 0;
-	CCutPoint* pcupoint=((cupoint));
-	// _ASSERT( IfExistCutPoint(pcupoint) );
-	return ( pcupoint->next );
-}
-
-CLINE_FUNC CLINE_cutpoint CLINE_AddNewCutPoint(CLINE_line line)
-{
-	if(!line)
-	return 0;
-	CLine* pline=((line));
-	// _ASSERT( IfExistLine(pline) );
-	return ( pline->m_cut_point.Add() );
-}
 
 
-CLINE_FUNC void CLINE_DelAllCutPoints(CLINE_line line)
-{
-	if(!line)
-	return;
-	CLine* pline=((line));
-	/// _ASSERT( IfExistLine(pline) );
-	pline->m_cut_point.FastDel();
-}
 
-CLINE_FUNC CPDCutPoint CLINE_GetCutPointData(CLINE_cutpoint cupoint)
-{
-	if(!cupoint)
-	return 0;
-	CCutPoint* pcupoint=((cupoint));
-	// _ASSERT( IfExistCutPoint(pcupoint) );
-	return (CPDCutPoint)(&(pcupoint->data));
-}
 
-CLINE_FUNC Bool32 CLINE_SetCutPointData(CLINE_cutpoint cupoint,CPDCutPoint cpdata)
-{
-	if(!cupoint)
-	return 0;
-	CCutPoint* pcupoint=((cupoint));
-	// _ASSERT( IfExistCutPoint(pcupoint) );
-	return CopyData(cpdata,&(pcupoint->data),size_cupoint);
-}
+
+
+
+
 
 
 
@@ -335,14 +217,6 @@ CLINE_FUNC CLINE_interval CLINE_GetNextEventInv(CLINE_interval inv)
 	return ( pinv->next );
 }
 
-CLINE_FUNC CLINE_interval CLINE_AddNewEventInv(CLINE_event event)
-{
-	if(!event)
-	return 0;
-	CEvent* pevent=((event));
-	// _ASSERT( IfExistEvent(pevent) );
-	return ( pevent->m_interval.Add() );
-}
 
 
 
@@ -355,23 +229,7 @@ CLINE_FUNC CPDInterval CLINE_GetEventInvData(CLINE_interval inv)
 	return (CPDInterval)(&(pinv->data));
 }
 
-CLINE_FUNC Bool32 CLINE_SetEventInvData(CLINE_interval inv,CPDInterval cpdata)
-{
-	if(!inv)
-	return 0;
-	CInterval* pinv=((inv));
-	// _ASSERT( IfExistEventInv(pinv) );
-	return CopyData(cpdata,&(pinv->data),size_inv);
-}
 
-CLINE_FUNC int CLINE_GetCutPointInvCount(CLINE_cutpoint cupoint)
-{
-	if(!cupoint)
-	return 0;
-	CCutPoint* pcupoint=((cupoint));
-	// _ASSERT( IfExistLine(pline) );
-	return pcupoint->m_interval.m_count;
-}
 
 
 

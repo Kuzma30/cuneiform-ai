@@ -255,21 +255,7 @@ FOUND:
     }
 }
 
-void BlockSetRootsNumbers (BLOCK *p)
-{
-    ROOT *pRoot;
-
-    for (pRoot = p -> pRoots; pRoot != NULL; pRoot = pRoot -> u1.pNext)
-        pRoot -> nBlock = p -> nNumber;
-}
 
-void BlocksSetRootsNumbers (void)
-{
-    BLOCK *p;
-
-    for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
-        BlockSetRootsNumbers (p);
-}
 
 
 void BlocksFreeData (void)
