@@ -106,7 +106,7 @@ typedef struct tagRMPreProcessImage
 	uint32_t  gnLanguage;
 	uint32_t  gnTables;
 	Handle	hCPAGE;
-	Handle  hCCOM;
+	CCOM_handle  hCCOM;
 	Handle  hCLINE;
 	Handle  hDebugCancelSearchPictures;
 	Handle  hDebugCancelComponent;
@@ -127,7 +127,7 @@ typedef struct tagRMPreProcessImage
 	char *szLayoutFileName;
 	const char ** pglpRecogName;
 	void *  pinfo;
-	Handle* phLinesCCOM;
+	CCOM_handle* phLinesCCOM;
 	PBool32 pgneed_clean_line;
 	int32_t *  pgnNumberTables;
 	uint32_t  gnPictures;
@@ -161,7 +161,7 @@ typedef struct tagRMCBProgressPoints
 ////////////////////////////////////////////////////////////////////////////////////////////////
 #define DEC_FUN(a,b,c) typedef a (*FNRMARKER##b)c; RMARKER_FUNC(a) RMARKER_##b c
 DEC_FUN(Bool32, PageMarkup,          (PRMPreProcessImage,void*,int,void*,int));
-DEC_FUN(Bool32, SearchTableInZone,    (Handle hPage,Handle hCCOM,uint32_t perc,Rect32 rect));
+DEC_FUN(Bool32, SearchTableInZone,    (Handle hPage,CCOM_handle hCCOM,uint32_t perc,Rect32 rect));
 #undef DEC_FUN
 
 ///////////////

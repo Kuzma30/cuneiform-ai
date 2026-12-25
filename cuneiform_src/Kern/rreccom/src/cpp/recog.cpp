@@ -85,7 +85,7 @@ extern uint16_t gwLowRC_rrec;
 extern uchar*  lnOcrPath;
 /*********************************************************************************************/
 Bool32 rec_init(RRecComControl control, char *spath, uchar lang);
-void recog(Handle hCCOM, uint32_t flags);
+void recog(CCOM_handle hCCOM, uint32_t flags);
 void recog_evn(CCOM_comp* pcomp, bool if_use_gra);
 void make_raster(CCOM_comp* pcomp);
 //void recog_gra(RecVersions *v, CCOM_comp* pcomp);
@@ -98,7 +98,7 @@ extern Bool16 rec_set_alpha(uchar, uchar*);
 extern Bool16 rec_load_tables(uchar);
 //extern int32_t rec_gra_type_rec(uchar);
 /*********************************************************************************************/
-RRECCOM_FUNC(Bool32)  RRECCOM_Recog(Handle hCCOM, RRecComControl Control,char *spath, uchar lang)
+RRECCOM_FUNC(Bool32)  RRECCOM_Recog(CCOM_handle hCCOM, RRecComControl Control,char *spath, uchar lang)
 {
 	if (!rec_init(Control, (char*)lnOcrPath, lang)) return FALSE;
 
@@ -154,7 +154,7 @@ Bool32 rec_init(RRecComControl control, char *spath, uchar lang)
 	return TRUE;
 }
 /*********************************************************************************************/
-void recog(Handle hCCOM, uint32_t flags)
+void recog(CCOM_handle hCCOM, uint32_t flags)
 {
 	CCOM_comp* pcomp;
 

@@ -81,7 +81,7 @@ jmp_buf fatal_error_exit;
 
 int16_t nStrings;
 extern int16_t nIncline;
-Handle HCCOM;
+CCOM_handle HCCOM;
 Handle HCPAGE;
 
 struct PL;
@@ -118,7 +118,7 @@ extern Handle hDrawComp;
 extern BLOCK** pBlockPointer;
 
 //////////////////////////////////
-static void LayoutFromCPAGE(Handle hCPAGE,Handle hCCOM);
+static void LayoutFromCPAGE(Handle hCPAGE,CCOM_handle hCCOM);
 int IsInPoly(Point16 a, void * pPoly);
 Bool dphShowString;
 
@@ -127,7 +127,7 @@ void RotatePageToReal (void);
 void LayoutPart2 (void);
 void LayoutPart1 (void);
 void BlocksExtract (void);
-Bool32 ReadRoots(Handle hCCOM);
+Bool32 ReadRoots(CCOM_handle hCCOM);
 void EnableDebug(void);
 void progress_finish(void);
 void DrawRect(Handle wnd,uint32_t OperCode,uint32_t color,int top,int bottom,int left,int right);
@@ -137,11 +137,11 @@ Bool AddLenHstrMas(CHSTR_Objects** ppRc,int& len,int add);
 void PointedProc(void);
 Bool LineInCell(Rect32* CellRect,PL* po_li);
 void SomeDraw(void);
-void DrawComps(Handle hCCOM);
+void DrawComps(CCOM_handle hCCOM);
 
 
 
-RSELSTR_FUNC(Bool32) RSELSTR_ExtractTextStrings(Handle hCCOM,Handle hCPAGE)
+RSELSTR_FUNC(Bool32) RSELSTR_ExtractTextStrings(CCOM_handle hCCOM,Handle hCPAGE)
 {
  LDPUMA_Skip(RselstrTime);
  int t;
@@ -191,7 +191,7 @@ RSELSTR_FUNC(Bool32) RSELSTR_ExtractTextStrings(Handle hCCOM,Handle hCPAGE)
 }
 
 
-void PageLayoutStrings(Handle hCCOM,Handle hCPAGE)
+void PageLayoutStrings(CCOM_handle hCCOM,Handle hCPAGE)
 {
 	if(ReadRoots(hCCOM))
 	{
@@ -215,7 +215,7 @@ void PageLayoutStrings(Handle hCCOM,Handle hCPAGE)
 	}
 }
 
-void LayoutFromCPAGE(Handle hCPAGE,Handle hCCOM)
+void LayoutFromCPAGE(Handle hCPAGE,CCOM_handle hCCOM)
 {
 	Handle h = NULL;
 	POLY_	block;

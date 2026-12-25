@@ -113,7 +113,7 @@ RMARKER_FUNC(Bool32) RMARKER_PageMarkup(PRMPreProcessImage Image,void* vBuff,int
 	return rc;
 }
 
-RMARKER_FUNC(Bool32) RMARKER_SearchTableInZone(Handle hPage,Handle hCCOM,uint32_t perc,Rect32 rect)
+RMARKER_FUNC(Bool32) RMARKER_SearchTableInZone(Handle hPage,CCOM_handle hCCOM,uint32_t perc,Rect32 rect)
 {
 	return TRUE;
 }

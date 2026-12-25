@@ -654,7 +654,7 @@ Bool32 Filter(int32_t upper, int32_t left, int32_t w, int32_t h)
 }
 
 /*
-Bool IfBadCut(Handle hCCOM,Rect16* pRc,Rect16 Rc,int nRc,uchar* pmasp,CHstr* my_str)
+Bool IfBadCut(CCOM_handle hCCOM,Rect16* pRc,Rect16 Rc,int nRc,uchar* pmasp,CHstr* my_str)
 {
  if(my_str->neg)
 	 return FALSE;

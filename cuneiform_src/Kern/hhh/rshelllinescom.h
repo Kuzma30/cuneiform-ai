@@ -484,11 +484,11 @@ RSHELLLINES_FUNC(void)       DrawLosedVerticalLines(GLM* friendlinesmass, int Co
 //  void                     GetBigComps(Handle hCComp);
 RSHELLLINES_FUNC(void)       DrawBigComps(CLINE_handle hContainer); //
 
-RSHELLLINES_FUNC(void)       FindDotLines(Handle hCCOM,Handle hCPAGE, CLINE_handle hContainer); //
-  Bool                     GetDotComps(Handle hCCOM,Handle hCPAGE, HANDLE &hbuf,char* &pDotBuffer, int32_t *CountDotComps); //
-  void                     FindChains(Handle hCCOM, char* &pDotBuffer, int32_t CountDotComps, CLINE_handle hContainer); //
-  void                     CheckChains(Handle hCCOM, char* &pDotBuffer, int32_t BegIndex,int32_t CountDots, CLINE_handle hContainer); //
-  void                     AddNewDotLines(Handle hCCOM, char* &pDotBuffer, int32_t CountDots, CLINE_handle hContainer); //
+RSHELLLINES_FUNC(void)       FindDotLines(CCOM_handle hCCOM,Handle hCPAGE, CLINE_handle hContainer); //
+  Bool                     GetDotComps(CCOM_handle hCCOM,Handle hCPAGE, HANDLE &hbuf,char* &pDotBuffer, int32_t *CountDotComps); //
+  void                     FindChains(CCOM_handle hCCOM, char* &pDotBuffer, int32_t CountDotComps, CLINE_handle hContainer); //
+  void                     CheckChains(CCOM_handle hCCOM, char* &pDotBuffer, int32_t BegIndex,int32_t CountDots, CLINE_handle hContainer); //
+  void                     AddNewDotLines(CCOM_handle hCCOM, char* &pDotBuffer, int32_t CountDots, CLINE_handle hContainer); //
   void                     UnionBreakup(CLINE_handle hContainer); //
 
 RSHELLLINES_FUNC(void)       SetLinesAndCompsRelationship(CLINE_handle hContainer, CLINE_handle hFictContainer); //
@@ -518,7 +518,7 @@ RSHELLLINES_FUNC(Bool32)    RSL_SplitLine(CLINE_handle hLine, CLINE_handle hCont
 
 #define MAX_CROSS_POINTS 4
 
-RSHELLLINES_FUNC(int32_t)    RSL_VerifyShortLine(CPDLine pLine, Handle hCCOM, PAGEINFO* page_info, uchar lang, uchar debug_flags, int32_t *cross_point = NULL);
+RSHELLLINES_FUNC(int32_t)    RSL_VerifyShortLine(CPDLine pLine, CCOM_handle hCCOM, PAGEINFO* page_info, uchar lang, uchar debug_flags, int32_t *cross_point = NULL);
 RSHELLLINES_FUNC(Bool)  SL_GetRaster(Rect32* rect, uchar** ppData, PAGEINFO* page_info/*, CIMAGEBITMAPINFOHEADER* image_info*/); //
 
 

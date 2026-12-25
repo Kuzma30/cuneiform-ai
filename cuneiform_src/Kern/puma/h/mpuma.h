@@ -137,10 +137,10 @@ EXTERN Rect32 gRectTemplate VAL4(-1,-1,-1,-1);
 EXTERN char szFormatStorageName[] VAL("%sstorage.tmp");
 EXTERN char szFormatTbl1[] VAL("%stbl1%s.dat");
 EXTERN int32_t gnNumberTables VAL(0);
-EXTERN Handle hCCOM VAL(NULL);
+EXTERN CCOM_handle hCCOM VAL(NULL);
 EXTERN Handle hCPAGE VAL(NULL);
 EXTERN CLINE_handle hCLINE VAL(0);
-EXTERN Handle hLinesCCOM VAL(NULL);
+EXTERN CCOM_handle hLinesCCOM VAL(NULL);
 // компоненты с линиями
 EXTERN Handle ghEdPage VAL(NULL);
 // 1. Отладочная информаци
@@ -304,7 +304,7 @@ long _EnumPicture(long prev);
 // common.cpp
 void ClearAll(void);
 Bool32 rexcProgressStep(uint32_t);
-Bool32 ExtractComponents(Bool32 bIsRotate, Handle * prev_ccom, puchar name);
+Bool32 ExtractComponents(Bool32 bIsRotate, CCOM_handle * prev_ccom, puchar name);
 Bool32 RemoveLines(Handle hccom, Handle hcpage, puchar * pDIB);
 void SetOptionsToFRMT(void);
 Bool32 SaveToText(char * lpOutFileName, int code);

@@ -111,9 +111,9 @@ typedef struct tagRSPreProcessImage
 	Handle  hDebugCancelAutoTemplate;
 	Handle  hDebugEnableSearchSegment;
 	const char ** pglpRecogName;
-	Handle* phCCOM;
+	CCOM_handle* phCCOM;
 	void *  pinfo;
-	Handle* phLinesCCOM;
+	CCOM_handle* phLinesCCOM;
 	void *  phCLINE;
 	PBool32 pgneed_clean_line;
 	int32_t *  pgnNumberTables;

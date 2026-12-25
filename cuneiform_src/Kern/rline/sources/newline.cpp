@@ -162,7 +162,7 @@ extern Bool32 gbRSLT;
 // struct VerLine
 // {
 //     uint32_t wTbl;
-//     Handle hCCOM;
+//     CCOM_handle hCCOM;
 //     Handle hCPAGE;
 //     PBool32 pneed_clean;
 //     Bool32 bCheck;
@@ -192,11 +192,11 @@ void SetLineDegree(DLine* line);
 //void DeletePLines(CPageLines* PLines);
 Bool MyGetLines(/*CLINE_handle linecontainer,Handle hCPage,*/CLINE_handle hCLINE, int32_t* CountLines);
 void PrintLines(CLINE_handle hContainer, const char* FileName);
-Bool32 GlueLines(CLINE_handle hContainer, Handle hCCOM);
+Bool32 GlueLines(CLINE_handle hContainer, CCOM_handle hCCOM);
 Bool32 FindExtLines(CLINE_handle* hLinesMass, int32_t CountLines, CLINE_handle hExtContainer, Bool32 IsHor, CCOM_comp *pCompMass, int32_t CountMass, CLINE_handle hContainer);
 void MergeLines(CLINE_handle hLine, CLINE_handle hLineExt, CLINE_handle hContainer);
 Bool32 CheckAllLines(Rect32* CurrLine, const Rect32* pLine, Bool32 IsHor, int32_t nIncline, CLINE_handle* hLinesMass, int32_t CountLines, int32_t interval, int32_t long_line);
-int32_t getLineComps(CCOM_comp** pCompMass, int32_t max_width, int32_t max_height, Handle hCCOM);
+int32_t getLineComps(CCOM_comp** pCompMass, int32_t max_width, int32_t max_height, CCOM_handle hCCOM);
 int32_t countCompLen(CCOM_comp* pCompMass, int32_t CountComp, CPDLine pLine, CPDLine pLineExt, Bool32 IsHor);
 int32_t findFirstComp(CCOM_comp* pCompMass, int32_t CountComp, Rect32 RastRect, Bool32 IsHor);
 Bool32 CorrectDoubleLines(CLINE_handle hContainer);
@@ -206,7 +206,7 @@ int32_t findLostLines(CLINE_handle hCLINE, PAGEINFO* info);
 //PAGEINFO gl_page_info;
 /*----------------------------------------------------------------------------*/
 
-RLINE_FUNC(Bool32) RLINE_LinesPass1(Handle hCPage,Handle hCCOM,void* phCLINE,PBool32 pgneed_clean_line, Bool32 sdl, uchar lang)
+RLINE_FUNC(Bool32) RLINE_LinesPass1(Handle hCPage,CCOM_handle hCCOM,void* phCLINE,PBool32 pgneed_clean_line, Bool32 sdl, uchar lang)
 {
 //int32_t* a = new int32_t;
 
@@ -717,7 +717,7 @@ RLINE_FUNC(Bool32) RLINE_LinesPass1(Handle hCPage,Handle hCCOM,void* phCLINE,PBo
  }
 
  if (sdl)
-     DeleteBadDotLine(hCLINE,(CCOM_handle)hCCOM,hCPage);
+     DeleteBadDotLine(hCLINE,hCCOM,hCPage);
 
 // LDPUMA_ConsoleN("Складка в контейнер %d",clock()-time);
  LDPUMA_Skip(Epilog2);
@@ -737,7 +737,7 @@ RLINE_FUNC(Bool32) RLINE_LinesPass1(Handle hCPage,Handle hCCOM,void* phCLINE,PBo
 }
 
 
-RLINE_FUNC(Bool32) RLINE_LinesPass3(Handle hCPAGE,CLINE_handle hCLINE, Handle hCCOM, uchar lang)
+RLINE_FUNC(Bool32) RLINE_LinesPass3(Handle hCPAGE,CLINE_handle hCLINE, CCOM_handle hCCOM, uchar lang)
 {
  return TRUE;
 }
@@ -1966,7 +1966,7 @@ static int CompareCompByUpper( const void *elem1, const void *elem2 )
 }
 
 /***********************************************************************************************/
-RLINE_FUNC(Bool32) RLINE_LinesPass2(Handle hCCOM,void* phCLINE, Handle hCPAGE)
+RLINE_FUNC(Bool32) RLINE_LinesPass2(CCOM_handle hCCOM,void* phCLINE, Handle hCPAGE)
 {
 	if (!LDPUMA_Skip(hLinesPass2)) return TRUE;
 
@@ -2133,7 +2133,7 @@ Bool32 CorrectDoubleLines(CLINE_handle hContainer)
 }
 
 /***********************************************************************************************/
-Bool32 GlueLines(CLINE_handle hContainer, Handle hCCOM)
+Bool32 GlueLines(CLINE_handle hContainer, CCOM_handle hCCOM)
 {
 	if (!LDPUMA_Skip(hLinesPass2DebugSkipGlue)) return TRUE;
 
@@ -2810,7 +2810,7 @@ Bool32 CheckAllLines(Rect32* CurrLine, const Rect32* pLine, Bool32 IsHor, int32_
 }
 
 /**********************************************************************************************/
-int32_t getLineComps(CCOM_comp** pCompMass, int32_t max_width, int32_t max_height, Handle hCCOM)
+int32_t getLineComps(CCOM_comp** pCompMass, int32_t max_width, int32_t max_height, CCOM_handle hCCOM)
 {
 	int32_t CountComps = 0;
 	CCOM_comp *hcomp;

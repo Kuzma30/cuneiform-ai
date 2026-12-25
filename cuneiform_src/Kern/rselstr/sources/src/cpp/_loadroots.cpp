@@ -216,7 +216,7 @@ Bool32 Close_Res_Log( void )
 }
 
 
-Bool32 FillBigLetters (Handle hCCOM,Handle hCPAGE)
+Bool32 FillBigLetters (CCOM_handle hCCOM,Handle hCPAGE)
 {
 	Handle BlockType;
 	Handle pBlock;
@@ -245,7 +245,7 @@ Bool32 FillBigLetters (Handle hCCOM,Handle hCPAGE)
 }
 
 
-Bool32 FillPicsInTables(Handle hCCOM, Handle hCPAGE)
+Bool32 FillPicsInTables(CCOM_handle hCCOM, Handle hCPAGE)
 {
 	POLY_	block;
 	Handle h = NULL;
@@ -299,7 +299,7 @@ Bool32 IsNotBigLetter (CCOM_comp *comp)
 
 /************************************************************************/
 
-Bool32 ReadRoots(Handle hCCOM)
+Bool32 ReadRoots(CCOM_handle hCCOM)
 {
 	CCOM_comp * comp = NULL;
 	Handle		pPage;

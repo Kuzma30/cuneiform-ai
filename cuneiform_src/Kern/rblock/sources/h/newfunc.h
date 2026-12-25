@@ -78,20 +78,20 @@ Edef FNRBLOCK_ProgressFinish  fnProgressFinish_rblock		VAL(NULL);
 void InitDebug(void);
 void DoneDebug(void);
 
-Bool32 ReadRoots(Handle hCCOM, Bool32 BLOCKS);
+Bool32 ReadRoots(CCOM_handle hCCOM, Bool32 BLOCKS);
 
 void PageLayoutPart1 (void);
 void PageLayoutPart2 (void);
 
-void PageLayoutBlocks(Handle hCCOM);
-void PageLayoutStrings(Handle hCCOM,Handle hCPAGE);
+void PageLayoutBlocks(CCOM_handle hCCOM);
+void PageLayoutStrings(CCOM_handle hCCOM,Handle hCPAGE);
 
 void SetReturnCode_rblock(uint32_t rc);
 uint32_t GetReturnCode_rblock( void );
 char * GetModulesString(uint32_t dwError);
 
 Bool32 OutputFragments( Handle hPage );
-void CalculatePageIncline(Handle hCCOM, int32_t * lpNominator, int32_t * lpDenominator);
+void CalculatePageIncline(CCOM_handle hCCOM, int32_t * lpNominator, int32_t * lpDenominator);
 
 Bool32 Open_Res_Log( void );
 Bool32 Close_Res_Log( void );

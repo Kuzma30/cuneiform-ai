@@ -185,7 +185,7 @@ EXC_FUNC(Bool32)  REXCExtraDIB(ExcControl ExCW,
     int32_t TemplCol, int32_t TemplRow, int32_t TemplWid, int32_t TemplHei);
 // 5    REXC_FNGETCONTAINER   Получить код контейнера с компонентами
 typedef  int32_t (*FNREXC_GetContainer)(void);
-EXC_FUNC(Handle)  REXCGetContainer(void);
+EXC_FUNC(CCOM_handle)  REXCGetContainer(void);
 // 6    REXC_FNGETLENEREP     Получить интервальное представление
 typedef  Bool32  (*FNREXC_MakeLP)( RecRaster   *rRaster , uchar *lp, int16_t *lp_size, int16_t *numcomp);
 EXC_FUNC(Bool32)     REXCMakeLP  ( RecRaster   *rRaster , uchar *lp, int16_t *lp_size, int16_t *numcomp);
@@ -202,8 +202,8 @@ typedef Bool32 (*FNREXC_GetOrient)(uchar *ori);
 EXC_FUNC(Bool32) REXC_GetOrient(uchar *ori);
 -*/
 // 10   REXC_FNMN2CCOM      из MN в CCOM_comp
-typedef CCOM_comp*   (*FNREXC_MN2CCOM)(Handle hCCOM,Handle hmn);
-EXC_FUNC(CCOM_comp*)   REXC_MN2CCOM(Handle hCCOM,Handle hmn);
+typedef CCOM_comp*   (*FNREXC_MN2CCOM)(CCOM_handle hCCOM,Handle hmn);
+EXC_FUNC(CCOM_comp*)   REXC_MN2CCOM(CCOM_handle hCCOM,Handle hmn);
 // 11   REXC_FNGETINVERTION инверсный ли образ (белое на чёрном)
 typedef Bool32 (*FNREXC_GetInvertion)(uchar *inv);
 EXC_FUNC(Bool32) REXC_GetInvertion(uchar *inv);

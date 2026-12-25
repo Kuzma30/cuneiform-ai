@@ -200,7 +200,7 @@ Bool32 MyFiltrateIn (int32_t upper, int32_t left, int32_t w, int32_t h)
 ////////////////////////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////////////////////////
-Bool32 PicturesSecondStage(Handle hCCOM,Handle hCPAGE)
+Bool32 PicturesSecondStage(CCOM_handle hCCOM,Handle hCPAGE)
 {
 	/************** final union all crossed and included pictures ******************/
 
@@ -488,7 +488,7 @@ Bool32 PicturesSecondStage(Handle hCCOM,Handle hCPAGE)
 	return TRUE;
 }
 
-Bool32 FillBigLetters (Handle hCCOM,Handle hCPAGE)
+Bool32 FillBigLetters (CCOM_handle hCCOM,Handle hCPAGE)
 {
 	Handle BlockType;
 	Handle pBlock;
@@ -518,7 +518,7 @@ Bool32 FillBigLetters (Handle hCCOM,Handle hCPAGE)
 }
 
 
-Bool32 FillPicsInTables (Handle hCCOM,Handle hCPAGE)
+Bool32 FillPicsInTables (CCOM_handle hCCOM,Handle hCPAGE)
 {
 	POLY_	block;
 	Handle h = NULL;
@@ -574,7 +574,7 @@ Bool32 IsNotBigLetter (CCOM_comp *comp)
 
 /************************************************************************/
 
-Bool32 ReadRoots(Handle hCCOM, Bool32 BLOCKS)
+Bool32 ReadRoots(CCOM_handle hCCOM, Bool32 BLOCKS)
 {
 	CCOM_comp * comp = NULL;
 	Handle		pPage;

@@ -147,19 +147,19 @@ for(i=0;i<8;i++)
 new_cont->kill_dust_mode=FALSE;
 }
 new_cont->language=-1;
-return (CCOM_handle)new_cont;
+return new_cont;
 }
 
 CCOM_FUNC(Bool32)      CCOM_GetContainerVolume(CCOM_handle hcont)
 {
-CCOM_cont *cont=(CCOM_cont*)hcont;
+CCOM_cont *cont=hcont;
 return cont->nall;
 }
 
 
 CCOM_FUNC(Bool32)      CCOM_DeleteContainer(CCOM_handle hcont)
 {
-CCOM_cont *curr, *cont=(CCOM_cont*)hcont, *prev, *next;
+CCOM_cont *curr, *cont=hcont, *prev, *next;
 CCOM_comp * next_comp, *current;
 
 for( curr=top.next; curr!=&tail && curr!=cont; curr=curr->next);
@@ -192,7 +192,7 @@ CCOM_cont * i, *inext;
 for( i=top.next;i && i!=&tail ; i=inext)
 	{
 	inext = i->next;
-    CCOM_DeleteContainer((CCOM_handle)i);
+    CCOM_DeleteContainer(i);
 	}
 
 wLowRC=CCOM_ERR_NO;
@@ -245,7 +245,7 @@ CCOM_FUNC(char*)   CCOM_GetReturnString(uint32_t dwError)
 
 static Bool32  ccom_to_many_comps(CCOM_handle hcont)
 {
-CCOM_cont * cont=(CCOM_cont *)hcont;
+CCOM_cont * cont=hcont;
 return !cont->kill_dust_mode &&
         cont->nsmall[1]>(cont->nall-cont->nsmall[1])*3 &&
         cont->nall>3000;
@@ -253,7 +253,7 @@ return !cont->kill_dust_mode &&
 
 static Bool32  ccom_small_dust(CCOM_comp * comp,CCOM_handle hcont)
 {
-CCOM_cont * cont=(CCOM_cont *)hcont;
+CCOM_cont * cont=hcont;
 int32_t sz=(comp->w>comp->h?comp->w:comp->h);
 if( cont->nsmall[2]>(cont->nall-cont->nsmall[1]-cont->nsmall[2])*3 &&
         cont->nall-cont->nsmall[1]>3000 )
@@ -264,7 +264,7 @@ return sz<2;
 CCOM_FUNC(CCOM_comp     *) CCOM_New(CCOM_handle hcont, int32_t upper, int32_t left, int32_t w, int32_t h)
 {
   CCOM_comp * new_comp;
-  CCOM_cont * cont=(CCOM_cont *)hcont;
+  CCOM_cont * cont=hcont;
   if( w<1 ||h<1 || !cont )
     {
     wLowRC=CCOM_ERR_VALUE;
@@ -520,7 +520,7 @@ return TRUE;
 static CCOM_comp *  CCOM_DeleteComp(CCOM_handle hcont,CCOM_comp * comp)
 {
 CCOM_comp   * next=comp->next_comp;
-CCOM_cont   * cont=(CCOM_cont *)hcont;
+CCOM_cont   * cont=hcont;
 CCOM_USER_BLOCK  * ub, * ubc;
 
 {
@@ -549,7 +549,7 @@ return next;
 CCOM_FUNC(Bool32)          CCOM_Delete(CCOM_handle hcont,CCOM_comp * comp)
 {
 CCOM_comp   * curr;
-CCOM_cont   * cont=(CCOM_cont *)hcont;
+CCOM_cont   * cont=hcont;
 //CCOM_USER_BLOCK  * ub, * ubc;
 if( !comp || !cont)
     {
@@ -656,7 +656,7 @@ return NULL;
 
 CCOM_FUNC(CCOM_comp     *) CCOM_GetFirst(CCOM_handle hcont, Bool32 (*filtrate)(int32_t upper, int32_t left, int32_t w, int32_t h) )
 {
-CCOM_cont * cont=(CCOM_cont*)hcont;
+CCOM_cont * cont=hcont;
 CCOM_comp * curr;
 
 if( !cont )
@@ -1139,7 +1139,7 @@ return TRUE;
 
 CCOM_FUNC(Bool32)   CCOM_Backup(CCOM_handle hcont)
 {
-CCOM_cont *curr, *cont=(CCOM_cont*)hcont;
+CCOM_cont *curr, *cont=hcont;
 CCOM_comp *current;
 
 for( curr=top.next; curr!=&tail && curr!=cont; curr=curr->next);
@@ -1304,7 +1304,7 @@ return TRUE;
 
 CCOM_FUNC(Bool32)     CCOM_ClearContatiner(CCOM_handle hcont)
 {
-CCOM_cont *curr, *cont=(CCOM_cont*)hcont;
+CCOM_cont *curr, *cont=hcont;
 CCOM_comp * next_comp, *current;
 
 for( curr=top.next; curr!=&tail && curr!=cont; curr=curr->next);
@@ -1326,7 +1326,7 @@ return TRUE;
 
 CCOM_FUNC(Bool32)     CCOM_CompressContatiner(CCOM_handle hcont)
 {
-CCOM_cont *curr, *cont=(CCOM_cont*)hcont;
+CCOM_cont *curr, *cont=hcont;
 CCOM_comp * next_comp, *current;
 
 if( !cont->kill_dust_mode )
@@ -1352,7 +1352,7 @@ return TRUE;
 
 CCOM_FUNC(Bool32)     CCOM_SetLanguage(CCOM_handle hcont,int16_t language)
 {
-CCOM_cont *cnt=(CCOM_cont*)hcont;
+CCOM_cont *cnt=hcont;
 if( !hcont )
     {
     wLowRC=CCOM_ERR_NULL;
@@ -1365,7 +1365,7 @@ return TRUE;
 
 CCOM_FUNC(Bool32)     CCOM_GetLanguage(CCOM_handle hcont,int16_t *language)
 {
-CCOM_cont *cnt=(CCOM_cont*)hcont;
+CCOM_cont *cnt=hcont;
 if( !hcont )
     {
     wLowRC=CCOM_ERR_NULL;

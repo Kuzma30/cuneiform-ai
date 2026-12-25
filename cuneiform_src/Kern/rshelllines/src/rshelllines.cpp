@@ -76,6 +76,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "cpage.h"
 #include "ctiimage.h"
 #include "dpuma.h"
+#include "rstuff.h"	// before rshelllines.h: it #defines step
 #include "rshelllinescom.h"
 #include "rshelllines.h"
 #include "rsl.h"
@@ -122,39 +123,7 @@ HANDLE			  hDebugFragOwnerControl = NULL;
 
 typedef Bool32 (*FNPUMA_XSetTemplate)(Rect32 rect);
 typedef Bool32 (*FNPUMA_XGetTemplate)(Rect32 *pRect);
-typedef struct tagRSPreProcessImage
-{
-    puchar	*pgpRecogDIB;
-    Bool32	gbAutoRotate;
-    Bool32  gbDotMatrix;
-    Bool32  gbFax100;
-    uint32_t  gnLanguage;
-    uint32_t  gnTables;
-    Handle	hCPAGE;
-    Handle  hDebugCancelSearchPictures;
-    Handle  hDebugCancelComponent;
-    Handle  hDebugCancelTurn;
-    Handle  hDebugCancelSearchLines;
-    Handle  hDebugCancelVerifyLines;
-    Handle  hDebugCancelSearchDotLines;
-    Handle  hDebugCancelRemoveLines;
-    Handle  hDebugCancelSearchTables;
-    Handle  hDebugCancelAutoTemplate;
-    Handle  hDebugEnableSearchSegment;
-    char ** pglpRecogName;
-    Handle* phCCOM;
-    void *  pinfo;
-    Handle* phLinesCCOM;
-    void *  phCLINE;
-    PBool32 pgneed_clean_line;
-    int32_t *  pgnNumberTables;
-    uint32_t  gnPictures;
-    Bool32* pgrc_line;
-    Rect32  gRectTemplate;
-    FNPUMA_XSetTemplate fnXSetTemplate;
-    FNPUMA_XGetTemplate fnXGetTemplate;
-    char *szLayoutFileName;
-} RSPreProcessImage, *PRSPreProcessImage;
+// RSPreProcessImage comes from rstuff.h (this file had a stale copy)
 
 Bool32 AboutLines (PRSPreProcessImage Image, Bool32 *BadScan, int32_t *ScanQual);
 
@@ -682,7 +651,7 @@ RSHELLLINES_FUNC( void) InitLine(DLine* linedata)
 {
 }
 
-RSHELLLINES_FUNC( void) FindDotLines(Handle hCCOM,Handle hCPAGE, CLINE_handle hContainer)
+RSHELLLINES_FUNC( void) FindDotLines(CCOM_handle hCCOM,Handle hCPAGE, CLINE_handle hContainer)
 {
 }
 
@@ -708,7 +677,7 @@ RSHELLLINES_FUNC(void) FindGroupOfExtensibleLines(CLINE_handle hContainer, GLM* 
 {
 }
 
-RSHELLLINES_FUNC(int32_t) RSL_VerifyShortLine(CPDLine pLine, Handle hCCOM, PAGEINFO* page_info, uchar lang, uchar debug_flags, int32_t *cross_point)
+RSHELLLINES_FUNC(int32_t) RSL_VerifyShortLine(CPDLine pLine, CCOM_handle hCCOM, PAGEINFO* page_info, uchar lang, uchar debug_flags, int32_t *cross_point)
 {
     return 0;
 }

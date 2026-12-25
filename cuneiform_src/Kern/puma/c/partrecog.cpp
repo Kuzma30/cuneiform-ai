@@ -99,7 +99,7 @@ static void   rselstrProgressFinish( void )
 }
 
 ////////////////////////////////////////
-static Bool32 MakeStrings(Handle hccom,Handle hcpage)
+static Bool32 MakeStrings(CCOM_handle hccom,Handle hcpage)
 {
 	Bool32 rc = TRUE;
 	if(LDPUMA_Skip(hDebugStrings))

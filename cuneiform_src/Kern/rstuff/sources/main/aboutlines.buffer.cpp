@@ -84,7 +84,7 @@ Bool GetSomeKeys_rv (void *vB, Handle *pKeyHor, Handle *pKeyVer
 					 , int *pCntHor, int *pCntVer, char *pStr);
 Bool LoadLinesTotalInfo_rv (Handle hC, void *vB, char *pStr);
 Bool LoadLinesSpecInfo (Handle hC, void *vB, Handle Key, int Cnt);
-Bool LoadComps_rv (Handle hC, void *vB, char *pStr, int Filter);
+Bool LoadComps_rv (CCOM_handle hC, void *vB, char *pStr, int Filter);
 Bool ReferForLinesAM (void *vLinePool, void *vB, int Aim);
 Bool ReferForLinesVP (void *vLti, void *vB);
 /*----------------------------------------------------------------------------*/
@@ -153,7 +153,7 @@ Bool LoadData_rv (Handle hC, int Type, void *vB, char *pStr, int Filter)
 			}
 			return RV_TRUE;
 		case UN_LD_CompRe :
-			ret = LoadComps_rv (hC, vB, pStr, Filter); //t-e-d
+			ret = LoadComps_rv ((CCOM_handle)hC, vB, pStr, Filter); // hC is a CCOM container for this Type
 			if (ret==RV_DOUBT)
 				CleanLastDataPart (vB);
 			return ret;

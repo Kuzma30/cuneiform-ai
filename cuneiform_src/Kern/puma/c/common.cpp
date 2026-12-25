@@ -113,7 +113,7 @@ Bool32 rexcProgressStep  (uint32_t step)
 	return ProgressStep(2,NULL,step);
 }
 ///////////////////////////////////////////////////////
-Bool32  ExtractComponents( Bool32 bIsRotate, Handle * prev_ccom, puchar name)
+Bool32  ExtractComponents( Bool32 bIsRotate, CCOM_handle * prev_ccom, puchar name)
 {
 	Bool32 rc = TRUE;
 	ExcControl      exc = {0};
@@ -125,7 +125,7 @@ Bool32  ExtractComponents( Bool32 bIsRotate, Handle * prev_ccom, puchar name)
     }
     else
     {
-        CCOM_DeleteContainer((CCOM_handle)hCCOM);
+        CCOM_DeleteContainer(hCCOM);
         hCCOM=NULL;
     }
 
@@ -179,7 +179,7 @@ Bool32  ExtractComponents( Bool32 bIsRotate, Handle * prev_ccom, puchar name)
 
 	if(rc)
 	{
-		hCCOM = (Handle)REXCGetContainer();
+		hCCOM = REXCGetContainer();
 		if(hCCOM==0)
 		{
 			SetReturnCode_puma(REXC_GetReturnCode());
@@ -189,7 +189,7 @@ Bool32  ExtractComponents( Bool32 bIsRotate, Handle * prev_ccom, puchar name)
 	}
 	if(rc)
 	{
-		hCCOM = (Handle)REXCGetContainer();
+		hCCOM = REXCGetContainer();
 		if(hCCOM==0)
 		{
 			SetReturnCode_puma(REXC_GetReturnCode());
@@ -339,13 +339,13 @@ Bool32 RemoveLines(Handle hccom,Handle hcpage,puchar * lppDIB)
 		*lppDIB = (puchar)hDIB;
 		if(rc)
 		{
-        if( CCOM_GetContainerVolume((CCOM_handle)hCCOM)<60000 &&
+        if( CCOM_GetContainerVolume(hCCOM)<60000 &&
             MyGetZher ((void**)victim, &nvict, 100, hcpage) && nvict )
             yes_victim = TRUE;
 
         if( !yes_victim )
             {
-            CCOM_DeleteContainer((CCOM_handle)hCCOM);
+            CCOM_DeleteContainer(hCCOM);
             hCCOM=0;
             }
 
@@ -364,7 +364,7 @@ Bool32 RemoveLines(Handle hccom,Handle hcpage,puchar * lppDIB)
 		if(rc)
 		{
 
-			hCCOM = (Handle)REXCGetContainer();
+			hCCOM = REXCGetContainer();
 			if(hCCOM==0)
 			{
 				SetReturnCode_puma(REXC_GetReturnCode());
@@ -376,7 +376,7 @@ Bool32 RemoveLines(Handle hccom,Handle hcpage,puchar * lppDIB)
 //
 //                 Refersh CCOM
 //
-                CCOM_comp   *exa=CCOM_GetFirst((CCOM_handle)hLinesCCOM,NULL);
+                CCOM_comp   *exa=CCOM_GetFirst(hLinesCCOM,NULL);
 
                 if( yes_victim )
                 {
@@ -403,9 +403,9 @@ Bool32 RemoveLines(Handle hccom,Handle hcpage,puchar * lppDIB)
                 for(i=0;i<nvict;i++)
                     {
                     exa = victim[i];
-                    if( remove_overlayed(exa,(CCOM_handle)hCCOM) )
+                    if( remove_overlayed(exa,hCCOM) )
                         {
-                        CCOM_comp   *dup=CCOM_New((CCOM_handle)hCCOM,exa->upper,exa->left,exa->w,exa->h);
+                        CCOM_comp   *dup=CCOM_New(hCCOM,exa->upper,exa->left,exa->w,exa->h);
                         if( dup )
                             {
                             CCOM_Store(dup,0,
@@ -420,7 +420,7 @@ Bool32 RemoveLines(Handle hccom,Handle hcpage,puchar * lppDIB)
                         }
                     }
                 }
-                CCOM_DeleteContainer((CCOM_handle)hLinesCCOM);
+                CCOM_DeleteContainer(hLinesCCOM);
                 }
 			}
 			else

@@ -202,7 +202,7 @@ Bool32 DeleteRootsFromPictures (void)
 	return TRUE;
 }
 
-Bool32 SearchPicturesSecond (Handle hCCOM, Bool32 BLOCKS, CCOM_comp * comp)
+Bool32 SearchPicturesSecond (CCOM_handle hCCOM, Bool32 BLOCKS, CCOM_comp * comp)
 {
 	return TRUE;
 }

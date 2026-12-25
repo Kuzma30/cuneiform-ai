@@ -802,7 +802,7 @@ return REXCExtra(ExCW,
     TemplCol, TemplRow, TemplWid, TemplHei, foto_metric );
 }
 
-Handle  REXCGetContainer(void)
+CCOM_handle  REXCGetContainer(void)
 {
 return NumContainer ;
 }
@@ -1778,10 +1778,10 @@ alone_comp();
 return TRUE;
 }
 
-EXC_FUNC(CCOM_comp*)   REXC_MN2CCOM(Handle hCCOM,Handle hmn)
+EXC_FUNC(CCOM_comp*)   REXC_MN2CCOM(CCOM_handle hCCOM,Handle hmn)
 {
 MN *locmn=(MN*)hmn;
-CCOM_handle hccom=(CCOM_handle)hCCOM;
+CCOM_handle hccom=hCCOM;
 CCOM_comp   *curr_comp;
 if( ExControl & Ex_NoContainer )
     return (CCOM_comp*)0;

@@ -133,7 +133,7 @@ extern Handle hWndTurn;
 extern Handle hDebugPrintResolution;
 
 Bool32    AutoTemplate          ( PRSPreProcessImage );
-void checkResolution(Handle hCCOM, Handle hCPAGE);
+void checkResolution(CCOM_handle hCCOM, Handle hCPAGE);
 ////////////////////////////////////////////////////////////////////////////////
 // Нормализация сырь
 // (07.07.2000) Изначально взято из puma.dll без изменений
@@ -240,7 +240,7 @@ Bool32 SearchNewLines( PRSPreProcessImage Image )
 
 Bool32 CreateContainerBigComp( PRSPreProcessImage Image )
 {
- CCOM_handle hCCOM_old=(CCOM_handle)(*(Image->phCCOM));
+ CCOM_handle hCCOM_old=(*(Image->phCCOM));
  Handle hCPage=Image->hCPAGE;
  CCOM_handle hCCOM_new=0;
  BIG_IMAGE big_Image;
@@ -470,7 +470,7 @@ Bool32 PreProcessImage( PRSPreProcessImage Image )
 //////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////
 // Выделение компонент
-Bool32  ExtractComponents( Bool32 bIsRotate, Handle * prev_ccom, puchar name, PRSPreProcessImage Image)
+Bool32 ExtractComponents( Bool32 bIsRotate, CCOM_handle * prev_ccom, puchar name, PRSPreProcessImage Image)
 {
 	Bool32 rc = TRUE;
 	ExcControl      exc = {0};
@@ -494,7 +494,7 @@ Bool32  ExtractComponents( Bool32 bIsRotate, Handle * prev_ccom, puchar name, PR
     }
     else
     {
-        CCOM_DeleteContainer((CCOM_handle)*Image->phCCOM);
+        CCOM_DeleteContainer(*Image->phCCOM);
         *Image->phCCOM=NULL;
     }
 
@@ -552,7 +552,7 @@ Bool32  ExtractComponents( Bool32 bIsRotate, Handle * prev_ccom, puchar name, PR
 
 	if(rc)
 	{
-		*Image->phCCOM = (Handle)REXCGetContainer();
+		*Image->phCCOM = REXCGetContainer();
 		if(*Image->phCCOM==0)
 		{
 			SetReturnCode_rstuff(REXC_GetReturnCode());
@@ -869,9 +869,9 @@ Bool32    KillLines(PRSPreProcessImage Image)
 //
 Bool32 RemoveLines(PRSPreProcessImage Image, puchar * lppDIB)
 {
-	Handle hccom = *Image->phCCOM;
+	CCOM_handle hccom = *Image->phCCOM;
 	Handle hcpage = Image->hCPAGE;
-	Handle *hLinesCCOM = Image->phLinesCCOM;
+	CCOM_handle *hLinesCCOM = Image->phLinesCCOM;
 
 	puchar hDIB = NULL;
 	Bool32 rc = TRUE;
@@ -914,13 +914,13 @@ Bool32 RemoveLines(PRSPreProcessImage Image, puchar * lppDIB)
 		{
 		//if( CCOM_GetContainerVolume((CCOM_handle)*Image->phCCOM)>30000 )
 		//	CCOM_CompressContatiner((CCOM_handle)*Image->phCCOM);
-        if( CCOM_GetContainerVolume((CCOM_handle)*Image->phCCOM)<60000 &&
+        if( CCOM_GetContainerVolume(*Image->phCCOM)<60000 &&
             MyGetZher ((void**)victim, &nvict, 100, hcpage) && nvict )
             yes_victim = TRUE;
 
         if( !yes_victim )
             {
-            CCOM_DeleteContainer((CCOM_handle)*Image->phCCOM);
+            CCOM_DeleteContainer(*Image->phCCOM);
             *Image->phCCOM = 0;
             }
 
@@ -940,7 +940,7 @@ Bool32 RemoveLines(PRSPreProcessImage Image, puchar * lppDIB)
 		if(rc)
 		{
 
-			*Image->phCCOM = (Handle)REXCGetContainer();
+			*Image->phCCOM = REXCGetContainer();
 			if(*Image->phCCOM == 0)
 			{
 				SetReturnCode_rstuff(REXC_GetReturnCode());
@@ -952,7 +952,7 @@ Bool32 RemoveLines(PRSPreProcessImage Image, puchar * lppDIB)
                 //
                 // Refersh CCOM
                 //
-                CCOM_comp   *exa=CCOM_GetFirst((CCOM_handle)*hLinesCCOM,NULL);
+                CCOM_comp   *exa=CCOM_GetFirst(*hLinesCCOM,NULL);
 
                 if( yes_victim )
                 {
@@ -979,9 +979,9 @@ Bool32 RemoveLines(PRSPreProcessImage Image, puchar * lppDIB)
                 for(i=0;i<nvict;i++)
                     {
                     exa = victim[i];
-                    if( remove_overlayed(exa,(CCOM_handle)*Image->phCCOM) )
+                    if( remove_overlayed(exa,*Image->phCCOM) )
                         {
-                        CCOM_comp   *dup=CCOM_New((CCOM_handle)*Image->phCCOM,exa->upper,exa->left,exa->w,exa->h);
+                        CCOM_comp   *dup=CCOM_New(*Image->phCCOM,exa->upper,exa->left,exa->w,exa->h);
                         if( dup )
                             {
                             CCOM_Store(dup,0,
@@ -996,7 +996,7 @@ Bool32 RemoveLines(PRSPreProcessImage Image, puchar * lppDIB)
                         }
                     }
                 }
-                CCOM_DeleteContainer((CCOM_handle)*hLinesCCOM);
+                CCOM_DeleteContainer(*hLinesCCOM);
                 }
 			}
 			else
@@ -1270,7 +1270,7 @@ Bool32 CalcIncline(PRSPreProcessImage Image)
 	return TRUE;
 }
 ////////////////////////////////////////////////////////////////////////////////////////////////////
-void checkResolution(Handle hCCOM, Handle hCPAGE)
+void checkResolution(CCOM_handle hCCOM, Handle hCPAGE)
 {
 	PAGEINFO page_info = {0};
 	const int min_res = 99;

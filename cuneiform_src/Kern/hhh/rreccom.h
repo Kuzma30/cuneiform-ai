@@ -160,8 +160,8 @@ typedef struct tagRRecComControl
    RRECCOM_FUNC(Bool32) RRECCOM_SetImportData(uint32_t dwType, const void * pData);
 
 // 1    RRECCOM_FNRECOG   опознать компоненты
-typedef Bool32   (*FNRRECCOM_Recog)(Handle hCCOM, RRecComControl Control, char *spath, uchar lang);
-RRECCOM_FUNC(Bool32)  RRECCOM_Recog(Handle hCCOM, RRecComControl Control, char *spath, uchar lang);
+typedef Bool32   (*FNRRECCOM_Recog)(CCOM_handle hCCOM, RRecComControl Control, char *spath, uchar lang);
+RRECCOM_FUNC(Bool32)  RRECCOM_Recog(CCOM_handle hCCOM, RRecComControl Control, char *spath, uchar lang);
 //2		RRECCOM_FNRECOGCOMP опознать одну компоненту
 //typedef Bool32   (*FNRRECCOM_RecogComp)(RecRaster* comp_raster, RecVersions* comp_vers, uchar lang, Bool32 need_align8 = false);
 //RRECCOM_FUNC(Bool32)  RRECCOM_RecogComp(RecRaster* comp_raster, RecVersions* comp_vers, uchar lang, Bool32 need_align8 = false);
@@ -213,11 +213,11 @@ RRECCOM_FUNC(Bool32)  RRECCOM_IsLanguage(uchar language);
 /*
 // 9    RRECCOM_FNGETORIENT    ориентация страницы
 //typedef Bool32 (*FNRRECCOM_GetOrient)(uchar *ori);
-   RRECCOM_FUNC(Bool32) RRECCOM_GetOrient(uchar *ori, Handle hCCOM);
+   RRECCOM_FUNC(Bool32) RRECCOM_GetOrient(uchar *ori, CCOM_handle hCCOM);
 
 // 10   RRECCOM_FNMN2CCOM      из MN в CCOM_comp
-typedef CCOM_comp*   (*FNRRECCOM_MN2CCOM)(Handle hCCOM,Handle hmn);
-RRECCOM_FUNC(CCOM_comp*)   RRECCOM_MN2CCOM(Handle hCCOM,Handle hmn);
+typedef CCOM_comp*   (*FNRRECCOM_MN2CCOM)(CCOM_handle hCCOM,Handle hmn);
+RRECCOM_FUNC(CCOM_comp*)   RRECCOM_MN2CCOM(CCOM_handle hCCOM,Handle hmn);
 // 11   RRECCOM_FNGETINVERTION инверсный ли образ (белое на чёрном)
 typedef Bool32 (*FNRRECCOM_GetInvertion)(uchar *inv);
 RRECCOM_FUNC(Bool32) RRECCOM_GetInvertion(uchar *inv);

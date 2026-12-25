@@ -72,7 +72,7 @@ static int medium_h;
 static int inf_let_w;
 static int inf_dust_h;
 static int inf_let_h;
-static Handle HCCOM;
+static CCOM_handle HCCOM;
 static int sup_dust_w;
 static int min_cut_down_let_w;
 static int sup_prob_w;
@@ -94,7 +94,7 @@ static void NotCutDownLetter(RecRaster* rast,int& bound,int rast_bound,int new_r
 static Bool IfWhiteRow(RecRaster* rast,int row);
 /*********************************************************************************************/
 RCUTP_FUNC(Bool32) RCUTP_RSelStr_SetEnv(/*char* szImageName,*/ int _medium_h, int _inf_let_w,
-										int _inf_dust_h, int _inf_let_h, Handle hCCOM,
+										int _inf_dust_h, int _inf_let_h, CCOM_handle hCCOM,
 										int _sup_dust_w, int _min_cut_down_let_w,
 										int _sup_prob_w, const uint16_t biBit)
 {
@@ -389,7 +389,7 @@ int GetBoundFromStr(CCOM_comp* comp,Bool IfCav,int& max_bottom,int& min_top)
  min_top=down;
  max_bottom=up;
 
- CCOM_comp* co=CCOM_GetFirst((CCOM_handle)HCCOM,NULL);
+ CCOM_comp* co=CCOM_GetFirst(HCCOM,NULL);
  while(co)
  {
   if(co->h>inf_let_h&&(co->upper!=comp->upper||co->left!=comp->left||co->w!=comp->w||co->h!=comp->h))
@@ -606,7 +606,7 @@ Bool IfHightLetters(CCOM_comp* comp,Bool Up,int real_left,int real_right)
   int double_width=inf_let_w*3;
   Bool fl_as_cav=FALSE;
 
-  CCOM_comp* co=CCOM_GetFirst((CCOM_handle)HCCOM,NULL);
+  CCOM_comp* co=CCOM_GetFirst(HCCOM,NULL);
   while(co)
   {
    if(co->h>inf_let_h&&comp!=co)
@@ -670,7 +670,7 @@ Bool IfNearLetters(CCOM_comp* cutting,CCOM_comp* comp)
  int cut_right=cut_left+cutting->w-1;
 
 
- for(co=CCOM_GetFirst((CCOM_handle)HCCOM,NULL);co;co=CCOM_GetNext(co,NULL))
+ for(co=CCOM_GetFirst(HCCOM,NULL);co;co=CCOM_GetNext(co,NULL))
  {
 
     if(co->h>inf_let_h)

@@ -181,8 +181,8 @@ CCOM_comp *get_CCOM_comp(PROOT r) {
 }
 
 Bool save_MN(MN *mn) {
-	extern Handle exthCCOM;
-	CCOM_comp * p = REXC_MN2CCOM((Handle) exthCCOM, (Handle) mn);
+	extern CCOM_handle exthCCOM;
+	CCOM_comp * p = REXC_MN2CCOM(exthCCOM, (Handle) mn);
 	if (!p)
 		return FALSE;
 

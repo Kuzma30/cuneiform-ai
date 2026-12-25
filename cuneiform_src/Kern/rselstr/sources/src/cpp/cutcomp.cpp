@@ -111,7 +111,7 @@ int GetMediumH(CCOM_handle hCCOM);
 void IfDifCutComp(void);
 Bool IfEqv(char* buf1, char* buf2);
 Bool IfEqv(Rect16 r1, Rect16 r2);
-Handle GetStrCCOM(Handle hCPage, uchar* ImageName, Rect16 Rc, Bool neg,
+CCOM_handle GetStrCCOM(Handle hCPage, uchar* ImageName, Rect16 Rc, Bool neg,
 		Bool vertical, RecRaster* rast, int min_h);
 void MyKillComp(CCOM_comp* comp);
 void MyCreateComp(CCOM_comp* comp);
@@ -635,7 +635,7 @@ void IfDifCutComp(void) {
 
 }
 
-Handle GetStrCCOM(Handle hCPage, uchar* ImageName, Rect16 Rc, Bool neg,
+CCOM_handle GetStrCCOM(Handle hCPage, uchar* ImageName, Rect16 Rc, Bool neg,
 		Bool vertical, RecRaster* rast, int min_h) {
 	int min_w, max_h, max_w;
 	// int j;
@@ -692,7 +692,7 @@ Handle GetStrCCOM(Handle hCPage, uchar* ImageName, Rect16 Rc, Bool neg,
 		 rcontrol.MaxScale=0;
 		 rcontrol.flags = RECOG_EVN;
 
-		 Handle hCCOM = (Handle)REXCGetContainer();
+		 CCOM_handle hCCOM = REXCGetContainer();
 
 		 if (hCCOM)
 		 //Andrey: вообще-то так делать нельзя (в смысле передавать последними 2мя параметрами то, что передается), но пока я не знаю, как здесь получить язык распознавания, поэтому вот таким образом пропускается инициализация
@@ -730,8 +730,8 @@ void MyCreateComp(CCOM_comp* comp) {
 	CCOM_SetUserBlock(comp, &ub);
 }
 
-void DrawComps(Handle hCCOM) {
-	CCOM_handle hccom = (CCOM_handle) hCCOM;
+void DrawComps(CCOM_handle hCCOM) {
+	CCOM_handle hccom = hCCOM;
 	extern Handle hDrawComp;
 
 	CCOM_comp * comp;

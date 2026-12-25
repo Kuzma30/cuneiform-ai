@@ -121,6 +121,7 @@ typedef void * pvoid;
 typedef int16_t * pint16_t;
 
 typedef void * Handle;
+typedef struct _CCOM_cont * CCOM_handle;	// a CCOM component container
 
 #ifndef   FALSE
 #define FALSE               0

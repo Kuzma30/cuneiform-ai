@@ -159,7 +159,7 @@ typedef struct _CCOM_cont {
 	Bool16 kill_dust_mode, language, style_new;
 } CCOM_cont;
 
-typedef void* CCOM_handle;
+typedef struct _CCOM_cont* CCOM_handle;
 #pragma pack (pop)
 #endif
 

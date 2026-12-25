@@ -78,7 +78,7 @@ struct NegTemp
   int top;
   int w;
   int h;
-  Handle hStrCCOM;
+  CCOM_handle hStrCCOM;
   Rect16 prc[Max_Str_Count];
   int nRc;
   int fl_rotate;
@@ -109,7 +109,7 @@ typedef enum
 				RNEG_FNRNEG_TestForNegative
 } RNEG_EXPORT_ENTRIES;
 
-typedef void*  CCOM_handle;
+typedef struct _CCOM_cont* CCOM_handle;
 
 /*  Описание функций  */
 #define DEC_FUN(a,b,c) typedef a (*FN##b)c; RNEG_FUNC(a) b c

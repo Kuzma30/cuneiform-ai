@@ -89,7 +89,7 @@ int	DPIY;
 
 
 
-Bool32 GetObjects (Handle hCCOM,Handle hCPage)
+Bool32 GetObjects (CCOM_handle hCCOM,Handle hCPage)
 {
  if(list==NULL)
 	return FALSE;
@@ -327,7 +327,7 @@ Bool32 GetObjects (Handle hCCOM,Handle hCPage)
   }
 
 
-  Handle hStrCCOM;
+  CCOM_handle hStrCCOM;
   CCOM_comp * pcomp;
   oldleft=my_str->left;
   Rect16* pN = NULL;
@@ -359,7 +359,7 @@ Bool32 GetObjects (Handle hCCOM,Handle hCPage)
     if(my_str->neg)
        hStrCCOM=GetStrCCOM(hCPage, ImageName, Rc, my_str->neg, my_str->vertical);
     else
-	   hStrCCOM=(CCOM_handle)hCCOM;
+	   hStrCCOM=hCCOM;
    }
    else
    {
@@ -368,7 +368,7 @@ Bool32 GetObjects (Handle hCCOM,Handle hCPage)
      if(my_str->neg)
         hStrCCOM=GetStrCCOM(hCPage,ImageName,Rc,my_str->neg,my_str->vertical);
      else
-	    hStrCCOM=(CCOM_handle)hCCOM;
+	    hStrCCOM=hCCOM;
 	}
 	else
 	{
@@ -461,14 +461,14 @@ Bool32 GetObjects (Handle hCCOM,Handle hCPage)
 
 	  if(!my_prep_str)
 	  {
-        if(hStrCCOM!=(CCOM_handle)hCCOM)
+        if(hStrCCOM!=hCCOM)
          CCOM_DeleteContainer(hStrCCOM);
 	  }
       else
 	  {
 	    if(!my_prep_str->hStrCCOM)
 		{
-          if(hStrCCOM!=(CCOM_handle)hCCOM)
+          if(hStrCCOM!=hCCOM)
             CCOM_DeleteContainer(hStrCCOM);
 		}
 	  }
@@ -603,14 +603,14 @@ Bool32 GetObjects (Handle hCCOM,Handle hCPage)
    DelStrMas(pC);
    if(!my_prep_str)
    {
-    if(hStrCCOM!=(CCOM_handle)hCCOM)
+    if(hStrCCOM!=hCCOM)
         CCOM_DeleteContainer(hStrCCOM);
    }
    else
    {
 	if(!my_prep_str->hStrCCOM)
 	{
-     if(hStrCCOM!=(CCOM_handle)hCCOM)
+     if(hStrCCOM!=hCCOM)
         CCOM_DeleteContainer(hStrCCOM);
 	}
    }

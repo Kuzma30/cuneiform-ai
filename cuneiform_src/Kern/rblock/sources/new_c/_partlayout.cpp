@@ -93,7 +93,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 extern Handle hNotUseAntonCross;
 static int IsInPoly(Point32 a, POLY_ * pPoly);
 
-Handle hCcom;
+CCOM_handle hCcom;
 
 ////////////////////////////////////
 uint32_t NumberOfLettersInArea(Rect32 rect, int Number)
@@ -589,7 +589,7 @@ Bool32 PageRoatateBlocks (Handle hPage)
 }
 
 ////////////////////////////////////
-void PageLayoutBlocks(Handle hCCOM)
+void PageLayoutBlocks(CCOM_handle hCCOM)
 {
 	Handle hPage = CPAGE_GetHandlePage(CPAGE_GetCurrentPage( ));
 	file_name = LDPUMA_GetFileName(NULL);
@@ -1180,7 +1180,7 @@ free (pPics);
 return rc;
 }
 //#######################################################
-void CalculatePageIncline(Handle hCCOM, int32_t * lpNominator, int32_t * lpDenominator)
+void CalculatePageIncline(CCOM_handle hCCOM, int32_t * lpNominator, int32_t * lpDenominator)
 {
 //  PageLayoutBlocks((int32_t)hCCOM);
 

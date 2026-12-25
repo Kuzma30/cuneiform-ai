@@ -98,7 +98,7 @@ void RotatePageToIdeal (void);
 void RotatePageToReal (void);
 
 /////////////////////////////////
-void PageLayoutStrings(Handle hCCOM,Handle hCPAGE)
+void PageLayoutStrings(CCOM_handle hCCOM,Handle hCPAGE)
 {
 	if(ReadRoots(hCCOM, FALSE))
 	{

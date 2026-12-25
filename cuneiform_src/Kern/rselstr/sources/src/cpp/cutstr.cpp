@@ -102,7 +102,7 @@ int CutStrings(POLY_* pBLOCK);
 int GetStatisticsH(void);
 void IfDifCut(void);
 
-extern Handle HCCOM;
+extern CCOM_handle HCCOM;
 extern FILE* f_cut_str;
 extern FILE* f_temp_cut;
 extern FILE* f_old_cut;
@@ -180,7 +180,7 @@ int CutStrings(POLY_* pBlock) {
 
 	Bool fl_cont = FALSE;
 
-	comp = CCOM_GetFirst((CCOM_handle) HCCOM, NULL);
+	comp = CCOM_GetFirst(HCCOM, NULL);
 	prev_comp = comp;
 
 	//Andrey: устанавливаем переменные для метода определения точек разрезания, перемещенного в RCUTP
@@ -232,7 +232,7 @@ int CutStrings(POLY_* pBlock) {
 						comp, &type_let, pmasp) : comp->h / medium_h;
 
 				if (bound > 0) {
-					if (CutComp(HCPAGE, (CCOM_handle) HCCOM, comp, bound, 1)) {
+					if (CutComp(HCPAGE, HCCOM, comp, bound, 1)) {
 						comp = prev_comp;
 						fl_cont = TRUE;
 					}
@@ -264,7 +264,7 @@ int GetMediumHeight(POLY_* pBlock) {
 	GetPageInfo(HCPAGE, &info);
 	int nIncline = info.Incline2048;
 
-	for (comp = CCOM_GetFirst((CCOM_handle) HCCOM, NULL); comp; comp
+	for (comp = CCOM_GetFirst(HCCOM, NULL); comp; comp
 			= CCOM_GetNext(comp, NULL)) {
 		if (comp->h < inf_let_h)
 			continue;
@@ -322,7 +322,7 @@ int GetStatisticsH() {
 	int count = 0;
 	CCOM_comp * comp;
 
-	comp = CCOM_GetFirst((CCOM_handle) HCCOM, NULL);
+	comp = CCOM_GetFirst(HCCOM, NULL);
 
 	while (comp) {
 		if (comp->h > inf_let_h) {
