@@ -75,6 +75,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "my_mem.h"
 
 #include "minmax.h"
+#include "roots.h"
 
 BLOCK *pBlocksList              = NULL;
 static BLOCK *pHighEmbeddingBlocksList = NULL;
@@ -224,7 +225,7 @@ void BlocksExtract ()
 
     BlocksFreeData ();
 
-    for (pRoot = pRoots; pRoot < pAfterRoots; pRoot++)
+    for (pRoot = roots_st.pRoots; pRoot < roots_st.pAfterRoots; pRoot++)
     {
         if (pRoot -> nBlock == DUST_BLOCK_NUMBER ||
             pRoot -> nBlock == REMOVED_BLOCK_NUMBER)

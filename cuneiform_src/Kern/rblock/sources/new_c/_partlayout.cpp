@@ -80,6 +80,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <vector>
 #include "lt_shared.h"
+#include "roots.h"
 
 static const char * file_name;
 
@@ -602,13 +603,13 @@ Bool32 BlockAnalyse()
 	int nRealLetters = 0;
 	nAverageHeight = 0;
 
-  if(nRoots == 0) return TRUE;
+  if(roots_st.nRoots == 0) return TRUE;
 
-	for(i=0; i<nRoots; i++)
+	for(i=0; i<roots_st.nRoots; i++)
 	{
-		nAverageHeight += pRoots[i].nHeight;
+		nAverageHeight += roots_st.pRoots[i].nHeight;
 	}
-	nAverageHeight /= nRoots;
+	nAverageHeight /= roots_st.nRoots;
 
 
 

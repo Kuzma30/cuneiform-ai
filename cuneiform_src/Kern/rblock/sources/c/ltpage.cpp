@@ -81,6 +81,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 
 #include <vector>
+#include "roots.h"
 
 // Resize an owning vector and return its data, like realloc.
 template <class T> static inline T *vb_resize (std::vector<T> &v, size_t n)
@@ -123,7 +124,7 @@ void PageMatrixPutRoots (void)
     RECTANGLE r;
     int o;
 
-    for (p = pRoots; p < pAfterRoots; p++)
+    for (p = roots_st.pRoots; p < roots_st.pAfterRoots; p++)
     {
         if (IS_LAYOUT_DUST (*p))
             continue;

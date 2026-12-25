@@ -75,6 +75,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "my_mem.h"
 
 #include <vector>
+#include "roots.h"
 
 // Resize an owning vector and return its data, like realloc.
 template <class T> static inline T *vb_resize (std::vector<T> &v, size_t n)

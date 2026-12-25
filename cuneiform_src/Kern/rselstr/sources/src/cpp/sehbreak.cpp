@@ -74,6 +74,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include	"evn.h"
 #include	"newfunc.h"
 #include	"new_c.h" /* FIXME: to compile in MS VC++, Handle exthCCOM */
+#include "roots.h"
 # define EXTENDED_RASTER_MAX_WIDTH  RASTER_MAX_WIDTH
 # define EXTENDED_RASTER_MAX_HEIGHT (RASTER_MAX_HEIGHT * 2)
 
@@ -123,7 +124,7 @@ void FormOneRootString (int iRoot)
 {
     StringNewDescriptor ();
     StringAddLetter1 (iRoot);
-    pRoots [iRoot].bType |= ROOT_USED;
+    roots_st.pRoots [iRoot].bType |= ROOT_USED;
 
     StringCalculateParameters (&String);
     String.uFlags  |= SF_SPECIAL;
@@ -142,7 +143,7 @@ Bool IsInterStringsComponent (ROOT *pRoot)
 
     for (pString = pStringsList; pString != NULL; pString = pString -> pNext)
     {
-        ROOT *pFirstRoot = & pRoots [pString -> pLettersList [0]];
+        ROOT *pFirstRoot = & roots_st.pRoots [pString -> pLettersList [0]];
 
         if (! (yBottom < pString -> yTop || yTop > pString -> yBottom) &&
                (pRoot == pFirstRoot ||
@@ -249,7 +250,7 @@ Bool GluedLettersProcess (ROOT *pRoot)
     int oBreakLine, oAfterBreakLine;
     MN  *mn;
     CCOM_comp *pComp;
-    ROOT *pPreviousAfterRoots = pAfterRoots;
+    ROOT *pPreviousAfterRoots = roots_st.pAfterRoots;
 	ROOT *pTmpRoot;
     int16_t  yRealRow, xRealColumn;
 	int nMN = 0;
@@ -322,8 +323,8 @@ Bool GluedLettersProcess (ROOT *pRoot)
 		    RootStripsCalculate ();// Piter
 
 			nMN++;
-			IDEAL_XY ((pAfterRoots - 1)->xColumn, (pAfterRoots - 1)->yRow);
-            (pAfterRoots - 1)-> nBlock = nCurrentBlock;
+			IDEAL_XY ((roots_st.pAfterRoots - 1)->xColumn, (roots_st.pAfterRoots - 1)->yRow);
+            (roots_st.pAfterRoots - 1)-> nBlock = nCurrentBlock;
 
            }
     }
@@ -346,12 +347,12 @@ Bool GluedLettersProcess (ROOT *pRoot)
 	}
 
 
-	pPreviousAfterRoots = pAfterRoots - nMN;// Piter
+	pPreviousAfterRoots = roots_st.pAfterRoots - nMN;// Piter
 
     {
         ROOT *p;
 
-        for (p = pPreviousAfterRoots; p < pAfterRoots; p++)
+        for (p = pPreviousAfterRoots; p < roots_st.pAfterRoots; p++)
         {
             IDEAL_XY (p -> xColumn, p -> yRow);
             p -> bType |= ROOT_HORZ_BREAKED;
@@ -371,8 +372,8 @@ void StringsProcessSpecials (void)
     int         nDeleted;
     Bool        bSpecialsFounded = FALSE;
 
-    nOldRoots      = nRoots;
-    pOldAfterRoots = pAfterRoots;
+    nOldRoots      = roots_st.nRoots;
+    pOldAfterRoots = roots_st.pAfterRoots;
 
     for (pString = pStringsUpList; pString != NULL; pString = pString -> pDown)
     {
@@ -393,7 +394,7 @@ void StringsProcessSpecials (void)
         j = 0;
         nDeleted = 0;
 
-        pRoot = &pRoots [pString -> pLettersList [i]];
+        pRoot = &roots_st.pRoots [pString -> pLettersList [i]];
 
         if (  (pRoot -> bType & ROOT_SPECIAL_LETTER) &&
             ! (pRoot -> bType & ROOT_SPECIAL_DUST)   &&
@@ -407,7 +408,7 @@ void StringsProcessSpecials (void)
 
         for (; i < pString -> nLetters; i++)
         {
-            pRoot = &pRoots [pString -> pLettersList [i]];
+            pRoot = &roots_st.pRoots [pString -> pLettersList [i]];
 
             if (pRoot -> bType & ROOT_SPECIAL_DUST)
             {

@@ -86,7 +86,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "cstr.h"
 
 #include "minmax.h"
-#include "se_shared.h"
+#include "roots.h"
 
 int nCurrentFillingRoots;
 
@@ -98,7 +98,7 @@ Bool32 StringsUpdatedByBukvica()
 
 	for (nString = 0, p = pStringsUpList; p != NULL; p = p -> pDown, nString++)
     {
-		if((p->nLetters == 1)&&((&pRoots [p -> pLettersList [0]])->nHeight >64))
+		if((p->nLetters == 1)&&((&roots_st.pRoots [p -> pLettersList [0]])->nHeight >64))
 		{
 			int data = 0;
 			CCOM_USER_BLOCK uBlock;
@@ -134,7 +134,7 @@ Bool32 StringsUpdatedByBukvica()
 			}
 
 			uBlock.size = sizeof(data);
-			CCOM_SetUserBlock((CCOM_comp*)(pRoots [p -> pLettersList [0]]).pComp, &uBlock);
+			CCOM_SetUserBlock((CCOM_comp*)(roots_st.pRoots [p -> pLettersList [0]]).pComp, &uBlock);
 
 		}
 	}
@@ -174,7 +174,7 @@ void StringCalculateParameters (STRING *pString)
 
     for (i = 0; i < pString -> nLetters; i++)
     {
-        pRoot = pRoots + pString -> pLettersList [i];
+        pRoot = roots_st.pRoots + pString -> pLettersList [i];
 
         if (pRoot -> bType & (ROOT_SPECIAL_LETTER | ROOT_SPECIAL_DUST))
             continue;
@@ -197,7 +197,7 @@ void StringCalculateParameters (STRING *pString)
 
     for (i = 0; i < pString -> nLetters; i++)
     {
-        pRoot = pRoots + pString -> pLettersList [i];
+        pRoot = roots_st.pRoots + pString -> pLettersList [i];
 
         if (pRoot -> bType & (ROOT_SPECIAL_LETTER | ROOT_SPECIAL_DUST))
             continue;
@@ -231,7 +231,7 @@ void StringCalculateParameters (STRING *pString)
 
     for (i = 0; i < pString -> nLetters; i++)
     {
-        pRoot = pRoots + pString -> pLettersList [i];
+        pRoot = roots_st.pRoots + pString -> pLettersList [i];
 
         if (pRoot -> bType & (ROOT_SPECIAL_LETTER | ROOT_SPECIAL_DUST))
             continue;
@@ -260,7 +260,7 @@ void StringCalculateParameters (STRING *pString)
     {
         for (i = 0; i < pString -> nLetters; i++)
         {
-            pRoot = pRoots + pString -> pLettersList [i];
+            pRoot = roots_st.pRoots + pString -> pLettersList [i];
 
             if (pRoot -> bType & ROOT_SPECIAL_LETTER)
             {
@@ -319,7 +319,7 @@ void StringsFill (void)
                 pRoot -> yRow + pRoot -> nHeight > y)
             {
 
-                StringAddLetter1 (pRoot - pRoots);
+                StringAddLetter1 (pRoot - roots_st.pRoots);
                 pRoot -> bType |= ROOT_USED;
 
                 BlockHystogramDiscountRoot (pCurrentBlock, pRoot);
@@ -334,7 +334,7 @@ void StringsFill (void)
         StringAddToList ();
 
         nCurrentFillingRoots += String.nLetters;
-        progress_set_percent (nCurrentFillingRoots * 100 / nRoots);
+        progress_set_percent (nCurrentFillingRoots * 100 / roots_st.nRoots);
     }
 }
 
@@ -435,7 +435,7 @@ static Bool PassForDust (STRING *pString, ROOT *pRootsBegin, ROOT *pRootsAfter)
         }
 
         pRoot -> bType |= ROOT_USED;
-        StringAddDust2 (pString, pRoot - pRoots);
+        StringAddDust2 (pString, pRoot - roots_st.pRoots);
     }
 
     return (bStripWasExpanded);
@@ -468,12 +468,12 @@ void StringDustAccount (STRING *pString)
     do
     {
         bExpanded1 = PassForDust (pString, pLocalRootsBegin, pLocalRootsAfter);
-        bExpanded2 = PassForDust (pString, pAfterOriginalRoots, pAfterRoots);
+        bExpanded2 = PassForDust (pString, roots_st.pAfterOriginalRoots, roots_st.pAfterRoots);
     }
     while (bExpanded1 || bExpanded2);
 
     for (i = 0; i < pString -> nDust; i++)
-        pRoots [pString -> pDustList [i]].bType &= ~ROOT_USED;
+        roots_st.pRoots [pString -> pDustList [i]].bType &= ~ROOT_USED;
 
     StringSortDust (pString);
 }
@@ -507,7 +507,7 @@ Bool StringIsTrash (STRING *pString)
 
     for (i = 0; i < pString -> nDust; i++)
     {
-        pRoot = & pRoots [pString -> pDustList [i]];
+        pRoot = & roots_st.pRoots [pString -> pDustList [i]];
 
         if (pRoot -> nHeight >= nBigDustHeight                          &&
             pRoot -> xColumn                       <= pString -> xRight &&

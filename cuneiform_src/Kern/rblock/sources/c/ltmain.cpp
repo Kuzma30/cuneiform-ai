@@ -76,6 +76,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "kernel.h"
 # include "status.h"
 #include "lt_shared.h"
+#include "roots.h"
 
 
 
@@ -92,12 +93,8 @@ Bool bOptionBlocksRemovingByDustDistribution = TRUE;
 Bool bOptionSpecialHorizontalCutting         = TRUE;
 
 
-# ifdef LT_STAND_ALONE
 
-# endif
 
-# ifdef LT_STAND_ALONE
-# endif
 
 
 
@@ -125,7 +122,7 @@ int i;
 i=0; i=i;
 
 
-    if (nRoots == 0)
+    if (roots_st.nRoots == 0)
         //ErrorInternal ("Page is empty");
 		return;
 
@@ -203,7 +200,7 @@ void PageStrings1 (void)
     int i;
 
 
-    if (nRoots == 0)
+    if (roots_st.nRoots == 0)
 		ErrorEmptyPage();
 //        ErrorInternal ("Page is empty");
 
@@ -218,8 +215,8 @@ void PageStrings1 (void)
 //    InclinesFreeData ();
     RootStripsCalculate ();
 
-    for (i = 0; i < nRoots; i++)
-        pRoots [i].nBlock = FIRST_REGULAR_BLOCK_NUMBER;
+    for (i = 0; i < roots_st.nRoots; i++)
+        roots_st.pRoots [i].nBlock = FIRST_REGULAR_BLOCK_NUMBER;
 
 
     BlocksExtract ();
@@ -269,7 +266,6 @@ void LayoutPart1 (void)
 }
 
 /**********************************************/
-# ifdef LT_STAND_ALONE
 /*
 void PageLayout(void);
 
@@ -318,4 +314,3 @@ void main (int nArgc, char **pArgv)
     exit (0);
 }
 */
-# endif

@@ -79,6 +79,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <vector>
 #include "lt_shared.h"
+#include "roots.h"
 
 // Resize an owning vector and return its data, like realloc.
 template <class T> static inline T *vb_resize (std::vector<T> &v, size_t n)
@@ -110,13 +111,13 @@ void WSB_BuildHystograms (void)
 
     WSB_FreeData ();
 
-    if (nRoots == 0)
+    if (roots_st.nRoots == 0)
         return;
 
-    xMin = pRoots [0].xColumn;
-    xMax = pRoots [0].xColumn + pRoots [0].nWidth - 1;
+    xMin = roots_st.pRoots [0].xColumn;
+    xMax = roots_st.pRoots [0].xColumn + roots_st.pRoots [0].nWidth - 1;
 
-    for (pRoot = pRoots; pRoot < pAfterRoots; pRoot++)
+    for (pRoot = roots_st.pRoots; pRoot < roots_st.pAfterRoots; pRoot++)
     {
         if (IS_LAYOUT_DUST (*pRoot))
             continue;
@@ -138,7 +139,7 @@ void WSB_BuildHystograms (void)
     memset (pWSB_Hyst1, 0, (nWSB_HystColumns + 1) * sizeof (int));
     memset (pWSB_Hyst2, 0, (nWSB_HystColumns + 1) * sizeof (int));
 
-    for (pRoot = pRoots; pRoot < pAfterRoots; pRoot++)
+    for (pRoot = roots_st.pRoots; pRoot < roots_st.pAfterRoots; pRoot++)
     {
         if (IS_LAYOUT_DUST (*pRoot))
             continue;

@@ -69,6 +69,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 #include "minmax.h"
 #include "lterrors.h"
+#include "roots.h"
 
 #define max_po_li 1000
 
@@ -200,7 +201,7 @@ void LayoutFromCPAGE(CPAGE_page hCPAGE,CCOM_handle hCCOM)
     RotatePageToIdeal();
     // piter
 	// remove ALL
-	for (pRoot = pRoots; pRoot < pAfterRoots; pRoot++)
+	for (pRoot = roots_st.pRoots; pRoot < roots_st.pAfterRoots; pRoot++)
 	{
 			pRoot -> nBlock = REMOVED_BLOCK_NUMBER;
 	}
@@ -219,7 +220,7 @@ void LayoutFromCPAGE(CPAGE_page hCPAGE,CCOM_handle hCCOM)
 		if(block.negative==TYPE_NEGATIVE||block.orient==TYPE_DOWNUP||block.orient==TYPE_UPDOWN)
 			continue;
 		nBlocks++;
-		for (pRoot = pRoots; pRoot < pAfterRoots; pRoot++)
+		for (pRoot = roots_st.pRoots; pRoot < roots_st.pAfterRoots; pRoot++)
 		{
 			pLeftTop.x  = pRoot->xColumn + 1;
 			pLeftTop.y  = pRoot->yRow + 1;
@@ -411,7 +412,7 @@ if( s->nDust > s->nLetters*1 )
     int32_t   le,     ri, nri, nle;
     for(le = 32000,ri=-16000,i=0;i<s->nLetters;i++)
 		{
-		com =(CCOM_comp*) (pRoots + s -> pLettersList [i])->pComp;
+		com =(CCOM_comp*) (roots_st.pRoots + s -> pLettersList [i])->pComp;
         if( le > com->left )        le=com->left;
         if( ri < com->left+com->w ) ri=com->left+com->w;
 		}
@@ -422,7 +423,7 @@ if( s->nDust > s->nLetters*1 )
     left.bottom=right.bottom=-16000;
     for(nri=nle=i=0;i<s->nDust;i++)
         {
-        com =(CCOM_comp*) (pRoots + s -> pDustList [i])->pComp;
+        com =(CCOM_comp*) (roots_st.pRoots + s -> pDustList [i])->pComp;
         if( com->w*com->h <15 )
             {
             CCOM_comp   com1=*com;
@@ -452,7 +453,7 @@ if( s->nDust > s->nLetters*1 )
 			// dust
 			for(i=0;i<s->nDust;i++)
 			{
-			    pRoot = (ROOT*)pRoots + s -> pDustList [i];
+			    pRoot = (ROOT*)roots_st.pRoots + s -> pDustList [i];
 				com =(CCOM_comp*) pRoot->pComp;
                 if( filtr &&  com->w*com->h <15 )
                     {
@@ -484,7 +485,7 @@ if( s->nDust > s->nLetters*1 )
 			// letters
 			for(i=0;i<s->nLetters;i++)
 			{
-			    pRoot = pRoots + s -> pLettersList [i];
+			    pRoot = roots_st.pRoots + s -> pLettersList [i];
 				com =(CCOM_comp*) pRoot->pComp;
 
 				// begin Oleg 2003.08.29

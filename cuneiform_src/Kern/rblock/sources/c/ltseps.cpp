@@ -89,19 +89,11 @@ template <class T> static inline T *vb_resize (std::vector<T> &v, size_t n)
     return v.data ();
 }
 
-# ifndef LT_STAND_ALONE
-# include "struct.h"
-extern FRAME frames [];
-extern int16_t   nf;
-extern STRLN lines [];
-extern int16_t   nl;
-# endif
 
 SEPARATOR *pSeps = NULL;
 static std::vector<SEPARATOR> pSeps_storage;
 int nSeps       = 0;
 
-# ifdef LT_STAND_ALONE
 Bool32 DeleteSeps (int n)
 {
 	int32_t i;
@@ -367,58 +359,6 @@ void SeparatorsGet (void)
 }
 
 
-# else
-static int SepComp (const SEPARATOR *p, const SEPARATOR *q)		//AK 04.03.97
-{
-    return (MAX (abs (q -> xEnd - q -> xBegin), abs (q -> yEnd - q -> yBegin)) -
-            MAX (abs (p -> xEnd - p -> xBegin), abs (p -> yEnd - p -> yBegin)));
-}
-
-void SeparatorsGet (void)
-{
-    int i;
-    int j;
-
-    SeparatorsFreeData ();
-    if (nl == 0) return;
-
-    nSeps = nf + nl;
-    pSeps = vb_resize (pSeps_storage, nSeps);
-
-    for (i = 0, j = 0; i < nf; i++, j++)
-    {
-        pSeps [j].Type   = SEP_RECT;
-        pSeps [j].uFlags = SEPF_NULL;
-        pSeps [j].xBegin = frames [i].topleft.col;
-        pSeps [j].yBegin = frames [i].topleft.row;
-        pSeps [j].xEnd   = frames [i].botright.col;
-        pSeps [j].yEnd   = frames [i].botright.row;
-        pSeps [j].nWidth = 1;
-    }
-
-    for (i = 0; i < nl; i++, j++)
-    {
-        if (lines [i].type & UNDRLN)
-            pSeps [j].Type = SEP_NULL;
-        else if (lines [i].type & VERT_LN)
-            pSeps [j].Type = SEP_VERT;
-        else if (lines [i].type & HOR_LN)
-            pSeps [j].Type = SEP_HORZ;
-        else
-            pSeps [j].Type = SEP_NULL;
-
-        pSeps [j].uFlags = lines [i].type & FRM_LN ? SEPF_IS_PART : SEPF_NULL;
-
-        pSeps [j].xBegin = lines [i].beg.col;
-        pSeps [j].yBegin = lines [i].beg.row;
-        pSeps [j].xEnd   = lines [i].end.col;
-        pSeps [j].yEnd   = lines [i].end.row;
-        pSeps [j].nWidth = lines [i].width;
-    }
-
-    q_sort ((char *)pSeps, nSeps, sizeof (SEPARATOR), SepComp);	 //AK 04.03.97
-}
-# endif
 
 void BlocksAddVirtualSeparatorsBlocks (void)
 {

@@ -78,9 +78,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include  "picture.h"
 #include  "ctp.h"
 
-# ifdef LT_STAND_ALONE
-# define DEFAULT_ROOTS_FILENAME  "a.rts"
-# endif
 
 # define APPEND_TO_DUMP {                                                \
                             FILE *f = fopen ("aaa", "a");                \
@@ -147,8 +144,6 @@ extern int nRootStrips;
 extern int nRootStripsStep;
 extern int nRootStripsOffset;
 
-# ifdef LT_STAND_ALONE
-# endif
 void CalculatePageParameters (void);
 
 void RootStripsCalculate (void);

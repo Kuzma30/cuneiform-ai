@@ -74,6 +74,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "my_mem.h"
 
 # include <vector>
+#include "roots.h"
 
 
 
@@ -101,8 +102,8 @@ static STRING *pStringsDownList = NULL;
 
 void StringPrepare (void)
 {
-    StringLettersBuffer.assign (nRoots, 0);
-    StringDustBuffer.assign (nRoots, 0);
+    StringLettersBuffer.assign (roots_st.nRoots, 0);
+    StringDustBuffer.assign (roots_st.nRoots, 0);
     String.pLettersList = StringLettersBuffer.data ();
     String.pDustList    = StringDustBuffer.data ();
 }
@@ -145,7 +146,7 @@ Bool StringIncludes (STRING *p, STRING *q)
 
     for (i = 0; i < q -> nLetters; i++)
     {
-        pRoot           = & pRoots [q -> pLettersList [i]];
+        pRoot           = & roots_st.pRoots [q -> pLettersList [i]];
         nLettersSquare += pRoot -> nWidth * pRoot -> nHeight;
     }
 
@@ -191,7 +192,7 @@ void StringRemove (STRING *p)
     int i;
 
     for (i = 0; i < p -> nLetters; i++)
-        pRoots [p -> pLettersList [i]].bType &= ~ROOT_USED;
+        roots_st.pRoots [p -> pLettersList [i]].bType &= ~ROOT_USED;
 
     if (p == pStringsList)
         pStringsList = pStringsList -> pNext;
@@ -216,7 +217,7 @@ void StringRemove (STRING *p)
 
 void StringAccountRectangle1 (int iRoot)
 {
-    ROOT *pRoot = &pRoots [iRoot];
+    ROOT *pRoot = &roots_st.pRoots [iRoot];
 
     if (! (String.uFlags & SF_RECT_ACCOUNTED))
     {
@@ -244,7 +245,7 @@ void StringAccountRectangle1 (int iRoot)
 
 void StringAccountRectangle2 (STRING *pString, int iRoot)
 {
-    ROOT *pRoot = &pRoots [iRoot];
+    ROOT *pRoot = &roots_st.pRoots [iRoot];
 
     if (! (pString -> uFlags & SF_RECT_ACCOUNTED))
     {
@@ -277,7 +278,7 @@ void StringCountRecog (STRING *q)
     for (i = 0; i < q -> nLetters; i++)
     {
         j = q -> pLettersList [i];
-        if (pRoots [j].bType & ROOT_LETTER)
+        if (roots_st.pRoots [j].bType & ROOT_LETTER)
           q->nRecognized++;
     }
 }
@@ -286,7 +287,7 @@ void StringAddLetter1 (int iRoot)
 {
     String.pLettersList [String.nLetters++] = iRoot;
 
-    if (pRoots [iRoot].bType & ROOT_LETTER)
+    if (roots_st.pRoots [iRoot].bType & ROOT_LETTER)
         String.nRecognized++;
 
     StringAccountRectangle1 (iRoot);
@@ -381,7 +382,7 @@ STRING *StringAddToList (void)
 
 static int StringListCompProc (const void *p1, const void *p2)
 {
-    return (pRoots [*((int*)(p1))].xColumn - pRoots [*((int*)(p2))].xColumn);
+    return (roots_st.pRoots [*((int*)(p1))].xColumn - roots_st.pRoots [*((int*)(p2))].xColumn);
 }
 
 void StringSortLetters (STRING *pString)
@@ -432,8 +433,8 @@ void StringUpdate (STRING *pString)
 
     for (i = 0; i < pString -> nLetters; i++)
     {
-        pRoots [pString -> pLettersList [i]].bType &= ~ROOT_SPECIAL_LETTER;
-        pRoots [pString -> pLettersList [i]].bType |= ROOT_USED;
+        roots_st.pRoots [pString -> pLettersList [i]].bType &= ~ROOT_SPECIAL_LETTER;
+        roots_st.pRoots [pString -> pLettersList [i]].bType |= ROOT_USED;
         StringAccountRectangle2 (pString, pString -> pLettersList [i]);
     }
 

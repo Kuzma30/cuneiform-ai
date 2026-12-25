@@ -80,23 +80,21 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <vector>
 #include "lt_shared.h"
+#include "roots.h"
 
-// The roots: RootsStorage owns them, pRoots/nRoots is the view the
+// The roots: RootsStorage owns them, roots_st.pRoots/nRoots is the view the
 // layout code works with.
 static std::vector<ROOT> RootsStorage;
-ROOT  *pRoots = NULL;
-uint32_t   nRoots = 0;
+RootsState roots_st;
 
 void RootsResize (size_t n)
 {
     RootsStorage.resize (n);
-    pRoots = RootsStorage.data ();
+    roots_st.pRoots = RootsStorage.data ();
 }
 
-ROOT  *pAfterRoots;
 
 static int16_t  nOriginalRoots;
-static ROOT *pAfterOriginalRoots;
 
 int nRootSpaceWidth;
 int nRootSpaceHeight;
@@ -117,12 +115,12 @@ void CalculatePageParameters (void)
 {
     ROOT *pRoot;
 
-    pAfterRoots = pRoots + nRoots;
+    roots_st.pAfterRoots = roots_st.pRoots + roots_st.nRoots;
 
-    nOriginalRoots      = nRoots;
-    pAfterOriginalRoots = pAfterRoots;
+    nOriginalRoots      = roots_st.nRoots;
+    roots_st.pAfterOriginalRoots = roots_st.pAfterRoots;
 
-    if (nRoots == 0)
+    if (roots_st.nRoots == 0)
     {
         rRootSpace.xLeft   = 0;
         rRootSpace.yTop    = 0;
@@ -131,13 +129,13 @@ void CalculatePageParameters (void)
     }
     else
     {
-        rRootSpace.xLeft   = pRoots [0].xColumn;
-        rRootSpace.yTop    = pRoots [0].yRow;
-        rRootSpace.xRight  = pRoots [0].xColumn + pRoots [0].nWidth  - 1;
-        rRootSpace.yBottom = pRoots [0].yRow    + pRoots [0].nHeight - 1;
+        rRootSpace.xLeft   = roots_st.pRoots [0].xColumn;
+        rRootSpace.yTop    = roots_st.pRoots [0].yRow;
+        rRootSpace.xRight  = roots_st.pRoots [0].xColumn + roots_st.pRoots [0].nWidth  - 1;
+        rRootSpace.yBottom = roots_st.pRoots [0].yRow    + roots_st.pRoots [0].nHeight - 1;
     }
 
-    for (pRoot = pRoots; pRoot < pAfterRoots; pRoot++)
+    for (pRoot = roots_st.pRoots; pRoot < roots_st.pAfterRoots; pRoot++)
     {
         pRoot -> bReached = FALSE;
 
@@ -147,11 +145,11 @@ void CalculatePageParameters (void)
         if (rRootSpace.yTop    > pRoot -> yRow)
             rRootSpace.yTop    = pRoot -> yRow;
 
-        if (rRootSpace.xRight  < pRoot -> xColumn + pRoots -> nWidth  - 1)
-            rRootSpace.xRight  = pRoot -> xColumn + pRoots -> nWidth  - 1;
+        if (rRootSpace.xRight  < pRoot -> xColumn + roots_st.pRoots -> nWidth  - 1)
+            rRootSpace.xRight  = pRoot -> xColumn + roots_st.pRoots -> nWidth  - 1;
 
-        if (rRootSpace.yBottom < pRoot -> yRow    + pRoots -> nHeight - 1)
-            rRootSpace.yBottom = pRoot -> yRow    + pRoots -> nHeight - 1;
+        if (rRootSpace.yBottom < pRoot -> yRow    + roots_st.pRoots -> nHeight - 1)
+            rRootSpace.yBottom = pRoot -> yRow    + roots_st.pRoots -> nHeight - 1;
     }
 
     nRootSpaceWidth  = rRootSpace.xRight  - rRootSpace.xLeft + 1;
@@ -181,15 +179,15 @@ void RootStripsCalculate (void)
     int  iStripBegin;
     int  iStripEnd;
 
-    if (nRoots == 0)
+    if (roots_st.nRoots == 0)
         ErrorInternal ("nRoots == 0");
 
     // вычисление минимальной и максимальной ординаты
     // коробок символов ("рутов").
-    yMin = pRoots [0].yRow;
-    yMax = pRoots [0].yRow + pRoots [0].nHeight - 1;
+    yMin = roots_st.pRoots [0].yRow;
+    yMax = roots_st.pRoots [0].yRow + roots_st.pRoots [0].nHeight - 1;
 
-    for (pRoot = pRoots; pRoot < pAfterRoots; pRoot++)
+    for (pRoot = roots_st.pRoots; pRoot < roots_st.pAfterRoots; pRoot++)
     {
         if (pRoot -> yRow < yMin)
             yMin = pRoot -> yRow;
@@ -210,7 +208,7 @@ void RootStripsCalculate (void)
 
     RootStrips.assign (nRootStrips, ROOT_STRIP ());
 
-    for (pRoot = pRoots; pRoot < pAfterRoots; pRoot++)
+    for (pRoot = roots_st.pRoots; pRoot < roots_st.pAfterRoots; pRoot++)
     {
         iStripBegin = (pRoot -> yRow
                        - nRootStripsOffset)
@@ -318,9 +316,9 @@ void RootStripsGetLoopParameters
 void RootsFreeData (void)
 {
     std::vector<ROOT> ().swap (RootsStorage);
-    pRoots = NULL;
-    pAfterRoots = NULL;
-    nRoots = 0;
+    roots_st.pRoots = NULL;
+    roots_st.pAfterRoots = NULL;
+    roots_st.nRoots = 0;
 
     std::vector<ROOT_STRIP> ().swap (RootStrips);
     nRootStrips = 0;

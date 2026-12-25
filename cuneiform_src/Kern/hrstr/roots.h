@@ -131,9 +131,7 @@ typedef struct {
 	int yBottom;
 } ROOT_RECT;
 
-#ifndef LT_STAND_ALONE
 #define pRoots root_file
-#endif
 
 extern ROOT *pRoots;
 extern int16_t nRoots;

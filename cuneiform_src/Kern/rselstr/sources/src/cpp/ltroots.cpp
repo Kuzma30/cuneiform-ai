@@ -78,24 +78,21 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 
 #include <vector>
-#include "se_shared.h"
+#include "roots.h"
 
-// The roots: RootsStorage owns them, pRoots/nRoots is the view the
+// The roots: RootsStorage owns them, roots_st.pRoots/nRoots is the view the
 // layout code works with.
 static std::vector<ROOT> RootsStorage;
-ROOT  *pRoots = NULL;
-uint32_t   nRoots = 0;
+RootsState roots_st;
 
 void RootsResize (size_t n)
 {
     RootsStorage.resize (n);
-    pRoots = RootsStorage.data ();
+    roots_st.pRoots = RootsStorage.data ();
 }
 
-ROOT  *pAfterRoots;
 
 static int16_t  nOriginalRoots;
-ROOT *pAfterOriginalRoots;
 
 // Segment data of the roots saved over the layout pass.
 static std::vector<ROOT_EXT> RootExts;
@@ -120,12 +117,12 @@ void CalculatePageParameters (void)
 {
     ROOT *pRoot;
 
-    pAfterRoots = pRoots + nRoots;
+    roots_st.pAfterRoots = roots_st.pRoots + roots_st.nRoots;
 
-    nOriginalRoots      = nRoots;
-    pAfterOriginalRoots = pAfterRoots;
+    nOriginalRoots      = roots_st.nRoots;
+    roots_st.pAfterOriginalRoots = roots_st.pAfterRoots;
 
-    if (nRoots == 0)
+    if (roots_st.nRoots == 0)
     {
         rRootSpace.xLeft   = 0;
         rRootSpace.yTop    = 0;
@@ -134,13 +131,13 @@ void CalculatePageParameters (void)
     }
     else
     {
-        rRootSpace.xLeft   = pRoots [0].xColumn;
-        rRootSpace.yTop    = pRoots [0].yRow;
-        rRootSpace.xRight  = pRoots [0].xColumn + pRoots [0].nWidth  - 1;
-        rRootSpace.yBottom = pRoots [0].yRow    + pRoots [0].nHeight - 1;
+        rRootSpace.xLeft   = roots_st.pRoots [0].xColumn;
+        rRootSpace.yTop    = roots_st.pRoots [0].yRow;
+        rRootSpace.xRight  = roots_st.pRoots [0].xColumn + roots_st.pRoots [0].nWidth  - 1;
+        rRootSpace.yBottom = roots_st.pRoots [0].yRow    + roots_st.pRoots [0].nHeight - 1;
     }
 
-    for (pRoot = pRoots; pRoot < pAfterRoots; pRoot++)
+    for (pRoot = roots_st.pRoots; pRoot < roots_st.pAfterRoots; pRoot++)
     {
         pRoot -> bReached = FALSE;
 
@@ -150,11 +147,11 @@ void CalculatePageParameters (void)
         if (rRootSpace.yTop    > pRoot -> yRow)
             rRootSpace.yTop    = pRoot -> yRow;
 
-        if (rRootSpace.xRight  < pRoot -> xColumn + pRoots -> nWidth  - 1)
-            rRootSpace.xRight  = pRoot -> xColumn + pRoots -> nWidth  - 1;
+        if (rRootSpace.xRight  < pRoot -> xColumn + roots_st.pRoots -> nWidth  - 1)
+            rRootSpace.xRight  = pRoot -> xColumn + roots_st.pRoots -> nWidth  - 1;
 
-        if (rRootSpace.yBottom < pRoot -> yRow    + pRoots -> nHeight - 1)
-            rRootSpace.yBottom = pRoot -> yRow    + pRoots -> nHeight - 1;
+        if (rRootSpace.yBottom < pRoot -> yRow    + roots_st.pRoots -> nHeight - 1)
+            rRootSpace.yBottom = pRoot -> yRow    + roots_st.pRoots -> nHeight - 1;
     }
 
     nRootSpaceWidth  = rRootSpace.xRight  - rRootSpace.xLeft + 1;
@@ -173,13 +170,13 @@ void RootStripsCalculate (void)
     int  iStripBegin;
     int  iStripEnd;
 
-    if (nRoots == 0)
+    if (roots_st.nRoots == 0)
         ErrorInternal ((char *)"nRoots == 0");
 
-    yMin = pRoots [0].yRow;
-    yMax = pRoots [0].yRow + pRoots [0].nHeight - 1;
+    yMin = roots_st.pRoots [0].yRow;
+    yMax = roots_st.pRoots [0].yRow + roots_st.pRoots [0].nHeight - 1;
 
-    for (pRoot = pRoots; pRoot < pAfterRoots; pRoot++)
+    for (pRoot = roots_st.pRoots; pRoot < roots_st.pAfterRoots; pRoot++)
     {
         if (pRoot -> yRow < yMin)
             yMin = pRoot -> yRow;
@@ -196,7 +193,7 @@ void RootStripsCalculate (void)
                         + 1;
     RootStrips.assign (nRootStrips, ROOT_STRIP ());
 
-    for (pRoot = pRoots; pRoot < pAfterRoots; pRoot++)
+    for (pRoot = roots_st.pRoots; pRoot < roots_st.pAfterRoots; pRoot++)
     {
         iStripBegin = (pRoot -> yRow
                        - nRootStripsOffset)
@@ -301,7 +298,7 @@ void RootsRemoveFromRulers (void)
     int  x, y;
     extern void del_root (int16_t row, int16_t col, int16_t h, int16_t w);
 
-    for (p = pRoots; p < pAfterRoots; p++)
+    for (p = roots_st.pRoots; p < roots_st.pAfterRoots; p++)
     {
         if (p -> nBlock == REMOVED_BLOCK_NUMBER)
         {
@@ -318,13 +315,13 @@ void RootsSaveNonLayoutData (void)
     if (bRootExtsSaved)
         ErrorInternal ((char *)"RootsSaveNonLayoutData: already saved");
 
-    RootExts.resize (nRoots);
+    RootExts.resize (roots_st.nRoots);
     bRootExtsSaved = true;
 
-    for (uint32_t i = 0; i < nRoots; i++)
+    for (uint32_t i = 0; i < roots_st.nRoots; i++)
     {
-        RootExts [i].wSegmentPtr = pRoots [i].u1.u2.wSegmentPtr;
-        RootExts [i].wLength     = pRoots [i].u1.u2.wLength;
+        RootExts [i].wSegmentPtr = roots_st.pRoots [i].u1.u2.wSegmentPtr;
+        RootExts [i].wLength     = roots_st.pRoots [i].u1.u2.wLength;
     }
 }
 
@@ -335,11 +332,11 @@ void RootsRestoreNonLayoutData_ForDustAndRemoved (void)
 
     for (size_t i = 0; i < RootExts.size (); i++)
     {
-        if (pRoots [i].nBlock == DUST_BLOCK_NUMBER ||
-            pRoots [i].nBlock == REMOVED_BLOCK_NUMBER)
+        if (roots_st.pRoots [i].nBlock == DUST_BLOCK_NUMBER ||
+            roots_st.pRoots [i].nBlock == REMOVED_BLOCK_NUMBER)
         {
-            pRoots [i].u1.u2.wSegmentPtr = RootExts [i].wSegmentPtr;
-            pRoots [i].u1.u2.wLength     = RootExts [i].wLength;
+            roots_st.pRoots [i].u1.u2.wSegmentPtr = RootExts [i].wSegmentPtr;
+            roots_st.pRoots [i].u1.u2.wLength     = RootExts [i].wLength;
         }
     }
 }
@@ -351,8 +348,8 @@ void RootsRestoreNonLayoutData (void)
 
     for (size_t i = 0; i < RootExts.size (); i++)
     {
-        pRoots [i].u1.u2.wSegmentPtr = RootExts [i].wSegmentPtr;
-        pRoots [i].u1.u2.wLength     = RootExts [i].wLength;
+        roots_st.pRoots [i].u1.u2.wSegmentPtr = RootExts [i].wSegmentPtr;
+        roots_st.pRoots [i].u1.u2.wLength     = RootExts [i].wLength;
     }
 
     std::vector<ROOT_EXT> ().swap (RootExts);
@@ -362,9 +359,9 @@ void RootsRestoreNonLayoutData (void)
 void RootsFreeData (void)
 {
     std::vector<ROOT> ().swap (RootsStorage);
-    pRoots = NULL;
-    pAfterRoots = NULL;
-    nRoots = 0;
+    roots_st.pRoots = NULL;
+    roots_st.pAfterRoots = NULL;
+    roots_st.nRoots = 0;
 
     std::vector<ROOT_EXT> ().swap (RootExts);
     bRootExtsSaved = false;

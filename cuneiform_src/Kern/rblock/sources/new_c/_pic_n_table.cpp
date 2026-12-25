@@ -59,6 +59,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 # include "new_c.h"
 #include "minmax.h"
+#include "roots.h"
 
 /************** External declaration ***********************/
 //extern uchar *CellsPage;
@@ -103,14 +104,14 @@ void DeleteRoot(ROOT * lpRoot)
 	//{
 		//memcpy(pRoot,pRoot+1, sizeof(ROOT));
 	//pRoot =
-		nn = (lpRoot - pRoots)/sizeof(ROOT);
-		nn = nRoots - nn-100;
+		nn = (lpRoot - roots_st.pRoots)/sizeof(ROOT);
+		nn = roots_st.nRoots - nn-100;
 		//nn = nn/2;
-		nn = (pRoots+nRoots)-lpRoot-1;
+		nn = (roots_st.pRoots+roots_st.nRoots)-lpRoot-1;
 		memmove(lpRoot,lpRoot+1, nn*sizeof(ROOT));
 	//}
 
-	nRoots --;
+	roots_st.nRoots --;
 }
 
 Bool32 DeleteRootsFromPictures (void)
@@ -129,7 +130,7 @@ Bool32 DeleteRootsFromPictures (void)
 	h = CPAGE_GetBlockNext(pPage,h,TYPE_IMAGE))
 	{
 		CPAGE_GetBlockData(pPage,h,TYPE_IMAGE, &block, sizeof(block));
-		for (pRoot = pRoots; pRoot < pRoots + nRoots; pRoot++)
+		for (pRoot = roots_st.pRoots; pRoot < roots_st.pRoots + roots_st.nRoots; pRoot++)
 		{
 			my_left   =  block.com.Vertex[0].x;
 			my_right  =  block.com.Vertex[1].x;

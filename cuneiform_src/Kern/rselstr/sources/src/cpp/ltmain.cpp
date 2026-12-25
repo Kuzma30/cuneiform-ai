@@ -74,6 +74,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "extract.h"
 # include "kernel.h"
 # include "status.h"
+#include "roots.h"
 
 
 extern uint16_t run_options;
@@ -88,12 +89,8 @@ static Bool bOptionBlocksRemovingByDustDistribution = TRUE;
 static Bool bOptionSpecialHorizontalCutting         = TRUE;
 
 
-# ifdef LT_STAND_ALONE
 
-# endif
 
-# ifdef LT_STAND_ALONE
-# endif
 
 
 
@@ -113,7 +110,7 @@ void PageStrings1 (void)
 uint32_t i;
 
 
-    if (nRoots == 0)
+    if (roots_st.nRoots == 0)
 //        ErrorInternal ((uchar*)"Page is empty");
 		ErrorEmptyPage();
 
@@ -129,8 +126,8 @@ uint32_t i;
 //    InclinesFreeData ();
     RootStripsCalculate ();
 
-    for (i = 0; i < nRoots; i++)
-        pRoots [i].nBlock = FIRST_REGULAR_BLOCK_NUMBER;
+    for (i = 0; i < roots_st.nRoots; i++)
+        roots_st.pRoots [i].nBlock = FIRST_REGULAR_BLOCK_NUMBER;
 
 
     BlocksExtract ();

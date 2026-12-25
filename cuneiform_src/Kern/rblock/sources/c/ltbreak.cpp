@@ -77,6 +77,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "minmax.h"
 #include "lt_shared.h"
+#include "roots.h"
 
 extern uint32_t ZagolovokBreakingCoeff;
 
@@ -1306,7 +1307,7 @@ void BlocksBreak (void)
 
         p -> uFlags |= BF_NOT_BREAK_BLOCK;
         nRootsInNotBreakedBlocks += p -> nRoots;
-        progress_set_percent (nRootsInNotBreakedBlocks * 100 / nRoots);
+        progress_set_percent (nRootsInNotBreakedBlocks * 100 / roots_st.nRoots);
 
     }
 

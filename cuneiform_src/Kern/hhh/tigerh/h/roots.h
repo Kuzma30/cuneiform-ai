@@ -146,13 +146,17 @@ typedef struct
         int yBottom;
     } ROOT_RECT;
 
-# ifndef LT_STAND_ALONE
-# define pRoots root_file
-# endif
 
-extern ROOT *pRoots;
-extern uint32_t  nRoots;
-extern ROOT *pAfterRoots;
+// The roots of the page being laid out; each library using roots.h
+// defines its own instance in ltroots.cpp.
+struct RootsState
+{
+    ROOT *pRoots = NULL;               // RootsStorage's data in ltroots.cpp
+    uint32_t nRoots = 0;
+    ROOT *pAfterRoots = NULL;          // end of the roots in use
+    ROOT *pAfterOriginalRoots = NULL;  // end of the roots before cutting
+};
+extern RootsState roots_st;
 
 
 

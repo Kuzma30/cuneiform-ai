@@ -77,6 +77,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "sheet.h"
 # include "cpage.h" // Rom
 # include "cttypes.h" // Piter
+#include "roots.h"
 
 
 extern int16_t nIncline; /* defined in _rblock.cpp extern "C" block */
@@ -510,7 +511,7 @@ void RotatePageToIdeal (void)
 {
     int i;
 
-    for (i = 0; i < nRoots; i++)
+    for (i = 0; i < roots_st.nRoots; i++)
     {
 /*if(  pRoots [i].xColumn < 177 &&
 			 pRoots [i].yRow < 102 &&
@@ -519,7 +520,7 @@ void RotatePageToIdeal (void)
 		{
 			int a = 0;
 		}*/
-        IDEAL_XY (pRoots [i].xColumn, pRoots [i].yRow);
+        IDEAL_XY (roots_st.pRoots [i].xColumn, roots_st.pRoots [i].yRow);
     }
 
     for (i = 0; i < nSeps; i++)

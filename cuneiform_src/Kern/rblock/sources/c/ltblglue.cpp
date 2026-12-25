@@ -73,6 +73,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "c_memory.h"
 # include "layout.h"
 #include "minmax.h"
+#include "roots.h"
 
 # define MIN_GLUED_COLUMN_HEIGHTES_WIDTH    4
 

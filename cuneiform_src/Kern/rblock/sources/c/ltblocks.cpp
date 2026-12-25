@@ -77,6 +77,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "minmax.h"
 #include "lt_shared.h"
+#include "roots.h"
 /* Defined with initializer in new_c/_debug.c.
  * Tentative definition here causes 'multiple definition' with modern linkers. */
  /* George, 12.11.01 */
@@ -348,7 +349,7 @@ void BlocksExtract ()
 
     BlocksFreeData ();
 
-    for (pRoot = pRoots; pRoot < pAfterRoots; pRoot++)
+    for (pRoot = roots_st.pRoots; pRoot < roots_st.pAfterRoots; pRoot++)
     {
         // мелочь пропускаем
         if (pRoot -> nBlock == DUST_BLOCK_NUMBER ||
@@ -644,7 +645,7 @@ void BlocksAbsorbDust (void)
 
 	// ******************** Rom 23-02-99 ***************
 	// Trying include border dust
-		for (pRoot = pRoots; pRoot < pAfterRoots; pRoot++)
+		for (pRoot = roots_st.pRoots; pRoot < roots_st.pAfterRoots; pRoot++)
 		{
 			/*
 			if (pRoot -> nBlock == DUST_BLOCK_NUMBER ||

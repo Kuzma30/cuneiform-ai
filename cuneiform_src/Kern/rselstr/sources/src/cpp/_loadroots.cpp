@@ -64,6 +64,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "new_c.h"
 
 #include <vector>
+#include "roots.h"
 
 static Handle resFile_comp;
 static Handle logFile_comp;
@@ -210,7 +211,7 @@ Bool32 ReadRoots(CCOM_handle hCCOM)
 
 	exthCCOM = hCCOM;
     RootsFreeData ();
-	nRoots = 0;
+	roots_st.nRoots = 0;
 
 
 	pPage = CPAGE_GetHandlePage(CPAGE_GetCurrentPage( ));
@@ -314,26 +315,26 @@ int w=comp->w;
 		if(comp->type & CCOM_CH_GREAT )
 			RootRecord.bType = 0;
 
-        if (nRoots % ROOTS_QUANTUM == 0 && FirstTime)
+        if (roots_st.nRoots % ROOTS_QUANTUM == 0 && FirstTime)
         {
-            RootsResize ((size_t) (nRoots / ROOTS_QUANTUM + 10) * ROOTS_QUANTUM);
+            RootsResize ((size_t) (roots_st.nRoots / ROOTS_QUANTUM + 10) * ROOTS_QUANTUM);
 
         }
 
-        nRoots++;
+        roots_st.nRoots++;
 
-        if (pRoots == NULL)
+        if (roots_st.pRoots == NULL)
         {
             ErrorNoEnoughMemory ("in LTROOTS.C, AddRoot");
-            nRoots = 0;
+            roots_st.nRoots = 0;
             return FALSE;
         }
 
-        pRoots [nRoots - 1] = RootRecord;
+        roots_st.pRoots [roots_st.nRoots - 1] = RootRecord;
 
 
-		if(nRoots>1&&FirstTime)
-			pRoots [nRoots - 2].u1.pNext = pRoots + nRoots - 1;
+		if(roots_st.nRoots>1&&FirstTime)
+			roots_st.pRoots [roots_st.nRoots - 2].u1.pNext = roots_st.pRoots + roots_st.nRoots - 1;
 
 return TRUE;
 }

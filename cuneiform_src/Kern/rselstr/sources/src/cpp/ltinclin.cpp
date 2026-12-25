@@ -76,6 +76,7 @@
 # include "sheet.h"
 # include "cpage.h" // Rom
 # include "cttypes.h" // Piter
+#include "roots.h"
 
 int16_t nIncline;
 
@@ -97,13 +98,13 @@ typedef struct _HorizontalBarRecord HORIZONTAL_BAR_RECORD;
 
 
 void RotatePageToIdeal(void) {
-	for (uint32_t i = 0; i < nRoots; i++) {
-		IDEAL_XY(pRoots[i].xColumn, pRoots[i].yRow);
+	for (uint32_t i = 0; i < roots_st.nRoots; i++) {
+		IDEAL_XY(roots_st.pRoots[i].xColumn, roots_st.pRoots[i].yRow);
 	}
 }
 
 void RotatePageToReal(void) {
-	for (uint32_t i = 0; i < nRoots; i++) {
-		REAL_XY(pRoots[i].xColumn, pRoots[i].yRow);
+	for (uint32_t i = 0; i < roots_st.nRoots; i++) {
+		REAL_XY(roots_st.pRoots[i].xColumn, roots_st.pRoots[i].yRow);
 	}
 }

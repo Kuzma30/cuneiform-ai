@@ -93,9 +93,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 void  q_sort( char *, size_t, size_t,
 			  int (*)( const void *, const void * ) );
 
-# ifdef LT_STAND_ALONE
 # define DEFAULT_ROOTS_FILENAME  "a.rts"
-# endif
 
 # define APPEND_TO_DUMP {                                                \
                             FILE *f = fopen ("aaa", "a");                \
@@ -158,8 +156,6 @@ struct _RootStrip
 
 
 
-# ifdef LT_STAND_ALONE
-# endif
 void CalculatePageParameters (void);
 
 void RootStripsCalculate (void);

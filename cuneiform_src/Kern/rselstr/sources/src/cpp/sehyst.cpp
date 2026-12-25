@@ -73,6 +73,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "extract.h"
 # include "my_mem.h"
 # include "newfunc.h"
+#include "roots.h"
 
 
 void BlocksHystogramsAllocate (void)
@@ -96,7 +97,7 @@ void BlocksHystogramsBuild (void)
 
     BlocksHystogramsAllocate ();
 
-    for (pRoot = pRoots; pRoot < pAfterRoots; pRoot++)
+    for (pRoot = roots_st.pRoots; pRoot < roots_st.pAfterRoots; pRoot++)
     {
         if (pRoot -> nBlock == REMOVED_BLOCK_NUMBER)
             continue;

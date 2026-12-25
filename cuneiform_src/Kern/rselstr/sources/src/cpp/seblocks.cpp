@@ -71,6 +71,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "my_mem.h"
 
 #include <vector>
+#include "roots.h"
 
 
 BLOCK **pBlockPointer = NULL;
@@ -95,9 +96,9 @@ uint32_t i(0);
     nMinBlock = 0;
     nMaxBlock = 0;
 
-    for (i = 0; i < nRoots; i++)
+    for (i = 0; i < roots_st.nRoots; i++)
     {
-        w = pRoots[i].nBlock;
+        w = roots_st.pRoots[i].nBlock;
         if ((w != DUST_BLOCK_NUMBER) && (w != REMOVED_BLOCK_NUMBER ))
         {
             if (w < nMinBlock || nMinBlock == 0)

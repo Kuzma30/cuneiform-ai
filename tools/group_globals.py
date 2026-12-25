@@ -65,8 +65,8 @@ def rename(t, mp, obj, path, log):
     rx = re.compile(r'(?<![\w.$])(' + '|'.join(map(re.escape, mp)) + r')\b(?!\s*\()')
     out = []; pos = 0; n = 0
     for m in rx.finditer(b):
-        pre = b[max(0, m.start() - 2):m.start()]
-        if pre.endswith('->') or pre.rstrip().endswith('.') or pre.endswith('::'):
+        pre = b[max(0, m.start() - 80):m.start()].rstrip()   # 'p -> x' too
+        if pre.endswith('->') or pre.endswith('.') or pre.endswith('::'):
             continue
         if is_declarator(b, m.start()):
             log.append('%s:%d: own declaration of %s left alone' % (path, t.count('\n', 0, m.start()) + 1, m.group(1)))

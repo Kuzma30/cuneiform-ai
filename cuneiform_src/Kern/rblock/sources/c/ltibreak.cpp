@@ -67,6 +67,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  ***************************************************************************/
 
 # include "layout.h"
+#include "roots.h"
 
 
 // настроить поле nBlock рута на номер компоненты (связности)
@@ -76,7 +77,7 @@ void SetRootsBlocks (int nShift)
     RECTANGLE r;
     int  nBlock;
 
-    for (pRoot = pRoots; pRoot < pAfterRoots; pRoot++)
+    for (pRoot = roots_st.pRoots; pRoot < roots_st.pAfterRoots; pRoot++)
     {
         if (pRoot -> nBlock >= FIRST_REGULAR_BLOCK_NUMBER)
             continue;
@@ -158,10 +159,10 @@ void InitialBreakingProceed (void)
 
     // отмечается, к какому типу блока сии руты более тяготеют:
     // (например -- к "дустовому")
-    for (i = 0; i < nRoots; i++)
+    for (i = 0; i < roots_st.nRoots; i++)
     {
-        pRoots [i].nBlock =
-            IS_LAYOUT_DUST (pRoots [i]) ?
+        roots_st.pRoots [i].nBlock =
+            IS_LAYOUT_DUST (roots_st.pRoots [i]) ?
                 DUST_BLOCK_NUMBER :
                 REMAINDER_BLOCK_NUMBER; // единственное место в коде, где ставится этот флаг
     }
