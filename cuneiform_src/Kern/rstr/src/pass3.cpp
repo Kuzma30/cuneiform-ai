@@ -101,7 +101,6 @@ static void accept_Cell(cell *ce,CSTR_rast_attr*co, CCOM_comp *cmp, Bool sca);
 // P2_COUR.C
 Bool32 RecogLEO(RecRaster *Rs,uchar Language,UniVersions *Vs);
 // ERECTION.C
-extern int16_t    erection_inc;
 // DIFFRV.C
 void final_descriminate(cell *b, cell *e);
 // EVN.DLL
@@ -123,7 +122,6 @@ Bool    is_russian_language(uchar lang);
 extern FILE *dbg_f;
 extern Bool bCancelled;
 extern uchar language;
-int16_t    page_nIncline;
 static uchar   pass2;
 int16_t    del_squares();
 Bool   ProgressSetPhase (char *text, uint16_t wPhaseSize);
@@ -204,7 +202,7 @@ attrlin.l_wid=0;
 attrlin.l_hei=0;
 attrlin.incline             =page_st.nIncline;
 attrlin.language                =language;
-attrlin.erection                =erection_inc;
+attrlin.erection                =line_ms.erection_inc;
 if( language==PUMA_LANG_RUSSIAN && status_st.multy_language )
     attrlin.language            =PUMA_LANG_RUSENG;
 if( language==PUMA_LANG_RUSSIAN && status_st.langUkr )
@@ -1346,7 +1344,7 @@ static void pass_start()
  c->clu_attr = 0;
  c->nClust=0;
 
- page_nIncline=page_st.nIncline;
+ page_st.nPageIncline=page_st.nIncline;
  }
 
 #define PROPMAX   25
@@ -2341,7 +2339,7 @@ attrlin.Ps =lbs.Ps;
 attrlin.Psf=lbs.Psf;
 attrlin.incline             =page_st.nIncline;
 attrlin.language                =language;
-attrlin.erection                =erection_inc;
+attrlin.erection                =line_ms.erection_inc;
 if( language==PUMA_LANG_RUSSIAN && status_st.multy_language )
     attrlin.language            =PUMA_LANG_RUSENG;
 if( language==PUMA_LANG_RUSSIAN && status_st.langUkr )

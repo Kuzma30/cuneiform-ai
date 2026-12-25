@@ -132,7 +132,6 @@ void BaseLineStatisticInit(void);
 void set_MMX_addr(void);
 void set_all_addr(void);
 // from ERECTION.C
-extern int16_t erection_inc;
 // from Acc_tabs.c
 void correct_let_tables(void);
 // from DFON.DLL
@@ -398,7 +397,6 @@ void correct_letters_pidx_table(void);
 //uchar language; // setup in RSTR_SetOptions
 
 //=============== External data ==============
-extern int16_t page_nIncline;
 //=============== Local data ==============
 static int32_t nResolutionY = 300; // setup in RSTR_SetOptions
 
@@ -408,6 +406,7 @@ static puchar memory_pool = NULL, memory_pool_end = NULL;
 extern puchar load_BOX(puchar end);
 static int32_t memory_length;
 LineState cur_line;
+LineMeasures line_ms;
 
 #define MEMORY                  0x50000 //500000        //0x450000
 Bool32 read_rec_file(int16_t lang, puchar pool, puchar * end) {
@@ -1290,11 +1289,11 @@ RSTR_FUNC(Bool32) RSTRRecognizeMain(
 		cur_line.ResetAttributes();
 		status_st.enable_table_recog=FALSE;
 		page_st.line_number++;
-		erection_inc=0;
+		line_ms.erection_inc=0;
 		rcm_st.valid_word_number=0;
 		if( page_st.line_number==1 )
 		{
-			page_st.nIncline = page_nIncline;
+			page_st.nIncline = page_st.nPageIncline;
 		}
 		if( !status_st.spec_camera )
 		{
@@ -1402,7 +1401,7 @@ RSTR_FUNC(Bool32) RSTRRecognizePostMain(
 		CSTR_PackLine(lino);
 	}
 	CSTR_GetLineAttr (lino, &lattr);
-	lattr.pageSkew2048=page_nIncline;
+	lattr.pageSkew2048=page_st.nPageIncline;
 	lattr.ResolutionY=(int16_t)nResolutionY;
 	if( status_st.fax1x2 )
 	lattr.Flags |= CSTR_STR_Fax100x200;
@@ -1538,7 +1537,7 @@ RSTR_FUNC(Bool32) RSTR_SetOptions (RSTR_Options *opt)
 		*p=0;
 	}
 	language = opt->language;
-	page_nIncline=(int16_t)opt->pageSkew2048;
+	page_st.nPageIncline=(int16_t)opt->pageSkew2048;
 	page_st.actual_resolution=300;
 	nResolutionY=page_st.actual_resolution;
 	page_st.current_fragment=0;

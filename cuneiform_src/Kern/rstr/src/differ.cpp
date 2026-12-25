@@ -71,8 +71,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 #include "rstrmem.h"
 #include "status.h"
+#include "linestate.h"
 
-extern int16_t pitchsize;
 extern uchar language;
 
 static void dif_DO(cell *);
@@ -111,7 +111,7 @@ void differ()
    dif_sae(c);
   if( (c->font|c->font_new)&c_fp_str  )
    dif_uv(c);
-  if (!pitchsize)
+  if (!line_ms.pitchsize)
    dif_O0(c);
 
   dif_inv_roof(c,'t',t_inv_roof); // Nick 05.09.00
@@ -251,7 +251,7 @@ static void dif_n_ri(cell *c)
  puchar r;
  int16_t i,j1,j2;
 
- if (c->vers[0].let=='n' && !pitchsize && (cc=dot_ri(c))!=NULL)
+ if (c->vers[0].let=='n' && !line_ms.pitchsize && (cc=dot_ri(c))!=NULL)
   {
   if( ((c->font|c->font_new)&c_fp_str) ||
        c->save_stick_inc<300 && c->pos_inc==erect_rest )

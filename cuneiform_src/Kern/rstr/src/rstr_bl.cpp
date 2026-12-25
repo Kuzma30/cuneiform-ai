@@ -92,7 +92,6 @@ LineBases lbs;
 static BAL_bas_ln all_bases[32];
 
 // Linpon.c
-int16_t sMALL_SIZE=SMALL_SIZE;
 
 int16_t obtain_diff(int16_t arg);
 
@@ -717,7 +716,7 @@ int16_t if_dust(cell *C)
 			       // Check height of cell:
 chks:              // height(cell) + 4 >= main_base-small_base
  wh=C->h+((status_st.fax1x2)?2:0);
- if ((wh <= sMALL_SIZE) || (5*wh < 3*wps))  //NB 3.4.94
+ if ((wh <= line_ms.small_size) || (5*wh < 3*wps))  //NB 3.4.94
   return (rb | 4);
  if (4*wh < 3*wps)
   return (rb | 8);

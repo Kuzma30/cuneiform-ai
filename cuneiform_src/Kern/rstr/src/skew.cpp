@@ -72,7 +72,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 struct pairs {int16_t x,y; char f;};
 typedef struct pairs pairs;
 
-extern int16_t page_nIncline;
 
 static int16_t row,row_prev;
 static int16_t incline_prev;
@@ -319,7 +318,7 @@ static void total_skew()
  if (relab) return;
  if (page_st.line_number>1 && abs(row-row_prev)<=DPREVL)
   totincl=incline_prev;
- else totincl=page_nIncline;
+ else totincl=page_st.nPageIncline;
  if (abs(page_st.nIncline-totincl)>((status_st.fax1x2)?DINCLF:DINCL))
   page_st.nIncline=totincl;
  }

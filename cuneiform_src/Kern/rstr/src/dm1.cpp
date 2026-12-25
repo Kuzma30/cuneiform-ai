@@ -81,6 +81,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "compat_defs.h"
 #include "rcmstate.h"
+#include "linestate.h"
+#include "embbox.h"
 
 static struct cut_elm cut_pnts[64];
 static struct {int16_t row,col,count;} debug_try_cut ={0};
@@ -563,7 +565,6 @@ cell * finpat(cell *BC, s_glue *GL, int16_t var, uchar flag, uchar pen)
  return BC;
 }
 
-extern char dust_in_pattern;
 static int16_t max_var;
 
 static int16_t allow_comp(cell *B1, int16_t bnd1, int16_t bnd2, int16_t p0)
@@ -660,7 +661,7 @@ rst1:
       SBOX_to_static();
       wn = GL->maxnc = GL->ncell;
       memcpy(GL->maxlist,GL->celist,sizeof(cell*)*wn);
-      dip[1]=dust_in_pattern;  // was dust used in box ?
+      dip[1]=box_st.dust_in_pattern;  // was dust used in box ?
     }
   }
 boxbad:
@@ -674,7 +675,7 @@ boxbad:
    dmBOX(B1,GL);
    save_vers(B1,&(sv_v[2]));
    e= B1->vers[0].prob;
-   if ((dupf > 1) && (dust_in_pattern==0))   // upper dust near cell not used by self
+   if ((dupf > 1) && (box_st.dust_in_pattern==0))   // upper dust near cell not used by self
        e=(uchar)discrid(B1,(uchar)dust_monus);
    if ((e > emax) &&  allow_comp(B1, bnd1, bnd2, e))
     {
@@ -682,7 +683,7 @@ boxbad:
     SBOX_to_static();
     wn = GL->maxnc = GL->ncell;
     memcpy(GL->maxlist,GL->celist,sizeof(cell*)*wn);
-    dip[2]=dust_in_pattern;
+    dip[2]=box_st.dust_in_pattern;
     }
    }
   }
@@ -698,13 +699,13 @@ dosur:
      dmBOX(B1,GL);
      save_vers(B1,&(sv_v[3]));
      e= B1->vers[0].prob;
-     if ((dupf > 1) && (dust_in_pattern==0))   // upper dust near cell not used by self
+     if ((dupf > 1) && (box_st.dust_in_pattern==0))   // upper dust near cell not used by self
        e=(uchar)discrid(B1,(uchar)dust_monus);
      if ((e > emax) &&  allow_comp(B1, bnd1, bnd2, e))
      {
        Var=2; Flg=(uchar)sfs; max_var=3; emax=e;
        SBOX_to_static();
-       dip[3]=dust_in_pattern;
+       dip[3]=box_st.dust_in_pattern;
        wn = GL->maxnc = GL->ncell;
        memcpy(GL->maxlist,GL->celist,sizeof(cell*)*wn);
      }
@@ -719,13 +720,13 @@ surbad:
      dmBOX(B1,GL);
      save_vers(B1,&(sv_v[4]));
      e= B1->vers[0].prob;
-     if ((dupf > 1) && (dust_in_pattern==0))   // upper dust near cell not used by self
+     if ((dupf > 1) && (box_st.dust_in_pattern==0))   // upper dust near cell not used by self
        e=(uchar)discrid(B1,(uchar)dust_monus);
      if ((e > emax) &&  allow_comp(B1, bnd1, bnd2, e))
      {
        Var=2; Flg=(uchar)sff; max_var=4; emax=e;
        SBOX_to_static();
-       dip[4]=dust_in_pattern;
+       dip[4]=box_st.dust_in_pattern;
        wn = GL->maxnc = GL->ncell;
        memcpy(GL->maxlist,GL->celist,sizeof(cell*)*wn);
      }
@@ -876,7 +877,6 @@ int16_t estcomp(char user, cell *B1, SVERS *save, int16_t trs, int16_t bnd1, int
  uchar  p1, pans, dup;
  char *pmsg;
  cut_pos *wcp;   // to cover dummy arg warning;
- extern int16_t best_answer_BOX;
 
  get_b_lines(B1,&my_bases);
  bs12=(my_bases.b1+my_bases.b2)/2;
@@ -1114,7 +1114,7 @@ int16_t estcomp(char user, cell *B1, SVERS *save, int16_t trs, int16_t bnd1, int
      SBOX_to_static();
      SBOX_to_GL(GL);
      GL->arg=svarg;
-     if (best_answer_BOX >= 29500)  // original stick supported by BOX
+     if (box_st.best_answer_BOX >= 29500)  // original stick supported by BOX
      {
        rest_vers(B1,&svown);      // retain events' value
        pans=B1->vers[0].prob;
@@ -1330,7 +1330,6 @@ void make_all_cuts()
 //
  {
 #ifdef NEW_TM        //10.4.95
- extern Bool TM_check_active;  /* defined Bool in tm.cpp */
 #endif
 
  void  *CK1, *KITA, *KITA1;
@@ -1697,7 +1696,7 @@ repeat_with_doubles:
 	 }
 
 #ifdef NEW_TM        //10.4.95
-     if (TM_check_active)
+     if (line_ms.TM_check_active)
         p1=TM_suspect(1,T1);
 #endif
      if (dust_mon_flag)
@@ -1812,7 +1811,7 @@ estim_right:
 	 }
 
 #ifdef NEW_TM        //10.4.95
-     if (TM_check_active)
+     if (line_ms.TM_check_active)
         p3=TM_suspect(2,T3);
 #endif
      if (T3->dens != 255) {av_dens+=T3->dens; ndens++; }

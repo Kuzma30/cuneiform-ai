@@ -79,11 +79,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "leo.h"
 
 #include "compat_defs.h"
+#include "linestate.h"
 
 static uchar digital_mode;            // see in module pass3.c
 static uchar alphabet_set[32];
 static cell *clist[2];
-int16_t  digital_string_penalty;
 
 Bool isLikeDigit(uchar c)
 {
@@ -329,7 +329,7 @@ void clear_digital_mode(void)
 {
 digital_mode=0;
 set_all_alphabet();
-digital_string_penalty=0;
+line_ms.digital_string_penalty=0;
 return;
 }
 

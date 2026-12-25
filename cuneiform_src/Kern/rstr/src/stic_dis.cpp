@@ -82,7 +82,6 @@ extern uchar no_linear_crit;
 #endif
 
 
-extern int16_t pitchsize ;
 
 /*......................................................................*/
 #ifdef	MKPRINT_ENABLE				// MK OTLADKA Variables
@@ -97,6 +96,7 @@ extern uint16_t	mkma, mkmb, mkmc, mkmd;
 /*----------------------------------------------------------------------*/
 #include "stic-mac.h"
 #include "stic-tab.h"
+#include "linestate.h"
 /*----------------------------------------------------------------------*/
 						// to STIC_BIG.C:
 //////extern	int16_t dis_F(STICK_CHARS *r,STICK_SIGNUMS *s);	// MK
@@ -332,7 +332,7 @@ for (rt=0,i=0;i<3;i++)
 		rt=r->mount[i];		/* up right max flag */
 
 			// here was DEBUG_GRAPH
-i=(pitchsize>0); /* sign pitch font */
+i=(line_ms.pitchsize>0); /* sign pitch font */
 
 if( lt>2 )  {	// (1) exist long flags
 /*......................................................................*/
@@ -892,7 +892,7 @@ if ( (num_l==1) &&				// 09.07.1993, 12.10.1993
 
 if ( num_l==3 && lmu>0 && s->typ_nose_1==1 &&	// OLD OLEG   &&
 /////pitchsize==0 &&					// 25.05.1993 &&
-     ( (pitchsize==0) || (l->m_pos[0]>=MAX(wid,5)-1) ) &&	// 01.06.1993 &&
+     ( (line_ms.pitchsize==0) || (l->m_pos[0]>=MAX(wid,5)-1) ) &&	// 01.06.1993 &&
      lmu >= lmd)					// 31.05.1993
 	dis += tab_l[11];	// similar '1'			// 48
 
@@ -1187,7 +1187,7 @@ if ( (num_l==1) &&				// 09.07.1993, 12.10.1993
 		dis += tab_l[11];	// similar 'L'		// 48
 
 if ( num_l==3 && lmu>0 && s->typ_nose_1==1 &&	// OLD OLEG   &&
-     ( (pitchsize==0) || (l->m_pos[0]>=MAX(wid,5)-1) ) &&	// 01.06.1993 &&
+     ( (line_ms.pitchsize==0) || (l->m_pos[0]>=MAX(wid,5)-1) ) &&	// 01.06.1993 &&
      lmu >= lmd)					// 31.05.1993
 	dis += tab_l[11];	// similar '1'			// 48
 

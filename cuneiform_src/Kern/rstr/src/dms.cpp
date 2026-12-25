@@ -77,9 +77,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "dmconst.h"
 #include "func.h"
 #include "rstrmem.h"
+#include "embbox.h"
 
-extern servBOX SBOX;
-extern int16_t best_answer_BOX;
 
 void min3(v_val *a, uchar b, v_val *c)
  {
@@ -220,21 +219,21 @@ int16_t cell_is_BOX_solid (cell  *B1)
  if (!tenv(B1))
   return 0;
 
- SBOX.best_BOX[0].ltr=0;
+ box_st.SBOX.best_BOX[0].ltr=0;
  save_vers(B1,&svers);
 
  memset(&mBOX,0,sizeof(mBOX));
 
- SBOX.rast_w = B1->w; SBOX.rast_h = B1->h;
- SBOX.up_row = B1->r_row; SBOX.left_col = B1->r_col;
+ box_st.SBOX.rast_w = B1->w; box_st.SBOX.rast_h = B1->h;
+ box_st.SBOX.up_row = B1->r_row; box_st.SBOX.left_col = B1->r_col;
 
- comp_to_box(mBOX,B1->env,SBOX.up_row,SBOX.left_col,SBOX.rast_h,SBOX.rast_w);
+ comp_to_box(mBOX,B1->env,box_st.SBOX.up_row,box_st.SBOX.left_col,box_st.SBOX.rast_h,box_st.SBOX.rast_w);
 
- if ((SBOX.matrBOX.isq_rt = long_sqrt((*scalar)(mBOX,mBOX)))==0)
-   SBOX.matrBOX.isq_rt=1;
+ if ((box_st.SBOX.matrBOX.isq_rt = long_sqrt((*scalar)(mBOX,mBOX)))==0)
+   box_st.SBOX.matrBOX.isq_rt=1;
 
- embBOX(&SBOX,&svers, (Bool)((B1->pos_inc&erect_rot)!=0));      // BOX estimate
- return best_answer_BOX;
+ embBOX(&box_st.SBOX,&svers, (Bool)((B1->pos_inc&erect_rot)!=0));      // BOX estimate
+ return box_st.best_answer_BOX;
 
 }
 //////////////////////////////
@@ -300,15 +299,15 @@ int16_t rast_is_BOX_solid (CSTR_rast B1,int16_t scale)
  if( cmp->type == ch_great)
 	 return 0;
 
- SBOX.best_BOX[0].ltr=0;
+ box_st.SBOX.best_BOX[0].ltr=0;
  save_rast_vers(B1,&svers);
 
  memset(&mBOX,0,sizeof(mBOX));
 
- SBOX.rast_w = attr.w>>scale;
- SBOX.rast_h = attr.h>>scale;
- SBOX.up_row = attr.r_row>>scale;
- SBOX.left_col = attr.r_col>>scale;
+ box_st.SBOX.rast_w = attr.w>>scale;
+ box_st.SBOX.rast_h = attr.h>>scale;
+ box_st.SBOX.up_row = attr.r_row>>scale;
+ box_st.SBOX.left_col = attr.r_col>>scale;
 
  // переведем CCOM_comp -> c_comp
  puchar kit_saved = rmem.kit_curr;
@@ -326,18 +325,18 @@ int16_t rast_is_BOX_solid (CSTR_rast B1,int16_t scale)
  env->left  = attr.r_col>>scale;
 
  comp_to_box(mBOX,env,
-	         SBOX.up_row,SBOX.left_col,
-	         SBOX.rast_h,SBOX.rast_w);
+	         box_st.SBOX.up_row,box_st.SBOX.left_col,
+	         box_st.SBOX.rast_h,box_st.SBOX.rast_w);
 
 
- if ((SBOX.matrBOX.isq_rt = long_sqrt((*scalar)(mBOX,mBOX)))==0)
-   SBOX.matrBOX.isq_rt=1;
+ if ((box_st.SBOX.matrBOX.isq_rt = long_sqrt((*scalar)(mBOX,mBOX)))==0)
+   box_st.SBOX.matrBOX.isq_rt=1;
 
       // BOX estimate
- embBOX(&SBOX,&svers, (Bool)((attr.pos_inc&erect_rot)!=0));
+ embBOX(&box_st.SBOX,&svers, (Bool)((attr.pos_inc&erect_rot)!=0));
 
 
- return best_answer_BOX;
+ return box_st.best_answer_BOX;
 }
 //////////////////////
 //#endif

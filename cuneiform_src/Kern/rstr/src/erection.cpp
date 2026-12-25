@@ -97,13 +97,11 @@ static int16_t  local_pass;
 static int16_t  hist[256], num_extr, max_incline, line_incline;
 static uchar extr[4];
 
-  extern int16_t  pitchsize       ;    // string pitch
 
   extern int16_t LeftDistance(uchar *RASTER, int16_t NWIDTH);
 
 
 #define bytlen(bit) (((bit)+7)>>3)
-int16_t    erection_inc=0;
 static int16_t  erect_page_incline[2048/16],erect_page_incline_mode;
 static int16_t  erect_page_num_represent, erect_page_words=0;
 static Bool erect_solid_stick(cell *c);
@@ -161,7 +159,7 @@ return erect_page_incline_mode;
 
 int16_t erect_get_local(void)
 {
-return erection_inc;
+return line_ms.erection_inc;
 }
 
 int16_t erect_get_represent(void)
@@ -579,7 +577,7 @@ while(1)
   c = e;
   }
 if( n_inc )
-    erection_inc = av_inc / n_inc;
+    line_ms.erection_inc = av_inc / n_inc;
 clear_incline_word(cell_f()->nextl,cell_l());
 
 return(uchar) incline ;

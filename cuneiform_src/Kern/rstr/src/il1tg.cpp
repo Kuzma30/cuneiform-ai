@@ -73,6 +73,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "lang.h"
 #include "ligas.h"
 #include "minmax.h"
+#include "linestate.h"
+#include "embbox.h"
 
 #define N_HIST 12                      // number of histograms
 #define MAX_NEW_FUNC 9
@@ -373,7 +375,6 @@ static void NHcell (cell *C)
 {
     int16_t     i, rot;
     int16_t     col,row,h,w;
-    extern  servBOX SBOX;
     s_glue  GL;
     uchar    sv [sizeof ( C-> nvers) + sizeof (C -> vers)];
     cell    c, *p, *pl, *n, *nl;
@@ -391,9 +392,9 @@ static void NHcell (cell *C)
         GL.ncell        = 1;
         make_broken_raster (&GL, 1);
         if ( h <= 21 )
-          rot = MIN ( vrot_small [SBOX.dens / 2], 8 );
+          rot = MIN ( vrot_small [box_st.SBOX.dens / 2], 8 );
         else
-          rot = MIN ( vrot [SBOX.dens / 4], 17 );  // the treshold of the density
+          rot = MIN ( vrot [box_st.SBOX.dens / 4], 17 );  // the treshold of the density
         if (!rot)
           {
              NHdiff( C );              // differ N and H by usual way
@@ -466,7 +467,6 @@ int16_t i1, i2, i3, i4, pnlH, pnlN, midw;
 #define PNL_G_EMPTY_MID 16
 static void GCcell( cell * C )
 {
-extern  servBOX SBOX;
 s_glue  GL;
 uint16_t wup, wbot;
 char wc;
@@ -484,11 +484,11 @@ int16_t pnl, wd, op;
         GL.ncell        = 1;
         make_broken_raster (&GL, 1);
 
-        if ( abs (SBOX.matrBOX.vect[4] - SBOX.matrBOX.vect[10]) < SBOX.dens )
+        if ( abs (box_st.SBOX.matrBOX.vect[4] - box_st.SBOX.matrBOX.vect[10]) < box_st.SBOX.dens )
          {
           if (  // check the fillness of the middle of the box
-               SBOX.matrBOX.vect[4] + SBOX.matrBOX.vect[7] +
-               SBOX.matrBOX.vect[8] + SBOX.matrBOX.vect[10] < SBOX.dens )
+               box_st.SBOX.matrBOX.vect[4] + box_st.SBOX.matrBOX.vect[7] +
+               box_st.SBOX.matrBOX.vect[8] + box_st.SBOX.matrBOX.vect[10] < box_st.SBOX.dens )
            {
              pnl += PNL_G_EMPTY_MID;  // empty middle of the
                                       // box votes contra 'G'
@@ -498,13 +498,13 @@ int16_t pnl, wd, op;
            }
           else     goto CGR_Ret;    // no decision - nothing to change
          }
-        wbot = SBOX.matrBOX.vect[10] + SBOX.matrBOX.vect[11] +
-               SBOX.matrBOX.vect[13] + SBOX.matrBOX.vect[14];
-        wup  = SBOX.matrBOX.vect[1] + SBOX.matrBOX.vect[2] +
-               SBOX.matrBOX.vect[4] + SBOX.matrBOX.vect[5];
+        wbot = box_st.SBOX.matrBOX.vect[10] + box_st.SBOX.matrBOX.vect[11] +
+               box_st.SBOX.matrBOX.vect[13] + box_st.SBOX.matrBOX.vect[14];
+        wup  = box_st.SBOX.matrBOX.vect[1] + box_st.SBOX.matrBOX.vect[2] +
+               box_st.SBOX.matrBOX.vect[4] + box_st.SBOX.matrBOX.vect[5];
         pnl  = wbot - wup;
         wd   = pnl;
-        pnl /= SBOX.dens;
+        pnl /= box_st.SBOX.dens;
         if ( pnl > 0 )     // Havy bottom votes contra "C"
          {
           wc = 'C';
@@ -1167,7 +1167,6 @@ fin:;
 #define TRESH_MATR 100
 static uchar filled_head()
 {
-extern  servBOX SBOX;
 s_glue  GL;
 uint16_t wup, wbot;
 
@@ -1179,26 +1178,26 @@ uint16_t wup, wbot;
         GL.ncell        = 1;
         make_broken_raster (&GL, 1);
 
-        if ( ( SBOX.matrBOX.vect[4] < SBOX.matrBOX.vect[0] ) ||
-             ( SBOX.matrBOX.vect[4] < SBOX.matrBOX.vect[2] ) )
+        if ( ( box_st.SBOX.matrBOX.vect[4] < box_st.SBOX.matrBOX.vect[0] ) ||
+             ( box_st.SBOX.matrBOX.vect[4] < box_st.SBOX.matrBOX.vect[2] ) )
          return FH_N_FILLED;
 
-        if ( SBOX.matrBOX.vect[7] > SBOX.matrBOX.vect[10] )
+        if ( box_st.SBOX.matrBOX.vect[7] > box_st.SBOX.matrBOX.vect[10] )
          return FH_Y_FILLED;
 
 
-          wup  = SBOX.matrBOX.vect[3] + SBOX.matrBOX.vect[4];
-          wbot = SBOX.matrBOX.vect[9] + SBOX.matrBOX.vect[10];
-          if ( wup - wbot > SBOX.dens )
+          wup  = box_st.SBOX.matrBOX.vect[3] + box_st.SBOX.matrBOX.vect[4];
+          wbot = box_st.SBOX.matrBOX.vect[9] + box_st.SBOX.matrBOX.vect[10];
+          if ( wup - wbot > box_st.SBOX.dens )
            {
-             if ( SBOX.dens <= 21 )
+             if ( box_st.SBOX.dens <= 21 )
               return FH_Y_FILLED;
              {
                uchar i;
                for ( wbot = 32657, i = 0; i < WBOX * HBOX; i++ )
                 {
-                  if ( wbot > SBOX.matrBOX.vect[i] )
-                    wbot = SBOX.matrBOX.vect[i];
+                  if ( wbot > box_st.SBOX.matrBOX.vect[i] )
+                    wbot = box_st.SBOX.matrBOX.vect[i];
                 }
                if ( wbot )  return FH_Y_FILLED;
                else         return FH_NO_IDEA;
@@ -1212,10 +1211,9 @@ uint16_t wup, wbot;
 
 static Bool not_letter(cell * C)
 {
-  extern int16_t sMALL_SIZE;
      B_LINES bl;
      int16_t h;
-     if (C->h <= sMALL_SIZE)  //NB 3.4.95
+     if (C->h <= line_ms.small_size)  //NB 3.4.95
           return TRUE;
      get_b_lines (C, &bl);
      if (bl.n3 != -1) 				return FALSE;

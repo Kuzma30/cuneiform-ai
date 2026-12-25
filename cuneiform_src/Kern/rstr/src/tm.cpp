@@ -77,13 +77,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "tm_int.h"
 #include "linutil.h"
 #include "pagestate.h"
+#include "linestate.h"
 
 void   make_all_cuts( void);
 void   make_all_glues(void);
 
 # define TM_SNAP_PASS 'h'
 
-Bool TM_check_active=0;
 
 // OLEG
 static void clear_up_spec(void)
@@ -381,9 +381,9 @@ void TM_control (void)
 		if (!(cells = check_TM (&c)))
 	        continue;
 		get_b_lines(c,&bas);
-        TM_check_active=1;
+        line_ms.TM_check_active=1;
 		try_TM (&c, cells);
-        TM_check_active=0;
+        line_ms.TM_check_active=0;
         TM_yes=1;
 		}
 if( TM_yes )
@@ -613,7 +613,6 @@ static int16_t create_new_bas (cell *first, int16_t cmps)
 
 static int16_t try_TM (cell **first_cell_ptr, int16_t num)
 {
-  extern int16_t sMALL_SIZE;
 
 	cell *first_next, *first_nextl,  // successors of fictive first cell
 			 // If fictive first cell refers into sublist
@@ -723,7 +722,7 @@ static int16_t try_TM (cell **first_cell_ptr, int16_t num)
 	components_may_be_modified=1;
 
 	init_sublist(0);
-  sMALL_SIZE=min_TM_comp_h;
+  line_ms.small_size=min_TM_comp_h;
 // Sublist is modified
 	lbs.multi_bas &=0x7f;
 			 // When (multi_bas & 128 == 0) def_locbas() does not change bbs*, etc
@@ -1000,7 +999,7 @@ anal:
       }
 // 18.4.95  e of
 restore:
-     sMALL_SIZE=SMALL_SIZE;
+     line_ms.small_size=SMALL_SIZE;
 	 if ((TM_found&3)==3
 #ifdef topCR
 			 || TM_found==CR128

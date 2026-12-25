@@ -85,6 +85,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "tuner.h"
 #include "rstrmem.h"
+#include "embbox.h"
 #ifdef UFA
   Bool test_alphabet_elem(uchar let);
 #endif
@@ -96,7 +97,6 @@ static struct res_recog RR;
 extern puchar fontBOX/*,auto_pool*/;    /* BOX table for font  */
 static puchar  omniBOX;    /* BOX save table for omni  */
 
-int16_t best_answer_BOX;
 static indBOX *wiptr, *indp;
 static uchar curlet;
 
@@ -360,7 +360,7 @@ for(i=0;i<15;i++)
     vect[i] = (((int32_t)SBOX->matrBOX.vect[i])<<15)/SBOX->matrBOX.isq_rt;
 
 fll=0;                                // all hypotesa not in BOX tab
-best_answer_BOX=0;
+box_st.best_answer_BOX=0;
 
 for (hyp=0, hypa=(version*)&tvers->vers, ans_ptr=SBOX->best_BOX;	//AK 04.03.97 ? for address
             hyp < tvers->nvers; hyp++, hypa++, ans_ptr++)
@@ -388,7 +388,7 @@ relet:           // repeat for "similar" letter[s]
             probest=(uint16_t)((*scalar)(wmatr->vect,vect)>>15);
             if (probest > (uint16_t) (ans_ptr->iprob))
                {
-               if (probest > (uint16_t) best_answer_BOX) best_answer_BOX=probest;
+               if (probest > (uint16_t) box_st.best_answer_BOX) box_st.best_answer_BOX=probest;
                ans_ptr->fnt=wmatr->fnt;
                ans_ptr->iprob=probest;
                ans_ptr->n_rsn=(char)cnt;
@@ -406,8 +406,8 @@ relet:           // repeat for "similar" letter[s]
                 probest=(uint16_t)((*scalar)(wmatr->vect,vect)>>15);
                 if (probest > (uint16_t) (ans_ptr->iprob))
                     {
-                    if (probest > (uint16_t) best_answer_BOX)
-                        best_answer_BOX=probest;
+                    if (probest > (uint16_t) box_st.best_answer_BOX)
+                        box_st.best_answer_BOX=probest;
                     ans_ptr->fnt=wmatr->fnt;
                     ans_ptr->iprob=probest;
                     ans_ptr->n_rsn=(char)cnt;
@@ -428,7 +428,7 @@ if (!fll)                             // all not in table - make .99 to all
     {
     for (i=0,ans_ptr=SBOX->best_BOX; (i < NBBOX) && ans_ptr->ltr; i++,ans_ptr++)
         ans_ptr->iprob=32767;      //  1.00
-    best_answer_BOX = 32767; //  give life to all killed versions
+    box_st.best_answer_BOX = 32767; //  give life to all killed versions
     }
 
 return;
@@ -529,7 +529,7 @@ while ((curlet = ((LST *)list)->let) != 0)
     }   // while all list elements
 
 // RR_answers to user's answer field
-best_answer_BOX = RR.ibest_cosinus[0];
+box_st.best_answer_BOX = RR.ibest_cosinus[0];
 for (i=0,ans_ptr=SBOX->best_BOX; (i < NBBOX) && RR.best_lets[i]; i++,ans_ptr++)
     {
     ans_ptr->fnt=RR.best_font[i];

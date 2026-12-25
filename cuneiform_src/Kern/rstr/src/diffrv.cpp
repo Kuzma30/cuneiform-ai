@@ -68,6 +68,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "tuner.h"
 #include "compwork.h"
 #include "diffstate.h"
+#include "linestate.h"
 extern uchar *EVN_GetSegmentPool (void);
 #include "tm.h"  //NB 4.4.95
 #include "diffrb.h"
@@ -76,7 +77,6 @@ extern uchar *EVN_GetSegmentPool (void);
 
 #include "compat_defs.h"
 
-extern int16_t digital_string_penalty;  /* defined int16_t in alphabet.cpp */
 //AK for debug
 /*============ Import functions ==================*/
 Bool test_alphabet_elem(uchar let);
@@ -239,7 +239,6 @@ static uchar let_stick[256] = {
 /*********************************************************start r_criteria*/
 void r_criteria(cell *c, const s_glue * gl)              //10.02.97
 {
- extern Bool TM_check_active;
  version *v0;
  int32_t    d,d_ang,d_cun,d_abris,i,dd;                       //change from int16_t
  char    snap[380],*s=snap;
@@ -572,7 +571,7 @@ snvers=c->nvers;
     dd=-1;
     if( status_st.enable_table_recog )
       if( !test_alphabet_elem(v0->let) )
-        dd=digital_string_penalty;
+        dd=line_ms.digital_string_penalty;
     if( dd<0 )
       dd = Diskrim(v0->let,_rst.raster,_rst.w,0,0,_rst.w,_rst.h,c->cg_flag,(int16_t)inc);
 
@@ -622,7 +621,7 @@ if( v0->let=='|'                ||
     (c->cg_flag&c_cg_cut) )
     d += d_cun;
     d += d_abris; // sum penalty
-    if ( TM_check_active &&
+    if ( line_ms.TM_check_active &&
          (v0->let=='T' || v0->let=='t' || v0->let==(uchar)'’' || v0->let==(uchar)'â'
          || v0->let=='M' || v0->let=='m' || v0->let==(uchar)'Œ' || v0->let==(uchar)'¬'))
        v0->prob=MAX_TM_PROB;

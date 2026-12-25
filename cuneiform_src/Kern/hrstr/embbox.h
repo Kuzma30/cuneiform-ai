@@ -112,7 +112,16 @@ struct str_servBOX
  };
 typedef struct str_servBOX servBOX;
 
-#define mBOX SBOX.matrBOX.vect
+// The BOX recognizer's work cell; defined in dmbox.cpp.
+struct BoxState
+{
+    servBOX SBOX = {};
+    int16_t best_answer_BOX = 0;    // estimate of the best BOX answer
+    char dust_in_pattern = 0;
+};
+extern BoxState box_st;
+
+#define mBOX box_st.SBOX.matrBOX.vect
 #define vmBOX SBOX->matrBOX.vect
 
 #endif

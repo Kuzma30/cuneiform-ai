@@ -73,7 +73,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "pagestate.h"
 #include "status.h"
 
-extern int16_t  page_nIncline;
 
 #define WORDMAX  100
 struct word_inf {cell *c; int16_t dens,n;} static bld[WORDMAX];
@@ -369,7 +368,7 @@ int16_t letincl(cell *c)
   {s+=inclin(nl,left); i++;}
 /* scanf("%c",&i);*/
  if (!i) return 0;
- if ((s=s/i-page_nIncline)>=((let=='/')?3:1)*BNDINCL)
+ if ((s=s/i-page_st.nPageIncline)>=((let=='/')?3:1)*BNDINCL)
   {c->font_new|=c_fp_it; return 1*0;}
  if (s<=((let=='/')?2:1)*BNDNINCL)
   {c->font_new|=c_fp_str; return 1*0;}
@@ -474,7 +473,6 @@ static void serif(cell *c)
  if (n1<n2) c->font|=c_fp_gelv;
  }
 
-int16_t pitchsize=0;
 static int16_t averwid;
 
 #define LSTRMAX 300
@@ -502,7 +500,7 @@ void checkpitch()
      bl.b3-base_prevstr>5*bl.ps && abs(kegl_prevstr-bl.ps)>1)
   total_pitch=0;  //  =0 Nick 04.01.2002  was = -1
 
- pitchsize=pitch();
+ line_ms.pitchsize=pitch();
  }
 
 static int16_t pitch()
@@ -686,7 +684,7 @@ void font_str()
 
 	underline();
 	get_b_lines(NULL,&bl);
-	total_pitch=pitchsize;
+	total_pitch=line_ms.pitchsize;
 	base_prevstr=bl.b3;
 	kegl_prevstr=bl.ps;
 	fntprev=0;
@@ -1164,7 +1162,7 @@ static uchar keg_word(cell *c1,cell *c2,int16_t n,B_LINES *bl)
  if ((bl->n1>0 || !m[1]) && (bl->n4>0 || !m[2]) &&
      m[1]+m[2] && m[0]+m[3]<=(m[1]+m[2])/2 &&
      bm1<=m[1]/2 && bm2<=m[2]/2)
-  ss=(bl->n2>0 && bl->n3>0 || !(pitchsize && c1->font&c_fp_ser))?
+  ss=(bl->n2>0 && bl->n3>0 || !(line_ms.pitchsize && c1->font&c_fp_ser))?
 						    bl->ps:(6*bl->ps+2)/5;
  else
   {
@@ -1175,19 +1173,19 @@ static uchar keg_word(cell *c1,cell *c2,int16_t n,B_LINES *bl)
    if (bl->n1>0 && bl->n2>0 && bl->n3>0 && 3*bl->ps/2+2>=bl->b3-bl->b1)
     {
     if (m[0]+m[1]+m[2]==n || m[0]+m[1]+m[2]>=3)
-     ss=(s[0]+((pitchsize)?(4*(s[1]+s[2]+2)/5):(2*(s[1]+s[2])+1)/3)+
+     ss=(s[0]+((line_ms.pitchsize)?(4*(s[1]+s[2]+2)/5):(2*(s[1]+s[2])+1)/3)+
 					(m[0]+m[1]+m[2])/2)/(m[0]+m[1]+m[2]);
     else
      {
      if (m[0]+m[1]+m[2] && m[3])
-      ss=(s[0]+((pitchsize)?(4*(s[1]+s[2]+s[3]+2)/5):
+      ss=(s[0]+((line_ms.pitchsize)?(4*(s[1]+s[2]+s[3]+2)/5):
 			(2*(s[1]+s[2])+1)/3+(4*s[3]+2)/5)+
 			    (m[0]+m[1]+m[2]+m[3])/2)/(m[0]+m[1]+m[2]+m[3]);
      }
     }
    }
   }
- if ((bl->n2<0 || bl->n3<0) && bl->n1>0 && pitchsize)
+ if ((bl->n2<0 || bl->n3<0) && bl->n1>0 && line_ms.pitchsize)
   bl->ps=(6*bl->ps+2)/5;
  if (ss && abs(ss-(bl->ps+((status_st.fax1x2)?2:0)))<=1)
   ss=bl->ps+((status_st.fax1x2)?2:0);
@@ -1582,9 +1580,9 @@ static int16_t dens_let(cell *c)
   tab=tabgi;
  else
   {
-  if ( language != PUMA_LANG_RUSSIAN && pitchsize )
+  if ( language != PUMA_LANG_RUSSIAN && line_ms.pitchsize )
    {
-   if (pitchsize>c->keg)
+   if (line_ms.pitchsize>c->keg)
     tab=tabcr;
    else
     tab=tabmd;

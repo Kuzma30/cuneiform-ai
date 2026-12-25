@@ -73,9 +73,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "compat_defs.h"
 #include "minmax.h"
+#include "linestate.h"
 
 extern uchar language;
-extern int16_t pitchsize;
 
 AccentCells acc_cells;
 
@@ -1055,7 +1055,7 @@ int16_t type_acc(cell *c,Bool enable_mark_satellit)
        c->vers[i].let=='A' && cc->row-1<=c->row) &&
       (cc->row+4>=MIN(bl.b0,bl.b1) ||  // not too upper
        cc->row+cc->h>=c->row-bl.ps/4 ||
-       pitchsize && cc->row+cc->h+3>=bl.b1) &&
+       line_ms.pitchsize && cc->row+cc->h+3>=bl.b1) &&
       cc->h+cc->w>=bl.ps/5)            // not too small
    {
 
@@ -1403,7 +1403,7 @@ int16_t type_acc(cell *c,Bool enable_mark_satellit)
        cc->row+cc->h-((let=='i')?0:1)<=c->row &&       // upper position
        (cc->row+4>=MIN(bl.b0,bl.b1) ||                 // not too upper
 	cc->row+cc->h>=c->row-bl.ps/4 ||
-	pitchsize && cc->row+cc->h+3>=bl.b1) &&
+	line_ms.pitchsize && cc->row+cc->h+3>=bl.b1) &&
        cc->h+cc->w>=bl.ps/4)                           // not too small
     {
     if ((let!='i' || 2*(cc->h+cc->w)>=5*c->w && cc->w>=4 ||

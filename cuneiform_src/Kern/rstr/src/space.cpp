@@ -77,7 +77,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 //#define NEW_PROBEL
 
-extern int16_t pitchsize;
 #define sp_min      897
 #define sp_min1     725
 #define sp_max      392
@@ -130,8 +129,8 @@ void space_size(int16_t h)
  H=(h+((status_st.fax1x2)?2:0))*256;
  sm=nh=3*h/2+((status_st.fax1x2)?5:2);
 
- if (pitchsize)
-	nh=4*pitchsize/3+2;  // pitchsize - стандартна€ ширина + пробел между символами
+ if (line_ms.pitchsize)
+	nh=4*line_ms.pitchsize/3+2;  // pitchsize - стандартна€ ширина + пробел между символами
 						 // (стандартное рассто€ние между центрами)
 
  italic=FALSE;
@@ -197,7 +196,7 @@ void space_size(int16_t h)
 		i=0;
 	else
 	{
-		if ( !pitchsize )
+		if ( !line_ms.pitchsize )
 		{
 			d=delta(c1,c2,let1,let2);
 			i+=d/256;
@@ -206,9 +205,9 @@ void space_size(int16_t h)
 		{
 #ifdef NEW_PROBEL
 			if (i>=H/sp_min &&
-				i * 100 > pitchsize *35 ) // Nick 4.01.2002
+				i * 100 > line_ms.pitchsize *35 ) // Nick 4.01.2002
 #else
-			if (i>=H/sp_min && i>=pitchsize/2 )
+			if (i>=H/sp_min && i>=line_ms.pitchsize/2 )
 #endif
 			{
 				i=c2->left+c2->w/2-(c1->left+c1->w/2);
@@ -281,20 +280,20 @@ void space_size(int16_t h)
 
 
 
- if (pitchsize )
+ if (line_ms.pitchsize )
  {
 #ifdef NEW_PROBEL
 	 	// Nick 04.01.2002. pitchsize - стандартна€ ширина + пробел между символами !
-	 sp = pitchsize+MAX(pitchsize/6,2)+1;
+	 sp = line_ms.pitchsize+MAX(line_ms.pitchsize/6,2)+1;
 #else
-	 sp=pitchsize+MAX(pitchsize/6,3)+1;
+	 sp=line_ms.pitchsize+MAX(line_ms.pitchsize/6,3)+1;
 #endif
 
 
 	spmin=sp-1;
 	spmax=sp+1;
 
-	for( i=spmin;i >= pitchsize;i--)
+	for( i=spmin;i >= line_ms.pitchsize;i--)
 	{
 		if( hist[i] <= 0 )
 			break;
@@ -306,7 +305,7 @@ void space_size(int16_t h)
 	}
 
 
-	gap=pitchsize/3;
+	gap=line_ms.pitchsize/3;
 	return;
  }
 
@@ -1102,7 +1101,7 @@ void space_cell()
   { n++;    continue; } // Vald if were cut no spaces
     */
 
-  if (!pitchsize )
+  if (!line_ms.pitchsize )
    {
    if (let1==low_quotes || // ћакрос 31.05.2001 E.P.
 	   let2==',' ||
@@ -1166,10 +1165,10 @@ void space_cell()
   {
 #ifdef NEW_PROBEL
    if ((d=c2->left-c1->right)>=H/sp_min &&
-		d * 100 > pitchsize * 35 ) // Nick 4.01.2002
+		d * 100 > line_ms.pitchsize * 35 ) // Nick 4.01.2002
 #else
    if ((d=c2->left-c1->right)>=H/sp_min &&
-	     d>=pitchsize/2)
+	     d>=line_ms.pitchsize/2)
 #endif
    {
     i=c2->left+c2->w/2-(c1->left+c1->w/2);
@@ -1211,11 +1210,11 @@ void space_cell()
 	2*c2->w>c2->h)
      i-=c2->w/5;
     if (let2=='[' || let2=='(')
-     i-=pitchsize/8;
+     i-=line_ms.pitchsize/8;
 
 #ifdef NEW_PROBEL
 	if(  let1 == ',' && let2 >= 'A' )
-		i += pitchsize/8;  // Nick 4.01.2002
+		i += line_ms.pitchsize/8;  // Nick 4.01.2002
 #endif
    }
    else
@@ -1241,7 +1240,7 @@ void space_cell()
     }
    else if (i>=spmax)
     {
-    n=(i+pitchsize/2)/pitchsize-1;
+    n=(i+line_ms.pitchsize/2)/line_ms.pitchsize-1;
     if (!n) n=1;
     for ( ; n; n--,c1=c1->next)
         {
@@ -1298,7 +1297,7 @@ void cont_space()
  int16_t h,i,d,dd,d1,d2,cnt,ss;
  uchar word[300],*wrd=&word[0];
  *wrd=0;
- if (pitchsize)
+ if (line_ms.pitchsize)
 	 return;
 
  h=(int16_t)get_size();

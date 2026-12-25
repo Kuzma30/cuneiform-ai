@@ -73,6 +73,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 #include "pagestate.h"
 #include "rcmstate.h"
+#include "linestate.h"
+#include "embbox.h"
 
 //#define  PROTOCOL
 
@@ -127,7 +129,6 @@ typedef struct grup_struct grup;
 //-------------------  variables  -------------------------------------
 
  //extern char accent_tab[];
- extern int16_t  sMALL_SIZE; //минимальная высота "большого" элемента
 
  uchar sticks_left_to_bad[]  =  {"  1/!|l1IJ)}[]"};  // 0,1st pos reserved for liga_i, liga_exm
 												    // 2nd	for turkish i_sans_accent - Nick 12.06.02
@@ -3487,7 +3488,7 @@ static cell *recover_path(void *kita, raster *r, struct cut_elm *cut_list,
               B=C;            //ищем подходящий по размеру
               while (B != 0)
               {
-                if (B->h>sMALL_SIZE) break;
+                if (B->h>line_ms.small_size) break;
                 B=(cell *)B->complist;
               }
               if (B)          //преобразуем в большой
@@ -3744,7 +3745,6 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
  int16_t flag_m, flg_own;
  uchar  p1, pans, porg;
  char *pmsg,madeBOX;
- extern int16_t best_answer_BOX;
 
  static char ms220ready[]={"m > 220 --> ready"};
  static char msw3ready[]={"w <= 3  --> ready"};
@@ -3964,7 +3964,7 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
      SBOX_to_static();
      SBOX_to_GL(GL);
      GL->arg=svarg;
-     if (best_answer_BOX >= 29500)  // original stick supported by BOX
+     if (box_st.best_answer_BOX >= 29500)  // original stick supported by BOX
      {
        rest_vers(B1,&svown);      // retain events' value
        pans=B1->vers[0].prob;

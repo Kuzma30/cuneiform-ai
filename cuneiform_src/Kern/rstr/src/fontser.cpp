@@ -68,11 +68,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ligas.h"
 #include "status.h"
 #include "minmax.h"
+#include "linestate.h"
 
 #define INCL_FAC 2048
 
 extern Handle hSnapSerifTrace;
-extern int16_t    erection_inc;
 
 Bool32 p2_Line2Raster(c_comp *comp, RecRaster *rec);
 
@@ -352,8 +352,8 @@ static void find_serif(cell *c, uint16_t map, int32_t *meas, int32_t *np, int32_
   {
     int16_t stick_inc=c->stick_inc;
     if (stick_inc==NO_INCLINE)
-      if (erection_inc != 0)
-        stick_inc=erection_inc;
+      if (line_ms.erection_inc != 0)
+        stick_inc=line_ms.erection_inc;
       else
       {
         for (i=stick_inc=0,sti=st; i<nstick; i++,sti++)

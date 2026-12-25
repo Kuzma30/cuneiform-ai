@@ -89,7 +89,6 @@ static int16_t func_mode_val( puchar func, uchar from, uchar to);
 static int16_t left_right_dist();
 /*************************************************************************/
 
-extern servBOX SBOX;
 static uchar str_left[128];
 static uchar str_right[128];
 

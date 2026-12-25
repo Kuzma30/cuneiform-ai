@@ -78,7 +78,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include"compat_defs.h"
 #include "linestate.h"
 
-extern int16_t pitchsize;
 
 #define HPERMIN 4
 #define KEGM    14
@@ -825,7 +824,7 @@ static void punctsign(cell **ac1,cell **ac2)
              if (dp==1 || dp==2)
              {
                  if (5*c2->w<4*h || 3*c2->h>c2->w ||
-                     15*c2->h>4*c2->w && !pitchsize)
+                     15*c2->h>4*c2->w && !line_ms.pitchsize)
                  {
 
                        c2->vers[0].let='-';
@@ -833,7 +832,7 @@ static void punctsign(cell **ac1,cell **ac2)
                  }
                  else
                   {
-                     if ((3*c2->w>4*h || !pitchsize && 12*c2->w>11*h) &&
+                     if ((3*c2->w>4*h || !line_ms.pitchsize && 12*c2->w>11*h) &&
                          5*c2->h<c2->w || 9*c2->h<c2->w || 7*c2->w>12*h)
                       c2->vers[0].let='_';
                      else
@@ -842,17 +841,17 @@ static void punctsign(cell **ac1,cell **ac2)
                                (
                                   (c=c2->prev)->prev==NULL ||
                                   (a=c2->col-c->col-c->w)>=5*h/8 ||
-                                  !pitchsize && a>=h/2
+                                  !line_ms.pitchsize && a>=h/2
                                ) &&
                                (
                                   (c=c2->next)->next==NULL ||
                                   (a=c->col-c2->col-c2->w)>=5*h/8 ||
-                                  !pitchsize && a>=h/2 ||
+                                  !line_ms.pitchsize && a>=h/2 ||
                                   a<0 &&
                                   c2->col+c2->w>c->col+c->w &&
                                   (c=c->next)->next==NULL ||
                                   (a=c->col-c2->col-c2->w)>=5*h/8 ||
-                                  !pitchsize && a>=h/2
+                                  !line_ms.pitchsize && a>=h/2
                                )
                             )
                             c2->vers[0].let='_';
@@ -1518,7 +1517,7 @@ static void intval(cell *c,cell *cb)
     {
     hh=MAX(c2->row+c2->h,c1->row+c1->h)-MIN(c2->row,c1->row);
     ww=MAX(c2->col+c2->w,c1->col+c1->w)-MIN(c2->col,c1->col);
-    if (ww<h || 9*hh>2*ww || pitchsize && ww<=3*pitchsize/2)
+    if (ww<h || 9*hh>2*ww || line_ms.pitchsize && ww<=3*line_ms.pitchsize/2)
      c2->vers[0].let='-';
     else
      {
@@ -1581,7 +1580,7 @@ static void intval(cell *c,cell *cb)
 	 {
 	 if (c1->col+MAX(3,c1->w)+((italic && c1->row>c2->row)?3:0)<c2->col
 	     || MIN(c1->row,c2->row)<
-			     cbb->row-((status_st.fax1x2)?3:2)-((pitchsize)?1:0) &&
+			     cbb->row-((status_st.fax1x2)?3:2)-((line_ms.pitchsize)?1:0) &&
 		MAX(c1->row,c2->row)>=bl.bm
 	      /*|| (d=c1->row-c2->row)<=4 && d>=-4*/)
 	  {fe=1; fm=0;}
@@ -1677,7 +1676,7 @@ static void intval(cell *c,cell *cb)
    if (l1==':' && c1->h+c1->w>h/3)
     {
     d=dustpos(h,c1);
-    if (!pitchsize && d==2 && c1->w<=c1->h+1 &&
+    if (!line_ms.pitchsize && d==2 && c1->w<=c1->h+1 &&
     MAX(c1->w,c1->h)>bl.ps/3 && //Oleg
 	((c3=c1->prev)->prev==NULL || c1->col-c3->col-c3->w>=h/2) &&
 	((c3=c1->next)->next==NULL || c3->col-c1->col-c1->w>=h/2))
@@ -1722,7 +1721,7 @@ static void intval(cell *c,cell *cb)
     {
     if (l1=='=' && dustpos(h,c1)==3 && c1->row+c1->h/2<=bl.b3-bl.ps/3)
      {
-     if (c1->w<h || 9*c1->h>2*c1->w || pitchsize && c1->w<=3*pitchsize/2)
+     if (c1->w<h || 9*c1->h>2*c1->w || line_ms.pitchsize && c1->w<=3*line_ms.pitchsize/2)
       c1->vers[0].let='-';
      else
       {

@@ -95,7 +95,6 @@ static Bool badglue(cell **,int16_t);
 #define GARBLETMAX  3
 #define DEFBASE    10
 
-extern int16_t page_nIncline;
 
 int16_t delgarb()
 {
@@ -103,7 +102,7 @@ int16_t s,t,b3,ps,max;
 cell *c,*c1,*c2;
 B_LINES bl;
 
-if (abs(page_st.nIncline-page_nIncline)>BIGANGLE)
+if (abs(page_st.nIncline-page_st.nPageIncline)>BIGANGLE)
     {
     for (s=t=0,c=cell_f()->nextl; c->next!=NULL; c=c->nextl,s++)
         {

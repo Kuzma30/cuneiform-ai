@@ -77,7 +77,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 #include "pagestate.h"
 
-extern int16_t pitchsize;
 extern uchar language;
 
 static B_LINES bl;

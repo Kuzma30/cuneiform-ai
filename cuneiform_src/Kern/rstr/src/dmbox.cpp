@@ -78,17 +78,17 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "compat_defs.h"
 #include "rcmstate.h"
+#include "embbox.h"
 
 #define RASTER_SIZE 128*64/8
 #define RASTER_WIDTH_B 128/8
 static int16_t my_Ps;
 
-servBOX SBOX;
+BoxState box_st;
 #define WIDE5x3  170
 static servBOX SBOX5x3;
 static uchar  bool5x3;
 
-extern int16_t best_answer_BOX;
 
 static int16_t Proi[][6]=
  {
@@ -189,10 +189,10 @@ int16_t crecell5x3(cell *B1, s_glue *GL)
 
    if( bool5x3 ){
       bool5x3 = 0;
-      memcpy(&save,&SBOX,sizeof(servBOX));
+      memcpy(&save,&box_st.SBOX,sizeof(servBOX));
       crecell(B1,GL,5);
-      memcpy(&SBOX5x3,&SBOX,sizeof(servBOX));
-      memcpy(&SBOX,&save,sizeof(servBOX));
+      memcpy(&SBOX5x3,&box_st.SBOX,sizeof(servBOX));
+      memcpy(&box_st.SBOX,&save,sizeof(servBOX));
    }
    return  GL->ncell;
 }/*crecell5x3*/
@@ -225,12 +225,12 @@ uchar p1, p2, p3;
   svc=BC->r_col;
   svmr=BC->row;
   svmc=BC->col;
-  BC->r_row=SBOX.up_row;
-  BC->r_col=SBOX.left_col;
-  BC->w=SBOX.rast_w;
-  BC->h=SBOX.rast_h;
-  BC->row=SBOX.math_row;
-  BC->col=SBOX.math_col;
+  BC->r_row=box_st.SBOX.up_row;
+  BC->r_col=box_st.SBOX.left_col;
+  BC->w=box_st.SBOX.rast_w;
+  BC->h=box_st.SBOX.rast_h;
+  BC->row=box_st.SBOX.math_row;
+  BC->col=box_st.SBOX.math_col;
   if (rq)
     {
          if( language == PUMA_LANG_RUSSIAN ){ // Valdemar
@@ -339,7 +339,7 @@ int16_t dmiBOX(cell *A, s_glue *GL, int16_t fl2)
    }
  ffull=0;
  flag_rtf=flag_m=0;
- SBOX.best_BOX[0].ltr=0;
+ box_st.SBOX.best_BOX[0].ltr=0;
 
  if (ftv     // solid tiger versions present
      && !(language == PUMA_LANG_RUSSIAN && strchr("®‡§3",BC->vers[0].let)))  //Pual 23-12-96
@@ -349,10 +349,10 @@ int16_t dmiBOX(cell *A, s_glue *GL, int16_t fl2)
      stick_center_study(BC,GL,1);     // Oleg : 04.09.92.
      return -1; // strong sticks not to be BOXtted
    }
-   embBOX(&SBOX,&svers,(Bool)((A->pos_inc&erect_rot)!=0));       // BOX estimate
+   embBOX(&box_st.SBOX,&svers,(Bool)((A->pos_inc&erect_rot)!=0));       // BOX estimate
    if (GL->arg & GABOXs)  goto makeans;   // single "stick" version
-   if ((best_answer_BOX > 29500 && language != PUMA_LANG_RUSSIAN) ||
-       (best_answer_BOX > 30300 && language == PUMA_LANG_RUSSIAN)
+   if ((box_st.best_answer_BOX > 29500 && language != PUMA_LANG_RUSSIAN) ||
+       (box_st.best_answer_BOX > 30300 && language == PUMA_LANG_RUSSIAN)
       )
    {
      rest_vers(BC,&svers);
@@ -371,7 +371,7 @@ int16_t dmiBOX(cell *A, s_glue *GL, int16_t fl2)
 #ifdef NO_LIN_KLASTER
    typl = 15;
 #endif
-   embBOXF(&SBOX,typl,(Bool)((A->pos_inc&erect_rot)!=0));
+   embBOXF(&box_st.SBOX,typl,(Bool)((A->pos_inc&erect_rot)!=0));
    ffull=1;
    goto makeans;
  } // IF (ftv) -- solid TIGERs versions in cell
@@ -379,7 +379,7 @@ int16_t dmiBOX(cell *A, s_glue *GL, int16_t fl2)
  {
    typl=0;
    if (GL->arg & GABOXl)
-    {typl=15; embBOXF(&SBOX,typl,(Bool)((A->pos_inc&erect_rot)!=0)); goto makeans;}
+    {typl=15; embBOXF(&box_st.SBOX,typl,(Bool)((A->pos_inc&erect_rot)!=0)); goto makeans;}
    ps=(int16_t)get_size();    // try to cut some letters by linear criterion
    if (ps)
    {
@@ -392,7 +392,7 @@ int16_t dmiBOX(cell *A, s_glue *GL, int16_t fl2)
    typl = 15;
 #endif
    if (GL->ncell > 1) typl |= 16;      // forbid sticks
-   embBOXF(&SBOX,typl,(Bool)((A->pos_inc&erect_rot)!=0));
+   embBOXF(&box_st.SBOX,typl,(Bool)((A->pos_inc&erect_rot)!=0));
    ffull=1;
  }
 makeans:
@@ -402,12 +402,12 @@ makeans:
  BC->history   |= c_rs_BOX;
 #pragma warning ( disable : 4047 ) //AK 11.03.97
 
- v=(t_answer*)&(SBOX.best_BOX);                       //AK 04.03.97 ? for address
+ v=(t_answer*)&(box_st.SBOX.best_BOX);                       //AK 04.03.97 ? for address
  vx=VERS_IN_CELL-1;
  fBOXvers=v->ltr;
  wbuf[0]=0;   // clear print buf
  flnu=0;
- if ((SBOX.dens >= 16) && (fvers==0))  // bold non-tiger letter
+ if ((box_st.SBOX.dens >= 16) && (fvers==0))  // bold non-tiger letter
         // bold 'u' and 'n' tend to substitute each other
   {
     flnu=1;
@@ -493,7 +493,7 @@ makeans:
   }                                    // while  versions
  dv1->prob = dv1->let = 0;
 
- SBOX.best_BOX[BC->nvers].ltr=0;
+ box_st.SBOX.best_BOX[BC->nvers].ltr=0;
 
    if( !ftv ){
    dv1 = BC->vers;
@@ -533,10 +533,10 @@ makeans:
  {
    if (ffull && stick)   // weak sticks only in TIGER
    {
-     if (best_answer_BOX <= 29500)       // nothing valuable obtained
+     if (box_st.best_answer_BOX <= 29500)       // nothing valuable obtained
      {                                 // retain tiger's versions
        rest_vers(BC,&svers);
-       if ((fvers==1) && (BC->vers[0].let == SBOX.best_BOX[0].ltr))
+       if ((fvers==1) && (BC->vers[0].let == box_st.SBOX.best_BOX[0].ltr))
        {
          goto personal;    // BOX same as TIGER - not to penalize
        }
@@ -585,7 +585,7 @@ makeans:
             {
               ftv=1;
               pb=dv2->prob = (dv2->prob+dv1->prob)/2 & 0xfe;
-          if ((fvers==1) && (BC->vers[0].let == SBOX.best_BOX[0].ltr))
+          if ((fvers==1) && (BC->vers[0].let == box_st.SBOX.best_BOX[0].ltr))
          if ((pb < 220) &&  (pb >= 170))
            //  07/14/92
            if ( BC->cg_flag & c_cg_cut == 0 )
@@ -816,7 +816,7 @@ make_full:
    typl = 15;
 #endif
    if (GL->ncell > 1) typl |= 16;      // forbid sticks
- embBOXF(&SBOX,typl,(Bool)((A->pos_inc&erect_rot)!=0));
+ embBOXF(&box_st.SBOX,typl,(Bool)((A->pos_inc&erect_rot)!=0));
  goto makeans;
 
 }
@@ -862,7 +862,6 @@ if( 0&&spec_camera )
 return ret;
 }
 
-char dust_in_pattern;
 int16_t crepat(cell *A, s_glue *GL, int16_t var, int16_t flag)
  {
  cell *BC, *DC;
@@ -870,7 +869,7 @@ int16_t crepat(cell *A, s_glue *GL, int16_t var, int16_t flag)
  uchar pc;
 
  BC = A;
- dust_in_pattern=0;
+ box_st.dust_in_pattern=0;
  GL->ncell=1;
  GL->celist[0]=A;
  GL->ngluc=1;
@@ -909,7 +908,7 @@ int16_t crepat(cell *A, s_glue *GL, int16_t var, int16_t flag)
      pc = DC->vers[0].prob;
      if (pc > 200) break;   // 10/23/92:  was  > 170
     }
-  if (DC->flg & c_f_dust) dust_in_pattern++;
+  if (DC->flg & c_f_dust) box_st.dust_in_pattern++;
   //////  no more RQDOT take_bad1:
   GL->celist[GL->ncell]=DC;
   GL->complist[GL->ncell++]=DC->env;   // close enough
@@ -952,7 +951,7 @@ int16_t crepat(cell *A, s_glue *GL, int16_t var, int16_t flag)
      pc = DC->vers[0].prob;
      if (pc > 200) break;    // 10/23/92  was 170
     }
-  if (DC->flg & c_f_dust) dust_in_pattern++;
+  if (DC->flg & c_f_dust) box_st.dust_in_pattern++;
   ////// no more RQDOT take_bad2:
   GL->celist[GL->ncell]=DC;
   GL->complist[GL->ncell++]=DC->env;   // close enough
@@ -968,42 +967,42 @@ retpt:
 static int16_t sv_w, sv_h, sv_r, sv_c, sv_mr, sv_mc, sv_dens;
 static int16_t sc_w, sc_h, sc_r, sc_c, sc_mr, sc_mc, sc_dens;
 void SBOX_to_static()
- { sv_r=SBOX.up_row;
-   sv_c=SBOX.left_col;
-   sv_w=SBOX.rast_w;
-   sv_h=SBOX.rast_h;
-   sv_mr=SBOX.math_row;
-   sv_mc=SBOX.math_col;
-   sv_dens=SBOX.dens;
+ { sv_r=box_st.SBOX.up_row;
+   sv_c=box_st.SBOX.left_col;
+   sv_w=box_st.SBOX.rast_w;
+   sv_h=box_st.SBOX.rast_h;
+   sv_mr=box_st.SBOX.math_row;
+   sv_mc=box_st.SBOX.math_col;
+   sv_dens=box_st.SBOX.dens;
  }
 void SBOX_to_GL(s_glue *g)
- { g->c_r=SBOX.up_row;
-   g->c_c=SBOX.left_col;
-   g->c_w=SBOX.rast_w;
-   g->c_h=SBOX.rast_h;
-   g->c_mr=SBOX.math_row;
-   g->c_mc=SBOX.math_col;
-   g->c_dens=SBOX.dens;
+ { g->c_r=box_st.SBOX.up_row;
+   g->c_c=box_st.SBOX.left_col;
+   g->c_w=box_st.SBOX.rast_w;
+   g->c_h=box_st.SBOX.rast_h;
+   g->c_mr=box_st.SBOX.math_row;
+   g->c_mc=box_st.SBOX.math_col;
+   g->c_dens=box_st.SBOX.dens;
  }
 
 
 void static_to_SBOX()
- { SBOX.up_row=sv_r;
-   SBOX.left_col=sv_c;
-   SBOX.rast_w=sv_w;
-   SBOX.rast_h=sv_h;
-   SBOX.math_row=sv_mr;
-   SBOX.math_col=sv_mc;
-   SBOX.dens=(char)sv_dens;
+ { box_st.SBOX.up_row=sv_r;
+   box_st.SBOX.left_col=sv_c;
+   box_st.SBOX.rast_w=sv_w;
+   box_st.SBOX.rast_h=sv_h;
+   box_st.SBOX.math_row=sv_mr;
+   box_st.SBOX.math_col=sv_mc;
+   box_st.SBOX.dens=(char)sv_dens;
  }
 void GL_to_SBOX(s_glue *g)
- { SBOX.up_row=g->c_r;
-   SBOX.left_col=g->c_c;
-   SBOX.rast_w=g->c_w;
-   SBOX.rast_h=g->c_h;
-   SBOX.math_row=g->c_mr;
-   SBOX.math_col=g->c_mc;
-   SBOX.dens=(char)g->c_dens;
+ { box_st.SBOX.up_row=g->c_r;
+   box_st.SBOX.left_col=g->c_c;
+   box_st.SBOX.rast_w=g->c_w;
+   box_st.SBOX.rast_h=g->c_h;
+   box_st.SBOX.math_row=g->c_mr;
+   box_st.SBOX.math_col=g->c_mc;
+   box_st.SBOX.dens=(char)g->c_dens;
  }
 
 void dens_to_cell(cell *c)
@@ -1050,13 +1049,13 @@ int16_t crecell(cell *B1, s_glue *GL, int16_t var)
  if (var & 2)   // save row, col;  calc new;  restore original
   {
   wr=B1->r_row; wc=B1->r_col; ww=B1->w; wh=B1->h; wmr=B1->row; wmc=B1->col;
-  B1->w=SBOX.rast_w;
-  B1->h=SBOX.rast_h;
-  B1->r_row=SBOX.up_row;
-  B1->r_col=SBOX.left_col;
+  B1->w=box_st.SBOX.rast_w;
+  B1->h=box_st.SBOX.rast_h;
+  B1->r_row=box_st.SBOX.up_row;
+  B1->r_col=box_st.SBOX.left_col;
   ideal_rc(B1);
-  SBOX.math_row=B1->row;
-  SBOX.math_col=B1->col;
+  box_st.SBOX.math_row=B1->row;
+  box_st.SBOX.math_col=B1->col;
   if (!(var & 4))  // actual correction not forbidden
    {B1->r_row=wr; B1->r_col=wc; B1->w = ww; B1->h = wh; B1->row=wmr; B1->col=wmc;}
   }
@@ -1118,25 +1117,25 @@ servBOX *make_broken_raster(s_glue *GL, int16_t rq)
  i=0;
  cp=GL->complist;
  celist=GL->celist;
- SBOX.up_row = SBOX.left_col=10000;
- SBOX.rast_h = SBOX.rast_w = 0;
+ box_st.SBOX.up_row = box_st.SBOX.left_col=10000;
+ box_st.SBOX.rast_h = box_st.SBOX.rast_w = 0;
  memset(&mBOX,0,sizeof(mBOX));
  while ((cp1=cp[i]) != NULL)           // calculation of (absolute)
   {                                    //    upper and left bounds
-  if (cp1->left < SBOX.left_col)
-   SBOX.left_col=cp1->left;
-  if (cp1->upper < SBOX.up_row)
-   SBOX.up_row=cp1->upper;
-  if (SBOX.rast_h < celist[i]->h+celist[i]->r_row)
-   SBOX.rast_h=celist[i]->h+celist[i]->r_row;
-  if (SBOX.rast_w < celist[i]->w+celist[i]->r_col)
-   SBOX.rast_w=celist[i]->w+celist[i]->r_col;
+  if (cp1->left < box_st.SBOX.left_col)
+   box_st.SBOX.left_col=cp1->left;
+  if (cp1->upper < box_st.SBOX.up_row)
+   box_st.SBOX.up_row=cp1->upper;
+  if (box_st.SBOX.rast_h < celist[i]->h+celist[i]->r_row)
+   box_st.SBOX.rast_h=celist[i]->h+celist[i]->r_row;
+  if (box_st.SBOX.rast_w < celist[i]->w+celist[i]->r_col)
+   box_st.SBOX.rast_w=celist[i]->w+celist[i]->r_col;
   i++;
   }
- SBOX.rast_w-=SBOX.left_col;
- SBOX.rast_h-=SBOX.up_row;
- if ( (SBOX.rast_w > RASTER_MAX_WIDTH) ||
-      (SBOX.rast_h > RASTER_MAX_HEIGHT)
+ box_st.SBOX.rast_w-=box_st.SBOX.left_col;
+ box_st.SBOX.rast_h-=box_st.SBOX.up_row;
+ if ( (box_st.SBOX.rast_w > RASTER_MAX_WIDTH) ||
+      (box_st.SBOX.rast_h > RASTER_MAX_HEIGHT)
     )
    return NULL;
  i=0;
@@ -1144,11 +1143,11 @@ servBOX *make_broken_raster(s_glue *GL, int16_t rq)
   {
   while ((cp1=cp[i++]) != NULL)
    if( rq & 4 )
-     comp_to_box5x3(mBOX,cp1,SBOX.up_row,SBOX.left_col,SBOX.rast_h,SBOX.rast_w);
+     comp_to_box5x3(mBOX,cp1,box_st.SBOX.up_row,box_st.SBOX.left_col,box_st.SBOX.rast_h,box_st.SBOX.rast_w);
    else
-     comp_to_box(mBOX,cp1,SBOX.up_row,SBOX.left_col,SBOX.rast_h,SBOX.rast_w);
+     comp_to_box(mBOX,cp1,box_st.SBOX.up_row,box_st.SBOX.left_col,box_st.SBOX.rast_h,box_st.SBOX.rast_w);
   }
- m=SBOX.rast_h; m *= SBOX.rast_w;
+ m=box_st.SBOX.rast_h; m *= box_st.SBOX.rast_w;
  t=15*m;
 
  if (t < 0x10000)
@@ -1160,16 +1159,16 @@ servBOX *make_broken_raster(s_glue *GL, int16_t rq)
   }
  else for (s=0,p=mBOX; p != mBOX+15; p++) s+=*p;
 
- bw=SBOX.dens =(char)(32*s/t);                  // in 1/32 - units
+ bw=box_st.SBOX.dens =(char)(32*s/t);                  // in 1/32 - units
  bw=0;                                 // USE black table
  if (bw)
   {
   for (i=0,p=mBOX; i<15; i++,p++)
   *p=m-(*p);
   }
- if ((SBOX.matrBOX.isq_rt = long_sqrt((*scalar)(mBOX,mBOX)))==0)
-  SBOX.matrBOX.isq_rt=1;
- return &SBOX;
+ if ((box_st.SBOX.matrBOX.isq_rt = long_sqrt((*scalar)(mBOX,mBOX)))==0)
+  box_st.SBOX.matrBOX.isq_rt=1;
+ return &box_st.SBOX;
  }
 
 

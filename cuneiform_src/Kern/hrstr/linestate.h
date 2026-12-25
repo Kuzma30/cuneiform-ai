@@ -2,6 +2,7 @@
 #define __LINESTATE_H
 
 #include "cttypes.h"
+#include "struct.h"
 
 // What RSTR knows about the line being recognized: taken from the line's
 // CSTR attributes and from the recognition itself, handed to the second
@@ -30,5 +31,17 @@ struct LineState
 };
 
 extern LineState cur_line;
+
+// What recognition measured on the current line; defined in rcm.cpp.
+// Unlike LineState it is not reset between attributes.
+struct LineMeasures
+{
+    int16_t erection_inc = 0;           // average erection incline
+    int16_t pitchsize = 0;              // pitch of a monospaced line, 0 otherwise
+    int16_t small_size = SMALL_SIZE;    // the highest dust
+    Bool TM_check_active = FALSE;
+    int16_t digital_string_penalty = 0;
+};
+extern LineMeasures line_ms;
 
 #endif
