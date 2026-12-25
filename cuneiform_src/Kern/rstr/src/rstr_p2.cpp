@@ -1859,7 +1859,7 @@ static int CheckSizes(int *heiUp, int *heiDn,
 	int numPoi;
 
     // короткий тест - если есть подозрение
-	if( *heiUp > 0 /* FIXME: was '&& &heiDn > 0' (always true); probably meant *heiDn > 0 */)
+	if( *heiUp > 0 && *heiDn > 0 ) // was '&heiDn > 0' (always true); medium needs both
 	{
      medium = (*heiUp+*heiDn)/2;
 

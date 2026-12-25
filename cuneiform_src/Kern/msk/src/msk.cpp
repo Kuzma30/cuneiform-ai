@@ -122,11 +122,17 @@ static void (*proc_close)(void)=all_close;
 
 int double_alphabet(int32_t i,int32_t n1)
 {
-    if (n1>0 && abc[i].let=='0'  &&   char_lst[n1-1]=='Î')
+    /* Do not add digit '0' as a candidate next to Cyrillic 'O' (cp1251 0xCE).
+       The new entry goes to position n1, so its neighbours are char_lst[n1-1]
+       and char_lst[n1] (not shifted yet). char_lst holds unsigned codes: the
+       old comparison with the signed literal '\xCE' never matched, and the
+       second test read char_lst[n1-1] again (and char_lst[-1] for n1==0). */
+    const int cyr_O = 0xCE;
+    if (abc[i].let != '0')
+        return 0;
+    if (n1 > 0 && char_lst[n1-1] == cyr_O)
         return 1;
-    /* FIXME: probably meant char_lst[n1+1]; n1>0 added so n1==0 no longer
-       reads char_lst[-1]. Kept as n1-1 so recognition does not change. */
-    if (n1>0 && n1+1<nm && abc[i].let=='0'  &&  char_lst[n1-1]=='Î')
+    if (n1 < nm && char_lst[n1] == cyr_O)
         return 1;
     return 0;
 }

@@ -88,15 +88,8 @@ if( cmp )
                 }
             }
         else
-            {
-            for(line=linef,i=0; line; i++,line = CSTR_NextLineFragm(line))
-                {
-                /* FIXME: was "line!=num_ln", a pointer compared with a negative int:
-                   always true, so this returns the first fragment. Kept as is. */
-                if( line!=NULL )
-                    break;
-                }
-            }
+            line = NULL; // invalid line number; callers fall back to linef
+                         // (was a pointer compared with num_ln, i.e. linef)
         return line;
         }
     }

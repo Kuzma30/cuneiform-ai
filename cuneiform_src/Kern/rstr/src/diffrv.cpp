@@ -2540,9 +2540,8 @@ if( max*4 > (h-2)*3 )
  if( h > 18 ) pen = 12; // not round by right abris
  for(i=0;i < h;i++){ // find big jumps
  if( r_abris[i] < index ) continue;
-  /* FIXME: for i==0 this read r_abris[-1], which is l_abris[79] (the arrays
-     are declared together). Made explicit to keep results unchanged. */
-  int16_t prev = i ? r_abris[i-1] : l_abris[79];
+  /* row 0 has no previous row: no jump (used to read r_abris[-1]) */
+  int16_t prev = i ? r_abris[i-1] : r_abris[0];
   if(abs(r_abris[i] - prev) > 2 )
     if(abs(r_abris[i] - prev) - 2 < sizeof futuris )
 	  pen += futuris[abs(r_abris[i] - prev) - 2 - 1];
