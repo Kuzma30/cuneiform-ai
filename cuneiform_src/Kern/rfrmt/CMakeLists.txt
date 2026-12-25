@@ -14,7 +14,6 @@ sources/main/int_file.cpp
 sources/main/mymem.cpp
 sources/main/pagetree.cpp
 sources/main/sort_int.cpp
-sources/main/util.cpp
 sources/main/util_lst.cpp
 sources/main/util_spl.cpp
 )

@@ -263,14 +263,7 @@ typedef unsigned int uint;
      #define    memset_m  memset
 #endif
 
-/* ”г­ЄжЁЁ ®ЎйЁҐ ¤«п WINDOWS & DOS */
-void    hmemmove(void * out, const void * in, long size),
-        hmemcopy(void *, const void *, long),
-        hmemset(void *, uint , long);
 
-void * realloc_m(void *ptr_old, uint size_old,
-                      uint size_new);
-void * hrealloc_m(void *ptr_old, long size_old, long size_new);
 
 
 //------  Common functions for mrk.dll, dot.dll, ndx.dll --------
@@ -278,20 +271,7 @@ void * hrealloc_m(void *ptr_old, long size_old, long size_new);
 	#include "globus.h"
 #include "wind32.h"
 
-void  free_t(void *ptr, uint32_t size);
-void* malloc_t(uint32_t size);
-void* malloc_u(uint32_t size);
-void  free_u(void *ptr, uint32_t size);
-void  ProjectPoint(Point16 *r,float tg_ang);
 
-/* ‘®®ЎйҐ­Ёп Ё ЇаҐ¤гЇаҐ¦¤Ґ­Ёп */
-extern char Buff[60]; 
-void PutMess(int num, char *str),
-     ClearERR(void),
-     WAR(int num, const char *str),
-     ERRO(int num,char *str);
-void ERR(int num, const char *str);
-int  GetERR(char *NameFunc);
 
 #include "undef32.h"
 #endif

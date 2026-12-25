@@ -55,6 +55,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 
+#include <vector>
 #include "wind32.h"
 #include "recdefs.h"
 
@@ -419,9 +420,9 @@ void MyUnionRect(SRECT *s1,SRECT *s2,SRECT *u);
 struct FulText
 {
   int16_t NumCol = 0;
-  int16_t *NumStr = NULL;       //[nc]
-  uint32_t *UserNumber = NULL;  //[nc]
-  uint32_t *FragFlag = NULL;    //[nc]
+  std::vector<int16_t> NumStr;       //[nc]: number of lines - 1
+  std::vector<uint32_t> UserNumber;  //[nc]
+  std::vector<uint32_t> FragFlag;    //[nc]
   int k_col[MAX_LEV+1] = {};    // the tree
   int k_lev = 0;
   ZN ****Zn = NULL;             //[nc][ns][nw][nz]

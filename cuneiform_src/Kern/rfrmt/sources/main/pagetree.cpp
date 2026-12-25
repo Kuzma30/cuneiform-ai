@@ -114,7 +114,6 @@ typedef struct tagSETUP_GENERATE_TREE
 
 static int16_t   FlagOdinSectorOdnaColonka = FALSE;
 static int16_t   MaxLev;
-static const char *errRtf="ED_RTF";
 static FRAME   *ArrFrm;
 
 
@@ -271,15 +270,15 @@ int statis1(TYPE *arr,int n,TYPE *ave1,TYPE *sig1,TYPE *med,TYPE *mod,int regim)
 
 //==
 static int16_t Realloc2(KNOTT*** colt,KNOTT*** colnt,KNOTT*** colnt1,
-	int16_t **begI,int16_t **endI,int16_t **intr,int16_t nOld,int16_t nNew)
-{ int16_t oldS =nOld*sizeof(PTR),newS =nNew*sizeof(PTR),
-        oldS1=nOld*sizeof(int16_t),newS1=nNew*sizeof(int16_t);
-  if((colt   && ((*colt=(KNOTT**)realloc_m(*colt,  oldS,newS))==NULL))||
-     (colnt  && ((*colnt=(KNOTT**)realloc_m(*colnt, oldS,newS))==NULL))||
-     (colnt1 && ((*colnt1=(KNOTT**)realloc_m(*colnt1,oldS,newS))==NULL))||
-     (begI   && ((*begI=(int16_t*)realloc_m(*begI,oldS1,newS1))==NULL))||
-     (endI   && ((*endI=(int16_t*)realloc_m(*endI,oldS1,newS1))==NULL))||
-     (intr   && ((*intr=(int16_t*)realloc_m(*intr,oldS1,newS1))==NULL)))
+	int16_t **begI,int16_t **endI,int16_t **intr,int16_t /*nOld*/,int16_t nNew)
+{ // sizes in size_t: int16_t overflowed past 4095 pointers
+  size_t newS =nNew*sizeof(PTR), newS1=nNew*sizeof(int16_t);
+  if((colt   && ((*colt=(KNOTT**)realloc(*colt,newS))==NULL))||
+     (colnt  && ((*colnt=(KNOTT**)realloc(*colnt,newS))==NULL))||
+     (colnt1 && ((*colnt1=(KNOTT**)realloc(*colnt1,newS))==NULL))||
+     (begI   && ((*begI=(int16_t*)realloc(*begI,newS1))==NULL))||
+     (endI   && ((*endI=(int16_t*)realloc(*endI,newS1))==NULL))||
+     (intr   && ((*intr=(int16_t*)realloc(*intr,newS1))==NULL)))
        return NOT_ALLOC;
   return 0;
 }
@@ -397,6 +396,13 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 	//--Создание спискового простр-ва и корня дерева--
 	Tree.NumKnot=NumMax*2;
 	Tree.NumSeg=-1;
+	Tree.ArrSeg=NULL;
+	// The node pool is freed on return until the tree is handed to Inf.
+	struct PoolGuard
+	{
+		TREE2 &t;
+		~PoolGuard() { free_lst((KNOT**)t.ArrSeg,t.NumSeg); }
+	} pool{Tree};
 	if((fl=init_lst(&Tree.ArrSeg,&Tree.NumSeg,Tree.NumKnot,(KNOT**)&Tree.free,sizeof(KNOTT)))!=0)
 	{
 		CONS_MESS9("NOT_ALLOC 618");
@@ -737,6 +743,8 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 	}
 	//заносим в выходную "деревянную" структуру дерево и его причандалы
 	Inf->Tree=Tree;           //дерево
+	Tree.ArrSeg=NULL;         //now Inf's
+	Tree.NumSeg=-1;
 	Inf->StatCell=NULL;       //PageTree sets it
 	Inf->LineVK=LineVK;       //V-разграфка дерева LineVK[nV]
 	Inf->nV=nV;               //
@@ -744,6 +752,8 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 	Inf->nH=nH;               //
 	Inf->ColT=colt;           //терминал. колонки дерева colt[NumT]
 	Inf->NumT=k_colt;         //
+	LineVK=LineHK=NULL;  //now Inf's; the exit guard must not free them
+	colt=NULL;
 	if(!(Inf->bnd_col=(BOUND*)malloc((k_colt+1)*sizeof(BOUND))))
 	{
 		CONS_MESS9("1076    NOT_ALLOC");
@@ -754,17 +764,15 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 	{
 		int16_t in;
 
-		in=colt[i]->InColA;
-		colt[i]->AllowOCR=1;
-		Inf->bnd_col[i].left = LineVK[colt[i]->Rect.left].beg;
-		Inf->bnd_col[i].right= LineVK[colt[i]->Rect.right].beg;
-		Inf->bnd_col[i].up   = LineHK[colt[i]->Rect.top].beg;
-		Inf->bnd_col[i].down = LineHK[colt[i]->Rect.bottom].beg;
+		in=Inf->ColT[i]->InColA;
+		Inf->ColT[i]->AllowOCR=1;
+		Inf->bnd_col[i].left = Inf->LineVK[Inf->ColT[i]->Rect.left].beg;
+		Inf->bnd_col[i].right= Inf->LineVK[Inf->ColT[i]->Rect.right].beg;
+		Inf->bnd_col[i].up   = Inf->LineHK[Inf->ColT[i]->Rect.top].beg;
+		Inf->bnd_col[i].down = Inf->LineHK[Inf->ColT[i]->Rect.bottom].beg;
 	}
 	CONS_MESS1("==  !!!! end  CreateTreePlainTxt1   == ");
 	CONS_MESS9("1103    return 0; ");
-	LineVK=LineHK=NULL;  //now Inf's
-	colt=NULL;
 
 	return 0;
 }
@@ -790,7 +798,7 @@ int16_t AddLine1(LINE_KNOT **Line1,int16_t *nCurr,int16_t *nMax,int16_t Coor,int
 	if(n >= *nMax) //обработка переполнение массива линий
 	{
 		*nMax=(int16_t)(*nMax*1.5);
-		if((Line=(LINE_KNOT*)realloc_m(Line,n*sizeof(LINE_KNOT),*nMax*sizeof(LINE_KNOT))
+		if((Line=(LINE_KNOT*)realloc(Line,*nMax*sizeof(LINE_KNOT))
 		)==NULL)
 			return NOT_ALLOC;
 		*Line1=Line;
@@ -847,8 +855,8 @@ int16_t SearchColHist1(FRAME **frm,int16_t k_frm,BOUND *bnd,int16_t ave_x,int16_
 	}
 	if(MaxOld != *NumMax)
 	{
-		// realloc_m frees the caller's block: hand the new one back at once
-		if((intr=(int16_t*)realloc_m(intr,MaxOld*sizeof(int16_t),*NumMax*sizeof(int16_t)))==NULL)
+		// realloc frees the caller's block: hand the new one back at once
+		if((intr=(int16_t*)realloc(intr,*NumMax*sizeof(int16_t)))==NULL)
 			return NOT_ALLOC;
 		*intr1=intr;
 		beg.resize(*NumMax);
@@ -1071,10 +1079,9 @@ int16_t SearchInterval1(FRAME **frm,int16_t k_frm,int16_t **beg1,int16_t **end1,
 				last_real_line=end_int;
 				if(k_int > *NumMax-2)
 				{
-					int16_t MaxOld=*NumMax;
 					*NumMax=(int16_t)(*NumMax*1.5);
-					if((Beg=(int16_t*)realloc_m(Beg,MaxOld*sizeof(int16_t),*NumMax*sizeof(int16_t)))==NULL ||
-					(End=(int16_t*)realloc_m(End,MaxOld*sizeof(int16_t),*NumMax*sizeof(int16_t)))==NULL)
+					if((Beg=(int16_t*)realloc(Beg,*NumMax*sizeof(int16_t)))==NULL ||
+					(End=(int16_t*)realloc(End,*NumMax*sizeof(int16_t)))==NULL)
 					{
 						return -5;
 					 }
@@ -1410,7 +1417,7 @@ int16_t CalcNumDau(KNOTT *Knot)
 	KNOTT *ptr;
 
 	if(!Knot)
-		ERR(1,errRtf);
+		return 0;
 
 	for(ptr=Knot->down; ptr; ptr=ptr->next)
 		n++;
@@ -1428,7 +1435,7 @@ int16_t CalcNumDau(KNOTT *Knot)
 Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 {
 	int16_t  nc,ns,nw,nz,fl,i,i_ns1,i_nsb,i_nse,j,ih,iv,iv1,kp,kp1,kp2,
-		      n_beg,flag_vse_term=1,OldNumCol;
+		      n_beg,flag_vse_term=1;
 	int16_t	 FlagBadColumn;
 	SRECT  bnd;
 	int16_t  K_Sect;
@@ -1438,10 +1445,34 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 	std::vector<std::vector<int16_t>> K_Ver,K_Ver_Flag_Term,K_Ver_Add_On,K_Ver_Offset;
 	std::vector<std::vector<std::vector<int16_t>>> Colt;
 	std::vector<std::vector<COLH>> ColH,ColH_New;
-	INF_TREE Inf;
-	FRAME **frm;
-	Bool  FlagBadBad = FALSE;
+	INF_TREE Inf{};	// zeroed: the exit guard frees whatever has been built
+	FRAME **frm=NULL;
 	KNOTT *RootUdal=NULL;
+	// Frees the page data and the tree on every return. The tree's nodes live
+	// in Inf.Tree.ArrSeg (Inf.Tree.Root is one of them); the RtfPage keeps
+	// copies of what it needs.
+	struct Cleanup
+	{
+		INF_TREE &Inf; FRAME **&frm; KNOTT *&RootUdal;
+		~Cleanup()
+		{
+			free(RootUdal);
+			free(ArrFrm);
+			ArrFrm=NULL;
+			free(frm);
+			FreeStructFull();
+			ful.NumStr.clear();
+			ful.UserNumber.clear();
+			ful.FragFlag.clear();
+			frmt_st.RectFragm.clear();
+			free_lst((KNOT**)Inf.Tree.ArrSeg,Inf.Tree.NumSeg);
+			free(Inf.LineVK);
+			free(Inf.LineHK);
+			free(Inf.bnd_col);
+			free(Inf.StatCell);
+			free(Inf.ColT);
+		}
+	} cleanup{Inf,frm,RootUdal};
 
 
 	CRtfSector*             pRtfSector;
@@ -1484,13 +1515,11 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 		fl=1;
 
 	setup.size_x=setup.size_y=frmt_st.SizeYGlob;
-	OldNumCol = ful.NumCol;
 	++ful.NumCol;
 	// Форматирование текстовых фрагментов
-	if(fl=GenerateTreeByFragm(frmt_st.RectFragm,ful.NumCol,&setup,&frm,&Inf))
+	if(fl=GenerateTreeByFragm(frmt_st.RectFragm.data(),ful.NumCol,&setup,&frm,&Inf))
 	{
 		--ful.NumCol;
-		FlagBadBad=TRUE;
 		CONS_MESS22("  NameFile-> %s ",OutFileName);
 		goto BadReturn;
 	}
@@ -1595,14 +1624,13 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 	Inf.StatCell=(STAT_CELL*)malloc(ful.NumCol*sizeof(STAT_CELL));
 	Inf.StatCell[0].HeiStr=42;//~т.к. из ED-файла приходит неверные значени
 	Inf.MonoSpaceTrue     =22;//~
-	Inf.k_str=ful.NumStr;
+	Inf.k_str=ful.NumStr.data();
 
 	 //---Заполнение структуры колонок K_Sect,K_Hor,K_Ver,Colt,ColH---***********************
 	ful.k_lev=MaxLev-1;
 	--ful.NumCol;
 	if(FlagOdinSectorOdnaColonka)
 	{
-		OldNumCol=ful.NumCol;
 		ful.NumCol=0;
 	}
 
@@ -2164,44 +2192,6 @@ BadReturn:
 			}//vert.end
 		}//hor.end
 	}//sec.end
-
-	if(RootUdal)	        free((KNOT**)RootUdal);
-	if(ArrFrm)    	      free(ArrFrm);
-	if(frm)              free(frm);
-
-	if(FlagOdinSectorOdnaColonka)
-	{
-		int16_t tmpNumCol;
-		tmpNumCol = ful.NumCol;
-		ful.NumCol    = OldNumCol;
-		if(ful.NumStr)
-			FreeStructFull();
-		ful.NumCol    = tmpNumCol;
-	}
-	else
-		if(ful.NumStr)           FreeStructFull();
-
-	if(ful.NumStr)           free(ful.NumStr);
-	if(ful.UserNumber)	      free(ful.UserNumber);
-	if(ful.FragFlag)	      free(ful.FragFlag);
-	if(frmt_st.RectFragm)        free(frmt_st.RectFragm);
-
-//#ifdef alDebug
-//if(det20)	{ ConsMess("End FileName=%s ",OutFileName); }
-//#endif
-
-
-
-	if(FlagBadBad)
-		return TRUE;
-
-	free((KNOT**)Inf.Tree.Root);
-	free((KNOT**)Inf.Tree.ArrSeg);
-	free((KNOT**)Inf.LineVK);
-	free((KNOT**)Inf.LineHK);
-	free((KNOT**)Inf.bnd_col);
-	free((KNOT**)Inf.StatCell);
-	free((KNOT**)Inf.ColT);
 
 	return TRUE;
 }

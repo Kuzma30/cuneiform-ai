@@ -57,6 +57,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef __FRMTSTATE_H__
 #define __FRMTSTATE_H__
 
+#include <vector>
 #include "compat_defs.h"
 #include "cttypes.h"
 #include "lang_def.h"
@@ -96,7 +97,7 @@ struct FrmtState
     uint32_t CountPict = 0;
     POINT TemplateOffset = {};
     uint16_t ScanResolution = 0;
-    Rect16 *RectFragm = NULL;
+    std::vector<Rect16> RectFragm;
     int SizeYGlob = 0;
 };
 extern FrmtState frmt_st;

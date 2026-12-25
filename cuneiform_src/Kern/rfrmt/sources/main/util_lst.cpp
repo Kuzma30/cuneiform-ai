@@ -55,9 +55,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 #include <cstddef>
-#ifdef _MSC_VER
-#include<crtdbg.h>
-#endif
 
 #include "lst3_win.h"
 #include "aldebug.h"
@@ -86,7 +83,7 @@ KNOT *inc_lst(KNOT **beg,KNOT **beg_free)
 KNOT *inc_after_lst(KNOT *ptr,KNOT **beg,KNOT **beg_free)
 /*==========1-вставить не после хвоста, 2-после хвоста*/
 { KNOT *beg_free_old=*beg_free,*next;
-  if(ptr == NULL) ERR(1,"inc_after_lst");
+  if(ptr == NULL) return NULL;
   if(*beg_free == NULL) return NULL; /*в списке свобод. нет памяти */
   if(*beg == NULL) return inc_lst(beg,beg_free); /*сам список пуст*/
   if( (*beg_free=(*beg_free)->next) != NULL) (*beg_free)->back=NULL;
@@ -366,27 +363,21 @@ int InitSubAlloc(long Size,SUB_ALLOC *Sub)
 //==
 char *Submalloc(uint size,SUB_ALLOC *s)
 //==
-{ long pos; const char *err="Submalloc";
+{ long pos;
   // keep every block aligned for any type: blocks are handed out back to back
   size = (size + alignof(std::max_align_t) - 1) & ~(uint)(alignof(std::max_align_t) - 1);
-  #ifdef DEBUG_MEM
-   if(size == 0 || size > SIZE_SEGL) ERR(2,err);
-  #endif
   if(s->CurrPtr >= s->NumPtr || s->SizePtr[s->CurrPtr]-s->CurrPos < (long)size)
   { s->CurrPos=0;//переход к след.сегменту
     while (++s->CurrPtr < s->NumPtr && s->SizePtr[s->CurrPtr] < (long)size);
     if(s->CurrPtr >= s->NumPtr)//Исчерпаны все сегменты,заводим новый
-    { s->Ptr=(char**)realloc_m(s->Ptr,s->NumPtr*sizeof(PTR),
-        (s->NumPtr+1)*sizeof(PTR));
-      s->SizePtr=(long*)realloc_m(s->SizePtr,s->NumPtr*sizeof(long),
-        (s->NumPtr+1)*sizeof(long));
+    { s->Ptr=(char**)realloc(s->Ptr,(s->NumPtr+1)*sizeof(PTR));
+      s->SizePtr=(long*)realloc(s->SizePtr,(s->NumPtr+1)*sizeof(long));
       if((s->Ptr[s->NumPtr]=(char*)malloc((uint)SIZE_SEGL))==NULL)return NULL;
       s->SizePtr[s->NumPtr]=SIZE_SEGL; s->Size+=SIZE_SEGL;
       s->CurrPtr=s->NumPtr++;
     }
   }
-  if((pos=s->CurrPos) < 0 || pos+(long)size > s->SizePtr[s->CurrPtr])
-     ERR(1,err);
+  pos=s->CurrPos;
   s->CurrPos+=size;
   return &s->Ptr[s->CurrPtr][pos];
 }
@@ -396,6 +387,7 @@ void DeleteSubAlloc(SUB_ALLOC *s)
 { int i;
   for(i=0; i < s->NumPtr; ++i) free(s->Ptr[i]);
   free(s->Ptr); free(s->SizePtr);
+  *s = SUB_ALLOC{};	// deleting it again is harmless
 }
 //==Позиционироваться к началу SubAllocator-a без очистки памяти под него
 
@@ -406,9 +398,6 @@ void DeleteSubAlloc(SUB_ALLOC *s)
 int GetCriptDir(char *path,int len1)
 { int len;
   //#ifdef BLANK
-   #ifdef WIN_MOD
-    GetPrivateProfileString("Files","BaseDir","",path,len1,"scriptum.ini");
-   #endif
   len=strlen_m(path);
   if(len) {path[len]=92; path[++len]='x'; path[++len]=0;}
   return strlen_m(path);
