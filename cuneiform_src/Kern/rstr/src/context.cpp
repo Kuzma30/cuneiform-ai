@@ -55,8 +55,51 @@
  */
 
 #include "compat_defs.h"
-#define     MAIN_CONTEXT_MODULE
 #include "context.h"
+static int16_t find_dig_chr_var ();
+static void make_dig_chr_chain ();
+static void up_substr ( const char *substr );
+static void up_rest_str ();
+static int16_t get_est_substr_in_word ( const char * );
+static int16_t est_rest_dig ( dv *);
+static int16_t test_var ( const char * );
+/*****************/
+static dv * cdv, *last_dv, *last_dig_dv, *beg_dv;
+static int16_t best_l, num_v, admvar = 0, maxest;
+static int16_t delim_flag, possible_delim_flag;
+/***********************************************************************/
+
+static cell *WB; // first cell in word
+static cell *EB; // last cell in word
+static uchar after_word_flag;
+static uchar fl_cap_first; // first letter has capital version flag
+static int16_t num_dig, num_upper, num_lower, num_bad, num_let;
+static uchar irish_name_pos;
+static pCell use_word_flags[MAX_NUM_WORDS];
+static pCell pDotComCell;
+
+static int16_t find_and_class_word (cell *);
+static uchar classify (cell *);
+static Bool find_delim ( int16_t );
+static void set_after_word_flag ( int16_t );
+static void set_word_flag ( int16_t );
+static void check_vers (cell *);
+static void set_word_type ();
+static Bool real_delim ();
+static void Livers (cell *);
+static Bool Lbs_word ();
+static Bool roma_num (void);
+static void make_roma_num (void);
+static int16_t best_estimation (void);
+static void estimate_chain (int16_t);
+static void estimate_letter (cell *, int16_t);
+static int16_t class_of_letter (char);
+static void setup_complex (void);
+static int16_t make_best_choice (int16_t);
+/*******************
+ static int16_t is_cons_jmp          ( dv *prv, dv *crn );
+ static int16_t is_vowel_jmp         ( dv *prv, dv *crn );
+ ********************/
 #include "tuner.h"
 #include "status.h"
 #include "linestate.h"
