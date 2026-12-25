@@ -1,0 +1,39 @@
+init: 1
+columns-template: 1
+set template: 1
+get template: 1
+template: 1250 230 2300 1900
+recognize: 1
+api_template.txt: 1
+reset template: 1
+close: 1
+progress: called
+styles-plain: 1
+layout: 1
+recognize: 1
+api_plain.rtf: 1
+api_plain.html: 1
+close: 1
+rus-codes: 1
+recognize: 1
+api_rus_koi8.txt: 1
+api_rus_iso.txt: 1
+api_rus_ansi.txt: 1
+api_rus_ascii.txt: 1
+save to memory: 1
+close: 1
+columns-cancelled: 1
+recognize (cancelled): 0
+close: 1
+columns-cancelled: 1
+recognize (cancelled): 0
+close: 1
+columns-cancelled: 1
+recognize (cancelled): 0
+close: 1
+columns-frames: 1
+recognize: 1
+api_frames.rtf: 1
+api_frames.txt: 1
+close: 1
+done: 1
