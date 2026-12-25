@@ -72,8 +72,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 # include "c_memory.h"
 # include "layout.h"
+
+# include <vector>
 # include "my_mem.h"
 
+// The hystogram arrays: the storages own the memory, the pointers are
+// the views the layout code indexes (NULL while nothing is allocated).
+static std::vector<int> HystogramStorage, HystVertHeightesSumStorage,
+    HystHorzHeightesSumStorage, HystInt1Storage, HystInt2Storage,
+    HystTopsStorage, HystBottomsStorage;
 int  *pHystogram           = NULL;
 int  *pHystVertHeightesSum = NULL;
 int  *pHystHorzHeightesSum = NULL;
@@ -83,7 +90,13 @@ int  *pHystTops            = NULL;
 int  *pHystBottoms         = NULL;
 int  nHystColumns          = 0;
 int  nHystColumnWidth      = 0;
-
+
+static int *HystogramArray (std::vector<int> &storage, int n)
+{
+    storage.assign (n, 0);
+    return storage.data ();
+}
+
 Bool HystogramAllocateBody (void)
 {
     BLOCK *p;
@@ -110,42 +123,17 @@ Bool HystogramAllocateBody (void)
         return (FALSE);
 
     nMaxValue++;
-    pHystogram = (int*)malloc ((nMaxValue + 1) * sizeof (int));//Andrey 05.03.2003: +1 т.к. в дальнейшем будет использоваться именно до такого значения
-
-    if (pHystogram == NULL)
-        ErrorNoEnoughMemory ("in LTHYST.C,HystogramAllocateBody,part 1");
-
-    pHystVertHeightesSum = (int*)malloc (nMaxValue * sizeof (int));
-
-    if (pHystVertHeightesSum == NULL)
-    ErrorNoEnoughMemory ("in LTHYST.C,HystogramAllocateBody,part 2");
-
-    pHystHorzHeightesSum = (int*)malloc (nMaxValue * sizeof (int));
-
-    if (pHystHorzHeightesSum == NULL)
-    ErrorNoEnoughMemory ("in LTHYST.C,HystogramAllocateBody,part 3");
-
-    pHystInt1 = (int*)malloc (nMaxValue * sizeof (int));
-
-    if (pHystInt1 == NULL)
-    ErrorNoEnoughMemory ("in LTHYST.C,HystogramAllocateBody,part 4");
-
-    pHystInt2 = (int*)malloc (nMaxValue * sizeof (int));
-
-    if (pHystInt2 == NULL)
-    ErrorNoEnoughMemory ("in LTHYST.C,HystogramAllocateBody,part 5");
+    // one more for pHystogram: it is used up to that index
+    pHystogram           = HystogramArray (HystogramStorage, nMaxValue + 1);
+    pHystVertHeightesSum = HystogramArray (HystVertHeightesSumStorage, nMaxValue);
+    pHystHorzHeightesSum = HystogramArray (HystHorzHeightesSumStorage, nMaxValue);
+    pHystInt1            = HystogramArray (HystInt1Storage, nMaxValue);
+    pHystInt2            = HystogramArray (HystInt2Storage, nMaxValue);
 
     if (bOptionSpecialHorizontalCutting)
     {
-        pHystTops = (int*)malloc (nMaxValue * sizeof (int));
-
-        if (pHystTops == NULL)
-        ErrorNoEnoughMemory ("in LTHYST.C,HystogramAllocateBody,part 6");
-
-        pHystBottoms = (int*)malloc (nMaxValue * sizeof (int));
-
-        if (pHystBottoms == NULL)
-        ErrorNoEnoughMemory ("in LTHYST.C,HystogramAllocateBody,part 7");
+        pHystTops    = HystogramArray (HystTopsStorage, nMaxValue);
+        pHystBottoms = HystogramArray (HystBottomsStorage, nMaxValue);
     }
 
     return (TRUE);
@@ -165,51 +153,19 @@ void HystogramMakeIntegral (int *pInt, int *p, int nWidth)
 
 void HystogramFreeData (void)
 {
-    if (pHystogram != NULL)
-    {
-        free (pHystogram);
-        pHystogram = NULL;
-    }
+    for (std::vector<int> *s : { &HystogramStorage, &HystVertHeightesSumStorage,
+                                 &HystHorzHeightesSumStorage, &HystInt1Storage,
+                                 &HystInt2Storage, &HystTopsStorage,
+                                 &HystBottomsStorage })
+        std::vector<int> ().swap (*s);
 
-    if (pHystVertHeightesSum != NULL)
-    {
-        free (pHystVertHeightesSum);
-        pHystVertHeightesSum = NULL;
-    }
-
-    if (pHystHorzHeightesSum != NULL)
-    {
-        free (pHystHorzHeightesSum);
-        pHystHorzHeightesSum = NULL;
-    }
-
-    if (pHystInt1 != NULL)
-    {
-        free (pHystInt1);
-        pHystInt1 = NULL;
-    }
-
-    if (pHystInt2 != NULL)
-    {
-        free (pHystInt2);
-        pHystInt2 = NULL;
-    }
-
-    if (bOptionSpecialHorizontalCutting)
-    {
-        if (pHystTops != NULL)
-        {
-            free (pHystTops);
-            pHystTops = NULL;
-        }
-
-        if (pHystBottoms != NULL)
-        {
-            free (pHystBottoms);
-            pHystBottoms = NULL;
-        }
-    }
-
+    pHystogram           = NULL;
+    pHystVertHeightesSum = NULL;
+    pHystHorzHeightesSum = NULL;
+    pHystInt1            = NULL;
+    pHystInt2            = NULL;
+    pHystTops            = NULL;
+    pHystBottoms         = NULL;
     nHystColumns         = 0;
     nHystColumnWidth     = 0;
 }

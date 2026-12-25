@@ -82,7 +82,6 @@ int SE_DebugGraphicsLevel = 0;
 void SE_FreeAllData (void)
 {
     BlocksHystogramsFreeData ();
-    BlocksAccessTableFree ();
     StringsFreeMemory ();
 
 # if defined (SE_DEBUG) && ! defined (LT_DEBUG)

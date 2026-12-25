@@ -80,6 +80,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "minmax.h"
 
+#include <vector>
+
+// Resize an owning vector and return its data, like realloc.
+template <class T> static inline T *vb_resize (std::vector<T> &v, size_t n)
+{
+    v.resize (n);
+    return v.data ();
+}
+
 # ifndef LT_STAND_ALONE
 # include "struct.h"
 extern FRAME frames [];
@@ -89,6 +98,7 @@ extern int16_t   nl;
 # endif
 
 SEPARATOR *pSeps = NULL;
+static std::vector<SEPARATOR> pSeps_storage;
 int nSeps       = 0;
 
 # ifdef LT_STAND_ALONE
@@ -129,6 +139,7 @@ void SeparatorsGet (void)
 
 	int32_t nPics;
 	POLY_  *pPics;
+	std::vector<POLY_> pPics_storage;
 //	extern Handle hUseCLine;
 	CLINE_line hline;
 	extern CLINE_container HCLINE;
@@ -154,7 +165,7 @@ void SeparatorsGet (void)
        else
 	   {
         nSeps++;
-		pSeps = (SEPARATOR*)realloc (pSeps, nSeps*sizeof(SEPARATOR));
+		pSeps = vb_resize (pSeps_storage, nSeps);
 
 		pSeps [nSeps-1].xBegin = cpdata->Line.Beg_X;
         pSeps [nSeps-1].yBegin = cpdata->Line.Beg_Y;
@@ -252,9 +263,8 @@ void SeparatorsGet (void)
 	{
 		if (nPics % PICS_QUANTUM == 0)
 		{
-			pPics = (POLY_*)realloc (pPics,
-				(size_t) ((nPics / PICS_QUANTUM + 1)
-				* PICS_QUANTUM * sizeof (POLY_)));
+			pPics = vb_resize (pPics_storage, (nPics / PICS_QUANTUM + 1)
+				* PICS_QUANTUM);
 		}
 		CPAGE_GetBlockData(hPage,hBlock,TYPE_IMAGE, &pPics[nPics++], sizeof(POLY_));
 	}
@@ -276,7 +286,7 @@ void SeparatorsGet (void)
 
 	if (pPics != NULL)
 	{
-		free (pPics);
+		std::vector<POLY_> ().swap (pPics_storage);
 		pPics = NULL;
 	}
 	nPics = 0;
@@ -373,10 +383,7 @@ void SeparatorsGet (void)
     if (nl == 0) return;
 
     nSeps = nf + nl;
-    pSeps = malloc (nSeps * sizeof (SEPARATOR));
-
-    if (pSeps == NULL)
-        ErrorNoEnoughMemory ("in LTSEPS.C,SeparatorsGet,part 1");
+    pSeps = vb_resize (pSeps_storage, nSeps);
 
     for (i = 0, j = 0; i < nf; i++, j++)
     {
@@ -445,7 +452,7 @@ void BlocksAddVirtualSeparatorsBlocks (void)
 void SeparatorsFreeData (void)
 {
     if (pSeps != NULL)
-        free (pSeps);
+        std::vector<SEPARATOR> ().swap (pSeps_storage);
 
     pSeps = NULL;
     nSeps = 0;

@@ -80,7 +80,17 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "minmax.h"
 #include "compat_defs.h"
 
+#include <vector>
+
+// Resize an owning vector and return its data, like realloc.
+template <class T> static inline T *vb_resize (std::vector<T> &v, size_t n)
+{
+    v.resize (n);
+    return v.data ();
+}
+
 uchar * PageMatrix;  ////  [PAGE_MATRIX_SIZE];
+static std::vector<uchar> PageMatrix_storage;
 extern uchar *CellsPage;
 
 static Bool bPageMatrixInitialized = FALSE;
@@ -89,9 +99,7 @@ void PageMatrixInit (int nWidth, int nHeight)
 {
 #ifdef  HUGE_IMAGE
 if( PageMatrix==NULL )
-    PageMatrix = (uchar*)malloc(PAGE_MATRIX_SIZE);
-    if(PageMatrix==NULL)
-		error_exit(ERR_comp,13);
+    PageMatrix = vb_resize (PageMatrix_storage, PAGE_MATRIX_SIZE);
 	memset (PageMatrix, PMC_NULL, PAGE_MATRIX_SIZE); //********* Rom 08-02-99
 #else
     PageMatrix = CellsPage;
@@ -649,7 +657,7 @@ void PageMatrixFreeData (void)
 {
     bPageMatrixInitialized = FALSE;
 #ifdef  HUGE_IMAGE
-	free(PageMatrix);
+	std::vector<uchar> ().swap (PageMatrix_storage);
 	PageMatrix = NULL;
 #endif
 }

@@ -74,8 +74,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "layout.h"
 # include "my_mem.h"
 
+#include <vector>
+
+// Resize an owning vector and return its data, like realloc.
+template <class T> static inline T *vb_resize (std::vector<T> &v, size_t n)
+{
+    v.resize (n);
+    return v.data ();
+}
+
 
 static uchar *pSB_Matrix = NULL;
+static std::vector<uchar> pSB_Matrix_storage;
 static int  nSB_Width;
 static int  nSB_Height;
 static int  nSB_Size;
@@ -104,10 +114,7 @@ Bool SB_MatrixAllocateBody (BLOCK *p, int nCellWidth, int nCellHeight)
     }
 
     nSB_Size = nSB_Width * nSB_Height;
-    pSB_Matrix = (uchar*)malloc (nSB_Size);
-
-    if (pSB_Matrix == NULL)
-        ErrorNoEnoughMemory ("in LTSMART.C,SB_MatrixAllocateBody,part 1");
+    pSB_Matrix = vb_resize (pSB_Matrix_storage, nSB_Size);
 
     memset (pSB_Matrix, WHITE_CELL, nSB_Size);
     return (TRUE);
@@ -177,7 +184,7 @@ void SB_MatrixFreeData (void)
 {
     if (pSB_Matrix != NULL)
     {
-        free (pSB_Matrix);
+        std::vector<uchar> ().swap (pSB_Matrix_storage);
         pSB_Matrix = NULL;
     }
 }

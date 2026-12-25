@@ -77,6 +77,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 # include "new_c.h"
 #include "minmax.h"
+
+#include <vector>
+
+// Resize an owning vector and return its data, like realloc.
+template <class T> static inline T *vb_resize (std::vector<T> &v, size_t n)
+{
+    v.resize (n);
+    return v.data ();
+}
 /////////////////////////////////////
 //extern uint16_t run_options;
 //extern int nComps;
@@ -551,8 +560,7 @@ void PageLayoutBlocks(CCOM_handle hCCOM)
 
 
 		// ************************************************
-		free (CellsPage); // *** Rom 03-03-99
-		CellsPage = NULL; // *** Rom 03-03-99
+		CellsPageFree ();
 	}
 
 }
@@ -700,11 +708,13 @@ Bool32 OutputFragments(CPAGE_page hPage)
 	//Point16 Point;
 	int i,j,max,nPics;
 	POLY_  * pPics;
+	std::vector<POLY_> pPics_storage;
 	Bool32 Same;
 
 
 	POLY_	block;
 	POLY_	* all_polys;
+	std::vector<POLY_> all_polys_storage;
 
 	//LDPUMA_FPuts(resFile_blocks, "  <2 Н Страница \n");
 	//LDPUMA_FPuts(resFile_blocks, "  <4 Н Перед обработкой пересечений \n");
@@ -712,8 +722,8 @@ Bool32 OutputFragments(CPAGE_page hPage)
 
 	BlocksExtract(); // inserted by Rom to remove NULL-sized blocks
 	BlockAnalyse();
-	all_polys = (POLY_*)malloc(COMPS_QUANTUM*sizeof(POLY_));
-	pPics = (POLY_*)malloc(PICS_QUANTUM*sizeof(POLY_));
+	all_polys = vb_resize (all_polys_storage, COMPS_QUANTUM);
+	pPics = vb_resize (pPics_storage, PICS_QUANTUM);
 
 	BlocksBuildLeftAndRightLists ();
 	BlocksBuildTopAndBottomLists ();
@@ -727,9 +737,8 @@ Bool32 OutputFragments(CPAGE_page hPage)
     {
 		if (i % COMPS_QUANTUM == 0)
 				{
-					all_polys = (POLY_*)realloc (all_polys,
-						(size_t) ((i / COMPS_QUANTUM + 1)
-						* COMPS_QUANTUM * sizeof (POLY_)));
+					all_polys = vb_resize (all_polys_storage, (i / COMPS_QUANTUM + 1)
+						* COMPS_QUANTUM);
 				}
 
 		all_polys[i].com.type = TYPE_TEXT;//Текст, Картинка, Таблица;
@@ -766,9 +775,8 @@ Bool32 OutputFragments(CPAGE_page hPage)
 	{
 		if (i % COMPS_QUANTUM == 0)
 				{
-					pPics = (POLY_*)realloc (pPics,
-						(size_t) ((i / COMPS_QUANTUM + 1)
-						* COMPS_QUANTUM * sizeof (POLY_)));
+					pPics = vb_resize (pPics_storage, (i / COMPS_QUANTUM + 1)
+						* COMPS_QUANTUM);
 				}
 		CPAGE_GetBlockData(hPage,h,TYPE_IMAGE, &pPics[i++], sizeof(POLY_));
 	}
@@ -1090,8 +1098,8 @@ AGAIN:
 LT_FreeAllData ();
 
 //CPAGE_BackUp(hPage); //Rom
-free (all_polys);
-free (pPics);
+std::vector<POLY_> ().swap (all_polys_storage);
+std::vector<POLY_> ().swap (pPics_storage);
 
 return rc;
 }

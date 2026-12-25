@@ -77,17 +77,29 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "my_mem.h"
 #include "minmax.h"
 
+#include <vector>
+
+// Resize an owning vector and return its data, like realloc.
+template <class T> static inline T *vb_resize (std::vector<T> &v, size_t n)
+{
+    v.resize (n);
+    return v.data ();
+}
+
 
 # ifdef LT_DEBUG
 /*# include <conio.h>*/
 # endif
 
 int  * pWSB_Hyst1       = NULL;
+static std::vector<int> pWSB_Hyst1_storage;
 int  * pWSB_Hyst2       = NULL;
+static std::vector<int> pWSB_Hyst2_storage;
 int    nWSB_HystColumns = 0;
 int    xWSB_HystOffset  = 0;
 
 WSB_POINT * pWSB_Points = NULL;
+static std::vector<WSB_POINT> pWSB_Points_storage;
 int         nWSB_Points = 0;
 
 void WSB_BuildHystograms (void)
@@ -121,15 +133,9 @@ void WSB_BuildHystograms (void)
     nWSB_HystColumns = xMax - xMin + 1;
     xWSB_HystOffset  = xMin;
 
-    pWSB_Hyst1 = (int*)malloc ((nWSB_HystColumns + 1) * sizeof (int));
+    pWSB_Hyst1 = vb_resize (pWSB_Hyst1_storage, nWSB_HystColumns + 1);
 
-    if (pWSB_Hyst1 == NULL)
-        ErrorNoEnoughMemory ("in LTWSTRIP.C,WSB_BuildHystograms,part 1");
-
-    pWSB_Hyst2 = (int*)malloc ((nWSB_HystColumns + 1) * sizeof (int));
-
-    if (pWSB_Hyst2 == NULL)
-        ErrorNoEnoughMemory ("in LTWSTRIP.C,WSB_BuildHystograms,part 2");
+    pWSB_Hyst2 = vb_resize (pWSB_Hyst2_storage, nWSB_HystColumns + 1);
 
     memset (pWSB_Hyst1, 0, (nWSB_HystColumns + 1) * sizeof (int));
     memset (pWSB_Hyst2, 0, (nWSB_HystColumns + 1) * sizeof (int));
@@ -164,16 +170,7 @@ void WSB_AddPoint (WSB_POINT Point)
 {
     if (nWSB_Points % WSB_POINTS_POOL_ALLOCATION_QUANTUM == 0)
     {
-        pWSB_Points = (WSB_POINT *)
-            realloc
-            (
-                pWSB_Points,
-                (size_t) ((nWSB_Points + WSB_POINTS_POOL_ALLOCATION_QUANTUM)
-                          * sizeof (WSB_POINT))
-            );
-
-        if (pWSB_Points == NULL)
-        ErrorNoEnoughMemory ("in LTWSTRIP.C,WSB_AddPoint,part 2");
+        pWSB_Points = vb_resize (pWSB_Points_storage, nWSB_Points + WSB_POINTS_POOL_ALLOCATION_QUANTUM);
     }
 
     pWSB_Points [nWSB_Points++] = Point;
@@ -765,10 +762,10 @@ void WhiteStripsBreaking (void)
 void WSB_FreeData (void)
 {
     if (pWSB_Hyst1 != NULL)
-        free (pWSB_Hyst1);
+        std::vector<int> ().swap (pWSB_Hyst1_storage);
 
     if (pWSB_Hyst2 != NULL)
-        free (pWSB_Hyst2);
+        std::vector<int> ().swap (pWSB_Hyst2_storage);
 
     pWSB_Hyst1       = NULL;
     pWSB_Hyst2       = NULL;
@@ -776,7 +773,7 @@ void WSB_FreeData (void)
     xWSB_HystOffset  = 0;
 
     if (pWSB_Points != NULL)
-        free (pWSB_Points);
+        std::vector<WSB_POINT> ().swap (pWSB_Points_storage);
 
     pWSB_Points      = NULL;
     nWSB_Points      = 0;

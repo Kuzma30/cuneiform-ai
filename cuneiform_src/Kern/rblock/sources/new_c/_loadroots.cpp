@@ -78,6 +78,23 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "rpic.h"
 */
 # include "new_c.h"
+
+#include <vector>
+
+// Picture candidates of the page (while the roots are read) and the boxes
+// of the big letters RPIC found.
+static std::vector<CCOM_comp> Pics;
+static std::vector<RPIC_Comp_Rect> BigLetters;
+
+// The page matrix cells; CellsPage is the view (NULL when freed).
+static std::vector<uchar> CellsPageStorage;
+uchar *CellsPage = NULL;
+
+void CellsPageFree (void)
+{
+	std::vector<uchar> ().swap (CellsPageStorage);
+	CellsPage = NULL;
+}
 Bool32 NPFArbitr(CCOM_comp*,CCOM_comp*,Bool32);
 int NPFGetBD(void);
 #define NEGA   1<<14
@@ -140,12 +157,7 @@ Bool32 Close_Res_Log( void )
 
 Bool32 DeleteFromPics(uint32_t position)
 {
-	uint32_t i = 0;
-	nPics--;
-	for(i=position;i<nPics;i++)
-	{
-		pPics[i] = pPics[i+1];
-	}
+	Pics.erase (Pics.begin () + position);
 	return TRUE;
 }
 
@@ -213,10 +225,10 @@ Bool32 PicturesSecondStage(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 
 
 	/********/
-	for(i=0; i<nPics; i++)
+	for(i=0; i<Pics.size (); i++)
 	{
-		pPics[i].nl = 0;
-		pic = pPics[i];
+		Pics[i].nl = 0;
+		pic = Pics[i];
 		my_upper  = pic.upper;
 		my_left   = pic.left;
 		my_bottom = pic.upper + pic.h;
@@ -318,14 +330,8 @@ Bool32 PicturesSecondStage(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 		CPAGE_DeleteBlock(hCPAGE, h);
 		h = hNext;												 // Paul 02-04-2002
 
-		if (nPics % PICS_QUANTUM == 0)
-		{
-			pPics = (CCOM_comp *) realloc (pPics,
-				(size_t) ((nPics / PICS_QUANTUM + 1)* PICS_QUANTUM * sizeof (CCOM_comp)));
-		}
-
-
-		comp = &pPics[nPics++];
+		Pics.emplace_back ();
+		comp = &Pics.back ();
 		comp->upper = block.com.Vertex[0].y;
 		comp->left  = block.com.Vertex[0].x;
 		comp->w     = block.com.Vertex[1].x - block.com.Vertex[0].x;
@@ -337,18 +343,18 @@ Bool32 PicturesSecondStage(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 	}
 	/***********/
 
-	for (i=0; i<nPics; i++)
+	for (i=0; i<Pics.size (); i++)
 	{
-		for (j=0; j<nPics; j++)
+		for (j=0; j<Pics.size (); j++)
 		{
 			if(i==j)
 				continue;
-			if ( (pPics[i].upper  < pPics[j].upper+BOUND_DEFECT)&&
-				 (pPics[i].left   < pPics[j].left+BOUND_DEFECT)&&
-				 (pPics[i].left   + pPics[i].w+BOUND_DEFECT > pPics[j].left + pPics[j].w)&&
-				 (pPics[i].upper  + pPics[i].h+BOUND_DEFECT > pPics[j].upper + pPics[j].h) )
+			if ( (Pics[i].upper  < Pics[j].upper+BOUND_DEFECT)&&
+				 (Pics[i].left   < Pics[j].left+BOUND_DEFECT)&&
+				 (Pics[i].left   + Pics[i].w+BOUND_DEFECT > Pics[j].left + Pics[j].w)&&
+				 (Pics[i].upper  + Pics[i].h+BOUND_DEFECT > Pics[j].upper + Pics[j].h) )
 			{
-				if(NPFArbitr(&(pPics[j]),&(pPics[i]),0))
+				if(NPFArbitr(&(Pics[j]),&(Pics[i]),0))
 				{
 				 DeleteFromPics (i);
 				 j=0;
@@ -363,35 +369,35 @@ Bool32 PicturesSecondStage(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 				 j--;
 				}
 			}
-			if(i==nPics)
+			if(i==Pics.size ())
 				break;
 		}
 	}
 
 
-	for (i=0; i<nPics; i++)
+	for (i=0; i<Pics.size (); i++)
 	{
-		for (j=0; j<nPics; j++)
+		for (j=0; j<Pics.size (); j++)
 		{
 			if (i==j) continue;
-			if ( (pPics[i].upper - VER_BOUND_SIZE < pPics[j].upper + pPics[j].h)&&
-				 (pPics[i].left  - HOR_BOUND_SIZE < pPics[j].left  + pPics[j].w)&&
-				 (pPics[i].left  + pPics[i].w + HOR_BOUND_SIZE > pPics[j].left)&&
-				 (pPics[i].upper + pPics[i].h + VER_BOUND_SIZE > pPics[j].upper) )
+			if ( (Pics[i].upper - VER_BOUND_SIZE < Pics[j].upper + Pics[j].h)&&
+				 (Pics[i].left  - HOR_BOUND_SIZE < Pics[j].left  + Pics[j].w)&&
+				 (Pics[i].left  + Pics[i].w + HOR_BOUND_SIZE > Pics[j].left)&&
+				 (Pics[i].upper + Pics[i].h + VER_BOUND_SIZE > Pics[j].upper) )
 			{
-			   if(!(NPFArbitr(&(pPics[j]),&(pPics[i]),1))) {
-				common = pPics[i];
-				if (pPics[i].upper >= pPics[j].upper)
-					common.upper = pPics[j].upper;
-				if (pPics[i].left >= pPics[j].left)
-					common.left = pPics[j].left;
-				if (pPics[i].upper + pPics[i].h < pPics[j].upper + pPics[j].h)
-					common.h = pPics[j].upper + pPics[j].h - pPics[i].upper;
-				if (pPics[i].left  + pPics[i].w < pPics[j].left + pPics[j].w)
-					common.w = pPics[j].left + pPics[j].w - pPics[i].left;
-				common.h += pPics[i].upper - common.upper;
-				common.w += pPics[i].left  - common.left;
-				pPics[i] = common;
+			   if(!(NPFArbitr(&(Pics[j]),&(Pics[i]),1))) {
+				common = Pics[i];
+				if (Pics[i].upper >= Pics[j].upper)
+					common.upper = Pics[j].upper;
+				if (Pics[i].left >= Pics[j].left)
+					common.left = Pics[j].left;
+				if (Pics[i].upper + Pics[i].h < Pics[j].upper + Pics[j].h)
+					common.h = Pics[j].upper + Pics[j].h - Pics[i].upper;
+				if (Pics[i].left  + Pics[i].w < Pics[j].left + Pics[j].w)
+					common.w = Pics[j].left + Pics[j].w - Pics[i].left;
+				common.h += Pics[i].upper - common.upper;
+				common.w += Pics[i].left  - common.left;
+				Pics[i] = common;
 				DeleteFromPics (j);
 				j=0;
 				i=0;
@@ -405,7 +411,7 @@ Bool32 PicturesSecondStage(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 
 //	LastCheck( hCCOM, hCPAGE);
 
-	sprintf(tmp_str, "  <4 Р %d %d %d \n", nPics,0 ,0);
+	sprintf(tmp_str, "  <4 Р %d %d %d \n", Pics.size (),0 ,0);
 
 //Almi 12.07.00
     GetPageInfo(hCPAGE, &info);
@@ -419,28 +425,28 @@ Bool32 PicturesSecondStage(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 			PageWidth = info.Width;
 	}
 //End of Almi
-	for(i=0;i<nPics && bSearchPicture ;i++)
+	for(i=0;i<Pics.size () && bSearchPicture ;i++)
 	{
 		block.com.type = TYPE_TEXT;//Текст, Картинка, Таблица;
 		block.com.number = 0;//порядковый номер
 		block.com.Color = 0;
 		block.com.count = 4;
-		block.com.Flags = pPics[i].nl;
-		block.com.Vertex[0].x = pPics[i].left;
-		block.com.Vertex[0].y = pPics[i].upper;
-		block.com.Vertex[1].x = pPics[i].left + pPics[i].w;
-		block.com.Vertex[1].y = pPics[i].upper;
-		block.com.Vertex[2].x = pPics[i].left + pPics[i].w;
-		block.com.Vertex[2].y = pPics[i].upper + pPics[i].h;
-		block.com.Vertex[3].x = pPics[i].left;
-		block.com.Vertex[3].y = pPics[i].upper + pPics[i].h;
+		block.com.Flags = Pics[i].nl;
+		block.com.Vertex[0].x = Pics[i].left;
+		block.com.Vertex[0].y = Pics[i].upper;
+		block.com.Vertex[1].x = Pics[i].left + Pics[i].w;
+		block.com.Vertex[1].y = Pics[i].upper;
+		block.com.Vertex[2].x = Pics[i].left + Pics[i].w;
+		block.com.Vertex[2].y = Pics[i].upper + Pics[i].h;
+		block.com.Vertex[3].x = Pics[i].left;
+		block.com.Vertex[3].y = Pics[i].upper + Pics[i].h;
 		block.alphabet = 0;
-		if(pPics[i].nl&NEGA)
+		if(Pics[i].nl&NEGA)
 		{
 			block.negative=TYPE_NEGATIVE;
-			if(pPics[i].nl&VERTICA)
+			if(Pics[i].nl&VERTICA)
 			{
-                if (pPics[i].nl&FROMDOWN) block.orient = TYPE_DOWNUP;
+                if (Pics[i].nl&FROMDOWN) block.orient = TYPE_DOWNUP;
                 else block.orient = TYPE_UPDOWN;
             }
 			else
@@ -452,7 +458,7 @@ Bool32 PicturesSecondStage(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 		}
 
 		sprintf(tmp_str, "  <4 О 1 %4d %4d %4d %4d %d \n",
-			pPics[i].left, pPics[i].upper, pPics[i].left + pPics[i].w, pPics[i].upper, pPics[i].h);
+			Pics[i].left, Pics[i].upper, Pics[i].left + Pics[i].w, Pics[i].upper, Pics[i].h);
 
 
 	  CPAGE_CreateBlock(hCPAGE, TYPE_IMAGE,0,0,&block,sizeof(POLY_));
@@ -471,20 +477,12 @@ Bool32 FillBigLetters (CCOM_handle hCCOM,CPAGE_page hCPAGE)
 
 	BlockType = CPAGE_GetInternalType("pic's to letters boxes");
 
+	BigLetters.clear ();
 	pBlock = CPAGE_GetBlockFirst(hCPAGE, BlockType);
 	while(pBlock)
 	{
-		if (nBigLetters % BIG_LETTERS_QUANTUM == 0)
-		{
-			pBigLetters = (RPIC_Comp_Rect*)realloc (pBigLetters,
-				(size_t) ((nBigLetters / BIG_LETTERS_QUANTUM + 1)
-				* BIG_LETTERS_QUANTUM * sizeof (RPIC_Comp_Rect)));
-		}
-
-		//CPAGE_GetBlockData,(Handle page,Handle block,uint32_t Type, void * lpData, uint32_t Size));
 		CPAGE_GetBlockData(hCPAGE, pBlock, BlockType, &CompRect, sizeof(CompRect));
-		nBigLetters++;
-		pBigLetters[nBigLetters-1] = CompRect;
+		BigLetters.push_back (CompRect);
 
 		pBlock = CPAGE_GetBlockNext(hCPAGE, pBlock, BlockType);
 	}
@@ -509,14 +507,8 @@ Bool32 FillPicsInTables (CCOM_handle hCCOM,CPAGE_page hCPAGE)
 		CPAGE_DeleteBlock(hCPAGE, h);
 		h = hNext;												 // Paul 02-04-2002
 
-		if (nPics % PICS_QUANTUM == 0)
-		{
-			pPics = (CCOM_comp *) realloc (pPics,
-				(size_t) ((nPics / PICS_QUANTUM + 1)* PICS_QUANTUM * sizeof (CCOM_comp)));
-		}
-
-
-		comp = &pPics[nPics++];
+		Pics.emplace_back ();
+		comp = &Pics.back ();
 		comp->upper = block.com.Vertex[0].y;
 		comp->left  = block.com.Vertex[0].x;
 		comp->w     = block.com.Vertex[1].x - block.com.Vertex[0].x;
@@ -529,15 +521,13 @@ Bool32 FillPicsInTables (CCOM_handle hCCOM,CPAGE_page hCPAGE)
 
 Bool32 IsNotBigLetter (CCOM_comp *comp)
 {
-	int i;
-
 	if(comp->scale > 3) return TRUE;
-	for(i=0; i<nBigLetters; i++)
+	for (const RPIC_Comp_Rect &big : BigLetters)
 	{
-		if( (comp->upper >= pBigLetters[i].upper)&&
-			(comp->left >= pBigLetters[i].left)&&
-			(comp->upper + comp->h <= pBigLetters[i].upper + pBigLetters[i].h)&&
-			(comp->left + comp->w <= pBigLetters[i].left + pBigLetters[i].w))
+		if( (comp->upper >= big.upper)&&
+			(comp->left >= big.left)&&
+			(comp->upper + comp->h <= big.upper + big.h)&&
+			(comp->left + comp->w <= big.left + big.w))
 		{
 			return FALSE;
 		}
@@ -562,19 +552,12 @@ Bool32 ReadRoots(CCOM_handle hCCOM, Bool32 BLOCKS)
 
 	if (BLOCKS)
 	{
-		if(pPics)
-		{
-			free(pPics);
-			pPics = NULL;
-		}
-		nPics = 0;
+		std::vector<CCOM_comp> ().swap (Pics);
 	}
 
 	pPage = CPAGE_GetHandlePage(CPAGE_GetCurrentPage( ));
 	CPAGE_GetPageData( pPage, PT_PAGEINFO, (void*)&pInfo, sizeof(pInfo));
 
-	nBigLetters = 0;
-	pBigLetters = NULL;
 	FillBigLetters(hCCOM, pPage); // ну, hCCOM здесь ни при чем..
                              //и вообще непонятно, что он делает в этом вызове
 	FillPicsInTables(hCCOM, pPage);
@@ -583,11 +566,8 @@ Bool32 ReadRoots(CCOM_handle hCCOM, Bool32 BLOCKS)
 
 	if (BLOCKS)
 	{
-		if (!CellsPage)
-		{
-			CellsPage = (uchar*)malloc(PAGE_MATRIX_SIZE);
-		}
-		memset (CellsPage, PMC_NULL, PAGE_MATRIX_SIZE);
+		CellsPageStorage.assign (PAGE_MATRIX_SIZE, PMC_NULL);
+		CellsPage = CellsPageStorage.data ();
 	}
 	//**************************************
 
@@ -617,13 +597,7 @@ Bool32 ReadRoots(CCOM_handle hCCOM, Bool32 BLOCKS)
 				//if(!SearchPicturesSecond(hCCOM,  BLOCKS, comp)) goto lNextComp;
 				if(!IsNotGoodComp(pInfo, comp))
 				{
-					if (nPics % PICS_QUANTUM == 0)
-					{
-						pPics = (CCOM_comp *) realloc (pPics,
-							(size_t) ((nPics / PICS_QUANTUM + 1)* PICS_QUANTUM * sizeof (CCOM_comp)));
-					}
-
-					pPics[nPics++] = *comp; // составляем перечень картинок
+					Pics.push_back (*comp); // составляем перечень картинок
 				}
 			}
 			goto lNextComp;
@@ -647,21 +621,11 @@ Bool32 ReadRoots(CCOM_handle hCCOM, Bool32 BLOCKS)
 		DeleteRootsFromPictures();
 	}
 
-	nBigLetters = 0;
-	if(pBigLetters!=NULL)
-	{
-		free(pBigLetters);
-		pBigLetters = NULL;
-	}
+	std::vector<RPIC_Comp_Rect> ().swap (BigLetters);
 
 	if (BLOCKS)
 	{
-		if(pPics!=NULL)
-		{
-			free(pPics);
-			pPics = NULL;
-		}
-		nPics = 0;
+		std::vector<CCOM_comp> ().swap (Pics);
 	}
 	//**************************************
 
@@ -716,9 +680,7 @@ ROOT   RootRecord = {0};
 
         if (nRoots % ROOTS_QUANTUM == 0 && FirstTime)
         {
-            pRoots = (ROOT*)realloc (pRoots,
-                              (size_t) ((nRoots / ROOTS_QUANTUM + 10)
-                                * ROOTS_QUANTUM * sizeof (ROOT)));
+            RootsResize ((size_t) (nRoots / ROOTS_QUANTUM + 10) * ROOTS_QUANTUM);
 
         }
 

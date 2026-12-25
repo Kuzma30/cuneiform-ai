@@ -126,11 +126,6 @@ EXTERN Handle logFile_pict;
 EXTERN Handle resFile_blocks;
 EXTERN Handle logFile_blocks;
 
-EXTERN uchar *CellsPage VAL1(NULL); //Rom 08-02-99
-EXTERN RPIC_Comp_Rect * pBigLetters VAL1(NULL);
-EXTERN int nBigLetters  VAL1(0);
-EXTERN uint32_t nPics;
-EXTERN CCOM_comp * pPics VAL1(NULL);
 EXTERN uint16_t pBlockHystogram[MaxHeightOfLetter];
 EXTERN int my_upper, my_left, my_bottom, my_right;
 EXTERN char tmp_str[200];
@@ -138,6 +133,13 @@ EXTERN uint32_t nComps;
 EXTERN uint32_t page_count VAL1(0);
 EXTERN const char* file_name;
 EXTERN CCOM_handle exthCCOM;
+
+// Resize the root storage (ltroots.cpp); pRoots follows it.
+void RootsResize (size_t n);
+
+// The page matrix cells (_loadroots.cpp).
+extern uchar *CellsPage;
+void CellsPageFree (void);
 ////////////////////////////////////////////////////////////////////////////////
 
 

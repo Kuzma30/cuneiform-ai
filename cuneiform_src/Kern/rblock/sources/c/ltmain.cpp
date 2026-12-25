@@ -189,7 +189,6 @@ i=0; i=i;
 
 # endif
 
-    RootsSaveNonLayoutData ();
     CalculatePageParameters ();
     SeparatorsGet ();
 
@@ -332,7 +331,6 @@ void PageStrings1 (void)
 
 # endif
 
-    RootsSaveNonLayoutData ();
     CalculatePageParameters ();
 
 # ifdef LT_DEBUG

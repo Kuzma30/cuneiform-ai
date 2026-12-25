@@ -55,7 +55,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 
-
 /****************************************************************************
  *                                                                          *
  *                                                                          *
@@ -79,19 +78,24 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "my_mem.h"
 #include "compat_defs.h"
 
-# ifdef LT_STAND_ALONE
+#include <vector>
+
+// The roots: RootsStorage owns them, pRoots/nRoots is the view the
+// layout code works with.
+static std::vector<ROOT> RootsStorage;
 ROOT  *pRoots = NULL;
 uint32_t   nRoots = 0;
-# endif
+
+void RootsResize (size_t n)
+{
+    RootsStorage.resize (n);
+    pRoots = RootsStorage.data ();
+}
 
 ROOT  *pAfterRoots;
 
 static int16_t  nOriginalRoots;
 ROOT *pAfterOriginalRoots;
-
-static ROOT_EXT *pRootExts      = NULL;
-static ROOT_EXT *pAfterRootExts = NULL;
-static int nRootExts = 0;
 
 int nRootSpaceWidth;
 int nRootSpaceHeight;
@@ -101,16 +105,12 @@ int   nPageHeight;
 static int   nSuitablePageHeight;
 static int   nPageOffset;
 
-static ROOT_STRIP *pRootStrips = NULL;
+static std::vector<ROOT_STRIP> RootStrips;
 static int nRootStrips = 0;
 
 static int nRootStripsStep;
 static int nRootStripsOffset;
 
-# ifdef LT_STAND_ALONE
-# define ROOTS_MEMORY_QUANTUM   1024
-
-# endif
 
 void CalculatePageParameters (void)
 {
@@ -207,15 +207,7 @@ void RootStripsCalculate (void)
     // к (yMax - yMin) кратное 128; например, при совпадении
     // yMax и yMin это просто 128 и есть
 
-	if(pRootStrips)// Piter
-	{
-		free(pRootStrips);// Piter
-		pRootStrips=NULL;// Piter
-	}// Piter
-    pRootStrips = (ROOT_STRIP*)malloc (nRootStrips * sizeof (ROOT_STRIP));
-    if (pRootStrips==NULL)
-            ErrorNoEnoughMemory ("in LTROOTS.C,RootStripsCalculate,part 1");
-    memset (pRootStrips, 0, nRootStrips * sizeof (ROOT_STRIP));
+    RootStrips.assign (nRootStrips, ROOT_STRIP ());
 
     for (pRoot = pRoots; pRoot < pAfterRoots; pRoot++)
     {
@@ -230,16 +222,16 @@ void RootStripsCalculate (void)
 		_ASSERT(nRootStrips>iStripBegin);// Piter
         for (iStrip = iStripBegin; iStrip <= iStripEnd; iStrip++)
         {
-            if (pRootStrips [iStrip].pBegin == NULL ||
-                pRoot < pRootStrips [iStrip].pBegin)
+            if (RootStrips [iStrip].pBegin == NULL ||
+                pRoot < RootStrips [iStrip].pBegin)
             {
-                pRootStrips [iStrip].pBegin = pRoot;
+                RootStrips [iStrip].pBegin = pRoot;
             }
 
-            if (pRootStrips [iStrip].pEnd == NULL ||
-                pRoot > pRootStrips [iStrip].pEnd)
+            if (RootStrips [iStrip].pEnd == NULL ||
+                pRoot > RootStrips [iStrip].pEnd)
             {
-                pRootStrips [iStrip].pEnd   = pRoot;
+                RootStrips [iStrip].pEnd   = pRoot;
             }
         }
     }
@@ -283,21 +275,21 @@ void RootStripsGetLoopParameters
 
     for (iStrip = iStripBegin; iStrip <= iStripEnd; iStrip++)
     {
-        if (pRootStrips [iStrip].pBegin == NULL)
+        if (RootStrips [iStrip].pBegin == NULL)
             continue;
 
         if (pBegin == NULL)
         {
-            pBegin = pRootStrips [iStrip].pBegin;
-            pEnd   = pRootStrips [iStrip].pEnd;
+            pBegin = RootStrips [iStrip].pBegin;
+            pEnd   = RootStrips [iStrip].pEnd;
         }
         else
         {
-            if (pRootStrips [iStrip].pBegin < pBegin)
-                pBegin = pRootStrips [iStrip].pBegin;
+            if (RootStrips [iStrip].pBegin < pBegin)
+                pBegin = RootStrips [iStrip].pBegin;
 
-            if (pRootStrips [iStrip].pEnd   > pEnd)
-                pEnd   = pRootStrips [iStrip].pEnd;
+            if (RootStrips [iStrip].pEnd   > pEnd)
+                pEnd   = RootStrips [iStrip].pEnd;
         }
     }
 
@@ -317,55 +309,18 @@ void RootStripsGetLoopParameters
 }
 
 
-void RootsSaveNonLayoutData (void)
-{
-    int i;
 
-    if (pRootExts != NULL)
-        ErrorInternal ("RootsSaveNonLayoutData: pRootExts != NULL");
-
-    nRootExts = nRoots;
-
-    pRootExts = (PROOT_EXT) malloc (nRootExts * sizeof (ROOT_EXT));
-
-    if (pRootExts == NULL)
-            ErrorNoEnoughMemory ("in LTROOTS.C,RootStripsCalculate,part 2");
-
-    pAfterRootExts = pRootExts + nRootExts;
-
-    for (i = 0; i < nRootExts; i++)
-    {
-        pRootExts [i].wSegmentPtr = pRoots [i].u1.u2.wSegmentPtr;
-        pRootExts [i].wLength     = pRoots [i].u1.u2.wLength;
-    }
-}
 
 
 
 
 void RootsFreeData (void)
 {
-# ifdef LT_STAND_ALONE
-    if (pRoots != NULL)
-    {
-        free (pRoots);
-        pRoots = NULL;
-        pAfterRoots = NULL;
-        nRoots = 0;
-    }
-# endif
+    std::vector<ROOT> ().swap (RootsStorage);
+    pRoots = NULL;
+    pAfterRoots = NULL;
+    nRoots = 0;
 
-    if (pRootExts != NULL)
-    {
-        free (pRootExts);
-        pRootExts = NULL;
-        pAfterRootExts = NULL;
-    }
-
-    if (pRootStrips != NULL)
-    {
-        free (pRootStrips);
-        pRootStrips = NULL;
-        nRootStrips = 0;
-    }
+    std::vector<ROOT_STRIP> ().swap (RootStrips);
+    nRootStrips = 0;
 }

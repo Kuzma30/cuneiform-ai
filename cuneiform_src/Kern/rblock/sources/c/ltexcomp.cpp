@@ -75,6 +75,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "my_mem.h"
 #include "minmax.h"
 
+#include <vector>
+
+// Resize an owning vector and return its data, like realloc.
+template <class T> static inline T *vb_resize (std::vector<T> &v, size_t n)
+{
+    v.resize (n);
+    return v.data ();
+}
+
 
 static uchar *pMatrix = NULL;
 static int  nWidth;
@@ -83,16 +92,20 @@ static int  nSize;     // резонно предположить, что это
 static int  BlackMask; // что выделяем; нормальное значение -- PMC_ROOT
 
 static INTERVAL *pIntervals = NULL;
+static std::vector<INTERVAL> pIntervals_storage;
 static int nIntervals = 0;
 
 static INTERVAL *pPrevIntervals = NULL;
+static std::vector<INTERVAL> pPrevIntervals_storage;
 static int nPrevIntervals = 0;
 
 static STRIP *pStripsPool      = NULL;
+static std::vector<STRIP> pStripsPool_storage;
 static int   nStripsPoolLength = 0;
 static STRIP *pFreeStripsList  = NULL;
 
 static COMP  *pCompsPool       = NULL;
+static std::vector<COMP> pCompsPool_storage;
 static int   nCompsPoolLength  = 0;
 static COMP  *pFreeCompsList   = NULL;
 
@@ -111,20 +124,12 @@ void IntervalsInit (void)
     {
         // интервал -- он интервал и есть: xBegin, xEnd (и COMP*);
         // nWidth и nHeight -- of PageMatrix;
-        pIntervals
-            = (INTERVAL*)malloc (MAX (nHeight, nWidth) * sizeof (INTERVAL));
-
-        if (pIntervals == NULL)
-            ErrorNoEnoughMemory ("in LTEXCOMP.C,IntervalsInit,part 1");
+        pIntervals = vb_resize (pIntervals_storage, MAX (nHeight, nWidth));
     }
 
     if (pPrevIntervals == NULL)
     {
-        pPrevIntervals
-            = (INTERVAL*)malloc (MAX (nHeight, nWidth) * sizeof (INTERVAL));
-
-        if (pPrevIntervals == NULL)
-            ErrorNoEnoughMemory ("in LTEXCOMP.C,IntervalsInit,part 2");
+        pPrevIntervals = vb_resize (pPrevIntervals_storage, MAX (nHeight, nWidth));
     }
 
     nIntervals     = 0;
@@ -167,6 +172,7 @@ void IntervalsStep (int y)
     pTempIntervals = pIntervals;
     pIntervals     = pPrevIntervals;
     pPrevIntervals = pTempIntervals;
+    pIntervals_storage.swap (pPrevIntervals_storage);
 
     nPrevIntervals = nIntervals;
 
@@ -261,14 +267,14 @@ void IntervalsFreeData (void)
 {
     if (pIntervals != NULL)
     {
-        free (pIntervals);
+        std::vector<INTERVAL> ().swap (pIntervals_storage);
         pIntervals = NULL;
         nIntervals = 0;
     }
 
     if (pPrevIntervals != NULL)
     {
-        free (pPrevIntervals);
+        std::vector<INTERVAL> ().swap (pPrevIntervals_storage);
         pPrevIntervals = NULL;
         nPrevIntervals = 0;
     }
@@ -339,11 +345,7 @@ STRIP *StripNew (void)
                             * STRIPS_POOL_ALLOCATION_QUANTUM;
         }
 
-        pStripsPool = (STRIP *)
-            realloc (pStripsPool, nStripsPoolLength * sizeof (STRIP));
-
-        if (pStripsPool == NULL)
-            ErrorNoEnoughMemory ("in LTEXCOMP.C,StripNew,part 1");
+        pStripsPool = vb_resize (pStripsPool_storage, nStripsPoolLength);
 
         RewriteAllStripsPointers (pStripsPool, pOldStripsPool, nOldLength);
 
@@ -447,11 +449,7 @@ COMP *CompNew (void)
                             * COMPS_POOL_ALLOCATION_QUANTUM;
         }
 
-        pCompsPool = (COMP *)
-            realloc (pCompsPool, nCompsPoolLength * sizeof (COMP));
-
-        if (pCompsPool == NULL)
-            ErrorNoEnoughMemory ("in LTEXCOMP.C,CompNew,part 1");
+        pCompsPool = vb_resize (pCompsPool_storage, nCompsPoolLength);
 
         pFreeCompsList = pCompsPool + nOldLength;
 
@@ -642,7 +640,7 @@ void CompsFreeData (void)
 {
     if (pCompsPool != NULL)
     {
-        free (pCompsPool);
+        std::vector<COMP> ().swap (pCompsPool_storage);
         pCompsPool       = NULL;
         nCompsPoolLength = 0;
         pFreeCompsList   = NULL;
@@ -653,7 +651,7 @@ void CompsFreeData (void)
 
     if (pStripsPool != NULL)
     {
-        free (pStripsPool);
+        std::vector<STRIP> ().swap (pStripsPool_storage);
         pStripsPool       = NULL;
         nStripsPoolLength = 0;
         pFreeStripsList   = NULL;

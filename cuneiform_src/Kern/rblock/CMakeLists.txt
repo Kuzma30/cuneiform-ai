@@ -38,7 +38,6 @@ sources/c/lttrees.cpp
 sources/c/ltwstrip.cpp
 sources/c/msgerr.cpp
 sources/c/scalar.cpp
-sources/c/seblocks.cpp
 sources/c/seform.cpp
 sources/c/sehbreak.cpp
 sources/c/sehyst.cpp
