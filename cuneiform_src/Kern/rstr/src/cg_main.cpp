@@ -72,6 +72,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "compat_defs.h"
 #include "pagestate.h"
+#include "rcmstate.h"
 
 //#define  PROTOCOL
 
@@ -126,7 +127,6 @@ typedef struct grup_struct grup;
 //-------------------  variables  -------------------------------------
 
  //extern char accent_tab[];
- extern Bool pass4_in;   //флаг: второй проход по странице
  extern int16_t  sMALL_SIZE; //минимальная высота "большого" элемента
 
  uchar sticks_left_to_bad[]  =  {"  1/!|l1IJ)}[]"};  // 0,1st pos reserved for liga_i, liga_exm
@@ -382,7 +382,7 @@ void cuts_glues()
 	}
 
 // if (pass4_in) { trs2=trg=180; }
- if (pass4_in) { cgs.trs2=trg=200; }
+ if (rcm_st.pass4_in) { cgs.trs2=trg=200; }
  else          { cgs.trs2=220; trg=190; }
 
  snap_newpass('a');
@@ -395,7 +395,7 @@ void cuts_glues()
  ps3=cgs.my_bases.ps/3;
  cgs.minw=cgs.my_bases.ps/5;  cgs.minp=cgs.minw>>1;
  line_sym_width=cgs.my_bases.ps; cut_width=0;
- if ( language == PUMA_LANG_RUSSIAN && !pass4_in )
+ if ( language == PUMA_LANG_RUSSIAN && !rcm_st.pass4_in )
  {
    get_sym_width(&line_sym_width,&cut_width,&sym_dist);
 //   if (get_sym_width(&sym_width,&cut_width))  minw=sym_width>>2;
@@ -447,7 +447,7 @@ adjust_3x5(TRUE);
 
 
 // if (pass4_in && bs_cut_en)
- if (pass4_in)
+ if (rcm_st.pass4_in)
  {
    base_lines_cut();
  }
@@ -699,7 +699,7 @@ cell *process_word (cell *WB, cell *WE)
 
      C=E->next;
      if ( C->col - end_col > max_gate )
-       if (pass4_in)
+       if (rcm_st.pass4_in)
        {
          while ( dust(C) && C != WE )  C=C->next;
          if (dust(C))  break;
@@ -771,7 +771,7 @@ static cell *process_frame (cell *WB, cell *WE)
     Bool dis=FALSE; // OLEG : SERBIAN PASS4
 
 
-    if(!pass4_in)
+    if(!rcm_st.pass4_in)
       {
       if( language==PUMA_LANG_RUSSIAN && status_st.langSer &&
         (B->flg&c_f_let) && B->nvers && (B->vers[0].let==SERB_j||B->vers[0].let=='j') &&
@@ -3764,7 +3764,7 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
   //  estletter(B1,gl0); goto retp;
   //}
 
-  if(pass4_in)
+  if(rcm_st.pass4_in)
   {// OLEG : SERBIAN PASS4
   int16_t ret =estletter(B1,gl0);
   if (B1->vers[0].let==0)  B1->vers[0].let=bad_char;

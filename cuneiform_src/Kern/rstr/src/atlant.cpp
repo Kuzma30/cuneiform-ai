@@ -78,7 +78,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define pen_roof_upright 100
 #define pen_roof_itun 32
 #define pen_roof_itm  64
-extern char db_pass;
 static int fl_sort_vers;
 static char leg_midw, leg_uneven, leg_maxpos, leg_minpos, leg_botw, pen_ne,
             unev1, unev2, unev3, unev12, unev23,

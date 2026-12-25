@@ -74,8 +74,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "tuner.h"
 #include "fon.h"
 #include "minmax.h"
+#include "rcmstate.h"
 
-extern uchar db_pass;
 
 // The snap layer was the rstr client of the DPUMA debugger, which never
 // loads on Linux.  What is left is the part with effects outside it:
@@ -85,6 +85,6 @@ extern uchar db_pass;
 
 Bool snap_newpass(uchar pass)
 {
-	db_pass = pass;
+	rcm_st.db_pass = pass;
 	return TRUE;
 }

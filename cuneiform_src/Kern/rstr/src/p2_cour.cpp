@@ -76,8 +76,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "leo.h"
 #include "ctb.h"
 #include "linutil.h"
-extern  char    alphabet[256];
-extern  uchar    decode_ASCII_to_[256][4];
+#include "rcmstate.h"
 static  int            HndTab=0, HndTabInc=0;
 static  char    alpha_str[]="ÉÖÓÊÅÍÃØÙÇÕÚÔÛÂÀÏĞÎËÄÆİß×ÑÌÈÒÜÁŞ/0123456789éöóêåíãøùçõúôûâàïğîëäæıÿ÷ñìèòüáş#%^()";
 static  char    alpha_str_cap[]="ÉÖÓÊÅÍÃØÙÇÕÚÔÛÂÀÏĞÎËÄÆİß×ÑÌÈÒÜÁŞ";
@@ -197,7 +196,7 @@ Bool32 TestFontCourier(void)
 
     if(!HndTab)
         return FALSE;
-    MSKSetAlphabet  ( alphabet );
+    MSKSetAlphabet  ( rcm_st.alphabet );
 
     for(i=0,nC=numCourier=0;i<nClust;i++)
     {
@@ -530,7 +529,7 @@ Bool32   p2_msk_inc(CSTR_rast    rst)
     CSTR_GetImage(rst,(uchar*)&rc,CSTR_TYPE_IMAGE_RS);
     if( !rc.lnPixHeight || !rc.lnPixWidth )
         return 0;
-    MSKSetAlphabet  ( alphabet );
+    MSKSetAlphabet  ( rcm_st.alphabet );
 
     CSTR_GetCollection(rst,&ver);
     ver.lnAltCnt=2;

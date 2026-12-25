@@ -94,6 +94,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "linestate.h"
 #include "rstrmem.h"
 #include "pagestate.h"
+#include "rcmstate.h"
 
 static void accept_Cell(cell *ce,CSTR_rast_attr*co, CCOM_comp *cmp, Bool sca);
 
@@ -122,9 +123,6 @@ Bool    is_russian_language(uchar lang);
 extern FILE *dbg_f;
 extern Bool bCancelled;
 extern uchar language;
-extern uchar CodePages[];
-extern uchar decode_ASCII_to_[256][4];
-extern char alphabet[256];
 int16_t    page_nIncline;
 static uchar   pass2;
 int16_t    del_squares();
@@ -348,8 +346,7 @@ void pass3(CSTR_line ln,CSTR_line lout)
 
     if(status_st.p2_active)
         { // some init
-        extern Bool pass4_in;
-        pass4_in = TRUE;
+        rcm_st.pass4_in = TRUE;
         p2_init();  //init data for second pass
         pass2=0; // safe init
         }
@@ -1705,7 +1702,7 @@ void letters_ini(CSTR_line lin, Bool enable_scaling)
 
             for(p=stdLeoGetTypeface(evn.Alt[i].Code);*p;p++)
                 {
-                if( alphabet[*p] && !local_alphabet[*p] )
+                if( rcm_st.alphabet[*p] && !local_alphabet[*p] )
                     {
                     local_alphabet[*p]=1;
                     c2->vers[j].let =*p;
@@ -1728,7 +1725,7 @@ void letters_ini(CSTR_line lin, Bool enable_scaling)
 
         for(j=i=0;i<evn.lnAltCnt;i++)
             {
-            if( alphabet[evn.Alt[i].Code] )
+            if( rcm_st.alphabet[evn.Alt[i].Code] )
                 {
                 c2->vers[j].let =evn.Alt[i].Code;
                 c2->vers[j].prob=(evn.Alt[i].Prob&1)?evn.Alt[i].Prob-1:evn.Alt[i].Prob;

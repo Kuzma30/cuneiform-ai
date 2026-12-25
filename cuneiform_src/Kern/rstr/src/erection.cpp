@@ -80,6 +80,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "linestate.h"
 #include "pagestate.h"
 #include "status.h"
+#include "rcmstate.h"
 
 static uchar incline_main[]     ="­è¯ç¨â…ƒ˜—ˆ’irbtfnBTEIPDFHLN"; // "íøï÷èòÅÍÃØÏĞ×ÈÒirbtfnBTEIPDFHLN"
 static uchar incline_chars[]    =
@@ -96,9 +97,7 @@ static int16_t  local_pass;
 static int16_t  hist[256], num_extr, max_incline, line_incline;
 static uchar extr[4];
 
-  extern uchar db_pass         ;    // snap-pass indicator
   extern int16_t  pitchsize       ;    // string pitch
-  extern uchar    decode_ASCII_to_[256][4];
 
   extern int16_t LeftDistance(uchar *RASTER, int16_t NWIDTH);
 

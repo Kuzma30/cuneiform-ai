@@ -80,6 +80,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "p2libr.h"
 
 #include "compat_defs.h"
+#include "rcmstate.h"
 
 static struct cut_elm cut_pnts[64];
 static struct {int16_t row,col,count;} debug_try_cut ={0};
@@ -114,7 +115,6 @@ static int16_t forbid_stick_cut(cell *,cut_pos *,int16_t);
 
 #define TUR_PALKA_POROG 211
 
-extern char db_pass;
 extern uchar language;
 static int16_t  dust_monus;
 static uchar dust_mon_flag;
@@ -435,7 +435,7 @@ static cell * try_glue(s_glue *GL, cell *BC)
  again:
  mn=glue(GL->complist, glue_pass);
  if (mn == NULL)
-   { glsnap(db_pass,cell_f()->next,"collect extrcomp err"); return NULL; }
+   { glsnap(rcm_st.db_pass,cell_f()->next,"collect extrcomp err"); return NULL; }
     // Valdemar : 03-18-96 05:07pm
     if(language == PUMA_LANG_RUSSIAN && GL->ncell > 1)
     {
@@ -450,7 +450,7 @@ static cell * try_glue(s_glue *GL, cell *BC)
     }
  if (mn->mnnext)  // not glued
  { if (glue_pass)
-    { glsnap(db_pass,cell_f()->next,"collection not glued"); return NULL; }
+    { glsnap(rcm_st.db_pass,cell_f()->next,"collection not glued"); return NULL; }
    glue_pass = 1;
    goto again;
  }
@@ -892,7 +892,7 @@ int16_t estcomp(char user, cell *B1, SVERS *save, int16_t trs, int16_t bnd1, int
  dup = 0;
  disd=0;
 
- if(pass4_in) GL->arg |= GABOXR; // Valdemar 02-09-96 07:43pm
+ if(rcm_st.pass4_in) GL->arg |= GABOXR; // Valdemar 02-09-96 07:43pm
 
  dup = (uchar)decidust(B1);
  GL->var=0;

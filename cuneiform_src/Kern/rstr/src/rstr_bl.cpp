@@ -71,13 +71,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "bal.h"
 #include "pagestate.h"
 #include "status.h"
+#include "rcmstate.h"
 
 extern uchar language;
 
-extern uchar  db_pass;
 
 extern uchar *letters_pidx_table;  // 512
-extern uchar decode_ASCII_to_[256][4];
 
 
 
@@ -542,10 +541,9 @@ int16_t is_russian_turkish_conflict(uchar c)
 
 int16_t isnot_turkish(uchar let)
 {
-extern  char    alphabet[256];
 
 return (
-	 !alphabet[let] || // Отсекаю французские акценты. 09.06.2002 E.P.
+	 !rcm_st.alphabet[let] || // Отсекаю французские акценты. 09.06.2002 E.P.
      let == 'Q' || let == 'q' ||
      let == 'W' || let == 'w' ||
      let == 'X' || let == 'x'
@@ -754,7 +752,7 @@ int16_t rast_is_BOX_solid (CSTR_rast B1,int16_t scale);
 	rstrGlob->skew_corr = (Handle)(skew_corr);
 	rstrGlob->rast_is_BOX_solid = (Handle)(rast_is_BOX_solid);
 
-	rstrGlob->db_pass   = db_pass ;
+	rstrGlob->db_pass   = rcm_st.db_pass ;
 }
 //////////////////////
 static void GetBalGlobals(BAL_INOUT_GLOBALS  *balGlob)

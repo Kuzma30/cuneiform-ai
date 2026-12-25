@@ -77,6 +77,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //#include "linutil.h"	// 09.07.2001 E.P.
 
 #include "compat_defs.h"
+#include "rcmstate.h"
 
 #define RASTER_SIZE 128*64/8
 #define RASTER_WIDTH_B 128/8
@@ -87,7 +88,6 @@ servBOX SBOX;
 static servBOX SBOX5x3;
 static uchar  bool5x3;
 
-extern uchar db_pass;  // current pass letter
 extern int16_t best_answer_BOX;
 
 static int16_t Proi[][6]=
@@ -825,7 +825,7 @@ make_full:
 extern  int32_t    all_probs, good_probs, zero_probs;
 int16_t dmBOX(cell *BC, s_glue *GL)
 {int16_t ret=0;
-if(pass4_in)
+if(rcm_st.pass4_in)
   {// OLEG : SERBIAN PASS4
   ret =estletter(BC,GL);
   if( language==PUMA_LANG_RUSSIAN && status_st.langSer &&

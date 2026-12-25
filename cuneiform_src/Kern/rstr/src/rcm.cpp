@@ -81,6 +81,7 @@
 #include "cline.h"
 
 #include "compat_defs.h"
+#include "rcmstate.h"
 
 #define LOCAL_GREY_CTB "page6666"
 #define LOCAL_CTB_NAME "ct666666"
@@ -169,11 +170,9 @@ static unsigned char p2_disable = 0;
 
 static Bool32 enable_pass2 = TRUE;
 static Bool32 stop_user = FALSE;
-uchar valid_word_number = 0;
 CompWork cwork;
 PageState page_st;
 int16_t text_findstat(char * w);
-uchar db_pass;
 uchar string[8192];  /* seen as "union Work string" through cuthdr.h */
 static uchar double_fax; // setup in RSTR_SetOptions
 uchar decode_ASCII_to_[256][4] = {
@@ -256,7 +255,7 @@ uchar decode_rus_ASCII_to_[256][4] = {
 		/* f*/"\xe4", "\xe4", "\x20", "\x20", "\x20", "\xf2", "\x20", "\xe8",
 		"\xe3", "\x20", "\x20", "\x20", "\x20", "\xe0", "\x95", "\x20" };
 
-char alphabet[256];
+RcmState rcm_st;
 uchar CodePages[PUMA_LANG_TOTAL] = { // 29.08.2000 E.P.
 		CSTR_ANSI_CHARSET, // LANG_ENGLISH    0
 				CSTR_ANSI_CHARSET, // LANG_GERMAN     1
@@ -396,7 +395,6 @@ void correct_letters_pidx_table(void);
 
 //=============== Global data ==============
 
-Bool pass4_in;
 //uchar language; // setup in RSTR_SetOptions
 
 //=============== External data ==============
@@ -450,7 +448,7 @@ Bool32 trees_load(void) {
 	if (box_pool >= memory_pool_end) // load_BOX does not check the bound
 		return FALSE;
 	box_pool += (memory_pool - box_pool) & 0xf;
-	if (!EVNSetAlphabet(alphabet))
+	if (!EVNSetAlphabet(rcm_st.alphabet))
 		return FALSE;
 	EVNSetLanguage(language);
 	correct_let_tables();
@@ -459,7 +457,7 @@ Bool32 trees_load(void) {
 
 Bool32 trees_load_fict(void) {
 	correct_let_tables();
-	if (!EVNSetAlphabet(alphabet))
+	if (!EVNSetAlphabet(rcm_st.alphabet))
 		return FALSE;
 	EVNSetLanguage(language);
 	return TRUE;
@@ -581,7 +579,7 @@ RSTR_FUNC(Bool32) RSTRNewPage(int32_t resolutiony, CPAGE_page myPage )
 	page_st.line_number=0;
 	local_ret_error_code=0;
 	status_st.no_linpen=0;
-	pass4_in = FALSE;
+	rcm_st.pass4_in = FALSE;
 	wLowRC = RSTR_ERR_NO;
 	nResolutionY=resolutiony;
 	rmem.kit_curr= rmem.kit_start;
@@ -1293,7 +1291,7 @@ RSTR_FUNC(Bool32) RSTRRecognizeMain(
 		status_st.enable_table_recog=FALSE;
 		page_st.line_number++;
 		erection_inc=0;
-		valid_word_number=0;
+		rcm_st.valid_word_number=0;
 		if( page_st.line_number==1 )
 		{
 			page_st.nIncline = page_nIncline;
@@ -1527,7 +1525,7 @@ RSTR_FUNC(Bool32) RSTR_SetOptions (RSTR_Options *opt)
 	{
 		p=opt->szAlphaString;
 		for(i=0;i<256;i++)
-		if( alphabet[i] )
+		if( rcm_st.alphabet[i] )
 		*p++ =(char)i;
 		*p=0;
 	}

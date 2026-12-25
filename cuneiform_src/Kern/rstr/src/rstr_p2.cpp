@@ -92,6 +92,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "linestate.h"
 #include "rstrmem.h"
 #include "pagestate.h"
+#include "rcmstate.h"
 
 //#include "p2.h"
 //#include "rstr_p2.h"
@@ -106,8 +107,6 @@ int CopyVers2CSTR(RecVersions *ver, cell *c);    // pass3
 
 //======== EXTERN BUFFERS
 extern Handle hSnapLEO;
-extern uchar decode_ASCII_to_[256][4];
-extern uchar CodePages[];
 extern uchar fon_alphabet_language[3][256];
 
 ////////////

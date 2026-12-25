@@ -64,6 +64,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "status.h"
 #include "lang.h"
 #include "ligas.h"
+#include "rcmstate.h"
 
 // RCM.C
 
@@ -817,10 +818,6 @@ static void list_turkish_letters();	// 20.05.2002 E.P.
 
 void    correct_let_tables(void) // used in EMBBOX.C: load_BOX()
 {
-extern  uchar    decode_ASCII_to_[256][4];
-extern  uchar    decode_rus_ASCII_to_[256][4];
-extern  uchar    CodePages[];
-extern  char    alphabet[256];
 int32_t   i;
 for(i=128;i<256;i++)
     {
@@ -835,7 +832,7 @@ for(i=128;i<256;i++)
         }
     }
 if( alphabet_language[language] )
-memcpy(alphabet,alphabet_language[language],256);
+memcpy(rcm_st.alphabet,alphabet_language[language],256);
 
 if(language==PUMA_LANG_RUSSIAN){
         let_linpos  = let_linpos_rus;
@@ -846,17 +843,17 @@ if(language==PUMA_LANG_RUSSIAN){
         let_sans_acc= let_sans_acc_rus;
         let_lindef3 = let_lindef3_rus;
 
-        alphabet[r_cu_d]=1;
-        alphabet[r_cu_g]=1;
-        alphabet[r_cu_m]=1;
-        alphabet[r_cu_u]=1;
-        alphabet[r_cu_z]=1;
-        alphabet[r_cu_a]=1;
+        rcm_st.alphabet[r_cu_d]=1;
+        rcm_st.alphabet[r_cu_g]=1;
+        rcm_st.alphabet[r_cu_m]=1;
+        rcm_st.alphabet[r_cu_u]=1;
+        rcm_st.alphabet[r_cu_z]=1;
+        rcm_st.alphabet[r_cu_a]=1;
 
-        alphabet[liga_exm]=1;
-        alphabet[liga_qm]=1;
-        alphabet[liga_uperc]=1;
-        alphabet[liga_lperc]=1;
+        rcm_st.alphabet[liga_exm]=1;
+        rcm_st.alphabet[liga_qm]=1;
+        rcm_st.alphabet[liga_uperc]=1;
+        rcm_st.alphabet[liga_lperc]=1;
         if( status_st.multy_language )
             {
             strcpy((char*)(decode_ASCII_to_[(uchar)liga_i      ]),   "_i_");
@@ -875,8 +872,8 @@ if(language==PUMA_LANG_RUSSIAN){
             }
 if( !status_st.langUkr && !status_st.langSer && !status_st.langBul )	// 31.08.2000 E.P.
      {
-     alphabet[r_EE_2dot]=1;
-     alphabet[r_e_2dot]=1;
+     rcm_st.alphabet[r_EE_2dot]=1;
+     rcm_st.alphabet[r_e_2dot]=1;
      // base lines for diskrim
      let_linpos[r_EE_2dot]= 0x11;
      let_linpos[r_e_2dot]= 0x21; //0x21
@@ -903,23 +900,23 @@ if( !status_st.langUkr && !status_st.langSer && !status_st.langBul )	// 31.08.20
      }
 
   if( status_st.langUkr ){
-        alphabet[UKR_I ]=1;
-        alphabet[UKR_i ]=1;
-        alphabet[liga_i]=1;
+        rcm_st.alphabet[UKR_I ]=1;
+        rcm_st.alphabet[UKR_i ]=1;
+        rcm_st.alphabet[liga_i]=1;
 
-        alphabet['I' ]=1;
-        alphabet['i' ]=1;
-        alphabet[UKR_II]=1;
-        alphabet[UKR_ii]=1;
-        alphabet[UKR_E ]=1;
-        alphabet[UKR_e ]=1;
-        alphabet[UKR_G ]=1;
-        alphabet[UKR_g ]=1;
+        rcm_st.alphabet['I' ]=1;
+        rcm_st.alphabet['i' ]=1;
+        rcm_st.alphabet[UKR_II]=1;
+        rcm_st.alphabet[UKR_ii]=1;
+        rcm_st.alphabet[UKR_E ]=1;
+        rcm_st.alphabet[UKR_e ]=1;
+        rcm_st.alphabet[UKR_G ]=1;
+        rcm_st.alphabet[UKR_g ]=1;
 
-        alphabet[SERB_hh]=0;
-        alphabet[SERB_h ]=0;
-        alphabet['J']=0;
-        alphabet['j' ]=0;
+        rcm_st.alphabet[SERB_hh]=0;
+        rcm_st.alphabet[SERB_h ]=0;
+        rcm_st.alphabet['J']=0;
+        rcm_st.alphabet['j' ]=0;
 
      strcpy((char*)(decode_ASCII_to_[UKR_I ]) , "\xB2");
      strcpy((char*)(decode_ASCII_to_[UKR_i ]) , "\xB3");
@@ -998,21 +995,21 @@ if( !status_st.langUkr && !status_st.langSer && !status_st.langBul )	// 31.08.20
      let_lindef3[UKR_g] = 0;
   }
   if( status_st.langSer ){
-        alphabet[SERB_HH]=1;
-        alphabet[SERB_hh]=1;
-        alphabet[SERB_L ]=1;
-        alphabet[SERB_l ]=1;
-        alphabet[SERB_N ]=1;
-        alphabet[SERB_n ]=1;
-        alphabet[SERB_H ]=1;
-        alphabet[SERB_h ]=1;
-        alphabet[SERB_U ]=1;
-        alphabet[SERB_u ]=1;
-        alphabet[SERB_J ]=1;
-        alphabet[SERB_j ]=1;
-        alphabet['J' ]=1;
-        alphabet['j' ]=1;
-        alphabet[liga_j]=1;
+        rcm_st.alphabet[SERB_HH]=1;
+        rcm_st.alphabet[SERB_hh]=1;
+        rcm_st.alphabet[SERB_L ]=1;
+        rcm_st.alphabet[SERB_l ]=1;
+        rcm_st.alphabet[SERB_N ]=1;
+        rcm_st.alphabet[SERB_n ]=1;
+        rcm_st.alphabet[SERB_H ]=1;
+        rcm_st.alphabet[SERB_h ]=1;
+        rcm_st.alphabet[SERB_U ]=1;
+        rcm_st.alphabet[SERB_u ]=1;
+        rcm_st.alphabet[SERB_J ]=1;
+        rcm_st.alphabet[SERB_j ]=1;
+        rcm_st.alphabet['J' ]=1;
+        rcm_st.alphabet['j' ]=1;
+        rcm_st.alphabet[liga_j]=1;
 
      strcpy((char*)(decode_ASCII_to_[SERB_HH]), "\x80");
      strcpy((char*)(decode_ASCII_to_[SERB_hh]), "\x90");
@@ -1120,9 +1117,9 @@ if( !status_st.langUkr && !status_st.langSer && !status_st.langBul )	// 31.08.20
   if( status_st.langBul ){ // В Болгарском нет трех русских букв. 31.08.2000 E.P.
 	  // Ы=155, ы=235, Э= 157, э=237
 		// BULGAR
-		alphabet[r_EE_2dot]=0;		alphabet[r_e_2dot]=0;
-		alphabet[155]=0;			alphabet[235]=0;
-		alphabet[157]=0;			alphabet[237]=0;
+		rcm_st.alphabet[r_EE_2dot]=0;		rcm_st.alphabet[r_e_2dot]=0;
+		rcm_st.alphabet[155]=0;			rcm_st.alphabet[235]=0;
+		rcm_st.alphabet[157]=0;			rcm_st.alphabet[237]=0;
 
 		// BULGAR
 		let_linpos[r_EE_2dot]=0;	let_linpos[r_e_2dot]=0;
@@ -1173,13 +1170,13 @@ if( !status_st.langUkr && !status_st.langSer && !status_st.langBul )	// 31.08.20
 // В связи с новыми кодами лиг для cp1250 01.09.2000 E.P.
 if(is_cen_language(language))
 	{
-	alphabet[liga_i]=1;
-    alphabet[liga_exm]=1;
-    alphabet[liga_inv_exm]=1;
-    alphabet[right_quocket]=1;
-    alphabet[liga_CC]=1;
-    alphabet[liga_CR]=1;
-    alphabet[liga_bull]=1;
+	rcm_st.alphabet[liga_i]=1;
+    rcm_st.alphabet[liga_exm]=1;
+    rcm_st.alphabet[liga_inv_exm]=1;
+    rcm_st.alphabet[right_quocket]=1;
+    rcm_st.alphabet[liga_CC]=1;
+    rcm_st.alphabet[liga_CR]=1;
+    rcm_st.alphabet[liga_bull]=1;
 
     accent_tab[liga_i]=			accent_tab[liga_i_usual]		;
     accent_tab[liga_exm]=		accent_tab[liga_exm_usual]		;
@@ -1242,14 +1239,14 @@ if(is_cen_language(language))
 // Балтийские лиги для cp1257 06.07.2001 E.P.
 if(is_baltic_language(language))
 	{
-	alphabet[low_quotes		]=1;
-    alphabet[liga_exm		]=1;
-    alphabet[liga_i			]=1;
-    alphabet[right_quocket	]=1;
-    alphabet[liga_TM		]=1;
-    alphabet[liga_CC		]=1;
-    alphabet[liga_CR		]=1;
-    alphabet[liga_bull		]=1;
+	rcm_st.alphabet[low_quotes		]=1;
+    rcm_st.alphabet[liga_exm		]=1;
+    rcm_st.alphabet[liga_i			]=1;
+    rcm_st.alphabet[right_quocket	]=1;
+    rcm_st.alphabet[liga_TM		]=1;
+    rcm_st.alphabet[liga_CC		]=1;
+    rcm_st.alphabet[liga_CR		]=1;
+    rcm_st.alphabet[liga_bull		]=1;
 
     accent_tab[low_quotes	]=	accent_tab[low_quotes_usual		];
     accent_tab[liga_exm		]=	accent_tab[liga_exm_usual		];
@@ -1308,16 +1305,16 @@ if(is_baltic_language(language))
 	}
 
   if(language==PUMA_LANG_CROATIAN){
-     alphabet[CROAT_D ]=1;
-     alphabet[CROAT_d ]=1;
-     alphabet[CROAT_SR]=1;
-     alphabet[CROAT_sr]=1;
-     alphabet[CROAT_CA]=1;
-     alphabet[CROAT_ca]=1;
-     alphabet[CROAT_ZR]=1;
-     alphabet[CROAT_zr]=1;
-     alphabet[CROAT_CR]=1;
-     alphabet[CROAT_cr]=1;
+     rcm_st.alphabet[CROAT_D ]=1;
+     rcm_st.alphabet[CROAT_d ]=1;
+     rcm_st.alphabet[CROAT_SR]=1;
+     rcm_st.alphabet[CROAT_sr]=1;
+     rcm_st.alphabet[CROAT_CA]=1;
+     rcm_st.alphabet[CROAT_ca]=1;
+     rcm_st.alphabet[CROAT_ZR]=1;
+     rcm_st.alphabet[CROAT_zr]=1;
+     rcm_st.alphabet[CROAT_CR]=1;
+     rcm_st.alphabet[CROAT_cr]=1;
 
      let_linpos[CROAT_D ]= 0x11;   // base lines for diskrim
      let_linpos[CROAT_d ]= 0x11;
@@ -1395,24 +1392,24 @@ if(is_baltic_language(language))
      accent_tab[CROAT_cr]=ACC_ROOF_INV  ;
   }
   else if(language == PUMA_LANG_POLISH ){
-    alphabet[POLISH_SS ]=1;
-    alphabet[POLISH_s  ]=1;
-    alphabet[POLISH_ZZR]=1;
-    alphabet[POLISH_zr ]=1;
-    alphabet[POLISH_ZZD]=1;
-    alphabet[POLISH_zd ]=1;
-    alphabet[POLISH_CC ]=1;
-    alphabet[POLISH_c  ]=1;
-    alphabet[POLISH_EE ]=1;
-    alphabet[POLISH_e  ]=1;
-    alphabet[POLISH_NN ]=1;
-    alphabet[POLISH_n  ]=1;
-    alphabet[POLISH_OO ]=1;
-    alphabet[POLISH_o  ]=1;
-    alphabet[POLISH_LL ]=1;
-    alphabet[POLISH_l  ]=1;
-    alphabet[POLISH_AA ]=1;
-    alphabet[POLISH_a  ]=1;
+    rcm_st.alphabet[POLISH_SS ]=1;
+    rcm_st.alphabet[POLISH_s  ]=1;
+    rcm_st.alphabet[POLISH_ZZR]=1;
+    rcm_st.alphabet[POLISH_zr ]=1;
+    rcm_st.alphabet[POLISH_ZZD]=1;
+    rcm_st.alphabet[POLISH_zd ]=1;
+    rcm_st.alphabet[POLISH_CC ]=1;
+    rcm_st.alphabet[POLISH_c  ]=1;
+    rcm_st.alphabet[POLISH_EE ]=1;
+    rcm_st.alphabet[POLISH_e  ]=1;
+    rcm_st.alphabet[POLISH_NN ]=1;
+    rcm_st.alphabet[POLISH_n  ]=1;
+    rcm_st.alphabet[POLISH_OO ]=1;
+    rcm_st.alphabet[POLISH_o  ]=1;
+    rcm_st.alphabet[POLISH_LL ]=1;
+    rcm_st.alphabet[POLISH_l  ]=1;
+    rcm_st.alphabet[POLISH_AA ]=1;
+    rcm_st.alphabet[POLISH_a  ]=1;
      // top accents: s, z(acute), z(dot), c, n, o.
      accent_tab[POLISH_SS ] = 0x82;
      accent_tab[POLISH_s  ] = 2;
@@ -1553,21 +1550,21 @@ if(is_baltic_language(language))
 	if(language==PUMA_LANG_CZECH){
 
 	 // CZECH 31.08.2000 E.P.
-     alphabet[AA_right_accent]=		alphabet[a_right_accent]=1;
-     alphabet[CC_inv_roof]=			alphabet[c_inv_roof]=1;
-     alphabet[DD_inv_roof]=			alphabet[d_inv_roof]=1;
-     alphabet[EE_right_accent]=		alphabet[e_right_accent]=1;
-     alphabet[EE_inv_roof]=			alphabet[e_inv_roof]=1;
-     alphabet[II_right_accent]=		alphabet[i_right_accent]=1;
-     alphabet[NN_inv_roof]=			alphabet[n_inv_roof]=1;
-     alphabet[OO_right_accent]=		alphabet[o_right_accent]=1;
-     alphabet[RR_inv_roof]=			alphabet[r_inv_roof]=1;
-	 alphabet[SS_inv_roof_latin]=	alphabet[s_inv_roof_latin]=1;
-     alphabet[TT_inv_roof]=			alphabet[t_inv_roof]=1;
-     alphabet[UU_right_accent]=		alphabet[u_right_accent]=1;
-     alphabet[UU_circle_accent]=	alphabet[u_circle_accent]=1;
-     alphabet[YY_right_accent]=		alphabet[y_right_accent]=1;
-     alphabet[ZZ_inv_roof_latin]=			alphabet[z_inv_roof_latin]=1;
+     rcm_st.alphabet[AA_right_accent]=		rcm_st.alphabet[a_right_accent]=1;
+     rcm_st.alphabet[CC_inv_roof]=			rcm_st.alphabet[c_inv_roof]=1;
+     rcm_st.alphabet[DD_inv_roof]=			rcm_st.alphabet[d_inv_roof]=1;
+     rcm_st.alphabet[EE_right_accent]=		rcm_st.alphabet[e_right_accent]=1;
+     rcm_st.alphabet[EE_inv_roof]=			rcm_st.alphabet[e_inv_roof]=1;
+     rcm_st.alphabet[II_right_accent]=		rcm_st.alphabet[i_right_accent]=1;
+     rcm_st.alphabet[NN_inv_roof]=			rcm_st.alphabet[n_inv_roof]=1;
+     rcm_st.alphabet[OO_right_accent]=		rcm_st.alphabet[o_right_accent]=1;
+     rcm_st.alphabet[RR_inv_roof]=			rcm_st.alphabet[r_inv_roof]=1;
+	 rcm_st.alphabet[SS_inv_roof_latin]=	rcm_st.alphabet[s_inv_roof_latin]=1;
+     rcm_st.alphabet[TT_inv_roof]=			rcm_st.alphabet[t_inv_roof]=1;
+     rcm_st.alphabet[UU_right_accent]=		rcm_st.alphabet[u_right_accent]=1;
+     rcm_st.alphabet[UU_circle_accent]=	rcm_st.alphabet[u_circle_accent]=1;
+     rcm_st.alphabet[YY_right_accent]=		rcm_st.alphabet[y_right_accent]=1;
+     rcm_st.alphabet[ZZ_inv_roof_latin]=			rcm_st.alphabet[z_inv_roof_latin]=1;
 
 	 // base lines for diskrim (CZECH)
      let_linpos[AA_right_accent]=1;	let_linpos[a_right_accent]=0x11;
@@ -1738,11 +1735,11 @@ if(is_baltic_language(language))
 	if(language==PUMA_LANG_ROMAN){
 
 	 // ROMAN 31.08.2000 E.P.
-     alphabet[AA_semicircle]=			alphabet[a_semicircle]=1;
-     alphabet[AA_roof_accent]=			alphabet[a_roof_accent]=1;
-     alphabet[II_roof_accent]=			alphabet[i_roof_accent]=1;
-     alphabet[SS_bottom_accent_latin]=	alphabet[s_bottom_accent_latin]=1;
-     alphabet[TT_bottom_accent]=		alphabet[t_bottom_accent]=1;
+     rcm_st.alphabet[AA_semicircle]=			rcm_st.alphabet[a_semicircle]=1;
+     rcm_st.alphabet[AA_roof_accent]=			rcm_st.alphabet[a_roof_accent]=1;
+     rcm_st.alphabet[II_roof_accent]=			rcm_st.alphabet[i_roof_accent]=1;
+     rcm_st.alphabet[SS_bottom_accent_latin]=	rcm_st.alphabet[s_bottom_accent_latin]=1;
+     rcm_st.alphabet[TT_bottom_accent]=		rcm_st.alphabet[t_bottom_accent]=1;
 
 	 // base lines for diskrim (ROMAN)
      let_linpos[AA_semicircle]=1;
@@ -1812,15 +1809,15 @@ if(is_baltic_language(language))
 	} // ROMAN
 
 	if(language==PUMA_LANG_HUNGAR){ // 31.08.2000 E.P.
-     alphabet[AA_right_accent]=		alphabet[a_right_accent]=1;
-     alphabet[EE_right_accent]=		alphabet[e_right_accent]=1;
-     alphabet[II_right_accent]=		alphabet[i_right_accent]=1;
-     alphabet[OO_right_accent]=		alphabet[o_right_accent]=1;
-     alphabet[OO_2dot_accent]=		alphabet[o_2dot_accent]=1;
-     alphabet[OO_double_right]=		alphabet[o_double_right]=1;
-     alphabet[UU_right_accent]=		alphabet[u_right_accent]=1;
-     alphabet[UU_2dot_accent]=		alphabet[u_2dot_accent]=1;
-     alphabet[UU_double_right]=		alphabet[u_double_right]=1;
+     rcm_st.alphabet[AA_right_accent]=		rcm_st.alphabet[a_right_accent]=1;
+     rcm_st.alphabet[EE_right_accent]=		rcm_st.alphabet[e_right_accent]=1;
+     rcm_st.alphabet[II_right_accent]=		rcm_st.alphabet[i_right_accent]=1;
+     rcm_st.alphabet[OO_right_accent]=		rcm_st.alphabet[o_right_accent]=1;
+     rcm_st.alphabet[OO_2dot_accent]=		rcm_st.alphabet[o_2dot_accent]=1;
+     rcm_st.alphabet[OO_double_right]=		rcm_st.alphabet[o_double_right]=1;
+     rcm_st.alphabet[UU_right_accent]=		rcm_st.alphabet[u_right_accent]=1;
+     rcm_st.alphabet[UU_2dot_accent]=		rcm_st.alphabet[u_2dot_accent]=1;
+     rcm_st.alphabet[UU_double_right]=		rcm_st.alphabet[u_double_right]=1;
 
 	 // base lines for diskrim (HUNGAR)
      let_linpos[AA_right_accent]=1;		let_linpos[a_right_accent]=0x11;
@@ -1936,14 +1933,14 @@ if(is_baltic_language(language))
 	if(language==PUMA_LANG_SLOVENIAN){
 
 	 // SLOVENIAN 25.05.2001 E.P.
-     alphabet[CC_inv_roof]=			alphabet[c_inv_roof]=1;
-     alphabet[SS_inv_roof_latin]=			alphabet[s_inv_roof_latin]=1;
-     alphabet[ZZ_inv_roof_latin]=			alphabet[z_inv_roof_latin]=1;
+     rcm_st.alphabet[CC_inv_roof]=			rcm_st.alphabet[c_inv_roof]=1;
+     rcm_st.alphabet[SS_inv_roof_latin]=			rcm_st.alphabet[s_inv_roof_latin]=1;
+     rcm_st.alphabet[ZZ_inv_roof_latin]=			rcm_st.alphabet[z_inv_roof_latin]=1;
 
-     alphabet[(uchar)'Q'] = alphabet[(uchar)'q'] = 0;
-     alphabet[(uchar)'W'] = alphabet[(uchar)'w'] = 0;
-     alphabet[(uchar)'X'] = alphabet[(uchar)'x'] = 0;
-     alphabet[(uchar)'Y'] = alphabet[(uchar)'y'] = 0;
+     rcm_st.alphabet[(uchar)'Q'] = rcm_st.alphabet[(uchar)'q'] = 0;
+     rcm_st.alphabet[(uchar)'W'] = rcm_st.alphabet[(uchar)'w'] = 0;
+     rcm_st.alphabet[(uchar)'X'] = rcm_st.alphabet[(uchar)'x'] = 0;
+     rcm_st.alphabet[(uchar)'Y'] = rcm_st.alphabet[(uchar)'y'] = 0;
 
 	 // base lines for diskrim (SLOVENIAN)
      let_linpos[CC_inv_roof]=1;		let_linpos[c_inv_roof]=0x11;
@@ -1994,199 +1991,199 @@ if(is_baltic_language(language))
 //  Конец фигурной скобки RUSSIAN перенес ниже  01.09.2000 E.P.
 if( language==PUMA_LANG_GERMAN )
     {
-    alphabet[AA_2dot_accent ]=1;
-    alphabet[a_2dot_accent  ]=1;
-    alphabet[UU_2dot_accent ]=1;
-    alphabet[u_2dot_accent  ]=1;
-    alphabet[OO_2dot_accent ]=1;
-    alphabet[o_2dot_accent  ]=1;
-    alphabet[0xDF  ]=1;  // ??? small S-cet
+    rcm_st.alphabet[AA_2dot_accent ]=1;
+    rcm_st.alphabet[a_2dot_accent  ]=1;
+    rcm_st.alphabet[UU_2dot_accent ]=1;
+    rcm_st.alphabet[u_2dot_accent  ]=1;
+    rcm_st.alphabet[OO_2dot_accent ]=1;
+    rcm_st.alphabet[o_2dot_accent  ]=1;
+    rcm_st.alphabet[0xDF  ]=1;  // ??? small S-cet
     }
 if( language==PUMA_LANG_FRENCH )
     {
-    alphabet[AA_left_accent ]=1;
-    alphabet[AA_roof_accent ]=1;
-    alphabet[CC_bottom_accent ]=1;
-    alphabet[EE_left_accent ]=1;
-    alphabet[EE_right_accent ]=1;
-    alphabet[EE_roof_accent ]=1;
-    alphabet[EE_2dot_accent ]=1;
-    alphabet[II_roof_accent ]=1;
-    alphabet[II_2dot_accent ]=1;
-    alphabet[OO_roof_accent ]=1;
-    alphabet[OE_cap_deaf_sound ]=1;
-    alphabet[AE_cap_deaf_sound ]=1;
-    alphabet[UU_left_accent ]=1;
-    alphabet[UU_roof_accent ]=1;
-    alphabet[UU_2dot_accent ]=1;
+    rcm_st.alphabet[AA_left_accent ]=1;
+    rcm_st.alphabet[AA_roof_accent ]=1;
+    rcm_st.alphabet[CC_bottom_accent ]=1;
+    rcm_st.alphabet[EE_left_accent ]=1;
+    rcm_st.alphabet[EE_right_accent ]=1;
+    rcm_st.alphabet[EE_roof_accent ]=1;
+    rcm_st.alphabet[EE_2dot_accent ]=1;
+    rcm_st.alphabet[II_roof_accent ]=1;
+    rcm_st.alphabet[II_2dot_accent ]=1;
+    rcm_st.alphabet[OO_roof_accent ]=1;
+    rcm_st.alphabet[OE_cap_deaf_sound ]=1;
+    rcm_st.alphabet[AE_cap_deaf_sound ]=1;
+    rcm_st.alphabet[UU_left_accent ]=1;
+    rcm_st.alphabet[UU_roof_accent ]=1;
+    rcm_st.alphabet[UU_2dot_accent ]=1;
 
-    alphabet[a_left_accent ]=1;
-    alphabet[a_roof_accent ]=1;
-    alphabet[c_bottom_accent ]=1;
-    alphabet[e_left_accent ]=1;
-    alphabet[e_right_accent ]=1;
-    alphabet[e_roof_accent ]=1;
-    alphabet[e_2dot_accent ]=1;
-    alphabet[i_roof_accent ]=1;
-    alphabet[i_2dot_accent ]=1;
-    alphabet[o_roof_accent ]=1;
-    alphabet[oe_deaf_sound ]=1;
-    alphabet[ae_deaf_sound ]=1;
-    alphabet[u_left_accent ]=1;
-    alphabet[u_roof_accent ]=1;
-    alphabet[u_2dot_accent ]=1;
+    rcm_st.alphabet[a_left_accent ]=1;
+    rcm_st.alphabet[a_roof_accent ]=1;
+    rcm_st.alphabet[c_bottom_accent ]=1;
+    rcm_st.alphabet[e_left_accent ]=1;
+    rcm_st.alphabet[e_right_accent ]=1;
+    rcm_st.alphabet[e_roof_accent ]=1;
+    rcm_st.alphabet[e_2dot_accent ]=1;
+    rcm_st.alphabet[i_roof_accent ]=1;
+    rcm_st.alphabet[i_2dot_accent ]=1;
+    rcm_st.alphabet[o_roof_accent ]=1;
+    rcm_st.alphabet[oe_deaf_sound ]=1;
+    rcm_st.alphabet[ae_deaf_sound ]=1;
+    rcm_st.alphabet[u_left_accent ]=1;
+    rcm_st.alphabet[u_roof_accent ]=1;
+    rcm_st.alphabet[u_2dot_accent ]=1;
     }
 if( language==PUMA_LANG_SWEDISH )
     {
-    alphabet[AA_2dot_accent ]=1;
-    alphabet[OO_2dot_accent ]=1;
-    alphabet[AA_circle_accent ]=1;
+    rcm_st.alphabet[AA_2dot_accent ]=1;
+    rcm_st.alphabet[OO_2dot_accent ]=1;
+    rcm_st.alphabet[AA_circle_accent ]=1;
 
-    alphabet[a_2dot_accent ]=1;
-    alphabet[o_2dot_accent ]=1;
-    alphabet[a_circle_accent ]=1;
+    rcm_st.alphabet[a_2dot_accent ]=1;
+    rcm_st.alphabet[o_2dot_accent ]=1;
+    rcm_st.alphabet[a_circle_accent ]=1;
     }
 if( language==PUMA_LANG_SPANISH )
     {
-    alphabet[AA_right_accent ]=1;
-    alphabet[EE_right_accent ]=1;
-    alphabet[II_right_accent ]=1;
-    alphabet[OO_right_accent ]=1;
-    alphabet[UU_right_accent ]=1;
-    alphabet[UU_2dot_accent  ]=1;
-    alphabet[NN_tild_accent  ]=1;
+    rcm_st.alphabet[AA_right_accent ]=1;
+    rcm_st.alphabet[EE_right_accent ]=1;
+    rcm_st.alphabet[II_right_accent ]=1;
+    rcm_st.alphabet[OO_right_accent ]=1;
+    rcm_st.alphabet[UU_right_accent ]=1;
+    rcm_st.alphabet[UU_2dot_accent  ]=1;
+    rcm_st.alphabet[NN_tild_accent  ]=1;
 
-    alphabet[a_right_accent ]=1;
-    alphabet[e_right_accent ]=1;
-    alphabet[i_right_accent ]=1;
-    alphabet[o_right_accent ]=1;
-    alphabet[u_right_accent ]=1;
-    alphabet[u_2dot_accent  ]=1;
-    alphabet[n_tild_accent  ]=1;
+    rcm_st.alphabet[a_right_accent ]=1;
+    rcm_st.alphabet[e_right_accent ]=1;
+    rcm_st.alphabet[i_right_accent ]=1;
+    rcm_st.alphabet[o_right_accent ]=1;
+    rcm_st.alphabet[u_right_accent ]=1;
+    rcm_st.alphabet[u_2dot_accent  ]=1;
+    rcm_st.alphabet[n_tild_accent  ]=1;
     }
 if( language==PUMA_LANG_ITALIAN )
     {
-    alphabet[AA_left_accent ]=1;
-    alphabet[EE_left_accent ]=1;
-    alphabet[EE_right_accent]=1;
-    alphabet[II_left_accent ]=1;
-    alphabet[II_right_accent]=1;
-    alphabet[II_roof_accent ]=1;
-    alphabet[OO_left_accent ]=1;
-    alphabet[OO_right_accent]=1;
-    alphabet[UU_left_accent ]=1;
-    alphabet[UU_right_accent]=1;
+    rcm_st.alphabet[AA_left_accent ]=1;
+    rcm_st.alphabet[EE_left_accent ]=1;
+    rcm_st.alphabet[EE_right_accent]=1;
+    rcm_st.alphabet[II_left_accent ]=1;
+    rcm_st.alphabet[II_right_accent]=1;
+    rcm_st.alphabet[II_roof_accent ]=1;
+    rcm_st.alphabet[OO_left_accent ]=1;
+    rcm_st.alphabet[OO_right_accent]=1;
+    rcm_st.alphabet[UU_left_accent ]=1;
+    rcm_st.alphabet[UU_right_accent]=1;
 
-    alphabet[a_left_accent ]=1;
-    alphabet[e_left_accent ]=1;
-    alphabet[e_right_accent]=1;
-    alphabet[i_left_accent ]=1;
-    alphabet[i_right_accent]=1;
-    alphabet[i_roof_accent ]=1;
-    alphabet[o_left_accent ]=1;
-    alphabet[o_right_accent]=1;
-    alphabet[u_left_accent ]=1;
-    alphabet[u_right_accent]=1;
+    rcm_st.alphabet[a_left_accent ]=1;
+    rcm_st.alphabet[e_left_accent ]=1;
+    rcm_st.alphabet[e_right_accent]=1;
+    rcm_st.alphabet[i_left_accent ]=1;
+    rcm_st.alphabet[i_right_accent]=1;
+    rcm_st.alphabet[i_roof_accent ]=1;
+    rcm_st.alphabet[o_left_accent ]=1;
+    rcm_st.alphabet[o_right_accent]=1;
+    rcm_st.alphabet[u_left_accent ]=1;
+    rcm_st.alphabet[u_right_accent]=1;
     }
 if( language==PUMA_LANG_DANISH )
     {
-    alphabet[AE_cap_deaf_sound  ]=1;
-    alphabet[AA_circle_accent   ]=1;
-    alphabet[OO_crossed         ]=1;
+    rcm_st.alphabet[AE_cap_deaf_sound  ]=1;
+    rcm_st.alphabet[AA_circle_accent   ]=1;
+    rcm_st.alphabet[OO_crossed         ]=1;
 
-    alphabet[ae_deaf_sound     ]=1;
-    alphabet[a_circle_accent   ]=1;
-    alphabet[o_crossed         ]=1;
+    rcm_st.alphabet[ae_deaf_sound     ]=1;
+    rcm_st.alphabet[a_circle_accent   ]=1;
+    rcm_st.alphabet[o_crossed         ]=1;
     }
 if( language==PUMA_LANG_PORTUGUESE )
     {
-    alphabet[AA_left_accent ]=1;
-    alphabet[AA_right_accent]=1;
-    alphabet[AA_tild_accent ]=1;
-    alphabet[AA_roof_accent ]=1;
-    alphabet[CC_bottom_accent  ]=1;
-    alphabet[EE_left_accent ]=1;
-    alphabet[EE_right_accent]=1;
-    alphabet[EE_2dot_accent ]=1;
-    alphabet[EE_roof_accent ]=1;
-    alphabet[OO_left_accent ]=1;
-    alphabet[OO_right_accent]=1;
-    alphabet[OO_tild_accent ]=1;
-    alphabet[OO_roof_accent ]=1;
-    alphabet[II_right_accent]=1;
-    alphabet[II_2dot_accent ]=1;
-    alphabet[UU_roof_accent ]=1;
+    rcm_st.alphabet[AA_left_accent ]=1;
+    rcm_st.alphabet[AA_right_accent]=1;
+    rcm_st.alphabet[AA_tild_accent ]=1;
+    rcm_st.alphabet[AA_roof_accent ]=1;
+    rcm_st.alphabet[CC_bottom_accent  ]=1;
+    rcm_st.alphabet[EE_left_accent ]=1;
+    rcm_st.alphabet[EE_right_accent]=1;
+    rcm_st.alphabet[EE_2dot_accent ]=1;
+    rcm_st.alphabet[EE_roof_accent ]=1;
+    rcm_st.alphabet[OO_left_accent ]=1;
+    rcm_st.alphabet[OO_right_accent]=1;
+    rcm_st.alphabet[OO_tild_accent ]=1;
+    rcm_st.alphabet[OO_roof_accent ]=1;
+    rcm_st.alphabet[II_right_accent]=1;
+    rcm_st.alphabet[II_2dot_accent ]=1;
+    rcm_st.alphabet[UU_roof_accent ]=1;
 
-    alphabet[a_left_accent ]=1;
-    alphabet[a_right_accent]=1;
-    alphabet[a_tild_accent ]=1;
-    alphabet[a_roof_accent ]=1;
-    alphabet[c_bottom_accent  ]=1;
-    alphabet[e_left_accent ]=1;
-    alphabet[e_right_accent]=1;
-    alphabet[e_2dot_accent ]=1;
-    alphabet[e_roof_accent ]=1;
-    alphabet[o_left_accent ]=1;
-    alphabet[o_right_accent]=1;
-    alphabet[o_tild_accent ]=1;
-    alphabet[o_roof_accent ]=1;
-    alphabet[i_right_accent]=1;
-    alphabet[i_2dot_accent ]=1;
-    alphabet[u_roof_accent ]=1;
+    rcm_st.alphabet[a_left_accent ]=1;
+    rcm_st.alphabet[a_right_accent]=1;
+    rcm_st.alphabet[a_tild_accent ]=1;
+    rcm_st.alphabet[a_roof_accent ]=1;
+    rcm_st.alphabet[c_bottom_accent  ]=1;
+    rcm_st.alphabet[e_left_accent ]=1;
+    rcm_st.alphabet[e_right_accent]=1;
+    rcm_st.alphabet[e_2dot_accent ]=1;
+    rcm_st.alphabet[e_roof_accent ]=1;
+    rcm_st.alphabet[o_left_accent ]=1;
+    rcm_st.alphabet[o_right_accent]=1;
+    rcm_st.alphabet[o_tild_accent ]=1;
+    rcm_st.alphabet[o_roof_accent ]=1;
+    rcm_st.alphabet[i_right_accent]=1;
+    rcm_st.alphabet[i_2dot_accent ]=1;
+    rcm_st.alphabet[u_roof_accent ]=1;
     }
 if( language==PUMA_LANG_DUTCH )
     {
-    alphabet[AA_left_accent ]=1;
-    alphabet[AA_2dot_accent ]=1;
-    alphabet[AA_roof_accent ]=1;
-    alphabet[CC_bottom_accent]=1;
-    alphabet[EE_left_accent ]=1;
-    alphabet[EE_right_accent]=1;
-    alphabet[EE_2dot_accent ]=1;
-    alphabet[EE_roof_accent ]=1;
-    alphabet[OO_2dot_accent ]=1;
-    alphabet[NN_tild_accent ]=1;
-    alphabet[II_roof_accent ]=1;
-    alphabet[II_2dot_accent ]=1;
-    alphabet[UU_roof_accent ]=1;
-    alphabet[UU_2dot_accent ]=1;
+    rcm_st.alphabet[AA_left_accent ]=1;
+    rcm_st.alphabet[AA_2dot_accent ]=1;
+    rcm_st.alphabet[AA_roof_accent ]=1;
+    rcm_st.alphabet[CC_bottom_accent]=1;
+    rcm_st.alphabet[EE_left_accent ]=1;
+    rcm_st.alphabet[EE_right_accent]=1;
+    rcm_st.alphabet[EE_2dot_accent ]=1;
+    rcm_st.alphabet[EE_roof_accent ]=1;
+    rcm_st.alphabet[OO_2dot_accent ]=1;
+    rcm_st.alphabet[NN_tild_accent ]=1;
+    rcm_st.alphabet[II_roof_accent ]=1;
+    rcm_st.alphabet[II_2dot_accent ]=1;
+    rcm_st.alphabet[UU_roof_accent ]=1;
+    rcm_st.alphabet[UU_2dot_accent ]=1;
 
-    alphabet[a_left_accent ]=1;
-    alphabet[a_2dot_accent ]=1;
-    alphabet[a_roof_accent ]=1;
-    alphabet[c_bottom_accent]=1;
-    alphabet[e_left_accent ]=1;
-    alphabet[e_right_accent]=1;
-    alphabet[e_2dot_accent ]=1;
-    alphabet[e_roof_accent ]=1;
-    alphabet[o_2dot_accent ]=1;
-    alphabet[n_tild_accent ]=1;
-    alphabet[i_roof_accent ]=1;
-    alphabet[i_2dot_accent ]=1;
-    alphabet[u_roof_accent ]=1;
-    alphabet[u_2dot_accent ]=1;
+    rcm_st.alphabet[a_left_accent ]=1;
+    rcm_st.alphabet[a_2dot_accent ]=1;
+    rcm_st.alphabet[a_roof_accent ]=1;
+    rcm_st.alphabet[c_bottom_accent]=1;
+    rcm_st.alphabet[e_left_accent ]=1;
+    rcm_st.alphabet[e_right_accent]=1;
+    rcm_st.alphabet[e_2dot_accent ]=1;
+    rcm_st.alphabet[e_roof_accent ]=1;
+    rcm_st.alphabet[o_2dot_accent ]=1;
+    rcm_st.alphabet[n_tild_accent ]=1;
+    rcm_st.alphabet[i_roof_accent ]=1;
+    rcm_st.alphabet[i_2dot_accent ]=1;
+    rcm_st.alphabet[u_roof_accent ]=1;
+    rcm_st.alphabet[u_2dot_accent ]=1;
     }
 
 // Прибалтийские языки. 09.07.2001 E.P.
 if( language==PUMA_LANG_LATVIAN )
 	{
 	 // LATVIAN 09.07.2001 E.P.
-     alphabet[AA_macron]=			alphabet[a_macron]=1;
-     alphabet[CC_inv_roof]=			alphabet[c_inv_roof]=1;
-     alphabet[EE_macron]=			alphabet[e_macron]=1;
-     alphabet[GG_bottom_accent]=	alphabet[LATVIAN_g]=1;
-     alphabet[II_macron]=			alphabet[i_macron]=1;
-     alphabet[KK_bottom_accent]=	alphabet[k_bottom_accent]=1;
-     alphabet[LL_bottom_accent]=	alphabet[l_bottom_accent]=1;
-     alphabet[NN_bottom_accent]=	alphabet[n_bottom_accent]=1;
-     alphabet[SS_inv_roof_baltic]=	alphabet[s_inv_roof_baltic]=1;
-     alphabet[UU_macron]=			alphabet[u_macron]=1;
-     alphabet[ZZ_inv_roof_baltic]=	alphabet[z_inv_roof_baltic]=1;
+     rcm_st.alphabet[AA_macron]=			rcm_st.alphabet[a_macron]=1;
+     rcm_st.alphabet[CC_inv_roof]=			rcm_st.alphabet[c_inv_roof]=1;
+     rcm_st.alphabet[EE_macron]=			rcm_st.alphabet[e_macron]=1;
+     rcm_st.alphabet[GG_bottom_accent]=	rcm_st.alphabet[LATVIAN_g]=1;
+     rcm_st.alphabet[II_macron]=			rcm_st.alphabet[i_macron]=1;
+     rcm_st.alphabet[KK_bottom_accent]=	rcm_st.alphabet[k_bottom_accent]=1;
+     rcm_st.alphabet[LL_bottom_accent]=	rcm_st.alphabet[l_bottom_accent]=1;
+     rcm_st.alphabet[NN_bottom_accent]=	rcm_st.alphabet[n_bottom_accent]=1;
+     rcm_st.alphabet[SS_inv_roof_baltic]=	rcm_st.alphabet[s_inv_roof_baltic]=1;
+     rcm_st.alphabet[UU_macron]=			rcm_st.alphabet[u_macron]=1;
+     rcm_st.alphabet[ZZ_inv_roof_baltic]=	rcm_st.alphabet[z_inv_roof_baltic]=1;
 
-     alphabet[(uchar)'Q'] = alphabet[(uchar)'q'] = 0;
-     alphabet[(uchar)'W'] = alphabet[(uchar)'w'] = 0;
-     alphabet[(uchar)'X'] = alphabet[(uchar)'x'] = 0;
-     alphabet[(uchar)'Y'] = alphabet[(uchar)'y'] = 0;
+     rcm_st.alphabet[(uchar)'Q'] = rcm_st.alphabet[(uchar)'q'] = 0;
+     rcm_st.alphabet[(uchar)'W'] = rcm_st.alphabet[(uchar)'w'] = 0;
+     rcm_st.alphabet[(uchar)'X'] = rcm_st.alphabet[(uchar)'x'] = 0;
+     rcm_st.alphabet[(uchar)'Y'] = rcm_st.alphabet[(uchar)'y'] = 0;
 
 	 // base lines for diskrim (LATVIAN)
      let_linpos[AA_macron			]=1;		let_linpos[a_macron			]=0x11;
@@ -2319,19 +2316,19 @@ if( language==PUMA_LANG_LITHUANIAN )
 	{
 
 	 // LITHUANIAN 09.07.2001 E.P.
-     alphabet[AA_bottom_accent	]=1;	alphabet[a_bottom_accent	]=1;
-     alphabet[CC_inv_roof		]=1;	alphabet[c_inv_roof			]=1;
-     alphabet[EE_bottom_accent	]=1;	alphabet[e_bottom_accent	]=1;
-     alphabet[EE_dot_accent		]=1;	alphabet[e_dot_accent		]=1;
-     alphabet[II_bottom_accent	]=1;	alphabet[i_bottom_accent	]=1;
-     alphabet[SS_inv_roof_baltic]=1;	alphabet[s_inv_roof_baltic	]=1;
-     alphabet[UU_bottom_accent	]=1;	alphabet[u_bottom_accent	]=1;
-     alphabet[UU_macron			]=1;	alphabet[u_macron			]=1;
-     alphabet[ZZ_inv_roof_baltic]=1;	alphabet[z_inv_roof_baltic	]=1;
+     rcm_st.alphabet[AA_bottom_accent	]=1;	rcm_st.alphabet[a_bottom_accent	]=1;
+     rcm_st.alphabet[CC_inv_roof		]=1;	rcm_st.alphabet[c_inv_roof			]=1;
+     rcm_st.alphabet[EE_bottom_accent	]=1;	rcm_st.alphabet[e_bottom_accent	]=1;
+     rcm_st.alphabet[EE_dot_accent		]=1;	rcm_st.alphabet[e_dot_accent		]=1;
+     rcm_st.alphabet[II_bottom_accent	]=1;	rcm_st.alphabet[i_bottom_accent	]=1;
+     rcm_st.alphabet[SS_inv_roof_baltic]=1;	rcm_st.alphabet[s_inv_roof_baltic	]=1;
+     rcm_st.alphabet[UU_bottom_accent	]=1;	rcm_st.alphabet[u_bottom_accent	]=1;
+     rcm_st.alphabet[UU_macron			]=1;	rcm_st.alphabet[u_macron			]=1;
+     rcm_st.alphabet[ZZ_inv_roof_baltic]=1;	rcm_st.alphabet[z_inv_roof_baltic	]=1;
 
-     alphabet[(uchar)'Q'] = alphabet[(uchar)'q'] = 0;
-     alphabet[(uchar)'W'] = alphabet[(uchar)'w'] = 0;
-     alphabet[(uchar)'X'] = alphabet[(uchar)'x'] = 0;
+     rcm_st.alphabet[(uchar)'Q'] = rcm_st.alphabet[(uchar)'q'] = 0;
+     rcm_st.alphabet[(uchar)'W'] = rcm_st.alphabet[(uchar)'w'] = 0;
+     rcm_st.alphabet[(uchar)'X'] = rcm_st.alphabet[(uchar)'x'] = 0;
 
 	 // base lines for diskrim (LITHUANIAN)
      let_linpos[AA_bottom_accent	]=0x16;	let_linpos[a_bottom_accent	]=0x22;
@@ -2455,18 +2452,18 @@ if( language==PUMA_LANG_ESTONIAN )
 	{
 
 	 // ESTONIAN 09.07.2001 E.P.
-     alphabet[AA_2dot_accent	]=1;	alphabet[a_2dot_accent		]=1;
-     alphabet[OO_tild_accent	]=1;	alphabet[o_tild_accent		]=1;
-     alphabet[OO_2dot_accent	]=1;	alphabet[o_2dot_accent		]=1;
-     alphabet[SS_inv_roof_baltic]=1;	alphabet[s_inv_roof_baltic	]=1;
-     alphabet[UU_2dot_accent	]=1;	alphabet[u_2dot_accent		]=1;
-     alphabet[ZZ_inv_roof_baltic]=1;	alphabet[z_inv_roof_baltic	]=1;
+     rcm_st.alphabet[AA_2dot_accent	]=1;	rcm_st.alphabet[a_2dot_accent		]=1;
+     rcm_st.alphabet[OO_tild_accent	]=1;	rcm_st.alphabet[o_tild_accent		]=1;
+     rcm_st.alphabet[OO_2dot_accent	]=1;	rcm_st.alphabet[o_2dot_accent		]=1;
+     rcm_st.alphabet[SS_inv_roof_baltic]=1;	rcm_st.alphabet[s_inv_roof_baltic	]=1;
+     rcm_st.alphabet[UU_2dot_accent	]=1;	rcm_st.alphabet[u_2dot_accent		]=1;
+     rcm_st.alphabet[ZZ_inv_roof_baltic]=1;	rcm_st.alphabet[z_inv_roof_baltic	]=1;
 
-     alphabet[(uchar)'C'] = alphabet[(uchar)'c'] = 0;
-     alphabet[(uchar)'Q'] = alphabet[(uchar)'q'] = 0;
-     alphabet[(uchar)'W'] = alphabet[(uchar)'w'] = 0;
-     alphabet[(uchar)'X'] = alphabet[(uchar)'x'] = 0;
-     alphabet[(uchar)'Y'] = alphabet[(uchar)'y'] = 0;
+     rcm_st.alphabet[(uchar)'C'] = rcm_st.alphabet[(uchar)'c'] = 0;
+     rcm_st.alphabet[(uchar)'Q'] = rcm_st.alphabet[(uchar)'q'] = 0;
+     rcm_st.alphabet[(uchar)'W'] = rcm_st.alphabet[(uchar)'w'] = 0;
+     rcm_st.alphabet[(uchar)'X'] = rcm_st.alphabet[(uchar)'x'] = 0;
+     rcm_st.alphabet[(uchar)'Y'] = rcm_st.alphabet[(uchar)'y'] = 0;
 
 	 // base lines for diskrim (ESTONIAN)
      let_linpos[AA_2dot_accent		]=1;	let_linpos[a_2dot_accent	]=0x11;
@@ -2561,10 +2558,10 @@ if(language == PUMA_LANG_TURKISH)
 	{
 	// Турецкие лиги, отличные от западноевропейских
 
-    alphabet[liga_TM		]=1;
-    alphabet[liga_CC		]=1;
-    alphabet[liga_CR		]=1;
-    alphabet[liga_bull		]=1;
+    rcm_st.alphabet[liga_TM		]=1;
+    rcm_st.alphabet[liga_CC		]=1;
+    rcm_st.alphabet[liga_CR		]=1;
+    rcm_st.alphabet[liga_bull		]=1;
 
     accent_tab[liga_TM		]=	accent_tab[liga_TM_usual		];
     accent_tab[liga_CC		]=	accent_tab[liga_CC_usual		];
@@ -2597,15 +2594,15 @@ if(language == PUMA_LANG_TURKISH)
     let_lindef3[liga_bull	]=	let_lindef3[liga_bull_usual		];
 
 	// Турецкие буквы, отличные от западноевропейских
-	alphabet[GG_semicircle				]=1;
-	alphabet[g_semicircle				]=1;
-	alphabet[II_dot_accent				]=1;
-	alphabet[i_sans_accent				]=1;
-	alphabet[SS_bottom_accent_turkish	]=1;
-	alphabet[s_bottom_accent_turkish	]=1;
-	alphabet[(uchar)'Q'] = alphabet[(uchar)'q'] = 0;
-	alphabet[(uchar)'W'] = alphabet[(uchar)'w'] = 0;
-	alphabet[(uchar)'X'] = alphabet[(uchar)'x'] = 0;
+	rcm_st.alphabet[GG_semicircle				]=1;
+	rcm_st.alphabet[g_semicircle				]=1;
+	rcm_st.alphabet[II_dot_accent				]=1;
+	rcm_st.alphabet[i_sans_accent				]=1;
+	rcm_st.alphabet[SS_bottom_accent_turkish	]=1;
+	rcm_st.alphabet[s_bottom_accent_turkish	]=1;
+	rcm_st.alphabet[(uchar)'Q'] = rcm_st.alphabet[(uchar)'q'] = 0;
+	rcm_st.alphabet[(uchar)'W'] = rcm_st.alphabet[(uchar)'w'] = 0;
+	rcm_st.alphabet[(uchar)'X'] = rcm_st.alphabet[(uchar)'x'] = 0;
 
 	 // Для линейного критерия (TURKISH)
 	let_linpos[GG_semicircle			]=    1;
@@ -2915,7 +2912,7 @@ switch( language )
 	case	PUMA_LANG_LITHUANIAN:
 	case	PUMA_LANG_ESTONIAN:
 	case	PUMA_LANG_TURKISH:
-        memcpy(fon_alphabet_language[0],alphabet,256);
+        memcpy(fon_alphabet_language[0],rcm_st.alphabet,256);
         fon_alphabet_language[0][0x21]=1;
         break;
     case    PUMA_LANG_RUSSIAN :
@@ -2923,10 +2920,10 @@ switch( language )
     case    PUMA_LANG_SERBIAN :
     case    PUMA_LANG_UZBEK :
     case    PUMA_LANG_BULGAR :	// 01.09.2000 E.P.
-        memcpy(fon_alphabet_language[1],alphabet,256);
+        memcpy(fon_alphabet_language[1],rcm_st.alphabet,256);
         break;
     case    PUMA_LANG_DIG :   // 20.10.2000 Nick
-        memcpy(fon_alphabet_language[2],alphabet,256);
+        memcpy(fon_alphabet_language[2],rcm_st.alphabet,256);
 		break;
     default:
         break;
@@ -2987,7 +2984,6 @@ uchar tab[] = {
 0};
 
 uchar *p;
-extern  uchar    decode_ASCII_to_[256][4];
 
 	// Здесь нужно оставить код без изменения,
 	// а вот в ROUT/CodeTables.cpp функция fromcp1250_to_cp852()
@@ -3029,7 +3025,6 @@ uchar tab[] = {
 0};
 
 uchar *p;
-extern  uchar    decode_ASCII_to_[256][4];
 
 	for (p = tab; *p; p++)
 		{
@@ -3057,7 +3052,6 @@ uchar tab[] = {
 0};
 
 uchar *p;
-extern  uchar    decode_ASCII_to_[256][4];
 
 	for (p = tab; *p; p++)
 		{

@@ -78,7 +78,6 @@ extern  int16_t   erect_get_global(void);
 extern  int16_t   erect_get_represent(void);
 extern  int16_t   erect_get_words(void);
 // RCM.C
-extern uchar decode_ASCII_to_[256][4];
 // p2_cour.c
 extern Bool32   p2_msk_inc(CSTR_rast    rst);
 #define etap_name 'i'

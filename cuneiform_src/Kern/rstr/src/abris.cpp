@@ -61,6 +61,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "compat_defs.h"
 #include "minmax.h"
+#include "rcmstate.h"
 
 AbrisState ab;
 static uchar wbyte;
@@ -1620,7 +1621,7 @@ int16_t pnl;
 
 // check the upper gap  ( avoiding stick tuching anything at left side)
 
- if ( db_pass == 'b' ) goto DF_around;   // if step is glue - no checking
+ if ( rcm_st.db_pass == 'b' ) goto DF_around;   // if step is glue - no checking
  make_top_max();
  lgap = ab.tmax - twoint;
  if ( lgap < 0 ) goto DF_around;
@@ -1874,7 +1875,7 @@ int16_t h_filt(cell *c, int16_t prob, s_glue *GL, uchar h_or_b_Let)
 // check too large black intervals at lower third ( avoiding "la" );
 // this checking is admissible only for non-glued components
 
-  if ( db_pass == 'b' ) goto UpperGap;   // if step is glue - no checking
+  if ( rcm_st.db_pass == 'b' ) goto UpperGap;   // if step is glue - no checking
   //AK! add
   if ( h23 >= -1 && h23 < 127 &&
 	   h14 >= 1  && h14 < 129 &&

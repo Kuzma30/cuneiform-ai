@@ -73,7 +73,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "status.h"
 
 extern uchar language;
-extern uchar alphabet[];
 //////////////////////////////////////////////////////////////////////////////////////
 //
 static uchar Only_symbols[257]={

@@ -72,7 +72,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rstrmem.h"
 
 //  snap globals
-extern char db_pass;
 
 
 static void begin(int16_t,int16_t);

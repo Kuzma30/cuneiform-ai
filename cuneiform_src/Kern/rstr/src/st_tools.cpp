@@ -93,7 +93,6 @@ static int16_t num_zero_intervals(uchar fun[],int16_t n,int16_t lev);
 static int16_t kill_stick(version *v);
 static int16_t kill_version( uchar prob);
 
-  extern uchar db_pass      ;    // snap-pass indicator
   extern int16_t pitchsize     ;
 //////  extern int16_t pen_up, pen_dn;	// 10.01.1994	for OTLADKA PRINT ONLY;
 //  extern int16_t pen_up;		// 17.01.1994	for OTLADKA 't'

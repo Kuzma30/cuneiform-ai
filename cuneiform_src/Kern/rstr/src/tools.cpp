@@ -71,9 +71,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rstrmem.h"
 #include "compwork.h"
 #include "pagestate.h"
+#include "rcmstate.h"
 
 int32_t  EVNRecog_lp(/*c_comp*/CCOM_comp *ec, uchar * lp, uint16_t lth, uchar *res    );
-extern char db_pass;
 [[noreturn]] extern void ErrorExit(int Code);
 //#define NUMBER_OF_CELLS (0x30000/sizeof (cell))
 static puchar kit_start, kit_curr;
@@ -996,7 +996,7 @@ int16_t recog_cell(cell *c)
 {
 if( !c->env ) return 0; // Oleg : can't recog null cells
  short_recog_cell(c);
- if(pass4_in) // Dangerous
+ if(rcm_st.pass4_in) // Dangerous
  { c->nvers=c->vers[0].let=c->vers[0].prob=0; } // kill events
  if(language == PUMA_LANG_RUSSIAN) r_criteria(c,NULL);
  return second_recog(c);

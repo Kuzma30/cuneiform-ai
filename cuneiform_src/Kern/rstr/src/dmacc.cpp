@@ -76,7 +76,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define MAX_DUST_CELLS 12
 //extern uchar accent_tab[];
-extern uchar db_pass;
 static char b1b2;
 static cell *LET, *I1;
 static int16_t n_news;

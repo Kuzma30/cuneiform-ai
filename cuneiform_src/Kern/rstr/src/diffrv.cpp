@@ -169,7 +169,6 @@ static uint16_t check_bb(void);
 
 /*========== Import global data ===================*/
 
-extern uchar db_pass      ;    // snap-pass indicator
 
 
 /*extern*/ static uchar *segment_pool;

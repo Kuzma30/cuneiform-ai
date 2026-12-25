@@ -75,9 +75,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ligas.h"
 #include "user_voc.h"
 #include "minmax.h"
+#include "rcmstate.h"
 
-extern uchar decode_ASCII_to_[256][4];
-extern uchar valid_word_number;
 extern int16_t  text_findstat(char * w);
 extern int16_t  text_findstat_aux(char * w);
 static int16_t  get_right_coord(cell *c);
@@ -283,11 +282,11 @@ while(1)
         if( ce->nvers && strchr("\x1e\x1f",ce->vers[0].let) )
             ce->flg_new = c_fn_space ;
             //ce->vers[0].let=' ';
-        valid_word_number++;
+        rcm_st.valid_word_number++;
         for(cu=cd=NULL,u=d=0,t=cc;t!=ce;t=t->next)
             {
             t->flg |= c_f_solid;
-            t->solid_no=valid_word_number;
+            t->solid_no=rcm_st.valid_word_number;
             if( is_upper(t->vers[0].let) ) {u++;cu=t;}
             if( is_lower(t->vers[0].let) ) {d++;cd=t;}
             if( (t->flg&c_f_space) && t->nvers && t->vers[0].prob==75 )

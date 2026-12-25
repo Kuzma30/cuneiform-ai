@@ -69,8 +69,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "compat_defs.h"
 #include "pagestate.h"
+#include "rcmstate.h"
 
-extern Bool pass4_in;   //ä« £: ¢â®à®© ¯à®å®¤ ¯® áâà ­¨æ¥
 
 
 /*-----------------03-14-95 02:23pm----------------------------------
@@ -411,7 +411,7 @@ void adjust_3x5(Bool prerecog)
    {
      int16_t dust_monus;
 
-     if (pass4_in)
+     if (rcm_st.pass4_in)
      {
        uchar let;
        B->pr_vers=B->vers[0];

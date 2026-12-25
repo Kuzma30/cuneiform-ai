@@ -90,7 +90,6 @@ static int16_t dens_let(cell *);
 static int16_t pitch();
 
 // RCM.C
-extern Bool pass4_in;
 static uchar bad_italic[]="03┤▌▒²╔╖╝АМeocOC"; // a g m u..."03гнящЕГНЯЩeocOC"
 static uchar nei_italic[]="02356789()%┤▌▒²╔╖╘╝АМ";	// "02356789()%гнящЕГИНЯЩ"
 static uchar one_italic[]="╒╙";	// "БЙ"
