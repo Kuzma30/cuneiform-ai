@@ -241,7 +241,7 @@ CED_FUNC(Bool32) CED_SetFrameFlag(Handle hEdFrame, int flag)
 		fprintf(logStream,"SetFrameFlag params: %x,%x\n", pointer_to_num(hEdFrame), flag);
 		fflush(logStream);
 	}
-	((EDFRAMEDESCR *)( ((CEDParagraph*)hEdFrame)->descriptor))->flag=flag;
+	(((CEDParagraph*)hEdFrame)->Descr<EDFRAMEDESCR>())->flag=flag;
 	if (logStream)
 	{
 		fprintf(logStream,"SetFrameFlag returned %i\n",TRUE);
@@ -328,7 +328,7 @@ CED_FUNC(Bool32) CED_SetCellFlag(Handle hEdCell, int flag)
 		fprintf(logStream,"SetCellFlag params: %x,%x\n", pointer_to_num(hEdCell), flag);
 		fflush(logStream);
 	}
-	((EDCELLDESCR *)( ((CEDParagraph*)hEdCell)->descriptor))->flag=flag;
+	(((CEDParagraph*)hEdCell)->Descr<EDCELLDESCR>())->flag=flag;
 	if (logStream)
 	{
 		fprintf(logStream,"SetCellFlag returned %i\n",TRUE);
@@ -695,32 +695,32 @@ Handle CED_GetFrame(Handle hEdSection,int number)
 */
 CED_FUNC(edBox) CED_GetFrameRect(Handle hEdFrame)
 {
-	return ((EDFRAMEDESCR*)(((CEDParagraph*)hEdFrame)->descriptor))->rec;
+	return (((CEDParagraph*)hEdFrame)->Descr<EDFRAMEDESCR>())->rec;
 }
 
 CED_FUNC(int32_t) CED_GetFramePosition(Handle hEdFrame)
 {
-	return ((EDFRAMEDESCR*)(((CEDParagraph*)hEdFrame)->descriptor))->position;
+	return (((CEDParagraph*)hEdFrame)->Descr<EDFRAMEDESCR>())->position;
 }
 
 CED_FUNC(int32_t) CED_GetFrameBorderSpace(Handle hEdFrame)
 {
-	return ((EDFRAMEDESCR*)(((CEDParagraph*)hEdFrame)->descriptor))->borderSpace;
+	return (((CEDParagraph*)hEdFrame)->Descr<EDFRAMEDESCR>())->borderSpace;
 }
 
 CED_FUNC(int32_t) CED_GetFrameDxfrtextx (Handle hEdFrame)
 {
-	return ((EDFRAMEDESCR*)(((CEDParagraph*)hEdFrame)->descriptor))->dxfrtextx;
+	return (((CEDParagraph*)hEdFrame)->Descr<EDFRAMEDESCR>())->dxfrtextx;
 }
 
 CED_FUNC(int32_t) CED_GetFrameDxfrtexty (Handle hEdFrame)
 {
-	return ((EDFRAMEDESCR*)(((CEDParagraph*)hEdFrame)->descriptor))->dxfrtexty;
+	return (((CEDParagraph*)hEdFrame)->Descr<EDFRAMEDESCR>())->dxfrtexty;
 }
 
 CED_FUNC(int32_t) CED_GetFrameFlag (Handle hEdFrame)
 {
-	return ((EDFRAMEDESCR*)(((CEDParagraph*)hEdFrame)->descriptor))->flag;
+	return (((CEDParagraph*)hEdFrame)->Descr<EDFRAMEDESCR>())->flag;
 }
 
 ///////////////////////////////////////////////////////////////
@@ -760,7 +760,7 @@ CED_FUNC(Bool32) CED_IsFictive(Handle hEdParagraph)
 
 CED_FUNC(uint32_t) CED_GetCountRow(Handle hEdTable)
 {
-	return ((EDTABDESCR*)((CEDParagraph*)hEdTable)->descriptor)->numOfRows;
+	return (((CEDParagraph*)hEdTable)->Descr<EDTABDESCR>())->numOfRows;
 }
 
 CED_FUNC(Handle) CED_GetTableRow(Handle hEdTable, int num)
@@ -775,7 +775,7 @@ CED_FUNC(Bool32) CED_GetTableRowParams(Handle hEdRow,
 	int* bottomBrdrType, int* bottomBrdrWidth,
 	int* gaph, int* position, Bool32* header)
 {
-	EDROWDESCR* td=((EDROWDESCR*)((CEDParagraph*)hEdRow)->descriptor);
+	EDROWDESCR* td=(((CEDParagraph*)hEdRow)->Descr<EDROWDESCR>());
 	if (!td)
 		return FALSE;
 	if (left)
@@ -809,7 +809,7 @@ CED_FUNC(Bool32) CED_GetTableRowParams(Handle hEdRow,
 
 uint32_t CED_GetCountCell(Handle hEdRow)
 {
-	return ((EDROWDESCR*)((CEDParagraph*)hEdRow)->descriptor)->numOfCells;
+	return (((CEDParagraph*)hEdRow)->Descr<EDROWDESCR>())->numOfCells;
 }
 CED_FUNC(Handle) CED_GetCell(Handle hEdRow, int number)
 {
@@ -818,7 +818,7 @@ CED_FUNC(Handle) CED_GetCell(Handle hEdRow, int number)
 
 CED_FUNC(Bool32) CED_GetCellParams(Handle hEdCell, int* cellX, int* merging, int* vertTextAlign, int* leftBrdrType, int* leftBrdrWidth, int* rightBrdrType, int* rightBrdrWidth, int* topBrdrType, int* topBrdrWidth, int* bottomBrdrType, int* bottomBrdrWidth, EDBOX* layout, int* shading, int* color)
 {
-	EDCELLDESCR* cd=((EDCELLDESCR*)((CEDParagraph*)hEdCell)->descriptor);
+	EDCELLDESCR* cd=(((CEDParagraph*)hEdCell)->Descr<EDCELLDESCR>());
 	if (!cd)
 		return FALSE;
 
@@ -855,46 +855,46 @@ CED_FUNC(Bool32) CED_GetCellParams(Handle hEdCell, int* cellX, int* merging, int
 
 CED_FUNC(int32_t) CED_GetCellFlag (Handle hEdCell)
 {
-	return ((EDCELLDESCR*)(((CEDParagraph*)hEdCell)->descriptor))->flag;
+	return (((CEDParagraph*)hEdCell)->Descr<EDCELLDESCR>())->flag;
 }
 
 CED_FUNC(uint32_t *) CED_GetTableOfCells(Handle hEdTable)
 {
-	if ((uint32_t*)((EDTABDESCR*)((CEDParagraph*)hEdTable)->descriptor)->table==0)
+	if ((uint32_t*)(((CEDParagraph*)hEdTable)->Descr<EDTABDESCR>())->table==0)
 		((CEDParagraph*)hEdTable)->CreateTableOfCells();
-	return (uint32_t*)((EDTABDESCR*)((CEDParagraph*)hEdTable)->descriptor)->table;
+	return (uint32_t*)(((CEDParagraph*)hEdTable)->Descr<EDTABDESCR>())->table;
 }
 
 
 CED_FUNC(int32_t *)CED_GetLinesX(Handle hEdTable)
 {
-	if ((uint32_t*)((EDTABDESCR*)((CEDParagraph*)hEdTable)->descriptor)->table==0)
+	if ((uint32_t*)(((CEDParagraph*)hEdTable)->Descr<EDTABDESCR>())->table==0)
 		((CEDParagraph*)hEdTable)->CreateTableOfCells();
-	return (int32_t*)((EDTABDESCR*)((CEDParagraph*)hEdTable)->descriptor)->linesX;
+	return (int32_t*)(((CEDParagraph*)hEdTable)->Descr<EDTABDESCR>())->linesX;
 }
 
 CED_FUNC(int32_t *)CED_GetRowsHeights(Handle hEdTable)
 {
-	if ((uint32_t*)((EDTABDESCR*)((CEDParagraph*)hEdTable)->descriptor)->table==0)
+	if ((uint32_t*)(((CEDParagraph*)hEdTable)->Descr<EDTABDESCR>())->table==0)
 		((CEDParagraph*)hEdTable)->CreateTableOfCells();
-	return (int32_t*)((EDTABDESCR*)((CEDParagraph*)hEdTable)->descriptor)->linesY;
+	return (int32_t*)(((CEDParagraph*)hEdTable)->Descr<EDTABDESCR>())->linesY;
 }
 
 CED_FUNC(edSize) CED_GetSize(Handle hEdTable)
 {
-	if ((uint32_t*)((EDTABDESCR*)((CEDParagraph*)hEdTable)->descriptor)->table==0)
+	if ((uint32_t*)(((CEDParagraph*)hEdTable)->Descr<EDTABDESCR>())->table==0)
 		((CEDParagraph*)hEdTable)->CreateTableOfCells();
-	return (edSize)((EDTABDESCR*)((CEDParagraph*)hEdTable)->descriptor)->size;
+	return (edSize)(((CEDParagraph*)hEdTable)->Descr<EDTABDESCR>())->size;
 }
 CED_FUNC(Handle) CED_GetLogicalCell(Handle hEdTable, int number)
 {
-	if ((uint32_t*)((EDTABDESCR*)((CEDParagraph*)hEdTable)->descriptor)->table==0)
+	if ((uint32_t*)(((CEDParagraph*)hEdTable)->Descr<EDTABDESCR>())->table==0)
 		((CEDParagraph*)hEdTable)->CreateTableOfCells();
 	return (Handle)((CEDParagraph*)hEdTable)->GetLogicalCell(number);
 }
 CED_FUNC(int) CED_GetCountLogicalCell(Handle hEdTable)
 {
-	if ((uint32_t*)((EDTABDESCR*)((CEDParagraph*)hEdTable)->descriptor)->table==0)
+	if ((uint32_t*)(((CEDParagraph*)hEdTable)->Descr<EDTABDESCR>())->table==0)
 		((CEDParagraph*)hEdTable)->CreateTableOfCells();
 	return ((CEDParagraph*)hEdTable)->GetCountLogicalCell();
 }

@@ -85,23 +85,7 @@ CEDPage::~CEDPage()
 	while (pa1)
 	{
 		pa=pa1->next;
-		if (pa1->descriptor)
-		{
-			if (pa1->type==TAB_BEGIN)
-			{
-				EDTABDESCR * td=(EDTABDESCR *)pa1->descriptor;
-				if(td->table)
-				{
-					delete[] td->linesX;
-					delete[] td->linesY;
-					delete[] td->table;
-				}
-//				free(td->horShow);
-//				free(td->verShow);
-			}
-			free(pa1->descriptor);
-		}
-		delete pa1;
+		delete pa1;	// deletes its descriptor too
 		pa1=pa;
 	}
 	CEDSection * se1,*se;
@@ -396,13 +380,13 @@ CEDParagraph * CEDSection::CreateColumn()
 		CEDParagraph * para =InsertParagraph();
 		columnsBeg=para;
 		para->type=COLUMN_BEGIN;
-		EDCOLDESCR* colinf=(EDCOLDESCR *)malloc(sizeof(EDCOLDESCR));
+		EDCOLDESCR* colinf=new EDCOLDESCR();
 		para->descriptor=colinf;
 		//finish all columns
 		CEDParagraph * para1 =InsertParagraph();
 		columnsEnd=para1;
 		para1->type=LAST_IN_COLUMN;
-		((EDCOLDESCR*)(para->descriptor))->next=para1;
+		(para->Descr<EDCOLDESCR>())->next=para1;
 		SetCurParagraph(columnsBeg);
 		columnsCur=columnsBeg;
 	}
@@ -412,10 +396,10 @@ CEDParagraph * CEDSection::CreateColumn()
 		SetCurParagraph(columnsEnd);
 		CEDParagraph * para =InsertParagraph(FALSE);
 		para->type=COLUMN_BEGIN;
-		EDCOLDESCR* colinf=(EDCOLDESCR *)malloc(sizeof(EDCOLDESCR));
+		EDCOLDESCR* colinf=new EDCOLDESCR();
 		para->descriptor=colinf;
-		((EDCOLDESCR*)(columnsCur->descriptor))->next=para;
-		((EDCOLDESCR*)(para->descriptor))->next=columnsEnd;
+		(columnsCur->Descr<EDCOLDESCR>())->next=para;
+		(para->Descr<EDCOLDESCR>())->next=columnsEnd;
 		columnsCur=para;
 	}
 	numberOfColumns++;
@@ -428,7 +412,7 @@ CEDParagraph * CEDSection::GetColumn( int _num)
 		return 0;
 	CEDParagraph *para=columnsBeg;
 	for (int i=0;i<_num;i++)
-		para=(CEDParagraph*)((EDCOLDESCR*)para->descriptor)->next;
+		para=(CEDParagraph*)(para->Descr<EDCOLDESCR>())->next;
 	return para;
 }
 
@@ -438,7 +422,7 @@ CEDParagraph * CEDSection::GetColumn( int _num)
 		return 0;
 	CEDParagraph *para=framesBeg;
 	for (int i=0;i<_num;i++)
-		para=(CEDParagraph*)((EDFRAMEDESCR*)para->descriptor)->next;
+		para=(CEDParagraph*)(para->Descr<EDFRAMEDESCR>())->next;
 	return para;
 }
 
@@ -452,7 +436,7 @@ CEDParagraph * CEDSection::CreateFrame(CEDParagraph* hObject, edBox rect, char p
 #endif
 		return 0;
 	}
-	EDCOLDESCR *colde=(EDCOLDESCR*)(hObject->descriptor);
+	EDCOLDESCR *colde=hObject->Descr<EDCOLDESCR>();
 #ifdef _DEBUG
 	if (colde==0)
 	{
@@ -476,7 +460,7 @@ CEDParagraph * CEDSection::CreateFrame(CEDParagraph* hObject, edBox rect, char p
 		//start frame
 		CEDParagraph * para =InsertParagraph();
 		para->type=FRAME_BEGIN;
-		edFrameDescr* framinf=(EDFRAMEDESCR *)malloc(sizeof(EDFRAMEDESCR));
+		edFrameDescr* framinf=new EDFRAMEDESCR();
 		framinf->rec.x=rect.x;
 		framinf->rec.y=rect.y;
 		framinf->rec.w=rect.w;
@@ -491,7 +475,7 @@ CEDParagraph * CEDSection::CreateFrame(CEDParagraph* hObject, edBox rect, char p
 		CEDParagraph * para1 =InsertParagraph();
 //		framesEnd=para1;
 		para1->type=FRAME_END;
-		((EDFRAMEDESCR *)(para->descriptor))->last=para1;
+		(para->Descr<EDFRAMEDESCR>())->next=para1;
 		SetCurParagraph(para/*framesBeg*/);
 //		framesCur=framesBeg;
 /*	if(!framesBeg)
@@ -500,7 +484,7 @@ CEDParagraph * CEDSection::CreateFrame(CEDParagraph* hObject, edBox rect, char p
 	}
 	else
 	{
-		((EDFRAMEDESCR*)(framesCur->descriptor))->nextFrame=para;
+		(framesCur->Descr<EDFRAMEDESCR>())->nextFrame=para;
 	}
 	numberOfFrames++;*/
 	return	curPara;
@@ -515,7 +499,7 @@ CEDParagraph * CEDSection::CreateTable(CEDParagraph * hObject)
 #endif
 		return 0;
 	}
-	EDCOLDESCR *colde=(EDCOLDESCR*)(hObject->descriptor);
+	EDCOLDESCR *colde=hObject->Descr<EDCOLDESCR>();
 	if (colde==0)
 	{
 #ifdef _DEBUG
@@ -545,8 +529,8 @@ CEDParagraph * CEDSection::CreateTable(CEDParagraph * hObject)
 		return 0;
 	para->type=TAB_BEGIN;
 	para1->type=TAB_END;
-	EDTABDESCR * td=(EDTABDESCR*)malloc(sizeof(EDTABDESCR));
-	para->descriptor=(void*)td;
+	EDTABDESCR * td=new EDTABDESCR();
+	para->descriptor=td;
 	td->next=para1;
 	td->last=para1;
 	td->cur=para;
@@ -589,21 +573,21 @@ CEDParagraph * CEDSection::CreateTableRow(CEDParagraph * hTable,
 }
 #endif
 	//insert paragraph-header
-	SetCurParagraph(((EDTABDESCR *)hTable->descriptor)->last);
+	SetCurParagraph((hTable->Descr<EDTABDESCR>())->last);
 	CEDParagraph * para=InsertParagraph(FALSE);
 	if (!para) return 0;
 	//number of rows in table+1
-	((EDTABDESCR *)(hTable->descriptor))->numOfRows++;
+	(hTable->Descr<EDTABDESCR>())->numOfRows++;
 	//old current: next is the one just inserted
-	CEDParagraph * para1=((EDTABDESCR *)hTable->descriptor)->cur;
+	CEDParagraph * para1=(hTable->Descr<EDTABDESCR>())->cur;
 	if (para1->type==TAB_BEGIN)
-		((EDTABDESCR *)para1->descriptor)->next=para;
+		(para1->Descr<EDTABDESCR>())->next=para;
 	else
-		((EDROWDESCR *)para1->descriptor)->last=para;
+		(para1->Descr<EDROWDESCR>())->last=para;
 	//next paragraph is the one just insterted
-	((EDTABDESCR *)hTable->descriptor)->cur=para;
+	(hTable->Descr<EDTABDESCR>())->cur=para;
 	//create description
-	edRowDescr * td=(EDROWDESCR*)malloc(sizeof(EDROWDESCR));
+	edRowDescr * td=new EDROWDESCR();
 	//fill it in
 	//next line is last paragraph in table
 	td->last=para->next;
@@ -628,7 +612,7 @@ CEDParagraph * CEDSection::CreateTableRow(CEDParagraph * hTable,
 	td->header=header;
 
 	//put type and description of paragraph
-	para->descriptor=(void*)td;
+	para->descriptor=td;
 	para->type=TAB_ROW_BEGIN;
 
 	return para;
@@ -638,7 +622,7 @@ CEDParagraph * CEDSection::ReCreateTable(CEDParagraph * hTable,EDSIZE sz, int * 
 				   Bool32 * bHorShow,Bool32 * bVerShow)
 {
 
-	EDTABDESCR * td=(EDTABDESCR *)hTable->descriptor;
+	EDTABDESCR * td=hTable->Descr<EDTABDESCR>();
 	free(td->linesX);
 	free(td->linesY);
 	free(td->table);
@@ -675,20 +659,20 @@ CEDParagraph * CEDSection::CreateCell(CEDParagraph* hRow,
 #endif
 		return 0;
 	}
-	CEDParagraph * para1=SetCurParagraph(((EDTABDESCR *)hRow->descriptor)->last);
+	CEDParagraph * para1=SetCurParagraph((hRow->Descr<EDTABDESCR>())->last);
 	CEDParagraph * para=InsertParagraph(FALSE);
-	EDCELLDESCR * td=(EDCELLDESCR*)malloc(sizeof(EDCELLDESCR));
+	EDCELLDESCR * td=new EDCELLDESCR();
 	//next cell is end of table/new line
 	td->next=para1;
-	para->descriptor=(void*)td;
+	para->descriptor=td;
 	para->type=TAB_CELL_BEGIN;
 	//number of cells++
-	((EDROWDESCR *)(hRow->descriptor))->numOfCells++;
+	(hRow->Descr<EDROWDESCR>())->numOfCells++;
 	//previous cell:next=new
-	para1=((EDTABDESCR *)hRow->descriptor)->cur;
-	((EDROWDESCR *)para1->descriptor)->next=para;
+	para1=(hRow->Descr<EDTABDESCR>())->cur;
+	(para1->Descr<EDROWDESCR>())->next=para;
 	//current cell in row is new one
-	((EDROWDESCR *)hRow->descriptor)->cur=para;
+	(hRow->Descr<EDROWDESCR>())->cur=para;
 	td->cellX=cellX;
 	td->merging=merging;
 	td->vertTextAlign=vertTextAlign;
@@ -718,7 +702,7 @@ CEDParagraph * CEDSection::CreateParagraph(CEDParagraph * hObject,int align, EDR
 #endif
 		return 0;
 	}
-	EDCOLDESCR *colde=(EDCOLDESCR*)(hObject->descriptor);
+	EDCOLDESCR *colde=hObject->Descr<EDCOLDESCR>();
 #ifdef _DEBUG
 	if (!colde)
 	{
@@ -968,9 +952,9 @@ CEDParagraph* CEDParagraph::GetNextObject()
 {
 	CEDParagraph* ret=0;
 	if (type==TAB_BEGIN)
-		ret= (((edTabDescr*)descriptor)->last)->next;
+		ret= ((Descr<edTabDescr>())->last)->next;
 	if (type==FRAME_BEGIN)
-		ret= (((edFrameDescr*)descriptor)->last)->next;
+		ret= ((Descr<edFrameDescr>())->next)->next;
 	//if this is a start of table/frame
 	if (ret)
 		//if it is last in column or frame
@@ -988,14 +972,14 @@ CEDParagraph* CEDParagraph::GetNextObject()
 
 CEDParagraph* CEDParagraph::GetRow(int row)
 {
-	EDTABDESCR* td=(EDTABDESCR*)descriptor;
+	EDTABDESCR* td=Descr<EDTABDESCR>();
 	if (row>=td->numOfRows)
 		return 0;
 	int i=0;
 	CEDParagraph * ret=td->next;
 	while (i<row)
 	{
-		ret=((EDROWDESCR*)ret->descriptor)->last;
+		ret=(ret->Descr<EDROWDESCR>())->last;
 		i++;
 	}
 	return ret;
@@ -1003,13 +987,13 @@ CEDParagraph* CEDParagraph::GetRow(int row)
 
 CEDParagraph* CEDParagraph::GetCell(int cell)
 {
-	if (cell>=((EDROWDESCR*)descriptor)->numOfCells)
+	if (cell>=(Descr<EDROWDESCR>())->numOfCells)
 		return 0;
 	int i=0;
-	CEDParagraph* ret=((EDROWDESCR*)descriptor)->next;
+	CEDParagraph* ret=(Descr<EDROWDESCR>())->next;
 	while (i<cell)
 	{
-		ret=((EDTABDESCR*)ret->descriptor)->next;
+		ret=(ret->Descr<EDTABDESCR>())->next;
 		i++;
 	}
 	return ret;
@@ -1027,7 +1011,7 @@ void CEDParagraph::CreateTableOfCells()
 {
 	int numOfC=0;
 	int cx,cy;
-	EDTABDESCR* tabDescriptor=(EDTABDESCR*)descriptor;
+	EDTABDESCR* tabDescriptor=Descr<EDTABDESCR>();
 	//count horizontal lines
 	cy=tabDescriptor->size.cy=tabDescriptor->numOfRows;
 	tabDescriptor->linesY= new int [cy+1];
@@ -1036,8 +1020,8 @@ void CEDParagraph::CreateTableOfCells()
 	for (r=0;r<cy;r++)
 	{
 		CEDParagraph * row=GetRow(r);
-		numOfC+=((EDROWDESCR*)(row->descriptor))->numOfCells+1;
-		tabDescriptor->linesY[r+1]=((EDROWDESCR*)row->descriptor)->rowHeight;
+		numOfC+=(row->Descr<EDROWDESCR>())->numOfCells+1;
+		tabDescriptor->linesY[r+1]=(row->Descr<EDROWDESCR>())->rowHeight;
 	}
 	//take all x-coordinates of all cells
 	//use complicated algorithm of counting cells with zero width (sometimes it happens)
@@ -1051,12 +1035,12 @@ void CEDParagraph::CreateTableOfCells()
 		x[i].x=lastX;
 		x[i].count=1;
 		i++;
-		for (int c=0;c<((EDROWDESCR*)row->descriptor)->numOfCells;c++)
+		for (int c=0;c<(row->Descr<EDROWDESCR>())->numOfCells;c++)
 		{
 			CEDParagraph * cell=row->GetCell(c);
-			if (((EDCELLDESCR*)cell->descriptor)->cellX!=lastX)
+			if ((cell->Descr<EDCELLDESCR>())->cellX!=lastX)
 			{
-				x[i].x=((EDCELLDESCR*)cell->descriptor)->cellX;
+				x[i].x=(cell->Descr<EDCELLDESCR>())->cellX;
 				lastX=x[i].x;
 				x[i].count=1;
 				i++;
@@ -1097,8 +1081,8 @@ void CEDParagraph::CreateTableOfCells()
 			tabDescriptor->linesX[j]=x[i].x;
 			j++;
 		}
-//	((EDTABDESCR*)descriptor)->linesX[0]=0;
-//	memcpy(((EDTABDESCR*)descriptor)->linesX+1,x,cx*sizeof(int));
+//	(Descr<EDTABDESCR>())->linesX[0]=0;
+//	memcpy((Descr<EDTABDESCR>())->linesX+1,x,cx*sizeof(int));
 
 	int * table=tabDescriptor->table=new int [cx*cy];
 	memset(table,-1,cx*cy*sizeof(int));
@@ -1107,13 +1091,13 @@ void CEDParagraph::CreateTableOfCells()
 	{
 		CEDParagraph * row=GetRow(r);
 		i=0;
-		for (int c=0;c<((EDROWDESCR*)row->descriptor)->numOfCells;c++)
+		for (int c=0;c<(row->Descr<EDROWDESCR>())->numOfCells;c++)
 		{
 			CEDParagraph * cell=row->GetCell(c);
-			if(((EDCELLDESCR*)cell->descriptor)->merging==0||
-				((EDCELLDESCR*)cell->descriptor)->merging==ED_CELL_MRGF)
+			if((cell->Descr<EDCELLDESCR>())->merging==0||
+				(cell->Descr<EDCELLDESCR>())->merging==ED_CELL_MRGF)
 			{
-				while (((EDCELLDESCR*)cell->descriptor)->cellX>=linesX[i+1])
+				while ((cell->Descr<EDCELLDESCR>())->cellX>=linesX[i+1])
 				{
 					table[r*cx+i]=num;
 					i++;
@@ -1121,23 +1105,23 @@ void CEDParagraph::CreateTableOfCells()
 						break;
 					//break if next vertical line has the same coordinates as current one
 					//and there are some more cells
-					if (((EDCELLDESCR*)cell->descriptor)->cellX==linesX[i]&&
-						linesX[i]==linesX[i+1]&&c<((EDROWDESCR*)row->descriptor)->numOfCells-1)
+					if ((cell->Descr<EDCELLDESCR>())->cellX==linesX[i]&&
+						linesX[i]==linesX[i+1]&&c<(row->Descr<EDROWDESCR>())->numOfCells-1)
 						break;
 				}
 				num++;
 			}
 			else
 			{
-				while (((EDCELLDESCR*)cell->descriptor)->cellX>=linesX[i+1])
+				while ((cell->Descr<EDCELLDESCR>())->cellX>=linesX[i+1])
 				{
 					table[r*cx+i]=table[(r-1)*cx+i];
 					i++;
 					if(i==cx)
 						break;
 					//break if next vertical line has the same coordinates as current one
-					if (((EDCELLDESCR*)cell->descriptor)->cellX==linesX[i]&&
-						linesX[i]==linesX[i+1]&&c<((EDROWDESCR*)row->descriptor)->numOfCells-1)
+					if ((cell->Descr<EDCELLDESCR>())->cellX==linesX[i]&&
+						linesX[i]==linesX[i+1]&&c<(row->Descr<EDROWDESCR>())->numOfCells-1)
 						break;
 				}
 			}
@@ -1149,9 +1133,9 @@ void CEDParagraph::CreateTableOfCells()
 
 CEDParagraph* CEDParagraph::GetLogicalCell(int number)
 {
-	int cx=((EDTABDESCR*)descriptor)->size.cx;
-	int cy=((EDTABDESCR*)descriptor)->size.cy;
-	int* table=((EDTABDESCR*)descriptor)->table;
+	int cx=(Descr<EDTABDESCR>())->size.cx;
+	int cy=(Descr<EDTABDESCR>())->size.cy;
+	int* table=(Descr<EDTABDESCR>())->table;
 	int i;
 	for(i=0;i<cx*cy;i++)
 		if (table[i]==number)
@@ -1178,9 +1162,9 @@ CEDParagraph* CEDParagraph::GetLogicalCell(int number)
 int CEDParagraph::GetCountLogicalCell()
 {
 	int i=0;
-	int cx=((EDTABDESCR*)descriptor)->size.cx;
-	int cy=((EDTABDESCR*)descriptor)->size.cy;
-	int* table=((EDTABDESCR*)descriptor)->table;
+	int cx=(Descr<EDTABDESCR>())->size.cx;
+	int cy=(Descr<EDTABDESCR>())->size.cy;
+	int* table=(Descr<EDTABDESCR>())->table;
 	for (int q=0;q<cx*cy;q++)
 		if(i<table[q])
 			i=table[q];

@@ -273,7 +273,7 @@ void NewFormattedE(const edExtention* pt,const void* ptExt)
 	case EDEXT_TABLE_ROW:
 	{
 		CEDParagraph *hPara=mainPage->GetCurSection()->GetCurParagraph();
-		edRowDescr *rd=(edRowDescr*)(hPara)->descriptor;
+		edRowDescr *rd=hPara->Descr<edRowDescr>();
 		rowParam* rp=(rowParam*)ptExt;
 		rd->topBrdrType=     rp->topBrdrType		;
 		rd->topBrdrWidth=    rp->topBrdrWidth	;
@@ -295,7 +295,7 @@ void NewFormattedE(const edExtention* pt,const void* ptExt)
 	{
 		CEDParagraph *hPara=mainPage->GetCurSection()->GetCurParagraph();
 		cellParam *cp=(cellParam *)ptExt;
-		edCellDescr *cd=(edCellDescr*)(hPara)->descriptor;
+		edCellDescr *cd=hPara->Descr<edCellDescr>();
 		cd->topBrdrType=     cp->topBrdrType		;
 		cd->topBrdrWidth=    cp->topBrdrWidth	;
 		cd->bottomBrdrType=  cp->bottomBrdrType	;
@@ -317,7 +317,7 @@ void NewFormattedE(const edExtention* pt,const void* ptExt)
 	case EDEXT_FRAME:
 	{
 		CEDParagraph *hPara=mainPage->GetCurSection()->GetCurParagraph();
-		edFrameDescr *fd=(edFrameDescr*)(hPara)->descriptor;
+		edFrameDescr *fd=hPara->Descr<edFrameDescr>();
 		frameParam* fp=(frameParam*)ptExt;
 		fd->rec.x=      fp->posx		;
 		fd->rec.y=      fp->posy		;
@@ -373,33 +373,33 @@ void NewFormattedTR(const text_ref* pt)
 		{
 		case TP_MCOL_BEG:
 			para->type=COLUMN_BEGIN;
-			para->descriptor=malloc(sizeof(EDCOLDESCR));
+			para->descriptor=new EDCOLDESCR();
 			break;
 		case TP_NEW_COL:
 			para->type=COLUMN_BEGIN;
-			para->descriptor=malloc(sizeof(EDCOLDESCR));
+			para->descriptor=new EDCOLDESCR();
 			break;
 		case TP_MCOL_END:
 			para->type=LAST_IN_COLUMN;
 			break;
 		case TP_NEW_TAB_BEG:
 			para->type=TAB_BEGIN;
-			para->descriptor=malloc(sizeof(EDTABDESCR));
+			para->descriptor=new EDTABDESCR();
 			break;
 		case TP_NEW_ROW_BEG:
 			para->type=TAB_ROW_BEGIN;
-			para->descriptor=malloc(sizeof(EDROWDESCR));
+			para->descriptor=new EDROWDESCR();
 			break;
 		case TP_NEW_CELL_BEG:
 			para->type=TAB_CELL_BEGIN;
-			para->descriptor=malloc(sizeof(EDCELLDESCR));
+			para->descriptor=new EDCELLDESCR();
 			break;
 		case TP_NEW_TAB_END:
 			para->type=TAB_END;
 			break;
 		case TP_FRAME_BEG:
 			para->type=FRAME_BEGIN;
-			para->descriptor=malloc(sizeof(EDFRAMEDESCR));
+			para->descriptor=new EDFRAMEDESCR();
 			break;
 		case TP_FRAME_END:
 			para->type=FRAME_END;
@@ -478,7 +478,7 @@ void RepairStructure()
 		{
 			//Memorized beginning of table
 			tabBeg=hPara;
-			EDTABDESCR *td=(EDTABDESCR*)(tabBeg->descriptor);
+			EDTABDESCR *td=tabBeg->Descr<EDTABDESCR>();
 			td->numOfRows=0;
 			td->cur=hPara;
 			td->next=hPara;
@@ -490,13 +490,13 @@ void RepairStructure()
 			//If it is not a first line - refer to the current one
 			if (rowBeg)
 			{
-				EDROWDESCR *rd=(EDROWDESCR*)(rowBeg->descriptor);
+				EDROWDESCR *rd=rowBeg->Descr<EDROWDESCR>();
 				rd->last=hPara;
 			}
 			//In a table of lines+1
 			if (tabBeg)
 			{
-				EDTABDESCR *td=(EDTABDESCR*)(tabBeg->descriptor);
+				EDTABDESCR *td=tabBeg->Descr<EDTABDESCR>();
 				td->numOfRows++;
 				//If it is a first line
 				if (!rowBeg)
@@ -504,7 +504,7 @@ void RepairStructure()
 				td->cur=hPara;
 			}
 			rowBeg=hPara;
-			EDROWDESCR *rd=(EDROWDESCR*)(rowBeg->descriptor);
+			EDROWDESCR *rd=rowBeg->Descr<EDROWDESCR>();
 			rd->numOfCells=0;
 			rd->next=hPara;
 			rd->cur=hPara;
@@ -515,12 +515,12 @@ void RepairStructure()
 		{
 			if (cellBeg)
 			{
-				EDCELLDESCR *cd=(EDCELLDESCR*)(cellBeg->descriptor);
+				EDCELLDESCR *cd=cellBeg->Descr<EDCELLDESCR>();
 				cd->next=hPara;
 			}
 			if (rowBeg)
 			{
-				EDROWDESCR *rd=(EDROWDESCR*)(rowBeg->descriptor);
+				EDROWDESCR *rd=rowBeg->Descr<EDROWDESCR>();
 				rd->numOfCells++;
 				if (!cellBeg)
 					rd->next=hPara;
@@ -533,17 +533,17 @@ void RepairStructure()
 		{
 			if (rowBeg)
 			{
-				EDROWDESCR *rd=(EDROWDESCR*)(rowBeg->descriptor);
+				EDROWDESCR *rd=rowBeg->Descr<EDROWDESCR>();
 				rd->last=hPara;
 			}
 			if (tabBeg)
 			{
-				EDTABDESCR *td=(EDTABDESCR*)(tabBeg->descriptor);
+				EDTABDESCR *td=tabBeg->Descr<EDTABDESCR>();
 				td->last=hPara;
 			}
 			if (cellBeg)
 			{
-				EDCELLDESCR *cd=(EDCELLDESCR*)(cellBeg->descriptor);
+				EDCELLDESCR *cd=cellBeg->Descr<EDCELLDESCR>();
 				cd->next=hPara;
 			}
 			cellBeg=tabBeg=rowBeg=0;
@@ -556,8 +556,8 @@ void RepairStructure()
 		}
 		case FRAME_END:
 		{
-			EDFRAMEDESCR *fd=(EDFRAMEDESCR*)(frmBeg->descriptor);
-			fd->last=hPara;
+			EDFRAMEDESCR *fd=frmBeg->Descr<EDFRAMEDESCR>();
+			fd->next=hPara;
 			frmBeg=0;
 			break;
 		}
@@ -566,7 +566,7 @@ void RepairStructure()
 			CEDSection * sec=mainPage->GetSection(hPara->parentNumber);
 			if(colBeg)
 			{
-				EDCOLDESCR *cd=(EDCOLDESCR*)(colBeg->descriptor);
+				EDCOLDESCR *cd=colBeg->Descr<EDCOLDESCR>();
 				cd->next=hPara;
 			}
 			else
@@ -580,7 +580,7 @@ void RepairStructure()
 		{
 			if(colBeg)
 			{
-				EDCOLDESCR *cd=(EDCOLDESCR*)(colBeg->descriptor);
+				EDCOLDESCR *cd=colBeg->Descr<EDCOLDESCR>();
 				cd->next=hPara;
 			}
 			colBeg=0;
@@ -828,7 +828,7 @@ Bool32	CED_FormattedWrite(char * fileName, CEDPage *page)
 				break;
 			case TAB_ROW_BEGIN:
 				if (!WriteRemark(hFile,SSR_FRAG_TYPE,TP_NEW_ROW_BEG)) goto ED_WRITE_END;
-				rd=(edRowDescr*)(hPara)->descriptor;
+				rd=hPara->Descr<edRowDescr>();
 				rp.topBrdrType=rd->topBrdrType;
 				rp.topBrdrWidth=rd->topBrdrWidth;
 				rp.bottomBrdrType=rd->bottomBrdrType;
@@ -849,7 +849,7 @@ Bool32	CED_FormattedWrite(char * fileName, CEDPage *page)
 
 			case TAB_CELL_BEGIN:
 				if (!WriteRemark(hFile,SSR_FRAG_TYPE,TP_NEW_CELL_BEG)) goto ED_WRITE_END;
-				cd=(edCellDescr*)(hPara)->descriptor;
+				cd=hPara->Descr<edCellDescr>();
 				cp.topBrdrType=cd->topBrdrType;
 				cp.topBrdrWidth=cd->topBrdrWidth;
 				cp.bottomBrdrType=cd->bottomBrdrType;
@@ -874,7 +874,7 @@ Bool32	CED_FormattedWrite(char * fileName, CEDPage *page)
 
 			case FRAME_BEGIN:
 				if (!WriteRemark(hFile,SSR_FRAG_TYPE,TP_FRAME_BEG)) goto ED_WRITE_END;
-				fd=(edFrameDescr*)(hPara)->descriptor;
+				fd=hPara->Descr<edFrameDescr>();
 				fp.posx=fd->rec.x;
 				fp.posy=fd->rec.y;
 				fp.absw=fd->rec.w;

@@ -65,7 +65,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //#include "edfile.h"
 #include "ced.h"
 
+#include <memory>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 #define		FICTIVE			0xf000
@@ -83,61 +85,93 @@ class CEDParagraph;
 class CEDLine;
 class CEDChar;
 
-//all structures of ed... first field of Descr  is CEDParagraph* next, (in order to go along them
+// Descriptors of the special (fictive) paragraphs: column, frame, table,
+// row and cell. Every kind derives from EDDescr, whose 'next' links the
+// paragraphs of one structure, so code can walk them generically through
+// EDCOLDESCR. A paragraph owns its descriptor (CEDParagraph::descriptor).
+struct EDDescr
+{
+	CEDParagraph* next = nullptr;
+	virtual ~EDDescr() = default;
+};
 
-typedef struct edColDescr
-{
-	CEDParagraph* next;
-}EDCOLDESCR;
+typedef EDDescr EDCOLDESCR;	// a column has nothing but the link
 
-typedef struct edFrameDescr
+struct edFrameDescr : EDDescr	// next: the FRAME_END paragraph (was 'last')
 {
-	CEDParagraph* last;
-	EDBOX	rec;
-	uchar position;
-	int borderSpace;
-	int dxfrtextx;
-	int dxfrtexty;
-	int flag;
-} EDFRAMEDESCR;
+	EDBOX	rec = {0, 0, 0, 0};
+	uchar position = 0;
+	int borderSpace = 0;
+	int dxfrtextx = 0;
+	int dxfrtexty = 0;
+	int flag = 0;
+};
+typedef edFrameDescr EDFRAMEDESCR;
 
-typedef struct edTabDescr
+struct edTabDescr : EDDescr
 {
-	CEDParagraph* next,*last,*cur;
-	int numOfRows;
-	int *table,*linesX,*linesY;
-	edSize size;
-}
-EDTABDESCR;
-typedef struct edCellDescr
+	CEDParagraph *last = nullptr, *cur = nullptr;
+	int numOfRows = 0;
+	int *table = nullptr, *linesX = nullptr, *linesY = nullptr;	// new[]
+	edSize size = {0, 0};
+	~edTabDescr() override
+	{
+		delete[] table;
+		delete[] linesX;
+		delete[] linesY;
+	}
+};
+typedef edTabDescr EDTABDESCR;
+
+struct edCellDescr : EDDescr
 {
-	CEDParagraph* next;
-	int cellX;
-	int merging;
-	int vertTextAlign;
-	int leftBrdrType, leftBrdrWidth;
-	int rightBrdrType, rightBrdrWidth;
-	int topBrdrType, topBrdrWidth;
-	int bottomBrdrType, bottomBrdrWidth;
-	EDBOX layout;
-	int shading;
-	int color;
-	int flag;
-}EDCELLDESCR;
-typedef struct edRowDescr
+	int cellX = 0;
+	int merging = 0;
+	int vertTextAlign = 0;
+	int leftBrdrType = 0, leftBrdrWidth = 0;
+	int rightBrdrType = 0, rightBrdrWidth = 0;
+	int topBrdrType = 0, topBrdrWidth = 0;
+	int bottomBrdrType = 0, bottomBrdrWidth = 0;
+	EDBOX layout = {0, 0, 0, 0};
+	int shading = 0;
+	int color = 0;
+	int flag = 0;
+};
+typedef edCellDescr EDCELLDESCR;
+
+struct edRowDescr : EDDescr	// next: first cell
 {
-	CEDParagraph* next,*last,*cur;//first cell, next paragraph with type RowBeg or TabEnd, cur - last of input cells
-	int numOfCells;
-	int left;
-	int rowHeight;
-	int leftBrdrType,leftBrdrWidth;
-	int rightBrdrType, rightBrdrWidth;
-	int topBrdrType, topBrdrWidth;
-	int bottomBrdrType, bottomBrdrWidth;
-	int gaph;
-	int position;
-	Bool32 header;
-}EDROWDESCR;
+	CEDParagraph *last = nullptr, *cur = nullptr;	// next row or table end; last input cell
+	int numOfCells = 0;
+	int left = 0;
+	int rowHeight = 0;
+	int leftBrdrType = 0, leftBrdrWidth = 0;
+	int rightBrdrType = 0, rightBrdrWidth = 0;
+	int topBrdrType = 0, topBrdrWidth = 0;
+	int bottomBrdrType = 0, bottomBrdrWidth = 0;
+	int gaph = 0;
+	int position = 0;
+	Bool32 header = 0;
+};
+typedef edRowDescr EDROWDESCR;
+
+// Owning pointer to a paragraph descriptor. Assigning a new descriptor
+// deletes the old one; (T*)para->descriptor gives the typed descriptor.
+class EDDescrPtr
+{
+	std::unique_ptr<EDDescr> p;
+public:
+	EDDescrPtr() = default;
+	EDDescrPtr &operator=(EDDescr *d) { p.reset(d); return *this; }
+	EDDescrPtr &operator=(std::nullptr_t) { p.reset(); return *this; }
+	explicit operator bool() const { return p != nullptr; }
+	EDDescr *get() const { return p.get(); }
+	template <class T> explicit operator T *() const
+	{
+		static_assert(std::is_base_of<EDDescr, T>::value, "not a paragraph descriptor");
+		return static_cast<T *>(p.get());
+	}
+};
 
 struct fontEntry
 {
@@ -337,7 +371,8 @@ public:
 	int bottomBrdrWidth = 0;
 	int brdrBtw = 0;
 
-	void *	descriptor = nullptr;			// Pointer to advanced descriptor of special structures
+	EDDescrPtr descriptor;	// descriptor of a special (fictive) paragraph, if any
+	template <class T> T *Descr() const { return (T *)descriptor; }
 
 
 	CEDParagraph() = default;

@@ -228,12 +228,12 @@ Bool32	CEDPage::FormattedWriteRtf(const char * fileName, Bool merge)
 					if (para->type==TAB_BEGIN)
 					{
 						CEDParagraph * prevRow=0;
-						for (int tblRowNum=0;tblRowNum<((EDTABDESCR*)(para)->descriptor)->numOfRows;tblRowNum++)
+						for (int tblRowNum=0;tblRowNum<(para->Descr<EDTABDESCR>())->numOfRows;tblRowNum++)
 						{
 							CEDParagraph * tblRow=para->GetRow(tblRowNum);
 							WriteRtfRow(rtf,tblRow, prevRow);
 							prevRow=tblRow;
-							for (int tblCellNum=0;tblCellNum<((EDROWDESCR*)(tblRow)->descriptor)->numOfCells;tblCellNum++)
+							for (int tblCellNum=0;tblCellNum<(tblRow->Descr<EDROWDESCR>())->numOfCells;tblCellNum++)
 							{
 								CEDParagraph* hPara=tblRow->GetCell(tblCellNum);
 								CEDParagraph* para1=hPara->GetFirstObject();
@@ -1459,8 +1459,8 @@ Bool WriteRtfRow(struct StrRtfOut far *rtf, CEDParagraph* NewCell,CEDParagraph *
     CEDParagraph*  CellId,*PrevCellId;
 	int c;
 
-	EDROWDESCR* td=(EDROWDESCR*)NewCell->descriptor;
-	EDROWDESCR* prvtd=prevRow?(EDROWDESCR*)prevRow->descriptor:0;
+	EDROWDESCR* td=NewCell->Descr<EDROWDESCR>();
+	EDROWDESCR* prvtd=prevRow?prevRow->Descr<EDROWDESCR>():0;
 
 //   	int left,heig,lb,rb,tb,bb,gp,pos;
 //	CED_GetTableRowParams(tblRow,&left,&heig,&lb,0,&rb,0,&tb,0,&bb,0,&gp,&pos,0);
@@ -1494,8 +1494,8 @@ Bool WriteRtfRow(struct StrRtfOut far *rtf, CEDParagraph* NewCell,CEDParagraph *
     for (c=0;CellId;c++)
 	{
 		if (!PrevCellId) goto WRITE_ROW;  // prev row had less number of cells
-		EDCELLDESCR* cd=(EDCELLDESCR*)CellId->descriptor;
-		EDCELLDESCR* prvcd=(EDCELLDESCR*)PrevCellId->descriptor;
+		EDCELLDESCR* cd=CellId->Descr<EDCELLDESCR>();
+		EDCELLDESCR* prvcd=PrevCellId->Descr<EDCELLDESCR>();
 
 		if ( cd->merging!=prvcd->merging
          || prvcd->cellX!=cd->cellX
@@ -1606,7 +1606,7 @@ Bool WriteRtfRow(struct StrRtfOut far *rtf, CEDParagraph* NewCell,CEDParagraph *
 ******************************************************************************/
 Bool WriteRtfCell(struct StrRtfOut far *rtf, CEDParagraph* NewCell)
 {
-	EDCELLDESCR* cd=(EDCELLDESCR*)NewCell->descriptor;
+	EDCELLDESCR* cd=NewCell->Descr<EDCELLDESCR>();
 
 	//write merging
 	if (cd->merging==ED_CELL_MRGF && !WriteRtfControl(rtf,"clvmgf",PARAM_NONE,0)) return FALSE;
@@ -1677,7 +1677,7 @@ Bool WriteRtfCell(struct StrRtfOut far *rtf, CEDParagraph* NewCell)
 ******************************************************************************/
 Bool WriteFrmPos(struct StrRtfOut far *rtf, CEDParagraph* frm,Bool writeWidth)
 {
-	EDFRAMEDESCR* fd=(EDFRAMEDESCR*)(frm->descriptor);
+	EDFRAMEDESCR* fd=frm->Descr<EDFRAMEDESCR>();
 	EDBOX bx=fd->rec;
 			  // write the additional para border information
 	if (fd->borderSpace>=0)

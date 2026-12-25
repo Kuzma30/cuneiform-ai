@@ -469,7 +469,7 @@ void RecreateFrames()
 	{
 		pa=pa1->next;
 		if (pa1->descriptor)
-			free(pa1->descriptor);
+			pa1->descriptor=nullptr;
 		delete pa1;
 		pa1=pa;
 	}
@@ -536,7 +536,7 @@ void RecreateFrames()
 			//renew info in a table header
 			edSize sz;
 			sz.cx=numOfCols;
-			sz.cy=((edTabDescr*)(table->descriptor))->numOfRows;
+			sz.cy=(table->Descr<edTabDescr>())->numOfRows;
 			int * q1=new int[sz.cx+1];
 			int * q2=new int[sz.cy+1];
 			int * q3=new int[sz.cy*sz.cx];
@@ -559,7 +559,7 @@ void RecreateFrames()
 			inTable=FALSE;
 			CEDParagraph* para;
 			//force paragraphs bounding a section to be invisible to function GetParagraph( in order for them to coincide with a file by paragraph number)
-			for (para=table->prev;para!=((edTabDescr*)(table->descriptor))->last->next;para=para->next)
+			for (para=table->prev;para!=(table->Descr<edTabDescr>())->last->next;para=para->next)
 				para->internalNumber--;
 			para->internalNumber-=2;
 		}
@@ -656,16 +656,16 @@ void RecreateFrames()
 				CEDParagraph*tmp;
 				for (int j=0;j<sec->numberOfColumns;j++)
 				{
-					col=((EDCOLDESCR*)(col->descriptor))->next;
+					col=(col->Descr<EDCOLDESCR>())->next;
 					if (!col)
 						col=sec->columnsEnd;
 					col->prev->next=col1->next;
 					col1->next->prev=col->prev;
 					tmp=col1;
-					col1=((EDCOLDESCR*)(col1->descriptor))->next;
+					col1=(col1->Descr<EDCOLDESCR>())->next;
 					if (!col1)
 						col1=sec1->columnsEnd;
-					free(tmp->descriptor);
+					tmp->descriptor=nullptr;
 					delete tmp;
 					col1->prev->next=col;
 					col->prev=col1->prev;
@@ -673,7 +673,7 @@ void RecreateFrames()
 				col->next=col1->next;
 				if(col1->next)
 					col1->next->prev=col;
-				free(col1->descriptor);
+				col1->descriptor=nullptr;
 				delete col1;
 				delete sec1;
 			}
