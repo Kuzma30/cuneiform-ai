@@ -57,6 +57,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "mpuma.h"
 #include <string.h>
 
+static Bool32 gnPreserveLineBreaks = FALSE;
+
 
 Bool32 ConverROUT(char * lpOutFileName, int32_t lnFormat, int32_t lnCode,Bool32 bAppend)
 {

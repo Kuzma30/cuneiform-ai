@@ -56,6 +56,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "markpage.h"
 #include "rmfunc.h"
+
+static RMCBProgressPoints ProgressPoints = {NULL};
 //////////////////////////////////////////////////////////////////////////////////////
 //
 Bool32 SetCBProgressPoints(void * pData)

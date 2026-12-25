@@ -57,15 +57,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef __TIGERDEF_H__
 #define __TIGERDEF_H__
 
-#ifdef __EXTERN_INIT__
-	#define EXTERN
-	#define VAL(a) = a
-	#define VAL2(a,b) = { a,b }
-#else
-	#define EXTERN extern
-	#define VAL(a)
-	#define VAL2(a,b)
-#endif
 
 #include "Tiger.h"
 #include "Recognition.h"
@@ -80,39 +71,34 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	#error Unknown defined: __TIGER__ or __PUMA__ !
 #endif
 
-EXTERN uint g_uiLanguage				VAL(7);
 
-EXTERN Bool32 g_bSpeller					VAL(TRUE);
-EXTERN Bool32 g_bOneColumn				VAL(FALSE);
-EXTERN Bool32 g_bFax100					VAL(FALSE);
-EXTERN Bool32 g_bDotMatrix				VAL(FALSE);
+extern Bool32 g_bSpeller;
+extern Bool32 g_bOneColumn;
+extern Bool32 g_bFax100;
+extern Bool32 g_bDotMatrix;
 
-EXTERN char g_strUserDictName[_MAX_PATH] VAL("");
 
-EXTERN Bool32 g_bBold						VAL(TRUE);
-EXTERN Bool32 g_bItalic					VAL(TRUE);
-EXTERN Bool32 g_bSize						VAL(TRUE);
-EXTERN Bool32 g_bFormat					VAL(TRUE);
+extern Bool32 g_bBold;
+extern Bool32 g_bItalic;
+extern Bool32 g_bSize;
+extern Bool32 g_bFormat;
 
-EXTERN char g_strSerifName[_MAX_PATH]		VAL("Times New Roman");
-EXTERN char g_strSansSerifName[_MAX_PATH] VAL("Arial");
-EXTERN char g_strCourierName[_MAX_PATH]	VAL("Courier New");
+extern char g_strSerifName[_MAX_PATH];
+extern char g_strSansSerifName[_MAX_PATH];
+extern char g_strCourierName[_MAX_PATH];
 
-EXTERN uint32_t g_nPicture				VAL(1);
-EXTERN uint32_t g_nTable					VAL(1);
-EXTERN uint32_t g_nFormat					VAL(1);
+extern uint32_t g_nPicture;
+extern uint32_t g_nTable;
+extern uint32_t g_nFormat;
 
-EXTERN char g_strFileName[_MAX_PATH]	VAL("");
-EXTERN char g_strTempEdName[_MAX_PATH]	VAL("temp.ed");
-EXTERN char g_btUnrecogChar				VAL('~');
+extern char g_btUnrecogChar;
 
-EXTERN CRecognition * g_pRecognition	VAL(NULL);
+extern CRecognition * g_pRecognition;
 
 // used by __TIGER__ mode
-EXTERN Handle	g_hPage					VAL(NULL);
-EXTERN char * g_pDIB					VAL(NULL);
+extern char * g_pDIB;
 // end
-EXTERN CRITICAL_SECTION Critical;
+extern CRITICAL_SECTION Critical;
 
 
 /////////////////////////////////////////////////////////////

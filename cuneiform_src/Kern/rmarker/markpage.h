@@ -89,23 +89,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define IDS_ERR_INITIATED_BY_ALLEX      2029
 
-#ifdef _RMARKER_CPP
-	#define EXTERN
-	#define VAL(a)		= a
-	#define VALM(a)		= {a}
-	#define VAL2(a,b)	= { a,b }
-	#define VAL4(a,b,c,d)	= { a,b,c,d }
-#else
-	#define EXTERN		extern
-	#define VAL(a)
-	#define VALM(a)
-	#define VAL2(a,b)
-	#define VAL4(a,b,c,d)
-#endif
 
-EXTERN PUMALinesBuffer gSVLBuffer VALM(0);
-EXTERN RMCBProgressPoints   ProgressPoints   VALM(NULL);
-EXTERN LinesTotalInfo       *gLTInfo         VAL(NULL);
+extern PUMALinesBuffer gSVLBuffer;
 
 void SetReturnCode_rmarker(uint32_t rc);
 

@@ -70,6 +70,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "stdafx.h"
 #include "rout_own.h"
 
+static Bool gPageLoadedByMe = FALSE;
+static long gTargetObjectIndex = 0;
+static Handle gTargetObjectHandle = 0;
+static long gSizeAlphabet = 0;
+static Byte gUpper[256] = {0};
+static Byte gLower[256] = {0};
+static Byte gVowels[256] = {0};
+static long gAT_sizeAlphabet[PUMA_LANG_TOTAL] = {0};
+static char gAT_upper[PUMA_LANG_TOTAL][kMaxSizeAlphabet+1] = {0};
+static char gAT_lower[PUMA_LANG_TOTAL][kMaxSizeAlphabet+1] = {0};
+static char gAT_vowels[PUMA_LANG_TOTAL][kMaxSizeAlphabet+1] = {0};
+
 static Bool Static_GetTargetObject(Handle hObject, long reason);
 static Bool GetWorkMem();
 static Bool FreeWorkMem();

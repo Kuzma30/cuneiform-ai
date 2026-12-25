@@ -75,41 +75,8 @@ Bool CreateInternalFileForFormatter(FILE *fpInternalFileName);
 
 //////////////////////////////////////////////////////////////////////////////////
 //
-#ifdef __RFRMT_EXTERN__
-	#define EXTERN
-	#define VAL(a) = a
-#else
-	#define EXTERN extern
-	#define VAL(a)
-#endif
 
 
-EXTERN Handle hDebugRoot					     VAL( NULL );
-EXTERN Handle hDebugMy            VAL( NULL );
-EXTERN Handle hDebugKegl          VAL( NULL );
-EXTERN Handle hDebugFrame         VAL( NULL );
-EXTERN Handle hDebugLineTransfer  VAL( NULL );
-EXTERN Handle hDebugAlign         VAL( NULL );
-EXTERN Handle hDebugProfile							VAL( NULL );
-EXTERN Handle hDebugProfStart     VAL( NULL );
-EXTERN Handle hDebugProfTable     VAL( NULL );
-EXTERN Handle hDebugProfEnd       VAL( NULL );
-EXTERN Handle hDebugProfEndTable  VAL( NULL );
-EXTERN Handle hDebugProfCell      VAL( NULL );
-EXTERN Handle hDebugProfTmp       VAL( NULL );
-EXTERN Handle hDebugProfWrite     VAL( NULL );
-EXTERN Handle hDebugProfWriteRow  VAL( NULL );
-EXTERN Handle hDebugProfWriteCell VAL( NULL );
-EXTERN Handle hDebugProfWriteChar VAL( NULL );
 
-EXTERN Handle hTest														 VAL( NULL );
-EXTERN Handle hTestDIBData			VAL( NULL );
-EXTERN Handle hTestTurn						VAL( NULL );
-EXTERN Handle hTestRotate				VAL( NULL );
-EXTERN Handle hTestGetMaskDIB VAL( NULL );
-EXTERN Handle hTestWriteED			VAL( NULL );
-EXTERN Handle hTestEnd												VAL( NULL );
-EXTERN Handle hTestWriteMetafile		VAL( NULL );
-EXTERN Handle hTestDeleteImage					VAL( NULL );
 
 #endif // __frmt_prot_h__

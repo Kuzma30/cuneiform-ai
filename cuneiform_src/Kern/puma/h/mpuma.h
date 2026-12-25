@@ -102,133 +102,51 @@
 #define NOSAVEBACKUP	//не сохранять предысторию ручной фрагментации - Paul 29-12-2000
 // global variables
 // Исходные данные, передаваемые пользователем
-EXTERN uint32_t gnLanguage VAL(7);
-EXTERN Bool32 gbSpeller VAL(TRUE);
-EXTERN Bool32 gbOneColumn VAL(FALSE);
-EXTERN Bool32 gbFax100 VAL(FALSE);
-EXTERN Bool32 gbDotMatrix VAL(FALSE);
-EXTERN Bool32 gbBold VAL(TRUE);
-EXTERN Bool32 gbItalic VAL(TRUE);
-EXTERN Bool32 gbSize VAL(TRUE);
-EXTERN Bool32 gbFormat VAL(TRUE);
+extern uint32_t gnLanguage;
+extern Bool32 gbSpeller;
+extern Bool32 gbOneColumn;
+extern Bool32 gbFax100;
+extern Bool32 gbDotMatrix;
+extern Bool32 gbBold;
+extern Bool32 gbItalic;
+extern Bool32 gbSize;
 // устарела см. gnFormat
-EXTERN uint32_t gnFormat VAL(1);
-EXTERN Bool32 gnPreserveLineBreaks VAL(FALSE);
+extern uint32_t gnFormat;
 
-EXTERN uchar gnUnrecogChar VAL('~');
-EXTERN uint32_t gnPictures VAL(1);
-EXTERN uint32_t gnTables VAL(1);
+extern uchar gnUnrecogChar;
+extern uint32_t gnPictures;
+extern uint32_t gnTables;
 
-EXTERN const char * gpUserDictName VAL("");
-EXTERN const char * gpSerifName VAL("Times New Roman");
-EXTERN const char * gpSansSerifName VAL("Arial");
-EXTERN const char * gpCourierName VAL("Courier New");
+extern const char * gpUserDictName;
+extern const char * gpSerifName;
+extern const char * gpSansSerifName;
+extern const char * gpCourierName;
 
-EXTERN char szInputFileName[260];
-EXTERN puchar gpInputDIB VAL(NULL);
-EXTERN puchar gpRecogDIB VAL(NULL);
-EXTERN Bool32 gbAutoRotate VAL(FALSE);
-EXTERN Point32 gPageSize VAL2(209,295);
+extern char szInputFileName[260];
+extern puchar gpRecogDIB;
+extern Bool32 gbAutoRotate;
 // формат А4 в миллиметрах
-EXTERN Rect32 gRectTemplate VAL4(-1,-1,-1,-1);
+extern Rect32 gRectTemplate;
 
 // Данные образуемые в результате работы.
-EXTERN char szFormatStorageName[] VAL("%sstorage.tmp");
-EXTERN char szFormatTbl1[] VAL("%stbl1%s.dat");
-EXTERN int32_t gnNumberTables VAL(0);
-EXTERN CCOM_handle hCCOM VAL(NULL);
-EXTERN CPAGE_page hCPAGE VAL(NULL);
-EXTERN CLINE_container hCLINE VAL(0);
-EXTERN CCOM_handle hLinesCCOM VAL(NULL);
+extern CCOM_handle hCCOM;
+extern CPAGE_page hCPAGE;
 // компоненты с линиями
-EXTERN CED_page ghEdPage VAL(NULL);
+extern CED_page ghEdPage;
 // 1. Отладочная информаци
-EXTERN Handle hDebugRoot VAL(NULL);
-EXTERN Handle hDebugCancelStrings VAL(NULL);
-EXTERN Handle hDebugCancelRecognition VAL(NULL);
-EXTERN Handle hDebugCancelRemoveLines VAL(NULL);
-EXTERN Handle hDebugCancelSearchLines VAL(NULL);
-EXTERN Handle hDebugCancelOrtoMove VAL(NULL);
-EXTERN Handle hDebugCancelAutoTemplate VAL(NULL);
-EXTERN Handle hDebugCancelSearchTables VAL(NULL);
-EXTERN Handle hDebugCancelVerifyLines VAL(NULL);
-EXTERN Handle hDebugCancelSearchDotLines VAL(NULL);
-EXTERN Handle hDebugCancelFormatted VAL(NULL);
-EXTERN Handle hDebugCancelBinarize VAL(NULL);
-EXTERN Handle hDebugCancelComponent VAL(NULL);
-EXTERN Handle hDebugCancelComponentSecond VAL(NULL);
-EXTERN Handle hDebugCancelExtractBlocks VAL(NULL);
-EXTERN Handle hDebugCancelStringsPass2 VAL(NULL);
-EXTERN Handle hDebugCancelStringsColor VAL(NULL);
-EXTERN Handle hDebugCancelPostRecognition VAL(NULL);
-EXTERN Handle hDebugCancelPostSpeller VAL(NULL);
-EXTERN Handle hDebugCancelSearchPictures VAL(NULL);
-EXTERN Handle hDebugCancelLinePass3 VAL(NULL);
-EXTERN Handle hDebugCancelSearchNegatives VAL(NULL);
-EXTERN Handle hDebugEnableSearchSegment VAL(NULL);
-EXTERN Handle hDebugCancelVertCells VAL(NULL);
-EXTERN Handle hDebugEnableSaveJtl VAL(NULL);
-EXTERN Handle hDebugEnableSaveCstr1 VAL(NULL);
-EXTERN Handle hDebugEnableSaveCstr2 VAL(NULL);
-EXTERN Handle hDebugEnableSaveCstr3 VAL(NULL);
-EXTERN Handle hDebugEnableSaveCstr4 VAL(NULL);
-EXTERN Handle hDebugCPAGEStorage VAL(NULL);
 // 2.
-EXTERN Handle hDebugRootStuff VAL(NULL);
-EXTERN Handle hDebugBinarize VAL(NULL);
-EXTERN Handle hDebugAutoTemplate VAL(NULL);
-EXTERN Handle hDebugLines VAL(NULL);
-EXTERN Handle hDebugVerLines VAL(NULL);
-EXTERN Handle hDebugRSL VAL(NULL);
 // 3
-EXTERN Handle hDebugRootLayout VAL(NULL);
-EXTERN Handle hDebugLayout VAL(NULL);
-EXTERN Handle hDebugPictures VAL(NULL);
-EXTERN Handle hDebugSegment VAL(NULL);
-EXTERN Handle hDebugNeg VAL(NULL);
-EXTERN Handle hDebugFon VAL(NULL);
-EXTERN Handle hDebugTables VAL(NULL);
-EXTERN Handle hDebugStrings VAL(NULL);
-EXTERN Handle hDebugPostLines VAL(NULL);
-EXTERN Handle hDebugSVLines VAL(NULL);
-EXTERN Handle hDebugSVLinesStep VAL(NULL);
-EXTERN Handle hDebugSVLinesData VAL(NULL);
 // 4
-EXTERN Handle hDebugRootRecognition VAL(NULL);
-EXTERN Handle hDebugRecognition VAL(NULL);
-EXTERN Handle hDebugSpell VAL(NULL);
 // 5
-EXTERN Handle hDebugRootFormatting VAL(NULL);
-EXTERN Handle hDebugConverters VAL(NULL);
-EXTERN Handle hDebugCeglCorr VAL(NULL);
-EXTERN Handle hDebugMainDebug VAL(NULL);
-EXTERN Handle hDebugMainTimeControl VAL(NULL);
-EXTERN Handle hDebugLayoutFromFile VAL(NULL);
-EXTERN Handle hDebugLayoutToFile VAL(NULL);
-EXTERN Handle hDebugHandLayout VAL(NULL);
-EXTERN Handle hDebugCancelPropertyConsole VAL(NULL);
-EXTERN Handle hDebugCancelConsoleOutputText VAL(NULL);
-EXTERN Handle hDebugCancelConsoleKeglOutput VAL(NULL);
-EXTERN Handle hDebugCancelRanalFrm VAL(NULL);
-EXTERN Handle hDebugPrintBlocksCPAGE VAL(NULL);
-EXTERN Handle hDebugCancelFictive VAL(NULL);
-EXTERN Handle hDebugCancelTurn VAL(NULL);
-EXTERN Handle hDebugEnablePrintFormatted VAL(NULL);
 
-EXTERN char szLayoutFileName[256] VAL("Layout.bin");
-EXTERN unsigned nDebugReturnCode VAL(0);
-EXTERN unsigned nDebugAllocMemory VAL(0);
-EXTERN FNPUMA_ProgressStart fnProgressStart VAL(NULL);
-EXTERN FNPUMA_ProgressFinish fnProgressFinish VAL(NULL);
-EXTERN FNPUMA_ProgressStep fnProgressStep VAL(NULL);
-EXTERN uint32_t g_prgStep VAL(0);
+extern char szLayoutFileName[256];
+extern FNPUMA_ProgressStart fnProgressStart;
+extern FNPUMA_ProgressFinish fnProgressFinish;
+extern FNPUMA_ProgressStep fnProgressStep;
 //Allex  при разделении бинаризации и обработки сырь
 //имя картинки 'lpRecogName' сделано глабольной переменной
-EXTERN const char * glpRecogName VAL(NULL);
-EXTERN Bool32 grc_line VAL(TRUE);
-EXTERN Bool32 gneed_clean_line VAL(FALSE);
-EXTERN Bool32 gKillVSLComponents VAL(TRUE);
-EXTERN uchar gnSpecialProject VAL(0);
+extern const char * glpRecogName;
+extern uchar gnSpecialProject;
 //allex
 #ifdef _DEBUG
 #ifdef _MSC_VER
@@ -238,7 +156,6 @@ EXTERN _CrtMemState g_dbgMemState;
 
 #endif
 
-EXTERN uint32_t g_flgUpdate VAL(0);
 
 Bool32 IsUpdate(uint32_t flg);
 void SetUpdate(uint32_t flgAdd, uint32_t flgRemove);
@@ -250,12 +167,11 @@ void SetUpdate(uint32_t flgAdd, uint32_t flgRemove);
 //	uint32_t dwStep;  // текущий номер шага
 //	char * name;	// текущее название шага
 //	} PRGTIME;
-EXTERN PRGTIME g_PrgTime;
 //////////////////////////////////////////////////////////////////
 // 07.07,2000 Allex
 // Вынес Бинаризацию наверх из PreProcessImage
 //////////////////////////////////////////////////////////Allex
-EXTERN CIMAGEBITMAPINFOHEADER info;
+extern CIMAGEBITMAPINFOHEADER info;
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 //functions
 void SetReturnCode_puma(uint32_t rc);

@@ -61,6 +61,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ccom.h"
 #include "cstr.h"
 
+static uint32_t g_flgUpdate = 0;
+static PRGTIME g_PrgTime;
+
 void ClearAll( void )
 {
 	PAGEINFO           PInfo = {0};

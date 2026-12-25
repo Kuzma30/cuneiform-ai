@@ -64,6 +64,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "stdafx.h"
 #include "rout_own.h"
 
+static LINE_TEXT *gEndLineText = NULL;
+static CELL_TEXT *gTableText = NULL;
+static CELL_TEXT *gCellText = NULL;
+static long *gTableRowTops = NULL;
+static long *gTableRowBottoms = NULL;
+static long gTableTextHeight = 0;
+static long gTableTextWidth = 0;
+static long *gTableColLefts = NULL;
+static long *gTableColRights = NULL;
+static long gXpos = 0;
+static long gYpos = 0;
+
 static Bool Static_TableText_Prepare(Handle hObject, long reason);
 static Bool LineEnd();
 static Bool TableText_Columns();

@@ -106,33 +106,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # define BOUND_SIZE		 30
 ////////////////////////////////////////////////////////////////////////////////
 
-#ifdef __LOAD_ROOTS_C__
-	#define EXTERN
-	#define VAL1(a)		= a
-	#define VAL2(a,b)	= { a,b }
-	#define VAL4(a,b,c,d)	= { a,b,c,d }
-#else
-	#define EXTERN		extern
-	#define VAL1(a)
-	#define VAL2(a,b)
-	#define VAL4(a,b,c,d)
-#endif
 
 ////////////////////////////////////////////////////////////////////////////////
-EXTERN Handle resFile_comp;
-EXTERN Handle logFile_comp;
-EXTERN Handle resFile_pict;
-EXTERN Handle logFile_pict;
-EXTERN Handle resFile_blocks;
-EXTERN Handle logFile_blocks;
 
-EXTERN uint16_t pBlockHystogram[MaxHeightOfLetter];
-EXTERN int my_upper, my_left, my_bottom, my_right;
-EXTERN char tmp_str[200];
-EXTERN uint32_t nComps;
-EXTERN uint32_t page_count VAL1(0);
-EXTERN const char* file_name;
-EXTERN CCOM_handle exthCCOM;
+extern int my_upper, my_left, my_bottom, my_right;
+extern char tmp_str[200];
 
 // Resize the root storage (ltroots.cpp); pRoots follows it.
 void RootsResize (size_t n);

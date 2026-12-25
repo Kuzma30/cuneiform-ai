@@ -56,6 +56,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "stdafx.h"
 
+static char g_strFileName[_MAX_PATH] = "";
+static char g_strTempEdName[_MAX_PATH] = "temp.ed";
+static Handle g_hPage = NULL;
+
 #if defined(__TIGER__)
 
 #include <io.h>

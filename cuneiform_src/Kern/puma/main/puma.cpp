@@ -66,6 +66,38 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "mpuma.h"
 #include "compat_defs.h"
 
+uint32_t gnLanguage = 7;
+Bool32 gbSpeller = TRUE;
+Bool32 gbOneColumn = FALSE;
+Bool32 gbFax100 = FALSE;
+Bool32 gbDotMatrix = FALSE;
+Bool32 gbBold = TRUE;
+Bool32 gbItalic = TRUE;
+Bool32 gbSize = TRUE;
+uint32_t gnFormat = 1;
+uchar gnUnrecogChar = '~';
+uint32_t gnPictures = 1;
+uint32_t gnTables = 1;
+const char * gpUserDictName = "";
+const char * gpSerifName = "Times New Roman";
+const char * gpSansSerifName = "Arial";
+const char * gpCourierName = "Courier New";
+char szInputFileName[260];
+static puchar gpInputDIB = NULL;
+puchar gpRecogDIB = NULL;
+Bool32 gbAutoRotate = FALSE;
+Rect32 gRectTemplate = { -1,-1,-1,-1 };
+CCOM_handle hCCOM = NULL;
+CPAGE_page hCPAGE = NULL;
+CED_page ghEdPage = NULL;
+char szLayoutFileName[256] = "Layout.bin";
+FNPUMA_ProgressStart fnProgressStart = NULL;
+FNPUMA_ProgressFinish fnProgressFinish = NULL;
+FNPUMA_ProgressStep fnProgressStep = NULL;
+const char * glpRecogName = NULL;
+uchar gnSpecialProject = 0;
+CIMAGEBITMAPINFOHEADER info;
+
 
 
 //////////////////////////////////////////////////////////////////

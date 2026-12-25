@@ -80,6 +80,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "cline.h"
 #include "linedefs.h"
 
+static uint32_t gKillComponents = 1;
+static uint32_t gKillZone = 1;
+static uint32_t gKillRate = 127;
+static int32_t bShowLineDebug = FALSE;
+static int32_t bShowStepLineDebug = FALSE;
+static int32_t bShowLineDebugData = FALSE;
+static Handle hLineKillerWindow = NULL;
+
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 //
 Bool32 LineKiller(PRSPreProcessImage Image)

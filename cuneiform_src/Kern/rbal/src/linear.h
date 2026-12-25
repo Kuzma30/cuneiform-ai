@@ -55,11 +55,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 #define DBG 1
-#ifdef LIN_MAIN
-#define EXTLIN
-#else
-#define EXTLIN extern
-#endif
 // typedef struct bas_ln_type
 //  {int16_t startcol, endcol, startf, endf, ncells;
 //   int16_t ps, b1, b2, b3, b4, n1, n2, n3, n4; uchar fl_def, fl_ext;
@@ -145,57 +140,25 @@ void set_difflg(CSTR_rast , int16_t filter);
 #define f_cut 1
 #define f_retain 0xc0
 
-EXTLIN hi_ac  hi_beg[192];
 
-EXTLIN uchar   lin_begs[192],
-              lin_ends[192];
 
 // EXTLIN  int16_t  mindef_col, maxdef_col;
-EXTLIN  int16_t  minrow, mincol, maxrow, maxcol, midcol,  minold,
-             sum_maxrow, max_height, min_crow, max_crow,
-             old_minrow, old_maxrow, out_of_minmax,
-             ncut_sticks, ncut_vers, ntot_cells, ncut_mult, killed_box, ncut_box, ncut_cells, bs_got, sum_ans;
-EXTLIN  int16_t  ncut_old, nmult_old, ndead_old, nvers_old, ntot_old;
-EXTLIN char fl_fail, fl_artifact, all_caps,
-            b2_solid, dust_in, diff_curv,
-            all_diffs_made, diffs_made, histofl, histiter, lin_pass;
-EXTLIN int16_t  oldPs2, oldPs1, oldPs4, oldn1, oldn2, oldn4, oldmult,
-            sbs1, sbs2, sbs3, sbs4, sbst,
-            Ns1, Ns2, Ns3, Ns4, Nst,
-            sum_cellth, sum_letlth,
-            nctot, ncletrs, ncbs, nab1, sbsu, sbsd;
-EXTLIN int16_t  cut_by_lines, change_vote, cells_inln,
-            bbs0, bbs1, bbs2, bbs3, bbs4, bbst, bbsm,
-            bsdust_upper, bsdust_lower, bsdust_ps,
-            Nb1, Nb2, Nb3, Nb4, Nbt, Ps, Psf;
+extern int16_t minrow, mincol, maxrow, maxcol, minold, min_crow, ncut_vers, ntot_cells, ncut_cells, bs_got;
+extern int16_t ncut_old, nmult_old, ndead_old, nvers_old, ntot_old;
+extern char fl_artifact, all_caps, b2_solid, dust_in, diff_curv, all_diffs_made, histofl, histiter, lin_pass;
+extern int16_t oldPs2, oldPs1, oldPs4, oldn1, oldn2, oldn4, sbs1, sbs2, sbs3, sbs4, Ns1, Ns2, Ns3, Ns4, sum_cellth, sum_letlth, ncletrs, ncbs, sbsu;
+extern int16_t change_vote, cells_inln, bbs0, bbs1, bbs2, bbs3, bbs4, bbsm, Nb1, Nb2, Nb3, Nb4, Ps, Psf;
 
-EXTLIN int16_t  wrk_dup, wrk_ddn;
-EXTLIN int16_t  bs_int_no, trans_total;
-EXTLIN int16_t  obs1, obs2, obs3, obs4, obsm,
-            oNb1, oNb2, oNb3, oNb4, oPs, oPsf, obs2m, obsm3;
-EXTLIN int16_t  cur_up, cur_t, cur_b2, cur_fl, cur_ps1, cur_ps2,
-            cur_dn, cur_dup, cur_ddn, cur_h;
-EXTLIN int16_t  int_upper, int_lower, int_up, int_dn, int_dup, int_ddn,
-            int_supper, int_slower,
-            int_ini, int_fid, int_fis, int_ps1, int_ps2, pen_up, pen_dn,
-            int_sps1, int_sps2,
-            int_sbs1,  int_sbs2, int_sbst, int_sfbd, int_sfbs,
-            int_smin2, int_smax2, int_smin1, int_smax1, int_smid1, int_smid2,
-            int_ssumb1, int_ssumb2, int_snb1, int_snb2, int_snf,
-            int_bs1,  int_bs2, int_bst, int_fbd, int_fbs,
-            int_min2, int_max2, int_min1, int_max1, int_mid1, int_mid2,
-            int_sumb1, int_sumb2, int_nb1, int_nb2, int_nf;
+extern int16_t bs_int_no, trans_total;
+extern int16_t obs1, obs2, obs3, obs4, oNb1, oNb2, oNb3, oNb4, oPs;
 
 //EXTLIN CSTR_rast RUndef, LUndef;
 //EXTLIN cell *Curr_cell, *Start_cell, *End_cell, *Fail_Scell, *Fail_Ecell, *Fail_cell;
-EXTLIN CSTR_rast Curr_cell, Start_cell, End_cell, Fail_Scell, Fail_Ecell, Fail_cell;
-EXTLIN int16_t  krit_hist, krit_loc;
-EXTLIN bas_acc_t bas_acc[8];
-EXTLIN int16_t  first_max, second_max;
-EXTLIN int16_t forbiset, all_doubts;
-EXTLIN uchar linpos_arg, multi_bas, hist_done;
-EXTLIN uchar let_to_dust;
-EXTLIN bas_ln all_bases[32];
+extern int16_t krit_hist;
+extern int16_t forbiset, all_doubts;
+extern uchar multi_bas, hist_done;
+extern uchar let_to_dust;
+extern bas_ln all_bases[32];
 
 #define cpsu(i)  ((((i)<3) && ((i)>-3))? i : ((i) * 26 / DPs))
 #define cpsau(i)  ((i) * 26 / DPs)

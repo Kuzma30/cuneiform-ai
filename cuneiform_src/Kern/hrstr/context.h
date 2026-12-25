@@ -62,11 +62,6 @@
 #include "ligas.h"
 #include "func.h"
 
-#ifdef  MAIN_CONTEXT_MODULE
-# define    CONT_EXTERN
-#else
-# define    CONT_EXTERN extern
-#endif
 
 /****** Global Variables: *************/
 extern uchar language;
@@ -161,12 +156,11 @@ typedef struct din_var {
 #define CONTINUE_ACTION     0
 #define NO_ACTION           1
 /***** Common variables and functions **********/
-CONT_EXTERN uchar word_flag;
-CONT_EXTERN int16_t n_ltr; // number of letters in word
-CONT_EXTERN int16_t total_words;
-CONT_EXTERN int16_t roman_sym_num;
-CONT_EXTERN uchar swed_lju_flag;
-CONT_EXTERN uchar fl_beg_irish_name;
+extern uchar word_flag;
+extern int16_t n_ltr; // number of letters in word
+extern int16_t roman_sym_num;
+extern uchar swed_lju_flag;
+extern uchar fl_beg_irish_name;
 
 void vers_to_first_place(cell *A, int16_t nver);
 int16_t get_nvers(cell *A, int16_t Let);

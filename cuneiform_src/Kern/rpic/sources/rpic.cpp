@@ -58,7 +58,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //
 // ============================================================================
 
-#define __RPIC_CPP__
 
 /*#include <windows.h>*/
 #include <stdio.h>
@@ -66,6 +65,24 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "mainpic.h"
 #include <vector>
+
+uint32_t nComps;
+uint16_t pHystogram[MaxHeightOfLetter];
+uint32_t nPics;
+CCOM_comp * pPics;
+uint32_t nAverageHeight;
+int my_upper;
+int my_left;
+int my_bottom;
+int my_right;
+char tmp_str[200];
+static const char * file_name;
+static Handle resFile_comp;
+static Handle logFile_comp;
+static Handle resFile_pict;
+static Handle logFile_pict;
+static Handle resFile_blocks;
+static Handle logFile_blocks;
 
 // Storage behind pPics/nPics (mainpic.h); code that deletes entries
 // shifts pPics in place and decrements nPics, so the size is re-synced.

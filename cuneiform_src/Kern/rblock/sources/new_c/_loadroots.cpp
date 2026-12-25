@@ -59,7 +59,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <assert.h>
 #include "compat_defs.h"
 
-# define __LOAD_ROOTS_C__
 
 /*
 # include "iolib.h"
@@ -80,6 +79,21 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "new_c.h"
 
 #include <vector>
+
+static Handle resFile_comp;
+static Handle logFile_comp;
+static Handle resFile_pict;
+static Handle logFile_pict;
+static Handle resFile_blocks;
+static Handle logFile_blocks;
+static uint16_t pBlockHystogram[MaxHeightOfLetter];
+int my_upper;
+int my_left;
+int my_bottom;
+int my_right;
+char tmp_str[200];
+static uint32_t nComps;
+static CCOM_handle exthCCOM;
 
 // Picture candidates of the page (while the roots are read) and the boxes
 // of the big letters RPIC found.

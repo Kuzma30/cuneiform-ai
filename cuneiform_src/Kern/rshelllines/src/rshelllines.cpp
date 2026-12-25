@@ -69,7 +69,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "stdafx.h"
 #include "resource.h"
 #define __RSL__
-#define __RSL_EXTERN__
 #include "cttypes.h"
 #include "linedefs.h"
 #include "pumadef.h"

@@ -56,6 +56,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 /*#include <windows.h>*/
 
-#define __DATA_C__
 
 #include "gdata.h"
+char Main_Dir_Name [128];
+uint16_t Itek;

@@ -73,13 +73,6 @@ int16_t  Alik_define_cut_points(pchar,struct own_cut *,int16_t,int16_t,int16_t);
 
 //////////////////////////////////////////////////////////////////////////////////
 //
-#ifdef __RCUTP_EXTERN__
-	#define EXTERN
-	#define VAL(a) = a
-#else
-	#define EXTERN extern
-	#define VAL(a)
-#endif
 
 
 //EXTERN Handle hDebugRoot					     VAL( NULL );

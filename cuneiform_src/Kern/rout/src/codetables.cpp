@@ -65,6 +65,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rout_own.h"
 #include "ligas.h"
 
+static Bool gWinFrench = FALSE;
+
 static void ChangeUserFontToAscii();
 static void fromcp1250_to_cp852();	// 05.09.2000 E.P.
 

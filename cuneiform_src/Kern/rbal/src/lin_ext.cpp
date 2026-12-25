@@ -61,6 +61,10 @@
 #include "status.h"
 #include "cstr.h"
 #include "linear.h"
+static int16_t oldmult;
+static int16_t bsdust_upper;
+static int16_t bsdust_lower;
+static int16_t bsdust_ps;
 #include "ligas.h"
 
 #include "bal.h"

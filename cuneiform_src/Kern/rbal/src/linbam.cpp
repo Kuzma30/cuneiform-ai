@@ -61,6 +61,68 @@
 #include "status.h"
 #include "cstr.h"
 #include "linear.h"
+static char fl_fail;
+static int16_t wrk_dup;
+static int16_t wrk_ddn;
+static int16_t cur_up;
+static int16_t cur_ps1;
+static int16_t cur_ps2;
+static int16_t cur_dn;
+static int16_t cur_dup;
+static int16_t cur_ddn;
+static int16_t cur_h;
+static int16_t int_upper;
+static int16_t int_lower;
+static int16_t int_up;
+static int16_t int_dn;
+static int16_t int_dup;
+static int16_t int_ddn;
+static int16_t int_supper;
+static int16_t int_slower;
+static int16_t int_ini;
+static int16_t int_fid;
+static int16_t int_fis;
+static int16_t int_ps1;
+static int16_t int_ps2;
+static int16_t int_sps1;
+static int16_t int_sps2;
+static int16_t int_sbs1;
+static int16_t int_sbs2;
+static int16_t int_sbst;
+static int16_t int_sfbd;
+static int16_t int_sfbs;
+static int16_t int_smin2;
+static int16_t int_smax2;
+static int16_t int_smin1;
+static int16_t int_smax1;
+static int16_t int_smid1;
+static int16_t int_smid2;
+static int16_t int_ssumb1;
+static int16_t int_ssumb2;
+static int16_t int_snb1;
+static int16_t int_snb2;
+static int16_t int_snf;
+static int16_t int_bs1;
+static int16_t int_bs2;
+static int16_t int_bst;
+static int16_t int_fbd;
+static int16_t int_fbs;
+static int16_t int_min2;
+static int16_t int_max2;
+static int16_t int_min1;
+static int16_t int_max1;
+static int16_t int_mid1;
+static int16_t int_mid2;
+static int16_t int_sumb1;
+static int16_t int_sumb2;
+static int16_t int_nb1;
+static int16_t int_nb2;
+static int16_t int_nf;
+static CSTR_rast Start_cell;
+static CSTR_rast End_cell;
+static CSTR_rast Fail_Scell;
+static CSTR_rast Fail_Ecell;
+static CSTR_rast Fail_cell;
 #include "ligas.h"
 #include "lang_def.h"	// 08.09.2000 E.P.
 #include "minmax.h"

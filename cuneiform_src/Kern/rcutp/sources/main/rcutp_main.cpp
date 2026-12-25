@@ -61,7 +61,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "resource.h"
 #include "rcutp.h"
 #include "rcutp_prot.h"
-#define __RCUTP_EXTERN__
 
 
 #include "compat_defs.h"

@@ -61,6 +61,13 @@
 #include "status.h"
 #include "linestate.h"
 
+uchar word_flag;
+int16_t n_ltr;
+static int16_t total_words;
+int16_t roman_sym_num;
+uchar swed_lju_flag;
+uchar fl_beg_irish_name;
+
 static void contextNumberTable(void);
 /****************/
 

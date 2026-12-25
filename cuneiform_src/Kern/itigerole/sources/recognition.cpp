@@ -81,8 +81,28 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "crashrpt.h"
 
-#define __EXTERN_INIT__
 #include "tigerdef.h"
+
+static uint g_uiLanguage = 7;
+Bool32 g_bSpeller = TRUE;
+Bool32 g_bOneColumn = FALSE;
+Bool32 g_bFax100 = FALSE;
+Bool32 g_bDotMatrix = FALSE;
+static char g_strUserDictName[_MAX_PATH] = "";
+Bool32 g_bBold = TRUE;
+Bool32 g_bItalic = TRUE;
+Bool32 g_bSize = TRUE;
+Bool32 g_bFormat = TRUE;
+char g_strSerifName[_MAX_PATH] = "Times New Roman";
+char g_strSansSerifName[_MAX_PATH] = "Arial";
+char g_strCourierName[_MAX_PATH] = "Courier New";
+uint32_t g_nPicture = 1;
+uint32_t g_nTable = 1;
+uint32_t g_nFormat = 1;
+char g_btUnrecogChar = '~';
+CRecognition * g_pRecognition = NULL;
+char * g_pDIB = NULL;
+CRITICAL_SECTION Critical;
 
 static char g_strTempPath[_MAX_PATH];
 

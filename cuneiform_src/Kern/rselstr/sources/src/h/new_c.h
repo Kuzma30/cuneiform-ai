@@ -86,31 +86,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # define MaxHeightOfLetter 100
 ////////////////////////////////////////////////////////////////////////////////
 
-#ifdef  __LOAD_ROOTS_C__
-	#define EXTERN
-	#define VAL1(a)		= a
-	#define VAL2(a,b)	= { a,b }
-	#define VAL4(a,b,c,d)	= { a,b,c,d }
-#else
-	#define EXTERN		extern
-	#define VAL1(a)
-	#define VAL2(a,b)
-	#define VAL4(a,b,c,d)
-#endif
 
 ////////////////////////////////////////////////////////////////////////////////
 /* FIXME: to build in MS VC++*/
 	
-EXTERN Handle resFile_comp;
-EXTERN Handle logFile_comp;
-EXTERN Handle resFile_pict;
-EXTERN Handle logFile_pict;
-EXTERN Handle resFile_blocks;
-EXTERN Handle logFile_blocks;
 
-EXTERN uint16_t pBlockHystogram[MaxHeightOfLetter];
-EXTERN uint32_t nComps;
-EXTERN CCOM_handle exthCCOM;
+extern CCOM_handle exthCCOM;
 
 // Resize the root storage (ltroots.cpp); pRoots follows it.
 void RootsResize (size_t n);

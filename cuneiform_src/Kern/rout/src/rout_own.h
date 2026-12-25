@@ -130,70 +130,54 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 //*****************************************************************
 // Функции из CFIO
-EXTERN FNCFIOAllocMemory		CFIO_Alloc		VAL(0);
-EXTERN FNCFIOReAllocMemory		CFIO_ReAlloc	VAL(0);
-EXTERN FNCFIOLockMemory			CFIO_Lock		VAL(0);
-EXTERN FNCFIOUnlockMemory		CFIO_Unlock		VAL(0);
-EXTERN FNCFIOFreeMemory			CFIO_Free		VAL(0);
-EXTERN FNCFIOOpenFreeFile		CFIO_Open		VAL(0);
-EXTERN FNCFIOCloseFreeFile		CFIO_Close		VAL(0);
-EXTERN FNCFIOWriteToFile		CFIO_Write		VAL(0);
-EXTERN FNCFIOSeekFilePointer	CFIO_Seek		VAL(0);
 
 //*****************************************************************
 // Для отладочной печати
-EXTERN const char *gFile	VAL(0);	// Имя файла CPP из __FILE__
-EXTERN long gLine	VAL(0);	// Номер строки из __LINE
 
 // Отладочная опция для проверки межмодульных связей
-EXTERN long gROUT_Option1	VAL(0);
 
 // Параметры инициализации и мой код ошибки
-EXTERN uint16_t	gwHighRC_rout	VAL(0);
-EXTERN uint16_t   gwLowRC_rout    VAL(0);
-EXTERN HANDLE   ghStorage_rout	VAL(NULL);
-EXTERN HANDLE   ghInst_rout	VAL(NULL);
+extern uint16_t gwLowRC_rout;
 
 // Язык распознавания, см. lang_def.h
-EXTERN long gLanguage		VAL(-1);
+extern long gLanguage;
 
 // Для Французского Windows
-EXTERN Bool gWinFrench		VAL(FALSE);
 
 // Формат, см. enum ROUT_FMT
-EXTERN long gFormat			VAL(0);
+extern long gFormat;
 
 // Текущая кодировка, см. enum ROUT_CODE
-EXTERN long gActiveCode		VAL(ROUT_CODE_ANSI);
+extern long gActiveCode;
 
 // Активная таблица перекодировки
-EXTERN Byte *gActiveCodeTable	VAL(NULL);
+extern Byte *gActiveCodeTable;
 
 // Сохранять ли концы строк в текстовых форматах
-EXTERN Bool gPreserveLineBreaks VAL(FALSE);
+extern Bool gPreserveLineBreaks;
 
 // Нераспознанный символ
-EXTERN char gBadChar		VAL('~');
+extern char gBadChar;
 
 // Собственный кусок памяти, выделяется при инициации
-EXTERN Handle gOwnMemory		VAL(NULL);
-EXTERN long gOwnMemorySize	VAL(16384);
+extern Handle gOwnMemory;
+extern long gOwnMemorySize;
 
 // Рабочая память: внешняя или своя.
 // В начале памяти и в конце отводятся бамперы для страховки.
-EXTERN long gBumperSize	VAL(16);	// Длина бампера
-EXTERN Byte *gMemStart	VAL(0);		// Начало данных
-EXTERN Byte *gMemEnd	VAL(0);		// Конец области данных
-EXTERN Byte *gMemCur	VAL(0);		// Текущий конец данных
+extern long gBumperSize; // Длина бампера
+extern Byte *gMemStart; // Начало данных
+extern Byte *gMemEnd; // Конец области данных
+extern Byte *gMemCur; // Текущий конец данных
 
 // Настройка перекодировки, загружаемая из REC6.DAT
 // для Узбекского и Казахского.
-EXTERN long gCountTigerToUserCharSet	VAL(0);
-EXTERN uchar **gTigerToUserCharSet VAL({0});	// [3][128]; // SPELABC.C
+extern long gCountTigerToUserCharSet;
+extern uchar **gTigerToUserCharSet; // [3][128]; // SPELABC.C
 
 // Для удобства
-EXTERN Bool langUzbek	VAL(FALSE);
-EXTERN Bool langKaz		VAL(FALSE);
+extern Bool langUzbek;
+extern Bool langKaz;
 
 // Конец строки
 #if defined(_WIN32) || defined(__CYGWIN__)
@@ -204,94 +188,77 @@ EXTERN char gEOL[4]             VAL2(0x0a, 0x00);
 
 // Имя страницы без расширения .tif или .fed;
 // может включать или не включать путь
-EXTERN char gPageName[_MAX_PATH] VAL("PageName");
+extern char gPageName[_MAX_PATH];
 
 // Загруженная страница
-EXTERN CED_page gPageHandle		VAL(0);
+extern CED_page gPageHandle;
 
 // Страница была загружена мной
-EXTERN Bool gPageLoadedByMe		VAL(FALSE);
 
 // Состояние обхода страницы.
 // Модуль Browse.cpp.
 
 // Раздел
-EXTERN CED_section gSectionHandle	VAL(0);
-EXTERN long gHitSections		VAL(0);
 
 // Колонка
-EXTERN CED_para gColumnHandle		VAL(0);
-EXTERN long gHitColumns			VAL(0);
 
 // Фрейм
-EXTERN CED_para gFrameHandle		VAL(0);
-EXTERN long gHitFrames			VAL(0);
 
 // Таблица
-EXTERN CED_para gTableHandle		VAL(0);
-EXTERN long gHitTables			VAL(0);
+extern long gHitTables;
 
 // Формат таблицы
-EXTERN long gTableRows			VAL(0);
-EXTERN long gTableCols			VAL(0);
-EXTERN long gTableCells			VAL(0);
-EXTERN long *gLogicalCells		VAL(0);
+extern long gTableRows;
+extern long gTableCols;
+extern long gTableCells;
+extern long *gLogicalCells;
 
 // Строка таблицы
-EXTERN long gIndexTableRow		VAL(0);
-EXTERN Handle gRowHandle		VAL(0);
+extern long gIndexTableRow;
 
 // Клетка
-EXTERN CED_para gCellHandle		VAL(0);
-EXTERN long gHitCells			VAL(0);
-EXTERN long gIndexTableCol		VAL(0);
-EXTERN long gIndexTableCell		VAL(0);
+extern CED_para gCellHandle;
+extern long gHitCells;
+extern long gIndexTableCol;
+extern long gIndexTableCell;
 
 // Абзац
-EXTERN CED_para gParagraphHandle	VAL(0);
-EXTERN long gHitParagraphs		VAL(0);
+extern CED_para gParagraphHandle;
+extern long gHitParagraphs;
 
 // Строка
-EXTERN CED_line gLineHandle		VAL(0);
-EXTERN long gHitLines			VAL(0);
+extern CED_line gLineHandle;
+extern long gHitLines;
 
 // Конец строки "жесткий" (TRUE) или "скрытый" (FALSE)
-EXTERN Bool gEdLineHardBreak	VAL(FALSE);
+extern Bool gEdLineHardBreak;
 
 // Символ
-EXTERN CED_char gCharHandle		VAL(0);
 
 // Скрытый символ
-EXTERN Bool gEdCharHidden		VAL(FALSE);
+extern Bool gEdCharHidden;
 
 // Куда был записан символ
-EXTERN Byte *gCharBack			VAL(NULL);
+extern Byte *gCharBack;
 
 // Исходный код символа
-EXTERN ulong gCharCode			VAL(0);
+extern ulong gCharCode;
 
 // Набор альтернатив
-EXTERN struct letterEx *gAlt	VAL(NULL);
 
 // Символы и картинки
-EXTERN long gHitChars			VAL(0);
-EXTERN long gHitPictures		VAL(0);
+extern long gHitChars;
+extern long gHitPictures;
 
 // Поиск объекта на странице
-EXTERN long gTargetObjectIndex	VAL(0);
-EXTERN Handle gTargetObjectHandle VAL(0);
 
 // Размер алфавита
-EXTERN long gSizeAlphabet		VAL(0);
 
 // Прописные (строка "АБВ...")
-EXTERN Byte gUpper[256]			VAL({0});
 
 // Строчные  (строка "абв...")
-EXTERN Byte gLower[256]			VAL({0});
 
 // Гласные (строка "^...")
-EXTERN Byte gVowels[256]		VAL({0});
 
 // Склейка переносов и строк (Words.cpp):
 // Все буквы (позиционная таблица)
@@ -299,16 +266,13 @@ EXTERN Byte gVowels[256]		VAL({0});
 #define CASE_LOWER	2	// Строчная буква
 #define CASE_VOWEL	4	// Гласная буква
 #define CASE_DIGIT	8	// Цифра
-EXTERN Byte gAlphabetTable[256]	VAL({0});
+extern Byte gAlphabetTable[256];
 
 // Последний конец строки в текущем абзаце
-EXTERN Byte *gLastEOL			VAL(NULL);
 
 // Начало слова
-EXTERN Byte *gBegWord			VAL(NULL);
 
 // Последний дефис в слове
-EXTERN Byte *gDefis				VAL(NULL);
 
 // Структуры для создания построчного представления
 // табличного текста. Модуль TableText.cpp.
@@ -322,12 +286,11 @@ typedef struct {
 // Для упрощения распределения памяти для массива
 // дескрипторов строк текста устанавливается
 // максимальное количество строк текста в одной таблице:
-EXTERN long gMaxTextLinesInOneTable	VAL(5000);
+extern long gMaxTextLinesInOneTable;
 
 // Массив дескрипторов строк текста:
-EXTERN LINE_TEXT *gBegLineText	VAL(NULL);
-EXTERN LINE_TEXT *gCurLineText	VAL(NULL);
-EXTERN LINE_TEXT *gEndLineText	VAL(NULL);
+extern LINE_TEXT *gBegLineText;
+extern LINE_TEXT *gCurLineText;
 
 // Построчное представление текста в одной ячейке таблицы:
 typedef struct {
@@ -340,82 +303,63 @@ typedef struct {
 } CELL_TEXT;
 
 // Табличный текст, разложенный построчно по ячейкам:
-EXTERN CELL_TEXT *gTableText	VAL(NULL);
 
 // Дескриптор текущей ячейки
-EXTERN CELL_TEXT *gCellText		VAL(NULL);
 
 // Массив верхних координат строк таблицы
 // (измеряется в текстовых строках от верха таблицы)
-EXTERN long *gTableRowTops		VAL(NULL);
 
 // Массив нижних координат строк таблицы
 // (измеряется в текстовых строках от верха таблицы)
-EXTERN long *gTableRowBottoms	VAL(NULL);
 
 // Общая высота таблицы (низ нижней строки)
-EXTERN long gTableTextHeight	VAL(0);
 
 // Общая ширина таблицы (по правой колонке)
-EXTERN long gTableTextWidth		VAL(0);
 
 // Массив ширин колонок таблицы. Определяется для каждой
 // колонки как максимум ширины ячеек, НАЧИНАЮЩИХСЯ
 // в данной колонке таблицы.
-EXTERN long *gTableColWidths	VAL(NULL);
+extern long *gTableColWidths;
 
 // Массив левых координат колонок таблицы
 // (измеряется в текстовых символах от левого края таблицы)
-EXTERN long *gTableColLefts		VAL(NULL);
 
 // Массив правых координат колонок таблицы
 // (измеряется в текстовых символах от левого края таблицы)
-EXTERN long *gTableColRights	VAL(NULL);
 
 // Интервалы между ячейками таблицы
 // по вертикали и по горизонтали
-EXTERN long gTableTextIntervalBetweenCellsYY	VAL(0);
-EXTERN long gTableTextIntervalBetweenCellsXX	VAL(4);
+extern long gTableTextIntervalBetweenCellsYY;
+extern long gTableTextIntervalBetweenCellsXX;
 
 // Смещение таблицы от начала строки
-EXTERN long gTableTextLeftIndent	VAL(0);
+extern long gTableTextLeftIndent;
 
 // Текушие текстовые координаты
-EXTERN long gXpos				VAL(0);
-EXTERN long gYpos				VAL(0);
 
 // Список разделителей:
 // 0 - перед первой колонкой таблицы
 // 1 - между колонками таблицы
 // 2 - после последней колонки таблицы
-EXTERN char gTableTextSeparators[8]	VAL("");
+extern char gTableTextSeparators[8];
 
 // Опции табличного текста
-EXTERN long gTableTextOptions		VAL(
-				ROUT_TABLE_TEXT_INCLUDED |
-				ROUT_TABLE_TEXT_ALIGN_COLUMNS |
-				0);
+extern long gTableTextOptions;
 
 // Картинка
-EXTERN long	gPictureNumber	VAL(0);
-EXTERN Byte	*gPictureData	VAL(0);	// Адрес DIB включая заголовок
-EXTERN long	gPictureLength	VAL(0);	// Длина DIB включая заголовок
+extern long gPictureNumber;
+extern Byte *gPictureData; // Адрес DIB включая заголовок
+extern long gPictureLength; // Длина DIB включая заголовок
 
 // Размер картинки в TIFF-файле в пикселах
-EXTERN EDSIZE gPictureSize	VAL({0});
 
 // Размер картинки на экране в twips
-EXTERN EDSIZE gPictureGoal	VAL({0});
+extern EDSIZE gPictureGoal;
 
 // Имя подпапки для картинок "<page>_files". Путь не включается.
-EXTERN char gPageFilesFolder[256]	VAL("");
 
 // Таблица алфавитов
 #define kMaxSizeAlphabet 63
-EXTERN long gAT_sizeAlphabet[PUMA_LANG_TOTAL] VAL({0});
-EXTERN char gAT_upper[PUMA_LANG_TOTAL][kMaxSizeAlphabet+1]	VAL({0});
-EXTERN char gAT_lower[PUMA_LANG_TOTAL][kMaxSizeAlphabet+1]	VAL({0});
-EXTERN char gAT_vowels[PUMA_LANG_TOTAL][kMaxSizeAlphabet+1] VAL({0});
 
 //*****************************************************************
 // Конец глобальных данных

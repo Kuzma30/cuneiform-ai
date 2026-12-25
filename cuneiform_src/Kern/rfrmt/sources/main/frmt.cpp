@@ -81,6 +81,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rfrmt_prot.h"
 #include <cstring>
 
+
 #define  USE_NONE             0x0040   // no formatting
 #define  USE_FRAME_AND_COLUMN 0x0001   // use columns & frames
 #define  USE_FRAME            0x0002   // use only frames

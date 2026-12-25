@@ -65,6 +65,30 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "mpuma.h"
 #include "cfio.h"
 
+static int32_t gnNumberTables = 0;
+static CLINE_container hCLINE = 0;
+static CCOM_handle hLinesCCOM = NULL;
+static Handle hDebugCancelRemoveLines = NULL;
+static Handle hDebugCancelSearchLines = NULL;
+static Handle hDebugCancelAutoTemplate = NULL;
+static Handle hDebugCancelSearchTables = NULL;
+static Handle hDebugCancelVerifyLines = NULL;
+static Handle hDebugCancelSearchDotLines = NULL;
+static Handle hDebugCancelComponent = NULL;
+static Handle hDebugCancelExtractBlocks = NULL;
+static Handle hDebugCancelSearchPictures = NULL;
+static Handle hDebugEnableSearchSegment = NULL;
+static Handle hDebugSVLines = NULL;
+static Handle hDebugSVLinesStep = NULL;
+static Handle hDebugSVLinesData = NULL;
+static Handle hDebugLayoutFromFile = NULL;
+static Handle hDebugHandLayout = NULL;
+static Handle hDebugPrintBlocksCPAGE = NULL;
+static Handle hDebugCancelTurn = NULL;
+static Bool32 grc_line = TRUE;
+static Bool32 gneed_clean_line = FALSE;
+static Bool32 gKillVSLComponents = TRUE;
+
 /////////////////////////////////////////////////////////////////////////
 // Allex
 // добавлены для обратной связи из RStuff

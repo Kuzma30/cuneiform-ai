@@ -103,50 +103,20 @@ void   Drow2Rects(Rect32*  rect, Rect32*  rect1); //
 void   DeleteNoiseEvents(CLINE_line hLine, DLine* pLine);
 //////////////////////////////////////////////////////////////////////////////////
 //
-#ifdef __RSL_EXTERN__
-	#define EXTERN
-	#define VAL(a) = a
-#else
-	#define EXTERN extern
-	#define VAL(a)
-#endif
 
 
-EXTERN Handle hDebugRSL					                   VAL( NULL );
 
-EXTERN Handle hDebugFrag                                   VAL( NULL );
-EXTERN Handle hDebugFragOwner                              VAL( NULL );
-EXTERN Handle hDebugDrowPolynomia                          VAL( NULL );
-EXTERN Handle hDebugDrowRectForRaster                      VAL( NULL );
-EXTERN Handle hDebugDrowCleanedRaster                      VAL( NULL );
-EXTERN Handle hDebugDrowGetCorrectedLineStripesIntervals   VAL( NULL );
 //EXTERN Handle hDebugDrowFriendLines                        VAL( NULL );
 //EXTERN Handle hDebugDrowGroupOfExtensibleLines             VAL( NULL );
-EXTERN Handle hDebugDroweparationPoints                    VAL( NULL );
 //EXTERN Handle hDebugDrawLosedVerticalLines                 VAL( NULL );
 
 
-EXTERN Handle hDebugDrowVerticalLineRaster                 VAL( NULL );
-EXTERN Handle hDebugDrowVerticalLineStripesIntervals       VAL( NULL );
-EXTERN Handle hDebugDrowVerticalLineCutPoints              VAL( NULL );
 
-EXTERN Handle hDebugTypeIntervals                          VAL( NULL );
-EXTERN Handle hDebugTypeStripe                             VAL( NULL );
-EXTERN Handle hDebugDrawLineFragments                      VAL( NULL );
 //EXTERN Handle hDebugDrawAllLineFragments                   VAL( NULL );
-EXTERN Handle hDebugDrawLineFragmentsOwnWindow             VAL( NULL );
 
-EXTERN Handle hDebugAttr                                   VAL( NULL );
-EXTERN Handle hDebugAttrOwner                              VAL( NULL );
-EXTERN Handle hDebugTypeWidth                              VAL( NULL );
-EXTERN Handle hDebugTypeDegree                             VAL( NULL );
 
 //EXTERN Handle hDebugDrowPass3                              VAL( NULL );
 //EXTERN Handle hDebugDrowTableZone                          VAL( NULL );
 
 
-EXTERN Handle hDebugProfileRSL	      	        		   VAL( NULL );
 //EXTERN Handle hDebugProfStart	      	        		   VAL( NULL );
-EXTERN Handle hDebugProfFindLineFrag  	        		   VAL( NULL );
-EXTERN Handle hDebugProfEndFindLineFrag                    VAL( NULL );
-EXTERN Handle hDebugProfSL_GetRaster                       VAL( NULL );

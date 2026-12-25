@@ -62,6 +62,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "status.h"
 #include "cstr.h"
 #include "linear.h"
+static int16_t midcol;
+static int16_t ncut_mult;
+static int16_t killed_box;
+static int16_t obsm;
+static int16_t pen_up;
+static int16_t pen_dn;
 #include "ligas.h"
 #include "linutil.h"
 #include "tuner.h"
@@ -71,7 +77,7 @@ static void mutual_influence();
 
 int16_t sMALL_SIZE=SMALL_SIZE;  //NB 3.4.95
 
-EXTLIN CSTR_line lin_str;
+extern CSTR_line lin_str;
 
 static void cell_position(CSTR_rast c);
 int16_t if_dust(CSTR_rast C);

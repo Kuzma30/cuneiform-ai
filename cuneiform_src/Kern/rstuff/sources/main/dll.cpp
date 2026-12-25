@@ -75,11 +75,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "rline.h"
 
-#define __RSTUFF_CPP__
 #include "rsglobaldata.h"
 #undef __RSTUFF_CPP__
 
 #include "compat_defs.h"
+
+static LinesTotalInfo *gLTInfo = NULL;
+static uchar db_spec_prj = 0;
 //////////////////////////////////////////////////////////////////GLOBAL VARIABLES
 struct tagRC16
 {

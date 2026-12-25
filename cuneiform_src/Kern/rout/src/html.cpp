@@ -75,6 +75,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rout_own.h"
 #include "compat_defs.h"
 
+static char gPageFilesFolder[256] = "";
+
 using namespace std;
 
 static Bool Static_MakeHTML(Handle hObject, long reason);

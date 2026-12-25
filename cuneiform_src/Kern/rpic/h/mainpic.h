@@ -88,34 +88,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define RESFILENAME_BLOCKS "rom_BLOCKS.res"
 ////////////////////////////////////////////////////////////////////////////////
 
-#ifdef __RPIC_CPP__
-	#define EXTERN
-	#define VAL1(a)		= a
-	#define VAL2(a,b)	= { a,b }
-	#define VAL4(a,b,c,d)	= { a,b,c,d }
-#else
-	#define EXTERN		extern
-	#define VAL1(a)
-	#define VAL2(a,b)
-	#define VAL4(a,b,c,d)
-#endif
 ////////////////////////////////////////////////////////////////////////////////
-EXTERN uint32_t nComps;
-EXTERN uint16_t pHystogram[MaxHeightOfLetter];
-EXTERN uint32_t nPics;
-EXTERN CCOM_comp * pPics;
-EXTERN uint32_t nAverageHeight;
-EXTERN int my_upper, my_left, my_bottom, my_right;
-EXTERN char tmp_str[200];
-EXTERN uint32_t page_count VAL1(0);
-EXTERN const char* file_name;
+extern uint32_t nComps;
+extern uint16_t pHystogram[MaxHeightOfLetter];
+extern uint32_t nPics;
+extern CCOM_comp * pPics;
+extern uint32_t nAverageHeight;
+extern int my_upper, my_left, my_bottom, my_right;
+extern char tmp_str[200];
 
-EXTERN Handle resFile_comp;
-EXTERN Handle logFile_comp;
-EXTERN Handle resFile_pict;
-EXTERN Handle logFile_pict;
-EXTERN Handle resFile_blocks;
-EXTERN Handle logFile_blocks;
 ////////////////////////////////////////////////////////////////////////////////
 
 

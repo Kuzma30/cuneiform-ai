@@ -65,6 +65,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rout_own.h"
 #include "ligas.h"	// Теперь в HHH 01.09.2000 E.P.
 
+static HANDLE ghInst_rout = NULL;
+static CED_char gCharHandle = 0;
+static struct letterEx *gAlt = NULL;
+
 static Bool Static_MakeText(Handle hObject, long reason);
 static Bool TableStub();
 static Bool IncludeTable();

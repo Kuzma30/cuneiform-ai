@@ -66,6 +66,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "compat_defs.h"
 
+static EDSIZE gPictureSize = {0};
+
 //********************************************************************
 Bool PictureFromChar(CED_char charHandle)
 {

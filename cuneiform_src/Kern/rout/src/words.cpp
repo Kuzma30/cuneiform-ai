@@ -64,6 +64,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "stdafx.h"
 #include "rout_own.h"
 
+static Byte *gLastEOL = NULL;
+static Byte *gBegWord = NULL;
+static Byte *gDefis = NULL;
+
 //********************************************************************
 Bool IsLetter(Byte c)
 {

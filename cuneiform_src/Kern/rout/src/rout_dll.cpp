@@ -89,6 +89,68 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <stdarg.h>
 #include "compat_defs.h"
 
+static FNCFIOAllocMemory CFIO_Alloc = 0;
+static FNCFIOFreeMemory CFIO_Free = 0;
+static const char *gFile = 0;
+static long gLine = 0;
+static uint16_t gwHighRC_rout = 0;
+uint16_t gwLowRC_rout = 0;
+static HANDLE ghStorage_rout = NULL;
+long gLanguage = -1;
+long gFormat = 0;
+long gActiveCode = ROUT_CODE_ANSI;
+Byte *gActiveCodeTable = NULL;
+Bool gPreserveLineBreaks = FALSE;
+char gBadChar = '~';
+Handle gOwnMemory = NULL;
+long gOwnMemorySize = 16384;
+long gBumperSize = 16;
+Byte *gMemStart = 0;
+Byte *gMemEnd = 0;
+Byte *gMemCur = 0;
+long gCountTigerToUserCharSet = 0;
+uchar **gTigerToUserCharSet = {0};
+Bool langUzbek = FALSE;
+Bool langKaz = FALSE;
+char gPageName[_MAX_PATH] = "PageName";
+CED_page gPageHandle = 0;
+long gHitTables = 0;
+long gTableRows = 0;
+long gTableCols = 0;
+long gTableCells = 0;
+long *gLogicalCells = 0;
+long gIndexTableRow = 0;
+CED_para gCellHandle = 0;
+long gHitCells = 0;
+long gIndexTableCol = 0;
+long gIndexTableCell = 0;
+CED_para gParagraphHandle = 0;
+long gHitParagraphs = 0;
+CED_line gLineHandle = 0;
+long gHitLines = 0;
+Bool gEdLineHardBreak = FALSE;
+Bool gEdCharHidden = FALSE;
+Byte *gCharBack = NULL;
+ulong gCharCode = 0;
+long gHitChars = 0;
+long gHitPictures = 0;
+Byte gAlphabetTable[256] = {0};
+long gMaxTextLinesInOneTable = 5000;
+LINE_TEXT *gBegLineText = NULL;
+LINE_TEXT *gCurLineText = NULL;
+long *gTableColWidths = NULL;
+long gTableTextIntervalBetweenCellsYY = 0;
+long gTableTextIntervalBetweenCellsXX = 4;
+long gTableTextLeftIndent = 0;
+char gTableTextSeparators[8] = "";
+long gTableTextOptions = ROUT_TABLE_TEXT_INCLUDED |
+				ROUT_TABLE_TEXT_ALIGN_COLUMNS |
+				0;
+long gPictureNumber = 0;
+Byte *gPictureData = 0;
+long gPictureLength = 0;
+EDSIZE gPictureGoal = {0};
+
 //********************************************************************
 ROUT_FUNC(Bool32) ROUT_Init(uint16_t wHighCode,HANDLE hStorage)
 {

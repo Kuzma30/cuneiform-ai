@@ -70,31 +70,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*----------------------------------------------------------------------*/
 #ifndef __DATA_H__
 
-#ifdef __DATA_C__
-#define EXTERN
-#define INIT(v)         = v
-#else
-#define EXTERN extern
-#define INIT(v)
-#endif
 
 #include "compat_defs.h"
 
 #define FAR
 
-EXTERN HWND             hAppWnd;
 #define BUFSZ   0x4000
 
-EXTERN uchar         * BufZone; // [BUFSZ];
-EXTERN uchar         * aBufPass;
-EXTERN HANDLE       hBufPass;
 
-EXTERN  uchar         szTempTiffName [144];
-EXTERN  char         szScanFullName[144];
-EXTERN  char         szScanDriverName[16];
-EXTERN  char         Main_Dir_Name [128];       // H:\CUNEI  (see zB SCANTAB.C)
-EXTERN  char         *MainDir;
-EXTERN  uchar         szValidNames[144];
+extern char Main_Dir_Name [128]; // H:\CUNEI  (see zB SCANTAB.C)
 
 //EXTERN int     cancel_done;
 //EXTERN int     x_centrum, y_centrum, brt_ans, brt_arg;
@@ -109,7 +93,7 @@ EXTERN  uchar         szValidNames[144];
 							// 03.08.1993 MK:
 //EXTERN int     cun_wparm;
 //EXTERN char     far *cun_lparm;
-EXTERN uint16_t    Itek;   /////////////////// OTLADKA ONLY
+extern uint16_t Itek; /////////////////// OTLADKA ONLY
 //EXTERN int     brt_ans;
 //EXTERN char    auto_flag INIT(0);
 

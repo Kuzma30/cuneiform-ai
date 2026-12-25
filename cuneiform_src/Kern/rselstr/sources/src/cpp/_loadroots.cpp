@@ -59,12 +59,21 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <assert.h>
 #include "compat_defs.h"
 
-# define __LOAD_ROOTS_C__
 
 
 # include "new_c.h"
 
 #include <vector>
+
+static Handle resFile_comp;
+static Handle logFile_comp;
+static Handle resFile_pict;
+static Handle logFile_pict;
+static Handle resFile_blocks;
+static Handle logFile_blocks;
+static uint16_t pBlockHystogram[MaxHeightOfLetter];
+static uint32_t nComps;
+CCOM_handle exthCCOM;
 
 # undef __LOAD_ROOTS_C__
 
