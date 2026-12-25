@@ -557,13 +557,6 @@ void BlocksBuildTopAndBottomLists (void);
  *   Hystogram                                                              *
  ***************************************************************************/
 
-extern int  *pHystogram;
-extern int  *pHystVertHeightesSum;
-extern int  *pHystHorzHeightesSum;
-extern int  *pHystInt1;
-extern int  *pHystInt2;
-extern int  *pHystTops;
-extern int  *pHystBottoms;
 
 Bool HystogramAllocateBody (void);
 void HystogramMakeIntegral (int *pInt, int *p, int nWidth);

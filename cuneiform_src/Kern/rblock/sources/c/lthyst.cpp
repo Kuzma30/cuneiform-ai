@@ -82,15 +82,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 static std::vector<int> HystogramStorage, HystVertHeightesSumStorage,
     HystHorzHeightesSumStorage, HystInt1Storage, HystInt2Storage,
     HystTopsStorage, HystBottomsStorage;
-int  *pHystogram           = NULL;
-int  *pHystVertHeightesSum = NULL;
-int  *pHystHorzHeightesSum = NULL;
-int  *pHystInt1            = NULL;
-int  *pHystInt2            = NULL;
-int  *pHystTops            = NULL;
-int  *pHystBottoms         = NULL;
-int  nHystColumns          = 0;
-int  nHystColumnWidth      = 0;
+HystState hyst_st;
 
 static int *HystogramArray (std::vector<int> &storage, int n)
 {
@@ -125,16 +117,16 @@ Bool HystogramAllocateBody (void)
 
     nMaxValue++;
     // one more for pHystogram: it is used up to that index
-    pHystogram           = HystogramArray (HystogramStorage, nMaxValue + 1);
-    pHystVertHeightesSum = HystogramArray (HystVertHeightesSumStorage, nMaxValue);
-    pHystHorzHeightesSum = HystogramArray (HystHorzHeightesSumStorage, nMaxValue);
-    pHystInt1            = HystogramArray (HystInt1Storage, nMaxValue);
-    pHystInt2            = HystogramArray (HystInt2Storage, nMaxValue);
+    hyst_st.pHystogram           = HystogramArray (HystogramStorage, nMaxValue + 1);
+    hyst_st.pHystVertHeightesSum = HystogramArray (HystVertHeightesSumStorage, nMaxValue);
+    hyst_st.pHystHorzHeightesSum = HystogramArray (HystHorzHeightesSumStorage, nMaxValue);
+    hyst_st.pHystInt1            = HystogramArray (HystInt1Storage, nMaxValue);
+    hyst_st.pHystInt2            = HystogramArray (HystInt2Storage, nMaxValue);
 
     if (bOptionSpecialHorizontalCutting)
     {
-        pHystTops    = HystogramArray (HystTopsStorage, nMaxValue);
-        pHystBottoms = HystogramArray (HystBottomsStorage, nMaxValue);
+        hyst_st.pHystTops    = HystogramArray (HystTopsStorage, nMaxValue);
+        hyst_st.pHystBottoms = HystogramArray (HystBottomsStorage, nMaxValue);
     }
 
     return (TRUE);
@@ -160,13 +152,13 @@ void HystogramFreeData (void)
                                  &HystBottomsStorage })
         std::vector<int> ().swap (*s);
 
-    pHystogram           = NULL;
-    pHystVertHeightesSum = NULL;
-    pHystHorzHeightesSum = NULL;
-    pHystInt1            = NULL;
-    pHystInt2            = NULL;
-    pHystTops            = NULL;
-    pHystBottoms         = NULL;
-    nHystColumns         = 0;
-    nHystColumnWidth     = 0;
+    hyst_st.pHystogram           = NULL;
+    hyst_st.pHystVertHeightesSum = NULL;
+    hyst_st.pHystHorzHeightesSum = NULL;
+    hyst_st.pHystInt1            = NULL;
+    hyst_st.pHystInt2            = NULL;
+    hyst_st.pHystTops            = NULL;
+    hyst_st.pHystBottoms         = NULL;
+    hyst_st.nHystColumns         = 0;
+    hyst_st.nHystColumnWidth     = 0;
 }

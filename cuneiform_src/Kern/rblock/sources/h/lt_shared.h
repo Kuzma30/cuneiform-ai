@@ -63,11 +63,25 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 extern Bool bOptionBlocksRemovingByPageMatrix;
 extern Bool bOptionBlocksRemovingByDustDistribution;
 extern Bool bOptionSpecialHorizontalCutting;
-extern int nHystColumns;
-extern int nHystColumnWidth;
 extern int nPageHeight;
 extern int nRootSpaceWidth;
 extern int nRootSpaceHeight;
 extern RECTANGLE rRootSpace;
+
+// The histogram of the block being broken (lthyst.cpp); the arrays are
+// views into lthyst.cpp's storage.
+struct HystState
+{
+    int *pHystogram = NULL;
+    int *pHystVertHeightesSum = NULL;
+    int *pHystHorzHeightesSum = NULL;
+    int *pHystInt1 = NULL;
+    int *pHystInt2 = NULL;
+    int *pHystTops = NULL;
+    int *pHystBottoms = NULL;
+    int nHystColumns = 0;
+    int nHystColumnWidth = 0;
+};
+extern HystState hyst_st;
 
 #endif

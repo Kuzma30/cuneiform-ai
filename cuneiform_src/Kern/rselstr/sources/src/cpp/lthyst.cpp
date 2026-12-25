@@ -78,7 +78,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // The page hystogram: the storage owns the memory, pHystogram is the
 // view the layout code indexes (NULL while nothing is allocated).
 static std::vector<int> HystogramStorage;
-int  *pHystogram           = NULL;
+static int  *pHystogram           = NULL;
 static int  nHystColumns          = 0;
 static int  nHystColumnWidth      = 0;
 

@@ -152,7 +152,7 @@ void BlockBuild_HystHorzHeightesSum (BLOCK *p)
     int nSum;
 
     nHystColumns = p -> Rect.yBottom - p -> Rect.yTop + 1;
-    memset (pHystHorzHeightesSum, 0, (nHystColumns + 1) * sizeof (int));
+    memset (hyst_st.pHystHorzHeightesSum, 0, (nHystColumns + 1) * sizeof (int));
 
     for (pRoot = p -> pRoots; pRoot != NULL; pRoot = pRoot -> u1.pNext)
     {
@@ -163,16 +163,16 @@ void BlockBuild_HystHorzHeightesSum (BLOCK *p)
         iBottomColumn = (pRoot -> yRow + pRoot -> nHeight - 1
                             - p -> Rect.yTop);
 
-        pHystHorzHeightesSum [iTopColumn]        += pRoot -> nHeight;
-        pHystHorzHeightesSum [iBottomColumn + 1] -= pRoot -> nHeight;
+        hyst_st.pHystHorzHeightesSum [iTopColumn]        += pRoot -> nHeight;
+        hyst_st.pHystHorzHeightesSum [iBottomColumn + 1] -= pRoot -> nHeight;
     }
 
     nSum = 0;
 
     for (iColumn = 0; iColumn < nHystColumns; iColumn++)
     {
-        nSum += pHystHorzHeightesSum [iColumn];
-        pHystHorzHeightesSum [iColumn] = nSum;
+        nSum += hyst_st.pHystHorzHeightesSum [iColumn];
+        hyst_st.pHystHorzHeightesSum [iColumn] = nSum;
     }
 }
 
@@ -185,7 +185,7 @@ void BlockBuild_HystVertHeightesSum (BLOCK *p)
     int nSum;
 
     nHystColumns = p -> Rect.xRight - p -> Rect.xLeft + 1;
-    memset (pHystVertHeightesSum, 0, (nHystColumns + 1) * sizeof (int));
+    memset (hyst_st.pHystVertHeightesSum, 0, (nHystColumns + 1) * sizeof (int));
 
     for (pRoot = p -> pRoots; pRoot != NULL; pRoot = pRoot -> u1.pNext)
     {
@@ -196,16 +196,16 @@ void BlockBuild_HystVertHeightesSum (BLOCK *p)
         iRightColumn = (pRoot -> xColumn + pRoot -> nWidth - 1
                             - p -> Rect.xLeft);
 
-        pHystVertHeightesSum [iLeftColumn]      += pRoot -> nHeight;
-        pHystVertHeightesSum [iRightColumn + 1] -= pRoot -> nHeight;
+        hyst_st.pHystVertHeightesSum [iLeftColumn]      += pRoot -> nHeight;
+        hyst_st.pHystVertHeightesSum [iRightColumn + 1] -= pRoot -> nHeight;
     }
 
     nSum = 0;
 
     for (iColumn = 0; iColumn < nHystColumns; iColumn++)
     {
-        nSum += pHystVertHeightesSum [iColumn];
-        pHystVertHeightesSum [iColumn] = nSum;
+        nSum += hyst_st.pHystVertHeightesSum [iColumn];
+        hyst_st.pHystVertHeightesSum [iColumn] = nSum;
     }
 }
 
@@ -399,45 +399,45 @@ Bool CorrectCondition (int iColumn)
     int nLeftMax;
     int nRightMax;
 
-    if (iColumn < 1 || iColumn > nHystColumns - 2)
+    if (iColumn < 1 || iColumn > hyst_st.nHystColumns - 2)
         return (FALSE);
 
-    nLeftMax = pHystogram [iColumn - 1];
+    nLeftMax = hyst_st.pHystogram [iColumn - 1];
 
-    if (iColumn >= 2 && pHystogram [iColumn - 2] > nLeftMax)
-        nLeftMax = pHystogram [iColumn - 2];
+    if (iColumn >= 2 && hyst_st.pHystogram [iColumn - 2] > nLeftMax)
+        nLeftMax = hyst_st.pHystogram [iColumn - 2];
 
-    if (iColumn >= 3 && pHystogram [iColumn - 3] > nLeftMax)
-        nLeftMax = pHystogram [iColumn - 3];
+    if (iColumn >= 3 && hyst_st.pHystogram [iColumn - 3] > nLeftMax)
+        nLeftMax = hyst_st.pHystogram [iColumn - 3];
 
-    if (nLeftMax >= CONDITIONAL_BREAKING_FACTOR * pHystogram [iColumn + 1])
+    if (nLeftMax >= CONDITIONAL_BREAKING_FACTOR * hyst_st.pHystogram [iColumn + 1])
     {
         Bool bOneString = TRUE;
         int i;
 
-        for (i = iColumn + 1; i < nHystColumns; i++)
-            if (pHystogram [i] > 3)
+        for (i = iColumn + 1; i < hyst_st.nHystColumns; i++)
+            if (hyst_st.pHystogram [i] > 3)
                 bOneString = FALSE;
 
         if (! bOneString)
             return (TRUE);
     }
 
-    nRightMax = pHystogram [iColumn + 1];
+    nRightMax = hyst_st.pHystogram [iColumn + 1];
 
-    if (iColumn <= nHystColumns - 3 && pHystogram [iColumn + 2] > nRightMax)
-        nRightMax = pHystogram [iColumn + 2];
+    if (iColumn <= hyst_st.nHystColumns - 3 && hyst_st.pHystogram [iColumn + 2] > nRightMax)
+        nRightMax = hyst_st.pHystogram [iColumn + 2];
 
-    if (iColumn <= nHystColumns - 4 && pHystogram [iColumn + 3] > nRightMax)
-        nRightMax = pHystogram [iColumn + 3];
+    if (iColumn <= hyst_st.nHystColumns - 4 && hyst_st.pHystogram [iColumn + 3] > nRightMax)
+        nRightMax = hyst_st.pHystogram [iColumn + 3];
 
-    if (nRightMax >= CONDITIONAL_BREAKING_FACTOR * pHystogram [iColumn - 1])
+    if (nRightMax >= CONDITIONAL_BREAKING_FACTOR * hyst_st.pHystogram [iColumn - 1])
     {
         Bool bOneString = TRUE;
         int i;
 
         for (i = 0; i < iColumn; i++)
-            if (pHystogram [i] > 3)
+            if (hyst_st.pHystogram [i] > 3)
                 bOneString = FALSE;
 
         if (! bOneString)
@@ -477,39 +477,39 @@ Bool TryCutBlockOnVertical (BLOCK *p, int bcr_cut, Bool32 SecondStage)
     if (p -> pHorzHystogram == NULL)
         ErrorInternal ("pHorzHystogram not builded in TryCutBlockOnVertical");
 
-    nHystColumnWidth = p -> nStartColumnWidth;
+    hyst_st.nHystColumnWidth = p -> nStartColumnWidth;
 
-    while (nHystColumnWidth >= p -> nConditionalMinColumnWidth)
+    while (hyst_st.nHystColumnWidth >= p -> nConditionalMinColumnWidth)
     {
         /* Build vertical hystogram */
 
-        nHystColumns = (p -> Rect.xRight - p -> Rect.xLeft + 1)
-                       / nHystColumnWidth + 1;
+        hyst_st.nHystColumns = (p -> Rect.xRight - p -> Rect.xLeft + 1)
+                       / hyst_st.nHystColumnWidth + 1;
 
         //memset (pHystogram, 0, nHystColumns * sizeof (int));
-		memset (pHystogram, 0, (nHystColumns + 1) * sizeof (int));// Piter 08.07.99
+		memset (hyst_st.pHystogram, 0, (hyst_st.nHystColumns + 1) * sizeof (int));// Piter 08.07.99
 
         for (pRoot = p -> pRoots; pRoot != NULL; pRoot = pRoot -> u1.pNext)
         {
             iLeftColumn  = (pRoot -> xColumn
-                            - p -> Rect.xLeft) / nHystColumnWidth;
+                            - p -> Rect.xLeft) / hyst_st.nHystColumnWidth;
             iRightColumn = (pRoot -> xColumn + pRoot -> nWidth - 1
-                            - p -> Rect.xLeft) / nHystColumnWidth;
+                            - p -> Rect.xLeft) / hyst_st.nHystColumnWidth;
 
-            pHystogram [iLeftColumn]      ++;
-            pHystogram [iRightColumn + 1] --;
+            hyst_st.pHystogram [iLeftColumn]      ++;
+            hyst_st.pHystogram [iRightColumn + 1] --;
         }
 
         nMaximum = 0;
         nHystSum = 0;
 
-        for (iColumn = 0; iColumn < nHystColumns; iColumn++)
+        for (iColumn = 0; iColumn < hyst_st.nHystColumns; iColumn++)
         {
-            nHystSum += pHystogram [iColumn];
-            pHystogram [iColumn] = nHystSum;
+            nHystSum += hyst_st.pHystogram [iColumn];
+            hyst_st.pHystogram [iColumn] = nHystSum;
 
-            if (pHystogram [iColumn] > nMaximum)
-                nMaximum = pHystogram [iColumn];
+            if (hyst_st.pHystogram [iColumn] > nMaximum)
+                nMaximum = hyst_st.pHystogram [iColumn];
         }
 
         nLowLevel = VERT_HYST_LOW_LEVEL (nMaximum);
@@ -518,23 +518,23 @@ Bool TryCutBlockOnVertical (BLOCK *p, int bcr_cut, Bool32 SecondStage)
 		if (SecondStage)
 		{
 			nSum = 0;
-			for (iColumn = 0; iColumn < nHystColumns; iColumn++)
+			for (iColumn = 0; iColumn < hyst_st.nHystColumns; iColumn++)
 			{
-				nSum += pHystogram [iColumn];
+				nSum += hyst_st.pHystogram [iColumn];
 			}
 
-			if(nHystColumns!= 0)
+			if(hyst_st.nHystColumns!= 0)
 			{
-				nAverage = nSum/nHystColumns;
+				nAverage = nSum/hyst_st.nHystColumns;
 			}
 
 			nSum = 0;
 			nColumns = 0;
-			for (iColumn = 0; iColumn < nHystColumns; iColumn++)
+			for (iColumn = 0; iColumn < hyst_st.nHystColumns; iColumn++)
 			{
-				if(pHystogram [iColumn] > nAverage)
+				if(hyst_st.pHystogram [iColumn] > nAverage)
 				{
-					nSum += pHystogram [iColumn];
+					nSum += hyst_st.pHystogram [iColumn];
 					nColumns++;
 				}
 			}
@@ -544,11 +544,11 @@ Bool TryCutBlockOnVertical (BLOCK *p, int bcr_cut, Bool32 SecondStage)
 				nAverage = nSum/nColumns;
 			}
 
-			for (iColumn = 0; iColumn < nHystColumns; iColumn++)
+			for (iColumn = 0; iColumn < hyst_st.nHystColumns; iColumn++)
 			{
-				if(pHystogram [iColumn] < nAverage / 10)
+				if(hyst_st.pHystogram [iColumn] < nAverage / 10)
 				{
-					pHystogram [iColumn] = 0;
+					hyst_st.pHystogram [iColumn] = 0;
 				}
 			}
 		}
@@ -557,14 +557,14 @@ Bool TryCutBlockOnVertical (BLOCK *p, int bcr_cut, Bool32 SecondStage)
 
         bNotSpace = FALSE;
 
-        for (iColumn = 0; iColumn < nHystColumns; iColumn++)
+        for (iColumn = 0; iColumn < hyst_st.nHystColumns; iColumn++)
         {
-            if (pHystogram [iColumn] == 0)
+            if (hyst_st.pHystogram [iColumn] == 0)
             {
                 if (! bNotSpace)
                     continue;
 
-                if (nHystColumnWidth < p -> nUnconditionalMinColumnWidth &&
+                if (hyst_st.nHystColumnWidth < p -> nUnconditionalMinColumnWidth &&
                     ! CorrectCondition (iColumn))
                 {
                     continue;
@@ -573,17 +573,17 @@ Bool TryCutBlockOnVertical (BLOCK *p, int bcr_cut, Bool32 SecondStage)
                 nSpaceWidth = 0;
 
                 for (iSpace = iColumn;
-                         iSpace < nHystColumns && pHystogram [iSpace] == 0;
+                         iSpace < hyst_st.nHystColumns && hyst_st.pHystogram [iSpace] == 0;
                              iSpace++)
                 {
-                    nSpaceWidth += nHystColumnWidth;
+                    nSpaceWidth += hyst_st.nHystColumnWidth;
                 }
 
-                if (iSpace == nHystColumns)
+                if (iSpace == hyst_st.nHystColumns)
                     break;
 
                 if (BlockBreakOnVertical (p, NULL, NULL,
-                        iColumn * nHystColumnWidth + p -> Rect.xLeft,
+                        iColumn * hyst_st.nHystColumnWidth + p -> Rect.xLeft,
                         nSpaceWidth))
                 {
                     return (TRUE);
@@ -597,16 +597,16 @@ Bool TryCutBlockOnVertical (BLOCK *p, int bcr_cut, Bool32 SecondStage)
             }
         }
 
-        for (iColumn = 0; iColumn < nHystColumns; iColumn++)
+        for (iColumn = 0; iColumn < hyst_st.nHystColumns; iColumn++)
         {
-            if (pHystogram [iColumn] < nLowLevel)
+            if (hyst_st.pHystogram [iColumn] < nLowLevel)
             {
-                nHystColumnWidth /= 2;
+                hyst_st.nHystColumnWidth /= 2;
                 break;
             }
         }
 
-        if (iColumn == nHystColumns)
+        if (iColumn == hyst_st.nHystColumns)
             break;
     }
 
@@ -620,11 +620,11 @@ Bool TryCutBlockOnVertical (BLOCK *p, int bcr_cut, Bool32 SecondStage)
        return (FALSE);    // 940228
         /* Build vertical hystogram */
 
-    if (nHystColumnWidth != 1)
+    if (hyst_st.nHystColumnWidth != 1)
     {
-        nHystColumns = p -> Rect.xRight - p -> Rect.xLeft + 1;
+        hyst_st.nHystColumns = p -> Rect.xRight - p -> Rect.xLeft + 1;
 
-        memset (pHystogram, 0, nHystColumns * sizeof (int));
+        memset (hyst_st.pHystogram, 0, hyst_st.nHystColumns * sizeof (int));
 
         for (pRoot = p -> pRoots; pRoot != NULL; pRoot = pRoot -> u1.pNext)
         {
@@ -632,31 +632,31 @@ Bool TryCutBlockOnVertical (BLOCK *p, int bcr_cut, Bool32 SecondStage)
             iRightColumn = pRoot -> xColumn + pRoot -> nWidth - 1
                             - p -> Rect.xLeft;
 
-            pHystogram [iLeftColumn]      ++;
-            pHystogram [iRightColumn + 1] --;
+            hyst_st.pHystogram [iLeftColumn]      ++;
+            hyst_st.pHystogram [iRightColumn + 1] --;
         }
 
         nHystSum = 0;
 
-        for (iColumn = 0; iColumn < nHystColumns; iColumn++)
+        for (iColumn = 0; iColumn < hyst_st.nHystColumns; iColumn++)
         {
-            nHystSum += pHystogram [iColumn];
-            pHystogram [iColumn] = nHystSum;
+            nHystSum += hyst_st.pHystogram [iColumn];
+            hyst_st.pHystogram [iColumn] = nHystSum;
         }
     }
 
     BlockBuild_HystVertHeightesSum (p);
 
-    HystogramMakeIntegral (pHystInt1,
-                           pHystogram,
-                           nHystColumns);
+    HystogramMakeIntegral (hyst_st.pHystInt1,
+                           hyst_st.pHystogram,
+                           hyst_st.nHystColumns);
 
-    HystogramMakeIntegral (pHystInt2,
-                           pHystVertHeightesSum,
-                           nHystColumns);
+    HystogramMakeIntegral (hyst_st.pHystInt2,
+                           hyst_st.pHystVertHeightesSum,
+                           hyst_st.nHystColumns);
 
-    iLeftLimit  = nHystColumns / 10;
-    iRightLimit = nHystColumns - nHystColumns / 10;
+    iLeftLimit  = hyst_st.nHystColumns / 10;
+    iRightLimit = hyst_st.nHystColumns - hyst_st.nHystColumns / 10;
 
     iBestPointSizeBreakingColumn = 0;
 
@@ -665,19 +665,19 @@ Bool TryCutBlockOnVertical (BLOCK *p, int bcr_cut, Bool32 SecondStage)
         int nAverageHeightBefore;
         int nAverageHeightAfter;
 
-        if (pHystogram [iColumn] != 0)
+        if (hyst_st.pHystogram [iColumn] != 0)
             continue;
 
-        if (pHystInt1 [iColumn] == 0 ||
-            pHystInt1 [nHystColumns - 1] - pHystInt1 [iColumn] == 0)
+        if (hyst_st.pHystInt1 [iColumn] == 0 ||
+            hyst_st.pHystInt1 [hyst_st.nHystColumns - 1] - hyst_st.pHystInt1 [iColumn] == 0)
         {
             continue;
         }
 
-        nAverageHeightBefore = pHystInt2 [iColumn] / pHystInt1 [iColumn];
+        nAverageHeightBefore = hyst_st.pHystInt2 [iColumn] / hyst_st.pHystInt1 [iColumn];
         nAverageHeightAfter  =
-            (pHystInt2 [nHystColumns - 1] - pHystInt2 [iColumn]) /
-            (pHystInt1 [nHystColumns - 1] - pHystInt1 [iColumn]);
+            (hyst_st.pHystInt2 [hyst_st.nHystColumns - 1] - hyst_st.pHystInt2 [iColumn]) /
+            (hyst_st.pHystInt1 [hyst_st.nHystColumns - 1] - hyst_st.pHystInt1 [iColumn]);
 
         if (nAverageHeightBefore == 0 || nAverageHeightAfter == 0)
             continue;
@@ -820,16 +820,16 @@ Bool TryCutBlockOnHorizontal (BLOCK *p)
     if (p -> pHorzHystogram == NULL)
         ErrorInternal ("pHorzHystogram not builded in TryCutBlockOnHorizontal");
 
-    nHystColumnWidth = 1;
-    nHystColumns     = p -> Rect.yBottom - p -> Rect.yTop + 1;
+    hyst_st.nHystColumnWidth = 1;
+    hyst_st.nHystColumns     = p -> Rect.yBottom - p -> Rect.yTop + 1;
 
-    memcpy (pHystogram, p -> pHorzHystogram, nHystColumns * sizeof (int));
+    memcpy (hyst_st.pHystogram, p -> pHorzHystogram, hyst_st.nHystColumns * sizeof (int));
 
 
     bNotSpace = FALSE;
-    for (iColumn = 0; iColumn < nHystColumns; iColumn++)
+    for (iColumn = 0; iColumn < hyst_st.nHystColumns; iColumn++)
     {
-        if (pHystogram [iColumn] != 0)
+        if (hyst_st.pHystogram [iColumn] != 0)
         {
             bNotSpace = TRUE;
             continue;
@@ -839,12 +839,12 @@ Bool TryCutBlockOnHorizontal (BLOCK *p)
             continue;
 
         for (iZeroEnd = iColumn + 1;
-                    iZeroEnd < nHystColumns && pHystogram [iZeroEnd] == 0;
+                    iZeroEnd < hyst_st.nHystColumns && hyst_st.pHystogram [iZeroEnd] == 0;
                         iZeroEnd++)
         {
         }
 
-        if (iZeroEnd == nHystColumns)
+        if (iZeroEnd == hyst_st.nHystColumns)
             break;
 
         if (HorizontalBreakingCondition (p, iColumn, iZeroEnd - 1) &&
@@ -863,34 +863,34 @@ Bool TryCutBlockOnHorizontal (BLOCK *p)
 
     BlockBuild_HystHorzHeightesSum (p);
 
-    HystogramMakeIntegral (pHystInt1,
-                           pHystogram,
-                           nHystColumns);
+    HystogramMakeIntegral (hyst_st.pHystInt1,
+                           hyst_st.pHystogram,
+                           hyst_st.nHystColumns);
 
-    HystogramMakeIntegral (pHystInt2,
-                           pHystHorzHeightesSum,
-                           nHystColumns);
+    HystogramMakeIntegral (hyst_st.pHystInt2,
+                           hyst_st.pHystHorzHeightesSum,
+                           hyst_st.nHystColumns);
 
     iBestPointSizeBreakingColumn = 0;
 
-    for (iColumn = 0; iColumn < nHystColumns; iColumn++)
+    for (iColumn = 0; iColumn < hyst_st.nHystColumns; iColumn++)
     {
         int nAverageHeightBefore;
         int nAverageHeightAfter;
 
-        if (pHystogram [iColumn] != 0)
+        if (hyst_st.pHystogram [iColumn] != 0)
             continue;
 
-        if (pHystInt1 [iColumn] == 0 ||
-            pHystInt1 [nHystColumns - 1] - pHystInt1 [iColumn] <= 20)
+        if (hyst_st.pHystInt1 [iColumn] == 0 ||
+            hyst_st.pHystInt1 [hyst_st.nHystColumns - 1] - hyst_st.pHystInt1 [iColumn] <= 20)
         {
             continue;
         }
 
-        nAverageHeightBefore = pHystInt2 [iColumn] / pHystInt1 [iColumn];
+        nAverageHeightBefore = hyst_st.pHystInt2 [iColumn] / hyst_st.pHystInt1 [iColumn];
         nAverageHeightAfter  =
-            (pHystInt2 [nHystColumns - 1] - pHystInt2 [iColumn]) /
-            (pHystInt1 [nHystColumns - 1] - pHystInt1 [iColumn]);
+            (hyst_st.pHystInt2 [hyst_st.nHystColumns - 1] - hyst_st.pHystInt2 [iColumn]) /
+            (hyst_st.pHystInt1 [hyst_st.nHystColumns - 1] - hyst_st.pHystInt1 [iColumn]);
 
         if (nAverageHeightBefore == 0 || nAverageHeightAfter == 0)
             continue;
@@ -915,10 +915,10 @@ Bool TryCutBlockOnHorizontal (BLOCK *p)
 
     iColumn = iBestPointSizeBreakingColumn;
 
-    if (pHystInt1 [nHystColumns - 1] - pHystInt1 [iColumn] > 0 &&
+    if (hyst_st.pHystInt1 [hyst_st.nHystColumns - 1] - hyst_st.pHystInt1 [iColumn] > 0 &&
         iColumn <=
-            (pHystInt2 [nHystColumns - 1] - pHystInt2 [iColumn]) /
-            (pHystInt1 [nHystColumns - 1] - pHystInt1 [iColumn]) / 2)
+            (hyst_st.pHystInt2 [hyst_st.nHystColumns - 1] - hyst_st.pHystInt2 [iColumn]) /
+            (hyst_st.pHystInt1 [hyst_st.nHystColumns - 1] - hyst_st.pHystInt1 [iColumn]) / 2)
     {
         /* Strange case: its possibly dots above letters */
         return (FALSE);
@@ -1123,13 +1123,13 @@ Bool TrySpecialHorizontalCutting (BLOCK *p) /* Debugging not completed */
      *      Hystogram building
      */
 
-    nHystColumns = nBlockWidth + 1;
+    hyst_st.nHystColumns = nBlockWidth + 1;
 
-    for (i = 0; i < nHystColumns; i++)
+    for (i = 0; i < hyst_st.nHystColumns; i++)
     {
-        pHystogram   [i] = 0;
-        pHystTops    [i] = nBlockHeight;
-        pHystBottoms [i] = -1;
+        hyst_st.pHystogram   [i] = 0;
+        hyst_st.pHystTops    [i] = nBlockHeight;
+        hyst_st.pHystBottoms [i] = -1;
     }
 
     for (pRoot = p -> pRoots; pRoot != NULL; pRoot = pRoot -> u1.pNext)
@@ -1142,13 +1142,13 @@ Bool TrySpecialHorizontalCutting (BLOCK *p) /* Debugging not completed */
 
         for (i = iLeftColumn; i <= iRightColumn; i++)
         {
-            pHystogram [i]++;
+            hyst_st.pHystogram [i]++;
 
-            if (yTop < pHystTops [i])
-                pHystTops [i] = yTop;
+            if (yTop < hyst_st.pHystTops [i])
+                hyst_st.pHystTops [i] = yTop;
 
-            if (yBottom > pHystBottoms [i])
-                pHystBottoms [i] = yBottom;
+            if (yBottom > hyst_st.pHystBottoms [i])
+                hyst_st.pHystBottoms [i] = yBottom;
         }
     }
 
@@ -1159,21 +1159,21 @@ Bool TrySpecialHorizontalCutting (BLOCK *p) /* Debugging not completed */
 
     nMaximum = 0;
 
-    for (i = 0; i < nHystColumns; i++)
+    for (i = 0; i < hyst_st.nHystColumns; i++)
     {
-        if (pHystogram [i] > nMaximum)
-            nMaximum = pHystogram [i];
+        if (hyst_st.pHystogram [i] > nMaximum)
+            nMaximum = hyst_st.pHystogram [i];
     }
 
-    for (i = 0; i < nHystColumns && pHystogram [i] < nMaximum * 3 / 4; i++)
+    for (i = 0; i < hyst_st.nHystColumns && hyst_st.pHystogram [i] < nMaximum * 3 / 4; i++)
             ;
 
-    if (i == nHystColumns)
+    if (i == hyst_st.nHystColumns)
         ErrorInternal ("i == nHystColumns in TrySpecialHorizontalCutting");
 
     iLeftMaximum = i;
 
-    for (i = nHystColumns - 1; i >= 0 && pHystogram [i] < nMaximum * 3 / 4; i--)
+    for (i = hyst_st.nHystColumns - 1; i >= 0 && hyst_st.pHystogram [i] < nMaximum * 3 / 4; i--)
             ;
 
     if (i == -1)
@@ -1190,20 +1190,20 @@ Bool TrySpecialHorizontalCutting (BLOCK *p) /* Debugging not completed */
 
     for (i = iLeftMaximum + 1; i < iRightMaximum; i++)
     {
-        if (pHystogram [i] > nMaximum / 6)
+        if (hyst_st.pHystogram [i] > nMaximum / 6)
             continue;
 
-        if (pHystTops [i] == -1)
+        if (hyst_st.pHystTops [i] == -1)
             continue;
 
-        if (pHystTops [i] < nBlockHeight * 5 / 6)
+        if (hyst_st.pHystTops [i] < nBlockHeight * 5 / 6)
             continue;
 
-        if (p -> pHorzHystogram [pHystTops [i] - 1] != 0)
+        if (p -> pHorzHystogram [hyst_st.pHystTops [i] - 1] != 0)
             continue;
 
         if (iMinBreakingPoint == -1 ||
-            pHystTops [i] > pHystTops [iMinBreakingPoint])
+            hyst_st.pHystTops [i] > hyst_st.pHystTops [iMinBreakingPoint])
         {
             iMinBreakingPoint = i;
         }
@@ -1217,7 +1217,7 @@ Bool TrySpecialHorizontalCutting (BLOCK *p) /* Debugging not completed */
                 p,
                 NULL,
                 NULL,
-                pHystTops [iMinBreakingPoint] - 1 + p -> Rect.yTop
+                hyst_st.pHystTops [iMinBreakingPoint] - 1 + p -> Rect.yTop
             ));
 }
 

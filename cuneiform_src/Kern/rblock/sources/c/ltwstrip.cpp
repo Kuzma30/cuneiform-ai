@@ -350,24 +350,24 @@ Bool WSB_BreakBlock (BLOCK * p, WSB_POINT Point)
      *  Hystograms building
      */
 
-    nHystColumns = p -> Rect.xRight - p -> Rect.xLeft + 1;
-    memset (pHystogram, 0, nHystColumns * sizeof (int));
+    hyst_st.nHystColumns = p -> Rect.xRight - p -> Rect.xLeft + 1;
+    memset (hyst_st.pHystogram, 0, hyst_st.nHystColumns * sizeof (int));
 
     for (pRoot = p -> pRoots; pRoot != NULL; pRoot = pRoot -> u1.pNext)
     {
         iLeftColumn  = pRoot -> xColumn                       - p -> Rect.xLeft;
         iRightColumn = pRoot -> xColumn + pRoot -> nWidth - 1 - p -> Rect.xLeft;
 
-        pHystogram [iLeftColumn]      += pRoot -> nHeight;
-        pHystogram [iRightColumn + 1] -= pRoot -> nHeight;
+        hyst_st.pHystogram [iLeftColumn]      += pRoot -> nHeight;
+        hyst_st.pHystogram [iRightColumn + 1] -= pRoot -> nHeight;
     }
 
     nHystSum = 0;
 
-    for (iColumn = 0; iColumn < nHystColumns; iColumn++)
+    for (iColumn = 0; iColumn < hyst_st.nHystColumns; iColumn++)
     {
-        nHystSum += pHystogram [iColumn];
-        pHystogram [iColumn] = nHystSum;
+        nHystSum += hyst_st.pHystogram [iColumn];
+        hyst_st.pHystogram [iColumn] = nHystSum;
     }
 
     xBreakingLine   = Point.xMain + xWSB_HystOffset;
@@ -383,28 +383,28 @@ Bool WSB_BreakBlock (BLOCK * p, WSB_POINT Point)
 
     bLineCorrected = FALSE;
 
-    if (pHystogram [iBreakingColumn] != 0)
+    if (hyst_st.pHystogram [iBreakingColumn] != 0)
     {
         int iColumn;
 
         for (iColumn = iBreakingColumn - 1;
                 iColumn > iBreakingColumn - p -> nAverageHeight / 3 &&
-                pHystogram [iColumn] != 0;
+                hyst_st.pHystogram [iColumn] != 0;
                     iColumn--)
         {
         }
 
-        if (pHystogram [iColumn] != 0)
+        if (hyst_st.pHystogram [iColumn] != 0)
         {
             for (iColumn = iBreakingColumn + 1;
                     iColumn < iBreakingColumn + p -> nAverageHeight / 3 &&
-                    pHystogram [iColumn] != 0;
+                    hyst_st.pHystogram [iColumn] != 0;
                         iColumn++)
             {
             }
         }
 
-        if (pHystogram [iColumn] == 0)
+        if (hyst_st.pHystogram [iColumn] == 0)
         {
             xBreakingLine   = iColumn + p -> Rect.xLeft;
             iBreakingColumn = iColumn;
@@ -417,17 +417,17 @@ Bool WSB_BreakBlock (BLOCK * p, WSB_POINT Point)
      *  Discrimination
      */
 
-    if (pHystogram [iBreakingColumn] != 0)
+    if (hyst_st.pHystogram [iBreakingColumn] != 0)
         goto NO_BREAK;
 
     for (iLSpaceEnd = iBreakingColumn - 1;
-             iLSpaceEnd > 0 && pHystogram [iLSpaceEnd] == 0;
+             iLSpaceEnd > 0 && hyst_st.pHystogram [iLSpaceEnd] == 0;
                  iLSpaceEnd--)
     {
     }
 
     for (iRSpaceEnd = iBreakingColumn + 1;
-             iRSpaceEnd < nWSB_HystColumns && pHystogram [iRSpaceEnd] == 0;
+             iRSpaceEnd < nWSB_HystColumns && hyst_st.pHystogram [iRSpaceEnd] == 0;
                  iRSpaceEnd++)
     {
     }
@@ -498,11 +498,11 @@ Bool WSB_CutUpperLine (BLOCK * p, WSB_POINT Point)
 
     yAverageHystHeight = 0;
 
-    for (ixColumn = 0; ixColumn < nHystColumns; ixColumn++)
-        yAverageHystHeight += pHystogram [ixColumn] * pHystogram [ixColumn];
+    for (ixColumn = 0; ixColumn < hyst_st.nHystColumns; ixColumn++)
+        yAverageHystHeight += hyst_st.pHystogram [ixColumn] * hyst_st.pHystogram [ixColumn];
 
     yAverageHystHeight =
-        (int) long_sqrt ((int32_t) yAverageHystHeight / nHystColumns);
+        (int) long_sqrt ((int32_t) yAverageHystHeight / hyst_st.nHystColumns);
 
     /**
      **  2.2. Find interval of block hystogram minimum
@@ -511,13 +511,13 @@ Bool WSB_CutUpperLine (BLOCK * p, WSB_POINT Point)
     iBlockBreakingColumn = Point.xMain + xWSB_HystOffset - p -> Rect.xLeft;
     xBlockBreakingLine   = Point.xMain + xWSB_HystOffset;
 
-    if (pHystogram [iBlockBreakingColumn] > yAverageHystHeight / 3)
+    if (hyst_st.pHystogram [iBlockBreakingColumn] > yAverageHystHeight / 3)
         return FALSE;
 
     for (ixColumn = iBlockBreakingColumn - 1;
              ixColumn >= 0                                              &&
              ixColumn >= iBlockBreakingColumn - p -> nAverageHeight * 2 &&
-             pHystogram [ixColumn] <= yAverageHystHeight / 3;
+             hyst_st.pHystogram [ixColumn] <= yAverageHystHeight / 3;
                  ixColumn--)
     {
     }
@@ -525,9 +525,9 @@ Bool WSB_CutUpperLine (BLOCK * p, WSB_POINT Point)
     xLeftBlockMin = ixColumn + 1 + p -> Rect.xLeft;
 
     for (ixColumn = iBlockBreakingColumn + 1;
-             ixColumn < nHystColumns                                    &&
+             ixColumn < hyst_st.nHystColumns                                    &&
              ixColumn <= iBlockBreakingColumn + p -> nAverageHeight * 2 &&
-             pHystogram [ixColumn] <= yAverageHystHeight / 3;
+             hyst_st.pHystogram [ixColumn] <= yAverageHystHeight / 3;
                  ixColumn++)
     {
     }

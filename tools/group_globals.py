@@ -20,6 +20,56 @@ def wr(p, t):
 
 TYPE = r'(?:extern\s+)?(?:static\s+)?(?:const\s+)?(?:unsigned\s+|signed\s+)?[A-Za-z_]\w*\s*'
 
+def brace_depth(b, pos):
+    return b.count('{', 0, pos) - b.count('}', 0, pos)
+
+
+def block_end(b, pos):
+    """End of the innermost {...} block open at pos (len(b) if none)."""
+    d = 0
+    for i in range(pos, len(b)):
+        c = b[i]
+        if c == '{': d += 1
+        elif c == '}':
+            if d == 0: return i
+            d -= 1
+    return len(b)
+
+
+def in_parens(b, pos):
+    """Position of the '(' left open at pos within the statement, or None."""
+    d = 0
+    for i in range(pos - 1, -1, -1):
+        c = b[i]
+        if c == ')': d += 1
+        elif c == '(':
+            if d == 0: return i
+            d -= 1
+        elif c in ';{}' and d == 0:
+            return None
+    return None
+
+
+def decl_scope(b, pos):
+    """Span where a name declared at pos hides the global: the rest of the
+    enclosing block for a local, the function body for a parameter, and
+    None for a declaration at file scope."""
+    if brace_depth(b, pos) > 0:
+        if in_parens(b, pos) is not None:
+            # parameter of a lambda or a for-init declaration: be safe and
+            # cover the enclosing block
+            pass
+        return pos, block_end(b, pos)
+    op = in_parens(b, pos)
+    if op is None:
+        return None
+    # parameter: up to the end of the body after the parameter list
+    m = re.compile(r'[;{]').search(b, pos)
+    if not m or m.group() == ';':
+        return pos, m.end() if m else len(b)
+    return pos, block_end(b, m.end())
+
+
 def drop_decls(t, names, log, path):
     b = blank(t)
     # statements that start with a type and whose declarators include a name
@@ -40,6 +90,9 @@ def drop_decls(t, names, log, path):
             continue
         typ = m.group(2).strip()
         if re.fullmatch(r'(return|goto|case|else|delete|throw)\b.*', typ):
+            continue
+        if brace_depth(b, m.start()) > 0 and not typ.startswith('extern'):
+            log.append('%s:%d: local declaration left alone' % (path, t.count('\n', 0, m.start()) + 1))
             continue
         # take real text for kept declarators (positions in t equal those in b)
         real = t[m.start(3):m.end(3)]
@@ -64,12 +117,19 @@ def rename(t, mp, obj, path, log):
     b = re.sub(r'(?m)^([ \t]*#[ \t]*include\b)[^\n]*', lambda m: m.group(1) + ' ' * (len(m.group(0)) - len(m.group(1))), b)
     rx = re.compile(r'(?<![\w.$])(' + '|'.join(map(re.escape, mp)) + r')\b(?!\s*\()')
     out = []; pos = 0; n = 0
+    hidden = []     # (name, start, end): a local or parameter hides the global
     for m in rx.finditer(b):
         pre = b[max(0, m.start() - 80):m.start()].rstrip()   # 'p -> x' too
         if pre.endswith('->') or pre.endswith('.') or pre.endswith('::'):
             continue
+        if any(nm == m.group(1) and s <= m.start() < e for nm, s, e in hidden):
+            continue
         if is_declarator(b, m.start()):
-            log.append('%s:%d: own declaration of %s left alone' % (path, t.count('\n', 0, m.start()) + 1, m.group(1)))
+            sc = decl_scope(b, m.start())
+            if sc:
+                hidden.append((m.group(1),) + sc)
+            log.append('%s:%d: own declaration of %s left alone%s' % (path, t.count('\n', 0, m.start()) + 1, m.group(1),
+                       ' (hides it up to line %d)' % (t.count('\n', 0, sc[1]) + 1) if sc else ''))
             continue
         out.append(t[pos:m.start()]); out.append('%s.%s' % (obj, mp[m.group(1)])); pos = m.end(); n += 1
     out.append(t[pos:])
