@@ -42,7 +42,6 @@ sources/c/seform.cpp
 sources/c/sehbreak.cpp
 sources/c/sehyst.cpp
 sources/c/semain.cpp
-sources/c/sestring.cpp
 sources/c/sevbreak.cpp
 )
 set_property(TARGET rblock PROPERTY COMPILE_DEFINITIONS __RBLOCK__)

@@ -73,13 +73,27 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "extract.h"
 # include "my_mem.h"
 
+# include <vector>
 
-# define DUST_LIST_MEMORY_ALLOCATION_QUANTUM 128
-# define DUST_LIST_MEMORY_ALLOCATION_MASK    127
-# define DUST_LIST_MEMORY_ALLOCATION_SHIFT   7
 
+
+// The string being formed.  Its letter and dust lists are views: of the
+// buffers below after StringPrepare, or (while a string is split) of the
+// lists of an existing string; String never owns them.
 STRING String;
-static Bool bNeedFreeString = FALSE;
+static std::vector<int> StringLettersBuffer, StringDustBuffer;
+
+// A string of the list owns its letter and dust lists; the STRING part
+// keeps pointing at them.
+struct StringNode : STRING
+{
+    std::vector<int> letters, dust;
+};
+
+static StringNode *Node (STRING *p)
+{
+    return static_cast<StringNode *> (p);
+}
 STRING *pStringsList     = NULL;
 STRING *pStringsListEnd  = NULL;
 STRING *pStringsUpList   = NULL;
@@ -87,27 +101,18 @@ STRING *pStringsDownList = NULL;
 
 void StringPrepare (void)
 {
-    StringFree ();
-
-    String.pLettersList =(int*) malloc (nRoots * sizeof (int));
-    if (String.pLettersList == NULL)
-        ErrorNoEnoughMemory ("in SESTRING.C,StringPrepare,part 1");
-
-    String.pDustList =(int*) malloc (nRoots * sizeof (int));
-    if (String.pDustList == NULL)
-        ErrorNoEnoughMemory ("in SESTRING.C,StringPrepare,part 2");
-
-    bNeedFreeString = TRUE;
+    StringLettersBuffer.assign (nRoots, 0);
+    StringDustBuffer.assign (nRoots, 0);
+    String.pLettersList = StringLettersBuffer.data ();
+    String.pDustList    = StringDustBuffer.data ();
 }
 
 void StringFree (void)
 {
-    if (bNeedFreeString)
-    {
-        if (String.pLettersList != NULL) free (String.pLettersList);
-        if (String.pDustList    != NULL) free (String.pDustList);
-        bNeedFreeString = FALSE;
-    }
+    std::vector<int> ().swap (StringLettersBuffer);
+    std::vector<int> ().swap (StringDustBuffer);
+    String.pLettersList = NULL;
+    String.pDustList    = NULL;
 }
 
 void StringNewDescriptor (void)
@@ -224,13 +229,7 @@ void StringRemove (STRING *p)
     if (p -> pUp   != NULL) p -> pUp   -> pDown = p -> pDown;
     if (p -> pDown != NULL) p -> pDown -> pUp   = p -> pUp;
 
-    if (p -> pLettersList != NULL)
-        free (p -> pLettersList);
-
-    if (p -> pDustList != NULL)
-        free (p -> pDustList);
-
-    free (p);
+    delete Node (p);
 }
 
 void StringAccountRectangle1 (int iRoot)
@@ -313,22 +312,11 @@ void StringAddLetter1 (int iRoot)
 
 void StringAddDust2 (STRING *pString, int iRoot)
 {
-    if ((pString -> nDust & DUST_LIST_MEMORY_ALLOCATION_MASK) == 0)
-    {
-        pString -> pDustList =(int*)
-            realloc (pString -> pDustList,
-                    (size_t)
-                    ((((pString -> nDust
-                        >> DUST_LIST_MEMORY_ALLOCATION_SHIFT)
-                       + 1)
-                      << DUST_LIST_MEMORY_ALLOCATION_SHIFT)
-                     * sizeof (int)));
+    StringNode *n = Node (pString);
 
-        if (pString -> pDustList == NULL)
-        ErrorNoEnoughMemory ("in SESTRING.C,StringAddDust2,part 1");
-    }
-
-    pString -> pDustList [pString -> nDust++] = iRoot;
+    n -> dust.push_back (iRoot);
+    n -> pDustList = n -> dust.data ();
+    n -> nDust++;
 }
 
 STRING *StringAddToList (void)
@@ -336,43 +324,13 @@ STRING *StringAddToList (void)
     STRING *pNew;
     STRING *p;
 
-    pNew =(STRING*) malloc (sizeof (STRING));
-    if (pNew == NULL)
-        ErrorNoEnoughMemory ("in SESTRING.C,StringAddToList,part 1");
-
-    memcpy (pNew, &String, sizeof (String));
-
-    if (String.nLetters != 0)
-    {
-        pNew -> pLettersList =(int*) malloc (String.nLetters * sizeof (int));
-
-        if (pNew -> pLettersList == NULL)
-        ErrorNoEnoughMemory ("in SESTRING.C,StringAddToList,part 2");
-
-        memcpy (pNew -> pLettersList,
-                String.pLettersList,
-                String.nLetters * sizeof (int));
-    }
-    else
-    {
-        pNew -> pLettersList = NULL;
-    }
-
-    if (String.nDust != 0)
-    {
-        pNew -> pDustList =(int*) malloc (String.nDust * sizeof (int));
-
-        if (pNew -> pDustList == NULL)
-        ErrorNoEnoughMemory ("in SESTRING.C,StringAddToList,part 3");
-
-        memcpy (pNew -> pDustList,
-                String.pDustList,
-                String.nDust * sizeof (int));
-    }
-    else
-    {
-        pNew -> pDustList = NULL;
-    }
+    StringNode *pNode = new StringNode;
+    static_cast<STRING &> (*pNode) = String;
+    pNode -> letters.assign (String.pLettersList, String.pLettersList + String.nLetters);
+    pNode -> dust.assign (String.pDustList, String.pDustList + String.nDust);
+    pNode -> pLettersList = pNode -> letters.empty () ? NULL : pNode -> letters.data ();
+    pNode -> pDustList    = pNode -> dust.empty () ? NULL : pNode -> dust.data ();
+    pNew = pNode;
 
     if (pStringsList == NULL)
     {
@@ -562,13 +520,7 @@ void StringsFreeMemory (void)
         pTemp = pStringsList;
         pStringsList = pStringsList -> pNext;
 
-        if (pTemp -> pLettersList != NULL)
-            free (pTemp -> pLettersList);
-
-        if (pTemp -> pDustList != NULL)
-            free (pTemp -> pDustList);
-
-        free (pTemp);
+        delete Node (pTemp);
     }
 
     pStringsList     = NULL;
