@@ -112,7 +112,7 @@ CED_FUNC(CED_page) CED_CreatePage(char * _imageName,EDSIZE _sizeOfImage,EDSIZE _
 
 //create foont
 CED_FUNC(Bool32) CED_CreateFont(CED_page hEdPage, uchar fontNumber, uchar fontPitchAndFamily, uchar fontCharset,
-				char* fontName)
+				const char* fontName)
 {
 	if (logStream)
 	{

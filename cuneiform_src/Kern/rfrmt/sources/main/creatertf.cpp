@@ -64,6 +64,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //#include <afxtempl.h>
 //#include <afxwin.h>
 #include <stdio.h>
+#include <string>
+#include <vector>
 #include "stdafx.h"
 #include "globus.h"
 #include "creatertf.h"
@@ -767,8 +769,8 @@ void CRtfPage::CorrectKegl(void)
 			for( int w=0; w < CountWords; w++ )
 				len+=pRtfString->m_arWords[w]->m_wCharsCount+1;
 			//Выделяем буфер под неё
-			char* TmpString=new char[len+1];
-			TmpString[0]=0;
+			std::string TmpString;
+			TmpString.reserve(len);
 
 			//Формируем полную строку
 			for(int nw=0; nw<CountWords; nw++)
@@ -787,7 +789,7 @@ void CRtfPage::CorrectKegl(void)
 					tmp_str[nz++]=' ';
 				tmp_str[nz]=0;
 
-				strcat(TmpString,tmp_str);
+				TmpString+=tmp_str;
 			}
 
 			pRtfWord   = (CRtfWord*)pRtfString->m_arWords[0];
@@ -798,9 +800,8 @@ void CRtfPage::CorrectKegl(void)
 
 			LenghtStr  = (int16_t)( pLastChar->m_Idealrect.right - pFirstChar->m_Idealrect.left);
       // adjust kegl to the text line real width (Microsoft function)
-			Real_Size_Kegl = GetRealSizeKegl( TmpString, LenghtStr,	pFirstChar->m_wFontPointSize, pFirstChar->m_wFontNumber );
+			Real_Size_Kegl = GetRealSizeKegl( TmpString.c_str(), LenghtStr,	pFirstChar->m_wFontPointSize, pFirstChar->m_wFontNumber );
 			AddNewKegl(pLastChar->m_wFontPointSize,Real_Size_Kegl);
-			delete []TmpString;
 		}
 	}
 }
@@ -1311,7 +1312,7 @@ Bool CRtfPage::WriteHeaderRtf(void)
 		Put(" ");
 		Put(Eol);
 		//--WRITE Font Table--
-  FONT   *Font;
+  std::vector<FONT> Font(NumFont);  // the names point into FontCod and frmt_st
 	 FONT_COD  FontCod[12]={
 		"Arial Cyr"            , "fswiss",     // NonSerif
 		"Times New Roman Cyr"  , "froman",     // Serif
@@ -1319,30 +1320,22 @@ Bool CRtfPage::WriteHeaderRtf(void)
 		"Arial Narrow"         , "fswiss"     // NonSerif
 		};
 
-		Font=(FONT*)malloc(NumFont*sizeof(FONT));
-		if(!Font)
-			return FALSE;
 		for(i=0; i < NumFont; ++i)
 		{
-			Font[i].family=(char*)malloc(strlen_m(FontCod[i].family)+1);
-			strcpy_m(Font[i].family,FontCod[i].family);
+			Font[i].family=FontCod[i].family;
  		switch(i)
 			{
 				case 0:
-								Font[i].name=(char*)malloc(strlen_m((const char*)frmt_st.lpMyNameNonSerif)+1);
-											strcpy_m(Font[i].name,(char*)frmt_st.lpMyNameNonSerif);
+								Font[i].name=frmt_st.lpMyNameNonSerif;
 	  					break;
 				case 1:
-								Font[i].name=(char*)malloc(strlen_m((char*)frmt_st.lpMyNameSerif)+1);
-											strcpy_m(Font[i].name,(char*)frmt_st.lpMyNameSerif);
+								Font[i].name=frmt_st.lpMyNameSerif;
 			  			break;
 				case 2:
-								Font[i].name=(char*)malloc(strlen_m((char*)frmt_st.lpMyNameMono)+1);
-											strcpy_m(Font[i].name,(char*)frmt_st.lpMyNameMono);
+								Font[i].name=frmt_st.lpMyNameMono;
 								break;
 				case 3:
-								Font[i].name=(char*)malloc(strlen_m("Arial Narrow")+1);
-											strcpy_m(Font[i].name,"Arial Narrow");
+								Font[i].name="Arial Narrow";
 	  					break;
 			}
 			Font[i].Italic=0;
@@ -1389,13 +1382,6 @@ Bool CRtfPage::WriteHeaderRtf(void)
 		Put("{\\title WinTiger}");
 		Put("}");
 		Put(Eol);
-
-		for(i=0; i < NumFont; ++i)
-		{
- 		free(Font[i].family);
- 		free(Font[i].name);
-		}
-		free(Font);
 
  //WRITE IMAGE INFORMATION
 	Put("{\\*\\imagename \"");
@@ -1509,9 +1495,8 @@ void CRtfPage::WriteSectorsHeader(int16_t i)
 	EDCountHTerminalColumns = CountHTerminalColumns;
 	if(!EDCountHTerminalColumns)
 		EDCountHTerminalColumns = 1;
-	pEDColumnFirst = pEDColumn = (EDCOL*)malloc( EDCountHTerminalColumns * sizeof(EDCOL) );
-	if(!pEDColumn)
-		return;
+	std::vector<EDCOL> EDColumns(EDCountHTerminalColumns);
+	pEDColumnFirst = pEDColumn = EDColumns.data();
 	if(!CountHTerminalColumns)
 	{
 		pEDColumn->width = PaperW - (MargL + MargR);
@@ -1543,8 +1528,6 @@ void CRtfPage::WriteSectorsHeader(int16_t i)
 	pRtfSector->SectorInfo.hFirstColumn = CED_CreateColumn( pRtfSector->SectorInfo.hEDSector );
 	pRtfSector->SectorInfo.hColumn      = pRtfSector->SectorInfo.hFirstColumn;
 	pRtfSector->SectorInfo.hObject      = pRtfSector->SectorInfo.hFirstColumn;
-
-	free( pEDColumnFirst );
 #endif
 
 }
@@ -3760,7 +3743,7 @@ void CRtfWord::get_coordinates_and_probability()
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 int16_t GetRealSizeKegl( /*CString**/const char* str, int16_t width, int16_t FontPointSize, int16_t FontNumber )
 {
-	char*  sz;
+	std::string sz;
 	uint16_t  PenaltyKeglForString=0;
 	int16_t strHeight;
 	float koef=1.;
@@ -3777,21 +3760,19 @@ int16_t GetRealSizeKegl( /*CString**/const char* str, int16_t width, int16_t Fon
 	if( !(frmt_st.FlagMode & NOBOLD) && ((char)FontNumber & TG_EDW_BOLD))
 		koef = float(4./5.);
 
-	sz=new char[len+1];
 //	if( str->GetLength() < MAX_BUFFER_SIZE )
-	strcpy(sz, str);
+	sz=str;
 //	else
 //		return FALSE;
 	//Заполняем хвост строки пробелами
-	memset(sz+strlen(str),' ',len-strlen(str));
-	sz[len]=0;
+	sz.resize(len,' ');
 
 	if( FontPointSize > ChangedKeglSize )
 	{
 		int Count = FontPointSize-ChangedKeglSize;
 		for( int i=0; i<Count; i++ )
 		{
-			int16_t RealSize=GetRealSize(sz, strlen(sz), FontPointSize, FontNumber, &strHeight);
+			int16_t RealSize=GetRealSize(sz.data(), (int16_t)sz.size(), FontPointSize, FontNumber, &strHeight);
 			if( RealSize > (int16_t)(width*frmt_st.Twips*koef) ) //криретий окончания итераций- чтобы все символы влезли в строку по ширине
 			{
 				PenaltyKeglForString++;
@@ -3801,7 +3782,6 @@ int16_t GetRealSizeKegl( /*CString**/const char* str, int16_t width, int16_t Fon
 				break;
 		}
 	}
-	delete [] sz;
 	return FontPointSize;
 }
 
@@ -3853,13 +3833,13 @@ void PutChar(uchar sym)
 //==Return: >0 - код символа, 0 - END_OF_FILE
 void PutC(char sym)
 //==
-{ static char *b; static int16_t pos=-1;
+{ static char b[SIZE_BLOC]; static int16_t pos=-1;
 	if(frmt_st.RtfWriteMode == FALSE)
   return;
   if(sym==0)
-    {b=(char*)malloc(SIZE_BLOC);pos=-1;return;} //Init
+    {pos=-1;return;} //Init
   if(sym==1) //Вывод буферов
-    {if(pos>=0) fwrite(b,pos+1,1,out); free(b); return;}
+    {if(pos>=0) fwrite(b,pos+1,1,out); return;}
   if(pos == SIZE_BLOC-1)
     {fwrite(b,SIZE_BLOC,1,out);pos=-1;}
   b[++pos]=sym;

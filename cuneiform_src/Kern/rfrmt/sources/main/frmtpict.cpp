@@ -70,6 +70,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "stdafx.h"
 
 #include <math.h>
+#include <vector>
 /*#include <io.h>
 #include <direct.h>*/
 
@@ -371,8 +372,8 @@ Bool WritePict( uint32_t IndexPict,RtfSectorInfo* SectorInfo /*, CString* PictSt
 					uint32_t nSize = 0;
 					if(CPAGE_PictureGetMask (h_Page,h_Pict,0,NULL,&nSize))
 					{
-						char * lpMask = (char*)malloc(sizeof(in) + nSize );
-						if(lpMask)
+						std::vector<char> Mask(sizeof(in) + nSize);
+						char * lpMask = Mask.data();
 						{// Получаем маску
 							*(PCIMAGE_InfoDataInGet)lpMask = in;
 							if(CPAGE_PictureGetMask (h_Page,h_Pict,0,lpMask + sizeof(in),&nSize))
@@ -386,7 +387,6 @@ Bool WritePict( uint32_t IndexPict,RtfSectorInfo* SectorInfo /*, CString* PictSt
 							{
 								rc = FALSE;
 							}
-							free(lpMask);
 						}
 					}
 					else
@@ -401,16 +401,15 @@ Bool WritePict( uint32_t IndexPict,RtfSectorInfo* SectorInfo /*, CString* PictSt
 					else
 					{
 #ifdef EdWrite
-					PCTDIB pTmpDIB = new CTDIB;
-					pTmpDIB->SetDIBbyPtr(pOutDIB);
+					CTDIB TmpDIB;
+					TmpDIB.SetDIBbyPtr(pOutDIB);
 
 					pictSize.cx = int(Wh.x);
 					pictSize.cy = int(Wh.y);
-					pictGoal.cx = int((uint32_t)(frmt_st.Twips* pTmpDIB->GetLineWidth()));
-					pictGoal.cy = int((uint32_t)(frmt_st.Twips* pTmpDIB->GetLinesNumber()));
+					pictGoal.cx = int((uint32_t)(frmt_st.Twips* TmpDIB.GetLineWidth()));
+					pictGoal.cy = int((uint32_t)(frmt_st.Twips* TmpDIB.GetLinesNumber()));
 
-					int32_t iDIBSize = pTmpDIB->GetDIBSize();
-					delete pTmpDIB;
+					int32_t iDIBSize = TmpDIB.GetDIBSize();
 
 					indent.left    = 0;
 					indent.right   = 0;

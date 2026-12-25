@@ -424,7 +424,7 @@ DEC_FUN(uint32_t, CED_ReadED,(char * file,Bool32 readFromFile, uint32_t bufLen))
 DEC_FUN(CED_page, CED_CreatePage,(char * _imageName,EDSIZE _sizeOfImage,EDSIZE _dpi,int _turn,int _pageNumber,EDSIZE _sizeInTwips, EDRECT _pageBordersInTwips, char _unrecogChar, Bool32 _resizeToFit));
 DEC_FUN(Bool32, CED_SetPageRecogLang,(CED_page hEdPage, char _recogLang));
 DEC_FUN(char, CED_GetPageRecogLang,(CED_page hEdPage));
-DEC_FUN(Bool32, CED_CreateFont,(CED_page hEdPage, uchar fontNumber, uchar fontPitchAndFamily, uchar fontCharset,char* fontName));
+DEC_FUN(Bool32, CED_CreateFont,(CED_page hEdPage, uchar fontNumber, uchar fontPitchAndFamily, uchar fontCharset,const char* fontName));
 DEC_FUN(Bool32, CED_CreatePicture,(CED_page hEdPage, int pictNumber, EDSIZE pictSize, EDSIZE pictGoal, int pictAlign, int type, void * data, int len));
 DEC_FUN(CED_section, CED_CreateSection,(CED_page hEdPage,EDRECT border, int colInterval, int numOfCols, EDCOL* colInfo, char sectionBreak, int width, int height, char orientation, int headerY, int footerY));
 DEC_FUN(Bool32, CED_SetSectLineBetCol,( CED_section hEdSection, Bool32 lineBetCol));

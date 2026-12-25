@@ -156,8 +156,8 @@ typedef struct tagKEGL {
 } KEGL;
 
 #define FONT struct h_font
-FONT { char *family;
-       char *name;
+FONT { const char *family;
+       const char *name;
        int16_t Bold,Italic,Underline;
      };
 typedef struct hfont_cod {const char *name,*family;} FONT_COD;
