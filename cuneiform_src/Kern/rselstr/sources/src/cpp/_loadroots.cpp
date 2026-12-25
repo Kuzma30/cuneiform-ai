@@ -71,8 +71,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 extern Rect16 oldRoot;
 
 
-FILE* f_cut_str=NULL;
-FILE* f_cut_comp=NULL;
+static FILE* f_cut_str=NULL;
+static FILE* f_cut_comp=NULL;
 
 #define POSSIBLE_PICTURES CPAGE_GetInternalType("possible pictures")
 

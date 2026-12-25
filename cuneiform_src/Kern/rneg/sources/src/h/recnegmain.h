@@ -112,9 +112,7 @@ extern Handle SetSkew;
 extern int Skew;
 extern double inf_prob;
 extern Handle NegRecD;
-extern Handle NegResD;
 extern Handle RecOneLetter;
-extern Handle PrintResConsole;
 
 
 /*----------------------------------------------------------------------------*/

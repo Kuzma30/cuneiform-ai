@@ -81,7 +81,6 @@ extern  uchar      language;
 #define MIN(a,b)            (((a) < (b)) ? (a) : (b))
 #endif
 
-extern int16_t   up_position,dw_position;
 alignas(16) uchar MemForCutPoints[65536];
 alignas(16) uchar MemForCutPointsTwo[65536];
 

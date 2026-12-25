@@ -68,7 +68,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 extern char * ctb_last_punct(char *word);
 extern Bool32 CTB_files_init(const char *file_name,uchar *data,int16_t maxX,int16_t maxY,
                     int16_t dpb,uchar signums,uchar attr_size);
-extern int32_t ctb_err_code ;   // error code                   //
 
 
 

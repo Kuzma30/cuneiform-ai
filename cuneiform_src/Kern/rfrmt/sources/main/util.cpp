@@ -62,7 +62,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include<malloc.h>
 #endif
 
-char NameFuncErr[100]; short NumErr;
+static char NameFuncErr[100]; static short NumErr;
 
 
 //===
@@ -278,7 +278,6 @@ void ERR(int num, const char  *str)
 }
 
 
-extern char NameFuncErr[100]; extern  short NumErr;
 
 void WAR(int num, const char *str)
 {

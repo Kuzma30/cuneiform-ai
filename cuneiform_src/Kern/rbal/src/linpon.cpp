@@ -86,7 +86,7 @@ extern int16_t line_number;
 int16_t it_done;
 
 #define noPEN_TAB
-int16_t DPs, DPsf;
+static int16_t DPs, DPsf;
 #define no__POS_PROT__
 
 #ifdef __POS_PROT__

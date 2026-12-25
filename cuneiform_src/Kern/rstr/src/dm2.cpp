@@ -1222,8 +1222,8 @@ return( BC->nvers>0 && BC->vers[0].let==(uchar)'>' &&
         EC->nvers>0 && EC->vers[0].let==(uchar)'ª' &&
         EC->col - BC->col - BC->w<3 );
 }
-s_glue GLG;
-cell *C;
+static s_glue GLG;
+static cell *C;
 
 void glue_III()
  {

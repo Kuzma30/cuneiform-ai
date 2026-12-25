@@ -88,19 +88,19 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   Bool test_alphabet_elem(uchar let);
 #endif
 
-long   allK=0;                      //AK -"-
+static long   allK=0;                      //AK -"-
 
 
-struct res_recog RR;
+static struct res_recog RR;
 extern char *tableBOX;
 extern puchar fontBOX/*,auto_pool*/;    /* BOX table for font  */
-puchar  omniBOX;    /* BOX save table for omni  */
+static puchar  omniBOX;    /* BOX save table for omni  */
 
 int16_t best_answer_BOX;
 static indBOX *wiptr, *indp;
 static uchar curlet;
 
-char forbidBOX[]={"&#@!-."};
+static char forbidBOX[]={"&#@!-."};
 const char *db_m1[]={"3x3 tab","3x7 tbl", "5x11 t","7x13 march","16x16 cell"};
 
 static puchar full_list[512];

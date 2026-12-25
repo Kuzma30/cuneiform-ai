@@ -83,11 +83,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 uchar field_number=0;
 Bool32 leo_enable_fon_recog=FALSE;
 int  LEO_error_code=ER_LEO_NO_ERROR;
-FILE *  fp_glob;
-Bool32 leo_enable_stored=FALSE;
+static FILE *  fp_glob;
+static Bool32 leo_enable_stored=FALSE;
 // for registartion of alphabet set
-int32_t leo_alpha_count=1;
-char  *leo_alpha_reg[256];
+static int32_t leo_alpha_count=1;
+static char  *leo_alpha_reg[256];
 uchar leo_current_alpha_ndx=0;
 static int32_t fields_tab[MAX_FIELDS]={0};
 static void* leo_alloc(uint32_t len){return malloc(len);}
@@ -113,16 +113,15 @@ static Bool32   leo_init_net_ndx=FALSE,
                 leo_init_r35_ndx=FALSE;
 
 int32_t  leo_typ_of_font = LEO_FONT_NONE, leo_MSK_ndx[3]={0};
-int nNdxWid , nNdxHei;
-Bool32  no_init_ndx=TRUE, no_init_hnd=TRUE,  no_init_prn=TRUE;
+static int nNdxWid , nNdxHei;
+static Bool32  no_init_ndx=TRUE, no_init_hnd=TRUE,  no_init_prn=TRUE;
 uchar nIsPrint=0;
 static char alphabet_dig[256],alphabet_all[256];
 
 // data from module leo.c
-int set_cpu=0;
+static int set_cpu=0;
 extern uchar leo_alpha_type, prn_roma_regim;
 extern unsigned char alphabet[256];
-extern int32_t leo_stick_nose_1;
 
 
 

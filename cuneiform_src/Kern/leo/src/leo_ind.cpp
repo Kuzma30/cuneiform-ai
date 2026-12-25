@@ -70,9 +70,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 extern int  LEO_error_code;
-extern int nNdxWid , nNdxHei;
-extern Bool32  no_init_ndx;
-extern int32_t try_call_vec;
 
 // functions from module MYSORT.C
 extern  void stdQsort(void *pMas,int Num, int width,

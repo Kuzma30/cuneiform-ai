@@ -93,7 +93,7 @@ extern STD std_abc;
 extern uchar fax1x2;
 extern int16_t ABCSize;
 extern int16_t vocs_NOK;
-LT stddig[] =
+static LT stddig[] =
   {
     {'0',0}, {'1',0}, {'2',0}, {'3',0}, {'4',0}, {'5',0},
     {'6',0}, {'7',0}, {'8',0}, {'9',0}

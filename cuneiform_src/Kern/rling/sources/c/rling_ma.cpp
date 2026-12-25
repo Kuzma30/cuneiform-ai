@@ -154,7 +154,7 @@ static const char * const lang_suff[] = { "", "grm", "frn", "rus", "swe", "spa",
 /////////////////////////////////////////////////////////////////////////////////////
 //  exit generation functions
 typedef void(*pExitByCatchFunc)(int32_t);
-pExitByCatchFunc pExitFunc = NULL;
+static pExitByCatchFunc pExitFunc = NULL;
 
 void SetErrorExit(pExitByCatchFunc pExternalExitFunc) {
 	pExitFunc = pExternalExitFunc;

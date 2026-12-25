@@ -104,10 +104,10 @@ typedef struct
 			br;             /* НИЖНИЙ  ПРАВЫЙ	*/
 	}CRN ;				/* 4 угла		*/
 
-CRN cut_crn={0}, cut_crn0={0}, cut_crn1={0};
+static CRN cut_crn={0}, cut_crn0={0}, cut_crn1={0};
 #include "diffrang.h"
 
-CRN	angles,				/* буфер углов 		*/
+static CRN	angles,				/* буфер углов 		*/
 *default_corners ;                      /* углы по умолчанию    */
 
 static int16_t non_similar_angles(uchar def_a, uchar a,

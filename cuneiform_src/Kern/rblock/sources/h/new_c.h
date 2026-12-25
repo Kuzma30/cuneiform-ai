@@ -138,7 +138,6 @@ EXTERN CCOM_handle exthCCOM;
 void RootsResize (size_t n);
 
 // The page matrix cells (_loadroots.cpp).
-extern uchar *CellsPage;
 void CellsPageFree (void);
 ////////////////////////////////////////////////////////////////////////////////
 

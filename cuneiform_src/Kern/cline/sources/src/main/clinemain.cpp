@@ -62,7 +62,6 @@ extern CHLine* pMainCont;
 extern int size_inv;
 extern int size_event;
 extern int size_cupoint;
-extern int size_comp;
 extern int size_line;
 
 CLINE_FUNC void CLINE_Reset() {

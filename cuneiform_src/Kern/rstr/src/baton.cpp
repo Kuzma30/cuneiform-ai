@@ -108,10 +108,10 @@ static int32_t typend(STICK *,int32_t);
 static int32_t bend(int32_t,struct baton_pairs *);
 static void ordsticks();
 
-int32_t tab_incl[VERTMAX*NINCLMAX];
-int32_t n_incl=NINCL;
-int32_t d_incl=DELINCL;
-int32_t b_incl=INCLMIN;
+static int32_t tab_incl[VERTMAX*NINCLMAX];
+static int32_t n_incl=NINCL;
+static int32_t d_incl=DELINCL;
+static int32_t b_incl=INCLMIN;
 
 void set_tab_incl()
  {

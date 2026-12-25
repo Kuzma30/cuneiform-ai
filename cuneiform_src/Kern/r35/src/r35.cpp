@@ -914,10 +914,10 @@ return TRUE;
 }
 
 
-uchar   double_raster[REC_MAX_RASTER_SIZE];
-uchar   quadro_raster[REC_MAX_RASTER_SIZE];
-uchar  dquadro_raster[REC_MAX_RASTER_SIZE];
-uchar   tab16x256[16]={0x00,0x03,0x0C,0x0F,
+static uchar   double_raster[REC_MAX_RASTER_SIZE];
+static uchar   quadro_raster[REC_MAX_RASTER_SIZE];
+static uchar  dquadro_raster[REC_MAX_RASTER_SIZE];
+static uchar   tab16x256[16]={0x00,0x03,0x0C,0x0F,
                        0x30,0x33,0x3C,0x3F,
                        0xC0,0xC3,0xCC,0xCF,
                        0xF0,0xF3,0xFC,0xFF };

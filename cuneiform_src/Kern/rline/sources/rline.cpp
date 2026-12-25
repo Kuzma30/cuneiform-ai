@@ -103,13 +103,13 @@ Bool32 gbNOFILLGAP3 = FALSE;
 Bool32 gbNOHBORDER = FALSE;
 Bool32 gbNOVBORDER = FALSE;
 
-CIMAGEIMAGECALLBACK cbk;
+static CIMAGEIMAGECALLBACK cbk;
 
-Imxs imxs;
+static Imxs imxs;
 
-uint16_t min_h_len = 40, min_v_len = 40;
-uint16_t rc16;
-uint32_t rc32;
+static uint16_t min_h_len = 40, min_v_len = 40;
+static uint16_t rc16;
+static uint32_t rc32;
 
 //Almi 16.05.01
 int MinHorLenForTrue = 129;//113;//было 100

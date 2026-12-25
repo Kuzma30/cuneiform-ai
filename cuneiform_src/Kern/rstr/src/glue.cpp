@@ -67,8 +67,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 static int16_t n1,n2;
 static int16_t h1,h2, h10, h20;
 static int16_t y1,y2;
-struct int_s *int1;
-struct int_s *int2;
+static struct int_s *int1;
+static struct int_s *int2;
 static lnhead *lp1;
 static lnhead *lp2;
 static int pass;

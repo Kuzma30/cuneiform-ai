@@ -135,7 +135,7 @@ extern uchar CodePages[];
 extern uchar decode_ASCII_to_[256][4];
 extern char alphabet[256];
 int16_t    page_nIncline;
-uchar   pass2;
+static uchar   pass2;
 int16_t    del_squares();
 Bool   ProgressSetPhase (char *text, uint16_t wPhaseSize);
 Bool   ProgressSetPercentage (uint16_t wPercentage);
@@ -146,7 +146,7 @@ int16_t    tot_strings(void);
 Bool   kernel_reload_vocs(void);
 void   delete_spaces(void);
 
-uchar   save_sp;
+static uchar   save_sp;
 
 static  void pass3_special_recode(CSTR_line ln);
 void pass3_table_points_suspension(CSTR_line ln);

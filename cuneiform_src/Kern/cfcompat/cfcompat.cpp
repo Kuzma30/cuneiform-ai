@@ -566,7 +566,8 @@ make_path(char *opath, const char *dir, const char *basename, const char *ext) {
 
 	if(dir) {
 		strcat(opath, dir);
-		if(opath[strlen(opath) - 1] != dirsep) {
+		size_t len = strlen(opath);
+		if(len > 0 && opath[len - 1] != dirsep) {
 			strcat(opath, dirseps);
 		}
 	}

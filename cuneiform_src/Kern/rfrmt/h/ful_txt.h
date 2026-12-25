@@ -472,8 +472,6 @@ void MyUnionRect(SRECT *s1,SRECT *s2,SRECT *u);
   extern int16_t *NumStr;//[nc]
   extern uint32_t *UserNumber;//[nc]
   extern uint32_t *FragFlag;//[nc]
-  extern SRECT *BndCol;//[nc]
-  extern STAT_COL *StatCol;//[nc]
   extern int len_col,k_colt,slope,k_frm,space;
   extern char name[80],name1[LEN_PATH];
   extern int k_col[MAX_LEV+1],k_lev; extern LEV **knot; //Дерево
@@ -496,7 +494,6 @@ void MyUnionRect(SRECT *s1,SRECT *s2,SRECT *u);
   #endif
   extern char FileParSpel[MAXFILENAME],FileParSpelOut[MAXFILENAME];
   //--КОРРЕКТОР ПО ОДНОРОДНОСТИ
-  extern FEAT_LET FeatLet[256];
   extern uchar **ClustOCR;extern int K_Clust;
   //---WORK---
   extern uchar buf[1024],buf1[1024];

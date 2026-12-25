@@ -76,7 +76,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "leo_func.h"
 
 extern int  LEO_error_code;
-extern int nNdxWid , nNdxHei;
 extern uchar nIsPrint;
 
 // data from module LEO.C
@@ -85,7 +84,6 @@ extern uchar leo_alpha_type, prn_roma_regim;
 extern Bool32 leo_enable_fon_recog;
 
 // data from module LEO_DLL.C
-extern Bool32 leo_enable_stored;
 extern int32_t  leo_typ_of_font, leo_MSK_ndx[];
 
 static void leo_compress_prn( RecVersions *v)

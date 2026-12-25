@@ -104,11 +104,11 @@ static  Rect16  ed_rect[100];
 static  int32_t   ed_nvers;
 ;
 
-struct  vers_ref            ed_vrs;
-struct  bit_map_ref         bmr;
-struct  fragm_disk          ed_fd={0};
-struct  fragm_disk_descr    ed_fdd={0};
-struct  sheet_disk_descr    ed_sdd={0};
+static struct  vers_ref            ed_vrs;
+static struct  bit_map_ref         bmr;
+static struct  fragm_disk          ed_fd={0};
+static struct  fragm_disk_descr    ed_fdd={0};
+static struct  sheet_disk_descr    ed_sdd={0};
 
 // Nick 27.01.2001
 // Nick 18.06.2001

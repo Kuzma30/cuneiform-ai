@@ -90,11 +90,9 @@ extern int Width;
 extern double inf_prob;
 extern uchar ImageName[CPAGE_MAXNAME];
 extern Handle NegRecD;
-extern Handle NegResD;
 extern Handle NegRecDC;
 extern Handle MainWindowD;
 extern Handle RecOneLetter;
-extern Handle PrintResConsole;
 extern Handle hShowNegComps;
 
 /*----------------------------------------------------------------------------*/

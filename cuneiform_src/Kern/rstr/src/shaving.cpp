@@ -626,8 +626,8 @@ void main (int16_t argc, char **argv)
 # define DP8     (IS_DELETABLE (x - 1, y))
 
 # define PATH_LEN   8
-int16_t path_x [PATH_LEN] = { -1,  0,  1,  1,  1,  0, -1, -1 };
-int16_t path_y [PATH_LEN] = { -1, -1, -1,  0,  1,  1,  1,  0 };
+static int16_t path_x [PATH_LEN] = { -1,  0,  1,  1,  1,  0, -1, -1 };
+static int16_t path_y [PATH_LEN] = { -1, -1, -1,  0,  1,  1,  1,  0 };
 
 # include <stdio.h>
 
@@ -874,7 +874,7 @@ typedef struct
       const char *string;
       } SHAPE;
 
-SHAPE picture_shape [] =
+static SHAPE picture_shape [] =
 {
     7, 7, "*?.?.?* ",
     6, 6, "*?.?.*  ",

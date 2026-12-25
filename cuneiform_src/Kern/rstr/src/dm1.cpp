@@ -84,7 +84,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 static struct cut_elm cut_pnts[64];
 static struct {int16_t row,col,count;} debug_try_cut ={0};
 
-struct cut_elm *my_cut_points;  //ALIK 01-31-96 04:56pm
+static struct cut_elm *my_cut_points;  //ALIK 01-31-96 04:56pm
 
 static SVERS sv00, svown;
 static B_LINES my_bases;
@@ -123,7 +123,7 @@ static uchar dust_mon_flag;
 extern int16_t line_number;
 extern FILE *dbg_f;
 static void corr_cut();
-c_comp * env_to_show;
+static c_comp * env_to_show;
 
 static char log_str[256], *log_s;
 

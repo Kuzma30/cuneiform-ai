@@ -78,10 +78,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 
-int16_t nStrings;
+static int16_t nStrings;
 extern int16_t nIncline;
-CCOM_handle HCCOM;
-CPAGE_page HCPAGE;
+static CCOM_handle HCCOM;
+static CPAGE_page HCPAGE;
 
 struct PL;
 struct PL

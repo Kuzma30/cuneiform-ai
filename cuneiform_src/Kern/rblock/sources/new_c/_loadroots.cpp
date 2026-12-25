@@ -88,7 +88,7 @@ static std::vector<RPIC_Comp_Rect> BigLetters;
 
 // The page matrix cells; CellsPage is the view (NULL when freed).
 static std::vector<uchar> CellsPageStorage;
-uchar *CellsPage = NULL;
+static uchar *CellsPage = NULL;
 
 void CellsPageFree (void)
 {

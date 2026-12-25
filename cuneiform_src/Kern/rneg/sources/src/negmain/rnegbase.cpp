@@ -62,9 +62,9 @@ double inf_neg_black=.65;
 double sup_neg_black_del=.7;
 double weak_neg_black_del=.1;
 
-Handle NegResD;
+static Handle NegResD;
 Handle MainWindowD;
-Handle PrintResConsole;
+static Handle PrintResConsole;
 double inf_prob=.6;
 
 

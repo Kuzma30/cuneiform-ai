@@ -78,7 +78,7 @@ int32_t   dif_typ_of_font=0;
 
 extern int16_t broken_ii;
 extern uchar broken_flag;
-uchar  cutl_flag, cutr_flag;
+static uchar  cutl_flag, cutr_flag;
 
 DIF_FUNC(void)  DIFSetFont( int32_t typ_of_font)
 {

@@ -158,16 +158,13 @@ typedef struct tagSETUP_GENERATE_TREE
 	int16_t size_x,size_y; //standard sizes of symbols in page
 } SETUP_GENERATE_TREE;
 
-int16_t   FlagOdinSectorOdnaColonka = FALSE;
-int16_t   MaxLev;
+static int16_t   FlagOdinSectorOdnaColonka = FALSE;
+static int16_t   MaxLev;
 const char    *errRtf="ED_RTF";
 Rect16  *RectFragm;
-FRAME   *ArrFrm;
+static FRAME   *ArrFrm;
 
-extern  int16_t SizeYGlobUpp;
 extern  SUB_ALLOC SubZn;
-extern  int16_t MonoSpaceAllPage;
-extern  int16_t HeiStrAllPage;
 extern  uint32_t   RtfWriteMode;
 
 /*

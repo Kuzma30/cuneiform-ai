@@ -73,7 +73,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	static double Myy_6;		// д [delta3(y)]
 		// tensor of inertia on center mass coords;
 
-	double xx1, xx2, yy;
+	static double xx1, xx2, yy;
 	static double sum;
 
 void TPuanso::flashPuanso( void ){

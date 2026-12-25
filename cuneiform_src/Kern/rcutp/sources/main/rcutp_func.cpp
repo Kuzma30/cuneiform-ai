@@ -70,7 +70,7 @@ extern  int16_t      minrow,bbs1,bbs2,bbs3,bbs4,Nb1,Nb2,Nb3;
 
 void snap_clear_screen(void);
 
-int16_t up_position,dw_position;
+static int16_t up_position,dw_position;
 static int16_t Alik_count_int_number(pchar Praster,int16_t len_row);
 int16_t LeftDistance(uchar *RASTER, int16_t NWIDTH);
 int16_t RightDistance(uchar *RASTER, int16_t NWIDTH);

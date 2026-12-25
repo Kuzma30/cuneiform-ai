@@ -95,8 +95,8 @@ int16_t NumCol;
 int16_t *NumStr;//[nc]
 uint32_t *UserNumber;//[nc]
 uint32_t *FragFlag;//[nc]
-SRECT *BndCol;//[nc]
-STAT_COL *StatCol;//[nc]
+static SRECT *BndCol;//[nc]
+static STAT_COL *StatCol;//[nc]
 //int k_colt,slope,space;
 int k_col[MAX_LEV+1],k_lev; //Дерево
 //---Из секции имен баз---
@@ -108,7 +108,7 @@ TITLE_WORD ***TitleWord;//[nc][ns][nw]
 PAR_FUL par_ful;
 //char AlphabetAllow[256];
 //--КОРРЕКТОР ПО ОДНОРОДНОСТИ
-FEAT_LET FeatLet[256];
+static FEAT_LET FeatLet[256];
 //---WORK---
 /* End of things brought from ful_txt.h. */
 
@@ -151,8 +151,8 @@ extern int ConsMess( const char* str, ... );
 #endif
 int TypeDoc;
 */ // !!! Art - устарело
-int16_t MonoSpaceAllPage;
-int16_t HeiStrAllPage;
+static int16_t MonoSpaceAllPage;
+static int16_t HeiStrAllPage;
 /* // !!! Art - устарело
 int getchW(void);
 
@@ -172,8 +172,8 @@ int SaveFullOutTiger(char *FileName);
 //FileNameOut - имя выходного файла
 //Return: 0 - OK
 //
-uint16_t NumZ,NumW,NumS;
-int16_t SizeYGlobUpp;
+static uint16_t NumZ,NumW,NumS;
+static int16_t SizeYGlobUpp;
 int IsB1(uchar a)
 { if((FeatLet[a].Chif && a != ',' && a != '.' && a != '-') ||
      (FeatLet[a].Let &&  a != '-' && a != '\'' &&

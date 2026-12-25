@@ -289,10 +289,10 @@ int32_t read_all_vtab( int16_t tabn, char *buff)
 /*                                                                     */
 /***********************************************************************/
 
-int16_t perebor_threshold;
-uchar * tempword;
+static int16_t perebor_threshold;
+static uchar * tempword;
 #define MAX_PART_VARS 36
-int16_t part_var_counter;
+static int16_t part_var_counter;
 
 int16_t check_cancel( uint16_t);
 static int16_t obj_number, sp_n;

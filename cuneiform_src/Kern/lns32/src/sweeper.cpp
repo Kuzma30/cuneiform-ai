@@ -71,9 +71,9 @@ static  TImageRead  __f_rd = NULL;
 static  TImageClose __f_cl = NULL;
 
 //*******************Rom********************
-   RomBubble* Romptr;// = new RomBubble ;
+   static RomBubble* Romptr;// = new RomBubble ;
    //Romptr->next = NULL;
-   RomBubble* Romptr3 = Romptr;
+   static RomBubble* Romptr3 = Romptr;
    //div_t div_result;
 //******************************************
 

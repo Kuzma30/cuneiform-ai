@@ -79,7 +79,7 @@ extern uchar fax1x2;	// MK NEW 06.01.1993
 //////extern uchar left0[], right0[];	// MK NEW 19.01.1993
 /*......................................................................*/
 #ifdef	MKPRINT_ENABLE				// MK OTLADKA Variables
-extern	uint16_t	mkm1, mkm2, mkm3, mkm4, mkm5;
+extern	uint16_t	mkm1, mkm2;
 extern	uint16_t	mkma, mkmb, mkmc, mkmd, mkme;
 extern	uint16_t	d,d0,d1,d2,d3,d4,d5,d6,d7,d8,d9;
 #endif

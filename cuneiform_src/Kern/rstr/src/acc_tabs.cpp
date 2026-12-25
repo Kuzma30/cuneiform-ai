@@ -67,7 +67,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 // RCM.C
 
-uint16_t accent_tab_lat[256] =
+static uint16_t accent_tab_lat[256] =
 	{
    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 // 0
@@ -103,7 +103,7 @@ uint16_t accent_tab_lat[256] =
 //    n~ o` o' o^ o~ o:        u` u' u^ u:  y'    y:
    };
 
-	uint16_t accent_tab_rus[256] = {
+	static uint16_t accent_tab_rus[256] = {
    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 // 0
    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -781,7 +781,7 @@ static uchar alph_digital[256]={
  // русский, английский и цифровой !!!
 uchar fon_alphabet_language[3][256];
 
-uchar *alphabet_language[PUMA_LANG_TOTAL]={	// 31.08.2000 E.P.
+static uchar *alphabet_language[PUMA_LANG_TOTAL]={	// 31.08.2000 E.P.
 alph_english        , // LANG_ENGLISH     0
 alph_english        , // LANG_GERMAN      1
 alph_english        , // LANG_FRENCH      2

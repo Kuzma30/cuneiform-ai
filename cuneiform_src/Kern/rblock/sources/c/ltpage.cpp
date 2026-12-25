@@ -91,7 +91,6 @@ template <class T> static inline T *vb_resize (std::vector<T> &v, size_t n)
 
 uchar * PageMatrix;  ////  [PAGE_MATRIX_SIZE];
 static std::vector<uchar> PageMatrix_storage;
-extern uchar *CellsPage;
 
 static Bool bPageMatrixInitialized = FALSE;
 

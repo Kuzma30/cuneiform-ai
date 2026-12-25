@@ -89,8 +89,8 @@ uchar   language;
 Bool32  enable_save_stat=FALSE;
 uchar   save_event_txt[36],save_eventr_txt[36];
 uchar   save_event_txts[80],save_eventr_txts[80];
-uchar *events_treeh=NULL, *events_tree_rth=NULL;  // event tables hnd
-uchar *events_treep=NULL, *events_tree_rtp=NULL;  // event tables prn
+static uchar *events_treeh=NULL, *events_tree_rth=NULL;  // event tables hnd
+static uchar *events_treep=NULL, *events_tree_rtp=NULL;  // event tables prn
 uchar *events_tree=NULL,  *events_tree_rt=NULL;  // event tables
 extern c_comp wcomp;         // working component structure
 extern version* start_rec;   // ptr to answer
@@ -192,7 +192,7 @@ int32_t evn_tab_init_prn(const char *file1, const char *file2 )
 
 
 
-int evn_active=0, evn_active_prn=0;
+static int evn_active=0, evn_active_prn=0;
 uchar ev_rt_num_ln,ev_num_ln;
 
 EVN_FUNC(Bool32)  EVNInitPRN(void)
@@ -335,7 +335,7 @@ return i;
 
 }
 
-uchar evn_multy_lpool[6000+2];
+static uchar evn_multy_lpool[6000+2];
 EVN_FUNC(uchar *)  EVNMakeLine( RecRaster   *rRaster , int32_t parm)
 {
 MN *mn=NULL;

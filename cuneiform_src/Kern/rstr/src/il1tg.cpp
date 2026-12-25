@@ -139,9 +139,9 @@ struct nose_struct
     int16_t y;
 };
 
-version    oa_src_vers[MAX_VERS];
-uchar       oa_src_nvers;
-int16_t        oa_accent_existing_flag;
+static version    oa_src_vers[MAX_VERS];
+static uchar       oa_src_nvers;
+static int16_t        oa_accent_existing_flag;
 
 static void oacell                  (cell *);
 static void eccell                  (cell *);

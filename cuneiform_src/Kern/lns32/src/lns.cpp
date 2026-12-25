@@ -72,7 +72,7 @@ static Err16 lnserr = ER_NONE;
 
 /////////////////////////////////////////////////
 static int nSquares = 0;
-Rect16 BlackSquares[256]={0};
+static Rect16 BlackSquares[256]={0};
 
 static void ResetBlackSquares()  // call on new page
 {
@@ -94,7 +94,7 @@ void RegisterBlackSquare(int left, int top, int right, int bottom )
 
 /////////////////////////////////////////////////
 static int nCheckBoxes = 0;
-Rect16 CheckBoxes[256] = {0};
+static Rect16 CheckBoxes[256] = {0};
 
 static void ResetCheckBoxes()  // call on new page
 {

@@ -93,7 +93,7 @@ char local_grey_ctb[256] = "page6666";
 char local_ctb_name[256] = "ct666666";
 
 uchar * (*local_ret_error_str)(uint32_t dwError);
-uint32_t local_ret_error_code = 0;
+static uint32_t local_ret_error_code = 0;
 typedef uchar *(*fun_error)(uint32_t);
 static uchar lnOcrPath[256], lnOcrLingPath[256];
 static void store_colors(CSTR_line lino);
@@ -157,7 +157,7 @@ uchar convert_eng_liga(uchar c);
 #include "alik_rec.h"
 #include  "alphabet.h"
 
-Bool32 enable_pass2 = TRUE;
+static Bool32 enable_pass2 = TRUE;
 static Bool32 stop_user = FALSE;
 uchar valid_word_number = 0;
 version * start_rec, *rec_ptr;
@@ -376,11 +376,11 @@ static const char *tabevn2[] = { "rec2.dat", // LANG_ENGLISH   0
 uchar * CellsPage_rstr, *CellsPageEnd_rstr;
 uchar * MemForCutPoints, *MemForCutPointsTwo;
 uchar * ForRaster1;
-uchar * ForRaster2;
+static uchar * ForRaster2;
 uchar * ForRaster3;
 uchar * ED_file_bound, *ED_file_end;
 puchar kit_curr, kit_end, kit_start;
-int32_t kit_size = 65536* 4 ;
+static int32_t kit_size = 65536* 4 ;
 uint16_t wHeightRC = 0;
 uint16_t wLowRC = RSTR_ERR_NO;
 
@@ -415,10 +415,10 @@ static int32_t nResolutionY = 300; // setup in RSTR_SetOptions
 
 //=============== Code implementation ======
 puchar tableBOX = NULL; /* BOX table memory start */
-puchar box_pool = NULL; /* boxes pool for extr_comp */
-puchar memory_pool = NULL, memory_pool_end = NULL;
+static puchar box_pool = NULL; /* boxes pool for extr_comp */
+static puchar memory_pool = NULL, memory_pool_end = NULL;
 extern puchar load_BOX(puchar end);
-int32_t memory_length;
+static int32_t memory_length;
 uchar line_scale = 0, line_alphabet = 0, line_minus = 0, line_pointsusp = 0; // need setup after calculation in ExStr
 Bool line_readyBL = FALSE, line_BL = FALSE, line_handfragment = FALSE,
 		line_rerecog = FALSE;

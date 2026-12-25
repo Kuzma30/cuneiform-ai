@@ -70,7 +70,7 @@
 int size_inv = 0;
 int size_event = 0;
 int size_cupoint = 0;
-int size_comp = 0;
+static int size_comp = 0;
 int size_line = 0;
 
 

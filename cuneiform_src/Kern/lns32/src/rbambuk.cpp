@@ -67,7 +67,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
     #endif
 
-   TSegBambuk* sb_ = NULL;
+   static TSegBambuk* sb_ = NULL;
 
 Bool        TRasterBambuk::makeIt( TSegBambuk* sb ) //build rasters by segbambuk
 	{

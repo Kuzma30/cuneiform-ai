@@ -73,7 +73,7 @@ char* ChangNameEx( char* szPath, const char* szNameEx )
    return szPath;
 }
 
-char   szIniFileName[_MAX_PATH]={0};
+static char   szIniFileName[_MAX_PATH]={0};
 
 
 LNS_FUNC( uint32_t ) LnsGetProfileInt(const char* szKey, int nDefault)

@@ -78,8 +78,8 @@ extern uint16_t actual_resolution;
 extern uchar fax1x2;
 
 #define WORDMAX  100
-struct word_inf {cell *c; int16_t dens,n;} bld[WORDMAX];
-int16_t nw;
+struct word_inf {cell *c; int16_t dens,n;} static bld[WORDMAX];
+static int16_t nw;
 
 static void italic(cell *);
 static int16_t linerev(int16_t,int16_t *);
@@ -107,12 +107,12 @@ struct B { int16_t mid; // Е═Ю═╙Б╔Ю╗АБ╗╙═
            };
 typedef struct B STAT;
 
-STAT    stat_tabgi[256];
-STAT    stat_tabss[256];
-STAT    stat_tabgs[256];
-STAT    stat_tabcr[256];
-STAT    stat_tabmd[256];
-STAT *  stat_tab;
+static STAT    stat_tabgi[256];
+static STAT    stat_tabss[256];
+static STAT    stat_tabgs[256];
+static STAT    stat_tabcr[256];
+static STAT    stat_tabmd[256];
+static STAT *  stat_tab;
 
 #endif
 
@@ -480,7 +480,7 @@ static void serif(cell *c)
  }
 
 int16_t pitchsize=0;
-int16_t averwid;
+static int16_t averwid;
 
 #define LSTRMAX 300
 #define LSTRMIN 5

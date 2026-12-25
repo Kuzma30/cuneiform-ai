@@ -83,8 +83,8 @@ typedef struct { int flag; int part; int coord; } UsedTag;
 
 
 
-	PPSArray<XSEGM> h_lns;
-	PPSArray<XSEGM> v_lns;
+	static PPSArray<XSEGM> h_lns;
+	static PPSArray<XSEGM> v_lns;
  static PPSArray<XPoint16> h1_lns;
  static	PPSArray<XPoint16> v1_lns;
  static	PPSArray<XPoint16> hlink;
@@ -99,13 +99,13 @@ typedef struct { int flag; int part; int coord; } UsedTag;
  static	PPSArray<int>   XLnsOrder;
  static	PPSArray<int>   XpARank;
  static	PPSArray<int>   XpBRank;
-   PPSArray<Bool>  HMarkedNoise;
-   PPSArray<Bool>  VMarkedNoise;
+   static PPSArray<Bool>  HMarkedNoise;
+   static PPSArray<Bool>  VMarkedNoise;
  static	PPSArray<XPoint16> StripLine;
-	PPSArray<XPoint16> Hlev;
-	PPSArray<XPoint16> Vlev;
+	static PPSArray<XPoint16> Hlev;
+	static PPSArray<XPoint16> Vlev;
 
-        PPSArray<ADJ>      ADJA;
+        static PPSArray<ADJ>      ADJA;
 
 
 

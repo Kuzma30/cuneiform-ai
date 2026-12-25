@@ -199,10 +199,10 @@ extern int32_t sz_work_raster, sz_work_raster_1;
 extern BOX *dl_last_in_chain;
 //========== Global data
 uchar       language=-1;
-TImageOpen  Tiger_ImageOpen;
-TImageRead  Tiger_ImageRead;
-TImageClose Tiger_ImageClose;
-Tiger_ProcComp    Tiger_ProcessComp;
+static TImageOpen  Tiger_ImageOpen;
+static TImageRead  Tiger_ImageRead;
+static TImageClose Tiger_ImageClose;
+static Tiger_ProcComp    Tiger_ProcessComp;
 int32_t   box_number=BOX_NUMBER;
 uchar   fax1x2=0,matrix=0;
 uint16_t  actual_resolution;
@@ -1173,7 +1173,7 @@ struct big_merge_struct
 
 typedef struct big_merge_struct BM;
 
-BM W;
+static BM W;
 
 static void frame_hist (MN *mn);
 uchar* frame_cut_MN(int16_t, int16_t);
@@ -1411,9 +1411,9 @@ static void frame_select()
 }
 //----------------------- Frame cut ---------------------------------------
 
-MN * frame_comp;
-int16_t frame_upper, frame_comp_col, frame_height;
-BOX * frame_end;
+static MN * frame_comp;
+static int16_t frame_upper, frame_comp_col, frame_height;
+static BOX * frame_end;
 static void frame_put (uchar* p, int16_t x, int16_t l, int16_t from, int16_t to);
 
 void frame_cut_MN_set (MN *mn)                  //AK 14.03.97 void

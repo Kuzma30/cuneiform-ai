@@ -92,7 +92,7 @@ static puchar rstr;
 static int16_t italic;
 static B_LINES bl;
 static cell *clist[4];
-puchar sv_fantom=NULL;
+static puchar sv_fantom=NULL;
 
 static void order();
 static void bad_to_dust();

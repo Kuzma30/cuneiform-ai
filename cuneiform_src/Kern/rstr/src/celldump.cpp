@@ -70,7 +70,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 # define CELLDUMP_SNAP_PASS 'h'
 
-cell *dump_list = NULL;
+static cell *dump_list = NULL;
 
 void setup_dump (void)
 {

@@ -206,7 +206,7 @@ static void  improve_proN();
 Bool test_cell(cell *c);
 //void Leo_ContStoreC(cell *c);
 /******* Global variable *********/
-perc_struct *gpt;
+static perc_struct *gpt;
 
 
 void number( void ) // Andrew for compose number

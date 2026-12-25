@@ -100,7 +100,7 @@ static int16_t kill_version( uchar prob);
   extern uchar enable_table_recog; // Oleg : 10-02-95 09:05pm : sheet version
   extern Bool test_alphabet_elem(uchar let);
 /*......................................................................*/
-uint16_t mkm3=0x3333,	// MK Variables
+static uint16_t mkm3=0x3333,	// MK Variables
 	mkm4=0x4444, mkm5=0x5555;
 #ifdef	MKPRINT_ENABLE
 uint16_t	mkma=0xAAAA, mkmb=0xBBBB, mkmc=0xCCCC, mkmd=0xDDDD, mkme=0xEEEE;

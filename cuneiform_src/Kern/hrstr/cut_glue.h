@@ -110,26 +110,19 @@ typedef struct raster_struct raster;
 //cg_main.c
  extern uchar sticks_left_to_bad[];
  extern uchar letters_left_to_bad[];
- extern char *results_left_to_bad[];
  extern uchar prob_left_to_bad[];
  extern uchar sticks_right_to_bad[];
  extern uchar letters_right_to_bad[];
- extern char *results_right_to_bad[];
  extern uchar prob_right_to_bad[];
 
  extern B_LINES my_bases; //базовые линии
- extern int16_t        blank; //ширина пробела
  extern int16_t minw;         //минимальная ширина буквы
  extern int16_t minp;         //минимальная ширина точки
- extern int16_t ps3;          // 1/3 высоты строчной буквы
- extern int16_t sym_dist;     //среднее расстояние между символами
  extern int16_t sym_width;    //средняя ширина символа
- extern int16_t cut_width;    //при ширине > cut_width можно резать
 
  extern char snap_text[],*snap;
 
  extern uchar trs2;             // >trs2 - буква хорошая во всех отношениях
- extern uchar trg;              //порог для склеивания
 
 //---------------------  macros  --------------------------------------
 

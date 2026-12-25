@@ -77,7 +77,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 uint16_t      gwHeightRC_rver = 0;      // Уникальный номер библиотеки в одном сеансе
 uint16_t      gwLowRC_rver    = ER_ROUGH_NONE;      // Ошибки в работе библиотеки
 static HANDLE      ghStorage  = NULL;   // Указатель на хранилище
-Handle RltVertix_VL; // корневая вершина отладки для верификации линий
+static Handle RltVertix_VL; // корневая вершина отладки для верификации линий
 /*------------extern functions------------------------------------------------*/
 /*------------own functions---------------------------------------------------*/
 void   SetReturnCode_rverline (uint16_t rc);

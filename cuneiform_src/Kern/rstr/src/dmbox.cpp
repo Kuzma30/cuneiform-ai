@@ -80,12 +80,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define RASTER_SIZE 128*64/8
 #define RASTER_WIDTH_B 128/8
-int16_t my_Ps;
+static int16_t my_Ps;
 
 servBOX SBOX;
 #define WIDE5x3  170
-servBOX SBOX5x3;
-uchar  bool5x3;
+static servBOX SBOX5x3;
+static uchar  bool5x3;
 
 extern uchar db_pass;  // current pass letter
 extern int16_t best_answer_BOX;

@@ -57,7 +57,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <memory.h>
 #include "mmx.h"
 
-uint32_t bit_cnt_mmx[256*256];
+static uint32_t bit_cnt_mmx[256*256];
 
 MMX_FUNC(void) MMX_ind_setup_table(uint32_t *bit_cnt0) {
     memcpy(bit_cnt_mmx, bit_cnt0, 256*256*sizeof(uint32_t));

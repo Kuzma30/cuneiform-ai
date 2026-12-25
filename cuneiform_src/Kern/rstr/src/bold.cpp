@@ -68,8 +68,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 cell *SHAVE_CELL;
 char *SHAVE_RASTER;
 char *SHAVE_FLAGS;
-int16_t SHAVE_HEIGHT;
-int16_t SHAVE_WIDTH ;
+static int16_t SHAVE_HEIGHT;
+static int16_t SHAVE_WIDTH ;
 
 Bool boldshave(cell *C,int16_t method)
 //

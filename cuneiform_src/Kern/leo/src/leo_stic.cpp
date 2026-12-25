@@ -82,9 +82,9 @@ extern int32_t  leo_typ_of_font;
 extern uchar    leo_alpha_type,prn_roma_regim;
 
 // для осмысленности assert
-int32_t try_call_vec = 0;
+static int32_t try_call_vec = 0;
 
-int32_t   leo_stick_nose_1;
+static int32_t   leo_stick_nose_1;
 
 static int leo_av_inc=0, leo_av_inc_n=0,leo_av_inc1=0, leo_av_inc_n1=0, is_pool=0, save_w, save_h;
 static uint16_t save_pool[4096];

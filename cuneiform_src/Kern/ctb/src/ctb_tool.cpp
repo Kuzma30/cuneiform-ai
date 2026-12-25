@@ -98,8 +98,8 @@ Bool32  CTB_files_init(const char *file_name,uchar *data,int16_t maxX,int16_t ma
 //********************************************************************
 //************ global data : *****************************************
 //********************************************************************
-int32_t   ctb_err_code = CTB_ERR_NONE;   // error code
-char * ctb_tmp_dir=NULL;
+static int32_t   ctb_err_code = CTB_ERR_NONE;   // error code
+static char * ctb_tmp_dir=NULL;
 CTB_FUNC(char) local_grey_ctb[256] = "page6666";
 CTB_FUNC(char) local_ctb_name[256] = "ct666666";
 //********************************************************************

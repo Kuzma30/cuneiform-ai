@@ -2685,11 +2685,11 @@ int ReadRtfColorTable(struct StrRtfOut far *rtf)
     return 0;                 // successful
 }
 
-char brdS[]="brdrs";
-char brdSh[]="brdrsh";
-char brdDot[]="brdrdot";
-char brdDash[]="brdrdash";
-char brdDb[]="brdrdb";
+static char brdS[]="brdrs";
+static char brdSh[]="brdrsh";
+static char brdDot[]="brdrdot";
+static char brdDash[]="brdrdash";
+static char brdDb[]="brdrdb";
 
 char* GetLiteralBorderType(int type)
 {

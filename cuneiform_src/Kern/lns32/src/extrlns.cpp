@@ -96,13 +96,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "rombabble.h"
    //*******************Rom********************
-   RomBubble*	Rptr = NULL;
-   RomBubble*	Rptr2 = NULL;
-   RomBubble*	Rptr3 = NULL;
-   CRomBabble*	RBlockFirst = NULL;
-   CRomBabble*	RBlockCurrent = NULL;
-   CRomBabble*	RBlockPrev = NULL;
-   int			Romi = 0;
+   static RomBubble*	Rptr = NULL;
+   static RomBubble*	Rptr2 = NULL;
+   static RomBubble*	Rptr3 = NULL;
+   static CRomBabble*	RBlockFirst = NULL;
+   static CRomBabble*	RBlockCurrent = NULL;
+   static CRomBabble*	RBlockPrev = NULL;
+   static int			Romi = 0;
    //******************************************
 
 

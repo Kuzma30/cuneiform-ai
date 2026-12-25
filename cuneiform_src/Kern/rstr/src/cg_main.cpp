@@ -161,7 +161,7 @@ typedef struct grup_struct grup;
  static char ltmp25[] = "п"; /* у */
  static char ltmp26[] = "П"; /* ├ */
 
- char *results_left_to_bad[] = {
+ static char *results_left_to_bad[] = {
          ltmp0, ltmp1, ltmp2, ltmp3, ltmp4, ltmp5, ltmp6, ltmp7, ltmp8, ltmp9,
          ltmp10, ltmp11, ltmp12, ltmp13, ltmp14, ltmp15, ltmp16, ltmp17, ltmp18, ltmp19,
          ltmp20, ltmp21, ltmp22, ltmp23, ltmp24, ltmp25, ltmp26
@@ -216,7 +216,7 @@ typedef struct grup_struct grup;
  static char tmp27[] = "Ж"; /* К */
  static char tmp28[] = "м"; /* л */
 
- char *results_right_to_bad[] =
+ static char *results_right_to_bad[] =
    {tmp0, tmp1, tmp2, tmp3, tmp4, tmp5, tmp6, tmp7, tmp8, tmp9,
     tmp10, tmp11, tmp12, tmp13 ,tmp14 ,tmp15, tmp16, tmp17, tmp18, tmp19,
     tmp20, tmp21, tmp22, tmp23 ,tmp24 ,tmp25, tmp26, tmp27, tmp28};
@@ -243,19 +243,19 @@ typedef struct grup_struct grup;
   {"023456789абвгезиклнопрстуфхцчъьэяАБВГЕЗИКЛНОПРСТУФХЦЧЪЬЭЯЁёў°¤"};
 
  B_LINES my_bases; //базовые линии
- int16_t        blank; //ширина пробела
+ static int16_t        blank; //ширина пробела
  int16_t minw;         //минимальная ширина буквы
  int16_t minp;         //минимальная ширина точки
- int16_t ps3;          // 1/3 высоты строчной буквы
- int16_t sym_dist=0;   //среднее расстояние между символами
- int16_t line_sym_width=0;  //средняя ширина символа в строке
+ static int16_t ps3;          // 1/3 высоты строчной буквы
+ static int16_t sym_dist=0;   //среднее расстояние между символами
+ static int16_t line_sym_width=0;  //средняя ширина символа в строке
  int16_t sym_width=0;       // то же в текущем слове
- int16_t cut_width=0;  //при ширине > cut_width можно резать
+ static int16_t cut_width=0;  //при ширине > cut_width можно резать
 
  char snap_text[80]={0},*snap=snap_text;
 
  uchar trs2;             // >trs2 - буква хорошая во всех отношениях
- uchar trg;              //порог для склеивания
+ static uchar trg;              //порог для склеивания
 
 // char bs_cut_en=0;
 

@@ -87,7 +87,7 @@ static int16_t H;
 static int16_t curr_frag;
 static cell *clist[2];
 
-int16_t dist_point_of_i_1,dist_point_of_i_2,
+static int16_t dist_point_of_i_1,dist_point_of_i_2,
     dist_point_of_i_3,dist_point_of_i_b;
 
 int16_t AnglesCurve(uchar *raster,int16_t D_X,int16_t hei);

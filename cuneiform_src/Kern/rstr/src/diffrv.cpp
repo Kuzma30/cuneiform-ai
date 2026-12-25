@@ -196,7 +196,7 @@ static s_glue glc;
 static int16_t l_abris[80],r_abris[80];
 
 int16_t dnri_hook, top_dnri_hook;// bootom right hook samll russian italic letters III,II
-int16_t upri_hook, bot_upri_hook;
+static int16_t upri_hook, bot_upri_hook;
 int16_t uple_hook, bot_uple_hook;
 int16_t up_jack;
 /*

@@ -56,7 +56,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include"mmx.h"
 
-extern   uint32_t bit_cnt_mmx[];
 
 //
 //       uint32_t   MMX_anding (int32 * images, int32 * etalon, int32 limit)

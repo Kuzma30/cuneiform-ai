@@ -80,7 +80,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 extern std::vector<RECT>   *pInputArray;
 #endif
 
-int32_t	PageIncline2048 = 2048;
+static int32_t	PageIncline2048 = 2048;
 uint32_t  CountPict=0,CountTable=0;
 void    SetReturnCode_rfrmt(uint16_t rc);
 POINT   TemplateOffset;

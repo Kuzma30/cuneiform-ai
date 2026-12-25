@@ -90,11 +90,11 @@ static int16_t left_right_dist();
 /*************************************************************************/
 
 extern servBOX SBOX;
-uchar str_left[128];
-uchar str_right[128];
+static uchar str_left[128];
+static uchar str_right[128];
 
-uchar l_tab_shift[128];       // the tables of shifts ( avoiding italic
-uchar r_tab_shift[128];       //  and oblique )
+static uchar l_tab_shift[128];       // the tables of shifts ( avoiding italic
+static uchar r_tab_shift[128];       //  and oblique )
 
 #define ST_PEN_NUM 5
 static int16_t pen_for_staires[ST_PEN_NUM+1] = { 0, 14, 36, 60, 72, 120 };

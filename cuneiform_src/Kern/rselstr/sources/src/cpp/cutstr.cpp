@@ -75,13 +75,10 @@
 #define k_cut 1.8
 
 extern int inf_let_h;
-extern CPAGE_page HCPAGE;
 extern Handle MainWindowD;
 extern int medium_h;
 
 
-extern CCOM_handle HCCOM;
-extern FILE* f_cut_str;
 extern FILE* f_temp_cut;
 extern FILE* f_old_cut;
 

@@ -78,16 +78,16 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 #include "minmax.h"
 
-int16_t err;
+static int16_t err;
 static uint32_t bit_cnt_msk[66000];
-uint16_t Limii;
-short initiated=0;
-int nm, char_lst[16],number_lst[16],lst[16], ms[16];
+static uint16_t Limii;
+static short initiated=0;
+static int nm, char_lst[16],number_lst[16],lst[16], ms[16];
 char alphabet[256];
-int is_latin;
+static int is_latin;
 
-uint16_t iobraz[16],iobraz1[16],iobraz2[16];
-uint32_t obraz[32*4];
+static uint16_t iobraz[16],iobraz1[16],iobraz2[16];
+static uint32_t obraz[32*4];
 
 // Loaded mask tables; slot 0 means "no table". abc_n/abc/abc_ind/ptr_ind
 // point into the table chosen by MSKSetHndTab.
@@ -98,10 +98,10 @@ struct MskTable {
 };
 static std::vector<MskTable> tables(1);
 
-uint16_t abc_n;
-MSK_abc_ind *abc_ind;
-MSK_abc *abc;
-short *ptr_ind;
+static uint16_t abc_n;
+static MSK_abc_ind *abc_ind;
+static MSK_abc *abc;
+static short *ptr_ind;
 
 /***************************************************************/
 /***************************************************************/
@@ -109,7 +109,7 @@ short *ptr_ind;
 static void MMX_setup_obraz(uint32_t *obraz, uint16_t *iobraz,
                             uint16_t *iobraz2);
 
-uchar   *tmp_ptr;
+static uchar   *tmp_ptr;
 static void all_open(int32_t *image)
 {
     tmp_ptr = (uchar*)image;

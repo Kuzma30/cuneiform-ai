@@ -85,8 +85,8 @@ typedef struct spec_abc {
 		uchar    *  * postf;
 } SABC;
 
-SABC          SpABC[SP_ABC_NO];
-ArtFH  *        SpABCroot;
+static SABC          SpABC[SP_ABC_NO];
+static ArtFH  *        SpABCroot;
 
 /* ------------------------------------------------------------------ */
 

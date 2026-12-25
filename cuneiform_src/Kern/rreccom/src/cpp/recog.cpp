@@ -74,7 +74,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 uchar alphabet[256];
 uint16_t comp_max_h, comp_max_w, comp_min_h, comp_min_w;
-int16_t MaxScale;
+static int16_t MaxScale;
 
 
 extern uint16_t gwLowRC_rrec;

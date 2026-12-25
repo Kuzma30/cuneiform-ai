@@ -90,8 +90,8 @@ int   yRasterUpBreakLimit;
 int   yRasterDownBreakLimit;
 int   yRasterBreakLine;
 
-int   nOldRoots;
-ROOT  *pOldAfterRoots;
+static int   nOldRoots;
+static ROOT  *pOldAfterRoots;
 
 extern  CCOM_comp *get_CCOM_comp(PROOT r);
 extern  puchar make_raster_CCOM(CCOM_comp *cmp);

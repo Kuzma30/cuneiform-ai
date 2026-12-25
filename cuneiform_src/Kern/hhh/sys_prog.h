@@ -285,7 +285,7 @@ void  free_u(void *ptr, uint32_t size);
 void  ProjectPoint(Point16 *r,float tg_ang);
 
 /* ‘®®ЎйҐ­Ёп Ё ЇаҐ¤гЇаҐ¦¤Ґ­Ёп */
-extern char NameFuncErr[100],Buff[60]; extern short NumErr;
+extern char Buff[60]; 
 void PutMess(int num, char *str),
      ClearERR(void),
      WAR(int num, const char *str),

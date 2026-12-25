@@ -84,13 +84,13 @@ int inf_neg_h;
 int inf_neg_w;
 double neg_cut_black;
 double neg_cut_white;
-double neg_cut_str;
+static double neg_cut_str;
 int min_let_h;
 int min_let_w;
 //int max_let_h;
 //int max_let_w;
 int inf_betw_str_h;
-int sup_square;
+static int sup_square;
 /*----------------------------------------------------------------------------*/
 //Параметры
 

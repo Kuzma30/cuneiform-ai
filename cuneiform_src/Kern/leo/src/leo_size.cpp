@@ -174,15 +174,15 @@ static int allMetka[MAX_HEIGHT];
 
  #define INIT_SIZE 4096
  #define STEP_SIZE 256
- int allSize=0;
- int allLetter=0;
+ static int allSize=0;
+ static int allLetter=0;
  typedef struct tagLetInfo {
 	 int name;
      int width;
 	 int height;
 	 int cluster;
  } LetInfo;
- LetInfo *letInfo=NULL;
+ static LetInfo *letInfo=NULL;
 
 //////////////////
 LEO_FUNC(void) LEO_ClearStat(void)
@@ -720,7 +720,7 @@ static PROP_STR letters_prop_table_rus[256]={
         1,127 //
               };
 
-int32_t leo_narrow, leo_narrow_pen;
+static int32_t leo_narrow, leo_narrow_pen;
 extern uchar leo_alpha_type;
 #include "alphaset.h"
 

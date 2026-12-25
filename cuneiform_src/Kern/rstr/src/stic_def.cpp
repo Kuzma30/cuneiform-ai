@@ -76,7 +76,7 @@ extern int  mk_dis_for_liga_exm;	// 06.01.1994
 extern uchar left_letter_EEM;	// 17.01.1994
 /*......................................................................*/
 #ifdef	MKPRINT_ENABLE				// MK OTLADKA Variables
-extern uint16_t	mkm1, mkm2, mkm3, mkm4, mkm5;
+extern uint16_t	mkm1, mkm2;
 extern uint16_t	mkma, mkmb, mkmc, mkmd, mkme;
 extern uint16_t	d,d0,d1,d2,d3,d4,d5,d6,d7,d8,d9,d10;
 #endif
