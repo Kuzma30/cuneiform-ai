@@ -94,12 +94,7 @@ void BlockHorzHystogramBuild (BLOCK *p)
 
     nHystColumns = p -> Rect.yBottom - p -> Rect.yTop + 1;
 
-    pHystogram =(int*) malloc ((nHystColumns + 1) * sizeof (int));
-
-    if (pHystogram == NULL)
-        ErrorNoEnoughMemory ("in LTBREAK.C,BlockHorzHystogramBuild,part 1");
-
-    memset (pHystogram, 0, (nHystColumns + 1) * sizeof (int));
+    pHystogram = BlockHorzHystogramAlloc (p, nHystColumns + 1);
 
     for (pRoot = p -> pRoots; pRoot != NULL; pRoot = pRoot -> u1.pNext)
     {
@@ -130,13 +125,6 @@ void BlockHorzHystogramBuild (BLOCK *p)
             p -> nActualHeight++;
     }
 
-    if (p -> pHorzHystogram != NULL)
-    {
-        free (p -> pHorzHystogram);
-        p -> pHorzHystogram = NULL;
-    }
-
-    p -> pHorzHystogram = pHystogram;
 }
 
 void BlockCalculateBreakingParameters (BLOCK *p)

@@ -85,11 +85,7 @@ void BlocksHystogramsFreeData (void)
 
     for (p = pBlocksList; p != NULL; p = p -> pNext)
     {
-        if (p -> pHystogram != NULL)
-        {
-            free (p -> pHystogram);
-            p -> pHystogram = NULL;
-        }
+        BlockHystogramFree (p);
     }
 }
 

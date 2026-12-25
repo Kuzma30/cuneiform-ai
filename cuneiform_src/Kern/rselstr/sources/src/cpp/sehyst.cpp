@@ -82,12 +82,7 @@ void BlocksHystogramsAllocate (void)
     for (p = pBlocksList; p != NULL; p = p -> pNext)
     {
         p -> nHystColumns = p -> Rect.yBottom - p -> Rect.yTop + 1;
-        p -> pHystogram   =(int*) malloc (p -> nHystColumns * sizeof (int));
-
-        if (p -> pHystogram == NULL)
-            ErrorNoEnoughMemory ("in SEHYST.C,BlocksHystogramsAllocate,part 1");
-
-        memset (p -> pHystogram, 0, p -> nHystColumns * sizeof (int));
+        BlockHystogramAlloc (p, p -> nHystColumns);
     }
 }
 
@@ -162,11 +157,7 @@ void BlocksHystogramsFreeData (void)
 
     for (p = pBlocksList; p != NULL; p = p -> pNext)
     {
-        if (p -> pHystogram != NULL)
-        {
-            free (p -> pHystogram);
-            p -> pHystogram = NULL;
-        }
+        BlockHystogramFree (p);
     }
 }
 

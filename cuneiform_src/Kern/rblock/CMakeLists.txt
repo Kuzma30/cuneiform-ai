@@ -24,7 +24,6 @@ sources/c/ltbreak.cpp
 sources/c/lterrors.cpp
 sources/c/ltexcomp.cpp
 sources/c/lthand.cpp
-sources/c/lthlundo.cpp
 sources/c/lthyst.cpp
 sources/c/ltibreak.cpp
 sources/c/ltinclin.cpp

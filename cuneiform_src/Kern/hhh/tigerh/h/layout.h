@@ -78,6 +78,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # ifndef __LAYOUT_H_INCLUDE
 # define __LAYOUT_H_INCLUDE
 
+#include <vector>
 # include "ltconfig.h"
 # include "c_types.h"
 # include "lterrors.h"
@@ -143,12 +144,6 @@ typedef struct _Separator SEPARATOR;
 
 struct _Block;
 typedef struct _Block BLOCK;
-
-struct _RootBackup;
-typedef struct _RootBackup ROOT_BACKUP;
-
-struct _BackupCopy;
-typedef struct _BackupCopy BACKUP_COPY;
 
 
 /****************************************************************************
@@ -488,6 +483,48 @@ struct _Block
     int        hPicture;                   // Pit. Описание картинки
 };
 
+// A block as BlocksAddDescriptor creates it: the storage of its
+// hystograms lives here, pHorzHystogram / pHystogram point into it (NULL
+// when there is none).  Deleted by BlocksRemoveDescriptor.
+struct BlockNode : BLOCK
+{
+    std::vector<int> horzHystogram;
+    std::vector<int> hystogram;
+};
+
+inline BlockNode *BlockNodeOf (BLOCK *p)
+{
+    return static_cast<BlockNode *> (p);
+}
+
+// Zero-filled horizontal hystogram of n columns.
+inline int *BlockHorzHystogramAlloc (BLOCK *p, size_t n)
+{
+    std::vector<int> &v = BlockNodeOf (p) -> horzHystogram;
+    v.assign (n, 0);
+    return p -> pHorzHystogram = v.data ();
+}
+
+inline void BlockHorzHystogramFree (BLOCK *p)
+{
+    std::vector<int> ().swap (BlockNodeOf (p) -> horzHystogram);
+    p -> pHorzHystogram = NULL;
+}
+
+// Zero-filled strings-extraction hystogram of n columns.
+inline int *BlockHystogramAlloc (BLOCK *p, size_t n)
+{
+    std::vector<int> &v = BlockNodeOf (p) -> hystogram;
+    v.assign (n, 0);
+    return p -> pHystogram = v.data ();
+}
+
+inline void BlockHystogramFree (BLOCK *p)
+{
+    std::vector<int> ().swap (BlockNodeOf (p) -> hystogram);
+    p -> pHystogram = NULL;
+}
+
 extern BLOCK *pBlocksList;
 extern BLOCK *pTopBlocksList;
 extern int nNextBlockNumber;
@@ -657,37 +694,7 @@ Bool BlockBreakByRectangle (BLOCK *p, BLOCK **pq, BLOCK **pr,
 BLOCK *BlocksGlueTwo (BLOCK *p, BLOCK *q);
 void BlockRemove (BLOCK *p);
 
-/****************************************************************************
- *   Layout backup / restore procedures                                     *
- ***************************************************************************/
 #include "sheet.h"
-
-struct _RootBackup
-{
-    int16_t  nBlock;
-    ROOT *pNext;
-};
-
-struct _BackupCopy
-{
-    BACKUP_COPY  *pNext;
-    BACKUP_COPY  *pPrev;
-
-    ROOT_BACKUP  *pRootBackups;
-
-    int          nBlocks;
-    BLOCK        *pBlocks;
-
-    long         lPictures; // size of pictures buffer Pit 09-29-94 03:05pm
-    puchar        pPictures; //         pictures buffer
-
-    int          nSheets;   // зЁб«® в Ў«Ёж
-    SHT          *sht;      // Ёе ®ЇЁб вҐ«Ё
-};
-
-
-void LayoutBackup (void);
-void LayoutBackupFreeData (void);
 
 /****************************************************************************
  *   Hand layout functions                                                  *

@@ -130,12 +130,6 @@ typedef struct _Separator SEPARATOR;
 struct _Block;
 typedef struct _Block BLOCK;
 
-struct _RootBackup;
-typedef struct _RootBackup ROOT_BACKUP;
-
-struct _BackupCopy;
-typedef struct _BackupCopy BACKUP_COPY;
-
 
 /****************************************************************************
  *   Working with roots                                                     *
@@ -666,41 +660,10 @@ Bool BlockBreakByRectangle (BLOCK *p, BLOCK **pq, BLOCK **pr,
 BLOCK *BlocksGlueTwo (BLOCK *p, BLOCK *q);
 void BlockRemove (BLOCK *p);
 
-/****************************************************************************
- *   Layout backup / restore procedures                                     *
- ***************************************************************************/
 #include "sheet.h"
 
-struct _RootBackup
-{
-    int16_t  nBlock;
-    ROOT *pNext;
-};
-
-struct _BackupCopy
-{
-    BACKUP_COPY  *pNext;
-    BACKUP_COPY  *pPrev;
-
-    ROOT_BACKUP  *pRootBackups;
-
-    int          nBlocks;
-    BLOCK        *pBlocks;
-
-    long         lPictures; // size of pictures buffer Pit 09-29-94 03:05pm
-    puchar        pPictures; //         pictures buffer
-
-    int          nSheets;   // зЁб«® в Ў«Ёж
-    SHT          *sht;      // Ёе ®ЇЁб вҐ«Ё
-};
-
-extern BACKUP_COPY *pBC_First;
-extern BACKUP_COPY *pBC_Last;
-extern BACKUP_COPY *pBC_Current;
 extern int nBC_Copies;
 
-void LayoutBackup (void);
-void LayoutBackupFreeData (void);
 
 /****************************************************************************
  *   Hand layout functions                                                  *

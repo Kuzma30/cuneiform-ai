@@ -89,29 +89,11 @@ BLOCK *BlocksAddDescriptor (void)
 {
     if (pBlocksList == NULL)
     {
-        pBlocksList = (BLOCK*)malloc (sizeof (BLOCK));
-        if (pBlocksList == NULL)
-        {
-        #ifdef DebugFile
-                STRCPY(StringError,"BlocksAddDescriptor,if(pBlocksList==NULL)");
-        #endif
-        ErrorNoEnoughMemory ("in LTBLOCKS.C,BlockAddDescriptor;part 1");
-        }
-
-        memset (pBlocksList, 0, sizeof (BLOCK));
+        pBlocksList = new BlockNode ();
     }
     else
     {
-        pBlocksList -> pPrev =(BLOCK*) malloc (sizeof (BLOCK));
-        if (pBlocksList -> pPrev == NULL)
-        {
-        #ifdef DebugFile
-                STRCPY(StringError,"BlocksAddDescriptor,if(pPrev==NULL)");
-        #endif
-        ErrorNoEnoughMemory ("in LTBLOCKS.C,BlockAddDescriptor;part 2");
-        }
-
-        memset (pBlocksList -> pPrev, 0, sizeof (BLOCK));
+        pBlocksList -> pPrev = new BlockNode ();
         pBlocksList -> pPrev -> pNext = pBlocksList;
         pBlocksList = pBlocksList -> pPrev;
     }
@@ -147,8 +129,6 @@ void BlocksRemoveDescriptor (BLOCK *p)
             pBottomBlocksList = p -> pUp;
 
 
-        if (p -> pHorzHystogram != NULL)
-            free (p -> pHorzHystogram);
 
         if (p -> pNext != NULL) p -> pNext -> pPrev = p -> pPrev;
         if (p -> pPrev != NULL) p -> pPrev -> pNext = p -> pNext;
@@ -164,7 +144,7 @@ void BlocksRemoveDescriptor (BLOCK *p)
         if (p -> pDown != NULL) p -> pDown -> pUp   = p -> pUp;
         if (p -> pUp   != NULL) p -> pUp   -> pDown = p -> pDown;
 
-        free (p);
+        delete BlockNodeOf (p);
     }
 }
 

@@ -136,7 +136,6 @@ void LT_FreeAllData (void)
     LT_GraphicsClose ();
 # endif
 
-    LayoutBackupFreeData ();
 }
 
 # ifdef LT_DUMP
@@ -310,7 +309,6 @@ i=0; i=i;
 # endif
     }
 
-    LayoutBackupFreeData ();
 }
 
 
