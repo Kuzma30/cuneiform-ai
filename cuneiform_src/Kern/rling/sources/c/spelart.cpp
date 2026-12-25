@@ -140,7 +140,6 @@ static int Built_inSize;
 
 Bool loadArtBase (int16_t CountryCode)
 {
-	int16_t h;
 	TabFH f;
 	int16_t   i;
 
@@ -149,7 +148,7 @@ Bool loadArtBase (int16_t CountryCode)
 	if (rl_st.vocs_NOK)
 		return FALSE;
 
-	h = TBOPEN( (int16_t)9, (int16_t)language, (int16_t)(O_RDONLY|O_BINARY), (int16_t)S_IREAD );
+	TeFile h(TBOPEN( (int16_t)9, (int16_t)language, (int16_t)(O_RDONLY|O_BINARY), (int16_t)S_IREAD ));
 	if ( h == -1)
 	{
 		rl_st.vocs_NOK |= 1<<9;
@@ -157,12 +156,10 @@ Bool loadArtBase (int16_t CountryCode)
 	}
 	if ( TGREAD(h, (char *) (&f), sizeof (f))!= sizeof(f))
 	{
-		TGCLOSE(h);
 		return FALSE;
 	}
 	if (strcmp ((const char*)(f.id), TABFILE_ID))
 	{
-		TGCLOSE(h);
 		return FALSE;
 	}
 
@@ -185,7 +182,6 @@ Bool loadArtBase (int16_t CountryCode)
 
 	if (MAX_ARTS -i < f.rep_no)
 	{
-		TGCLOSE(h);
 		return FALSE;
 	}
 
@@ -194,12 +190,10 @@ Bool loadArtBase (int16_t CountryCode)
 
 	if ( TGREAD( h, (char *) (artbase+i), sizeof(ARTS)*f.rep_no ) != (int32_t)(sizeof(ARTS)*f.rep_no) )
 	{
-		TGCLOSE(h);
 		return FALSE;
 	}
 
 	max_art = i +f.rep_no -1;
-	TGCLOSE(h);
 
 	CountryCode=0;
 	return TRUE;

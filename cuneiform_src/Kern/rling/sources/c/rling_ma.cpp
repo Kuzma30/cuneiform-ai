@@ -282,10 +282,15 @@ int16_t TE_table_op(int16_t Stream, int16_t Language, int16_t Type,
 	return TE_open(TB_STREAM, Wname, Type, SubType);
 }
 
+// A handle from TE_open is 1..15; anything else is not open.
+static bool te_valid(int16_t File) {
+	return File > 0 && File < (int16_t)(sizeof(file_handle)/sizeof(file_handle[0]));
+}
+
 int32_t TE_read(int16_t File, pchar Buffer, int32_t Size) {
 	int16_t i;
 
-	if ((i = file_handle[File]) < 0)
+	if (!te_valid(File) || (i = file_handle[File]) < 0)
 		return -1;
 
 	return read(i, Buffer, Size);
@@ -294,7 +299,7 @@ int32_t TE_read(int16_t File, pchar Buffer, int32_t Size) {
 int16_t TE_close(int16_t File) {
 	int16_t i, s;
 
-	if ((File < 0) || (File > 9))
+	if (!te_valid(File))	// was File > 9: handles 10..15 never closed
 		return -1;
 
 	if ((i = file_handle[File]) < 0)
@@ -357,7 +362,7 @@ pchar TE_handle_fgets(int16_t Handle, pchar Buff, int16_t Lenght) {
 int32_t TE_file_length(int16_t fn) {
 	int16_t i;
 
-	if ((i = file_handle[fn]) < 0)
+	if (!te_valid(fn) || (i = file_handle[fn]) < 0)
 		return -1;
 
 	return filelength(i);

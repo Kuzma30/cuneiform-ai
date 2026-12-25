@@ -93,11 +93,23 @@ int16_t TE_close(int16_t); /* / handle            */
 char * TE_handle_fgets(int16_t handle, char * s, int16_t len);
 int32_t TE_file_length(int16_t);
 
+// Owns a handle from TE_open/TE_table_op: closes it when it goes out of
+// scope, also when ErrorExit throws.
+class TeFile {
+public:
+	explicit TeFile(int16_t h) : h_(h) {}
+	~TeFile() { if (h_ >= 0) TE_close(h_); }
+	TeFile(const TeFile&) = delete;
+	TeFile& operator=(const TeFile&) = delete;
+	operator int16_t() const { return h_; }
+private:
+	int16_t h_;
+};
+
 #define TGOPEN(a,b,c,d)        TE_open(a,b,c,d)
 #define TBOPEN(a,b,c,d)        TE_table_op(a,b,c,d)
 #define TGREAD(a,b,c)          TE_read(a,b,c)
 #define TGWRITE(a,b,c)         TE_write(a,b,c)
-#define TGCLOSE(a)             TE_close(a)
 #define TGGETS(a,b,c)          TE_handle_fgets(a,b,c)
 #define TGFILELTH(a)           TE_file_length(a)
 

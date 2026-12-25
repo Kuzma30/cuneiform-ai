@@ -150,9 +150,9 @@ extern void init_tab_alpha(uchar *s1,uchar *s2,int16_t num);
 Bool InitializeAlphabet (int16_t CountryCode)
 {
   char w[ABCSIZE+1];
-  int16_t  h;
-
-  if ( (h = TBOPEN( 6, language, BO_READ_TEXT, S_IREAD )) < 0 ) {
+  {
+  TeFile h(TBOPEN( 6, language, BO_READ_TEXT, S_IREAD ));
+  if ( h < 0 ) {
     rl_st.vocs_NOK |= 1<<6;
     return FALSE;
   }
@@ -171,7 +171,6 @@ Bool InitializeAlphabet (int16_t CountryCode)
     memcpy( rl_abc.alphabet[2], w, ABCSIZE );
   }
   else {
-    TGCLOSE(h);
     return FALSE;
   }
 
@@ -180,8 +179,7 @@ Bool InitializeAlphabet (int16_t CountryCode)
   /*    TGCLOSE(h);             */
   /*    return FALSE;           */
   /*  }                         */
-
-  TGCLOSE(h);
+  }	// closes h
 
   if ( (strlen((const char*)(rl_abc.alphabet[0])) != (uint16_t)rl_abc.ABCSize)
         || (strlen((const char*)(rl_abc.alphabet[1]))!=(uint16_t)rl_abc.ABCSize))

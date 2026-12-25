@@ -79,6 +79,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <sys/stat.h>
 #include "compat_defs.h"
 #include "rlglobals.h"
+#include "tigeremulate.h"
 // open modes of the dictionary tables
 static const int16_t CheckOpenBinType = (int16_t) (O_RDONLY | O_BINARY);
 static const int16_t CheckOpenTxtType = (int16_t) (O_RDONLY | O_TEXT);
@@ -99,7 +100,6 @@ typedef void(*pExitByCatchFunc)(int32_t);
 	// C-typef functions
 	void      SetErrorExit( pExitByCatchFunc );
 	int16_t     TE_table_op(int16_t, int16_t, int16_t, int16_t);
-	int16_t     TE_close(int16_t);
 	void      trees_load_rling(void);
 	int16_t     text_findstat_rling(char*);
 	int16_t     spelling(puchar, int32_t);
@@ -121,6 +121,7 @@ CRLControl::CRLControl()
 CRLControl::~CRLControl()
 {
 	UnLoadDictonary();
+	unload_user_dicts();	// was left allocated by RLING_Done
 }
 ///////////////////////////////////////////////////////////////////////////////////
 //
@@ -130,7 +131,6 @@ int32_t  CRLControl::IsDictonaryAvailable(uint32_t wLang, char* pDictPath)
 	// 0  - tables not found,
 	// >0 - tables available
 	int32_t iRet = -1;
-	int16_t TempFile;
 
 	if ( pDictPath != NULL )
 	{
@@ -154,14 +154,12 @@ int32_t  CRLControl::IsDictonaryAvailable(uint32_t wLang, char* pDictPath)
 		{
 			for ( int16_t iStream = 6; iStream < 10; iStream++ )
 			{
-				TempFile = TE_table_op( iStream, (int16_t) wLang, (iStream == 6 ? CheckOpenBinType : CheckOpenTxtType), CheckOpenSubType);
+				TeFile TempFile(TE_table_op( iStream, (int16_t) wLang, (iStream == 6 ? CheckOpenBinType : CheckOpenTxtType), CheckOpenSubType));
 
 				if ( TempFile == -1 )
 				{
 					throw (int32_t)RLING_ERROR_CANT_OPEN_TABLE;
 				}
-
-				TE_close(TempFile);
 			}
 
 			iRet = 1;

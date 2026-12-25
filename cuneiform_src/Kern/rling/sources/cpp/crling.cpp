@@ -57,9 +57,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "resource.h"
 #include "rlcontrol.h"
 #include "crling.h"
+#include <memory>
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 // exteren globals
-extern CRLControl * Control_crl;
+extern std::unique_ptr<CRLControl> Control_crl;
 // extern functions
 void SetReturnCode_rling(uint16_t rc);
 

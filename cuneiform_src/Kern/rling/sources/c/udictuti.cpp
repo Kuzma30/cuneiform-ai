@@ -169,10 +169,10 @@ return;
 int16_t _IsUserDict (char * name)
 {
   char buff[128];
-  int16_t f;
   int32_t ret;
 
-  f = TGOPEN( (int16_t)VC_STREAM, name, (int16_t)(O_RDONLY|O_BINARY), S_IREAD );
+  // was not closed when the header was wrong
+  TeFile f(TGOPEN( (int16_t)VC_STREAM, name, (int16_t)(O_RDONLY|O_BINARY), S_IREAD ));
   if ( f ==-1) {
     return UD_NOTEXIST;
   }
@@ -186,8 +186,6 @@ int16_t _IsUserDict (char * name)
   if ( strcmp(buff,DYN_DICT_HEADER) ) {
     return UD_WRONGHEAD;
   }
-
-  TGCLOSE(f);
 
   return UD_PERMITTED;
 }

@@ -226,13 +226,12 @@ static int16_t run_page() /* run one page */
 
 int32_t read_all_vtab( int16_t tabn, char *buff)
 {
-	int f;
 	int32_t lth;
 
 	if (rl_st.vocs_NOK)
 	return -1;
 
-	f=TBOPEN((int16_t)tabn,(int16_t)language,(int16_t)(O_RDONLY|O_BINARY),(int16_t)(S_IREAD));
+	TeFile f(TBOPEN((int16_t)tabn,(int16_t)language,(int16_t)(O_RDONLY|O_BINARY),(int16_t)(S_IREAD)));
 
 	if(f==-1)
 	{
@@ -240,8 +239,7 @@ int32_t read_all_vtab( int16_t tabn, char *buff)
 		return(-1);
 	}
 
-	lth=TGREAD((int16_t)(f), buff, (int32_t)(TGFILELTH((int16_t)f)));
-	TGCLOSE((int16_t)f);
+	lth=TGREAD(f, buff, (int32_t)(TGFILELTH(f)));
 
 	return(lth);
 }

@@ -83,18 +83,14 @@ uint32_t LoadUserDict(char *DictName, char *pool, uint32_t pool_size,
 	user_dict -> vocseg = (uchar *) SET_VOC_ROOT(pool);
 
 	{
-		int16_t Fh;
 		char nm[128];
 		strcpy(nm, DictName);
-		Fh = TGOPEN(VC_STREAM, nm, (int16_t)(O_RDONLY | O_BINARY), S_IREAD);
+		TeFile Fh(TGOPEN(VC_STREAM, nm, (int16_t)(O_RDONLY | O_BINARY), S_IREAD));
 		if (Fh == -1)
 			return 0;
-		if (TGFILELTH(Fh) > MAX_VOC_SIZE) {
-			TGCLOSE(Fh);
+		if (TGFILELTH(Fh) > MAX_VOC_SIZE)
 			return 0;
-		}
 		size = TGREAD(Fh, (pchar)V_POINT(user_dict -> vocseg, 0), TGFILELTH(Fh));
-		TGCLOSE(Fh);
 	}
 	if (size <= 0)
 		return 0;

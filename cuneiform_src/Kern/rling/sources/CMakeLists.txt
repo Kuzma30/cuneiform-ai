@@ -4,7 +4,6 @@ add_library(rlings ${LIBTYPE}
 cpp/crled.cpp
 cpp/crling.cpp
 #SOURCE=.\CRLing.rc
-cpp/crlmemory.cpp
 cpp/dll.cpp
 cpp/rlcontrol.cpp
 c/rling_ma.cpp

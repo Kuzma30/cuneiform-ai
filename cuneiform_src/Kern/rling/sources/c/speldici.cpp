@@ -360,7 +360,7 @@ void user_voc_init(void) {
 void unload_user_dicts(void) {
 	int i;
 	for (i = 0; i < rl_dicts.real_voc_no; i++) {
-		RLINGFree(rl_dicts.voc_array[i].voc.vocseg/*,0*/);
+		free(rl_dicts.voc_array[i].voc.vocseg);
 	}
 	rl_dicts.real_voc_no = 0;
 }
@@ -393,14 +393,14 @@ void load_user_dicts(char * list_of_names, char * point) {
 			continue;
 		}
 
-		if ((point = (char*)(RLINGAlloc(VOCMEMSIZE))) == NULL) {
+		if ((point = (char*)malloc(VOCMEMSIZE)) == NULL) {
 			errorNo = RLING_ERROR_CANT_OPEN_USER_DICTONARY;
 			break;
 		}
 
 		if (LoadUserDict(nm, point, VOCMEMSIZE, &(rl_dicts.voc_array[rl_dicts.real_voc_no].voc))
 				== 0L) {
-			RLINGFree(point /*,0*/);
+			free(point);
 			errorNo = RLING_ERROR_CANT_OPEN_USER_DICTONARY;
 			break;
 		}

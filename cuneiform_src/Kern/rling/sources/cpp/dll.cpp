@@ -74,12 +74,13 @@
 #include "crling.h"
 
 #include "compat_defs.h"
+#include <memory>
 
 //////////////////////////////////////////////////////////////////GLOBAL VARIABLES
 static uint16_t gwHeightRC = 0;
 static uint16_t gwLowRC = 0;
 static Handle ghInst = NULL;
-CRLControl * Control_crl = NULL;
+std::unique_ptr<CRLControl> Control_crl;
 ///////////////////////////////////////////////////////////////////////////////////
 void SetReturnCode_rling(uint16_t rc);
 ///////////////////////////////////////////////////////////////////////////////////
@@ -100,7 +101,7 @@ RLINGS_FUNC(Bool32) RLINGS_Init(uint16_t wHeightCode,Handle hStorage)
 {
 	gwHeightRC = wHeightCode;
 
-	Control_crl = new CRLControl;
+	Control_crl = std::make_unique<CRLControl>();
 
 	if ( Control_crl )
 #if defined ( __RLING__ )
@@ -120,8 +121,7 @@ RLING_FUNC(Bool32)RLING_Done()
 RLINGS_FUNC(Bool32)RLINGS_Done()
 #endif
 {
-	delete Control_crl;
-	Control_crl = NULL;
+	Control_crl.reset();
 
 #if defined ( __RLING__ )
 	return RLINGS_Done();
