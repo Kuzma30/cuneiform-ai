@@ -92,16 +92,6 @@ extern Handle hShowNegComps;
 
 //My function's diclarations
 
-Bool InitNegMas(Rect16**,int);
-Bool InitNegMas(RecVersions**,int);
-Bool InitNegMas(UniVersions**,int);
-Bool InitNegMas(CCOM_comp***,int);
-void DelNegMas(Rect16**);
-void DelNegMas(RecVersions*);
-void DelNegMas(UniVersions*);
-void DelNegMas(CCOM_comp**);
-Bool AddLenNegMas(Rect16**,int&,int);
-Bool AddLenNegMas(CCOM_comp***,int&,int);
 Bool GetMasP(Handle,Rect16,uchar**);
 Bool GetMasP(Rect16*,uchar**);
 Bool NegGetRaster(CPAGE_page,Rect16,RecRaster*,Bool);

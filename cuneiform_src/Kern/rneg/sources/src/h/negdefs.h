@@ -79,6 +79,8 @@ struct Rotating
 		flmovey=NULL;
 		hi=NULL;
 	}
+	Rotating(const Rotating&) = delete;  // owns its arrays
+	Rotating& operator=(const Rotating&) = delete;
 	~Rotating()
 	{
 	 delete[] pmasp;
@@ -104,6 +106,8 @@ struct Negativ
 	Rotating rot;
 	CCOM_handle hCCOM[MAX_STR];
 	Negativ(Rect16 init);
+	Negativ(const Negativ&) = delete;  // owns its arrays
+	Negativ& operator=(const Negativ&) = delete;
 	~Negativ()
 	{
 		delete[] pRc;
@@ -128,6 +132,8 @@ public:
 
 	NegList(Rect16 init);
 
+	NegList(const NegList&) = delete;  // owns its arrays
+	NegList& operator=(const NegList&) = delete;
 	~NegList();
 
 	NegList* GetNext(NegList* neg_l)
@@ -163,6 +169,8 @@ struct RotImageFlags
 		fl_movey=NULL;
 		hi=NULL;
 	}
+	RotImageFlags(const RotImageFlags&) = delete;  // owns its arrays
+	RotImageFlags& operator=(const RotImageFlags&) = delete;
 	~RotImageFlags()
 	{
 		delete[] begx;
@@ -182,6 +190,8 @@ struct NegImage
 	uchar* pmasp;
 	int size_mas;
 	RotImageFlags rotate;
+	NegImage(const NegImage&) = delete;  // owns its arrays
+	NegImage& operator=(const NegImage&) = delete;
 	NegImage();
 	~NegImage();
 	Bool SetDibPtr(uchar* lpDibData,int wide,int heght,int bwide);

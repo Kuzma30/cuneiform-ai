@@ -64,6 +64,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 #include "negstate.h"
 
+#include <vector>
+
 
 #define TYPE_RNEG_TEMP_PHSTR CPAGE_GetInternalType("TYPE_RNEG_TEMP_PHSTR")
 
@@ -72,7 +74,7 @@ void NegRecog(CPAGE_page hCPage,NegList** proot,int& nRC,int skew)
 {
  CCOM_handle hNegCCOM;
  CCOM_comp * pcomp;
- Rect16* pN;
+ std::vector<Rect16> pN;
  Rect16* pRc;
  int i,j,r;
  int medium_w;
@@ -81,7 +83,6 @@ void NegRecog(CPAGE_page hCPage,NegList** proot,int& nRC,int skew)
  int add_len_mas=50;
  Bool vertical;
  char Alf[256];
- Bool nomem=FALSE;
  NegList* root=(*proot);
  NegList* now=root;
  NegList* temp;
@@ -119,7 +120,6 @@ void NegRecog(CPAGE_page hCPage,NegList** proot,int& nRC,int skew)
   for(i=(now->neg).nRc-1;i>=0;i--)
   {
 
-   nomem=FALSE;
    len_neg_mas=100;
    nN=0;
 
@@ -148,10 +148,9 @@ void NegRecog(CPAGE_page hCPage,NegList** proot,int& nRC,int skew)
 
 
 
-   if(!(InitNegMas(&pN,len_neg_mas)))
-    continue;
+   pN.assign(len_neg_mas,{});
 
-   InitRc(pN,nN,pcomp);
+   InitRc(pN.data(),nN,pcomp);
 
    nN++;
    for(;;)
@@ -161,10 +160,11 @@ void NegRecog(CPAGE_page hCPage,NegList** proot,int& nRC,int skew)
 	 break;
     if (nN>=len_neg_mas)
     {
-		 AddLenNegMas(&pN,len_neg_mas,add_len_mas);
+		 len_neg_mas+=add_len_mas;
+		 pN.resize(len_neg_mas);
 
     }
-    InitRc(pN,nN,pcomp);
+    InitRc(pN.data(),nN,pcomp);
 
     nN++;
    }
@@ -174,39 +174,20 @@ void NegRecog(CPAGE_page hCPage,NegList** proot,int& nRC,int skew)
 
    if((now->neg).rot.pmasp)
    {
-    RSELSTR_CleanStr(pN,NULL,nN,pRc[i].top,pRc[i].left,(now->neg).rot.hi[i],pRc[i].right-pRc[i].left+1,skew,FALSE);
+    RSELSTR_CleanStr(pN.data(),NULL,nN,pRc[i].top,pRc[i].left,(now->neg).rot.hi[i],pRc[i].right-pRc[i].left+1,skew,FALSE);
    }
-   if(!nN)
-	  DelNegMas(&pN);
    if(!nN)
 	   continue;
 
   /*Прорисовка компонент в негативе*/
 
 
-   SortLetter(pN,nN,vertical);
+   SortLetter(pN.data(),nN,vertical);
 
-   neg_str_control=NegStrControl(pN,nN,vertical,&(now->neg.pRc[i]));
+   neg_str_control=NegStrControl(pN.data(),nN,vertical,&(now->neg.pRc[i]));
    (now->neg).p_str+=neg_str_control;
-   RecVersions* vs;
-   UniVersions* uvs;
-
-   if(!(InitNegMas(&vs,nN)))
-   {
-    nomem=TRUE;
-    DelNegMas(&pN);
-   }
-   if(nomem==TRUE)
-	  continue;
-
-   if(!(InitNegMas(&uvs,nN)))
-   {
-    nomem=TRUE;
-    DelNegMas(&pN);
-    DelNegMas(vs);
-   }
-   if(nomem==TRUE)
-	  continue;
+   std::vector<RecVersions> vs(nN);
+   std::vector<UniVersions> uvs(nN);
 
    RecRaster rec;
    int16_t Language;
@@ -362,24 +343,15 @@ void NegRecog(CPAGE_page hCPage,NegList** proot,int& nRC,int skew)
   }
 
    if(vertical)
-	  ToHoriz(pN,nN);
+	  ToHoriz(pN.data(),nN);
 
 
-   medium_w=GetMediumW(pN,nN);
+   medium_w=GetMediumW(pN.data(),nN);
 
-   uchar* result=NULL;
-   if(!(result=new uchar[nN*2]))
-   {
-    nomem=TRUE;
-    DelNegMas(&pN);
-    DelNegMas(vs);
-    DelNegMas(uvs);
-   }
-   if(nomem==TRUE)
-	  continue;
+   std::vector<uchar> result(nN*2);
 
    len_result=0;
-   NegPutLetter(result,len_result,vs[0].Alt[0],FALSE);
+   NegPutLetter(result.data(),len_result,vs[0].Alt[0],FALSE);
   if(neg_str_control/2.>neg_par.inf_prob-.5)
   {
    prec=NegRecControl(vs[0].Alt[0].Prob);
@@ -388,7 +360,7 @@ void NegRecog(CPAGE_page hCPage,NegList** proot,int& nRC,int skew)
     prec+=NegRecControl(vs[j].Alt[0].Prob);
 /*    if( (pN[j].left-pN[j-1].right)>(medium_w/2)*3+2)
 	{
-		NegPutLetter(result,len_result,vs[j].Alt[0],TRUE);
+		NegPutLetter(result.data(),len_result,vs[j].Alt[0],TRUE);
 		if( (pN[j].right-pN[j].left+1>(pN[j].bottom-pN[j].top+1)*2) && (pN[j].bottom-pN[j].top+1<medium_h/2) )
 			result[len_result-1]='-';
 		if( (pN[j].top<pN[j-1].top) && (pN[j].bottom-pN[j].top+1<medium_h/2) )
@@ -402,7 +374,7 @@ void NegRecog(CPAGE_page hCPage,NegList** proot,int& nRC,int skew)
 	}
     else
 	{
-		NegPutLetter(result,len_result,vs[j].Alt[0],FALSE);
+		NegPutLetter(result.data(),len_result,vs[j].Alt[0],FALSE);
 		if( (pN[j].right-pN[j].left+1>(pN[j].bottom-pN[j].top+1)*2) && (pN[j].bottom-pN[j].top+1<medium_h/2) )
 			result[len_result-1]='-';
 		if( (pN[j].top<pN[j-1].top) && (pN[j].bottom-pN[j].top+1<medium_h/2) )
@@ -436,7 +408,7 @@ void NegRecog(CPAGE_page hCPage,NegList** proot,int& nRC,int skew)
 				   result[r-1]=256+'ы';
 			   else
 				   result[r-1]=256+'Ы';
-			   NegMoveResult(result,len_result,r);
+			   NegMoveResult(result.data(),len_result,r);
 			   r--;
 		   }
 		   if( (result[r-1]!=' ')&&(result[r-1]!='?')&&(!(IfGl(result[r-1])))&&(result[r]==256+'Д') )
@@ -489,10 +461,6 @@ void NegRecog(CPAGE_page hCPage,NegList** proot,int& nRC,int skew)
    }
 
 
-   DelNegMas(vs);
-   DelNegMas(uvs);
-   delete[] result;
-   DelNegMas(&pN);
   }
 //  if((now->neg).rot.pmasp)
 //   DeleteRotateMas(&((now->neg).rot.pmasp),&((now->neg).rot.begx),&((now->neg).rot.movey),&((now->neg).rot.flmovey),&((now->neg).rot.hi));
@@ -1238,13 +1206,13 @@ void PutTempToCPAGE(CPAGE_page hCPage,NegList* root)
   if(now->neg.rot.pmasp)
   {
 	  temp.fl_rotate=TRUE;
-	  for(int i=temp.nRc;i>=0;i--)
+	  for(int i=temp.nRc-1;i>=0;i--)
 		 temp.phi[i]=now->neg.rot.hi[i];
   }
   else
 	  temp.fl_rotate=FALSE;
 
-  for(i=temp.nRc;i>=0;i--)
+  for(i=temp.nRc-1;i>=0;i--)
   {
 	 temp.prc[i].bottom=now->neg.pRc[i].bottom;
 	 temp.prc[i].top=now->neg.pRc[i].top;

@@ -121,7 +121,6 @@ extern Handle RecOneLetter;
 //My function's diclarations
 
 
-void DelNegMas(Rect16**);
 void NormNeg(CPAGE_page,NegList*,NegList**,int&);
 void CutNeg(CPAGE_page,NegList**,int&,int);
 void CutNegStr(CPAGE_page,NegList**,int&,int);

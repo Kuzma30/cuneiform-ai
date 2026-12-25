@@ -82,16 +82,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //My function's diclarations
 
 
-Bool InitNegMas(Rect16**,int);
-Bool InitNegMas(RecVersions**,int);
-Bool InitNegMas(UniVersions**,int);
-Bool InitNegMas(CCOM_comp***,int);
-void DelNegMas(Rect16**);
-void DelNegMas(RecVersions*);
-void DelNegMas(UniVersions*);
-void DelNegMas(CCOM_comp**);
-Bool AddLenNegMas(Rect16**,int&,int);
-Bool AddLenNegMas(CCOM_comp***,int&,int);
 Bool IsNegSize(int16_t,int16_t);
 Bool IsNegBlack(CPAGE_page,NegList*);
 Bool GetMasP(CPAGE_page,Rect16,uchar**);
