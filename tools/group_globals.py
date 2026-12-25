@@ -73,8 +73,11 @@ def add_include(t, hdr):
     # blank() wipes preprocessor lines, so scan the raw text; a directive
     # inside a comment is not expected at the top of these files
     depth = 0; last = None; off = 0
+    b = blank(t)
     for line in t.split('\n'):
         s = line.strip()
+        if b[off:off + len(line)].strip() and depth == 0:
+            break           # first line of code: later #includes do not count
         if re.match(r'#\s*if', s): depth += 1
         elif re.match(r'#\s*endif', s): depth -= 1
         elif depth == 0 and re.match(r'#\s*include', s): last = off + len(line) + 1

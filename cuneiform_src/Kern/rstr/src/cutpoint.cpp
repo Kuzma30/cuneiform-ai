@@ -69,11 +69,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "linear.h"
 
 #include "compat_defs.h"
+#include "rstrmem.h"
 
 //  snap globals
 extern char db_pass;
 
-extern uchar *ForRaster1;
 
 static void begin(int16_t,int16_t);
 static void allcuts();
@@ -1352,7 +1352,7 @@ int16_t Alik_cut_points(int16_t width,int16_t height,uchar *r,struct cut_elm *an
  for (n=1; n<STK_H; n++)  { oct[n].var=0; oct[n].x=127; }
  begin(width,height);                             // beginning of work
 
- memcpy(ForRaster1,r,s_width_b * s_height);
+ memcpy(rmem.raster1,r,s_width_b * s_height);
 
  s_raster=r;
  c_rastror(s_raster,t_raster(),s_width,s_height); // turn s_raster for 90 degrees clockwise
@@ -1363,7 +1363,7 @@ int16_t Alik_cut_points(int16_t width,int16_t height,uchar *r,struct cut_elm *an
 
  //Alik_define_cut_points((pchar)ForRaster1,&oct[1],width,height,row);
  RCUTP_SetBL_for_CutPoints(lbs.minrow,lbs.bbs1,lbs.bbs2,lbs.bbs3,lbs.bbs4,lbs.Nb1,lbs.Nb2,lbs.Nb3,language);
- RCUTP_CutPoints((uchar*)((pchar)ForRaster1), &oct[1], width, height, row);
+ RCUTP_CutPoints((uchar*)((pchar)rmem.raster1), &oct[1], width, height, row);
 
  for (a1=&ans[1],oc1=&oct[1],n=0, a=0; n<STK_H-1; n++)
   {

@@ -66,8 +66,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "linutil.h"
 
 #include "compat_defs.h"
+#include "rstrmem.h"
 
-extern uchar *MemForCutPointsTwo;
 
 static cell *clbeg,*clend;
 static void analysis_words(void);
@@ -318,7 +318,7 @@ char  snap[380],*buf=snap;
 
  raster=save_raster(c);
  hor_byte=(width+7)>>3;
- I=MemForCutPointsTwo;
+ I=rmem.cut_points2;
  sum=0; povedenie=0; priznak=0; max_interval=0; priz2=0; l_priz=0;
  inter1=0; inter2=0; up_max=0;  dw_max=0; priz_seredini=0;
  priz_k=1; prev_left_dist=(uchar)width;

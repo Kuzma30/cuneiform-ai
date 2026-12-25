@@ -157,6 +157,7 @@ uchar convert_eng_liga(uchar c);
 #include "alik_rec.h"
 #include  "alphabet.h"
 #include "linestate.h"
+#include "rstrmem.h"
 
 static Bool32 enable_pass2 = TRUE;
 static Bool32 stop_user = FALSE;
@@ -374,13 +375,7 @@ static const char *tabevn2[] = { "rec2.dat", // LANG_ENGLISH   0
 		"rec2tur.dat" // LANG_TURKISH		27
 		};
 
-uchar * CellsPage_rstr, *CellsPageEnd_rstr;
-static uchar * MemForCutPoints; uchar *MemForCutPointsTwo;
-uchar * ForRaster1;
-static uchar * ForRaster2;
-static uchar * ForRaster3;
-uchar * ED_file_bound, *ED_file_end;
-static puchar kit_start; puchar kit_curr, kit_end;
+RstrMemory rmem;
 static int32_t kit_size = 65536* 4 ;
 static uint16_t wHeightRC = 0;
 static uint16_t wLowRC = RSTR_ERR_NO;
@@ -415,7 +410,6 @@ extern int16_t page_nIncline;
 static int32_t nResolutionY = 300; // setup in RSTR_SetOptions
 
 //=============== Code implementation ======
-puchar tableBOX = NULL; /* BOX table memory start */
 static puchar box_pool = NULL; /* boxes pool for extr_comp */
 static puchar memory_pool = NULL, memory_pool_end = NULL;
 extern puchar load_BOX(puchar end);
@@ -453,9 +447,9 @@ Bool32 trees_load(void) {
 	//if( !EVNInitLanguage( tabevn1[lang], tabevn2[lang],language) )
 	//   return FALSE;
 
-	if (!read_rec_file((uchar) lang, tableBOX, &box_pool))
+	if (!read_rec_file((uchar) lang, rmem.box_table, &box_pool))
 		return FALSE;
-	memset(tableBOX, 0, 32);
+	memset(rmem.box_table, 0, 32);
 	box_pool_save = box_pool;
 	box_pool = load_BOX(box_pool);
 	if (box_pool >= memory_pool_end) // load_BOX does not check the bound
@@ -516,24 +510,23 @@ RSTR_FUNC(Bool32) RSTRInit(void)
 	local_ret_error_code=0;
 	wLowRC = RSTR_ERR_NO;
 	line_number=0;
-	CellsPage_rstr = ZeroedStorage(CellsPageStorage, 10*65536+3*R_S);
-	CellsPageEnd_rstr = CellsPage_rstr + 65536*4;
-	MemForCutPoints = CellsPageEnd_rstr;
-	MemForCutPointsTwo = MemForCutPoints + 65536;
-	ForRaster1 = MemForCutPointsTwo + 65536;
-	ForRaster2 = ForRaster1 + R_S;
-	ForRaster3 = ForRaster2 + R_S;
-	ED_file_bound = ForRaster3 + R_S;
-	ED_file_end = ED_file_bound + 65536*4;
-	kit_start = ZeroedStorage(KitStorage, kit_size);
-	kit_curr = kit_start;
-	kit_end = kit_start + kit_size;
+	rmem.cells = ZeroedStorage(CellsPageStorage, 10*65536+3*R_S);
+	rmem.cells_end = rmem.cells + 65536*4;
+	// after the cells: two cut-points buffers of 64K (the first is not
+	// used any more), three rasters of R_S (only the first is), the ED file
+	rmem.cut_points2 = rmem.cells_end + 65536;
+	rmem.raster1 = rmem.cut_points2 + 65536;
+	rmem.ed_bound = rmem.raster1 + 3*R_S;
+	rmem.ed_end = rmem.ed_bound + 65536*4;
+	rmem.kit_start = ZeroedStorage(KitStorage, kit_size);
+	rmem.kit_curr = rmem.kit_start;
+	rmem.kit_end = rmem.kit_start + kit_size;
 	num_of_lines=0;
 	Flag_Courier=FALSE;
 	memory_length=MEMORY;
 	memory_pool = ZeroedStorage(MemoryPoolStorage, memory_length);
 	memory_pool_end = (puchar)(memory_pool + memory_length);
-	tableBOX = memory_pool;
+	rmem.box_table = memory_pool;
 	cell_f()->next =cell_l();
 	cell_f()->nextl =cell_l();
 	cell_l()->prev =cell_f();
@@ -597,8 +590,8 @@ RSTR_FUNC(Bool32) RSTRNewPage(int32_t resolutiony, CPAGE_page myPage )
 	pass4_in = FALSE;
 	wLowRC = RSTR_ERR_NO;
 	nResolutionY=resolutiony;
-	kit_curr= kit_start;
-	kit_end = kit_curr + kit_size;
+	rmem.kit_curr= rmem.kit_start;
+	rmem.kit_end = rmem.kit_curr + kit_size;
 	num_of_lines=0;
 	prop_init();
 	erect_init_global_tab();
@@ -1302,8 +1295,8 @@ RSTR_FUNC(Bool32) RSTRRecognizeMain(
 			ErrorExit(RSTR_ERR_USERBREAK);
 		}
 		stop_user = FALSE;
-		kit_curr= kit_start;
-		kit_end = kit_curr + kit_size;
+		rmem.kit_curr= rmem.kit_start;
+		rmem.kit_end = rmem.kit_curr + kit_size;
 
 		cur_line.ResetAttributes();
 		enable_table_recog=FALSE;
@@ -1440,7 +1433,8 @@ RSTR_FUNC(void) RSTRDone(void)
 	std::vector<uchar>().swap(CellsPageStorage);
 	std::vector<uchar>().swap(KitStorage);
 	std::vector<uchar>().swap(MemoryPoolStorage);
-	CellsPage_rstr = kit_start = memory_pool = NULL;
+	rmem = RstrMemory();
+	memory_pool = NULL;
 	if( !p2_disable )
 	{
 #ifdef _USE_FON_

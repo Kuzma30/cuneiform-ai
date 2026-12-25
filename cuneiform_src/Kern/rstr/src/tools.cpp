@@ -68,13 +68,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "tuner.h"
 #include "p2libr.h"
 #include "ccomdefs.h"
+#include "rstrmem.h"
 
 int32_t  EVNRecog_lp(/*c_comp*/CCOM_comp *ec, uchar * lp, uint16_t lth, uchar *res    );
 extern char db_pass;
 extern int16_t nIncline;
 [[noreturn]] extern void ErrorExit(int Code);
 //#define NUMBER_OF_CELLS (0x30000/sizeof (cell))
-extern puchar ED_file_bound,ED_file_end/* memory_pool_end*/;
 static puchar kit_start, kit_curr;
 
 static cell first_cell, last_cell;
@@ -336,11 +336,10 @@ version *pv;
   }
 }
 /*=================== Start of string processing ======================*/
-extern uchar *CellsPage_rstr, *CellsPageEnd_rstr;
 void setup_string()
 {
-int32_t    number_of_cells=((intptr_t)CellsPageEnd_rstr-(intptr_t)CellsPage_rstr)/sizeof (cell);
- empty_cell=(cell *) (CellsPage_rstr);
+int32_t    number_of_cells=((intptr_t)rmem.cells_end-(intptr_t)rmem.cells)/sizeof (cell);
+ empty_cell=(cell *) (rmem.cells);
  cell_boundary = empty_cell + number_of_cells;//NUMBER_OF_CELLS;
  free_cell_chain=NULL;
 //Paul 04-04-2002
@@ -351,7 +350,7 @@ int32_t    number_of_cells=((intptr_t)CellsPageEnd_rstr-(intptr_t)CellsPage_rstr
 //
 }
 void kit_init() {
-  kit_start = kit_curr = ED_file_bound; }
+  kit_start = kit_curr = rmem.ed_bound; }
 
 puchar give_kit_addr() { return kit_curr; }
 
@@ -412,7 +411,7 @@ static puchar save_kit(puchar c, int16_t l)
 {
  puchar w;
  kit_curr = kit_align(kit_curr);
- if (ED_file_end - kit_curr - 2 < l)
+ if (rmem.ed_end - kit_curr - 2 < l)
 	ErrorExit (RSTR_ERR_NOPLACE);
  *(pint16_t) kit_curr=l; memcpy (kit_curr+2,c,l);
  w=kit_curr; kit_curr+=l+2;
@@ -433,7 +432,7 @@ static puchar comp_to_kit(MN * mn)
  wcomp.size = (lth + 15)/16; // Vald 11-24-95 05:06pm
  wcomp.lines = sizeof(c_comp);
  kit_curr = kit_align(kit_curr);
- if (ED_file_end - kit_curr < lth)
+ if (rmem.ed_end - kit_curr < lth)
 	 ErrorExit (RSTR_ERR_NOPLACE);
  memcpy(kit_curr,&wcomp,sizeof(wcomp));
  *(int16_t *)(kit_curr+sizeof(wcomp)) = lpool_lth;
@@ -674,7 +673,7 @@ c_comp *compose_comp(int16_t n,c_comp **c)
 
  *((int16_t *)lpool)=lpool_lth-2;
  kit_curr = kit_align(kit_curr);
- if( (puchar)(ED_file_end - kit_curr)<(puchar)(lpool_lth+sizeof(c_comp)) )
+ if( (puchar)(rmem.ed_end - kit_curr)<(puchar)(lpool_lth+sizeof(c_comp)) )
   ErrorExit (RSTR_ERR_NOPLACE);
  sv=kit_curr;
  wcomp.size = (sizeof(c_comp) + lpool_lth + 15) / 16; // Vald

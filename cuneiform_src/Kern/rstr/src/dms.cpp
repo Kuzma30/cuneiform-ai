@@ -76,6 +76,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "cuthdr.h"
 #include "dmconst.h"
 #include "func.h"
+#include "rstrmem.h"
 
 extern servBOX SBOX;
 extern int16_t best_answer_BOX;
@@ -288,7 +289,6 @@ int16_t rast_is_BOX_solid (CSTR_rast B1,int16_t scale)
  CSTR_rast_attr attr;
  c_comp *env;
 
- extern puchar kit_curr;
 
  cmp = CSTR_GetComp(B1);
  CSTR_GetAttr(B1,&attr);
@@ -311,14 +311,14 @@ int16_t rast_is_BOX_solid (CSTR_rast B1,int16_t scale)
  SBOX.left_col = attr.r_col>>scale;
 
  // переведем CCOM_comp -> c_comp
- puchar kit_saved = kit_curr;
+ puchar kit_saved = rmem.kit_curr;
  if ( !p2_accept_Cell(NULL,&attr,cmp,scale) )
 	 return 0;
 
   // вернем - добавили при p2_accept_Cell()
  // the record starts at the aligned cursor; undo the padding too
  env = (c_comp *)kit_align(kit_saved);
- kit_curr = kit_saved;
+ rmem.kit_curr = kit_saved;
  // change to real !
  // must be real - error somewhere
  // when C_COMP<->c_comp ?

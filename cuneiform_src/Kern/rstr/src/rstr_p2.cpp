@@ -90,6 +90,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "lang.h"
 #include "minmax.h"
 #include "linestate.h"
+#include "rstrmem.h"
 
 //#include "p2.h"
 //#include "rstr_p2.h"
@@ -104,7 +105,6 @@ int CopyVers2CSTR(RecVersions *ver, cell *c);    // pass3
 
 //======== EXTERN BUFFERS
 extern Handle hSnapLEO;
-extern puchar kit_curr, kit_end;
 extern uchar decode_ASCII_to_[256][4];
 extern uchar CodePages[];
 extern uchar fon_alphabet_language[3][256];
@@ -134,8 +134,8 @@ Bool32 p2_accept_Cell( cell *c,CSTR_rast_attr *rst, CCOM_comp *cmp, int16_t scal
  if (cmp->type != ch_great)
  {
   ec.size     = sizeof(c_comp)+cmp->size_linerep +2;
-  kit_curr    = kit_align(kit_curr);
-  if( kit_curr+ec.size >= kit_end )
+  rmem.kit_curr    = kit_align(rmem.kit_curr);
+  if( rmem.kit_curr+ec.size >= rmem.kit_end )
     {
      // ErrorExit(RSTR_ERR_NOPLACE); - // Nick 03.04.2002
      return FALSE;
@@ -155,14 +155,14 @@ Bool32 p2_accept_Cell( cell *c,CSTR_rast_attr *rst, CCOM_comp *cmp, int16_t scal
   ec.scale    = cmp->scale;
 
   if( c )
-      c->env      = (c_comp*)kit_curr;
+      c->env      = (c_comp*)rmem.kit_curr;
 
-  memcpy(kit_curr, &ec, sizeof(c_comp));
-  kit_curr += sizeof(c_comp);
-  memcpy(kit_curr, cmp->linerep, cmp->size_linerep);
-  kit_curr += cmp->size_linerep;
-  memcpy(kit_curr, &zero, 2);
-  kit_curr += 2;
+  memcpy(rmem.kit_curr, &ec, sizeof(c_comp));
+  rmem.kit_curr += sizeof(c_comp);
+  memcpy(rmem.kit_curr, cmp->linerep, cmp->size_linerep);
+  rmem.kit_curr += cmp->size_linerep;
+  memcpy(rmem.kit_curr, &zero, 2);
+  rmem.kit_curr += 2;
  }
 
  if( c )
@@ -355,7 +355,7 @@ int32_t p2_Cstr2Cell( CSTR_line lin,CSTR_rast first,CSTR_rast last,Bool32 needVe
   if( cmp && cmp->type != ch_great)
   {
    // Nick 03.04.2002 если нет памяти
-   if( kit_align(kit_curr)+sizeof(c_comp)+cmp->size_linerep +2 >= kit_end )
+   if( kit_align(rmem.kit_curr)+sizeof(c_comp)+cmp->size_linerep +2 >= rmem.kit_end )
 	   break;
   }
 

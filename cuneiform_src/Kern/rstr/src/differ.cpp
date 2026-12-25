@@ -69,6 +69,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "lang.h"
 
 #include "compat_defs.h"
+#include "rstrmem.h"
 
 extern int16_t pitchsize;
 extern uchar bcr_layout;
@@ -444,7 +445,6 @@ static Bool compadd(cell *c)
  servBOX *s;
  indBOX *h;
  elmBOX *elm;
- extern pchar tableBOX;
  cell *cc;
  int16_t i,n;
  uint16_t max,prob;
@@ -467,11 +467,11 @@ static Bool compadd(cell *c)
  GL.complist[i]=NULL;
  if ((s=make_broken_raster(&GL,1))!=NULL)
   {
-  h=(indBOX *)tableBOX+'@';
+  h=(indBOX *)rmem.box_table+'@';
   for (max=0,i=h->numel; i; i=elm->list)
    {
    //elm=(elmBOX *)((tableBOX+NLET*sizeof(indBOX))+i);
-   elm=(elmBOX *)(tableBOX+NLET*sizeof(indBOX))+i;
+   elm=(elmBOX *)(rmem.box_table+NLET*sizeof(indBOX))+i;
    prob=(*scalarf)(elm->vect,s->matrBOX.vect,s->matrBOX.isq_rt);
    if (max<prob)
     max=prob;

@@ -84,6 +84,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "loadtree.h"
 
 #include "tuner.h"
+#include "rstrmem.h"
 #ifdef UFA
   Bool test_alphabet_elem(uchar let);
 #endif
@@ -92,7 +93,6 @@ static long   allK=0;                      //AK -"-
 
 
 static struct res_recog RR;
-extern char *tableBOX;
 extern puchar fontBOX/*,auto_pool*/;    /* BOX table for font  */
 static puchar  omniBOX;    /* BOX save table for omni  */
 
@@ -355,8 +355,8 @@ puchar klist;
 t_answer *ans_ptr;
 
 memset(&RR,0,sizeof(RR));
-indp = (indBOX *) tableBOX;
-matr = (elmBOX *) (tableBOX+1024);
+indp = (indBOX *) rmem.box_table;
+matr = (elmBOX *) (rmem.box_table+1024);
 for(i=0;i<15;i++)
     vect[i] = (((int32_t)SBOX->matrBOX.vect[i])<<15)/SBOX->matrBOX.isq_rt;
 
@@ -551,8 +551,8 @@ static void straight_BOX(puchar free)
 {
  indBOX *o;
  elmBOX *m;
- o=(indBOX  *)tableBOX;
- m=(elmBOX  *)(tableBOX+1024);
+ o=(indBOX  *)rmem.box_table;
+ m=(elmBOX  *)(rmem.box_table+1024);
  //while (++o != (indBOX *) m)    o->numel *= sizeof (elmBOX);
  //while (free -(puchar)m > 0) { m->list *= sizeof(elmBOX); m++; }
 }
@@ -573,8 +573,8 @@ static puchar list_BOX(puchar free, int16_t typl)
       uchar  bnd=0;
       if( typl >= 256 )
         bnd = 1;
-      indp = owiptr = (indBOX  *)tableBOX;
-      matr = (elmBOX  *)(tableBOX+1024);
+      indp = owiptr = (indBOX  *)rmem.box_table;
+      matr = (elmBOX  *)(rmem.box_table+1024);
       rbil=rbfo=rbfc=rbfv=rbfw=rbfx=rbfs=rbfp=rbfz=0;//TMP
       tlw = typl & 0x0ff;
       owiptr = &owiptr[tlw];
@@ -609,8 +609,8 @@ static puchar list_BOX(puchar free, int16_t typl)
    }/*if( typl >= 32 )*/
 
 second:
- indp=owiptr=(indBOX  *)tableBOX;
- matr=(elmBOX  *)(tableBOX+1024);
+ indp=owiptr=(indBOX  *)rmem.box_table;
+ matr=(elmBOX  *)(rmem.box_table+1024);
  rbil=rbfo=rbfc=rbfv=rbfw=rbfx=rbfs=rbfp=rbfz=0;
  while (++owiptr != (indBOX *)matr)
   {
@@ -697,7 +697,7 @@ puchar load_BOX(puchar free)
 
 //for  two  tables  3x5
  memcpy(omni_full_list,full_list,512*sizeof(puchar));
- omniBOX = (puchar)(tableBOX);
+ omniBOX = (puchar)(rmem.box_table);
 
  return free;
 }

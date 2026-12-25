@@ -70,6 +70,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "lang.h"
 
 #include "compat_defs.h"
+#include "rstrmem.h"
 
 extern uchar language;
 
@@ -658,7 +659,6 @@ static void final_Il_1(cell *c)
  servBOX *s;
  indBOX *h;
  elmBOX *elm;
- extern pchar tableBOX;
  uint16_t max,prob;
  int16_t i;
 
@@ -670,11 +670,11 @@ static void final_Il_1(cell *c)
  GL.complist[2]=NULL;
  if ((s=make_broken_raster(&GL,1))!=NULL)
   {
-  h=(indBOX *)tableBOX+'1';
+  h=(indBOX *)rmem.box_table+'1';
   for (max=0,i=h->numel; i; i=elm->list)
    {
    //elm=(elmBOX *)((tableBOX+NLET*sizeof(indBOX))+i);
-   elm=(elmBOX *)(tableBOX+NLET*sizeof(indBOX))+i;
+   elm=(elmBOX *)(rmem.box_table+NLET*sizeof(indBOX))+i;
    prob=(*scalarf)(elm->vect,s->matrBOX.vect,s->matrBOX.isq_rt);
    if (max<prob)
     max=prob;

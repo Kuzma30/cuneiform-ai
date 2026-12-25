@@ -92,6 +92,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "compat_defs.h"
 #include "linestate.h"
+#include "rstrmem.h"
 
 static void accept_Cell(cell *ce,CSTR_rast_attr*co, CCOM_comp *cmp, Bool sca);
 
@@ -1370,7 +1371,6 @@ if( shift )
 return;
 }
 
-extern puchar kit_curr, kit_end;
 static void accept_Cell( cell *c,CSTR_rast_attr *rst, CCOM_comp *cmp, Bool shift)
  {
  c_comp ec={0};
@@ -1380,8 +1380,8 @@ if( !cmp )
     return;
 
 ec.size     = sizeof(c_comp)+cmp->size_linerep+2; // +2 - Nick
-kit_curr    = kit_align(kit_curr);
-if( kit_curr+ec.size >kit_end )
+rmem.kit_curr    = kit_align(rmem.kit_curr);
+if( rmem.kit_curr+ec.size >rmem.kit_end )
     {
     ErrorExit(RSTR_ERR_NOPLACE);
     return;
@@ -1399,14 +1399,14 @@ ec.ends     = cmp->ends;
 ec.large    = cmp->large;
 ec.scale    = cmp->scale;
 
-c->env      = (c_comp*)kit_curr;
+c->env      = (c_comp*)rmem.kit_curr;
 
-memcpy(kit_curr, &ec, sizeof(c_comp));
-kit_curr += sizeof(c_comp);
-memcpy(kit_curr, cmp->linerep, cmp->size_linerep);
-kit_curr += cmp->size_linerep;
-memcpy(kit_curr, &zero, 2);
-kit_curr += 2;
+memcpy(rmem.kit_curr, &ec, sizeof(c_comp));
+rmem.kit_curr += sizeof(c_comp);
+memcpy(rmem.kit_curr, cmp->linerep, cmp->size_linerep);
+rmem.kit_curr += cmp->size_linerep;
+memcpy(rmem.kit_curr, &zero, 2);
+rmem.kit_curr += 2;
 
  c->h=cmp->h>>shift;
  c->w=cmp->w>>shift;
@@ -1636,7 +1636,7 @@ void letters_ini(CSTR_line lin, Bool enable_scaling)
         continue;
 
   // Nick 03.04.2002 - test free space, чтобы не выходить по ErrorExit
-  if( kit_align(kit_curr)+sizeof(c_comp)+cmp->size_linerep+2 >kit_end )
+  if( kit_align(rmem.kit_curr)+sizeof(c_comp)+cmp->size_linerep+2 >rmem.kit_end )
 	  continue;
 
   c2=new_cell();
@@ -1846,7 +1846,7 @@ void dust_ini(CSTR_line lin)
           continue;
 
   // Nick 03.04.2002 - test free space, чтобы не выходить по ErrorExit
-  if( kit_align(kit_curr)+sizeof(c_comp)+cmp->size_linerep+2 >kit_end )
+  if( kit_align(rmem.kit_curr)+sizeof(c_comp)+cmp->size_linerep+2 >rmem.kit_end )
 	  continue;
 
   c2=new_cell();

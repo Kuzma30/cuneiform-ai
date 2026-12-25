@@ -69,6 +69,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "compat_defs.h"
 #include "linestate.h"
+#include "rstrmem.h"
 
 extern uchar p2_active;
 extern int16_t  nIncline;
@@ -156,7 +157,6 @@ static void italic(cell *c)
  char font[2*NVAR];
  uint16_t i,prob[2*NVAR];
  int16_t nansw,maxi,maxni,l;
- extern pchar tableBOX;
  int16_t sv_pos_inc , sv_stick_inc, sv_save_stick_inc;
  Bool   bad_cur_ge, disable_it=FALSE;
 
@@ -231,10 +231,10 @@ if( c->pos_inc==erect_no )
 		(let==i_sans_accent||let==II_dot_accent)
 	 )
    let='l';
-  h=(indBOX *)tableBOX+let;
+  h=(indBOX *)rmem.box_table+let;
   for (nansw=0,i=h->numel; !nansw || i; i=elm->list)
    {
-   elm=(elmBOX *)(tableBOX+NLET*sizeof(indBOX))+i;
+   elm=(elmBOX *)(rmem.box_table+NLET*sizeof(indBOX))+i;
    if( elm->bnd & 0x0100 )
      continue;
    if( !(c->pos_inc&erect_rot) && (elm->bnd & 0x0200) )
@@ -250,10 +250,10 @@ if( c->pos_inc==erect_no )
     {let=twins[i^1]; break;}
   if (i<l)
    {
-   h=(indBOX *)tableBOX+let;
+   h=(indBOX *)rmem.box_table+let;
    for (i=h->numel; !nansw || i; i=elm->list)
     {
-    elm=(elmBOX *)(tableBOX+NLET*sizeof(indBOX))+i;
+    elm=(elmBOX *)(rmem.box_table+NLET*sizeof(indBOX))+i;
     if( ( elm->bnd & 0x0100 ) == 1 )
       continue;
     if( !(c->pos_inc&erect_rot) && (elm->bnd & 0x0200) )
