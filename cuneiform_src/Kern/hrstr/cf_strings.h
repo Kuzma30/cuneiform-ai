@@ -132,11 +132,15 @@ struct _String {
 	int yMax;
 };
 
-# define String Tiger_String
-
-extern STRING String;
-
-extern STRING *pStringsList;
-extern STRING *pStringsListEnd;
-extern STRING *pStringsUpList;
+// The string being assembled and the lists of the finished ones (by
+// creation, and from top to bottom); defined in rselstr's sestring.cpp.
+struct StringLists
+{
+    STRING String;
+    STRING *pStringsList = NULL;
+    STRING *pStringsListEnd = NULL;
+    STRING *pStringsUpList = NULL;
+    STRING *pStringsDownList = NULL;
+};
+extern StringLists strings_st;
 # endif

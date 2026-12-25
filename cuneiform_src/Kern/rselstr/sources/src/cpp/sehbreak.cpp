@@ -75,6 +75,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include	"newfunc.h"
 #include	"new_c.h" /* FIXME: to compile in MS VC++, Handle exthCCOM */
 #include "roots.h"
+#include "cf_strings.h"
 # define EXTENDED_RASTER_MAX_WIDTH  RASTER_MAX_WIDTH
 # define EXTENDED_RASTER_MAX_HEIGHT (RASTER_MAX_HEIGHT * 2)
 
@@ -126,8 +127,8 @@ void FormOneRootString (int iRoot)
     StringAddLetter1 (iRoot);
     roots_st.pRoots [iRoot].bType |= ROOT_USED;
 
-    StringCalculateParameters (&String);
-    String.uFlags  |= SF_SPECIAL;
+    StringCalculateParameters (&strings_st.String);
+    strings_st.String.uFlags  |= SF_SPECIAL;
 
 
     StringAddToList ();
@@ -141,7 +142,7 @@ Bool IsInterStringsComponent (ROOT *pRoot)
     int nHighestOwnStringTall = 0; /* To avoid warning under Mac */
     int nCrossings = 0;
 
-    for (pString = pStringsList; pString != NULL; pString = pString -> pNext)
+    for (pString = strings_st.pStringsList; pString != NULL; pString = pString -> pNext)
     {
         ROOT *pFirstRoot = & roots_st.pRoots [pString -> pLettersList [0]];
 
@@ -375,7 +376,7 @@ void StringsProcessSpecials (void)
     nOldRoots      = roots_st.nRoots;
     pOldAfterRoots = roots_st.pAfterRoots;
 
-    for (pString = pStringsUpList; pString != NULL; pString = pString -> pDown)
+    for (pString = strings_st.pStringsUpList; pString != NULL; pString = pString -> pDown)
     {
 		if (blk_st.pCurrentBlock->nUserNum == IS_IN_TABLE)
 		{

@@ -87,6 +87,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "minmax.h"
 #include "roots.h"
+#include "cf_strings.h"
 
 int nCurrentFillingRoots;
 
@@ -96,7 +97,7 @@ Bool32 StringsUpdatedByBukvica()
 	STRING* p;
 	int nString;
 
-	for (nString = 0, p = pStringsUpList; p != NULL; p = p -> pDown, nString++)
+	for (nString = 0, p = strings_st.pStringsUpList; p != NULL; p = p -> pDown, nString++)
     {
 		if((p->nLetters == 1)&&((&roots_st.pRoots [p -> pLettersList [0]])->nHeight >64))
 		{
@@ -328,12 +329,12 @@ void StringsFill (void)
         }
         if( !CorrectHist ) // Oleg & Pit : ГЮЖХЙКХБЮМХЕ UPIC31
             break;
-        StringCalculateParameters (&String);
+        StringCalculateParameters (&strings_st.String);
 
-        StringSortLetters (&String);
+        StringSortLetters (&strings_st.String);
         StringAddToList ();
 
-        nCurrentFillingRoots += String.nLetters;
+        nCurrentFillingRoots += strings_st.String.nLetters;
         progress_set_percent (nCurrentFillingRoots * 100 / roots_st.nRoots);
     }
 }
@@ -343,19 +344,19 @@ void StringsListEdit (void)
     STRING *p, *q;
 
   AGAIN_P:
-    for (p = pStringsList; p != NULL; p = p -> pNext)
+    for (p = strings_st.pStringsList; p != NULL; p = p -> pNext)
     {
         if(p->nUserNum != IS_IN_TABLE)
         {
         if (p -> nRecognized  == 0  &&
             p -> yBottom - p -> yTop + 1 < blk_st.pCurrentBlock -> nAverageHeight)
         {
-            if (p == pStringsList)
+            if (p == strings_st.pStringsList)
                 {
                   StringRemove (p);
                   goto AGAIN_P;
                 }
-            else if (p == pStringsListEnd)
+            else if (p == strings_st.pStringsListEnd)
                 {
                    StringRemove (p);
                    break;
@@ -482,7 +483,7 @@ void StringsDustAccount (void)
 {
     STRING *pString;
 
-    for (pString = pStringsList; pString != NULL; pString = pString -> pNext)
+    for (pString = strings_st.pStringsList; pString != NULL; pString = pString -> pNext)
     {
 /*  STDD19 !!!
         if (! (pString -> uFlags & SF_SPECIAL))
@@ -526,7 +527,7 @@ void StringsRemoveTrash (void)
     STRING *pString;
     STRING *pNext;
 
-    pString = pStringsList;
+    pString = strings_st.pStringsList;
 
     while (pString != NULL)
     {

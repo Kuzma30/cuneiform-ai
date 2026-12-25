@@ -75,13 +75,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 # include <vector>
 #include "roots.h"
+#include "cf_strings.h"
 
 
 
 // The string being formed.  Its letter and dust lists are views: of the
 // buffers below after StringPrepare, or (while a string is split) of the
 // lists of an existing string; String never owns them.
-STRING String;
+StringLists strings_st;
 static std::vector<int> StringLettersBuffer, StringDustBuffer;
 
 // A string of the list owns its letter and dust lists; the STRING part
@@ -95,34 +96,30 @@ static StringNode *Node (STRING *p)
 {
     return static_cast<StringNode *> (p);
 }
-STRING *pStringsList     = NULL;
-STRING *pStringsListEnd  = NULL;
-STRING *pStringsUpList   = NULL;
-static STRING *pStringsDownList = NULL;
 
 void StringPrepare (void)
 {
     StringLettersBuffer.assign (roots_st.nRoots, 0);
     StringDustBuffer.assign (roots_st.nRoots, 0);
-    String.pLettersList = StringLettersBuffer.data ();
-    String.pDustList    = StringDustBuffer.data ();
+    strings_st.String.pLettersList = StringLettersBuffer.data ();
+    strings_st.String.pDustList    = StringDustBuffer.data ();
 }
 
 void StringFree (void)
 {
     std::vector<int> ().swap (StringLettersBuffer);
     std::vector<int> ().swap (StringDustBuffer);
-    String.pLettersList = NULL;
-    String.pDustList    = NULL;
+    strings_st.String.pLettersList = NULL;
+    strings_st.String.pDustList    = NULL;
 }
 
 void StringNewDescriptor (void)
 {
-    String.uFlags           = SF_NULL;
-    String.nLetters         = 0;
-    String.nDust            = 0;
-    String.nRecognized      = 0;
-    String.nSpecialsLetters = 0;
+    strings_st.String.uFlags           = SF_NULL;
+    strings_st.String.nLetters         = 0;
+    strings_st.String.nDust            = 0;
+    strings_st.String.nRecognized      = 0;
+    strings_st.String.nSpecialsLetters = 0;
 }
 
 Bool StringIncludes (STRING *p, STRING *q)
@@ -194,20 +191,20 @@ void StringRemove (STRING *p)
     for (i = 0; i < p -> nLetters; i++)
         roots_st.pRoots [p -> pLettersList [i]].bType &= ~ROOT_USED;
 
-    if (p == pStringsList)
-        pStringsList = pStringsList -> pNext;
+    if (p == strings_st.pStringsList)
+        strings_st.pStringsList = strings_st.pStringsList -> pNext;
 
-    if (p == pStringsListEnd)
-        pStringsListEnd = pStringsListEnd -> pPrev;
+    if (p == strings_st.pStringsListEnd)
+        strings_st.pStringsListEnd = strings_st.pStringsListEnd -> pPrev;
 
     if (p -> pPrev != NULL) p -> pPrev -> pNext = p -> pNext;
     if (p -> pNext != NULL) p -> pNext -> pPrev = p -> pPrev;
 
-    if (p == pStringsUpList)
-        pStringsUpList = pStringsUpList -> pDown;
+    if (p == strings_st.pStringsUpList)
+        strings_st.pStringsUpList = strings_st.pStringsUpList -> pDown;
 
-    if (p == pStringsDownList)
-        pStringsDownList = pStringsDownList -> pUp;
+    if (p == strings_st.pStringsDownList)
+        strings_st.pStringsDownList = strings_st.pStringsDownList -> pUp;
 
     if (p -> pUp   != NULL) p -> pUp   -> pDown = p -> pDown;
     if (p -> pDown != NULL) p -> pDown -> pUp   = p -> pUp;
@@ -219,27 +216,27 @@ void StringAccountRectangle1 (int iRoot)
 {
     ROOT *pRoot = &roots_st.pRoots [iRoot];
 
-    if (! (String.uFlags & SF_RECT_ACCOUNTED))
+    if (! (strings_st.String.uFlags & SF_RECT_ACCOUNTED))
     {
-        String.xLeft   = pRoot -> xColumn;
-        String.yTop    = pRoot -> yRow;
-        String.xRight  = pRoot -> xColumn + pRoot -> nWidth - 1;
-        String.yBottom = pRoot -> yRow + pRoot -> nHeight - 1;
-        String.uFlags  |= SF_RECT_ACCOUNTED;
+        strings_st.String.xLeft   = pRoot -> xColumn;
+        strings_st.String.yTop    = pRoot -> yRow;
+        strings_st.String.xRight  = pRoot -> xColumn + pRoot -> nWidth - 1;
+        strings_st.String.yBottom = pRoot -> yRow + pRoot -> nHeight - 1;
+        strings_st.String.uFlags  |= SF_RECT_ACCOUNTED;
     }
     else
     {
-        if (String.xLeft > pRoot -> xColumn)
-            String.xLeft   = pRoot -> xColumn;
+        if (strings_st.String.xLeft > pRoot -> xColumn)
+            strings_st.String.xLeft   = pRoot -> xColumn;
 
-        if (String.yTop  > pRoot -> yRow)
-            String.yTop    = pRoot -> yRow;
+        if (strings_st.String.yTop  > pRoot -> yRow)
+            strings_st.String.yTop    = pRoot -> yRow;
 
-        if (String.xRight < pRoot -> xColumn + pRoot -> nWidth - 1)
-            String.xRight  = pRoot -> xColumn + pRoot -> nWidth - 1;
+        if (strings_st.String.xRight < pRoot -> xColumn + pRoot -> nWidth - 1)
+            strings_st.String.xRight  = pRoot -> xColumn + pRoot -> nWidth - 1;
 
-        if (String.yBottom < pRoot -> yRow + pRoot -> nHeight - 1)
-            String.yBottom = pRoot -> yRow + pRoot -> nHeight - 1;
+        if (strings_st.String.yBottom < pRoot -> yRow + pRoot -> nHeight - 1)
+            strings_st.String.yBottom = pRoot -> yRow + pRoot -> nHeight - 1;
     }
 }
 
@@ -285,10 +282,10 @@ void StringCountRecog (STRING *q)
 
 void StringAddLetter1 (int iRoot)
 {
-    String.pLettersList [String.nLetters++] = iRoot;
+    strings_st.String.pLettersList [strings_st.String.nLetters++] = iRoot;
 
     if (roots_st.pRoots [iRoot].bType & ROOT_LETTER)
-        String.nRecognized++;
+        strings_st.String.nRecognized++;
 
     StringAccountRectangle1 (iRoot);
 }
@@ -308,47 +305,47 @@ STRING *StringAddToList (void)
     STRING *p;
 
     StringNode *pNode = new StringNode;
-    static_cast<STRING &> (*pNode) = String;
-    pNode -> letters.assign (String.pLettersList, String.pLettersList + String.nLetters);
-    pNode -> dust.assign (String.pDustList, String.pDustList + String.nDust);
+    static_cast<STRING &> (*pNode) = strings_st.String;
+    pNode -> letters.assign (strings_st.String.pLettersList, strings_st.String.pLettersList + strings_st.String.nLetters);
+    pNode -> dust.assign (strings_st.String.pDustList, strings_st.String.pDustList + strings_st.String.nDust);
     pNode -> pLettersList = pNode -> letters.empty () ? NULL : pNode -> letters.data ();
     pNode -> pDustList    = pNode -> dust.empty () ? NULL : pNode -> dust.data ();
     pNew = pNode;
 
-    if (pStringsList == NULL)
+    if (strings_st.pStringsList == NULL)
     {
-        pStringsList    = pNew;
-        pStringsListEnd = pNew;
+        strings_st.pStringsList    = pNew;
+        strings_st.pStringsListEnd = pNew;
         pNew -> pNext   = NULL;
         pNew -> pPrev   = NULL;
     }
     else
     {
-        pStringsListEnd -> pNext = pNew;
+        strings_st.pStringsListEnd -> pNext = pNew;
         pNew -> pNext            = NULL;
-        pNew -> pPrev            = pStringsListEnd;
-        pStringsListEnd          = pNew;
+        pNew -> pPrev            = strings_st.pStringsListEnd;
+        strings_st.pStringsListEnd          = pNew;
     }
 
-    if (pStringsUpList == NULL)
+    if (strings_st.pStringsUpList == NULL)
     {
-        pStringsUpList = pStringsDownList = pNew;
+        strings_st.pStringsUpList = strings_st.pStringsDownList = pNew;
         pNew -> pUp    = NULL;
         pNew -> pDown  = NULL;
     }
-    else if (! (pStringsUpList -> uFlags & SF_NEED_DELETE) &&
-             (pStringsUpList -> yMiddleTop > pNew -> yMiddleBottom ||
-              pStringsUpList -> yMiddleBottom > pNew -> yMiddleTop &&
-              pStringsUpList -> xLeft > pNew -> xLeft))
+    else if (! (strings_st.pStringsUpList -> uFlags & SF_NEED_DELETE) &&
+             (strings_st.pStringsUpList -> yMiddleTop > pNew -> yMiddleBottom ||
+              strings_st.pStringsUpList -> yMiddleBottom > pNew -> yMiddleTop &&
+              strings_st.pStringsUpList -> xLeft > pNew -> xLeft))
     {
         pNew -> pUp           = NULL;
-        pNew -> pDown         = pStringsUpList;
-        pStringsUpList -> pUp = pNew;
-        pStringsUpList        = pNew;
+        pNew -> pDown         = strings_st.pStringsUpList;
+        strings_st.pStringsUpList -> pUp = pNew;
+        strings_st.pStringsUpList        = pNew;
     }
     else
     {
-        for (p = pStringsUpList; p -> pDown != NULL; p = p -> pDown)
+        for (p = strings_st.pStringsUpList; p -> pDown != NULL; p = p -> pDown)
         {
             if (p -> pDown -> uFlags & SF_NEED_DELETE)
                 continue;
@@ -363,10 +360,10 @@ STRING *StringAddToList (void)
 
         if (p -> pDown == NULL)
         {
-            pNew -> pUp               = pStringsDownList;
+            pNew -> pUp               = strings_st.pStringsDownList;
             pNew -> pDown             = NULL;
-            pStringsDownList -> pDown = pNew;
-            pStringsDownList          = pNew;
+            strings_st.pStringsDownList -> pDown = pNew;
+            strings_st.pStringsDownList          = pNew;
         }
         else
         {
@@ -404,22 +401,22 @@ void StringSortDust (STRING *pString)
 void StringOutput (void)
 {
     extern void file_string(STRING * n);
-    String.nBlock = blk_st.nCurrentBlock;
-    String.nUserNum = blk_st.pCurrentBlock->nUserNum;// Piter 08-17-95 06:41pm
-    String.yBottom++;
-    String.xRight++;
+    strings_st.String.nBlock = blk_st.nCurrentBlock;
+    strings_st.String.nUserNum = blk_st.pCurrentBlock->nUserNum;// Piter 08-17-95 06:41pm
+    strings_st.String.yBottom++;
+    strings_st.String.xRight++;
 
-    file_string(&String);
+    file_string(&strings_st.String);
 }
 
 void StringsListOutput (void)
 {
 
-    while (pStringsUpList != NULL)
+    while (strings_st.pStringsUpList != NULL)
     {
-        memcpy (&String, pStringsUpList, sizeof (String));
+        memcpy (&strings_st.String, strings_st.pStringsUpList, sizeof (strings_st.String));
         StringOutput ();
-        StringRemove (pStringsUpList);
+        StringRemove (strings_st.pStringsUpList);
     }
 
     StringsFreeMemory ();
@@ -449,7 +446,7 @@ void StringsListUpdate (void)
     STRING *pString, *pNext;
 
 
-    for (pString = pStringsList; pString != NULL; pString = pNext)
+    for (pString = strings_st.pStringsList; pString != NULL; pString = pNext)
     {
         pNext = pString -> pNext;
 
@@ -458,7 +455,7 @@ void StringsListUpdate (void)
     }
 
 
-    for (pString = pStringsList; pString != NULL; pString = pString -> pNext)
+    for (pString = strings_st.pStringsList; pString != NULL; pString = pString -> pNext)
     {
         if (pString -> uFlags & SF_NEED_UPDATE)
             StringUpdate (pString);
@@ -470,17 +467,17 @@ void StringsFreeMemory (void)
 {
     STRING *pTemp;
 
-    while (pStringsList != NULL)
+    while (strings_st.pStringsList != NULL)
     {
-        pTemp = pStringsList;
-        pStringsList = pStringsList -> pNext;
+        pTemp = strings_st.pStringsList;
+        strings_st.pStringsList = strings_st.pStringsList -> pNext;
 
         delete Node (pTemp);
     }
 
-    pStringsList     = NULL;
-    pStringsListEnd  = NULL;
-    pStringsUpList   = NULL;
-    pStringsDownList = NULL;
+    strings_st.pStringsList     = NULL;
+    strings_st.pStringsListEnd  = NULL;
+    strings_st.pStringsUpList   = NULL;
+    strings_st.pStringsDownList = NULL;
     StringFree ();
 }

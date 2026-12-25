@@ -69,6 +69,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "extract.h"
 #include "minmax.h"
 #include "roots.h"
+#include "cf_strings.h"
 
 void StringCountRecog (STRING *);   // 940223  AL
 Bool StringBreakOnVertical (STRING *p,  int x,
@@ -100,11 +101,11 @@ Bool StringBreakOnVertical (STRING *p,  int x,
     pRootLastInQ  = &roots_st.pRoots [p -> pLettersList [iLettersLimit - 1]];
     pRootFirstInR = &roots_st.pRoots [p -> pLettersList [iLettersLimit]];
 
-    String = *p;
-    String.nLetters    = iLettersLimit;
-    String.nDust       = iDustLimit;
-    String.uFlags      |= SF_NEED_UPDATE;
-    String.xRight      = pRootLastInQ -> xColumn + pRootLastInQ -> nWidth;
+    strings_st.String = *p;
+    strings_st.String.nLetters    = iLettersLimit;
+    strings_st.String.nDust       = iDustLimit;
+    strings_st.String.uFlags      |= SF_NEED_UPDATE;
+    strings_st.String.xRight      = pRootLastInQ -> xColumn + pRootLastInQ -> nWidth;
 
 
     *pq = StringAddToList ();
@@ -112,13 +113,13 @@ Bool StringBreakOnVertical (STRING *p,  int x,
 
     StringCountRecog (*pq);   // 940223  AL
 
-    String = *p;
-    String.pLettersList += iLettersLimit;
-    String.nLetters     -= iLettersLimit;
-    String.pDustList    += iDustLimit;
-    String.nDust        -= iDustLimit;
-    String.uFlags       |= SF_NEED_UPDATE;
-    String.xLeft        = pRootFirstInR -> xColumn;
+    strings_st.String = *p;
+    strings_st.String.pLettersList += iLettersLimit;
+    strings_st.String.nLetters     -= iLettersLimit;
+    strings_st.String.pDustList    += iDustLimit;
+    strings_st.String.nDust        -= iDustLimit;
+    strings_st.String.uFlags       |= SF_NEED_UPDATE;
+    strings_st.String.xLeft        = pRootFirstInR -> xColumn;
 
 
     *pr = StringAddToList ();
@@ -181,7 +182,7 @@ static Bool StringProcessVerticalBreaking (STRING *p)
         p -> nBottomDispersion  > p -> nMiddleHeight / 10)
     {
 
-        String = *p;
+        strings_st.String = *p;
 
     }
 
@@ -276,7 +277,7 @@ void StringsBreakOnVertical (void)
     STRING *pString;
 
   AGAIN:
-    for (pString = pStringsList; pString != NULL; pString = pString -> pNext)
+    for (pString = strings_st.pStringsList; pString != NULL; pString = pString -> pNext)
     {
         if (pString -> uFlags
             & (SF_NEED_UPDATE | SF_NEED_DELETE | SF_DONT_VBREAK))
