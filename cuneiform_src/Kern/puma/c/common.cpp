@@ -70,25 +70,25 @@ void ClearAll( void )
 //
 // Сохраним последенне состояние и очистим контейнер
 //
-	if(ghEdPage)
+	if(puma_pg.hEdPage)
 	{
-		CED_DeletePage(ghEdPage);
-		ghEdPage = NULL;
+		CED_DeletePage(puma_pg.hEdPage);
+		puma_pg.hEdPage = NULL;
 	}
 
-	if(hCPAGE)
-		GetPageInfo(hCPAGE,&PInfo);
+	if(puma_pg.hCPAGE)
+		GetPageInfo(puma_pg.hCPAGE,&PInfo);
 
     CSTR_DeleteAll();
-	CPAGE_DeleteAll(); hCPAGE = CreateEmptyPage();
+	CPAGE_DeleteAll(); puma_pg.hCPAGE = CreateEmptyPage();
 
 	strcpy((char*)PInfo.szImageName, PUMA_IMAGE_USER);
 	PInfo.Incline2048 = 0;
 	PInfo.Angle = 0;
 	PInfo.Images=IMAGE_USER;
-	SetPageInfo(hCPAGE,PInfo);
+	SetPageInfo(puma_pg.hCPAGE,PInfo);
 
-	CCOM_DeleteAll();  hCCOM = NULL;
+	CCOM_DeleteAll();  puma_pg.hCCOM = NULL;
 	CIMAGE_DeleteImage((puchar)PUMA_IMAGE_BINARIZE );
 	CIMAGE_DeleteImage((puchar)PUMA_IMAGE_DELLINE	);
 //  Повернутое изображение ( PUMA_IMAGE_ROTATE) удалять нельзя, как и исходное,
@@ -123,13 +123,13 @@ Bool32  ExtractComponents( Bool32 bIsRotate, CCOM_handle * prev_ccom, puchar nam
 
     if(prev_ccom)
     {
-        *prev_ccom = hCCOM ? hCCOM: NULL;
-        hCCOM=NULL;
+        *prev_ccom = puma_pg.hCCOM ? puma_pg.hCCOM: NULL;
+        puma_pg.hCCOM=NULL;
     }
     else
     {
-        CCOM_DeleteContainer(hCCOM);
-        hCCOM=NULL;
+        CCOM_DeleteContainer(puma_pg.hCCOM);
+        puma_pg.hCCOM=NULL;
     }
 
 	if(!REXC_SetImportData(REXC_ProgressStep, (void*)rexcProgressStep))
@@ -144,7 +144,7 @@ Bool32  ExtractComponents( Bool32 bIsRotate, CCOM_handle * prev_ccom, puchar nam
 
 	//Andrey: orientation is obtained from new library RNORM
     //exc.Control |= ( bIsRotate ? Ex_Orient : 0 );
-    if( gnPictures )
+    if( puma_opt.nPictures )
         exc.Control |= Ex_PictureLarge;
 /*
 	if(rc && !REXC_SetEVNProperties(exc, GetModulePath(),(uchar)gnLanguage) )
@@ -155,10 +155,10 @@ Bool32  ExtractComponents( Bool32 bIsRotate, CCOM_handle * prev_ccom, puchar nam
 	else
 */
 	{
-		uchar w8 = (uchar)gbDotMatrix;
+		uchar w8 = (uchar)puma_opt.bDotMatrix;
 			REXC_SetImportData(REXC_Word8_Matrix,&w8);
 
-		w8 = (uchar)gbFax100;
+		w8 = (uchar)puma_opt.bFax100;
 			REXC_SetImportData(REXC_Word8_Fax1x2,&w8);
 	}
 /*
@@ -182,8 +182,8 @@ Bool32  ExtractComponents( Bool32 bIsRotate, CCOM_handle * prev_ccom, puchar nam
 
 	if(rc)
 	{
-		hCCOM = REXCGetContainer();
-		if(hCCOM==0)
+		puma_pg.hCCOM = REXCGetContainer();
+		if(puma_pg.hCCOM==0)
 		{
 			SetReturnCode_puma(REXC_GetReturnCode());
 			rc = FALSE;
@@ -192,8 +192,8 @@ Bool32  ExtractComponents( Bool32 bIsRotate, CCOM_handle * prev_ccom, puchar nam
 	}
 	if(rc)
 	{
-		hCCOM = REXCGetContainer();
-		if(hCCOM==0)
+		puma_pg.hCCOM = REXCGetContainer();
+		if(puma_pg.hCCOM==0)
 		{
 			SetReturnCode_puma(REXC_GetReturnCode());
 			rc = FALSE;
@@ -215,29 +215,29 @@ Bool32  ExtractComponents( Bool32 bIsRotate, CCOM_handle * prev_ccom, puchar nam
 
 void SetOptionsToFRMT()
 {
-	RFRMT_SetImportData(RFRMT_Bool32_Bold,&gbBold);
-	RFRMT_SetImportData(RFRMT_Bool32_Italic,&gbItalic);
-	RFRMT_SetImportData(RFRMT_Bool32_Size,&gbSize);
-	RFRMT_SetImportData(RFRMT_Word32_Format,&gnFormat);
-	RFRMT_SetImportData(RFRMT_char_SerifName,gpSerifName);
-	RFRMT_SetImportData(RFRMT_char_SansSerifName,gpSansSerifName);
-	RFRMT_SetImportData(RFRMT_char_CourierName,gpCourierName);
-	RFRMT_SetImportData(RFRMT_Word8_UnRecogSymbol,&gnUnrecogChar);
-	RFRMT_SetImportData(RFRMT_Word32_Language,&gnLanguage);
+	RFRMT_SetImportData(RFRMT_Bool32_Bold,&puma_opt.bBold);
+	RFRMT_SetImportData(RFRMT_Bool32_Italic,&puma_opt.bItalic);
+	RFRMT_SetImportData(RFRMT_Bool32_Size,&puma_opt.bSize);
+	RFRMT_SetImportData(RFRMT_Word32_Format,&puma_opt.nFormat);
+	RFRMT_SetImportData(RFRMT_char_SerifName,puma_opt.pSerifName);
+	RFRMT_SetImportData(RFRMT_char_SansSerifName,puma_opt.pSansSerifName);
+	RFRMT_SetImportData(RFRMT_char_CourierName,puma_opt.pCourierName);
+	RFRMT_SetImportData(RFRMT_Word8_UnRecogSymbol,&puma_opt.nUnrecogChar);
+	RFRMT_SetImportData(RFRMT_Word32_Language,&puma_opt.nLanguage);
 }
 
 ////////////////////////////////////////////////////////////
 void ProgressStart()
 {
-	if(fnProgressStart)
-		fnProgressStart();
+	if(progress_fn.Start)
+		progress_fn.Start();
 }
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 //
 void ProgressFinish()
 {
-	if(fnProgressFinish)
-		fnProgressFinish();
+	if(progress_fn.Finish)
+		progress_fn.Finish();
 }
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 //
@@ -252,8 +252,8 @@ Bool32 ProgressStep(uint32_t step,char*name,uint32_t percent)
 	uint32_t perc = g_PrgTime.dwBeg + percent*(g_PrgTime.dwEnd - g_PrgTime.dwBeg)/100;
 	rc = TRUE;
 //	_ASSERT(perc>=old);
-	if(fnProgressStep)
-		rc &= fnProgressStep(step,g_PrgTime.name,perc);
+	if(progress_fn.Step)
+		rc &= progress_fn.Step(step,g_PrgTime.name,perc);
 
 	old = perc;
 	return rc;

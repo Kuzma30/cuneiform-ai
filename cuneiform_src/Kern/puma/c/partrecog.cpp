@@ -69,8 +69,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 //#include "sjtl.h"
 
-char    global_buf[64000];  // OLEG fot Consistent
-int32_t   global_buf_len=0;   // OLEG fot Consistent
 
 #ifdef _USE_REF_    // Nick 23.05.2001
  #include "ref.h"
@@ -113,7 +111,7 @@ static Bool32 RecognizeSetup(int language)
 	Bool32 rc = TRUE;
 	// рапознавание строк
     PAGEINFO info = {0};
-    GetPageInfo(hCPAGE,&info);
+    GetPageInfo(puma_pg.hCPAGE,&info);
 
 //    FrhPageSetup setup={0};
 //    FrhFieldSetup fsetup={0};
@@ -128,9 +126,9 @@ static Bool32 RecognizeSetup(int language)
 //    fsetup.wFlags = FFS_PRINTED;
 
     opt.language = language;
-    global_buf_len=0;   // OLEG fot Consistent
+    puma_pg.global_buf_len=0;   // OLEG fot Consistent
 //    if(!RSTR_NewPage(&setup,hCPAGE))
-    if(!RSTR_NewPage(nResolutionY, hCPAGE))
+    if(!RSTR_NewPage(nResolutionY, puma_pg.hCPAGE))
 	{
 		SetReturnCode_puma(RSTR_GetReturnCode());
 		rc= FALSE;
@@ -144,16 +142,16 @@ static Bool32 RecognizeSetup(int language)
 	else
 	{
 		// Настройка параметров
-		uchar w8 = (uchar)gnLanguage;
+		uchar w8 = (uchar)puma_opt.nLanguage;
 		RSTR_SetImportData(RSTR_Word8_Language,&w8);
 
 		uint16_t w16 = (uint16_t)info.DPIY;//300;
 		RSTR_SetImportData(RSTR_Word16_Resolution,&w16);
 
-		w8 = (uchar)gbFax100;
+		w8 = (uchar)puma_opt.bFax100;
 		RSTR_SetImportData(RSTR_Word8_Fax1x2,&w8);
 
-		w8 = (uchar)gbDotMatrix;
+		w8 = (uchar)puma_opt.bDotMatrix;
 		RSTR_SetImportData(RSTR_Word8_Matrix,&w8);
 
 		w8 = 0;
@@ -161,10 +159,10 @@ static Bool32 RecognizeSetup(int language)
 
         w8 = 1;
 
-		w8 = (uchar)gbSpeller;
+		w8 = (uchar)puma_opt.bSpeller;
 		RSTR_SetImportData(RSTR_Word8_Spell_check,&w8);
 
-		RSTR_SetImportData(RSTR_pchar_user_dict_name,gpUserDictName);
+		RSTR_SetImportData(RSTR_pchar_user_dict_name,puma_opt.pUserDictName);
 
 		// Передать язык в словарный контроль. 12.06.2002 E.P.
 		// причем всегда 08.02.2008 DVP
@@ -262,7 +260,7 @@ static Bool32 RecognizeStringsPass1(void)
 	{
 		if(!ProgressStep(2,GetResourceString(IDS_PRG_RECOG2),100))
 			rc = FALSE;
-		rc = RSTR_EndPage(hCPAGE);
+		rc = RSTR_EndPage(puma_pg.hCPAGE);
 		if(!rc)
 			SetReturnCode_puma(RSTR_GetReturnCode());
 	}
@@ -328,7 +326,7 @@ static Bool32 RecognizeStringsPass2()
 	}
 	if(rc)
 	{
-		rc = RSTR_EndPage(hCPAGE);
+		rc = RSTR_EndPage(puma_pg.hCPAGE);
 		if(!rc)
 			SetReturnCode_puma(RSTR_GetReturnCode());
 	}
@@ -422,8 +420,8 @@ Bool32 Recognize()
 	Bool32 rc = TRUE;
 	CSTR_DeleteAll();
 
-	if(hCPAGE)
-		CPAGE_UpdateBlocks(hCPAGE,/*TYPE_DESK*/TYPE_CPAGE_TABLE);
+	if(puma_pg.hCPAGE)
+		CPAGE_UpdateBlocks(puma_pg.hCPAGE,/*TYPE_DESK*/TYPE_CPAGE_TABLE);
 	//
 	// Сохраним опсиание Layout в файл.
 	//
@@ -437,7 +435,7 @@ Bool32 Recognize()
 		{
 			PRGTIME prev = StorePRGTIME(0, 5);
 			PAGEINFO info = {0};
-			if(GetPageInfo(hCPAGE,&info))
+			if(GetPageInfo(puma_pg.hCPAGE,&info))
 			{
 				rc = ExtractComponents( FALSE , NULL, (puchar)info.szImageName);
 			}
@@ -452,7 +450,7 @@ Bool32 Recognize()
 	//
 	// Получим описатель страницы
 	//
-	hCPAGE = CPAGE_GetHandlePage(CPAGE_GetCurrentPage());
+	puma_pg.hCPAGE = CPAGE_GetHandlePage(CPAGE_GetCurrentPage());
 	//
 	// Выделим строки
 	//
@@ -461,7 +459,7 @@ Bool32 Recognize()
 	{
 		{
 			PRGTIME prev = StorePRGTIME(5, 10);
-			rc = MakeStrings(hCCOM,hCPAGE);
+			rc = MakeStrings(puma_pg.hCCOM,puma_pg.hCPAGE);
 			RestorePRGTIME( prev );
             //
             //  удалим общий контейнер
@@ -475,7 +473,7 @@ Bool32 Recognize()
 			if(rc)
 			{
 				CSTR_SortFragm( 0 );
-				rc = RecognizeSetup(gnLanguage);
+				rc = RecognizeSetup(puma_opt.nLanguage);
 
 				if(rc)
 				{
@@ -487,7 +485,7 @@ Bool32 Recognize()
                         CSTR_line   ln;
                         CSTR_attr   attr;
                         int32_t       nf=CSTR_GetMaxFragment(0),i;
-                        CPAGE_block      hBlock = CPAGE_GetBlockFirst(hCPAGE,TYPE_TEXT);
+                        CPAGE_block      hBlock = CPAGE_GetBlockFirst(puma_pg.hCPAGE,TYPE_TEXT);
                         if( hBlock)
                         {
                             int32_t       *flagfrag;
@@ -499,8 +497,8 @@ Bool32 Recognize()
                                 for (i=0; hBlock && i<nf ; i++)
                                 {
                                     //nunfrag[i]=CPAGE_GetBlockInterNum(hCPAGE,hBlock);
-                                    flagfrag[i]=CPAGE_GetBlockFlags(hCPAGE,hBlock);
-                                    hBlock = CPAGE_GetBlockNext (hCPAGE,hBlock,TYPE_TEXT);
+                                    flagfrag[i]=CPAGE_GetBlockFlags(puma_pg.hCPAGE,hBlock);
+                                    hBlock = CPAGE_GetBlockNext (puma_pg.hCPAGE,hBlock,TYPE_TEXT);
                                 }
                                 for(i=1;i<=nf;i++)
                                 {
@@ -540,7 +538,7 @@ Bool32 Recognize()
                         ///////////////////////////////
                         // OLEG : 01-05-18 : for GiP //
                         ///////////////////////////////
-                        if(SPEC_PRJ_GIP==gnSpecialProject&&gnLanguage==PUMA_LANG_RUSENG)
+                        if(SPEC_PRJ_GIP==puma_opt.nSpecialProject&&puma_opt.nLanguage==PUMA_LANG_RUSENG)
                         {
                             int         i,j,n;
                             double      s;
@@ -566,8 +564,8 @@ Bool32 Recognize()
                                             CSTR_DeleteLine(lin_ruseng);
                                     }
                                 }
-                                gnLanguage = PUMA_LANG_ENGLISH;
-                                rc = RecognizeSetup(gnLanguage );
+                                puma_opt.nLanguage = PUMA_LANG_ENGLISH;
+                                rc = RecognizeSetup(puma_opt.nLanguage );
                                 PRGTIME prev = StorePRGTIME(10, 60);
                                 rc = RecognizeStringsPass1();
                                 RestorePRGTIME( prev );
@@ -587,7 +585,7 @@ Bool32 Recognize()
                         RPSTR_CollectCapDrops(1);
                         if(rc)
                             rc = ProgressStep(2,GetResourceString(IDS_CORRECTSPELL),85);
-						if(rc && gbSpeller)
+						if(rc && puma_opt.bSpeller)
 						{
 							if( !RPSTR_CorrectSpell(1))
 							{
@@ -605,7 +603,7 @@ Bool32 Recognize()
 						{
 //							if( !RPSTR_SetImportData(RPSTR_Bool32_Fax100,&gbFax100) ||
 //                              !RPSTR_CorrectKegl(1))
-							if( !RCORRKEGL_SetImportData(RCORRKEGL_Bool32_Fax100,&gbFax100) ||
+							if( !RCORRKEGL_SetImportData(RCORRKEGL_Bool32_Fax100,&puma_opt.bFax100) ||
                                 !RCORRKEGL_CorrectKegl(1))
 							{
 								SetReturnCode_puma(RPSTR_GetReturnCode());
@@ -640,11 +638,11 @@ Bool32 Recognize()
                             */
 						//
                         // OLEG fot Consistent
-						if( SPEC_PRJ_CONS==gnSpecialProject )
+						if( SPEC_PRJ_CONS==puma_opt.nSpecialProject )
 						{
-							char    *   buf = &global_buf[0], buf_str[1024];
+							char    *   buf = &puma_pg.global_buf[0], buf_str[1024];
 							char	*	pb = buf;
-							global_buf_len=0;
+							puma_pg.global_buf_len=0;
 							CSTR_line   buf_line;
 							count = CSTR_GetMaxNumber();
 
@@ -655,10 +653,10 @@ Bool32 Recognize()
 								strcpy(pb, buf_str);
 								int len = strlen(pb);
 								pb += len + 1;
-								global_buf_len+=len+1;
+								puma_pg.global_buf_len+=len+1;
 							}
 							*pb = 0;
-							global_buf_len++;
+							puma_pg.global_buf_len++;
 
 							// OLEG fot Consistent
 						}
@@ -674,12 +672,12 @@ Bool32 Recognize()
 						if(rc)
 						{
 							SetOptionsToFRMT();
-							if(ghEdPage)
+							if(puma_pg.hEdPage)
 							{
-								CED_DeletePage(ghEdPage);
-								ghEdPage = NULL;
+								CED_DeletePage(puma_pg.hEdPage);
+								puma_pg.hEdPage = NULL;
 							}
-							if(!RFRMT_Formatter(szInputFileName,&ghEdPage))
+							if(!RFRMT_Formatter(puma_pg.szInputFileName,&puma_pg.hEdPage))
 							{
 								SetReturnCode_puma(RFRMT_GetReturnCode());
 								rc = FALSE;

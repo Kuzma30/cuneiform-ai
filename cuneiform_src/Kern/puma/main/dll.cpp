@@ -151,28 +151,28 @@ PUMA_FUNC(Bool) PUMA_SetImportData(uint32_t dwType, void * pData)
 
 	switch(dwType)
 	{
-	CASE_DATAUP(PUMA_Word32_Language,uint32_t,gnLanguage,FLG_UPDATE_CCOM);
-	CASE_DATA(PUMA_Bool32_Speller,Bool32,gbSpeller);
-	CASE_DATAUP(PUMA_Bool32_OneColumn,Bool32,gbOneColumn,FLG_UPDATE_CPAGE);
-	CASE_DATAUP(PUMA_Bool32_Fax100,Bool32,gbFax100,FLG_UPDATE_CCOM);
-	CASE_DATAUP(PUMA_Bool32_DotMatrix,Bool32,gbDotMatrix,FLG_UPDATE_CCOM);
-	CASE_DATA(PUMA_Bool32_Bold,Bool32,gbBold);
-	CASE_DATA(PUMA_Bool32_Italic,Bool32,gbItalic);
-	CASE_DATA(PUMA_Bool32_Size,Bool32,gbSize);
+	CASE_DATAUP(PUMA_Word32_Language,uint32_t,puma_opt.nLanguage,FLG_UPDATE_CCOM);
+	CASE_DATA(PUMA_Bool32_Speller,Bool32,puma_opt.bSpeller);
+	CASE_DATAUP(PUMA_Bool32_OneColumn,Bool32,puma_opt.bOneColumn,FLG_UPDATE_CPAGE);
+	CASE_DATAUP(PUMA_Bool32_Fax100,Bool32,puma_opt.bFax100,FLG_UPDATE_CCOM);
+	CASE_DATAUP(PUMA_Bool32_DotMatrix,Bool32,puma_opt.bDotMatrix,FLG_UPDATE_CCOM);
+	CASE_DATA(PUMA_Bool32_Bold,Bool32,puma_opt.bBold);
+	CASE_DATA(PUMA_Bool32_Italic,Bool32,puma_opt.bItalic);
+	CASE_DATA(PUMA_Bool32_Size,Bool32,puma_opt.bSize);
 	CASE_DATA(PUMA_Bool32_Format,Bool32,gbFormat);
-	CASE_PDATA(PUMA_pchar_UserDictName,char *,gpUserDictName);
-	CASE_PDATA(PUMA_pchar_SerifName,char *,gpSerifName);
-	CASE_PDATA(PUMA_pchar_SansSerifName,char *,gpSansSerifName);
-	CASE_PDATA(PUMA_pchar_CourierName,char *,gpCourierName);
-	CASE_DATAUP(PUMA_Word32_Pictures,uint32_t,gnPictures,FLG_UPDATE_CPAGE);
-	CASE_DATAUP(PUMA_Word32_Tables,uint32_t,gnTables,FLG_UPDATE_CPAGE);
-	CASE_DATA(PUMA_Word32_Format,Bool32,gnFormat);
-	CASE_DATA(PUMA_Word8_Format,uchar,gnUnrecogChar);
-	CASE_PDATA(PUMA_FNPUMA_ProgressStart, FNPUMA_ProgressStart ,fnProgressStart);
-	CASE_PDATA(PUMA_FNPUMA_ProgressFinish,FNPUMA_ProgressFinish,fnProgressFinish);
-	CASE_PDATA(PUMA_FNPUMA_ProgressStep,  FNPUMA_ProgressStep  ,fnProgressStep);
-	CASE_DATAUP(PUMA_Bool32_AutoRotate,Bool32,gbAutoRotate,FLG_UPDATE);
-	CASE_DATA(PUMA_Handle_CurrentEdPage,CED_page,ghEdPage);
+	CASE_PDATA(PUMA_pchar_UserDictName,char *,puma_opt.pUserDictName);
+	CASE_PDATA(PUMA_pchar_SerifName,char *,puma_opt.pSerifName);
+	CASE_PDATA(PUMA_pchar_SansSerifName,char *,puma_opt.pSansSerifName);
+	CASE_PDATA(PUMA_pchar_CourierName,char *,puma_opt.pCourierName);
+	CASE_DATAUP(PUMA_Word32_Pictures,uint32_t,puma_opt.nPictures,FLG_UPDATE_CPAGE);
+	CASE_DATAUP(PUMA_Word32_Tables,uint32_t,puma_opt.nTables,FLG_UPDATE_CPAGE);
+	CASE_DATA(PUMA_Word32_Format,Bool32,puma_opt.nFormat);
+	CASE_DATA(PUMA_Word8_Format,uchar,puma_opt.nUnrecogChar);
+	CASE_PDATA(PUMA_FNPUMA_ProgressStart, FNPUMA_ProgressStart ,progress_fn.Start);
+	CASE_PDATA(PUMA_FNPUMA_ProgressFinish,FNPUMA_ProgressFinish,progress_fn.Finish);
+	CASE_PDATA(PUMA_FNPUMA_ProgressStep,  FNPUMA_ProgressStep  ,progress_fn.Step);
+	CASE_DATAUP(PUMA_Bool32_AutoRotate,Bool32,puma_opt.bAutoRotate,FLG_UPDATE);
+	CASE_DATA(PUMA_Handle_CurrentEdPage,CED_page,puma_pg.hEdPage);
 	 default:
 		SetReturnCode_puma(IDS_ERR_NOTIMPLEMENT);
 		rc = FALSE;
@@ -181,10 +181,10 @@ PUMA_FUNC(Bool) PUMA_SetImportData(uint32_t dwType, void * pData)
 	switch(dwType)
 	{
 	case PUMA_Bool32_Format:
-		gnFormat = gbFormat    ? gnFormat : 64;
+		puma_opt.nFormat = gbFormat    ? puma_opt.nFormat : 64;
 		break;
 	case PUMA_Word32_Format:
-		gbFormat = gnFormat==64 ? 0 : 1;
+		gbFormat = puma_opt.nFormat==64 ? 0 : 1;
 		break;
 	}
 

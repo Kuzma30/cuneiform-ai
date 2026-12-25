@@ -177,23 +177,23 @@ Bool32 Layout(puchar lpdata)
 #undef SET_CB
 ///////////////////////////////////////////////////////////////////////////////////
 
-		DataforRS.gbAutoRotate               = gbAutoRotate;
-		DataforRS.pgpRecogDIB                = &gpRecogDIB;
-		DataforRS.pinfo                      = &info;
-		DataforRS.hCPAGE                     = hCPAGE;
-		DataforRS.phCCOM                     = &hCCOM;
+		DataforRS.gbAutoRotate               = puma_opt.bAutoRotate;
+		DataforRS.pgpRecogDIB                = &puma_pg.pRecogDIB;
+		DataforRS.pinfo                      = &puma_pg.info;
+		DataforRS.hCPAGE                     = puma_pg.hCPAGE;
+		DataforRS.phCCOM                     = &puma_pg.hCCOM;
 		DataforRS.phCLINE                    = &hCLINE;
 		DataforRS.phLinesCCOM                = &hLinesCCOM;
-		DataforRS.gnPictures                 = gnPictures;
-		DataforRS.gnLanguage                 = gnLanguage;
-		DataforRS.gbDotMatrix                = gbDotMatrix;
-		DataforRS.gbFax100                   = gbFax100;
-		DataforRS.pglpRecogName              = &glpRecogName;
+		DataforRS.gnPictures                 = puma_opt.nPictures;
+		DataforRS.gnLanguage                 = puma_opt.nLanguage;
+		DataforRS.gbDotMatrix                = puma_opt.bDotMatrix;
+		DataforRS.gbFax100                   = puma_opt.bFax100;
+		DataforRS.pglpRecogName              = &puma_pg.pRecogName;
 		DataforRS.pgrc_line                  = &grc_line;
-		DataforRS.gnTables                   = gnTables;
+		DataforRS.gnTables                   = puma_opt.nTables;
 		DataforRS.pgnNumberTables            = &gnNumberTables;
 		DataforRS.pgneed_clean_line          = &gneed_clean_line;
-		DataforRS.gRectTemplate              = gRectTemplate;
+		DataforRS.gRectTemplate              = puma_opt.RectTemplate;
 		DataforRS.fnXSetTemplate             = PUMA_XSetTemplate;
 		DataforRS.fnXGetTemplate             = PUMA_XGetTemplate;
 		DataforRS.hDebugCancelSearchPictures = hDebugCancelSearchPictures;
@@ -205,7 +205,7 @@ Bool32 Layout(puchar lpdata)
 		DataforRS.hDebugCancelSearchDotLines   = hDebugCancelSearchDotLines;
 		DataforRS.hDebugCancelRemoveLines    = hDebugCancelRemoveLines;
 		DataforRS.hDebugCancelSearchTables   = hDebugCancelSearchTables;
-		DataforRS.szLayoutFileName			 = szLayoutFileName;
+		DataforRS.szLayoutFileName			 = puma_opt.szLayoutFileName;
 		DataforRS.hDebugEnableSearchSegment  = hDebugEnableSearchSegment;
 
 		// калбэки
@@ -233,22 +233,22 @@ Bool32 Layout(puchar lpdata)
 	// Далее - разметка. Вынесена в RMARKER.DLL
 	if( rc )
 	{
-		DataforRM.gbAutoRotate               = gbAutoRotate;
-		DataforRM.pgpRecogDIB                = &gpRecogDIB;
-		DataforRM.gbOneColumn				 = gbOneColumn;
+		DataforRM.gbAutoRotate               = puma_opt.bAutoRotate;
+		DataforRM.pgpRecogDIB                = &puma_pg.pRecogDIB;
+		DataforRM.gbOneColumn				 = puma_opt.bOneColumn;
 		DataforRM.gKillVSLComponents		 = gKillVSLComponents;
-		DataforRM.pinfo                      = &info;
-		DataforRM.hCPAGE                     = hCPAGE;
-		DataforRM.hCCOM                      = hCCOM;
+		DataforRM.pinfo                      = &puma_pg.info;
+		DataforRM.hCPAGE                     = puma_pg.hCPAGE;
+		DataforRM.hCCOM                      = puma_pg.hCCOM;
 		DataforRM.hCLINE                     = hCLINE;
 		DataforRM.phLinesCCOM                = &hLinesCCOM;
-		DataforRM.gnPictures                 = gnPictures;
-		DataforRM.gnLanguage                 = gnLanguage;
-		DataforRM.gbDotMatrix                = gbDotMatrix;
-		DataforRM.gbFax100                   = gbFax100;
-		DataforRM.pglpRecogName              = &glpRecogName;
+		DataforRM.gnPictures                 = puma_opt.nPictures;
+		DataforRM.gnLanguage                 = puma_opt.nLanguage;
+		DataforRM.gbDotMatrix                = puma_opt.bDotMatrix;
+		DataforRM.gbFax100                   = puma_opt.bFax100;
+		DataforRM.pglpRecogName              = &puma_pg.pRecogName;
 		DataforRM.pgrc_line                  = &grc_line;
-		DataforRM.gnTables                   = gnTables;
+		DataforRM.gnTables                   = puma_opt.nTables;
 		DataforRM.pgnNumberTables            = &gnNumberTables;
 		DataforRM.pgneed_clean_line          = &gneed_clean_line;
 		DataforRM.hDebugCancelSearchPictures = hDebugCancelSearchPictures;
@@ -266,7 +266,7 @@ Bool32 Layout(puchar lpdata)
 		DataforRM.hDebugSVLines				 = hDebugSVLines;
 		DataforRM.hDebugSVLinesStep			 = hDebugSVLinesStep;
 		DataforRM.hDebugSVLinesData			 = hDebugSVLinesData;
-		DataforRM.szLayoutFileName			 = szLayoutFileName;
+		DataforRM.szLayoutFileName			 = puma_opt.szLayoutFileName;
 		DataforRM.hDebugEnableSearchSegment  = hDebugEnableSearchSegment;
 
 		if ( RMARKER_SetImportData(0,  &CBforRM) )
@@ -278,7 +278,7 @@ Bool32 Layout(puchar lpdata)
 				SetReturnCode_puma(RMARKER_GetReturnCode());
 			}
 			else
-				hCPAGE = DataforRM.hCPAGE;	  //Paul 25-01-2001
+				puma_pg.hCPAGE = DataforRM.hCPAGE;	  //Paul 25-01-2001
 
 		}
 	}

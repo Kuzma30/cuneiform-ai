@@ -100,53 +100,55 @@
 #define VAL4(a,b,c,d)
 #endif
 #define NOSAVEBACKUP	//не сохранять предысторию ручной фрагментации - Paul 29-12-2000
-// global variables
-// Исходные данные, передаваемые пользователем
-extern uint32_t gnLanguage;
-extern Bool32 gbSpeller;
-extern Bool32 gbOneColumn;
-extern Bool32 gbFax100;
-extern Bool32 gbDotMatrix;
-extern Bool32 gbBold;
-extern Bool32 gbItalic;
-extern Bool32 gbSize;
-// устарела см. gnFormat
-extern uint32_t gnFormat;
+// What the caller sets through PUMA_SetImportData; defined in puma.cpp.
+struct PumaOptions
+{
+    uint32_t nLanguage = 7;
+    Bool32 bSpeller = TRUE;
+    Bool32 bOneColumn = FALSE;
+    Bool32 bFax100 = FALSE;
+    Bool32 bDotMatrix = FALSE;
+    Bool32 bBold = TRUE;
+    Bool32 bItalic = TRUE;
+    Bool32 bSize = TRUE;
+    uint32_t nFormat = 1;
+    uchar nUnrecogChar = '~';
+    uint32_t nPictures = 1;
+    uint32_t nTables = 1;
+    const char *pUserDictName = "";
+    const char *pSerifName = "Times New Roman";
+    const char *pSansSerifName = "Arial";
+    const char *pCourierName = "Courier New";
+    Bool32 bAutoRotate = FALSE;
+    Rect32 RectTemplate = { -1, -1, -1, -1 };  // the area to recognize
+    char szLayoutFileName[256] = "Layout.bin";
+    uchar nSpecialProject = 0;
+};
+extern PumaOptions puma_opt;
 
-extern uchar gnUnrecogChar;
-extern uint32_t gnPictures;
-extern uint32_t gnTables;
+// The page being recognized and what recognition made of it; defined in puma.cpp.
+struct PumaPage
+{
+    char szInputFileName[260] = {};
+    puchar pRecogDIB = NULL;
+    const char *pRecogName = NULL;      // the image name in CIMAGE
+    CIMAGEBITMAPINFOHEADER info = {};   // of the user image
+    CCOM_handle hCCOM = NULL;
+    CPAGE_page hCPAGE = NULL;
+    CED_page hEdPage = NULL;
+    char global_buf[64000] = {};        // the special project text (PUMA_GetSpecialBuffer)
+    int32_t global_buf_len = 0;
+};
+extern PumaPage puma_pg;
 
-extern const char * gpUserDictName;
-extern const char * gpSerifName;
-extern const char * gpSansSerifName;
-extern const char * gpCourierName;
-
-extern char szInputFileName[260];
-extern puchar gpRecogDIB;
-extern Bool32 gbAutoRotate;
-// формат А4 в миллиметрах
-extern Rect32 gRectTemplate;
-
-// Данные образуемые в результате работы.
-extern CCOM_handle hCCOM;
-extern CPAGE_page hCPAGE;
-// компоненты с линиями
-extern CED_page ghEdPage;
-// 1. Отладочная информаци
-// 2.
-// 3
-// 4
-// 5
-
-extern char szLayoutFileName[256];
-extern FNPUMA_ProgressStart fnProgressStart;
-extern FNPUMA_ProgressFinish fnProgressFinish;
-extern FNPUMA_ProgressStep fnProgressStep;
-//Allex  при разделении бинаризации и обработки сырь
-//имя картинки 'lpRecogName' сделано глабольной переменной
-extern const char * glpRecogName;
-extern uchar gnSpecialProject;
+// The caller's progress callbacks; defined in puma.cpp.
+struct ProgressFns
+{
+    FNPUMA_ProgressStart Start = NULL;
+    FNPUMA_ProgressFinish Finish = NULL;
+    FNPUMA_ProgressStep Step = NULL;
+};
+extern ProgressFns progress_fn;
 //allex
 #ifdef _DEBUG
 #ifdef _MSC_VER
@@ -171,7 +173,6 @@ void SetUpdate(uint32_t flgAdd, uint32_t flgRemove);
 // 07.07,2000 Allex
 // Вынес Бинаризацию наверх из PreProcessImage
 //////////////////////////////////////////////////////////Allex
-extern CIMAGEBITMAPINFOHEADER info;
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 //functions
 void SetReturnCode_puma(uint32_t rc);

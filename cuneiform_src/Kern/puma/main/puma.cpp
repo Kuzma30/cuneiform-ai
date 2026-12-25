@@ -66,37 +66,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "mpuma.h"
 #include "compat_defs.h"
 
-uint32_t gnLanguage = 7;
-Bool32 gbSpeller = TRUE;
-Bool32 gbOneColumn = FALSE;
-Bool32 gbFax100 = FALSE;
-Bool32 gbDotMatrix = FALSE;
-Bool32 gbBold = TRUE;
-Bool32 gbItalic = TRUE;
-Bool32 gbSize = TRUE;
-uint32_t gnFormat = 1;
-uchar gnUnrecogChar = '~';
-uint32_t gnPictures = 1;
-uint32_t gnTables = 1;
-const char * gpUserDictName = "";
-const char * gpSerifName = "Times New Roman";
-const char * gpSansSerifName = "Arial";
-const char * gpCourierName = "Courier New";
-char szInputFileName[260];
+PumaOptions puma_opt;
+PumaPage puma_pg;
+ProgressFns progress_fn;
 static puchar gpInputDIB = NULL;
-puchar gpRecogDIB = NULL;
-Bool32 gbAutoRotate = FALSE;
-Rect32 gRectTemplate = { -1,-1,-1,-1 };
-CCOM_handle hCCOM = NULL;
-CPAGE_page hCPAGE = NULL;
-CED_page ghEdPage = NULL;
-char szLayoutFileName[256] = "Layout.bin";
-FNPUMA_ProgressStart fnProgressStart = NULL;
-FNPUMA_ProgressFinish fnProgressFinish = NULL;
-FNPUMA_ProgressStep fnProgressStep = NULL;
-const char * glpRecogName = NULL;
-uchar gnSpecialProject = 0;
-CIMAGEBITMAPINFOHEADER info;
 
 
 
@@ -116,15 +89,15 @@ Bool32 BinariseImage()
     //
     // Бинаризуем изображение
     //
-    gpRecogDIB = gpInputDIB;
-    glpRecogName = PUMA_IMAGE_USER;
+    puma_pg.pRecogDIB = gpInputDIB;
+    puma_pg.pRecogName = PUMA_IMAGE_USER;
 
     if(!ProgressStep(1,GetResourceString(IDS_PRG_OPEN),10))
         rc = FALSE;
 
     /////////////////////////////////////////////////////Allex
     //CIMAGEBITMAPINFOHEADER info;
-    if(!CIMAGE_GetImageInfo((puchar)PUMA_IMAGE_USER,&info))
+    if(!CIMAGE_GetImageInfo((puchar)PUMA_IMAGE_USER,&puma_pg.info))
     {
         SetReturnCode_puma(CIMAGE_GetReturnCode());
         rc = FALSE;
@@ -133,7 +106,7 @@ Bool32 BinariseImage()
     if(!ProgressStep(2,GetResourceString(IDS_PRG_OPEN),100))
         rc = FALSE;
 
-    if(rc && info.biBitCount>1)
+    if(rc && puma_pg.info.biBitCount>1)
     {
         PRGTIME prev = StorePRGTIME(10, 100);
         if(!RIMAGE_Binarise((puchar )PUMA_IMAGE_USER,(puchar)PUMA_IMAGE_BINARIZE,4,0))//RIMAGE_BINARISE_KRONROD
@@ -143,7 +116,7 @@ Bool32 BinariseImage()
         }
         else
         {
-            if(!CIMAGE_ReadDIB((puchar )PUMA_IMAGE_BINARIZE,(Handle*)&gpRecogDIB,TRUE))
+            if(!CIMAGE_ReadDIB((puchar )PUMA_IMAGE_BINARIZE,(Handle*)&puma_pg.pRecogDIB,TRUE))
             {
                 SetReturnCode_puma(CIMAGE_GetReturnCode());
                 rc = FALSE;
@@ -151,12 +124,12 @@ Bool32 BinariseImage()
             else
             {
                 PAGEINFO info={0};
-                GetPageInfo(hCPAGE,&info);
+                GetPageInfo(puma_pg.hCPAGE,&info);
                 info.Images|=IMAGE_BINARIZE;
-                SetPageInfo(hCPAGE,info);
+                SetPageInfo(puma_pg.hCPAGE,info);
             }
 
-            glpRecogName = PUMA_IMAGE_BINARIZE;
+            puma_pg.pRecogName = PUMA_IMAGE_BINARIZE;
         }
 
         //              RCOLOR_SetProgress(rcolorStart,rcolorStep,rcolorFinish);
@@ -172,7 +145,7 @@ Bool32 BinariseImage()
     }
     else
     {
-        if(rc && info.biBitCount > 1)
+        if(rc && puma_pg.info.biBitCount > 1)
         { // Дальнейшая работа без бинаризатора невозможна !
             SetReturnCode_puma(IDS_ERR_NOBINARIZATION);
             rc = FALSE;
@@ -215,23 +188,23 @@ static Bool32  PostOpenInitialize(const char * lpFileName)
     }
     else
     {
-        gRectTemplate.left = 0;
-        gRectTemplate.right = info.biWidth;
-        gRectTemplate.top = 0;
-        gRectTemplate.bottom = info.biHeight;
+        puma_opt.RectTemplate.left = 0;
+        puma_opt.RectTemplate.right = info.biWidth;
+        puma_opt.RectTemplate.top = 0;
+        puma_opt.RectTemplate.bottom = info.biHeight;
     }
     if(lpFileName)
     {
-        strcpy(szInputFileName,lpFileName);
-        strcpy(szLayoutFileName,lpFileName);
-        char * s = strrchr(szLayoutFileName,'.');
+        strcpy(puma_pg.szInputFileName,lpFileName);
+        strcpy(puma_opt.szLayoutFileName,lpFileName);
+        char * s = strrchr(puma_opt.szLayoutFileName,'.');
         if(s)
             *s = 0;
-        strcat(szLayoutFileName,".bin");
+        strcat(puma_opt.szLayoutFileName,".bin");
     }
     else
-        szInputFileName[0]='\0';
-    hCPAGE = CreateEmptyPage();
+        puma_pg.szInputFileName[0]='\0';
+    puma_pg.hCPAGE = CreateEmptyPage();
     return rc;
 }
 /////////////////////////////////////////////////
@@ -312,7 +285,7 @@ PUMA_FUNC(Bool32) PUMA_XGetRotateDIB(void ** lpDIB, Point32 * p)
     IS_VALID(lpDIB);
 
 
-    if(!CPAGE_GetPageData(hCPAGE,PT_PAGEINFO,(void*)&PInfo,sizeof(PInfo)))
+    if(!CPAGE_GetPageData(puma_pg.hCPAGE,PT_PAGEINFO,(void*)&PInfo,sizeof(PInfo)))
     {
         SetReturnCode_puma(CPAGE_GetReturnCode());
         rc = FALSE;
@@ -348,7 +321,7 @@ PUMA_FUNC(Bool32) PUMA_XGetRotateDIB(void ** lpDIB, Point32 * p)
     if(rc)
     {
         PAGEINFO           PInfo = {0};
-        GetPageInfo(hCPAGE,&PInfo);
+        GetPageInfo(puma_pg.hCPAGE,&PInfo);
 
         CIMAGE_DeleteImage((puchar)PUMA_IMAGE_ROTATE	);
 
@@ -371,7 +344,7 @@ PUMA_FUNC(Bool32) PUMA_XGetRotateDIB(void ** lpDIB, Point32 * p)
         }
         CIMAGE_EnableMask(lpImage,(puchar)"r",TRUE);
         PInfo.Images|=IMAGE_ROTATE;
-        SetPageInfo(hCPAGE,PInfo);
+        SetPageInfo(puma_pg.hCPAGE,PInfo);
     }
     return rc;
 }
@@ -385,9 +358,9 @@ PUMA_FUNC(Bool) PUMA_XClose()
     CIMAGE_Reset();
     CPAGE_DeleteAll();
     RIMAGE_Reset();
-    hCPAGE=NULL;
+    puma_pg.hCPAGE=NULL;
 
-    gpRecogDIB = gpInputDIB = NULL;
+    puma_pg.pRecogDIB = gpInputDIB = NULL;
     return true;
 }
 //////////////////////////////////////////////////
@@ -407,7 +380,7 @@ PUMA_FUNC(Bool32) PUMA_XPageAnalysis( )
     //	_CrtMemDumpAllObjectsSince(NULL);
 #endif
 
-    rc = Layout(gpRecogDIB);
+    rc = Layout(puma_pg.pRecogDIB);
     if(DonePRGTIME())
         ProgressFinish();
     return rc;
@@ -420,10 +393,10 @@ PUMA_FUNC(Bool) PUMA_XFinalRecognition( )
     if(InitPRGTIME())
         ProgressStart();
     // Проверим: выделены ли фрагменты.
-    if(!CPAGE_GetCountBlock(hCPAGE) || IsUpdate(FLG_UPDATE_CPAGE))
+    if(!CPAGE_GetCountBlock(puma_pg.hCPAGE) || IsUpdate(FLG_UPDATE_CPAGE))
     {
         PRGTIME prev = StorePRGTIME(0,20);
-        rc = Layout(gpRecogDIB);
+        rc = Layout(puma_pg.pRecogDIB);
         RestorePRGTIME( prev );
         if(rc) {
             PRGTIME prev = StorePRGTIME(20,100);
@@ -448,7 +421,7 @@ PUMA_FUNC(Bool) PUMA_XSave(const char * lpOutFileName, int32_t lnFormat, int32_t
     char *fname = strdup(lpOutFileName);
     Bool res;
     winpath_to_internal(fname);
-    res = PUMA_Save(ghEdPage, fname, lnFormat, lnCode,FALSE );
+    res = PUMA_Save(puma_pg.hEdPage, fname, lnFormat, lnCode,FALSE );
     free(fname);
     return res;
 }
@@ -456,14 +429,14 @@ PUMA_FUNC(Bool) PUMA_XSave(const char * lpOutFileName, int32_t lnFormat, int32_t
 PUMA_FUNC(Bool32) PUMA_Save(CED_page hEdPage, const char * lpOutFileName, int32_t lnFormat, int32_t lnCode, Bool32 bAppend )
 {
     Bool32 rc = TRUE;
-    CED_page prevEdPage = ghEdPage;
+    CED_page prevEdPage = puma_pg.hEdPage;
 
     if(hEdPage == NULL)
-        hEdPage = ghEdPage;
+        hEdPage = puma_pg.hEdPage;
 
-    ghEdPage = hEdPage;
+    puma_pg.hEdPage = hEdPage;
 
-    if(ghEdPage==NULL)
+    if(puma_pg.hEdPage==NULL)
     {
         SetReturnCode_puma(IDS_ERR_PARAM);
         return FALSE;
@@ -486,15 +459,15 @@ PUMA_FUNC(Bool32) PUMA_Save(CED_page hEdPage, const char * lpOutFileName, int32_
                                     SetReturnCode_puma(RFRMT_GetReturnCode());
                                     */
                 if(bAppend)
-                    rc = CED_MergeFormattedRtf((char*)lpOutFileName, ghEdPage);
+                    rc = CED_MergeFormattedRtf((char*)lpOutFileName, puma_pg.hEdPage);
                 else
-                    rc = CED_WriteFormattedRtf((char*)lpOutFileName, ghEdPage);
+                    rc = CED_WriteFormattedRtf((char*)lpOutFileName, puma_pg.hEdPage);
 
                 if(!rc)
                     SetReturnCode_puma(CED_GetReturnCode());
                 break;
                     case PUMA_TOEDNATIVE:
-                rc = CED_WriteFormattedEd((char*)lpOutFileName, ghEdPage);
+                rc = CED_WriteFormattedEd((char*)lpOutFileName, puma_pg.hEdPage);
                 if(!rc)
                     SetReturnCode_puma(CED_GetReturnCode());
                 break;
@@ -513,21 +486,21 @@ PUMA_FUNC(Bool32) PUMA_Save(CED_page hEdPage, const char * lpOutFileName, int32_
     if(DonePRGTIME())
         ProgressFinish();
 
-    ghEdPage = prevEdPage;
+    puma_pg.hEdPage = prevEdPage;
     return rc;
 }
 /////////////////////////////////////////////////////////////////////////
 PUMA_FUNC(uint32_t) PUMA_SaveToMemory(CED_page hEdPage, int32_t lnFormat, int32_t lnCode, char * lpMem, uint32_t size )
 {
     Bool32 rc = 0;
-    CED_page prevEdPage = ghEdPage;
+    CED_page prevEdPage = puma_pg.hEdPage;
 
     if(hEdPage == NULL)
-        hEdPage = ghEdPage;
+        hEdPage = puma_pg.hEdPage;
 
-    ghEdPage = hEdPage;
+    puma_pg.hEdPage = hEdPage;
 
-    if(ghEdPage==NULL)
+    if(puma_pg.hEdPage==NULL)
     {
         SetReturnCode_puma(IDS_ERR_PARAM);
         return rc;
@@ -550,7 +523,7 @@ PUMA_FUNC(uint32_t) PUMA_SaveToMemory(CED_page hEdPage, int32_t lnFormat, int32_
     if(DonePRGTIME())
         ProgressFinish();
 
-    ghEdPage = prevEdPage;
+    puma_pg.hEdPage = prevEdPage;
     return rc;
 }
 //////////////////////////////////////////////////
@@ -587,20 +560,20 @@ PUMA_FUNC(int32_t) PUMA_EnumPicture(int32_t nPrev )
 PUMA_FUNC(void) PUMA_RenameImageName(char * name)
 {
     if(name)
-        strcpy(szInputFileName,name);
+        strcpy(puma_pg.szInputFileName,name);
     else
-        szInputFileName[0]='\0';
+        puma_pg.szInputFileName[0]='\0';
 }
 ////////////////////////////////////////////////////
 PUMA_FUNC(Bool32) PUMA_XGetTemplate(Rect32 *pRect)
 {
-    *pRect=gRectTemplate;
+    *pRect=puma_opt.RectTemplate;
     return TRUE;
 }
 ////////////////////////////////////////////////////
 PUMA_FUNC(Bool32) PUMA_XSetTemplate(Rect32 rect)
 {
-    Rect32 old_rect = gRectTemplate;
+    Rect32 old_rect = puma_opt.RectTemplate;
     Bool32 rc = FALSE;
     CIMAGEBITMAPINFOHEADER info = {0};
 
@@ -609,7 +582,7 @@ PUMA_FUNC(Bool32) PUMA_XSetTemplate(Rect32 rect)
         CIMAGE_Rect full = {0,0,(uint32_t)(info.biWidth),(uint32_t)(info.biHeight)};
         PAGEINFO           PInfo = {0};
 
-        GetPageInfo(hCPAGE,&PInfo);
+        GetPageInfo(puma_pg.hCPAGE,&PInfo);
         //		PInfo.status &= ~(PINFO_USERTEMPLATE | PINFO_AUTOTEMPLATE);
         PInfo.status &= ~3;
         if(rect.left<0 && rect.right<0 &&
@@ -628,7 +601,7 @@ PUMA_FUNC(Bool32) PUMA_XSetTemplate(Rect32 rect)
         {
             PInfo.X = rect.left;
             PInfo.Y = rect.top;
-            SetPageInfo(hCPAGE,PInfo);
+            SetPageInfo(puma_pg.hCPAGE,PInfo);
             return TRUE;
         }
         if(CIMAGE_AddReadCloseRects((puchar)PUMA_IMAGE_USER,1, &full))
@@ -650,9 +623,9 @@ PUMA_FUNC(Bool32) PUMA_XSetTemplate(Rect32 rect)
                 PInfo.X = 0;
                 PInfo.Y = 0;
             }
-            SetPageInfo(hCPAGE,PInfo);
+            SetPageInfo(puma_pg.hCPAGE,PInfo);
             SetUpdate(FLG_UPDATE,FLG_UPDATE_NO);
-            gRectTemplate = rect;
+            puma_opt.RectTemplate = rect;
         }
     }
     return rc;
@@ -661,15 +634,13 @@ PUMA_FUNC(Bool32) PUMA_XSetTemplate(Rect32 rect)
 //OLEG fot Consistent
 PUMA_FUNC(void) PUMA_GetSpecialBuffer(char * szResult,int32_t *nResultLength)
 {
-    extern char    global_buf[];
-    extern int32_t   global_buf_len;
 
     if( nResultLength )
-        *nResultLength = global_buf_len;
+        *nResultLength = puma_pg.global_buf_len;
     if( szResult )
     {
-        if( global_buf_len )
-            memcpy(szResult,global_buf,global_buf_len);
+        if( puma_pg.global_buf_len )
+            memcpy(szResult,puma_pg.global_buf,puma_pg.global_buf_len);
         else
             szResult[0]='\0';
     }
@@ -678,7 +649,7 @@ PUMA_FUNC(void) PUMA_GetSpecialBuffer(char * szResult,int32_t *nResultLength)
 PUMA_FUNC(Bool32) PUMA_SetSpecialProject(uint8_t nSpecialProject)
 {
 
-    gnSpecialProject = nSpecialProject;
+    puma_opt.nSpecialProject = nSpecialProject;
     RSTUFF_RSSetSpecPrj(nSpecialProject);
     RSTR_SetSpecPrj(nSpecialProject);
 
