@@ -54,6 +54,8 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
+#include <memory>
+#include <vector>
 #include <string.h>
 #include <ctype.h>
 #include "stdafx.h"
@@ -73,7 +75,6 @@ Bool32	CEDPage::FormattedWriteRtf(const char * fileName, Bool merge)
 {
 	Bool ret;
     struct StrRtfOut far *rtf=NULL;
-    struct StrRtfColor far *color=NULL;
 //    long WriteBegRow,WriteEndRow;
 //    LPBYTE ptr,fmt;
     int  j;
@@ -91,12 +92,11 @@ Bool32	CEDPage::FormattedWriteRtf(const char * fileName, Bool merge)
 //       WriteEndCol=LineLen(WriteEndRow);     // last uchar not included
 
     // allocate space for the Strrtf info structure
-    if (NULL==(rtf=new StrRtfOut()))	// value-initialized: scalars are zero
-	{
-		SetReturnCode_ced(IDS_ERR_NO_MEMORY);
-//       PrintError(w,MSG_OUT_OF_MEM,"RtfWrite");
-		return FALSE;
-    }
+    // rtf, its font map and its color table are freed on every return
+    std::unique_ptr<StrRtfOut> rtfHolder(new StrRtfOut());	// value-initialized: scalars are zero
+    rtf=rtfHolder.get();
+    std::vector<int> fontMap;
+    std::vector<StrRtfColor> colors(MAX_RTF_COLORS);	// zeroed
 
 
 	//read old rtf
@@ -140,8 +140,8 @@ Bool32	CEDPage::FormattedWriteRtf(const char * fileName, Bool merge)
     rtf->PrevChar.foregroundColor=-1;
     rtf->PrevChar.backgroundColor=-1;
 
-	rtf->table=new int[rtf->page->FontCount()];
-	memset(rtf->table,-1,sizeof(int)*rtf->page->FontCount());
+	fontMap.assign(rtf->page->FontCount(),-1);
+	rtf->table=fontMap.data();
 
 	//    rtf->output=output;                         // output type
     /*if (rtf->output==RTF_FILE)*/
@@ -162,11 +162,7 @@ Bool32	CEDPage::FormattedWriteRtf(const char * fileName, Bool merge)
     }
 */
     // allocate color table
-    if (NULL==(color=rtf->color=new StrRtfColor[MAX_RTF_COLORS]))
-	{
-       return 0;//PrintError(w,MSG_OUT_OF_MEM,"RtfRead(color)");
-    }
-    memset(color,0,sizeof(struct StrRtfColor)*MAX_RTF_COLORS);  // initialize with zeros
+    rtf->color=colors.data();
 
 
 	if (!merge)
@@ -192,8 +188,7 @@ Bool32	CEDPage::FormattedWriteRtf(const char * fileName, Bool merge)
 		{
 			if (rtf->hFile) goto WRITE_END; //write default margin and paper information
 
-			if (rtf->table)   delete[] rtf->table;          // free rtf control area
-		    if (rtf)   delete rtf;          // free rtf control area
+			if (rtf->oldFile)   CFIO_FreeMemory(rtf->oldFile);          // free old rtf
 			return FALSE;
 		}
 	}
@@ -343,10 +338,7 @@ FINAL:
 
 	CFIO_CloseFreeFile(rtf->hFile,CSF_SAVEDISK);
 
-    if (rtf->table)   delete[] rtf->table;          // free rtf control area
     if (merge&&rtf->oldFile)   CFIO_FreeMemory(rtf->oldFile);          // free old rtf
-    if (rtf)   delete rtf;          // free rtf control area
-    if (color) delete[] color;        // free the rtf color table
 
 //    if (output==RTF_FILE || output==RTF_BUF) TerArg.modified=PageModifyCount=0;       // reset modification flag
 

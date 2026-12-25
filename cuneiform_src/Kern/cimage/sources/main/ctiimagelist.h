@@ -93,8 +93,7 @@ public:
 	Bool32 EnableMask(const char *pName, char* pType, Bool32 Type);
 	Bool32 GetImageReadMask(const char *lpName, PPCTIMask ppMask, PBool32 pEnMask);
 	Bool32 GetImageWriteMask(const char *lpNmae, PPCTIMask ppWMask, PBool32 pEnMask);
-	Bool32 SetImageReadMask(const char *lpName, PCTIMask pAMask);
-	Bool32 SetImageWriteMask(const char *lpName, PCTIMask pWMask);
+	Bool32 SetImageReadMask(const char *lpName, std::unique_ptr<CTIMask> pAMask);
 
 };
 # endif    //__CTI_LIST_H_

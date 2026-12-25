@@ -54,6 +54,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
+#include <vector>
 #include <stdlib.h>
 
 #include "minmax.h"
@@ -192,12 +193,12 @@ CPAGE_FUNC(Bool32)  CPAGE_PictureGetMask(CPAGE_page hPage, CPAGE_block hPicture,
 		_ASSERT(nMaxHor>1);
 		if(nMaxVer<2 || nMaxHor<2 )
 			return FALSE;
-		lpVer = (long*)malloc(sizeof(long)*nMaxVer);
-		lpHor = (long*)malloc(sizeof(long)*nMaxHor);
-		lpMatrix = (char*)malloc(sizeof(char)*nMaxVer*(nMaxHor-1));
-		if(lpVer && lpHor && lpMatrix)
+		std::vector<long> Ver(nMaxVer), Hor(nMaxHor);
+		std::vector<char> Matrix(nMaxVer*(nMaxHor-1));   // zeroed
+		lpVer = Ver.data();
+		lpHor = Hor.data();
+		lpMatrix = Matrix.data();
 		{
-			memset(lpMatrix,0,sizeof(char)*nMaxVer*(nMaxHor-1));
 			for(nVer=nHor=0,i=0;i<pict.Number;i++)
 			{
 				int ci = (i+1)%pict.Number;
@@ -206,11 +207,6 @@ CPAGE_FUNC(Bool32)  CPAGE_PictureGetMask(CPAGE_page hPage, CPAGE_block hPicture,
 				/*else*/ if(abs(pict.Corner[i].y - pict.Corner[ci].y) <= MAXDIFF)
 					lpHor[nHor++] = pict.Corner[i].y;
 			}
-		}
-		else
-		{
-			SetReturnCode_cpage(IDS_ERR_NO_MEMORY);
-			goto lOut;
 		}
 		// Упорядочим их
 		qsort(lpVer,nMaxVer,sizeof(long),CompareLong);
@@ -293,12 +289,6 @@ CPAGE_FUNC(Bool32)  CPAGE_PictureGetMask(CPAGE_page hPage, CPAGE_block hPicture,
 				}
 			}
 		}
-lOut:if(lpHor)
-		 free(lpHor);
-	 if(lpVer)
-		 free(lpVer);
-	 if(lpMatrix)
-		 free(lpMatrix);
 	}
 	EPILOG;
 return rc;

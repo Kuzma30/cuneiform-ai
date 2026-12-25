@@ -61,6 +61,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #pragma once
 #endif // _MSC_VER > 1000
 
+#include <memory>
 #include "resource.h"
 #include "ctidefines.h"
 #include "ctiimage.h"
@@ -74,8 +75,8 @@ private:
 	char                      ImageName[CIMAGE_MAX_IMAGE_NAME];
 	PCIMAGEBITMAPINFOHEADER   ImageInfo;
 	void *                    Image;
-	PCTIMask                  WriteMask;
-	PCTIMask                  ReadMask;
+	std::unique_ptr<CTIMask>  WriteMask;   // never set: no write masks are made
+	std::unique_ptr<CTIMask>  ReadMask;
 	Bool32                    ImageExternal;
 	Bool32                    mbEnableReadMask;
 	Bool32                    mbEnableWriteMask;
@@ -87,7 +88,6 @@ public:
 	CTIImageHeader(const CTIImageHeader &) = delete;
 	CTIImageHeader & operator=(const CTIImageHeader &) = delete;
 	CTIImageHeader(const char *lpName, Handle hImagehandle, uint32_t Flag);
-	CTIImageHeader(const char *lpName, PCIMAGEBITMAPINFOHEADER lpInfo, void * lpImage, uint32_t wFlag);
 	~CTIImageHeader();
 
 private:
@@ -104,10 +104,10 @@ public:
 	Bool32                    IsIntImage(void) { return (ImageExternal == 0); };
 	Handle                    GetImageHandle(void) { return hImage; };
 	Handle                    SetImageHandle(Handle NewHandle) { return (hImage = NewHandle); };
-	Bool32                    SetWriteMask(PCTIMask WMask){return ((WriteMask = WMask) != NULL); };
-	PCTIMask                  GetWriteMask(void){return WriteMask; };
-	Bool32                    SetReadMask(PCTIMask RMask) {return ((ReadMask = RMask) != NULL); };
-	PCTIMask                  GetReadMask(void) {return ReadMask; };
+	PCTIMask                  GetWriteMask(void){return WriteMask.get(); };
+	// takes the mask over (a previous one is freed)
+	Bool32                    SetReadMask(std::unique_ptr<CTIMask> RMask) { ReadMask = std::move(RMask); return ReadMask != nullptr; };
+	PCTIMask                  GetReadMask(void) {return ReadMask.get(); };
 };
 # endif    //__CTI_HEADER_H_
 //////////////////////////////////////////////////////////////////////////////////////////////////////////

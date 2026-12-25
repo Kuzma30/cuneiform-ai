@@ -102,7 +102,7 @@ Bool32 CTIImageList::AddImage(const char *lpName, Handle hDIB, uint32_t wFlag)
         DeleteImage(lpName);
     }
 
-	if ( lpName == NULL && lpName[0] == 0x0 )
+	if ( lpName == NULL || lpName[0] == 0x0 )
 	{
 		SetReturnCode_cimage(IDS_CIMAGE_INVALID_IMAGE_NAME);
 		return FALSE;
@@ -121,13 +121,6 @@ Bool32 CTIImageList::AddImage(const char *lpName, Handle hDIB, uint32_t wFlag)
 	}
 
 	NewImage = new CTIImageHeader(lpName, hDIB, wFlag);
-
-
-	if ( NewImage == NULL )
-	{
-		SetReturnCode_cimage(IDS_CIMAGE_INVALID_IMAGE_INFO);
-		return FALSE;
-	}
 
 	NewImage->SetNext(LastImage->GetNext());
 	LastImage->SetNext(NewImage);
@@ -224,9 +217,8 @@ CTIImageHeader * CTIImageList::FindImage(const char *lpName, CTIImageHeader ** P
 // end of file
 
 
-Bool32 CTIImageList::SetImageReadMask(const char *lpName,PCTIMask pAMask)
+Bool32 CTIImageList::SetImageReadMask(const char *lpName,std::unique_ptr<CTIMask> pAMask)
 {
-	Bool32 bRet;
 	CTIImageHeader * Image = FindImage(lpName);
 
 	if (Image == NULL)
@@ -235,7 +227,7 @@ Bool32 CTIImageList::SetImageReadMask(const char *lpName,PCTIMask pAMask)
 		return FALSE;
 	}
 
-	bRet = Image->SetReadMask(pAMask);
+	Image->SetReadMask(std::move(pAMask));
 
 	return TRUE;
 }

@@ -71,8 +71,6 @@ CTIImageHeader::CTIImageHeader()
 	CIMAGE_STRING_COPY((char*)ImageName, "Fictiv image");
 	ImageInfo = (PCIMAGEBITMAPINFOHEADER)(Image = (void *)(0xffff0000));
 	ImageExternal = 1;
-	ReadMask = NULL;
-	WriteMask = NULL;
 	mbEnableReadMask = TRUE;
 	mbEnableWriteMask = TRUE;
 }
@@ -88,24 +86,6 @@ CTIImageHeader::CTIImageHeader(const char *lpName, Handle hImageHandle, uint32_t
 	ImageInfo = NULL;
 	Image = NULL;
 	ImageExternal = wFlag;
-	ReadMask = NULL;
-	WriteMask = NULL;
-	mbEnableReadMask = TRUE;
-	mbEnableWriteMask = TRUE;
-}
-
-CTIImageHeader::CTIImageHeader(const char *lpName, PCIMAGEBITMAPINFOHEADER lpInfo, void * lpImage, uint32_t wFlag)
-{
-	if( CIMAGE_STRING_LENGHT(lpName) < CIMAGE_MAX_IMAGE_NAME )
-		CIMAGE_STRING_COPY((char*)ImageName, lpName);
-	else
-		CIMAGE_STRING_N_COPY((char*)ImageName, lpName, CIMAGE_MAX_IMAGE_NAME);
-
-	ImageInfo = lpInfo;
-	Image = lpImage;
-	ImageExternal = wFlag;
-	ReadMask = NULL;
-	WriteMask = NULL;
 	mbEnableReadMask = TRUE;
 	mbEnableWriteMask = TRUE;
 }
@@ -116,17 +96,6 @@ CTIImageHeader::~CTIImageHeader()
 	{
 		CIMAGEFree(GetImageHandle());
 	}
-
-	if ( ReadMask )
-	{
-		delete ReadMask;
-	}
-
-	if ( WriteMask )
-	{
-		delete WriteMask;
-	}
-
 }
 
 Bool32 CTIImageHeader::CheckName(const char *Name)

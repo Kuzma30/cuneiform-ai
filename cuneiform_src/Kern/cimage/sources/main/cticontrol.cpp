@@ -85,7 +85,6 @@ CTIControl::CTIControl()
 	mbSourceDIBCopy = FALSE;
 	hCBImage      = NULL;
 	pCBImage      = NULL;
-	pCBBuffer     = NULL;
 	wCBBufferSize = 0;
 	wCBLine       = 0;
 	wCBLines      = 0;
@@ -990,17 +989,10 @@ Bool32 CTIControl::CBImageClose(void)
 	if ( hCBImage )
 		CIMAGEUnlock(hCBImage);
 
-	if ( pCBBuffer )
-	{
-		delete [] pCBBuffer;
-		pCBBuffer = NULL;
-	}
-
 	mCBSourceDIB.reset();
 	mCBDestianationDIB.reset();
 
 	hCBImage = NULL;
-	pCBBuffer = NULL;
 	wCBBufferSize = 0;
 	wCBLines = 0;
 	wCBLine  = 0;
@@ -1336,14 +1328,13 @@ Bool32 CTIControl::AddRectsToMask(const char *lpName, uint32_t wNumber, PCIMAGE_
 		if ( !OpenDIBFromList(lpName, &DIB) )
 			return FALSE;
 
-		pMask = new CTIMask(DIB.GetLineWidth(), DIB.GetLinesNumber());
+		std::unique_ptr<CTIMask> NewMask(new CTIMask(DIB.GetLineWidth(), DIB.GetLinesNumber()));
+		pMask = NewMask.get();
 		CloseDIBFromList(&DIB);
 
-		if ( !mlImages.SetImageReadMask(lpName, pMask) )
-		{
-			delete pMask;
+		// the image takes the mask over; if it is not found, NewMask frees it
+		if ( !mlImages.SetImageReadMask(lpName, std::move(NewMask)) )
 			return FALSE;
-		}
 	}
 
 	for ( wRect = 0; wRect < wNumber; wRect++ )

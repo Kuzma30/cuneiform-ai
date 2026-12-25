@@ -56,7 +56,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 //Filename ced_struct_implem.cpp
 //Created 7.12.98 by Bozhenov Artem,(c) CT inc.
-//#include "stdafx.h"
+//#include <vector>
+#include "stdafx.h"
 #include <string.h>
 #include "stdafx.h"
 
@@ -664,7 +665,7 @@ void CEDParagraph::CreateTableOfCells()
 	}
 	//take all x-coordinates of all cells
 	//use complicated algorithm of counting cells with zero width (sometimes it happens)
-	quant * x=new quant[numOfC];
+	std::vector<quant> x(numOfC);
 	int i=0;
 	for (r=0;r<cy;r++)
 	{
@@ -691,7 +692,7 @@ void CEDParagraph::CreateTableOfCells()
 			}
 		}
 	}
-	qsort( (void *)x, (size_t)numOfC, sizeof(quant), comp );
+	qsort( (void *)x.data(), (size_t)numOfC, sizeof(quant), comp );
 	//delete dublicates
 	int i1=x[0].x;
 	int n=0;
@@ -766,7 +767,6 @@ void CEDParagraph::CreateTableOfCells()
 			}
 		}
 	}
-	delete[] x;
 	return;
 }
 

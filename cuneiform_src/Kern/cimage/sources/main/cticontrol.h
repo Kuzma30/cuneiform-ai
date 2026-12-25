@@ -83,7 +83,6 @@ protected:
 	CTIImageList             mlImages;
 	Handle                   hCBImage;
 	void *                   pCBImage;
-	char *                   pCBBuffer;
 	uint32_t                   wCBBufferSize;
 	uint32_t                   wCBLine;
 	uint32_t                   wCBWidth;
