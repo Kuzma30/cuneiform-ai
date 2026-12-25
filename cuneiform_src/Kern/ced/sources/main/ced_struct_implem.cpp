@@ -393,6 +393,116 @@ CEDParagraph * CEDSection::ReCreateTable(CEDParagraph * hTable,EDSIZE sz, int * 
 */
 
 
+// A table is a TAB_BEGIN .. TAB_END pair placed at the end of a column or
+// frame. Rows go in before TAB_END, cells before the end of their row, and
+// a cell's paragraphs (CreateParagraph with the cell as object) before the
+// next cell; so a table is built in reading order: row, its cells, each
+// cell's text, then the next row.
+CEDParagraph * CEDSection::CreateTable(CEDParagraph * hObject)
+{
+	if (!hObject || hObject->type==TAB_BEGIN || hObject->type==TAB_CELL_BEGIN)
+		return 0;	// no tables in tables
+	EDCOLDESCR *colde=hObject->Descr<EDCOLDESCR>();
+	if (!colde || !colde->next)
+		return 0;	// not a column or frame
+	SetCurParagraph(colde->next);
+	CEDParagraph *para=InsertParagraph(FALSE);
+	CEDParagraph *para1=InsertParagraph();
+	if (!para||!para1)
+		return 0;
+	para->type=TAB_BEGIN;
+	para1->type=TAB_END;
+	EDTABDESCR * td=new EDTABDESCR();
+	para->descriptor=td;
+	td->next=para1;
+	td->last=para1;
+	td->cur=para;
+	SetCurParagraph(para);
+	return para;
+}
+
+CEDParagraph * CEDSection::CreateTableRow(CEDParagraph * hTable,
+		int left, int rowHeight,
+		int leftBrdrType, int leftBrdrWidth,
+		int rightBrdrType, int rightBrdrWidth,
+		int topBrdrType, int topBrdrWidth,
+		int bottomBrdrType, int bottomBrdrWidth,
+		int gaph, int position, Bool32 header)
+{
+	if (!hTable || hTable->type!=TAB_BEGIN || !hTable->descriptor)
+		return 0;
+	EDTABDESCR *tab=hTable->Descr<EDTABDESCR>();
+	SetCurParagraph(tab->last);
+	CEDParagraph * para=InsertParagraph(FALSE);
+	if (!para) return 0;
+	tab->numOfRows++;
+	// the previous row (or the table header) now ends at the new row
+	CEDParagraph * prev=tab->cur;
+	if (prev->type==TAB_BEGIN)
+		prev->Descr<EDTABDESCR>()->next=para;
+	else
+		prev->Descr<EDROWDESCR>()->last=para;
+	tab->cur=para;
+	EDROWDESCR * td=new EDROWDESCR();
+	td->last=para->next;	// table end
+	td->next=para;			// first cell, set by CreateCell
+	td->cur=para;
+	td->left=left;
+	td->rowHeight=rowHeight;
+	td->leftBrdrType=leftBrdrType;
+	td->leftBrdrWidth=leftBrdrWidth;
+	td->rightBrdrType=rightBrdrType;
+	td->rightBrdrWidth=rightBrdrWidth;
+	td->topBrdrType=topBrdrType;
+	td->topBrdrWidth=topBrdrWidth;
+	td->bottomBrdrType=bottomBrdrType;
+	td->bottomBrdrWidth=bottomBrdrWidth;
+	td->gaph=gaph;
+	td->position=position;
+	td->header=header;
+	para->descriptor=td;
+	para->type=TAB_ROW_BEGIN;
+	return para;
+}
+
+CEDParagraph * CEDSection::CreateCell(CEDParagraph* hRow,
+			int cellX, int merging, int vertTextAlign,
+			int leftBrdrType, int leftBrdrWidth,
+			int rightBrdrType, int rightBrdrWidth,
+			int topBrdrType, int topBrdrWidth,
+			int bottomBrdrType, int bottomBrdrWidth,
+			EDBOX layout, int shading, int color)
+{
+	if (!hRow || hRow->type!=TAB_ROW_BEGIN || !hRow->descriptor)
+		return 0;
+	EDROWDESCR *row=hRow->Descr<EDROWDESCR>();
+	CEDParagraph * end=SetCurParagraph(row->last);
+	CEDParagraph * para=InsertParagraph(FALSE);
+	if (!para) return 0;
+	EDCELLDESCR * td=new EDCELLDESCR();
+	td->next=end;	// next row or table end; the next cell replaces it
+	para->descriptor=td;
+	para->type=TAB_CELL_BEGIN;
+	row->numOfCells++;
+	row->cur->Descr<EDDescr>()->next=para;	// the row or the previous cell
+	row->cur=para;
+	td->cellX=cellX;
+	td->merging=merging;
+	td->vertTextAlign=vertTextAlign;
+	td->leftBrdrType=leftBrdrType;
+	td->leftBrdrWidth=leftBrdrWidth;
+	td->rightBrdrType=rightBrdrType;
+	td->rightBrdrWidth=rightBrdrWidth;
+	td->topBrdrType=topBrdrType;
+	td->topBrdrWidth=topBrdrWidth;
+	td->bottomBrdrType=bottomBrdrType;
+	td->bottomBrdrWidth=bottomBrdrWidth;
+	td->layout=layout;
+	td->shading=shading;
+	td->color=color;
+	return para;
+}
+
 CEDParagraph * CEDSection::CreateParagraph(CEDParagraph * hObject,int align, EDRECT indent, int UserNum,int FlagBorder,EDSIZE interval, edBox layout, int  color, int  shading,
 						   int spaceBetweenLines, char spcBtwLnsMult,
 						   char  keep)
@@ -633,7 +743,7 @@ CEDParagraph* CEDParagraph::GetCell(int cell)
 	CEDParagraph* ret=(Descr<EDROWDESCR>())->next;
 	while (i<cell)
 	{
-		ret=(ret->Descr<EDTABDESCR>())->next;
+		ret=(ret->Descr<EDDescr>())->next;	// cells link through the base
 		i++;
 	}
 	return ret;

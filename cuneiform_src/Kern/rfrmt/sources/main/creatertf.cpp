@@ -85,6 +85,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "minmax.h"
 #include "frmtstate.h"
+#include "frmttable.h"
 
 extern Bool  FullRtf( FILE *fpFileNameIn, const char *FileNameOut ,CED_page* hEdTree);
 extern Bool  PageTree(FILE *fpFileNameIn, CRtfPage* RtfPage, const char *FileNameOut);
@@ -149,7 +150,7 @@ Bool FullRtf(FILE *fpFileNameIn, const char* FileNameOut, CED_page* hEdTree)
 		RtfPage.ChangeKegl();
 	}
 
-//	RtfPage.AddTables();
+	RtfPage.AddTables();
 	RtfPage.AddPictures();
 
 	if(frmt_st.FlagMode & USE_NONE)
@@ -460,26 +461,30 @@ void CRtfPage::SetTwips(void)
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 //                                 AddTables                                                      //
 ////////////////////////////////////////////////////////////////////////////////////////////////////
-/*void CRtfPage::AddTables(void)
+void CRtfPage::AddTables(void)
 {
-	CRtfFragment* pRtfFragment;
- Rect16  RectPict;
-
-	Count.RtfTableFragments = (uint16_t)CountTable;
- for(uint32_t i=0; i < (int)CountTable; i++ )
+	std::vector<FrmtTable> &tables = FrmtTables();
+	Count.RtfTableFragments = (uint16_t)tables.size();
+	for(size_t i=0; i < tables.size(); i++ )
 	{
-  pRtfFragment = GetNextFragment();
-  GetTableRect( i, &RectPict, (uint32_t*)&pRtfFragment->m_wUserNumber );
-  RtfAssignRect_CRect_Rect16(&pRtfFragment->m_rect, &RectPict);
-		RtfCalcRectSizeInTwips(&pRtfFragment->m_rect, Twips);
-  pRtfFragment->m_wType = FT_TABLE;
- 	if(FlagMode & USE_FRAME_AND_COLUMN)
+		CRtfFragment* pRtfFragment = GetNextFragment();
+		Rect16 r;
+		r.left   = (int16_t)tables[i].rect.left;
+		r.top    = (int16_t)tables[i].rect.top;
+		r.right  = (int16_t)tables[i].rect.right;
+		r.bottom = (int16_t)tables[i].rect.bottom;
+		RtfAssignRect_CRect_Rect16(&pRtfFragment->m_rect, &r);
+		RtfCalcRectSizeInTwips(&pRtfFragment->m_rect, frmt_st.Twips);
+		pRtfFragment->m_wType = FT_TABLE;
+		// in place of the first fragment it took words from
+		pRtfFragment->m_wUserNumber = tables[i].userNumber;
+		if(frmt_st.FlagMode & USE_FRAME_AND_COLUMN)
 		{
 			pRtfFragment->m_wUserNumberForFormattedMode = pRtfFragment->m_wUserNumber;
-   pRtfFragment->m_wUserNumber = i;
+			pRtfFragment->m_wUserNumber = (uint32_t)i;
 		}
 	}
-}*/
+}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 //                                 AddPictures                                                    //
@@ -3442,7 +3447,7 @@ Bool CRtfFragment::FWriteTable(int16_t NumberCurrentFragment,RtfSectorInfo *Sect
 //	uint32_t   Tindex;
 //	char     Tsym;
 
-//	WriteTable((uint32_t)NumberCurrentFragment, SectorInfo/*, &TableString */, OutPutType);
+	WriteTable((uint32_t)NumberCurrentFragment, SectorInfo, OutPutType);
 /*	if(RtfWriteMode)
 	{
 		CountTableElem = TableString.GetLength();

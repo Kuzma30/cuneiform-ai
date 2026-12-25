@@ -14,6 +14,7 @@ sources/main/ortomove.cpp
 sources/main/rsmemory.cpp
 sources/main/rstimer.cpp
 sources/main/rstuff.cpp
+sources/main/tables.cpp
 #sources/main/rstuff.rc
 ../usage/amu_geom.cpp
 ../usage/line_am_util.cpp

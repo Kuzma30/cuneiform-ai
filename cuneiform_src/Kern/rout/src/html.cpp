@@ -84,6 +84,7 @@ static Bool Static_MakeHTML(Handle hObject, long reason);
 static Bool FontStyle(ulong newStyle);
 static Bool BeginParagraph(CED_para hObject);
 static Bool CellStart();
+static void TrimCellEnd();
 static Bool CalcCellSpan();
 static Bool OptimizeTags();
 static Bool Picture();
@@ -305,8 +306,9 @@ Bool Static_MakeHTML(
 			}
 
 			iLine++;
-			// close HocrLine tag
-			PUT_STRING("</span>");
+			// close HocrLine tag (opened only in hOCR)
+			if (hocrmode)
+				PUT_STRING("</span>");
 
 			NEW_LINE;
 			break;
@@ -314,14 +316,18 @@ Bool Static_MakeHTML(
 		case BROWSE_PARAGRAPH_START:
 			// Начало абзаца
 			FontStyle(0);
-			BeginParagraph(static_cast<CED_para>(hObject));
+			if (!rout_br.CellHandle)	// a cell's lines go straight into <td>
+				BeginParagraph(static_cast<CED_para>(hObject));
 			break;
 
 		case BROWSE_PARAGRAPH_END:
 			// Конец абзаца
 			FontStyle(0);
-			PUT_STRING("</p>");
-			NEW_LINE;
+			if (!rout_br.CellHandle)
+				{
+				PUT_STRING("</p>");
+				NEW_LINE;
+				}
 			break;
 
 		case BROWSE_PAGE_START:
@@ -379,6 +385,17 @@ Bool Static_MakeHTML(
 		case BROWSE_ROW_START:
 			// Начало строки таблицы
 			PUT_STRING("<tr>");
+			break;
+
+		case BROWSE_CELL_END:
+			FontStyle(0);
+			TrimCellEnd();
+			PUT_STRING("</td>");
+			break;
+
+		case BROWSE_ROW_END:
+			PUT_STRING("</tr>");
+			NEW_LINE;
 			break;
 
 		case BROWSE_CELL_START:
@@ -558,6 +575,22 @@ static Bool OptimizeTags()
 	SUBST("<br></p>","</p>");
 
 	return TRUE;
+}
+//********************************************************************
+// Drops the line break and white space the last line of a cell left.
+static void TrimCellEnd()
+{
+	for (;;)
+		{
+		char *p = (char*)rout_mem.MemCur;
+		if (p > (char*)rout_mem.MemStart && (p[-1] == '\n' || p[-1] == '\r' || p[-1] == ' '))
+			rout_mem.MemCur--;
+		else if (p - 4 >= (char*)rout_mem.MemStart && !memcmp(p - 4, "<br>", 4))
+			rout_mem.MemCur -= 4;
+		else
+			break;
+		}
+	*(char*)rout_mem.MemCur = 0;
 }
 //********************************************************************
 static Bool Picture()

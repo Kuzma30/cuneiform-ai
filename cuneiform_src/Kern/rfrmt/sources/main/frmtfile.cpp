@@ -76,10 +76,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "minmax.h"
 #include "frmtstate.h"
+#include "frmttable.h"
 
 
 static int32_t	PageIncline2048 = 2048;
-static uint32_t CountTable=0;
 void    SetReturnCode_rfrmt(uint16_t rc);
 
 extern uint32_t   GetPictCount(void);
@@ -124,8 +124,10 @@ Bool CreateInternalFileForFormatter(FILE *pIFName)
      line = CSTR_NextLine ( line, 1 );
  }
 
+ // words in tables go to the cells (frmttable.cpp)
+ ExtractTables(Page);
+ uint32_t CountTable = FrmtTables().size();
  frmt_st.CountPict  = GetPictCount();
-// CountTable = GetTablCount();
 
  if(Page.Count.Chars>32000){
     frmt_st.ExFlagMode = TRUE;

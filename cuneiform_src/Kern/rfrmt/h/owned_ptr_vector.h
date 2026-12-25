@@ -29,6 +29,14 @@ public:
 		Base::clear();
 	}
 
+	// Hands element i to the caller, who then owns it.
+	T *release(size_t i)
+	{
+		T *p = (*this)[i];
+		Base::erase(Base::begin() + i);
+		return p;
+	}
+
 	// Elements are only ever added; hide the removals that would leak.
 	void erase() = delete;
 	void pop_back() = delete;

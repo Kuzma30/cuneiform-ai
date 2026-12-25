@@ -10,6 +10,7 @@ sources/main/frmtdibapi.cpp
 sources/main/frmtdll.cpp
 sources/main/frmtfile.cpp
 sources/main/frmtpict.cpp
+sources/main/frmttable.cpp
 sources/main/int_file.cpp
 sources/main/mymem.cpp
 sources/main/pagetree.cpp

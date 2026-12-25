@@ -35,7 +35,11 @@ tests/data/synth/dotmatrix.bmp.gz|eng|--dotmatrix
 tests/data/synth/ukr.bmp.gz|ukr|
 tests/data/synth/ger.bmp.gz|ger|
 tests/data/synth/rus.bmp.gz|rus|
-tests/data/synth/ruseng.bmp.gz|ruseng|"
+tests/data/synth/ruseng.bmp.gz|ruseng|
+tests/data/synth/merged.bmp.gz|eng|
+tests/data/synth/openside.bmp.gz|eng|
+tests/data/synth/borderless.bmp.gz|eng|
+tests/data/synth/hrules.bmp.gz|eng|"
 while IFS='|' read img lang extra; do
   name=$(basename "$img" .gz); name=$(basename "$name" .bmp)
   # The image goes into the output directory and is named relative to it, so

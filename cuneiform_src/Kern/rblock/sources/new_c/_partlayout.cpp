@@ -78,6 +78,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "new_c.h"
 #include "minmax.h"
 
+#include <memory>
 #include <vector>
 #include "lt_shared.h"
 #include "roots.h"
@@ -608,8 +609,25 @@ Bool32 BlockAnalyse()
 
 
 
-	//r = malloc(sizeof(BLOCK));
-	//r->pNext = pBlocksList;
+	// In a table cell one digit is a whole block; keep narrow and one-letter
+	// blocks there
+	// (rstuff tables.cpp puts the tables on the page as TYPE_DESC).
+	std::vector<Rect32> tables;
+	{
+		CPAGE_page hPage = CPAGE_GetHandlePage(CPAGE_GetCurrentPage());
+		auto desc = std::make_unique<TABLE_DESC>();
+		for (CPAGE_block hT = CPAGE_GetBlockFirst(hPage, TYPE_DESC); hT;
+				hT = CPAGE_GetBlockNext(hPage, hT, TYPE_DESC))
+			if (CPAGE_GetBlockData(hPage, hT, TYPE_DESC, desc.get(), sizeof(TABLE_DESC)) == sizeof(TABLE_DESC))
+				tables.push_back(desc->RectTable);
+	}
+	auto inTable = [&tables](const BLOCK *b) {
+		for (const Rect32 &r : tables)
+			if (b->Rect.xLeft >= r.left && b->Rect.xRight <= r.right &&
+					b->Rect.yTop >= r.top && b->Rect.yBottom <= r.bottom)
+				return true;
+		return false;
+	};
 
 AGAIN_PQ:
 	//for (p = r; p->pNext != NULL; p = p -> pNext)
@@ -627,7 +645,7 @@ AGAIN_PQ:
 			goto AGAIN_PQ;
 		}
 
-		if((uint32_t)(p->Rect.xRight-p->Rect.xLeft) < nAverageHeight)
+		if((uint32_t)(p->Rect.xRight-p->Rect.xLeft) < nAverageHeight && !inTable(p))
 		{
 			/*
 			q = p -> pNext;
@@ -643,7 +661,7 @@ AGAIN_PQ:
 			((p->pNext->nAverageHeight < nAverageHeight/0.7)||
 			 (p->pNext->nAverageHeight > nAverageHeight*0.7)))
 		*/
-		if( (p->nLetters < 2)&&
+		if( (p->nLetters < 2)&& !inTable(p) &&
 			((p->nAverageHeight < nAverageHeight/0.7)||
 			 (p->nAverageHeight > nAverageHeight*0.7)))
 		{

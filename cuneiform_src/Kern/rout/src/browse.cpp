@@ -287,7 +287,7 @@ Bool BrowseParagraphs(CED_para hParentObject,
 			rout_br.TableCells = CED_GetCountLogicalCell(gTableHandle);
 
 			// Массив логических номеров ячеек
-			rout_br.LogicalCells = (long*)CED_GetTableOfCells(gTableHandle);
+			rout_br.LogicalCells = (int32_t*)CED_GetTableOfCells(gTableHandle);
 
 			// Начало таблицы
 			rout_br.HitTables++;

@@ -79,6 +79,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "new_c.h"
 
 #include <vector>
+#include <memory>
+#include <algorithm>
 #include "roots.h"
 
 // one more slot than heights counted: PicturesSecondStage reads [h+1]; it stays 0
@@ -374,8 +376,31 @@ Bool32 PicturesSecondStage(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 			PageWidth = info.Width;
 	}
 //End of Almi
+	// The rules of a table make one big component; that is not a picture,
+	// and the cell text in it must stay text (rstuff tables.cpp).
+	std::vector<Rect32> tables;
+	{
+		auto desc = std::make_unique<TABLE_DESC>();
+		for (CPAGE_block hT = CPAGE_GetBlockFirst(hCPAGE, TYPE_DESC); hT;
+				hT = CPAGE_GetBlockNext(hCPAGE, hT, TYPE_DESC))
+			if (CPAGE_GetBlockData(hCPAGE, hT, TYPE_DESC, desc.get(), sizeof(TABLE_DESC)) == sizeof(TABLE_DESC))
+				tables.push_back(desc->RectTable);
+	}
+	auto onTable = [&tables](const CCOM_comp &p) {
+		long area = (long)p.w * p.h;
+		for (const Rect32 &r : tables) {
+			long w = std::min<long>(p.left + p.w, r.right) - std::max<long>(p.left, r.left);
+			long h = std::min<long>(p.upper + p.h, r.bottom) - std::max<long>(p.upper, r.top);
+			if (w > 0 && h > 0 && 2 * w * h >= area)
+				return true;
+		}
+		return false;
+	};
+
 	for(i=0;i<Pics.size () && bSearchPicture ;i++)
 	{
+		if (onTable(Pics[i]))
+			continue;
 		block.com.type = TYPE_TEXT;//Текст, Картинка, Таблица;
 		block.com.number = 0;//порядковый номер
 		block.com.Color = 0;

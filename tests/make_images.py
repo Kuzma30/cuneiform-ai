@@ -324,6 +324,113 @@ def language(name, text, title):
     save(img, name)
 
 
+def grid_text(d, cells, cols, rows, fnt, bold, pad=(30, 25)):
+    """Text of cells; a cell is (row, col, text), text lines split on '\\n'."""
+    for r, c, text in cells:
+        y = rows[r] + pad[1]
+        for line in text.split('\n'):
+            d.text((cols[c] + pad[0], y), line, font=bold if r == 0 else fnt, fill=0)
+            y += 50
+
+
+def merged():
+    """Ruled table with merged cells and cells of two lines."""
+    img, d = page(2000, 1500)
+    serif = font('DejaVuSerif.ttf', 11)
+    bold = font('DejaVuSerif-Bold.ttf', 12)
+    d.text((150, 80), "Harvest Report", font=font('DejaVuSerif-Bold.ttf', 14), fill=0)
+    cols = [150, 600, 950, 1300, 1700]
+    rows = [220, 330, 440, 600, 710, 820]
+    w = 5
+    hline = lambda y, x0, x1: d.line([(x0, y), (x1, y)], fill=0, width=w)
+    vline = lambda x, y0, y1: d.line([(x, y0), (x, y1)], fill=0, width=w)
+    # outer frame and full rules
+    for y in (rows[0], rows[1], rows[3], rows[5]):
+        hline(y, cols[0], cols[-1])
+    vline(cols[0], rows[0], rows[-1])
+    vline(cols[-1], rows[0], rows[-1])
+    # header: "Field" over two rows, "Grain" over two columns
+    hline(rows[2], cols[1], cols[-1])     # rows 1/2 split, not under "Field"
+    vline(cols[1], rows[0], rows[-1])
+    vline(cols[2], rows[1], rows[-1])     # "Grain" spans columns 1-2
+    vline(cols[3], rows[0], rows[-1])
+    hline(rows[4], cols[0], cols[1])      # last rows split only in column 0
+    hline(rows[4], cols[3], cols[-1])
+    cells = [
+        (0, 0, "Field"), (0, 1, "Grain"), (0, 3, "Notes"),
+        (1, 1, "Wheat"), (1, 2, "Barley"), (1, 3, "Dry spring"),
+        (2, 0, "North\nmeadow"), (2, 1, "4200"), (2, 2, "3100"), (2, 3, "Early rain\nlate frost"),
+        (3, 0, "River"), (3, 1, "5150"), (3, 2, "2800"), (3, 3, "Flooded"),
+        (4, 0, "Hill"), (4, 3, "Fallow"),
+    ]
+    grid_text(d, cells, cols, rows, serif, bold)
+    paragraph(d, (150, 930), ENGLISH, serif, 1700)
+    save(img, 'merged.bmp')
+
+
+def openside():
+    """Table ruled only between columns and rows: no frame left and right."""
+    img, d = page(2000, 1300)
+    serif = font('DejaVuSerif.ttf', 11)
+    paragraph(d, (150, 80), ENGLISH[:180], serif, 1700)
+    cols = [150, 600, 1000, 1400, 1850]
+    rows = [300, 410, 520, 630, 740]
+    for y in rows:
+        d.line([(cols[0], y), (cols[-1], y)], fill=0, width=5)
+    for x in cols[1:-1]:
+        d.line([(x, rows[0]), (x, rows[-1])], fill=0, width=5)
+    data = [["Mill", "Stones", "Wheels", "Workers"],
+            ["Upper", "2", "1", "6"],
+            ["Lower", "4", "2", "11"],
+            ["Valley", "3", "1", "8"]]
+    cells = [(r, c, v) for r, row in enumerate(data) for c, v in enumerate(row)]
+    grid_text(d, cells, cols, rows, serif, font('DejaVuSerif-Bold.ttf', 11))
+    save(img, 'openside.bmp')
+
+
+def borderless():
+    """Columns of figures with no rules at all, between two paragraphs."""
+    img, d = page(2000, 1500)
+    serif = font('DejaVuSerif.ttf', 11)
+    paragraph(d, (150, 80), ENGLISH[:240], serif, 1700)
+    x = [150, 650, 1050, 1450]
+    data = [["Village", "Sacks", "Loaves", "Price"],
+            ["Ashford", "120", "860", "12.50"],
+            ["Brook", "75", "410", "11.75"],
+            ["Calder", "210", "1290", "10.90"],
+            ["Dunmore", "40", "220", "14.20"],
+            ["Elm Cross", "95", "630", "12.10"]]
+    y = 360
+    for r, row in enumerate(data):
+        for c, v in enumerate(row):
+            d.text((x[c], y), v, font=font('DejaVuSerif-Bold.ttf', 11) if r == 0 else serif, fill=0)
+        y += 75
+    paragraph(d, (150, y + 80), ENGLISH[240:], serif, 1700)
+    save(img, 'borderless.bmp')
+
+
+def hrules():
+    """A table with rules above, below and under its header only."""
+    img, d = page(2000, 1200)
+    serif = font('DejaVuSerif.ttf', 11)
+    x = [200, 700, 1100, 1500]
+    d.line([(150, 150), (1850, 150)], fill=0, width=4)
+    d.line([(150, 245), (1850, 245)], fill=0, width=2)
+    data = [["Month", "Rain", "Wind", "Sun"],
+            ["March", "64", "18", "120"],
+            ["April", "51", "15", "165"],
+            ["May", "47", "12", "210"],
+            ["June", "39", "10", "245"]]
+    y = 175
+    for r, row in enumerate(data):
+        for c, v in enumerate(row):
+            d.text((x[c], y), v, font=serif, fill=0)
+        y += 100 if r == 0 else 75
+    d.line([(150, y + 10), (1850, y + 10)], fill=0, width=4)
+    paragraph(d, (150, y + 120), ENGLISH[:300], serif, 1700)
+    save(img, 'hrules.bmp')
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     table()
@@ -340,6 +447,10 @@ def main():
     language('ger.bmp', GERMAN, "Die alte Mühle")
     language('rus.bmp', RUSSIAN, "Старая мельница")
     language('ruseng.bmp', RUSENG, "Новый двигатель")
+    merged()
+    openside()
+    borderless()
+    hrules()
     return 0
 
 

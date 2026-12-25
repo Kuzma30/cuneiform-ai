@@ -257,6 +257,39 @@ CED_FUNC(Bool32) CED_SetFrameFlag(CED_para hEdFrame, int flag)
 
 //create paragraph
 
+CED_FUNC(CED_para) CED_CreateTable(CED_section hEdSection, CED_para hObject)
+{
+	return hEdSection->CreateTable(hObject);
+}
+
+CED_FUNC(CED_para) CED_CreateTableRow(CED_section hEdSection, CED_para hEdTable,
+	int left, int rowHeight,
+	int leftBrdrType, int leftBrdrWidth,
+	int rightBrdrType, int rightBrdrWidth,
+	int topBrdrType, int topBrdrWidth,
+	int bottomBrdrType, int bottomBrdrWidth,
+	int gaph, int position, Bool32 header)
+{
+	return hEdSection->CreateTableRow(hEdTable, left, rowHeight,
+		leftBrdrType, leftBrdrWidth, rightBrdrType, rightBrdrWidth,
+		topBrdrType, topBrdrWidth, bottomBrdrType, bottomBrdrWidth,
+		gaph, position, header);
+}
+
+CED_FUNC(CED_para) CED_CreateCell(CED_section hEdSection, CED_para hEdRow,
+	int cellX, int merging, int vertTextAlign,
+	int leftBrdrType, int leftBrdrWidth,
+	int rightBrdrType, int rightBrdrWidth,
+	int topBrdrType, int topBrdrWidth,
+	int bottomBrdrType, int bottomBrdrWidth,
+	EDBOX layout, int shading, int color)
+{
+	return hEdSection->CreateCell(hEdRow, cellX, merging, vertTextAlign,
+		leftBrdrType, leftBrdrWidth, rightBrdrType, rightBrdrWidth,
+		topBrdrType, topBrdrWidth, bottomBrdrType, bottomBrdrWidth,
+		layout, shading, color);
+}
+
 CED_FUNC(CED_para) CED_CreateParagraph(CED_section hEdSection, CED_para hObject,
 						   int align, EDRECT indent, int UserNum,
 						   int FlagBorder, EDSIZE interval,

@@ -350,7 +350,7 @@ struct RoutBrowse
     long TableRows = 0;
     long TableCols = 0;
     long TableCells = 0;
-    long *LogicalCells = 0;
+    int32_t *LogicalCells = 0;	// CED's table of cells: 32-bit, -1 where none
     long IndexTableRow = 0;
     CED_para CellHandle = 0;
     long HitCells = 0;
