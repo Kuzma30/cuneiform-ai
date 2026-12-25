@@ -138,9 +138,6 @@ void ideal_rc(cell *);
 
 // module pass3.c
 void pass3(CSTR_line lin, CSTR_line lout);
-Bool pass3BL(CSTR_line ln);
-Bool pass1_test_alphabet(str_info *str, CSTR_line ln);
-Bool pass2_test_alphabet(str_info *str, CSTR_line ln);
 void accept_cell(cell *ce, c_comp *co);
 void dust_ini(CSTR_line lin);
 int16_t revision();
@@ -647,7 +644,6 @@ Bool32 rstr_open_cont(void);
 // rcm.c
 Bool32 Reload_lang_vocs(uchar language);
 void ErrorExit(int Code);
-jmp_buf *Control_Point();
 #endif
 
 // font_ser.c

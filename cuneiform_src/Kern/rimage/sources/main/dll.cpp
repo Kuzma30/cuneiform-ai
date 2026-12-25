@@ -168,34 +168,6 @@ RIMAGE_FUNC(char *) RIMAGE_GetReturnString(uint32_t dwError)
 #define CASE_FUNCTION(a)	case RIMAGE_FN_##a:	*(FNRIMAGE##a *)pData = RIMAGE_##a; break
 //////////////////////////////////////////////////////////////////////////////////
 //
-RIMAGE_FUNC(Bool32) RIMAGE_SetImportData(uint32_t dwType, void * pData)
-{
-	Bool rc = FALSE;
-	gwLowRC = IDS_RIMAGE_ERR_NOTIMPLEMENT;
-
-	switch(dwType)
-	{
-	case RIMAGE_FN_SetProgressStart:
-		Control_cri->SetProgressCallBacks((PRIMAGECBPRogressStart)pData, NULL, NULL);
-		rc = TRUE;
-		break;
-	case RIMAGE_FN_SetProgressStep:
-		Control_cri->SetProgressCallBacks(NULL, (PRIMAGECBPRogressStep)pData, NULL);
-		rc = TRUE;
-		break;
-	case RIMAGE_FN_SetProgressFinish:
-		Control_cri->SetProgressCallBacks(NULL, NULL, (PRIMAGECBPRogressFinish)pData);
-		rc = TRUE;
-		break;
-	default:
-		gwLowRC = IDS_RIMAGE_ERR_NOTIMPLEMENT;
-		rc = FALSE;
-	}
-
-	return rc;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
 void SetReturnCode_rimage(uint16_t rc)
 {
 	if ( rc == IDS_RIMAGE_ERR_NO || gwLowRC == IDS_RIMAGE_ERR_NO )

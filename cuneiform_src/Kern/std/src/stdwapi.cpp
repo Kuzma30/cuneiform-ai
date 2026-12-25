@@ -63,11 +63,4 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "compat_defs.h"
 
-static char szCompName[MAX_COMPUTERNAME_LENGTH + 1]={0};
 
-STD_FUNC(const char*) stdGetComputerName()
-{
-	long unsigned int nSize=MAX_COMPUTERNAME_LENGTH;
-	Bool32 bRes=::GetComputerName(szCompName,&nSize);
-	return bRes ? szCompName : NULL;
-}

@@ -111,9 +111,6 @@ uint32_t GetTempPath(uint32_t nBufferLength, char* lpBuffer) {
 	return strlen(lpBuffer);
 }
 
-int RemoveDirectory(const char *d) {
-	return rmdir(d);
-}
 
 void* GlobalAlloc(uint uFlags, int dwBytes) {
 	if (uFlags & GMEM_ZEROINIT)
@@ -126,14 +123,7 @@ HGLOBAL GlobalFree(void *f) {
 	return NULL;
 }
 
-void* GlobalReAlloc(void* hMem, int dwBytes, uint uFlags) {
-	return realloc(hMem, dwBytes); // Should init to zero on uFlags & GMEM_ZEROINIT.
-}
 
-int GetTempFileName(const char * lpPathName, const char * lpPrefixString, uint uUnique,
-		char* lpTempFileName) {
-	return -1;
-}
 
 int GetLastError() {
 	return errno;
@@ -145,20 +135,8 @@ uint32_t GetModuleFileName(HMODULE hModule, char* lpFilename, uint32_t nSize) {
 	return 1;
 }
 
-Bool CloseHandle(HANDLE hObject) {
-	return FALSE;
-}
 
-HANDLE CreateFile(const char * lpFileName, uint32_t dwDesiredAccess,
-		uint32_t dwShareMode, void* lpSecurityAttributes,
-		uint32_t dwCreationDisposition, uint32_t dwFlagsAndAttributes,
-		HANDLE hTemplateFile) {
-	return 0;
-}
 
-HWND FindWindow(const char * lpClassName, const char * lpWindowName) {
-	return 0;
-}
 
 uint RegisterWindowMessage(const char * lpString) {
 	return 0;
@@ -167,25 +145,9 @@ uint RegisterWindowMessage(const char * lpString) {
 int _findclose(long handle);
 long _findfirst(const char *filespec, struct _finddata_t *fileinfo);
 int _findnext(long handle, struct _finddata_t *fileinfo);
-long _tell(int handle) {
-	return lseek(handle, 0, SEEK_CUR);
-}
 
-Bool GetComputerName(char* lpBuffer, long unsigned int *lpnSize) {
-	strncpy(lpBuffer, "CompName", *lpnSize);
-	*lpnSize = strlen(lpBuffer);
-	return TRUE;
-}
 
-int32_t RegOpenKeyEx(HKEY hKey, const char * lpSubKey, uint32_t ulOptions,
-		REGSAM samDesired, PHKEY phkResult) {
-	return 0;
-}
 
-int32_t RegQueryValueEx(HKEY hKey, const char * lpValueName, LPDWORD lpReserved,
-		LPDWORD lpType, LPBYTE lpData, LPDWORD lpcbData) {
-	return 0;
-}
 
 Bool GetClientRect(HWND hWnd, LPRECT lpRect) {
 	if (lpRect)  /* no windows here: report an empty rect, not garbage */
@@ -193,30 +155,9 @@ Bool GetClientRect(HWND hWnd, LPRECT lpRect) {
 	return 0;
 }
 
-Bool WritePrivateProfileString(const char * lpAppName, const char * lpKeyName,
-		const char * lpString, const char * lpFileName) {
-	return 0;
-}
 
-uint32_t GetPrivateProfileString(const char * lpAppName, const char * lpKeyName,
-		const char * lpDefault, char* lpReturnedString, uint32_t nSize,
-		const char * lpFileName) {
-	return 0;
-}
 
-uint GetPrivateProfileInt(const char * lpAppName, const char * lpKeyName, int16_t nDefault,
-		const char * lpFileName) {
-	return 0;
-}
 
-int WideCharToMultiByte(uint CodePage, uint32_t dwFlags,
-		const wchar_t *lpWideCharStr, int cchWideChar, char* lpMultiByteStr,
-		int cbMultiByte, const char * lpDefaultChar, pBool lpUsedDefaultChar) {
-	return 0;
-}
-Bool ShowWindow(HWND hWnd, int nCmdShow) {
-	return 0;
-}
 
 long _filelength(int fd) {
 	struct stat foo;
@@ -230,9 +171,6 @@ long filelength(int fd) {
 	return _filelength(fd);
 }
 
-long _msize(void *memblock) {
-	return malloc_usable_size(memblock);
-}
 
 /* All uses in Cuneiform just check if the file exists. Ignoring all other
  * cases.
@@ -251,37 +189,20 @@ int ReleaseDC(HWND hWnd, HDC hDC) {
 	return 0;
 }
 
-Bool IsIconic(HWND hWnd) {
-	return 0;
-}
 
 HDC GetDC(HWND hWnd) {
 	return 0;
 }
 
-Bool EndPaint(HWND hWnd, ...) {
-	return 1;
-}
 
-HDC BeginPaint(HWND hwnd, ...) {
-	return 0;
-}
 
 LRESULT SendMessage(HWND hWnd, uint Msg, WPARAM wParam, LPARAM lParam) {
 	return 0;
 }
 
 #ifndef __CYGWIN__
-void strlwr(char *foo) {
-	// FIXME: this is probably actually used somewhere.
-}
 #endif
 
-HWND CreateWindow(const char * lpClassName, const char * lpWindowName, uint32_t dwStyle,
-		int x, int y, int nWidth, int nHeight, HWND hWndParent, HMENU hMenu,
-		HINSTANCE hInstance, pvoid lpParam) {
-	return (HWND) 55;
-}
 
 HGDIOBJ SelectObject(HDC hdc, HGDIOBJ hgdiobj) {
 	return 0;
@@ -295,9 +216,6 @@ int lstrlen(const char * lpString) {
 	return strlen(lpString);
 }
 
-int lstrcmp(const char * lpString1, const char * lpString2) {
-	return strcmp(lpString1, lpString2);
-}
 
 char* lstrcpy(char* lpString1, const char * lpString2) {
 	return strcpy(lpString1, lpString2);
@@ -332,17 +250,8 @@ int MessageBox(HWND hWnd, const char * lpText, const char * lpCaption, uint uTyp
 	return 0;
 }
 
-int WINAPI GlobalSize(HGLOBAL hMem) {
-	return 0;
-}
 
-pvoid GlobalLock(HGLOBAL hMem) {
-	return NULL;
-}
 
-Bool GlobalUnlock(HGLOBAL hMem) {
-	return 0;
-}
 
 Bool IsBadWritePtr(pvoid lp, int ucb) {
 	return 0;
@@ -371,13 +280,6 @@ Bool PtInRect(const RECT *lprc, POINT pt) {
  * we do not need to calculate it.
  */
 
-Bool IntersectRect(LPRECT lprcDst, const RECT *lprcSrc1, const RECT *lprcSrc2) {
-	if (lprcSrc1->left > lprcSrc2->right || lprcSrc1->right < lprcSrc2->left
-			|| lprcSrc1->top > lprcSrc2->bottom || lprcSrc1->bottom
-			< lprcSrc2->top)
-		return FALSE;
-	return TRUE;
-}
 
 Bool UnionRect(LPRECT lprcDst, const RECT *lprcSrc1, const RECT *lprcSrc2) {
 	if (lprcSrc1->left - lprcSrc1->right == 0 || lprcSrc1->top
@@ -432,9 +334,6 @@ Bool GetTextExtentPoint32(HDC hdc, const char * lpString, int c, LPSIZE lpSize) 
 	return 0;
 }
 
-Bool EnumWindows(WNDENUMPROC lpEnumFunc, LPARAM lParam) {
-	return 0;
-}
 
 int GetWindowText(HWND hWnd, char* lpString, int nMaxCount) {
 	return 0;
@@ -456,33 +355,12 @@ HGDIOBJ GetStockObject(int fnObject) {
 	return -1;
 }
 
-Bool IsWindowVisible(HWND hWnd) {
-	return 0;
-}
 
-LRESULT DefWindowProc(HWND hWnd, uint Msg, WPARAM wParam, LPARAM lParam) {
-	return 0;
-}
 
-intptr_t GetWindowLong(HWND hWnd, int nIndex) {
-	return 0;
-}
 
-Bool RegisterClass(const WNDCLASS *lpWndClass) {
-	return 0;
-}
 
-HMODULE GetModuleHandle(const char * lpModuleName) {
-	return NULL;
-}
 
-HICON LoadIcon(HINSTANCE hInstance, const char * lpIconName) {
-	return NULL;
-}
 
-int LoadCursor(HINSTANCE hInstance, const char * lpCursorName) {
-	return 0;
-}
 
 Bool Rectangle(HDC hdc, int nLeftRect, int nTopRect, int nRightRect,
 		int nBottomRect) {
@@ -491,9 +369,6 @@ Bool Rectangle(HDC hdc, int nLeftRect, int nTopRect, int nRightRect,
 
 /* String to uppercase. */
 
-char* _strupr(char*s) {
-	return s;
-}
 
 #else /* WIN32 */
 
@@ -722,15 +597,6 @@ winpath_to_internal(char *p) {
 
 /* Get current working directory. */
 
-CFCOMPAT_FUNC(unsigned int) curr_dir(unsigned int bsize, char* buf) {
-#ifdef _MSC_VER
-	_getcwd(buf, bsize);
-#else
-	getcwd(buf, bsize);
-#endif
-	winpath_to_internal(buf);
-	return strlen(buf);
-}
 
 #if WIN32
 

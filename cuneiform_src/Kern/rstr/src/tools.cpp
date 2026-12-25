@@ -1029,12 +1029,6 @@ puchar save_raster(cell *c)
  comp_from_kit(c); return make_raster();
 }
 
-puchar save_raster_align8(cell *c)
-{
- comp_from_kit(c);
- wcomp.rw = ((wcomp.w+63)/64)*8;
- return make_raster();
-}
 
 
 Bool    comp_versions(version *v, version *w, int16_t n,int16_t    snvers)

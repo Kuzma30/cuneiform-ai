@@ -102,124 +102,7 @@ CPAGE_FUNC(CPAGE_page) CPAGE_CreatePage(CPAGE_type type,void * lpdata, uint32_t 
   return hPage;
 }
 //###########################################
-CPAGE_FUNC(CPAGE_type)  CPAGE_GetPageType(CPAGE_page page)
-{
-	PROLOG;
-	SetReturnCode_cpage(IDS_ERR_NO);
-	CPAGE_type rc = PAGE_H(page).GetType();
-	EPILOG;
-	return rc;
-}
-//###########################################
-CPAGE_FUNC(void) CPAGE_DeletePage(CPAGE_page page)
-{
-	PROLOG;
-	SetReturnCode_cpage(IDS_ERR_NO);
-	Page.Del(page);
-	if(hCurPage == page)
-		hCurPage = NULL;
-	EPILOG;
-}
-//###########################################
-CPAGE_FUNC(void) CPAGE_ClearBackUp(CPAGE_page page)
-{
-	PROLOG;
-	SetReturnCode_cpage(IDS_ERR_NO);
-	PAGE_H(page).Clear();
-	EPILOG;
-}
-//###########################################
-CPAGE_FUNC(CPAGE_backup) CPAGE_BackUp(CPAGE_page page)
-{
-	PROLOG;
-	SetReturnCode_cpage(IDS_ERR_NO);
-	CPAGE_backup rc = PAGE_H(page).BackUp();
-	EPILOG;
-	return rc;
-}
-//###########################################
 
-CPAGE_FUNC(Bool32) CPAGE_Undo(CPAGE_page page,CPAGE_backup num)
-{
-	PROLOG;
-	Bool32 rc = FALSE;
-	SetReturnCode_cpage(IDS_ERR_NO);
-	if(num==NULL)
-	{
-		uint32_t number = CPAGE_GetBuckUpCount(page);
-		if(number)
-		{
-			uint32_t cur = CPAGE_GetBuckUpCurPos(page);
-			if(cur == 0)
-			{
-				rc = FALSE;
-				goto lOut;
-			}
-			num = CPAGE_GetBuckUpHandle(page,cur - 1);
-		}
-		else
-		{
-			rc = FALSE;
-			goto lOut;
-		}
-	}
-	rc = PAGE_H(page).Undo(num);
-lOut:EPILOG;
-	return rc;
-}
-//###########################################
-CPAGE_FUNC(Bool32) CPAGE_Redo(CPAGE_page page,CPAGE_backup num)
-{
-	PROLOG;
-	Bool32 rc = FALSE;
-	SetReturnCode_cpage(IDS_ERR_NO);
-	if(num==NULL)
-	{
-		uint32_t number = CPAGE_GetBuckUpCount(page);
-		if(number)
-		{
-			uint32_t cur = CPAGE_GetBuckUpCurPos(page);
-			if(cur == (number - 1))
-			{
-				rc = FALSE;
-				goto lOut;
-			}
-			num = CPAGE_GetBuckUpHandle(page,cur + 1);
-		}
-		else
-		{
-			rc = FALSE;
-			goto lOut;
-		}
-	}
-	rc = PAGE_H(page).Redo(num);
-lOut:EPILOG;
-	return rc;
-}
-//###########################################
-CPAGE_FUNC(uint32_t) CPAGE_GetBuckUpCount(CPAGE_page page)
-{
-	PROLOG;
-	uint32_t rc = PAGE_H(page).BackUpPage.GetCount();
-	EPILOG;
-	return rc;
-}
-//###########################################
-CPAGE_FUNC(CPAGE_backup) CPAGE_GetBuckUpHandle(CPAGE_page page,uint32_t number)
-{
-	PROLOG;
-	CPAGE_backup rc = PAGE_H(page).BackUpPage.GetHandle(number);
-	EPILOG;
-	return rc;
-}
-//###########################################
-CPAGE_FUNC(uint32_t) CPAGE_GetBuckUpCurPos(CPAGE_page page)
-{
-	PROLOG;
-	uint32_t rc = PAGE_H(page).GetCurPos();
-	EPILOG;
-	return rc;
-}
 //###########################################
 CPAGE_FUNC(CPAGE_block)	CPAGE_CreateBlock(CPAGE_page page, CPAGE_type Type, uint32_t UserNum , uint32_t Flags,void * lpData, uint32_t Size)
 {
@@ -330,15 +213,6 @@ CPAGE_FUNC(uint32_t)  CPAGE_GetBlockData(CPAGE_page page, CPAGE_block block, CPA
 	return rc;
 }
 //###########################################
-CPAGE_FUNC(uint32_t) CPAGE_GetCountPage()
-{
-	PROLOG;
-	SetReturnCode_cpage(IDS_ERR_NO);
-	uint32_t rc = Page.GetCount();
-	EPILOG;
-	return rc;
-}
-//###########################################
 CPAGE_FUNC(uint32_t) CPAGE_GetCountBlock(CPAGE_page page)
 {
 	PROLOG;
@@ -359,195 +233,11 @@ CPAGE_FUNC(void)  CPAGE_DeleteBlock(CPAGE_page page,CPAGE_block block)
 #define VERSION_FILE            0xF002
 #define VERSION_FILE_COMPRESSED 0xF003
 
-CPAGE_FUNC(Bool32)  CPAGE_SavePage(CPAGE_page page,char * lpName)
-{
-	PROLOG;
-	Bool32 rc = FALSE;
-	SetReturnCode_cpage(IDS_ERR_NO);
-	Handle file = myOpenSave((char *)lpName);
-
-	if(file)
-	{
-#ifdef SAVE_COMPRESSED
-		uint32_t vers = VERSION_FILE_COMPRESSED;
-#else
-		uint32_t vers = VERSION_FILE;
-#endif
-		if(myWrite(file,&vers,sizeof(vers))==sizeof(vers))
-		{
-			if(page)
-			{
-				int count = 1;
-				rc = myWrite(file,&count,sizeof(count))==sizeof(count);
-#ifdef SAVE_COMPRESSED
-				rc = PAGE_H(page).SaveCompress(file);
-#else
-				rc = PAGE_H(page).Save(file);
-#endif
-			}
-			else
-			{	int i;
-				int count = Page.GetCount();
-				rc = myWrite(file,&count,sizeof(count))==sizeof(count);
-				for(i=0;i<count && rc == TRUE;i++)
-#ifdef SAVE_COMPRESSED
-					rc = PAGE_N(i).SaveCompress(file);
-#else
-					rc = PAGE_N(i).Save(file);
-#endif
-			}
-		}
-		myClose(file);
-	}
-	EPILOG;
-	return rc;
-}
-//###########################################
-CPAGE_FUNC(CPAGE_page)  CPAGE_RestorePage(Bool32 remove,char * lpName)
-{
-	PROLOG;
-	CPAGE_page rc = NULL;
-	Bool decompress=FALSE;
-
-	SetReturnCode_cpage(IDS_ERR_NO);
-
-	Handle file = myOpenRestore((char *)lpName);
-	if(file)
-	{
-		int i;
-		int count;
-
-		uint32_t vers = 0;
-		if(myRead(file,&vers,sizeof(vers))==sizeof(vers))
-		{
-			if (vers==VERSION_FILE_COMPRESSED)
-			   decompress=TRUE;
-			else
-				if(vers!=VERSION_FILE)
-				{
-					SetReturnCode_cpage(IDS_ERR_OLDFILEVERSION);
-					myClose(file);
-					return FALSE;
-				}
-			{
-				if(remove)
-				{
-					Page.Clear();
-					NameData.Clear();
-				}
-
-				if(myRead(file,&count,sizeof(count))==sizeof(count))
-					for(i=0;i<count ;i++)
-					{
-						BACKUPPAGE page;
-						if(decompress ? page.RestoreCompress(file) : page.Restore(file))
-							rc = Page.AddTail(page);
-						else
-							break;
-					}
-			}
-		}
-		myClose(file);
-	}
-	EPILOG;
-return rc;
-}
 //###########################################
 CPAGE_FUNC(CPAGE_page)  CPAGE_GetHandlePage(uint32_t page)
 {
 	PROLOG;
 	CPAGE_page rc = Page.GetHandle(page);
-	EPILOG;
-	return rc;
-}
-//###########################################
-CPAGE_FUNC(CPAGE_block)  CPAGE_GetHandleBlock(CPAGE_page page,uint32_t block)
-{
-	PROLOG;
-	CPAGE_block rc = PAGE_H(page).Block.GetHandle(block);
-	EPILOG;
-	return rc;
-}
-//###########################################
-CPAGE_FUNC(CPAGE_CONVERTOR)  CPAGE_SetConvertorPages(CPAGE_CONVERTOR data)
-{
-	PROLOG;
-	CPAGE_CONVERTOR rc = SetConvertorPages(data);
-	EPILOG;
-	return rc;
-}
-//###########################################
-CPAGE_FUNC(CPAGE_CONVERTOR)  CPAGE_SetConvertorBlocks(CPAGE_page page,CPAGE_CONVERTOR data)
-{
-	PROLOG;
-CPAGE_CONVERTOR rc = SetConvertorBlocks(data);
-	EPILOG;
-	return rc;
-}
-//###########################################
-CPAGE_FUNC(CPAGE_type)  CPAGE_GetUserPageType()
-{
-	PROLOG;
-	/*
-	static uint32_t number = 0x10000000;
-	return number++;
-	*/
-	CPAGE_type rc = CPAGE_GetUserBlockType();
-	EPILOG;
-	return rc;
-}
-//###########################################
-CPAGE_FUNC(CPAGE_type)  CPAGE_GetUserBlockType()
-{
-	PROLOG;
-	static uint32_t number = 1;
-	char Name[260];
-	sprintf(Name,"UserType:%i",number++);
-	CPAGE_type rc = CPAGE_GetInternalType(Name);
-	EPILOG;
-	return rc;
-}
-//###########################################
-CPAGE_FUNC(CPAGE_page)  CPAGE_GetPageFirst(CPAGE_type type)
-{
-	PROLOG;
-	int count = Page.GetCount();
-	int i;
-#ifdef _DEBUG
-	_ASSERT(CPAGE_GetNameInternalType(type));
-#endif
-	DefConvertInit();
-	for(i = 0;i<count;i++)
-	{
-		if(!type ||
-		   PAGE_N(i).GetType()==type ||
-		   PAGE_N(i).Convert(type,NULL,0))
-			break;
-	}
-	CPAGE_page rc = i < count ? Page.GetHandle(i):NULL;
-	EPILOG;
-	return rc;
-}
-//###########################################
-CPAGE_FUNC(CPAGE_page)  CPAGE_GetPageNext(CPAGE_page page, CPAGE_type type)
-{
-	PROLOG;
-	int count = Page.GetCount();
-	int pos   = Page.GetPos(page) + 1;
-	int i;
-
-#ifdef _DEBUG
-	_ASSERT(CPAGE_GetNameInternalType(type));
-#endif
-	DefConvertInit();
-	for(i = pos; i<count && i>=0 ;i++)
-	{
-		if(!type ||
-			PAGE_N(i).GetType()==type ||
-		    PAGE_N(i).Convert(type,NULL,0))
-			break;
-	}
-	CPAGE_page rc = i < count ? Page.GetHandle(i):NULL;
 	EPILOG;
 	return rc;
 }
@@ -616,23 +306,6 @@ CPAGE_FUNC(uint32_t)  CPAGE_GetCurrentPage( )
 {
 	PROLOG;
 	uint32_t rc = CPAGE_GetNumberPage(hCurPage);
-	EPILOG;
-	return rc;
-}
-//###########################################
-CPAGE_FUNC(Bool32)  CPAGE_SetCurrentPage(uint32_t page)
-{
-	PROLOG;
-	Bool32 rc = TRUE;
-	if( page>=CPAGE_GetCountPage() ||
-		page == (uint32_t)-1)
-	{
-		SetReturnCode_cpage(IDS_ERR_NOPAGE);
-		rc = FALSE;
-	}
-	else
-		hCurPage = CPAGE_GetHandlePage(page);
-
 	EPILOG;
 	return rc;
 }
@@ -738,18 +411,6 @@ CPAGE_FUNC(void)    CPAGE_SetBlockInterNum(CPAGE_page page,CPAGE_block block,uin
 	EPILOG;
 }
 //###########################################
-CPAGE_FUNC(Bool32)  CPAGE_GetBlockDataPtr(CPAGE_page page, CPAGE_block block, CPAGE_type Type, void ** lpData)
-{
-	PROLOG;
-	SetReturnCode_cpage(IDS_ERR_NO);
-#ifdef _DEBUG
-	_ASSERT(CPAGE_GetNameInternalType(Type));
-#endif
-	Bool32 rc = BLOCK_H_H(page,block).GetDataPtr(Type, lpData);
-	EPILOG;
-	return rc;
-}
-//###########################################
 CPAGE_FUNC(CPAGE_type)  CPAGE_GetInternalType(const char * name)
 {
 	PROLOG;
@@ -759,18 +420,6 @@ CPAGE_FUNC(CPAGE_type)  CPAGE_GetInternalType(const char * name)
 	rc = NameData.FindFirst(nd);
 	if(!rc)
 		rc = NameData.AddTail(nd);
-	EPILOG;
-	return rc;
-}
-//###########################################
-CPAGE_FUNC(char *)  CPAGE_GetNameInternalType(CPAGE_type type)
-{
-	char * rc = NULL;
-	PROLOG;
-	SetReturnCode_cpage(IDS_ERR_NO);
-
-	if(type != NULL)
-		rc = NameData.GetItem(type);
 	EPILOG;
 	return rc;
 }

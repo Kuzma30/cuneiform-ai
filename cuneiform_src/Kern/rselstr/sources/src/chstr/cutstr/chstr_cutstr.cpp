@@ -728,22 +728,3 @@ Bool AddLenStrMas(CCOM_comp*** ppRc,int& len,int add)
 
 
 
-void SortLetter(CCOM_comp** ppComp,int n,Bool vert)
-{
- CCOM_comp* comp;
- int j,i;
-
- for(i=n-1 ; i>0 ; i--)
- {
-  for(j=1 ; j<=i ; j++)
-  {
-
-	  if( ((!vert)&&(ppComp[j-1]->left>ppComp[j]->left))||((vert)&&(ppComp[j-1]->upper+ppComp[j-1]->h<ppComp[j]->upper+ppComp[j]->h)) )
-	  {
-		  comp=ppComp[j];
-		  ppComp[j]=ppComp[j-1];
-		  ppComp[j-1]=comp;
-	  }
-  }
- }
-}

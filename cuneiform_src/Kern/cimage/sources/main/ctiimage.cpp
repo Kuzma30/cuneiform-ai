@@ -158,20 +158,6 @@ CIMAGE_FUNC(Bool32) CIMAGE_GetDIBData(puchar                      lpName,
 
 	return A;
 }/////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//
-CIMAGE_FUNC(Bool32) CIMAGE_ReplaceData(puchar                        lpName,
-									   PCIMAGE_InfoDataInReplace   lpIn )
-{
-	Bool32 A = FALSE;
-	SetReturnCode_cimage(IDS_CIMAGE_ERR_NO);
-
-	if ( Control_cti )
-		A = Control_cti->ReplaceImage( (char*)lpName, lpIn );
-	else
-		SetReturnCode_cimage(IDS_CIMAGE_DLL_NOT_INITIALISING);
-
-	return A;
-}
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
 CIMAGE_FUNC(Bool32) CIMAGE_GetImageInfo(puchar                     lpName,
@@ -207,18 +193,6 @@ CIMAGE_FUNC(Bool32) CIMAGE_FreeCopedDIB(Handle hDIB)
 
 	if ( Control_cti )
 		return Control_cti->FreeAlloced( hDIB );
-
-	SetReturnCode_cimage(IDS_CIMAGE_DLL_NOT_INITIALISING);
-	return FALSE;
-}
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//
-CIMAGE_FUNC(Bool32) CIMAGE_FreeBuffers()
-{
-	SetReturnCode_cimage(IDS_CIMAGE_ERR_NO);
-
-	if ( Control_cti )
-		return Control_cti->FreeBuffers();
 
 	SetReturnCode_cimage(IDS_CIMAGE_DLL_NOT_INITIALISING);
 	return FALSE;
@@ -263,30 +237,6 @@ CIMAGE_FUNC(Bool32) CIMAGE_RemoveReadCloseRects(puchar lpName, uint32_t wCount, 
 
 	if ( Control_cti )
 		return Control_cti->RemoveReadRectangles( (char*)lpName, wCount, pFirst );
-
-	SetReturnCode_cimage(IDS_CIMAGE_DLL_NOT_INITIALISING);
-	return FALSE;
-}
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//
-CIMAGE_FUNC(Bool32) CIMAGE_AddWriteCloseRects(puchar lpName, uint32_t wCount, PCIMAGE_Rect pFirst)
-{
-	SetReturnCode_cimage(IDS_CIMAGE_ERR_NO);
-
-	if ( Control_cti )
-		return Control_cti->AddWriteRectangles( (char*)lpName, wCount, pFirst );
-
-	SetReturnCode_cimage(IDS_CIMAGE_DLL_NOT_INITIALISING);
-	return FALSE;
-}
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//
-CIMAGE_FUNC(Bool32) CIMAGE_RemoveWriteCloseRects(puchar lpName, uint32_t wCount, PCIMAGE_Rect pFirst)
-{
-	SetReturnCode_cimage(IDS_CIMAGE_ERR_NO);
-
-	if ( Control_cti )
-		return Control_cti->RemoveWriteRectangles( (char*)lpName, wCount, pFirst );
 
 	SetReturnCode_cimage(IDS_CIMAGE_DLL_NOT_INITIALISING);
 	return FALSE;

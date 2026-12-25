@@ -421,20 +421,6 @@ uint32_t CTCGlobalFile::Flush()
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-uint32_t CTCGlobalFile::GetFileSize()
-{
-	uint32_t CurrentPosition = Tell();
-	uint32_t Size;
-
-	if ( Seek(0, CFIO_GF_SEEK_END) )
-	{
-		Size = Tell();
-		Seek(CurrentPosition,CFIO_GF_SEEK_BEG);
-	}
-	return Size;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
 void CTCGlobalFile::TranslateFlagToString(uint32_t Flag)
 {
 	ClearFlagString();

@@ -76,7 +76,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	void EnableDebug( void );
 
 	jmp_buf fatal_error_exit;	// For error handling
-	int16_t nStrings;
 	CLINE_container HCLINE=0;
 	int16_t nIncline;
 
@@ -119,43 +118,3 @@ RBLOCK_FUNC(Bool32) RBLOCK_ExtractTextBlocks(CCOM_handle hCCOM,CPAGE_page hCPAGE
   return TRUE;
 }
 
-////////////////////////////////////////////////
-RBLOCK_FUNC(Bool32) RBLOCK_ExtractTextStrings(CCOM_handle hCCOM,CPAGE_page hCPAGE)
-{
-  SetReturnCode_rblock(IDS_ERR_NO);
-  Open_Res_Log();
-
-  if (setjmp (fatal_error_exit))
-	{
-		  progress_finish();
-		  return FALSE;
-	}
-
-  nStrings = 0;
-  EnableDebug();
-  PageLayoutStrings(hCCOM,hCPAGE);
-  Close_Res_Log();
-
-  return TRUE;
-}
-////////////////////////////////////////////////
-RBLOCK_FUNC(Bool32) RBLOCK_GetAnglePage(CCOM_handle hCCOM,int32_t * lpNominator,int32_t * lpDenominator)
-{
- Bool32 rc = TRUE;
- SetReturnCode_rblock(IDS_ERR_NO);
- Open_Res_Log();
-
-  if (setjmp (fatal_error_exit))
-	{
-		  progress_finish();
-		  return FALSE;
-	}
-  EnableDebug();
-  _ASSERT(lpNominator);
-  _ASSERT(lpDenominator);
-  _ASSERT(hCCOM);
-  CalculatePageIncline(hCCOM, lpNominator,lpDenominator);
-  Close_Res_Log();
-
-  return rc;
-}

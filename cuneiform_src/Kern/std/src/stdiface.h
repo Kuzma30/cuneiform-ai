@@ -57,7 +57,5 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef _STD_IFACE_H
 #define _STD_IFACE_H
 
-Bool32 InitRptMap(const char* pFileName);
-Bool32 FreeRptMap();
 
 #endif

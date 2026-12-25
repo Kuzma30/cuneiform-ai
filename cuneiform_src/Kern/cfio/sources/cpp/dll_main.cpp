@@ -79,7 +79,6 @@ void SetReturnCode_cfio(uint16_t rc);
 //////////////////////////////////////////////////////////////////GLOBAL VARIABLES
 static uint16_t            wHeightRC =                         0;
 static uint16_t            wLowRC =                            0;
-static Handle            hInst =                             NULL;
 CTCControl *      Control_ctc =                           NULL;
 static int32_t             InitCount =                         0;
 static Bool32            InitDone =                          FALSE;
@@ -137,23 +136,6 @@ CFIO_FUNC(uint32_t) CFIO_GetReturnCode()
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-CFIO_FUNC(char *) CFIO_GetReturnString(uint32_t dwError)
-{
-	uint16_t rc = (uint16_t)(dwError & 0xFFFF) + IDS_ERR_MIN;
-	static char szBuffer[512];
-
-	if( dwError >> 16 != wHeightRC)
-		wLowRC = IDS_ERR_NOTIMPLEMENT;
-
-	if( rc > IDS_ERR_MIN && rc < IDS_ERR_MAX )
-		LoadString((HINSTANCE)hInst,rc,(char *)szBuffer,sizeof(szBuffer));
-	else
-		return NULL;
-
-	return szBuffer;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
 void SetReturnCode_cfio(uint16_t rc)
 {
 	if ( rc == IDS_CFIO_ERR_NO || wLowRC == IDS_CFIO_ERR_NO )
@@ -162,120 +144,6 @@ void SetReturnCode_cfio(uint16_t rc)
 //////////////////////////////////////////////////////////////////////////////////
 //
 #define CASE_FUNCTION(a)	case CFIO_FN##a:	*(FNCFIO##a *)pData = CFIO_##a; break
-//////////////////////////////////////////////////////////////////////////////////
-//
-CFIO_FUNC(Bool32) CFIO_SetImportData(uint32_t dwType, void * pData)
-{
-	uint32_t      Folder;
-
-	SetReturnCode_cfio(IDS_CFIO_ERR_NO);
-
-	wLowRC = 0;
-	switch(dwType)
-	{
-	case CFIO_PCHAR_TEMPORARY_FOLDER:
-		Folder = CFIO_TEMP_FOLDER;
-		break;
-
-	case CFIO_PCHAR_STORAGE_FOLDER:
-		Folder = CFIO_FILE_FOLDER;
-		break;
-
-	case CFIO_PCHAR_FILE_FOLDER:
-		Folder = CFIO_STORAGE_FOLDER;
-		break;
-
-	default:
-		wLowRC = IDS_ERR_NOTIMPLEMENT;
-		return FALSE;
-	}
-return Control_ctc->SetFolder(Folder, (char *)pData);
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-CFIO_FUNC(Handle) CFIO_OpenStorage(pchar lpName, uint32_t dwTypes)
-{
-	SetReturnCode_cfio(IDS_CFIO_ERR_NO);
-
-	if( Control_ctc )
-		return Control_ctc->OpenStorage((char*)lpName, dwTypes);
-	else
-	{
-		if (InitDone)
-			SetReturnCode_cfio(IDS_CFIO_ERR_CONTAINER_DONE);
-		else
-			SetReturnCode_cfio(IDS_CFIO_ERR_CONTAINER_NOT_INITIALIZED);
-		return FALSE;
-	}
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-CFIO_FUNC(Bool32) CFIO_CloseStorage(Handle  hStorage, uint32_t  dwFlag)
-{
-	SetReturnCode_cfio(IDS_CFIO_ERR_NO);
-
-	if( Control_ctc )
-		return Control_ctc->CloseStorage(hStorage, dwFlag);
-	else
-	{
-		if (InitDone)
-			SetReturnCode_cfio(IDS_CFIO_ERR_CONTAINER_DONE);
-		else
-			SetReturnCode_cfio(IDS_CFIO_ERR_CONTAINER_NOT_INITIALIZED);
-		return FALSE;
-	}
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-CFIO_FUNC(Bool32) CFIO_DeleteStorage (pchar lpName)
-{
-	SetReturnCode_cfio(IDS_CFIO_ERR_NO);
-
-	if( Control_ctc )
-		return Control_ctc->DeleteStorage((char*)lpName);
-	else
-	{
-		if (InitDone)
-			SetReturnCode_cfio(IDS_CFIO_ERR_CONTAINER_DONE);
-		else
-			SetReturnCode_cfio(IDS_CFIO_ERR_CONTAINER_NOT_INITIALIZED);
-		return FALSE;
-	}
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-CFIO_FUNC(uint32_t) CFIO_WriteFileToStorage (Handle hStorage, Handle hFile, pchar lpNameInStorage)
-{
-	SetReturnCode_cfio(IDS_CFIO_ERR_NO);
-
-	if( Control_ctc )
-		return Control_ctc->WriteFileToStorage(hStorage, hFile, (char*)lpNameInStorage);
-	else
-	{
-		if (InitDone)
-			SetReturnCode_cfio(IDS_CFIO_ERR_CONTAINER_DONE);
-		else
-			SetReturnCode_cfio(IDS_CFIO_ERR_CONTAINER_NOT_INITIALIZED);
-		return FALSE;
-	}
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-CFIO_FUNC(Handle) CFIO_ReadFileFromStorage (Handle hStorage, pchar lpName)
-{
-	SetReturnCode_cfio(IDS_CFIO_ERR_NO);
-
-	if( Control_ctc )
-		return Control_ctc->ReadFileFromStorage(hStorage, (char*)lpName);
-	else
-	{
-		if (InitDone)
-			SetReturnCode_cfio(IDS_CFIO_ERR_CONTAINER_DONE);
-		else
-			SetReturnCode_cfio(IDS_CFIO_ERR_CONTAINER_NOT_INITIALIZED);
-		return FALSE;
-	}
-}
 //////////////////////////////////////////////////////////////////////////////////
 //
 CFIO_FUNC(Handle) CFIO_OpenFreeFile(Handle hStorage, pchar lpName, uint32_t dwFlag)
@@ -329,114 +197,12 @@ CFIO_FUNC(uint32_t) CFIO_WriteToFile (Handle hFile, pchar lpData, uint32_t dwSiz
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-CFIO_FUNC(uint32_t) CFIO_ReadFromFile (Handle hFile, pchar lpData, uint32_t dwSize)
-{
-	SetReturnCode_cfio(IDS_CFIO_ERR_NO);
-
-	if( Control_ctc )
-		return Control_ctc->ReadFromFile(hFile, lpData, dwSize);
-	else
-	{
-		if (InitDone)
-			SetReturnCode_cfio(IDS_CFIO_ERR_CONTAINER_DONE);
-		else
-			SetReturnCode_cfio(IDS_CFIO_ERR_CONTAINER_NOT_INITIALIZED);
-		return FALSE;
-	}
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-CFIO_FUNC(uint32_t) CFIO_SeekFilePointer (Handle hFile, uint32_t dwBytes, uint32_t dwFrom)
-{
-	SetReturnCode_cfio(IDS_CFIO_ERR_NO);
-
-	if( Control_ctc )
-		return Control_ctc->Seek(hFile, dwBytes, dwFrom);
-	else
-	{
-		if (InitDone)
-			SetReturnCode_cfio(IDS_CFIO_ERR_CONTAINER_DONE);
-		else
-			SetReturnCode_cfio(IDS_CFIO_ERR_CONTAINER_NOT_INITIALIZED);
-		return FALSE;
-	}
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-CFIO_FUNC(uint32_t) CFIO_TellFilePointer (Handle hFile)
-{
-	SetReturnCode_cfio(IDS_CFIO_ERR_NO);
-
-	if( Control_ctc )
-		return Control_ctc->Tell(hFile);
-	else
-	{
-		if (InitDone)
-			SetReturnCode_cfio(IDS_CFIO_ERR_CONTAINER_DONE);
-		else
-			SetReturnCode_cfio(IDS_CFIO_ERR_CONTAINER_NOT_INITIALIZED);
-		return FALSE;
-	}
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-CFIO_FUNC(Bool32) CFIO_FlushFile(Handle hFile)
-{
-	SetReturnCode_cfio(IDS_CFIO_ERR_NO);
-
-	if( Control_ctc )
-		return Control_ctc->Flush(hFile);
-	else
-	{
-		if (InitDone)
-			SetReturnCode_cfio(IDS_CFIO_ERR_CONTAINER_DONE);
-		else
-			SetReturnCode_cfio(IDS_CFIO_ERR_CONTAINER_NOT_INITIALIZED);
-		return FALSE;
-	}
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-CFIO_FUNC(Handle) CFIO_AllocMemory (uint32_t dwSize, uint32_t dwFlag)
-{
-	SetReturnCode_cfio(IDS_CFIO_ERR_NO);
-
-	if( Control_ctc )
-		return Control_ctc->Alloc(dwSize, dwFlag,"CFIO general memory block","no comment");
-	else
-	{
-		if (InitDone)
-			SetReturnCode_cfio(IDS_CFIO_ERR_CONTAINER_DONE);
-		else
-			SetReturnCode_cfio(IDS_CFIO_ERR_CONTAINER_NOT_INITIALIZED);
-		return FALSE;
-	}
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
 CFIO_FUNC(Handle) CFIO_DAllocMemory (uint32_t dwSize, uint32_t dwFlag, char* cOwner, char* Comment)
 {
 	SetReturnCode_cfio(IDS_CFIO_ERR_NO);
 
 	if( Control_ctc )
 		return Control_ctc->Alloc(dwSize, dwFlag, (char*)cOwner, (char*)Comment);
-	else
-	{
-		if (InitDone)
-			SetReturnCode_cfio(IDS_CFIO_ERR_CONTAINER_DONE);
-		else
-			SetReturnCode_cfio(IDS_CFIO_ERR_CONTAINER_NOT_INITIALIZED);
-		return FALSE;
-	}
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-CFIO_FUNC(Handle) CFIO_ReAllocMemory (Handle hMemory, uint32_t dwSize, uint32_t dwFlag)
-{
-	SetReturnCode_cfio(IDS_CFIO_ERR_NO);
-
-	if( Control_ctc )
-		return Control_ctc->ReAlloc(hMemory, dwSize, dwFlag);
 	else
 	{
 		if (InitDone)
@@ -499,63 +265,12 @@ CFIO_FUNC(Bool32) CFIO_UnlockMemory(Handle hMem)
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-CFIO_FUNC(uint32_t) CFIO_WriteMemoryToFile(Handle hMem, pchar lpName)
-{
-	SetReturnCode_cfio(IDS_CFIO_ERR_NO);
-
-	if( Control_ctc )
-		return Control_ctc->WriteMemToFile(hMem, (char*)lpName);
-	else
-	{
-		if (InitDone)
-			SetReturnCode_cfio(IDS_CFIO_ERR_CONTAINER_DONE);
-		else
-			SetReturnCode_cfio(IDS_CFIO_ERR_CONTAINER_NOT_INITIALIZED);
-		return FALSE;
-	}
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
 CFIO_FUNC(uint32_t) CFIO_ReadMemoryFromFile(pchar lpName, Handle * phMem)
 {
 	SetReturnCode_cfio(IDS_CFIO_ERR_NO);
 
 	if( Control_ctc )
 		return Control_ctc->ReadMemFromFile((char*)lpName, phMem);
-	else
-	{
-		if (InitDone)
-			SetReturnCode_cfio(IDS_CFIO_ERR_CONTAINER_DONE);
-		else
-			SetReturnCode_cfio(IDS_CFIO_ERR_CONTAINER_NOT_INITIALIZED);
-		return FALSE;
-	}
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-CFIO_FUNC(uint32_t) CFIO_WriteMemoryToStorage(Handle hMem, Handle hStorage, pchar lpName)
-{
-	SetReturnCode_cfio(IDS_CFIO_ERR_NO);
-
-	if( Control_ctc )
-		return Control_ctc->WriteMemToStorage(hMem, hStorage, (char*)lpName);
-	else
-	{
-		if (InitDone)
-			SetReturnCode_cfio(IDS_CFIO_ERR_CONTAINER_DONE);
-		else
-			SetReturnCode_cfio(IDS_CFIO_ERR_CONTAINER_NOT_INITIALIZED);
-		return FALSE;
-	}
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-CFIO_FUNC(uint32_t) CFIO_ReadMemoryFromStorage(Handle hStorage, pchar lpName, Handle * phMem)
-{
-	SetReturnCode_cfio(IDS_CFIO_ERR_NO);
-
-	if( Control_ctc )
-		return Control_ctc->ReadMemFromStorage(hStorage, (char*)lpName, phMem);
 	else
 	{
 		if (InitDone)

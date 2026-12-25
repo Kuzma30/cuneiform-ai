@@ -70,7 +70,6 @@
 //////////////////////////////////////////////////////////////////GLOBAL VARIABLES
 static uint16_t gwHeightRC = 0;
 static uint16_t gwLowRC = 0;
-static HINSTANCE ghInst = NULL;
 
 #ifdef DPUMA_ON
 #endif
@@ -108,23 +107,6 @@ CPAGE_FUNC(uint32_t) CPAGE_GetReturnCode()
 	rc = (uint32_t)(gwHeightRC<<16)|(gwLowRC - IDS_ERR_NO);
 
 	return rc;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-CPAGE_FUNC(char *) CPAGE_GetReturnString(uint32_t dwError)
-{
-	uint16_t rc = (uint16_t)(dwError & 0xFFFF) + IDS_ERR_NO;
-	static char szBuffer[512];
-
-	if( dwError >> 16 != gwHeightRC)
-	gwLowRC = IDS_ERR_NOTIMPLEMENT;
-
-	if( rc >= IDS_ERR_NO )
-	LoadString(ghInst,rc,(char *)szBuffer,sizeof(szBuffer));
-	else
-	return NULL;
-
-	return szBuffer;
 }
 void SetReturnCode_cpage(uint16_t rc) {
 	gwLowRC = rc;

@@ -104,7 +104,8 @@ def blank(t):
                 j += 2 if t[j] == '\\' else 1
             j = min(j + 1, n)
             for k in range(i + 1, j - 1):
-                out[k] = ' '
+                if out[k] != '\n':     # a backslash-newline inside a literal
+                    out[k] = ' '
             i = j
         else:
             i += 1

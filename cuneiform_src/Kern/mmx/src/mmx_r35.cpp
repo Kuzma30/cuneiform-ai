@@ -56,83 +56,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "mmx.h"
 
-MMX_FUNC(uint32_t) MMX_scalar(uint32_t _EAX, uint32_t _EDX)
-{
-#ifdef _MSC_VER
-_asm{
-    mov eax, _EAX
-    mov edx, _EDX
-
-	MOVQ    MM0,    [EAX]     ;; mm0 = (a4, a3, a2, a1)           4 words
-	MOVQ    MM1,    [EDX]     ;; mm1 = (b4, b3, b2, b1)           4 words
-
-	MOVQ    MM2,    [EAX+8]   ;; mm2 = (a8, a7, a6, a5)           4 words
-	PMADDWD MM0,    MM1       ;; mm0 = (a4*b4+a3*b3, a2*b2+a1*b1) 2 dwords
-	MOVQ    MM3,    [EDX+8]   ;; mm3 = (b8, b7, b6, b5)           4 words
-
-	MOVQ    MM4,    [EAX+16]  ;; mm4 = (a12, a11, a10, a9)        4 words
-	PMADDWD MM2,    MM3       ;; mm2 = (a8*b8+a7*b7, a6*b6+a5*b5) 2 dwords
-	MOVQ    MM5,    [EDX+16]  ;; mm5 = (b12, b11, b10, b9)        4 words
-
-	MOVQ    MM6,    [EAX+24]  ;; mm6 = (..., a15, a14, a13)       3 words + fict
-	PMADDWD MM4,    MM5       ;; mm4 = (a12*b12+a11*b11, a10*b10+a9*b9) 2 dwords
-	MOVQ    MM7,    [EDX+24]  ;; mm7 = (..., b15, b14, b13)       3 words +fict
-	PSLLQ 	MM6, 	16        ;; mm6 = (a15, a14, a13, 0)
-	PADDD   MM0,    MM2
-	PSLLQ	MM7, 	16        ;; mm7 = (b15, b14, b13, 0)
-	PADDD   MM0,    MM4
-	PMADDWD MM6,    MM7       ;; mm6 = (a15*b15+a14*b14, a13*b13) 2 dwords
-	PADDD   MM0,    MM6       ;; mm0 = ( s1, s2 )                 2 dwords
-
-	MOVQ    MM2,    MM0       ;; mm2 = ( s1, s2 )
-	PSRLQ   MM2,    32        ;; mm2 = ( 0,  s1 )
-	PADDD   MM0,    MM2       ;; mm0 = ( s1, s1+s2) = (..., sum )
-	MOVD    EAX,    MM0  	  ;; eax = sum
-
-	EMMS
-
-    //RET
-	}
-#else
-    return 0;
-#endif
-}
 
 
 
 
-MMX_FUNC(uint32_t) MMX_scalar16_(uint32_t  _EAX, uint32_t _EDX)
-{
-#ifdef _MSC_VER
-_asm{
-    mov edx, _EDX
-
-    MOVQ    MM0,    mm1       ;; mm0 = (a4, a3, a2, a1)           4 words
-    MOVQ    MM2,    mm3       ;; mm2 = (a8, a7, a6, a5)           4 words
-    PMADDWD MM0,    [EDX]     ;; mm0 = (a4*b4+a3*b3, a2*b2+a1*b1) 2 dwords
-
-    MOVQ    MM4,    mm5       ;; mm4 = (a12, a11, a10, a9)        4 words
-    PMADDWD MM2,    [EDX+8]   ;; mm2 = (a8*b8+a7*b7, a6*b6+a5*b5) 2 dwords
-
-    MOVQ    MM6,    mm7       ;; mm6 = (..., a15, a14, a13)       3 words + fict
-    PMADDWD MM4,    [EDX+16]  ;; mm4 = (a12*b12+a11*b11, a10*b10+a9*b9) 2 dwords
-	PMADDWD MM6,    [EDX+24]  ;; mm6 = (a15*b15+a14*b14, a13*b13) 2 dwords
-    nop
-    PADDD   MM0,    MM2
-	PADDD   MM0,    MM4
-	PADDD   MM0,    MM6       ;; mm0 = ( s1, s2 )                 2 dwords
-
-	MOVQ    MM2,    MM0       ;; mm2 = ( s1, s2 )
-	PSRLQ   MM2,    32        ;; mm2 = ( 0,  s1 )
-	PADDD   MM0,    MM2       ;; mm0 = ( s1, s1+s2) = (..., sum )
-	MOVD    EAX,    MM0  	  ;; eax = sum
-
-    //RET
-    }
-#else
-    return 0;
-#endif
-}
 
 MMX_FUNC(void) MMX_open_image(uint16_t *_EAX)
 {

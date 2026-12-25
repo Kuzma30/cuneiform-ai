@@ -105,7 +105,6 @@ Bool32 gbNOVBORDER = FALSE;
 
 CIMAGEIMAGECALLBACK cbk;
 
-Imxs* swp_imxs;
 Imxs imxs;
 
 uint16_t min_h_len = 40, min_v_len = 40;
@@ -121,15 +120,6 @@ void SetReturnCode_rline(uint32_t);
 void SetReturnCode_rline(uint16_t);
 void CleanLineData(void* pdata, int size);
 
-Bool16 SampleImageOpen(CIMAGE_ImageInfo* lpImageInfo) {
-	return swp_imxs->f_op((Imxs_ImageInfo*) lpImageInfo);
-}
-uint16_t SampleImageRead(pchar lpImage, uint16_t wMaxSize) {
-	return swp_imxs->f_re((uchar*) lpImage, wMaxSize);
-}
-Bool16 SampleImageClose(void) {
-	return swp_imxs->f_cl();
-}
 
 Bool16 DibOpen(Imxs_ImageInfo* lpImageInfo) {
 	return cbk.CIMAGE_ImageOpen((CIMAGE_ImageInfo*) lpImageInfo);
@@ -346,155 +336,6 @@ Bool32 RLINE_SearchLines(CPAGE_page lpInPage, CLINE_container* phCLINE) {
 	return TRUE;
 }
 
-Bool32 RLINE_DeleteLines(CPAGE_page lpInPage, const char* lpOutDIB) {
-	LinesTotalInfo lti2;
-	PAGEINFO PInfo; // Описание страницы
-	char* pImage; // Указатель на изображение
-	LnsSetupStr ls;
-	int i;
-
-	int32_t result_h_count, result_v_count;
-	Bool DelAllLines;
-	DelAllLines = FALSE;
-	CLINE_container hCLINE = CLINE_GetMainContainer();
-
-	// Получаем PAGEINFO текущей страницы
-	if (!CPAGE_GetPageData(lpInPage, PT_PAGEINFO, (void*) &PInfo, sizeof(PInfo))) {
-		rc32 = CPAGE_GetReturnCode();
-		SetReturnCode_rline(rc32);
-		return FALSE;
-	}
-
-	// Копируем в pImage из PInfo указатель на изображение,
-	// связанное со страницей
-	pImage = (char*) &PInfo.szImageName;
-
-	min_h_len = (uint16_t) (PInfo.DPIX * 40 / 300);
-	min_v_len = (uint16_t) (PInfo.DPIY * 40 / 300);
-
-	if (!CIMAGE_GetCallbackImage((puchar) pImage, &cbk)) {
-		rc32 = CIMAGE_GetReturnCode();
-		SetReturnCode_rline(rc32);
-		return FALSE;
-	}
-
-	imxs.f_op = DibOpen; // Мы не можем из за разных названий одного
-	imxs.f_re = DibRead; // и того же типа в CIMAGE и LNS32 присвоить
-	imxs.f_cl = DibClose; // imxs->... cbk->... нужно преобразование типов.
-
-	// Подготавливаем страницу
-	LnsPageStart(&imxs);
-
-	// Установка параметров работы LNS32.dll
-	ls.nOptions = 0;
-	LnsSetup(&ls);
-
-	gbNOFILLGAP3 = FALSE;
-	ls.nOptions |= gbNOFILLGAP3 ? 0 : LSS_NOFILLGAP3_FILTER;
-
-	gbNOHBORDER = FALSE;
-	ls.nOptions |= gbNOHBORDER ? 0 : LSS_NOHBORDER_FILTER;
-
-	gbNOVBORDER = FALSE;
-	ls.nOptions |= gbNOVBORDER ? 0 : LSS_NOVBORDER_FILTER;
-
-	LnsSetup(&ls);
-
-	//работаем...
-	if (!LnsExtractLines(min_h_len, min_v_len, &result_h_count, &result_v_count)) {
-		SetReturnCode_rline(rc16);
-		return FALSE;
-	}
-
-	std::vector<LineInfo> lti2Hor(result_h_count);
-	lti2.Hor.Lns = lti2Hor.empty() ? NULL : lti2Hor.data();
-	lti2.Hor.Cnt = result_h_count;
-
-	std::vector<LineInfo> lti2Ver(result_v_count);
-	lti2.Ver.Lns = lti2Ver.empty() ? NULL : lti2Ver.data();
-	lti2.Ver.Cnt = result_v_count;
-
-	if (!LnsUpload(&lti2, min_h_len, min_v_len)) {
-		SetReturnCode_rline(rc16);
-		return FALSE;
-	}
-
-	CLINE_line hline;
-	if (DelAllLines) {
-		for (i = lti2.Hor.Cnt - 1; i >= 0; i--)
-			lti2.Hor.Lns[i].Flags = LI_SWEEP;
-		for (i = lti2.Ver.Cnt - 1; i >= 0; i--)
-			lti2.Ver.Lns[i].Flags = LI_SWEEP;
-	} else {
-		for (hline = CLINE_GetFirstLine(hCLINE); hline; hline
-				= CLINE_GetNextLine(hline)) {
-			CPDLine cpdata = CLINE_GetLineData(hline);
-			if (!cpdata) {
-				rc32 = CLINE_GetReturnCode();
-				SetReturnCode_rline(rc32);
-				return FALSE;
-			}
-			if (cpdata->Dir == LD_Horiz) {
-				for (i = 0; i < lti2.Hor.Cnt; i++) {
-					if ((lti2.Hor.Lns[i].A.x == cpdata->Line.Beg_X)
-							&& (lti2.Hor.Lns[i].B.x == cpdata->Line.End_X)
-							&& (lti2.Hor.Lns[i].A.y == cpdata->Line.Beg_Y)
-							&& (lti2.Hor.Lns[i].B.y == cpdata->Line.End_Y)) {
-						if (cpdata->Flags & LI_NOTWHOLE) {
-							lti2.Hor.Lns[i].Anew = cpdata->lns_data.Anew;
-							lti2.Hor.Lns[i].Bnew = cpdata->lns_data.Bnew;
-						}
-						lti2.Hor.Lns[i].Flags = cpdata->Flags;
-						if (cpdata->Flags & LI_IsTrue)
-							lti2.Hor.Lns[i].Flags |= LI_SWEEP;
-						i = lti2.Hor.Cnt;
-					}
-				}
-			} else {
-				for (i = 0; i < lti2.Ver.Cnt; i++) {
-					if ((lti2.Ver.Lns[i].A.x == cpdata->Line.Beg_X)
-							&& (lti2.Ver.Lns[i].B.x == cpdata->Line.End_X)
-							&& (lti2.Ver.Lns[i].A.y == cpdata->Line.Beg_Y)
-							&& (lti2.Ver.Lns[i].B.y == cpdata->Line.End_Y)) {
-						if (cpdata->Flags & LI_NOTWHOLE) {
-							lti2.Ver.Lns[i].Anew = cpdata->lns_data.Anew;
-							lti2.Ver.Lns[i].Bnew = cpdata->lns_data.Bnew;
-						}
-						lti2.Ver.Lns[i].Flags = cpdata->Flags;
-						if (cpdata->Flags & LI_IsTrue)
-							lti2.Ver.Lns[i].Flags |= LI_SWEEP;
-						i = lti2.Ver.Cnt;
-					}
-				}
-			}
-		}
-	}
-	/////////////////////////////////////////////////////////////////////////////////////////////
-	swp_imxs = LnsGetSweepedImage(&lti2);
-
-	CIMAGEIMAGECALLBACK cbk1;
-	cbk1.CIMAGE_ImageOpen = SampleImageOpen;
-	cbk1.CIMAGE_ImageRead = SampleImageRead;
-	cbk1.CIMAGE_ImageClose = SampleImageClose;
-
-	if (!CIMAGE_GetCallbackImage((puchar) pImage, &cbk)) {
-		rc32 = CIMAGE_GetReturnCode();
-		SetReturnCode_rline(rc32);
-		return FALSE;
-	}
-
-	if (!CIMAGE_WriteCallbackImage((puchar) lpOutDIB, cbk1)) {
-		rc32 = CIMAGE_GetReturnCode();
-		SetReturnCode_rline(rc32);
-		return FALSE;
-	}
-
-	LnsPageFinish();
-
-
-
-	return TRUE;
-}
 
 void CleanLineData(void* pdata, int size) {
 	uchar* mas = (uchar*) pdata;

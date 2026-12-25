@@ -478,67 +478,6 @@ Bool32 CTIControl::GetImage(char*  lpName, PCIMAGE_InfoDataInGet lpIn, PCIMAGE_I
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTIControl::ReplaceImage(char*  lpName, PCIMAGE_InfoDataInReplace lpIn)
-{
-	Handle         hImage = NULL;
-	void *         pImage;
-	CTDIB          SrcDIB;	// temporary copy of the input (used to leak)
-	CTDIB          DscDIB;	// the stored image
-	PCTDIB         pSrcDIB = &SrcDIB;
-	PCTDIB         pDscDIB = &DscDIB;
-	Bool32         ret = TRUE;
-
-	if ( !GetDIB(lpName, &hImage, TRUE ) )
-	{
-		return FALSE;
-
-	}
-
-	pImage = CIMAGELock(hImage);
-
-	if ( !pImage )
-	{
-		SetReturnCode_cimage(IDS_CIMAGE_INVALID_IMAGES_CONTAINER);
-		ret =  FALSE;
-	}
-
-	//инициализируем ctdib-чики
-
-	if ( pDscDIB->SetDIBbyPtr(pImage) )
-	{
-		if ( pSrcDIB->SetExternals(CIMAGEAlloc, CIMAGEFree, CIMAGELock, CIMAGEUnlock) )
-		{
-			CIMAGEComment("Temporary DIB - ReplaceImage");
-			if ( pSrcDIB->CreateDIBBegin(lpIn->dwWidth,lpIn->dwHeight,pDscDIB->GetPixelSize(),pDscDIB->GetActualColorNumber()) &&
-				 pSrcDIB->CreateDIBEnd() )
-			{
-				if ( lpIn->wByteWidth <= pSrcDIB->GetUsedLineWidthInBytes() )
-				{
-					uint32_t nInLine;
-					puchar pInLine = lpIn->lpData;
-
-					for ( nInLine = 0; nInLine < lpIn->dwHeight; nInLine++ )
-					{
-						// копируем полученное в lplpOut.lpData
-						CIMAGE_MEMCOPY( pSrcDIB->GetPtrToLine(nInLine), pInLine, lpIn->wByteWidth);
-						pInLine += lpIn->wByteWidth;
-					}
-
-					if ( !SetFrame(pSrcDIB, pDscDIB, lpIn) )
-					{
-						SetReturnCode_cimage(IDS_CIMAGE_INVALID_IMAGES_CONTAINER);
-						ret = FALSE;
-					}
-				}
-			}
-		}
-	}
-
-	CIMAGEUnlock(hImage);
-	return ret;
-}
-//////////////////////////////////////////////////////////////////////////////////////////////////////////
-//
 Bool32 CTIControl::GetImageInfo(char*  lpName, PCIMAGEBITMAPINFOHEADER lpBIH)
 {
 	Handle hImage = NULL;
@@ -1300,15 +1239,7 @@ Bool32 CTIControl::WriteDIBtoBMP(const char *cName, PCTDIB pDIB)
 	return TRUE;
 }
 
-Bool32 CTIControl::AddWriteRectangles(char* lpName, uint32_t wNumber, PCIMAGE_Rect pFirst)
-{
-	return AddRectsToMask(lpName, wNumber, pFirst, "w");
-}
 
-Bool32 CTIControl::RemoveWriteRectangles(char* lpName, uint32_t wNumber, PCIMAGE_Rect pFirst)
-{
-	return RemoveRectsFromMask(lpName, wNumber, pFirst, "w");
-}
 
 Bool32 CTIControl::AddReadRectangles(char* lpName, uint32_t wNumber, PCIMAGE_Rect pFirst)
 {

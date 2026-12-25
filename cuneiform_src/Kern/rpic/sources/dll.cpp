@@ -66,7 +66,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ///////////////////////////////////GLOBAL VARIABLES///////////////////////////////
 static uint16_t            gwHeightRC = 0;
 static uint16_t            gwLowRC = 0;
-static HINSTANCE         ghInst =  NULL;
 //////////////////////////////////////////////////////////////////////////////////
 
 
@@ -94,41 +93,6 @@ RPIC_FUNC(uint32_t) RPIC_GetReturnCode()
 	if(gwLowRC && (gwLowRC - IDS_ERR_NO)> 0 )
 		rc = (uint32_t)(gwHeightRC<<16)|(gwLowRC - IDS_ERR_NO);
 	return rc;
-}
-//////////////////////////////////////////////////////////////////////////////////
-RPIC_FUNC(char *) RPIC_GetReturnString(uint32_t dwError)
-{
-	uint16_t rc = (uint16_t)(dwError & 0xFFFF) + IDS_ERR_NO;
-	static char szBuffer[512];
-
-	if( dwError >> 16 != gwHeightRC)
-		gwLowRC = IDS_ERR_NOTIMPLEMENT;
-
-	if( rc >= IDS_ERR_NO )
-		LoadString(ghInst,rc,(char *)szBuffer,sizeof(szBuffer));
-	else
-		return NULL;
-
-	return szBuffer;
-}
-//////////////////////////////////////////////////////////////////////////////////
-RPIC_FUNC(Bool32) RPIC_SetImportData(uint32_t dwType, void * pData)
-{
-	Bool32 rc = TRUE;
-
-	gwLowRC = 0;
-
-#define CASE_DATA(a,b,c)	case a: c = *(b *)pData; break
-///	switch(dwType)
-///	{
-//	CASE_DATA(RLINE_Bool32_NOFILLGAP3,Bool32,gbNOFILLGAP3);
-///	default:
-		rc = FALSE;
-		gwLowRC = IDS_ERR_NOTIMPLEMENT;
-///	}
-#undef CASE_DATA
-
-return rc;
 }
 //////////////////////////////////////////////////////////////////////////////////
 

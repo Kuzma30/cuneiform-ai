@@ -100,7 +100,6 @@ static uint16_t wHighErrCode=0;
 Bool32 gbRSLT = FALSE;
 
 /////////////////////////////////////////////////////////////////////////////////////////
-static Handle            ghInst =  NULL;
 //Handle hUseCLine;
 
 Handle hWndTurn=NULL;
@@ -185,33 +184,9 @@ RSTUFF_FUNC(Bool32)RSTUFF_Done()
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-RSTUFF_FUNC(Bool32)RSTUFF_Reset()
-{
-	SetReturnCode_rstuff((uint16_t)0);
-	return TRUE;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
 RSTUFF_FUNC(uint32_t) RSTUFF_GetReturnCode()
 {
 	return RC.gwRC;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-RSTUFF_FUNC(char *) RSTUFF_GetReturnString(uint32_t dwError)
-{
-	uint16_t rc = (uint16_t)(dwError & 0xFFFF);
-	static char szBuffer[512];
-
-	if( dwError >> 16 != RC.RC16.gwHeightRC)
-		RC.RC16.gwLowRC = IDS_RSTUFF_ERR_NOTIMPLEMENT;
-
-	if( rc >= IDS_RSTUFF_ERR_NO )
-		LoadString((HINSTANCE)ghInst,rc,(char *)szBuffer,sizeof(szBuffer));
-	else
-		return NULL;
-
-	return szBuffer;
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
@@ -253,14 +228,6 @@ RSTUFF_FUNC(Bool32) RSTUFF_SetImportData(uint32_t dwType, void * pData)
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-RSTUFF_FUNC(Bool32) RSTUFF_RSBinarise( void )
-{
-	SetReturnCode_rstuff((uint16_t)0);
-
-	return Binarise();
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
 RSTUFF_FUNC(Bool32) RSTUFF_RSNormalise( PRSPreProcessImage Image,void* vBuff,int Size,void* vWork,int SizeWork )
 {
 	SetReturnCode_rstuff((uint16_t)0);
@@ -270,30 +237,6 @@ RSTUFF_FUNC(Bool32) RSTUFF_RSNormalise( PRSPreProcessImage Image,void* vBuff,int
 	ReSetMem();
 	return rc;
 
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-RSTUFF_FUNC(Bool32) RSTUFF_RSNormVerify( PRSPreProcessImage Image )
-{
-	SetReturnCode_rstuff((uint16_t)0);
-
-	return VerifyN( Image );
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-RSTUFF_FUNC(Bool32) RSTUFF_RSNormRemoveLines( PRSPreProcessImage Image )
-{
-	SetReturnCode_rstuff((uint16_t)0);
-
-	return KillLinesN( Image );
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-RSTUFF_FUNC(Bool32) RSTUFF_RSLayout( PRSPreProcessImage Image )
-{
-	SetReturnCode_rstuff((uint16_t)0);
-
-	return Layout(Image);
 }
 //////////////////////////////////////////////////////////////////////////////////
 //

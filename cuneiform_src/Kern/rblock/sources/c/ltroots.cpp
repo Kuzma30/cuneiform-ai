@@ -316,24 +316,6 @@ void RootStripsGetLoopParameters
     }
 }
 
-void RootsRemoveFromRulers (void)
-{
-    ROOT *p;
-    int  x, y;
-    extern void del_root (int16_t row, int16_t col, int16_t h, int16_t w);
-
-    for (p = pRoots; p < pAfterRoots; p++)
-    {
-        if (p -> nBlock == REMOVED_BLOCK_NUMBER)
-        {
-            x = p -> xColumn;
-            y = p -> yRow;
-
-            REAL_XY (x, y);
-//          del_root (y, x, p -> nHeight, p -> nWidth);
-        }
-    }
-}
 
 void RootsSaveNonLayoutData (void)
 {
@@ -358,44 +340,8 @@ void RootsSaveNonLayoutData (void)
     }
 }
 
-void RootsRestoreNonLayoutData_ForDustAndRemoved (void)
-{
-    int i;
-
-    if (pRootExts == NULL)
-        ErrorInternal ("RootsRestoreNonLayoutData: pRootExts == NULL");
-
-    for (i = 0; i < nRootExts; i++)
-    {
-        if (pRoots [i].nBlock == DUST_BLOCK_NUMBER ||
-            pRoots [i].nBlock == REMOVED_BLOCK_NUMBER)
-        {
-            pRoots [i].u1.u2.wSegmentPtr = pRootExts [i].wSegmentPtr;
-            pRoots [i].u1.u2.wLength     = pRootExts [i].wLength;
-        }
-    }
-}
 
 
-void RootsRestoreNonLayoutData (void)
-{
-    int i;
-
-    if (pRootExts == NULL)
-        ErrorInternal ("RootsRestoreNonLayoutData: pRootExts == NULL");
-
-    for (i = 0; i < nRootExts; i++)
-    {
-        pRoots [i].u1.u2.wSegmentPtr = pRootExts [i].wSegmentPtr;
-        pRoots [i].u1.u2.wLength     = pRootExts [i].wLength;
-    }
-
-    free (pRootExts);
-
-    pRootExts      = NULL;
-    pAfterRootExts = NULL;
-    nRootExts      = 0;
-}
 
 void RootsFreeData (void)
 {

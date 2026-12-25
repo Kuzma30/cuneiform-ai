@@ -61,8 +61,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "cedint.h"
 
 //define variables and stubs
-FNRDProc RDProced=0;//points to unstructured data processor
-#define DEC_FUN(a,b,c)  FN##b b; a My##b c {} a MyRawData##b c {RDProced((uchar*)pt,sizeof(*pt));}
+#define DEC_FUN(a,b,c)  FN##b b; a My##b c {}
 //points to structured data processor; functions map structured data into unstructured one
 
 DEC_FUN(void, CED_BitmapRef,(const bit_map_ref* pt))
@@ -92,11 +91,11 @@ DEC_FUN(void, CED_Aksant,(const aksant* pt))
 
 #undef DEC_FUN
 
-#define DEC_FUN(a,b,c)  FN##b b; a My##b c {} a MyRawData##b c {RDProced((uchar*)pt,alternatives*2);}
+#define DEC_FUN(a,b,c)  FN##b b; a My##b c {}
 //the same for symbols
     DEC_FUN(void, CED_Letter,(const letter* pt,const uint32_t alternatives))
 #undef DEC_FUN
-#define DEC_FUN(a,b,c)  FN##b b; a My##b c {} a MyRawData##b c {RDProced((uchar*)pt,pt->length);}
+#define DEC_FUN(a,b,c)  FN##b b; a My##b c {}
 //the same for special codes
     DEC_FUN(void, CED_Extention,(const edExtention* pt,const void* ptExt))
     DEC_FUN(void, CED_ExtentionNew,(const edExtentionNew* pt,const void* ptExt))
@@ -113,7 +112,6 @@ struct lin
 					//0-CEDPage,1-Section,2-Para,3-Line,4-Char
 
 
-static void ExtDataProc(uchar* _ptr, uint32_t lth);
 
 
 

@@ -94,13 +94,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "compat_defs.h"
 
-extern FNRDProc RDProced;//pointer to function, which processes raw data
 void SetReturnCode_ced(uint32_t rc);//set error code
 uint32_t GetReturnCode_ced();
 
 //function, exported from CFIO
 
-#define DEC_FUN(a,b,c) a My##b c;a MyRawData##b c;extern FN##b b
+#define DEC_FUN(a,b,c) a My##b c;extern FN##b b
 
 DEC_FUN(void, CED_BitmapRef,(const bit_map_ref* pt));
 DEC_FUN(void, CED_TextRef,(const text_ref* pt));
@@ -136,7 +135,6 @@ DEC_FUN(void, CED_Letter,(const letter* pt,const uint32_t alternatives));
 #define DEC_FUN(a,b,c) a b c
 
 DEC_FUN(uint32_t, CED_ReadED,(char * file,Bool32 readFromFile, uint32_t bufLen));
-DEC_FUN(void,CED_SetRawDataProc,(FNRDProc proc));
 DEC_FUN(CEDPage*,CED_FormattedLoad,(char * file,Bool32 readFromFile, uint32_t bufLen));
 DEC_FUN(Bool32,CED_FormattedWrite,(char * fileName, CEDPage *page));
 DEC_FUN(void,CED_DeleteTree,(CEDPage * pg));

@@ -139,38 +139,11 @@ CEDSection * CEDPage::DeleteSection(Bool32 _deleteSubItems)
 			sect->internalNumber--;
 */
 
-CEDSection * CEDPage::SetCurSection(CEDSection* _sect)
-{
-	return curSect=_sect;
-}
 
-CEDSection * CEDPage::SetCurSection(int _number)
-{
-    CEDSection* sect;
-	for (sect=sections;sect&&sect->internalNumber!=_number;sect=sect->next);
-	curSect=sect;
-	return sect;
-}
 
-CEDSection * CEDPage::GetCurSection()
-{
-	return curSect;
-}
 
-int		CEDPage::GetNumOfCurSection()
-{
-	return curSect->internalNumber;
-}
 
-CEDSection * CEDPage::NextSection()
-{
-	return curSect->next;
-}
 
-CEDSection * CEDPage::PrevSection()
-{
-	return curSect->prev;
-}
 
 CEDSection * CEDPage::GetSection(int _num)
 {
@@ -208,112 +181,13 @@ CEDChar * CEDPage::GetChar(int _num)
 	return ss;
 }
 
-Bool32	CEDPage::GoToNextSection()
-{
-	if(curSect&&curSect->next)
-	{
-		curSect=curSect->next;
-		return TRUE;
-	}
-	else
-		return FALSE;
-}
 
-Bool32	CEDPage::GoToNextParagraph(Bool32 NonFictiveOnly)
-{
-	if(curSect&&curSect->curPara&&curSect->curPara->next)
-	{
-	CEDParagraph * para=curSect->curPara;
-	CEDSection* sect=curSect;
-	do
-	{
-		if	(curSect->curPara->next->parentNumber==curSect->curPara->parentNumber)
-			curSect->curPara=curSect->curPara->next;
-		else
-		{
-			curSect=curSect->next;
-			curSect->curPara=curSect->paragraphs;
-		}
-	}while(NonFictiveOnly&&(curSect->curPara->type&FICTIVE)&&curSect->curPara->next);
-	if(NonFictiveOnly&&(curSect->curPara->type&FICTIVE))
-	{
-		curSect=sect;
-		curSect->curPara=para;
-		return FALSE;
-	}
-	else
-		return TRUE;
-	}
-	else
-		return FALSE;
-}
 
-Bool32	CEDPage::GoToNextLine()
-{
-	CEDLine * aa;
-	if(curSect&&curSect->curPara&&curSect->curPara->curLine&&
-		(aa=curSect->curPara->curLine->next))
-	{
-		CEDParagraph *qq=GetParagraph(curSect->curPara->curLine->next->parentNumber);
-		CEDSection * ss=GetSection(qq->parentNumber);
-		curSect=ss;
-		curSect->curPara=qq;
-		curSect->curPara->curLine=aa;
-		return TRUE;
-	}
-	else
-		return FALSE;
-}
 
-Bool32	CEDPage::GoToNextChar()
-{
-	CEDChar * ww;
-	if(curSect&&curSect->curPara&&curSect->curPara->curLine&&curSect->curPara->curLine->curChar&&
-		(ww=curSect->curPara->curLine->curChar->next))
-	{
-		CEDLine * aa=GetLine(curSect->curPara->curLine->curChar->next->parentNumber);
-		CEDParagraph *qq=GetParagraph(aa->parentNumber);
-		CEDSection * ss=GetSection(qq->parentNumber);
-		curSect=ss;
-		curSect->curPara=qq;
-		curSect->curPara->curLine=aa;
-		curSect->curPara->curLine->curChar=ww;
-		return TRUE;
-	}
-	else
-		return FALSE;
-}
 
 int	CEDPage::GetNumberOfSections()
 {
 	return NumberOfSections;
-}
-int	CEDPage::GetNumberOfParagraphs()
-{
-	if (!GetParagraph(0))
-		return 0;
-	int i=0;
-	for(CEDParagraph *qq=GetParagraph(0);qq->next;qq=qq->next)
-		i++;
-	return i+1;
-}
-int	CEDPage::GetNumberOfLines()
-{
-	if (!GetLine(0))
-		return 0;
-	int i=0;
-	for(CEDLine *qq=GetLine(0);qq->next;qq=qq->next)
-		i++;
-	return i+1;
-}
-int	CEDPage::GetNumberOfChars()
-{
-	if (!GetChar(0))
-		return 0;
-	int i=0;
-	for(CEDChar *qq=GetChar(0);qq->next;qq=qq->next)
-		i++;
-	return i+1;
 }
 
 Bool32 CEDPage::CreateFont(uchar fontNumber, uchar fontPitchAndFamily, uchar fontCharset,
@@ -490,133 +364,6 @@ CEDParagraph * CEDSection::CreateFrame(CEDParagraph* hObject, edBox rect, char p
 	return	curPara;
 }
 
-CEDParagraph * CEDSection::CreateTable(CEDParagraph * hObject)
-{
-	if (hObject->type==TAB_BEGIN||hObject->type==TAB_CELL_BEGIN)
-	{
-#ifdef _DEBUG
-		MessageBox(0,"Attempt of table creation in a table","CED error",MB_OK);
-#endif
-		return 0;
-	}
-	EDCOLDESCR *colde=hObject->Descr<EDCOLDESCR>();
-	if (colde==0)
-	{
-#ifdef _DEBUG
-		MessageBox(0,"Attempt of table creation in ordinary paragraph\n(not in column or frame)","CED error",MB_OK);
-#endif
-		return 0;
-	}
-	if (colde->next)
-		SetCurParagraph((colde->next));
-	else
-	{
-//		switch(hObject->type)
-//		{
-/*		case FRAME_BEGIN:
-			SetCurParagraph(framesEnd);
-			break;
-*///		case COLUMN_BEGIN:
-//			SetCurParagraph(columnsEnd);
-//			break;
-//		default:
-			return 0;
-//		}
-	}
-	CEDParagraph *para=InsertParagraph(FALSE);
-	CEDParagraph *para1=InsertParagraph();
-	if (!para||!para1)
-		return 0;
-	para->type=TAB_BEGIN;
-	para1->type=TAB_END;
-	EDTABDESCR * td=new EDTABDESCR();
-	para->descriptor=td;
-	td->next=para1;
-	td->last=para1;
-	td->cur=para;
-	td->numOfRows=0;
-	td->table=0;
-//	td->size=sz;
-//	td->linesX=(int*)malloc(sizeof(int)*(sz.cx+1));
-//	td->linesY=(int*)malloc(sizeof(int)*(sz.cy+1));
-//	memcpy(td->linesX,cx,(sz.cx+1)*sizeof(int));
-//	memcpy(td->linesY,cy,(sz.cy+1)*sizeof(int));
-//	td->table=(int*)malloc(sizeof(int)*sz.cx*sz.cy);
-//	memcpy(td->table,table,sz.cy*sz.cx*sizeof(int));
-//	td->horShow=(int*)malloc(sizeof(int)*(sz.cy+1));
-//	memcpy(td->horShow,bHorShow,(sz.cy+1)*sizeof(int));
-//	td->verShow=(int*)malloc(sizeof(int)*(sz.cx+1));
-//	memcpy(td->verShow,bHorShow,(sz.cx+1)*sizeof(int));
-	SetCurParagraph(para);
-	return	curPara;
-}
-CEDParagraph * CEDSection::CreateTableRow(CEDParagraph * hTable,
-		int left, int rowHeight,
-		int leftBrdrType, int leftBrdrWidth,
-		int rightBrdrType, int rightBrdrWidth,
-		int topBrdrType, int topBrdrWidth,
-		int bottomBrdrType, int bottomBrdrWidth,
-		int gaph, int position, Bool32 header)
-{
-	if (hTable->type!=TAB_BEGIN)
-	{
-#ifdef _DEBUG
-		MessageBox(0,"Attempt to create table row outside of table","CED error",MB_OK);
-#endif
-		return 0;
-	}
-#ifdef _DEBUG
-	if(!hTable->descriptor)
-	{
-		MessageBox(0,"Attempt to create table row in ordinary paragraph\n(not in table)","CED error",MB_OK);
-		return 0;
-}
-#endif
-	//insert paragraph-header
-	SetCurParagraph((hTable->Descr<EDTABDESCR>())->last);
-	CEDParagraph * para=InsertParagraph(FALSE);
-	if (!para) return 0;
-	//number of rows in table+1
-	(hTable->Descr<EDTABDESCR>())->numOfRows++;
-	//old current: next is the one just inserted
-	CEDParagraph * para1=(hTable->Descr<EDTABDESCR>())->cur;
-	if (para1->type==TAB_BEGIN)
-		(para1->Descr<EDTABDESCR>())->next=para;
-	else
-		(para1->Descr<EDROWDESCR>())->last=para;
-	//next paragraph is the one just insterted
-	(hTable->Descr<EDTABDESCR>())->cur=para;
-	//create description
-	edRowDescr * td=new EDROWDESCR();
-	//fill it in
-	//next line is last paragraph in table
-	td->last=para->next;
-	//first cell
-	td->next=para;
-	//current cell --- to the beginning of line
-	td->cur=para;
-	td->numOfCells=0;
-	//put received data
-	td->left=left;
-	td->rowHeight=rowHeight;
-	td->leftBrdrType=leftBrdrType;
-	td->leftBrdrWidth=leftBrdrWidth;
-	td->rightBrdrType=rightBrdrType;
-	td->rightBrdrWidth=rightBrdrWidth;
-	td->topBrdrType=topBrdrType;
-	td->topBrdrWidth=topBrdrWidth;
-	td->bottomBrdrType=bottomBrdrType;
-	td->bottomBrdrWidth=bottomBrdrWidth;
-	td->gaph=gaph;
-	td->position=position;
-	td->header=header;
-
-	//put type and description of paragraph
-	para->descriptor=td;
-	para->type=TAB_ROW_BEGIN;
-
-	return para;
-}
 /*
 CEDParagraph * CEDSection::ReCreateTable(CEDParagraph * hTable,EDSIZE sz, int * cx,int * cy, int * table,
 				   Bool32 * bHorShow,Bool32 * bVerShow)
@@ -644,52 +391,6 @@ CEDParagraph * CEDSection::ReCreateTable(CEDParagraph * hTable,EDSIZE sz, int * 
 }
 */
 
-CEDParagraph * CEDSection::CreateCell(CEDParagraph* hRow,
-			int cellX, int merging, int vertTextAlign,
-			int leftBrdrType, int leftBrdrWidth,
-			int rightBrdrType, int rightBrdrWidth,
-			int topBrdrType, int topBrdrWidth,
-			int bottomBrdrType, int bottomBrdrWidth,
-			EDBOX layout, int shading, int color)
-{
-	if (hRow->type!=TAB_ROW_BEGIN)
-	{
-#ifdef _DEBUG
-		MessageBox(0,"Attempt to create cell of table outside of table's row","CED error",MB_OK);
-#endif
-		return 0;
-	}
-	CEDParagraph * para1=SetCurParagraph((hRow->Descr<EDTABDESCR>())->last);
-	CEDParagraph * para=InsertParagraph(FALSE);
-	EDCELLDESCR * td=new EDCELLDESCR();
-	//next cell is end of table/new line
-	td->next=para1;
-	para->descriptor=td;
-	para->type=TAB_CELL_BEGIN;
-	//number of cells++
-	(hRow->Descr<EDROWDESCR>())->numOfCells++;
-	//previous cell:next=new
-	para1=(hRow->Descr<EDTABDESCR>())->cur;
-	(para1->Descr<EDROWDESCR>())->next=para;
-	//current cell in row is new one
-	(hRow->Descr<EDROWDESCR>())->cur=para;
-	td->cellX=cellX;
-	td->merging=merging;
-	td->vertTextAlign=vertTextAlign;
-	td->leftBrdrType=leftBrdrType;
-	td->leftBrdrWidth=leftBrdrWidth;
-	td->rightBrdrType=rightBrdrType;
-	td->rightBrdrWidth=rightBrdrWidth;
-	td->topBrdrType=topBrdrType;
-	td->topBrdrWidth=topBrdrWidth;
-	td->bottomBrdrType=bottomBrdrType;
-	td->bottomBrdrWidth=bottomBrdrWidth;
-	memcpy(&(td->layout),&layout,sizeof(EDBOX));
-	td->shading=shading;
-	td->color=color;
-	td->flag=0;
-	return para;
-}
 
 CEDParagraph * CEDSection::CreateParagraph(CEDParagraph * hObject,int align, EDRECT indent, int UserNum,int FlagBorder,EDSIZE interval, edBox layout, int  color, int  shading,
 						   int spaceBetweenLines, char spcBtwLnsMult,
@@ -814,33 +515,9 @@ CEDParagraph * CEDSection::SetCurParagraph(int _number)
 	return para;
 }
 
-CEDParagraph * CEDSection::GetCurParagraph()
-{
-	return curPara;
-}
 
-int		CEDSection::GetNumOfCurParagraph()
-{
-	return curPara->internalNumber;
-}
 
-CEDParagraph * CEDSection::NextParagraph(Bool32 _goThroughSect)
-{
-	if (_goThroughSect)
-		return curPara->next;
-	if (curPara->next&&curPara->next->parentNumber==curPara->parentNumber)
-		return curPara->next;
-	else return 0;
-}
 
-CEDParagraph * CEDSection::PrevParagraph(Bool32 _goThroughSect)
-{
-	if (_goThroughSect)
-		return curPara->prev;
-	if (curPara->prev&&curPara->prev->parentNumber==curPara->parentNumber)
-		return curPara->prev;
-	else return 0;
-}
 
 /////////////////////////////////////////////////////////////////////
 CEDLine * CEDParagraph::InsertLine()
@@ -896,49 +573,11 @@ CEDLine * CEDParagraph::InsertLine()
 	return line;
 }
 
-void CEDParagraph::SetCurLine(CEDLine* _line)
-{
-	curLine=_line;
-}
 
-CEDLine * CEDParagraph::SetCurLine(int _number)
-{
-	int i=0;
-	if (lines)
-		i=lines->internalNumber;
-	CEDLine* line;
-	for (line=lines;line&&line->internalNumber-i!=_number;line=line->next);
-	curLine=line;
-	return line;
-}
 
-CEDLine * CEDParagraph::GetCurLine()
-{
-	return curLine;
-}
 
-int		CEDParagraph::GetNumOfCurLine()
-{
-	return curLine->internalNumber;
-}
 
-CEDLine * CEDParagraph::NextLine(Bool32 _goThroughPara)
-{
-	if (_goThroughPara)
-		return curLine->next;
-	if (curLine->next&&curLine->next->parentNumber==curLine->parentNumber)
-		return curLine->next;
-	else return 0;
-}
 
-CEDLine * CEDParagraph::PrevLine(Bool32 _goThroughPara)
-{
-	if (_goThroughPara)
-		return curLine->prev;
-	if (curLine->prev&&curLine->prev->parentNumber==curLine->parentNumber)
-		return curLine->prev;
-	else return 0;
-}
 
 CEDParagraph* CEDParagraph::GetFirstObject()
 {
@@ -1256,13 +895,6 @@ CEDChar * CEDLine::GetCurChar()
 	return curChar;
 }
 
-int		CEDLine::GetNumOfCurChar()
-{
-	int num=0;
-	for (CEDChar* chr=chars;chr&&chr!=curChar;chr=chr->next)
-		num++;
-	return num;
-}
 
 CEDChar * CEDLine::NextChar(Bool32 _goThroughLines)
 {
@@ -1273,14 +905,6 @@ CEDChar * CEDLine::NextChar(Bool32 _goThroughLines)
 	else return 0;
 }
 
-CEDChar * CEDLine::PrevChar(Bool32 _goThroughLines)
-{
-	if (_goThroughLines)
-		return curChar->prev;
-	if (curChar->prev&&curChar->prev->parentNumber==curChar->parentNumber)
-		return curChar->prev;
-	else return 0;
-}
 
 CEDChar*	CEDLine::GetChar(int _num)
 {

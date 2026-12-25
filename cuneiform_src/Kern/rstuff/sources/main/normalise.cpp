@@ -199,14 +199,6 @@ Bool32 Normalise( PRSPreProcessImage Image)
 
 
 
-Bool32    VerifyN( PRSPreProcessImage Image )
-{
-	Bool32 rc;
-
-	rc = VerifyLines( Image );
-
-	return rc;
-}
 
 Bool32 SearchNewLines( PRSPreProcessImage Image )
 {
@@ -578,57 +570,6 @@ Bool32 SearchLines ( PRSPreProcessImage Image )
 	}
 	return rc;
 
-}
-//////////////////////////////////////////////////////////////////////////////////
-Bool32 VerifyLines ( PRSPreProcessImage Image )
-{
-	Bool32 rc = TRUE;
-
-#ifdef _USE_RVERLINE_
-	if( *Image->pgrc_line )
-	{
-		{
-			Regime_VerifyLines val = Image->gnTables ? RVL_FutuTablCorr:RVL_Default;
-
-			if( !RVERLINE_SetImportData(RVERLINE_DTRVERLINE_RegimeOfVerifyLines,&val)||
-				!RVERLINE_MarkLines(*Image->phCCOM, Image->hCPAGE))
-			{
-				SetReturnCode_rstuff(RVERLINE_GetReturnCode());
-				rc = FALSE;
-			}
-			else
-			{
-				Bool32 BadScan = FALSE;
-				int32_t  ScanQual= 0;
-//				RVERLINE_AboutLines(Image->hCPAGE,*Image->phCCOM, Image->pgneed_clean_line, &BadScan, &ScanQual);			}
-				AboutLines(Image, &BadScan, &ScanQual);
-			}
-
-			}
-////		if(LDPUMA_Skip(hDebugCancelVerifyLines))
-////		{
-////			Regime_VerifyLines val = gnTables ? RVL_FutuTablCorr:RVL_Default;
-////
-////			if( !RLTABLE_SetImportData(RLTABLE_DTRLTABLE_RegimeOfVerifyLines,&val)||
-////				!RLTABLE_MarkLines(hCCOM, hCPAGE))
-////			{
-////				SetReturnCode_rstuff(RLTABLE_GetReturnCode());
-////				rc = FALSE;
-////			}
-////			else
-////			{
-////				Bool32 BadScan = FALSE;
-////				int32_t  ScanQual= 0;
-////				RLTABLE_AboutLines(hCPAGE,hCCOM, &gneed_clean_line, &BadScan, &ScanQual);			}
-////				if(!gneed_clean_line)
-////					LDPUMA_Console("Предупреждение: RLTABLE_AboutLines говорит, что снимать линии не надо.\n");
-////			}
-////		else
-////			LDPUMA_Console("Пропущен этап оценки линий.\n");
-	}
-#endif //_USE_RVERLINE_
-
-	return rc;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////

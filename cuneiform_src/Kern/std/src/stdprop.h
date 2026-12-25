@@ -57,7 +57,5 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef STD_PROP_H
 #define STD_PROP_H
 
-void CreatePropMap();
-void FreePropMap();
 
 #endif

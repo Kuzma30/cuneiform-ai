@@ -84,17 +84,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #endif // _DEBUG
 
-STD_FUNC( void )  stdGetMemInfo( StdMemInfo* pMemInf )
-{
-   if (pMemInf)
-   {
-#ifdef _DEBUG
-      pMemInf->nMallocCnt = _stdMallocCounter;
-      pMemInf->nFreeCnt = _stdFreeCounter;
-      pMemInf->nReallocCnt = _stdReallocCounter;
-#endif // _DEBUG
-   }
-}
 
 
 STD_FUNC( void* ) stdMalloc( int32_t size )
@@ -148,25 +137,4 @@ STD_FUNC( void  ) stdFree( void* ptr )
 #endif
 }
 
-STD_FUNC( void  ) stdFreeX( void** pptr )
-{
-#ifdef _DEBUG
-   assert(pptr);
-#endif
-   if (*pptr)
-   {
-      stdFree(*pptr);
-      *pptr = NULL;
-   };
-}
 
-STD_FUNC( void* ) stdMemcpy( void* dest , void* src , int32_t copy_count )
-{
-
-#ifdef _DEBUG
-   assert(dest);
-   assert(src);
-#endif
-
-   return memcpy(dest, src, copy_count);
-}

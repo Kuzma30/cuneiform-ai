@@ -87,7 +87,6 @@ Bool32 RLINE_SubInit( void );
 ///////////////////////////////////GLOBAL VARIABLES///////////////////////////////
 static uint16_t            gwHeightRC = 0;
 static uint16_t            gwLowRC = 0;
-static HINSTANCE         ghInst =  NULL;
 //////////////////////////////////////////////////////////////////////////////////
 
 
@@ -112,36 +111,12 @@ RLINE_FUNC(Bool32) RLINE_Init(uint16_t wHeightCode,HANDLE hStorage)
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-RLINE_FUNC(Bool32) RLINE_Done()
-{
-
-	return TRUE;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
 RLINE_FUNC(uint32_t) RLINE_GetReturnCode()
 {
 	uint32_t rc = 0;
 	if(gwLowRC && (gwLowRC - IDS_ERR_NO)> 0 )
 		rc = (uint32_t)(gwHeightRC<<16)|(gwLowRC - IDS_ERR_NO);
 return rc;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-RLINE_FUNC(char *) RLINE_GetReturnString(uint32_t dwError)
-{
-	uint16_t rc = (uint16_t)(dwError & 0xFFFF) + IDS_ERR_NO;
-	static char szBuffer[512];
-
-	if( dwError >> 16 != gwHeightRC)
-		gwLowRC = IDS_ERR_NOTIMPLEMENT;
-
-	if( rc >= IDS_ERR_NO )
-		LoadString(ghInst,rc,(char *)szBuffer,sizeof(szBuffer));
-	else
-		return NULL;
-
-	return szBuffer;
 }
 //////////////////////////////////////////////////////////////////////////////////
 //

@@ -107,19 +107,6 @@ RRECCOM_FUNC(uint32_t)   RRECCOM_GetReturnCode(void)
 	return (gwHeightRC<<16)|(gwLowRC_rrec-RRECCOM_ERR_MIN);
 }
 /*********************************************************************************************/
-RRECCOM_FUNC(char*)   RRECCOM_GetReturnString(uint32_t dwError)
-{
-	uint16_t rc = (uint16_t)((dwError & 0xFFFF) );
-    static char szBuffer[512];
-
-    if (dwError >> 16 != gwHeightRC) gwLowRC_rrec = RRECCOM_ERR_NOTIMPLEMENT;
-
-    if (rc > 0 && rc <= RRECCOM_ERR_MAX-RRECCOM_ERR_MIN)
-		strcpy((char *)szBuffer, RRECCOM_error_name [rc]);
-	else return NULL;
-
-	return szBuffer;
-}
 /*********************************************************************************************/
 RRECCOM_FUNC(Bool32) RRECCOM_Init(uint16_t wHeightCode, Handle hStorage)
 {
@@ -144,12 +131,4 @@ return ExtrcompInit();
 	return TRUE;
 }
 /*********************************************************************************************/
-RRECCOM_FUNC(Bool32) RRECCOM_Done(void)
-{
-/*ExtrcompDone();
-language=-1;
-NumContainer =0;
-*/
-	return TRUE;
-}
 /*********************************************************************************************/

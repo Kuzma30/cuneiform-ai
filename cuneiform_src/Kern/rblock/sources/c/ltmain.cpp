@@ -314,116 +314,6 @@ i=0; i=i;
     LayoutBackupFreeData ();
 }
 
-void PageLayoutPart2 (void)
-{
-    LayoutBackupFreeData ();
-
-# ifdef LT_DUMP
-    fprintf (pfListing, "Blocks:\n");
-
-    {
-        BLOCK *p;
-
-        for (p = pBlocksList; p != NULL; p = p -> pNext)
-            fprintf (pfListing,
-                "[%d, %d]-[%d, %d] %d\n",
-                (int) p -> Rect.xLeft,
-                (int) p -> Rect.yTop,
-                (int) p -> Rect.xRight,
-                (int) p -> Rect.yBottom,
-                (int) p -> Type);
-    }
-# endif
-
-# ifdef LT_DEBUG
-    if (LT_DebugGraphicsLevel >= 1)
-        LT_GraphicsBlocksOutput ("Text blocks");
-# endif
-
-    BlocksBuildLeftAndRightLists ();
-
-# ifdef LT_DEBUG
-    if (LT_DebugGraphicsLevel >= 3)
-    {
-        LT_GraphicsLeftBlocksListOutput  ("Left blocks list");
-        LT_GraphicsRightBlocksListOutput ("Right blocks list");
-    }
-# endif
-
-    BlocksBuildTopAndBottomLists ();
-
-# ifdef LT_DEBUG
-    if (LT_DebugGraphicsLevel >= 3)
-    {
-        LT_GraphicsTopBlocksListOutput    ("Top blocks list");
-        LT_GraphicsBottomBlocksListOutput ("Bottom blocks list");
-    }
-# endif
-
-/******************************** ATAL 940414 Remove couple functions calls
-    TreeBuild ();
-
-# ifdef LT_DEBUG
-    if (LT_DebugGraphicsLevel >= 3)
-        LT_GraphicsTreeOutput ("Tree structure before edit");
-# endif
-
-    TreeEdit ();
-
-# ifdef LT_DEBUG
-    if (LT_DebugGraphicsLevel >= 2)
-        LT_GraphicsTreeOutput ("Tree structure");
-# endif
-*************************************************/
-
-    TreePass ();
-
-# ifdef LT_DEBUG
-    if (LT_DebugGraphicsLevel >= 2)
-        LT_GraphicsBlocksOrderOutput ("Output blocks order");
-# endif
-
-    RootsRemoveFromRulers ();
-
-# ifdef LT_DEBUG
-# endif
-
-# ifdef LT_USE_STRINGS_EXTRACTION
-    StringsExtract ();
-# endif
-
-    RootsRestoreNonLayoutData ();
-    LT_FreeAllData ();
-
-# ifdef LT_DEBUG
-# endif
-
-
-# ifdef LT_DUMP
-    fprintf (pfListing, "\nAFTER LAYOUT:\n");
-    fprintf (pfListing, "nRoots: %d\n", (int) nRoots);
-
-    {
-        int i;
-
-        for (i = 0; i < nRoots; i++)
-        {
-            fprintf (pfListing,
-                "x: %4d, y: %4d, w: %4d, h: %4d, block: %4d/%4d [%4x %4x]\n",
-                (int) pRoots [i].xColumn,
-                (int) pRoots [i].yRow,
-                (int) pRoots [i].nWidth,
-                (int) pRoots [i].nHeight,
-                (int) pRoots [i].nBlock,
-                (int) pRoots [i].nUserNum,
-                0, //(int) pRoots [i].wSegmentPtr,
-                0); //(int) pRoots [i].wLength);
-        }
-    }
-
-    fclose (pfListing);
-# endif
-}
 
 void PageStrings1 (void)
 {
@@ -472,21 +362,6 @@ void PageStrings1 (void)
 # endif
 }
 
-void PageStrings2 (void)
-{
-    RootsRemoveFromRulers ();
-
-# ifdef LT_USE_STRINGS_EXTRACTION
-    StringsExtract ();
-# endif
-
-    RootsRestoreNonLayoutData ();
-    LT_FreeAllData ();
-
-# ifdef LT_DEBUG
-# endif
-
-}
 
 void LayoutPart1 (void)
 {
@@ -562,13 +437,6 @@ void LayoutPart1 (void)
 
 }
 
-void LayoutPart2 (void)
-{
-    if (bOptionForceOneColumn)
-        PageStrings2 ();
-    else
-        PageLayoutPart2 ();
-}
 /**********************************************/
 # ifdef LT_STAND_ALONE
 /*

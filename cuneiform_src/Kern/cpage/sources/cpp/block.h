@@ -94,6 +94,5 @@ public:
 	virtual uint32_t Convert(CPAGE_type type,void * lpdata,uint32_t size);
 };
 
-	CPAGE_CONVERTOR SetConvertorBlocks(CPAGE_CONVERTOR convertor);
 
 #endif

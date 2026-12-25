@@ -126,18 +126,6 @@ Bool InitRotateMas(int**, int);
 void DeleteRotateMas(int16_t*, int16_t*, uchar*, int*);
 Bool32 Filter(int32_t, int32_t, int32_t, int32_t);
 int GetStrW(uchar*, int, int, int, int, int&, int&);
-int GetMediumSize(CCOM_handle, Rect16, int&, Bool);
-int GetMaxSize(CCOM_handle hCCOM, Rect16 Rc, int& num, Bool vert);
 //Bool IfBadCut(Handle,Rect16*,Rect16,int,uchar*,CHstr*);
-CCOM_handle CreateContainer(CPAGE_page hCPage, CCOM_handle hCCOM_old, Rect16 Rc);
 int GetMinCol(CCOM_comp** pC, int nN, Bool vert);
-Bool AddToCpage(CPAGE_page hCPAGE, CPrepHstr* temp);
 Bool InitPrepList(CPAGE_page hCPAGE);
-void GetIdealRect(CCOM_handle HCCOM, Rect16 Rc, Rect16* Rect);
-void GetStrBounds(CCOM_handle hCCOM, Rect16* pRc, int nRc, int num, int* ptop,
-		int* pbottom, Bool vert, Rect16 Rc);
-Bool MainVertDiagnostic(CPAGE_page hCPage, CCOM_handle hCCOM, CPrepHstr* temp,
-		Rect16* pRc, int nRc, int param);
-Bool NotIn(CCOM_handle, Rect16 Rc, Rect16* pRc, int nRc, Bool vert, int);
-Bool NotInAll(CCOM_handle, Rect16 Rc, Rect16* pRc, int& nRc, Bool vert);
-Bool IfOneRowComp(CCOM_handle hCCOM, Rect16 Rc, Bool vert);

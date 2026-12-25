@@ -81,34 +81,8 @@ RCK_FUNC(Bool32) RCORRKEGL_Init(uint16_t wHeightCode,HANDLE hStorage)
 	return TRUE;
 }
 
-RCK_FUNC(Bool32) RCORRKEGL_Done()
-{
 
-	return TRUE;
-}
 
-RCK_FUNC(uint32_t) RCORRKEGL_GetReturnCode()
-{
-	if(gwLowRC == RCORRKEGL_ERR_NO)
-	return 0;
-
-	return (gwHeightRC<<16)|(gwLowRC-RCORRKEGL_ERR_MIN);
-}
-
-RCK_FUNC(char*) RCORRKEGL_GetReturnString(uint32_t dwError)
-{
-	uint16_t rc = (uint16_t)((dwError & 0xFFFF) );
-	static char szBuffer[512];
-
-	if (dwError >> 16 != gwHeightRC) gwLowRC = RCORRKEGL_ERR_NOTIMPLEMENT;
-
-	if (rc > 0 && rc <= RCORRKEGL_ERR_MAX - RCORRKEGL_ERR_MIN)
-	strcpy((char*)szBuffer, RCORRKEGL_error_name [rc]);
-	else
-	return NULL;
-
-	return szBuffer;
-}
 
 RCK_FUNC(Bool32) RCORRKEGL_SetImportData(uint32_t dwType, void * pData)
 {

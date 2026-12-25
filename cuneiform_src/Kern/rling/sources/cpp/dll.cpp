@@ -177,62 +177,8 @@ RLINGS_FUNC(char *) RLINGS_GetReturnString(uint32_t dwError)
 #endif
 //////////////////////////////////////////////////////////////////////////////////
 //
-#if defined( __RLING__ )
-RLING_FUNC(Bool32) RLING_GetExportData(uint32_t dwType, void * pData)
-#else
-RLINGS_FUNC(Bool32) RLINGS_GetExportData(uint32_t dwType, void * pData)
-#endif
-{
-	Bool32 rc = TRUE;
-
-	gwLowRC = 0;
-
-	switch(dwType)
-	{
-		CASE_FUNCTION(IsDictonaryAvailable);
-		CASE_FUNCTION(LoadDictonary);
-		CASE_FUNCTION(LoadSecDictonary);
-		CASE_FUNCTION(UnloadDictonary);
-		CASE_FUNCTION(UnloadSecDictonary);
-		CASE_FUNCTION(LoadUserDictonary);
-		CASE_FUNCTION(LoadSecUserDictonary);
-		CASE_FUNCTION(UnloadUserDictonary);
-		CASE_FUNCTION(UnloadSecUserDictonary);
-		CASE_FUNCTION(CheckWord);
-		CASE_FUNCTION(CheckSecWord);
-		CASE_FUNCTION(CheckED);
-		CASE_FUNCTION(CheckSecED);
-		/*
-		 CASE_FUNCTION(CorrectWord);
-		 CASE_FUNCTION(CorrectSecWord);
-		 CASE_FUNCTION(CorrectHypWord);
-		 CASE_FUNCTION(CorrectSecHypWord);
-		 CASE_FUNCTION(GetCorrectedRectElement);
-		 CASE_FUNCTION(GetSecCorrectedRectElement);
-		 CASE_FUNCTION(GetCorrectedVersElement);
-		 CASE_FUNCTION(GetSecCorrectedVersElement);
-		 */
-		default:
-		*(Handle *)pData = NULL;
-		gwLowRC = IDS_RLING_ERR_NOTIMPLEMENT;
-		rc = FALSE;
-	}
-
-	return rc;
-}
 //////////////////////////////////////////////////////////////////////////////////
 //
-#if defined( __RLING__ )
-RLING_FUNC(Bool32) RLING_SetImportData(uint32_t dwType, void * pData)
-#else
-RLINGS_FUNC(Bool32) RLINGS_SetImportData(uint32_t dwType, void * pData)
-#endif
-{
-	Bool rc = FALSE;
-	gwLowRC = IDS_RLING_ERR_NOTIMPLEMENT;
-
-	return rc;
-}
 //////////////////////////////////////////////////////////////////////////////////
 //
 void SetReturnCode_rling(uint16_t rc) {

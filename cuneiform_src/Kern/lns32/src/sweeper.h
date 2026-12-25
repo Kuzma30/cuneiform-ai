@@ -70,14 +70,10 @@ void  InitSweeperCallbacks(
 #	include "sbambuk.h"
 #endif
 
-void SetRomptr ( RomBubble* rptr);// ***********Rom***********
 
 
 void InitSweeperData( THVSegBambuk* sb );
 
-Bool  Sweeper_ImageOpen(Tiger_ImageInfo* lpImageInfo);
-int16_t Sweeper_ImageRead(uchar* lpImage, uint16_t wMaxSize);
-Bool  Sweeper_ImageClose(void);
 
 
 #endif

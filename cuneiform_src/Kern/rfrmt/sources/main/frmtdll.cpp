@@ -72,7 +72,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //////////////////////////////////////////////////////////////////GLOBAL VARIABLES
 static uint16_t     gwHeightRC = 0;
 static uint16_t     gwLowRC    = 0;
-static HINSTANCE  ghInst     = NULL;
 Bool32     gbBold     = TRUE;
 Bool32     gbItalic   = TRUE;
 Bool32     gbSize     = TRUE;
@@ -119,12 +118,6 @@ RFRMT_FUNC(Bool32) RFRMT_Init(uint16_t wHeightCode,HANDLE hStorage)
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-RFRMT_FUNC(Bool32) RFRMT_Done()
-{
- return TRUE;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
 RFRMT_FUNC(uint32_t) RFRMT_GetReturnCode()
 {
  uint32_t rc = 0;
@@ -133,23 +126,6 @@ RFRMT_FUNC(uint32_t) RFRMT_GetReturnCode()
 	rc = (uint32_t)(gwHeightRC<<16)|(gwLowRC - IDS_ERR_NO);
 
  return rc;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-RFRMT_FUNC(char *) RFRMT_GetReturnString(uint32_t dwError)
-{
- uint16_t rc = (uint16_t)(dwError & 0xFFFF) + IDS_ERR_NO;
- static char szBuffer[512];
-
- if( dwError >> 16 != gwHeightRC)
-	gwLowRC = IDS_ERR_NOTIMPLEMENT;
-
- if( rc >= IDS_ERR_NO )
-	LoadString(ghInst,rc,(char *)szBuffer,sizeof(szBuffer));
- else
-	return NULL;
-
- return szBuffer;
 }
 //////////////////////////////////////////////////////////////////////////////////
 //

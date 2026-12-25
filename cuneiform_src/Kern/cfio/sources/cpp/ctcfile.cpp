@@ -230,33 +230,6 @@ CTCFileHeader * CTCFileList::GetItemHeader(Handle File)
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Handle CTCFileList::GetAttachedFileHeader(Handle Storage, CTCFileHeader * File)
-{
-	CTCFileHeader * pCurrent, * pStart;
-
-	if ( File == NULL )
-	{
-		pStart = pFirst();
-	}
-	else
-	{
-		pStart = File;
-
-		if ( !pStart )
-			return NULL;
-	}
-
-	for ( pCurrent = pStart; pCurrent != pLast(); pCurrent = pCurrent->GetNext())
-	{
-		if ( pCurrent->GetAttaching() == Storage  )
-		{
-			return pCurrent->GetHandle();
-		}
-	}
-	return NULL;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
 Handle CTCFileList::FindFile(char* lpFileName)
 {
 	CTCGlobalFile * pFile;

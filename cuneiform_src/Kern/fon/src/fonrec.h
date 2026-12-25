@@ -90,8 +90,4 @@ int16_t RecogClu(uchar *rast,int16_t xbyte,int16_t xbit,int16_t yrow,
               RECRESULT *recResult,int16_t size,
               welet *wl, int numWelet,
               int porog,int nInCTB,int16_t col,int16_t row,int32_t countRazmaz);
-int32_t GetNearestClusters (int num, welet *wel,int numWel ,
-	    RecVersions *collection );
-int32_t TestClustNames(welet *wel,int numWel,
-					 int name1,int name2 );
 FONBASE *GetStaticFonbase(void);

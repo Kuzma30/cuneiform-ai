@@ -70,8 +70,6 @@
 CLINE_FUNC Bool CLINE_Init(int HeightCode, Handle parent);
 CLINE_FUNC Bool CLINE_Done();
 CLINE_FUNC int  CLINE_GetReturnCode();
-CLINE_FUNC char * CLINE_GetReturnString(int error);
-CLINE_FUNC Bool CLINE_SetImportData(int, void*);
 /////////////////////////////////////////////////////////////
 
 typedef enum {

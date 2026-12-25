@@ -71,7 +71,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //-------------- FROM DIF.DLL
 
 
-static int16_t evn_error_code=ER_LOC_NO_ERROR;
 extern c_comp wcomp;         // working component structure
 extern version* start_rec;   // ptr to answer
 extern uchar lpool[];
@@ -90,23 +89,10 @@ extern int32_t recog_letter_lp(ExtComponent *ec, uchar *lp,uint16_t lth);
 
 
 
-LOC_FUNC(Bool32)  LOCInit(void)
-{
-return TRUE;
-}
 
 
 
-LOC_FUNC(void)  LOCDone(void)
-{
 
-return ;
-}
-
-LOC_FUNC(int16_t) LOCGetErr(void)
-{
-return evn_error_code;
-}
 
 
 
@@ -118,7 +104,3 @@ LOC_FUNC(MN *) LOC_CLocomp (uchar* raster, int32_t bw, int32_t h, int16_t upper,
 }
 extern uchar* segment_pool;
 
-LOC_FUNC(uchar*) LOC_GetSegmentPool(void)
-{
-return segment_pool;
-}

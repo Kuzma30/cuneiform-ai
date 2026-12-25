@@ -87,9 +87,6 @@
 
 #include "compat_defs.h"
 
-static int recog_raster(uchar *r, uint16_t fullBytes, uint16_t w, uint16_t h,
-		FONBASE *fonba, RECRESULT *recres, int maxNames, int inCTB, int col,
-		int row);
 static int DiskriminatorTest(void);
 
 static char alphabet[256];
@@ -590,91 +587,6 @@ FON_FUNC(int32_t) FONRecogChar(RecRaster *recRast,RecVersions *collection,FonSpe
 	return collection->lnAltCnt;
 }
 ///////////////////
-FON_FUNC(int32_t) FONRecogCharTiger(RecRaster *recRast,RecVersions *collection,FonSpecInfo *specInfo)
-{
-	int xbit=recRast->lnPixWidth;
-	int bytesx=((xbit+63)/64)*8;
-	int ret;
-	RECRESULT recres[REC_MAX_VERS];
-	int32_t nInCTB,nField;
-	int16_t col,row;
-
-	memset(collection,0,sizeof(RecVersions));
-
-	if(specInfo)
-	{
-		nInCTB = specInfo->nInCTB;
-		nField = specInfo->nFieldRow;
-		specInfo->wFonFlags=0;
-		specInfo->nClust=0;
-		col=specInfo->col;
-		row=specInfo->row;
-	}
-	else
-	{
-		nInCTB=0;
-		nField=0;
-		col=row=-1024;
-	}
-
-	if( recRast->lnPixHeight > WR_MAX_HEIGHT-2 ||
-			xbit > WR_MAX_WIDTH -2 )
-	return 0;
-
-	ret=recog_raster(recRast->Raster,(uint16_t)bytesx,(uint16_t)xbit,(uint16_t)recRast->lnPixHeight,
-			&fonbase,recres,REC_MAX_VERS,nInCTB,col,row);
-
-	if(ret <= 0) return 0;
-
-	collection->lnAltCnt=ret;
-	for(xbit=0;xbit<ret;xbit++)
-	{
-		collection->Alt[xbit].Code=recres[xbit].name;
-		collection->Alt[xbit].Prob=recres[xbit].prob;
-
-#ifdef _ADD_STRAF_SMALL_
-		{
-			int nClus;
-			if( (nClus=recres[xbit].nClust) >= 0 &&
-					nClus < fonbase.inBase &&
-					( fonbase.start[nClus].weight < POROG_WEIGHT ||
-							fonbase.start[nClus].prob < POROG_PROB
-					) &&
-					collection->Alt[xbit].Prob>0
-			)
-			collection->Alt[xbit].Prob--;
-		}
-#endif
-	}
-
-#ifdef _ADD_STRAF_SMALL_
-	// могли испортить порядок
-	ReorderCollection(collection);
-#endif
-	FineFONCollection(collection);
-
-	if(specInfo)
-	{
-		// расставим флажки
-		SetFonFlags(specInfo,collection,recRast);
-
-		if( collection->lnAltCnt > 0)
-		{
-			// какой кластер остался лучшим
-			for(xbit=0;xbit<ret;xbit++)
-			{
-				if(collection->Alt[0].Code==recres[xbit].name)
-				{
-					specInfo->nClust=recres[xbit].nClust+1;
-					break;
-				}
-			}
-		}
-	}
-
-	return collection->lnAltCnt;
-}
-///////////////////
 FON_FUNC(Bool32) FONCheckItself(uchar let,int32_t num,int16_t col,int16_t row)
 {
 	welet *wel;
@@ -716,24 +628,6 @@ FON_FUNC(int32_t) FONTestChar(RecRaster *recRast,uchar let,FonTestInfo *attr,int
 
 	ret=CheckClu(recRast->Raster,(int16_t)bytesx,(int16_t)xbit,(int16_t)recRast->lnPixHeight,
 			&fonbase,let,attr,nInCTB);
-
-	return ret;
-}
-///////////////////
-FON_FUNC(int32_t) FONTestCharTiger(RecRaster *recRast,uchar let,FonTestInfo *attr)
-{
-	int xbit=recRast->lnPixWidth;
-	int bytesx=((xbit+63)/64)*8;
-	int ret;
-	int CheckRaster(puchar r,uint16_t fullBytes,uint16_t w,uint16_t h,
-			int let,FonTestInfo *attr);
-
-	if( recRast->lnPixHeight > WR_MAX_HEIGHT-2 ||
-			xbit > WR_MAX_WIDTH -2 )
-	return -2;
-
-	ret=CheckRaster(recRast->Raster,(uint16_t)bytesx,(uint16_t)xbit,(uint16_t)recRast->lnPixHeight,
-			let,attr);
 
 	return ret;
 }
@@ -841,28 +735,6 @@ FON_FUNC(int32_t) FONFontInfo(FontInfo *fontinfo)
 ////////////////////////////
 // get information about num first symbols
 // return number of symbols (<=num)
-FON_FUNC(int32_t) FONSizesInfo(SizesInfo *sizeinfo,int num)
-{
-	int i,j,count;
-	welet *wel;
-
-	if(fonbase.inBase <= 0) return 0;
-	for(count=0,j=fonbase.inBase,wel=fonbase.start;j>0;wel++,j--)
-	{
-		if( !(wel->attr & FON_CLU_SOLID) ) continue;
-		if( wel->invalid ) continue;
-		if( (i=wel->let) < 0 || i > 255 ) continue;
-
-		sizeinfo[count].name =wel->let;
-		sizeinfo[count].count=wel->weight;
-		sizeinfo[count].width=wel->mw;
-		sizeinfo[count].height=wel->mh;
-		count++;
-		if(count >= num) break;
-	}
-
-	return count;
-}
 ////////////////////////////
 //
 //  Recognition itself
@@ -871,114 +743,8 @@ FON_FUNC(int32_t) FONSizesInfo(SizesInfo *sizeinfo,int num)
 //static uint16_t  (*_cmp)(puchar r,uint16_t h,uint16_t w,welet * wl,int16_t xo,int16_t yo);
 
 ///////////////////////
-int16_t cmp0(puchar r, uint16_t fullByte, uint16_t w, uint16_t h, welet * wl, int16_t xo, int16_t yo) {
-	int32_t n, ac, np;
-	pchar curr;
-	int16_t i, j, jj;
-	uchar cbyte, cc;
-	int16_t rbyte;
-	int avr;
-
-	n = ac = np = 0;
-	avr = wl->summa / wl->fill;
-
-	curr = wl->raster + WR_MAX_WIDTH * ((WR_MAX_HEIGHT - h) / 2)
-			+ (WR_MAX_WIDTH - w) / 2;
-	curr += xo + WR_MAX_WIDTH * yo; // variation
-
-	rbyte = (w + 7) >> 3;
-
-	for (i = 0; i < h; i++, curr += WR_MAX_WIDTH, r += fullByte) {
-		for (j = jj = 0; j < rbyte; j++) {
-			cbyte = r[j];
-			if (cbyte == 0) {
-				jj += 8;
-				continue;
-			}
-			for (cc = 128; cc; cc >>= 1, jj++) {
-				if (cbyte & cc) {
-					ac += curr[jj];
-					if (curr[jj] < 0) {
-						n += curr[jj];
-						np++;
-					}
-				} // end if
-			} // end cc
-		} // end j
-	} // end i
-
-	n = abs(n) - np * avr; // all points with dist 1
-	n *= n;
-	n /= avr;
-	ac -= n; // progressive penalty
-	return (int16_t) ((ac <= 0) ? 0 : (ac * 255) / wl->summa);
-}
-///////////////////////
 // _cmp = cmpMMX  - was in Tiger
-static int16_t (*_cmp)(puchar r, uint16_t fullw, uint16_t w, uint16_t h, welet * wl, int16_t xo,
-		int16_t yo) = cmp0;
-///////////
-uint16_t cmp(puchar r, uint16_t fullwb, uint16_t w, uint16_t h, welet * wl) {
-	uint16_t best, east, west, north, south, center;
-	int lbest; // local best
 
-	best = east = west = north = south = center = lbest = 0;
-
-	best = (_cmp)(r, fullwb, w, h, wl, 0, 0);
-	// wl->work = pack_coord( 0, 0);
-	center = best;
-	if (best >= 240)
-		return best;
-
-	if (best == 0)
-		return 0; // test !  < 20 ?
-
-	if ((south = (_cmp)(r, fullwb, w, h, wl, 0, 1)) > best)
-		best = south;
-	if ((north = (_cmp)(r, fullwb, w, h, wl, 0, -1)) > best)
-		best = north;
-	if ((east = (_cmp)(r, fullwb, w, h, wl, 1, 0)) > best)
-		best = east;
-	if ((west = (_cmp)(r, fullwb, w, h, wl, -1, 0)) > best)
-		best = west;
-
-	if (north >= center && east >= center) {
-		if ((lbest = (_cmp)(r, fullwb, w, h, wl, 1, -1)) > best)
-			best = lbest;
-	} else if (east >= center && south >= center) {
-		if ((lbest = (_cmp)(r, fullwb, w, h, wl, 1, 1)) > best)
-			best = lbest;
-	} else if (south >= center && west >= center) {
-		if ((lbest = (_cmp)(r, fullwb, w, h, wl, -1, 1)) > best)
-			best = lbest;
-	} else if (west >= center && north >= center) {
-		if ((lbest = (_cmp)(r, fullwb, w, h, wl, -1, -1)) > best)
-			best = lbest;
-	}
-
-	return best;
-}
-
-///////////////////////////
-int recogWelet(puchar r, uint16_t fullRow, uint16_t w, uint16_t h, welet * wl) {
-	if (!(wl->attr & FON_CLU_SOLID))
-		return 0; // suspect cluster
-		//   if(! can_compare(wl))          return ver; // prevent rec letter by itself
-	if (wl->invalid)
-		return 0; // suspect cluster
-		//   if(shadow_clu(wl))		  return ver; //
-		//   if( h >= WR_MAX_HEIGHT-1 ) return 0;
-		//   if( w >= WR_MAX_WIDTH-1 )  return 0;
-
-	if (abs(wl->mh - h) * 5 > h)
-		return 0; // check for height likeness
-		//   if(abs(wl->w-w) >= MIN(wl->w,w)/2) return 0;
-		//   if(abs(wl->mw-w)*3 >= MIN(wl->mw,w) ) return 0;
-	if (abs(wl->mw - w) * 3 >= wl->mw)
-		return 0;
-
-	return cmp(r, fullRow, w, h, wl);
-}
 ///////////////////////
 ///////
 int AddVersion(RECRESULT *recres, uchar let, uchar rec, int nClust, int num,
@@ -1022,65 +788,6 @@ int AddVersion(RECRESULT *recres, uchar let, uchar rec, int nClust, int num,
 	recres[j].nClust = nClust;
 
 	return num;
-}
-//////////////
-int recog_raster(puchar r, uint16_t fullBytes, uint16_t w, uint16_t h, FONBASE *fonba,
-		RECRESULT *recres, int maxNames, int inCTB, int col, int row) {
-	int i;
-	welet *wel;
-	int num = 0;
-	int rec;
-
-	//memset(probs,0,maxNames);
-
-	for (i = 0, wel = fonba->start, num = 0; i < fonba->inBase; i++, wel++) {
-		// don't recog itself
-		if (wel->weight == 1 && (wel->nInCTB == inCTB ||
-		//	    wel->sr_col == col && wel->sr_row==row
-				abs(col - wel->sr_col) <= 1 && abs(row - wel->sr_row) <= 1))
-			continue;
-		if (wel->num < 0) // не из нашего алфавита
-			continue;
-		if ((rec = recogWelet(r, fullBytes, w, h, wel)) < POROG_GOOD)
-			continue;
-
-		num = AddVersion(recres, (uchar) wel->let, (uchar) rec, i, num, maxNames);
-	}
-	return num;
-}
-/////////////////////
-int CheckRaster(puchar r, uint16_t fullBytes, uint16_t w, uint16_t h, int let,
-		FonTestInfo *attr) {
-	int i;
-	int num = 0;
-	int rec;
-	int nAlt = 0;
-	welet *wel;
-	int AddTestAlt(uchar prob, int numAlt, FonTestInfo *attr, welet *wel,
-			int nClust);
-
-	if (let < 0 || let > 255)
-		return -1;
-
-	i = fonbase.first[let];
-	for (num = 0; i > 0; i = wel->next) {
-		wel = fonbase.start + i - 1;
-
-		if (wel->let != let)
-			continue;
-		if (wel->invalid)
-			continue;
-		if (!(wel->attr & FON_CLU_SOLID))
-			continue;
-
-		num++;
-		if ((rec = recogWelet(r, fullBytes, w, h, wel)) <= POROG_GOOD)
-			continue;
-		nAlt = AddTestAlt((uchar) rec, nAlt, attr, wel, i);
-	}
-	if (num <= 0)
-		return -1;
-	return nAlt;
 }
 /////////////////////
 /*
@@ -1146,30 +853,6 @@ int CheckRaster(puchar r, uint16_t fullBytes, uint16_t w, uint16_t h, int let,
  }
  */
 // end Valdemar }
-/////////////////////////////
-///////////////////////////////
-FON_FUNC(int32_t) FONCompareRasterCluster(RecRaster *recRast,int numWelet,
-		int movx,int movy)
-{
-	int CompareCluster(uchar *rast,int xbyte,int xbit,int yrow,welet *wel,
-			int movex,int movey);
-	int xbit=recRast->lnPixWidth;
-	int bytesx=((xbit+63)/64)*8;
-	int ret;
-
-	if( recRast->lnPixHeight > WR_MAX_HEIGHT-2 ||
-			xbit > WR_MAX_WIDTH -2 )
-	return 0;
-
-	if(fonbase.inBase <= 0) return 0;
-	if(!fonbase.start) return 0;
-
-	if(numWelet < 0 || numWelet >= fonbase.inBase) return -20;
-
-	ret=CompareCluster(recRast->Raster,bytesx,xbit,recRast->lnPixHeight,
-			fonbase.start+numWelet,movx,movy);
-	return ret;
-}
 ///////////////////
 //
 //   [in] name   - from cluster with name == name (if name > 0)
@@ -1311,75 +994,6 @@ static int DiskriminatorTest(void)
 ///////////////////////////////
 // temporary ? :
 //  recBounds  - massiv REC_MAX_VERS*recRast->lnPixHeight;
-//
-FON_FUNC(int32_t) FONRecogCharBound(RecRaster *recRast,RecVersions *collection,
-		int32_t *recBounds)
-{
-	int16_t RecogCluBound(uchar *rast,int16_t xbyte,int16_t xbit,int16_t yyrow,uchar *names,
-			uchar *probs,int16_t maxNames,welet *wl,int numWel,
-			int *bounds,int countRazmaz);
-	int xbit=recRast->lnPixWidth;
-	int bytesx=((xbit+63)/64)*8;
-	int ret;
-	uchar names[REC_MAX_VERS];
-	uchar probs[REC_MAX_VERS];
-
-	memset(collection,0,sizeof(RecVersions));
-
-	if( recRast->lnPixHeight > WR_MAX_HEIGHT-2 ||
-			xbit > WR_MAX_WIDTH -2 )
-	return 0;
-
-	ret=RecogCluBound(recRast->Raster,(int16_t)bytesx,(int16_t)xbit,(int16_t)recRast->lnPixHeight,
-			names,probs,(int16_t)REC_MAX_VERS, fonbase.start,fonbase.inBase,
-			recBounds, 1 );
-
-	if(ret <= 0) return 0;
-
-	collection->lnAltCnt=ret;
-	for(xbit=0;xbit<ret;xbit++)
-	{
-		collection->Alt[xbit].Code=names[xbit];
-		collection->Alt[xbit].Prob=probs[xbit];
-	}
-	FineFONCollection(collection);
-
-	return collection->lnAltCnt;
-}
-///////////////////
-FON_FUNC(int32_t) FONRecogKley(RecRaster *recRast,RecVersions *collection)
-{
-	int KleyRecog(uchar *inBuf,int xbyte,int xbit, int yrow,
-			welet *wl,int numWel,int porog,
-			uchar *names,uchar *probs,int maxNames);
-	int xbit=recRast->lnPixWidth;
-	int bytesx=((xbit+63)/64)*8;
-	int ret;
-	uchar names[REC_MAX_VERS];
-	uchar probs[REC_MAX_VERS];
-
-	memset(collection,0,sizeof(RecVersions));
-
-	if( recRast->lnPixHeight > WR_MAX_HEIGHT-2 ||
-			xbit > WR_MAX_WIDTH -2 )
-	return 0;
-
-	ret=KleyRecog(recRast->Raster,(int16_t)bytesx,(int16_t)xbit,(int16_t)recRast->lnPixHeight,
-			fonbase.start,fonbase.inBase, 20, // porog
-			names,probs,(int16_t)REC_MAX_VERS );
-
-	if(ret <= 0) return 0;
-
-	collection->lnAltCnt=ret;
-	for(xbit=0;xbit<ret;xbit++)
-	{
-		collection->Alt[xbit].Code=names[xbit];
-		collection->Alt[xbit].Prob=probs[xbit];
-	}
-	//  FineFONCollection(collection);
-
-	return collection->lnAltCnt;
-}
 ///////////////////
 //
 // added 1.10.98
@@ -1439,49 +1053,6 @@ FON_FUNC(int32_t) FONGetClustInfo( ClustInfo *clustinfo,
 
 	return num;
 }
-///////////////////
-FON_FUNC(int32_t) FONGetNearestClusters( RecRaster* recRast, // symbol
-		ClustAlt result[], // result table of K nearest klusters
-		int nClustAltLen, // length of table
-		int nDistLevel // don't report about clusters with distance more than nDistLevel
-)
-{
-
-	int xbit=recRast->lnPixWidth;
-	int bytesx=((xbit+63)/64)*8;
-	int ret;
-	RECRESULT recres[32]; // really 4
-
-
-	if(nClustAltLen > 32)
-	nClustAltLen = 32;
-
-	memset(result,0,sizeof(ClustAlt)*nClustAltLen);
-
-	if( recRast->lnPixHeight > WR_MAX_HEIGHT-2 ||
-			xbit > WR_MAX_WIDTH -2 )
-	return 0;
-
-	ret=RecogClu(recRast->Raster,(int16_t)bytesx,(int16_t)xbit,(int16_t)recRast->lnPixHeight,
-			recres,(int16_t)nClustAltLen,
-			fonbase.start,fonbase.inBase,
-			nDistLevel,0,-1024,-1024,1);
-
-	//  ret=recog_raster(recRast->Raster,(uint16_t)bytesx,(uint16_t)xbit,(uint16_t)recRast->lnPixHeight,
-	//				  &fonbase,recres,nClustAltLen);
-
-	if(ret <= 0) return 0;
-
-	for(xbit=0;xbit<ret;xbit++)
-	{
-		result[xbit].nClust=recres[xbit].nClust+1;
-		result[xbit].nDist =255-recres[xbit].prob;
-	}
-
-	//  FineFONCollection(collection);
-
-	return ret;
-}
 ////////////////////////
 //
 // test clusters - compare clusters
@@ -1491,35 +1062,10 @@ FON_FUNC(int32_t) FONGetNearestClusters( RecRaster* recRast, // symbol
 //
 //  return < 0 - error
 //   else 0 - 255  (255 - the same )
-//
-FON_FUNC(int32_t) FONCompareClustNames(int32_t name1,int32_t name2)
-{
-	if(fonbase.start == NULL ||
-			fonbase.inBase <= 0 )
-	return -10;
-
-	return TestClustNames(fonbase.start,
-			fonbase.inBase, name1, name2 );
-}
 ///////////////
 //
 // найти кластеры, похожие на кластер с заданным номером
 // номера - c 1
-//
-FON_FUNC(int32_t) FONGetSameClust(int32_t num,RecVersions *collect)
-{
-	int i;
-
-	if(fonbase.start == NULL ||
-			num <= 0 ||
-			num > fonbase.inBase )
-	return -10;
-
-	i=GetNearestClusters (num-1, fonbase.start,fonbase.inBase ,
-			collect );
-
-	return i;
-}
 ///////////////////
 FON_FUNC(int32_t) FONSetClusterInvalid(int32_t num)
 {
@@ -1605,204 +1151,5 @@ FON_FUNC(int32_t) FONSetAlphaColumn(int32_t column,Bool32 onlyDigits)
 	onlyDigits=TRUE;
 
 	return SetTablDigitColumn(&fonbase,column, onlyDigits);
-}
-//////////////////
-FON_FUNC(int32_t) FONRecogOkr(RecRaster *recRast,RecVersions *collection,FonSpecInfo *specInfo,int32_t okr,int32_t proc)
-{
-	int xbit =recRast->lnPixWidth;
-	int bytesx=((xbit+63)/64)*8;
-	int ret;
-	RECRESULT recres[REC_MAX_VERS];
-	int32_t nInCTB,nField;
-	int16_t col,row;
-	int RecogCluOkr(uchar *rast,int16_t xbyte,int16_t xbit,int16_t yrow,
-			RECRESULT *recres, int16_t maxNames,
-			welet *wl,int numWel,
-			int porog ,int nInCTB, int16_t col, int16_t row,
-			int okr, int proc);
-
-	memset(collection,0,sizeof(RecVersions));
-
-	if(specInfo)
-	{
-		nInCTB = specInfo->nInCTB;
-		nField = specInfo->nFieldRow;
-		specInfo->wFonFlags=0;
-		specInfo->nClust =0;
-		col=specInfo->col;
-		row=specInfo->row;
-	}
-	else
-	{
-		nInCTB=0;
-		nField=0;
-		col=row=-1024;
-	}
-
-	if( recRast->lnPixHeight > WR_MAX_HEIGHT-2 ||
-			xbit > WR_MAX_WIDTH -2 )
-	return 0;
-
-	ret=RecogCluOkr(recRast->Raster,(int16_t)bytesx,(int16_t)xbit,(int16_t)recRast->lnPixHeight,
-			recres,(int16_t)REC_MAX_VERS, fonbase.start,fonbase.inBase,-1,
-			nInCTB,col,row,okr,proc );
-
-	if(ret < 0) return ret;
-	collection->lnAltCnt=0;
-	for(xbit=0;xbit<ret;xbit++)
-	{
-		// очень слабые не нужны
-		if( recres[xbit].prob < 40 )
-		break;
-		collection->lnAltCnt++;
-		collection->Alt[xbit].Code=recres[xbit].name;
-		collection->Alt[xbit].Prob=recres[xbit].prob;
-
-#ifdef _ADD_STRAF_SMALL_
-		{
-			int nClus;
-			if( (nClus=recres[xbit].nClust) >= 0 &&
-					nClus < fonbase.inBase &&
-					( fonbase.start[nClus].weight < POROG_WEIGHT ||
-							fonbase.start[nClus].prob < POROG_PROB
-					) &&
-					collection->Alt[xbit].Prob>0
-			)
-			collection->Alt[xbit].Prob--;
-		}
-#endif
-	}
-#ifdef _ADD_STRAF_SMALL_
-	// могли испортить порядок
-	ReorderCollection(collection);
-#endif
-	FineFONCollection(collection);
-
-	if(specInfo)
-	{
-		// расставим флажки
-		SetFonFlags(specInfo,collection,recRast);
-
-		if( collection->lnAltCnt > 0)
-		{
-			// какой кластер остался лучшим
-			for(xbit=0;xbit<ret;xbit++)
-			{
-				if(collection->Alt[0].Code==recres[xbit].name)
-				{
-					specInfo->nClust=recres[xbit].nClust+1;
-					break;
-				}
-			}
-		}
-	}
-
-	return collection->lnAltCnt;
-}
-///////////////////
-FON_FUNC(int32_t) FONCompareOkrRasterCluster(RecRaster *recRast,int numWelet,
-		int movx,int movy,int okr,int proc,
-		int *dist1,int *dist2)
-{
-	int xbit=recRast->lnPixWidth;
-	int bytesx=((xbit+63)/64)*8;
-	int ret;
-	int CompareClusterOkr(uchar *rast,int xbyte,int xbit,int yrow,welet *wel,
-			int movex,int movey,int okr,int proc,
-			int *dist1,int *dist2);
-
-	if( recRast->lnPixHeight > WR_MAX_HEIGHT-2 ||
-			xbit > WR_MAX_WIDTH -2 )
-	return 0;
-
-	if(fonbase.inBase <= 0) return 0;
-	if(!fonbase.start) return 0;
-
-	if(numWelet < 0 || numWelet >= fonbase.inBase) return -20;
-
-	ret=CompareClusterOkr(recRast->Raster,bytesx,xbit,recRast->lnPixHeight,
-			fonbase.start+numWelet,movx,movy,okr,proc,dist1,dist2);
-	return ret;
-}
-///////////////////
-FON_FUNC(int32_t) FONRecogInner(RecRaster *recRast,RecVersions *collection,FonSpecInfo *specInfo)
-{
-	int xbit =recRast->lnPixWidth;
-	int bytesx=((xbit+63)/64)*8;
-	int ret;
-	RECRESULT recres[REC_MAX_VERS];
-	int32_t nInCTB,nField;
-	int16_t col,row;
-	int RecogCluInner(uchar *rast,int16_t xbyte,int16_t xbit,int16_t yrow,
-			RECRESULT *recres, int16_t maxNames,
-			welet *wl,int numWel,
-			int nInCTB, int16_t *col, int16_t *row);
-
-	memset(collection,0,sizeof(RecVersions));
-
-	if(specInfo)
-	{
-		nInCTB = specInfo->nInCTB;
-		nField = specInfo->nFieldRow;
-		specInfo->wFonFlags=0;
-		specInfo->nClust =0;
-		col=specInfo->w;
-		row=specInfo->h;
-	}
-	else
-	{
-		nInCTB=0;
-		nField=0;
-		col=row=-1024;
-	}
-
-	if( recRast->lnPixHeight > WR_MAX_HEIGHT-2 ||
-			xbit > WR_MAX_WIDTH -2 )
-	return 0;
-
-	ret=RecogCluInner(recRast->Raster,(int16_t)bytesx,(int16_t)xbit,(int16_t)recRast->lnPixHeight,
-			recres,(int16_t)REC_MAX_VERS, fonbase.start,fonbase.inBase,
-			nInCTB,&col,&row );
-
-	if(ret < 0)
-	return ret;
-
-	collection->lnAltCnt=0;
-	for(xbit=0;xbit<ret;xbit++)
-	{
-		collection->lnAltCnt++;
-		collection->Alt[xbit].Code=recres[xbit].name;
-		collection->Alt[xbit].Prob=recres[xbit].prob;
-	}
-
-	FineFONCollection(collection);
-
-	if(specInfo)
-	{
-		// расставим флажки
-		SetFonFlags(specInfo,collection,recRast);
-
-		if( collection->lnAltCnt > 0)
-		{
-			// какой кластер остался лучшим
-			for(xbit=0;xbit<ret;xbit++)
-			{
-				if(collection->Alt[0].Code==recres[xbit].name)
-				{
-					specInfo->nClust=recres[xbit].nClust+1;
-					break;
-				}
-			}
-
-			specInfo->w = fonbase.start[specInfo->nClust-1].mw;
-			specInfo->h = fonbase.start[specInfo->nClust-1].mh;
-
-			specInfo->col=recRast->lnPixWidth/2-specInfo->w/2-col;
-			specInfo->row=recRast->lnPixHeight/2-specInfo->h/2-row;
-		}
-
-	}
-
-	return collection->lnAltCnt;
 }
 ///////////////////

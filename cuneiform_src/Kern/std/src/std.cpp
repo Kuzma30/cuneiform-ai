@@ -65,20 +65,4 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "std.h"
 #include "stdprop.h"
 
-STD_FUNC( Bool32 ) StdLoad(void)
-{
-	XPath path_name;
-	CreatePropMap();
-	path_name.GetModuleFileName();
-	path_name.SetExt("ini");
-	Bool32 nRes=InitRptMap(path_name.buf);
-    PrtLoad();
-	return nRes;
-}
 
-STD_FUNC( void  ) StdUnload()
-{
-	FreeRptMap();
-    PrtUnload();
-	FreePropMap();
-}

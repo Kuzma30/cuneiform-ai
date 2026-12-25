@@ -134,56 +134,7 @@ extern uchar lpool[];
  }
  */
 
-puchar make_raster_CCOM(CCOM_comp *cmp) {
-	int16_t h, d, dd, k, i, ii;
-	RecRaster rs;
-
-	memset(work_raster, 0, cmp->rw * cmp->h);
-	CCOM_GetRaster(cmp, &rs);
-	h = rs.lnPixHeight;
-	d = REC_GW_WORD8(rs.lnPixWidth); // align to 8 bytes in RecRaster
-	dd = (rs.lnPixWidth + 7) / 8; // aling to 1 byte  in standart
-	for (k = ii = i = 0; k < h; k++, i += d, ii += dd) {
-		memcpy(&work_raster[ii], &rs.Raster[i], dd);
-	}
-
-	return work_raster;
-}
-
-puchar make_extended_raster_CCOM(CCOM_comp *cmp) {
-	int16_t h, d, dd, k, i, ii;
-	RecRaster rs;
-
-	memset(work_raster, 0, cmp->rw * cmp->h);
-	CCOM_GetExtRaster(cmp, &rs);
-	h = rs.lnPixHeight;
-	d = REC_GW_WORD8(rs.lnPixWidth); // align to 8 bytes in RecRaster
-	dd = (rs.lnPixWidth + 7) / 8; // aling to 1 byte  in standart
-	for (k = ii = i = 0; k < h; k++, i += d, ii += dd) {
-		memcpy(&work_raster[ii], &rs.Raster[i], dd);
-	}
-
-	return work_raster;
-}
 
 
-CCOM_comp *get_CCOM_comp(PROOT r) {
-	return (CCOM_comp *) r->pComp;
-}
 
-Bool save_MN(MN *mn) {
-	extern CCOM_handle exthCCOM;
-	CCOM_comp * p = REXC_MN2CCOM(exthCCOM, (Handle) mn);
-	if (!p)
-		return FALSE;
 
-	if (!AddRoot(p, FALSE))
-		return FALSE;
-	//p->u1.next = pCurrentBlock->pLetters;
-	//pCurrentBlock->pLetters = p;
-	BlockAccountRoot(pCurrentBlock, &pRoots[nRoots - 1]);
-	//pCurrentBlock = NULL;
-
-	//return AddRoot(p); // Piter
-	return TRUE;
-}

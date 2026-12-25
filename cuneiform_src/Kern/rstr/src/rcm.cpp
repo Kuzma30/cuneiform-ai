@@ -398,7 +398,6 @@ void correct_letters_pidx_table(void);
 //extern "C" Bool16 not_matrix_field();
 
 //=============== Global data ==============
-Err16 rcmErr;
 
 int16_t nIncline; // setup in RcmSetup
 int16_t current_fragment; // setup in RSTR_SetOptions
@@ -529,10 +528,6 @@ Bool32 rstr_kit_realloc(void) {
 	return TRUE;
 }
 
-RSTR_FUNC(Bool32) RSTRSnapInit( void )
-{
-	return TRUE;
-}
 
 RSTR_FUNC(Bool32) RSTRInit(void)
 {
@@ -916,10 +911,6 @@ RSTR_FUNC(Bool32) RSTR_EndPage( CPAGE_page myPage )
 	return TRUE;
 }
 
-RSTR_FUNC(Bool32) RSTR_NeedPass2( void )
-{
-	return TRUE;
-}
 
 void save_to_ctb(CSTR_line lino, int32_t type) {
 #ifdef _USE_CTB_
@@ -1664,74 +1655,6 @@ RSTR_FUNC(Bool32) RSTRRecognizePostMain(
 	return TRUE;
 }
 
-RSTR_FUNC(Bool32) RSTRRecognizeBL(
-		CSTR_line lin )
-{
-	int rc;
-	uchar lang=language;
-	CSTR_attr lattr= {0};
-	Bool32 ret;
-
-	local_ret_error_code=0;
-	if( p2_active )
-	return FALSE;
-	start:;
-	if( multy_language && language==PUMA_LANG_ENGLISH )
-	language=PUMA_LANG_RUSSIAN;
-	if( multy_language && language==PUMA_LANG_RUSSIAN )
-	{
-		CSTR_GetLineAttr (lin, &lattr);
-		lang=PUMA_LANG_RUSENG;
-		CSTR_SetLineAttr (lin, &lattr);
-		if( p2_active )
-		correct_let_tables();
-	}
-
-	if((rc=setjmp(jumper)) != 0 && rc != FIELD_RESTART)
-	{
-		if( rc == RSTR_ERR_NOPLACE )
-		{ // can be warning
-			if(0)
-			if( !kit_max_size )
-			{
-				rstr_kit_realloc();
-				line_number--;
-				goto start;
-			}
-			line_BL=FALSE;
-			line_handfragment=FALSE;
-			line_rerecog=FALSE;
-			return TRUE;
-		}
-		stop_user =( rc==RSTR_ERR_USERBREAK );
-		wLowRC = rc;
-		line_BL=FALSE;
-		line_handfragment=FALSE;
-		line_rerecog=FALSE;
-		return FALSE;
-	}
-	stop_user = FALSE;
-	kit_curr= kit_start;
-	kit_end = kit_curr + kit_size;
-
-	line_scale=0;
-	line_minus=0;
-	line_alphabet=0;
-	line_pointsusp=0;
-	line_handfragment=FALSE;
-	line_rerecog=FALSE;
-	line_readyBL=FALSE;
-	line_tabcell=0;
-	erection_inc=0;
-	valid_word_number=0;
-	nIncline = page_nIncline;
-
-	ret = pass3BL( lin);
-	line_BL=FALSE;
-	line_handfragment=FALSE;
-	line_rerecog=FALSE;
-	return ret;
-}
 
 RSTR_FUNC(void) RSTRDone(void)
 {
@@ -1764,10 +1687,6 @@ RSTR_FUNC(void) RSTRDone(void)
 	return;
 }
 
-RSTR_FUNC(Err16) RSTRGetErr(void)
-{
-	return rcmErr;
-}
 
 void ErrorExit(int Code) {
 	longjmp(jumper, Code);
@@ -1798,24 +1717,6 @@ RSTR_FUNC(uint32_t) RSTR_GetReturnCode(void)
 	return (wHeightRC<<16)|(wLowRC-RSTR_ERR_MIN);
 }
 
-RSTR_FUNC(uchar *) RSTR_GetReturnString(uint32_t dwError)
-{
-	uint16_t rc = (uint16_t)(dwError & 0xFFFF + RSTR_ERR_MIN);
-	static uchar szBuffer[512];
-
-	if( /*wLowRC==RSTR_ERR_MIN && */local_ret_error_code )
-	return local_ret_error_str(local_ret_error_code);
-
-	if( dwError >> 16 != wHeightRC)
-	wLowRC = RSTR_ERR_NOTIMPLEMENT;
-
-	if( rc > 0 && rc <= RSTR_ERR_MAX-RSTR_ERR_MIN )
-	strcpy((char *)szBuffer,RSTR_error_name [rc]);
-	else
-	return NULL;
-
-	return szBuffer;
-}
 
 RSTR_FUNC(Bool32) RSTR_NewPage(int32_t resolutiony, CPAGE_page Page)
 {
@@ -1966,21 +1867,12 @@ RSTR_FUNC(Bool32) RSTR_SetOptions (RSTR_Options *opt)
 	return ret;
 }
 
-RSTR_FUNC(Bool32) RSTR_RecogBitmap (Rect16 *r, Handle bm,CSTR_line lino)
-{
-	wLowRC = RSTR_ERR_NOTIMPLEMENT;
-	return FALSE;
-}
 
 RSTR_FUNC(Bool32) RSTR_Recog (CSTR_line lini, CSTR_line lino)
 {
 	return RSTRRecognize( lini, lino);
 }
 
-RSTR_FUNC(Bool32) RSTR_RecogBL (CSTR_line lini)
-{
-	return RSTRRecognizeBL( lini);
-}
 
 RSTR_FUNC(Bool32) RSTR_RecogOneLetter (RecRaster *Rs,uchar Language,RecVersions *Vs)
 {
@@ -1996,231 +1888,14 @@ RSTR_FUNC(Bool32) RSTR_RecogOneLetter_all (RecRaster *Rs,char *letters,RecVersio
 	return RecogLEOall(Rs,Vs,nType);
 }
 
-RSTR_FUNC(Bool32) RSTR_TestAlphabet(RSTR_info *str,CSTR_line lin)
-{
-	str_info str0;
-	int rc;
 
-	if((rc=setjmp(jumper)) != 0 && rc != FIELD_RESTART)
-	{
-		stop_user =( rc==RSTR_ERR_USERBREAK );
-		wLowRC = rc;
-		return FALSE;
-	}
 
-	stop_user = FALSE;
-	kit_curr= kit_start;
-	kit_end = kit_curr + kit_size;
-	line_scale=0;
-	line_minus=0;
-	line_alphabet=0;
-	line_pointsusp=0;
-	line_handfragment=FALSE;
-	line_rerecog=FALSE;
-	line_readyBL=FALSE;
-	line_tabcell=0;
-	str0.all = (int16_t)str->nall;
-	str0.dig = (int16_t)str->ndig;
-	str0.fuzzy_dig = (int16_t)str->nfdig;
-	str0.dollars = (int16_t)str->ndollars;
-	str0.alphabet = (int16_t)str->alphabet;
-	str0.pm = (int16_t)str->nplus_minus;
-	pass1_test_alphabet(&str0,lin);
-	str->nall = str0.all;
-	str->ndig = str0.dig;
-	str->nfdig = str0.fuzzy_dig;
-	str->ndollars = str0.dollars;
-	str->alphabet = str0.alphabet;
-	str->nplus_minus= str0.pm;
-	return TRUE;
-}
 
-RSTR_FUNC(Bool32) RSTR_StudyAlphabet(RSTR_info *str)
-{
-	str_info str0;
-	str0.all = (int16_t)str->nall;
-	str0.dig = (int16_t)str->ndig;
-	str0.fuzzy_dig = (int16_t)str->nfdig;
-	str0.dollars = (int16_t)str->ndollars;
-	str0.alphabet = (int16_t)str->alphabet;
-	str0.pm = (int16_t)str->nplus_minus;
-	set_column_alphabets(&str0,1); // 1 column
-	str->nall = str0.all;
-	str->ndig = str0.dig;
-	str->nfdig = str0.fuzzy_dig;
-	str->ndollars = str0.dollars;
-	str->alphabet = str0.alphabet;
-	str->nplus_minus= str0.pm;
-	return TRUE;
-}
-
-///////////////////////////////////////
-RSTR_FUNC(Bool32) RSTR_TestAlphabetPass2(RSTR_info *str,CSTR_line lin)
-{
-	str_info str0;
-	int rc;
-
-	if((rc=setjmp(jumper)) != 0 && rc != FIELD_RESTART)
-	{
-		stop_user =( rc==RSTR_ERR_USERBREAK );
-		wLowRC = rc;
-		return FALSE;
-	}
-
-	stop_user = FALSE;
-	kit_curr= kit_start;
-	kit_end = kit_curr + kit_size;
-	line_scale=0;
-	line_minus=0;
-	line_alphabet=0;
-	line_pointsusp=0;
-	line_handfragment=FALSE;
-	line_rerecog=FALSE;
-	line_readyBL=FALSE;
-	line_tabcell=0;
-	str0.all = (int16_t)str->nall;
-	str0.dig = (int16_t)str->ndig;
-	str0.fuzzy_dig = (int16_t)str->nfdig;
-	str0.dollars = (int16_t)str->ndollars;
-	str0.alphabet = (int16_t)str->alphabet;
-	str0.pm = (int16_t)str->nplus_minus;
-	pass2_test_alphabet(&str0,lin);
-	str->nall = str0.all;
-	str->ndig = str0.dig;
-	str->nfdig = str0.fuzzy_dig;
-	str->ndollars = str0.dollars;
-	str->alphabet = str0.alphabet;
-	str->nplus_minus= str0.pm;
-	return TRUE;
-}
-
-RSTR_FUNC(Bool32) RSTR_StudyAlphabetPass2(RSTR_info *str)
-{
-	str_info str0;
-	str0.all = (int16_t)str->nall;
-	str0.dig = (int16_t)str->ndig;
-	str0.fuzzy_dig = (int16_t)str->nfdig;
-	str0.dollars = (int16_t)str->ndollars;
-	str0.alphabet = (int16_t)str->alphabet;
-	str0.pm = (int16_t)str->nplus_minus;
-	set_column_alphabets_pass2(&str0,1); // 1 column
-	str->nall = str0.all;
-	str->ndig = str0.dig;
-	str->nfdig = str0.fuzzy_dig;
-	str->ndollars = str0.dollars;
-	str->alphabet = str0.alphabet;
-	str->nplus_minus= str0.pm;
-	return TRUE;
-}
 
 ///////////////////////////////////////
 
-static Bool32 RecognizeStringsPass1(void) {
-	Bool32 rc = TRUE;
-	// распознавание строк
-	if (rc) {
-		int count = CSTR_GetMaxNumber();
-		int i;
-
-		//if(!ProgressStep(2,GetResourceString(IDS_PRG_RECOG),0))
-		//	rc = FALSE;
-
-		for (i = 1; rc && i <= count; i++) {
-			CSTR_line lin_out, lin_in;
-			//	if(!ProgressStep(2,NULL,i*100/count))
-			//		rc = FALSE;
-
-
-			lin_out = CSTR_NewLine(i, CSTR_LINVERS_MAINOUT, -1); // OLEG
-			if (lin_out == (CSTR_line) NULL) {
-				wLowRC = RSTR_ERR_NOINITRSTR;
-				rc = FALSE;
-				break;
-			}
-
-			lin_in = CSTR_GetLineHandle(i, CSTR_LINVERS_MAIN);
-			if (lin_in == (CSTR_line) NULL) {
-				wLowRC = RSTR_ERR_NOINITRSTR;
-				rc = FALSE;
-				break;
-			}
-
-			if (!RSTR_Recog(lin_in, lin_out)) // Recognition
-			{
-				wLowRC = RSTR_ERR_NOINITRSTR;
-				rc = FALSE;
-				break;
-			}
-
-		}
-	}
-	if (rc) {
-		//if(!ProgressStep(2,GetResourceString(IDS_PRG_RECOG2),100))
-		//	rc = FALSE;
-		rc = RSTR_EndPage(NULL);
-		if (!rc)
-			wLowRC = RSTR_ERR_NOINITRSTR;
-	}
-
-	return rc;
-}
 //////////////////////////////////////////
 
-static Bool32 RecognizeStringsPass2() {
-	Bool32 rc = TRUE;
-	// рапознавание строк
-
-	//	uchar w8 = 1;
-	int count = CSTR_GetMaxNumber();
-	int i;
-
-	if (!p2_active)
-		return TRUE;
-
-	//    RSTR_SetImportData(RSTR_Word8_P2_active,&w8);
-	//if(!ProgressStep(2,GetResourceString(IDS_PRG_RECOG2),0))
-	//	rc = FALSE;
-
-	for (i = 1; rc && i <= count; i++) {
-		CSTR_line lin_out, lin_in;
-		//	if(!ProgressStep(2,NULL,i*100/count))
-		//		rc = FALSE;
-
-
-		lin_out = CSTR_GetLineHandle(i, CSTR_LINVERS_MAINOUT);
-		if (lin_out == (CSTR_line) NULL) {
-			wLowRC = RSTR_ERR_NOINITRSTR;
-			rc = FALSE;
-			break;
-		}
-
-		lin_in = CSTR_GetLineHandle(i, CSTR_LINVERS_MAIN);
-		if (lin_in == (CSTR_line) NULL) {
-			wLowRC = RSTR_ERR_NOINITRSTR;
-			rc = FALSE;
-			break;
-		}
-
-		if (!RSTR_Recog(lin_in, lin_out)) // Recognition
-		{
-			wLowRC = RSTR_ERR_NOINITRSTR;
-			break;
-		}
-
-	}
-	if (rc) {
-		rc = RSTR_EndPage(NULL);
-		if (!rc)
-			wLowRC = RSTR_ERR_NOINITRSTR;
-	}
-
-	return rc;
-}
-//////////////////////////////////////
-RSTR_FUNC(Bool32) RSTR_RecogContainer (void)
-{
-	return RecognizeStringsPass1() && RecognizeStringsPass2();
-}
 
 RSTR_FUNC(Bool32) RSTR_SetSpecPrj(uchar nSpecPrj)
 {
@@ -2426,9 +2101,6 @@ int16_t text_findstat_aux(char * w) {
 }
 
 
-jmp_buf * Control_Point() {
-	return &jumper;
-}
 
 /////////////
 static int32_t RemoveDustIfPointLine(CSTR_line lin) {
@@ -2469,10 +2141,4 @@ static int32_t RemoveDustIfPointLine(CSTR_line lin) {
 	}
 
 	return ret;
-}
-/////////////////
-RSTR_FUNC(Bool32) RSTR_ChangeLineNumber(int32_t add)
-{
-	line_number += (int16_t)add;
-	return TRUE;
 }

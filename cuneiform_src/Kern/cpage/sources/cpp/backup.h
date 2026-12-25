@@ -98,10 +98,6 @@ uint32_t DefConvertBlock( uint32_t dwContext,
 uint32_t DefConvertPage( uint32_t dwContext,
 					CPAGE_type TypeIn,void * lpDataIn,uint32_t SizeIn,
 					CPAGE_type TypeOut,void * LpDataOut, uint32_t SizeOut);
-void CleanData(CPAGE_type Type,void * lpData,uint32_t Size);
-Bool32 ComplianceVersions(CPAGE_type Type, std::vector<char> & data);
-Bool32 Compress(const std::vector<char> & data, std::vector<char> & compressed);
-Bool32 Decompress(const std::vector<char> & data, std::vector<char> & decompressed);
 
 uint32_t TYPE_DESK_to_CPAGE_TABLE(TABLE_DESC * lpDataIn,uint32_t SizeIn,CPAGE_TABLE * LpDataOut,uint32_t SizeOut);
 uint32_t CPAGE_TABLE_to_TYPE_DESK( CPAGE_TABLE * lpDataIn,uint32_t SizeIn,TABLE_DESC * LpDataOut,uint32_t SizeOut);

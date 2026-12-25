@@ -69,10 +69,6 @@ void set_digital_alphabet(void);
 void set_all_alphabet(void);
 void add_alphabet_elem(uchar let);
 void del_alphabet_elem(uchar let);
-void save_alphabet_information(str_info *s,int16_t num,CSTR_line ln);
-void make_simples_diff(int16_t lang);
-void set_column_alphabets(str_info *str_inf,int16_t VertNum);
-void setup_digital_mode(str_info *str, int16_t first_pass);
 Bool digital_last_context(void);
 
 

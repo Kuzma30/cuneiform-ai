@@ -79,7 +79,3 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ////////////////////////////////////////////////////////////////////////////////
 // Нормализация сырья
 // (07.07.2000) Изначально взято из puma.dll без изменений
-Bool32 Binarise( void )
-{
-	return false;
-}

@@ -420,7 +420,6 @@ typedef enum
 DEC_FUN(uint32_t, CED_IsEdFile, (char * file,Bool32 readFromFile, uint32_t bufLen));
 
 DEC_FUN(uint32_t, CED_ReadED,(char * file,Bool32 readFromFile, uint32_t bufLen));
-DEC_FUN(void,CED_SetRawDataProc,(FNRDProc proc));
 
 DEC_FUN(CED_page, CED_CreatePage,(char * _imageName,EDSIZE _sizeOfImage,EDSIZE _dpi,int _turn,int _pageNumber,EDSIZE _sizeInTwips, EDRECT _pageBordersInTwips, char _unrecogChar, Bool32 _resizeToFit));
 DEC_FUN(Bool32, CED_SetPageRecogLang,(CED_page hEdPage, char _recogLang));

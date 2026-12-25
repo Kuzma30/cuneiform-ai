@@ -125,13 +125,6 @@ CRIControl::~CRIControl()
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CRIControl::SetMargins(PRIMAGEMARGINS pMargins)
-{
-	SetReturnCode_rimage(IDS_RIMAGE_UNDER_CONSTRUCTION);
-	return FALSE;
-}
-//////////////////////////////////////////////////////////////////////////////////////////////////////////
-//
 Bool32 CRIControl::Binarise(char* cDIBIn, char* cDIBOut, uint32_t wFlag, uint32_t UseMargins)
 {
 	Bool32 Ret = TRUE;
@@ -381,40 +374,6 @@ Bool32 CRIControl::Turn(char*  cDIBIn, char*  cDIBOut, uint32_t wFlag, uint32_t 
 	return bRet;
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
-//
-Bool32 CRIControl::Inverse(char*  cDIBIn, char*  cDIBOut, uint32_t UseMargins)
-{
-	Bool32    bErrors = TRUE;
-	// копируем из исходного DIB в обрабатываемый
-	// получаем заполненный mpDescinationDIB и пустой mpSourceDIB
-	if ( !OpenDestinationDIBfromSource( cDIBIn ) )
-	{
-		return FALSE;
-	}
-
-	//открываем инвертор
-	if ( !mpInvertor )
-	{
-		mpInvertor = new CRInvertor;
-	}
-
-	// Инвертируем
-	if ( !mpInvertor->Inverse(mpDestinationDIB) )
-	{
-		SetReturnCode_rimage(IDS_RIMAGE_CANNOT_INVERT_IMAGE);
-		bErrors = FALSE;
-	}
-
-	//отписваем новый в контейнер и освобождаем
-	if ( !SetDestinationDIBtoStorage(cDIBOut) )
-	{
-		SetReturnCode_rimage(IDS_RIMAGE_UNABLE_WRITE_DIB);
-		bErrors = FALSE;
-	}
-
-	return bErrors;
-}
-//////////////////////////////////////////////////////////////////////////////////////////////////////////
 // взять без копировыания
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 // положить без копировыания
@@ -614,39 +573,6 @@ Bool32 CRIControl::CreateDestinatonDIB(uint32_t BitCount)
 	return TRUE;
 }
 
-Bool32 CRIControl::OpenDestinationDIBfromSource(char*  cDIBName)
-{
-	Handle  hDIBIn;
-	pvoid   pDIB;
-
-	if ( mpSourceDIB != NULL )
-		return FALSE;
-
-	if ( !ReadDIB(cDIBName, &hDIBIn) )
-	{
-		SetReturnCode_rimage(IDS_RIMAGE_NO_IMAGE_FOUND);
-		return FALSE;
-	}
-
-	if ( !(pDIB = RIMAGELock(hDIBIn) ) )
-	{
-		SetReturnCode_rimage(IDS_RIMAGE_INTERNAL_MODULE_ERROR);
-		return FALSE;
-	}
-
-	mpDestinationDIB = new CTDIB(hDIBIn);
-
-	if ( !mpDestinationDIB->SetDIBbyPtr(pDIB) )
-	{
-		delete mpSourceDIB;
-		mpDestinationDIB = NULL;
-		SetReturnCode_rimage(IDS_RIMAGE_DIB_NOT_ATTACHED);
-		return FALSE;
-	}
-
-	DIBOpeningType = TRUE;
-	return TRUE;
-}
 
 Bool32 CRIControl::SetDestinationDIBtoStorage(char*  cDIBName)
 {
@@ -684,55 +610,7 @@ Bool32 CRIControl::SetDestinationDIBtoStorage(char*  cDIBName)
 	return bErrors;
 }
 
-Bool32 CRIControl::Roll(char* cDIBIn, char* cDIBOut, int32_t Num, int32_t Denum, uint32_t bUseMargins)
-{
-	Bool32 Ret = TRUE;
 
-	// открываем исходный
-	if ( !OpenSourceDIB(cDIBIn) )
-	{
-		return FALSE;
-	}
-
-	if ( mpDestinationDIB )
-	{
-		SetReturnCode_rimage(IDS_RIMAGE_INTERNAL_MODULE_ERROR);
-		return FALSE;
-	}
-	mpDestinationDIB = new CTDIB;
-
-	//открываем вертелку
-	if ( !mpRotator )
-	{
-		mpRotator = new CRRotator;
-	}
-
-	if ( !mpRotator->Roll(mpSourceDIB, mpDestinationDIB, Num, Denum) )
-	{
-		SetReturnCode_rimage(IDS_RIMAGE_CANNOT_ROTATE_IMAGE);
-		Ret = FALSE;
-	}
-
-	//отписваем новый в контейнер и освобождаем
-	if ( !CloseDestinationDIB(cDIBOut) )
-	{
-		SetReturnCode_rimage(IDS_RIMAGE_CANNT_SAVE_OUTCOMING_DIB);
-		Ret = FALSE;
-	}
-
-	//закрываем исходный
-	if ( !CloseSourceDIB() )
-	{
-		SetReturnCode_rimage(IDS_RIMAGE_UNDER_CONSTRUCTION);
-		Ret = FALSE;
-	}
-	return Ret;
-}
-
-Bool32 CRIControl::SetProgressCallBacks(PRIMAGECBPRogressStart pcbStart, PRIMAGECBPRogressStep pcbStep, PRIMAGECBPRogressFinish pcbFinish)
-{
-	return mcProgress.SetExternals((CRPStart)pcbStart, (CRPFinish)pcbFinish, (CRPStep)pcbStep);
-}
 
 
 Bool32 CRIControl::RotatePoint(char* cDIB, int32_t iX, int32_t iY, int32_t * prX, int32_t * prY)

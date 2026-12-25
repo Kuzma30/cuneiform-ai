@@ -69,30 +69,6 @@ uint16_t GetReturnCode_rimage();
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-RIMAGE_FUNC(Bool32) RIMAGE_SetMargins(PRIMAGEMARGINS pMargins)
-{
-	SetReturnCode_rimage(IDS_RIMAGE_ERR_NO);
-
-	if ( Control_cri )
-		return Control_cri->SetMargins( pMargins );
-
-	SetReturnCode_rimage(IDS_RIMAGE_DLL_NOT_INITIALISING);
-	return FALSE;
-}
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//
-RIMAGE_FUNC(Bool32) RIMAGE_SetProgressCB(PRIMAGECBPRogressStart pStart, PRIMAGECBPRogressStep pStep, PRIMAGECBPRogressFinish pFinish)
-{
-	SetReturnCode_rimage(IDS_RIMAGE_ERR_NO);
-
-	if ( Control_cri )
-		return Control_cri->SetProgressCallBacks( pStart, pStep, pFinish );
-
-	SetReturnCode_rimage(IDS_RIMAGE_DLL_NOT_INITIALISING);
-	return FALSE;
-}
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//
 RIMAGE_FUNC(Bool32) RIMAGE_Binarise(puchar cDIBIn, puchar cDIBOut, uint32_t wFlag, uint32_t UseMargins)
 {
 	SetReturnCode_rimage(IDS_RIMAGE_ERR_NO);
@@ -129,36 +105,12 @@ RIMAGE_FUNC(Bool32) RIMAGE_RotatePoint( puchar cDIBIn, int32_t wX, int32_t wY, i
 }
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-RIMAGE_FUNC(Bool32) RIMAGE_Roll(puchar cDIBIn, puchar cDIBOut, int32_t High, int32_t Low, uint32_t UseMargins)
-{
-	SetReturnCode_rimage(IDS_RIMAGE_ERR_NO);
-
-	if ( Control_cri )
-		return Control_cri->Roll( (char*)cDIBIn, (char*)cDIBOut, High, Low, UseMargins);
-
-	SetReturnCode_rimage(IDS_RIMAGE_DLL_NOT_INITIALISING);
-	return FALSE;
-}
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//
 RIMAGE_FUNC(Bool32) RIMAGE_Turn(puchar cDIBIn, puchar cDIBOut, uint32_t wFlag, uint32_t UseMargins)
 {
 	SetReturnCode_rimage(IDS_RIMAGE_ERR_NO);
 
 	if ( Control_cri )
 		return Control_cri->Turn( (char*)cDIBIn, (char*)cDIBOut, wFlag, UseMargins);
-
-	SetReturnCode_rimage(IDS_RIMAGE_DLL_NOT_INITIALISING);
-	return FALSE;
-}
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//
-RIMAGE_FUNC(Bool32) RIMAGE_Inverse(puchar cDIBIn, puchar cDIBOut, uint32_t UseMargins)
-{
-	SetReturnCode_rimage(IDS_RIMAGE_ERR_NO);
-
-	if ( Control_cri )
-		return Control_cri->Inverse( (char*)cDIBIn, (char*)cDIBOut, UseMargins);
 
 	SetReturnCode_rimage(IDS_RIMAGE_DLL_NOT_INITIALISING);
 	return FALSE;

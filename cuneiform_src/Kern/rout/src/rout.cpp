@@ -77,49 +77,6 @@ static Bool LoadAlphabet(long language,char *rec6xxxFilename);
 static Bool UpdateActiveAlphabet();
 
 //********************************************************************
-Bool32 ROUT_LoadEd
-        (
-                char *lpEdFile,		// Имя файла или адрес в памяти
-                Bool32 readFromFile,	// TRUE, если задано имя файла
-                uint32_t bufLen		// Длина (только при readFromFile=FALSE)
-                )
-{
-    // Загрузка ED-файла.
-    // Параметры как в CED_ReadFormattedEd.
-    //DEBUG_PRINT("ROUT_LoadEd");
-    ClearError();
-
-    gPageHandle = CED_ReadFormattedEd(
-            lpEdFile,
-            readFromFile,
-            bufLen);
-
-    if ( !gPageHandle ||
-         !CED_GetCountSection(gPageHandle)
-         )
-    {
-        PAGE_NOT_LOADED;
-        return FALSE;
-    }
-
-    // Страница была загружена мной
-    gPageLoadedByMe = TRUE;
-
-    // Установить имя страницы без расширения
-    if(readFromFile)
-    {
-        char dir[_MAX_PATH],
-        name[_MAX_PATH],ext[_MAX_EXT];
-        split_path(lpEdFile, dir, name, ext);
-
-        strcpy(gPageName, dir);
-        strcat(gPageName, name);
-    }
-
-    //DEBUG_PRINT("ROUT_LoadEd successful");
-    return TRUE;
-}
-//********************************************************************
 Bool32 ROUT_UnloadEd(void)
 {
     // Выгрузка ED-файла
@@ -376,43 +333,6 @@ Bool SetActiveCode(long code)
     gActiveCode = code;
 
     UpdateActiveCodeTable();
-    return TRUE;
-}
-//********************************************************************
-Byte ROUT_Byte(Byte c)
-{
-    // Перекодировать один байт по кодовой таблице
-    ClearError();
-
-    if (!gActiveCodeTable)
-    {
-        NOT_IMPLEMENTED;
-        return c;
-    }
-
-    return gActiveCodeTable[c];
-}
-//********************************************************************
-Bool32 ROUT_Block(
-        Byte *lpMem,	// Адрес блока памяти
-        long sizeMem	// Длина блока памяти
-        )
-{
-    // Перекодировать блок памяти по кодовой таблице
-    ClearError();
-
-    if (!gActiveCodeTable)
-    {
-        NOT_IMPLEMENTED;
-        return FALSE;
-    }
-
-    while ( sizeMem-- > 0 )
-    {
-        *lpMem = gActiveCodeTable[*lpMem];
-        lpMem++;
-    }
-
     return TRUE;
 }
 //********************************************************************

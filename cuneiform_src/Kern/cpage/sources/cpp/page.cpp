@@ -93,63 +93,6 @@ PAGE & PAGE::operator = (PAGE & Page)
 	return *this;
 }
 
-//#################################
-Bool32	PAGE::Restore(Handle from)
-{
- Bool32 rc = FALSE;
- int count,i;
-
-	Block.Clear();
-  	rc = myRead(from,&count,sizeof(count))==sizeof(count);
-	for(i=0;i<count && rc==TRUE;i++)
-	{
-		BLOCK block;
-		rc = block.Restore(from);
-		if(rc)
-			Block.AddTail(block);
-	}
-	if(rc)
-		rc = DATA::Restore(from);
-
-return rc;
-}
-//#################################
-Bool32	PAGE::SaveCompress(Handle to)
-{
-	int count = Block.GetCount();
-	Bool32 rc = FALSE;
-	int i;
-
-	rc = myWrite(to,&count,sizeof(count))==sizeof(count);
-	if(rc == TRUE && count)
-		for(i=0;i<count;i++)
-			Block.GetItem(Block.GetHandle(i)).SaveCompress(to);
-
-	if(rc)
-		rc = DATA::SaveCompress(to);
-
-return rc;
-}
-//#################################
-Bool32	PAGE::RestoreCompress(Handle from)
-{
- Bool32 rc = FALSE;
- int count,i;
-
-	Block.Clear();
-  	rc = myRead(from,&count,sizeof(count))==sizeof(count);
-	for(i=0;i<count && rc==TRUE;i++)
-	{
-		BLOCK block;
-		rc = block.RestoreCompress(from);
-		if(rc)
-			Block.AddTail(block);
-	}
-	if(rc)
-		rc = DATA::RestoreCompress(from);
-
-return rc;
-}
 static 	CPAGE_CONVERTOR s_ConvertorPages = {0,DefConvertPage};
 //#################################
 CPAGE_CONVERTOR SetConvertorPages(CPAGE_CONVERTOR convertor)

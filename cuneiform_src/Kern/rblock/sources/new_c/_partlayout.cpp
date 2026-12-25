@@ -1098,14 +1098,6 @@ free (pPics);
 return rc;
 }
 //#######################################################
-void CalculatePageIncline(CCOM_handle hCCOM, int32_t * lpNominator, int32_t * lpDenominator)
-{
-//  PageLayoutBlocks((int32_t)hCCOM);
-
-  *lpDenominator = INCLINE_FACTOR;
-  *lpNominator   = nIncline;
-}
-//#######################################################
 //int IsInPoly(Point32 a, void * pPoly)
 int IsInPoly(Point32 a, POLY_ * p)
 {

@@ -70,12 +70,8 @@
 Bool IsSnap = FALSE;
 static int InSnap = 0; // now pictures in snap
 static RecRaster *snapRaster = NULL;
-static Bool WasRegister = FALSE;
 static HWND hwndSnap = NULL;
-static char szGluName[32] = "FonGlueSnap";
-static HINSTANCE hGluInstance = NULL;
 static char recogResult[256];
-static Bool RegisterGlu(HANDLE hInstance, char* szAppName);
 static char nameSnap[NUM_IN_SNAP + 1];
 static int probSnap[NUM_IN_SNAP + 1];
 ////////////
@@ -84,41 +80,6 @@ static int probSnap[NUM_IN_SNAP + 1];
 //
 ///////////////
 
-FON_FUNC(int32_t) FONInitSnap(Handle hwnd)
-{
-	memset(nameSnap,0,sizeof(nameSnap));
-	InSnap=0;
-
-	if(snapRaster==NULL)
-	snapRaster=(RecRaster *)malloc(NUM_IN_SNAP*sizeof(RecRaster));
-	if(!snapRaster)
-	return -1;
-
-	if( WasRegister == FALSE )
-	{
-		if( hwnd )
-		hGluInstance=(HINSTANCE)GetWindowLong((HWND)hwnd,GWL_HINSTANCE);
-		else
-		hGluInstance = GetModuleHandle("Fon32.dll");
-
-		WasRegister=RegisterGlu(hGluInstance, szGluName);
-		if(WasRegister==FALSE)
-		return -2;
-	}
-
-	if(hwndSnap==NULL)
-	hwndSnap=CreateWindow(szGluName,"SnapFONGlue",
-			WS_OVERLAPPEDWINDOW,
-			0,300,400,300,
-			NULL, NULL,
-			hGluInstance, NULL);
-
-	if(hwndSnap)
-	ShowWindow(hwndSnap,TRUE);
-
-	IsSnap=TRUE;
-	return NUM_IN_SNAP;
-}
 //////////////////
 FON_FUNC(int32_t) FONEndSnap(void)
 {
@@ -272,50 +233,4 @@ FON_FUNC(int32_t) FONShowSnap(void)
 /*
  * Handle messages for the application window
  */
-int32_t PASCAL GluFonWindowProc(HWND win, uint msg, WPARAM wparam, LPARAM lparam) {
-	PAINTSTRUCT ps;
-
-	switch (msg) {
-	case WM_DESTROY:
-		//FONEndSnap();
-		hwndSnap = NULL;
-		IsSnap = FALSE;
-		break;
-	case WM_SIZE:
-		if (InSnap)
-			FONShowSnap();
-		break;
-	case WM_PAINT:
-		BeginPaint(win, &ps);
-		if (InSnap)
-			FONShowSnap();
-		EndPaint(win, &ps);
-		return TRUE;
-	default:
-		break;
-	}
-	return DefWindowProc(win, msg, wparam, lparam);
-}
-////////////////////////
-static Bool RegisterGlu(HANDLE hInstance, char* szAppName) {
-	WNDCLASS WndClass;
-	Bool bSuccess;
-
-	memset(&WndClass, 0, sizeof(WNDCLASS));
-
-	WndClass.lpszClassName = szAppName;
-	WndClass.hInstance = hInstance;
-	WndClass.lpfnWndProc = (void*)(GluFonWindowProc);
-	WndClass.style = 0;
-	WndClass.hbrBackground = GetStockObject(WHITE_BRUSH);
-	WndClass.hCursor = LoadCursor(NULL, IDC_ARROW);
-	WndClass.hIcon = LoadIcon(NULL, IDI_ASTERISK);
-	WndClass.lpszMenuName = (char*) NULL;
-	WndClass.cbClsExtra = NULL;
-	WndClass.cbWndExtra = NULL;
-
-	bSuccess = 0;
-
-	return bSuccess;
-}
 //////////////////////////

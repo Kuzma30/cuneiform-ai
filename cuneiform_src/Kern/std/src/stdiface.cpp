@@ -68,56 +68,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "compat_defs.h"
 
-STD_FUNC( int32_t ) stdMessageBox(
-    const char * szMessageText,
-    const char * szMessageTitle,
-    int32_t nFlags)
-{
-#if 0
-    int32_t nMFlags=0;
-    if(nFlags & wMB_OK)
-        nMFlags|=MB_OK;
-    if((nFlags & wMB_OKCANCEL) == wMB_OKCANCEL)
-        nMFlags|=MB_OKCANCEL;
-    if((nFlags & wMB_ABORTRETRYIGNORE) == wMB_ABORTRETRYIGNORE)
-        nMFlags|=MB_ABORTRETRYIGNORE;
-    if((nFlags & wMB_YESNOCANCEL) == wMB_YESNOCANCEL)
-        nMFlags|=MB_YESNOCANCEL;
-    if((nFlags & wMB_YESNO) == wMB_YESNO)
-        nMFlags|=MB_YESNO;
-    if((nFlags & wMB_RETRYCANCEL) == wMB_RETRYCANCEL)
-        nMFlags|=MB_RETRYCANCEL;
-    if((nFlags & wMB_ICONHAND) == wMB_ICONHAND)
-        nMFlags|=MB_ICONHAND;
-    if((nFlags & wMB_ICONQUESTION) == wMB_ICONQUESTION)
-        nMFlags|=MB_ICONQUESTION;
-    if((nFlags & wMB_ICONEXCLAMATION) == wMB_ICONEXCLAMATION)
-        nMFlags|=MB_ICONEXCLAMATION;
-    if((nFlags & wMB_ICONASTERISK) == wMB_ICONASTERISK)
-        nMFlags|=MB_ICONASTERISK;
-    int32_t nRes=MessageBox(NULL,szMessageText,szMessageTitle,nMFlags);
-    switch (nRes)
-    {
-        case IDABORT:
-            return wIDABORT;
-        case IDCANCEL:
-            return wIDCANCEL;
-        case IDIGNORE:
-            return wIDIGNORE;
-        case IDNO:
-            return IDNO;
-        case IDOK:
-            return wIDOK;
-        case IDRETRY:
-            return wIDRETRY;
-        case IDYES:
-            return wIDYES;
-
-    }
-    return wIDOK;
-#endif
-    return 0;
-}
 
 
 #include "resource.h"
@@ -125,134 +75,14 @@ STD_FUNC( int32_t ) stdMessageBox(
 #pragma warning(disable:4786)
 using namespace std;
 
-static class CRptDlgMap
-{
-#define RDM_REPEAT                  0x00000000  //show this dlg next time
-#define RDM_UNREP_SESS        0x00000100  //don't show dlg in this sess
-#define RDM_UNREP_PERM       0x00000200  //don't show dlg always
-#define RDM_UNREP			         0x00000300  //don't show dlg always
-    typedef map<string,int32_t> Tmap;
-	Tmap mp;
-    public:
-    //construction/initialization
-    CRptDlgMap() {;}
-    ~CRptDlgMap() {;}
-    CRptDlgMap(const char* pIniFile)
-        {  Initialize(pIniFile); }
-    Bool32 Initialize(const char* pIniFile);
-    Bool32 Destroy();
-    //get/set show props
-    int32_t GetShowProps(const char* pDlgKey)
-        { return mp[string(pDlgKey)]; }
-    void SetShowProps(const char* pDlgKey,int32_t nProps)
-        { mp[string(pDlgKey)]=nProps; }
-	Bool32 Load(const char* pFileName);
-	Bool32 Save(const char* pFileName);
-} *pRptMap=NULL;
 
 const char szDlgRptSecBr[]="[Dialog Rpt]";
 const char szDlgRptSec[]="Dialog Rpt";
 
-Bool32 CRptDlgMap::Load(const char* pFileName)
-{
-	try
-	{
-		char szBuff[1024]; szBuff[0]=0;
-		ifstream ifs(pFileName);
-		Bool32 bRes=TRUE;
-		Bool32 bInSection=FALSE;
-		while(ifs.get(szBuff,sizeof(szBuff),'\n') && ifs.get())
-		{
-			if(!strncmp(szBuff,szDlgRptSecBr,sizeof(szDlgRptSecBr)))
-			{
-				bInSection=TRUE;
-				continue;
-			}
-			if(bInSection && szBuff[0]=='[')
-				break;
-			if(!bInSection || szBuff[0]==0)
-				continue;
-			string curr_str(szBuff);
-			string::iterator pEql=find(curr_str.begin(),curr_str.end(),'=');
-			if(pEql==curr_str.end())
-			{
-				bRes=FALSE;
-				continue;
-			}
-			string key_str(curr_str.begin(),pEql);
-			++pEql;
-			mp[key_str]=atoi(curr_str.c_str()+(pEql-curr_str.begin())); // was atoi((const char*)*pEql): a char used as a pointer
-		};
-		return bRes;
-	}
-	catch(...)
-	{
-		return FALSE;
-	}
-}
 
-Bool32 CRptDlgMap::Save(const char* pFileName)
-{
-	for(Tmap::iterator it=mp.begin();it!=mp.end();it++)
-		if(it->second & RDM_UNREP_PERM)
-		{
-			stdSetProfileInt(it->second,pFileName,szDlgRptSec,it->first.c_str());
-		}
-	/*
-	try
-	{
-		ofstream ofs(pFileName);
-		Bool32 bRes=TRUE;
-		for(Tmap::iterator it=mp.begin();it!=mp.end();it++)
-			if(it->second & RDM_UNREP_PERM)
-				ofs << it->first << '\t' << it->second << "\n";
-		return TRUE;
-	}
-	catch(...)
-	{
-		return FALSE;
-	}
-	*/
-	return TRUE;
-}
 
-static char szRptStoreFileName[_MAX_PATH]={0};
 
-Bool32 InitRptMap(const char* pFileName)
-{
-    try
-    {
-		strcpy(szRptStoreFileName,pFileName);
-        pRptMap=new(CRptDlgMap);
-        if(pRptMap==NULL)
-			throw;
-		pRptMap->Load(szRptStoreFileName);
-		return TRUE;
-    }
-    catch(...)
-    {
-        return FALSE;
-    }
-}
 
-Bool32 FreeRptMap()
-{
-    try
-    {
-		//save map
-        if(pRptMap)
-        {
-			pRptMap->Save(szRptStoreFileName);
-            delete(pRptMap);
-            pRptMap=NULL;
-        }
-       return TRUE;
-    }
-    catch(...)
-    {
-        return FALSE;
-    }
-}
 
 #define MB_STYLE( flags ) (flags & 0x0000000f)
 #define MB_ICON( flags ) (flags & 0x000000f0)
@@ -417,27 +247,4 @@ static Bool WINAPI DialogProc( HWND hwndDlg,uint uMsg,WPARAM wParam,LPARAM lPara
 }
 #endif
 
-STD_FUNC( int32_t ) stdRptMessageBox(
-  const char * szMessageText,
-  const char * szMessageTitle,
-  int32_t nFlags,
-  const char * szKey)
-{
-#if 0
-    TDlgProcParms parms={nFlags,szMessageTitle,szMessageText};
-    HINSTANCE hModule=::GetModuleHandle("std32.dll");
-	bNoRepeat=-1;
-	if(pRptMap->GetShowProps(szKey ? szKey : szMessageText) & RDM_UNREP)
-		return pRptMap->GetShowProps(szKey ? szKey : szMessageText) & ~RDM_UNREP;
-    int nRes=::DialogBoxParam(hModule,
-        MAKEINTRESOURCE(IDD_REP_DLG),
-        ::GetActiveWindow(),&DialogProc,(int32_t)&parms);
-	if(hIcon)
-		::DestroyIcon(hIcon);
-	if(bNoRepeat==1)
-		pRptMap->SetShowProps(szKey ? szKey : szMessageText,RDM_UNREP_PERM | nRes);
-    return nRes;
-#endif
-    return 0;
-}
 

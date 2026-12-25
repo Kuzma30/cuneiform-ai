@@ -129,23 +129,6 @@ uint32_t rc = 0;
 return rc;
 }
 //********************************************************************
-ROUT_FUNC(char *) ROUT_GetReturnString(uint32_t dwError)
-{
-	uint16_t rc = (uint16_t)(dwError & 0xFFFF) + IDS_ERR_NO;
-	static char szBuffer[512];
-
-	if( dwError >> 16 != gwHighRC_rout)
-		gwLowRC_rout = IDS_ERR_NOTIMPLEMENT;
-
-	if( rc >= IDS_ERR_NO )
-		LoadString((HINSTANCE)ghInst_rout,rc,
-				(char *)szBuffer,sizeof(szBuffer));
-	else
-		return NULL;
-
-	return szBuffer;
-}
-//********************************************************************
 //********************************************************************
 ROUT_FUNC(Bool32) ROUT_SetImportData(uint32_t dwType, void * pData)
 {

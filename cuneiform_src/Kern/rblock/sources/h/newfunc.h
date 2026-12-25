@@ -80,7 +80,6 @@ void InitDebug(void);
 Bool32 ReadRoots(CCOM_handle hCCOM, Bool32 BLOCKS);
 
 void PageLayoutPart1 (void);
-void PageLayoutPart2 (void);
 
 void PageLayoutBlocks(CCOM_handle hCCOM);
 void PageLayoutStrings(CCOM_handle hCCOM,CPAGE_page hCPAGE);
@@ -89,7 +88,6 @@ void SetReturnCode_rblock(uint32_t rc);
 char * GetModulesString(uint32_t dwError);
 
 Bool32 OutputFragments( CPAGE_page hPage );
-void CalculatePageIncline(CCOM_handle hCCOM, int32_t * lpNominator, int32_t * lpDenominator);
 
 Bool32 Open_Res_Log( void );
 Bool32 Close_Res_Log( void );

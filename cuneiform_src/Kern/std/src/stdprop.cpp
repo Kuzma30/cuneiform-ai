@@ -63,37 +63,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 using namespace std;
 
-static map<string,string>* p_map_prop;
 
-STD_FUNC(Bool32) stdSetProperty(const char* pKey,const char* pValue)
-{
-	try
-	{
-		(*p_map_prop)[pKey]=pValue;
-		return TRUE;
-	}
-	catch(...)
-	{
-		return FALSE;
-	}
-}
 
-STD_FUNC(const char*) stdGetProperty(const char* pKey)
-{
-	return (*p_map_prop)[pKey].c_str();
-}
 
-void CreatePropMap()
-{
-	p_map_prop=new map<string,string>;
-	assert(p_map_prop);
-}
 
-void FreePropMap()
-{
-	if(p_map_prop)
-	{
-		delete p_map_prop;
-		p_map_prop=NULL;
-	}
-}

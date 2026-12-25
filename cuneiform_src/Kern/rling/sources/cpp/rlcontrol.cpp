@@ -443,16 +443,6 @@ Bool32 CRLControl::LoadUserDictonary(char* pUserDictonaryList, char* pPoint)
 	return bRet;
 }
 
-Bool32 CRLControl::LoadSecUserDictonary(char* pUserDictonaryList, char* pPoint)
-{
-	Bool32     bRet = FALSE;
-
-#ifndef RLING_SECONDARY
-	bRet = RLINGS_LoadUserDictonary((pchar)pUserDictonaryList, (pchar)pPoint);
-#endif
-
-	return bRet;
-}
 
 void CRLControl::SetCodeWhenExit(int32_t Code)
 {
@@ -503,16 +493,6 @@ Bool32 CRLControl::UnLoadUserDictonary()
 	return bRet;
 }
 
-Bool32 CRLControl::UnLoadSecUserDictonary()
-{
-	Bool32     bRet = FALSE;
-
-#ifndef RLING_SECONDARY
-	bRet = RLINGS_UnloadUserDictonary();
-#endif
-
-	return bRet;
-}
 
 Bool32 CRLControl::CorrectWord(CSTR_rast Beg, CSTR_rast End, uint32_t * pLanguage, char* CorrWord)
 {
@@ -532,16 +512,6 @@ Bool32 CRLControl::CorrectWord(CSTR_rast Beg, CSTR_rast End, uint32_t * pLanguag
 	return bRet;
 }
 
-Bool32 CRLControl::CorrectSecWord(CSTR_rast Beg, CSTR_rast End, uint32_t * pLanguage, char* CorrWord)
-{
-	Bool32     bRet = FALSE;
-
-#ifndef RLING_SECONDARY
-	bRet = RLINGS_CorrectWord(Beg, End, pLanguage, (pchar)CorrWord);
-#endif
-
-	return bRet;
-}
 
 Bool32 CRLControl::CorrectHypWord(CSTR_rast BegF, CSTR_rast EndF, uint32_t * pLanguageF, CSTR_rast BegS, CSTR_rast EndS, uint32_t * pLanguageS, char* CorrWord)
 {
@@ -565,45 +535,15 @@ Bool32 CRLControl::CorrectHypWord(CSTR_rast BegF, CSTR_rast EndF, uint32_t * pLa
 	return bRet;
 }
 
-Bool32 CRLControl::CorrectSecHypWord(CSTR_rast BegF, CSTR_rast EndF, uint32_t * pLanguageF, CSTR_rast BegS, CSTR_rast EndS, uint32_t * pLanguageS, char* CorrWord)
-{
-	Bool32     bRet = FALSE;
-
-#ifndef RLING_SECONDARY
-	bRet = RLINGS_CorrectHypWord(BegF, EndF, pLanguageF, BegS, EndS, pLanguageS, (pchar)CorrWord);
-#endif
-
-	return bRet;
-}
 
 Rect16 CRLControl::GetCorrectedRectElement(uint32_t i)
 {
 	return mcEderator.GetRectElement(i);
 }
 
-Rect16 CRLControl::GetSecCorrectedRectElement(uint32_t i)
-{
-#ifndef RLING_SECONDARY
-	return RLINGS_GetCorrectedRectElement(i);
-#endif
-
-	Rect16 Empt = {0,0,0,0};
-	return Empt;
-}
 
 RecVersions CRLControl::GetCorrectedVersElemet(uint32_t i, uint32_t * pNVers)
 {
 	return mcEderator.GetVersElement(i, pNVers);
 }
 
-RecVersions CRLControl::GetSecCorrectedVersElement(uint32_t i,
-		uint32_t * pNVers)
-{
-#ifndef RLING_SECONDARY
-	return RLINGS_GetCorrectedVersElement(i, pNVers);
-#endif
-
-	RecVersions Empt = {0,0,0};
-	*pNVers = 0;
-	return Empt;
-}

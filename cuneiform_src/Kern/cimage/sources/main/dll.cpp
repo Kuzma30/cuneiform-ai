@@ -73,7 +73,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //////////////////////////////////////////////////////////////////GLOBAL VARIABLES
 static uint16_t            gwHeightRC = 0;
 static uint16_t            gwLowRC =    0;
-static HINSTANCE         ghInst =     NULL;
 CTIControl *      Control_cti =    NULL;
 static int32_t             InitCount =  0;
 /////////////////////////////////////////
@@ -137,33 +136,7 @@ CIMAGE_FUNC(uint32_t) CIMAGE_GetReturnCode()
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-CIMAGE_FUNC(pchar) CIMAGE_GetReturnString(uint32_t dwError)
-{
-	uint16_t rc = (uint16_t)(dwError & 0xFFFF) + IDS_CIMAGE_ERR_NO;
-	static char szBuffer[512];
-
-	if( dwError >> 16 != gwHeightRC)
-		gwLowRC = IDS_CIMAGE_ERR_NOTIMPLEMENT;
-
-	if( rc >= IDS_CIMAGE_ERR_NO )
-		LoadString(ghInst,rc,(char *)szBuffer,sizeof(szBuffer));
-	else
-		return NULL;
-
-	return (pchar)szBuffer;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
 #define CASE_FUNCTION(a)	case CIMAGE_FN_##a:	*(FNCIMAGE##a *)pData = CIMAGE_##a; break
-//////////////////////////////////////////////////////////////////////////////////
-//
-CIMAGE_FUNC(Bool32) CIMAGE_SetImportData(uint32_t dwType, void * pData)
-{
-	Bool rc = FALSE;
-	gwLowRC = IDS_CIMAGE_ERR_NOTIMPLEMENT;
-
-	return rc;
-}
 //////////////////////////////////////////////////////////////////////////////////
 //
 void SetReturnCode_cimage(uint16_t rc)

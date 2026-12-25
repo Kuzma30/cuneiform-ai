@@ -93,12 +93,6 @@ void    leo_close_cont(void);
 Bool32  leo_cont_new_page(int32_t id_page);
 int16_t   leo_cont_store(RecRaster *r,uchar let, uchar nLns,Rect16 *rect, uchar IsPrn,
 		uchar Prob, uchar Valid, RecVersions *ver,uchar control);
-Bool32  leo_cont_restore(RecRaster *r, int32_t id_page, int16_t id_rast, uchar *nLns,Rect16 *rect, uchar *IsPrn,uchar *datao);
-void    leo_close_cont_temp(void);
-int     leo_open_cont_temp(void);
-Bool32  leo_cont_set_valid(int32_t id_page, int16_t id_rast,uchar code, uchar valid,uchar control);
-Bool32  leo_cont_del_final(int32_t id_page, int16_t id_rast);
-Bool32  leo_cont_store_collection(RecVersions *ver);
 
 /// functions from module leo_prn
 Bool32  leoRecogPrintChar( RecObject*  object );

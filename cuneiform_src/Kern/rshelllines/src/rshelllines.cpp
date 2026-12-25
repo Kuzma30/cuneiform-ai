@@ -101,7 +101,6 @@ static char *WorkMem = NULL;
 
 static uint16_t            gwHeightRC = 0;
 static uint16_t            gwLowRC = 0;
-static HINSTANCE         ghInst =  NULL;
 //DVP DLine*             tempLine;
 
 
@@ -129,20 +128,9 @@ Bool32 AboutLines (PRSPreProcessImage Image, Bool32 *BadScan, int32_t *ScanQual)
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //                     FindLineFrag
-RSHELLLINES_FUNC(Bool32) FindLineFrag(CLINE_line processedline, Bool32 OnlyPosyAndStat,
-									Bool32 Is2ndPath, CLINE_container hContainer,
-									Bool32 IfNeedFragment, Bool32 IfStraightFrag)
-{
-    return TRUE;
-}
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //                     FindLineAttr
-RSHELLLINES_FUNC(Bool32) FindLineAttr(CLINE_line line, DLine* pCLine, Bool32 AbleSeeOldAttr)
-{
-    //SetWidth(line, pCLine);
-    return TRUE;
-}
 
 ///////////////////////////////////////////////////////////////
 RSL_FUNC(Bool32) RSL_Init(uint16_t wHeightCode,HANDLE hStorage)
@@ -164,12 +152,6 @@ void SetReturnCode_rshelllines(uint16_t rc)
     gwLowRC = rc;
 }
 
-//////////////////////////////////////////////////////////////////////////////////
-//
-RSL_FUNC(Bool32) RSL_Done()
-{
-	return TRUE;
-}
 
 //////////////////////////////////////////////////////////////////////////////////
 //
@@ -182,23 +164,6 @@ RSL_FUNC(uint32_t) RSL_GetReturnCode()
     return rc;
 }
 
-//////////////////////////////////////////////////////////////////////////////////
-//
-RSL_FUNC(char *) RSL_GetReturnString(uint32_t dwError)
-{
-	uint16_t rc = (uint16_t)(dwError & 0xFFFF) + IDS_ERR_NO;
-	static char szBuffer[512];
-
-	if( dwError >> 16 != gwHeightRC)
-		gwLowRC = IDS_ERR_NOTIMPLEMENT;
-
-	if( rc >= IDS_ERR_NO )
-		LoadString(ghInst,rc,(char *)szBuffer,sizeof(szBuffer));
-	else
-		return NULL;
-
-	return szBuffer;
-}
 
 
 //////////////////////////////////////////////////////////////////////////////////
@@ -431,15 +396,6 @@ struct FictInterval
 
 
 
-RSHELLLINES_FUNC( Bool32) RSL_CorrectDoubleLines(CLINE_line hLine1, CLINE_line hLine2)
-{
-	return TRUE;
-}
-
-RSHELLLINES_FUNC( Bool32)     RSL_SplitLine(CLINE_line hLine, CLINE_container hContainer)
-{
-	return TRUE;
-}
 
 
 
@@ -459,26 +415,12 @@ RSHELLLINES_FUNC( Bool32)     RSL_SplitLine(CLINE_line hLine, CLINE_container hC
 
 
 
-RSHELLLINES_FUNC( void) DrawFriendLines(CLINE_container hContainer, GLM* friendlinesmass)
-{
-}
 
 
-RSHELLLINES_FUNC( void) DrawLosedVerticalLines(GLM* friendlinesmass, int CountLines)
-{
-}
 
-RSHELLLINES_FUNC( void) DrowAllLines(CLINE_container hContainer, Handle hDrowAllLines)
-{
-}
 
-RSHELLLINES_FUNC( void) DrawBigComps(CLINE_container hContainer)
-{
-}
 
-RSHELLLINES_FUNC( void) DrawFragsForAllLines(CLINE_container hContainer, Handle hDebugDrawAllLineFragments)
-{
-}
+
 
 RSHELLLINES_FUNC( void) InitLine(DLine* linedata)
 {
@@ -488,46 +430,12 @@ RSHELLLINES_FUNC( void) FindDotLines(CCOM_handle hCCOM,CPAGE_page hCPAGE, CLINE_
 {
 }
 
-RSHELLLINES_FUNC( Bool32) CheckSeparationPoints(CLINE_line hLine, CLINE_comp hComp)
-{
-    return FALSE;
-}
 
-RSHELLLINES_FUNC( Bool) SL_GetRaster(Rect32* rect, uchar** ppData, PAGEINFO* page_info)
-{
-    return TRUE;
-}
 
-RSHELLLINES_FUNC( void) SetLinesAndCompsRelationship(CLINE_container hContainer, CLINE_container hFictContainer)
-{
-}
 
-RSHELLLINES_FUNC(void) FindFriendLines(CLINE_container hContainer, GLM* friendlinesmass)
-{
-}
 
-RSHELLLINES_FUNC(void) FindGroupOfExtensibleLines(CLINE_container hContainer, GLM* friendlinesmass, Bool32 IfDrawResult)
-{
-}
 
-RSHELLLINES_FUNC(int32_t) RSL_VerifyShortLine(CPDLine pLine, CCOM_handle hCCOM, PAGEINFO* page_info, uchar lang, uchar debug_flags, int32_t *cross_point)
-{
-    return 0;
-}
 
-RSHELLLINES_FUNC(Bool32) GetNextPartOfLine(CLINE_container hContainer, CLINE_line hLine)
-{
-    return FALSE;
-}
 
-Bool32 SetExtLines(CLINE_container hExtContainer, CLINE_container hContainer, CLINE_line* hLinesMass,
-                   int32_t CountLines)
-{
-    return FALSE;
-}
 
-int32_t CountBlackRaster(CPDLine pLine, CPDLine pLineExt, Bool32 IsHor, int32_t delta, Handle hDrawRaster)
-{
-    return 0;
-}
 

@@ -77,8 +77,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 uint16_t      gwHeightRC_rver = 0;      // Уникальный номер библиотеки в одном сеансе
 uint16_t      gwLowRC_rver    = ER_ROUGH_NONE;      // Ошибки в работе библиотеки
 static HANDLE      ghStorage  = NULL;   // Указатель на хранилище
-static HANDLE      ghInst     = NULL;   // Указатель на свое окно
-static char szBuffer[512];               // Для докладов наверх
 Handle RltVertix_VL; // корневая вершина отладки для верификации линий
 /*------------extern functions------------------------------------------------*/
 /*------------own functions---------------------------------------------------*/
@@ -166,107 +164,6 @@ RVERLINE_FUNC(uint32_t) RVERLINE_GetReturnCode()
 	return (uint32_t)(gwHeightRC_rver<<16)|(gwLowRC_rver);
 }
 /*----------------------------------------------------------------------------*/
-RVERLINE_FUNC(char *) RVERLINE_GetReturnString(uint32_t dwError)
-{
-	uchar  err8, err8_1;
-	uint16_t err16;
-	char  Work[256];
-	if (gwHeightRC_rver==0)
-	{
-		err8 = (uchar)ER_ROUGH_CALL_REFUSED;
-		gwLowRC_rver = (uint16_t)(err8<<8);
-		err8 = (uchar)ER_DETAIL_WAS_NOT_INIT;
-		gwLowRC_rver |= (uint16_t)err8;
-		return NULL;
-	}
-	if (dwError >> 16 != gwHeightRC_rver)
-	{
-		err8 = (uchar)ER_ROUGH_OTHER_LIBRARY;
-		gwLowRC_rver = (uint16_t)(err8<<8);
-		err8 = (uchar)ER_DETAIL_NO_COMMENT;
-		gwLowRC_rver |= (uint16_t)err8;
-		return NULL;
-	}
-	err16  = (uint16_t)(dwError & 0xFFFF);
-	err8   = (uchar)((err16/256) & 255);
-	err8_1 = (uchar)(err16 & 255);
-	LoadString ((HINSTANCE)ghInst, err16, (char *)szBuffer, sizeof (szBuffer));
-	switch (err8)
-	{
-		case ER_ROUGH_NONE :
-			sprintf ((char *)szBuffer, "RVERLINE : Ошибок нет.");
-			break;
-		case ER_ROUGH_OTHER_LIBRARY :
-			sprintf ((char *)szBuffer, "RVERLINE : Ошибка другой библиотеки.");
-			break;
-		case ER_ROUGH_NOT_SUCH_ERROR_CODE :
-			sprintf ((char *)szBuffer, "RVERLINE : Нет такого кода ошибки.");
-			break;
-		case ER_ROUGH_CALL_REFUSED :
-			sprintf ((char *)szBuffer, "RVERLINE : Игнорирование вызова.");
-			break;
-		case ER_ROUGH_NORMAL :
-			sprintf ((char *)szBuffer, "RVERLINE : Ошибка.");
-			break;
-		default :
-			err8 = (uchar)ER_ROUGH_NOT_SUCH_ERROR_CODE;
-			gwLowRC_rver = (uint16_t)(err8<<8);
-			err8 = (uchar)ER_DETAIL_NO_COMMENT;
-			gwLowRC_rver |= (uint16_t)err8;
-			return NULL;
-	}
-	switch (err8)
-	{
-		case ER_ROUGH_CALL_REFUSED :
-		case ER_ROUGH_NORMAL :
-			Work[0] = '\0';
-			switch (err8_1)
-			{
-				case ER_DETAIL_WAS_YET_INIT :
-					sprintf (Work, " Инициализация уже была.");
-					break;
-				case ER_DETAIL_WAS_NOT_INIT :
-					sprintf (Work, " Инициализации еще не было.");
-					break;
-				case ER_DETAIL_BAD_UNICAL_NUMBER :
-					sprintf (Work, " Плохой уникальный номер.");
-					break;
-				case ER_DETAIL_TOO_MUCH_CALLS :
-					sprintf (Work, " Слишком много вызовов.");
-					break;
-				case ER_DETAIL_NOT_MADE_SUCH_DATA :
-					sprintf (Work, " Не изготовляю такие данные.");
-					break;
-				case ER_DETAIL_EMPTY_FUNC :
-					sprintf (Work, " Содержательная часть функции отсутствует.");
-					break;
-				case ER_DETAIL_MAKET_FUNC :
-					sprintf (Work, " Функция-макет (выдуманные входные данные).");
-					break;
-				case ER_DETAIL_BAD_PARAMETRS :
-					sprintf (Work, " Плохие параметры.");
-					break;
-				case ER_DETAIL_NO_MEMORY :
-					sprintf (Work, " Нет памяти.");
-					break;
-				case ER_DETAIL_FUNC_CPAGE :
-					sprintf (Work, " Ошибка вызванной функции из 'CPAGE'.");
-					break;
-				case ER_DETAIL_FUNC_DPUMA :
-					sprintf (Work, " Ошибка вызванной функции из 'DPUMA'.");
-					break;
-				case ER_DETAIL_NONE :
-				case ER_DETAIL_NO_COMMENT :
-				default :
-					break;
-			}
-			strcat ((char *)szBuffer, Work);
-			break;
-		default :
-			break;
-	}
-	return szBuffer;
-}
 /*----------------------------------------------------------------------------*/
 /*----------------------------------------------------------------------------*/
 void SetReturnCode_rverline(uint16_t rc)

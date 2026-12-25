@@ -105,50 +105,8 @@ Bool32 BLOCK::operator == (BLOCK & Block)
 
 	return FALSE;
 }
-//##############################
-Bool32 BLOCK::Restore(Handle from)
-{
-	if( myRead(from,&UserNum,sizeof(UserNum))==sizeof(UserNum) &&
-		myRead(from,&Flags,sizeof(Flags))==sizeof(Flags) &&
-		DATA::Restore(from) &&
-		myRead(from,&InterNum,sizeof(InterNum))==sizeof(InterNum))
-	   return TRUE;
-
-	return FALSE;
-}
-//##############################
-Bool32 BLOCK::SaveCompress(Handle to)
-{
-	if( myWrite(to,&UserNum,sizeof(UserNum))==sizeof(UserNum) &&
-		myWrite(to,&Flags,sizeof(Flags))==sizeof(Flags) &&
-		DATA::SaveCompress(to) &&
-		myWrite(to,&InterNum,sizeof(InterNum))==sizeof(InterNum))
-	   return TRUE;
-
-	return FALSE;
-}
-//##############################
-Bool32 BLOCK::RestoreCompress(Handle from)
-{
-	if( myRead(from,&UserNum,sizeof(UserNum))==sizeof(UserNum) &&
-		myRead(from,&Flags,sizeof(Flags))==sizeof(Flags) &&
-		DATA::RestoreCompress(from) &&
-		myRead(from,&InterNum,sizeof(InterNum))==sizeof(InterNum))
-	   return TRUE;
-
-	return FALSE;
-}
 
 static 	CPAGE_CONVERTOR s_ConvertorBlocks = {0,DefConvertBlock};
-//#################################
-CPAGE_CONVERTOR SetConvertorBlocks(CPAGE_CONVERTOR convertor)
-{
-	CPAGE_CONVERTOR old = s_ConvertorBlocks;
-
-	s_ConvertorBlocks = convertor;
-
-	return old;
-}
 //#################################
 uint32_t BLOCK::Convert(CPAGE_type type,void * lpdata,uint32_t size)
 {

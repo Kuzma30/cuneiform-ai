@@ -2459,10 +2459,3 @@ if( LOCAL[i]>l && LOCAL_W[i]>d )
 return FALSE;
 }
 
-DIF_FUNC(int16_t) DIF_GetNoCutPoint(uchar *RASTER, int16_t Wx, uchar NWIDTH, uchar NLENGTH)
-{
-int16_t f=FOOT_HEI( RASTER, Wx, NWIDTH, NLENGTH);
-if( f!=2 || f==2 && (LOCAL[0]-(LOCAL_W[0]+1)/2)>(LOCAL_W[0]+1)/2 )
-	return 0;
-return LOCAL[1]+(LOCAL_W[1]+1)/2;
-}

@@ -300,8 +300,6 @@ int  GetERR(char *NameFunc);
 #ifndef WIN_MOD
 /*
 	int GetPrivateProfileInt(char *section, char *key, int Default, char *name);
-	int GetPrivateProfileString(char *section, char *key, char *Default,
-			char *result,int maxsize, char *name);
 */
 #endif
 

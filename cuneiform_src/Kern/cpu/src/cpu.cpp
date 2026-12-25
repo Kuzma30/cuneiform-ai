@@ -211,49 +211,5 @@ return 386;
 #endif
 }
 
-int get_CPUID_EDX_BIT(int mask)
-{
-#ifdef _MSC_VER
-int retu=0;
-_asm{
-;
-; CPUID studies
-;
-	mov		eax	,	0
-    CPUID0
-	cmp		ebx,	0756E6547h ;"Genu"
-    mov     ebx,    0
-	jne		END
-	cmp		edx,	049656E69h ;"ineI"
-	jne		END
-    cmp		ecx,	06C65746Eh ;"ntel"
 
-	jne		END
-	mov		eax	,	1
-    CPUID0
-    mov     ecx,    mask
-	test	edx	,	ecx
-	jz		END
-	mov		ebx	,	1  ; mask & EDX  != 0
-    }
-END :
-_asm{
-	mov     retu, ebx
-    }
-    return retu;
-#else
-    return 0;
-#endif
-}
 
-int get_MMX(void)
-{
-	return get_CPUID_EDX_BIT(0x800000);
-
-}
-
-int get_XMM(void)
-{
-	return get_CPUID_EDX_BIT(0x2000000);
-
-}

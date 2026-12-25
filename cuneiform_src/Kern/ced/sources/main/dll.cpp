@@ -72,7 +72,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 static uint16_t            gwHeightRC = 0;
 static uint32_t            gwRC = 0;
 //static uint32_t			length=0;		//length of current block
-static HINSTANCE            ghInst =  NULL;
 //////////////////////////////////////////////////////////////////////////////////
 //
 CED_FUNC(Bool32) CED_Init(uint16_t wHeightCode,HANDLE hStorage)
@@ -119,81 +118,9 @@ return GetReturnCode_ced()==0?1:GetReturnCode_ced();
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-CED_FUNC(Bool32) CED_Done()
-{
-	return 0;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
 CED_FUNC(uint32_t) CED_GetReturnCode()
 {
 	return gwRC;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-CED_FUNC(char *) CED_GetReturnString(uint32_t dwError)
-{
-	static char szBuffer[512];
-	uint16_t low = (uint16_t)(dwError &  0xFFFF);
-	uint16_t hei = (uint16_t)(dwError >> 16);
-
-	if(hei == gwHeightRC)
-	{
-		if(!LoadString(ghInst,low + IDS_ERR_NO,(char *)szBuffer,sizeof(szBuffer)))
-			LoadString(ghInst,IDS_ERR_NOTIMPLEMENT,(char *)szBuffer,sizeof(szBuffer));
-	}
-	else
-	{
-		char * p = GetModulesString(dwError);
-		if(p)
-			return p;
-		LoadString(ghInst,IDS_ERR_NOTIMPLEMENT,(char *)szBuffer,sizeof(szBuffer));
-	}
-
-	return szBuffer;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-CED_FUNC(Bool32) CED_SetImportData(uint32_t dwType, void * pData)
-{
-#define CASE_FUNCTION(a)	case CED_FN##a:	a=(FN##a)pData; break
-	Bool32 rc = TRUE;
-	gwRC = 0;
-	switch(dwType)
-	{
-CASE_FUNCTION(CED_BitmapRef);
-CASE_FUNCTION(CED_TextRef);
-CASE_FUNCTION(CED_FontKegl);
-CASE_FUNCTION(CED_Kegl);
-CASE_FUNCTION(CED_Shift);
-CASE_FUNCTION(CED_RetrieveLevel);
-CASE_FUNCTION(CED_Underline);
-CASE_FUNCTION(CED_DensPrint);
-CASE_FUNCTION(CED_Tabul);
-CASE_FUNCTION(CED_TablTabul);
-CASE_FUNCTION(CED_SheetDiskDescr);
-CASE_FUNCTION(CED_FragmDiskDescr);
-CASE_FUNCTION(CED_FragmDisk);
-CASE_FUNCTION(CED_StepBack);
-CASE_FUNCTION(CED_LineBeg);
-CASE_FUNCTION(CED_Position);
-CASE_FUNCTION(CED_EdTagLanguage);
-CASE_FUNCTION(CED_TableConformSizes);
-CASE_FUNCTION(CED_GroupWords);
-CASE_FUNCTION(CED_GroupSymbols);
-CASE_FUNCTION(CED_Border);
-CASE_FUNCTION(CED_TableHeader);
-CASE_FUNCTION(CED_ListOfFragments);
-CASE_FUNCTION(CED_Extention);
-CASE_FUNCTION(CED_ExtentionNew);
-CASE_FUNCTION(CED_Aksant);
-CASE_FUNCTION(CED_Letter);
-	 default:
-		SetReturnCode_ced(IDS_ERR_NOTIMPLEMENT);
-		rc = FALSE;
-	}
-#undef CASE_FUNCTION
-return rc;
 }
 
 void SetReturnCode_ced(uint32_t rc)
@@ -225,20 +152,6 @@ uint16_t hei = (uint16_t)(gwRC >> 16);
 return rc;
 }
 
-char * GetModulesString(uint32_t dwError)
-{
-	uint16_t hei = (uint16_t)(dwError >> 16);
-	static char szString[512] ;
-	sprintf(szString,"Unknown code error 0x%X",dwError);
-
-		switch(hei)
-		{
-		case PUMA_MODULE_CFIO:
-			sprintf(szString,"%s",CFIO_GetReturnString(dwError));
-			return szString;
-		}
-	return szString;
-}
 
 
 //////////////////////////////////////////////////////////////////////////////////

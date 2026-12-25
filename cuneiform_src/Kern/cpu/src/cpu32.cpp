@@ -69,24 +69,4 @@ CPU_FUNC(int) GetCPUName(void)
 #endif
 }
 
-CPU_FUNC(int) Get_MMX(void)
-{
-#ifdef PC_TYPE
 
-	extern int get_MMX();
-	return get_MMX();
-#else
-	return 0;
-#endif
-}
-
-CPU_FUNC(int) Get_XMM(void)
-{
-#ifdef PC_TYPE
-
-	extern int get_XMM();
-	return get_XMM();
-#else
-	return 0;
-#endif
-}

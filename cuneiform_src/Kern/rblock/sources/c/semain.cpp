@@ -91,29 +91,3 @@ void SE_FreeAllData (void)
 # endif
 }
 
-void StringsExtract (void)
-{
-    if (pBlocksList == NULL)
-        return;
-
-# ifdef SE_DEBUG
-    if (SE_DebugGraphicsLevel > 0)
-        LT_GraphicsOpen ();
-# endif
-
-    RootsRestoreNonLayoutData_ForDustAndRemoved ();
-    BlocksAccessTableBuild ();
-    BlocksHystogramsBuild ();
-
-    nCurrentFillingRoots = 0;
-
-    for (nCurrentBlock = nMinBlock; nCurrentBlock <= nMaxBlock; nCurrentBlock++)
-    {
-        pCurrentBlock = pBlockPointer [nCurrentBlock];
-
-        if (pCurrentBlock != NULL)
-            StringsForming ();
-    }
-
-    SE_FreeAllData ();
-}

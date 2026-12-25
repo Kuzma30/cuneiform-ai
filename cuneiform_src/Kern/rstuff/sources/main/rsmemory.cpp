@@ -103,17 +103,7 @@ int WorkMemSize=0;
 #define RSTUFF
 char cCommentBuffer[CFIO_MAX_COMMENT];
 
-void    RSTUFFComment(const char *Comment)
-{
-	uint32_t Len = strlen(Comment);
-	strncpy(cCommentBuffer, Comment, (Len < CFIO_MAX_COMMENT ? Len : CFIO_MAX_COMMENT - 1 ) );
-}
 
-void *	RSTUFFDAlloc(uint32_t stAllocateBlock, const char *Comment)
-{
-	RSTUFFComment(Comment);
-	return RSTUFFAlloc(stAllocateBlock);
-}
 
 void *	RSTUFFAlloc(uint32_t stAllocateBlock)
 {

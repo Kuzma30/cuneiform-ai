@@ -365,44 +365,6 @@ else
 return ret;
 }
 
-int32_t lnhead_stick_get_incline(lnhead *lin,int16_t dy,int16_t dx)
-{
-int16_t wide,opt,left_mode,right_mode,inc_v, nc, num_angles,f_a;
-STICK_CHARS left_chars,right_chars;
-STICK_SIGNUMS signums;
-
-  memset(GL_left0, 0xFF, dy );
-  memset(GL_right0,0xFF, dy );
-
-	if( (nc = lnhead_to_centers(lin,dx,GL_center,GL_left0,GL_right0))==0 )
-    return(-1);  /* too many Int16ervals */
-
-if ( num_of_lines (GL_center, nc, dy, GL_hist_int) )
-  return(-1); /* non stick:>1lines*/
-
-num_angles =   sizeof(stick_inc)/sizeof(stick_inc[0]);
-f_a=first_tg(stick_inc, num_angles,nIncline );
-num_angles=MIN((dx*2048/dy)>800?LIMIT_OF_ANGLES+4:LIMIT_OF_ANGLES,
-           (int16_t)(sizeof(stick_inc)/sizeof(stick_inc[0])-f_a-1));
-
-if( make_center_line_dif(GL_center,(int16_t)(nc-(GL_center[nc-1].len==1)),
-		     GL_left0, GL_right0,dy, dx,
-		     &stick_inc[f_a], num_angles, GL_tab_angle,
-         0, 0, 1, 0, &wide, GL_hooks, &inc_v, 1) ) // with correct
-  return(-1); /* abnormal set of ceneters : silmular to (,) or */
-		   /* not exist center-line                         */
-
-opt = ((MAX( GL_tab_angle[0], GL_tab_angle[dy-1] ))>>1)<<1;
-abris_expansion (GL_left0, GL_right0, dy, dx, GL_tab_angle);
-
-set_stick_char (GL_left0, GL_right0, GL_hooks, dy, dx, opt, wide,
-		(int16_t)(opt - MIN ( GL_tab_angle[0], GL_tab_angle[dy-1] )),
-		0, 0, 0, 0,  0,		// NB: LAST ZERO PAR - inc_num (?????)
-		&left_chars, &right_chars, &signums,
-		&left_mode, &right_mode);
-
-return signums.incline;
-}
 
 
 static int16_t lnhead_to_centers(lnhead *lin, int16_t wid,

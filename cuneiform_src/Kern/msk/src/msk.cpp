@@ -600,41 +600,6 @@ MSK_FUNC(Bool32)  MSKSetHndTab(int hndTab)
 
 
 
-MSK_FUNC(Bool32)  MSKRecogNDX(
-        RecRaster  *recraster, // raster description
-        RecVersions *Indres           )
-{
-    short hor,ver,lett_coo[4],i,err;
-    uint16_t  *buff_image;
-
-    err=0;
-    hor=(short)(recraster->lnPixWidth);
-    ver=(short)(recraster->lnPixHeight);
-    lett_coo[0]=lett_coo[1]=(short)(0);
-    lett_coo[2]=hor-1;
-    lett_coo[3]=ver-1;
-    hor=((hor+63)>>6)<<6;
-    buff_image=(uint16_t*)((Bool16  *)(recraster->Raster));
-
-    nm=0;
-    err=(int16_t) recindexNDX(hor,ver,lett_coo,(uchar)(0),
-                            buff_image);
-    if (err!=0)
-        return FALSE;
-
-    Indres->lnAltCnt=nm;
-    for (i=0;i<nm;i++)
-    {
-        Indres->Alt[i].Prob=255;
-        //		if (lst[i]!=-1)
-        Indres->Alt[i].Code    = abn1[lst[i]];
-        Indres->Alt[i].CodeExt = 0;
-        Indres->Alt[i].Method  = REC_METHOD_MSK;
-    }
-    Indres->Alt[i].Code=0;
-
-    return TRUE;
-}
 
 /******************************************************************/
 /******************************************************************/
@@ -703,38 +668,6 @@ short recindex
 }
 
 
-short recindexNDX
-        (short hor,           // input
-         short ver,           // input
-         short *lett_coo,      // input
-         uchar buff_col,      // input
-         uint16_t  *buff_image    // input
-         )
-{
-    unsigned short i1,i2,j1,j2,j11;
-    uint16_t iob[16];
-    uint16_t  list[2],meas[6];
-    iob[0]=0;
-    if( (lett_coo[0]+8>lett_coo[2] && lett_coo[1]+8>lett_coo[3]) ||
-        lett_coo[2] >= hor || lett_coo[3] >= ver )
-        return -1;
-
-    if( lett_coo[2]-lett_coo[0]>=200 || lett_coo[3]-lett_coo[1]>=300 )
-    {err=5; goto ret;}
-
-    i1=lett_coo[1];
-    i2=lett_coo[3];
-    j11=j1=lett_coo[0];
-    j2=lett_coo[2];
-
-    chn_mat1 (hor,buff_image,buff_col,i1,j1,i2,j2,iob,16,0,0,15,15);
-
-    det_symn(iob,list,meas);
-    err=1;
-    ret:
-    if (err==1) return 0;
-    else return err?err:99;
-}
 
 
 
@@ -891,93 +824,6 @@ int chn_mat(int16_t coo,uint16_t  *bgf,uchar bgf_col,
 /**       coordinates of output matrix.          **/
 /**************************************************/
 /***/
-int chn_mat1(short coo,uint16_t *bgfff,char buff_col,short i1,
-             short j1,short i2,short j2,unsigned short *ss,
-             short co1,short k0,short l0,short k1,short l1) {
-    int j,ii,jj,ii1,jj1,pp;
-    int co,n,m,i,k,iiold,jjold;
-    int tabi[300],tabj[300];
-
-    co=coo>>4;
-
-    if (i2<=i1 || j2<=j1) return(-1);
-
-    for (i=k0;i<=k1;i++)
-        ss[i]=0;
-
-    ii1=0;
-    for (i=0;i<=i2-i1;i++)
-    {
-        tabi[i]=( ii1 )  /(i2-i1)  ;
-        if (i==i2-i1)
-            tabi[i]=k1-k0;
-        ii1+=(k1-k0);
-    }
-    ii1=0;
-    for (i=0;i<=j2-j1;i++)
-    {
-        tabj[i]=( ii1 )  /(j2-j1)  ;
-        if (i==j2-j1)
-            tabj[i]=l1-l0;
-        ii1+=(l1-l0);
-    }
-
-    pp=co*i1  + (j1>>4);
-    jjold=0;
-    iiold=0;
-    jj1=99;
-    for (i=0;i<=i2-i1;i++)
-    {
-        n=0;
-        m=j1%16;
-        ii=tabi[i];
-        if (ii!=iiold)
-        {
-            iiold=ii;
-            if (jjold>=3 && ii>1 && ii<14)
-            {
-                for (jj=0;jj<=jj1;jj++)
-                    ss[ii-1]&=ist1[jj];
-                jjold=0; jj1=14;
-            }
-        }
-        k=0;
-        for (j=0;j<=j2-j1;j++)
-        {
-            jj=tabj[j];
-            if( bgfff[pp+n]&ist0[m] )
-            {
-                ss[ii]|=ist0[jj];
-                if (!k)
-                {
-                    if (jjold<3 && ii>1 && ii<14)
-                    {
-                        if (jj<=4)
-                        {
-                            jjold=0;
-                            jj1=14;
-                        }
-                        else
-                        {
-                            jjold++;
-                            jj1=MIN(jj-1,jj1);
-                        }
-                    }
-                    k=1;
-                }
-            }
-            if (m==15)
-            {
-                m=0;
-                n++;
-            }
-            else
-                m++;
-        }
-        pp+=co;
-    }
-    return(0);
-}
 
 
 /**************************************************/
@@ -990,67 +836,6 @@ if ( loc_iobraz[NUM]&loc_i_abn1[NUM]) goto nex_i; \
     }
 
 #define LIMIT 1
-short det_symn(unsigned short iobraz[], unsigned short list[], unsigned short meas[])
-{
-    short l,n1,m1;
-    unsigned int *loc_i_abn1, loc_iobraz[16];
-    int i;
-
-    for(i=0;i<16;i++)
-        loc_iobraz[i] = iobraz[i];
-
-    meas[0]=999;
-    l=nm=0;
-
-    for (i=0;i<MAX_ABC1;i++)
-    {
-        meas[3]=0;
-        if (!alphabet[abn1[i]]) continue;
-
-        loc_i_abn1 = i_abn1[i];
-        CYKL(0);
-        CYKL(1);
-        CYKL(2);
-        CYKL(3);
-        CYKL(4);
-        CYKL(5);
-        CYKL(6);
-        CYKL(7);
-
-        CYKL(8);
-        CYKL(9);
-        CYKL(10);
-        CYKL(11);
-        CYKL(12);
-        CYKL(13);
-        CYKL(14);
-        CYKL(15);
-
-
-        for (n1=0;n1<nm;n1++)
-            if (meas[3]<ms[n1]) break;
-        if (n1>0 && abn1[i]==abn1[lst[n1-1]])
-            goto nex_i;
-        if (n1+1<nm && abn1[i]==abn1[lst[n1+1]])
-        {
-            ms[n1+1]=meas[3];
-            goto nex_i;
-        }
-        if (nm)
-            for (m1=nm;m1>n1;m1--)
-                if (m1<MAX_NM1) {lst[m1]=lst[m1-1]; ms[m1]=ms[m1-1];}
-        ms[n1]=meas[3]; lst[n1]=i;
-        if (nm<MAX_NM1) nm++;
-        if (n1>0) goto nex_i;
-
-        l=1; lst[0]=list[0]=i; ms[0]=meas[0]=meas[3];
-        if (!meas[3]) goto ret;
-        nex_i:
-        ;
-    }
-    ret:
-    return(l);
-}
 /////////
 /// end sors fun
 ///

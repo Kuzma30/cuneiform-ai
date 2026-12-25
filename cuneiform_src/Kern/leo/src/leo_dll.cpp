@@ -124,13 +124,6 @@ extern uchar leo_alpha_type, prn_roma_regim;
 extern unsigned char alphabet[256];
 extern int32_t leo_stick_nose_1;
 
-///
-LEO_FUNC(int32_t)   LEO_Str2FldNo(int32_t  str_no)
-{
-if( str_no>=MAX_FIELDS || str_no<=0 )
-   return -1;
-return fields_tab[str_no];
-}
 
 
 
@@ -234,22 +227,6 @@ return TRUE;
 }
 
 
-Bool32 leo_init_ndx(void)
-{
-
-if( !leo_init_r35_ndx )
-    {
-    if( R35InitNDX() )
-        leo_init_r35_ndx = TRUE;
-    else
-        {
-        LEO_error_code=ER_LEO_NOINIT_R35;
-        return FALSE;
-        }
-  }
-
-return TRUE;
-}
 
 
 LEO_FUNC(Bool32)  LEOInit(void)
@@ -279,23 +256,7 @@ if( access("C:\\method.txt",0)!=-1) // DEBUG
 return TRUE;
 }
 
-LEO_FUNC(Bool32)  LEOInitPass2( void )
-{
-leo_enable_fon_recog=FALSE;
-if( _access(".\\tmp\\page.ctb",0)==-1) // DEBUG mode
-    return FALSE;
-FONDone();
-if( FONInit(".\\tmp\\page.ctb")<1 )
-    return FALSE;
-leo_enable_fon_recog=TRUE;
-return TRUE;
-}
 
-LEO_FUNC(void)  LEODonePass2(void)
-{
-FONDone();
-return;
-}
 
 LEO_FUNC(void)  LEOFreeAlphabets(void)
 {
@@ -348,60 +309,9 @@ if( fp_glob )
 return ;
 }
 
-LEO_FUNC(void) LEOCloseCont(void)
-{
-leo_close_cont_temp();
-return ;
-}
-
-LEO_FUNC(int32_t) LEOOpenCont(void)
-{
-return leo_open_cont_temp();
-}
 
 
-LEO_FUNC(Bool32)  LEOPushAlphabetType(uchar alpha_valid, uchar isPrint)
-{
-char my_alpha_cap[]="��������������������������������";
-char my_digit[]="0123456789";
-char my_roma[]="VIX"; //MCD";
-char my_alpha_cap_and_digit[]="��������������������������������/0123456789";
-char *palph, al[256]={0};
 
-
-if( save_isPrint==isPrint && save_alpha_valid==alpha_valid )
-    return TRUE;
-else
-    {
-    save_alpha_valid=alpha_valid;
-    save_isPrint    =isPrint;
-    }
-
-switch( alpha_valid&15 )
-    {
-    case LEO_VALID_ALL:
-        palph = my_alpha_cap_and_digit;
-        break;
-    case LEO_VALID_RUSSIAN:
-        palph = my_alpha_cap;
-        break;
-    case LEO_VALID_DIGIT:
-        palph = my_digit;
-        break;
-    case LEO_VALID_LATIN:
-        palph = my_roma;
-        break;
-    default:
-        return FALSE;
-    }
-while( *palph )
-    {
-    al[ (uchar)*palph++ ]=1;
-    }
-
-nIsPrint = isPrint;
-return LEOSetAlphabet( al );
-}
 
 
 uchar leo_register_alphabet(char alphabet[])
@@ -539,40 +449,15 @@ memset(&fields_tab[0],0,MAX_FIELDS);
 return leo_enable_stored;
 }
 
-LEO_FUNC(int16_t) LEOGetErr(void)
-{
-return LEO_error_code;
-}
-
-
-
-LEO_FUNC(void) LEOSortVersProb(RecVersions *v)
-{
-leo_sort_vers_prob(v);
-return;
-}
 
 
 
 
 
 
-LEO_FUNC(char *) LEOGetMetName(int32_t method, char *met_name)
-{
-switch( method )
-    {
-    case    REC_METHOD_3X5: strcpy(met_name,"3x5");break;
-    case    REC_METHOD_MSK: strcpy(met_name,"msk");break;
-    case    REC_METHOD_EVN: strcpy(met_name,"evn");break;
-    case    REC_METHOD_NDX: strcpy(met_name,"ndx");break;
-    case    REC_METHOD_SCE: strcpy(met_name,"sce");break;
-    case    REC_METHOD_FINAL: strcpy(met_name,"fin");break;
-    case    REC_METHOD_FON: strcpy(met_name,"fon");break;
-	case    REC_METHOD_CNT: strcpy(met_name,"cnt");break;
-    default               : strcpy(met_name,"unknown");break;
-    }
-return  met_name;
-}
+
+
+
 
 LEO_FUNC(Bool32)  LEORecogPrintChar( RecObject*  object )
 {
@@ -732,95 +617,9 @@ for(i=0;i<n;i++)
 return TRUE;
 }
 
-static Bool32 leo_choise_fon_or_leo_absent(uchar p_fon,uchar p_leo)
-{
-if( p_fon>200 )
-    {
-	if( p_leo<240 && p_fon>254 )
-        return TRUE; // heigh FON & low LEO
-	if( p_leo<220 && p_fon>253 )
-        return TRUE; // heigh FON & low LEO
-    if( p_leo<180 && p_fon>250 )
-        return TRUE; // heigh FON & low LEO
-	if( p_leo<140 && p_fon>220 )
-        return TRUE; // heigh FON & low LEO
-	if( p_leo<100 && p_fon>200 )
-        return TRUE; // heigh FON & low LEO
-    return FALSE; // low LEO or heigh FON
-    }
-return FALSE; // low FON
-}
 
-static Bool32 leo_choise_fon_or_leo(uchar p_fon,uchar p_leo)
-{
-if( p_fon>200 )
-    {
-    if( p_leo>253  )
-        return FALSE; // heigh LEO & low FON
-    if( p_leo>240 && p_fon<240 )
-        return FALSE; // heigh LEO & low FON
-    if( p_leo>220 && p_fon<230 )
-        return FALSE; // heigh LEO & low FON
-    if( p_leo>200 && p_fon<200 )
-        return FALSE; // heigh LEO & low FON
-    return TRUE; // low LEO or heigh FON
-    }
-return FALSE; // low FON
-}
 
-static Bool32 leo_near_letters(RecVersions *fon,uchar leo_code)
-{
-if( fon->lnAltCnt<2 )
-    return FALSE;
-if( !(leo_strchr_codes_ansi((uchar*)("0��"),  fon->Alt[0].Code) &&
-      leo_strchr_codes_ansi((uchar*)("0��"),  leo_code) &&
-      leo_strchr_codes_ansi((uchar*)("0��"),  fon->Alt[1].Code)) &&
-    !(leo_strchr_codes_ansi((uchar*)("3��"),  fon->Alt[0].Code) &&
-      leo_strchr_codes_ansi((uchar*)("3��"),  leo_code) &&
-      leo_strchr_codes_ansi((uchar*)("3��"),  fon->Alt[1].Code)) &&
-    !(leo_strchr_codes_ansi((uchar*)("����"), fon->Alt[0].Code) &&
-      leo_strchr_codes_ansi((uchar*)("����"), leo_code) &&
-      leo_strchr_codes_ansi((uchar*)("����"), fon->Alt[1].Code)) &&
-    !(leo_strchr_codes_ansi((uchar*)("����"), fon->Alt[0].Code) &&
-      leo_strchr_codes_ansi((uchar*)("����"), leo_code) &&
-      leo_strchr_codes_ansi((uchar*)("����"), fon->Alt[1].Code)) &&
-    !(leo_strchr_codes_ansi((uchar*)("�6"), fon->Alt[0].Code) &&
-      leo_strchr_codes_ansi((uchar*)("�6"), leo_code) &&
-      leo_strchr_codes_ansi((uchar*)("�6"), fon->Alt[1].Code)))
-    return FALSE;
-return (fon->Alt[0].Prob-fon->Alt[1].Prob<5);
-}
 
-static void data2RecVersions( uchar *data, RecVersions *ver)
-{
-int32_t k;
-ver->lnAltCnt        = data[16];
-ver->Alt[0].Code     = data[3];
-ver->Alt[0].Prob     = data[14];
-ver->Alt[0].Method   = data[28];
-for(k=1;k<ver->lnAltCnt;k++)
-  {
-  ver->Alt[k].Code     = data[17+k*2];
-  ver->Alt[k].Prob     = data[18+k*2];
-  ver->Alt[k].Method   = data[28+k];
-  }
-return;
-}
-static void RecVersions2data(  RecVersions *ver, uchar *data)
-{
-int32_t k;
- data[16]= (uchar)ver->lnAltCnt;
- data[3] = ver->Alt[0].Code    ;
- data[14]= ver->Alt[0].Prob    ;
- data[28]= ver->Alt[0].Method  ;
-for(k=1;k<ver->lnAltCnt;k++)
-  {
-  data[17+k*2]= ver->Alt[k].Code     ;
-  data[18+k*2]= ver->Alt[k].Prob     ;
-  data[28+k]  = ver->Alt[k].Method   ;
-  }
-return;
-}
 
 
 
@@ -829,341 +628,22 @@ return;
 #define VERY_GOOD_FON 245
 //////////////////
 // ���������� ����� ������
-static int GetNewProb(int oldRec,int newRec,int nice)
-{
- int addRec=2;
-
-    if(oldRec >= 254)
-      return oldRec;
-
-	if( newRec < 220 )
-		return oldRec;
-
-	if( newRec > VERY_GOOD_FON)
-	{
-		addRec = 30;
-		newRec = MAX(newRec,nice);
-	}
-	else if(newRec > 240)
-		addRec = 20;
-    else if(newRec > 230)
-		addRec = 10;
-	else addRec = 5;
-
-	return MIN(254,MAX(newRec,oldRec+addRec));
-}
 ///////////
 // ���� ����� ���� ������ ������������ ?
 // (��� �����, ��� ����� - ��������, ����� ���� � �� ����)
-static Bool32 FonIsBetter(int newProb,int oldProb)
-{
- if( newProb <= 100)
-	 return FALSE;
- if( newProb > oldProb + 30)
-	 return TRUE;
- if( newProb > VERY_GOOD_FON && newProb > oldProb + 20)
-	 return TRUE;
- return FALSE;
-}
 //////////////
 // ������� ������ - � ���� � ������������� �����
 // ������ ������ ������������ �/��� ������
 
-Bool32 LEO_SelectOldNewOkr(RecVersions *verOld,RecVersions *verNew)
-{
-Bool32  ret=FALSE;
-uchar   oldprob;
-  if( verOld->Alt[0].Code != verNew->Alt[0].Code )
-  {
-//	  fprintf(basOut," MISS");
-// ����� ������������ �������� �������� ?
-	  if( ( verNew->lnAltCnt == 1 ||
-		   verNew->lnAltCnt > 1 && verNew->Alt[0].Prob > verOld->Alt[1].Prob + 40 ) &&
-		   FonIsBetter(verNew->Alt[0].Prob, verOld->Alt[0].Prob) // data[14]
-        )
-	  {
-//      fprintf(basOut," NewName (prob=%d)",ver.Alt[0].Prob);
-        verOld->Alt[0]=verNew->Alt[0];
-        ret=TRUE;
-	  }
-
-	  return ret;
-  }
-
-// ������ ������� - �������� (��������) ������
- oldprob=verOld->Alt[0].Prob;
-  verOld->Alt[0].Prob = GetNewProb(verOld->Alt[0].Prob,verNew->Alt[0].Prob,POROG_NICE);
-  if( oldprob!=verOld->Alt[0].Prob )
-    ret=TRUE;
-  return ret;
-}
 /////////////
 
 
 
-LEO_FUNC(Bool32) LEOFonRerecogCTB(char *CTBname)
-{
-CTB_handle	hnd;
-int			i,n,k;
-RecRaster	r;
-uchar		data[CTB_DATA_SIZE], let;
-RecVersions ver={0}, old={0};
-FontInfo	fontinfo;
-Bool32		enable_let, enable_correct_case, local_snap;
-int32_t		old_case ;
-FonSpecInfo specInfo = {0};
-Rect16		r16;
-
-if(!leo_enable_stored)
-    return FALSE;
-if( FONInit(".\\tmp\\page.ctb")<1 )
-    return FALSE;
-
-if( !CTB_open(CTBname,&hnd,"w") )
-    return FALSE;
-FONFontInfo(&fontinfo);
-n=hnd.num;
-for(i=0;i<n;i++)
-	{
-    if( CTB_ReadRecRaster(&hnd, i , &let,&r, data ) )
-        {
-        if( !(data[15]&LEO_VALID_FINAL) )
-            {
-            data[3]='~';
-            CTB_write_data(&hnd,i, data);
-            continue;
-            }
-        // final result
-		  memcpy(&r16,&data[6],sizeof(Rect16));
-		  local_snap=FALSE;
-        if( data[5]==0 && (data[15]&LEO_VALID_DIGIT)  )
-            {
-            data2RecVersions(data,&old);
-            if( old.lnAltCnt && old.Alt[0].Prob>=250 )
-                {
-                continue;
-                }
-            FONSetAlphabet(alphabet_dig);
-
-            enable_correct_case =  ((data[27]&LEO_CONTROL_CASE)==0);
-            enable_let = (  fontinfo.count[data[3]]!=0 && FONCheckItself(data[3],i+1,-1,-1));
-            memset((uchar*)&specInfo,0,sizeof(specInfo));
-            specInfo.nInCTB    = i+1;
-            specInfo.nFieldRow = data[25];
-            specInfo.nLet      = data[3];
-            specInfo.wFonFlags = 0;
-            ver.lnAltCnt=0;
-            FONRecogOkr(&r,&ver,&specInfo,2,70);
-            if( LEO_SelectOldNewOkr(&old,&ver) )
-                {
-                data[3] = old.Alt[0].Code    ;
-                data[14]= old.Alt[0].Prob    ;
-                data[28]= REC_METHOD_FON  ;
-                CTB_write_data(&hnd,i, data);
-                }
-            continue;
-            }
-        if( data[5] && !(data[15]&LEO_VALID_LINGVO) )
-            { // Print text & non CNT valid
-            data2RecVersions(data,&old);
-            if( data[26] )
-                FONSetAlphabet(leo_alpha_reg[data[26]]);
-            else
-                FONSetAlphabet(alphabet_all);
-
-            enable_correct_case =  ((data[27]&LEO_CONTROL_CASE)==0);
-            enable_let = (  fontinfo.count[data[3]]!=0 && FONCheckItself(data[3],i+1,-1,-1));
-            memset((uchar*)&specInfo,0,sizeof(specInfo));
-            specInfo.nInCTB    = i+1;
-            specInfo.nFieldRow = data[25];
-            specInfo.nLet      = data[3];
-            specInfo.wFonFlags = 0;
-            ver.lnAltCnt=0;
-
-            FONRecogChar(&r,&ver,&specInfo);
-
-            if( FONGetFontCount()==1 )
-                enable_correct_case = FALSE;
-
-            if( // best recog
-                ver.lnAltCnt &&
-                leo_choise_fon_or_leo(ver.Alt[0].Prob,data[14]) &&
-                !(ver.lnAltCnt>1 && ver.Alt[0].Prob>253 && data[14]>253 && leo_comp_codes(ver.Alt[1].Code,data[3])) && // high prop
-                (enable_let||leo_choise_fon_or_leo_absent(ver.Alt[0].Prob,data[14])) &&
-                !leo_near_letters(&ver,data[3]) )
-                { // storing FON collection
-                old_case = stdLeoIsCase(data[3]);
-                if( enable_correct_case )
-                   {
-                   switch( old_case )
-                       {
-                       case STD_LEO_CASE_UPPER:
-                           for(k=0;k<ver.lnAltCnt;k++)
-                               ver.Alt[k].Code  = stdLeoSetUpperCase(ver.Alt[k].Code);
-                           break;
-                       case STD_LEO_CASE_LOWER:
-                           for(k=0;k<ver.lnAltCnt;k++)
-                               ver.Alt[k].Code  = stdLeoSetLowerCase(ver.Alt[k].Code);
-                           break;
-                       default:
-                           break;
-                       }
-                   }
-                if( ver.lnAltCnt>1 )
-                    { // expert LEO
-                    if( ver.Alt[0].Prob==ver.Alt[1].Prob )
-                        {
-                        if( ver.Alt[1].Code==data[3] )
-                            {
-                            ver.Alt[1].Code=ver.Alt[0].Code;
-                            ver.Alt[0].Code=data[3];
-                            }
-                        for(k=1;k<ver.lnAltCnt;k++)
-                            {
-                            ver.Alt[k].Prob--;
-                            }
-                        }
-
-                    }
-                if( data[3] == ver.Alt[0].Code &&
-                        !(ver.lnAltCnt>1 && ver.Alt[0].Prob-ver.Alt[1].Prob<15))
-                    {
-                    if( ver.Alt[0].Prob>240 )
-                        ver.Alt[0].Prob=255;
-                    else
-                        ver.Alt[0].Prob=MAX(data[3], ver.Alt[0].Prob);
-                    data[15] |= LEO_VALID_FONT;
-                    data[27] |= LEO_CONTROL_FON_CONFIRMED;
-                    }
-                else
-                    {
-                    for(k=0;k<ver.lnAltCnt;k++ )
-                        if( ver.Alt[k].Prob>1 )
-                            ver.Alt[k].Prob--;
-                    }
-
-                if( old.lnAltCnt && ver.lnAltCnt &&
-                    old.Alt[0].Prob>ver.Alt[0].Prob )
-                    leo_set_max_vers(&old,ver.Alt[0].Prob-1);
-
-                leo_add_vers(&ver,&old);
-                leo_sort_vers_prob( &ver );
-                leo_compress(&ver);
-                if( data[15] & LEO_VALID_FONT )
-                  data[27] |= LEO_CONTROL_FON_CONFIRMED;
-                else
-                  data[27] |= LEO_CONTROL_FON_CHANGE;
-                if( ver.lnAltCnt>4 )
-                    ver.lnAltCnt=4;
-                RecVersions2data(&ver,data);
-                }
-            else if( data[14]>253 && ver.lnAltCnt && //leo_comp_codes(ver.Alt[0].Code,data[3]) )
-                     ver.Alt[0].Code==data[3] && // LEO[0]==FON[0]
-                     !(ver.lnAltCnt>1 && ver.Alt[0].Prob-ver.Alt[1].Prob<15) )
-				   {
-               data[14]=255;
-               data[15] |= LEO_VALID_FONT;
-               data[27] |= LEO_CONTROL_FON_CONFIRMED;
-				   if (local_snap)
-					   {
-                       data2RecVersions(data,&ver);
-					   }
-				   }
-            else if( data[14]>1 && data[14]!=255 )
-				   {
-               data[14]--;
-               data[27] |= LEO_CONTROL_FON_ALERT;
-               if( leo_near_letters(&ver,data[3]) )
-                    data[27] |= LEO_CONTROL_FON_TWIN;
-               for(k=0;k<old.lnAltCnt;k++)
-                    {
-                    if( data[18+k*2] )
-                     data[18+k*2]--;
-                    }
-				   if (local_snap)
-					   {
-                  data2RecVersions(data,&ver);
-                  if( data[27] &= LEO_CONTROL_FON_TWIN )
-                     ;
-					   }
-				   } // end of last elseif
-            CTB_write_data(&hnd,i, data);
-            } // end of if non CNT valid
-        } // end of if read
-} // end of cykle
-CTB_close(&hnd);
-FONDone();
-
-return TRUE;
-}
 
 // return quality if validation, 0 if error
-LEO_FUNC(uchar) LEOValidRestore_Char( RecVersions *resin,RecVersions *resout)
-{
-RecRaster   rr;
-int16_t       idr;
-uchar       nLns;
-Rect16      rect;
-uchar       IsPrint;
-uchar       data[CTB_DATA_SIZE],ltr,prb, vld;
-int32_t       id_page = LEO_CONT_STD_PAGE_ID, i;
-
-LEO_error_code=ER_LEO_NO_ERROR;
-if(!leo_enable_stored)
-    return 0;
-resout->lnAltCnt=0;
-resout->lnAltMax=REC_MAX_VERS;
-if( !resin->lnAltCnt || resin->Alt[ 0 ].Info==0 )
-    return 0;
-
-idr = resin->Alt[0].Info;
-if( !leo_cont_restore(&rr, id_page, idr, &nLns, &rect, &IsPrint, data) )
-    return 0;
-ltr = data[3];
-prb = data[14];
-vld = data[15];
-
-if( ltr!='~' )
-   {
-   resout->Alt[0].Code=ltr;
-   resout->Alt[0].Prob=prb;
-   resout->Alt[0].Method=data[28];
-   resout->Alt[0].CodeExt=0;
-   resout->Alt[0].Info=idr;
-   if( !resout->lnAltCnt )
-      resout->lnAltCnt++;
-   if( data[16] )
-        {
-        resout->lnAltCnt = data[16];
-        for(i=1;i<resout->lnAltCnt;i++)
-            {
-            resout->Alt[i].Code  =data[17+2*i];
-            resout->Alt[i].Prob  =data[18+2*i];
-			resout->Alt[i].Method=data[28+i];
-            resout->Alt[i].CodeExt=0;
-            resout->Alt[i].Info=idr;
-            }
-        }
-
-   }
-
-return data[27]&(~LEO_CONTROL_CASE) ;
-}
 
 
-LEO_FUNC(Bool32) LEOSetValid(int16_t id_rast, uchar code, uchar valid,uchar control)
-{
-if(!leo_enable_stored)
-    return FALSE;
-return leo_cont_set_valid(LEO_CONT_STD_PAGE_ID, id_rast, stdAnsiToAscii(code), valid, control);
-}
 
-LEO_FUNC(Bool32) LEODelFinal(int16_t id_rast)
-{
-if(!leo_enable_stored)
-    return FALSE;
-return leo_cont_del_final(LEO_CONT_STD_PAGE_ID, id_rast);
-}
 
 
 LEO_FUNC(Bool32) LEORecogCharPRN_expert(RecObject*  object)
@@ -1203,37 +683,8 @@ leoRecogCharPRN_expert(&object->recData.recRaster, &object->recResults);
 return TRUE;
 }
 
-LEO_FUNC(int16_t) LEO_ContStore(RecRaster *r,uchar let, uchar nLns,Rect16 *rect,uchar IsPrint,
-		uchar	Prob, uchar Valid, RecVersions *Res)
-{
-if(!leo_enable_stored)
-    return 0;
 
-return  leo_cont_store(r,let, nLns, rect, IsPrint, Prob, Valid, Res,LEO_CONTROL_NONE);
-}
 
-LEO_FUNC(int32_t)     LEO_GetGlobalIncline(void)
-{
-return leo_get_global_incline();
-}
-
-LEO_FUNC(Bool32) LEO_ContRestoreObject(int16_t       idr, RecObject *object,
-                                            uchar *alpha, uchar *isPrint)
-{
-uchar       nLns;
-Rect16      rect;
-uchar       data[CTB_DATA_SIZE];
-
-if(!leo_enable_stored)
-    return FALSE;
-if( !leo_cont_restore(&object->recData.recRaster, LEO_CONT_STD_PAGE_ID, idr,
-                      &nLns, &rect, isPrint, data) )
-    return FALSE;
-object->recData.lwCompCnt = nLns;
-*alpha = data[15];
-memcpy(&object->recData.rect,&data[6],sizeof(Rect16));
-return TRUE;
-}
 
 LEO_FUNC(Bool32)  LEORecogCharDebug( RecObject*  object )
 {
@@ -1243,58 +694,13 @@ leo_decode_to_ansi( &object->recResults );
 return TRUE;
 }
 
-LEO_FUNC(int16_t) LEO_GetNoCutPoint(uchar *RASTER, int16_t WB, uchar NWIDTH, uchar NLENGTH)
-{
-return DIF_GetNoCutPoint(RASTER,  WB, NWIDTH, NLENGTH);
-}
 
-LEO_FUNC(Bool32) LEO_StoreCollection(RecVersions *ver)
-{
-   return leo_cont_store_collection(ver);
-}
 
-LEO_FUNC(Bool32) LEO_GetStoringMode(void)
-{
-return leo_enable_stored;
-}
 
-LEO_FUNC(void)  LEO_SetStoringMode(Bool32 Mode)
-{
-leo_enable_stored = Mode;
-return;
-}
 
-LEO_FUNC(Bool32)  LEORecogChar(RecObject* obj  )
-{
-    return FALSE;
-}
 
-LEO_FUNC(Bool32)  LEORecogChar_expert(RecObject*  object)
-{
-    return FALSE;
-}
 
-LEO_FUNC(Bool32)  LEORecogId_expert(int32_t id_page,RecVersions *exp)
-{
-    return FALSE;
-}
 
-LEO_FUNC(Bool32)  LEORecogId_Char(int32_t id_page, RecVersions *resin, RecVersions *resout)
-{
-    return FALSE;
-}
 
-LEO_FUNC(Bool32)  LEOValidId_Char(int32_t id_page, RecVersions *resin, RecVersions *resout)
-{
-    return FALSE;
-}
 
-LEO_FUNC(Bool32)  LEORecogRestore_Char(RecVersions *resin, RecVersions *resout)
-{
-    return FALSE;
-}
 
-LEO_FUNC(Bool32)  LEORecogHndMethod( RecObject*  object , int Method, int gra_type)
-{
-    return FALSE;
-}

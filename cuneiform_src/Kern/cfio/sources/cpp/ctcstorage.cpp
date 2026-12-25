@@ -216,69 +216,6 @@ CTCStorageList::~CTCStorageList()
 	}
 }
 //////////////////////////////////////////////////////////////////////////////////
-//
-Handle CTCStorageList::AddItem(CTCGlobalFile * pNewStorage, uint32_t wNewFlag)
-{
-	CTCStorageHeader * Current, * NewBlock = NULL;
-	Handle NewHandle = pNewStorage->GetFileHandle();
-
-	if( !NewHandle )
-		return NULL;
-
-	for ( Current = pFirst(); Current->GetNext() != pLast(); Current = Current->GetNext() )
-		if ( Current->GetHandle() == pNewStorage->GetFileHandle() )
-		{
-			return NULL;
-		}
-
-	NewBlock = new CTCStorageHeader(pNewStorage, wNewFlag, "");
-	NewBlock->SetNext(Current->GetNext());
-	Current->SetNext(NewBlock);
-	IncreaseItemCounter();
-
-	return NewHandle;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-Bool32 CTCStorageList::DeleteItem(Handle Storage, uint32_t Flag)
-{
-	CTCStorageHeader * Current, * Last, * EraseBlock;
-	uint32_t IsOK    = 0;
-
-	for ( Last = Current = pFirst(); Current != pLast(); Current = Current->GetNext() )
-	{
-		if ( Current->GetHandle() == Storage )
-		{
-			EraseBlock = Current;
-			DecreaseItemCounter();
-			Last->SetNext(Current->GetNext());
-			delete EraseBlock;
-			IsOK++;
-			Current = Last;
-		}
-		else
-		{
-			Last = Current;
-		}
-	}
-	return ( IsOK == 1 );
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-CTCStorageHeader * CTCStorageList::GetItemHeader(Handle Storage)
-{
-	CTCStorageHeader * pCurrent;
-
-	for ( pCurrent = pFirst(); pCurrent != pLast(); pCurrent = pCurrent->GetNext())
-	{
-		if ( pCurrent->GetHandle() == Storage  )
-		{
-			return pCurrent;
-		}
-	}
-	return NULL;
-}
-//////////////////////////////////////////////////////////////////////////////////
 //end of file
 
 

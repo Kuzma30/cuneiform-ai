@@ -64,37 +64,3 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    #include <winuser.h>
 #endif
 
-STD_FUNC( void ) stdAssert(const char *__cond, const char *__file, int __line)
-{
-
-#if defined( _WINDOWS )||defined( _Windows )
-        char mess[512];
-   sprintf( mess,
-      " %s file %s, line %d\n Continue (Yes),Breakpoint(No) or Cancel?",
-                                __cond, __file, __line);
-
-   switch( MessageBox(NULL,mess,"Assertion failed:",MB_YESNOCANCEL ))
-   {  case 0      :  case IDCANCEL:  exit(0);
-      case IDNO   :  _asm int 3;break;
-      case IDYES  :   break;
-        };
-#else
-   printf( "\nAssertion failed: %s file %s, line %d\n", __cond, __file, __line );
-   printf( "\nPress <Space> to continue,<Enter> to break, <Esc> to abort" );
-   char c;
-
-     do {
-    c = getchar();
-      } while ((c != 32)&&( c != 27 )&&(c!=13));
-        if (c == 27)
-                exit(0);
-if ( c == 13){
-#if defined (_MSC_VER)
-           _asm int 3
-#else
-           abort();
-#endif
-               }
-  printf("..OK");
-#endif
-}

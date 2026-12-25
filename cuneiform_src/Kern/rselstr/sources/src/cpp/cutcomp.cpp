@@ -79,7 +79,6 @@ extern int inf_let_h;
 extern int inf_dust_h;
 
 void CleanRaster(RecRaster* rast, Rect16* rect, int scale);
-Bool IfWhiteRow(RecRaster* rast, int row);
 int GetMediumH(CCOM_handle hCCOM);
 CCOM_handle GetStrCCOM(CPAGE_page hCPage, uchar* ImageName, Rect16 Rc, Bool neg,
 		Bool vertical, RecRaster* rast, int min_h);

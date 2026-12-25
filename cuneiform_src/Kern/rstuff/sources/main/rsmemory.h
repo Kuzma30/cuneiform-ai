@@ -92,9 +92,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //uint16_t GetReturnCode_rstuff();
 /////////////////////////////////////////////////////////////////////////////////////////
 //
-void    RSTUFFComment(const char * Comment);
 void *	RSTUFFAlloc(uint32_t stAllocateBlock);
-void *	RSTUFFDAlloc(uint32_t stAllocateBlock, const char * Comment);
 void	RSTUFFFree(void * mem);
 /////////////////////////////////////////////////////////////////////////////////////////
 //

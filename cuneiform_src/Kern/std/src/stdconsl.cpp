@@ -65,21 +65,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    #include <wingdi.h>
    #include <winuser.h>
 #endif
-   FILE *gStdOutputFile = 0;
 
 static FTConsole _ConsoleHandler = NULL;
-STD_FUNC( void ) stdSetConsoleHandler( FTConsole handler )
-{
-   _ConsoleHandler = handler;
-}
 
 static char _ConsoleFileName[256]={0};
-STD_FUNC( void ) stdSetConsoleFile( char * file_name )
-{
-   _ConsoleFileName[0]=0;
-   if (file_name)
-      strcpy( _ConsoleFileName, file_name );
-}
 
 STD_FUNC( int ) stdConsole(const char* str, ... )
 {
@@ -121,44 +110,5 @@ STD_FUNC( int ) stdConsole(const char* str, ... )
    return count;
 } // stdConsole()
 
-STD_FUNC( int ) stdConsole_(const char* str, ...)   // без перевода строки
-{
-   if (str==NULL) return 0;
-   int count=0;
+ // stdConsole()
 
-   char strbuf[4096];   // string to be put
-   strbuf[0]=0;
-      va_list list;
-      va_start(list, str );
-      count=vsprintf( strbuf, str, list );
-      va_end( list );
-      if (_ConsoleHandler != NULL)  return (*_ConsoleHandler)( strbuf );
-   char* res_str = strbuf;
-
-#if defined( WIN32 )
-   {
-      if (res_str[0]!='\n')
-         OutputDebugString("\n"); // cover MSVC Bug
-      OutputDebugString(res_str);
-   }
-#endif
-
-
-
-   if (_ConsoleFileName[0]!=0)
-   {  // drop message to file
-	   FILE *ff;
-      ff  = fopen (_ConsoleFileName, "a");
-      if (ff)
-      {  strcat(res_str,"\n");
-         fwrite(res_str, strlen(res_str), 1, ff);
-         fclose (ff);
-      }
-   }
-   return count;
-} // stdConsole()
-
-STD_FUNC(void) stdSetOutputFile ( FILE *theFile )
-{
-	gStdOutputFile = theFile;
-}

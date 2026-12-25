@@ -60,19 +60,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "std.h"
 
-static int32_t nErrCount=0;
 
-STD_FUNC( int32_t ) stdGetErrorCount(void)
-{
-   return nErrCount;
-}
 
-STD_FUNC( int32_t ) stdSetErrorCount( int32_t _nErrCount )
-{
-   int32_t ret = nErrCount;
-   nErrCount = _nErrCount;
-   return ret;
-}
 
 typedef struct tagStdErrorEx     // internal usage
 {
@@ -81,64 +70,10 @@ typedef struct tagStdErrorEx     // internal usage
 } _StdErrorEx;
 
 #define _LoopLen 16
-static _StdErrorEx __er_loop[_LoopLen]={0}; // помним подробности про n последних ошибок
 
-static StdError __er_missed={ER_FORGOTTEN, "<...no details...>",0};
 
-STD_FUNC( int32_t ) stdSetError(
-   int32_t nErrorCode, const char* cond, const char* file,
-   int32_t nline, int32_t lData )
-{
-   _StdErrorEx& see =  __er_loop[nErrCount % _LoopLen];
-   see.se.nErrorCode = nErrorCode;
-   strncpy( see.se.szCondition, SafeStr(cond), sizeof(see.se.szCondition)-1 );
-   strncpy( see.se.szFile, SafeStr(file), sizeof(see.se.szFile)-1 );
-   see.se.nLine = nline;
-   see.se.lData = lData;
 
-   see.nErrNum = nErrCount;
 
-   nErrCount++;
-
-   return nErrCount;
-
-}
-
-STD_FUNC( Bool32 ) stdGetError( int32_t nError, StdError* pse )
-// true - есть ошибка с таким номером:
-// простейший вариант использования:
-//
-// stdSetErrorCount(0)
-// ...
-// if (stdGetError())   // были зарегистрированы ошибки
-//    MyErrorProc();
-{
-   if (nError < 0 || nError >= nErrCount)
-      return FALSE;
-
-   if (pse)
-   {
-      _StdErrorEx& see =  __er_loop[nError % _LoopLen];
-      if (see.nErrNum == nError) // подробности ошибки еще не забыты
-      {
-         *pse =  see.se;
-      }
-      else
-      {
-         *pse =  __er_missed;
-      }
-   }
-
-   return TRUE;
-}
-
-STD_FUNC( Bool32 ) stdGetLastError( StdError* pse )
-// false - количество ошибок == 0
-{
-   if (nErrCount<=0)
-      return FALSE;
-   return stdGetError(nErrCount-1, pse);
-}
 
 
 

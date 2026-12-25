@@ -81,17 +81,9 @@ void *ma = malloc(len);
     return ma;
 }
 static void     ccom_free(void *ptr,uint32_t len) { free(ptr);};
-static FILE *   ccom_fopen(const char *name,const char *type) { return fopen(name,type);};
-static void     ccom_fclose(FILE *file) { fclose(file);};
-static int      ccom_fread(void *dst, int len , int num,FILE *file) { return fread(dst,len,num,file);};
-static int      ccom_fwrite(void *dst, int len, int num,FILE *file) { return fwrite(dst,len,num,file);};
 
 static inline void * my_alloc(uint32_t a0) { return ccom_alloc(a0); }
 static inline void my_free(void *a0, uint32_t a1) { ccom_free(a0, a1); }
-static inline FILE * my_fopen(const char *a0, const char *a1) { return ccom_fopen(a0, a1); }
-static inline void my_fclose(FILE *a0) { ccom_fclose(a0); }
-static inline int my_fread(void *a0, int a1, int a2, FILE *a3) { return ccom_fread(a0, a1, a2, a3); }
-static inline int my_fwrite(void *a0, int a1, int a2, FILE *a3) { return ccom_fwrite(a0, a1, a2, a3); }
 static Bool32 (*my_MakeLP)( RecRaster   *rRaster , uchar *lp, int16_t *lp_size, int16_t *numcomp)=NULL;
 
 /////////////////////
@@ -222,21 +214,6 @@ if( wLowRC==CCOM_ERR_NO)
 return (wHeightRC<<16)|(wLowRC-CCOM_ERR_MIN);
 }
 
-CCOM_FUNC(char*)   CCOM_GetReturnString(uint32_t dwError)
-{
-	uint16_t rc = (uint16_t)(dwError & 0xFFFF + CCOM_ERR_MIN);
-	static char szBuffer[512];
-
-	if( dwError >> 16 != wHeightRC)
-		wLowRC = CCOM_ERR_NOTIMPLEMENT;
-
-	if( rc > 0 && rc <= CCOM_ERR_MAX-CCOM_ERR_MIN  )
-		strcpy((char *)szBuffer,CCOM_error_name [rc]);
-	else
-		return NULL;
-
-	return szBuffer;
-}
 
 
 ///////////////////////////////
@@ -610,12 +587,6 @@ return TRUE;
 
 ///////////////////////
 // exclude components
-///////////////////////
-CCOM_FUNC(Bool32)   CCOM_SetKilledAccess(Bool32 ShowEnable)
-{
-ccom_show_kill_mode = ShowEnable;
-return TRUE;
-}
 
 static Bool32   ccom_filtrate(CCOM_comp * curr)
 {
@@ -688,29 +659,6 @@ return NULL;
 
 ////////////////////////////
 // exclude representations
-////////////////////////////
-CCOM_FUNC(int16_t) CCOM_GetLine(CCOM_comp * comp,CCOM_linerep  *lrep)
-{
-int16_t  size;
-if( !comp || !lrep )
-    {
-    wLowRC=CCOM_ERR_NULL;
-    return 0;
-    }
-if( !comp->size_linerep )
-    {
-    wLowRC=CCOM_ERR_BADDATA;
-    return 0;
-    }
-size=comp->size_linerep;
-if( !size )
-    {
-    wLowRC=CCOM_ERR_NULL;
-    return 0;
-    }
-memcpy(lrep, &comp->linerep[0],size);
-return size;
-}
 
 CCOM_FUNC(Bool32) CCOM_GetRaster(CCOM_comp * comp, RecRaster *rec)
 {
@@ -911,92 +859,7 @@ lt = (int16_t*)lp;
 return Linerep2Raster((CCOM_lnhead*)&comp->linerep[2],(int16_t)((*lt)-2), w, h, 0,0,rec, TRUE);
 }
 
-CCOM_FUNC(Bool32)      CCOM_AddCompToRaster(CCOM_comp * comp,
-                                            int16_t relleft,
-                                            int16_t relupper,
-                                            RecRaster *rec)
-{
-int16_t w, h, left=relleft,upper=relupper;
-uchar * lp;
-int16_t * lt;
-if( !comp || !rec || !rec->lnPixWidth || !rec->lnPixHeight )
-    {
-    wLowRC=CCOM_ERR_NULL;
-    return FALSE;
-    }
-if( !comp->size_linerep )
-    {
-    wLowRC=CCOM_ERR_BADDATA;
-    return FALSE;
-    }
-if( comp->scale&CCOM_LONGLINES)
-    {
-    wLowRC=CCOM_ERR_LARGECOMP;
-    return FALSE;
-    }
 
-if( comp->numcomp>1 )
-    {
-    Bool32 ret;
-    lp = &comp->linerep[0];
-    lt = (int16_t*)lp;
-    w = comp->w;
-    h = comp->h;
-    if( comp->scale )
-        {
-        //w >>= comp->scale; // relative (scaled) width of component
-        //h >>= comp->scale;
-        w =(w+(1<<comp->scale)-1)>> comp->scale;
-        // i.e., not a [w/2^scale], but [( w+((2^scale)-1) )/2^scale] instead.
-        // as far both width and height are not supposed to be 0.
-        // (hence --- even the very small lines are still drawn (past tense of draw))
-        h =(h+(1<<comp->scale)-1)>> comp->scale;
-        // beginning of component can be 0.
-        // (i.e., pre-image of 0 with respect to this contraction is not only 0,
-        // but also the whole interval [0..((2^scale)-1))]
-        left>>=comp->scale;
-        upper>>=comp->scale;
-        }
-    do  { // comps cycle
-        ret = Linerep2Raster((CCOM_lnhead*)&lp[2],(int16_t)((*lt)-2), w, h, left, upper, rec, FALSE);
-        lp += *lt;
-        lt  = (int16_t*)lp;
-        }while( ret && *lt );
-    return ret;
-    }
-w = comp->w;
-h = comp->h;
-if( comp->scale )
-    {
-    //w >>= comp->scale;
-    //h >>= comp->scale;
-    w =(w+(1<<comp->scale)-1)>> comp->scale;
-    h =(h+(1<<comp->scale)-1)>> comp->scale;
-    // exactly here we do ">>=comp->scale":
-    left>>=comp->scale;
-    upper>>=comp->scale;
-    }
-lp = &comp->linerep[0];
-lt = (int16_t*)lp;
-return Linerep2Raster((CCOM_lnhead*)&comp->linerep[2],(int16_t)((*lt)-2), w, h, left, upper, rec, FALSE);
-}
-
-CCOM_FUNC(Bool32) CCOM_GetCollection(CCOM_comp * comp, RecVersions   *vers)
-{
-if( !comp || !vers )
-    {
-    wLowRC=CCOM_ERR_NULL;
-    return FALSE;
-    }
-vers->lnAltMax = REC_MAX_VERS;
-if( comp->vers )
-    memcpy(vers,comp->vers,sizeof(RecVersions));
-else
-    {
-    vers->lnAltCnt=0;
-    }
-return TRUE;
-}
 
 CCOM_FUNC(Bool32) CCOM_SetUserBlock(CCOM_comp * comp, CCOM_USER_BLOCK * ublock)
 {
@@ -1096,147 +959,11 @@ if( !my_MakeLP )
 return my_MakeLP( rRaster , lp, lp_size, numcomp);
 }
 
-CCOM_FUNC(int32_t)     CCOM_NewUserCode (void)
-{
-user_number++;
-return user_number;
-}
 
 
-void ccom_new_save(void)
-{
-FILE *fp=my_fopen(CCOM_DAT,"wb");
 
-my_fclose(fp);
-return ;
-}
 
-Bool32 ccom_save_comp( CCOM_comp *cur)
-{
-FILE *fp=my_fopen(CCOM_DAT,"wb+");
-CCOM_USER_BLOCK *ub = cur->user_block;
-uint32_t zub={0};
 
-if( !fp )
-    return FALSE;
-if( my_fwrite(cur,sizeof(CCOM_comp),1,fp)!=1 )
-    return FALSE;
-if( my_fwrite(cur->linerep,cur->size_linerep,1,fp)!=1 )
-    return FALSE;
-while( ub )
-    {
-    if( my_fwrite(ub,8,1,fp)!=1 )
-        return FALSE;
-    if( my_fwrite(ub->data,ub->size,1,fp)!=1 )
-        return FALSE;
-    ub = ub->next_block;
-    }
-if( my_fwrite(&zub,4,1,fp)!=1 )
-    return FALSE;   // last zero ub
-my_fclose(fp);
-return TRUE;
-}
-
-CCOM_FUNC(Bool32)   CCOM_Backup(CCOM_handle hcont)
-{
-CCOM_cont *curr, *cont=hcont;
-CCOM_comp *current;
-
-for( curr=top.next; curr!=&tail && curr!=cont; curr=curr->next);
-
-if( curr!=cont)
-    { // not found
-    wLowRC=CCOM_ERR_VALUE        ;
-    return FALSE;
-    }
-ccom_new_save();
-for(current=curr->first; current!=NULL; current = current->next_comp)
-  {
-  if( !ccom_save_comp( current) )
-    {
-    wLowRC=CCOM_ERR_FILEACCESS;
-    return FALSE;
-    }
-  }
-
-return TRUE;
-}
-
-CCOM_FUNC(CCOM_handle)   CCOM_Restore(void)
-{
-FILE            *fp;
-CCOM_comp        cur, *real_comp;
-CCOM_handle      hnd;
-CCOM_USER_BLOCK *ub ;
-int32_t            zub;
-
-hnd=CCOM_CreateContainer();
-if( hnd==(CCOM_handle)NULL )
-    return (CCOM_handle)NULL;
-fp=my_fopen(CCOM_DAT,"rb");
-if( !fp )
-    {
-    wLowRC=CCOM_ERR_FILEACCESS;
-    return (CCOM_handle)NULL;
-    }
-while( 1 )
-    {
-    if( my_fread(&cur,sizeof(CCOM_comp),1,fp)!=1)
-        break; // EOF
-    cur.linerep = (uchar*)my_alloc(cur.size_linerep);
-    if( !cur.linerep )
-        {
-        wLowRC=CCOM_ERR_NOMEMORY ;
-        return (CCOM_handle)NULL ;
-        }
-    if( my_fread(cur.linerep,cur.size_linerep,1,fp)!=1)
-        {
-        wLowRC=CCOM_ERR_FILEACCESS;
-        return (CCOM_handle)NULL;
-        }
-
-    real_comp = CCOM_New(hnd, cur.upper, cur.left, cur.w, cur.h);
-    CCOM_Store(real_comp,cur.numcomp,
-                cur.size_linerep, cur.linerep,cur.nl,
-                cur.begs, cur.ends,cur.vers, NULL);
-    while(1)
-        {
-        if( my_fread(&zub,4,1,fp)!=1)
-            {
-            wLowRC=CCOM_ERR_FILEACCESS;
-            return (CCOM_handle)NULL;
-            }
-        if( zub==0 )
-            break;
-        ub = (CCOM_USER_BLOCK*)my_alloc(sizeof(CCOM_USER_BLOCK));
-        if( ub )
-            {
-            wLowRC=CCOM_ERR_NOMEMORY ;
-            return (CCOM_handle)NULL ;
-            }
-        ub->code = zub;
-        if( my_fread(&ub->size,4,1,fp)!=1)
-            {
-            wLowRC=CCOM_ERR_FILEACCESS;
-            return (CCOM_handle)NULL;
-            }
-        ub->data = (uchar*)my_alloc(ub->size);
-        if( ub->data )
-            {
-            wLowRC=CCOM_ERR_NOMEMORY ;
-            return (CCOM_handle)NULL ;
-            }
-        if( my_fread(ub->data,ub->size,1,fp)!=1)
-            {
-            wLowRC=CCOM_ERR_FILEACCESS;
-            return (CCOM_handle)NULL;
-            }
-        CCOM_SetUserBlock(real_comp, ub);
-        }
-    }
-fclose(fp);
-return hnd;
-}
 
 
 CCOM_FUNC(CCOM_comp)   *CCOM_LargeNew(CCOM_handle hcont,int32_t upper, int32_t left, int32_t w, int32_t h, int32_t size)
@@ -1296,11 +1023,6 @@ c->large |= CCOM_LR_KILLED;
 return TRUE;
 }
 
-CCOM_FUNC(Bool32)  CCOM_Reanimate(CCOM_comp *c)
-{
-c->large &= ~CCOM_LR_KILLED;
-return TRUE;
-}
 
 CCOM_FUNC(Bool32)     CCOM_ClearContatiner(CCOM_handle hcont)
 {
@@ -1324,31 +1046,6 @@ for(current=curr->first; current!=NULL; current = next_comp)
 return TRUE;
 }
 
-CCOM_FUNC(Bool32)     CCOM_CompressContatiner(CCOM_handle hcont)
-{
-CCOM_cont *curr, *cont=hcont;
-CCOM_comp * next_comp, *current;
-
-if( !cont->kill_dust_mode )
-    return TRUE;
-
-for( curr=top.next; curr!=&tail && curr!=cont; curr=curr->next);
-
-if( curr!=cont)
-    { // not found
-    wLowRC=CCOM_ERR_VALUE        ;
-    return FALSE;
-    }
-
-for(current=curr->first; current!=NULL; current = next_comp)
-  {
-  next_comp = current->next_comp;
-  if( ccom_small_dust(current, hcont) )
-    CCOM_DeleteComp(hcont,current);
-  }
-
-return TRUE;
-}
 
 CCOM_FUNC(Bool32)     CCOM_SetLanguage(CCOM_handle hcont,int16_t language)
 {

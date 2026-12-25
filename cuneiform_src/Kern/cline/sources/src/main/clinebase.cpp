@@ -126,18 +126,5 @@ CLINE_FUNC Bool CLINE_Done() {
 CLINE_FUNC int CLINE_GetReturnCode() {
 	return 0;
 }
-//////////////////////////////////////////////////////////////////////////////////
-//
-CLINE_FUNC char * CLINE_GetReturnString(int /*error*/) {
-	return NULL;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-CLINE_FUNC Bool CLINE_SetImportData(int, void *) {
-	return FALSE;
-}
 
-CLINE_FUNC int CLINE_SetReturnCode(int) {
-	return 0;
-}
 

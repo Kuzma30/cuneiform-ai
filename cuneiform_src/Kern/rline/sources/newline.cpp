@@ -615,10 +615,6 @@ RLINE_FUNC(Bool32) RLINE_LinesPass1(CPAGE_page hCPage,CCOM_handle hCCOM,CLINE_co
 }
 
 
-RLINE_FUNC(Bool32) RLINE_LinesPass3(CPAGE_page hCPAGE,CLINE_container hCLINE, CCOM_handle hCCOM, uchar lang)
-{
- return TRUE;
-}
 
 /***********************************************************************************************************/
 CLINE_line FindLine(CLINE_container hContainer, CLINE_line processedline,Bool vert)

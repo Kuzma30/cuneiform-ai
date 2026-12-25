@@ -132,17 +132,13 @@ typedef struct eltab
  } elm3x5;
 
 static Bool32 r35_init(const char *, elm3x5 **, ind3x5 **);
-static Bool32 r35_save(const char *name,elm3x5 *tab3x5this, ind3x5 *header3x5this, int num);
-static Bool32 r35_delete_elm3x5(uchar let, int32_t   num_del);
 static Bool32 r35_close( elm3x5 **, ind3x5 **);
 static int32_t r35_cpu=0;
-static uchar r35_learn_level=0;
 #ifdef MTR_LEARN
 static r35_fnt=0x80;
 #else
 static uchar r35_fnt=0;
 #endif
-static  int      num_learn=0, max_learn;
 /************************************/
 /************** RECOG ***************/
 /************************************/
@@ -157,7 +153,6 @@ typedef struct
 #define R35_MAX_VERS 4
 static Bool32 recog_cluster(uint16_t Im3x5[], uchar let, VERSION *v);
 static Bool32 recog_cluster5x3(uint16_t Im3x5[], uchar let, VERSION *v);
-static void r35_recog_full(uint16_t Im3x5[],VERSION vers[], int32_t *nvers);
 static void r35_recog_full_prn(uint16_t Im3x5[],VERSION vers[], int32_t *nvers);
 static void r35_recog(uint16_t Im3x5[],VERSION vers[], int32_t nvers, Bool32 r5x3);
 
@@ -229,13 +224,6 @@ static int32_t *TabCountRef(elm3x5 **tab)
 	if(tab == &tab3x5print) return &tab3x5print_n;
 	none = 0;
 	return &none;
-}
-static int32_t TabCount(const elm3x5 *t)
-{
-	if(t && t == tab3x5ndx)   return tab3x5ndx_n;
-	if(t && t == tab3x5all)   return tab3x5all_n;
-	if(t && t == tab3x5print) return tab3x5print_n;
-	return 0;
 }
 static char   alpha[256];
 static int16_t  r35_error_code=ER_R35_NO_ERROR;
@@ -599,67 +587,9 @@ close(f);
 return 1;
 }
 
-Bool32 r35_save(const char *name,elm3x5 *tab3x5this, ind3x5 *header3x5this, int num)
-{
-int32_t f,i;
-
-// remove(name);
-f=open_data_file(name,O_BINARY|O_WRONLY|O_CREAT|O_TRUNC ); /* S_IWRITE */
-r35_error_code = ER_R35_NO_ERROR;
-if( f==-1 )
-  {
-  r35_error_code = ER_R35_OPEN;
-  return 0;
-  }
-
-if( write(f,header3x5this,1024)!=1024 )
-  {
-  close(f);
-  r35_error_code = ER_R35_WRITE;
-  return 0;
-  }
-
-for(i=0;i<num;i++)
-//    if( tab3x5this[i].ltr )
-        {
-        if( write( f, &tab3x5this[i], sizeof(elm3x5))!=(int)(sizeof(elm3x5)) )
-          {
-          close(f);
-          r35_error_code = ER_R35_WRITE;
-          return 0;
-          }
-        }
-/*
-if( write( f, tab3x5this, num*sizeof(elm3x5))!=(int)(num*sizeof(elm3x5)) )
-  {
-  close(f);
-  r35_error_code = ER_R35_WRITE;
-  return 0;
-  }
-*/
-close(f);
-
-return 1;
-}
 
 // Grow a table to n elements with the module allocator it came from
 // (it used to be realloc'ed); new elements are zeroed.
-static elm3x5 *r35_grow(elm3x5 **tab, int32_t n)
-{
-int32_t old = *TabCountRef(tab);
-elm3x5 *t = (elm3x5*)my_alloc(n*sizeof(elm3x5));
-if( !t )
-	return NULL;
-memset(t, 0, n*sizeof(elm3x5));
-if( *tab )
-	{
-	memcpy(t, *tab, (old < n ? old : n)*sizeof(elm3x5));
-	my_free(*tab, 0);
-	}
-*tab = t;
-*TabCountRef(tab) = n;
-return t;
-}
 
 int32_t r35_close(elm3x5 **tab,ind3x5 **header)
 {
@@ -695,48 +625,6 @@ void   ALL_close_image (void)
 return;
 }
 
-Bool32 r35_delete_elm3x5(uchar let, int32_t   num_del)
-{
-elm3x5 *curr,  *fin;
-int i,j, no_next, no_kill;
-
-if( !header3x5[ let ].numel )
-    return FALSE;
-num_learn   =   TabCount(tab3x5);
-
-no_kill = num_del;
-no_next = tab3x5[no_kill].list;
-tab3x5[no_kill].ltr=0;
-curr        =   &tab3x5[0];
-for(i=0;i<num_learn;i++,curr++)
-    {
-    if( curr->list==num_del )
-        curr->list = no_next ;
-    }
-for(i=0;i<256;i++)
-    if( header3x5[ i ].ltr )
-        { // for all classes
-        for(j=0,fin=&tab3x5 [ header3x5[i].numel ];;fin=&tab3x5 [ fin->list ])
-            {
-            j++;
-            if( !fin->list )
-                break;
-            }
-
-        if( j )
-            header3x5[ i ].vnum   = j;
-        else
-            {
-            header3x5[ i ].vnum   = 0;
-            header3x5[ i ].numel  = 0;
-            header3x5[ i ].ltr    = 0;
-            }
-
-
-        }
-
-return TRUE;
-}
 
 Bool32 recog_cluster(uint16_t Im3x5[], uchar let, VERSION *v)
 {
@@ -868,35 +756,6 @@ return (uchar)res;
 
 
 
-void r35_recog_full(uint16_t Im3x5[],
-          VERSION v[], int32_t *nvers)
-{
-int32_t i;
-VERSION vers[R35_MAX_VERS], ver;
-
-memset(vers,0,sizeof(VERSION)*R35_MAX_VERS);
-open_image(Im3x5);
-
-for(i=0;i<256;i++)
-    {
-	if( alpha[i] && header3x5[i].vnum  )
-	    {
-        if( recog_cluster(Im3x5,(uchar)i,&ver) )
-		    store_bests(vers, &ver);
-	    }
-    }
-close_image ();
-for(i=0;i<R35_MAX_VERS&&vers[i].prob>0;i++)
-  ;
-*nvers = i;
-for(i--;i>=0;i--)
-	{
-	v[i].let  = vers[i].let;
-	v[i].prob = recode_prob(vers[i].prob);
-	v[i].num  = vers[i].num;
-	}
-return;
-}
 
 void r35_recog_full_prn(uint16_t Im3x5[],
           VERSION v[], int32_t *nvers)
@@ -941,19 +800,7 @@ return ;
 }
 
 // INIT & DONE
-R35_FUNC(Bool32)  R35InitNDX(void)
-{
-Bool32  ret=TRUE;
-ret = r35_init(NAME_NDX,   &tab3x5ndx,  &header3x5ndx);
-return ret;
-}
 
-R35_FUNC(Bool32)  R35InitHND(void)
-{
-Bool32  ret=TRUE;
-ret = r35_init(NAME,       &tab3x5all,  &header3x5all);
-return ret;
-}
 
 R35_FUNC(Bool32)  R35InitPRN(void)
 {
@@ -962,10 +809,6 @@ ret = r35_init(NAME_PRINT, &tab3x5print,&header3x5print);
 return ret;
 }
 
-R35_FUNC(Bool32)  R35Init(void)
-{
-return R35InitNDX() & R35InitHND() & R35InitPRN();
-}
 
 R35_FUNC(void)  R35Done(void)
 {
@@ -981,10 +824,6 @@ return ;
 }
 
 
-R35_FUNC(int16_t) R35GetErr(void)
-{
-return r35_error_code;
-}
 
 R35_FUNC(Bool32)  R35SetAlphabet(
                         char     char_tbl_put_to[] // char table[0-255]
@@ -1077,97 +916,6 @@ for(i=ii=iii=0;i<dy;i++,ii+=dx,iii+=dbx)
 return TRUE;
 }
 
-R35_FUNC(Bool32)   R35Binarize8(RecRaster *rRaster,
-							   uchar *CompImage,int32_t dx, int32_t dy)
-{
-int i,j,ii,iii,j1, dbx=(dx+63)/64*8, dbxin=(dx+7)/8*8;
-
-unsigned long lev;
-int skip_x = 0, skip_y = 0, skip_x_right=0, skip_y_top;
-unsigned long n;
-for(n=lev=i=ii=0;i<dy;i++,ii+=dbxin)
-	for(j=0;j<dx;j++)
-		if( CompImage[ii+j] )
-			{
-			lev += CompImage[ii+j];
-			n++;
-			}
-if( n )
-	lev /= n;
-lev-=lev/2;
-
-skip_y=-1;
-for(i=ii=0;i<dy;i++,ii+=dbxin)
-	{
-	for(j=0;j<dx;j++)
-		if( CompImage[ii+j]<lev )
-			{
-			skip_y=i;
-			break;
-			}
-	if( skip_y!=-1 )
-		break;
-	}
-if( skip_y==-1 )
-	skip_y=dy;
-
-skip_y_top=-1;
-for(i=0,ii=(dy-1)*dbxin;i<dy;i++,ii-=dbxin)
-	{
-	for(j=0;j<dx;j++)
-		if( CompImage[ii+j]<lev )
-			{
-			skip_y_top=dy-1-i;
-			break;
-			}
-	if( skip_y_top!=-1 )
-		break;
-	}
-if( skip_y_top==-1 )
-	skip_y_top=0;
-skip_x=dx;
-skip_x_right = dx;
-for(i=ii=0;i<dy;i++,ii+=dbxin)
-	{
-	for(j=0;j<dx;j++)
-		if( CompImage[ii+j]<lev)
-		{
-		if( skip_x>j )
-			skip_x=j;  // min horizontal destination
-        if( skip_x_right>dx-1-j )
-            skip_x_right=dx-1-j;
-		}
-	}
-//skip_x=skip_y=0;
-memset(rRaster->Raster,0,dbx*dy);
-
-
-rRaster->lnRasterBufSize = REC_MAX_RASTER_SIZE;
-for(i=skip_y,ii=skip_y*dbxin,iii=0;i<dy;i++,ii+=dbxin,iii+=dbx)
-	for(j1=0,j=skip_x;j<dx;j++,j1++)
-		{
-		if( CompImage[ii+j]<lev )
-			rRaster->Raster[iii+(j1>>3)] |= mask_byte[j1&7];
-		}
-rRaster->lnPixWidth=dx-skip_x-skip_x_right;
-rRaster->lnPixHeight=/*dy*/skip_y_top-skip_y;
-/*
-rRaster->lnPixWidth  = dx;
-rRaster->lnPixHeight = dy;
-{
-memset(rRaster->Raster,0,dbx*dy);
-
-rRaster->lnRasterBufSize = REC_MAX_RASTER_SIZE;
-for(i=ii=iii=0;i<dy;i++,ii+=dx,iii+=dbx)
-	for(j1=j=0;j<dx;j++,j1++)
-		{
-		if( CompImage[ii+j] )
-			rRaster->Raster[iii+(j1>>3)] |= mask_byte[j&7];
-		}
-*/
-
-return TRUE;
-}
 
 uchar   double_raster[REC_MAX_RASTER_SIZE];
 uchar   quadro_raster[REC_MAX_RASTER_SIZE];
@@ -1392,100 +1140,11 @@ return (raster->lnRasterBufSize&1) ?
     R35Pack_resize(   raster, Image3x5, to_x, to_y,0);
 }
 
-R35_FUNC(Bool32)   R35PackProport(
-        RecRaster*  raster,          // raster description
-        uint16_t* Image3x5,
-		int32_t to_x, int32_t to_y)      // image 3x5
-{
 
-
-return R35Pack_resize(   raster, Image3x5, to_x, to_y,1);
-}
-
-R35_FUNC(Bool32)   R35PackProportHor16(
-        RecRaster*  raster,
-        uint16_t* Image3x5,
-		int32_t *to_x, int32_t *to_y)
-{
-int w = raster->lnPixWidth, h = raster->lnPixHeight;
-*to_y = 16;
-*to_x = (*to_y * w ) /  h;
-return R35Pack_resize(   raster, Image3x5, *to_x, *to_y, 0);
-}
 
 // RECOGNIZING
-R35_FUNC(Bool32)  R35RecogCharIm3x5(
-			uint16_t* Im3x5,
-			RecVersions* res  )
-{
-VERSION vers[16];
-int32_t   nvers, i;
-
-r35_error_code = ER_R35_NO_ERROR;
-if( !header3x5all || !header3x5all )
-  {
-  res->lnAltCnt = 0;
-  r35_error_code = ER_R35_NO_LOAD;
-  return FALSE;
-  }
-memset(vers,0,sizeof(vers));
-header3x5 =	header3x5all;
-tab3x5    =	tab3x5all;
-r35_recog_full(Im3x5,          vers, &nvers);
-if( !nvers )
-  {
-  res->lnAltCnt = 0;
-  r35_error_code = ER_R35_NO_RECOG;
-  return FALSE;
-  }
-
-res->lnAltCnt = nvers;
-for(i=0;i<nvers&&i<REC_MAX_VERS;i++)
-	{
-  res->Alt[i].Code     = vers[i].let;
-  res->Alt[i].Info     = (uchar)vers[i].num;
-  res->Alt[i].Prob     = (uchar)vers[i].prob;
-  res->Alt[i].Method   = REC_METHOD_3X5;
-  }
-return TRUE;
-}
 
 
-R35_FUNC(Bool32)  R35RecogNdxIm3x5(
-			uint16_t* Im3x5,       // image 3x5
-			RecVersions* res  )  // acuracy
-{
-VERSION vers[16];
-int32_t   nvers, i;
-
-r35_error_code = ER_R35_NO_ERROR;
-if( !header3x5ndx || !header3x5ndx )
-  {
-  res->lnAltCnt = 0;
-  r35_error_code = ER_R35_NO_LOAD;
-  return FALSE;
-  }
-memset(vers,0,sizeof(vers));
-header3x5 =	header3x5ndx;
-tab3x5    =	tab3x5ndx;
-r35_recog_full(Im3x5,          vers, &nvers);
-if( !nvers )
-  {
-  res->lnAltCnt = 0;
-  r35_error_code = ER_R35_NO_RECOG;
-  return FALSE;
-  }
-
-res->lnAltCnt = nvers;
-for(i=0;i<nvers&&i<REC_MAX_VERS;i++)
-	{
-  res->Alt[i].Code     = vers[i].let;
-  res->Alt[i].Info     = (uchar)vers[i].num;
-  res->Alt[i].Prob     = (uchar)vers[i].prob;
-  res->Alt[i].Method   = REC_METHOD_3X5;
-  }
-return TRUE;
-}
 
 R35_FUNC(Bool32)  R35RecogPrintCharIm3x5(
 			uint16_t* Im3x5,       // image 3x5
@@ -1565,45 +1224,6 @@ for(i=0;i<nvers&&i<REC_MAX_VERS;i++)
 return TRUE;
 }
 
-R35_FUNC(Bool32)  R35RecogNdxIm3x5_expert(
-			uint16_t* Im3x5,       // image 3x5
-			RecVersions* res  )  // acuracy
-{
-VERSION vers[16];
-int32_t   nvers, i;
-
-r35_error_code = ER_R35_NO_ERROR;
-if(  res->lnAltCnt == 0 )
-  {
-  r35_error_code = ER_R35_NO_RECOG;
-  return FALSE;
-  }
-if( !header3x5ndx || !header3x5ndx )
-  {
-  r35_error_code = ER_R35_NO_LOAD;
-  return FALSE;
-  }
-memset(vers,0,sizeof(vers));
-
-nvers = MIN(res->lnAltCnt,sizeof(vers)/sizeof(vers[0]) );
-for(i=0;i<nvers;i++)
-	{
-  vers[i].let=res->Alt[i].Code;
-  vers[i].prob=0;
-  }
-header3x5 =	header3x5ndx;
-tab3x5    =	tab3x5ndx;
-r35_recog(Im3x5,   vers, nvers, 0);
-
-for(i=0;i<nvers&&i<REC_MAX_VERS;i++)
-	{
-  res->Alt[i].Code     = vers[i].let;
-  res->Alt[i].Info     = (uchar)vers[i].num;
-  res->Alt[i].Prob     = (uchar)vers[i].prob;
-  res->Alt[i].Method   = REC_METHOD_3X5;
-  }
-return TRUE;
-}
 
 
 R35_FUNC(Bool32)  R35RecogPrintCharIm3x5_expert(
@@ -1661,417 +1281,20 @@ double  vsum[16];   // sum of all images
 struct  Cluster_ * next;
 }Cluster;
 // functions
-Cluster * ClusterNew(uchar ltr);
-void    ClusterAdd(Cluster *clu,uint16_t vect[]);
-uchar   ClusterRecog(Cluster *clu,uint16_t vect[]);
-uchar   ClusterRecogOneLet(uint16_t vect[],uchar ltr,VERSION *v);
-int32_t   ClusterRecogFull(uint16_t vect[],VERSION v[],int32_t *nvers);
-void    ClusterFree(void);
-Bool32  ClusterTo3x5(int32_t FontType);
 //
-static  Cluster *First3x5=NULL, *Last3x5=NULL;
-static  uchar   alpha_clust[256]={0};
-Cluster * ClusterNew(uchar ltr)
-{
-Cluster *tmp;
-tmp=(Cluster*)(calloc(1,sizeof(Cluster)));
-if( !tmp )
-    return NULL;
 
-if( !First3x5 )
-    First3x5    = Last3x5 = tmp;
-Last3x5->next   = tmp;
-Last3x5         = tmp;
-tmp->ltr        = ltr;
-tmp->num        = 0;
-tmp->next       = NULL;
-alpha_clust[ltr]=1;
-return tmp;
-}
 
-Cluster * ClusterNum(int32_t  num)
-{
-int32_t j;
-Cluster * curr;
-if( !First3x5 )
-    return NULL;
-for(j=0,curr=First3x5;curr/*->next*/&&j<num;curr=curr->next,j++);
-return j==num ? curr : NULL;
-}
 
-void    ClusterAdd(Cluster *clu,uint16_t vect[])
-{
-int     i;
-uint32_t  sq;
-// adding
-for(i=0;i<15;i++)
-    clu->vsum[i]+=(double)vect[i];
-clu->num++;
-// reduce to uint16_t
-for(i=0;i<15;i++)
-    clu->vect[i]   = (uint16_t)(clu->vsum[i] / clu->num);
-// accuracy normalize
-sq=scalar_all((int16_t*)(clu->vect),(int16_t*)(clu->vect));
-sq = sqrt (sq);
-for(i=0;i<15;i++)
-    clu->vect[i]   = (uint16_t)((((int)(clu->vect[i]))*32767l)/sq);
-return;
-}
 
-uchar   ClusterRecog(Cluster *clu,uint16_t vect[])
-{
-return recode_prob(scalar_all((int16_t*)(clu->vect),(int16_t*)(vect)));
-}
 
-uchar   ClusterRecogOneLet(uint16_t vect[],uchar ltr,VERSION *v)
-{
-Cluster *curr;
-uchar   rm,prob;
-int32_t   jm,j;
 
-if( !First3x5 )
-    {
-    v->let  =0;
-    v->prob =0;
-    v->num  =-1;
-    return 0;
-    }
 
-for(jm=-1,j=rm=0,curr=First3x5;curr/*->next*/;curr=curr->next,j++)
-    if( curr->ltr==ltr )
-        {
-        prob = ClusterRecog(curr,vect);
-        if( rm<prob )
-            {
-            rm=prob;
-            jm=j;
-            }
-        }
-v->let  =ltr;
-v->prob =rm;
-v->num  =jm;
-return rm>0;
-}
 
-int32_t   ClusterRecogFull(uint16_t vect[],VERSION v[],int32_t *nvers)
-{
-VERSION vers[R35_MAX_VERS]={0}, ver;
-int     i;
-
-for(i=0;i<256;i++)
-    if( alpha_clust[i] )
-        {
-        if( ClusterRecogOneLet(vect,(uchar)i,&ver) )
-		    store_bests(vers, &ver);
-        }
-for(i=0;i<R35_MAX_VERS&&vers[i].prob>0;i++);
-*nvers = i;
-for(i--;i>=0;i--)
-	{
-	v[i].let  = vers[i].let;
-	v[i].prob = vers[i].prob;
-	v[i].num  = vers[i].num;
-	}
-return *nvers;
-}
-
-Bool32    ClusterTo3x5(int32_t FontType)
-{
-Cluster *curr;
-elm3x5  *curr3x5;
-uint32_t  lim = (FontType>-1)?FontType:1;
-
-if( !First3x5 )
-    return FALSE;
-for(curr=First3x5; curr; curr=curr->next)
-if( curr->num>lim )
-  {
-  if( num_learn==max_learn )
-    {
-    r35_error_code = ER_R35_MEMORY;
-	return FALSE; /* not enough memory */
-	}
-  if( header3x5[ curr->ltr ].vnum )
-    { // add to 3x5 class
-    tab3x5[num_learn].ltr   = curr->ltr;
-    tab3x5[num_learn].fnt   = r35_fnt;
-    tab3x5[num_learn].list  = 0;
-    tab3x5[num_learn].bnd   = 0;
-    memcpy(&tab3x5[num_learn].vect[0], curr->vect, 30);
-    for(curr3x5 = &tab3x5 [ header3x5[ curr->ltr ].numel ]; ; curr3x5 = &tab3x5[ curr3x5->list ])
-        {
-	    if( !curr3x5->list )
-	        break;
-	    }
-      header3x5[ curr->ltr ].vnum++;
-      curr3x5->list = num_learn++;
-    }
-  else
-    { // store first class
-    header3x5[ curr->ltr ].ltr   = curr->ltr;
-    header3x5[ curr->ltr ].numel = num_learn;
-    header3x5[ curr->ltr ].vnum  = 1;
-
-    tab3x5[num_learn].ltr   = curr->ltr;
-    tab3x5[num_learn].fnt   = r35_fnt;
-    tab3x5[num_learn].list  = 0;
-    tab3x5[num_learn].bnd   = 0;
-    memcpy(&tab3x5[num_learn].vect[0], curr->vect, 30);
-
-    num_learn++;
-    }
-  }
-return TRUE;
-}
-
-void    ClusterFree(void)
-{
-Cluster *curr,*next;int32_t num=0;
-if( !First3x5 )
-    return;
-for(curr=First3x5; curr; curr=next)
-    {
-    next =  curr->next;
-    free(curr);
-    num++;
-    }
-First3x5 = Last3x5 = NULL;
-return;
-}
-
-int32_t ClusterNumber(void)
-{
-int32_t num;
-Cluster *curr;
-if( !First3x5 )
-    return 0;
-for(num=0,curr=First3x5; curr; curr=curr->next)
-    {
-    num++;
-    }
-return num;
-}
 // end CLUSTER SECTION
 
-R35_FUNC(Bool32)  R35Init_learn( int32_t num, uchar level, int32_t FontType )
-{
-switch(FontType)
-    {
-    case    0:
-
-        if( !r35_init(NAME,       &tab3x5all,  &header3x5all) )
-            {
-            r35_error_code = ER_R35_MEMORY;
-	        return FALSE;
-	        }
-        header3x5 =	header3x5all;
-        tab3x5    =	tab3x5all;
-        break;
-    case    1:
-
-        if( !r35_init(NAME_PRINT,       &tab3x5print,  &header3x5print) )
-            {
-            r35_error_code = ER_R35_MEMORY;
-	        return FALSE;
-	        }
-        header3x5 =	header3x5print;
-        tab3x5    =	tab3x5print;
-        break;
-    default :
-        return FALSE;
-    }
-
-r35_learn_level=level;
-num_learn=TabCount(tab3x5);
-max_learn=num_learn+num;
-switch(FontType)
-    {
-    case    0:
-		tab3x5   = r35_grow(&tab3x5all, max_learn);
-		break;
-	case    1:
-		tab3x5   = r35_grow(&tab3x5print, max_learn);
-		break;
-	}
-if( !tab3x5 )
-    {
-    r35_error_code = ER_R35_MEMORY;
-	return FALSE;
-	}
-
-return TRUE;
-}
-
-R35_FUNC(void)  R35Done_learn(int32_t FontType)
-{
-if(FontType!=0&&FontType!=1)
-        return ;
-
-if( num_learn||ClusterNumber() && tab3x5 )
-    {
-    ClusterTo3x5(FontType);
-    ClusterFree();
-    switch(FontType)
-    {
-    case    0:
-        r35_save(NAME,tab3x5all, header3x5all,num_learn);
-        break;
-    case    1:
-        r35_save(NAME_PRINT,tab3x5print, header3x5print,num_learn);
-        break;
-    }
-    R35Done();
-    }
-num_learn=0;
-return ;
-}
-
-R35_FUNC(Bool32)  R35RecogCharIm3x5_learn(
-            uchar Code,uint16_t* Im3x5/*,
-			Bool32 r5x3*/, int32_t FontType  )
-{
-VERSION vers[R35_MAX_VERS];
-int32_t   nvers;
-
-r35_error_code = ER_R35_NO_ERROR;
-if( r35_learn_level==0 )
-  {
-  r35_error_code = ER_R35_NO_LEVEL;
-  return FALSE;
-  }
-if( !alpha[Code] )
-  {
-  r35_error_code = ER_R35_ALPHA;
-  return FALSE;
-  }
 
 
-memset(vers,0,sizeof(vers));
-switch(FontType)
-    {
-    case    0:
-        header3x5 =	header3x5all;
-        tab3x5    =	tab3x5all;
-        break;
-    case    1:
-        header3x5 =	header3x5print;
-        tab3x5    =	tab3x5print;
-        break;
-    default :
-        return FALSE;
-    }
 
-if( !header3x5 || !header3x5 )
-  {
-  r35_error_code = ER_R35_NO_LOAD;
-  return FALSE;
-  }
-vers[0].let =Code;
-vers[0].prob=0;
-
-if( header3x5[ Code ].vnum )
-    { // class exist
-    switch( FontType )
-    {
-    case    0:
-        r35_recog_full(Im3x5, vers, &nvers);
-        break;
-    case    1:
-        r35_recog_full_prn(Im3x5, vers, &nvers);
-        break;
-    }
-    if( vers[0].let!=Code ||
-        vers[0].let==Code && vers[0].prob<r35_learn_level )
-      { // error or too small prob
-      ClusterRecogFull(Im3x5, vers, &nvers);
-      if( vers[0].let!=Code || !nvers ||
-        vers[0].let==Code && vers[0].prob<r35_learn_level )
-        { // error or too small prob
-        ClusterAdd( ClusterNew(Code), Im3x5 );
-        }
-       else
-        {
-        ClusterAdd( ClusterNum(vers[0].num), Im3x5 );
-        }
-      return FALSE;
-      }
-    }
-else
-    { //  class absent
-    ClusterRecogFull(Im3x5, vers, &nvers);
-    if( vers[0].let!=Code || !nvers ||
-        vers[0].let==Code && vers[0].prob<r35_learn_level )
-        { // error or too small prob
-        ClusterAdd( ClusterNew(Code), Im3x5 );
-        }
-    else
-        {
-        ClusterAdd( ClusterNum(vers[0].num), Im3x5 );
-        }
-    }
-return TRUE;
-}
-
-R35_FUNC(Bool32)  R35RecogCharIm3x5_learn_expert(
-            uchar Code,uint16_t* Im3x5)
-{
-VERSION vers[R35_MAX_VERS];
-int32_t   nvers;
-
-r35_error_code = ER_R35_NO_ERROR;
-if( r35_learn_level==0 )
-  {
-  r35_error_code = ER_R35_NO_LEVEL;
-  return FALSE;
-  }
-if( !alpha[Code] )
-  {
-  r35_error_code = ER_R35_ALPHA;
-  return FALSE;
-  }
-
-if( !header3x5print || !header3x5print )
-  {
-  r35_error_code = ER_R35_NO_LOAD;
-  return FALSE;
-  }
-memset(vers,0,sizeof(vers));
-header3x5 =	header3x5print;
-tab3x5    =	tab3x5print;
-vers[0].let =Code;
-vers[0].prob=0;
-
-if( header3x5[ Code ].vnum )
-    {
-    r35_recog(Im3x5,   vers, 1, 0);
-    if( vers[0].prob<r35_learn_level )
-      { // error or too small prob
-      nvers = ClusterRecogOneLet(Im3x5, Code, vers);
-      if( !nvers || vers[0].prob<r35_learn_level )
-        { // error or too small prob
-        ClusterAdd( ClusterNew(Code), Im3x5 );
-        }
-       else
-        {
-        ClusterAdd( ClusterNum(vers[0].num), Im3x5 );
-        }
-      return FALSE;
-      }
-    }
-else
-    { // store first class
-    nvers = ClusterRecogOneLet(Im3x5, Code, vers);
-    if( !nvers || vers[0].prob<r35_learn_level )
-        { // error or too small prob
-        ClusterAdd( ClusterNew(Code), Im3x5 );
-        }
-    else
-        {
-        ClusterAdd( ClusterNum(vers[0].num), Im3x5 );
-        }
-    }
-return TRUE;
-}
 
 R35_FUNC(void)  R35SetMTR(int fnt)
 {
@@ -2079,59 +1302,4 @@ r35_fnt = fnt;
 return;
 }
 
-R35_FUNC(Bool32) R35Delete(uchar    let, int32_t num_del)
-{
-return r35_delete_elm3x5(let, num_del);
-}
 
-R35_FUNC(Bool32) R35Add(uchar    let,uint16_t* Im3x5, int32_t FontType)
-{
-elm3x5 *curr;
-uchar  fnt=0,  bnd=0;
-
-if( num_learn==max_learn )
-    {
-    r35_error_code = ER_R35_MEMORY;
-	return FALSE; /* not enough memory */
-	}
-switch(FontType)
-    {
-    case    0:
-        header3x5 =	header3x5all;
-        tab3x5    =	tab3x5all;
-        break;
-    case    1:
-        header3x5 =	header3x5print;
-        tab3x5    =	tab3x5print;
-        break;
-    default :
-        return FALSE;
-    }
-
-tab3x5[num_learn].ltr   = let;
-tab3x5[num_learn].fnt   = fnt|r35_fnt;
-tab3x5[num_learn].list  = 0;
-tab3x5[num_learn].bnd   = bnd;
-memcpy(&tab3x5[num_learn].vect[0], Im3x5, 30);
-
-if( header3x5[ let ].vnum )
-    { // add to 3x5 class
-
-    for(curr = &tab3x5 [ header3x5[ let ].numel ]; ; curr = &tab3x5[ curr->list ])
-        {
-	    if( !curr->list )
-	        break;
-	    }
-      header3x5[ let ].vnum++;
-      curr->list = num_learn;
-    }
-else
-    { // store first class
-    header3x5[ let ].ltr   = let;
-    header3x5[ let ].numel = num_learn;
-    header3x5[ let ].vnum  = 1;
-    }
-
-num_learn++;
-return TRUE;
-}

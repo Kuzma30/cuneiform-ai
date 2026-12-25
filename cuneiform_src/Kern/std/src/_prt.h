@@ -411,8 +411,5 @@ typedef struct tagStdPrtEventData
 
 
 bool ReadFromEvnTable(char* TableName);
-Bool32 EvnParseFormat(const char* in, char* out);
-bool PrtLoad();
-void PrtUnload();
 
 #endif

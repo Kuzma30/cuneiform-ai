@@ -1389,14 +1389,6 @@ P2_FUNC(int32_t) p2_recog(RecRaster *recRast,RecVersions *vers,void *sinfo,int32
 
 	return nAlt;
 }
-////////////////////
-P2_FUNC(int32_t) p2_rotate(RecRaster *recRast)
-{
-	if( p2_incline != 0 )
-	p2_rotateRecRaster(recRast, -p2_incline);
-
-	return p2_incline;
-}
 //////////////////
 static int32_t TestSolidCluster(CSTR_rast first, CSTR_rast last) {
 	RecVersions vers;
@@ -2864,16 +2856,6 @@ static int32_t RecogWord(CSTR_rast first, CSTR_rast last, CSTR_line lineFon,
 
 	return ret;
 }
-//////////
-P2_FUNC(void) p2_SetShowWords(Bool32 val)
-{
-	p2_ShowWords=val;
-}
-/////////
-P2_FUNC(Bool32) p2_GetShowWords(void)
-{
-	return p2_ShowWords;
-}
 /////////
 #ifdef _SAVE_IN_CTB_
 static void p2_initCTB(char *nickName)
@@ -2909,17 +2891,6 @@ static void p2_initCTB(char *nickName)
 ///////////////
 #endif
 
-P2_FUNC(void) p2_SetStopBound(int stopCol)
-{
-	p2_stopColumn=stopCol;
-}
-////////////////
-P2_FUNC(Bool32) p2_stopPlace(void)
-{
-	if( p2_stopColumn < 0)
-	return FALSE;
-	return TRUE;
-}
 //////////////////
 #ifdef _USE_DETOUCH_
 // проставить метки в сырой строке для уменьшения

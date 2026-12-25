@@ -75,13 +75,7 @@ int chn_mat(int16_t coo,uint16_t  *bgf,uchar bgf_col,
 
 int tch_in(const char *NameFile);
 
-int chn_mat1(short coo,uint16_t *bgfff,char buff_col,short i1,
-			 short j1,short i2,short j2,unsigned short *ss,
-			 short co1,short k0,short l0,short k1,short l1);
 
-short recindexNDX(short hor, short ver, short *lett_coo,
-				uchar buff_col, uint16_t  *buff_image);
 
-short det_symn(unsigned short *, unsigned short *, unsigned short *);
 
 #endif

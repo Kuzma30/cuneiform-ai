@@ -80,9 +80,7 @@ void SetReturnCode_rstuff(uint16_t);
 void SetReturnCode_rstuff(uint32_t);
 void DebugInit (void );
 
-Bool32    Binarise( void );
 Bool32    Normalise( PRSPreProcessImage );
-Bool32    VerifyN( PRSPreProcessImage );
 Bool32    DeleteLines(CPAGE_page hCPage, CLINE_container* phCLINE, const char* ImageDelLines);
 
 Bool32    KillLinesN( PRSPreProcessImage );
@@ -94,7 +92,6 @@ Bool32    CreateContainerBigComp( PRSPreProcessImage );
 Bool32    SearchNewLines       ( PRSPreProcessImage Image );
 Bool32    SearchLines          ( PRSPreProcessImage );
 Bool32    CalcIncline          ( PRSPreProcessImage );
-Bool32    VerifyLines          ( PRSPreProcessImage );
 Bool32    OrtoMove             ( PRSPreProcessImage );
 Bool32    KillLines            ( PRSPreProcessImage );
 Bool32    SearchTables         ( PRSPreProcessImage );

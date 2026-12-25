@@ -251,91 +251,10 @@ CED_FUNC(Bool32) CED_SetFrameFlag(CED_para hEdFrame, int flag)
 }
 
 //create table
-CED_FUNC(CED_para) CED_CreateTable(  CED_section hEdSection, CED_para hObject)
-{
-	if (logStream)
-	{
-		fprintf(logStream,"CreateTable params: %x,%x\n", pointer_to_num(hEdSection), pointer_to_num(hObject));
-		fflush(logStream);
-	}
-	auto ret=((hEdSection)->CreateTable(hObject));
-	if (logStream)
-	{
-		fprintf(logStream,"CreateTable returned %x\n", pointer_to_num(ret));
-		fflush(logStream);
-	}
-	return ret;
-}
 
-CED_FUNC(CED_para) CED_CreateTableRow(CED_section hEdSection, CED_para hEdTable,
-	int left, int rowHeight,
-	int leftBrdrType, int leftBrdrWidth,
-	int rightBrdrType, int rightBrdrWidth,
-	int topBrdrType, int topBrdrWidth,
-	int bottomBrdrType, int bottomBrdrWidth,
-	int gaph, int position, Bool32 header)
-{
-	if (logStream)
-	{
-		fprintf(logStream,"CreateTableRow params: %x,%x,%i,%i,%i,%i,%i,%i,%i,%i,%i,%i,%i,%i,%i\n", pointer_to_num(hEdSection), pointer_to_num(hEdTable),
-		left, rowHeight, leftBrdrType, leftBrdrWidth, rightBrdrType,
-		rightBrdrWidth, topBrdrType, topBrdrWidth, bottomBrdrType,
-		bottomBrdrWidth, gaph, position, header);
-		fflush(logStream);
-	}
-	auto ret=((hEdSection)->CreateTableRow(hEdTable,
-	left, rowHeight, leftBrdrType, leftBrdrWidth, rightBrdrType,
-	rightBrdrWidth, topBrdrType, topBrdrWidth, bottomBrdrType,
-	bottomBrdrWidth, gaph, position, header));
-
-	if (logStream)
-	{
-		fprintf(logStream,"CreateTableRow returned %x\n", pointer_to_num(ret));
-		fflush(logStream);
-	}
-	return ret;
-}
 
 // create table's cell
-CED_FUNC(CED_para) CED_CreateCell(CED_section hEdSection,CED_para hEdRow, int cellX, int merging, int vertTextAlign,
-					  int leftBrdrType, int leftBrdrWidth,
-					  int rightBrdrType, int rightBrdrWidth,
-					  int topBrdrType, int topBrdrWidth,
-					  int bottomBrdrType, int bottomBrdrWidth,
-					  EDBOX layout, int shading, int color)
-{
-	if (logStream)
-	{
-		fprintf(logStream,"CreateCell params: %x,%x,%i,%i,%i,%i,%i,%i,%i,%i,%i,%i,%i,(%i,%i,%i,%i),%i,%i\n", pointer_to_num(hEdSection), pointer_to_num(hEdRow),
-			cellX, merging, vertTextAlign, leftBrdrType, leftBrdrWidth,
-			rightBrdrType, rightBrdrWidth, topBrdrType, topBrdrWidth, bottomBrdrType,
-			bottomBrdrWidth, layout.x, layout.y, layout.w, layout.h, shading, color);
-		fflush(logStream);
-	}
-	auto ret=( (hEdSection) -> CreateCell(hEdRow, cellX, merging, vertTextAlign, leftBrdrType, leftBrdrWidth, rightBrdrType, rightBrdrWidth, topBrdrType, topBrdrWidth, bottomBrdrType, bottomBrdrWidth, layout, shading, color));
-	if (logStream)
-	{
-		fprintf(logStream,"CreateCell returned %x\n", pointer_to_num(ret));
-		fflush(logStream);
-	}
-	return ret;
-}
 
-CED_FUNC(Bool32) CED_SetCellFlag(CED_para hEdCell, int flag)
-{
-	if (logStream)
-	{
-		fprintf(logStream,"SetCellFlag params: %x,%x\n", pointer_to_num(hEdCell), flag);
-		fflush(logStream);
-	}
-	((hEdCell)->Descr<EDCELLDESCR>())->flag=flag;
-	if (logStream)
-	{
-		fprintf(logStream,"SetCellFlag returned %i\n",TRUE);
-		fflush(logStream);
-	}
-	return TRUE;
-}
 //create paragraph
 
 CED_FUNC(CED_para) CED_CreateParagraph(CED_section hEdSection, CED_para hObject,
@@ -413,25 +332,6 @@ CED_FUNC(CED_line) CED_CreateLine(CED_para hEdParagraph, Bool32 hardBreak, int d
 	return lin;
 }
 
-CED_FUNC(Bool32) CED_SetLineParams(CED_line hEdLine, Bool32 hardBreak, int defChrFontHeight)
-{
-	if (logStream)
-	{
-		fprintf(logStream,"SetLineParams params: %x,%i,%i\n",
-		        pointer_to_num(hEdLine), hardBreak, defChrFontHeight);
-		fflush(logStream);
-	}
-	CEDLine * lin=(hEdLine);
-	if (!lin) return FALSE;
-	lin->hardBreak=hardBreak;
-	lin->defChrFontHeight=defChrFontHeight;
-	if (logStream)
-	{
-		fprintf(logStream,"SetLineParams returned %i\n",TRUE);
-		fflush(logStream);
-	}
-	return TRUE;
-}
 
 //create symbol
 CED_FUNC(CED_char) CED_CreateChar(CED_line hEdLine, EDRECT layout,
@@ -486,10 +386,6 @@ CED_FUNC(void) CED_DeletePage(CED_page hEdPage)
 
 //get description of page
 
-CED_FUNC(CED_page) CED_ReadFormattedEd(char * lpEdFile,Bool32 readFromFile, uint32_t bufLen)
-{
-	return CED_FormattedLoad(lpEdFile, readFromFile,bufLen);
-}
 
 CED_FUNC(Bool32) CED_WriteFormattedEd(char * lpEdFileName, CED_page hEdPage)
 {
@@ -517,69 +413,20 @@ CED_FUNC(EDSIZE) CED_GetPageImageSize(CED_page hEdPage)
 return (hEdPage)->sizeOfImage;
 }
 
-CED_FUNC(EDSIZE) CED_GetPageDpi(CED_page hEdPage)
-{
-return (hEdPage)->dpi;
-}
 
-CED_FUNC(uint32_t) CED_GetPageTurn(CED_page hEdPage)
-{
-return (hEdPage)->turn;
-}
 
-CED_FUNC(EDSIZE) CED_GetPageSize(CED_page hEdPage)
-{
-return (hEdPage)->pageSizeInTwips;
-}
 
-CED_FUNC(uint32_t) CED_GetPageNumber(CED_page hEdPage)
-{
-return (hEdPage)->pageNumber;
-}
 
-CED_FUNC(EDRECT) CED_GetPageBorders(CED_page hEdPage)
-{
-return (hEdPage)->pageBordersInTwips;
-}
-CED_FUNC(char) CED_GetPageUnrecogChar(CED_page hEdPage)
-{
-return (hEdPage)->unrecogChar;
-}
-CED_FUNC(char) CED_GetPageRecogLang(CED_page hEdPage)
-{
-return (hEdPage)->recogLang;
-}
 CED_FUNC(Bool32) CED_SetPageRecogLang(CED_page hEdPage, char _recogLang)
 {
 	(hEdPage)->recogLang=_recogLang;
 	return TRUE;
 }
 
-CED_FUNC(Bool32) CED_GetPageResize(CED_page hEdPage)
-{
-return (hEdPage)->resizeToFit;
-}
 
-CED_FUNC(uint32_t) CED_GetNumberOfParagraphs(CED_page hEdPage)
-{
-return (hEdPage)->GetNumberOfParagraphs();
-}
 
-CED_FUNC(CED_para) CED_GetParagraph(CED_page hEdPage,int _num)
-{
-return (hEdPage)->GetParagraph(_num);
-}
 
 //get font
-CED_FUNC(Bool32) CED_GetFont(CED_page hEdPage,int number, uchar* fontNumber, uchar* fontPitchAndFamily, uchar* fontCharset,
-				char** fontName)
-{
-	return (hEdPage)->GetFont(number,fontNumber,fontPitchAndFamily,fontCharset,fontName);
-}
-CED_FUNC(uint32_t) CED_GetNumOfFonts(CED_page hEdPage)
-{
-	return (hEdPage)->FontCount();
-}
 
 CED_FUNC(Bool32) CED_GetPicture(CED_page hEdPage,int number, int* pictNumber, EDSIZE* pictSize, EDSIZE* pictGoal, int* pictAlign , int* type, void ** data, int* len)
 {
@@ -618,43 +465,8 @@ CED_FUNC(CED_section) CED_GetSection(CED_page hEdPage, uint32_t number)
 	return (hEdPage)->GetSection(number);
 }
 
-CED_FUNC(EDRECT) CED_GetSectionBorder(CED_section hEdSection)
-{
-	return (hEdSection)->borders;
-}
 
-CED_FUNC(Bool32) CED_GetSectionParams(CED_section hEdSection,EDRECT* border,
-									  int* colInterval, char* sectionBreak,
-									  int* width, int* height,
-									  char* orientation, int* headerY,
-									  int* footerY)
-{
-	if (!hEdSection)
-		return FALSE;
-	CEDSection *sect=hEdSection;
-	if (border)
-		memcpy(border,&(sect->borders),sizeof(EDRECT));
-	if(colInterval)
-		(*colInterval)=sect->colInterval;
-	if(sectionBreak)
-		(*sectionBreak)=sect->sectionBreak;
-	if(width)
-		(*width)=sect->width;
-	if(height)
-		(*height)=sect->height;
-	if(orientation)
-		(*orientation)=sect->orientation;
-	if(headerY)
-		(*headerY)=sect->headerY;
-	if(footerY)
-		(*footerY)=sect->footerY;
-	return TRUE;
-}
 
-CED_FUNC(Bool32) CED_GetSectLineBetCol( CED_section hEdSection)
-{
-	return (hEdSection)->lineBetCol;
-}
 
 ///////////////////////////////////////////////////////////////////////////////////////
 CED_FUNC(uint32_t) CED_GetCountColumn(CED_section hEdSection)
@@ -662,25 +474,13 @@ CED_FUNC(uint32_t) CED_GetCountColumn(CED_section hEdSection)
 	return (hEdSection)->numberOfColumns;
 }
 
-CED_FUNC(uint32_t) CED_GetNumSnakeCols(CED_section hEdSection)
-{
-	return (hEdSection)->numSnakeCols;
-}
 
 CED_FUNC(CED_para) CED_GetColumn(CED_section hEdSection,int number)
 {
 	return ((hEdSection)->GetColumn(number));
 }
 
-CED_FUNC(int32_t) CED_GetSnakeColumnWidth(CED_section hEdSection,int number)
-{
-	return (hEdSection)->colInfo[number].width;
-}
 
-CED_FUNC(int32_t) CED_GetSnakeColumnSpacing(CED_section hEdSection,int number)
-{
-	return (hEdSection)->colInfo[number].space;
-}
 ///////////////////////////////////////////////////////////
 
 /*uint32_t CED_GetCountFrame(Handle hEdSection)
@@ -693,35 +493,11 @@ Handle CED_GetFrame(Handle hEdSection,int number)
 	return ((hEdSection)->GetFrame(number));
 }
 */
-CED_FUNC(edBox) CED_GetFrameRect(CED_para hEdFrame)
-{
-	return ((hEdFrame)->Descr<EDFRAMEDESCR>())->rec;
-}
 
-CED_FUNC(int32_t) CED_GetFramePosition(CED_para hEdFrame)
-{
-	return ((hEdFrame)->Descr<EDFRAMEDESCR>())->position;
-}
 
-CED_FUNC(int32_t) CED_GetFrameBorderSpace(CED_para hEdFrame)
-{
-	return ((hEdFrame)->Descr<EDFRAMEDESCR>())->borderSpace;
-}
 
-CED_FUNC(int32_t) CED_GetFrameDxfrtextx (CED_para hEdFrame)
-{
-	return ((hEdFrame)->Descr<EDFRAMEDESCR>())->dxfrtextx;
-}
 
-CED_FUNC(int32_t) CED_GetFrameDxfrtexty (CED_para hEdFrame)
-{
-	return ((hEdFrame)->Descr<EDFRAMEDESCR>())->dxfrtexty;
-}
 
-CED_FUNC(int32_t) CED_GetFrameFlag (CED_para hEdFrame)
-{
-	return ((hEdFrame)->Descr<EDFRAMEDESCR>())->flag;
-}
 
 ///////////////////////////////////////////////////////////////
 CED_FUNC(CED_para) CED_GetFirstObject(CED_para hObject)
@@ -753,110 +529,15 @@ CED_FUNC(Bool32) CED_IsParagraph(CED_para hObject)
 	return (hObject)->type&FICTIVE?FALSE:TRUE;
 }
 
-CED_FUNC(Bool32) CED_IsFictive(CED_para hEdParagraph)
-{
-	return (hEdParagraph)->type&FICTIVE?TRUE:FALSE;
-}
 
-CED_FUNC(uint32_t) CED_GetCountRow(CED_para hEdTable)
-{
-	return ((hEdTable)->Descr<EDTABDESCR>())->numOfRows;
-}
 
 CED_FUNC(CED_para) CED_GetTableRow(CED_para hEdTable, int num)
 {
 	return (hEdTable)->GetRow(num);
 }
-CED_FUNC(Bool32) CED_GetTableRowParams(CED_para hEdRow,
-	int* left, int* rowHeight,
-	int* leftBrdrType, int* leftBrdrWidth,
-	int* rightBrdrType, int* rightBrdrWidth,
-	int* topBrdrType, int* topBrdrWidth,
-	int* bottomBrdrType, int* bottomBrdrWidth,
-	int* gaph, int* position, Bool32* header)
-{
-	EDROWDESCR* td=((hEdRow)->Descr<EDROWDESCR>());
-	if (!td)
-		return FALSE;
-	if (left)
-		*left=            td->left			;
-	if(rowHeight)
-		*rowHeight=       td->rowHeight		;
-	if(leftBrdrType)
-		*leftBrdrType=    td->leftBrdrType	;
-	if(leftBrdrWidth)
-		*leftBrdrWidth=   td->leftBrdrWidth	;
-	if(rightBrdrType)
-		*rightBrdrType=   td->rightBrdrType	;
-	if(rightBrdrWidth)
-		*rightBrdrWidth=  td->rightBrdrWidth	;
-	if(topBrdrType)
-		*topBrdrType=     td->topBrdrType		;
-	if(topBrdrWidth)
-		*topBrdrWidth=    td->topBrdrWidth	;
-	if(bottomBrdrType)
-		*bottomBrdrType=  td->bottomBrdrType	;
-	if(bottomBrdrWidth)
-		*bottomBrdrWidth= td->bottomBrdrWidth	;
-	if(gaph)
-		*gaph=            td->gaph			;
-	if(position)
-		*position=        td->position		;
-	if(header)
-		*header=          td->header			;
-	return TRUE;
-}
 
-CED_FUNC(uint32_t) CED_GetCountCell(CED_para hEdRow)
-{
-	return ((hEdRow)->Descr<EDROWDESCR>())->numOfCells;
-}
-CED_FUNC(CED_para) CED_GetCell(CED_para hEdRow, int number)
-{
-	return (hEdRow)->GetCell(number);
-}
 
-CED_FUNC(Bool32) CED_GetCellParams(CED_para hEdCell, int* cellX, int* merging, int* vertTextAlign, int* leftBrdrType, int* leftBrdrWidth, int* rightBrdrType, int* rightBrdrWidth, int* topBrdrType, int* topBrdrWidth, int* bottomBrdrType, int* bottomBrdrWidth, EDBOX* layout, int* shading, int* color)
-{
-	EDCELLDESCR* cd=((hEdCell)->Descr<EDCELLDESCR>());
-	if (!cd)
-		return FALSE;
 
-	if(cellX)
-		(*cellX)=cd->cellX;
-	if(merging)
-		(*merging)=cd->merging;
-	if(vertTextAlign)
-		(*vertTextAlign)=cd->vertTextAlign;
-	if(leftBrdrType)
-		(*leftBrdrType)=cd->leftBrdrType;
-	if(leftBrdrWidth)
-		(*leftBrdrWidth)=cd->leftBrdrWidth;
-	if(rightBrdrType)
-		(*rightBrdrType)=cd->rightBrdrType;
-	if(rightBrdrWidth)
-		(*rightBrdrWidth)=cd->rightBrdrWidth;
-	if(topBrdrType)
-		(*topBrdrType)=cd->topBrdrType;
-	if(topBrdrWidth)
-		(*topBrdrWidth)=cd->topBrdrWidth;
-	if(bottomBrdrType)
-		(*bottomBrdrType)=cd->bottomBrdrType;
-	if(bottomBrdrWidth)
-		(*bottomBrdrWidth)=cd->bottomBrdrWidth;
-	if(layout)
-		memcpy(layout,&(cd->layout),sizeof(EDBOX));
-	if(shading)
-		(*shading)=cd->shading;
-	if(color)
-		(*color)=cd->color;
-	return TRUE;
-}
-
-CED_FUNC(int32_t) CED_GetCellFlag (CED_para hEdCell)
-{
-	return ((hEdCell)->Descr<EDCELLDESCR>())->flag;
-}
 
 CED_FUNC(uint32_t *) CED_GetTableOfCells(CED_para hEdTable)
 {
@@ -866,19 +547,7 @@ CED_FUNC(uint32_t *) CED_GetTableOfCells(CED_para hEdTable)
 }
 
 
-CED_FUNC(int32_t *)CED_GetLinesX(CED_para hEdTable)
-{
-	if ((uint32_t*)((hEdTable)->Descr<EDTABDESCR>())->table==0)
-		(hEdTable)->CreateTableOfCells();
-	return (int32_t*)((hEdTable)->Descr<EDTABDESCR>())->linesX;
-}
 
-CED_FUNC(int32_t *)CED_GetRowsHeights(CED_para hEdTable)
-{
-	if ((uint32_t*)((hEdTable)->Descr<EDTABDESCR>())->table==0)
-		(hEdTable)->CreateTableOfCells();
-	return (int32_t*)((hEdTable)->Descr<EDTABDESCR>())->linesY;
-}
 
 CED_FUNC(edSize) CED_GetSize(CED_para hEdTable)
 {
@@ -909,10 +578,6 @@ CED_FUNC(CED_line) CED_GetLine(CED_para hEdParagraph,int number)
 	return (hEdParagraph)->GetLine(number);
 }
 
-CED_FUNC(EDRECT) CED_GetIndent(CED_para hEdParagraph)
-{
-	return (hEdParagraph)->indent;
-}
 
 CED_FUNC(uint32_t) CED_GetAlignment(CED_para hEdParagraph)
 {
@@ -924,69 +589,15 @@ CED_FUNC(edBox) CED_GetLayout(CED_para hEdParagraph)
 	return (hEdParagraph)->layout;
 }
 
-CED_FUNC(uint32_t) CED_GetUserNumber(CED_para hEdParagraph)
-{
-	return (hEdParagraph)->userNumber;
-}
 
-CED_FUNC(EDSIZE) CED_GetInterval(CED_para hEdParagraph)
-{
-	return (hEdParagraph)->interval;
-}
 
-CED_FUNC(Bool32) CED_GetParaParams(CED_para hEdParagraph,int*  color, int*  shading,
-						   int* spaceBetweenLines, char* spcBtwLnsMult,
-						   char*  keep)
-{
-	if (color)
-		*color=(hEdParagraph)->color;
-	if (shading)
-		*shading=(hEdParagraph)->shading;
-	if (spaceBetweenLines)
-		*spaceBetweenLines=(hEdParagraph)->spaceBetweenLines;
-	if (spcBtwLnsMult)
-		*spcBtwLnsMult=(hEdParagraph)->spcBtwLnsMult;
-	if (keep)
-		*keep=(hEdParagraph)->keep;
-	return TRUE;
-}
 //obtain boundary of paragraph
-CED_FUNC(Bool32) CED_GetParaBorders(CED_para hEdParagraph,
-					  int* leftBrdrType, int* leftBrdrWidth,
-					  int* rightBrdrType, int* rightBrdrWidth,
-					  int* topBrdrType, int* topBrdrWidth,
-					  int* bottomBrdrType, int* bottomBrdrWidth,int* brdrBtw)
-{
-	if (leftBrdrType)
-		*leftBrdrType=(hEdParagraph)->leftBrdrType;
-	if (leftBrdrWidth)
-		*leftBrdrWidth=(hEdParagraph)->leftBrdrWidth;
-	if (rightBrdrType)
-		*rightBrdrType=(hEdParagraph)->rightBrdrType;
-	if (rightBrdrWidth)
-		*rightBrdrWidth=(hEdParagraph)->rightBrdrWidth;
-	if (topBrdrType)
-		*topBrdrType=(hEdParagraph)->topBrdrType;
-	if (topBrdrWidth)
-		*topBrdrWidth=(hEdParagraph)->topBrdrWidth;
-	if (bottomBrdrType)
-		*bottomBrdrType=(hEdParagraph)->bottomBrdrType;
-	if (bottomBrdrWidth)
-		*bottomBrdrWidth=(hEdParagraph)->bottomBrdrWidth;
-	if (brdrBtw)
-		*brdrBtw=(hEdParagraph)->brdrBtw;
-	return TRUE;
-}
 ////////////////////////////////////////////////////////////////////////////////////
 CED_FUNC(Bool32) CED_GetLineHardBreak (CED_line hEdLine)
 {
 	return (hEdLine)->hardBreak;
 }
 
-CED_FUNC(int32_t) CED_GetLineDefChrFontHeight(CED_line hEdLine)
-{
-	return (hEdLine)->defChrFontHeight;
-}
 CED_FUNC(uint32_t) CED_GetCountChar(CED_line hEdLine)
 {
 	return (hEdLine)->GetCountChar();
@@ -1009,10 +620,6 @@ CED_FUNC(LETTER*) CED_GetAlternatives(CED_char hEdChar)
 	return (hEdChar)->alternatives.data();
 }
 
-CED_FUNC(int32_t) CED_GetCharFontHeight(CED_char hEdChar)
-{
-	return (hEdChar)->fontHeight;
-}
 
 CED_FUNC(int32_t) CED_GetCharFontAttribs(CED_char hEdChar)
 {
@@ -1028,15 +635,7 @@ CED_FUNC(EDRECT) CED_GetCharLayout(CED_char hEdChar)
 {
 	return (hEdChar)->layout;
 }
-CED_FUNC(int32_t) CED_GetCharForegroundColor(CED_char hEdChar)
-{
-	return (hEdChar)->foregroundColor;
-}
 
-CED_FUNC(int32_t) CED_GetCharBackgroundColor(CED_char hEdChar)
-{
-	return (hEdChar)->backgroundColor;
-}
 CED_FUNC(int32_t) CED_GetCharFontLang(CED_char hEdChar)
 {
 	return (hEdChar)->fontLang;
@@ -1062,7 +661,3 @@ CED_FUNC(Bool32) CED_MergeFormattedRtf(const char * fileName, CED_page hEdPage)
 	return (hEdPage)->FormattedWriteRtf(fileName,TRUE);
 }
 
-CED_FUNC(void) CED_SetLogFileName(const char * name)
-{
-	strcpy(logName,name);
-}

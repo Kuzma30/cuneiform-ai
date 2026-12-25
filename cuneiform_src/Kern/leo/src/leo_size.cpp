@@ -202,39 +202,6 @@ LEO_FUNC(void) LEO_ClearStat(void)
 ////////////////////
 //            russian ДдЦцЩщ
 static const char *nonStandard="\x84\xA4\x96\xE6\x99\xE9";
-LEO_FUNC(int32_t) LEO_AddStat(int32_t name,int32_t width,int32_t height,int32_t valid)
-{
-	  // add only good
-	if( ( valid & LEO_VALID_FINAL ) == 0)
-		 return allCount;
-    //name = stdAnsiToAscii((uchar)name);
-	if( width  < 0 || width  >= MAX_WIDTH ||
-		height < 0 || height >= MAX_HEIGHT   )
-          return allCount;
-
-	if( name >= '0' && name <= '9' )
-	{
-       allHeights[height]++;
-       allMetka[height] |= METKA_DIGIT;  // 6.10.98
-	   allWidthes[width]++;
-	   allCount++;
-	}
-
-    else if( name >= 'A' && name <= 'z' ||
-		name >= 128 && strchr(nonStandard,name)==NULL )
-    {
-       allHeights[height]++;
-
-       allMetka[height] |= METKA_LETTER;  // 6.10.98
-       if( name == 160 || name == 165 )
-          allMetka[height] |= METKA_SMALL;  // 6.10.98
-
-	   allWidthes[width]++;
-	   allCount++;
-	}
-
-	return allCount;
-}
 ///////////////////////////
 //
 //  output heights of big,small letters
@@ -313,43 +280,6 @@ LEO_FUNC(int32_t) LEO_GetCommonStat(int32_t *sizes,int32_t *ocenka)
 ////////////////////
 
 
-LEO_FUNC(int32_t) LEO_AddStatLetter(int32_t name,int32_t width,int32_t height,int32_t valid)
-{
-
-	if(name < 0 || name > 255 ) return 0;
-//name = stdAnsiToAscii((uchar)name);
-	  // add only good
-	if( ( valid & LEO_VALID_FINAL ) == 0)
-		 return letCount[name];
-
-	if( width  < 0 || width  >= MAX_WIDTH ||
-		height < 0 || height >= MAX_HEIGHT   )
-          return letCount[name];
-
-	if(letInfo==NULL)
-	{
-		letInfo=(LetInfo*)(malloc(INIT_SIZE*sizeof(LetInfo)));
-		if(letInfo==NULL) return -1;
-		allSize=INIT_SIZE;
-		allLetter=0;
-	}
-
-	if( allLetter >= allSize )
-	{void *tmp;
-		tmp=realloc(letInfo,(allSize+STEP_SIZE)*sizeof(LetInfo));
-		if( tmp==NULL) return -1;
-		letInfo=(LetInfo*)(tmp);
-		allSize+=STEP_SIZE;
-	}
-
-	letInfo[allLetter].name  =name;
-	letInfo[allLetter].width =width;
-	letInfo[allLetter].height=height;
-    letCount[name]++;
-    allLetter++;
-
-	return letCount[name];
-}
 //////////////
 #define UNIQ_RUS "\x85\xa0\xa1\xa5"   // "Еабе"
 #define HIGH_LET "\x90\x93\x94\xe0\xe3\xe4"   // "РУФруф"

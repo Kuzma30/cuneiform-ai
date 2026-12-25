@@ -76,10 +76,6 @@ RMARKER_FUNC(Bool32) RMARKER_PageMarkup(PRMPreProcessImage Image,void* vBuff,int
 	return rc;
 }
 
-RMARKER_FUNC(Bool32) RMARKER_SearchTableInZone(CPAGE_page hPage,CCOM_handle hCCOM,uint32_t perc,Rect32 rect)
-{
-	return TRUE;
-}
 
 RMARKER_FUNC(Bool32) RMARKER_SetImportData(uint32_t dwType, void * pData)
 {
@@ -169,9 +165,6 @@ RMARKER_FUNC(Bool32) RMARKER_Done()
 	return TRUE;
 }
 
-RMARKER_FUNC(char *) RMARKER_GetReturnString(uint32_t dwError)
-{return NULL;
-}
 
 
 uint32_t RMARKER_GetReturnCode(void)

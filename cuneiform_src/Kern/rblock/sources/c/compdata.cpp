@@ -60,4 +60,4 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "struct.h"
 #include "v1comp.h"
 
-uchar work_raster[2048], work_raster_1[2048];
+uchar work_raster_1[2048];

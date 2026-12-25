@@ -181,10 +181,6 @@ pvoid CTDIB::GetPtrToRGB() {
 	return (pvoid) pRGBQuads;
 }
 
-uint32_t CTDIB::GetDIBVersion() {
-	CTDIB_IFNODIB(0);
-	return wVersion;
-}
 
 Bool32 CTDIB::SetDIBbyPtr(pvoid ptr) {
 	if ((hDIB && pDIB) || !ptr)
@@ -194,13 +190,6 @@ Bool32 CTDIB::SetDIBbyPtr(pvoid ptr) {
 	return AttachDIB();
 }
 
-Bool32 CTDIB::SetDIBbyHandle(Handle hnd) {
-	if (hDIB || pDIB || !hnd)
-		return FALSE;
-
-	hDIB = hnd;
-	return AttachDIB();
-}
 
 Bool32 CTDIB::IsDIBAvailable() {
 	return IsAvailable;
@@ -241,11 +230,6 @@ uint32_t CTDIB::GetUsedLineWidthInBytes() {
 	return BITS_TO_BYTES(GetLineWidth() * GetPixelSize());
 }
 
-uint32_t CTDIB::GetImageSize() {
-	CTDIB_IFNODIB(0);
-
-	return GetLinesNumber() * GetLineWidth();
-}
 
 uint32_t CTDIB::GetImageSizeInBytes() {
 	CTDIB_IFNODIB(0);

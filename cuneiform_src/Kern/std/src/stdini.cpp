@@ -108,25 +108,5 @@ STD_FUNC( Bool32 ) stdGetProfileString(char* szString,int32_t* nStrLen,const cha
     return TRUE;
 }
 
-STD_FUNC( int32_t ) stdGetProfileInt(const char* szIniFileName,const char* szSection,const char* szKey,int32_t nFlags,int32_t nValDefault)
-{
-    char szFullFileName[_MAX_PATH]={0};
-	SetFullName(szFullFileName,szIniFileName,nFlags);
-    return 0;
-}
 
-STD_FUNC( Bool32 ) stdSetProfileString(const char* szString,const char* szIniFileName,const char* szSection,const char* szKey,int32_t nFlags)
-{
-    char szFullFileName[_MAX_PATH]={0};
-	SetFullName(szFullFileName,szIniFileName,nFlags);
-    return FALSE;
-}
 
-STD_FUNC( Bool32 ) stdSetProfileInt(int32_t nValue,const char* szIniFileName,const char* szSection,const char* szKey,int32_t nFlags)
-{
-    char szStrNumber[256]={0};
-    itoa(nValue,szStrNumber,10);
-    char szFullFileName[_MAX_PATH]={0};
-	SetFullName(szFullFileName,szIniFileName,nFlags);
-    return FALSE;
-}

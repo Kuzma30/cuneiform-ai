@@ -91,11 +91,6 @@ void RegisterBlackSquare(int left, int top, int right, int bottom )
    };
 }
 
-LNS_FUNC( Rect16* ) LnsGetBlackSquares( int32_t* count )
-{
-   *count  = nSquares;
-   return BlackSquares;
-}
 
 /////////////////////////////////////////////////
 static int nCheckBoxes = 0;
@@ -112,11 +107,6 @@ void RegisterCheckBox( Rect16& rcbox )
       CheckBoxes[nCheckBoxes++] = rcbox;
 }
 
-LNS_FUNC( Rect16* ) LnsGetCheckBoxes( int32_t* count )
-{
-   *count  = nCheckBoxes;
-   return CheckBoxes;
-}
 
 //////////////////////////////////////////////////
 void  InitLNS( TImageOpen   f_op,
@@ -143,20 +133,7 @@ LNS_FUNC( Bool16 )          LnsExtractLines( int32_t   min_h_len,
                                     *result_h_count, *result_v_count );
 	return lnserr == 0;
 }
-LNS_FUNC( Bool16 )			ExtractAllEvents(CLINE_container hCLINE, LinesTotalInfo  *lti)
-{
-	return ExtractEvents(hCLINE, lti);
-}
 
-LNS_FUNC( Bool16 )          LnsGetCount(  int32_t   min_h_len,
-                                          int32_t   min_v_len,
-                                          int32_t*  result_h_count,
-                                          int32_t*  result_v_count
-                                       )
-{
-   return ExtrLinesGetCount(min_h_len, min_v_len,
-                  *result_h_count,*result_v_count);
-}
 
 ///////////////
 #include "lns_skew1024.h"
@@ -296,7 +273,6 @@ LNS_FUNC( Bool16 )          LnsUpload( LinesTotalInfo* lti,
 }
 
 /////////// sweeping /////////////////
-static TImageAccess swpimg;
 
 
    LNS_FUNC(Bool16)  LnsImageOpen(Tiger_ImageInfo* lpImageInfo);
@@ -304,27 +280,9 @@ static TImageAccess swpimg;
    LNS_FUNC(Bool16)  LnsImageClose(void);
 
 
-LNS_FUNC(Bool16)  LnsImageOpen(Tiger_ImageInfo* lpImageInfo)
-{  return Sweeper_ImageOpen(lpImageInfo); }
 
-LNS_FUNC(int16_t)   LnsImageRead(uchar* lpImage, uint16_t wMaxSize)
-{  return Sweeper_ImageRead(lpImage, wMaxSize); }
 
-LNS_FUNC(Bool16)  LnsImageClose(void)
-{  return Sweeper_ImageClose(); }
 
-LNS_FUNC( TImageAccess* )   LnsGetSweepedImage( LinesTotalInfo* lti )
-{
-   ExtrLinesPrepearToSweep(lti);
-   memset( &swpimg, 0, sizeof(swpimg));
-   swpimg.f_op = LnsImageOpen;
-   swpimg.f_re = LnsImageRead;
-   swpimg.f_cl = LnsImageClose;
-   return &swpimg;
-}
-/////////////////////////////////////////////////
-LNS_FUNC( Err16 )           LnsGetError()
-   {  return lnserr; }
 
 LNS_FUNC( void )            LnsPageFinish()
 {

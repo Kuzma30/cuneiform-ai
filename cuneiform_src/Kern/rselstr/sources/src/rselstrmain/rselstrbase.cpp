@@ -191,12 +191,6 @@ RSELSTR_FUNC(uint32_t) RSELSTR_GetReturnCode()
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-RSELSTR_FUNC(char *) RSELSTR_GetReturnString(uint32_t dwError)
-{
-return NULL;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
 RSELSTR_FUNC(Bool32) RSELSTR_SetImportData(uint32_t dwType, void * pData)
 {
 	Bool32 rc = TRUE;
@@ -223,10 +217,6 @@ return rc;
 
 }
 
-RSELSTR_FUNC(uint32_t) RSELSTR_SetReturnCode(uint32_t rc)
-{
-return (uint32_t)(0);
-}
 
 void SetReturnCode_rselstr(uint32_t rc)
 {

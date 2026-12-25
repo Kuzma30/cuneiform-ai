@@ -76,81 +76,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "newfunc.h"
 
 
-void BlocksHystogramsAllocate (void)
-{
-    BLOCK *p;
-
-    for (p = pBlocksList; p != NULL; p = p -> pNext)
-    {
-        p -> nHystColumns = p -> Rect.yBottom - p -> Rect.yTop + 1;
-        p -> pHystogram   = (int*)malloc (p -> nHystColumns * sizeof (int));
-
-        if (p -> pHystogram == NULL)
-            ErrorNoEnoughMemory ("in SEHYST.C,BlocksHystogramsAllocate,part 1");
-
-        memset (p -> pHystogram, 0, p -> nHystColumns * sizeof (int));
-    }
-}
 
-void BlocksHystogramsBuild (void)
-{
-    ROOT       *pRoot;
-    BLOCK *pBlock;
-    int iBegin;
-    int iEnd;
-    int i;
-
-    BlocksHystogramsAllocate ();
-
-    for (pRoot = pRoots; pRoot < pAfterRoots; pRoot++)
-    {
-        if (pRoot -> nBlock == REMOVED_BLOCK_NUMBER)
-            continue;
-
-# ifdef SE_DEBUG
-        if (pRoot -> nBlock > nBlocks)
-            ErrorInternal ("Bad number of blocks");
-# endif
-        //if (IS_LAYOUT_DUST (*pRoot) || pRoot -> nHeight <= 4)
-		//if (IS_LAYOUT_DUST (*pRoot)&& pRoot->nUserNum!=IS_IN_TABLE)
-		if (IS_LAYOUT_DUST (*pRoot))
-            continue;
-
-        pBlock = pBlockPointer [pRoot -> nBlock];
-
-        if (pBlock == NULL)
-            continue;
-
-        iBegin = pRoot -> yRow - pBlock -> Rect.yTop;
-        iEnd   = (pRoot -> yRow + pRoot -> nHeight - 1) - pBlock -> Rect.yTop;
-
-		if(iBegin<0)
-		   iBegin=0;
-	    if(iEnd>=pBlock->nHystColumns)
-		   iEnd=pBlock->nHystColumns-1;
-
-        for (i = iBegin; i <= iEnd; i++)
-            pBlock -> pHystogram [i] += pRoot -> nWidth;
-    }
-}
 
-void BlockHystogramDiscountRoot (BLOCK *pBlock, ROOT *pRoot)
-{
-    int iBegin;
-    int iEnd;
-    int i;
-
-    iBegin = pRoot -> yRow - pBlock -> Rect.yTop;
-    iEnd   = (pRoot -> yRow + pRoot -> nHeight - 1) - pBlock -> Rect.yTop;
-
-	if(iBegin<0)
-		iBegin=0;
-	if(iEnd>=pBlock->nHystColumns)
-		iEnd=pBlock->nHystColumns-1;
-
-    for (i = iBegin; i <= iEnd; i++)
-        pBlock -> pHystogram [i] -= pRoot -> nWidth;
-}
 
 void BlocksHystogramsFreeData (void)
 {
@@ -167,20 +94,4 @@ void BlocksHystogramsFreeData (void)
 }
 
 # ifdef SE_DEBUG
-void BlockHystogramShow (BLOCK *pBlock)
-{
-    char szBuffer [128];
-
-    HystogramAllocateBody ();
-    nHystColumns     = pBlock -> nHystColumns;
-    nHystColumnWidth = 1;
-
-    memcpy (pHystogram,
-            pBlock -> pHystogram,
-            nHystColumns * sizeof (int));
-
-    sprintf (szBuffer, "Block %d", pBlock -> nNumber);
-    LT_GraphicsHystogramOutput (szBuffer);
-    HystogramFreeData ();
-}
 # endif

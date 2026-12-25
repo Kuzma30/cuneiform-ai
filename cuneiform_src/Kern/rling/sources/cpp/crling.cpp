@@ -129,20 +129,6 @@ RLINGS_FUNC(Bool32) RLINGS_LoadSecDictonary(uint32_t wLang, pchar pPath)
 }
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-#if defined( __RLING__ )
-RLING_FUNC(Bool32) RLING_LoadSecUserDictonary(pchar pUserDictList, pchar pPath)
-#else
-RLINGS_FUNC(Bool32) RLINGS_LoadSecUserDictonary(pchar pUserDictList, pchar pPath)
-#endif
-{
-	SetReturnCode_rling(IDS_RLING_ERR_NO);
-
-	if ( Control_crl )
-		return Control_crl->LoadSecUserDictonary( (char*)pUserDictList, (char*)pPath);
-
-	SetReturnCode_rling(IDS_RLING_DLL_NOT_INITIALISING);
-	return FALSE;
-}
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
 #if defined( __RLING__ )
@@ -193,20 +179,6 @@ RLINGS_FUNC(Bool32) RLINGS_UnloadSecDictonary(void)
 }
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-#if defined( __RLING__ )
-RLING_FUNC(Bool32) RLING_UnloadSecUserDictonary(void)
-#else
-RLINGS_FUNC(Bool32) RLINGS_UnloadSecUserDictonary(void)
-#endif
-{
-	SetReturnCode_rling(IDS_RLING_ERR_NO);
-
-	if ( Control_crl )
-		return Control_crl->UnLoadSecUserDictonary();
-
-	SetReturnCode_rling(IDS_RLING_DLL_NOT_INITIALISING);
-	return FALSE;
-}
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
 #if defined( __RLING__ )
@@ -307,20 +279,6 @@ RLINGS_FUNC(Bool32) RLINGS_CorrectWord(void * Begin, void * End, uint32_t * pLan
 }
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-#if defined( __RLING__ )
-RLING_FUNC(Bool32) RLING_CorrectSecWord(void * Begin, void * End, uint32_t * pLanguage, pchar pCorrWord)
-#else
-RLINGS_FUNC(Bool32) RLINGS_CorrectSecWord(void * Begin, void * End, uint32_t * pLanguage, pchar pCorrWord)
-#endif
-{
-	SetReturnCode_rling(IDS_RLING_ERR_NO);
-
-	if ( Control_crl )
-		return Control_crl->CorrectSecWord( (CSTR_rast)Begin, (CSTR_rast)End, pLanguage, (char*)pCorrWord);
-
-	SetReturnCode_rling(IDS_RLING_DLL_NOT_INITIALISING);
-	return FALSE;
-}
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
 #if defined( __RLING__ )
@@ -339,20 +297,6 @@ RLINGS_FUNC(Bool32) RLINGS_CorrectHypWord(void * BeginF, void * EndF, uint32_t *
 }
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-#if defined( __RLING__ )
-RLING_FUNC(Bool32) RLING_CorrectSecHypWord(void * BeginF, void * EndF, uint32_t * pLanguageF, void * BeginS, void * EndS, uint32_t * pLanguageS, pchar pCorrWord)
-#else
-RLINGS_FUNC(Bool32) RLINGS_CorrectSecHypWord(void * BeginF, void * EndF, uint32_t * pLanguageF, void * BeginS, void * EndS, uint32_t * pLanguageS, pchar pCorrWord)
-#endif
-{
-	SetReturnCode_rling(IDS_RLING_ERR_NO);
-
-	if ( Control_crl )
-		return Control_crl->CorrectSecHypWord( (CSTR_rast)BeginF, (CSTR_rast)EndF, pLanguageF, (CSTR_rast)BeginS, (CSTR_rast)EndS, pLanguageS, (char*)pCorrWord);
-
-	SetReturnCode_rling(IDS_RLING_DLL_NOT_INITIALISING);
-	return FALSE;
-}
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
 #if defined( __RLING__ )
@@ -372,21 +316,6 @@ RLINGS_FUNC(Rect16) RLINGS_GetCorrectedRectElement(uint32_t i)
 }
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-#if defined( __RLING__ )
-RLING_FUNC(Rect16) RLING_GetSecCorrectedRectElement(uint32_t i)
-#else
-RLINGS_FUNC(Rect16) RLINGS_GetSecCorrectedRectElement(uint32_t i)
-#endif
-{
-	Rect16 Empt = {0,0,0,0};
-	SetReturnCode_rling(IDS_RLING_ERR_NO);
-
-	if ( Control_crl )
-		return Control_crl->GetSecCorrectedRectElement(i);
-
-	SetReturnCode_rling(IDS_RLING_DLL_NOT_INITIALISING);
-	return Empt;
-}
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
 #if defined( __RLING__ )
@@ -406,21 +335,6 @@ RLINGS_FUNC(RecVersions) RLINGS_GetCorrectedVersElement(uint32_t i, uint32_t * p
 }
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-#if defined( __RLING__ )
-RLING_FUNC(RecVersions) RLING_GetSecCorrectedVersElement(uint32_t i, uint32_t * pNVers)
-#else
-RLINGS_FUNC(RecVersions) RLINGS_GetSecCorrectedVersElement(uint32_t i, uint32_t * pNVers)
-#endif
-{
-	RecVersions Empt = {0,0,0};
-	SetReturnCode_rling(IDS_RLING_ERR_NO);
-
-	if ( Control_crl )
-		return Control_crl->GetSecCorrectedVersElement(i, pNVers);
-
-	SetReturnCode_rling(IDS_RLING_DLL_NOT_INITIALISING);
-	return Empt;
-}
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // end of file

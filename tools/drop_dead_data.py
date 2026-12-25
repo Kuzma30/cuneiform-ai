@@ -40,6 +40,11 @@ def blank(t):
     t = re.sub(r'(?m)^[ \t]*#(?:[^\n]*\\\n)*[^\n]*', sp, t)
     return t
 
+def strip_comments(t):
+    """Comments and literals blanked, preprocessor lines (macro bodies) kept."""
+    return re.sub(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'',
+                  lambda m: re.sub(r'[^\n]', ' ', m.group(0)), t, flags=re.S)
+
 def statements(t, b):
     """(start, end) of file-level statements ending in ';' (end after ';')."""
     depth = 0
@@ -106,6 +111,32 @@ def remove_var(t, name):
         if len(parts) == 1:
             # whole statement; also its line if nothing else is on it
             a, z = s, e
+            # 'static struct { ... } name = ...;': the unnamed (or only
+            # locally used) aggregate goes with its only variable
+            j = s - 1
+            while j >= 0 and b[j] in ' \t\r\n':
+                j -= 1
+            if j >= 0 and b[j] == '}':
+                d, o2 = 0, j
+                while o2 >= 0:
+                    if b[o2] == '}':
+                        d += 1
+                    elif b[o2] == '{':
+                        d -= 1
+                        if d == 0:
+                            break
+                    o2 -= 1
+                ls0 = b.rfind(';', 0, o2)
+                ls1 = b.rfind('}', 0, o2)
+                hs = max(ls0, ls1) + 1
+                head = b[hs:o2]
+                m = re.fullmatch(r'\s*((?:static|const|volatile)\s+)*(struct|class|union)(\s+\w+)?\s*', head)
+                if m:
+                    tag = (m.group(3) or '').strip()
+                    if not tag or not re.search(r'\b%s\b' % re.escape(tag), b[:hs] + b[e:]):
+                        a = hs
+                        while a < o2 and b[a] in ' \t\r\n':
+                            a += 1
             ls = t.rfind('\n', 0, a) + 1
             le = t.find('\n', z)
             le = len(t) if le < 0 else le
@@ -143,7 +174,14 @@ for src, names in sorted(todo.items()):
     t = open(path, 'rb').read().decode('latin-1')
     o = t
     for n in sorted(names):
-        t, ok = remove_var(t, n)
+        t2, ok = remove_var(t, n)
+        if ok and re.search(r'\b%s\b' % re.escape(n), strip_comments(t2)):
+            # still named in this file: an argument of a macro that
+            # expands to nothing, so the linker never saw the use
+            print('kept (still referenced)', src, n)
+            stats['kept'] += 1
+            continue
+        t = t2
         stats['ok' if ok else 'notfound'] += 1
         if ok:
             removed[n] += 1

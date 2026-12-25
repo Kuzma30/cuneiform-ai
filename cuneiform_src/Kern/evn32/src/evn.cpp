@@ -131,62 +131,6 @@ if( events_tree_rtp )
     return 1;
 }
 
-int32_t evn_tab_init( void )
-{
-  int32_t  h;
-  int32_t  size;
-
-  evn_error_code = ER_EVN_NO_ERROR;
-
-  h=open(NAME, O_BINARY| O_RDONLY);
-  strcpy(load_tab1, NAME);
-  if( h==-1 )
-    {
-    evn_error_code = ER_EVN_OPEN;
-    return 0;
-    }
-  size=GetFileLength(h);
-  events_treeh=(uchar *)my_alloc( size );
-  if( !events_treeh )
-    {
-    evn_error_code = ER_EVN_MEMORY;
-    close( h );
-    return 0;
-    }
-  if( read(h,events_treeh,size) < size )
-   {
-   evn_error_code = ER_EVN_READ;
-   close( h );
-   return 0;
-   }
-  ///////////////////////////////////////////////////////////
-
-  close( h );
-
-  h=open( NAME_RT, O_BINARY| O_RDONLY );
-  strcpy(load_tab2, NAME_RT);
-  if( h==-1 )
-    {
-    evn_error_code = ER_EVN_OPEN;
-    return 0;
-    }
-  size=GetFileLength(h);
-  events_tree_rth=(uchar*)((char *)my_alloc( size ));
-  if( !events_tree_rth )
-    {
-    evn_error_code = ER_EVN_MEMORY;
-    close( h );
-    return 0;
-    }
-  if( read(h,events_tree_rth,size) < size )
-   {
-   evn_error_code = ER_EVN_READ;
-   close( h );
-   return 0;
-   }
-  close( h );
-  return 1;
-}
 
 
 int32_t evn_tab_init_prn(const char *file1, const char *file2 )
@@ -250,12 +194,6 @@ int32_t evn_tab_init_prn(const char *file1, const char *file2 )
 
 int evn_active=0, evn_active_prn=0;
 uchar ev_rt_num_ln,ev_num_ln;
-EVN_FUNC(Bool32)  EVNInitHND(void)
-{
-if( !evn_active )
-    evn_active      =   evn_tab_init();
-return ( evn_active );
-}
 
 EVN_FUNC(Bool32)  EVNInitPRN(void)
 {
@@ -264,10 +202,6 @@ if( !evn_active_prn )
 return ( evn_active_prn );
 }
 
-EVN_FUNC(Bool32)  EVNInit(void)
-{
-return ( EVNInitPRN() & EVNInitHND() );
-}
 
 
 EVN_FUNC(Bool32) EVNInitLanguage(const char *tabevn1, const char *tabevn2, uchar lang)
@@ -313,10 +247,6 @@ if( evn_active_prn )
 return ;
 }
 
-EVN_FUNC(int16_t) EVNGetErr(void)
-{
-return evn_error_code;
-}
 
 EVN_FUNC(Bool32)  EVNSetAlphabet(
                         char     char_tbl_put_to[] // char table[0-255]
@@ -375,15 +305,6 @@ res->lnAltCnt = ii;
 return TRUE;
 }
 
-EVN_FUNC(Bool32)  EVNRecogChar(
-      RecRaster   *rRaster,
-      RecVersions *res
-                  )
-{
-events_tree_rt = events_tree_rth;
-events_tree    = events_treeh;
-return EVNRecog(rRaster, res );
-}
 
 EVN_FUNC(Bool32)  EVNRecogCharPRN(
       RecRaster   *rRaster,
@@ -508,74 +429,6 @@ else if( parm==2 )
 return lp;
 }
 
-EVN_FUNC(int32_t)  EVNGetRepresent(
-      RecRaster   *rRaster,
-      uchar *evn, uchar *evn_rot, int32_t font              )
-{
-uchar   *tmp, four[6], c;
-int     i,nvers1,nvers;
-MN      *mn=NULL;
-mn = c_locomp(rRaster->Raster,REC_GW_WORD8(rRaster->lnPixWidth),rRaster->lnPixHeight,0,0);
-if( mn != NULL && mn->mnnext==NULL )
-    {
-    MN_to_line(mn);
-    }
-else
-	return -1;
-switch( font )
-    {
-    case    0:
-    events_tree_rt = events_tree_rth;
-    events_tree    = events_treeh;
-    break;
-
-    default  :
-    case    1:
-    events_tree_rt = events_tree_rtp;
-    events_tree    = events_treep;
-    break;
-    }
-enable_save_stat=TRUE;
-nvers=recog_letter();
-enable_save_stat=FALSE;
-tmp = evn;
-for(i=0;i<3;i++)
-    tmp += sprintf((char*)(tmp),"%d ",save_event_txt[i]);
-for(i=0;i<save_event_txt[0];i++)
-    {
-    c = save_event_txt[3+i];
-    four[0] = '0'+((c&0xC0)>>6);
-    four[1] = '0'+((c&0x30)>>4);
-    four[2] = '0'+((c&0x0C)>>2);
-    four[3] = '0'+((c&0x03)>>0);
-    four[4] = 0;
-    tmp += sprintf((char*)(tmp),"%s ",four);
-    }
-for(i=0;save_event_txts[i];i++)
-    if(	alphabet[ save_event_txts[i] ] )
-        tmp += sprintf((char*)(tmp),"%c",save_event_txts[i]);
-tmp = evn_rot;
-for(i=0;i<3;i++)
-    tmp += sprintf((char*)(tmp),"%d ",save_eventr_txt[i]);
-for(i=0;i<save_eventr_txt[0];i++)
-    {
-    c = save_eventr_txt[3+i];
-    four[0] = '0'+((c>>4)/5);
-    four[1] = '0'+((c>>4)%5);
-    four[2] = '0'+((c&0xF)/5);
-    four[3] = '0'+((c&0xF)%5);
-    four[4] = 0;
-    tmp += sprintf((char*)(tmp),"%s ",four);
-    }
-for(i=0;save_eventr_txts[i];i++)
-    if(	alphabet[ save_eventr_txts[i] ] )
-        tmp += sprintf((char*)(tmp),"%c",save_eventr_txts[i]);
-for(nvers1=0,i=0;i<nvers;i++)
-	if(	alphabet[   (uchar)(start_rec+i)->let ] )
-		nvers1++;
-
-return nvers1;
-}
 
 EVN_FUNC(int32_t)  EVNRecog_lp(  /*ExtComponent*/CCOM_comp *ec, uchar   *lp, uint16_t lth,
                                uchar   *res    )

@@ -74,12 +74,7 @@ char* ChangNameEx( char* szPath, const char* szNameEx )
 }
 
 char   szIniFileName[_MAX_PATH]={0};
-char   szSection[64] = "Default";
 
-LNS_FUNC( void )   LnsSetSection( char* _szSection ) // 63 chars max
-{
-   strncpy(szSection, _szSection, sizeof(szSection)-1);
-}
 
 LNS_FUNC( uint32_t ) LnsGetProfileInt(const char* szKey, int nDefault)
 {
@@ -92,39 +87,5 @@ LNS_FUNC( uint32_t ) LnsGetProfileInt(const char* szKey, int nDefault)
    return 0;
 }
 
-LNS_FUNC( uint32_t ) LnsGetProfileString(   char* szKey,
-                                          char* szResult, int nResult,
-                                          char* szDefault
-                                       )
-{
-   if (szIniFileName[0]==0)
-   {
-      GetModuleFileName(NULL, szIniFileName, sizeof(szIniFileName));
-      ChangNameEx(szIniFileName, "lns32.ini");
-   }
 
-   static char szDef[4]={0};
-   if (szDefault == NULL)
-   {
-      szDefault = szDef;
-   }
 
-   return 0;
-}
-
-LNS_FUNC( Bool32 ) LnsWriteProfileInt( char* szKey, int nValue )
-{
-   char szValue[256]; sprintf( szValue, "%d", nValue );
-   return LnsWriteProfileString( szKey, szValue );
-}
-
-LNS_FUNC( Bool32 ) LnsWriteProfileString( char* szKey, char* szValue )
-{
-   if (szIniFileName[0]==0)
-   {
-      GetModuleFileName(NULL, szIniFileName, sizeof(szIniFileName));
-      ChangNameEx(szIniFileName, "Lns32.ini");
-   }
-
-   return 0;
-}

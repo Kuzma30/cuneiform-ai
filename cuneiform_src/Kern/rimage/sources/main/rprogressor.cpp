@@ -132,28 +132,5 @@ Bool32 CRProgressor::SetStep(uint32_t wPercent)
 
 }
 
-Bool32 CRProgressor::SetExternals(CRPStart pStart, CRPFinish pFinish, CRPStep pStep)
-{
-	Bool32 ret = FALSE;
-
-	if ( pStart )
-	{
-		mfStart = pStart;
-		ret = TRUE;
-	}
-	if ( pFinish )
-	{
-		mfFinish = pFinish;
-		ret = TRUE;
-	}
-
-	if ( pStep )
-	{
-		mfStep = pStep;
-		ret = TRUE;
-	}
-
-	return ret;
-}
 
 

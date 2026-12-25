@@ -92,8 +92,6 @@ static int16_t   crsadd_equa1=100;
 static int16_t   crsadd_equa2=100;
 #define MAX_LEN_WORD  68
 
-uint16_t              wHeightRC      = 0;
-uint16_t              wLowRC         = RSADD_ERR_NO;
 
 typedef struct _RSADD_STAT
 {
@@ -102,9 +100,6 @@ int16_t   norec, nall, nh, nm, ns;
 Bool32  var_width, var_kegl, var_dig, case_up, case_dn, case_dig;
 } RSADD_STAT;
 
-static uchar buf_for_output1[256];
-static uchar buf_for_output2[256];
-static uchar buf_for_output3[256];
 static uchar left_limit_word[] =" ./\x1e\x1f";
 static uchar right_limit_word[]=" -.,РЭЮ\'\":/";
 static uchar rus_similar[]="џ18$";
@@ -832,89 +827,7 @@ do  {
 return (CSTR_rast)0;
 }
 
-RSADD_FUNC(uchar)    RSADD_get_alias_class(uchar let,uchar lang)
-{
-uchar   *fe,*fa,*fs;
-if( lang==PUMA_LANG_RUSSIAN )
-    {
-    fe=rus_equal;
-    fa=rus_alias;
-    fs=rus_similar;
-    }
-else if( lang==PUMA_LANG_ENGLISH )
-    {
-    fe=eng_equal;
-    fa=eng_alias;
-    fs=eng_similar;
-    }
-else
-    return RSADD_as_none;
-if( strchr((const char*)fe,let) )
-    return RSADD_as_equal;
 
-if( strchr((const char*)fa,let) )
-    return RSADD_as_alias;
-
-if( strchr((const char*)fs,let) )
-    return RSADD_as_similar;
-
-return RSADD_as_none;
-}
-
-RSADD_FUNC(uchar  *) RSADD_get_aliases( uchar let,uchar lang, uchar alias_class)
-{
-uchar   *fe,*fa,*fs,*se,*sa,*ss, *out, *f,*s, *o;
-
-if( lang==PUMA_LANG_RUSSIAN )
-    {
-    fe=rus_equal;
-    fa=rus_alias;
-    fs=rus_similar;
-    se=eng_equal;
-    sa=eng_alias;
-    ss=eng_similar;
-    }
-else if( lang==PUMA_LANG_ENGLISH )
-    {
-    se=rus_equal;
-    sa=rus_alias;
-    ss=rus_similar;
-    fe=eng_equal;
-    fa=eng_alias;
-    fs=eng_similar;
-    }
-else
-    {
-    out=buf_for_output1;
-    *out=0;
-    return out;
-    }
-switch( alias_class )
-    {
-    case    RSADD_as_equal:
-        o=out=buf_for_output1;
-        f=fe;
-        s=se;
-        break;
-    case    RSADD_as_alias:
-        o=out=buf_for_output2;
-        f=fa;
-        s=sa;
-        break;
-    case    RSADD_as_similar:
-        o=out=buf_for_output3;
-        f=fa;
-        s=ss;
-        break;
-    }
-for(;*f;f++,s++)
-    {
-    if( *f==let )
-        *out++ = *s;
-    }
-*out=0;
-return o;
-}
 
 Bool32  find_in_paar_arrays(uchar e,uchar r,
                     uchar *eng,
@@ -1751,54 +1664,10 @@ return (hide>0);
 
 
 
-RSADD_FUNC(Bool32)  RSADD_Init( uint16_t wHeightCode, Handle hStorage )
-{
-wHeightRC = wHeightCode;
-wLowRC=RSADD_ERR_NO;
-return TRUE;
-}
 
 
 
-RSADD_FUNC(void)    RSADD_Done(void)
-{
-return;
-}
 
-RSADD_FUNC(uint32_t)  RSADD_GetReturnCode(void)
-{
-if( wLowRC==RSADD_ERR_NO)
-  return 0;
-return (wHeightRC<<16)|(wLowRC-RSADD_ERR_MIN);
-}
 
-RSADD_FUNC(char*)   RSADD_GetReturnString(uint32_t dwError)
-{
-	uint16_t rc = (uint16_t)(dwError & 0xFFFF + RSADD_ERR_MIN);
-	static char szBuffer[512];
 
-	if( dwError >> 16 != wHeightRC)
-		wLowRC = RSADD_ERR_NOTIMPLEMENT;
-
-	if( rc > 0 && rc <= RSADD_ERR_MAX-RSADD_ERR_MIN  )
-		strcpy((char *)szBuffer,RSADD_error_name [rc]);
-	else
-		return NULL;
-
-	return szBuffer;
-}
-
-RSADD_FUNC(Bool32)  RSADD_SetImportData(uint32_t dwType, void * pData)
-{
-
-  wLowRC = RSADD_ERR_NO;
-	switch(dwType)
-	{
-
-	default:
-		wLowRC = RSADD_ERR_NOTIMPLEMENT;
-		return FALSE;
-	}
-return TRUE;
-}
 

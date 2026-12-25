@@ -86,20 +86,6 @@ STRING *pStringsListEnd  = NULL;
 STRING *pStringsUpList   = NULL;
 STRING *pStringsDownList = NULL;
 
-void StringPrepare (void)
-{
-    StringFree ();
-
-    String.pLettersList = (int*)malloc (nRoots * sizeof (int));
-    if (String.pLettersList == NULL)
-        ErrorNoEnoughMemory ("in SESTRING.C,StringPrepare,part 1");
-
-    String.pDustList = (int*)malloc (nRoots * sizeof (int));
-    if (String.pDustList == NULL)
-        ErrorNoEnoughMemory ("in SESTRING.C,StringPrepare,part 2");
-
-    bNeedFreeString = TRUE;
-}
 
 void StringFree (void)
 {
@@ -111,472 +97,26 @@ void StringFree (void)
     }
 }
 
-void StringNewDescriptor (void)
-{
-    String.uFlags           = SF_NULL;
-    String.nLetters         = 0;
-    String.nDust            = 0;
-    String.nRecognized      = 0;
-    String.nSpecialsLetters = 0;
-}
-
-Bool StringIncludes (STRING *p, STRING *q)
-{
-    int    i;
-    ROOT * pRoot;
-    int    nLettersSquare;
-    int    nStringSquare;
-    Bool   bNotIncludes;
-
-    if ((p -> uFlags & SF_SPECIAL)     ||
-        (q -> uFlags & SF_SPECIAL)     ||
-        p -> yMin > q -> yMiddleTop    ||
-        p -> yMax < q -> yMiddleBottom
-       )
-    {
-        return FALSE;
-    }
-
-    nLettersSquare = 0;
-
-    for (i = 0; i < q -> nLetters; i++)
-    {
-        pRoot           = & pRoots [q -> pLettersList [i]];
-        nLettersSquare += pRoot -> nWidth * pRoot -> nHeight;
-    }
-
-    nStringSquare = (q -> xRight - q -> xLeft + 1)
-                    * (q -> yBottom - q -> yTop + 1);
-
-    if (bOptionBusinessCardsLayout)
-    {
-        // 940223 AL   replaced by:   check SF_VERTCUT
-        //int    nPBigDistance = (p -> yMiddleBottom - p -> yMiddleTop + 1) * 6;
-        //int    nQBigDistance = (q -> yMiddleBottom - q -> yMiddleTop + 1) * 6;
-        //int    nTestDistance = MIN (nPBigDistance, nQBigDistance);
-        //int    nPQDistance = MAX (q->xLeft - p->xRight,p->xLeft - q->xRight );
-          bNotIncludes =
-            (
-                (q -> uFlags & SF_VERTCUT) &&
-                q -> nLetters > 0  &&
-                nLettersSquare   >= nStringSquare / 3
-            )
-            ||
-            (
-              q -> nLetters >= 5  &&
-              q -> nRecognized >= q -> nLetters / 2  &&
-              nLettersSquare   >= nStringSquare / 3
-            );
-    }
-    else
-    {
-        bNotIncludes =
-            q -> nLetters    >= 5                  &&
-            q -> nRecognized >= q -> nLetters / 2  &&
-            q -> yMiddleTop  >  p -> yMiddleBottom &&
-            nLettersSquare   >= nStringSquare / 2;
-    }
-
-    if (bNotIncludes)
-    {
-# ifdef SE_DEBUG
-        if (SE_DebugGraphicsLevel >= 2)
-        {
-         char bf[64];
-         sprintf (bf, "Not Incl fl %x l %d r %d" ,
-           q->uFlags,q->nLetters, q->nRecognized );
-            LT_GraphicsStringsOutput (bf);
-        }
-# endif
-        return (FALSE);
-    }
-    else
-    {
-# ifdef SE_DEBUG
-        if (SE_DebugGraphicsLevel >= 2)
-        {
-         char bf[64];
-         sprintf (bf, "Incl fl %x l %d r %d" ,
-           q->uFlags,q->nLetters, q->nRecognized );
-            LT_GraphicsStringsOutput (bf);
-        }
-# endif
-        return (TRUE);
-    }
-}
-
-void StringRemove (STRING *p)
-{
-    int i;
-
-    for (i = 0; i < p -> nLetters; i++)
-        pRoots [p -> pLettersList [i]].bType &= ~ROOT_USED;
-
-    if (p == pStringsList)
-        pStringsList = pStringsList -> pNext;
-
-    if (p == pStringsListEnd)
-        pStringsListEnd = pStringsListEnd -> pPrev;
-
-    if (p -> pPrev != NULL) p -> pPrev -> pNext = p -> pNext;
-    if (p -> pNext != NULL) p -> pNext -> pPrev = p -> pPrev;
-
-    if (p == pStringsUpList)
-        pStringsUpList = pStringsUpList -> pDown;
-
-    if (p == pStringsDownList)
-        pStringsDownList = pStringsDownList -> pUp;
-
-    if (p -> pUp   != NULL) p -> pUp   -> pDown = p -> pDown;
-    if (p -> pDown != NULL) p -> pDown -> pUp   = p -> pUp;
-
-    if (p -> pLettersList != NULL)
-        free (p -> pLettersList);
-
-    if (p -> pDustList != NULL)
-        free (p -> pDustList);
-
-    free (p);
-}
-
-
-void StringAccountRectangle1 (int iRoot)
-{
-    ROOT *pRoot = &pRoots [iRoot];
-
-    if (! (String.uFlags & SF_RECT_ACCOUNTED))
-    {
-        String.xLeft   = pRoot -> xColumn;
-        String.yTop    = pRoot -> yRow;
-        String.xRight  = pRoot -> xColumn + pRoot -> nWidth - 1;
-        String.yBottom = pRoot -> yRow + pRoot -> nHeight - 1;
-        String.uFlags  |= SF_RECT_ACCOUNTED;
-    }
-    else
-    {
-        if (String.xLeft > pRoot -> xColumn)
-            String.xLeft   = pRoot -> xColumn;
-
-        if (String.yTop  > pRoot -> yRow)
-            String.yTop    = pRoot -> yRow;
-
-        if (String.xRight < pRoot -> xColumn + pRoot -> nWidth - 1)
-            String.xRight  = pRoot -> xColumn + pRoot -> nWidth - 1;
-
-        if (String.yBottom < pRoot -> yRow + pRoot -> nHeight - 1)
-            String.yBottom = pRoot -> yRow + pRoot -> nHeight - 1;
-    }
-}
-
-void StringAccountRectangle2 (STRING *pString, int iRoot)
-{
-    ROOT *pRoot = &pRoots [iRoot];
-
-    if (! (pString -> uFlags & SF_RECT_ACCOUNTED))
-    {
-        pString -> xLeft   = pRoot -> xColumn;
-        pString -> yTop    = pRoot -> yRow;
-        pString -> xRight  = pRoot -> xColumn + pRoot -> nWidth - 1;
-        pString -> yBottom = pRoot -> yRow + pRoot -> nHeight - 1;
-        pString -> uFlags  |= SF_RECT_ACCOUNTED;
-    }
-    else
-    {
-        if (pString -> xLeft > pRoot -> xColumn)
-            pString -> xLeft   = pRoot -> xColumn;
-
-        if (pString -> yTop  > pRoot -> yRow)
-            pString -> yTop    = pRoot -> yRow;
-
-        if (pString -> xRight < pRoot -> xColumn + pRoot -> nWidth - 1)
-            pString -> xRight  = pRoot -> xColumn + pRoot -> nWidth - 1;
-
-        if (pString -> yBottom < pRoot -> yRow + pRoot -> nHeight - 1)
-            pString -> yBottom = pRoot -> yRow + pRoot -> nHeight - 1;
-    }
-}
 
 
 
-void StringCountRecog (STRING *q)
-{
-    int16_t i, j;
-    q->nRecognized = 0;
-    for (i = 0; i < q -> nLetters; i++)
-    {
-        j = q -> pLettersList [i];
-        if (pRoots [j].bType & ROOT_LETTER)
-          q->nRecognized++;
-    }
-}
-
-void StringAddLetter1 (int iRoot)
-{
-    String.pLettersList [String.nLetters++] = iRoot;
-
-    if (pRoots [iRoot].bType & ROOT_LETTER)
-        String.nRecognized++;
-
-    StringAccountRectangle1 (iRoot);
-	// Rom 02.03.2000
-    //StringAccountRepresentationParameters1 (iRoot);
-}
 
 
 
-void StringAddDust2 (STRING *pString, int iRoot)
-{
-    if ((pString -> nDust & DUST_LIST_MEMORY_ALLOCATION_MASK) == 0)
-    {
-        pString -> pDustList =
-            (int*)realloc (pString -> pDustList,
-                    (size_t)
-                    ((((pString -> nDust
-                        >> DUST_LIST_MEMORY_ALLOCATION_SHIFT)
-                       + 1)
-                      << DUST_LIST_MEMORY_ALLOCATION_SHIFT)
-                     * sizeof (int)));
-
-        if (pString -> pDustList == NULL)
-        ErrorNoEnoughMemory ("in SESTRING.C,StringAddDust2,part 1");
-    }
-
-    pString -> pDustList [pString -> nDust++] = iRoot;
-	// Rom 02.03.2000
-    //StringAccountRepresentationParameters2 (pString, iRoot);
-}
 
-STRING *StringAddToList (void)
-{
-    STRING *pNew;
-    STRING *p;
-
-    pNew = (STRING*)malloc (sizeof (STRING));
-    if (pNew == NULL)
-        ErrorNoEnoughMemory ("in SESTRING.C,StringAddToList,part 1");
-
-    memcpy (pNew, &String, sizeof (String));
-
-    if (String.nLetters != 0)
-    {
-        pNew -> pLettersList = (int*)malloc (String.nLetters * sizeof (int));
-
-        if (pNew -> pLettersList == NULL)
-        ErrorNoEnoughMemory ("in SESTRING.C,StringAddToList,part 2");
-
-        memcpy (pNew -> pLettersList,
-                String.pLettersList,
-                String.nLetters * sizeof (int));
-    }
-    else
-    {
-        pNew -> pLettersList = NULL;
-    }
-
-    if (String.nDust != 0)
-    {
-        pNew -> pDustList = (int*)malloc (String.nDust * sizeof (int));
-
-        if (pNew -> pDustList == NULL)
-        ErrorNoEnoughMemory ("in SESTRING.C,StringAddToList,part 3");
-
-        memcpy (pNew -> pDustList,
-                String.pDustList,
-                String.nDust * sizeof (int));
-    }
-    else
-    {
-        pNew -> pDustList = NULL;
-    }
-
-    if (pStringsList == NULL)
-    {
-        pStringsList    = pNew;
-        pStringsListEnd = pNew;
-        pNew -> pNext   = NULL;
-        pNew -> pPrev   = NULL;
-    }
-    else
-    {
-        pStringsListEnd -> pNext = pNew;
-        pNew -> pNext            = NULL;
-        pNew -> pPrev            = pStringsListEnd;
-        pStringsListEnd          = pNew;
-    }
-
-    if (pStringsUpList == NULL)
-    {
-        pStringsUpList = pStringsDownList = pNew;
-        pNew -> pUp    = NULL;
-        pNew -> pDown  = NULL;
-    }
-    else if (! (pStringsUpList -> uFlags & SF_NEED_DELETE) &&
-             (pStringsUpList -> yMiddleTop > pNew -> yMiddleBottom ||
-              pStringsUpList -> yMiddleBottom > pNew -> yMiddleTop &&
-              pStringsUpList -> xLeft > pNew -> xLeft))
-    {
-        pNew -> pUp           = NULL;
-        pNew -> pDown         = pStringsUpList;
-        pStringsUpList -> pUp = pNew;
-        pStringsUpList        = pNew;
-    }
-    else
-    {
-        for (p = pStringsUpList; p -> pDown != NULL; p = p -> pDown)
-        {
-            if (p -> pDown -> uFlags & SF_NEED_DELETE)
-                continue;
-
-            if (pNew -> yMiddleBottom <= p -> pDown -> yMiddleTop ||
-                pNew -> yMiddleTop    <= p -> pDown -> yMiddleBottom &&
-                pNew -> xLeft         <= p -> pDown -> xLeft)
-            {
-                break;
-            }
-        }
-
-        if (p -> pDown == NULL)
-        {
-            pNew -> pUp               = pStringsDownList;
-            pNew -> pDown             = NULL;
-            pStringsDownList -> pDown = pNew;
-            pStringsDownList          = pNew;
-        }
-        else
-        {
-            pNew -> pUp          = p;
-            pNew -> pDown        = p -> pDown;
-            p    -> pDown -> pUp = pNew;
-            p    -> pDown        = pNew;
-        }
-    }
-
-    return (pNew);
-}
-
-static int StringListCompProc (const void *in1, const void *in2)
-{
-  const int *p1 = (const int*) in1;
-  const int *p2 = (const int*) in2;
-    return (pRoots [*p1].xColumn - pRoots [*p2].xColumn);
-}
-
-void StringSortLetters (STRING *pString)
-{
-    qsort ((char *) pString -> pLettersList,
-           pString -> nLetters,
-           sizeof (int),
-           StringListCompProc);
-}
-
-void StringSortDust (STRING *pString)
-{
-    qsort ((char *) pString -> pDustList,
-           pString -> nDust,
-           sizeof (int),
-           StringListCompProc);
-}
-
-void StringOutput (void)
-{
-//# ifndef LT_STAND_ALONE
-    extern void file_string(STRING * n);
-//# endif
-
-    String.nBlock = nCurrentBlock;
-    String.nUserNum = pCurrentBlock->nUserNum;// Piter 08-17-95 06:41pm
-    String.yBottom++;
-    String.xRight++;
-
-//# ifndef LT_STAND_ALONE
-    file_string(&String);
-//# endif
-}
 
-void StringsListOutput (void)
-{
-# ifdef LT_DUMP
-    extern FILE *pfListing;
-# endif
-
-    while (pStringsUpList != NULL)
-    {
-# ifdef LT_DUMP
-        fprintf (pfListing,
-             "String: Letters: %d, Dust: %d, Rect: [%d, %d]-[%d, %d]\n",
-             (int) pStringsUpList -> nLetters,
-             (int) pStringsUpList -> nDust,
-             (int) pStringsUpList -> xLeft,
-             (int) pStringsUpList -> yTop,
-             (int) pStringsUpList -> xRight,
-             (int) pStringsUpList -> yBottom);
-# endif
-        memcpy (&String, pStringsUpList, sizeof (String));
-        StringOutput ();
-        StringRemove (pStringsUpList);
-    }
-
-    StringsFreeMemory ();
-# ifdef LT_DUMP
-    fprintf (pfListing, "\n");
-# endif
-}
 
-void StringUpdate (STRING *pString)
-{
-    int i;
-
-    pString -> uFlags &= ~(SF_RECT_ACCOUNTED | SF_REPRESENTATION_ACCOUNTED);
-
-    for (i = 0; i < pString -> nLetters; i++)
-    {
-        pRoots [pString -> pLettersList [i]].bType &= ~ROOT_SPECIAL_LETTER;
-        pRoots [pString -> pLettersList [i]].bType |= ROOT_USED;
-        StringAccountRectangle2 (pString, pString -> pLettersList [i]);
-		// Rom 02.03.2000
-        //StringAccountRepresentationParameters2
-          //      (pString, pString -> pLettersList [i]);
-    }
-
-    StringSortLetters (pString);
-    StringSortDust    (pString);
-    StringCalculateParameters (pString);
-    pString -> uFlags &= ~SF_NEED_UPDATE;
-}
 
-void StringsListUpdate (void)
-{
-    STRING *pString, *pNext;
+
+
+
 
-# ifdef SE_DEBUG
-    if (SE_DebugGraphicsLevel >= 4)
-        LT_GraphicsStringsOutput ("Before remove");
-# endif
 
-    for (pString = pStringsList; pString != NULL; pString = pNext)
-    {
-        pNext = pString -> pNext;
 
-        if (pString -> uFlags & SF_NEED_DELETE)
-            StringRemove (pString);
-    }
 
-# ifdef SE_DEBUG
-    if (SE_DebugGraphicsLevel >= 4)
-        LT_GraphicsStringsOutput ("Before update");
-# endif
-
-    for (pString = pStringsList; pString != NULL; pString = pString -> pNext)
-    {
-        if (pString -> uFlags & SF_NEED_UPDATE)
-            StringUpdate (pString);
-    }
-
-# ifdef SE_DEBUG
-    if (SE_DebugGraphicsLevel >= 4)
-        LT_GraphicsStringsOutput ("Updated");
-# endif
-}
+
+
+
 
 void StringsFreeMemory (void)
 {

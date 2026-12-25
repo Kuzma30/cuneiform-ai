@@ -65,7 +65,6 @@ extern uchar   stick_recog(uchar let, STICK_CHARS *l, STICK_CHARS *r,
 extern uchar lnhead_stick_center_study(lnhead *lin,int16_t dy,int16_t dx,
         STICK_CHARS *res_left_chars,STICK_CHARS *res_right_chars,
         STICK_SIGNUMS *res_signums);
-extern int32_t lnhead_stick_get_incline(lnhead *pool ,int16_t dy, int16_t dx );
 extern void  clear_right_bites(uchar *RASTER, int16_t NWIDTH, int16_t WBYTE, int16_t NHEIGHT);
 extern  uint16_t typ_thin_stick(lnhead *lin,int16_t dy,int16_t dx);
 extern  int16_t LeftDistance(uchar *RASTER, int16_t NWIDTH);
@@ -313,27 +312,8 @@ return TRUE;
 }
 
 
-DIF_FUNC(int32_t)  DIFGet_incline( RecRaster*  r, uchar *pool)
-{
- int16_t dx,dy ;
 
- dy=(int16_t)r->lnPixHeight;
- dx=(int16_t)r->lnPixWidth;
 
- if(!pool) return -1;
-
-return  lnhead_stick_get_incline((lnhead *)pool ,dy,dx );
-}
-
- DIF_FUNC(void)  DIFDone(void)
- {
-   return;
- }
-
- DIF_FUNC(int16_t) DIFGetErr(void)
- {
-   return TRUE;
- }
 
 
 DIF_FUNC(int16_t) DIFLeftDistance(uchar *RASTER, int16_t NWIDTH)

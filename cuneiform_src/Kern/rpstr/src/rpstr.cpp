@@ -134,28 +134,7 @@ if( wLowRC == RPSTR_ERR_NO )
 return (wHeightRC<<16)|(wLowRC-RPSTR_ERR_MIN);
 }
 
-RPSTR_FUNC(char*)   RPSTR_GetReturnString(uint32_t dwError)
-{
-  uint16_t rc = (uint16_t)(dwError & 0xFFFF + RPSTR_ERR_MIN);
-	static char szBuffer[512];
 
-	if( dwError >> 16 != wHeightRC)
-    wLowRC = RPSTR_ERR_NOTIMPLEMENT;
-
-  if( rc > 0 && rc <= RPSTR_ERR_MAX-RPSTR_ERR_MIN  )
-    strcpy((char *)szBuffer,RPSTR_error_name [rc]);
-	else
-		return NULL;
-
-	return szBuffer;
-}
-
-RPSTR_FUNC(Bool32) RPSTR_NewPage(void)
-{
-wLowRC    = RPSTR_ERR_NO;
-snap_enable = TRUE;
-return TRUE;
-}
 
 //Bool32 CorrectKegl(int32_t version);
 
@@ -200,34 +179,6 @@ Bool32 correct_line_spell(CSTR_line line, CSTR_rast* re, CSTR_rast* rb, int32_t 
 	return TRUE;
 }
 
-RPSTR_FUNC(Bool32) RPSTR_CorrectLineSpell(CSTR_line line, int32_t line_num, CSTR_rast* re, CSTR_rast* rb, int32_t* rf)
-{
-//	CSTR_rast re=(CSTR_rast)0;
-//	CSTR_rast rb=(CSTR_rast)0;
-//	int32_t rf = -1;
-	Bool32 disable_new_dict=FALSE, disable_check_word=FALSE;
-
-	snap_enable=TRUE;
-
-	// 12.06.2002 E.P.
-	if (is_turkish_language(language))
-		disable_new_dict = TRUE;
-
-//	if (!correct_line_spell(line, &re, &rb, line_num, disable_new_dict, disable_check_word, &rf))
-	if (!correct_line_spell(line, re, rb, line_num, disable_new_dict, disable_check_word, rf))
-		return FALSE;
-/*
-	if( re )
-    {
-		CSTR_rast_attr  attr;
-		CSTR_GetAttr(re,&attr);
-		attr.flg_spell |= CSTR_fa_spell_nocarrying;
-		CSTR_SetAttr(re,&attr);
-    }
-*/
-
-	return TRUE;
-}
 
 RPSTR_FUNC(Bool32) RPSTR_CorrectSpell(int32_t version)
 {

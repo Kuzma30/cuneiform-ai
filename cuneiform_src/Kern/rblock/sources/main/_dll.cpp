@@ -76,7 +76,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //////////////////////////////////////////////////////////////////GLOBAL VARIABLES
 static uint16_t            gwHeightRC = 0;
 static uint32_t            gwRC = 0;
-static HINSTANCE         ghInst =  NULL;
 /////////////////////////////////////////
 
 extern jmp_buf fatal_error_exit;	// For error handling
@@ -108,26 +107,6 @@ RBLOCK_FUNC(Bool32) RBLOCK_Done()
 RBLOCK_FUNC(uint32_t) RBLOCK_GetReturnCode()
 {
 	return gwRC;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-RBLOCK_FUNC(char *) RBLOCK_GetReturnString(uint32_t dwError)
-{
-	static char szBuffer[512];
-	uint16_t low = (uint16_t)(dwError &  0xFFFF);
-	uint16_t hei = (uint16_t)(dwError >> 16);
-
-	if(hei == gwHeightRC)
-	{
-		if(!LoadString(ghInst,low + IDS_ERR_NO,(char *)szBuffer,sizeof(szBuffer)))
-			LoadString(ghInst,IDS_ERR_NOTIMPLEMENT,(char *)szBuffer,sizeof(szBuffer));
-	}
-	else
-	{
-		LoadString(ghInst,IDS_ERR_NOTIMPLEMENT,(char *)szBuffer,sizeof(szBuffer));
-	}
-
-	return (char*)szBuffer;
 }
 //////////////////////////////////////////////////////////////////////////////////
 //

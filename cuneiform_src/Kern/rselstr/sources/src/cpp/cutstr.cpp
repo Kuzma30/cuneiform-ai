@@ -88,8 +88,6 @@ extern FILE* f_old_cut;
 Bool GetMasP(CPAGE_page hCPage, Rect16 Rc, uchar** ppmasp);
 int IsInPoly(Point16 a, void * pPoly);
 
-void RSELSTR_CutCompInTableZones(CPAGE_page hCPAGE, CCOM_handle hCCOM) {
-}
 
 
 

@@ -330,45 +330,6 @@ flush_cache();
 return ExRc_OK;
 }
 
-EXC_FUNC(Bool32)  REXCExtracomp(ExcControl ExCW,TImageOpen tio,
-                                TImageClose tic, TImageRead tir,
-                                Tiger_ProcComp tipc)
-{
-int32_t ret;
-ret = Extracomp(ExCW,tio,tic,tir,tipc);
-
-switch (ret)
-{
-case    ExRc_OK:
-    wLowRC = REXC_ERR_NO;
-    return TRUE;
-case    ExRc_InternalError   :
-    wLowRC = REXC_ERR_INTERNAL;
-    break;
-case    ExRc_MemAllocFail    :
-    wLowRC = REXC_ERR_NOMEMORY;
-    break;
-case    ExRc_DumpOpenFail    :
-    wLowRC = REXC_ERR_DUMPOPEN;
-    break;
-case    ExRc_DumpWriteFail   :
-    wLowRC = REXC_ERR_DUMPWRITE;
-    break;
-case    ExRc_ErrorInCallback :
-    wLowRC = REXC_ERR_CALLBACK;
-    break;
-case    ExRc_IncorrectParam  :
-    wLowRC = REXC_ERR_PARAM;
-    break;
-case    ExRc_NotEnoughMemory :
-    wLowRC = REXC_ERR_NOTENOUGHTMEMORY;
-    break;
-default :
-    wLowRC = REXC_ERR_INTERNAL;
-    break;
-}
-return FALSE;
-}
 
 
 
@@ -1134,29 +1095,6 @@ return (*ori<4);
 }
 -*/
 
-EXC_FUNC(Bool32) REXC_GetInvertion(uchar *inv)
-{
-if( !(ExControl & Ex_Background) )
-    {
-    *inv=2;
-    return FALSE;
-    }
-if( !inv )
-    {
-    wLowRC = REXC_ERR_PARAM;
-    return FALSE;
-    }
-if( nAll<50 )
-    {
-    *inv=2;
-    return FALSE;
-    }
-if( nBlack*10>9*nAll)
-    *inv=1;
-else
-    *inv=0;
-return TRUE;
-}
 
 
 EXC_FUNC(Bool32) REXC_SetImportData(uint32_t dwType, void * pData)
@@ -1189,21 +1127,6 @@ if( wLowRC == REXC_ERR_NO )
 return (wHeightRC<<16)|(wLowRC-REXC_ERR_MIN);
 }
 
-EXC_FUNC(char*)   REXC_GetReturnString(uint32_t dwError)
-{
-        uint16_t rc = (uint16_t)((dwError & 0xFFFF) );
-        static char szBuffer[512];
-
-        if( dwError >> 16 != wHeightRC)
-                wLowRC = REXC_ERR_NOTIMPLEMENT;
-
-        if( rc > 0 && rc <= REXC_ERR_MAX-REXC_ERR_MIN )
-                strcpy((char *)szBuffer,REXC_error_name [rc]);
-        else
-                return NULL;
-
-        return szBuffer;
-}
 
 EXC_FUNC(Bool32) REXC_Init(uint16_t wHeightCode, Handle hStorage)
 {

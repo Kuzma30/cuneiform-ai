@@ -142,21 +142,6 @@ if( wLowRC == CSTR_ERR_NO )
 return (wHeightRC<<16)|(wLowRC-CSTR_ERR_MIN);
 }
 
-CSTR_FUNC(char*)   CSTR_GetReturnString(uint32_t dwError)
-{
-  uint16_t rc = (uint16_t)(dwError & 0xFFFF + CSTR_ERR_MIN);
-        static char szBuffer[512];
-
-        if( dwError >> 16 != wHeightRC)
-    wLowRC = CSTR_ERR_NOTIMPLEMENT;
-
-  if( rc > 0 && rc <= CSTR_ERR_MAX-CSTR_ERR_MIN  )
-    strcpy((char *)szBuffer,CSTR_error_name [rc]);
-        else
-                return NULL;
-
-        return szBuffer;
-}
 
 //////////////////////////////////
 // alloc / free & access lines to
@@ -503,39 +488,7 @@ for(; line!=&tail; line=line->next)
 return (CSTR_line)0;
 }
 
-CSTR_FUNC(CSTR_line )   CSTR_GetLineFirst ( int32_t fragment_no, int32_t version)
-{
-CSTR_head *line;
 
-for(line = head.next; line!=&tail; line=line->next)
-    {
-    if( line->attr.fragment==fragment_no &&
-        line->version==version)
-        return line;
-     }
-
-return (CSTR_line)0;
-}
-
-CSTR_FUNC(CSTR_line )   CSTR_GetLineNext (CSTR_line lin, int32_t fragment_no, int32_t version)
-{
-CSTR_head *line;
-
-if( lin==(CSTR_line)0)
-    {
-    wLowRC=CSTR_ERR_NULL       ;
-    return (CSTR_line)0;
-    }
-line = lin;
-for(line=line->next; line!=&tail; line=line->next)
-    {
-    if( line->attr.fragment==fragment_no &&
-        line->version==version)
-        return line;
-     }
-
-return (CSTR_line)0;
-}
 
 CSTR_FUNC(int32_t)    CSTR_GetMaxNumber(void)
 {
@@ -749,20 +702,6 @@ my_free(cell,0);
 return (CSTR_rast) next;
 }
 
-CSTR_FUNC(CSTR_line)    CSTR_GetLine (CSTR_rast  curr_raster)
-{
-return 0;
-/*
-CSTR_cell *cell  ;
-if( curr_raster==(CSTR_rast)0 )
-    {
-    wLowRC=CSTR_ERR_NULL       ;
-    return (CSTR_line)0;
-    }
-cell=(CSTR_cell *)curr_raster;
-return cell->line_down;
-*/
-}
 
 CSTR_FUNC(CSTR_line)    CSTR_GetRasterLine (CSTR_rast  curr_raster)
 {
@@ -776,28 +715,6 @@ cell=(CSTR_cell *)curr_raster;
 return cell->line_no;
 }
 
-CSTR_FUNC(Bool32)       CSTR_StoreLine (CSTR_rast  curr_raster, CSTR_line linel)
-{
-/*
-CSTR_cell *cell  ;
-CSTR_head *line = (CSTR_head *)linel;
-
-if( curr_raster==(CSTR_rast)0 )
-    {
-    wLowRC=CSTR_ERR_NULL       ;
-    return FALSE;
-    }
-if( line==(CSTR_head *)0 )
-    {
-    wLowRC=CSTR_ERR_NONEXIST;
-    return FALSE;
-    }
-cell=(CSTR_cell *)curr_raster;
-cell->line_down = linel;
-return TRUE;
-*/
-return FALSE;
-}
 
 CSTR_FUNC(Bool32)           CSTR_GetAttr (CSTR_rast  curr_raster, CSTR_rast_attr * attr)
 {
@@ -826,94 +743,8 @@ cell->attr.version = CSTR_VERSION_CODE;
 return TRUE;
 }
 
-CSTR_FUNC(Bool32)               CSTR_SetUserAttr (CSTR_rast raster, CCOM_USER_BLOCK  *ubl)
-{
-CCOM_USER_BLOCK  *ub;
-uint32_t      UserCode = ubl->code;
-uchar   *   UserData = ubl->data;
-int32_t       UserSize = ubl->size;
-CSTR_cell *cell  ;
-if( raster==(CSTR_rast)0 )
-    {
-    wLowRC=CSTR_ERR_NULL       ;
-    return FALSE;
-    }
-if( !UserSize || !UserData )
-  {
-  wLowRC=CSTR_ERR_NULL       ;
-  return FALSE;
-  }
-
-cell=(CSTR_cell *)raster;
-ub = cell->user_block;
-if( ub )
-while( ub )
-  {
-  if( ub->code==UserCode )
-    {
-    if( ub->data && ub->size )
-      my_free(ub->data, ub->size);
-    ub->data = (uchar*)my_alloc(UserSize);
-    if( !ub->data )
-      return FALSE;
-    ub->size = UserSize;
-    memcpy( ub->data, UserData, UserSize);
-    return TRUE;
-    }
-  ub = ub->next_block;
-  }
-// ub==NULL
-ub = (CCOM_USER_BLOCK*)my_alloc(sizeof(CCOM_USER_BLOCK));
-if( !ub )
-    {
-    wLowRC=CSTR_ERR_NOMEMORY        ;
-    return FALSE;
-    }
-ub->data = (uchar*)my_alloc(UserSize);
-if( !ub->data )
-    {
-    wLowRC=CSTR_ERR_NOMEMORY        ;
-    return FALSE;
-    }
-ub->size = UserSize;
-memcpy( ub->data, UserData, UserSize);
-return TRUE;
-}
 
 
-CSTR_FUNC(Bool32)               CSTR_GetUserAttr (CSTR_rast raster, CCOM_USER_BLOCK  *ubl)
-{
-CCOM_USER_BLOCK * ub;
-CSTR_cell *cell  ;
-if( raster==(CSTR_rast)0 )
-    {
-    wLowRC=CSTR_ERR_NULL       ;
-    return FALSE;
-    }
-if( !ubl || !ubl->data )
-    {
-    wLowRC=CSTR_ERR_NULL;
-    return FALSE;
-    }
-cell=(CSTR_cell *)raster;
-if( ubl->code )
-  {
-  ub = cell->user_block;
-  if( ub )
-    while( ub )
-      {
-      if( ub->code==ubl->code )
-        {
-        ubl->data;
-        ubl->size = ub->size ;
-        return TRUE;
-        }
-      ub = ub->next_block;
-      }
-  }
-wLowRC=CSTR_ERR_NONEXIST;
-return FALSE;
-}
 
 Bool32 RecRaster2rst(RecRaster *recr,CSTR_cell  *cell)
 {
@@ -1070,46 +901,6 @@ RecRaster2rst(&rs,cell);
 return TRUE;
 }
 
-CSTR_FUNC(Bool32)               CSTR_StoreCompOriginal (CSTR_rast  curr_raster, CCOM_comp   * comp, Bool32 raster_init)
-{
-CSTR_cell   * cell = (CSTR_cell*)curr_raster;
-RecRaster     rs;
-uchar        scale=comp->scale;
-
-if( curr_raster==(CSTR_rast)0 )
-    {
-    wLowRC=CSTR_ERR_NULL       ;
-    return FALSE;
-    }
-
-comp->scale = scale;
-cell->env = comp;
-if( raster_init )
-    memset(&rs,0,sizeof(RecRaster));
-rs.lnPixWidth   = comp->w;
-rs.lnPixHeight  = comp->h;
-if( comp->scale )
-    {
-    rs.lnPixWidth  =(rs.lnPixWidth +(1<<comp->scale)-1)>> comp->scale;
-    rs.lnPixHeight =(rs.lnPixHeight+(1<<comp->scale)-1)>> comp->scale;
-    }
-if( REC_GW_WORD8(rs.lnPixWidth)*rs.lnPixHeight <REC_MAX_RASTER_SIZE )
-    {
-    if( !CCOM_AddLPToRaster  (comp, &rs) )
-        {
-        wLowRC=CSTR_ERR_TORASTER;
-        return FALSE;
-        }
-    }
-else
-    {
-    // can be warning about large comp
-    rs.lnPixWidth  = 0;
-    rs.lnPixHeight = 0;
-    }
-RecRaster2rst(&rs,cell);
-return TRUE;
-}
 
 CSTR_FUNC(Bool32)               CSTR_StoreScale(CSTR_rast  curr_raster,uchar scale)
 {
@@ -1185,72 +976,6 @@ switch( type_image )
 return TRUE;
 }
 
-CSTR_FUNC(Bool32)               CSTR_VerifyLine (CSTR_line      line)
-{
-CSTR_rast       start    = CSTR_GetFirstRaster (line), stop = CSTR_GetLastRaster (line);
-CSTR_cell      *f, *l, *c;
-int             n,i;
-Bool32          retl, ret;
-CSTR_rast       rn;
-RecRaster       rs;
-RecVersions     vs;
-
-if( !start || !stop )
-    {
-    wLowRC=CSTR_ERR_NULL       ;
-    return FALSE;
-    }
-for(n=0,f=(CSTR_cell*)start,l=(CSTR_cell*)stop,c=f->next;c!=l;c=c->next)
-    {
-    if( c->attr.flg==(CSTR_f_bad|CSTR_f_dust) )
-        c->attr.flg=CSTR_f_bad;
-    n++;
-    }
-ret=TRUE;
-if( n>1 )
-{
-l = l->prev;
-for(c=f->next;c!=l;c=c->next)
-    {
-    if( c->next->attr.col<c->attr.col )
-        {
-        retl =TRUE;
-        rn=CSTR_NewRaster(line,c->next->attr.col, c->next->attr.row, c->next->attr.w);
-        if( rn=(CSTR_rast)0 )
-            retl=FALSE;
-
-        if( !CSTR_SetAttr(rn, &c->attr) )
-            retl=FALSE;
-        vs.lnAltCnt=c->vers->lnAltCnt;
-        for(i=0;i<c->vers->lnAltCnt;i++)
-            {
-            vs.Alt[i].Code      =c->vers->Alt[i].Liga;
-            vs.Alt[i].CodeExt   =0;
-            vs.Alt[i].Method    =c->vers->Alt[i].Method;
-            vs.Alt[i].Prob      =c->vers->Alt[i].Prob;
-            vs.Alt[i].Info      =c->vers->Alt[i].Info;
-            }
-        if( !CSTR_StoreCollection(rn, &vs) )
-            retl=FALSE;
-        rst2RecRaster(c,&rs);
-        if( !CSTR_StoreRaster(rn, &rs) )
-            retl=FALSE;
-        if( retl )
-            CSTR_DelRaster((CSTR_rast)c);
-        else
-            ret=FALSE;
-        }
-    }
-}
-
-if( !ret )
-    {
-    wLowRC=CSTR_ERR_FAILURE;
-    return FALSE;
-    }
-
-return ret;
-}
 
 CSTR_FUNC(Bool32)                   CSTR_StoreCollection (CSTR_rast  curr_raster, RecVersions *collect)
 {
@@ -1410,41 +1135,7 @@ if( curr_raster==(CSTR_rast)0 )
 return cell->env;
 }
 
-CSTR_FUNC(int32_t)     CSTR_NewUserCode (void)
-{
-user_number++;
-return user_number;
-}
 
-CSTR_FUNC(Bool32)                   CSTR_LineToTxt (CSTR_line   lin, char *txt)
-{
-CSTR_rast       start = CSTR_GetFirstRaster (lin),
-                stop = CSTR_GetLastRaster (lin), c;
-UniVersions     vers;
-CSTR_rast_attr  attr;
-
-if( !start || !stop )
-    {
-    wLowRC=CSTR_ERR_NULL       ;
-    return FALSE;
-    }
-c=CSTR_GetNextRaster (start,CSTR_f_all);
-for(*txt='\0'; c && c!=stop; c=CSTR_GetNextRaster (c,CSTR_f_all))
-    {
-    CSTR_GetAttr(c, &attr);
-    if( !(attr.flg & (CSTR_f_let|CSTR_f_punct|CSTR_f_bad|CSTR_f_space|CSTR_f_solid)) )
-        continue;
-    if( CSTR_GetCollectionUni(c, &vers) )
-        {
-        if( !vers.lnAltCnt )
-                    strcat(txt,"~");
-        else
-                    strcat(txt,(const char*)(vers.Alt[0].Code));
-        }
-    }
-
-return TRUE;
-}
 
 CSTR_FUNC(Bool32)                   CSTR_LineToTxt_Coord (CSTR_line   lin, char *txt, int32_t len)
 {
@@ -1484,35 +1175,6 @@ for(; c && c!=stop; c=CSTR_GetNextRaster (c,CSTR_f_all))
 return TRUE;
 }
 
-CSTR_FUNC(int32_t)                   CSTR_GetLength (CSTR_line   lin)
-{
-CSTR_rast       c;
-int32_t           len;
-UniVersions     vers;
-CSTR_rast_attr  attr;
-
-if( !lin )
-    {
-    wLowRC=CSTR_ERR_NULL       ;
-    return FALSE;
-    }
-c=CSTR_GetNext( CSTR_GetFirstRaster (lin) );
-for(len=0; c ; c=CSTR_GetNext(c))
-{
-    CSTR_GetAttr(c, &attr);
-    if( !(attr.flg & (CSTR_f_let|CSTR_f_punct|CSTR_f_bad|CSTR_f_space|CSTR_f_solid)) )
-        continue;
-    if( CSTR_GetCollectionUni(c, &vers) )
-        {
-        if( !vers.lnAltCnt )
-            len++;
-        else
-            len+=strlen((const char*)(vers.Alt[0].Code));
-    }
-}
-
-return len;
-}
 
 CSTR_FUNC(CSTR_rast)            CSTR_InsertRaster (CSTR_rast    curr_raster)
 {
@@ -1609,15 +1271,7 @@ CSTR_FUNC(CSTR_rast)    CSTR_GetPrevDown(CSTR_rast rst)
 return ((CSTR_cell*)rst)->prev_down;
 }
 
-CSTR_FUNC(CSTR_rast)    CSTR_GetNextUp(CSTR_rast rst)
-{
-return ((CSTR_cell*)rst)->next_up;
-}
 
-CSTR_FUNC(CSTR_rast)    CSTR_GetPrevUp(CSTR_rast rst)
-{
-return ((CSTR_cell*)rst)->prev_up;
-}
 
 CSTR_FUNC(CSTR_rast)    CSTR_GetPrev(CSTR_rast rst)
 {
@@ -1645,211 +1299,13 @@ FragmMax[0]=FragmMax[1]=-1;
 return;
 }
 
-CSTR_FUNC(Bool32) CSTR_SwapRasters(CSTR_rast r1, CSTR_rast r2)
-{
-CSTR_cell *c1=(CSTR_cell *)r1, *c2=(CSTR_cell *)r2, *c1p, *c1n, *c2p, *c2n;
-if( c1->attr.flg==CSTR_f_fict || c2->attr.flg==CSTR_f_fict )
-    return FALSE;
-c1p = c1->prev;
-c1n = c1->next;
-c2p = c2->prev;
-c2n = c2->next;
 
-c1p->next = c2;
-c1n->prev = c2;
-c2p->next = c1;
-c2n->prev = c1;
 
-c1->next = c2n;
-c1->prev = c2p;
-c2->next = c1n;
-c2->prev = c1p;
 
-return TRUE;
-}
 
-CSTR_FUNC(CSTR_rast)    CSTR_SaveRaster(CSTR_rast c)
-{
-CSTR_rast   rn;
-RecRaster   rs;
-RecVersions vr;
-CSTR_rast_attr attr;
-CSTR_line   ln;
-if( !c )
-    {
-    wLowRC=CSTR_ERR_NULL;
-    return 0;
-    }
-ln = CSTR_GetLineHandle(0xFFFFFFFF, 0xFFFFFFFF);
-if( !ln )
-    {
-    if( !CSTR_NewLine (0xFFFFFFFF, 0xFFFFFFFF, -1) )
-        return 0;
-    ln = CSTR_GetLineHandle(0xFFFFFFFF, 0xFFFFFFFF);
-    if( !ln )
-        {
-        wLowRC=CSTR_ERR_NONEXIST;
-        return 0;
-        }
-    }
 
-if( CSTR_GetAttr  (c, &attr) &&
-    CSTR_GetImage (c, (uchar *)&rs, CSTR_TYPE_IMAGE_RS) &&
-    CSTR_GetCollection(c,&vr) )
-    {
-    if( !(rn=CSTR_NewRaster (ln ,attr.col, attr.row,attr.w)) )
-        return 0;
-    if( !CSTR_SetAttr (rn, &attr) )
-        return 0;
-    if( !CSTR_StoreRaster (rn, &rs) )
-        return 0;
-    if( !CSTR_StoreCollection (rn, &vr) )
-        return 0;
-    }
-return rn;
-}
 
-CSTR_FUNC(CSTR_rast)    CSTR_DelSaveRaster(CSTR_rast c)
-{
-CSTR_rast   rn=CSTR_SaveRaster(c);
-CSTR_DelRaster(c);
-return rn;
-}
 
-CSTR_FUNC(CSTR_rast) CSTR_RestoreRaster(CSTR_line ln,CSTR_rast rst)
-{
-CSTR_rast   rn;
-RecRaster   rs;
-RecVersions vr;
-CSTR_rast_attr attr;
-
-if( !rst || !ln )
-    {
-    wLowRC=CSTR_ERR_NULL;
-    return 0;
-    }
-
-if( CSTR_GetAttr  (rst, &attr) &&
-    CSTR_GetImage (rst, (uchar *)&rs, CSTR_TYPE_IMAGE_RS) &&
-    CSTR_GetCollection(rst,&vr) )
-    {
-    if( !(rn=CSTR_NewRaster (ln ,attr.col, attr.row,attr.w)) )
-        return 0;
-    if( !CSTR_SetAttr (rn, &attr) )
-        return 0;
-    if( !CSTR_StoreRaster (rn, &rs) )
-        return 0;
-    if( !CSTR_StoreCollection (rn, &vr) )
-        return 0;
-    }
-CSTR_DelRaster(rst);
-return rn;
-}
-
-CSTR_FUNC(CSTR_rast) CSTR_GetComplist(CSTR_rast rst)
-{
-CSTR_cell * c=(CSTR_cell *)rst;
-if( !c )
-    {
-    wLowRC=CSTR_ERR_NULL;
-    return 0;
-    }
-
-return (CSTR_rast)c->complist;
-}
-
-CSTR_FUNC(Bool32) CSTR_SetComplist(CSTR_rast rst, CSTR_rast complist)
-{
-CSTR_cell * c=(CSTR_cell *)rst;
-if( !c )
-    {
-    wLowRC=CSTR_ERR_NULL;
-    return FALSE;
-    }
-c->complist = (CSTR_cell*)complist;
-return TRUE;
-}
-
-CSTR_FUNC(CSTR_rast) CSTR_compose_Cell(int32_t n,CSTR_rast *clist, int32_t nIncline, Bool32 NeedDel)
-{
-CSTR_rast_attr attr;
-int16_t   minrow, mincol, maxcol, maxrow;
-RecRaster   rst;
-CCOM_comp   *comp;
-CSTR_cell   *cell;
-int32_t      i;
-CSTR_line line_no;
-CSTR_rast   c;
-
-if( !n || !clist )
-    {
-    wLowRC=CSTR_ERR_NULL;
-    return 0;
-    }
-for(minrow=mincol=10000,maxrow=maxcol=0,i=0;i<n;i++)
-    {
-    if( !clist[i] )
-        {
-        wLowRC=CSTR_ERR_NULL;
-        return 0;
-        }
-    CSTR_GetAttr(clist[i],&attr);
-    if( attr.r_row<minrow )
-        minrow = attr.r_row;
-    if( attr.r_row+attr.h>maxrow )
-        maxrow = attr.r_row+attr.h;
-    if( attr.r_col<mincol )
-        mincol = attr.r_col;
-    if( attr.r_col+attr.w>maxcol )
-        maxcol = attr.r_col+attr.w;
-    cell = (CSTR_cell*)clist[i];
-    if( !i )
-        line_no = cell->line_no;
-    else if( line_no!=cell->line_no )
-        {
-        wLowRC=CSTR_ERR_VALUE;
-        return 0;
-        }
-    }
-maxrow -= minrow;
-maxcol -= mincol;
-
-memset(&attr,0,sizeof(CSTR_rast_attr));
-attr.r_row = minrow;
-attr.r_col = mincol;
-attr.h   = maxrow;
-attr.w   = maxcol;
-attr.row=attr.r_row-(int16_t)(nIncline*attr.r_col/2048);
-attr.col=attr.r_col+(int16_t)(nIncline*attr.r_row/2048);
-memset(&rst.Raster[0],0,REC_MAX_RASTER_SIZE );
-rst.lnRasterBufSize=REC_MAX_RASTER_SIZE   ;
-rst.lnPixWidth  = maxcol;
-rst.lnPixHeight = maxrow;
-for(i=0;i<n;i++)
-    {
-    comp = CSTR_GetComp(clist[i]);
-    CCOM_AddLPToRaster(comp, &rst); // can be compress case
-    if( NeedDel )
-        CSTR_DelRaster(clist[i]);
-    }
-c = CSTR_NewRaster(line_no,attr.col, attr.row,attr.w);
-if( !c )
-    return 0;
-CSTR_SetAttr(c,&attr);
-if( !CSTR_StoreRaster (c, &rst) )
-    return 0;
-return c;
-}
-
-CSTR_FUNC(Bool32) CSTR_KillImage(CSTR_rast rst)
-{
-CSTR_cell *c=(CSTR_cell*)rst;
-CCOM_Delete(((c->line_no))->container,c->env);
-c->lnPixHeight = c->lnPixWidth = 0;
-my_free(c->recRaster,0);
-c->recRaster=0;
-return 0;
-}
 
 CSTR_FUNC(CCOM_handle) CSTR_GetContainer(CSTR_line ln)
 {
@@ -2143,16 +1599,3 @@ return TRUE;
 
 
 
-CSTR_FUNC(Bool32) CSTR_SetImportData(uint32_t dwType, void * pData)
-{
-
-        wLowRC = CSTR_ERR_NO;
-        switch(dwType)
-        {
-
-        default:
-    wLowRC = CSTR_ERR_NOTIMPLEMENT;
-                return FALSE;
-        }
-return TRUE;
-}
