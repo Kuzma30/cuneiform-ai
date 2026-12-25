@@ -1,0 +1,643 @@
+diff -ru '--exclude=*.o' '--exclude=*.so*' '--exclude=CMakeCache.txt' /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/ced/sources/main/ced_func_rtf.cpp cuneiform-linux-1.1.0/cuneiform_src/Kern/ced/sources/main/ced_func_rtf.cpp
+--- /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/ced/sources/main/ced_func_rtf.cpp	2011-04-19 12:49:57.000000000 +0000
++++ cuneiform-linux-1.1.0/cuneiform_src/Kern/ced/sources/main/ced_func_rtf.cpp	2026-05-19 19:29:28.540000134 +0000
+@@ -212,7 +212,7 @@
+     }
+ */
+     // write the text lines
+-	for (;sect>0;sect=sect->next)
++	for (;sect!=NULL;sect=sect->next) /* was sect>0: pointer vs int comparison is invalid in C++ */
+ 	{
+ 		if (!WriteRtfSection(rtf,sect)) goto WRITE_END; //write section properties
+ 		//	int sectNum=0;
+@@ -897,7 +897,7 @@
+ //    if (curChar->fontNum>=rtf->page->fontsUsed || (prevChar&&prevChar->fontNum>=rtf->page->fontsUsed)) return TRUE;
+ 
+     // extract value for comparison
+-    if (prevChar>0) {
++    if (prevChar!=NULL) { /* was prevChar>0: pointer vs int comparison is invalid in C++ */
+ //       lstrcpy(PrevTypeFace,TerFont[PrevFont].TypeFace);
+        PrevFamily=rtf->table[rtf->page->GetFontByNum(prevChar->fontNum)];
+        PrevStyle=prevChar->fontAttribs;
+diff -ru '--exclude=*.o' '--exclude=*.so*' '--exclude=CMakeCache.txt' /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/ctb/src/ctb_prot.c cuneiform-linux-1.1.0/cuneiform_src/Kern/ctb/src/ctb_prot.c
+--- /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/ctb/src/ctb_prot.c	2011-04-19 12:49:57.000000000 +0000
++++ cuneiform-linux-1.1.0/cuneiform_src/Kern/ctb/src/ctb_prot.c	2026-05-19 19:15:11.449594681 +0000
+@@ -283,10 +283,22 @@
+ 
+ int my_fgets(void)
+ {
++int len;
+ if(fgets(buffer,sizeof(buffer),f)==NULL )
+ 	return 0;
+-if( buffer[ strlen(buffer)-1 ]=='\n' )
+-	buffer[ strlen(buffer)-1 ]=0;
++len = strlen(buffer);
++/* Strip Windows-style \r\n line endings from dat files.
++   The dat files use Windows line endings (\r\n). On Unix,
++   fgets() leaves the \r before \n, which causes length
++   validation checks (e.g. strlen(sdata)==52) to fail. */
++if( len >= 2 && buffer[len-2]=='\r' && buffer[len-1]=='\n' )
++{
++	buffer[len-2] = 0;
++}
++else if( len >= 1 && buffer[len-1]=='\n' )
++{
++	buffer[len-1] = 0;
++}
+ return 1;
+ }
+ 
+diff -ru '--exclude=*.o' '--exclude=*.so*' '--exclude=CMakeCache.txt' /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/h/imgaccs_gbw.h cuneiform-linux-1.1.0/cuneiform_src/Kern/h/imgaccs_gbw.h
+--- /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/h/imgaccs_gbw.h	2011-04-19 12:49:57.000000000 +0000
++++ cuneiform-linux-1.1.0/cuneiform_src/Kern/h/imgaccs_gbw.h	2026-05-20 03:35:03.190395329 +0000
+@@ -251,9 +251,9 @@
+ 
+ typedef struct tagZoneFunc
+  {
+-  Bool16 (* Get) (Rect16 * zone);
+-  Bool16 (* Set) (CRect16 * zone);
+-  Bool16 (* Enable) (Bool16  mode);
++  extern Bool16 (* Get) (Rect16 * zone);
++  extern Bool16 (* Set) (CRect16 * zone);
++  extern Bool16 (* Enable) (Bool16  mode);
+ 
+  } TZoneFunc; _SETTYPES(TZoneFunc);
+ //
+diff -ru '--exclude=*.o' '--exclude=*.so*' '--exclude=CMakeCache.txt' /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/hdebug/snptools.h cuneiform-linux-1.1.0/cuneiform_src/Kern/hdebug/snptools.h
+--- /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/hdebug/snptools.h	2011-04-19 12:49:57.000000000 +0000
++++ cuneiform-linux-1.1.0/cuneiform_src/Kern/hdebug/snptools.h	2026-05-19 19:15:20.186784068 +0000
+@@ -162,7 +162,10 @@
+       };
+    };
+ 
+-   static  // internal usage, dont call directly
++   /* NOTE: 'static' removed. GCC forbids a function from being both
++      'static' (internal linkage) and a 'friend' of a class.
++      snpdefs.h declares 'friend void __SnpIterParent(...)' for
++      SnpTreeNode, so this function must have external linkage. */
+    void __SnpIterParent( SnpTreeNode* node, Bool activate )
+    {
+    #ifdef __cplusplus
+diff -ru '--exclude=*.o' '--exclude=*.so*' '--exclude=CMakeCache.txt' /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/hhh/lst3_win.h cuneiform-linux-1.1.0/cuneiform_src/Kern/hhh/lst3_win.h
+--- /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/hhh/lst3_win.h	2011-04-19 12:49:57.000000000 +0000
++++ cuneiform-linux-1.1.0/cuneiform_src/Kern/hhh/lst3_win.h	2026-05-20 14:01:27.808073908 +0000
+@@ -835,17 +835,17 @@
+   d_down=abs(f1->down - f2->down);  \
+   dv=abs( ( (f1->up+f1->down) - (f2->up+f2->down) )>>1 );\
+   if(d_up < dv) dv=d_up; if(d_down < dv) dv=d_down;         \
+-  dist=abs(max(f1->left,f2->left) - min(f1->right,f2->right));\
++  dist=abs(MAX(f1->left,f2->left) - MIN(f1->right,f2->right));\
+   dist+=par.kv*dv; \
+ } */
+ #define dist_frm(f1,f2,dist) { int dv,d_up;\
+   d_up=  abs(f1->up - f2->up); \
+   dv=abs(f1->down - f2->down); if(d_up < dv) dv=d_up; \
+-  dist=abs(max(f1->left,f2->left) - min(f1->right,f2->right));\
++  dist=abs(MAX(f1->left,f2->left) - MIN(f1->right,f2->right));\
+   dist+=par.kv*dv; \
+ }
+ 
+-#define DIST_V(u1,d1,u2,d2) (min(d1,d2)-max(u1,u2))
++#define DIST_V(u1,d1,u2,d2) (MIN(d1,d2)-MAX(u1,u2))
+ 
+ #define DV_FRM(a,b) DIST_V(a->up,a->down,b->up,b->down)
+ 
+diff -ru '--exclude=*.o' '--exclude=*.so*' '--exclude=CMakeCache.txt' /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/hhh/tigerh/h/c_types.h cuneiform-linux-1.1.0/cuneiform_src/Kern/hhh/tigerh/h/c_types.h
+--- /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/hhh/tigerh/h/c_types.h	2011-04-19 12:49:57.000000000 +0000
++++ cuneiform-linux-1.1.0/cuneiform_src/Kern/hhh/tigerh/h/c_types.h	2026-05-20 14:00:31.731483122 +0000
+@@ -78,8 +78,9 @@
+ 
+ /*--------------------- Include standart h-files -----------------------*/
+ 
++/* cttypes.h before <string.h>: glibc string.h includes <strings.h>,
++ * which finds our project strings.h via -I. It needs uchar/uint16_t/Bool. */
++#include "cttypes.h"
+ #include <stdio.h>
+ #include <string.h>
+-
+-#include "cttypes.h"
+ #endif
+diff -ru '--exclude=*.o' '--exclude=*.so*' '--exclude=CMakeCache.txt' /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/hrk/std.h cuneiform-linux-1.1.0/cuneiform_src/Kern/hrk/std.h
+--- /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/hrk/std.h	2011-04-19 12:49:57.000000000 +0000
++++ cuneiform-linux-1.1.0/cuneiform_src/Kern/hrk/std.h	2026-05-19 19:24:51.757346851 +0000
+@@ -211,8 +211,16 @@
+ #define STD_CMPFILETIME_MORE                      1
+ #define STD_CMPFILETIME_ERR                        -2
+ 
+-/* On Windows wchar_t is 16 bit. On Unix it is 32 bit. */
+-#ifndef WIN32
++/* On Windows wchar_t is 16 bit. On Unix it is 32 bit.
++ * In C++ we CANNOT redefine wchar_t with a macro: it is a fundamental type
++ * and the macro clashes with std::numeric_limits<wchar_t> in <limits>,
++ * producing "redefinition of struct std::numeric_limits<short int>".
++ * Solution:
++ *   - Pure C translation units (.c files) get the macro as before.
++ *   - C++ translation units use native 32-bit wchar_t for function signatures
++ *     (callers receive wider chars, values stay in 0..255 range so no data loss).
++ *   - The internal 16-bit lookup table in stdleo.cpp uses int16_t directly. */
++#if !defined(WIN32) && !defined(__cplusplus)
+ #define wchar_t int16_t
+ #endif
+ 
+diff -ru '--exclude=*.o' '--exclude=*.so*' '--exclude=CMakeCache.txt' /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/include/minmax.h cuneiform-linux-1.1.0/cuneiform_src/Kern/include/minmax.h
+--- /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/include/minmax.h	2011-04-19 12:49:57.000000000 +0000
++++ cuneiform-linux-1.1.0/cuneiform_src/Kern/include/minmax.h	2026-05-19 19:23:07.162908952 +0000
+@@ -67,11 +67,17 @@
+ #define MAX(a,b) (((a)>(b))?(a):(b))
+ #endif
+ 
+-#ifndef min
+-#define min(a,b) (((a)>(b))?(b):(a))
+-#endif
+-#ifndef max
+-#define max(a,b) (((a)>(b))?(a):(b))
+-#endif
++/* In C++, lowercase min/max macros conflict with std::numeric_limits<T>::min()
++ * which is a no-argument member function. The preprocessor expands min() as a
++ * two-argument macro call, causing: "macro 'min' requires 2 arguments".
++ * Use std::min / std::max from <algorithm> in C++ code instead. */
++#ifndef __cplusplus
++#  ifndef min
++#    define min(a,b) (((a)>(b))?(b):(a))
++#  endif
++#  ifndef max
++#    define max(a,b) (((a)>(b))?(a):(b))
++#  endif
++#endif /* __cplusplus */
+ 
+ #endif
+diff -ru '--exclude=*.o' '--exclude=*.so*' '--exclude=CMakeCache.txt' /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/include/utf8-tables.h cuneiform-linux-1.1.0/cuneiform_src/Kern/include/utf8-tables.h
+--- /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/include/utf8-tables.h	2011-04-19 12:49:57.000000000 +0000
++++ cuneiform-linux-1.1.0/cuneiform_src/Kern/include/utf8-tables.h	2026-05-20 03:36:17.112654163 +0000
+@@ -68,7 +68,7 @@
+ #endif
+ 
+ 
+-const char win1250_to_utf8[][4] = {
++const unsigned char win1250_to_utf8[][4] = {
+   {0, 0, 0, 0},
+   {1, 0, 0, 0},
+   {2, 0, 0, 0},
+@@ -328,7 +328,7 @@
+ };
+ 
+ 
+-const char win1251_to_utf8[][4] = {
++const unsigned char win1251_to_utf8[][4] = {
+   {0, 0, 0, 0},
+   {1, 0, 0, 0},
+   {2, 0, 0, 0},
+@@ -587,7 +587,7 @@
+   {209, 143, 0, 0},
+ };
+ 
+-const char win1252_to_utf8[][4] = {
++const unsigned char win1252_to_utf8[][4] = {
+   {0, 0, 0, 0},
+   {1, 0, 0, 0},
+   {2, 0, 0, 0},
+@@ -847,7 +847,7 @@
+ };
+ 
+ 
+-const char win1254_to_utf8[][4] = {
++const unsigned char win1254_to_utf8[][4] = {
+   {0, 0, 0, 0},
+   {1, 0, 0, 0},
+   {2, 0, 0, 0},
+@@ -1107,7 +1107,7 @@
+ };
+ 
+ 
+-const char win1257_to_utf8[][4] = {
++const unsigned char win1257_to_utf8[][4] = {
+   {0, 0, 0, 0},
+   {1, 0, 0, 0},
+   {2, 0, 0, 0},
+diff -ru '--exclude=*.o' '--exclude=*.so*' '--exclude=CMakeCache.txt' /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/itigerole/sources/tiger/h/imgaccs.h cuneiform-linux-1.1.0/cuneiform_src/Kern/itigerole/sources/tiger/h/imgaccs.h
+--- /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/itigerole/sources/tiger/h/imgaccs.h	2011-04-19 12:49:57.000000000 +0000
++++ cuneiform-linux-1.1.0/cuneiform_src/Kern/itigerole/sources/tiger/h/imgaccs.h	2026-05-20 03:35:03.191884450 +0000
+@@ -251,9 +251,9 @@
+ 
+ typedef struct tagZoneFunc
+  {
+-  Bool16 (* Get) (Rect16 * zone);
+-  Bool16 (* Set) (CRect16 * zone);
+-  Bool16 (* Enable) (Bool16  mode);
++  extern Bool16 (* Get) (Rect16 * zone);
++  extern Bool16 (* Set) (CRect16 * zone);
++  extern Bool16 (* Enable) (Bool16  mode);
+ 
+  } TZoneFunc; _SETTYPES(TZoneFunc);
+ //
+diff -ru '--exclude=*.o' '--exclude=*.so*' '--exclude=CMakeCache.txt' /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/lns32/src/lns.cpp cuneiform-linux-1.1.0/cuneiform_src/Kern/lns32/src/lns.cpp
+--- /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/lns32/src/lns.cpp	2011-04-19 12:49:57.000000000 +0000
++++ cuneiform-linux-1.1.0/cuneiform_src/Kern/lns32/src/lns.cpp	2026-05-19 19:23:17.264926429 +0000
+@@ -190,8 +190,8 @@
+          break;   // keep lines, if lack
+       if (li.Flags & LI_NOISE)
+          continue;
+-      Point32 Mn; Mn.x = MIN(li.A.x,li.B.x);   Mn.y = min(li.A.y,li.B.y);
+-      Point32 Mx; Mx.x = MAX(li.A.x,li.B.x);   Mx.y = max(li.A.y,li.B.y);
++      Point32 Mn; Mn.x = MIN(li.A.x,li.B.x);   Mn.y = MIN(li.A.y,li.B.y);
++      Point32 Mx; Mx.x = MAX(li.A.x,li.B.x);   Mx.y = MAX(li.A.y,li.B.y);
+       if ((Mn.y < imgrect.top + 50) || (Mx.y > imgrect.bottom - 50))
+       {
+          if (!__HasCorners(li, plti, TRUE))
+@@ -213,8 +213,8 @@
+          continue;
+       if (vcnt < 5)
+          break;   // keep lines, if lack
+-      Point32 Mn; Mn.x = MIN(li.A.x,li.B.x);   Mn.y = min(li.A.y,li.B.y);
+-      Point32 Mx; Mx.x = MAX(li.A.x,li.B.x);   Mx.y = max(li.A.y,li.B.y);
++      Point32 Mn; Mn.x = MIN(li.A.x,li.B.x);   Mn.y = MIN(li.A.y,li.B.y);
++      Point32 Mx; Mx.x = MAX(li.A.x,li.B.x);   Mx.y = MAX(li.A.y,li.B.y);
+       if ((Mn.x < imgrect.left + 50) || (Mx.x > imgrect.right - 50))
+       {
+          if (!__HasCorners(li, plti, FALSE))
+diff -ru '--exclude=*.o' '--exclude=*.so*' '--exclude=CMakeCache.txt' /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/lns32/src/lnscheck.cpp cuneiform-linux-1.1.0/cuneiform_src/Kern/lns32/src/lnscheck.cpp
+--- /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/lns32/src/lnscheck.cpp	2011-04-19 12:49:57.000000000 +0000
++++ cuneiform-linux-1.1.0/cuneiform_src/Kern/lns32/src/lnscheck.cpp	2026-05-19 19:29:28.516087494 +0000
+@@ -66,8 +66,11 @@
+ #include "decl.h"
+ 
+ typedef Point16 XPoint16;
+-#define maxi max
+-#define mini min
++/* min/max macros are not available in C++ (they conflict with std::numeric_limits).
++ * Use the uppercase MIN/MAX macros from minmax.h instead. */
++#include "minmax.h"
++#define maxi MAX
++#define mini MIN
+ #define PPSArray TArray
+ 
+ #define CONSOLE /* This can also be printf. */
+diff -ru '--exclude=*.o' '--exclude=*.so*' '--exclude=CMakeCache.txt' /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/lns32/src/xydim.h cuneiform-linux-1.1.0/cuneiform_src/Kern/lns32/src/xydim.h
+--- /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/lns32/src/xydim.h	2011-04-19 12:49:57.000000000 +0000
++++ cuneiform-linux-1.1.0/cuneiform_src/Kern/lns32/src/xydim.h	2026-05-19 19:28:32.058145104 +0000
+@@ -86,8 +86,8 @@
+ 					);
+ 			};
+          void expandX( int l, int r ){
+-				left = min( left, l );
+-				right = max( right, r);
++				left = MIN( left, l );
++				right = MAX( right, r);
+ 			};
+ 
+ 	};
+@@ -115,8 +115,8 @@
+ 				);
+ 			};
+          void expandY( int b, int t ){
+-				bottom = min( bottom, b );
+-				top = max( top, t );
++				bottom = MIN( bottom, b );
++				top = MAX( top, t );
+ 			};
+ 
+ 	};
+@@ -145,10 +145,10 @@
+ 						 );
+ 			};
+          void restrictXY( int x1, int x2, int y1, int y2 ){
+-				left 		= 	max( left, x1 );
+-				right		=  min( right, x2 );
+-				bottom	= 	max(bottom, y1);
+-				top    	=  min(top, y2);
++				left 		= 	MAX( left, x1 );
++				right		=  MIN( right, x2 );
++				bottom	= 	MAX(bottom, y1);
++				top    	=  MIN(top, y2);
+ 			};
+          void expandXY( TXYDim* brother ){
+ 				expandX( brother->left, brother->right );
+diff -ru '--exclude=*.o' '--exclude=*.so*' '--exclude=CMakeCache.txt' /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/pass2/src/rstr_p2.h cuneiform-linux-1.1.0/cuneiform_src/Kern/pass2/src/rstr_p2.h
+--- /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/pass2/src/rstr_p2.h	2011-04-19 12:49:57.000000000 +0000
++++ cuneiform-linux-1.1.0/cuneiform_src/Kern/pass2/src/rstr_p2.h	2026-05-20 03:34:21.253402808 +0000
+@@ -57,28 +57,28 @@
+ ////////////////////////
+ // распознать с разрезанием/склейкой кусок - от first до last,
+ // результат поместить в lineFon
+-int32_t (*RSTR_p2_RecogCutGlu)( CSTR_rast  first,CSTR_rast last,
++extern int32_t (*RSTR_p2_RecogCutGlu)( CSTR_rast  first,CSTR_rast last,
+ 							  CSTR_line  lineFon,
+ 							  P2GLOBALS *p2globals);
+ ///////////////////
+ // допустимые символы, перекодировка
+ // по языку заполнить массив допустимых символов alphaBet[256]
+-void  (*RSTR_p2_SetP2Alphabet)(int lang,char *alphaBet);
++extern void  (*RSTR_p2_SetP2Alphabet)(int lang,char *alphaBet);
+ // по языку получить номер кодовой страницы
+-uchar  (*RSTR_p2_GetCodePage)(int lang);
++extern uchar  (*RSTR_p2_GetCodePage)(int lang);
+ // перевести let в ANSII (возможно строку)
+-void  (*RSTR_p2_DecodeCode)(char *pCode,int let);
++extern void  (*RSTR_p2_DecodeCode)(char *pCode,int let);
+ //////////////////
+ // снэр
+-Bool (*RSTR_p2_NoStopSnapLEO)(void);
+-Bool (*RSTR_p2_snap_show_text)(uchar *txt);
+-Bool (*RSTR_p2_snap_activity)(uchar a);
+-Bool (*RSTR_p2_snap_monitor_ori)(CSTR_line *snap_line, int32_t num_lines);
++extern Bool (*RSTR_p2_NoStopSnapLEO)(void);
++extern Bool (*RSTR_p2_snap_show_text)(uchar *txt);
++extern Bool (*RSTR_p2_snap_activity)(uchar a);
++extern Bool (*RSTR_p2_snap_monitor_ori)(CSTR_line *snap_line, int32_t num_lines);
+ ///////////////
+ // проверка по словарю
+-Bool (*RSTR_p2_spell)(pchar s,uchar lang);
++extern Bool (*RSTR_p2_spell)(pchar s,uchar lang);
+ 
+ // дополнительное распознавание (LEO)
+-Bool32  (*ADDREC_SetupField)(void *letInfo,int32_t nFont,void* fontInfo);
+-Bool32  (*ADDREC_SetupPage)(void *info);
+-Bool32  (*ADDREC_Recog)(RecObject* obj);
++extern Bool32  (*ADDREC_SetupField)(void *letInfo,int32_t nFont,void* fontInfo);
++extern Bool32  (*ADDREC_SetupPage)(void *info);
++extern Bool32  (*ADDREC_Recog)(RecObject* obj);
+diff -ru '--exclude=*.o' '--exclude=*.so*' '--exclude=CMakeCache.txt' /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/rbal/src/linear.h cuneiform-linux-1.1.0/cuneiform_src/Kern/rbal/src/linear.h
+--- /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/rbal/src/linear.h	2011-04-19 12:49:57.000000000 +0000
++++ cuneiform-linux-1.1.0/cuneiform_src/Kern/rbal/src/linear.h	2026-05-19 19:28:25.801310388 +0000
+@@ -240,17 +240,21 @@
+ uint16_t el_pidx_crit(uint16_t t_let,int16_t pidx);
+ 
+ // added for snap
+-Bool (*snap_monitor_rbal)(void);
++/* These function pointers are defined (with initializers) in lin_ext.c.
++ * Declaring them without 'extern' in a header creates tentative definitions
++ * in every TU that includes this header, causing 'multiple definition' errors
++ * with modern linkers (-fno-common, default since GCC 10). Always use extern. */
++extern Bool (*snap_monitor_rbal)(void);
+ //IGOR
+-Bool (*snap_monitor_ori_rbal)(CSTR_line *snap_line, int32_t num_lines);
+-Bool (*snap_is_marked_rbal)(CSTR_line ln);//IGOR
+-Bool (*snap_baselines_rbal)(uchar a);//IGOR
+-void (*snap_draw_line_rbal)(Handle wnd, Point16 *start, Point16 *end, int32_t skew,
++extern Bool (*snap_monitor_ori_rbal)(CSTR_line *snap_line, int32_t num_lines);
++extern Bool (*snap_is_marked_rbal)(CSTR_line ln);//IGOR
++extern Bool (*snap_baselines_rbal)(uchar a);//IGOR
++extern void (*snap_draw_line_rbal)(Handle wnd, Point16 *start, Point16 *end, int32_t skew,
+ 										  uint32_t rgb, int16_t pen, uint32_t key);//IGOR
+-void (*snap_del_line_rbal)(Handle wnd, uint32_t key);
++extern void (*snap_del_line_rbal)(Handle wnd, uint32_t key);
+ //IGOR
+-Bool (*snap_show_text_rbal)(uchar *txt);
+-Bool (*snap_activity_rbal)(uchar a);
++extern Bool (*snap_show_text_rbal)(uchar *txt);
++extern Bool (*snap_activity_rbal)(uchar a);
+ //Bool snap_newcell (CSTR_rast c);
+ 
+ // from struct.h
+@@ -271,5 +275,5 @@
+ #define f_letter ( CSTR_f_let | CSTR_f_bad )
+ 
+ // внешние функции
+-int16_t (*RSTR_skew_corr)(CSTR_line ln, int16_t pool_src);
+-int16_t (*RSTR_rast_is_BOX_solid) (CSTR_rast B1, int16_t scale);
++extern int16_t (*RSTR_skew_corr)(CSTR_line ln, int16_t pool_src);
++extern int16_t (*RSTR_rast_is_BOX_solid) (CSTR_rast B1, int16_t scale);
+diff -ru '--exclude=*.o' '--exclude=*.so*' '--exclude=CMakeCache.txt' /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/rbal/src/statsearchbl.cpp cuneiform-linux-1.1.0/cuneiform_src/Kern/rbal/src/statsearchbl.cpp
+--- /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/rbal/src/statsearchbl.cpp	2011-04-19 12:49:57.000000000 +0000
++++ cuneiform-linux-1.1.0/cuneiform_src/Kern/rbal/src/statsearchbl.cpp	2026-05-19 19:28:25.826991715 +0000
+@@ -92,7 +92,10 @@
+ 
+ #include "minmax.h"
+ 
+-int16_t minrow;
++/* minrow is defined in linban.c via linear.h (with LIN_MAIN defined).
++ * Declaring it again here creates a duplicate definition with modern linkers.
++ * Use extern to reference the single definition. */
++extern int16_t minrow;
+ 
+ void stat_def_b3_b4(CSTR_line line, CSTR_attr *p_attr,
+ 			   int16_t *p_Y2Arr, int16_t *p_FreqY2Arr, int16_t *Ns3, int16_t *Ns4)
+diff -ru '--exclude=*.o' '--exclude=*.so*' '--exclude=CMakeCache.txt' /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/rblock/sources/c/ltblocks.c cuneiform-linux-1.1.0/cuneiform_src/Kern/rblock/sources/c/ltblocks.c
+--- /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/rblock/sources/c/ltblocks.c	2011-04-19 12:49:57.000000000 +0000
++++ cuneiform-linux-1.1.0/cuneiform_src/Kern/rblock/sources/c/ltblocks.c	2026-05-20 14:01:27.808814498 +0000
+@@ -77,7 +77,9 @@
+ 
+ #include "dpuma.h" //George, 12.11.01 (dd.mm.yy)
+ #include "minmax.h"
+-Handle hSetTrivAverHeight;//George, 12.11.01 (dd.mm.yy)
++/* Defined with initializer in new_c/_debug.c.
++ * Tentative definition here causes 'multiple definition' with modern linkers. */
++extern Handle hSetTrivAverHeight; /* George, 12.11.01 */
+ 
+ 
+ // int16_t LayoutUserNumber = 0; // Piter 08-17-95 06:26pm
+diff -ru '--exclude=*.o' '--exclude=*.so*' '--exclude=CMakeCache.txt' /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/rblock/sources/c/ltinclin.c cuneiform-linux-1.1.0/cuneiform_src/Kern/rblock/sources/c/ltinclin.c
+--- /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/rblock/sources/c/ltinclin.c	2011-04-19 12:49:57.000000000 +0000
++++ cuneiform-linux-1.1.0/cuneiform_src/Kern/rblock/sources/c/ltinclin.c	2026-05-20 14:03:51.007035911 +0000
+@@ -79,7 +79,7 @@
+ # include "cttypes.h" // Piter
+ 
+ 
+-int16_t nIncline;
++extern int16_t nIncline; /* defined in _rblock.cpp extern "C" block */
+ 
+ int  *pnHeightesCounter;
+ int  nHeightesAllocated;
+diff -ru '--exclude=*.o' '--exclude=*.so*' '--exclude=CMakeCache.txt' /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/rcorrkegl/src/cpp/cor_kegl.cpp cuneiform-linux-1.1.0/cuneiform_src/Kern/rcorrkegl/src/cpp/cor_kegl.cpp
+--- /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/rcorrkegl/src/cpp/cor_kegl.cpp	2011-04-19 12:49:57.000000000 +0000
++++ cuneiform-linux-1.1.0/cuneiform_src/Kern/rcorrkegl/src/cpp/cor_kegl.cpp	2026-05-19 19:23:17.270424683 +0000
+@@ -1563,7 +1563,7 @@
+   int32_t y2=test->top-main->bottom;
+   if (x1>0 || x2>0 || y1>0 || y2>0)   //не пересекаютс
+   {
+-    x=MAX(x1,x2);  y=max(y1,y2);
++    x=MAX(x1,x2);  y=MAX(y1,y2);
+     if (x<0)  return y;
+     if (y<0)  return x;
+     return MIN(x,y);
+@@ -1574,7 +1574,7 @@
+   x2=test->right-main->right;
+   y1=main->top-test->top;
+   y2=test->bottom-main->bottom;
+-  x=MAX(x1,x2);  y=max(y1,y2);
++  x=MAX(x1,x2);  y=MAX(y1,y2);
+   x=MAX(x,y);
+   return (x>0) ? x : 0;
+ }
+diff -ru '--exclude=*.o' '--exclude=*.so*' '--exclude=CMakeCache.txt' /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/rcutp/sources/main/rcutp_func.cpp cuneiform-linux-1.1.0/cuneiform_src/Kern/rcutp/sources/main/rcutp_func.cpp
+--- /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/rcutp/sources/main/rcutp_func.cpp	2011-04-19 12:49:57.000000000 +0000
++++ cuneiform-linux-1.1.0/cuneiform_src/Kern/rcutp/sources/main/rcutp_func.cpp	2026-05-19 19:23:17.263002699 +0000
+@@ -902,8 +902,8 @@
+    if(l1<0 || r1<0) return -1;
+    if(i>0)
+     {
+-     minl=MIN(minl,l1); minr=min(minr,r1);
+-     maxl=MAX(maxl,l1); maxr=max(maxr,r1);
++     minl=MIN(minl,l1); minr=MIN(minr,r1);
++     maxl=MAX(maxl,l1); maxr=MAX(maxr,r1);
+     }
+    else
+     {
+diff -ru '--exclude=*.o' '--exclude=*.so*' '--exclude=CMakeCache.txt' /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/rimage/sources/main/cricontrol.cpp cuneiform-linux-1.1.0/cuneiform_src/Kern/rimage/sources/main/cricontrol.cpp
+--- /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/rimage/sources/main/cricontrol.cpp	2011-04-19 12:49:57.000000000 +0000
++++ cuneiform-linux-1.1.0/cuneiform_src/Kern/rimage/sources/main/cricontrol.cpp	2026-05-20 03:37:46.386736631 +0000
+@@ -594,8 +594,8 @@
+ 		return FALSE;
+ 	}
+ 
+-	wNewHeight = (mbMarginsFlag ? abs(mrMargins.rmBottomMarg - mrMargins.rmTopMarg) : mpSourceDIB->GetLinesNumber());
+-	wNewWidth = (mbMarginsFlag ? abs(mrMargins.rmLeftMarg - mrMargins.rmRightMarg) : mpSourceDIB->GetLineWidth());
++	wNewHeight = (mbMarginsFlag ? abs((int32_t)(mrMargins.rmBottomMarg) - (int32_t)(mrMargins.rmTopMarg)) : mpSourceDIB->GetLinesNumber());
++	wNewWidth = (mbMarginsFlag ? abs((int32_t)(mrMargins.rmLeftMarg) - (int32_t)(mrMargins.rmRightMarg)) : mpSourceDIB->GetLineWidth());
+ 	mpSourceDIB->GetResolutionDPM( &wXResolution, &wYResolution);
+ 
+ 	if ( !mpDestinationDIB->CreateDIBBegin( wNewWidth, wNewHeight, BitCount) )
+diff -ru '--exclude=*.o' '--exclude=*.so*' '--exclude=CMakeCache.txt' /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/rimage/sources/main/kronrod/grey-wnd.c cuneiform-linux-1.1.0/cuneiform_src/Kern/rimage/sources/main/kronrod/grey-wnd.c
+--- /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/rimage/sources/main/kronrod/grey-wnd.c	2011-04-19 12:49:57.000000000 +0000
++++ cuneiform-linux-1.1.0/cuneiform_src/Kern/rimage/sources/main/kronrod/grey-wnd.c	2026-05-20 03:38:30.178639433 +0000
+@@ -163,7 +163,10 @@
+ int32_t	Korob_Files_Address;
+ 
+ uint16_t	I_to;		//current Line "TO"
+-uint16_t    Itek;       //current Line "FROM"
++/* Itek is declared via EXTERN in gdata.h (extern when MAIN is not defined).
++ * Here we provide the single definition by including gdata.h with MAIN,
++ * so remove the duplicate bare definition. */
++/* uint16_t Itek; -- removed: defined via gdata.h */
+ uint16_t	NI, NJ, NI_1, NJ_1, NJ_2, NJx3;
+ uint16_t	N_Bytes_FROM;
+ uint16_t	N_Bytes_per_ONE_MEM = 64000;	// it was 0xC000: 48 Kb
+diff -ru '--exclude=*.o' '--exclude=*.so*' '--exclude=CMakeCache.txt' /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/rling/sources/c/speldici.c cuneiform-linux-1.1.0/cuneiform_src/Kern/rling/sources/c/speldici.c
+--- /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/rling/sources/c/speldici.c	2011-04-19 12:49:57.000000000 +0000
++++ cuneiform-linux-1.1.0/cuneiform_src/Kern/rling/sources/c/speldici.c	2026-05-19 19:25:46.404534227 +0000
+@@ -119,8 +119,12 @@
+ // Parameter CountryCode has been removed.
+ // 12-09-93 ATAL
+ // This function have tu return proper pointer, never NULL !
+-void * (*my_alloc)(uint32_t len);
+-void (*my_free)(void *);
++/* These function pointers are defined (with initializers) in rling_ma.c.
++ * Tentative definitions (without extern) in multiple TUs are technically
++ * valid C99 but cause 'multiple definition' errors with modern linkers
++ * especially in C++ mode. Declare as extern to make the dependency explicit. */
++extern void * (*my_alloc)(uint32_t len);
++extern void (*my_free)(void *);
+ void ErrorExit(int Code);
+ //uint32_t  LoadUserDict( char*, char*, uint32_t, voc_state*);
+ 
+diff -ru '--exclude=*.o' '--exclude=*.so*' '--exclude=CMakeCache.txt' /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/rout/src/codetables.cpp cuneiform-linux-1.1.0/cuneiform_src/Kern/rout/src/codetables.cpp
+--- /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/rout/src/codetables.cpp	2011-04-19 12:49:57.000000000 +0000
++++ cuneiform-linux-1.1.0/cuneiform_src/Kern/rout/src/codetables.cpp	2026-05-20 03:37:46.386488088 +0000
+@@ -937,13 +937,15 @@
+  * codepage.
+  */
+ 
+-const char * getUTF8Str(const unsigned char in, const int codepage) {
++/* Return type changed from char* to unsigned char* to match the
++ * utf8-tables.h arrays which store byte values 0-255 (unsigned). */
++const unsigned char * getUTF8Str(const unsigned char in, const int codepage) {
+   switch(codepage) {
+   case 1250 : return win1250_to_utf8[in];
+   case 1251 : return win1251_to_utf8[in];
+   case 1252 : return win1252_to_utf8[in];
+   case 1254 : return win1254_to_utf8[in];
+   case 1257 : return win1257_to_utf8[in];
+-  default : return "?";
++  default : return (const unsigned char *)"?"; /* cast: function returns unsigned char* */
+   }
+ }
+diff -ru '--exclude=*.o' '--exclude=*.so*' '--exclude=CMakeCache.txt' /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/rout/src/html.cpp cuneiform-linux-1.1.0/cuneiform_src/Kern/rout/src/html.cpp
+--- /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/rout/src/html.cpp	2011-04-19 12:49:57.000000000 +0000
++++ cuneiform-linux-1.1.0/cuneiform_src/Kern/rout/src/html.cpp	2026-05-19 19:23:17.264295665 +0000
+@@ -264,10 +264,10 @@
+ 				{
+ 					if (isGoodCharRect(r))
+ 					{
+-						rcLine.left = min(rcLine.left, r.left);
+-						rcLine.top = min(rcLine.top, r.top);
+-						rcLine.right = max(rcLine.right, r.right);
+-						rcLine.bottom = max(rcLine.bottom, r.bottom);
++						rcLine.left = MIN(rcLine.left, r.left);
++						rcLine.top = MIN(rcLine.top, r.top);
++						rcLine.right = MAX(rcLine.right, r.right);
++						rcLine.bottom = MAX(rcLine.bottom, r.bottom);
+ 					}
+ 					else
+ 					{
+diff -ru '--exclude=*.o' '--exclude=*.so*' '--exclude=CMakeCache.txt' /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/rout/src/rout_own.h cuneiform-linux-1.1.0/cuneiform_src/Kern/rout/src/rout_own.h
+--- /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/rout/src/rout_own.h	2011-04-19 12:49:57.000000000 +0000
++++ cuneiform-linux-1.1.0/cuneiform_src/Kern/rout/src/rout_own.h	2026-05-20 03:36:34.905644203 +0000
+@@ -458,7 +458,7 @@
+ void ResetCodeTables();
+ Bool UpdateActiveCodeTable();
+ long GetCodePage();
+-const char * getUTF8Str(const unsigned char in, const int codepage);
++const unsigned char * getUTF8Str(const unsigned char in, const int codepage);
+ 
+ //*****************************************************************
+ // Rout.cpp
+diff -ru '--exclude=*.o' '--exclude=*.so*' '--exclude=CMakeCache.txt' /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/rout/src/text.cpp cuneiform-linux-1.1.0/cuneiform_src/Kern/rout/src/text.cpp
+--- /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/rout/src/text.cpp	2011-04-19 12:49:57.000000000 +0000
++++ cuneiform-linux-1.1.0/cuneiform_src/Kern/rout/src/text.cpp	2026-05-20 03:38:30.178296844 +0000
+@@ -310,8 +310,8 @@
+ 				*gMemCur++ = c2;
+ 		}
+ 		else {
+-			const char *utfchar;
+-			utfchar = getUTF8Str((char )c2, GetCodePage());
++			const unsigned char *utfchar; /* type matches getUTF8Str return */
++			utfchar = getUTF8Str((unsigned char)c2, GetCodePage());
+ 			int i;
+ 			for(i=0; utfchar[i] != '\0' ;i++){
+ 				*gMemCur++ = utfchar[i];
+diff -ru '--exclude=*.o' '--exclude=*.so*' '--exclude=CMakeCache.txt' /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/rpstr/src/cor_spel.c cuneiform-linux-1.1.0/cuneiform_src/Kern/rpstr/src/cor_spel.c
+--- /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/rpstr/src/cor_spel.c	2011-04-19 12:49:57.000000000 +0000
++++ cuneiform-linux-1.1.0/cuneiform_src/Kern/rpstr/src/cor_spel.c	2026-05-20 03:38:30.178858668 +0000
+@@ -96,7 +96,9 @@
+ extern  Handle  hSnapSpell,hSnapMatch,hSnapEndWord,hSnapStartWord;
+ extern  char*   sp_err;
+ 
+-uchar   language;
++/* language is defined (with initializer) in rpstr.c.
++ * Tentative definition here conflicts with modern linkers. Use extern. */
++extern uchar   language;
+ static  uchar   ed_buffer[32000], edo_buffer[32000], *MED_file_bound, *MED_file_end ;
+ static  RecVersions ed_vers[100];
+ static  UniVersions rej_vers[100], rejo_vers[100];
+diff -ru '--exclude=*.o' '--exclude=*.so*' '--exclude=CMakeCache.txt' /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/rstr/src/rcm.c cuneiform-linux-1.1.0/cuneiform_src/Kern/rstr/src/rcm.c
+--- /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/rstr/src/rcm.c	2011-04-19 12:49:57.000000000 +0000
++++ cuneiform-linux-1.1.0/cuneiform_src/Kern/rstr/src/rcm.c	2026-05-20 03:37:21.775069637 +0000
+@@ -2224,7 +2224,7 @@
+ 
+ ///////////////////////////////////////
+ 
+-Handle hSnapMain;
++static Handle hSnapMain;
+ static Bool32 RecognizeStringsPass1(void) {
+ 	Bool32 rc = TRUE;
+ 	// распознавание строк
+diff -ru '--exclude=*.o' '--exclude=*.so*' '--exclude=CMakeCache.txt' /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/rstr/src/snap.c cuneiform-linux-1.1.0/cuneiform_src/Kern/rstr/src/snap.c
+--- /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/rstr/src/snap.c	2011-04-19 12:49:57.000000000 +0000
++++ cuneiform-linux-1.1.0/cuneiform_src/Kern/rstr/src/snap.c	2026-05-20 03:37:21.774678026 +0000
+@@ -156,7 +156,10 @@
+ };
+ static char *snap_fict_help[100]={0};
+ static  int     snap_clients=sizeof(snap_pass)/sizeof(snap_pass[0])-1;
+-Handle hSnapMain,hSnapMainFict;
++/* Made static: both snap.c and rcm.c defined hSnapMain as a global,
++ * causing 'multiple definition'. Each file uses its own independent
++ * snap handle, so static (file-local) scope is correct. */
++static Handle hSnapMain,hSnapMainFict;
+ Handle hSnapPass[sizeof(snap_pass)/sizeof(snap_pass[0])];
+ Handle hSnapFict[100];
+ Handle hSnapSerifTrace;
+diff -ru '--exclude=*.o' '--exclude=*.so*' '--exclude=CMakeCache.txt' /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/std/src/stdleo.cpp cuneiform-linux-1.1.0/cuneiform_src/Kern/std/src/stdleo.cpp
+--- /tmp/cuneiform-linux-1.1.0/cuneiform_src/Kern/std/src/stdleo.cpp	2011-04-19 12:49:57.000000000 +0000
++++ cuneiform-linux-1.1.0/cuneiform_src/Kern/std/src/stdleo.cpp	2026-05-19 19:25:00.107481645 +0000
+@@ -1410,7 +1410,10 @@
+     L"��������������������������������"
+     L"��������������������������������";
+ */
+-static wchar_t std_ANSI_to_UNICODE[257];
++/* Internal table stores 16-bit Unicode code points (UCS-2).
++ * Use int16_t explicitly so size is always 16 bits regardless
++ * of platform's wchar_t width (32 bits on Linux). */
++static int16_t std_ANSI_to_UNICODE[257];
+ 
+ STD_FUNC(uchar) stdAsciiToAnsi( uchar Code)
+ {
