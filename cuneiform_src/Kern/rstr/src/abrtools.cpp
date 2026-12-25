@@ -54,9 +54,36 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-#define ABRIS_TOOLS_MODULE
 #include "abris.h"
 #include <string.h>
+
+static int16_t gl_mincol;
+static int16_t gl_minrow;
+static int16_t gl_maxcol;
+static int16_t gl_maxrow;
+static uchar lxmin11;
+static uchar lxmin12;
+static uchar lxmin21;
+static uchar lxmin22;
+static uchar ljmp1;
+static uchar ljmp2;
+static uchar leftfl;
+static uchar rxmin12;
+static uchar rxmin21;
+static uchar rxmin22;
+static uchar rjmp1;
+static uchar rjmp2;
+static uchar rightfl;
+static uchar sfl;
+static uchar botfl;
+static uchar tmin2;
+static uchar txmin12;
+static uchar txmin21;
+static uchar txmin22;
+static uchar txmax2;
+static uchar topfl;
+static int16_t total_lth_inter_white;
+static int16_t total_lth_black;
 #define  MLTPLR 64
 
 static uchar pen_over_b2[8]={ 0,0,20,80,120,200,220,240 };
@@ -68,28 +95,28 @@ static uchar pen_for_convex[6] = { 0, 32, 48, 64, 128, 240 };
 void abris_reset()
 {
  sfl=0;
- abriflag=leftfl=rightfl=topfl=botfl=0;
+ ab.abriflag=leftfl=rightfl=topfl=botfl=0;
 }
 
 int16_t make_histo ( uchar *array, uchar max_num)
 {
 int16_t i,j, mode_val;
 
- memset(histo,0,128);
- histo_max_value = 0;
+ memset(ab.histo,0,128);
+ ab.histo_max_value = 0;
  mode_val = -1;
 
  for (i=0; i< max_num; i++)
   {
    j = array[i];
-   histo[j] ++;
-   if ( j > histo_max_value )
-     histo_max_value = (uchar)j;
+   ab.histo[j] ++;
+   if ( j > ab.histo_max_value )
+     ab.histo_max_value = (uchar)j;
   }
- for (i=0, j=0; i <= histo_max_value; i++)
+ for (i=0, j=0; i <= ab.histo_max_value; i++)
   {
-   if ( histo[i] > j )
-    { j = histo[i]; mode_val = i; }
+   if ( ab.histo[i] > j )
+    { j = ab.histo[i]; mode_val = i; }
   }
  return mode_val;
 }
@@ -105,43 +132,43 @@ void make_abris(s_glue *GL, cell *cl)
  int16_t  Lc1, lc1, nc,
       hw, hm, rowd, cold;
 
- get_b_lines(cl,&bases);
+ get_b_lines(cl,&ab.bases);
  gl_mincol=gl_minrow=32000;
  gl_maxcol=gl_maxrow=-32000;
- ncells=0;
- abriflag=1;
- memset(let_mon,0,8);
- while ((a=GL->celist[ncells++]) != NULL)
+ ab.ncells=0;
+ ab.abriflag=1;
+ memset(ab.let_mon,0,8);
+ while ((a=GL->celist[ab.ncells++]) != NULL)
  {
   if (a->env == NULL)
-    { abriflag=2; return; }
+    { ab.abriflag=2; return; }
   if (gl_mincol > a->col) gl_mincol=a->col;
   if (gl_minrow > a->row) gl_minrow=a->row;
   if (gl_maxrow < (a->row+a->h)) gl_maxrow=a->row+a->h;
   if (gl_maxcol < (a->col+a->w)) gl_maxcol=a->col+a->w;
  }
- ncells--;
+ ab.ncells--;
 
  {
   int16_t h = gl_maxrow - gl_minrow; int16_t w = gl_maxcol - gl_mincol;
-   memset(l_abr,255,h);
-   memset(r_abr,255,h);
-   memset(top,255,w);
-   memset(bot,255,w);
-   memset(linh,0,h);
-   memset(sumh,0,h);
-   memset(wid,0,h);
+   memset(ab.l_abr,255,h);
+   memset(ab.r_abr,255,h);
+   memset(ab.top,255,w);
+   memset(ab.bot,255,w);
+   memset(ab.linh,0,h);
+   memset(ab.sumh,0,h);
+   memset(ab.wid,0,h);
  }
 
- fullh=gl_maxrow-gl_minrow;
- midh=fullh/2;
- fullw=gl_maxcol-gl_mincol;
- midw=fullw/2;
+ ab.fullh=gl_maxrow-gl_minrow;
+ ab.midh=ab.fullh/2;
+ ab.fullw=gl_maxcol-gl_mincol;
+ ab.midw=ab.fullw/2;
  nc=0;
- total_num_black_int = 0;
+ ab.total_num_black_int = 0;
  total_lth_inter_white = 0;
  total_lth_black = 0;
- num_lines_of_comp = 0;
+ ab.num_lines_of_comp = 0;
  while ((a=GL->celist[nc++]) != NULL)
  {
   rowd=a->row - gl_minrow;  // cell_to_box_relative row
@@ -153,13 +180,13 @@ void make_abris(s_glue *GL, cell *cl)
   for (lc1=0; lc1 < Lc1; lc1++)
   {
       hm = Lp1->row + rowd;
-      rpleft=&l_abr[hm];
-      rpright=&r_abr[hm];
-      rpsum=&sumh[hm];
-      rpwid=&wid[hm];
-      rpln=&linh[hm];
+      rpleft=&ab.l_abr[hm];
+      rpright=&ab.r_abr[hm];
+      rpsum=&ab.sumh[hm];
+      rpwid=&ab.wid[hm];
+      rpln=&ab.linh[hm];
       int1=(interval *)(Lp1+1);		// ptr to first interval
-      if (Lp1->h > 1) num_lines_of_comp++;
+      if (Lp1->h > 1) ab.num_lines_of_comp++;
     // vertical abris
       for ( hw = 0; hw < Lp1->h;
             int1++, hm++, hw++ ,rpleft++, rpright++, rpsum++, rpln++, rpwid++)
@@ -169,39 +196,39 @@ void make_abris(s_glue *GL, cell *cl)
         intbeg=intend-intlth;
         {
             uchar bhm = (uchar)hm;
-            uchar bfl = fullh-hm;
+            uchar bfl = ab.fullh-hm;
             int32_t i, e = intend;
             for (i=intbeg; i<e; i++)
             {
-                if ((uchar)bhm < (uchar)top[i] ) top[i]=bhm;
-                if ((uchar)bfl < (uchar)bot[i] ) bot[i]=bfl;
+                if ((uchar)bhm < (uchar)ab.top[i] ) ab.top[i]=bhm;
+                if ((uchar)bfl < (uchar)ab.bot[i] ) ab.bot[i]=bfl;
             }
         }
-        intend=fullw-intend;
+        intend=ab.fullw-intend;
         *rpsum += intlth;
         *rpln  += 1;
         if (*rpright > intend) *rpright = intend;
         if (*rpleft  > intbeg) *rpleft  = intbeg;
-        *rpwid=(fullw - *rpright - *rpleft);
+        *rpwid=(ab.fullw - *rpright - *rpleft);
       }
-      if (Lp1->h > 1)  total_num_black_int += Lp1->h;
+      if (Lp1->h > 1)  ab.total_num_black_int += Lp1->h;
 
       Lp2=Lp1=(lnhead *) ((char *)Lp2+Lp2->lth);   // next line
   }  // for all lines
  }  // while all cells
 
- for ( nc = 0; nc < fullh; nc++ )
+ for ( nc = 0; nc < ab.fullh; nc++ )
  {
-    total_lth_inter_white += wid[nc] - sumh[nc];
-    total_lth_black += sumh[nc];
+    total_lth_inter_white += ab.wid[nc] - ab.sumh[nc];
+    total_lth_black += ab.sumh[nc];
  }
- bold_flag = LIGHT_COMP;
- if ( abs( total_lth_black - total_lth_inter_white ) < midw )
-    bold_flag = SEMI_BOLD_COMP;
+ ab.bold_flag = LIGHT_COMP;
+ if ( abs( total_lth_black - total_lth_inter_white ) < ab.midw )
+    ab.bold_flag = SEMI_BOLD_COMP;
  else
  {
     if ( total_lth_black > 3 * total_lth_inter_white )
-        bold_flag = BOLD_COMP;
+        ab.bold_flag = BOLD_COMP;
  }
 
 }
@@ -211,28 +238,28 @@ void make_left_max()
 { int16_t i; uchar *pfun, sb, nb;
  if (leftfl & 1) return;
  leftfl |= 1;
- lmin1=lmin2=255;
- lmax=0;
- for (i=0, pfun=l_abr; i< fullh/3; i++,pfun++)
+ ab.lmin1=ab.lmin2=255;
+ ab.lmax=0;
+ for (i=0, pfun=ab.l_abr; i< ab.fullh/3; i++,pfun++)
   {
-   if (lmin1 > *pfun)  { lmin1 = *pfun; lxmin11=(uchar)i; }
-   if (lmin1 == *pfun)                  lxmin12=(uchar)i;
+   if (ab.lmin1 > *pfun)  { ab.lmin1 = *pfun; lxmin11=(uchar)i; }
+   if (ab.lmin1 == *pfun)                  lxmin12=(uchar)i;
   }
- for (i=fullh-i, pfun=&l_abr[i]; i<fullh; i++,pfun++)
+ for (i=ab.fullh-i, pfun=&ab.l_abr[i]; i<ab.fullh; i++,pfun++)
   {
-   if (lmin2 > *pfun)  { lmin2 = *pfun; lxmin21=(uchar)i; }
-   if (lmin2 == *pfun)                  lxmin22=(uchar)i;
+   if (ab.lmin2 > *pfun)  { ab.lmin2 = *pfun; lxmin21=(uchar)i; }
+   if (ab.lmin2 == *pfun)                  lxmin22=(uchar)i;
   }
 
- ljmp=0;  lnmid=255;
- for (i=lxmin12, pfun=&l_abr[i], sb=*pfun; i<lxmin21; i++, pfun++,sb=nb)
+ ab.ljmp=0;  ab.lnmid=255;
+ for (i=lxmin12, pfun=&ab.l_abr[i], sb=*pfun; i<lxmin21; i++, pfun++,sb=nb)
   {
-    if (linh[i] < lnmid) lnmid=linh[i];
+    if (ab.linh[i] < ab.lnmid) ab.lnmid=ab.linh[i];
     nb=*pfun;
-    if (lmax < nb) {  lmax=nb; lxmax1=(uchar)i; }
-    if (lmax == nb)   lxmax2=(uchar)i;
-    if ((nb > sb) && (ljmp==0))   { ljmp=1; ljmp1=(uchar)i; }  // 1st right jump
-    if ((nb < sb) && (ljmp > 0))  { ljmp=2; ljmp2=(uchar)i; }  // last left jump
+    if (ab.lmax < nb) {  ab.lmax=nb; ab.lxmax1=(uchar)i; }
+    if (ab.lmax == nb)   ab.lxmax2=(uchar)i;
+    if ((nb > sb) && (ab.ljmp==0))   { ab.ljmp=1; ljmp1=(uchar)i; }  // 1st right jump
+    if ((nb < sb) && (ab.ljmp > 0))  { ab.ljmp=2; ljmp2=(uchar)i; }  // last left jump
   }
 }
 
@@ -241,27 +268,27 @@ void make_right_max()
  int16_t i; uchar *pfun, sb, nb;
  if (rightfl & 1) return;
  rightfl |= 1;
- rmin1=rmin2=255;
- rmax=0;
- for (i=0, pfun=r_abr; i< fullh/3; i++,pfun++)
+ ab.rmin1=ab.rmin2=255;
+ ab.rmax=0;
+ for (i=0, pfun=ab.r_abr; i< ab.fullh/3; i++,pfun++)
   {
-   if (rmin1 > *pfun)  { rmin1 = *pfun; rxmin11=(uchar)i; }
-   if (rmin1 == *pfun)                  rxmin12=(uchar)i;
+   if (ab.rmin1 > *pfun)  { ab.rmin1 = *pfun; ab.rxmin11=(uchar)i; }
+   if (ab.rmin1 == *pfun)                  rxmin12=(uchar)i;
   }
- for (i=fullh-i, pfun=&r_abr[i]; i<fullh; i++,pfun++)
+ for (i=ab.fullh-i, pfun=&ab.r_abr[i]; i<ab.fullh; i++,pfun++)
   {
-   if (rmin2 > *pfun)  { rmin2 = *pfun; rxmin21=(uchar)i; }
-   if (rmin2 == *pfun)                  rxmin22=(uchar)i;
+   if (ab.rmin2 > *pfun)  { ab.rmin2 = *pfun; rxmin21=(uchar)i; }
+   if (ab.rmin2 == *pfun)                  rxmin22=(uchar)i;
   }
 
- rjmp=0;
- for (i=rxmin12, pfun=&r_abr[i], sb=*pfun; i<rxmin21; i++, pfun++,sb=nb)
+ ab.rjmp=0;
+ for (i=rxmin12, pfun=&ab.r_abr[i], sb=*pfun; i<rxmin21; i++, pfun++,sb=nb)
   {
     nb=*pfun;
-    if (rmax < nb) {  rmax=nb; rxmax1=(uchar)i; }
-    if (rmax == nb)   rxmax2=(uchar)i;
-    if ((nb > sb) && (rjmp==0))   { rjmp=1; rjmp1=(uchar)i; }  // 1st  left  jump
-    if ((nb < sb) && (rjmp > 0))  { rjmp=2; rjmp2=(uchar)i; }  // last right jump
+    if (ab.rmax < nb) {  ab.rmax=nb; ab.rxmax1=(uchar)i; }
+    if (ab.rmax == nb)   ab.rxmax2=(uchar)i;
+    if ((nb > sb) && (ab.rjmp==0))   { ab.rjmp=1; rjmp1=(uchar)i; }  // 1st  left  jump
+    if ((nb < sb) && (ab.rjmp > 0))  { ab.rjmp=2; rjmp2=(uchar)i; }  // last right jump
   }
 }
 
@@ -269,23 +296,23 @@ void make_top_max()
 { int16_t i; uchar *pfun;
  if (topfl & 1) return;
  topfl |= 1;
- tmin1=tmin2=255;
- tmax=0;
- for (i=0, pfun=top; i< fullw/3; i++,pfun++)
+ ab.tmin1=tmin2=255;
+ ab.tmax=0;
+ for (i=0, pfun=ab.top; i< ab.fullw/3; i++,pfun++)
   {
-   if (tmin1 > *pfun)  { tmin1 = *pfun; txmin11=(uchar)i; }
-   if (tmin1 == *pfun)                  txmin12=(uchar)i;
+   if (ab.tmin1 > *pfun)  { ab.tmin1 = *pfun; ab.txmin11=(uchar)i; }
+   if (ab.tmin1 == *pfun)                  txmin12=(uchar)i;
   }
- for (i=fullw-i; i<fullw; i++,pfun++)
+ for (i=ab.fullw-i; i<ab.fullw; i++,pfun++)
   {
    if (tmin2 > *pfun)  { tmin2 = *pfun; txmin21=(uchar)i; }
    if (tmin2 == *pfun)                  txmin22=(uchar)i;
   }
 
- for (i=txmin12, pfun=&top[i]; i<txmin21; i++, pfun++)
+ for (i=txmin12, pfun=&ab.top[i]; i<txmin21; i++, pfun++)
   {
-    if (tmax < *pfun) {  tmax=*pfun; txmax1=(uchar)i; }
-    if (tmax == *pfun)   txmax2=(uchar)i;
+    if (ab.tmax < *pfun) {  ab.tmax=*pfun; ab.txmax1=(uchar)i; }
+    if (ab.tmax == *pfun)   txmax2=(uchar)i;
   }
 }
 
@@ -295,13 +322,13 @@ void    make_inter_white_histo()
 {
 uchar i;
 
-    histo_max_value = 0;
-    memset( histo, 0, 128 );
-    for ( i = 0; i < fullh; i++ )
+    ab.histo_max_value = 0;
+    memset( ab.histo, 0, 128 );
+    for ( i = 0; i < ab.fullh; i++ )
     {
-        histo[i] = wid[i] - sumh[i];
-        if ( histo[i] > histo_max_value )
-            histo_max_value = histo[i];
+        ab.histo[i] = ab.wid[i] - ab.sumh[i];
+        if ( ab.histo[i] > ab.histo_max_value )
+            ab.histo_max_value = ab.histo[i];
     }
     return;
 }
@@ -312,15 +339,15 @@ uchar    find_2int_zone( uchar from, uchar to, puchar beg, puchar end )
     int16_t wb, we;
     ret_code = NOT_FOUND_TWO_INT_ZONE;
     wb = we = -1;
-    memset( histo, 0, 128 );
+    memset( ab.histo, 0, 128 );
 
     for( i = from; i < to; i++ )
     {
-        if ( ( (linh[i] == 2) && ( (linh[i+1] == 2) || (i > 2) ) ) ||
-             ( ( linh[i] == 3 ) && ( linh[i-1] == 2 ) && ( linh[i+1] <= 2 ) ) )
+        if ( ( (ab.linh[i] == 2) && ( (ab.linh[i+1] == 2) || (i > 2) ) ) ||
+             ( ( ab.linh[i] == 3 ) && ( ab.linh[i-1] == 2 ) && ( ab.linh[i+1] <= 2 ) ) )
         {
             we = i;
-            histo[i] = wid[i] - sumh[i];
+            ab.histo[i] = ab.wid[i] - ab.sumh[i];
             if ( wb < 0 )
                 wb = i;
         }
@@ -348,11 +375,11 @@ uchar    find_2int_zone( uchar from, uchar to, puchar beg, puchar end )
     ret_code = NOT_FOUND_ONE_INT_ZONE;
     wb = we = -1;
 
-    for ( i = (uchar)midh; i >= from; i-- )
+    for ( i = (uchar)ab.midh; i >= from; i-- )
     {
-        if ( (linh[i] == 1) ||
-             ( (linh[i] == 2) && (linh[i-1] == 1) &&
-               (linh[i+1] == 1) && (wid[i] - sumh[i] <= 1) ) )
+        if ( (ab.linh[i] == 1) ||
+             ( (ab.linh[i] == 2) && (ab.linh[i-1] == 1) &&
+               (ab.linh[i+1] == 1) && (ab.wid[i] - ab.sumh[i] <= 1) ) )
             wb = i;
         else
         {
@@ -360,16 +387,16 @@ uchar    find_2int_zone( uchar from, uchar to, puchar beg, puchar end )
             break;
          }
     }
-    for ( i = (uchar)midh; i <= to; i++ )
+    for ( i = (uchar)ab.midh; i <= to; i++ )
     {
-        if ( linh[i] == 1 )
+        if ( ab.linh[i] == 1 )
             we = i;
         else
             break;
     }
     if ( ( wb < 0 ) || ( we < 0 ) )
         goto F1Z_Ret;
-    if ( we - wb >= ( (fullh + 9)/10 ) )
+    if ( we - wb >= ( (ab.fullh + 9)/10 ) )
     {
         ret_code = FOUND_ONE_INT_ZONE;
         *beg = (uchar)wb;
@@ -382,32 +409,32 @@ F1Z_Ret:
 uchar r_tail ( uchar lev)
 {
 uchar xtail=0, ltail, j, fl, tresh;
- ltail = fullh / 5;
+ ltail = ab.fullh / 5;
 
- for ( j = fullw -1; j >= midw; j--)
+ for ( j = ab.fullw -1; j >= ab.midw; j--)
   {
     if (
-        ( top[j] > midh ) &&
-        ( ( top[j-1] < midh ) ||
-          ( ( top[j] > top[j-1]) && ( top[j-2] < midh ) )
+        ( ab.top[j] > ab.midh ) &&
+        ( ( ab.top[j-1] < ab.midh ) ||
+          ( ( ab.top[j] > ab.top[j-1]) && ( ab.top[j-2] < ab.midh ) )
         )
        )
       { xtail = j; break; }
   }
- if ( ( xtail ) && ( abs (top[xtail] - lev) <= ltail ) )
+ if ( ( xtail ) && ( abs (ab.top[xtail] - lev) <= ltail ) )
    return 1;
- tresh = fullw/10;
+ tresh = ab.fullw/10;
  if ( tresh > 0 )
     tresh--;
- fl = monotonous_decrease( l_abr, 1, (uchar)(fullh - (fullh/4)), &j, tresh );
+ fl = monotonous_decrease( ab.l_abr, 1, (uchar)(ab.fullh - (ab.fullh/4)), &j, tresh );
  if ( fl == NOT_FOUND_MON_DECR )
     return 0;
- if ( top[fullw -1] > 3 )
+ if ( ab.top[ab.fullw -1] > 3 )
     return 0;
- fl = monotonous_increase( r_abr, top[fullw -1], (uchar)(fullh - 1), &j, 0 );
+ fl = monotonous_increase( ab.r_abr, ab.top[ab.fullw -1], (uchar)(ab.fullh - 1), &j, 0 );
  if ( fl != NOT_FOUND_MON_INCR )
     return 0;
- fl = monotonous_increase( r_abr, (uchar)(j + 2), (uchar)(fullh - 1), &ltail, 0 );
+ fl = monotonous_increase( ab.r_abr, (uchar)(j + 2), (uchar)(ab.fullh - 1), &ltail, 0 );
  if ( fl == FOUND_MON_INCR )
     return 1;
  return 0;
@@ -422,34 +449,34 @@ uchar rb_corner()
  int16_t  fl, i1, i2, i3, i4, j1, j2, j3, j4;
 
  make_right_max();
- i1=fullh-1; i2=i1-1; i3=i2-1; i4=i3-1;
- j1=fullw-1;
- shift = ( fullw >> 2 );
+ i1=ab.fullh-1; i2=i1-1; i3=i2-1; i4=i3-1;
+ j1=ab.fullw-1;
+ shift = ( ab.fullw >> 2 );
 
- if ( ( (bot[fullw-1] - bot[fullw-shift])  > midh  ) ||
-      ( (rmin1 < BOT_MIN_RGHT_S) && (rmin2 > TOP_MIN_RGHT_S) ) )  // italic
-    j1 = fullw - shift;              // shift to left on 1/4 of width
+ if ( ( (ab.bot[ab.fullw-1] - ab.bot[ab.fullw-shift])  > ab.midh  ) ||
+      ( (ab.rmin1 < BOT_MIN_RGHT_S) && (ab.rmin2 > TOP_MIN_RGHT_S) ) )  // italic
+    j1 = ab.fullw - shift;              // shift to left on 1/4 of width
  j2=j1-1; j3=j2-1; j4=j3-1;
 
    fl=0;
 
 
-   if ( (bot[j1] > bot[j2]) &&
-	(bot[j2] > bot[j3]) &&
-	(bot[j3] > bot[j4]) )
+   if ( (ab.bot[j1] > ab.bot[j2]) &&
+	(ab.bot[j2] > ab.bot[j3]) &&
+	(ab.bot[j3] > ab.bot[j4]) )
       fl += 2;
 
-  if ( (bot[j1]  > bot[j3]) && (bot[j2]  > bot[j4]) )
+  if ( (ab.bot[j1]  > ab.bot[j3]) && (ab.bot[j2]  > ab.bot[j4]) )
       fl +=1 ;
 
   if ( fl <= 1 ) goto Penalty;
 
-  if ( (r_abr[i1] > r_abr[i2]) &&
-    (r_abr[i2] > r_abr[i3]) &&
-    (r_abr[i3] > r_abr[i4])     )
+  if ( (ab.r_abr[i1] > ab.r_abr[i2]) &&
+    (ab.r_abr[i2] > ab.r_abr[i3]) &&
+    (ab.r_abr[i3] > ab.r_abr[i4])     )
       fl += 2;
-   if ( (r_abr[i1] > r_abr[i3]) &&
-    (r_abr[i2] > r_abr[i4]) )
+   if ( (ab.r_abr[i1] > ab.r_abr[i3]) &&
+    (ab.r_abr[i2] > ab.r_abr[i4]) )
        fl += 1;
 
 Penalty:
@@ -462,7 +489,7 @@ uchar a_rb_corner( int16_t cur_p )
 int16_t pnl_rbc, newprob;
 
  pnl_rbc = rb_corner();
- if ( linh[fullh-2] == 2 )          // the bottom abris likes letter 'a'
+ if ( ab.linh[ab.fullh-2] == 2 )          // the bottom abris likes letter 'a'
    pnl_rbc = ( (pnl_rbc >> 2) & 0xfe);
  newprob = cur_p - pnl_rbc;
 
@@ -480,20 +507,20 @@ uchar round_rb_corner()
  int16_t  st, bnd, prev, cur;
 
  pen = 0;
- bnd = fullh - (fullh >> 2) - 1;
+ bnd = ab.fullh - (ab.fullh >> 2) - 1;
 
- for ( st=4, cur=fullh-1, prev=fullh-2; ( cur>bnd && st>0); prev--, cur-- )
+ for ( st=4, cur=ab.fullh-1, prev=ab.fullh-2; ( cur>bnd && st>0); prev--, cur-- )
   {
-    if ( r_abr[cur] - r_abr[prev] > 3 )
+    if ( ab.r_abr[cur] - ab.r_abr[prev] > 3 )
      { st = 4; continue; }
-    if ( r_abr[cur] - r_abr[prev] < 0 )
+    if ( ab.r_abr[cur] - ab.r_abr[prev] < 0 )
      { st = 4; break; }
-    if ( r_abr[cur] == r_abr[prev] ) continue;
+    if ( ab.r_abr[cur] == ab.r_abr[prev] ) continue;
     st --;
   }
 
-  if ( fullh < 22 )                                 st -= 2;
-  if ( ( fullh >= 22 ) && ( fullh < 36 ))           st --;
+  if ( ab.fullh < 22 )                                 st -= 2;
+  if ( ( ab.fullh >= 22 ) && ( ab.fullh < 36 ))           st --;
 
   if ( st > 0 )  pen = st * PNL_NOT_ROUND_RBC;
  return pen;
@@ -506,10 +533,10 @@ uchar round_rb_corner()
  int16_t  pen, convex_st, concave_st, bnd, prev, cur;
 
  pen = 0; type = 0;
- bnd = fullh - (fullh >> 2) - 1;
+ bnd = ab.fullh - (ab.fullh >> 2) - 1;
 
 
- for ( cur=fullh-1, prev=fullh-2, concave_st = 0, convex_st=0;
+ for ( cur=ab.fullh-1, prev=ab.fullh-2, concave_st = 0, convex_st=0;
        ( cur>bnd && abs(concave_st)<5 && convex_st < 5);
       prev--, cur-- )
   {
@@ -562,15 +589,15 @@ uchar  shift_from_top;
  twoint = -1;
  shift_from_top = 1;                  // default shift from top of the box
 
- get_b_lines(curc,&bases);
+ get_b_lines(curc,&ab.bases);
 
- i = bases.b2 - bases.b1;
+ i = ab.bases.b2 - ab.bases.b1;
 
  if ( ( curc->h > TALL_LETTER_bdh ) && ( i > DISTANCED_BASE_LINES ) )
    shift_from_top = ( curc->h >> 3 ) + 2;    // shift = 1/8 of full height
 
  if ( i > 2 )
-   h14 = (bases.b2 - curc->row);   // distance between second base line and
+   h14 = (ab.bases.b2 - curc->row);   // distance between second base line and
                                    // top of the box
  else
    h14 = ((curc->h - 2) >> 2) - 1;
@@ -578,13 +605,13 @@ uchar  shift_from_top;
 // searching for the point where two black intervals take place in box
     for ( i = shift_from_top; i < curc->h; i++ )
      {
-        if ( ( linh[i] > 1 ) && ( linh[i+1] > 1) )
+        if ( ( ab.linh[i] > 1 ) && ( ab.linh[i+1] > 1) )
         {
           // to avoid italic letters with small tail at top
-          if ( ( linh[i] == 2 ) &&
+          if ( ( ab.linh[i] == 2 ) &&
                ( curc->h > MEDIUM_LETTER_bdh ) &&
                ( curc->h <= TALL_LETTER_bdh ) &&
-               ( wid[i] - sumh[i] < ( curc->h/10 ) ) )
+               ( ab.wid[i] - ab.sumh[i] < ( curc->h/10 ) ) )
             continue;
           else
             { twoint = i; break; }
@@ -596,7 +623,7 @@ uchar  shift_from_top;
  {
    if ( (i=h14 - twoint) > 1 )  // 2 intervals found above b2
    {
-     i= (i<<3)/(bases.b2 - bases.b1);
+     i= (i<<3)/(ab.bases.b2 - ab.bases.b1);
      if (i >= (sizeof(pen_over_b2)/sizeof(pen_over_b2[0])))
        i = (sizeof(pen_over_b2)/sizeof(pen_over_b2[0]))-1;
      retpen += pen_over_b2[i];
@@ -616,7 +643,7 @@ uchar  shift_from_top;
    case 'o':   return 128;
    case 'R':   return 128;
    case 's':   return 110;
-   default :   return wint;
+   default :   return ab.wint;
   }
 }
 
@@ -632,22 +659,22 @@ uchar *func;
    switch ( code_func )
     {
      case LEFT_S:
-       func = l_abr;
+       func = ab.l_abr;
        break;
      case RIGHT_S:
-       func = r_abr;
+       func = ab.r_abr;
        break;
      case TOP_S:
-       func = top;
+       func = ab.top;
        break;
      case BOTTOM_S:
-       func = bot;
+       func = ab.bot;
        break;
      default: goto GIS_Ret;
     }
    // find extremum onto interval (from, to) of the func
    get_max_min ( func, from, to, &fmax, &fmin, &xmax, &xmin );
-   if ( ncells > 1 ) goto  GIS_AfterSideTest;
+   if ( ab.ncells > 1 ) goto  GIS_AfterSideTest;
     for ( i = from; i < to - 1; i++ )
      {
        if ( abs ( func[i] - func[i+1] ) > tresh )
@@ -793,18 +820,18 @@ uchar i, wto, wfrom;
 int16_t  delta, wi, bot_sum, top_sum;
 
     wi = 1;
-    wto = midh - 1;
+    wto = ab.midh - 1;
 
-    if ( (fullh & wi) == 1 )      // fullh is odd
-        wfrom = midh + 1;
+    if ( (ab.fullh & wi) == 1 )      // fullh is odd
+        wfrom = ab.midh + 1;
     else                          // fullh is even
-        wfrom = (uchar)midh;
+        wfrom = (uchar)ab.midh;
 
     for ( top_sum = 0, i = 0; i <= wto; i++ )
-        top_sum += sumh[i];
+        top_sum += ab.sumh[i];
 
-    for ( bot_sum = 0, i = wfrom; i < fullh; i++ )
-        bot_sum += sumh[i];
+    for ( bot_sum = 0, i = wfrom; i < ab.fullh; i++ )
+        bot_sum += ab.sumh[i];
 
     delta = top_sum - bot_sum;
     return delta;
@@ -816,7 +843,7 @@ int16_t  delta, wi, bot_sum, top_sum;
 uchar ret_prob;
 int16_t wprob;
 
- wprob = cprob - penalty;
+ wprob = ab.cprob - penalty;
  if ( wprob < 2 )
   ret_prob = 2;
  else

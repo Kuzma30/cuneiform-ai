@@ -68,12 +68,6 @@
 #include "func.h"
 #include "ligas.h"
 
-#ifdef ABRIS_MAIN_MODULE
-# define ABRIS_EXTERN
-#else
-# define ABRIS_EXTERN extern
-#endif
-
 /*######## Constants Defenitions : ############*/
 
 #define let_monN 8
@@ -130,35 +124,53 @@ extern uchar fax1x2;
 extern char db_pass;
 extern int16_t line_number;
 /***** Common variables and functions **********/
-ABRIS_EXTERN B_LINES bases;
-ABRIS_EXTERN int16_t wint; // work integer variable
-ABRIS_EXTERN uchar wbyte; // work uchar variable
-ABRIS_EXTERN char let_mon[let_monN], mon_fl;
-ABRIS_EXTERN int16_t abriflag, ncells, fullh, midh, midw, fullw, cprob;
-ABRIS_EXTERN int16_t gl_mincol, gl_minrow, gl_maxcol, gl_maxrow;
-ABRIS_EXTERN uchar lmax, lmin1, lmin2, lxmin11, lxmin12, lxmin21, lxmin22,
-		lxmax1, lxmax2, ljmp1, ljmp2, ljmp, leftfl; // left abris done flag
-ABRIS_EXTERN uchar rmax, rmin1, rmin2, rxmin11, rxmin12, rxmin21, rxmin22,
-		rxmax1, rxmax2, rjmp1, rjmp2, rjmp, rightfl; // right abris done flag
-ABRIS_EXTERN uchar sfl, swt, sws;
-ABRIS_EXTERN uchar lnmid;
-ABRIS_EXTERN uchar bmax, bmin1, bmin2, bxmin11, bxmin12, bxmin21, bxmin22,
-		bxmax1, bxmax2, botfl; // bottom abris done flag
-ABRIS_EXTERN uchar tmax, tmin1, tmin2, txmin11, txmin12, txmin21, txmin22,
-		txmax1, txmax2, topfl; // top abris done flag
-ABRIS_EXTERN cell *scl;
-ABRIS_EXTERN uchar letter;
-ABRIS_EXTERN int16_t total_num_black_int;
-ABRIS_EXTERN int16_t total_lth_inter_white;
-ABRIS_EXTERN int16_t total_lth_black;
-ABRIS_EXTERN uchar bold_flag;
-ABRIS_EXTERN uchar num_lines_of_comp;
-ABRIS_EXTERN uchar l_abr[128], r_abr[128], // left and right abrises
-		top[128], bot[128], // top and bottom abrises
-		sumh[128], // sums of black intervals
-		linh[128], wid[128], // numbers of intervals; c_comp. widths
-		histo[128];
-ABRIS_EXTERN uchar histo_max_value;
+/***** State shared by abris.cpp and abrtools.cpp **********/
+// Abrises (side profiles) of the cell being analysed and their extrema:
+// filled by the abris builders, read by the letter tests.
+struct AbrisState
+{
+    B_LINES bases;                
+    int16_t wint;                 // work integer variable
+    char let_mon[let_monN];       
+    int16_t abriflag;             
+    int16_t ncells;               
+    int16_t fullh;                
+    int16_t midh;                 
+    int16_t midw;                 
+    int16_t fullw;                
+    int16_t cprob;                
+    uchar lmax;                   
+    uchar lmin1;                  
+    uchar lmin2;                  
+    uchar lxmax1;                 
+    uchar lxmax2;                 
+    uchar ljmp;                   
+    uchar rmax;                   
+    uchar rmin1;                  
+    uchar rmin2;                  
+    uchar rxmin11;                
+    uchar rxmax1;                 
+    uchar rxmax2;                 
+    uchar rjmp;                   
+    uchar lnmid;                  
+    uchar tmax;                   
+    uchar tmin1;                  
+    uchar txmin11;                
+    uchar txmax1;                 
+    int16_t total_num_black_int;  
+    uchar bold_flag;              
+    uchar num_lines_of_comp;      
+    uchar l_abr[128];             // left abris
+    uchar r_abr[128];             // right abris
+    uchar top[128];               // top abris
+    uchar bot[128];               // bottom abris
+    uchar sumh[128];              // sums of black intervals
+    uchar linh[128];              // numbers of intervals
+    uchar wid[128];               // c_comp widths
+    uchar histo[128];             
+    uchar histo_max_value;        
+};
+extern AbrisState ab;
 
 /********** functions from module ABRTOOLS.C are common use *****************/
 uchar a_rb_corner(int16_t);
@@ -192,28 +204,3 @@ uchar test_against_convex(puchar func, uchar from, uchar to);
 void make_inter_white_histo();
 
 /******* functions from module ABRIS.C ********************************/
-#ifdef ABRIS_MAIN_MODULE
-uchar s_filt(cell *);
-uchar w_filt();
-uchar x_filt();
-uchar k_filt();
-uchar ss_filt();
-uchar q_filt();
-uchar M_filt();
-uchar R_filt();
-uchar HH_filt();
-uchar a_filt();
-uchar D_filt();
-uchar B_filt();
-uchar A_filt();
-uchar c_filt();
-uchar o_filt(int16_t);
-uchar d_filt();
-uchar v_filt();
-uchar left_angle_braket_filt();
-uchar right_angle_braket_filt();
-uchar Dig_6_filt();
-uchar E_filt();
-uchar CR_filt();
-uchar yu_filt();
-#endif
