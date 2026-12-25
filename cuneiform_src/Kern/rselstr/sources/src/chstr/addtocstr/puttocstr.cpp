@@ -54,6 +54,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
+#include <vector>
 #include <string.h>
 #include <stdlib.h>
 #include "puttocstr.h"
@@ -219,25 +220,19 @@ Bool32 GetObjects (Handle hCCOM,Handle hCPage)
    pmaspold = Data;
    ret=GetMasP(hCPage,ImageName,Rc,&pmaspold);
    if(!ret)
+   {
+	  DelStrMas(&pRc);	// (was leaked)
 	  my_str=my_str->next;
-   if(!ret)
 	  continue;
+   }
 
 //  int w=pRc[0].right-pRc[0].left+1;
 //  int h=pRc[0].bottom-pRc[0].top+1;
 
    int w=Rc.right-Rc.left+1;
    int h=Rc.bottom-Rc.top+1;
-   pmasp=NULL;
-   if(!(pmasp= new uchar[w*h/8+w+h]))
-   {
-   // GF: killed memory leak on 2004.01.29
-	 DelStrMas(&pRc); pRc = NULL;
-	 my_str=my_str->next;
-	 ret=FALSE;
-   }
-   if(!ret)
-	 continue;
+   std::vector<uchar> pmasp_buf(w*h/8+w+h);
+   pmasp=pmasp_buf.data();
 
    pRc[0].bottom=Rc.bottom;
    pRc[0].top=Rc.top;
@@ -278,7 +273,6 @@ Bool32 GetObjects (Handle hCCOM,Handle hCPage)
     {
    // GF: killed memory leak on 2004.01.29
 	 DelStrMas(&pRc); pRc = NULL;
-	 delete[] pmasp;
 	 my_str=my_str->next;
 	 DeleteRotateMas(begx,movey,flmovey,hi);
 	 ret=FALSE;
@@ -290,7 +284,6 @@ Bool32 GetObjects (Handle hCCOM,Handle hCPage)
     {
    // GF: killed memory leak on 2004.01.29
 	 DelStrMas(&pRc); pRc = NULL;
-	 delete[] pmasp;
 	 my_str=my_str->next;
 	 DeleteRotateMas(begx,movey,flmovey,hi);
 	 ret=FALSE;
@@ -305,7 +298,6 @@ Bool32 GetObjects (Handle hCCOM,Handle hCPage)
     if(IfBadCut(hCCOM,pRc,Rc,nRc,pmasp,my_str))
     {
 	 DelStrMas(pRc);
-	 delete[] pmasp;
 	 DeleteRotateMas(begx,movey,flmovey,hi);
 	 ret=FALSE;
     }
@@ -324,7 +316,6 @@ Bool32 GetObjects (Handle hCCOM,Handle hCPage)
   if(!(hi=new int[nRc]))
   {
 	 DelStrMas(pRc);
-	 delete[] pmasp;
 	 my_str=my_str->next;
 	 ret=FALSE;
   }
@@ -333,7 +324,6 @@ Bool32 GetObjects (Handle hCCOM,Handle hCPage)
 
   MyUnRotateRect(pRc,nRc,hi,unrot);
 */
-   delete[] pmasp;
   }
 
 
