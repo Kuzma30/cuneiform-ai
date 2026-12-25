@@ -274,6 +274,9 @@ public:
 #pragma warning( disable : 4003)
 	// empty constructor
 	RDIB_FUNC()    CTDIB();
+	// owns heap data: not copyable
+	CTDIB(const CTDIB &) = delete;
+	CTDIB & operator=(const CTDIB &) = delete;
 	// constructor by Handle
 	RDIB_FUNC()    CTDIB(Handle hDIB);
 	// destructor	virtual

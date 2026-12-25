@@ -94,6 +94,9 @@ public:
 	CTIMaskLine(uint32_t Lenght, uint32_t nLine, PCTIMaskLineSegment pSegm, PCTIMaskLine pcNextLine);
 	CTIMaskLine(uint32_t Lenght, uint32_t nLine, PCTIMaskLineSegment pSegm);
 	CTIMaskLine(uint32_t Lenght, PCTIMaskLineSegment pSegm);
+	// owns heap data: not copyable
+	CTIMaskLine(const CTIMaskLine &) = delete;
+	CTIMaskLine & operator=(const CTIMaskLine &) = delete;
 	CTIMaskLine(uint32_t Lenght);
 	CTIMaskLine();
 	virtual ~CTIMaskLine();

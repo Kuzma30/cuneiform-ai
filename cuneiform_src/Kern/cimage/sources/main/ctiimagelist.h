@@ -79,6 +79,9 @@ public:
 	Bool32 AddImage(const char *lpName, Handle hDIB, uint32_t wFlag);
 	Bool32           FindHandle(Handle hImage);
 	CTIImageList();
+	// owns heap data: not copyable
+	CTIImageList(const CTIImageList &) = delete;
+	CTIImageList & operator=(const CTIImageList &) = delete;
 	~CTIImageList();
 
 private:

@@ -92,14 +92,9 @@ CTIControl::CTIControl()
 	wCBLines      = 0;
 	wCBWidth      = 0;
 	wCBStep       = 0;
-	mCBSourceDIB        = NULL;
-	mCBDestianationDIB  = NULL;
-	mCBWSourceDIB       = NULL;
-	mCBWDestianationDIB = NULL;
 	mCBWInProcess       = FALSE;
 	mCBWName[0]         = 0x0;
 	mCBName[0]          = 0x0;
-	mpDIBFromImage      = NULL;
 	mpBitFildFromImage  = NULL;
 	mhBitFildFromImage  = NULL;
 	mpcSrcDIBReadMask   = NULL;
@@ -129,23 +124,6 @@ CTIControl::CTIControl()
 CTIControl::~CTIControl()
 {
 	FreeBuffers();
-
-	if ( mCBSourceDIB != NULL )
-	{
-		delete mCBSourceDIB;
-	}
-	if ( mCBWSourceDIB != NULL )
-	{
-		delete mCBWSourceDIB;
-	}
-	if ( mCBDestianationDIB != NULL )
-	{
-		delete mCBDestianationDIB;
-	}
-	if ( mCBWDestianationDIB != NULL )
-	{
-		delete mCBWDestianationDIB;
-	}
 
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -190,9 +168,21 @@ Bool32 CTIControl::WriteCBImage(char*  lpName, CIMAGEIMAGECALLBACK Cbk )
 		strncpy(mCBWName, lpName, CIMAGE_MAX_IMAGE_NAME - 1);
 	}
 	// этот в качестве буфера для закидывания по одной строке
-	mCBWSourceDIB       = new CTDIB;
+	mCBWSourceDIB.reset(new CTDIB);
 	// а этот будет основным
-	mCBWDestianationDIB = new CTDIB;
+	mCBWDestianationDIB.reset(new CTDIB);
+	// Free both and end the write on every return (the error returns used
+	// to keep them, which made every later WriteCBImage fail).
+	struct EndWrite
+	{
+		CTIControl * c;
+		~EndWrite()
+		{
+			c->mCBWSourceDIB.reset();
+			c->mCBWDestianationDIB.reset();
+			c->mCBWInProcess = FALSE;
+		}
+	} endWrite = { this };
 	///////////////////////////////////////////////////////////////////////////////////
 	// закачиваем информацию о создаваемом
 	Ret = Cbk.CIMAGE_ImageOpen(&ImageInfo);
@@ -269,7 +259,7 @@ Bool32 CTIControl::WriteCBImage(char*  lpName, CIMAGEIMAGECALLBACK Cbk )
 					// записваем строчку в новый из буфера
 					if (Readed)
 					{
-						SetFrame(mCBWSourceDIB, mCBWDestianationDIB, &FrameToReplace);
+						SetFrame(mCBWSourceDIB.get(), mCBWDestianationDIB.get(), &FrameToReplace);
 					}
 				}
 				// Закрываем
@@ -292,12 +282,7 @@ Bool32 CTIControl::WriteCBImage(char*  lpName, CIMAGEIMAGECALLBACK Cbk )
 	}
 
 
-	if ( mCBWSourceDIB )
-	{
-		mCBWSourceDIB->DestroyDIB();
-		delete mCBWSourceDIB;
-		mCBWSourceDIB = NULL;
-	}
+	mCBWSourceDIB.reset();
 
 #ifdef CIMAGE_DUMP_ENABLE
 
@@ -305,12 +290,7 @@ Bool32 CTIControl::WriteCBImage(char*  lpName, CIMAGEIMAGECALLBACK Cbk )
 
 #endif
 
-	if ( mCBWDestianationDIB )
-	{
-		mCBWDestianationDIB->DestroyDIB();
-		delete mCBWDestianationDIB;
-		mCBWDestianationDIB = NULL;
-	}
+	mCBWDestianationDIB.reset();
 
 	mCBWInProcess = FALSE;
 	return Ret;
@@ -333,12 +313,9 @@ Bool32 CTIControl::GetCBImage (char*  lpName, PCIMAGEIMAGECALLBACK pCbk)
 	}
 
 #ifdef CIMAGE_DUMP_ENABLE
-	PCTDIB  pDebugDIB;
-
-	pDebugDIB = new CTDIB();
-	pDebugDIB->SetDIBbyPtr(hImage);
-	//WriteDIBtoBMP("Allex.CBReaded.bmp",pDebugDIB);
-	delete pDebugDIB;
+	CTDIB  DebugDIB;
+	DebugDIB.SetDIBbyPtr(hImage);
+	//WriteDIBtoBMP("Allex.CBReaded.bmp",&DebugDIB);
 #endif
 
 	if ( strlen( lpName ) < CIMAGE_MAX_IMAGE_NAME)
@@ -420,7 +397,8 @@ Bool32 CTIControl::GetDIB(char*  lpName, Handle* phDIB, uint32_t wFlag)
 Bool32 CTIControl::GetImage(char*  lpName, PCIMAGE_InfoDataInGet lpIn, PCIMAGE_InfoDataOutGet lplpOut)
 {
 	Bool32   bRet = FALSE;
-	PCTDIB   pDscDIB;
+	CTDIB    DscDIB;
+	PCTDIB   pDscDIB = &DscDIB;
 	void*    pDIBMemory;
 	int32_t    iY;
 
@@ -429,7 +407,6 @@ Bool32 CTIControl::GetImage(char*  lpName, PCIMAGE_InfoDataInGet lpIn, PCIMAGE_I
 	// берем кусок диба оттедова
 	if ( GetDIBFromImage(lpName, lpIn, (pchar*)&pDIBMemory ) )
 	{
-		pDscDIB = new CTDIB;
 		if ( pDscDIB->SetDIBbyPtr(pDIBMemory) )
 		{
 #ifdef CIMAGE_DUMP_ENABLE
@@ -463,7 +440,6 @@ Bool32 CTIControl::GetImage(char*  lpName, PCIMAGE_InfoDataInGet lpIn, PCIMAGE_I
 					if ( mhBitFildFromImage )
 						CIMAGEFree(mhBitFildFromImage);
 
-					delete pDscDIB;
 					SetReturnCode_cimage(IDS_CIMAGE_ERR_NO_MEMORY);
 					return FALSE;
 				}
@@ -492,8 +468,6 @@ Bool32 CTIControl::GetImage(char*  lpName, PCIMAGE_InfoDataInGet lpIn, PCIMAGE_I
 				bRet = TRUE;
 			}
 		}
-
-		delete pDscDIB;
 	}
 	else
 	{
@@ -509,8 +483,10 @@ Bool32 CTIControl::ReplaceImage(char*  lpName, PCIMAGE_InfoDataInReplace lpIn)
 {
 	Handle         hImage = NULL;
 	void *         pImage;
-	PCTDIB         pSrcDIB = NULL;
-	PCTDIB         pDscDIB = NULL;
+	CTDIB          SrcDIB;	// temporary copy of the input (used to leak)
+	CTDIB          DscDIB;	// the stored image
+	PCTDIB         pSrcDIB = &SrcDIB;
+	PCTDIB         pDscDIB = &DscDIB;
 	Bool32         ret = TRUE;
 
 	if ( !GetDIB(lpName, &hImage, TRUE ) )
@@ -528,8 +504,6 @@ Bool32 CTIControl::ReplaceImage(char*  lpName, PCIMAGE_InfoDataInReplace lpIn)
 	}
 
 	//инициализируем ctdib-чики
-	pSrcDIB = new CTDIB;
-	pDscDIB = new CTDIB;
 
 	if ( pDscDIB->SetDIBbyPtr(pImage) )
 	{
@@ -603,8 +577,10 @@ Bool32 CTIControl::CopyDIB(Handle hSrc, Handle* phCopyedDib)
 	void *         pDsc = NULL;
 	Handle         hDsc = NULL;
 	uint32_t         DIBSize = 0;
-	PCTDIB         pcSrcDIB = NULL;
-	PCTDIB         pcDscDIB = NULL;
+	CTDIB          SrcDIB;
+	CTDIB          DscDIB;
+	PCTDIB         pcSrcDIB = &SrcDIB;
+	PCTDIB         pcDscDIB = &DscDIB;
 
 	pSrc = CIMAGELock(hSrc);
 
@@ -613,19 +589,16 @@ Bool32 CTIControl::CopyDIB(Handle hSrc, Handle* phCopyedDib)
 		return FALSE;
 	}
 
-	pcSrcDIB   = new CTDIB;
 
 	if ( !pcSrcDIB->SetDIBbyPtr(pSrc) )
 	{
 		SetReturnCode_cimage(IDS_CIMAGE_INVALID_DIB);
-		delete pcSrcDIB;
 		return FALSE;
 	}
 
 	DIBSize = pcSrcDIB->GetDIBSize();
 
 	// больше не нужен
-	delete pcSrcDIB;
 
 	hDsc = CIMAGEDAlloc(DIBSize, "Copyed DIB - CopyDIB");
 	pDsc = CIMAGELock(hDsc);
@@ -639,12 +612,10 @@ Bool32 CTIControl::CopyDIB(Handle hSrc, Handle* phCopyedDib)
 
 	//ALLEX Mask/////////////////////////////////////
 	// ошибка тут
-	pcDscDIB   = new CTDIB;
 
 	if ( !pcDscDIB->SetDIBbyPtr(pDsc) )
 	{
 		SetReturnCode_cimage(IDS_CIMAGE_INVALID_DIB);
-		delete pcDscDIB;
 		return FALSE;
 	}
 	// а сюда теперь надо вставить маску на чтение для картинки
@@ -652,7 +623,6 @@ Bool32 CTIControl::CopyDIB(Handle hSrc, Handle* phCopyedDib)
 	{
 		ApplayMaskToDIB(pcDscDIB, mpcSrcDIBReadMask);
 	}
-	delete pcDscDIB;
 	//////////////////////////////////////////////////
 	CIMAGEUnlock(hDsc);
 	CIMAGEUnlock(hSrc);
@@ -1039,8 +1009,8 @@ Bool32 CTIControl::CBImageOpen(PCIMAGE_ImageInfo lpImageInfo)
 		return FALSE;
 	}
 
-	mCBSourceDIB       = new CTDIB;
-	mCBDestianationDIB = new CTDIB;
+	mCBSourceDIB.reset(new CTDIB);
+	mCBDestianationDIB.reset(new CTDIB);
 
 	if ( mCBSourceDIB->SetDIBbyPtr(pCBImage) )
 	{
@@ -1110,7 +1080,7 @@ uint32_t CTIControl::CBImageRead(char*  lpBuff, uint32_t wMaxSize)
 
 				if ( mCBDestianationDIB->GetPtrToLine(0) != NULL )
 				{
-					if ( GetFrame(mCBSourceDIB, mCBDestianationDIB, &InFrame, NULL) )
+					if ( GetFrame(mCBSourceDIB.get(), mCBDestianationDIB.get(), &InFrame, NULL) )
 					{
 						wCBLine++;
 						wCBStep+=10;
@@ -1139,18 +1109,8 @@ Bool32 CTIControl::CBImageClose(void)
 		pCBBuffer = NULL;
 	}
 
-	if ( mCBSourceDIB )
-	{
-		delete mCBSourceDIB;
-		mCBSourceDIB = NULL;
-	}
-
-	if ( mCBDestianationDIB )
-	{
-		mCBDestianationDIB->DestroyDIB();
-		delete mCBDestianationDIB;
-		mCBDestianationDIB = NULL;
-	}
+	mCBSourceDIB.reset();
+	mCBDestianationDIB.reset();
 
 	hCBImage = NULL;
 	pCBBuffer = NULL;
@@ -1206,6 +1166,7 @@ Bool32 CTIControl::GetDIBFromImage(char* lpName, PCIMAGE_InfoDataInGet lpIn, pch
 	Handle hImage = NULL;
 	void * pImage = NULL;
 	Bool32   bRet = FALSE;
+	CTDIB    SrcDIB;
 	PCTDIB   pSrcDIB;
 	uint32_t   wResolutionX;
 	uint32_t   wResolutionY;
@@ -1231,8 +1192,8 @@ Bool32 CTIControl::GetDIBFromImage(char* lpName, PCIMAGE_InfoDataInGet lpIn, pch
 	}
 
 	//инициализируем ctdib-чики
-	pSrcDIB = new CTDIB;
-	mpDIBFromImage = new CTDIB;
+	pSrcDIB = &SrcDIB;
+	mpDIBFromImage.reset(new CTDIB);
 
 	if ( pSrcDIB->SetDIBbyPtr(pImage) &&
 		 pSrcDIB->GetResolutionDPM(&wResolutionX, &wResolutionY) )
@@ -1249,7 +1210,7 @@ Bool32 CTIControl::GetDIBFromImage(char* lpName, PCIMAGE_InfoDataInGet lpIn, pch
 					 mpDIBFromImage->SetResolutionDPM(wResolutionX, wResolutionY) &&
 					 mpDIBFromImage->CreateDIBEnd() )
 				{
-					bRet = GetFrame(pSrcDIB, mpDIBFromImage, &NewIn, (NewIn.MaskFlag == TRUE ? (puchar)&lpIn[1] : NULL) );
+					bRet = GetFrame(pSrcDIB, mpDIBFromImage.get(), &NewIn, (NewIn.MaskFlag == TRUE ? (puchar)&lpIn[1] : NULL) );
 				}
 				else
 					SetReturnCode_cimage(IDS_CIMAGE_UNABLE_CREATE_DIB);
@@ -1262,9 +1223,8 @@ Bool32 CTIControl::GetDIBFromImage(char* lpName, PCIMAGE_InfoDataInGet lpIn, pch
 	}
 
 	pSrcDIB->DestroyDIB();
-	delete pSrcDIB;
 
-	WriteDIBtoBMP("Allex.DIBFromImage.bmp", mpDIBFromImage);
+	WriteDIBtoBMP("Allex.DIBFromImage.bmp", mpDIBFromImage.get());
 
 	if ( mpDIBFromImage->GetDIBPtr( (void**)pDIB ) )
 		return TRUE;
@@ -1293,15 +1253,13 @@ Bool32 CTIControl::FreeBuffers()
 
 	if ( mpDIBFromImage != NULL )
 	{
-		if ( mpDIBFromImage->DestroyDIB() )
-			delete mpDIBFromImage;
-		else
+		if ( !mpDIBFromImage->DestroyDIB() )
 		{
 			bCrashedDIB = TRUE;
 			mwMemoryErrors++;
 		}
 
-		mpDIBFromImage = NULL;
+		mpDIBFromImage.reset();
 		// даем знать, что мы его стерли
 		//if ( pDIB != NULL )
 		//	*pDIB = NULL;

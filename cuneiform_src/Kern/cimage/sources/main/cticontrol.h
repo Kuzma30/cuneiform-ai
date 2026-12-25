@@ -63,6 +63,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif // _MSC_VER > 1000
 
 //////////////////////////////////////////
+#include <memory>
 #include "resource.h"
 #include "ctidefines.h"
 #include "ctiimage.h"
@@ -92,10 +93,13 @@ protected:
 	char                    mCBWName[CIMAGE_MAX_IMAGE_NAME];
 	Handle                   mhBitFildFromImage;
 	puchar                   mpBitFildFromImage;
-	PCTDIB                   mpDIBFromImage;
+	std::unique_ptr<CTDIB>   mpDIBFromImage;	// result of GetDIBFromImage
 
 public:
 	CTIControl();
+	// owns heap data: not copyable
+	CTIControl(const CTIControl &) = delete;
+	CTIControl & operator=(const CTIControl &) = delete;
 	~CTIControl();
 
 private:
@@ -154,10 +158,10 @@ protected:
 	PCTIMask                  mpcSrcDIBWriteMask;
 	Bool32                    mbEnableDIBReadMask;
 	Bool32                    mbEnableDIBWriteMask;
-	PCTDIB                    mCBDestianationDIB;
-	PCTDIB                    mCBSourceDIB;
-	PCTDIB                    mCBWDestianationDIB;
-	PCTDIB                    mCBWSourceDIB;
+	std::unique_ptr<CTDIB>    mCBDestianationDIB;	// GetCBImage .. CBImageClose
+	std::unique_ptr<CTDIB>    mCBSourceDIB;
+	std::unique_ptr<CTDIB>    mCBWDestianationDIB;	// during WriteCBImage
+	std::unique_ptr<CTDIB>    mCBWSourceDIB;
 	Bool32                    mCBWInProcess;
 
 };

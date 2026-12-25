@@ -83,6 +83,9 @@ private:
 
 public:
 	CTIImageHeader();
+	// owns heap data: not copyable
+	CTIImageHeader(const CTIImageHeader &) = delete;
+	CTIImageHeader & operator=(const CTIImageHeader &) = delete;
 	CTIImageHeader(const char *lpName, Handle hImagehandle, uint32_t Flag);
 	CTIImageHeader(const char *lpName, PCIMAGEBITMAPINFOHEADER lpInfo, void * lpImage, uint32_t wFlag);
 	~CTIImageHeader();

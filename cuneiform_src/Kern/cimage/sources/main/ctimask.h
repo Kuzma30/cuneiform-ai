@@ -84,6 +84,9 @@ public:
 	Bool32        AddRectangle(PCIMAGE_Rect pRect);
 	CTIMask(uint32_t Width, uint32_t Height);
 	CTIMask();
+	// owns heap data: not copyable
+	CTIMask(const CTIMask &) = delete;
+	CTIMask & operator=(const CTIMask &) = delete;
 	virtual ~CTIMask();
 
 protected:
