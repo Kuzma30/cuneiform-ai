@@ -60,15 +60,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "struct.h"
 #include "v1comp.h"
 #include "msgerr.h"
+#include "excstate.h"
 
-extern  uchar   fax1x2;
-extern  int32_t   box_number;
 //------------------------ Common working fields
 
-extern uchar double_fax;
-extern uchar image_disp_mask;
-extern uint16_t image_disp_end;
-extern uint16_t image_disp_byte;
 
 extern int16_t image_lth     ;  // bytes per line
 extern uchar image_black   ;  // mask for black pixels adding
@@ -118,10 +113,10 @@ void extrcomp()
  //enough_memory();
  allocboxes();
  // TGCV save_comp_ini();
- double_fax = fax1x2;
+ cdata.double_fax = ex_par.fax1x2;
  begin();
 
- if (double_fax)
+ if (cdata.double_fax)
   {
 fax_loop:
    Q.lineno++;
@@ -186,7 +181,7 @@ static void allocboxes()
 {
  BOX *b;
  int32_t i;
- for (b = Q.boxalloc = Q.boxstart, i=0; i<box_number-1; i++,
+ for (b = Q.boxalloc = Q.boxstart, i=0; i<ex_par.box_number-1; i++,
       b = (BOX *)((uchar*)b + BOXSIZE))
   b->boxnext = (BOX *)((uchar*)b + BOXSIZE);
  b->boxnext = NULL;
@@ -218,10 +213,10 @@ after_read:
  if (p + image_lth > Q.dcodeend) goto rd_source;
 
  Q.dcodeptr = p; exchangelines();
- p+=image_disp_byte;
- *p &= image_disp_mask; *(p+image_disp_end-1) &= image_black;
+ p+=ex_par.image_disp_byte;
+ *p &= ex_par.image_disp_mask; *(p+ex_par.image_disp_end-1) &= image_black;
  extrcomp_seglist (p,Q.newline,Q.newline + SEG_MAX_NUM,
-                   image_disp_end);
+                   ex_par.image_disp_end);
  return 1;
 
 rd_source:

@@ -53,6 +53,9 @@ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
+#ifndef __V1COMP_H
+#define __V1COMP_H
+
 
 //
 //	шшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшшш
@@ -140,3 +143,5 @@ uchar scan_buffer[0x4000+LINE_MAX_LTH];  // buffer for image reding
 };
 
 #define NET_COMPONENT 10
+
+#endif

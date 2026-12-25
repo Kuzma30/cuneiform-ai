@@ -62,10 +62,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define Ecom struct main_memory_str
 //#include "status.h"
 #include "msgerr.h"
+#include "excstate.h"
 
-extern uchar double_fax;
-extern BOX *boxchain, *dl_last_in_chain;
-extern MN * main_number_ptr;
 extern struct main_memory_str Q;
 
 extern Bool16 component_account(void);
@@ -202,7 +200,7 @@ reset:
  lp = (LNSTRT *)((uchar*)bp + sizeof(BOX));
  mn->mnupper = lp->y = Q.lineno; bp->boxmain = mn;
  bp->boxright = lp->x = nl; bp->boxleft = nl - (lp->l = np->b);
- if (double_fax)  { mn->mnupper++; lp->y++; bp->boxptr = BOXSIZE; }
+ if (cdata.double_fax)  { mn->mnupper++; lp->y++; bp->boxptr = BOXSIZE; }
  return;
 
 compress:
@@ -276,7 +274,7 @@ static void dead_line()
 resume_fax:
  bp = op->box; ip = (BOXINT *)((uchar*)bp + bp->boxptr); lnum = Q.lineno;
 
- if (double_fax)
+ if (cdata.double_fax)
   {
    lnum--;
    if (bp->boxptr > sizeof(BOX) + sizeof (LNSTRT))
@@ -306,9 +304,9 @@ faxend:
  if (--(mn->mncounter)) return;
 
 //      Component dies
- mn->mnlower = lnum; main_number_ptr = mn;
+ mn->mnlower = lnum; cdata.main_number_ptr = mn;
  lcomp = component_account();
- bp = Q.boxalloc; Q.boxalloc = boxchain; dl_last_in_chain->boxnext = bp;
+ bp = Q.boxalloc; Q.boxalloc = cdata.boxchain; cdata.dl_last_in_chain->boxnext = bp;
  if (lcomp)
     alone_comp();
  else

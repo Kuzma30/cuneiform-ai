@@ -86,6 +86,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "minmax.h"
 
 #include "resource.h"
+#include "excstate.h"
 //static  uchar*  lnOcrPath;
 static  Rect16  merge_frame;
 static  Bool32  is_merge_frame=FALSE;
@@ -136,8 +137,6 @@ if( fnProgressStep_exc )
 return step;
 }
  //------------------ Image attributes ---------------------
-uint16_t image_disp_byte, image_disp_end;
-uchar image_disp_mask;
 static int16_t  image_blth    ;  // pixels per line
 static int16_t  image_height  ;  // lines in file number
 int16_t  image_lth     ;  // bytes per line
@@ -191,24 +190,16 @@ static Bool extrcomp_setup_memory(void);
 
 //========== Import data
 extern struct main_memory_str Q;
-extern ExtComponent wcomp;
-extern uint16_t lpool_lth;
-extern uchar lpool[];
-extern uchar work_raster[];
-extern int32_t sz_work_raster, sz_work_raster_1;
-extern BOX *dl_last_in_chain;
 //========== Global data
 static uchar       language=-1;
 static TImageOpen  Tiger_ImageOpen;
 static TImageRead  Tiger_ImageRead;
 static TImageClose Tiger_ImageClose;
 static Tiger_ProcComp    Tiger_ProcessComp;
-int32_t   box_number=BOX_NUMBER;
-static uchar matrix=0; uchar fax1x2=0;
+static uchar matrix=0;
 static uint16_t  actual_resolution;
-uint16_t  comp_max_h, comp_max_w, comp_min_h, comp_min_w;
-static int16_t nAll; int16_t nBlack, nWid;
-int32_t ExControl;
+static int16_t nAll;
+ExtrParams ex_par;
 //========== Local data
 
 #define CACHESIZE       (64*1024)
@@ -244,7 +235,7 @@ EXC_FUNC(void)  ExtrcompDone(void)
 if(Q.boxstart)
     free(Q.boxstart);
 Q.boxstart=NULL;
-if( ExControl & Ex_EvnRecog )
+if( ex_par.ExControl & Ex_EvnRecog )
     EVNDone();
 #ifdef _USE_GRA_
 GraDone();
@@ -270,14 +261,14 @@ if((rc=setjmp(jumper)) != 0)
     image_file_close();
     reset_cache();
     progress_stop();
-    if( rc==ExRc_NotEnoughMemory && box_number==BOX_NUMBER )
+    if( rc==ExRc_NotEnoughMemory && ex_par.box_number==BOX_NUMBER )
         {
-        box_number *= 4;
+        ex_par.box_number *= 4;
         free(Q.boxstart);
-        Q.boxstart=(BOX*)(malloc(box_number * BOXSIZE));
+        Q.boxstart=(BOX*)(malloc(ex_par.box_number * BOXSIZE));
         if( Q.boxstart== NULL)
             return ExRc_MemAllocFail;
-        if( !(ExControl & Ex_NoContainer) )
+        if( !(ex_par.ExControl & Ex_NoContainer) )
             CCOM_ClearContatiner(NumContainer);
         }
     else
@@ -288,38 +279,38 @@ Tiger_ImageOpen     = tio;
 Tiger_ImageClose    = tic;
 Tiger_ImageRead     = tir;
 Tiger_ProcessComp   = tipc;
-ExControl = ExCW.Control;
+ex_par.ExControl = ExCW.Control;
 
-if(ExControl & Ex_DumpFile)
+if(ex_par.ExControl & Ex_DumpFile)
     init_dump_file();
 
 if(ExCW.MaxCompWid > 0)
-    comp_max_w = ExCW.MaxCompWid;
+    ex_par.comp_max_w = ExCW.MaxCompWid;
 else
-    comp_max_w = RASTER_MAX_WIDTH ;
+    ex_par.comp_max_w = RASTER_MAX_WIDTH ;
 
 if(ExCW.MaxCompHei > 0)
-    comp_max_h = ExCW.MaxCompHei;
-else comp_max_h = RASTER_MAX_HEIGHT;
+    ex_par.comp_max_h = ExCW.MaxCompHei;
+else ex_par.comp_max_h = RASTER_MAX_HEIGHT;
 
 if(ExCW.MinCompWid > 0)
-    comp_min_w = ExCW.MinCompWid;
+    ex_par.comp_min_w = ExCW.MinCompWid;
 else
-    comp_min_w = 0;
+    ex_par.comp_min_w = 0;
 
 if(ExCW.MinCompHei > 0)
-    comp_min_h = ExCW.MinCompHei;
+    ex_par.comp_min_h = ExCW.MinCompHei;
 else
-    comp_min_h = 0;
+    ex_par.comp_min_h = 0;
 if(ExCW.MaxScale > 0)
     MaxScale = ExCW.MaxScale;
 else
     MaxScale = 5; //  for cuneiform pitures process
 
 image_file_open(); // call progress_start();
-nBlack=0;
+ex_par.nBlack=0;
 nAll=image_height;
-nWid=image_lth;
+ex_par.nWid=image_lth;
 extrcomp();
 //CCOM_CompressContatiner(NumContainer);
 progress_stop();
@@ -610,7 +601,7 @@ if( ExCW.Control&Ex_Invert )
 rasterDIB4 = lpRaster;
 if( DIB_TWid && DIB_THei )
     EnableTemplate=TRUE;
-if( !(ExControl & Ex_NoContainer) )
+if( !(ex_par.ExControl & Ex_NoContainer) )
     {
     NumContainer = CCOM_CreateContainer();
     CCOM_SetLanguage(NumContainer,language);
@@ -639,7 +630,7 @@ switch (ret)
 {
 case    ExRc_OK:
     wLowRC = REXC_ERR_NO;
-    if( !(ExControl & Ex_NoContainer) )
+    if( !(ex_par.ExControl & Ex_NoContainer) )
         {
         if( !CCOM_GetFirst(NumContainer ,NULL) ||
             !CCOM_GetContainerVolume(NumContainer) )
@@ -681,7 +672,7 @@ Bool32  REXCExtracomp3CB(ExcControl ExCW,TImageOpen tio,
                                 TImageClose tic, TImageRead tir)
 {
 int32_t ret;
-  if( !(ExControl & Ex_NoContainer) )
+  if( !(ex_par.ExControl & Ex_NoContainer) )
     {
     NumContainer = CCOM_CreateContainer();
     CCOM_SetLanguage(NumContainer,language);
@@ -700,7 +691,7 @@ switch (ret)
 {
 case    ExRc_OK:
     wLowRC = REXC_ERR_NO;
-    if( !(ExControl & Ex_NoContainer) )
+    if( !(ex_par.ExControl & Ex_NoContainer) )
         {
         if( !CCOM_GetFirst(NumContainer ,NULL) ||
             !CCOM_GetContainerVolume(NumContainer) )
@@ -768,7 +759,7 @@ return NumContainer ;
 Bool extrcomp_setup_memory(void)
 {
 void * mem;
-if((mem = malloc(box_number * BOXSIZE)) == NULL)
+if((mem = malloc(ex_par.box_number * BOXSIZE)) == NULL)
     error_exit(ERR_comp,13);
 Q.boxstart     = (BOX*)mem;
 cache_end      = cache + CACHESIZE;
@@ -814,7 +805,7 @@ Bool image_file_open (void)
  image_black = rest_line_mask_tab[image_blth & 7];
  image_white = ~image_black;
  actual_resolution = p.wResolutionX;
- fax1x2 = 0; //(p.wResolutionX == 200 && p.wResolutionY == 100);
+ ex_par.fax1x2 = 0; //(p.wResolutionX == 200 && p.wResolutionY == 100);
  if ((actual_resolution < WORLD_MIN_RESOLUTION) || (actual_resolution > WORLD_MAX_RESOLUTION))
  {
 	 //Никитин А. 11.12.2002
@@ -823,10 +814,10 @@ Bool image_file_open (void)
 //        error_exit (ERR_image,ExRc_IncorrectParam);
  }
 
- image_disp_byte = p.wImageDisplacement / 8;
- image_disp_mask = start_line_mask_tab [p.wImageDisplacement & 7];
- image_disp_end  = (p.wImageDisplacement + image_blth + 7)/8 - image_disp_byte;
- if ( image_disp_end + image_disp_byte > image_lth )
+ ex_par.image_disp_byte = p.wImageDisplacement / 8;
+ ex_par.image_disp_mask = start_line_mask_tab [p.wImageDisplacement & 7];
+ ex_par.image_disp_end  = (p.wImageDisplacement + image_blth + 7)/8 - ex_par.image_disp_byte;
+ if ( ex_par.image_disp_end + ex_par.image_disp_byte > image_lth )
    error_exit (ERR_image,ExRc_IncorrectParam);
 
  image_blth += p.wImageDisplacement & 7;
@@ -865,10 +856,10 @@ void alone_comp(void)
 {
 // Oleg : 23-06-1998 -1 for right coord
 //wcomp.upper--;
-    if(ExControl & Ex_ExtraComp)
-        save_component(&wcomp,NULL,NULL,lpool,lpool_lth);
+    if(ex_par.ExControl & Ex_ExtraComp)
+        save_component(&cdata.wcomp,NULL,NULL,cdata.lpool,cdata.lpool_lth);
     else
-        save_gcomp(&wcomp);
+        save_gcomp(&cdata.wcomp);
 }
 
 void save_component(ExtComponent *c, version *vs, version *ve, uchar* lp, uint16_t lpl)
@@ -970,11 +961,11 @@ if( (ExControl & Ex_EvnRecog) && c->nvers>0 )
     p += c->nvers;
     }
 -*/
-if( !(ExControl & Ex_NoContainer) )
+if( !(ex_par.ExControl & Ex_NoContainer) )
     push_comp_to_container((ExtComponent *)pool);
 
 proc:;
-if( ExControl & Ex_NoContainer )
+if( ex_par.ExControl & Ex_NoContainer )
  process_comp(pool,p - pool);
 }
 
@@ -994,9 +985,9 @@ gcomp g;
 g.row = c->upper; g.col = c->left;
 g.h = c->h; g.w = c->w;
 g.user=g.flag=0;
-if( !(ExControl & Ex_NoContainer) )
+if( !(ex_par.ExControl & Ex_NoContainer) )
  push_box_to_container((ExcBox *)&g);
-if( ExControl & Ex_NoContainer )
+if( ex_par.ExControl & Ex_NoContainer )
  process_comp(&g,sizeof(gcomp));
 }
 
@@ -1009,7 +1000,7 @@ Bool process_comp(void * pool,uint32_t size)
  {
     if(!Tiger_ProcessComp(cache,cache_curr-cache))
        error_exit(0,ExRc_ErrorInCallback);
-    if(ExControl & Ex_DumpFile)
+    if(ex_par.ExControl & Ex_DumpFile)
       write_dump(cache,cache_curr-cache);
 
     reset_cache();
@@ -1105,7 +1096,7 @@ wLowRC = REXC_ERR_NO;
 switch(dwType)
     {
         CASE_DATA(REXC_Word8_Matrix             ,uchar,matrix);
-        CASE_DATA(REXC_Word8_Fax1x2             ,uchar,fax1x2);
+        CASE_DATA(REXC_Word8_Fax1x2             ,uchar,ex_par.fax1x2);
     CASE_DATA(REXC_Word16_ActualResolution,uint16_t,actual_resolution);
     CASE_PDATA(REXC_ProgressStart,      FNREXC_ProgressStart, fnProgressStart_exc);
         CASE_PDATA(REXC_ProgressStep,   FNREXC_ProgressStep,  fnProgressStep_exc);
@@ -1186,7 +1177,7 @@ static Bool16 save_picture_scale (MN *mn);
 static int16_t big_merge(MN *mn)
 {
 
- if ((wcomp.h > comp_max_h) || (wcomp.w >= sizeof (W.eh)))
+ if ((cdata.wcomp.h > ex_par.comp_max_h) || (cdata.wcomp.w >= sizeof (W.eh)))
     return 0;
 //Andrey: определение точек разрезания вынесено в модуль RCutP - откат
 
@@ -1217,8 +1208,8 @@ static void frame_hist (MN *mn)
  while (--i >= 0)
   {
    ls = (LNSTRT *)(box + 1);
-   row = ls->y - wcomp.upper;
-   end = ls->x - wcomp.left;
+   row = ls->y - cdata.wcomp.upper;
+   end = ls->x - cdata.wcomp.left;
    lth = ls->l;
    W.vh[row] += lth;    W.eh[end]++;    W.sh[end-lth]++;
    j = (box->boxptr - sizeof(BOX) - sizeof(LNSTRT)) >> 2;
@@ -1236,12 +1227,12 @@ next_box:;
    i--; goto next_box;
   }
 
- for (i = 1; i<wcomp.w; i++)
+ for (i = 1; i<cdata.wcomp.w; i++)
   {
    W.sh[i] = W.sh[i-1] + W.sh[i] - W.eh[i];
    W.eh[i-1] = W.sh[i-1] - W.eh[i];
   }
- W.eh[wcomp.w - 1] = 0;
+ W.eh[cdata.wcomp.w - 1] = 0;
 }
 
 
@@ -1252,13 +1243,13 @@ static Bool16 frame_check()
  uchar* pe,*pb;
  uint16_t out_4max;
  memset (hist,0,sizeof(hist));
- pb = (uchar*)(W.sh); pe = (uchar*)(W.sh+wcomp.w);
+ pb = (uchar*)(W.sh); pe = (uchar*)(W.sh+cdata.wcomp.w);
  while (pb != pe) hist[*(pb++)]++;
- bound = (wcomp.w * 70)/100;
+ bound = (cdata.wcomp.w * 70)/100;
  out_4max =0;
  s = hist[0] + hist[1] + hist[2] + hist[3];
  if (s > bound) goto reject;
- for (i = 4; i<=wcomp.h; i++)
+ for (i = 4; i<=cdata.wcomp.h; i++)
   {
    s+=hist[i]-hist[i-4];
    if (s > out_4max) out_4max = s;
@@ -1276,12 +1267,12 @@ static Bool32 frame_cut_points()
  int16_t ncp,ndown,nups,nupe,nw,nstart;
  int16_t add_est;
  int16_t thick_b;
- W.min_est = 0x7fff; W.np = 1; thick_b = (wcomp.h < 34) ? 2 : 3;
+ W.min_est = 0x7fff; W.np = 1; thick_b = (cdata.wcomp.h < 34) ? 2 : 3;
 
 if( actual_resolution>400 )
  thick_b <<= 1;
 
- for (ncp = 8; ncp < wcomp.w-8; ncp++)
+ for (ncp = 8; ncp < cdata.wcomp.w-8; ncp++)
   {
    if (W.sh[ncp] > W.eh[ncp-1]) continue;
 
@@ -1293,7 +1284,7 @@ if( actual_resolution>400 )
 
 //      Found the conical decrease
    nw = ncp; nstart = nw-1;
-   while ((nw < wcomp.w) &&
+   while ((nw < cdata.wcomp.w) &&
     ( (W.sh[nw] > W.eh[nw]) &&
      ((W.sh[nw] == W.eh[nw-1]) ||
      ((W.sh[nw] + 4 <= W.sh[nw-1]) && (W.sh[nw]-1 == W.eh[nw-1])))
@@ -1301,7 +1292,7 @@ if( actual_resolution>400 )
      nw++;
    if( nw>MAX_NUM_CUTPN )
     return 0;
-   if (nw >= wcomp.w-8) break;
+   if (nw >= cdata.wcomp.w-8) break;
    if (W.sh[nw] > W.eh[nw-1])
     {
      if (W.sh[nw] > W.eh[nw]) {ncp = nw; continue;}
@@ -1314,11 +1305,11 @@ if( actual_resolution>400 )
 flat_part:
    ndown = nw-1; if (ndown == nstart) {ncp = nw; continue;}
    nw++;
-   while ((nw < wcomp.w) && (W.sh[nw] == W.eh[nw-1]) && (W.sh[nw] == W.eh[nw]))
+   while ((nw < cdata.wcomp.w) && (W.sh[nw] == W.eh[nw-1]) && (W.sh[nw] == W.eh[nw]))
      nw++;
    if( nw>MAX_NUM_CUTPN )
     return 0;
-   if (nw >= wcomp.w-8) break;
+   if (nw >= cdata.wcomp.w-8) break;
    if (W.sh[nw-1] <= thick_b)
     {
       if (W.sh[nw] > W.sh[nw-1])
@@ -1331,7 +1322,7 @@ flat_part:
 //      Found a way up - conical increase
 way_up:;
    nups = nw;
-   while ((nw < wcomp.w) && (W.sh[nw] > W.eh[nw-1]) &&
+   while ((nw < cdata.wcomp.w) && (W.sh[nw] > W.eh[nw-1]) &&
    ((W.sh[nw] == W.eh[nw]) ||
    ((W.sh[nw]-1 ==W.eh[nw]) && (W.sh[nw]+4 <= W.sh[nw+1])))
    )
@@ -1357,7 +1348,7 @@ way_up:;
 
 //      Estimate point
    W.cp[nw].est = add_est +
-        wcomp.h + wcomp.h - W.sh[nstart] - W.sh[nupe] + W.eh[ndown] +
+        cdata.wcomp.h + cdata.wcomp.h - W.sh[nstart] - W.sh[nupe] + W.eh[ndown] +
         ((nupe - nstart < 10) ? 10-nupe+nstart : 0);
    switch (nups - ndown)
     {
@@ -1400,7 +1391,7 @@ static void frame_select()
     ref = 0;
     we = W.cp[i].est - W.min_est;
     wr = W.cp[i].xr;
-    mest = we + dist_est((int16_t)(wcomp.w - wr));
+    mest = we + dist_est((int16_t)(cdata.wcomp.w - wr));
     for (j = i+1; j<W.np; j++)
      {
       est = W.cp[j].est + we + dist_est((int16_t)(W.cp[j].xl - wr));
@@ -1418,9 +1409,9 @@ static void frame_put (uchar* p, int16_t x, int16_t l, int16_t from, int16_t to)
 
 void frame_cut_MN_set (MN *mn)                  //AK 14.03.97 void
 {
- frame_comp = mn; frame_end = dl_last_in_chain;
- frame_upper = mn->mnupper; frame_comp_col = wcomp.left;
- frame_height = wcomp.h;
+ frame_comp = mn; frame_end = cdata.dl_last_in_chain;
+ frame_upper = mn->mnupper; frame_comp_col = cdata.wcomp.left;
+ frame_height = cdata.wcomp.h;
 }
 
 uchar* frame_cut_MN (int16_t from, int16_t to)
@@ -1431,11 +1422,11 @@ uchar* frame_cut_MN (int16_t from, int16_t to)
  LNSTRT *lp;
  BOXINT *ip;
  to -= from; bw = (to+7) >> 3;
- memset (work_raster,0, bw*frame_height);
+ memset (cdata.work_raster,0, bw*frame_height);
  col = frame_comp_col + from; bp = (BOX*)(frame_comp->mnfirstbox);
  while (1)
   {
-   lp = (LNSTRT *) (bp+1); p = work_raster + (lp->y - frame_upper) * bw;
+   lp = (LNSTRT *) (bp+1); p = cdata.work_raster + (lp->y - frame_upper) * bw;
    frame_put (p, x = lp->x, lp->l, col, to);
    cnt = (bp->boxptr - sizeof(BOX) - sizeof(LNSTRT))/sizeof(BOXINT);
    ip = (BOXINT *)(lp+1);
@@ -1451,7 +1442,7 @@ box_cont:
    if (bp == frame_end) break;
    bp = bp->boxnext;
   }
- return work_raster;
+ return cdata.work_raster;
 }
 static uchar start_shift[] = {255, 127, 63, 31, 15, 7, 3 ,1};
 static uchar end_shift[] = {0,0x80,0xc0,0xe0,0xf0,0xf8,0xfc,0xfe};
@@ -1478,7 +1469,7 @@ uchar* raster;
      while (wm && wm->mnfirstbox)
        {
        MN_to_line (wm);
-       wcomp.large = ((xl) ? ch_cut_left : 0) +
+       cdata.wcomp.large = ((xl) ? ch_cut_left : 0) +
                         ((xr != xmax) ? ch_cut_right : 0);
        alone_comp();
        wm = wm->mnnext;
@@ -1492,7 +1483,7 @@ return FALSE;
 static int32_t frame_cut(MN *mn)
 {
  int16_t xl, xr, ncp,cutn;
- int16_t x0 = wcomp.left, y0=wcomp.upper, xmax = wcomp.w, h=wcomp.h;
+ int16_t x0 = cdata.wcomp.left, y0=cdata.wcomp.upper, xmax = cdata.wcomp.w, h=cdata.wcomp.h;
 
 
  if (W.cp[0].ref == 0)
@@ -1508,13 +1499,13 @@ static int32_t frame_cut(MN *mn)
    {
    ncp = W.cp[ncp].ref;
    xr = (ncp) ? W.cp[ncp].xl : xmax;
-   if ( xr - xl < comp_max_w)
+   if ( xr - xl < ex_par.comp_max_w)
     {
     cutn++;
     if( !exclude_one_piece(xl, xr, x0, y0, xmax, h) )
         break;
     }
-   else if( xr - xl>=comp_max_w && xr - xl < 2*comp_max_w)
+   else if( xr - xl>=ex_par.comp_max_w && xr - xl < 2*ex_par.comp_max_w)
     {
     if( !exclude_one_piece(xl, (int16_t)((xl+xr)/2), x0, y0, xmax, h) )
         break;
@@ -1535,8 +1526,8 @@ return cutn;
 
 void picture_process(MN *mn)
 {
- if( (mn->mnflag & mnpicture) || (ExControl&Ex_DisableCut) ||
-     ( wcomp.h < comp_max_h && wcomp.w>2*comp_max_w )
+ if( (mn->mnflag & mnpicture) || (ex_par.ExControl&Ex_DisableCut) ||
+     ( cdata.wcomp.h < ex_par.comp_max_h && cdata.wcomp.w>2*ex_par.comp_max_w )
      )    // fotograph ?
         { // old loop of Vald
         tech_pict:
@@ -1545,7 +1536,7 @@ void picture_process(MN *mn)
         return;
         }
 
- if (wcomp.h < comp_max_h )
+ if (cdata.wcomp.h < ex_par.comp_max_h )
           // if not scalable component
         {
         frame_cut_MN_set (mn);
@@ -1569,9 +1560,9 @@ static void save_prot(void)
          ev=fopen("sqprot.pro","a");
          if (ev==NULL) ev=fopen("sqprot.pro","w");
 
-         fprintf(ev,"-2 '%c' 1\n00 %d\n-1 %d %d\n",wr_ltr,wr_ltr,(wcomp.w+7)>>3,wcomp.h);
-         p=work_raster;
-         l=((wcomp.w+7)>>3)*wcomp.h;
+         fprintf(ev,"-2 '%c' 1\n00 %d\n-1 %d %d\n",wr_ltr,wr_ltr,(cdata.wcomp.w+7)>>3,cdata.wcomp.h);
+         p=cdata.work_raster;
+         l=((cdata.wcomp.w+7)>>3)*cdata.wcomp.h;
          while(--l >= 0)
           {
            if (*p < 16) fprintf(ev,"0%1x",*p);
@@ -1601,7 +1592,7 @@ if( b==e )
     else
         e++;
     }
-WriteInterval ( &work_raster[(h>>scale)*bw] , e , e-b);
+WriteInterval ( &cdata.work_raster[(h>>scale)*bw] , e , e-b);
 return;
 }
 
@@ -1621,7 +1612,7 @@ int             xEnd, xBeg, y, hmin, hmax;
 int16_t right=left+w;
 
 
-memset( work_raster,0, wcomp.rw*wcomp.h);
+memset( cdata.work_raster,0, cdata.wcomp.rw*cdata.wcomp.h);
 hmin=64000;
 hmax=0;
 for (pBox = (BOX *) mn -> mnfirstbox, nBox = 0;
@@ -1632,12 +1623,12 @@ for (pBox = (BOX *) mn -> mnfirstbox, nBox = 0;
         { // new line
         pLine = (LNSTRT *) ((uchar *) pBox + sizeof (BOX));
 
-        xEnd = pLine -> x-wcomp.left;
-        y    = pLine -> y-wcomp.upper;
+        xEnd = pLine -> x-cdata.wcomp.left;
+        y    = pLine -> y-cdata.wcomp.upper;
         if( y<hmin )    hmin=y;
         if( y>hmax )    hmax=y;
         xBeg = MAX(xEnd - pLine -> l,0);
-        WriteOneInterval ( y, xBeg, MIN(xEnd,right) ,wcomp.rw,scale_2);
+        WriteOneInterval ( y, xBeg, MIN(xEnd,right) ,cdata.wcomp.rw,scale_2);
         pInts = (BOXINT *) ((uchar *) pBox + sizeof (BOX) + sizeof (LNSTRT));
         }
     else
@@ -1657,7 +1648,7 @@ for (pBox = (BOX *) mn -> mnfirstbox, nBox = 0;
         if( y<hmin )    hmin=y;
         if( y>hmax )    hmax=y;
         xBeg  = MAX(xEnd - pInt -> l,0);
-        WriteOneInterval (y, xBeg, MIN(xEnd,right), wcomp.rw,scale_2);
+        WriteOneInterval (y, xBeg, MIN(xEnd,right), cdata.wcomp.rw,scale_2);
         }
     }
 if( hmin==0 && hmax>=h-1 )
@@ -1669,7 +1660,7 @@ return TRUE;
 static MN* work_raster2MN( void )
 {
 #ifdef _USE_LOC_
-return LOC_CLocomp (work_raster, wcomp.rw, wcomp.h, wcomp.upper, wcomp.left);
+return LOC_CLocomp (cdata.work_raster, cdata.wcomp.rw, cdata.wcomp.h, cdata.wcomp.upper, cdata.wcomp.left);
 #else
 return 0;
 #endif
@@ -1685,13 +1676,13 @@ if( 0 )
 MN_to_line(locmn);
 
 
-wcomp.scale=scale_2;
-wcomp.type=ch_great;
+cdata.wcomp.scale=scale_2;
+cdata.wcomp.type=ch_great;
 // restore old sizes
-wcomp.upper =upper;
-wcomp.left  =left ;
-wcomp.h     =h    ;
-wcomp.w     =w    ;
+cdata.wcomp.upper =upper;
+cdata.wcomp.left  =left ;
+cdata.wcomp.h     =h    ;
+cdata.wcomp.w     =w    ;
 alone_comp();
 
 return TRUE;
@@ -1702,29 +1693,29 @@ EXC_FUNC(CCOM_comp*)   REXC_MN2CCOM(CCOM_handle hCCOM,Handle hmn)
 MN *locmn=(MN*)hmn;
 CCOM_handle hccom=hCCOM;
 CCOM_comp   *curr_comp;
-if( ExControl & Ex_NoContainer )
+if( ex_par.ExControl & Ex_NoContainer )
     return (CCOM_comp*)0;
 if( !locmn )
     return (CCOM_comp*)0;
 MN_to_line(locmn);
 
-if( wcomp.w>=comp_max_w && wcomp.h>=comp_max_h  )
+if( cdata.wcomp.w>=ex_par.comp_max_w && cdata.wcomp.h>=ex_par.comp_max_h  )
     return (CCOM_comp*)0;
-memcpy(&work_raster[0],&lpool_lth,2);
-memcpy(&work_raster[2],lpool,lpool_lth);
+memcpy(&cdata.work_raster[0],&cdata.lpool_lth,2);
+memcpy(&cdata.work_raster[2],cdata.lpool,cdata.lpool_lth);
 
-curr_comp = CCOM_New(hccom,wcomp.upper, wcomp.left,
-                wcomp.w, wcomp.h);
+curr_comp = CCOM_New(hccom,cdata.wcomp.upper, cdata.wcomp.left,
+                cdata.wcomp.w, cdata.wcomp.h);
 if( !curr_comp  )
     return (CCOM_comp*)0;
 
-CCOM_Store(curr_comp,0,  lpool_lth, work_raster,  wcomp.nl,
-                    wcomp.begs, wcomp.ends,
+CCOM_Store(curr_comp,0,  cdata.lpool_lth, cdata.work_raster,  cdata.wcomp.nl,
+                    cdata.wcomp.begs, cdata.wcomp.ends,
                     NULL,  NULL);
 
-curr_comp->scale= wcomp.scale;
-curr_comp->type = wcomp.type;
-curr_comp->cs   = wcomp.cs;
+curr_comp->scale= cdata.wcomp.scale;
+curr_comp->type = cdata.wcomp.type;
+curr_comp->cs   = cdata.wcomp.cs;
 
 return curr_comp;
 }
@@ -1748,7 +1739,7 @@ for (pBox = (BOX *) mn -> mnfirstbox, nBox = 0;
         { // new line
         pLine = (LNSTRT *) ((uchar *) pBox + sizeof (BOX));
 
-        xEnd = pLine -> x-wcomp.left;
+        xEnd = pLine -> x-cdata.wcomp.left;
         if( (xEnd>>scale_2)>255 || (pLine->l>>scale_2)>255 )
             return TRUE;
         pInts = (BOXINT *) ((uchar *) pBox + sizeof (BOX) + sizeof (LNSTRT));
@@ -1840,7 +1831,7 @@ int             hh, y0, start=1;
 CCOM_lnhead *lnh={0};
 CCOM_comp   *cmp;
 
-if( ExControl & Ex_NoContainer )
+if( ex_par.ExControl & Ex_NoContainer )
     return FALSE;
 size = sizeMN(mn);
 cmp=CCOM_LargeNew(NumContainer ,upper, left, w, h, size);
@@ -1862,8 +1853,8 @@ for (pBox = (BOX *) mn -> mnfirstbox, nBox = 0;
             }
         pLine = (LNSTRT *) ((uchar *) pBox + sizeof (BOX));
         hh=1;
-        xEnd = pLine -> x-wcomp.left;
-        y0=y    = pLine -> y-wcomp.upper;
+        xEnd = pLine -> x-cdata.wcomp.left;
+        y0=y    = pLine -> y-cdata.wcomp.upper;
         xBeg = MAX(xEnd - pLine -> l,0);
 
         CCOM_LargeNewLn(cmp,&lnh);
@@ -1956,69 +1947,69 @@ int32_t     scale_2, scale;
 int16_t     sv_upper, sv_left, sv_w, sv_h;
 MN      *locmn;
 
-if( !(ExControl&Ex_Picture) )
+if( !(ex_par.ExControl&Ex_Picture) )
         return FALSE;
-if( wcomp.w>=1024*16 || wcomp.h>=1024*16 )
+if( cdata.wcomp.w>=1024*16 || cdata.wcomp.h>=1024*16 )
     return FALSE; // too large comp
 
 scale_2=0;  // log2( scale )
 scale=0;    // 2**scale_2
 
-if     ( wcomp.w< comp_max_w     )    scale_2=0;
-else if( wcomp.w<(comp_max_w<<1) )    scale_2=1+0;
-else if( wcomp.w<(comp_max_w<<2) )    scale_2=1+1;
-else if( wcomp.w<(comp_max_w<<3) )    scale_2=1+2;
-else if( wcomp.w<(comp_max_w<<4) )    scale_2=1+3;
-else if( wcomp.w<(comp_max_w<<5) )    scale_2=1+4;
-else if( wcomp.w<(comp_max_w<<6) )    scale_2=1+5;
-else if( wcomp.w<(comp_max_w<<7) )    scale_2=1+6;
+if     ( cdata.wcomp.w< ex_par.comp_max_w     )    scale_2=0;
+else if( cdata.wcomp.w<(ex_par.comp_max_w<<1) )    scale_2=1+0;
+else if( cdata.wcomp.w<(ex_par.comp_max_w<<2) )    scale_2=1+1;
+else if( cdata.wcomp.w<(ex_par.comp_max_w<<3) )    scale_2=1+2;
+else if( cdata.wcomp.w<(ex_par.comp_max_w<<4) )    scale_2=1+3;
+else if( cdata.wcomp.w<(ex_par.comp_max_w<<5) )    scale_2=1+4;
+else if( cdata.wcomp.w<(ex_par.comp_max_w<<6) )    scale_2=1+5;
+else if( cdata.wcomp.w<(ex_par.comp_max_w<<7) )    scale_2=1+6;
 else                           scale_2=1+7;
 
-if     ( wcomp.h< comp_max_h     )    scale=0;
-else if( wcomp.h<(comp_max_h<<1) )    scale=1+0;
-else if( wcomp.h<(comp_max_h<<2) )    scale=1+1;
-else if( wcomp.h<(comp_max_h<<3) )    scale=1+2;
-else if( wcomp.h<(comp_max_h<<4) )    scale=1+3;
-else if( wcomp.h<(comp_max_h<<5) )    scale=1+4;
-else if( wcomp.h<(comp_max_h<<6) )    scale=1+5;
-else if( wcomp.h<(comp_max_h<<7) )    scale=1+6;
-else if( wcomp.h<(comp_max_h<<8) )    scale=1+7;
+if     ( cdata.wcomp.h< ex_par.comp_max_h     )    scale=0;
+else if( cdata.wcomp.h<(ex_par.comp_max_h<<1) )    scale=1+0;
+else if( cdata.wcomp.h<(ex_par.comp_max_h<<2) )    scale=1+1;
+else if( cdata.wcomp.h<(ex_par.comp_max_h<<3) )    scale=1+2;
+else if( cdata.wcomp.h<(ex_par.comp_max_h<<4) )    scale=1+3;
+else if( cdata.wcomp.h<(ex_par.comp_max_h<<5) )    scale=1+4;
+else if( cdata.wcomp.h<(ex_par.comp_max_h<<6) )    scale=1+5;
+else if( cdata.wcomp.h<(ex_par.comp_max_h<<7) )    scale=1+6;
+else if( cdata.wcomp.h<(ex_par.comp_max_h<<8) )    scale=1+7;
 else                           scale=1+8;
 original_density = mn_sum(mn);
 scale_2 = MAX(scale_2,scale);
 if( scale_2==0 )
     { // normal sizes
-    if( MaxScale==1 && (ExControl&Ex_PictureLarge) )
+    if( MaxScale==1 && (ex_par.ExControl&Ex_PictureLarge) )
         {
-        if( ExControl & Ex_NoContainer )
+        if( ex_par.ExControl & Ex_NoContainer )
             return FALSE;
-        if( !(ExControl&Ex_ExtraComp) )
+        if( !(ex_par.ExControl&Ex_ExtraComp) )
             {
-            CCOM_New(NumContainer ,wcomp.upper, wcomp.left, wcomp.w, wcomp.h);
+            CCOM_New(NumContainer ,cdata.wcomp.upper, cdata.wcomp.left, cdata.wcomp.w, cdata.wcomp.h);
             return TRUE;
             }
-        longMN2container(mn,wcomp.upper, wcomp.left, wcomp.w, wcomp.h, scale_2);
+        longMN2container(mn,cdata.wcomp.upper, cdata.wcomp.left, cdata.wcomp.w, cdata.wcomp.h, scale_2);
         return TRUE;
         }
     return FALSE;
     }
 scale_2 = MIN(scale_2,MaxScale-1);
 scale = 1<<scale_2 ;
-original_begends=(uchar)(MIN(wcomp.begs+wcomp.ends,255));
+original_begends=(uchar)(MIN(cdata.wcomp.begs+cdata.wcomp.ends,255));
 // COMPRESSION PICTURES TO comp_max_w:comp_max_h
-sv_upper    =wcomp.upper;
-sv_left     =wcomp.left ;
-sv_w        =wcomp.w;
-sv_h        =wcomp.h;
-wcomp.h =(wcomp.h+scale-1)>>scale_2;
-wcomp.w =(wcomp.w+scale-1)>>scale_2;
-wcomp.rw  =(wcomp.w+7)/8;
-if( wcomp.w>=comp_max_w || wcomp.h>=comp_max_h )
+sv_upper    =cdata.wcomp.upper;
+sv_left     =cdata.wcomp.left ;
+sv_w        =cdata.wcomp.w;
+sv_h        =cdata.wcomp.h;
+cdata.wcomp.h =(cdata.wcomp.h+scale-1)>>scale_2;
+cdata.wcomp.w =(cdata.wcomp.w+scale-1)>>scale_2;
+cdata.wcomp.rw  =(cdata.wcomp.w+7)/8;
+if( cdata.wcomp.w>=ex_par.comp_max_w || cdata.wcomp.h>=ex_par.comp_max_h )
     {
-    if( !(ExControl & Ex_PictureLarge) ||
-         (ExControl & Ex_NoContainer) )
+    if( !(ex_par.ExControl & Ex_PictureLarge) ||
+         (ex_par.ExControl & Ex_NoContainer) )
         return FALSE; // can't store scaling comp to sizes
-    if( !(ExControl&Ex_ExtraComp) )
+    if( !(ex_par.ExControl&Ex_ExtraComp) )
         {
         CCOM_New(NumContainer ,sv_upper, sv_left, sv_w, sv_h);
         return TRUE;
@@ -2027,7 +2018,7 @@ if( wcomp.w>=comp_max_w || wcomp.h>=comp_max_h )
 
     if( check_long_intervals(mn, scale_2) )
         { // process large intervals
-        if( scale_2 && wcomp.rw*wcomp.h<=sz_work_raster+sz_work_raster_1 )
+        if( scale_2 && cdata.wcomp.rw*cdata.wcomp.h<=(int32_t)sizeof(cdata.work_raster) )
             {
             scaleMN2work_raster(mn,sv_upper, sv_left, sv_w, sv_h, scale_2);
             locmn = work_raster2MN(); // long MN
@@ -2045,9 +2036,9 @@ if( wcomp.w>=comp_max_w || wcomp.h>=comp_max_h )
     }
 
 // normal scaling
-if( ExControl & Ex_NoContainer )
+if( ex_par.ExControl & Ex_NoContainer )
     return FALSE;
-if( !(ExControl&Ex_ExtraComp) )
+if( !(ex_par.ExControl&Ex_ExtraComp) )
     {
     CCOM_New(NumContainer, sv_upper, sv_left, sv_w, sv_h);
     return TRUE;
@@ -2058,8 +2049,8 @@ if( locmn )
     {
     store_MN(locmn,sv_upper, sv_left, sv_w, sv_h,  scale_2);
     }
-else if( (wcomp.w>=comp_max_w || wcomp.h>=comp_max_h) &&
-        (ExControl&Ex_PictureLarge) && mn )
+else if( (cdata.wcomp.w>=ex_par.comp_max_w || cdata.wcomp.h>=ex_par.comp_max_h) &&
+        (ex_par.ExControl&Ex_PictureLarge) && mn )
     {
     longMN2container(mn,sv_upper, sv_left, sv_w, sv_h, 0);
     }

@@ -59,17 +59,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "struct.h"
 #include "excdefs.h"
 #include <stddef.h>
+#include "excstate.h"
 
 Bool16 boxes_account();
 
-extern c_comp wcomp;
-extern MN * main_number_ptr;
-extern BOX * boxchain, *dl_last_in_chain;
-extern uchar lpool[];
-extern uint16_t lpool_lth;
-extern uchar work_raster[];
 extern version * start_rec, * rec_ptr;
-extern uint16_t comp_max_h, comp_max_w, comp_min_h, comp_min_w; // defined in extrcomp.c
 
 static void boxes_to_line();
 
@@ -78,7 +72,7 @@ Bool16 component_account()
  if (boxes_account())
  	{
  	boxes_to_line();
- 	wcomp.type = 0;
+ 	cdata.wcomp.type = 0;
  	return TRUE;
  	}
  return FALSE;
@@ -89,34 +83,34 @@ Bool16 boxes_account()
  MN *mn;
  BOX *bp;
  int16_t left, right, n;
- memset (&wcomp,0,sizeof(wcomp));
- mn = main_number_ptr; bp = (BOX*)(mn->mnfirstbox);
- left = bp->boxleft; right = bp->boxright; boxchain = bp;
- while ((bp = (dl_last_in_chain = bp)->boxnext) != NULL)
+ memset (&cdata.wcomp,0,sizeof(cdata.wcomp));
+ mn = cdata.main_number_ptr; bp = (BOX*)(mn->mnfirstbox);
+ left = bp->boxleft; right = bp->boxright; cdata.boxchain = bp;
+ while ((bp = (cdata.dl_last_in_chain = bp)->boxnext) != NULL)
   {
    if (bp->boxleft < left) left = bp->boxleft;
    if (bp->boxright > right) right = bp->boxright;
   }
 
- wcomp.upper = mn->mnupper; wcomp.left = left;
- wcomp.h = mn->mnlower - mn->mnupper;
- wcomp.rw = ((wcomp.w = right - left) + 7)/8;
- wcomp.nl = mn->mnlines; wcomp.begs = mn->mnbegs; wcomp.ends = mn->mnends;
+ cdata.wcomp.upper = mn->mnupper; cdata.wcomp.left = left;
+ cdata.wcomp.h = mn->mnlower - mn->mnupper;
+ cdata.wcomp.rw = ((cdata.wcomp.w = right - left) + 7)/8;
+ cdata.wcomp.nl = mn->mnlines; cdata.wcomp.begs = mn->mnbegs; cdata.wcomp.ends = mn->mnends;
 
  if (mn->mnflag & mnpicture)
     return FALSE;
 
- if ((wcomp.w >= comp_max_w) || (wcomp.h >= comp_max_h))
+ if ((cdata.wcomp.w >= ex_par.comp_max_w) || (cdata.wcomp.h >= ex_par.comp_max_h))
                         return FALSE; // check size
- if ((wcomp.w <= comp_min_w) || (wcomp.h <= comp_min_h))
+ if ((cdata.wcomp.w <= ex_par.comp_min_w) || (cdata.wcomp.h <= ex_par.comp_min_h))
                         return FALSE; // check size
 
  if (mn->mnboxcnt > great_box_count)
     return FALSE;
- if (wcomp.nl < usual_box_count)
+ if (cdata.wcomp.nl < usual_box_count)
     return TRUE;
 
- for (bp = boxchain, n=0; bp; bp = bp->boxnext)
+ for (bp = cdata.boxchain, n=0; bp; bp = bp->boxnext)
   {
    if ((bp->boxflag & BOXBEG) == 0) continue;
    if (bp->boxptr > sizeof(BOX) + sizeof(LNSTRT) + 2) {n++; continue;}
@@ -138,13 +132,13 @@ static void boxes_to_line()
  BOXINT * bip;
  int16_t x, n;
 
- bp = boxchain; lnp = (lnhead *)lpool; goto enter_loop;
+ bp = cdata.boxchain; lnp = (lnhead *)cdata.lpool; goto enter_loop;
 next_line:
  bp = bp->boxnext;
 enter_loop:
- lsp = (LNSTRT *)(bp+1); lnp->row = lsp->y - wcomp.upper;
+ lsp = (LNSTRT *)(bp+1); lnp->row = lsp->y - cdata.wcomp.upper;
  lnp->flg = bp->boxflag; ip = (interval *) (lnp+1);
- ip->l = (uchar)lsp->l; x = lsp->x - wcomp.left; (ip++)->e = (uchar)x;
+ ip->l = (uchar)lsp->l; x = lsp->x - cdata.wcomp.left; (ip++)->e = (uchar)x;
  bip = (BOXINT *)(lsp+1);
  n = (bp->boxptr - sizeof(BOX) - sizeof(LNSTRT))/sizeof(BOXINT);
 cont_box:
@@ -159,9 +153,9 @@ cont_box:
  lnp->lth = (uchar*)ip - (uchar*)lnp;
  lnp->h = (lnp->lth - sizeof(*lnp) - sizeof(*ip))/sizeof(*ip);
  lnp->flg |= bp->boxflag; lnp = (lnhead *)ip;
- if (bp != dl_last_in_chain) goto next_line;
+ if (bp != cdata.dl_last_in_chain) goto next_line;
  lnp->lth = 0;
- lpool_lth = (uchar*)lnp - lpool + sizeof (lnp->lth);
+ cdata.lpool_lth = (uchar*)lnp - cdata.lpool + sizeof (lnp->lth);
 }
 
 
@@ -185,18 +179,14 @@ int16_t MN_to_line(MN * mn)
 {
  if( !mn )
     return 0;
- main_number_ptr = mn;
+ cdata.main_number_ptr = mn;
  boxes_account();
  boxes_to_line();
- wcomp.type = 0;
+ cdata.wcomp.type = 0;
  return 0;
 }
 
 void save_component(ExtComponent *,version *,version *,uchar*,uint16_t);
-/* wcomp is defined as c_comp but extrcomp.cpp uses it as ExtComponent:
-   the two structs must stay layout-identical. */
-static_assert(sizeof(c_comp) == sizeof(ExtComponent), "c_comp/ExtComponent layout differ");
-static_assert(offsetof(c_comp, dens) == offsetof(ExtComponent, dens), "c_comp/ExtComponent layout differ");
 
 
 

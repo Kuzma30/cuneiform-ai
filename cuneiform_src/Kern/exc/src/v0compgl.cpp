@@ -59,10 +59,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "struct.h"
 #include "exc.h"
 #include "v1comp.h"
+#include "excstate.h"
 
 //      Common variables
-extern int16_t    nBlack,nWid;
-extern int32_t    ExControl;
 //      Internal functions
 static void make_seg_line (uchar* raster, int16_t width);
 
@@ -88,17 +87,17 @@ static void account_black(BWS *p,BWS *bp)
 {
 BWS *pp;
 int32_t   lbl;
-if( !(ExControl & Ex_Background) )
+if( !(ex_par.ExControl & Ex_Background) )
     return;
 p++;
 for(lbl=0,pp=bp;pp!=p;pp++)
     {
     lbl+=pp->b;
     }
-if( lbl*10>nWid*8*6 )
-    nBlack++;
+if( lbl*10>ex_par.nWid*8*6 )
+    ex_par.nBlack++;
 else
-    nBlack+=0;
+    ex_par.nBlack+=0;
 }
 
 static void make_seg_line(uchar* raster, int16_t width)

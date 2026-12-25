@@ -70,13 +70,8 @@ BWS *locomp_seglist(uchar* raster, BWS *bwsp, BWS *bwe, int16_t height, int16_t 
 
 
 
-static BWS lines[LINE_POOL_LENGTH+9];
 
-   // Oleg : 18-08-1994 : link DIFFRV.C
-   // Vald: 10-03-96 07:18pm set it const
-const uchar* segment_pool=(uchar*)lines;
 
-#define end_line_pool  (lines + LINE_POOL_LENGTH)
 #define box_alloc(bp) bp = boxalloc; boxalloc = (BOX *)((uchar*)boxalloc + BOXSIZE)
 
 
