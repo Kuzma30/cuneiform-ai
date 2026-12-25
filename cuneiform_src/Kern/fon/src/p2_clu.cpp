@@ -431,7 +431,7 @@ int16_t GetNumSym(char *NameWr) {
 
 		// stay part of raster header?
 		if (num < csize) {
-			memcpy(buf, buf + num, csize - num);
+			memmove(buf, buf + num, csize - num);
 			j = read(fh, buf + csize - num, size - csize + num);
 			if (j <= 0)
 				break;
@@ -507,7 +507,7 @@ int16_t ReadAllFromWr(char *name, uchar *buf, int16_t size, int16_t *nClu, char 
 			}
 		}
 
-		memcpy(buf, buf + num, csize - num);
+		memmove(buf, buf + num, csize - num);
 		num = csize - num;
 	}
 
@@ -1416,8 +1416,8 @@ static int16_t TestUnionOne(int16_t porog, int16_t NumAll, int16_t NumClus) {
 	  NumIn[best]++;
 	  for(j=0;j<NumAll;j++)  if(nClus[j] > i ) nClus[j]--;
 	  NumClus--;
-	  memcpy(LasIn+i,LasIn+i+1,(NumClus-i)*sizeof(int16_t));
-	  memcpy(NumIn+i,NumIn+i+1,(NumClus-i)*sizeof(int16_t));
+	  memmove(LasIn+i,LasIn+i+1,(NumClus-i)*sizeof(int16_t));
+	  memmove(NumIn+i,NumIn+i+1,(NumClus-i)*sizeof(int16_t));
 	  i--;
 	  continue;
 	 }

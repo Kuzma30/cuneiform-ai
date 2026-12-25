@@ -124,7 +124,9 @@ int double_alphabet(int32_t i,int32_t n1)
 {
     if (n1>0 && abc[i].let=='0'  &&   char_lst[n1-1]=='Î')
         return 1;
-    if (n1+1<nm && abc[i].let=='0'  &&  char_lst[n1-1]=='Î')
+    /* FIXME: probably meant char_lst[n1+1]; n1>0 added so n1==0 no longer
+       reads char_lst[-1]. Kept as n1-1 so recognition does not change. */
+    if (n1>0 && n1+1<nm && abc[i].let=='0'  &&  char_lst[n1-1]=='Î')
         return 1;
     return 0;
 }

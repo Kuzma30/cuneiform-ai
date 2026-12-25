@@ -1900,7 +1900,7 @@ static int TestAcc(int testNum,int num,KUCHKA *ku,int *sizes,uint32_t *fields)
  fir=ku[testNum].start;
  las=ku[testNum].end;
 
- memcpy(ku+testNum,ku+testNum+1,(num-testNum-1)*sizeof(KUCHKA));
+ memmove(ku+testNum,ku+testNum+1,(num-testNum-1)*sizeof(KUCHKA));
  num--;
 
  for(j=0;j<num;j++)
@@ -2073,8 +2073,8 @@ int i;
 	*maxLit=kuLit[0].end;
 	SetFields(fields, kuBig[0].field);
 	AddFields(fields, kuLit[0].field);
-	memcpy(kuBig,kuBig+1,(numBig-1)*sizeof(KUCHKA));
-	memcpy(kuLit,kuLit+1,(numLit-1)*sizeof(KUCHKA));
+	memmove(kuBig,kuBig+1,(numBig-1)*sizeof(KUCHKA));
+	memmove(kuLit,kuLit+1,(numLit-1)*sizeof(KUCHKA));
 	*pSize=(sizeBig-sizeLit+1)>>1;
 	numBig--;
 	numLit--;
@@ -2102,8 +2102,8 @@ int i;
         *bSize=sizeBig;
         *lSize=sizeLit;
 
-		memcpy(kuBig,kuBig+1,(numBig-1)*sizeof(KUCHKA));
-		memcpy(kuLit+i,kuLit+i+1,(numLit-i-1)*sizeof(KUCHKA));
+		memmove(kuBig,kuBig+1,(numBig-1)*sizeof(KUCHKA));
+		memmove(kuLit+i,kuLit+i+1,(numLit-i-1)*sizeof(KUCHKA));
 		*pSize=(sizeBig-sizeLit+1)>>1;
 		numBig--;
 		numLit--;
@@ -2124,7 +2124,7 @@ int i;
 	    *minLit=(*lSize)-(*pSize);
 	    *maxLit=(*lSize)+(*pSize);
 
-	 	memcpy(kuBig,kuBig+1,(numBig-1)*sizeof(KUCHKA));
+	 	memmove(kuBig,kuBig+1,(numBig-1)*sizeof(KUCHKA));
 		numBig--;
 		goodBig--;
 		return 1;
@@ -2148,8 +2148,8 @@ int i;
 		SetFields(fields, kuBig[i].field);
 		AddFields(fields, kuLit[0].field);
 
-		memcpy(kuBig+i,kuBig+i+1,(numBig-i-1)*sizeof(KUCHKA));
-		memcpy(kuLit,kuLit+1,(numLit-1)*sizeof(KUCHKA));
+		memmove(kuBig+i,kuBig+i+1,(numBig-i-1)*sizeof(KUCHKA));
+		memmove(kuLit,kuLit+1,(numLit-1)*sizeof(KUCHKA));
 		*pSize=(sizeBig-sizeLit+1)>>1;
 		numBig--;
 		numLit--;
@@ -2168,7 +2168,7 @@ int i;
 	    *minBig=(*bSize)-(*pSize);
 	    *maxBig=(*bSize)+(*pSize);
 
-	 	memcpy(kuLit,kuLit+1,(numLit-1)*sizeof(KUCHKA));
+	 	memmove(kuLit,kuLit+1,(numLit-1)*sizeof(KUCHKA));
 		numLit--;
 		goodLit--;
 		return 1;

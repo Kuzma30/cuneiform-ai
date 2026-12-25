@@ -1043,7 +1043,7 @@ static void make_func()
  struct short_line_header *l_ptr;
  struct segment  *s_ptr;
  int16_t n,x,y,z,bd,bn, cps,cpn, u,p;
- char *h1, *h2, *h3, *f1, *f2, *f3, *cb, *cp;
+ char *h1, *h2, *f1, *f2, *cb, *cp;
 
  totalh=0;
  for (n=0; n < t_height; n++)
@@ -1067,11 +1067,12 @@ static void make_func()
    linumsx[x]=p+1;
    }
   }
- for (n=0, h1=&heads[0], h2=&heads[1], h3=&heads[-1],
-	   f1=&foots[0], f2=&foots[1], f3=&foots[-1],
+ /* h1[-1]/f1[-1] (row above) are only read for n>0; &heads[-1] was UB */
+ for (n=0, h1=&heads[0], h2=&heads[1],
+	   f1=&foots[0], f2=&foots[1],
 	   cb=&bodyes[0],cp=&cut_place[0];
       n < totalh;
-      n++, h1++, h2++, h3++, f1++, f2++, f3++, cb++, cp++)
+      n++, h1++, h2++, f1++, f2++, cb++, cp++)
   {
    if (n==(totalh-1)) { bd=127; goto back; }
    if ((u=*h2) > (x=*h1))
@@ -1097,9 +1098,9 @@ static void make_func()
      bd=x-z; goto back;
   back:
    if (n==0) { *cp=(char)cps; *cb=(char)bd; continue; }
-   if ((u=*h3) > (x=*h1))
+   if ((u=h1[-1]) > (x=*h1))
     {
-     cpn=x; y=*f3;
+     cpn=x; y=f1[-1];
      if (y == x)   { bn=1; goto compl_; }
      z=*f1;
      if (y > z)  { bn=x-y+1; goto compl_; }
@@ -1107,14 +1108,14 @@ static void make_func()
      bn=x-z; goto compl_;
     }
 
-   if (u == x)   // *h3 == *h1
+   if (u == x)   // h1[-1] == *h1
     {
-     cpn=x; y=*f3; z=*f1;
+     cpn=x; y=f1[-1]; z=*f1;
      if (y > z) { bn=x-y+1; goto compl_; }
      bn=x-z; goto compl_;
     }
-   // else (*h3 < * h1)
-     cpn=u+1; y=*f3; z=*f1;
+   // else (h1[-1] < *h1)
+     cpn=u+1; y=f1[-1]; z=*f1;
      if (u == z) { bn=1; goto compl_; }
      if (y > z)  { bn=x-y+1; goto compl_; }
      bn=x-z; goto compl_;

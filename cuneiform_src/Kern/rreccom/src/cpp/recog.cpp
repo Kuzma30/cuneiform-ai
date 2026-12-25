@@ -261,7 +261,7 @@ void make_raster(CCOM_comp* pcomp)
 
 			while (l > 8) { w = 0xff00 >> sh; *p |= w & 0xff; *(--p) |= w>>8; l-=8; }
 
-			w = make_fill[l]; w = w << (8-sh); *p |= w & 0xff; *(p-1) |= w >> 8;
+			w = make_fill[l]; w = w << (8-sh); *p |= w & 0xff; if (w >> 8) *(p-1) |= w >> 8; /* no read before the buffer when nothing spills */
 			pp += pcomp->rw;
 			ip++; //+= sizeof(CCOM_interval);
 		}

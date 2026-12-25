@@ -97,7 +97,7 @@ static uchar raster[VERTMAX*HORMAX];                      //O.S.
 static struct val {int32_t b,e,y,c;} val[NVALMAX];
 static struct extr {uchar x,incl,h;} extr[NEXTRMAX];
 static int32_t ps,H,W,/*lr,*/mdl,dl,dr,horsz,MD,nval,nextr,nstick;
-struct pairs {uchar b,e;};
+struct baton_pairs {uchar b,e;};  /* skew.cpp has a different struct baton_pairs */
 
 static int32_t line_to_hist(lnhead *);
 static int32_t sticks_find();
@@ -105,7 +105,7 @@ static int32_t test_extr(int32_t,int32_t,int32_t);
 static void ordextr();
 static Bool is_stick(struct extr*);
 static int32_t typend(STICK *,int32_t);
-static int32_t bend(int32_t,struct pairs *);
+static int32_t bend(int32_t,struct baton_pairs *);
 static void ordsticks();
 
 int32_t tab_incl[VERTMAX*NINCLMAX];
@@ -460,7 +460,7 @@ static int32_t typend(STICK *st,int32_t mode)
 //                    1 - about right bend
 //                    2 - right bend
  {
- struct pairs val[VERTMAX/3];
+ struct baton_pairs val[VERTMAX/3];
  int32_t l,ll,y,yb,ye,dy,x,x0,xm,dx,i,incl,h;                        //20.02.97
  int32_t r;                                                          //20.02.97
 
@@ -505,7 +505,7 @@ static int32_t typend(STICK *st,int32_t mode)
  return r;
  }
 
-static int32_t bend(int32_t l,struct pairs *val)
+static int32_t bend(int32_t l,struct baton_pairs *val)
  {
  int32_t r,s,i,x;                                                    //20.02.97
 

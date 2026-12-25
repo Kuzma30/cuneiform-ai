@@ -72,8 +72,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include"compat_defs.h"
 
 // SMAP.C
-extern	Bool16	snap_monitor_ori(CSTR_line *snap_line, int32_t num_lines);
-extern	Bool16	snap_activity(uchar a);
+extern	Bool	snap_monitor_ori(CSTR_line *snap_line, int32_t num_lines);
+extern	Bool	snap_activity(uchar a);
 extern	uchar	db_status;
 extern	Bool	snap_show_text(const char *txt);
 // ERECTION.C

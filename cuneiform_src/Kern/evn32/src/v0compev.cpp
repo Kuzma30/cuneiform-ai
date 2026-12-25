@@ -136,7 +136,7 @@ uint16_t events_recog()
 	 {
 		 if( seek_responce[i]==0 )
 		 {
-			memcpy(seek_responce+i,seek_responce+i+1,nv-i-1);
+			memmove(seek_responce+i,seek_responce+i+1,nv-i-1);
 			nv--;
 			i--;
 		 }

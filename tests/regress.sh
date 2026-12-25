@@ -3,6 +3,8 @@
 # compare with reference outputs.
 #   tests/regress.sh <build-dir> <out-dir> [ref-dir]
 # Without ref-dir it only produces outputs (use this to create references).
+# Reference outputs of the current tree are kept in tests/expected.
+# Exit status is 1 if any case differs or fails.
 set -u
 src=$(cd "$(dirname "$0")/.." && pwd)
 build=$(cd "$1" && pwd); out=$2; ref=${3:-}
@@ -15,7 +17,7 @@ images/clip.bmp|eng|
 images/clipb.bmp|eng|
 tests/data/phototest.bmp|eng|--singlecolumn
 tests/data/book_1.bmp|rus|"
-echo "$cases" | while IFS='|' read img lang extra; do
+while IFS='|' read img lang extra; do
   name=$(basename "$img" .bmp)
   for fmt in text html hocr rtf native; do
     o="$out/$name.$lang.$fmt"
@@ -28,4 +30,7 @@ echo "$cases" | while IFS='|' read img lang extra; do
     fi
     echo "$name $lang $fmt $status"
   done
-done
+done <<EOF
+$cases
+EOF
+exit $fail

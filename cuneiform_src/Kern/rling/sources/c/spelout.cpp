@@ -90,7 +90,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 extern dQ SPQ;                        //Q;                        /* ED-file access common structure */
 #ifdef ART
-extern struct artstr artbase[24];
+extern struct artstr artbase[MAX_ARTS];  /* was [24]; defined [MAX_ARTS] in spelart.cpp */
    /* base of artificial changes      */
 #endif
 #ifdef  RUS_ENG_LANG

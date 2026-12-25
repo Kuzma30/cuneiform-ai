@@ -67,7 +67,7 @@ if( p>=pe )
     return FALSE;
 sh = end & 7;
 while (len > 8)   { w = 0xff00 >> sh;*p |= w & 0xff; *(--p) |= w>>8; len-=8; }
-w = make_fill[len]; w = w << (8-sh); *p |= w & 0xff; *(p-1) |= w >> 8;
+w = make_fill[len]; w = w << (8-sh); *p |= w & 0xff; if (w >> 8) *(p-1) |= w >> 8; /* no read before the buffer when nothing spills */
 return TRUE;
 }
 

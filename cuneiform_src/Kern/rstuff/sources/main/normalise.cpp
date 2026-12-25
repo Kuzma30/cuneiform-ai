@@ -1253,8 +1253,8 @@ Bool32 CalcIncline(PRSPreProcessImage Image)
 	if (ret!=RV_TRUE)
 		return ret;
 
-	SMetric_SetImportData(SMetric_ResolX, (void *)info.DPIX);
-	SMetric_SetImportData(SMetric_ResolY, (void *)info.DPIY);
+	SMetric_SetImportData(SMetric_ResolX, (void *)(intptr_t)info.DPIX);
+	SMetric_SetImportData(SMetric_ResolY, (void *)(intptr_t)info.DPIY);
 	ret = SMetric_FindMainSkew ((void *)(&MainBuff), cWork, SizeWork, &Skew
 			, &SkewLocVerLin, &RcReg, SkewReg, Str, CalcMuchSkew, TalkMuchSkew);
 	if (ret!=RV_TRUE)

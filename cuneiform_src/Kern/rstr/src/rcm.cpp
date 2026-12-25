@@ -170,7 +170,7 @@ uchar valid_word_number = 0;
 version * start_rec, *rec_ptr;
 int16_t text_findstat(char * w);
 uchar db_pass;
-uchar string[8192];
+uchar string[8192];  /* seen as "union Work string" through cuthdr.h */
 uint16_t lpool_lth;
 uchar lpool[LPOOL_SIZE];
 int32_t Flag_Courier = FALSE;

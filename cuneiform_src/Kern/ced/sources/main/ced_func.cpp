@@ -744,7 +744,7 @@ Bool32	CED_FormattedWrite(char * fileName, CEDPage *page)
 	CEDChar *tmpChr;
 	HANDLE hFile=Open(0, (pchar)fileName,OSF_CREATE|OSF_BINARY|OSF_WRITE);
 	fragm_disk_descr fdd;
-	pageDescr pd;
+	pageDescr pd; memset(&pd,0,sizeof(pd));  /* no stack garbage in the file */
 
 	if (!hFile)
 	{
@@ -752,7 +752,7 @@ Bool32	CED_FormattedWrite(char * fileName, CEDPage *page)
 		return FALSE;
 	}
 	//Write header
-	sheet_disk_descr sdd;
+	sheet_disk_descr sdd; memset(&sdd,0,sizeof(sdd));  /* no stack garbage in the file */
 	sdd.code=SS_SHEET_DESCR;
 	sdd.quant_fragm=1;
 	sdd.sheet_numb=page->pageNumber;
@@ -787,7 +787,7 @@ Bool32	CED_FormattedWrite(char * fileName, CEDPage *page)
 	{
 		CEDSection * sect=page->GetSection(sec);
 		int i;
-		sectParams1	sp;
+		sectParams1	sp; memset(&sp,0,sizeof(sp));  /* no stack garbage in the file */
 		sp.bottomMargin=sect->borders.bottom;
 		sp.topMargin=sect->borders.top;
 		sp.leftMargin=sect->borders.left;
@@ -800,7 +800,7 @@ Bool32	CED_FormattedWrite(char * fileName, CEDPage *page)
 			if (!Write(hFile,(pchar)&(sect->colInfo[i].width),4)) goto ED_WRITE_END;
 		for (i=0;i<sect->numSnakeCols;i++)
 			if (!Write(hFile,(pchar)&(sect->colInfo[i].space),4)) goto ED_WRITE_END;
-		sectParams2	sp2;
+		sectParams2	sp2; memset(&sp2,0,sizeof(sp2));  /* no stack garbage in the file */
 		sp2.footerY=sect->footerY;
 		sp2.headerY=sect->headerY;
 		sp2.width=sect->width;
@@ -816,12 +816,12 @@ Bool32	CED_FormattedWrite(char * fileName, CEDPage *page)
 		CEDParagraph* hPara=sect->paragraphs;
 		while (hPara&&hPara->parentNumber==sec)
 		{
-			rowParam rp;
+			rowParam	rp; memset(&rp,0,sizeof(rp));  /* no stack garbage in the file */
 			edRowDescr *rd;
-			cellParam cp;
+			cellParam	cp; memset(&cp,0,sizeof(cp));  /* no stack garbage in the file */
 			edCellDescr *cd;
 			edFrameDescr *fd;
-			frameParam fp;
+			frameParam	fp; memset(&fp,0,sizeof(fp));  /* no stack garbage in the file */
 			switch (hPara->type)
 			{
 			default:
@@ -914,17 +914,17 @@ Bool32	CED_FormattedWrite(char * fileName, CEDPage *page)
 	tmpChr=page->GetChar(0);
 	if (tmpChr)
 	{
-		font_kegl fk;
+		font_kegl fk; memset(&fk,0,sizeof(fk));  /* no stack garbage in the file */
 		fk.code=SS_FONT_KEGL;
 		font=fk.new_font=tmpChr->fontAttribs;
 		kegl=fk.new_kegl=tmpChr->fontHeight;
 		if (!Write(hFile,(pchar)&fk,sizeof(fk))) goto ED_WRITE_END;
-		charParams chp;
+		charParams	chp; memset(&chp,0,sizeof(chp));  /* no stack garbage in the file */
 		chp.fontNumber=fontNum=tmpChr->fontNum;
 		chp.foregroundColor=foregroundColor=tmpChr->foregroundColor;
 		chp.backgroundColor=backgroundColor=tmpChr->backgroundColor;
 		if (!WriteExtCode(hFile,EDEXT_CHAR,&chp,sizeof(chp))) goto ED_WRITE_END;
-		EdTagLanguage fl;
+		EdTagLanguage fl; memset(&fl,0,sizeof(fl));  /* no stack garbage in the file */
 		fl.code=SS_LANGUAGE;
 		fl.language=lang=tmpChr->fontLang;
 		if (!Write(hFile,(pchar)&fl,sizeof(fl))) goto ED_WRITE_END;
@@ -946,7 +946,7 @@ Bool32	CED_FormattedWrite(char * fileName, CEDPage *page)
 				do
 				{
 					line->SetCurChar(chr);
-					bit_map_ref bmr;
+					bit_map_ref bmr; memset(&bmr,0,sizeof(bmr));  /* no stack garbage in the file */
 					bmr.code=SS_BITMAP_REF;
 					bmr.col=(uint16_t)chr->layout.left;
 					bmr.row=(uint16_t)chr->layout.top;
@@ -955,7 +955,7 @@ Bool32	CED_FormattedWrite(char * fileName, CEDPage *page)
 					if (!Write(hFile,(pchar)(&bmr),sizeof(bmr))) goto ED_WRITE_END;
 					if(chr->fontHeight!=kegl||chr->fontAttribs!=font)
 					{
-						font_kegl fk;
+						font_kegl fk; memset(&fk,0,sizeof(fk));  /* no stack garbage in the file */
 						fk.code=SS_FONT_KEGL;
 						font=fk.new_font=chr->fontAttribs;
 						kegl=fk.new_kegl=chr->fontHeight;
@@ -963,7 +963,7 @@ Bool32	CED_FormattedWrite(char * fileName, CEDPage *page)
 					}
 					if(chr->fontNum!=fontNum||chr->foregroundColor!=foregroundColor||chr->backgroundColor!=backgroundColor)
 					{
-						charParams chp;
+						charParams	chp; memset(&chp,0,sizeof(chp));  /* no stack garbage in the file */
 						chp.fontNumber=fontNum=chr->fontNum;
 						chp.foregroundColor=foregroundColor=chr->foregroundColor;
 						chp.backgroundColor=backgroundColor=chr->backgroundColor;
@@ -971,7 +971,7 @@ Bool32	CED_FormattedWrite(char * fileName, CEDPage *page)
 					}
 					if(chr->fontLang!=lang)
 					{
-						EdTagLanguage fl;
+						EdTagLanguage fl; memset(&fl,0,sizeof(fl));  /* no stack garbage in the file */
 						fl.code=SS_LANGUAGE;
 						fl.language=lang=chr->fontLang;
 						if (!Write(hFile,(pchar)&fl,sizeof(fl))) goto ED_WRITE_END;
@@ -982,7 +982,7 @@ Bool32	CED_FormattedWrite(char * fileName, CEDPage *page)
 					}
 					else
 					{
-						letterEx l;
+						letterEx l; memset(&l,0,sizeof(l));  /* no stack garbage in the file */
 						l.alternative=' ';
 						l.probability=254;
 						if (!Write(hFile,(pchar)&l,sizeof(letterEx))) goto ED_WRITE_END;
@@ -992,7 +992,7 @@ Bool32	CED_FormattedWrite(char * fileName, CEDPage *page)
 			}
 			if (line->hardBreak||line->defChrFontHeight>0)
 			{
-				line_beg lb;
+				line_beg lb; memset(&lb,0,sizeof(lb));  /* no stack garbage in the file */
 				lb.code=SS_LINE_BEG;
 				lb.base_line=!line->hardBreak;
 				lb.height=line->defChrFontHeight;
@@ -1029,7 +1029,7 @@ Bool32 WriteFontTable(HANDLE hFile, CEDPage* page)
 	}
 	if (!WriteExtCode(hFile,EDEXT_FONTS,0,0,len+sizeof(fontDiscr)*page->fontsUsed)) return FALSE;
 
-	fontDiscr fond;
+	fontDiscr fond; memset(&fond,0,sizeof(fond));  /* no stack garbage in the file */
 	for (q=0;q<page->fontsUsed;q++)
 	{
 		page->GetFont(q,&(fond.fontNumber),&(fond.fontPitchAndFamily),
@@ -1045,7 +1045,7 @@ Bool32 WriteFontTable(HANDLE hFile, CEDPage* page)
 
 Bool32 WriteTiffDescr(HANDLE hFile, CEDPage* page)
 {
-	originalImageDesc fond;
+	originalImageDesc fond; memset(&fond,0,sizeof(fond));  /* no stack garbage in the file */
 	fond.height=page->sizeOfImage.cy;
 	fond.width=page->sizeOfImage.cx;
 	fond.pageNum=page->pageNumber;
@@ -1071,7 +1071,7 @@ Bool32 WritePictTable(HANDLE hFile, CEDPage* page)
 	}
 	if (!WriteExtCode(hFile,EDEXT_PICS,0,0,len+sizeof(pictDescr)*page->picsUsed)) return FALSE;
 
-	pictDescr picd;
+	pictDescr picd; memset(&picd,0,sizeof(picd));  /* no stack garbage in the file */
 	for (q=0;q<page->picsUsed;q++)
 	{
 		picd.pictAlign=page->picsTable[q].pictAlign;
@@ -1093,7 +1093,7 @@ Bool32 WritePictTable(HANDLE hFile, CEDPage* page)
 
 Bool32 WritePara(HANDLE hFile,CEDParagraph* hPara)
 {
-	paraParams pard;
+	paraParams	pard; memset(&pard,0,sizeof(pard));  /* no stack garbage in the file */
 	if (!WriteRemark(hFile,SSR_FRAG_TYPE,hPara->alignment)) return FALSE;
 	pard.color=hPara->color;
 	pard.spaceBefore=hPara->interval.cx;
@@ -1125,7 +1125,7 @@ Bool32 WriteExtCode(HANDLE hFile,int Ecode, void* object, int lenOfObj, int extr
 {
 	if (!(Ecode&0x8000))
 	{
-		edExtention ext;
+		edExtention ext; memset(&ext,0,sizeof(ext));  /* no stack garbage in the file */
 		ext.code=SS_EXTENTION;
 		ext.Ecode=Ecode;
 		ext.length=lenOfObj+extraLen+sizeof(ext);
@@ -1133,7 +1133,7 @@ Bool32 WriteExtCode(HANDLE hFile,int Ecode, void* object, int lenOfObj, int extr
 	}
 	else
 	{
-		edExtentionNew ext;
+		edExtentionNew ext; memset(&ext,0,sizeof(ext));  /* no stack garbage in the file */
 		ext.code=SS_EXTENTION;
 		ext.Ecode=Ecode;
 		ext.length=lenOfObj+extraLen+sizeof(ext);
@@ -1146,7 +1146,7 @@ Bool32 WriteExtCode(HANDLE hFile,int Ecode, void* object, int lenOfObj, int extr
 
 Bool32 WriteRemark(HANDLE hFile,int type, int object)
 {
-	text_ref tr;
+	text_ref tr; memset(&tr,0,sizeof(tr));  /* no stack garbage in the file */
 	tr.code=SS_REMARK;
 	tr.type=type;
 	tr.object=object;

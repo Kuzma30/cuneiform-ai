@@ -199,7 +199,8 @@ puchar make_raster() {
 			w = make_fill[l];
 			w = w << (8 - sh);
 			*p |= w & 0xff;
-			*(p - 1) |= w >> 8;
+			if (w >> 8) /* no read before the buffer when nothing spills */
+				*(p - 1) |= w >> 8;
 			pp += wcomp.rw;
 		}
 		lp = (lnhead *) ip;
@@ -232,7 +233,8 @@ puchar make_extended_raster(c_comp *cp) {
 			w = make_fill[l];
 			w = w << (8 - sh);
 			*p |= w & 0xff;
-			*(p - 1) |= w >> 8;
+			if (w >> 8) /* no read before the buffer when nothing spills */
+				*(p - 1) |= w >> 8;
 			pp += wd;
 		}
 		lp = (lnhead *) ((puchar) ip - sizeof(uint16_t));

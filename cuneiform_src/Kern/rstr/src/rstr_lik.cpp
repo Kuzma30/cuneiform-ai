@@ -785,7 +785,7 @@ int16_t cut_by_posu(cell *C, uchar chr, int16_t wp, uchar flg, uchar arg)
     if (Nb3<=0) break;
     if ((i=cpsu(bot-b3)) < 0) goto cut;
     if (i > 7) break;
-    if (memchr("[]{}",chr,4))
+    if (memchr("[]{}",chr,4) && i < 7)  /* i==7 used to read ptd3[8], past the array */
      i++;
     pen_dn=ptd3[i]; break;
    case 4:

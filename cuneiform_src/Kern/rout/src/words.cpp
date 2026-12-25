@@ -122,11 +122,12 @@ Bool WordsControl(
 		case BROWSE_LINE_START:
 			// Начало строки
 			{
-			Byte c = *(gMemCur-1);	// Предыдущий символ
+			/* nothing before the first character of the buffer */
+			Byte c = (gMemCur > gMemStart) ? *(gMemCur-1) : 0;	// Предыдущий символ
 			if (gLastEOL &&			// Предыдущая строка
 				c &&				// Не кончается нулем
 				!IsEOL(c) &&		// Нет конца строки текста
-				!(gFormat==ROUT_FMT_HTML && // Нет конца строки HTML
+				!(gFormat==ROUT_FMT_HTML && gMemCur - gMemStart >= 4 && // Нет конца строки HTML
 				  !memcmp("<br>",(char*)gMemCur-4,4)
 				 ) &&
 				c != ' '			// На конце не пробел
@@ -204,7 +205,7 @@ Bool WordEnd()
 		{
 		// Стереть дефис и пробел между строками
 		long lth = 2;
-		memcpy(gDefis, gDefis + lth,
+		memmove(gDefis, gDefis + lth,
 			   gMemCur - gDefis - lth);
 		gMemCur -= lth;
 		*gMemCur = 0;

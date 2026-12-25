@@ -1371,12 +1371,11 @@ int  heiY;
 
 #include "cstr.h"
 
-#ifndef WIN32
-typedef struct tagRECT {int left,top,right,bottom;} RECT;
-#endif
+/* own rectangle type: compat_defs.h RECT has a different member order */
+struct BOU_RECT {int left,top,right,bottom;};
 
 // return - bytes in row
-static int GetCommonSize(CSTR_rast fir,CSTR_rast last,RECT *rect)
+static int GetCommonSize(CSTR_rast fir,CSTR_rast last,BOU_RECT *rect)
 {
  CSTR_rast_attr attr;
 
@@ -1405,7 +1404,7 @@ static int GetCommonSize(CSTR_rast fir,CSTR_rast last,RECT *rect)
 }
 ///////////////
 static int FillInBuf(uchar *inBuf,int xbyte,int yrow,CSTR_rast fir,CSTR_rast las,
-					 RECT *rect)
+					 BOU_RECT *rect)
 {
  CSTR_rast_attr attr;
  RecRaster recRast;
@@ -1449,7 +1448,7 @@ static int FillInBuf(uchar *inBuf,int xbyte,int yrow,CSTR_rast fir,CSTR_rast las
 }
 ///////////////
 static int RemoveRight(uchar *buff,int startX,int xbyte,int yrow,int *bou,
-					   RECT *rect)
+					   BOU_RECT *rect)
 {
 	int i,j,k;
 	uchar *buf;
@@ -1499,7 +1498,7 @@ static int RemoveRight(uchar *buff,int startX,int xbyte,int yrow,int *bou,
 // use bufrazmaz as temporary buffer
 static int GetAsRecRaster(uchar *inBuf,int xbit,int yrow,
 						  RecRaster *rec, int nInStack,
-						  RECT *rect)
+						  BOU_RECT *rect)
 {
  int *bou;
  int xbyte=(xbit+7)>>3;
@@ -1639,7 +1638,7 @@ static int PutNewRasters(uchar *inBuf,int xbit,int yrow,CSTR_rast outFir,
    CSTR_rast rastOut=outFir;
    CSTR_rast_attr attr={0};
    RecVersions vers;
-   RECT rect;
+   BOU_RECT rect;
    FonSpecInfo specInfo;
 
 
@@ -1747,7 +1746,7 @@ FON_FUNC(int) FONRecogGlue(CSTR_rast firLeo,CSTR_rast lasLeo,
  FONBASE *fonbase = GetStaticFonbase();
  welet *wl;
  int numWel;
- RECT wordRect;
+ BOU_RECT wordRect;
  uchar *inBuf=NULL;
  int xbyte,xbit,yrow;
  int porog=20;
@@ -1872,7 +1871,7 @@ FON_FUNC(int32_t) FONRecog2Glue(CSTR_rast firLeo,CSTR_rast lasLeo,
  int i,j,k;
  int better;
  int numAlt;
- RECT wordRect;
+ BOU_RECT wordRect;
  CSTR_rast rst;
  CSTR_rast_attr attr;
  RecVersions vers;
@@ -2058,7 +2057,7 @@ FON_FUNC(int32_t) FONRecogBroken(CSTR_rast firLeo,CSTR_rast lasLeo,
 {
  int xbyte,xbit,yrow;
  int numAlt;
- RECT wordRect;
+ BOU_RECT wordRect;
  CSTR_rast rst,rastOut;
  CSTR_rast_attr attr;
  RecRaster recRast;

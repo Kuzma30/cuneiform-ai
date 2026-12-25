@@ -188,6 +188,8 @@ int32_t RegQueryValueEx(HKEY hKey, const char * lpValueName, LPDWORD lpReserved,
 }
 
 Bool GetClientRect(HWND hWnd, LPRECT lpRect) {
+	if (lpRect)  /* no windows here: report an empty rect, not garbage */
+		lpRect->left = lpRect->top = lpRect->right = lpRect->bottom = 0;
 	return 0;
 }
 
@@ -420,6 +422,13 @@ HFONT CreateFont(int nHeight, int nWidth, int nEscapement, int nOrientation,
 }
 
 Bool GetTextExtentPoint32(HDC hdc, const char * lpString, int c, LPSIZE lpSize) {
+	/* No text metrics on this platform. Callers ignore the return value and
+	   read *lpSize, which used to be left as stack garbage (random font
+	   sizes in RTF). Report an empty extent: "the text always fits". */
+	if (lpSize) {
+		lpSize->cx = 0;
+		lpSize->cy = 0;
+	}
 	return 0;
 }
 

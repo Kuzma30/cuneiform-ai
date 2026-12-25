@@ -3592,7 +3592,7 @@ static cell *recover_path(void *kita, raster *r, struct cut_elm *cut_list,
                 Nd -= top.n;                 //удаляем верхние dust'ы
               if ( !(seci0->gvarm & low_dust) )
               {                            //удаляем нижние dust'ы
-                memcpy(&dcell[box.n],&dcell[box.n+bottom.n],
+                memmove(&dcell[box.n],&dcell[box.n+bottom.n],
                        sizeof(cell *)*top.n);
                 Nd -= bottom.n;
               }

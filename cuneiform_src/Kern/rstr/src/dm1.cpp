@@ -1467,7 +1467,7 @@ void make_all_cuts()
 //
  {
 #ifdef NEW_TM        //10.4.95
- extern int16_t TM_check_active;
+ extern Bool TM_check_active;  /* defined Bool in tm.cpp */
 #endif
 
  void  *CK1, *KITA, *KITA1;

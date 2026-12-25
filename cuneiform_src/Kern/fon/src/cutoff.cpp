@@ -140,7 +140,7 @@ int16_t MakeIdeal(welet *wel,int16_t porog)
 	rr=wel->raster+newstarty*WR_MAX_WIDTH+newstartx;
 	rr1=rr+sdvigy*WR_MAX_WIDTH+sdvigx;
 	for(i=0;i<newsy;i++,rr+=WR_MAX_WIDTH,rr1+=WR_MAX_WIDTH)
-	 memcpy(rr,rr1,newsx);
+	 memmove(rr,rr1,newsx);  /* rows overlap when sdvigy==0 */
   }
  else if(sdvigy==0 &&sdvigx < 0)   // move right
   {
@@ -153,7 +153,7 @@ int16_t MakeIdeal(welet *wel,int16_t porog)
 	rr=wel->raster+(newstarty+newsy-1)*WR_MAX_WIDTH+newstartx;
 	rr1=rr+sdvigy*WR_MAX_WIDTH+sdvigx;
 	for(i=0;i<newsy;i++,rr-=WR_MAX_WIDTH,rr1-=WR_MAX_WIDTH)
-	 memcpy(rr,rr1,newsx);
+	 memmove(rr,rr1,newsx);
   }
 
    // if set distance - not need set 0-s !

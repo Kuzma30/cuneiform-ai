@@ -80,8 +80,9 @@ extern uchar lpool[];
 extern uchar* events_tree_rt;
 extern uchar evline[], evline1[];
 extern VAR evvars[64], * evendvar;
-extern uchar evrow_b1, evrow_b2, evrow_b3, evrow_b4;
-extern uchar evcol_b1, evcol_b2, evcol_b3, evcol_b4, evcol_b5;
+/* defined uint16_t in v0compev.cpp (was declared uchar here) */
+extern uint16_t evrow_b1, evrow_b2, evrow_b3, evrow_b4;
+extern uint16_t evcol_b1, evcol_b2, evcol_b3, evcol_b4, evcol_b5;
 extern uchar* seek_responce;
 extern MN *main_number_ptr;
 extern BOX *boxchain, *dl_last_in_chain;
@@ -143,7 +144,7 @@ if(0)
 	 {
 		 if( seek_responce[i]==0 )
 		 {
-			memcpy(seek_responce+i,seek_responce+i+1,n-i-1);
+			memmove(seek_responce+i,seek_responce+i+1,n-i-1);
 			n--;
 			i--;
 		 }

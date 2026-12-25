@@ -181,7 +181,7 @@ Bool32 CRptDlgMap::Load(const char* pFileName)
 			}
 			string key_str(curr_str.begin(),pEql);
 			++pEql;
-			mp[key_str]=atoi((const char*)*pEql);
+			mp[key_str]=atoi(curr_str.c_str()+(pEql-curr_str.begin())); // was atoi((const char*)*pEql): a char used as a pointer
 		};
 		return bRes;
 	}

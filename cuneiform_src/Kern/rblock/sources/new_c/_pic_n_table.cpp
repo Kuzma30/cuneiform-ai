@@ -158,7 +158,7 @@ void DeleteRoot(ROOT * lpRoot)
 		nn = nRoots - nn-100;
 		//nn = nn/2;
 		nn = (pRoots+nRoots)-lpRoot-1;
-		memcpy(lpRoot,lpRoot+1, nn*sizeof(ROOT));
+		memmove(lpRoot,lpRoot+1, nn*sizeof(ROOT));
 	//}
 
 	nRoots --;

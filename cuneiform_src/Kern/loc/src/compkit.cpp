@@ -177,7 +177,7 @@ uchar* make_raster()
     {
      p = pp + (x>>3); sh = x & 7;
      while (l > 8) { w = 0xff00 >> sh; *p |= w & 0xff; *(--p) |= w>>8; l-=8; }
-     w = make_fill[l]; w = w << (8-sh); *p |= w & 0xff; *(p-1) |= w >> 8;
+     w = make_fill[l]; w = w << (8-sh); *p |= w & 0xff; if (w >> 8) *(p-1) |= w >> 8; /* no read before the buffer when nothing spills */
      pp += wcomp.rw;
     }
    lp = (lnhead *)ip;
@@ -203,7 +203,7 @@ uchar* make_extended_raster(c_comp *cp)
     {
      p = pp + (x>>3); sh = x & 7;
      while (l > 8) { w = 0xff00 >> sh; *p |= w & 0xff; *(--p) |= w>>8; l-=8; }
-     w = make_fill[l]; w = w << (8-sh); *p |= w & 0xff; *(p-1) |= w >> 8;
+     w = make_fill[l]; w = w << (8-sh); *p |= w & 0xff; if (w >> 8) *(p-1) |= w >> 8; /* no read before the buffer when nothing spills */
      pp += wd;
     }
    lp = (lnhead *)((uchar*)ip - sizeof(uint16_t));

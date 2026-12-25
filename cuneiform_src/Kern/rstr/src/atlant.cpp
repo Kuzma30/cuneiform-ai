@@ -243,7 +243,8 @@ void atlant(cell *AA, s_glue *GL, int16_t flag, int16_t flag_m)
   hhw = hh2;
   while (1)
    {
-    if (at_roof[hh2] != eleg)    { hh2--; break; }
+    /* bounds: at_sum has 64 entries; hh2 used to run past it */
+    if (hh2 >= (int16_t)sizeof(at_sum) || at_roof[hh2] != eleg)    { hh2--; break; }
     if (abs(at_sum[hh2]-i) <= 3) { hhw=hh2; hh2++; continue; }
     if (fleg) { hh2=hhw; break; }
     fleg=1;
@@ -253,7 +254,8 @@ void atlant(cell *AA, s_glue *GL, int16_t flag, int16_t flag_m)
   hhw = hh1;
   while (1)
   {
-    if (at_roof[hh1] != eleg)   { hh1++; break; }
+    /* bounds: hh1 used to reach -1 and read the previous global */
+    if (hh1 < 0 || at_roof[hh1] != eleg)   { hh1++; break; }
     if (abs(at_sum[hh1]-i) < 3) { hhw=hh1; hh1--; continue; }
     if (fleg) { hh1=hhw; break; }
     fleg=1;

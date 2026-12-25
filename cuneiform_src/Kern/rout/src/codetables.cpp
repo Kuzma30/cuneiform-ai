@@ -674,6 +674,13 @@ Bool UpdateActiveCodeTable()
 		case ROUT_CODE_UTF8:   indexCodeTable  = 1; break; // use ansi code table, convert to utf8 later
 		}
 
+	/* SetActiveCode() runs before SetLanguage(), while gLanguage is still -1:
+	   that used to index ansi_table[-1]. SetLanguage() calls us again. */
+	if ( gLanguage < 0 || gLanguage >= PUMA_LANG_TOTAL )
+		{
+		gActiveCodeTable = NULL;
+		return FALSE;
+		}
 	gActiveCodeTable = code_table[indexCodeTable ][gLanguage];
 	if ( !gActiveCodeTable )
 		{

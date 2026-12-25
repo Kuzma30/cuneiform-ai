@@ -181,6 +181,8 @@ union Work
  };
 
 extern union Work string;
+/* defined in rcm.cpp as uchar string[8192] */
+static_assert(sizeof(union Work) <= 8192, "union Work does not fit in rcm.cpp string[]");
 #define W string
 
 // atlant's memory

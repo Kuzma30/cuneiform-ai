@@ -74,7 +74,7 @@ extern uchar *EVN_GetSegmentPool (void);
 
 #include "compat_defs.h"
 
-extern uchar digital_string_penalty;
+extern int16_t digital_string_penalty;  /* defined int16_t in alphabet.cpp */
 //AK for debug
 static int32_t * AK_deb;
 /*============ Import functions ==================*/
@@ -2540,9 +2540,12 @@ if( max*4 > (h-2)*3 )
  if( h > 18 ) pen = 12; // not round by right abris
  for(i=0;i < h;i++){ // find big jumps
  if( r_abris[i] < index ) continue;
-  if(abs(r_abris[i] - r_abris[i-1]) > 2 )
-    if(abs(r_abris[i] - r_abris[i-1]) - 2 < sizeof futuris )
-	  pen += futuris[abs(r_abris[i] - r_abris[i-1]) - 2 - 1];
+  /* FIXME: for i==0 this read r_abris[-1], which is l_abris[79] (the arrays
+     are declared together). Made explicit to keep results unchanged. */
+  int16_t prev = i ? r_abris[i-1] : l_abris[79];
+  if(abs(r_abris[i] - prev) > 2 )
+    if(abs(r_abris[i] - prev) - 2 < sizeof futuris )
+	  pen += futuris[abs(r_abris[i] - prev) - 2 - 1];
  else pen += 260;
  break;
 		   }

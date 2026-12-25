@@ -164,7 +164,7 @@ CLINE_FUNC Bool CLINE_Init(int, Handle) {
 
 	int time = clock();
 	time = abs(time);
-	hcode = (CLINE_handle) time;
+	hcode = (CLINE_handle)(intptr_t) time;
 	CLINE_Debug = 0;
 	CLINE_Debug_2 = 0;
 

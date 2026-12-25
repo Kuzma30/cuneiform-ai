@@ -1479,7 +1479,7 @@ Bool CRtfPage::WriteHeaderRtf(void)
 void CRtfPage::WriteSectorsHeader(int16_t i)
 {
 	CRtfSector *pRtfSector;
- int         CountHTerminalColumns;
+ int         CountHTerminalColumns = 0; // was read uninitialized below when !USE_FRAME_AND_COLUMN
 
 #ifdef EdWrite
 	int     j;
@@ -2499,7 +2499,7 @@ void CRtfHorizontalColumn::WriteTerminalColumns(vectorWord* arRightBoundTerminal
 	uint16_t                FreeSpace;
 	int                 number;
 	Bool                FlagFirstTerminalFragment = FALSE;
-	int32_t               TopPositionFirstTerminalFragment;
+	int32_t               TopPositionFirstTerminalFragment = 0;
 	RECT               Rect;
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //***********************        Tерминальная колонка из одного или нескольких фрагментов  ******************************************
@@ -4109,7 +4109,7 @@ void PutC(char sym)
 int16_t GetRealSize( char* str,int16_t len,int16_t FontSize,int16_t FontNumber,int16_t* strHeight )
 {
 	HFONT       testFont;
-	SIZE        size;
+	SIZE        size = {0, 0};
 	int         n_Weight=600,fn;
 	uchar        bItalic;
 //	TEXTMETRIC  tm;
@@ -4156,7 +4156,24 @@ int16_t GetRealSize( char* str,int16_t len,int16_t FontSize,int16_t FontNumber,i
 
 	HFONT pOldFont = (HFONT)SelectObject(dc,testFont);
 //	GetTextMetrics(dc,&tm);
-	GetTextExtentPoint32(dc,str,strlen(str),&size);
+	if (!GetTextExtentPoint32(dc,str,strlen(str),&size))
+	{
+		/* No GDI on this platform (the cfcompat stub fails). Estimate the
+		   extent in twips from average glyph widths, as a fraction of the em
+		   (20*FontSize twips), instead of reading an unfilled SIZE. */
+		double em = 20.0 * FontSize, avg;
+		switch (fn)
+		{
+		case 3:  avg = 0.42; break;   // Arial Narrow
+		case 1:  avg = 0.45; break;   // Times New Roman
+		case 0:  avg = 0.50; break;   // Arial
+		default: avg = 0.60; break;   // Courier (fixed pitch)
+		}
+		if (n_Weight > 600) avg *= 1.08;
+		double cx = em * avg * strlen(str);
+		size.cx = (int32_t)(cx < 32767 ? cx : 32767);
+		size.cy = (int32_t)(em * 1.15);
+	}
 	*strHeight = (int16_t)size.cy;
 	SelectObject(dc,pOldFont);
 	DeleteObject(testFont);

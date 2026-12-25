@@ -389,8 +389,8 @@ SMetric_FUNC(Bool32) SMetric_FindMainSkew (void *vB, char *cWork, int SizeWork, 
 		*pSkew = InvSkew.Hor.Beg.Skew;
 	VerDisp  = (InvSkew.WeigHorLin>=6000); //много гориз. линий
 	VerDisp *= (InvSkew.WeigVerLin>=6000); //много верти. линий
-	VerDisp *= (abs(InvSkew.SkewHorLin-InvSkew.SkewVerLin)>=8); //их углы сильно отличаются
-	VerDisp *= (abs(InvSkew.SkewVerLin-*pSkew)>=6); //угол вер.лин. сильно отличаются от фин.
+	VerDisp *= (llabs((long long)InvSkew.SkewHorLin-InvSkew.SkewVerLin)>=8); /* int difference overflowed */ //их углы сильно отличаются
+	VerDisp *= (llabs((long long)InvSkew.SkewVerLin-*pSkew)>=6); //угол вер.лин. сильно отличаются от фин.
 	if (VerDisp)
 		*pSkewLocVerLin = (InvSkew.SkewVerLin-*pSkew);
 	if (TalkMuchSkew)

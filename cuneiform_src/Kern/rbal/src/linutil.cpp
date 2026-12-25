@@ -1099,8 +1099,8 @@ int16_t def_upper_side(void) {
 		b_top = attr.row - minrow;
 		sn = (b_top + attr.h) - (df + bbs3);
 
-		if (b_top - df >= RASTER_MAX_HEIGHT * 2)
-			continue; // Oleg : for trash lines
+		if (b_top - df < 0 || b_top - df >= RASTER_MAX_HEIGHT * 2)
+			continue; // Oleg : for trash lines; < 0 wrote before h_top/h_sunk
 
 		if (abs(sn) > ((attr.h + 2) / 5 - 2)) // far from b3
 		{

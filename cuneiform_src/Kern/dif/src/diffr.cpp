@@ -105,7 +105,7 @@ extern uchar BUFFER[256];        /* вертикальная   прoекция              */
 extern uchar LOCAL[50];          /* координаты     ног             */
 extern uchar LOCAL_W[50];        /* ширины         ног             */
 extern uchar end1,beg2;          /* конец 1 и начало 2-ой ног инп  */
-extern int broken_ii;		/* флаг двух палок			*/
+extern int16_t broken_ii;  /* defined int16_t in diffrb.cpp */		/* флаг двух палок			*/
 extern int16_t dnri_hook; // bottom right hook in small russian italic II,III
 extern int16_t uple_hook; // bottom left  hook in small russian italic II,III
 extern int16_t up_jack  ; // upper jack

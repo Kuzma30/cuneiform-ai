@@ -348,7 +348,7 @@ void CKronrodBinarizator::grey_to_monitor_MBIT(uint32_t n_from)
 	n1 = N_tek_Line_in_MBIT * N_Bytes_in_MBIT_Line;
 	n2 = N_Bytes_in_all_MBIT - n1;
 
-	memcpy (pMBIT, pMBIT + n1, n2);	// SHIFT to begin
+	memmove (pMBIT, pMBIT + n1, n2);	// SHIFT to begin
 	memset (pMBIT + n2, 0, n1);		// ZERO to end
 	if (Flag_Draw)	memset (pMBIT + n2,  0x24,  16); // * * * * * *
 	pMBIT_tek = pMBIT;
