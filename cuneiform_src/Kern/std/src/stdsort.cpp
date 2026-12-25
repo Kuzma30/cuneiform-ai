@@ -117,24 +117,14 @@ static void piramida(char *pAr,int32_t firstel,int32_t N, int32_t w,
 
 static void reverse(char *p1,char *p2, int32_t w)
 {
-  int32_t *t1=(int32_t *)p1,*t2=(int32_t *)p2,tmp;
-  int32_t len,ost,i;
-  char *c1,*c2,c ;
-
-  ost=w%4; len=(w-ost)/4;
-  c1=p1+w-ost; c2=p2+w-ost;
-  for(i=0;i<len;i++,t1++,t2++)
+  // swap two w-byte elements; they need not be aligned for any type
+  char tmp[64];
+  while (w > 0)
   {
-	tmp=*t1;
-	*t1=*t2;
-	*t2=tmp;
+    int32_t n = w < (int32_t)sizeof(tmp) ? w : (int32_t)sizeof(tmp);
+    memcpy(tmp, p1, n);
+    memcpy(p1, p2, n);
+    memcpy(p2, tmp, n);
+    p1 += n; p2 += n; w -= n;
   }
-  for(i=0;i<ost;i++,c1++,c2++)
-  {
-    c=*c1;
-	*c1=*c2;
-	*c2=c;
-  }
-
-
 }

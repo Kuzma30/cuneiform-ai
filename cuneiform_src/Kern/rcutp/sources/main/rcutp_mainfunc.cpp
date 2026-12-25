@@ -82,8 +82,15 @@ extern  uchar      language;
 #endif
 
 extern int16_t   up_position,dw_position;
-uchar MemForCutPoints[65536];
-uchar MemForCutPointsTwo[65536];
+alignas(16) uchar MemForCutPoints[65536];
+alignas(16) uchar MemForCutPointsTwo[65536];
+
+/* The work buffers are carved into byte and int16_t arrays with byte
+   sizes that may be odd; int16_t arrays must start at an even address. */
+static inline pchar align_i16(pchar p)
+{
+	return (pchar)(((uintptr_t)p + alignof(int16_t) - 1) & ~(uintptr_t)(alignof(int16_t) - 1));
+}
 uchar ForRaster3[R_S];
 extern uchar  db_status;  // snap presence byte
 void snap_clear_screen(void);
@@ -126,10 +133,10 @@ char snap[380],*buf=snap;
 
  adr_raster=(pchar)MemForCutPoints;        /* ��� ��室�� �࠭ᯮ��஢���� ���� */
  adrw=adr_raster+CP;                /* ��� ��ࠡ�⠭�� �࠭ᯮ��஢���� ���� */
- trace=adrw+(CP>i?CP:i);            /* ��� ��室  */
+ trace=align_i16(adrw+(CP>i?CP:i));            /* ��� ��室  */
  penalty=(pint16_t)trace+dx;            /* ��� ����� */
  product=(pchar)(penalty+dx);       /* ��� �ந�������� ��᫥����⥫��� �⮫�殢 */
- cut_points=(pint16_t)(product+dx);     /* ��� �窨 ࠧ१���� */
+ cut_points=(pint16_t)align_i16(product+dx);     /* ��� �窨 ࠧ१���� */
 
  adrw_two=(pchar)MemForCutPointsTwo;
  adr_ras_two = adrw_two+(CP>i?CP:i);
@@ -137,7 +144,7 @@ char snap[380],*buf=snap;
  UpBlackPoint= (puchar)(product_two+dx);
  CountCut    = (puchar)(UpBlackPoint+dx);
  SourceRaster= (pchar)(CountCut+dx);
- my_penalty  = (pint16_t)(SourceRaster+(CP>i?CP:i));
+ my_penalty  = (pint16_t)align_i16(SourceRaster+(CP>i?CP:i));
  IntBuf      = (puchar)(my_penalty+dx);
 
  CP = (dx<3||dy<3)? 0 : 1;          /* १��� �� �㤥�, �᫨ ���� ��� �� ������ �� ���ࠢ����� */

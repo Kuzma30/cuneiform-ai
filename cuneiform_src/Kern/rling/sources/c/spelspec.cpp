@@ -123,7 +123,9 @@ uchar  * load_specABC (uchar  *point, int16_t Country)
   }
 
   a = point + sizeof(ArtFH);
-  b = (uchar * *)(point + size);
+  // the pointer table follows the file bytes: start it at an aligned address
+  b = (uchar * *)(((uintptr_t)(point + size) + alignof(uchar *) - 1)
+                  & ~(uintptr_t)(alignof(uchar *) - 1));
   for ( i = 0; i < SpABCroot -> voc_no; i++) {
     SpABC[i].hd = (ArtVH *)a;
     a += sizeof (ArtVH);

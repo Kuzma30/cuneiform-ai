@@ -475,6 +475,8 @@ Bool32 trees_load(void) {
 	memset(tableBOX, 0, 32);
 	box_pool_save = box_pool;
 	box_pool = load_BOX(box_pool);
+	if (box_pool >= memory_pool_end) // load_BOX does not check the bound
+		return FALSE;
 	box_pool += (memory_pool - box_pool) & 0xf;
 	if (!EVNSetAlphabet(alphabet))
 		return FALSE;

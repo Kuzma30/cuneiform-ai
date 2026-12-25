@@ -312,12 +312,14 @@ int16_t rast_is_BOX_solid (CSTR_rast B1,int16_t scale)
  SBOX.left_col = attr.r_col>>scale;
 
  // переведем CCOM_comp -> c_comp
+ puchar kit_saved = kit_curr;
  if ( !p2_accept_Cell(NULL,&attr,cmp,scale) )
 	 return 0;
 
   // вернем - добавили при p2_accept_Cell()
- kit_curr -= sizeof(c_comp)+cmp->size_linerep+2;
- env = (c_comp *)kit_curr;
+ // the record starts at the aligned cursor; undo the padding too
+ env = (c_comp *)kit_align(kit_saved);
+ kit_curr = kit_saved;
  // change to real !
  // must be real - error somewhere
  // when C_COMP<->c_comp ?

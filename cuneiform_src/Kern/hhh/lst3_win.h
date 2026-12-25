@@ -235,7 +235,8 @@ typedef struct hTITLE_PRS {
 	int SizeX, SizeY;
 } TITLE_PRS;
 
-#pragma pack(1)
+/* was #pragma pack(1): in-memory structures only (KNOTT and the tree
+   nodes hold pointers), so natural alignment; never read from files */
 
 #define PAR struct h_par
 PAR {
@@ -370,7 +371,7 @@ KNOTG {
 	uint reg :1, typ :4, lev :4, end :1, buf :6;
 };
 
-#pragma pack(2)
+/* was #pragma pack(2) */
 typedef struct h_spec {
 	uint reg :1, typ :4, lev :4, end :1, buf :6;
 } SPEC;
@@ -533,7 +534,7 @@ extern int Esc, Enter, Del, Delete, Tab, Home, End1, Ins, Up, Down, Left,
 		ShiftHome, ShiftEnd, ShiftIns, ShiftUp, ShiftDown, ShiftLeft,
 		ShiftRight, ShiftPgUp, ShiftPgDown;
 #endif
-#pragma pack(1)
+/* was #pragma pack(1) */
 #define PRS_ONE1 struct h_prs_one1
 //#ifdef INTEL
 //Вариации описания pole_bit
@@ -555,7 +556,7 @@ PRS_ONE {
 //#else
 
 //#endif
-#pragma pack(2)
+/* was #pragma pack(2) */
 /*-------------Прототипы ф-ций-------------*/
 int init_lst(KNOT ***knot, int *k_bloc, int max_knot, KNOT **beg_free,
 		int size_item);
@@ -908,7 +909,7 @@ int Free_Line(LINES *Lines);
 //tg|.0029|.0058|.0087|.0175|.0262|.0349|.0437|.0524|.0612|
 #define MIN_TANG .001
 
-#pragma pack(1)
+/* was #pragma pack(1) */
 
 typedef struct hSTRET
 {	short xn,xk,yn,yk;//Stretch-Coordinate
@@ -1027,7 +1028,7 @@ int EstIntrvlHor(FRAME **frm,int num,BOUND *bnd,int dxAS,int dyAS,
 		RECT *Limit,int MinVol,float MinPerc,int limDX,int limDY,
 		int *dsym,int *AveX,int *AveY);
 
-#pragma pack()
+/* was #pragma pack() */
 
 #ifndef CPP
 #endif

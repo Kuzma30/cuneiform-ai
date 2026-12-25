@@ -54,6 +54,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
+#include <cstddef>
 #ifdef _MSC_VER
 #include<crtdbg.h>
 #endif
@@ -608,6 +609,8 @@ int InitSubAlloc(long Size,SUB_ALLOC *Sub)
 char *Submalloc(uint size,SUB_ALLOC *s)
 //==
 { long pos; const char *err="Submalloc";
+  // keep every block aligned for any type: blocks are handed out back to back
+  size = (size + alignof(std::max_align_t) - 1) & ~(uint)(alignof(std::max_align_t) - 1);
   #ifdef DEBUG_MEM
    if(size == 0 || size > SIZE_SEGL) ERR(2,err);
   #endif

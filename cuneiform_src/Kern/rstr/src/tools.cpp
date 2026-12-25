@@ -464,6 +464,7 @@ void free_cell(cell *c)
 static puchar save_kit(puchar c, int16_t l)
 {
  puchar w;
+ kit_curr = kit_align(kit_curr);
  if (ED_file_end - kit_curr - 2 < l)
 	ErrorExit (RSTR_ERR_NOPLACE);
  *(pint16_t) kit_curr=l; memcpy (kit_curr+2,c,l);
@@ -484,6 +485,7 @@ static puchar comp_to_kit(MN * mn)
  lth = sizeof(c_comp) + lpool_lth + 2;
  wcomp.size = (lth + 15)/16; // Vald 11-24-95 05:06pm
  wcomp.lines = sizeof(c_comp);
+ kit_curr = kit_align(kit_curr);
  if (ED_file_end - kit_curr < lth)
 	 ErrorExit (RSTR_ERR_NOPLACE);
  memcpy(kit_curr,&wcomp,sizeof(wcomp));
@@ -498,7 +500,7 @@ static puchar comp_to_kit(MN * mn)
 
 c_comp * comp_vers_to_kit(MN * mn, c_comp *c)
 {
- puchar sv=kit_curr;
+ puchar sv=kit_curr=kit_align(kit_curr);
  int16_t lth;
  MN_to_line(mn);
  if (c->size == 1)
@@ -762,6 +764,7 @@ c_comp *compose_comp(int16_t n,c_comp **c)
    }
 
  *((int16_t *)lpool)=lpool_lth-2;
+ kit_curr = kit_align(kit_curr);
  if( (puchar)(ED_file_end - kit_curr)<(puchar)(lpool_lth+sizeof(c_comp)) )
   ErrorExit (RSTR_ERR_NOPLACE);
  sv=kit_curr;

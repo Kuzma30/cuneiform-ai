@@ -110,7 +110,9 @@ static puchar full_list[512];
 static puchar font_full_list[512];
 static puchar omni_full_list[512];
 
-struct list_BOX
+/* A letter list in the box pool is an LST header followed by a NULL
+   terminated array of pointers: keep the header pointer-sized. */
+struct alignas(void *) list_BOX
  {
   uchar let;
   uchar flag;
@@ -744,6 +746,7 @@ puchar load_BOX(puchar free)
  int16_t i;
  correct_let_tables(); // overload lang depending tables А╛. Д═╘╚ ACC_TABS.c
  correct_letters_pidx_table(); // overload proportinal tab
+ free = (puchar)(((uintptr_t)free + alignof(void *) - 1) & ~(uintptr_t)(alignof(void *) - 1));
  straight_BOX(free);
  for (i=0; i<16; i++)
    free = list_BOX(free,i);

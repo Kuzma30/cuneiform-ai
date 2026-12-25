@@ -170,8 +170,8 @@ int SaveWeletAsCTB(welet *wel, CTB_handle *CTBFile) {
 	pint16 = (int16_t *) (CTBdata + 28 + NFIELDDWORD * sizeof(uint32_t));
 	pint16[0] = wel->nInCTB;
 
-	pword32 = (uint32_t *) (pint16 + 1);
-	pword32[0] = wel->tablColumn;
+	// at offset 2 mod 4 in the CTB record: store unaligned
+	memcpy(pint16 + 1, &wel->tablColumn, sizeof(uint32_t));
 
 	if (CTB_write(CTBFile, -1, bufCTB, CTBdata) == FALSE)
 		//    PutMyMessage(NULL,CTB_get_error(),"CTB error write raster!");

@@ -234,8 +234,8 @@ static int GetCTBasWelet(CTB_handle *CTBhandle, int num, welet *wel) {
 
 	pint16 = (int16_t *) (CTBdata + 28 + NFIELDDWORD * sizeof(uint32_t));
 	wel->nInCTB = pint16[0];
-	pword32 = (uint32_t *) (pint16 + 1);
-	wel->tablColumn = pword32[0];
+	// at offset 2 mod 4 in the CTB record: load unaligned
+	memcpy(&wel->tablColumn, pint16 + 1, sizeof(uint32_t));
 
 	return 1;
 }

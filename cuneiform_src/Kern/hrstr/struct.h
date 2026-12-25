@@ -195,6 +195,17 @@ struct comp_struc {
 };
 typedef struct comp_struc c_comp;
 
+/* Component pools ("kits") keep records back to back: a c_comp followed by
+   its line representation of arbitrary length. c_comp holds a pointer, so
+   every record must start at an address aligned for it; kit_align() rounds
+   a pool cursor up, KIT_SLACK is the most padding that can add. */
+#define KIT_ALIGN  alignof(c_comp)
+#define KIT_SLACK  (KIT_ALIGN - 1)
+static inline uchar *kit_align(uchar *p)
+{
+	return (uchar *)(((uintptr_t)p + KIT_SLACK) & ~(uintptr_t)KIT_SLACK);
+}
+
 //----------------------- cell ----------------------------------
 
 #define VERS_IN_CELL 16 // Vald. 06-04-94

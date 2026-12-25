@@ -210,6 +210,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /**************************************************************************/
 typedef uchar byte;
 
+/* ED file records (see hhh/edfile.h): byte-packed, as on disk. */
+#pragma pack(push,1)
 struct bit_map_ref
 {
  byte code;
@@ -363,6 +365,8 @@ struct pos_half_space
  byte authenticity_degree;
 };
 
+#pragma pack(pop)
+
 struct segm
  {                                     /* dynamic memory segment's header */
   char el_type;                        /* = 4 */
@@ -412,6 +416,7 @@ struct file_descr
  char  *pool_free;      /* address of first free block in pool */
 };
 
+#pragma pack(push,1)
 struct sheet_disk_descr
 {
  byte code;
@@ -426,6 +431,8 @@ struct sheet_disk_descr
 #define FD_TYPE_PICT 1
 #define FD_TYPE_TABLE 2
 #define FD_TYPE_EMPTY 3
+
+#pragma pack(pop)
 
 struct fragm_descr
  {                                     /* fragment header */
@@ -442,6 +449,7 @@ struct fragm_descr
   struct segm  *last_segm;         /* address of last segm */
  };
 
+#pragma pack(push,1)
 struct fragm_disk_descr
  {
   byte code;
@@ -457,6 +465,20 @@ struct fragm_disk_descr
                      for additional information
                      look at underline */
  };
+
+#pragma pack(pop)
+
+/* sizes must match the on-disk records of hhh/edfile.h */
+static_assert(sizeof(struct bit_map_ref) == 10, "ED bit_map_ref");
+static_assert(sizeof(struct text_ref) == 4, "ED text_ref");
+static_assert(sizeof(struct font_kegl) == 4, "ED font_kegl");
+static_assert(sizeof(struct shift_struct) == 4, "ED shift");
+static_assert(sizeof(struct line_beg) == 4, "ED line_beg");
+static_assert(sizeof(struct position) == 4, "ED position");
+static_assert(sizeof(struct tabl_conform_sizes) == 20, "ED table_conform_sizes");
+static_assert(sizeof(struct fragm_disk) == 4, "ED fragm_disk");
+static_assert(sizeof(struct sheet_disk_descr) == 24, "ED sheet_disk_descr");
+static_assert(sizeof(struct fragm_disk_descr) == 14, "ED fragm_disk_descr");
 
 struct int_row_col
  {

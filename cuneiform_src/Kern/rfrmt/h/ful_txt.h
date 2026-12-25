@@ -98,7 +98,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define MAX_VALUE 10
 
-#pragma pack(1)
+/* In-memory structures: natural alignment (they hold pointers). Only
+   TITLE_FUL is read from a file as a whole and stays packed. */
 
 //#define ID_SYM struct h_id_sym /*Идентификатор символа*/
 #define SRECT struct h_srect
@@ -205,6 +206,7 @@ typedef struct h_lev
 	ADDR *Addr;/*[kp+1],если kp>=0*/
 } LEV;
 
+#pragma pack(push,1)
 TITLE_FUL
 { uint16_t wFHSize; //Размер заголовка файла
   uint16_t wZHSize; //Размер локал.заголовка знакоместа, слова или строки
@@ -222,7 +224,8 @@ uint32_t ZOffset;  //Смещение секции знакомест в фай�
   uchar Reserv[26];
   //uchar *Reserv;//malloc(size=wFHSize-46)
 };
-#pragma pack(2)
+#pragma pack(pop)
+static_assert(sizeof(TITLE_FUL) == 80, "TITLE_FUL is the 80-byte file header");
 #define PAR_FUL struct h_par_ful
 PAR_FUL
 { char KodNoRecog;//Код нераспознан. символа для b_find
@@ -407,7 +410,7 @@ int AllowRelDistAltOCR(ZN *z,int alt1,int alt2);
 //int FullRtf(FILE *fpFileNameFul,char *FileNameOut);
 void MyUnionRect(SRECT *s1,SRECT *s2,SRECT *u);
 
-#pragma pack(1)
+// (was #pragma pack(1))
 //#ifdef FUL
 
 #ifndef V_LOCK
@@ -417,7 +420,7 @@ void MyUnionRect(SRECT *s1,SRECT *s2,SRECT *u);
 #endif
 
 //#endif
-#pragma pack(2)
+// (was #pragma pack(2), left active for every later declaration)
 #ifdef MAIN2
 /* Moved all these to util_spl.cpp.
   //---Из секции колонок---

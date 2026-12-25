@@ -183,11 +183,17 @@ typedef TTailSet * PTTailSet;
 
 /* --- Tail rules. -------------------------------------------------- */
 
+/* The rule and shift tables are used in place inside the loaded dictionary
+   file, at offsets with no alignment: TTailVar is byte-aligned, and
+   TShiftType values are read with memcpy (see comp_tail). */
+#pragma pack(push,1)
 typedef struct {
 	uint16_t tablenum; /* tail table number                      */
 	uint16_t maxtaillth; /* max lth of tail in the table           */
 	uint32_t tailmask; /* mask of tail set variant               */
 } TTailVar;
+#pragma pack(pop)
+static_assert(sizeof(TTailVar) == 8, "dictionary file layout");
 
 typedef TTailVar * PTTailVar;
 

@@ -504,8 +504,10 @@ int16_t comp_tail(int16_t varnum, int16_t rest, int16_t cnt, KEYTYPE * wptr, int
 		return FAIL;
 	}
 
-	ptr = dictInfo->tailset_root
-			+ dictInfo->table[dictInfo->vartable[varnum].tablenum];
+	TShiftType shift;
+	memcpy(&shift, &dictInfo->table[dictInfo->vartable[varnum].tablenum],
+			sizeof(shift)); // the table may be unaligned
+	ptr = dictInfo->tailset_root + shift;
 	mask = dictInfo->vartable[varnum].tailmask;
 	for (; mask != 0; mask >>= 1) {
 		if ((MASK & mask) != 0) {

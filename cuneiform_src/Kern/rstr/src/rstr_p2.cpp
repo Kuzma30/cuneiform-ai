@@ -138,6 +138,7 @@ Bool32 p2_accept_Cell( cell *c,CSTR_rast_attr *rst, CCOM_comp *cmp, int16_t scal
  if (cmp->type != ch_great)
  {
   ec.size     = sizeof(c_comp)+cmp->size_linerep +2;
+  kit_curr    = kit_align(kit_curr);
   if( kit_curr+ec.size >= kit_end )
     {
      // ErrorExit(RSTR_ERR_NOPLACE); - // Nick 03.04.2002
@@ -358,7 +359,7 @@ int32_t p2_Cstr2Cell( CSTR_line lin,CSTR_rast first,CSTR_rast last,Bool32 needVe
   if( cmp && cmp->type != ch_great)
   {
    // Nick 03.04.2002 если нет памяти
-   if( kit_curr+sizeof(c_comp)+cmp->size_linerep +2 >= kit_end )
+   if( kit_align(kit_curr)+sizeof(c_comp)+cmp->size_linerep +2 >= kit_end )
 	   break;
   }
 

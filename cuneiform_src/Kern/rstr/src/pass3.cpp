@@ -1565,6 +1565,7 @@ if( !cmp )
     return;
 
 ec.size     = sizeof(c_comp)+cmp->size_linerep+2; // +2 - Nick
+kit_curr    = kit_align(kit_curr);
 if( kit_curr+ec.size >kit_end )
     {
     ErrorExit(RSTR_ERR_NOPLACE);
@@ -1830,7 +1831,7 @@ void letters_ini(CSTR_line lin, Bool enable_scaling)
         continue;
 
   // Nick 03.04.2002 - test free space, чтобы не выходить по ErrorExit
-  if( kit_curr+sizeof(c_comp)+cmp->size_linerep+2 >kit_end )
+  if( kit_align(kit_curr)+sizeof(c_comp)+cmp->size_linerep+2 >kit_end )
 	  continue;
 
   c2=new_cell();
@@ -2040,7 +2041,7 @@ void dust_ini(CSTR_line lin)
           continue;
 
   // Nick 03.04.2002 - test free space, чтобы не выходить по ErrorExit
-  if( kit_curr+sizeof(c_comp)+cmp->size_linerep+2 >kit_end )
+  if( kit_align(kit_curr)+sizeof(c_comp)+cmp->size_linerep+2 >kit_end )
 	  continue;
 
   c2=new_cell();
