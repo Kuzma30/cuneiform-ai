@@ -65,6 +65,24 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <stdlib.h>
 
 #include "mainpic.h"
+#include <vector>
+
+// Storage behind pPics/nPics (mainpic.h); code that deletes entries
+// shifts pPics in place and decrements nPics, so the size is re-synced.
+static std::vector<CCOM_comp> picsStore;
+static void AddPic(const CCOM_comp &c)
+{
+	picsStore.resize(nPics);
+	picsStore.push_back(c);
+	pPics = picsStore.data();
+	nPics = (uint32_t)picsStore.size();
+}
+static void ClearPics()
+{
+	std::vector<CCOM_comp>().swap(picsStore);
+	pPics = NULL;
+	nPics = 0;
+}
 #undef __RPIC_CPP__
 
 /************************* External Handles for DPUMA *************************/
@@ -378,12 +396,7 @@ RPIC_FUNC(Bool32) RPIC_SearchPictures (Handle hCCOM, Handle hCCOM_big,Handle hCP
 	//color = 23650;
 	color = 200;
 	key = 111;
-	nPics = 0;
-	if(pPics)
-	{
-		free(pPics);
-		pPics = NULL;
-	}
+	ClearPics();
 	nComps = 0;
 
 	CPAGE_GetPageData( hCPAGE, PT_PAGEINFO, (void*)&pInfo, sizeof(pInfo));
@@ -439,13 +452,7 @@ RPIC_FUNC(Bool32) RPIC_SearchPictures (Handle hCCOM, Handle hCCOM_big,Handle hCP
 			goto lNextComp_big;
 		}
 
-		if (nPics % PICS_QUANTUM == 0)
-		{
-			pPics = (CCOM_comp *) realloc (pPics,
-				(size_t) ((nPics / PICS_QUANTUM + 1)* PICS_QUANTUM * sizeof (CCOM_comp)));
-		}
-
-		pPics[nPics++] = *comp;
+		AddPic(*comp);
 
 lNextComp_big:
 		comp = CCOM_GetNext(comp,NULL);
@@ -485,13 +492,7 @@ lNextComp_big:
 			goto lNextComp;
 		}
 
-		if (nPics % PICS_QUANTUM == 0)
-		{
-			pPics = (CCOM_comp *) realloc (pPics,
-				(size_t) ((nPics / PICS_QUANTUM + 1)* PICS_QUANTUM * sizeof (CCOM_comp)));
-		}
-
-		pPics[nPics++] = *comp;
+		AddPic(*comp);
 
 lNextComp:
 		comp = CCOM_GetNext(comp,NULL);
@@ -771,12 +772,7 @@ lNextComp:
 	LDPUMA_FPuts(logFile_comp, "*******************************************************\n");
 
 
-	if(pPics != NULL)
-	{
-		free(pPics);
-		pPics = NULL;
-	}
-	nPics = 0;
+	ClearPics();
 
 	CloseLogRes();
 

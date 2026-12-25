@@ -56,6 +56,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #ifndef __CGRAPH_H
    #define __CGRAPH_H
+#include <vector>
 #include "recdefs.h"
 #include "ccomdefs.h"
 #include "cstrdefs.h"
@@ -94,11 +95,12 @@ typedef struct CGRAPH_FileData
 	uchar	Reserved[28];
 }FileData;
 
-typedef struct ALoop
+struct ALoop
 {
-	int32_t     n;
-	intptr_t *loop;
-} aloop;
+	int32_t     n = 0;
+	std::vector<intptr_t> loop;	// (raster, raster, level) triples
+};
+typedef ALoop aloop;
 
 typedef struct LoopData
 {

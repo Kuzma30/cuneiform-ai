@@ -74,7 +74,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define CGRAPH_ERR_MEMORY CSTR_ERR_NOMEMORY
 #define CGRAPH_ERR_FILE   CSTR_ERR_OPEN
 
-int32_t	memsize = 256;
 uchar IDtext[IDTEXT_LEN] = "CCOM&CSTR file";	//Идентификатор файла
 
 /////////////////////////////////////////////////////////////////////////////////////////
@@ -123,12 +122,10 @@ CSTR_rast CGRAPH_GetStopRaster(CSTR_rast rast)
 //			n	- позиция
 //	RETS:	Указатель на затребованную позицию
 /////////////////////////////////////////////////////////////////////////////////////////
-intptr_t *SetPtr(intptr_t *ptr, int32_t n)
+static const intptr_t *SetPtr(const ALoop &al, int32_t n)
 {
-	intptr_t i;
-	for(i = 0; i < n; i++)
-		ptr++;
-	return ptr;
+	static const intptr_t none = 0;	// past the stored entries
+	return (n >= 0 && (size_t)n < al.loop.size()) ? &al.loop[n] : &none;
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////
@@ -140,19 +137,8 @@ intptr_t *SetPtr(intptr_t *ptr, int32_t n)
 /////////////////////////////////////////////////////////////////////////////////////////
 Bool32 AddLoop(ALoop *al, CSTR_rast rast)
 {
-	CSTR_rast	rst = rast;
-	intptr_t *ptr = SetPtr(al->loop, al->n);
-	*(ptr) = reinterpret_cast<intptr_t> (rst);
+	al->loop.push_back(reinterpret_cast<intptr_t> (rast));
 	al->n++;
-
-	if(al->n == memsize)
-	{
-		memsize *= 2;
-		al->loop = static_cast<intptr_t*>(realloc(al->loop, sizeof(intptr_t) * memsize));
-		if(!al->loop)
-			return FALSE;
-	}
-
 	return TRUE;
 }
 
@@ -165,18 +151,8 @@ Bool32 AddLoop(ALoop *al, CSTR_rast rast)
 /////////////////////////////////////////////////////////////////////////////////////////
 Bool32 AddLevel(ALoop *al, intptr_t level)
 {
-	intptr_t *ptr = SetPtr(al->loop, al->n);
-	*(ptr) = level;
+	al->loop.push_back(level);
 	al->n++;
-
-	if(al->n == memsize)
-	{
-		memsize *= 2;
-		al->loop = static_cast<intptr_t*> (realloc(al->loop, sizeof(intptr_t) * memsize));
-		if(!al->loop)
-			return FALSE;
-	}
-
 	return TRUE;
 }
 
@@ -249,7 +225,7 @@ Bool32 CGRAPH_GetLoopCount(ALoop *al, CSTR_rast rast)
 {
 	int32_t	curr_level = 1;
 	int32_t i;
-	intptr_t *ptr;
+	const intptr_t *ptr;
 	CSTR_rast	curr_rst;
 	CSTR_rast	next_rst;
 
@@ -257,13 +233,7 @@ Bool32 CGRAPH_GetLoopCount(ALoop *al, CSTR_rast rast)
 	next_rst = rast;
 
 	al->n = 0;
-	al->loop = static_cast<intptr_t*> (malloc(sizeof(intptr_t) * memsize));
-
-	if(!al->loop)
-	{
-		wLowRC = CGRAPH_ERR_MEMORY;
-		return FALSE;
-	}
+	al->loop.clear();
 
 	//get first part of loops
 	while(next_rst)
@@ -294,9 +264,9 @@ Bool32 CGRAPH_GetLoopCount(ALoop *al, CSTR_rast rast)
 	//get next parts of loops
 	for(i = 0; i < al->n; i++)
 	{
-		ptr = SetPtr(al->loop, ++i);
+		ptr = SetPtr(*al, ++i);
 		next_rst = (CSTR_rast)*(ptr);
-		ptr = SetPtr(al->loop, ++i);
+		ptr = SetPtr(*al, ++i);
 		curr_level	= *(ptr);
 		curr_rst	= next_rst;
 
@@ -421,7 +391,7 @@ Bool32 CGRAPH_SaveCSTR(CSTR_rast rast, CSTR_attr *attr, FILE *out)
 Bool32 CGRAPH_SaveLoop(CSTR_rast rast, CSTR_attr *attr, FILE *out)
 {
 	int32_t i;
-	intptr_t *ptr;
+	const intptr_t *ptr;
 	CSTR_rast	curr_rst = rast, next_rst = rast;
 	ALoop		al;
 	LoopData	ld;
@@ -437,13 +407,13 @@ Bool32 CGRAPH_SaveLoop(CSTR_rast rast, CSTR_attr *attr, FILE *out)
 
 	for(i = 0; i < al.n; i++)
 	{
-		ptr = SetPtr(al.loop, i);
+		ptr = SetPtr(al, i);
 		curr_rst = (CSTR_rast)*ptr;
 
-		ptr = SetPtr(al.loop, ++i);
+		ptr = SetPtr(al, ++i);
 		next_rst = (CSTR_rast)*ptr;
 
-		ptr = SetPtr(al.loop, ++i);
+		ptr = SetPtr(al, ++i);
 		ld.level = *ptr;
 
 		if(!CGRAPH_GetLoopData(curr_rst, next_rst, &ld))
@@ -459,7 +429,6 @@ Bool32 CGRAPH_SaveLoop(CSTR_rast rast, CSTR_attr *attr, FILE *out)
 			return FALSE;
 	}
 
-	free(al.loop);
 	return TRUE;
 }
 
@@ -557,7 +526,7 @@ Bool32 CGRAPH_RestoreLoop(CSTR_rast rast, FILE *in)
 {
 	int32_t	count, lcount, rcount, curr_level = 1;
 	int32_t	i, j;
-	intptr_t *ptr;
+	const intptr_t *ptr;
 	int32_t	count_rast;
 	Bool32	flg = FALSE;
 
@@ -570,14 +539,10 @@ Bool32 CGRAPH_RestoreLoop(CSTR_rast rast, FILE *in)
 	CGRAPH_Data		cstr = {0};
 
 	uchar		*lp = NULL;
+	std::vector<uchar> lp_buf;
 	LoopData	ld;
 	ALoop		al;
 
-	al.n = 0;
-	al.loop = static_cast<intptr_t *>(malloc(sizeof(intptr_t) * memsize));
-
-	if(!al.loop)
-		return FALSE;
 
 	fread(&lcount, sizeof(lcount), 1, in);
 
@@ -590,7 +555,7 @@ Bool32 CGRAPH_RestoreLoop(CSTR_rast rast, FILE *in)
 
 		if(flg)
 		{
-			ptr = SetPtr(al.loop, rcount);
+			ptr = SetPtr(al, rcount);
 			rst = (CSTR_rast)*ptr;
 			++rcount;
 		}
@@ -648,12 +613,8 @@ Bool32 CGRAPH_RestoreLoop(CSTR_rast rast, FILE *in)
 
 				if(cstr.size_linerep)
 				{
-					lp = (uchar *)malloc(cstr.size_linerep);
-					if(!lp)
-					{
-						wLowRC = CGRAPH_ERR_MEMORY;
-						return FALSE;
-					}
+					lp_buf.assign(cstr.size_linerep, 0);
+					lp = lp_buf.data();
 
 					fread(lp, cstr.size_linerep, 1, in);
 				}
@@ -685,8 +646,7 @@ Bool32 CGRAPH_RestoreLoop(CSTR_rast rast, FILE *in)
 					}
 				}
 
-				if(lp)
-					free(lp);
+				lp = NULL;	// (was freed and left dangling for the next raster)
 			}
 			else
 			{
@@ -717,7 +677,6 @@ Bool32 CGRAPH_RestoreLoop(CSTR_rast rast, FILE *in)
 		}
 	}
 
-	free(al.loop);
 	return TRUE;
 }
 
@@ -739,6 +698,7 @@ Bool32 CGRAPH_RestoreCSTR(CSTR_line *lin, FILE *in)
 	UniVersions		uvers = {0};
 	CGRAPH_Data		cstr = {0};
 	uchar			*lp = NULL;
+	std::vector<uchar> lp_buf;
 
 	fread(&count_rast, sizeof(count_rast), 1, in);
 	fread(&attr, sizeof(CSTR_attr), 1, in);
@@ -761,12 +721,8 @@ Bool32 CGRAPH_RestoreCSTR(CSTR_line *lin, FILE *in)
 
 			if(cstr.size_linerep)
 			{
-				lp = (uchar *)malloc(cstr.size_linerep);
-				if(!lp)
-				{
-					wLowRC = CGRAPH_ERR_MEMORY;
-					return FALSE;
-				}
+				lp_buf.assign(cstr.size_linerep, 0);
+				lp = lp_buf.data();
 
 				fread(lp, cstr.size_linerep, 1, in);
 			}
@@ -819,8 +775,7 @@ Bool32 CGRAPH_RestoreCSTR(CSTR_line *lin, FILE *in)
 			}
 		}
 
-		if(lp)
-			free(lp);
+		lp = NULL;
 
 		curr_rast = rst;
 	}

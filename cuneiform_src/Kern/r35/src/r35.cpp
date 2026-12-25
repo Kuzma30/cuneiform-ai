@@ -218,6 +218,25 @@ static uchar recode_prob( int32_t prob );
 /***********************************/
 static ind3x5 *header3x5,*header3x5ndx,*header3x5all,*header3x5print;
 static elm3x5 *tab3x5,*tab3x5ndx,*tab3x5all,*tab3x5print;
+// Allocated element counts of the tables (_msize of my_alloc'ed memory
+// gave the usable size of the block, not the element count).
+static int32_t tab3x5ndx_n, tab3x5all_n, tab3x5print_n;
+static int32_t *TabCountRef(elm3x5 **tab)
+{
+	static int32_t none;
+	if(tab == &tab3x5ndx)   return &tab3x5ndx_n;
+	if(tab == &tab3x5all)   return &tab3x5all_n;
+	if(tab == &tab3x5print) return &tab3x5print_n;
+	none = 0;
+	return &none;
+}
+static int32_t TabCount(const elm3x5 *t)
+{
+	if(t && t == tab3x5ndx)   return tab3x5ndx_n;
+	if(t && t == tab3x5all)   return tab3x5all_n;
+	if(t && t == tab3x5print) return tab3x5print_n;
+	return 0;
+}
 static char   alpha[256];
 static int16_t  r35_error_code=ER_R35_NO_ERROR;
 
@@ -539,6 +558,7 @@ if( f==-1 )
   r35_error_code = ER_R35_OPEN;
   return 0; /* no table */
   }
+r35_close(tab3x5this, header3x5this);	// (a reload used to leak the old table)
 
 *header3x5this  = (ind3x5*)(my_alloc(256*sizeof(ind3x5) ));
 if( *header3x5this==NULL )
@@ -574,6 +594,7 @@ if( read( f, *tab3x5this, num*sizeof(elm3x5))!=(int)(num*sizeof(elm3x5)) )
   }
 
 close(f);
+*TabCountRef(tab3x5this) = num;
 
 return 1;
 }
@@ -621,6 +642,25 @@ close(f);
 return 1;
 }
 
+// Grow a table to n elements with the module allocator it came from
+// (it used to be realloc'ed); new elements are zeroed.
+static elm3x5 *r35_grow(elm3x5 **tab, int32_t n)
+{
+int32_t old = *TabCountRef(tab);
+elm3x5 *t = (elm3x5*)my_alloc(n*sizeof(elm3x5));
+if( !t )
+	return NULL;
+memset(t, 0, n*sizeof(elm3x5));
+if( *tab )
+	{
+	memcpy(t, *tab, (old < n ? old : n)*sizeof(elm3x5));
+	my_free(*tab, 0);
+	}
+*tab = t;
+*TabCountRef(tab) = n;
+return t;
+}
+
 int32_t r35_close(elm3x5 **tab,ind3x5 **header)
 {
 if( *header )
@@ -629,6 +669,7 @@ if( *tab )
 	my_free(*tab,0);
 *tab    = NULL;
 *header = NULL;
+*TabCountRef(tab) = 0;
 return 1;
 }
 
@@ -661,7 +702,7 @@ int i,j, no_next, no_kill;
 
 if( !header3x5[ let ].numel )
     return FALSE;
-num_learn   =   _msize(tab3x5)/sizeof(elm3x5);
+num_learn   =   TabCount(tab3x5);
 
 no_kill = num_del;
 no_next = tab3x5[no_kill].list;
@@ -1874,17 +1915,15 @@ switch(FontType)
     }
 
 r35_learn_level=level;
-num_learn=_msize(tab3x5)/sizeof(elm3x5);
+num_learn=TabCount(tab3x5);
 max_learn=num_learn+num;
 switch(FontType)
     {
     case    0:
-		tab3x5all=(elm3x5*)(realloc(tab3x5all,(max_learn)*sizeof(elm3x5)));
-		tab3x5   = tab3x5all;
+		tab3x5   = r35_grow(&tab3x5all, max_learn);
 		break;
 	case    1:
-		tab3x5print=(elm3x5*)(realloc(tab3x5print,(max_learn)*sizeof(elm3x5)));
-		tab3x5   = tab3x5print;
+		tab3x5   = r35_grow(&tab3x5print, max_learn);
 		break;
 	}
 if( !tab3x5 )
