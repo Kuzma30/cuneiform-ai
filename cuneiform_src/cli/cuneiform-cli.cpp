@@ -271,6 +271,7 @@ int main(int argc, char **argv) {
     const char *defaultnamestem = "cuneiform-out.";
     string outfilename;
     string pagespec;
+    rdoc::ImageFile::Options openOptions;
     int32_t outputformat = PUMA_TOTEXT;
 
     cout << "Cuneiform for Linux " << CF_VERSION << "\n";
@@ -330,6 +331,27 @@ int main(int argc, char **argv) {
             fax = TRUE;
         } else if(strcmp(argv[i], "--singlecolumn") == 0) {
             onecolumn = TRUE;
+        } else if(strcmp(argv[i], "--pdf-decoder") == 0) {
+            if(++i >= argc) {
+                cerr << "Missing PDF decoder (builtin, pymupdf or auto).\n";
+                return 1;
+            }
+            if(strcmp(argv[i], "builtin") == 0)
+                openOptions.pdf = rdoc::ImageFile::PdfDecoder::Builtin;
+            else if(strcmp(argv[i], "pymupdf") == 0)
+                openOptions.pdf = rdoc::ImageFile::PdfDecoder::PyMuPdf;
+            else if(strcmp(argv[i], "auto") == 0)
+                openOptions.pdf = rdoc::ImageFile::PdfDecoder::Auto;
+            else {
+                cerr << "Unknown PDF decoder " << argv[i] << " (builtin, pymupdf or auto).\n";
+                return 1;
+            }
+        } else if(strcmp(argv[i], "--pdf-dpi") == 0) {
+            if(++i >= argc || atoi(argv[i]) < 72 || atoi(argv[i]) > 1200) {
+                cerr << "--pdf-dpi needs a resolution from 72 to 1200.\n";
+                return 1;
+            }
+            openOptions.pdfDpi = atoi(argv[i]);
         } else {
         /* No switches: an input file. */
         infiles.push_back(argv[i]);
@@ -386,13 +408,16 @@ int main(int argc, char **argv) {
 
     if(infiles.empty()) {
         cout << "Usage: " << argv[0] << " [-l languagename -f format --dotmatrix --fax --singlecolumn"
-             << " -p pages -o result_file] imagefile...\n"
+             << " -p pages --pdf-decoder builtin|pymupdf|auto --pdf-dpi N -o result_file] imagefile...\n"
              << "Image files: " << rdoc::InputFormats()
 #ifdef USE_MAGICK
              << " and what ImageMagick reads"
 #endif
              << "; files of several pages, and several files, give one result.\n"
-             << "Pages (-p) are numbered from 1, as in 1,3-5,8-, in each file.\n";
+             << "Pages (-p) are numbered from 1, as in 1,3-5,8-, in each file.\n"
+             << "PDF files are read by Cuneiform's reader (builtin: pages with a scanned image), by PyMuPDF\n"
+             << "(pymupdf: every page, rendered; pages without an image at --pdf-dpi, 300 by default), or by\n"
+             << "the reader with PyMuPDF for the rest (auto). PyMuPDF runs in python3, or in $CF_PYTHON.\n";
         return 0;
     }
 
@@ -411,7 +436,7 @@ int main(int argc, char **argv) {
     for(const string &name : infiles) {
         Input in;
         in.name = name;
-        in.file = rdoc::ImageFile::Open(name, err);
+        in.file = rdoc::ImageFile::Open(name, openOptions, err);
         if(in.file)
             in.pageCount = in.file->PageCount();
 #ifdef USE_MAGICK

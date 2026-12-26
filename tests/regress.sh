@@ -120,6 +120,9 @@ for o in "$out"/api.log "$out"/api_*; do
   echo "apitest $name $status"
 done
 
+# The PyMuPDF decoder, where PyMuPDF is installed (tests/pymupdf_check.sh)
+"$src/tests/pymupdf_check.sh" "$build" "$out/pymupdf" || fail=1
+
 # Sources stay UTF-8 (tests/check_encoding.py)
 if command -v python3 >/dev/null 2>&1; then
   python3 "$src/tests/check_encoding.py" "$src" || fail=1

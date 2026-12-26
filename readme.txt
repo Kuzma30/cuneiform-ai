@@ -48,8 +48,9 @@ There are known limitations in this port. Among these are the following:
 - it only works on x86 and amd64 processors
 - tables are recognized when they are ruled, or when their columns are
   set apart by white space; the cells must be plain text
-- PDF input must be scanned pages: a page without an image (text only) is
-  skipped, and encrypted files are not read
+- Cuneiform's own PDF reader reads scanned pages: a page without an image
+  (text only) is skipped, and encrypted files are not read; with PyMuPDF
+  installed, --pdf-decoder pymupdf or auto reads them (see below)
 
 Patches to fix any of these issues are gladly accepted.
 
@@ -143,6 +144,22 @@ image consists of only one column of text.
 -p (--pages) chooses the pages of a file of several pages, for example
 -p 1,3-5,8- (the 8th page and those after it), in each input file. By
 default all pages are recognized.
+
+PDF files are decoded by Cuneiform's own reader, which takes the scanned
+image of each page. --pdf-decoder chooses another way:
+
+  --pdf-decoder builtin   the reader (the default)
+  --pdf-decoder pymupdf   PyMuPDF (MuPDF) renders every page: pages of
+                          text or drawings without an image, encrypted
+                          files that open without a password, anything
+                          MuPDF reads
+  --pdf-decoder auto      the reader, and PyMuPDF for the files and pages
+                          the reader cannot read
+
+A page is rendered at the resolution of its largest image, so a scan keeps
+its pixels; a page without an image at --pdf-dpi (300 by default). PyMuPDF
+runs in python3, or in the interpreter $CF_PYTHON names
+(pip install pymupdf). Without it, auto is the reader alone.
 
 Several input files give one result, their pages one after another:
 cuneiform -f pdf -o book.pdf page1.png page2.png scan.pdf

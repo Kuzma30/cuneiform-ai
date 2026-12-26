@@ -1100,6 +1100,11 @@ std::unique_ptr<ImageFile> OpenTiff(Bytes &&data, std::string &err)
 
 std::unique_ptr<ImageFile> ImageFile::Open(const std::string &path, std::string &err)
 {
+	return Open(path, Options(), err);
+}
+
+std::unique_ptr<ImageFile> ImageFile::Open(const std::string &path, const Options &options, std::string &err)
+{
 	Bytes data;
 	if (!ReadWholeFile(path, data, err))
 		return nullptr;
@@ -1126,7 +1131,19 @@ std::unique_ptr<ImageFile> ImageFile::Open(const std::string &path, std::string 
 		bool pdf = false;
 		for (size_t i = 0; i + 5 <= n && !pdf; i++)
 			pdf = memcmp(&data[i], "%PDF-", 5) == 0;
-		if (pdf)
+		if (pdf && options.pdf == PdfDecoder::PyMuPdf)
+			f = OpenPdfWithPyMuPdf(path, options, nullptr, why);
+		else if (pdf && options.pdf == PdfDecoder::Auto) {
+			std::string own;
+			f = OpenPdf(std::move(data), own);
+			// what rdoc cannot open, or its pages it cannot read, PyMuPDF renders
+			std::string py;
+			auto rendered = OpenPdfWithPyMuPdf(path, options, std::move(f), py);
+			if (rendered)
+				f = std::move(rendered);
+			else
+				why = own.empty() ? py : own + "; PyMuPDF: " + py;
+		} else if (pdf)
 			f = OpenPdf(std::move(data), why);
 		else
 			why = "unknown image format (supported: " + InputFormats() + ")";

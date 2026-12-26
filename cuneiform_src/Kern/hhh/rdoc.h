@@ -60,8 +60,22 @@ class RDOC_API ImageFile
 {
 public:
 	virtual ~ImageFile();
+	// How PDF files are decoded: by rdoc's own reader (pages with a scanned
+	// image), by PyMuPDF (MuPDF renders the whole page: text-only and
+	// vector pages, encrypted files without a user password, any filter),
+	// or by rdoc's reader with PyMuPDF for what it cannot read.
+	enum class PdfDecoder { Builtin, PyMuPdf, Auto };
+	struct Options
+	{
+		PdfDecoder pdf = PdfDecoder::Builtin;
+		int pdfDpi = 300;		// PyMuPDF: pages without an image are rendered at this
+		std::string python;	// the interpreter with PyMuPDF; empty: $CF_PYTHON, else python3
+	};
 	// nullptr and a message in err if the file is not one rdoc can read.
 	static std::unique_ptr<ImageFile> Open(const std::string &path, std::string &err);
+	static std::unique_ptr<ImageFile> Open(const std::string &path, const Options &options, std::string &err);
+	// Whether the interpreter (as in Options) imports PyMuPDF; err says why not.
+	static bool PyMuPdfAvailable(const std::string &python, std::string &err);
 	virtual size_t PageCount() const = 0;
 	// Page index from 0.
 	virtual bool ReadPage(size_t index, Image &image, std::string &err) = 0;

@@ -26,6 +26,7 @@ src/docx_write.cpp
 src/image.cpp
 src/jbig2.cpp
 src/latex_write.cpp
+src/pdf_pymupdf.cpp
 src/pdf_read.cpp
 src/pdf_write.cpp
 src/readers.cpp

@@ -1152,14 +1152,6 @@ bool PdfPages::ColourSpace(const Obj &csIn, const Obj &resources, int &n, int &b
 	return false;
 }
 
-void SetDpi(Image &img, int dpiX, int dpiY)
-{
-	if (img.Empty() || dpiX <= 0 || dpiY <= 0)
-		return;
-	Put32LE(&img.dib[24], (uint32_t)(dpiX * 39.3700787 + 0.5));
-	Put32LE(&img.dib[28], (uint32_t)(dpiY * 39.3700787 + 0.5));
-}
-
 bool PdfPages::Decode(const Drawn &d, Image &img, std::string &err)
 {
 	const Obj &s = d.image;

@@ -162,6 +162,14 @@ bool IsGrey(const Image &img)
 	return true;
 }
 
+void SetDpi(Image &img, int dpiX, int dpiY)
+{
+	if (img.Empty() || dpiX <= 0 || dpiY <= 0)
+		return;
+	Put32LE(&img.dib[24], (uint32_t)(dpiX * 39.3700787 + 0.5));
+	Put32LE(&img.dib[28], (uint32_t)(dpiY * 39.3700787 + 0.5));
+}
+
 Image Rotate(const Image &src, int degrees)
 {
 	degrees = ((degrees % 360) + 360) % 360;

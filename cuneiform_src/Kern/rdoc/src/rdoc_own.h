@@ -30,6 +30,8 @@ Image ImageFromGrey(int w, int h, const uint8_t *data, size_t stride, int dpiX, 
 Image ImageFromRGB(int w, int h, const uint8_t *data, size_t stride, int dpiX, int dpiY);
 Image ImageFromBits(int w, int h, const uint8_t *data, size_t stride, bool oneIsWhite, int dpiX, int dpiY);
 
+// Sets the resolution in the DIB header (nothing if a value is not positive).
+void SetDpi(Image &img, int dpiX, int dpiY);
 // 90, 180 or 270 degrees clockwise.
 Image Rotate(const Image &src, int degrees);
 // The recognizer's coordinates are 16 bit; and a damaged or hostile file must
@@ -86,6 +88,10 @@ std::unique_ptr<ImageFile> OpenPng(Bytes &&data, std::string &err);
 std::unique_ptr<ImageFile> OpenJpeg(Bytes &&data, std::string &err);
 std::unique_ptr<ImageFile> OpenTiff(Bytes &&data, std::string &err);
 std::unique_ptr<ImageFile> OpenPdf(Bytes &&data, std::string &err);
+// A PDF file rendered by PyMuPDF (pdf_pymupdf.cpp); with a fallback, only
+// the pages the fallback cannot read.
+std::unique_ptr<ImageFile> OpenPdfWithPyMuPdf(const std::string &path, const ImageFile::Options &options,
+	std::unique_ptr<ImageFile> fallback, std::string &err);
 std::unique_ptr<ImageFile> OpenJbig2(Bytes &&data, std::string &err);
 
 // Decodes CCITT G3/G4 data (K as in PDF) with libtiff into packed rows of
