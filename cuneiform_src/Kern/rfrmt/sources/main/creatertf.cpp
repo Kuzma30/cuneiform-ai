@@ -3793,7 +3793,7 @@ int16_t GetRealSizeKegl( /*CString**/const char* str, int16_t width, int16_t Fon
 //==Command - сама команда, value - числовой аргумент (-1 - нет)
 void PutCom(const char *Command,int32_t value,int16_t space)
 //==
-{ char Num[10]; int16_t i,len;
+{ char Num[16]; int16_t i,len;	// (an int and its nul need 12)
 	if(frmt_st.RtfWriteMode == FALSE)
   return;
   len=strlen_m(Command); do0(i,0,len-1) PutC(Command[i]);

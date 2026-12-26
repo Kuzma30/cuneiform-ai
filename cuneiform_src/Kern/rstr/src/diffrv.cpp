@@ -2812,7 +2812,7 @@ if( c->n_baton==NO_BATONS )
     memcpy(c->save_baton,s,nstick*sizeof(STICK));
     }
   else if( nstick==0 )
-    c->n_baton = c->n_baton=NO_BATONS;;
+    c->n_baton = NO_BATONS;
   }
    }
   else

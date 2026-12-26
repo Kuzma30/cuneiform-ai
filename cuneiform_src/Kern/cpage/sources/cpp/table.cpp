@@ -80,7 +80,7 @@ uint32_t TYPE_DESK_to_CPAGE_TABLE(TABLE_DESC * lpDataIn,uint32_t SizeIn,CPAGE_TA
 	lpDataOut->prop = *lpDataIn;
 	// заполним структуру описания ячеек таблицы
 	if(lpDataIn->nHorLines>0 &&
-		lpDataIn->nHorLines>0)
+		lpDataIn->nVerLines>0)
 	{
 		int c_current = 0;
 		Point32 p = {0,0};

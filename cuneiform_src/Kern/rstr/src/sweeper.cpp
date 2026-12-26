@@ -220,7 +220,7 @@ static Bool near_garb(cell *c)
  jma=((c->col+c->w-1)<<cur_line.scale)/BXSZ;
  for (i=imi; i<=ima; i++)
   for (j=jmi; j<=jma; j++)
-   if (scsweep[(n=i*nx+j)/8]&(128>>(n%8)))
+   if (n=i*nx+j, scsweep[n/8]&(128>>(n%8)))	// (n was set and read unsequenced)
     return TRUE;
  return FALSE;
  }

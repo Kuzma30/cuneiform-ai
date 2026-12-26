@@ -1661,7 +1661,8 @@ ad4:    Trace=*PTrace++;
           I1=(I1+(i<<1))>>1;
           Ptr=product-I1;
           if(Ptr<=ProdBeg+1 || Ptr>ProdEnd) goto ad4d;
-          while(Ptr-1>ProdBeg && *--Ptr>*(Ptr-1));
+          // (the decrement and the read of Ptr-1 were unsequenced)
+          while(Ptr-1>ProdBeg && (--Ptr, *Ptr>*(Ptr-1)));
 ad8:      I1=(int16_t)(product-Ptr);
           if(I1<MINCOL)          break;
           if(I1<size_x)
@@ -1676,7 +1677,7 @@ ad4d:     i-=MAX_FOOT; PTrace+=MAX_FOOT;
 ad4b:     Ptr=product+I1;
           if(Ptr<ProdBeg || Ptr>=ProdEnd) goto ad4d;
           while(Ptr+1<ProdEnd && *++Ptr>(char)bl_up);  Ptr--;
-          while(Ptr+4<ProdEnd && (*++Ptr>=*(Ptr+1) || *Ptr>*(Ptr+2) || *Ptr>*(Ptr+3)));
+          while(Ptr+4<ProdEnd && (++Ptr, *Ptr>=*(Ptr+1) || *Ptr>*(Ptr+2) || *Ptr>*(Ptr+3)));
           if(Ptr+4>=ProdEnd) goto ad4d;
           goto ad8;
          }

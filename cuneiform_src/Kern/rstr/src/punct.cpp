@@ -2029,7 +2029,7 @@ cell *c,*e;
 for(c=cell_f()->next, e=cell_l(); c!=e; c=c->next )
     {
     if( c->flg!=c_f_bad && (c->flg&c_f_bad)!=0 &&
-        c->flg!=(c_f_bad|c_f_solid) && c->flg&(c_f_bad|c_f_solid)!=0 )
+        c->flg!=(c_f_bad|c_f_solid) && (c->flg&(c_f_bad|c_f_solid))!=0 )
         dust_to_bad(c);
     }
 return;

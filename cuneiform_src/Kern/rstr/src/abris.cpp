@@ -438,8 +438,8 @@ uchar c_filt()
              ( (ab.sumh[end2-1] - ab.sumh[end2]) > (ab.midw>>1) ) )
             { pen += 86; goto CF_Ret; }
         //AK! add
-		if ( end2 < 128 && end2 >=0 && ( ab.histo[end2] > ab.midw ) ||
-             ( ( ab.histo[end2] == fl ) && ( ab.midh - end2 > 1 ) ) )
+		if ( end2 < 128 && end2 >=0 && ( ( ab.histo[end2] > ab.midw ) ||
+             ( ( ab.histo[end2] == fl ) && ( ab.midh - end2 > 1 ) ) ) )	// (the guard covered only the first test)
             goto CF_BotAndTop;   // 'c' with hooked nose case
         //AK! add
 		if ( end2 < 128 && end2 >0 &&

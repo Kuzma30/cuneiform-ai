@@ -749,7 +749,7 @@ personal:
 
 	  // 08.09.2000 E.P.
 	  language==PUMA_LANG_CZECH && (c==d_inv_roof || c==t_inv_roof)	||
-	  language==PUMA_LANG_ROMAN && c==c==t_bottom_accent
+	  language==PUMA_LANG_ROMAN && c==t_bottom_accent
 	  )
 
 			flag_stick=1;

@@ -1836,7 +1836,8 @@ static int16_t acc_2dot(cell *c,cell *cc,puchar r,uchar let)
 
  // now test two points
  acc_cells.accadr1=cc;
- if ((cc1=c->prevl)->col+cc1->w-c->col>=cc->w)
+ cc1=c->prevl;	// (set and read in one expression before)
+ if (cc1->col+cc1->w-c->col>=cc->w)
   if (cc->col>=c->col+c->w/2)
    if (cc1->row<=c->row-cc->h)
     if ((d=(cc1->col+cc1->w+cc->col)/2-(c->col+c->w/2))<=4*H/9 && d>=-H/4)

@@ -1309,11 +1309,11 @@ void FillFieldKNOTT1(KNOTT *ptr,int16_t Left,int16_t Right,int16_t Top,int16_t B
 	ptr->RefOrt=ptr->RefH=NULL; //
 }
 //==
-int16_t compINDEX_SORT1(INDEX_SORT *a,INDEX_SORT *b)
+int compINDEX_SORT1(INDEX_SORT *a,INDEX_SORT *b)
 //==
 	{return (a->value >= b->value ? 1:-1);}
 //==
-int16_t compLINE_KNOT1(LINE_KNOT *a,LINE_KNOT *b)
+int compLINE_KNOT1(LINE_KNOT *a,LINE_KNOT *b)
 //==
 	{return (a->beg >= b->beg ? 1:-1);}
 //сортировка H-линий дерева по вертикали

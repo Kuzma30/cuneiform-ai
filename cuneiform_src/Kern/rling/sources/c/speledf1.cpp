@@ -414,7 +414,7 @@ int16_t do_fragm(void)
   SPQ.ptr_next_segm->prev_in_fragm=
 	    SPQ.tab_ptr->tab_fragm[SPQ.cur_sheet][SPQ.cur_fragm].last_segm;
   if ((SPQ.sheet_flag[SPQ.cur_sheet] == EXIST) &&
-	SPQ.fragm_flag[SPQ.cur_fragm]==NONEXIST);
+	SPQ.fragm_flag[SPQ.cur_fragm]==NONEXIST)	// (a ';' here made it always)
    {
     SPQ.tab_ptr->tab_fragm[SPQ.cur_sheet][SPQ.cur_fragm].
 	first_segm=SPQ.ptr_next_segm;

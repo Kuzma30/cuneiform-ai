@@ -377,7 +377,7 @@ void StringsListEdit (void)
                 if (q -> xLeft < p -> xLeft)
                     p -> xLeft = q -> xLeft;
 
-                if (q -> xRight > q -> xRight)
+                if (q -> xRight > p -> xRight)	// (compared q with itself)
                     p -> xRight = q -> xRight;
                 StringRemove (q);
                 goto AGAIN_Q;
