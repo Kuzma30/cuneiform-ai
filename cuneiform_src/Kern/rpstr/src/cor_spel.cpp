@@ -2,33 +2,33 @@
 Copyright (c) 1993-2008, Cognitive Technologies
 All rights reserved.
 
-Разрешается повторное распространение и использование как в виде исходного кода,
-так и в двоичной форме, с изменениями или без, при соблюдении следующих условий:
+Р Р°Р·СЂРµС€Р°РµС‚СЃСЏ РїРѕРІС‚РѕСЂРЅРѕРµ СЂР°СЃРїСЂРѕСЃС‚СЂР°РЅРµРЅРёРµ Рё РёСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ РєР°Рє РІ РІРёРґРµ РёСЃС…РѕРґРЅРѕРіРѕ РєРѕРґР°,
+С‚Р°Рє Рё РІ РґРІРѕРёС‡РЅРѕР№ С„РѕСЂРјРµ, СЃ РёР·РјРµРЅРµРЅРёСЏРјРё РёР»Рё Р±РµР·, РїСЂРё СЃРѕР±Р»СЋРґРµРЅРёРё СЃР»РµРґСѓСЋС‰РёС… СѓСЃР»РѕРІРёР№:
 
-      * При повторном распространении исходного кода должны оставаться указанное
-        выше уведомление об авторском праве, этот список условий и последующий
-        отказ от гарантий.
-      * При повторном распространении двоичного кода в документации и/или в
-        других материалах, поставляемых при распространении, должны сохраняться
-        указанная выше информация об авторском праве, этот список условий и
-        последующий отказ от гарантий.
-      * Ни название Cognitive Technologies, ни имена ее сотрудников не могут
-        быть использованы в качестве средства поддержки и/или продвижения
-        продуктов, основанных на этом ПО, без предварительного письменного
-        разрешения.
+      * РџСЂРё РїРѕРІС‚РѕСЂРЅРѕРј СЂР°СЃРїСЂРѕСЃС‚СЂР°РЅРµРЅРёРё РёСЃС…РѕРґРЅРѕРіРѕ РєРѕРґР° РґРѕР»Р¶РЅС‹ РѕСЃС‚Р°РІР°С‚СЊСЃСЏ СѓРєР°Р·Р°РЅРЅРѕРµ
+        РІС‹С€Рµ СѓРІРµРґРѕРјР»РµРЅРёРµ РѕР± Р°РІС‚РѕСЂСЃРєРѕРј РїСЂР°РІРµ, СЌС‚РѕС‚ СЃРїРёСЃРѕРє СѓСЃР»РѕРІРёР№ Рё РїРѕСЃР»РµРґСѓСЋС‰РёР№
+        РѕС‚РєР°Р· РѕС‚ РіР°СЂР°РЅС‚РёР№.
+      * РџСЂРё РїРѕРІС‚РѕСЂРЅРѕРј СЂР°СЃРїСЂРѕСЃС‚СЂР°РЅРµРЅРёРё РґРІРѕРёС‡РЅРѕРіРѕ РєРѕРґР° РІ РґРѕРєСѓРјРµРЅС‚Р°С†РёРё Рё/РёР»Рё РІ
+        РґСЂСѓРіРёС… РјР°С‚РµСЂРёР°Р»Р°С…, РїРѕСЃС‚Р°РІР»СЏРµРјС‹С… РїСЂРё СЂР°СЃРїСЂРѕСЃС‚СЂР°РЅРµРЅРёРё, РґРѕР»Р¶РЅС‹ СЃРѕС…СЂР°РЅСЏС‚СЊСЃСЏ
+        СѓРєР°Р·Р°РЅРЅР°СЏ РІС‹С€Рµ РёРЅС„РѕСЂРјР°С†РёСЏ РѕР± Р°РІС‚РѕСЂСЃРєРѕРј РїСЂР°РІРµ, СЌС‚РѕС‚ СЃРїРёСЃРѕРє СѓСЃР»РѕРІРёР№ Рё
+        РїРѕСЃР»РµРґСѓСЋС‰РёР№ РѕС‚РєР°Р· РѕС‚ РіР°СЂР°РЅС‚РёР№.
+      * РќРё РЅР°Р·РІР°РЅРёРµ Cognitive Technologies, РЅРё РёРјРµРЅР° РµРµ СЃРѕС‚СЂСѓРґРЅРёРєРѕРІ РЅРµ РјРѕРіСѓС‚
+        Р±С‹С‚СЊ РёСЃРїРѕР»СЊР·РѕРІР°РЅС‹ РІ РєР°С‡РµСЃС‚РІРµ СЃСЂРµРґСЃС‚РІР° РїРѕРґРґРµСЂР¶РєРё Рё/РёР»Рё РїСЂРѕРґРІРёР¶РµРЅРёСЏ
+        РїСЂРѕРґСѓРєС‚РѕРІ, РѕСЃРЅРѕРІР°РЅРЅС‹С… РЅР° СЌС‚РѕРј РџРћ, Р±РµР· РїСЂРµРґРІР°СЂРёС‚РµР»СЊРЅРѕРіРѕ РїРёСЃСЊРјРµРЅРЅРѕРіРѕ
+        СЂР°Р·СЂРµС€РµРЅРёСЏ.
 
-ЭТА ПРОГРАММА ПРЕДОСТАВЛЕНА ВЛАДЕЛЬЦАМИ АВТОРСКИХ ПРАВ И/ИЛИ ДРУГИМИ ЛИЦАМИ "КАК
-ОНА ЕСТЬ" БЕЗ КАКОГО-ЛИБО ВИДА ГАРАНТИЙ, ВЫРАЖЕННЫХ ЯВНО ИЛИ ПОДРАЗУМЕВАЕМЫХ,
-ВКЛЮЧАЯ ГАРАНТИИ КОММЕРЧЕСКОЙ ЦЕННОСТИ И ПРИГОДНОСТИ ДЛЯ КОНКРЕТНОЙ ЦЕЛИ, НО НЕ
-ОГРАНИЧИВАЯСЬ ИМИ. НИ ВЛАДЕЛЕЦ АВТОРСКИХ ПРАВ И НИ ОДНО ДРУГОЕ ЛИЦО, КОТОРОЕ
-МОЖЕТ ИЗМЕНЯТЬ И/ИЛИ ПОВТОРНО РАСПРОСТРАНЯТЬ ПРОГРАММУ, НИ В КОЕМ СЛУЧАЕ НЕ
-НЕСЁТ ОТВЕТСТВЕННОСТИ, ВКЛЮЧАЯ ЛЮБЫЕ ОБЩИЕ, СЛУЧАЙНЫЕ, СПЕЦИАЛЬНЫЕ ИЛИ
-ПОСЛЕДОВАВШИЕ УБЫТКИ, СВЯЗАННЫЕ С ИСПОЛЬЗОВАНИЕМ ИЛИ ПОНЕСЕННЫЕ ВСЛЕДСТВИЕ
-НЕВОЗМОЖНОСТИ ИСПОЛЬЗОВАНИЯ ПРОГРАММЫ (ВКЛЮЧАЯ ПОТЕРИ ДАННЫХ, ИЛИ ДАННЫЕ,
-СТАВШИЕ НЕГОДНЫМИ, ИЛИ УБЫТКИ И/ИЛИ ПОТЕРИ ДОХОДОВ, ПОНЕСЕННЫЕ ИЗ-ЗА ДЕЙСТВИЙ
-ТРЕТЬИХ ЛИЦ И/ИЛИ ОТКАЗА ПРОГРАММЫ РАБОТАТЬ СОВМЕСТНО С ДРУГИМИ ПРОГРАММАМИ,
-НО НЕ ОГРАНИЧИВАЯСЬ ЭТИМИ СЛУЧАЯМИ), НО НЕ ОГРАНИЧИВАЯСЬ ИМИ, ДАЖЕ ЕСЛИ ТАКОЙ
-ВЛАДЕЛЕЦ ИЛИ ДРУГОЕ ЛИЦО БЫЛИ ИЗВЕЩЕНЫ О ВОЗМОЖНОСТИ ТАКИХ УБЫТКОВ И ПОТЕРЬ.
+Р­РўРђ РџР РћР“Р РђРњРњРђ РџР Р•Р”РћРЎРўРђР’Р›Р•РќРђ Р’Р›РђР”Р•Р›Р¬Р¦РђРњР РђР’РўРћР РЎРљРРҐ РџР РђР’ Р/РР›Р Р”Р РЈР“РРњР Р›РР¦РђРњР "РљРђРљ
+РћРќРђ Р•РЎРўР¬" Р‘Р•Р— РљРђРљРћР“Рћ-Р›РР‘Рћ Р’РР”Рђ Р“РђР РђРќРўРР™, Р’Р«Р РђР–Р•РќРќР«РҐ РЇР’РќРћ РР›Р РџРћР”Р РђР—РЈРњР•Р’РђР•РњР«РҐ,
+Р’РљР›Р®Р§РђРЇ Р“РђР РђРќРўРР РљРћРњРњР•Р Р§Р•РЎРљРћР™ Р¦Р•РќРќРћРЎРўР Р РџР РР“РћР”РќРћРЎРўР Р”Р›РЇ РљРћРќРљР Р•РўРќРћР™ Р¦Р•Р›Р, РќРћ РќР•
+РћР“Р РђРќРР§РР’РђРЇРЎР¬ РРњР. РќР Р’Р›РђР”Р•Р›Р•Р¦ РђР’РўРћР РЎРљРРҐ РџР РђР’ Р РќР РћР”РќРћ Р”Р РЈР“РћР• Р›РР¦Рћ, РљРћРўРћР РћР•
+РњРћР–Р•Рў РР—РњР•РќРЇРўР¬ Р/РР›Р РџРћР’РўРћР РќРћ Р РђРЎРџР РћРЎРўР РђРќРЇРўР¬ РџР РћР“Р РђРњРњРЈ, РќР Р’ РљРћР•Рњ РЎР›РЈР§РђР• РќР•
+РќР•РЎРЃРў РћРўР’Р•РўРЎРўР’Р•РќРќРћРЎРўР, Р’РљР›Р®Р§РђРЇ Р›Р®Р‘Р«Р• РћР‘Р©РР•, РЎР›РЈР§РђР™РќР«Р•, РЎРџР•Р¦РРђР›Р¬РќР«Р• РР›Р
+РџРћРЎР›Р•Р”РћР’РђР’РЁРР• РЈР‘Р«РўРљР, РЎР’РЇР—РђРќРќР«Р• РЎ РРЎРџРћР›Р¬Р—РћР’РђРќРР•Рњ РР›Р РџРћРќР•РЎР•РќРќР«Р• Р’РЎР›Р•Р”РЎРўР’РР•
+РќР•Р’РћР—РњРћР–РќРћРЎРўР РРЎРџРћР›Р¬Р—РћР’РђРќРРЇ РџР РћР“Р РђРњРњР« (Р’РљР›Р®Р§РђРЇ РџРћРўР•Р Р Р”РђРќРќР«РҐ, РР›Р Р”РђРќРќР«Р•,
+РЎРўРђР’РЁРР• РќР•Р“РћР”РќР«РњР, РР›Р РЈР‘Р«РўРљР Р/РР›Р РџРћРўР•Р Р Р”РћРҐРћР”РћР’, РџРћРќР•РЎР•РќРќР«Р• РР—-Р—Рђ Р”Р•Р™РЎРўР’РР™
+РўР Р•РўР¬РРҐ Р›РР¦ Р/РР›Р РћРўРљРђР—Рђ РџР РћР“Р РђРњРњР« Р РђР‘РћРўРђРўР¬ РЎРћР’РњР•РЎРўРќРћ РЎ Р”Р РЈР“РРњР РџР РћР“Р РђРњРњРђРњР,
+РќРћ РќР• РћР“Р РђРќРР§РР’РђРЇРЎР¬ Р­РўРРњР РЎР›РЈР§РђРЇРњР), РќРћ РќР• РћР“Р РђРќРР§РР’РђРЇРЎР¬ РРњР, Р”РђР–Р• Р•РЎР›Р РўРђРљРћР™
+Р’Р›РђР”Р•Р›Р•Р¦ РР›Р Р”Р РЈР“РћР• Р›РР¦Рћ Р‘Р«Р›Р РР—Р’Р•Р©Р•РќР« Рћ Р’РћР—РњРћР–РќРћРЎРўР РўРђРљРРҐ РЈР‘Р«РўРљРћР’ Р РџРћРўР•Р Р¬.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -75,7 +75,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "lang_def.h"
 #pragma pack(pop)
 
-// проверять альтернативы ?
+// РїСЂРѕРІРµСЂСЏС‚СЊ Р°Р»СЊС‚РµСЂРЅР°С‚РёРІС‹ ?
 #define _TEST_ALTER_
 
 #include "minmax.h"
@@ -86,9 +86,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define SS_POS_HALF_SPACE 0x1f
 #define MAX_LEN_WORD  48
 
-static  char    dash[]="-\x5F—";
-static  uchar   ed_left_limit_word[] =" -()[{.,:!\'\"\xbb\xab?\x84</—\x99\xa9\xae";
-static  uchar   ed_right_limit_word[]=" -()]}.,:;!\'\"\xbb\xab?/>\x84—\x99\xa9\xae";
+static  char    dash[]="-\x5F\x97";
+static  uchar   ed_left_limit_word[] =" -()[{.,:!\'\"\xbb\xab?\x84</\x97\x99\xa9\xae";
+static  uchar   ed_right_limit_word[]=" -()]}.,:;!\'\"\xbb\xab?/>\x84\x97\x99\xa9\xae";
 static  uchar   ed_half_spaces[3]="\x1e\x1f";
 static  uchar   multy_language;
 extern  Bool32  skip_line;
@@ -616,7 +616,7 @@ do{
         if( (nc=CSTR_GetNext(c))!=0 )
             {
             CSTR_GetCollectionUni(nc,&nuni);
-            if( nuni.lnAltCnt && nuni.Alt[0].Code[0]==(uchar)'к' )
+            if( nuni.lnAltCnt && nuni.Alt[0].Code[0]==(uchar)'\xea' )
                 {
                 CSTR_GetAttr(nc,&nattr);
                 CSTR_GetAttr(c,&attr);
@@ -635,7 +635,7 @@ do{
   halfspace=FALSE;	// 01.06.2001 E.P.
   }while(1);
 
-// Отрезать полупробел на конце слова. 01.06.2001 E.P.
+// РћС‚СЂРµР·Р°С‚СЊ РїРѕР»СѓРїСЂРѕР±РµР» РЅР° РєРѕРЅС†Рµ СЃР»РѕРІР°. 01.06.2001 E.P.
 if (halfspace)
 	{
 	str[strlen((const char*)(str))-1] = 0;
@@ -651,11 +651,11 @@ static int rpstr_is_digital(uchar w) {
 
 // for russian and english ansi codes
 static int rpstr_is_upper(uchar w) {
-    return (w>='A' && w<='Z' || w>=(uchar)'А' && w<=(uchar)'Я' );
+    return (w>='A' && w<='Z' || w>=(uchar)'\xc0' && w<=(uchar)'\xdf' );
 }
 
 static int rpstr_is_lower(uchar w) {
-    return (w>='a' && w<='z' || w>=(uchar)'а' && w<=(uchar)'я' );
+    return (w>='a' && w<='z' || w>=(uchar)'\xe0' && w<=(uchar)'\xff' );
 }
 
 
@@ -694,7 +694,7 @@ for(r=hsp=n=0,d=0;*s;s++,n++)
     else if( SS_POS_HALF_SPACE==*s )
         d++;
 
-    if( strchr("VIXХ",*s) )
+    if( strchr("VIX\xd5",*s) )
         r++;
 
     if( SS_NEG_HALF_SPACE==*s )
@@ -839,7 +839,7 @@ return ed_exclude_to_vers(sizeout, (uchar*)(sec_wrd));
 //return TRUE;
 }
 
-static uchar non_letters[]="«»()\x1f\x1e,.!?";
+static uchar non_letters[]="\xab\xbb()\x1f\x1e,.!?";
 Bool32  rpstr_get_solid(CSTR_rast rus, CSTR_rast ruse)
 {
 CSTR_rast       r;
@@ -941,19 +941,19 @@ for(i=0,c=b;
     if( vrs.lnAltCnt && ('|'==ed_vers[i].Alt[0].Code) )
         return FALSE;
     if( vrs.lnAltCnt &&
-        ed_vers[i].Alt[0].Code!=vrs.Alt[0].Code[0] && // символ изменилс
-        ((attr.RecogHistory&CSTR_hi_fon) && vrs.Alt[0].Prob>220 || // символ с хороше шрифтовой оценкой
-        (attr.RecogHistory&CSTR_hi_3x5) && vrs.Alt[0].Prob>246)  // символ с хорошей оценкой 3х5
+        ed_vers[i].Alt[0].Code!=vrs.Alt[0].Code[0] && // СЃРёРјРІРѕР» РёР·РјРµРЅРёР»СЃ
+        ((attr.RecogHistory&CSTR_hi_fon) && vrs.Alt[0].Prob>220 || // СЃРёРјРІРѕР» СЃ С…РѕСЂРѕС€Рµ С€СЂРёС„С‚РѕРІРѕР№ РѕС†РµРЅРєРѕР№
+        (attr.RecogHistory&CSTR_hi_3x5) && vrs.Alt[0].Prob>246)  // СЃРёРјРІРѕР» СЃ С…РѕСЂРѕС€РµР№ РѕС†РµРЅРєРѕР№ 3С…5
         )
         {
-        if( !(strchr("ЙйиИ",vrs.Alt[0].Code[0])&&strchr("иИЙй",ed_vers[i].Alt[0].Code))&&
-            !(strchr("сСеоО",vrs.Alt[0].Code[0])&&strchr("сСеоО",ed_vers[i].Alt[0].Code))&&
+        if( !(strchr("\xc9\xe9\xe8\xc8",vrs.Alt[0].Code[0])&&strchr("\xe8\xc8\xc9\xe9",ed_vers[i].Alt[0].Code))&&
+            !(strchr("\xf1\xd1\xe5\xee\xce",vrs.Alt[0].Code[0])&&strchr("\xf1\xd1\xe5\xee\xce",ed_vers[i].Alt[0].Code))&&
             !(strchr("il1",vrs.Alt[0].Code[0])&&strchr("il1",ed_vers[i].Alt[0].Code))&&
-            !(strchr("ГгТт",vrs.Alt[0].Code[0])&&strchr("гГтТ",ed_vers[i].Alt[0].Code)))
+            !(strchr("\xc3\xe3\xd2\xf2",vrs.Alt[0].Code[0])&&strchr("\xe3\xc3\xf2\xd2",ed_vers[i].Alt[0].Code)))
             {
             if(  test_cursive && iscursive &&
-                (strchr("ве",vrs.Alt[0].Code[0])&&strchr("ве",ed_vers[i].Alt[0].Code)||
-                 strchr("кхн",vrs.Alt[0].Code[0])&&strchr("кхн",ed_vers[i].Alt[0].Code)) )
+                (strchr("\xe2\xe5",vrs.Alt[0].Code[0])&&strchr("\xe2\xe5",ed_vers[i].Alt[0].Code)||
+                 strchr("\xea\xf5\xed",vrs.Alt[0].Code[0])&&strchr("\xea\xf5\xed",ed_vers[i].Alt[0].Code)) )
                  continue;
             return FALSE;
             }
@@ -977,8 +977,8 @@ return 0;
 
 
 static  char    double_eng[]="ETYOPAHKXCBMeyuopaxcnr";
-static  char    double_rus[]="ЕТУОРАНКХСВМеуиорахспг";
-//static  char    double_rus[]="…’“ЋђЂЌЉ•‘‚ЊҐгЁ®а ебЇ";
+static  char    double_rus[]="\xc5\xd2\xd3\xce\xd0\xc0\xcd\xca\xd5\xd1\xc2\xcc\xe5\xf3\xe8\xee\xf0\xe0\xf5\xf1\xef\xe3";
+//static  char    double_rus[]="Р•РўРЈРћР РђРќРљРҐРЎР’РњРµСѓРёРѕСЂР°С…СЃРї";
 Bool32 rpstr_double_word(CSTR_rast   beg,    CSTR_rast   end,
                           uchar lang)
 {
@@ -1194,7 +1194,7 @@ return ;
 }
 
 
-// по соглашению с Аликом
+// РїРѕ СЃРѕРіР»Р°С€РµРЅРёСЋ СЃ РђР»РёРєРѕРј
 static void rpstr_temporary_kill_neghalf_segment(CSTR_rast start, CSTR_rast stop )
 {
 CSTR_rast       rst;
@@ -1261,61 +1261,61 @@ return n;
 }
 
 static const char *rpstr_short_prefix[]={
-"по",
-"в",
-"и",
-"а",
-"но",
-"ее",
-"По",
-"В",
-"И",
-"А",
-"Но",
-"Не",
-"не",
-"Ее",
-"Он",
-"он",
-"Кто",
-"кто",
+"\xef\xee",
+"\xe2",
+"\xe8",
+"\xe0",
+"\xed\xee",
+"\xe5\xe5",
+"\xcf\xee",
+"\xc2",
+"\xc8",
+"\xc0",
+"\xcd\xee",
+"\xcd\xe5",
+"\xed\xe5",
+"\xc5\xe5",
+"\xce\xed",
+"\xee\xed",
+"\xca\xf2\xee",
+"\xea\xf2\xee",
 "\0"
 };
 static const char *rpstr_short_postfix[]={
-"по",
-"в",
-"и",
-"а",
-"но",
-"ее",
-"По",
-"В",
-"И",
-"А",
-"Но",
-"Ее",
-"Он",
-"он",
-"Не",
-"не",
-"Кто",
-"кто",
+"\xef\xee",
+"\xe2",
+"\xe8",
+"\xe0",
+"\xed\xee",
+"\xe5\xe5",
+"\xcf\xee",
+"\xc2",
+"\xc8",
+"\xc0",
+"\xcd\xee",
+"\xc5\xe5",
+"\xce\xed",
+"\xee\xed",
+"\xcd\xe5",
+"\xed\xe5",
+"\xca\xf2\xee",
+"\xea\xf2\xee",
 "\0"
 };
 static const char *rpstr_disable_words[]={
 "=",
 "+",
 "-",
-"см",
-"шт",
-"кг",
-"Мб",
-"её",
-"млн",
-"Млн",
-"мая",
-"Мая",
-"№",
+"\xf1\xec",
+"\xf8\xf2",
+"\xea\xe3",
+"\xcc\xe1",
+"\xe5\xb8",
+"\xec\xeb\xed",
+"\xcc\xeb\xed",
+"\xec\xe0\xff",
+"\xcc\xe0\xff",
+"\xb9",
 "#",
 "\0"
 };
@@ -1394,23 +1394,23 @@ while(1)
 		enge =tmp;
 		}
 
-    // eng - начало слова, enge - конец
-    // анализ переноса (prevbeg,prevend) - (eng,enge)
+    // eng - РЅР°С‡Р°Р»Рѕ СЃР»РѕРІР°, enge - РєРѕРЅРµС†
+    // Р°РЅР°Р»РёР· РїРµСЂРµРЅРѕСЃР° (prevbeg,prevend) - (eng,enge)
     if( first && prevbeg && prevend && lattr.fragment!=prevfrag )
-        { // текущая и предыдущая строки из разных фрагм
+        { // С‚РµРєСѓС‰Р°СЏ Рё РїСЂРµРґС‹РґСѓС‰Р°СЏ СЃС‚СЂРѕРєРё РёР· СЂР°Р·РЅС‹С… С„СЂР°РіРј
         CSTR_GetAttr(prevend,&attr);
         attr.flg_spell = CSTR_fa_spell_nocarrying;
         CSTR_SetAttr(prevend,&attr);
         }
     if( first && prevbeg && prevend && lattr.fragment==prevfrag )
-        { // текущая и предыдущая строки из одного фрагм
+        { // С‚РµРєСѓС‰Р°СЏ Рё РїСЂРµРґС‹РґСѓС‰Р°СЏ СЃС‚СЂРѕРєРё РёР· РѕРґРЅРѕРіРѕ С„СЂР°РіРј
         first=FALSE;
         rpstr_cstr2word(prevbeg , prevend,pwrd);
-        // pwrd - слово с пред строки
+        // pwrd - СЃР»РѕРІРѕ СЃ РїСЂРµРґ СЃС‚СЂРѕРєРё
         if( !rpstr_alphabet_check(ewrd) || !rpstr_alphabet_check(pwrd) ||
             rpstr_is_upper(pwrd[strlen((const char*)(pwrd))-1])&&rpstr_is_lower(ewrd[0]) ||
             rpstr_is_upper(ewrd[strlen((const char*)(ewrd))-1])&&rpstr_is_lower(pwrd[0]))
-            { // одна из частей неудовлетворительна
+            { // РѕРґРЅР° РёР· С‡Р°СЃС‚РµР№ РЅРµСѓРґРѕРІР»РµС‚РІРѕСЂРёС‚РµР»СЊРЅР°
             CSTR_GetAttr(prevend,&attr);
             attr.flg_spell = CSTR_fa_spell_nocarrying;
             CSTR_SetAttr(prevend,&attr);
@@ -1421,7 +1421,7 @@ while(1)
                 }
             }
         else
-            { // обе части похожи на части одного слова
+            { // РѕР±Рµ С‡Р°СЃС‚Рё РїРѕС…РѕР¶Рё РЅР° С‡Р°СЃС‚Рё РѕРґРЅРѕРіРѕ СЃР»РѕРІР°
             if( strlen((const char*)(pwrd))>3 )
                 sf = rpstr_txt_spell((char*)(pwrd),language);
             else
@@ -1430,16 +1430,16 @@ while(1)
                 ss = rpstr_txt_spell((char*)(ewrd),language);
             else
                 ss = rpstr_is_short_postfix(ewrd);//FALSE;
-            // sf(ss)- валидности частей
+            // sf(ss)- РІР°Р»РёРґРЅРѕСЃС‚Рё С‡Р°СЃС‚РµР№
             if( snap )
                 {
                 sprintf((char*)(snapstr),"carrying word <%s><%s> from prev line",pwrd,ewrd);
                 Snap_Console((char*)(snapstr));
                 }
             strcat((char*)(pwrd),(const char*)(ewrd));
-            // pwrd - скленное слово
+            // pwrd - СЃРєР»РµРЅРЅРѕРµ СЃР»РѕРІРѕ
             if( rpstr_txt_spell((char*)(pwrd),language) )
-                { // склеенное слово валидно
+                { // СЃРєР»РµРµРЅРЅРѕРµ СЃР»РѕРІРѕ РІР°Р»РёРґРЅРѕ
                 rpstr_set_spell_flag(eng,    enge,   CSTR_fa_spell_solid,CSTR_f_solid);
                 rpstr_set_spell_flag(prevbeg,prevend,CSTR_fa_spell_solid,CSTR_f_solid);
                 rpstr_correct_attr(eng,enge,prevbeg,prevend);
@@ -1472,7 +1472,7 @@ while(1)
                     }
                 continue;
                 }
-            // анализ двучзычных частей
+            // Р°РЅР°Р»РёР· РґРІСѓС‡Р·С‹С‡РЅС‹С… С‡Р°СЃС‚РµР№
             if( lattr.language==PUMA_LANG_RUSENG && language1!=language )
                 {
                 Bool32  pd=rpstr_double_word(prevbeg,prevend,language1);
@@ -1497,7 +1497,7 @@ while(1)
                         }
                     }
                 }
-            // спеллинг одноязычных частей в склеенном виде
+            // СЃРїРµР»Р»РёРЅРі РѕРґРЅРѕСЏР·С‹С‡РЅС‹С… С‡Р°СЃС‚РµР№ РІ СЃРєР»РµРµРЅРЅРѕРј РІРёРґРµ
             if( language1==language )
                 {
                 if( !rpstr_normal_spell((char*)(sec_wrd)) ) // sec_wrd - txt result
@@ -1512,7 +1512,7 @@ while(1)
                 // out ed is ready
                 chg=strcmp((const char*)(pwrd), (const char*)(sec_wrd));
                 if( chg )
-                    { // была коррекци
+                    { // Р±С‹Р»Р° РєРѕСЂСЂРµРєС†Рё
                     int32_t   phsp=rstr_hsp_num(pwrd);
                     if( strlen((const char*)(pwrd))-phsp==strlen((const char*)(sec_wrd))-rstr_hsp_num(sec_wrd) ||
                         strlen((const char*)(pwrd))==strlen((const char*)(sec_wrd)) )
@@ -1532,11 +1532,11 @@ while(1)
                             sprintf((char*)(snapstr),"correct  <%s>",sec_wrd);
                             Snap_Console((char*)(snapstr));
                             }
-                        continue; // скорректированная склейка подтвердилась
+                        continue; // СЃРєРѕСЂСЂРµРєС‚РёСЂРѕРІР°РЅРЅР°СЏ СЃРєР»РµР№РєР° РїРѕРґС‚РІРµСЂРґРёР»Р°СЃСЊ
                         }
                     }
                 rpstr_correct_attr(eng,enge,prevbeg,prevend);
-                // склейка не подтвердилась
+                // СЃРєР»РµР№РєР° РЅРµ РїРѕРґС‚РІРµСЂРґРёР»Р°СЃСЊ
                 if( !sf || !ss )
                     {
                     rpstr_set_spell_flag(prevbeg,prevend,CSTR_fa_spell_reject,0);
@@ -1562,11 +1562,11 @@ while(1)
                 continue;
                 }
             }
-        } // конец обработки переноса
-    first=FALSE; // признак первой строки (для нее нет переноса)
+        } // РєРѕРЅРµС† РѕР±СЂР°Р±РѕС‚РєРё РїРµСЂРµРЅРѕСЃР°
+    first=FALSE; // РїСЂРёР·РЅР°Рє РїРµСЂРІРѕР№ СЃС‚СЂРѕРєРё (РґР»СЏ РЅРµРµ РЅРµС‚ РїРµСЂРµРЅРѕСЃР°)
     if( is_last_word(enge) )
-        { // последнее слово в строке
-        tmp=exist_pos_half(eng,enge); // позитивный полупробел
+        { // РїРѕСЃР»РµРґРЅРµРµ СЃР»РѕРІРѕ РІ СЃС‚СЂРѕРєРµ
+        tmp=exist_pos_half(eng,enge); // РїРѕР·РёС‚РёРІРЅС‹Р№ РїРѕР»СѓРїСЂРѕР±РµР»
         if( tmp )
             {
             senge=enge=tmp;
@@ -1581,11 +1581,11 @@ while(1)
             *addbeg=eng;
             *addend=enge;
             *linefrag=lattr.fragment;
-            rpstr_temporary_kill_poshalf( ln ); // перекодировки п\п
+            rpstr_temporary_kill_poshalf( ln ); // РїРµСЂРµРєРѕРґРёСЂРѕРІРєРё Рї\Рї
             return TRUE;
             }
         }
-    // нормальное слово
+    // РЅРѕСЂРјР°Р»СЊРЅРѕРµ СЃР»РѕРІРѕ
     CSTR_GetAttr(eng,&attr);
     if( snap )
         {
@@ -1595,7 +1595,7 @@ while(1)
     language=attr.language;
     short_word      = size_short_language(language);
     short_word_aux  = size_short_language_aux(language);
-    // ограничители по длине
+    // РѕРіСЂР°РЅРёС‡РёС‚РµР»Рё РїРѕ РґР»РёРЅРµ
     if( !rpstr_alphabet_check(ewrd) )
         {
         if( rpstr_alphabet_mixed(ewrd) )
@@ -1623,7 +1623,7 @@ while(1)
     {
     int32_t   len=strlen((const char*)(ewrd));
     if( len<short_word && len<short_word_aux )
-        { // проверяем короткие слова
+        { // РїСЂРѕРІРµСЂСЏРµРј РєРѕСЂРѕС‚РєРёРµ СЃР»РѕРІР°
         if( rpstr_disable_short_words(ewrd) || len==1)
             {
             rpstr_set_spell_flag(eng,enge,CSTR_fa_spell_none,0);
@@ -1657,7 +1657,7 @@ while(1)
         }
 
     if( len==short_word || len==short_word_aux )
-        { // валидируем короткие слова
+        { // РІР°Р»РёРґРёСЂСѓРµРј РєРѕСЂРѕС‚РєРёРµ СЃР»РѕРІР°
         if( rpstr_txt_spell((char*)(ewrd),language) )
             {
             rpstr_set_spell_flag(eng,enge,CSTR_fa_spell_solid,CSTR_f_solid);
@@ -1671,7 +1671,7 @@ while(1)
         }
     }
     if( rpstr_get_solid(eng,enge) )
-        { // слово уже валидировано во время распознавани
+        { // СЃР»РѕРІРѕ СѓР¶Рµ РІР°Р»РёРґРёСЂРѕРІР°РЅРѕ РІРѕ РІСЂРµРјСЏ СЂР°СЃРїРѕР·РЅР°РІР°РЅРё
         rpstr_set_spell_flag(eng,enge,CSTR_fa_spell_solid,0);
         if( snap )
             {
@@ -1681,7 +1681,7 @@ while(1)
         continue;
         }
 
-    ed_init();// создаём ЕД
+    ed_init();// СЃРѕР·РґР°С‘Рј Р•Р”
 
     if( !ed_make_word(eng,enge,&language) )
         {
@@ -1701,13 +1701,13 @@ while(1)
             }
         continue;
         }
-    // сформирован обновленный словарём ЕД
+    // СЃС„РѕСЂРјРёСЂРѕРІР°РЅ РѕР±РЅРѕРІР»РµРЅРЅС‹Р№ СЃР»РѕРІР°СЂС‘Рј Р•Р”
 
     chg=strcmp((const char*)(ewrd), (const char*)(sec_wrd));
     if( chg )
-        { // слово изменилось
+        { // СЃР»РѕРІРѕ РёР·РјРµРЅРёР»РѕСЃСЊ
         if( strlen((const char*)(ewrd))==strlen((const char*)(sec_wrd)) )
-            { // длина не изменилась
+            { // РґР»РёРЅР° РЅРµ РёР·РјРµРЅРёР»Р°СЃСЊ
             pos=0;
             if( strlen((const char*)(ewrd))>(size_t)short_word
             //&& (!is_first_capital(eng) || rec_correct_cstr(eng,enge,TRUE,TRUE))
@@ -1736,7 +1736,7 @@ while(1)
                 }
             }
         else
-            { // длина изменилась
+            { // РґР»РёРЅР° РёР·РјРµРЅРёР»Р°СЃСЊ
             restruct_cstr(eng,enge, cd); // restruct word
             if( snap )
                 {
@@ -1746,8 +1746,8 @@ while(1)
             }
         }
     else
-        { // слово не изменилось
-        rpstr_set_spell_flag(eng,enge,CSTR_fa_spell_reject,0); // отвергнутое слово
+        { // СЃР»РѕРІРѕ РЅРµ РёР·РјРµРЅРёР»РѕСЃСЊ
+        rpstr_set_spell_flag(eng,enge,CSTR_fa_spell_reject,0); // РѕС‚РІРµСЂРіРЅСѓС‚РѕРµ СЃР»РѕРІРѕ
         if( snap )
             {
             sprintf((char*)(snapstr),"reject  <%s>",sec_wrd);
@@ -1755,7 +1755,7 @@ while(1)
             }
         }
     }
-rpstr_temporary_kill_poshalf( ln ); // перекодировки п\п
+rpstr_temporary_kill_poshalf( ln ); // РїРµСЂРµРєРѕРґРёСЂРѕРІРєРё Рї\Рї
 
 return  TRUE;
 }
@@ -1764,17 +1764,17 @@ return  TRUE;
 
 // Nick 27.01.2001
 ///////////
-// проверить альтернативы
-// с кем путаются буквы
+// РїСЂРѕРІРµСЂРёС‚СЊ Р°Р»СЊС‚РµСЂРЅР°С‚РёРІС‹
+// СЃ РєРµРј РїСѓС‚Р°СЋС‚СЃСЏ Р±СѓРєРІС‹
 //////////////
 
 ////////////////
-// проверить альтернативы словар
+// РїСЂРѕРІРµСЂРёС‚СЊ Р°Р»СЊС‚РµСЂРЅР°С‚РёРІС‹ СЃР»РѕРІР°СЂ
 // Nick 18.06.2001
 /////////////////
 // Nick 7.01.2002
-// попытка типичных для распознавания замен
+// РїРѕРїС‹С‚РєР° С‚РёРїРёС‡РЅС‹С… РґР»СЏ СЂР°СЃРїРѕР·РЅР°РІР°РЅРёСЏ Р·Р°РјРµРЅ
 #define MAX_STANDARD 15
 /////////
-// найти нужное место
+// РЅР°Р№С‚Рё РЅСѓР¶РЅРѕРµ РјРµСЃС‚Рѕ
 

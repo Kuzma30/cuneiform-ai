@@ -119,4 +119,9 @@ for o in "$out"/api.log "$out"/api_*; do
   fi
   echo "apitest $name $status"
 done
+
+# Sources stay UTF-8 (tests/check_encoding.py)
+if command -v python3 >/dev/null 2>&1; then
+  python3 "$src/tests/check_encoding.py" "$src" || fail=1
+fi
 exit $fail

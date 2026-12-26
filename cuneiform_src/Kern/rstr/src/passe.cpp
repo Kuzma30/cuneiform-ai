@@ -2,33 +2,33 @@
 Copyright (c) 1993-2008, Cognitive Technologies
 All rights reserved.
 
-Разрешается повторное распространение и использование как в виде исходного кода,
-так и в двоичной форме, с изменениями или без, при соблюдении следующих условий:
+Р Р°Р·СЂРµС€Р°РµС‚СЃСЏ РїРѕРІС‚РѕСЂРЅРѕРµ СЂР°СЃРїСЂРѕСЃС‚СЂР°РЅРµРЅРёРµ Рё РёСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ РєР°Рє РІ РІРёРґРµ РёСЃС…РѕРґРЅРѕРіРѕ РєРѕРґР°,
+С‚Р°Рє Рё РІ РґРІРѕРёС‡РЅРѕР№ С„РѕСЂРјРµ, СЃ РёР·РјРµРЅРµРЅРёСЏРјРё РёР»Рё Р±РµР·, РїСЂРё СЃРѕР±Р»СЋРґРµРЅРёРё СЃР»РµРґСѓСЋС‰РёС… СѓСЃР»РѕРІРёР№:
 
-      * При повторном распространении исходного кода должны оставаться указанное
-        выше уведомление об авторском праве, этот список условий и последующий
-        отказ от гарантий.
-      * При повторном распространении двоичного кода в документации и/или в
-        других материалах, поставляемых при распространении, должны сохраняться
-        указанная выше информация об авторском праве, этот список условий и
-        последующий отказ от гарантий.
-      * Ни название Cognitive Technologies, ни имена ее сотрудников не могут
-        быть использованы в качестве средства поддержки и/или продвижения
-        продуктов, основанных на этом ПО, без предварительного письменного
-        разрешения.
+      * РџСЂРё РїРѕРІС‚РѕСЂРЅРѕРј СЂР°СЃРїСЂРѕСЃС‚СЂР°РЅРµРЅРёРё РёСЃС…РѕРґРЅРѕРіРѕ РєРѕРґР° РґРѕР»Р¶РЅС‹ РѕСЃС‚Р°РІР°С‚СЊСЃСЏ СѓРєР°Р·Р°РЅРЅРѕРµ
+        РІС‹С€Рµ СѓРІРµРґРѕРјР»РµРЅРёРµ РѕР± Р°РІС‚РѕСЂСЃРєРѕРј РїСЂР°РІРµ, СЌС‚РѕС‚ СЃРїРёСЃРѕРє СѓСЃР»РѕРІРёР№ Рё РїРѕСЃР»РµРґСѓСЋС‰РёР№
+        РѕС‚РєР°Р· РѕС‚ РіР°СЂР°РЅС‚РёР№.
+      * РџСЂРё РїРѕРІС‚РѕСЂРЅРѕРј СЂР°СЃРїСЂРѕСЃС‚СЂР°РЅРµРЅРёРё РґРІРѕРёС‡РЅРѕРіРѕ РєРѕРґР° РІ РґРѕРєСѓРјРµРЅС‚Р°С†РёРё Рё/РёР»Рё РІ
+        РґСЂСѓРіРёС… РјР°С‚РµСЂРёР°Р»Р°С…, РїРѕСЃС‚Р°РІР»СЏРµРјС‹С… РїСЂРё СЂР°СЃРїСЂРѕСЃС‚СЂР°РЅРµРЅРёРё, РґРѕР»Р¶РЅС‹ СЃРѕС…СЂР°РЅСЏС‚СЊСЃСЏ
+        СѓРєР°Р·Р°РЅРЅР°СЏ РІС‹С€Рµ РёРЅС„РѕСЂРјР°С†РёСЏ РѕР± Р°РІС‚РѕСЂСЃРєРѕРј РїСЂР°РІРµ, СЌС‚РѕС‚ СЃРїРёСЃРѕРє СѓСЃР»РѕРІРёР№ Рё
+        РїРѕСЃР»РµРґСѓСЋС‰РёР№ РѕС‚РєР°Р· РѕС‚ РіР°СЂР°РЅС‚РёР№.
+      * РќРё РЅР°Р·РІР°РЅРёРµ Cognitive Technologies, РЅРё РёРјРµРЅР° РµРµ СЃРѕС‚СЂСѓРґРЅРёРєРѕРІ РЅРµ РјРѕРіСѓС‚
+        Р±С‹С‚СЊ РёСЃРїРѕР»СЊР·РѕРІР°РЅС‹ РІ РєР°С‡РµСЃС‚РІРµ СЃСЂРµРґСЃС‚РІР° РїРѕРґРґРµСЂР¶РєРё Рё/РёР»Рё РїСЂРѕРґРІРёР¶РµРЅРёСЏ
+        РїСЂРѕРґСѓРєС‚РѕРІ, РѕСЃРЅРѕРІР°РЅРЅС‹С… РЅР° СЌС‚РѕРј РџРћ, Р±РµР· РїСЂРµРґРІР°СЂРёС‚РµР»СЊРЅРѕРіРѕ РїРёСЃСЊРјРµРЅРЅРѕРіРѕ
+        СЂР°Р·СЂРµС€РµРЅРёСЏ.
 
-ЭТА ПРОГРАММА ПРЕДОСТАВЛЕНА ВЛАДЕЛЬЦАМИ АВТОРСКИХ ПРАВ И/ИЛИ ДРУГИМИ ЛИЦАМИ "КАК
-ОНА ЕСТЬ" БЕЗ КАКОГО-ЛИБО ВИДА ГАРАНТИЙ, ВЫРАЖЕННЫХ ЯВНО ИЛИ ПОДРАЗУМЕВАЕМЫХ,
-ВКЛЮЧАЯ ГАРАНТИИ КОММЕРЧЕСКОЙ ЦЕННОСТИ И ПРИГОДНОСТИ ДЛЯ КОНКРЕТНОЙ ЦЕЛИ, НО НЕ
-ОГРАНИЧИВАЯСЬ ИМИ. НИ ВЛАДЕЛЕЦ АВТОРСКИХ ПРАВ И НИ ОДНО ДРУГОЕ ЛИЦО, КОТОРОЕ
-МОЖЕТ ИЗМЕНЯТЬ И/ИЛИ ПОВТОРНО РАСПРОСТРАНЯТЬ ПРОГРАММУ, НИ В КОЕМ СЛУЧАЕ НЕ
-НЕСЁТ ОТВЕТСТВЕННОСТИ, ВКЛЮЧАЯ ЛЮБЫЕ ОБЩИЕ, СЛУЧАЙНЫЕ, СПЕЦИАЛЬНЫЕ ИЛИ
-ПОСЛЕДОВАВШИЕ УБЫТКИ, СВЯЗАННЫЕ С ИСПОЛЬЗОВАНИЕМ ИЛИ ПОНЕСЕННЫЕ ВСЛЕДСТВИЕ
-НЕВОЗМОЖНОСТИ ИСПОЛЬЗОВАНИЯ ПРОГРАММЫ (ВКЛЮЧАЯ ПОТЕРИ ДАННЫХ, ИЛИ ДАННЫЕ,
-СТАВШИЕ НЕГОДНЫМИ, ИЛИ УБЫТКИ И/ИЛИ ПОТЕРИ ДОХОДОВ, ПОНЕСЕННЫЕ ИЗ-ЗА ДЕЙСТВИЙ
-ТРЕТЬИХ ЛИЦ И/ИЛИ ОТКАЗА ПРОГРАММЫ РАБОТАТЬ СОВМЕСТНО С ДРУГИМИ ПРОГРАММАМИ,
-НО НЕ ОГРАНИЧИВАЯСЬ ЭТИМИ СЛУЧАЯМИ), НО НЕ ОГРАНИЧИВАЯСЬ ИМИ, ДАЖЕ ЕСЛИ ТАКОЙ
-ВЛАДЕЛЕЦ ИЛИ ДРУГОЕ ЛИЦО БЫЛИ ИЗВЕЩЕНЫ О ВОЗМОЖНОСТИ ТАКИХ УБЫТКОВ И ПОТЕРЬ.
+Р­РўРђ РџР РћР“Р РђРњРњРђ РџР Р•Р”РћРЎРўРђР’Р›Р•РќРђ Р’Р›РђР”Р•Р›Р¬Р¦РђРњР РђР’РўРћР РЎРљРРҐ РџР РђР’ Р/РР›Р Р”Р РЈР“РРњР Р›РР¦РђРњР "РљРђРљ
+РћРќРђ Р•РЎРўР¬" Р‘Р•Р— РљРђРљРћР“Рћ-Р›РР‘Рћ Р’РР”Рђ Р“РђР РђРќРўРР™, Р’Р«Р РђР–Р•РќРќР«РҐ РЇР’РќРћ РР›Р РџРћР”Р РђР—РЈРњР•Р’РђР•РњР«РҐ,
+Р’РљР›Р®Р§РђРЇ Р“РђР РђРќРўРР РљРћРњРњР•Р Р§Р•РЎРљРћР™ Р¦Р•РќРќРћРЎРўР Р РџР РР“РћР”РќРћРЎРўР Р”Р›РЇ РљРћРќРљР Р•РўРќРћР™ Р¦Р•Р›Р, РќРћ РќР•
+РћР“Р РђРќРР§РР’РђРЇРЎР¬ РРњР. РќР Р’Р›РђР”Р•Р›Р•Р¦ РђР’РўРћР РЎРљРРҐ РџР РђР’ Р РќР РћР”РќРћ Р”Р РЈР“РћР• Р›РР¦Рћ, РљРћРўРћР РћР•
+РњРћР–Р•Рў РР—РњР•РќРЇРўР¬ Р/РР›Р РџРћР’РўРћР РќРћ Р РђРЎРџР РћРЎРўР РђРќРЇРўР¬ РџР РћР“Р РђРњРњРЈ, РќР Р’ РљРћР•Рњ РЎР›РЈР§РђР• РќР•
+РќР•РЎРЃРў РћРўР’Р•РўРЎРўР’Р•РќРќРћРЎРўР, Р’РљР›Р®Р§РђРЇ Р›Р®Р‘Р«Р• РћР‘Р©РР•, РЎР›РЈР§РђР™РќР«Р•, РЎРџР•Р¦РРђР›Р¬РќР«Р• РР›Р
+РџРћРЎР›Р•Р”РћР’РђР’РЁРР• РЈР‘Р«РўРљР, РЎР’РЇР—РђРќРќР«Р• РЎ РРЎРџРћР›Р¬Р—РћР’РђРќРР•Рњ РР›Р РџРћРќР•РЎР•РќРќР«Р• Р’РЎР›Р•Р”РЎРўР’РР•
+РќР•Р’РћР—РњРћР–РќРћРЎРўР РРЎРџРћР›Р¬Р—РћР’РђРќРРЇ РџР РћР“Р РђРњРњР« (Р’РљР›Р®Р§РђРЇ РџРћРўР•Р Р Р”РђРќРќР«РҐ, РР›Р Р”РђРќРќР«Р•,
+РЎРўРђР’РЁРР• РќР•Р“РћР”РќР«РњР, РР›Р РЈР‘Р«РўРљР Р/РР›Р РџРћРўР•Р Р Р”РћРҐРћР”РћР’, РџРћРќР•РЎР•РќРќР«Р• РР—-Р—Рђ Р”Р•Р™РЎРўР’РР™
+РўР Р•РўР¬РРҐ Р›РР¦ Р/РР›Р РћРўРљРђР—Рђ РџР РћР“Р РђРњРњР« Р РђР‘РћРўРђРўР¬ РЎРћР’РњР•РЎРўРќРћ РЎ Р”Р РЈР“РРњР РџР РћР“Р РђРњРњРђРњР,
+РќРћ РќР• РћР“Р РђРќРР§РР’РђРЇРЎР¬ Р­РўРРњР РЎР›РЈР§РђРЇРњР), РќРћ РќР• РћР“Р РђРќРР§РР’РђРЇРЎР¬ РРњР, Р”РђР–Р• Р•РЎР›Р РўРђРљРћР™
+Р’Р›РђР”Р•Р›Р•Р¦ РР›Р Р”Р РЈР“РћР• Р›РР¦Рћ Р‘Р«Р›Р РР—Р’Р•Р©Р•РќР« Рћ Р’РћР—РњРћР–РќРћРЎРўР РўРђРљРРҐ РЈР‘Р«РўРљРћР’ Р РџРћРўР•Р Р¬.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -210,14 +210,14 @@ void   set_spell_solid(void)
 {
 cell   *c, *e, *cc, *ce, *ee, *t;
 uchar    word_len,buf[MAX_LEN_WORD+40], *wrd, *pwrd, llanguage,
-//      left_terms[]="<(Ч\"\'/[",
+//      left_terms[]="<(Р§\"\'/[",
         left_terms[]="//<(\"\'/[",
-//      right_terms[]="/)>ХШј\"!\';?\x1e\x1f",
-        right_terms[]="///)>ј\"!\';?\x1e\x1f",	// 31.05.2001 E.P.
+//      right_terms[]="/)>РҐРЁС\"!\';?\x1e\x1f",
+        right_terms[]="///)>\xbc\"!\';?\x1e\x1f",	// 31.05.2001 E.P.
 		nextlet;
 int16_t		l,n=sizeof(buf)-1;
 
-// Лиги задаются макросами и зависят от языка. 31.05.2001 E.P.
+// Р›РёРіРё Р·Р°РґР°СЋС‚СЃСЏ РјР°РєСЂРѕСЃР°РјРё Рё Р·Р°РІРёСЃСЏС‚ РѕС‚ СЏР·С‹РєР°. 31.05.2001 E.P.
 left_terms[0] = low_quotes;
 left_terms[1] = left_quocket;
 
@@ -295,7 +295,7 @@ while(1)
             }
         if( language==PUMA_LANG_RUSSIAN && u>2 && d==1 && cd )
             {
-            if( !strchr(" ЎҐ\xf0\xf1\xf5\xf7\xf8\xfd",cd->vers[0].let) )
+            if( !strchr("\xa0\xa1\xa5\xf0\xf1\xf5\xf7\xf8\xfd",cd->vers[0].let) )
                 {
                 cd->vers[0].let=to_upper(cd->vers[0].let);
                 }
@@ -482,8 +482,8 @@ if( !is_eng && !BadWord )
   {
    // nonenglish word - auxilary methodes
 
-  if( c->vers[0].let==(uchar)'Џ' && II_place(c) && II_config(c) )
-    { // а §®аў ­­ п ЎгЄў  Џ
+  if( c->vers[0].let==(uchar)'\x8f' && II_place(c) && II_config(c) )
+    { // СЂР°Р·РѕСЂРІР°РЅРЅР°СЏ Р±СѓРєРІР° Рџ
     eng++;
     down_all_versions(c, 22);
     mark_two_lang_word(c,e,1);
@@ -566,7 +566,7 @@ cell *c,*roll;
          if(cl<5)   *BadWord=4;
          else       *BadWord=0;
 
-		 if(cl==2 && !memcmp(word," §",2))
+		 if(cl==2 && !memcmp(word,"\xa0\xa7",2))
 			return FALSE;
 
          return TRUE;
@@ -589,8 +589,8 @@ for(pw=w; *s; s++)
      {
      //                ..  ..
      // recode russian E   e
-     if( ss==r_e_2dot )   ss=(uchar)'Ґ';
-     if( ss==r_EE_2dot )  ss=(uchar)'…';
+     if( ss==r_e_2dot )   ss=(uchar)'\xa5';
+     if( ss==r_EE_2dot )  ss=(uchar)'\x85';
 
      }
  if( ss==liga_i ) ss='i';
@@ -611,12 +611,12 @@ return  ret > 0;
 }
 
 
-static uchar russian_letters[] ="©ж­ийкдлў«¤¦нп¬ЁвмЎ‰–“ѓ™љ”Џ‹„†ќџ—€ЃрсчшАИ";
+static uchar russian_letters[] ="\xa9\xe6\xad\xe8\xe9\xea\xe4\xeb\xa2\xab\xa4\xa6\xed\xef\xac\xa8\xe2\xec\xa1\x89\x96\x93\x83\x98\x99\x9a\x94\x8f\x8b\x84\x86\x9d\x9f\x97\x88\x81\xf0\xf1\xf7\xf8\xc0\xc8";
 static uchar english_letters[] ="Ili";
-static uchar two_lang_letters[]="ю234567890г“ЄЉҐ…ЌЈ§‡е•‚ ЂЇађ®Ћзб‘Њ’њх";
-//static uchar eng_lang_letters[]="ю234567890yYkKeEHr33xXBaAnpPoOvcCMTbm";
-static uchar punct_letters[]   ="(){}[]!ј,.\"':?\\/-_";
-static uchar russian_prepositions[]=" ўб®ЄгЂ‚‘ЋЉ“эч";
+static uchar two_lang_letters[]="\xfe" "234567890\xe3\x93\xaa\x8a\xa5\x85\x8d\xa3\xa7\x87\xe5\x95\x82\xa0\x80\xaf\xe0\x90\xae\x8e\xe7\xe1\x91\x8c\x92\x9c\xf5";
+//static uchar eng_lang_letters[]="СЋ234567890yYkKeEHr33xXBaAnpPoOvcCMTbm";
+static uchar punct_letters[]   ="(){}[]!\xbc,.\"':?\\/-_";
+static uchar russian_prepositions[]="\xa0\xa2\xe1\xae\xaa\xe3\x80\x82\x91\x8e\x8a\x93\xfd\xf7";
 static uchar critical_digitals[]="183";
 
 
@@ -634,7 +634,7 @@ if( b==e->prev )
   pr = b->vers[0].prob;
   if( strchr(punct_letters,ch) ) //,sizeof(punct_letters)) )
     return 0;
-  if( ch==(uchar)'ю' )
+  if( ch==(uchar)'\xfe' )
 	return 0;
   if( is_digit(ch) )
 	return 0;
@@ -658,9 +658,9 @@ for(rp=rd=r1=re=r=n=0,c=b;c!=e;c=c->next)
       r++;
   if( memchr(two_lang_letters,ch,sizeof(two_lang_letters)) && pr>GOOD_PROB )
       re++;
-  if( memchr("оћ",ch,2) && pr>GOOD_PROB && !(c->cg_flag&c_cg_comp) )
+  if( memchr("\xee\x9e",ch,2) && pr>GOOD_PROB && !(c->cg_flag&c_cg_comp) )
       re++;
-  if( memchr("оћ",ch,2) && pr>GOOD_PROB+30 && (c->cg_flag&c_cg_comp) )
+  if( memchr("\xee\x9e",ch,2) && pr>GOOD_PROB+30 && (c->cg_flag&c_cg_comp) )
       re++;
   if( memchr(russian_prepositions,ch,sizeof(russian_prepositions)) && pr>GOOD_PROB )
       rp++;
@@ -669,7 +669,7 @@ for(rp=rd=r1=re=r=n=0,c=b;c!=e;c=c->next)
   if( memchr(critical_digitals,ch,sizeof(critical_digitals)) &&
       pr<GOOD_PROB+20 )  // Oleg : 28.12.94 : '1','8' too similar to 'I','S'
       r1++;
-  if( ch==(uchar)'ј' && pr<GOOD_PROB && c!=e->prev )
+  if( ch==(uchar)'\xbc' && pr<GOOD_PROB && c!=e->prev )
       r1++;              // ! whith glued . too similar 'I'
   }
 if( n==1 && rp==1 ) return 0;
@@ -694,9 +694,9 @@ for(n=digit=upper=0,c=b;c!=e;c=c->next,n++)
 if( digit==n )  return FALSE;
 upper += digit;
 upper = (upper==n);
-if( n==3 && b->vers[0].let==(uchar)'Ђ' ) upper=0;
+if( n==3 && b->vers[0].let==(uchar)'\x80' ) upper=0;
 for(c=b;c!=e;c=c->next)
-  if( (c->flg&c_f_let) && c->nvers>0 && memchr("1!ј",c->vers[0].let,3) )
+  if( (c->flg&c_f_let) && c->nvers>0 && memchr("1!\xbc",c->vers[0].let,3) )
     {
     saveN = (uchar)c->nvers;
     memcpy(saveV,c->vers,VERS_IN_CELL*sizeof(version));
@@ -729,7 +729,7 @@ for(bad_l=eng_l=two_l=0,n=0,c=b;c!=e;c=c->next,n++)
     continue;
     }
   if( memchr(two_lang_letters,let,sizeof(two_lang_letters)) &&
-      !memchr("§‡",let,2)  )
+      !memchr("\xa7\x87",let,2)  )
     {
     if( c->vers[0].prob>GOOD_PROB )
       two_l++;
@@ -748,7 +748,7 @@ for(bad_l=eng_l=two_l=0,n=0,c=b;c!=e;c=c->next,n++)
    continue;
    }
   if( c->nvers<1 || memchr(russian_letters,let,sizeof(russian_letters)) ||
-      memchr("§‡",let,2) )
+      memchr("\xa7\x87",let,2) )
    {
      if( c->vers[0].prob>GOOD_PROB )
       return 0; /* not english word : good russian letter */
@@ -831,7 +831,7 @@ return FALSE;
 uchar   small_english_str(void)
 {
 cell *c;
-uchar non_base_define_letters[]="TYUuOoSsKZzXxCcVvHB3Ii1°0";
+uchar non_base_define_letters[]="TYUuOoSsKZzXxCcVvHB3Ii1\xb0" "0";
 int16_t n,m;
 
 for(c=cell_f()->nextl,n=0;c!=cell_l();c=c->nextl,n++);
@@ -846,7 +846,7 @@ return (m<MAX(2,n-3)||n<3);
 return( m<3 );
 }
 
-/* Ў« Ј®ЇаЁпв­®Ґ ¬Ґбв®а бЇ®«®¦Ґ­ЁҐ ¤«п Ї ал II */
+/* Р±Р»Р°РіРѕРїСЂРёСЏС‚РЅРѕРµ РјРµСЃС‚РѕСЂР°СЃРїРѕР»РѕР¶РµРЅРёРµ РґР»СЏ РїР°СЂС‹ II */
 Bool II_place(cell *c)
 {
 if( c->prev  && (c->prev->flg & c_f_space) &&
@@ -889,8 +889,8 @@ else                              return FALSE;
 
 
 
-static uchar russian_ligas[] ="рсхчшэАИ";
-static uchar russian_ligas_recode[] ="¤¤вЁЈ Ґ…";
+static uchar russian_ligas[] ="\xf0\xf1\xf5\xf7\xf8\xfd\xc0\xc8";
+static uchar russian_ligas_recode[] ="\xa4\xa4\xe2\xa8\xa3\xa0\xa5\x85";
 Bool russian_word(uchar *wrd)
 {
 int16_t i,ii,iv;
@@ -1002,9 +1002,9 @@ for(i=0;english_voc_all[i][0]!='\0';i++)
 return FALSE;
 }
 
-static uchar rus_two_lang_letters[]="…’“ЋђЂЌЉ•‘‚ЊҐгЁ®а ебЇ1234567890,юЧШ!._<>;";
-static uchar eng_two_lang_letters[]="ETYOPAHKXCBMeyuopaxcn1234567890,юЧШ!._<>;";
-static uchar rus_two_lang_letters1[]="…’“ЋђЂЌЉ•‘‚ЊҐгЁ®а ебЇ";
+static uchar rus_two_lang_letters[]="\x85\x92\x93\x8e\x90\x80\x8d\x8a\x95\x91\x82\x8c\xa5\xe3\xa8\xae\xe0\xa0\xe5\xe1\xaf" "1234567890,\xfe\xd7\xd8!._<>;";
+static uchar eng_two_lang_letters[]="ETYOPAHKXCBMeyuopaxcn1234567890,\xfe\xd7\xd8!._<>;";
+static uchar rus_two_lang_letters1[]="\x85\x92\x93\x8e\x90\x80\x8d\x8a\x95\x91\x82\x8c\xa5\xe3\xa8\xae\xe0\xa0\xe5\xe1\xaf";
 static uchar eng_two_lang_letters1[]="ETYOPAHKXCBMeyuopaxcn";
 
 static Bool mixed_eng_rus_word(cell *b, cell *e);
@@ -1162,7 +1162,7 @@ if( e!=b && e->nvers && e->vers[0].let=='.' )
             e!=b && e->prev && e->prev->nvers && strchr("0123456789I",e->prev->vers[0].let) )
             {
             e->nvers =1;
-            e->vers[0].let='Ј';
+            e->vers[0].let='\xa3';
             return TRUE;
             }
         }
@@ -1273,7 +1273,7 @@ return FALSE;
 
 
 //static uchar left_limit_word[] =" .";
-//static uchar right_limit_word[]=" -.РЭЮ.";
+//static uchar right_limit_word[]=" -.Р Р­Р®.";
 static uchar left_limit_word[] =" \x1f";
 static uchar right_limit_word[]=" -\x1f\x2e"; // 31.05.2001 E.P.
 
@@ -1306,7 +1306,7 @@ do{
 				(let=c->vers[0].let)
 				) &&
 		(
-		// Лиги задаются макросами и зависят от языка. 31.05.2001 E.P.
+		// Р›РёРіРё Р·Р°РґР°СЋС‚СЃСЏ РјР°РєСЂРѕСЃР°РјРё Рё Р·Р°РІРёСЃСЏС‚ РѕС‚ СЏР·С‹РєР°. 31.05.2001 E.P.
 		 let != liga_TM &&
 		 let != liga_CR &&
 		 let != liga_CC

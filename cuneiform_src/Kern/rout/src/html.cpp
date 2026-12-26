@@ -2,33 +2,33 @@
 Copyright (c) 1993-2008, Cognitive Technologies
 All rights reserved.
 
-Разрешается повторное распространение и использование как в виде исходного кода,
-так и в двоичной форме, с изменениями или без, при соблюдении следующих условий:
+Р Р°Р·СЂРµС€Р°РµС‚СЃСЏ РїРѕРІС‚РѕСЂРЅРѕРµ СЂР°СЃРїСЂРѕСЃС‚СЂР°РЅРµРЅРёРµ Рё РёСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ РєР°Рє РІ РІРёРґРµ РёСЃС…РѕРґРЅРѕРіРѕ РєРѕРґР°,
+С‚Р°Рє Рё РІ РґРІРѕРёС‡РЅРѕР№ С„РѕСЂРјРµ, СЃ РёР·РјРµРЅРµРЅРёСЏРјРё РёР»Рё Р±РµР·, РїСЂРё СЃРѕР±Р»СЋРґРµРЅРёРё СЃР»РµРґСѓСЋС‰РёС… СѓСЃР»РѕРІРёР№:
 
-      * При повторном распространении исходного кода должны оставаться указанное
-        выше уведомление об авторском праве, этот список условий и последующий
-        отказ от гарантий.
-      * При повторном распространении двоичного кода в документации и/или в
-        других материалах, поставляемых при распространении, должны сохраняться
-        указанная выше информация об авторском праве, этот список условий и
-        последующий отказ от гарантий.
-      * Ни название Cognitive Technologies, ни имена ее сотрудников не могут
-        быть использованы в качестве средства поддержки и/или продвижения
-        продуктов, основанных на этом ПО, без предварительного письменного
-        разрешения.
+      * РџСЂРё РїРѕРІС‚РѕСЂРЅРѕРј СЂР°СЃРїСЂРѕСЃС‚СЂР°РЅРµРЅРёРё РёСЃС…РѕРґРЅРѕРіРѕ РєРѕРґР° РґРѕР»Р¶РЅС‹ РѕСЃС‚Р°РІР°С‚СЊСЃСЏ СѓРєР°Р·Р°РЅРЅРѕРµ
+        РІС‹С€Рµ СѓРІРµРґРѕРјР»РµРЅРёРµ РѕР± Р°РІС‚РѕСЂСЃРєРѕРј РїСЂР°РІРµ, СЌС‚РѕС‚ СЃРїРёСЃРѕРє СѓСЃР»РѕРІРёР№ Рё РїРѕСЃР»РµРґСѓСЋС‰РёР№
+        РѕС‚РєР°Р· РѕС‚ РіР°СЂР°РЅС‚РёР№.
+      * РџСЂРё РїРѕРІС‚РѕСЂРЅРѕРј СЂР°СЃРїСЂРѕСЃС‚СЂР°РЅРµРЅРёРё РґРІРѕРёС‡РЅРѕРіРѕ РєРѕРґР° РІ РґРѕРєСѓРјРµРЅС‚Р°С†РёРё Рё/РёР»Рё РІ
+        РґСЂСѓРіРёС… РјР°С‚РµСЂРёР°Р»Р°С…, РїРѕСЃС‚Р°РІР»СЏРµРјС‹С… РїСЂРё СЂР°СЃРїСЂРѕСЃС‚СЂР°РЅРµРЅРёРё, РґРѕР»Р¶РЅС‹ СЃРѕС…СЂР°РЅСЏС‚СЊСЃСЏ
+        СѓРєР°Р·Р°РЅРЅР°СЏ РІС‹С€Рµ РёРЅС„РѕСЂРјР°С†РёСЏ РѕР± Р°РІС‚РѕСЂСЃРєРѕРј РїСЂР°РІРµ, СЌС‚РѕС‚ СЃРїРёСЃРѕРє СѓСЃР»РѕРІРёР№ Рё
+        РїРѕСЃР»РµРґСѓСЋС‰РёР№ РѕС‚РєР°Р· РѕС‚ РіР°СЂР°РЅС‚РёР№.
+      * РќРё РЅР°Р·РІР°РЅРёРµ Cognitive Technologies, РЅРё РёРјРµРЅР° РµРµ СЃРѕС‚СЂСѓРґРЅРёРєРѕРІ РЅРµ РјРѕРіСѓС‚
+        Р±С‹С‚СЊ РёСЃРїРѕР»СЊР·РѕРІР°РЅС‹ РІ РєР°С‡РµСЃС‚РІРµ СЃСЂРµРґСЃС‚РІР° РїРѕРґРґРµСЂР¶РєРё Рё/РёР»Рё РїСЂРѕРґРІРёР¶РµРЅРёСЏ
+        РїСЂРѕРґСѓРєС‚РѕРІ, РѕСЃРЅРѕРІР°РЅРЅС‹С… РЅР° СЌС‚РѕРј РџРћ, Р±РµР· РїСЂРµРґРІР°СЂРёС‚РµР»СЊРЅРѕРіРѕ РїРёСЃСЊРјРµРЅРЅРѕРіРѕ
+        СЂР°Р·СЂРµС€РµРЅРёСЏ.
 
-ЭТА ПРОГРАММА ПРЕДОСТАВЛЕНА ВЛАДЕЛЬЦАМИ АВТОРСКИХ ПРАВ И/ИЛИ ДРУГИМИ ЛИЦАМИ "КАК
-ОНА ЕСТЬ" БЕЗ КАКОГО-ЛИБО ВИДА ГАРАНТИЙ, ВЫРАЖЕННЫХ ЯВНО ИЛИ ПОДРАЗУМЕВАЕМЫХ,
-ВКЛЮЧАЯ ГАРАНТИИ КОММЕРЧЕСКОЙ ЦЕННОСТИ И ПРИГОДНОСТИ ДЛЯ КОНКРЕТНОЙ ЦЕЛИ, НО НЕ
-ОГРАНИЧИВАЯСЬ ИМИ. НИ ВЛАДЕЛЕЦ АВТОРСКИХ ПРАВ И НИ ОДНО ДРУГОЕ ЛИЦО, КОТОРОЕ
-МОЖЕТ ИЗМЕНЯТЬ И/ИЛИ ПОВТОРНО РАСПРОСТРАНЯТЬ ПРОГРАММУ, НИ В КОЕМ СЛУЧАЕ НЕ
-НЕСЁТ ОТВЕТСТВЕННОСТИ, ВКЛЮЧАЯ ЛЮБЫЕ ОБЩИЕ, СЛУЧАЙНЫЕ, СПЕЦИАЛЬНЫЕ ИЛИ
-ПОСЛЕДОВАВШИЕ УБЫТКИ, СВЯЗАННЫЕ С ИСПОЛЬЗОВАНИЕМ ИЛИ ПОНЕСЕННЫЕ ВСЛЕДСТВИЕ
-НЕВОЗМОЖНОСТИ ИСПОЛЬЗОВАНИЯ ПРОГРАММЫ (ВКЛЮЧАЯ ПОТЕРИ ДАННЫХ, ИЛИ ДАННЫЕ,
-СТАВШИЕ НЕГОДНЫМИ, ИЛИ УБЫТКИ И/ИЛИ ПОТЕРИ ДОХОДОВ, ПОНЕСЕННЫЕ ИЗ-ЗА ДЕЙСТВИЙ
-ТРЕТЬИХ ЛИЦ И/ИЛИ ОТКАЗА ПРОГРАММЫ РАБОТАТЬ СОВМЕСТНО С ДРУГИМИ ПРОГРАММАМИ,
-НО НЕ ОГРАНИЧИВАЯСЬ ЭТИМИ СЛУЧАЯМИ), НО НЕ ОГРАНИЧИВАЯСЬ ИМИ, ДАЖЕ ЕСЛИ ТАКОЙ
-ВЛАДЕЛЕЦ ИЛИ ДРУГОЕ ЛИЦО БЫЛИ ИЗВЕЩЕНЫ О ВОЗМОЖНОСТИ ТАКИХ УБЫТКОВ И ПОТЕРЬ.
+Р­РўРђ РџР РћР“Р РђРњРњРђ РџР Р•Р”РћРЎРўРђР’Р›Р•РќРђ Р’Р›РђР”Р•Р›Р¬Р¦РђРњР РђР’РўРћР РЎРљРРҐ РџР РђР’ Р/РР›Р Р”Р РЈР“РРњР Р›РР¦РђРњР "РљРђРљ
+РћРќРђ Р•РЎРўР¬" Р‘Р•Р— РљРђРљРћР“Рћ-Р›РР‘Рћ Р’РР”Рђ Р“РђР РђРќРўРР™, Р’Р«Р РђР–Р•РќРќР«РҐ РЇР’РќРћ РР›Р РџРћР”Р РђР—РЈРњР•Р’РђР•РњР«РҐ,
+Р’РљР›Р®Р§РђРЇ Р“РђР РђРќРўРР РљРћРњРњР•Р Р§Р•РЎРљРћР™ Р¦Р•РќРќРћРЎРўР Р РџР РР“РћР”РќРћРЎРўР Р”Р›РЇ РљРћРќРљР Р•РўРќРћР™ Р¦Р•Р›Р, РќРћ РќР•
+РћР“Р РђРќРР§РР’РђРЇРЎР¬ РРњР. РќР Р’Р›РђР”Р•Р›Р•Р¦ РђР’РўРћР РЎРљРРҐ РџР РђР’ Р РќР РћР”РќРћ Р”Р РЈР“РћР• Р›РР¦Рћ, РљРћРўРћР РћР•
+РњРћР–Р•Рў РР—РњР•РќРЇРўР¬ Р/РР›Р РџРћР’РўРћР РќРћ Р РђРЎРџР РћРЎРўР РђРќРЇРўР¬ РџР РћР“Р РђРњРњРЈ, РќР Р’ РљРћР•Рњ РЎР›РЈР§РђР• РќР•
+РќР•РЎРЃРў РћРўР’Р•РўРЎРўР’Р•РќРќРћРЎРўР, Р’РљР›Р®Р§РђРЇ Р›Р®Р‘Р«Р• РћР‘Р©РР•, РЎР›РЈР§РђР™РќР«Р•, РЎРџР•Р¦РРђР›Р¬РќР«Р• РР›Р
+РџРћРЎР›Р•Р”РћР’РђР’РЁРР• РЈР‘Р«РўРљР, РЎР’РЇР—РђРќРќР«Р• РЎ РРЎРџРћР›Р¬Р—РћР’РђРќРР•Рњ РР›Р РџРћРќР•РЎР•РќРќР«Р• Р’РЎР›Р•Р”РЎРўР’РР•
+РќР•Р’РћР—РњРћР–РќРћРЎРўР РРЎРџРћР›Р¬Р—РћР’РђРќРРЇ РџР РћР“Р РђРњРњР« (Р’РљР›Р®Р§РђРЇ РџРћРўР•Р Р Р”РђРќРќР«РҐ, РР›Р Р”РђРќРќР«Р•,
+РЎРўРђР’РЁРР• РќР•Р“РћР”РќР«РњР, РР›Р РЈР‘Р«РўРљР Р/РР›Р РџРћРўР•Р Р Р”РћРҐРћР”РћР’, РџРћРќР•РЎР•РќРќР«Р• РР—-Р—Рђ Р”Р•Р™РЎРўР’РР™
+РўР Р•РўР¬РРҐ Р›РР¦ Р/РР›Р РћРўРљРђР—Рђ РџР РћР“Р РђРњРњР« Р РђР‘РћРўРђРўР¬ РЎРћР’РњР•РЎРўРќРћ РЎ Р”Р РЈР“РРњР РџР РћР“Р РђРњРњРђРњР,
+РќРћ РќР• РћР“Р РђРќРР§РР’РђРЇРЎР¬ Р­РўРРњР РЎР›РЈР§РђРЇРњР), РќРћ РќР• РћР“Р РђРќРР§РР’РђРЇРЎР¬ РРњР, Р”РђР–Р• Р•РЎР›Р РўРђРљРћР™
+Р’Р›РђР”Р•Р›Р•Р¦ РР›Р Р”Р РЈР“РћР• Р›РР¦Рћ Р‘Р«Р›Р РР—Р’Р•Р©Р•РќР« Рћ Р’РћР—РњРћР–РќРћРЎРўР РўРђРљРРҐ РЈР‘Р«РўРљРћР’ Р РџРћРўР•Р Р¬.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -59,7 +59,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 //********************************************************************
 //
-// HTML.cpp - формат HTML
+// HTML.cpp - С„РѕСЂРјР°С‚ HTML
 //
 // This file creation date: 27.05.99
 // By Eugene Pliskin pliskin@cs.isa.ac.ru
@@ -90,19 +90,19 @@ static Bool OptimizeTags();
 static Bool Picture();
 static Bool CreatePageFilesFolder();
 
-static ulong sFontStyle = 0;		// Стиль шрифта
+static ulong sFontStyle = 0;		// РЎС‚РёР»СЊ С€СЂРёС„С‚Р°
 static long rowspan = 0, colspan = 0;
 static Bool hocrmode = FALSE; // If true, print hOCR tags to output.
 
 //********************************************************************
 Bool MakeHTML()
 {
-/* Формат HTML.
+/* Р¤РѕСЂРјР°С‚ HTML.
 
-   Включаются таблицы.
-   Концы строк сохраняются, если gPreserveLineBreaks = TRUE.
+   Р’РєР»СЋС‡Р°СЋС‚СЃСЏ С‚Р°Р±Р»РёС†С‹.
+   РљРѕРЅС†С‹ СЃС‚СЂРѕРє СЃРѕС…СЂР°РЅСЏСЋС‚СЃСЏ, РµСЃР»Рё gPreserveLineBreaks = TRUE.
 */
-	sFontStyle = 0;			// Стиль шрифта
+	sFontStyle = 0;			// РЎС‚РёР»СЊ С€СЂРёС„С‚Р°
 	hocrmode = FALSE;
 
 	return BrowsePage(Static_MakeHTML,
@@ -119,14 +119,14 @@ Bool MakeHOCR() {
 
 /*!
 \brief \~english Put stream bufer into buffer for OCR results.
-       \~russian Поместить содержимое строкового потока в буфер
-                 результатов распознавания.
+       \~russian РџРѕРјРµСЃС‚РёС‚СЊ СЃРѕРґРµСЂР¶РёРјРѕРµ СЃС‚СЂРѕРєРѕРІРѕРіРѕ РїРѕС‚РѕРєР° РІ Р±СѓС„РµСЂ
+                 СЂРµР·СѓР»СЊС‚Р°С‚РѕРІ СЂР°СЃРїРѕР·РЅР°РІР°РЅРёСЏ.
 */
 static Bool
 strm2buf(const ostringstream& outStrm)
 {
 	unsigned long sizeMem = outStrm.str().size();
-	// проверим достаточность памяти
+	// РїСЂРѕРІРµСЂРёРј РґРѕСЃС‚Р°С‚РѕС‡РЅРѕСЃС‚СЊ РїР°РјСЏС‚Рё
 	CHECK_MEMORY(sizeMem + 10);
 
 	::memcpy(rout_mem.MemCur, outStrm.str().c_str(), sizeMem);
@@ -139,7 +139,7 @@ strm2buf(const ostringstream& outStrm)
 
 /*!
 \brief \~english Put info about hOCR text line into buffer for OCR results.
-       \~russian Поместить текстовую строку hOCR в буфер результатов распознавания.
+       \~russian РџРѕРјРµСЃС‚РёС‚СЊ С‚РµРєСЃС‚РѕРІСѓСЋ СЃС‚СЂРѕРєСѓ hOCR РІ Р±СѓС„РµСЂ СЂРµР·СѓР»СЊС‚Р°С‚РѕРІ СЂР°СЃРїРѕР·РЅР°РІР°РЅРёСЏ.
 */
 static Bool
 writeHocrLineStartTag(Byte* pLineStart, const edRect& rcLine, const unsigned int iLine)
@@ -155,7 +155,7 @@ writeHocrLineStartTag(Byte* pLineStart, const edRect& rcLine, const unsigned int
 	outStrm.write(reinterpret_cast<const char*>(pLineStart), rout_mem.MemCur - pLineStart);
 
 	unsigned long sizeMem = outStrm.str().size();
-	// проверим достаточность памяти
+	// РїСЂРѕРІРµСЂРёРј РґРѕСЃС‚Р°С‚РѕС‡РЅРѕСЃС‚СЊ РїР°РјСЏС‚Рё
 	CHECK_MEMORY(sizeMem + 10);
 
 	::memcpy(pLineStart, outStrm.str().c_str(), sizeMem);
@@ -197,7 +197,7 @@ writeHocrCharBBoxesInfo(const std::vector<edRect > &charBboxes, const unsigned i
 
 	// (check memory assures gMemCur can store and has 10 bytes extra).
 	// the comment below was copied from writeHocrLine
-	// проверим достаточность памяти
+	// РїСЂРѕРІРµСЂРёРј РґРѕСЃС‚Р°С‚РѕС‡РЅРѕСЃС‚СЊ РїР°РјСЏС‚Рё
 	CHECK_MEMORY(sizeMem + 10);
 
 	::memcpy(rout_mem.MemCur, outStrm.str().c_str(), sizeMem);
@@ -210,23 +210,23 @@ writeHocrCharBBoxesInfo(const std::vector<edRect > &charBboxes, const unsigned i
 //********************************************************************
 Bool Static_MakeHTML(
 			Handle hObject,
-			long reason	// См. enum BROWSE_REASON
+			long reason	// РЎРј. enum BROWSE_REASON
 			)
 {
-    //! \~russian прямоугольник символа
+    //! \~russian РїСЂСЏРјРѕСѓРіРѕР»СЊРЅРёРє СЃРёРјРІРѕР»Р°
 	edRect r = {0};
 
 	static unsigned int iPage(1);
-    //! \~russian прямоугольник строки
+    //! \~russian РїСЂСЏРјРѕСѓРіРѕР»СЊРЅРёРє СЃС‚СЂРѕРєРё
 	//! \~english rectangle state variable, for the current line, is expanded per incoming char.
 	static edRect rcLine = {0};
-    //! \~russian прямоугольник строки
+    //! \~russian РїСЂСЏРјРѕСѓРіРѕР»СЊРЅРёРє СЃС‚СЂРѕРєРё
 	//! \~english true if last none-space character was in line (i.e had a valid bbox).
 	static bool isInLine(false);
-    //! \~russian номер текущей строки
+    //! \~russian РЅРѕРјРµСЂ С‚РµРєСѓС‰РµР№ СЃС‚СЂРѕРєРё
 	//! \~english state flag for current line nr.
 	static unsigned int iLine(1);
-    //! \~russian позиция начала строки в текстовом буфере вывода
+    //! \~russian РїРѕР·РёС†РёСЏ РЅР°С‡Р°Р»Р° СЃС‚СЂРѕРєРё РІ С‚РµРєСЃС‚РѕРІРѕРј Р±СѓС„РµСЂРµ РІС‹РІРѕРґР°
 	static Byte* pLineStart = 0;
 	//! \~english is the ptr to the location that gMemCur pointed to when reason was BROWSE_LINE_START
 
@@ -234,27 +234,27 @@ Bool Static_MakeHTML(
 	currentLineCharBBoxes.reserve(200);
 
 
-	// В конце вызывается WordControl
+	// Р’ РєРѕРЅС†Рµ РІС‹Р·С‹РІР°РµС‚СЃСЏ WordControl
 
 	switch(reason)
 	{
-		case BROWSE_CHAR: // Символ
+		case BROWSE_CHAR: // РЎРёРјРІРѕР»
 		{
-			// Установить язык
+			// РЈСЃС‚Р°РЅРѕРІРёС‚СЊ СЏР·С‹Рє
 			long lang = CED_GetCharFontLang(static_cast<CED_char>(hObject));
 			if (lang != rout_opt.Language)
 				SetLanguage(lang);
-			// Стиль шрифта
+			// РЎС‚РёР»СЊ С€СЂРёС„С‚Р°
 			FontStyle(CED_GetCharFontAttribs(static_cast<CED_char>(hObject)));
 
 			r = CED_GetCharLayout(static_cast<CED_char>(hObject));
            		currentLineCharBBoxes.push_back(r);
 
-			// Записать символ
+			// Р—Р°РїРёСЃР°С‚СЊ СЃРёРјРІРѕР»
             		if(isGoodCharRect(r) && hocrmode)
 			{
                 		if (0 == isInLine)
-				// начнем определение границ строки
+				// РЅР°С‡РЅРµРј РѕРїСЂРµРґРµР»РµРЅРёРµ РіСЂР°РЅРёС† СЃС‚СЂРѕРєРё
 				{
 					if (isGoodCharRect(r))
 					{
@@ -281,13 +281,13 @@ Bool Static_MakeHTML(
 			break;
 		}
 		case BROWSE_LINE_START:
-			// Начало строки текста
+			// РќР°С‡Р°Р»Рѕ СЃС‚СЂРѕРєРё С‚РµРєСЃС‚Р°
 			pLineStart = rout_mem.MemCur;
 			::memset(&rcLine, 0, sizeof(rcLine));
 			break;
 
 		case BROWSE_LINE_END:
-			// Конец строки текста
+			// РљРѕРЅРµС† СЃС‚СЂРѕРєРё С‚РµРєСЃС‚Р°
 			if (hocrmode)
 				writeHocrLineStartTag(pLineStart, rcLine, iLine);
 			FontStyle(0);
@@ -314,14 +314,14 @@ Bool Static_MakeHTML(
 			break;
 
 		case BROWSE_PARAGRAPH_START:
-			// Начало абзаца
+			// РќР°С‡Р°Р»Рѕ Р°Р±Р·Р°С†Р°
 			FontStyle(0);
 			if (!rout_br.CellHandle)	// a cell's lines go straight into <td>
 				BeginParagraph(static_cast<CED_para>(hObject));
 			break;
 
 		case BROWSE_PARAGRAPH_END:
-			// Конец абзаца
+			// РљРѕРЅРµС† Р°Р±Р·Р°С†Р°
 			FontStyle(0);
 			if (!rout_br.CellHandle)
 				{
@@ -353,7 +353,7 @@ Bool Static_MakeHTML(
 				EDSIZE sizeImage(CED_GetPageImageSize(static_cast<CED_page>(hObject)));
 				const char* pImageName = CED_GetPageImageName(static_cast<CED_page>(hObject));
 				assert(pImageName);
-				//пример <div class='ocr_page' title='image "page-000.pbm"; bbox 0 0 4306 6064'>
+				//РїСЂРёРјРµСЂ <div class='ocr_page' title='image "page-000.pbm"; bbox 0 0 4306 6064'>
 				outStrm << "<div class='ocr_page' id='page_" << iPage << "' ";
 				outStrm << "title='image \"" << pImageName << "\"; bbox 0 0 "
 					<< sizeImage.cx << " " << sizeImage.cy << "'>" << endl;
@@ -363,27 +363,27 @@ Bool Static_MakeHTML(
 			break;
 
 		case BROWSE_PAGE_END:
-			// Конец страницы
+			// РљРѕРЅРµС† СЃС‚СЂР°РЅРёС†С‹
 			PUT_STRING("</div>");
-			// Конец документа
+			// РљРѕРЅРµС† РґРѕРєСѓРјРµРЅС‚Р°
 			PUT_STRING("</body></html>\n");
 			iLine = 1;
 			break;
 
 		case BROWSE_TABLE_START:
-			// Начало таблицы
+			// РќР°С‡Р°Р»Рѕ С‚Р°Р±Р»РёС†С‹
 			FontStyle(0);
 			PUT_STRING("<table border>");
 			break;
 
 		case BROWSE_TABLE_END:
-			// Конец таблицы
+			// РљРѕРЅРµС† С‚Р°Р±Р»РёС†С‹
 			FontStyle(0);
 			PUT_STRING("</table>");
 			break;
 
 		case BROWSE_ROW_START:
-			// Начало строки таблицы
+			// РќР°С‡Р°Р»Рѕ СЃС‚СЂРѕРєРё С‚Р°Р±Р»РёС†С‹
 			PUT_STRING("<tr>");
 			break;
 
@@ -399,24 +399,24 @@ Bool Static_MakeHTML(
 			break;
 
 		case BROWSE_CELL_START:
-			// Начало ячейки таблицы
+			// РќР°С‡Р°Р»Рѕ СЏС‡РµР№РєРё С‚Р°Р±Р»РёС†С‹
 			CellStart();
 			break;
 
 		case BROWSE_PICTURE:
-			// Картинка
+			// РљР°СЂС‚РёРЅРєР°
 			Picture();
 			break;
 
 		}
 
-	// Слежение за словами и строками
+	// РЎР»РµР¶РµРЅРёРµ Р·Р° СЃР»РѕРІР°РјРё Рё СЃС‚СЂРѕРєР°РјРё
 	WORDS_CONTROL(reason);
 
-	// Устранение избыточных тегов
+	// РЈСЃС‚СЂР°РЅРµРЅРёРµ РёР·Р±С‹С‚РѕС‡РЅС‹С… С‚РµРіРѕРІ
 	OptimizeTags();
 
-	return TRUE;	// Продолжить просмотр
+	return TRUE;	// РџСЂРѕРґРѕР»Р¶РёС‚СЊ РїСЂРѕСЃРјРѕС‚СЂ
 }
 //********************************************************************
 static Bool FontStyle(ulong newStyle)
@@ -448,7 +448,7 @@ else if ((sFontStyle & FONT_UNDERLINE) &&
 		 !(newStyle & FONT_UNDERLINE))
 	{PUT_STRING("</u>");}
 
-// Запомнить шрифт
+// Р—Р°РїРѕРјРЅРёС‚СЊ С€СЂРёС„С‚
 sFontStyle = newStyle;
 return TRUE;
 }
@@ -493,10 +493,10 @@ static Bool BeginParagraph(CED_para hObject)
 //********************************************************************
 static Bool CellStart()
 {
-// Ячейка таблицы
+// РЇС‡РµР№РєР° С‚Р°Р±Р»РёС†С‹
 	char buf[80] = "";
 
-	// Вычислить размер ячейки
+	// Р’С‹С‡РёСЃР»РёС‚СЊ СЂР°Р·РјРµСЂ СЏС‡РµР№РєРё
 	CalcCellSpan();
 
 	if ( rowspan == 1 && colspan == 1 )
@@ -517,13 +517,13 @@ static Bool CellStart()
 //********************************************************************
 static Bool CalcCellSpan()
 {
-// Вычислить размер ячейки
+// Р’С‹С‡РёСЃР»РёС‚СЊ СЂР°Р·РјРµСЂ СЏС‡РµР№РєРё
 	long row,col;
 
 	rowspan = 0;
 	colspan = 0;
 
-	// Просмотр вниз от текущей ячейки
+	// РџСЂРѕСЃРјРѕС‚СЂ РІРЅРёР· РѕС‚ С‚РµРєСѓС‰РµР№ СЏС‡РµР№РєРё
 	row = rout_br.IndexTableRow;
 	col = rout_br.IndexTableCol;
 
@@ -535,7 +535,7 @@ static Bool CalcCellSpan()
 		row++;
 		}
 
-	// Просмотр вправо от текущей ячейки
+	// РџСЂРѕСЃРјРѕС‚СЂ РІРїСЂР°РІРѕ РѕС‚ С‚РµРєСѓС‰РµР№ СЏС‡РµР№РєРё
 	row = rout_br.IndexTableRow;
 	col = rout_br.IndexTableCol;
 
@@ -553,7 +553,7 @@ static Bool CalcCellSpan()
 //********************************************************************
 static Bool OptimizeTags()
 {
-	// Устранение избыточных тегов
+	// РЈСЃС‚СЂР°РЅРµРЅРёРµ РёР·Р±С‹С‚РѕС‡РЅС‹С… С‚РµРіРѕРІ
 	long l1 = 0, l2 = 0;
 	char *p;
 
@@ -595,15 +595,15 @@ static void TrimCellEnd()
 //********************************************************************
 static Bool Picture()
 {
-/* Картинка.
+/* РљР°СЂС‚РёРЅРєР°.
 
 	gPictureNumber - img number 1
 	gPictureData   - DIB address, wiith header
 	gPictureLength - DIB length, with header
 
-	1. Создать подпапку для картинок "<page>_files"
-	2. Записать картинку в BMP-файл <номер>.bmp.
-	3. Вставить тег "img" со ссылкой на файл картинки.
+	1. РЎРѕР·РґР°С‚СЊ РїРѕРґРїР°РїРєСѓ РґР»СЏ РєР°СЂС‚РёРЅРѕРє "<page>_files"
+	2. Р—Р°РїРёСЃР°С‚СЊ РєР°СЂС‚РёРЅРєСѓ РІ BMP-С„Р°Р№Р» <РЅРѕРјРµСЂ>.bmp.
+	3. Р’СЃС‚Р°РІРёС‚СЊ С‚РµРі "img" СЃРѕ СЃСЃС‹Р»РєРѕР№ РЅР° С„Р°Р№Р» РєР°СЂС‚РёРЅРєРё.
 */
 	// create folder for images gPageFilesFolder.
 	if ( !CreatePageFilesFolder() )

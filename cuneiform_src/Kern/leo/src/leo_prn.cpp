@@ -2,33 +2,33 @@
 Copyright (c) 1993-2008, Cognitive Technologies
 All rights reserved.
 
-Ðàçðåøàåòñÿ ïîâòîðíîå ðàñïðîñòðàíåíèå è èñïîëüçîâàíèå êàê â âèäå èñõîäíîãî êîäà,
-òàê è â äâîè÷íîé ôîðìå, ñ èçìåíåíèÿìè èëè áåç, ïðè ñîáëþäåíèè ñëåäóþùèõ óñëîâèé:
+Ð Ð°Ð·Ñ€ÐµÑˆÐ°ÐµÑ‚ÑÑ Ð¿Ð¾Ð²Ñ‚Ð¾Ñ€Ð½Ð¾Ðµ Ñ€Ð°ÑÐ¿Ñ€Ð¾ÑÑ‚Ñ€Ð°Ð½ÐµÐ½Ð¸Ðµ Ð¸ Ð¸ÑÐ¿Ð¾Ð»ÑŒÐ·Ð¾Ð²Ð°Ð½Ð¸Ðµ ÐºÐ°Ðº Ð² Ð²Ð¸Ð´Ðµ Ð¸ÑÑ…Ð¾Ð´Ð½Ð¾Ð³Ð¾ ÐºÐ¾Ð´Ð°,
+Ñ‚Ð°Ðº Ð¸ Ð² Ð´Ð²Ð¾Ð¸Ñ‡Ð½Ð¾Ð¹ Ñ„Ð¾Ñ€Ð¼Ðµ, Ñ Ð¸Ð·Ð¼ÐµÐ½ÐµÐ½Ð¸ÑÐ¼Ð¸ Ð¸Ð»Ð¸ Ð±ÐµÐ·, Ð¿Ñ€Ð¸ ÑÐ¾Ð±Ð»ÑŽÐ´ÐµÐ½Ð¸Ð¸ ÑÐ»ÐµÐ´ÑƒÑŽÑ‰Ð¸Ñ… ÑƒÑÐ»Ð¾Ð²Ð¸Ð¹:
 
-      * Ïðè ïîâòîðíîì ðàñïðîñòðàíåíèè èñõîäíîãî êîäà äîëæíû îñòàâàòüñÿ óêàçàííîå
-        âûøå óâåäîìëåíèå îá àâòîðñêîì ïðàâå, ýòîò ñïèñîê óñëîâèé è ïîñëåäóþùèé
-        îòêàç îò ãàðàíòèé.
-      * Ïðè ïîâòîðíîì ðàñïðîñòðàíåíèè äâîè÷íîãî êîäà â äîêóìåíòàöèè è/èëè â
-        äðóãèõ ìàòåðèàëàõ, ïîñòàâëÿåìûõ ïðè ðàñïðîñòðàíåíèè, äîëæíû ñîõðàíÿòüñÿ
-        óêàçàííàÿ âûøå èíôîðìàöèÿ îá àâòîðñêîì ïðàâå, ýòîò ñïèñîê óñëîâèé è
-        ïîñëåäóþùèé îòêàç îò ãàðàíòèé.
-      * Íè íàçâàíèå Cognitive Technologies, íè èìåíà åå ñîòðóäíèêîâ íå ìîãóò
-        áûòü èñïîëüçîâàíû â êà÷åñòâå ñðåäñòâà ïîääåðæêè è/èëè ïðîäâèæåíèÿ
-        ïðîäóêòîâ, îñíîâàííûõ íà ýòîì ÏÎ, áåç ïðåäâàðèòåëüíîãî ïèñüìåííîãî
-        ðàçðåøåíèÿ.
+      * ÐŸÑ€Ð¸ Ð¿Ð¾Ð²Ñ‚Ð¾Ñ€Ð½Ð¾Ð¼ Ñ€Ð°ÑÐ¿Ñ€Ð¾ÑÑ‚Ñ€Ð°Ð½ÐµÐ½Ð¸Ð¸ Ð¸ÑÑ…Ð¾Ð´Ð½Ð¾Ð³Ð¾ ÐºÐ¾Ð´Ð° Ð´Ð¾Ð»Ð¶Ð½Ñ‹ Ð¾ÑÑ‚Ð°Ð²Ð°Ñ‚ÑŒÑÑ ÑƒÐºÐ°Ð·Ð°Ð½Ð½Ð¾Ðµ
+        Ð²Ñ‹ÑˆÐµ ÑƒÐ²ÐµÐ´Ð¾Ð¼Ð»ÐµÐ½Ð¸Ðµ Ð¾Ð± Ð°Ð²Ñ‚Ð¾Ñ€ÑÐºÐ¾Ð¼ Ð¿Ñ€Ð°Ð²Ðµ, ÑÑ‚Ð¾Ñ‚ ÑÐ¿Ð¸ÑÐ¾Ðº ÑƒÑÐ»Ð¾Ð²Ð¸Ð¹ Ð¸ Ð¿Ð¾ÑÐ»ÐµÐ´ÑƒÑŽÑ‰Ð¸Ð¹
+        Ð¾Ñ‚ÐºÐ°Ð· Ð¾Ñ‚ Ð³Ð°Ñ€Ð°Ð½Ñ‚Ð¸Ð¹.
+      * ÐŸÑ€Ð¸ Ð¿Ð¾Ð²Ñ‚Ð¾Ñ€Ð½Ð¾Ð¼ Ñ€Ð°ÑÐ¿Ñ€Ð¾ÑÑ‚Ñ€Ð°Ð½ÐµÐ½Ð¸Ð¸ Ð´Ð²Ð¾Ð¸Ñ‡Ð½Ð¾Ð³Ð¾ ÐºÐ¾Ð´Ð° Ð² Ð´Ð¾ÐºÑƒÐ¼ÐµÐ½Ñ‚Ð°Ñ†Ð¸Ð¸ Ð¸/Ð¸Ð»Ð¸ Ð²
+        Ð´Ñ€ÑƒÐ³Ð¸Ñ… Ð¼Ð°Ñ‚ÐµÑ€Ð¸Ð°Ð»Ð°Ñ…, Ð¿Ð¾ÑÑ‚Ð°Ð²Ð»ÑÐµÐ¼Ñ‹Ñ… Ð¿Ñ€Ð¸ Ñ€Ð°ÑÐ¿Ñ€Ð¾ÑÑ‚Ñ€Ð°Ð½ÐµÐ½Ð¸Ð¸, Ð´Ð¾Ð»Ð¶Ð½Ñ‹ ÑÐ¾Ñ…Ñ€Ð°Ð½ÑÑ‚ÑŒÑÑ
+        ÑƒÐºÐ°Ð·Ð°Ð½Ð½Ð°Ñ Ð²Ñ‹ÑˆÐµ Ð¸Ð½Ñ„Ð¾Ñ€Ð¼Ð°Ñ†Ð¸Ñ Ð¾Ð± Ð°Ð²Ñ‚Ð¾Ñ€ÑÐºÐ¾Ð¼ Ð¿Ñ€Ð°Ð²Ðµ, ÑÑ‚Ð¾Ñ‚ ÑÐ¿Ð¸ÑÐ¾Ðº ÑƒÑÐ»Ð¾Ð²Ð¸Ð¹ Ð¸
+        Ð¿Ð¾ÑÐ»ÐµÐ´ÑƒÑŽÑ‰Ð¸Ð¹ Ð¾Ñ‚ÐºÐ°Ð· Ð¾Ñ‚ Ð³Ð°Ñ€Ð°Ð½Ñ‚Ð¸Ð¹.
+      * ÐÐ¸ Ð½Ð°Ð·Ð²Ð°Ð½Ð¸Ðµ Cognitive Technologies, Ð½Ð¸ Ð¸Ð¼ÐµÐ½Ð° ÐµÐµ ÑÐ¾Ñ‚Ñ€ÑƒÐ´Ð½Ð¸ÐºÐ¾Ð² Ð½Ðµ Ð¼Ð¾Ð³ÑƒÑ‚
+        Ð±Ñ‹Ñ‚ÑŒ Ð¸ÑÐ¿Ð¾Ð»ÑŒÐ·Ð¾Ð²Ð°Ð½Ñ‹ Ð² ÐºÐ°Ñ‡ÐµÑÑ‚Ð²Ðµ ÑÑ€ÐµÐ´ÑÑ‚Ð²Ð° Ð¿Ð¾Ð´Ð´ÐµÑ€Ð¶ÐºÐ¸ Ð¸/Ð¸Ð»Ð¸ Ð¿Ñ€Ð¾Ð´Ð²Ð¸Ð¶ÐµÐ½Ð¸Ñ
+        Ð¿Ñ€Ð¾Ð´ÑƒÐºÑ‚Ð¾Ð², Ð¾ÑÐ½Ð¾Ð²Ð°Ð½Ð½Ñ‹Ñ… Ð½Ð° ÑÑ‚Ð¾Ð¼ ÐŸÐž, Ð±ÐµÐ· Ð¿Ñ€ÐµÐ´Ð²Ð°Ñ€Ð¸Ñ‚ÐµÐ»ÑŒÐ½Ð¾Ð³Ð¾ Ð¿Ð¸ÑÑŒÐ¼ÐµÐ½Ð½Ð¾Ð³Ð¾
+        Ñ€Ð°Ð·Ñ€ÐµÑˆÐµÐ½Ð¸Ñ.
 
-ÝÒÀ ÏÐÎÃÐÀÌÌÀ ÏÐÅÄÎÑÒÀÂËÅÍÀ ÂËÀÄÅËÜÖÀÌÈ ÀÂÒÎÐÑÊÈÕ ÏÐÀÂ È/ÈËÈ ÄÐÓÃÈÌÈ ËÈÖÀÌÈ "ÊÀÊ
-ÎÍÀ ÅÑÒÜ" ÁÅÇ ÊÀÊÎÃÎ-ËÈÁÎ ÂÈÄÀ ÃÀÐÀÍÒÈÉ, ÂÛÐÀÆÅÍÍÛÕ ßÂÍÎ ÈËÈ ÏÎÄÐÀÇÓÌÅÂÀÅÌÛÕ,
-ÂÊËÞ×Àß ÃÀÐÀÍÒÈÈ ÊÎÌÌÅÐ×ÅÑÊÎÉ ÖÅÍÍÎÑÒÈ È ÏÐÈÃÎÄÍÎÑÒÈ ÄËß ÊÎÍÊÐÅÒÍÎÉ ÖÅËÈ, ÍÎ ÍÅ
-ÎÃÐÀÍÈ×ÈÂÀßÑÜ ÈÌÈ. ÍÈ ÂËÀÄÅËÅÖ ÀÂÒÎÐÑÊÈÕ ÏÐÀÂ È ÍÈ ÎÄÍÎ ÄÐÓÃÎÅ ËÈÖÎ, ÊÎÒÎÐÎÅ
-ÌÎÆÅÒ ÈÇÌÅÍßÒÜ È/ÈËÈ ÏÎÂÒÎÐÍÎ ÐÀÑÏÐÎÑÒÐÀÍßÒÜ ÏÐÎÃÐÀÌÌÓ, ÍÈ Â ÊÎÅÌ ÑËÓ×ÀÅ ÍÅ
-ÍÅÑ¨Ò ÎÒÂÅÒÑÒÂÅÍÍÎÑÒÈ, ÂÊËÞ×Àß ËÞÁÛÅ ÎÁÙÈÅ, ÑËÓ×ÀÉÍÛÅ, ÑÏÅÖÈÀËÜÍÛÅ ÈËÈ
-ÏÎÑËÅÄÎÂÀÂØÈÅ ÓÁÛÒÊÈ, ÑÂßÇÀÍÍÛÅ Ñ ÈÑÏÎËÜÇÎÂÀÍÈÅÌ ÈËÈ ÏÎÍÅÑÅÍÍÛÅ ÂÑËÅÄÑÒÂÈÅ
-ÍÅÂÎÇÌÎÆÍÎÑÒÈ ÈÑÏÎËÜÇÎÂÀÍÈß ÏÐÎÃÐÀÌÌÛ (ÂÊËÞ×Àß ÏÎÒÅÐÈ ÄÀÍÍÛÕ, ÈËÈ ÄÀÍÍÛÅ,
-ÑÒÀÂØÈÅ ÍÅÃÎÄÍÛÌÈ, ÈËÈ ÓÁÛÒÊÈ È/ÈËÈ ÏÎÒÅÐÈ ÄÎÕÎÄÎÂ, ÏÎÍÅÑÅÍÍÛÅ ÈÇ-ÇÀ ÄÅÉÑÒÂÈÉ
-ÒÐÅÒÜÈÕ ËÈÖ È/ÈËÈ ÎÒÊÀÇÀ ÏÐÎÃÐÀÌÌÛ ÐÀÁÎÒÀÒÜ ÑÎÂÌÅÑÒÍÎ Ñ ÄÐÓÃÈÌÈ ÏÐÎÃÐÀÌÌÀÌÈ,
-ÍÎ ÍÅ ÎÃÐÀÍÈ×ÈÂÀßÑÜ ÝÒÈÌÈ ÑËÓ×ÀßÌÈ), ÍÎ ÍÅ ÎÃÐÀÍÈ×ÈÂÀßÑÜ ÈÌÈ, ÄÀÆÅ ÅÑËÈ ÒÀÊÎÉ
-ÂËÀÄÅËÅÖ ÈËÈ ÄÐÓÃÎÅ ËÈÖÎ ÁÛËÈ ÈÇÂÅÙÅÍÛ Î ÂÎÇÌÎÆÍÎÑÒÈ ÒÀÊÈÕ ÓÁÛÒÊÎÂ È ÏÎÒÅÐÜ.
+Ð­Ð¢Ð ÐŸÐ ÐžÐ“Ð ÐÐœÐœÐ ÐŸÐ Ð•Ð”ÐžÐ¡Ð¢ÐÐ’Ð›Ð•ÐÐ Ð’Ð›ÐÐ”Ð•Ð›Ð¬Ð¦ÐÐœÐ˜ ÐÐ’Ð¢ÐžÐ Ð¡ÐšÐ˜Ð¥ ÐŸÐ ÐÐ’ Ð˜/Ð˜Ð›Ð˜ Ð”Ð Ð£Ð“Ð˜ÐœÐ˜ Ð›Ð˜Ð¦ÐÐœÐ˜ "ÐšÐÐš
+ÐžÐÐ Ð•Ð¡Ð¢Ð¬" Ð‘Ð•Ð— ÐšÐÐšÐžÐ“Ðž-Ð›Ð˜Ð‘Ðž Ð’Ð˜Ð”Ð Ð“ÐÐ ÐÐÐ¢Ð˜Ð™, Ð’Ð«Ð ÐÐ–Ð•ÐÐÐ«Ð¥ Ð¯Ð’ÐÐž Ð˜Ð›Ð˜ ÐŸÐžÐ”Ð ÐÐ—Ð£ÐœÐ•Ð’ÐÐ•ÐœÐ«Ð¥,
+Ð’ÐšÐ›Ð®Ð§ÐÐ¯ Ð“ÐÐ ÐÐÐ¢Ð˜Ð˜ ÐšÐžÐœÐœÐ•Ð Ð§Ð•Ð¡ÐšÐžÐ™ Ð¦Ð•ÐÐÐžÐ¡Ð¢Ð˜ Ð˜ ÐŸÐ Ð˜Ð“ÐžÐ”ÐÐžÐ¡Ð¢Ð˜ Ð”Ð›Ð¯ ÐšÐžÐÐšÐ Ð•Ð¢ÐÐžÐ™ Ð¦Ð•Ð›Ð˜, ÐÐž ÐÐ•
+ÐžÐ“Ð ÐÐÐ˜Ð§Ð˜Ð’ÐÐ¯Ð¡Ð¬ Ð˜ÐœÐ˜. ÐÐ˜ Ð’Ð›ÐÐ”Ð•Ð›Ð•Ð¦ ÐÐ’Ð¢ÐžÐ Ð¡ÐšÐ˜Ð¥ ÐŸÐ ÐÐ’ Ð˜ ÐÐ˜ ÐžÐ”ÐÐž Ð”Ð Ð£Ð“ÐžÐ• Ð›Ð˜Ð¦Ðž, ÐšÐžÐ¢ÐžÐ ÐžÐ•
+ÐœÐžÐ–Ð•Ð¢ Ð˜Ð—ÐœÐ•ÐÐ¯Ð¢Ð¬ Ð˜/Ð˜Ð›Ð˜ ÐŸÐžÐ’Ð¢ÐžÐ ÐÐž Ð ÐÐ¡ÐŸÐ ÐžÐ¡Ð¢Ð ÐÐÐ¯Ð¢Ð¬ ÐŸÐ ÐžÐ“Ð ÐÐœÐœÐ£, ÐÐ˜ Ð’ ÐšÐžÐ•Ðœ Ð¡Ð›Ð£Ð§ÐÐ• ÐÐ•
+ÐÐ•Ð¡ÐÐ¢ ÐžÐ¢Ð’Ð•Ð¢Ð¡Ð¢Ð’Ð•ÐÐÐžÐ¡Ð¢Ð˜, Ð’ÐšÐ›Ð®Ð§ÐÐ¯ Ð›Ð®Ð‘Ð«Ð• ÐžÐ‘Ð©Ð˜Ð•, Ð¡Ð›Ð£Ð§ÐÐ™ÐÐ«Ð•, Ð¡ÐŸÐ•Ð¦Ð˜ÐÐ›Ð¬ÐÐ«Ð• Ð˜Ð›Ð˜
+ÐŸÐžÐ¡Ð›Ð•Ð”ÐžÐ’ÐÐ’Ð¨Ð˜Ð• Ð£Ð‘Ð«Ð¢ÐšÐ˜, Ð¡Ð’Ð¯Ð—ÐÐÐÐ«Ð• Ð¡ Ð˜Ð¡ÐŸÐžÐ›Ð¬Ð—ÐžÐ’ÐÐÐ˜Ð•Ðœ Ð˜Ð›Ð˜ ÐŸÐžÐÐ•Ð¡Ð•ÐÐÐ«Ð• Ð’Ð¡Ð›Ð•Ð”Ð¡Ð¢Ð’Ð˜Ð•
+ÐÐ•Ð’ÐžÐ—ÐœÐžÐ–ÐÐžÐ¡Ð¢Ð˜ Ð˜Ð¡ÐŸÐžÐ›Ð¬Ð—ÐžÐ’ÐÐÐ˜Ð¯ ÐŸÐ ÐžÐ“Ð ÐÐœÐœÐ« (Ð’ÐšÐ›Ð®Ð§ÐÐ¯ ÐŸÐžÐ¢Ð•Ð Ð˜ Ð”ÐÐÐÐ«Ð¥, Ð˜Ð›Ð˜ Ð”ÐÐÐÐ«Ð•,
+Ð¡Ð¢ÐÐ’Ð¨Ð˜Ð• ÐÐ•Ð“ÐžÐ”ÐÐ«ÐœÐ˜, Ð˜Ð›Ð˜ Ð£Ð‘Ð«Ð¢ÐšÐ˜ Ð˜/Ð˜Ð›Ð˜ ÐŸÐžÐ¢Ð•Ð Ð˜ Ð”ÐžÐ¥ÐžÐ”ÐžÐ’, ÐŸÐžÐÐ•Ð¡Ð•ÐÐÐ«Ð• Ð˜Ð—-Ð—Ð Ð”Ð•Ð™Ð¡Ð¢Ð’Ð˜Ð™
+Ð¢Ð Ð•Ð¢Ð¬Ð˜Ð¥ Ð›Ð˜Ð¦ Ð˜/Ð˜Ð›Ð˜ ÐžÐ¢ÐšÐÐ—Ð ÐŸÐ ÐžÐ“Ð ÐÐœÐœÐ« Ð ÐÐ‘ÐžÐ¢ÐÐ¢Ð¬ Ð¡ÐžÐ’ÐœÐ•Ð¡Ð¢ÐÐž Ð¡ Ð”Ð Ð£Ð“Ð˜ÐœÐ˜ ÐŸÐ ÐžÐ“Ð ÐÐœÐœÐÐœÐ˜,
+ÐÐž ÐÐ• ÐžÐ“Ð ÐÐÐ˜Ð§Ð˜Ð’ÐÐ¯Ð¡Ð¬ Ð­Ð¢Ð˜ÐœÐ˜ Ð¡Ð›Ð£Ð§ÐÐ¯ÐœÐ˜), ÐÐž ÐÐ• ÐžÐ“Ð ÐÐÐ˜Ð§Ð˜Ð’ÐÐ¯Ð¡Ð¬ Ð˜ÐœÐ˜, Ð”ÐÐ–Ð• Ð•Ð¡Ð›Ð˜ Ð¢ÐÐšÐžÐ™
+Ð’Ð›ÐÐ”Ð•Ð›Ð•Ð¦ Ð˜Ð›Ð˜ Ð”Ð Ð£Ð“ÐžÐ• Ð›Ð˜Ð¦Ðž Ð‘Ð«Ð›Ð˜ Ð˜Ð—Ð’Ð•Ð©Ð•ÐÐ« Ðž Ð’ÐžÐ—ÐœÐžÐ–ÐÐžÐ¡Ð¢Ð˜ Ð¢ÐÐšÐ˜Ð¥ Ð£Ð‘Ð«Ð¢ÐšÐžÐ’ Ð˜ ÐŸÐžÐ¢Ð•Ð Ð¬.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -112,8 +112,8 @@ return;
 // return : complemetary case letter if homotetical, otherwhise 0
 uchar leo_reverse_case(uchar in)
 {
-uchar sr[]="©æãª­£èé§åêäë¢¯à®«¤¦íïçá¬¨âìîŽ‡";
-uchar cr[]="‰–“Šƒ˜™‡•š”›‚Ž‹„†Ÿ—‘Œˆ’œž03";
+uchar sr[]="\xa9\xe6\xe3\xaa\xad\xa3\xe8\xe9\xa7\xe5\xea\xe4\xeb\xa2\xaf\xe0\xae\xab\xa4\xa6\xed\xef\xe7\xe1\xac\xa8\xe2\xec\xee\x8e\x87";
+uchar cr[]="\x89\x96\x93\x8a\x8d\x83\x98\x99\x87\x95\x9a\x94\x9b\x82\x8f\x90\x8e\x8b\x84\x86\x9d\x9f\x97\x91\x8c\x88\x92\x9c\x9e" "03";
 uchar *p;
 
 p = strchr(sr,in);
@@ -150,13 +150,13 @@ n=ver->lnAltCnt;
 for(i=0;i<n;i++)
     switch( ver->Alt[i].Code )
         {
-        case (uchar)'Õ':
+        case (uchar)'\xd5':
             ver->Alt[i].Code='X';
             break;
         case (uchar)'1':
             ver->Alt[i].Code='I';
             break;
-        case (uchar)'Ó':
+        case (uchar)'\xd3':
             ver->Alt[i].Code='V';
             break;
         default:
@@ -366,7 +366,7 @@ int i, num, pen, r;
 for(num=i=0;i<loc->lnAltCnt;i++)
 switch( stdAsciiToAnsi(loc->Alt[i].Code) )
     {
-    case    (uchar)'Ï': case (uchar)'ï':
+    case    (uchar)'\xcf': case (uchar)'\xef':
         pen = 0;
         if( leo_diskr16x16_down(rr)>0 )
             pen += 80;
@@ -382,9 +382,9 @@ switch( stdAsciiToAnsi(loc->Alt[i].Code) )
             loc->Alt[i].Prob=1;
         break;
 
-    case    (uchar)'Ë': case (uchar)'ë':
+    case    (uchar)'\xcb': case (uchar)'\xeb':
         r = pen = 0;
-        if( i==1 && leo_strchr_codes_ansi((uchar*)("ïÏ"),loc->Alt[0].Code) &&
+        if( i==1 && leo_strchr_codes_ansi((uchar*)("\xef\xcf"),loc->Alt[0].Code) &&
             leo_diskr16x16_down(rr)<1 && leo_diskr16x16_right(rr)<3 )
             r = leo_diskr16x16_left(rr);
         if( r>0 )
@@ -396,7 +396,7 @@ switch( stdAsciiToAnsi(loc->Alt[i].Code) )
             loc->Alt[i].Prob=255;
         break;
 
-    case    (uchar)'Î': case (uchar)'î':
+    case    (uchar)'\xce': case (uchar)'\xee':
         pen = 0;
         if( !(Im3x5[4]>(Im3x5[3]+Im3x5[5])/4 || Im3x5[10]>(Im3x5[9]+Im3x5[11])/4) )
         if( leo_diskr16x16_down(rr)<1 )
@@ -410,7 +410,7 @@ switch( stdAsciiToAnsi(loc->Alt[i].Code) )
             loc->Alt[i].Prob=1;
         break;
 
-    case    (uchar)'Ñ': case (uchar)'ñ':
+    case    (uchar)'\xd1': case (uchar)'\xf1':
         pen = 0;
         if( leo_diskr16x16_right(rr)<2 )
             pen += 80;
@@ -421,7 +421,7 @@ switch( stdAsciiToAnsi(loc->Alt[i].Code) )
             loc->Alt[i].Prob=1;
         break;
 
-    case    (uchar)'Â': case (uchar)'â':
+    case    (uchar)'\xc2': case (uchar)'\xe2':
         pen = 0;
         if( leo_diskr16x16_right_down_hole(rr)>1 )
             pen += 40;
@@ -434,7 +434,7 @@ switch( stdAsciiToAnsi(loc->Alt[i].Code) )
             loc->Alt[i].Prob=1;
         break;
 
-    case    (uchar)'Í': case (uchar)'í':
+    case    (uchar)'\xcd': case (uchar)'\xed':
         pen = 0;
         if( leo_diskr3x5_H(Im3x5) )
             pen += 80;
@@ -445,7 +445,7 @@ switch( stdAsciiToAnsi(loc->Alt[i].Code) )
             loc->Alt[i].Prob=1;
         break;
 
-    case    (uchar)'È': case (uchar)'è':
+    case    (uchar)'\xc8': case (uchar)'\xe8':
         pen = 0;
         if( !leo_diskr3x5_H(Im3x5) )
             pen += 80;
@@ -456,7 +456,7 @@ switch( stdAsciiToAnsi(loc->Alt[i].Code) )
             loc->Alt[i].Prob=1;
         break;
 
-    case    (uchar)'Ø': case (uchar)'ø':
+    case    (uchar)'\xd8': case (uchar)'\xf8':
         pen = 0;
         if( !leo_diskr3x5_III(Im3x5) )
             pen += 80;
@@ -467,7 +467,7 @@ switch( stdAsciiToAnsi(loc->Alt[i].Code) )
             loc->Alt[i].Prob=1;
         break;
 
-    case    (uchar)'Ý': case (uchar)'ý':
+    case    (uchar)'\xdd': case (uchar)'\xfd':
         pen = 0;
         if( !leo_diskr3x5_III(Im3x5) )
             pen += 80;
@@ -480,7 +480,7 @@ switch( stdAsciiToAnsi(loc->Alt[i].Code) )
             loc->Alt[i].Prob=1;
         break;
 
-    case    (uchar)'Ç': case (uchar)'ç': case   '3':
+    case    (uchar)'\xc7': case (uchar)'\xe7': case   '3':
         pen = 0;
         if( !(Im3x5[3]<100 && Im3x5[6]<100 && Im3x5[10]<100) )
         if( leo_diskr_left_up_hole(Im3x5) )
@@ -504,7 +504,7 @@ switch( stdAsciiToAnsi(loc->Alt[i].Code) )
             loc->Alt[i].Prob=1;
         break;
 /*
-    case    (uchar)'Á':
+    case    (uchar)'Ð‘':
         pen = 0;
         if( leo_diskr_right_up_hole(Im3x5) )
             pen += 30;
@@ -694,7 +694,7 @@ if( ver.lnAltCnt==1 )
         over[ ver.Alt[0].Code ]++;
 
 if( ver.lnAltCnt && per.lnAltCnt && per.Alt[0].Prob>80 &&
-    !leo_strchr_codes_ansi((uchar*)("üÜ"),per.Alt[0].Code))
+    !leo_strchr_codes_ansi((uchar*)("\xfc\xdc"),per.Alt[0].Code))
         if( ver.lnAltCnt==1 && leo_comp_codes(ver.Alt[0].Code,per.Alt[0].Code) ||
             per.Alt[0].Prob>200 && leo_exist_code(&ver, per.Alt[0].Code)!=-1     )
             {
@@ -709,13 +709,13 @@ if( ver.lnAltCnt && per.lnAltCnt && per.Alt[0].Prob>80 &&
                     {
                         switch(let)
                         {
-                        case    (uchar)'Î':
+                        case    (uchar)'\xce':
                             per.Alt[0].Code='0';
                             break;
-                        case    (uchar)'Ç':
+                        case    (uchar)'\xc7':
                             per.Alt[0].Code='3';
                             break;
-                        case    (uchar)'×':
+                        case    (uchar)'\xd7':
                             per.Alt[0].Code='4';
                             break;
                         }
@@ -852,19 +852,19 @@ if( ver.lnAltCnt && per.lnAltCnt && r35.lnAltCnt && msk.lnAltCnt)
     {
     if( leo_alpha_type==ALPH_ALL )
         {
-        if( alphabet[(uchar)'‡'] && alphabet['3'] )
+        if( alphabet[(uchar)'\x87'] && alphabet['3'] )
             {
-            leo_kill_double_russian(&ver, (uchar)'‡', '3');
-            leo_kill_double_russian(&per, (uchar)'‡', '3');
-            leo_kill_double_russian(&r35, (uchar)'‡', '3');
-            leo_kill_double_russian(&msk, (uchar)'‡', '3');
+            leo_kill_double_russian(&ver, (uchar)'\x87', '3');
+            leo_kill_double_russian(&per, (uchar)'\x87', '3');
+            leo_kill_double_russian(&r35, (uchar)'\x87', '3');
+            leo_kill_double_russian(&msk, (uchar)'\x87', '3');
             }
-        if( alphabet[(uchar)'Ž'] && alphabet['0'] )
+        if( alphabet[(uchar)'\x8e'] && alphabet['0'] )
             {
-            leo_kill_double_russian(&ver, (uchar)'Ž', '0');
-            leo_kill_double_russian(&per, (uchar)'Ž', '0');
-            leo_kill_double_russian(&r35, (uchar)'Ž', '0');
-            leo_kill_double_russian(&msk, (uchar)'Ž', '0');
+            leo_kill_double_russian(&ver, (uchar)'\x8e', '0');
+            leo_kill_double_russian(&per, (uchar)'\x8e', '0');
+            leo_kill_double_russian(&r35, (uchar)'\x8e', '0');
+            leo_kill_double_russian(&msk, (uchar)'\x8e', '0');
             }
         }
     if( ver.Alt[0].Prob>150 && ver.Alt[0].Method==REC_METHOD_3X5 &&
@@ -882,7 +882,7 @@ if( ver.lnAltCnt && per.lnAltCnt && r35.lnAltCnt && msk.lnAltCnt)
             leo_kill_3x5_unique(&ver,first);
             }
         }
-if( !leo_strchr_codes_ansi((uchar*)("ØÙÆÇÝ"), ver.Alt[0].Code) )
+if( !leo_strchr_codes_ansi((uchar*)("\xd8\xd9\xc6\xc7\xdd"), ver.Alt[0].Code) )
     {
     uchar first=ver.Alt[0].Code;
     int32_t i_r35=leo_exist_code(&r35,first);
@@ -949,7 +949,7 @@ if( over_bonus<2 && ver.lnAltCnt>1 &&
     ver.Alt[0].Code=tmp;
     }
 if( wid*3<=hei && ver.lnAltCnt>1 &&
-    (   leo_strchr_codes_ansi((uchar*)("ÝÇ3"), ver.Alt[0].Code) && ver.Alt[1].Code==')' ||
+    (   leo_strchr_codes_ansi((uchar*)("\xdd\xc7" "3"), ver.Alt[0].Code) && ver.Alt[1].Code==')' ||
         leo_strchr_codes_ansi((uchar*)("C"), ver.Alt[0].Code) && ver.Alt[1].Code=='(' ) )
     {
     uchar tmp=ver.Alt[1].Code;
@@ -966,10 +966,10 @@ if( leo_strchr_codes((uchar*)("1|iI()[]tl"), ver.Alt[0].Code) )
     }
 else
     { // NON STICKs
-    Bool32 inp=( ver.lnAltCnt>1 && // òóò äîëæíû áûòü ðàçäåëèòåëè
-            leo_strchr_codes_ansi((uchar*)("ÌNÈÍÏÂìèíïâ"), ver.Alt[0].Code) );
-    Bool32 ce=( ver.lnAltCnt>1 && // òóò äîëæíû áûòü ðàçäåëèòåëè
-            leo_strchr_codes_ansi((uchar*)("Ññå"), ver.Alt[0].Code) );
+    Bool32 inp=( ver.lnAltCnt>1 && // Ñ‚ÑƒÑ‚ Ð´Ð¾Ð»Ð¶Ð½Ñ‹ Ð±Ñ‹Ñ‚ÑŒ Ñ€Ð°Ð·Ð´ÐµÐ»Ð¸Ñ‚ÐµÐ»Ð¸
+            leo_strchr_codes_ansi((uchar*)("\xccN\xc8\xcd\xcf\xc2\xec\xe8\xed\xef\xe2"), ver.Alt[0].Code) );
+    Bool32 ce=( ver.lnAltCnt>1 && // Ñ‚ÑƒÑ‚ Ð´Ð¾Ð»Ð¶Ð½Ñ‹ Ð±Ñ‹Ñ‚ÑŒ Ñ€Ð°Ð·Ð´ÐµÐ»Ð¸Ñ‚ÐµÐ»Ð¸
+            leo_strchr_codes_ansi((uchar*)("\xd1\xf1\xe5"), ver.Alt[0].Code) );
     if( !disable_r35 &&
         ver.lnAltCnt &&
         leo_strchr_codes((uchar*)("%#"), ver.Alt[0].Code) &&
@@ -1013,7 +1013,7 @@ else
             leo_set_max_vers(&ver, pr);
             }
         else
-            { // Òóò ðàáîòà ñ ÈÍÏàìè - òî åñòü íàñòîÿùèå ïåðåñòàíîâêè
+            { // Ð¢ÑƒÑ‚ Ñ€Ð°Ð±Ð¾Ñ‚Ð° Ñ Ð˜ÐÐŸÐ°Ð¼Ð¸ - Ñ‚Ð¾ ÐµÑÑ‚ÑŒ Ð½Ð°ÑÑ‚Ð¾ÑÑ‰Ð¸Ðµ Ð¿ÐµÑ€ÐµÑÑ‚Ð°Ð½Ð¾Ð²ÐºÐ¸
             uchar oldcode=ver.Alt[0].Code;
             ver=loc;
             leo_sort_vers_prob( &ver );
@@ -1048,12 +1048,12 @@ leo_reduce_typefaces(&ver);
 leo_compress( &ver );
 if( leo_alpha_type==ALPH_ALL )
     {
-    if( alphabet[(uchar)'‡'] && alphabet['3'] )
-        leo_reverse_russian(&ver, (uchar)'‡', '3');
-    if( alphabet[(uchar)'Ž'] && alphabet['0'] )
-        leo_reverse_russian(&ver, (uchar)'Ž', '0');
+    if( alphabet[(uchar)'\x87'] && alphabet['3'] )
+        leo_reverse_russian(&ver, (uchar)'\x87', '3');
+    if( alphabet[(uchar)'\x8e'] && alphabet['0'] )
+        leo_reverse_russian(&ver, (uchar)'\x8e', '0');
     }
-if( !( leo_alpha_type==ALPH_ALL && ver.lnAltCnt && leo_strchr_codes_ansi((uchar*)("ÎÇ"), ver.Alt[0].Code)) )
+if( !( leo_alpha_type==ALPH_ALL && ver.lnAltCnt && leo_strchr_codes_ansi((uchar*)("\xce\xc7"), ver.Alt[0].Code)) )
 if( per.lnAltCnt && ver.lnAltCnt && leo_comp_codes(ver.Alt[1].Code,per.Alt[0].Code) )
     {
     switch( leo_prn_undef(&ver) )
@@ -1289,19 +1289,19 @@ if( ver.lnAltCnt && per.lnAltCnt && r35.lnAltCnt && msk.lnAltCnt)
 {
 if( leo_alpha_type==ALPH_ALL )
     {
-    if( alphabet[(uchar)'‡'] && alphabet['3'] )
+    if( alphabet[(uchar)'\x87'] && alphabet['3'] )
         {
-        leo_kill_double_russian(&ver, (uchar)'‡', '3');
-        leo_kill_double_russian(&per, (uchar)'‡', '3');
-        leo_kill_double_russian(&r35, (uchar)'‡', '3');
-        leo_kill_double_russian(&msk, (uchar)'‡', '3');
+        leo_kill_double_russian(&ver, (uchar)'\x87', '3');
+        leo_kill_double_russian(&per, (uchar)'\x87', '3');
+        leo_kill_double_russian(&r35, (uchar)'\x87', '3');
+        leo_kill_double_russian(&msk, (uchar)'\x87', '3');
         }
-    if( alphabet[(uchar)'Ž'] && alphabet['0'] )
+    if( alphabet[(uchar)'\x8e'] && alphabet['0'] )
         {
-        leo_kill_double_russian(&ver, (uchar)'Ž', '0');
-        leo_kill_double_russian(&per, (uchar)'Ž', '0');
-        leo_kill_double_russian(&r35, (uchar)'Ž', '0');
-        leo_kill_double_russian(&msk, (uchar)'Ž', '0');
+        leo_kill_double_russian(&ver, (uchar)'\x8e', '0');
+        leo_kill_double_russian(&per, (uchar)'\x8e', '0');
+        leo_kill_double_russian(&r35, (uchar)'\x8e', '0');
+        leo_kill_double_russian(&msk, (uchar)'\x8e', '0');
         }
     }
 if( ver.Alt[0].Prob>150 && ver.Alt[0].Method==REC_METHOD_3X5 &&
@@ -1316,7 +1316,7 @@ if( ver.Alt[0].Prob>150 && ver.Alt[0].Method==REC_METHOD_3X5 &&
         }
     }
 
-if( !leo_strchr_codes_ansi((uchar*)("ØÙÆ"), ver.Alt[0].Code) )
+if( !leo_strchr_codes_ansi((uchar*)("\xd8\xd9\xc6"), ver.Alt[0].Code) )
     {
     uchar first=ver.Alt[0].Code;
     int32_t i_r35=leo_exist_code(&r35,first);
@@ -1420,10 +1420,10 @@ leo_reduce_typefaces(&ver);
 leo_compress( &ver );
 if( leo_alpha_type==ALPH_ALL )
     {
-    if( alphabet[(uchar)'‡'] && alphabet['3'] )
-        leo_reverse_russian(&ver, (uchar)'‡', '3');
-    if( alphabet[(uchar)'Ž'] && alphabet['0'] )
-        leo_reverse_russian(&ver, (uchar)'Ž', '0');
+    if( alphabet[(uchar)'\x87'] && alphabet['3'] )
+        leo_reverse_russian(&ver, (uchar)'\x87', '3');
+    if( alphabet[(uchar)'\x8e'] && alphabet['0'] )
+        leo_reverse_russian(&ver, (uchar)'\x8e', '0');
     }
 if( per_nonrec && ver.lnAltCnt && ver.Alt[0].Prob>10 )
     {

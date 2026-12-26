@@ -2,33 +2,33 @@
 Copyright (c) 1993-2008, Cognitive Technologies
 All rights reserved.
 
-╨рчЁх°рхЄё  яютЄюЁэюх ЁрёяЁюёЄЁрэхэшх ш шёяюы№чютрэшх ъръ т тшфх шёїюфэюую ъюфр,
-Єръ ш т фтюшўэющ ЇюЁьх, ё шчьхэхэш ьш шыш схч, яЁш ёюсы■фхэшш ёыхфє■∙шї єёыютшщ:
+╨а╨░╨╖╤А╨╡╤И╨░╨╡╤В╤Б╤П ╨┐╨╛╨▓╤В╨╛╤А╨╜╨╛╨╡ ╤А╨░╤Б╨┐╤А╨╛╤Б╤В╤А╨░╨╜╨╡╨╜╨╕╨╡ ╨╕ ╨╕╤Б╨┐╨╛╨╗╤М╨╖╨╛╨▓╨░╨╜╨╕╨╡ ╨║╨░╨║ ╨▓ ╨▓╨╕╨┤╨╡ ╨╕╤Б╤Е╨╛╨┤╨╜╨╛╨│╨╛ ╨║╨╛╨┤╨░,
+╤В╨░╨║ ╨╕ ╨▓ ╨┤╨▓╨╛╨╕╤З╨╜╨╛╨╣ ╤Д╨╛╤А╨╝╨╡, ╤Б ╨╕╨╖╨╝╨╡╨╜╨╡╨╜╨╕╤П╨╝╨╕ ╨╕╨╗╨╕ ╨▒╨╡╨╖, ╨┐╤А╨╕ ╤Б╨╛╨▒╨╗╤О╨┤╨╡╨╜╨╕╨╕ ╤Б╨╗╨╡╨┤╤Г╤О╤Й╨╕╤Е ╤Г╤Б╨╗╨╛╨▓╨╕╨╣:
 
-      * ╧Ёш яютЄюЁэюь ЁрёяЁюёЄЁрэхэшш шёїюфэюую ъюфр фюыцэ√ юёЄртрЄ№ё  єърчрээюх
-        т√°х єтхфюьыхэшх юс ртЄюЁёъюь яЁртх, ¤ЄюЄ ёяшёюъ єёыютшщ ш яюёыхфє■∙шщ
-        юЄърч юЄ урЁрэЄшщ.
-      * ╧Ёш яютЄюЁэюь ЁрёяЁюёЄЁрэхэшш фтюшўэюую ъюфр т фюъєьхэЄрЎшш ш/шыш т
-        фЁєушї ьрЄхЁшрырї, яюёЄрты хь√ї яЁш ЁрёяЁюёЄЁрэхэшш, фюыцэ√ ёюїЁрэ Є№ё 
-        єърчрээр  т√°х шэЇюЁьрЎш  юс ртЄюЁёъюь яЁртх, ¤ЄюЄ ёяшёюъ єёыютшщ ш
-        яюёыхфє■∙шщ юЄърч юЄ урЁрэЄшщ.
-      * ═ш эрчтрэшх Cognitive Technologies, эш шьхэр хх ёюЄЁєфэшъют эх ьюуєЄ
-        с√Є№ шёяюы№чютрэ√ т ърўхёЄтх ёЁхфёЄтр яюффхЁцъш ш/шыш яЁюфтшцхэш 
-        яЁюфєъЄют, юёэютрээ√ї эр ¤Єюь ╧╬, схч яЁхфтрЁшЄхы№эюую яшё№ьхээюую
-        ЁрчЁх°хэш .
+      * ╨Я╤А╨╕ ╨┐╨╛╨▓╤В╨╛╤А╨╜╨╛╨╝ ╤А╨░╤Б╨┐╤А╨╛╤Б╤В╤А╨░╨╜╨╡╨╜╨╕╨╕ ╨╕╤Б╤Е╨╛╨┤╨╜╨╛╨│╨╛ ╨║╨╛╨┤╨░ ╨┤╨╛╨╗╨╢╨╜╤Л ╨╛╤Б╤В╨░╨▓╨░╤В╤М╤Б╤П ╤Г╨║╨░╨╖╨░╨╜╨╜╨╛╨╡
+        ╨▓╤Л╤И╨╡ ╤Г╨▓╨╡╨┤╨╛╨╝╨╗╨╡╨╜╨╕╨╡ ╨╛╨▒ ╨░╨▓╤В╨╛╤А╤Б╨║╨╛╨╝ ╨┐╤А╨░╨▓╨╡, ╤Н╤В╨╛╤В ╤Б╨┐╨╕╤Б╨╛╨║ ╤Г╤Б╨╗╨╛╨▓╨╕╨╣ ╨╕ ╨┐╨╛╤Б╨╗╨╡╨┤╤Г╤О╤Й╨╕╨╣
+        ╨╛╤В╨║╨░╨╖ ╨╛╤В ╨│╨░╤А╨░╨╜╤В╨╕╨╣.
+      * ╨Я╤А╨╕ ╨┐╨╛╨▓╤В╨╛╤А╨╜╨╛╨╝ ╤А╨░╤Б╨┐╤А╨╛╤Б╤В╤А╨░╨╜╨╡╨╜╨╕╨╕ ╨┤╨▓╨╛╨╕╤З╨╜╨╛╨│╨╛ ╨║╨╛╨┤╨░ ╨▓ ╨┤╨╛╨║╤Г╨╝╨╡╨╜╤В╨░╤Ж╨╕╨╕ ╨╕/╨╕╨╗╨╕ ╨▓
+        ╨┤╤А╤Г╨│╨╕╤Е ╨╝╨░╤В╨╡╤А╨╕╨░╨╗╨░╤Е, ╨┐╨╛╤Б╤В╨░╨▓╨╗╤П╨╡╨╝╤Л╤Е ╨┐╤А╨╕ ╤А╨░╤Б╨┐╤А╨╛╤Б╤В╤А╨░╨╜╨╡╨╜╨╕╨╕, ╨┤╨╛╨╗╨╢╨╜╤Л ╤Б╨╛╤Е╤А╨░╨╜╤П╤В╤М╤Б╤П
+        ╤Г╨║╨░╨╖╨░╨╜╨╜╨░╤П ╨▓╤Л╤И╨╡ ╨╕╨╜╤Д╨╛╤А╨╝╨░╤Ж╨╕╤П ╨╛╨▒ ╨░╨▓╤В╨╛╤А╤Б╨║╨╛╨╝ ╨┐╤А╨░╨▓╨╡, ╤Н╤В╨╛╤В ╤Б╨┐╨╕╤Б╨╛╨║ ╤Г╤Б╨╗╨╛╨▓╨╕╨╣ ╨╕
+        ╨┐╨╛╤Б╨╗╨╡╨┤╤Г╤О╤Й╨╕╨╣ ╨╛╤В╨║╨░╨╖ ╨╛╤В ╨│╨░╤А╨░╨╜╤В╨╕╨╣.
+      * ╨Э╨╕ ╨╜╨░╨╖╨▓╨░╨╜╨╕╨╡ Cognitive Technologies, ╨╜╨╕ ╨╕╨╝╨╡╨╜╨░ ╨╡╨╡ ╤Б╨╛╤В╤А╤Г╨┤╨╜╨╕╨║╨╛╨▓ ╨╜╨╡ ╨╝╨╛╨│╤Г╤В
+        ╨▒╤Л╤В╤М ╨╕╤Б╨┐╨╛╨╗╤М╨╖╨╛╨▓╨░╨╜╤Л ╨▓ ╨║╨░╤З╨╡╤Б╤В╨▓╨╡ ╤Б╤А╨╡╨┤╤Б╤В╨▓╨░ ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨║╨╕ ╨╕/╨╕╨╗╨╕ ╨┐╤А╨╛╨┤╨▓╨╕╨╢╨╡╨╜╨╕╤П
+        ╨┐╤А╨╛╨┤╤Г╨║╤В╨╛╨▓, ╨╛╤Б╨╜╨╛╨▓╨░╨╜╨╜╤Л╤Е ╨╜╨░ ╤Н╤В╨╛╨╝ ╨Я╨Ю, ╨▒╨╡╨╖ ╨┐╤А╨╡╨┤╨▓╨░╤А╨╕╤В╨╡╨╗╤М╨╜╨╛╨│╨╛ ╨┐╨╕╤Б╤М╨╝╨╡╨╜╨╜╨╛╨│╨╛
+        ╤А╨░╨╖╤А╨╡╤И╨╡╨╜╨╕╤П.
 
-▌╥└ ╧╨╬├╨└╠╠└ ╧╨┼─╬╤╥└┬╦┼═└ ┬╦└─┼╦▄╓└╠╚ └┬╥╬╨╤╩╚╒ ╧╨└┬ ╚/╚╦╚ ─╨╙├╚╠╚ ╦╚╓└╠╚ "╩└╩
-╬═└ ┼╤╥▄" ┴┼╟ ╩└╩╬├╬-╦╚┴╬ ┬╚─└ ├└╨└═╥╚╔, ┬█╨└╞┼══█╒ ▀┬═╬ ╚╦╚ ╧╬─╨└╟╙╠┼┬└┼╠█╒,
-┬╩╦▐╫└▀ ├└╨└═╥╚╚ ╩╬╠╠┼╨╫┼╤╩╬╔ ╓┼══╬╤╥╚ ╚ ╧╨╚├╬─═╬╤╥╚ ─╦▀ ╩╬═╩╨┼╥═╬╔ ╓┼╦╚, ═╬ ═┼
-╬├╨└═╚╫╚┬└▀╤▄ ╚╠╚. ═╚ ┬╦└─┼╦┼╓ └┬╥╬╨╤╩╚╒ ╧╨└┬ ╚ ═╚ ╬─═╬ ─╨╙├╬┼ ╦╚╓╬, ╩╬╥╬╨╬┼
-╠╬╞┼╥ ╚╟╠┼═▀╥▄ ╚/╚╦╚ ╧╬┬╥╬╨═╬ ╨└╤╧╨╬╤╥╨└═▀╥▄ ╧╨╬├╨└╠╠╙, ═╚ ┬ ╩╬┼╠ ╤╦╙╫└┼ ═┼
-═┼╤и╥ ╬╥┬┼╥╤╥┬┼══╬╤╥╚, ┬╩╦▐╫└▀ ╦▐┴█┼ ╬┴┘╚┼, ╤╦╙╫└╔═█┼, ╤╧┼╓╚└╦▄═█┼ ╚╦╚
-╧╬╤╦┼─╬┬└┬╪╚┼ ╙┴█╥╩╚, ╤┬▀╟└══█┼ ╤ ╚╤╧╬╦▄╟╬┬└═╚┼╠ ╚╦╚ ╧╬═┼╤┼══█┼ ┬╤╦┼─╤╥┬╚┼
-═┼┬╬╟╠╬╞═╬╤╥╚ ╚╤╧╬╦▄╟╬┬└═╚▀ ╧╨╬├╨└╠╠█ (┬╩╦▐╫└▀ ╧╬╥┼╨╚ ─└══█╒, ╚╦╚ ─└══█┼,
-╤╥└┬╪╚┼ ═┼├╬─═█╠╚, ╚╦╚ ╙┴█╥╩╚ ╚/╚╦╚ ╧╬╥┼╨╚ ─╬╒╬─╬┬, ╧╬═┼╤┼══█┼ ╚╟-╟└ ─┼╔╤╥┬╚╔
-╥╨┼╥▄╚╒ ╦╚╓ ╚/╚╦╚ ╬╥╩└╟└ ╧╨╬├╨└╠╠█ ╨└┴╬╥└╥▄ ╤╬┬╠┼╤╥═╬ ╤ ─╨╙├╚╠╚ ╧╨╬├╨└╠╠└╠╚,
-═╬ ═┼ ╬├╨└═╚╫╚┬└▀╤▄ ▌╥╚╠╚ ╤╦╙╫└▀╠╚), ═╬ ═┼ ╬├╨└═╚╫╚┬└▀╤▄ ╚╠╚, ─└╞┼ ┼╤╦╚ ╥└╩╬╔
-┬╦└─┼╦┼╓ ╚╦╚ ─╨╙├╬┼ ╦╚╓╬ ┴█╦╚ ╚╟┬┼┘┼═█ ╬ ┬╬╟╠╬╞═╬╤╥╚ ╥└╩╚╒ ╙┴█╥╩╬┬ ╚ ╧╬╥┼╨▄.
+╨н╨в╨Р ╨Я╨а╨Ю╨У╨а╨Р╨Ь╨Ь╨Р ╨Я╨а╨Х╨Ф╨Ю╨б╨в╨Р╨Т╨Ы╨Х╨Э╨Р ╨Т╨Ы╨Р╨Ф╨Х╨Ы╨м╨ж╨Р╨Ь╨Ш ╨Р╨Т╨в╨Ю╨а╨б╨Ъ╨Ш╨е ╨Я╨а╨Р╨Т ╨Ш/╨Ш╨Ы╨Ш ╨Ф╨а╨г╨У╨Ш╨Ь╨Ш ╨Ы╨Ш╨ж╨Р╨Ь╨Ш "╨Ъ╨Р╨Ъ
+╨Ю╨Э╨Р ╨Х╨б╨в╨м" ╨С╨Х╨Ч ╨Ъ╨Р╨Ъ╨Ю╨У╨Ю-╨Ы╨Ш╨С╨Ю ╨Т╨Ш╨Ф╨Р ╨У╨Р╨а╨Р╨Э╨в╨Ш╨Щ, ╨Т╨л╨а╨Р╨Ц╨Х╨Э╨Э╨л╨е ╨п╨Т╨Э╨Ю ╨Ш╨Ы╨Ш ╨Я╨Ю╨Ф╨а╨Р╨Ч╨г╨Ь╨Х╨Т╨Р╨Х╨Ь╨л╨е,
+╨Т╨Ъ╨Ы╨о╨з╨Р╨п ╨У╨Р╨а╨Р╨Э╨в╨Ш╨Ш ╨Ъ╨Ю╨Ь╨Ь╨Х╨а╨з╨Х╨б╨Ъ╨Ю╨Щ ╨ж╨Х╨Э╨Э╨Ю╨б╨в╨Ш ╨Ш ╨Я╨а╨Ш╨У╨Ю╨Ф╨Э╨Ю╨б╨в╨Ш ╨Ф╨Ы╨п ╨Ъ╨Ю╨Э╨Ъ╨а╨Х╨в╨Э╨Ю╨Щ ╨ж╨Х╨Ы╨Ш, ╨Э╨Ю ╨Э╨Х
+╨Ю╨У╨а╨Р╨Э╨Ш╨з╨Ш╨Т╨Р╨п╨б╨м ╨Ш╨Ь╨Ш. ╨Э╨Ш ╨Т╨Ы╨Р╨Ф╨Х╨Ы╨Х╨ж ╨Р╨Т╨в╨Ю╨а╨б╨Ъ╨Ш╨е ╨Я╨а╨Р╨Т ╨Ш ╨Э╨Ш ╨Ю╨Ф╨Э╨Ю ╨Ф╨а╨г╨У╨Ю╨Х ╨Ы╨Ш╨ж╨Ю, ╨Ъ╨Ю╨в╨Ю╨а╨Ю╨Х
+╨Ь╨Ю╨Ц╨Х╨в ╨Ш╨Ч╨Ь╨Х╨Э╨п╨в╨м ╨Ш/╨Ш╨Ы╨Ш ╨Я╨Ю╨Т╨в╨Ю╨а╨Э╨Ю ╨а╨Р╨б╨Я╨а╨Ю╨б╨в╨а╨Р╨Э╨п╨в╨м ╨Я╨а╨Ю╨У╨а╨Р╨Ь╨Ь╨г, ╨Э╨Ш ╨Т ╨Ъ╨Ю╨Х╨Ь ╨б╨Ы╨г╨з╨Р╨Х ╨Э╨Х
+╨Э╨Х╨б╨Б╨в ╨Ю╨в╨Т╨Х╨в╨б╨в╨Т╨Х╨Э╨Э╨Ю╨б╨в╨Ш, ╨Т╨Ъ╨Ы╨о╨з╨Р╨п ╨Ы╨о╨С╨л╨Х ╨Ю╨С╨й╨Ш╨Х, ╨б╨Ы╨г╨з╨Р╨Щ╨Э╨л╨Х, ╨б╨Я╨Х╨ж╨Ш╨Р╨Ы╨м╨Э╨л╨Х ╨Ш╨Ы╨Ш
+╨Я╨Ю╨б╨Ы╨Х╨Ф╨Ю╨Т╨Р╨Т╨и╨Ш╨Х ╨г╨С╨л╨в╨Ъ╨Ш, ╨б╨Т╨п╨Ч╨Р╨Э╨Э╨л╨Х ╨б ╨Ш╨б╨Я╨Ю╨Ы╨м╨Ч╨Ю╨Т╨Р╨Э╨Ш╨Х╨Ь ╨Ш╨Ы╨Ш ╨Я╨Ю╨Э╨Х╨б╨Х╨Э╨Э╨л╨Х ╨Т╨б╨Ы╨Х╨Ф╨б╨в╨Т╨Ш╨Х
+╨Э╨Х╨Т╨Ю╨Ч╨Ь╨Ю╨Ц╨Э╨Ю╨б╨в╨Ш ╨Ш╨б╨Я╨Ю╨Ы╨м╨Ч╨Ю╨Т╨Р╨Э╨Ш╨п ╨Я╨а╨Ю╨У╨а╨Р╨Ь╨Ь╨л (╨Т╨Ъ╨Ы╨о╨з╨Р╨п ╨Я╨Ю╨в╨Х╨а╨Ш ╨Ф╨Р╨Э╨Э╨л╨е, ╨Ш╨Ы╨Ш ╨Ф╨Р╨Э╨Э╨л╨Х,
+╨б╨в╨Р╨Т╨и╨Ш╨Х ╨Э╨Х╨У╨Ю╨Ф╨Э╨л╨Ь╨Ш, ╨Ш╨Ы╨Ш ╨г╨С╨л╨в╨Ъ╨Ш ╨Ш/╨Ш╨Ы╨Ш ╨Я╨Ю╨в╨Х╨а╨Ш ╨Ф╨Ю╨е╨Ю╨Ф╨Ю╨Т, ╨Я╨Ю╨Э╨Х╨б╨Х╨Э╨Э╨л╨Х ╨Ш╨Ч-╨Ч╨Р ╨Ф╨Х╨Щ╨б╨в╨Т╨Ш╨Щ
+╨в╨а╨Х╨в╨м╨Ш╨е ╨Ы╨Ш╨ж ╨Ш/╨Ш╨Ы╨Ш ╨Ю╨в╨Ъ╨Р╨Ч╨Р ╨Я╨а╨Ю╨У╨а╨Р╨Ь╨Ь╨л ╨а╨Р╨С╨Ю╨в╨Р╨в╨м ╨б╨Ю╨Т╨Ь╨Х╨б╨в╨Э╨Ю ╨б ╨Ф╨а╨г╨У╨Ш╨Ь╨Ш ╨Я╨а╨Ю╨У╨а╨Р╨Ь╨Ь╨Р╨Ь╨Ш,
+╨Э╨Ю ╨Э╨Х ╨Ю╨У╨а╨Р╨Э╨Ш╨з╨Ш╨Т╨Р╨п╨б╨м ╨н╨в╨Ш╨Ь╨Ш ╨б╨Ы╨г╨з╨Р╨п╨Ь╨Ш), ╨Э╨Ю ╨Э╨Х ╨Ю╨У╨а╨Р╨Э╨Ш╨з╨Ш╨Т╨Р╨п╨б╨м ╨Ш╨Ь╨Ш, ╨Ф╨Р╨Ц╨Х ╨Х╨б╨Ы╨Ш ╨в╨Р╨Ъ╨Ю╨Щ
+╨Т╨Ы╨Р╨Ф╨Х╨Ы╨Х╨ж ╨Ш╨Ы╨Ш ╨Ф╨а╨г╨У╨Ю╨Х ╨Ы╨Ш╨ж╨Ю ╨С╨л╨Ы╨Ш ╨Ш╨Ч╨Т╨Х╨й╨Х╨Э╨л ╨Ю ╨Т╨Ю╨Ч╨Ь╨Ю╨Ц╨Э╨Ю╨б╨в╨Ш ╨в╨Р╨Ъ╨Ш╨е ╨г╨С╨л╨в╨Ъ╨Ю╨Т ╨Ш ╨Я╨Ю╨в╨Х╨а╨м.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -175,8 +175,8 @@ static int16_t left_dist[4], right_dist[4], num_foot, c_or_e,d_c,d_e,
     right_max,left_max,left_line,right_line,
     left_dist_big[4], right_dist_big[4],lower_long_line;
 static int16_t av_tl, av_bl,av_br, rotate;
-/* g-Ж, sh-Ш, b-B, k-K, ju-Ю, f2-ИНП, tsh-Щ, ii-Ы, o-O, c-C, e-E,
-   h-Х, ja-Я, z-З, ee-Э, d-Д, ce-Ц  */
+/* g-╨Ц, sh-╨и, b-B, k-K, ju-╨о, f2-╨Ш╨Э╨Я, tsh-╨й, ii-╨л, o-O, c-C, e-E,
+   h-╨е, ja-╨п, z-╨Ч, ee-╨н, d-╨Ф, ce-╨ж  */
 static int16_t fill_center,up_down_serif,up_down_serif_B,IN_horiz_dis,broken_M_pen;
 
 /*  clear diskrimination flags */
@@ -244,7 +244,7 @@ if( upper_skip_lines )
 	dy-=upper_skip_lines;
 	}
 if( lower_skip_lines &&
-	! (memchr("цЦщЩ",let,4) &&
+	! (memchr("\xe6\x96\xe9\x99",let,4) &&
 		!is_russian_turkish_conflict(let) // 21.05.2002 E.P.
 	  )
    )
@@ -320,7 +320,7 @@ switch( (uchar)let )
         IN_M=0;
 		break;
 
-  case (uchar)'М' :  case (uchar)'м' :
+  case (uchar)'\x8c' :  case (uchar)'\xac' :
                 if( omni )
                 {
                 if( diskr_m<0 )
@@ -354,7 +354,7 @@ switch( (uchar)let )
 		else  P = diskr_m;
 		}
 		break;
-  case (uchar)'Ы' :  case (uchar)'ы' :
+  case (uchar)'\x9b' :  case (uchar)'\xeb' :
 		if( diskr_ii<0 )
       {
 			if( omni )
@@ -374,7 +374,7 @@ switch( (uchar)let )
 		else  P = diskr_ii;
 		break;
 
-  case (uchar)'Б' :
+  case (uchar)'\x81' :
 	if(omni){
 		if( diskr_B<0 )
 		   {
@@ -385,7 +385,7 @@ switch( (uchar)let )
 		   else P = diskr_B;
 		}
 		break;
-  case (uchar)'Е' :
+  case (uchar)'\x85' :
 	if(omni){
 		if( diskr_E<0 )
 		   {
@@ -396,7 +396,7 @@ switch( (uchar)let )
 		   else P = diskr_E;
 		}
 		break;
-  case (uchar)'Д' :  case (uchar)'д' :
+  case (uchar)'\x84' :  case (uchar)'\xa4' :
 		if( diskr_d<0 )
 		   {
 		   if( average_bl_angle(rastr0,D_X,Dx,dy,0)>d_l )
@@ -409,7 +409,7 @@ switch( (uchar)let )
 		   }
 		   else P = diskr_d;
 		break;
-  case (uchar)'К' :  case (uchar)'к' :
+  case (uchar)'\x8a' :  case (uchar)'\xaa' :
 		if( diskr_k<0 )
 		   {
                    if( font_type==0  )
@@ -439,9 +439,9 @@ switch( (uchar)let )
 		   }
 		   else P = diskr_k;
 		break;
-  case (uchar)'В' : /*     case 'в' :*/
+  case (uchar)'\x82' : /*     case '╨▓' :*/
 #ifdef INTERSEPTOR
-  case (uchar)'в' :
+  case (uchar)'\xa2' :
 #endif
 		if( diskr_b<0 )
 		   {
@@ -450,14 +450,14 @@ switch( (uchar)let )
         P += 100;
 #endif
 		   if( !DiskrRight(rastr0, D_X, Dx, dy,1) )
-        {    /* нет дырки */
-        if( dy<=19 ) /* маленькие 'в' не имеют дырочки */
+        {    /* ╨╜╨╡╤В ╨┤╤Л╤А╨║╨╕ */
+        if( dy<=19 ) /* ╨╝╨░╨╗╨╡╨╜╤М╨║╨╕╨╡ '╨▓' ╨╜╨╡ ╨╕╨╝╨╡╤О╤В ╨┤╤Л╤А╨╛╤З╨║╨╕ */
           {
           if( !omni )
           if( !NoSymmLastColumn(rastr0,D_X,Dx,dy) )
             P+=3*step_diskr;
           }
-        else        /* большие должны иметь вмятину */
+        else        /* ╨▒╨╛╨╗╤М╤И╨╕╨╡ ╨┤╨╛╨╗╨╢╨╜╤Л ╨╕╨╝╨╡╤В╤М ╨▓╨╝╤П╤В╨╕╨╜╤Г */
           {
 #ifdef INTERSEPTOR
           if( dy>22 )
@@ -467,7 +467,7 @@ switch( (uchar)let )
           }
         }
 		   else
-        {   /* вмятина есть */
+        {   /* ╨▓╨╝╤П╤В╨╕╨╜╨░ ╨╡╤Б╤В╤М */
         if( (n=up_down_zones_for_B(rastr0,D_X,Dx,dx,0,(int16_t)(dy>>2),Hy,dy))==1 )
           {
           if( !omni )
@@ -482,21 +482,21 @@ switch( (uchar)let )
 		   else P = diskr_b;
 		break;
 	case '3' :
-  case (uchar)'З' :  case (uchar)'з' :
+  case (uchar)'\x87' :  case (uchar)'\xa7' :
    if( diskr_z<0 )
      {
 		   if( !DiskrRight(rastr0, D_X, Dx, dy,1) )
-		   {    /* нет дырки */
+		   {    /* ╨╜╨╡╤В ╨┤╤Л╤А╨║╨╕ */
 	 if(dy<14 && DiskrEZ(rastr0, D_X, dx, dy)==1 )
                       P+=step_diskr;
 	 else
-	    if( (dy<21) ||(cg_flag&16)) /* маленькие 'з' не имеют дырочки */
+	    if( (dy<21) ||(cg_flag&16)) /* ╨╝╨░╨╗╨╡╨╜╤М╨║╨╕╨╡ '╨╖' ╨╜╨╡ ╨╕╨╝╨╡╤О╤В ╨┤╤Л╤А╨╛╤З╨║╨╕ */
                {
                 if( dy>13 &&(!(cg_flag&16)))
 		  if(!NoSymmLastColumn(rastr0,D_X,Dx,dy) )
 				P+=3*step_diskr;
 	       }
-	    else        /* большие должны иметь вмятину */
+	    else        /* ╨▒╨╛╨╗╤М╤И╨╕╨╡ ╨┤╨╛╨╗╨╢╨╜╤Л ╨╕╨╝╨╡╤В╤М ╨▓╨╝╤П╤В╨╕╨╜╤Г */
 		P+=2*step_diskr;
        }
 #ifdef UFA
@@ -510,9 +510,9 @@ switch( (uchar)let )
 		   else P = diskr_z;
 		break;
 
-  case (uchar)'Э' :  case (uchar)'э' :
+  case (uchar)'\x9d' :  case (uchar)'\xed' :
 
-	   // ┬ сюыурЁёъюь эхЄ ▌¤. 08.09.2000 E.P.
+	   // ╨Т ╨▒╨╛╨╗╨│╨░╤А╤Б╨║╨╛╨╝ ╨╜╨╡╤В ╨н╤Н. 08.09.2000 E.P.
 	   if (language==PUMA_LANG_RUSSIAN && status_st.langBul)
 			{P=200;break;}
 
@@ -539,12 +539,12 @@ switch( (uchar)let )
 		   else P = diskr_ee;
 
 		break;
-       /* case (uchar)'Я' : */     case (uchar)'я' : /*Valdemar 9.03.94*/
+       /* case (uchar)'╨п' : */     case (uchar)'\xef' : /*Valdemar 9.03.94*/
 		if( diskr_ja<0 )
 		   {
 		   if( !DiskrLeft(rastr0, D_X, Dx, dy,1) ) P=2*step_diskr;
                    if( !omni )
-                   { /* для omni есть дискриминаторы углов */
+                   { /* ╨┤╨╗╤П omni ╨╡╤Б╤В╤М ╨┤╨╕╤Б╨║╤А╨╕╨╝╨╕╨╜╨░╤В╨╛╤А╤Л ╤Г╨│╨╗╨╛╨▓ */
 		   if( average_bl_angle(rastr0,D_X,Dx,dy,1) >=
 		       average_tl_angle(rastr0,D_X,Dx,dy,1)  )
 			P+=2*step_diskr;
@@ -554,10 +554,10 @@ switch( (uchar)let )
 		   else P = diskr_ja;
 		break;
 /*  case '8' :*/
-  case (uchar)'Х' :
+  case (uchar)'\x95' :
 	   if (is_turkish_language(language)) // 21.05.2002 E.P.
 		  break;
-  case (uchar)'х' :
+  case (uchar)'\xe5' :
 		if( diskr_h<0 )
 		   {
 		   if( !DiskrLeftBig(rastr0, D_X, Dx, dy,1) )
@@ -572,7 +572,7 @@ switch( (uchar)let )
 		   }
 		   else P = diskr_h;
 		break;
-  case (uchar)'Ж' :  case (uchar)'ж' :
+  case (uchar)'\x86' :  case (uchar)'\xa6' :
 		if( diskr_g<0 )
 		   {
 		   if( !DiskrLeftBig(rastr0, D_X, (uchar)Dx, (uchar)dy,2) )
@@ -581,25 +581,25 @@ switch( (uchar)let )
         P+=3*step_diskr;
        F = FOOT(rastr, D_X,(uchar)Dx, (uchar)Hy,0);
        if( F!=3 && (n=DiskrJ0(rastr, D_X, Dx, Hy,(int16_t)(dy<18?4:5)))!=0 )
-        { /* в средней половине нет 3-частных линий */
+        { /* ╨▓ ╤Б╤А╨╡╨┤╨╜╨╡╨╣ ╨┐╨╛╨╗╨╛╨▓╨╕╨╜╨╡ ╨╜╨╡╤В 3-╤З╨░╤Б╤В╨╜╤Л╤Е ╨╗╨╕╨╜╨╕╨╣ */
         if( !DiskrJ(rastr0, D_X, Dx, dy) )
           P+=2*n*step_diskr;
         }
        if( F!=3 && (n=DiskrJ0(rastr0, D_X, Dx, Hy,(int16_t)(dy<18?2:3)))!=0 )
-        { /* в верхней половине нет 3-частных линий */
+        { /* ╨▓ ╨▓╨╡╤А╤Е╨╜╨╡╨╣ ╨┐╨╛╨╗╨╛╨▓╨╕╨╜╨╡ ╨╜╨╡╤В 3-╤З╨░╤Б╤В╨╜╤Л╤Е ╨╗╨╕╨╜╨╕╨╣ */
         if( !DiskrJ(rastr0, D_X, Dx, dy) )
           P+=2*n*step_diskr;
         }
 #ifdef INTERSEPTOR
-      if( let==(uchar)'ж' && dx>55 )
+      if( let==(uchar)'\xa6' && dx>55 )
         P += 160;
 #endif
        diskr_g = P;
 		   }
 		   else P = diskr_g;
 		break;
-  case (uchar)'Ю' :
-  case (uchar)'ю' :
+  case (uchar)'\x9e' :
+  case (uchar)'\xee' :
 	   if (is_turkish_language(language)) // 21.05.2002 E.P.
 		  break;
 	   if( diskr_ju<0 )
@@ -612,14 +612,14 @@ switch( (uchar)let )
 		   if( DiskrRight(rastr0, D_X, Dx, dy,2) )
       P += 2*step_diskr;
 #ifdef INTERSEPTOR
-      if( let==(uchar)'ю' && dx>55 )
+      if( let==(uchar)'\xee' && dx>55 )
         P += 160;
 #endif
 		   diskr_ju = P;
 		   }
 		   else P = diskr_ju;
 		break;
-  case (uchar)'Ц' :  case (uchar)'ц' :
+  case (uchar)'\x96' :  case (uchar)'\xe6' :
 		if( diskr_ce<0 )
 			{
       if( (F=FOOT(rastr0+2*D_X, D_X,(uchar)Dx, (uchar)Hy,0))!=2 )
@@ -633,7 +633,7 @@ switch( (uchar)let )
 			}
 		else  P = diskr_ce;
 		break;
-  case (uchar)'Ш' :  case (uchar)'ш' :
+  case (uchar)'\x98' :  case (uchar)'\xe8' :
 		if( diskr_sh<0 )
 		   {
        FOOT(rastr, D_X,(uchar)Dx, (uchar)Hy,0);
@@ -679,7 +679,7 @@ switch( (uchar)let )
 		   else  P = diskr_sh;
 		break;
 
-  case (uchar)'П' :  case (uchar)'п' :
+  case (uchar)'\x8f' :  case (uchar)'\xaf' :
 		if( diskr_p )
 			{
       if( dy>13 )
@@ -733,7 +733,7 @@ switch( (uchar)let )
 			}
 		else P = diskr_p;
 		break;
-  case (uchar)'И' :  case (uchar)'и' :
+  case (uchar)'\x88' :  case (uchar)'\xa8' :
 		if( diskr_i<0 )
 		{
 		F = FOOT(rastr, D_X,(uchar)Dx, (uchar)Hy,1);
@@ -775,7 +775,7 @@ switch( (uchar)let )
 		   else if( IN_I==3 && IN_equ>2 )
 			P += IN_equ*step_diskr;
       if( IN_I>=9 )
-        { /* очень негоризонтальная перекладина */
+        { /* ╨╛╤З╨╡╨╜╤М ╨╜╨╡╨│╨╛╤А╨╕╨╖╨╛╨╜╤В╨░╨╗╤М╨╜╨░╤П ╨┐╨╡╤А╨╡╨║╨╗╨░╨┤╨╕╨╜╨░ */
         if( (F=up_down_hist_M(rastr0+D_X, D_X,Dx, (int16_t)(dy-2)))>0 )
           P += F*step_diskr>>2;
         if( diff_st.LOCAL[1]>(Dx>>1) &&
@@ -794,7 +794,7 @@ switch( (uchar)let )
 		}
 		else P=diskr_i;
 		break;
-  case (uchar)'Н' :  case (uchar)'н' :
+  case (uchar)'\x8d' :  case (uchar)'\xad' :
 		if( diskr_n<0 )
 		{
 		F = FOOT(rastr, D_X,(uchar)Dx, (uchar)Hy,1);
@@ -815,7 +815,7 @@ switch( (uchar)let )
         fill_center_zone(rastr,D_X,Hy,diff_st.end1,diff_st.beg2,0);
 		   DiskrIN(rastr0,D_X,dy,bw,dx);
 		   if( DiskrHorizIN(rastr0,D_X,dy) )
-			{   /* жирная перекладина */
+			{   /* ╨╢╨╕╤А╨╜╨░╤П ╨┐╨╡╤А╨╡╨║╨╗╨░╨┤╨╕╨╜╨░ */
 			IN_N=3;
 			IN_I=2;
 			}
@@ -870,8 +870,8 @@ switch( (uchar)let )
        */
 		break;
 	case '0' :
-  case (uchar)'О' :
-  case (uchar)'о' :
+  case (uchar)'\x8e' :
+  case (uchar)'\xae' :
 	    if (is_turkish_language(language)) // 21.05.2002 E.P.
 		  break;
 
@@ -883,31 +883,31 @@ switch( (uchar)let )
 		   }
 		   else  P = diskr_o;
 		break;
-  case (uchar)'С' :  case (uchar)'с' :
+  case (uchar)'\x91' :  case (uchar)'\xe1' :
 		if( diskr_c<0 )
 		   {
 		   if( !DiskrRight(rastr0, D_X, Dx, dy, 2) )
 				P = step_diskr;
-                   if( (n=DiskrVertCE(rastr0, D_X, dx, dy, X,(uchar)'с',(uchar)inc))!=0 )
+                   if( (n=DiskrVertCE(rastr0, D_X, dx, dy, X,(uchar)'\xe1',(uchar)inc))!=0 )
 				P+=n*step_diskr;
 		   diskr_c = P;
 		   }
 		   else  P = diskr_c;
 		break;
-  case (uchar)'е' :
+  case (uchar)'\xa5' :
   case (uchar)UKR_e : case (uchar)UKR_E :
 		if( diskr_e<0 )
 		   {
-                   if( (n=DiskrVertCE(rastr0, D_X, dx, dy, X,(uchar)'е',(uchar)inc))>2  )
+                   if( (n=DiskrVertCE(rastr0, D_X, dx, dy, X,(uchar)'\xa5',(uchar)inc))>2  )
 				P+=(n-2)*step_diskr;
 		   diskr_e = P;
 		   }
 		   else  P = diskr_e;
 		break;
-  case (uchar)'ч' :
+  case (uchar)'\xe7' :
 	    if (is_turkish_language(language)) // 21.05.2002 E.P.
 		  break;
-  case (uchar)'Ч' : case '4' :
+  case (uchar)'\x97' : case '4' :
 		if( diskr_tsche<0 )
 		   {
 		   if( dy>16 )
@@ -929,13 +929,13 @@ switch( (uchar)let )
 		}
 		else  P = diskr_tsche;
 		break;
-  case (uchar)'Щ' :
+  case (uchar)'\x99' :
 	    if (is_turkish_language(language)) // 21.05.2002 E.P.
 		  break;
-  case (uchar)'щ' :
+  case (uchar)'\xe9' :
 		if( diskr_tsh<0 )
 		   {
-       F= ((uchar)let==(uchar)'Щ' )?4:2;
+       F= ((uchar)let==(uchar)'\x99' )?4:2;
 		   if( (F=FOOT(rastr0+F*D_X, D_X,(uchar)Dx,(uchar)Hy,0))!=3 )
         P = 10*step_diskr;
        else
@@ -952,7 +952,7 @@ switch( (uchar)let )
     else  P = diskr_tsh;
 		break;
   #ifdef UFA
-	case (uchar)'б':
+	case (uchar)'\xa1':
   #endif
 	case '6' :
 		if( diskr_6<0 )
@@ -1027,7 +1027,7 @@ switch( (uchar)let )
 		}
 		else P = diskr_2;
 		break;
-	case (uchar)'Г' :
+	case (uchar)'\x83' :
 		if( 	DiskrHoriz(rastr,D_X,dy/2) &&
 			(F=FOOT(rastr0+2*D_X, D_X,Dx, Hy,0))!=1 )
 				P = 4*step_diskr;
@@ -1273,13 +1273,13 @@ if( 	(p=NumHorizInterval(r-D_X*i,d))==1 &&
 for(n2=i=0;i<dy; i++, r+=D_X )
 	{
 	p=NumHorizInterval(r,d);
-	/*  NumHorizInterval : число интервалов в строке */
+	/*  NumHorizInterval : ╤З╨╕╤Б╨╗╨╛ ╨╕╨╜╤В╨╡╤А╨▓╨░╨╗╨╛╨▓ ╨▓ ╤Б╤В╤А╨╛╨║╨╡ */
 	n2 += (p==2 );
 	}
 return ( n2==dy );
 }
 
-/* broken_M : сходство с обломком М без левого копытца */
+/* broken_M : ╤Б╤Е╨╛╨┤╤Б╤В╨▓╨╛ ╤Б ╨╛╨▒╨╗╨╛╨╝╨║╨╛╨╝ ╨Ь ╨▒╨╡╨╖ ╨╗╨╡╨▓╨╛╨│╨╛ ╨║╨╛╨┐╤Л╤В╤Ж╨░ */
 int16_t broken_M(uchar * r,int16_t D_X,int16_t dy,int16_t left_lim,int16_t ll)
 {
 int16_t i,old,neue,dest,sign,fc,maxd,incr;
@@ -1291,10 +1291,10 @@ for(rr=r+D_X,i=1;i<dy;i++,rr+=D_X)
 	{
 	neue=RightDistance(rr,D_X);
 	if( abs(neue-old)>1 )
-		return (broken_M_pen=0);/* непрямой правый абрис */
+		return (broken_M_pen=0);/* ╨╜╨╡╨┐╤А╤П╨╝╨╛╨╣ ╨┐╤А╨░╨▓╤Л╨╣ ╨░╨▒╤А╨╕╤Б */
 	old=neue;
 	}
-/* прямой правый абрис */
+/* ╨┐╤А╤П╨╝╨╛╨╣ ╨┐╤А╨░╨▓╤Л╨╣ ╨░╨▒╤А╨╕╤Б */
 old=LeftDistance(r,D_X);
 dest=old;
 
@@ -1309,7 +1309,7 @@ for(maxd=fc=sign=incr=0,dest=old,rr=r+D_X,i=1;i<dy;i++,rr+=D_X)
 			else		sign=1;
 			}
 		else
-		return(broken_M_pen=0);/* немонотонность левого абриса */
+		return(broken_M_pen=0);/* ╨╜╨╡╨╝╨╛╨╜╨╛╤В╨╛╨╜╨╜╨╛╤Б╤В╤М ╨╗╨╡╨▓╨╛╨│╨╛ ╨░╨▒╤А╨╕╤Б╨░ */
 		}
 	if( neue>=ll )	fc++;
 	if( maxd<neue )
@@ -1317,14 +1317,14 @@ for(maxd=fc=sign=incr=0,dest=old,rr=r+D_X,i=1;i<dy;i++,rr+=D_X)
   if( neue>=old  ) incr++;
 	old=neue;
 	}
-dest = neue - dest;		/* скачок монотонного левого абриса */
+dest = neue - dest;		/* ╤Б╨║╨░╤З╨╛╨║ ╨╝╨╛╨╜╨╛╤В╨╛╨╜╨╜╨╛╨│╨╛ ╨╗╨╡╨▓╨╛╨│╨╛ ╨░╨▒╤А╨╕╤Б╨░ */
 if( left_lim==ll )
 	left_lim=3;
 return(broken_M_pen= ((dest>left_lim ||
   (dest>left_lim-2&&left_lim>5||dest==left_lim&&left_lim>4)&&incr>dy/2)
 			&& fc<3 && maxd>3) );
 }
-/* descr_ce : дикриминатор 'Ц','ц' с очень короткими хвостами */
+/* descr_ce : ╨┤╨╕╨║╤А╨╕╨╝╨╕╨╜╨░╤В╨╛╤А '╨ж','╤Ж' ╤Б ╨╛╤З╨╡╨╜╤М ╨║╨╛╤А╨╛╤В╨║╨╕╨╝╨╕ ╤Е╨▓╨╛╤Б╤В╨░╨╝╨╕ */
 static int16_t descr_ce(uchar *r,int16_t D_X,int16_t hy)
 {
 uchar *rr=r+D_X;
@@ -1333,14 +1333,14 @@ int16_t b1=diff_st.LOCAL[0]-(diff_st.LOCAL_W[0]>>1);
 int16_t e2=diff_st.LOCAL[1]+(diff_st.LOCAL_W[1]>>1);
 int16_t i1=SumIntervalBits(r+2*D_X,b1,(int16_t)(e2+1))/3;
 int16_t num;
-				/* заливка 1-ой снизу линии             */
+				/* ╨╖╨░╨╗╨╕╨▓╨║╨░ 1-╨╛╨╣ ╤Б╨╜╨╕╨╖╤Г ╨╗╨╕╨╜╨╕╨╕             */
 int16_t i2=SumIntervalBits(r+D_X,b1,(int16_t)(e2+1))/3;
-                                /* заливка 2-ой снизу линии             */
-int16_t diap = e2-b1;               /* конец 2-ой ноги - начало 1-ой ноги   */
+                                /* ╨╖╨░╨╗╨╕╨▓╨║╨░ 2-╨╛╨╣ ╤Б╨╜╨╕╨╖╤Г ╨╗╨╕╨╜╨╕╨╕             */
+int16_t diap = e2-b1;               /* ╨║╨╛╨╜╨╡╤Ж 2-╨╛╨╣ ╨╜╨╛╨│╨╕ - ╨╜╨░╤З╨░╨╗╨╛ 1-╨╛╨╣ ╨╜╨╛╨│╨╕   */
 
 diap -= (diap>>3);		/* 7/8 					*/
 
-if( i2>diap || i1>diap )        /* заливка начата во 2-ой или 3-ей линии*/
+if( i2>diap || i1>diap )        /* ╨╖╨░╨╗╨╕╨▓╨║╨░ ╨╜╨░╤З╨░╤В╨░ ╨▓╨╛ 2-╨╛╨╣ ╨╕╨╗╨╕ 3-╨╡╨╣ ╨╗╨╕╨╜╨╕╨╕*/
 	return(1);
 if( diff_st.broken_flag )
 	return(0);
@@ -1350,16 +1350,16 @@ for(num=i=0;i<hy;i++,rr-=D_X)
 	if( SumIntervalBits(rr,b1,(int16_t)(e2+1))/3>=diap )
 		{
 		if( i>2 && num>=i-1 )
-			return (1);/* по 2 интервала во всех строках i>=3 */
+			return (1);/* ╨┐╨╛ 2 ╨╕╨╜╤В╨╡╤А╨▓╨░╨╗╨░ ╨▓╨╛ ╨▓╤Б╨╡╤Е ╤Б╤В╤А╨╛╨║╨░╤Е i>=3 */
 		else
-			return(0);/* есть залитая линия                   */
+			return(0);/* ╨╡╤Б╤В╤М ╨╖╨░╨╗╨╕╤В╨░╤П ╨╗╨╕╨╜╨╕╤П                   */
 		}
 	}
-return(1);                      /* в нижней зоне нет залитых линий      */
+return(1);                      /* ╨▓ ╨╜╨╕╨╢╨╜╨╡╨╣ ╨╖╨╛╨╜╨╡ ╨╜╨╡╤В ╨╖╨░╨╗╨╕╤В╤Л╤Е ╨╗╨╕╨╜╨╕╨╣      */
 }
 
 
-/*  DiskrJu : дискриминатор Ю (в среднем 3 интервала в каждом сечении) */
+/*  DiskrJu : ╨┤╨╕╤Б╨║╤А╨╕╨╝╨╕╨╜╨░╤В╨╛╤А ╨о (╨▓ ╤Б╤А╨╡╨┤╨╜╨╡╨╝ 3 ╨╕╨╜╤В╨╡╤А╨▓╨░╨╗╨░ ╨▓ ╨║╨░╨╢╨┤╨╛╨╝ ╤Б╨╡╤З╨╡╨╜╨╕╨╕) */
 #ifdef INTERSEPTOR
 static int16_t DiskrJu1(uchar *RASTR,int16_t D_X,int16_t dx,int16_t dy)
 {
@@ -1373,7 +1373,7 @@ for(n=s2=s3=i=0;i<dy; i++, RASTER+=D_X,n++ )
   r =  NumHorizInterval(RASTER,ddx);
 	s2 += (r==2);
 	}
-	/*  NumHorizInterval : число интервалов в строке */
+	/*  NumHorizInterval : ╤З╨╕╤Б╨╗╨╛ ╨╕╨╜╤В╨╡╤А╨▓╨░╨╗╨╛╨▓ ╨▓ ╤Б╤В╤А╨╛╨║╨╡ */
 
 n = dy/3;
 ret = 0	;
@@ -1426,7 +1426,7 @@ for(n=s2=s3=i=0;i<Ly; i++, RASTER+=D_X,n++ )
 	s2 += (r==2);
 	s3 += (r==3);
 	}
-  // NumHorizInterval : число интервалов в строке
+  // NumHorizInterval : ╤З╨╕╤Б╨╗╨╛ ╨╕╨╜╤В╨╡╤А╨▓╨░╨╗╨╛╨▓ ╨▓ ╤Б╤В╤А╨╛╨║╨╡
 
 n = Ly/3;
 ret = 0	;
@@ -1440,7 +1440,7 @@ return  (ret) ;
 */
 #endif
 
-/* for letters 'ж' */
+/* for letters '╨╢' */
 static int16_t DiskrJ0(uchar *RASTR,int16_t D_X,int16_t dx,int16_t Ly,int16_t lim)
 {
 uchar *RASTER=RASTR;
@@ -1449,7 +1449,7 @@ dx = bytlen(dx);
 for(one=all=three=i=0;i<Ly; i++, RASTER+=D_X )
 	{
 	n = NumHorizInterval(RASTER,dx);
-	/*  NumHorizInterval : число интервалов в строке */
+	/*  NumHorizInterval : ╤З╨╕╤Б╨╗╨╛ ╨╕╨╜╤В╨╡╤А╨▓╨░╨╗╨╛╨▓ ╨▓ ╤Б╤В╤А╨╛╨║╨╡ */
 	three += ( n==3 );
 	all   += ( n>=3 );
 	one   += ( n==1 );
@@ -1458,11 +1458,11 @@ for(one=all=three=i=0;i<Ly; i++, RASTER+=D_X )
 if( Ly>9 )
         {
 	ret = (three<lim)?lim-three:0 ;
-	if( all==Ly && lim>3 )	/* в середине */
+	if( all==Ly && lim>3 )	/* ╨▓ ╤Б╨╡╤А╨╡╨┤╨╕╨╜╨╡ */
                 ret = 2;
         }
 else
-	{ /* маленькие ж */
+	{ /* ╨╝╨░╨╗╨╡╨╜╤М╨║╨╕╨╡ ╨╢ */
 	if( three>=lim )
 		ret = 0;
 	else
@@ -1481,7 +1481,7 @@ dx = bytlen(dx);
 for(one=all=i=0;i<Ly; i++, RASTER+=D_X )
 	{
 	n = NumHorizInterval(RASTER,dx);
-	/*  NumHorizInterval : число интервалов в строке */
+	/*  NumHorizInterval : ╤З╨╕╤Б╨╗╨╛ ╨╕╨╜╤В╨╡╤А╨▓╨░╨╗╨╛╨▓ ╨▓ ╤Б╤В╤А╨╛╨║╨╡ */
 	all   += ( n>=3 );
 	one   += ( n==1 );
 	}
@@ -1509,14 +1509,14 @@ for(td=t=0;i<ly; i++, RASTR+=D_X )
         }
 for(;i<dy; i++, RASTR+=D_X )
 	td += ( NumHorizInterval(RASTR,(uchar)dx)==3 );
-		/*  NumHorizInterval : число интервалов в строке */
+		/*  NumHorizInterval : ╤З╨╕╤Б╨╗╨╛ ╨╕╨╜╤В╨╡╤А╨▓╨░╨╗╨╛╨▓ ╨▓ ╤Б╤В╤А╨╛╨║╨╡ */
 return	(
 	tu>3 && t>=2 && td>3 ||
 	tu>1 && t>2 && td>1 && tu+td>3
 	);
 }
 
-/* for letters 'ш' */
+/* for letters '╤И' */
 static int16_t DiskrSh(uchar *RASTR,int16_t D_X,int16_t dx,int16_t Ly)
 {
 uchar *RASTER=RASTR;
@@ -1525,13 +1525,13 @@ ddx = bytlen(dx);
 for(n2=num=i=0;i<Ly; i++, RASTER+=D_X )
 	{
 	p=NumHorizInterval(RASTER,ddx);
-	/*  NumHorizInterval : число интервалов в строке */
+	/*  NumHorizInterval : ╤З╨╕╤Б╨╗╨╛ ╨╕╨╜╤В╨╡╤А╨▓╨░╨╗╨╛╨▓ ╨▓ ╤Б╤В╤А╨╛╨║╨╡ */
 	num += ( p!=3 );
 	n2 += (p==2 );
 	}
 
 if( n2 )
-{	/* есть двухинтервальные строки */
+{	/* ╨╡╤Б╤В╤М ╨┤╨▓╤Г╤Е╨╕╨╜╤В╨╡╤А╨▓╨░╨╗╤М╨╜╤Л╨╡ ╤Б╤В╤А╨╛╨║╨╕ */
 int16_t b=(diff_st.LOCAL[0]+diff_st.LOCAL[1])/2,dd=(diff_st.LOCAL[1]-diff_st.LOCAL[0])+(diff_st.LOCAL_W[1]+diff_st.LOCAL_W[0])/2;
 i = Ly<<1;
 i = Ly/3-(Ly>>2);
@@ -1546,7 +1546,7 @@ for(RASTER=RASTR+D_X*i;i<Ly;i++, RASTER+=D_X)
 return( num>2?num-2:0 );
 }
 
-/* for letters 'ш' */
+/* for letters '╤И' */
 static int16_t DiskrSh0(uchar *RASTR,int16_t D_X,int16_t dx,int16_t dy,int16_t dx0)
 {
 uchar *RASTER=RASTR+D_X*(dy-(dy>>2));
@@ -1556,13 +1556,13 @@ if( lower_long_line<0 )
 dx = bytlen(dx);
 for(num=0,i=dy-(dy>>2);i<dy; i++, RASTER+=D_X )
 	num += ( NumHorizInterval(RASTER,dx)==1 && SumBits(RASTER, dx)>l );
-		/*  num : число строк с одним длинным интервалом */
-lower_long_line=num;   /* число залитых строк */
+		/*  num : ╤З╨╕╤Б╨╗╨╛ ╤Б╤В╤А╨╛╨║ ╤Б ╨╛╨┤╨╜╨╕╨╝ ╨┤╨╗╨╕╨╜╨╜╤Л╨╝ ╨╕╨╜╤В╨╡╤А╨▓╨░╨╗╨╛╨╝ */
+lower_long_line=num;   /* ╤З╨╕╤Б╨╗╨╛ ╨╖╨░╨╗╨╕╤В╤Л╤Е ╤Б╤В╤А╨╛╨║ */
 }
 return( lower_long_line );
 }
 
-/*  DiskrLeft : есть ли дыра справа ? */
+/*  DiskrLeft : ╨╡╤Б╤В╤М ╨╗╨╕ ╨┤╤Л╤А╨░ ╤Б╨┐╤А╨░╨▓╨░ ? */
 int16_t DiskrLeft(uchar *RASTR,int16_t D_X,int16_t dx,int16_t dy, int16_t L)
 {
 int16_t sum,p,x,i,Ly,p_old,curr_sum,h;
@@ -1596,14 +1596,14 @@ if( left_dist[L] )              /* big hole */
 		{
 		p = NumVertInterval(R, D_X, h, i);
 		if( p>=2 )
-			{          /* начало серии 2-интервальных столбцов */
+			{          /* ╨╜╨░╤З╨░╨╗╨╛ ╤Б╨╡╤А╨╕╨╕ 2-╨╕╨╜╤В╨╡╤А╨▓╨░╨╗╤М╨╜╤Л╤Е ╤Б╤В╨╛╨╗╨▒╤Ж╨╛╨▓ */
 			if( p_old!=2 )
 				curr_sum=1;
-			else curr_sum++;  /* накопление ширины дырки */
+			else curr_sum++;  /* ╨╜╨░╨║╨╛╨┐╨╗╨╡╨╜╨╕╨╡ ╤И╨╕╤А╨╕╨╜╤Л ╨┤╤Л╤А╨║╨╕ */
 			if( curr_sum>L )break;
                         }
 		else if( p_old>=2 )
-			{      /* конец серии 2-интервальных столбцов */
+			{      /* ╨║╨╛╨╜╨╡╤Ж ╤Б╨╡╤А╨╕╨╕ 2-╨╕╨╜╤В╨╡╤А╨▓╨░╨╗╤М╨╜╤Л╤Е ╤Б╤В╨╛╨╗╨▒╤Ж╨╛╨▓ */
 			if(  curr_sum>sum )
 				sum=curr_sum;
 			if( sum>=L )break;
@@ -1620,7 +1620,7 @@ left_max = maxr-minr;
 return( left_dist[L] );
 }
 
-/*  DiskrLeftBig : есть ли бльшая дыра слева ? */
+/*  DiskrLeftBig : ╨╡╤Б╤В╤М ╨╗╨╕ ╨▒╨╗╤М╤И╨░╤П ╨┤╤Л╤А╨░ ╤Б╨╗╨╡╨▓╨░ ? */
 int16_t DiskrLeftBig(uchar *RASTR,int16_t D_X,int16_t dx,int16_t dy, int16_t L)
 {
 int16_t sum,p,x,i,Ly,p_old,curr_sum,h;
@@ -1648,14 +1648,14 @@ if( left_dist_big[L] )              /* big hole */
 		{
 		p = NumVertInterval(R, D_X, h, i);
 		if( p>=2 )
-			{          /* начало серии 2-интервальных столбцов */
+			{          /* ╨╜╨░╤З╨░╨╗╨╛ ╤Б╨╡╤А╨╕╨╕ 2-╨╕╨╜╤В╨╡╤А╨▓╨░╨╗╤М╨╜╤Л╤Е ╤Б╤В╨╛╨╗╨▒╤Ж╨╛╨▓ */
 			if( p_old!=2 )
 				curr_sum=1;
-			else curr_sum++;  /* накопление ширины дырки */
+			else curr_sum++;  /* ╨╜╨░╨║╨╛╨┐╨╗╨╡╨╜╨╕╨╡ ╤И╨╕╤А╨╕╨╜╤Л ╨┤╤Л╤А╨║╨╕ */
 			if( curr_sum>L )break;
 			}
 		else if( p_old>=2 )
-			{      /* конец серии 2-интервальных столбцов */
+			{      /* ╨║╨╛╨╜╨╡╤Ж ╤Б╨╡╤А╨╕╨╕ 2-╨╕╨╜╤В╨╡╤А╨▓╨░╨╗╤М╨╜╤Л╤Е ╤Б╤В╨╛╨╗╨▒╤Ж╨╛╨▓ */
 			if(  curr_sum>sum )
 				sum=curr_sum;
 			if( sum>=L )break;
@@ -1670,7 +1670,7 @@ if( left_dist_big[L] )              /* big hole */
 return( left_dist_big[L] );
 }
 
-/*  DiskrRight : есть ли дыра справа ? */
+/*  DiskrRight : ╨╡╤Б╤В╤М ╨╗╨╕ ╨┤╤Л╤А╨░ ╤Б╨┐╤А╨░╨▓╨░ ? */
 int16_t DiskrRight(uchar *RASTR,int16_t D_X,int16_t dx,int16_t dy,int16_t L)
 {
 int16_t sum,p,x,dl,Ly,i,p_old,curr_sum,h;
@@ -1703,14 +1703,14 @@ if( right_dist[L] )       /* big hole */
 		{
 		p = NumVertInterval(R, D_X, h, (uchar)(dl-i));
 		if( p>=2 )
-			{          /* начало серии 2-интервальных столбцов */
+			{          /* ╨╜╨░╤З╨░╨╗╨╛ ╤Б╨╡╤А╨╕╨╕ 2-╨╕╨╜╤В╨╡╤А╨▓╨░╨╗╤М╨╜╤Л╤Е ╤Б╤В╨╛╨╗╨▒╤Ж╨╛╨▓ */
 			if( p_old<2 )
 				curr_sum=1;
-			else curr_sum++;  /* накопление ширины дырки */
+			else curr_sum++;  /* ╨╜╨░╨║╨╛╨┐╨╗╨╡╨╜╨╕╨╡ ╤И╨╕╤А╨╕╨╜╤Л ╨┤╤Л╤А╨║╨╕ */
 			if( curr_sum>L )break;
                         }
 		else if( p_old>=2 )
-			{      /* конец серии 2-интервальных столбцов */
+			{      /* ╨║╨╛╨╜╨╡╤Ж ╤Б╨╡╤А╨╕╨╕ 2-╨╕╨╜╤В╨╡╤А╨▓╨░╨╗╤М╨╜╤Л╤Е ╤Б╤В╨╛╨╗╨▒╤Ж╨╛╨▓ */
 			if(  curr_sum>sum )
 				sum=curr_sum;
 			if( sum>=L )break;
@@ -1728,7 +1728,7 @@ right_max = maxr-minr;
 return( right_dist[L] );
 }
 
-/*  DiskrRightBig : есть ли большая дыра справа ? */
+/*  DiskrRightBig : ╨╡╤Б╤В╤М ╨╗╨╕ ╨▒╨╛╨╗╤М╤И╨░╤П ╨┤╤Л╤А╨░ ╤Б╨┐╤А╨░╨▓╨░ ? */
 int16_t DiskrRightBig(uchar *RASTR,int16_t D_X,int16_t dx,int16_t dy,int16_t L)
 {
 int16_t sum,p,x,dl,Ly,i,p_old,curr_sum,h;
@@ -1754,10 +1754,10 @@ if( right_dist_big[L] )       /* big hole */
 		{
 		p = NumVertInterval(R, D_X, h, (uchar)(dl-i));
 		if( p>=2 )
-			{          /* начало серии 2-интервальных столбцов */
+			{          /* ╨╜╨░╤З╨░╨╗╨╛ ╤Б╨╡╤А╨╕╨╕ 2-╨╕╨╜╤В╨╡╤А╨▓╨░╨╗╤М╨╜╤Л╤Е ╤Б╤В╨╛╨╗╨▒╤Ж╨╛╨▓ */
 			if( p_old<2 )
 				curr_sum=1;
-			else curr_sum++;  /* накопление ширины дырки */
+			else curr_sum++;  /* ╨╜╨░╨║╨╛╨┐╨╗╨╡╨╜╨╕╨╡ ╤И╨╕╤А╨╕╨╜╤Л ╨┤╤Л╤А╨║╨╕ */
                         if( curr_sum>L )
                           {
                           sum = curr_sum;
@@ -1765,7 +1765,7 @@ if( right_dist_big[L] )       /* big hole */
                           }
                         }
 		else if( p_old>=2 )
-			{      /* конец серии 2-интервальных столбцов */
+			{      /* ╨║╨╛╨╜╨╡╤Ж ╤Б╨╡╤А╨╕╨╕ 2-╨╕╨╜╤В╨╡╤А╨▓╨░╨╗╤М╨╜╤Л╤Е ╤Б╤В╨╛╨╗╨▒╤Ж╨╛╨▓ */
 			if(  curr_sum>sum )
 				sum=curr_sum;
 			if( sum>=L )break;
@@ -1799,7 +1799,7 @@ int16_t ody=dy>>2;
 if( c_or_e<0 )
 	{
 	d_c=0;
-	/* горизонтальные исследования 	*/
+	/* ╨│╨╛╤А╨╕╨╖╨╛╨╜╤В╨░╨╗╤М╨╜╤Л╨╡ ╨╕╤Б╤Б╨╗╨╡╨┤╨╛╨▓╨░╨╜╨╕╤П 	*/
 	for(minnum=dx,n2=num=num1=num2=num3=0,i=ody;i<l; i++, r+=D_X )
 		{
 		t1=NumHorizInterval(r,wid);
@@ -1822,17 +1822,17 @@ if( c_or_e<0 )
 		num1 += (t1==1 && t2>=z-1);
 		num2 += (t2>=z);
 		}
-		/*  num : число строк с одним длинным интервалом */
+		/*  num : ╤З╨╕╤Б╨╗╨╛ ╤Б╤В╤А╨╛╨║ ╤Б ╨╛╨┤╨╜╨╕╨╝ ╨┤╨╗╨╕╨╜╨╜╤Л╨╝ ╨╕╨╜╤В╨╡╤А╨▓╨░╨╗╨╛╨╝ */
 	if( num>1 || num1>2 || num2>3 || num3>1 )
-		{		/* есть непрерывная перекладина */
-		c_or_e = 1;     /* или набор залитых строк       */
+		{		/* ╨╡╤Б╤В╤М ╨╜╨╡╨┐╤А╨╡╤А╤Л╨▓╨╜╨░╤П ╨┐╨╡╤А╨╡╨║╨╗╨░╨┤╨╕╨╜╨░ */
+		c_or_e = 1;     /* ╨╕╨╗╨╕ ╨╜╨░╨▒╨╛╤А ╨╖╨░╨╗╨╕╤В╤Л╤Е ╤Б╤В╤А╨╛╨║       */
 		d_e = 0;
 		d_c = num;
 		if( num3 ) d_c += (minnum==1?4:3);
-		return( (let==(uchar)'е')?d_e:d_c );
+		return( (let==(uchar)'\xa5')?d_e:d_c );
 		}
 if( num==0 && num1==0  && num2==0 && dy<24 )
-{       /* ищу прыщ напротив конца правого рога */
+{       /* ╨╕╤Й╤Г ╨┐╤А╤Л╤Й ╨╜╨░╨┐╤А╨╛╤В╨╕╨▓ ╨║╨╛╨╜╤Ж╨░ ╨┐╤А╨░╨▓╨╛╨│╨╛ ╤А╨╛╨│╨░ */
 r=RASTR+ody*D_X;
 t2 = dx>>1;
 for(i=ody;i<l; i++, r+=D_X )
@@ -1868,15 +1868,15 @@ for(num2=num+1;num2<7;num2++)
 if( inc && t2-t1<3 )
   t2=t1;  // Oleg : ERECTION conditions : 09-08-95 09:47pm
 if( t3>2 && t2>t1 && num1>=0 && num2<7 )
-	{	/* вот прыщик */
-	c_or_e = 1;     /* или набор залитых строк       */
+	{	/* ╨▓╨╛╤В ╨┐╤А╤Л╤Й╨╕╨║ */
+	c_or_e = 1;     /* ╨╕╨╗╨╕ ╨╜╨░╨▒╨╛╤А ╨╖╨░╨╗╨╕╤В╤Л╤Е ╤Б╤В╤А╨╛╨║       */
 	d_e = 0;
 	d_c = 1+t2-t1;
-	if( (let==(uchar)'е') )
+	if( (let==(uchar)'\xa5') )
 	return( d_e );
 	}
 }
-	/* далее вертикальные исследования	*/
+	/* ╨┤╨░╨╗╨╡╨╡ ╨▓╨╡╤А╤В╨╕╨║╨░╨╗╤М╨╜╤Л╨╡ ╨╕╤Б╤Б╨╗╨╡╨┤╨╛╨▓╨░╨╜╨╕╤П	*/
 
 	dx-=d;
 	X &= 7;
@@ -1886,7 +1886,7 @@ if( t3>2 && t2>t1 && num1>=0 && num2<7 )
 		s3 += ( p==3 );
 		if( p==3 || p==2 )n++;
 		}
-		/*  NumVertInterval : число линий в столбце */
+		/*  NumVertInterval : ╤З╨╕╤Б╨╗╨╛ ╨╗╨╕╨╜╨╕╨╣ ╨▓ ╤Б╤В╨╛╨╗╨▒╤Ж╨╡ */
 	p =  n;
 	n *= 4;
 	n /= 10;  /* 40 % */
@@ -1898,7 +1898,7 @@ if( t3>2 && t2>t1 && num1>=0 && num2<7 )
 		d_e = 4;
 	d_c = MAX(d_c,(s3>n)?s3-n+1:0);
 	}
-return( (let==(uchar)'е')?d_e:d_c );
+return( (let==(uchar)'\xa5')?d_e:d_c );
 }
 
 
@@ -1933,7 +1933,7 @@ static int16_t average_angle(uchar *RASTER, int16_t D_X, int16_t dx, int16_t dy,
 {
 int16_t i=0,n,p,H;
 if( t==0 )
-{       /* при t=0 срезаем массивные строки - ищем корни */
+{       /* ╨┐╤А╨╕ t=0 ╤Б╤А╨╡╨╖╨░╨╡╨╝ ╨╝╨░╤Б╤Б╨╕╨▓╨╜╤Л╨╡ ╤Б╤В╤А╨╛╨║╨╕ - ╨╕╤Й╨╡╨╝ ╨║╨╛╤А╨╜╨╕ */
 while( SumBits(RASTER,(uchar)bytlen(dx))>(dx>>1) && i<dy )
 	{
 	i++;
@@ -1957,15 +1957,15 @@ static int16_t NoSymmLastColumn(uchar *raster,int16_t D_X,int16_t Dx,int16_t dy)
 {
 int16_t up,down,col=Dx-1,h=dy>>1;
 up   = VertSum(raster,D_X,h,col);
-down = VertSum(raster+D_X*h,D_X,(int16_t)(dy-h),col); /* последний столбик */
+down = VertSum(raster+D_X*h,D_X,(int16_t)(dy-h),col); /* ╨┐╨╛╤Б╨╗╨╡╨┤╨╜╨╕╨╣ ╤Б╤В╨╛╨╗╨▒╨╕╨║ */
 if( up+down==1 )
         {
         col--;
         up   = VertSum(raster,D_X,h,col);
-        down = VertSum(raster+D_X*h,D_X,(int16_t)(dy-h),col); /* последний столбик */
+        down = VertSum(raster+D_X*h,D_X,(int16_t)(dy-h),col); /* ╨┐╨╛╤Б╨╗╨╡╨┤╨╜╨╕╨╣ ╤Б╤В╨╛╨╗╨▒╨╕╨║ */
         }
 if( dy<15 )
-	{	/* кегль 6 */
+	{	/* ╨║╨╡╨│╨╗╤М 6 */
         return( (down>2 && down>up+2) || (down>1 && up==0 ) );
 	}
 if( up+down<=3 )
@@ -1973,8 +1973,8 @@ if( up+down<=3 )
 	col --;
         up   = VertSum(raster,D_X,h,col);
 	down = VertSum(raster+D_X*h,D_X,(int16_t)(dy-h),col);
-	}                                   /* предпоследний столбик */
-return( down>3 && down>up+2 );  /* внизу больше чем наверху */
+	}                                   /* ╨┐╤А╨╡╨┤╨┐╨╛╤Б╨╗╨╡╨┤╨╜╨╕╨╣ ╤Б╤В╨╛╨╗╨▒╨╕╨║ */
+return( down>3 && down>up+2 );  /* ╨▓╨╜╨╕╨╖╤Г ╨▒╨╛╨╗╤М╤И╨╡ ╤З╨╡╨╝ ╨╜╨░╨▓╨╡╤А╤Е╤Г */
 }
 
 int16_t fill_center_zone(uchar *raster,int16_t D_X,int16_t dy,
@@ -2038,7 +2038,7 @@ else
 return( fill_center );
 }
 
-/* корректность слития крыши и нижних серифов для 'П','п' */
+/* ╨║╨╛╤А╤А╨╡╨║╤В╨╜╨╛╤Б╤В╤М ╤Б╨╗╨╕╤В╨╕╤П ╨║╤А╤Л╤И╨╕ ╨╕ ╨╜╨╕╨╢╨╜╨╕╤Е ╤Б╨╡╤А╨╕╤Д╨╛╨▓ ╨┤╨╗╤П '╨Я','╨┐' */
 int16_t up_down_zones(uchar *raster, int16_t D_X, int16_t dx, int16_t dx0,
 			int16_t start1, int16_t stop1,
 			int16_t start2, int16_t stop2)
@@ -2053,24 +2053,24 @@ dx = bytlen(dx);
 for(r=raster+start1*D_X,num1=0,i=start1;i<stop1;i++,r+=D_X)
 	{
 	num1 += ( NumHorizInterval(r,dx)==1 && SumBits(r, dx)>=l );
-		/*  num1 : число строк с одним длинным интервалом на крыше */
+		/*  num1 : ╤З╨╕╤Б╨╗╨╛ ╤Б╤В╤А╨╛╨║ ╤Б ╨╛╨┤╨╜╨╕╨╝ ╨┤╨╗╨╕╨╜╨╜╤Л╨╝ ╨╕╨╜╤В╨╡╤А╨▓╨░╨╗╨╛╨╝ ╨╜╨░ ╨║╤А╤Л╤И╨╡ */
 	}
 
 for(r=raster+start2*D_X,num2=0,i=start2;i<stop2;i++,r+=D_X)
 	{
 	num2 += ( NumHorizInterval(r,dx)==1 && SumBits(r, dx)>=l );
-		/*  num2 : число строк с одним длинным интервалом внизу */
+		/*  num2 : ╤З╨╕╤Б╨╗╨╛ ╤Б╤В╤А╨╛╨║ ╤Б ╨╛╨┤╨╜╨╕╨╝ ╨┤╨╗╨╕╨╜╨╜╤Л╨╝ ╨╕╨╜╤В╨╡╤А╨▓╨░╨╗╨╛╨╝ ╨▓╨╜╨╕╨╖╤Г */
 	}
 
-if( num1==0 && num2>=1   ) /* нижние серифы слиплись, а крыша разорвана */
+if( num1==0 && num2>=1   ) /* ╨╜╨╕╨╢╨╜╨╕╨╡ ╤Б╨╡╤А╨╕╤Д╤Л ╤Б╨╗╨╕╨┐╨╗╨╕╤Б╤М, ╨░ ╨║╤А╤Л╤И╨░ ╤А╨░╨╖╨╛╤А╨▓╨░╨╜╨░ */
 	return( (up_down_serif=2) );
-if( num1==0 && num2==0   ) /* две палки */
+if( num1==0 && num2==0   ) /* ╨┤╨▓╨╡ ╨┐╨░╨╗╨║╨╕ */
 	return( (up_down_serif=1) );
 
 return( (up_down_serif=0) );
 }
 
-/* корректность слития крыши и нижних серифов для 'В','в' */
+/* ╨║╨╛╤А╤А╨╡╨║╤В╨╜╨╛╤Б╤В╤М ╤Б╨╗╨╕╤В╨╕╤П ╨║╤А╤Л╤И╨╕ ╨╕ ╨╜╨╕╨╢╨╜╨╕╤Е ╤Б╨╡╤А╨╕╤Д╨╛╨▓ ╨┤╨╗╤П '╨Т','╨▓' */
 int16_t up_down_zones_for_B(uchar *raster, int16_t D_X, int16_t dx, int16_t dx0,
 			int16_t start1, int16_t stop1,
 			int16_t start2, int16_t stop2)
@@ -2088,7 +2088,7 @@ for(r=raster+start1*D_X,num1=0,i=start1;i<stop1;i++,r+=D_X)
 	if( p==1 && SumBits(r,dx)>=l )
 		break;
 	num1 += ( p==2 && i>0 );
-		/*  num1 : число строк с двумя интерваламм на крыше */
+		/*  num1 : ╤З╨╕╤Б╨╗╨╛ ╤Б╤В╤А╨╛╨║ ╤Б ╨┤╨▓╤Г╨╝╤П ╨╕╨╜╤В╨╡╤А╨▓╨░╨╗╨░╨╝╨╝ ╨╜╨░ ╨║╤А╤Л╤И╨╡ */
 	}
 
 for(r=raster+(stop2-1)*D_X,num2=0,i=stop2-1;i>=start2;i--,r-=D_X)
@@ -2097,7 +2097,7 @@ for(r=raster+(stop2-1)*D_X,num2=0,i=stop2-1;i>=start2;i--,r-=D_X)
 	if( p==1 && SumBits(r,dx)>=l )
 		break;
 	num2 += ( p==2 && i<stop2-1);
-		/*  num2 : число строк с двумя интервалами внизу */
+		/*  num2 : ╤З╨╕╤Б╨╗╨╛ ╤Б╤В╤А╨╛╨║ ╤Б ╨┤╨▓╤Г╨╝╤П ╨╕╨╜╤В╨╡╤А╨▓╨░╨╗╨░╨╝╨╕ ╨▓╨╜╨╕╨╖╤Г */
 	}
 
 up_down_serif_B = (num1>2)+(num2>2);
@@ -2106,26 +2106,26 @@ return( up_down_serif_B );
 
 /***************************************************************************/
 /*                                                                         */
-/*   возвращает   1   если   слитие   'i'  с   'д'                         */
-/*   возвращает   0   иначе                                                */
+/*   ╨▓╨╛╨╖╨▓╤А╨░╤Й╨░╨╡╤В   1   ╨╡╤Б╨╗╨╕   ╤Б╨╗╨╕╤В╨╕╨╡   'i'  ╤Б   '╨┤'                         */
+/*   ╨▓╨╛╨╖╨▓╤А╨░╤Й╨░╨╡╤В   0   ╨╕╨╜╨░╤З╨╡                                                */
 /*                                                                         */
 /***************************************************************************/
 static int16_t DiskrTsh(uchar *RASTR,int16_t D_X,int16_t dx,int16_t dy,int16_t Dx)
 /***************************************************************************/
-/****     *RASTR     указатель   на  масив  с  учетом  пропуска     ********/
-/****			      первой  строчки                       ********/
-/****      dx        количество  битов  в  строке                   ********/
-/****	   dy        kоличество  строк                              ********/
-/****      D_X       количество  байтов  в  строке                  ********/
-/****      Dx        количество  битов  в  строке  с  учетом        ********/
-/****			      пропуска   первых  битов              ********/
+/****     *RASTR     ╤Г╨║╨░╨╖╨░╤В╨╡╨╗╤М   ╨╜╨░  ╨╝╨░╤Б╨╕╨▓  ╤Б  ╤Г╤З╨╡╤В╨╛╨╝  ╨┐╤А╨╛╨┐╤Г╤Б╨║╨░     ********/
+/****			      ╨┐╨╡╤А╨▓╨╛╨╣  ╤Б╤В╤А╨╛╤З╨║╨╕                       ********/
+/****      dx        ╨║╨╛╨╗╨╕╤З╨╡╤Б╤В╨▓╨╛  ╨▒╨╕╤В╨╛╨▓  ╨▓  ╤Б╤В╤А╨╛╨║╨╡                   ********/
+/****	   dy        k╨╛╨╗╨╕╤З╨╡╤Б╤В╨▓╨╛  ╤Б╤В╤А╨╛╨║                              ********/
+/****      D_X       ╨║╨╛╨╗╨╕╤З╨╡╤Б╤В╨▓╨╛  ╨▒╨░╨╣╤В╨╛╨▓  ╨▓  ╤Б╤В╤А╨╛╨║╨╡                  ********/
+/****      Dx        ╨║╨╛╨╗╨╕╤З╨╡╤Б╤В╨▓╨╛  ╨▒╨╕╤В╨╛╨▓  ╨▓  ╤Б╤В╤А╨╛╨║╨╡  ╤Б  ╤Г╤З╨╡╤В╨╛╨╝        ********/
+/****			      ╨┐╤А╨╛╨┐╤Г╤Б╨║╨░   ╨┐╨╡╤А╨▓╤Л╤Е  ╨▒╨╕╤В╨╛╨▓              ********/
 /***************************************************************************/
 {  uchar  j,n4=dy>>2,bool_foot=1;
    uchar  bit0,bit1,bit2;
    int16_t            i,fine=0;
    uchar  *RAST;
 
-/****************   проверка   наличия   двух  хвостиков  ******************/
+/****************   ╨┐╤А╨╛╨▓╨╡╤А╨║╨░   ╨╜╨░╨╗╨╕╤З╨╕╤П   ╨┤╨▓╤Г╤Е  ╤Е╨▓╨╛╤Б╤В╨╕╨║╨╛╨▓  ******************/
 
 
    for (RAST=RASTR+(dy-3)*D_X,i=dy-3;;i--,RAST-=D_X){
@@ -2136,13 +2136,13 @@ static int16_t DiskrTsh(uchar *RASTR,int16_t D_X,int16_t dx,int16_t dy,int16_t D
    }
    if( fine < 30 ){     return ( 0 );   }
 
-/****************          положение      ног             ******************/
+/****************          ╨┐╨╛╨╗╨╛╨╢╨╡╨╜╨╕╨╡      ╨╜╨╛╨│             ******************/
 
    bit0 = diff_st.LOCAL[0] ;
    bit1 = diff_st.LOCAL[1] ;
    bit2 = diff_st.LOCAL[2] ;
 
-/************   проверка   слития   в  верхнем   левом   углу  *************/
+/************   ╨┐╤А╨╛╨▓╨╡╤А╨║╨░   ╤Б╨╗╨╕╤В╨╕╤П   ╨▓  ╨▓╨╡╤А╤Е╨╜╨╡╨╝   ╨╗╨╡╨▓╨╛╨╝   ╤Г╨│╨╗╤Г  *************/
 
 fine=0;
    for (RAST=RASTR,i=0;i<n4;i++,RAST+=D_X){
@@ -2152,7 +2152,7 @@ fine=0;
    }
    if( fine < 40 )   { goto   bbb;}/*razriv */
 
-/******************  делает   гистограмму   ********************************/
+/******************  ╨┤╨╡╨╗╨░╨╡╤В   ╨│╨╕╤Б╤В╨╛╨│╤А╨░╨╝╨╝╤Г   ********************************/
 
    FOOT_A(RASTR, D_X, (uchar)Dx, (uchar)n4); bool_foot=0;
 
@@ -2161,7 +2161,7 @@ fine=0;
    }
    goto   end;/* slilos */
 
-/************   проверка   слития   в  верхнем   правом   углу  ************/
+/************   ╨┐╤А╨╛╨▓╨╡╤А╨║╨░   ╤Б╨╗╨╕╤В╨╕╤П   ╨▓  ╨▓╨╡╤А╤Е╨╜╨╡╨╝   ╨┐╤А╨░╨▓╨╛╨╝   ╤Г╨│╨╗╤Г  ************/
 
 bbb:fine=0;
    for (RAST=RASTR,i=0;i<n4;i++,RAST+=D_X){
@@ -2171,7 +2171,7 @@ bbb:fine=0;
    }
    if( fine < 40 )   goto   end;/*razriv */
 
-/******************  делает   гистограмму   ********************************/
+/******************  ╨┤╨╡╨╗╨░╨╡╤В   ╨│╨╕╤Б╤В╨╛╨│╤А╨░╨╝╨╝╤Г   ********************************/
 
    if( bool_foot ) FOOT_A(RASTR, D_X, (uchar)Dx, (uchar)n4);
    for(i=bit1+1;i<bit2+1;i++){
@@ -2235,21 +2235,21 @@ return ( jmp );
 
 /***************************************************************************/
 /*                                                                         */
-/*  возвращает   оценку возрастания середин интервалов перкладины ИН       */
+/*  ╨▓╨╛╨╖╨▓╤А╨░╤Й╨░╨╡╤В   ╨╛╤Ж╨╡╨╜╨║╤Г ╨▓╨╛╨╖╤А╨░╤Б╤В╨░╨╜╨╕╤П ╤Б╨╡╤А╨╡╨┤╨╕╨╜ ╨╕╨╜╤В╨╡╤А╨▓╨░╨╗╨╛╨▓ ╨┐╨╡╤А╨║╨╗╨░╨┤╨╕╨╜╤Л ╨Ш╨Э       */
 /*                                                                         */
 /***************************************************************************/
 static void DiskrIN(uchar *RASTR,int16_t D_X,int16_t dy,int16_t bw,int16_t dx)
 /***************************************************************************/
-/****     *RASTR     указатель   на  массив                         ********/
-/****	   dy        kоличество  строк                              ********/
-/****      D_X       количество  байтов  в  строке                  ********/
+/****     *RASTR     ╤Г╨║╨░╨╖╨░╤В╨╡╨╗╤М   ╨╜╨░  ╨╝╨░╤Б╤Б╨╕╨▓                         ********/
+/****	   dy        k╨╛╨╗╨╕╤З╨╡╤Б╤В╨▓╨╛  ╤Б╤В╤А╨╛╨║                              ********/
+/****      D_X       ╨║╨╛╨╗╨╕╤З╨╡╤Б╤В╨▓╨╛  ╨▒╨░╨╣╤В╨╛╨▓  ╨▓  ╤Б╤В╤А╨╛╨║╨╡                  ********/
 /***************************************************************************/
 {  uchar  n[256],hist[256];
    int16_t   ua[256],da[256];
    int16_t  i,n2=dy-2*(dy>>2),n4,mean,fine;
    int16_t 	incr,decr,old,neue,equ;
    int16_t  l=diff_st.beg2-diff_st.end1-1,l_real,t,jump,rmin,rmax;
-   int16_t  ol=1,or_=1;	/* зазор слева и справа */
+   int16_t  ol=1,or_=1;	/* ╨╖╨░╨╖╨╛╤А ╤Б╨╗╨╡╨▓╨░ ╨╕ ╤Б╨┐╤А╨░╨▓╨░ */
    uchar *RAST ,*R;
 
 
@@ -2267,12 +2267,12 @@ IN_M=0;
 if( l+ol+or_<2 && dy>19 )
 	{
 	if( small_density(RAST,n2,D_X,bw) )
-		{			/* нет заливки */
+		{			/* ╨╜╨╡╤В ╨╖╨░╨╗╨╕╨▓╨║╨╕ */
 		IN_N=4;
 		IN_I=2;
 		}
 	else
-		{			/* заливка	*/
+		{			/* ╨╖╨░╨╗╨╕╨▓╨║╨░	*/
 		IN_N=4;
 		IN_I=3;
 		}
@@ -2283,7 +2283,7 @@ if( l+ol+or_<2 && dy>19 )
 
 memset(hist,0,dy);
 if( l<3 )
-	{	/* отменить зазоры */
+	{	/* ╨╛╤В╨╝╨╡╨╜╨╕╤В╤М ╨╖╨░╨╖╨╛╤А╤Л */
 	or_=ol=0;
 	l=diff_st.beg2-diff_st.end1+1-ol-or_;
 	}
@@ -2373,25 +2373,25 @@ memset(ua,0xFF,dy<<1);
 memset(da,0xFF,dy<<1);
 i = diff_st.end1+ol-1;
 n[i] = (uchar)CenterVertInterval( RAST, D_X, n2, i,&ua[i],&da[i] );
-				/* запасной левый отсчет 		*/
+				/* ╨╖╨░╨┐╨░╤Б╨╜╨╛╨╣ ╨╗╨╡╨▓╤Л╨╣ ╨╛╤В╤Б╤З╨╡╤В 		*/
 for(mean=l_real=0,i=diff_st.end1+ol;i<=diff_st.beg2-or_;i++)
-	{	/* таблица отчетов середин вертикальных интервалов 	*/
+	{	/* ╤В╨░╨▒╨╗╨╕╤Ж╨░ ╨╛╤В╤З╨╡╤В╨╛╨▓ ╤Б╨╡╤А╨╡╨┤╨╕╨╜ ╨▓╨╡╤А╤В╨╕╨║╨░╨╗╤М╨╜╤Л╤Е ╨╕╨╜╤В╨╡╤А╨▓╨░╨╗╨╛╨▓ 	*/
 	n[i] = (uchar)CenterVertInterval( RAST, D_X, n2, i,&ua[i],&da[i] );
 	mean += n[i];
-	if( n[i] )              /* mean	  - сумма   отсчетов		*/
-		l_real++;	/* l_real - число ненулевых отсчетов 	*/
+	if( n[i] )              /* mean	  - ╤Б╤Г╨╝╨╝╨░   ╨╛╤В╤Б╤З╨╡╤В╨╛╨▓		*/
+		l_real++;	/* l_real - ╤З╨╕╤Б╨╗╨╛ ╨╜╨╡╨╜╤Г╨╗╨╡╨▓╤Л╤Е ╨╛╤В╤Б╤З╨╡╤В╨╛╨▓ 	*/
 	}
 n[i] = (uchar)CenterVertInterval( RAST, D_X, n2, i,&ua[i],&da[i]);
-				/* запасной отсчет 			*/
+				/* ╨╖╨░╨┐╨░╤Б╨╜╨╛╨╣ ╨╛╤В╤Б╤З╨╡╤В 			*/
 if( l!=l_real && (l_real==2 || (n[diff_st.end1]|n[diff_st.end1+1]) && (n[diff_st.beg2]|n[diff_st.beg2-1])) )
-	{           	/* отсутствие перекладины 			*/
+	{           	/* ╨╛╤В╤Б╤Г╤В╤Б╤В╨▓╨╕╨╡ ╨┐╨╡╤А╨╡╨║╨╗╨░╨┤╨╕╨╜╤Л 			*/
 	IN_N_Bonus=2;
 	IN_I_Bonus=2;
 	if( l_real==2 )
 		IN_P_Bonus=1;
 	}
 if( l_real<=1 && ((n[diff_st.end1]==0&&n[diff_st.end1+1]==0) || (n[diff_st.beg2]==0&&n[diff_st.beg2-1]==0)) )
-	{           	/* отсутствие перекладины 			*/
+	{           	/* ╨╛╤В╤Б╤Г╤В╤Б╤В╨▓╨╕╨╡ ╨┐╨╡╤А╨╡╨║╨╗╨░╨┤╨╕╨╜╤Л 			*/
 	IN_N_Bonus=1;
 	IN_P_Bonus=1;
 	IN_I_Bonus=1;
@@ -2404,7 +2404,7 @@ if( l_real<=1 && ((n[diff_st.end1]==0&&n[diff_st.end1+1]==0) || (n[diff_st.beg2]
 	}
 
 if( no_serific(RASTR,dy,dx,bw) )
-	{	/* обратный пересчет в интервал высот [dy/4,dy-dy/4] */
+	{	/* ╨╛╨▒╤А╨░╤В╨╜╤Л╨╣ ╨┐╨╡╤А╨╡╤Б╤З╨╡╤В ╨▓ ╨╕╨╜╤В╨╡╤А╨▓╨░╨╗ ╨▓╤Л╤Б╨╛╤В [dy/4,dy-dy/4] */
 	int16_t nn4,nn2,h;
 	nn4 = MAX(dy>>2,(diff_st.LOCAL_W[0]+diff_st.LOCAL_W[1])>>1);
   if( nn4>dy/3 ) nn4=dy/4;
@@ -2437,7 +2437,7 @@ if( l_real<4 )
 	 i = diff_st.beg2-or_+1;
 	 if( or_ && n[i] && VertSum(RAST, D_X, n2, i)<n2-1 &&
 		NumVertInterval(RAST, D_X, n2, i)==1 )
-		{	/* учитываем последний отсчет */
+		{	/* ╤Г╤З╨╕╤В╤Л╨▓╨░╨╡╨╝ ╨┐╨╛╤Б╨╗╨╡╨┤╨╜╨╕╨╣ ╨╛╤В╤Б╤З╨╡╤В */
 		mean += n[i];
 		or_--;
 		l_real++;
@@ -2446,7 +2446,7 @@ if( l_real<4 )
 	 i = diff_st.end1+ol-1;
 	 if( ol && n[i] && VertSum(RAST, D_X, n2, i)<n2-1 &&
 		NumVertInterval(RAST, D_X, n2, i)==1 )
-		{	/* учитываем последний отсчет */
+		{	/* ╤Г╤З╨╕╤В╤Л╨▓╨░╨╡╨╝ ╨┐╨╛╤Б╨╗╨╡╨┤╨╜╨╕╨╣ ╨╛╤В╤Б╤З╨╡╤В */
 		mean += n[i];
 		ol--;
 		l_real++;
@@ -2472,7 +2472,7 @@ for(	minup=mindown=zaz, rrrr=RASTR, rrrr1=RASTR+(dy-1)*D_X, i=0;
 		break;
 	}
 if( i<3 || (minup*2<mindown && minup*3<zaz && zaz>3) )
-	{ /* почти залитая крышка */
+	{ /* ╨┐╨╛╤З╤В╨╕ ╨╖╨░╨╗╨╕╤В╨░╤П ╨║╤А╤Л╤И╨║╨░ */
 	IN_N_Bonus=IN_I_Bonus=1;IN_P_Bonus=2;
 	}
 else
@@ -2498,7 +2498,7 @@ else
 {
 int16_t z=diff_st.beg2-diff_st.end1+1;
 if( z>4 && l_real*2>z )
-	IN_IN_Monus=1;	/* А перекладины разрыв то маленький ! */
+	IN_IN_Monus=1;	/* ╨Р ╨┐╨╡╤А╨╡╨║╨╗╨░╨┤╨╕╨╜╤Л ╤А╨░╨╖╤А╤Л╨▓ ╤В╨╛ ╨╝╨░╨╗╨╡╨╜╤М╨║╨╕╨╣ ! */
 if( 	l_real>4 	|| 	l-l_real<=3 && l>5 ||
 	l_real==4 && fill_center ||
 	l_real<2 && z<4 && n4<6 ||
@@ -2516,7 +2516,7 @@ if( l_real>1 )
 			hist[ neue ]++;
 
 	mean=mean/l_real+((mean%l_real)>(l_real>>1));
-				/* mean	  - средний отсчет		*/
+				/* mean	  - ╤Б╤А╨╡╨┤╨╜╨╕╨╣ ╨╛╤В╤Б╤З╨╡╤В		*/
 
 	if( hist[mean-1]>l_real-2 )
 		mean--;
@@ -2527,7 +2527,7 @@ if( l_real!=l && !(l_real==l-1 && (n[diff_st.end1]==0||n[diff_st.beg2]==0) ) )
 if( !fill_center && l_real<=4 || l_real<=3 )
 	{
 	int16_t an[2],en[2],ll,dy1=n2,san[2],sen[2],z;
-	/* поиск прыщей от 'Н' на середине высоты */
+	/* ╨┐╨╛╨╕╤Б╨║ ╨┐╤А╤Л╤Й╨╡╨╣ ╨╛╤В '╨Э' ╨╜╨░ ╤Б╨╡╤А╨╡╨┤╨╕╨╜╨╡ ╨▓╤Л╤Б╨╛╤В╤Л */
 	an[0]=n[diff_st.end1];
 	an[1]=n[diff_st.end1+1];
 	en[0]=n[diff_st.beg2-1];
@@ -2574,7 +2574,7 @@ if( !fill_center && l_real<=4 || l_real<=3 )
 			n[diff_st.beg2-i]=(uchar)sen[i];
 			n[diff_st.end1+i]=(uchar)san[i];
 			}
-	/* поиск прыщей от 'И' по разные стороны от середины высоты */
+	/* ╨┐╨╛╨╕╤Б╨║ ╨┐╤А╤Л╤Й╨╡╨╣ ╨╛╤В '╨Ш' ╨┐╨╛ ╤А╨░╨╖╨╜╤Л╨╡ ╤Б╤В╨╛╤А╨╛╨╜╤Л ╨╛╤В ╤Б╨╡╤А╨╡╨┤╨╕╨╜╤Л ╨▓╤Л╤Б╨╛╤В╤Л */
 		an[0]=n[diff_st.end1];
 		an[1]=n[diff_st.end1+1];
 		en[0]=n[diff_st.beg2-1];
@@ -2609,8 +2609,8 @@ for(t=0,i=diff_st.end1+ol;i<=lim;i++)
 	if( n[i]>((n2-2)<<1) )
 		t++;
 	if( t>=MAX(2,(l_real>>1)) )
-	{		/* перекладина слишком высоко 			*/
-	fill_center=0;	/* коррекция штрафа за отстутствие перекладины 	*/
+	{		/* ╨┐╨╡╤А╨╡╨║╨╗╨░╨┤╨╕╨╜╨░ ╤Б╨╗╨╕╤И╨║╨╛╨╝ ╨▓╤Л╤Б╨╛╨║╨╛ 			*/
+	fill_center=0;	/* ╨║╨╛╤А╤А╨╡╨║╤Ж╨╕╤П ╤И╤В╤А╨░╤Д╨░ ╨╖╨░ ╨╛╤В╤Б╤В╤Г╤В╤Б╤В╨▓╨╕╨╡ ╨┐╨╡╤А╨╡╨║╨╗╨░╨┤╨╕╨╜╤Л 	*/
 	IN_N=4;
 	IN_I=1;
 	IN_dis=1;
@@ -2619,8 +2619,8 @@ for(t=0,i=diff_st.end1+ol;i<=lim;i++)
 }
 
 if( fill_center && l_real<2 && l>4 )
-	{               /* полное отсутствие перекладины 		*/
-	fill_center=0;	/* коррекция штрафа за отстутствие перекладины 	*/
+	{               /* ╨┐╨╛╨╗╨╜╨╛╨╡ ╨╛╤В╤Б╤Г╤В╤Б╤В╨▓╨╕╨╡ ╨┐╨╡╤А╨╡╨║╨╗╨░╨┤╨╕╨╜╤Л 		*/
+	fill_center=0;	/* ╨║╨╛╤А╤А╨╡╨║╤Ж╨╕╤П ╤И╤В╤А╨░╤Д╨░ ╨╖╨░ ╨╛╤В╤Б╤В╤Г╤В╤Б╤В╨▓╨╕╨╡ ╨┐╨╡╤А╨╡╨║╨╗╨░╨┤╨╕╨╜╤Л 	*/
 	IN_N=4;
 	IN_I=1;
 	IN_dis=1;
@@ -2631,9 +2631,9 @@ if( fill_center && l_real<2 && l>4 )
 
 for(old=incr=decr=fine=0,i=diff_st.end1+ol,rmin=dy,rmax=0;i<=diff_st.beg2-or_;i++)
 	if( (neue=n[i])!=0 )
-		{	/* fine - сумма расстояний от среднего 	*/
+		{	/* fine - ╤Б╤Г╨╝╨╝╨░ ╤А╨░╤Б╤Б╤В╨╛╤П╨╜╨╕╨╣ ╨╛╤В ╤Б╤А╨╡╨┤╨╜╨╡╨│╨╛ 	*/
 		if( old==0 )
-			old = neue;/* первый ненулевой отсчет	*/
+			old = neue;/* ╨┐╨╡╤А╨▓╤Л╨╣ ╨╜╨╡╨╜╤Г╨╗╨╡╨▓╨╛╨╣ ╨╛╤В╤Б╤З╨╡╤В	*/
 		if( neue>rmax )
 			rmax=neue;
 		if( neue<rmin )
@@ -2643,15 +2643,15 @@ for(old=incr=decr=fine=0,i=diff_st.end1+ol,rmin=dy,rmax=0;i<=diff_st.beg2-or_;i+
 		else
 			fine += mean-neue;
 		if( neue>old )
-			incr++;   /* число скачков возрастаний 	*/
+			incr++;   /* ╤З╨╕╤Б╨╗╨╛ ╤Б╨║╨░╤З╨║╨╛╨▓ ╨▓╨╛╨╖╤А╨░╤Б╤В╨░╨╜╨╕╨╣ 	*/
 		else if( neue<old )
-			decr++;   /* число скачков убываний 	*/
+			decr++;   /* ╤З╨╕╤Б╨╗╨╛ ╤Б╨║╨░╤З╨║╨╛╨▓ ╤Г╨▒╤Л╨▓╨░╨╜╨╕╨╣ 	*/
 		old = neue;
 		}
 if( fine && rmax-rmin<=2 && !(l_real==3 && incr==2) )
-	fine=0;	/* все отсчеты в 2-х линиях */
+	fine=0;	/* ╨▓╤Б╨╡ ╨╛╤В╤Б╤З╨╡╤В╤Л ╨▓ 2-╤Е ╨╗╨╕╨╜╨╕╤П╤Е */
 if( fine && l_real==3 && incr==2 )
-	fine+=2;	/* 2 скачка в 3-х столбцах */
+	fine+=2;	/* 2 ╤Б╨║╨░╤З╨║╨░ ╨▓ 3-╤Е ╤Б╤В╨╛╨╗╨▒╤Ж╨░╤Е */
 
 if( omni ){
 int16_t fin=fine,inc=incr,dec=decr;
@@ -2663,7 +2663,7 @@ if( ol && neue && neue<n[diff_st.end1+1] )
 		fin += neue - mean;
 	else
 		fin += mean-neue;
-	inc++;   /* число скачков возрастаний 	*/
+	inc++;   /* ╤З╨╕╤Б╨╗╨╛ ╤Б╨║╨░╤З╨║╨╛╨▓ ╨▓╨╛╨╖╤А╨░╤Б╤В╨░╨╜╨╕╨╣ 	*/
 	}
 
 neue = n[diff_st.beg2];
@@ -2673,9 +2673,9 @@ if( or_ && neue && neue>n[diff_st.beg2-1])
 		fin += neue - mean;
 	else
 		fin += mean-neue;
-	inc++;   /* число скачков возрастаний 	*/
+	inc++;   /* ╤З╨╕╤Б╨╗╨╛ ╤Б╨║╨░╤З╨║╨╛╨▓ ╨▓╨╛╨╖╤А╨░╤Б╤В╨░╨╜╨╕╨╣ 	*/
 	}
-/* большое сходство с 'И' */
+/* ╨▒╨╛╨╗╤М╤И╨╛╨╡ ╤Б╤Е╨╛╨┤╤Б╤В╨▓╨╛ ╤Б '╨Ш' */
 if( fin>10 && inc>3 && dec<1  && diff_st.LOCAL[0] <= dx/4)
 	IN_M=80;
 else if( fin>10 && inc>2 && dec==0 && diff_st.LOCAL[0] <= dx/4)
@@ -2683,19 +2683,19 @@ else if( fin>10 && inc>2 && dec==0 && diff_st.LOCAL[0] <= dx/4)
 else
 	IN_M=0;
 	}
-if( 	abs(incr-decr)<2 && 	/* близкие значения скачков 	*/
-	(incr>1 &&              /* более 1 возрастания		*/
-	decr>1 ||		/* более 1 убывания		*/
-	incr && decr && incr+decr<4 ) &&	/* мало скачков */
-	fine<=l			/* малая дисперсия		*/
+if( 	abs(incr-decr)<2 && 	/* ╨▒╨╗╨╕╨╖╨║╨╕╨╡ ╨╖╨╜╨░╤З╨╡╨╜╨╕╤П ╤Б╨║╨░╤З╨║╨╛╨▓ 	*/
+	(incr>1 &&              /* ╨▒╨╛╨╗╨╡╨╡ 1 ╨▓╨╛╨╖╤А╨░╤Б╤В╨░╨╜╨╕╤П		*/
+	decr>1 ||		/* ╨▒╨╛╨╗╨╡╨╡ 1 ╤Г╨▒╤Л╨▓╨░╨╜╨╕╤П		*/
+	incr && decr && incr+decr<4 ) &&	/* ╨╝╨░╨╗╨╛ ╤Б╨║╨░╤З╨║╨╛╨▓ */
+	fine<=l			/* ╨╝╨░╨╗╨░╤П ╨┤╨╕╤Б╨┐╨╡╤А╤Б╨╕╤П		*/
   )
 		fine=0;
-if( incr<2   &&            /* маловато возрастаний   */
-    l_real>4 &&            /* на широкой перекладине */
-    decr && incr+decr<4 )  /* скачков немного        */
+if( incr<2   &&            /* ╨╝╨░╨╗╨╛╨▓╨░╤В╨╛ ╨▓╨╛╨╖╤А╨░╤Б╤В╨░╨╜╨╕╨╣   */
+    l_real>4 &&            /* ╨╜╨░ ╤И╨╕╤А╨╛╨║╨╛╨╣ ╨┐╨╡╤А╨╡╨║╨╗╨░╨┤╨╕╨╜╨╡ */
+    decr && incr+decr<4 )  /* ╤Б╨║╨░╤З╨║╨╛╨▓ ╨╜╨╡╨╝╨╜╨╛╨│╨╛        */
  fine=0;
 	if( fine>2 && incr<2 && decr>1 && l>3 )
-		fine -= 2;		/* всего 1 возрастание		*/
+		fine -= 2;		/* ╨▓╤Б╨╡╨│╨╛ 1 ╨▓╨╛╨╖╤А╨░╤Б╤В╨░╨╜╨╕╨╡		*/
 	t = (incr<=1)&&(decr<=1);
 	for(i=diff_st.end1+ol; n[i]==0 && i<=diff_st.beg2-or_;i++); /* skip empty columns */
 	for(equ=incr=0,old=n[i++];i<=diff_st.beg2-or_;i++)
@@ -2708,16 +2708,16 @@ if( incr<2   &&            /* маловато возрастаний   */
 			incr += neue-old;
 		old = neue;
 		}
-	if( t==0 )              /* более 1-го возрастания или убывания 	*/
-		fine += incr ;	/* добавили штраф за возрастание	*/
+	if( t==0 )              /* ╨▒╨╛╨╗╨╡╨╡ 1-╨│╨╛ ╨▓╨╛╨╖╤А╨░╤Б╤В╨░╨╜╨╕╤П ╨╕╨╗╨╕ ╤Г╨▒╤Л╨▓╨░╨╜╨╕╤П 	*/
+		fine += incr ;	/* ╨┤╨╛╨▒╨░╨▓╨╕╨╗╨╕ ╤И╤В╤А╨░╤Д ╨╖╨░ ╨▓╨╛╨╖╤А╨░╤Б╤В╨░╨╜╨╕╨╡	*/
 	for(t=equ=i=0;i<dy;i++)
 		if( hist[i]>equ )
 			equ=hist[(t=i)];
 	if( 	fine>1 && equ>2 && t==mean && or_==0 && ol==0 &&
 		n[diff_st.end1]<mean && mean<n[diff_st.beg2] && equ+2==l_real )
-			fine=0;	/* 1-ый и последний скачки в	*/
-				/* разорванном растре, интервал	*/
-				/* постоянства длины 3		*/
+			fine=0;	/* 1-╤Л╨╣ ╨╕ ╨┐╨╛╤Б╨╗╨╡╨┤╨╜╨╕╨╣ ╤Б╨║╨░╤З╨║╨╕ ╨▓	*/
+				/* ╤А╨░╨╖╨╛╤А╨▓╨░╨╜╨╜╨╛╨╝ ╤А╨░╤Б╤В╤А╨╡, ╨╕╨╜╤В╨╡╤А╨▓╨░╨╗	*/
+				/* ╨┐╨╛╤Б╤В╨╛╤П╨╜╤Б╤В╨▓╨░ ╨┤╨╗╨╕╨╜╤Л 3		*/
 	if( equ>1 && fine<6 )
 		{
 		int16_t fineold=fine;
@@ -2725,7 +2725,7 @@ if( incr<2   &&            /* маловато возрастаний   */
 		for( RAST=RASTR+D_X*(t-2),i=t-2;i<=t+2;i++,RAST+=D_X)
 			if( SumIntervalBits(RAST,diff_st.end1,(int16_t)(diff_st.beg2+1))==
 				(diff_st.beg2-diff_st.end1+1)*3 )
-				{		/* есть перекладина */
+				{		/* ╨╡╤Б╤В╤М ╨┐╨╡╤А╨╡╨║╨╗╨░╨┤╨╕╨╜╨░ */
 				fine=0;
 				break;
 				}
@@ -2734,16 +2734,16 @@ if( incr<2   &&            /* маловато возрастаний   */
 		}
 
 	if( l_real<5 && equ>2 )
-		fine=0;		/* 3 из 4(или <4) совпадают 		*/
+		fine=0;		/* 3 ╨╕╨╖ 4(╨╕╨╗╨╕ <4) ╤Б╨╛╨▓╨┐╨░╨┤╨░╤О╤В 		*/
 	if( l_real>4 && equ>l_real-2 )
-		fine = 0;	/* совпадают l-1 из l отсчетов		*/
+		fine = 0;	/* ╤Б╨╛╨▓╨┐╨░╨┤╨░╤О╤В l-1 ╨╕╨╖ l ╨╛╤В╤Б╤З╨╡╤В╨╛╨▓		*/
 	jump=0;
 	if( equ==l-1 )
-		{		/* единственный всплеск			*/
+		{		/* ╨╡╨┤╨╕╨╜╤Б╤В╨▓╨╡╨╜╨╜╤Л╨╣ ╨▓╤Б╨┐╨╗╨╡╤Б╨║			*/
 		i=diff_st.end1+ol;
 		if( n[i]!=0 && n[i]<n[i+1] && n[i+2]==n[i+1] )
 			{
-			fine=0;	/* единственный левый всплеск		*/
+			fine=0;	/* ╨╡╨┤╨╕╨╜╤Б╤В╨▓╨╡╨╜╨╜╤Л╨╣ ╨╗╨╡╨▓╤Л╨╣ ╨▓╤Б╨┐╨╗╨╡╤Б╨║		*/
 			jump=1;
 			}
 		else
@@ -2752,28 +2752,28 @@ if( incr<2   &&            /* маловато возрастаний   */
 			if( n[i-1]!=0 && n[i]>n[i-1] && n[i-2]==n[i-1] )
 				{
 				fine=0;
-				/* единственный правый всплеск		*/
+				/* ╨╡╨┤╨╕╨╜╤Б╤В╨▓╨╡╨╜╨╜╤Л╨╣ ╨┐╤А╨░╨▓╤Л╨╣ ╨▓╤Б╨┐╨╗╨╡╤Б╨║		*/
 				jump=1;
 				}
 			}
 		}
 if( l_real>2 )
-	{		/* нормировка накопленного штрафа 	*/
+	{		/* ╨╜╨╛╤А╨╝╨╕╤А╨╛╨▓╨║╨░ ╨╜╨░╨║╨╛╨┐╨╗╨╡╨╜╨╜╨╛╨│╨╛ ╤И╤В╤А╨░╤Д╨░ 	*/
 	fine <<= 5;     /* *32 ?????????????			*/
-	fine /= l_real; /* истинная ширина 			*/
-	fine /= n2;     /* высота				*/
+	fine /= l_real; /* ╨╕╤Б╤В╨╕╨╜╨╜╨░╤П ╤И╨╕╤А╨╕╨╜╨░ 			*/
+	fine /= n2;     /* ╨▓╤Л╤Б╨╛╤В╨░				*/
 	}
 
 	}
 else
 	{
-	fine=0; 	/* l_real<2 : не можем оценить образ 	*/
+	fine=0; 	/* l_real<2 : ╨╜╨╡ ╨╝╨╛╨╢╨╡╨╝ ╨╛╤Ж╨╡╨╜╨╕╤В╤М ╨╛╨▒╤А╨░╨╖ 	*/
 	IN_dis=1;
 	IN_equ=IN_N=0;
 	IN_I=3;
 	IN_pics=0;
 	if( fill_center && l>2 )
-		fill_center=0;	/* коррекция штрафа за отстутствие перекладины */
+		fill_center=0;	/* ╨║╨╛╤А╤А╨╡╨║╤Ж╨╕╤П ╤И╤В╤А╨░╤Д╨░ ╨╖╨░ ╨╛╤В╤Б╤В╤Г╤В╤Б╤В╨▓╨╕╨╡ ╨┐╨╡╤А╨╡╨║╨╗╨░╨┤╨╕╨╜╤Л */
 	if( 	!fill_center && l_real==1 &&
 		(NumVertInterval(RAST, D_X, n2, diff_st.end1)==1 &&
 		 VertSum(RAST,D_X,n2,diff_st.end1)<n4 &&
@@ -2786,7 +2786,7 @@ else
 	return;
 	}
 
-IN_N=IN_I = fine;	/*           штраф за возрастание 	*/
+IN_N=IN_I = fine;	/*           ╤И╤В╤А╨░╤Д ╨╖╨░ ╨▓╨╛╨╖╤А╨░╤Б╤В╨░╨╜╨╕╨╡ 	*/
 if( incr<2 && l_real>5 && decr>4 )
 	{
 	if( fine>6 )
@@ -2807,7 +2807,7 @@ if( !fill_center && (l_real>3 || l_real>l-3) && l>2 && mean*4<dy*3 )
   if( l_real>5 )
 #endif
   if( !rotate || l_real>3 )
-  fill_center=1;  /* коррекция штрафа за отстутствие перекладины */
+  fill_center=1;  /* ╨║╨╛╤А╤А╨╡╨║╤Ж╨╕╤П ╤И╤В╤А╨░╤Д╨░ ╨╖╨░ ╨╛╤В╤Б╤В╤Г╤В╤Б╤В╨▓╨╕╨╡ ╨┐╨╡╤А╨╡╨║╨╗╨░╨┤╨╕╨╜╤Л */
 	}
 if( fine>5 && l_real==2 && !diff_st.broken_flag && incr==0 && decr==1 )
 	{
@@ -2817,15 +2817,15 @@ if( fine>5 && l_real==2 && !diff_st.broken_flag && incr==0 && decr==1 )
 	}
 IN_dis=1;
 equ -= l-2;
-IN_equ = (equ>0)?2+equ:0;	/* IN_equ -штраф за постоянство */
+IN_equ = (equ>0)?2+equ:0;	/* IN_equ -╤И╤В╤А╨░╤Д ╨╖╨░ ╨┐╨╛╤Б╤В╨╛╤П╨╜╤Б╤В╨▓╨╛ */
 
 if( DiskrHorizIN(RASTR,D_X,dy) )
-			{   /* жирная перекладина */
+			{   /* ╨╢╨╕╤А╨╜╨░╤П ╨┐╨╡╤А╨╡╨║╨╗╨░╨┤╨╕╨╜╨░ */
 			IN_N=3;
 			IN_I=2;
 			}
 if( omni )
-	{	/* 'И' путается с 'М' */
+	{	/* '╨Ш' ╨┐╤Г╤В╨░╨╡╤В╤Б╤П ╤Б '╨Ь' */
 	int16_t i,le,ri,nnn=(diff_st.beg2+diff_st.end1+ol-or_)/2;
 	if( fine>15 && decr>3 || fine>20 && decr>2 ||
 	    fine>10 && incr<1 && decr>3 )
@@ -2879,9 +2879,9 @@ return;
 /***************************************************************************/
 int16_t DiskrHorizIN(uchar *RASTR,int16_t D_X,int16_t dy)
 /***************************************************************************/
-/****     *RASTR     указатель   на  массив                         ********/
-/****	   dy        kоличество  строк                              ********/
-/****      D_X       количество  байтов  в  строке                  ********/
+/****     *RASTR     ╤Г╨║╨░╨╖╨░╤В╨╡╨╗╤М   ╨╜╨░  ╨╝╨░╤Б╤Б╨╕╨▓                         ********/
+/****	   dy        k╨╛╨╗╨╕╤З╨╡╤Б╤В╨▓╨╛  ╤Б╤В╤А╨╛╨║                              ********/
+/****      D_X       ╨║╨╛╨╗╨╕╤З╨╡╤Б╤В╨▓╨╛  ╨▒╨░╨╣╤В╨╛╨▓  ╨▓  ╤Б╤В╤А╨╛╨║╨╡                  ********/
 /***************************************************************************/
 {  uchar n[256];
    int16_t  i,j,n2=dy-2*(dy>>2),n4=dy>>2,imax,nmax,kmax;
@@ -2893,13 +2893,13 @@ if( IN_horiz_dis>=0 )
 	return(IN_horiz_dis);
 
 if( l<4 )
-	{ /* малое расстояние */
+	{ /* ╨╝╨░╨╗╨╛╨╡ ╤А╨░╤Б╤Б╤В╨╛╤П╨╜╨╕╨╡ */
 	IN_horiz_dis=0;
 	return(IN_horiz_dis);
 	}
 
 for(imax=nmax=kmax=-1,i=n4,j=0;j<=n2;j++,i++,RAST+=D_X)
-	{	/* заливки линий 	*/
+	{	/* ╨╖╨░╨╗╨╕╨▓╨║╨╕ ╨╗╨╕╨╜╨╕╨╣ 	*/
 	n[i] = SumIntervalBits(RAST,diff_st.end1,diff_st.beg2)/3;
 	if( n[i]>nmax )
 		{
@@ -2926,14 +2926,14 @@ return (IN_horiz_dis= (h&&l) ) ;
 
 static int16_t DiskrEZ(uchar *RASTR,int16_t D_X,int16_t dx,int16_t dy)
 /***************************************************************************/
-/****     *RASTR     указатель   на  масив  с  учетом  пропуска     ********/
-/****			      первой  строчки                       ********/
-/****      dx        количество  битов  в  строке                   ********/
-/****	   dy        kоличество  строк                              ********/
-/****      D_X       количество  байтов  в  строке                  ********/
+/****     *RASTR     ╤Г╨║╨░╨╖╨░╤В╨╡╨╗╤М   ╨╜╨░  ╨╝╨░╤Б╨╕╨▓  ╤Б  ╤Г╤З╨╡╤В╨╛╨╝  ╨┐╤А╨╛╨┐╤Г╤Б╨║╨░     ********/
+/****			      ╨┐╨╡╤А╨▓╨╛╨╣  ╤Б╤В╤А╨╛╤З╨║╨╕                       ********/
+/****      dx        ╨║╨╛╨╗╨╕╤З╨╡╤Б╤В╨▓╨╛  ╨▒╨╕╤В╨╛╨▓  ╨▓  ╤Б╤В╤А╨╛╨║╨╡                   ********/
+/****	   dy        k╨╛╨╗╨╕╤З╨╡╤Б╤В╨▓╨╛  ╤Б╤В╤А╨╛╨║                              ********/
+/****      D_X       ╨║╨╛╨╗╨╕╤З╨╡╤Б╤В╨▓╨╛  ╨▒╨░╨╣╤В╨╛╨▓  ╨▓  ╤Б╤В╤А╨╛╨║╨╡                  ********/
 
-/*  return   1  for   З    */
-/*      2  for   Э    */
+/*  return   1  for   ╨Ч    */
+/*      2  for   ╨н    */
 
 /***************************************************************************/
 {  uchar  j;
@@ -2951,14 +2951,14 @@ diskr_EZ=0;
         j=(uchar)SumIntervalBits( RAST,2,dx ) ;
         if( j>9 ) {  r1=RAST; break; }
       }
-   if( i==n2 )           return(0);        /* не  определ  перекл */
+   if( i==n2 )           return(0);        /* ╨╜╨╡  ╨╛╨┐╤А╨╡╨┤╨╡╨╗  ╨┐╨╡╤А╨╡╨║╨╗ */
 
    for (RAST=RASTR+(dy-n4)*D_X,i=0;i<n2;i++,RAST-=D_X)
      {
       j=(uchar)SumIntervalBits( RAST,2,dx ) ;
       if( j>9 )   {  r2=RAST; break; }
      }
-   if( i==n2 )           return(0);        /* не  определ  перекл */
+   if( i==n2 )           return(0);        /* ╨╜╨╡  ╨╛╨┐╤А╨╡╨┤╨╡╨╗  ╨┐╨╡╤А╨╡╨║╨╗ */
 
    j1=(uchar)SumIntervalBits( r1-  D_X,2,dx );
    j2=(uchar)SumIntervalBits( r1-2*D_X,2,dx );
@@ -2971,21 +2971,21 @@ diskr_EZ=0;
 
 
    if( j1 && j3 )
-	diskr_EZ=2; /* 2 ступеньки */
+	diskr_EZ=2; /* 2 ╤Б╤В╤Г╨┐╨╡╨╜╤М╨║╨╕ */
 
    if( (!j1) && (!j3) )
-	diskr_EZ=1;  /* нет ступенек */
+	diskr_EZ=1;  /* ╨╜╨╡╤В ╤Б╤В╤Г╨┐╨╡╨╜╨╡╨║ */
 
-   return(diskr_EZ);        /* неопределенность */
+   return(diskr_EZ);        /* ╨╜╨╡╨╛╨┐╤А╨╡╨┤╨╡╨╗╨╡╨╜╨╜╨╛╤Б╤В╤М */
 }  /* DiskrEZ */
 
 static int16_t horiz_density(uchar *RAST,int16_t D_X,int16_t dx,int16_t beg,int16_t end)
 /***************************************************************************/
-/****     *RAST      указатель   на  масив  с  учетом  пропуска     ********/
-/****			      первой  строчки                       ********/
-/****      dx        количество  битов  в  строке                   ********/
-/****	   dy        kоличество  строк                              ********/
-/****      D_X       количество  байтов  в  строке                  ********/
+/****     *RAST      ╤Г╨║╨░╨╖╨░╤В╨╡╨╗╤М   ╨╜╨░  ╨╝╨░╤Б╨╕╨▓  ╤Б  ╤Г╤З╨╡╤В╨╛╨╝  ╨┐╤А╨╛╨┐╤Г╤Б╨║╨░     ********/
+/****			      ╨┐╨╡╤А╨▓╨╛╨╣  ╤Б╤В╤А╨╛╤З╨║╨╕                       ********/
+/****      dx        ╨║╨╛╨╗╨╕╤З╨╡╤Б╤В╨▓╨╛  ╨▒╨╕╤В╨╛╨▓  ╨▓  ╤Б╤В╤А╨╛╨║╨╡                   ********/
+/****	   dy        k╨╛╨╗╨╕╤З╨╡╤Б╤В╨▓╨╛  ╤Б╤В╤А╨╛╨║                              ********/
+/****      D_X       ╨║╨╛╨╗╨╕╤З╨╡╤Б╤В╨▓╨╛  ╨▒╨░╨╣╤В╨╛╨▓  ╨▓  ╤Б╤В╤А╨╛╨║╨╡                  ********/
 /***************************************************************************/
 {  uchar  j,*r;
    int16_t i,n_count=0,n=end-beg,den_x;
@@ -3002,10 +3002,10 @@ static int16_t horiz_density(uchar *RAST,int16_t D_X,int16_t dx,int16_t beg,int1
 
 static int16_t DiskrimM(uchar *RAST,int16_t D_X,int16_t dx,int16_t dy)
 /***************************************************************************/
-/****     *RAST      указатель   на  масив                          ********/
-/****      dx        количество  битов  в  строке                   ********/
-/****	   dy        kоличество  строк                              ********/
-/****      D_X       количество  байтов  в  строке                  ********/
+/****     *RAST      ╤Г╨║╨░╨╖╨░╤В╨╡╨╗╤М   ╨╜╨░  ╨╝╨░╤Б╨╕╨▓                          ********/
+/****      dx        ╨║╨╛╨╗╨╕╤З╨╡╤Б╤В╨▓╨╛  ╨▒╨╕╤В╨╛╨▓  ╨▓  ╤Б╤В╤А╨╛╨║╨╡                   ********/
+/****	   dy        k╨╛╨╗╨╕╤З╨╡╤Б╤В╨▓╨╛  ╤Б╤В╤А╨╛╨║                              ********/
+/****      D_X       ╨║╨╛╨╗╨╕╤З╨╡╤Б╤В╨▓╨╛  ╨▒╨░╨╣╤В╨╛╨▓  ╨▓  ╤Б╤В╤А╨╛╨║╨╡                  ********/
 /***************************************************************************/
 {
    int16_t    n2,n4=dy>>2,meanBit=dx>>1; /* Oleg & Vova 09.03.94 */
@@ -3032,7 +3032,7 @@ static int16_t DiskrimM(uchar *RAST,int16_t D_X,int16_t dx,int16_t dy)
 	 break;
       }
    }
-if( down==0 && up==0 )  return(2); /* м - hole is absent */
+if( down==0 && up==0 )  return(2); /* ╨╝ - hole is absent */
 
 /*  calculate  heigth  of  hole  */
    r=RAST+D_X;
@@ -3044,7 +3044,7 @@ if( down==0 && up==0 )  return(2); /* м - hole is absent */
 	  whiteMeanBitRight(r,D_X,dx,meanBit);
       if( (j == 0) && (i > n4+1) ){  break;  }
       byte += (prev-j);
-      /* for  'ы' */
+      /* for  '╤Л' */
       if( (byte < 2) && (i > n4+2) ){
          break;
       }
@@ -3065,29 +3065,29 @@ if( down==0 && up==0 )  return(2); /* м - hole is absent */
       /* too  wide  hole */
       if( (i>n4) && (j>dx/3) ){
 	 if( (cUp==0) || (cDown==0) )  return(0);
-	 if( up*cDown <= down*cUp )    return(4);  /* ы - too  wide  hole */
-	 if( byte < 3 )                return(3);  /* ы - too  wide  hole */
+	 if( up*cDown <= down*cUp )    return(4);  /* ╤Л - too  wide  hole */
+	 if( byte < 3 )                return(3);  /* ╤Л - too  wide  hole */
       }
       byte += (prev-j);
-      if( (prev-j > 3) && (i>n4) )  return(5);      /* ы - too  big  jump */
-      if( (byte >= dx/4) && (i>n4) )  return( -6 ); /* м - too  big  angle  for  cursive */
+      if( (prev-j > 3) && (i>n4) )  return(5);      /* ╤Л - too  big  jump */
+      if( (byte >= dx/4) && (i>n4) )  return( -6 ); /* ╨╝ - too  big  angle  for  cursive */
       prev = j;
    }
 
    if( (cUp != cDown) && (cDown) ){  down *= cUp;  down /= cDown;  }
-   if( down >= up )  return(5);  /* ы - wide  hole on  the  bottom */
-   if( down < up )  return(-5); /* м - wide  hole on  the  top */
-   if( !cDown )  return(6);  /* ы - hole is absent */
+   if( down >= up )  return(5);  /* ╤Л - wide  hole on  the  bottom */
+   if( down < up )  return(-5); /* ╨╝ - wide  hole on  the  top */
+   if( !cDown )  return(6);  /* ╤Л - hole is absent */
 
    return(0);
 }  /* DiskrM */
 
 static int16_t DiskrimM1(uchar *RAST,int16_t D_X,int16_t dx,int16_t dy)
 /***************************************************************************/
-/****     *RAST      указатель   на  масив                          ********/
-/****      dx        количество  битов  в  строке                   ********/
-/****	   dy        kоличество  строк                              ********/
-/****      D_X       количество  байтов  в  строке                  ********/
+/****     *RAST      ╤Г╨║╨░╨╖╨░╤В╨╡╨╗╤М   ╨╜╨░  ╨╝╨░╤Б╨╕╨▓                          ********/
+/****      dx        ╨║╨╛╨╗╨╕╤З╨╡╤Б╤В╨▓╨╛  ╨▒╨╕╤В╨╛╨▓  ╨▓  ╤Б╤В╤А╨╛╨║╨╡                   ********/
+/****	   dy        k╨╛╨╗╨╕╤З╨╡╤Б╤В╨▓╨╛  ╤Б╤В╤А╨╛╨║                              ********/
+/****      D_X       ╨║╨╛╨╗╨╕╤З╨╡╤Б╤В╨▓╨╛  ╨▒╨░╨╣╤В╨╛╨▓  ╨▓  ╤Б╤В╤А╨╛╨║╨╡                  ********/
 /***************************************************************************/
 {
    int16_t    n2,n4=dy>>2,meanBit=dx>>1; /* Oleg & Vova 09.03.94 */
@@ -3126,7 +3126,7 @@ static int16_t DiskrimM1(uchar *RAST,int16_t D_X,int16_t dx,int16_t dy)
       j = whiteMeanBitLeft(r,D_X,meanBit);
       if( (j == 0) && (i > n4+1) ){  break;  }
       byte += (prev-j);
-      /* for  'ы' */
+      /* for  '╤Л' */
       if( (byte < 1) && (i > n4+2) ){
 	 break;
       }
@@ -3146,29 +3146,29 @@ static int16_t DiskrimM1(uchar *RAST,int16_t D_X,int16_t dx,int16_t dy)
       /* too  wide  hole */
       if( (i>n4) && (j>dx/5) ){
 	 if( (cUp==0) || (cDown==0) )  return(0);
-	 if( up*cDown <= down*cUp )    return(4);  /* ы - too  wide  hole */
-	 if( byte < 1 )                return(3);  /* ы - too  wide  hole */
+	 if( up*cDown <= down*cUp )    return(4);  /* ╤Л - too  wide  hole */
+	 if( byte < 1 )                return(3);  /* ╤Л - too  wide  hole */
       }
       byte += (prev-j);
-      if( (prev-j > 3) && (i>n4) )  return(5);      /* ы - too  big  jump */
-      if( (byte > 1+dx/8) && (i>n4) )  return( -6 ); /* м - too  big  angle  for  cursive */
+      if( (prev-j > 3) && (i>n4) )  return(5);      /* ╤Л - too  big  jump */
+      if( (byte > 1+dx/8) && (i>n4) )  return( -6 ); /* ╨╝ - too  big  angle  for  cursive */
       prev = j;
    }
 
    if( (cUp != cDown) && (cDown) ){  down *= cUp;  down /= cDown;  }
-   if( down >= up )  return(5);  /* ы - wide  hole on  the  bottom */
-   if( down < up )  return(-5); /* м - wide  hole on  the  top */
-   if( !cDown )  return(6);  /* ы - hole is absent */
+   if( down >= up )  return(5);  /* ╤Л - wide  hole on  the  bottom */
+   if( down < up )  return(-5); /* ╨╝ - wide  hole on  the  top */
+   if( !cDown )  return(6);  /* ╤Л - hole is absent */
 
    return(0);
 }  /* DiskrM1 */
 
 static int16_t whiteMeanBitLeft(uchar *RAST,int16_t D_X,int16_t meanBit)
 /***************************************************************************/
-/****     *RAST      указатель   на  масив  с  учетом  пропуска     ********/
-/****			      первой  строчки                       ********/
-/****      dx        количество  битов  в  строке                   ********/
-/****      D_X       количество  байтов  в  строке                  ********/
+/****     *RAST      ╤Г╨║╨░╨╖╨░╤В╨╡╨╗╤М   ╨╜╨░  ╨╝╨░╤Б╨╕╨▓  ╤Б  ╤Г╤З╨╡╤В╨╛╨╝  ╨┐╤А╨╛╨┐╤Г╤Б╨║╨░     ********/
+/****			      ╨┐╨╡╤А╨▓╨╛╨╣  ╤Б╤В╤А╨╛╤З╨║╨╕                       ********/
+/****      dx        ╨║╨╛╨╗╨╕╤З╨╡╤Б╤В╨▓╨╛  ╨▒╨╕╤В╨╛╨▓  ╨▓  ╤Б╤В╤А╨╛╨║╨╡                   ********/
+/****      D_X       ╨║╨╛╨╗╨╕╤З╨╡╤Б╤В╨▓╨╛  ╨▒╨░╨╣╤В╨╛╨▓  ╨▓  ╤Б╤В╤А╨╛╨║╨╡                  ********/
 /***************************************************************************/
 {
    int16_t    meanByte, byte;
@@ -3209,10 +3209,10 @@ static int16_t whiteMeanBitLeft(uchar *RAST,int16_t D_X,int16_t meanBit)
 
 static int16_t whiteMeanBitRight(uchar *RAST,int16_t D_X,int16_t dx,int16_t meanBit)
 /***************************************************************************/
-/****     *RAST      указатель   на  масив  с  учетом  пропуска     ********/
-/****			      первой  строчки                       ********/
-/****      dx        количество  битов  в  строке                   ********/
-/****      D_X       количество  байтов  в  строке                  ********/
+/****     *RAST      ╤Г╨║╨░╨╖╨░╤В╨╡╨╗╤М   ╨╜╨░  ╨╝╨░╤Б╨╕╨▓  ╤Б  ╤Г╤З╨╡╤В╨╛╨╝  ╨┐╤А╨╛╨┐╤Г╤Б╨║╨░     ********/
+/****			      ╨┐╨╡╤А╨▓╨╛╨╣  ╤Б╤В╤А╨╛╤З╨║╨╕                       ********/
+/****      dx        ╨║╨╛╨╗╨╕╤З╨╡╤Б╤В╨▓╨╛  ╨▒╨╕╤В╨╛╨▓  ╨▓  ╤Б╤В╤А╨╛╨║╨╡                   ********/
+/****      D_X       ╨║╨╛╨╗╨╕╤З╨╡╤Б╤В╨▓╨╛  ╨▒╨░╨╣╤В╨╛╨▓  ╨▓  ╤Б╤В╤А╨╛╨║╨╡                  ********/
 /***************************************************************************/
 {
    int16_t    meanByte, byte;
@@ -3286,7 +3286,7 @@ int16_t LepikJurit( uchar *R, int16_t D_X, int16_t dy)
  return ((ugg < bg)||(uu>=2)) ? 1 : 0;
 }
 
-/* 1 строка пропущена сверху, 1 - снизу */
+/* 1 ╤Б╤В╤А╨╛╨║╨░ ╨┐╤А╨╛╨┐╤Г╤Й╨╡╨╜╨░ ╤Б╨▓╨╡╤А╤Е╤Г, 1 - ╤Б╨╜╨╕╨╖╤Г */
 int16_t up_down_hist_M(uchar *rastr,int16_t D_X, int16_t Dx,int16_t dy)
 {
 int16_t i,j,d,h=dy>>1,s,t,n;
@@ -3318,17 +3318,17 @@ if( s>3 && t>3 )		return( 8 );
 return(4);
 }
 
-/*  для 'ш': ноги на одинаковом расстоянии? Да: <0; нет: >0; неясно: 0 */
+/*  ╨┤╨╗╤П '╤И': ╨╜╨╛╨│╨╕ ╨╜╨░ ╨╛╨┤╨╕╨╜╨░╨║╨╛╨▓╨╛╨╝ ╤А╨░╤Б╤Б╤В╨╛╤П╨╜╨╕╨╕? ╨Ф╨░: <0; ╨╜╨╡╤В: >0; ╨╜╨╡╤П╤Б╨╜╨╛: 0 */
 static int16_t DiskrSymSh( uchar *RASTER, int16_t Wx, uchar NWIDTH, uchar NLENGTH)
 {
   int16_t i,old,l,k,d;
   uchar c,w,minw=255,maxw=0;
 
-  FOOT_A(RASTER,Wx,NWIDTH,NLENGTH);       /* проекция */
+  FOOT_A(RASTER,Wx,NWIDTH,NLENGTH);       /* ╨┐╤А╨╛╨╡╨║╤Ж╨╕╤П */
 
 d=(NLENGTH+1)>>1;
 for(i=0;i<NWIDTH;i++)
-	diff_st.BUFFER[i] = (diff_st.BUFFER[i]>=d); /* бинаризация */
+	diff_st.BUFFER[i] = (diff_st.BUFFER[i]>=d); /* ╨▒╨╕╨╜╨░╤А╨╕╨╖╨░╤Ж╨╕╤П */
 
 for(old=l=k=i=0;i<=NWIDTH;i++)
 	{
@@ -3336,22 +3336,22 @@ for(old=l=k=i=0;i<=NWIDTH;i++)
 	if( old^c )
 		{
         if( c )
-			l=i;			/* черная  : начало ноги */
+			l=i;			/* ╤З╨╡╤А╨╜╨░╤П  : ╨╜╨░╤З╨░╨╗╨╛ ╨╜╨╛╨│╨╕ */
 		else
-            {               /* белая   : конец ноги  */
+            {               /* ╨▒╨╡╨╗╨░╤П   : ╨║╨╛╨╜╨╡╤Ж ╨╜╨╛╨│╨╕  */
             w=i-l;
             if (w>maxw)  maxw=w;
             if (w<minw)  minw=w;
-            diff_st.LOCAL_W[k]=w;    /* ширина ноги   */
-            diff_st.LOCAL[k]=(l+i);  /* центр+1/2 с точностью до 1/2 пиксела */
+            diff_st.LOCAL_W[k]=w;    /* ╤И╨╕╤А╨╕╨╜╨░ ╨╜╨╛╨│╨╕   */
+            diff_st.LOCAL[k]=(l+i);  /* ╤Ж╨╡╨╜╤В╤А+1/2 ╤Б ╤В╨╛╤З╨╜╨╛╤Б╤В╤М╤О ╨┤╨╛ 1/2 ╨┐╨╕╨║╤Б╨╡╨╗╨░ */
             k++;
 			}
 		}
 	old=c;
 	}
 
-  if ( k != 3 || maxw-minw>1 )  return(0);    //странная буква
-  i=diff_st.LOCAL[2]+diff_st.LOCAL[0]-(diff_st.LOCAL[1]<<1);          //асимметрия
+  if ( k != 3 || maxw-minw>1 )  return(0);    //╤Б╤В╤А╨░╨╜╨╜╨░╤П ╨▒╤Г╨║╨▓╨░
+  i=diff_st.LOCAL[2]+diff_st.LOCAL[0]-(diff_st.LOCAL[1]<<1);          //╨░╤Б╨╕╨╝╨╝╨╡╤В╤А╨╕╤П
   if (i==0)  return (-2);
   if (i<0) i=-i;
   if( i<3 && NWIDTH>22 )  i=1;  //Oleg:02-13-96: too small for wide image

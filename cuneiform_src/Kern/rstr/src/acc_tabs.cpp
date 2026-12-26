@@ -2,33 +2,33 @@
 Copyright (c) 1993-2008, Cognitive Technologies
 All rights reserved.
 
-Разрешается повторное распространение и использование как в виде исходного кода,
-так и в двоичной форме, с изменениями или без, при соблюдении следующих условий:
+Р Р°Р·СЂРµС€Р°РµС‚СЃСЏ РїРѕРІС‚РѕСЂРЅРѕРµ СЂР°СЃРїСЂРѕСЃС‚СЂР°РЅРµРЅРёРµ Рё РёСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ РєР°Рє РІ РІРёРґРµ РёСЃС…РѕРґРЅРѕРіРѕ РєРѕРґР°,
+С‚Р°Рє Рё РІ РґРІРѕРёС‡РЅРѕР№ С„РѕСЂРјРµ, СЃ РёР·РјРµРЅРµРЅРёСЏРјРё РёР»Рё Р±РµР·, РїСЂРё СЃРѕР±Р»СЋРґРµРЅРёРё СЃР»РµРґСѓСЋС‰РёС… СѓСЃР»РѕРІРёР№:
 
-      * При повторном распространении исходного кода должны оставаться указанное
-        выше уведомление об авторском праве, этот список условий и последующий
-        отказ от гарантий.
-      * При повторном распространении двоичного кода в документации и/или в
-        других материалах, поставляемых при распространении, должны сохраняться
-        указанная выше информация об авторском праве, этот список условий и
-        последующий отказ от гарантий.
-      * Ни название Cognitive Technologies, ни имена ее сотрудников не могут
-        быть использованы в качестве средства поддержки и/или продвижения
-        продуктов, основанных на этом ПО, без предварительного письменного
-        разрешения.
+      * РџСЂРё РїРѕРІС‚РѕСЂРЅРѕРј СЂР°СЃРїСЂРѕСЃС‚СЂР°РЅРµРЅРёРё РёСЃС…РѕРґРЅРѕРіРѕ РєРѕРґР° РґРѕР»Р¶РЅС‹ РѕСЃС‚Р°РІР°С‚СЊСЃСЏ СѓРєР°Р·Р°РЅРЅРѕРµ
+        РІС‹С€Рµ СѓРІРµРґРѕРјР»РµРЅРёРµ РѕР± Р°РІС‚РѕСЂСЃРєРѕРј РїСЂР°РІРµ, СЌС‚РѕС‚ СЃРїРёСЃРѕРє СѓСЃР»РѕРІРёР№ Рё РїРѕСЃР»РµРґСѓСЋС‰РёР№
+        РѕС‚РєР°Р· РѕС‚ РіР°СЂР°РЅС‚РёР№.
+      * РџСЂРё РїРѕРІС‚РѕСЂРЅРѕРј СЂР°СЃРїСЂРѕСЃС‚СЂР°РЅРµРЅРёРё РґРІРѕРёС‡РЅРѕРіРѕ РєРѕРґР° РІ РґРѕРєСѓРјРµРЅС‚Р°С†РёРё Рё/РёР»Рё РІ
+        РґСЂСѓРіРёС… РјР°С‚РµСЂРёР°Р»Р°С…, РїРѕСЃС‚Р°РІР»СЏРµРјС‹С… РїСЂРё СЂР°СЃРїСЂРѕСЃС‚СЂР°РЅРµРЅРёРё, РґРѕР»Р¶РЅС‹ СЃРѕС…СЂР°РЅСЏС‚СЊСЃСЏ
+        СѓРєР°Р·Р°РЅРЅР°СЏ РІС‹С€Рµ РёРЅС„РѕСЂРјР°С†РёСЏ РѕР± Р°РІС‚РѕСЂСЃРєРѕРј РїСЂР°РІРµ, СЌС‚РѕС‚ СЃРїРёСЃРѕРє СѓСЃР»РѕРІРёР№ Рё
+        РїРѕСЃР»РµРґСѓСЋС‰РёР№ РѕС‚РєР°Р· РѕС‚ РіР°СЂР°РЅС‚РёР№.
+      * РќРё РЅР°Р·РІР°РЅРёРµ Cognitive Technologies, РЅРё РёРјРµРЅР° РµРµ СЃРѕС‚СЂСѓРґРЅРёРєРѕРІ РЅРµ РјРѕРіСѓС‚
+        Р±С‹С‚СЊ РёСЃРїРѕР»СЊР·РѕРІР°РЅС‹ РІ РєР°С‡РµСЃС‚РІРµ СЃСЂРµРґСЃС‚РІР° РїРѕРґРґРµСЂР¶РєРё Рё/РёР»Рё РїСЂРѕРґРІРёР¶РµРЅРёСЏ
+        РїСЂРѕРґСѓРєС‚РѕРІ, РѕСЃРЅРѕРІР°РЅРЅС‹С… РЅР° СЌС‚РѕРј РџРћ, Р±РµР· РїСЂРµРґРІР°СЂРёС‚РµР»СЊРЅРѕРіРѕ РїРёСЃСЊРјРµРЅРЅРѕРіРѕ
+        СЂР°Р·СЂРµС€РµРЅРёСЏ.
 
-ЭТА ПРОГРАММА ПРЕДОСТАВЛЕНА ВЛАДЕЛЬЦАМИ АВТОРСКИХ ПРАВ И/ИЛИ ДРУГИМИ ЛИЦАМИ "КАК
-ОНА ЕСТЬ" БЕЗ КАКОГО-ЛИБО ВИДА ГАРАНТИЙ, ВЫРАЖЕННЫХ ЯВНО ИЛИ ПОДРАЗУМЕВАЕМЫХ,
-ВКЛЮЧАЯ ГАРАНТИИ КОММЕРЧЕСКОЙ ЦЕННОСТИ И ПРИГОДНОСТИ ДЛЯ КОНКРЕТНОЙ ЦЕЛИ, НО НЕ
-ОГРАНИЧИВАЯСЬ ИМИ. НИ ВЛАДЕЛЕЦ АВТОРСКИХ ПРАВ И НИ ОДНО ДРУГОЕ ЛИЦО, КОТОРОЕ
-МОЖЕТ ИЗМЕНЯТЬ И/ИЛИ ПОВТОРНО РАСПРОСТРАНЯТЬ ПРОГРАММУ, НИ В КОЕМ СЛУЧАЕ НЕ
-НЕСЁТ ОТВЕТСТВЕННОСТИ, ВКЛЮЧАЯ ЛЮБЫЕ ОБЩИЕ, СЛУЧАЙНЫЕ, СПЕЦИАЛЬНЫЕ ИЛИ
-ПОСЛЕДОВАВШИЕ УБЫТКИ, СВЯЗАННЫЕ С ИСПОЛЬЗОВАНИЕМ ИЛИ ПОНЕСЕННЫЕ ВСЛЕДСТВИЕ
-НЕВОЗМОЖНОСТИ ИСПОЛЬЗОВАНИЯ ПРОГРАММЫ (ВКЛЮЧАЯ ПОТЕРИ ДАННЫХ, ИЛИ ДАННЫЕ,
-СТАВШИЕ НЕГОДНЫМИ, ИЛИ УБЫТКИ И/ИЛИ ПОТЕРИ ДОХОДОВ, ПОНЕСЕННЫЕ ИЗ-ЗА ДЕЙСТВИЙ
-ТРЕТЬИХ ЛИЦ И/ИЛИ ОТКАЗА ПРОГРАММЫ РАБОТАТЬ СОВМЕСТНО С ДРУГИМИ ПРОГРАММАМИ,
-НО НЕ ОГРАНИЧИВАЯСЬ ЭТИМИ СЛУЧАЯМИ), НО НЕ ОГРАНИЧИВАЯСЬ ИМИ, ДАЖЕ ЕСЛИ ТАКОЙ
-ВЛАДЕЛЕЦ ИЛИ ДРУГОЕ ЛИЦО БЫЛИ ИЗВЕЩЕНЫ О ВОЗМОЖНОСТИ ТАКИХ УБЫТКОВ И ПОТЕРЬ.
+Р­РўРђ РџР РћР“Р РђРњРњРђ РџР Р•Р”РћРЎРўРђР’Р›Р•РќРђ Р’Р›РђР”Р•Р›Р¬Р¦РђРњР РђР’РўРћР РЎРљРРҐ РџР РђР’ Р/РР›Р Р”Р РЈР“РРњР Р›РР¦РђРњР "РљРђРљ
+РћРќРђ Р•РЎРўР¬" Р‘Р•Р— РљРђРљРћР“Рћ-Р›РР‘Рћ Р’РР”Рђ Р“РђР РђРќРўРР™, Р’Р«Р РђР–Р•РќРќР«РҐ РЇР’РќРћ РР›Р РџРћР”Р РђР—РЈРњР•Р’РђР•РњР«РҐ,
+Р’РљР›Р®Р§РђРЇ Р“РђР РђРќРўРР РљРћРњРњР•Р Р§Р•РЎРљРћР™ Р¦Р•РќРќРћРЎРўР Р РџР РР“РћР”РќРћРЎРўР Р”Р›РЇ РљРћРќРљР Р•РўРќРћР™ Р¦Р•Р›Р, РќРћ РќР•
+РћР“Р РђРќРР§РР’РђРЇРЎР¬ РРњР. РќР Р’Р›РђР”Р•Р›Р•Р¦ РђР’РўРћР РЎРљРРҐ РџР РђР’ Р РќР РћР”РќРћ Р”Р РЈР“РћР• Р›РР¦Рћ, РљРћРўРћР РћР•
+РњРћР–Р•Рў РР—РњР•РќРЇРўР¬ Р/РР›Р РџРћР’РўРћР РќРћ Р РђРЎРџР РћРЎРўР РђРќРЇРўР¬ РџР РћР“Р РђРњРњРЈ, РќР Р’ РљРћР•Рњ РЎР›РЈР§РђР• РќР•
+РќР•РЎРЃРў РћРўР’Р•РўРЎРўР’Р•РќРќРћРЎРўР, Р’РљР›Р®Р§РђРЇ Р›Р®Р‘Р«Р• РћР‘Р©РР•, РЎР›РЈР§РђР™РќР«Р•, РЎРџР•Р¦РРђР›Р¬РќР«Р• РР›Р
+РџРћРЎР›Р•Р”РћР’РђР’РЁРР• РЈР‘Р«РўРљР, РЎР’РЇР—РђРќРќР«Р• РЎ РРЎРџРћР›Р¬Р—РћР’РђРќРР•Рњ РР›Р РџРћРќР•РЎР•РќРќР«Р• Р’РЎР›Р•Р”РЎРўР’РР•
+РќР•Р’РћР—РњРћР–РќРћРЎРўР РРЎРџРћР›Р¬Р—РћР’РђРќРРЇ РџР РћР“Р РђРњРњР« (Р’РљР›Р®Р§РђРЇ РџРћРўР•Р Р Р”РђРќРќР«РҐ, РР›Р Р”РђРќРќР«Р•,
+РЎРўРђР’РЁРР• РќР•Р“РћР”РќР«РњР, РР›Р РЈР‘Р«РўРљР Р/РР›Р РџРћРўР•Р Р Р”РћРҐРћР”РћР’, РџРћРќР•РЎР•РќРќР«Р• РР—-Р—Рђ Р”Р•Р™РЎРўР’РР™
+РўР Р•РўР¬РРҐ Р›РР¦ Р/РР›Р РћРўРљРђР—Рђ РџР РћР“Р РђРњРњР« Р РђР‘РћРўРђРўР¬ РЎРћР’РњР•РЎРўРќРћ РЎ Р”Р РЈР“РРњР РџР РћР“Р РђРњРњРђРњР,
+РќРћ РќР• РћР“Р РђРќРР§РР’РђРЇРЎР¬ Р­РўРРњР РЎР›РЈР§РђРЇРњР), РќРћ РќР• РћР“Р РђРќРР§РР’РђРЇРЎР¬ РРњР, Р”РђР–Р• Р•РЎР›Р РўРђРљРћР™
+Р’Р›РђР”Р•Р›Р•Р¦ РР›Р Р”Р РЈР“РћР• Р›РР¦Рћ Р‘Р«Р›Р РР—Р’Р•Р©Р•РќР« Рћ Р’РћР—РњРћР–РќРћРЎРўР РўРђРљРРҐ РЈР‘Р«РўРљРћР’ Р РџРћРўР•Р Р¬.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -204,20 +204,20 @@ char tblt[]={0x11,0x11,0x11,0x16,0x10,0x16,0x11,0x16,0x11,0x16,
  <upper_type> * 16 + <down_type>
  upper_types: 	1: large  -    l
         2: small at bs2
-        3: t [ ] { }  ©
+        3: t [ ] { }  Р№
         4: ( )
-        5: g, p -- bs2 or upper  д
+        5: g, p -- bs2 or upper  С„
         2+8: j, y -- at bs2, not a small
-        1+8: at bs1, not a large   Ў
+        1+8: at bs1, not a large   Р±
         0: free
 
  down_types :	1: at base-3 lst
-                2: sunk      dQ–™„аг
+                2: sunk      dQР¦Р©Р”СЂСѓ
 		3: p         dqQ(
 		4: !?
 		5: []{}	     qQ(
-                6: ()f       lower than bbs3 or at bbs3  Љ,џ,†
-                7: slightly lower bbs3  ¤,ж,й
+                6: ()f       lower than bbs3 or at bbs3  Рљ,РЇ,Р–
+                7: slightly lower bbs3  Рґ,С†,С‰
 		0: free
 ************/
 
@@ -275,11 +275,11 @@ char tblt[]={0x11,0x11,0x11,0x16,0x10,0x16,0x11,0x16,0x11,0x16,
    0x53,0x22,0x21,0x21,0x31,0x21,0x21,0x21,0x21,0xa2,0x26,0x35,0x00,0x35,0x00,0x00,
 // p    q    r    s    t    u    v    w    x    y    z    {    |    }    ~
    0x11,0x11,0x11,0x11,0x12,0x11,0x11,0x11,0x11,0x11,0x16,0x11,0x11,0x11,0x11,0x11,
-// Ђ    Ѓ    ‚    ѓ    „    …    †    ‡    €    ‰    Љ    ‹    Њ    Ќ    Ћ    Џ
+// Рђ    Р‘    Р’    Р“    Р”    Р•    Р–    Р—    Р    Р™    Рљ    Р›    Рњ    Рќ    Рћ    Рџ
    0x11,0x11,0x11,0x11,0x11,0x11,0x12,0x11,0x11,0x12,0x11,0x11,0x11,0x11,0x11,0x16,
-// ђ    ‘    ’    “    ”    •    –    —        ™    љ    ›    њ    ќ    ћ    џ
+// Р     РЎ    Рў    РЈ    Р¤    РҐ    Р¦    Р§    РЁ    Р©    РЄ    Р«    Р¬    Р­    Р®    РЇ
    0x21,0x11,0x21,0x21,0x27,0x21,0x21,0x21,0x21,0x31,0x21,0x21,0x21,0x21,0x21,0x21,
-//      Ў    ў    Ј    ¤    Ґ    ¦    §    Ё    ©    Є    «    ¬    ­    ®    Ї      OE       oe
+// Р°    Р±    РІ    Рі    Рґ    Рµ    Р¶    Р·    Рё    Р№    Рє    Р»    Рј    РЅ    Рѕ    Рї      OE       oe
    0,0x16,0x16,0x16,0x16,0x31,0x21,0x10,0x10,0x16,0x11,0x12,0x11,0x11,0, 0,
 //   b1   b2   b3   b4   b5   b6   b7   b8   b9   ba   bb   bc   bd   be bf c0
 //   fi   fl   ff   ffi  rt   ri   %    %   ffl    i.   j.   !.   ?.
@@ -288,7 +288,7 @@ char tblt[]={0x11,0x11,0x11,0x16,0x10,0x16,0x11,0x16,0x11,0x16,
    0, 0, 0x11,0x11,0x11,0x11,0x11, 0, 0, 0x11,0x11,0x11,0x11,0,0,0x16,
 //    N~ O`   O'   O^   O~   O:    x  0  U`   U'   U^   U:   Y'
    0x22,0x21,0x21,0xa2,0x57,0x21,0x27,0x21,0x21,0x27,0x21,0x21,0x21,0x21,0x21,0x21,   // a, e, i
-// а    б    в    г    д    е    ж    з    и    й    к    л    м    н    о    п
+// Р°    Р±    РІ    Рі    Рґ    Рµ    Р¶    Р·    Рё    Р№    Рє    Р»    Рј    РЅ    Рѕ    Рї
    0x11,0x22,0x21,0x21,0x21,0x21,0x21,0x21,0x21,0x21,0x21,0x21,0x21,0x21,0,0xa2       //  n, o, u, y^ y:
 // d    g                   m          u   z                        a
    };
@@ -361,8 +361,8 @@ uchar let_tbdf[]={ 0, 0x40,0,0x40,0x40,1,5,0,0x40,0x40,0,0,0,0,0,0x40,
 // f0 n o accents                      u accents
    };
 
-// Nick 25/01/2001 для русского маленького 'о' изменено с 0x34 на 0x36
-//                 для i с 6 на 4
+// Nick 25/01/2001 РґР»СЏ СЂСѓСЃСЃРєРѕРіРѕ РјР°Р»РµРЅСЊРєРѕРіРѕ 'Рѕ' РёР·РјРµРЅРµРЅРѕ СЃ 0x34 РЅР° 0x36
+//                 РґР»СЏ i СЃ 6 РЅР° 4
    static uchar let_lindef_rus[256] = {
    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 // 0
@@ -381,14 +381,14 @@ uchar let_tbdf[]={ 0, 0x40,0,0x40,0x40,1,5,0,0x40,0x40,0,0,0,0,0,0x40,
    0x22,0x0a,6,0x36,0x44,0x36,0x26,0x26,0x26,0x0a,0x26,0,0,0,0,0,
 // p    q    r s    t    u    v    w    x    y    z
    5 ,5 ,0x25,0x25,0x21,5,0x25,0x25,0x25,0x64,0x21,0x25,0x25,0x25,0x35,0x25,
-// А  Б   В    Г     Д  Е  Ж    З    И    Й    К    Л    М    Н    О     П
-// Ђ  Ѓ  ‚  ѓ  „  …  †  ‡  €  ‰   Љ  ‹  Њ  Ќ  Ћ  Џ
+// Рђ  Р‘   Р’    Р“     Р”  Р•  Р–    Р—    Р    Р™    Рљ    Р›    Рњ    Рќ    Рћ     Рџ
+// Рђ  Р‘  Р’  Р“  Р”  Р•  Р–  Р—  Р  Р™   Рљ  Р›  Рњ  Рќ  Рћ  Рџ
    0x25,0x35,0x25,0x25,5 ,0x25,0x21,0x25,0x25,0x21,0x25,0x25,0x25,0x25,0x25,0x21,
-// Р     С    Т    У   Ф   Х    Ц    Ч    Ш    Щ    Ъ    Ы    Ь    Э    Ю    Я
-// ђ  ‘  ’  “  ”  •  –  —    ™   љ  ›  њ  ќ  ћ  џ
+// Р      РЎ    Рў    РЈ   Р¤   РҐ    Р¦    Р§    РЁ    Р©    РЄ    Р«    Р¬    Р­    Р®    РЇ
+// Р   РЎ  Рў  РЈ  Р¤  РҐ  Р¦  Р§  РЁ  Р©   РЄ  Р«  Р¬  Р­  Р®  РЇ
    0x16 ,5 ,0x26,0x26,0x22,6,0x26,0x26,0x26,0x64,0x26,0x26,0x26,0x26,0x36,0x26,
-// а     б   в    г     д  е  ж    з    и    й    к    л    м    н    о     п
-//    Ў  ў  Ј  ¤  Ґ  ¦  §  Ё  ©   Є  «  ¬  ­  ®  Ї
+// Р°     Р±   РІ    Рі     Рґ  Рµ  Р¶    Р·    Рё    Р№    Рє    Р»    Рј    РЅ    Рѕ     Рї
+// Р°  Р±  РІ  Рі  Рґ  Рµ  Р¶  Р·  Рё  Р№   Рє  Р»  Рј  РЅ  Рѕ  Рї
    0x00,0x01,0x01,0x01,0x01,0x44,0x06,0x01,0x01,0x01,0x44,0x48,40,40,00,00,
 // b0   b1   b2   b3   b4   b5   b6   b7   b8   b9   ba   ba   bc bd be bf
 //      fi   fl   ff  ffi   rt   ri    %    %   ffl  i.   j.   !. ?.
@@ -397,8 +397,8 @@ uchar let_tbdf[]={ 0, 0x40,0,0x40,0x40,1,5,0,0x40,0x40,0,0,0,0,0,0x40,
    0, 0, 5, 5, 5, 5, 5, 0, 0, 5, 5, 5, 5, 5, 0, 0,
 // d0
    0x2a,0x36,0x26,0x2a,0xC0,0x26,0x22,0x26,0x26,0x22,0x26,0x26,0x26,0x26,0x26,0x26,
-// р     с    т    у    ф     х    ц    ч    ш    щ    ъ    ы    ь    э    ю    я
-// а     б    в    г    д     е    ж    з    и    й    к    л    м    н    о    п
+// СЂ     СЃ    С‚    Сѓ    С„     С…    С†    С‡    С€    С‰    СЉ    С‹    СЊ    СЌ    СЋ    СЏ
+// Р°     Р±    РІ    Рі    Рґ     Рµ    Р¶    Р·    Рё    Р№    Рє    Р»    Рј    РЅ    Рѕ    Рї
    5,0xA,0,0,0,6,0,6,6,0,0,0,0,6,0,0
 // d  g        m   u z         a
    };
@@ -460,11 +460,11 @@ uchar let_tbdf[]={ 0, 0x40,0,0x40,0x40,1,5,0,0x40,0x40,0,0,0,0,0,0x40,
    2,0x0a,6,0x36,0x44,0x36,0x26,0x26,0x26,0x0a,0x26,0,0,0,0,0,
 // p    q    r s    t    u    v    w    x    y    z
    5 ,5 ,37,37,33,5 ,37,37,37,100,33,37,37,37,53,37,
-// Ђ  Ѓ  ‚  ѓ  „  …  †  ‡  €  ‰   Љ  ‹  Њ  Ќ  Ћ  Џ
+// Рђ  Р‘  Р’  Р“  Р”  Р•  Р–  Р—  Р  Р™   Рљ  Р›  Рњ  Рќ  Рћ  Рџ
    5,53,37,5 ,5 ,37,33,37,37,33 ,37,37,37,37,37,33,
-// ђ ‘  ’  “  ”  •  –  —    ™   љ  ›  њ  ќ  ћ  џ
+// Р  РЎ  Рў  РЈ  Р¤  РҐ  Р¦  Р§  РЁ  Р©   РЄ  Р«  Р¬  Р­  Р®  РЇ
    22,5 ,38,38,50,6 ,38,38,38,100,38,38,38,38,52,38,
-//    Ў  ў  Ј  ¤  Ґ  ¦  §  Ё  ©   Є  «  ¬  ­  ®  Ї
+// Р°  Р±  РІ  Рі  Рґ  Рµ  Р¶  Р·  Рё  Р№   Рє  Р»  Рј  РЅ  Рѕ  Рї
    0x00,0x01,0x01,0x01,0x01,0x44,0x06,0x01,0x01,0x01,0x44,0x48,40,40,00,00,
 // b0   b1   b2   b3   b4   b5   b6   b7   b8   b9   ba   ba   bc bd be bf
 //      fi   fl   ff  ffi   rt   ri    %    %   ffl  i.   j.   !. ?.
@@ -473,7 +473,7 @@ uchar let_tbdf[]={ 0, 0x40,0,0x40,0x40,1,5,0,0x40,0x40,0,0,0,0,0,0x40,
    0, 0, 5, 5, 5, 5, 5, 0, 0, 5, 5, 5, 5, 5, 0, 0,
 // d0
    2  ,52 ,38 ,2  ,192,38 ,34 ,38 ,38 ,34 ,38 ,38 ,38 ,38 ,38 ,38,
-// а   б   в   г   д   е   ж   з   и   й   к   л   м   н   о   п
+// Р°   Р±   РІ   Рі   Рґ   Рµ   Р¶   Р·   Рё   Р№   Рє   Р»   Рј   РЅ   Рѕ   Рї
    5,10,0,0,0,6,0,6,6,0,0,0,0,6,0,0
 // d g        m   u z         a
    };
@@ -542,11 +542,11 @@ static char tbdf[]={    // starts at 'space'
      1,2,3,2,1,10,15,2,3,4,2,3,1,1,3,15,4,1,3,11,1,3,3,3,4,11,0,3,0,0,0,
 //   a b c d e f  g  h i j k l m n o p  q r s t  u v w x y z
      2,2,2,2,14,2,2,2,2,2,2,2,2,2,2,2,
-//   Ђ Ѓ ‚ ѓ „  … † ‡ € ‰ Љ ‹ Њ Ќ Ћ Џ
+//   Рђ Р‘ Р’ Р“ Р”  Р• Р– Р— Р Р™ Рљ Р› Рњ Рќ Рћ Рџ
      2,2,2,2,2,2,14,2,2,14,2,2,2,2,2,10,
-//   ђ ‘ ’ “ ” • –  —  ™  љ › њ ќ ћ џ
+//   Р  РЎ Рў РЈ Р¤ РҐ Р¦  Р§ РЁ Р©  РЄ Р« Р¬ Р­ Р® РЇ
      1,2,1,1,13,1,1,1,1,10,1,1,1,1,1,1,
-//     Ў ў Ј ¤  Ґ ¦ § Ё ©  Є « ¬ ­ ® Ї
+//   Р° Р± РІ Рі Рґ  Рµ Р¶ Р· Рё Р№  Рє Р» Рј РЅ Рѕ Рї
      0x00,2,   2,   2,   2,   11,  11,  3,   3,   2,   2,   15,  15,15,00,00,
 //   b0   b1   b2   b3   b4   b5   b6   b7   b8   b9   ba   ba   bc bd be bf
 //        fi   fl   ff  ffi   rt   ri    %    %   ffl  i.   j.   !. ?.
@@ -555,7 +555,7 @@ static char tbdf[]={    // starts at 'space'
    0, 0, 2, 2, 2, 2, 2, 0, 0, 2, 2, 2, 2,10,10,10,  //  OO, UU, YY  'ss'
 //       O  O  O  O  O        U  U  U  U  Y
    5,1,1,5,8,1,13,1,1,13,1,1,1,1,1,1,    // a, e, i
-// а б в г д е ж  з и й  к л м н о п
+// Р° Р± РІ Рі Рґ Рµ Р¶  Р· Рё Р№  Рє Р» Рј РЅ Рѕ Рї
    2,4,0,0,0,1,0,1,1,0,0,0,0,1,0,0     //  n, o, u, y^ y:
 // d g       m   u z         a
    };
@@ -628,11 +628,11 @@ static char tbdf[]={    // starts at 'space'
    8, 8, 8, 8, 0x0a, 8, 8, 8, 8, 8, 8, 0, 0, 0, 0, 0,
 // p  q  r  s  t     u  v  w  x  y  z  {  |  }  ~
    1,1,0,6,0,1,0,0,0,16,0,0,0,0,0,0,
-// Ђ Ѓ ‚ ѓ „ … † ‡ € ‰  Љ ‹ Њ Ќ Ћ Џ
+// Рђ Р‘ Р’ Р“ Р” Р• Р– Р— Р Р™  Рљ Р› Рњ Рќ Рћ Рџ
    0,0,6,0,0,0,0,0,0,0,0,0,0,0,0,0,
-// ђ ‘ ’ “ ” • – —  ™ љ › њ ќ ћ џ
+// Р  РЎ Рў РЈ Р¤ РҐ Р¦ Р§ РЁ Р© РЄ Р« Р¬ Р­ Р® РЇ
    8,8,8,10,8,8,8,8,8,0,8,8,8,8,8,8,
-//   Ў ў Ј  ¤ Ґ ¦ § Ё © Є « ¬ ­ ® Ї
+// Р° Р± РІ Рі  Рґ Рµ Р¶ Р· Рё Р№ Рє Р» Рј РЅ Рѕ Рї
    0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  2,  0,  0,  0,  0,  0,
 //     fi  fl  ff  ffi rt  ri  %   %   ffl i.  j.  !.  ?.
    1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 6, 6, 6, 6,
@@ -640,7 +640,7 @@ static char tbdf[]={    // starts at 'space'
    0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0,
 // d0                         U  U  U  U
    8,8,10,0,8,8,8,8,8,8,8,8,8,8,8,8,
-// а б в  г д е ж з и й к л м н о п
+// Р° Р± РІ  Рі Рґ Рµ Р¶ Р· Рё Р№ Рє Р» Рј РЅ Рѕ Рї
    8, 8, 0, 0, 0, 8, 0, 8, 8, 0, 0, 0, 0, 8, 0, 0
 // d  g           m     u  z              a
    };
@@ -686,14 +686,14 @@ static uchar let_sans_acc_rus[257] = {
    "PQRSTUVWXYZ[\\]^_"
    "`abcdefghijklmno"
    "pqrstuvwxyz{|}~a"
-   "ЂЃ‚ѓ„…†‡€‰Љ‹ЊЌЋЏ"
-   "ђ‘’“”•–—™љ›њќћџ"
-   " ЎўЈ¤Ґ¦§Ё©Є«¬­®Ї"
+   "\x80\x81\x82\x83\x84\x85\x86\x87\x88\x89\x8a\x8b\x8c\x8d\x8e\x8f"
+   "\x90\x91\x92\x93\x94\x95\x96\x97\x98\x99\x9a\x9b\x9c\x9d\x9e\x9f"
+   "\xa0\xa1\xa2\xa3\xa4\xa5\xa6\xa7\xa8\xa9\xaa\xab\xac\xad\xae\xaf"
    " \xb1\xb2\xb3\xb4\xb5\xb6\xb7\xb8\xb9\xba\xbb\xbc\xbd\xbe\xbf"
-   "Ґ…AAAA  EEEEIIII"
+   "\xa5\x85" "AAAA  EEEEIIII"
    " NOOOOO  UUUU\xdd\xde\xdf"
-   "абвгдежзийклмноп"
-   "рсoooхoчшuuuuэ y"
+   "\xe0\xe1\xe2\xe3\xe4\xe5\xe6\xe7\xe8\xe9\xea\xeb\xec\xed\xee\xef"
+   "\xf0\xf1ooo\xf5o\xf7\xf8uuuu\xfd y"
 };
 /************/
 uchar    *let_linpos,    *let_lindef,
@@ -778,8 +778,8 @@ static uchar alph_digital[256]={
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,    // e
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0     // f
  };
- // [3] - Nick 20.10.2000 - на странице может быть 3 языка одновременно -
- // русский, английский и цифровой !!!
+ // [3] - Nick 20.10.2000 - РЅР° СЃС‚СЂР°РЅРёС†Рµ РјРѕР¶РµС‚ Р±С‹С‚СЊ 3 СЏР·С‹РєР° РѕРґРЅРѕРІСЂРµРјРµРЅРЅРѕ -
+ // СЂСѓСЃСЃРєРёР№, Р°РЅРіР»РёР№СЃРєРёР№ Рё С†РёС„СЂРѕРІРѕР№ !!!
 uchar fon_alphabet_language[3][256];
 
 static uchar *alphabet_language[PUMA_LANG_TOTAL]={	// 31.08.2000 E.P.
@@ -891,8 +891,8 @@ if( !status_st.langUkr && !status_st.langSer && !status_st.langBul )	// 31.08.20
      let_linshape[r_e_2dot]= 0x08;
 
      // for accent is used in abris
-     let_sans_acc[r_EE_2dot]= (uchar)'…';
-     let_sans_acc[r_e_2dot]= (uchar)'Ґ';
+     let_sans_acc[r_EE_2dot]= (uchar)'\x85';
+     let_sans_acc[r_e_2dot]= (uchar)'\xa5';
 
      // ???
      let_lindef3[r_EE_2dot]= 0;
@@ -1114,8 +1114,8 @@ if( !status_st.langUkr && !status_st.langSer && !status_st.langBul )	// 31.08.20
      let_lindef3['J']=  0;
      let_lindef3['j']=  0;
   }
-  if( status_st.langBul ){ // В Болгарском нет трех русских букв. 31.08.2000 E.P.
-	  // Ы=155, ы=235, Э= 157, э=237
+  if( status_st.langBul ){ // Р’ Р‘РѕР»РіР°СЂСЃРєРѕРј РЅРµС‚ С‚СЂРµС… СЂСѓСЃСЃРєРёС… Р±СѓРєРІ. 31.08.2000 E.P.
+	  // Р«=155, С‹=235, Р­= 157, СЌ=237
 		// BULGAR
 		rcm_st.alphabet[r_EE_2dot]=0;		rcm_st.alphabet[r_e_2dot]=0;
 		rcm_st.alphabet[155]=0;			rcm_st.alphabet[235]=0;
@@ -1167,7 +1167,7 @@ if( !status_st.langUkr && !status_st.langSer && !status_st.langBul )	// 31.08.20
         let_sans_acc= let_sans_acc_lat;
         let_lindef3 = let_lindef3_lat;
 
-// В связи с новыми кодами лиг для cp1250 01.09.2000 E.P.
+// Р’ СЃРІСЏР·Рё СЃ РЅРѕРІС‹РјРё РєРѕРґР°РјРё Р»РёРі РґР»СЏ cp1250 01.09.2000 E.P.
 if(is_cen_language(language))
 	{
 	rcm_st.alphabet[liga_i]=1;
@@ -1236,7 +1236,7 @@ if(is_cen_language(language))
 
 	}
 
-// Балтийские лиги для cp1257 06.07.2001 E.P.
+// Р‘Р°Р»С‚РёР№СЃРєРёРµ Р»РёРіРё РґР»СЏ cp1257 06.07.2001 E.P.
 if(is_baltic_language(language))
 	{
 	rcm_st.alphabet[low_quotes		]=1;
@@ -1423,8 +1423,8 @@ if(is_baltic_language(language))
      accent_tab[POLISH_c  ]= 2;
      accent_tab[POLISH_EE ]= 0x82;
      accent_tab[POLISH_e  ]= 2;
-     accent_tab[POLISH_NN ]= 0x82;  // ў¬Ґбв® вЁ«м¤л 0x88
-     accent_tab[POLISH_n  ]= 2;     // ў¬Ґбв® вЁ«м¤л 8
+     accent_tab[POLISH_NN ]= 0x82;  // РІРјРµСЃС‚Рѕ С‚РёР»СЊРґС‹ 0x88
+     accent_tab[POLISH_n  ]= 2;     // РІРјРµСЃС‚Рѕ С‚РёР»СЊРґС‹ 8
      accent_tab[POLISH_OO ]= 0x82;
      accent_tab[POLISH_o  ]= 2;
 
@@ -1437,7 +1437,7 @@ if(is_baltic_language(language))
      let_linpos[POLISH_AA ]= 0x16;
      let_linpos[POLISH_a  ]= 0x22;
      let_linpos[POLISH_ZZD]= 0x11;
-     let_linpos[POLISH_zd ]= 0x31; // Like russian "©". 23.10.97
+     let_linpos[POLISH_zd ]= 0x31; // Like russian "В©". 23.10.97
      let_linpos[POLISH_CC ]= 0x11;
      let_linpos[POLISH_c  ]= 0x11;
      let_linpos[POLISH_EE ]= 0x16;
@@ -1456,9 +1456,9 @@ if(is_baltic_language(language))
      let_lindef[POLISH_l  ]=    5;   // as l
      let_lindef[POLISH_AA ]= 0x19;   // bottom accent
      let_lindef[POLISH_a  ]= 0x1a;   // bottom accent
-     let_lindef[POLISH_ZZD]= 0x25;   // Как Z
-     let_lindef[POLISH_zd ]= 0x26;   // Как z
-     let_lindef[POLISH_CC ]= 0x35;	 // Как С
+     let_lindef[POLISH_ZZD]= 0x25;   // РљР°Рє Z
+     let_lindef[POLISH_zd ]= 0x26;   // РљР°Рє z
+     let_lindef[POLISH_CC ]= 0x35;	 // РљР°Рє РЎ
      let_lindef[POLISH_c  ]= 0x36;
      let_lindef[POLISH_EE ]= 0x19;   // bottom accent
      let_lindef[POLISH_e  ]= 0x1a;   // bottom accent
@@ -1577,16 +1577,16 @@ if(is_baltic_language(language))
      let_linpos[OO_right_accent]=1;	let_linpos[o_right_accent]=0x11;
      let_linpos[RR_inv_roof]=1;		let_linpos[r_inv_roof]=0x11;
      let_linpos[SS_inv_roof_latin]=1;		let_linpos[s_inv_roof_latin]=0x11;
-     let_linpos[TT_inv_roof]=1;		let_linpos[t_inv_roof]=0x31;	// Как t
+     let_linpos[TT_inv_roof]=1;		let_linpos[t_inv_roof]=0x31;	// РљР°Рє t
      let_linpos[UU_right_accent]=1;	let_linpos[u_right_accent]=0x11;
      let_linpos[UU_circle_accent]=1;let_linpos[u_circle_accent]=0x11;
      let_linpos[YY_right_accent]=1;	let_linpos[y_right_accent]=0x11;
      let_linpos[ZZ_inv_roof_latin]=1;		let_linpos[z_inv_roof_latin]=0x11;
 
 	 	 // base lines for its determination (CZECH)
-     let_lindef[AA_right_accent]=		4;		// Только bs3
+     let_lindef[AA_right_accent]=		4;		// РўРѕР»СЊРєРѕ bs3
 	 let_lindef[a_right_accent]=		4;
-     let_lindef[CC_inv_roof]=			0x14;	// 10-круглая, 4 - bs3
+     let_lindef[CC_inv_roof]=			0x14;	// 10-РєСЂСѓРіР»Р°СЏ, 4 - bs3
 	 let_lindef[c_inv_roof]=			0x15;
      let_lindef[DD_inv_roof]=			4;
 	 let_lindef[d_inv_roof]=			5;
@@ -1598,15 +1598,15 @@ if(is_baltic_language(language))
 	 let_lindef[i_right_accent]=		6;		// 2 - bs2, 3 - bs3 (like i)
      let_lindef[NN_inv_roof]=			4;
 	 let_lindef[n_inv_roof]=			5;
-     let_lindef[OO_right_accent]=		0x14;	// 10-круглая, 4 - bs3
+     let_lindef[OO_right_accent]=		0x14;	// 10-РєСЂСѓРіР»Р°СЏ, 4 - bs3
 	 let_lindef[o_right_accent]=		0x14;
      let_lindef[RR_inv_roof]=			4;
 	 let_lindef[r_inv_roof]=			5;
-     let_lindef[SS_inv_roof_latin]=		0x14;	// 10-круглая, 4 - bs3
+     let_lindef[SS_inv_roof_latin]=		0x14;	// 10-РєСЂСѓРіР»Р°СЏ, 4 - bs3
 	 let_lindef[s_inv_roof_latin]=		0x15;
      let_lindef[TT_inv_roof]=			4;
 	 let_lindef[t_inv_roof]=			4;
-     let_lindef[UU_right_accent]=		0x14;	// 10-круглая, 4 - bs3
+     let_lindef[UU_right_accent]=		0x14;	// 10-РєСЂСѓРіР»Р°СЏ, 4 - bs3
 	 let_lindef[u_right_accent]=		0x14;
      let_lindef[UU_circle_accent]=		0x14;
 	 let_lindef[u_circle_accent]=		0x14;
@@ -1704,7 +1704,7 @@ if(is_baltic_language(language))
      accent_tab[CC_inv_roof]=			ACC_ROOF_INV|ACC_SUPERUP;
 	 accent_tab[c_inv_roof]=			ACC_ROOF_INV;
      accent_tab[DD_inv_roof]=			ACC_ROOF_INV|ACC_SUPERUP;
-	 accent_tab[d_inv_roof]= 0; // Не пытаться отрезать ACC_ROOF_INV;
+	 accent_tab[d_inv_roof]= 0; // РќРµ РїС‹С‚Р°С‚СЊСЃСЏ РѕС‚СЂРµР·Р°С‚СЊ ACC_ROOF_INV;
      accent_tab[EE_right_accent]=		ACC_RIGHT|ACC_SUPERUP;
 	 accent_tab[e_right_accent]=		ACC_RIGHT;
      accent_tab[EE_inv_roof]=			ACC_ROOF_INV|ACC_SUPERUP;
@@ -1760,10 +1760,10 @@ if(is_baltic_language(language))
 	 let_lindef[a_roof_accent]=			0x84;
      let_lindef[II_roof_accent]=		4;
 	 let_lindef[i_roof_accent]=			0x84;
-     let_lindef[SS_bottom_accent_latin]=0x31;	// 20 - есть близнец, 10 - круглая, 1 - bs1
-	 let_lindef[s_bottom_accent_latin]=	0x32;	// 20 - есть близнец, 10 - круглая, 2 - bs2
+     let_lindef[SS_bottom_accent_latin]=0x31;	// 20 - РµСЃС‚СЊ Р±Р»РёР·РЅРµС†, 10 - РєСЂСѓРіР»Р°СЏ, 1 - bs1
+	 let_lindef[s_bottom_accent_latin]=	0x32;	// 20 - РµСЃС‚СЊ Р±Р»РёР·РЅРµС†, 10 - РєСЂСѓРіР»Р°СЏ, 2 - bs2
      let_lindef[TT_bottom_accent]=		0;
-	 let_lindef[t_bottom_accent]=		0x40;	// 40-agrees to be b1, как t
+	 let_lindef[t_bottom_accent]=		0x40;	// 40-agrees to be b1, РєР°Рє t
 
      // detems klasres for 3x5 (ROMAN)
      let_lincomp[AA_semicircle]=		let_lincomp[a_semicircle]=2;
@@ -1831,13 +1831,13 @@ if(is_baltic_language(language))
      let_linpos[UU_double_right]=1;		let_linpos[u_double_right]=0x11;
 
 	 // base lines for its determination (HUNGAR)
-     let_lindef[AA_right_accent]=		4;		// Только bs3
+     let_lindef[AA_right_accent]=		4;		// РўРѕР»СЊРєРѕ bs3
 	 let_lindef[a_right_accent]=		4;
      let_lindef[EE_right_accent]=		4;
 	 let_lindef[e_right_accent]=		4;
      let_lindef[II_right_accent]=		4;
 	 let_lindef[i_right_accent]=		6;		// 2 - bs2, 3 - bs3 (like i)
-     let_lindef[OO_right_accent]=		0x14;	// 10-круглая, 4 - bs3
+     let_lindef[OO_right_accent]=		0x14;	// 10-РєСЂСѓРіР»Р°СЏ, 4 - bs3
 	 let_lindef[o_right_accent]=		0x14;
      let_lindef[OO_2dot_accent]=		0x14;
 	 let_lindef[o_2dot_accent]=			0x14;
@@ -1948,9 +1948,9 @@ if(is_baltic_language(language))
      let_linpos[ZZ_inv_roof_latin]=1;		let_linpos[z_inv_roof_latin]=0x11;
 
 	 // base lines for its determination (SLOVENIAN)
-     let_lindef[CC_inv_roof]=			0x14;	// 10-круглая, 4 - bs3
+     let_lindef[CC_inv_roof]=			0x14;	// 10-РєСЂСѓРіР»Р°СЏ, 4 - bs3
 	 let_lindef[c_inv_roof]=			0x15;
-     let_lindef[SS_inv_roof_latin]=		0x14;	// 10-круглая, 4 - bs3
+     let_lindef[SS_inv_roof_latin]=		0x14;	// 10-РєСЂСѓРіР»Р°СЏ, 4 - bs3
 	 let_lindef[s_inv_roof_latin]=		0x15;
      let_lindef[ZZ_inv_roof_latin]=		4;
 	 let_lindef[z_inv_roof_latin]=		5;
@@ -1988,7 +1988,7 @@ if(is_baltic_language(language))
 
   } // SLOVENIAN
 
-//  Конец фигурной скобки RUSSIAN перенес ниже  01.09.2000 E.P.
+//  РљРѕРЅРµС† С„РёРіСѓСЂРЅРѕР№ СЃРєРѕР±РєРё RUSSIAN РїРµСЂРµРЅРµСЃ РЅРёР¶Рµ  01.09.2000 E.P.
 if( language==PUMA_LANG_GERMAN )
     {
     rcm_st.alphabet[AA_2dot_accent ]=1;
@@ -2164,7 +2164,7 @@ if( language==PUMA_LANG_DUTCH )
     rcm_st.alphabet[u_2dot_accent ]=1;
     }
 
-// Прибалтийские языки. 09.07.2001 E.P.
+// РџСЂРёР±Р°Р»С‚РёР№СЃРєРёРµ СЏР·С‹РєРё. 09.07.2001 E.P.
 if( language==PUMA_LANG_LATVIAN )
 	{
 	 // LATVIAN 09.07.2001 E.P.
@@ -2200,8 +2200,8 @@ if( language==PUMA_LANG_LATVIAN )
 /*
 	 base lines for its determination (LATVIAN)
 
-	 Старшая цифра: 20 - has twin, 10-круглая
-	 Младшая цифра: определение базовых линий 1-bs1, 2-bs2, 4-bs3, 8-bs4
+	 РЎС‚Р°СЂС€Р°СЏ С†РёС„СЂР°: 20 - has twin, 10-РєСЂСѓРіР»Р°СЏ
+	 РњР»Р°РґС€Р°СЏ С†РёС„СЂР°: РѕРїСЂРµРґРµР»РµРЅРёРµ Р±Р°Р·РѕРІС‹С… Р»РёРЅРёР№ 1-bs1, 2-bs2, 4-bs3, 8-bs4
 
 */
      let_lindef[AA_macron			]=4;	let_lindef[a_macron			]=4;
@@ -2344,10 +2344,10 @@ if( language==PUMA_LANG_LITHUANIAN )
 /*
 	 base lines for its determination (LITHUANIAN)
 
-	 Старшая цифра: 20 - has twin, 10-круглая
-	 Младшая цифра: определение базовых линий 1-bs1, 2-bs2, 4-bs3, 8-bs4
+	 РЎС‚Р°СЂС€Р°СЏ С†РёС„СЂР°: 20 - has twin, 10-РєСЂСѓРіР»Р°СЏ
+	 РњР»Р°РґС€Р°СЏ С†РёС„СЂР°: РѕРїСЂРµРґРµР»РµРЅРёРµ Р±Р°Р·РѕРІС‹С… Р»РёРЅРёР№ 1-bs1, 2-bs2, 4-bs3, 8-bs4
 
-	 Макрон или точка над малой буквой дает bs1.
+	 РњР°РєСЂРѕРЅ РёР»Рё С‚РѕС‡РєР° РЅР°Рґ РјР°Р»РѕР№ Р±СѓРєРІРѕР№ РґР°РµС‚ bs1.
 */
      let_lindef[AA_bottom_accent	]=1;		let_lindef[a_bottom_accent	]=0x12;
      let_lindef[CC_inv_roof			]=0x34;		let_lindef[c_inv_roof		]=0x35;
@@ -2476,10 +2476,10 @@ if( language==PUMA_LANG_ESTONIAN )
 /*
 	 base lines for its determination (ESTONIAN)
 
-	 Старшая цифра: 20 - has twin, 10-круглая
-	 Младшая цифра: определение базовых линий 1-bs1, 2-bs2, 4-bs3, 8-bs4
+	 РЎС‚Р°СЂС€Р°СЏ С†РёС„СЂР°: 20 - has twin, 10-РєСЂСѓРіР»Р°СЏ
+	 РњР»Р°РґС€Р°СЏ С†РёС„СЂР°: РѕРїСЂРµРґРµР»РµРЅРёРµ Р±Р°Р·РѕРІС‹С… Р»РёРЅРёР№ 1-bs1, 2-bs2, 4-bs3, 8-bs4
 
-	 Макрон или точка над малой буквой дает bs1.
+	 РњР°РєСЂРѕРЅ РёР»Рё С‚РѕС‡РєР° РЅР°Рґ РјР°Р»РѕР№ Р±СѓРєРІРѕР№ РґР°РµС‚ bs1.
 */
      let_lindef[AA_2dot_accent		]=4;	let_lindef[a_2dot_accent	]=0x14;
      let_lindef[OO_tild_accent		]=0x34;	let_lindef[o_tild_accent	]=0x34;
@@ -2553,10 +2553,10 @@ if( language==PUMA_LANG_ESTONIAN )
 
 	}	// ESTONIAN
 
-// Турецкий язык. 20.05.2002 E.P.
+// РўСѓСЂРµС†РєРёР№ СЏР·С‹Рє. 20.05.2002 E.P.
 if(language == PUMA_LANG_TURKISH)
 	{
-	// Турецкие лиги, отличные от западноевропейских
+	// РўСѓСЂРµС†РєРёРµ Р»РёРіРё, РѕС‚Р»РёС‡РЅС‹Рµ РѕС‚ Р·Р°РїР°РґРЅРѕРµРІСЂРѕРїРµР№СЃРєРёС…
 
     rcm_st.alphabet[liga_TM		]=1;
     rcm_st.alphabet[liga_CC		]=1;
@@ -2593,7 +2593,7 @@ if(language == PUMA_LANG_TURKISH)
     let_lindef3[liga_CR		]=	let_lindef3[liga_CR_usual		];
     let_lindef3[liga_bull	]=	let_lindef3[liga_bull_usual		];
 
-	// Турецкие буквы, отличные от западноевропейских
+	// РўСѓСЂРµС†РєРёРµ Р±СѓРєРІС‹, РѕС‚Р»РёС‡РЅС‹Рµ РѕС‚ Р·Р°РїР°РґРЅРѕРµРІСЂРѕРїРµР№СЃРєРёС…
 	rcm_st.alphabet[GG_semicircle				]=1;
 	rcm_st.alphabet[g_semicircle				]=1;
 	rcm_st.alphabet[II_dot_accent				]=1;
@@ -2604,7 +2604,7 @@ if(language == PUMA_LANG_TURKISH)
 	rcm_st.alphabet[(uchar)'W'] = rcm_st.alphabet[(uchar)'w'] = 0;
 	rcm_st.alphabet[(uchar)'X'] = rcm_st.alphabet[(uchar)'x'] = 0;
 
-	 // Для линейного критерия (TURKISH)
+	 // Р”Р»СЏ Р»РёРЅРµР№РЅРѕРіРѕ РєСЂРёС‚РµСЂРёСЏ (TURKISH)
 	let_linpos[GG_semicircle			]=    1;
 	let_linpos[g_semicircle				]= 0x52; // 27.06.2002 E.P.
 	let_linpos[II_dot_accent			]= 0x11; // 27.06.2002 E.P.
@@ -2612,20 +2612,20 @@ if(language == PUMA_LANG_TURKISH)
 	let_linpos[SS_bottom_accent_turkish	]= 0x16;
 	let_linpos[s_bottom_accent_turkish	]= 0x22;
 
-	// Для определения базовых линий (TURKISH)
-	// Старшая цифра: 20 - есть близнец, 10-круглая
-	// Младшая цифра: определение базовых линий
+	// Р”Р»СЏ РѕРїСЂРµРґРµР»РµРЅРёСЏ Р±Р°Р·РѕРІС‹С… Р»РёРЅРёР№ (TURKISH)
+	// РЎС‚Р°СЂС€Р°СЏ С†РёС„СЂР°: 20 - РµСЃС‚СЊ Р±Р»РёР·РЅРµС†, 10-РєСЂСѓРіР»Р°СЏ
+	// РњР»Р°РґС€Р°СЏ С†РёС„СЂР°: РѕРїСЂРµРґРµР»РµРЅРёРµ Р±Р°Р·РѕРІС‹С… Р»РёРЅРёР№
 	// 1-bs1, 2-bs2, 4-bs3, 8-bs4
-	let_lindef[GG_semicircle]=	0x14;	// 10 - круглая, 4 - bs3
+	let_lindef[GG_semicircle]=	0x14;	// 10 - РєСЂСѓРіР»Р°СЏ, 4 - bs3
 	let_lindef[g_semicircle]=	0;		//
-	let_lindef[II_dot_accent]=	0x24;	// 20 - есть близнец 'i', 4 - bs3 // 27.06.2002 E.P.
-	let_lindef[i_sans_accent]=	0x26;	// 20 - есть близнец 'I', 2 - bs2, 4 - bs3
-	let_lindef['I']=	0x25;	// 20 - есть близнец i_sans_accent, 1 - bs1, 4 - bs3
-	let_lindef['i']=	0x24;	// 20 - есть близнец II_dot_accent, 4 - bs3
-	let_lindef[SS_bottom_accent_turkish]=0x31;	// 20 - есть близнец, 10 - круглая, 1 - bs1
-	let_lindef[s_bottom_accent_turkish] =0x32;	// 20 - есть близнец, 10 - круглая, 2 - bs2
+	let_lindef[II_dot_accent]=	0x24;	// 20 - РµСЃС‚СЊ Р±Р»РёР·РЅРµС† 'i', 4 - bs3 // 27.06.2002 E.P.
+	let_lindef[i_sans_accent]=	0x26;	// 20 - РµСЃС‚СЊ Р±Р»РёР·РЅРµС† 'I', 2 - bs2, 4 - bs3
+	let_lindef['I']=	0x25;	// 20 - РµСЃС‚СЊ Р±Р»РёР·РЅРµС† i_sans_accent, 1 - bs1, 4 - bs3
+	let_lindef['i']=	0x24;	// 20 - РµСЃС‚СЊ Р±Р»РёР·РЅРµС† II_dot_accent, 4 - bs3
+	let_lindef[SS_bottom_accent_turkish]=0x31;	// 20 - РµСЃС‚СЊ Р±Р»РёР·РЅРµС†, 10 - РєСЂСѓРіР»Р°СЏ, 1 - bs1
+	let_lindef[s_bottom_accent_turkish] =0x32;	// 20 - РµСЃС‚СЊ Р±Р»РёР·РЅРµС†, 10 - РєСЂСѓРіР»Р°СЏ, 2 - bs2
 
-	// Допустимый размер буквы, определяет кластер для 3x5 (TURKISH)
+	// Р”РѕРїСѓСЃС‚РёРјС‹Р№ СЂР°Р·РјРµСЂ Р±СѓРєРІС‹, РѕРїСЂРµРґРµР»СЏРµС‚ РєР»Р°СЃС‚РµСЂ РґР»СЏ 3x5 (TURKISH)
 	// 1 - small; 2 - capital, 4 - low (like 'y'), 8 - other
 	let_lincomp[GG_semicircle]=		2;
 	let_lincomp[g_semicircle]=		0x0e;	// 2 - capital, 4 - low, 8 - other
@@ -2635,29 +2635,29 @@ if(language == PUMA_LANG_TURKISH)
 	let_lincomp[s_bottom_accent_turkish] =0x0d;	// 1 - small,   4 - low, 8 - other
 
 /*
-	Форма буквы (TURKISH):
-	   1 - прописная
-	   2 - палка
-	   4 - палка позволяет определить bs1
-	   8 - строчная
-	0x10 - может быть выше b1 ($)
-	0x20 - d,b,h (может быть выше b1)
+	Р¤РѕСЂРјР° Р±СѓРєРІС‹ (TURKISH):
+	   1 - РїСЂРѕРїРёСЃРЅР°СЏ
+	   2 - РїР°Р»РєР°
+	   4 - РїР°Р»РєР° РїРѕР·РІРѕР»СЏРµС‚ РѕРїСЂРµРґРµР»РёС‚СЊ bs1
+	   8 - СЃС‚СЂРѕС‡РЅР°СЏ
+	0x10 - РјРѕР¶РµС‚ Р±С‹С‚СЊ РІС‹С€Рµ b1 ($)
+	0x20 - d,b,h (РјРѕР¶РµС‚ Р±С‹С‚СЊ РІС‹С€Рµ b1)
 */
 
-	let_linshape[GG_semicircle]= 0x11;	// 10 - может быть выше b1, 1 - прописная
-	let_linshape[g_semicircle]=	8;		// 8 - строчная
+	let_linshape[GG_semicircle]= 0x11;	// 10 - РјРѕР¶РµС‚ Р±С‹С‚СЊ РІС‹С€Рµ b1, 1 - РїСЂРѕРїРёСЃРЅР°СЏ
+	let_linshape[g_semicircle]=	8;		// 8 - СЃС‚СЂРѕС‡РЅР°СЏ
 
-	// 10 - может быть выше b1, 1 - прописная, 2 - палка,
-	// 4 - палка позволяет определить bs1
+	// 10 - РјРѕР¶РµС‚ Р±С‹С‚СЊ РІС‹С€Рµ b1, 1 - РїСЂРѕРїРёСЃРЅР°СЏ, 2 - РїР°Р»РєР°,
+	// 4 - РїР°Р»РєР° РїРѕР·РІРѕР»СЏРµС‚ РѕРїСЂРµРґРµР»РёС‚СЊ bs1
 	let_linshape[II_dot_accent]= 0x17;
 
-	// 8 - строчная, 2 - палка, 4 - палка позволяет определить bs1
+	// 8 - СЃС‚СЂРѕС‡РЅР°СЏ, 2 - РїР°Р»РєР°, 4 - РїР°Р»РєР° РїРѕР·РІРѕР»СЏРµС‚ РѕРїСЂРµРґРµР»РёС‚СЊ bs1
 	let_linshape[i_sans_accent]= 0x0e;
 
-	let_linshape[SS_bottom_accent_turkish]=1;	// 1 - прописная
-	let_linshape[s_bottom_accent_turkish]= 8;	// 8 - строчная
+	let_linshape[SS_bottom_accent_turkish]=1;	// 1 - РїСЂРѕРїРёСЃРЅР°СЏ
+	let_linshape[s_bottom_accent_turkish]= 8;	// 8 - СЃС‚СЂРѕС‡РЅР°СЏ
 
-	// Буква без акцента (TURKISH)
+	// Р‘СѓРєРІР° Р±РµР· Р°РєС†РµРЅС‚Р° (TURKISH)
 	let_sans_acc[GG_semicircle]	= 'G';
 	let_sans_acc[g_semicircle]	= 'g';
 	let_sans_acc[II_dot_accent]	= 'I';
@@ -2666,7 +2666,7 @@ if(language == PUMA_LANG_TURKISH)
 	let_sans_acc[SS_bottom_accent_turkish] = 'S';
 	let_sans_acc[s_bottom_accent_turkish]  = 's';
 
-	// Неизвестно что (TURKISH)
+	// РќРµРёР·РІРµСЃС‚РЅРѕ С‡С‚Рѕ (TURKISH)
 	let_lindef3[GG_semicircle]	= 0;
 	let_lindef3[g_semicircle]	= 0;
 	let_lindef3[II_dot_accent]	= 0;
@@ -2674,7 +2674,7 @@ if(language == PUMA_LANG_TURKISH)
 	let_lindef3[SS_bottom_accent_turkish] = 0;
 	let_lindef3[s_bottom_accent_turkish]  = 0;
 
-	// Тип верхнего акцента (TURKISH)
+	// РўРёРї РІРµСЂС…РЅРµРіРѕ Р°РєС†РµРЅС‚Р° (TURKISH)
 	accent_tab[GG_semicircle]	= ACC_ROOF_INV|ACC_SUPERUP;
 	accent_tab[g_semicircle]	= ACC_ROOF_INV;
 	accent_tab[II_dot_accent]	= ACC_DOT;
@@ -2688,9 +2688,9 @@ if(language == PUMA_LANG_TURKISH)
 // for all code pages :
 strcpy((char*)(decode_ASCII_to_[(uchar)'!'         ]),   "!");
 strcpy((char*)(decode_ASCII_to_[(uchar)'?'         ]),   "?");
-strcpy((char*)(decode_ASCII_to_[(uchar)liga_TM     ]),   "™");
-strcpy((char*)(decode_ASCII_to_[(uchar)liga_CC     ]),   "©");
-strcpy((char*)(decode_ASCII_to_[(uchar)liga_CR     ]),   "®");
+strcpy((char*)(decode_ASCII_to_[(uchar)liga_TM     ]),   "\x99");
+strcpy((char*)(decode_ASCII_to_[(uchar)liga_CC     ]),   "\xa9");
+strcpy((char*)(decode_ASCII_to_[(uchar)liga_CR     ]),   "\xae");
 strcpy((char*)(decode_ASCII_to_[(uchar)SS_NEG_HALF_SPACE]),   "");
 strcpy((char*)(decode_ASCII_to_[(uchar)SS_POS_HALF_SPACE]),   " ");
 
@@ -2714,12 +2714,12 @@ if( CodePages[language]==CSTR_ANSI_CHARSET    )
     strcpy((char*)(decode_ASCII_to_[(uchar)liga_bull   ]),   "\xB0");
 
 #ifndef SPEC_PROJECT1
-    strcpy((char*)(decode_ASCII_to_[(uchar)left_quocket]),   "«");
+    strcpy((char*)(decode_ASCII_to_[(uchar)left_quocket]),   "\xab");
 #else
     strcpy(decode_ASCII_to_[left_quocket],"<<");
 #endif
-    strcpy((char*)(decode_ASCII_to_[(uchar)right_quocket]),  "»");
-    strcpy((char*)(decode_ASCII_to_[(uchar)low_quotes  ]),   "„");
+    strcpy((char*)(decode_ASCII_to_[(uchar)right_quocket]),  "\xbb");
+    strcpy((char*)(decode_ASCII_to_[(uchar)low_quotes  ]),   "\x84");
     strcpy((char*)(decode_ASCII_to_[(uchar)liga_rt     ]),   "rt");
     strcpy((char*)(decode_ASCII_to_[(uchar)AA_left_accent    ]),   "\xC0");
     strcpy((char*)(decode_ASCII_to_[(uchar)a_left_accent     ]),   "\xE0");
@@ -2789,16 +2789,16 @@ if( CodePages[language]==CSTR_ANSI_CHARSET    )
 
 if( CodePages[language]==CSTR_RUSSIAN_CHARSET  )
     {
-    strcpy((char*)(decode_ASCII_to_[(uchar)r_cu_d     ]),   "д");
-    strcpy((char*)(decode_ASCII_to_[(uchar)r_cu_g     ]),   "д");
-    strcpy((char*)(decode_ASCII_to_[(uchar)r_cu_m     ]),   "т");
-    strcpy((char*)(decode_ASCII_to_[(uchar)r_cu_u     ]),   "и");
-    strcpy((char*)(decode_ASCII_to_[(uchar)r_cu_z     ]),   "г");
-    strcpy((char*)(decode_ASCII_to_[(uchar)r_cu_a     ]),   "а");
-    strcpy((char*)(decode_ASCII_to_[(uchar)r_EE_2dot  ]),   "Ё");
-    strcpy((char*)(decode_ASCII_to_[(uchar)r_e_2dot   ]),   "ё");
+    strcpy((char*)(decode_ASCII_to_[(uchar)r_cu_d     ]),   "\xe4");
+    strcpy((char*)(decode_ASCII_to_[(uchar)r_cu_g     ]),   "\xe4");
+    strcpy((char*)(decode_ASCII_to_[(uchar)r_cu_m     ]),   "\xf2");
+    strcpy((char*)(decode_ASCII_to_[(uchar)r_cu_u     ]),   "\xe8");
+    strcpy((char*)(decode_ASCII_to_[(uchar)r_cu_z     ]),   "\xe3");
+    strcpy((char*)(decode_ASCII_to_[(uchar)r_cu_a     ]),   "\xe0");
+    strcpy((char*)(decode_ASCII_to_[(uchar)r_EE_2dot  ]),   "\xa8");
+    strcpy((char*)(decode_ASCII_to_[(uchar)r_e_2dot   ]),   "\xb8");
     strcpy((char*)(decode_ASCII_to_[(uchar)0xC3       ]),   "_#_");
-    strcpy((char*)(decode_ASCII_to_[(uchar)low_quotes_rus  ]),   "„");
+    strcpy((char*)(decode_ASCII_to_[(uchar)low_quotes_rus  ]),   "\x84");
     }
 
 if( CodePages[language]==CSTR_EASTEUROPE_CHARSET )
@@ -2819,12 +2819,12 @@ if( CodePages[language]==CSTR_EASTEUROPE_CHARSET )
     strcpy((char*)(decode_ASCII_to_[(uchar)liga_inv_exm]),   "_!!_");
     strcpy((char*)(decode_ASCII_to_[(uchar)liga_inv_qm ]),   "_??_");
     strcpy((char*)(decode_ASCII_to_[(uchar)liga_bull   ]),   "\xB0");
-    strcpy((char*)(decode_ASCII_to_[(uchar)left_quocket]),   "«");
-    strcpy((char*)(decode_ASCII_to_[(uchar)right_quocket]),  "»");
-    strcpy((char*)(decode_ASCII_to_[(uchar)low_quotes  ]),   "„");
+    strcpy((char*)(decode_ASCII_to_[(uchar)left_quocket]),   "\xab");
+    strcpy((char*)(decode_ASCII_to_[(uchar)right_quocket]),  "\xbb");
+    strcpy((char*)(decode_ASCII_to_[(uchar)low_quotes  ]),   "\x84");
     strcpy((char*)(decode_ASCII_to_[(uchar)liga_rt     ]),   "rt");
 
-	// Список букв cp1250
+	// РЎРїРёСЃРѕРє Р±СѓРєРІ cp1250
 	list_latin_letters();
 
     }
@@ -2850,12 +2850,12 @@ if( CodePages[language]==BALTIC_CHARSET )
     strcpy((char*)(decode_ASCII_to_[(uchar)liga_exm    ]),   "_!_");
     strcpy((char*)(decode_ASCII_to_[(uchar)liga_qm     ]),   "_?_");
     strcpy((char*)(decode_ASCII_to_[(uchar)liga_bull   ]),   "\x95");
-    strcpy((char*)(decode_ASCII_to_[(uchar)left_quocket]),   "«");
-    strcpy((char*)(decode_ASCII_to_[(uchar)right_quocket]),  "»");
-    strcpy((char*)(decode_ASCII_to_[(uchar)low_quotes  ]),   "„");
+    strcpy((char*)(decode_ASCII_to_[(uchar)left_quocket]),   "\xab");
+    strcpy((char*)(decode_ASCII_to_[(uchar)right_quocket]),  "\xbb");
+    strcpy((char*)(decode_ASCII_to_[(uchar)low_quotes  ]),   "\x84");
     strcpy((char*)(decode_ASCII_to_[(uchar)liga_rt     ]),   "rt");
 
-	// Список букв cp1257
+	// РЎРїРёСЃРѕРє Р±СѓРєРІ cp1257
 	list_baltic_letters();
 
     }
@@ -2881,12 +2881,12 @@ if( CodePages[language]==TURKISH_CHARSET )
     strcpy((char*)(decode_ASCII_to_[(uchar)liga_j		 ]),"_j_");
     strcpy((char*)(decode_ASCII_to_[(uchar)liga_exm		 ]),"_!_");
     strcpy((char*)(decode_ASCII_to_[(uchar)liga_qm		 ]),"_?_");
-    strcpy((char*)(decode_ASCII_to_[(uchar)left_quocket	 ]),"«");
-    strcpy((char*)(decode_ASCII_to_[(uchar)right_quocket	 ]),"»");
-    strcpy((char*)(decode_ASCII_to_[(uchar)low_quotes	 ]),"„");
+    strcpy((char*)(decode_ASCII_to_[(uchar)left_quocket	 ]),"\xab");
+    strcpy((char*)(decode_ASCII_to_[(uchar)right_quocket	 ]),"\xbb");
+    strcpy((char*)(decode_ASCII_to_[(uchar)low_quotes	 ]),"\x84");
     strcpy((char*)(decode_ASCII_to_[(uchar)liga_rt		 ]),"rt");
 
-	// Список букв cp1254
+	// РЎРїРёСЃРѕРє Р±СѓРєРІ cp1254
 	list_turkish_letters();
 
     }
@@ -2940,7 +2940,7 @@ return (lang==PUMA_LANG_RUSSIAN ||lang==PUMA_LANG_UKRAINIAN ||
 //************************************************************
 void list_latin_letters()	// 05.09.2000 E.P.
 {
-// Список букв cp1250
+// РЎРїРёСЃРѕРє Р±СѓРєРІ cp1250
 
 uchar tab[] = {
 
@@ -2985,9 +2985,9 @@ uchar tab[] = {
 
 uchar *p;
 
-	// Здесь нужно оставить код без изменения,
-	// а вот в ROUT/CodeTables.cpp функция fromcp1250_to_cp852()
-	// перекодирует из cp1250 в cp852. См. ROUT/CodeTables.cpp.
+	// Р—РґРµСЃСЊ РЅСѓР¶РЅРѕ РѕСЃС‚Р°РІРёС‚СЊ РєРѕРґ Р±РµР· РёР·РјРµРЅРµРЅРёСЏ,
+	// Р° РІРѕС‚ РІ ROUT/CodeTables.cpp С„СѓРЅРєС†РёСЏ fromcp1250_to_cp852()
+	// РїРµСЂРµРєРѕРґРёСЂСѓРµС‚ РёР· cp1250 РІ cp852. РЎРј. ROUT/CodeTables.cpp.
 	for (p = tab; *p; p++)
 		{
 		uchar c = *p;
@@ -2999,7 +2999,7 @@ uchar *p;
 //************************************************************
 void list_baltic_letters()	// 09.07.2001 E.P.
 {
-// Список букв cp1257
+// РЎРїРёСЃРѕРє Р±СѓРєРІ cp1257
 
 uchar tab[] = {
 	AA_2dot_accent			,a_2dot_accent			,
@@ -3037,7 +3037,7 @@ uchar *p;
 //************************************************************
 void list_turkish_letters()	// 20.05.2002 E.P.
 {
-// Список букв cp1254
+// РЎРїРёСЃРѕРє Р±СѓРєРІ cp1254
 
 uchar tab[] = {
 	OO_2dot_accent			,o_2dot_accent			,
