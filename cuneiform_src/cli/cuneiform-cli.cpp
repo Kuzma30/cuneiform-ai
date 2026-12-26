@@ -374,8 +374,7 @@ static bool readSample(const rdoc::Image &img, const char *name, bool whole, lon
 // child down. False if the reading fails.
 static bool sampleReadability(const rdoc::Image &img, const char *name, bool whole, long &confirmed, long &letters)
 {
-#if defined(_WIN32) || defined(__SANITIZE_ADDRESS__)
-    // (AddressSanitizer reports nothing from a child that faults, and spins)
+#ifdef _WIN32
     return readSample(img, name, whole, confirmed, letters);
 #else
     // CF_GEOMETRY_NOFORK: in this process, for debugging tools that do not

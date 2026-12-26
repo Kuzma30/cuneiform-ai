@@ -55,7 +55,8 @@ Changes in version 1.2.0
 - Unicode output in every language; character literals of the recognizer
   that an earlier conversion to UTF-8 had garbled are restored (Russian
   text, among others, is read better)
-- memory errors fixed (AddressSanitizer runs clean on the test pages)
+- memory errors fixed (AddressSanitizer and valgrind run clean on the
+  test pages)
 - all sources are UTF-8
 - tests: regression pages in all formats, an API test, the UNLV accuracy
   test (see Testing)
@@ -259,6 +260,15 @@ python3 tests/unlv/unlv_accuracy.py run --data ~/unlv --out distort \
     --cuneiform builddir/cuneiform --sets bus,news --limit 20 \
     --distort none,rot:5,rot:10,rot:30,turn:90,turn:180,persp:0.05 \
     [--cuneiform-args "--deskew off --orientation off"]
+
+The test pages also run clean under AddressSanitizer and valgrind. A
+build with -fsanitize=address from GCC 12 or an older Clang can die
+before main ("AddressSanitizer:DEADLYSIGNAL" without end) on kernels
+that randomize addresses with 32 bits (vm.mmap_rnd_bits=32): run it
+under setarch $(uname -m) -R, set vm.mmap_rnd_bits to 28 or use a newer
+compiler:
+
+setarch $(uname -m) -R tests/regress.sh asan-builddir asan-out
 
 Word accuracy on the first 20 pages of bus and news, whole pages, with
 Cuneiform's own straightening and turning and without:
