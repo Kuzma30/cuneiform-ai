@@ -49,7 +49,7 @@ There are known limitations in this port. Among these are the following:
 - tables are recognized when they are ruled, or when their columns are
   set apart by white space; the cells must be plain text
 - PDF input must be scanned pages: a page without an image (text only) is
-  skipped, encrypted files are not read, nor JBIG2 or JPEG 2000 images
+  skipped, and encrypted files are not read
 
 Patches to fix any of these issues are gladly accepted.
 
@@ -102,10 +102,13 @@ For MinGW and Cygwin, cd into your build tree and run "mingw32-make" or "make".
 
 Further info on configuration and running
 
-Cuneiform reads BMP and PNM (PBM, PGM, PPM) images and scanned PDF files
-itself, and PNG, JPEG and TIFF images when libpng, libjpeg and libtiff are
-found at build time (zlib is required). TIFF, PNM and PDF files of several
-pages are recognized page by page. If you have ImageMagick++ on your system,
+Cuneiform reads BMP, PNM (PBM, PGM, PPM) and JBIG2 images and scanned PDF
+files itself, and PNG, JPEG and TIFF images when libpng, libjpeg and libtiff
+are found at build time (zlib is required). In PDF files it decodes CCITT
+fax (G4 always, G3 with libtiff), JBIG2 (with its own decoder: generic,
+refinement, symbol and text, halftone regions, arithmetic or Huffman coded,
+and MMR) and, when openjpeg is found, JPEG 2000 images. TIFF, PNM, JBIG2
+and PDF files of several pages are recognized page by page. If you have ImageMagick++ on your system,
 Cuneiform autodetects and builds against it, and then also reads any other
 image that ImageMagick knows how to open.
 

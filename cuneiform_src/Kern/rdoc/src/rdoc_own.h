@@ -52,6 +52,33 @@ Bytes EncodePng(const Image &img);
 Bytes EncodeJpeg(const Image &img, int quality);
 bool DecodeJpeg(const uint8_t *data, size_t size, Image &img, std::string &err, bool invertCmyk = true);
 
+// JPEG 2000, a JP2 file or a bare codestream, if compiled with openjpeg.
+// The colour components as decoded (alpha channels dropped, palettes
+// applied), each brought to the size of the image and to 8 bits, unless
+// indices is set (samples of an Indexed colour space are kept as they are);
+// sYCC becomes RGB. Samples interleaved, n a pixel.
+struct Jpx
+{
+	int w = 0, h = 0, n = 0;
+	bool cmyk = false;	// what the file says, when n is 4
+	Bytes samples;
+};
+bool DecodeJpx(const uint8_t *data, size_t size, bool indices, Jpx &out, std::string &err);
+
+// A bilevel page: 1 is black, rows of (w + 7) / 8 bytes, as JBIG2 has it.
+struct Bilevel
+{
+	int w = 0, h = 0, dpiX = 0, dpiY = 0;
+	Bytes bits;
+};
+// JBIG2 (ITU T.88) as PDF embeds it: segments without the file header,
+// those of the JBIG2Globals stream first (globals may be null).
+bool DecodeJbig2Embedded(const uint8_t *data, size_t size, const uint8_t *globals, size_t globalsSize,
+	Bilevel &page, std::string &err);
+// MMR (ITU T.6, CCITT G4) coded w x h bitmap, 1 is black; an EOFB ends it
+// early. used: the bytes taken, the last one whole.
+bool DecodeMmr(const uint8_t *data, size_t size, int w, int h, Bytes &bits, size_t &used, std::string &err);
+
 // Readers, each nullptr if the data is not its format.
 std::unique_ptr<ImageFile> OpenBmp(Bytes &&data, std::string &err);
 std::unique_ptr<ImageFile> OpenPnm(Bytes &&data, std::string &err);
@@ -59,6 +86,7 @@ std::unique_ptr<ImageFile> OpenPng(Bytes &&data, std::string &err);
 std::unique_ptr<ImageFile> OpenJpeg(Bytes &&data, std::string &err);
 std::unique_ptr<ImageFile> OpenTiff(Bytes &&data, std::string &err);
 std::unique_ptr<ImageFile> OpenPdf(Bytes &&data, std::string &err);
+std::unique_ptr<ImageFile> OpenJbig2(Bytes &&data, std::string &err);
 
 // Decodes CCITT G3/G4 data (K as in PDF) with libtiff into packed rows of
 // samples: black is 1 if blackIs1, else 0, as the PDF filter gives them.

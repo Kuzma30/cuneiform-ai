@@ -344,7 +344,7 @@ static Bool is_stick(struct extr *ex)
  int32_t aval[VERTMAX];                                              //20.02.97
 
  memset(line,0,H*sizeof(*line));
- memset(hw,0,(W+1)*sizeof(*hw));
+ memset(hw,0,sizeof(hw));	// all of it: hw[w+1] below may be past W
  incl=(ex->incl-INCL0)*DELINCL;
  x0=ex->x-dl;
  for (n=i=0; i<nval; i++)
@@ -374,7 +374,7 @@ static Bool is_stick(struct extr *ex)
    if (hw[i]==m) w1=i;
   }
  w=(w+w1)/2;
- if (5*(hw[w]+(hw[w-1]+hw[w+1])/2)<ps) return TRUE;
+ if (5*(hw[w]+((w>0?hw[w-1]:0)+(w<HORMAX?hw[w+1]:0))/2)<ps) return TRUE;
 
  for (y=0; y<H; y++)
   if (!line[y])

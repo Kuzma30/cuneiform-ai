@@ -1,0 +1,72 @@
+% Recognized by Cuneiform
+\documentclass[10pt]{article}
+\usepackage[paperwidth=595.3pt,paperheight=841.9pt,left=45.0pt,right=45.0pt,top=36.0pt,bottom=36.0pt]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[english]{babel}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{array}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5\baselineskip}
+\pagestyle{empty}
+\title{pages\_jb2.jb2}
+\begin{document}
+
+{\raggedright {\Large \textbf{Harvest Report}}\par}
+
+\noindent\begin{tabular}{p{96.3pt}p{72.2pt}p{72.3pt}p{84.1pt}}
+\hline
+\multicolumn{1}{|p{96.3pt}|}{{\raggedright \textbf{Field}\par}} & \multicolumn{2}{p{156.6pt}|}{{\raggedright \textbf{Grain}\par}} & \multicolumn{1}{p{84.1pt}|}{{\raggedright \textbf{Notes}\par}} \\
+\hline
+\multicolumn{1}{|p{96.3pt}|}{\multirow{2}{96.3pt}{{\raggedright North\\
+meadow\par}}} & \multicolumn{1}{p{72.2pt}|}{{\raggedright Wheat\par}} & \multicolumn{1}{p{72.3pt}|}{{\raggedright Barley\par}} & \multicolumn{1}{p{84.1pt}|}{{\raggedright Dry spring\par}} \\
+\cline{2-4}
+\multicolumn{1}{|p{96.3pt}|}{} & \multicolumn{1}{p{72.2pt}|}{{\raggedright 4200\par}} & \multicolumn{1}{p{72.3pt}|}{{\raggedright 3100\par}} & \multicolumn{1}{p{84.1pt}|}{{\raggedright Early rain\\
+late frost\par}} \\
+\hline
+\multicolumn{1}{|p{96.3pt}|}{{\raggedright River\par}} & \multicolumn{1}{p{72.2pt}|}{\multirow{2}{72.2pt}{{\raggedright 5150\par}}} & \multicolumn{1}{p{72.3pt}|}{\multirow{2}{72.3pt}{{\raggedright 2800\par}}} & \multicolumn{1}{p{84.1pt}|}{{\raggedright Flooded\par}} \\
+\cline{1-1}\cline{4-4}
+\multicolumn{1}{|p{96.3pt}|}{{\raggedright Hill\par}} & \multicolumn{1}{p{72.2pt}|}{} & \multicolumn{1}{p{72.3pt}|}{} & \multicolumn{1}{p{84.1pt}|}{{\raggedright Fallow\par}} \\
+\hline
+\end{tabular}
+
+{\raggedright The quick brown fox jumps over the lazy dog near the river bank. Every \\
+morning the old miller opened the gates and watched the water turn the \\
+heavy wheel. Bread from his flour was sold in three villages, and people \\
+said it was the best in the whole valley. In winter the river froze, the \\
+wheel stopped, and the miller mended sacks and told stories to the \\
+children who came to skate on the pond behind the mill.\par}
+
+\clearpage
+
+{\raggedright \textbf{Mill Output by Season}\par}
+
+\noindent\begin{tabular}{p{108.4pt}p{84.3pt}p{84.3pt}p{84.1pt}}
+\hline
+\multicolumn{1}{|p{108.4pt}|}{{\raggedright \textbf{Season}\par}} & \multicolumn{1}{p{84.3pt}|}{{\raggedright \textbf{Flour}\par}} & \multicolumn{1}{p{84.3pt}|}{{\raggedright \textbf{Bread}\par}} & \multicolumn{1}{p{84.1pt}|}{{\raggedright \textbf{Price}\par}} \\
+\hline
+\multicolumn{1}{|p{108.4pt}|}{{\raggedright Spring\par}} & \multicolumn{1}{p{84.3pt}|}{{\raggedright 1250\par}} & \multicolumn{1}{p{84.3pt}|}{{\raggedright 840\par}} & \multicolumn{1}{p{84.1pt}|}{{\raggedright 12.50\par}} \\
+\hline
+\multicolumn{1}{|p{108.4pt}|}{{\raggedright Summer\par}} & \multicolumn{1}{p{84.3pt}|}{{\raggedright 1780\par}} & \multicolumn{1}{p{84.3pt}|}{{\raggedright 1120\par}} & \multicolumn{1}{p{84.1pt}|}{{\raggedright 11.75\par}} \\
+\hline
+\multicolumn{1}{|p{108.4pt}|}{{\raggedright Autumn\par}} & \multicolumn{1}{p{84.3pt}|}{{\raggedright 2310\par}} & \multicolumn{1}{p{84.3pt}|}{{\raggedright 1460\par}} & \multicolumn{1}{p{84.1pt}|}{{\raggedright 10.90\par}} \\
+\hline
+\multicolumn{1}{|p{108.4pt}|}{{\raggedright Winter\par}} & \multicolumn{1}{p{84.3pt}|}{{\raggedright 420\par}} & \multicolumn{1}{p{84.3pt}|}{{\raggedright 390\par}} & \multicolumn{1}{p{84.1pt}|}{{\raggedright 14.20\par}} \\
+\hline
+\end{tabular}
+
+{\raggedright The quick brown fox jumps over the lazy dog near the river bank. Every \\
+morning the old miller opened the gates and watched the water turn the \\
+heavy wheel. Bread from his flour was sold in three villages, and people \\
+said it was the best in the whole valley. In winter the river froze, the \\
+wheel stopped, and the miller mended sacks and told stories to the \\
+children who came to skate on the pond behind the mill.\par}
+
+\end{document}

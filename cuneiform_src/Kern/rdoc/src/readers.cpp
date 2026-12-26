@@ -1,4 +1,5 @@
-// Image readers: BMP, PNM, PNG, JPEG, TIFF; format detection.
+// Image readers: BMP, PNM, PNG, JPEG, TIFF; JPEG 2000 for PDF; format
+// detection. JBIG2 is in jbig2.cpp, PDF in pdf_read.cpp.
 #include "rdoc_own.h"
 
 #include <algorithm>
@@ -13,6 +14,9 @@
 #endif
 #ifdef RDOC_HAVE_TIFF
 #include <tiffio.h>
+#endif
+#ifdef RDOC_HAVE_OPENJPEG
+#include <openjpeg.h>
 #endif
 
 namespace rdoc {
@@ -853,9 +857,180 @@ bool DecodeCcitt(const uint8_t *data, size_t size, int w, int h, int k, bool bla
 	return true;
 }
 #else
-bool DecodeCcitt(const uint8_t *, size_t, int, int, int, bool, bool, bool, Bytes &, std::string &err)
+bool DecodeCcitt(const uint8_t *data, size_t size, int w, int h, int k, bool blackIs1,
+	bool byteAlign, bool, Bytes &samples, std::string &err)
 {
-	err = "CCITT fax images need libtiff, which was not found";
+	// G4 without byte alignment is MMR, which the JBIG2 decoder has
+	if (k >= 0 || byteAlign) {
+		err = "CCITT G3 fax images need libtiff, which was not found";
+		return false;
+	}
+	size_t used;
+	if (!DecodeMmr(data, size, w, h, samples, used, err))
+		return false;
+	if (!blackIs1)
+		for (uint8_t &v : samples)
+			v = (uint8_t)~v;
+	return true;
+}
+#endif
+
+#ifdef RDOC_HAVE_OPENJPEG
+namespace {
+
+struct JpxSource
+{
+	const uint8_t *data;
+	size_t size, pos;
+};
+
+OPJ_SIZE_T JpxRead(void *buf, OPJ_SIZE_T n, void *user)
+{
+	JpxSource *s = static_cast<JpxSource *>(user);
+	if (s->pos >= s->size)
+		return (OPJ_SIZE_T)-1;
+	n = std::min<OPJ_SIZE_T>(n, s->size - s->pos);
+	memcpy(buf, s->data + s->pos, n);
+	s->pos += n;
+	return n;
+}
+
+OPJ_OFF_T JpxSkip(OPJ_OFF_T n, void *user)
+{
+	JpxSource *s = static_cast<JpxSource *>(user);
+	if (n < 0)
+		n = -(OPJ_OFF_T)std::min<size_t>((size_t)-n, s->pos);
+	else
+		n = (OPJ_OFF_T)std::min<size_t>((size_t)n, s->size - s->pos);
+	s->pos += n;
+	return n;
+}
+
+OPJ_BOOL JpxSeek(OPJ_OFF_T n, void *user)
+{
+	JpxSource *s = static_cast<JpxSource *>(user);
+	if (n < 0 || (uint64_t)n > s->size)
+		return OPJ_FALSE;
+	s->pos = (size_t)n;
+	return OPJ_TRUE;
+}
+
+void JpxError(const char *msg, void *user)
+{
+	std::string *e = static_cast<std::string *>(user);
+	if (e->empty()) {
+		*e = msg;
+		while (!e->empty() && (e->back() == '\n' || e->back() == ' '))
+			e->pop_back();
+	}
+}
+
+void JpxQuiet(const char *, void *) {}
+
+} // namespace
+
+bool DecodeJpx(const uint8_t *data, size_t size, bool indices, Jpx &out, std::string &err)
+{
+	static const uint8_t kJp2[] = {0, 0, 0, 0x0C, 'j', 'P', ' ', ' ', 0x0D, 0x0A, 0x87, 0x0A};
+	bool jp2 = size >= sizeof kJp2 && memcmp(data, kJp2, sizeof kJp2) == 0;
+	if (!jp2 && !(size >= 2 && data[0] == 0xFF && data[1] == 0x4F)) {
+		err = "not JPEG 2000 data";
+		return false;
+	}
+	std::string why;
+	opj_codec_t *codec = opj_create_decompress(jp2 ? OPJ_CODEC_JP2 : OPJ_CODEC_J2K);
+	opj_set_error_handler(codec, JpxError, &why);
+	opj_set_warning_handler(codec, JpxQuiet, nullptr);
+	opj_set_info_handler(codec, JpxQuiet, nullptr);
+	opj_dparameters_t params;
+	opj_set_default_decoder_parameters(&params);
+	opj_setup_decoder(codec, &params);
+	JpxSource src = {data, size, 0};
+	opj_stream_t *stream = opj_stream_create(OPJ_J2K_STREAM_CHUNK_SIZE, OPJ_TRUE);
+	opj_stream_set_user_data(stream, &src, nullptr);
+	opj_stream_set_user_data_length(stream, size);
+	opj_stream_set_read_function(stream, JpxRead);
+	opj_stream_set_skip_function(stream, JpxSkip);
+	opj_stream_set_seek_function(stream, JpxSeek);
+	opj_image_t *image = nullptr;
+	bool ok = opj_read_header(stream, codec, &image) != 0;
+	if (ok) {
+		int64_t w = (int64_t)image->x1 - image->x0, h = (int64_t)image->y1 - image->y0;
+		ok = CheckSize(w, h, "JPEG 2000 image", err);
+		if (!ok)
+			why = err;
+	}
+	ok = ok && opj_decode(codec, stream, image) && opj_end_decompress(codec, stream);
+	opj_stream_destroy(stream);
+	opj_destroy_codec(codec);
+	if (!ok) {
+		err = why.empty() ? "damaged JPEG 2000 image" : "JPEG 2000: " + why;
+		if (image)
+			opj_image_destroy(image);
+		return false;
+	}
+
+	std::vector<const opj_image_comp_t *> comps;
+	for (OPJ_UINT32 i = 0; i < image->numcomps; i++)
+		if (!image->comps[i].alpha && image->comps[i].data && image->comps[i].w && image->comps[i].h)
+			comps.push_back(&image->comps[i]);
+	if (comps.size() == 2)
+		comps.resize(1);	// grey and an undeclared alpha
+	if (comps.size() > 4)
+		comps.resize(4);
+	if (comps.empty()) {
+		opj_image_destroy(image);
+		err = "JPEG 2000 image without colour components";
+		return false;
+	}
+	// the size of the image is that of the first component times its
+	// subsampling; the others are repeated to it
+	const opj_image_comp_t *c0 = comps[0];
+	int w = (int)c0->w, h = (int)c0->h;
+	int n = (int)comps.size();
+	out.w = w;
+	out.h = h;
+	out.n = n;
+	out.cmyk = n == 4 && image->color_space == OPJ_CLRSPC_CMYK;
+	out.samples.assign((size_t)w * h * n, 0);
+	for (int c = 0; c < n; c++) {
+		const opj_image_comp_t *cp = comps[c];
+		int prec = (int)cp->prec;
+		if (prec < 1 || prec > 31)
+			prec = 8;
+		int64_t offset = cp->sgnd ? (int64_t)1 << (prec - 1) : 0, maxv = ((int64_t)1 << prec) - 1;
+		for (int y = 0; y < h; y++) {
+			// its pixel under the first component's (x, y)
+			size_t cy = std::min<size_t>((size_t)((uint64_t)y * c0->dy / cp->dy), cp->h - 1);
+			const OPJ_INT32 *row = cp->data + cy * cp->w;
+			uint8_t *o = &out.samples[(size_t)y * w * n + c];
+			for (int x = 0; x < w; x++, o += n) {
+				size_t cx = std::min<size_t>((size_t)((uint64_t)x * c0->dx / cp->dx), cp->w - 1);
+				int64_t v = std::clamp<int64_t>((int64_t)row[cx] + offset, 0, maxv);
+				if (indices)
+					*o = (uint8_t)std::min<int64_t>(v, 255);
+				else if (prec >= 8)
+					*o = (uint8_t)(v >> (prec - 8));
+				else
+					*o = (uint8_t)(v * 255 / maxv);
+			}
+		}
+	}
+	if (n == 3 && !indices && image->color_space == OPJ_CLRSPC_SYCC) {
+		for (size_t i = 0; i + 2 < out.samples.size(); i += 3) {
+			double y = out.samples[i], cb = out.samples[i + 1] - 128.0, cr = out.samples[i + 2] - 128.0;
+			out.samples[i] = (uint8_t)std::clamp(y + 1.402 * cr + 0.5, 0.0, 255.0);
+			out.samples[i + 1] = (uint8_t)std::clamp(y - 0.344136 * cb - 0.714136 * cr + 0.5, 0.0, 255.0);
+			out.samples[i + 2] = (uint8_t)std::clamp(y + 1.772 * cb + 0.5, 0.0, 255.0);
+		}
+	}
+	opj_image_destroy(image);
+	return true;
+}
+#else
+bool DecodeJpx(const uint8_t *, size_t, bool, Jpx &, std::string &err)
+{
+	err = "JPEG 2000 images need openjpeg, which was not found";
 	return false;
 }
 #endif
@@ -941,6 +1116,8 @@ std::unique_ptr<ImageFile> ImageFile::Open(const std::string &path, std::string 
 		f = OpenJpeg(std::move(data), why);
 	else if (starts("II*\0", 4) || starts("MM\0*", 4))
 		f = OpenTiff(std::move(data), why);
+	else if (starts("\x97JB2\r\n\x1A\n", 8))
+		f = OpenJbig2(std::move(data), why);
 	else if (data.size() > 2 && data[0] == 'P' && data[1] >= '1' && data[1] <= '6' && isspace(data[2]))
 		f = OpenPnm(std::move(data), why);
 	else {
@@ -961,7 +1138,7 @@ std::unique_ptr<ImageFile> ImageFile::Open(const std::string &path, std::string 
 
 std::string InputFormats()
 {
-	std::string s = "bmp pnm";
+	std::string s = "bmp pnm jbig2";
 #ifdef RDOC_HAVE_PNG
 	s += " png";
 #endif

@@ -44,7 +44,7 @@ if(ImageMagick_Magick++_FOUND)
     set(cli_ext_libs ${ImageMagick_Magick++_LIBRARY})
 else()
     set(USE_MAGICK FALSE)
-    message(STATUS "ImageMagick++ not found. Only uncompressed BMP images supported.")
+    message(STATUS "ImageMagick++ not found: the formats rdoc reads, no others.")
 endif()
 
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Kern/include/config.h.in ${CMAKE_CURRENT_BINARY_DIR}/Kern/include/config.h)

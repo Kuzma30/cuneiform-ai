@@ -2,8 +2,8 @@
 # Regression test: OCR every sample image in several output formats and
 # compare with reference outputs. Images under tests/data/synth are made by
 # tests/make_images.py and stored gzipped; files of other formats (TIFF,
-# PDF, PNG, JPEG, several pages) under tests/data/inputs by
-# tests/make_inputs.py.
+# PDF with CCITT, JBIG2 and JPEG 2000 images, JBIG2, PNG, JPEG, several
+# pages) under tests/data/inputs by tests/make_inputs.py.
 #   tests/regress.sh <build-dir> <out-dir> [ref-dir]
 # Without ref-dir it only produces outputs (use this to create references).
 # Reference outputs of the current tree are kept in tests/expected; to refresh
@@ -50,7 +50,10 @@ tests/data/inputs/colour.png|eng|
 tests/data/inputs/colour.jpg|eng|
 tests/data/inputs/xrefstream.pdf|eng|
 tests/data/inputs/rebuild.pdf|eng|
-tests/data/inputs/g3.pdf|eng|"
+tests/data/inputs/g3.pdf|eng|
+tests/data/inputs/jbig2.pdf|eng|
+tests/data/inputs/pages.jb2|eng|
+tests/data/inputs/jpx.pdf|eng|"
 while IFS='|' read img lang extra; do
   base=$(basename "$img" .gz); ext=${base##*.}; name=${base%.*}
   # colour.png is colour_png: the names of the outputs stay apart

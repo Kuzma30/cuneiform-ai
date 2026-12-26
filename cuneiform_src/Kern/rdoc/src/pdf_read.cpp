@@ -1180,7 +1180,16 @@ bool PdfPages::Decode(const Drawn &d, Image &img, std::string &err)
 	int n = 1, baseN = 0;
 	Bytes lookup;
 	bool separation = false;
-	if (!mask && filter != "JPXDecode" && !ColourSpace(s["ColorSpace"], d.resources, n, baseN, lookup, separation)) {
+	bool jpxColourSpace = false;	// JPEG 2000 with a colour space given, which wins over the file's
+	if (!mask && filter == "JPXDecode") {
+		jpxColourSpace = !doc_.Resolve(s["ColorSpace"]).Is(Obj::Null) &&
+			ColourSpace(s["ColorSpace"], d.resources, n, baseN, lookup, separation);
+		if (!jpxColourSpace) {
+			n = 1;
+			baseN = 0;
+			separation = false;
+		}
+	} else if (!mask && !ColourSpace(s["ColorSpace"], d.resources, n, baseN, lookup, separation)) {
 		if (filter != "DCTDecode") {
 			err = "unsupported colour space";
 			return false;
@@ -1201,12 +1210,53 @@ bool PdfPages::Decode(const Drawn &d, Image &img, std::string &err)
 		return true;
 	}
 	if (filter == "JPXDecode") {
-		err = "JPEG 2000 images are not supported";
-		return false;
+		Jpx jpx;
+		if (!DecodeJpx(data.data(), data.size(), baseN != 0, jpx, err))
+			return false;
+		w = jpx.w;	// the codestream knows better than the dictionary
+		h = jpx.h;
+		if (!jpxColourSpace)
+			n = jpx.n;	// 1 grey, 3 RGB, 4 CMYK
+		else if (jpx.n < n) {
+			err = "JPEG 2000 image with fewer components than its colour space";
+			return false;
+		}
+		if (jpx.n != n) {	// more components than the colour space: the first ones
+			Bytes cut((size_t)w * h * n);
+			for (size_t i = 0, j = 0; i < cut.size(); i += n, j += jpx.n)
+				memcpy(&cut[i], &jpx.samples[j], n);
+			jpx.samples.swap(cut);
+		}
+		data.swap(jpx.samples);
+		bpc = 8;
+		inverted = mask && inverted;	// Decode counts only for masks here
 	}
 	if (filter == "JBIG2Decode") {
-		err = "JBIG2 images are not supported";
-		return false;
+		const Obj &globalsRef = doc_.Resolve(parms["JBIG2Globals"]);
+		Bytes globals;
+		if (globalsRef.Is(Obj::Stream)) {
+			std::string gFilter;
+			Obj gParms;
+			if (!doc_.StreamData(globalsRef, globals, gFilter, gParms, err))
+				return false;
+			if (!gFilter.empty()) {
+				err = "JBIG2 globals with the filter " + gFilter;
+				return false;
+			}
+		}
+		Bilevel page;
+		if (!DecodeJbig2Embedded(data.data(), data.size(), globals.empty() ? nullptr : globals.data(),
+			globals.size(), page, err))
+			return false;
+		// to PDF samples, 0 black, cut or padded with white to the dictionary's size
+		size_t sIn = ((size_t)page.w + 7) / 8, sOut = ((size_t)w + 7) / 8;
+		Bytes rows(sOut * h, 0xFF);
+		for (int y = 0; y < h && y < page.h; y++)
+			for (size_t i = 0; i < std::min(sIn, sOut); i++)
+				rows[sOut * y + i] = (uint8_t)~page.bits[sIn * y + i];
+		data.swap(rows);
+		bpc = 1;
+		n = 1;
 	}
 	if (filter == "CCITTFaxDecode") {
 		int k = parms["K"].Is(Obj::Num) ? parms["K"].Int() : 0;
