@@ -745,7 +745,7 @@ if( !w || !h )
 if( let )
     {
     name = stdAnsiToAscii((uchar)let);
-    if( memchr("№",let,1) )
+    if( memchr("\xb9",let,1) )
         name=let;
     pmin=letters_prop_table_rus[name].pmin;
     pmax=letters_prop_table_rus[name].pmax;

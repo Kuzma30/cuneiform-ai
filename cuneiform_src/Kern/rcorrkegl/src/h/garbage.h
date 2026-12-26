@@ -63,7 +63,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define  RELY_LET  220       //граница высокой оценки
 
-static const uchar stick_like[]={"/\\<>(){}[]!1ГгТтIiJjlrTtf"};   //"палочные" буквы
+static const uchar stick_like[]={"/\\<>(){}[]!1\xc3\xe3\xd2\xf2IiJjlrTtf"};   //"палочные" буквы
 
 //Для заведомо хорошего фрагмента
 

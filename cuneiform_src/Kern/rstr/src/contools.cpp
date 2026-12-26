@@ -1128,7 +1128,7 @@ int16_t nv;
     // Oleg : 06-09-1994 : not exist '698' - bonus 0
    else
     { // Oleg : 06-09-1994 : exist any '698'-version
-    nv=get_nvers(C,'Ћ');
+    nv=get_nvers(C,'\x8e');
     if( nv>=0 )
       cell_bonus(C, &(C->vers[nv]), -2);            // monus O
     }

@@ -86,8 +86,8 @@ extern Bool32   p2_msk_inc(CSTR_rast    rst);
 
 static uchar left_limit_word[] =" .";
 static uchar right_limit_word[]=" .,"
-"Р"
-   "ЭЮ\'\":/\x1f";
+"\xd0"
+   "\xdd\xde\'\":/\x1f";
 static CSTR_rast erect_next_word(CSTR_rast cs)
 {
 CSTR_rast       c=cs;

@@ -92,25 +92,25 @@ static uchar *english_voc[]={
   (uchar*)("\0") // end of word list
 };
 static uchar *russian_voc[]={
-  (uchar*)("Є Є"),            (uchar*)("ҐЈ®"),
-  (uchar*)("§ "),             (uchar*)("в Є"),
-  (uchar*)("­ "),             (uchar*)("­Ґ"),
-  (uchar*)("ҐҐ"),             (uchar*)("­®"),
-  (uchar*)("®­"),             (uchar*)("®­ "),
-  (uchar*)("ў®в"),            (uchar*)("Ё"),
-  (uchar*)("б®"),             (uchar*)("ўбҐ"),
-  (uchar*)("ў"),              (uchar*)("ўбҐ©"),
-  (uchar*)("ў®"),             (uchar*)("Ї®«Ґ"),
-  (uchar*)("Ї®"),             (uchar*)("­г"),
-  (uchar*)("з б"),            (uchar*)("®"),
-  (uchar*)("зҐЈ®"),           (uchar*)(" "),
-  (uchar*)("бҐЎҐ"),           (uchar*)("¦Ґ"),
-  (uchar*)("Їа®бв®"),         (uchar*)("Є®Ј®"),
-  (uchar*)("Їа®"),            (uchar*)("зв®"),
-  (uchar*)("ва®Ґ"),           (uchar*)("би "),
-  (uchar*)("®в"),             (uchar*)("¬Јж"),
-  (uchar*)("ЈЎ ©в"),          (uchar*)("®­Ё"),
-  (uchar*)("Єв®"),
+  (uchar*)("\xaa\xa0\xaa"),            (uchar*)("\xa5\xa3\xae"),
+  (uchar*)("\xa7\xa0"),             (uchar*)("\xe2\xa0\xaa"),
+  (uchar*)("\xad\xa0"),             (uchar*)("\xad\xa5"),
+  (uchar*)("\xa5\xa5"),             (uchar*)("\xad\xae"),
+  (uchar*)("\xae\xad"),             (uchar*)("\xae\xad\xa0"),
+  (uchar*)("\xa2\xae\xe2"),            (uchar*)("\xa8"),
+  (uchar*)("\xe1\xae"),             (uchar*)("\xa2\xe1\xa5"),
+  (uchar*)("\xa2"),              (uchar*)("\xa2\xe1\xa5\xa9"),
+  (uchar*)("\xa2\xae"),             (uchar*)("\xaf\xae\xab\xa5"),
+  (uchar*)("\xaf\xae"),             (uchar*)("\xad\xe3"),
+  (uchar*)("\xe7\xa0\xe1"),            (uchar*)("\xae"),
+  (uchar*)("\xe7\xa5\xa3\xae"),           (uchar*)("\xa0"),
+  (uchar*)("\xe1\xa5\xa1\xa5"),           (uchar*)("\xa6\xa5"),
+  (uchar*)("\xaf\xe0\xae\xe1\xe2\xae"),         (uchar*)("\xaa\xae\xa3\xae"),
+  (uchar*)("\xaf\xe0\xae"),            (uchar*)("\xe7\xe2\xae"),
+  (uchar*)("\xe2\xe0\xae\xa5"),           (uchar*)("\xe1\xe8\xa0"),
+  (uchar*)("\xae\xe2"),             (uchar*)("\xac\xa3\xe6"),
+  (uchar*)("\xa3\xa1\xa0\xa9\xe2"),          (uchar*)("\xae\xad\xa8"),
+  (uchar*)("\xaa\xe2\xae"),
   (uchar*)("\0") // end of word list
 };
 static uchar *english_voc_all[]={
@@ -120,24 +120,24 @@ static uchar *english_voc_all[]={
 (uchar*)("\0")
 };
 static uchar *russian_voc_all[]={
-(uchar*)("или"),
-(uchar*)("лет"),
-(uchar*)("сил"),
-(uchar*)("ним"),
-(uchar*)("изо"),
-(uchar*)("стр"),
-(uchar*)("неё"),
-(uchar*)("её"),
-(uchar*)("нём"),
-(uchar*)("шёл"),
-(uchar*)("бог"),
+(uchar*)("\xe8\xeb\xe8"),
+(uchar*)("\xeb\xe5\xf2"),
+(uchar*)("\xf1\xe8\xeb"),
+(uchar*)("\xed\xe8\xec"),
+(uchar*)("\xe8\xe7\xee"),
+(uchar*)("\xf1\xf2\xf0"),
+(uchar*)("\xed\xe5\xb8"),
+(uchar*)("\xe5\xb8"),
+(uchar*)("\xed\xb8\xec"),
+(uchar*)("\xf8\xb8\xeb"),
+(uchar*)("\xe1\xee\xe3"),
 (uchar*)("\0")
 };
 
 static uchar *russian_voc_short[]={
-(uchar*)("тыс"),
-(uchar*)("соч"),
-(uchar*)("стр"),
-(uchar*)("рус"),
+(uchar*)("\xf2\xfb\xf1"),
+(uchar*)("\xf1\xee\xf7"),
+(uchar*)("\xf1\xf2\xf0"),
+(uchar*)("\xf0\xf3\xf1"),
 (uchar*)("\0")
 };

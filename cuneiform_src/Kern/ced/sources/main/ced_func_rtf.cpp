@@ -64,6 +64,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "cedint.h"
 #include "resource.h"
 #include "compat_defs.h"
+#include "cpunicode.h"
+
+static Bool WriteRtfUnicodeText(struct StrRtfOut *rtf, const char* text, int TextLen);
 
 #define MAX_LEN 500
 #define MAX_RTF_COLORS     200
@@ -449,7 +452,7 @@ Bool WriteRtfPara(struct StrRtfOut far *rtf,CEDParagraph* p, Bool brk)
 /*            || ptr[j]==ParaChar || ptr[j]==CellChar || ptr[j]==LINE_CHAR
             || ptr[j]==ROW_CHAR*/ || CED_IsPicture(chr)/*TerFont[fmt[j]].style&PICT*/)
 		  {
-             if (!WriteRtfText(rtf,ptr,len)) return FALSE; // write text
+             if (!WriteRtfUnicodeText(rtf,ptr,len)) return FALSE; // write text
              if (j<LastCol&&prvCh&&(!CED_IsPicture(chr))&&(prvCh->fontHeight!=chr->fontHeight||
 			  prvCh->fontAttribs!=chr->fontAttribs||
 			  prvCh->fontNum!=chr->fontNum))
@@ -503,6 +506,9 @@ Bool WriteRtfPara(struct StrRtfOut far *rtf,CEDParagraph* p, Bool brk)
 */
 		if(!CED_IsPicture(chr))
 		{
+			if (len == 0)	// a run has one font: its charset says the code page
+				rtf->TextCharset = rtf->page->FontCount() ?
+					rtf->page->fontTable[rtf->page->GetFontByNum(chr->fontNum)].fontCharset : 0;
 			ptr[len]=chr->alternatives[0].alternative;
 			len++;
 		}
@@ -1405,6 +1411,37 @@ Bool WriteRtfParaFmt(struct StrRtfOut far *rtf,CEDParagraph* NewPfmt,CEDParagrap
     }
 
 	rtf->reset=FALSE;
+    return TRUE;
+}
+
+/*****************************************************************************
+    WriteRtfUnicodeText:
+    Write recognized text, in the recognizer's codes of the code page of
+    rtf->TextCharset: ASCII as it is, other characters as \uN followed by
+    the code page byte for readers without Unicode (\uc1, the default).
+******************************************************************************/
+static Bool WriteRtfUnicodeText(struct StrRtfOut *rtf, const char* text, int TextLen)
+{
+    int cp = CharsetToCodePage(rtf->TextCharset);
+    for (int i = 0; i < TextLen; i++) {
+        uchar c = (uchar)text[i];
+        if (c < 0x80) {
+            if (!WriteRtfText(rtf, text + i, 1)) return FALSE;
+            continue;
+        }
+        c = RecognizerToCodePage(c, cp);
+        long u = (long)CodePageToUnicode(cp, c);
+        if (rtf->page->recogLang == PUMA_LANG_ROMAN)
+            u = (long)RomanianCommaBelow((uint32_t)u);
+        char seq[24];
+        snprintf(seq, sizeof seq, "\\u%ld\\'%02x", u > 32767 ? u - 65536 : u, c);
+        if (rtf->TextLen + (int)sizeof seq > MAX_WIDTH/3)	// not broken inside
+            if (!FlushRtfLine(rtf)) return FALSE;
+        rtf->WritingControl = TRUE;
+        for (const char *s = seq; *s; s++)
+            if (!PutRtfChar(rtf, (uchar)*s)) return FALSE;
+        rtf->WritingControl = FALSE;
+    }
     return TRUE;
 }
 

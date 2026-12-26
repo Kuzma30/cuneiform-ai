@@ -1362,7 +1362,7 @@ int16_t type_acc(cell *c,Bool enable_mark_satellit)
 		if (strchr("Ii",let))
 			wlet = 0;
 		// Широкие буквы
-		else if (memchr("AUu",let,8))
+		else if (memchr("AUu",let,3))
 			wlet = 2;
 
 		// Достаточно ли широкий акцент

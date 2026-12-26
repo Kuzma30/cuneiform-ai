@@ -101,14 +101,14 @@ Bool32  var_width, var_kegl, var_dig, case_up, case_dn, case_dig;
 } RSADD_STAT;
 
 static uchar left_limit_word[] =" ./\x1e\x1f";
-static uchar right_limit_word[]=" -.,РЭЮ\'\":/";
-static uchar rus_similar[]="џ18$";
+static uchar right_limit_word[]=" -.,\xd0\xdd\xde\'\":/";
+static uchar rus_similar[]="\x9f" "18$";
 static uchar eng_similar[]="SISS";
-static uchar rus_alias  []="ЈЇвЎ‚8";
+static uchar rus_alias  []="\xa3\xaf\xe2\xa1\x82" "8";
 static uchar eng_alias  []="rnr68B";
-static uchar rus_equal  []="в®аЄебў¬…’“ЋђЂЌЉ•‘‚ЊҐгЁ®а еб“Ћђ•‘­Јэх123456789031";
-static uchar eng_equal  []="TOPKXCBMETYOPAHKXCBMeyuopaxcyopxcHIam1234567890‡є";
-static uchar rus_uni_letters[]="©‰й™д”л›¤„¦†нќпџоћЃ\xf0";
+static uchar rus_equal  []="\xe2\xae\xe0\xaa\xe5\xe1\xa2\xac\x85\x92\x93\x8e\x90\x80\x8d\x8a\x95\x91\x82\x8c\xa5\xe3\xa8\xae\xe0\xa0\xe5\xe1\x93\x8e\x90\x95\x91\xad\xa3\xfd\xf5" "123456789031";
+static uchar eng_equal  []="TOPKXCBMETYOPAHKXCBMeyuopaxcyopxcHIam1234567890\x87\xba";
+static uchar rus_uni_letters[]="\xa9\x89\xe9\x99\xe4\x94\xeb\x9b\xa4\x84\xa6\x86\xed\x9d\xef\x9f\xee\x9e\x81\xf0";
 static uchar eng_uni_letters[]="iwWRFGLZz\xb1\xb2\xb3\xb4\xb5\xb6\xb9"; //+N
 static uchar true_terms[]="/-\x5F";
 
@@ -547,7 +547,7 @@ if( code>49 && code<58 || code==48 )
 switch( language )
     {
     case    PUMA_LANG_RUSSIAN:
-        return( code>191 && !strchr("шШщЩжЖыЫюЮ",code) );
+        return( code>191 && !strchr("\xf8\xd8\xf9\xd9\xe6\xc6\xfb\xdb\xfe\xde",code) );
     case    PUMA_LANG_ENGLISH:
         return( strchr("QERTYUOPASDFGHJKLZXCVBNMqeyuopasdghkzxcvbn",code)!=NULL );
     }
@@ -1047,7 +1047,7 @@ return (rsadd_get_solid(b,e)    ||
 
 Bool32   rsadd_is_short_form(uchar *rwrd)
 {
-uchar   russian_year[]="Ј.";
+uchar   russian_year[]="\xa3.";
 int32_t   i,ii,iv;
 uchar   *p;
 
@@ -1517,7 +1517,7 @@ while(1)
             { // save for pass2
             if( estat.norec!=estat.nall )
                 {
-                if( !strcmp("Ј",(const char*)(rwrd)) )
+                if( !strcmp("\xa3",(const char*)(rwrd)) )
                     {
                     ruse = rsadd_skip_punct(ruse);
                     enge = rsadd_skip_punct(enge);

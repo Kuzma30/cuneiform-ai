@@ -1,0 +1,30 @@
+% Recognized by Cuneiform
+\documentclass[12pt]{article}
+\usepackage[paperwidth=595.3pt,paperheight=841.9pt,left=45.0pt,right=45.0pt,top=36.0pt,bottom=36.0pt]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[english,turkish]{babel}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{array}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5\baselineskip}
+\pagestyle{empty}
+\title{tur.bmp}
+\begin{document}
+
+{\raggedright Eski değirmen\par}
+
+{\raggedright Nehrin kıyısında eski bir değirmen vardı ve değirmenci her sabah \\
+kapıları açardı. Su ağır çarkı döndürür, un üç köye götürülürdü.\par}
+
+{\raggedright İnsanlar bütün vadide daha iyi ekmek olmadığını söylerdi. Kışın nehir \\
+donar, çark dururdu.\par}
+
+\end{document}

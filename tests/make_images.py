@@ -50,6 +50,34 @@ RUSSIAN = (
     "говорили, что лучшего хлеба нет во всей долине."
 )
 
+# Languages of the other code pages: the recognizer's characters reach
+# UTF-8 through cp1252 (Spanish: the inverted marks), cp1250 (Romanian: S
+# and T comma below, written from cp1250's cedilla), cp1254 and cp1257.
+SPANISH = (
+    "Junto al río había un viejo molino, y cada mañana el molinero abría "
+    "las puertas. ¿Quién compraba su harina? La gente de tres pueblos decía "
+    "que no había mejor pan en todo el valle. En invierno el río se helaba "
+    "y la rueda se detenía."
+)
+ROMANIAN = (
+    "Lângă râu era o moară veche, și în fiecare dimineață morarul deschidea "
+    "porțile. Apa învârtea roata grea, iar făina era dusă în trei sate. "
+    "Oamenii spuneau că nu există pâine mai bună în toată țara. Iarna râul "
+    "îngheța și roata se oprea."
+)
+TURKISH = (
+    "Nehrin kıyısında eski bir değirmen vardı ve değirmenci her sabah "
+    "kapıları açardı. Su ağır çarkı döndürür, un üç köye götürülürdü. "
+    "İnsanlar bütün vadide daha iyi ekmek olmadığını söylerdi. Kışın nehir "
+    "donar, çark dururdu."
+)
+LATVIAN = (
+    "Pie upes stāvēja vecas dzirnavas, un katru rītu dzirnavnieks atvēra "
+    "vārtus. Ūdens grieza smago ratu, un miltus veda uz trim ciemiem. "
+    "Ļaudis teica, ka visā ielejā nav labākas maizes. Ziemā upe aizsala, "
+    "un rats apstājās."
+)
+
 # Russian with English words in it: the "ruseng" language merges a Russian
 # and an English reading of each line (rsadd).
 RUSENG = (
@@ -447,6 +475,10 @@ def main():
     language('ger.bmp', GERMAN, "Die alte Mühle")
     language('rus.bmp', RUSSIAN, "Старая мельница")
     language('ruseng.bmp', RUSENG, "Новый двигатель")
+    language('spa.bmp', SPANISH, "El viejo molino")
+    language('rum.bmp', ROMANIAN, "Moara veche")
+    language('tur.bmp', TURKISH, "Eski değirmen")
+    language('lav.bmp', LATVIAN, "Vecās dzirnavas")
     merged()
     openside()
     borderless()

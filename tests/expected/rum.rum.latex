@@ -1,0 +1,29 @@
+% Recognized by Cuneiform
+\documentclass[12pt]{article}
+\usepackage[paperwidth=595.3pt,paperheight=841.9pt,left=45.0pt,right=45.0pt,top=36.0pt,bottom=36.0pt]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[english,romanian]{babel}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{array}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5\baselineskip}
+\pagestyle{empty}
+\title{rum.bmp}
+\begin{document}
+
+{\raggedright {\Large Moara veche}\par}
+
+{\raggedright Langă rau era o moară veche, și în fiecare dimineață morarul deschidea \\
+porțile. Apa învartea roata grea, iar făina era dusă în trei sate. Oamenii \\
+spuneau că nu există paine mai bună în toată țara. Iarna raul îngheța și \\
+roata se oprea.\par}
+
+\end{document}

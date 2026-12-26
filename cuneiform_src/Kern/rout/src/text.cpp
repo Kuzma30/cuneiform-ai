@@ -63,6 +63,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <string.h>
 #include "stdafx.h"
 #include "rout_own.h"
+#include "cpunicode.h"
 #include "ligas.h"	// Теперь в HHH 01.09.2000 E.P.
 
 static HANDLE ghInst_rout = NULL;
@@ -244,13 +245,14 @@ Bool OneChar(CED_char charHandle)
 
 		// Дифтонг oe / OE
 		case oe_deaf_sound:
-			if( FALSE == (
-					rout_opt.Language==PUMA_LANG_RUSSIAN ||
-					rout_opt.langKaz ||   // 18.08.98 E.P.
-					rout_opt.Language==PUMA_LANG_FRENCH &&
-					rout_opt.ActiveCode==ROUT_CODE_ANSI
-					) ||
-					rout_opt.Format == ROUT_FMT_HTML || rout_opt.Format == ROUT_FMT_HOCR
+			// only the western languages' code is oe (0xAA and 0xAC are S
+			// cedilla and the not sign in cp1250, R cedilla in cp1257, ...);
+			// UTF-8 has the ligature, ANSI only for French
+			if( GetCodePage() == 1252 &&
+				rout_opt.ActiveCode != ROUT_CODE_UTF8 &&
+				!(rout_opt.Language==PUMA_LANG_FRENCH &&
+				  rout_opt.ActiveCode==ROUT_CODE_ANSI &&
+				  rout_opt.Format != ROUT_FMT_HTML && rout_opt.Format != ROUT_FMT_HOCR)
 				)
 				{
 				*rout_mem.MemCur++ = 'o';
@@ -259,13 +261,14 @@ Bool OneChar(CED_char charHandle)
 			break;
 
 		case OE_cap_deaf_sound:
-			if( FALSE == (
-					rout_opt.Language==PUMA_LANG_RUSSIAN ||
-					rout_opt.langKaz ||   // 18.08.98 E.P.
-					rout_opt.Language==PUMA_LANG_FRENCH &&
-					rout_opt.ActiveCode==ROUT_CODE_ANSI
-					) ||
-					rout_opt.Format == ROUT_FMT_HTML || rout_opt.Format == ROUT_FMT_HOCR
+			// only the western languages' code is oe (0xAA and 0xAC are S
+			// cedilla and the not sign in cp1250, R cedilla in cp1257, ...);
+			// UTF-8 has the ligature, ANSI only for French
+			if( GetCodePage() == 1252 &&
+				rout_opt.ActiveCode != ROUT_CODE_UTF8 &&
+				!(rout_opt.Language==PUMA_LANG_FRENCH &&
+				  rout_opt.ActiveCode==ROUT_CODE_ANSI &&
+				  rout_opt.Format != ROUT_FMT_HTML && rout_opt.Format != ROUT_FMT_HOCR)
 				)
 				{
 				*rout_mem.MemCur++ = 'O';
@@ -311,12 +314,10 @@ Bool OneChar(CED_char charHandle)
 				*rout_mem.MemCur++ = c2;
 		}
 		else {
-			const unsigned char *utfchar; /* type matches getUTF8Str return */
-			utfchar = getUTF8Str((unsigned char)c2, GetCodePage());
-			int i;
-			for(i=0; utfchar[i] != '\0' ;i++){
-				*rout_mem.MemCur++ = utfchar[i];
-			}
+			std::string utf;
+			AppendUtf8(utf, RoutUnicode((unsigned char)c2));
+			for (char b : utf)
+				*rout_mem.MemCur++ = b;
 		}
 	return TRUE;
 }

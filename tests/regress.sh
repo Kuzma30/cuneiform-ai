@@ -40,6 +40,10 @@ tests/data/synth/ukr.bmp.gz|ukr|
 tests/data/synth/ger.bmp.gz|ger|
 tests/data/synth/rus.bmp.gz|rus|
 tests/data/synth/ruseng.bmp.gz|ruseng|
+tests/data/synth/spa.bmp.gz|spa|
+tests/data/synth/rum.bmp.gz|rum|
+tests/data/synth/tur.bmp.gz|tur|
+tests/data/synth/lav.bmp.gz|lav|
 tests/data/synth/merged.bmp.gz|eng|
 tests/data/synth/openside.bmp.gz|eng|
 tests/data/synth/borderless.bmp.gz|eng|

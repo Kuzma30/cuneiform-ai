@@ -1207,7 +1207,7 @@ void	p2_init		(void)
 ////////////////
 // проверить сомнительные большие-маленькие на втором проходе
 /////////////
-static const uchar non_twin[]=" ЂЎЃҐ…";
+static const uchar non_twin[]="\xa0\x80\xa1\x81\xa5\x85";
 static const uchar lat_twins[]="cCoOpPsSvVwWxXzZ";
 
 static Bool32 p2_twin(uchar ch)

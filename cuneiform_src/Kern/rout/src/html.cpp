@@ -75,7 +75,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rout_own.h"
 #include "compat_defs.h"
 
-static char gPageFilesFolder[256] = "";
+static std::string gPageFilesFolder;
 
 using namespace std;
 
@@ -605,47 +605,44 @@ static Bool Picture()
 	2. Записать картинку в BMP-файл <номер>.bmp.
 	3. Вставить тег "img" со ссылкой на файл картинки.
 */
-	char buf[256] = "";
-	char absPicFileName[256] = "";
-	char relPicFileName[256] = "";
-	char dir[_MAX_PATH], name[_MAX_PATH], ext[_MAX_EXT];
-
 	// create folder for images gPageFilesFolder.
 	if ( !CreatePageFilesFolder() )
 		return FALSE;
 
-	// create file name
+	char dir[_MAX_PATH], name[_MAX_PATH], ext[_MAX_EXT];
 	split_path(rout_opt.PageName, dir, name, ext);
-
-	// write picture to bmp file
-	if(dir[0])
-	    sprintf(absPicFileName,"%s/%s/%ld.bmp", dir,
-	            gPageFilesFolder, rout_br.PictureNumber);
-	else
-	    sprintf(absPicFileName,"%s/%ld.bmp",
-	            gPageFilesFolder, rout_br.PictureNumber);
-
-	sprintf (relPicFileName,"%s/%ld.bmp",
-		gPageFilesFolder, rout_br.PictureNumber);
+	std::string rel = gPageFilesFolder + "/" + std::to_string(rout_br.PictureNumber) + ".bmp";
+	std::string abs = dir[0] ? std::string(dir) + "/" + rel : rel;
 
 	if ( !WritePictureToBMP_File(
 					rout_br.PictureData,
 					rout_br.PictureLength,
-					absPicFileName)
+					(char*)abs.c_str())
 		)
 		return FALSE;
 
-	// write img html tag.
-	sprintf (buf,"<img src=%s "
-"width=%ld height=%ld "
-"alt=\"%s\">",
-		relPicFileName,
-		rout_br.PictureGoal.cx * 72L / 1440L,
-		rout_br.PictureGoal.cy * 72L / 1440L,
-		relPicFileName
-		);
-
-	PUT_STRING(buf);
+	// write img html tag: the file name as a URL, quoted; for the alt text
+	// as text
+	std::string url, alt;
+	for (unsigned char c : rel) {
+		if (c <= ' ' || c >= 0x7F || strchr("\"#%&'<>?", c)) {
+			char hex[4];
+			snprintf(hex, sizeof hex, "%%%02X", c);
+			url += hex;
+		} else
+			url += (char)c;
+		switch (c) {
+		case '&': alt += "&amp;"; break;
+		case '<': alt += "&lt;"; break;
+		case '>': alt += "&gt;"; break;
+		case '"': alt += "&quot;"; break;
+		default: alt += (char)c;
+		}
+	}
+	std::string tag = "<img src=\"" + url + "\" width=" +
+		std::to_string(rout_br.PictureGoal.cx * 72L / 1440L) + " height=" +
+		std::to_string(rout_br.PictureGoal.cy * 72L / 1440L) + " alt=\"" + alt + "\">";
+	PUT_STRING(tag.c_str());
 	return TRUE;
 }
 //********************************************************************
@@ -654,24 +651,15 @@ static Bool Picture()
  * Create a subdirectory to hold image files for html document.
  */
 static Bool CreatePageFilesFolder() {
-    // РЎРѕР·РґР°С‚СЊ РїРѕРґРїР°РїРєСѓ РґР»СЏ РєР°СЂС‚РёРЅРѕРє gPageFilesFolder.
-    char dir[_MAX_PATH], name[_MAX_PATH], ext[_MAX_EXT], path[_MAX_PATH];
+    char dir[_MAX_PATH], name[_MAX_PATH], ext[_MAX_EXT];
 
-    // Задано ли имя страницы?
     if (!rout_opt.PageName[0])
         return FALSE;
 
-    // Изготовить имя подпапки
     split_path(rout_opt.PageName, dir, name, ext);
-    memset(gPageFilesFolder, 0, sizeof(gPageFilesFolder));
-    sprintf(gPageFilesFolder, "%s_files", name);
-
-    // Создать подпапку
-    if(dir[0])
-        sprintf(path, "%s/%s", dir, gPageFilesFolder);
-    else
-        sprintf(path, "%s", gPageFilesFolder);
-    if (CreateDirectory(&path[0], 0) == FALSE) {
+    gPageFilesFolder = std::string(name) + "_files";
+    std::string path = dir[0] ? std::string(dir) + "/" + gPageFilesFolder : gPageFilesFolder;
+    if (CreateDirectory((char*)path.c_str(), 0) == FALSE) {
         uint32_t err = GetLastError();
         if (err != ERROR_ALREADY_EXISTS) {
             DEBUG_PRINT("CreatePageFilesFolder error = %d",err);

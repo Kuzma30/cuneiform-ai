@@ -328,6 +328,7 @@ struct StrRtfOut {                        // Rtf output file processing block
 	  CEDParagraph* PrevPfmt;
 	  CEDParagraph* frm;
 	  CEDChar PrevChar;
+	  int TextCharset;					// \fcharset of the text run being collected
 	  char * oldFile;					//data from file we write
 	  int oldFileLen;					//their length
       int * table;						//table of correspondence between fonts of old and new rtf

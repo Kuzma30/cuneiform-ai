@@ -89,9 +89,9 @@ static int16_t dens_let(cell *);
 static int16_t pitch();
 
 // RCM.C
-static uchar bad_italic[]="03┤▌▒²╔╖╝АМeocOC"; // a g m u..."03гнящЕГНЯЩeocOC"
-static uchar nei_italic[]="02356789()%┤▌▒²╔╖╘╝АМ";	// "02356789()%гнящЕГИНЯЩ"
-static uchar one_italic[]="╒╙";	// "БЙ"
+static uchar bad_italic[]="03\x87\x8e\x91\x9d\xa5\xa7\xae\xe1\xed" "eocOC"; // a g m u..."03гнящЕГНЯЩeocOC"
+static uchar nei_italic[]="02356789()%\x87\x8e\x91\x9d\xa5\xa7\xa9\xae\xe1\xed";	// "02356789()%гнящЕГИНЯЩ"
+static uchar one_italic[]="\xa2\xaa";	// "БЙ"
 
 #define STAT_PIT
 #ifdef  STAT_PIT
@@ -128,7 +128,7 @@ void font_let()
  }
 
 static uchar twinsl[]={"cCpPsSvVwVxXzZ0O1l"};
-static uchar twinsr[]={"╒┌ё┐╓└╕├╖┤╗┬╘┴╙┼╚▀╛▄╜█╝▌╞▐Ю░А▒Б▓Ц⌠Д■Е•Ф√Г≈Х≤И≥Й К⌡Л°М²Н·О÷"};
+static uchar twinsr[]={"\xa2\x82\xa3\x83\xa4\x84\xa6\x86\xa7\x87\xa8\x88\xa9\x89\xaa\x8a\xab\x8b\xac\x8c\xad\x8d\xae\x8e\xaf\x8f\xe0\x90\xe1\x91\xe2\x92\xe3\x93\xe4\x94\xe5\x95\xe6\x96\xe7\x97\xe8\x98\xe9\x99\xea\x9a\xeb\x9b\xec\x9c\xed\x9d\xee\x9e\xef\x9f"};
 //				      "БбЦцДдФфГгХхИиЙйКкЛлМмНнОоПпЯяРрСсТтУуЖжВвЬьЫыЗзШшЭэЩщЧчЪъ
 
 #define NVAR         256 // Valdemar & Oleg
@@ -139,8 +139,8 @@ static uchar twinsr[]={"╒┌ё┐╓└╕├╖┤╗┬╘┴╙┼╚▀╛
 #define PROBMIN      30000
 #define DPROB        500
 
-static uchar solid_italic[]="ПЯУВЬЩ"; // a g m u...
-static uchar strong_italic[]="ПЯУВЬ"; // a is not strong
+static uchar solid_italic[]="\xf0\xf1\xf5\xf7\xf8\xfd"; // a g m u...
+static uchar strong_italic[]="\xf0\xf1\xf5\xf7\xf8"; // a is not strong
 //static uchar non_inclinable_letters[]="▒А▌╝═";
 static void italic(cell *c)
  {
@@ -214,7 +214,7 @@ if( c->pos_inc==erect_no )
 	  is_liga(let) ||  // 14.09.2000 E.P.
       memchr("$&#257/",let,7) ||
       language==PUMA_LANG_RUSSIAN && let==r_cu_z )
-  if( !memchr("╚▀",let,2) )
+  if( !memchr("\xab\x8b",let,2) )
    {
       c->stick_inc |= 0x1000;
       goto ret;

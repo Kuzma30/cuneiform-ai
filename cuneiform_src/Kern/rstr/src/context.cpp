@@ -214,7 +214,7 @@ void context_proc_line() {
 			{
 				if( !(c->flg&c_f_let) ) continue;
 				num++;
-				if( memchr("0123456789Ћ®‡§Ў",c->vers[0].let,15) ) num_dig++;
+				if( memchr("0123456789\x8e\xae\x87\xa7\xa1",c->vers[0].let,15) ) num_dig++;
 			}
 			if( num==1 || num_dig!=num )
 			if (wctx.word_flag & COMPLEX)

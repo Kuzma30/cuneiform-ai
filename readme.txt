@@ -161,6 +161,13 @@ docx   a Word document with the page's paragraphs, fonts, tables and pictures
 latex  a LaTeX source (pictures go to <name>_files) for pdflatex,
        xelatex or lualatex
 
+Text is written in Unicode in every language: text, smarttext, html,
+hocr and latex in UTF-8, docx and pdf with Unicode text, rtf with \uN
+escapes (and the language's Windows code page byte for older readers).
+Romanian gets S and T with comma below. Pictures of html and latex
+results go to the folder <name>_files; for latex, the characters TeX
+treats specially in file names (% # & { } \ ~ ^ $) become _ there.
+
 The pages of a file of several pages go into one result: text pages are
 separated by form feeds; html and hocr are one document; rtf, pdf, docx and
 latex get one page after another. The native format writes a file a page:

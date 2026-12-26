@@ -165,7 +165,7 @@ static cell *serif_word(cell *c)
       uchar let;
       c->font &= ~(c_fp_gelv | c_fp_ser);
       if (!(c->font & c_fp_it) || is_upper(let=c->vers[0].let) ||
-			strchr("Јав",let) &&
+			strchr("\xa3\xe0\xe2",let) &&
 			!is_russian_baltic_conflict(let)&&// 17.07.2001 E.P.
 			!is_russian_turkish_conflict(let) // 21.05.2002 E.P.
 		 )
@@ -201,7 +201,7 @@ static cell *serif_word(cell *c)
       {
         uchar let;
         if (!(c->font & c_fp_it) || is_upper(let=c->vers[0].let) ||
-				strchr("Јав",let) &&
+				strchr("\xa3\xe0\xe2",let) &&
 					!is_russian_baltic_conflict(let)&&// 17.07.2001 E.P.
 					!is_russian_turkish_conflict(let) // 21.05.2002 E.P.
 		   )

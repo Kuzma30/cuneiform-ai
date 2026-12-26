@@ -1,0 +1,29 @@
+% Recognized by Cuneiform
+\documentclass[11pt]{article}
+\usepackage[paperwidth=595.3pt,paperheight=841.9pt,left=45.0pt,right=45.0pt,top=36.0pt,bottom=36.0pt]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[english,latvian]{babel}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{array}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5\baselineskip}
+\pagestyle{empty}
+\title{lav.bmp}
+\begin{document}
+
+{\raggedright {\Large Vecās dzirnavas}\par}
+
+{\raggedright Pie upes stāvēja vecas dzirnavas, un katru rītu dzirnavnieks atvēra \\
+vārtus. Udens grieza smago ratu, un miltus veda uz trim ciemiem. \\
+Ļaudis teica, ka visā ielejā nav labākas maizes. Ziemā upe aizsala, un \\
+rats apstājās.\par}
+
+\end{document}

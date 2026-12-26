@@ -409,7 +409,7 @@ Bool SetTableTextSeparators(char* s);
 void ResetCodeTables();
 Bool UpdateActiveCodeTable();
 long GetCodePage();
-const unsigned char * getUTF8Str(const unsigned char in, const int codepage);
+uint32_t RoutUnicode(unsigned char c);
 
 //*****************************************************************
 // Rout.cpp

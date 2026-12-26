@@ -190,20 +190,20 @@ static Bool32 leo_near_letters(RecVersions *fon, uchar leo_code) {
 
 	if (fon->lnAltCnt < 2)
 		return FALSE;
-	if (!(leo_strchr_codes_ansi((uchar*)("0оО"), fon->Alt[0].Code)
-			&& leo_strchr_codes_ansi((uchar*)("0оО"), leo_code) && leo_strchr_codes_ansi(
-			(uchar*)("0оО"), fon->Alt[1].Code)) && !(leo_strchr_codes_ansi((uchar*)("3зЗ"),
-			fon->Alt[0].Code) && leo_strchr_codes_ansi((uchar*)("3зЗ"), leo_code)
-			&& leo_strchr_codes_ansi((uchar*)("3зЗ"), fon->Alt[1].Code))
-			&& !(leo_strchr_codes_ansi((uchar*)("пПлЛ"), fon->Alt[0].Code)
-					&& leo_strchr_codes_ansi((uchar*)("пПлЛ"), leo_code)
-					&& leo_strchr_codes_ansi((uchar*)("пПлЛ"), fon->Alt[1].Code))
-			&& !(leo_strchr_codes_ansi((uchar*)("иИнН"), fon->Alt[0].Code)
-					&& leo_strchr_codes_ansi((uchar*)("иИнН"), leo_code)
-					&& leo_strchr_codes_ansi((uchar*)("иИнН"), fon->Alt[1].Code))
-			&& !(leo_strchr_codes_ansi((uchar*)("б6"), fon->Alt[0].Code)
-					&& leo_strchr_codes_ansi((uchar*)("б6"), leo_code)
-					&& leo_strchr_codes_ansi((uchar*)("б6"), fon->Alt[1].Code)))
+	if (!(leo_strchr_codes_ansi((uchar*)("0\xee\xce"), fon->Alt[0].Code)
+			&& leo_strchr_codes_ansi((uchar*)("0\xee\xce"), leo_code) && leo_strchr_codes_ansi(
+			(uchar*)("0\xee\xce"), fon->Alt[1].Code)) && !(leo_strchr_codes_ansi((uchar*)("3\xe7\xc7"),
+			fon->Alt[0].Code) && leo_strchr_codes_ansi((uchar*)("3\xe7\xc7"), leo_code)
+			&& leo_strchr_codes_ansi((uchar*)("3\xe7\xc7"), fon->Alt[1].Code))
+			&& !(leo_strchr_codes_ansi((uchar*)("\xef\xcf\xeb\xcb"), fon->Alt[0].Code)
+					&& leo_strchr_codes_ansi((uchar*)("\xef\xcf\xeb\xcb"), leo_code)
+					&& leo_strchr_codes_ansi((uchar*)("\xef\xcf\xeb\xcb"), fon->Alt[1].Code))
+			&& !(leo_strchr_codes_ansi((uchar*)("\xe8\xc8\xed\xcd"), fon->Alt[0].Code)
+					&& leo_strchr_codes_ansi((uchar*)("\xe8\xc8\xed\xcd"), leo_code)
+					&& leo_strchr_codes_ansi((uchar*)("\xe8\xc8\xed\xcd"), fon->Alt[1].Code))
+			&& !(leo_strchr_codes_ansi((uchar*)("\xe1" "6"), fon->Alt[0].Code)
+					&& leo_strchr_codes_ansi((uchar*)("\xe1" "6"), leo_code)
+					&& leo_strchr_codes_ansi((uchar*)("\xe1" "6"), fon->Alt[1].Code)))
 		return FALSE;
 	return (fon->Alt[0].Prob - fon->Alt[1].Prob < 5);
 }

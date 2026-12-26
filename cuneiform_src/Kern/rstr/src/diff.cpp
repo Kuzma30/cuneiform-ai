@@ -129,7 +129,7 @@ void criteries()
  if(language == PUMA_LANG_RUSSIAN )
   {
   r_criteria(c,NULL);
-  if( c->nvers>0 && memchr("’вѓЈ",c->vers[0].let,4) &&
+  if( c->nvers>0 && memchr("\x92\xe2\x83\xa3",c->vers[0].let,4) &&
       !is_russian_baltic_conflict(c->vers[0].let)&& // 17.07.2001 E.P.
 	  !is_russian_turkish_conflict(c->vers[0].let) 	// 21.05.2002 E.P.
 	)
@@ -191,7 +191,7 @@ snvers=c->nvers;
 				    memchr("ACEIOUaceiou",let,12) || // Включая нижние акценты "c" 05.07.2002 E.P.
        language==PUMA_LANG_SPANISH && memchr("AEINOUaeniou",let,12) ||
        language==PUMA_LANG_GERMAN && memchr("AOUaou",let,6) ||
-       language==PUMA_LANG_RUSSIAN && memchr("Ґ…",let,2) ||
+       language==PUMA_LANG_RUSSIAN && memchr("\xa5\x85",let,2) ||
        language==PUMA_LANG_CROATIAN && memchr("SZCszc",let,6) /*&& !pass_cut*/ ||
        language==PUMA_LANG_POLISH   && memchr("AESZCNOaeszcno",let,14) || 	// Включая нижние акценты a,e 05.07.2002 E.P.
        language==PUMA_LANG_PORTUGUESE && memchr("AEOUIaeoui",let,10) ||

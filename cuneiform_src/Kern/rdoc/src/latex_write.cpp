@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <filesystem>
 #include <functional>
 #include <map>
@@ -72,7 +73,14 @@ std::string Escape(const std::string &s)
 class LatexBuilder
 {
 public:
-	LatexBuilder(const std::string &dir, const std::string &stem) : dir_(dir), stem_(stem) {}
+	// the pictures' folder is named after the stem, without the characters
+	// TeX reads specially in a file name (%, # and & would break it)
+	LatexBuilder(const std::string &dir, const std::string &stem) : dir_(dir), stem_(stem)
+	{
+		for (char &c : stem_)
+			if (strchr("%#&{}\\~^$", c))
+				c = '_';
+	}
 	bool Build(const Document &doc, std::string &out, std::string &err);
 
 private:
