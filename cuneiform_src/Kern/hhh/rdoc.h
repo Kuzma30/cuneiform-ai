@@ -97,6 +97,8 @@ struct SkewEstimate
 	// was found; text gives several times 1), and how much clearer the
 	// lines are along the chosen axis than across it.
 	double strength = 0, axisRatio = 0;
+	// the strength of the best angle across the chosen axis
+	double crossStrength = 0;
 };
 RDOC_API SkewEstimate EstimateSkew(const Image &img);
 // The page turned counterclockwise by any angle on a larger canvas filled

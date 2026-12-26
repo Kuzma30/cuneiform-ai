@@ -50,7 +50,8 @@ Changes in version 1.2.0
 - output: searchable PDF, DOCX, LaTeX and Tesseract's TSV (word boxes)
 - tables: ruled grids and columns set apart by white space
 - pages are turned upright (90, 180, 270 degrees) and straightened when
-  skewed by 6 degrees or more (--orientation, --deskew, --rotate)
+  skewed by 6 degrees or more (--orientation, --deskew, --rotate); the
+  UNLV test measures turned and skewed pages too (--distort)
 - Unicode output in every language; character literals of the recognizer
   that an earlier conversion to UTF-8 had garbled are restored (Russian
   text, among others, is read better)
@@ -177,7 +178,8 @@ Cuneiform says on standard output what it did ("skew of 7.30 degrees
 straightened, turned 180 degrees"). The boxes of tsv and hocr results, and
 the page images of pdf ones, are those of the page as turned. Programs
 that turn pages themselves and want boxes on their own image give
---deskew off --orientation off.
+--deskew off --orientation off.  CF_DEBUG_GEOMETRY=1 in the environment prints
+the measures it goes by on standard error.
 
 -p (--pages) chooses the pages of a file of several pages, for example
 -p 1,3-5,8- (the 8th page and those after it), in each input file. By
@@ -250,7 +252,21 @@ python3 tests/unlv/unlv_accuracy.py run --data ~/unlv --out unlv-out \
 
 It needs numpy and Pillow. The zones of each page are recognized as in
 Tesseract's UNLV test; the errors are counted as the ISRI tools count
-them (see the script). Version 1.2.0 gives:
+them (see the script). --distort turns, skews or bends the pages first,
+to see how Cuneiform copes, and --cuneiform-args passes options to it:
+
+python3 tests/unlv/unlv_accuracy.py run --data ~/unlv --out distort \
+    --cuneiform builddir/cuneiform --sets bus,news --limit 20 \
+    --distort none,rot:5,rot:10,rot:30,turn:90,turn:180,persp:0.05 \
+    [--cuneiform-args "--deskew off --orientation off"]
+
+Word accuracy on the first 20 pages of bus and news, whole pages, with
+Cuneiform's own straightening and turning and without:
+
+Distortion      none    rot:5   rot:7   rot:10  rot:30  turn:90 turn:180
+auto           89.18%  86.83%  89.04%  87.85%  88.00%  89.18%  89.18%
+off            89.18%  86.84%  79.71%  36.12%   1.96%   2.09%   2.51%
+ Version 1.2.0 gives:
 
 Testset  Pages        Chars   Errors      Acc    Words   Errors      Acc
 bus.3B   200         320115    13536   95.77%    54408     2791   94.87%

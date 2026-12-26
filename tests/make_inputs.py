@@ -634,6 +634,18 @@ def jpx_pdf(path):
     open(path, 'wb').write(pdf.classic(catalog))
 
 
+def geometry(path):
+    """A page upside down, one on its side and one skewed by 10 degrees, for
+    --orientation and --deskew."""
+    page = Image.open(path).convert('L')
+    page.rotate(180).point(lambda v: 255 if v >= 128 else 0).convert('1').save(
+        os.path.join(OUT, 'upside.png'), dpi=(300, 300), optimize=True)
+    page.rotate(90, expand=True).point(lambda v: 255 if v >= 128 else 0).convert('1').save(
+        os.path.join(OUT, 'sideways.png'), dpi=(300, 300), optimize=True)
+    page.rotate(10, resample=Image.BICUBIC, expand=True, fillcolor=255).save(
+        os.path.join(OUT, 'tilted.png'), dpi=(300, 300), optimize=True)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     table, merged = synth('table'), synth('merged')
@@ -652,6 +664,7 @@ def main():
     jbig2_pdf(os.path.join(OUT, 'jbig2.pdf'))
     jbig2_file(os.path.join(OUT, 'pages.jb2'))
     jpx_pdf(os.path.join(OUT, 'jpx.pdf'))
+    geometry(os.path.join(HERE, 'data', 'phototest.bmp'))
     for n in sorted(os.listdir(OUT)):
         print(os.path.join(OUT, n), os.path.getsize(os.path.join(OUT, n)))
     return 0

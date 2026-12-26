@@ -78,6 +78,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <cctype>
 #include <algorithm>
 #include <set>
+#include <map>
+#ifndef _WIN32
+#include <cerrno>
+#include <sys/wait.h>
+#include <unistd.h>
+#endif
 
 using namespace std;
 
@@ -268,17 +274,22 @@ static bool join_pages(const vector<string> &parts, const string &out, int32_t f
 
 // Geometry thresholds (see normalizeGeometry)
 static const double kTextStrength = 1.5;	// EstimateSkew strength of a page with text lines
+static const double kDeskewStrength = 3.0;	// and these to go by (a skewed page: about 10)
 static const double kMinDeskew = 6.0;		// smaller skews the recognizer handles as well (UNLV, --distort)
+static const double kMaxCross = 3.5;		// lines across a page on its side are faint (2.5 to 3)
 static const double kClearAxis = 2.0;		// lines plainly across, or down, the page (tables: under 1.6)
 static const long kSureLetters = 100;		// score that settles upright text (upside down: under 50, upright: several hundred)
+static const int kSureDigit = 90;		// confidence of the digits of a number that counts
+static const int kSampleRows = 900;		// the band read is a third of the page, or this
 static const long kSampleLetters = 400;		// fewer in the band: try the whole page
-static const long kTurnLetters = 20;		// a turn needs this score at least, and twice that upright
+static const long kTurnLetters = 20;		// 180: this score at least, and twice that upright; 90, 270: 40 and 3 times
 
 // ------------------------------------------------- orientation and skew
 
 // How readable a recognized page is: the different words of three letters
-// or more that the dictionary has, each counting its letters but two; and
-// all letters. Text read upside down or sideways gives few such words,
+// or more that the dictionary has, and numbers of three digits or more read
+// with confidence (tables of figures), each counting its characters but
+// two; and all letters. Text read upside down or sideways gives few such words,
 // short ones, the same few again and again.
 static void readability(const rdoc::Page &page, long &confirmed, long &letters)
 {
@@ -287,17 +298,19 @@ static void readability(const rdoc::Page &page, long &confirmed, long &letters)
     const bool debug = getenv("CF_DEBUG_GEOMETRY") != nullptr;
     auto line = [&](const rdoc::Line &l) {
         std::string word;
-        size_t length = 0;
-        bool sure = true;
+        size_t length = 0, digits = 0;
+        bool sure = true, plain = true;
         auto endWord = [&] {
-            if(length >= 3 && sure && seen.insert(word).second) {
+            // a word the dictionary has, or a number read with confidence
+            bool number = digits == length && plain;
+            if(length >= 3 && (number || (sure && digits == 0)) && seen.insert(word).second) {
                 confirmed += (long)length - 2;
                 if(debug)
                     fprintf(stderr, " %s", word.c_str());
             }
             word.clear();
-            length = 0;
-            sure = true;
+            length = digits = 0;
+            sure = plain = true;
         };
         for(const rdoc::Glyph &g : l.glyphs) {
             unsigned char c = g.text.empty() ? ' ' : (unsigned char)g.text[0];
@@ -308,11 +321,13 @@ static void readability(const rdoc::Page &page, long &confirmed, long &letters)
             letters++;
             length++;
             if(c < 0x80 && isdigit(c))
-                sure = false;	// numbers are not in the dictionary
+                digits++;	// numbers are not in the dictionary
             for(char ch : g.text)
                 word += (char)tolower((unsigned char)ch);
             if(!g.known)
                 sure = false;
+            if(g.confidence < kSureDigit)
+                plain = false;
         }
         endWord();
     };
@@ -333,11 +348,11 @@ static void readability(const rdoc::Page &page, long &confirmed, long &letters)
         fprintf(stderr, "\n");
 }
 
-// Recognizes the band of the page with the most ink, or all of it;
-// false if that fails.
-static bool sampleReadability(const rdoc::Image &img, const char *name, bool whole, long &confirmed, long &letters)
+// Recognizes the band of the page with the most ink, or all of it, in this
+// process.
+static bool readSample(const rdoc::Image &img, const char *name, bool whole, long &confirmed, long &letters)
 {
-    int band = std::min(img.Height(), std::max(img.Height() / 3, 900));
+    int band = std::min(img.Height(), std::max(img.Height() / 3, kSampleRows));
     rdoc::Image sample = whole || band == img.Height() ? img : rdoc::CropRows(img, rdoc::InkiestBand(img, band), band);
     confirmed = letters = 0;
     if(!PUMA_XOpen(sample.dib.data(), name))
@@ -352,6 +367,63 @@ static bool sampleReadability(const rdoc::Image &img, const char *name, bool who
     PUMA_XClose();
     return ok;
 }
+
+// The same in a child process where there is fork(): the recognizer keeps
+// a little of each page for the next (the trial readings would change the
+// result), and a page it fails on, turned the wrong way, takes only the
+// child down. False if the reading fails.
+static bool sampleReadability(const rdoc::Image &img, const char *name, bool whole, long &confirmed, long &letters)
+{
+#if defined(_WIN32) || defined(__SANITIZE_ADDRESS__)
+    // (AddressSanitizer reports nothing from a child that faults, and spins)
+    return readSample(img, name, whole, confirmed, letters);
+#else
+    // CF_GEOMETRY_NOFORK: in this process, for debugging tools that do not
+    // follow children
+    int fds[2];
+    if(getenv("CF_GEOMETRY_NOFORK") || pipe(fds) != 0)
+        return readSample(img, name, whole, confirmed, letters);
+    fflush(stdout);
+    fflush(stderr);
+    pid_t pid = fork();
+    if(pid < 0) {
+        close(fds[0]);
+        close(fds[1]);
+        return readSample(img, name, whole, confirmed, letters);
+    }
+    if(pid == 0) {
+        close(fds[0]);
+        long result[3] = {0, 0, 0};
+        result[0] = readSample(img, name, whole, result[1], result[2]);
+        ssize_t n = write(fds[1], result, sizeof result);
+        _exit(n == (ssize_t)sizeof result ? 0 : 1);	// no exit handlers, no flushing
+    }
+    close(fds[1]);
+    long result[3] = {0, 0, 0};
+    size_t got = 0;
+    while(got < sizeof result) {
+        ssize_t n = read(fds[0], (char *)result + got, sizeof result - got);
+        if(n < 0 && errno == EINTR)
+            continue;
+        if(n <= 0)
+            break;
+        got += (size_t)n;
+    }
+    close(fds[0]);
+    int status = 0;
+    while(waitpid(pid, &status, 0) < 0 && errno == EINTR) {}
+    if(got != sizeof result || !WIFEXITED(status) || WEXITSTATUS(status) != 0) {
+        if(getenv("CF_DEBUG_GEOMETRY"))
+            fprintf(stderr, "geometry: the trial reading %s %d\n", WIFSIGNALED(status) ? "died of signal" : "exited with",
+                    WIFSIGNALED(status) ? WTERMSIG(status) : WEXITSTATUS(status));
+        return false;	// it failed, or crashed
+    }
+    confirmed = result[1];
+    letters = result[2];
+    return result[0] != 0;
+#endif
+}
+
 
 struct Geometry {
     bool deskew = true;         // --deskew auto|off
@@ -374,55 +446,76 @@ static void normalizeGeometry(rdoc::Image &img, const Geometry &g, const char *n
     rdoc::SkewEstimate e = rdoc::EstimateSkew(img);
     const bool debug = getenv("CF_DEBUG_GEOMETRY") != nullptr;
     if(debug)
-        fprintf(stderr, "geometry: skew %.2f vertical %d strength %.2f axis %.2f\n",
-                e.degrees, (int)e.vertical, e.strength, e.axisRatio);
+        fprintf(stderr, "geometry: skew %.2f vertical %d strength %.2f axis %.2f cross %.2f\n",
+                e.degrees, (int)e.vertical, e.strength, e.axisRatio, e.crossStrength);
     if(e.strength < kTextStrength)
         return;	// no lines of text to go by
-    if(g.deskew && std::abs(e.degrees) >= kMinDeskew) {
+    // lines down the page, plainly, and nothing much across: the page lies
+    // on its side. A table of figures has lines both ways, its columns
+    // often clearer than its rows; a page of a few lines is unclear too.
+    bool sideways = e.vertical && e.axisRatio >= kClearAxis && e.crossStrength < kMaxCross;
+    // straighten only by plain lines: a few lines of italics slant like
+    // lines down the page, faintly, and so do the columns of a table
+    if(g.deskew && std::abs(e.degrees) >= kMinDeskew && e.strength >= kDeskewStrength
+       && (!e.vertical || sideways)) {
         img = rdoc::RotateBy(img, -e.degrees);
         snprintf(note, sizeof note, "%sskew of %.2f degrees straightened", done.empty() ? "" : ", ", e.degrees);
         done += note;
     }
     if(!g.orientation || g.rotate)
         return;
-    // the turns to try, clockwise: sideways lines need a quarter turn
-    // lines down the page, plainly: it lies on its side. A table of figures
-    // has lines both ways, its columns as clear as its rows or nearly.
-    bool sideways = e.vertical && e.axisRatio >= kClearAxis;
-    std::vector<int> turns = sideways ? std::vector<int>{90, 270} : std::vector<int>{0, 180};
-    int best = turns[0];
-    long bestScore = -1, upright = 0;
-    // the band with the most ink may be a picture: then the whole page
-    for(int pass = 0; pass < 2; pass++) {
-        bool whole = pass == 1;
-        long mostLetters = 0;
-        best = turns[0];
-        bestScore = -1;
-        upright = 0;
-        for(int turn : turns) {
-            rdoc::Image candidate = turn ? rdoc::Turn(img, turn) : img;
-            long confirmed, letters;
-            if(!sampleReadability(candidate, name, whole, confirmed, letters))
-                continue;
-            if(debug)
-                fprintf(stderr, "geometry: turn %d%s: score %ld, %ld letters\n",
-                        turn, whole ? " (whole page)" : "", confirmed, letters);
-            mostLetters = std::max(mostLetters, letters);
-            if(turn == 0)
-                upright = confirmed;
-            if(confirmed > bestScore) {
-                bestScore = confirmed;
-                best = turn;
+    // the turns to try, clockwise, upright first: sideways lines need a
+    // quarter turn; when it is not plain which way the lines run, all four
+    std::vector<int> turns = !e.vertical ? std::vector<int>{0, 180}
+        : sideways ? std::vector<int>{0, 90, 270} : std::vector<int>{0, 180, 90, 270};
+    // the scores of the turns read (-1: not read)
+    std::map<int, long> score;
+    auto trial = [&](const std::vector<int> &which) {
+        // the band with the most ink may be a picture: then the whole page
+        for(int pass = 0; pass < 2; pass++) {
+            bool whole = pass == 1;
+            long mostLetters = 0;
+            bool cropped = false;	// a band, not the whole page, was read
+            for(int turn : which) {
+                rdoc::Image candidate = turn ? rdoc::Turn(img, turn) : img;
+                cropped = cropped || candidate.Height() > kSampleRows;
+                long confirmed = -1, letters = 0;
+                if(!sampleReadability(candidate, name, whole, confirmed, letters)) {
+                    confirmed = -1;
+                    if(debug)
+                        fprintf(stderr, "geometry: turn %d%s: not recognized\n", turn, whole ? " (whole page)" : "");
+                } else if(debug)
+                    fprintf(stderr, "geometry: turn %d%s: score %ld, %ld letters\n",
+                            turn, whole ? " (whole page)" : "", confirmed, letters);
+                score[turn] = confirmed;
+                mostLetters = std::max(mostLetters, letters);
+                // upright text, plainly: no need to try the rest
+                if(turn == 0 && confirmed >= kSureLetters && confirmed * 8 >= letters)
+                    return;
             }
-            // upright text, plainly: no need to try the rest
-            if(turn == 0 && confirmed >= kSureLetters && confirmed * 8 >= letters)
-                break;
+            if(mostLetters >= kSampleLetters || !cropped)
+                return;	// enough to go by, or the band was the whole page
         }
-        if(mostLetters >= kSampleLetters || std::max(img.Width(), img.Height()) <= 900)
-            break;	// enough to go by, or the band was the whole page
-    }
+    };
+    trial(turns);
+    auto bestTurn = [&] {
+        int b = 0;
+        for(const auto &ts : score)
+            if(ts.second > score[b])
+                b = ts.first;
+        return b;
+    };
+    // nothing readable either way up: it may lie on its side after all
+    if(!sideways && score[bestTurn()] < kTurnLetters && !score.count(90))
+        trial({90, 270});
+    int best = bestTurn();
+    long bestScore = score[best], upright = std::max(0L, score[0]);
     // a few confirmed words are chance: a page with little text stays as it is
-    if(best && bestScore >= kTurnLetters && bestScore >= 2 * upright) {
+    // a quarter turn has to win more plainly: a table read sideways gives
+    // a few words by chance
+    bool quarter = best == 90 || best == 270;
+    if(best && bestScore >= (quarter ? 2 : 1) * kTurnLetters
+       && bestScore >= (quarter ? 3 : 2) * upright) {
         img = rdoc::Turn(img, best);
         snprintf(note, sizeof note, "%sturned %d degrees", done.empty() ? "" : ", ", best);
         done += note;

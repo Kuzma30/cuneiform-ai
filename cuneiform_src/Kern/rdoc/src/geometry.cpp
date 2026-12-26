@@ -238,6 +238,7 @@ SkewEstimate EstimateSkew(const Image &img)
 	double mean = sum[v] / kSteps;
 	e.strength = mean > 0 ? top / mean : 0;
 	e.axisRatio = best[1 - v] > 0 ? best[v] / best[1 - v] : 0;
+	e.crossStrength = sum[1 - v] > 0 ? best[1 - v] / (sum[1 - v] / kSteps) : 0;
 	return e;
 }
 
