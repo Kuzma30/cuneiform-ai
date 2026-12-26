@@ -118,7 +118,8 @@ static void space_ligas(uchar *let1, uchar *let2); // 29.08.2000 E.P.
 void space_size(int16_t h)
 {
  int16_t nh,nh1,i,j,d,pl,sss,dd,sv;
- uint16_t s,ss,s1,n1,n2,x[128],y[128],hist[128];
+ uint16_t s,ss=0xFFFF,s1,n1,n2,x[128],y[128],hist[129]={};	// (ss: no gap taken yet;
+				// hist past nh is read as empty, hist[s+1] up to 128)
  int32_t S;
  cell *c1,*c2,*c;
  uchar let1,let2,fl;

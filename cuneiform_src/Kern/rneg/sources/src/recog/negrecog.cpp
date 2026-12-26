@@ -90,7 +90,7 @@ void NegRecog(CPAGE_page hCPage,NegList** proot,int& nRC,int skew)
  double neg_str_control;
  int len_result;
  double prec;
- double prob0[2], prob1[2];
+ double prob0[2] = {}, prob1[2] = {};	// (set below only for the turns tried)
 
  for(i=1;i<nRC;i++)
 	 now=now->next;

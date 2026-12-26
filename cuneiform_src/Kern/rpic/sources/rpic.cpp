@@ -381,7 +381,7 @@ RPIC_FUNC(Bool32) RPIC_SearchPictures (CCOM_handle hCCOM, CCOM_handle hCCOM_big,
 	CCOM_comp * comp =	NULL;
 	CCOM_comp common;
 	PAGEINFO			pInfo;
-	POLY_ block;
+	POLY_ block = {};	// (orient and the rest are stored with it)
 	uint32_t i,j;
 
 	uint32_t key;

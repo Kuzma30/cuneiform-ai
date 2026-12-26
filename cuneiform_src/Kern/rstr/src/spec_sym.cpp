@@ -238,8 +238,8 @@ if( !context_bullet(c)      ) return(0);      /* no bullet : near c_comp  */
 if( c->nvers==1 && c->vers[0].let=='*' &&
     c->vers[0].prob==254    ) return(0);      /* it is my 5-ray star    */
 
-memset(left,0xFF,height);
-memset(right,0xFF,height);
+memset(left,0xFF,sizeof left);	// (all of it: the lines can reach below height)
+memset(right,0xFF,sizeof right);
 
 find_abris(c, width, left, right);
 if( left[height-1]+right[height-1]+1==width )
@@ -607,6 +607,8 @@ static void find_abris(cell *c,int16_t wid,uchar left[],uchar right[])
 	r= wid - inter->e;                   /* current interval */
 	l = inter->e - inter->l;
 	ind = line->row + i;
+	if( ind<0 || ind>=LIMIT_HEIGHT )	// (the arrays have LIMIT_HEIGHT rows)
+		continue;
 	if( right[ind]>r ) right[ind] = r;
 	if( left[ind]>l  ) left[ind]  = l;
 	}
@@ -636,8 +638,8 @@ get_b_lines(c,&bl);
 if (c->row>=bl.bm) return(0);             /* no star : low position */
 if( comp_glue(c)==TRUE  ) return(0);      /* no star : c_comp glue       */
 
-memset(left,0xFF,height);
-memset(right,0xFF,height);
+memset(left,0xFF,sizeof left);	// (all of it: the lines can reach below height)
+memset(right,0xFF,sizeof right);
 
 find_abris(c, width, left, right);
 

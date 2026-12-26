@@ -2479,7 +2479,7 @@ Bool del_spaces_before_carry(CSTR_line ln)
 {
 CSTR_rast       r=CSTR_GetPrev(CSTR_GetLastRaster(ln)),l,f;
 CSTR_rast_attr  a;
-UniVersions     u;
+UniVersions     u = {};	// (stays empty when there is no raster)
 uchar           carry[]="-\x5F";
 
 CSTR_GetCollectionUni(r,&u);

@@ -686,7 +686,7 @@ void PointedProc()
   fl_end=FALSE;
 
   //Навешивание флага присутствия точечных линий
-  now=po_li;
+  now=n_po_li ? po_li : NULL;	// (po_li[0] is not set when there are none)
   for(;now;now=now->next)
   {
    if(now->fl_use)

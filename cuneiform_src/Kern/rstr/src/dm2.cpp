@@ -537,6 +537,7 @@ passfb:
    if(BC->cg_flag & c_cg_noglue ||
       EC->cg_flag & c_cg_noglue ) continue; // Valdemar 12-09-95 06:47pm
    gtofl = 0;
+   c2 = c3 = 0;	// (no letters: is_bad_turkish_glue reads them below)
   if (BC->nvers && EC->nvers)  // recovering after stick cut
   {
 

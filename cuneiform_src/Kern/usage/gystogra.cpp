@@ -68,6 +68,14 @@ Bool MakeTopBotGysts (Rect16 *pRc, int nRc, int32_t Skew, int MaxSize,
 	int32_t x, yBeg, yEnd;
 	int32_t SkewSquar;
 	int *pBegSig, *pEndSig;
+	if (nRc <= 0)	// no boxes: empty histograms, as one box at 0 would give
+	{
+		pBegGt->nElem = pEndGt->nElem = 0;
+		pBegGt->Shift = pEndGt->Shift = 0;
+		pBegGt->End = pEndGt->End = 0;
+		pBegGt->Signal[0] = pEndGt->Signal[0] = 0;
+		return TRUE;
+	}
 	SkewSquar = Skew*Skew;
 	pBegGt->nElem = nRc;
 	pEndGt->nElem = nRc;
@@ -146,6 +154,14 @@ Bool MakeLefRigGysts (Rect16 *pRc, int nRc, int32_t Skew, int MaxSize,
 	int32_t y, xBeg, xEnd;
 	int32_t SkewSquar;
 	int *pBegSig, *pEndSig;
+	if (nRc <= 0)	// no boxes: empty histograms, as one box at 0 would give
+	{
+		pBegGt->nElem = pEndGt->nElem = 0;
+		pBegGt->Shift = pEndGt->Shift = 0;
+		pBegGt->End = pEndGt->End = 0;
+		pBegGt->Signal[0] = pEndGt->Signal[0] = 0;
+		return TRUE;
+	}
 	SkewSquar = Skew*Skew;
 	pBegGt->nElem = nRc;
 	pEndGt->nElem = nRc;
@@ -224,6 +240,14 @@ Bool MakeTopMidBotGysts (Rect16 *pRc, int nRc, int32_t Skew, int MaxSize,
 	int32_t x, yBeg, yMid, yEnd;
 	int32_t SkewSquar;
 	int *pBegSig, *pMidSig, *pEndSig;
+	if (nRc <= 0)	// no boxes: empty histograms, as one box at 0 would give
+	{
+		pBegGt->nElem = pMidGt->nElem = pEndGt->nElem = 0;
+		pBegGt->Shift = pMidGt->Shift = pEndGt->Shift = 0;
+		pBegGt->End = pMidGt->End = pEndGt->End = 0;
+		pBegGt->Signal[0] = pMidGt->Signal[0] = pEndGt->Signal[0] = 0;
+		return TRUE;
+	}
 	SkewSquar = Skew*Skew;
 	pBegGt->nElem = nRc;
 	pMidGt->nElem = nRc;
@@ -327,6 +351,14 @@ Bool MakeLefMidRigGysts (Rect16 *pRc, int nRc, int32_t Skew, int MaxSize,
 	int32_t y, xBeg, xMid, xEnd;
 	int32_t SkewSquar;
 	int *pBegSig, *pMidSig, *pEndSig;
+	if (nRc <= 0)	// no boxes: empty histograms, as one box at 0 would give
+	{
+		pBegGt->nElem = pMidGt->nElem = pEndGt->nElem = 0;
+		pBegGt->Shift = pMidGt->Shift = pEndGt->Shift = 0;
+		pBegGt->End = pMidGt->End = pEndGt->End = 0;
+		pBegGt->Signal[0] = pMidGt->Signal[0] = pEndGt->Signal[0] = 0;
+		return TRUE;
+	}
 	SkewSquar = Skew*Skew;
 	pBegGt->nElem = nRc;
 	pMidGt->nElem = nRc;

@@ -309,9 +309,10 @@ static int MixedProbs(RecVersions *old, RecVersions *ver) {
 		}
 	}
 
-	for (i = ver->lnAltCnt, j = 0; j < oldNum && i < REC_MAX_VERS; j++, i++) {
+	// (i moved on also for the used ones, and left holes of nothing)
+	for (i = ver->lnAltCnt, j = 0; j < oldNum && i < REC_MAX_VERS; j++) {
 		if (used[j] == 0)
-			ver->Alt[i] = old->Alt[j];
+			ver->Alt[i++] = old->Alt[j];
 	}
 	ver->lnAltCnt = i;
 	p2_leo_sort_vers_prob(ver);

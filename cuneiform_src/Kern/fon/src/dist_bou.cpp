@@ -58,6 +58,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define MAX_ALT_BOU   4
 
+#include <algorithm>
 #include <stdlib.h>
 #include <string.h>
 #include <fcntl.h>
@@ -1101,7 +1102,7 @@ static int FillInBuf(uchar *inBuf,int xbyte,int yrow,CSTR_rast fir,CSTR_rast las
 					 BOU_RECT *rect)
 {
  CSTR_rast_attr attr;
- RecRaster recRast;
+ RecRaster recRast = {};
  int i,j;
  int sdvig,asdvig;
  uchar *bu,*inbu;
@@ -1125,7 +1126,8 @@ static int FillInBuf(uchar *inBuf,int xbyte,int yrow,CSTR_rast fir,CSTR_rast las
 		bu=inBuf+(attr.row-rect->top)*xbyte+((attr.col-rect->left)>>3);
 		inbu=recRast.Raster;
 
-		for(i=0;i<attr.h;i++,bu+=xbyte,inbu+=xbyte8)
+		const int rows = std::min<int>(attr.h, recRast.lnPixHeight);
+		for(i=0;i<rows;i++,bu+=xbyte,inbu+=xbyte8)
 		{
 			bu[0] |= inbu[0]>>sdvig;
 
@@ -1449,8 +1451,8 @@ FON_FUNC(int32_t) FONRecog2Glue(CSTR_rast firLeo,CSTR_rast lasLeo,
  int numAlt;
  BOU_RECT wordRect;
  CSTR_rast rst;
- CSTR_rast_attr attr;
- RecVersions vers;
+ CSTR_rast_attr attr = {};	// (stays empty without a first raster)
+ RecVersions vers = {};
  FonSpecInfo specInfo;
  if(!fonbase || !fonbase->start || fonbase->inBase <=0)
 	 return 0;

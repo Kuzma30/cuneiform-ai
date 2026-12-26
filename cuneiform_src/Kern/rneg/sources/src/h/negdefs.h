@@ -74,6 +74,7 @@ struct Rotating
 	int* hi;
 	Rotating()
 	{
+		Rc=Rect16();	// (not rotated: PostRotate reads it then too)
 		pmasp=NULL;
 		begx=movey=NULL;
 		flmovey=NULL;

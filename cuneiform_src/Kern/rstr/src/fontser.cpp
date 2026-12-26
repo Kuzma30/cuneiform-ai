@@ -312,7 +312,7 @@ static int32_t fon_test(cell *c)
   {
     p2_Line2Raster(c->env,&recRast);
 #ifdef _USE_FON_
-    if (!FONTestChar(&recRast,let,testInfo,0))
+    if (FONTestChar(&recRast,let,testInfo,0) <= 0)	// (-1, -2: no answer)
 #endif
       return 0;
 

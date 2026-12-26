@@ -154,7 +154,7 @@ uchar* NegImage::GetPmasp(Rect16* pRc)
 	{
 		size_mas=(bytewide+1)*Height;
 		delete[] pmasp;
-		pmasp = new uchar[size_mas];
+		pmasp = new uchar[size_mas]();	// (NormNeg reads past the copied rows)
 		if(!pmasp)
 		{
 			size_mas=0;

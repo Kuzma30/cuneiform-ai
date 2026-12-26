@@ -1091,6 +1091,9 @@ int16_t SearchInterval1(FRAME **frm,int16_t k_frm,int16_t **beg1,int16_t **end1,
 		pos+=min_col; /*для попадания внутрь колонки,если end_pos - внутри интервала*/
 	} while(pos < len-min_int-min_col);
 
+	// the last column has no interval after it: it ends at the far edge
+	// (CreateTreePlainTxt1 reads begI[j] for it; k_int <= NumMax-2 here)
+	Beg[k_int+1]=End[k_int+1]=Fin;
 	*beg1=Beg; *end1=End; *k_int1=k_int;
 	CONS_MESS2("k_int=%d",k_int);
 	CONS_MESS2("=== end SearchInterval1===");

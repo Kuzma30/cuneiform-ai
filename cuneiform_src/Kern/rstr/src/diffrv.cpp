@@ -2081,7 +2081,7 @@ int16_t i,j,beg=h>>2,end=h-beg;
 int16_t lim ,n_long,n_3,pen=0,p,n_1,n_long_p;
 int16_t up_n_signum=0,down_n_signum=0,dop=h>22?3:2;
 int16_t stair=0,old,new_,similar_n=0,similar_i=0,min_dest;
-int16_t lstairs,rstairs,n_empty;
+int16_t lstairs=0,rstairs=0,n_empty;	// (read below when no stairs were looked for)
 int16_t up_stair=0;
 
 if( dest_foot==0 )

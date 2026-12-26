@@ -99,11 +99,10 @@ return (CSTR_line)0;
 Bool32	capdrop_test_fragment(int32_t version,int32_t fragm,CSTR_line *ln_cd,CSTR_line *ln_main)
 {
 CSTR_line   line, linef;
-CSTR_attr   attr;
+CSTR_attr   attr = {};
 
 linef = line = CSTR_FirstLineFragm( fragm, version );
-CSTR_GetLineAttr(line,&attr);
-if( attr.Flags & CSTR_STR_CapDrop )
+if( line && CSTR_GetLineAttr(line,&attr) && (attr.Flags & CSTR_STR_CapDrop) )
     {
     *ln_cd=line;
     *ln_main=capdrop_get_main(line,linef);

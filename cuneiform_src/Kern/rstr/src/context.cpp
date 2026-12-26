@@ -165,6 +165,8 @@ void context_proc_line() {
 		case PUMA_LANG_RUSSIAN:
 			if (C->language == PUMA_LANG_RUSSIAN) // Oleg : pass4 can used English cells
 				lang_ret_code = russian_context_process(C);
+			else
+				lang_ret_code = NO_ACTION;	// (was left unset)
 			break;
 		default:
 			lang_ret_code = english_context_process(C);

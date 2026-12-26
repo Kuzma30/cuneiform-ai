@@ -135,7 +135,7 @@ int32_t p2_testSelf(RecRaster *recRast,RecVersions *vers,FonSpecInfo *specInfo,i
     else
 	{
      nAlt=FONTestChar(recRast,specInfo->nLet,testInfo,specInfo->nInCTB);
-	 specInfo->nClust=testInfo[0].nClust;
+	 specInfo->nClust= nAlt > 0 ? testInfo[0].nClust : 0;
 	}
 
     if( nAlt <= 0 || testInfo[0].prob <= porogSelfTest[specInfo->nLet] )

@@ -978,7 +978,7 @@ return TRUE;
 CSTR_FUNC(Bool32)                   CSTR_StoreCollection (CSTR_rast  curr_raster, RecVersions *collect)
 {
 CSTR_cell   * cell = (CSTR_cell*)curr_raster;
-UniVersions uvs;
+UniVersions uvs = {};
 int i;
 
 if( !collect )
@@ -1047,7 +1047,7 @@ return TRUE;
 CSTR_FUNC(Bool32)                   CSTR_GetCollection (CSTR_rast  curr_raster, RecVersions *result_collect)
 {
 int i;
-RecVersions vs;
+RecVersions vs = {};
 CSTR_cell   * cell = (CSTR_cell*)curr_raster;
 if( curr_raster==(CSTR_rast)0 )
     {

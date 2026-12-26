@@ -272,6 +272,8 @@ if ((brace==0 || wid*3<=wd) &&
 	}
 
 i = bad_overlay (ov, wid, dy, tmp.wide, sig_f);
+*wide = wid;	// (callers read these after the early returns too)
+*inc_v = 0;
 
 			// here was DEBUG_GRAPH
 

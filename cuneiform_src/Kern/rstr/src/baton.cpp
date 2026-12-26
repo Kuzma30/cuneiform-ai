@@ -366,6 +366,7 @@ static Bool is_stick(struct extr *ex)
     }
    }
  if (4*n<ps) return TRUE;
+ const int32_t navail=n;	// (n counts other things below)
 
  for (m=i=0; i<=W; i++)
   {
@@ -444,7 +445,7 @@ ok:
 
  nstick++;
 
- for (i=0; i<n; i++)
+ for (i=0; i<navail; i++)
     {
          if (aval[i] < 0 || aval[i] >= NVALMAX )
             continue;

@@ -1344,7 +1344,7 @@ int16_t Alik_cut_points(int16_t width,int16_t height,uchar *r,struct cut_elm *an
  {
  char n,a,i;
  struct cut_elm *a1;
- struct own_cut oct[STK_H+1];
+ struct own_cut oct[STK_H+1] = {};	// (rcutp reads dh and h of them too)
  struct own_cut *oc1;
 
  memset(&oct[STK_H],0xFF,sizeof(struct own_cut));

@@ -1562,7 +1562,7 @@ repeat_with_doubles:
 
 
    fo1=fo2=fo3=0;
-   p1=p2=p3=0;
+   p1=p2=p3=0; c1=c3=0;	// (a dust part leaves its letter unset)
    KITA1=give_kit_addr();
  cut_full:
    cut_rast(cell_raster,mw,mh,mrr,mrc,cpnt0,n1,1,(pchar)(csv1),&cpos1);  // make cut

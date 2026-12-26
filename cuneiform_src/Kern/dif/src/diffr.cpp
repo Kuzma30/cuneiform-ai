@@ -326,9 +326,11 @@ case (uchar)'\xa5' :
   case (uchar)'N' :
 		if( diskr_N<0 )
 		{
-        uchar rasterN[4096];
+        uchar rasterN[4096] = {};	// (the studies read a little past the letter)
         int i,ii,iii;
 
+        if( D_X*dy > (int)sizeof rasterN )	// (too big to turn over here)
+            { diskr_N = P = 0; break; }
         for(iii=D_X*(dy-1),ii=i=0;i<dy;i++,ii+=D_X,iii-=D_X)
             memcpy(rasterN+iii,raster+ii,D_X);
         rastr0= rasterN + Y*D_X+(X>>3);
@@ -760,17 +762,9 @@ return( l<=(n/3) );
 
 int16_t no_serific(uchar *RASTR,int16_t dy,int16_t dx,int16_t wb)
 {
-int16_t l0=VertSum(RASTR,wb,dy,0);
-int16_t l1=VertSum(RASTR,wb,dy,1);
-int16_t l2=VertSum(RASTR,wb,dy,2);
-int16_t r0=VertSum(RASTR,wb,dy,(int16_t)(dx-1));
-int16_t r1=VertSum(RASTR,wb,dy,(int16_t)(dx-2));
-int16_t r2=VertSum(RASTR,wb,dy,(int16_t)(dx-3));
-dy -= 2;
-if( l0<dy && l1<=dy && l1>dy-2 && l2>dy )
-	l1=l2;
-if( r0<dy && r1<=dy && r1>dy-2 && r2>dy )
-	r1=r2;
+// The test of the edge columns (VertSum of columns 0-2 and dx-3..dx-1 with
+// wb as the line length) went unused: every letter counts as one without
+// serifs.
 //return ( l0>dy || l1>dy ) && ( r0>dy || r1>dy ) ;
 return 1;
 }
@@ -1450,7 +1444,7 @@ int16_t DiskrHorizIN(uchar *RASTR,int16_t D_X,int16_t dy)
 /****	   dy        kоличество  строк                              ********/
 /****      D_X       количество  байтов  в  строке                  ********/
 /***************************************************************************/
-{  uchar n[256];
+{  uchar n[256] = {};	// (rows outside the middle half are read as empty)
    int16_t  i,j,n2=dy-2*(dy>>2),n4=dy>>2,imax,nmax,kmax;
    int16_t l = diff_st.beg2 - diff_st.end1 ,h;
    uchar *RAST = RASTR+D_X*n4;

@@ -1450,11 +1450,11 @@ static int32_t CheckWord(CSTR_rast first, CSTR_rast last, CSTR_line lineOut,
 		uchar *isSolid) {
 	CSTR_rast rst;
 	CSTR_rast rast; // new raster
-	RecRaster recRast;
+	RecRaster recRast = {};
 	int32_t nsym, // всего символов
 			nlet = 0; // букв-цифр
-	RecVersions verOld, verNew;
-	CSTR_rast_attr attr;
+	RecVersions verOld = {}, verNew = {};	// (the recognizers read verNew too)
+	CSTR_rast_attr attr = {};
 	FonSpecInfo specInfo = { 0 };
 	int32_t recRes = 0;
 	int32_t ret = 2;
@@ -2792,7 +2792,7 @@ P2_FUNC(int32_t) p2_RecogCompLp(int16_t sizeLp,uchar *lp,int16_t w,int16_t h,
 		RecVersions *vers)
 {
 	int32_t i;
-	RecRaster recRast;
+	RecRaster recRast = {};	// (the recognizers read whole bytes past the width)
 	FonSpecInfo specinfo;
 
 	vers->lnAltCnt = 0;

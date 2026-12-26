@@ -1568,9 +1568,9 @@ p_prot (11001);
          if ( (attr.bas_acc & CSTR_ba_chance) || language != PUMA_LANG_RUSSIAN )
          {
            CSTR_rast wd;
-		   CSTR_rast_attr attr2;
+		   CSTR_rast_attr attr2 = {};	// (stays empty past the last cell)
 		   int16_t weight;
-		   UniVersions vers;
+		   UniVersions vers = {};
 		   uchar chr;
 
 //  no scaling h,w,... - we scaled on input to BAL !

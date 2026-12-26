@@ -149,7 +149,7 @@ void criteria (cell *c)
 
 // #define PROB_V_OK 170
 if( c->nvers>0 )
-    memcpy(save,c->vers,c->nvers);
+    memcpy(save,c->vers,c->nvers*sizeof(version));	// (it copied nvers bytes)
 snvers=c->nvers;
  if (!c->nvers)
   return;
