@@ -15,13 +15,13 @@ if(PROJECT_BINARY_DIR STREQUAL PROJECT_SOURCE_DIR)
 endif()
 
 set(CF_VERSION_MAJOR "1")
-set(CF_VERSION_MINOR "1")
+set(CF_VERSION_MINOR "2")
 set(CF_VERSION_PATCH "0")
 
 set(CF_VERSION "${CF_VERSION_MAJOR}.${CF_VERSION_MINOR}.${CF_VERSION_PATCH}")
 # Increment this manually whenever breaking ABI.
 # http://tldp.org/HOWTO/Program-Library-HOWTO/shared-libraries.html#AEN135
-set(ABI_VERSION 0)
+set(ABI_VERSION 1)
 
 option(BUILD_TESTING "Enable CTest framework." OFF)
 

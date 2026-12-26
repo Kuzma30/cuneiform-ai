@@ -274,6 +274,11 @@ int main(int argc, char **argv) {
     rdoc::ImageFile::Options openOptions;
     int32_t outputformat = PUMA_TOTEXT;
 
+    for(int i=1; i<argc; i++)
+        if(strcmp(argv[i], "--version") == 0 || strcmp(argv[i], "-V") == 0) {
+            cout << "cuneiform " << CF_VERSION << "\n";
+            return 0;
+        }
     cout << "Cuneiform for Linux " << CF_VERSION << "\n";
 
     /* Parsing command line parameters. */
@@ -415,6 +420,7 @@ int main(int argc, char **argv) {
 #endif
              << "; files of several pages, and several files, give one result.\n"
              << "Pages (-p) are numbered from 1, as in 1,3-5,8-, in each file.\n"
+             << "--version (-V) prints the version.\n"
              << "PDF files are read by Cuneiform's reader (builtin: pages with a scanned image), by PyMuPDF\n"
              << "(pymupdf: every page, rendered; pages without an image at --pdf-dpi, 300 by default), or by\n"
              << "the reader with PyMuPDF for the rest (auto). PyMuPDF runs in python3, or in $CF_PYTHON.\n";

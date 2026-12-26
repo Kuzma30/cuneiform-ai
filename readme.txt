@@ -41,6 +41,23 @@ monday2000
 Dmitry Katsubo
 
 
+Changes in version 1.2.0
+
+- 64-bit: Cuneiform builds and runs on amd64 (and x86); the code is C++17
+- input: PNG, JPEG, TIFF (several pages), PNM, JBIG2 and PDF besides BMP;
+  PDF with CCITT, JBIG2, JPEG and JPEG 2000 images, or rendered by PyMuPDF
+  (--pdf-decoder); several input files a run; -p chooses pages
+- output: searchable PDF, DOCX, LaTeX and Tesseract's TSV (word boxes)
+- tables: ruled grids and columns set apart by white space
+- Unicode output in every language; character literals of the recognizer
+  that an earlier conversion to UTF-8 had garbled are restored (Russian
+  text, among others, is read better)
+- memory errors fixed (AddressSanitizer runs clean on the test pages)
+- all sources are UTF-8
+- tests: regression pages in all formats, an API test, the UNLV accuracy
+  test (see Testing)
+- --version; the libraries' ABI version is 1
+
 Caveats
 
 There are known limitations in this port. Among these are the following:
