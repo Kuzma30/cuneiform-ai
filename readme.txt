@@ -199,6 +199,29 @@ latex and tsv get one page after another. The native format writes a file a page
 result.cf, result-2.cf, ...
 
 
+Testing
+
+tests/regress.sh compares the results of the sample images with
+tests/expected (see the script). tests/unlv/unlv_accuracy.py measures
+accuracy on the UNLV-ISRI test sets, 1528 pages of business letters,
+reports, magazines and newspapers (English) and Spanish newspapers:
+
+python3 tests/unlv/unlv_accuracy.py fetch ~/unlv
+python3 tests/unlv/unlv_accuracy.py run --data ~/unlv --out unlv-out \
+    --cuneiform builddir/cuneiform --baseline tests/unlv/baseline.json
+
+It needs numpy and Pillow. The zones of each page are recognized as in
+Tesseract's UNLV test; the errors are counted as the ISRI tools count
+them (see the script). Version 1.2.0 gives:
+
+Testset  Pages        Chars   Errors      Acc    Words   Errors      Acc
+bus.3B   200         320115    13536   95.77%    54408     2791   94.87%
+doe3.3B  785        1486652   102108   93.13%   253608    23267   90.83%
+mag.3B   200         669051    31114   95.35%   119014     8912   92.51%
+news.3B  200         492873    18582   96.23%    85580     5962   93.03%
+spn.3B   143         347382    16160   95.35%    58219     7627   86.90%
+Total    1528       3316073   181500   94.53%   570829    48559   91.49%
+
 Contact information
 
 Project home page: https://launchpad.net/cuneiform-linux
