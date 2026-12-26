@@ -128,7 +128,7 @@ Running
 
 After install you simply run.
 
-cuneiform [-l language -o result_file -f [outputformat] -p pages extra_options ] <image_file>
+cuneiform [-l language -o result_file -f [outputformat] -p pages extra_options ] <image_file>...
 
 Optional arguments are the following.
 
@@ -141,8 +141,11 @@ dot matrix printer.
 image consists of only one column of text.
 
 -p (--pages) chooses the pages of a file of several pages, for example
--p 1,3-5,8- (the 8th page and those after it). By default all pages are
-recognized.
+-p 1,3-5,8- (the 8th page and those after it), in each input file. By
+default all pages are recognized.
+
+Several input files give one result, their pages one after another:
+cuneiform -f pdf -o book.pdf page1.png page2.png scan.pdf
 
 If you do not define an output file with the -o switch, Cuneiform
 writes the result to a file "cuneiform-out.[format]". The file extension
@@ -160,6 +163,11 @@ pdf    a searchable PDF: the scanned page with the recognized text over it,
 docx   a Word document with the page's paragraphs, fonts, tables and pictures
 latex  a LaTeX source (pictures go to <name>_files) for pdflatex,
        xelatex or lualatex
+tsv    the words with their boxes, as Tesseract writes TSV (level, page,
+       block, paragraph, line and word numbers, left, top, width, height,
+       confidence, text), for programs that read Tesseract's word boxes.
+       The confidence is the recognizer's for the word's least sure
+       letter: near 100 for words the dictionary confirms, -1 if unknown
 
 Text is written in Unicode in every language: text, smarttext, html,
 hocr and latex in UTF-8, docx and pdf with Unicode text, rtf with \uN
@@ -169,8 +177,8 @@ results go to the folder <name>_files; for latex, the characters TeX
 treats specially in file names (% # & { } \ ~ ^ $) become _ there.
 
 The pages of a file of several pages go into one result: text pages are
-separated by form feeds; html and hocr are one document; rtf, pdf, docx and
-latex get one page after another. The native format writes a file a page:
+separated by form feeds; html and hocr are one document; rtf, pdf, docx,
+latex and tsv get one page after another. The native format writes a file a page:
 result.cf, result-2.cf, ...
 
 

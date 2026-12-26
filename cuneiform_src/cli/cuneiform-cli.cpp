@@ -132,6 +132,7 @@ static const formatlist formats[] = {
     {PUMA_TOPDF,        "pdf",       "searchable PDF: the page images with the text over them"},
     {PUMA_TODOCX,       "docx",      "Word document (Office Open XML)"},
     {PUMA_TOLATEX,      "latex",     "LaTeX document (pictures go to <name>_files/)"},
+    {PUMA_TOTSV,        "tsv",       "words with boxes and confidence, as Tesseract's TSV"},
 // Table code is missing. {PUMA_TOTABLETXT,   "tabletxt",  ""},
     {-1, NULL}
 };
@@ -218,7 +219,7 @@ static bool parse_pages(const string &spec, size_t count, vector<size_t> &pages)
 }
 
 static bool is_document_format(int32_t f) {
-    return f == PUMA_TOPDF || f == PUMA_TODOCX || f == PUMA_TOLATEX;
+    return f == PUMA_TOPDF || f == PUMA_TODOCX || f == PUMA_TOLATEX || f == PUMA_TOTSV;
 }
 
 static string read_text_file(const string &name) {
@@ -261,7 +262,7 @@ static bool join_pages(const vector<string> &parts, const string &out, int32_t f
 }
 
 int main(int argc, char **argv) {
-    const char *infilename = NULL;
+    vector<string> infiles;
     int langcode = PUMA_LANG_ENGLISH;
     // By default recognize plain english text
     Bool32 dotmatrix = FALSE;
@@ -330,8 +331,8 @@ int main(int argc, char **argv) {
         } else if(strcmp(argv[i], "--singlecolumn") == 0) {
             onecolumn = TRUE;
         } else {
-        /* No switches, so set input file. */
-        infilename = argv[i];
+        /* No switches: an input file. */
+        infiles.push_back(argv[i]);
         }
     }
 
@@ -373,43 +374,65 @@ int main(int argc, char **argv) {
                 outfilename += "tex";
                 break;
 
+            case PUMA_TOTSV:
+                outfilename += "tsv";
+                break;
+
             default:
                 outfilename += "buginprogram";
                 break;
         }
     }
 
-    if(infilename == NULL) {
+    if(infiles.empty()) {
         cout << "Usage: " << argv[0] << " [-l languagename -f format --dotmatrix --fax --singlecolumn"
-             << " -p pages -o result_file] imagefile\n"
+             << " -p pages -o result_file] imagefile...\n"
              << "Image files: " << rdoc::InputFormats()
 #ifdef USE_MAGICK
              << " and what ImageMagick reads"
 #endif
-             << "; TIFF and PDF files of several pages give one result.\n"
-             << "Pages (-p) are numbered from 1, as in 1,3-5,8-.\n";
+             << "; files of several pages, and several files, give one result.\n"
+             << "Pages (-p) are numbered from 1, as in 1,3-5,8-, in each file.\n";
         return 0;
     }
 
-    // the pages of the input
+    // the pages of the inputs, in order: -p selects in each file
+    struct Input {
+        string name;
+        unique_ptr<rdoc::ImageFile> file;	// none: through ImageMagick
+        size_t pageCount = 1;
+    };
+    vector<Input> inputs;
+    vector<pair<size_t, size_t>> pages;	// input, page in it
     string err;
-    unique_ptr<rdoc::ImageFile> input = rdoc::ImageFile::Open(infilename, err);
-    size_t pageCount = 1;
-    if(input)
-        pageCount = input->PageCount();
 #ifdef USE_MAGICK
-    else
-        Magick::InitializeMagick("");
-#else
-    else {
-        cerr << err << "\n";
-        return 1;
-    }
+    bool magick = false;
 #endif
-    vector<size_t> pages;
-    if(!parse_pages(pagespec, pageCount, pages)) {
-        cerr << "Bad page list " << pagespec << " (the file has " << pageCount << " pages).\n";
-        return 1;
+    for(const string &name : infiles) {
+        Input in;
+        in.name = name;
+        in.file = rdoc::ImageFile::Open(name, err);
+        if(in.file)
+            in.pageCount = in.file->PageCount();
+#ifdef USE_MAGICK
+        else if(!magick) {
+            Magick::InitializeMagick("");
+            magick = true;
+        }
+#else
+        else {
+            cerr << err << "\n";
+            return 1;
+        }
+#endif
+        vector<size_t> sel;
+        if(!parse_pages(pagespec, in.pageCount, sel)) {
+            cerr << "Bad page list " << pagespec << " (" << name << " has " << in.pageCount << " pages).\n";
+            return 1;
+        }
+        for(size_t s : sel)
+            pages.emplace_back(inputs.size(), s);
+        inputs.push_back(std::move(in));
     }
 
     if(!PUMA_Init(0, 0)) {
@@ -425,7 +448,7 @@ int main(int argc, char **argv) {
 
     rdoc::Document doc;
     {
-        string stem = infilename;
+        string stem = infiles[0];
         size_t slash = stem.find_last_of("/\\");
         if(slash != string::npos)
             stem.erase(0, slash + 1);
@@ -436,10 +459,12 @@ int main(int argc, char **argv) {
     size_t done = 0;
     int failed = 0;
     for(size_t n = 0; n < pages.size(); n++) {
-        size_t index = pages[n];
+        const Input &in = inputs[pages[n].first];
+        size_t index = pages[n].second;
+        const char *infilename = in.name.c_str();
         rdoc::Image img;
-        if(input) {
-            if(!input->ReadPage(index, img, err)) {
+        if(in.file) {
+            if(!in.file->ReadPage(index, img, err)) {
                 cerr << infilename << ": page " << index + 1 << ": " << err << "\n";
                 failed++;
                 continue;
@@ -447,11 +472,15 @@ int main(int argc, char **argv) {
         }
 #ifdef USE_MAGICK
         else if(!read_with_magick(infilename, img)) {
-            return 1;
+            failed++;
+            continue;
         }
 #endif
-        if(pages.size() > 1)
-            cout << "Page " << index + 1 << " of " << pageCount << "\n";
+        if(pages.size() > 1) {
+            if(inputs.size() > 1)
+                cout << infilename << ": ";
+            cout << "Page " << index + 1 << " of " << in.pageCount << "\n";
+        }
 
         if(!PUMA_XOpen(img.dib.data(), infilename)) {
             cerr << "PUMA_Xopen failed.\n";
@@ -476,12 +505,12 @@ int main(int argc, char **argv) {
             string name = outfilename;
             if(done > 0) {
                 size_t dot = name.rfind('.');
-                string suffix = "-" + to_string(index + 1);
+                string suffix = "-" + to_string(inputs.size() > 1 ? n + 1 : index + 1);
                 name = dot == string::npos ? name + suffix : name.substr(0, dot) + suffix + name.substr(dot);
             }
             ok = PUMA_XSave(name.c_str(), outputformat, PUMA_CODE_UTF8);
         } else if(joined) {
-            string part = outfilename + ".page" + to_string(index + 1);
+            string part = outfilename + ".page" + to_string(n + 1);
             ok = PUMA_XSave(part.c_str(), outputformat, PUMA_CODE_UTF8);
             if(ok)
                 parts.push_back(part);
@@ -509,6 +538,7 @@ int main(int argc, char **argv) {
     if(done > 0 && is_document_format(outputformat)) {
         bool ok = outputformat == PUMA_TOPDF ? rdoc::WritePdf(doc, outfilename, err)
             : outputformat == PUMA_TODOCX ? rdoc::WriteDocx(doc, outfilename, err)
+            : outputformat == PUMA_TOTSV ? rdoc::WriteTsv(doc, outfilename, err)
             : rdoc::WriteLatex(doc, outfilename, err);
         if(!ok) {
             cerr << err << "\n";

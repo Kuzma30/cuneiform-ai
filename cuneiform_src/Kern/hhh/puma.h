@@ -313,6 +313,7 @@ enum PUMA_FORMATS {
 	PUMA_TOPDF = 0x8000,	// searchable PDF: page image with the text over it
 	PUMA_TODOCX = 0x10000,
 	PUMA_TOLATEX = 0x20000,
+	PUMA_TOTSV = 0x40000,	// words with boxes and confidence, as Tesseract's TSV
 };
 
 

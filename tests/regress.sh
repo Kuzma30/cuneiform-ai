@@ -7,7 +7,8 @@
 #   tests/regress.sh <build-dir> <out-dir> [ref-dir]
 # Without ref-dir it only produces outputs (use this to create references).
 # Reference outputs of the current tree are kept in tests/expected; to refresh
-# them, copy the outputs, name.lang.format and name.lang-N.format, and the
+# them, copy the outputs, name.lang.format and name.lang-N.format (multi.eng.*
+# too), and the
 # API test's api.log and api_* files: not the other *.log files, not the
 # copies of the inputs (name.bmp, name_pdf.pdf, ...) and not the
 # directories of pictures.
@@ -69,7 +70,7 @@ while IFS='|' read img lang extra; do
     *.gz) gunzip -c "$src/$img" > "$out/$input" ;;
     *) cp "$src/$img" "$out/$input" ;;
   esac
-  for fmt in text smarttext html hocr rtf native pdf docx latex; do
+  for fmt in text smarttext html hocr rtf native pdf docx latex tsv; do
     o="$out/$name.$lang.$fmt"
     if [ $fmt = text ]; then f=""; else f="-f $fmt"; fi
     (cd "$out" && timeout 300 "$build/cuneiform" -l $lang $f $extra -o "$o" "$input") > "$o.log" 2>&1
@@ -91,6 +92,19 @@ while IFS='|' read img lang extra; do
 done <<EOF
 $cases
 EOF
+
+# Several input files make one result: pages one after another (the copies
+# of the inputs made above).
+for fmt in text tsv pdf; do
+  o="$out/multi.eng.$fmt"
+  (cd "$out" && timeout 300 "$build/cuneiform" -f $fmt -o "$o" phototest.bmp columns.bmp scan_pdf.pdf) > "$o.log" 2>&1
+  rc=$?
+  status="rc=$rc"
+  if [ -n "$ref" ]; then
+    if [ $rc -eq 0 ] && cmp -s "$o" "$ref/multi.eng.$fmt"; then status="$status ok"; else status="$status DIFF"; fail=1; fi
+  fi
+  echo "multi eng $fmt $status"
+done
 
 # API calls the CLI does not make (tests/apitest.cpp); it uses images the
 # loop above unpacked.

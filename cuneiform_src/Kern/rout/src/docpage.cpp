@@ -264,6 +264,11 @@ Bool Static_MakeDocPage(Handle hObject, long reason)
 			g.box.right = r.right;
 			g.box.bottom = r.bottom;
 		}
+		// 0 is what letters not confirmed (by the dictionary, ...) get, not
+		// a measure: unknown
+		if (LETTER *alt = CED_GetAlternatives(ch))
+			if (alt[0].probability > 0)
+				g.confidence = alt[0].probability * 100 / 255;
 		long attr = CED_GetCharFontAttribs(ch);
 		g.style.bold = (attr & ED_BOLD) != 0;
 		g.style.italic = (attr & ED_ITALIC) != 0;

@@ -100,6 +100,7 @@ struct Glyph
 	std::string text;	// UTF-8, usually one character
 	Box box;			// none for spaces the formatter put in
 	Style style;
+	int confidence = -1;	// of the recognizer, 0-100; -1 if not known
 };
 
 struct RDOC_API Line
@@ -184,6 +185,10 @@ struct Document
 RDOC_API bool WritePdf(const Document &doc, const std::string &path, std::string &err);
 RDOC_API bool WriteDocx(const Document &doc, const std::string &path, std::string &err);
 RDOC_API bool WriteLatex(const Document &doc, const std::string &path, std::string &err);
+// Tesseract's TSV: page, block, paragraph, line and word rows with boxes in
+// the pixels of the page image; a word's confidence is that of its least sure
+// letter, -1 when none of its letters has one.
+RDOC_API bool WriteTsv(const Document &doc, const std::string &path, std::string &err);
 
 } // namespace rdoc
 

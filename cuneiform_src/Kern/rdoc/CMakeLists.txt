@@ -29,6 +29,7 @@ src/latex_write.cpp
 src/pdf_read.cpp
 src/pdf_write.cpp
 src/readers.cpp
+src/tsv_write.cpp
 )
 set_property(TARGET rdoc PROPERTY COMPILE_DEFINITIONS __RDOC__)
 target_include_directories(rdoc PRIVATE src)
