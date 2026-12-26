@@ -289,7 +289,11 @@ Bool GluedLettersProcess (ROOT *pRoot)
 
     yRasterBreakLine = (yRasterUpBreakLimit + yRasterDownBreakLimit) / 2;
 
-    if (yRasterBreakLine > RASTER_MAX_HEIGHT ||
+    // the line cut has to be a row of the raster: when the limits are not
+    // found it could be above it, and the memset below wrote before the
+    // buffer (over progress_fn)
+    if (yRasterBreakLine < 0 || yRasterBreakLine >= nRasterHeight ||
+        yRasterBreakLine > RASTER_MAX_HEIGHT ||
         nRasterHeight - yRasterBreakLine > RASTER_MAX_HEIGHT)
     {
         return (FALSE);

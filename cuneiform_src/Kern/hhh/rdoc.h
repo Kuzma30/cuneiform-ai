@@ -83,6 +83,32 @@ public:
 	virtual const char *Format() const = 0;
 };
 
+// ------------------------------------------------------------- geometry
+
+// The direction of the text lines of a page (geometry.cpp).
+struct SkewEstimate
+{
+	// Counterclockwise turn of the lines, -45 to 45 degrees: turn the page
+	// by -degrees to straighten them.
+	double degrees = 0;
+	// The lines run down the page: it lies on its side (turned 90 or 270).
+	bool vertical = false;
+	// How far the best angle stands out from the average one (0: no text
+	// was found; text gives several times 1), and how much clearer the
+	// lines are along the chosen axis than across it.
+	double strength = 0, axisRatio = 0;
+};
+RDOC_API SkewEstimate EstimateSkew(const Image &img);
+// The page turned counterclockwise by any angle on a larger canvas filled
+// with white; 1 bit pages stay 1 bit, other palette pages become grey.
+RDOC_API Image RotateBy(const Image &img, double degrees);
+// Turned clockwise by 90, 180 or 270 degrees.
+RDOC_API Image Turn(const Image &img, int clockwise);
+// Rows top to top + height - 1 of the page.
+RDOC_API Image CropRows(const Image &img, int top, int height);
+// The top of the band of 'height' rows with the most ink.
+RDOC_API int InkiestBand(const Image &img, int height);
+
 // Image file formats compiled in, as "bmp pnm png jpeg tiff pdf".
 RDOC_API std::string InputFormats();
 
@@ -115,6 +141,7 @@ struct Glyph
 	Box box;			// none for spaces the formatter put in
 	Style style;
 	int confidence = -1;	// of the recognizer, 0-100; -1 if not known
+	bool known = false;		// part of a word the dictionary has
 };
 
 struct RDOC_API Line

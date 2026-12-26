@@ -177,6 +177,8 @@ else	make_hist_centers_LIMITED (center, nc, gl_st.GL_hist, tab_angle,
 //////	opt=max_center_hist_new(hist_BBB,dx<<1,center,nc,tab_angle,(wid<<1)>dy);
 					// 14.10.1993: (k11/14, h14/1):
 	opt=max_center_hist_new(gl_st.GL_hist,(int16_t) (dx<<1),center,nc,tab_angle, 0); // ???
+if (opt < 0)
+	opt = 0;	// an empty histogram: no maximum (it indexed GL_hist[-1])
 
 optmax = gl_st.GL_hist [opt>>1];		// find maximum in hist
 //////dop_opt = MAX( hist_BBB[(opt>>1)-1],hist_BBB[(opt>>1)+1]);  MAC.ERROR

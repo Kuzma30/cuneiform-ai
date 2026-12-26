@@ -1,0 +1,333 @@
+/*
+ * Page geometry: the skew of the text lines, turning a page by any angle,
+ * and bands of rows.
+ *
+ * The skew is found with projection profiles: the ink, seen along a
+ * direction, piles up into sharp peaks (the lines) and gaps (between them)
+ * when the direction is that of the lines. For each angle the ink is
+ * projected onto the perpendicular and the angle scores the sum of the
+ * squared differences of neighbouring bins, which large dark areas
+ * (pictures, black borders) disturb less than the variance does. Lines
+ * running across (horizontal) and down the page (vertical: the page lies
+ * on its side) are both tried, from -42 to 42 degrees (a halftone
+ * picture lines up along the diagonals), then the best angle is refined. The score is divided by the sum of the squared bins,
+ * so that the two edges of a narrow column, seen across its lines, do
+ * not pass for lines. Too little ink (a page number, a heading) gives no
+ * estimate.
+ */
+
+#include "rdoc_own.h"
+#include <algorithm>
+#include <cmath>
+
+namespace rdoc {
+
+namespace {
+
+constexpr double kPi = 3.14159265358979323846;
+
+struct Points
+{
+	std::vector<float> x, y;
+	int w = 0, h = 0;	// of the reduced page
+};
+
+// Ink of the letters, on the page reduced to about kSide pixels on its
+// longer side: a cell is ink when a quarter of its pixels are dark. Only
+// the connected pieces of ink about as large as letters count: the dots
+// of a halftone picture (too small, or run together into one large
+// blob), rules and frames do not run along the text lines. At most
+// kMaxPoints points, spread evenly over the page.
+Points InkPoints(const Image &img)
+{
+	constexpr int kSide = 1600;
+	constexpr size_t kMaxPoints = 150000;
+	Points p;
+	int w = img.Width(), h = img.Height();
+	if (img.Empty() || w <= 0 || h <= 0)
+		return p;
+	int f = std::max(1, (std::max(w, h) + kSide - 1) / kSide);
+	p.w = (w + f - 1) / f;
+	p.h = (h + f - 1) / f;
+	std::vector<uint16_t> dark((size_t)p.w * p.h, 0);
+	for (int y = 0; y < h; y++) {
+		const uint8_t *row = img.Row(y);
+		uint16_t *cells = &dark[(size_t)(y / f) * p.w];
+		for (int x = 0; x < w; x++)
+			if (PixelGrey(img, row, x) < 128)
+				cells[x / f]++;
+	}
+	unsigned need = std::max(1, f * f / 4);
+	std::vector<uint8_t> ink(dark.size());
+	size_t inked = 0;
+	for (size_t i = 0; i < dark.size(); i++)
+		inked += ink[i] = dark[i] >= need;
+	// a page that is mostly ink is a negative or a picture, not text
+	if (inked == 0 || inked > dark.size() / 2)
+		return p;
+
+	// letter sizes in reduced pixels: 0.02 to 0.5 inch high, at most an
+	// inch wide (letters run together into words in small print)
+	int dpi = img.DpiY() >= 50 && img.DpiY() <= 2400 ? img.DpiY() : 300;
+	double perInch = (double)dpi / f;
+	int minSide = std::max(2, (int)(perInch * 0.02)), maxHeight = std::max(minSide + 1, (int)(perInch * 0.5));
+	int maxWidth = std::max(maxHeight, (int)perInch);
+	// 8-connected pieces, labelled with a stack; a piece that keeps is
+	// marked 2, one that does not 3
+	std::vector<int> stack, piece;
+	for (int sy = 0; sy < p.h; sy++)
+		for (int sx = 0; sx < p.w; sx++) {
+			size_t start = (size_t)sy * p.w + sx;
+			if (ink[start] != 1)
+				continue;
+			int left = sx, right = sx, top = sy, bottom = sy;
+			piece.clear();
+			stack.assign(1, (int)start);
+			ink[start] = 4;
+			while (!stack.empty()) {
+				int c = stack.back();
+				stack.pop_back();
+				piece.push_back(c);
+				int cx = c % p.w, cy = c / p.w;
+				left = std::min(left, cx);
+				right = std::max(right, cx);
+				top = std::min(top, cy);
+				bottom = std::max(bottom, cy);
+				for (int dy = -1; dy <= 1; dy++)
+					for (int dx = -1; dx <= 1; dx++) {
+						int nx = cx + dx, ny = cy + dy;
+						if (nx < 0 || ny < 0 || nx >= p.w || ny >= p.h)
+							continue;
+						size_t n = (size_t)ny * p.w + nx;
+						if (ink[n] == 1) {
+							ink[n] = 4;
+							stack.push_back((int)n);
+						}
+					}
+			}
+			int pw = right - left + 1, ph = bottom - top + 1;
+			// a letter on its side is as tall as it is wide otherwise
+			int tall = std::max(pw, ph), small = std::min(pw, ph);
+			bool letter = tall >= minSide && small <= maxHeight && tall <= maxWidth;
+			for (int c : piece)
+				ink[c] = letter ? 2 : 3;
+		}
+	size_t letters = 0;
+	for (uint8_t v : ink)
+		letters += v == 2;
+	if (letters == 0)
+		return p;
+	size_t step = std::max<size_t>(1, letters / kMaxPoints), k = 0;
+	for (int cy = 0; cy < p.h; cy++)
+		for (int cx = 0; cx < p.w; cx++)
+			if (ink[(size_t)cy * p.w + cx] == 2 && k++ % step == 0) {
+				// somewhere in the cell, not at its corner: points of a
+				// grid line up along diagonals and fake lines at 45 degrees
+				// and other angles of small ratios
+				uint32_t r = (uint32_t)(cx * 73856093u) ^ (uint32_t)(cy * 19349663u);
+				r ^= r >> 13; r *= 0x5bd1e995u; r ^= r >> 15;
+				p.x.push_back(cx + (r & 0xffff) / 65536.0f);
+				p.y.push_back(cy + (r >> 16) / 65536.0f);
+			}
+	return p;
+}
+
+// The score of lines at 'degrees' counterclockwise, across the page or down it.
+double Score(const Points &p, double degrees, bool vertical, std::vector<double> &bins)
+{
+	double a = degrees * kPi / 180, s = std::sin(a), c = std::cos(a);
+	// the coordinate that stays the same along a line: x sin + y cos for
+	// lines across, x cos - y sin for lines down (y grows downward)
+	double ax = vertical ? c : s, ay = vertical ? -s : c;
+	double extent = std::abs(ax) * p.w + std::abs(ay) * p.h;
+	double offset = (ax < 0 ? -ax * p.w : 0) + (ay < 0 ? -ay * p.h : 0);
+	bins.assign((size_t)extent + 3, 0.0);
+	for (size_t i = 0; i < p.x.size(); i++) {
+		double r = p.x[i] * ax + p.y[i] * ay + offset;
+		size_t b = (size_t)std::max(0.0, r);
+		if (b + 1 < bins.size())
+			bins[b] += 1;
+	}
+	// lines and gaps alternate: the differences are as large as the bins;
+	// a block of text seen across its lines (a column from the side) is
+	// a plateau with two steps, which the bins outweigh
+	double diffs = 0, mass = 0;
+	for (size_t i = 1; i < bins.size(); i++) {
+		double d = bins[i] - bins[i - 1];
+		diffs += d * d;
+		mass += bins[i] * bins[i];
+	}
+	return mass > 0 ? diffs / mass : 0;
+}
+
+// Bilinear sample of a grey or colour image; white outside it
+inline void Sample(const Image &img, double x, double y, int channels, uint8_t *out, const uint8_t *greyOf)
+{
+	int w = img.Width(), h = img.Height();
+	int x0 = (int)std::floor(x), y0 = (int)std::floor(y);
+	double fx = x - x0, fy = y - y0;
+	double acc[3] = {0, 0, 0};
+	for (int dy = 0; dy < 2; dy++)
+		for (int dx = 0; dx < 2; dx++) {
+			double wgt = (dx ? fx : 1 - fx) * (dy ? fy : 1 - fy);
+			if (wgt == 0)
+				continue;
+			int sx = x0 + dx, sy = y0 + dy;
+			if (sx < 0 || sy < 0 || sx >= w || sy >= h) {
+				for (int c = 0; c < channels; c++)
+					acc[c] += 255 * wgt;
+				continue;
+			}
+			const uint8_t *row = img.Row(sy);
+			if (channels == 3)
+				for (int c = 0; c < 3; c++)
+					acc[c] += row[3 * sx + c] * wgt;
+			else
+				acc[0] += (greyOf ? greyOf[row[sx]] : PixelGrey(img, row, sx)) * wgt;
+		}
+	for (int c = 0; c < channels; c++)
+		out[c] = (uint8_t)std::lround(std::min(255.0, std::max(0.0, acc[c])));
+}
+
+} // namespace
+
+SkewEstimate EstimateSkew(const Image &img)
+{
+	SkewEstimate e;
+	Points p = InkPoints(img);
+	if (p.x.size() < 2000)
+		return e;	// too little text to measure
+	std::vector<double> bins;
+	// coarse scores every half degree, -45 to 44.5, across and down
+	constexpr int kSteps = 180;
+	double score[2][kSteps], sum[2] = {0, 0};
+	for (int v = 0; v < 2; v++)
+		for (int i = 0; i < kSteps; i++) {
+			score[v][i] = Score(p, -45 + 0.5 * i, v == 1, bins);
+			sum[v] += score[v][i];
+		}
+	// the best angle that is a peak inside the range: the grid of a
+	// halftone picture lines up best along a diagonal, at the edge
+	constexpr int kEdge = 6;	// 3 degrees
+	double best[2] = {-1, -1};
+	int at[2] = {kSteps / 2, kSteps / 2};
+	for (int v = 0; v < 2; v++)
+		for (int i = kEdge; i < kSteps - kEdge; i++) {
+			const double *s = score[v];
+			if (s[i] > best[v] && s[i] >= s[i - 1] && s[i] >= s[i + 1]) {
+				best[v] = s[i];
+				at[v] = i;
+			}
+		}
+	if (best[0] <= 0 && best[1] <= 0)
+		return e;
+	int v = best[1] > best[0] ? 1 : 0;
+	// refine around the best half degree, to a twentieth
+	double angle = -45 + 0.5 * at[v], top = best[v];
+	for (double d = angle - 0.5; d <= angle + 0.5 + 1e-9; d += 0.05) {
+		double s = Score(p, d, v == 1, bins);
+		if (s > top) {
+			top = s;
+			angle = d;
+		}
+	}
+	e.vertical = v == 1;
+	e.degrees = std::round(angle * 100) / 100;
+	// how much the best angle stands out from the average one; and how
+	// much better the lines are along the chosen axis than across it
+	double mean = sum[v] / kSteps;
+	e.strength = mean > 0 ? top / mean : 0;
+	e.axisRatio = best[1 - v] > 0 ? best[v] / best[1 - v] : 0;
+	return e;
+}
+
+Image Turn(const Image &img, int clockwise)
+{
+	return Rotate(img, clockwise);
+}
+
+Image RotateBy(const Image &src, double degrees)
+{
+	if (src.Empty() || std::abs(degrees) < 1e-6)
+		return src;
+	int w = src.Width(), h = src.Height(), bits = src.Bits();
+	double a = degrees * kPi / 180, s = std::sin(a), c = std::cos(a);
+	int nw = (int)std::ceil(std::abs(w * c) + std::abs(h * s));
+	int nh = (int)std::ceil(std::abs(w * s) + std::abs(h * c));
+	std::string err;
+	if (!CheckSize(nw, nh, "turned page", err))
+		return src;
+	bool colour = bits == 24;
+	// 1 and 4 bit pages are turned as grey and made bilevel again (no
+	// jagged edges); 8 bit ones become grey, colour stays colour
+	int outBits = colour ? 24 : bits == 1 ? 1 : 8;
+	Image dst = Image::Make(nw, nh, outBits, src.DpiX(), src.DpiY());
+	uint8_t greyOf[256];
+	const uint8_t *pal = src.Palette();
+	if (bits == 8)
+		for (int i = 0; i < 256; i++)
+			greyOf[i] = (uint8_t)((pal[4 * i] * 11 + pal[4 * i + 1] * 59 + pal[4 * i + 2] * 30) / 100);
+	double cx = (w - 1) / 2.0, cy = (h - 1) / 2.0, ncx = (nw - 1) / 2.0, ncy = (nh - 1) / 2.0;
+	// a counterclockwise turn on the screen (y down): the source point of
+	// (x, y) is the destination point turned clockwise
+	for (int y = 0; y < nh; y++) {
+		uint8_t *d = dst.Row(y);
+		double dy = y - ncy;
+		for (int x = 0; x < nw; x++) {
+			double dx = x - ncx;
+			double sx = cx + dx * c - dy * s;
+			double sy = cy + dx * s + dy * c;
+			uint8_t v[3];
+			Sample(src, sx, sy, colour ? 3 : 1, v, bits == 8 ? greyOf : nullptr);
+			if (outBits == 24)
+				memcpy(d + 3 * x, v, 3);
+			else if (outBits == 8)
+				d[x] = v[0];
+			else if (v[0] >= 128)
+				d[x >> 3] |= (uint8_t)(0x80 >> (x & 7));	// palette entry 1 is white
+		}
+	}
+	return dst;
+}
+
+Image CropRows(const Image &src, int top, int height)
+{
+	if (src.Empty())
+		return src;
+	top = std::max(0, std::min(top, src.Height() - 1));
+	height = std::max(1, std::min(height, src.Height() - top));
+	Image dst = Image::Make(src.Width(), height, src.Bits(), src.DpiX(), src.DpiY());
+	if (src.Bits() <= 8)
+		memcpy(const_cast<uint8_t *>(dst.Palette()), src.Palette(), (size_t)4 << src.Bits());
+	for (int y = 0; y < height; y++)
+		memcpy(dst.Row(y), src.Row(top + y), src.Stride());
+	return dst;
+}
+
+int InkiestBand(const Image &img, int height)
+{
+	int h = img.Height(), w = img.Width();
+	if (img.Empty() || height >= h)
+		return 0;
+	std::vector<long> ink(h + 1, 0);
+	int step = std::max(1, w / 800);	// a sample of the columns is enough
+	for (int y = 0; y < h; y++) {
+		const uint8_t *row = img.Row(y);
+		long n = 0;
+		for (int x = 0; x < w; x += step)
+			n += PixelGrey(img, row, x) < 128;
+		ink[y + 1] = ink[y] + n;
+	}
+	int best = 0;
+	long most = -1;
+	for (int y = 0; y + height <= h; y += std::max(1, height / 16)) {
+		long n = ink[y + height] - ink[y];
+		if (n > most) {
+			most = n;
+			best = y;
+		}
+	}
+	return best;
+}
+
+} // namespace rdoc

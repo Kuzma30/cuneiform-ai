@@ -5,6 +5,8 @@
 #include "rout_own.h"
 #include "rdoc.h"
 #include "lang_def.h"
+#include "recdefs.h"
+#include "crling.h"
 
 #include <algorithm>
 #include <vector>
@@ -23,7 +25,30 @@ struct DocState
 	std::vector<int> cellX;		// right edges of the columns, twips (0 unknown)
 	CED_section section = nullptr;
 	int column = 0;
+	// the word being read: its letters, in the codes of the recognizer
+	// (those of the dictionaries), and where they are in 'line'
+	std::string word;
+	size_t wordStart = 0;
 };
+
+// Marks the letters of the word just read if the dictionary has it.
+void EndWord(DocState &d)
+{
+	if (d.word.size() >= 2 && d.word.size() < 32 && d.wordStart + d.word.size() <= d.line.glyphs.size()) {
+		int32_t check = 0;
+		std::string w = d.word;	// the speller wants a buffer of its own
+		bool known = RLING_CheckWord((pchar)&w[0], &check) && check > 0;
+		if (!known && rout_opt.Language == PUMA_LANG_RUSENG) {
+			check = 0;
+			w = d.word;
+			known = RLING_CheckSecWord((pchar)&w[0], &check) && check > 0;
+		}
+		if (known)
+			for (size_t i = 0; i < d.word.size(); i++)
+				d.line.glyphs[d.wordStart + i].known = true;
+	}
+	d.word.clear();
+}
 
 DocState *gDoc = nullptr;
 
@@ -64,6 +89,7 @@ std::vector<rdoc::Block> &Container()
 
 void EndParagraph()
 {
+	EndWord(*gDoc);
 	if (!gDoc->inPara)
 		return;
 	if (gDoc->inLine) {
@@ -235,6 +261,7 @@ Bool Static_MakeDocPage(Handle hObject, long reason)
 		d.inPara = false;
 		break;
 	case BROWSE_LINE_START:
+		EndWord(d);
 		if (d.inLine)
 			d.para.lines.push_back(d.line);
 		d.line = rdoc::Line();
@@ -242,6 +269,7 @@ Bool Static_MakeDocPage(Handle hObject, long reason)
 		d.inLine = true;
 		break;
 	case BROWSE_LINE_END:
+		EndWord(d);
 		if (d.inLine)
 			d.para.lines.push_back(d.line);
 		d.inLine = false;
@@ -277,9 +305,19 @@ Bool Static_MakeDocPage(Handle hObject, long reason)
 		g.style.halfPoints = hp > 0 ? hp : 24;
 		g.style.family = FamilyOf(CED_GetCharFontNum(ch));
 		if (!d.inLine) {
+			EndWord(d);
 			d.line = rdoc::Line();
 			d.inLine = true;
 		}
+		// one glyph a letter: its code makes the word for the dictionary
+		LETTER *alt0 = CED_GetAlternatives(ch);
+		Byte code = alt0 ? alt0->alternative : 0;
+		if (alt0 && IsLetter(code) && g.text.size() <= 4) {
+			if (d.word.empty())
+				d.wordStart = d.line.glyphs.size();
+			d.word += (char)code;
+		} else
+			EndWord(d);
 		d.line.glyphs.push_back(g);
 		break;
 	}

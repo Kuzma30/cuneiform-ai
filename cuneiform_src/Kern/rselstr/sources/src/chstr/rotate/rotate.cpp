@@ -72,6 +72,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	if (nowbyte < 0 || nowbyte >= size_pmasp) \
 	{ \
 		_ASSERT(0); \
+		delete[] safe; \
 		return FALSE; \
 	} \
 }
@@ -82,6 +83,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 { \
 	if (nowbyte < 0 || nowbyte >= size_pmasp) \
 	{ \
+		delete[] safe;	/* (used after safe is made) */ \
 		return FALSE; \
 	} \
 }

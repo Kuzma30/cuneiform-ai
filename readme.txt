@@ -49,6 +49,8 @@ Changes in version 1.2.0
   (--pdf-decoder); several input files a run; -p chooses pages
 - output: searchable PDF, DOCX, LaTeX and Tesseract's TSV (word boxes)
 - tables: ruled grids and columns set apart by white space
+- pages are turned upright (90, 180, 270 degrees) and straightened when
+  skewed by 6 degrees or more (--orientation, --deskew, --rotate)
 - Unicode output in every language; character literals of the recognizer
   that an earlier conversion to UTF-8 had garbled are restored (Russian
   text, among others, is read better)
@@ -158,6 +160,25 @@ dot matrix printer.
 --singlecolumn disables page layout analysis and assumes that your
 image consists of only one column of text.
 
+Each page is turned and straightened before it is recognized:
+
+  --orientation auto|off  a page that lies on its side or upside down is
+                          turned upright (auto, the default). The way the
+                          text lines run tells whether the page lies on
+                          its side; which way up it goes is the way that
+                          gives more words the dictionary knows.
+  --deskew auto|off       a page skewed by 6 degrees or more is turned
+                          straight (auto, the default); the recognizer
+                          copes as well with smaller skews by itself
+  --rotate 90|180|270     turns every page clockwise by hand (no
+                          orientation detection then)
+
+Cuneiform says on standard output what it did ("skew of 7.30 degrees
+straightened, turned 180 degrees"). The boxes of tsv and hocr results, and
+the page images of pdf ones, are those of the page as turned. Programs
+that turn pages themselves and want boxes on their own image give
+--deskew off --orientation off.
+
 -p (--pages) chooses the pages of a file of several pages, for example
 -p 1,3-5,8- (the 8th page and those after it), in each input file. By
 default all pages are recognized.
@@ -201,7 +222,7 @@ tsv    the words with their boxes, as Tesseract writes TSV (level, page,
        block, paragraph, line and word numbers, left, top, width, height,
        confidence, text), for programs that read Tesseract's word boxes.
        The confidence is the recognizer's for the word's least sure
-       letter: near 100 for words the dictionary confirms, -1 if unknown
+       letter, 0 for words it did not confirm, -1 if unknown
 
 Text is written in Unicode in every language: text, smarttext, html,
 hocr and latex in UTF-8, docx and pdf with Unicode text, rtf with \uN

@@ -584,11 +584,11 @@ lrdo:;
 		    // ???????? TOO BRIGHT BOUNDS
  nx=bestx+1;
  nx=exbody[Nmb].end;
- while (abs(bodyes[nx]-best)<2) nx++;
+ while (nx < totalh && abs(bodyes[nx]-best)<2) nx++;
  Rbnd=nx;
  nx=bestx-1;
  nx=exbody[Nmb].beg;
- while (abs(bodyes[nx]-best)<2) nx--;
+ while (nx >= 0 && abs(bodyes[nx]-best)<2) nx--;
  Lbnd=nx+1;
  return;
  }
@@ -602,6 +602,8 @@ static int16_t bot_serif(char ret)
 				   // are there two maxima around ?
  if ((nmax1 | nmax2) & 0x80) return 0;
 				   // both have to be "walls", not "bounds"
+				   // (the edges of the raster are no walls)
+ if (Lbnd < 1 || Rbnd >= totalh || Rbnd < 1) return 0;
 				   // both bounds - arise ?
  if ((bodyes[Lbnd-1] < bodyes[Lbnd]) || (bodyes[Rbnd-1] > bodyes[Rbnd]))
   return 0;
@@ -864,10 +866,10 @@ lbnd++;
 
 		      // define minima area as "about the same value of body"
  nx=bestx+1;
- while (abs(bodyes[nx]-best)<2) nx++;
+ while (nx < totalh && abs(bodyes[nx]-best)<2) nx++;
  Rbnd=nx;
  nx=bestx-1;
- while (abs(bodyes[nx]-best)<2) nx--;
+ while (nx >= 0 && abs(bodyes[nx]-best)<2) nx--;
  Lbnd=nx+1;
  return ;
  }

@@ -717,6 +717,7 @@ int16_t cut_by_posu(CSTR_rast C, uchar chr, int16_t wp, uchar flg, uchar arg)
     if (i <= 3)
     { int j1;
       j1 = (j <= 5)? j:5;
+      if (j1 < 0) j1 = 0;	// b2 above b1: not a row of the table
       pen_up=ptu3[j1][i];
     }
     if ((bal.Nb1>0) && (j > 5) && (top <= (b1+2)))

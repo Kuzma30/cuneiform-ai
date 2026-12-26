@@ -1607,6 +1607,9 @@ pchar  PTrace,Ptr;
 pint16_t   CurCP;
 int16_t    i,Count,I1;
 char   c,c1,Trace,TraceOld;
+// the columns of product: the searches below stop at its ends (they ran
+// past them on some rasters)
+const pchar ProdBeg=product, ProdEnd=product+size_x;
 
   size_y -= bl_dw;
   c =(char)(size_y - MIN_D);
@@ -1657,7 +1660,8 @@ ad4:    Trace=*PTrace++;
           if(I1 <= MAX_FOOT)     I1=0;
           I1=(I1+(i<<1))>>1;
           Ptr=product-I1;
-          while(*--Ptr>*(Ptr-1));
+          if(Ptr<=ProdBeg+1 || Ptr>ProdEnd) goto ad4d;
+          while(Ptr-1>ProdBeg && *--Ptr>*(Ptr-1));
 ad8:      I1=(int16_t)(product-Ptr);
           if(I1<MINCOL)          break;
           if(I1<size_x)
@@ -1670,8 +1674,10 @@ ad4d:     i-=MAX_FOOT; PTrace+=MAX_FOOT;
           if(i<=0)               break;
           continue;
 ad4b:     Ptr=product+I1;
-          while(*++Ptr>(char)bl_up);  Ptr--;
-          while(*++Ptr>=*(Ptr+1) || *Ptr>*(Ptr+2) || *Ptr>*(Ptr+3));
+          if(Ptr<ProdBeg || Ptr>=ProdEnd) goto ad4d;
+          while(Ptr+1<ProdEnd && *++Ptr>(char)bl_up);  Ptr--;
+          while(Ptr+4<ProdEnd && (*++Ptr>=*(Ptr+1) || *Ptr>*(Ptr+2) || *Ptr>*(Ptr+3)));
+          if(Ptr+4>=ProdEnd) goto ad4d;
           goto ad8;
          }
         if(Trace >= (char)bl_dw) goto ad4b;

@@ -58,6 +58,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <algorithm>
 #include "c_types.h"
 #include "func.h"
 #include "ccom.h"
@@ -104,40 +105,40 @@ void progress_finish(void) {
 
 
 
-static uchar work_raster[2048];
+// a component's raster, rows of whole bytes; a raster of a component too
+// large for it is cut (the callers take only small ones), and the indices
+// are ints: a large component used to wrap them and write before the
+// buffer, over progress_fn
+static uchar work_raster[REC_MAX_RASTER_SIZE];
 extern uint16_t lpool_lth;
 extern uchar lpool[];
 
-puchar make_raster_CCOM(CCOM_comp *cmp) {
-	int16_t h, d, dd, k, i, ii;
-	RecRaster rs;
-
-	memset(work_raster, 0, cmp->rw * cmp->h);
-	CCOM_GetRaster(cmp, &rs);
-	h = rs.lnPixHeight;
-	d = REC_GW_WORD8(rs.lnPixWidth); // align to 8 bytes in RecRaster
-	dd = (rs.lnPixWidth + 7) / 8; // aling to 1 byte  in standart
-	for (k = ii = i = 0; k < h; k++, i += d, ii += dd) {
+static puchar copy_raster(const RecRaster &rs) {
+	memset(work_raster, 0, sizeof work_raster);
+	int h = rs.lnPixHeight;
+	int d = REC_GW_WORD8(rs.lnPixWidth); // align to 8 bytes in RecRaster
+	int dd = (rs.lnPixWidth + 7) / 8; // align to 1 byte in standard
+	if (dd <= 0 || h <= 0)
+		return work_raster;
+	h = std::min(h, (int)(sizeof work_raster / dd));
+	h = std::min(h, (int)(sizeof rs.Raster / d));
+	for (int k = 0, i = 0, ii = 0; k < h; k++, i += d, ii += dd)
 		memcpy(&work_raster[ii], &rs.Raster[i], dd);
-	}
-
 	return work_raster;
 }
 
-puchar make_extended_raster_CCOM(CCOM_comp *cmp) {
-	int16_t h, d, dd, k, i, ii;
+puchar make_raster_CCOM(CCOM_comp *cmp) {
 	RecRaster rs;
+	memset(&rs, 0, sizeof rs);
+	CCOM_GetRaster(cmp, &rs);
+	return copy_raster(rs);
+}
 
-	memset(work_raster, 0, cmp->rw * cmp->h);
+puchar make_extended_raster_CCOM(CCOM_comp *cmp) {
+	RecRaster rs;
+	memset(&rs, 0, sizeof rs);
 	CCOM_GetExtRaster(cmp, &rs);
-	h = rs.lnPixHeight;
-	d = REC_GW_WORD8(rs.lnPixWidth); // align to 8 bytes in RecRaster
-	dd = (rs.lnPixWidth + 7) / 8; // aling to 1 byte  in standart
-	for (k = ii = i = 0; k < h; k++, i += d, ii += dd) {
-		memcpy(&work_raster[ii], &rs.Raster[i], dd);
-	}
-
-	return work_raster;
+	return copy_raster(rs);
 }
 
 CCOM_comp *get_CCOM_comp(PROOT r) {

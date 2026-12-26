@@ -23,6 +23,7 @@ endif()
 
 add_library(rdoc ${LIBTYPE}
 src/docx_write.cpp
+src/geometry.cpp
 src/image.cpp
 src/jbig2.cpp
 src/latex_write.cpp

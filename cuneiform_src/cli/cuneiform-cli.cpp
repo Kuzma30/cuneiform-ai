@@ -73,6 +73,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <fstream>
 #include <vector>
+#include <cmath>
+#include <functional>
+#include <cctype>
+#include <algorithm>
+#include <set>
 
 using namespace std;
 
@@ -261,6 +266,169 @@ static bool join_pages(const vector<string> &parts, const string &out, int32_t f
     return bool(f);
 }
 
+// Geometry thresholds (see normalizeGeometry)
+static const double kTextStrength = 1.5;	// EstimateSkew strength of a page with text lines
+static const double kMinDeskew = 6.0;		// smaller skews the recognizer handles as well (UNLV, --distort)
+static const double kClearAxis = 2.0;		// lines plainly across, or down, the page (tables: under 1.6)
+static const long kSureLetters = 100;		// score that settles upright text (upside down: under 50, upright: several hundred)
+static const long kSampleLetters = 400;		// fewer in the band: try the whole page
+static const long kTurnLetters = 20;		// a turn needs this score at least, and twice that upright
+
+// ------------------------------------------------- orientation and skew
+
+// How readable a recognized page is: the different words of three letters
+// or more that the dictionary has, each counting its letters but two; and
+// all letters. Text read upside down or sideways gives few such words,
+// short ones, the same few again and again.
+static void readability(const rdoc::Page &page, long &confirmed, long &letters)
+{
+    confirmed = letters = 0;
+    std::set<std::string> seen;
+    const bool debug = getenv("CF_DEBUG_GEOMETRY") != nullptr;
+    auto line = [&](const rdoc::Line &l) {
+        std::string word;
+        size_t length = 0;
+        bool sure = true;
+        auto endWord = [&] {
+            if(length >= 3 && sure && seen.insert(word).second) {
+                confirmed += (long)length - 2;
+                if(debug)
+                    fprintf(stderr, " %s", word.c_str());
+            }
+            word.clear();
+            length = 0;
+            sure = true;
+        };
+        for(const rdoc::Glyph &g : l.glyphs) {
+            unsigned char c = g.text.empty() ? ' ' : (unsigned char)g.text[0];
+            if(c < 0x80 && !isalnum(c)) {
+                endWord();
+                continue;
+            }
+            letters++;
+            length++;
+            if(c < 0x80 && isdigit(c))
+                sure = false;	// numbers are not in the dictionary
+            for(char ch : g.text)
+                word += (char)tolower((unsigned char)ch);
+            if(!g.known)
+                sure = false;
+        }
+        endWord();
+    };
+    std::function<void(const std::vector<rdoc::Block> &)> blocks = [&](const std::vector<rdoc::Block> &bs) {
+        for(const rdoc::Block &b : bs) {
+            if(b.kind == rdoc::Block::kParagraph)
+                for(const rdoc::Line &l : b.paragraph.lines)
+                    line(l);
+            else if(b.kind == rdoc::Block::kTable && b.table)
+                for(const rdoc::Cell &cell : b.table->cells)
+                    blocks(cell.blocks);
+        }
+    };
+    for(const rdoc::Section &s : page.sections)
+        for(const rdoc::Column &col : s.columns)
+            blocks(col.blocks);
+    if(debug)
+        fprintf(stderr, "\n");
+}
+
+// Recognizes the band of the page with the most ink, or all of it;
+// false if that fails.
+static bool sampleReadability(const rdoc::Image &img, const char *name, bool whole, long &confirmed, long &letters)
+{
+    int band = std::min(img.Height(), std::max(img.Height() / 3, 900));
+    rdoc::Image sample = whole || band == img.Height() ? img : rdoc::CropRows(img, rdoc::InkiestBand(img, band), band);
+    confirmed = letters = 0;
+    if(!PUMA_XOpen(sample.dib.data(), name))
+        return false;
+    bool ok = PUMA_XFinalRecognition();
+    if(ok) {
+        rdoc::Page page;
+        ok = PUMA_XGetDocPage(&page);
+        if(ok)
+            readability(page, confirmed, letters);
+    }
+    PUMA_XClose();
+    return ok;
+}
+
+struct Geometry {
+    bool deskew = true;         // --deskew auto|off
+    bool orientation = true;    // --orientation auto|off
+    int rotate = 0;             // --rotate: clockwise, set by hand
+};
+
+// Straightens the page and turns it upright; says what it did.
+static void normalizeGeometry(rdoc::Image &img, const Geometry &g, const char *name, std::string &done)
+{
+    done.clear();
+    char note[96];
+    if(g.rotate) {
+        img = rdoc::Turn(img, g.rotate);
+        snprintf(note, sizeof note, "turned %d degrees (--rotate)", g.rotate);
+        done = note;
+    }
+    if(!g.deskew && (!g.orientation || g.rotate))
+        return;
+    rdoc::SkewEstimate e = rdoc::EstimateSkew(img);
+    const bool debug = getenv("CF_DEBUG_GEOMETRY") != nullptr;
+    if(debug)
+        fprintf(stderr, "geometry: skew %.2f vertical %d strength %.2f axis %.2f\n",
+                e.degrees, (int)e.vertical, e.strength, e.axisRatio);
+    if(e.strength < kTextStrength)
+        return;	// no lines of text to go by
+    if(g.deskew && std::abs(e.degrees) >= kMinDeskew) {
+        img = rdoc::RotateBy(img, -e.degrees);
+        snprintf(note, sizeof note, "%sskew of %.2f degrees straightened", done.empty() ? "" : ", ", e.degrees);
+        done += note;
+    }
+    if(!g.orientation || g.rotate)
+        return;
+    // the turns to try, clockwise: sideways lines need a quarter turn
+    // lines down the page, plainly: it lies on its side. A table of figures
+    // has lines both ways, its columns as clear as its rows or nearly.
+    bool sideways = e.vertical && e.axisRatio >= kClearAxis;
+    std::vector<int> turns = sideways ? std::vector<int>{90, 270} : std::vector<int>{0, 180};
+    int best = turns[0];
+    long bestScore = -1, upright = 0;
+    // the band with the most ink may be a picture: then the whole page
+    for(int pass = 0; pass < 2; pass++) {
+        bool whole = pass == 1;
+        long mostLetters = 0;
+        best = turns[0];
+        bestScore = -1;
+        upright = 0;
+        for(int turn : turns) {
+            rdoc::Image candidate = turn ? rdoc::Turn(img, turn) : img;
+            long confirmed, letters;
+            if(!sampleReadability(candidate, name, whole, confirmed, letters))
+                continue;
+            if(debug)
+                fprintf(stderr, "geometry: turn %d%s: score %ld, %ld letters\n",
+                        turn, whole ? " (whole page)" : "", confirmed, letters);
+            mostLetters = std::max(mostLetters, letters);
+            if(turn == 0)
+                upright = confirmed;
+            if(confirmed > bestScore) {
+                bestScore = confirmed;
+                best = turn;
+            }
+            // upright text, plainly: no need to try the rest
+            if(turn == 0 && confirmed >= kSureLetters && confirmed * 8 >= letters)
+                break;
+        }
+        if(mostLetters >= kSampleLetters || std::max(img.Width(), img.Height()) <= 900)
+            break;	// enough to go by, or the band was the whole page
+    }
+    // a few confirmed words are chance: a page with little text stays as it is
+    if(best && bestScore >= kTurnLetters && bestScore >= 2 * upright) {
+        img = rdoc::Turn(img, best);
+        snprintf(note, sizeof note, "%sturned %d degrees", done.empty() ? "" : ", ", best);
+        done += note;
+    }
+}
+
 int main(int argc, char **argv) {
     vector<string> infiles;
     int langcode = PUMA_LANG_ENGLISH;
@@ -272,6 +440,7 @@ int main(int argc, char **argv) {
     string outfilename;
     string pagespec;
     rdoc::ImageFile::Options openOptions;
+    Geometry geometry;
     int32_t outputformat = PUMA_TOTEXT;
 
     for(int i=1; i<argc; i++)
@@ -336,6 +505,20 @@ int main(int argc, char **argv) {
             fax = TRUE;
         } else if(strcmp(argv[i], "--singlecolumn") == 0) {
             onecolumn = TRUE;
+        } else if(strcmp(argv[i], "--deskew") == 0 || strcmp(argv[i], "--orientation") == 0) {
+            bool deskew = argv[i][2] == 'd';
+            if(++i >= argc || (strcmp(argv[i], "auto") != 0 && strcmp(argv[i], "off") != 0)) {
+                cerr << (deskew ? "--deskew" : "--orientation") << " takes auto or off.\n";
+                return 1;
+            }
+            (deskew ? geometry.deskew : geometry.orientation) = strcmp(argv[i], "auto") == 0;
+        } else if(strcmp(argv[i], "--rotate") == 0) {
+            int r = ++i < argc ? atoi(argv[i]) : -1;
+            if(r != 0 && r != 90 && r != 180 && r != 270) {
+                cerr << "--rotate takes 0, 90, 180 or 270 (degrees clockwise).\n";
+                return 1;
+            }
+            geometry.rotate = r;
         } else if(strcmp(argv[i], "--pdf-decoder") == 0) {
             if(++i >= argc) {
                 cerr << "Missing PDF decoder (builtin, pymupdf or auto).\n";
@@ -413,13 +596,16 @@ int main(int argc, char **argv) {
 
     if(infiles.empty()) {
         cout << "Usage: " << argv[0] << " [-l languagename -f format --dotmatrix --fax --singlecolumn"
-             << " -p pages --pdf-decoder builtin|pymupdf|auto --pdf-dpi N -o result_file] imagefile...\n"
+             << " -p pages --deskew auto|off --orientation auto|off --rotate N"
+             << " --pdf-decoder builtin|pymupdf|auto --pdf-dpi N -o result_file] imagefile...\n"
              << "Image files: " << rdoc::InputFormats()
 #ifdef USE_MAGICK
              << " and what ImageMagick reads"
 #endif
              << "; files of several pages, and several files, give one result.\n"
              << "Pages (-p) are numbered from 1, as in 1,3-5,8-, in each file.\n"
+             << "Pages are straightened (--deskew) and turned upright (--orientation) unless these are off;\n"
+             << "--rotate turns every page by hand, 90, 180 or 270 degrees clockwise.\n"
              << "--version (-V) prints the version.\n"
              << "PDF files are read by Cuneiform's reader (builtin: pages with a scanned image), by PyMuPDF\n"
              << "(pymupdf: every page, rendered; pages without an image at --pdf-dpi, 300 by default), or by\n"
@@ -511,6 +697,14 @@ int main(int argc, char **argv) {
             if(inputs.size() > 1)
                 cout << infilename << ": ";
             cout << "Page " << index + 1 << " of " << in.pageCount << "\n";
+        }
+
+        string geometryDone;
+        normalizeGeometry(img, geometry, infilename, geometryDone);
+        if(!geometryDone.empty()) {
+            if(inputs.size() > 1)
+                cout << infilename << ": ";
+            cout << geometryDone << "\n";
         }
 
         if(!PUMA_XOpen(img.dib.data(), infilename)) {
