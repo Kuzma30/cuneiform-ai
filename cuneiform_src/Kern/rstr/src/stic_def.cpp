@@ -210,9 +210,9 @@ if( dy<=MIN_LIMIT_HEIGHT || dy>=LIMIT_HEIGHT || dx>=LIMIT_WIDTH )
 	}
 
 if( (typ = multicell_to_centers (c, NULL, GL_center,
-				GL_left0, GL_right0, &dy, &dx)) < 0 )
+				GL_left0, GL_right0, &dy, &dx)) <= 0 )
 	{
-	return(2);
+	return(2);	// (none: GL_center[nc-1] below read before the array)
 	}
 if( dy>=LIMIT_HEIGHT || dx>=LIMIT_WIDTH ) /* study new sizes dx,dy        */
 	{
@@ -324,9 +324,9 @@ if( dy<=MIN_LIMIT_HEIGHT || dy>=LIMIT_HEIGHT || dx>=LIMIT_WIDTH )
 if (c->nvers)  sort_vers(c);	// 03.01.1994
 
 if( (typ = multicell_to_centers (c, GLU, GL_center,
-				GL_left0, GL_right0, &dy, &dx)) < 0 )
+				GL_left0, GL_right0, &dy, &dx)) <= 0 )
 	{
-	return(2);
+	return(2);	// (none: GL_center[nc-1] below read before the array)
 	}
 if( dy>=LIMIT_HEIGHT || dx>=LIMIT_WIDTH ) /* study new sizes dx,dy        */
 	{

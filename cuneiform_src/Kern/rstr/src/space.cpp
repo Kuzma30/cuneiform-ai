@@ -553,7 +553,7 @@ ret:
  if (d>=80)
 	 goto ret1;
 
- if ((d!=30 || sv>s) && !hist[s] && hist[s+1]<hist[s-1] && hist[s-2])
+ if (s > 1 && s < 128 && (d!=30 || sv>s) && !hist[s] && hist[s+1]<hist[s-1] && hist[s-2])
  {
 	 s++;
 	 d++;

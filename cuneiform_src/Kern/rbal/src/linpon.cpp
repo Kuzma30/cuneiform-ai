@@ -520,7 +520,7 @@ int16_t cut_by_posu(CSTR_rast C, uchar chr, int16_t wp, uchar flg, uchar arg)
     if (bal.Nb3<=0) break;
     if ((i=cpsu(bot-b3)) < 0) goto cut;
     if (i > 7) break;
-    if (memchr("[]{}",chr,4))
+    if (memchr("[]{}",chr,4) && i < 7)	// (ptd3 has 8: i++ at 7 read past it)
      i++;
     pen_dn=ptd3[i]; break;
    case 4:

@@ -603,6 +603,10 @@ static puchar list_BOX(puchar free, int16_t typl)
          }
       }/*if( owiptr->ltr )*/
       ((LST *)free)->let = 0;  free += sizeof (LST);
+      // an empty list (no such letter, or none of its matrices of this
+      // kind) is this header alone: embBOX reads the pointers after the
+      // header to a NULL, and read the next list's bytes as pointers
+      *((puchar *)free) = NULL; free += sizeof (puchar *);
 
       return free;
    }/*if( typl >= 32 )*/
