@@ -198,6 +198,10 @@ int16_t MoveUpDownBitmap2(int16_t xbyte, int16_t yrow, uchar *bDest) {
 	int16_t size = xbyte * yrow;
 	uchar *bSource = tmpbuf;
 
+	// a glued raster wider than a letter's (FONRecog2Glue gives up to the
+	// word's width): it is left without its corners, not run past tmpbuf
+	if (xbyte <= 0 || yrow <= 0 || (size_t) xbyte * yrow > sizeof(tmpbuf))
+		return 0;
 	memcpy(bSource, bDest + xbyte, xbyte * yrow);
 
 	// ࠧ����� ����
