@@ -68,6 +68,9 @@ Changes in version 1.2.0
   Cuneiform builds with the NDK (arm64, x86_64, ...); temporary files go to
   $TMPDIR when it is set
 
+How Cuneiform is built inside (the path of a page, what each module and
+class does; in Ukrainian): docs/architecture.md
+
 Caveats
 
 There are known limitations in this port. Among these are the following:
