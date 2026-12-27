@@ -31,6 +31,8 @@
     <string name="copied">Текст скопійовано.</string>
     <string name="no_camera">Немає застосунку камери.</string>
     <string name="russian_english">Російська + англійська</string>
+    <string name="automatic">Автоматично (за текстом)</string>
+    <string name="found_language">знайдена мова: %s</string>
     <string-array name="formats">
         <item>Текст (.txt)</item>
         <item>Word (.docx)</item>

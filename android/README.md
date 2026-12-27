@@ -1,7 +1,9 @@
 # Cuneiform OCR for Android
 
 A small app around Cuneiform: open a picture or a PDF file (or share one to
-the app, or take a photo of a page), choose the language, and read the text;
+the app, or take a photo of a page), choose the language (or leave it
+Automatic: Cuneiform reads a strip of the page in its languages and keeps the
+one that reads best, and the app says which), and read the text;
 the result can be copied, shared or saved as text, a Word document, a
 searchable PDF or HTML. "The page is a table" reads the page as one table
 (`cuneiform --table`): its cells go into the Word and PDF results as a table.
@@ -42,8 +44,8 @@ Install with `adb install app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Ready-made APK
 
-`apk/cuneiform-ocr-1.2.1.apk` is a built APK (arm64-v8a and x86_64, signed
+`apk/cuneiform-ocr-1.2.2.apk` is a built APK (arm64-v8a and x86_64, signed
 with a debug key: for installing by hand, not for an app store). Copy it to
 the phone and open it there (allow installing apps from that source), or
-`adb install apk/cuneiform-ocr-1.2.1.apk`. Android will not install it over
+`adb install apk/cuneiform-ocr-1.2.2.apk`. Android will not install it over
 a copy of the app signed with another key: uninstall that first.

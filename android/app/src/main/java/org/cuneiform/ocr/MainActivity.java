@@ -46,9 +46,11 @@ import java.util.concurrent.Executors;
 public class MainActivity extends Activity {
     private static final int PICK = 1, CAMERA = 2, SAVE = 3;
 
-    /** Cuneiform's languages: its code, ISO 639-1 for the name (ruseng has its own). */
+    /** Cuneiform's languages: its code, ISO 639-1 for the name (ruseng and
+     *  auto have their own). auto: Cuneiform reads a strip of the page in its
+     *  languages and keeps the one that reads best. */
     private static final String[][] LANGUAGES = {
-        {"eng", "en"}, {"ukr", "uk"}, {"rus", "ru"}, {"ruseng", ""}, {"ger", "de"}, {"fra", "fr"},
+        {"auto", ""}, {"eng", "en"}, {"ukr", "uk"}, {"rus", "ru"}, {"ruseng", ""}, {"ger", "de"}, {"fra", "fr"},
         {"spa", "es"}, {"ita", "it"}, {"por", "pt"}, {"pol", "pl"}, {"cze", "cs"}, {"bul", "bg"},
         {"srp", "sr"}, {"hrv", "hr"}, {"slv", "sl"}, {"rum", "ro"}, {"hun", "hu"}, {"dut", "nl"},
         {"dan", "da"}, {"swe", "sv"}, {"lav", "lv"}, {"lit", "lt"}, {"est", "et"}, {"tur", "tr"},
@@ -64,6 +66,7 @@ public class MainActivity extends Activity {
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final Handler ui = new Handler(Looper.getMainLooper());
     private CuneiformRunner runner;
+    private volatile String foundLanguage;	// what -l auto found, for the status
 
     private ImageView preview;
     private Spinner language, format;
@@ -231,6 +234,7 @@ public class MainActivity extends Activity {
         final String[] fmt = FORMATS[format.getSelectedItemPosition()];
         final boolean asTable = table.isChecked();
         final List<File> inputs = new ArrayList<>(pages);
+        foundLanguage = null;
         setBusy(true, getString(R.string.recognizing));
         worker.execute(() -> {
             try {
@@ -255,11 +259,14 @@ public class MainActivity extends Activity {
                 }
                 final File done = file;
                 final String doneMime = mime;
+                final String found = foundLanguage;
                 ui.post(() -> {
                     result.setText(text.trim().isEmpty() ? getString(R.string.no_text) : text);
                     output = done;
                     outputMime = doneMime;
-                    setBusy(false, getString(R.string.done, done.getName()));
+                    String message = getString(R.string.done, done.getName());
+                    if (found != null) message += " · " + getString(R.string.found_language, found);
+                    setBusy(false, message);
                 });
             } catch (InterruptedException e) {
                 ui.post(() -> setBusy(false, getString(R.string.stopped)));
@@ -280,6 +287,12 @@ public class MainActivity extends Activity {
         CuneiformRunner.Result r = runner.run(args, work, line -> {
             String l = line.trim();
             if (l.startsWith("Page ")) ui.post(() -> status.setText(getString(R.string.recognizing) + " " + l));
+            // -l auto: "Language rus (Russian, found by reading; -l gives it)."
+            if (l.startsWith("Language ") && l.contains("found by reading")) {
+                String code = l.substring(9).split(" ", 2)[0];
+                int at = indexOf(code);
+                if (LANGUAGES[at][0].equals(code)) foundLanguage = languageName(LANGUAGES[at]);
+            }
         });
         if (r.exitCode != 0) {
             String out = r.output.trim();
@@ -401,15 +414,14 @@ public class MainActivity extends Activity {
     }
 
     private String languageName(String[] l) {
+        if (l[0].equals("auto")) return getString(R.string.automatic);
         if (l[1].isEmpty()) return getString(R.string.russian_english);
         String name = new Locale(l[1]).getDisplayLanguage();
         return name.isEmpty() ? l[0] : Character.toUpperCase(name.charAt(0)) + name.substring(1);
     }
 
     private static String defaultLanguage() {
-        String device = Locale.getDefault().getLanguage();
-        for (String[] l : LANGUAGES) if (!l[1].isEmpty() && l[1].equals(device)) return l[0];
-        return "eng";
+        return "auto";
     }
 
     private static int indexOf(String code) {

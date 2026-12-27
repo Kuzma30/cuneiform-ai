@@ -29,6 +29,8 @@
     <string name="copied">Text copied.</string>
     <string name="no_camera">No camera app.</string>
     <string name="russian_english">Russian + English</string>
+    <string name="automatic">Automatic (found by reading)</string>
+    <string name="found_language">language found: %s</string>
     <string-array name="formats">
         <item>Text (.txt)</item>
         <item>Word (.docx)</item>
