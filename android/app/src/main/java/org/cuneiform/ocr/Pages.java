@@ -22,8 +22,10 @@ import java.util.List;
 /**
  * Pictures and PDF files as the pages Cuneiform reads: 8 bit grey BMP files
  * with their resolution in the header, as Cuneiform sizes letters by it.
- * A photo is turned upright by its EXIF orientation; a PDF page is drawn
- * at 300 dpi, so PDF files of text without a scan read as well.
+ * A photo is turned upright by its EXIF orientation and cleaned to black
+ * text on white paper (PageCleaner: Cuneiform's threshold is made for
+ * evenly lit scans); a PDF page is drawn at 300 dpi, so PDF files of text
+ * without a scan read as well.
  */
 final class Pages {
     static final int MAX_SIDE = 6000;	// Cuneiform's coordinates are 16 bit
@@ -75,8 +77,11 @@ final class Pages {
         } else {
             Bitmap b = decode(resolver, uri);
             File f = new File(dir, "page-001.bmp");
-            writeGreyBmp(b, f, 300);
+            int w = b.getWidth(), h = b.getHeight();
+            byte[] grey = grey(b);
             b.recycle();
+            PageCleaner.clean(grey, w, h);
+            writeGreyBmp(grey, w, h, f, 300);
             pages.add(f);
             if (progress != null) progress.page(1, 1);
         }
@@ -131,9 +136,53 @@ final class Pages {
         return s;
     }
 
+    /** The picture in grey, row by row (0 black..255 white); transparent parts are paper. */
+    static byte[] grey(Bitmap b) {
+        int w = b.getWidth(), h = b.getHeight();
+        byte[] grey = new byte[w * h];
+        int[] pixels = new int[w];
+        for (int y = 0; y < h; y++) {
+            b.getPixels(pixels, 0, w, 0, y, w, 1);
+            for (int x = 0; x < w; x++) grey[y * w + x] = greyOf(pixels[x]);
+        }
+        return grey;
+    }
+
+    private static byte greyOf(int c) {
+        int a = c >>> 24;
+        int grey = (((c >> 16) & 0xFF) * 299 + ((c >> 8) & 0xFF) * 587 + (c & 0xFF) * 114) / 1000;
+        return (byte) ((grey * a + 255 * (255 - a)) / 255);
+    }
+
+    /** 8 bit grey BMP of a grey picture (w x h, row by row). */
+    static void writeGreyBmp(byte[] grey, int w, int h, File f, int dpi) throws IOException {
+        try (OutputStream out = new BufferedOutputStream(new FileOutputStream(f), 1 << 16)) {
+            out.write(bmpHead(w, h, dpi));
+            byte[] row = new byte[(w + 3) & ~3];
+            for (int y = h - 1; y >= 0; y--) {
+                System.arraycopy(grey, y * w, row, 0, w);
+                out.write(row);
+            }
+        }
+    }
+
     /** 8 bit grey BMP (a grey palette), rows bottom up, padded to 4 bytes. */
     static void writeGreyBmp(Bitmap b, File f, int dpi) throws IOException {
         int w = b.getWidth(), h = b.getHeight();
+        int stride = (w + 3) & ~3;
+        int[] pixels = new int[w];
+        byte[] row = new byte[stride];
+        try (OutputStream out = new BufferedOutputStream(new FileOutputStream(f), 1 << 16)) {
+            out.write(bmpHead(w, h, dpi));
+            for (int y = h - 1; y >= 0; y--) {
+                b.getPixels(pixels, 0, w, 0, y, w, 1);
+                for (int x = 0; x < w; x++) row[x] = greyOf(pixels[x]);
+                out.write(row);
+            }
+        }
+    }
+
+    private static byte[] bmpHead(int w, int h, int dpi) {
         int stride = (w + 3) & ~3;
         int offset = 14 + 40 + 256 * 4;
         long size = offset + (long) stride * h;
@@ -155,22 +204,7 @@ final class Pages {
             int p = 54 + i * 4;
             head[p] = head[p + 1] = head[p + 2] = (byte) i;
         }
-        int[] pixels = new int[w];
-        byte[] row = new byte[stride];
-        try (OutputStream out = new BufferedOutputStream(new FileOutputStream(f), 1 << 16)) {
-            out.write(head);
-            for (int y = h - 1; y >= 0; y--) {
-                b.getPixels(pixels, 0, w, 0, y, w, 1);
-                for (int x = 0; x < w; x++) {
-                    int c = pixels[x];
-                    int a = c >>> 24;
-                    int grey = (((c >> 16) & 0xFF) * 299 + ((c >> 8) & 0xFF) * 587 + (c & 0xFF) * 114) / 1000;
-                    // transparent parts are paper
-                    row[x] = (byte) ((grey * a + 255 * (255 - a)) / 255);
-                }
-                out.write(row);
-            }
-        }
+        return head;
     }
 
     private static void put32(byte[] b, int at, int v) {
