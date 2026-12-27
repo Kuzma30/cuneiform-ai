@@ -167,7 +167,14 @@ Running
 
 After install you simply run.
 
-cuneiform [-l language -o result_file -f [outputformat] -p pages extra_options ] <image_file>...
+cuneiform [options] [-o result_file] <image_file>...
+
+for instance
+
+cuneiform -l rus -o book.tex book.tif
+
+"cuneiform --help" (or cuneiform alone) lists the options, the formats and
+the languages.
 
 Optional arguments are the following.
 
@@ -230,9 +237,11 @@ runs in python3, or in the interpreter $CF_PYTHON names
 Several input files give one result, their pages one after another:
 cuneiform -f pdf -o book.pdf page1.png page2.png scan.pdf
 
-If you do not define an output file with the -o switch, Cuneiform
-writes the result to a file "cuneiform-out.[format]". The file extension
-depends on your output format.
+Without -f the extension of the -o file gives the format: .txt, .docx,
+.pdf, .tex, .rtf, .html, .hocr, .tsv (another extension gives text). -f
+gives the format whatever the name. If you do not define an output file
+with the -o switch, Cuneiform writes the result to a file
+"cuneiform-out.[extension]" of the format.
 
 By default Cuneiform recognizes English text. To change the language use the
 command line switch -l followed by your language string. To get a list of

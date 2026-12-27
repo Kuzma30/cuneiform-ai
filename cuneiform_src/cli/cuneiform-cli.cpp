@@ -92,81 +92,182 @@ using namespace std;
 struct langlist {
     int puma_number;
     const char *name;
+    const char *descr;
 };
 
 /* Language codes according to ISO 639-2.
  */
 static const langlist langs[] = {
-        {PUMA_LANG_ENGLISH,   "eng"},
-        {PUMA_LANG_GERMAN,    "ger"},
-        {PUMA_LANG_FRENCH,    "fra"},
-        {PUMA_LANG_RUSSIAN,   "rus"},
-        {PUMA_LANG_SWEDISH,   "swe"},
-        {PUMA_LANG_SPANISH,   "spa"},
-        {PUMA_LANG_ITALIAN,   "ita"},
-        {PUMA_LANG_RUSENG,    "ruseng"},
-        {PUMA_LANG_UKRAINIAN, "ukr"},
-        {PUMA_LANG_SERBIAN,   "srp"},
-        {PUMA_LANG_CROATIAN,  "hrv"},
-        {PUMA_LANG_POLISH,    "pol"},
-        {PUMA_LANG_DANISH,    "dan"},
-        {PUMA_LANG_PORTUGUESE,"por"},
-        {PUMA_LANG_DUTCH,     "dut"},
+        {PUMA_LANG_ENGLISH,   "eng",      "English"},
+        {PUMA_LANG_GERMAN,    "ger",      "German"},
+        {PUMA_LANG_FRENCH,    "fra",      "French"},
+        {PUMA_LANG_RUSSIAN,   "rus",      "Russian"},
+        {PUMA_LANG_SWEDISH,   "swe",      "Swedish"},
+        {PUMA_LANG_SPANISH,   "spa",      "Spanish"},
+        {PUMA_LANG_ITALIAN,   "ita",      "Italian"},
+        {PUMA_LANG_RUSENG,    "ruseng",   "Russian+English"},
+        {PUMA_LANG_UKRAINIAN, "ukr",      "Ukrainian"},
+        {PUMA_LANG_SERBIAN,   "srp",      "Serbian"},
+        {PUMA_LANG_CROATIAN,  "hrv",      "Croatian"},
+        {PUMA_LANG_POLISH,    "pol",      "Polish"},
+        {PUMA_LANG_DANISH,    "dan",      "Danish"},
+        {PUMA_LANG_PORTUGUESE,"por",      "Portuguese"},
+        {PUMA_LANG_DUTCH,     "dut",      "Dutch"},
 //        {LANG_DIG,       "dig"}, // This probably means "recognize digits only".
 //        {LANG_UZBEK,     "uzb"}, // These don't seem to have data files. Thus they are disabled.
 //        {LANG_KAZ,       "kaz"},
 //        {LANG_KAZ_ENG,   "kazeng"},
-        {PUMA_LANG_CZECH,     "cze"},
-        {PUMA_LANG_ROMAN,     "rum"},
-        {PUMA_LANG_HUNGAR,    "hun"},
-        {PUMA_LANG_BULGAR,    "bul"},
-        {PUMA_LANG_SLOVENIAN, "slv"},
-        {PUMA_LANG_LATVIAN,   "lav"},
-        {PUMA_LANG_LITHUANIAN,"lit"},
-        {PUMA_LANG_ESTONIAN,  "est"},
-        {PUMA_LANG_TURKISH,   "tur"},
+        {PUMA_LANG_CZECH,     "cze",      "Czech"},
+        {PUMA_LANG_ROMAN,     "rum",      "Romanian"},
+        {PUMA_LANG_HUNGAR,    "hun",      "Hungarian"},
+        {PUMA_LANG_BULGAR,    "bul",      "Bulgarian"},
+        {PUMA_LANG_SLOVENIAN, "slv",      "Slovenian"},
+        {PUMA_LANG_LATVIAN,   "lav",      "Latvian"},
+        {PUMA_LANG_LITHUANIAN,"lit",      "Lithuanian"},
+        {PUMA_LANG_ESTONIAN,  "est",      "Estonian"},
+        {PUMA_LANG_TURKISH,   "tur",      "Turkish"},
         {-1, NULL}
 };
 
 struct formatlist {
     int puma_number;
     const char * name;
+    const char * ext;	// of the default result file
     const char * descr;
 };
 
 static const formatlist formats[] = {
 // Does not work.    {PUMA_TOTABLEDBF,   "dbf",       "DBF format"},
-    {PUMA_TOHTML,       "html",      "HTML format"},
-    {PUMA_TOHOCR,       "hocr",      "hOCR HTML format"},
-    {PUMA_TOEDNATIVE,   "native",    "Cuneiform 2000 format"},
-    {PUMA_TORTF,        "rtf",       "RTF format"},
-    {PUMA_TOSMARTTEXT,  "smarttext", "plain text with TeX paragraphs"},
-    {PUMA_TOTEXT,       "text",      "plain text"},
-    {PUMA_TOPDF,        "pdf",       "searchable PDF: the page images with the text over them"},
-    {PUMA_TODOCX,       "docx",      "Word document (Office Open XML)"},
-    {PUMA_TOLATEX,      "latex",     "LaTeX document (pictures go to <name>_files/)"},
-    {PUMA_TOTSV,        "tsv",       "words with boxes and confidence, as Tesseract's TSV"},
-    {PUMA_TOCELLS,      "cells",     "table cells: page table row col rows cols box text, a line each"},
+    {PUMA_TOTEXT,       "text",      "txt",  "plain text (the default)"},
+    {PUMA_TOSMARTTEXT,  "smarttext", "txt",  "plain text, paragraphs kept as in TeX"},
+    {PUMA_TODOCX,       "docx",      "docx", "Word document"},
+    {PUMA_TOPDF,        "pdf",       "pdf",  "searchable PDF: the page images with the text over them"},
+    {PUMA_TOLATEX,      "latex",     "tex",  "LaTeX document (pictures go to <name>_files/)"},
+    {PUMA_TORTF,        "rtf",       "rtf",  "RTF document"},
+    {PUMA_TOHTML,       "html",      "html", "HTML page"},
+    {PUMA_TOHOCR,       "hocr",      "hocr", "hOCR: HTML with the box of each word"},
+    {PUMA_TOTSV,        "tsv",       "tsv",  "words with boxes and confidence, as Tesseract's TSV"},
+    {PUMA_TOCELLS,      "cells",     "tsv",  "table cells, a line each (with --table: the page as one table)"},
+    {PUMA_TOEDNATIVE,   "native",    "cf",   "Cuneiform 2000 format"},
 // Table code is missing. {PUMA_TOTABLETXT,   "tabletxt",  ""},
     {-1, NULL}
 };
 
 
-static string supported_languages() {
+// The languages, three a line, indented.
+static string language_table(const char *indent) {
     ostringstream os;
-    os << "Supported languages:";
-    for(const langlist *l = langs; l->puma_number >= 0; l++)
-        os << " " << l->name;
-    os << ".\n";
+    int n = 0;
+    for(const langlist *l = langs; l->puma_number >= 0; l++, n++) {
+        bool last = (n + 1) % 3 == 0 || l[1].puma_number < 0;
+        os << (n % 3 ? "" : indent) << left << setw(7) << l->name;
+        if(last)
+            os << l->descr << "\n";
+        else
+            os << setw(17) << l->descr;
+    }
+    return os.str();
+}
+
+static string supported_languages() {
+    return "Languages (-l):\n" + language_table("  ");
+}
+
+// A line a format: its name first ("cuneiform -f" is read by programs).
+static string format_table(const char *indent) {
+    ostringstream os;
+    for(const formatlist * f = formats; f->puma_number >= 0; f++)
+        os << indent << left << setw(11) << f->name << "." << setw(6) << f->ext << f->descr << "\n";
     return os.str();
 }
 
 static string supported_formats() {
-    ostringstream os;
-    os << "Supported formats:\n";
-    for(const formatlist * f = formats; f->puma_number >= 0; f++)
-        os << "    " << setiosflags(ios::left) << setw(12) << f->name << " " << f->descr << "\n";
-    return os.str();
+    return "Formats (-f):\n" + format_table("  ");
+}
+
+// The format a result file name asks for by its extension, or -1.
+static int32_t format_of_file_name(const string &name) {
+    static const struct { const char *ext; int32_t format; } exts[] = {
+        {"txt", PUMA_TOTEXT}, {"text", PUMA_TOTEXT}, {"docx", PUMA_TODOCX}, {"pdf", PUMA_TOPDF},
+        {"tex", PUMA_TOLATEX}, {"latex", PUMA_TOLATEX}, {"rtf", PUMA_TORTF}, {"html", PUMA_TOHTML},
+        {"htm", PUMA_TOHTML}, {"xhtml", PUMA_TOHTML}, {"hocr", PUMA_TOHOCR}, {"tsv", PUMA_TOTSV},
+        {"cells", PUMA_TOCELLS}, {"smarttext", PUMA_TOSMARTTEXT}, {"cf", PUMA_TOEDNATIVE},
+        {"native", PUMA_TOEDNATIVE},
+    };
+    size_t dot = name.find_last_of('.'), slash = name.find_last_of('/');
+    if(dot == string::npos || (slash != string::npos && dot < slash))
+        return -1;
+    string ext = name.substr(dot + 1);
+    for(char &c : ext)
+        c = (char)tolower((unsigned char)c);
+    for(const auto &e : exts)
+        if(ext == e.ext)
+            return e.format;
+    return -1;
+}
+
+static const char *format_name(int32_t format) {
+    for(const formatlist *f = formats; f->puma_number >= 0; f++)
+        if(f->puma_number == format)
+            return f->name;
+    return "?";
+}
+
+static void print_usage(const char *program) {
+    const char *slash = strrchr(program, '/');
+    const char *me = slash ? slash + 1 : program;
+    cout << "Reads the text of scanned pages: pictures and PDF files.\n"
+         << "\n"
+         << "Usage: " << me << " [options] [-o result] file...\n"
+         << "\n"
+         << "Examples:\n"
+         << "  " << me << " page.png                      English text, to cuneiform-out.txt\n"
+         << "  " << me << " -l ukr -o book.docx book.pdf  Ukrainian, a Word document\n"
+         << "  " << me << " -l rus -o book.tex scan.tif   Russian, a LaTeX document\n"
+         << "  " << me << " -p 2-5 -o part.pdf book.pdf   pages 2 to 5, a searchable PDF\n"
+         << "  " << me << " --table -o prices.docx t.png  the page as one table, in Word\n"
+         << "\n"
+         << "Result:\n"
+         << "  -o FILE                the result file; its extension (.txt .docx .pdf .tex .rtf\n"
+         << "                         .html .hocr .tsv) gives the format when there is no -f\n"
+         << "                         (default: cuneiform-out.txt, or the format's extension)\n"
+         << "  -f FORMAT              the format of the result:\n"
+         << format_table("      ")
+         << "\n"
+         << "Recognition:\n"
+         << "  -l LANG                the language of the text (default: eng):\n"
+         << language_table("      ")
+         << "  --table                read each page as one table (formats docx, pdf, latex,\n"
+         << "                         tsv, cells)\n"
+         << "  --singlecolumn         the page has one column of text\n"
+         << "  --dotmatrix            printed on a dot-matrix printer\n"
+         << "  --fax                  a fax (low resolution)\n"
+         << "\n"
+         << "Pages:\n"
+         << "  -p, --pages LIST       the pages to read in each file, from 1: 1,3-5,8- (default: all)\n"
+         << "  --deskew auto|off      straighten skewed pages (default: auto)\n"
+         << "  --orientation auto|off turn pages that are sideways or upside down (default: auto)\n"
+         << "  --rotate 90|180|270    turn every page by hand, in degrees clockwise\n"
+         << "\n"
+         << "Input files: " << rdoc::InputFormats()
+#ifdef USE_MAGICK
+         << ", and what ImageMagick reads"
+#endif
+         << ".\n"
+         << "Files of several pages, and several files, give one result.\n"
+         << "\n"
+         << "PDF files:\n"
+         << "  --pdf-decoder builtin  Cuneiform's reader: pages with a scanned image (default)\n"
+         << "  --pdf-decoder pymupdf  PyMuPDF draws every page (in python3, or $CF_PYTHON),\n"
+         << "                         so PDF files of text without a scan are read too\n"
+         << "  --pdf-decoder auto     the reader, and PyMuPDF for the other pages\n"
+         << "  --pdf-dpi N            the resolution PyMuPDF draws pages at (default: 300)\n"
+         << "\n"
+         << "Other:\n"
+         << "  -h, --help             this help\n"
+         << "  -V, --version          the version\n"
+         << "\n"
+         << "Environment: CF_DATADIR (the recognizer's data files), TMPDIR (temporary files).\n";
 }
 
 #ifdef USE_MAGICK
@@ -578,11 +679,26 @@ int main(int argc, char **argv) {
             return 0;
         }
     cout << "Cuneiform for Linux " << CF_VERSION << "\n";
+    if(argc == 1) {
+        print_usage(argv[0]);
+        return 0;
+    }
+    for(int i=1; i<argc && strcmp(argv[i], "--") != 0; i++)
+        if(strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {
+            print_usage(argv[0]);
+            return 0;
+        }
+    bool formatGiven = false;
+    bool optionsDone = false;	// after "--" every argument is a file
 
     /* Parsing command line parameters. */
     for(int i=1; i<argc; i++) {
+        if(optionsDone) {
+            infiles.push_back(argv[i]);
+        } else if(strcmp(argv[i], "--") == 0) {
+            optionsDone = true;
         /* Changing language. */
-        if(strcmp(argv[i], "-l") == 0) {
+        } else if(strcmp(argv[i], "-l") == 0) {
             langcode = -1;
             if(++i >= argc) {
                 cout << supported_languages();
@@ -616,6 +732,7 @@ int main(int argc, char **argv) {
                 cerr << supported_formats();
                 return 1;
             }
+            formatGiven = true;
         } else if(strcmp(argv[i], "-o") == 0) {
             if(++i >= argc) {
                 cerr << "Missing output file name.\n";
@@ -671,79 +788,36 @@ int main(int argc, char **argv) {
                 return 1;
             }
             openOptions.pdfDpi = atoi(argv[i]);
+        } else if(argv[i][0] == '-' && argv[i][1]) {
+            cerr << "Unknown option " << argv[i] << " (" << "cuneiform --help lists them).\n";
+            return 1;
         } else {
         /* No switches: an input file. */
         infiles.push_back(argv[i]);
         }
     }
 
+    // -o book.tex without -f: the format of the extension
+    if(!formatGiven && !outfilename.empty()) {
+        int32_t f = format_of_file_name(outfilename);
+        if(f >= 0) {
+            outputformat = f;
+            if(f != PUMA_TOTEXT)
+                cout << "Format " << format_name(f) << " (from the name " << outfilename << ").\n";
+        } else
+            cout << "Format text (" << outfilename << " does not name a format: -f gives one).\n";
+    }
+
     if (outfilename.empty()) {
         outfilename = defaultnamestem;
-        switch (outputformat) {
-            case PUMA_TOHOCR:
-            case PUMA_TOHTML:
-                outfilename += "html";
-                break;
-
-            case PUMA_TORTF:
-                outfilename += "rtf";
-                break;
-
-            case PUMA_TOTEXT:
-            case PUMA_TOSMARTTEXT:
-            case PUMA_TOTABLETXT:
-                outfilename += "txt";
-                break;
-
-            case PUMA_TOEDNATIVE:
-                outfilename += "cf";
-                break;
-
-            case PUMA_TOTABLEDBF:
-                outfilename += "dbf";
-                break;
-
-            case PUMA_TOPDF:
-                outfilename += "pdf";
-                break;
-
-            case PUMA_TODOCX:
-                outfilename += "docx";
-                break;
-
-            case PUMA_TOLATEX:
-                outfilename += "tex";
-                break;
-
-            case PUMA_TOTSV:
-            case PUMA_TOCELLS:
-                outfilename += "tsv";
-                break;
-
-            default:
-                outfilename += "buginprogram";
-                break;
-        }
+        for(const formatlist *f = formats; f->puma_number >= 0; f++)
+            if(f->puma_number == outputformat)
+                outfilename += f->ext;
     }
 
     if(infiles.empty()) {
-        cout << "Usage: " << argv[0] << " [-l languagename -f format --dotmatrix --fax --singlecolumn --table"
-             << " -p pages --deskew auto|off --orientation auto|off --rotate N"
-             << " --pdf-decoder builtin|pymupdf|auto --pdf-dpi N -o result_file] imagefile...\n"
-             << "Image files: " << rdoc::InputFormats()
-#ifdef USE_MAGICK
-             << " and what ImageMagick reads"
-#endif
-             << "; files of several pages, and several files, give one result.\n"
-             << "Pages (-p) are numbered from 1, as in 1,3-5,8-, in each file.\n"
-             << "Pages are straightened (--deskew) and turned upright (--orientation) unless these are off;\n"
-             << "--rotate turns every page by hand, 90, 180 or 270 degrees clockwise.\n"
-             << "--table reads each page as one table (formats cells, tsv, docx, latex, pdf).\n"
-             << "--version (-V) prints the version.\n"
-             << "PDF files are read by Cuneiform's reader (builtin: pages with a scanned image), by PyMuPDF\n"
-             << "(pymupdf: every page, rendered; pages without an image at --pdf-dpi, 300 by default), or by\n"
-             << "the reader with PyMuPDF for the rest (auto). PyMuPDF runs in python3, or in $CF_PYTHON.\n";
-        return 0;
+        cerr << "No input file (cuneiform --help shows how to use it).\n";
+        return 1;
     }
 
     if(table && !is_document_format(outputformat)) {
