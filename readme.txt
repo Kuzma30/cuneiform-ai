@@ -63,6 +63,7 @@ Changes in version 1.2.0
 - tests: regression pages in all formats, an API test, the UNLV accuracy
   test (see Testing)
 - --version; the libraries' ABI version is 1
+- the language is found by reading when -l is not given (-l auto)
 - Android: an app (android/) that reads pictures, photos and PDF files;
   Cuneiform builds with the NDK (arm64, x86_64, ...); temporary files go to
   $TMPDIR when it is set
@@ -243,9 +244,17 @@ gives the format whatever the name. If you do not define an output file
 with the -o switch, Cuneiform writes the result to a file
 "cuneiform-out.[extension]" of the format.
 
-By default Cuneiform recognizes English text. To change the language use the
-command line switch -l followed by your language string. To get a list of
-supported languages type "cuneiform -l".
+Without -l (or with -l auto) Cuneiform finds the language by reading: the
+first pages with text are read in every language, side by side, and the
+language that reads best is taken; Cuneiform says which ("Language ukr
+(Ukrainian, found by reading)"). The alphabet is that of the language the
+recognizer is surest of; the language of that alphabet is the one whose
+dictionary knows most of the words, counting the letters only it has (і ї
+є, ы э ъ, the accents) read with confidence. A page that is upside down or
+on its side is read turned as well. This takes a few seconds; on a page with
+little text (a cover, a page of figures) it may fall back on English. To
+set the language use the switch -l followed by its code; "cuneiform -l"
+lists them. CF_DEBUG_LANGUAGE=1 shows the scores.
 
 By default Cuneiform outputs plain text. There are several other output formats.
 To get a list run the command "cuneiform -f". Among them:

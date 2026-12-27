@@ -169,8 +169,29 @@ static string language_table(const char *indent) {
     return os.str();
 }
 
+// The first line is read by programs (YAGF): keep it.
 static string supported_languages() {
-    return "Languages (-l):\n" + language_table("  ");
+    ostringstream os;
+    os << "Supported languages:";
+    for(const langlist *l = langs; l->puma_number >= 0; l++)
+        os << " " << l->name;
+    os << ".\n" << language_table("  ")
+       << "  auto   found by reading the first pages (the default)\n";
+    return os.str();
+}
+
+static const char *language_code(int puma) {
+    for(const langlist *l = langs; l->puma_number >= 0; l++)
+        if(l->puma_number == puma)
+            return l->name;
+    return "?";
+}
+
+static const char *language_name(int puma) {
+    for(const langlist *l = langs; l->puma_number >= 0; l++)
+        if(l->puma_number == puma)
+            return l->descr;
+    return "?";
 }
 
 // A line a format: its name first ("cuneiform -f" is read by programs).
@@ -221,7 +242,7 @@ static void print_usage(const char *program) {
          << "Usage: " << me << " [options] [-o result] file...\n"
          << "\n"
          << "Examples:\n"
-         << "  " << me << " page.png                      English text, to cuneiform-out.txt\n"
+         << "  " << me << " page.png                      the text, to cuneiform-out.txt\n"
          << "  " << me << " -l ukr -o book.docx book.pdf  Ukrainian, a Word document\n"
          << "  " << me << " -l rus -o book.tex scan.tif   Russian, a LaTeX document\n"
          << "  " << me << " -p 2-5 -o part.pdf book.pdf   pages 2 to 5, a searchable PDF\n"
@@ -235,8 +256,10 @@ static void print_usage(const char *program) {
          << format_table("      ")
          << "\n"
          << "Recognition:\n"
-         << "  -l LANG                the language of the text (default: eng):\n"
+         << "  -l LANG                the language of the text:\n"
          << language_table("      ")
+         << "      auto   found by reading the first pages (the default; it takes a few\n"
+         << "             seconds: -l is faster, and surer on pages of little text)\n"
          << "  --table                read each page as one table (formats docx, pdf, latex,\n"
          << "                         tsv, cells)\n"
          << "  --singlecolumn         the page has one column of text\n"
@@ -395,7 +418,38 @@ static const long kTurnLetters = 20;		// 180: this score at least, and twice tha
 // with confidence (tables of figures), each counting its characters but
 // two; and all letters. Text read upside down or sideways gives few such words,
 // short ones, the same few again and again.
-static void readability(const rdoc::Page &page, long &confirmed, long &letters)
+// Letters only some languages have (not English, not common to the Cyrillic
+// alphabets): a language without them in its alphabet does not read them.
+static bool specialLetter(const std::string &utf8)
+{
+    if(utf8.size() < 2)
+        return false;
+    unsigned char a = (unsigned char)utf8[0], b = (unsigned char)utf8[1];
+    unsigned c = (a & 0xE0) == 0xC0 ? ((a & 0x1Fu) << 6) | (b & 0x3Fu) : 0;
+    if(c >= 0xC0 && c <= 0x24F)
+        return c != 0xD7 && c != 0xF7;	// (× ÷)
+    if(c >= 0x400 && c <= 0x4FF) {
+        static const char32_t common[] = U"абвгдежзийклмнопрстуфхцчшщьюяАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЬЮЯ";
+        for(char32_t k : common)
+            if(k == c)
+                return false;
+        return true;
+    }
+    return false;
+}
+
+static const int kSureLetter = 80;	// confidence of a special letter that counts
+
+// A trial reading in a language.
+struct LanguageTrial {
+    bool ok = false;
+    long confirmed = 0;	// as readability()
+    long letters = 0;
+    long special = 0;	// letters of its own alphabet read with confidence
+    long sure = 0;		// all letters read with confidence
+};
+
+static void readability(const rdoc::Page &page, long &confirmed, long &letters, LanguageTrial *trial = nullptr)
 {
     confirmed = letters = 0;
     std::set<std::string> seen;
@@ -424,6 +478,11 @@ static void readability(const rdoc::Page &page, long &confirmed, long &letters)
             }
             letters++;
             length++;
+            if(trial && g.confidence >= kSureLetter) {
+                trial->sure++;
+                if(specialLetter(g.text))
+                    trial->special++;
+            }
             if(c < 0x80 && isdigit(c))
                 digits++;	// numbers are not in the dictionary
             for(char ch : g.text)
@@ -454,7 +513,8 @@ static void readability(const rdoc::Page &page, long &confirmed, long &letters)
 
 // Recognizes the band of the page with the most ink, or all of it, in this
 // process.
-static bool readSample(const rdoc::Image &img, const char *name, bool whole, long &confirmed, long &letters)
+static bool readSample(const rdoc::Image &img, const char *name, bool whole, long &confirmed, long &letters,
+                       LanguageTrial *trial = nullptr)
 {
     int band = std::min(img.Height(), std::max(img.Height() / 3, kSampleRows));
     rdoc::Image sample = whole || band == img.Height() ? img : rdoc::CropRows(img, rdoc::InkiestBand(img, band), band);
@@ -466,13 +526,22 @@ static bool readSample(const rdoc::Image &img, const char *name, bool whole, lon
         rdoc::Page page;
         ok = PUMA_XGetDocPage(&page);
         if(ok)
-            readability(page, confirmed, letters);
+            readability(page, confirmed, letters, trial);
     }
     PUMA_XClose();
     return ok;
 }
 
 #ifndef _WIN32
+// How long a trial reading may take (CF_TRIAL_SECONDS): the recognizer
+// can loop for ever on a page read the wrong way, or in the wrong language.
+static unsigned trialSeconds()
+{
+    const char *s = getenv("CF_TRIAL_SECONDS");
+    int n = s ? atoi(s) : 0;
+    return n > 0 ? (unsigned)n : 60;
+}
+
 // Deletes a folder and what is in it (the trial reading's temporary files).
 static void removeTree(const std::string &path)
 {
@@ -526,6 +595,7 @@ static bool sampleReadability(const rdoc::Image &img, const char *name, bool who
     if(pid == 0) {
         if(!scratch.empty())
             setenv("TMPDIR", scratch.c_str(), 1);
+        alarm(trialSeconds());	// the recognizer can loop on a page read the wrong way
         close(fds[0]);
         long result[3] = {0, 0, 0};
         result[0] = readSample(img, name, whole, result[1], result[2]);
@@ -560,6 +630,218 @@ static bool sampleReadability(const rdoc::Image &img, const char *name, bool who
 #endif
 }
 
+
+// A language's score: the letters of the words its dictionary confirms,
+// and those of its own alphabet read with confidence, which another
+// language reads as something else; these no more than the confirmed (in
+// a jumble some languages read their own letters with confidence). -1:
+// not read.
+static const long kSpecialWeight = 3;
+static long languageScore(const LanguageTrial &t)
+{
+    return t.ok ? t.confirmed + kSpecialWeight * std::min(t.special, t.confirmed) : -1;
+}
+
+// The page read in each of the languages. The readings are trial readings
+// in children that run side by side (a few at a time) where there is fork().
+struct TrialJob {
+    const rdoc::Image *img;
+    int language;
+};
+
+static std::vector<LanguageTrial> languageTrials(const std::vector<TrialJob> &jobs, const char *name, int current)
+{
+    std::vector<LanguageTrial> trials(jobs.size());
+#ifndef _WIN32
+    if(!getenv("CF_GEOMETRY_NOFORK")) {
+        long cpus = sysconf(_SC_NPROCESSORS_ONLN);
+        size_t width = (size_t)std::max(1L, std::min(cpus, 8L));
+        const char *tmp = getenv("TMPDIR");
+        for(size_t first = 0; first < jobs.size(); first += width) {
+            struct Child { pid_t pid; int fd; std::string scratch; };
+            std::vector<Child> children;
+            size_t last = std::min(jobs.size(), first + width);
+            fflush(stdout);
+            fflush(stderr);
+            for(size_t k = first; k < last; k++) {
+                int fds[2];
+                if(pipe(fds) != 0) {
+                    children.push_back({-1, -1, ""});
+                    continue;
+                }
+                std::string scratch = std::string(tmp && *tmp ? tmp : "/tmp") + "/cuneiform-trial-XXXXXX";
+                if(!mkdtemp(&scratch[0]))
+                    scratch.clear();
+                pid_t pid = fork();
+                if(pid == 0) {
+                    if(!scratch.empty())
+                        setenv("TMPDIR", scratch.c_str(), 1);
+                    close(fds[0]);
+                    alarm(trialSeconds());	// or in a language it is not in
+                    int32_t language = jobs[k].language;
+                    PUMA_SetImportData(PUMA_Word32_Language, &language);
+                    LanguageTrial result;
+                    result.ok = readSample(*jobs[k].img, name, false, result.confirmed, result.letters, &result);
+                    ssize_t n = write(fds[1], &result, sizeof result);
+                    _exit(n == (ssize_t)sizeof result ? 0 : 1);
+                }
+                close(fds[1]);
+                if(pid < 0) {
+                    close(fds[0]);
+                    if(!scratch.empty())
+                        removeTree(scratch);
+                    children.push_back({-1, -1, ""});
+                    continue;
+                }
+                children.push_back({pid, fds[0], scratch});
+            }
+            for(size_t k = first; k < last; k++) {
+                Child &c = children[k - first];
+                if(c.pid < 0)
+                    continue;
+                LanguageTrial result;
+                size_t got = 0;
+                while(got < sizeof result) {
+                    ssize_t n = read(c.fd, (char *)&result + got, sizeof result - got);
+                    if(n < 0 && errno == EINTR)
+                        continue;
+                    if(n <= 0)
+                        break;
+                    got += (size_t)n;
+                }
+                close(c.fd);
+                int status = 0;
+                while(waitpid(c.pid, &status, 0) < 0 && errno == EINTR) {}
+                if(!c.scratch.empty())
+                    removeTree(c.scratch);
+                if(got == sizeof result && WIFEXITED(status) && WEXITSTATUS(status) == 0)
+                    trials[k] = result;
+                else if(getenv("CF_DEBUG_LANGUAGE"))
+                    fprintf(stderr, "language: the trial in %s %s\n", language_code(jobs[k].language),
+                            WIFSIGNALED(status) ? "was stopped or crashed" : "failed");
+            }
+        }
+        return trials;
+    }
+#endif
+    for(size_t k = 0; k < jobs.size(); k++) {
+        int32_t language = jobs[k].language;
+        PUMA_SetImportData(PUMA_Word32_Language, &language);
+        LanguageTrial &r = trials[k];
+        r.ok = readSample(*jobs[k].img, name, false, r.confirmed, r.letters, &r);
+    }
+    int32_t language = current;
+    PUMA_SetImportData(PUMA_Word32_Language, &language);
+    return trials;
+}
+
+static const long kLanguageLetters = 20;	// a language is found by this score at least
+
+static double sureShare(const LanguageTrial &r)
+{
+    return r.ok && r.letters ? (double)r.sure / r.letters : -1.0;
+}
+
+// Text plainly in the alphabet of a reading: most of its letters sure, many.
+static bool plainlyRead(const LanguageTrial &r)
+{
+    return r.ok && r.sure >= kSureLetters && sureShare(r) >= 0.5;
+}
+
+// What the readings of a page in the languages tell.
+struct LanguageGuess {
+    int language = -1;	// -1: too little text to tell
+    long score = -1;	// the language's (languageScore)
+    long sure = 0;		// letters read with confidence, in the surest language
+    bool plain = false;	// the page plainly reads in that language: it is upright
+};
+
+// The language of the text of a page. The alphabet is that of the language
+// the recognizer is surest of (the dictionaries do not tell: a big one finds
+// words in the wrong alphabet's jumble); plainly Cyrillic when the page reads
+// so in Russian and not in English, and then only the Cyrillic languages are
+// read. The language of that alphabet is the one whose dictionary confirms
+// most, with the letters only it has.
+static LanguageGuess guessLanguage(const rdoc::Image &img, const char *name)
+{
+    const bool debug = getenv("CF_DEBUG_LANGUAGE") != nullptr;
+    static const std::vector<int> cyrillic{PUMA_LANG_RUSSIAN, PUMA_LANG_UKRAINIAN, PUMA_LANG_BULGAR,
+                                           PUMA_LANG_SERBIAN};
+    auto isCyrillic = [](int l) { return std::find(cyrillic.begin(), cyrillic.end(), l) != cyrillic.end(); };
+    std::vector<int> languages{PUMA_LANG_ENGLISH, PUMA_LANG_RUSSIAN};
+    std::vector<TrialJob> jobs{{&img, PUMA_LANG_ENGLISH}, {&img, PUMA_LANG_RUSSIAN}};
+    std::vector<LanguageTrial> t = languageTrials(jobs, name, PUMA_LANG_ENGLISH);
+    const bool plainlyCyrillic = plainlyRead(t[1]) && sureShare(t[1]) >= 2 * sureShare(t[0]);
+    jobs.clear();
+    for(const langlist *l = langs; l->puma_number >= 0; l++) {
+        int n = l->puma_number;
+        if(n == PUMA_LANG_RUSENG || n == PUMA_LANG_ENGLISH || n == PUMA_LANG_RUSSIAN
+           || (plainlyCyrillic && !isCyrillic(n)))
+            continue;
+        languages.push_back(n);
+        jobs.push_back({&img, n});
+    }
+    std::vector<LanguageTrial> more = languageTrials(jobs, name, PUMA_LANG_ENGLISH);
+    t.insert(t.end(), more.begin(), more.end());
+    size_t surest = 0;
+    for(size_t k = 0; k < languages.size(); k++) {
+        if(debug)
+            fprintf(stderr, "language: %-6s %s confirmed %ld, own letters %ld, sure %ld of %ld: score %ld\n",
+                    language_code(languages[k]), t[k].ok ? "" : "(not read)", t[k].confirmed, t[k].special,
+                    t[k].sure, t[k].letters, languageScore(t[k]));
+        if(sureShare(t[k]) > sureShare(t[surest]))
+            surest = k;
+    }
+    LanguageGuess g;
+    g.sure = t[surest].ok ? t[surest].sure : 0;
+    g.plain = plainlyRead(t[surest]);
+    if(g.sure < kLanguageLetters)
+        return g;	// next to nothing read with confidence: no text
+    const bool script = isCyrillic(languages[surest]);
+    // English or Russian unless another of the alphabet reads plainly
+    // better: words of a related language are often in their dictionaries
+    const size_t baseAt = script ? 1 : 0;
+    size_t best = baseAt;
+    for(size_t k = 2; k < languages.size(); k++)
+        if(isCyrillic(languages[k]) == script && (best == baseAt || languageScore(t[k]) > languageScore(t[best])))
+            best = k;
+    long base = languageScore(t[baseAt]), other = best != baseAt ? languageScore(t[best]) : -1;
+    if(other >= kLanguageLetters && other * 4 > base * 5) {
+        g.language = languages[best];
+        g.score = other;
+    } else if(base >= kLanguageLetters) {
+        g.language = languages[baseAt];
+        g.score = base;
+    }
+    return g;
+}
+
+// The language of a page, turned upright for it: when it does not plainly
+// read as it is, the other ways are read too, and the one with the most
+// letters read with confidence wins, plainly. turn: that way, clockwise.
+static LanguageGuess detectLanguage(const rdoc::Image &img, const char *name, bool mayTurn, int &turn)
+{
+    turn = 0;
+    LanguageGuess upright = guessLanguage(img, name);
+    if(upright.plain || !mayTurn)
+        return upright;
+    // the lines' way first (it is not always right), until a way reads plainly
+    rdoc::SkewEstimate e = rdoc::EstimateSkew(img);
+    std::vector<int> turns = e.vertical ? std::vector<int>{90, 270, 180} : std::vector<int>{180, 90, 270};
+    LanguageGuess best = upright;
+    for(int t : turns) {
+        LanguageGuess g = guessLanguage(rdoc::Turn(img, t), name);
+        if(getenv("CF_DEBUG_LANGUAGE"))
+            fprintf(stderr, "language: turned %d: %ld sure letters, upright %ld\n", t, g.sure, upright.sure);
+        if(g.sure > best.sure && g.sure * 2 > upright.sure * 3) {
+            best = g;
+            turn = t;
+        }
+        if(g.plain && turn == t)
+            break;
+    }
+    return best;
+}
 
 struct Geometry {
     bool deskew = true;         // --deskew auto|off
@@ -660,8 +942,7 @@ static void normalizeGeometry(rdoc::Image &img, const Geometry &g, const char *n
 
 int main(int argc, char **argv) {
     vector<string> infiles;
-    int langcode = PUMA_LANG_ENGLISH;
-    // By default recognize plain english text
+    int langcode = -1;	// -1: found by reading (-l auto)
     Bool32 dotmatrix = FALSE;
     Bool32 fax = FALSE;
     Bool32 onecolumn = FALSE;
@@ -699,18 +980,20 @@ int main(int argc, char **argv) {
             optionsDone = true;
         /* Changing language. */
         } else if(strcmp(argv[i], "-l") == 0) {
-            langcode = -1;
+            langcode = -2;
             if(++i >= argc) {
                 cout << supported_languages();
                 return 1;
             }
+            if(strcmp(argv[i], "auto") == 0)
+                langcode = -1;
             for(int j=0; langs[j].puma_number >= 0; j++) {
                 if(strcmp(langs[j].name, argv[i]) == 0) {
                     langcode = langs[j].puma_number;
                     break;
                 }
             }
-            if(langcode == -1) {
+            if(langcode == -2) {
                 cerr << "Unknown language " << argv[i] << ".\n";
                 cerr << supported_languages();
                 return 1;
@@ -869,11 +1152,56 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-    // Set the language.
-    PUMA_SetImportData(PUMA_Word32_Language, &langcode);
     PUMA_SetImportData(PUMA_Bool32_DotMatrix, &dotmatrix);
     PUMA_SetImportData(PUMA_Bool32_Fax100, &fax);
     PUMA_SetImportData(PUMA_Bool32_OneColumn, &onecolumn);
+
+    auto loadPage = [&](size_t n, rdoc::Image &img, bool quiet) {
+        const Input &in = inputs[pages[n].first];
+        if(in.file) {
+            if(in.file->ReadPage(pages[n].second, img, err))
+                return true;
+            if(!quiet)
+                cerr << in.name << ": page " << pages[n].second + 1 << ": " << err << "\n";
+            return false;
+        }
+#ifdef USE_MAGICK
+        return read_with_magick(in.name.c_str(), img);
+#else
+        return false;
+#endif
+    };
+
+    // Set the language; -l auto: by the first pages with enough text, turned
+    // upright for it (the page is turned upright again after this, by its
+    // language)
+    if(langcode < 0) {
+        int found = -1;
+        long bestScore = -1;
+        for(size_t n = 0; n < pages.size() && n < 3 && found < 0; n++) {
+            rdoc::Image img;
+            if(!loadPage(n, img, true))
+                continue;
+            if(geometry.rotate)
+                img = rdoc::Turn(img, geometry.rotate);
+            const char *name = inputs[pages[n].first].name.c_str();
+            int turn = 0;
+            LanguageGuess g = detectLanguage(img, name, geometry.orientation && !geometry.rotate, turn);
+            if(g.language >= 0 && g.score > bestScore) {
+                found = g.language;
+                bestScore = g.score;
+            }
+        }
+        if(found >= 0) {
+            langcode = found;
+            cout << "Language " << language_code(langcode) << " (" << language_name(langcode)
+                 << ", found by reading; -l gives it).\n";
+        } else {
+            langcode = PUMA_LANG_ENGLISH;
+            cout << "Language eng (too little text to tell: -l gives it).\n";
+        }
+    }
+    PUMA_SetImportData(PUMA_Word32_Language, &langcode);
 
     rdoc::Document doc;
     {
@@ -892,19 +1220,10 @@ int main(int argc, char **argv) {
         size_t index = pages[n].second;
         const char *infilename = in.name.c_str();
         rdoc::Image img;
-        if(in.file) {
-            if(!in.file->ReadPage(index, img, err)) {
-                cerr << infilename << ": page " << index + 1 << ": " << err << "\n";
-                failed++;
-                continue;
-            }
-        }
-#ifdef USE_MAGICK
-        else if(!read_with_magick(infilename, img)) {
+        if(!loadPage(n, img, false)) {
             failed++;
             continue;
         }
-#endif
         if(pages.size() > 1) {
             if(inputs.size() > 1)
                 cout << infilename << ": ";

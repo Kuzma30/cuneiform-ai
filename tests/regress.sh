@@ -130,6 +130,20 @@ else
   echo "table text refused ok"
 fi
 
+# The language found by reading (no -l), of pages the loop above unpacked,
+# upright and turned
+for case in ukr.bmp:ukr rus.bmp:rus book_1.bmp:rus ger.bmp:ger spa.bmp:spa rum.bmp:rum \
+            tur.bmp:tur lav.bmp:lav phototest.bmp:eng upside_png.png:eng sideways_png.png:eng; do
+  page=${case%:*}; want=${case#*:}
+  got=$(cd "$out" && timeout 300 "$build/cuneiform" -o "$out/auto_$page.txt" "$page" 2>"$out/auto_$page.log" \
+        | sed -n 's/^Language \([a-z]*\) .*/\1/p')
+  if [ "$got" = "$want" ]; then
+    echo "$page language $want ok"
+  else
+    echo "$page language $want: got ${got:-none} DIFF"; fail=1
+  fi
+done
+
 # API calls the CLI does not make (tests/apitest.cpp); it uses images the
 # loop above unpacked.
 (cd "$out" && timeout 300 "$build/apitest" . columns.bmp styles.bmp rus.bmp) \
