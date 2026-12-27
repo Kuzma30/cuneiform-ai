@@ -1,0 +1,37 @@
+# Cuneiform OCR for Android
+
+A small app around Cuneiform: open a picture or a PDF file (or share one to
+the app, or take a photo of a page), choose the language, and read the text;
+the result can be copied, shared or saved as text, a Word document, a
+searchable PDF or HTML. "The page is a table" reads the page as one table
+(`cuneiform --table`): its cells go into the Word and PDF results as a table.
+
+Recognition is the same as on the desktop: the app runs Cuneiform's command
+line program, which the APK carries as `lib/<abi>/libcuneiform_exe.so` with the
+libraries it needs (Android installs only `lib*.so` files from an APK, and lets
+an app run programs only from its library folder); the recognizer's data
+files (50 MB) are in the APK's assets and are copied to the app's files on
+first use. Pictures are turned upright by their EXIF orientation and given to
+Cuneiform as grey BMP files; PDF pages are drawn by Android at 300 dpi, so PDF
+files of text without a scan are read too. Cuneiform also straightens and turns
+pages itself (`--deskew`, `--orientation`).
+
+Android 7.0 (API 24) and later; arm64-v8a and x86_64 (the emulator) by
+default.
+
+## Building
+
+You need JDK 17, the Android SDK (platform 35) and NDK 28, and CMake 3.10 or
+later on `PATH` (or in `$CMAKE`):
+
+    cd android
+    echo "sdk.dir=$ANDROID_HOME" > local.properties
+    ./gradlew assembleDebug            # app/build/outputs/apk/debug/app-debug.apk
+    ./gradlew assembleDebug -Pabis=arm64-v8a,armeabi-v7a,x86_64,x86
+
+The Gradle build runs `build-native.sh`, which builds Cuneiform with the NDK
+for each ABI under `app/build/cuneiform` and strips the libraries. A release
+APK (`assembleRelease`) has to be signed with your own key
+(`apksigner sign --ks my.keystore app-release-unsigned.apk`).
+
+Install with `adb install app/build/outputs/apk/debug/app-debug.apk`.

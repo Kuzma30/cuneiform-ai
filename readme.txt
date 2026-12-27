@@ -63,6 +63,9 @@ Changes in version 1.2.0
 - tests: regression pages in all formats, an API test, the UNLV accuracy
   test (see Testing)
 - --version; the libraries' ABI version is 1
+- Android: an app (android/) that reads pictures, photos and PDF files;
+  Cuneiform builds with the NDK (arm64, x86_64, ...); temporary files go to
+  $TMPDIR when it is set
 
 Caveats
 
@@ -105,6 +108,18 @@ Compiling on OSX
 
 Follow the instructions for unix above. You can also try the Xcode project
 generator. It works but is not maintained.
+
+
+Compiling for Android
+
+android/ is an Android app with Cuneiform in it: see android/README.md.
+To build only the program and libraries, use the NDK's CMake toolchain:
+
+cmake -DCMAKE_TOOLCHAIN_FILE=$NDK/build/cmake/android.toolchain.cmake \
+      -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-24 ..
+
+and run cuneiform with LD_LIBRARY_PATH set to the folder of the libraries,
+CF_DATADIR to that of the data files and TMPDIR to a writable folder.
 
 
 Compiling on Windows

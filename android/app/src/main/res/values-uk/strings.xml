@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cuneiform OCR</string>
+    <string name="pick">Відкрити файл</string>
+    <string name="camera">Камера</string>
+    <string name="language">Мова</string>
+    <string name="format">Результат</string>
+    <string name="table">Сторінка — це таблиця</string>
+    <string name="recognize">Розпізнати</string>
+    <string name="stop">Зупинити</string>
+    <string name="share">Поділитися</string>
+    <string name="save">Зберегти</string>
+    <string name="copy">Копіювати текст</string>
+    <string name="hint">Відкрийте зображення чи PDF-файл або сфотографуйте сторінку.</string>
+    <string name="opening">Відкриваю…</string>
+    <string name="preparing_page">Готую сторінку %1$d з %2$d…</string>
+    <plurals name="pages_ready">
+        <item quantity="one">%d сторінка готова</item>
+        <item quantity="few">%d сторінки готові</item>
+        <item quantity="many">%d сторінок готово</item>
+        <item quantity="other">%d сторінки готово</item>
+    </plurals>
+    <string name="cannot_open">Не вдалося відкрити файл: %s</string>
+    <string name="choose_first">Спершу відкрийте зображення чи PDF-файл.</string>
+    <string name="recognizing">Розпізнаю…</string>
+    <string name="no_text">(текст не знайдено)</string>
+    <string name="done">Готово: %s</string>
+    <string name="stopped">Зупинено.</string>
+    <string name="failed">Помилка: %s</string>
+    <string name="saved">Збережено.</string>
+    <string name="copied">Текст скопійовано.</string>
+    <string name="no_camera">Немає застосунку камери.</string>
+    <string name="russian_english">Російська + англійська</string>
+    <string-array name="formats">
+        <item>Текст (.txt)</item>
+        <item>Word (.docx)</item>
+        <item>PDF з текстом (.pdf)</item>
+        <item>HTML (.html)</item>
+    </string-array>
+</resources>

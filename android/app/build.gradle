@@ -1,0 +1,84 @@
+plugins {
+    id 'com.android.application'
+}
+
+// The ABIs to build Cuneiform for: -Pabis=arm64-v8a,x86_64 (the default)
+def abiList = (project.findProperty('abis') ?: 'arm64-v8a,x86_64').split(',').collect { it.trim() }
+def nativeOut = layout.buildDirectory.dir('cuneiform')
+def dataOut = layout.buildDirectory.dir('generated/cfassets')
+
+android {
+    namespace 'org.cuneiform.ocr'
+    compileSdk 35
+    ndkVersion '28.2.13676358'
+
+    defaultConfig {
+        applicationId 'org.cuneiform.ocr'
+        minSdk 24
+        targetSdk 35
+        versionCode 10200
+        versionName '1.2.0'
+        ndk { abiFilters(*abiList) }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main {
+            jniLibs.srcDirs += nativeOut.get().dir('jniLibs')
+            assets.srcDirs += dataOut.get()
+        }
+    }
+
+    packaging {
+        // the libraries go to disk on install: the recognizer is a program
+        // there that the app runs
+        jniLibs { useLegacyPackaging = true }
+    }
+
+    androidResources {
+        noCompress += 'dat'
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.13.1'
+}
+
+// Cuneiform for the chosen ABIs, with the NDK (android/build-native.sh)
+def buildCuneiform = tasks.register('buildCuneiform', Exec) {
+    def ndkDir = android.ndkDirectory
+    inputs.dir(rootProject.file('../cuneiform_src'))
+    outputs.dir(nativeOut)
+    commandLine 'sh', rootProject.file('build-native.sh').path, ndkDir.path,
+        nativeOut.get().asFile.path, *abiList
+}
+
+// The recognizer's data files, under assets/cfdata with a list of them
+def copyCuneiformData = tasks.register('copyCuneiformData') {
+    def from = rootProject.file('../datafiles')
+    inputs.dir(from)
+    outputs.dir(dataOut)
+    doLast {
+        def to = dataOut.get().dir('cfdata').asFile
+        project.delete(to)
+        to.mkdirs()
+        def names = []
+        from.listFiles().findAll { it.name.endsWith('.dat') }.sort { it.name }.each { f ->
+            java.nio.file.Files.copy(f.toPath(), new File(to, f.name).toPath())
+            names << f.name
+        }
+        new File(to, 'files.txt').text = names.join('\n') + '\n'
+    }
+}
+
+tasks.named('preBuild') { dependsOn buildCuneiform, copyCuneiformData }
