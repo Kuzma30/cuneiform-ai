@@ -86,7 +86,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    //   static TBlackSeg far * cur_seg_;
 
    //   static BHandle new_segment_ = NULLBHandle;
-   //   static TSegBambuk far * vsb_       = NULL;
+   //   static RowSegmentTable far * vsb_       = NULL;
 
 	#ifndef NDEBUG_SBAMBUK
 		static int started_ = 0;
@@ -96,7 +96,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	static int width_byte_ = 0;
 
 #ifdef __TGREADER_H
-THVSegBambuk::THVSegBambuk( TigerReader  & reader )
+HVSegmentTable::HVSegmentTable( ImageLineReader  & reader )
  {
    errCode = ER_NONE;
    assert( reader.isOk() );
@@ -116,7 +116,7 @@ THVSegBambuk::THVSegBambuk( TigerReader  & reader )
    width_dword_ =  (width() + 31)/32 ;
    width_byte_ =  (width() + 7)/8;
 
-   TFltBuf filter( width_dword_ );
+   FilterBuffer filter( width_dword_ );
    if (filter.isOk())
    {
       if (vBambuk.createBambuk( MAX_V_SEGMENTS_COUNT, width() )){
@@ -145,8 +145,8 @@ THVSegBambuk::THVSegBambuk( TigerReader  & reader )
 
  }
 
-Bool THVSegBambuk::makeIt(   TigerReader * reader,
-                             TFltBuf* filter )
+Bool HVSegmentTable::makeIt(   ImageLineReader * reader,
+                             FilterBuffer* filter )
 	{
 		assert( this );
 		assert( reader );
@@ -305,7 +305,7 @@ Bool THVSegBambuk::makeIt(   TigerReader * reader,
 #endif // __TGREADER_H
 
 /**********************************************************************/
-Bool TSegBambuk::vUpdate(  int32_t* new_line,
+Bool RowSegmentTable::vUpdate(  int32_t* new_line,
                            int32_t* cur16,
                            int32_t* prev16,
 									int cur_row

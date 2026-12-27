@@ -62,7 +62,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "cticontrol.h"
 
 // exteren globals
-extern CTIControl * Control_cti;
+extern ImageStore * Control_cti;
 // extern functions
 void SetReturnCode_cimage(uint16_t rc);
 
@@ -207,7 +207,7 @@ CIMAGE_FUNC(Bool32) CIMAGE_Reset(void)
 	{
 		delete Control_cti;
 
-		Control_cti = new CTIControl;
+		Control_cti = new ImageStore;
 
 		if ( Control_cti )
 			return TRUE;

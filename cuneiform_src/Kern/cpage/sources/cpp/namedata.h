@@ -54,7 +54,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-// NAMEDATA.h: interface for the NAMEDATA class.
+// TypeNameTable.h: interface for the TypeNameTable class.
 //
 //////////////////////////////////////////////////////////////////////
 
@@ -68,17 +68,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "cttypes.h"
 
-class NAMEDATA
+// The names of CPAGE's internal data types (CPAGE_GetInternalType).
+class TypeNameTable
 {
 private:
 	char Name[260];
 public:
-	NAMEDATA(const char * name=NULL);
-	virtual ~NAMEDATA();
+	TypeNameTable(const char * name=NULL);
+	virtual ~TypeNameTable();
 
-	Bool32 operator==(NAMEDATA & nd);
-	NAMEDATA & operator=(NAMEDATA & nd);
-	NAMEDATA & operator=(char *  nd);
+	Bool32 operator==(TypeNameTable & nd);
+	TypeNameTable & operator=(TypeNameTable & nd);
+	TypeNameTable & operator=(char *  nd);
 	inline operator char *() { return Name;};
 	inline operator int   () { return strlen(Name)+1;}
 

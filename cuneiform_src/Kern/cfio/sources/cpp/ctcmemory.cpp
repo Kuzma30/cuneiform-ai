@@ -73,25 +73,25 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 extern void SetReturnCode_cfio(uint16_t rc);
 //////////////////////////////////////////////////////////////////////////////////
 //
-CTCMemoryHeader::CTCMemoryHeader()
-                :CTCGlobalHeader()
+MemoryEntry::MemoryEntry()
+                :EntryHeader()
 {
 	mcComment[0] = mcOwner[0] = 0x0;
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-CTCMemoryHeader::CTCMemoryHeader(Handle hMemory, uint32_t wBlockSize)
-                :CTCGlobalHeader(hMemory,NULL,wBlockSize)
+MemoryEntry::MemoryEntry(Handle hMemory, uint32_t wBlockSize)
+                :EntryHeader(hMemory,NULL,wBlockSize)
 {
-	SetHeaderSize(sizeof( class CTCMemoryHeader));
+	SetHeaderSize(sizeof( class MemoryEntry));
 	mcComment[0] = mcOwner[0] = 0x0;
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-CTCMemoryHeader::CTCMemoryHeader(Handle hMemory, uint32_t wBlockSize, const char *OwnerName, const char *Commentary)
-                :CTCGlobalHeader(hMemory,NULL,wBlockSize)
+MemoryEntry::MemoryEntry(Handle hMemory, uint32_t wBlockSize, const char *OwnerName, const char *Commentary)
+                :EntryHeader(hMemory,NULL,wBlockSize)
 {
-	SetHeaderSize(sizeof( class CTCMemoryHeader));
+	SetHeaderSize(sizeof( class MemoryEntry));
 	mcComment[0] = mcOwner[0] = 0x0;
 
 	if ( OwnerName[0] != 0x0 && CFIO_STRLEN(OwnerName) < CFIO_MAX_OWNER )
@@ -114,7 +114,7 @@ CTCMemoryHeader::CTCMemoryHeader(Handle hMemory, uint32_t wBlockSize, const char
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-CTCMemoryHeader::~CTCMemoryHeader()
+MemoryEntry::~MemoryEntry()
 {
 	Handle hToDelete = GetHandle();
 
@@ -129,18 +129,18 @@ CTCMemoryHeader::~CTCMemoryHeader()
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-CTCMemoryList::CTCMemoryList()
+MemoryEntryList::MemoryEntryList()
               :mhFirstItem(FICTIV_Handle,0,"CFIO","First in list (fictiv)"),
                mhLastItem(FICTIV_Handle,0,"CFIO","Last in list (fictiv)")
 {
 	mhFirstItem.SetNext(&mhLastItem);
-	wListSize = sizeof(class CTCMemoryList);
+	wListSize = sizeof(class MemoryEntryList);
 	wMemoryCounter = 0;
 	wItemCounter = 0;
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-CTCMemoryList::~CTCMemoryList()
+MemoryEntryList::~MemoryEntryList()
 {
 	while( pFirst()->GetNext() != pLast() )
 	{
@@ -157,33 +157,33 @@ CTCMemoryList::~CTCMemoryList()
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-uint32_t CTCMemoryList::IncreaseMemoryCounter(uint32_t wSize)
+uint32_t MemoryEntryList::IncreaseMemoryCounter(uint32_t wSize)
 {
 	return ( wMemoryCounter = wMemoryCounter + wSize );
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-uint32_t CTCMemoryList::DecreaseMemoryCounter(uint32_t wSize)
+uint32_t MemoryEntryList::DecreaseMemoryCounter(uint32_t wSize)
 {
 	return ( wMemoryCounter = wMemoryCounter - wSize );
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-CTCMemoryHeader * CTCMemoryList::pFirst()
+MemoryEntry * MemoryEntryList::pFirst()
 {
 	return &mhFirstItem;
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-CTCMemoryHeader * CTCMemoryList::pLast()
+MemoryEntry * MemoryEntryList::pLast()
 {
 	return &mhLastItem;
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTCMemoryList::AddItem(Handle hMemory, uint32_t wSize, uint32_t wIsGlobal, const char *cOwner, const char *Coment)
+Bool32 MemoryEntryList::AddItem(Handle hMemory, uint32_t wSize, uint32_t wIsGlobal, const char *cOwner, const char *Coment)
 {
-	CTCMemoryHeader * Current, * NewBlock = NULL;
+	MemoryEntry * Current, * NewBlock = NULL;
 
 	for ( Current = pFirst(); Current->GetNext() != pLast(); Current = Current->GetNext() )
 	{
@@ -193,7 +193,7 @@ Bool32 CTCMemoryList::AddItem(Handle hMemory, uint32_t wSize, uint32_t wIsGlobal
 		}
 	}
 
-	NewBlock = new CTCMemoryHeader(hMemory, wSize, cOwner, Coment);
+	NewBlock = new MemoryEntry(hMemory, wSize, cOwner, Coment);
 	NewBlock->SetNext(Current->GetNext());
 	Current->SetNext(NewBlock);
 	IncreaseMemoryCounter(NewBlock->GetSize());
@@ -212,7 +212,7 @@ Bool32 CTCMemoryList::AddItem(Handle hMemory, uint32_t wSize, uint32_t wIsGlobal
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTCMemoryList::DeleteItem(Handle hMemory, uint32_t wParam)
+Bool32 MemoryEntryList::DeleteItem(Handle hMemory, uint32_t wParam)
 {
 	PCTCMemoryHeader Current, Last;
 	uint32_t IsOK    = 0;
@@ -234,7 +234,7 @@ Bool32 CTCMemoryList::DeleteItem(Handle hMemory, uint32_t wParam)
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTCMemoryList::KillItem(PCTCMemoryHeader pItem, PCTCMemoryHeader pPrevItem)
+Bool32 MemoryEntryList::KillItem(PCTCMemoryHeader pItem, PCTCMemoryHeader pPrevItem)
 {
 	PCTCMemoryHeader pErased;
 
@@ -250,9 +250,9 @@ Bool32 CTCMemoryList::KillItem(PCTCMemoryHeader pItem, PCTCMemoryHeader pPrevIte
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-CTCMemoryHeader * CTCMemoryList::GetItem(Handle hMemory)
+MemoryEntry * MemoryEntryList::GetItem(Handle hMemory)
 {
-	CTCMemoryHeader * Current;
+	MemoryEntry * Current;
 
 	for ( Current = pFirst(); Current != pLast(); Current = Current->GetNext() )
 	{
@@ -270,9 +270,9 @@ CTCMemoryHeader * CTCMemoryList::GetItem(Handle hMemory)
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTCMemoryList::TakeItem(Handle hMemory, uint32_t * wSize, uint32_t * wFlag)
+Bool32 MemoryEntryList::TakeItem(Handle hMemory, uint32_t * wSize, uint32_t * wFlag)
 {
-	CTCMemoryHeader * Current = GetItem(hMemory);
+	MemoryEntry * Current = GetItem(hMemory);
 
 	if ( Current )
 	{
@@ -287,9 +287,9 @@ Bool32 CTCMemoryList::TakeItem(Handle hMemory, uint32_t * wSize, uint32_t * wFla
 }
 //////////////////////////////////////////////////////////////////////////////////
 // Add and remove Lock Flag (depend by bLock)
-Bool32 CTCMemoryList::LockUnlockItem(Handle hMemory, Bool32 bLock)
+Bool32 MemoryEntryList::LockUnlockItem(Handle hMemory, Bool32 bLock)
 {
-	CTCMemoryHeader * Current;
+	MemoryEntry * Current;
 
 	for ( Current = pFirst(); Current != pLast(); Current = Current->GetNext() )
 	{

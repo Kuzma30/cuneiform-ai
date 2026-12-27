@@ -74,7 +74,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-CRIControl::CRIControl()
+RasterProcessor::RasterProcessor()
 {
 	mpSourceDIB      = NULL;
 	mpDestinationDIB = NULL;
@@ -106,7 +106,7 @@ CRIControl::CRIControl()
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-CRIControl::~CRIControl()
+RasterProcessor::~RasterProcessor()
 {
 	if ( mpBinarizator )
 		delete mpBinarizator;
@@ -125,7 +125,7 @@ CRIControl::~CRIControl()
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CRIControl::Binarise(char* cDIBIn, char* cDIBOut, uint32_t wFlag, uint32_t UseMargins)
+Bool32 RasterProcessor::Binarise(char* cDIBIn, char* cDIBOut, uint32_t wFlag, uint32_t UseMargins)
 {
 	Bool32 Ret = TRUE;
 	CTBinarize bType = CTBIN_UNKNOWN;
@@ -153,7 +153,7 @@ Bool32 CRIControl::Binarise(char* cDIBIn, char* cDIBOut, uint32_t wFlag, uint32_
 	//открываем бинаризатор
 	if ( !mpBinarizator )
 	{
-		mpBinarizator = new CRIBinarizator(&mcProgress);
+		mpBinarizator = new Binarizer(&mcProgress);
 	}
 	// закидываем туда картинки
 	if ( !mpBinarizator->SetRasters(mpSourceDIB, mpDestinationDIB) )
@@ -193,7 +193,7 @@ Bool32 CRIControl::Binarise(char* cDIBIn, char* cDIBOut, uint32_t wFlag, uint32_
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CRIControl::Rotate(char*  cDIBIn, char*  cDIBOut, int32_t High, int32_t Low, uint32_t UseMargins)
+Bool32 RasterProcessor::Rotate(char*  cDIBIn, char*  cDIBOut, int32_t High, int32_t Low, uint32_t UseMargins)
 {
 	Bool32 Ret = TRUE;
 	Bool32 NoDest = FALSE;
@@ -210,12 +210,12 @@ Bool32 CRIControl::Rotate(char*  cDIBIn, char*  cDIBOut, int32_t High, int32_t L
 		return FALSE;
 	}
 
-	mpDestinationDIB = new CTDIB;
+	mpDestinationDIB = new DibImage;
 
 	//открываем вертелку
 	if ( !mpRotator )
 	{
-		mpRotator = new CRRotator(&mcProgress);
+		mpRotator = new RasterRotator(&mcProgress);
 	}
 
 	// забываем старое имя
@@ -273,7 +273,7 @@ Bool32 CRIControl::Rotate(char*  cDIBIn, char*  cDIBOut, int32_t High, int32_t L
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CRIControl::Turn(char*  cDIBIn, char*  cDIBOut, uint32_t wFlag, uint32_t UseMargins)
+Bool32 RasterProcessor::Turn(char*  cDIBIn, char*  cDIBOut, uint32_t wFlag, uint32_t UseMargins)
 {
 	int32_t     NewWidth;
 	int32_t     NewHeight;
@@ -308,7 +308,7 @@ Bool32 CRIControl::Turn(char*  cDIBIn, char*  cDIBOut, uint32_t wFlag, uint32_t 
 	//открываем вертелку
 	if ( !mpTurner )
 	{
-		mpTurner = new CRTurner;
+		mpTurner = new RasterTurner;
 	}
 
 	// генерим новенький
@@ -318,7 +318,7 @@ Bool32 CRIControl::Turn(char*  cDIBIn, char*  cDIBOut, uint32_t wFlag, uint32_t 
 		return FALSE;
 	}
 
-	mpDestinationDIB = new CTDIB;
+	mpDestinationDIB = new DibImage;
 	RIMAGEComment("Turn - temporary destination DIB");
 	mpDestinationDIB->SetExternals( RIMAGEAlloc, RIMAGEFree, RIMAGELock, RIMAGEUnlock);
 
@@ -377,7 +377,7 @@ Bool32 CRIControl::Turn(char*  cDIBIn, char*  cDIBOut, uint32_t wFlag, uint32_t 
 // взять без копировыания
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 // положить без копировыания
-Bool32 CRIControl::SetDIB(char*  cDIB, Handle hDIB)
+Bool32 RasterProcessor::SetDIB(char*  cDIB, Handle hDIB)
 {
 	if ( CIMAGE_WriteDIB((puchar)cDIB, hDIB, TRUE) )
 		return TRUE;
@@ -387,7 +387,7 @@ Bool32 CRIControl::SetDIB(char*  cDIB, Handle hDIB)
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 // положитьь c копировыанием
-Bool32 CRIControl::WriteDIB(char*  cDIB, Handle hDIB)
+Bool32 RasterProcessor::WriteDIB(char*  cDIB, Handle hDIB)
 {
 	if ( CIMAGE_WriteDIB((puchar)cDIB, hDIB, FALSE) )
 		return TRUE;
@@ -397,7 +397,7 @@ Bool32 CRIControl::WriteDIB(char*  cDIB, Handle hDIB)
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 // взять с копировыанием
-Bool32 CRIControl::ReadDIB(char*  cDIB, Handle* phDIB)
+Bool32 RasterProcessor::ReadDIB(char*  cDIB, Handle* phDIB)
 {
 	if ( CIMAGE_ReadDIB((puchar)cDIB, phDIB, FALSE) )
 		return TRUE;
@@ -407,7 +407,7 @@ Bool32 CRIControl::ReadDIB(char*  cDIB, Handle* phDIB)
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Close Source DIB
-Bool32 CRIControl::CloseSourceDIB()
+Bool32 RasterProcessor::CloseSourceDIB()
 {
 
 	Handle    hDIB;
@@ -429,7 +429,7 @@ Bool32 CRIControl::CloseSourceDIB()
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CRIControl::OpenSourceDIB(char*  cDIBName)
+Bool32 RasterProcessor::OpenSourceDIB(char*  cDIBName)
 {
 	Handle  hDIBIn;
 	pvoid   pDIB;
@@ -446,7 +446,7 @@ Bool32 CRIControl::OpenSourceDIB(char*  cDIBName)
 		return FALSE;
 	}
 
-	mpSourceDIB = new CTDIB(hDIBIn);
+	mpSourceDIB = new DibImage(hDIBIn);
 
 	if ( !mpSourceDIB->SetDIBbyPtr(pDIB) )
 	{
@@ -460,7 +460,7 @@ Bool32 CRIControl::OpenSourceDIB(char*  cDIBName)
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Создаем временный DIB куда отпишем, что получили
-Bool32 CRIControl::CloseDestinationDIB(char*  cDIBName)
+Bool32 RasterProcessor::CloseDestinationDIB(char*  cDIBName)
 {
 	Handle hDIB = NULL;
 	pvoid  pDIB = NULL;
@@ -515,8 +515,8 @@ Bool32 CRIControl::CloseDestinationDIB(char*  cDIBName)
 	return TRUE;
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Creating new DIB by CTDIB class and 4 RIMAGE functions
-Bool32 CRIControl::CreateDestinatonDIB(uint32_t BitCount)
+// Creating new DIB by DibImage class and 4 RIMAGE functions
+Bool32 RasterProcessor::CreateDestinatonDIB(uint32_t BitCount)
 {
 	uint32_t wNewHeight;
 	uint32_t wNewWidth;
@@ -531,7 +531,7 @@ Bool32 CRIControl::CreateDestinatonDIB(uint32_t BitCount)
 		return FALSE;
 	}
 
-	mpDestinationDIB = new CTDIB;
+	mpDestinationDIB = new DibImage;
 
 	RIMAGEComment("CreateDestinationDIB - temporary DIB");
 	if ( !mpDestinationDIB->SetExternals(RIMAGEAlloc, RIMAGEFree, RIMAGELock, RIMAGEUnlock) )
@@ -574,7 +574,7 @@ Bool32 CRIControl::CreateDestinatonDIB(uint32_t BitCount)
 }
 
 
-Bool32 CRIControl::SetDestinationDIBtoStorage(char*  cDIBName)
+Bool32 RasterProcessor::SetDestinationDIBtoStorage(char*  cDIBName)
 {
 	Handle hSDIB;
 	Bool32  bErrors = TRUE;
@@ -613,7 +613,7 @@ Bool32 CRIControl::SetDestinationDIBtoStorage(char*  cDIBName)
 
 
 
-Bool32 CRIControl::RotatePoint(char* cDIB, int32_t iX, int32_t iY, int32_t * prX, int32_t * prY)
+Bool32 RasterProcessor::RotatePoint(char* cDIB, int32_t iX, int32_t iY, int32_t * prX, int32_t * prY)
 {
 	Bool32 bRet = FALSE;
 
@@ -625,7 +625,7 @@ Bool32 CRIControl::RotatePoint(char* cDIB, int32_t iX, int32_t iY, int32_t * prX
 	return bRet;
 }
 
-Bool32 CRIControl::WriteDIBtoBMP(const char *cName, PCTDIB pDIB)
+Bool32 RasterProcessor::WriteDIBtoBMP(const char *cName, PCTDIB pDIB)
 {
 #ifdef RIMAGE_DUMP_ENABLE
 

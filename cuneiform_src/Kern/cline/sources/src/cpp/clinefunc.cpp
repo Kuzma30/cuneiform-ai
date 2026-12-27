@@ -68,7 +68,7 @@ extern int len_comp_mas;
 extern int len_line_mas;
 extern int len_hline_mas;
 
-extern LIST<CHLine>* pLCont;
+extern LIST<LineContainer>* pLCont;
 
 Bool CopyData(const void* from, void* to, int size) {
 #ifdef _DEBUG
@@ -86,21 +86,21 @@ void DeleteData(void) {
 	// (the CLINE_Reset statistics are written in clinemain.cpp)
 	delete pLCont;
 	pLCont = NULL;
-	Pool<CInterval>::Clear();
-	Pool<CComponent>::Clear();
-	Pool<CCutPoint>::Clear();
-	Pool<CEvent>::Clear();
-	Pool<CHLine>::Clear();
-	Pool<CLine>::Clear();
+	Pool<EventInterval>::Clear();
+	Pool<LineComponent>::Clear();
+	Pool<LineCutPoint>::Clear();
+	Pool<LineEvent>::Clear();
+	Pool<LineContainer>::Clear();
+	Pool<RuledLine>::Clear();
 }
 
 Bool InitData(void) {
-	pLCont = new LIST<CHLine> ;
-	Pool<CInterval>::Init(len_inv_mas);
-	Pool<CEvent>::Init(len_event_mas);
-	Pool<CCutPoint>::Init(len_cupoint_mas);
-	Pool<CComponent>::Init(len_comp_mas);
-	Pool<CLine>::Init(len_line_mas);
-	Pool<CHLine>::Init(len_hline_mas);
+	pLCont = new LIST<LineContainer> ;
+	Pool<EventInterval>::Init(len_inv_mas);
+	Pool<LineEvent>::Init(len_event_mas);
+	Pool<LineCutPoint>::Init(len_cupoint_mas);
+	Pool<LineComponent>::Init(len_comp_mas);
+	Pool<RuledLine>::Init(len_line_mas);
+	Pool<LineContainer>::Init(len_hline_mas);
 	return TRUE;
 }

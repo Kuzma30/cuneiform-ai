@@ -79,7 +79,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif
 
 /*
-* TLinesBambuk*******************************************
+* LineTable*******************************************
 
 	Bambuk of Lines to it Fragments  +  LinesInfoArray corresponding to
 	bambuk's entries
@@ -115,18 +115,19 @@ struct TLineFragment {
 };
 typedef TLineFragment * PTLineFragment;
 
-class TLinesBambuk :
-	public TBambuk< TLineFragment >,
-	public TXYDim
+// Lines gathered from rasters of segments.
+class LineTable :
+	public EntryListTable< TLineFragment >,
+	public XYSize
 {
 public:
 
 TLineInfoArray  linesRoot;   // some addition to bambuk entries (||)
-TLinesBambuk( 	TRasterBambuk* rb, TSegBambuk* sb,
+LineTable( 	RasterSegmentTable* rb, RowSegmentTable* sb,
 					BEntry max_lines,
                Bool isVertical
 				 ):
-TBambuk< TLineFragment >( rb->totalRasterCount()
+EntryListTable< TLineFragment >( rb->totalRasterCount()
                            + (isVertical ? 0 : HLiner_GetCount()),
                            max_lines
                         ),
@@ -135,18 +136,18 @@ TBambuk< TLineFragment >( rb->totalRasterCount()
 	linesCount(0),
 	ok( FALSE )
 	{
-		if (linesRoot.isOk() && TBambuk< TLineFragment >::isOk()){
+		if (linesRoot.isOk() && EntryListTable< TLineFragment >::isOk()){
          ok = makeIt( rb, sb, isVertical );      // false if too many lines or rasters
    	};
 	};
 
-~TLinesBambuk( void ) { destroy(); };
+~LineTable( void ) { destroy(); };
 
 int32_t fragmentsCount;
 int32_t linesCount;     // result count of lines
 double averagePhi;
 
-Bool isOk( void ) { return (TBambuk< TLineFragment >::isOk() && ok); };
+Bool isOk( void ) { return (EntryListTable< TLineFragment >::isOk() && ok); };
 int compareEntry( const void *entry1, const void *entry2 );
 
 void destroy( void )
@@ -160,9 +161,9 @@ Bool linkVFragments();
 
 	private:
       Bool ok;
-      Bool makeIt( TRasterBambuk* rb, TSegBambuk* sb, Bool isVertical );
-      void computeHRasters( TRasterBambuk* rb, TSegBambuk* sb );
-      void computeVRasters( TRasterBambuk* rb, TSegBambuk* sb );
+      Bool makeIt( RasterSegmentTable* rb, RowSegmentTable* sb, Bool isVertical );
+      void computeHRasters( RasterSegmentTable* rb, RowSegmentTable* sb );
+      void computeVRasters( RasterSegmentTable* rb, RowSegmentTable* sb );
 
       void sortByLevel();
 };

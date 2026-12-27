@@ -151,7 +151,7 @@ Bool InitializeAlphabet (int16_t CountryCode)
 {
   char w[ABCSIZE+1];
   {
-  TeFile h(TBOPEN( 6, language, BO_READ_TEXT, S_IREAD ));
+  TigerFile h(TBOPEN( 6, language, BO_READ_TEXT, S_IREAD ));
   if ( h < 0 ) {
     rl_st.vocs_NOK |= 1<<6;
     return FALSE;

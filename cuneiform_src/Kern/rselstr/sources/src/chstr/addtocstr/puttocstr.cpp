@@ -130,8 +130,8 @@ Bool32 GetObjects (CCOM_handle hCCOM,CPAGE_page hCPage)
 
  int max_str=CSTR_GetMaxNumber ();
  max_str++;
- CHstr* my_str=list->GetRoot();
- CPrepHstr* my_prep_str;
+ SpecialString* my_str=list->GetRoot();
+ SpecialStringDraft* my_prep_str;
  CSTR_line string;
  CSTR_rast rast;
  CSTR_attr attr;

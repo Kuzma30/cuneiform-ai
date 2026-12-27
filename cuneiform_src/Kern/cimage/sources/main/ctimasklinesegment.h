@@ -54,7 +54,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-// CTIMaskLineSegment.h: interface for the CTIMaskLineSegment class.
+// RectangleMaskSegment.h: interface for the RectangleMaskSegment class.
 //
 //////////////////////////////////////////////////////////////////////
 
@@ -71,10 +71,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ctiimage.h"
 #include "ctimemory.h"
 ////////////////////////////////////////////////////////////////////////////////////
-class CTIMaskLineSegment;
-typedef   CTIMaskLineSegment         *PCTIMaskLineSegment,   **PPCTIMaskLineSegment;
+class RectangleMaskSegment;
+typedef   RectangleMaskSegment         *PCTIMaskLineSegment,   **PPCTIMaskLineSegment;
 /////////////////////////////////////////////////////////////////////////////////////
-class CTIMaskLineSegment
+// A segment of a row of a rectangle mask, from one column to another.
+class RectangleMaskSegment
 {
 //#define                   CTIMLSEGMINTERSECTNO                  0
 #define                   CTIMLSEGMINTERSECTIN                  1
@@ -108,10 +109,10 @@ public:
 
 public:
 	int32_t GetPointDirect(uint32_t X);
-	CTIMaskLineSegment();
-	CTIMaskLineSegment(int32_t Start, int32_t End);
-	CTIMaskLineSegment(PCTIMaskLineSegment pSegm);
-	virtual ~CTIMaskLineSegment();
+	RectangleMaskSegment();
+	RectangleMaskSegment(int32_t Start, int32_t End);
+	RectangleMaskSegment(PCTIMaskLineSegment pSegm);
+	virtual ~RectangleMaskSegment();
 
 protected:
 	PCTIMaskLineSegment mpNext;

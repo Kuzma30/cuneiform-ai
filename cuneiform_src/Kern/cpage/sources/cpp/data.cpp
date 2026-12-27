@@ -64,7 +64,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "backup.h"
 
 //##############################
-Bool32   DATA::SetData(CPAGE_type type, void * lpdata, uint32_t size)
+Bool32   TypedData::SetData(CPAGE_type type, void * lpdata, uint32_t size)
 {
 	Type = type;
 	if(lpdata)
@@ -74,7 +74,7 @@ Bool32   DATA::SetData(CPAGE_type type, void * lpdata, uint32_t size)
 	return TRUE;
 }
 //##############################
-uint32_t   DATA::GetData(CPAGE_type type, void * lpdata,uint32_t size)
+uint32_t   TypedData::GetData(CPAGE_type type, void * lpdata,uint32_t size)
 {
 	if(type==Type)
 	{
@@ -89,14 +89,14 @@ uint32_t   DATA::GetData(CPAGE_type type, void * lpdata,uint32_t size)
 return Size();
 }
 //#################################
-DATA & DATA::operator = (DATA & data)
+TypedData & TypedData::operator = (TypedData & data)
 {
 	Type = data.Type;
 	Buf = data.Buf;
 return *this;
 }
 //#################################
-Bool32 DATA::operator == (DATA & data)
+Bool32 TypedData::operator == (TypedData & data)
 {
 	return Type == data.Type && Buf == data.Buf;
 }

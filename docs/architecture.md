@@ -147,9 +147,9 @@ PUMA_XSave / ROUT_MakeDocPage
 
 | Клас | Що робить |
 |---|---|
-| `CTIControl` | все сховище: запис і читання DIB за іменем, читання прямокутників, накладання масок, зворотні виклики читання по рядках для старих модулів |
-| `CTIImageList`, `CTIImageHeader` | список збережених зображень і запис про одне (DIB, маски читання й запису) |
-| `CTIMask`, `CTIMaskLine`, `CTIMaskLineSegment` | маска з прямокутників, яка ховає частини зображення; зберігається як рядки з відрізками |
+| `ImageStore` | все сховище: запис і читання DIB за іменем, читання прямокутників, накладання масок, зворотні виклики читання по рядках для старих модулів |
+| `StoredImageList`, `StoredImage` | список збережених зображень і запис про одне (DIB, маски читання й запису) |
+| `RectangleMask`, `RectangleMaskLine`, `RectangleMaskSegment` | маска з прямокутників, яка ховає частини зображення; зберігається як рядки з відрізками |
 
 **cpage** — опис сторінки: властивості (`PAGEINFO`: ім'я зображення,
 розмір, роздільність, кут) і блоки (текст, картинка, таблиця, лінія) з
@@ -157,11 +157,11 @@ PUMA_XSave / ROUT_MakeDocPage
 
 | Клас | Що робить |
 |---|---|
-| `PAGE` | сторінка (нащадок `DATA`): її дані та список блоків |
-| `BLOCK` | блок сторінки (нащадок `DATA`): тип, номер, прапорці, дані |
-| `DATA` | основа `PAGE` і `BLOCK`: дані з типом і розміром, перетворення між типами |
-| `NAMEDATA` | реєстр імен внутрішніх типів даних (`CPAGE_GetInternalType`) |
-| `BACKUPPAGE` | сторінка (нащадок `PAGE`) з резервними копіями (`CPAGE_BackUp`, `CPAGE_Undo`, `CPAGE_Redo`) |
+| `PageRecord` | сторінка (нащадок `TypedData`): її дані та список блоків |
+| `BlockRecord` | блок сторінки (нащадок `TypedData`): тип, номер, прапорці, дані |
+| `TypedData` | основа `PageRecord` і `BlockRecord`: дані з типом і розміром, перетворення між типами |
+| `TypeNameTable` | реєстр імен внутрішніх типів даних (`CPAGE_GetInternalType`) |
+| `PageWithHistory` | сторінка (нащадок `PageRecord`) з резервними копіями (`CPAGE_BackUp`, `CPAGE_Undo`, `CPAGE_Redo`) |
 
 **ccom** — контейнер компонент зв'язності (`CCOM_comp`): створення,
 перебір, растр компоненти, з'єднання кількох у растр, «вбиті» компоненти.
@@ -172,11 +172,11 @@ PUMA_XSave / ROUT_MakeDocPage
 
 | Клас | Що робить |
 |---|---|
-| `CLine` | одна лінія: координати, товщина, тип, її компоненти, події й точки розрізу |
-| `CHLine` | контейнер ліній (`CLINE_handle`), звільняє дочірні об'єкти |
-| `CComponent` | компонента, що лежить на лінії |
-| `CEvent`, `CInterval` | подія вздовж лінії (місце, де її перетинає щось інше) та її інтервали |
-| `CCutPoint` | точка, де лінію розрізає текст, з напрямком |
+| `RuledLine` | одна лінія: координати, товщина, тип, її компоненти, події й точки розрізу |
+| `LineContainer` | контейнер ліній (`CLINE_handle`), звільняє дочірні об'єкти |
+| `LineComponent` | компонента, що лежить на лінії |
+| `LineEvent`, `EventInterval` | подія вздовж лінії (місце, де її перетинає щось інше) та її інтервали |
+| `LineCutPoint` | точка, де лінію розрізає текст, з напрямком |
 
 **cstr** — контейнер рядків: кожен рядок — двозв'язний список растрів із
 варіантами прочитання та атрибутами; також фрагменти (блоки) і порядок
@@ -199,11 +199,11 @@ PUMA_XSave / ROUT_MakeDocPage
 
 | Клас | Що робить |
 |---|---|
-| `CTCControl` | точка входу: пам'ять, файли, сховища |
-| `CTCMemoryList`, `CTCMemoryHeader` | список виділених блоків пам'яті |
-| `CTCFileList`, `CTCFileHeader` | відкриті файли |
-| `CTCStorageList`, `CTCStorageHeader`, `CTCStorageContents` | сховища та їхній вміст |
-| `CTCGlobalFile`, `CTCGlobalHeader` | спільна основа: файл на диску і заголовок запису списку |
+| `StorageManager` | точка входу: пам'ять, файли, сховища |
+| `MemoryEntryList`, `MemoryEntry` | список виділених блоків пам'яті |
+| `FileEntryList`, `FileEntry` | відкриті файли |
+| `StorageEntryList`, `StorageEntry`, `StorageContents` | сховища та їхній вміст |
+| `DiskFileRecord`, `EntryHeader` | спільна основа: файл на диску і заголовок запису списку |
 
 ### 4.3. Зображення
 
@@ -232,16 +232,16 @@ PUMA_XSave / ROUT_MakeDocPage
 
 | Клас | Що робить |
 |---|---|
-| `CRIControl` | точка входу: відкриває вихідний DIB, створює результат, викликає дії |
-| `CRIBinarizator` | бінаризація; вибирає один з двох методів |
-| `CKronrodBinarizator` | метод Кронрода (основний для сірих сторінок) |
-| `CDezaBinarizator` | метод Деза |
-| `CRInvertor` | інверсія (білий текст на чорному) |
-| `CRRotator` | поворот на довільний кут (`Roll`, `Rotate`, `RotatePoint`) |
-| `CRTurner` | поворот на 90, 180, 270° |
-| `CRProgressor` | зворотні виклики прогресу |
+| `RasterProcessor` | точка входу: відкриває вихідний DIB, створює результат, викликає дії |
+| `Binarizer` | бінаризація; вибирає один з двох методів |
+| `KronrodBinarizer` | метод Кронрода (основний для сірих сторінок) |
+| `DezaBinarizer` | метод Деза |
+| `RasterInverter` | інверсія (білий текст на чорному) |
+| `RasterRotator` | поворот на довільний кут (`Roll`, `Rotate`, `RotatePoint`) |
+| `RasterTurner` | поворот на 90, 180, 270° |
+| `ProgressReporter` | зворотні виклики прогресу |
 
-**rdib** — клас `CTDIB` (`hhh/ctdib.h`): обгортка над DIB у пам'яті —
+**rdib** — клас `DibImage` (`hhh/ctdib.h`): обгортка над DIB у пам'яті —
 заголовок, палітра, доступ до рядків, роздільність.
 
 ### 4.4. Підготовка сторінки
@@ -269,18 +269,18 @@ PUMA_XSave / ROUT_MakeDocPage
 (`RLINE_DeleteLines`) через LNS.
 
 **lns32** — сам пошук горизонтальних і вертикальних ліній (`LnsExtractLines`,
-`LnsGetFragments`): відрізки чорного збираються в «бамбук» і ростуть у лінії.
+`LnsGetFragments`): відрізки чорного збираються в таблиці відрізків (у старому коді «бамбук») і ростуть у лінії.
 
 | Клас | Що робить |
 |---|---|
-| `TSegBambuk` | відрізки чорного по рядках растру, згруповані за стовпцями («бамбук») |
-| `TRasterBambuk` | растр як набір таких відрізків, з посиланнями між сусідніми |
-| `TLinesBambuk`, `THVSegBambuk` | лінії, зібрані з відрізків; горизонтальний і вертикальний варіанти |
-| `TPuanso` | лінія, що росте (`increase`), з перевіркою, чи це справді лінія (`isALine`) |
-| `TFltBuf` | буфер згладжування |
-| `TigerReader` | читання зображення по рядках через зворотні виклики CIMAGE |
-| `CRomBabble` | блок записів `RomBubble` (пул пам'яті для проміжних даних пошуку ліній), блоки зв'язані в список |
-| `TXYDim` | розміри по X і Y |
+| `RowSegmentTable` | відрізки чорного, згруповані за рядками растру (або стовпцями для вертикальних ліній); основа — шаблон `EntryListTable`: таблиця записів, у кожного свій список |
+| `RasterSegmentTable` | растр як набір таких відрізків, з посиланнями між сусідніми |
+| `LineTable`, `HVSegmentTable` | лінії, зібрані з відрізків; горизонтальний і вертикальний варіанти |
+| `LineMoments` | лінія, що росте (`increase`), з перевіркою, чи це справді лінія (`isALine`) |
+| `FilterBuffer` | буфер згладжування |
+| `ImageLineReader` | читання зображення по рядках через зворотні виклики CIMAGE |
+| `BubbleBlock` | блок записів `RomBubble` (пул пам'яті для проміжних даних пошуку ліній), блоки зв'язані в список |
+| `XYSize` | розміри по X і Y |
 
 **rverline** — перевірка знайдених ліній (`RVERLINE_MarkLines`): справжня
 лінія чи текст.
@@ -289,7 +289,7 @@ PUMA_XSave / ROUT_MakeDocPage
 (клас-структура `CSL_POLY` — багатокутник у `hhh/rshelllinescom.h`).
 
 **rneg** — пошук і розпізнавання негативів (білий текст на темному тлі):
-`RNEG_TestForNegative`, `RNEG_RecogNeg`. Клас `NegList` — список
+`RNEG_TestForNegative`, `RNEG_RecogNeg`. Клас `NegativeList` — список
 знайдених негативів.
 
 **usage** — спільні допоміжні функції для модулів розмітки й ліній:
@@ -319,8 +319,8 @@ PUMA_XSave / ROUT_MakeDocPage
 
 | Клас | Що робить |
 |---|---|
-| `CHstr`, `CLhstr` | рядок, зібраний з компонент, і список таких рядків |
-| `CPrepHstr`, `CLPrepHstr` | заготовка рядка до остаточного поділу і їх список |
+| `SpecialString`, `SpecialStringList` | рядок, зібраний з компонент, і список таких рядків |
+| `SpecialStringDraft`, `SpecialStringDraftList` | заготовка рядка до остаточного поділу і їх список |
 
 **rcutp** — точки розрізу злиплих рядків і компонент
 (`RCUTP_CutPoints`, `RCUTP_RSelStr_CP`): де розрізати, коли сусідні рядки
@@ -373,9 +373,9 @@ PUMA_XSave / ROUT_MakeDocPage
 
 | Клас | Що робить |
 |---|---|
-| `CRLControl` | словники: завантаження (`LoadDictonary`, `LoadSecDictonary`, `LoadUserDictonary`), перевірка і виправлення слова чи цілого рядка |
-| `CRLEd` | рядок у форматі ED (послідовність символів з варіантами й рамками) для перевірки й запису назад |
-| `TeFile` | емуляція файлового введення Tiger (старого рушія) для читання словників |
+| `SpellChecker` | словники: завантаження (`LoadDictonary`, `LoadSecDictonary`, `LoadUserDictonary`), перевірка і виправлення слова чи цілого рядка |
+| `EdBuffer` | рядок у форматі ED (послідовність символів з варіантами й рамками) для перевірки й запису назад |
+| `TigerFile` | емуляція файлового введення Tiger (старого рушія) для читання словників |
 
 ### 4.8. Після розпізнавання
 
@@ -409,7 +409,7 @@ TSV.
 | **cfcompat** | заміни функцій Windows API для Linux і Android (`include/cfcompat.h`) |
 | `h/freeatexit.h` | `FreeAtExit`: звільняє `malloc`-блоки при виході з області видимості, навіть якщо їх тим часом перевиділили |
 | `hh/` | шаблони старого рушія: `XPool` (пул пам'яті), `XStack`, `XMatrix`, `XText`, `XFile`, `XPath`, `XTimer` |
-| `hhh/` | інтерфейси модулів, `CTDIB`, `rdoc.h`, `tigerh/` (структури Tiger: `cell`, версії) |
+| `hhh/` | інтерфейси модулів, `DibImage`, `rdoc.h`, `tigerh/` (структури Tiger: `cell`, версії) |
 | `hrk/`, `hrkint/`, `hrstr/` | інтерфейси контейнерів і розпізнавачів, внутрішні типи RSTR |
 
 ---
@@ -501,10 +501,76 @@ TSV.
 | новий формат результату | `rdoc` (писати `rdoc::Document`) і таблиця `formatlist` у CLI |
 | параметр командного рядка | `cuneiform-cli.cpp`: `print_usage`, розбір у `main` |
 | поворот, нахил, вибір мови | `cuneiform-cli.cpp` (`normalizeGeometry`, `detectLanguage`), `rdoc/src/geometry.cpp` |
-| бінаризація | `rimage` (`CKronrodBinarizator`, `CDezaBinarizator`); на Android — `PageCleaner` |
+| бінаризація | `rimage` (`KronrodBinarizer`, `DezaBinarizer`); на Android — `PageCleaner` |
 | поділ на блоки й колонки | `rblock` (`lt*.cpp`), `rmarker` |
 | поділ на рядки | `rselstr` |
 | помилки в окремих літерах | `rstr` (`diff*.cpp`, `stic_*.cpp`, `accents.cpp`) і розпізнавачі `leo`, `evn32`, `msk`, `r35`, `dif` |
 | словник, нова мова | `rling`, `datafiles/rec6–9`, таблиці мов у `rreccom/alphabet.cpp`, `rstr/rcm.cpp`, у CLI (`langlist`) |
 | абзаци, таблиці в документі | `rfrmt`, `rdoc/src/cells_write.cpp` |
 | обробка фото на Android | `Pages`, `PageFinder`, `PageCleaner`, `Dewarper` |
+
+---
+
+## Додаток: старі назви класів
+
+Внутрішні класи модулів перейменовано на зрозуміліші назви (функції
+інтерфейсів модулів, як-от `CIMAGE_…` чи `CPAGE_…`, не змінювались).
+Відповідність для тих, хто знає старий код:
+
+| Стара назва | Нова назва | Модуль |
+|---|---|---|
+| `CTCControl` | `StorageManager` | cfio |
+| `CTCGlobalFile` | `DiskFileRecord` | cfio |
+| `CTCGlobalHeader` | `EntryHeader` | cfio |
+| `CTCFileHeader` | `FileEntry` | cfio |
+| `CTCFileList` | `FileEntryList` | cfio |
+| `CTCMemoryHeader` | `MemoryEntry` | cfio |
+| `CTCMemoryList` | `MemoryEntryList` | cfio |
+| `CTCStorageHeader` | `StorageEntry` | cfio |
+| `CTCStorageList` | `StorageEntryList` | cfio |
+| `CTCStorageContents` | `StorageContents` | cfio |
+| `CTIControl` | `ImageStore` | cimage |
+| `CTIImageList` | `StoredImageList` | cimage |
+| `CTIImageHeader` | `StoredImage` | cimage |
+| `CTIMask` | `RectangleMask` | cimage |
+| `CTIMaskLine` | `RectangleMaskLine` | cimage |
+| `CTIMaskLineSegment` | `RectangleMaskSegment` | cimage |
+| `CHLine` | `LineContainer` | cline |
+| `CLine` | `RuledLine` | cline |
+| `CEvent` | `LineEvent` | cline |
+| `CInterval` | `EventInterval` | cline |
+| `CCutPoint` | `LineCutPoint` | cline |
+| `CComponent` | `LineComponent` | cline |
+| `PAGE` | `PageRecord` | cpage |
+| `BLOCK` | `BlockRecord` | cpage |
+| `DATA` | `TypedData` | cpage |
+| `BACKUPPAGE` | `PageWithHistory` | cpage |
+| `NAMEDATA` | `TypeNameTable` | cpage |
+| `CRIControl` | `RasterProcessor` | rimage |
+| `CRIBinarizator` | `Binarizer` | rimage |
+| `CKronrodBinarizator` | `KronrodBinarizer` | rimage |
+| `CDezaBinarizator` | `DezaBinarizer` | rimage |
+| `CRInvertor` | `RasterInverter` | rimage |
+| `CRRotator` | `RasterRotator` | rimage |
+| `CRTurner` | `RasterTurner` | rimage |
+| `CRProgressor` | `ProgressReporter` | rimage |
+| `CRLControl` | `SpellChecker` | rling |
+| `CRLEd` | `EdBuffer` | rling |
+| `TeFile` | `TigerFile` | rling |
+| `CHstr` | `SpecialString` | rselstr |
+| `CLhstr` | `SpecialStringList` | rselstr |
+| `CPrepHstr` | `SpecialStringDraft` | rselstr |
+| `CLPrepHstr` | `SpecialStringDraftList` | rselstr |
+| `TBambuk` | `EntryListTable` | lns32 |
+| `THugeBambuk` | `HugeEntryListTable` | lns32 |
+| `TSegBambuk` | `RowSegmentTable` | lns32 |
+| `TRasterBambuk` | `RasterSegmentTable` | lns32 |
+| `TLinesBambuk` | `LineTable` | lns32 |
+| `THVSegBambuk` | `HVSegmentTable` | lns32 |
+| `TPuanso` | `LineMoments` | lns32 |
+| `CRomBabble` | `BubbleBlock` | lns32 |
+| `TFltBuf` | `FilterBuffer` | lns32 |
+| `TXYDim` | `XYSize` | lns32 |
+| `TigerReader` | `ImageLineReader` | lns32 |
+| `NegList` | `NegativeList` | rneg |
+| `CTDIB` | `DibImage` | rdib |

@@ -83,24 +83,24 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 Bool IsNegSize(int16_t,int16_t);
-Bool IsNegBlack(CPAGE_page,NegList*);
+Bool IsNegBlack(CPAGE_page,NegativeList*);
 Bool GetMasP(CPAGE_page,Rect16,uchar**);
 Bool GetMasP(Rect16*,uchar**);
-void NormNeg(CPAGE_page,NegList*,NegList**,int&);
-void CutNeg(CPAGE_page,NegList**,int&,int);
-void CutNegStr(CPAGE_page,NegList**,int&,int);
+void NormNeg(CPAGE_page,NegativeList*,NegativeList**,int&);
+void CutNeg(CPAGE_page,NegativeList**,int&,int);
+void CutNegStr(CPAGE_page,NegativeList**,int&,int);
 Bool IfDrob(Handle,Rect16*,int,CCOM_comp *);
 void InitRc(Rect16*,CCOM_comp *);
-Bool SearchNegBySize(CCOM_handle,CPAGE_page,NegList**,int&);
-void SearchNegByBlack(CPAGE_page,NegList**,int&);
+Bool SearchNegBySize(CCOM_handle,CPAGE_page,NegativeList**,int&);
+void SearchNegByBlack(CPAGE_page,NegativeList**,int&);
 void NegMoveMas(Rect16*,int&,int);
 void NegMoveMas(Rotating*,int,int);
-Bool IfNegIn(NegList*,int,int,int,int,int);
+Bool IfNegIn(NegativeList*,int,int,int,int,int);
 void DeleteRotateMas(uchar**,int16_t**,int16_t**,uchar**,int**);
 void NegInvert(uchar*,Rect16);
-void DelIn(CPAGE_page,NegList**,int&);
+void DelIn(CPAGE_page,NegativeList**,int&);
 double NegBlack(uchar*,Rect16);
-void PostRotate(NegList* now,int skew);
+void PostRotate(NegativeList* now,int skew);
 
 
 /*----------------------------------------------------------------------------*/

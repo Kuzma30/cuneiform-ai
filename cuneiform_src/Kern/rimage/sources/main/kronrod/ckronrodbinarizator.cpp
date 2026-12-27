@@ -69,7 +69,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //#include "CRIMemory.h"
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 //
-CKronrodBinarizator::CKronrodBinarizator()
+KronrodBinarizer::KronrodBinarizer()
 {
 	N_Bytes_per_ONE_MEM = 64000;
 	Flag_OPEN = FALSE;
@@ -120,7 +120,7 @@ CKronrodBinarizator::CKronrodBinarizator()
     MaxNJ = MAX_NJ;
 }
 
-CKronrodBinarizator::~CKronrodBinarizator()
+KronrodBinarizer::~KronrodBinarizer()
 {
 }
 

@@ -54,7 +54,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-// CTDIB.h: interface for the CTDIB class.
+// DibImage.h: interface for the DibImage class.
 //
 //////////////////////////////////////////////////////////////////////
 
@@ -185,7 +185,8 @@ typedef struct tagCTDIBRGBQUAD
 	typedef void   (*PCTDIBMemUnlock)(Handle);
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-class CTDIB
+// A DIB in memory: its header, palette, rows and resolution.
+class DibImage
 {
 	// macros etc.
 	// CTDIBBITMAPINFOHEADER alloced:
@@ -273,14 +274,14 @@ public:
 #pragma warning( push )
 #pragma warning( disable : 4003)
 	// empty constructor
-	RDIB_FUNC()    CTDIB();
+	RDIB_FUNC()    DibImage();
 	// owns heap data: not copyable
-	CTDIB(const CTDIB &) = delete;
-	CTDIB & operator=(const CTDIB &) = delete;
+	DibImage(const DibImage &) = delete;
+	DibImage & operator=(const DibImage &) = delete;
 	// constructor by Handle
-	RDIB_FUNC()    CTDIB(Handle hDIB);
+	RDIB_FUNC()    DibImage(Handle hDIB);
 	// destructor	virtual
-	RDIB_FUNC()    ~CTDIB();
+	RDIB_FUNC()    ~DibImage();
 #pragma warning( pop )
 
 public:
@@ -289,13 +290,13 @@ public:
 	// return white pixel RGBQuad index or ff-ff-ff
 	RDIB_FUNC(uint32_t) GetWhitePixel();
 	// copy resolution from another DIB at once4
-	RDIB_FUNC(Bool32) CopyDPIFromDIB( CTDIB * pSrcDIB);
+	RDIB_FUNC(Bool32) CopyDPIFromDIB( DibImage * pSrcDIB);
 	// copy line from another DIB from X at once
-	RDIB_FUNC(Bool32) SetFuelLineFromDIB(CTDIB * pSrcDIB, uint32_t nSrcLine, uint32_t nDscLine, uint32_t wSrcX);
+	RDIB_FUNC(Bool32) SetFuelLineFromDIB(DibImage * pSrcDIB, uint32_t nSrcLine, uint32_t nDscLine, uint32_t wSrcX);
 	// Copy fuel pallete from another DIB
-	RDIB_FUNC(Bool32) CopyPalleteFromDIB(CTDIB *pSrcDIB);
+	RDIB_FUNC(Bool32) CopyPalleteFromDIB(DibImage *pSrcDIB);
 	// get DIB vrsion by enum versions
-	RDIB_FUNC(CTDIB::CTDIBVersion) GetVersion(void);
+	RDIB_FUNC(DibImage::CTDIBVersion) GetVersion(void);
 	////////////////////////////Creating
 	// get 4 external function for class:
 	// Handle (*PCTDIBMemAlloc)(uint32_t);
@@ -351,9 +352,9 @@ public:
 	RDIB_FUNC(Bool32) GetResolutionDPM(uint32_t * pX_Dpm, uint32_t * pY_Dpm = 0x0);
 	// get resolution of DIB: x,[y]
 	RDIB_FUNC(Bool32) GetResolutionDPI(uint32_t * pX_Dpi, uint32_t * pY_Dpi = 0x0);
-	// set resolution of DIB: x,[y]. available if DIB constructed by CTDIB
+	// set resolution of DIB: x,[y]. available if DIB constructed by DibImage
 	RDIB_FUNC(Bool32) SetResolutionDPM(uint32_t X_Dpm, uint32_t Y_DPM = 0);
-	// set resolution of DIB: x,[y]. available if DIB constructed by CTDIB
+	// set resolution of DIB: x,[y]. available if DIB constructed by DibImage
 	RDIB_FUNC(Bool32) SetResolutionDPI(uint32_t X_DPI, uint32_t Y_DPI = 0);
 	// Get allocated memory size for DIBHeader, RGBQuads and Image in bytes
 	RDIB_FUNC(uint32_t) GetDIBSize();
@@ -389,6 +390,6 @@ protected:
 
 };
 
-typedef CTDIB    *PCTDIB, **PPCTDIB;
+typedef DibImage    *PCTDIB, **PPCTDIB;
 
 #endif // !defined(_CTDIB_H_)

@@ -401,7 +401,7 @@ Bool WritePict( uint32_t IndexPict,RtfSectorInfo* SectorInfo /*, CString* PictSt
 					else
 					{
 #ifdef EdWrite
-					CTDIB TmpDIB;
+					DibImage TmpDIB;
 					TmpDIB.SetDIBbyPtr(pOutDIB);
 
 					pictSize.cx = int(Wh.x);

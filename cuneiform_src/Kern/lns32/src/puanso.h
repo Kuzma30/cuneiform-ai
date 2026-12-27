@@ -66,7 +66,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	#endif
 
 
-//	_TYPEDEFFAR( TPuanso );
+//	_TYPEDEFFAR( LineMoments );
 
    #ifndef __PARALINE_H
    #	include "paraline.h"
@@ -80,7 +80,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 
-class TPuanso	{
+// A candidate line growing segment by segment: its mass, centre, angle and moments of inertia, and whether it is a line.
+class LineMoments	{
    public :
 		double mass;
 		double Xc;

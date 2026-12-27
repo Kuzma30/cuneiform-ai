@@ -61,7 +61,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    #  include "lnslang.h"
 	#endif
 
-//_TYPEDEFFAR( TRasterBambuk )
+//_TYPEDEFFAR( RasterSegmentTable )
 
 	#ifndef __FARARRAY_H
 	#	include "fararray.h"
@@ -73,7 +73,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 /*
-* TRasterBambuk*******************************************
+* RasterSegmentTable*******************************************
 
 	Bambuk of Rasters to Dashes
 
@@ -86,25 +86,26 @@ struct TDash {
 	BEntry  rasterEntry;       // own entry in raster bambuk
 };
 
-class TRasterBambuk : public TBambuk< TDash > {
+// Black segments joined into rasters (connected pieces) across neighbouring rows.
+class RasterSegmentTable : public EntryListTable< TDash > {
 	public:
-TRasterBambuk( TSegBambuk* sb, BHandle max_dashes, BEntry max_rasters ):
-	TBambuk< TDash >(max_dashes, max_rasters),
+RasterSegmentTable( RowSegmentTable* sb, BHandle max_dashes, BEntry max_rasters ):
+	EntryListTable< TDash >(max_dashes, max_rasters),
 	count(0),
 	nextRasterEntry(0),
 	ok( FALSE )
 	{
-		if (TBambuk< TDash >::isOk())
+		if (EntryListTable< TDash >::isOk())
 			ok = makeIt( sb );      // false if too many dashes or rasters
 	};
 
-Bool isOk( void ) { return (TBambuk< TDash >::isOk() && ok); };
+Bool isOk( void ) { return (EntryListTable< TDash >::isOk() && ok); };
 int32_t totalRasterCount( void ) { return (count); };
 	private:
       int32_t count;     // result count of rasters
       int32_t nextRasterEntry;
       Bool ok;
-      Bool makeIt( TSegBambuk* sb );
+      Bool makeIt( RowSegmentTable* sb );
 
       void completeDash( BHandle dash_handle ){;};
 		BHandle startDash( 	BHandle segment_handle,

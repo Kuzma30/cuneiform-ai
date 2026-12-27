@@ -64,19 +64,20 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ptrlist.h"
 
 /////////////////////////////////////////////////////
-class PAGE:public DATA
+// A page in CPAGE: its data and its blocks.
+class PageRecord:public TypedData
 {
 public:
-	PtrList<BLOCK,CPAGE_block>  Block;
+	PtrList<BlockRecord,CPAGE_block>  Block;
 
 public:
 	CPAGE_block	CreateBlock(CPAGE_type Type, uint32_t UserNum = 0, uint32_t Flags = 0,void * lpData = NULL, uint32_t Size = 0);
 
 public:
-	PAGE ();
-	virtual ~PAGE();
+	PageRecord ();
+	virtual ~PageRecord();
 
-	PAGE & operator = (PAGE & Page);
+	PageRecord & operator = (PageRecord & Page);
 
 	Bool32 Save(Handle to);
 	Bool32 Restore(Handle from);

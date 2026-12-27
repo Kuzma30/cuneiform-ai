@@ -70,7 +70,8 @@ typedef struct tagCompressHeader
 	uint32_t wCount;
 } CompressHeader;
 
-class DATA {
+// Data of a given type and size, converted between types on request: the base of pages and blocks.
+class TypedData {
 public:
 	CPAGE_type Type = reinterpret_cast<CPAGE_type>(-1);
 	std::vector<char> Buf;	// the data (empty: none)
@@ -79,9 +80,9 @@ public:
 	char * lpData() { return Buf.empty() ? nullptr : Buf.data(); }
 
 public:
-	DATA() = default;
-	DATA(const DATA &) = default;
-	virtual ~DATA() = default;
+	TypedData() = default;
+	TypedData(const TypedData &) = default;
+	virtual ~TypedData() = default;
 
 	Bool32  SetData(CPAGE_type type, void * lpData, uint32_t Size);
 	uint32_t  GetData(CPAGE_type type, void * lpData, uint32_t Size);
@@ -90,8 +91,8 @@ public:
 	inline CPAGE_type GetType(){ return Type;};
 	inline CPAGE_type SetType(CPAGE_type dwType) { CPAGE_type old = Type; Type = dwType; return old;};
 
-	DATA & operator = (DATA & data);
-	Bool32 operator == (DATA & data);
+	TypedData & operator = (TypedData & data);
+	Bool32 operator == (TypedData & data);
 
 public:
 	virtual uint32_t Convert(CPAGE_type type,void * lpdata, uint32_t size) = 0;

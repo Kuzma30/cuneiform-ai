@@ -54,7 +54,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-// CRIBinarizator.cpp: implementation of the CRIBinarizator class.
+// Binarizer.cpp: implementation of the Binarizer class.
 //
 //////////////////////////////////////////////////////////////////////
 #include "resource.h"
@@ -68,7 +68,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
 
-CRIBinarizator::CRIBinarizator()
+Binarizer::Binarizer()
 {
 
 	meBinType         = CTBIN_UNKNOWN;
@@ -87,18 +87,18 @@ CRIBinarizator::CRIBinarizator()
 	mfRedK   = ((float)(mwRedK = 220)) / 255;
 }
 
-CRIBinarizator::CRIBinarizator( PCRProgressor pProgressIndicator)
+Binarizer::Binarizer( PCRProgressor pProgressIndicator)
 {
-	CRIBinarizator();
+	Binarizer();
 	mpProgressor = pProgressIndicator;
 }
 
-CRIBinarizator::~CRIBinarizator()
+Binarizer::~Binarizer()
 {
 }
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Загрузка растра - wFlag
-Bool32 CRIBinarizator::SetRasters(PCTDIB pSrcDIB, PCTDIB pDescDIB)
+Bool32 Binarizer::SetRasters(PCTDIB pSrcDIB, PCTDIB pDescDIB)
 {
 	if ( pSrcDIB && pDescDIB )
 	{
@@ -133,7 +133,7 @@ Bool32 CRIBinarizator::SetRasters(PCTDIB pSrcDIB, PCTDIB pDescDIB)
 	return FALSE;
 }
 
-Bool32 CRIBinarizator::Binarize(CTBinarize eBinType, uint32_t wFlag)
+Bool32 Binarizer::Binarize(CTBinarize eBinType, uint32_t wFlag)
 {
 	Bool32 bRet = FALSE;
 
@@ -174,7 +174,7 @@ Bool32 CRIBinarizator::Binarize(CTBinarize eBinType, uint32_t wFlag)
 	return bRet;
 }
 
-Bool32 CRIBinarizator::OpenBinarizator(uint32_t wFlag)
+Bool32 Binarizer::OpenBinarizator(uint32_t wFlag)
 {
 	Bool32 bRet = FALSE;
 
@@ -184,7 +184,7 @@ Bool32 CRIBinarizator::OpenBinarizator(uint32_t wFlag)
 	case CTBIN_DEZA:
 		if ( !mpDezaBinarizator )
 		{
-			mpDezaBinarizator = new CDezaBinarizator;
+			mpDezaBinarizator = new DezaBinarizer;
 		}
 
 		bRet = DezaOpenBin(wFlag);
@@ -194,7 +194,7 @@ Bool32 CRIBinarizator::OpenBinarizator(uint32_t wFlag)
 		/*
 		if ( !mpKronrodBinarizator )
 		{
-			mpKronrodBinarizator = new CKronrodBinarizator;
+			mpKronrodBinarizator = new KronrodBinarizer;
 		}
 		*/
 		mwGreyBufferSize = mpIncomeDIB->GetLineWidth() + 8;
@@ -210,7 +210,7 @@ Bool32 CRIBinarizator::OpenBinarizator(uint32_t wFlag)
 	return bRet;
 }
 
-Bool32 CRIBinarizator::CloseBinarizator()
+Bool32 Binarizer::CloseBinarizator()
 {
 
 	switch ( meBinType )
@@ -254,7 +254,7 @@ Bool32 CRIBinarizator::CloseBinarizator()
 	return TRUE;
 }
 
-Bool32 CRIBinarizator::OnBinarizator()
+Bool32 Binarizer::OnBinarizator()
 {
 	Bool32 bRet = FALSE;
 
@@ -270,7 +270,7 @@ Bool32 CRIBinarizator::OnBinarizator()
 	return bRet;
 }
 
-Bool32 CRIBinarizator::OnBinarizeLoop()
+Bool32 Binarizer::OnBinarizeLoop()
 {
 	Bool32 bRet = FALSE;
 	int32_t  i;
@@ -355,7 +355,7 @@ Bool32 CRIBinarizator::OnBinarizeLoop()
 	#undef FUN_IMPO
 //////////////////////////////////////////////////////////
 //
-Bool32 CRIBinarizator::KronrodOpenBin(uint32_t wHeight, uint32_t wWeidth)
+Bool32 Binarizer::KronrodOpenBin(uint32_t wHeight, uint32_t wWeidth)
 {
 	/*
 	if ( !mpKronrodBinarizator )
@@ -368,7 +368,7 @@ Bool32 CRIBinarizator::KronrodOpenBin(uint32_t wHeight, uint32_t wWeidth)
 }
 
 
-int16_t CRIBinarizator::KronrodImageRead(puchar lpImage, int16_t fstLine, int16_t nLines)
+int16_t Binarizer::KronrodImageRead(puchar lpImage, int16_t fstLine, int16_t nLines)
 {
 	/*
 	if ( !mpKronrodBinarizator )
@@ -377,7 +377,7 @@ int16_t CRIBinarizator::KronrodImageRead(puchar lpImage, int16_t fstLine, int16_
 	return (int16_t)KronrodImageRead(lpImage, (int32_t)fstLine, (int32_t)nLines );
 }
 
-int32_t CRIBinarizator::KronrodImageRead(puchar lpImage, int32_t fstLine, int32_t nLines)
+int32_t Binarizer::KronrodImageRead(puchar lpImage, int32_t fstLine, int32_t nLines)
 {
 	uint32_t i;
 	uint32_t j;
@@ -467,7 +467,7 @@ int32_t CRIBinarizator::KronrodImageRead(puchar lpImage, int32_t fstLine, int32_
 	return ReadedLines;//nLines;
 }
 
-Bool32 CRIBinarizator::KronrodGreyTo(puchar pGTo)
+Bool32 Binarizer::KronrodGreyTo(puchar pGTo)
 {
 	uint32_t Size = mwGreyBufferSize;
 	uint32_t i;
@@ -482,7 +482,7 @@ Bool32 CRIBinarizator::KronrodGreyTo(puchar pGTo)
 	return grey_to(pGTo);
 }
 
-Bool32 CRIBinarizator::KronrodGreyFrom(puchar pGFrom)
+Bool32 Binarizer::KronrodGreyFrom(puchar pGFrom)
 {
 	uint32_t Size = mpOutcomeDIB->GetLineWidthInBytes();
 	uint32_t i;
@@ -498,14 +498,14 @@ Bool32 CRIBinarizator::KronrodGreyFrom(puchar pGFrom)
 	return TRUE;
 }
 
-Bool32 CRIBinarizator::KronrodCloseGray()
+Bool32 Binarizer::KronrodCloseGray()
 {
 	//mpKronrodBinarizator->grey_close();
 	grey_close();
 
 	return TRUE;
 }
-Bool32 CRIBinarizator::DezaOpenBin(uint32_t wDezaFlag)
+Bool32 Binarizer::DezaOpenBin(uint32_t wDezaFlag)
 {
 	uint32_t  wDpiX, wDpiY;
 	pvoid fGetGreyBlock;
@@ -544,12 +544,12 @@ Bool32 CRIBinarizator::DezaOpenBin(uint32_t wDezaFlag)
 
 }
 
-Bool32 CRIBinarizator::DezaCloseBin()
+Bool32 Binarizer::DezaCloseBin()
 {
 	mpDezaBinarizator->CloseTrackBin();
 	return TRUE;
 }
-Bool32 CRIBinarizator::SupportedIndexColorImage(PCTDIB pImage)
+Bool32 Binarizer::SupportedIndexColorImage(PCTDIB pImage)
 {
     uint32_t Colors = pImage->GetActualColorNumber();
     uint32_t PalletteSize = pImage->GetRGBPalleteSize();
@@ -581,7 +581,7 @@ Bool32 CRIBinarizator::SupportedIndexColorImage(PCTDIB pImage)
     return true;
 }
 
-Bool32 CRIBinarizator::PrepareIndexTable(PCTDIB pDIB)
+Bool32 Binarizer::PrepareIndexTable(PCTDIB pDIB)
 {
 	uint32_t i;
 	CTDIBRGBQUAD Quad;
@@ -613,7 +613,7 @@ Bool32 CRIBinarizator::PrepareIndexTable(PCTDIB pDIB)
 }
 
 //#include <math.h>
-uchar CRIBinarizator::IndexPalleteToGray(PCTDIBRGBQUAD pQuad)
+uchar Binarizer::IndexPalleteToGray(PCTDIBRGBQUAD pQuad)
 {
 	float b = ((float)(pQuad->rgbBlue) * 70 ) / 255;
 	float g = ((float)(pQuad->rgbGreen) * 220 ) / 255;

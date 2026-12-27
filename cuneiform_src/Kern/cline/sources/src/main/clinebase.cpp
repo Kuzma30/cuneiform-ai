@@ -82,8 +82,8 @@ int len_line_mas = 100;
 int len_hline_mas = 10;
 
 
-LIST<CHLine>* pLCont;
-CHLine* pMainCont;
+LIST<LineContainer>* pLCont;
+LineContainer* pMainCont;
 
 /////////////////////////////////////////
 

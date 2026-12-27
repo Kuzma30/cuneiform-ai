@@ -57,8 +57,8 @@
 #include <stdio.h>
 #include "clinefunc.h"
 
-extern LIST<CHLine>* pLCont;
-extern CHLine* pMainCont;
+extern LIST<LineContainer>* pLCont;
+extern LineContainer* pMainCont;
 extern int size_inv;
 extern int size_event;
 extern int size_cupoint;
@@ -96,7 +96,7 @@ CLINE_FUNC CLINE_container CLINE_GetMainContainer() {
 CLINE_FUNC int CLINE_GetLineCount(CLINE_container container) {
 	if (!container)
 		return 0;
-	CHLine* phline = (container);
+	LineContainer* phline = (container);
 	// _ASSERT( IfExistContainer(phline) );
 	return phline->m_line.m_count;
 }
@@ -105,7 +105,7 @@ CLINE_FUNC int CLINE_GetLineCount(CLINE_container container) {
 CLINE_FUNC CLINE_line CLINE_GetFirstLine(CLINE_container container) {
 	if (!container)
 		return 0;
-	CHLine* phline = (container);
+	LineContainer* phline = (container);
 	// _ASSERT( IfExistContainer(phline) );
 	return (phline->m_line.GetRoot());
 }
@@ -114,7 +114,7 @@ CLINE_FUNC CLINE_line CLINE_GetNextLine(CLINE_line prev_line)
 {
 	if(!prev_line)
 	return 0;
-	CLine* pline=(prev_line);
+	RuledLine* pline=(prev_line);
 	// _ASSERT( IfExistLine(pline) );
 	return ( pline->next );
 }
@@ -123,10 +123,10 @@ CLINE_FUNC CLINE_line CLINE_AddNewLine(CLINE_container container)
 {
 	if(!container)
 	return 0;
-	CHLine* phline;
+	LineContainer* phline;
 	phline=(container);
 	// _ASSERT( IfExistContainer(phline) );
-	CLine* pline=phline->m_line.Add();
+	RuledLine* pline=phline->m_line.Add();
 	return (pline);
 }
 
@@ -136,7 +136,7 @@ CLINE_FUNC CPDLine CLINE_GetLineData(CLINE_line line)
 {
 	if(!line)
 	return NULL;
-	CLine* pline=((line));
+	RuledLine* pline=((line));
 	// _ASSERT( IfExistLine(pline) );
 	return (CPDLine)(&(pline->data));
 }
@@ -145,7 +145,7 @@ CLINE_FUNC Bool32 CLINE_SetLineData(CLINE_line line,CPDLine cpdata)
 {
 	if(!line||!cpdata)
 	return FALSE;
-	CLine* pline=((line));
+	RuledLine* pline=((line));
 	/// _ASSERT( IfExistLine(pline) );
 	return CopyData(cpdata,&(pline->data),size_line);
 }
@@ -155,7 +155,7 @@ CLINE_FUNC CLINE_event CLINE_GetFirstEvent(CLINE_line line)
 {
 	if(!line)
 	return 0;
-	CLine* pline=((line));
+	RuledLine* pline=((line));
 	// _ASSERT( IfExistLine(pline) );
 	return ( pline->m_event.GetRoot() );
 }
@@ -164,7 +164,7 @@ CLINE_FUNC CLINE_event CLINE_GetNextEvent(CLINE_event event)
 {
 	if(!event)
 	return 0;
-	CEvent* pevent=((event));
+	LineEvent* pevent=((event));
 	// _ASSERT( IfExistEvent(pevent) );
 	return ( pevent->next );
 }
@@ -176,7 +176,7 @@ CLINE_FUNC CPDEvent CLINE_GetEventData(CLINE_event event)
 {
 	if(!event)
 	return 0;
-	CEvent* pevent=((event));
+	LineEvent* pevent=((event));
 	// _ASSERT( IfExistEvent(pevent) );
 	return (CPDEvent)(&(pevent->data));
 }
@@ -203,7 +203,7 @@ CLINE_FUNC CLINE_interval CLINE_GetFirstEventInv(CLINE_event event)
 {
 	if(!event)
 	return 0;
-	CEvent* pevent=((event));
+	LineEvent* pevent=((event));
 	// _ASSERT( IfExistEvent(pevent) );
 	return ( pevent->m_interval.GetRoot() );
 }
@@ -212,7 +212,7 @@ CLINE_FUNC CLINE_interval CLINE_GetNextEventInv(CLINE_interval inv)
 {
 	if(!inv)
 	return 0;
-	CInterval* pinv=((inv));
+	EventInterval* pinv=((inv));
 	// _ASSERT( IfExistEventInv(pinv) );
 	return ( pinv->next );
 }
@@ -224,7 +224,7 @@ CLINE_FUNC CPDInterval CLINE_GetEventInvData(CLINE_interval inv)
 {
 	if(!inv)
 	return 0;
-	CInterval* pinv=((inv));
+	EventInterval* pinv=((inv));
 	// _ASSERT( IfExistEventInv(pinv) );
 	return (CPDInterval)(&(pinv->data));
 }

@@ -54,7 +54,7 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-// СRTurner.cpp: implementation of the CRTurner class.
+// СRTurner.cpp: implementation of the RasterTurner class.
 //
 //////////////////////////////////////////////////////////////////////
 //#define RIMAGE_DUMP_TO_FILE
@@ -74,7 +74,7 @@
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
 
-CRTurner::CRTurner() {
+RasterTurner::RasterTurner() {
 	uint32_t i, j;
 	uchar mask, mask2;
 
@@ -118,16 +118,16 @@ CRTurner::CRTurner() {
 		}
 }
 
-CRTurner::~CRTurner() {
+RasterTurner::~RasterTurner() {
 
 }
 
-void * CRTurner::TurnDIB(void *pDIB, uint32_t wAngle) {
+void * RasterTurner::TurnDIB(void *pDIB, uint32_t wAngle) {
 	return NULL;
 }
 
 
-Bool32 CRTurner::TurnDIB(PCTDIB pInDIB, PCTDIB pOutDIB, uint32_t wAngle) {
+Bool32 RasterTurner::TurnDIB(PCTDIB pInDIB, PCTDIB pOutDIB, uint32_t wAngle) {
 	Bool32 bRet;
 
 	if (!pInDIB || !pOutDIB)
@@ -158,7 +158,7 @@ Bool32 CRTurner::TurnDIB(PCTDIB pInDIB, PCTDIB pOutDIB, uint32_t wAngle) {
 	return bRet;
 }
 
-Bool32 CRTurner::Turn90(PCTDIB pInDIB, PCTDIB pOutDIB) {
+Bool32 RasterTurner::Turn90(PCTDIB pInDIB, PCTDIB pOutDIB) {
 	Bool32 bRet = FALSE;
 
 	if (CheckInAndOut90(pInDIB, pOutDIB)) {
@@ -181,7 +181,7 @@ Bool32 CRTurner::Turn90(PCTDIB pInDIB, PCTDIB pOutDIB) {
 	return bRet;
 }
 
-Bool32 CRTurner::Turn180(PCTDIB pInDIB, PCTDIB pOutDIB) {
+Bool32 RasterTurner::Turn180(PCTDIB pInDIB, PCTDIB pOutDIB) {
 	Bool32 bRet = FALSE;
 
 	if (CheckInAndOut180(pInDIB, pOutDIB)) {
@@ -204,7 +204,7 @@ Bool32 CRTurner::Turn180(PCTDIB pInDIB, PCTDIB pOutDIB) {
 	return bRet;
 }
 
-Bool32 CRTurner::Turn270(PCTDIB pInDIB, PCTDIB pOutDIB) {
+Bool32 RasterTurner::Turn270(PCTDIB pInDIB, PCTDIB pOutDIB) {
 	Bool32 bRet = FALSE;
 
 	if (CheckInAndOut90(pInDIB, pOutDIB)) {
@@ -227,7 +227,7 @@ Bool32 CRTurner::Turn270(PCTDIB pInDIB, PCTDIB pOutDIB) {
 	return bRet;
 }
 
-Bool32 CRTurner::Turn180LA(PCTDIB pInDIB, PCTDIB pOutDIB) {
+Bool32 RasterTurner::Turn180LA(PCTDIB pInDIB, PCTDIB pOutDIB) {
 	Bool32 bRet = FALSE;
 	uint32_t nLine;
 	uint32_t sLine;
@@ -243,7 +243,7 @@ Bool32 CRTurner::Turn180LA(PCTDIB pInDIB, PCTDIB pOutDIB) {
 	FreeBuffers();
 
 	hLineBuffer = RIMAGEDAlloc((sLineSize = pInDIB->GetLineWidthInBytes()),
-			"CRTurner::Turn180LA - line buffer");
+			"RasterTurner::Turn180LA - line buffer");
 	LineBuffer = (puchar) RIMAGELock(hLineBuffer);
 
 	// позиция последнего пиксела
@@ -289,14 +289,14 @@ Bool32 CRTurner::Turn180LA(PCTDIB pInDIB, PCTDIB pOutDIB) {
 	return bRet;
 }
 
-void CRTurner::FreeBuffers() {
+void RasterTurner::FreeBuffers() {
 	if (hLineBuffer) {
 		RIMAGEFree(hLineBuffer);
 		hLineBuffer = 0x00000000;//NULL;
 	}
 }
 
-Bool32 CRTurner::CheckInAndOut180(PCTDIB pIn, PCTDIB pOut) {
+Bool32 RasterTurner::CheckInAndOut180(PCTDIB pIn, PCTDIB pOut) {
 	if (pIn->GetImageHeight() != pOut->GetImageHeight() || pIn->GetImageWidth()
 			!= pOut->GetImageWidth() || pIn->GetPixelSize()
 			!= pOut->GetPixelSize()) {
@@ -307,7 +307,7 @@ Bool32 CRTurner::CheckInAndOut180(PCTDIB pIn, PCTDIB pOut) {
 	return TRUE;
 }
 
-Bool32 CRTurner::CheckInAndOut90(PCTDIB pIn, PCTDIB pOut) {
+Bool32 RasterTurner::CheckInAndOut90(PCTDIB pIn, PCTDIB pOut) {
 	if (pIn->GetImageHeight() != pOut->GetImageWidth() || pIn->GetImageWidth()
 			!= pOut->GetImageHeight() || pIn->GetPixelSize()
 			!= pOut->GetPixelSize()) {
@@ -318,7 +318,7 @@ Bool32 CRTurner::CheckInAndOut90(PCTDIB pIn, PCTDIB pOut) {
 	return TRUE;
 }
 
-Bool32 CRTurner::Turn90LA(PCTDIB pInDIB, PCTDIB pOutDIB) {
+Bool32 RasterTurner::Turn90LA(PCTDIB pInDIB, PCTDIB pOutDIB) {
 	uint32_t dLines = pOutDIB->GetLinesNumber();
 	uint32_t sLines = pInDIB->GetLinesNumber(); //
 	int32_t sX;
@@ -391,7 +391,7 @@ Bool32 CRTurner::Turn90LA(PCTDIB pInDIB, PCTDIB pOutDIB) {
 	return TRUE;
 }
 
-Bool32 CRTurner::Turn270LA(PCTDIB pInDIB, PCTDIB pOutDIB) {
+Bool32 RasterTurner::Turn270LA(PCTDIB pInDIB, PCTDIB pOutDIB) {
 	uint32_t dLines = pOutDIB->GetLinesNumber();
 	uint32_t sLines = pInDIB->GetLinesNumber(); //
 	int32_t sX;
@@ -466,7 +466,7 @@ Bool32 CRTurner::Turn270LA(PCTDIB pInDIB, PCTDIB pOutDIB) {
 	return TRUE;
 }
 
-Bool32 CRTurner::Turn90GC(PCTDIB pIn, PCTDIB pOut) {
+Bool32 RasterTurner::Turn90GC(PCTDIB pIn, PCTDIB pOut) {
 	Bool32 bRet = FALSE;
 	int32_t sX;
 	int32_t dX;
@@ -540,7 +540,7 @@ Bool32 CRTurner::Turn90GC(PCTDIB pIn, PCTDIB pOut) {
 	return bRet;
 }
 
-Bool32 CRTurner::Turn180GC(PCTDIB pIn, PCTDIB pOut) {
+Bool32 RasterTurner::Turn180GC(PCTDIB pIn, PCTDIB pOut) {
 	Bool32 bRet = FALSE;
 	uint32_t dLine;
 	uint32_t sLine;
@@ -613,7 +613,7 @@ Bool32 CRTurner::Turn180GC(PCTDIB pIn, PCTDIB pOut) {
 	return bRet;
 }
 
-Bool32 CRTurner::Turn270GC(PCTDIB pIn, PCTDIB pOut) {
+Bool32 RasterTurner::Turn270GC(PCTDIB pIn, PCTDIB pOut) {
 	Bool32 bRet = FALSE;
 	int32_t sX;
 	int32_t dX;
@@ -687,7 +687,7 @@ Bool32 CRTurner::Turn270GC(PCTDIB pIn, PCTDIB pOut) {
 	return bRet;
 }
 
-Bool32 CRTurner::WriteDIBtoBMP(const char *cName, PCTDIB pDIB) {
+Bool32 RasterTurner::WriteDIBtoBMP(const char *cName, PCTDIB pDIB) {
 #ifdef RIMAGE_DUMP_TO_FILE
 	uint32_t wBMPSize = pDIB->GetDIBSize() + 14;
 	PumaMemoryToFileDumper BMPDump(cName);

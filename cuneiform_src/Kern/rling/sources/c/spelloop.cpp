@@ -231,7 +231,7 @@ int32_t read_all_vtab( int16_t tabn, char *buff)
 	if (rl_st.vocs_NOK)
 	return -1;
 
-	TeFile f(TBOPEN((int16_t)tabn,(int16_t)language,(int16_t)(O_RDONLY|O_BINARY),(int16_t)(S_IREAD)));
+	TigerFile f(TBOPEN((int16_t)tabn,(int16_t)language,(int16_t)(O_RDONLY|O_BINARY),(int16_t)(S_IREAD)));
 
 	if(f==-1)
 	{

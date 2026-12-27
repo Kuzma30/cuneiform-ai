@@ -78,8 +78,8 @@
 //Параметры
 
 
-extern std::unique_ptr<CLhstr> list;
-extern std::unique_ptr<CLPrepHstr> prelist;
+extern std::unique_ptr<SpecialStringList> list;
+extern std::unique_ptr<SpecialStringDraftList> prelist;
 extern Handle StrD;
 extern Handle Root;
 
@@ -121,7 +121,7 @@ Bool InitRotateMas(int**, int);
 void DeleteRotateMas(int16_t*, int16_t*, uchar*, int*);
 Bool32 Filter(int32_t, int32_t, int32_t, int32_t);
 int GetStrW(uchar*, int, int, int, int, int&, int&);
-//Bool IfBadCut(Handle,Rect16*,Rect16,int,uchar*,CHstr*);
+//Bool IfBadCut(Handle,Rect16*,Rect16,int,uchar*,SpecialString*);
 int GetMinCol(CCOM_comp** pC, int nN, Bool vert);
 Bool InitPrepList(CPAGE_page hCPAGE);
 

@@ -77,7 +77,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 //////////////////////////////////////////////////////////////////////////////////
 //
-CTCStorageHeader::CTCStorageHeader():CTCGlobalHeader()
+StorageEntry::StorageEntry():EntryHeader()
 {
 	pStorageFile = NULL;
 	pcFolder[0] = 0;
@@ -88,7 +88,7 @@ CTCStorageHeader::CTCStorageHeader():CTCGlobalHeader()
 //
 //////////////////////////////////////////////////////////////////////////////////
 //
-CTCStorageHeader::~CTCStorageHeader()
+StorageEntry::~StorageEntry()
 {
 	if ( GetStorage() )
 	{
@@ -99,23 +99,23 @@ CTCStorageHeader::~CTCStorageHeader()
 //////////////////////////////////////////////////////////////////////////////////
 //
 /*
-Bool32 CTCStorageHeader::AddItemToStorage(Handle hNewItem, uint32_t wID, uint32_t wNewSize)
+Bool32 StorageEntry::AddItemToStorage(Handle hNewItem, uint32_t wID, uint32_t wNewSize)
 {
-	CTCStorageContents * pCurrent, * New;
+	StorageContents * pCurrent, * New;
 
 	for ( pCurrent = &Contents; pCurrent->GetNext() != NULL; pCurrent = pCurrent->GetNext() )
 	{}
 
-	New      = new CTCStorageContents(hNewItem, wID, wNewSize, NULL);
+	New      = new StorageContents(hNewItem, wID, wNewSize, NULL);
 	pCurrent->SetNext(New);
 
 	return TRUE;
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTCStorageHeader::DeleteItemFromStorage(Handle Item)
+Bool32 StorageEntry::DeleteItemFromStorage(Handle Item)
 {
-	CTCStorageContents * pCurrent, * Erase;
+	StorageContents * pCurrent, * Erase;
 
 	for ( pCurrent = ((Erase = &Contents)->GetNext()); pCurrent != NULL; pCurrent = pCurrent->GetNext() )
 	{
@@ -132,9 +132,9 @@ Bool32 CTCStorageHeader::DeleteItemFromStorage(Handle Item)
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Handle CTCStorageHeader::EnumItemContents(Handle Item)
+Handle StorageEntry::EnumItemContents(Handle Item)
 {
-	CTCStorageContents * pCurrent;
+	StorageContents * pCurrent;
 
 	if ( Item )
 	{
@@ -154,7 +154,7 @@ Handle CTCStorageHeader::EnumItemContents(Handle Item)
 */
 //////////////////////////////////////////////////////////////////////////////////
 //
-CTCStorageList::CTCStorageList()
+StorageEntryList::StorageEntryList()
 {
 	msFirstItem.SetNext(&msLastItem);
 	msFirstItem.SetSize(0);
@@ -167,12 +167,12 @@ CTCStorageList::CTCStorageList()
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-CTCStorageList::~CTCStorageList()
+StorageEntryList::~StorageEntryList()
 {
 	// close the storages still open (each header owns its file)
 	while ( pFirst()->GetNext() != pLast() )
 	{
-		CTCStorageHeader * Erase = pFirst()->GetNext();
+		StorageEntry * Erase = pFirst()->GetNext();
 		pFirst()->SetNext(Erase->GetNext());
 		delete Erase;
 	}

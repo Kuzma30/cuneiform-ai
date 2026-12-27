@@ -54,7 +54,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-// CRIBinarizator.h: interface for the CRIBinarizator class.
+// Binarizer.h: interface for the Binarizer class.
 //
 //////////////////////////////////////////////////////////////////////
 
@@ -70,7 +70,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ctdib.h"	// Added by ClassView
 #include "rprogressor.h"	// Added by ClassView
 #include "cdezabinarizator.h"
-//#include "CKronrodBinarizator.h"
+//#include "KronrodBinarizer.h"
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 //
 typedef short int (* CRDezaImageRead)(unsigned char *, short, short);
@@ -84,7 +84,8 @@ enum CTBinarize
 };
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 //
-class CRIBinarizator
+// Grey to black and white, by Kronrod's method or Deza's.
+class Binarizer
 {
 private:
 
@@ -101,9 +102,9 @@ private:
 public:
 	Bool32 Binarize(CTBinarize eBinType, uint32_t wFlag);
 	Bool32 SetRasters(PCTDIB pSrcDIB, PCTDIB pDescDIB );
-	CRIBinarizator();
-	CRIBinarizator( PCRProgressor pProgressIndicator);
-	virtual ~CRIBinarizator();
+	Binarizer();
+	Binarizer( PCRProgressor pProgressIndicator);
+	virtual ~Binarizer();
 
 private:
 	Bool32 DezaCloseBin(void);
@@ -144,6 +145,6 @@ protected:
 	PCRProgressor mpProgressor;
 };
 
-typedef CRIBinarizator  *PCRIBinarizator, **PPCRIBinarizator;
+typedef Binarizer  *PCRIBinarizator, **PPCRIBinarizator;
 
 #endif // !defined(_RIIMAGE_BINARIZATOR_HEADER_)

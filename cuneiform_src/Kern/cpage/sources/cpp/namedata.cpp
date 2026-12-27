@@ -54,7 +54,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-// NAMEDATA.cpp: implementation of the NAMEDATA class.
+// TypeNameTable.cpp: implementation of the TypeNameTable class.
 //
 //////////////////////////////////////////////////////////////////////
 #include <string.h>
@@ -68,9 +68,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
-PtrList<NAMEDATA,CPAGE_type> NameData;
+PtrList<TypeNameTable,CPAGE_type> NameData;
 
-NAMEDATA::NAMEDATA(const char * name)
+TypeNameTable::TypeNameTable(const char * name)
 {
 	if(name)
 		strcpy(Name,name);
@@ -78,25 +78,25 @@ NAMEDATA::NAMEDATA(const char * name)
 		Name[0]='\0';
 }
 
-NAMEDATA::~NAMEDATA()
+TypeNameTable::~TypeNameTable()
 {
 }
 
-Bool32 NAMEDATA::operator ==(NAMEDATA &nd)
+Bool32 TypeNameTable::operator ==(TypeNameTable &nd)
 {
 	_ASSERT(nd.Name[0]);
 	_ASSERT(Name[0]);
 return strcmp(nd.Name,Name)==0;
 }
 
-NAMEDATA & NAMEDATA::operator =(NAMEDATA &nd)
+TypeNameTable & TypeNameTable::operator =(TypeNameTable &nd)
 {
 	strcpy(Name,nd.Name);
 
 return *this;
 }
 
-NAMEDATA & NAMEDATA::operator=(char *  name)
+TypeNameTable & TypeNameTable::operator=(char *  name)
 {
 	if(name)
 		strcpy(Name,name);

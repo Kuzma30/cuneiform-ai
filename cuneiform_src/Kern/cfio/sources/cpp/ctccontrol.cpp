@@ -75,7 +75,7 @@
 void SetReturnCode_cfio(uint16_t rc);
 //////////////////////////////////////////////////////////////////////////////////
 //
-CTCControl::CTCControl() {
+StorageManager::StorageManager() {
 	char SystemTemp[_MAX_PATH];
 
 	GetTempPath(CFIO_MAX_PATH, SystemTemp);
@@ -86,10 +86,10 @@ CTCControl::CTCControl() {
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-CTCControl::~CTCControl() {}
+StorageManager::~StorageManager() {}
 //////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTCControl::SetFolder(uint32_t wFolder, char* pcBuff) {
+Bool32 StorageManager::SetFolder(uint32_t wFolder, char* pcBuff) {
 	if (strlen(pcBuff) < _MAX_PATH) {
 		switch (wFolder) {
 		case CFIO_TEMP_FOLDER:
@@ -113,7 +113,7 @@ Bool32 CTCControl::SetFolder(uint32_t wFolder, char* pcBuff) {
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Handle CTCControl::OpenFile(Handle hStorage, char* lpName, uint32_t wFlag) {
+Handle StorageManager::OpenFile(Handle hStorage, char* lpName, uint32_t wFlag) {
 	uint32_t FileFlag = 0x0;
 
 	if (wFlag & OSF_CREATE)
@@ -141,7 +141,7 @@ Handle CTCControl::OpenFile(Handle hStorage, char* lpName, uint32_t wFlag) {
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTCControl::CloseFile(Handle hFile, uint32_t wFlag, Handle hStorage) {
+Bool32 StorageManager::CloseFile(Handle hFile, uint32_t wFlag, Handle hStorage) {
 
 	if (wFlag & CSF_SAVEDISK) {
 		return CloseFileAndDettach(hFile, wFlag, hStorage);
@@ -158,17 +158,17 @@ Bool32 CTCControl::CloseFile(Handle hFile, uint32_t wFlag, Handle hStorage) {
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-uint32_t CTCControl::WriteFile(Handle hFile, pchar lpData, uint32_t wSize) {
+uint32_t StorageManager::WriteFile(Handle hFile, pchar lpData, uint32_t wSize) {
 	return WriteDataToFile(hFile, (void *) lpData, wSize);
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-uint32_t CTCControl::ReadFromFile(Handle hFile, pchar lpData, uint32_t wSize) {
+uint32_t StorageManager::ReadFromFile(Handle hFile, pchar lpData, uint32_t wSize) {
 	return ReadDataFromFile(hFile, (void *) lpData, wSize);
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-uint32_t CTCControl::Seek(Handle hFile, uint32_t wBytes, uint32_t wFrom) {
+uint32_t StorageManager::Seek(Handle hFile, uint32_t wBytes, uint32_t wFrom) {
 	uint32_t wDirect;
 
 	switch (wFrom) {
@@ -187,7 +187,7 @@ uint32_t CTCControl::Seek(Handle hFile, uint32_t wBytes, uint32_t wFrom) {
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Handle CTCControl::Alloc(uint32_t wSize, uint32_t wFlag, const char *cOwner,
+Handle StorageManager::Alloc(uint32_t wSize, uint32_t wFlag, const char *cOwner,
 		const char *Coment) {
 	int iTestFixed = 0;
 	Bool32 Global = FALSE;
@@ -250,22 +250,22 @@ Handle CTCControl::Alloc(uint32_t wSize, uint32_t wFlag, const char *cOwner,
 // GlobalRealloc
 //////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTCControl::Free(Handle hMem) {
+Bool32 StorageManager::Free(Handle hMem) {
 	return FreeMemory(hMem);
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-pvoid CTCControl::Lock(Handle hMem) {
+pvoid StorageManager::Lock(Handle hMem) {
 	return LockMemory(hMem);
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTCControl::Unlock(Handle hMem) {
+Bool32 StorageManager::Unlock(Handle hMem) {
 	return UnlockMemory(hMem);
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-uint32_t CTCControl::ReadMemFromFile(char* lpName, Handle * phMem,
+uint32_t StorageManager::ReadMemFromFile(char* lpName, Handle * phMem,
 		uint32_t wFlag) {
 	Handle hFile = OpenFile(NULL, lpName, OSF_READ | OSF_BINARY);
 	Handle hMem;
@@ -294,7 +294,7 @@ uint32_t CTCControl::ReadMemFromFile(char* lpName, Handle * phMem,
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Handle CTCControl::AllocNewMemory(uint32_t wFlag, uint32_t wSize,
+Handle StorageManager::AllocNewMemory(uint32_t wFlag, uint32_t wSize,
 		Bool32 bGlobal, const char *cOwner, const char *Coment) {
 	Handle hNewMemory = NULL;
 
@@ -318,29 +318,29 @@ Handle CTCControl::AllocNewMemory(uint32_t wFlag, uint32_t wSize,
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTCControl::AddNewMemoryInList(Handle hMemory, uint32_t wSize,
+Bool32 StorageManager::AddNewMemoryInList(Handle hMemory, uint32_t wSize,
 		uint32_t IsGlobal, const char *cOwner, const char *Coment) {
 	return MemoryList.AddItem(hMemory, wSize, IsGlobal, cOwner, Coment);
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTCControl::TakeMemory(Handle hMemory, uint32_t * wMemorySize,
+Bool32 StorageManager::TakeMemory(Handle hMemory, uint32_t * wMemorySize,
 		uint32_t * wMemoryFlag) {
 	return MemoryList.TakeItem(hMemory, wMemorySize, wMemoryFlag);
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTCControl::DeleteMemoryFromList(Handle hMemory) {
+Bool32 StorageManager::DeleteMemoryFromList(Handle hMemory) {
 	return MemoryList.DeleteItem(hMemory);
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTCControl::LockatorMemoryInList(Handle hMemory, Bool32 bLock) {
+Bool32 StorageManager::LockatorMemoryInList(Handle hMemory, Bool32 bLock) {
 	return MemoryList.LockUnlockItem(hMemory, bLock);
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTCControl::FreeMemory(Handle hMemory, uint32_t wFlag) {
+Bool32 StorageManager::FreeMemory(Handle hMemory, uint32_t wFlag) {
 	uint32_t wMemoryStatus;
 	uint32_t wMemorySize;
 
@@ -356,7 +356,7 @@ Bool32 CTCControl::FreeMemory(Handle hMemory, uint32_t wFlag) {
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-pvoid CTCControl::LockMemory(Handle hMemory) {
+pvoid StorageManager::LockMemory(Handle hMemory) {
 	uint32_t wMemoryStatus;
 	uint32_t wMemorySize;
 	pvoid pMemory = NULL;
@@ -388,7 +388,7 @@ pvoid CTCControl::LockMemory(Handle hMemory) {
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTCControl::UnlockMemory(Handle hMemory) {
+Bool32 StorageManager::UnlockMemory(Handle hMemory) {
 	uint32_t wMemoryStatus;
 	uint32_t wMemorySize;
 	Bool32 bUnlock = FALSE;
@@ -408,9 +408,9 @@ Bool32 CTCControl::UnlockMemory(Handle hMemory) {
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Handle CTCControl::OpenFileAndAttach(char* lpName, uint32_t Flag,
+Handle StorageManager::OpenFileAndAttach(char* lpName, uint32_t Flag,
 		Handle Storage) {
-	CTCGlobalFile * pNewFile = NULL;
+	DiskFileRecord * pNewFile = NULL;
 	Handle hOpened;
 
 	// пока не используем
@@ -427,7 +427,7 @@ Handle CTCControl::OpenFileAndAttach(char* lpName, uint32_t Flag,
 		return hOpened;
 	}
 
-	pNewFile = new CTCGlobalFile(szBuffer, Flag);
+	pNewFile = new DiskFileRecord(szBuffer, Flag);
 
 	if (pNewFile) {
 		szBuffer[0] = 0x0;
@@ -439,7 +439,7 @@ Handle CTCControl::OpenFileAndAttach(char* lpName, uint32_t Flag,
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Handle CTCControl::AddFileInList(CTCGlobalFile * File, uint32_t Flag,
+Handle StorageManager::AddFileInList(DiskFileRecord * File, uint32_t Flag,
 		Handle Storage) {
 	Handle ret = FileList.AddItem(File, Flag, Storage);
 	if (!ret) {
@@ -451,10 +451,10 @@ Handle CTCControl::AddFileInList(CTCGlobalFile * File, uint32_t Flag,
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTCControl::CloseFileAndDettach(Handle File, uint32_t Flag,
+Bool32 StorageManager::CloseFileAndDettach(Handle File, uint32_t Flag,
 		Handle Storage) {
-	CTCFileHeader * CurrentFileHeader = FileList.GetItemHeader(File);
-	CTCGlobalFile * CurrentFile;
+	FileEntry * CurrentFileHeader = FileList.GetItemHeader(File);
+	DiskFileRecord * CurrentFile;
 
 	if (CurrentFileHeader) {
 		CurrentFileHeader->DetachFromStorage();
@@ -471,9 +471,9 @@ Bool32 CTCControl::CloseFileAndDettach(Handle File, uint32_t Flag,
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTCControl::CloseFileAndAttach(Handle File, uint32_t Flag,
+Bool32 StorageManager::CloseFileAndAttach(Handle File, uint32_t Flag,
 		Handle Storage) {
-	CTCFileHeader * CurrentFileHeader = FileList.GetItemHeader(File);
+	FileEntry * CurrentFileHeader = FileList.GetItemHeader(File);
 
 	if (CurrentFileHeader) {
 		if (CurrentFileHeader->AttachToStorage(Storage))
@@ -483,9 +483,9 @@ Bool32 CTCControl::CloseFileAndAttach(Handle File, uint32_t Flag,
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-uint32_t CTCControl::WriteDataToFile(Handle File, void * lpData, uint32_t Size) {
-	CTCFileHeader * CurrentFileHeader = FileList.GetItemHeader(File);
-	CTCGlobalFile * CurrentFile;
+uint32_t StorageManager::WriteDataToFile(Handle File, void * lpData, uint32_t Size) {
+	FileEntry * CurrentFileHeader = FileList.GetItemHeader(File);
+	DiskFileRecord * CurrentFile;
 	uint32_t WritedDataCount = 0;
 
 	if (CurrentFileHeader) {
@@ -501,8 +501,8 @@ uint32_t CTCControl::WriteDataToFile(Handle File, void * lpData, uint32_t Size) 
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-uint32_t CTCControl::ReadDataFromFile(Handle File, void * lpData, uint32_t Size) {
-	CTCGlobalFile * CurrentFile = FileList.GetItem(File);
+uint32_t StorageManager::ReadDataFromFile(Handle File, void * lpData, uint32_t Size) {
+	DiskFileRecord * CurrentFile = FileList.GetItem(File);
 	uint32_t ReadedDataCount = 0;
 
 	if (CurrentFile) {
@@ -513,9 +513,9 @@ uint32_t CTCControl::ReadDataFromFile(Handle File, void * lpData, uint32_t Size)
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-uint32_t CTCControl::SeekFilePointer(Handle File, uint32_t Position,
+uint32_t StorageManager::SeekFilePointer(Handle File, uint32_t Position,
 		uint32_t From) {
-	CTCGlobalFile * CurrentFile = FileList.GetItem(File);
+	DiskFileRecord * CurrentFile = FileList.GetItem(File);
 	uint32_t Seeker = 0;
 
 	if (CurrentFile) {
@@ -527,8 +527,8 @@ uint32_t CTCControl::SeekFilePointer(Handle File, uint32_t Position,
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTCControl::DeleteFileFromDisk(Handle File) {
-	CTCGlobalFile * CurrentFile = FileList.GetItem(File);
+Bool32 StorageManager::DeleteFileFromDisk(Handle File) {
+	DiskFileRecord * CurrentFile = FileList.GetItem(File);
 
 	if (CurrentFile) {
 		CurrentFile->SetDelete();

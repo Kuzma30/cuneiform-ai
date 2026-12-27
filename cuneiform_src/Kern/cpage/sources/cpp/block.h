@@ -61,7 +61,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "data.h"
 
 /////////////////////////////////////////////////////
-class BLOCK: public DATA
+// A block of a page in CPAGE (text, picture, table, line): type, number, flags and data.
+class BlockRecord: public TypedData
 {
 public:
 	uint32_t UserNum;
@@ -70,12 +71,12 @@ public:
 
 
 public:
-	BLOCK();
-	virtual ~BLOCK();
+	BlockRecord();
+	virtual ~BlockRecord();
 
 	Bool32  Create(CPAGE_type Type, uint32_t UserNum = 0, uint32_t Flags = 0,void * lpData = NULL, uint32_t Size = 0);
 
-	CPAGE_type  GetType() { return DATA::GetType();};
+	CPAGE_type  GetType() { return TypedData::GetType();};
 	uint32_t  GetUserNum() { return UserNum;};
 	void    SetUserNum(uint32_t user) { UserNum = user;};
 	uint32_t  GetFlags() { return Flags;};
@@ -83,8 +84,8 @@ public:
 	uint32_t  GetInterNum() { return InterNum;};
 	void    SetInterNum(uint32_t user) { InterNum = user;};
 
-	BLOCK & operator = (BLOCK & Block);
-	Bool32  operator == (BLOCK & Block);
+	BlockRecord & operator = (BlockRecord & Block);
+	Bool32  operator == (BlockRecord & Block);
 
 	Bool32 Save(Handle to);
 	Bool32 Restore(Handle from);

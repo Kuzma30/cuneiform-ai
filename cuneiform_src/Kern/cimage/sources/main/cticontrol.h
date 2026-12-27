@@ -77,10 +77,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 //#define CIMAGE_CBR_ONE_LINE
 
-class CTIControl
+// The CIMAGE module itself: images (DIBs) stored by name, read whole or by rectangles, with masks.
+class ImageStore
 {
 protected:
-	CTIImageList             mlImages;
+	StoredImageList             mlImages;
 	Handle                   hCBImage;
 	void *                   pCBImage;
 	uint32_t                   wCBBufferSize;
@@ -92,14 +93,14 @@ protected:
 	char                    mCBWName[CIMAGE_MAX_IMAGE_NAME];
 	Handle                   mhBitFildFromImage;
 	puchar                   mpBitFildFromImage;
-	std::unique_ptr<CTDIB>   mpDIBFromImage;	// result of GetDIBFromImage
+	std::unique_ptr<DibImage>   mpDIBFromImage;	// result of GetDIBFromImage
 
 public:
-	CTIControl();
+	ImageStore();
 	// owns heap data: not copyable
-	CTIControl(const CTIControl &) = delete;
-	CTIControl & operator=(const CTIControl &) = delete;
-	~CTIControl();
+	ImageStore(const ImageStore &) = delete;
+	ImageStore & operator=(const ImageStore &) = delete;
+	~ImageStore();
 
 private:
 	Bool32                    ApplayMaskToDIBLine(PCTDIB pcDIB, PCTIMaskLineSegment pSegm, uint32_t wLine, uint32_t wAtX, uint32_t wAtY);
@@ -157,10 +158,10 @@ protected:
 	PCTIMask                  mpcSrcDIBWriteMask;
 	Bool32                    mbEnableDIBReadMask;
 	Bool32                    mbEnableDIBWriteMask;
-	std::unique_ptr<CTDIB>    mCBDestianationDIB;	// GetCBImage .. CBImageClose
-	std::unique_ptr<CTDIB>    mCBSourceDIB;
-	std::unique_ptr<CTDIB>    mCBWDestianationDIB;	// during WriteCBImage
-	std::unique_ptr<CTDIB>    mCBWSourceDIB;
+	std::unique_ptr<DibImage>    mCBDestianationDIB;	// GetCBImage .. CBImageClose
+	std::unique_ptr<DibImage>    mCBSourceDIB;
+	std::unique_ptr<DibImage>    mCBWDestianationDIB;	// during WriteCBImage
+	std::unique_ptr<DibImage>    mCBWSourceDIB;
 	Bool32                    mCBWInProcess;
 
 };

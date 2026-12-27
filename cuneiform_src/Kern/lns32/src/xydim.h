@@ -121,25 +121,26 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 	};
 
-	class TXYDim:
+	// Sizes along X and Y.
+	class XYSize:
 		public TXDim,
 		public TYDim
 	{
    	public:
 
-         TXYDim( void ){};
-			TXYDim( int x1, int x2, int y1, int y2 ) :
+         XYSize( void ){};
+			XYSize( int x1, int x2, int y1, int y2 ) :
 				TXDim( x1, x2),
 				TYDim( y1, y2) {};
-			TXYDim( TXYDim* box ) :
+			XYSize( XYSize* box ) :
 				TXDim( (TXDim*)box ),
 				TYDim( (TYDim*)box ) {};
-         Bool isXYIntersected( TXYDim* brother_box ){
+         Bool isXYIntersected( XYSize* brother_box ){
 				return (		isXIntersected(brother_box)
 							&&	isYIntersected(brother_box)
 						 );
          };
-         Bool isXYEmbedded( TXYDim* father_box ){
+         Bool isXYEmbedded( XYSize* father_box ){
 				return (		isXEmbedded(father_box)
 							&&	isYEmbedded(father_box)
 						 );
@@ -150,7 +151,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 				bottom	= 	MAX(bottom, y1);
 				top    	=  MIN(top, y2);
 			};
-         void expandXY( TXYDim* brother ){
+         void expandXY( XYSize* brother ){
 				expandX( brother->left, brother->right );
 				expandY( brother->bottom, brother->top );
 			};

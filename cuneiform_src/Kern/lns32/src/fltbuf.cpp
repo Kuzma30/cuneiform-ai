@@ -66,7 +66,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    #ifndef __XMACROS_H
    #  include "xmacros.h"
    #endif
-TFltBuf::TFltBuf( int width_dword )
+FilterBuffer::FilterBuffer( int width_dword )
 	{
 		x16 = NULL;
       if ( (int32_t)32 * sizeof(int32_t) * (int32_t)width_dword  > (int32_t)0xFFF0){
@@ -89,7 +89,7 @@ TFltBuf::TFltBuf( int width_dword )
 
 	}
 
-void TFltBuf::destroy( void )
+void FilterBuffer::destroy( void )
 	{
 		if (x16!=NULL) {
          free( (void*)x16 );
@@ -97,7 +97,7 @@ void TFltBuf::destroy( void )
 		};
 	}
 
-void TFltBuf::addLine( void* new_line )
+void FilterBuffer::addLine( void* new_line )
 	{
       memmove( (void*)(x16+widthDWord*nCurLine), new_line, widthDWord*4 );
 		nCurLine++;
@@ -107,7 +107,7 @@ void TFltBuf::addLine( void* new_line )
 #define  A_B_to_AB() {  memcpy(curAB, curA, wdw<<2);  CopyOR(curAB, curB, wdw); }
 /***********************/
 
-void TFltBuf::preBuffer( void )
+void FilterBuffer::preBuffer( void )
    {
       int wdw = widthDWord;
       int32_t* curA;
@@ -153,7 +153,7 @@ void TFltBuf::preBuffer( void )
 		nCurLine = 0;
 	}
 
-void TFltBuf::updateByLine( void* new_line )
+void FilterBuffer::updateByLine( void* new_line )
 	{
       int wdw = widthDWord;
       int32_t* curA;

@@ -73,7 +73,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //////////////////////////////////////////////////////////////////GLOBAL VARIABLES
 static uint16_t            gwHeightRC = 0;
 static uint16_t            gwLowRC =    0;
-CTIControl *      Control_cti =    NULL;
+ImageStore *      Control_cti =    NULL;
 static int32_t             InitCount =  0;
 /////////////////////////////////////////
 #undef APIENTRY
@@ -93,7 +93,7 @@ CIMAGE_FUNC(Bool32) CIMAGE_Init(uint16_t wHeightCode,Handle hStorage)
 			return FALSE;
 		}
 
-		Control_cti = new CTIControl;
+		Control_cti = new ImageStore;
 	}
 
 	if ( Control_cti )

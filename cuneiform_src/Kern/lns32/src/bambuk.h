@@ -85,14 +85,15 @@ struct  EntryInfo
 		BHandle count;
 	};
 
-template <class T> class TBambuk //: public TFarHeap
+// A table of entries (such as raster rows), each with a linked list of members (such as black segments).
+template <class T> class EntryListTable //: public TFarHeap
 {
 public :
 
-TBambuk( void )
+EntryListTable( void )
 	{};
 
-TBambuk( BHandle max_members_count, BEntry max_entry_count )
+EntryListTable( BHandle max_members_count, BEntry max_entry_count )
 		{
 			createBambuk( max_members_count, max_entry_count);
 			if (!isOk())
@@ -246,7 +247,7 @@ void        cleanEntries( int32_t from = 0 );
 
 
 
-~TBambuk( void )
+~EntryListTable( void )
 		{ destroyBambuk(); };
 
 private :
@@ -263,7 +264,7 @@ private :
 };
 /*
 template <class T>
-void TBambuk<T>::appendMemberList( BEntry senior, BEntry junior )
+void EntryListTable<T>::appendMemberList( BEntry senior, BEntry junior )
 	{
 		assert( !noEntry(junior) );
 		assert( !noEntry(senior) );
@@ -280,37 +281,38 @@ void TBambuk<T>::appendMemberList( BEntry senior, BEntry junior )
 	};
 */
 template <class T>
-void  TBambuk<T>::cleanEntries( int32_t from )
+void  EntryListTable<T>::cleanEntries( int32_t from )
 	{	assert( isOk() );
 		EntryInfo zeroEntry = { NULLBHandle, NULLBHandle, 0 };
 		entries.fill( &zeroEntry, from );
 	}
 
 template <class T>
-void  TBambuk<T>::cleanMembers( T  * zero_member, int32_t from )
+void  EntryListTable<T>::cleanMembers( T  * zero_member, int32_t from )
 	{	assert( isOk() );
 		members.fill(  zero_member, from );
 	}
 
 template <class T>
-void  TBambuk<T>::cleanLinks( int32_t from )
+void  EntryListTable<T>::cleanLinks( int32_t from )
 	{	assert( isOk() );
    	BHandle handle = NULLBHandle;
 		links.fill( &handle, from );
 	}
 
 /* HUGE version for large member count */
-template <class T> class THugeBambuk //: public TFarHeap
+// An EntryListTable for more members than 16-bit handles hold.
+template <class T> class HugeEntryListTable //: public TFarHeap
 {
 
 public :
 
 
 
-THugeBambuk( void )
+HugeEntryListTable( void )
 	{};
 
-THugeBambuk( BHandle max_members_count, BEntry max_entry_count )
+HugeEntryListTable( BHandle max_members_count, BEntry max_entry_count )
 		{
 			createBambuk( max_members_count, max_entry_count);
 			if (!isOk())
@@ -481,7 +483,7 @@ void        cleanEntries( int32_t from = 0 );
 
 
 
-~THugeBambuk( void )
+~HugeEntryListTable( void )
 		{ destroyBambuk(); };
 
 private :
@@ -498,7 +500,7 @@ private :
 };
 /*
 template <class T>
-void THugeBambuk<T>::appendMemberList( BEntry senior, BEntry junior )
+void HugeEntryListTable<T>::appendMemberList( BEntry senior, BEntry junior )
 	{
 		assert( !noEntry(junior) );
 		assert( !noEntry(senior) );
@@ -515,20 +517,20 @@ void THugeBambuk<T>::appendMemberList( BEntry senior, BEntry junior )
 	};
 */
 template <class T>
-void  THugeBambuk<T>::cleanEntries( int32_t from )
+void  HugeEntryListTable<T>::cleanEntries( int32_t from )
 	{	assert( isOk() );
 		EntryInfo zeroEntry = { NULLBHandle, NULLBHandle, 0 };
 		entries.fill( &zeroEntry, from );
 	}
 
 template <class T>
-void  THugeBambuk<T>::cleanMembers( T  * zero_member, int32_t from )
+void  HugeEntryListTable<T>::cleanMembers( T  * zero_member, int32_t from )
 	{	assert( isOk() );
 		members.fill(  zero_member, from );
 	}
 
 template <class T>
-void  THugeBambuk<T>::cleanLinks( int32_t from )
+void  HugeEntryListTable<T>::cleanLinks( int32_t from )
 	{	assert( isOk() );
    	BHandle handle = NULLBHandle;
 		links.fill( &handle, from );

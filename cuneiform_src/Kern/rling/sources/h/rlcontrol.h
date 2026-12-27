@@ -54,7 +54,7 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-// RLControl.h: interface for the CRLControl class.
+// RLControl.h: interface for the SpellChecker class.
 //
 //////////////////////////////////////////////////////////////////////
 
@@ -68,7 +68,8 @@
 #include "globus.h"
 #include "crlmemory.h"
 #include "crled.h"	// Added by ClassView
-class CRLControl {
+// The RLING module itself: loads the main, second and user dictionaries and checks or corrects words and lines.
+class SpellChecker {
 #define     RLING_ED_BUFFER_SIZE                0x00020000
 #define     RLING_ED_DECREATOR                  16
 
@@ -107,17 +108,17 @@ public:
 	Bool32 LoadDictonary(uint32_t wLang, char* pDictPath);
 	int32_t IsDictonaryAvailable(uint32_t wLang, char* pDictPath);
 
-	CRLControl();
-	CRLControl(const CRLControl &) = delete;
-	CRLControl & operator=(const CRLControl &) = delete;
-	virtual ~CRLControl();
+	SpellChecker();
+	SpellChecker(const SpellChecker &) = delete;
+	SpellChecker & operator=(const SpellChecker &) = delete;
+	virtual ~SpellChecker();
 
 protected:
 	Bool32 CheckEDFile(char* pEDFile);
 	void SetCodeWhenExit(int32_t Code);
 
 protected:
-	CRLEd mcEderator;
+	EdBuffer mcEderator;
 	std::vector<uchar> m_EDWorkPool;	// spelling() work area, RLING_ED_BUFFER_SIZE
 	std::vector<uchar> m_EDOutPool;	// ED written by CheckED, 4 x its input
 	std::vector<uchar> m_TablePool;	// dictionary tables (svbox_pool), SizeTables

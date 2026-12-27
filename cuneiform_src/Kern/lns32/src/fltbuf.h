@@ -57,10 +57,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    #ifndef __LNSLANG_H
    #  include "lnslang.h"
 	#endif
-//	_TYPEDEFFAR( TFltBuf );
+//	_TYPEDEFFAR( FilterBuffer );
 
 	/* 10-05-93 07:11pm, Basil.
-	 * TFltBuf is class that supports buffer of vertical segments
+	 * FilterBuffer is class that supports buffer of vertical segments
 	 * extraction/filtration. Main function - disjunctLast16()
 	 * returns bitwise disjuncted last 16 lines of b/w tiff image
 	 * Used algorithm of buffer updation by A.Ivanov and V.Postnikov
@@ -68,7 +68,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 
-class TFltBuf
+// A buffer of rows for smoothing.
+class FilterBuffer
 	{
 		private:
          int32_t  nCurLine;
@@ -82,11 +83,11 @@ class TFltBuf
          int32_t * last16;       // disjunct of last 16 lines
 
 public:
-TFltBuf		( int width_dword );
+FilterBuffer		( int width_dword );
 Bool        isOk( void ) { return (x16!=NULL); };
 void        addLine( void* new_line ); // simply fills buffer (by first 16 lines)
 void 			preBuffer( void );  // makes initial disjunct tree (after 16xaddLine())
 void        updateByLine( void* new_line ); // updates tree by next image line
 void 			destroy( void );
-~TFltBuf		( void ) { destroy(); };
-	}; // TFltBuf
+~FilterBuffer		( void ) { destroy(); };
+	}; // FilterBuffer

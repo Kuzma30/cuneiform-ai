@@ -59,13 +59,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 RSELSTR_FUNC(Bool32) RSELSTR_PutObjects (CPAGE_page hCPage,CCOM_handle hCCOM,CHSTR_Objects* pObjects,int nObjects)
 {
- list.reset(new CLhstr);
+ list.reset(new SpecialStringList);
 
  PAGEINFO info = {0};
  GetPageInfo(hCPage,&info);
 
 
- CHstr* string;
+ SpecialString* string;
  uchar* ImageName;
 
  for(int i=0;i<nObjects;i++)

@@ -136,7 +136,7 @@ Bool32 DeleteLines(CPAGE_page hCPage,CLINE_container* phCLINE, const char* Image
 	  return FALSE;
 	}
 
-    CTDIB ctdib;
+    DibImage ctdib;
     ctdib.SetDIBbyPtr (lpDIB);
     const int bytewide=ctdib.GetLineWidthInBytes();
     int num_str=ctdib.GetLinesNumber ();

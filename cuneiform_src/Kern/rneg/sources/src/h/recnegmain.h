@@ -121,25 +121,25 @@ extern Handle RecOneLetter;
 //My function's diclarations
 
 
-void NormNeg(CPAGE_page,NegList*,NegList**,int&);
-void CutNeg(CPAGE_page,NegList**,int&,int);
-void CutNegStr(CPAGE_page,NegList**,int&,int);
-Bool SearchNegBySize(CCOM_handle,CPAGE_page,NegList**,int&);
-void SearchNegByBlack(CPAGE_page,NegList**,int&);
-void NegRecog(CPAGE_page,NegList**,int&,int);
+void NormNeg(CPAGE_page,NegativeList*,NegativeList**,int&);
+void CutNeg(CPAGE_page,NegativeList**,int&,int);
+void CutNegStr(CPAGE_page,NegativeList**,int&,int);
+Bool SearchNegBySize(CCOM_handle,CPAGE_page,NegativeList**,int&);
+void SearchNegByBlack(CPAGE_page,NegativeList**,int&);
+void NegRecog(CPAGE_page,NegativeList**,int&,int);
 void NegMoveMas(Rect16*,int&,int);
-Bool NegRotate(CPAGE_page,NegList*,int,int);
+Bool NegRotate(CPAGE_page,NegativeList*,int,int);
 Bool GetMasP(CPAGE_page,Rect16,uchar**);
 Bool GetMasP(Rect16*,uchar**);
 void NegCopy(uchar*,uchar*,int,int);
 Bool InitRotateMas(int,int,int16_t**,int16_t**,uchar**,int**);
 void DeleteRotateMas(uchar**,int16_t**,int16_t**,uchar**,int**);
-void DelIn(CPAGE_page,NegList**,int&);
+void DelIn(CPAGE_page,NegativeList**,int&);
 Bool IsNegSize(int16_t h,int16_t w);
-Bool IfNeedGlobalRotate(NegList* root,int& skew);
-void UnRotateNeg(NegList* root,int& skew);
-void PutTempToCPAGE(CPAGE_page hCPage,NegList* root);
+Bool IfNeedGlobalRotate(NegativeList* root,int& skew);
+void UnRotateNeg(NegativeList* root,int& skew);
+void PutTempToCPAGE(CPAGE_page hCPage,NegativeList* root);
 Bool InitMyImage();
 void ResetMyImage();
-void CheckNega(NegList* root);void PostRotate(NegList* now,int skew);
+void CheckNega(NegativeList* root);void PostRotate(NegativeList* now,int skew);
 /*----------------------------------------------------------------------------*/

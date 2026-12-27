@@ -64,7 +64,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    #  include "memops.h"
    #endif
 
-CRomBabble::CRomBabble(  )
+BubbleBlock::BubbleBlock(  )
 	{
 		Max = MaxNumberOfBabbles;
 		Current = 0;

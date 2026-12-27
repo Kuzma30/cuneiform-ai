@@ -60,18 +60,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "page.h"
 
 //#################################
-PAGE::PAGE()
+PageRecord::PageRecord()
 {
 }
 //#################################
-PAGE::~PAGE()
+PageRecord::~PageRecord()
 {
 	Block.Clear();
 }
 //#################################
-CPAGE_block	PAGE::CreateBlock(CPAGE_type Type, uint32_t UserNum , uint32_t Flags ,void * lpData , uint32_t Size )
+CPAGE_block	PageRecord::CreateBlock(CPAGE_type Type, uint32_t UserNum , uint32_t Flags ,void * lpData , uint32_t Size )
 {
-    BLOCK tmp;
+    BlockRecord tmp;
 	auto hBlock = Block.AddTail(tmp);
 	if(hBlock)
 	{
@@ -81,14 +81,14 @@ CPAGE_block	PAGE::CreateBlock(CPAGE_type Type, uint32_t UserNum , uint32_t Flags
 return hBlock;
 }
 //#################################
-PAGE & PAGE::operator = (PAGE & Page)
+PageRecord & PageRecord::operator = (PageRecord & Page)
 {
 	int count = Page.Block.GetCount();
 	Block.Clear();
 	for(int i=0;i<count;i++)
 		Block.AddTail(Page.Block.GetItem(Page.Block.GetHandle(i)));
 
-	*(DATA *)this = Page;
+	*(TypedData *)this = Page;
 
 	return *this;
 }
@@ -104,7 +104,7 @@ CPAGE_CONVERTOR SetConvertorPages(CPAGE_CONVERTOR convertor)
 	return old;
 }
 //#################################
-uint32_t PAGE::Convert(CPAGE_type type,void * lpdata,uint32_t size)
+uint32_t PageRecord::Convert(CPAGE_type type,void * lpdata,uint32_t size)
 {
 	uint32_t rc = 0;
 	rc = (*s_ConvertorPages.fnConvertor)(s_ConvertorPages.dwContext,

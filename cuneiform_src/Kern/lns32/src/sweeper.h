@@ -72,7 +72,7 @@ void  InitSweeperCallbacks(
 
 
 
-void InitSweeperData( THVSegBambuk* sb );
+void InitSweeperData( HVSegmentTable* sb );
 
 
 

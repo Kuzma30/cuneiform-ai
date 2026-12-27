@@ -79,7 +79,7 @@ void SetReturnCode_cfio(uint16_t rc);
 //////////////////////////////////////////////////////////////////GLOBAL VARIABLES
 static uint16_t            wHeightRC =                         0;
 static uint16_t            wLowRC =                            0;
-CTCControl *      Control_ctc =                           NULL;
+StorageManager *      Control_ctc =                           NULL;
 static int32_t             InitCount =                         0;
 static Bool32            InitDone =                          FALSE;
 //////////////////////////////////////////////////////////////////////////////////
@@ -90,7 +90,7 @@ CFIO_FUNC(Bool32) CFIO_Init(uint16_t wHeightCode,Handle hStorage)
 
 	if ( !Control_ctc )
 	{
-		Control_ctc = new CTCControl;
+		Control_ctc = new StorageManager;
 		wHeightRC = wHeightCode;
 	}
 

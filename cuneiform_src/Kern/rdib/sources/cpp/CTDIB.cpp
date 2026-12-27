@@ -54,7 +54,7 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-// CTDIB.cpp: implementation of the CTDIB class.
+// DibImage.cpp: implementation of the DibImage class.
 //
 //////////////////////////////////////////////////////////////////////
 
@@ -66,7 +66,7 @@
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
 
-CTDIB::CTDIB() {
+DibImage::DibImage() {
 	hDIB = NULL;
 	pDIB = NULL;
 	DetachDIB();
@@ -81,11 +81,11 @@ CTDIB::CTDIB() {
 
 }
 
-CTDIB::~CTDIB() {
+DibImage::~DibImage() {
 	DestroyDIB();
 }
 
-CTDIB::CTDIB(Handle hAtDIB) {
+DibImage::DibImage(Handle hAtDIB) {
 	hDIB = NULL;
 	pDIB = NULL;
 	IsAvailable = FALSE;
@@ -100,7 +100,7 @@ CTDIB::CTDIB(Handle hAtDIB) {
 	hDIB = hAtDIB;
 }
 
-uint32_t CTDIB::GetActualColorNumber() {
+uint32_t DibImage::GetActualColorNumber() {
 	uint32_t RGBCount;
 	PCTDIBBITMAPINFOHEADER pHeader;
 
@@ -110,7 +110,7 @@ uint32_t CTDIB::GetActualColorNumber() {
 	return RGBCount;
 }
 
-Bool32 CTDIB::AttachDIB() {
+Bool32 DibImage::AttachDIB() {
 	PCTDIBBITMAPINFOHEADER pSimpleHead;
 	if (hDIB == NULL && pDIB == NULL) {
 		return !DetachDIB();
@@ -153,7 +153,7 @@ Bool32 CTDIB::AttachDIB() {
 	return FALSE;
 }
 
-Bool32 CTDIB::DetachDIB() {
+Bool32 DibImage::DetachDIB() {
 
 	if (hDIB) {
 		hDIB = NULL;
@@ -171,18 +171,18 @@ Bool32 CTDIB::DetachDIB() {
 	return TRUE;
 }
 
-pvoid CTDIB::GetPtrToHeader() {
+pvoid DibImage::GetPtrToHeader() {
 	CTDIB_IFNODIB(NULL);
 	return pDIBHeader;
 }
 
-pvoid CTDIB::GetPtrToRGB() {
+pvoid DibImage::GetPtrToRGB() {
 	CTDIB_IFNODIB(NULL);
 	return (pvoid) pRGBQuads;
 }
 
 
-Bool32 CTDIB::SetDIBbyPtr(pvoid ptr) {
+Bool32 DibImage::SetDIBbyPtr(pvoid ptr) {
 	if ((hDIB && pDIB) || !ptr)
 		return FALSE;
 
@@ -191,60 +191,60 @@ Bool32 CTDIB::SetDIBbyPtr(pvoid ptr) {
 }
 
 
-Bool32 CTDIB::IsDIBAvailable() {
+Bool32 DibImage::IsDIBAvailable() {
 	return IsAvailable;
 }
 //////////////////  !
-int32_t CTDIB::GetImageHeight() {
+int32_t DibImage::GetImageHeight() {
 	CTDIB_IFNODIB(0);
 
 	return ((PCTDIBBITMAPINFOHEADER) pDIBHeader)->biHeight;
 }
 
-uint32_t CTDIB::GetLinesNumber() {
+uint32_t DibImage::GetLinesNumber() {
 	CTDIB_IFNODIB(0);
 
 	return abs(GetImageHeight());
 }
 //////////////////  !
 
-int32_t CTDIB::GetImageWidth() {
+int32_t DibImage::GetImageWidth() {
 	CTDIB_IFNODIB(0);
 	return ((PCTDIBBITMAPINFOHEADER) pDIBHeader)->biWidth;
 }
 
-uint32_t CTDIB::GetLineWidth() {
+uint32_t DibImage::GetLineWidth() {
 	CTDIB_IFNODIB(0);
 
 	return abs(GetImageWidth());
 }
 
-uint32_t CTDIB::GetLineWidthInBytes() {
+uint32_t DibImage::GetLineWidthInBytes() {
 	CTDIB_IFNODIB(0);
 
 	return DIB_BITS_TO_BYTES(GetLineWidth() * GetPixelSize());
 }
 
-uint32_t CTDIB::GetUsedLineWidthInBytes() {
+uint32_t DibImage::GetUsedLineWidthInBytes() {
 	CTDIB_IFNODIB(0);
 	return BITS_TO_BYTES(GetLineWidth() * GetPixelSize());
 }
 
 
-uint32_t CTDIB::GetImageSizeInBytes() {
+uint32_t DibImage::GetImageSizeInBytes() {
 	CTDIB_IFNODIB(0);
 
 	return GetLineWidthInBytes() * GetLinesNumber();
 }
 /////////////////////////////////////////////////////////////////////
 //
-uint32_t CTDIB::GetPixelSize() {
+uint32_t DibImage::GetPixelSize() {
 	CTDIB_IFNODIB(0);
 	return (uint32_t)(((PCTDIBBITMAPINFOHEADER) pDIBHeader)->biBitCount);
 }
 ///////////////////////////////////////////////////////////////////////
 //
-Handle CTDIB::CreateDIBBegin(int32_t Width, int32_t Height, uint32_t BitCount,
+Handle DibImage::CreateDIBBegin(int32_t Width, int32_t Height, uint32_t BitCount,
 		uint32_t UseColors, CTDIBVersion dVersion) {
 #define DELETE_PHEADER(a)                if ( a )  delete a;
 
@@ -346,7 +346,7 @@ Handle CTDIB::CreateDIBBegin(int32_t Width, int32_t Height, uint32_t BitCount,
 	return hDIB;
 }
 
-Bool32 CTDIB::SetExternals(PCTDIBMemAlloc pfAlloc, PCTDIBMemFree pfFree,
+Bool32 DibImage::SetExternals(PCTDIBMemAlloc pfAlloc, PCTDIBMemFree pfFree,
 		PCTDIBMemLock pfLock, PCTDIBMemUnlock pfUnlock) {
 	if (!pfAlloc && !pfFree && !pfLock && !pfUnlock)
 		return FALSE;
@@ -374,7 +374,7 @@ Bool32 CTDIB::SetExternals(PCTDIBMemAlloc pfAlloc, PCTDIBMemFree pfFree,
 	return TRUE;
 }
 
-uint32_t CTDIB::UsedColors(uint32_t wBitCount, uint32_t wClrUsed) {
+uint32_t DibImage::UsedColors(uint32_t wBitCount, uint32_t wClrUsed) {
 	uint32_t RGBCount;
 
 	if ((RGBCount = wClrUsed) == 0) {
@@ -404,14 +404,14 @@ uint32_t CTDIB::UsedColors(uint32_t wBitCount, uint32_t wClrUsed) {
 	return RGBCount;
 }
 
-Bool32 CTDIB::SetResolutionDPI(uint32_t X_Dpi, uint32_t Y_Dpi) {
+Bool32 DibImage::SetResolutionDPI(uint32_t X_Dpi, uint32_t Y_Dpi) {
 	CTDIB_UNDECONST(FALSE);
 
 	return SetResolutionDPM((uint32_t) CTDIB_DPI_TO_DPM(X_Dpi),
 			(uint32_t) CTDIB_DPI_TO_DPM(Y_Dpi));
 }
 
-Bool32 CTDIB::SetResolutionDPM(uint32_t X_Dpm, uint32_t Y_Dpm) {
+Bool32 DibImage::SetResolutionDPM(uint32_t X_Dpm, uint32_t Y_Dpm) {
 	PCTDIBBITMAPINFOHEADER pH;
 
 	CTDIB_UNDECONST(FALSE);
@@ -427,7 +427,7 @@ Bool32 CTDIB::SetResolutionDPM(uint32_t X_Dpm, uint32_t Y_Dpm) {
 	return TRUE;
 }
 
-Bool32 CTDIB::GetResolutionDPI(uint32_t * pX_Dpi, uint32_t * pY_Dpi) {
+Bool32 DibImage::GetResolutionDPI(uint32_t * pX_Dpi, uint32_t * pY_Dpi) {
 	uint32_t x_dpi;
 	uint32_t y_dpi;
 
@@ -445,7 +445,7 @@ Bool32 CTDIB::GetResolutionDPI(uint32_t * pX_Dpi, uint32_t * pY_Dpi) {
 
 }
 
-Bool32 CTDIB::GetResolutionDPM(uint32_t * pX_Dpm, uint32_t * pY_Dpm) {
+Bool32 DibImage::GetResolutionDPM(uint32_t * pX_Dpm, uint32_t * pY_Dpm) {
 	PCTDIBBITMAPINFOHEADER pH;
 
 	CTDIB_IFNODIB(FALSE);
@@ -462,11 +462,11 @@ Bool32 CTDIB::GetResolutionDPM(uint32_t * pX_Dpm, uint32_t * pY_Dpm) {
 	return TRUE;
 }
 
-Bool32 CTDIB::CreateDIBEnd() {
+Bool32 DibImage::CreateDIBEnd() {
 	return !(UnderConstruction = FALSE);
 }
 
-pvoid CTDIB::GetPtrToLine(uint32_t wLine) {
+pvoid DibImage::GetPtrToLine(uint32_t wLine) {
 	puchar pLine = NULL;
 
 	CTDIB_IFNODIB(NULL);
@@ -489,7 +489,7 @@ pvoid CTDIB::GetPtrToLine(uint32_t wLine) {
 	return NULL;
 }
 
-pvoid CTDIB::GetPtrToPixel(uint32_t wPixelX, uint32_t wPixelY) {
+pvoid DibImage::GetPtrToPixel(uint32_t wPixelX, uint32_t wPixelY) {
 	puchar pLine = NULL;
 
 	CTDIB_IFNODIB(NULL);
@@ -507,27 +507,27 @@ pvoid CTDIB::GetPtrToPixel(uint32_t wPixelX, uint32_t wPixelY) {
 	return pLine;
 }
 
-Bool32 CTDIB::ResetDIB() {
+Bool32 DibImage::ResetDIB() {
 	CTDIB_IFNODIB(FALSE);
 
 	return DetachDIB();
 }
 
-Bool32 CTDIB::GetDIBHandle(Handle* phDIB) {
+Bool32 DibImage::GetDIBHandle(Handle* phDIB) {
 	CTDIB_IFNODIB(FALSE);
 
 	*phDIB = hDIB;
 	return TRUE;
 }
 
-Bool32 CTDIB::GetDIBPtr(pvoid* ppDIB) {
+Bool32 DibImage::GetDIBPtr(pvoid* ppDIB) {
 	CTDIB_IFNODIB(FALSE);
 
 	*ppDIB = pDIB;
 	return TRUE;
 }
 
-Bool32 CTDIB::SetRGBQuad(uint32_t wQuad, CTDIBRGBQUAD Quad) {
+Bool32 DibImage::SetRGBQuad(uint32_t wQuad, CTDIBRGBQUAD Quad) {
 	PCTDIBRGBQUAD pCurrentQuad;
 
 	if (pRGBQuads == NULL)
@@ -546,7 +546,7 @@ Bool32 CTDIB::SetRGBQuad(uint32_t wQuad, CTDIBRGBQUAD Quad) {
 	return TRUE;
 }
 
-Bool32 CTDIB::DestroyDIB() {
+Bool32 DibImage::DestroyDIB() {
 	Handle hMem;
 	Bool32 FreeMem = FALSE;
 	Bool32 bRet = TRUE;
@@ -568,7 +568,7 @@ Bool32 CTDIB::DestroyDIB() {
 	return bRet;
 }
 
-Bool32 CTDIB::SetDIBHandle(Handle hSetDIB) {
+Bool32 DibImage::SetDIBHandle(Handle hSetDIB) {
 	if (IsDIBAvailable() || hDIB != NULL)
 		return FALSE;
 
@@ -576,7 +576,7 @@ Bool32 CTDIB::SetDIBHandle(Handle hSetDIB) {
 	return FALSE;
 }
 
-uint32_t CTDIB::GetDIBSize() {
+uint32_t DibImage::GetDIBSize() {
 	uint32_t FuelSize = 0;
 
 	CTDIB_IFNODIB(0);
@@ -588,19 +588,19 @@ uint32_t CTDIB::GetDIBSize() {
 	return FuelSize;
 }
 
-uint32_t CTDIB::GetHeaderSize() {
+uint32_t DibImage::GetHeaderSize() {
 	CTDIB_IFNODIB(0);
 
 	return *((uint32_t *) (GetPtrToHeader()));
 }
 
-uint32_t CTDIB::GetRGBPalleteSize() {
+uint32_t DibImage::GetRGBPalleteSize() {
 	CTDIB_IFNODIB(0);
 
 	return (GetActualColorNumber() * sizeof(CTDIBRGBQUAD));
 }
 
-uint32_t CTDIB::GetPixelShiftInByte(uint32_t dwX) {
+uint32_t DibImage::GetPixelShiftInByte(uint32_t dwX) {
 	CTDIB_IFNODIB(0);
 
 	switch (GetPixelSize()) {
@@ -617,11 +617,11 @@ uint32_t CTDIB::GetPixelShiftInByte(uint32_t dwX) {
 	}
 }
 
-Bool32 CTDIB::IsExternalsSets() {
+Bool32 DibImage::IsExternalsSets() {
 	return pExternalAlloc && pExternalFree && pExternalLock && pExternalUnlock;
 }
 
-Bool32 CTDIB::GetRGBQuad(uint32_t wQuad, PCTDIBRGBQUAD pQuad) {
+Bool32 DibImage::GetRGBQuad(uint32_t wQuad, PCTDIBRGBQUAD pQuad) {
 	PCTDIBRGBQUAD pCurrentQuad;
 
 	if (pRGBQuads == NULL)
@@ -640,19 +640,19 @@ Bool32 CTDIB::GetRGBQuad(uint32_t wQuad, PCTDIBRGBQUAD pQuad) {
 
 }
 
-void * CTDIB::GetPtrToBitFild() {
+void * DibImage::GetPtrToBitFild() {
 	CTDIB_IFNODIB(NULL);
 
 	return pBitFild;
 }
 
-CTDIB::CTDIBVersion CTDIB::GetVersion() {
+DibImage::CTDIBVersion DibImage::GetVersion() {
 	CTDIB_IFNODIB(UnknownVersion);
 	return wVersion;
 }
 ///////////////////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTDIB::SetFuelLineFromDIB(CTDIB * pSrcDIB, uint32_t nSrcLine,
+Bool32 DibImage::SetFuelLineFromDIB(DibImage * pSrcDIB, uint32_t nSrcLine,
 		uint32_t nDscLine, uint32_t wSrcX) {
 	puchar pSrcStart = (puchar) pSrcDIB->GetPtrToPixel(wSrcX, nSrcLine);
 	puchar pDscStart = (puchar) this->GetPtrToLine(nDscLine);
@@ -734,7 +734,7 @@ Bool32 CTDIB::SetFuelLineFromDIB(CTDIB * pSrcDIB, uint32_t nSrcLine,
 	return TRUE;
 }
 
-Bool32 CTDIB::CopyPalleteFromDIB(CTDIB *pSrcDIB) {
+Bool32 DibImage::CopyPalleteFromDIB(DibImage *pSrcDIB) {
 	CTDIBRGBQUAD Quad;
 	uint32_t wQuad;
 	uint32_t nColors = this->GetActualColorNumber();
@@ -754,7 +754,7 @@ Bool32 CTDIB::CopyPalleteFromDIB(CTDIB *pSrcDIB) {
 	return TRUE;
 }
 
-Bool32 CTDIB::CopyDPIFromDIB(CTDIB *pSrcDIB) {
+Bool32 DibImage::CopyDPIFromDIB(DibImage *pSrcDIB) {
 	uint32_t wX, wY;
 
 	CTDIB_UNDECONST(FALSE);
@@ -768,7 +768,7 @@ Bool32 CTDIB::CopyDPIFromDIB(CTDIB *pSrcDIB) {
 	return FALSE;
 }
 
-uint32_t CTDIB::GetWhitePixel() {
+uint32_t DibImage::GetWhitePixel() {
 	CTDIBRGBQUAD fQ;
 	CTDIBRGBQUAD sQ;
 	uint32_t i;
@@ -810,7 +810,7 @@ uint32_t CTDIB::GetWhitePixel() {
 
 }
 
-uint32_t CTDIB::GetBlackPixel() {
+uint32_t DibImage::GetBlackPixel() {
 	CTDIBRGBQUAD fQ;
 	CTDIBRGBQUAD sQ;
 	uint32_t i;
@@ -846,7 +846,7 @@ uint32_t CTDIB::GetBlackPixel() {
 
 }
 
-Bool32 CTDIB::FirstQUADLighterThenSecond(PCTDIBRGBQUAD fQuad,
+Bool32 DibImage::FirstQUADLighterThenSecond(PCTDIBRGBQUAD fQuad,
 		PCTDIBRGBQUAD sQuad) {
 	return ((fQuad->rgbBlue * fQuad->rgbBlue + fQuad->rgbGreen
 			* fQuad->rgbGreen + fQuad->rgbRed * fQuad->rgbRed)
@@ -855,7 +855,7 @@ Bool32 CTDIB::FirstQUADLighterThenSecond(PCTDIBRGBQUAD fQuad,
 			: FALSE);
 }
 
-Bool32 CTDIB::IsFirstQUADEqualSecond(PCTDIBRGBQUAD fQuad, PCTDIBRGBQUAD sQuad) {
+Bool32 DibImage::IsFirstQUADEqualSecond(PCTDIBRGBQUAD fQuad, PCTDIBRGBQUAD sQuad) {
 	return (fQuad->rgbBlue == sQuad->rgbBlue && fQuad->rgbGreen
 			== sQuad->rgbGreen && fQuad->rgbRed == sQuad->rgbRed);
 }

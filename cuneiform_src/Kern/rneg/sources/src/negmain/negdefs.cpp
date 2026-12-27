@@ -77,12 +77,12 @@ Negativ::Negativ(Rect16 init)
 
 
 
-NegList::NegList(Rect16 init) : neg(init)
+NegativeList::NegativeList(Rect16 init) : neg(init)
 {
 	prev=next=NULL;
 }
 
-NegList::~NegList()
+NegativeList::~NegativeList()
 {
 	if(!this)
 		return;
@@ -92,7 +92,7 @@ NegList::~NegList()
 		 this->next->prev=this->prev;
 }
 
-void NegList::AddNeg(NegList* add)
+void NegativeList::AddNeg(NegativeList* add)
 {
 	if(!add)
 		return;

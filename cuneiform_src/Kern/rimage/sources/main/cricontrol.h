@@ -77,12 +77,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "crrotator.h"
 #include "cttypes.h"	// Added by ClassView
 
-class CRIControl
+// The RIMAGE module itself: opens a DIB and binarizes, inverts, rotates or turns it into another.
+class RasterProcessor
 {
 private:
 	Handle           mhOpenedDIB;
 	Handle           mhCreatedDIB;
-	// pointer to class CTDIB
+	// pointer to class DibImage
 	PCTDIB           mpSourceDIB;
 	PCTDIB           mpDestinationDIB;
 
@@ -93,7 +94,7 @@ protected:
 	//
 	void *                    mp_TurnedDIB;
 	// pointer to class ProgressShow
-	CRProgressor              mcProgress;
+	ProgressReporter              mcProgress;
 	// pointer to class Binarizator
 	PCRIBinarizator           mpBinarizator;
 	// pointer to clas  Invertor
@@ -104,8 +105,8 @@ protected:
 	PCRRotator                mpRotator;
 
 public:
-	CRIControl();
-	~CRIControl();
+	RasterProcessor();
+	~RasterProcessor();
 
 private:
 	Bool32          DIBOpeningType;

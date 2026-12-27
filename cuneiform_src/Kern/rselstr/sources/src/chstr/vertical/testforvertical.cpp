@@ -78,11 +78,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 Bool InitPrepList(CPAGE_page hCPAGE)
 {
- prelist.reset(new CLPrepHstr);
+ prelist.reset(new SpecialStringDraftList);
 
  CPAGE_block pBlock;
  CPAGE_block pBlock_prev;
- int size_phstr=sizeof(CPrepHstr);
+ int size_phstr=sizeof(SpecialStringDraft);
  int size_neg=sizeof(NegTemp);
  NegTemp neg_tmp;
 
@@ -90,8 +90,8 @@ Bool InitPrepList(CPAGE_page hCPAGE)
  while(pBlock)
  {
 	 pBlock_prev=pBlock;
-	 CPrepHstr* add=prelist->Add();
-	 CPrepHstr* temp=add->next;
+	 SpecialStringDraft* add=prelist->Add();
+	 SpecialStringDraft* temp=add->next;
      if(add)
 	 {
 		 CPAGE_GetBlockData(hCPAGE,pBlock,TYPE_RSELSTR_TEMP_PHSTR,add,size_phstr);
@@ -131,8 +131,8 @@ Bool InitPrepList(CPAGE_page hCPAGE)
  while(pBlock)
  {
 	 pBlock_prev=pBlock;
-	 CPrepHstr* add=prelist->Add();
-	 CPrepHstr* temp=add->next;
+	 SpecialStringDraft* add=prelist->Add();
+	 SpecialStringDraft* temp=add->next;
      if(add)
 	 {
 		 CPAGE_GetBlockData(hCPAGE,pBlock,TYPE_RNEG_TEMP_PHSTR,&neg_tmp,size_neg);
@@ -196,7 +196,7 @@ Bool32 Filter(int32_t upper, int32_t left, int32_t w, int32_t h)
 }
 
 /*
-Bool IfBadCut(CCOM_handle hCCOM,Rect16* pRc,Rect16 Rc,int nRc,uchar* pmasp,CHstr* my_str)
+Bool IfBadCut(CCOM_handle hCCOM,Rect16* pRc,Rect16 Rc,int nRc,uchar* pmasp,SpecialString* my_str)
 {
  if(my_str->neg)
 	 return FALSE;

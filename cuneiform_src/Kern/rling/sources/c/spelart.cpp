@@ -148,7 +148,7 @@ Bool loadArtBase (int16_t CountryCode)
 	if (rl_st.vocs_NOK)
 		return FALSE;
 
-	TeFile h(TBOPEN( (int16_t)9, (int16_t)language, (int16_t)(O_RDONLY|O_BINARY), (int16_t)S_IREAD ));
+	TigerFile h(TBOPEN( (int16_t)9, (int16_t)language, (int16_t)(O_RDONLY|O_BINARY), (int16_t)S_IREAD ));
 	if ( h == -1)
 	{
 		rl_st.vocs_NOK |= 1<<9;

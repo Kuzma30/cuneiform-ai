@@ -62,9 +62,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define SAVE_COMPRESSED  // Сохранять данные в блоках в упакованном виде
 
-extern PtrList<BACKUPPAGE,CPAGE_page> Page;
+extern PtrList<PageWithHistory,CPAGE_page> Page;
 extern CPAGE_page              hCurPage;
-extern PtrList<NAMEDATA,CPAGE_type>	NameData;
+extern PtrList<TypeNameTable,CPAGE_type>	NameData;
 
 #define PAGE_H(page) Page.GetItem(page)
 #define PAGE_N(page) PAGE_H(Page.GetHandle(page))
@@ -80,7 +80,7 @@ extern PtrList<NAMEDATA,CPAGE_type>	NameData;
 CPAGE_FUNC(CPAGE_page) CPAGE_CreatePage(CPAGE_type type,void * lpdata, uint32_t size)
 {
 	PROLOG;
-	BACKUPPAGE tail;
+	PageWithHistory tail;
   SetReturnCode_cpage(IDS_ERR_NO);
 
   auto hPage = Page.AddTail(tail);
@@ -415,7 +415,7 @@ CPAGE_FUNC(CPAGE_type)  CPAGE_GetInternalType(const char * name)
 {
 	PROLOG;
 	CPAGE_type rc = 0;
-	NAMEDATA nd(name);
+	TypeNameTable nd(name);
 	SetReturnCode_cpage(IDS_ERR_NO);
 	rc = NameData.FindFirst(nd);
 	if(!rc)

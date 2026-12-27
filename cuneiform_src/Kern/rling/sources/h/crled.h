@@ -54,7 +54,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-// CRLEd.h: interface for the CRLEd class.
+// EdBuffer.h: interface for the EdBuffer class.
 //
 //////////////////////////////////////////////////////////////////////
 
@@ -136,7 +136,8 @@ struct FragmDiskDescr
 #define CRL_ED_RECT_ARRAY_SIZE                 100
 #define CRL_ED_VERS_ARRAY_SIZE                 100
 
-class CRLEd
+// A line in ED format (letters with their versions and boxes), checked by the dictionary and written back.
+class EdBuffer
 {
 
 
@@ -151,10 +152,10 @@ public:
 	Bool32 MakeWord(CSTR_rast b, CSTR_rast e,puchar Language);
 	void   Init();
 	uint32_t GetEdOutPoolCapacity(void) { return CRL_ED_BUFFER_SIZE; };
-	CRLEd();
-	CRLEd(const CRLEd &) = delete;
-	CRLEd & operator=(const CRLEd &) = delete;
-	virtual ~CRLEd();
+	EdBuffer();
+	EdBuffer(const EdBuffer &) = delete;
+	EdBuffer & operator=(const EdBuffer &) = delete;
+	virtual ~EdBuffer();
 
 protected:
 	Bool32 mbReadyToAdd;

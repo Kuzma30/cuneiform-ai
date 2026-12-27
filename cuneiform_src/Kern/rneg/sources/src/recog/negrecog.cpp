@@ -70,7 +70,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define TYPE_RNEG_TEMP_PHSTR CPAGE_GetInternalType("TYPE_RNEG_TEMP_PHSTR")
 
 
-void NegRecog(CPAGE_page hCPage,NegList** proot,int& nRC,int skew)
+void NegRecog(CPAGE_page hCPage,NegativeList** proot,int& nRC,int skew)
 {
  CCOM_handle hNegCCOM;
  CCOM_comp * pcomp;
@@ -83,9 +83,9 @@ void NegRecog(CPAGE_page hCPage,NegList** proot,int& nRC,int skew)
  int add_len_mas=50;
  Bool vertical;
  char Alf[256];
- NegList* root=(*proot);
- NegList* now=root;
- NegList* temp;
+ NegativeList* root=(*proot);
+ NegativeList* now=root;
+ NegativeList* temp;
  uchar Prob[3];
  double neg_str_control;
  int len_result;
@@ -1166,9 +1166,9 @@ void NegMoveMas(CCOM_handle* hCCOM,int n,int num)
   hCCOM[n-1]=0;
 }
 
-void PutTempToCPAGE(CPAGE_page hCPage,NegList* root)
+void PutTempToCPAGE(CPAGE_page hCPage,NegativeList* root)
 {
- NegList* now;
+ NegativeList* now;
  NegTemp temp;
  Bool fl_cont;
  int size_phstr=sizeof(NegTemp);

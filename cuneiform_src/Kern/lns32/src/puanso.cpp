@@ -76,7 +76,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	static double xx1, xx2, yy;
 	static double sum;
 
-void TPuanso::flashPuanso( void ){
+void LineMoments::flashPuanso( void ){
 	delta1 = delta2 = delta3 = mass = MYc = MXc_2 = Mxx = Mxy_2 = Myy_6 = 0;
    left = 0x7FF0;
 	right = 0;
@@ -84,7 +84,7 @@ void TPuanso::flashPuanso( void ){
 //		up = 0;
 }
 
-void TPuanso::increase( int x1, int x2, int y ){
+void LineMoments::increase( int x1, int x2, int y ){
 
    left = MIN(x1, left);
    right = MAX(x2, right);
@@ -117,7 +117,7 @@ void TPuanso::increase( int x1, int x2, int y ){
 	Myy_6	+= delta3;
 }
 
-void TPuanso::atOwnCoords( void ){
+void LineMoments::atOwnCoords( void ){
 	if (mass <=0)
       return;
 
@@ -148,7 +148,7 @@ void TPuanso::atOwnCoords( void ){
       aveW = 1.;
 }
 
-Bool TPuanso::isALine( void )
+Bool LineMoments::isALine( void )
 {
    int len = 1 + right-left;
    if (len <=0)

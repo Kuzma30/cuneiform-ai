@@ -95,7 +95,7 @@ void  InitLNS( TImageOpen   f_op,
 
 extern LnsSetupStr lnsSetup;
 
-TigerReader::TigerReader(void)
+ImageLineReader::ImageLineReader(void)
 	{  
       wImageByteWidth=0;
       errCode = Tiger_Callback_ImageOpen( (Tiger_ImageInfo*)this) ?
@@ -132,7 +132,7 @@ TigerReader::TigerReader(void)
       FillGap3_Init(wImageByteWidth);
 	}
 
-TigerReader::~TigerReader(void)
+ImageLineReader::~ImageLineReader(void)
 	{
 
       FillGap3_Done();
@@ -142,7 +142,7 @@ TigerReader::~TigerReader(void)
          free( (void*)line_buf );
 	}
 
-void*   TigerReader::getLine(void)
+void*   ImageLineReader::getLine(void)
    {
 //#ifdef LNS_DEBUG
 //   lines_counter++;

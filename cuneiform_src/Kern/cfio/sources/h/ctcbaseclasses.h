@@ -103,24 +103,25 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   #define                CFIO_UNLOCK(a)                   GlobalUnlock(a)
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-class CTCGlobalHeader
+// An entry of one of CFIO's lists (memory, files, storages): the base of their entries.
+class EntryHeader
 {
 protected:
 	Handle                      hGlobalHandle;
 	char*                      pcMemoryBlock;
-	CTCGlobalHeader *           pNext;
+	EntryHeader *           pNext;
 	uint32_t                      wSize;
 	uint32_t                      wHeaderSize;
 	uint32_t                      wFlag;
 
 public:
-	CTCGlobalHeader();
-	CTCGlobalHeader(Handle NewHandle,
+	EntryHeader();
+	EntryHeader(Handle NewHandle,
 		            void * NewData = NULL,
 					uint32_t NewSize = 0,
 					uint32_t NewFlag = 0,
-					CTCGlobalHeader * NewNext = NULL);
-	~CTCGlobalHeader();
+					EntryHeader * NewNext = NULL);
+	~EntryHeader();
 
 public:
 	Handle              GetHandle(void)                   { return hGlobalHandle; };
@@ -128,12 +129,12 @@ public:
 	uint32_t              GetFlag(void)                     { return wFlag; };
 	uint32_t              GetSize(void)                     { return wSize; };
 	uint32_t              GetHeaderSize(void)               { return wHeaderSize; };
-	CTCGlobalHeader *   GetNext(void)                     { return pNext; };
+	EntryHeader *   GetNext(void)                     { return pNext; };
 
 public:
 	Handle              SetHandle(Handle GlobalHandle)    { return (hGlobalHandle = GlobalHandle); };
 	void *              SetData(void * Data)              { return (void *)(pcMemoryBlock = (char*)Data); };
-	CTCGlobalHeader *   SetNext(CTCGlobalHeader * Next)   { return (pNext = Next); };
+	EntryHeader *   SetNext(EntryHeader * Next)   { return (pNext = Next); };
 	uint32_t              SetSize(uint32_t Size)              { return (wSize = Size); };
 	uint32_t              SetHeaderSize(uint32_t Size)        { return (wHeaderSize = Size ); };
 	uint32_t              SetFlag(uint32_t Flag)              { return (wFlag = Flag ); };
@@ -208,7 +209,8 @@ struct CTC_mem_cluster
 
 typedef    struct CTC_mem_cluster      CFIOMCLUSTER, *PCFIOMCLUSTER, **PPCFIOMCLUSTER;
 
-class CTCGlobalFile
+// A file on disk as CFIO keeps it: name, handle, flags, attached storage.
+class DiskFileRecord
 {
 private:
 	HandleFILE          hFile;
@@ -224,11 +226,11 @@ private:
 	CFIOMCLUSTER        mcFirst;
 
 public:
-	CTCGlobalFile();
-	CTCGlobalFile(const CTCGlobalFile &) = delete;	// owns heap data or files
-	CTCGlobalFile & operator=(const CTCGlobalFile &) = delete;
-	CTCGlobalFile(char* Name, uint32_t Flag);
-	~CTCGlobalFile();
+	DiskFileRecord();
+	DiskFileRecord(const DiskFileRecord &) = delete;	// owns heap data or files
+	DiskFileRecord & operator=(const DiskFileRecord &) = delete;
+	DiskFileRecord(char* Name, uint32_t Flag);
+	~DiskFileRecord();
 
 public:
 	uint32_t              Read(void * pData, uint32_t wDataSize, uint32_t wDataCounter);
@@ -247,7 +249,7 @@ public:
 	char*              GetFlagString(void)             { return cFlag; };
 	Bool32              IsInString(const char* Flag );
 	uint32_t              GetFileSize();
-	uint32_t              GetHeaderSize()                 { return(sizeof(class CTCGlobalFile)); };
+	uint32_t              GetHeaderSize()                 { return(sizeof(class DiskFileRecord)); };
 	Bool32              SetDelete()                     { return ( Deleted = TRUE ); };
 	Bool32              KeepOnDisk()                    { return !( Deleted = FALSE ); };
 	Bool32              IsDeleted()                     { return ( Deleted); };

@@ -123,13 +123,13 @@ typedef int16_t * pint16_t;
 typedef void * Handle;
 typedef struct _CCOM_cont * CCOM_handle;	// a CCOM component container
 // Handles of the CLINE objects (classes defined inside cline)
-class CHLine; class CLine; class CEvent; class CCutPoint; class CComponent; class CInterval;
-typedef CHLine*     CLINE_container;	// a container of lines
-typedef CLine*      CLINE_line;
-typedef CEvent*     CLINE_event;
-typedef CCutPoint*  CLINE_cutpoint;
-typedef CComponent* CLINE_comp;
-typedef CInterval*  CLINE_interval;	// an interval of an event or a cut point
+class LineContainer; class RuledLine; class LineEvent; class LineCutPoint; class LineComponent; class EventInterval;
+typedef LineContainer*     CLINE_container;	// a container of lines
+typedef RuledLine*      CLINE_line;
+typedef LineEvent*     CLINE_event;
+typedef LineCutPoint*  CLINE_cutpoint;
+typedef LineComponent* CLINE_comp;
+typedef EventInterval*  CLINE_interval;	// an interval of an event or a cut point
 // Handles of CPAGE objects (opaque: nodes of cpage's lists)
 typedef struct CPAGE_page_t *   CPAGE_page;
 typedef struct CPAGE_block_t *  CPAGE_block;	// a block of a page

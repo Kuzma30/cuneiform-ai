@@ -66,16 +66,16 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "ctiimagelist.h"
 
-CTIImageList::CTIImageList()
+StoredImageList::StoredImageList()
 {
 	Begin()->SetNext(End());
 	End()->SetNext(NULL);
 }
 
-CTIImageList::~CTIImageList()
+StoredImageList::~StoredImageList()
 {
-	CTIImageHeader * Previos;
-	CTIImageHeader * LastImage;
+	StoredImage * Previos;
+	StoredImage * LastImage;
 
 	while ( (LastImage = FindImage("", &Previos)) != Begin() )
 	{
@@ -84,10 +84,10 @@ CTIImageList::~CTIImageList()
 	}
 }
 
-Bool32 CTIImageList::AddImage(const char *lpName, Handle hDIB, uint32_t wFlag)
+Bool32 StoredImageList::AddImage(const char *lpName, Handle hDIB, uint32_t wFlag)
 {
-	CTIImageHeader * NewImage = NULL;
-	CTIImageHeader * LastImage = NULL;
+	StoredImage * NewImage = NULL;
+	StoredImage * LastImage = NULL;
 
 /* commented by Andrey
     if ( FindImage(lpName, &LastImage) )
@@ -120,7 +120,7 @@ Bool32 CTIImageList::AddImage(const char *lpName, Handle hDIB, uint32_t wFlag)
 		return FALSE;
 	}
 
-	NewImage = new CTIImageHeader(lpName, hDIB, wFlag);
+	NewImage = new StoredImage(lpName, hDIB, wFlag);
 
 	NewImage->SetNext(LastImage->GetNext());
 	LastImage->SetNext(NewImage);
@@ -128,9 +128,9 @@ Bool32 CTIImageList::AddImage(const char *lpName, Handle hDIB, uint32_t wFlag)
 	return TRUE;
 }
 
-Bool32 CTIImageList::GetImage(const char *lpName, Handle* phDIB)
+Bool32 StoredImageList::GetImage(const char *lpName, Handle* phDIB)
 {
-	CTIImageHeader * Image = FindImage(lpName);
+	StoredImage * Image = FindImage(lpName);
 
 	if (Image == NULL)
 	{
@@ -143,10 +143,10 @@ Bool32 CTIImageList::GetImage(const char *lpName, Handle* phDIB)
 	return TRUE;
 }
 
-Bool32 CTIImageList::DeleteImage(const char *lpName)
+Bool32 StoredImageList::DeleteImage(const char *lpName)
 {
-	CTIImageHeader * Previos = NULL;
-	CTIImageHeader * ToDelete = FindImage(lpName, &Previos );
+	StoredImage * Previos = NULL;
+	StoredImage * ToDelete = FindImage(lpName, &Previos );
 
 	if ( ToDelete != NULL  )
 	{
@@ -158,10 +158,10 @@ Bool32 CTIImageList::DeleteImage(const char *lpName)
 	return FALSE;
 }
 
-CTIImageHeader * CTIImageList::FindImage(const char *lpName, CTIImageHeader ** Previos)
+StoredImage * StoredImageList::FindImage(const char *lpName, StoredImage ** Previos)
 {
-	CTIImageHeader * Current = NULL;
-	CTIImageHeader * Prev    = Begin();
+	StoredImage * Current = NULL;
+	StoredImage * Prev    = Begin();
 	char              Buff[CIMAGE_MAX_IMAGE_NAME];
 
 	if ( lpName != NULL && CIMAGE_STRING_LENGHT(lpName) < CIMAGE_MAX_IMAGE_NAME )
@@ -217,9 +217,9 @@ CTIImageHeader * CTIImageList::FindImage(const char *lpName, CTIImageHeader ** P
 // end of file
 
 
-Bool32 CTIImageList::SetImageReadMask(const char *lpName,std::unique_ptr<CTIMask> pAMask)
+Bool32 StoredImageList::SetImageReadMask(const char *lpName,std::unique_ptr<RectangleMask> pAMask)
 {
-	CTIImageHeader * Image = FindImage(lpName);
+	StoredImage * Image = FindImage(lpName);
 
 	if (Image == NULL)
 	{
@@ -232,9 +232,9 @@ Bool32 CTIImageList::SetImageReadMask(const char *lpName,std::unique_ptr<CTIMask
 	return TRUE;
 }
 
-Bool32 CTIImageList::GetImageWriteMask(const char *lpName, PPCTIMask ppWMask, PBool32 pEnMask)
+Bool32 StoredImageList::GetImageWriteMask(const char *lpName, PPCTIMask ppWMask, PBool32 pEnMask)
 {
-	CTIImageHeader * Image = FindImage(lpName);
+	StoredImage * Image = FindImage(lpName);
 
 	if (Image == NULL)
 	{
@@ -248,9 +248,9 @@ Bool32 CTIImageList::GetImageWriteMask(const char *lpName, PPCTIMask ppWMask, PB
 	return TRUE;
 }
 
-Bool32 CTIImageList::GetImageReadMask(const char *lpName, PPCTIMask ppMask, PBool32 pEnMask)
+Bool32 StoredImageList::GetImageReadMask(const char *lpName, PPCTIMask ppMask, PBool32 pEnMask)
 {
-	CTIImageHeader * Image = FindImage(lpName);
+	StoredImage * Image = FindImage(lpName);
 
 	if (Image == NULL)
 	{
@@ -263,9 +263,9 @@ Bool32 CTIImageList::GetImageReadMask(const char *lpName, PPCTIMask ppMask, PBoo
 	return TRUE;
 }
 
-Bool32 CTIImageList::EnableMask(const char *pName, char* pType, Bool32 mEnabled)
+Bool32 StoredImageList::EnableMask(const char *pName, char* pType, Bool32 mEnabled)
 {
-	CTIImageHeader * Image = FindImage(pName);
+	StoredImage * Image = FindImage(pName);
 
 	if (Image == NULL)
 	{
@@ -276,10 +276,10 @@ Bool32 CTIImageList::EnableMask(const char *pName, char* pType, Bool32 mEnabled)
 	return Image->EnableMask(pType, mEnabled);
 }
 
-Bool32 CTIImageList::FindHandle(Handle hImage)
+Bool32 StoredImageList::FindHandle(Handle hImage)
 {
-	CTIImageHeader * Current = NULL;
-	CTIImageHeader * Prev    = Begin();
+	StoredImage * Current = NULL;
+	StoredImage * Prev    = Begin();
 	Bool32 bRet              = FALSE;
 
 	if ( hImage )

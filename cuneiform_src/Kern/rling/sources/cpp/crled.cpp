@@ -54,7 +54,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-// CRLEd.cpp: implementation of the CRLEd class.
+// EdBuffer.cpp: implementation of the EdBuffer class.
 //
 //////////////////////////////////////////////////////////////////////
 #include <string.h>
@@ -64,7 +64,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
 
-CRLEd::CRLEd()
+EdBuffer::EdBuffer()
 {
 	mEdStorage.resize(CRL_ED_BUFFER_SIZE);
 	mEdOutStorage.resize(CRL_ED_BUFFER_SIZE);
@@ -80,17 +80,17 @@ CRLEd::CRLEd()
 	mbReadyToAdd = FALSE;
 }
 
-CRLEd::~CRLEd()
+EdBuffer::~EdBuffer()
 {
 }
 
-void CRLEd::Init()
+void EdBuffer::Init()
 {
 	mpEdFileEnd = mpEdBuffer;
 	mpEdFileBound = &mpEdBuffer[CRL_ED_BUFFER_SIZE];
 }
 
-Bool32 CRLEd::MakeWord(CSTR_rast b, CSTR_rast e, puchar pLanguage)
+Bool32 EdBuffer::MakeWord(CSTR_rast b, CSTR_rast e, puchar pLanguage)
 {
 	uchar           *l,p;
 	CSTR_rast       c;
@@ -195,7 +195,7 @@ Bool32 CRLEd::MakeWord(CSTR_rast b, CSTR_rast e, puchar pLanguage)
 	return TRUE;
 }
 
-Bool32 CRLEd::AddWord(CSTR_rast b, CSTR_rast e, puchar pLanguage)
+Bool32 EdBuffer::AddWord(CSTR_rast b, CSTR_rast e, puchar pLanguage)
 {
 	uchar           *l,p;
 	CSTR_rast       c;
@@ -272,7 +272,7 @@ Bool32 CRLEd::AddWord(CSTR_rast b, CSTR_rast e, puchar pLanguage)
 	return TRUE;
 }
 
-void CRLEd::Write(puchar pP, uint16_t wSize)
+void EdBuffer::Write(puchar pP, uint16_t wSize)
 {
 	if (mpEdFileBound -  mpEdFileEnd < wSize)
     {
@@ -283,7 +283,7 @@ void CRLEd::Write(puchar pP, uint16_t wSize)
 	mpEdFileEnd += wSize;
 }
 
-Bool32 CRLEd::ExcludeToVers(int32_t size, char* pStr)
+Bool32 EdBuffer::ExcludeToVers(int32_t size, char* pStr)
 {
 	uchar  *p,*pe;
 	//struct  vers_ref     vf;
@@ -354,7 +354,7 @@ Bool32 CRLEd::ExcludeToVers(int32_t size, char* pStr)
 	return TRUE;
 }
 
-Rect16 CRLEd::GetRectElement(uint32_t i)
+Rect16 EdBuffer::GetRectElement(uint32_t i)
 {
 	Rect16 Out={0,0,0,0};
 
@@ -365,7 +365,7 @@ Rect16 CRLEd::GetRectElement(uint32_t i)
 	return Out;
 }
 
-RecVersions CRLEd::GetVersElement(uint32_t i, uint32_t * wNVers)
+RecVersions EdBuffer::GetVersElement(uint32_t i, uint32_t * wNVers)
 {
 	RecVersions Out ={0,0,0};
 

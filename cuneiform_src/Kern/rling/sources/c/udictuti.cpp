@@ -172,7 +172,7 @@ int16_t _IsUserDict (char * name)
   int32_t ret;
 
   // was not closed when the header was wrong
-  TeFile f(TGOPEN( (int16_t)VC_STREAM, name, (int16_t)(O_RDONLY|O_BINARY), S_IREAD ));
+  TigerFile f(TGOPEN( (int16_t)VC_STREAM, name, (int16_t)(O_RDONLY|O_BINARY), S_IREAD ));
   if ( f ==-1) {
     return UD_NOTEXIST;
   }

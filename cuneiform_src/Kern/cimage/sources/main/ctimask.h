@@ -54,7 +54,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-// CTIMask.h: interface for the CTIMask class.
+// RectangleMask.h: interface for the RectangleMask class.
 //
 //////////////////////////////////////////////////////////////////////
 
@@ -72,28 +72,29 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ctimemory.h"
 #include "ctimaskline.h"
 ////////////////////////////////////////////////////////////////////////////////////
-class CTIMask;
-typedef CTIMask  *PCTIMask, **PPCTIMask;
+class RectangleMask;
+typedef RectangleMask  *PCTIMask, **PPCTIMask;
 
-class CTIMask
+// A mask of rectangles over an image, kept as rows of segments.
+class RectangleMask
 {
 public:
 	Bool32 GetLine(uint32_t wLine, PPCTIMaskLine ppcLine);
 	Bool32        IsRectOnMask(PCIMAGE_Rect pRect);
 	Bool32        RemoveRectangle(PCIMAGE_Rect pRect);
 	Bool32        AddRectangle(PCIMAGE_Rect pRect);
-	CTIMask(uint32_t Width, uint32_t Height);
-	CTIMask();
+	RectangleMask(uint32_t Width, uint32_t Height);
+	RectangleMask();
 	// owns heap data: not copyable
-	CTIMask(const CTIMask &) = delete;
-	CTIMask & operator=(const CTIMask &) = delete;
-	virtual ~CTIMask();
+	RectangleMask(const RectangleMask &) = delete;
+	RectangleMask & operator=(const RectangleMask &) = delete;
+	virtual ~RectangleMask();
 
 protected:
     uint32_t mwMaskWidth;
 	uint32_t mwMaskHeight;
 	uint32_t mwSegments;
-    CTIMaskLine mcLine;
+    RectangleMaskLine mcLine;
 	uint32_t mwLines;
 private:
 	Bool32 SetPtrToPrevLine(uint32_t wLine, PPCTIMaskLine ppLine);

@@ -68,27 +68,28 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ctimemory.h"
 #include "ctimask.h"
 
-class CTIImageHeader
+// An image in the store: its DIB and the masks that hide parts of it when read or written.
+class StoredImage
 {
 private:
-	CTIImageHeader *          pNext;
+	StoredImage *          pNext;
 	char                      ImageName[CIMAGE_MAX_IMAGE_NAME];
 	PCIMAGEBITMAPINFOHEADER   ImageInfo;
 	void *                    Image;
-	std::unique_ptr<CTIMask>  WriteMask;   // never set: no write masks are made
-	std::unique_ptr<CTIMask>  ReadMask;
+	std::unique_ptr<RectangleMask>  WriteMask;   // never set: no write masks are made
+	std::unique_ptr<RectangleMask>  ReadMask;
 	Bool32                    ImageExternal;
 	Bool32                    mbEnableReadMask;
 	Bool32                    mbEnableWriteMask;
 	Handle                    hImage;
 
 public:
-	CTIImageHeader();
+	StoredImage();
 	// owns heap data: not copyable
-	CTIImageHeader(const CTIImageHeader &) = delete;
-	CTIImageHeader & operator=(const CTIImageHeader &) = delete;
-	CTIImageHeader(const char *lpName, Handle hImagehandle, uint32_t Flag);
-	~CTIImageHeader();
+	StoredImage(const StoredImage &) = delete;
+	StoredImage & operator=(const StoredImage &) = delete;
+	StoredImage(const char *lpName, Handle hImagehandle, uint32_t Flag);
+	~StoredImage();
 
 private:
 
@@ -96,8 +97,8 @@ public:
 	Bool32                    IsMaskEnabled(const char *MaskType);
 	Bool32                    EnableMask(const char *cMaskType, Bool32 mEnabled);
 	Bool32                    CheckName(const char *Name);
-	CTIImageHeader *          GetNext(void) { return pNext; };
-	CTIImageHeader *          SetNext(CTIImageHeader * pSet ) { return (pNext = pSet); };
+	StoredImage *          GetNext(void) { return pNext; };
+	StoredImage *          SetNext(StoredImage * pSet ) { return (pNext = pSet); };
 	void *                    GetImage(void) { return Image; };
 	PCIMAGEBITMAPINFOHEADER   GetImageInfo(void) { return ImageInfo; };
 	Bool32                    IsExtImage(void) { return !IsIntImage(); };
@@ -106,7 +107,7 @@ public:
 	Handle                    SetImageHandle(Handle NewHandle) { return (hImage = NewHandle); };
 	PCTIMask                  GetWriteMask(void){return WriteMask.get(); };
 	// takes the mask over (a previous one is freed)
-	Bool32                    SetReadMask(std::unique_ptr<CTIMask> RMask) { ReadMask = std::move(RMask); return ReadMask != nullptr; };
+	Bool32                    SetReadMask(std::unique_ptr<RectangleMask> RMask) { ReadMask = std::move(RMask); return ReadMask != nullptr; };
 	PCTIMask                  GetReadMask(void) {return ReadMask.get(); };
 };
 # endif    //__CTI_HEADER_H_

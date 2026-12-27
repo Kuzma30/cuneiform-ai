@@ -95,12 +95,13 @@ int32_t TE_file_length(int16_t);
 
 // Owns a handle from TE_open/TE_table_op: closes it when it goes out of
 // scope, also when ErrorExit throws.
-class TeFile {
+// File reading as the Tiger engine did it, for reading the dictionaries.
+class TigerFile {
 public:
-	explicit TeFile(int16_t h) : h_(h) {}
-	~TeFile() { if (h_ >= 0) TE_close(h_); }
-	TeFile(const TeFile&) = delete;
-	TeFile& operator=(const TeFile&) = delete;
+	explicit TigerFile(int16_t h) : h_(h) {}
+	~TigerFile() { if (h_ >= 0) TE_close(h_); }
+	TigerFile(const TigerFile&) = delete;
+	TigerFile& operator=(const TigerFile&) = delete;
 	operator int16_t() const { return h_; }
 private:
 	int16_t h_;

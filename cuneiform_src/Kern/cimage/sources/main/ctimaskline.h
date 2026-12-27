@@ -54,7 +54,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-// CTIMaskLine.h: interface for the CTIMaskLine class.
+// RectangleMaskLine.h: interface for the RectangleMaskLine class.
 //
 //////////////////////////////////////////////////////////////////////
 
@@ -73,10 +73,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ctimemory.h"
 #include "ctimasklinesegment.h"
 ///////////////////////////////////////////////////////////////////////////
-class CTIMaskLine;
-typedef CTIMaskLine *PCTIMaskLine, **PPCTIMaskLine;
+class RectangleMaskLine;
+typedef RectangleMaskLine *PCTIMaskLine, **PPCTIMaskLine;
 ///////////////////////////////////////////////////////////////////////////
-class CTIMaskLine
+// A row of a rectangle mask: its segments.
+class RectangleMaskLine
 {
 public:
 	Bool32        IsSegmentOnLine(PCTIMaskLineSegment pSegm){ return (pSegm->GetStart() >= 0 && pSegm->GetStart() <= (int32_t)mwLenght && pSegm->GetEnd() <= (int32_t)mwLenght); };
@@ -91,22 +92,22 @@ public:
 	Bool32        GetLeftIntersection(PCTIMaskLineSegment pcSegm);
 
 public:
-	CTIMaskLine(uint32_t Lenght, uint32_t nLine, PCTIMaskLineSegment pSegm, PCTIMaskLine pcNextLine);
-	CTIMaskLine(uint32_t Lenght, uint32_t nLine, PCTIMaskLineSegment pSegm);
-	CTIMaskLine(uint32_t Lenght, PCTIMaskLineSegment pSegm);
+	RectangleMaskLine(uint32_t Lenght, uint32_t nLine, PCTIMaskLineSegment pSegm, PCTIMaskLine pcNextLine);
+	RectangleMaskLine(uint32_t Lenght, uint32_t nLine, PCTIMaskLineSegment pSegm);
+	RectangleMaskLine(uint32_t Lenght, PCTIMaskLineSegment pSegm);
 	// owns heap data: not copyable
-	CTIMaskLine(const CTIMaskLine &) = delete;
-	CTIMaskLine & operator=(const CTIMaskLine &) = delete;
-	CTIMaskLine(uint32_t Lenght);
-	CTIMaskLine();
-	virtual ~CTIMaskLine();
+	RectangleMaskLine(const RectangleMaskLine &) = delete;
+	RectangleMaskLine & operator=(const RectangleMaskLine &) = delete;
+	RectangleMaskLine(uint32_t Lenght);
+	RectangleMaskLine();
+	virtual ~RectangleMaskLine();
 
 protected:
     uint32_t mwLenght;
     uint32_t mwSegments;
     PCTIMaskLine mpNext;
 	int32_t mwLine;
-	CTIMaskLineSegment mcFirst;
+	RectangleMaskSegment mcFirst;
 private:
 	Bool32 CheckSegments(void);
 };

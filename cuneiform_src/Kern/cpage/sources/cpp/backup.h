@@ -59,15 +59,16 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "page.h"
 
-class BACKUPPAGE : public PAGE
+// A page with its backups, for CPAGE_BackUp, CPAGE_Undo and CPAGE_Redo.
+class PageWithHistory : public PageRecord
 {
 public:
-	PtrList<PAGE,CPAGE_backup> BackUpPage;
+	PtrList<PageRecord,CPAGE_backup> BackUpPage;
 	CPAGE_backup  hCurBackUp;
 
 public:
-	BACKUPPAGE();
-	virtual ~BACKUPPAGE();
+	PageWithHistory();
+	virtual ~PageWithHistory();
 
 	void Clear();
 	CPAGE_backup BackUp(CPAGE_backup backup = NULL);
@@ -79,7 +80,7 @@ public:
 	Bool32 Restore(Handle from);
 	Bool32 RestoreCompress(Handle from);
 
-	BACKUPPAGE & operator = (BACKUPPAGE & Page);
+	PageWithHistory & operator = (PageWithHistory & Page);
 	inline uint32_t GetCurPos(){ return BackUpPage.GetPos(hCurBackUp);};
 
 

@@ -108,7 +108,7 @@ Bool32 OrtoMove(PRSPreProcessImage Image)
  if(!CIMAGE_ReadDIB(OldImage,&lpDIB,1))
 	  return FALSE;
 
- CTDIB olddib;  // both DIBs are released by their destructors on every return
+ DibImage olddib;  // both DIBs are released by their destructors on every return
  if(!(olddib.SetDIBbyPtr (lpDIB)) )
  {
 	 return FALSE;
@@ -135,7 +135,7 @@ Bool32 OrtoMove(PRSPreProcessImage Image)
  {
   return TRUE;
  }
- CTDIB newdib;
+ DibImage newdib;
  int newwide=oldwide+max_move;
  lpDIB=NULL;
  if(!(newdib.SetExternals(&MyMemAlloc,&MyMemDelete,&MyMemLock,&MyMemUnLock)))

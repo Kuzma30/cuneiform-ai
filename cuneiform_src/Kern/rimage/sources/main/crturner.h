@@ -54,7 +54,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-// СRTurner.h: interface for the CRTurner class.
+// СRTurner.h: interface for the RasterTurner class.
 //
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 //
@@ -73,14 +73,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define CONTINUEPIXEL(a)         if ( !(a) ) continue;
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 //
-class CRTurner
+// Turns by 90, 180 or 270 degrees.
+class RasterTurner
 {
 public:
 	Bool32    TurnDIB(PCTDIB pInDIB, PCTDIB pOutDIB, uint32_t wAngle);
 	Bool32    FreeDIB(void * pDIB);
 	void *    TurnDIB( void * pDIB, uint32_t wAngle);
-	CRTurner();
-	virtual   ~CRTurner();
+	RasterTurner();
+	virtual   ~RasterTurner();
 
 private:
 	Bool32    WriteDIBtoBMP(const char *cName, PCTDIB pDIB);
@@ -108,5 +109,5 @@ protected:
 	uchar     Turn1at90[132][8];
 };
 
-typedef  CRTurner   *PCRTurner,  **PPCRTurner;
+typedef  RasterTurner   *PCRTurner,  **PPCRTurner;
 #endif // !defined(CRTURNER_H__)

@@ -67,9 +67,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
     #endif
 
-   static TSegBambuk* sb_ = NULL;
+   static RowSegmentTable* sb_ = NULL;
 
-Bool        TRasterBambuk::makeIt( TSegBambuk* sb ) //build rasters by segbambuk
+Bool        RasterSegmentTable::makeIt( RowSegmentTable* sb ) //build rasters by segbambuk
 	{
 		BEntry cur_entry, prev_entry;
    	BHandle cur_seg, prev_seg;
@@ -303,7 +303,7 @@ Bool        TRasterBambuk::makeIt( TSegBambuk* sb ) //build rasters by segbambuk
       return TRUE;
 	}
 
-void TRasterBambuk::joinRasters( BEntry first, BEntry second ){
+void RasterSegmentTable::joinRasters( BEntry first, BEntry second ){
 			if ( first != second ){
 				BHandle cur_dash;
 				assert( first 	!= NULLBEntry );

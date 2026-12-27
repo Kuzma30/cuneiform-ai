@@ -60,12 +60,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 
-void DelIn(CPAGE_page hCPage,NegList** proot,int& nRc)
+void DelIn(CPAGE_page hCPage,NegativeList** proot,int& nRc)
 {
- NegList* root=*proot;
- NegList* nowin=root;
- NegList* nowout=root;
- NegList* temp;
+ NegativeList* root=*proot;
+ NegativeList* nowin=root;
+ NegativeList* nowout=root;
+ NegativeList* temp;
  Bool fl_cont;
  Bool vert;
  uchar Data[1000];
@@ -193,15 +193,15 @@ double NegBlack(uchar* pmasp,Rect16 Rc)
  return (double)(count_black)/(double)(w*h);
 }
 
-void CutNegStr(CPAGE_page hCPage,NegList** proot,int& nRc,int skew)
+void CutNegStr(CPAGE_page hCPage,NegativeList** proot,int& nRc,int skew)
 {
  if(nRc<=0)
 	 return;
 
  int h,w;
  uchar* pmasp;
- NegList* now=(*proot);
- NegList* temp;
+ NegativeList* now=(*proot);
+ NegativeList* temp;
  uchar Data[1000];
  Bool fl_cont=FALSE;
  Rect16 Rc;
@@ -261,13 +261,13 @@ void CutNegStr(CPAGE_page hCPage,NegList** proot,int& nRc,int skew)
 }
 
 
-void CutNeg(CPAGE_page hCPage,NegList** proot,int& nRc,int skew)
+void CutNeg(CPAGE_page hCPage,NegativeList** proot,int& nRc,int skew)
 {
  int k;
  int h,w;
  uchar* pmasp;
- NegList* root=(*proot);
- NegList* now=root;
+ NegativeList* root=(*proot);
+ NegativeList* now=root;
  uchar Data[1000];
  Bool fl_cont=FALSE;
  int bytewide;
@@ -279,7 +279,7 @@ void CutNeg(CPAGE_page hCPage,NegList** proot,int& nRc,int skew)
  double proc;
  Bool neg;
  Rect16 Rc;
- NegList* temp;
+ NegativeList* temp;
  int stop;
  uchar* p;
  uchar* pend;
@@ -385,7 +385,7 @@ void CutNeg(CPAGE_page hCPage,NegList** proot,int& nRc,int skew)
               RSELSTR_UnRotateRect(-skew,&Rc,1,(now->neg).rot.Rc,(now->neg).rot.begx,(now->neg).rot.movey,(now->neg).rot.flmovey,(now->neg).rot.hi);
             }
 			temp=NULL;
-			temp=new NegList(Rc);
+			temp=new NegativeList(Rc);
             memcpy(&(temp->neg.rot.Rc),&(now->neg.rot.Rc),size_Rect16);
 			now->AddNeg(temp);
             PostRotate(temp,skew);
@@ -437,11 +437,11 @@ void CutNeg(CPAGE_page hCPage,NegList** proot,int& nRc,int skew)
 
 }
 
-Bool IfNegIn(NegList* root,int nRc,int top,int bottom,int left,int right)
+Bool IfNegIn(NegativeList* root,int nRc,int top,int bottom,int left,int right)
 {
  int i;
  int d_top,d_bot;
- NegList* now=root;
+ NegativeList* now=root;
  int s_top=3*(neg_pg.DPIY+1)/300;
  int s_bot=3*(neg_pg.DPIY+1)/300;
  int neg_top;
@@ -471,10 +471,10 @@ Bool IfNegIn(NegList* root,int nRc,int top,int bottom,int left,int right)
 
 
 
-Bool SearchNegBySize(CCOM_handle hCCOM, CPAGE_page hCPage,NegList** ROOT,int& nRC)
+Bool SearchNegBySize(CCOM_handle hCCOM, CPAGE_page hCPage,NegativeList** ROOT,int& nRC)
 {
- NegList* root=NULL;
- NegList* temp=NULL;
+ NegativeList* root=NULL;
+ NegativeList* temp=NULL;
  Rect16 Rc;
  CCOM_comp * pcomp;
  pcomp = CCOM_GetFirst (hCCOM, NULL);
@@ -488,7 +488,7 @@ Bool SearchNegBySize(CCOM_handle hCCOM, CPAGE_page hCPage,NegList** ROOT,int& nR
  InitRc(&Rc,pcomp);
  if( IsNegSize(Rc.bottom-Rc.top+1,Rc.right-Rc.left+1) )
  {
-   if(!(root=new NegList(Rc) ))
+   if(!(root=new NegativeList(Rc) ))
 	  return FALSE;
    nRC++;
  }
@@ -505,14 +505,14 @@ Bool SearchNegBySize(CCOM_handle hCCOM, CPAGE_page hCPage,NegList** ROOT,int& nR
   {
    if(!root)
    {
-    if(!(root=new NegList(Rc) ))
+    if(!(root=new NegativeList(Rc) ))
 	  return FALSE;
 	nRC++;
    }
    else
    {
     temp=NULL;
-    temp=new NegList(Rc);
+    temp=new NegativeList(Rc);
     root->AddNeg(temp);
     if(temp)
 	{
@@ -528,10 +528,10 @@ Bool SearchNegBySize(CCOM_handle hCCOM, CPAGE_page hCPage,NegList** ROOT,int& nR
 }
 
 
-void SearchNegByBlack(CPAGE_page hCPage,NegList** proot,int& nRC)
+void SearchNegByBlack(CPAGE_page hCPage,NegativeList** proot,int& nRC)
 {
- NegList* now=(*proot);
- NegList* temp;
+ NegativeList* now=(*proot);
+ NegativeList* temp;
  while(now)
  {
   if(!(IsNegBlack(hCPage,now)) )
@@ -592,7 +592,7 @@ Bool IfDrob(CPAGE_page hCPage,Rect16* pRc,int num,CCOM_comp * pdr)
 
 
 
-void NormNeg(CPAGE_page hCPage,NegList* now,NegList** proot,int& nRc)
+void NormNeg(CPAGE_page hCPage,NegativeList* now,NegativeList** proot,int& nRc)
 {
  double black_del;
  int i,j,k;
@@ -980,7 +980,7 @@ Bool IsNegSize(int16_t h,int16_t w)
  return TRUE;
 }
 
-Bool IsNegBlack(CPAGE_page hCPage,NegList* now)
+Bool IsNegBlack(CPAGE_page hCPage,NegativeList* now)
 {
  int i,j,k;
  uchar *pmasp;
@@ -1130,7 +1130,7 @@ void NegInvert(uchar* pmasp,Rect16 N)
 }
 
 
-void PostRotate(NegList* now,int skew)
+void PostRotate(NegativeList* now,int skew)
 {
     Rect16 Rc;
     Rect16 Rect;

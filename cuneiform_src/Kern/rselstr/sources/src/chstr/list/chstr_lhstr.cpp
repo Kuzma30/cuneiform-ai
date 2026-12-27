@@ -56,17 +56,17 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "lhstr.h"
 
-CHstr* CLhstr::Add()
+SpecialString* SpecialStringList::Add()
 {
  if(m_root==NULL)
  {
-  m_root= new CHstr;
+  m_root= new SpecialString;
   m_tail=m_root;
   m_root->next=NULL;
   return m_root;
  }
- CHstr* loc=NULL;
- loc= new CHstr;
+ SpecialString* loc=NULL;
+ loc= new SpecialString;
  if(loc)
  {
   m_tail->next=loc;
@@ -77,27 +77,27 @@ CHstr* CLhstr::Add()
 }
 
 
-CHstr* CLhstr::GetRoot()
+SpecialString* SpecialStringList::GetRoot()
 {
 	return m_root;
 }
 
-CHstr* CLhstr::GetNext(CHstr* hstr)
+SpecialString* SpecialStringList::GetNext(SpecialString* hstr)
 {
  if(!hstr)
 	 return NULL;
  return hstr->next;
 }
 
-CLhstr::CLhstr()
+SpecialStringList::SpecialStringList()
 {
  m_root=NULL;
  m_tail=NULL;
 }
 
-CLhstr::~CLhstr()
+SpecialStringList::~SpecialStringList()
 {
- CHstr* loc;
+ SpecialString* loc;
  while(m_root!=NULL)
  {
 	 loc=m_root->next;
@@ -107,12 +107,12 @@ CLhstr::~CLhstr()
 }
 
 
-CHstr::CHstr()
+SpecialString::SpecialString()
 {
  ImageName=NULL;
 }
 
-CHstr::~CHstr()
+SpecialString::~SpecialString()
 {
  delete[] ImageName;
 }
@@ -121,17 +121,17 @@ CHstr::~CHstr()
 
 
 
-CPrepHstr* CLPrepHstr::Add()
+SpecialStringDraft* SpecialStringDraftList::Add()
 {
  if(m_root==NULL)
  {
-  m_root= new CPrepHstr;
+  m_root= new SpecialStringDraft;
   m_tail=m_root;
   m_root->next=NULL;
   return m_root;
  }
- CPrepHstr* loc=NULL;
- loc= new CPrepHstr;
+ SpecialStringDraft* loc=NULL;
+ loc= new SpecialStringDraft;
  if(loc)
  {
   m_tail->next=loc;
@@ -145,15 +145,15 @@ CPrepHstr* CLPrepHstr::Add()
 
 
 
-CLPrepHstr::CLPrepHstr()
+SpecialStringDraftList::SpecialStringDraftList()
 {
  m_root=NULL;
  m_tail=NULL;
 }
 
-CLPrepHstr::~CLPrepHstr()
+SpecialStringDraftList::~SpecialStringDraftList()
 {
- CPrepHstr* loc;
+ SpecialStringDraft* loc;
  while(m_root!=NULL)
  {
 	 loc=m_root->next;
@@ -162,7 +162,7 @@ CLPrepHstr::~CLPrepHstr()
  }
 }
 
-CPrepHstr::CPrepHstr()
+SpecialStringDraft::SpecialStringDraft()
 {
  hStrCCOM=0;
  pRc=NULL;
@@ -174,7 +174,7 @@ CPrepHstr::CPrepHstr()
  hi=NULL;
 }
 
-CPrepHstr::~CPrepHstr()
+SpecialStringDraft::~SpecialStringDraft()
 {
  if(hStrCCOM)
 	 CCOM_DeleteContainer(hStrCCOM);

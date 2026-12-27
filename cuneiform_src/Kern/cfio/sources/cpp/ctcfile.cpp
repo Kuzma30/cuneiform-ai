@@ -71,13 +71,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ctcclasses.h"
 //////////////////////////////////////////////////////////////////////////////////
 //
-CTCFileHeader::CTCFileHeader():CTCGlobalHeader()
+FileEntry::FileEntry():EntryHeader()
 {
 	pFile = NULL;
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-CTCFileHeader::~CTCFileHeader()
+FileEntry::~FileEntry()
 {
 	if ( GetFile() )
 	{
@@ -86,26 +86,26 @@ CTCFileHeader::~CTCFileHeader()
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-CTCFileHeader::CTCFileHeader(CTCGlobalFile * pNewFile,
+FileEntry::FileEntry(DiskFileRecord * pNewFile,
 							 uint32_t Flag,
-							 Handle Storage):CTCGlobalHeader(NULL,NULL,0)
+							 Handle Storage):EntryHeader(NULL,NULL,0)
 {
 	pFile = pNewFile;
 	SetHandle(AcceptFile(pNewFile));
 	SetFlag(Flag);
-	SetHeaderSize( sizeof( class CTCFileHeader ) );
+	SetHeaderSize( sizeof( class FileEntry ) );
 	AttachToStorage(Storage);
 	BreakName();
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTCFileHeader::DetachFromStorage()
+Bool32 FileEntry::DetachFromStorage()
 {
 	return ((hStorage = NULL) == NULL);
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTCFileHeader::AttachToStorage(Handle Storage)
+Bool32 FileEntry::AttachToStorage(Handle Storage)
 {
 	if ( TRUE /*!IsFlag(CFIO_FILE_LOCKED)*/ )
 	{
@@ -116,7 +116,7 @@ Bool32 CTCFileHeader::AttachToStorage(Handle Storage)
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTCFileHeader::LockToStorage(void)
+Bool32 FileEntry::LockToStorage(void)
 {
 	if ( CanWrite() && GetAttaching() )
 	{
@@ -126,7 +126,7 @@ Bool32 CTCFileHeader::LockToStorage(void)
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-CTCFileList::CTCFileList()
+FileEntryList::FileEntryList()
 {
 	mfFirstItem.SetNext(&mfLastItem);
 	mfFirstItem.SetSize(0);
@@ -140,21 +140,21 @@ CTCFileList::CTCFileList()
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-CTCFileList::~CTCFileList()
+FileEntryList::~FileEntryList()
 {
 	// close the files still open (each header owns its file)
 	while ( pFirst()->GetNext() != pLast() )
 	{
-		CTCFileHeader * Erase = pFirst()->GetNext();
+		FileEntry * Erase = pFirst()->GetNext();
 		pFirst()->SetNext(Erase->GetNext());
 		delete Erase;
 	}
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Handle CTCFileList::AddItem(CTCGlobalFile * pNewFile, uint32_t wNewFlag, Handle Storage)
+Handle FileEntryList::AddItem(DiskFileRecord * pNewFile, uint32_t wNewFlag, Handle Storage)
 {
-	CTCFileHeader * Current, * NewBlock = NULL;
+	FileEntry * Current, * NewBlock = NULL;
 	Handle          NewHandle = pNewFile->GetFileHandle();
 
 	if( !NewHandle )
@@ -166,7 +166,7 @@ Handle CTCFileList::AddItem(CTCGlobalFile * pNewFile, uint32_t wNewFlag, Handle 
 			return NULL;
 		}
 
-	NewBlock = new CTCFileHeader(pNewFile, wNewFlag, Storage);
+	NewBlock = new FileEntry(pNewFile, wNewFlag, Storage);
 	NewBlock->SetNext(Current->GetNext());
 	Current->SetNext(NewBlock);
 	IncreaseFileCounter();
@@ -175,9 +175,9 @@ Handle CTCFileList::AddItem(CTCGlobalFile * pNewFile, uint32_t wNewFlag, Handle 
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTCFileList::DeleteItem(Handle File, uint32_t Flag)
+Bool32 FileEntryList::DeleteItem(Handle File, uint32_t Flag)
 {
-	CTCFileHeader * Current, * Last, * EraseBlock;
+	FileEntry * Current, * Last, * EraseBlock;
 	uint32_t IsOK    = 0;
 
 	for ( Last = Current = pFirst(); Current != pLast(); Current = Current->GetNext() )
@@ -200,10 +200,10 @@ Bool32 CTCFileList::DeleteItem(Handle File, uint32_t Flag)
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-CTCGlobalFile * CTCFileList::GetItem(Handle File)
+DiskFileRecord * FileEntryList::GetItem(Handle File)
 {
-	CTCFileHeader * pCurrent = GetItemHeader(File);
-	CTCGlobalFile * pFounded = NULL;
+	FileEntry * pCurrent = GetItemHeader(File);
+	DiskFileRecord * pFounded = NULL;
 
 	if ( pCurrent )
 	{
@@ -214,9 +214,9 @@ CTCGlobalFile * CTCFileList::GetItem(Handle File)
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-CTCFileHeader * CTCFileList::GetItemHeader(Handle File)
+FileEntry * FileEntryList::GetItemHeader(Handle File)
 {
-	CTCFileHeader * pCurrent;
+	FileEntry * pCurrent;
 
 	for ( pCurrent = pFirst(); pCurrent != pLast(); pCurrent = pCurrent->GetNext())
 	{
@@ -230,10 +230,10 @@ CTCFileHeader * CTCFileList::GetItemHeader(Handle File)
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Handle CTCFileList::FindFile(char* lpFileName)
+Handle FileEntryList::FindFile(char* lpFileName)
 {
-	CTCGlobalFile * pFile;
-	CTCFileHeader * pCurrent;
+	DiskFileRecord * pFile;
+	FileEntry * pCurrent;
 	uint32_t          wComp;
 
 	for ( pCurrent = pFirst(); pCurrent != pLast(); pCurrent = pCurrent->GetNext())

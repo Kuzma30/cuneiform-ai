@@ -120,24 +120,25 @@ struct Negativ
 	}
 };
 
-class NegList;
+class NegativeList;
 
-class NegList
+// The negatives (white text on dark ground) found on a page.
+class NegativeList
 {
 public:
 
    Negativ neg;
 
-   NegList *prev;
-   NegList *next;
+   NegativeList *prev;
+   NegativeList *next;
 
-	NegList(Rect16 init);
+	NegativeList(Rect16 init);
 
-	NegList(const NegList&) = delete;  // owns its arrays
-	NegList& operator=(const NegList&) = delete;
-	~NegList();
+	NegativeList(const NegativeList&) = delete;  // owns its arrays
+	NegativeList& operator=(const NegativeList&) = delete;
+	~NegativeList();
 
-	NegList* GetNext(NegList* neg_l)
+	NegativeList* GetNext(NegativeList* neg_l)
 	{
 		if(!neg_l)
 			return NULL;
@@ -145,7 +146,7 @@ public:
 			return neg_l->next;
 	}
 
-    NegList* GetPrev(NegList* neg_l)
+    NegativeList* GetPrev(NegativeList* neg_l)
 	{
 		if(!neg_l)
 			return NULL;
@@ -153,7 +154,7 @@ public:
 			return neg_l->prev;
 	}
 
-	void AddNeg(NegList *add);
+	void AddNeg(NegativeList *add);
 
 };
 struct RotImageFlags

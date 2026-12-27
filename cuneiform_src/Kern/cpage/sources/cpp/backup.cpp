@@ -56,22 +56,22 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "backup.h"
 
-PtrList<BACKUPPAGE,CPAGE_page>	Page;
+PtrList<PageWithHistory,CPAGE_page>	Page;
 CPAGE_page				hCurPage = NULL;
 
 
 //#################################
-BACKUPPAGE::BACKUPPAGE()
+PageWithHistory::PageWithHistory()
 {
 	hCurBackUp = NULL;
 }
 //#################################
-BACKUPPAGE::~BACKUPPAGE()
+PageWithHistory::~PageWithHistory()
 {
 	BackUpPage.Clear();
 }
 //#################################
-BACKUPPAGE & BACKUPPAGE::operator = (BACKUPPAGE & Page)
+PageWithHistory & PageWithHistory::operator = (PageWithHistory & Page)
 {
 	int count = Page.BackUpPage.GetCount();
 
@@ -85,7 +85,7 @@ BACKUPPAGE & BACKUPPAGE::operator = (BACKUPPAGE & Page)
 		hCurBackUp = BackUpPage.GetHandle(curr);
 	}
 
-	*(PAGE *)this = Page;
+	*(PageRecord *)this = Page;
 
 	return *this;
 }

@@ -74,7 +74,7 @@
 /*----------------------------------------------------------------------------*/
 //Параметры
 
-extern std::unique_ptr<CLhstr> list;
+extern std::unique_ptr<SpecialStringList> list;
 extern Handle StrD;
 extern Handle CutStrV;
 extern Handle StrPix;

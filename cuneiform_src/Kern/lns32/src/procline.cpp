@@ -67,7 +67,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	void SetupHConverter( int right,
 						  int left,
 						  int filter_len,
-                    TSegBambuk* bambuk,
+                    RowSegmentTable* bambuk,
                     Bool include_borders
 						);
 
@@ -86,7 +86,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
                                           // [0..Word16_BIT_SIZE-1]
 	static uint16_t right_pixel_offset_ = 0;
    static Bool include_border_segments_ = TRUE; // if FALSE - segments touching border are ignored
-   static TSegBambuk* bambuk_ptr_ = NULL;       // all line segments
+   static RowSegmentTable* bambuk_ptr_ = NULL;       // all line segments
 	static int filter_len_ = 0;            // segments shorter (or equal) filter_len
 														// are ignored
 
@@ -100,7 +100,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 void SetupHConverter( int 			left,
 					  int 			right,
 					  int 			filter_len,
-                 TSegBambuk*  bambuk,
+                 RowSegmentTable*  bambuk,
                  Bool         include_borders
 							)
  {

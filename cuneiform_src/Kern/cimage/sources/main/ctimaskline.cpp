@@ -54,7 +54,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-// CTIMaskLine.cpp: implementation of the CTIMaskLine class.
+// RectangleMaskLine.cpp: implementation of the RectangleMaskLine class.
 //
 //////////////////////////////////////////////////////////////////////
 
@@ -64,19 +64,19 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
 
-CTIMaskLine::CTIMaskLine()
+RectangleMaskLine::RectangleMaskLine()
             : mwLenght(0),
 			  mwSegments(0),
 			  mpNext(NULL),
 			  mwLine(-1){}
 
-CTIMaskLine::CTIMaskLine(uint32_t Lenght)
+RectangleMaskLine::RectangleMaskLine(uint32_t Lenght)
             : mwLenght(Lenght),
 			  mwSegments(0),
 			  mpNext(NULL),
 			  mwLine(-1){}
 
-CTIMaskLine::CTIMaskLine(uint32_t Lenght, PCTIMaskLineSegment pSegm)
+RectangleMaskLine::RectangleMaskLine(uint32_t Lenght, PCTIMaskLineSegment pSegm)
             : mwLenght(Lenght),
 			  //mcFirst(pSegm),
 			  mwSegments(0),
@@ -86,7 +86,7 @@ CTIMaskLine::CTIMaskLine(uint32_t Lenght, PCTIMaskLineSegment pSegm)
 	AddSegment( pSegm );
 }
 
-CTIMaskLine::CTIMaskLine(uint32_t Lenght, uint32_t nLine, PCTIMaskLineSegment pSegm)
+RectangleMaskLine::RectangleMaskLine(uint32_t Lenght, uint32_t nLine, PCTIMaskLineSegment pSegm)
             : mwLenght(Lenght),
 			  //mcFirst(pSegm),
 			  mwSegments(0),
@@ -96,7 +96,7 @@ CTIMaskLine::CTIMaskLine(uint32_t Lenght, uint32_t nLine, PCTIMaskLineSegment pS
 	AddSegment ( pSegm );
 }
 
-CTIMaskLine::CTIMaskLine(uint32_t Lenght, uint32_t nLine, PCTIMaskLineSegment pSegm, PCTIMaskLine pcNextLine)
+RectangleMaskLine::RectangleMaskLine(uint32_t Lenght, uint32_t nLine, PCTIMaskLineSegment pSegm, PCTIMaskLine pcNextLine)
             : mwLenght(Lenght),
 			  //mcFirst(pSegm),
 			  mwSegments(0),
@@ -106,7 +106,7 @@ CTIMaskLine::CTIMaskLine(uint32_t Lenght, uint32_t nLine, PCTIMaskLineSegment pS
 	AddSegment ( pSegm );
 }
 
-CTIMaskLine::~CTIMaskLine()
+RectangleMaskLine::~RectangleMaskLine()
 {
 	PCTIMaskLineSegment pS = mcFirst.GetNext();
 	PCTIMaskLineSegment pD;
@@ -119,7 +119,7 @@ CTIMaskLine::~CTIMaskLine()
 	}
 }
 /////////////////////////////////////////////////////////////////////////////////////////////
-Bool32 CTIMaskLine::AddSegment(PCTIMaskLineSegment pSegm)
+Bool32 RectangleMaskLine::AddSegment(PCTIMaskLineSegment pSegm)
 {
 	PCTIMaskLineSegment pS = &mcFirst;
 	PCTIMaskLineSegment pL;
@@ -161,7 +161,7 @@ Bool32 CTIMaskLine::AddSegment(PCTIMaskLineSegment pSegm)
 		if ( !Added )
 		{
 			pS = pL->GetNext();
-			pL->SetNext( new CTIMaskLineSegment(pSegm->GetStart(), pSegm->GetEnd()));
+			pL->SetNext( new RectangleMaskSegment(pSegm->GetStart(), pSegm->GetEnd()));
 			(pL->GetNext())->SetNext(pS);
 			mwSegments++;
 			bRet = TRUE;
@@ -176,7 +176,7 @@ Bool32 CTIMaskLine::AddSegment(PCTIMaskLineSegment pSegm)
 	return bRet;
 }
 
-Bool32 CTIMaskLine::RemoveSegment(PCTIMaskLineSegment pSegm)
+Bool32 RectangleMaskLine::RemoveSegment(PCTIMaskLineSegment pSegm)
 {
 	PCTIMaskLineSegment pPS = &mcFirst;
 	PCTIMaskLineSegment pS = pPS->GetNext();
@@ -219,7 +219,7 @@ Bool32 CTIMaskLine::RemoveSegment(PCTIMaskLineSegment pSegm)
 					break;
 				// pSegm лежит внутри pS
 				case CTIMLSEGMINTERSECTIN:
-					pS->SetNext(new CTIMaskLineSegment(pS));
+					pS->SetNext(new RectangleMaskSegment(pS));
 					pS->CutLeftTo(pSegm);
 					pS = (pPS = pS)->GetNext();
 					pS->CutRightTo(pSegm);
@@ -246,7 +246,7 @@ Bool32 CTIMaskLine::RemoveSegment(PCTIMaskLineSegment pSegm)
 	return TRUE;
 }
 
-Bool32 CTIMaskLine::GetLeftIntersection(PCTIMaskLineSegment pcSegm)
+Bool32 RectangleMaskLine::GetLeftIntersection(PCTIMaskLineSegment pcSegm)
 {
 	PCTIMaskLineSegment pL = mcFirst.GetNext();
 	uint32_t  wItype;
@@ -271,7 +271,7 @@ Bool32 CTIMaskLine::GetLeftIntersection(PCTIMaskLineSegment pcSegm)
 	return bInt;
 }
 
-Bool32 CTIMaskLine::CheckSegments()
+Bool32 RectangleMaskLine::CheckSegments()
 {
 	return TRUE;
 }

@@ -54,7 +54,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-// CDezaBinarizator.h: interface for the CDezaBinarizator class.
+// DezaBinarizer.h: interface for the DezaBinarizer class.
 //
 //////////////////////////////////////////////////////////////////////
 
@@ -95,10 +95,11 @@ typedef	struct tagTigerImageInfo
 //
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 //
-class CRIBinarizator;
+class Binarizer;
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 //
-class CDezaBinarizator
+// Binarization by Deza's method.
+class DezaBinarizer
 {
 	#define BUFS 3*1000
     #define SB 256
@@ -107,9 +108,9 @@ class CDezaBinarizator
 public:
 	int32_t CloseTrackBin(void);
 	int32_t GetBinarized(puchar ptbl, uint32_t lenbl);
-	uint32_t OpenTrackBin(PCTBINTigerImageInfo Info, CRIBinarizator * pCaller, uint32_t wdezaFlag);
-	CDezaBinarizator();
-	virtual ~CDezaBinarizator();
+	uint32_t OpenTrackBin(PCTBINTigerImageInfo Info, Binarizer * pCaller, uint32_t wdezaFlag);
+	DezaBinarizer();
+	virtual ~DezaBinarizer();
 
 private:
 	int32_t Get1(void);
@@ -158,13 +159,13 @@ private:
 	int32_t y;
 	int32_t x;
 	int32_t urov[2];
-	CRIBinarizator * mpBinarizatorControl;
+	Binarizer * mpBinarizatorControl;
 	//////////////////////////////////////////////////////////////////////
 	#define  DB_GREYREAD(a,b,c)    mpBinarizatorControl->KronrodImageRead(a,b,c)
 };
 /////////////////////////////////////////////////////
 //
-typedef CDezaBinarizator *PCDezaBinarizator;
+typedef DezaBinarizer *PCDezaBinarizator;
 ///////////////////////////////////////////////////
 //
 #endif // !defined(_CDEZA_BINARIZATOR_H_)

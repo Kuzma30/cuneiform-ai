@@ -89,13 +89,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define   GLOBAL_NEW           new
 #define   GLOBAL_DELETE        delete
 //////////////////////////////////////////////////////////////////////////////////
-class CTCControl
+// The CFIO module itself: memory blocks, open files and storages (several files kept as one).
+class StorageManager
 {
 // data members
 private:
-	CTCMemoryList              MemoryList;
-	CTCFileList                FileList;
-	CTCStorageList             StorageList;
+	MemoryEntryList              MemoryList;
+	FileEntryList                FileList;
+	StorageEntryList             StorageList;
 	char                       szTempFolder[CFIO_MAX_PATH];
 	char                       szFileFolder[CFIO_MAX_PATH];
 	char                       szStorageFolder[CFIO_MAX_PATH];
@@ -104,10 +105,10 @@ private:
 	//uint32_t                     wLowRC;
 
 public:
-	CTCControl();
-	CTCControl(const CTCControl &) = delete;	// owns heap data or files
-	CTCControl & operator=(const CTCControl &) = delete;
-	~CTCControl();
+	StorageManager();
+	StorageManager(const StorageManager &) = delete;	// owns heap data or files
+	StorageManager & operator=(const StorageManager &) = delete;
+	~StorageManager();
 
 // import functions
 public:
@@ -138,7 +139,7 @@ public:
 	uint32_t ReadMemFromStorage(Handle hStorage, char* lpName, Handle * phMem);
 
 private:
-	Handle AddFileInList(CTCGlobalFile * File, uint32_t Flag, Handle Storage);
+	Handle AddFileInList(DiskFileRecord * File, uint32_t Flag, Handle Storage);
 	Handle OpenFileAndAttach(char* lpNAme, uint32_t Flag, Handle Storage = NULL);
 	Handle AllocNewMemory(uint32_t wFlag, uint32_t wSize, Bool32 Global, const char *cOwner, const char* Coment);
 	Bool32 AddNewMemoryInList( Handle hMemory, uint32_t wSize, uint32_t IsGlobal, const char *cOwner, const char *Coment);
@@ -160,18 +161,18 @@ private:
 	uint32_t WriteDataToFile(Handle File, void * lpData, uint32_t Size);
 	Bool32 CloseFileAndDettach(Handle File, uint32_t Flag, Handle Storage);
 	Handle CompliteStorage(Handle Storage, uint32_t Flag);
-	uint32_t WriteItemToStorage(CTCStorageHeader * Storage, void * pItem, uint32_t Size);
-	uint32_t WriteFileToStorage(CTCStorageHeader * Storage, CTCFileHeader * File);
+	uint32_t WriteItemToStorage(StorageEntry * Storage, void * pItem, uint32_t Size);
+	uint32_t WriteFileToStorage(StorageEntry * Storage, FileEntry * File);
 	Bool32 CloseStorageFile(Handle Storage, uint32_t Flag = 0);
 	Bool32 CloseAllStorageFile(Handle Storage, uint32_t Flag);
 	uint32_t CompliteAllStorage(Handle Storage, uint32_t Flag);
 	uint32_t DecompileStorage(Handle Storage);
-	Handle AddStorageInList(CTCGlobalFile * lpNewStorageName, uint32_t wNewFlag);
+	Handle AddStorageInList(DiskFileRecord * lpNewStorageName, uint32_t wNewFlag);
 	Handle OpenNewStorage(char* lpName, uint32_t wFlag);
 	Handle OpenCompliteStorage(char* lpName, uint32_t wFlag);
-	uint32_t ReadFileFromStorage(CTCStorageHeader * Storage, STORAGEITEM * pInfo, CTCGlobalFile ** pFile);
-	uint32_t ReadItemFromStorage(CTCStorageHeader * Storage, void * lpData, uint32_t wSize);
-	char* MakeNameForStorage(char* FileName, CTCStorageHeader * phStorage = NULL, Bool32 KeepName = FALSE);
+	uint32_t ReadFileFromStorage(StorageEntry * Storage, STORAGEITEM * pInfo, DiskFileRecord ** pFile);
+	uint32_t ReadItemFromStorage(StorageEntry * Storage, void * lpData, uint32_t wSize);
+	char* MakeNameForStorage(char* FileName, StorageEntry * phStorage = NULL, Bool32 KeepName = FALSE);
 	char* FileNameToFolder(char* Buffer, char* FolderName, char* FileName, uint32_t Size);
 };
 //////////////////////////////////////////////////////////////////////////////////////////////////

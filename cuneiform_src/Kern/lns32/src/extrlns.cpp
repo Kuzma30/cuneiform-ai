@@ -87,11 +87,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "decl.h"
 
 	/* Implementation ************************/
-	static   THVSegBambuk  *   hvSB = NULL;
-	static   TRasterBambuk *   hRB  = NULL;
-	static   TLinesBambuk  *   hLB  = NULL;
-   static   TRasterBambuk *   vRB  = NULL;
-   static   TLinesBambuk  *   vLB  = NULL;
+	static   HVSegmentTable  *   hvSB = NULL;
+	static   RasterSegmentTable *   hRB  = NULL;
+	static   LineTable  *   hLB  = NULL;
+   static   RasterSegmentTable *   vRB  = NULL;
+   static   LineTable  *   vLB  = NULL;
    /*****************************************/
 
 #include "rombabble.h"
@@ -99,9 +99,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    static RomBubble*	Rptr = NULL;
    static RomBubble*	Rptr2 = NULL;
    static RomBubble*	Rptr3 = NULL;
-   static CRomBabble*	RBlockFirst = NULL;
-   static CRomBabble*	RBlockCurrent = NULL;
-   static CRomBabble*	RBlockPrev = NULL;
+   static BubbleBlock*	RBlockFirst = NULL;
+   static BubbleBlock*	RBlockCurrent = NULL;
+   static BubbleBlock*	RBlockPrev = NULL;
    static int			Romi = 0;
    //******************************************
 
@@ -121,7 +121,7 @@ static void _destroy_lines(void)
 void ExtrLinesInitLNS(void)
 { _destroy_lines();
    //*******************Rom********************
-   RBlockCurrent = new CRomBabble;
+   RBlockCurrent = new BubbleBlock;
    RBlockFirst = RBlockCurrent;
    RBlockPrev = NULL;
    Rptr = new RomBubble;
@@ -169,7 +169,7 @@ static void FillFragmentsCount( int32_t hnd, Bool hor, int16_t* cnt, uchar* qual
 {
 	int16_t Romii;
    int16_t SpacesLength, TotalLength;
-	TLinesBambuk* lb = hor ? hLB : vLB;
+	LineTable* lb = hor ? hLB : vLB;
 
 	TLineInfo & li = lb->linesRoot[hnd];
 	BEntry   lbe = li.linesBambukEntry;
@@ -220,7 +220,7 @@ Err16 ExtrLinesUnderTigerStatic(  int32_t  hor_len, int32_t  ver_len,
    int err_code = ER_NONE;
    int i=0;
 
-   TigerReader tg_rdr;
+   ImageLineReader tg_rdr;
 
    HLiner_Setup(&tg_rdr);
 
@@ -231,7 +231,7 @@ Err16 ExtrLinesUnderTigerStatic(  int32_t  hor_len, int32_t  ver_len,
    int AddX = tg_rdr.wAddX;
    int AddY = tg_rdr.wAddY;
 /* I. build segments bambuk */
-   hvSB = new THVSegBambuk( tg_rdr );
+   hvSB = new HVSegmentTable( tg_rdr );
 	if (hvSB == NULL)   {
       err_code = ER_NOMEMORY;
 		goto ErrorExit;
@@ -244,7 +244,7 @@ Err16 ExtrLinesUnderTigerStatic(  int32_t  hor_len, int32_t  ver_len,
 
 /* II. make horisontal lines */
 	/* build H rasters */
-	hRB = new TRasterBambuk( 	&(hvSB->hBambuk),
+	hRB = new RasterSegmentTable( 	&(hvSB->hBambuk),
 										(BHandle) MAX_H_DASHES_COUNT,   // members
 										(BEntry)  MAX_H_RASTERS_COUNT   // entries
 								  );
@@ -261,7 +261,7 @@ Err16 ExtrLinesUnderTigerStatic(  int32_t  hor_len, int32_t  ver_len,
 
    HLiner_Analyze();
 
-	hLB = new TLinesBambuk( hRB,
+	hLB = new LineTable( hRB,
 									&(hvSB->hBambuk),
 									(BEntry)  MAX_H_LINES_COUNT,
 									FALSE 	// not vertical
@@ -275,11 +275,11 @@ Err16 ExtrLinesUnderTigerStatic(  int32_t  hor_len, int32_t  ver_len,
       err_code = ER_NOMEMORY;
 		goto ErrorExit;
    };
-	*((TXYDim*)hLB) = *((TXYDim*)hvSB);         // 11-05-93 07:24pm
+	*((XYSize*)hLB) = *((XYSize*)hvSB);         // 11-05-93 07:24pm
 
 /* III. make vertical lines */
 	/* build V rasters */
-	vRB = new TRasterBambuk( 	&(hvSB->vBambuk),
+	vRB = new RasterSegmentTable( 	&(hvSB->vBambuk),
 										(BHandle) MAX_V_DASHES_COUNT,  // members
 										(BEntry)  MAX_V_RASTERS_COUNT  // entries
 			  						);
@@ -293,7 +293,7 @@ Err16 ExtrLinesUnderTigerStatic(  int32_t  hor_len, int32_t  ver_len,
    };
 
 	/* build V lines */
-	vLB = new TLinesBambuk( vRB,
+	vLB = new LineTable( vRB,
 									&(hvSB->vBambuk),
 									(BEntry)  MAX_V_LINES_COUNT,
 									TRUE 	// is vertical
@@ -306,10 +306,10 @@ Err16 ExtrLinesUnderTigerStatic(  int32_t  hor_len, int32_t  ver_len,
       err_code = ER_NOMEMORY;
 		goto ErrorExit;
    };
-   *((TXYDim*)vLB) = *((TXYDim*)hvSB);         // 11-05-93 07:24pm
+   *((XYSize*)vLB) = *((XYSize*)hvSB);         // 11-05-93 07:24pm
 ////////////////
-Bool AnalyzeFragments( TLinesBambuk& hLB, TLinesBambuk& vLB);
-Bool AnalyzeFragmentsII( TLinesBambuk& hLB, TLinesBambuk& vLB);
+Bool AnalyzeFragments( LineTable& hLB, LineTable& vLB);
+Bool AnalyzeFragmentsII( LineTable& hLB, LineTable& vLB);
 
    if (!AnalyzeFragments( *hLB, *vLB))
    {

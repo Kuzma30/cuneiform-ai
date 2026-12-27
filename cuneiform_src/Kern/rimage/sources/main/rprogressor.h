@@ -54,7 +54,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-// RProgressor.h: interface for the CRProgressor class.
+// RProgressor.h: interface for the ProgressReporter class.
 //
 //////////////////////////////////////////////////////////////////////
 
@@ -71,7 +71,8 @@ typedef void   (*CRPStart)(void);
 typedef void   (*CRPFinish)(void);
 typedef Bool32 (*CRPStep)(uint32_t);
 
-class CRProgressor
+// Reports progress through the callbacks RIMAGE is given.
+class ProgressReporter
 {
 
 public:
@@ -81,9 +82,9 @@ public:
 
 public:
 	Bool32 SetExternals(CRPStart pStart, CRPFinish pFinish, CRPStep pStep);
-	CRProgressor();
-	CRProgressor( CRPStart pStart, CRPFinish pFinish, CRPStep pStep);
-	virtual ~CRProgressor();
+	ProgressReporter();
+	ProgressReporter( CRPStart pStart, CRPFinish pFinish, CRPStep pStep);
+	virtual ~ProgressReporter();
 
 protected:
 	Handle hBufferForGray;
@@ -95,6 +96,6 @@ protected:
 private:
 };
 ////////////////////////////////////////////////////////////////////////////////
-typedef CRProgressor        *PCRProgressor, **PPCRProgressor;
+typedef ProgressReporter        *PCRProgressor, **PPCRProgressor;
 ////////////////////////////////////////////////////////////////////////////////
 #endif // !defined(_RPROGRESSOR_H__)

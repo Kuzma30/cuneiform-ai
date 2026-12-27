@@ -80,7 +80,7 @@
 static uint16_t gwHeightRC = 0;
 static uint16_t gwLowRC = 0;
 static Handle ghInst = NULL;
-std::unique_ptr<CRLControl> Control_crl;
+std::unique_ptr<SpellChecker> Control_crl;
 ///////////////////////////////////////////////////////////////////////////////////
 void SetReturnCode_rling(uint16_t rc);
 ///////////////////////////////////////////////////////////////////////////////////
@@ -96,7 +96,7 @@ RLINGS_FUNC(Bool32) RLINGS_Init(uint16_t wHeightCode,Handle hStorage)
 {
 	gwHeightRC = wHeightCode;
 
-	Control_crl = std::make_unique<CRLControl>();
+	Control_crl = std::make_unique<SpellChecker>();
 
 	if ( Control_crl )
 #if defined ( __RLING__ )

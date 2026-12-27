@@ -54,7 +54,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-// CTIMaskLineSegment.cpp: implementation of the CTIMaskLineSegment class.
+// RectangleMaskSegment.cpp: implementation of the RectangleMaskSegment class.
 //
 //////////////////////////////////////////////////////////////////////
 
@@ -64,19 +64,19 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
 
-CTIMaskLineSegment::CTIMaskLineSegment()
+RectangleMaskSegment::RectangleMaskSegment()
                    : mpNext(NULL),
 				     mwStart(-1),
 					 mwEnd(-1)
 {
 }
 
-CTIMaskLineSegment::~CTIMaskLineSegment()
+RectangleMaskSegment::~RectangleMaskSegment()
 {
 
 }
 
-CTIMaskLineSegment::CTIMaskLineSegment(int32_t Start, int32_t End)
+RectangleMaskSegment::RectangleMaskSegment(int32_t Start, int32_t End)
                    : mpNext(NULL),
 				     mwStart(-1),
 					 mwEnd(-1)
@@ -88,14 +88,14 @@ CTIMaskLineSegment::CTIMaskLineSegment(int32_t Start, int32_t End)
 	}
 }
 
-CTIMaskLineSegment::CTIMaskLineSegment(PCTIMaskLineSegment pSegm)
+RectangleMaskSegment::RectangleMaskSegment(PCTIMaskLineSegment pSegm)
                    : mpNext(pSegm->GetNext()),
 				     mwStart(pSegm->GetStart()),
 					 mwEnd(pSegm->GetEnd())
 {
 }
 
-uint32_t CTIMaskLineSegment::IsIntersectWith(PCTIMaskLineSegment pSegm)
+uint32_t RectangleMaskSegment::IsIntersectWith(PCTIMaskLineSegment pSegm)
 {
 	uint32_t Intrsct = 0;
 	uint32_t S;
@@ -143,7 +143,7 @@ uint32_t CTIMaskLineSegment::IsIntersectWith(PCTIMaskLineSegment pSegm)
 	return Intrsct;
 }
 
-Bool32 CTIMaskLineSegment::IntersectWith(PCTIMaskLineSegment pSegm)
+Bool32 RectangleMaskSegment::IntersectWith(PCTIMaskLineSegment pSegm)
 {
 	Bool32 bRet = FALSE;
 
@@ -169,7 +169,7 @@ Bool32 CTIMaskLineSegment::IntersectWith(PCTIMaskLineSegment pSegm)
 	return bRet;
 }
 
-Bool32 CTIMaskLineSegment::AddWith(PCTIMaskLineSegment pSegm)
+Bool32 RectangleMaskSegment::AddWith(PCTIMaskLineSegment pSegm)
 {
 	Bool32 bRet = FALSE;
 
@@ -198,7 +198,7 @@ Bool32 CTIMaskLineSegment::AddWith(PCTIMaskLineSegment pSegm)
 	return bRet;
 }
 
-Bool32 CTIMaskLineSegment::CutLeftTo(PCTIMaskLineSegment pSegm)
+Bool32 RectangleMaskSegment::CutLeftTo(PCTIMaskLineSegment pSegm)
 {
 	Bool32 bRet = FALSE;
 
@@ -216,7 +216,7 @@ Bool32 CTIMaskLineSegment::CutLeftTo(PCTIMaskLineSegment pSegm)
 	return bRet;
 }
 
-Bool32 CTIMaskLineSegment::CutRightTo(PCTIMaskLineSegment pSegm)
+Bool32 RectangleMaskSegment::CutRightTo(PCTIMaskLineSegment pSegm)
 {
 	Bool32 bRet = FALSE;
 
@@ -234,7 +234,7 @@ Bool32 CTIMaskLineSegment::CutRightTo(PCTIMaskLineSegment pSegm)
 	return bRet;
 }
 
-int32_t CTIMaskLineSegment::GetPointDirect(uint32_t X)
+int32_t RectangleMaskSegment::GetPointDirect(uint32_t X)
 {
 	int32_t iRet = CTIMLSEGMPOINTIN;
 

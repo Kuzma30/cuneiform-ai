@@ -54,7 +54,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-// CDezaBinarizator.cpp: implementation of the CDezaBinarizator class.
+// DezaBinarizer.cpp: implementation of the DezaBinarizer class.
 //
 //////////////////////////////////////////////////////////////////////
 
@@ -66,7 +66,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
 
-CDezaBinarizator::CDezaBinarizator()
+DezaBinarizer::DezaBinarizer()
 {
 	mpBinarizatorControl = NULL;
 	bWhitePixel = 0;
@@ -77,12 +77,12 @@ CDezaBinarizator::CDezaBinarizator()
 
 }
 
-CDezaBinarizator::~CDezaBinarizator()
+DezaBinarizer::~DezaBinarizer()
 {
 
 }
 
-uint32_t CDezaBinarizator::OpenTrackBin(PCTBINTigerImageInfo Info, CRIBinarizator *pCaller, uint32_t tip1)
+uint32_t DezaBinarizer::OpenTrackBin(PCTBINTigerImageInfo Info, Binarizer *pCaller, uint32_t tip1)
 {
 	int32_t lenpor;
 	int32_t i;
@@ -134,7 +134,7 @@ uint32_t CDezaBinarizator::OpenTrackBin(PCTBINTigerImageInfo Info, CRIBinarizato
 	return(1);
 }
 
-puchar CDezaBinarizator::Black_file(puchar anPblack, int32_t stry)
+puchar DezaBinarizer::Black_file(puchar anPblack, int32_t stry)
 {
 	uint32_t ir = 0;
 	puchar regPtb = ptb;
@@ -177,7 +177,7 @@ puchar CDezaBinarizator::Black_file(puchar anPblack, int32_t stry)
 	*/
 }
 
-int32_t CDezaBinarizator::Our1(int32_t spr)
+int32_t DezaBinarizer::Our1(int32_t spr)
 {
     puchar regPtb;
     uchar regUrov;
@@ -250,7 +250,7 @@ int32_t CDezaBinarizator::Our1(int32_t spr)
 	*/
 }
 
-int32_t CDezaBinarizator::Xygo(int32_t x1, int32_t y1)
+int32_t DezaBinarizer::Xygo(int32_t x1, int32_t y1)
 {
 	if (y1 >= ypor || y1 < 0 || x1 >= spx || x1 < 0)
 		return(0);
@@ -261,7 +261,7 @@ int32_t CDezaBinarizator::Xygo(int32_t x1, int32_t y1)
 	return(1);
 }
 
-int32_t CDezaBinarizator::Grey_black()
+int32_t DezaBinarizer::Grey_black()
 {
 	int32_t spypic, sy2, spybg;
 
@@ -289,7 +289,7 @@ int32_t CDezaBinarizator::Grey_black()
 	return(spybg);
 }
 
-int32_t CDezaBinarizator::Elem_st()
+int32_t DezaBinarizer::Elem_st()
 {
 	int32_t i;
 
@@ -341,7 +341,7 @@ int32_t CDezaBinarizator::Elem_st()
 	return(1);
 }
 
-int32_t CDezaBinarizator::Read_por_first()
+int32_t DezaBinarizer::Read_por_first()
 {
 	int32_t str, i, j;
 
@@ -379,7 +379,7 @@ int32_t CDezaBinarizator::Read_por_first()
 	return(1);
 }
 
-int32_t CDezaBinarizator::Get1()
+int32_t DezaBinarizer::Get1()
 {
 	int32_t i, j, imax, lg1, pg1, lg2, pg2, pgn;
 	int32_t irl, srz, chet[256], srz1, srz2;
@@ -516,7 +516,7 @@ int32_t CDezaBinarizator::Get1()
 	return(0);
 }
 
-void CDezaBinarizator::Right_str()
+void DezaBinarizer::Right_str()
 {
 	shed=0;
 
@@ -534,7 +534,7 @@ void CDezaBinarizator::Right_str()
 	ptb--;
 }
 
-void CDezaBinarizator::Left_str()
+void DezaBinarizer::Left_str()
 {
 	sheds=0;
 	ptb--;
@@ -553,7 +553,7 @@ void CDezaBinarizator::Left_str()
 	ptb++;
 }
 
-void CDezaBinarizator::Stek()
+void DezaBinarizer::Stek()
 {
 	int32_t r, ir;
 
@@ -573,7 +573,7 @@ void CDezaBinarizator::Stek()
 	}
 }
 
-void CDezaBinarizator::Raspred(int32_t str)
+void DezaBinarizer::Raspred(int32_t str)
 {
 	puchar regPtb;
 	uchar regLg0 = lg0;
@@ -613,7 +613,7 @@ void CDezaBinarizator::Raspred(int32_t str)
 	*/
 }
 
-void CDezaBinarizator::Ras1_pred(int32_t str)
+void DezaBinarizer::Ras1_pred(int32_t str)
 {
 	puchar regPtb;
     int32_t i;
@@ -643,7 +643,7 @@ void CDezaBinarizator::Ras1_pred(int32_t str)
 	*/
 }
 
-int32_t CDezaBinarizator::GetBinarized(puchar ptbl, uint32_t lenbl)
+int32_t DezaBinarizer::GetBinarized(puchar ptbl, uint32_t lenbl)
 {
 	int32_t spybr, ret, nstrb1;
 	puchar ptbend;
@@ -692,7 +692,7 @@ int32_t CDezaBinarizator::GetBinarized(puchar ptbl, uint32_t lenbl)
 	} while( TRUE );         //goto GB1;
 }
 
-int32_t CDezaBinarizator::CloseTrackBin()
+int32_t DezaBinarizer::CloseTrackBin()
 {
 	DB_FREE(ptgrey);
 	DB_FREE(ptbosn);

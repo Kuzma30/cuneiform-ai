@@ -54,7 +54,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-// RProgressor.cpp: implementation of the CRProgressor class.
+// RProgressor.cpp: implementation of the ProgressReporter class.
 //
 //////////////////////////////////////////////////////////////////////
 
@@ -65,7 +65,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
 
-CRProgressor::CRProgressor()
+ProgressReporter::ProgressReporter()
 {
 	mfStart  = NULL;
 	mfStep   = NULL;
@@ -74,7 +74,7 @@ CRProgressor::CRProgressor()
 	mwLastPercent = 0;
 }
 
-CRProgressor::CRProgressor( void (*pStart)(void), void (*pFinish)(void), Bool32 (*pStep)(uint32_t))
+ProgressReporter::ProgressReporter( void (*pStart)(void), void (*pFinish)(void), Bool32 (*pStep)(uint32_t))
 {
 	mfStart  = pStart;
 	mfStep   = pStep;
@@ -83,12 +83,12 @@ CRProgressor::CRProgressor( void (*pStart)(void), void (*pFinish)(void), Bool32 
 	mwLastPercent = 0;
 }
 
-CRProgressor::~CRProgressor()
+ProgressReporter::~ProgressReporter()
 {
 	Finish();
 }
 
-Bool32 CRProgressor::Start()
+Bool32 ProgressReporter::Start()
 {
 	if ( !mbProgressStarted && mfStart )
 	{
@@ -99,7 +99,7 @@ Bool32 CRProgressor::Start()
 	return FALSE;
 }
 
-Bool32 CRProgressor::Finish()
+Bool32 ProgressReporter::Finish()
 {
 	if ( mbProgressStarted && mfFinish )
 	{
@@ -112,7 +112,7 @@ Bool32 CRProgressor::Finish()
 	return FALSE;
 }
 
-Bool32 CRProgressor::SetStep(uint32_t wPercent)
+Bool32 ProgressReporter::SetStep(uint32_t wPercent)
 {
 	if ( mbProgressStarted && mfStep )
 	{

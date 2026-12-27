@@ -71,20 +71,20 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ctccontrol.h"
 #include "compat_defs.h"
 //////////////////////////////////////////////////////////////////////////////////
-extern CTCControl * Control_ctc;
+extern StorageManager * Control_ctc;
 //////////////////////////////////////////////////////////////////////////////////
 //
-CTCGlobalHeader::CTCGlobalHeader()
+EntryHeader::EntryHeader()
 {
 	//ASSERT( FALSE );
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-CTCGlobalHeader::CTCGlobalHeader(Handle NewHandle,
+EntryHeader::EntryHeader(Handle NewHandle,
 		                         void * NewData,
 					             uint32_t NewSize,
 					             uint32_t NewFlag,
-					             CTCGlobalHeader * NewNext)
+					             EntryHeader * NewNext)
 {
 	SetHandle(NewHandle);
 	SetData(NewData);
@@ -94,21 +94,21 @@ CTCGlobalHeader::CTCGlobalHeader(Handle NewHandle,
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-CTCGlobalHeader::~CTCGlobalHeader()
+EntryHeader::~EntryHeader()
 {
 
 }
 
 //////////////////////////////////////////////////////////////////////////////////
 //
-CTCGlobalFile::CTCGlobalFile()
+DiskFileRecord::DiskFileRecord()
 {
 	_ASSERT( FALSE );
 	SetHandle(NULL);
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-CTCGlobalFile::CTCGlobalFile(char * Name, uint32_t Flag)
+DiskFileRecord::DiskFileRecord(char * Name, uint32_t Flag)
 {
 	ProvideFileFolder(Name);
 	TranslateFlagToString(Flag);
@@ -139,7 +139,7 @@ CTCGlobalFile::CTCGlobalFile(char * Name, uint32_t Flag)
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-CTCGlobalFile::~CTCGlobalFile()
+DiskFileRecord::~DiskFileRecord()
 {
 	if ( GetHandle() )
 		Close();
@@ -149,7 +149,7 @@ CTCGlobalFile::~CTCGlobalFile()
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTCGlobalFile::IsInString(const char * Flag)
+Bool32 DiskFileRecord::IsInString(const char * Flag)
 {
 	for (char * i = GetFlagString(); *i != 0x00; i++ )
 	{
@@ -167,7 +167,7 @@ Bool32 CTCGlobalFile::IsInString(const char * Flag)
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-uint32_t CTCGlobalFile::Write(void * pData, uint32_t wDataSize, uint32_t wDataCounter)
+uint32_t DiskFileRecord::Write(void * pData, uint32_t wDataSize, uint32_t wDataCounter)
 {
 	if ( IsInString(CFIO_GF_CWRITE) || IsInString(CFIO_GF_CWRITEREAD) ||
 		 IsInString(CFIO_GF_CREADWRITE) || IsInString(CFIO_GF_CAPPEND) ||
@@ -188,7 +188,7 @@ uint32_t CTCGlobalFile::Write(void * pData, uint32_t wDataSize, uint32_t wDataCo
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-uint32_t CTCGlobalFile::Read(void * pData, uint32_t wDataSize, uint32_t wDataCounter)
+uint32_t DiskFileRecord::Read(void * pData, uint32_t wDataSize, uint32_t wDataCounter)
 {
 	if ( IsInString(CFIO_GF_CREAD) || IsInString(CFIO_GF_CWRITEREAD) ||
 		 IsInString(CFIO_GF_CREADWRITE) || IsInString(CFIO_GF_CAPPEND) ||
@@ -207,7 +207,7 @@ uint32_t CTCGlobalFile::Read(void * pData, uint32_t wDataSize, uint32_t wDataCou
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTCGlobalFile::Close()
+Bool32 DiskFileRecord::Close()
 {
 	uint32_t Closet;
 
@@ -250,7 +250,7 @@ Bool32 CTCGlobalFile::Close()
 }
 //////////////////////////////////////////////////////////////////////////////////
 //move file from memroy to disk and delete memory copy
-Bool32 CTCGlobalFile::MoveFromMemory(Handle dFile)
+Bool32 DiskFileRecord::MoveFromMemory(Handle dFile)
 {
 	uint32_t          DataLeft = wMemorySize;
 	uint32_t          wWriteCount = 0;
@@ -287,7 +287,7 @@ Bool32 CTCGlobalFile::MoveFromMemory(Handle dFile)
 //////////////////////////////////////////////////////////////////////////////////
 //
 /*
-Handle CTCGlobalFile::AssemblyToOne()
+Handle DiskFileRecord::AssemblyToOne()
 {
 	uint32_t      DataLeft = wMemorySize;
 	uint32_t      ReadFromCluster;
@@ -332,7 +332,7 @@ Handle CTCGlobalFile::AssemblyToOne()
 */
 //////////////////////////////////////////////////////////////////////////////////
 //
-uint32_t CTCGlobalFile::Seek(uint32_t Position, uint32_t Flag)
+uint32_t DiskFileRecord::Seek(uint32_t Position, uint32_t Flag)
 {
 	int Direction;
 	uint32_t NewSeeker;
@@ -395,7 +395,7 @@ uint32_t CTCGlobalFile::Seek(uint32_t Position, uint32_t Flag)
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-uint32_t CTCGlobalFile::Tell()
+uint32_t DiskFileRecord::Tell()
 {
 	if ( InMemory )
 	{
@@ -408,7 +408,7 @@ uint32_t CTCGlobalFile::Tell()
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-uint32_t CTCGlobalFile::Flush()
+uint32_t DiskFileRecord::Flush()
 {
 	if ( InMemory )
 	{
@@ -421,7 +421,7 @@ uint32_t CTCGlobalFile::Flush()
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-void CTCGlobalFile::TranslateFlagToString(uint32_t Flag)
+void DiskFileRecord::TranslateFlagToString(uint32_t Flag)
 {
 	ClearFlagString();
 
@@ -471,19 +471,19 @@ void CTCGlobalFile::TranslateFlagToString(uint32_t Flag)
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-void CTCGlobalFile::ClearFlagString(void)
+void DiskFileRecord::ClearFlagString(void)
 {
 	CFIO_STRCPY(cFlag,"");
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-void CTCGlobalFile::AddFlagToString(const char * Flag )
+void DiskFileRecord::AddFlagToString(const char * Flag )
 {
 	CFIO_STRCAT(cFlag, Flag);
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-char * CTCGlobalFile::GetFileName(char * lpName)
+char * DiskFileRecord::GetFileName(char * lpName)
 {
 	if ( lpName && CFIO_STRLEN(lpName) <= CFIO_MAX_PATH )
 		CFIO_STRCPY(lpName, cFileName);
@@ -492,7 +492,7 @@ char * CTCGlobalFile::GetFileName(char * lpName)
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-char * CTCGlobalFile::SetFileName(char * lpName )
+char * DiskFileRecord::SetFileName(char * lpName )
 {
 	if ( lpName && CFIO_STRLEN(lpName) <= CFIO_MAX_PATH )
 		CFIO_STRCPY(cFileName, lpName);
@@ -508,7 +508,7 @@ static char Extension[CFIO_MAX_PATH];
 static char Out[CFIO_MAX_PATH];
 //////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTCGlobalFile::ProvideFileFolder(char * lpFileName)
+Bool32 DiskFileRecord::ProvideFileFolder(char * lpFileName)
 {
 /* Given a filename such as "/foo/bar/baz/file.txt" creates the
  * directory "/foo/bar/baz".
@@ -533,7 +533,7 @@ Bool32 CTCGlobalFile::ProvideFileFolder(char * lpFileName)
 //////////////////////////////////////////////////////////////////////////////////
 /////////////////////////memory file//////////////////////////////////////////////
 //
-Handle CTCGlobalFile::CreateNewCluster(PPCFIOMCLUSTER pmcCluster)
+Handle DiskFileRecord::CreateNewCluster(PPCFIOMCLUSTER pmcCluster)
 {
 	PCFIOMCLUSTER pCurrentCluster, pNewCluster;
 	// if not first
@@ -581,7 +581,7 @@ Handle CTCGlobalFile::CreateNewCluster(PPCFIOMCLUSTER pmcCluster)
 }
 ///////////////////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTCGlobalFile::KillLastCluster(PCFIOMCLUSTER pEndCluster)
+Bool32 DiskFileRecord::KillLastCluster(PCFIOMCLUSTER pEndCluster)
 {
 	PCFIOMCLUSTER pCluster, pLastCluster, pNextToDelete;
 
@@ -634,7 +634,7 @@ Bool32 CTCGlobalFile::KillLastCluster(PCFIOMCLUSTER pEndCluster)
 }
 ///////////////////////////////////////////////////////////////////////////////////////////////
 //
-PCFIOMCLUSTER CTCGlobalFile::TakeCluster(Handle hCluster)
+PCFIOMCLUSTER DiskFileRecord::TakeCluster(Handle hCluster)
 {
 	PCFIOMCLUSTER pCurrentCluster;
 
@@ -651,7 +651,7 @@ PCFIOMCLUSTER CTCGlobalFile::TakeCluster(Handle hCluster)
 }
 ///////////////////////////////////////////////////////////////////////////////////////////////
 //
-Handle CTCGlobalFile::GetLastCluster(PPCFIOMCLUSTER pmcCluster)
+Handle DiskFileRecord::GetLastCluster(PPCFIOMCLUSTER pmcCluster)
 {
 	PCFIOMCLUSTER pLastCluster;
 
@@ -673,7 +673,7 @@ Handle CTCGlobalFile::GetLastCluster(PPCFIOMCLUSTER pmcCluster)
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-void * CTCGlobalFile::GetPtrToMemoryCluster(Handle hCluster, PCFIOMCLUSTER pCluster)
+void * DiskFileRecord::GetPtrToMemoryCluster(Handle hCluster, PCFIOMCLUSTER pCluster)
 {
 	PCFIOMCLUSTER pCurrentCluster;
 
@@ -697,7 +697,7 @@ void * CTCGlobalFile::GetPtrToMemoryCluster(Handle hCluster, PCFIOMCLUSTER pClus
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTCGlobalFile::ClosePtrToMemoryCluster(Handle hCluster, PCFIOMCLUSTER pCluster)
+Bool32 DiskFileRecord::ClosePtrToMemoryCluster(Handle hCluster, PCFIOMCLUSTER pCluster)
 {
 	PCFIOMCLUSTER pCurrentCluster;
 
@@ -721,7 +721,7 @@ Bool32 CTCGlobalFile::ClosePtrToMemoryCluster(Handle hCluster, PCFIOMCLUSTER pCl
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-Handle CTCGlobalFile::GetSeekedCluster(PPCFIOMCLUSTER pmcCluster)
+Handle DiskFileRecord::GetSeekedCluster(PPCFIOMCLUSTER pmcCluster)
 {
 	uint32_t FilledClusters = wSeeker/CFIO_GF_MEMORY_FILE_CLUSTER;
 	PCFIOMCLUSTER pCluster;
@@ -767,7 +767,7 @@ Handle CTCGlobalFile::GetSeekedCluster(PPCFIOMCLUSTER pmcCluster)
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-uint32_t CTCGlobalFile::WriteToMemory(void * pData, uint32_t wDataSize, uint32_t wDataCounter)
+uint32_t DiskFileRecord::WriteToMemory(void * pData, uint32_t wDataSize, uint32_t wDataCounter)
 {
 	uint32_t ClusterOffset;
 	uint32_t wAllData = wDataSize * wDataCounter;
@@ -826,7 +826,7 @@ uint32_t CTCGlobalFile::WriteToMemory(void * pData, uint32_t wDataSize, uint32_t
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-uint32_t CTCGlobalFile::ReadFromMemory(void * pData, uint32_t wDataSize, uint32_t wDataCounter)
+uint32_t DiskFileRecord::ReadFromMemory(void * pData, uint32_t wDataSize, uint32_t wDataCounter)
 {
 	uint32_t ClusterOffset;
 	uint32_t wAllData = wDataSize * wDataCounter;

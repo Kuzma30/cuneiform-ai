@@ -143,9 +143,9 @@ RNEG_FUNC(void) RNEG_RecogNeg(CCOM_handle hCCOM, CPAGE_page hCPage,uchar* pImage
  }
 
 
- NegList* root=NULL;
- NegList* now;
- NegList* temp;
+ NegativeList* root=NULL;
+ NegativeList* now;
+ NegativeList* temp;
  int nRC=0;
  int i;
  Bool fl_del_mas_neg;
@@ -459,7 +459,7 @@ RNEG_FUNC(void) RNEG_RecogNeg(CCOM_handle hCCOM, CPAGE_page hCPage,uchar* pImage
 }
 
 
-Bool NegRotate(CPAGE_page hCPage,NegList* root,int nRc,int skew)
+Bool NegRotate(CPAGE_page hCPage,NegativeList* root,int nRc,int skew)
 {
  Bool ret=FALSE;
  int oldskew=skew;
@@ -475,7 +475,7 @@ Bool NegRotate(CPAGE_page hCPage,NegList* root,int nRc,int skew)
  memset (Data, 0, sizeof (Data));
  uchar* pmasp;
 
- NegList* now=root;
+ NegativeList* now=root;
  Rect16 Rc;
  Bool fl_cont;
 
@@ -596,9 +596,9 @@ void DeleteRotateMas(uchar** pmasp,int16_t** begx,int16_t** movey,uchar** flmove
 		*hi=NULL;
 }
 
-Bool IfNeedGlobalRotate(NegList* root,int& skew)
+Bool IfNeedGlobalRotate(NegativeList* root,int& skew)
 {
- NegList* now=root;
+ NegativeList* now=root;
  Rect16 Rc;
  int w;
  int h;
@@ -771,9 +771,9 @@ Bool IfNeedGlobalRotate(NegList* root,int& skew)
  return TRUE;
 }
 
-void UnRotateNeg(NegList* root,int& skew)
+void UnRotateNeg(NegativeList* root,int& skew)
 {
- NegList* now;
+ NegativeList* now;
  now=root;
  while(now)
  {
@@ -842,9 +842,9 @@ void UnRotateNeg(NegList* root,int& skew)
  skew=nIncline;
 }
 
-void CheckNega(NegList* root)
+void CheckNega(NegativeList* root)
 {
- NegList* now;
+ NegativeList* now;
  now=root;
  while(now)
  {
@@ -869,7 +869,7 @@ Bool InitMyImage()
 	if(!CIMAGE_ReadDIB(neg_pg.ImageName,&lpDIB,1))
 		return FALSE;
 
-	CTDIB* ctdib = new CTDIB;
+	DibImage* ctdib = new DibImage;
 	if(!ctdib)
 		return FALSE;
 

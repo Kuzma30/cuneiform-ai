@@ -74,8 +74,8 @@ static uint32_t gwRC = 0;
 //Handle hStrPointed;
 
 
-std::unique_ptr<CLhstr> list;
-std::unique_ptr<CLPrepHstr> prelist;
+std::unique_ptr<SpecialStringList> list;
+std::unique_ptr<SpecialStringDraftList> prelist;
 StrParams str_par;
 
 /////////////////////////////////////////
@@ -133,8 +133,8 @@ RSELSTR_FUNC(Bool32) RSELSTR_Init(uint16_t wHeightCode,HANDLE hStorage)
  list.reset();
  prelist.reset();
 
-// list=new CLhstr;
-// prelist=new CLPrepHstr;
+// list=new SpecialStringList;
+// prelist=new SpecialStringDraftList;
 
  const char *pText;
 

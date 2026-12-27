@@ -59,33 +59,35 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "cline.h"
 
 
-class CInterval;
+class EventInterval;
 
-class CInterval
+// An interval of an event or a cut point along a ruled line.
+class EventInterval
 {
 public:
   DInterval data;
 
-  CInterval* next;
+  EventInterval* next;
 
-  CInterval(){next=NULL;}
+  EventInterval(){next=NULL;}
   void ReleaseChildren() {}
 
 };
 
 
-class CEvent;
+class LineEvent;
 
-class CEvent
+// Where something crosses a ruled line, with the intervals it covers.
+class LineEvent
 {
 public:
   DEvent data;
 
-  LIST<CInterval> m_interval;
+  LIST<EventInterval> m_interval;
 
-  CEvent* next;
+  LineEvent* next;
 
-  CEvent(){next=NULL;};
+  LineEvent(){next=NULL;};
   void ReleaseChildren() { m_interval.ReleaseChain(); }
 
 };
@@ -95,18 +97,19 @@ public:
 #define DirecteDownwards      1
 #define DirectedForBothSides  2
 
-class CCutPoint;
+class LineCutPoint;
 
-class CCutPoint
+// A point where text cuts a ruled line, with its direction.
+class LineCutPoint
 {
 public:
   DCutPoint data;
 
-  LIST<CInterval>  m_interval;
+  LIST<EventInterval>  m_interval;
 
-  CCutPoint* next;
+  LineCutPoint* next;
 
-  CCutPoint(){next=NULL;};
+  LineCutPoint(){next=NULL;};
   void ReleaseChildren() { m_interval.ReleaseChain(); }
 };
 
@@ -114,34 +117,36 @@ public:
 #define  MiddleHasCrossPoint        2
 #define  EndPointHasCrossPoint      4
 
-class CComponent;
+class LineComponent;
 
-class CComponent
+// A component lying on a ruled line.
+class LineComponent
 {
 public:
   DComponent data;
 
-  CComponent* next;
+  LineComponent* next;
 
-  CComponent(){next=NULL;};
+  LineComponent(){next=NULL;};
   void ReleaseChildren() {}
 };
 
 
-class CLine;
+class RuledLine;
 
-class CLine
+// A ruled line: its ends, width and type, with the components on it, its events and cut points.
+class RuledLine
 {
 public:
   DLine data;
 
-  LIST<CEvent>     m_event;                 // фрагменты
-  LIST<CCutPoint>  m_cut_point;             // точки пересечения с ортогональными линиями
-  LIST<CComponent> m_comp;                  // компоненты линии с признаками точек пересечения
+  LIST<LineEvent>     m_event;                 // фрагменты
+  LIST<LineCutPoint>  m_cut_point;             // точки пересечения с ортогональными линиями
+  LIST<LineComponent> m_comp;                  // компоненты линии с признаками точек пересечения
 
- CLine* next;
+ RuledLine* next;
 
-CLine(){next=NULL;};
+RuledLine(){next=NULL;};
 void ReleaseChildren()
 {
 	m_cut_point.FastDel();
@@ -152,17 +157,18 @@ void ReleaseChildren()
 };
 
 
-class CHLine;
+class LineContainer;
 
-class CHLine
+// A container of ruled lines (CLINE_container): table rules and underlines that RLINE and LNS find.
+class LineContainer
 {
 public:
-	LIST<CLine>                   m_line;
+	LIST<RuledLine>                   m_line;
 
-	CHLine* next;
+	LineContainer* next;
 	uint32_t reserv;
 
-	CHLine(){next=NULL;}
+	LineContainer(){next=NULL;}
 	void ReleaseChildren() { m_line.FastDel(); }
 };
 

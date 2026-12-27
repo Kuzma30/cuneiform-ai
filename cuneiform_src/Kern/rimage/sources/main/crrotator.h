@@ -54,7 +54,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-// CRRotator.h: interface for the CRRotator class.
+// RasterRotator.h: interface for the RasterRotator class.
 //
 //////////////////////////////////////////////////////////////////////
 
@@ -69,18 +69,19 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rprogressor.h"	// Added by ClassView
 #include "cttypes.h"	// Added by ClassView
 
-class CRRotator
+// Rotation by any angle.
+class RasterRotator
 {
 #define   CTROTATOR_MIN_TANG             0.0001
 #define   CTROTATOR_MAX_TANG             0.2
 //	static uint32_t    LAtoBytes[512];
 public:
 	Bool32 RotatePoint(int32_t iX, int32_t iY, int32_t * prX, int32_t * prY);
-	CRRotator( PCRProgressor pProgressIndicator);
+	RasterRotator( PCRProgressor pProgressIndicator);
 	Bool32 Roll(PCTDIB cDIBIn, PCTDIB cDIBOut, int32_t Num, int32_t Denum);
 	Bool32 Rotate(PCTDIB cDIBIn, PCTDIB cDIBOut, int32_t Num, int32_t Denum);
-	CRRotator();
-	virtual ~CRRotator();
+	RasterRotator();
+	virtual ~RasterRotator();
 
 private:
 	void ComposeLine4(PCTDIB cDIBIn, int32_t iDirect, uint32_t wLine, uint32_t wBuffLen);
@@ -133,5 +134,5 @@ protected:
 	uint32_t *         VShiftLenght;
 };
 
-typedef CRRotator  *PCRRotator, **PPCRRotator;
+typedef RasterRotator  *PCRRotator, **PPCRRotator;
 #endif // !defined(CRROTATOR_H)

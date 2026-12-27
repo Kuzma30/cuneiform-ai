@@ -54,7 +54,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-// CRRotator.cpp: implementation of the CRRotator class.
+// RasterRotator.cpp: implementation of the RasterRotator class.
 //
 //////////////////////////////////////////////////////////////////////
 #include <memory.h>
@@ -89,7 +89,7 @@ static uchar MaskForLeftShift[9] =
 //////////////////////////////////////////////////////////////////////
 //
 
-void CRRotator::ResetItself()
+void RasterRotator::ResetItself()
 {
 	AtX              = 0;
 	AtY              = 0;
@@ -118,27 +118,27 @@ void CRRotator::ResetItself()
 
 }
 
-CRRotator::CRRotator()
+RasterRotator::RasterRotator()
 {
 	ResetItself();
 }
 //////////////////////////////////////////////////////////////////////
 //
-CRRotator::CRRotator(PCRProgressor pProgressIndicator)
+RasterRotator::RasterRotator(PCRProgressor pProgressIndicator)
 {
 	ResetItself();
 	mpProgressor = pProgressIndicator;
 }
 ///////////////////////////////////////////////////////////////////////////////////////
 //
-CRRotator::~CRRotator()
+RasterRotator::~RasterRotator()
 {
 	FreeWorkBuffers();
 }
 ///////////////////////////////////////////////////////////////////////////////////////
 //
 
-Bool32 CRRotator::Rotate(PCTDIB cDIBIn, PCTDIB cDIBOut, int32_t Num, int32_t Denum)
+Bool32 RasterRotator::Rotate(PCTDIB cDIBIn, PCTDIB cDIBOut, int32_t Num, int32_t Denum)
 {
 	Bool32  Ret = FALSE;
 	long double   fNum    = (long double)Num;
@@ -201,7 +201,7 @@ Bool32 CRRotator::Rotate(PCTDIB cDIBIn, PCTDIB cDIBOut, int32_t Num, int32_t Den
 	return Ret;
 }
 /////////////////////////////////////////////////////////////////////////////////////////////////////
-Bool32 CRRotator::Descew(PCTDIB cDIBIn, PCTDIB cDIBOut )
+Bool32 RasterRotator::Descew(PCTDIB cDIBIn, PCTDIB cDIBOut )
 {
 	# ifndef MAX
 	#    define     MAX(a,b)             ( (a) > (b) ? (a) : (b) )
@@ -283,7 +283,7 @@ Bool32 CRRotator::Descew(PCTDIB cDIBIn, PCTDIB cDIBOut )
 	return Ret;
 }
 
-void CRRotator::ComposeLineLA(PCTDIB cDIBIn, int32_t iDirect, uint32_t wLine, uint32_t wBuffLen)
+void RasterRotator::ComposeLineLA(PCTDIB cDIBIn, int32_t iDirect, uint32_t wLine, uint32_t wBuffLen)
 {
 	uint32_t j;
 	uint32_t StartByte;
@@ -360,7 +360,7 @@ void CRRotator::ComposeLineLA(PCTDIB cDIBIn, int32_t iDirect, uint32_t wLine, ui
 	}
 }
 
-void CRRotator::ComposeLine4(PCTDIB cDIBIn, int32_t iDirect, uint32_t wLine, uint32_t wBuffLen)
+void RasterRotator::ComposeLine4(PCTDIB cDIBIn, int32_t iDirect, uint32_t wLine, uint32_t wBuffLen)
 {
 	uint32_t j;
 	uint32_t StartByte;
@@ -431,7 +431,7 @@ void CRRotator::ComposeLine4(PCTDIB cDIBIn, int32_t iDirect, uint32_t wLine, uin
 	}
 }
 
-void CRRotator::SetEndLineLA(uint32_t Line, uint32_t wLineW, uint32_t wLineBytes)
+void RasterRotator::SetEndLineLA(uint32_t Line, uint32_t wLineW, uint32_t wLineBytes)
 {
 	uint32_t StartByte = wLineW/8 + HShiftTable[Line]/8;
 	uint32_t EndByte   = wLineBytes;
@@ -452,7 +452,7 @@ void CRRotator::SetEndLineLA(uint32_t Line, uint32_t wLineW, uint32_t wLineBytes
 		*(BufferForGray + StartByte) = LastByte;
 }
 
-void CRRotator::PrepareTables( uint32_t wMax, uint32_t wCheck)
+void RasterRotator::PrepareTables( uint32_t wMax, uint32_t wCheck)
 {
 	uint32_t i;
 	int32_t  Shift;
@@ -484,7 +484,7 @@ void CRRotator::PrepareTables( uint32_t wMax, uint32_t wCheck)
 	}
 }
 
-void CRRotator::ShiftLineLA(uint32_t LocalShift, uint32_t wBytesTo )
+void RasterRotator::ShiftLineLA(uint32_t LocalShift, uint32_t wBytesTo )
 {
 	uint32_t LocalUnshift = 8 - LocalShift;
 	uint32_t ShiftedByte;
@@ -503,7 +503,7 @@ void CRRotator::ShiftLineLA(uint32_t LocalShift, uint32_t wBytesTo )
 
 }
 /////////////////////////////////////////////////////////////////////////////////////////////////////
-Bool32 CRRotator::ConstructOutDIB(PCTDIB cDIBIn, PCTDIB cDIBOut, Bool32 Gray)
+Bool32 RasterRotator::ConstructOutDIB(PCTDIB cDIBIn, PCTDIB cDIBOut, Bool32 Gray)
 {
 	uint32_t  NewWidth;
 	uint32_t  NewHeigth;
@@ -600,7 +600,7 @@ Bool32 CRRotator::ConstructOutDIB(PCTDIB cDIBIn, PCTDIB cDIBOut, Bool32 Gray)
 
 
 
-void CRRotator::AllocWorkBuffers(uint32_t wStringBufferRange)
+void RasterRotator::AllocWorkBuffers(uint32_t wStringBufferRange)
 {
 	if (mwTablesRange)
 	{
@@ -622,7 +622,7 @@ void CRRotator::AllocWorkBuffers(uint32_t wStringBufferRange)
 }
 
 
-void CRRotator::FreeWorkBuffers()
+void RasterRotator::FreeWorkBuffers()
 {
 	mwTablesRange = 0;
 
@@ -655,7 +655,7 @@ void CRRotator::FreeWorkBuffers()
 	}
 }
 
-Bool32 CRRotator::RotatePoint(int32_t iX, int32_t iY, int32_t * prX, int32_t * prY)
+Bool32 RasterRotator::RotatePoint(int32_t iX, int32_t iY, int32_t * prX, int32_t * prY)
 {
 	int32_t tY;
 
@@ -701,7 +701,7 @@ Bool32 CRRotator::RotatePoint(int32_t iX, int32_t iY, int32_t * prX, int32_t * p
 	return FALSE;
 }
 
-void CRRotator::ComposeLineG(PCTDIB cDIBIn, int32_t iDirect, uint32_t wLine, uint32_t wBuffLen)
+void RasterRotator::ComposeLineG(PCTDIB cDIBIn, int32_t iDirect, uint32_t wLine, uint32_t wBuffLen)
 {
 	uint32_t j;
 	uint32_t StartByte;

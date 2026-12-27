@@ -60,7 +60,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define MaxNumberOfBabbles 100
 
-class CRomBabble
+// A block of RomBubble records (a memory pool for line search), blocks linked in a list.
+class BubbleBlock
 {
 
 private:
@@ -69,12 +70,12 @@ private:
 public:
 	int			Max;
 	int			Current;
-	CRomBabble* next;
+	BubbleBlock* next;
 	RomBubble   Data[MaxNumberOfBabbles];
 
 public:
 
-CRomBabble		(  );
-//~CRomBabble		( void ) {};
+BubbleBlock		(  );
+//~BubbleBlock		( void ) {};
 
 };

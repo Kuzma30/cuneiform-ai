@@ -80,7 +80,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-CTIControl::CTIControl()
+ImageStore::ImageStore()
 {
 	mbSourceDIBCopy = FALSE;
 	hCBImage      = NULL;
@@ -119,14 +119,14 @@ CTIControl::CTIControl()
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-CTIControl::~CTIControl()
+ImageStore::~ImageStore()
 {
 	FreeBuffers();
 
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTIControl::WriteCBImage(char*  lpName, CIMAGEIMAGECALLBACK Cbk )
+Bool32 ImageStore::WriteCBImage(char*  lpName, CIMAGEIMAGECALLBACK Cbk )
 {
 	Handle hNewDIB;
 	Bool32 Ret;
@@ -166,14 +166,14 @@ Bool32 CTIControl::WriteCBImage(char*  lpName, CIMAGEIMAGECALLBACK Cbk )
 		strncpy(mCBWName, lpName, CIMAGE_MAX_IMAGE_NAME - 1);
 	}
 	// этот в качестве буфера для закидывания по одной строке
-	mCBWSourceDIB.reset(new CTDIB);
+	mCBWSourceDIB.reset(new DibImage);
 	// а этот будет основным
-	mCBWDestianationDIB.reset(new CTDIB);
+	mCBWDestianationDIB.reset(new DibImage);
 	// Free both and end the write on every return (the error returns used
 	// to keep them, which made every later WriteCBImage fail).
 	struct EndWrite
 	{
-		CTIControl * c;
+		ImageStore * c;
 		~EndWrite()
 		{
 			c->mCBWSourceDIB.reset();
@@ -295,7 +295,7 @@ Bool32 CTIControl::WriteCBImage(char*  lpName, CIMAGEIMAGECALLBACK Cbk )
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTIControl::GetCBImage (char*  lpName, PCIMAGEIMAGECALLBACK pCbk)
+Bool32 ImageStore::GetCBImage (char*  lpName, PCIMAGEIMAGECALLBACK pCbk)
 {
 	Handle  hImage = NULL;
 
@@ -311,7 +311,7 @@ Bool32 CTIControl::GetCBImage (char*  lpName, PCIMAGEIMAGECALLBACK pCbk)
 	}
 
 #ifdef CIMAGE_DUMP_ENABLE
-	CTDIB  DebugDIB;
+	DibImage  DebugDIB;
 	DebugDIB.SetDIBbyPtr(hImage);
 	//WriteDIBtoBMP("Allex.CBReaded.bmp",&DebugDIB);
 #endif
@@ -336,7 +336,7 @@ Bool32 CTIControl::GetCBImage (char*  lpName, PCIMAGEIMAGECALLBACK pCbk)
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTIControl::SetDIB(char*  lpName, Handle hDIB, uint32_t wFlag)
+Bool32 ImageStore::SetDIB(char*  lpName, Handle hDIB, uint32_t wFlag)
 {
 	Handle  hImage = NULL;
 
@@ -357,7 +357,7 @@ Bool32 CTIControl::SetDIB(char*  lpName, Handle hDIB, uint32_t wFlag)
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTIControl::GetDIB(char*  lpName, Handle* phDIB, uint32_t wFlag)
+Bool32 ImageStore::GetDIB(char*  lpName, Handle* phDIB, uint32_t wFlag)
 {
 	Handle  hImage = NULL;  // Handle
 
@@ -392,10 +392,10 @@ Bool32 CTIControl::GetDIB(char*  lpName, Handle* phDIB, uint32_t wFlag)
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTIControl::GetImage(char*  lpName, PCIMAGE_InfoDataInGet lpIn, PCIMAGE_InfoDataOutGet lplpOut)
+Bool32 ImageStore::GetImage(char*  lpName, PCIMAGE_InfoDataInGet lpIn, PCIMAGE_InfoDataOutGet lplpOut)
 {
 	Bool32   bRet = FALSE;
-	CTDIB    DscDIB;
+	DibImage    DscDIB;
 	PCTDIB   pDscDIB = &DscDIB;
 	void*    pDIBMemory;
 	int32_t    iY;
@@ -477,7 +477,7 @@ Bool32 CTIControl::GetImage(char*  lpName, PCIMAGE_InfoDataInGet lpIn, PCIMAGE_I
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTIControl::GetImageInfo(char*  lpName, PCIMAGEBITMAPINFOHEADER lpBIH)
+Bool32 ImageStore::GetImageInfo(char*  lpName, PCIMAGEBITMAPINFOHEADER lpBIH)
 {
 	Handle hImage = NULL;
 	void * pDIB;
@@ -502,20 +502,20 @@ Bool32 CTIControl::GetImageInfo(char*  lpName, PCIMAGEBITMAPINFOHEADER lpBIH)
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTIControl::RemoveImage(char*  lpName)
+Bool32 ImageStore::RemoveImage(char*  lpName)
 {
 	return mlImages.DeleteImage(lpName);
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTIControl::CopyDIB(Handle hSrc, Handle* phCopyedDib)
+Bool32 ImageStore::CopyDIB(Handle hSrc, Handle* phCopyedDib)
 {
 	void *         pSrc = NULL;
 	void *         pDsc = NULL;
 	Handle         hDsc = NULL;
 	uint32_t         DIBSize = 0;
-	CTDIB          SrcDIB;
-	CTDIB          DscDIB;
+	DibImage          SrcDIB;
+	DibImage          DscDIB;
 	PCTDIB         pcSrcDIB = &SrcDIB;
 	PCTDIB         pcDscDIB = &DscDIB;
 
@@ -570,7 +570,7 @@ Bool32 CTIControl::CopyDIB(Handle hSrc, Handle* phCopyedDib)
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTIControl::GetFrame(PCTDIB pSrcDIB, PCTDIB pDscDIB, PCIMAGE_InfoDataInGet pIn, puchar pMask)
+Bool32 ImageStore::GetFrame(PCTDIB pSrcDIB, PCTDIB pDscDIB, PCIMAGE_InfoDataInGet pIn, puchar pMask)
 {
 	if ( pSrcDIB == NULL || pDscDIB == NULL )
 	{
@@ -603,7 +603,7 @@ Bool32 CTIControl::GetFrame(PCTDIB pSrcDIB, PCTDIB pDscDIB, PCIMAGE_InfoDataInGe
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTIControl::CopyToFrame(PCTDIB pSrcDIB, PCTDIB pDscDIB, PCIMAGE_InfoDataInGet pFrameInfo, puchar pMask)
+Bool32 ImageStore::CopyToFrame(PCTDIB pSrcDIB, PCTDIB pDscDIB, PCIMAGE_InfoDataInGet pFrameInfo, puchar pMask)
 {
 	uint32_t StartY = pFrameInfo->dwY;
 	uint32_t EndY   = StartY + pFrameInfo->dwHeight;
@@ -641,7 +641,7 @@ Bool32 CTIControl::CopyToFrame(PCTDIB pSrcDIB, PCTDIB pDscDIB, PCIMAGE_InfoDataI
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTIControl::CopyFromFrame(PCTDIB pSrcDIB, PCTDIB pDscDIB, PCIMAGE_InfoDataInReplace pFrameIn)
+Bool32 ImageStore::CopyFromFrame(PCTDIB pSrcDIB, PCTDIB pDscDIB, PCIMAGE_InfoDataInReplace pFrameIn)
 {
 	uint32_t StartY = pFrameIn->dwY;
 	uint32_t EndY   = StartY + pFrameIn->dwHeight;
@@ -674,7 +674,7 @@ Bool32 CTIControl::CopyFromFrame(PCTDIB pSrcDIB, PCTDIB pDscDIB, PCIMAGE_InfoDat
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTIControl::ApplayBitMaskToDIB(puchar pMask, PCTDIB pDIB)
+Bool32 ImageStore::ApplayBitMaskToDIB(puchar pMask, PCTDIB pDIB)
 {
 	if ( pMask == 0 )
 	{
@@ -824,7 +824,7 @@ Bool32 CTIControl::ApplayBitMaskToDIB(puchar pMask, PCTDIB pDIB)
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTIControl::SetFrame(PCTDIB pSrcDIB, PCTDIB pDscDIB, PCIMAGE_InfoDataInReplace pIn)
+Bool32 ImageStore::SetFrame(PCTDIB pSrcDIB, PCTDIB pDscDIB, PCIMAGE_InfoDataInReplace pIn)
 {
 	uint32_t wFrameSize;
 
@@ -859,7 +859,7 @@ Bool32 CTIControl::SetFrame(PCTDIB pSrcDIB, PCTDIB pDscDIB, PCIMAGE_InfoDataInRe
 }
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTIControl::CBImageOpen(PCIMAGE_ImageInfo lpImageInfo)
+Bool32 ImageStore::CBImageOpen(PCIMAGE_ImageInfo lpImageInfo)
 {
 	uint32_t wFrgb;
 	uint32_t wSrgb;
@@ -895,8 +895,8 @@ Bool32 CTIControl::CBImageOpen(PCIMAGE_ImageInfo lpImageInfo)
 		return FALSE;
 	}
 
-	mCBSourceDIB.reset(new CTDIB);
-	mCBDestianationDIB.reset(new CTDIB);
+	mCBSourceDIB.reset(new DibImage);
+	mCBDestianationDIB.reset(new DibImage);
 
 	if ( mCBSourceDIB->SetDIBbyPtr(pCBImage) )
 	{
@@ -936,7 +936,7 @@ Bool32 CTIControl::CBImageOpen(PCIMAGE_ImageInfo lpImageInfo)
 }
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-uint32_t CTIControl::CBImageRead(char*  lpBuff, uint32_t wMaxSize)
+uint32_t ImageStore::CBImageRead(char*  lpBuff, uint32_t wMaxSize)
 {
 	CIMAGE_InfoDataInGet   InFrame;
 	uint32_t                 LinesAtOnce;
@@ -984,7 +984,7 @@ uint32_t CTIControl::CBImageRead(char*  lpBuff, uint32_t wMaxSize)
 }
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTIControl::CBImageClose(void)
+Bool32 ImageStore::CBImageClose(void)
 {
 	if ( hCBImage )
 		CIMAGEUnlock(hCBImage);
@@ -1003,7 +1003,7 @@ Bool32 CTIControl::CBImageClose(void)
 }
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CTIControl::FreeAlloced(Handle hDIB)
+Bool32 ImageStore::FreeAlloced(Handle hDIB)
 {
 	if (hDIB == NULL)
 	{
@@ -1025,12 +1025,12 @@ Bool32 CTIControl::FreeAlloced(Handle hDIB)
 	return TRUE;
 }
 
-Bool32 CTIControl::GetDIBFromImage(char* lpName, PCIMAGE_InfoDataInGet lpIn, pchar *pDIB)
+Bool32 ImageStore::GetDIBFromImage(char* lpName, PCIMAGE_InfoDataInGet lpIn, pchar *pDIB)
 {
 	Handle hImage = NULL;
 	void * pImage = NULL;
 	Bool32   bRet = FALSE;
-	CTDIB    SrcDIB;
+	DibImage    SrcDIB;
 	PCTDIB   pSrcDIB;
 	uint32_t   wResolutionX;
 	uint32_t   wResolutionY;
@@ -1057,7 +1057,7 @@ Bool32 CTIControl::GetDIBFromImage(char* lpName, PCIMAGE_InfoDataInGet lpIn, pch
 
 	//инициализируем ctdib-чики
 	pSrcDIB = &SrcDIB;
-	mpDIBFromImage.reset(new CTDIB);
+	mpDIBFromImage.reset(new DibImage);
 
 	if ( pSrcDIB->SetDIBbyPtr(pImage) &&
 		 pSrcDIB->GetResolutionDPM(&wResolutionX, &wResolutionY) )
@@ -1099,7 +1099,7 @@ Bool32 CTIControl::GetDIBFromImage(char* lpName, PCIMAGE_InfoDataInGet lpIn, pch
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 // end of file
 
-Bool32 CTIControl::FreeBuffers()
+Bool32 ImageStore::FreeBuffers()
 {
 	Bool32 bCrashedDIB = FALSE;
 
@@ -1133,7 +1133,7 @@ Bool32 CTIControl::FreeBuffers()
 	return TRUE;
 }
 
-Bool32 CTIControl::CheckInData(PCTDIB pDIB, PCIMAGE_InfoDataInGet lpIn, PCIMAGE_InfoDataInGet lpNewIn)
+Bool32 ImageStore::CheckInData(PCTDIB pDIB, PCIMAGE_InfoDataInGet lpIn, PCIMAGE_InfoDataInGet lpNewIn)
 {
 	int32_t * NewX = (int32_t *)(lpNewIn ? &lpNewIn->dwX : &lpIn->dwX);
 	int32_t * NewY = (int32_t *)(lpNewIn ? &lpNewIn->dwY : &lpIn->dwY);
@@ -1210,7 +1210,7 @@ Bool32 CTIControl::CheckInData(PCTDIB pDIB, PCIMAGE_InfoDataInGet lpIn, PCIMAGE_
 	return TRUE;
 }
 
-Bool32 CTIControl::WriteDIBtoBMP(const char *cName, PCTDIB pDIB)
+Bool32 ImageStore::WriteDIBtoBMP(const char *cName, PCTDIB pDIB)
 {
 #ifdef CIMAGE_DUMP_ENABLE
 
@@ -1233,17 +1233,17 @@ Bool32 CTIControl::WriteDIBtoBMP(const char *cName, PCTDIB pDIB)
 
 
 
-Bool32 CTIControl::AddReadRectangles(char* lpName, uint32_t wNumber, PCIMAGE_Rect pFirst)
+Bool32 ImageStore::AddReadRectangles(char* lpName, uint32_t wNumber, PCIMAGE_Rect pFirst)
 {
 	return AddRectsToMask(lpName, wNumber, pFirst, "r");
 }
 
-Bool32 CTIControl::RemoveReadRectangles(char* lpName, uint32_t wNumber, PCIMAGE_Rect pFirst)
+Bool32 ImageStore::RemoveReadRectangles(char* lpName, uint32_t wNumber, PCIMAGE_Rect pFirst)
 {
 	return RemoveRectsFromMask(lpName, wNumber, pFirst, "r");
 }
 
-Bool32 CTIControl::OpenDIBFromList(char* lpName, Handle* phImage)
+Bool32 ImageStore::OpenDIBFromList(char* lpName, Handle* phImage)
 {
 	mlImages.GetImage(lpName, phImage);
 	//ALLEX Mask
@@ -1260,7 +1260,7 @@ Bool32 CTIControl::OpenDIBFromList(char* lpName, Handle* phImage)
 	return TRUE;
 }
 
-Bool32 CTIControl::OpenMaskFromList(const char *lpName, PPCTIMask ppMask, PBool32 pEnMask, const char *pcType)
+Bool32 ImageStore::OpenMaskFromList(const char *lpName, PPCTIMask ppMask, PBool32 pEnMask, const char *pcType)
 {
 	Bool32 bRet;
 
@@ -1277,7 +1277,7 @@ Bool32 CTIControl::OpenMaskFromList(const char *lpName, PPCTIMask ppMask, PBool3
 }
 
 
-Bool32 CTIControl::OpenDIBFromList(const char *lpName, PCTDIB pcDIB)
+Bool32 ImageStore::OpenDIBFromList(const char *lpName, PCTDIB pcDIB)
 {
 	Handle hDIB;
 
@@ -1296,7 +1296,7 @@ Bool32 CTIControl::OpenDIBFromList(const char *lpName, PCTDIB pcDIB)
 	return pcDIB->SetDIBbyPtr(CIMAGELock(hDIB));
 }
 
-Bool32 CTIControl::CloseDIBFromList(PCTDIB pDIB)
+Bool32 ImageStore::CloseDIBFromList(PCTDIB pDIB)
 {
 	Handle hDIB;
 
@@ -1308,7 +1308,7 @@ Bool32 CTIControl::CloseDIBFromList(PCTDIB pDIB)
 	return TRUE;
 }
 
-Bool32 CTIControl::AddRectsToMask(const char *lpName, uint32_t wNumber, PCIMAGE_Rect pFirstRect, const char *pcType)
+Bool32 ImageStore::AddRectsToMask(const char *lpName, uint32_t wNumber, PCIMAGE_Rect pFirstRect, const char *pcType)
 {
 	Bool32 bRet = FALSE;
 	PCTIMask pMask;
@@ -1323,12 +1323,12 @@ Bool32 CTIControl::AddRectsToMask(const char *lpName, uint32_t wNumber, PCIMAGE_
 
 	if ( pMask == NULL )
 	{
-		CTDIB   DIB;
+		DibImage   DIB;
 
 		if ( !OpenDIBFromList(lpName, &DIB) )
 			return FALSE;
 
-		std::unique_ptr<CTIMask> NewMask(new CTIMask(DIB.GetLineWidth(), DIB.GetLinesNumber()));
+		std::unique_ptr<RectangleMask> NewMask(new RectangleMask(DIB.GetLineWidth(), DIB.GetLinesNumber()));
 		pMask = NewMask.get();
 		CloseDIBFromList(&DIB);
 
@@ -1350,7 +1350,7 @@ Bool32 CTIControl::AddRectsToMask(const char *lpName, uint32_t wNumber, PCIMAGE_
 	return bRet;
 }
 
-Bool32 CTIControl::RemoveRectsFromMask(const char *lpName, uint32_t wNumber, PCIMAGE_Rect pFirstRect, const char *pcType)
+Bool32 ImageStore::RemoveRectsFromMask(const char *lpName, uint32_t wNumber, PCIMAGE_Rect pFirstRect, const char *pcType)
 {
 	Bool32 bRet = true;
 	PCTIMask pMask;
@@ -1380,7 +1380,7 @@ Bool32 CTIControl::RemoveRectsFromMask(const char *lpName, uint32_t wNumber, PCI
 	return bRet;
 }
 
-Bool32 CTIControl::ApplayMaskToDIB(PCTDIB pDIB, PCTIMask pMask, uint32_t wAtX, uint32_t wAtY)
+Bool32 ImageStore::ApplayMaskToDIB(PCTDIB pDIB, PCTIMask pMask, uint32_t wAtX, uint32_t wAtY)
 {
 	uint32_t wX, wY;
 	uint32_t wXb, wXe;
@@ -1414,7 +1414,7 @@ Bool32 CTIControl::ApplayMaskToDIB(PCTDIB pDIB, PCTIMask pMask, uint32_t wAtX, u
 				if ( wSegmentsOnLine )
 					while ( wX < wXe )
 					{
-						CTIMaskLineSegment Segm(wX, wXe);
+						RectangleMaskSegment Segm(wX, wXe);
 
 						if ( pcMaskLine->GetLeftIntersection( &Segm ) )
 						{
@@ -1435,7 +1435,7 @@ Bool32 CTIControl::ApplayMaskToDIB(PCTDIB pDIB, PCTIMask pMask, uint32_t wAtX, u
 	return TRUE;
 }
 
-Bool32 CTIControl::ApplayMaskToDIBLine(PCTDIB pcDIB, PCTIMaskLineSegment pSegm, uint32_t wLine, uint32_t wAtX, uint32_t wAtY)
+Bool32 ImageStore::ApplayMaskToDIBLine(PCTDIB pcDIB, PCTIMaskLineSegment pSegm, uint32_t wLine, uint32_t wAtX, uint32_t wAtY)
 {
 	uint32_t wBitCount;
 	Bool32 bRet = FALSE;
@@ -1524,7 +1524,7 @@ Bool32 CTIControl::ApplayMaskToDIBLine(PCTDIB pcDIB, PCTIMaskLineSegment pSegm, 
 	return bRet;
 }
 
-Bool32 CTIControl::EnableMask(char* pcName, char* pcType, Bool32 bEnable)
+Bool32 ImageStore::EnableMask(char* pcName, char* pcType, Bool32 bEnable)
 {
 	return mlImages.EnableMask(pcName, pcType, bEnable);
 }

@@ -54,7 +54,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-// CDezaBinarizator.h: interface for the CDezaBinarizator class.
+// DezaBinarizer.h: interface for the DezaBinarizer class.
 //
 //////////////////////////////////////////////////////////////////////
 
@@ -89,10 +89,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 //
-class CRIBinarizator;
+class Binarizer;
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 //
-class CKronrodBinarizator
+// Binarization by Kronrod's method (the usual one for grey pages).
+class KronrodBinarizer
 {
 	//
 #define BUFSZ                0x4000
@@ -253,8 +254,8 @@ public:
 	void	grey_from(puchar pKuda);
 	uint32_t	grey_to(puchar pKogo);
 	void	grey_open(uint32_t H, uint32_t N);
-	CKronrodBinarizator();
-	~CKronrodBinarizator();
+	KronrodBinarizer();
+	~KronrodBinarizer();
 protected:
 	void mk_hist_WORD(uint32_t * Hist_WORD, puchar p, uint32_t n);
 	uint32_t mk_1235(void);
@@ -303,7 +304,7 @@ protected:
 };
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 //
-typedef CKronrodBinarizator *PCKronrodBinarizator;
+typedef KronrodBinarizer *PCKronrodBinarizator;
 ///////////////////////////////////////////////////
 //
 #endif // !defined(_CKRONROD_BINARIZATOR_H_)

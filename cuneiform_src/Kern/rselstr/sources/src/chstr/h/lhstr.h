@@ -63,12 +63,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define MAX_STR_COUNT 100
 
-class CHstr;
+class SpecialString;
 
-class CHstr
+// A vertical or negative text line, cut out to be recognized on its own.
+class SpecialString
 {
  public:
-  CHstr* next;
+  SpecialString* next;
   uchar* ImageName;
   int m_num_frag;
   Bool vertical;
@@ -79,32 +80,34 @@ class CHstr
   int h;
 
  public:
-  CHstr();
-  ~CHstr();
+  SpecialString();
+  ~SpecialString();
 };
 
 
-class CLhstr
+// The vertical and negative text lines of a page.
+class SpecialStringList
 {
-  CHstr* m_root;
-  CHstr* m_tail;
+  SpecialString* m_root;
+  SpecialString* m_tail;
 
  public:
 
-  CLhstr();
-  ~CLhstr();
-  CHstr* Add();
+  SpecialStringList();
+  ~SpecialStringList();
+  SpecialString* Add();
   void DelTail();
-  CHstr* GetRoot();
-  CHstr* GetNext(CHstr*);
+  SpecialString* GetRoot();
+  SpecialString* GetNext(SpecialString*);
 };
 
-class CPrepHstr;
+class SpecialStringDraft;
 
-class CPrepHstr
+// A vertical or negative text line before it is cut out: its rectangles and how they are turned.
+class SpecialStringDraft
 {
  public:
-  CPrepHstr* next;
+  SpecialStringDraft* next;
   uchar ImageName[CPAGE_MAXNAME];
   int m_num_frag;
   Bool vertical;
@@ -127,24 +130,25 @@ class CPrepHstr
   uchar* flmovey;
 
  public:
-  CPrepHstr();
-  ~CPrepHstr();
+  SpecialStringDraft();
+  ~SpecialStringDraft();
 };
 
 
-class CLPrepHstr
+// The drafts of vertical and negative text lines.
+class SpecialStringDraftList
 {
-  CPrepHstr* m_root;
-  CPrepHstr* m_tail;
+  SpecialStringDraft* m_root;
+  SpecialStringDraft* m_tail;
 
  public:
 
-  CLPrepHstr();
-  ~CLPrepHstr();
-  CPrepHstr* Add();
+  SpecialStringDraftList();
+  ~SpecialStringDraftList();
+  SpecialStringDraft* Add();
   void DelTail();
-  CPrepHstr* GetRoot();
-  CPrepHstr* GetNext(CPrepHstr*);
+  SpecialStringDraft* GetRoot();
+  SpecialStringDraft* GetNext(SpecialStringDraft*);
 };
 
 struct MATRIX

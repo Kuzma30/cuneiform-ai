@@ -59,7 +59,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	segments page bambuks simultaneously.
 
 	Entry point is constructor
-		THVSegBambuk( PTBMPReadBuffer reader, int h_filter_len, int v_filter_len  ).
+		HVSegmentTable( PTBMPReadBuffer reader, int h_filter_len, int v_filter_len  ).
 
 	09-06-93 05:43pm, Basil
 	*/
@@ -73,8 +73,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 //	_TYPEDEFFAR( TBlackSeg   )
-//	_TYPEDEFFAR( TSegBambuk  )
-//	_TYPEDEFFAR( THVSegBambuk)
+//	_TYPEDEFFAR( RowSegmentTable  )
+//	_TYPEDEFFAR( HVSegmentTable)
    #ifndef __BAMBUK_H
   	#	include "bambuk.h"
   	#endif
@@ -122,9 +122,9 @@ BHandle nLower;		// link to lower segments in raster line
 typedef TBlackSeg * FarBlackSeg;
 
 /*
-* TSegBambuk **********************************************
+* RowSegmentTable **********************************************
 
-	TSegBambuk is bambuk of bitmap rows(or columns) of BlackSegments
+	RowSegmentTable is bambuk of bitmap rows(or columns) of BlackSegments
 	Has some methods of building which differs for horisontal and
 	vertical cases.
 
@@ -133,9 +133,10 @@ typedef TBlackSeg * FarBlackSeg;
  	horisontal methods)
 */
 
-class TSegBambuk :
-	//public TBambuk< TBlackSeg >
-	public THugeBambuk< TBlackSeg >
+// The black segments of a bitmap, listed by row (or by column for vertical lines).
+class RowSegmentTable :
+	//public EntryListTable< TBlackSeg >
+	public HugeEntryListTable< TBlackSeg >
 {
 	private:
 			BHandle curHEntry;
@@ -143,17 +144,17 @@ class TSegBambuk :
 public:
 BHandle segCount;
 
-TSegBambuk( void ):
-				THugeBambuk< TBlackSeg >(),
-				//TBambuk< TBlackSeg >(),
+RowSegmentTable( void ):
+				HugeEntryListTable< TBlackSeg >(),
+				//EntryListTable< TBlackSeg >(),
 				curHEntry(0),
 				segLimit(0),
 				segCount(0)
 				{};
 
-TSegBambuk( BHandle max_members, BEntry max_entries ):
-				THugeBambuk< TBlackSeg >(max_members, max_entries),
-				//TBambuk< TBlackSeg >(max_members, max_entries),
+RowSegmentTable( BHandle max_members, BEntry max_entries ):
+				HugeEntryListTable< TBlackSeg >(max_members, max_entries),
+				//EntryListTable< TBlackSeg >(max_members, max_entries),
 				curHEntry(0),
 				segLimit(0),
 				segCount(0)
@@ -161,14 +162,14 @@ TSegBambuk( BHandle max_members, BEntry max_entries ):
 
 Bool isOk( void )
 	{
-   	return (THugeBambuk< TBlackSeg >::isOk());
-		//return (TBambuk< TBlackSeg >::isOk());
+   	return (HugeEntryListTable< TBlackSeg >::isOk());
+		//return (EntryListTable< TBlackSeg >::isOk());
 	};
 
 	/** horisontal building routines **/
 void hInitProcess( int left, int right, int h_filter_len )
 			{
-            SetupHConverter( left, right, h_filter_len, (TSegBambuk*)this, TRUE);
+            SetupHConverter( left, right, h_filter_len, (RowSegmentTable*)this, TRUE);
 				curHEntry = 0;
 				segLimit = (right - left + 1) / (h_filter_len+1);
 			};
@@ -210,17 +211,17 @@ void addHorisontal( int32_t left, int32_t right )
 			};
 
 	/** vertical building routines **/
-Bool /*TSegBambuk::*/vUpdate(  int32_t* new_line,
+Bool /*RowSegmentTable::*/vUpdate(  int32_t* new_line,
                            int32_t* cur16,
                            int32_t* prev16,
 									int cur_row
 	//									int width_dword ??
 								);
-Bool /*TSegBambuk::*/vUpdateFirst(   int32_t* new_line,
+Bool /*RowSegmentTable::*/vUpdateFirst(   int32_t* new_line,
                                  int32_t* cur16,
 											int cur_row       // at this version == 16
 							 			);
-Bool /*TSegBambuk::*/vUpdateLast(    int32_t* cur16,
+Bool /*RowSegmentTable::*/vUpdateLast(    int32_t* cur16,
                                  int32_t* last16,
 											int bottom_row
 							 			);
@@ -229,34 +230,35 @@ Bool /*TSegBambuk::*/vUpdateLast(    int32_t* cur16,
 
 
 /*
-* THVSegBambuk **********************************************
+* HVSegmentTable **********************************************
 
-	THVSegBambuk object associates vertical and horisontal TSegBambuk's of
+	HVSegmentTable object associates vertical and horisontal RowSegmentTable's of
 	the bitmap.
 	Main feature is simultaneous creating of horisontal and vertical
- 	vertions of TSegBambuk's objects	by single pass of source bitmap
+ 	vertions of RowSegmentTable's objects	by single pass of source bitmap
 
 	After HVBambuk has builded horisontal and vertical rasters can be
 	processed independently.
 
 */
 
-class THVSegBambuk : public TXYDim, public TErrObj
+// Segment tables for horizontal and for vertical lines.
+class HVSegmentTable : public XYSize, public TErrObj
 	{
 public :
       int xres, yres;
-TSegBambuk 	hBambuk;      // "bambuk" of horisontal segments
-TSegBambuk	vBambuk;      // "bambuk" of vertical segments
+RowSegmentTable 	hBambuk;      // "bambuk" of horisontal segments
+RowSegmentTable	vBambuk;      // "bambuk" of vertical segments
 	private:
 #ifdef __TGREADER_H   // 01-29-94 04:19pm, Basil
 public:
-THVSegBambuk( TigerReader & reader );
+HVSegmentTable( ImageLineReader & reader );
 private:
-      Bool        makeIt(  TigerReader * reader,
-								   TFltBuf*   filter
+      Bool        makeIt(  ImageLineReader * reader,
+								   FilterBuffer*   filter
 								);
 #endif //__TGREADER_H
 
-   }; // THVSegBambuk
+   }; // HVSegmentTable
 
 	#endif // __SBAMBUK_H

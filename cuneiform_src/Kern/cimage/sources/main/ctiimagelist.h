@@ -68,32 +68,33 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "ctiimageheader.h"
 
-class CTIImageList
+// The images in the store.
+class StoredImageList
 {
 private:
-	CTIImageHeader           mhFirst;
-	CTIImageHeader           mhLast;
+	StoredImage           mhFirst;
+	StoredImage           mhLast;
 public:
 	Bool32 DeleteImage(const char * lpName);
 	Bool32 GetImage(const char *lpName, Handle* phDIB);
 	Bool32 AddImage(const char *lpName, Handle hDIB, uint32_t wFlag);
 	Bool32           FindHandle(Handle hImage);
-	CTIImageList();
+	StoredImageList();
 	// owns heap data: not copyable
-	CTIImageList(const CTIImageList &) = delete;
-	CTIImageList & operator=(const CTIImageList &) = delete;
-	~CTIImageList();
+	StoredImageList(const StoredImageList &) = delete;
+	StoredImageList & operator=(const StoredImageList &) = delete;
+	~StoredImageList();
 
 private:
-	CTIImageHeader * Begin(void) { return &mhFirst; };
-	CTIImageHeader * End(void)   { return &mhLast; };
-	CTIImageHeader * FindImage(const char *lpName, CTIImageHeader ** Prev = NULL);
+	StoredImage * Begin(void) { return &mhFirst; };
+	StoredImage * End(void)   { return &mhLast; };
+	StoredImage * FindImage(const char *lpName, StoredImage ** Prev = NULL);
 
 public:
 	Bool32 EnableMask(const char *pName, char* pType, Bool32 Type);
 	Bool32 GetImageReadMask(const char *lpName, PPCTIMask ppMask, PBool32 pEnMask);
 	Bool32 GetImageWriteMask(const char *lpNmae, PPCTIMask ppWMask, PBool32 pEnMask);
-	Bool32 SetImageReadMask(const char *lpName, std::unique_ptr<CTIMask> pAMask);
+	Bool32 SetImageReadMask(const char *lpName, std::unique_ptr<RectangleMask> pAMask);
 
 };
 # endif    //__CTI_LIST_H_

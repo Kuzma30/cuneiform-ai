@@ -65,11 +65,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	#  include "SBambuk.h"
 	#endif
 
-   class TSegBambuk;
+   class RowSegmentTable;
 	void SetupHConverter( 	int right,
 									int left,
 									int filter_len,
-									TSegBambuk* bambuk,
+									RowSegmentTable* bambuk,
                            Bool include_borders = TRUE
 								);
 

@@ -54,7 +54,7 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-// CRInvertor.cpp: implementation of the CRInvertor class.
+// RasterInverter.cpp: implementation of the RasterInverter class.
 //
 //////////////////////////////////////////////////////////////////////
 
@@ -64,11 +64,11 @@
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
 
-CRInvertor::CRInvertor() {
+RasterInverter::RasterInverter() {
 
 }
 
-CRInvertor::~CRInvertor() {
+RasterInverter::~RasterInverter() {
 
 }
 

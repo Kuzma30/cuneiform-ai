@@ -54,7 +54,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-// RLControl.cpp: implementation of the CRLControl class.
+// RLControl.cpp: implementation of the SpellChecker class.
 //
 //////////////////////////////////////////////////////////////////////
 
@@ -108,7 +108,7 @@ typedef void(*pExitByCatchFunc)(int32_t);
 
 ///////////////////////////////////////////////////////////////////////////////////
 //
-CRLControl::CRLControl()
+SpellChecker::SpellChecker()
 {
 	m_Language          = -1;
 	m_SecLanguage       = -1;
@@ -118,14 +118,14 @@ CRLControl::CRLControl()
 }
 ///////////////////////////////////////////////////////////////////////////////////
 //
-CRLControl::~CRLControl()
+SpellChecker::~SpellChecker()
 {
 	UnLoadDictonary();
 	unload_user_dicts();	// was left allocated by RLING_Done
 }
 ///////////////////////////////////////////////////////////////////////////////////
 //
-int32_t  CRLControl::IsDictonaryAvailable(uint32_t wLang, char* pDictPath)
+int32_t  SpellChecker::IsDictonaryAvailable(uint32_t wLang, char* pDictPath)
 {
 	// -1 - invalid languge code,
 	// 0  - tables not found,
@@ -154,7 +154,7 @@ int32_t  CRLControl::IsDictonaryAvailable(uint32_t wLang, char* pDictPath)
 		{
 			for ( int16_t iStream = 6; iStream < 10; iStream++ )
 			{
-				TeFile TempFile(TE_table_op( iStream, (int16_t) wLang, (iStream == 6 ? CheckOpenBinType : CheckOpenTxtType), CheckOpenSubType));
+				TigerFile TempFile(TE_table_op( iStream, (int16_t) wLang, (iStream == 6 ? CheckOpenBinType : CheckOpenTxtType), CheckOpenSubType));
 
 				if ( TempFile == -1 )
 				{
@@ -176,7 +176,7 @@ int32_t  CRLControl::IsDictonaryAvailable(uint32_t wLang, char* pDictPath)
 }
 ///////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CRLControl::LoadDictonary(uint32_t wLang, char* pDictPath)
+Bool32 SpellChecker::LoadDictonary(uint32_t wLang, char* pDictPath)
 {
 	Bool32 bRet = FALSE;
 
@@ -236,7 +236,7 @@ Bool32 CRLControl::LoadDictonary(uint32_t wLang, char* pDictPath)
 }
 ///////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CRLControl::LoadSecDictonary(uint32_t wLang, char* pDictPath)
+Bool32 SpellChecker::LoadSecDictonary(uint32_t wLang, char* pDictPath)
 {
 	Bool32 bRet = FALSE;
 
@@ -248,7 +248,7 @@ Bool32 CRLControl::LoadSecDictonary(uint32_t wLang, char* pDictPath)
 }
 ///////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CRLControl::UnLoadDictonary()
+Bool32 SpellChecker::UnLoadDictonary()
 {
 	m_Language = -1;
 
@@ -263,7 +263,7 @@ Bool32 CRLControl::UnLoadDictonary()
 }
 ///////////////////////////////////////////////////////////////////////////////////
 //
-Bool32 CRLControl::UnLoadSecDictonary()
+Bool32 SpellChecker::UnLoadSecDictonary()
 {
 	Bool32 bRet = FALSE;
 
@@ -275,7 +275,7 @@ Bool32 CRLControl::UnLoadSecDictonary()
 	return bRet;
 }
 //////////////////////////////////////////////////////////////////////////////////
-Bool32 CRLControl::CheckWord(char* cWord, int32_t * pOutCheck)
+Bool32 SpellChecker::CheckWord(char* cWord, int32_t * pOutCheck)
 {
 	Bool32     bRet = FALSE;
 
@@ -316,7 +316,7 @@ Bool32 CRLControl::CheckWord(char* cWord, int32_t * pOutCheck)
 	return bRet;
 }
 //////////////////////////////////////////////////////////////////////////////////
-Bool32 CRLControl::CheckED(void *pEDPool, void * pEDOutPool, uint32_t wEDPoolSize, uint32_t * pwEDOutPoolSize, int32_t * pOut, uint32_t wEDOutCapacity)
+Bool32 SpellChecker::CheckED(void *pEDPool, void * pEDOutPool, uint32_t wEDPoolSize, uint32_t * pwEDOutPoolSize, int32_t * pOut, uint32_t wEDOutCapacity)
 {
 	Bool32     bRet = FALSE;
 	uint32_t     wHexSize = RLING_ED_BUFFER_SIZE / RLING_ED_DECREATOR;
@@ -391,7 +391,7 @@ Bool32 CRLControl::CheckED(void *pEDPool, void * pEDOutPool, uint32_t wEDPoolSiz
 	return bRet;
 }
 //////////////////////////////////////////////////////////////////////////////////
-Bool32 CRLControl::CheckSecWord(char* cWord, int32_t * pOutCheck)
+Bool32 SpellChecker::CheckSecWord(char* cWord, int32_t * pOutCheck)
 {
 	Bool32     bRet = FALSE;
 
@@ -402,12 +402,12 @@ Bool32 CRLControl::CheckSecWord(char* cWord, int32_t * pOutCheck)
 	return bRet;
 }
 //////////////////////////////////////////////////////////////////////////////////
-void CRLControl::ExitByCatch(int32_t ExitCode)
+void SpellChecker::ExitByCatch(int32_t ExitCode)
 {
 	throw ExitCode;
 }
 
-Bool32 CRLControl::CheckSecED(void *pEDPool, void *pEDOutPool, uint32_t wEDPoolSize, uint32_t * pwEDOutPoolSize, int32_t * pOut)
+Bool32 SpellChecker::CheckSecED(void *pEDPool, void *pEDOutPool, uint32_t wEDPoolSize, uint32_t * pwEDOutPoolSize, int32_t * pOut)
 {
 	Bool32     bRet = FALSE;
 
@@ -418,7 +418,7 @@ Bool32 CRLControl::CheckSecED(void *pEDPool, void *pEDOutPool, uint32_t wEDPoolS
 	return bRet;
 }
 
-Bool32 CRLControl::LoadUserDictonary(char* pUserDictonaryList, char* pPoint)
+Bool32 SpellChecker::LoadUserDictonary(char* pUserDictonaryList, char* pPoint)
 {
 	Bool32     bRet = FALSE;
 	////////////////////////////////////////////////////////////////
@@ -438,7 +438,7 @@ Bool32 CRLControl::LoadUserDictonary(char* pUserDictonaryList, char* pPoint)
 }
 
 
-void CRLControl::SetCodeWhenExit(int32_t Code)
+void SpellChecker::SetCodeWhenExit(int32_t Code)
 {
 	switch (Code)
 	{
@@ -468,7 +468,7 @@ void CRLControl::SetCodeWhenExit(int32_t Code)
 	}
 }
 
-Bool32 CRLControl::UnLoadUserDictonary()
+Bool32 SpellChecker::UnLoadUserDictonary()
 {
 	Bool32     bRet = FALSE;
 	////////////////////////////////////////////////////////////////
@@ -488,7 +488,7 @@ Bool32 CRLControl::UnLoadUserDictonary()
 }
 
 
-Bool32 CRLControl::CorrectWord(CSTR_rast Beg, CSTR_rast End, uint32_t * pLanguage, char* CorrWord)
+Bool32 SpellChecker::CorrectWord(CSTR_rast Beg, CSTR_rast End, uint32_t * pLanguage, char* CorrWord)
 {
 	Bool32 bRet = FALSE;
 	uint32_t wSizeOut;
@@ -507,7 +507,7 @@ Bool32 CRLControl::CorrectWord(CSTR_rast Beg, CSTR_rast End, uint32_t * pLanguag
 }
 
 
-Bool32 CRLControl::CorrectHypWord(CSTR_rast BegF, CSTR_rast EndF, uint32_t * pLanguageF, CSTR_rast BegS, CSTR_rast EndS, uint32_t * pLanguageS, char* CorrWord)
+Bool32 SpellChecker::CorrectHypWord(CSTR_rast BegF, CSTR_rast EndF, uint32_t * pLanguageF, CSTR_rast BegS, CSTR_rast EndS, uint32_t * pLanguageS, char* CorrWord)
 {
 	Bool32 bRet = FALSE;
 	uint32_t wSizeOut;
@@ -530,13 +530,13 @@ Bool32 CRLControl::CorrectHypWord(CSTR_rast BegF, CSTR_rast EndF, uint32_t * pLa
 }
 
 
-Rect16 CRLControl::GetCorrectedRectElement(uint32_t i)
+Rect16 SpellChecker::GetCorrectedRectElement(uint32_t i)
 {
 	return mcEderator.GetRectElement(i);
 }
 
 
-RecVersions CRLControl::GetCorrectedVersElemet(uint32_t i, uint32_t * pNVers)
+RecVersions SpellChecker::GetCorrectedVersElemet(uint32_t i, uint32_t * pNVers)
 {
 	return mcEderator.GetVersElement(i, pNVers);
 }

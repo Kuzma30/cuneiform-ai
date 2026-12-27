@@ -61,7 +61,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    #  include "lnslang.h"
 	#endif
 
-//	_TYPEDEFFAR( TigerReader );
+//	_TYPEDEFFAR( ImageLineReader );
 
 	#ifndef __ERROBJ_H
 	#	include "errobj.h"
@@ -69,7 +69,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 	#include "imgaccs.h"
 
-class TigerReader :
+// Reads an image row by row through CIMAGE's callbacks.
+class ImageLineReader :
 		public Tiger_ImageInfo,
 		public TErrObj
 {
@@ -78,8 +79,8 @@ class TigerReader :
    int lines_count;  // unreaded lines count
    int32_t  dword_len;  // buf len in dwords
 public:
-   TigerReader(void);
-   ~TigerReader(void);
+   ImageLineReader(void);
+   ~ImageLineReader(void);
    void* getLine(void);
    int32_t lineWidthByte( void )    {return (wImageByteWidth);};
 };

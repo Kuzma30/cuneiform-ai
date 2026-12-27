@@ -72,7 +72,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //////////////////////////////////////////////////////////////////GLOBAL VARIABLES
 static uint16_t            gwHeightRC = 0;
 static uint16_t            gwLowRC = 0;
-CRIControl *      Control_cri = NULL;
+RasterProcessor *      Control_cri = NULL;
 static int32_t             InitCount =  0;
 
 Bool32 InitCFIOInterface(Bool32 Status);
@@ -85,7 +85,7 @@ RIMAGE_FUNC(Bool32) RIMAGE_Init(uint16_t wHeightCode,Handle hStorage)
 	{
 		if ( InitCFIOInterface(TRUE) )
 		{
-			Control_cri = new CRIControl;
+			Control_cri = new RasterProcessor;
 			gwHeightRC = wHeightCode;
 		}
 		else
@@ -129,7 +129,7 @@ RIMAGE_FUNC(Bool32)RIMAGE_Reset()
 		if (InitCount == 1)
 		{
 			delete Control_cri;
-			Control_cri = new CRIControl;
+			Control_cri = new RasterProcessor;
 			return TRUE;
 		}
 	}

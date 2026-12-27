@@ -54,7 +54,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-// CRInvertor.h: interface for the CRInvertor class.
+// RasterInverter.h: interface for the RasterInverter class.
 //
 //////////////////////////////////////////////////////////////////////
 
@@ -67,17 +67,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "ctdib.h"
 
-class CRInvertor
+// White on black to black on white.
+class RasterInverter
 {
 public:
 	Bool32 Inverse(PCTDIB Image);
 	Bool32 Invert(PCTDIB Image);
-	CRInvertor();
-	virtual ~CRInvertor();
+	RasterInverter();
+	virtual ~RasterInverter();
 
 private:
 	PCTDIB mpDIB;
 };
 
-typedef  CRInvertor   *PCRInvertor, **PPCRInvertor;
+typedef  RasterInverter   *PCRInvertor, **PPCRInvertor;
 #endif // !defined(_CRINVERTOR_H__)

@@ -84,12 +84,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    static Bool has_V_linked(  PLine  line, PLine  frag );
 	static inline int   line_length( PLine line );
 
-   static TRasterBambuk*   rb_ = NULL;
-   static TSegBambuk*      sb_ = NULL;
+   static RasterSegmentTable*   rb_ = NULL;
+   static RowSegmentTable*      sb_ = NULL;
 
-Bool TLinesBambuk::makeIt( TRasterBambuk* rb, TSegBambuk* sb, Bool isVertical ){
+Bool LineTable::makeIt( RasterSegmentTable* rb, RowSegmentTable* sb, Bool isVertical ){
 
-   *((TXYDim*)this) = *((TXYDim*)sb);         // 11-04-93 07:56pm
+   *((XYSize*)this) = *((XYSize*)sb);         // 11-04-93 07:56pm
 
 	if (isVertical){
 		computeVRasters( rb, sb );
@@ -102,7 +102,7 @@ Bool TLinesBambuk::makeIt( TRasterBambuk* rb, TSegBambuk* sb, Bool isVertical ){
 
 #include "frag.h"
 
-void TLinesBambuk::computeHRasters( TRasterBambuk* rb, TSegBambuk* sb ){
+void LineTable::computeHRasters( RasterSegmentTable* rb, RowSegmentTable* sb ){
 
 	rb_ = rb;
 	sb_ = sb;
@@ -114,7 +114,7 @@ void TLinesBambuk::computeHRasters( TRasterBambuk* rb, TSegBambuk* sb ){
    BEntry row;
 	BHandle frag_handle = 0;
    PTLineFragment fragment;
-	TPuanso puanso;
+	LineMoments puanso;
 	double sum_phi = 0.0;
    int32_t sum_len = 0;
 
@@ -558,7 +558,7 @@ void TLinesBambuk::computeHRasters( TRasterBambuk* rb, TSegBambuk* sb ){
       averagePhi = 1.;  // sign off
 }
 
-void TLinesBambuk::computeVRasters( TRasterBambuk* rb, TSegBambuk* sb ){
+void LineTable::computeVRasters( RasterSegmentTable* rb, RowSegmentTable* sb ){
 
 	rb_ = rb;
 	sb_ = sb;
@@ -570,7 +570,7 @@ void TLinesBambuk::computeVRasters( TRasterBambuk* rb, TSegBambuk* sb ){
    BEntry col;
 	BHandle frag_handle = 0;
 //   PTLineFragment fragment;
-	TPuanso puanso;
+	LineMoments puanso;
 	double sum_phi = 0.0;
    int32_t sum_len = 0;
 
@@ -772,7 +772,7 @@ void TLinesBambuk::computeVRasters( TRasterBambuk* rb, TSegBambuk* sb ){
       averagePhi = 1.; // sign off
 }
 
-Bool TLinesBambuk::linkHFragments( void ){
+Bool LineTable::linkHFragments( void ){
 	// compute fragments levels
    double _averagePhi = averagePhi == 1. ? 0 : averagePhi;
    for( BHandle frag = 0; frag < fragmentsCount; frag++)
@@ -847,7 +847,7 @@ Bool TLinesBambuk::linkHFragments( void ){
    return TRUE;
 }
 
-Bool TLinesBambuk::linkVFragments( void ){
+Bool LineTable::linkVFragments( void ){
 	// compute fragments levels
    double _averagePhi = averagePhi == 1. ? 0 : averagePhi;
    for( BHandle frag = 0; frag < fragmentsCount; frag++)
@@ -1184,7 +1184,7 @@ inline void Point2Rect( Rect32& rc, Point32& pt, int delta )
    rc.bottom= pt.y + delta;
 }
 
-Bool AnalyzeFragments( TLinesBambuk& hLB, TLinesBambuk& vLB)
+Bool AnalyzeFragments( LineTable& hLB, LineTable& vLB)
 {
 #if 1
    /////////////////////////////
@@ -1370,7 +1370,7 @@ int cdecl comp_hfrags_byYLevel( const void *int1, const void *int2)
 
 #define CONSOLE(str) OutputDebugString(str)
 #include "xtimer.h"
-Bool AnalyzeFragmentsII( TLinesBambuk& hLB, TLinesBambuk& vLB)
+Bool AnalyzeFragmentsII( LineTable& hLB, LineTable& vLB)
 {
    XTimer t("AnalyzeFragmentsII");
    /////////////////////////////

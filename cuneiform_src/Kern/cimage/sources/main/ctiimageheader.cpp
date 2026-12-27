@@ -66,7 +66,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "ctiimageheader.h"
 
-CTIImageHeader::CTIImageHeader()
+StoredImage::StoredImage()
 {
 	CIMAGE_STRING_COPY((char*)ImageName, "Fictiv image");
 	ImageInfo = (PCIMAGEBITMAPINFOHEADER)(Image = (void *)(0xffff0000));
@@ -75,7 +75,7 @@ CTIImageHeader::CTIImageHeader()
 	mbEnableWriteMask = TRUE;
 }
 
-CTIImageHeader::CTIImageHeader(const char *lpName, Handle hImageHandle, uint32_t wFlag)
+StoredImage::StoredImage(const char *lpName, Handle hImageHandle, uint32_t wFlag)
 {
 	if( CIMAGE_STRING_LENGHT(lpName) < CIMAGE_MAX_IMAGE_NAME )
 		CIMAGE_STRING_COPY((char*)ImageName, lpName);
@@ -90,7 +90,7 @@ CTIImageHeader::CTIImageHeader(const char *lpName, Handle hImageHandle, uint32_t
 	mbEnableWriteMask = TRUE;
 }
 
-CTIImageHeader::~CTIImageHeader()
+StoredImage::~StoredImage()
 {
 	if ( IsIntImage() )
 	{
@@ -98,7 +98,7 @@ CTIImageHeader::~CTIImageHeader()
 	}
 }
 
-Bool32 CTIImageHeader::CheckName(const char *Name)
+Bool32 StoredImage::CheckName(const char *Name)
 {
 	Bool32 Check = FALSE;
 
@@ -110,7 +110,7 @@ Bool32 CTIImageHeader::CheckName(const char *Name)
 	return Check;
 }
 
-Bool32 CTIImageHeader::EnableMask(const char *cMaskType, Bool32 mEnabled)
+Bool32 StoredImage::EnableMask(const char *cMaskType, Bool32 mEnabled)
 {
 	if ( cMaskType[0] == 'w' )
 	{
@@ -127,7 +127,7 @@ Bool32 CTIImageHeader::EnableMask(const char *cMaskType, Bool32 mEnabled)
 	return FALSE;
 }
 
-Bool32 CTIImageHeader::IsMaskEnabled(const char *cMaskType)
+Bool32 StoredImage::IsMaskEnabled(const char *cMaskType)
 {
 	if ( cMaskType[0] == 'w' )
 		return mbEnableWriteMask;

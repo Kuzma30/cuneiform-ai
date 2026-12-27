@@ -72,7 +72,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //Параметры
 
 
-extern std::unique_ptr<CLhstr> list;
+extern std::unique_ptr<SpecialStringList> list;
 
 /*-------------------------------------------------------------------------------------*/
 

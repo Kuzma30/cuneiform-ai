@@ -54,7 +54,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-// CTIMask.cpp: implementation of the CTIMask class.
+// RectangleMask.cpp: implementation of the RectangleMask class.
 //
 //////////////////////////////////////////////////////////////////////
 
@@ -64,21 +64,21 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
 
-CTIMask::CTIMask()
+RectangleMask::RectangleMask()
         :mwMaskWidth(0),
 		 mwMaskHeight(0),
 		 mwSegments(0),
 		 mcLine(0),
 		 mwLines(0) {}
 
-CTIMask::CTIMask(uint32_t Width, uint32_t Height)
+RectangleMask::RectangleMask(uint32_t Width, uint32_t Height)
         :mwMaskWidth(Width),
 		 mwMaskHeight(Height),
 		 mwSegments(0),
 		 mcLine(0),
 		 mwLines(0) {}
 
-CTIMask::~CTIMask()
+RectangleMask::~RectangleMask()
 {
 	PCTIMaskLine  pPL = mcLine.GetNext();
 	PCTIMaskLine  pL = mcLine.GetNext();
@@ -91,7 +91,7 @@ CTIMask::~CTIMask()
 	}
 }
 
-Bool32 CTIMask::AddRectangle(PCIMAGE_Rect pRect)
+Bool32 RectangleMask::AddRectangle(PCIMAGE_Rect pRect)
 {
 	uint32_t        wXb;
 	uint32_t        wXe;
@@ -109,7 +109,7 @@ Bool32 CTIMask::AddRectangle(PCIMAGE_Rect pRect)
 	wXe = wXb + pRect->dwWidth;
 	wYe = wYb + pRect->dwHeight;
 
-	CTIMaskLineSegment  Segm(wXb,wXe);
+	RectangleMaskSegment  Segm(wXb,wXe);
 
 	if ( !SetPtrToPrevLine(wYb, &pPL) )
 	{
@@ -121,7 +121,7 @@ Bool32 CTIMask::AddRectangle(PCIMAGE_Rect pRect)
 	for ( wLine = wYb; wLine < wYe; wLine++ )
 	{
 		if ( !pL )
-			pPL->SetNext( pL = new CTIMaskLine(mwMaskWidth, wLine, &Segm) );
+			pPL->SetNext( pL = new RectangleMaskLine(mwMaskWidth, wLine, &Segm) );
 		else
 		{
 			if ( pL->GetLineNumber() == wLine )
@@ -136,7 +136,7 @@ Bool32 CTIMask::AddRectangle(PCIMAGE_Rect pRect)
 			else
 			{
 				// двставляем новую линию
-				pPL->SetNext( pL = new CTIMaskLine(mwMaskWidth, wLine, &Segm, pL) );
+				pPL->SetNext( pL = new RectangleMaskLine(mwMaskWidth, wLine, &Segm, pL) );
 			}
 		}
 
@@ -149,7 +149,7 @@ Bool32 CTIMask::AddRectangle(PCIMAGE_Rect pRect)
 	return TRUE;
 }
 
-Bool32 CTIMask::RemoveRectangle(PCIMAGE_Rect pRect)
+Bool32 RectangleMask::RemoveRectangle(PCIMAGE_Rect pRect)
 {
 	uint32_t        wXb;
 	uint32_t        wXe;
@@ -167,7 +167,7 @@ Bool32 CTIMask::RemoveRectangle(PCIMAGE_Rect pRect)
 	wXe = wXb + pRect->dwWidth;
 	wYe = wYb + pRect->dwHeight;
 
-	CTIMaskLineSegment  Segm(wXb,wXe);
+	RectangleMaskSegment  Segm(wXb,wXe);
 
 	if ( !SetPtrToPrevLine(wYb, &pPL) )
 	{
@@ -206,7 +206,7 @@ Bool32 CTIMask::RemoveRectangle(PCIMAGE_Rect pRect)
 }
 
 
-Bool32 CTIMask::IsRectOnMask(PCIMAGE_Rect pRect)
+Bool32 RectangleMask::IsRectOnMask(PCIMAGE_Rect pRect)
 {
 	return  ( pRect &&
 		     ( pRect->dwX < (int32_t)mwMaskWidth ||
@@ -215,7 +215,7 @@ Bool32 CTIMask::IsRectOnMask(PCIMAGE_Rect pRect)
 			  (pRect->dwY + pRect->dwHeight) < mwMaskHeight ) );
 }
 
-Bool32 CTIMask::SetPtrToPrevLine(uint32_t wLine, PPCTIMaskLine ppLine)
+Bool32 RectangleMask::SetPtrToPrevLine(uint32_t wLine, PPCTIMaskLine ppLine)
 {
 	if ( !ppLine )
 		return FALSE;
@@ -231,7 +231,7 @@ Bool32 CTIMask::SetPtrToPrevLine(uint32_t wLine, PPCTIMaskLine ppLine)
 	return TRUE;
 }
 
-Bool32 CTIMask::GetLine(uint32_t wLine, PPCTIMaskLine ppcLine)
+Bool32 RectangleMask::GetLine(uint32_t wLine, PPCTIMaskLine ppcLine)
 {
 	PCTIMaskLine pL = mcLine.GetNext();
 	Bool32 bLinePresent = FALSE;

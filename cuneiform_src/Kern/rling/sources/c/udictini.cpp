@@ -85,7 +85,7 @@ uint32_t LoadUserDict(char *DictName, char *pool, uint32_t pool_size,
 	{
 		char nm[128];
 		strcpy(nm, DictName);
-		TeFile Fh(TGOPEN(VC_STREAM, nm, (int16_t)(O_RDONLY | O_BINARY), S_IREAD));
+		TigerFile Fh(TGOPEN(VC_STREAM, nm, (int16_t)(O_RDONLY | O_BINARY), S_IREAD));
 		if (Fh == -1)
 			return 0;
 		if (TGFILELTH(Fh) > MAX_VOC_SIZE)

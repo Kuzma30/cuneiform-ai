@@ -62,18 +62,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "mymem.h"
 
 //##############################
-BLOCK::BLOCK()
+BlockRecord::BlockRecord()
 {
 	UserNum = 0;
 	Flags = 0;
 	InterNum = 0;
 }
 //##############################
-BLOCK::~BLOCK()
+BlockRecord::~BlockRecord()
 {
 }
 //##############################
-Bool32  BLOCK::Create(CPAGE_type type, uint32_t usernum , uint32_t flags ,void * lpdata , uint32_t size )
+Bool32  BlockRecord::Create(CPAGE_type type, uint32_t usernum , uint32_t flags ,void * lpdata , uint32_t size )
 {
 	UserNum = usernum;
 	Flags = flags;
@@ -84,23 +84,23 @@ Bool32  BLOCK::Create(CPAGE_type type, uint32_t usernum , uint32_t flags ,void *
 return TRUE;
 }
 //##############################
-BLOCK & BLOCK::operator = (BLOCK & Block)
+BlockRecord & BlockRecord::operator = (BlockRecord & Block)
 {
 	UserNum = Block.UserNum;
 	Flags = Block.Flags;
 	InterNum = Block.InterNum;
 
 
-	*(DATA *)this = Block;
+	*(TypedData *)this = Block;
 return *this;
 }
 //##############################
-Bool32 BLOCK::operator == (BLOCK & Block)
+Bool32 BlockRecord::operator == (BlockRecord & Block)
 {
 	if(	UserNum == Block.UserNum &&
 		Flags == Block.Flags &&
 		InterNum == Block.InterNum &&
-		*(DATA *)this == Block)
+		*(TypedData *)this == Block)
 		return TRUE;
 
 	return FALSE;
@@ -108,7 +108,7 @@ Bool32 BLOCK::operator == (BLOCK & Block)
 
 static 	CPAGE_CONVERTOR s_ConvertorBlocks = {0,DefConvertBlock};
 //#################################
-uint32_t BLOCK::Convert(CPAGE_type type,void * lpdata,uint32_t size)
+uint32_t BlockRecord::Convert(CPAGE_type type,void * lpdata,uint32_t size)
 {
 	uint32_t rc = 0;
 	rc = (*s_ConvertorBlocks.fnConvertor)(s_ConvertorBlocks.dwContext,
