@@ -1,0 +1,27 @@
+page	table	row	col	rows	cols	left	top	width	height	text
+1	1	0	0	1	4	150	89	1695	221	The quick brown fox jumps over the lazy dog near the river bank. Every morning the old miller opened the gates and watched the water turn the heavy wheel. Bread from his flour was sold in three villages, and people said it was the best in t
+1	1	1	0	1	1	150	370	176	45	Village
+1	1	1	1	1	1	653	370	144	35	Sacks
+1	1	1	2	1	1	1052	371	171	34	Loaves
+1	1	1	3	1	1	1452	370	129	35	Price
+1	1	2	0	1	1	150	444	181	35	Ashford
+1	1	2	1	1	1	656	444	79	35	120
+1	1	2	2	1	1	1053	444	82	35	860
+1	1	2	3	1	1	1456	444	122	35	12.50
+1	1	3	0	1	1	153	519	136	35	Brook
+1	1	3	1	1	1	654	520	51	34	75
+1	1	3	2	1	1	1051	519	84	35	410
+1	1	3	3	1	1	1456	519	122	35	11.75
+1	1	4	0	1	1	153	594	153	35	C alder
+1	1	4	1	1	1	653	594	82	35	210
+1	1	4	2	1	1	1056	594	108	35	1290
+1	1	4	3	1	1	1456	594	122	35	10.90
+1	1	5	0	1	1	153	670	211	34	Dunmore
+1	1	5	1	1	1	651	669	54	35	40
+1	1	5	2	1	1	1053	669	82	35	220
+1	1	5	3	1	1	1456	669	122	35	14.20
+1	1	6	0	1	1	153	744	233	35	Elm Cross
+1	1	6	1	1	1	653	744	52	35	95
+1	1	6	2	1	1	1053	744	82	35	630
+1	1	6	3	1	1	1456	744	122	35	12.10
+1	1	7	0	1	4	152	899	1663	169	he whole valley. In winter the river froze, the wheel stopped, and the miller mended sacks and told stories to the children who came to skate on the pond behind the mill.

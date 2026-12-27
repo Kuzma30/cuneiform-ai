@@ -48,7 +48,9 @@ Changes in version 1.2.0
   PDF with CCITT, JBIG2, JPEG and JPEG 2000 images, or rendered by PyMuPDF
   (--pdf-decoder); several input files a run; -p chooses pages
 - output: searchable PDF, DOCX, LaTeX and Tesseract's TSV (word boxes)
-- tables: ruled grids and columns set apart by white space
+- tables: ruled grids and columns set apart by white space; -f cells
+  writes their cells, --table reads an image as one table (for programs
+  that let the user mark a table on the page)
 - pages are turned upright (90, 180, 270 degrees) and straightened when
   skewed by 6 degrees or more (--orientation, --deskew, --rotate); the
   UNLV test measures turned and skewed pages too (--distort)
@@ -162,6 +164,14 @@ dot matrix printer.
 --singlecolumn disables page layout analysis and assumes that your
 image consists of only one column of text.
 
+--table reads each page as one table, for an image known to hold one
+(a part of a page a user marked as a table): the largest table found
+keeps its cells and the text outside it becomes rows across the table,
+above or below; with no table found, one is made from the words, a row
+for lines side by side and a column where runs of words set apart by
+more than a letter's height line up. It needs a format with tables:
+cells, tsv, docx, latex or pdf.
+
 Each page is turned and straightened before it is recognized:
 
   --orientation auto|off  a page that lies on its side or upside down is
@@ -226,6 +236,10 @@ tsv    the words with their boxes, as Tesseract writes TSV (level, page,
        confidence, text), for programs that read Tesseract's word boxes.
        The confidence is the recognizer's for the word's least sure
        letter, 0 for words it did not confirm, -1 if unknown
+cells  the cells of the tables, a tab-separated line each: page, table,
+       row, column (from 0), rows and columns spanned, left, top, width,
+       height (-1 for an empty cell) and text, where \\, \t and \n
+       stand for a backslash, a tab and the new line between paragraphs
 
 Text is written in Unicode in every language: text, smarttext, html,
 hocr and latex in UTF-8, docx and pdf with Unicode text, rtf with \uN

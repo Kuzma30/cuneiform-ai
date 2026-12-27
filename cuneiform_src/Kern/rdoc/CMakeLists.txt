@@ -22,6 +22,7 @@ if(NOT OPENJP2_FOUND)
 endif()
 
 add_library(rdoc ${LIBTYPE}
+src/cells_write.cpp
 src/docx_write.cpp
 src/geometry.cpp
 src/image.cpp

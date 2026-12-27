@@ -109,6 +109,27 @@ for fmt in text tsv pdf; do
   echo "multi eng $fmt $status"
 done
 
+# Table cells (-f cells): tables as Cuneiform finds them, and each page read
+# as one table (--table), with a table found, with rules only under the
+# header and with none (the form and the page of two columns)
+for c in "merged|" "table|--table" "borderless|--table" "form|--table" "columns|--table"; do
+  name=${c%%|*}; extra=${c#*|}
+  o="$out/$name.eng${extra:+.table}.cells"
+  (cd "$out" && timeout 300 "$build/cuneiform" -f cells $extra -o "$o" "$name.bmp") > "$o.log" 2>&1
+  rc=$?
+  status="rc=$rc"
+  if [ -n "$ref" ]; then
+    if [ $rc -eq 0 ] && cmp -s "$o" "$ref/$(basename "$o")"; then status="$status ok"; else status="$status DIFF"; fail=1; fi
+  fi
+  echo "$name eng ${extra:+table.}cells $status"
+done
+# --table with a format that has no tables is refused
+if (cd "$out" && "$build/cuneiform" --table -o "$out/refused.txt" table.bmp) > "$out/refused.log" 2>&1; then
+  echo "table text refused rc=0 DIFF"; fail=1
+else
+  echo "table text refused ok"
+fi
+
 # API calls the CLI does not make (tests/apitest.cpp); it uses images the
 # loop above unpacked.
 (cd "$out" && timeout 300 "$build/apitest" . columns.bmp styles.bmp rus.bmp) \

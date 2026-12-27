@@ -147,6 +147,11 @@ PUMA_TOTSV                ,
         PUMA_CODE_UTF8            ,
         -1
     },
+PUMA_TOCELLS              ,
+{
+        PUMA_CODE_UTF8            ,
+        -1
+    },
 -1,
 {
         -1

@@ -144,6 +144,7 @@ static const formatlist formats[] = {
     {PUMA_TODOCX,       "docx",      "Word document (Office Open XML)"},
     {PUMA_TOLATEX,      "latex",     "LaTeX document (pictures go to <name>_files/)"},
     {PUMA_TOTSV,        "tsv",       "words with boxes and confidence, as Tesseract's TSV"},
+    {PUMA_TOCELLS,      "cells",     "table cells: page table row col rows cols box text, a line each"},
 // Table code is missing. {PUMA_TOTABLETXT,   "tabletxt",  ""},
     {-1, NULL}
 };
@@ -230,7 +231,7 @@ static bool parse_pages(const string &spec, size_t count, vector<size_t> &pages)
 }
 
 static bool is_document_format(int32_t f) {
-    return f == PUMA_TOPDF || f == PUMA_TODOCX || f == PUMA_TOLATEX || f == PUMA_TOTSV;
+    return f == PUMA_TOPDF || f == PUMA_TODOCX || f == PUMA_TOLATEX || f == PUMA_TOTSV || f == PUMA_TOCELLS;
 }
 
 static string read_text_file(const string &name) {
@@ -528,6 +529,7 @@ int main(int argc, char **argv) {
     Bool32 dotmatrix = FALSE;
     Bool32 fax = FALSE;
     Bool32 onecolumn = FALSE;
+    bool table = false;	// --table: each page is one table
     const char *defaultnamestem = "cuneiform-out.";
     string outfilename;
     string pagespec;
@@ -597,6 +599,8 @@ int main(int argc, char **argv) {
             fax = TRUE;
         } else if(strcmp(argv[i], "--singlecolumn") == 0) {
             onecolumn = TRUE;
+        } else if(strcmp(argv[i], "--table") == 0) {
+            table = true;
         } else if(strcmp(argv[i], "--deskew") == 0 || strcmp(argv[i], "--orientation") == 0) {
             bool deskew = argv[i][2] == 'd';
             if(++i >= argc || (strcmp(argv[i], "auto") != 0 && strcmp(argv[i], "off") != 0)) {
@@ -677,6 +681,7 @@ int main(int argc, char **argv) {
                 break;
 
             case PUMA_TOTSV:
+            case PUMA_TOCELLS:
                 outfilename += "tsv";
                 break;
 
@@ -687,7 +692,7 @@ int main(int argc, char **argv) {
     }
 
     if(infiles.empty()) {
-        cout << "Usage: " << argv[0] << " [-l languagename -f format --dotmatrix --fax --singlecolumn"
+        cout << "Usage: " << argv[0] << " [-l languagename -f format --dotmatrix --fax --singlecolumn --table"
              << " -p pages --deskew auto|off --orientation auto|off --rotate N"
              << " --pdf-decoder builtin|pymupdf|auto --pdf-dpi N -o result_file] imagefile...\n"
              << "Image files: " << rdoc::InputFormats()
@@ -698,11 +703,17 @@ int main(int argc, char **argv) {
              << "Pages (-p) are numbered from 1, as in 1,3-5,8-, in each file.\n"
              << "Pages are straightened (--deskew) and turned upright (--orientation) unless these are off;\n"
              << "--rotate turns every page by hand, 90, 180 or 270 degrees clockwise.\n"
+             << "--table reads each page as one table (formats cells, tsv, docx, latex, pdf).\n"
              << "--version (-V) prints the version.\n"
              << "PDF files are read by Cuneiform's reader (builtin: pages with a scanned image), by PyMuPDF\n"
              << "(pymupdf: every page, rendered; pages without an image at --pdf-dpi, 300 by default), or by\n"
              << "the reader with PyMuPDF for the rest (auto). PyMuPDF runs in python3, or in $CF_PYTHON.\n";
         return 0;
+    }
+
+    if(table && !is_document_format(outputformat)) {
+        cerr << "--table needs the format cells, tsv, docx, latex or pdf.\n";
+        return 1;
     }
 
     // the pages of the inputs, in order: -p selects in each file
@@ -817,6 +828,8 @@ int main(int argc, char **argv) {
             ok = PUMA_XGetDocPage(&doc.pages.back());
             if(!ok)
                 doc.pages.pop_back();
+            else if(table)
+                rdoc::MakeOneTable(doc.pages.back());
         } else if(outputformat == PUMA_TOEDNATIVE && pages.size() > 1) {
             // one page a file: name-2.cf, name-3.cf, ...
             string name = outfilename;
@@ -856,6 +869,7 @@ int main(int argc, char **argv) {
         bool ok = outputformat == PUMA_TOPDF ? rdoc::WritePdf(doc, outfilename, err)
             : outputformat == PUMA_TODOCX ? rdoc::WriteDocx(doc, outfilename, err)
             : outputformat == PUMA_TOTSV ? rdoc::WriteTsv(doc, outfilename, err)
+            : outputformat == PUMA_TOCELLS ? rdoc::WriteCells(doc, outfilename, err)
             : rdoc::WriteLatex(doc, outfilename, err);
         if(!ok) {
             cerr << err << "\n";

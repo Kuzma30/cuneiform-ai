@@ -314,6 +314,7 @@ enum PUMA_FORMATS {
 	PUMA_TODOCX = 0x10000,
 	PUMA_TOLATEX = 0x20000,
 	PUMA_TOTSV = 0x40000,	// words with boxes and confidence, as Tesseract's TSV
+	PUMA_TOCELLS = 0x80000,	// table cells with spans, boxes and text
 };
 
 

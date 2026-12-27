@@ -485,6 +485,7 @@ PUMA_FUNC(Bool32) PUMA_Save(CED_page hEdPage, const char * lpOutFileName, int32_
                     case PUMA_TODOCX:
                     case PUMA_TOLATEX:
                     case PUMA_TOTSV:
+                    case PUMA_TOCELLS:
                 rc = SaveDocument(lpOutFileName, lnFormat);
                 break;
                     default:
@@ -707,6 +708,7 @@ Bool32 SaveDocument(const char *lpOutFileName, int32_t lnFormat)
     bool ok = lnFormat == PUMA_TOPDF ? rdoc::WritePdf(doc, lpOutFileName, err)
         : lnFormat == PUMA_TODOCX ? rdoc::WriteDocx(doc, lpOutFileName, err)
         : lnFormat == PUMA_TOTSV ? rdoc::WriteTsv(doc, lpOutFileName, err)
+        : lnFormat == PUMA_TOCELLS ? rdoc::WriteCells(doc, lpOutFileName, err)
         : rdoc::WriteLatex(doc, lpOutFileName, err);
     if (!ok)
         SetReturnCode_puma(IDS_ERR_FILEWRITE);

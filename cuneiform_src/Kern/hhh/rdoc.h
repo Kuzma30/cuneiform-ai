@@ -232,6 +232,16 @@ RDOC_API bool WriteLatex(const Document &doc, const std::string &path, std::stri
 // the pixels of the page image; a word's confidence is that of its least sure
 // letter, -1 when none of its letters has one.
 RDOC_API bool WriteTsv(const Document &doc, const std::string &path, std::string &err);
+// The cells of the tables, a tab-separated row each:
+//   page table row col rows cols left top width height text
+// (from 0; rows and cols the span; the box in the pixels of the page image,
+// -1 for an empty cell; \\, \t and \n in the text are '\', tab and newline:
+// a new line ends each paragraph of a cell but the last).
+RDOC_API bool WriteCells(const Document &doc, const std::string &path, std::string &err);
+// Makes the page one table, for an image known to hold one: the largest
+// table found, with the rest as rows across it above or below; with no
+// table found, one built from the words, in columns where they line up.
+RDOC_API void MakeOneTable(Page &p);
 
 } // namespace rdoc
 
