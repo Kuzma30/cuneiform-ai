@@ -848,7 +848,7 @@ int16_t GetPsFromHeights(void) {
 	max1 /= 2;
 
 	if (max1)
-		ind1 = flood_peak(Hh, ind1);
+		ind1 = flood_peak(Hh, ind1, h_size);
 
 	if (cDefs >> 1 > max1) {
 		bal.multi_bas = 4;
@@ -882,7 +882,7 @@ int16_t GetPsFromHeights(void) {
 	max2 /= 2;
 
 	if (max2)
-		ind2 = flood_peak(Hh, ind2);
+		ind2 = flood_peak(Hh, ind2, h_size);
 
 	if (max2 > 0 && (abs(ind1 - ind2) >= MIN(ind1, ind2) / 3))
 		peak2 = 1;
@@ -1037,7 +1037,7 @@ int16_t def_upper_side(void) {
 		max += h_top[ind - 2];
 	max /= 2;
 	if (max)
-		ind = flood_peak(h_top, ind);
+		ind = flood_peak(h_top, ind, h_size);
 	if (n_def >> 1 > max)
 		return FALSE; // flooded tops
 
@@ -1061,7 +1061,7 @@ int16_t def_upper_side(void) {
 	max_sn /= 2;
 
 	if (max_sn)
-		ind_sn = flood_peak(h_sunk, ind_sn);
+		ind_sn = flood_peak(h_sunk, ind_sn, h_size);
 
 	if (!max_sn || n_sn >> 1 > max_sn)
 		return FALSE; // flooded sunk tops
@@ -1095,33 +1095,16 @@ void tell_for_b3(int16_t hist_array[]) {
 
 ///////////////
 
-int16_t flood_peak(int16_t *Hh, int16_t ind) {
-	uint16_t Num, Den, t, t1;
-
-	if (ind > 1)
-		t = Hh[ind - 2] * (ind - 2);
-	else
-		t = 0;
-
-	if (ind > 0)
-		t1 = Hh[ind - 1] * (ind - 1);
-	else
-		t1 = 0;
-
-	Num = Hh[ind] * ind + t1 + Hh[ind + 1] * (ind + 1) + t + Hh[ind + 2] * (ind
-			+ 2);
-	if (ind > 1)
-		t = Hh[ind - 2];
-	else
-		t = 0;
-
-	if (ind > 0)
-		t1 = Hh[ind - 1];
-	else
-		t1 = 0;
-
-	Den = Hh[ind] + t1 + Hh[ind + 1] + t + Hh[ind + 2];
-
+// The centre of the peak of histogram Hh (of 'size' cells) at 'ind': the mean
+// of the five cells around it, weighted by their values (cells past either
+// end count as empty).
+int16_t flood_peak(int16_t *Hh, int16_t ind, int16_t size) {
+	uint16_t Num = 0, Den = 0;
+	for (int16_t i = ind - 2; i <= ind + 2; i++)
+		if (i >= 0 && i < size) {
+			Num += Hh[i] * i;
+			Den += Hh[i];
+		}
 	return ((2* Num + Den) / 2 / Den);
 }
 

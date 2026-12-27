@@ -85,6 +85,13 @@ template <class T> static inline T *vb_resize (std::vector<T> &v, size_t n)
     return v.data ();
 }
 
+// The address in the reallocated pool newPool of the element p pointed to in
+// oldPool (by index, so 64-bit distances between the pools are kept whole).
+template <class T> static inline T *rebase (T *p, T *oldPool, T *newPool)
+{
+    return newPool + (p - oldPool);
+}
+
 
 static uchar *pMatrix = NULL;
 static int  nWidth;
@@ -295,17 +302,14 @@ static void RewriteAllStripsPointers
 {
     STRIP *pStrip;
     COMP  *pComp;
-    int   offset;
 
     if (pOldStripsPool == NULL || pStripsPool == pOldStripsPool)
         return;
 
-    offset = (uchar *) pStripsPool - (uchar *) pOldStripsPool;
-
     for (pStrip = pStripsPool; pStrip < pStripsPool + nLength; pStrip++)
     {
         if (pStrip -> pNext != NULL)
-            pStrip -> pNext = (STRIP *) ((uchar *) pStrip -> pNext + offset);
+            pStrip -> pNext = rebase (pStrip -> pNext, pOldStripsPool, pStripsPool);
     }
 
     for (pComp = lt_data.pCompsList; pComp != NULL; pComp = pComp -> pNext)
@@ -313,13 +317,13 @@ static void RewriteAllStripsPointers
         if (pComp -> pStripsListBegin != NULL)
         {
             pComp -> pStripsListBegin =
-                (STRIP *) ((uchar *) pComp -> pStripsListBegin + offset);
+                rebase (pComp -> pStripsListBegin, pOldStripsPool, pStripsPool);
         }
 
         if (pComp -> pStripsListEnd   != NULL)
         {
             pComp -> pStripsListEnd =
-                (STRIP *) ((uchar *) pComp -> pStripsListEnd + offset);
+                rebase (pComp -> pStripsListEnd, pOldStripsPool, pStripsPool);
         }
     }
 }
@@ -392,20 +396,17 @@ static void RewriteAllCompsPointers
 {
     COMP  *pComp;
     INTERVAL *pInt;
-    int   offset;
 
     if (pOldCompsPool == NULL || pCompsPool == pOldCompsPool)
         return;
 
-    offset = (uchar *) pCompsPool - (uchar *) pOldCompsPool;
-
     for (pComp = pCompsPool; pComp < pCompsPool + nLength; pComp++)
     {
         if (pComp -> pNext != NULL)
-            pComp -> pNext = (COMP *) ((uchar *) pComp -> pNext + offset);
+            pComp -> pNext = rebase (pComp -> pNext, pOldCompsPool, pCompsPool);
 
         if (pComp -> pPrev != NULL)
-            pComp -> pPrev = (COMP *) ((uchar *) pComp -> pPrev + offset);
+            pComp -> pPrev = rebase (pComp -> pPrev, pOldCompsPool, pCompsPool);
     }
 
     for (pInt = pIntervals;
@@ -413,7 +414,7 @@ static void RewriteAllCompsPointers
                  pInt++)
     {
         if (pInt -> pComp != NULL)
-            pInt -> pComp = (COMP *) ((uchar *) pInt -> pComp + offset);
+            pInt -> pComp = rebase (pInt -> pComp, pOldCompsPool, pCompsPool);
     }
 
     for (pInt = pPrevIntervals;
@@ -421,10 +422,11 @@ static void RewriteAllCompsPointers
                  pInt++)
     {
         if (pInt -> pComp != NULL)
-            pInt -> pComp = (COMP *) ((uchar *) pInt -> pComp + offset);
+            pInt -> pComp = rebase (pInt -> pComp, pOldCompsPool, pCompsPool);
     }
 
-    lt_data.pCompsList = (COMP *) ((uchar *) lt_data.pCompsList + offset);
+    if (lt_data.pCompsList != NULL)
+        lt_data.pCompsList = rebase (lt_data.pCompsList, pOldCompsPool, pCompsPool);
 }
 
 COMP *CompNew (void)

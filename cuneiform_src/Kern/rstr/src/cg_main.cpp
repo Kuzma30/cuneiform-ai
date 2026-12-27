@@ -1889,7 +1889,7 @@ void dp_bound(struct cut_elm *cut_list,seg_vers **vers_list,
     if ( *ib > ib1 )
     {
       cut=cut_list+(*ib);  i1=cut->px;
-      if (i1>=ib1 && strchr(letters_left_to_bad,cut->versm.vers[0].let) &&
+      if (i1>=ib1 && letter_in(letters_left_to_bad,cut->versm.vers[0].let) &&
 		  !is_russian_baltic_conflict(cut->versm.vers[0].let) &&// 17.07.2001 E.P.
 		  !is_russian_turkish_conflict(cut->versm.vers[0].let)	// 21.05.2002 E.P.
 		  )
@@ -2426,7 +2426,7 @@ static char *res_for(uchar let, uchar *sticks, uchar *letters, char **results)
 	   )
 		return results[0];
   }
-  pos=(char*)(strchr(letters,let));
+  pos=letter_in((const uchar *)letters,let);
   if (pos &&
 	  !is_russian_baltic_conflict(let) &&
 	  !is_russian_turkish_conflict(let) // 21.05.2002 E.P.
@@ -3378,7 +3378,7 @@ static cell *recover_path(void *kita, raster *r, struct cut_elm *cut_list,
       if (versi0->nvers && v0->prob<cgs.trs2) set_bad(versi0);
       if (seci0->px != 0)
         if ( bad(versi0) || v0->let==(uchar)'\xeb' ||
-            ( (ilet=(char*)(strchr(letters_left_to_bad,v0->let))) &&
+            ( (ilet=letter_in(letters_left_to_bad,v0->let)) &&
 			  !is_russian_baltic_conflict(v0->let) &&	// 17.07.2001 E.P.
 			  !is_russian_turkish_conflict(v0->let) &&	// 21.05.2002 E.P.
               v0->prob < prob_left_to_bad[(uchar*)ilet-letters_left_to_bad]

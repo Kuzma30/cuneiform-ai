@@ -373,9 +373,8 @@ Bool WSB_BreakBlock (BLOCK * p, WSB_POINT Point)
     xBreakingLine   = Point.xMain + xWSB_HystOffset;
     iBreakingColumn = xBreakingLine - p -> Rect.xLeft;
 
-
-    xBreakingLine   = Point.xMain + xWSB_HystOffset;
-    iBreakingColumn = xBreakingLine - p -> Rect.xLeft;
+    if (iBreakingColumn < 0 || iBreakingColumn >= hyst_st.nHystColumns)
+        goto NO_BREAK;	// the breaking point is not over the block
 
     /*
      *  Correction of breaking line
@@ -387,16 +386,20 @@ Bool WSB_BreakBlock (BLOCK * p, WSB_POINT Point)
     {
         int iColumn;
 
+        // the nearest empty column within a third of a line height, to the
+        // left, else to the right (none past the histogram's ends)
         for (iColumn = iBreakingColumn - 1;
+                iColumn >= 0 &&
                 iColumn > iBreakingColumn - p -> nAverageHeight / 3 &&
                 hyst_st.pHystogram [iColumn] != 0;
                     iColumn--)
         {
         }
 
-        if (hyst_st.pHystogram [iColumn] != 0)
+        if (iColumn < 0 || hyst_st.pHystogram [iColumn] != 0)
         {
             for (iColumn = iBreakingColumn + 1;
+                    iColumn < hyst_st.nHystColumns &&
                     iColumn < iBreakingColumn + p -> nAverageHeight / 3 &&
                     hyst_st.pHystogram [iColumn] != 0;
                         iColumn++)
@@ -404,7 +407,8 @@ Bool WSB_BreakBlock (BLOCK * p, WSB_POINT Point)
             }
         }
 
-        if (hyst_st.pHystogram [iColumn] == 0)
+        if (iColumn >= 0 && iColumn < hyst_st.nHystColumns &&
+            hyst_st.pHystogram [iColumn] == 0)
         {
             xBreakingLine   = iColumn + p -> Rect.xLeft;
             iBreakingColumn = iColumn;
@@ -427,7 +431,7 @@ Bool WSB_BreakBlock (BLOCK * p, WSB_POINT Point)
     }
 
     for (iRSpaceEnd = iBreakingColumn + 1;
-             iRSpaceEnd < nWSB_HystColumns && hyst_st.pHystogram [iRSpaceEnd] == 0;
+             iRSpaceEnd < hyst_st.nHystColumns && hyst_st.pHystogram [iRSpaceEnd] == 0;	// the block's histogram (nWSB_HystColumns is the page's)
                  iRSpaceEnd++)
     {
     }

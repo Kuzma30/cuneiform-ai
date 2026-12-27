@@ -81,7 +81,7 @@ int16_t smart_diff(CSTR_rast c);
 
 
 void tell_for_b3(int16_t hist_array[]);
-int16_t flood_peak(int16_t *Hh,int16_t ind);
+int16_t flood_peak(int16_t *Hh,int16_t ind,int16_t size);
 int16_t GetPsFromHeights(void);
 uchar BracketIn(UniVersions *v);
 int16_t def_upper_side(void);

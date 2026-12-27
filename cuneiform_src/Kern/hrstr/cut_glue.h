@@ -213,3 +213,13 @@ void det_snap(cell *C, const char *txt);
 
 //cg_hcut.c
 void  base_lines_cut();
+
+#include <cstring>
+
+// Where letter 'let' is in the table of letters 'letters', or NULL: unlike
+// strchr, letter 0 is not found (strchr finds it at the table's end, and the
+// tables of probabilities that go with the letters have nothing there).
+inline char *letter_in(const uchar *letters, uchar let)
+{
+  return let ? (char *) strchr((const char *) letters, let) : NULL;
+}

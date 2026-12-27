@@ -389,9 +389,9 @@ if( c->stick_inc!=NO_INCLINE && ginc<400 && ginc*2<c->stick_inc )
  raster=save_raster(c);
  l=(c->w+7)/8;
  i1=c->h/4;
- for (j1=0; !(raster[i1*l+j1/8]&(128>>(j1%8))); j1++) ;
+ for (j1=0; j1<c->w && !(raster[i1*l+j1/8]&(128>>(j1%8))); j1++) ;
  i2=3*c->h/4;
- for (j2=0; !(raster[i2*l+j2/8]&(128>>(j2%8))); j2++) ;
+ for (j2=0; j2<c->w && !(raster[i2*l+j2/8]&(128>>(j2%8))); j2++) ;
  if ((c->font|c->font_new)&c_fp_it && NOMINCL*(j1-j2)>=DENOMINCL*(i2-i1) ||
      (c->font|c->font_new)&c_fp_str && 2*NOMINCL*(j1-j2)>=DENOMINCL*(i2-i1))
   return TRUE;
@@ -445,11 +445,11 @@ static Bool is_back_slash(cell *c)
  raster=save_raster(c);
  l=(c->w+7)/8;
  i1=MAX(2,c->h/8);
- for (j1=0; !(raster[i1*l+j1/8]&(128>>(j1%8))); j1++) ;
+ for (j1=0; j1<c->w && !(raster[i1*l+j1/8]&(128>>(j1%8))); j1++) ;
  if (j1>i1)
   return FALSE;
  i3=c->h-1-i1;
- for (k3=c->w-1; !(raster[i3*l+k3/8]&(128>>(k3%8))); k3--) ;
+ for (k3=c->w-1; k3>=0 && !(raster[i3*l+k3/8]&(128>>(k3%8))); k3--) ;
  if (c->w-1-k3>i1 || abs(c->w-k3-j1)>2)
   return FALSE;
  for (k1=j1+1; k1<c->w && raster[i1*l+k1/8]&(128>>(k1%8)); k1++) ;
@@ -457,7 +457,7 @@ static Bool is_back_slash(cell *c)
  for (j3=k3-1; j3 && raster[i3*l+j3/8]&(128>>(j3%8)); j3--) ;
  j3++;
  i2=c->h/2;
- for (j2=0; !(raster[i2*l+j2/8]&(128>>(j2%8))); j2++) ;
+ for (j2=0; j2<c->w && !(raster[i2*l+j2/8]&(128>>(j2%8))); j2++) ;
  for (k2=j2+1; k2<c->w && raster[i2*l+k2/8]&(128>>(k2%8)); k2++) ;
  k2--;
  if (abs(k1-j1-(k3-j3))>2 || abs((j1+j3)/2-j2)>2 || abs((k1+k3)/2-k2)>2)
@@ -541,7 +541,7 @@ static void final_AOU_2dot(cell *c)
  let=c->vers[0].let;
  l=(c->w+7)/8;
  i=MAX(1,(bl.b1-c->row)/2);
- for (j1=0; !(r[i*l+j1/8]&(128>>(j1%8))); j1++) ;
+ for (j1=0; j1<c->w && !(r[i*l+j1/8]&(128>>(j1%8))); j1++) ;
  for (j2=j1+1; j2<c->w && r[i*l+j2/8]&(128>>(j2%8)); j2++) ;
  if (j2==c->w || let!='A' && 2*(j2-1)>=c->w)
   return;
@@ -566,8 +566,8 @@ static void final_AOU_2dot(cell *c)
  if (let!='A')
   {
   i=bl.bm-c->row;
-  for (j2=0; !(r[i*l+j2/8]&(128>>(j2%8))); j2++) ;
-  for (j3=c->w-1; !(r[i*l+j3/8]&(128>>(j3%8))); j3--) ;
+  for (j2=0; j2<c->w && !(r[i*l+j2/8]&(128>>(j2%8))); j2++) ;
+  for (j3=c->w-1; j3>=0 && !(r[i*l+j3/8]&(128>>(j3%8))); j3--) ;
   if (j3-j2+1-(j4-j1)<=MAX(2,bl.ps/8) || j4-j1+1<(j3-j2+1)/2)
    return;
   }
@@ -586,8 +586,8 @@ static void final_A_circle(cell *c)
  r=save_raster(c);
  l=(c->w+7)/8;
  i=(bl.b1-c->row)/2;
- for (j1=0; !(r[i*l+j1/8]&(128>>(j1%8))); j1++) ;
- for (j2=c->w-1; !(r[i*l+j2/8]&(128>>(j2%8))); j2--) ;
+ for (j1=0; j1<c->w && !(r[i*l+j1/8]&(128>>(j1%8))); j1++) ;
+ for (j2=c->w-1; j2>=0 && !(r[i*l+j2/8]&(128>>(j2%8))); j2--) ;
  if (abs(bl.b1-c->row-(j2-j1+1))>bl.ps/8)
   return;
  j=(j1+j2)/2;
@@ -613,13 +613,13 @@ static void final_vv_w(cell *c)
  j=c->w-1;
  b=128>>(j%8);
  j/=8;
- for (i=0; !(r[i*l+j]&b); i++) ;
+ for (i=0; i<c->h && !(r[i*l+j]&b); i++) ;
  for (n1=0; i<c->h && r[i*l+j]&b; i++,n1++) ;
  if (n1<c->h/5)
   return;
  r=save_raster(c->next);
  l=(c->next->w+7)/8;
- for (i=0; !(r[i*l]&0x80); i++) ;
+ for (i=0; i<c->next->h && !(r[i*l]&0x80); i++) ;
  for (n2=0; i<c->next->h && r[i*l]&0x80; i++,n2++) ;
  if (n2<c->next->h/5 || n1+n2<(c->h+c->next->h)/4)
   return;

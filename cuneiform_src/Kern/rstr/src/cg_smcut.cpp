@@ -249,7 +249,7 @@ void dp_pass0(cell *CP, raster *rp, struct cut_elm *cutp,
 			  )
             ie1=j;
           else
-            if ( (ilet=(char*)(strchr(letters_right_to_bad,let)))!=0 &&
+            if ( (ilet=letter_in(letters_right_to_bad,let))!=0 &&
 			    !is_russian_baltic_conflict(let) // 17.07.2001 E.P.
 			   )
               if (vers0->prob < prob_right_to_bad[(uchar*)ilet-letters_right_to_bad])
@@ -271,7 +271,7 @@ void dp_pass0(cell *CP, raster *rp, struct cut_elm *cutp,
 			  )
             ib1=cut->px;
           else
-            if ( (ilet=(char*)(strchr(letters_right_to_bad,let))) !=0 &&
+            if ( (ilet=letter_in(letters_right_to_bad,let)) !=0 &&
 			    !is_russian_baltic_conflict(let) // 17.07.2001 E.P.
 			   )
               if (vers0->prob < prob_right_to_bad[(uchar*)ilet-letters_right_to_bad])
@@ -465,7 +465,7 @@ accept:
 		   )
           *ib1=ib0;
         else
-          if ( (ilet=(char*)(strchr(letters_left_to_bad,let)))!=0 &&
+          if ( (ilet=letter_in(letters_left_to_bad,let))!=0 &&
 			  !is_russian_baltic_conflict(let)	// 17.07.2001 E.P.
 			  )
             if (vers0->prob < prob_left_to_bad[(uchar*)ilet-letters_left_to_bad])
@@ -688,7 +688,7 @@ accept:
 			 )
             *ie1=ie0;
           else
-            if ( (ilet=(char*)(strchr(letters_right_to_bad,let)))!=0 &&
+            if ( (ilet=letter_in(letters_right_to_bad,let))!=0 &&
 			    !is_russian_baltic_conflict(let) // 17.07.2001 E.P.
 			   )
               if (vers0->prob < prob_right_to_bad[(uchar*)ilet-letters_right_to_bad])
@@ -1107,14 +1107,14 @@ static void spec_pairs()
                      }
                     else
                       if ((let==(uchar)'\xeb' || let==(uchar)'\x9b') &&
-					      strchr(letters_right_to_bad,letp) &&
+					      letter_in(letters_right_to_bad,letp) &&
 			              letp != (uchar)'\xaa' && letp != (uchar)'\x8a' &&
 						  !is_russian_baltic_conflict(let)	&&	// 17.07.2001 E.P.
 						  !is_russian_baltic_conflict(letp)		// 17.07.2001 E.P.
 						 )
                         x0=(cut_list[cut->px].x + (cut->x<<1))/3;
                        else
-                         if (let=='|' && strchr(letters_right_to_bad,letp) &&
+                         if (let=='|' && letter_in(letters_right_to_bad,letp) &&
 							 !is_russian_baltic_conflict(letp) && // 17.07.2001 E.P.
                              letp != (uchar)'\xaa' && letp != (uchar)'\x8a')
                            {

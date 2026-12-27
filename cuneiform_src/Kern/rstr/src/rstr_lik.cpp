@@ -574,7 +574,7 @@ static int16_t cut_by_posf(cell *C, uchar chr, int16_t wp, uchar flg, uchar arg)
       i=i*8/j;     /* scaled in 1/8 bbs2--bbs1 */
       if (i>7) goto cut;
       pen_up=ftu2138[i];
-      pen_upr=ftu2138[i-1];
+      pen_upr=i ? ftu2138[i-1] : 0;	// i may scale down to 0 (used only for i > 1)
       goto cor_round2;
     }
     if (j > 5)        // may use b1...b2 as a scale
@@ -582,12 +582,12 @@ static int16_t cut_by_posf(cell *C, uchar chr, int16_t wp, uchar flg, uchar arg)
       i=i*6/j;     /* scaled in 1/8 bbs2--bbs1 */
       if (i>7) goto cut;
       pen_up=ftu2136[i];
-      pen_upr=ftu2136[i-1];
+      pen_upr=i ? ftu2136[i-1] : 0;	// i may scale down to 0 (used only for i > 1)
       goto cor_round2;
     }
     if (i > 7) goto cut;
     pen_up=ftu2135[i];
-      pen_upr=ftu2135[i-1];
+      pen_upr=i ? ftu2135[i-1] : 0;	// i may scale down to 0 (used only for i > 1)
     // 93.01.27
     cor_round2:
     if ((dflag & c_df_round)  && (i > 1))
@@ -928,7 +928,7 @@ int16_t cut_by_posu(cell *C, uchar chr, int16_t wp, uchar flg, uchar arg)
       i=i*8/j;     // scaled in 1/8 bbs2--bbs1
       if (i>7) goto cut;
       pen_up=ptu2138[i];
-      pen_upr=ptu2138[i-1];
+      pen_upr=i ? ptu2138[i-1] : 0;	// i may scale down to 0 (used only for i > 1)
       goto cor_round2;
     }
     if (j > 5)        // may use b1...b2 as a scale
@@ -936,12 +936,12 @@ int16_t cut_by_posu(cell *C, uchar chr, int16_t wp, uchar flg, uchar arg)
       i=i*6/j;     // scaled in 1/8 bbs2--bbs1
       if (i>7) goto cut;
       pen_up=ptu2136[i];
-      pen_upr=ptu2136[i-1];
+      pen_upr=i ? ptu2136[i-1] : 0;	// i may scale down to 0 (used only for i > 1)
       goto cor_round2;
     }
     if (i > 7) goto cut;
     pen_up=ptu2135[i];
-      pen_upr=ptu2135[i-1];
+      pen_upr=i ? ptu2135[i-1] : 0;	// i may scale down to 0 (used only for i > 1)
     cor_round2:
     // 93.01.27
     if ((dflag & c_df_round)  && (i > 1))

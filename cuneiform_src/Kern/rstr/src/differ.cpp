@@ -258,7 +258,7 @@ static void dif_n_ri(cell *c)
    {
    r=save_raster(c);
    i=(c->h/2)*((c->w+7)/8);
-   for (j1=0; !(r[i+j1/8]&(128>>(j1%8))); j1++) ;
+   for (j1=0; j1<c->w && !(r[i+j1/8]&(128>>(j1%8))); j1++) ;
    for ( ; j1<c->w && r[i+j1/8]&(128>>(j1%8)); j1++) ;
    for ( ; j1<c->w && !(r[i+j1/8]&(128>>(j1%8))); j1++) ;
    if (j1==c->w)
@@ -291,14 +291,14 @@ static void dif_BE(cell *c)
  l=(c->w+7)/8;
  for (s=i=0; i<c->h/4; i++,j0=j)
   {
-  for (j=c->w-1; !(raster[i*l+j/8]&(128>>(j%8))); j--) ;
+  for (j=c->w-1; j>=0 && !(raster[i*l+j/8]&(128>>(j%8))); j--) ;
   if (!i) continue;
   if (j>j0) s++;
   if (j<j0) s--;
   }
  for (i=c->h-1; i>c->h-1-c->h/4; i--,j0=j)
   {
-  for (j=c->w-1; !(raster[i*l+j/8]&(128>>(j%8))); j--) ;
+  for (j=c->w-1; j>=0 && !(raster[i*l+j/8]&(128>>(j%8))); j--) ;
   if (i==c->h-1) continue;
   if (j>j0) s++;
   if (j<j0) s--;
@@ -508,7 +508,7 @@ static void dif_sae(cell *c)
  i2=c->h-1-c->h/3;
  for (max=0,min=c->w,i=i1; i<=i2; i++)
   {
-  for (j=c->w-1; !(r[i*l+j/8]&(128>>(j%8))); j--) ;
+  for (j=c->w-1; j>=0 && !(r[i*l+j/8]&(128>>(j%8))); j--) ;
   if (j>max)
    max=j;
   if (j<min)
@@ -521,7 +521,7 @@ static void dif_sae(cell *c)
   return;
  for (i=c->h-3; i<c->h; i++)
   {
-  for (j=c->w-1; !(r[i*l+j/8]&(128>>(j%8))); j--) ;
+  for (j=c->w-1; j>=0 && !(r[i*l+j/8]&(128>>(j%8))); j--) ;
   if (j>max)
    return;
   }
@@ -545,12 +545,12 @@ static void dif_uv(cell *c)
   r=save_raster(c);
   l=(c->w+7)/8;
   i=(c->h-MAX(2,(c->h)/6))*l;
-  for (j1=0; !(r[i+j1/8]&(128>>(j1%8))); j1++) ;
-  for (j2=c->w-1; !(r[i+j2/8]&(128>>(j2%8))); j2--) ;
+  for (j1=0; j1<c->w && !(r[i+j1/8]&(128>>(j1%8))); j1++) ;
+  for (j2=c->w-1; j2>=0 && !(r[i+j2/8]&(128>>(j2%8))); j2--) ;
   d1=j2-j1+1;
   i-=l;
-  for (j1=0; !(r[i+j1/8]&(128>>(j1%8))); j1++) ;
-  for (j2=c->w-1; !(r[i+j2/8]&(128>>(j2%8))); j2--) ;
+  for (j1=0; j1<c->w && !(r[i+j1/8]&(128>>(j1%8))); j1++) ;
+  for (j2=c->w-1; j2>=0 && !(r[i+j2/8]&(128>>(j2%8))); j2--) ;
   d2=j2-j1+1;
   if (3*(d1+d2)>=4*c->w)
    {

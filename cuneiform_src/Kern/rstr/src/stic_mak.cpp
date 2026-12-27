@@ -248,6 +248,8 @@ else	make_hist_centers_LIMITED (center, nc, gl_st.GL_hist, tab_angle,
 //////	opt=max_center_hist_new(hist_BBB,dx<<1,center,nc,tab_angle,(wid<<1)>dy);
 					// 14.10.1993: (k11/14, h14/1):
 	opt=max_center_hist_new(gl_st.GL_hist,(int16_t)(dx<<1),center,nc,tab_angle, 0); // ???
+if (opt<0)
+	return(4);	/* no stick: an empty histogram has no maximum (opt -1) */
 
 optmax = gl_st.GL_hist [opt>>1];		// find maximum in hist
 //////dop_opt = MAX( hist_BBB[(opt>>1)-1],hist_BBB[(opt>>1)+1]);  MAC.ERROR
@@ -281,6 +283,8 @@ if (en==3  &&			// LEFT or RIGHT vert Line
 	else	make_hist_centers_LIMITED (center, nc, gl_st.GL_hist, tab_angle,
 				dx, mk_len_limit);
 	opt=max_center_hist_new (gl_st.GL_hist, (int16_t)(dx<<1), center, nc, tab_angle, 0);
+	if (opt<0)
+		return(4);	/* no stick: an empty histogram has no maximum */
 	optmax = gl_st.GL_hist [opt>>1];	// find maximum in hist
 	dop_opt_BBB_1 = (opt<=2)      ? 0 : gl_st.GL_hist[(opt>>1)-1];
 	dop_opt_BBB_2 = (opt>=4*dx-2) ? 0 : gl_st.GL_hist[(opt>>1)+1];

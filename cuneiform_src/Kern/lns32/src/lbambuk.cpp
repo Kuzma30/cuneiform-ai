@@ -328,8 +328,13 @@ void LineTable::computeHRasters( RasterSegmentTable* rb, RowSegmentTable* sb ){
 			      do
                {
                   TBlackSeg& bs = (*sb_)[ seg ];
-                  int n_goodright = good_right[bs.left>>3];
-                  if ( (bs.right>>3) <= n_goodright) // entire segment inside good zone
+                  // the zones cover x up to 4095 (512 cells of 8); a segment
+                  // beyond, left out of the width histogram above, is not in one
+                  int n_goodright = (bs.right>>3) < 512 ? good_right[bs.left>>3] : -1;
+                  if ( n_goodright < 0 )
+                  {  // outside the zones: left out
+                  }
+                  else if ( (bs.right>>3) <= n_goodright) // entire segment inside good zone
                   {
                      puanso.increase( bs.left,bs.right,row);
                   }

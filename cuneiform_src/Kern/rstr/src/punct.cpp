@@ -1067,16 +1067,16 @@ static int16_t chkdotcom(int16_t h,int16_t dp,cell *c)
   ls=(wc+7)>>3;
   if ((dp==4 || status_st.fax1x2 && dp==3 && -3*x<=2*c->h) && hc>=3)
    {
-   for (j=0; !(rstr[j>>3]&(128>>(j%8))); j++) ;
-   for (k=0; !(rstr[(hc-1)*ls+(k>>3)]&(128>>(k%8))); k++) ;
-   for (s=0; !(rstr[(hc/2)*ls+(s>>3)]&(128>>(s%8))); s++) ;
+   for (j=0; j<wc && !(rstr[j>>3]&(128>>(j%8))); j++) ;
+   for (k=0; k<wc && !(rstr[(hc-1)*ls+(k>>3)]&(128>>(k%8))); k++) ;
+   for (s=0; s<wc && !(rstr[(hc/2)*ls+(s>>3)]&(128>>(s%8))); s++) ;
    if ((!j || !k) && s>=j && s>k)
     {dt=0; goto ret;}
    }
   for (wm=i=0; i<hc; i++)
    {
-   for (j=0; !(rstr[i*ls+(j>>3)]&(128>>(j%8))); j++) ;
-   for (k=wc-1; !(rstr[i*ls+(k>>3)]&(128>>(k%8))); k--) ;
+   for (j=0; j<wc && !(rstr[i*ls+(j>>3)]&(128>>(j%8))); j++) ;
+   for (k=wc-1; k>=0 && !(rstr[i*ls+(k>>3)]&(128>>(k%8))); k--) ;
    if (wm<(k-j+1)) wm=k-j+1;
    }
   if ((8*(hc-wm+((status_st.fax1x2)?1:0)+((!dp || dp==4)?1:0))>=h || 5*wm<=3*hc) &&
@@ -1085,8 +1085,8 @@ static int16_t chkdotcom(int16_t h,int16_t dp,cell *c)
   else
    {
    i=((2*hc+1)/3)*ls; if (hc<=4) i=(hc-1)*ls;
-   for (j=0; !(rstr[i+(j>>3)]&(128>>(j%8))); j++) ;
-   for (k=wc-1; !(rstr[i+(k>>3)]&(128>>(k%8))); k--) ;
+   for (j=0; j<wc && !(rstr[i+(j>>3)]&(128>>(j%8))); j++) ;
+   for (k=wc-1; k>=0 && !(rstr[i+(k>>3)]&(128>>(k%8))); k--) ;
    if (2*(k-j+1)<=wc || dp==4 && 7*(k-j+1)<=4*wc ||
        x+((status_st.fax1x2)?3:0)>1 && 4*(k-j+1)<=3*wc ||
        (dp==0 || dp==4) && 4*j>=wc && 4*(k-j+1)<=3*wc)
@@ -1095,8 +1095,8 @@ static int16_t chkdotcom(int16_t h,int16_t dp,cell *c)
     else
      {
      i=(hc-2)*ls;
-     for (j=0; !(rstr[i+(j>>3)]&(128>>(j%8))); j++) ;
-     for (k=wc-1; !(rstr[i+(k>>3)]&(128>>(k%8))); k--) ;
+     for (j=0; j<wc && !(rstr[i+(j>>3)]&(128>>(j%8))); j++) ;
+     for (k=wc-1; k>=0 && !(rstr[i+(k>>3)]&(128>>(k%8))); k--) ;
      if (k-j+1<wc-1 || k-j+1==wc-1 && (hc>wc || dp==4))
       dt=0;
      }
@@ -1110,8 +1110,8 @@ static int16_t chkdotcom(int16_t h,int16_t dp,cell *c)
     else
      {
      i=(hc/3)*ls; if (hc<=4) i=0;
-     for (j=0; !(rstr[i+(j>>3)]&(128>>(j%8))); j++) ;
-     for (k=wc-1; !(rstr[i+(k>>3)]&(128>>(k%8))); k--) ;
+     for (j=0; j<wc && !(rstr[i+(j>>3)]&(128>>(j%8))); j++) ;
+     for (k=wc-1; k>=0 && !(rstr[i+(k>>3)]&(128>>(k%8))); k--) ;
      if (2*(k-j+1)<=wc+1 || x>1 && 4*(k-j+1)<3*wc ||
 	 dp==0 && (4*j>=wc || 4*(wc-k-1)>=wc) && 4*(k-j+1)<3*wc)
       dt=0;
@@ -1124,8 +1124,8 @@ static int16_t chkdotcom(int16_t h,int16_t dp,cell *c)
   {
   for (s=0,i=1; i<hc-1; i++,s+=k-j+1)
    {
-   for (j=0; !(rstr[i*ls+(j>>3)]&(128>>(j%8))); j++) ;
-   for (k=wc-1; !(rstr[i*ls+(k>>3)]&(128>>(k%8))); k--) ;
+   for (j=0; j<wc && !(rstr[i*ls+(j>>3)]&(128>>(j%8))); j++) ;
+   for (k=wc-1; k>=0 && !(rstr[i*ls+(k>>3)]&(128>>(k%8))); k--) ;
    }
   s=(s+(hc-2)/2)/(hc-2);
   if ((6*(hc-s+((status_st.fax1x2 || !dp || dp==4)?1:0))<h && 5*s>3*hc) || s==wc)
@@ -1158,7 +1158,7 @@ static int16_t chkquot(int16_t h,int16_t dp,cell *c)
    {
    s=i1/8; l=128>>(i1%8);
 
-   for (j1=0; !(rstr[j1*ls+s]&l); j1++) ;
+   for (j1=0; j1<c->h && !(rstr[j1*ls+s]&l); j1++) ;
 
    for (k1=c->h-1; !(rstr[k1*ls+s]&l); k1--)                  // AK add c/g 06.03.98
 	if ( k1 == 0 )
@@ -1356,6 +1356,8 @@ static int16_t chkquock(int16_t h,int16_t dp,cell *c)
 int16_t chkquocks2(cell*c,puchar r,int16_t h,int16_t w,int16_t d);
 static int16_t chkquocks(int16_t h,int16_t dp,cell *c)
  {
+ // Scans for the first black pixel of a row or column stop at the raster's
+ // edge: a row or column with no black would run off the raster.
  int16_t i,di,i1,i2,j,j1,j2,l,d,r;
 
  d=0;
@@ -1368,8 +1370,8 @@ static int16_t chkquocks(int16_t h,int16_t dp,cell *c)
   i=(c->h/2)*l;
   for (d=di=0; ; )
    {
-   for (j1=0; !(rstr[i+di+j1/8]&(128>>(j1%8))); j1++) ;
-   for (j2=c->w-1; !(rstr[i+di+j2/8]&(128>>(j2%8))); j2--) ;
+   for (j1=0; j1<c->w && !(rstr[i+di+j1/8]&(128>>(j1%8))); j1++) ;
+   for (j2=c->w-1; j2>=0 && !(rstr[i+di+j2/8]&(128>>(j2%8))); j2--) ;
    j2=c->w-1-j2;
    if (j1<=1 && j2>j1)
     {j=c->w-1-(5*c->w)/17; d=-1; break;}
@@ -1400,7 +1402,7 @@ static int16_t chkquocks(int16_t h,int16_t dp,cell *c)
       {
       for (ll=0,ii=1; ii<c->h-1; ii++)
         {
-        for (jj=c->w-1; !(rstr[l*ii+jj/8]&(128>>(jj%8))); jj--) ;
+        for (jj=c->w-1; jj>=0 && !(rstr[l*ii+jj/8]&(128>>(jj%8))); jj--) ;
         jj = (c->w-1-jj);
         if( ll<jj ) ll=jj;
         }
@@ -1409,7 +1411,7 @@ static int16_t chkquocks(int16_t h,int16_t dp,cell *c)
       {
       for (ll=0,ii=1; ii<c->h-1; ii++)
         {
-        for(jj=0;!(rstr[l*ii+jj/8]&(128>>(jj%8)));jj++);
+        for(jj=0;jj<c->w && !(rstr[l*ii+jj/8]&(128>>(jj%8)));jj++);
         if( ll<jj ) ll=jj;
         }
       }
@@ -1422,8 +1424,9 @@ static int16_t chkquocks(int16_t h,int16_t dp,cell *c)
 }
   for (r=0; r<=2; r++,j+=d)
    {
-   for (i1=0; !(rstr[l*i1+j/8]&(128>>(j%8))); i1++) ;
-   for (i2=c->h-1; !(rstr[l*i2+j/8]&(128>>(j%8))); i2--) ;
+   for (i1=0; i1<c->h && !(rstr[l*i1+j/8]&(128>>(j%8))); i1++) ;
+   if (i1==c->h) continue;	// no black in this column
+   for (i2=c->h-1; i2>=0 && !(rstr[l*i2+j/8]&(128>>(j%8))); i2--) ;
    i2=c->h-1-i2;
    if (i1 && i2 && i1+i2>=MAX(2,c->h/5))
     {
@@ -1441,8 +1444,8 @@ static int16_t chkquocks(int16_t h,int16_t dp,cell *c)
   if (r>2)
    {d=0; goto ret;}
   r=MAX(1,c->h/6);
-  for (i=r,j1=(d<0)?0:c->w-1; !(rstr[l*i+j1/8]&(128>>(j1%8))); j1-=d) ;
-  for (i=c->h-1-r,j2=(d<0)?0:c->w-1; !(rstr[l*i+j2/8]&(128>>(j2%8)));
+  for (i=r,j1=(d<0)?0:c->w-1; j1>=0 && j1<c->w && !(rstr[l*i+j1/8]&(128>>(j1%8))); j1-=d) ;
+  for (i=c->h-1-r,j2=(d<0)?0:c->w-1; j2>=0 && j2<c->w && !(rstr[l*i+j2/8]&(128>>(j2%8)));
 								     j2-=d) ;
   if (d>0)
    {j1=c->w-1-j1; j2=c->w-1-j2;}

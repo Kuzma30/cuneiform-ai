@@ -3264,6 +3264,7 @@ int16_t LepikJurit( uchar *R, int16_t D_X, int16_t dy)
   y2 = dy/2;
   y4 = dy/4;
   ug = bg = 0;
+  us = 0;	// the row of the rightmost edge: stays 0 when no row has one
   for (i = 0, r = R+D_X*y4; i <y4;  i++ ,r+=D_X )
       {
         ret = LeftEdgeOfRightmostInt (r, D_X);

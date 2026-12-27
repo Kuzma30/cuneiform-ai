@@ -167,6 +167,9 @@ int16_t sticks_in_letter(cell *c,int16_t mode,STICK **res)
  dl=((int32_t)H/2*(-INCLMIN)+(MASHINCL/4))/(MASHINCL/2);
  dr=((int32_t)H/2*INCLMAX+(MASHINCL/4))/(MASHINCL/2);
  horsz=2*W+1+dl+dr;
+ // a letter larger than the buffers (raster, line, hist) has no sticks found
+ if (H>VERTMAX || W>HORMAX || horsz*NINCL>(int32_t)(sizeof(hist)/sizeof(hist[0])))
+  return -6;
  memset(hist,0,horsz*NINCL*sizeof(*hist));
  memset(raster,0,lr*H*sizeof(*raster));
 
@@ -391,7 +394,8 @@ static Bool is_stick(struct extr *ex)
       line[y]=raster[lr*y+x];
    }
 
- for (ymi=0; !line[ymi]; ymi++) ;
+ for (ymi=0; ymi<H && !line[ymi]; ymi++) ;
+ if (ymi==H) return TRUE;	// no black along the line: no stick (and the loops below would run off it)
  for (m=0,f=1,y=ymi; y<H; y++,m++)
   {
   if (f==line[y]) continue;
