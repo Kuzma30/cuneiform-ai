@@ -1228,7 +1228,7 @@ if(is_cen_language(language))
 
     strcpy((char*)(decode_ASCII_to_[(uchar)liga_i      ]),   "_i_");
     strcpy((char*)(decode_ASCII_to_[(uchar)liga_exm    ]),   "_!_");
-    strcpy((char*)(decode_ASCII_to_[(uchar)liga_inv_exm]),   "_!!_");
+    strcpy((char*)(decode_ASCII_to_[(uchar)liga_inv_exm]),   "_!!");	// (4 bytes a code: "_!!_" ran into the next)
     strcpy((char*)(decode_ASCII_to_[(uchar)right_quocket]),  "\xbb");
 	strcpy((char*)(decode_ASCII_to_[(uchar)liga_CC     ]),   "\xa9");
 	strcpy((char*)(decode_ASCII_to_[(uchar)liga_CR     ]),   "\xae");
@@ -2816,8 +2816,8 @@ if( CodePages[language]==CSTR_EASTEUROPE_CHARSET )
     strcpy((char*)(decode_ASCII_to_[(uchar)liga_j      ]),   "_j_");
     strcpy((char*)(decode_ASCII_to_[(uchar)liga_exm    ]),   "_!_");
     strcpy((char*)(decode_ASCII_to_[(uchar)liga_qm     ]),   "_?_");
-    strcpy((char*)(decode_ASCII_to_[(uchar)liga_inv_exm]),   "_!!_");
-    strcpy((char*)(decode_ASCII_to_[(uchar)liga_inv_qm ]),   "_??_");
+    strcpy((char*)(decode_ASCII_to_[(uchar)liga_inv_exm]),   "_!!");	// (4 bytes a code: "_!!_" ran into the next)
+    strcpy((char*)(decode_ASCII_to_[(uchar)liga_inv_qm ]),   "_??");
     strcpy((char*)(decode_ASCII_to_[(uchar)liga_bull   ]),   "\xB0");
     strcpy((char*)(decode_ASCII_to_[(uchar)left_quocket]),   "\xab");
     strcpy((char*)(decode_ASCII_to_[(uchar)right_quocket]),  "\xbb");

@@ -83,6 +83,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <cerrno>
 #include <sys/wait.h>
 #include <unistd.h>
+#include <dirent.h>
+#include <sys/stat.h>
 #endif
 
 using namespace std;
@@ -369,6 +371,27 @@ static bool readSample(const rdoc::Image &img, const char *name, bool whole, lon
     return ok;
 }
 
+#ifndef _WIN32
+// Deletes a folder and what is in it (the trial reading's temporary files).
+static void removeTree(const std::string &path)
+{
+    if(DIR *d = opendir(path.c_str())) {
+        while(dirent *e = readdir(d)) {
+            if(!strcmp(e->d_name, ".") || !strcmp(e->d_name, ".."))
+                continue;
+            std::string p = path + "/" + e->d_name;
+            struct stat st;
+            if(lstat(p.c_str(), &st) == 0 && S_ISDIR(st.st_mode))
+                removeTree(p);
+            else
+                unlink(p.c_str());
+        }
+        closedir(d);
+    }
+    rmdir(path.c_str());
+}
+#endif
+
 // The same in a child process where there is fork(): the recognizer keeps
 // a little of each page for the next (the trial readings would change the
 // result), and a page it fails on, turned the wrong way, takes only the
@@ -383,15 +406,25 @@ static bool sampleReadability(const rdoc::Image &img, const char *name, bool who
     int fds[2];
     if(getenv("CF_GEOMETRY_NOFORK") || pipe(fds) != 0)
         return readSample(img, name, whole, confirmed, letters);
+    // the child's temporary files go to a folder of its own, removed after
+    // it (it ends without the recognizer's cleanup)
+    const char *tmp = getenv("TMPDIR");
+    std::string scratch = std::string(tmp && *tmp ? tmp : "/tmp") + "/cuneiform-trial-XXXXXX";
+    if(!mkdtemp(&scratch[0]))
+        scratch.clear();
     fflush(stdout);
     fflush(stderr);
     pid_t pid = fork();
     if(pid < 0) {
         close(fds[0]);
         close(fds[1]);
+        if(!scratch.empty())
+            removeTree(scratch);
         return readSample(img, name, whole, confirmed, letters);
     }
     if(pid == 0) {
+        if(!scratch.empty())
+            setenv("TMPDIR", scratch.c_str(), 1);
         close(fds[0]);
         long result[3] = {0, 0, 0};
         result[0] = readSample(img, name, whole, result[1], result[2]);
@@ -412,6 +445,8 @@ static bool sampleReadability(const rdoc::Image &img, const char *name, bool who
     close(fds[0]);
     int status = 0;
     while(waitpid(pid, &status, 0) < 0 && errno == EINTR) {}
+    if(!scratch.empty())
+        removeTree(scratch);
     if(got != sizeof result || !WIFEXITED(status) || WEXITSTATUS(status) != 0) {
         if(getenv("CF_DEBUG_GEOMETRY"))
             fprintf(stderr, "geometry: the trial reading %s %d\n", WIFSIGNALED(status) ? "died of signal" : "exited with",

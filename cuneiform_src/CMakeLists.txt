@@ -18,6 +18,12 @@ if(CMAKE_COMPILER_IS_GNUCC AND NOT WIN32)
     endif()
 endif()
 
+# The recognizer was written for a signed char (x86); ARM's is unsigned.
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fsigned-char")
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fsigned-char")
+endif()
+
 # Unused file-local entities and locals: the tree is kept free of them.
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wunused-variable -Wunused-function -Wunused-const-variable")

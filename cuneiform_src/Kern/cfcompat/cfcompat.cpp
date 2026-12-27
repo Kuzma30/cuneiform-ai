@@ -72,6 +72,7 @@
 
 #include <errno.h>
 #include <stdlib.h>
+#include <string>
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -106,9 +107,20 @@ int CreateDirectory(const char *dir, void *dummy) {
 		return FALSE;
 }
 
+// $TMPDIR, else /tmp (Android apps have no /tmp: they give TMPDIR). As the
+// Windows call, a length of 0 asks for the size the buffer needs.
+static const char *temp_dir() {
+	const char *t = getenv("TMPDIR");
+	return t && *t && strlen(t) < 4000 ? t : "/tmp";
+}
+
 uint32_t GetTempPath(uint32_t nBufferLength, char* lpBuffer) {
-	strcpy(lpBuffer, "/tmp");
-	return strlen(lpBuffer);
+	const char *t = temp_dir();
+	uint32_t n = (uint32_t)strlen(t);
+	if (!lpBuffer || nBufferLength <= n)
+		return n + 1;
+	strcpy(lpBuffer, t);
+	return n;
 }
 
 
@@ -618,7 +630,8 @@ create_temp_file(void) {
 
 CFCOMPAT_FUNC (FILE*)
 create_temp_file(void) {
-	char pattrn[] = "/tmp/CF.XXXXXX";
+	std::string name = std::string(temp_dir()) + "/CF.XXXXXX";
+	char *pattrn = &name[0];
 	int tmp_fd = mkstemp(pattrn);
 	if (tmp_fd == -1)
 	return NULL;

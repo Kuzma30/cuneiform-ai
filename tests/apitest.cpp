@@ -27,7 +27,7 @@ PumaBool PUMA_XGetTemplate(ApiRect *pRect);
 }
 
 static std::string out_dir;
-static FILE *logf = nullptr;
+static FILE *apilog = nullptr;
 
 static std::vector<char> read_dib(const char *name) {
     std::vector<char> dib;
@@ -55,7 +55,7 @@ static std::vector<char> read_dib(const char *name) {
 }
 
 static void check(const char *what, long rc) {
-    fprintf(logf, "%s: %ld\n", what, rc);
+    fprintf(apilog, "%s: %ld\n", what, rc);
 }
 
 static std::string out(const char *name) {
@@ -89,8 +89,8 @@ int main(int argc, char **argv) {
     }
     out_dir = argv[1];
     std::string log_name = out("api.log");
-    logf = fopen(log_name.c_str(), "w");
-    if (!logf) {
+    apilog = fopen(log_name.c_str(), "w");
+    if (!apilog) {
         fprintf(stderr, "cannot write %s\n", log_name.c_str());
         return 2;
     }
@@ -111,13 +111,13 @@ int main(int argc, char **argv) {
     ApiRect rect = {1250, 230, 2300, 1900}, got = {0, 0, 0, 0};
     check("set template", PUMA_XSetTemplate(rect));
     check("get template", PUMA_XGetTemplate(&got));
-    fprintf(logf, "template: %d %d %d %d\n", got.left, got.top, got.right, got.bottom);
+    fprintf(apilog, "template: %d %d %d %d\n", got.left, got.top, got.right, got.bottom);
     check("recognize", PUMA_XFinalRecognition());
     save("api_template.txt", PUMA_TOTEXT, PUMA_CODE_UTF8);
     ApiRect full = {-1, -1, -1, -1};
     check("reset template", PUMA_XSetTemplate(full));
     check("close", PUMA_XClose());
-    fprintf(logf, "progress: %s\n", starts && finishes && steps ? "called" : "not called");
+    fprintf(apilog, "progress: %s\n", starts && finishes && steps ? "called" : "not called");
 
     // 2. Layout first, then recognition, without fonts, formatting or pictures.
     PumaBool off = 0, on = 1;
@@ -191,6 +191,6 @@ int main(int argc, char **argv) {
     check("close", PUMA_XClose());
 
     check("done", PUMA_Done());
-    fclose(logf);
+    fclose(apilog);
     return 0;
 }

@@ -9,7 +9,7 @@ find_package(TIFF)
 # openjpeg's own CMake files name its tools, which distributions often
 # leave out: pkg-config, else the header and the library
 find_package(PkgConfig QUIET)
-if(PKG_CONFIG_FOUND)
+if(PKG_CONFIG_FOUND AND NOT CMAKE_CROSSCOMPILING)	# (it knows the host's libraries)
     pkg_check_modules(OPENJP2 QUIET libopenjp2)
 endif()
 if(NOT OPENJP2_FOUND)

@@ -148,15 +148,22 @@ static void free_tmp_pattern(char* tmp) {
   free(tmp);
 }
 #else
-static const char* get_tmp_pattern() {
-  return "/tmp/cuneiform-XXXXXXX";
+static char* get_tmp_pattern() {
+  // $TMPDIR/cuneiform-XXXXXXX (GetTempPath: $TMPDIR, else /tmp)
+  const char pattrn[] = "/cuneiform-XXXXXXX";
+  const uint32_t len = GetTempPath(0, 0);
+  char* tmp = (char*)malloc(len + sizeof(pattrn));
+  const uint32_t len2 = GetTempPath(len, tmp);
+  strcpy(tmp + len2, pattrn);
+  return tmp;
 }
-static void free_tmp_pattern(const char* dummy) {
+static void free_tmp_pattern(char* tmp) {
+  free(tmp);
 }
 #endif
 
 CTB_FUNC(int32_t) CTB_gettmpdirname(void) {
-    const char* tmp = get_tmp_pattern();
+    char* tmp = get_tmp_pattern();
     ctb_tmp_dir = (char*)(malloc(strlen(tmp) + 1));
     strncpy(ctb_tmp_dir, tmp, strlen(tmp) + 1);
     ctb_tmp_dir = mkdtemp(ctb_tmp_dir);

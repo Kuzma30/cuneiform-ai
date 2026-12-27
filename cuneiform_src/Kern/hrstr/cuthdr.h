@@ -55,6 +55,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 
+// The C library first: the short macros below (path, ...) must not reach
+// its headers (Android's declares realpath(const char *path, ...))
+#include <stdlib.h>
+#include <string.h>
+
 #define prot_size 2
 
 #define MAX_LINES 64	// maximum number of shortened lines in component

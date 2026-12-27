@@ -104,13 +104,31 @@ int RunScript(const std::string &python, const std::vector<std::string> &args, c
 	err = "the PyMuPDF decoder is not available on Windows";
 	return -1;
 #else
+	pid_t pid;
+#if defined(__ANDROID__) && __ANDROID_API__ < 28
+	// (no posix_spawn before Android 9)
+	int rc = 0;
+	pid = fork();
+	if (pid < 0)
+		rc = errno;
+	else if (pid == 0) {
+		int fd = open(log.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0600);
+		if (fd >= 0) {
+			dup2(fd, 1);
+			dup2(fd, 2);
+			close(fd);
+		}
+		execvp(python.c_str(), argv.data());
+		_exit(127);
+	}
+#else
 	posix_spawn_file_actions_t actions;
 	posix_spawn_file_actions_init(&actions);
 	posix_spawn_file_actions_addopen(&actions, 1, log.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0600);
 	posix_spawn_file_actions_adddup2(&actions, 1, 2);
-	pid_t pid;
 	int rc = posix_spawnp(&pid, python.c_str(), &actions, nullptr, argv.data(), environ);
 	posix_spawn_file_actions_destroy(&actions);
+#endif
 	if (rc != 0) {
 		err = "cannot run " + python + ": " + strerror(rc);
 		return -1;
