@@ -21,7 +21,11 @@ black text on white paper and given to Cuneiform as grey BMP files: a photo's
 uneven light (a darker side, shadowed corners) is evened out by dividing the
 page by its paper's own brightness, then one threshold (Otsu's) parts ink from
 paper (PageCleaner.java). Cuneiform's own threshold is made for scans, and on
-photos lost letters on the light side and the dark side both. PDF pages are drawn by Android at 300 dpi, so PDF
+photos lost letters on the light side and the dark side both. Text lines that curve
+near a book's spine are made straight again by the lines themselves
+(Dewarper.java, as Leptonica's dewarping): each line's course, from those the
+shift of every point of the page, which is drawn back by it; only when the
+lines are curved and come out straighter. PDF pages are drawn by Android at 300 dpi, so PDF
 files of text without a scan are read too. Cuneiform also straightens and turns
 pages itself (`--deskew`, `--orientation`).
 
@@ -47,8 +51,8 @@ Install with `adb install app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Ready-made APK
 
-`apk/cuneiform-ocr-1.2.3.apk` is a built APK (arm64-v8a and x86_64, signed
+`apk/cuneiform-ocr-1.2.4.apk` is a built APK (arm64-v8a and x86_64, signed
 with a debug key: for installing by hand, not for an app store). Copy it to
 the phone and open it there (allow installing apps from that source), or
-`adb install apk/cuneiform-ocr-1.2.3.apk`. Android will not install it over
+`adb install apk/cuneiform-ocr-1.2.4.apk`. Android will not install it over
 a copy of the app signed with another key: uninstall that first.

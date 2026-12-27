@@ -25,7 +25,8 @@ import java.util.List;
  * A photo is turned upright by its EXIF orientation, straightened when
  * the page was photographed at an angle (PageFinder) and cleaned to black
  * text on white paper (PageCleaner: Cuneiform's threshold is made for
- * evenly lit scans); a PDF page is drawn at 300 dpi, so PDF files of text
+ * evenly lit scans), its lines straightened where they curve near a book's
+ * spine (Dewarper); a PDF page is drawn at 300 dpi, so PDF files of text
  * without a scan read as well.
  */
 final class Pages {
@@ -85,6 +86,9 @@ final class Pages {
             PageFinder.Page page = PageFinder.straighten(grey, w, h);
             if (page != null) { grey = page.grey; w = page.width; h = page.height; }
             PageCleaner.clean(grey, w, h);
+            // lines curved near a book's spine, made straight
+            byte[] flat = Dewarper.flatten(grey, w, h);
+            if (flat != null) grey = flat;
             writeGreyBmp(grey, w, h, f, 300);
             pages.add(f);
             if (progress != null) progress.page(1, 1);
