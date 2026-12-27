@@ -218,6 +218,8 @@ static int16_t merge_split()
 			make_half(sl_ptr); // dividing of second line in two parts
 			place_in_list(); // place lower part of second line in list
 			max_line++;
+			if (max_line >= MAX_LINES)	// as for the first line above
+				return 0;
 			add_edge();
 		}
 		if (meet_flag & CONT)

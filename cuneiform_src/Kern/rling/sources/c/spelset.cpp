@@ -528,7 +528,7 @@ int16_t nextinobj (SOBJ * obj, int16_t npos, int16_t nalt)
 
 		// 11-23-93 06:16pm, Mike : DASH problem ...
 		//#ifdef S_COMMENTS
-		if(!nalt)     /* Lepik */
+		if(!nalt && npos>=0)     /* Lepik; npos -1: no position read yet */
 		{	/* if the last symb is dash => it is not hyphen: */
 			if( (obj->pos[npos].orig.code==WRDDIV) &&
 			    (!(obj->pos[npos].type_sp & T_HYPHEN)) )

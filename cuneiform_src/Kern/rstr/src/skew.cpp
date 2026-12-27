@@ -213,7 +213,8 @@ static int16_t skew_pool_refill2(CSTR_line ln,pairs *pool)
 static int16_t incl_init(int16_t n,pairs *pool)
  {
  int16_t i,incl,shift,m,d;
- int32_t sx,sy,sxy,sx2,w,sigma,dd;
+ // 64-bit sums: n*sxy and sx*sy pass 2^31 on a wide photo
+ int64_t sx,sy,sxy,sx2,w,sigma,dd;
  pairs *p;
 
  for (p=pool,sx=sy=sxy=sx2=i=0; i<n; i++,p++)

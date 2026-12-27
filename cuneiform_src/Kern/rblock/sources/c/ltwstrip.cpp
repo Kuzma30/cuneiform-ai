@@ -500,13 +500,15 @@ Bool WSB_CutUpperLine (BLOCK * p, WSB_POINT Point)
      **  2.1. Average block hystogram height
      **/
 
-    yAverageHystHeight = 0;
+    {
+        int64_t nSquaresSum = 0;	// the sum of squares passes 2^31 on a big page
 
-    for (ixColumn = 0; ixColumn < hyst_st.nHystColumns; ixColumn++)
-        yAverageHystHeight += hyst_st.pHystogram [ixColumn] * hyst_st.pHystogram [ixColumn];
+        for (ixColumn = 0; ixColumn < hyst_st.nHystColumns; ixColumn++)
+            nSquaresSum += (int64_t) hyst_st.pHystogram [ixColumn] * hyst_st.pHystogram [ixColumn];
 
-    yAverageHystHeight =
-        (int) long_sqrt ((int32_t) yAverageHystHeight / hyst_st.nHystColumns);
+        yAverageHystHeight =
+            (int) long_sqrt ((uint32_t) (nSquaresSum / hyst_st.nHystColumns));
+    }
 
     /**
      **  2.2. Find interval of block hystogram minimum

@@ -449,6 +449,8 @@ uchar rb_corner()
  int16_t  fl, i1, i2, i3, i4, j1, j2, j3, j4;
 
  make_right_max();
+ if (ab.fullw < 4 || ab.fullh < 4)
+    return 0;	// too small for the 4 columns and rows looked at: no corner found
  i1=ab.fullh-1; i2=i1-1; i3=i2-1; i4=i3-1;
  j1=ab.fullw-1;
  shift = ( ab.fullw >> 2 );

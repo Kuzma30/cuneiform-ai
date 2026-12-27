@@ -731,7 +731,8 @@ int16_t  setart_new (SOBJ * obj, int16_t * pa,
     {
      c = _2cap(code);
      stdn = getstdn(pc);
-     if (rl_abc.std_abc.stdlt[stdn].code == c)              /* letter ? */
+     if (stdn >= 0 && stdn < ABCSIZE &&       /* in the alphabet (not 255)? */
+         rl_abc.std_abc.stdlt[stdn].code == c)              /* letter ? */
       {                                          /* Yes      */
        obj->pos[posn].       lt = (LT  *)&(rl_abc.std_abc.stdlt[stdn]);
        obj->pos[posn].alt[0].lt = (LT  *)&(rl_abc.std_abc.stdlt[stdn]);
