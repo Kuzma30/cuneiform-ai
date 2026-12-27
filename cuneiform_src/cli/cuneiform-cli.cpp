@@ -356,6 +356,19 @@ static bool parse_pages(const string &spec, size_t count, vector<size_t> &pages)
     return !pages.empty();
 }
 
+// Pages larger than this a side are shrunk before they are read (about
+// 340 dpi for A4): the recognizer is made for the letters of a scan. On
+// photos of 8000 pixels a side, read as they are, a tenth of the text was
+// lost, and more beyond; shrunk to 3000-4000 they read as well as at their
+// own size, or better. A 1 bit page is shrunk by a whole factor, to about
+// that size (600 dpi to 300; rdoc::Shrink). hOCR and TSV boxes are given
+// back in the pixels of the image as loaded.
+static const int kMaxPageSide = 4000;
+static int maxPageSide() { return kMaxPageSide; }
+
+// The boxes of an hOCR file ("bbox l t r b", "x_bboxes ...") times factor.
+static void scale_hocr_boxes(const string &name, double factor);
+
 static bool is_document_format(int32_t f) {
     return f == PUMA_TOPDF || f == PUMA_TODOCX || f == PUMA_TOLATEX || f == PUMA_TOTSV || f == PUMA_TOCELLS;
 }
@@ -363,6 +376,39 @@ static bool is_document_format(int32_t f) {
 static string read_text_file(const string &name) {
     ifstream f(name, ios::binary);
     return string(istreambuf_iterator<char>(f), istreambuf_iterator<char>());
+}
+
+static void scale_hocr_boxes(const string &name, double factor) {
+    string in = read_text_file(name), out;
+    out.reserve(in.size() + in.size() / 8);
+    size_t pos = 0;
+    while(pos < in.size()) {
+        // the numbers after "bbox " and "x_bboxes ", up to the next non-number
+        size_t b = in.find("bbox", pos), x = in.find("x_bboxes", pos);
+        size_t at = std::min(b, x);
+        if(at == string::npos) {
+            out.append(in, pos, string::npos);
+            break;
+        }
+        size_t start = at + (at == x ? 8 : 4);
+        out.append(in, pos, start - pos);
+        pos = start;
+        for(;;) {
+            size_t p = pos;
+            while(p < in.size() && in[p] == ' ')
+                p++;
+            size_t d = p;
+            while(d < in.size() && isdigit((unsigned char)in[d]))
+                d++;
+            if(d == p)
+                break;	// not a number: the boxes end
+            out.append(in, pos, p - pos);
+            out += to_string(lround(atol(in.substr(p, d - p).c_str()) * factor));
+            pos = d;
+        }
+    }
+    ofstream f(name, ios::binary | ios::trunc);
+    f << out;
 }
 
 /**
@@ -1156,7 +1202,10 @@ int main(int argc, char **argv) {
     PUMA_SetImportData(PUMA_Bool32_Fax100, &fax);
     PUMA_SetImportData(PUMA_Bool32_OneColumn, &onecolumn);
 
-    auto loadPage = [&](size_t n, rdoc::Image &img, bool quiet) {
+    // the last page loaded was shrunk by this (1: as it is), and from this size
+    double pageShrink = 1;
+    int pageWidth = 0, pageHeight = 0;
+    auto readPage = [&](size_t n, rdoc::Image &img, bool quiet) {
         const Input &in = inputs[pages[n].first];
         if(in.file) {
             if(in.file->ReadPage(pages[n].second, img, err))
@@ -1170,6 +1219,18 @@ int main(int argc, char **argv) {
 #else
         return false;
 #endif
+    };
+    auto loadPage = [&](size_t n, rdoc::Image &img, bool quiet) {
+        pageShrink = 1;
+        if(!readPage(n, img, quiet))
+            return false;
+        pageWidth = img.Width();
+        pageHeight = img.Height();
+        if(std::max(pageWidth, pageHeight) > maxPageSide()) {
+            img = rdoc::Shrink(img, maxPageSide());
+            pageShrink = (double)std::max(img.Width(), img.Height()) / std::max(pageWidth, pageHeight);
+        }
+        return true;
     };
 
     // Set the language; -l auto: by the first pages with enough text, turned
@@ -1230,6 +1291,13 @@ int main(int argc, char **argv) {
             cout << "Page " << index + 1 << " of " << in.pageCount << "\n";
         }
 
+        if(pageShrink < 1) {
+            if(inputs.size() > 1)
+                cout << infilename << ": ";
+            cout << "shrunk from " << pageWidth << "x" << pageHeight << " to " << img.Width() << "x"
+                 << img.Height() << " pixels to be read (boxes are given in the pixels as loaded)\n";
+        }
+
         string geometryDone;
         normalizeGeometry(img, geometry, infilename, geometryDone);
         if(!geometryDone.empty()) {
@@ -1256,6 +1324,8 @@ int main(int argc, char **argv) {
             ok = PUMA_XGetDocPage(&doc.pages.back());
             if(!ok)
                 doc.pages.pop_back();
+            else if(outputformat == PUMA_TOTSV && pageShrink < 1)
+                rdoc::ScaleBoxes(doc.pages.back(), 1 / pageShrink);	// TSV gives pixels
             else if(table)
                 rdoc::MakeOneTable(doc.pages.back());
         } else if(outputformat == PUMA_TOEDNATIVE && pages.size() > 1) {
@@ -1270,6 +1340,8 @@ int main(int argc, char **argv) {
         } else if(joined) {
             string part = outfilename + ".page" + to_string(n + 1);
             ok = PUMA_XSave(part.c_str(), outputformat, PUMA_CODE_UTF8);
+            if(ok && outputformat == PUMA_TOHOCR && pageShrink < 1)
+                scale_hocr_boxes(part, 1 / pageShrink);
             if(ok)
                 parts.push_back(part);
         } else if(done > 0) {
@@ -1277,6 +1349,8 @@ int main(int argc, char **argv) {
             ok = PUMA_Save(NULL, outfilename.c_str(), outputformat, PUMA_CODE_UTF8, TRUE);
         } else {
             ok = PUMA_XSave(outfilename.c_str(), outputformat, PUMA_CODE_UTF8);
+            if(ok && outputformat == PUMA_TOHOCR && pageShrink < 1)
+                scale_hocr_boxes(outfilename, 1 / pageShrink);
         }
         if(!ok) {
             cerr << "PUMA_XSave failed.\n";

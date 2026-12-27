@@ -106,6 +106,9 @@ RDOC_API SkewEstimate EstimateSkew(const Image &img);
 RDOC_API Image RotateBy(const Image &img, double degrees);
 // Turned clockwise by 90, 180 or 270 degrees.
 RDOC_API Image Turn(const Image &img, int clockwise);
+// Shrunk by averaging to at most maxSide pixels a side, its resolution with
+// it; grey (8 bits) unless in colour. The page as it is when no larger.
+RDOC_API Image Shrink(const Image &img, int maxSide);
 // Rows top to top + height - 1 of the page.
 RDOC_API Image CropRows(const Image &img, int top, int height);
 // The top of the band of 'height' rows with the most ink.
@@ -217,6 +220,11 @@ struct Page
 	int dpiX = 300, dpiY = 300;
 	std::vector<Section> sections;
 };
+
+// The boxes of the page, and the image size they refer to, times factor:
+// back to the pixels of the image before it was shrunk, for formats that
+// give pixels (TSV).
+RDOC_API void ScaleBoxes(Page &page, double factor);
 
 struct Document
 {

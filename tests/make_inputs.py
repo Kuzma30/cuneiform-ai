@@ -646,6 +646,14 @@ def geometry(path):
         os.path.join(OUT, 'tilted.png'), dpi=(300, 300), optimize=True)
 
 
+def large(path):
+    """A page of 7200x5700 pixels (styles three times over, 900 dpi), as from a
+    camera of 40 megapixels: shrunk to 4000 pixels a side to be read, its
+    hOCR and TSV boxes given back in its own pixels."""
+    page = synth('styles')
+    page.resize((page.width * 3, page.height * 3), Image.NEAREST).save(path, dpi=(900, 900), optimize=True)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     table, merged = synth('table'), synth('merged')
@@ -665,6 +673,7 @@ def main():
     jbig2_file(os.path.join(OUT, 'pages.jb2'))
     jpx_pdf(os.path.join(OUT, 'jpx.pdf'))
     geometry(os.path.join(HERE, 'data', 'phototest.bmp'))
+    large(os.path.join(OUT, 'large.png'))
     for n in sorted(os.listdir(OUT)):
         print(os.path.join(OUT, n), os.path.getsize(os.path.join(OUT, n)))
     return 0

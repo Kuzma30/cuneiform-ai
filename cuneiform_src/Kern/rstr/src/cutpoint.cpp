@@ -1048,6 +1048,8 @@ static void make_func()
    foots[n]=0;
    linums[n]=0;
  }
+ // rows off the path have no line (0): linumsx shares memory with other data
+ memset(linumsx, 0, MAX_HOR);
  for (n=0; n < path_lth; n++)
   {
   p=path[n];
@@ -1288,6 +1290,9 @@ int16_t cut_points(int16_t width,int16_t height,uchar *r,struct cut_elm *ans)
  struct own_cut oct[STK_H], *oc1;
  odrans=oct;
 
+ if (width >= MAX_HOR || height >= MAX_HOR)
+  return 0;	// columns and rows are kept in char (to 127): no cut found
+
  for (n=1; n<STK_H; n++)  { oct[n].var=0; oct[n].x=127; }
 
  begin(width,height);       // beginning of work
@@ -1350,6 +1355,8 @@ int16_t Alik_cut_points(int16_t width,int16_t height,uchar *r,struct cut_elm *an
  memset(&oct[STK_H],0xFF,sizeof(struct own_cut));
 
  odrans=oct;
+ if (width >= MAX_HOR || height >= MAX_HOR)
+  return 0;	// columns and rows are kept in char (to 127): no cut found
  for (n=1; n<STK_H; n++)  { oct[n].var=0; oct[n].x=127; }
  begin(width,height);                             // beginning of work
 

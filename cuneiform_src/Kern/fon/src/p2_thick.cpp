@@ -72,10 +72,10 @@ extern const int Num11[256];
 //  ��ୠ� �窠 == 1  !!!
 //
 int16_t MoveUpDownBitmap(uchar *bSource, int16_t xbyte, int16_t yrow, uchar *bDest) {
-	int16_t i;
+	int32_t i;
 	uchar *b1;
 	uchar *b2;
-	int16_t size = xbyte * yrow;
+	int32_t size = xbyte * yrow;	// past 32767 bytes for a letter of 512 pixels
 
 	// ࠧ����� ����
 	b2 = bDest + xbyte;

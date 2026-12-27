@@ -19,6 +19,7 @@
 #include "rdoc_own.h"
 #include <algorithm>
 #include <cmath>
+#include <vector>
 
 namespace rdoc {
 
@@ -289,6 +290,109 @@ Image RotateBy(const Image &src, double degrees)
 		}
 	}
 	return dst;
+}
+
+Image Shrink(const Image &src, int maxSide)
+{
+	int w = src.Width(), h = src.Height();
+	if (src.Empty() || maxSide <= 0 || std::max(w, h) <= maxSide)
+		return src;
+	double scale = (double)maxSide / std::max(w, h);
+	int dw = std::max(1, (int)std::lround(w * scale)), dh = std::max(1, (int)std::lround(h * scale));
+	// a 1 bit page by a whole factor (2: 600 dpi to 300), the nearest to
+	// maxSide: by a fraction its strokes come out uneven ('m' read as 'nx')
+	int whole = 0;
+	if (src.Bits() == 1) {
+		whole = std::max(2, (int)std::lround((double)std::max(w, h) / maxSide));
+		dw = std::max(1, (w + whole - 1) / whole);
+		dh = std::max(1, (h + whole - 1) / whole);
+		scale = 1.0 / whole;
+	}
+	// the source columns (rows) of destination column (row) i: edge(i) to edge(i + 1) - 1
+	auto edge = [whole](int i, int n, int d) {
+		return whole ? std::min(i * whole, n) : (int)((int64_t)i * n / d);
+	};
+	bool colour = src.Bits() > 8 && !IsGrey(src);
+	int channels = colour ? 3 : 1;
+	// the resolution shrinks with the page (0, not known, stays so)
+	auto dpi = [scale](int d) { return d > 0 ? std::max(1, (int)std::lround(d * scale)) : 0; };
+	Image dst = Image::Make(dw, dh, colour ? 24 : 8, dpi(src.DpiX()), dpi(src.DpiY()));
+	// the source columns of each destination column: x0[i] to x0[i + 1] - 1
+	std::vector<int> x0(dw + 1);
+	for (int i = 0; i <= dw; i++)
+		x0[i] = edge(i, w, dw);
+	std::vector<uint32_t> sums((size_t)dw * channels);
+	for (int dy = 0; dy < dh; dy++) {
+		int y0 = edge(dy, h, dh), y1 = edge(dy + 1, h, dh);
+		std::fill(sums.begin(), sums.end(), 0);
+		for (int y = y0; y < y1; y++) {
+			const uint8_t *row = src.Row(y);
+			for (int i = 0; i < dw; i++)
+				for (int x = x0[i]; x < x0[i + 1]; x++)
+					if (colour)
+						for (int c = 0; c < 3; c++)
+							sums[3 * i + c] += row[3 * x + c];
+					else
+						sums[i] += PixelGrey(src, row, x);
+		}
+		uint8_t *out = dst.Row(dy);
+		for (int i = 0; i < dw; i++) {
+			uint32_t n = (uint32_t)(x0[i + 1] - x0[i]) * (y1 - y0);
+			for (int c = 0; c < channels; c++)
+				out[channels * i + c] = (uint8_t)((sums[channels * i + c] + n / 2) / n);
+		}
+	}
+	if (src.Bits() == 1) {
+		// a 1 bit page stays 1 bit (more than half black: black), as it was
+		// binarized: it is read as it is, not binarized again
+		Image bits = Image::Make(dw, dh, 1, dst.DpiX(), dst.DpiY());	// palette: 0 black
+		for (int y = 0; y < dh; y++) {
+			const uint8_t *g = dst.Row(y);
+			uint8_t *o = bits.Row(y);
+			for (int x = 0; x < dw; x++)
+				if (g[x] >= 128)
+					o[x >> 3] |= (uint8_t)(0x80 >> (x & 7));
+		}
+		return bits;
+	}
+	return dst;
+}
+
+namespace {
+
+void ScaleBox(Box &b, double factor)
+{
+	if (b.left < 0)
+		return;	// no box
+	b.left = (int)std::lround(b.left * factor);
+	b.top = (int)std::lround(b.top * factor);
+	b.right = (int)std::lround(b.right * factor);
+	b.bottom = (int)std::lround(b.bottom * factor);
+}
+
+void ScaleBlocks(std::vector<Block> &blocks, double factor)
+{
+	for (Block &b : blocks) {
+		for (Line &l : b.paragraph.lines)
+			for (Glyph &g : l.glyphs)
+				ScaleBox(g.box, factor);
+		if (b.picture)
+			ScaleBox(b.picture->box, factor);
+		if (b.table)
+			for (Cell &c : b.table->cells)
+				ScaleBlocks(c.blocks, factor);
+	}
+}
+
+} // namespace
+
+void ScaleBoxes(Page &page, double factor)
+{
+	for (Section &s : page.sections)
+		for (Column &c : s.columns)
+			ScaleBlocks(c.blocks, factor);
+	page.imageWidth = (int)std::lround(page.imageWidth * factor);
+	page.imageHeight = (int)std::lround(page.imageHeight * factor);
 }
 
 Image CropRows(const Image &src, int top, int height)

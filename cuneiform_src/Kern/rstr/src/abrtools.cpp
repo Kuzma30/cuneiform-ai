@@ -151,6 +151,9 @@ void make_abris(s_glue *GL, cell *cl)
 
  {
   int16_t h = gl_maxrow - gl_minrow; int16_t w = gl_maxcol - gl_mincol;
+  // a letter larger than the abris arrays (on a big photo) has no abris
+  if (h >= (int16_t)sizeof(ab.l_abr) || w >= (int16_t)sizeof(ab.top))
+    { ab.abriflag=2; return; }
    memset(ab.l_abr,255,h);
    memset(ab.r_abr,255,h);
    memset(ab.top,255,w);

@@ -294,7 +294,8 @@ void space_size(int16_t h)
 	spmin=sp-1;
 	spmax=sp+1;
 
-	for( i=spmin;i >= line_ms.pitchsize;i--)
+	// the histogram holds gaps up to 127 (longer ones counted at 127; hist[128] is 0)
+	for( i=MIN(spmin,127);i >= line_ms.pitchsize;i--)
 	{
 		if( hist[i] <= 0 )
 			break;

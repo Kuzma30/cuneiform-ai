@@ -393,7 +393,7 @@ static int16_t linerev(int16_t n,int16_t *line)
 static int32_t inclin(int16_t n,int16_t *line)
  {
  int16_t x;
- int32_t sy,sxy,inc;
+ int64_t sy,sxy,inc;	// 12288 times the sums passes 2^31 for a tall slanted letter
 
  for (sxy=sy=x=0; x<n; x++)
   {sy+=line[x]; sxy+=x*line[x];}

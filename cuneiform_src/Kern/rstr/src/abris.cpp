@@ -1534,7 +1534,8 @@ int16_t pen, degree, numi_mode_val;
        pen += degree;
    wi = ab.bases.b2 - scl->row;
    //AK! add
-   if ( wi < 128 && wi >= 0 )
+   // the rows from b2 down to the bottom (none when b2 is below it)
+   if ( wi < 128 && wi >= 0 && wi + 1 < ab.fullh )
 	numi_mode_val = make_histo( &ab.linh[wi], (uchar)(ab.fullh - wi - 1) );
    if ( ( ab.histo[1] > 1 ) || ( ab.histo_max_value >= 3 ) )
    {
@@ -1812,7 +1813,7 @@ int16_t h_filt(cell *c, int16_t prob, s_glue *GL, uchar h_or_b_Let)
  if ( status_st.fax1x2 ) fax_corr = 2;
 
  if (ab.abriflag==0)  make_abris(GL,c);
- if (ab.abriflag==0)  return prob;
+ if (ab.abriflag!=1)  return prob;	// no abris (2: unable to make it)
 
  while ((nc < MAX_CELLS_IN_LIST && nc >= 0 && (a=GL->celist[nc++]) != NULL ))
  {
