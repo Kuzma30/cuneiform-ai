@@ -58,6 +58,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //
 //////////////////////////////////////////////////////////////////////
 #include <memory.h>
+#include <algorithm>
 #include <math.h>
 #include <stdlib.h>
 
@@ -750,8 +751,14 @@ void RasterRotator::ComposeLineG(PCTDIB cDIBIn, int32_t iDirect, uint32_t wLine,
 
 		    if ( PixFrom )
 		    {
-			    // копируем следующий кусок
-			    memcpy(BufferForGray + PosInBuff,PixFrom, FulBytes );
+			    // копируем следующий кусок, не дальше конца строки исходной картинки
+			    // (FulBytes is one byte more than the pixels, and runs past the
+			    // last row's end at the right edge); the rest as the background
+			    const uint32_t RowBytes  = cDIBIn->GetLineWidthInBytes();
+			    const uint32_t FromBytes = StartByte < RowBytes ? std::min(FulBytes, RowBytes - StartByte) : 0;
+			    memcpy(BufferForGray + PosInBuff,PixFrom, FromBytes );
+			    if ( FromBytes < FulBytes )
+				    memset(BufferForGray + PosInBuff + FromBytes, BitFillforGray, FulBytes - FromBytes);
 		    }
 		    else  //  if ( pixfrom )
 		    {

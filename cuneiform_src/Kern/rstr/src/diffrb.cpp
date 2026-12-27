@@ -496,7 +496,9 @@ int16_t LeftEdgeOfRightmostInt(uchar *rst, int16_t Wdth) {
 	int16_t i, j;
 	uchar c, old;
 	uchar fl = 0;
-	for (i = Wdth, rst = rst + Wdth - 1, c = *rst; i > 0; i--, rst--, c = *rst) {
+	// the byte is read in the body: the step would read the one before the row
+	for (i = Wdth, rst = rst + Wdth - 1; i > 0; i--, rst--) {
+		c = *rst;
 		if ((!c) && (!fl))
 			continue;
 		for (j = 8, old = 0x01; j > 0; j--, old = old << 1) {

@@ -116,7 +116,8 @@ int16_t def_locbas(cell *cl)
  }
  x=cl->col;
  y=x+cl->w/2;
- for (i=0, bc=all_bases, bn=bc+1; i<32; i++, bc++,bn++)
+ // pairs of neighbouring bases: bn stays inside all_bases, and bc ends at the last
+ for (i=0, bc=all_bases, bn=bc+1; i<(int16_t)(sizeof(all_bases)/sizeof(all_bases[0]))-1; i++, bc++,bn++)
  {
   if (y <= bc->endcol)  break;
   if (bn->endcol==32000) break;

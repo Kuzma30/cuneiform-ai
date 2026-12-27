@@ -1388,9 +1388,10 @@ while(1)
 		eng=CSTR_GetNext(eng);
 		}
 	tmp= CSTR_GetPrev(enge);
-	if( ewrd[strlen((const char*)(ewrd))-1]=='~' && rpsrt_line_breace_unknown(tmp) )
+	const size_t ewrd_len = strlen((const char*)(ewrd));	// 0 for a word of '~' alone
+	if( ewrd_len && ewrd[ewrd_len-1]=='~' && rpsrt_line_breace_unknown(tmp) )
 		{
-		ewrd[strlen((const char*)(ewrd))-1]=0;
+		ewrd[ewrd_len-1]=0;
 		enge =tmp;
 		}
 
