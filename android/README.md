@@ -35,3 +35,11 @@ APK (`assembleRelease`) has to be signed with your own key
 (`apksigner sign --ks my.keystore app-release-unsigned.apk`).
 
 Install with `adb install app/build/outputs/apk/debug/app-debug.apk`.
+
+## Ready-made APK
+
+`apk/cuneiform-ocr-1.2.0.apk` is a built APK (arm64-v8a and x86_64, signed
+with a debug key: for installing by hand, not for an app store). Copy it to
+the phone and open it there (allow installing apps from that source), or
+`adb install apk/cuneiform-ocr-1.2.0.apk`. Android will not install it over
+a copy of the app signed with another key: uninstall that first.
