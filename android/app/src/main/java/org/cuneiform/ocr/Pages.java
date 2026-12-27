@@ -22,7 +22,8 @@ import java.util.List;
 /**
  * Pictures and PDF files as the pages Cuneiform reads: 8 bit grey BMP files
  * with their resolution in the header, as Cuneiform sizes letters by it.
- * A photo is turned upright by its EXIF orientation and cleaned to black
+ * A photo is turned upright by its EXIF orientation, straightened when
+ * the page was photographed at an angle (PageFinder) and cleaned to black
  * text on white paper (PageCleaner: Cuneiform's threshold is made for
  * evenly lit scans); a PDF page is drawn at 300 dpi, so PDF files of text
  * without a scan read as well.
@@ -80,6 +81,9 @@ final class Pages {
             int w = b.getWidth(), h = b.getHeight();
             byte[] grey = grey(b);
             b.recycle();
+            // a page photographed at an angle, drawn square on
+            PageFinder.Page page = PageFinder.straighten(grey, w, h);
+            if (page != null) { grey = page.grey; w = page.width; h = page.height; }
             PageCleaner.clean(grey, w, h);
             writeGreyBmp(grey, w, h, f, 300);
             pages.add(f);

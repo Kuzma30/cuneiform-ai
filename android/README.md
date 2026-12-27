@@ -13,7 +13,10 @@ line program, which the APK carries as `lib/<abi>/libcuneiform_exe.so` with the
 libraries it needs (Android installs only `lib*.so` files from an APK, and lets
 an app run programs only from its library folder); the recognizer's data
 files (50 MB) are in the APK's assets and are copied to the app's files on
-first use. Pictures are turned upright by their EXIF orientation, cleaned to
+first use. Pictures are turned upright by their EXIF orientation; a page
+photographed at an angle, its edges against a darker table, is drawn square on
+(PageFinder.java: its corners, its true proportions from them and the camera's
+focal length; a photo with no clear page edges is left as it is); then cleaned to
 black text on white paper and given to Cuneiform as grey BMP files: a photo's
 uneven light (a darker side, shadowed corners) is evened out by dividing the
 page by its paper's own brightness, then one threshold (Otsu's) parts ink from
@@ -44,8 +47,8 @@ Install with `adb install app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Ready-made APK
 
-`apk/cuneiform-ocr-1.2.2.apk` is a built APK (arm64-v8a and x86_64, signed
+`apk/cuneiform-ocr-1.2.3.apk` is a built APK (arm64-v8a and x86_64, signed
 with a debug key: for installing by hand, not for an app store). Copy it to
 the phone and open it there (allow installing apps from that source), or
-`adb install apk/cuneiform-ocr-1.2.2.apk`. Android will not install it over
+`adb install apk/cuneiform-ocr-1.2.3.apk`. Android will not install it over
 a copy of the app signed with another key: uninstall that first.
