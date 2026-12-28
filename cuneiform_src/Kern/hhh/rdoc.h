@@ -118,6 +118,18 @@ RDOC_API Image KeepRect(const Image &img, int left, int top, int width, int heig
 // The top of the band of 'height' rows with the most ink.
 RDOC_API int InkiestBand(const Image &img, int height);
 
+// Photos of pages (photo.cpp). A JPEG taken by a camera (its EXIF names
+// one), and how far its EXIF says to turn it clockwise (0, 90, 180, 270);
+// both need the JPEG the image came from (Image::jpeg).
+RDOC_API bool IsCameraPhoto(const Image &img);
+RDOC_API int ExifTurn(const Image &img);
+// A photo made a page as the Android app makes it: the page found against
+// a darker table and drawn square on at its true proportions, its uneven
+// light levelled to black text on white, its curved lines (a book's spine,
+// a bottle, waves) straightened and its pressed letters widened; 8 bit grey
+// at 300 dpi. 'done' says which of these were done.
+RDOC_API Image PreparePhoto(const Image &img, std::string &done);
+
 // The image as a PNG file.
 RDOC_API bool WritePng(const Image &img, const std::string &path, std::string &err);
 

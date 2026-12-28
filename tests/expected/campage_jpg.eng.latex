@@ -1,0 +1,40 @@
+% Recognized by Cuneiform
+\documentclass[10pt]{article}
+\usepackage[paperwidth=595.3pt,paperheight=841.9pt,left=90.0pt,right=90.0pt,top=72.0pt,bottom=72.0pt]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[english]{babel}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{array}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5\baselineskip}
+\pagestyle{empty}
+\title{campage\_jpg.jpg}
+\begin{document}
+
+\noindent\begin{tabular}{p{50.8pt}p{38.1pt}p{38.1pt}p{38.1pt}}
+\hline
+\multicolumn{1}{|p{50.8pt}|}{{\raggedright \textbf{Season}\par}} & \multicolumn{1}{p{38.1pt}|}{{\raggedright \textbf{Flour}\par}} & \multicolumn{1}{p{38.1pt}|}{{\raggedright \textbf{Bread}\par}} & \multicolumn{1}{p{38.1pt}|}{{\raggedright \textbf{Price}\par}} \\
+\hline
+\multicolumn{1}{|p{50.8pt}|}{{\raggedright Spring\par}} & \multicolumn{1}{p{38.1pt}|}{{\raggedright 1250\par}} & \multicolumn{1}{p{38.1pt}|}{{\raggedright 840\par}} & \multicolumn{1}{p{38.1pt}|}{{\raggedright 12.50\par}} \\
+\hline
+\multicolumn{1}{|p{50.8pt}|}{{\raggedright Summer\par}} & \multicolumn{1}{p{38.1pt}|}{{\raggedright 1780\par}} & \multicolumn{1}{p{38.1pt}|}{{\raggedright 1120\par}} & \multicolumn{1}{p{38.1pt}|}{{\raggedright 11.75\par}} \\
+\hline
+\multicolumn{1}{|p{50.8pt}|}{{\raggedright Autumn\par}} & \multicolumn{1}{p{38.1pt}|}{{\raggedright 2310\par}} & \multicolumn{1}{p{38.1pt}|}{{\raggedright 1460\par}} & \multicolumn{1}{p{38.1pt}|}{{\raggedright 10.90\par}} \\
+\hline
+\multicolumn{1}{|p{50.8pt}|}{{\raggedright Winter\par}} & \multicolumn{1}{p{38.1pt}|}{{\raggedright 420\par}} & \multicolumn{1}{p{38.1pt}|}{{\raggedright 390\par}} & \multicolumn{1}{p{38.1pt}|}{{\raggedright 14.20\par}} \\
+\hline
+\end{tabular}
+
+Cuneiform for Linux Cuneiform is an multi-language OCR system onginally developed and open sourced by Cognitive Technologies. Cuneiform was onginally a Windows program, which was ported to Linux by Jussi Pakkanen. Tlus version of Cuneiform has been tested to work on the following platforms. Lmux PreeBSD OS X Windows using MSVC, MtnGW, and Cygwin The following people have sent patches or have otherwise helped the project. If someone is oussing, please let me know, so I can add \textbf{Mill Output by Season } The quick brown fox jumps over the lazy dog near the river bank. Every morning the old mifler opened the gates and watched the water turn the heavy wheel. Bread from his flour was sold in three villages, and people said it was the best in the whole valley. In winter the river froze, the wheel stopped, and the miller mended sacks and told stories to the children who came to skate on the pond behind the mill.
+
+\noindent\includegraphics[width=35.1pt]{campage_jpg.eng_files/pict1.png}
+
+\end{document}

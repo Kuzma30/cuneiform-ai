@@ -211,6 +211,15 @@ picture part is kept as a picture in docx, pdf, latex and html. A page
 with zones is not straightened or turned (the zones were marked on it as
 it is). It needs the format text, html, docx, pdf, latex, tsv or cells.
 
+--photo auto|on|off prepares photos of pages as the Android app does: the
+page is found against a darker table and drawn square on at its true
+proportions, its uneven light is levelled to black text on white, its
+curved lines (a book's spine, a label on a bottle, waves) are straightened
+and letters pressed together at the sides widened. auto, the default,
+does it for JPEG files a camera took (their EXIF names one); on for any
+picture. The boxes of tsv and hocr are then in the pixels of the prepared
+page (--save-pages shows it). A JPEG is also turned as its EXIF says.
+
 --save-pages PREFIX writes each page as it goes to the recognizer, after
 it was shrunk, straightened and turned (a zone: the page white outside
 it), as PREFIX-001.png, PREFIX-002.png, ..., and the black and white page

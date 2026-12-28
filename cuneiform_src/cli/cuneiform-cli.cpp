@@ -345,6 +345,11 @@ static void print_usage(const char *program) {
          << "  --deskew auto|off      straighten skewed pages (default: auto)\n"
          << "  --orientation auto|off turn pages that are sideways or upside down (default: auto)\n"
          << "  --rotate 90|180|270    turn every page by hand, in degrees clockwise\n"
+         << "  --photo auto|on|off    prepare photos of pages as the Android app does: find the\n"
+         << "                         page and square it, level the light, straighten curved\n"
+         << "                         lines (a book's spine, a bottle, waves); auto (default):\n"
+         << "                         JPEG files a camera took (by their EXIF); boxes are then\n"
+         << "                         in the pixels of the prepared page\n"
          << "  --save-pages PREFIX    write each page as it goes to the recognizer (shrunk,\n"
          << "                         straightened, turned; a zone with the rest white) as\n"
          << "                         PREFIX-001.png, and the black and white page the\n"
@@ -1240,6 +1245,7 @@ int main(int argc, char **argv) {
     bool table = false;	// --table: each page is one table
     vector<Zone> zones;	// --zones
     string savePrefix;	// --save-pages
+    int photoMode = -1;	// --photo: 1 on, 0 off, -1 auto (camera JPEG files)
     const char *defaultnamestem = "cuneiform-out.";
     string outfilename;
     string pagespec;
@@ -1325,6 +1331,12 @@ int main(int argc, char **argv) {
             onecolumn = TRUE;
         } else if(strcmp(argv[i], "--table") == 0) {
             table = true;
+        } else if(strcmp(argv[i], "--photo") == 0) {
+            if(++i >= argc || (strcmp(argv[i], "auto") && strcmp(argv[i], "on") && strcmp(argv[i], "off"))) {
+                cerr << "--photo takes auto, on or off.\n";
+                return 1;
+            }
+            photoMode = strcmp(argv[i], "on") == 0 ? 1 : strcmp(argv[i], "off") == 0 ? 0 : -1;
         } else if(strcmp(argv[i], "--save-pages") == 0) {
             if(++i >= argc || !argv[i][0]) {
                 cerr << "--save-pages needs the start of the file names (pages/scan gives pages/scan-001.png).\n";
@@ -1490,6 +1502,19 @@ int main(int argc, char **argv) {
         pageShrink = 1;
         if(!readPage(n, img, quiet))
             return false;
+        // a camera's JPEG: turned as its EXIF says, and made a page (--photo)
+        bool photo = photoMode == 1 || (photoMode < 0 && rdoc::IsCameraPhoto(img));
+        if(int turn = rdoc::ExifTurn(img)) {
+            img = rdoc::Turn(img, turn);
+            if(!quiet)
+                cout << "turned by " << turn << " degrees, as its EXIF says\n";
+        }
+        if(photo) {
+            string done;
+            img = rdoc::PreparePhoto(img, done);
+            if(!quiet && !done.empty())
+                cout << "photo: " << done << " (--photo off reads it as it is)\n";
+        }
         pageWidth = img.Width();
         pageHeight = img.Height();
         if(std::max(pageWidth, pageHeight) > maxPageSide()) {

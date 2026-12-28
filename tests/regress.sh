@@ -66,7 +66,9 @@ tests/data/inputs/jpx.pdf|eng|
 tests/data/inputs/upside.png|eng|
 tests/data/inputs/sideways.png|eng|
 tests/data/inputs/tilted.png|eng|
-tests/data/inputs/large.png|eng|"
+tests/data/inputs/large.png|eng|
+tests/data/inputs/campage.jpg|eng|
+tests/data/inputs/wavy.png|eng|--photo on"
 while IFS='|' read img lang extra; do
   base=$(basename "$img" .gz); ext=${base##*.}; name=${base%.*}
   # colour.png is colour_png: the names of the outputs stay apart
