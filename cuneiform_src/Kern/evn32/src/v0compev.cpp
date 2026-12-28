@@ -121,7 +121,9 @@ uint16_t events_recog()
  uchar* p;
  version *v;
  //snap_keep (snap_stright,NULL,0);
- if ((wcomp.nl > NET_COMPONENT) && (net_comp_count() > NET_COMPONENT))
+ // The lines in the pool, not wcomp.nl: the vector gets a byte for each
+ // (evline holds NET_COMPONENT of them), and nl can fall short of the pool
+ if (net_comp_count() > NET_COMPONENT)
   {/*snap_keep (snap_vers,NULL,0);*/ return 0;}
  ev_vector_cnt();
  if( evline[0]==0 || evline[0]> NET_COMPONENT )
