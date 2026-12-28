@@ -57,7 +57,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "mpuma.h"
 #include <string.h>
 
-static Bool32 gnPreserveLineBreaks = FALSE;
+Bool32 gnPreserveLineBreaks = FALSE;	// PUMA_Bool32_PreserveLineBreaks (main/dll.cpp)
 
 
 Bool32 ConverROUT(char * lpOutFileName, int32_t lnFormat, int32_t lnCode,Bool32 bAppend)

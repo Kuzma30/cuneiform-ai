@@ -202,6 +202,11 @@ for lines side by side and a column where runs of words set apart by
 more than a letter's height line up. It needs a format with tables:
 cells, tsv, docx, latex or pdf.
 
+--keep-lines keeps the lines of the page in text and html results: a
+line of the page is a line of the result and a word broken at a line's
+end stays broken. Without it a paragraph is one line and broken words
+are joined.
+
 --zones FILE reads only the parts of the pages that FILE lists, a line
 each: PAGE KIND LEFT TOP WIDTH HEIGHT (the page from 1, of the pages read;
 KIND text, table or picture; the rest in pixels of the page as loaded).
@@ -360,7 +365,8 @@ python3 tests/unlv/unlv_accuracy.py run --data ~/unlv --out unlv-out \
     --cuneiform builddir/cuneiform --baseline tests/unlv/baseline.json
 
 It needs numpy and Pillow. The zones of each page are recognized as in
-Tesseract's UNLV test; the errors are counted as the ISRI tools count
+Tesseract's UNLV test, with --keep-lines (the ground truth keeps the
+page's lines); the errors are counted as the ISRI tools count
 them (see the script). --distort turns, skews or bends the pages first,
 to see how Cuneiform copes, and --cuneiform-args passes options to it:
 

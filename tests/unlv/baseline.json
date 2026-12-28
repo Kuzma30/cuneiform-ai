@@ -1,49 +1,49 @@
 {
  "bus": {
   "chars": 320115,
-  "char_errors": 13536,
+  "char_errors": 9957,
   "words": 54408,
-  "word_errors": 2791,
+  "word_errors": 2508,
   "pages": 200,
   "failed": 0
  },
  "doe3": {
   "chars": 1486652,
-  "char_errors": 102108,
+  "char_errors": 68961,
   "words": 253608,
-  "word_errors": 23267,
+  "word_errors": 18015,
   "pages": 785,
   "failed": 0
  },
  "mag": {
   "chars": 669051,
-  "char_errors": 31114,
+  "char_errors": 16051,
   "words": 119014,
-  "word_errors": 8912,
+  "word_errors": 4304,
   "pages": 200,
   "failed": 0
  },
  "news": {
   "chars": 492873,
-  "char_errors": 18582,
+  "char_errors": 4928,
   "words": 85580,
-  "word_errors": 5962,
+  "word_errors": 1188,
   "pages": 200,
   "failed": 0
  },
  "spn": {
   "chars": 347382,
-  "char_errors": 16160,
+  "char_errors": 5139,
   "words": 58219,
-  "word_errors": 7627,
+  "word_errors": 2185,
   "pages": 143,
   "failed": 0
  },
  "Total": {
   "chars": 3316073,
-  "char_errors": 181500,
+  "char_errors": 105036,
   "words": 570829,
-  "word_errors": 48559,
+  "word_errors": 28200,
   "pages": 1528,
   "failed": 0
  }

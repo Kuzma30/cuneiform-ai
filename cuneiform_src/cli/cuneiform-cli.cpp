@@ -337,6 +337,8 @@ static void print_usage(const char *program) {
          << "                         with zones is not straightened or turned); formats text,\n"
          << "                         html, docx, pdf, latex, tsv, cells\n"
          << "  --singlecolumn         the page has one column of text\n"
+         << "  --keep-lines           text, html: the lines as on the page, words broken at\n"
+         << "                         line ends left so (default: a paragraph a line)\n"
          << "  --dotmatrix            printed on a dot-matrix printer\n"
          << "  --fax                  a fax (low resolution)\n"
          << "\n"
@@ -1244,6 +1246,7 @@ int main(int argc, char **argv) {
     Bool32 dotmatrix = FALSE;
     Bool32 fax = FALSE;
     Bool32 onecolumn = FALSE;
+    Bool32 keepLines = FALSE;
     bool table = false;	// --table: each page is one table
     vector<Zone> zones;	// --zones
     string savePrefix;	// --save-pages
@@ -1332,6 +1335,8 @@ int main(int argc, char **argv) {
             fax = TRUE;
         } else if(strcmp(argv[i], "--singlecolumn") == 0) {
             onecolumn = TRUE;
+        } else if(strcmp(argv[i], "--keep-lines") == 0) {
+            keepLines = TRUE;
         } else if(strcmp(argv[i], "--table") == 0) {
             table = true;
         } else if(strcmp(argv[i], "--photo") == 0) {
@@ -1484,6 +1489,7 @@ int main(int argc, char **argv) {
     PUMA_SetImportData(PUMA_Bool32_DotMatrix, &dotmatrix);
     PUMA_SetImportData(PUMA_Bool32_Fax100, &fax);
     PUMA_SetImportData(PUMA_Bool32_OneColumn, &onecolumn);
+    PUMA_SetImportData(PUMA_Bool32_PreserveLineBreaks, &keepLines);
 
     // the last page loaded was shrunk by this (1: as it is), and from this size
     double pageShrink = 1;

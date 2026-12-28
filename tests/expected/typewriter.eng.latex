@@ -1,0 +1,39 @@
+% Recognized by Cuneiform
+\documentclass[12pt]{article}
+\usepackage[paperwidth=841.9pt,paperheight=595.3pt,left=90.0pt,right=90.0pt,top=0.0pt,bottom=0.0pt]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[english]{babel}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{array}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5\baselineskip}
+\pagestyle{empty}
+\title{typewriter.bmp}
+\begin{document}
+
+{\raggedright \hspace*{45.2pt}The miLL wiLL open again on Monday. The wheeL has been mended \\
+and the race is clear. Bring your grain early, as the first days \\
+are always busy. We thank you for your patience this winter.\par}
+
+{\hspace*{46.2pt}Prices stay as they were. A sack of wheat is ground for one shiLLing, and rye for ten pence. Oats are ground on Fridays only. If you need flour sent to the farm, teLL the miLLer in advance.\par}
+
+{\raggedright \hspace*{44.8pt}The miLLer asks that carts wait in the yard. The Lane is \\
+narrow and the bridge is weak. Thank you aLL for your help.\par}
+
+\noindent\begin{tabular}{p{90.5pt}p{107.7pt}p{88.7pt}p{90.3pt}}
+\multicolumn{1}{p{90.5pt}}{{\raggedright Grain\par}} & \multicolumn{1}{p{107.7pt}}{{\raggedright Sacks\par}} & \multicolumn{1}{p{88.7pt}}{{\raggedright Price\par}} & \multicolumn{1}{p{90.3pt}}{{\raggedright Day\par}} \\
+\multicolumn{1}{p{90.5pt}}{{\raggedright Wheat\par}} & \multicolumn{1}{p{107.7pt}}{{\raggedright 128\par}} & \multicolumn{1}{p{88.7pt}}{{\raggedright 12.58\par}} & \multicolumn{1}{p{90.3pt}}{{\raggedright Monday\par}} \\
+\multicolumn{1}{p{90.5pt}}{{\raggedright Rye\par}} & \multicolumn{1}{p{107.7pt}}{{\raggedright 75\par}} & \multicolumn{1}{p{88.7pt}}{{\raggedright 18.28\par}} & \multicolumn{1}{p{90.3pt}}{{\raggedright Tuesday\par}} \\
+\multicolumn{1}{p{90.5pt}}{{\raggedright Oats\par}} & \multicolumn{1}{p{107.7pt}}{{\raggedright 48\par}} & \multicolumn{1}{p{88.7pt}}{{\raggedright 8.75\par}} & \multicolumn{1}{p{90.3pt}}{{\raggedright Friday\par}} \\
+\multicolumn{1}{p{90.5pt}}{{\raggedright Barley\par}} & \multicolumn{1}{p{107.7pt}}{{\raggedright 95\par}} & \multicolumn{1}{p{88.7pt}}{{\raggedright 11.18\par}} & \multicolumn{1}{p{90.3pt}}{{\raggedright Thursday\par}} \\
+\end{tabular}
+
+\end{document}

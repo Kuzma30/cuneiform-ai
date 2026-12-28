@@ -53,6 +53,7 @@ tests/data/synth/merged.bmp.gz|eng|
 tests/data/synth/openside.bmp.gz|eng|
 tests/data/synth/borderless.bmp.gz|eng|
 tests/data/synth/hrules.bmp.gz|eng|
+tests/data/synth/typewriter.bmp.gz|eng|
 tests/data/inputs/g4.tif|eng|
 tests/data/inputs/scan.pdf|eng|
 tests/data/inputs/colour.png|eng|
@@ -119,7 +120,7 @@ done
 # Table cells (-f cells): tables as Cuneiform finds them, and each page read
 # as one table (--table), with a table found, with rules only under the
 # header and with none (the form and the page of two columns)
-for c in "merged|" "table|--table" "borderless|--table" "form|--table" "columns|--table"; do
+for c in "merged|" "table|--table" "borderless|--table" "form|--table" "columns|--table" "typewriter|"; do
   name=${c%%|*}; extra=${c#*|}
   o="$out/$name.eng${extra:+.table}.cells"
   (cd "$out" && timeout 300 "$build/cuneiform" -f cells $extra -o "$o" "$name.bmp") > "$o.log" 2>&1
@@ -129,6 +130,18 @@ for c in "merged|" "table|--table" "borderless|--table" "form|--table" "columns|
     if [ $rc -eq 0 ] && cmp -s "$o" "$ref/$(basename "$o")"; then status="$status ok"; else status="$status DIFF"; fail=1; fi
   fi
   echo "$name eng ${extra:+table.}cells $status"
+done
+# --keep-lines: the lines as on the page, broken words left broken
+for fmt in text html; do
+  o="$out/typewriter.eng.lines.$fmt"
+  if [ $fmt = text ]; then f=""; else f="-f $fmt"; fi
+  (cd "$out" && timeout 300 "$build/cuneiform" -l eng $f --keep-lines -o "$o" typewriter.bmp) > "$o.log" 2>&1
+  rc=$?
+  status="rc=$rc"
+  if [ -n "$ref" ]; then
+    if [ $rc -eq 0 ] && cmp -s "$o" "$ref/$(basename "$o")"; then status="$status ok"; else status="$status DIFF"; fail=1; fi
+  fi
+  echo "typewriter eng lines.$fmt $status"
 done
 # --table with a format that has no tables is refused
 if (cd "$out" && "$build/cuneiform" --table -o "$out/refused.txt" table.bmp) > "$out/refused.log" 2>&1; then

@@ -16,6 +16,9 @@ Each page is recognized zone by zone, as in Tesseract's test: the page's
 zones of a page go to cuneiform together, each read as one column
 (--singlecolumn, like Tesseract's --psm 6 there) (--whole-page recognizes the page
 with Cuneiform's own layout analysis instead, which also tests it).
+Cuneiform gets --keep-lines, so that its text keeps the page's lines and
+the words broken at their ends, as the ground truth does (--paragraphs
+leaves it out: lines joined into paragraphs then count as errors).
 
 Measures, like the ISRI tools' accuracy and wordacc:
   character errors  the fewest characters to insert, delete or change to
@@ -253,6 +256,8 @@ def recognize(args, name, page, folder, workdir, variant=None):
     cmd = [args.cuneiform, '-l', LANG.get(name, 'eng'), '-f', 'text', '-o', out]
     if inputs[0] != image and not variant and not args.zone_layout:
         cmd.append('--singlecolumn')	# a zone is one block, as Tesseract's --psm 6
+    if args.keep_lines:
+        cmd.append('--keep-lines')	# the ground truth has the page's lines and broken words
     cmd += shlex.split(args.cuneiform_args or '') + inputs
     started = time.time()
     proc = subprocess.run(cmd, capture_output=True, timeout=args.timeout)
@@ -372,6 +377,8 @@ def run(args):
     else:
         table, totals = summarize(rows, baseline)
         mode = 'whole pages' if args.whole_page else 'zones' + (' with layout analysis' if args.zone_layout else '')
+    if not args.keep_lines:
+        mode += ', paragraphs'
     if args.cuneiform_args:
         mode += ', ' + args.cuneiform_args
     if args.tilde_literal:
@@ -405,6 +412,8 @@ def main():
                    help='a ~ of the ground truth is a tilde (default: it matches any character, as in ISRI)')
     r.add_argument('--baseline', help='summary.json of an earlier run, for the Change column')
     r.add_argument('--distort', help='distortions to measure: none,rot:5,turn:180,persp:0.05 (see above)')
+    r.add_argument('--paragraphs', dest='keep_lines', action='store_false',
+                   help='no --keep-lines: a paragraph a line, broken words joined (as Cuneiform 1.1 measured)')
     r.add_argument('--cuneiform-args', help='more options for cuneiform, as "--deskew off"')
     r.add_argument('-j', '--jobs', type=int, default=os.cpu_count() or 1)
     r.add_argument('--timeout', type=int, default=300, help='seconds a page')

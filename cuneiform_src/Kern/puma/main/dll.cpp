@@ -139,6 +139,8 @@ PUMA_FUNC(char *) PUMA_GetReturnString(uint32_t dwError)
 }
 
 //////////////////////////////////////////////////////////////////////////////////
+extern Bool32 gnPreserveLineBreaks;	// c/out.cpp
+
 PUMA_FUNC(Bool) PUMA_SetImportData(uint32_t dwType, void * pData)
 {
 	Bool rc = TRUE;
@@ -155,6 +157,7 @@ PUMA_FUNC(Bool) PUMA_SetImportData(uint32_t dwType, void * pData)
 	CASE_DATAUP(PUMA_Word32_SecondLanguage,uint32_t,puma_opt.nSecondLanguage,FLG_UPDATE_CCOM);
 	CASE_DATA(PUMA_Bool32_MendWords,Bool32,puma_opt.bMendWords);
 	CASE_DATA(PUMA_Bool32_Speller,Bool32,puma_opt.bSpeller);
+	CASE_DATA(PUMA_Bool32_PreserveLineBreaks,Bool32,gnPreserveLineBreaks);
 	CASE_DATAUP(PUMA_Bool32_OneColumn,Bool32,puma_opt.bOneColumn,FLG_UPDATE_CPAGE);
 	CASE_DATAUP(PUMA_Bool32_Fax100,Bool32,puma_opt.bFax100,FLG_UPDATE_CCOM);
 	CASE_DATAUP(PUMA_Bool32_DotMatrix,Bool32,puma_opt.bDotMatrix,FLG_UPDATE_CCOM);
