@@ -57,6 +57,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef __CED_H
 #define __CED_H
 
+#include <vector>
 #ifndef __GLOBUS_H
 #include "globus.h"
 #endif
@@ -517,6 +518,26 @@ DEC_FUN(EDRECT, CED_GetCharLayout,(CED_char hEdChar));
 DEC_FUN(int32_t, CED_GetCharFontLang,(CED_char hEdChar));
 DEC_FUN(int32_t, CED_GetCharBackgroundColor,(CED_char hEdChar));
 DEC_FUN(int32_t, CED_GetCharForegroundColor,(CED_char hEdChar));
+
+// The words of a page: the runs of characters between spaces in a line
+// (punctuation included), to be read and changed as a whole.
+struct CED_WordLetter
+{
+	EDRECT layout;		// in the image, pixels
+	uchar code;			// in the code page of the language
+	uchar probability;
+	int lang;			// PUMA_LANG_...
+};
+struct CED_Word
+{
+	CED_line line;
+	int first;			// the number of its first character in the line
+	std::vector<CED_WordLetter> letters;
+};
+DEC_FUN(void, CED_GetWords,(CED_page hEdPage, std::vector<CED_Word> &words));
+// Puts the letters in place of the word's, as many or not; they keep the
+// format of its first one. FALSE if the word is not there as it was read.
+DEC_FUN(Bool32, CED_ReplaceWord,(const CED_Word &word, const std::vector<CED_WordLetter> &letters));
 
 
 DEC_FUN(Bool32, CED_WriteFormattedRtf,(const char * fileName, CED_page hEdPage));

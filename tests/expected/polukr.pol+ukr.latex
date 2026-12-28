@@ -1,0 +1,30 @@
+% Recognized by Cuneiform
+\documentclass[12pt]{article}
+\usepackage[paperwidth=595.3pt,paperheight=841.9pt,left=90.0pt,right=90.0pt,top=72.0pt,bottom=72.0pt]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T2A,T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else
+  \usepackage{fontspec}
+  \IfFontExistsTF{CMU Serif}{\setmainfont{CMU Serif}}{}
+\fi
+\usepackage[english,polish]{babel}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{array}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5\baselineskip}
+\pagestyle{empty}
+\title{polukr.bmp}
+\begin{document}
+
+{\raggedright \textbf{Stary młyn — Старий млин}\par}
+
+{\raggedright Nad rzeką stał stary młyn, a młynarz co rano otwierał bramę. Біля \\
+річки стояв старий млин, і щоранку мірошник відчиняв ворота. \\
+Woda obracała ciężkie koło, a mąkę wożono do trzech wsi. Boga \\
+обертала важке колесо, а \textbf{борошно возили go трьох сіл.}\par}
+
+\end{document}

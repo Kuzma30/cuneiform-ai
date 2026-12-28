@@ -38,7 +38,7 @@ void EndWord(DocState &d)
 		int32_t check = 0;
 		std::string w = d.word;	// the speller wants a buffer of its own
 		bool known = RLING_CheckWord((pchar)&w[0], &check) && check > 0;
-		if (!known && rout_opt.Language == PUMA_LANG_RUSENG) {
+		if (!known && (rout_opt.Language == PUMA_LANG_RUSENG || rout_opt.SecondDictionary)) {
 			check = 0;
 			w = d.word;
 			known = RLING_CheckSecWord((pchar)&w[0], &check) && check > 0;

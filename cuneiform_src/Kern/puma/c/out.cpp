@@ -81,6 +81,8 @@ Bool32 ConverROUT(char * lpOutFileName, int32_t lnFormat, int32_t lnCode,Bool32 
 						(void*)TableTextOptions)*/
 		!ROUT_SetImportData(ROUT_BOOL_PreserveLineBreaks,
 					  (void*)(intptr_t)gnPreserveLineBreaks)||
+		!ROUT_SetImportData(ROUT_BOOL_SecondDictionary,
+					  (void*)(intptr_t)(puma_opt.nSecondLanguage == PUMA_LANG_ENGLISH))||
 		!ROUT_SetImportData(ROUT_PCHAR_PageName,szName) ||
 		!ROUT_SetImportData(ROUT_HANDLE_PageHandle,puma_pg.hEdPage)||
 		!ROUT_SetImportData(ROUT_LONG_Format,(void*)(intptr_t)lnFormat)||
@@ -147,6 +149,8 @@ uint32_t rc = 0;
 	if (
 		!ROUT_SetImportData(ROUT_BOOL_PreserveLineBreaks,
 					  (void*)(intptr_t)gnPreserveLineBreaks)||
+		!ROUT_SetImportData(ROUT_BOOL_SecondDictionary,
+					  (void*)(intptr_t)(puma_opt.nSecondLanguage == PUMA_LANG_ENGLISH))||
 		!ROUT_SetImportData(ROUT_HANDLE_PageHandle,hEd)||
 		!ROUT_SetImportData(ROUT_LONG_Format,(void*)(intptr_t)lnFormat)||
 		!ROUT_SetImportData(ROUT_LONG_Code,(void*)(intptr_t)lnCode)||

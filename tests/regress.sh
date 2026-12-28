@@ -38,6 +38,8 @@ tests/data/synth/colour.bmp.gz|eng|
 tests/data/synth/fax.bmp.gz|eng|--fax
 tests/data/synth/dotmatrix.bmp.gz|eng|--dotmatrix
 tests/data/synth/ukr.bmp.gz|ukr|
+tests/data/synth/ukreng.bmp.gz|ukr+eng|
+tests/data/synth/polukr.bmp.gz|pol+ukr|
 tests/data/synth/ger.bmp.gz|ger|
 tests/data/synth/rus.bmp.gz|rus|
 tests/data/synth/ruseng.bmp.gz|ruseng|

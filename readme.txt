@@ -64,6 +64,7 @@ Changes in version 1.2.0
   test (see Testing)
 - --version; the libraries' ABI version is 1
 - the language is found by reading when -l is not given (-l auto)
+- a page in several languages: -l ukr+eng, ukr+rus, pol+ukr, ger+fra+eng, ...
 - Android: an app (android/) that reads pictures, photos and PDF files;
   Cuneiform builds with the NDK (arm64, x86_64, ...); temporary files go to
   $TMPDIR when it is set
@@ -258,6 +259,21 @@ on its side is read turned as well. This takes a few seconds; on a page with
 little text (a cover, a page of figures) it may fall back on English. To
 set the language use the switch -l followed by its code; "cuneiform -l"
 lists them. CF_DEBUG_LANGUAGE=1 shows the scores.
+
+A page in several languages takes them all, joined by +: -l ukr+eng,
+-l ukr+rus, -l pol+ukr, -l ger+fra+eng. A Cyrillic language with English
+(ukr+eng, bul+eng, srp+eng; rus+eng is ruseng) is read as ruseng reads
+Russian with English: each line in both alphabets, each word in the
+alphabet its dictionary or its letters say; a word's letters are of one
+alphabet (Latin o, e, i in a Ukrainian word are the Cyrillic ones). The
+page is read in English on its own as well, for the English words the
+dictionary has. Other languages are read again, each on its own, and each
+word is taken from the reading the dictionary confirms, else the one the
+recognizer is surer of; a word in another alphabet is taken when the
+dictionary has it, or it looks like a word where the first reading is a
+jumble of capitals and digits, or the words round it are in that alphabet.
+The first language is the one the page is laid out in. Each language more
+takes about the time of one reading. CF_DEBUG_WORDS=1 shows the choices.
 
 By default Cuneiform outputs plain text. There are several other output formats.
 To get a list run the command "cuneiform -f". Among them:

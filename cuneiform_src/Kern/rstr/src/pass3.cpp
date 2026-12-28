@@ -203,14 +203,15 @@ attrlin.l_hei=0;
 attrlin.incline             =page_st.nIncline;
 attrlin.language                =language;
 attrlin.erection                =line_ms.erection_inc;
-if( language==PUMA_LANG_RUSSIAN && status_st.multy_language )
-    attrlin.language            =PUMA_LANG_RUSENG;
 if( language==PUMA_LANG_RUSSIAN && status_st.langUkr )
     attrlin.language            =PUMA_LANG_UKRAINIAN;
 if( language==PUMA_LANG_RUSSIAN && status_st.langSer )
     attrlin.language            =PUMA_LANG_SERBIAN;
 if( language==PUMA_LANG_RUSSIAN && status_st.langBul )
     attrlin.language            =PUMA_LANG_BULGAR;
+// with English (Ukrainian, ... too): the line is read in both languages
+if( language==PUMA_LANG_RUSSIAN && status_st.multy_language )
+    attrlin.language            =PUMA_LANG_RUSENG;
 strcpy((char*)attrlin.VersionName,"EmptyLine");
 //attrlin.Flags|=CSTR_STR_EMPTY;
 CSTR_SetLineAttr(lino, &attrlin);
@@ -329,6 +330,28 @@ for(pen=0,rst=CSTR_GetNext(rst);rst;rst=CSTR_GetNext(rst))
 return (pen>0);
 }
 
+// The English reading of a line of Ukrainian, Serbian or Bulgarian read with
+// English is that of a line of Russian: without the letters of the language.
+static struct { uchar ukr, ser, bul; bool off; } english_step;
+static void language_flags_for_english(bool english)
+{
+    if( english && !english_step.off )
+        {
+        english_step.ukr = status_st.langUkr;
+        english_step.ser = status_st.langSer;
+        english_step.bul = status_st.langBul;
+        status_st.langUkr = status_st.langSer = status_st.langBul = 0;
+        english_step.off = true;
+        }
+    else if( !english && english_step.off )
+        {
+        status_st.langUkr = english_step.ukr;
+        status_st.langSer = english_step.ser;
+        status_st.langBul = english_step.bul;
+        english_step.off = false;
+        }
+}
+
 void pass3(CSTR_line ln,CSTR_line lout)
 {
     int16_t     h;
@@ -404,6 +427,7 @@ for (Step=0; Step<pass2+1; Step++ )
                 language = PUMA_LANG_RUSSIAN;
             else
                 language = PUMA_LANG_ENGLISH;
+            language_flags_for_english(Step > 0);
             trees_load_fict();
             }
         lbs.bs_got=0;
@@ -971,6 +995,7 @@ merge_lines:;
     if( stop_pass2 )
         break; // digital string can't be english
     } // end of Step (RUSSIAN & ENGLISH)
+language_flags_for_english(false);
 
 if( pass2 )
     {
@@ -1062,6 +1087,7 @@ if( status_st.p2_active || language!=PUMA_LANG_RUSSIAN&&language!=PUMA_LANG_ENGL
     convert_ligas();
 
 ready_result:;
+language_flags_for_english(false);
 // пишем в ту же строку - старое содержимое удалим
 if( status_st.p2_active )  // p2_active ?
     {
@@ -2340,14 +2366,15 @@ attrlin.Psf=lbs.Psf;
 attrlin.incline             =page_st.nIncline;
 attrlin.language                =language;
 attrlin.erection                =line_ms.erection_inc;
-if( language==PUMA_LANG_RUSSIAN && status_st.multy_language )
-    attrlin.language            =PUMA_LANG_RUSENG;
 if( language==PUMA_LANG_RUSSIAN && status_st.langUkr )
     attrlin.language            =PUMA_LANG_UKRAINIAN;
 if( language==PUMA_LANG_RUSSIAN && status_st.langSer )
     attrlin.language            =PUMA_LANG_SERBIAN;
 if( language==PUMA_LANG_RUSSIAN && status_st.langBul )
     attrlin.language            =PUMA_LANG_BULGAR;
+// with English (Ukrainian, ... too): the line is read in both languages
+if( language==PUMA_LANG_RUSSIAN && status_st.multy_language )
+    attrlin.language            =PUMA_LANG_RUSENG;
 strcpy((char*)attrlin.VersionName,"RecogVersions");
 CSTR_SetLineAttr(lino, &attrlin);
 if( lin )

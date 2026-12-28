@@ -58,6 +58,7 @@
 #define __PUMA_H
 
 #include <string>
+#include <vector>
 
 #include "globus.h"
 #include "cttypes.h"
@@ -166,7 +167,9 @@ enum PUMA_EXPORT_ENTRIES {
 	PUMA_FNPUMA_SaveToMemory,
 	PUMA_FNPUMA_GetSpecialBuffer,
 	PUMA_FNPUMA_SetSpecialProject,
-	PUMA_FNPUMA_XGetTemplate
+	PUMA_FNPUMA_XGetTemplate,
+	PUMA_Word32_SecondLanguage	// read with the language: PUMA_LANG_ENGLISH with Ukrainian, Serbian
+								// or Bulgarian; -1 none (Russian with English is PUMA_LANG_RUSENG)
 };
 
 Bool32 LPUMA_Load(char * lpPath);
@@ -290,6 +293,27 @@ DEC_FUN(Bool32, PUMA_SetSpecialProject,(uint8_t nSpecPrj))
 // The recognized page with the image given to PUMA_XOpen, for documents of
 // several pages written with rdoc (rdoc.h). The image must still be there.
 DEC_FUN(Bool32, PUMA_XGetDocPage,(rdoc::Page *page))
+;
+// The words of the recognized page (runs of characters between spaces), to
+// read a page in several languages: each word is taken from the reading the
+// dictionary or the recognizer is surer of.
+struct PUMA_Letter
+{
+	int32_t left, top, right, bottom;	// in the image, pixels
+	uint8_t code;			// in the code page of the language
+	uint8_t probability;
+	int32_t lang;			// PUMA_LANG_...
+};
+struct PUMA_Word
+{
+	std::vector<PUMA_Letter> letters;
+	bool known = false;		// the dictionary has its letters (the punctuation round them aside)
+};
+DEC_FUN(Bool32, PUMA_XGetWords,(std::vector<PUMA_Word> &words))
+;
+// Takes the words of another reading of the page (by PUMA_XGetWords) in
+// place of those it is surer of; the number of words taken.
+DEC_FUN(int32_t, PUMA_XTakeWords,(const std::vector<PUMA_Word> &other))
 ;
 
 #undef DEC_FUN

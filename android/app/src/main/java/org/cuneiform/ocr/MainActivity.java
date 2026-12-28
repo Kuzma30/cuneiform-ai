@@ -47,10 +47,13 @@ public class MainActivity extends Activity {
     private static final int PICK = 1, CAMERA = 2, SAVE = 3;
 
     /** Cuneiform's languages: its code, ISO 639-1 for the name (ruseng and
-     *  auto have their own). auto: Cuneiform reads a strip of the page in its
-     *  languages and keeps the one that reads best. */
+     *  auto have their own; a page in several languages, A+B, the names of
+     *  each). auto: Cuneiform reads a strip of the page in its languages and
+     *  keeps the one that reads best. */
     private static final String[][] LANGUAGES = {
-        {"auto", ""}, {"eng", "en"}, {"ukr", "uk"}, {"rus", "ru"}, {"ruseng", ""}, {"ger", "de"}, {"fra", "fr"},
+        {"auto", ""}, {"eng", "en"}, {"ukr", "uk"}, {"rus", "ru"}, {"ruseng", ""},
+        {"ukr+eng", "uk+en"}, {"ukr+rus", "uk+ru"}, {"bul+eng", "bg+en"}, {"srp+eng", "sr+en"},
+        {"ger", "de"}, {"fra", "fr"},
         {"spa", "es"}, {"ita", "it"}, {"por", "pt"}, {"pol", "pl"}, {"cze", "cs"}, {"bul", "bg"},
         {"srp", "sr"}, {"hrv", "hr"}, {"slv", "sl"}, {"rum", "ro"}, {"hun", "hu"}, {"dut", "nl"},
         {"dan", "da"}, {"swe", "sv"}, {"lav", "lv"}, {"lit", "lt"}, {"est", "et"}, {"tur", "tr"},
@@ -416,8 +419,14 @@ public class MainActivity extends Activity {
     private String languageName(String[] l) {
         if (l[0].equals("auto")) return getString(R.string.automatic);
         if (l[1].isEmpty()) return getString(R.string.russian_english);
-        String name = new Locale(l[1]).getDisplayLanguage();
-        return name.isEmpty() ? l[0] : Character.toUpperCase(name.charAt(0)) + name.substring(1);
+        StringBuilder names = new StringBuilder();
+        for (String code : l[1].split("\\+")) {
+            String name = new Locale(code).getDisplayLanguage();
+            if (name.isEmpty()) return l[0];
+            if (names.length() > 0) names.append(" + ");
+            names.append(Character.toUpperCase(name.charAt(0))).append(name.substring(1));
+        }
+        return names.toString();
     }
 
     private static String defaultLanguage() {

@@ -87,6 +87,20 @@ RUSENG = (
     "is frozen, и хлеб пекут каждый день."
 )
 
+# A page in several languages (-l ukr+eng: Ukrainian read with English in
+# two alphabets; -l pol+ukr: a reading in each language, word by word).
+UKRENG = (
+    "Мірошник купив новий Diesel engine для млина і поставив його поруч "
+    "з колесом. Інструкція була англійською: Read the manual before you "
+    "start the engine. Тепер млин працює навіть узимку, when the river "
+    "is frozen, і хліб печуть щодня."
+)
+POLUKR = (
+    "Nad rzeką stał stary młyn, a młynarz co rano otwierał bramę. "
+    "Біля річки стояв старий млин, і щоранку мірошник відчиняв ворота. "
+    "Woda obracała ciężkie koło, a mąkę wożono do trzech wsi. "
+    "Вода обертала важке колесо, а борошно возили до трьох сіл."
+)
 
 def font(name, pt):
     return ImageFont.truetype(FONTS + name, round(pt * DPI / 72))
@@ -479,6 +493,8 @@ def main():
     language('rum.bmp', ROMANIAN, "Moara veche")
     language('tur.bmp', TURKISH, "Eski değirmen")
     language('lav.bmp', LATVIAN, "Vecās dzirnavas")
+    language('ukreng.bmp', UKRENG, "Новий двигун")
+    language('polukr.bmp', POLUKR, "Stary młyn — Старий млин")
     merged()
     openside()
     borderless()

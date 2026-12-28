@@ -1,0 +1,30 @@
+% Recognized by Cuneiform
+\documentclass[12pt]{article}
+\usepackage[paperwidth=595.3pt,paperheight=841.9pt,left=45.0pt,right=45.0pt,top=36.0pt,bottom=36.0pt]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T2A,T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else
+  \usepackage{fontspec}
+  \IfFontExistsTF{CMU Serif}{\setmainfont{CMU Serif}}{}
+\fi
+\usepackage[english,ukrainian]{babel}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{array}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5\baselineskip}
+\pagestyle{empty}
+\title{ukreng.bmp}
+\begin{document}
+
+{\raggedright \textbf{Новий двигун}\par}
+
+{\raggedright Мірошник купив новий Diesel engine для млина і поставив його \\
+поруч з колесом. Інструкція була англійською: Read the manual \\
+before you start the engine. Тепер млин працює навіть узимку, when \\
+the river is frozen, i хліб печуть щодня.\par}
+
+\end{document}

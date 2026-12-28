@@ -176,8 +176,73 @@ static string supported_languages() {
     for(const langlist *l = langs; l->puma_number >= 0; l++)
         os << " " << l->name;
     os << ".\n" << language_table("  ")
-       << "  auto   found by reading the first pages (the default)\n";
+       << "  auto   found by reading the first pages (the default)\n"
+       << "  A+B    a page in several languages: ukr+eng, ukr+rus, ger+fra+eng, ...\n";
     return os.str();
+}
+
+// The languages of -l A+B+...: the one the page is read in (with English,
+// as Russian is in ruseng, for a Cyrillic language given with eng), and
+// those it is read in again for the words they are surer of. False if a
+// language is not known.
+struct Languages {
+    int main = -1;
+    int second = -1;			// PUMA_LANG_ENGLISH, read together with main
+    std::vector<int> others;	// read on their own
+};
+
+static bool parse_languages(const std::string &spec, Languages &out)
+{
+    std::vector<int> list;
+    auto add = [&](int lang) {
+        if(std::find(list.begin(), list.end(), lang) == list.end())
+            list.push_back(lang);
+    };
+    size_t start = 0;
+    while(start <= spec.size()) {
+        size_t plus = spec.find('+', start);
+        std::string name = spec.substr(start, plus == std::string::npos ? std::string::npos : plus - start);
+        int found = -1;
+        for(int j = 0; langs[j].puma_number >= 0; j++)
+            if(name == langs[j].name)
+                found = langs[j].puma_number;
+        if(found < 0)
+            return false;
+        if(found == PUMA_LANG_RUSENG) {
+            add(PUMA_LANG_RUSSIAN);
+            add(PUMA_LANG_ENGLISH);
+        } else
+            add(found);
+        if(plus == std::string::npos)
+            break;
+        start = plus + 1;
+    }
+    out = Languages();
+    auto english = std::find(list.begin(), list.end(), (int)PUMA_LANG_ENGLISH);
+    auto cyrillic = std::find_if(list.begin(), list.end(), [](int l) {
+        return l == PUMA_LANG_RUSSIAN || l == PUMA_LANG_UKRAINIAN || l == PUMA_LANG_SERBIAN || l == PUMA_LANG_BULGAR;
+    });
+    if(list.size() > 1 && english != list.end() && cyrillic != list.end()) {
+        // the recognizer reads a Cyrillic language with English word by word
+        int c = *cyrillic;
+        if(c == PUMA_LANG_RUSSIAN)
+            out.main = PUMA_LANG_RUSENG;
+        else {
+            out.main = c;
+            out.second = PUMA_LANG_ENGLISH;
+        }
+        for(int l : list)
+            if(l != c && l != PUMA_LANG_ENGLISH)
+                out.others.push_back(l);
+        // and in English on its own, for the English words its dictionary has
+        // and the reading with the other language not (Russian: not needed)
+        if(out.second == PUMA_LANG_ENGLISH)
+            out.others.push_back(PUMA_LANG_ENGLISH);
+    } else {
+        out.main = list[0];
+        out.others.assign(list.begin() + 1, list.end());
+    }
+    return true;
 }
 
 static const char *language_code(int puma) {
@@ -260,6 +325,8 @@ static void print_usage(const char *program) {
          << language_table("      ")
          << "      auto   found by reading the first pages (the default; it takes a few\n"
          << "             seconds: -l is faster, and surer on pages of little text)\n"
+         << "      A+B    a page in several languages: ukr+eng, ukr+rus, pol+ukr, ger+fra+eng\n"
+         << "             (each language more takes about the time of one reading)\n"
          << "  --table                read each page as one table (formats docx, pdf, latex,\n"
          << "                         tsv, cells)\n"
          << "  --singlecolumn         the page has one column of text\n"
@@ -677,6 +744,117 @@ static bool sampleReadability(const rdoc::Image &img, const char *name, bool who
 }
 
 
+// Reads the page in a language for its words (-l A+B), in a child process
+// where there is fork(), as the trial readings are. False if it fails.
+static bool readWordsHere(const rdoc::Image &img, const char *name, int language, std::vector<PUMA_Word> &words)
+{
+    int32_t lang = language, none = -1;
+    PUMA_SetImportData(PUMA_Word32_Language, &lang);
+    PUMA_SetImportData(PUMA_Word32_SecondLanguage, &none);
+    words.clear();
+    rdoc::Image page = img;	// the recognizer may change it
+    bool ok = PUMA_XOpen(page.dib.data(), name) && PUMA_XFinalRecognition() && PUMA_XGetWords(words);
+    PUMA_XClose();
+    return ok;
+}
+
+static bool readWords(const rdoc::Image &img, const char *name, int language, std::vector<PUMA_Word> &words)
+{
+#ifdef _WIN32
+    bool ok = readWordsHere(img, name, language, words);
+#else
+    int fds[2];
+    bool ok = false;
+    if(getenv("CF_GEOMETRY_NOFORK") || pipe(fds) != 0)
+        ok = readWordsHere(img, name, language, words);
+    else {
+        const char *tmp = getenv("TMPDIR");
+        std::string scratch = std::string(tmp && *tmp ? tmp : "/tmp") + "/cuneiform-trial-XXXXXX";
+        if(!mkdtemp(&scratch[0]))
+            scratch.clear();
+        fflush(stdout);
+        fflush(stderr);
+        pid_t pid = fork();
+        if(pid == 0) {
+            if(!scratch.empty())
+                setenv("TMPDIR", scratch.c_str(), 1);
+            alarm(trialSeconds() * 5);	// a whole page
+            close(fds[0]);
+            // the words: their number, then each one's letters
+            std::string out;
+            auto put = [&](const void *p, size_t n) { out.append((const char *)p, n); };
+            bool read = readWordsHere(img, name, language, words);
+            uint32_t count = read ? (uint32_t)words.size() : 0;
+            put(&count, sizeof count);
+            for(uint32_t k = 0; k < count; k++) {
+                uint32_t n = (uint32_t)words[k].letters.size();
+                uint8_t known = words[k].known;
+                put(&known, 1);
+                put(&n, sizeof n);
+                put(words[k].letters.data(), n * sizeof(PUMA_Letter));
+            }
+            size_t sent = 0;
+            while(read && sent < out.size()) {
+                ssize_t n = write(fds[1], out.data() + sent, out.size() - sent);
+                if(n < 0 && errno == EINTR)
+                    continue;
+                if(n <= 0)
+                    break;
+                sent += (size_t)n;
+            }
+            _exit(read && sent == out.size() ? 0 : 1);
+        }
+        close(fds[1]);
+        std::string in;
+        if(pid > 0) {
+            char buf[65536];
+            for(;;) {
+                ssize_t n = read(fds[0], buf, sizeof buf);
+                if(n < 0 && errno == EINTR)
+                    continue;
+                if(n <= 0)
+                    break;
+                in.append(buf, (size_t)n);
+            }
+        }
+        close(fds[0]);
+        int status = 0;
+        if(pid > 0)
+            while(waitpid(pid, &status, 0) < 0 && errno == EINTR) {}
+        if(!scratch.empty())
+            removeTree(scratch);
+        if(pid < 0)
+            ok = readWordsHere(img, name, language, words);
+        else if(WIFEXITED(status) && WEXITSTATUS(status) == 0) {
+            size_t at = 0;
+            auto get = [&](void *p, size_t n) {
+                if(at + n > in.size())
+                    return false;
+                memcpy(p, in.data() + at, n);
+                at += n;
+                return true;
+            };
+            uint32_t count = 0;
+            ok = get(&count, sizeof count);
+            words.clear();
+            for(uint32_t k = 0; ok && k < count; k++) {
+                PUMA_Word w;
+                uint8_t known = 0;
+                uint32_t n = 0;
+                ok = get(&known, 1) && get(&n, sizeof n) && n < 4096;
+                if(ok) {
+                    w.known = known != 0;
+                    w.letters.resize(n);
+                    ok = get(w.letters.data(), n * sizeof(PUMA_Letter));
+                }
+                words.push_back(w);
+            }
+        }
+    }
+#endif
+    return ok;	// the caller sets the language of the page again
+}
+
 // A language's score: the letters of the words its dictionary confirms,
 // and those of its own alphabet read with confidence, which another
 // language reads as something else; these no more than the confirmed (in
@@ -989,6 +1167,7 @@ static void normalizeGeometry(rdoc::Image &img, const Geometry &g, const char *n
 int main(int argc, char **argv) {
     vector<string> infiles;
     int langcode = -1;	// -1: found by reading (-l auto)
+    Languages languages;	// -l A+B: the others
     Bool32 dotmatrix = FALSE;
     Bool32 fax = FALSE;
     Bool32 onecolumn = FALSE;
@@ -1033,12 +1212,8 @@ int main(int argc, char **argv) {
             }
             if(strcmp(argv[i], "auto") == 0)
                 langcode = -1;
-            for(int j=0; langs[j].puma_number >= 0; j++) {
-                if(strcmp(langs[j].name, argv[i]) == 0) {
-                    langcode = langs[j].puma_number;
-                    break;
-                }
-            }
+            else if(parse_languages(argv[i], languages))
+                langcode = languages.main;
             if(langcode == -2) {
                 cerr << "Unknown language " << argv[i] << ".\n";
                 cerr << supported_languages();
@@ -1263,6 +1438,8 @@ int main(int argc, char **argv) {
         }
     }
     PUMA_SetImportData(PUMA_Word32_Language, &langcode);
+    int32_t secondLanguage = languages.second;
+    PUMA_SetImportData(PUMA_Word32_SecondLanguage, &secondLanguage);
 
     rdoc::Document doc;
     {
@@ -1306,6 +1483,18 @@ int main(int argc, char **argv) {
             cout << geometryDone << "\n";
         }
 
+        // -l A+B: the page read in the other languages first, for their words
+        std::vector<std::vector<PUMA_Word>> otherWords;
+        for(int lang : languages.others) {
+            otherWords.emplace_back();
+            if(!readWords(img, infilename, lang, otherWords.back()))
+                cerr << infilename << ": not read in " << language_code(lang) << ".\n";
+        }
+        if(!languages.others.empty()) {
+            PUMA_SetImportData(PUMA_Word32_Language, &langcode);
+            PUMA_SetImportData(PUMA_Word32_SecondLanguage, &secondLanguage);
+        }
+
         if(!PUMA_XOpen(img.dib.data(), infilename)) {
             cerr << "PUMA_Xopen failed.\n";
             failed++;
@@ -1316,6 +1505,11 @@ int main(int argc, char **argv) {
             PUMA_XClose();
             failed++;
             continue;
+        }
+        for(size_t k = 0; k < otherWords.size(); k++) {
+            int32_t taken = PUMA_XTakeWords(otherWords[k]);
+            if(getenv("CF_DEBUG_WORDS"))
+                fprintf(stderr, "words: %d of %s\n", (int)taken, language_code(languages.others[k]));
         }
 
         bool ok;

@@ -350,6 +350,8 @@ FINAL:
 
 char* GetLiteralBorderType(int type);
 
+static int CharCharset(struct StrRtfOut *rtf, const CEDChar *chr);
+
 Bool WriteRtfPara(struct StrRtfOut far *rtf,CEDParagraph* p, Bool brk)
 {
 	CEDLine * lastLin=0;
@@ -446,6 +448,7 @@ Bool WriteRtfPara(struct StrRtfOut far *rtf,CEDParagraph* p, Bool brk)
 		   //in the next if we primarily need last call check
 		   // since it is the symbol outside of a line
           if ( j==LastCol || len==MAX_LEN||
+			  (len && !CED_IsPicture(chr) && CharCharset(rtf, chr) != rtf->TextCharset) ||
 			  (prvCh&&(prvCh->fontHeight!=chr->fontHeight||
 			  prvCh->fontAttribs!=chr->fontAttribs||
 			  prvCh->fontNum!=chr->fontNum))
@@ -506,9 +509,8 @@ Bool WriteRtfPara(struct StrRtfOut far *rtf,CEDParagraph* p, Bool brk)
 */
 		if(!CED_IsPicture(chr))
 		{
-			if (len == 0)	// a run has one font: its charset says the code page
-				rtf->TextCharset = rtf->page->FontCount() ?
-					rtf->page->fontTable[rtf->page->GetFontByNum(chr->fontNum)].fontCharset : 0;
+			if (len == 0)	// a run has one font and code page
+				rtf->TextCharset = CharCharset(rtf, chr);
 			ptr[len]=chr->alternatives[0].alternative;
 			len++;
 		}
@@ -1412,6 +1414,41 @@ Bool WriteRtfParaFmt(struct StrRtfOut far *rtf,CEDParagraph* NewPfmt,CEDParagrap
 
 	rtf->reset=FALSE;
     return TRUE;
+}
+
+/*****************************************************************************
+    CharCharset:
+    The \fcharset of the code page a character is in: its font's, or its
+    language's where that differs (a word of a page read in several
+    languages, taken from the reading in another code page); English is in
+    any of them.
+******************************************************************************/
+static int LanguageCharset(int lang)
+{
+    switch (lang) {
+    case PUMA_LANG_RUSSIAN: case PUMA_LANG_RUSENG: case PUMA_LANG_UKRAINIAN:
+    case PUMA_LANG_SERBIAN: case PUMA_LANG_BULGAR: case PUMA_LANG_KAZ: case PUMA_LANG_KAZ_ENG:
+        return 204;
+    case PUMA_LANG_CROATIAN: case PUMA_LANG_POLISH: case PUMA_LANG_CZECH: case PUMA_LANG_ROMAN:
+    case PUMA_LANG_HUNGAR: case PUMA_LANG_SLOVENIAN:
+        return 238;
+    case PUMA_LANG_LATVIAN: case PUMA_LANG_LITHUANIAN: case PUMA_LANG_ESTONIAN:
+        return 186;
+    case PUMA_LANG_TURKISH:
+        return 162;
+    default:
+        return 0;
+    }
+}
+
+static int CharCharset(struct StrRtfOut *rtf, const CEDChar *chr)
+{
+    int font = rtf->page->FontCount() ?
+        rtf->page->fontTable[rtf->page->GetFontByNum(chr->fontNum)].fontCharset : 0;
+    if (chr->fontLang == PUMA_LANG_ENGLISH || chr->fontLang < 0 || chr->fontLang >= PUMA_LANG_TOTAL)
+        return font;
+    int lang = LanguageCharset(chr->fontLang);
+    return CharsetToCodePage(lang) == CharsetToCodePage(font) ? font : lang;
 }
 
 /*****************************************************************************

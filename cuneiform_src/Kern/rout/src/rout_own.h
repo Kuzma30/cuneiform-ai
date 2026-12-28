@@ -307,6 +307,7 @@ struct RoutOptions
     long Format = 0;
     long ActiveCode = ROUT_CODE_ANSI;
     Bool PreserveLineBreaks = FALSE;
+    Bool SecondDictionary = FALSE;	// the page was read in two languages
     char BadChar = '~';
     Bool langUzbek = FALSE;
     Bool langKaz = FALSE;

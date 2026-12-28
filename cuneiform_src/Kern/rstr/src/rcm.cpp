@@ -148,6 +148,7 @@ uchar convert_eng_liga(uchar c);
 // settings of status.h
 StatusSettings status_st;
 static unsigned char spell_check = 0;
+static unsigned char second_english = 0;	// RSTR_Word8_SecondEnglish
 static unsigned char matrix = 0;
 unsigned char language = 3;
 static char user_dict_name[256] = "";
@@ -1513,7 +1514,7 @@ RSTR_FUNC(Bool32) RSTR_SetOptions (RSTR_Options *opt)
 	int i;
 	Bool32 ret=TRUE;
 	uchar slanguage;
-	static uchar old_language=-1;
+	static int old_language=-1;	// and the second language, as loaded
 
 	if( opt->language )
 	{
@@ -1570,8 +1571,12 @@ RSTR_FUNC(Bool32) RSTR_SetOptions (RSTR_Options *opt)
 		language = PUMA_LANG_RUSSIAN;
 		status_st.langBul =TRUE;
 	}
+	// Ukrainian, Serbian or Bulgarian with English: the tables and the
+	// two-language reading of Russian with English (rus+eng is RUSENG)
+	if( second_english && language==PUMA_LANG_RUSSIAN && slanguage!=PUMA_LANG_RUSSIAN )
+		status_st.multy_language=TRUE;
 
-	if( old_language!=opt->language )
+	if( old_language!=opt->language + (status_st.multy_language ? 256 : 0) )
 	{
 		if( !trees_load() )
 		{
@@ -1603,7 +1608,7 @@ RSTR_FUNC(Bool32) RSTR_SetOptions (RSTR_Options *opt)
 		status_st.cuts_glues_methode = 0;
 		status_st.cuts_point_methode = 0;
 	}
-	old_language=slanguage;
+	old_language=opt->language + (status_st.multy_language ? 256 : 0);
 	trees_load_fict();
 	return ret;
 }
@@ -1677,8 +1682,12 @@ RSTR_FUNC(Bool32) RSTR_SetImportData (uint32_t dwType, const void * pData)
 			language= PUMA_LANG_RUSSIAN;
 			status_st.langBul=TRUE;
 		}
+		if( second_english && language==PUMA_LANG_RUSSIAN &&
+			(status_st.langUkr || status_st.langSer || status_st.langBul) )
+			status_st.multy_language=TRUE;
 
 		break;
+		CASE_DATA( RSTR_Word8_SecondEnglish,uchar ,second_english);
 		CASE_DATA( RSTR_Word16_Resolution ,uint16_t,page_st.actual_resolution);
 		CASE_DATA( RSTR_Word8_Fax1x2,uchar ,status_st.fax1x2);
 		CASE_DATA( RSTR_Word8_P2_disable,uchar ,p2_disable);

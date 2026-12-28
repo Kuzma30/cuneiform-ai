@@ -683,6 +683,8 @@ PUMA_FUNC(Bool32) PUMA_XGetDocPage(rdoc::Page *page)
         return FALSE;
     }
     if (!ROUT_SetImportData(ROUT_HANDLE_PageHandle, puma_pg.hEdPage) ||
+        !ROUT_SetImportData(ROUT_BOOL_SecondDictionary,
+                            (void *)(intptr_t)(puma_opt.nSecondLanguage == PUMA_LANG_ENGLISH)) ||
         !ROUT_SetImportData(ROUT_PCHAR_BAD_CHAR, &puma_opt.nUnrecogChar) ||
         !ROUT_MakeDocPage(page)) {
         SetReturnCode_puma(ROUT_GetReturnCode());

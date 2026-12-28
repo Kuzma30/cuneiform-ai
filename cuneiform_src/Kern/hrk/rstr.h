@@ -168,7 +168,8 @@ enum RSTRFunctions {
 	RSTR_FNCHANGELINENUMBER,
 	RSTR_SETSPECPRJ,
 	RSTR_CTB_BASE_NAME,
-	RSTR_CTB_GRAY_NAME
+	RSTR_CTB_GRAY_NAME,
+	RSTR_Word8_SecondEnglish	// a Cyrillic language read with English (set before RSTR_SetOptions)
 };
 
 // 1)   RSTR_FNNEWPAGE      новая страница

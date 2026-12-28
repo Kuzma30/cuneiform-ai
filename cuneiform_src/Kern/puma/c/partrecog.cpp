@@ -128,6 +128,9 @@ static Bool32 RecognizeSetup(int language)
     opt.language = language;
     puma_pg.global_buf_len=0;   // OLEG fot Consistent
 //    if(!RSTR_NewPage(&setup,hCPAGE))
+    // a Cyrillic language read with English, as Russian is in PUMA_LANG_RUSENG
+    uchar secondEnglish = puma_opt.nSecondLanguage == PUMA_LANG_ENGLISH;
+    RSTR_SetImportData(RSTR_Word8_SecondEnglish, &secondEnglish);
     if(!RSTR_NewPage(nResolutionY, puma_pg.hCPAGE))
 	{
 		SetReturnCode_puma(RSTR_GetReturnCode());
@@ -682,6 +685,10 @@ Bool32 Recognize()
 								SetReturnCode_puma(RFRMT_GetReturnCode());
 								rc = FALSE;
 							}
+							// read in two alphabets: each word in one
+							else if(puma_opt.nLanguage == PUMA_LANG_RUSENG ||
+									puma_opt.nSecondLanguage == PUMA_LANG_ENGLISH)
+								UnifyScripts(puma_pg.hEdPage);
 						}
 					}
                                 }

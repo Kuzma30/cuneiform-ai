@@ -104,6 +104,7 @@
 struct PumaOptions
 {
     uint32_t nLanguage = 7;
+    uint32_t nSecondLanguage = (uint32_t)-1;	// PUMA_Word32_SecondLanguage
     Bool32 bSpeller = TRUE;
     Bool32 bOneColumn = FALSE;
     Bool32 bFax100 = FALSE;
@@ -195,6 +196,7 @@ char * GetModulesString(uint32_t dwError);
 
 Bool32 Layout(puchar lpdata);
 Bool32 Recognize();
+void UnifyScripts(CED_page page);	// words.cpp
 
 void InitDebug();
 

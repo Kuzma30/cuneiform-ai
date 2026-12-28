@@ -9,6 +9,7 @@ c/out.cpp
 c/partlayout.cpp 
 c/partrecog.cpp 
 c/snp_sjtl.cpp 
+c/words.cpp
 main/mymem.cpp 
 main/puma.cpp 
 main/dll.cpp 
@@ -36,6 +37,7 @@ exc
 rreccom
 rpstr
 rdoc
+rling
 )
 
 library_hook(cuneiform)

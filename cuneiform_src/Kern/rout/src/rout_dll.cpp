@@ -175,6 +175,10 @@ ROUT_FUNC(Bool32) ROUT_SetImportData(uint32_t dwType, void * pData)
 			rout_opt.PreserveLineBreaks = (pData!=0);
 			break;
 
+		case ROUT_BOOL_SecondDictionary:
+			rout_opt.SecondDictionary = (pData!=0);
+			break;
+
 		// Нераспознанный символ
 		case ROUT_PCHAR_BAD_CHAR:
 			rout_opt.BadChar = *(char*) pData;

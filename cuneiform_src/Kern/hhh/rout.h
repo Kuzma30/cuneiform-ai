@@ -325,7 +325,10 @@ typedef enum
 	// символ 0 - перед первой колонкой таблицы
 	// символ 1 - между колонками таблицы
 	// символ 2 - после последней колонки таблицы
-	ROUT_PCHAR_TableTextSeparators = 14
+	ROUT_PCHAR_TableTextSeparators = 14,
+
+	// words not in the main dictionary are looked up in the second one
+	ROUT_BOOL_SecondDictionary = 15
 
 	// Опции табличного текста (экспорт-импорт выполняются
 	// по одинаковому номеру; потребуется два действия для
