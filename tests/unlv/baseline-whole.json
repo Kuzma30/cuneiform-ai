@@ -1,0 +1,106 @@
+{
+ "bus": {
+  "chars": 320115,
+  "char_errors": 45132,
+  "words": 54408,
+  "word_errors": 5481,
+  "pages": 200,
+  "failed": 0
+ },
+ "doe3": {
+  "chars": 1486652,
+  "char_errors": 314263,
+  "words": 253608,
+  "word_errors": 38558,
+  "pages": 785,
+  "failed": 0
+ },
+ "mag": {
+  "chars": 669051,
+  "char_errors": 220434,
+  "words": 119014,
+  "word_errors": 21140,
+  "pages": 200,
+  "failed": 0
+ },
+ "news": {
+  "chars": 492873,
+  "char_errors": 53296,
+  "words": 85580,
+  "word_errors": 4757,
+  "pages": 200,
+  "failed": 0
+ },
+ "spn": {
+  "chars": 347382,
+  "char_errors": 64409,
+  "words": 58219,
+  "word_errors": 7122,
+  "pages": 143,
+  "failed": 0
+ },
+ "Total": {
+  "chars": 3316073,
+  "char_errors": 697534,
+  "words": 570829,
+  "word_errors": 77058,
+  "pages": 1528,
+  "failed": 0
+ },
+ "order_free": {
+  "bus.3B": {
+   "flex_chars": 313898,
+   "flex_errors": 10794,
+   "bag_words": 54408,
+   "bag_found": 51705,
+   "extra_words": 2929,
+   "outside_words": 500,
+   "unfiltered": 0
+  },
+  "doe3.3B": {
+   "flex_chars": 1458917,
+   "flex_errors": 77008,
+   "bag_words": 253608,
+   "bag_found": 236227,
+   "extra_words": 21196,
+   "outside_words": 14791,
+   "unfiltered": 2
+  },
+  "mag.3B": {
+   "flex_chars": 649596,
+   "flex_errors": 26868,
+   "bag_words": 119014,
+   "bag_found": 112859,
+   "extra_words": 4464,
+   "outside_words": 12791,
+   "unfiltered": 0
+  },
+  "news.3B": {
+   "flex_chars": 478080,
+   "flex_errors": 6748,
+   "bag_words": 85580,
+   "bag_found": 83999,
+   "extra_words": 1771,
+   "outside_words": 2750,
+   "unfiltered": 0
+  },
+  "spn.3B": {
+   "flex_chars": 337387,
+   "flex_errors": 7940,
+   "bag_words": 58219,
+   "bag_found": 55585,
+   "extra_words": 3244,
+   "outside_words": 2113,
+   "unfiltered": 0
+  },
+  "Total": {
+   "flex_chars": 3237878,
+   "flex_errors": 129358,
+   "bag_words": 570829,
+   "bag_found": 540375,
+   "extra_words": 33604,
+   "outside_words": 32945,
+   "unfiltered": 2
+  }
+ }
+}

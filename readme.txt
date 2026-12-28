@@ -367,7 +367,16 @@ python3 tests/unlv/unlv_accuracy.py run --data ~/unlv --out unlv-out \
 It needs numpy and Pillow. The zones of each page are recognized as in
 Tesseract's UNLV test, with --keep-lines (the ground truth keeps the
 page's lines); the errors are counted as the ISRI tools count
-them (see the script). --distort turns, skews or bends the pages first,
+them (see the script). A whole page read with Cuneiform's own layout
+analysis (--whole-page) is measured fairly with --order-free: only the
+words in the zones the ground truth transcribed are compared, its lines
+in any order (flexible character accuracy) and its words as a bag:
+
+python3 tests/unlv/unlv_accuracy.py run --data ~/unlv --out whole \
+    --cuneiform builddir/cuneiform --whole-page --order-free \
+    --baseline tests/unlv/baseline-whole.json
+
+(unlv_accuracy.py selftest checks these measures). --distort turns, skews or bends the pages first,
 to see how Cuneiform copes, and --cuneiform-args passes options to it:
 
 python3 tests/unlv/unlv_accuracy.py run --data ~/unlv --out distort \

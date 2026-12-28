@@ -46,5 +46,61 @@
   "word_errors": 28200,
   "pages": 1528,
   "failed": 0
+ },
+ "order_free": {
+  "bus.3B": {
+   "flex_chars": 313898,
+   "flex_errors": 8872,
+   "bag_words": 54408,
+   "bag_found": 52019,
+   "extra_words": 2931,
+   "outside_words": 0,
+   "unfiltered": 0
+  },
+  "doe3.3B": {
+   "flex_chars": 1458917,
+   "flex_errors": 63641,
+   "bag_words": 253608,
+   "bag_found": 237489,
+   "extra_words": 20566,
+   "outside_words": 0,
+   "unfiltered": 0
+  },
+  "mag.3B": {
+   "flex_chars": 649596,
+   "flex_errors": 16282,
+   "bag_words": 119014,
+   "bag_found": 114821,
+   "extra_words": 4117,
+   "outside_words": 0,
+   "unfiltered": 0
+  },
+  "news.3B": {
+   "flex_chars": 478080,
+   "flex_errors": 4668,
+   "bag_words": 85580,
+   "bag_found": 84415,
+   "extra_words": 1491,
+   "outside_words": 0,
+   "unfiltered": 0
+  },
+  "spn.3B": {
+   "flex_chars": 337387,
+   "flex_errors": 5349,
+   "bag_words": 58219,
+   "bag_found": 56053,
+   "extra_words": 2766,
+   "outside_words": 0,
+   "unfiltered": 0
+  },
+  "Total": {
+   "flex_chars": 3237878,
+   "flex_errors": 98812,
+   "bag_words": 570829,
+   "bag_found": 544797,
+   "extra_words": 31871,
+   "outside_words": 0,
+   "unfiltered": 0
+  }
  }
 }
