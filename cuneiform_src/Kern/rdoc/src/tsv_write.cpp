@@ -129,6 +129,15 @@ private:
 		Rect box;
 		for (const Line &l : p.lines) {
 			lines.push_back(Words(l));
+			// the page's line: a word broken at its end keeps its hyphen,
+			// as in Tesseract's TSV
+			if (l.brokenWord && !lines.back().empty()) {
+				Word &last = lines.back().back();
+				last.text += '-';
+				if (!last.confs.empty())
+					last.confs += ',';
+				last.confs += "-1";
+			}
 			for (const Word &w : lines.back())
 				box.Add(w.box);
 		}

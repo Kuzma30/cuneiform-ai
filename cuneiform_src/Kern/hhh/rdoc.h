@@ -172,6 +172,8 @@ struct RDOC_API Line
 {
 	std::vector<Glyph> glyphs;
 	bool hardBreak = false;	// the line ends here in the original too
+	bool brokenWord = false;	// its last word goes on in the next line: the hyphen the
+								// formatter hid is not among the glyphs (TSV puts it back)
 	Box BoundingBox() const;
 };
 

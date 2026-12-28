@@ -279,8 +279,13 @@ Bool Static_MakeDocPage(Handle hObject, long reason)
 		long lang = CED_GetCharFontLang(ch);
 		if (lang != rout_opt.Language)
 			SetLanguage(lang);
-		if (rout_br.EdCharHidden)
+		if (rout_br.EdCharHidden) {
+			// the hyphen of a word broken at the line's end: hidden, as the
+			// word is joined in a paragraph; the line keeps that it had one
+			if (d.inLine && CharText(ch) == "-")
+				d.line.brokenWord = true;
 			break;
+		}
 		rdoc::Glyph g;
 		g.text = CharText(ch);
 		if (g.text.empty())
