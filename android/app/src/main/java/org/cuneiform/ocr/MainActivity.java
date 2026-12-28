@@ -265,8 +265,17 @@ public class MainActivity extends Activity {
         if (pages.isEmpty()) { toast(getString(R.string.choose_first)); return; }
         final String lang = LANGUAGES[language.getSelectedItemPosition()][0];
         final String[] fmt = FORMATS[format.getSelectedItemPosition()];
-        final boolean asTable = table.isChecked();
         final List<File> inputs = new ArrayList<>(pages);
+        // the zones marked: "page kind left top width height" a line
+        StringBuilder zoneLines = new StringBuilder();
+        for (int i = 0; i < inputs.size(); i++)
+            for (Pages.Zone z : Pages.zones(inputs.get(i)))
+                zoneLines.append(i + 1).append(' ').append(z.kind).append(' ').append(z.left).append(' ')
+                    .append(z.top).append(' ').append(z.width).append(' ').append(z.height).append('\n');
+        final String zoneText = zoneLines.toString();
+        // pages of zones are shown as text (their tables with tabs); --table is for the others
+        final boolean asTable = table.isChecked() && zoneText.isEmpty();
+        final boolean tableOthers = table.isChecked();
         foundLanguage = null;
         setBusy(true, getString(R.string.recognizing));
         worker.execute(() -> {
@@ -274,9 +283,14 @@ public class MainActivity extends Activity {
                 File work = cacheDir("result");
                 File[] old = work.listFiles();
                 if (old != null) for (File f : old) deleteTree(f);
+                File zones = null;
+                if (!zoneText.isEmpty()) {
+                    zones = new File(work, "zones.txt");
+                    write(zones, zoneText);
+                }
                 // the text to show: a table is shown row by row
                 File shown = new File(work, asTable ? "result.cells" : "result.txt");
-                run(arguments(lang, asTable ? "cells" : "text", asTable, shown, inputs), work);
+                run(arguments(lang, asTable ? "cells" : "text", asTable || (zones != null && tableOthers), zones, shown, inputs), work);
                 // (pages are apart by form feeds)
                 String text = (asTable ? cellsAsText(read(shown)) : read(shown)).replace('\f', '\n');
                 File file = shown;
@@ -287,7 +301,7 @@ public class MainActivity extends Activity {
                 } else if (!fmt[0].equals("text")) {
                     file = new File(work, "result." + fmt[1]);
                     // --table needs a format that has tables: not html
-                    run(arguments(lang, fmt[0], asTable && !fmt[0].equals("html"), file, inputs), work);
+                    run(arguments(lang, fmt[0], tableOthers && (zones != null || !fmt[0].equals("html")), zones, file, inputs), work);
                     mime = fmt[2];
                 }
                 final File done = file;
@@ -309,9 +323,10 @@ public class MainActivity extends Activity {
         });
     }
 
-    private static List<String> arguments(String lang, String fmt, boolean asTable, File out, List<File> inputs) {
+    private static List<String> arguments(String lang, String fmt, boolean asTable, File zones, File out, List<File> inputs) {
         List<String> a = new ArrayList<>(Arrays.asList("-l", lang, "-f", fmt, "-o", out.getPath()));
         if (asTable) a.add("--table");
+        if (zones != null) { a.add("--zones"); a.add(zones.getPath()); }
         for (File f : inputs) a.add(f.getPath());
         return a;
     }

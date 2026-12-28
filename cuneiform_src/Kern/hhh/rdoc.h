@@ -111,8 +111,15 @@ RDOC_API Image Turn(const Image &img, int clockwise);
 RDOC_API Image Shrink(const Image &img, int maxSide);
 // Rows top to top + height - 1 of the page.
 RDOC_API Image CropRows(const Image &img, int top, int height);
+// The part left, top, width x height of the page (kept inside it).
+RDOC_API Image CropRect(const Image &img, int left, int top, int width, int height);
+// The page with everything outside the rectangle made white (paper).
+RDOC_API Image KeepRect(const Image &img, int left, int top, int width, int height);
 // The top of the band of 'height' rows with the most ink.
 RDOC_API int InkiestBand(const Image &img, int height);
+
+// The image as a PNG file.
+RDOC_API bool WritePng(const Image &img, const std::string &path, std::string &err);
 
 // Image file formats compiled in, as "bmp pnm png jpeg tiff pdf".
 RDOC_API std::string InputFormats();
@@ -236,6 +243,11 @@ struct Document
 RDOC_API bool WritePdf(const Document &doc, const std::string &path, std::string &err);
 RDOC_API bool WriteDocx(const Document &doc, const std::string &path, std::string &err);
 RDOC_API bool WriteLatex(const Document &doc, const std::string &path, std::string &err);
+// Plain text: a line of the page a line, a blank line after a paragraph, a
+// table's rows a line each with tabs between the cells; pages apart by form
+// feeds. HTML: paragraphs, tables and pictures (PNG inside the file).
+RDOC_API bool WriteText(const Document &doc, const std::string &path, std::string &err);
+RDOC_API bool WriteHtml(const Document &doc, const std::string &path, std::string &err);
 // Tesseract's TSV: page, block, paragraph, line and word rows with boxes in
 // the pixels of the page image; a word's confidence is that of its least sure
 // letter, -1 when none of its letters has one.

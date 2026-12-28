@@ -329,6 +329,13 @@ static void print_usage(const char *program) {
          << "             (each language more takes about the time of one reading)\n"
          << "  --table                read each page as one table (formats docx, pdf, latex,\n"
          << "                         tsv, cells)\n"
+         << "  --zones FILE           read only the parts of the pages FILE lists, a line each:\n"
+         << "                           PAGE KIND LEFT TOP WIDTH HEIGHT\n"
+         << "                         PAGE from 1 (of the pages read), KIND text, table (read as\n"
+         << "                         one table) or picture (kept as a picture), the rest in\n"
+         << "                         pixels; the parts in the order given, as they are (a page\n"
+         << "                         with zones is not straightened or turned); formats text,\n"
+         << "                         html, docx, pdf, latex, tsv, cells\n"
          << "  --singlecolumn         the page has one column of text\n"
          << "  --dotmatrix            printed on a dot-matrix printer\n"
          << "  --fax                  a fax (low resolution)\n"
@@ -338,6 +345,10 @@ static void print_usage(const char *program) {
          << "  --deskew auto|off      straighten skewed pages (default: auto)\n"
          << "  --orientation auto|off turn pages that are sideways or upside down (default: auto)\n"
          << "  --rotate 90|180|270    turn every page by hand, in degrees clockwise\n"
+         << "  --save-pages PREFIX    write each page as it goes to the recognizer (shrunk,\n"
+         << "                         straightened, turned; a zone with the rest white) as\n"
+         << "                         PREFIX-001.png, and the black and white page the\n"
+         << "                         recognizer reads as PREFIX-001-bw.png (zones: -z1 ...)\n"
          << "\n"
          << "Input files: " << rdoc::InputFormats()
 #ifdef USE_MAGICK
@@ -435,6 +446,57 @@ static int maxPageSide() { return kMaxPageSide; }
 
 // The boxes of an hOCR file ("bbox l t r b", "x_bboxes ...") times factor.
 static void scale_hocr_boxes(const string &name, double factor);
+
+// A part of a page the user marked (--zones).
+struct Zone {
+    size_t page = 0;	// from 0, of the pages read
+    enum Kind { kText, kTable, kPicture } kind = kText;
+    int left = 0, top = 0, width = 0, height = 0;
+};
+
+// The zones file: "PAGE KIND LEFT TOP WIDTH HEIGHT" a line, # comments.
+static bool read_zones(const string &name, vector<Zone> &zones, string &err) {
+    std::ifstream in(name);
+    if(!in) {
+        err = "cannot read " + name;
+        return false;
+    }
+    string line;
+    int number = 0;
+    while(std::getline(in, line)) {
+        number++;
+        size_t hash = line.find('#');
+        if(hash != string::npos)
+            line.erase(hash);
+        std::istringstream f(line);
+        long page;
+        string kind;
+        Zone z;
+        if(!(f >> page)) {
+            if(line.find_first_not_of(" \t\r") == string::npos)
+                continue;
+            err = name + ":" + to_string(number) + ": not PAGE KIND LEFT TOP WIDTH HEIGHT";
+            return false;
+        }
+        if(!(f >> kind >> z.left >> z.top >> z.width >> z.height) || page < 1 || z.width <= 0 || z.height <= 0) {
+            err = name + ":" + to_string(number) + ": not PAGE KIND LEFT TOP WIDTH HEIGHT";
+            return false;
+        }
+        if(kind == "text")
+            z.kind = Zone::kText;
+        else if(kind == "table")
+            z.kind = Zone::kTable;
+        else if(kind == "picture")
+            z.kind = Zone::kPicture;
+        else {
+            err = name + ":" + to_string(number) + ": the kind is text, table or picture, not " + kind;
+            return false;
+        }
+        z.page = (size_t)page - 1;
+        zones.push_back(z);
+    }
+    return true;
+}
 
 static bool is_document_format(int32_t f) {
     return f == PUMA_TOPDF || f == PUMA_TODOCX || f == PUMA_TOLATEX || f == PUMA_TOTSV || f == PUMA_TOCELLS;
@@ -1176,6 +1238,8 @@ int main(int argc, char **argv) {
     Bool32 fax = FALSE;
     Bool32 onecolumn = FALSE;
     bool table = false;	// --table: each page is one table
+    vector<Zone> zones;	// --zones
+    string savePrefix;	// --save-pages
     const char *defaultnamestem = "cuneiform-out.";
     string outfilename;
     string pagespec;
@@ -1261,6 +1325,22 @@ int main(int argc, char **argv) {
             onecolumn = TRUE;
         } else if(strcmp(argv[i], "--table") == 0) {
             table = true;
+        } else if(strcmp(argv[i], "--save-pages") == 0) {
+            if(++i >= argc || !argv[i][0]) {
+                cerr << "--save-pages needs the start of the file names (pages/scan gives pages/scan-001.png).\n";
+                return 1;
+            }
+            savePrefix = argv[i];
+        } else if(strcmp(argv[i], "--zones") == 0) {
+            string why;
+            if(++i >= argc) {
+                cerr << "--zones needs a file.\n";
+                return 1;
+            }
+            if(!read_zones(argv[i], zones, why)) {
+                cerr << why << "\n";
+                return 1;
+            }
         } else if(strcmp(argv[i], "--deskew") == 0 || strcmp(argv[i], "--orientation") == 0) {
             bool deskew = argv[i][2] == 'd';
             if(++i >= argc || (strcmp(argv[i], "auto") != 0 && strcmp(argv[i], "off") != 0)) {
@@ -1328,8 +1408,15 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-    if(table && !is_document_format(outputformat)) {
-        cerr << "--table needs the format cells, tsv, docx, latex or pdf.\n";
+    // pages of zones are documents of blocks: their text and HTML from them
+    const bool docOut = is_document_format(outputformat) ||
+        (!zones.empty() && (outputformat == PUMA_TOTEXT || outputformat == PUMA_TOHTML));
+    if(!zones.empty() && !docOut) {
+        cerr << "--zones needs the format text, html, docx, pdf, latex, tsv or cells.\n";
+        return 1;
+    }
+    if(table && !docOut) {
+        cerr << "--table needs the format cells, tsv, docx, latex or pdf (with --zones text and html too).\n";
         return 1;
     }
 
@@ -1454,7 +1541,7 @@ int main(int argc, char **argv) {
         doc.title = stem;
     }
     vector<string> parts;	// outputs of the pages, to be joined
-    bool joined = pages.size() > 1 && outputformat != PUMA_TORTF && !is_document_format(outputformat);
+    bool joined = pages.size() > 1 && outputformat != PUMA_TORTF && !docOut;
     size_t done = 0;
     int failed = 0;
     for(size_t n = 0; n < pages.size(); n++) {
@@ -1479,60 +1566,172 @@ int main(int argc, char **argv) {
                  << img.Height() << " pixels to be read (boxes are given in the pixels as loaded)\n";
         }
 
-        string geometryDone;
-        normalizeGeometry(img, geometry, infilename, geometryDone);
-        if(!geometryDone.empty()) {
-            if(inputs.size() > 1)
-                cout << infilename << ": ";
-            cout << geometryDone << "\n";
+        // the zones of this page, in the pixels as loaded
+        vector<Zone> pageZones;
+        for(const Zone &z : zones)
+            if(z.page == n) {
+                Zone s = z;
+                s.left = (int)std::lround(z.left * pageShrink);
+                s.top = (int)std::lround(z.top * pageShrink);
+                s.width = std::max(1, (int)std::lround(z.width * pageShrink));
+                s.height = std::max(1, (int)std::lround(z.height * pageShrink));
+                if(s.left < img.Width() && s.top < img.Height())
+                    pageZones.push_back(s);
+                else
+                    cerr << infilename << ": a zone of page " << n + 1 << " is outside it.\n";
+            }
+
+        // the zones were marked on the page as it is: not straightened or turned
+        if(pageZones.empty()) {
+            string geometryDone;
+            normalizeGeometry(img, geometry, infilename, geometryDone);
+            if(!geometryDone.empty()) {
+                if(inputs.size() > 1)
+                    cout << infilename << ": ";
+                cout << geometryDone << "\n";
+            }
         }
 
-        // -l A+B: the page read in the other languages first, for their words
-        std::vector<std::vector<PUMA_Word>> otherWords;
-        for(int lang : languages.others) {
-            otherWords.emplace_back();
-            if(!readWords(img, infilename, lang, otherWords.back()))
-                cerr << infilename << ": not read in " << language_code(lang) << ".\n";
-        }
-        Bool32 mendNow = languages.others.empty();	// else after the other readings' words
-        if(!languages.others.empty()) {
-            PUMA_SetImportData(PUMA_Word32_Language, &langcode);
-            PUMA_SetImportData(PUMA_Word32_SecondLanguage, &secondLanguage);
-        }
-        PUMA_SetImportData(PUMA_Bool32_MendWords, &mendNow);
+        // --save-pages: the page (or a zone of it, 'part') as the recognizer gets it
+        char pageName[32];
+        snprintf(pageName, sizeof pageName, "-%03u", (unsigned)(n + 1));
+        auto savePage = [&](const rdoc::Image &image, const string &part) {
+            if(savePrefix.empty())
+                return;
+            string why, name = savePrefix + pageName + part + ".png";
+            if(rdoc::WritePng(image, name, why))
+                cout << "Saved " << name << "\n";
+            else
+                cerr << why << "\n";
+        };
+        auto saveRead = [&](const string &part) {	// after PUMA_XOpen: what it reads
+            rdoc::Image bw;
+            if(!savePrefix.empty() && PUMA_XGetRecogImage(&bw))
+                savePage(bw, part + "-bw");
+        };
 
-        if(!PUMA_XOpen(img.dib.data(), infilename)) {
-            cerr << "PUMA_Xopen failed.\n";
+        // reads 'image' in the language(s): PUMA left open on it
+        auto recognize = [&](const rdoc::Image &image) {
+            // -l A+B: the page read in the other languages first, for their words
+            std::vector<std::vector<PUMA_Word>> otherWords;
+            for(int lang : languages.others) {
+                otherWords.emplace_back();
+                if(!readWords(image, infilename, lang, otherWords.back()))
+                    cerr << infilename << ": not read in " << language_code(lang) << ".\n";
+            }
+            Bool32 mendNow = languages.others.empty();	// else after the other readings' words
+            if(!languages.others.empty()) {
+                PUMA_SetImportData(PUMA_Word32_Language, &langcode);
+                PUMA_SetImportData(PUMA_Word32_SecondLanguage, &secondLanguage);
+            }
+            PUMA_SetImportData(PUMA_Bool32_MendWords, &mendNow);
+
+            if(!PUMA_XOpen(const_cast<uint8_t *>(image.dib.data()), infilename)) {
+                cerr << "PUMA_Xopen failed.\n";
+                return false;
+            }
+            if(!PUMA_XFinalRecognition()) {
+                cerr << "PUMA_XFinalrecognition failed.\n";
+                PUMA_XClose();
+                return false;
+            }
+            for(size_t k = 0; k < otherWords.size(); k++) {
+                int32_t taken = PUMA_XTakeWords(otherWords[k]);
+                if(getenv("CF_DEBUG_WORDS"))
+                    fprintf(stderr, "words: %d of %s\n", (int)taken, language_code(languages.others[k]));
+            }
+            if(!mendNow) {	// the words no reading knows, in the first language
+                PUMA_XMendWords();
+                Bool32 mend = TRUE;
+                PUMA_SetImportData(PUMA_Bool32_MendWords, &mend);
+            }
+            return true;
+        };
+
+        if(!pageZones.empty()) {
+            // each zone by itself (the rest of the page white), its blocks in turn
+            rdoc::Page page;
+            bool have = false;
+            vector<rdoc::Block> blocks;
+            int zoneNumber = 0;
+            for(const Zone &z : pageZones) {
+                string zonePart = "-z" + to_string(++zoneNumber);
+                if(z.kind == Zone::kPicture) {
+                    rdoc::Block b;
+                    b.kind = rdoc::Block::kPicture;
+                    b.picture = std::make_shared<rdoc::Picture>();
+                    b.picture->image = rdoc::CropRect(img, z.left, z.top, z.width, z.height);
+                    int w = b.picture->image.Width(), h = b.picture->image.Height();
+                    b.picture->box = {z.left, z.top, z.left + w, z.top + h};
+                    int dx = img.DpiX() > 0 ? img.DpiX() : 300, dy = img.DpiY() > 0 ? img.DpiY() : 300;
+                    b.picture->widthTw = w * 1440 / dx;
+                    b.picture->heightTw = h * 1440 / dy;
+                    savePage(b.picture->image, zonePart);
+                    blocks.push_back(std::move(b));
+                    continue;
+                }
+                // (PUMA keeps the image it reads till it is closed)
+                rdoc::Image only = rdoc::KeepRect(img, z.left, z.top, z.width, z.height);
+                savePage(only, zonePart);
+                if(!recognize(only))
+                    continue;
+                saveRead(zonePart);
+                rdoc::Page part;
+                bool got = PUMA_XGetDocPage(&part);
+                PUMA_XClose();
+                if(!got)
+                    continue;
+                if(z.kind == Zone::kTable)
+                    rdoc::MakeOneTable(part);
+                for(rdoc::Section &sec : part.sections)
+                    for(rdoc::Column &col : sec.columns)
+                        for(rdoc::Block &b : col.blocks)
+                            blocks.push_back(std::move(b));
+                if(!have) {
+                    page = std::move(part);
+                    have = true;
+                }
+            }
+            if(!have) {	// pictures only
+                int dx = img.DpiX() > 0 ? img.DpiX() : 300, dy = img.DpiY() > 0 ? img.DpiY() : 300;
+                page.widthTw = img.Width() * 1440 / dx;
+                page.heightTw = img.Height() * 1440 / dy;
+                page.dpiX = dx;
+                page.dpiY = dy;
+            }
+            page.image = img;
+            page.imageWidth = img.Width();
+            page.imageHeight = img.Height();
+            page.sections.assign(1, rdoc::Section());
+            page.sections[0].columns.assign(1, rdoc::Column());
+            page.sections[0].columns[0].widthTw = std::max(1, page.widthTw - page.marginLeftTw - page.marginRightTw);
+            page.sections[0].columns[0].blocks = std::move(blocks);
+            if(outputformat == PUMA_TOTSV && pageShrink < 1)
+                rdoc::ScaleBoxes(page, 1 / pageShrink);	// TSV gives pixels
+            doc.pages.push_back(std::move(page));
+            done++;
+            continue;
+        }
+
+        savePage(img, "");
+        if(!recognize(img)) {
             failed++;
             continue;
         }
-        if(!PUMA_XFinalRecognition()) {
-            cerr << "PUMA_XFinalrecognition failed.\n";
-            PUMA_XClose();
-            failed++;
-            continue;
-        }
-        for(size_t k = 0; k < otherWords.size(); k++) {
-            int32_t taken = PUMA_XTakeWords(otherWords[k]);
-            if(getenv("CF_DEBUG_WORDS"))
-                fprintf(stderr, "words: %d of %s\n", (int)taken, language_code(languages.others[k]));
-        }
-        if(!mendNow) {	// the words no reading knows, in the first language
-            PUMA_XMendWords();
-            Bool32 mend = TRUE;
-            PUMA_SetImportData(PUMA_Bool32_MendWords, &mend);
-        }
+        saveRead("");
 
         bool ok;
-        if(is_document_format(outputformat)) {
+        if(docOut) {
             doc.pages.emplace_back();
             ok = PUMA_XGetDocPage(&doc.pages.back());
             if(!ok)
                 doc.pages.pop_back();
-            else if(outputformat == PUMA_TOTSV && pageShrink < 1)
-                rdoc::ScaleBoxes(doc.pages.back(), 1 / pageShrink);	// TSV gives pixels
-            else if(table)
-                rdoc::MakeOneTable(doc.pages.back());
+            else {
+                if(table)
+                    rdoc::MakeOneTable(doc.pages.back());
+                if(outputformat == PUMA_TOTSV && pageShrink < 1)
+                    rdoc::ScaleBoxes(doc.pages.back(), 1 / pageShrink);	// TSV gives pixels
+            }
         } else if(outputformat == PUMA_TOEDNATIVE && pages.size() > 1) {
             // one page a file: name-2.cf, name-3.cf, ...
             string name = outfilename;
@@ -1572,8 +1771,10 @@ int main(int argc, char **argv) {
     }
 
     int rc = done > 0 ? 0 : 1;
-    if(done > 0 && is_document_format(outputformat)) {
+    if(done > 0 && docOut) {
         bool ok = outputformat == PUMA_TOPDF ? rdoc::WritePdf(doc, outfilename, err)
+            : outputformat == PUMA_TOTEXT ? rdoc::WriteText(doc, outfilename, err)
+            : outputformat == PUMA_TOHTML ? rdoc::WriteHtml(doc, outfilename, err)
             : outputformat == PUMA_TODOCX ? rdoc::WriteDocx(doc, outfilename, err)
             : outputformat == PUMA_TOTSV ? rdoc::WriteTsv(doc, outfilename, err)
             : outputformat == PUMA_TOCELLS ? rdoc::WriteCells(doc, outfilename, err)

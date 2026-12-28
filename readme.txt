@@ -202,6 +202,21 @@ for lines side by side and a column where runs of words set apart by
 more than a letter's height line up. It needs a format with tables:
 cells, tsv, docx, latex or pdf.
 
+--zones FILE reads only the parts of the pages that FILE lists, a line
+each: PAGE KIND LEFT TOP WIDTH HEIGHT (the page from 1, of the pages read;
+KIND text, table or picture; the rest in pixels of the page as loaded).
+Each part is read by itself, the rest of the page white, in the order
+given: a text part as text, a table part as one table (as --table), a
+picture part is kept as a picture in docx, pdf, latex and html. A page
+with zones is not straightened or turned (the zones were marked on it as
+it is). It needs the format text, html, docx, pdf, latex, tsv or cells.
+
+--save-pages PREFIX writes each page as it goes to the recognizer, after
+it was shrunk, straightened and turned (a zone: the page white outside
+it), as PREFIX-001.png, PREFIX-002.png, ..., and the black and white page
+the recognizer reads, its own binarization of a grey or colour page, as
+PREFIX-001-bw.png (zones: PREFIX-001-z1.png, PREFIX-001-z1-bw.png, ...).
+
 Each page is turned and straightened before it is recognized:
 
   --orientation auto|off  a page that lies on its side or upside down is

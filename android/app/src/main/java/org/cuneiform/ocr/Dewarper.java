@@ -14,9 +14,13 @@ import java.util.List;
  * strip wide enough is a text line, and its middle, column by column, its
  * course. A line's course against its height at a column in the flat part
  * of the page says how far up or down the page is shifted there. For each
- * narrow band of columns these shifts, against the lines' heights, are
- * fitted by a parabola, so every point of the page has its shift, also
- * between and beyond the lines; then the page is drawn back by it.
+ * narrow band of columns these shifts, against the lines' heights, give
+ * the shift at every height (a straight line fitted to the nearest lines at
+ * each, so a shift may change down the page: a crumpled page, waves; with
+ * few lines a parabola), so every point of the page has its shift, also
+ * between and beyond the lines; then the page is drawn back by it. Along
+ * the lines nothing is assumed: each band has its own shifts, so lines that
+ * wave, bow round a bottle or bend at a spine all come out straight.
  *
  * The page is changed only when its lines are curved (by more than a third
  * of a letter somewhere), at least four lines say how, and they come out
@@ -51,6 +55,116 @@ final class Dewarper {
         Lines again = findLines(out, w, h);
         double before = curvature(lines), after = again == null ? Double.MAX_VALUE : curvature(again);
         return after < 0.7 * before ? out : null;
+    }
+
+    /**
+     * The page ('grey', 0 or 255, its lines straight) widened where its
+     * letters are pressed together: round a bottle the label's sides are
+     * seen at a slant, near a book's spine the page goes down into the fold.
+     * How close the letters are is told by the strokes: how many ends of ink
+     * a column of the page has along its lines, for each pixel of the lines
+     * that cross it, smoothed over a sixth of the page's width. Where that
+     * is more than in the page's widest part, the page is drawn wider, so
+     * it is the same everywhere. Null to keep the page: no part pressed by
+     * more than a fifth, too few lines, or no better when measured again.
+     */
+    static PageFinder.Page unroll(byte[] grey, int w, int h) {
+        Lines lines = findLines(grey, w, h);
+        if (lines == null || lines.course.size() < 4) return null;
+        double[] press = pressing(grey, w, h, lines);
+        if (press == null) return null;
+        double most = 0;
+        for (double p : press) most = Math.max(most, p);
+        if (most < 1.2) return null;
+        // where each column of the page goes: the sum of the pressing before it
+        double[] at = new double[w + 1];
+        for (int x = 0; x < w; x++) at[x + 1] = at[x] + press[x];
+        int nw = (int) Math.round(at[w]);
+        if (nw > MAX_SIDE) return null;
+        byte[] out = new byte[nw * h];
+        int x = 0;
+        for (int nx = 0; nx < nw; nx++) {
+            double want = nx + 0.5;
+            while (x < w - 1 && at[x + 1] < want) x++;
+            double from = x + (want - at[x]) / press[x] - 0.5;	// in the page's columns
+            int x0 = (int) Math.floor(from);
+            double t = from - x0;
+            int a = Math.max(0, Math.min(w - 1, x0)), b = Math.max(0, Math.min(w - 1, x0 + 1));
+            for (int y = 0, p = 0; y < h; y++, p += w) {
+                double v = (grey[p + a] & 0xFF) * (1 - t) + (grey[p + b] & 0xFF) * t;
+                out[y * nw + nx] = (byte) (v < 128 ? 0 : 255);
+            }
+        }
+        // kept only if the letters come out evener
+        Lines again = findLines(out, nw, h);
+        double[] after = again == null || again.course.size() < 4 ? null : pressing(out, nw, h, again);
+        if (after == null) return null;
+        double left = 0;
+        for (double p : after) left = Math.max(left, p);
+        return left - 1 < 0.5 * (most - 1) ? new PageFinder.Page(out, nw, h) : null;
+    }
+
+    private static final int MAX_SIDE = 6000;	// as Pages.MAX_SIDE
+
+    /**
+     * How much each column of the page is pressed together (1: as in its
+     * widest part, 2: letters half as wide; never less than 1), or null when
+     * the lines cross too little of the page to tell.
+     */
+    private static double[] pressing(byte[] grey, int w, int h, Lines lines) {
+        int step = lines.step;
+        double[] ends = new double[w], seen = new double[w];
+        double letter = lines.letter * step;
+        for (int i = 0; i < lines.course.size(); i++) {
+            int[] span = lines.spans.get(i);
+            double[] c = lines.course.get(i);
+            int x0 = span[0] * step, x1 = Math.min(w - 2, (span[1] + 1) * step - 1);
+            for (int x = x0; x <= x1; x++) {
+                int sx = Math.max(0, Math.min(c.length - 1, x / step - span[0]));
+                double mid = (c[sx] + 0.5) * step;
+                for (double off : new double[]{-0.25, 0, 0.25}) {
+                    int y = (int) Math.round(mid + off * letter);
+                    if (y < 0 || y >= h) continue;
+                    int p = y * w + x;
+                    seen[x]++;
+                    if ((grey[p] & 0xFF) < 128 && (grey[p + 1] & 0xFF) >= 128) ends[x]++;
+                }
+            }
+        }
+        // smoothed: sums over a sixth of the page's width
+        int half = Math.max(1, w / 12);
+        double[] se = new double[w + 1], ss = new double[w + 1];
+        for (int x = 0; x < w; x++) { se[x + 1] = se[x] + ends[x]; ss[x + 1] = ss[x] + seen[x]; }
+        double[] density = new double[w];
+        double full = 0;
+        for (int x = 0; x < w; x++) full = Math.max(full, ss[Math.min(w, x + half + 1)] - ss[Math.max(0, x - half)]);
+        int covered = 0;
+        for (int x = 0; x < w; x++) {
+            int a = Math.max(0, x - half), b = Math.min(w, x + half + 1);
+            double n = ss[b] - ss[a];
+            density[x] = n >= 0.3 * full ? (se[b] - se[a]) / n : Double.NaN;
+            if (!Double.isNaN(density[x])) covered++;
+        }
+        if (covered < w / 2) return null;
+        // the margins as the nearest column the lines cross
+        double last = Double.NaN;
+        for (int x = 0; x < w; x++) { if (Double.isNaN(density[x])) density[x] = last; else last = density[x]; }
+        last = Double.NaN;
+        for (int x = w - 1; x >= 0; x--) { if (Double.isNaN(density[x])) density[x] = last; else last = density[x]; }
+        // the widest letters: the page's least dense part (a low percentile, not one stray column)
+        double[] sorted = density.clone();
+        Arrays.sort(sorted);
+        double widest = sorted[w / 10];
+        if (!(widest > 0)) return null;
+        double[] press = new double[w];
+        for (int x = 0; x < w; x++) press[x] = Math.max(1, Math.min(3, density[x] / widest));
+        return press;
+    }
+
+    /** The letters' usual height in pixels (the median of the ink's pieces of letter size), or 0 when too few. */
+    static double letterHeight(byte[] grey, int w, int h) {
+        Lines lines = findLines(grey, w, h);
+        return lines == null ? 0 : lines.letter * lines.step;
     }
 
     /** The text lines of the page, or null when it has too few letters to go by. */
@@ -180,7 +294,7 @@ final class Dewarper {
         if (course.size() < 4) return null;
         int band = (int) Math.max(2, lines.letter);
         int bands = (sw + band - 1) / band;
-        float[][] fit = new float[bands][];
+        float[][] fit = new float[bands][];	// the shift at each row of the copy
         double most = 0;
         for (int b = 0; b < bands; b++) {
             int x = Math.min(sw - 1, b * band + band / 2);
@@ -192,7 +306,7 @@ final class Dewarper {
                 points.add(new double[]{y, d});
                 most = Math.max(most, Math.abs(d));
             }
-            if (points.size() >= 3) fit[b] = parabola(points, points.size() >= 6);
+            if (points.size() >= 3) fit[b] = course(points, lines.sh);
         }
         if (most < lines.letter / 3) return null;	// straight enough as it is
         // bands with no lines (the margins) as their nearest band with
@@ -201,12 +315,50 @@ final class Dewarper {
         if (known < 0) return null;
         for (int b = 0; b < bands; b++) if (fit[b] == null) fit[b] = b < known ? fit[known] : fit[b - 1];
         // smoothed across the bands
-        float[][] out = new float[bands][5];
+        int rows = lines.sh;
+        float[][] out = new float[bands][rows];
         for (int b = 0; b < bands; b++) {
             for (int k = Math.max(0, b - 2); k <= Math.min(bands - 1, b + 2); k++)
-                for (int c = 0; c < 5; c++) out[b][c] += fit[k][c];
+                for (int y = 0; y < rows; y++) out[b][y] += fit[k][y];
             int n = Math.min(bands - 1, b + 2) - Math.max(0, b - 2) + 1;
-            for (int c = 0; c < 5; c++) out[b][c] /= n;
+            for (int y = 0; y < rows; y++) out[b][y] /= n;
+        }
+        return out;
+    }
+
+    /**
+     * The shift at each row of the copy, from the lines' shifts at their
+     * heights ('points': y, d): with six lines or more, at each row the
+     * straight line fitted to the lines near it (weighted by how near: a
+     * shift may change down the page as it pleases, a crumpled page's
+     * waves too), else one parabola (with fewer than six, a straight line)
+     * for all; above and below the lines, as at the first and the last.
+     */
+    private static float[] course(List<double[]> points, int rows) {
+        float[] out = new float[rows];
+        points.sort((a, b) -> Double.compare(a[0], b[0]));
+        int n = points.size();
+        double low = points.get(0)[0], high = points.get(n - 1)[0];
+        if (n < 6) {
+            float[] f = parabola(points, false);
+            for (int y = 0; y < rows; y++) {
+                double yy = Math.max(low, Math.min(high, y));
+                out[y] = (float) (f[0] + f[1] * yy + f[2] * yy * yy);
+            }
+            return out;
+        }
+        double near = 2.0 * (high - low) / (n - 1);	// about two lines up and down
+        for (int y = 0; y < rows; y++) {
+            double yy = Math.max(low, Math.min(high, y));
+            double sw = 0, sx = 0, sd = 0, sxx = 0, sxd = 0;
+            for (double[] p : points) {
+                double t = (p[0] - yy) / near;
+                if (Math.abs(t) > 3) continue;
+                double wgt = Math.exp(-t * t / 2), x = p[0] - yy;
+                sw += wgt; sx += wgt * x; sd += wgt * p[1]; sxx += wgt * x * x; sxd += wgt * x * p[1];
+            }
+            double det = sw * sxx - sx * sx;
+            out[y] = (float) (det > 1e-9 * sw * sw ? (sd * sxx - sx * sxd) / det : sd / sw);
         }
         return out;
     }
@@ -247,13 +399,12 @@ final class Dewarper {
         int bands = shift.length;
         byte[] out = new byte[w * h];
         double[] d = new double[bands];
+        int rows = shift[0].length;
         for (int y = 0; y < h; y++) {
-            double sy = (y + 0.5) / step - 0.5;	// on the copy
-            for (int b = 0; b < bands; b++) {
-                float[] f = shift[b];
-                double yy = Math.max(f[3], Math.min(f[4], sy));	// beyond the lines, as at the last
-                d[b] = (f[0] + f[1] * yy + f[2] * yy * yy) * step;
-            }
+            double sy = Math.max(0, Math.min(rows - 1, (y + 0.5) / step - 0.5));	// on the copy
+            int r0 = (int) sy, r1 = Math.min(rows - 1, r0 + 1);
+            double tr = sy - r0;
+            for (int b = 0; b < bands; b++) d[b] = (shift[b][r0] * (1 - tr) + shift[b][r1] * tr) * step;
             for (int x = 0; x < w; x++) {
                 double bx = ((x + 0.5) / step - 0.5 - band / 2.0) / band;
                 int b0 = (int) Math.floor(bx);

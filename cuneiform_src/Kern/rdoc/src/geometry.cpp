@@ -409,6 +409,72 @@ Image CropRows(const Image &src, int top, int height)
 	return dst;
 }
 
+Image CropRect(const Image &src, int left, int top, int width, int height)
+{
+	if (src.Empty())
+		return src;
+	left = std::max(0, std::min(left, src.Width() - 1));
+	top = std::max(0, std::min(top, src.Height() - 1));
+	width = std::max(1, std::min(width, src.Width() - left));
+	height = std::max(1, std::min(height, src.Height() - top));
+	int bits = src.Bits();
+	Image dst = Image::Make(width, height, bits, src.DpiX(), src.DpiY());
+	if (bits <= 8)
+		memcpy(const_cast<uint8_t *>(dst.Palette()), src.Palette(), (size_t)4 << bits);
+	for (int y = 0; y < height; y++) {
+		const uint8_t *from = src.Row(top + y);
+		uint8_t *to = dst.Row(y);
+		if (bits == 1) {
+			memset(to, 0, dst.Stride());
+			for (int x = 0; x < width; x++)
+				if (from[(left + x) >> 3] & (0x80 >> ((left + x) & 7)))
+					to[x >> 3] |= 0x80 >> (x & 7);
+		} else
+			memcpy(to, from + (size_t)left * bits / 8, (size_t)width * bits / 8);
+	}
+	return dst;
+}
+
+Image KeepRect(const Image &src, int left, int top, int width, int height)
+{
+	Image dst = src;
+	if (dst.Empty())
+		return dst;
+	int w = dst.Width(), h = dst.Height(), bits = dst.Bits();
+	int right = std::min(w, left + width), bottom = std::min(h, top + height);
+	left = std::max(0, left);
+	top = std::max(0, top);
+	// paper: white, or the palette's brightest entry
+	int paper = 255;
+	if (bits == 8) {
+		const uint8_t *pal = dst.Palette();
+		int best = -1;
+		for (int i = 0; i < 256; i++) {
+			int v = pal[4 * i] + pal[4 * i + 1] + pal[4 * i + 2];
+			if (v > best) {
+				best = v;
+				paper = i;
+			}
+		}
+	}
+	for (int y = 0; y < h; y++) {
+		uint8_t *row = dst.Row(y);
+		bool inside = y >= top && y < bottom;
+		for (int x = 0; x < w; x++) {
+			if (inside && x >= left && x < right)
+				continue;
+			if (bits == 1)
+				row[x >> 3] |= 0x80 >> (x & 7);	// palette entry 0 is black
+			else if (bits == 8)
+				row[x] = (uint8_t)paper;
+			else
+				memset(row + 3 * x, 255, 3);
+		}
+	}
+	dst.jpeg.clear();
+	return dst;
+}
+
 int InkiestBand(const Image &img, int height)
 {
 	int h = img.Height(), w = img.Width();

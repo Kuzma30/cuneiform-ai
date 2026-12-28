@@ -83,19 +83,209 @@ final class Pages {
             int w = b.getWidth(), h = b.getHeight();
             byte[] grey = grey(b);
             b.recycle();
-            // a page photographed at an angle, drawn square on
-            PageFinder.Page page = PageFinder.straighten(grey, w, h);
-            if (page != null) { grey = page.grey; w = page.width; h = page.height; }
-            PageCleaner.clean(grey, w, h);
-            // lines curved near a book's spine, made straight
-            byte[] flat = Dewarper.flatten(grey, w, h);
-            if (flat != null) grey = flat;
-            writeGreyBmp(grey, w, h, f, 300);
+            // the photo as it was, to crop it by hand later
+            writeGreyBmp(grey, w, h, source(f), 300);
+            photo(grey, w, h, null, f);
             pages.add(f);
             if (progress != null) progress.page(1, 1);
         }
         if (pages.isEmpty()) throw new IOException("the file has no pages");
         return pages;
+    }
+
+    /**
+     * A photo made a page: drawn square on from its corners 'q' (on the
+     * photo: top left, top right, bottom right, bottom left, x and y each),
+     * or, with none, from the corners PageFinder finds (the whole photo when
+     * it finds none: those are kept for cropping by hand); cleaned to black
+     * on white, its curved lines straightened and pressed letters widened.
+     */
+    private static void photo(byte[] grey, int w, int h, double[] q, File page) throws IOException {
+        boolean auto = q == null;
+        if (auto) q = PageFinder.find(grey, w, h);
+        int[] size = q == null || isWhole(q, w, h) ? null : PageFinder.rectangle(q, w, h);
+        if (size != null) {
+            grey = PageFinder.warp(grey, w, h, q, size[0], size[1]);
+            w = size[0];
+            h = size[1];
+        } else if (q != null && !isWhole(q, w, h)) {
+            if (!auto) throw new IOException("the frame is too small");
+            q = null;
+        }
+        if (q == null) q = new double[]{0, 0, w, 0, w, h, 0, h};
+        PageCleaner.clean(grey, w, h);
+        // lines curved (near a book's spine, round a bottle, waves), made straight
+        byte[] flat = Dewarper.flatten(grey, w, h);
+        if (flat != null) grey = flat;
+        // letters pressed together where the paper turns away, widened
+        PageFinder.Page wide = Dewarper.unroll(grey, w, h);
+        if (wide != null) { grey = wide.grey; w = wide.width; h = wide.height; }
+        writeGreyBmp(grey, w, h, page, 300);
+        saveCorners(page, q, !auto);
+        zonesFile(page).delete();	// they were of the page as it was
+    }
+
+    private static boolean isWhole(double[] q, int w, int h) {
+        double[] whole = {0, 0, w, 0, w, h, 0, h};
+        for (int i = 0; i < 8; i++) if (Math.abs(q[i] - whole[i]) > 0.5) return false;
+        return true;
+    }
+
+    // ------------------------------------------------------------- by hand
+
+    /** The photo a page was made from (before it was squared, cleaned ...). */
+    private static File source(File page) { return new File(page.getPath() + ".src"); }
+
+    /** A PDF page as it was drawn, before it was cropped. */
+    private static File original(File page) { return new File(page.getPath() + ".orig"); }
+
+    private static File cornersFile(File page) { return new File(page.getPath() + ".corners"); }
+
+    private static File zonesFile(File page) { return new File(page.getPath() + ".zones"); }
+
+    /** The page was made from a photo (cleaned and straightened when cropped). */
+    static boolean isPhoto(File page) { return source(page).isFile(); }
+
+    /** What a page is cropped from: the photo, the PDF page as drawn, or the page itself. */
+    static File uncropped(File page) {
+        File s = source(page);
+        if (s.isFile()) return s;
+        File o = original(page);
+        return o.isFile() ? o : page;
+    }
+
+    /** The page was cropped by hand. */
+    static boolean isCropped(File page) {
+        double[] q = new double[8];
+        return readCorners(page, q) == Boolean.TRUE;
+    }
+
+    /** The corners the page was cut out by, on uncropped(page), or null when none were kept. */
+    static double[] corners(File page) {
+        double[] q = new double[8];
+        return readCorners(page, q) != null ? q : null;
+    }
+
+    /** The corners into q; whether they were set by hand; null when there are none. */
+    private static Boolean readCorners(File page, double[] q) {
+        File f = cornersFile(page);
+        if (!f.isFile()) return null;
+        try (java.util.Scanner in = new java.util.Scanner(f, "UTF-8")) {
+            in.useLocale(java.util.Locale.ROOT);
+            for (int i = 0; i < 8; i++) q[i] = in.nextDouble();
+            return "hand".equals(in.next());
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    private static void saveCorners(File page, double[] q, boolean byHand) throws IOException {
+        StringBuilder s = new StringBuilder();
+        for (double v : q) s.append(String.format(java.util.Locale.ROOT, "%.1f ", v));
+        s.append(byHand ? "hand\n" : "auto\n");
+        try (OutputStream out = new FileOutputStream(cornersFile(page))) { out.write(s.toString().getBytes("UTF-8")); }
+    }
+
+    /**
+     * The page cut out of what it was made from by the corners 'q' (on
+     * uncropped(page)): a photo is squared from them and prepared again, a
+     * PDF page cut and squared. Its zones go.
+     */
+    static void cropTo(File page, double[] q) throws IOException {
+        if (isPhoto(page)) {
+            PageFinder.Page src = readGreyBmp(source(page));
+            photo(src.grey, src.width, src.height, q, page);
+            return;
+        }
+        File orig = original(page);
+        if (!orig.isFile() && !page.renameTo(orig)) throw new IOException("cannot keep the page as it was");
+        PageFinder.Page src = readGreyBmp(orig);
+        int dpi = dpiOf(orig);
+        byte[] grey = src.grey;
+        int w = src.width, h = src.height;
+        if (!isWhole(q, w, h)) {
+            int[] size = PageFinder.rectangle(q, w, h);
+            if (size == null) throw new IOException("the frame is too small");
+            grey = PageFinder.warp(grey, w, h, q, size[0], size[1]);
+            w = size[0];
+            h = size[1];
+        }
+        writeGreyBmp(grey, w, h, page, dpi);
+        saveCorners(page, q, true);
+        zonesFile(page).delete();
+    }
+
+    /** The page as it was first prepared (a photo: by the corners found in it). */
+    static void restore(File page) throws IOException {
+        if (isPhoto(page)) {
+            PageFinder.Page src = readGreyBmp(source(page));
+            photo(src.grey, src.width, src.height, null, page);
+            return;
+        }
+        File orig = original(page);
+        if (orig.isFile()) {
+            if (page.exists() && !page.delete() || !orig.renameTo(page)) throw new IOException("cannot restore the page");
+        }
+        cornersFile(page).delete();
+        zonesFile(page).delete();
+    }
+
+    /** A part of a page the user marked: its kind (text, table, picture) and pixels. */
+    static final class Zone {
+        final String kind;
+        final int left, top, width, height;
+        Zone(String kind, int left, int top, int width, int height) {
+            this.kind = kind; this.left = left; this.top = top; this.width = width; this.height = height;
+        }
+    }
+
+    static List<Zone> zones(File page) {
+        List<Zone> out = new ArrayList<>();
+        File f = zonesFile(page);
+        if (!f.isFile()) return out;
+        try (java.util.Scanner in = new java.util.Scanner(f, "UTF-8")) {
+            while (in.hasNext()) out.add(new Zone(in.next(), in.nextInt(), in.nextInt(), in.nextInt(), in.nextInt()));
+        } catch (IOException | RuntimeException e) {
+            // as far as it could be read
+        }
+        return out;
+    }
+
+    static void saveZones(File page, List<Zone> zones) throws IOException {
+        File f = zonesFile(page);
+        if (zones.isEmpty()) { f.delete(); return; }
+        StringBuilder s = new StringBuilder();
+        for (Zone z : zones) s.append(z.kind).append(' ').append(z.left).append(' ').append(z.top).append(' ')
+            .append(z.width).append(' ').append(z.height).append('\n');
+        try (OutputStream out = new FileOutputStream(f)) { out.write(s.toString().getBytes("UTF-8")); }
+    }
+
+    /** One of this app's grey BMP files read back. */
+    static PageFinder.Page readGreyBmp(File f) throws IOException {
+        try (RandomAccessFile in = new RandomAccessFile(f, "r")) {
+            byte[] head = new byte[54];
+            in.readFully(head);
+            int offset = get32(head, 10), w = get32(head, 18), h = get32(head, 22);
+            if (head[28] != 8 || w <= 0 || h <= 0) throw new IOException("not a page of this app");
+            int stride = (w + 3) & ~3;
+            byte[] grey = new byte[w * h];
+            byte[] row = new byte[stride];
+            in.seek(offset);
+            for (int y = h - 1; y >= 0; y--) {	// bottom up
+                in.readFully(row);
+                System.arraycopy(row, 0, grey, y * w, w);
+            }
+            return new PageFinder.Page(grey, w, h);
+        }
+    }
+
+    private static int dpiOf(File f) throws IOException {
+        try (RandomAccessFile in = new RandomAccessFile(f, "r")) {
+            byte[] head = new byte[54];
+            in.readFully(head);
+            int dpi = (int) Math.round(get32(head, 38) * 0.0254);
+            return dpi > 0 ? dpi : 300;
+        }
     }
 
     /** A preview of a prepared page, at most 'side' pixels long. */
@@ -127,52 +317,6 @@ final class Pages {
             f.readFully(head);
             return new int[]{get32(head, 18), Math.abs(get32(head, 22))};
         }
-    }
-
-    /** The page as it was prepared, before it was cropped. */
-    private static File original(File page) { return new File(page.getPath() + ".orig"); }
-
-    static boolean isCropped(File page) { return original(page).isFile(); }
-
-    /**
-     * The prepared page (a BMP of writeGreyBmp's) cut down to the rectangle
-     * x, y, w, h of its pixels; the page as prepared is kept for restore().
-     */
-    static void crop(File page, int x, int y, int w, int h) throws IOException {
-        int pw, ph, dpi, offset;
-        byte[] pixels;
-        try (RandomAccessFile f = new RandomAccessFile(page, "r")) {
-            byte[] head = new byte[54];
-            f.readFully(head);
-            offset = get32(head, 10);
-            pw = get32(head, 18);
-            ph = get32(head, 22);
-            if (head[28] != 8 || ph <= 0) throw new IOException("not a page of this app");
-            dpi = (int) Math.round(get32(head, 38) * 0.0254);
-            x = Math.max(0, Math.min(x, pw - 1));
-            y = Math.max(0, Math.min(y, ph - 1));
-            w = Math.max(1, Math.min(w, pw - x));
-            h = Math.max(1, Math.min(h, ph - y));
-            int stride = (pw + 3) & ~3;
-            pixels = new byte[w * h];
-            byte[] row = new byte[stride];
-            for (int r = 0; r < h; r++) {
-                // rows are kept bottom up
-                f.seek(offset + (long) (ph - 1 - (y + r)) * stride);
-                f.readFully(row);
-                System.arraycopy(row, x, pixels, r * w, w);
-            }
-        }
-        File orig = original(page);
-        if (!orig.isFile() && !page.renameTo(orig)) throw new IOException("cannot keep the page as it was");
-        writeGreyBmp(pixels, w, h, page, dpi > 0 ? dpi : 300);
-    }
-
-    /** The page as it was prepared, if it was cropped. */
-    static void restore(File page) throws IOException {
-        File orig = original(page);
-        if (!orig.isFile()) return;
-        if (page.exists() && !page.delete() || !orig.renameTo(page)) throw new IOException("cannot restore the page");
     }
 
     private static int get32(byte[] b, int at) {

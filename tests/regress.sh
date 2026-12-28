@@ -135,6 +135,24 @@ else
   echo "table text refused ok"
 fi
 
+# Zones (--zones): the paragraph, then the table read as one, then the
+# title kept as a picture; --save-pages writes what is read
+printf '1 text 100 850 1800 400\n1 table 100 200 1800 600\n1 picture 100 80 1800 80\n' > "$out/zones.txt"
+for fmt in text html cells; do
+  o="$out/table.eng.zones.$fmt"
+  extra=; [ $fmt = text ] && extra="--save-pages saved/table"
+  mkdir -p "$out/saved"
+  (cd "$out" && timeout 300 "$build/cuneiform" -l eng -f $fmt --zones zones.txt $extra -o "$o" table.bmp) > "$o.log" 2>&1
+  rc=$?
+  status="rc=$rc"
+  if [ -n "$ref" ]; then
+    if [ $rc -eq 0 ] && cmp -s "$o" "$ref/$(basename "$o")"; then status="$status ok"; else status="$status DIFF"; fail=1; fi
+  fi
+  echo "table eng zones.$fmt $status"
+done
+saved=$(cd "$out/saved" && ls table-001-z1.png table-001-z1-bw.png table-001-z2.png table-001-z2-bw.png table-001-z3.png 2>/dev/null | wc -l)
+if [ "$saved" = 5 ]; then echo "table save-pages ok"; else echo "table save-pages $saved of 5 DIFF"; fail=1; fi
+
 # The language found by reading (no -l), of pages the loop above unpacked,
 # upright and turned
 for case in ukr.bmp:ukr rus.bmp:rus book_1.bmp:rus ger.bmp:ger spa.bmp:spa rum.bmp:rum \

@@ -251,6 +251,16 @@ uint32_t Crc32(const uint8_t *data, size_t size, uint32_t crc)
 
 // -------------------------------------------------------------------- PNG
 
+bool WritePng(const Image &img, const std::string &path, std::string &err)
+{
+	Bytes png = EncodePng(img);
+	if (png.empty()) {
+		err = "cannot make a PNG of the image";
+		return false;
+	}
+	return WriteWholeFile(path, std::string(png.begin(), png.end()), err);
+}
+
 Bytes EncodePng(const Image &img)
 {
 	int w = img.Width(), h = img.Height(), bits = img.Bits();

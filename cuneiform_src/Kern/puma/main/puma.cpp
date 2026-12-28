@@ -700,6 +700,18 @@ PUMA_FUNC(Bool32) PUMA_XGetDocPage(rdoc::Page *page)
     return TRUE;
 }
 
+PUMA_FUNC(Bool32) PUMA_XGetRecogImage(rdoc::Image *image)
+{
+    const uint8_t *dib = (const uint8_t *)puma_pg.pRecogDIB;
+    if (!image || !dib) {
+        SetReturnCode_puma(IDS_ERR_PARAM);
+        return FALSE;
+    }
+    image->dib.assign(dib, dib + DibSize(dib));
+    image->jpeg.clear();
+    return TRUE;
+}
+
 Bool32 SaveDocument(const char *lpOutFileName, int32_t lnFormat)
 {
     rdoc::Document doc;

@@ -232,7 +232,7 @@ void LPUMA_SetPreserveLineBreaks(Bool32 b);
 Bool32 LPUMA_GetPreserveLineBreaks(void);
 
 uint32_t LCED_DeletePage(Handle hEdPage);
-namespace rdoc { struct Page; }
+namespace rdoc { struct Page; struct Image; }
 #define DEC_FUN(a,b,c) typedef a (*FN##b)c; PUMA_FUNC(a) b c; a L##b c
 
 /* PUMA_xxx functions define a public API, so they must use only
@@ -295,6 +295,10 @@ DEC_FUN(Bool32, PUMA_SetSpecialProject,(uint8_t nSpecPrj))
 // The recognized page with the image given to PUMA_XOpen, for documents of
 // several pages written with rdoc (rdoc.h). The image must still be there.
 DEC_FUN(Bool32, PUMA_XGetDocPage,(rdoc::Page *page))
+;
+// The black and white page the recognizer reads (after PUMA_XOpen): its
+// own binarization of a grey or colour page, else the page as given.
+DEC_FUN(Bool32, PUMA_XGetRecogImage,(rdoc::Image *image))
 ;
 // The words of the recognized page (runs of characters between spaces), to
 // read a page in several languages: each word is taken from the reading the

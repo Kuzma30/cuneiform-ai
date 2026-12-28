@@ -32,6 +32,7 @@ src/pdf_pymupdf.cpp
 src/pdf_read.cpp
 src/pdf_write.cpp
 src/readers.cpp
+src/text_write.cpp
 src/tsv_write.cpp
 )
 set_property(TARGET rdoc PROPERTY COMPILE_DEFINITIONS __RDOC__)
