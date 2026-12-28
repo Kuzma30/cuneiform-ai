@@ -1149,6 +1149,65 @@ struct Geometry {
 };
 
 // Straightens the page and turns it upright; says what it did.
+// Light text on a dark page (a negative, a printed reverse): the
+// recognizer reads dark marks on light, and finds nothing on it. A page
+// whose pixels are mostly dark is turned into its negative; text pages are
+// a tenth or so dark, pages with large photographs under half.
+static const double kDarkPage = 0.7;
+
+static bool invertDarkPage(rdoc::Image &img)
+{
+    const int bits = img.Bits(), w = img.Width(), h = img.Height();
+    if(img.Empty() || w <= 0 || h <= 0 || (bits != 1 && bits != 4 && bits != 8 && bits != 24 && bits != 32))
+        return false;
+    const uint8_t *pal = img.Palette();
+    // palette entries: biClrUsed, or all the depth allows
+    int entries = 0;
+    if(bits <= 8) {
+        const uint8_t *u = &img.dib[32];
+        entries = u[0] | u[1] << 8 | u[2] << 16 | u[3] << 24;
+        if(entries <= 0 || entries > (1 << bits))
+            entries = 1 << bits;
+    }
+    auto grey = [](int b, int g, int r) { return (r * 299 + g * 587 + b * 114) / 1000; };
+    long dark = 0, all = 0;
+    for(int y = 0; y < h; y += 4) {
+        const uint8_t *row = img.Row(y);
+        for(int x = 0; x < w; x += 4) {
+            int v;
+            if(bits >= 24) {
+                const uint8_t *p = row + x * (bits / 8);
+                v = grey(p[0], p[1], p[2]);
+            } else {
+                int index = bits == 8 ? row[x] : bits == 4 ? (row[x / 2] >> (x % 2 ? 0 : 4)) & 15
+                                                      : (row[x / 8] >> (7 - x % 8)) & 1;
+                index = std::min(index, entries - 1);
+                v = grey(pal[4 * index], pal[4 * index + 1], pal[4 * index + 2]);
+            }
+            dark += v < 128;
+            all++;
+        }
+    }
+    if(!all || dark < kDarkPage * all)
+        return false;
+    if(bits <= 8) {
+        uint8_t *p = const_cast<uint8_t *>(pal);
+        for(int i = 0; i < entries; i++)
+            for(int c = 0; c < 3; c++)
+                p[4 * i + c] = 255 - p[4 * i + c];
+    } else {
+        const int bytes = bits / 8;
+        for(int y = 0; y < h; y++) {
+            uint8_t *row = img.Row(y);
+            for(int x = 0; x < w; x++)
+                for(int c = 0; c < 3; c++)
+                    row[x * bytes + c] = 255 - row[x * bytes + c];
+        }
+    }
+    img.jpeg.clear();	// no longer the JPEG it came from
+    return true;
+}
+
 static void normalizeGeometry(rdoc::Image &img, const Geometry &g, const char *name, std::string &done)
 {
     done.clear();
@@ -1616,6 +1675,12 @@ int main(int argc, char **argv) {
                 else
                     cerr << infilename << ": a zone of page " << n + 1 << " is outside it.\n";
             }
+
+        if(invertDarkPage(img)) {
+            if(inputs.size() > 1)
+                cout << infilename << ": ";
+            cout << "light text on a dark page: read as its negative\n";
+        }
 
         // the zones were marked on the page as it is: not straightened or turned
         if(pageZones.empty()) {
