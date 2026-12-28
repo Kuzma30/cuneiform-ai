@@ -263,7 +263,9 @@ RDOC_API bool WriteHtml(const Document &doc, const std::string &path, std::strin
 // Tesseract's TSV: page, block, paragraph, line and word rows with boxes in
 // the pixels of the page image; a word's confidence is that of its least sure
 // letter, -1 when none of its letters has one.
-RDOC_API bool WriteTsv(const Document &doc, const std::string &path, std::string &err);
+// With 'charConfs' a 13th field, char_confs: each character's confidence,
+// comma-separated, one a Unicode character of the word (-1 unknown).
+RDOC_API bool WriteTsv(const Document &doc, const std::string &path, std::string &err, bool charConfs = false);
 // The cells of the tables, a tab-separated row each:
 //   page table row col rows cols left top width height text
 // (from 0; rows and cols the span; the box in the pixels of the page image,

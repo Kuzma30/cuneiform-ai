@@ -5,6 +5,9 @@
 // Levels 1 (page) to 4 (line) have conf -1 and no text. A block is a paragraph
 // of the page or of a table cell, in reading order; words are the runs of
 // letters between spaces. Boxes are in the pixels of the page image.
+// With 'charConfs' a 13th field, char_confs, gives each character's own
+// confidence, comma-separated, one for each Unicode character of the text
+// (-1 when unknown): what a reader marking uncertain letters needs.
 #include "rdoc_own.h"
 
 #include <algorithm>
@@ -48,12 +51,23 @@ struct Word
 	Rect box;
 	int conf = 100;
 	bool known = false;	// some letter had a confidence
+	std::string confs;	// each character's, comma-separated
 };
+
+// The Unicode characters in a piece of UTF-8 (its bytes that start one).
+int CodePoints(const std::string &s)
+{
+	int n = 0;
+	for (unsigned char c : s)
+		if ((c & 0xC0) != 0x80)
+			n++;
+	return n;
+}
 
 class TsvWriter
 {
 public:
-	explicit TsvWriter(std::ostringstream &o) : o_(o) {}
+	TsvWriter(std::ostringstream &o, bool charConfs) : o_(o), charConfs_(charConfs) {}
 
 	void Page(const rdoc::Page &p, int number)
 	{
@@ -95,6 +109,11 @@ private:
 			}
 			w.text += g.text;
 			w.box.Add(g.box);
+			for (int k = CodePoints(g.text); k > 0; k--) {
+				if (!w.confs.empty())
+					w.confs += ',';
+				w.confs += std::to_string(g.confidence >= 0 ? g.confidence : -1);
+			}
 			if (g.confidence >= 0) {
 				w.conf = w.known ? std::min(w.conf, g.confidence) : g.confidence;
 				w.known = true;
@@ -129,28 +148,34 @@ private:
 			Row(4, block_, 1, line, 0, lb, -1, "");
 			int n = 0;
 			for (const Word &w : words)
-				Row(5, block_, 1, line, ++n, w.box, w.known ? w.conf : -1, w.text);
+				Row(5, block_, 1, line, ++n, w.box, w.known ? w.conf : -1, w.text, w.confs);
 		}
 	}
 
-	void Row(int level, int block, int par, int line, int word, const Rect &r, int conf, const std::string &text)
+	void Row(int level, int block, int par, int line, int word, const Rect &r, int conf, const std::string &text,
+		const std::string &confs = std::string())
 	{
 		o_ << level << '\t' << page_ << '\t' << block << '\t' << par << '\t' << line << '\t' << word << '\t'
 		   << r.left << '\t' << r.top << '\t' << r.right - r.left << '\t' << r.bottom - r.top << '\t'
-		   << conf << '\t' << text << '\n';
+		   << conf << '\t' << text;
+		if (charConfs_)
+			o_ << '\t' << confs;
+		o_ << '\n';
 	}
 
 	std::ostringstream &o_;
+	bool charConfs_;
 	int page_ = 0, block_ = 0;
 };
 
 } // namespace
 
-bool WriteTsv(const Document &doc, const std::string &path, std::string &err)
+bool WriteTsv(const Document &doc, const std::string &path, std::string &err, bool charConfs)
 {
 	std::ostringstream o;
-	o << "level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n";
-	TsvWriter w(o);
+	o << "level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext"
+	  << (charConfs ? "\tchar_confs\n" : "\n");
+	TsvWriter w(o, charConfs);
 	for (size_t i = 0; i < doc.pages.size(); i++)
 		w.Page(doc.pages[i], (int)i + 1);
 	return WriteWholeFile(path, o.str(), err);

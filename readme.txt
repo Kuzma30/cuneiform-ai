@@ -326,6 +326,10 @@ tsv    the words with their boxes, as Tesseract writes TSV (level, page,
        confidence, text), for programs that read Tesseract's word boxes.
        The confidence is the recognizer's for the word's least sure
        letter, 0 for words it did not confirm, -1 if unknown
+       With --char-confs a 13th field, char_confs, follows: each
+       character's own confidence, comma-separated, one for each Unicode
+       character of the text (-1 unknown), so that an editor can mark the
+       uncertain letters of a word rather than the whole word
 cells  the cells of the tables, a tab-separated line each: page, table,
        row, column (from 0), rows and columns spanned, left, top, width,
        height (-1 for an empty cell) and text, where \\, \t and \n

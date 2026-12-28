@@ -225,7 +225,7 @@ PUMA_XSave / ROUT_MakeDocPage
 | `PdfOut`, `Codes` | `WritePdf`: шукабельний PDF — зображення сторінки з невидимим текстом; `Codes` вибирає шрифт і код для кожного символу |
 | `DocxBuilder`, `ZipWriter` | `WriteDocx`: XML документа Word і ZIP-архів для нього |
 | `LatexBuilder` | `WriteLatex`: документ LaTeX, картинки в `<ім'я>_files/` |
-| `TsvWriter` | `WriteTsv`: слова з рамками й упевненістю, як TSV Tesseract |
+| `TsvWriter` | `WriteTsv`: слова з рамками й упевненістю, як TSV Tesseract; з `charConfs` (`--char-confs`) — 13-те поле `char_confs`, упевненість кожного символу через кому (-1 невідома) |
 | `WriteCells`, `MakeOneTable` (`cells_write.cpp`) | клітинки таблиць, рядок на клітинку; сторінка як одна таблиця (`--table`), в тому числі з колонок слів без ліній |
 | `WriteText`, `WriteHtml` (`text_write.cpp`) | текст і HTML з `rdoc::Document` — для сторінок з областями (`--zones`), які є документом блоків, а не сторінкою CED; таблиці (табуляції / `<table>` з об'єднаннями), картинки в HTML як PNG у `data:` |
 | `PreparePhoto`, `IsCameraPhoto`, `ExifTurn` (`photo.cpp`) | фото сторінки, як його готує Android-застосунок (порт `PageFinder`, `PageCleaner`, `Dewarper`): сторінка під кутом → прямокутник, вирівняне освітлення й Otsu, випрямлені рядки, розтягнуті стиснуті літери; знімок камери за EXIF (Make/Model) і поворот за EXIF Orientation (`--photo`) |
