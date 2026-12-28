@@ -21,6 +21,16 @@
         <item quantity="other">%d сторінки готово</item>
     </plurals>
     <string name="cannot_open">Не вдалося відкрити файл: %s</string>
+    <string name="view_page">Наблизити / обрізати</string>
+    <string name="page_title">Сторінка</string>
+    <string name="previous_page">Попередня сторінка</string>
+    <string name="next_page">Наступна сторінка</string>
+    <string name="crop">Обрізати</string>
+    <string name="crop_apply">Обрізати за рамкою</string>
+    <string name="restore">Відновити</string>
+    <string name="zoom_hint">Розведіть пальці чи двічі торкніться, щоб наблизити; тягніть, щоб посунути.</string>
+    <string name="crop_hint">Тягніть сторони й кути рамки: розпізнається лише те, що всередині.</string>
+    <string name="cropped">Сторінку змінено: розпізнайте її знову.</string>
     <string name="choose_first">Спершу відкрийте зображення чи PDF-файл.</string>
     <string name="recognizing">Розпізнаю…</string>
     <string name="no_text">(текст не знайдено)</string>

@@ -5,7 +5,11 @@ the app, or take a photo of a page), choose the language (or leave it
 Automatic: Cuneiform reads a strip of the page in its languages and keeps the
 one that reads best, and the app says which), and read the text;
 the result can be copied, shared or saved as text, a Word document, a
-searchable PDF or HTML. "The page is a table" reads the page as one table
+searchable PDF or HTML. Tap the preview (or "Zoom in / crop") to look at
+the pages closely: pinch or double-tap to zoom, drag to move, flip through
+the pages of a PDF file; "Crop" puts a frame on the page, its sides and
+corners to drag, and only what is inside is read ("Restore" brings the page
+back as it was). "The page is a table" reads the page as one table
 (`cuneiform --table`): its cells go into the Word and PDF results as a table.
 
 Recognition is the same as on the desktop: the app runs Cuneiform's command
@@ -51,8 +55,8 @@ Install with `adb install app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Ready-made APK
 
-`apk/cuneiform-ocr-1.2.6.apk` is a built APK (arm64-v8a and x86_64, signed
+`apk/cuneiform-ocr-1.2.7.apk` is a built APK (arm64-v8a and x86_64, signed
 with a debug key: for installing by hand, not for an app store). Copy it to
 the phone and open it there (allow installing apps from that source), or
-`adb install apk/cuneiform-ocr-1.2.6.apk`. Android will not install it over
+`adb install apk/cuneiform-ocr-1.2.7.apk`. Android will not install it over
 a copy of the app signed with another key: uninstall that first.

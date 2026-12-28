@@ -44,7 +44,7 @@ import java.util.concurrent.Executors;
  * text, Word, searchable PDF or HTML, can be shared or saved.
  */
 public class MainActivity extends Activity {
-    private static final int PICK = 1, CAMERA = 2, SAVE = 3;
+    private static final int PICK = 1, CAMERA = 2, SAVE = 3, PAGE = 4;
 
     /** Cuneiform's languages: its code, ISO 639-1 for the name (ruseng and
      *  auto have their own; a page in several languages, A+B, the names of
@@ -72,6 +72,7 @@ public class MainActivity extends Activity {
     private volatile String foundLanguage;	// what -l auto found, for the status
 
     private ImageView preview;
+    private Button viewPage;
     private Spinner language, format;
     private CheckBox table;
     private Button recognize, share, save, copy;
@@ -89,6 +90,7 @@ public class MainActivity extends Activity {
         setContentView(R.layout.activity_main);
         runner = new CuneiformRunner(this);
         preview = findViewById(R.id.preview);
+        viewPage = findViewById(R.id.view_page);
         language = findViewById(R.id.language);
         format = findViewById(R.id.format);
         table = findViewById(R.id.table);
@@ -111,6 +113,8 @@ public class MainActivity extends Activity {
 
         findViewById(R.id.pick).setOnClickListener(v -> pick());
         findViewById(R.id.camera).setOnClickListener(v -> camera());
+        preview.setOnClickListener(v -> viewPages());
+        viewPage.setOnClickListener(v -> viewPages());
         recognize.setOnClickListener(v -> { if (busy) runner.cancel(); else recognize(); });
         share.setOnClickListener(v -> share());
         save.setOnClickListener(v -> save());
@@ -200,6 +204,7 @@ public class MainActivity extends Activity {
         if (request == PICK && data != null && data.getData() != null) load(data.getData());
         else if (request == CAMERA) load(Uri.fromFile(new File(cacheDir("camera"), "photo.jpg")));
         else if (request == SAVE && data != null && data.getData() != null) saveTo(data.getData());
+        else if (request == PAGE && data != null && data.getBooleanExtra(PageActivity.CHANGED, false)) pagesChanged();
     }
 
     private void load(Uri uri) {
@@ -223,10 +228,35 @@ public class MainActivity extends Activity {
     }
 
     private void showPreview() {
-        if (pages.isEmpty() || !pages.get(0).isFile()) { preview.setImageDrawable(null); preview.setVisibility(View.GONE); return; }
+        if (pages.isEmpty() || !pages.get(0).isFile()) {
+            preview.setImageDrawable(null);
+            preview.setVisibility(View.GONE);
+            viewPage.setVisibility(View.GONE);
+            return;
+        }
         Bitmap b = Pages.preview(pages.get(0), 1200);
         preview.setImageBitmap(b);
         preview.setVisibility(b != null ? View.VISIBLE : View.GONE);
+        viewPage.setVisibility(b != null ? View.VISIBLE : View.GONE);
+    }
+
+    /** The pages to zoom into and crop. */
+    private void viewPages() {
+        if (busy || pages.isEmpty()) return;
+        ArrayList<String> paths = new ArrayList<>();
+        for (File p : pages) paths.add(p.getPath());
+        startActivityForResult(new Intent(this, PageActivity.class).putStringArrayListExtra(PageActivity.PAGES, paths), PAGE);
+    }
+
+    /** A page cropped or restored: the result was of the pages as they were. */
+    private void pagesChanged() {
+        showPreview();
+        if (output != null || result.length() > 0) {
+            output = null;
+            result.setText("");
+            status.setText(R.string.cropped);
+        }
+        updateButtons();
     }
 
     // ------------------------------------------------------------- recognition
@@ -404,6 +434,7 @@ public class MainActivity extends Activity {
         recognize.setEnabled(busy || !pages.isEmpty());
         findViewById(R.id.pick).setEnabled(!busy);
         findViewById(R.id.camera).setEnabled(!busy);
+        viewPage.setEnabled(!busy);
         boolean have = !busy && output != null && output.isFile();
         share.setEnabled(have);
         save.setEnabled(have);

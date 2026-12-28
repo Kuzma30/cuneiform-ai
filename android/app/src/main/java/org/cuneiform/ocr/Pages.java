@@ -16,6 +16,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.RandomAccessFile;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -105,6 +106,77 @@ final class Pages {
         o.inSampleSize = sample(o.outWidth, o.outHeight, side);
         o.inJustDecodeBounds = false;
         return BitmapFactory.decodeFile(page.getPath(), o);
+    }
+
+    /** A prepared page for zooming into: at most 'side' pixels long, 2 bytes a pixel. */
+    static Bitmap full(File page, int side) {
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inJustDecodeBounds = true;
+        BitmapFactory.decodeFile(page.getPath(), o);
+        if (o.outWidth <= 0 || o.outHeight <= 0) return null;
+        o.inSampleSize = sample(o.outWidth, o.outHeight, side);
+        o.inJustDecodeBounds = false;
+        o.inPreferredConfig = Bitmap.Config.RGB_565;
+        return BitmapFactory.decodeFile(page.getPath(), o);
+    }
+
+    /** The prepared page's size: width, height. */
+    static int[] size(File page) throws IOException {
+        try (RandomAccessFile f = new RandomAccessFile(page, "r")) {
+            byte[] head = new byte[54];
+            f.readFully(head);
+            return new int[]{get32(head, 18), Math.abs(get32(head, 22))};
+        }
+    }
+
+    /** The page as it was prepared, before it was cropped. */
+    private static File original(File page) { return new File(page.getPath() + ".orig"); }
+
+    static boolean isCropped(File page) { return original(page).isFile(); }
+
+    /**
+     * The prepared page (a BMP of writeGreyBmp's) cut down to the rectangle
+     * x, y, w, h of its pixels; the page as prepared is kept for restore().
+     */
+    static void crop(File page, int x, int y, int w, int h) throws IOException {
+        int pw, ph, dpi, offset;
+        byte[] pixels;
+        try (RandomAccessFile f = new RandomAccessFile(page, "r")) {
+            byte[] head = new byte[54];
+            f.readFully(head);
+            offset = get32(head, 10);
+            pw = get32(head, 18);
+            ph = get32(head, 22);
+            if (head[28] != 8 || ph <= 0) throw new IOException("not a page of this app");
+            dpi = (int) Math.round(get32(head, 38) * 0.0254);
+            x = Math.max(0, Math.min(x, pw - 1));
+            y = Math.max(0, Math.min(y, ph - 1));
+            w = Math.max(1, Math.min(w, pw - x));
+            h = Math.max(1, Math.min(h, ph - y));
+            int stride = (pw + 3) & ~3;
+            pixels = new byte[w * h];
+            byte[] row = new byte[stride];
+            for (int r = 0; r < h; r++) {
+                // rows are kept bottom up
+                f.seek(offset + (long) (ph - 1 - (y + r)) * stride);
+                f.readFully(row);
+                System.arraycopy(row, x, pixels, r * w, w);
+            }
+        }
+        File orig = original(page);
+        if (!orig.isFile() && !page.renameTo(orig)) throw new IOException("cannot keep the page as it was");
+        writeGreyBmp(pixels, w, h, page, dpi > 0 ? dpi : 300);
+    }
+
+    /** The page as it was prepared, if it was cropped. */
+    static void restore(File page) throws IOException {
+        File orig = original(page);
+        if (!orig.isFile()) return;
+        if (page.exists() && !page.delete() || !orig.renameTo(page)) throw new IOException("cannot restore the page");
+    }
+
+    private static int get32(byte[] b, int at) {
+        return (b[at] & 0xFF) | (b[at + 1] & 0xFF) << 8 | (b[at + 2] & 0xFF) << 16 | b[at + 3] << 24;
     }
 
     private static Bitmap decode(ContentResolver resolver, Uri uri) throws IOException {

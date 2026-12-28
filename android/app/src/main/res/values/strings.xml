@@ -19,6 +19,16 @@
         <item quantity="other">%d pages ready</item>
     </plurals>
     <string name="cannot_open">Cannot open the file: %s</string>
+    <string name="view_page">Zoom in / crop</string>
+    <string name="page_title">Page</string>
+    <string name="previous_page">Previous page</string>
+    <string name="next_page">Next page</string>
+    <string name="crop">Crop</string>
+    <string name="crop_apply">Crop to the frame</string>
+    <string name="restore">Restore</string>
+    <string name="zoom_hint">Pinch or double-tap to zoom, drag to move.</string>
+    <string name="crop_hint">Drag the frame\'s sides and corners: only what is inside is read.</string>
+    <string name="cropped">The page was changed: recognize it again.</string>
     <string name="choose_first">Open a picture or a PDF file first.</string>
     <string name="recognizing">Recognizing…</string>
     <string name="no_text">(no text found)</string>

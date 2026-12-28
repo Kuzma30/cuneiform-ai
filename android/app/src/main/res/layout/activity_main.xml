@@ -38,6 +38,13 @@
             android:contentDescription="@null"
             android:scaleType="fitCenter"
             android:visibility="gone" />
+        <Button
+            android:id="@+id/view_page"
+            style="?android:attr/buttonBarButtonStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/view_page"
+            android:visibility="gone" />
 
         <TextView
             android:layout_width="wrap_content"
