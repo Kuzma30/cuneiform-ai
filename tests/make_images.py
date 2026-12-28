@@ -18,7 +18,7 @@ import os
 import random
 import sys
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 FONTS = '/usr/share/fonts/truetype/dejavu/'
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'synth')
@@ -366,6 +366,24 @@ def language(name, text, title):
     save(img, name)
 
 
+def blurred(name, text, title):
+    """A page of small, blurred and speckled print at 200 dpi: letters read
+    for others, that the word lists mend."""
+    dpi = 200
+    img = Image.new('L', (1650, 900), 255)
+    d = ImageDraw.Draw(img)
+    serif = ImageFont.truetype(FONTS + 'DejaVuSerif.ttf', round(8 * dpi / 72))
+    d.text((110, 60), title, font=ImageFont.truetype(FONTS + 'DejaVuSerif-Bold.ttf', round(12 * dpi / 72)), fill=0)
+    paragraph(d, (110, 160), text, serif, 1430)
+    img = img.filter(ImageFilter.GaussianBlur(0.9))
+    rnd = random.Random(7)
+    px = img.load()
+    for _ in range(int(img.size[0] * img.size[1] * 0.004)):
+        x, y = rnd.randrange(img.size[0]), rnd.randrange(img.size[1])
+        px[x, y] = 255 - px[x, y]
+    save(img.point(lambda v: 255 if v > 150 else 0), name, dpi=(dpi, dpi))
+
+
 def grid_text(d, cells, cols, rows, fnt, bold, pad=(30, 25)):
     """Text of cells; a cell is (row, col, text), text lines split on '\\n'."""
     for r, c, text in cells:
@@ -495,6 +513,8 @@ def main():
     language('lav.bmp', LATVIAN, "Vecās dzirnavas")
     language('ukreng.bmp', UKRENG, "Новий двигун")
     language('polukr.bmp', POLUKR, "Stary młyn — Старий млин")
+    blurred('ukrbad.bmp', UKRAINIAN, "Старий млин")
+    blurred('gerbad.bmp', GERMAN, "Die alte Mühle")
     merged()
     openside()
     borderless()

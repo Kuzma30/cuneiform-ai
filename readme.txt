@@ -65,6 +65,9 @@ Changes in version 1.2.0
 - --version; the libraries' ABI version is 1
 - the language is found by reading when -l is not given (-l auto)
 - a page in several languages: -l ukr+eng, ukr+rus, pol+ukr, ger+fra+eng, ...
+- word lists of every language from LibreOffice's Hunspell dictionaries
+  (datafiles/words): words the old dictionaries do not know, and words
+  read with letters mistaken for others (1 for і, l for ł, rn for m) mended
 - Android: an app (android/) that reads pictures, photos and PDF files;
   Cuneiform builds with the NDK (arm64, x86_64, ...); temporary files go to
   $TMPDIR when it is set
@@ -274,6 +277,17 @@ dictionary has it, or it looks like a word where the first reading is a
 jumble of capitals and digits, or the words round it are in that alphabet.
 The first language is the one the page is laid out in. Each language more
 takes about the time of one reading. CF_DEBUG_WORDS=1 shows the choices.
+
+Besides its own small dictionaries each language has a word list,
+datafiles/words/words<lang>.dawg: every form of every word of the
+language's Hunspell dictionary from LibreOffice, built by
+tools/build_wordlists.py (the dictionaries' licenses are in
+datafiles/words/licenses). The speller knows those words too, and a word no
+dictionary knows is mended when one word of the list is what it reads with
+the fewest letters changed for those the recognizer mistakes for them: a
+letter with another diacritic (l for ł, и for й), a sign for a letter (1
+for і or l, > for i), letters for letters (rn for m, cl for d).
+CF_NO_WORDLISTS=1 leaves the lists out.
 
 By default Cuneiform outputs plain text. There are several other output formats.
 To get a list run the command "cuneiform -f". Among them:

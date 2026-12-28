@@ -26,6 +26,7 @@ c/spelout.cpp
 c/spelq.cpp
 c/spelset.cpp
 c/spelspec.cpp
+c/spelxdic.cpp
 c/udictini.cpp
 c/udictuti.cpp
 )

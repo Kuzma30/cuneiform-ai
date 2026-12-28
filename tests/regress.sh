@@ -40,6 +40,8 @@ tests/data/synth/dotmatrix.bmp.gz|eng|--dotmatrix
 tests/data/synth/ukr.bmp.gz|ukr|
 tests/data/synth/ukreng.bmp.gz|ukr+eng|
 tests/data/synth/polukr.bmp.gz|pol+ukr|
+tests/data/synth/ukrbad.bmp.gz|ukr|
+tests/data/synth/gerbad.bmp.gz|ger|
 tests/data/synth/ger.bmp.gz|ger|
 tests/data/synth/rus.bmp.gz|rus|
 tests/data/synth/ruseng.bmp.gz|ruseng|

@@ -337,6 +337,7 @@ void trees_load_rling() {
 }
 //////////////////////////////////////////////////////////////////////////////////////
 // протащено из filesys.c
+void xdict_load(int16_t lang);
 void reload_lang_vocs() {
 	//int32_t roots_lth;
 
@@ -347,6 +348,7 @@ void reload_lang_vocs() {
 
 	box_pool = rl_ed.svbox_pool;
 	box_pool = load_stat_dict((char*)(box_pool));
+	xdict_load(language);	// the word list, spelxdic.cpp
 	box_pool += (memory_pool - box_pool) & 0xf;
 	user_voc_init();
 

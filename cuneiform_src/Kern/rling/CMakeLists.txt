@@ -32,6 +32,7 @@ sources/c/spelout.cpp
 sources/c/spelq.cpp
 sources/c/spelset.cpp
 sources/c/spelspec.cpp
+sources/c/spelxdic.cpp
 sources/c/udictini.cpp
 sources/c/udictuti.cpp
 )

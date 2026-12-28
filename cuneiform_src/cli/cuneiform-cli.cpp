@@ -749,12 +749,15 @@ static bool sampleReadability(const rdoc::Image &img, const char *name, bool who
 static bool readWordsHere(const rdoc::Image &img, const char *name, int language, std::vector<PUMA_Word> &words)
 {
     int32_t lang = language, none = -1;
+    Bool32 mend = FALSE, mendAfter = TRUE;	// PUMA_XGetWords mends the words, and says which
     PUMA_SetImportData(PUMA_Word32_Language, &lang);
     PUMA_SetImportData(PUMA_Word32_SecondLanguage, &none);
+    PUMA_SetImportData(PUMA_Bool32_MendWords, &mend);
     words.clear();
     rdoc::Image page = img;	// the recognizer may change it
     bool ok = PUMA_XOpen(page.dib.data(), name) && PUMA_XFinalRecognition() && PUMA_XGetWords(words);
     PUMA_XClose();
+    PUMA_SetImportData(PUMA_Bool32_MendWords, &mendAfter);
     return ok;
 }
 
@@ -788,7 +791,7 @@ static bool readWords(const rdoc::Image &img, const char *name, int language, st
             put(&count, sizeof count);
             for(uint32_t k = 0; k < count; k++) {
                 uint32_t n = (uint32_t)words[k].letters.size();
-                uint8_t known = words[k].known;
+                uint8_t known = (words[k].known ? 1 : 0) | (words[k].mended ? 2 : 0);
                 put(&known, 1);
                 put(&n, sizeof n);
                 put(words[k].letters.data(), n * sizeof(PUMA_Letter));
@@ -843,7 +846,8 @@ static bool readWords(const rdoc::Image &img, const char *name, int language, st
                 uint32_t n = 0;
                 ok = get(&known, 1) && get(&n, sizeof n) && n < 4096;
                 if(ok) {
-                    w.known = known != 0;
+                    w.known = (known & 1) != 0;
+                    w.mended = (known & 2) != 0;
                     w.letters.resize(n);
                     ok = get(w.letters.data(), n * sizeof(PUMA_Letter));
                 }
@@ -1490,10 +1494,12 @@ int main(int argc, char **argv) {
             if(!readWords(img, infilename, lang, otherWords.back()))
                 cerr << infilename << ": not read in " << language_code(lang) << ".\n";
         }
+        Bool32 mendNow = languages.others.empty();	// else after the other readings' words
         if(!languages.others.empty()) {
             PUMA_SetImportData(PUMA_Word32_Language, &langcode);
             PUMA_SetImportData(PUMA_Word32_SecondLanguage, &secondLanguage);
         }
+        PUMA_SetImportData(PUMA_Bool32_MendWords, &mendNow);
 
         if(!PUMA_XOpen(img.dib.data(), infilename)) {
             cerr << "PUMA_Xopen failed.\n";
@@ -1510,6 +1516,11 @@ int main(int argc, char **argv) {
             int32_t taken = PUMA_XTakeWords(otherWords[k]);
             if(getenv("CF_DEBUG_WORDS"))
                 fprintf(stderr, "words: %d of %s\n", (int)taken, language_code(languages.others[k]));
+        }
+        if(!mendNow) {	// the words no reading knows, in the first language
+            PUMA_XMendWords();
+            Bool32 mend = TRUE;
+            PUMA_SetImportData(PUMA_Bool32_MendWords, &mend);
         }
 
         bool ok;

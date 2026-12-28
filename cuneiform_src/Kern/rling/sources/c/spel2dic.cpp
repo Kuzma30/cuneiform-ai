@@ -70,13 +70,51 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "speldefs.h"
 #include "spelfunc.h"
 #include "rlglobals.h"
+#include <cstring>
 
 
 
 /*************************************************************************/
 /*              decoding & search word in dictionary                     */
 /*************************************************************************/
+bool xdict_find(const uchar *codes, int n, int16_t *depth);	// spelxdic.cpp
+bool xdict_loaded(void);
+
+static int16_t findstat_dict(int16_t * currw,LTIMG * wrddef[],
+             struct dict_state * dict);
+
+/* The word in the dictionary, else in the word list. *currw is how far the
+   dictionary matches (see search()): the speller mends the word there, with
+   the letters the dictionary's tree has (fillgap()), which the list cannot
+   give. */
 int16_t findstat(int16_t * currw,LTIMG * wrddef[],
+             struct dict_state * dict)
+{
+  int16_t last = *currw;
+  int16_t found = findstat_dict(currw, wrddef, dict);
+  /* Words of three letters at least: the speller tries pieces of a word as
+     words, and the lists have letters, symbols and abbreviations (v, Cl, cf) */
+  if (found || !xdict_loaded() || last < 2 || last >= MAX_WORD_SIZE)
+    return found;
+  uchar codes[MAX_WORD_SIZE];
+  for (int16_t i = 0; i <= last; i++)
+   {
+    if (wrddef[i]->blank == 1)
+      return found;           /* gaps: the dictionary fills them */
+    codes[i] = wrddef[i]->lt->code;
+    if (codes[i] == '\'')
+      return found;           /* see text_findstat_rling() */
+   }
+  int16_t depth = 0;
+  if (xdict_find(codes, last + 1, &depth))
+   {
+    *currw = last;
+    return 1;
+   }
+  return found;
+}
+
+static int16_t findstat_dict(int16_t * currw,LTIMG * wrddef[],
              struct dict_state * dict)
 { KEYTYPE wordin[MAX_WORD_SIZE],c;
   int16_t i;
@@ -109,6 +147,15 @@ int16_t text_findstat_rling(char * word)
   struct letter lt[MAX_WORD_SIZE];
   int16_t i;
   if (rl_st.vocs_NOK) return 0;
+  {
+    /* not a word with an apostrophe: known, l'acqua is cut in two (l' acqua)
+       after; the dictionary has no such words */
+    size_t n = strlen(word);
+    int16_t depth = 0;
+    if (n && n <= MAX_WORD_SIZE && !strchr(word, '\'') &&
+        xdict_find((const uchar *) word, (int) n, &depth))
+      return 1;
+  }
   /* ---------- decoding input word -----------------------------------*/
   for (i=0; *word ;i++, word++)
    {

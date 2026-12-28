@@ -5,10 +5,15 @@
  *  - a page read in a Cyrillic language with English has the letters of a
  *    word in one alphabet: Latin and Cyrillic letters that look the same
  *    (o and о, e and е, ...) are those of the alphabet of the word's other
- *    letters (UnifyScripts).
+ *    letters (UnifyScripts);
+ *  - a word the dictionaries do not know is mended with the word lists
+ *    (MendWords).
  */
 
 #include <cstring>
+#include <cstdio>
+#include <cstdlib>
+#include <string>
 #include <algorithm>
 
 #include "puma.h"
@@ -172,6 +177,7 @@ enum class Script { None, Latin, Cyrillic };
 struct Score
 {
 	bool known = false;
+	bool mended = false;	// known when mended (MendLetters): less than a word read so
 	int letters = 0;
 	int probability = 0;	// mean; letters of words not confirmed may get 0
 	Script script = Script::None;	// None: no letters, or of both
@@ -225,18 +231,25 @@ Score ScoreOf(const std::vector<CED_WordLetter> &w, bool known)
 // it, and not this one; else the recognizer is surer of it. In another
 // alphabet: of three letters at least, the dictionary has it or it looks
 // like a word where this one does not (a word read in the alphabet it is
-// not in is a jumble of capitals, digits and the like); and not on a page
-// read in two alphabets (it chose between them already).
+// not in is a jumble of capitals, digits and the like), or both are words
+// and this one is of capitals where the other has small letters; and not on
+// a page read in two alphabets (it chose between them already).
 bool Better(const Score &mine, const Score &theirs)
 {
 	if (mine.script != theirs.script && theirs.script != Script::None) {
 		bool twoAlphabets = puma_opt.nLanguage == PUMA_LANG_RUSENG || puma_opt.nSecondLanguage == PUMA_LANG_ENGLISH;
 		// (capitals where the other reading has small letters: read in the
 		// alphabet it is not in)
-		return !twoAlphabets && !mine.known && theirs.letters >= 3 && theirs.plain &&
-			(theirs.known || !mine.plain || (mine.capitals && theirs.lower));
+		if (twoAlphabets || theirs.letters < 3 || !theirs.plain)
+			return false;
+		if (mine.known)		// both words: capitals where the other has small letters
+			return theirs.known && !theirs.mended && mine.capitals && theirs.lower;
+		return theirs.known || !mine.plain || (mine.capitals && theirs.lower);
 	}
-	return theirs.known != mine.known ? theirs.known
+	// a word read beats one mended, which beats one not known
+	int rank = mine.known ? (mine.mended ? 1 : 2) : 0;
+	int theirRank = theirs.known ? (theirs.mended ? 1 : 2) : 0;
+	return theirRank != rank ? theirRank > rank
 		: !mine.known && theirs.probability > mine.probability + 10;
 }
 
@@ -384,6 +397,129 @@ void UnifyScripts(CED_page page)
 	}
 }
 
+namespace {
+
+// Mends a word the dictionaries do not know: the word of the word lists it
+// is read for (rling's MendWord: letters the recognizer mistakes for others,
+// as 1 for і, l for ł, rn for m), if there is just one. On a page read in
+// two alphabets a Latin word is mended with the English list. TRUE if it
+// changed.
+bool MendLetters(std::vector<CED_WordLetter> &w)
+{
+	size_t b, e;
+	Core(w, b, e);
+	// with the signs it reads for a letter it does not know at its ends
+	while (b > 0 && (w[b - 1].code == '~' || w[b - 1].code == '>') && b < e)
+		b--;
+	while (e < w.size() && (w[e].code == '~' || w[e].code == '>') && b < e)
+		e++;
+	if (e - b < 3 || e - b >= 31 || Known(w))
+		return false;
+	const bool twoAlphabets = puma_opt.nLanguage == PUMA_LANG_RUSENG || puma_opt.nSecondLanguage == PUMA_LANG_ENGLISH;
+	bool latin = false, cyrillic = false;
+	std::string s;
+	for (size_t k = b; k < e; k++) {
+		uchar c = w[k].code;
+		if (IsCyrillicLanguage(w[k].lang) && IsCyrillic(c))
+			cyrillic = true;
+		else if (IsLatin(c))
+			latin = true;
+		s += (char)c;
+	}
+	char out[64];
+	int32_t from[32];
+	Bool32 ok = twoAlphabets && latin && !cyrillic ? RLING_MendSecWord(&s[0], out, from)
+		: RLING_MendWord(&s[0], out, from);
+	if (!ok)
+		return false;
+	std::vector<CED_WordLetter> mended(w.begin(), w.begin() + b);
+	for (size_t k = 0; out[k]; k++) {
+		CED_WordLetter l = w[b + from[k]];
+		l.code = (uchar)out[k];
+		mended.push_back(l);
+	}
+	mended.insert(mended.end(), w.begin() + e, w.end());
+	if (getenv("CF_DEBUG_WORDS"))
+		fprintf(stderr, "mend %s -> %s\n", s.c_str(), out);
+	w.swap(mended);
+	return true;
+}
+
+}	// namespace
+
+namespace {
+
+// the places of the words another reading has (PUMA_XTakeWords): not the
+// first language's to mend
+std::vector<Box> known_elsewhere;
+
+// A piece of a word: at the end of a line with a hyphen (or the ~ of a
+// letter not known, as where the picture cuts the line), or the start of
+// the next line after one. Its letters are no word to mend.
+bool Piece(const std::vector<CED_Word> &words, size_t i)
+{
+	auto broken = [&](size_t k) {
+		if (k + 1 < words.size() && words[k + 1].line == words[k].line)
+			return false;
+		const std::vector<CED_WordLetter> &w = words[k].letters;
+		if (words[k].hyphen)
+			return true;
+		if (w.empty())
+			return false;
+		uchar c = w.back().code;
+		return c == '-' || c == '~' || c == 0xAD || c == 0x96;
+	};
+	return broken(i) || (i > 0 && words[i - 1].line != words[i].line && broken(i - 1));
+}
+
+Box BoxOf(const std::vector<CED_WordLetter> &w)
+{
+	Box box;
+	for (const CED_WordLetter &l : w)
+		box.Add(l.layout.left, l.layout.top, l.layout.right, l.layout.bottom);
+	return box;
+}
+
+}	// namespace
+
+// Called with the page formatted (and by PUMA_XMendWords): the words the
+// dictionaries do not know mended (MendLetters).
+void MendWords(CED_page page)
+{
+	if (!page)
+		return;
+	std::vector<CED_Word> words;
+	CED_GetWords(page, words);
+	// from the end: a word changed does not move those before it
+	for (size_t i = words.size(); i-- > 0;) {
+		std::vector<CED_WordLetter> w = words[i].letters;
+		Box box = BoxOf(w);
+		bool elsewhere = false;
+		for (const Box &k : known_elsewhere)
+			if (Overlap(box, k) >= 0.6)
+				elsewhere = true;
+		if (!elsewhere && !Piece(words, i) && MendLetters(w))
+			CED_ReplaceWord(words[i], w);
+	}
+	known_elsewhere.clear();
+}
+
+// A new page: no words of other readings.
+void ForgetOtherWords()
+{
+	known_elsewhere.clear();
+}
+
+PUMA_FUNC(Bool32) PUMA_XMendWords()
+{
+	if (!puma_pg.hEdPage) {
+		SetReturnCode_puma(IDS_ERR_PARAM);
+		return FALSE;
+	}
+	MendWords(puma_pg.hEdPage);
+	return TRUE;
+}
+
 PUMA_FUNC(Bool32) PUMA_XGetWords(std::vector<PUMA_Word> &out)
 {
 	out.clear();
@@ -393,10 +529,13 @@ PUMA_FUNC(Bool32) PUMA_XGetWords(std::vector<PUMA_Word> &out)
 	}
 	std::vector<CED_Word> words;
 	CED_GetWords(puma_pg.hEdPage, words);
-	for (const CED_Word &w : words) {
+	for (size_t i = 0; i < words.size(); i++) {
 		PUMA_Word p;
-		p.known = Known(w.letters);
-		for (const CED_WordLetter &l : w.letters)
+		std::vector<CED_WordLetter> letters = words[i].letters;
+		p.known = Known(letters);
+		if (!p.known && !Piece(words, i) && MendLetters(letters))	// the page itself is not changed
+			p.known = p.mended = true;
+		for (const CED_WordLetter &l : letters)
 			p.letters.push_back({l.layout.left, l.layout.top, l.layout.right, l.layout.bottom,
 				l.code, l.probability, l.lang});
 		out.push_back(p);
@@ -417,6 +556,7 @@ PUMA_FUNC(int32_t) PUMA_XTakeWords(const std::vector<PUMA_Word> &other)
 			theirLetters[k].push_back({{l.left, l.top, l.right, l.bottom}, l.code, l.probability, l.lang});
 		}
 		scores[k] = ScoreOf(theirLetters[k], other[k].known);
+		scores[k].mended = other[k].mended;
 	}
 	std::vector<CED_Word> words;
 	CED_GetWords(puma_pg.hEdPage, words);
@@ -442,19 +582,24 @@ PUMA_FUNC(int32_t) PUMA_XTakeWords(const std::vector<PUMA_Word> &other)
 			found[i] = -1;
 			continue;
 		}
+		if (scores[found[i]].known)
+			known_elsewhere.push_back(boxes[found[i]]);
 		take[i] = Better(mine[i], scores[found[i]]);
 		if (take[i])
 			script[i] = scores[found[i]].script;
 	}
-	// a short word in the other alphabet, between words of that alphabet
-	// (in the line: or one, at its end)
+	// a word in the other alphabet, between words of that alphabet (in the
+	// line: or one, at its end), if the dictionary has it as well as this one
+	// or this one not
 	bool twoAlphabets = puma_opt.nLanguage == PUMA_LANG_RUSENG || puma_opt.nSecondLanguage == PUMA_LANG_ENGLISH;
 	for (bool more = !twoAlphabets; more;) {
 		more = false;
 		for (size_t i = 0; i < words.size(); i++) {
-			if (found[i] < 0 || take[i] || mine[i].known)
+			if (found[i] < 0 || take[i])
 				continue;
 			const Score &theirs = scores[found[i]];
+			if (mine[i].known && !theirs.known)	// both known: the alphabet round it
+				continue;
 			if (!theirs.plain || theirs.script == mine[i].script || theirs.script == Script::None)
 				continue;
 			bool before = i > 0 && words[i - 1].line == words[i].line;

@@ -48,14 +48,14 @@ level	page_num	block_num	par_num	line_num	word_num	left	top	width	height	conf	te
 5	1	3	1	3	4	281	274	175	38	0	IOcyrroay
 5	1	3	1	3	5	480	285	17	19	100	B
 5	1	3	1	3	6	524	274	81	30	64	1801
-5	1	3	1	3	7	631	284	60	26	0	rorr,
+5	1	3	1	3	7	631	284	60	26	71	Torr,
 4	1	3	1	4	0	10	319	667	39	-1	
 5	1	3	1	4	1	10	319	508	39	0	NCTopHIIO-apxHTerrTypHoro
 5	1	3	1	4	2	545	329	132	28	0	apxHBa
 4	1	3	1	5	0	9	373	682	29	-1	
 5	1	3	1	5	1	9	373	145	21	0	vaBIIIHH
-5	1	3	1	5	2	173	374	19	20	0	Ir
-5	1	3	1	5	3	208	374	93	27	0	goMy
+5	1	3	1	5	2	173	374	19	20	18	Ir
+5	1	3	1	5	3	208	374	93	27	0	gaMy
 5	1	3	1	5	4	319	373	188	29	0	orpoMHbrrr
 5	1	3	1	5	5	525	373	166	29	0	peryIrsrpr
 2	1	4	0	0	0	9	417	682	29	-1	

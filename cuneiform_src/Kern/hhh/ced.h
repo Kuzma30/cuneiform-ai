@@ -533,6 +533,7 @@ struct CED_Word
 	CED_line line;
 	int first;			// the number of its first character in the line
 	std::vector<CED_WordLetter> letters;
+	bool hyphen = false;	// a hyphen (hidden: the word goes on in the next line) follows it
 };
 DEC_FUN(void, CED_GetWords,(CED_page hEdPage, std::vector<CED_Word> &words));
 // Puts the letters in place of the word's, as many or not; they keep the

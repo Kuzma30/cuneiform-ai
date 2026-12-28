@@ -685,10 +685,15 @@ Bool32 Recognize()
 								SetReturnCode_puma(RFRMT_GetReturnCode());
 								rc = FALSE;
 							}
-							// read in two alphabets: each word in one
-							else if(puma_opt.nLanguage == PUMA_LANG_RUSENG ||
-									puma_opt.nSecondLanguage == PUMA_LANG_ENGLISH)
-								UnifyScripts(puma_pg.hEdPage);
+							else {
+								// read in two alphabets: each word in one
+								if(puma_opt.nLanguage == PUMA_LANG_RUSENG ||
+										puma_opt.nSecondLanguage == PUMA_LANG_ENGLISH)
+									UnifyScripts(puma_pg.hEdPage);
+								ForgetOtherWords();
+								if(puma_opt.bSpeller && puma_opt.bMendWords)
+									MendWords(puma_pg.hEdPage);
+							}
 						}
 					}
                                 }

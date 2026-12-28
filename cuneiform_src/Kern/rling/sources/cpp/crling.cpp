@@ -58,6 +58,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rlcontrol.h"
 #include "crling.h"
 #include <memory>
+#include <cstring>
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 // exteren globals
 extern std::unique_ptr<SpellChecker> Control_crl;
@@ -339,3 +340,37 @@ RLINGS_FUNC(RecVersions) RLINGS_GetCorrectedVersElement(uint32_t i, uint32_t * p
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // end of file
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//
+bool xdict_mend(const uchar *in, int n, uchar *out, int *outn, int *from);	// spelxdic.cpp
+
+#if defined( __RLING__ )
+RLING_FUNC(Bool32) RLING_MendWord(pchar pWord, pchar pOut, int32_t * pFrom)
+#else
+RLINGS_FUNC(Bool32) RLINGS_MendWord(pchar pWord, pchar pOut, int32_t * pFrom)
+#endif
+{
+	SetReturnCode_rling(IDS_RLING_ERR_NO);
+	size_t n = pWord ? strlen(pWord) : 0;
+	const int kMax = 32;	// MAX_WORD_SIZE
+	uchar out[kMax + 1];
+	int from[kMax + 1], outn = 0;
+	if (!pOut || !pFrom || n == 0 || n >= (size_t) kMax ||
+		!xdict_mend((const uchar *) pWord, (int) n, out, &outn, from) || outn >= kMax)
+		return FALSE;
+	memcpy(pOut, out, outn);
+	pOut[outn] = 0;
+	for (int k = 0; k < outn; k++)
+		pFrom[k] = from[k];
+	return TRUE;
+}
+
+#if defined( __RLING__ )
+// the secondary copy's words (English on a page read with it)
+Bool32 RLINGS_MendWord(pchar pWord, pchar pOut, int32_t * pFrom) __attribute__((visibility("default")));
+
+RLING_FUNC(Bool32) RLING_MendSecWord(pchar pWord, pchar pOut, int32_t * pFrom)
+{
+	return RLINGS_MendWord(pWord, pOut, pFrom);
+}
+#endif

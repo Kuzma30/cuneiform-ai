@@ -55,6 +55,8 @@ final class CuneiformRunner {
         for (String name : names) {
             File to = new File(dir, name);
             File part = new File(dir, name + ".part");
+            File folder = to.getParentFile();    // words/ for the word lists
+            if (!folder.isDirectory() && !folder.mkdirs()) throw new IOException("cannot create " + folder);
             try (InputStream in = assets.open("cfdata/" + name); OutputStream out = new FileOutputStream(part)) {
                 for (int n; (n = in.read(buffer)) > 0; ) out.write(buffer, 0, n);
             }

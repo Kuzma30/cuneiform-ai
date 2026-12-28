@@ -30,10 +30,15 @@ CED_FUNC(void) CED_GetWords(CED_page hEdPage, std::vector<CED_Word> &words)
 			if (!w.letters.empty())
 				words.push_back(w);
 			w.letters.clear();
+			w.hyphen = false;
 		};
 		CEDChar *c = l->chars;
 		for (int i = 0; i < l->numOfChars && c; i++, c = c->next) {
 			if (IsSeparator(c)) {
+				uchar code = c->alternatives.empty() ? 0 : c->alternatives[0].alternative;
+				if (!w.letters.empty() && (c->fontAttribs & ED_HIDDEN) &&
+						(code == '-' || code == 0xAD || code == 0x96))
+					w.hyphen = true;
 				end();
 				continue;
 			}

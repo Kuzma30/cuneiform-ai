@@ -60,7 +60,7 @@ def buildCuneiform = tasks.register('buildCuneiform', Exec) {
         nativeOut.get().asFile.path, *abiList
 }
 
-// The recognizer's data files, under assets/cfdata with a list of them
+// The recognizer's data files and word lists, under assets/cfdata with a list of them
 def copyCuneiformData = tasks.register('copyCuneiformData') {
     def from = rootProject.file('../datafiles')
     inputs.dir(from)
@@ -73,6 +73,15 @@ def copyCuneiformData = tasks.register('copyCuneiformData') {
         from.listFiles().findAll { it.name.endsWith('.dat') }.sort { it.name }.each { f ->
             java.nio.file.Files.copy(f.toPath(), new File(to, f.name).toPath())
             names << f.name
+        }
+        // the word lists, in words/
+        def words = new File(from, 'words')
+        if (words.isDirectory()) {
+            new File(to, 'words').mkdirs()
+            words.listFiles().findAll { it.name.endsWith('.dawg') }.sort { it.name }.each { f ->
+                java.nio.file.Files.copy(f.toPath(), new File(to, 'words/' + f.name).toPath())
+                names << 'words/' + f.name
+            }
         }
         new File(to, 'files.txt').text = names.join('\n') + '\n'
     }

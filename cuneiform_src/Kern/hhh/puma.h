@@ -168,8 +168,10 @@ enum PUMA_EXPORT_ENTRIES {
 	PUMA_FNPUMA_GetSpecialBuffer,
 	PUMA_FNPUMA_SetSpecialProject,
 	PUMA_FNPUMA_XGetTemplate,
-	PUMA_Word32_SecondLanguage	// read with the language: PUMA_LANG_ENGLISH with Ukrainian, Serbian
+	PUMA_Word32_SecondLanguage,	// read with the language: PUMA_LANG_ENGLISH with Ukrainian, Serbian
 								// or Bulgarian; -1 none (Russian with English is PUMA_LANG_RUSENG)
+	PUMA_Bool32_MendWords		// words the dictionaries do not know mended with the word lists in
+								// PUMA_XFinalRecognition (TRUE); FALSE: by PUMA_XMendWords
 };
 
 Bool32 LPUMA_Load(char * lpPath);
@@ -308,12 +310,17 @@ struct PUMA_Word
 {
 	std::vector<PUMA_Letter> letters;
 	bool known = false;		// the dictionary has its letters (the punctuation round them aside)
+	bool mended = false;	// known when mended with the word lists (letters changed)
 };
 DEC_FUN(Bool32, PUMA_XGetWords,(std::vector<PUMA_Word> &words))
 ;
 // Takes the words of another reading of the page (by PUMA_XGetWords) in
 // place of those it is surer of; the number of words taken.
 DEC_FUN(int32_t, PUMA_XTakeWords,(const std::vector<PUMA_Word> &other))
+;
+// Mends the words of the page no dictionary knows with the word lists (as
+// PUMA_XFinalRecognition does unless PUMA_Bool32_MendWords is FALSE).
+DEC_FUN(Bool32, PUMA_XMendWords,())
 ;
 
 #undef DEC_FUN

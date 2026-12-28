@@ -210,6 +210,10 @@ DEC_FUN(Rect16,  GetCorrectedRectElement,   (uint32_t));
 DEC_FUN(Rect16,  GetSecCorrectedRectElement,(uint32_t));
 DEC_FUN(RecVersions,  GetCorrectedVersElement,   (uint32_t, uint32_t *));
 DEC_FUN(RecVersions,  GetSecCorrectedVersElement,(uint32_t, uint32_t *));
+// a word the dictionaries do not know, mended with the word lists: out (64
+// bytes) the word, from[k] (32) the letter of the word out[k] came from
+DEC_FUN(Bool32,  MendWord,                 (pchar, pchar, int32_t *));
+DEC_FUN(Bool32,  MendSecWord,              (pchar, pchar, int32_t *));
 //////////////////////////////////////////////////////////////////////////////////////////
 //
 #undef DEC_FUN
