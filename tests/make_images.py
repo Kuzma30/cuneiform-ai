@@ -469,6 +469,43 @@ def borderless():
     save(img, 'borderless.bmp')
 
 
+def typewriter():
+    """A typed letter: a fixed-pitch face, two spaces after a full stop and
+    indented paragraphs, which must stay text, then a typed table whose
+    columns stand five spaces and more apart, which must be a table."""
+    img, d = page(2900, 1900)
+    mono = font('DejaVuSansMono.ttf', 12)
+    step = round(mono.size * 1.6)
+    lines = [
+        "     The mill will open again on Monday.  The wheel has been mended",
+        "and the race is clear.  Bring your grain early, as the first days",
+        "are always busy.  We thank you for your patience this winter.",
+        "",
+        "     Prices stay as they were.  A sack of wheat is ground for one",
+        "shilling, and rye for ten pence.  Oats are ground on Fridays only.",
+        "If you need flour sent to the farm, tell the miller in advance.",
+        "",
+        "     The miller asks that carts wait in the yard.  The lane is",
+        "narrow and the bridge is weak.  Thank you all for your help.",
+        "",
+        "     Grain           Sacks      Price      Day",
+        "     Wheat           120        12.50      Monday",
+        "     Rye             75         10.20      Tuesday",
+        "     Oats            40         8.75       Friday",
+        "     Barley          95         11.10      Thursday",
+    ]
+    # a typewriter's pitch: each letter in a cell wider than the face's own,
+    # so that a word space is as wide as a letter and its gaps
+    pitch = round(d.textlength('m', font=mono) * 1.25)
+    y = 150
+    for line in lines:
+        for i, ch in enumerate(line):
+            if ch != ' ':
+                d.text((150 + i * pitch, y), ch, font=mono, fill=0)
+        y += step
+    save(img, 'typewriter.bmp')
+
+
 def hrules():
     """A table with rules above, below and under its header only."""
     img, d = page(2000, 1200)
@@ -519,6 +556,7 @@ def main():
     openside()
     borderless()
     hrules()
+    typewriter()
     return 0
 
 

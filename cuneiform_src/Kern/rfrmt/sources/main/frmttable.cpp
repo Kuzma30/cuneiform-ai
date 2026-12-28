@@ -190,7 +190,24 @@ void BorderlessTables(CFPage &page, std::vector<FrmtTable> &tables)
 		return;
 	std::nth_element(heights.begin(), heights.begin() + heights.size() / 2, heights.end());
 	int H = heights[heights.size() / 2];
-	int gapCol = std::max(3, H * 8 / 5);
+	// A column gap is far wider than a word space. The space is measured on
+	// the page: in a typewriter face (Courier) it is as wide as a letter, and
+	// two follow a full stop, so a gap a little over a letter's height would
+	// split every line of text into cells.
+	std::vector<int> spaces;
+	for (CFragment *f : page.m_arFrags)
+		for (CFString *s : f->m_arStrings)
+			for (size_t i = 1; i < s->m_arWords.size(); i++) {
+				RECT a = WordRect(s->m_arWords[i - 1]), b = WordRect(s->m_arWords[i]);
+				if (Width(a) > 0 && Width(b) > 0 && b.left > a.right)
+					spaces.push_back(b.left - a.right);
+			}
+	int space = 0;
+	if (spaces.size() >= 10) {
+		std::nth_element(spaces.begin(), spaces.begin() + spaces.size() / 2, spaces.end());
+		space = spaces[spaces.size() / 2];
+	}
+	int gapCol = std::max({3, H * 8 / 5, space * 5 / 2});
 
 	struct Piece { int l, r, words; };
 	struct Row { int t, b; std::vector<Piece> pieces; };
