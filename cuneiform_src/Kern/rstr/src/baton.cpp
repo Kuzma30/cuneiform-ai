@@ -364,14 +364,15 @@ static Bool is_stick(struct extr *ex)
     if( y>=0 ) // OLEG : cam crashing
         line[y]=1;
     hw[val[i].e-val[i].b+1]++;
-    aval[n]=i;
-        n++;
+    if (n<VERTMAX)	// (two pieces of one row can both be near the line)
+        aval[n++]=i;
     }
    }
- if (4*n<ps) return TRUE;
+ // none near the line: no stick (and w below would be left unset when ps<=0)
+ if (n==0 || 4*n<ps) return TRUE;
  const int32_t navail=n;	// (n counts other things below)
 
- for (m=i=0; i<=W; i++)
+ for (w=w1=0,m=i=0; i<=W; i++)
   {
   if (hw[i]>m) {m=hw[i]; w=w1=i;}
   else

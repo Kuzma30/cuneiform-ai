@@ -1,72 +1,72 @@
 {
  "kb_parl": {
   "chars": 2007972,
-  "char_errors": 569113,
+  "char_errors": 310503,
   "words": 318671,
-  "word_errors": 118584,
+  "word_errors": 67187,
   "pages": 295,
   "failed": 0
  },
  "kb_radio": {
   "chars": 480473,
-  "char_errors": 316904,
+  "char_errors": 97595,
   "words": 75953,
-  "word_errors": 57758,
+  "word_errors": 28062,
   "pages": 204,
   "failed": 0
  },
  "omni": {
   "chars": 1280997,
-  "char_errors": 1315967,
+  "char_errors": 1237943,
   "words": 212931,
-  "word_errors": 76621,
+  "word_errors": 42970,
   "pages": 725,
-  "failed": 0
+  "failed": 1
  },
  "Total": {
   "chars": 3769442,
-  "char_errors": 2201984,
+  "char_errors": 1646041,
   "words": 607555,
-  "word_errors": 252963,
+  "word_errors": 138219,
   "pages": 1224,
-  "failed": 0
+  "failed": 1
  },
  "order_free": {
   "kb_parl.3B": {
    "flex_chars": 1970711,
-   "flex_errors": 432037,
+   "flex_errors": 123072,
    "bag_words": 318671,
-   "bag_found": 210755,
-   "extra_words": 141784,
-   "outside_words": 3600,
-   "unfiltered": 2
+   "bag_found": 265893,
+   "extra_words": 63144,
+   "outside_words": 3499,
+   "unfiltered": 0
   },
   "kb_radio.3B": {
    "flex_chars": 473107,
-   "flex_errors": 318198,
+   "flex_errors": 86359,
    "bag_words": 75953,
-   "bag_found": 19654,
-   "extra_words": 24520,
-   "outside_words": 158,
-   "unfiltered": 4
+   "bag_found": 49652,
+   "extra_words": 27060,
+   "outside_words": 737,
+   "unfiltered": 0
   },
   "omni.3B": {
    "flex_chars": 1274177,
-   "flex_errors": 434246,
+   "flex_errors": 106439,
    "bag_words": 212931,
-   "bag_found": 153517,
-   "extra_words": 71874,
-   "outside_words": 179439,
-   "unfiltered": 10
+   "bag_found": 194297,
+   "extra_words": 18313,
+   "outside_words": 177628,
+   "unfiltered": 5
   },
   "Total": {
    "flex_chars": 3717995,
-   "flex_errors": 1184481,
+   "flex_errors": 315870,
    "bag_words": 607555,
-   "bag_found": 383926,
-   "extra_words": 238178,
-   "outside_words": 183197,
-   "unfiltered": 16
+   "bag_found": 509842,
+   "extra_words": 108517,
+   "outside_words": 181864,
+   "unfiltered": 5
   }
  }
 }
