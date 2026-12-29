@@ -40,6 +40,11 @@ bool CheckSize(int64_t w, int64_t h, const char *what, std::string &err);
 
 // Grey value 0..255 of pixel x of a row of the image.
 int PixelGrey(const Image &img, const uint8_t *row, int x);
+// The Otsu threshold of a histogram of 256 grey levels (photo.cpp).
+int OtsuThreshold(const int *hist);
+// A grey page divided by its paper (the brightest near each point,
+// smoothed), then one Otsu threshold: 0 and 255 only (photo.cpp).
+void LevelPaper(std::vector<uint8_t> &grey, int w, int h);
 // True if a 24-bit image has only grey pixels; a 8-bit one with a grey palette.
 bool IsGrey(const Image &img);
 

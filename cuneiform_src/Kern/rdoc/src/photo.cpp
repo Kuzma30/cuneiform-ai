@@ -937,6 +937,9 @@ bool Unroll(Grey &grey, int &w, int h)
 
 } // namespace
 
+int OtsuThreshold(const int *hist) { return Otsu(hist); }
+void LevelPaper(std::vector<uint8_t> &grey, int w, int h) { Clean(grey, w, h); }
+
 bool IsCameraPhoto(const Image &img)
 {
 	bool camera = false;

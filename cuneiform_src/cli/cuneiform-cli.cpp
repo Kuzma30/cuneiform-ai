@@ -354,6 +354,11 @@ static void print_usage(const char *program) {
          << "                         lines (a book's spine, a bottle, waves); auto (default):\n"
          << "                         JPEG files a camera took (by their EXIF); boxes are then\n"
          << "                         in the pixels of the prepared page\n"
+         << "  --binarize METHOD      how grey and colour pages are made black and white:\n"
+         << "                         auto (default: paper for blurred pages, sauvola for\n"
+         << "                         sharp ones), otsu (one threshold), sauvola (by the\n"
+         << "                         grey around each point), paper (the page divided by\n"
+         << "                         its paper, then otsu) or builtin (Cuneiform's own)\n"
          << "  --save-pages PREFIX    write each page as it goes to the recognizer (shrunk,\n"
          << "                         straightened, turned; a zone with the rest white) as\n"
          << "                         PREFIX-001.png, and the black and white page the\n"
@@ -1208,6 +1213,18 @@ static bool invertDarkPage(rdoc::Image &img)
     return true;
 }
 
+// --binarize: the recognizer's own threshold, or one of rdoc::Binarize's
+enum { BinarizeBuiltin, BinarizeOtsu, BinarizeSauvola, BinarizePaper, BinarizeAuto, BinarizeDefault = BinarizeAuto };
+
+static int binarizeMethod(const char *name)
+{
+    static const char *const names[] = {"builtin", "otsu", "sauvola", "paper", "auto"};
+    for(int i = 0; i < 5; i++)
+        if(strcmp(name, names[i]) == 0)
+            return i;
+    return -1;
+}
+
 static void normalizeGeometry(rdoc::Image &img, const Geometry &g, const char *name, std::string &done)
 {
     done.clear();
@@ -1310,6 +1327,7 @@ int main(int argc, char **argv) {
     vector<Zone> zones;	// --zones
     string savePrefix;	// --save-pages
     bool charConfs = false;	// --char-confs
+    int binarize = BinarizeDefault;	// --binarize
     int photoMode = -1;	// --photo: 1 on, 0 off, -1 auto (camera JPEG files)
     const char *defaultnamestem = "cuneiform-out.";
     string outfilename;
@@ -1404,6 +1422,12 @@ int main(int argc, char **argv) {
                 return 1;
             }
             photoMode = strcmp(argv[i], "on") == 0 ? 1 : strcmp(argv[i], "off") == 0 ? 0 : -1;
+        } else if(strcmp(argv[i], "--binarize") == 0) {
+            binarize = ++i < argc ? binarizeMethod(argv[i]) : -1;
+            if(binarize < 0) {
+                cerr << "--binarize takes auto, otsu, sauvola, paper or builtin.\n";
+                return 1;
+            }
         } else if(strcmp(argv[i], "--char-confs") == 0) {
             charConfs = true;
         } else if(strcmp(argv[i], "--save-pages") == 0) {
@@ -1691,6 +1715,14 @@ int main(int argc, char **argv) {
                     cout << infilename << ": ";
                 cout << geometryDone << "\n";
             }
+        }
+
+        // grey and colour pages: made black and white here (--binarize)
+        if(binarize != BinarizeBuiltin && img.Bits() != 1) {
+            static const rdoc::Binarization method[] = {rdoc::Binarization::Otsu, rdoc::Binarization::Otsu,
+                                                        rdoc::Binarization::Sauvola, rdoc::Binarization::Paper,
+                                                        rdoc::Binarization::Auto};
+            img = rdoc::Binarize(img, method[binarize]);
         }
 
         // --save-pages: the page (or a zone of it, 'part') as the recognizer gets it

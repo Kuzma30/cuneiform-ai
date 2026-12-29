@@ -229,6 +229,7 @@ PUMA_XSave / ROUT_MakeDocPage
 | `WriteCells`, `MakeOneTable` (`cells_write.cpp`) | клітинки таблиць, рядок на клітинку; сторінка як одна таблиця (`--table`), в тому числі з колонок слів без ліній |
 | `WriteText`, `WriteHtml` (`text_write.cpp`) | текст і HTML з `rdoc::Document` — для сторінок з областями (`--zones`), які є документом блоків, а не сторінкою CED; таблиці (табуляції / `<table>` з об'єднаннями), картинки в HTML як PNG у `data:` |
 | `PreparePhoto`, `IsCameraPhoto`, `ExifTurn` (`photo.cpp`) | фото сторінки, як його готує Android-застосунок (порт `PageFinder`, `PageCleaner`, `Dewarper`): сторінка під кутом → прямокутник, вирівняне освітлення й Otsu, випрямлені рядки, розтягнуті стиснуті літери; знімок камери за EXIF (Make/Model) і поворот за EXIF Orientation (`--photo`) |
+| `Binarize` (`binarize.cpp`) | сіра чи кольорова сторінка → 1 біт до розпізнавача (`--binarize`): Otsu, Sauvola, «папір» (сторінка, поділена на яскравість паперу, і Otsu) або auto — «папір» для розмитих сканів, Sauvola для різких сторінок (за часткою чорнила в світлішій половині його сірих) |
 | `CropRect`, `KeepRect`, `WritePng` | частина сторінки; сторінка, біла поза прямокутником (область для розпізнавання); зображення в PNG (`--save-pages`) |
 
 **rimage** — обробка растру: бінаризація, інверсія, поворот на кут і на
@@ -653,7 +654,7 @@ CC-BY — у кожної мови своя).
 | новий формат результату | `rdoc` (писати `rdoc::Document`) і таблиця `formatlist` у CLI |
 | параметр командного рядка | `cuneiform-cli.cpp`: `print_usage`, розбір у `main` |
 | поворот, нахил, вибір мови | `cuneiform-cli.cpp` (`normalizeGeometry`, `detectLanguage`), `rdoc/src/geometry.cpp` |
-| бінаризація | `rimage` (`kronrod/grey-wnd.cpp`, `DezaBinarizer`); на Android — `PageCleaner` |
+| бінаризація | у CLI — `rdoc/src/binarize.cpp` (`--binarize`, до PUMA); власна PUMA — `rimage` (`kronrod/grey-wnd.cpp`, `DezaBinarizer`), лише з `--binarize builtin` і в бібліотеці; на Android — `PageCleaner` |
 | поділ на блоки й колонки | `rblock` (`lt*.cpp`), `rmarker` |
 | поділ на рядки | `rselstr` |
 | помилки в окремих літерах | `rstr` (`diff*.cpp`, `stic_*.cpp`, `accents.cpp`) і розпізнавачі `leo`, `evn32`, `msk`, `r35`, `dif` |

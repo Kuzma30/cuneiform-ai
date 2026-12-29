@@ -130,6 +130,16 @@ RDOC_API int ExifTurn(const Image &img);
 // at 300 dpi. 'done' says which of these were done.
 RDOC_API Image PreparePhoto(const Image &img, std::string &done);
 
+// Grey and colour pages made black and white (binarize.cpp), before the
+// recognizer's own threshold, which makes the strokes of grey scans too
+// bold: one Otsu threshold for the page; Sauvola's, from the mean and
+// spread of grey near each point (windowPx a side, odd); or the page
+// divided by its paper and then Otsu's, as for photos; auto: the paper
+// for blurred pages, Sauvola for sharp ones. 1 bit, palette entry 0 black.
+// 1 bit pages are returned as they are.
+enum class Binarization { Auto, Otsu, Sauvola, Paper };
+RDOC_API Image Binarize(const Image &img, Binarization method, int windowPx = 0);
+
 // The image as a PNG file.
 RDOC_API bool WritePng(const Image &img, const std::string &path, std::string &err);
 

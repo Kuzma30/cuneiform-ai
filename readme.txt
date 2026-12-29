@@ -225,11 +225,27 @@ does it for JPEG files a camera took (their EXIF names one); on for any
 picture. The boxes of tsv and hocr are then in the pixels of the prepared
 page (--save-pages shows it). A JPEG is also turned as its EXIF says.
 
+--binarize auto|otsu|sauvola|paper|builtin says how a grey or colour
+page is made black and white before it is recognized. Cuneiform's own
+threshold (builtin) makes the strokes of grey scans too bold, so that
+letters run together; on 20 pages of each of the sets below (zones) it
+read 39%, 69% and 81% of the characters right, auto 90%, 86% and 97%.
+otsu is one threshold for the page; sauvola one for each point, from the
+mean and spread of the grey around it; paper divides the page by its
+paper (the brightest near each point, smoothed) and then takes Otsu's
+threshold. auto, the default, takes paper for blurred pages (old print,
+a typewriter: most of the ink is in the paler half of its greys), where
+sauvola keeps only the middle of the strokes and breaks letters, and
+sauvola for sharp ones (pages rendered from a PDF), where one threshold
+makes small letters run together. 1 bit pages are read as they are.
+
 --save-pages PREFIX writes each page as it goes to the recognizer, after
-it was shrunk, straightened and turned (a zone: the page white outside
-it), as PREFIX-001.png, PREFIX-002.png, ..., and the black and white page
-the recognizer reads, its own binarization of a grey or colour page, as
-PREFIX-001-bw.png (zones: PREFIX-001-z1.png, PREFIX-001-z1-bw.png, ...).
+it was shrunk, straightened, turned and made black and white (a zone: the
+page white outside it), as PREFIX-001.png, PREFIX-002.png, ..., and the
+black and white page the recognizer reads as PREFIX-001-bw.png (zones:
+PREFIX-001-z1.png, PREFIX-001-z1-bw.png, ...); with --binarize builtin
+the first is grey or colour and the second the recognizer's own
+binarization of it.
 
 Each page is turned and straightened before it is recognized:
 
