@@ -63,7 +63,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
-#include <setjmp.h>
 /*#define BUFSIZE 8192*/
 #define MAX_STRING_LTH 80
 

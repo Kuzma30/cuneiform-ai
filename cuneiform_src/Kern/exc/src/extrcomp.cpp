@@ -56,7 +56,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <sys/stat.h>
 #include <stdlib.h>
-#include <setjmp.h>
 #include <assert.h>
 #include <stdio.h>
 #include <fcntl.h>
@@ -204,7 +203,8 @@ ExtrParams ex_par;
 
 static uchar cache[CACHESIZE],*cache_end,*cache_curr;
 static int16_t  MaxScale;
-static jmp_buf jumper;
+// error_exit: the component search stops, Extracomp returns rc
+namespace { struct ExcExit { int rc; }; }
 static uint16_t            wHeightRC =                         0;
 static uint16_t            wLowRC =                            REXC_ERR_NO;;
 
@@ -242,36 +242,10 @@ return;
 
 
 
-EXC_FUNC(int32_t)  Extracomp(ExcControl ExCW,TImageOpen tio,
+static int32_t  extracomp_once(ExcControl ExCW,TImageOpen tio,
                                 TImageClose tic, TImageRead tir,
                                 Tiger_ProcComp tipc)
 {
-int rc;
-
-if( !Q.boxstart )
-    {
-    ExtrcompInit();
-    }
-//-exc_ori_init();
-if((rc=setjmp(jumper)) != 0)
-    {  // clean up and exit
-    image_file_close();
-    reset_cache();
-    progress_stop();
-    if( rc==ExRc_NotEnoughMemory && ex_par.box_number==BOX_NUMBER )
-        {
-        ex_par.box_number *= 4;
-        free(Q.boxstart);
-        Q.boxstart=(BOX*)(malloc(ex_par.box_number * BOXSIZE));
-        if( Q.boxstart== NULL)
-            return ExRc_MemAllocFail;
-        if( !(ex_par.ExControl & Ex_NoContainer) )
-            CCOM_ClearContatiner(NumContainer);
-        }
-    else
-        return rc;
-    }
-
 Tiger_ImageOpen     = tio;
 Tiger_ImageClose    = tic;
 Tiger_ImageRead     = tir;
@@ -314,6 +288,34 @@ image_file_close();
 flush_cache();
 
 return ExRc_OK;
+}
+
+EXC_FUNC(int32_t)  Extracomp(ExcControl ExCW,TImageOpen tio,
+                                TImageClose tic, TImageRead tir,
+                                Tiger_ProcComp tipc)
+{
+if( !Q.boxstart && !ExtrcompInit() )
+    return ExRc_MemAllocFail;
+for(;;)
+    {
+    try {
+        return extracomp_once(ExCW, tio, tic, tir, tipc);
+    } catch (const ExcExit &e) {	// clean up and exit
+        image_file_close();
+        reset_cache();
+        progress_stop();
+        if( e.rc!=ExRc_NotEnoughMemory || ex_par.box_number!=BOX_NUMBER )
+            return e.rc;
+        // the boxes ran out at the first size: four times as many, once
+        ex_par.box_number *= 4;
+        free(Q.boxstart);
+        Q.boxstart=(BOX*)(malloc(ex_par.box_number * BOXSIZE));
+        if( Q.boxstart== NULL)
+            return ExRc_MemAllocFail;
+        if( !(ex_par.ExControl & Ex_NoContainer) )
+            CCOM_ClearContatiner(NumContainer);
+    }
+    }
 }
 
 
@@ -755,7 +757,10 @@ Bool extrcomp_setup_memory(void)
 {
 void * mem;
 if((mem = malloc(ex_par.box_number * BOXSIZE)) == NULL)
-    error_exit(ERR_comp,13);
+    {
+    wLowRC = REXC_ERR_NOMEMORY;
+    return FALSE;
+    }
 Q.boxstart     = (BOX*)mem;
 cache_end      = cache + CACHESIZE;
 reset_cache();
@@ -841,10 +846,9 @@ int16_t source_read(uchar* start, uchar* ptr, uchar* end)
 }
 
 
-void error_exit(int16_t group, int16_t element)
+void error_exit(int16_t /*group*/, int16_t element)
 {
-group=element;
-longjmp(jumper,element);
+throw ExcExit{element ? element : 1};	// (longjmp made 0 into 1)
 }
 
 void alone_comp(void)

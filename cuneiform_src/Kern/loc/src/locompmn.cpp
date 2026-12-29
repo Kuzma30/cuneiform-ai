@@ -55,7 +55,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 
-#include <setjmp.h>
 #include <stdlib.h>
 #include "struct.h"
 #include "v1comp.h"
@@ -88,7 +87,8 @@ static MN main_numbers[MAX_INT_NUMB];
 #define end_line_pool  (lines + LINE_POOL_LENGTH)
 #define box_alloc(bp) bp = boxalloc; boxalloc = (BOX *)((uchar*)boxalloc + BOXSIZE)
 
-static jmp_buf locomp_err;
+// a pool full: the component search gives up (c_locomp returns NULL)
+namespace { struct LocompOverflow {}; }
 
 //      Internal functions
 
@@ -102,12 +102,15 @@ static void dead_line();
 
 MN * c_locomp (uchar* raster, int32_t bw, int32_t h, int16_t upper, int16_t left)
 {
- lineno = upper-1; rast_lc = left;
- if (setjmp(locomp_err)) return NULL;
- segm_repr_end = locomp_seglist (raster,lines,end_line_pool,h,bw);
- locomp_begin();
- do { lineno++; analize(); } while (np != segm_repr_end);
- return first_dead_comp;
+ try {
+   lineno = upper-1; rast_lc = left;
+   segm_repr_end = locomp_seglist (raster,lines,end_line_pool,h,bw);
+   locomp_begin();
+   do { lineno++; analize(); } while (np != segm_repr_end);
+   return first_dead_comp;
+ } catch (const LocompOverflow &) {
+  return NULL;
+ }
 }
 
 static void locomp_begin()
@@ -117,7 +120,7 @@ static void locomp_begin()
  first_dead_comp = NULL;
  segm_repr_end->b = 0; (segm_repr_end++)->w = -0x7000;
  if (segm_repr_end >= end_line_pool)
-	 longjmp(locomp_err,3);
+	 throw LocompOverflow();
  for (i = 0, mn = mainalloc = main_numbers; i < MAX_INT_NUMB-1; i++, mn++)
       mn->mnnext = mn+1;
  mn->mnnext = NULL; np = (op = lines) + 1;
@@ -194,7 +197,7 @@ resume:
  return;
 fullbox:
  ip->l = -1; box_alloc(bpw);
- if (boxalloc == boxallocend) longjmp(locomp_err,1);
+ if (boxalloc == boxallocend) throw LocompOverflow();
  bpw->boxmain = mn = bp->boxmain; mn->mnboxcnt++;
  bpw->boxnext = bp->boxnext; bp->boxnext = bpw;
  bp = bpw; ip = (BOXINT *)((uchar*)bp + sizeof(BOX));
@@ -207,8 +210,8 @@ static void new_line()
  BOX *bp;
  MN *mn;
  LNSTRT *lp;
- box_alloc(bp); if (boxalloc == boxallocend) longjmp(locomp_err,1);
- if ((mn = mainalloc) == NULL) longjmp(locomp_err,3);
+ box_alloc(bp); if (boxalloc == boxallocend) throw LocompOverflow();
+ if ((mn = mainalloc) == NULL) throw LocompOverflow();
  mainalloc = mn->mnnext;
 
  mn->mnfirstbox = bp; mn->mncounter = mn->mnboxcnt = 1; mn->mnflag = 0;
@@ -226,7 +229,7 @@ static void new_line_cont()
  MN * mn;
  LNSTRT * lp;
  bwp = (np-1)->box; mn = bwp->boxmain;
- box_alloc(bp); if (boxalloc == boxallocend) longjmp (locomp_err,1);
+ box_alloc(bp); if (boxalloc == boxallocend) throw LocompOverflow();
  np->box = bp; bp->boxnext = bwp->boxnext; bwp->boxnext = bp;
  mn->mnlines++; mn->mncounter++; mn->mnboxcnt++;
  bp->boxptr = sizeof(BOX) + sizeof(LNSTRT); lp = (LNSTRT *)(bp+1);

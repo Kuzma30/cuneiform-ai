@@ -92,7 +92,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
-#include <setjmp.h>
 #ifndef _MSC_VER
 #include <unistd.h>
 #endif
