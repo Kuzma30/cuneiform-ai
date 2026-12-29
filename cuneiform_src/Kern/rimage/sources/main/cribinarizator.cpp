@@ -87,9 +87,10 @@ Binarizer::Binarizer()
 	mfRedK   = ((float)(mwRedK = 220)) / 255;
 }
 
-Binarizer::Binarizer( PCRProgressor pProgressIndicator)
+// "Binarizer();" here made a temporary and left this one's members unset
+// (Deza's binarizer was then taken from garbage, and the colour weights too)
+Binarizer::Binarizer( PCRProgressor pProgressIndicator) : Binarizer()
 {
-	Binarizer();
 	mpProgressor = pProgressIndicator;
 }
 

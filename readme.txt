@@ -235,19 +235,20 @@ enlarges every grey or colour page by F. On 150 pages of OmniDocBench
 at 300 dpi came out worse enlarged, and auto leaves them alone. Boxes of
 tsv and hocr stay in the pixels of the page as loaded.
 
---binarize auto|otsu|sauvola|paper|builtin says how a grey or colour
+--binarize auto|otsu|sauvola|paper|kronrod says how a grey or colour
 page is made black and white before it is recognized. Cuneiform's own
-threshold (builtin) makes the strokes of grey scans too bold, so that
-letters run together; on 20 pages of each of the sets below (zones) it
-read 39%, 69% and 81% of the characters right, auto 90%, 86% and 97%.
-otsu is one threshold for the page; sauvola one for each point, from the
-mean and spread of the grey around it; paper divides the page by its
-paper (the brightest near each point, smoothed) and then takes Otsu's
-threshold. auto, the default, takes paper for blurred pages (old print,
-a typewriter: most of the ink is in the paler half of its greys), where
-sauvola keeps only the middle of the strokes and breaks letters, and
-sauvola for sharp ones (pages rendered from a PDF), where one threshold
-makes small letters run together. 1 bit pages are read as they are.
+threshold (kronrod, also called builtin; Kronrod's method) makes the
+strokes of grey scans too bold, so that letters run together; on 20
+pages of each of the sets below (zones) it read 39%, 69% and 81% of the
+characters right, auto 90%, 86% and 97%. otsu is one threshold for the
+page; sauvola one for each point, from the mean and spread of the grey
+around it; paper divides the page by its paper (the brightest near each
+point, smoothed) and then takes Otsu's threshold. auto, the default,
+takes paper for blurred pages (old print, a typewriter: most of the ink
+is in the paler half of its greys), where sauvola keeps only the middle
+of the strokes and breaks letters, and sauvola for sharp ones (pages
+rendered from a PDF), where one threshold makes small letters run
+together. 1 bit pages are read as they are.
 
 --save-pages PREFIX writes each page as it goes to the recognizer, after
 it was shrunk, straightened, turned and made black and white (a zone: the

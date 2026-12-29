@@ -362,7 +362,8 @@ static void print_usage(const char *program) {
          << "                         auto (default: paper for blurred pages, sauvola for\n"
          << "                         sharp ones), otsu (one threshold), sauvola (by the\n"
          << "                         grey around each point), paper (the page divided by\n"
-         << "                         its paper, then otsu) or builtin (Cuneiform's own)\n"
+         << "                         its paper, then otsu) or kronrod (also builtin:\n"
+         << "                         the recognizer's own)\n"
          << "  --save-pages PREFIX    write each page as it goes to the recognizer (shrunk,\n"
          << "                         straightened, turned; a zone with the rest white) as\n"
          << "                         PREFIX-001.png, and the black and white page the\n"
@@ -1228,8 +1229,12 @@ static bool invertDarkPage(rdoc::Image &img)
     return true;
 }
 
-// --binarize: the recognizer's own threshold, or one of rdoc::Binarize's
-enum { BinarizeBuiltin, BinarizeOtsu, BinarizeSauvola, BinarizePaper, BinarizeAuto, BinarizeDefault = BinarizeAuto };
+// --binarize: one of rdoc::Binarize's, or the recognizer's own threshold
+// (RIMAGE's Kronrod's: builtin or kronrod). RIMAGE has Deza's method too:
+// on 20 pages of each of the newer sets it read 35% of the characters
+// right (Kronrod's 51%, auto 89%), and some pages not at all; not offered.
+enum { BinarizeBuiltin, BinarizeOtsu, BinarizeSauvola, BinarizePaper, BinarizeAuto,
+       BinarizeDefault = BinarizeAuto };
 
 static int binarizeMethod(const char *name)
 {
@@ -1237,8 +1242,11 @@ static int binarizeMethod(const char *name)
     for(int i = 0; i < 5; i++)
         if(strcmp(name, names[i]) == 0)
             return i;
-    return -1;
+    return strcmp(name, "kronrod") == 0 ? BinarizeBuiltin : -1;
 }
+
+// the recognizer binarizes the page itself
+static bool binarizeOwn(int method) { return method == BinarizeBuiltin; }
 
 static rdoc::Binarization binarizeAs(int method)
 {
@@ -1469,7 +1477,7 @@ int main(int argc, char **argv) {
         } else if(strcmp(argv[i], "--binarize") == 0) {
             binarize = ++i < argc ? binarizeMethod(argv[i]) : -1;
             if(binarize < 0) {
-                cerr << "--binarize takes auto, otsu, sauvola, paper or builtin.\n";
+                cerr << "--binarize takes auto, otsu, sauvola, paper or kronrod (builtin).\n";
                 return 1;
             }
         } else if(strcmp(argv[i], "--char-confs") == 0) {
@@ -1717,7 +1725,7 @@ int main(int argc, char **argv) {
     }
     vector<string> parts;	// outputs of the pages, to be joined
     bool joined = pages.size() > 1 && outputformat != PUMA_TORTF && !docOut;
-    geometry.binarize = binarize != BinarizeBuiltin;
+    geometry.binarize = !binarizeOwn(binarize);
     geometry.method = binarizeAs(binarize);
     size_t done = 0;
     int failed = 0;
@@ -1776,7 +1784,7 @@ int main(int argc, char **argv) {
         }
 
         // grey and colour pages: made black and white here (--binarize)
-        if(binarize != BinarizeBuiltin && img.Bits() != 1) {
+        if(!binarizeOwn(binarize) && img.Bits() != 1) {
             img = rdoc::Binarize(img, binarizeAs(binarize));
         }
 
