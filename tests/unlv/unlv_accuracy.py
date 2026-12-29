@@ -2,10 +2,12 @@
 """Accuracy of Cuneiform on the UNLV-ISRI test sets (bus, doe3, mag, news:
 English business letters, Department of Energy reports, magazines and
 newspapers; spn: Spanish newspapers), 300 dpi bitonal ("3B"), the sets the
-Fourth Annual Test of OCR Accuracy (1995) and Tesseract's UNLV tests use.
+Fourth Annual Test of OCR Accuracy (1995) and Tesseract's UNLV tests use;
+and two more of the same collection that Tesseract's tests leave out
+(legal: English legal documents; rep: English reports and letters).
 
   unlv_accuracy.py fetch DATA-DIR
-      downloads and unpacks the sets (about 120 MB) into DATA-DIR
+      downloads and unpacks the sets (about 150 MB) into DATA-DIR
       (--sets bus,news for some)
   unlv_accuracy.py selftest
       checks the order-free measures (--order-free) on small cases
@@ -63,7 +65,7 @@ Needs numpy and Pillow (for the zones and distortions).
 import argparse, csv, gzip, io, json, os, re, shlex, shutil, subprocess, sys, tarfile, tempfile, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-SETS = ['bus', 'doe3', 'mag', 'news', 'spn']
+SETS = ['bus', 'doe3', 'mag', 'news', 'spn', 'legal', 'rep']
 LANG = {'spn': 'spa'}
 SOURCES = [
     'https://sourceforge.net/projects/isri-ocr-evaluation-tools-alt/files/%s.3B.tar.gz/download',
@@ -422,6 +424,28 @@ def order_free(truth, tsv_words, boxes):
 
 # -------------------------------------------------------------------- run
 
+def read_text(path):
+    """A ground truth file: UTF-8 (the sets more_sets.py makes), else
+    Latin-1 (UNLV)."""
+    with open(path, 'rb') as f:
+        data = f.read()
+    try:
+        return data.decode('utf-8')
+    except UnicodeDecodeError:
+        return data.decode('latin-1')
+
+
+def set_option(data, name, option):
+    """A set's own setting, the first line of the file of its name in the
+    set's folder (lang: Cuneiform's language; paragraphs: present when the
+    ground truth has a paragraph a line), or None."""
+    path = os.path.join(data, name + '.3B', option)
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding='utf-8') as f:
+        return (f.readline().strip() or 'yes')
+
+
 def pages_of(data, name):
     """(page id, its folder) as the set's pages file lists them."""
     root = os.path.join(data, name + '.3B')
@@ -438,13 +462,12 @@ def zones(folder, page):
     path = os.path.join(folder, page + '.uzn')
     if not os.path.exists(path):
         return result
-    with open(path, encoding='latin-1') as f:
-        for line in f:
-            parts = line.split()
-            if len(parts) >= 4 and all(p.lstrip('-').isdigit() for p in parts[:4]):
-                l, t, w, h = map(int, parts[:4])
-                if w > 0 and h > 0:
-                    result.append((l, t, w, h))
+    for line in read_text(path).split('\n'):
+        parts = line.split()
+        if len(parts) >= 4 and all(p.lstrip('-').isdigit() for p in parts[:4]):
+            l, t, w, h = map(int, parts[:4])
+            if w > 0 and h > 0:
+                result.append((l, t, w, h))
     return result
 
 
@@ -469,12 +492,15 @@ def recognize(args, name, page, folder, workdir, variant=None):
                     if crop.width < 8 or crop.height < 8:
                         continue
                     path = os.path.join(workdir, '%s.z%02d.bmp' % (page, k))
-                    crop.convert('1').save(path, dpi=dpi)
+                    # bitonal pages stay so; grey or colour pages go grey
+                    # (to bitonal they would be dithered)
+                    crop.convert('1' if im.mode == '1' else 'L').save(path, dpi=dpi)
                     inputs.append(path)
-    cmd = [args.cuneiform, '-l', LANG.get(name, 'eng'), '-f', 'text', '-o', out]
+    lang = set_option(args.data, name, 'lang') or LANG.get(name, 'eng')
+    cmd = [args.cuneiform, '-l', lang, '-f', 'text', '-o', out]
     if inputs[0] != image and not variant and not args.zone_layout:
         cmd.append('--singlecolumn')	# a zone is one block, as Tesseract's --psm 6
-    if args.keep_lines:
+    if args.keep_lines and not set_option(args.data, name, 'paragraphs'):
         cmd.append('--keep-lines')	# the ground truth has the page's lines and broken words
     cmd += shlex.split(args.cuneiform_args or '') + inputs
     started = time.time()
@@ -509,8 +535,7 @@ def run_page(args, name, page, folder, variant=None):
         text, rc, seconds, tsv = recognize(args, name, page, folder, workdir, variant)
     except subprocess.TimeoutExpired:
         text, rc, seconds, tsv = '', 'timeout', args.timeout, ({'words': [], 'turned': False} if args.order_free else None)
-    with open(os.path.join(folder, page + '.txt'), encoding='latin-1') as f:
-        truth = f.read()
+    truth = read_text(os.path.join(folder, page + '.txt'))
     m = measure(truth, text, None if args.tilde_literal else '~')
     if tsv is not None:
         # zones read alone hold only zone text; a whole page is cut to the zones
@@ -526,12 +551,18 @@ def accuracy(n, errors):
     return 100.0 * (n - errors) / n if n else 0.0
 
 
+def set_names(rows):
+    """The sets of the rows: the UNLV ones in their order, then the others."""
+    seen = set(r['set'] for r in rows)
+    return [s for s in SETS if s in seen] + sorted(seen - set(SETS))
+
+
 def summarize(rows, baseline):
-    lines = ['%-8s %-9s %8s %8s %8s %8s %8s %8s %6s' % (
+    lines = ['%-11s %-9s %8s %8s %8s %8s %8s %8s %6s' % (
         'Testset', 'Pages', 'Chars', 'Errors', 'Acc', 'Words', 'Errors', 'Acc', 'Change')]
     totals = {}
-    for name in SETS + ['Total']:
-        sel = [r for r in rows if r['set'] == name or (name == 'Total' and r['set'] in SETS)]
+    for name in set_names(rows) + ['Total']:
+        sel = [r for r in rows if r['set'] == name or name == 'Total']
         if not sel:
             continue
         t = {k: sum(r[k] for r in sel) for k in ('chars', 'char_errors', 'words', 'word_errors')}
@@ -542,7 +573,7 @@ def summarize(rows, baseline):
         if baseline and name in baseline and baseline[name]['char_errors'] and baseline[name]['pages'] == t['pages']:
             change = '%+.1f%%' % (100.0 * (t['char_errors'] - baseline[name]['char_errors']) /
                                   baseline[name]['char_errors'])
-        lines.append('%-8s %-9s %8d %8d %7.2f%% %8d %8d %7.2f%% %6s' % (
+        lines.append('%-11s %-9s %8d %8d %7.2f%% %8d %8d %7.2f%% %6s' % (
             name + '.3B' if name != 'Total' else name,
             '%d%s' % (t['pages'], ' (%d failed)' % t['failed'] if t['failed'] else ''),
             t['chars'], t['char_errors'], accuracy(t['chars'], t['char_errors']),
@@ -607,8 +638,13 @@ def run(args):
     variants = parse_distortions(args.distort) if args.distort else None
     if not args.whole_page or variants:
         import PIL  # noqa: F401
-    sets = args.sets.split(',') if args.sets else [s for s in SETS
-                                                   if os.path.exists(os.path.join(args.data, s + '.3B', 'pages'))]
+    if args.sets:
+        sets = args.sets.split(',')
+    else:
+        # the UNLV sets first, then any other set in the same layout
+        found = sorted(d[:-3] for d in os.listdir(args.data)
+                       if d.endswith('.3B') and os.path.exists(os.path.join(args.data, d, 'pages')))
+        sets = [s for s in SETS if s in found] + [s for s in found if s not in SETS]
     if not sets:
         sys.exit('no UNLV sets in %s (unlv_accuracy.py fetch %s)' % (args.data, args.data))
     jobs = []
@@ -647,8 +683,8 @@ def run(args):
         if variants:
             groups = [(label, [r for r in rows if r['distortion'] == label]) for label, _, _ in variants]
         else:
-            groups = [(n + '.3B', [r for r in rows if r['set'] == n]) for n in SETS] + \
-                     [('Total', [r for r in rows if r['set'] in SETS])]
+            groups = [(n + '.3B', [r for r in rows if r['set'] == n]) for n in set_names(rows)] + \
+                     [('Total', rows)]
         free, totals['order_free'] = order_free_table(rows, groups, baseline)
         table += '\n\n' + free
     if not args.keep_lines:

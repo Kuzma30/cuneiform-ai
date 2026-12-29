@@ -357,8 +357,9 @@ Testing
 
 tests/regress.sh compares the results of the sample images with
 tests/expected (see the script). tests/unlv/unlv_accuracy.py measures
-accuracy on the UNLV-ISRI test sets, 1528 pages of business letters,
-reports, magazines and newspapers (English) and Spanish newspapers:
+accuracy on the UNLV-ISRI test sets, 2128 pages of business letters,
+reports, magazines, newspapers and legal documents (English) and Spanish
+newspapers:
 
 python3 tests/unlv/unlv_accuracy.py fetch ~/unlv
 python3 tests/unlv/unlv_accuracy.py run --data ~/unlv --out unlv-out \
@@ -376,8 +377,20 @@ python3 tests/unlv/unlv_accuracy.py run --data ~/unlv --out whole \
     --cuneiform builddir/cuneiform --whole-page --order-free \
     --baseline tests/unlv/baseline-whole.json
 
-(unlv_accuracy.py selftest checks these measures). --distort turns, skews or bends the pages first,
-to see how Cuneiform copes, and --cuneiform-args passes options to it:
+(unlv_accuracy.py selftest checks these measures). tests/unlv/more_sets.py
+turns other corpora into sets of the same layout, measured the same way:
+OmniDocBench (English pages of papers, books, magazines, newspapers,
+slides; colour, research use only), and pages with PAGE XML ground truth
+such as the KB's IMPACT ground truth (Dutch: typewritten radio bulletins
+of 1937, parliamentary proceedings 1814-1945; grey, public domain):
+
+python3 tests/unlv/more_sets.py omni OmniDocBench.json images ~/unlv
+python3 tests/unlv/more_sets.py page kb_radio dut xml tif ~/unlv
+python3 tests/unlv/unlv_accuracy.py run --data ~/unlv --sets omni,kb_radio \
+    --out more --cuneiform builddir/cuneiform --order-free
+
+--distort turns, skews or bends the pages first, to see how Cuneiform
+copes, and --cuneiform-args passes options to it:
 
 python3 tests/unlv/unlv_accuracy.py run --data ~/unlv --out distort \
     --cuneiform builddir/cuneiform --sets bus,news --limit 20 \
