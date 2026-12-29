@@ -60,12 +60,16 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  * code use them without proper includes which lead to link errors.
  */
 
-#ifndef MIN
-#define MIN(a,b) (((a)>(b))?(b):(a))
-#endif
-#ifndef MAX
-#define MAX(a,b) (((a)>(b))?(a):(b))
-#endif
+/* Functions, not macros: each argument is evaluated once, and the result
+ * has the type the conditional operator gives the two. */
+#include <type_traits>
+
+#undef MIN
+#undef MAX
+template<class A, class B>
+constexpr auto MIN(A a, B b) -> std::decay_t<decltype(true ? a : b)> { return a > b ? b : a; }
+template<class A, class B>
+constexpr auto MAX(A a, B b) -> std::decay_t<decltype(true ? a : b)> { return a > b ? a : b; }
 
 /* Lowercase min/max macros are deliberately not provided: they break
  * std::min/std::max and std::numeric_limits<T>::min() in C++. */

@@ -204,9 +204,6 @@ Bool32 RasterRotator::Rotate(PCTDIB cDIBIn, PCTDIB cDIBOut, int32_t Num, int32_t
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 Bool32 RasterRotator::Descew(PCTDIB cDIBIn, PCTDIB cDIBOut )
 {
-	# ifndef MAX
-	#    define     MAX(a,b)             ( (a) > (b) ? (a) : (b) )
-	# endif
 	Bool32 Ret = TRUE;
 	uint32_t Line;
 	uint32_t wBitLenght = cDIBIn->GetPixelSize();

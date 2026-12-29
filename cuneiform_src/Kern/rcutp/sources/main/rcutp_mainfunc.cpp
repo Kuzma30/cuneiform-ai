@@ -73,13 +73,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rcutp_prot.h"
 
 extern  uchar      language;
-#ifndef MAX
-#define MAX(a,b)            (((a) > (b)) ? (a) : (b))
-#endif
-
-#ifndef MIN
-#define MIN(a,b)            (((a) < (b)) ? (a) : (b))
-#endif
 
 alignas(16) static uchar MemForCutPoints[65536];
 alignas(16) static uchar MemForCutPointsTwo[65536];

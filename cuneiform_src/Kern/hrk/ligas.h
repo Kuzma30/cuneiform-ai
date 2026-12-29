@@ -141,11 +141,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define ligas_end_latin 0x81
 
 // Новые языки 30.08.2000 E.P.
-#define is_cen_language(language) (\
-(language)==PUMA_LANG_CROATIAN||(language)==PUMA_LANG_POLISH ||\
-(language)==PUMA_LANG_CZECH||(language)==PUMA_LANG_ROMAN ||\
-(language)==PUMA_LANG_HUNGAR||(language)==PUMA_LANG_SLOVENIAN\
-)
+constexpr bool is_cen_language(int language) {
+	return language==PUMA_LANG_CROATIAN||language==PUMA_LANG_POLISH ||
+	       language==PUMA_LANG_CZECH||language==PUMA_LANG_ROMAN ||
+	       language==PUMA_LANG_HUNGAR||language==PUMA_LANG_SLOVENIAN;
+}
 
 #define is_ligas_lat(let )  ((let)>=ligas_beg && (let)<=ligas_end)
 
@@ -408,7 +408,6 @@ is_ligas_lat(let))))
 #define  CROAT_zr     z_inv_roof_latin
 #define  CROAT_CR     CC_inv_roof
 #define  CROAT_cr     c_inv_roof
-#endif
 
 #define SS_NEG_HALF_SPACE 0x1e
 #define SS_POS_HALF_SPACE 0x1f
@@ -444,11 +443,11 @@ is_ligas_lat(let))))
 // ********************************************************************************
 // Балтийские языки. 05.07.2001 E.P.
 
-#define is_baltic_language(language) (\
-(language)==PUMA_LANG_LATVIAN||\
-(language)==PUMA_LANG_LITHUANIAN||\
-(language)==PUMA_LANG_ESTONIAN\
-)
+constexpr bool is_baltic_language(int language) {
+	return language==PUMA_LANG_LATVIAN||
+	       language==PUMA_LANG_LITHUANIAN||
+	       language==PUMA_LANG_ESTONIAN;
+}
 
 // Лиги для балтийских языков. 05.07.2001 E.P.
 #define liga_exm_baltic		 0xbc	// = liga_exm_usual
@@ -523,7 +522,7 @@ is_ligas_lat(let))))
 // ********************************************************************************
 // Турецкий язык. 18.05.2002 E.P.
 
-#define is_turkish_language(language) ((language)==PUMA_LANG_TURKISH)
+constexpr bool is_turkish_language(int language) { return language==PUMA_LANG_TURKISH; }
 
 // Лиги для турецкого языка
 #define liga_TM_turkish		 0x99	// 153
@@ -562,3 +561,5 @@ is_ligas_lat(let))))
 #define s_bottom_accent_turkish     0xfe // 254
 
 // ********************************************************************************
+
+#endif // __LIGAS__
