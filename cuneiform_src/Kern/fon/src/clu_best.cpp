@@ -111,6 +111,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "fonrec.h"
 #include "clu_lang.h"
 #include "minmax.h"
+#include <vector>
 
 int16_t DistanceHausDLL(uchar  *b1,int16_t xbyte1,int16_t yrow1,
 						uchar  *b2,int16_t xbyte2,int16_t yrow2,
@@ -1055,14 +1056,12 @@ int FindBestClusters(int numSymbol,int numCluster,Nraster_header *rh,
 
  if( ffFields ) memset(ffFields,0,maxOutFonts*sizeof(uint32_t)*NFIELDDWORD);
 
+ std::vector<InfoCluster> infoClusterHeap;	// more clusters than infoClusterStat holds
  if(numCluster < MAXWEICLUS ) infoCluster=infoClusterStat;
  else
  {
-	infoCluster=(InfoCluster*)(malloc(numCluster*sizeof(InfoCluster)));
-	if(!infoCluster)
-	{infoCluster=infoClusterStat;
-	 numCluster=MAXWEICLUS;
-	}
+	infoClusterHeap.resize(numCluster);
+	infoCluster=infoClusterHeap.data();
  }
 
     memset(metka,0,numCluster);
@@ -1429,7 +1428,6 @@ fillGood:
 		metka[i]=MAX(metka[i],infoCluster[i].prob);
 	}
 
-	if( infoCluster!=infoClusterStat) free(infoCluster);
 
 #ifdef _OUT_COUNT_FONT_
   {
@@ -1557,14 +1555,12 @@ InfoCluster *infoCluster;
  memset(metka,0,numCluster);
  memset(metkaValid,0,numCluster);
 
+ std::vector<InfoCluster> infoClusterHeap;	// more clusters than infoClusterStat holds
  if(numCluster < MAXWEICLUS ) infoCluster=infoClusterStat;
  else
  {
-	infoCluster=(InfoCluster*)(malloc(numCluster*sizeof(InfoCluster)));
-	if(!infoCluster)
-	{infoCluster=infoClusterStat;
-	 numCluster=MAXWEICLUS;
-	}
+	infoClusterHeap.resize(numCluster);
+	infoCluster=infoClusterHeap.data();
  }
 
 	GetClusterStatistic(numSymbol,numCluster,rh,nClus,infoCluster,countCluster,
@@ -1584,7 +1580,6 @@ InfoCluster *infoCluster;
 		metka[i]=MAX(metka[i],infoCluster[i].prob);
 	}
 
-	if( infoCluster!=infoClusterStat) free(infoCluster);
 
 	return 0;
 }

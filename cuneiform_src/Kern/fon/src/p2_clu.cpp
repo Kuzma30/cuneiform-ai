@@ -93,6 +93,7 @@
 
 #include "compat_defs.h"
 #include "minmax.h"
+#include <vector>
 
 //#include "frombas.h"
 int OpenBase(char *);
@@ -682,6 +683,7 @@ static int16_t ClusterHausdorfDLL(char *NameWr, int16_t porog, char *szOutName,
 	cl1=clock();
 #endif
 	uchar *metkaGood = NULL;
+	std::vector<uchar> metkaGoodHeap;	// more clusters than metkaGoodStat holds
 	uchar *metkaValid;
 	int16_t fhSnap = -1; // 30.10.98
 	CTB_handle CTBfile, CTBsnap, *CTBpointer = NULL;
@@ -810,11 +812,8 @@ static int16_t ClusterHausdorfDLL(char *NameWr, int16_t porog, char *szOutName,
 	// study clusters
 	if (IsCTBBase) {
 		if (CurClus > MAXWEICLUS) {
-			metkaGood = (uchar*)(malloc(CurClus * 2));
-			if (!metkaGood) {
-				metkaGood = metkaGoodStat;
-				CurClus = MAXWEICLUS;
-			}
+			metkaGoodHeap.assign((size_t)CurClus * 2, 0);
+			metkaGood = metkaGoodHeap.data();
 		} else
 			metkaGood = metkaGoodStat;
 
@@ -911,8 +910,6 @@ static int16_t ClusterHausdorfDLL(char *NameWr, int16_t porog, char *szOutName,
 		}
 	}
 
-	if (metkaGood != metkaGoodStat)
-		free(metkaGood);
 
 	EndHausdorfDLL();
 

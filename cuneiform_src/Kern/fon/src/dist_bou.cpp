@@ -1065,6 +1065,7 @@ int AddBitmapToSnap(uchar *buf,int xbit,int yrow,int num,int dist);
 #ifdef _USE_CSTR_
 
 #include "cstr.h"
+#include <vector>
 
 /* own rectangle type: compat_defs.h RECT has a different member order */
 struct BOU_RECT {int left,top,right,bottom;};
@@ -1445,6 +1446,7 @@ FON_FUNC(int32_t) FONRecog2Glue(CSTR_rast firLeo,CSTR_rast lasLeo,
  welet *wl;
  int numWel;
  uchar *inBuf=NULL;
+ std::vector<uchar> inBufStore;	// the word's raster, inBuf
  int xbyte,xbit,yrow;
  int i,j,k;
  int better;
@@ -1479,13 +1481,11 @@ FON_FUNC(int32_t) FONRecog2Glue(CSTR_rast firLeo,CSTR_rast lasLeo,
  if( xbit < 2*MIN_WIDTH || yrow < MIN_WIDTH )
 	 return 0;
 
- inBuf=(uchar*)(malloc(xbyte*yrow));
- if( !inBuf )
-	 return -1;
+ inBufStore.assign((size_t)xbyte*yrow, 0);
+ inBuf=inBufStore.data();
 
  if( !FillInBuf(inBuf,xbyte,yrow,firLeo,lasLeo,&wordRect) )
  {
-	 free(inBuf);
 	 return -2;
  }
 
@@ -1519,7 +1519,6 @@ FON_FUNC(int32_t) FONRecog2Glue(CSTR_rast firLeo,CSTR_rast lasLeo,
 
  if( numAlt <= 0 )
  {
-     free(inBuf);
 	 return 0;
  }
 
@@ -1604,7 +1603,6 @@ FON_FUNC(int32_t) FONRecog2Glue(CSTR_rast firLeo,CSTR_rast lasLeo,
 
  if( better == -1 )
  {
-	 free(inBuf);
 	 return 0;
  }
 
@@ -1621,7 +1619,6 @@ FON_FUNC(int32_t) FONRecog2Glue(CSTR_rast firLeo,CSTR_rast lasLeo,
  // remove first old - stay only new rasters
  CSTR_DelRaster(firOut);
 
- free(inBuf);
  return k;
 }
 ////////////////
