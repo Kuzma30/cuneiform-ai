@@ -163,11 +163,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 		DIS_CENTER_FLAG(R,i,width,inc,t1,t2)	\
 		}
 
-#define DIS_FLAGS(i,t1,t2)				\
-		{					\
-		DIS_CENTER_FLAG(l,i,wid,inc,t1,t2)	\
-		DIS_CENTER_FLAG(r,i,wid,inc,t1,t2)	\
-		}
 
 #define DIS_FLAGS_L_R(i,t1)				\
 		{					\

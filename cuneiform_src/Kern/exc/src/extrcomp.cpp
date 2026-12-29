@@ -870,7 +870,6 @@ char *p=pool;
 
 //int     i,j;
 //unsigned char evn_res[17]="",gra_res[17]="";
-#define OLEG_DEBUG3
 #ifdef OLEG_DEBUG
 static  int acc=0;
 acc++;

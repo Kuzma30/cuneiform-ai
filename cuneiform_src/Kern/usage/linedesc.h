@@ -95,7 +95,6 @@ typedef struct tagRLT_LINE
 	int      Skew;
 	int      Skew2Delta;  // ширина сектора возможных колебаний угла
 	/*  decision about line  */
-#define    RLT_LT_Initial      0x00
 #define    RLT_LT_Vertic       0x01
 #define    RLT_LT_Kosaya       0x02
 	/***   V & !K : вертикальная    :  90' - 22.5' < Skew <  90' + 22.5'  ***/
@@ -108,7 +107,6 @@ typedef struct tagRLT_LINE
 	/***   длинная линия  ***/
 #define    RLT_LT_Line         0x10
 	/***   линия  ***/
-#define    RLT_LT_Ssel         0x20
 	/***   белая полоса  ***/
 #define    RLT_LT_Pointed      0x40
 	/***   отточия  ***/

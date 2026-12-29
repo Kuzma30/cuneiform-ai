@@ -54,23 +54,15 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-#define AlikBrusOn
-#define AlikcOn
-#define AliktOn
-#define AlikdOn
-#define AlikyOn
-#define AlikBlOn
 
 #define R_H 48          /* raster height */
 #define R_W 128         /* raster width (in dots) */
-#define R_WB R_W/8      /* raster width (in bytes) */
 #define R_S  128*64/8 //R_H*R_W/8   /* raster size */
 
 #define NEW_POINTS_NAV_BOUND  19  /* граница нависания                                      */
 #define NAV_BOUND       25  /* граница нависания                                      */
 #define BOUND_SH         2  /* граница короткого разрезания                           */
 #define MaxHeightBrus    5  /* высота бруса (СТ,КЛ итд.)                              */
-#define MAX_HEIGHT_DS    8
 #define MIN_WIDTH_WINGS  2  /* ширина бруса (СТ,КЛ итд.)                              */
 #define MIN_WIDTH_RAS   20
 #define MaxCountBrus    15  /* макс. кол-во брусов.                             */

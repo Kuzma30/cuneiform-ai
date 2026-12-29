@@ -78,7 +78,6 @@ using namespace std;
 
 
 #define TIMER_DELTA 10
-#define CUR_SYS_EVN_COUNT  12
 // file
 class stdPrtFILE
 {

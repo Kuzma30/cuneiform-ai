@@ -75,7 +75,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define liga_j          0xbb  // j with dot
 #define liga_exm_usual  0xbc  // ! with dot
 #define liga_qm         0xbd  // ? with dot
-#define liga_end_lat    0xbd
 #define liga_inv_exm_usual    0xbe    // ­ with dot
 #define liga_inv_qm     0xbf    // Ё with dot
 #define ligas_end       0xbf
@@ -194,15 +193,11 @@ is_ligas_lat(let))))
 #define ED_ASCII        0
 #define ED_WIN          1
 #define ED_MAC          2
-#define ED_WIN_FRENCH   3
 
 #ifdef __MAC__
-	#define ED_VALUE ED_MAC
 #else
     #ifdef WIN_FRENCH
-	#define ED_VALUE ED_WIN_FRENCH
     #else
-	#define ED_VALUE ED_WIN
     #endif
 #endif
 
@@ -299,7 +294,6 @@ is_ligas_lat(let))))
 #define ACC_2DOT           16
 #define ACC_CIR			   32
 #define ACC_DOT			   64
-#define ACC_UNKNOWN		  127
 #define ACC_SUPERUP		  128
 #define ACC_ROOF_INV	  256
 #define ACC_DOUBLE_RIGHT  512	// HUNGAR 30.08.2000 E.P. Над O, U
@@ -457,7 +451,6 @@ is_ligas_lat(let))))
 )
 
 // Лиги для балтийских языков. 05.07.2001 E.P.
-#define low_quotes_baltic	 0x84	// = low_quotes_usual
 #define liga_exm_baltic		 0xbc	// = liga_exm_usual
 #define liga_i_baltic		 0xa0	// = liga_i_latin
 #define right_quocket_baltic 0xa2	// = right_quocket_latin

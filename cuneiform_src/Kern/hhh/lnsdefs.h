@@ -70,8 +70,6 @@ typedef struct tagLnsFrag
 
 #define LF_STICK_LEFT   0x0010 // there is stick at left side - may be letter
 #define LF_STICK_RIGHT  0x0020 // there is stick at right side - may be letter
-#define LF_STICK_TOP    0x0040 // there is stick at top side - may be letter
-#define LF_STICK_BOTTOM 0x0080 // there is stick at top side - may be letter
 
 #define LF_TEXT     0x0002 // fragment seems to be part of text (can be combined with LF_LINE)
 
@@ -124,12 +122,7 @@ typedef struct tagLineInfo
 //все флаги вынесены в LineDefs.h
 /*
       #define LI_NOISE      0x00000001   // is a noise line
-      #define LI_ATTACHED   0x00000002   // Line  confidently
                                          // attached to form element
-      #define LI_SMARTSWEEP 0x00000004   // must smartly dissolve it from image
-      #define LI_CRUDESWEEP 0x00000008   //
-      #define LI_SWEEP (LI_SMARTSWEEP | LI_CRUDESWEEP)
-      #define LI_DOT        0x00000010   //
       #define LI_COVERED    0x00000020   // always with LI_NOISE
 */
 	/*****  Выставляются верификатором линий.  *****/
@@ -170,10 +163,7 @@ typedef struct tagLineInfo
    //========= Привязка к выделителю (для последующего снятия,...) =====
    int32_t          ExtrDllHnd;    // внутренний номер линии от выделителя
    uint16_t         Extractor;     // библиотека, выделившая линию
-      #define LI_UNKNOWN   0
       #define LI_LNSDLL    1
-      #define LI_DOTDLL    2
-      #define LI_UNION     3      // union of some set of dot & some set of solid lines
 
    //========= Определения, специфичные для пунктиров ===============
    int16_t          DotAveLen;     // Средняя длина штриха
@@ -188,14 +178,7 @@ typedef struct tagLineInfo
 }  LineInfo;
 
 
-#define LINE_HAS_EXT( li )                         \
-   ( (li).Adj.ltiFirst != (li).Adj.ltiLast) &&     \
-   ( (li).Adj.ltiFirst != -1              ) &&     \
-   ( (li).Adj.ltiLast  != -1              )
 
-#define LINE_HOR_LEN( li )  ( (li).B.x - (li).A.x + 1 )
-#define LINE_VER_LEN( li )  ( (li).B.y - (li).A.y + 1 )
-#define LINE_LEN( li )     ( maxi( LINE_HOR_LEN(li), LINE_VER_LEN(li) ) )
 
 //#define LI_START_JOINED    0x0001   // left or top
 //#define LI_END_JOINED      0x0002   // right bottom
@@ -221,8 +204,6 @@ typedef struct tagLCSetup
    // for all fields 0 - use default;
 }  LCSetup;
 
-#define LTI_DEF_VLEN       60         // default min length of line to be noise
-#define LTI_DEF_HLEN       100
 
 typedef struct tagLinesTotalInfo
 {

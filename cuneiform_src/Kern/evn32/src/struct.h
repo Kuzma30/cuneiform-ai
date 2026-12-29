@@ -96,8 +96,6 @@ typedef struct box_struct BOX;
 
 // Values of boxflag:
 
-#define BOXMARK 	1	// flag for temporary box marking
-#define BOXPICTURE 	2	// the picture box - only header in the box is true
 #define BOXFREEBEG	0x30	// line start type mask
 #define BOXFREEEND 	0xc0	// line end type mask
 //	The 'boxfreebeg' and 'boxfreeend' bites has following meaning:
@@ -141,7 +139,6 @@ struct comp_struc {
 #define ch_stick     16	    // vertical bar component
 #define ch_great     32	    // great component
 #define ch_merge     64	    // merged components
-#define ch_notltr   128	    // not letter or punctuation
 	uchar cs; // recognition case (see bellow)
 	uchar pidx; // proportional index (ref.)
 	int16_t nvers; // number of alternative versions

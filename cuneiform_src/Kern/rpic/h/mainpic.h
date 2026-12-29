@@ -78,14 +78,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define DIFFERENCE1  4  //3
 #define CONDITION1      700
 #define CONDITION2      6
-#define CONDITION3      4
 
-#define LOGFILENAME_COMP "rom_comp.log"
-#define RESFILENAME_COMP "rom_comp.res"
-#define LOGFILENAME_PICT "rom_pict.log"
-#define RESFILENAME_PICT "rom_pict.res"
-#define LOGFILENAME_BLOCKS "rom_BLOCKS.log"
-#define RESFILENAME_BLOCKS "rom_BLOCKS.res"
 ////////////////////////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////////////////////////

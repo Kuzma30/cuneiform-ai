@@ -56,14 +56,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define CCOM_ERR_MIN             2048
 #define CCOM_ERR_NO              2048
-#define CCOM_ERR_NOTOPERATE      2049
 #define CCOM_ERR_NOMEMORY        2050
 #define CCOM_ERR_NOTIMPLEMENT    2051
 #define CCOM_ERR_NULL            2052
 #define CCOM_ERR_VALUE           2053
 #define CCOM_ERR_NONTEXIST       2054
-#define CCOM_ERR_FILEACCESS      2055
 #define CCOM_ERR_BADDATA         2956
 #define CCOM_ERR_LARGECOMP       2057
-#define CCOM_ERR_MAX             2057
 

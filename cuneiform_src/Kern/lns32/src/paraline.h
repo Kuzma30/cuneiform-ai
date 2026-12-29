@@ -81,7 +81,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	#define MAX_H_SEGMENTS_COUNT  32000     // filtred segments on page
 #endif
 
-	#define MAX_H_STRINGS_COUNT   4095      // rows/columns on page
 
 // #define MAX_V_LINES_COUNT     4095 //2047      // result lines
 //	#define MAX_V_LINES_COUNT     8000  //2047      // result lines
@@ -99,7 +98,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	#define MAX_V_SEGMENTS_COUNT  32000     // filtred segments on page
 #endif
 
-	#define MAX_V_STRINGS_COUNT   4095      // rows/columns on page
 
    /* lines restrictions */
 	#define MAX_ABS_INCLINE       0.2      // 11 may 99; old = 0.1 ~ 5.7 grad
@@ -116,11 +114,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    // Maximum gap between fragments
    #define LINK_FRAGMENTS_GAP          40
 
-	#define UPDATE_LINES_STRICT_RATIO   20
-	#define UPDATE_LINES_STRICT_DELTA   3
 
-	#define UPDATE_LINES_RATIO          5
-	#define UPDATE_LINES_DELTA          7
 
 	//obsolete #define MIN_H_LINE_LEN				80
 	//obsolete #define MIN_V_LINE_LEN				60

@@ -292,7 +292,6 @@ void analysis_words(void)
 }
 /*************************************************************/
 #define  AlikSevron ON
-#define  otkritost  3
 int16_t check_shevron(cell *c,int16_t flag_qual)
 {
 int16_t   i,i1,i2,penalty,hor_byte,sum,priznak,width,hgt,hgt2,hgt3,hgt23,l_priz;

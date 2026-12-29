@@ -60,8 +60,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 #include "negstate.h"
 
-#define MY_IMAGE_ROTATE "RNEG Image Rotate"
-#define INF_ROTATE_H 1000
 
 # define INCLINE_FACTOR  2048
 

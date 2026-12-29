@@ -71,25 +71,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define Mrg_Num_Nar    4      /* number of the marginal narrow letters */
 #define Normal_Num_Nar 3      /* 'normal' number of the narrow letters */
-#define Score_N_N_N    2      /* bonus for 'normal' num. of narrow letters */
-#define Extra_Num_Nar  6      /* extra number of the narrow letters */
-#define Score_E_N_N    2      /* bonus for 'extra' num. of narrow letters */
 
-#define Normal_Num_ENar 2    /* 'normal' number of the extra nar.letters */
-#define Score_N_N_EN    3    /* bonus for 'normal' num. of ext.nar.letters */
-#define Extra_Num_ENar  5    /* extra number of the extra nar. letters */
-#define Score_E_N_EN    3    /* bonus for 'extra' num. of ext.nar.letters */
 
 #define Mrg_Num_Wid     4      /* number of the marginal wide letters */
 #define Normal_Num_Wide 3      /* 'normal' number of the wide letters */
-#define Score_N_N_W     2      /* bonus for 'normal' num. of wide letters */
-#define Extra_Num_Wide  6      /* extra number of the wide letters */
-#define Score_E_N_W     2      /* bonus for 'extra' num. of wide letters */
 
-#define Normal_Num_EWid 2    /* 'normal' number of the extra wid.letters */
-#define Score_N_N_EW    3    /* bonus for 'normal' num. of ext.wid.letters */
-#define Extra_Num_EWid  5    /* extra number of the extra wid. letters */
-#define Score_E_N_EW    3    /* bonus for 'extra' num. of ext.wid.letters */
 
 cell *cell_f();         /* get first cell of the string */
 /*  short_recog_cell(cell *);  */   /* recognition of the cell */

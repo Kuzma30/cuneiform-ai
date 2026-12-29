@@ -62,34 +62,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //# define    char               char
 //# define    char*              char *
 /*
-# define    CTIBOOL16          Bool16
-# define    CTIWORD            uint16_t
 */
-#define     RIMAGE_MAX_IMAGE_NAME           256
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-#define     RIMAGE_RGBQUDSSIZE(a, b)        a += ( (0x0001 << b) * sizeof(RIMAGERGBQUAD) )
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-# define    RIMAGE_EXTENDBYTES(a,b)         (((a) + (b) - 1)/(b))*(b)
-# define    RIMAGE_EXTENDBITS(a,b)          (((a) + ((b)*8) - 1)/((b)*8))*(b)
-# define    RIMAGE_DIB_EXT                  4
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-# define    RIMAGE_INCH_TO_METER(a)         ( ( (a) / 2.54 ) * 100 )
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
-# define    RIMAGE_STRING_LENGHT(a)         strlen(a)
-# define    RIMAGE_STRING_COPY(a,b)         strcpy(a,b)
-# define    RIMAGE_STRING_N_COPY(a,b,c)     strncpy(a,b,c)
-# define    RIMAGE_STRING_CAT(a,b)          strcat(a,b)
-# define    RIMAGE_STRING_COMPARE(a,b)      strcmp(a,b)
-# define    RIMAGE_ABS(a)                   abs(a)
-# define    RIMAGE_MEMSET(a,b,c)            memset(a,b,c)
-# define    RIMAGE_MEMCOPY(a,b,c)           memcpy(a,b,c)
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
 #if !defined DLL_PROCESS_ATTACH || !defined DLL_THREAD_ATTACH || !defined DLL_THREAD_DETACH || !defined DLL_PROCESS_DETACH

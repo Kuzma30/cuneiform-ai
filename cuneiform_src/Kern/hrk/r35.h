@@ -152,9 +152,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define ER_R35_READ	     4
 #define ER_R35_MEMORY	 5
 #define ER_R35_NO_LOAD	 6
-#define ER_R35_NO_LEVEL	 7
-#define ER_R35_ALPHA     8
-#define ER_R35_WRITE     9
 
 
 #endif

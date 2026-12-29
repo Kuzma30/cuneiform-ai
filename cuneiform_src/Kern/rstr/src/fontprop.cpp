@@ -1193,10 +1193,7 @@ static uchar keg_word(cell *c1,cell *c2,int16_t n,B_LINES *bl)
  }
 
 #define NOTAPPL -200
-#define DIFMAX    10
-#define DIFFLET   10
 #define MINPROB  180
-#define NMIN      10
 #define DENSMAX   40
 
 static void bold_word(cell *c1,cell *c2,struct word_inf *inf)

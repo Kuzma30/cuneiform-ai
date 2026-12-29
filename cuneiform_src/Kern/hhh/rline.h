@@ -71,7 +71,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif
 
 
-#define __XTYPES_H
 #define RLINE_BLOCK_TYPE CPAGE_GetInternalType("RLINE_BLOCK_TYPE")
 
 RLINE_FUNC(Bool32) RLINE_Init(uint16_t wHeightCode,void * hStorage);

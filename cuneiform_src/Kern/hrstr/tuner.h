@@ -63,8 +63,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef _TUNER_H_
 #define _TUNER_H_
 
-#define     _DISABLE_SPACE   1   // no space in lines
-#define     _SPEC_PROJECT1       // only <
 #define     _USE_SPELLING_ 1     // without spelling corrector
 #define     _USE_CPAGE_ 1        // don't use CPAGE structure : lines
 #define     _USE_MSK_ 1          // use MSK     library

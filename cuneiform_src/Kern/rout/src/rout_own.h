@@ -94,7 +94,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define ERR_WRITING_TO_FILE ErrWritingToFile(__FILE__,__LINE__)
 #define ERR_OPEN_FILE ErrOpenFile(__FILE__,__LINE__)
 #define ERR_CLOSE_FILE ErrCloseFile(__FILE__,__LINE__)
-#define ERR_CREATE_DIRECTORY ErrCreateDirectory(__FILE__,__LINE__)
 #define ERR_PICTURE_DATA ErrPictureData(__FILE__,__LINE__)
 #define ERR_LOAD_ALPHABET ErrLoadAlphabet(__FILE__,__LINE__)
 #define ERR_LOAD_REC6LIST ErrLoadRec6List(__FILE__,__LINE__)
@@ -505,17 +504,10 @@ Bool MakeHTML();
 Bool MakeHOCR();
 //*****************************************************************
 // То чего не хватает в CED.H (из EDP.H и EDFILE.H)
-#define FONT_DBLUNDERLINED 1 // подчеркнутый двойной линией
-#define FONT_HIDDEN		   2 // скрытый
 #define FONT_BOLD          4 // жирный
 #define FONT_LIGHT         8
 #define FONT_ITALIC       16 // курсивный
-#define FONT_PROTECT      32 // защищенный
 #define FONT_UNDERLINE    64 // подчеркнутый
-#define FONT_STRIKE		 128 // перечеркнутый
-#define FONT_SUPER		 256 // верхний индекс
-#define FONT_SUB		 512 // нижний индекс
-#define FONT_FOOTNOTE	1024 // сноска
 
 #define ALIGN_LEFT		2
 #define ALIGN_RIGHT		4

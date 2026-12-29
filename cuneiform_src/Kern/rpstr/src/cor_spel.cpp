@@ -76,7 +76,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #pragma pack(pop)
 
 // проверять альтернативы ?
-#define _TEST_ALTER_
 
 #include "minmax.h"
 
@@ -1775,7 +1774,6 @@ return  TRUE;
 /////////////////
 // Nick 7.01.2002
 // попытка типичных для распознавания замен
-#define MAX_STANDARD 15
 /////////
 // найти нужное место
 

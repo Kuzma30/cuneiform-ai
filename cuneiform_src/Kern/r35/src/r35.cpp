@@ -71,10 +71,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 #include "minmax.h"
 
-#define MTR_LEARN1
 
 #define NAME        "hnd3rus.dat"
-#define NAME_NDX    "hnd3ind.dat"
 #define NAME_PRINT  "rec3r&e.dat"
 
 #define PC_TYPE 0

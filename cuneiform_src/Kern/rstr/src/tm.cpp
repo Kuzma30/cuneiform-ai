@@ -82,7 +82,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 void   make_all_cuts( void);
 void   make_all_glues(void);
 
-# define TM_SNAP_PASS 'h'
 
 
 // OLEG
@@ -352,8 +351,6 @@ int16_t del_squares()
 #define TM_DUST_W     4  //9    // If cell is less then TM_DUST_WxTM_DUST_H
 #define TM_DUST_H     min_TM_comp_h  //9    // it is supposed to be dust.
 /* 18.4.95
-#define TM_DUST_MIN   3
-#define TM_DUST_MAX   10
 */
 #define MIN_SUSPECTED_NUM 1 // 1 for (R), one-digit index, asterix, etc.
 			    // otherwise 2

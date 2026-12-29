@@ -80,7 +80,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   typedef BITMAPINFOHEADER CTDIBBITMAPINFOHEADER, *PCTDIBBITMAPINFOHEADER, **PPCTDIBBITMAPINFOHEADER;
   typedef BITMAPV4HEADER CTDIBBITMAPV4HEADER, *PCTDIBBITMAPV4HEADER, **PPCTDIBBITMAPV4HEADER;
   typedef BITMAPV5HEADER CTDIBBITMAPV5HEADER, *PCTDIBBITMAPV5HEADER, **PPCTDIBBITMAPV5HEADER;
-  #define CTDIB_BI_JPEG    BI_JPEG
 #else
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // DIB version 3 header (lenght - 40 bytes)
@@ -166,7 +165,6 @@ typedef struct tagCTDIBBITMAPV5HEADER
     uint32_t             bV5ProfileSize;
 	uint32_t             bV5Reserved;
 } CTDIBBITMAPV5HEADER, *PCTDIBBITMAPV5HEADER, **PPCTDIBBITMAPV5HEADER;
- #define CTDIB_BI_JPEG  4L
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
 typedef struct tagCTDIBRGBQUAD
@@ -224,7 +222,6 @@ class DibImage
 	#define CTDIB_DPM_TO_DPI(a)                 ((((a) / 100 ) * 2.54) + 1)
 	#define CTDIB_DEFAULT_PLANES                1
 	#define CTDIB_DEFAULT_COMPRESSION           0
-	#define CTDIB_DEFAULT_COLORSUSED            0
 	#define CTDIB_DEFAULT_COLORSIMPORTANT       0
 	#define CTDIB_DEFAULT_RESOLUTION            0
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////

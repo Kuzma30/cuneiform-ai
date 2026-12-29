@@ -82,7 +82,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "ltconfig.h"
 # include "c_types.h"
 
-# define ROOT_NULL           0x00
 # define ROOT_LETTER         0x01
 # define ROOT_USED           0x02
 # define ROOT_RECOGNIZED     0x04

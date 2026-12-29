@@ -82,34 +82,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 //		#define BLACK 0
 //		#define WHITE 1
-		#define BBYTE 0x00
 		#define WBYTE 0xFF
-      #define BWord16 0x0000
-      #define WWord16 0xFFFF
 
-      #define BLACK_Word16( ww )          ( ww == BWord16 )
-      #define WHITE_Word16( ww )          ( ww == WWord16 )
-		#define BLACK_BIT( ww, i )        ( (~ww) & lbit_word[i] )
-		#define WHITE_BIT( ww, i )        ( ww & lbit_word[i]    )
-		#define FIRST_WHITE_BIT( ww )                               \
-			(                                                        \
-				(left_byte(ww)) 	? 												\
-					first_bit1_pos[ left_byte(ww) ]   						\
-					: 8+first_bit1_pos[ right_byte(ww) ] 					\
-			)
-		#define FIRST_BLACK_BIT( ww )     									\
-			(                                                        \
-				(left_byte(ww)==WBYTE) ?                              \
-					8+first_bit0_pos[ right_byte(ww) ] :  					\
-					first_bit0_pos[ left_byte(ww) ]  						\
-			)
-		#define FIRST_BLACK_BIT_IN_BYTE( bb )								\
-			(                                                        \
-					first_bit0_pos[ bb ]  										\
-			)
 
-		#define MAKE_BIT_WHITE( ww_bb, num )                        \
-			( ww_bb |= lbit_word[ num ] )
 	#endif
 
 	#ifdef WHITE_IS_ZERO
@@ -118,34 +93,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 		#endif
 //		#define BLACK 1
 //		#define WHITE 0
-		#define BBYTE 0xFF
 		#define WBYTE 0x00
-      #define BWord16 0xFFFF
-      #define WWord16 0x0000
 
-      #define BLACK_Word16( ww )          ( ww == BWord16 )
-      #define WHITE_Word16( ww )          ( ww == WWord16 )
-		#define BLACK_BIT( ww, i )        ( ww & lbit_word[i]    )
-		#define WHITE_BIT( ww, i )        ( (~ww) & lbit_word[i] )
-		#define FIRST_WHITE_BIT( ww )     									\
-			(                                                        \
-				(left_byte(ww)==0xBBYTE) ?                            \
-					8+first_bit0_pos( right_byte(ww) ) :  					\
-					first_bit0_pos( left_byte(ww) )  						\
-			)
-		#define FIRST_BLACK_BIT( ww )
 			(                                                        \
 				(left_byte(ww)) 	? 												\
 					first_bit1_pos( left_byte(ww) )   						\
 					: 8+first_bit1_pos( right_byte(ww)  					\
 			)
-		#define FIRST_BLACK_BIT_IN_BYTE( bb )								\
-			(                                                        \
-					first_bit1_pos[ bb ]  										\
-			)
 
-		#define MAKE_BIT_WHITE( bb, num )                           \
-			( bb &= lbit_word[ num ] )
 	#endif
 
 	#ifndef BLACK_IS_ZERO

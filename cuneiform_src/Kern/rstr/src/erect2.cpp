@@ -80,7 +80,6 @@ extern  int16_t   erect_get_words(void);
 // RCM.C
 // p2_cour.c
 extern Bool32   p2_msk_inc(CSTR_rast    rst);
-#define etap_name 'i'
 
 #define MAX_LEN_WORD  48
 

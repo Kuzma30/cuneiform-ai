@@ -69,7 +69,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //#include "myrpstr.h"
 
 #define  MAX_KEG    40
-#define  KEG_RANGE  34
 static uint16_t              wHeightRC      = 0;
 static uint16_t              wLowRC         = RPSTR_ERR_NO;
 static Bool32      snap_enable = TRUE;

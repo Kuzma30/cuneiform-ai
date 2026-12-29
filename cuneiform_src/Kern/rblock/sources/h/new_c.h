@@ -80,30 +80,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "rstr.h"
 
 ////////////////////////////////////////////////////////////////////////////////
-#define LOGFILENAME_COMP "rom_comp.log"
-#define RESFILENAME_COMP "rom_comp.res"
-#define LOGFILENAME_PICT "rom_pict.log"
-#define RESFILENAME_PICT "rom_pict.res"
-#define LOGFILENAME_BLOCKS "rom_BLOCKS.log"
-#define RESFILENAME_BLOCKS "rom_BLOCKS.res"
 
 # define ROOTS_QUANTUM			1024
 # define COMPS_QUANTUM			128
 # define PICS_QUANTUM		16
-# define BIG_LETTERS_QUANTUM	16
-# define DUST_LENGHT			4
 # define HOR_BOUND_SIZE		20
 # define VER_BOUND_SIZE		10
 # define MinHeightOfLetter 10
 # define MaxHeightOfLetter 100
 # define DIFFERENCE1  4  //3
 # define CONDITION1      700
-# define ROM_TYPE_TABLE 111;
 //# define BOUND 15
 # define BOUND 1
-# define INC_COEFF		 1.4
-# define DEC_COEFF		 0.9
-# define BOUND_SIZE		 30
 ////////////////////////////////////////////////////////////////////////////////
 
 

@@ -67,30 +67,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    #pragma once
 #endif // _MSC_VER > 1000
 
-#define   SPELLER_EXIST         // Remove code implementing speller from TIGER
-#define   UFA_HET               // Special project
 #define   RUS_ENG_LANG 1        // two lang recognition
-#define   stendREON
-#define   SPEC_SYMBOLS          // Andrew
-#define   noPRIMAX              // Chinese manufacturer
 
-#define  noINTERSEPTOR
-#define  noHPLE_VERSION1
 #define  HUGE_IMAGE        // Allow recognition huge images A4 x 800 dpi
-#define  PASS2_PROCCESS // second recognition through all page
 ////////////////////////////////////////////////////////////////////
 // Euphrate Entries
-#define _EUPHRAT_ENTRIES_
 ////////////////////////////////////////////////////////////////////
 //AK эта опция для спецрелизов -- не использующих ed файл
 //   а так же без второго прохода без некоторых функций
 //   с ed файлом
 //  #define _SR_NO_ED_FILE_
-#define    ED_MEM_NAME      "EdInMemory"
 ////////////////////////////////////////////////////////////////////
 //AK эта опция для израильтян - распознавание автомобильных номеров
-#define     _IZRAIL_
-#define     ED_MEM             1             // Ed write in memory
 ////////////////////////////////////////////////////////////////////
 //
 #endif   /* _TUNER_H_ */

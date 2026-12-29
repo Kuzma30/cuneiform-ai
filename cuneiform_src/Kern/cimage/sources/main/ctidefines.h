@@ -62,16 +62,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define     CIMAGE_MAX_IMAGE_NAME           256
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-#define     CIMAGE_RGBQUDSSIZE(a, b)        a += ( (0x0001 << b) * sizeof(CIMAGERGBQUAD) )
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-# define    CIMAGE_EXTENDBYTES(a,b)         (((a) + (b) - 1)/(b))*(b)
-# define    CIMAGE_EXTENDBITS(a,b)          (((a) + ((b)*8) - 1)/((b)*8))*(b)
-# define    CIMAGE_DIB_EXT                  4
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-# define    CIMAGE_INCH_TO_METER(a)         ( ( (a) / 2.54 ) * 100)
-# define    CIMAGE_METER_TO_INCH(a)         ( ( (a) / 100 ) * 2.54 + 1)
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
 #include <string.h>
@@ -80,9 +74,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # define    CIMAGE_STRING_LENGHT(a)         strlen(a)
 # define    CIMAGE_STRING_COPY(a,b)         strcpy(a,b)
 # define    CIMAGE_STRING_N_COPY(a,b,c)     strncpy(a,b,c)
-# define    CIMAGE_STRING_CAT(a,b)          strcat(a,b)
 # define    CIMAGE_STRING_COMPARE(a,b)      strcmp(a,b)
-# define    CIMAGE_ABS(a)                   abs(a)
 # define    CIMAGE_MEMSET(a,b,c)            memset(a,b,c)
 # define    CIMAGE_MEMCOPY(a,b,c)           memcpy(a,b,c)
 //////////////////////////////////////////////////////////////////////////////////////////////////////////

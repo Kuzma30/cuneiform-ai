@@ -59,15 +59,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define __CTMACROS_H
 
    #ifdef __cplusplus
-      #define CppInline    inline
-      #define CppPublic    public:
-      #define CppPrivate   private:
-      #define CppProtected protected:
    #else
-      #define CppInline    static
-      #define CppPublic
-      #define CppPrivate
-      #define CppProtected
    #endif
 
 #endif

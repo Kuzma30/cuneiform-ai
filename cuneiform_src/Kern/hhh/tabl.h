@@ -84,7 +84,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
          int kx,ky,dx,dy,xmin,ymin; BOUND *bnd; } AS;
   //typedef struct {int i;};
 #endif
-#define SUB_TREE
 // Many small blocks freed all together (the segmented address space of the
 // 16-bit original): handed out back to back from segments of SIZE_SEGL
 // bytes, more segments taken as needed (InitSubAlloc, Submalloc,

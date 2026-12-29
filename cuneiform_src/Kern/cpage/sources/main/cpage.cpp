@@ -60,21 +60,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "backup.h"
 #include "namedata.h"
 
-#define SAVE_COMPRESSED  // Сохранять данные в блоках в упакованном виде
 
 extern PtrList<PageWithHistory,CPAGE_page> Page;
 extern CPAGE_page              hCurPage;
 extern PtrList<TypeNameTable,CPAGE_type>	NameData;
 
 #define PAGE_H(page) Page.GetItem(page)
-#define PAGE_N(page) PAGE_H(Page.GetHandle(page))
 
 #define _BLOCK_H(page,block) page.Block.GetItem(block)
 #define _BLOCK_N(page,block) _BLOCK_H(page,page.Block.GetHandle(block))
 
 #define BLOCK_H_H(page,block) _BLOCK_H(PAGE_H(page),block)
 #define BLOCK_H_N(page,block) _BLOCK_N(PAGE_H(page),block)
-#define BLOCK_N_N(page,block) _BLOCK_N(PAGE_N(page),block)
 
 //###########################################
 CPAGE_FUNC(CPAGE_page) CPAGE_CreatePage(CPAGE_type type,void * lpdata, uint32_t size)
@@ -230,8 +227,6 @@ CPAGE_FUNC(void)  CPAGE_DeleteBlock(CPAGE_page page,CPAGE_block block)
 	EPILOG;
 }
 //###########################################
-#define VERSION_FILE            0xF002
-#define VERSION_FILE_COMPRESSED 0xF003
 
 //###########################################
 CPAGE_FUNC(CPAGE_page)  CPAGE_GetHandlePage(uint32_t page)

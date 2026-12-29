@@ -83,7 +83,6 @@
 
 #if defined(__APPLE__) && defined(__MACH__)
 #include <malloc/malloc.h>
-#define malloc_usable_size(a) malloc_size(a)
 
 #elif defined(__FreeBSD__)
 #include <malloc_np.h>

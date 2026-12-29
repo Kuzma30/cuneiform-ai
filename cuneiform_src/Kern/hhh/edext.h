@@ -86,25 +86,15 @@ typedef struct edExtention EDEXT;
 /* DESCRIPTIONS EXTENTION CODE */
 
 /* 0x0000 - 0x00FF special code */
-#define ITS_EDEXT_SPECIAL(a)   (a>=0x0000 && a<0x0100)
 /* 0x0100 - 0x01FF table description */
-#define ITS_EDEXT_TABLE(a)     (a>=0x0100 && a<0x0200)
 /* 0x0200 - 0x02FF picture description */
-#define ITS_EDEXT_PICTURE(a)   (a>=0x0200 && a<0x0300)
 /* 0x0300 - 0xEFFF Your code please...*/
 
 /* 0xF000 - 0xFFFF temporary code for debugging ( ! Not used in releas version !)*/
 
 #define EDEXT_VERSION		0x0000
 
-#define EDEXT_TABLE_START 	0x0100 // edTable struct
-#define EDEXT_TABLE_VER         0x0101 // array horiz. coord of vert lines (x0,x1,...)
-#define EDEXT_TABLE_HOR         0x0102 // array vert. coord of horiz. lines (y0,y1,...)
-#define EDEXT_TABLE_TAB         0x0103 // array ID of items
-#define EDEXT_TABLE_VERLINE     0x0104 // array not delete vert lines (x00,y00,x01,y01,...)
 
-#define EDEXT_CTP	 	0x0200 // filename of CTP file
-#define EDEXT_PICTURE           0x0201 // struct of <edPicture>
 #define	EDEXT_TIFF_DESC	0x202	//Описатель исходного изображения
 
 #define EDEXT_FONTS		0x300
@@ -128,6 +118,5 @@ typedef struct sTable
  int32_t      ShiftY;       //
 } edTable;
 
-#define EDEXT_SIZE_FILENAME 256
 #pragma pack(pop)
 #endif

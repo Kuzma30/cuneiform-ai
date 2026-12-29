@@ -84,27 +84,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 //Значения нижеследующих констант нельзя менять. Они используются для побитового сравнени
-# define VISIBLE_LINE      0
-# define HIDE_LINE         1
-# define GRAYED_LINE       2
-# define DOTTED_LINE       4
-# define DASHED_LINE       8
-# define DOUBLED_LINE      16
-# define NORMAL_LINE       0	// дублирует
 
 
 
 typedef struct tagStructBool16
 {
 //////////////////////////////////////////
-#define    BIT_0                      0x01
-#define    BIT_1                      0x02
-#define    BIT_2                      0x04
-#define    BIT_3                      0x08
-#define    BIT_4                      0x10
-#define    BIT_5                      0x20
-#define    BIT_6                      0x40
-#define    BIT_7                      0x80
 //////////////////////////////////////////
 	char Type;
 	char Visible;
@@ -126,9 +111,6 @@ typedef struct tagCommon
 	int16_t count;
 	Point32 Vertex[MaxNum];
 // Almi 18.04.00
-#define POS_NEGTABCAP   0x00000001 // Вероятный негативный заголовок таблицы
-#define POS_NEGTXTCAP   0x00000002 // Вероятный негативный заголовок текста
-#define POS_MATCH       0x00000004 // Используется в программе сравнения фрагментации
 	uint32_t Flags;
 } COMMON;
 

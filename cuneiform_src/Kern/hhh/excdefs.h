@@ -67,7 +67,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 #pragma pack(push,1) // Byte align
 
-#define REXC_VERSION_CODE   1
 // c_comp in H\struct.h OLD TIGER
 //-------------------- component in kit --------------------------
 typedef struct tagExtComponent
@@ -90,7 +89,6 @@ typedef struct tagExtComponent
 #define ch_stick     16     // vertical bar component
 #define ch_great     32     // great component
 #define ch_merge     64     // merged components
-#define ch_notltr   128     // not letter or punctuation
  uchar cs;              // recognition case (see bellow)        *
  uchar pidx;            // proportional index (ref.)            *
  int16_t nvers;           // number of alternative versions, 0 - none !!
@@ -102,13 +100,8 @@ typedef struct tagExtComponent
  uchar ends;             // number of free ends
  uchar reasno;           // proportional criteria messages
  uchar large;            // large type
-#define REXC_ch_underlined   0x01       // component was underlined
-#define REXC_ch_taken        0x02       // taken to line at dust_ini
 // Almi added //
     /*  for 'RCM'  */
-#define ch_spec_put_comp  0x04     // nonstandard comp for string
-#define ch_del_top_comp   0x08     // 2 comp. was vert.united; need to delete top's part
-#define ch_del_bot_comp   0x10     // 2 comp. was vert.united; need to delete bot's part
 #define ch_cut_left       0x80
 #define ch_cut_right      0x40
     /*  for 'FRH' internal work  */
@@ -207,7 +200,6 @@ typedef struct tagExcControl
          #define Ex_ExtraComp            0x00000001
             // 1 - result -> ExtComponent+...
             // 0 - just frames, not intervals -> ExcBox[]
-         #define Ex_DumpFile             0x00000002
             // unused: the dump file was dropped
          #define Ex_EvnRecog             0x00000004
             // additionally, recognizing all comps without evn

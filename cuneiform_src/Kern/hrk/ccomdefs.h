@@ -60,7 +60,6 @@
 #include "recdefs.h"
 #pragma pack (push,8)
 
-#define CCOM_VERSION_CODE   1
 #define CCOM_DUST_SIZE      8
 //-------------------- user blocks      --------------------------
 struct _USER_BLOCK {
@@ -89,7 +88,6 @@ struct _CCOM_comp {
 #define CCOM_CH_LETTER     2      // letter type
 #define CCOM_CH_DUST       4      // dust type
 #define CCOM_CH_PUNCT      8      // punctuation
-#define CCOM_CH_STICK     16      // vertical bar component
 #define CCOM_CH_GREAT     32      // great component
 #define CCOM_CH_MERGE     64      // merged components
 #define CCOM_CH_NOTLTR   128      // not letter or punctuation
@@ -102,7 +100,6 @@ struct _CCOM_comp {
 	uchar large; // large type :
 #define CCOM_LR_UNDERLINED  1   // component was underlined
 #define CCOM_LR_TAKEN       2   // taken to line at dust_ini
-#define CCOM_LR_LINEREP     4   // store line representation
 #define CCOM_LR_KILLED      8   // killed component
 	uchar scale; // scale of the component
 #define CCOM_LONGLINES      128 // int16 end, int16 len
@@ -112,7 +109,6 @@ struct _CCOM_comp {
 	int16_t numcomp;
 	CCOM_USER_BLOCK * user_block; // user information
 	// 24
-#define CCOM_USER_NO    0
 	struct _CCOM_comp * next_comp; // goto next comp from the global list
 	RecVersions *vers; // recognition collection
 	// 32
@@ -134,8 +130,6 @@ typedef struct _lnhead {
 	uint16_t flg; // flags of free beg and free end
 #define CCOM_l_fbeg     0x20
 #define CCOM_l_fend     0x80
-#define CCOM_l_cbeg     0x02
-#define CCOM_l_cend     0x08
 } CCOM_lnhead;
 typedef struct _lnhead CCOM_linerep; // alias
 

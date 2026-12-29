@@ -63,7 +63,6 @@
 #include <cstdint>
 #define WR_MAX_HEIGHT   64
 #define WR_MAX_WIDTH    128
-#define WR_SMALL_LET    8
 
 #define arrnum(a)       (sizeof(a)/sizeof(a[0]))
 
@@ -150,7 +149,6 @@ typedef struct tag_access_tab {
 #define NCELL           256
 #define ALL_CELLS       (NCELL-1)
 #define ENTRIES         24
-#define FREECELL        0xffff
 #define SIGNATURE       "Fast access table2"
 	uint16_t access_tab[NCELL][ENTRIES];
 	uint16_t all_access[256];
@@ -164,10 +162,6 @@ typedef struct tag_version {
 	int16_t prob; // probability
 	int16_t aux; // working var
 	uint16_t recsource :2; // Who is recognize
-#define src_letter      0
-#define src_full        1
-#define src_3x5         2
-#define src_ev          3
 	uint16_t mixp :1; // prob was fixed
 	int16_t xo :2, yo :2;
 } Version;

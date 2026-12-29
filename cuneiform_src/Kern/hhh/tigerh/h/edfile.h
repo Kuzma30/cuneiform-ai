@@ -84,7 +84,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define SS_TABL_CONFORM_SIZES 0x10
 #define SS_GROUP_WORDS 0x11
 #define SS_GROUP_SYMBOLS 0x12
-#define SS_PARAGRAPH	 0x15
 #define SS_BORDER        0x16
 #define SS_TABLE_HEADER  0x17
 #define SS_LIST_OF_FRAGMENTS 0x18
@@ -224,8 +223,6 @@ struct border
     {
     uchar code;          /* 0x16 SS_BORDER             */
     uchar type;          /* 1 - left                   */
-#define b_vert 1	/* 2 - right                  */
-#define b_hor  4	/* 4 - top                    */
 			/* 8 - bottom                 */
     int16_t  length;        /* Length of border in pixels */
     int16_t  x,y;           /* Coordinates of line begin  */
@@ -285,10 +282,6 @@ struct fragm_disk_descr
  int16_t height;                          /* height of fragment         */
  int16_t w_width;                         /* Q.w_width of fragment      */
  char type;
-#define FD_TYPE_TEXT 0
-#define FD_TYPE_PICT 1
-#define FD_TYPE_TABLE 2
-#define FD_TYPE_EMPTY 3
 
  uchar kegl;                           /* kegl for following fragm    */
  uchar font;                            /* font ~~~~~~~~~~~~~~~~~~    */
@@ -300,46 +293,19 @@ struct fragm_disk_descr
 
 typedef struct text_ref	EDREM;
 
-#define SSR_HUGE		0    /* Internal remark about huge letter */
 
 /* Seria within broken line: first - BROKEN_X, last - BROKEN_W  */
-#define SSR_BROKEN_BASELINE	1
-#define SSR_BROKEN_HEIGHT	2
-#define SSR_BROKEN_X		3
-#define SSR_BROKEN_W		4
 
 /* Seria about line: first - LINE_FN, other - optional  */
 #define SSR_LINE_FN		5
-#define SSR_LINE_PARAGRAPH	6
-#define SSR_LINE_TYPE		7
-#define SSR_LINE_INDENT		8
-#define SSR_LINE_NPIECES        9
-#define SSR_LINE_FICT		16
-#define SSR_LINE_BULIND		23
-#define SSR_LINE_X		24
-#define SSR_LINE_W		25
-#define SSR_LINE_BASELINE	26
-#define SSR_LINE_HEIGHT		27
 
 /* Seria about fragment: first - FRAG_TYPE      */
 #define SSR_FRAG_TYPE		10
-#define SSR_FRAG_BASE		11
-#define SSR_FRAG_X		12
-#define SSR_FRAG_W		13
-#define SSR_FRAG_N		14
-#define SSR_FRAG_SN		17
-#define SSR_FRAG_REL		18
-#define SSR_FRAG_Y   		19
-#define SSR_FRAG_H		20
 #define SSR_FRAG_PNUM		21
-#define SSR_FRAG_COLXW		28
 
 #define SSR_FRAG_END		15	/* end of fragments list  */
 
 /* Misceleneaus  */
 
-#define SSR_LINE_NUMBER		22	/* Internal line number  */
-#define SSR_WORD_BOLD           32      /* density of word */
-#define SSR_SHEET_TYPE          33      /* type of sheet */
 
 #include "edext.h"

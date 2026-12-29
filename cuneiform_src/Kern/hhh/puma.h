@@ -75,7 +75,6 @@ extern "C" {
 
 #pragma pack (push,8)
 
-#define PUMA_MAXNAME 260
 
 typedef void (*FNPUMA_ProgressStart)(void);
 typedef void (*FNPUMA_ProgressFinish)(void);

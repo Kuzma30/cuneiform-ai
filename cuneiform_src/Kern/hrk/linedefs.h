@@ -97,12 +97,7 @@ typedef struct tagLINE_COM
 
 //Line flags (from LNS):
       #define LI_NOISE      0x00000001   // is a noise line
-      #define LI_ATTACHED   0x00000002   // Line  confidently
                                          // attached to form element
-      #define LI_SMARTSWEEP 0x00000004   // must smartly dissolve it from image
-      #define LI_CRUDESWEEP 0x00000008   //
-      #define LI_SWEEP (LI_SMARTSWEEP | LI_CRUDESWEEP)
-      #define LI_DOT        0x00000010   //
       #define LI_COVERED    0x00000020   // always with LI_NOISE
 	/*****  Выставляются верификатором линий.  *****/
 		// Либо только один из следующих, либо ни одного. Если ни одного, то

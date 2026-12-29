@@ -98,7 +98,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 //Andrey - 20030620 - flags from frhdefs.h
 //----------------------------------------
-         #define  FFC_EMPTY         0x0001
             // cell is empty, in this case rcFill should contain:
             // rcFill.left =<leftmost> ?<field.left> :<prev_char>.rcFill.right+1;
             // rcFill.right=<rightmost>?<field.right>:<next_char>.rcFill.left-1;
@@ -107,9 +106,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
             // so, rcFill width should strictly equals to width of space!
 
          // cell in real coordinates is determined by rcCell:
-         #define  FFC_CELL                   0x0002 // rcCell initialized
-         #define  FFC_CELL_STRONG_TOPBOTTOM  0x0004 // if rcCell initialized
-         #define  FFC_CELL_STRONG_LEFTRIGHT  0x0008 // if rcCell initialized
 
       ////////////////////////////////////////////
       // разметка знакомест от шрифтового дораспознавания:
@@ -131,34 +127,25 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
       ////////////////////////////////////////////
       // разметка знакомест от контекста
-         #define  FFC_CON_CONFIRMED    0x800000
             // первая альтернатива однозначно подтверждена
 
-         #define  FFC_CON_TWIN         0x400000
             // несколько первых альтернатив укладываются в близкие кластеры и плохо различимы
 
-	      #define  FFC_CON_ALERT        0x200000
             // знакоместо сомнительно
             // но не настолько, чтобы однозначно забраковать
 
-	      #define  FFC_CON_REJECT       0x100000
             // результат сегментации и распознавания знакоместа забракован шрифтом
 
-	      #define  FFC_CON_CHANGE       0x080000
             // произвел замену первой альтернативы
 
       ////////////////////////////////////////////
       // разметка знакомест от FRH
-         #define  FFC_STR_BEG          0x80000000
             // начало строки
 
-         #define  FFC_STR_END          0x40000000
             // конец строки
 
-	      #define  FFC_DBT_BEG          0x20000000
             // начало сомнительного фрагмента
 
-	      #define  FFC_DBT_END          0x10000000
             // конец сомнительного фрагмента
 
 	  int16_t  nClust;      // возврат - номер лучшего кластера

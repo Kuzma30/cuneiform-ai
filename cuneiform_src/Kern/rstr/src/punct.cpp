@@ -67,7 +67,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "struct.h"
 #include "func.h"
-#define PUNCT_CORRECTION0 //Loginov
 //#define SAVE_FEAT //Loginov
 #include "ligas.h"
 #include "lang.h"
@@ -81,7 +80,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define HPERMIN 4
 #define KEGM    14
-#define FEAT_SIZE 40
 
 static puchar rstr;
 static int16_t italic;

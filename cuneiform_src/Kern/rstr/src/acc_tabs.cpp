@@ -570,11 +570,6 @@ static char tbdf[]={    // starts at 'space'
 // 32 - d,b,h (may be above b1)
 /*
 #define c_bs_b1a    1      // agrees to be at  b1
-#define c_bs_b2a    2      //                  b2
-#define c_bs_bt     4      //                  't' level
-#define c_bs_t      8      // 't' only  (letters)
-#define c_bs_b1up   16     // may be above b1
-#define c_bs_round  32
 */
    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 // 0

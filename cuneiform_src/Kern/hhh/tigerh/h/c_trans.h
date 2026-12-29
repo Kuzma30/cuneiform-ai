@@ -65,7 +65,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *             __MAC__    - Macintosh                                 *
  **********************************************************************/
 #ifndef _C_TARNSLATOR_
-  #define _C_TRANSLATOR_
 
  ////////////////////////////////////////////////////////////////////////
 //  For Watcom C 10.5

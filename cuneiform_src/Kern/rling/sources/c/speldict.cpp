@@ -135,8 +135,6 @@ static uchar *ndptr; /* pointer to current vertex in  */
 /* -- Positional tree node fields. ---------------------------------- */
 
 #define VERTP_SIZE      3
-#define VERTP_CONT      VERTV_CONT                  /* Boolean */
-#define VERTP_NOTERM    VERTV_NOTERM                /* Boolean */
 #define VERTP_EXIST(p)  ((uint16_t)((*(p))&0x04))       /* Boolean */
 #define VERTP_SHIFT0(p) ((uint16_t)((*(p)) >> 3))       /* uint16_t */
 #define VERTP_SHIFT1(p) ((uint16_t)(*(p+1)))            /* uint16_t */
@@ -154,9 +152,6 @@ static uchar *ndptr; /* pointer to current vertex in  */
 /* -- Pointer tree node account fields. ----------------------------- */
 
 #define ACCOUNT_SIZE        1
-#define ACCOUNT_CONT        VERTV_CONT              /* Boolean */
-#define ACCOUNT_TAIL        POSTFICS_TAIL           /* Boolean */
-#define ACCOUNT_ACCNT       POSTFICS_ACCNT          /* Boolean */
 #define ACCOUNT_WRDTERM(p)  ((uint16_t)((*(p))&0x08))   /* Boolean */
 #define ACCOUNT_FREQ(p)     ((uint16_t)((*(p)) >> 5))   /* uint16_t */
 
@@ -165,7 +160,6 @@ static uchar *ndptr; /* pointer to current vertex in  */
 /* ADDR_SIZE not a valid value!!!                              */
 /* ADDR may be interpreted differently in the current context. */
 
-#define ADDR_CONT      VERTV_CONT                   /* Boolean */
 #define ADDR_TAIL      POSTFICS_TAIL                /* Boolean */
 #define ADDR_LTH(p)    ((uint16_t)((*(p))&0x04))        /* Boolean */
 #define ADDR_SHIFT0(p) ((uint16_t)((*(p)) >> 3))        /* uint16_t */
@@ -175,7 +169,6 @@ static uchar *ndptr; /* pointer to current vertex in  */
 
 /* -- Tailset element fields. --------------------------------------- */
 
-#define TAILSET_SIZE 1
 #define TAILSET_CH(p)       ((char)((*(p))&0x3F))   /* char */
 #define TAILSET_TAILEND(p)  ((uint16_t)((*(p))&0x80))   /* Boolean */
 

@@ -71,53 +71,20 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 // -256 colors - planar VGA //
-#define SHIFT_SAVE1_1(mask )	if( c&mask )	*p  = 0x01;  p++;
-#define SHIFT_SAVE1_2(mask )	if( c&mask )	*p |= 0x02;  p++;
-#define SHIFT_SAVE1_3(mask )	if( c&mask )	*p |= 0x04;  p++;
-#define SHIFT_SAVE1_4(mask )	if( c&mask )	*p |= 0x08;  p++;
-#define SHIFT_SAVE1_5(mask )	if( c&mask )	*p |= 0x10;  p++;
-#define SHIFT_SAVE1_6(mask )	if( c&mask )	*p |= 0x20;  p++;
-#define SHIFT_SAVE1_7(mask )	if( c&mask )	*p |= 0x40;  p++;
-#define SHIFT_SAVE1_8(mask )	if( c&mask )	*p |= 0x80;  p++;
 
-#define SAVE_TEXT1(ind) c1<<=1; c2<<=1; c3<<=1; c4<<=1; c5<<=1; c6<<=1; c7<<=1; c8<<=1; \
-        if( text[ind]&0x01 ) c1 |= 1;    \
-        if( text[ind]&0x02 ) c2 |= 1;    \
-        if( text[ind]&0x04 ) c3 |= 1;    \
-        if( text[ind]&0x08 ) c4 |= 1;    \
-        if( text[ind]&0x10 ) c5 |= 1;    \
-        if( text[ind]&0x20 ) c6 |= 1;    \
-        if( text[ind]&0x40 ) c7 |= 1;    \
-        if( text[ind]&0x80 ) c8 |= 1;
 
 
 // -16 colors - planar EGA //
-#define SHIFT_SAVE2_1(mask )	if( c&mask )	*p  = 0x1;  p++;
-#define SHIFT_SAVE2_2(mask )	if( c&mask )	*p |= 0x2;  p++;
-#define SHIFT_SAVE2_3(mask )	if( c&mask )	*p |= 0x4;  p++;
-#define SHIFT_SAVE2_4(mask )	if( c&mask )	*p |= 0x8;  p++;
 
-#define SAVE_TEXT2(ind) c1<<=1; c2<<=1; c3<<=1; c4<<=1; \
-												if( text[ind]&0x1 ) c1 |= 1;    \
-												if( text[ind]&0x2 ) c2 |= 1;    \
-												if( text[ind]&0x4 ) c3 |= 1;    \
-												if( text[ind]&0x8 ) c4 |= 1;
 
 // 4 colors - CGA //
 
 
 // -4 colors - planar CGA //
-#define SHIFT_SAVE4_1(mask )	if( c&mask )	*p=0x1;  p++;
-#define SHIFT_SAVE4_2(mask )	if( c&mask )	*p|=0x2; p++;
 
-#define SAVE_TEXT4(ind) c1<<=1; c2<<=1;              \
-												if( text[ind]&0x1 ) c1 |= 1; \
-												if( text[ind]&0x2 ) c2 |= 1;
 
 // 2 colors - Monochrom //
-#define SHIFT_SAVE8(mask )	if( c&mask )	*p=0x1; p++;
 
-#define SAVE_TEXT8(ind) c<<=1; if( text[ind]==0x1 )		c |= 1;
 // can be EXPORT
 
 

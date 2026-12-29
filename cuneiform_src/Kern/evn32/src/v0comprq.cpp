@@ -92,7 +92,6 @@ void recog_one();
 
 #define cs_3_3			2	// less than 3*3 envelope size
 #define cs_dash_defis_size	4	// dash or defis only by size
-#define cs_may_cut		6	// merged components, detected by size
 #define cs_punct_sw_size	8	// punctuation detected by size and
 					// extended sidewais
 #define cs_stick_by_size	10	// stick by size: height/4 >= width
@@ -101,18 +100,12 @@ void recog_one();
 #define cs_punct_sq_size	14	// punctuation detected by size and
 					// has a square envelope
 #define cs_mult_ev		16  // multiple answer by events only
-#define cs_notltr_toll		18	// not a letter by events and no permit
 					// for cutting because the component is toll
 #define cs_letter_ev		22	// perfect letter by events
-#define cs_net_toll		24	// net toll component
 #define cs_net_cut		26  // net wide enough for cutting component
 #define cs_one_line_ltr         28	// one line letter recognized by features
-#define cs_one_line_notltr	30	// one line component not recognized
-#define cs_features_ltr		32	// about one line component perfectly
 					// determinated after features analizis
-#define cs_features_mult	34	// about one line component determinated as
 					// multiple possibilities letter
-#define cs_features_not		36	// about one line component - events and
 					// features gives almost different answers
 #define cs_comma_dot		38	// determined as comma or dot by
 					// comma_dot criterium

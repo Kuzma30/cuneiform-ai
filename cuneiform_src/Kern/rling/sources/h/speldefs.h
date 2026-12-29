@@ -109,11 +109,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define RIGHT                  1
 #define LEFT                   0
 #define FRAGM_EL_TYPE          3
-#define NUM_ALLOC              10
-#define HOME                   0x47
 #define END                    0x4f
-#define ESC                    0x011B
-#define BS                     0x08
 #define TAB                    0x09
 #define RETURN                 0x0D
 #define DEL                    0x53
@@ -124,35 +120,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define LINE                   2
 #define YES                    1
 #define NO                     0
-#define MAX_DEFAULT_PROB       240
-#define MARK_5                 240
-#define MARK_4                 200
-#define MARK_3                 150
-#define MARK_2                 50
-#define TIF_COL_COEFF          8
-#define TIF_ROW_COEFF          14
 #define LAST_LETTER            -1
 ///////#define BUFSIZE 8192
 #define MAX_STRING_LTH         80
-#define TEXT_ACTIVE            1
-#define TIF_ACTIVE             0
-#define BAD_LEVEL              241
-#define BSPACE                 0xE
-#define DELTA_ATTR             60
-#define ED_READ                0
-#define ED_WRITE               1
 #define SPACE                  0x20
-#define NONSPACE               0
 #define ON                     1
 #define OFF                    0
-#define TINY                   1
 #define LARGE                  0
 #define UPPER                  0
 #define LOWER                  1
-#define LEFT_MOVE              1
-#define RIGHT_MOVE             2
-#define UP_MOVE                4
-#define DOWN_MOVE              8
 #define OFF                    0
 #define ON                     1
 
@@ -166,10 +142,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //////////////////////////////////////////////////////////////////////////////
 //                    E D C O N V   C O N S T A N T S                      //
 //////////////////////////////////////////////////////////////////////////////
-#define EDBUFF                 1024      /*  edroot - ed     */
-#define RECLEV                 0.6       /* num of BLANK / all length */
-#define ATDBL                  3
-#define MAXWRDBUFF             38
 #define BLANK                  (uchar)bad_char
 #define CR                     (uchar)0xFF
 #define TRADEMARK              0X7E
@@ -182,16 +154,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define Stop                   2          /* proc reply: stop loop routine     */
 #define Ok                     1          /* proc reply: OK (cond is satisfied)*/
 #define No                     0          /* proc reply: BAD (not satisfied)   */
-#define DIG_DEFAULT_FRC        7
-#define MAX_DEFAULT_PROB       240
-#define MIN_SURE_PROB          240
-#define MARK_5                 240
-#define MARK_4                 200
-#define MARK_3                 150
-#define MARK_2                 50
-#define MARK_1                 0
-#define VRBD                   (DWORD)0x300
-#define BADFORDIN              MARK_4      /* level of "bad character"  */
 /**************************************************************************/
 /* VOCABULARY: constant definitions.                                      */
 /**************************************************************************/
@@ -427,10 +389,6 @@ struct sheet_disk_descr
  char tabl[17];
 };
 
-#define FD_TYPE_TEXT 0
-#define FD_TYPE_PICT 1
-#define FD_TYPE_TABLE 2
-#define FD_TYPE_EMPTY 3
 
 #pragma pack(pop)
 
@@ -586,29 +544,12 @@ typedef struct word_descr_in_voc
       } WTOKEN;
 /*********************      CONTEXT FLAGS      *****************************/
 
-#define  C_UNREC  0x01        /* Left/right word has unrecognized context  */
-#define  C_STBEG  0x02        /* Word is the first in statement            */
-#define  C_STEND  0x02        /* Word is the last in statement             */
-#define  C_FIRST  0x04        /* Left word is the first in statement       */
-#define  C_LOW    0x08        /* Left/right word consists of low letters   */
-#define  C_CAP    0x10        /* Left/right word consists of Cap letters   */
-#define  C_NAME   0x20        /* Left/right word is name                   */
-#define  C_MIXED  0x40        /* Left/right word consists of Cap,low,digits*/
-#define  C_DIG    0x80        /* Left/right word is pure digital           */
 
 /***********************      uint16_t   FLAGS     *****************************/
 
-#define  W_BAD    0x01       /*  Word has unrecognized symbols             */
-#define  W_DELIM  0x02       /*  Word has delimeters                       */
-#define  W_CHECK  0x04       /*  Means that it is worth to process this wrd*/
                  /*  during the second pass                    */
-#define  W_LOW    0x08       /*  Word consists of totally low letters      */
-#define  W_CAP    0x10       /*  Word consists of totally capital letters  */
-#define  W_NAME   0x20       /*  Word has first Cap & other low letters and*/
                  /*  there is no statm  terminators before it  */
-#define  W_MIXED  0x40       /*  Word consists of Cap,low digit and it is  */
                  /*  not name or first word in statement       */
-#define  W_DIG    0x80       /*  Word consists of totally digits.          */
 
 /***************************************************************************/
 /*           Vocabulary vertex structure ( 8 bytes , near pointers )       */
@@ -666,12 +607,7 @@ typedef struct
 /*
 #define  MAX_WORD_SIZE 32
 */
-#define  VOC_DOWN  1
-#define  VOC_RIGHT 2
-#define  VOC_UP    3
 #define  NO        0
-#define  MAX_PAGE  (long)(MAX_VOC_SIZE/3*2)
-#define  NPCDEF    60
 /*======================================================================*/
 
  struct super_ed
@@ -868,7 +804,6 @@ typedef struct super
      uint16_t         buf_size;
      uint16_t              lth;
         };
-#define TRE_BUF_SIZE 0xA000
   struct tif_state
           {
        uint16_t          shift;    /*  shift (in tif lines ) */
@@ -876,18 +811,11 @@ typedef struct super
        uint16_t       buf_size;
        uint16_t            lth;
      } ;
-#define TIF_BUF_SIZE 0x7000
- #define CHECKVOC  0
- #define CHECKTRE  0
- #define CHECKTIF  0
 
-#define TEMPVOCFILE "t:\\tmp.voc"
  /*******************************************************************/
 
        /*  Constants for fill_raster()         */
 
-#define CONV_MAP   1           /*      invert   source raster          */
-#define NOCONV_MAP 0           /*  not invert    ---""---              */
 
 
 #define FIR_CHECKED 1               /*             spelling is done    */
@@ -910,9 +838,7 @@ char  *find_byte_flag(void);
   /* prob allowed to use the estimation of alt, pos,...  */
 #define PROB_ALLOWED 199
   /* min prob to be sure in the back_recog result (BOX) */
-#define PROB_SURE 200
   /* ...... ??       */
-#define PROB_BLUE 150
 //////////////////////////////////////////////////////////////////////////////
 // Diferences for correct words
 // Allex 26.04.99             rise MD_for_not_name
@@ -923,7 +849,6 @@ char  *find_byte_flag(void);
 #define MD_for_first_in_name  60
 #define MD_for_first          50
 //////////////////////////////////////////////////////////////////////////////
-#define DIF_for_stat_repl     2 /* if difference between attributes of     */
                                 /* alternatives is less than this one,     */
                                 /* alternatives may be subsituted one by another*/
 /* ======================== */
@@ -1363,15 +1288,8 @@ typedef struct partstr
 /* ====================================================================== */
 /*                      Part rejection multipliers:                       */
 /* ====================================================================== */
-#define RMpart_no   49
-#define RMpart_max_blank  RMobj_max_blank
-#define RMpart_minlth_low RMobj_min_lth
 
-#define RMpart_minlth_cap RMobj_min_lth+1
-#define RMpart_minlth_nam RMobj_min_lth+1
 /*
-#define RMpart_minlth_cap RMobj_min_lth
-#define RMpart_minlth_nam RMobj_min_lth
 */
 #define RMpart_blank_pen 80
 
@@ -1401,16 +1319,9 @@ typedef struct partstr
 /* ====================================================================== */
 /*                      Object evaluation multipliers:                    */
 /* ====================================================================== */
-#define VMobj_blank      50    /* negative: blanks exist */
-#define VMobj_spsp       50    /* negative               */
-#define VMobj_hyphen     50    /* negative               */
-#define VMobj_gc         30    /* negative               */
-#define VMobj_alt_nmb     1    /* negative: total nmb    */
 /* ====================================================================== */
 /*                      Word evaluation multipliers:                      */
 /* ====================================================================== */
-#define VMwrd_stop 61       /* negative */
-#define VMwrd_no   35       /* negative */
 #define VMwrd_min  15       /* positive - negative (min to accept)     */
 #define VMwrd_sure 25       /* positive - negative (mark+mark_doubt)   */
                 /* (min to be sure if no alternative words)*/
@@ -1423,33 +1334,19 @@ typedef struct partstr
 #define VMwrd_repl_alt      5  /* negative: special replacement done      */
 #define VMwrd_gc_alt        7  /* negative: glue-cut            done      */
 #define VMwrd_change        5  /* negative: change of word      done      */
-#define VMwrd_propind_pen  10  /* negative: penalty by proportion-ty index*/
-#define VMwrd_doubt_pen    17  /* negative: default penalty for doubt     */
 #define VMwrd_delim        30  /* negative: delimeter in a word chain     */
 #define VMwrd_alts          2  /* negative: not first alts are presented  */
 /* ====================================================================== */
 /*                      Position evaluation multipliers:                  */
 /* ====================================================================== */
-#define VMpos_max_prob   50  /* positive: max prob among alts */
-#define VMpos_blank      40  /* negative: it's blank          */
-#define VMpos_spsp       30  /* negative:     suspected space */
-#define VMpos_hyphen     30  /* negative                      */
-#define VMpos_gc         10  /* negative: glue-cut possible   */
-#define VMpos_alt_nmb     5  /* negative                      */
 /* ====================================================================== */
 /*                      Letter evaluation multipliers:                    */
 /* ====================================================================== */
-#define VMalt_contxt_ok     9  /* positive: context of ltr = cont of pos  */
-#define VMalt_dif          15  /* negative: distance from 1-st in alt-list*/
-#define VMalt_prob         40  /* positive: original probability          */
-#define VMalt_probBOX      40  /* positive: probability by BOX            */
-#define VMalt_repl         30  /* negative: special replacement done      */
 /* ====================================================================== */
 
 /*********************************************************/
 #define R_H 48          /* raster height */
 #define R_W 128         /* raster width (in dots) */
-#define R_WB R_W/8      /* raster width (in bytes) */
 #define R_S R_H*R_W/8   /* raster size */
 
 
@@ -1457,27 +1354,14 @@ typedef struct partstr
 /* #define WIDE1_LETTER  0.55 */        /*  see spellart.c */
 /* #define NARROW_LETTER 0.2  */        /*  see spellart.c */
 
-#define WIDE_LET1 19
-#define WIDE_LET2 10
-#define WIDE1_LET1 55
-#define WIDE1_LET2 100
-#define NARROW_LET1 2
-#define NARROW_LET2 10
 
 /**********************************************************/
 #define batch_run sp_batch_run
 //#define list sp_list
 //#define tableBOX sp_tableBOX
 
-#define  STAT_ERR           0x1   /* no static vocabilary */
-#define  DYN_ERR            0x2   /* cannot open a dynamic vocabilary */
 #define  TWICE_ERR          0x3   /* spelling rerun on the page */
-#define  MEM_ERROR          0x4   /* no enough memory */
 #define  WRONG_FILE         0x5   /* incorrect ed-file */
-#define   NO_PAGE           0x6   /* no ed-file */
-#define  REREC_ERR          0x7   /* recognition error */
-#define VOC_NOTLOADED       0x8   /* can not load one of vocabulary from list file */
-#define VOC_TOOLARGELIST    0x9   /* too many vocs engaged ( more than 8) */
 /************************************************************/
 /****                   STATISTIC COLLECTION             ****/
 /************************************************************/
@@ -1487,14 +1371,12 @@ typedef struct stat_of_replace
       int16_t     no;
     } RSTAT;
 
-#define RST_BUFF_SIZE  12
 
 typedef struct wordstack
     { WTOKEN  * * last;
       int16_t          depth;
     } WSTACK;
 
-#define MAX_WSTACK_DTH 1000
 
 //#include "msgerr.h"
 

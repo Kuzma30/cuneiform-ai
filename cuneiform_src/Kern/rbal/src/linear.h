@@ -84,12 +84,9 @@ typedef struct baseline_struct B_LINES;
 
 typedef struct bas_acc_tg {int16_t row, cnt[4];} bas_acc_t;
 typedef struct hi_ac_t { int16_t all, b1, a1, b2, a2, bc; } hi_ac;
-#define TRSBAD   10     // treshold to treat letter as bad
 #define TRSWEAK  70     // treshold to treat letter as doubtful
 #define TRSPNLT  120    // penalty to be treated as reason to cut
 #define TRSCUT   36     // penalty to be treated as cut
-#define TRSINFL  18     // influence by small/cap type of solid cell
-#define PROP_MAX 20	// VERY TALL PATTERN criterium
 
 
 

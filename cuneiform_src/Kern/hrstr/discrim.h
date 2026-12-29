@@ -66,7 +66,6 @@
 #define UNDEF     131  // angle undefined
 #define THIN            120  // density coefficient
 #define BOLD            200  // density coefficient
-#define DUMMY_VAL	0x3333
 
 struct rst {
 	unsigned char * raster;

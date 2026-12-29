@@ -72,7 +72,6 @@
 #define TYPE_NormalRazrezZone		CPAGE_GetInternalType("TYPE_NormalRazrezZone")
 
 # define ROOTS_QUANTUM			1024
-#define k_cut 1.8
 
 extern int medium_h;
 

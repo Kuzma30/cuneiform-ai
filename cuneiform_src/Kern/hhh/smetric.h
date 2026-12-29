@@ -85,7 +85,6 @@ SMetric_FUNC(Bool32) SMetric_GetExportData(uint32_t dwType, void * pData);
 SMetric_FUNC(Bool32) SMetric_SetImportData(uint32_t dwType, void * pData);
 /////////////////////////////////////////////////////////////
 
-#define SMetric_BLOCK_TYPE CPAGE_GetInternalType("TYPE_DESC")
 
 
 typedef enum

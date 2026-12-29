@@ -74,7 +74,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "struct.h"
 #include "cutstr.h"
 
-#define iFINE_CONST  4
 
 typedef struct elidx
  {
@@ -122,6 +121,5 @@ struct str_servBOX
 typedef struct str_servBOX servBOX;
 
 #define mBOX SBOX.matrBOX.vect
-#define vmBOX SBOX->matrBOX.vect
 
 #endif

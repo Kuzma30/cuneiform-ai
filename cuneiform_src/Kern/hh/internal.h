@@ -65,8 +65,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
       #else
          #ifndef PPS_WIN
             #define PPS_WIN
-            #define PPS_WIN16 // 16-bit Windows
-	    #define WIN16
          #endif
       #endif
    #endif
@@ -92,9 +90,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    #endif
 
    #ifdef __BORLANDC__
-      #define BITS_16
    #else
-      #define BITS_32
    #endif
 
    #if defined( PPS_WIN ) || defined( PPS_WIN32 )
@@ -104,12 +100,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
       #  endif
       #else //  assumed 32 bit && VC
       #  ifndef _WINDOWS_
-      #     define WIN32_EXTRA_LEAN
-      #     define WIN32_LEAN_AND_MEAN
 
-      #     define NOSERVICE // no service control manager, include "winsvc.h" directly if need
-      #     define NOIME     // no input method manager, include "ime.h" directly if need
-      #     define NOMCX     // no modem extensions, include "mcx.h" directly if need
 
 //      #     include <windows.h>
       #     include "win_mini.h"
@@ -127,16 +118,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    #endif
 
    #define CONSOLE   stdConsole
-   #define CONSOLE_is_stdConsole
-   #define CONSOLE_IF( statm )   if(statm) stdConsole
 
    #include<assert.h>
 
-   #define ifret( cond ) \
-      {  if (!(cond)) { stdSetError( ER_INTERNAL, #cond, __FILE__, __LINE__); return; } }
 
-   #define ifret0( cond ) \
-      {  if (!(cond)) { stdSetError( ER_INTERNAL, #cond, __FILE__, __LINE__); return 0; } }
 
    #ifndef __XMACROS_H
    #include "xmacros.h"

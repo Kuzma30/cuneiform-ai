@@ -82,14 +82,8 @@ static int16_t long_line( puchar seg,int16_t w,int16_t line,int16_t part);
 #define NUM_LINES       5       /* число линий                  */
 #define NUM_OFF_LIN    	4	/* max num of skip lines	*/
 #define DIST_LIN        4	/* max различие в длине 	*/
-#define EMPTY_LIM	8	/* пустая линия			*/
-#define LEN_DIST	2	/* число байтов линии для поиска*/
 
-#define A_NR 0                  /* тип "не определен"		*/
-#define A_S  1			/* тип "сериф"     		*/
 #define A_C  2                  /* тип "скругление"		*/
-#define A_A  4                  /* тип "угол"      		*/
-#define A_E  8                  /* тип "пустой"    		*/
 #define N_C  16			/* тип "нет скругления"		*/
 
 

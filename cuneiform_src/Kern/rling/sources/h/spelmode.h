@@ -73,7 +73,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*********************************************************************/
 /****************** Static  dictionary config  ***********************/
 
-#define   APF_IN_BEG     /* Apostrof is a first in decoding list -prev dict*/
 
 #undef   APF_IN_TAIL     /* Apostrov is a last in decoding list -new dict  */
 
@@ -91,9 +90,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #undef   RECOGTEST
 #undef   ANOTHER_FILE        /* output to page0.ed */
 #undef   V_RECOG             /* post spelling recog */
-#define  BATCH
-#define   DYNVOC              /* dynamic vocabulary */
-#define  BASE_VOC
 
 
 /*********************     Debugging printing  ***********************/

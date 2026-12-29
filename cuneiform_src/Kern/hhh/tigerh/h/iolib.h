@@ -64,14 +64,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "c_types.h"
 
-#define TG_STREAM  1
 #define TB_STREAM  2
-#define ED_STREAM  3
-#define TX_STREAM  4
-#define DB_STREAM  5
-#define IM_STREAM  6
 #define VC_STREAM  7
-#define WK_STREAM  8
 
 #ifdef PC_TYPE
 
@@ -82,34 +76,16 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <sys/types.h>
 //#include <bios.h>
 
-#define BO_CREAT      O_CREAT|O_TRUNC|O_BINARY|O_RDWR,S_IREAD|S_IWRITE
-#define BO_READ       O_RDONLY|O_BINARY
 #define BO_READ_TEXT  O_RDONLY|O_TEXT
-#define BO_RDWR       O_RDWR|O_BINARY
-#define BO_CREAT_FL   O_CREAT|O_TRUNC|O_BINARY|O_RDWR
-#define BO_READ_FL    O_RDONLY|O_BINARY
-#define BO_RDWR_FL    O_RDWR|O_BINARY
-#define BO_I_FL       S_IREAD|S_IWRITE
-#define BO_WRITE      O_WRONLY|O_BINARY
-#define DIRSEP        '/'
 
 # else
 
 #include <stdlib.h>
 #include <fcntl.h>
 
-#define BO_CREAT      O_CREAT|O_TRUNC|O_BINARY|O_RDWR,0
-#define BO_READ       O_RDONLY|O_BINARY
 #define BO_READ_TEXT  O_RDONLY|O_TEXT
-#define BO_RDWR       O_RDWR|O_BINARY
-#define BO_CREAT_FL   O_CREAT|O_TRUNC|O_BINARY|O_RDWR
-#define BO_READ_FL    O_RDONLY|O_BINARY
-#define BO_RDWR_FL    O_RDWR|O_BINARY
-#define BO_I_FL       0
-#define BO_WRITE      O_WRONLY|O_BINARY
 #define S_IREAD       0
 #define S_IWRITE      0
-#define DIRSEP        ':'
 #define O_TEXT        0
 
 #endif
@@ -120,14 +96,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define TGFILELTH  my_filelth
 #define TGOPEN     my_open
-#define TGFOPEN    my_fopen
 #define TGREAD     my_read
-#define TGWRITE    my_write
 #define TGCLOSE    my_close
-#define TGSEEK     my_seek
-#define TGSIZE     my_chsize
 #define TBOPEN     my_table_op
-#define TGREMOVE   my_file_rem
 
 // 08-14-93 02:49pm, Mike
 #define TBFOPEN     my_table_fop

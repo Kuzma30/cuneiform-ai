@@ -82,12 +82,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "resource.h"
 #include "ctcclasses.h"
 //////////////////////////////////////////////////////////////////////Memory alloc
-#define   ALLOC                new
 #define   FREE                 delete
-#define   PRIVATE_NEW          new
-#define   PRIVATE_DELETE       delete
-#define   GLOBAL_NEW           new
-#define   GLOBAL_DELETE        delete
 //////////////////////////////////////////////////////////////////////////////////
 // The CFIO module itself: memory blocks, open files and storages (several files kept as one).
 class StorageManager

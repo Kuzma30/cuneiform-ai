@@ -64,7 +64,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // CRtfFragRect document
 //#include <afxtempl.h>
 
-#define GLOBAL_DEBUG_AND_DRAWON
 
 class CRtfFragRect// : public CObject
 {

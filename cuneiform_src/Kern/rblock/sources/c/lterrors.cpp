@@ -69,7 +69,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *              LTERRORS.C - common purposes data and routines              *
  *                                                                          *
  ***************************************************************************/
-#define __LTERRORS__
 
 //# include <conio.h>
 # include <stdio.h>

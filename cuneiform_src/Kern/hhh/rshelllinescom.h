@@ -77,11 +77,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define VerticalLine     0
 #define HorizantalLine   1
 
-#define HalfOtstup       4
-#define Otstup           4
 #define MaxNumber        4
 
-#define MIN_H_NO_CLEAN  10
 
 #include "cline.h"
 
@@ -238,9 +235,6 @@ public:
 /////////////////////////////////////////////////////////////////////////////
 // Component's class
 
-#define  InitialPointHasCrossPoint  1  //defines for Component
-#define  MiddleHasCrossPoint        2
-#define  EndPointHasCrossPoint      4
 /*
 class RSHELLLINES_API CComponent:public CObject
 {
@@ -284,10 +278,6 @@ public:
 //#define LI_Pointed      0x00001000          // точечная
 
 // For Status
-#define ST_Unknown      0x00000000 			//
-#define ST_Basil_Short  0x00000001			//
-#define ST_Good         0x00000002          //
-#define ST_Bad          0x00000004          //
 
 /////////////////////////////////////////////////////////////////////////////
 // Line's class
@@ -510,13 +500,7 @@ RSHELLLINES_FUNC(Bool32)    RSL_CorrectDoubleLines(CLINE_line hLine1, CLINE_line
 RSHELLLINES_FUNC(Bool32)    RSL_SplitLine(CLINE_line hLine, CLINE_container hContainer);
 
 //possible return values for RSL_VerifyShortLine
-#define RSL_IS_LINE 0
-#define RSL_BIG_ANGLE_DIFF 1
-#define RSL_NO_COMP_FOUND 2
-#define RSL_BAD_RASTER_FORM 3
-#define RSL_BAD_LINE_PARAMS 4
 
-#define MAX_CROSS_POINTS 4
 
 RSHELLLINES_FUNC(int32_t)    RSL_VerifyShortLine(CPDLine pLine, CCOM_handle hCCOM, PAGEINFO* page_info, uchar lang, uchar debug_flags, int32_t *cross_point = NULL);
 RSHELLLINES_FUNC(Bool)  SL_GetRaster(Rect32* rect, uchar** ppData, PAGEINFO* page_info/*, CIMAGEBITMAPINFOHEADER* image_info*/); //

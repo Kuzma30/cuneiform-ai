@@ -99,7 +99,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	#	include "paraline.h"
 	#endif
 
-	#define H_FLT_LEN  (int)16
 //	#define V_FLT_LEN  (int)16
 
 

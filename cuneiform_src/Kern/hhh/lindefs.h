@@ -59,17 +59,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "wind32.h"
 
-#define FILE_PCX         900
-#define ONLY_STRETCH     910
-#define ONLY_LINE        911
-#define ONLY_BOX_LINE    912
-#define NO_RASTER        920
-#define YES_RASTER       921
-#define YES_OUT_LIN      930
-#define NO_OUT_LIN       931
-#define YES_OUT_BIN      940
-#define NO_OUT_BIN       941
-#define ID_USER          999
 
 typedef struct lines_par{
   int vmaxwid;

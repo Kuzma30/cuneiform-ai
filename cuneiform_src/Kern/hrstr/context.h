@@ -105,7 +105,6 @@ typedef struct din_var {
 #define BONUS       16        // bonus for probability
 #define MONUS       50        // antibonus for probability
 #define MONUS1I     20        // antibonus for 1-i-l case
-#define BONUS01      6        // bonus for 0 and 1 for neigboring digits
 #define BONUS_SLASH  30       // bonus or monus for SLASH being between
 // two letters
 #define MAX_VERS      8             // maximal number of alternatives
@@ -134,7 +133,6 @@ typedef struct din_var {
 /******  Context Penalties:  **********/
 #define REFUSE_BOUND     66      // Refuse boundary for version selection
 #define ADM_PROB         120
-#define CONS_VOWEL_JMP   50    // penalty for conson. letter after 'l' and
 // for vowel letter after 'I'
 #define TITLE_JMP        25      // after dot small letter penalty
 #define BON_DIG_CHAR     50
@@ -148,10 +146,6 @@ typedef struct din_var {
 #define  LOWER_C           'c'
 #define  AFTER_C            1
 /****** Numeral object Processing Variants *********/
-#define VAR_1st      1
-#define VAR_2nd      2
-#define VAR_3rd      4
-#define VAR_09th     8
 #define CONTINUE_ACTION     0
 #define NO_ACTION           1
 /***** Common variables and functions **********/

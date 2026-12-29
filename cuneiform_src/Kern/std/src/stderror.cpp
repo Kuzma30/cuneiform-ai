@@ -69,7 +69,6 @@ typedef struct tagStdErrorEx     // internal usage
    int32_t    nErrNum; // для проверки - была затерта или нет
 } _StdErrorEx;
 
-#define _LoopLen 16
 
 
 

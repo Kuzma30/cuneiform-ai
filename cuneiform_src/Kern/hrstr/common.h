@@ -54,7 +54,6 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-#define OLEG_DIS 1   //пропорциональный критерий в Leo
 
 //FIELD_INFO - База данных по текущему полю. Определяется в Rcm.cpp.
 //Для использования в других файлах должна быть объявлена как
@@ -67,19 +66,6 @@ typedef struct tagFIELD_INFO
   Bool LINret;          //флаг: базовые линии определены LINDefineLines
   Bool HandRec;         //рукописное распознавание
   uint32_t Style;
-#define FIS_DONT_GLUE      1  //не клеить
-#define FIS_DONT_CUT       2  //не резать
-#define FIS_PRINTED        4  //печатное поле
-#define FIS_NDX            8  //индексное поле
-#define FIS_OBLIGATORY    16  //поле не может быть пустым
-#define FIS_DIGIT         32  //цифровой алфавит
-#define FIS_PASPORT       64  //поле "паспорт"
-#define FIS_PUNCT        128  //допускается пунктуация
-#define FIS_MATRIX       256  //матричный (DOS) принтер
-#define FIS_DIRTY        512  //грязное поле
-#define FIS_FUSE        1024  //рассыпанное поле
-#define FIS_MIX         2048  //может быть написано от руки или напечатано
-#define FIS_SPACED      4096  //символы разделены пробелами
   ALPHA_TABLE  AlphaTable;    //алфавит
   int32_t LetWidth;             //оценка для ширины буквы
   int32_t MinLetWidth;
@@ -99,19 +85,6 @@ typedef struct tagFIELD_INFO
   int32_t    xFlags;
 } FIELD_INFO;
 
-#define not_glue        (FieldInfo.Style & FIS_DONT_GLUE)
-#define not_cut         (FieldInfo.Style & FIS_DONT_CUT)
-#define printField      (FieldInfo.Style & FIS_PRINTED)
-#define bIndexField     (FieldInfo.Style & FIS_NDX)
-#define not_empty_field (FieldInfo.Style & FIS_OBLIGATORY)
 
-#define digitField    (FieldInfo.Style & FIS_DIGIT)
-#define pasportField  (FieldInfo.Style & FIS_PASPORT)
-#define PunctPresence (FieldInfo.Style & FIS_PUNCT)
-#define smatrix        (FieldInfo.Style & FIS_MATRIX)
-#define dirty_field   (FieldInfo.Style & FIS_DIRTY)
-#define fuse_field    (FieldInfo.Style & FIS_FUSE)
 
-#define HandRecog   (FieldInfo.HandRec)
-#define Presence(x) (FieldInfo.AlphaTable[x])
 #define linOK       (FieldInfo.LINret)

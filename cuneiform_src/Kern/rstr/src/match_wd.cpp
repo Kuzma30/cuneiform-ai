@@ -78,8 +78,6 @@ extern uchar mwInput[];
 #define LINE_WIDTH 8000            //line length in pixels
 #define LINE_HEIGHT RASTER_HEIGHT
 #define MAXINT16 0x7FFF
-#define MAXWORD32 0xFFFFFFFF
-#define RELY 220
 
 #define middle(C)  ( (C)->r_col -1 + (((C)->w+1)>>1) )
 #define lefter(C,x)  ( middle(C) < (x) )
@@ -126,7 +124,6 @@ typedef struct tagCutAdd
 
 
 
-#define MAX_CUT_POINT LINE_WIDTH/8
 #define vers_list (vers_pool.node)
 
 

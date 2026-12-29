@@ -128,13 +128,9 @@ typedef struct
                       };
 #endif
 
-#define MAX_LIN 16
-#define MAX_WID 16
 #define MAX_NM  8
-#define MAX_NM1 1
 #define  LIMI  60
 
 
-#define MAX_ABC1 41
 
 

@@ -97,10 +97,8 @@
 
 
 #define ABCSIZE  66             /* size of alfabet <= 64          ??? */
-#define POS_ROOT 0x07           /* mask on 3 first buits in VERTV ??? */
 
 #define MAX_WORD_SIZE 32        /* Maximal lth of word <-> tree depth */
-#define MAXLEVEL      2         /* Depth of positional subtree        */
 
 /* --- Key type for search in the dictionary. ----------------------- */
 

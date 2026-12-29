@@ -67,8 +67,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "minmax.h"
 
 #define POROG_TEST 5
-#define POROG_SAME 3
-#define POROG_SMES 8
 
 extern const	int  Num11[256];
 extern InfoCluster infoClusterStat[MAXWEICLUS];

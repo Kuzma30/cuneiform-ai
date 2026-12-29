@@ -58,8 +58,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define MAX_TM_COMPS 8
 #define MAX_TM_PROB  200
 #define NEW_TM 1
-#define NEW_OcOr 1
 #define topCR 1
-#define UP_DIGITS1
 
 void TM_control (void);

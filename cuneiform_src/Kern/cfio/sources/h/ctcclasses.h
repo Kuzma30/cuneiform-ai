@@ -85,8 +85,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //
 #define                 CFIO_MEMORY_GLOBAL           0x0001
 #define                 CFIO_MEMORY_LOCK             0x0002
-#define                 CFIO_MEMORY_UNUSED           0x0004
-#define                 CFIO_MEMORY_FREE             0x0008
 
 // A block of memory CFIO has allocated.
 class MemoryEntry : public EntryHeader
@@ -115,17 +113,10 @@ typedef MemoryEntry *PCTCMemoryHeader, **PPCTCMemoryHeader;
 #define                CFIO_FILE_OPEN                      CFIO_GF_OPEN
 #define                CFIO_FILE_WRITE                     CFIO_GF_WRITE
 #define                CFIO_FILE_READ                      CFIO_GF_READ
-#define                CFIO_FILE_APPEND                    CFIO_GF_APPEND
 #define                CFIO_FILE_BINARY                    CFIO_GF_BINARY
-#define                CFIO_FILE_COMMIT                    CFIO_GF_COMMIT
-#define                CFIO_FILE_EXIST                     CFIO_GF_FILE
-#define                CFIO_FILE_ATTACHED                  CFIO_GF_STORAGE
 #define                CFIO_FILE_IN_MEMORY                 CFIO_GF_IN_MEMORY
 #define                CFIO_FILE_TEMPORARY                 CFIO_GF_TEMPORARY
 #define                CFIO_FILE_LOCKED                    CFIO_GF_LOCKED
-#define                CFIO_FILE_SEEK_CUR                  CFIO_GF_SEEK_CURR
-#define                CFIO_FILE_SEEK_BEG                  CFIO_GF_SEEK_BEG
-#define                CFIO_FILE_SEEK_END                  CFIO_GF_SEEK_END
 // An open file in CFIO's list of files.
 class FileEntry : public EntryHeader
 {

@@ -108,7 +108,6 @@ typedef unsigned long int near *	PDWORD;
 # define F5      0x3f
 # define F6      0x40
 # define F7      0x41
-# define F8      0x42
 # define F9      0x43
 # define F10     0x44
 
@@ -596,7 +595,6 @@ void main (int16_t argc, char **argv)
                                 (field[x][y] & ~DELETABLE_MASK) \
                                     <= white_color)
 
-# define SET_PIXEL(x, y)       (field[x][y] = BLACK_COLOR)
 # define CLEAR_PIXEL(x, y)     (field[x][y] = (field[x][y] & DELETABLE_MASK) |\
                                    white_color)
 
@@ -616,14 +614,9 @@ void main (int16_t argc, char **argv)
 # define PP8     (IS_PIXEL (x - 1, y))
 
 # define DP      (IS_DELETABLE (x, y))
-# define DP1     (IS_DELETABLE (x - 1, y - 1))
-# define DP2     (IS_DELETABLE (x, y - 1))
-# define DP3     (IS_DELETABLE (x + 1, y - 1))
 # define DP4     (IS_DELETABLE (x + 1, y))
 # define DP5     (IS_DELETABLE (x + 1, y + 1))
 # define DP6     (IS_DELETABLE (x, y + 1))
-# define DP7     (IS_DELETABLE (x - 1, y + 1))
-# define DP8     (IS_DELETABLE (x - 1, y))
 
 # define PATH_LEN   8
 static int16_t path_x [PATH_LEN] = { -1,  0,  1,  1,  1,  0, -1, -1 };

@@ -98,9 +98,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ///////////////////////
 // error code
-#define ER_P2_NO_ERROR  0
-#define ER_P2_NO_RECOG  1
-#define ER_P2_MEMORY    4
 
 
 

@@ -113,9 +113,6 @@ public:
   void ReleaseChildren() { m_interval.ReleaseChain(); }
 };
 
-#define  InitialPointHasCrossPoint  1  //defines for Component
-#define  MiddleHasCrossPoint        2
-#define  EndPointHasCrossPoint      4
 
 class LineComponent;
 

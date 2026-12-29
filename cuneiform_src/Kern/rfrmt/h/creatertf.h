@@ -75,7 +75,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //Fragment output types
 #define FOT_SINGLE            0
 #define FOT_FRAME             1
-#define FOT_SINGLE_IN_COLUMN  2
 
 //Fragment types
 #define FT_TEXT               0

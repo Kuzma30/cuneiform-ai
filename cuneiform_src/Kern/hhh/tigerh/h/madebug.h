@@ -88,5 +88,4 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 void HeapCheck (char *pFilename, int nLine);
 void HeapDump (char *pFilename, int nLine, char *pListFilename);
 
-# define HCHECK() (HeapCheck (__FILE__, __LINE__))
 # endif

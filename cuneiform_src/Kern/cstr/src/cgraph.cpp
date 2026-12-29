@@ -63,16 +63,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "cgraph.h"
 
 ///////////////////////////////////////////////////////////////////////////////
-#define FILE_VER 1
-#define LINE_VER 2
-#define IDTEXT_LEN 16
 
-#define CGRAPH_ERR_WRITE  CSTR_ERR_WRITE
-#define CGRAPH_ERR_READ   CSTR_ERR_READ
-#define CGRAPH_ERR_OPEN   CSTR_ERR_OPEN
-#define CGRAPH_ERR_PARAM  CSTR_ERR_VALUE
-#define CGRAPH_ERR_MEMORY CSTR_ERR_NOMEMORY
-#define CGRAPH_ERR_FILE   CSTR_ERR_OPEN
 
 
 /////////////////////////////////////////////////////////////////////////////////////////

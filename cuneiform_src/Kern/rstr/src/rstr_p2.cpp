@@ -1307,7 +1307,6 @@ static int32_t IsTwinCluster(int nClus, uchar name, uchar *tName)
 #define v_bs1 1   // на первой базовой
 #define v_bs2 2   // на второй
 #define v_bs3 4
-#define v_bs4 8
 ////////////////
 #define v_capital 2
 #define v_small   1

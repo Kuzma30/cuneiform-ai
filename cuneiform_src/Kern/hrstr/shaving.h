@@ -65,7 +65,6 @@ struct ShaveState
 };
 extern ShaveState shave_st;
 
-#define USE_HALL_ALGORITHM
 
 #define WIDTH  shave_st.SHAVE_CELL->w
 #define HEIGHT shave_st.SHAVE_CELL->h
@@ -78,7 +77,6 @@ extern ShaveState shave_st;
 			 ((*R((x),(y)) & (0x80 >> ((x) % 8))) != 0 || \
 			  (*F((x),(y)) & (0x80 >> ((x) % 8))) != 0))
 
-#define SET_PIXEL(x,y)	   (*R(x,y) |= 0x80 >> ((x) % 8))
 #define CLEAR_PIXEL(x,y)   (*R(x,y) &= (unsigned char)~(0x80 >> ((x) % 8)))
 
 #define SET_DELETABLE(x,y) (*F(x,y) |= 0x80 >> ((x) % 8))

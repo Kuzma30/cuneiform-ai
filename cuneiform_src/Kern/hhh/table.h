@@ -80,9 +80,6 @@ typedef enum
 typedef struct tagTABLE_LINE_DESC
 {
         int32_t   Level;
-#define TLT_UnKnown       0x00 //- ничего не означает
-#define TLT_Rough         0x01 //- правильная линия, не пытаться сократить
-#define TLT_UnSure        0x02 //- ничего пока не означает
 	char    Type;              // need types will be described
 	char    reserv[3];
 }TABLE_LINE_DESC;
@@ -112,7 +109,6 @@ typedef struct tagTABLE_SPECIAL_PROPERTIES
 	char    nSpecVertex;   // кол-во особых узлов
 	char    Hori[5];       // номер табличной гориз.линии
 	char    Vert[5];       // номер табличной гориз.линии
-#define    NON_CELL_VERTEX          0x01
 	char    Type[5];       // характер особенности узла
 }TABLE_SPECIAL_PROPERTIES;
 /*---------------------------------------------------------------------------*/
@@ -149,10 +145,7 @@ typedef struct tagTABLE_DESC
 	/*  Прочее  */
 	TABLE_SPECIAL_PROPERTIES   SpecProp;
 	char    iSet; //номер сета, которому
-#define TTD_None          0x00 //- никакой, в сете она одна
 #define TTD_AsInImage     0x01 //- простая
-#define TTD_ByLogic       0x02 //- средняя
-#define TTD_Maximal       0x03 //- максимально подробная
         char    TypeTablDetail; // тип детализации
         char    Active; // 0 - пассивная, 1 - активная в сете
 	char    reserv[253];

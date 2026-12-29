@@ -74,12 +74,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "rpic.h"
 
 ////////////////////////////////////////////////////////////////////////////////
-#define LOGFILENAME_COMP "rom_comp.log"
-#define RESFILENAME_COMP "rom_comp.res"
-#define LOGFILENAME_PICT "rom_pict.log"
-#define RESFILENAME_PICT "rom_pict.res"
-#define LOGFILENAME_BLOCKS "rom_BLOCKS.log"
-#define RESFILENAME_BLOCKS "rom_BLOCKS.res"
 
 # define ROOTS_QUANTUM			1024
 # define MinHeightOfLetter 10

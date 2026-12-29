@@ -71,7 +71,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "layout.h"
 # include "my_mem.h"
 /************************************** Remove function
-# define BLOCKS_LINKS_QUANTUM       8
 # define BLOCKS_LINKS_QUANTUM_MASK  7
 # define BLOCKS_LINKS_QUANTUM_SHIFT 3
 

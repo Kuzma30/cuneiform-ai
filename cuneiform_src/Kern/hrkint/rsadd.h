@@ -97,10 +97,6 @@ typedef uchar* (*FNRSADD_get_aliases)(uchar letter, uchar language,
 		uchar alias_class);
 RSADD_FUNC(uchar*) RSADD_get_aliases( uchar letter, uchar language, uchar alias_class);
 // 3	RSADD_GETALIASCLASS	класс родственных символов
-#define RSADD_as_none       0
-#define RSADD_as_equal      1
-#define RSADD_as_alias      2
-#define RSADD_as_similar    4
 typedef uchar (*FNRSADD_get_alias_class)(uchar letter, uchar language);
 RSADD_FUNC(uchar) RSADD_get_alias_class(uchar letter,uchar language);
 // 4 RSADD_KILL_DUSTS		уничтожить лишние дусты

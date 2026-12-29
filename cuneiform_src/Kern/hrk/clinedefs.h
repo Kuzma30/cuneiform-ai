@@ -56,11 +56,7 @@
 
 #include "linedefs.h"
 
-#define CLINE_HorizantalLine   1
-#define CLINE_VerticalLine     0
 
-#define CLINE_HalfOtstup       4
-#define CLINE_Otstup           8
 
 #define CLINE_MaxVerticsNumber        4
 
@@ -109,9 +105,6 @@ typedef struct CutPoint_Data_struct {
 
 typedef const DCutPoint* CPDCutPoint;
 
-#define  CLINE_InitialPointHasCrossPoint  1  //defines for Component
-#define  CLINE_MiddleHasCrossPoint        2
-#define  CLINE_EndPointHasCrossPoint      4
 
 typedef struct Component_Data_struct {
 	Bool32 CrossPointFlag;

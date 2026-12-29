@@ -87,10 +87,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //  имеет смысл при необходимости отловить глюки так как падает при попытке
 //  принять dust за letter
 #define err_pnlet(c)       //((c))->nextl=((c))->prevl=(cell*)(0xffff0000)
-#define err_pnnextlet(c)   //((c))->nextl=             (cell*)(0xffff0000)
-#define err_pnprevlet(c)   //((c))->prevl=             (cell*)(0xffff0000)
 #define err_pncell(c)      //((c))->next =((c))->prev =(cell*)(0xffff0000)
-#define err_pnnextcell(c)  //((c))->next =             (cell*)(0xffff0000)
 #define err_pnprevcell(c)  //((c))->prev =             (cell*)(0xffff0000)
 // AK!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 //#define err_pnlet(c)  ((c))->nextl=((c))->prevl=(cell*)(0xffff0000);
@@ -140,8 +137,6 @@ typedef struct box_struct BOX;
 
 // Values of boxflag:
 
-#define BOXMARK 	1	// flag for temporary box marking
-#define BOXPICTURE 	2	// the picture box - only header in the box is true
 #define BOXFREEBEG	0x30	// line start type mask
 #define BOXFREEEND 	0xc0	// line end type mask
 //	The 'boxfreebeg' and 'boxfreeend' bites has following meaning:
@@ -190,7 +185,6 @@ struct comp_struc
 #define ch_stick     16	    // vertical bar component
 #define ch_great     32	    // great component
 #define ch_merge     64	    // merged components
-#define ch_notltr   128	    // not letter or punctuation
  uchar cs;	        // recognition case (see bellow)
  uchar pidx;	        // proportional index (ref.)
  int16_t nvers;		// number of alternative versions
@@ -280,13 +274,7 @@ struct cell_struc
 #define c_db_solid  128    // BOX_solid letter not penalized
  uchar basflg;
 #define c_bs_b1a    1      // agrees to be at  b1
-#define c_bs_b2a    2      //                  b2
-#define c_bs_bt     4      //                  't' level
-#define c_bs_t      8      // 't' only  (letters)
-#define c_bs_b1up   16     // may be above b1
-#define c_bs_round  32
 #define c_bs_cap    64     // capital shape
-#define c_bs_done   128
  char bas1;
  char bas2;
  char bas3;
@@ -309,7 +297,6 @@ struct cell_struc
 #define c_cg_cut        16+32  // cut somewhere
 #define c_cg_cutacc     8+16+32 // cutted accent
 #define c_cg_just       64  // just created
-#define c_cg_cutoff    128  // ignore "cutted" flags at glue attempt
   uint16_t flg;  // flag of cell
 #define c_f_let	 	1	// letter component
 #define c_f_bad     2   // badly recognized
@@ -333,13 +320,10 @@ struct cell_struc
  uchar reasno;    // proportional criteria messages
 #define c_rn_right	1	// right refuse by proportions
 #define c_rn_left	2	// left refuse by proportions
-#define c_rn_pi		4       // this is a dot of some 'i'
  uchar keg;      // kegel
  uchar font;     // font properties
 #define c_fp_ser        1       // serific
 #define c_fp_gelv       2       // helvetic
-#define c_fp_bold       4       // bold
-#define c_fp_light      8       // light
 #define c_fp_it         16      // italic
 #define c_fp_str        32      // stright
 #define c_fp_undrln     64      // underlined
@@ -353,25 +337,12 @@ struct cell_struc
 #define NO_INCLINE 10000 // not init incline
  c_comp *complist;   // if no envelope - list of envelopes
  uchar bas_acc;       // cell's relations with bases
-#define c_ba_b1  1    // accepted  to b1
-#define c_ba_b2  2    // accepted  to b2
 #define c_ba_killed 4 // temporary: all versions killed by linear
-#define c_ba_chance 8 // one more chance for cut version
  int16_t left;            // left  of main part (without accent)
  int16_t right;           // right of main part (without accent)
  uchar shape;
-#define c_shp_cap   1
-#define c_shp_stick 2
-#define c_shp_stb1  4
-#define c_shp_small 8
-#define c_shp_dbh   32
-#define c_shp_b1up  16
  uchar rus_eng_word; // information for RUS/ENG manipulations
 #define ruseng_no      0  // russian
-#define ruseng_rus     0  // russian
-#define ruseng_re      1  // russian or english
-#define ruseng_eng     2  // english
-#define ruseng_alt     3  // many alternates
  uchar broken_II;    // II configuration
  uchar language;
  uchar pos_inc;
@@ -481,7 +452,6 @@ struct rule_struct
  struct POINT_S beg,end;
  uchar width;
  uchar type;
-#define VERT_LN  0
 #define HOR_LN   1
 #define UNDRLN   2
 #define FRM_LN   4
@@ -496,8 +466,6 @@ typedef struct frame_struct FRAME;
 #endif  // _SNAP_
 //--------- Piter 08-17-95 06:58pm for Sheets -----------------
 
-#define FDSIZE    1024  // Full number of fragments
-#define TO_FDF(i) ((i)<FDSIZE ? (i):0)
 
 struct FragmentDescriptor {
       int16_t  user_num;  // Number of USER

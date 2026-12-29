@@ -64,27 +64,21 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define MAX_LINES 64	// maximum number of shortened lines in component
 #define MAX_CELLS_IN_LIST 8
-#define MAX_VERS_BOX 8
 #define MERGE1 0x1
 #define MERGE2 0x2
 #define SPLIT  0x4
 #define CONT   0x8
 #define MAX_HOR 128
-#define MAX_VERT 30
 
 #define MAX_GLUE_COMP 8
-#define LEFT_DISTANCE_MAX  10	// in % of width of letter
 #define LEFT_DISTANCE_MIN  20
 #define RIGHT_DISTANCE_MIN 10
-#define RIGHT_DISTANCE_MAX 20
 
 #define GFbadl   2      // may involve bad  at left side
 #define GFbadr   1
 #define GFsrc    4      // cell OR newcell to be used for makerast
-#define GFndd    8      // don't disriminate by dust
 ///////// #define GFfinal  128    // decision will be treated as final
 #define GFcut    64     // pattern produced by cut (not by Tiger)
-#define GFtiger  32     // pattern estimated by Tiger
 
 #define GRdust 4        // dust has been cut
 #define GRflo  8        // {0OoQD} - not to be cut
@@ -96,7 +90,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define GAown  16       // try to estimate as is
 #define GABOXR  32       // BOX REQURED (not only allowed)
 #define GABOXs  64       // BOX sticks REQURED (not only allowed)
-#define GABOXt  128      // BOX estimate TIGR versions (not to apply full BOX)
 #define GAallest GAbox+GAsur+GAown
 
 struct andrew
@@ -204,7 +197,6 @@ static_assert(sizeof(union Work) <= 8192, "union Work does not fit in rcm.cpp st
 #define Ed_lines	W.cp.c.c_lines
 #define path		W.cp.c.c_path
 #define odrans          W.cp.c.c_odrans
-#define pa8             W.cp.c.c_pa8
 #define path_lth	W.cp.c.c_path_lth
 #define S_flag		W.cp.c.c_S_flag
 #define	less_vertices	W.cp.c.c_less_vertices
@@ -214,8 +206,6 @@ static_assert(sizeof(union Work) <= 8192, "union Work does not fit in rcm.cpp st
 #define	s_height	W.cp.c.c_s_height
 #define	t_width_b	W.cp.c.c_t_width_b
 #define	t_height	W.cp.c.c_t_height
-#define	cut_flag	W.cp.c.c_cut_flag
-#define	best_cut_point	W.cp.c.c_best_cut_point
 #define s_raster	W.cp.c.c_s_raster
 #define	t_line_ptr	W.cp.c.c_t_line_ptr
 #define	max_line	W.cp.c.c_max_line
@@ -224,22 +214,13 @@ static_assert(sizeof(union Work) <= 8192, "union Work does not fit in rcm.cpp st
 
 // cutpoint
 #define bodies		W.cp.u.a.a_bodies
-#define footes		W.cp.u.a.a_footes
-#define heades		W.cp.u.a.a_heades
 #define linums		W.cp.u.a.a_linums
 #define linumsx	        W.cp.u.a.a_linumsx
-#define Totalth	        W.cp.u.a.a_Totalth
-#define Exbody		W.cp.u.a.a_Exbody
-#define Exfoot		W.cp.u.a.a_Exfoot
-#define Exhead		W.cp.u.a.a_Exhead
 #define bestc		W.cp.u.a.a_bestc
 #define best		W.cp.u.a.a_best
 #define bestx		W.cp.u.a.a_bestx
 #define bestxr		W.cp.u.a.a_bestxr
 #define bestxh		W.cp.u.a.a_bestxh
-#define bestv		W.cp.u.a.a_bestv
-#define bestvx		W.cp.u.a.a_bestvx
-#define bestvc		W.cp.u.a.a_bestvc
 #define Exbn		W.cp.u.a.a_Exbn
 #define Exfn		W.cp.u.a.a_Exfn
 #define Exhn		W.cp.u.a.a_Exhn
@@ -261,13 +242,10 @@ static_assert(sizeof(union Work) <= 8192, "union Work does not fit in rcm.cpp st
 #define extrn		W.cp.u.a.a_extrn
 #define Startp		W.cp.u.a.a_Startp
 #define Endp		W.cp.u.a.a_Endp
-#define botflag         W.cp.u.a.a_botflag
 #define nmax1           W.cp.u.a.a_nmax1
 #define nmax2           W.cp.u.a.a_nmax2
 #define bsnx            W.cp.u.a.a_bsnx
 #define FlM             W.cp.u.a.a_FlM
-#define Axhead          W.cp.u.a.a_Axhead
-#define Axfoot          W.cp.u.a.a_Axfoot
 #define Eahn            W.cp.u.a.a_Eahn
 #define Eafn            W.cp.u.a.a_Eafn
 #define lastmax         W.cp.u.a.a_lastmax
@@ -288,7 +266,6 @@ static_assert(sizeof(union Work) <= 8192, "union Work does not fit in rcm.cpp st
 #define	fl_ptr		W.cp.u.e.e_fl_ptr
 #define	sl_ptr		W.cp.u.e.e_sl_ptr
 #define	segm_ptr	W.cp.u.e.e_segm_ptr
-#define	vert_ptr	W.cp.u.e.e_vert_ptr
 #define	meet_flag	W.cp.u.e.e_meet_flag
 #define	wr_vertex_flag	W.cp.u.e.e_wr_vertex_flag
 

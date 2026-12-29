@@ -124,7 +124,6 @@ void   Signal(void);
 
  // if numpoint > level_grey*POROG_IDEAL  - remove this grey point
 #define POROG_IDEAL 10
-#define POROG_HALF  25
 #ifdef _L1DIST_
  #define MAXINCLUS 127
 #else

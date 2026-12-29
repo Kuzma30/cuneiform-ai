@@ -67,7 +67,6 @@
  *              LTERRORS.C - common purposes data and routines              *
  *                                                                          *
  ***************************************************************************/
-#define __LTERRORS__
 
 # include <stdio.h>
 # include <stdlib.h>

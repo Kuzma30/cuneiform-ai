@@ -98,7 +98,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*
 * Dib Header Marker - used in writing DIBs to files
 */
-#define DIB_HEADER_MARKER   ((uint16_t) ('M' << 8) | 'B')
 
 
 //==============   Определение кол-ва картин на странице  ======================

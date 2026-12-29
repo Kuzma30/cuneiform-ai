@@ -1010,7 +1010,6 @@ static int MoveAllLeft(uchar *inBuf,int xbyte,
 
 /////////////
 #define    MAX_GLUE  16
-#define    POROG_STOP 4
 
 static RECBOU bestStack[MAX_GLUE];
 static int  inBestStack=0;

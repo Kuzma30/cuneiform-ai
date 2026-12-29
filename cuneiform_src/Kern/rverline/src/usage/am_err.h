@@ -67,23 +67,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define RV_DOUBT       3   // DOUBT  не все в порядке, но не форс-мажор
 #define RV_POSITIVE    4   // TRUE   все в порядке, ответ положительный
 #define RV_NEGATIVE    5   // TRUE   все в порядке, ответ отрицательный
-#define RV_CONTINUE    6   // TRUE   все в порядке, продолжаем алгоритм
 /*---------------------------------------------------------------------------*/
 #define ER_ROUGH_NONE                0   // все в порядке
-#define ER_ROUGH_OTHER_LIBRARY       1   // ошибка другой библиотеки
-#define ER_ROUGH_NOT_SUCH_ERROR_CODE 2   // нет такого кода ошибки
 #define ER_ROUGH_CALL_REFUSED        3   // вызов функции проигнорирован
 #define ER_ROUGH_NORMAL              4   // моя ошибка
 /*---------------------------------------------------------------------------*/
-#define ER_DETAIL_NONE               0   // все в порядке
 #define ER_DETAIL_WAS_YET_INIT       1   // уже была инициализация
 #define ER_DETAIL_WAS_NOT_INIT       2   // еще не было инициализации
 #define ER_DETAIL_BAD_UNICAL_NUMBER  3   // плохой уникальный номер
-#define ER_DETAIL_TOO_MUCH_CALLS     4   // плохой уникальный номер
-#define ER_DETAIL_NOT_MADE_SUCH_DATA 5   // не изготовляю такие данные
-#define ER_DETAIL_NO_COMMENT         6   // без комментариев
 #define ER_DETAIL_EMPTY_FUNC         7   // функция-пустышка
-#define ER_DETAIL_MAKET_FUNC         8   // функция-макет (выдуман.вход.данные)
 #define ER_DETAIL_BAD_PARAMETRS      9   // плохие параметры
 #define ER_DETAIL_NO_MEMORY         10   // нет памяти
 #define ER_DETAIL_FUNC_CPAGE        11   // ошибка функции из 'CPAGE'

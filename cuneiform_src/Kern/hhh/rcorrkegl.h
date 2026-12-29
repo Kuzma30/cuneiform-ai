@@ -88,9 +88,7 @@ RCK_FUNC(Bool32) RCORRKEGL_CorrectKegl(int32_t version);
 
 
 // error codes
-#define RCORRKEGL_ERR_MIN                2048
 #define RCORRKEGL_ERR_NO                 2048
 #define RCORRKEGL_ERR_NOTIMPLEMENT       2049
-#define RCORRKEGL_ERR_MAX                2049
 
 #endif

@@ -62,8 +62,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //typedef unsigned char uchar;
 
 
-#define SUB_ZN
-#define SUB_FRM
 	#ifdef WIN_MOD
 	    #define FUL
 	#endif
@@ -91,11 +89,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define FIRST 0
 #define NEXT 1
 
-#define MAX_SYM_WORD 100
 #define PAR_FUL struct h_par_ful
 
-#define PROC_SPELL 15
-#define PROC_OPEN  14
 
 #define MAX_VALUE 10
 
@@ -329,29 +324,18 @@ void image_r(SRECT *b);
 //---КОРРЕКТОР ПО ОДНОРОДНОСТИ
 //Возможные языки слова
 #define RUS 0
-#define LAT 1
 //Признаки Ц/Б
-#define CHIF 0
 #define LET 1
 //Верхний/нижний регистры
 #define UPP 0
 #define LOW 1
 //Возможные позиции знакомест в слове
 #define FIRST 0
-#define FIRST_NEXT 1
 #define MIDDLE 2
-#define DELIMITER 3
-#define NO_LET 4
 //Значения параметра Action
 #define TEST 0
-#define CORR 1
 
-#define PRECIS 2
 
-#define MAX_CLUST 64
-#define MAX_CLUST_COM 9
-#define MAX_CLUST_ONE 9
-#define MAX_ELEM_CLUST 19
 
 typedef int (*REGLE)(uchar kod);
 

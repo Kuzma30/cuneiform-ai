@@ -71,10 +71,7 @@ Bool digital_last_context(void);
 
 
 
-#define ALPHA_ALL           0
 #define ALPHA_DIGITAL       1
 #define ALPHA_DIGITAL_TRUE  2
-#define ALPHA_PLUS_MINUS    3
-#define ALPHA_YES_NO        4
 
 #endif

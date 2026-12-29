@@ -64,19 +64,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define ID_CANCEL                       6
 #define ID_ABORT                        7
 #define ID_IGNORE                       8
-#define IDD_REP_DLG                     101
 #define IDC_RDLG_MSGTEXT                1001
 #define IDC_RDLG_CHK_REPEAT             1002
-#define IDC_RDLG_ICON                   1003
 #define ID_RETRY                        1004
 
 // Next default values for new objects
 //
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        102
-#define _APS_NEXT_COMMAND_VALUE         40001
-#define _APS_NEXT_CONTROL_VALUE         1005
-#define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

@@ -84,12 +84,9 @@ int16_t if_dust(CSTR_rast C);
 void   save_dust(void);
 void   restore_dust(void);
 
-#define no__MULTI_PROT__
 extern uchar let_captype[];
 
-#define noPEN_TAB
 static int16_t DPs, DPsf;
-#define no__POS_PROT__
 
 #ifdef __POS_PROT__
 static FILE *ff;
@@ -2488,8 +2485,6 @@ chks:              // height(cell) + 4 >= main_base-small_base
 
 ///////////
 
-#define SKEW_SCALE 8
-#define MAX_SKEW (1 << SKEW_SCALE)/10
 
 //////////////
 int16_t dust_to_let()

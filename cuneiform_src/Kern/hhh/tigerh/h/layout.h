@@ -95,11 +95,6 @@ void  q_sort( char *, size_t, size_t,
 
 # define DEFAULT_ROOTS_FILENAME  "a.rts"
 
-# define APPEND_TO_DUMP {                                                \
-                            FILE *f = fopen ("aaa", "a");                \
-                            fprintf (f, "%s: %d\n", __FILE__, __LINE__); \
-                            fclose (f);                                  \
-                        }
 
 /****************************************************************************
  *   Common structures                                                      *
@@ -309,8 +304,6 @@ void CompsFreeData (void);
 # define PMC_DUST     2
 # define PMC_PICTURE  4
 
-# define PMC_DEBUG1   8
-# define PMC_DEBUG2   16
 
 # define PMC_FLAGS_MASK    (PMC_ROOT | PMC_DUST | PMC_PICTURE)
 
@@ -331,7 +324,6 @@ void CompsFreeData (void);
 
 # define PAGE_COMP_SHIFT     4
 # define PAGE_COMP_FACTOR    (1 << PAGE_COMP_SHIFT)
-# define PAGE_COMP_MASK      (~((~0 >> PAGE_COMP_SHIFT) << PAGE_COMP_SHIFT))
 # define XY_COMPRESS(x)      \
     ((x) < 0 ? -(-(x) >> PAGE_COMP_SHIFT) : (x) >> PAGE_COMP_SHIFT)
 # define XY_UNCOMPRESS(x)      \
@@ -362,12 +354,10 @@ void InitialBreakingProceed (void);
  *   Working with separators                                                *
  ***************************************************************************/
 
-# define SEP_NULL    0
 # define SEP_VERT    1
 # define SEP_HORZ    2
 # define SEP_RECT    3
 
-# define SEPF_NULL    0
 # define SEPF_IS_PART 1
 
 struct _Separator
@@ -391,7 +381,6 @@ void SeparatorsFreeData (void);
 
 /* Block type */
 
-# define BLOCK_NULL           0
 # define BLOCK_TEXT           1
 # define BLOCK_HORZ_SEPARATOR 2
 # define BLOCK_VERT_SEPARATOR 3
@@ -400,7 +389,6 @@ void SeparatorsFreeData (void);
 
 /* Block Flags */
 
-# define BF_NULL                                0
 
 /* Internal flags */
 

@@ -72,9 +72,7 @@ void   my_assert_fail(const char  *__cond, const char  *__file, int __line);
 
 
 #if defined( WIN32 )
-   #define __ASM _asm
 #else
-   #define __ASM asm
 #endif
 
 void my_assert_fail(const char  *__cond, const char  *__file, int __line	){

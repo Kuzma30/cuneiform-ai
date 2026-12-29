@@ -188,13 +188,8 @@ typedef FRAME PRMTR;
   typedef FRAME OLD_FRAME;
 #endif
 
-#define KBUF 512
-#define KHIS 50
 
 
-#define TestExactReg(f) \
-	   (DIST_V(f.left,f.right,RectCut.left,RectCut.right)  > 0 && \
-		  DIST_V(f.up,  f.down, RectCut.top, RectCut.bottom) > 0)
 
 //Чтение из prt-файла либо rb-файла с предварит. фильтрацией крохотных рамок и
 //==========автоматической настройкой фильтра малых, если рамок очень много

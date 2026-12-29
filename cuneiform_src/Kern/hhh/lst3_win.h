@@ -74,19 +74,13 @@
 //#endif
 //#define BLANK
 #ifdef __STR_DLL__
-#define KREST
-#define PRAFAX
 #endif
 
-#define DEB_PRA
 #ifndef BLANK
-#define SPLIT_COL
 //#define PROF_COL
 //--Отделение графики
-#define GRAPH
 #endif
 #define PLAIN 0
-#define NORV  1
 
 #if defined (WIN_MOD) && !defined (__MRK__) && !defined (__DOT__)
 //#include "resource.h"
@@ -140,13 +134,11 @@ typedef TYPE (*DistFrame)(FRAME*, FRAME*);
 #ifdef ID4
 ID_SYM {unsigned char col,str,comp,word;};
 #define CONV uchar
-#define FL_ID 1
 #else
 ID_SYM {
 	uint col, str, comp, word;
 };
 #define CONV uint
-#define FL_ID 0
 #endif
 
 typedef void * PTR;
@@ -154,12 +146,9 @@ typedef void ** PTR2;
 typedef void *** PTR3;
 
 #if !defined (DOS_MOD)
-#define _GFILLINTERIOR 0
-#define _GBORDER 1
 #endif
 
 #define do0(p1,p2,p3) for(p1=(int)(p2); p1<=(int)(p3); ++p1)
-#define dou(p1,p2,p3) for(p1=(p2); p1<=(p3); ++p1)
 #define doi(p1,p2,p3) for(p1=(int)(p2); p1>=(int)(p3); --p1)
 
 //Структура структуры в памяти
@@ -341,7 +330,6 @@ POS2_BIT {
 	uint AveCrossFloat :4;//Дроб. часть сред.сложности символа(ЦМР - 1/16)
 };
 
-#define AVE_CROSS(arg) ((POS2_BIT*)&arg)->AveCrossInt+(((POS2_BIT*)&arg)->AveCrossFloat)/16.
 #define POS3_BIT struct h_pos_bit3
 POS3_BIT {
 	uint pos1;
@@ -350,8 +338,6 @@ POS3_BIT {
 	uint MaxDepth :4;//Макс. глубина(ЦМР - 1/16 высоты рамки)
 };
 
-#define NUM_HOLE(arg) ((POS3_BIT*)&arg)->NumHole
-#define MAX_DEPTH(arg) ((POS3_BIT*)&arg)->MaxDepth
 
 /*Описание узла дерева:
  *next,*back - ссылки по элементам с общим предком;
@@ -376,7 +362,6 @@ typedef struct h_spec {
 	uint reg :1, typ :4, lev :4, end :1, buf :6;
 } SPEC;
 
-#define ORDER(arg)  ((SPEC*) &arg) -> typ
 
 #ifndef CPP
 #endif
@@ -392,9 +377,6 @@ typedef struct h_spec {
 //  const char *drive,const char *dir,const char *fname,const char *ext);
 #endif
 
-#define MAXFILENAME 256
-#define MAX_KNOT 15000
-#define MAX_CLU_BS 20
 #define MAX_BLOC 10
 #define MIN_KNOT 10
 #define SIZE_FRAME_FILE 16
@@ -406,35 +388,18 @@ typedef struct h_spec {
 #define MAX_FRAME 32000
 #endif
 
-#define ENDFILE 0
-#define ERRFILE -1
 #define P 0
 #define R 1
 #define S 2
 #define T 3
 #define PROP 0
-#define MONO 1
-#define SIZE_PRS_TITLE 12
-#define T_ORDIN 0
-#define T_DOWN_LINE 1
-#define T_END_STR 2
-#define LEN_PATH 78
-#define T_FALSE 3
-#define CUT_NOT 0
-#define CUT_UP 1
-#define CUT_DOWN 2
 #define LEFT 0
 #define RIGHT 1
-#define JUST 2
 #define CENTER 3
-#define PI 3.1415926
-#define PI2 1.5708
 #ifndef FALSE
 #define FALSE 0
 #define TRUE 1
 #endif
-#define COL_TXT FALSE
-#define COL_GRAPH TRUE
 #define UNDEF 2
 long load_pos(long cod);
 void copy_attr(POS_BIT *in, POS_BIT *out);
@@ -443,14 +408,6 @@ long PutStrBit(long pos, POS_INT bit);
 POS_INT GetStrBit(long pos);
 
 //Для 4-байт. записи
-#define END_WORD(arg)    ((POS_BIT*) &arg)->word
-#define END_SYM(arg)     ((POS_BIT*) &arg)->sym
-#define COMMA(arg)       ((POS_BIT*) &arg)->comma
-#define BEG_PARAG(arg)   ((POS_BIT*) &arg)->parag
-#define JOIN_COMP(arg)   ((POS_BIT*) &arg)->JoinComp
-#define INDICE(arg)      ((POS_BIT*) &arg)->Index
-#define FRACT(arg)       ((POS_BIT*) &arg)->Fract
-#define MULTI_POINT(arg) ((POS_BIT*) &arg)->MultiPoint
 
 //Общие надстройки 4-8-байтные
 #ifdef ID4
@@ -459,20 +416,9 @@ POS_INT GetStrBit(long pos);
 #define BIT_POSITION POS_BIT8
 #endif
 
-#define END_WORD1(arg)    ((BIT_POSITION*) &arg)->word
-#define END_SYM1(arg)     ((BIT_POSITION*) &arg)->sym
-#define COMMA1(arg)       ((BIT_POSITION*) &arg)->comma
 #define BEG_PARAG1(arg)   ((BIT_POSITION*) &arg)->parag
-#define JOIN_COMP1(arg)   ((BIT_POSITION*) &arg)->JoinComp
-#define INDICE1(arg)      ((BIT_POSITION*) &arg)->Index
-#define FRACT1(arg)       ((BIT_POSITION*) &arg)->Fract
-#define MULTI_POINT1(arg) ((BIT_POSITION*) &arg)->MultiPoint
 
-#define CUT_COMP(arg)  ((POS1_BIT*) &arg)->cut_comp
-#define DOWNL(arg)     ((POS1_BIT*) &arg)->DownL
-#define HEAD_LINE(arg) ((POS_STR*) &arg)->HeadLine
 
-#define SPACE_MAX 200
 
 /*Режим TREE1 - генерация дерева структуры общего вида (объемная по памяти операция)
  иначе дерево в ОЗУ не генерится*/
@@ -511,7 +457,6 @@ int chk_ptr(void *ptr);
 //Вариации описания pole_bit
 #ifdef PRS_T
 typedef unsigned short PRS_ONE;
-#define WIDTH_PRS 2
 #else
 #define PRS_ONE struct h_prs_one
 PRS_ONE1 {
@@ -522,7 +467,6 @@ PRS_ONE {
 	uint typ :2, het :1, scob :1, dummi :12;
 	uchar dummi1;
 };
-#define WIDTH_PRS 3
 #endif
 //#else
 
@@ -582,21 +526,12 @@ int RevizRule(BOUND *bnds, int dU, int dL, FRAME **str, int ksym, int DelMax,
 		int flUpp);
 int RevizRuleCol(BOUND *bnds, FRAME ***str, int *ksym, int k_str, int DelMax);
 int ImFrmRule(FRAME ***str, int *ksym, int k_str, BOUND *bnd_str, int in);
-#define COEFF 300
 int est_angle_word(int k_cl, KNOT3 **beg_cl, float *tg_ang);
 //int DeSkewCol(BOUND *bnd_str,FRAME ***str,int *ksym,int k_str,int del,
 //  int MaxDelh,int k);
 int DeSkewCol(BOUND *bnd_str, FRAME ***str, int *ksym, int k_str, int del,
 		int MaxDelh, int k, FRAME **frm, int k_frm);
 /*Кластер-анализ с использованием АС*/
-#define MAX_ENV 100
-#define DIST_LETTER 0
-#define DIST_WORD 1
-#define DIST_COL 2
-#define DIST_LINE 3
-#define DIST_LINE1 4
-#define DIST_DOT 5
-#define DIST_DIAG 6
 void bound_frm(FRAME **frm, int k_frm, BOUND* bnd);
 int est_size_frm(FRAME **frm, int k_frm, int *size_x, int *size_y, int step);
 void PutUpDown(KNOT3 *beg, int reg, short up, short down);
@@ -656,17 +591,13 @@ int CutVertComp(int **pprs, int *num, int up, int down, int *LineCut, int reg,
 #define MATR   4
 #define IND    5
 #define TREE   6
-#define PAIR   7
 #define TABL   8
 #define FORMUL 9
-#define SLOPE  10
 #define MAX_LEV  6 /*макс.число уровней*/
 //==Иерархич.индекс==
 #define LET 1
-#define WRD 2
 #define STR 3
 #define COL 4
-#define COLVT 5
 #define MAX_COL 45 /*Макс.число терминал. колонок*/
 /*Рамки всех уровней, кроме компонент, связаны в списки по уровням*/
 int search_col(FRAME **frm, int k_frm, int *intr, int *k_int1, BOUND *bnd,
@@ -729,23 +660,12 @@ extern int SizeYGlob;
   dist+=par.kv*dv; \
 }
 
-#define DIST_V(u1,d1,u2,d2) (MIN(d1,d2)-MAX(u1,u2))
 
-#define DV_FRM(a,b) DIST_V(a->up,a->down,b->up,b->down)
 
-#define DH_FRM(a,b) DIST_V(a->left,a->right,b->left,b->right)
 
 //Мин.расст. м/точками рамок *f1,*f2, long Zv,Zh
-#define DIST_MIN_FRM(f1,f2) \
-  ((Zv=DIST_V(f1->up,f1->down,f2->up,f2->down)), \
-  (Zh=DIST_V(f1->left,f1->right,f2->left,f2->right)), \
-  (Zv >= 0 ? ((Zh < 0) ? Zh*Zh : 0) : ((Zh >= 0) ? Zv*Zv : Zh*Zh+Zv*Zv)))
 //Мера сх-ва <0,1> с раздел.порогами ph,pv по обеим коор-там, int ZZv,ZZh
 
-#define DIST_FRM_COL(f1,f2,ph,pv) \
-  ((ZZv=DIST_V(f1->up,f1->down,f2->up,f2->down)), \
-  (ZZh=DIST_V(f1->left,f1->right,f2->left,f2->right)), \
-  (ZZv >= pv && ZZh >= ph ? 1:0))
 
 //Утилиты
 void tik(int k_tik);
@@ -773,27 +693,20 @@ int EstAngleLine(LINES *Lines1,float *tg_ang1,int NumStretchAll);
 //int PASC PutImage(BMPL *obmp,char *outname,int teep);
 int Free_Line(LINES *Lines);
 //--Диагностика тестировщика структуры линий--
-#define NULL_LINE 1
-#define NULL_THICK 2
-#define COINCIDE_STRETCH 4
 //--Ориентация линии--
 #define HOR_LINE 1
 #define VER_LINE 2
-#define SLOPE_LINE 4
 //--Тип линии--
 #define SOLID_LINE  0
 #define DOUBLE_LINE 1
-#define THICK_LINE  2
 #define HIDDEN_LINE 3
 #define DOT_LINE    4
-#define MAX_TYPE_LINE 6
 //--Начал. или конеч. (.) отрезка--
 #define POINT_BEG 1
 #define POINT_END 2
 //Мин.тангенс, при котором еще делаем поворот всей системы линий
 //fi|10'  |20'  |30'  |60'  |90'  |120' |150' |180' |210' |
 //tg|.0029|.0058|.0087|.0175|.0262|.0349|.0437|.0524|.0612|
-#define MIN_TANG .001
 
 /* was #pragma pack(1) */
 
@@ -914,7 +827,6 @@ int ProjectFrm(FRAME **frm,int NumFrm,float tg_ang);
 #ifndef CPP
 #endif
 
-#define STRUCT_INI "struct.ini"
 
 #ifdef __cplusplus
 // extern "C" {

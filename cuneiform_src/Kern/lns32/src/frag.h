@@ -61,8 +61,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "lnsdefs.h" // LnsFrag
 #endif
 
-#define FRAG_HOR 1
-#define FRAG_VER 0
 
 Bool     Frag_HAlloc( int nitems );
 LnsFrag* Frag_HGet( int nfrag );

@@ -56,18 +56,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define CSTR_ERR_MIN             2048
 #define CSTR_ERR_NO              2048
-#define CSTR_ERR_NOTOPERATE      2049
 #define CSTR_ERR_NOMEMORY        2050
-#define CSTR_ERR_NOTIMPLEMENT    2051
 #define CSTR_ERR_NULL            2052
 #define CSTR_ERR_VALUE           2053
 #define CSTR_ERR_NONEXIST        2054
 #define CSTR_ERR_DOUBLICATE      2055
-#define CSTR_ERR_FAILURE         2056
 #define CSTR_ERR_INTERNAL        2057
 #define CSTR_ERR_TORASTER        2058
-#define CSTR_ERR_WRITE           2059
-#define CSTR_ERR_READ            2060
-#define CSTR_ERR_OPEN            2061
-#define CSTR_ERR_MAX             2061
 

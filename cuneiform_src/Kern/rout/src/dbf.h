@@ -100,8 +100,6 @@ typedef	struct	{
 
 #define	DBF_TERM_BYTE	'\x0d'
 #define	DBF_TERM_FILE	'\x1a'
-#define	DBF_REC_USED	' '
-#define	DBF_REC_DELETED	'*'
 
 // DBT files header
 typedef struct	{
@@ -122,10 +120,7 @@ static_assert(sizeof(DBF_HEADER) == 32, "DBF header is 32 bytes on disk");
 static_assert(sizeof(DBF_FIELD) == 32, "DBF field descriptor is 32 bytes on disk");
 static_assert(sizeof(DBT_HEADER) == 24, "DBT header layout");
 
-#define	DBF_MEMO_BLKSIZE	512	//	for dBase III & dBase III plus
 
 //	Line longer then 66 chars break out with pair (0x8d, 0x0a)
 //	End of 'memo' is two Ctrl-Z chars
 
-#define	DBF_SOFT_CR		'\x8d'	//	'—'
-#define	DBF_TERM_MEMO	'\x1a'	//	Ctrl-Z

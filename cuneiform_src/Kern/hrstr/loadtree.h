@@ -68,11 +68,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "cttypes.h"
 
 #define  R_W    128
-#define  R_WB   R_W/8
 #define  R_H    48
 
-#define  MAX_PEN        5
-#define  EXCLUDE_PROB  90
 
 
 

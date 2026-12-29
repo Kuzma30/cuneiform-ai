@@ -70,7 +70,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 //#include "cttypext.h"
 
-#define RSTR_VERSION_CODE   1
 typedef struct tagRSTR_Options
 {
 char     szAlphaString[256];
@@ -107,8 +106,6 @@ typedef struct tagSaveString  // str in H\struct.h OLD TIGER
  int32_t nSkew;		// string's skew (recalculated, not page!)
  int32_t strFlag;
  uchar reserve[21];
-#define Matrix_For_RCM   0x00000001
-#define Matrix_For_LEO   0x00000002
  void *vAddStringData;  //Almi added
  void *vAddStatisticData;  //Almi added
  ExtComponent* c_comp[1];       // array of ptrs to components

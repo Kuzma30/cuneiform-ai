@@ -157,18 +157,12 @@ enum CFIOFolders
 //////////////////////////////////////////////////////////////////////////////////////////
 //Open storage
 #define   OS_CREATE               0x01
-#define   OS_OPEN                 0x02
 //typedef   Handle (*FNOpenStorage)(char *, uint32_t);
 //Handle    OpenStorage            (char * lpName,
 //								  uint32_t dwTypes);
 DEC_FUN(Handle, OpenStorage, (pchar, uint32_t) );
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Close Storage
-#define   CS_WITHOUT_SAVE         0x01                                 // Only close
-#define   CS_DELETE               0x02                                 // Delete storage
-#define   CS_FILE_DELETE          0x04                                 // Delete all attached files from disk
-#define   CS_SAVE                 0x08                                 // Save storage at current state
-#define   CS_FILE_SAVE            0x10                                 // Save all attached files
 #define   CS_ALL                  0x20                                 // Close all open storages
 //typedef   Bool32 (*FNCloseStorage)(Handle, uint32_t);
 //Bool32    CloseStorage            (Handle  hStorage,
@@ -269,7 +263,6 @@ DEC_FUN(Bool32, FlushFile, (Handle));
 #define   MAF_GALL_GMEM_NOTIFY       0x1000
 #define   MAF_GALL_GMEM_SHARE        0x2000
 #define   MAF_GALL_GMEM_ZEROINIT     0x4000
-#define   MAF_GALL_GMEM_RESERVED     0x8000
 //typedef   Handle (*FNAlloc)(uint32_t, uint32_t);
 //Handle    AllocMemory      (uint32_t dwSize,
 //							uint32_t dwFlag);
@@ -277,11 +270,6 @@ DEC_FUN(Handle, AllocMemory, (uint32_t, uint32_t));
 DEC_FUN(Handle, DAllocMemory, (uint32_t, uint32_t, char*, char*));
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // ReAlloc memory
-#define   MRF_NEW_MEMORY                  0x0000
-#define   MRF_GALL_GMEM_DISCARDABLEGPTR   0x0001
-#define   MRF_GALL_GMEM_MOVEABLE          0x0002
-#define   MRF_GALL_GMEM_NOCOMPACT         0x0004
-#define   MRF_GALL_GMEM_ZEROINIT          0x0008
 //typedef   Handle (*FNReAlloc)(Handle, uint32_t, uint32_t);
 //Handle    ReAllocMemory      (Handle hMemory,
 //							  uint32_t dwSize,

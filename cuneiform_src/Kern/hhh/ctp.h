@@ -59,10 +59,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "cttypes.h"
 
-#define CTP_FILE_NAME	"cunei$.ctp"
 
 struct ctp_hdr {
-	#define SIGNA	"CT Picture"
 	uchar Signatura[10];
 	};
 
@@ -76,19 +74,8 @@ uint16_t	resolution;
 uint16_t	bpl;		// bytes per line. Only if native format
 uchar    bitpix;
 uchar	type;
-#define ctp_BW          0
-#define ctp_greytone    1
-#define ctp_color	2
-#define ctp_2xx		10 // compressed
-#define ctp_4xx		11 // contured
 #define ctp_native      64 /* if type less this const
 			      It one of native formats */
-#define ctp_tiff        65
-#define ctp_gif         66
-#define ctp_pcx         67
-#define ctp_bmp         68
-#define ctp_wmf		69
-#define ctp_jpeg	70
 uchar    PicName[32];
 };
 

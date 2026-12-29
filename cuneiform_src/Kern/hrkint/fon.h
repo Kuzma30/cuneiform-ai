@@ -245,11 +245,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ///////////////////////
 // error code
-#define ER_FON_NO_ERROR  0
-#define ER_FON_NO_RECOG  1
-#define ER_FON_OPEN      2
-#define ER_FON_READ      3
-#define ER_FON_MEMORY    4
 
 
 #endif

@@ -67,24 +67,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //---------------------Turbo large pointers---------------------------
 #define V_OFF(a,b) (int)((long int)a-(long int)b)
 #define V_POINT(a,b) (uchar *)(a+b)
-#define TEST_PRPH(a) 0
-#define ALI_PR(a) (((long int)a)/16+1)*16
 #define SET_VOC_ROOT(a) a
 
 /*typedef signed char * char*;*/
 /************************* Bitfield types *****************************/
 
-#define BIT_BYTE    uchar
-#define BIT_WORD    uint16_t
-#define BIT_DWORD   DWORD
 
 //--------------- Allocation memory stuff ------------------------------
 //AK added next changes:
-#define ALLOC_MEMORY(a)       alloc_memory(a) //wc_alloc(a)
 //#define free_memory(a)           free(a)
-#define FARREAD               TGREAD
-#define MOVEFARTONEAR         memcpy
-#define MOVENEARTOFAR         memcpy
 
 #endif  //#ifndef __SPEL_WATC_H__
 //////////////////////////////////////

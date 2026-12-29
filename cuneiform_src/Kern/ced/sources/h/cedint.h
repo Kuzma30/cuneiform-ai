@@ -71,13 +71,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //
 #pragma pack (push,8)
 
-#define CED_MAXNAME 260
 
 #ifndef Handle
 	#define Handle void *
 #endif
 
-#define CFIOHightCode 0x0001
 
 #include "ced.h"
 #include "ced_struct.h"
@@ -85,11 +83,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //#include "edfile.h"
 
 #ifdef _DEBUG
-#define EDASSERT(f) \
-	{if (!(f)) \
-		__asm { int 3 };}
 #else
-#define EDASSERT(f)
 #endif
 
 #include "compat_defs.h"
@@ -359,13 +353,11 @@ struct StrRtfFont {                       // font table in an rtf file
 
 #define RTF_FILE_INCOMPLETE 1
 #define RTF_SYNTAX_ERROR    2
-#define RTF_END_FILE        3
 
 #define PARAM_NONE          0
 #define PARAM_INT           1
 #define PARAM_DBL           2
 
-#define DEFAULT_CFMT       0x0
 #define DEFAULT_PFMT		0x0
 
 #define ROFLAG_IGNORE_TABLE   0x1      // ignore table information

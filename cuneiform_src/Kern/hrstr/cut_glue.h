@@ -73,7 +73,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define  up_dust    4  //использованы верхние dust'ы
 #define  low_dust   8  //нижние
 #define  all  up_dust+low_dust   //все компоненты использованы
-#define  gl_sticks 16  //склеиваются палки
 
 //---------------------  types   --------------------------------------
 
@@ -137,7 +136,6 @@ typedef struct raster_struct raster;
 #define cut(x)  ( (x)->cg_flag & c_cg_cutl+c_cg_cutr )
 #define just(x) ( (x)->cg_flag & c_cg_just )
 #define composed(x)    ( (x)->cg_flag & c_cg_comp )
-#define let_or_fict(x) ( (x)->flg & ( c_f_let | c_f_fict ) )
 #define let_or_bad(x)  ( (x)->flg & ( c_f_let | c_f_bad  ) )
 #define complete_recog(x) ( (x)->recsource & ( c_rs_BOX | c_rs_bitcmp ) )
 

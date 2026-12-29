@@ -70,7 +70,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #pragma pack (push,8)
 
-#define RVERLINE_MAXNAME 260
 
 #ifndef Handle
         #define Handle void *
@@ -83,7 +82,6 @@ RVERLINE_FUNC(char *) RVERLINE_GetReturnString(uint32_t dwError);
 RVERLINE_FUNC(Bool32) RVERLINE_SetImportData(uint32_t dwType, void * pData);
 /////////////////////////////////////////////////////////////
 
-#define RVERLINE_BLOCK_TYPE CPAGE_GetInternalType("TYPE_DESC")
 #define RVERLINE_ZHERTVY_LINIY CPAGE_GetInternalType("RVERLINE_ZHERTVY_LINIY")
 
 

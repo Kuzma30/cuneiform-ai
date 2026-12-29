@@ -104,7 +104,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define MAIN5 //Line
 
 #ifdef WIN_MOD
-  #define FL_WIN 1
   #ifdef DLL_MOD
    #ifdef NATUR_WIN
      #undef NATUR_WIN
@@ -117,7 +116,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    #endif
   #endif
 #else
-  #define FL_WIN 0
   #ifdef DLL_MOD
     #undef DLL_MOD
   #endif
@@ -142,8 +140,6 @@ typedef unsigned int uint;
   #include <malloc.h>
 /*  #define MAXINT      0x7FFF*/
   #ifndef WIN32
-    #define MAXSHORT    0x7FFF
-    #define MAXLONG     0x7FFFFFFFL
   #endif
 #else
 
@@ -167,9 +163,7 @@ typedef unsigned int uint;
   #ifndef char*
      typedef char * char*;
   #endif
-  #define MAKELONG(a,b) ((DWORD)(((uint16_t)(a)) | (((DWORD)((uint16_t)(b))) << 16)))
   #define LOWORD(l) ((uint16_t)(l))
-  #define HIWORD(l) ((uint16_t)(((DWORD)(l) >> 16) & 0xFFFF))
   typedef int HFILE;
 #endif
 */
@@ -206,7 +200,6 @@ typedef unsigned int uint;
   #define _export
   #define pascal
 
-  #define COM
   /*
   typedef struct {int left,top,right,bottom;} RECT;
   typedef struct h_point { int x,y; } POINT ;
@@ -218,17 +211,13 @@ typedef unsigned int uint;
 #endif
 
 #ifdef DLL_MOD
-  #define FL_DLL 1
   #define STATIC static
 #else
-  #define FL_DLL 0
   #define STATIC
 #endif
 
 #ifdef NATUR_WIN
-  #define FL_NATUR 1
 #else
-  #define FL_NATUR 0
 #endif
 
 // --------- ђ Ў®в  б Ї ¬пвмо Ё ®Ўа Ў®вЄ  ®иЁЎ®Є. Large Model ONLY!!! ----------
@@ -241,10 +230,6 @@ typedef unsigned int uint;
      void         PASC hfree_m(void *ptr);
 
      #define    strlen_m  lstrlen
-     #define    strcpy_m  lstrcpy
-     #define    strcmp_m  lstrcmp
-     #define    memcpy_m(s1,s2,n)   hmemcopy((void *)s1,(const void *)s2,(long)n)
-     #define    memset_m(s1,n,len)  hmemset((void *)s1,n,(long)len)
 #else
      char * halloc_m(long n, uint size);
      void        hfree_m(void *ptr);
@@ -257,10 +242,6 @@ typedef unsigned int uint;
   #endif
 
      #define    strlen_m  strlen
-     #define    strcpy_m  strcpy
-     #define    strcmp_m  strcmp
-     #define    memcpy_m  memcpy
-     #define    memset_m  memset
 #endif
 
 

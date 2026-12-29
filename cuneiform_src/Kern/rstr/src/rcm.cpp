@@ -56,11 +56,8 @@
 
 // делать кластеризацию в памяти - не делать .ctb
 #ifdef NDEBUG
-#define _FON_CLU_MEMORY_1
 #else
-#define _FON_CLU_MEMORY_1
 #endif
-#define _STORE_LETTERS1
 
 #include <vector>
 #include <string.h>

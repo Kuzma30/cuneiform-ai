@@ -78,17 +78,13 @@ extern PeakState peak_st;
 				 //		of peak
 #define LONG_PEAK_LEVEL 85/100
 #define SHORT_PEAK_LEVEL 50/100
-#define THIN_MIN_JUMP 6/100      // maximal difference for thin letter
 				 //		in % of width
-#define THIN_LONG_PEAK_LEVEL 20/100
-#define THIN_SHORT_PEAK_LEVEL 16/100
 #define SHARP_PEAK_LEVEL 15/100
 #define NONSHARP_PEAK_LEVEL 40/100
 #define LEFT_PEAK_LEVEL 40/100
 #define VERY_LEFT_PEAK_LEVEL 25/100
 #define RIGHT_PEAK_LEVEL 60/100
 #define VERY_RIGHT_PEAK_LEVEL 75/100
-#define TALL_THIN_LEVEL 50/100
 #define LEFT_PEAK 0x01
 #define MIDDLE_PEAK 0x02
 #define RIGHT_PEAK 0x04

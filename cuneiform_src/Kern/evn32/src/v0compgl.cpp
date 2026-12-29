@@ -85,7 +85,6 @@ BWSS *locomp_seglist(uchar* raster, BWSS *bwsp, BWSS *bwe, int16_t height, int16
 #define commw goto comm_after_white
 #define commb goto comm_after_black
 #define setp(b,w) *((int*)p)=(w<<16)|b;
-#define setpo(b,w) p->b=b;p->w=w;
 static void make_seg_line(uchar* raster, int16_t width)
 {
  BWSS *p = bp;

@@ -69,7 +69,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "lang_def.h"
 #include "leodefs.h"
 #include <stdlib.h>
-#define etap_name 'g'
 #define uchar    uchar
 #include "ligas.h"
 #include "minmax.h"

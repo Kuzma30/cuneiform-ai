@@ -83,14 +83,11 @@ typedef struct strucCSTR_attr {
 	// 32
 	uint32_t Flags;
 #define CSTR_STR_No              0x00000000
-#define CSTR_STR_DotMatrix_RCM   0x00000001
-#define CSTR_STR_DotMatrix_LEO   0x00000002
 #define CSTR_STR_SCALED          0x00000004
 #define CSTR_STR_EMPTY           0x00000008
 #define CSTR_STR_ReadyBL         0x00000010
 #define CSTR_STR_Digital         0x00000020
 #define CSTR_STR_PlusMinus       0x00000040
-#define CSTR_STR_YesNo           0x00000080
 #define CSTR_STR_DigitalFuzzy    0x00000100
 #define CSTR_STR_ReadyResults    0x00000200
 #define CSTR_STR_Fax100x200      0x00000400
@@ -170,20 +167,14 @@ typedef struct strucCSTR_rast_attr {
 	char bas4;
 	//// 20
 	uchar cg_flag; // cut-to-glue message
-#define CSTR_cg_noglue     1   // don't glue to ... ( just cut )
 #define CSTR_cg_noenv      2    // envelope address obsolete
 #define tenv(c)         ((c)->env && !((c)->cg_flag&c_cg_noenv))
 #define CSTR_cg_comp       4   // composed cell
 #define tsimple(c)      (tenv(c) && !((c)->cg_flag&c_cg_comp))
 	//#define c_cg_rqdot      4   // dot test needed (iIl1 in versions)
 	// 93.08.19  the flag uprazdnen
-#define CSTR_cg_cutdone     8   // verarbeitet by cut
 #define CSTR_cg_cutr        16  // cut at right side
 #define CSTR_cg_cutl        32  // cut at left side
-#define CSTR_cg_cut         16+32  // cut somewhere
-#define CSTR_cg_cutacc      8+16+32 // cutted accent
-#define CSTR_cg_just        64  // just created
-#define CSTR_cg_cutoff      128  // ignore "cutted" flags at glue attempt
 	uchar cpos; // position of component
 #define CSTR_p_small        1
 #define CSTR_p_large        2
@@ -197,7 +188,6 @@ typedef struct strucCSTR_rast_attr {
 	uchar reasno; // proportional criteria messages
 #define CSTR_rn_right       1   // right refuse by proportions
 #define CSTR_rn_left        2   // left refuse by proportions
-#define CSTR_rn_pi                  4       // this is a dot of some 'i'
 	uchar keg; // kegel
 	//// 24
 	uchar font; // font properties
@@ -207,34 +197,24 @@ typedef struct strucCSTR_rast_attr {
 #define CSTR_fp_light       8       // light
 #define CSTR_fp_it          16      // italic
 #define CSTR_fp_str         32      // stright
-#define CSTR_fp_undrln      64      // underlined
 #define CSTR_fp_narrow      128     // user defined
 	uchar dens; // BOX - calculated density
 	uchar recsource; // who and how recognized
 #define CSTR_rs_ev          1   // events brought versions
 #define CSTR_rs_BOX         2   // BOX done
-#define CSTR_rs_BOXs        4  // BOX > "29500"
 #define CSTR_rs_bitcmp      8  // bit compare takes versions
 #define CSTR_rs_LEO        64  // LEO
 	uchar bas_acc; // cell's relations with bases
 #define CSTR_ba_b1          1    // accepted  to b1
 #define CSTR_ba_b2          2    // accepted  to b2
 #define CSTR_ba_killed      4 // temporary: all versions killed by linear
-#define CSTR_ba_penalty     8
 #define CSTR_ba_chance      16 // one more chance for cut version
 	//// 28
 	int16_t left; // left  of main part (without accent)
 	int16_t right; // right of main part (without accent)
 	//// 32
 	uchar shape;
-#define CSTR_shp_cap        1
-#define CSTR_shp_stick      2
-#define CSTR_shp_stb1       4
-#define CSTR_shp_small      8
-#define CSTR_shp_dbh        32
-#define CSTR_shp_b1up       16
 	uchar rus_eng_word; // information for RUS/ENG manipulations
-#define CSTR_ruseng_no      0  // russian
 #define CSTR_ruseng_rus     0  // russian
 #define CSTR_ruseng_re      1  // russian or english
 #define CSTR_ruseng_eng     2  // english
@@ -244,21 +224,8 @@ typedef struct strucCSTR_rast_attr {
 	//// 36
 	uchar pos_inc;
 #define CSTR_erect_no       0   // really envelop
-#define CSTR_erect_rot      1   // rotate image
 #define CSTR_erect_rest     2   // restore after rotating
-#define CSTR_erect_old      4   // rotate prototype images
-#define CSTR_erect_zero     8   // disable rotate and cursive study
-#define CSTR_set_erection( c, inc ) if( (inc)!=NO_INCLINE&&tenv(c) ) \
-             { (c)->stick_inc=inc; (c)->pos_inc=inc?CSTR_erect_rot:CSTR_erect_zero; }
 	uchar cg_flag_fine; // type of cutting position
-#define CSTR_cg_cut_tl     0x01    // left top    cutten
-#define CSTR_cg_cut_ml     0x02    // left middle cutten
-#define CSTR_cg_cut_bl     0x04    // left bottom cutten
-#define CSTR_cg_cut_fl     0x08    // left full   cutten
-#define CSTR_cg_cut_tr     0x10    // right top    cutten
-#define CSTR_cg_cut_mr     0x20    // right middle cutten
-#define CSTR_cg_cut_br     0x40    // right bottom cutten
-#define CSTR_cg_cut_fr     0x80    // right full   cutten
 #define CSTR_NO_BATONS 255
 	uchar n_baton;
 	uchar flg_spell;
@@ -266,7 +233,6 @@ typedef struct strucCSTR_rast_attr {
 #define CSTR_fa_spell_solid     0x01    // solid word
 #define CSTR_fa_spell_correct   0x02    // new order in alternates
 #define CSTR_fa_spell_restruct  0x04    // new number of letter
-#define CSTR_fa_spell_changed   (CSTR_fa_spell_correct|CSTR_fa_spell_restruct)
 #define CSTR_fa_spell_reject    0x08    // non understand word
 #define CSTR_fa_spell_nocarrying 0x10   // save dash in carrying word
 	//// 40
@@ -295,7 +261,6 @@ typedef struct strucCSTR_rast_attr {
 	int32_t ColorLtr, ColorBack; // colors of letters and background
 	//// 88
 	uint16_t flg; // flag of cell
-#define CSTR_f_no           0   // not init
 #define CSTR_f_let          1   // letter component
 #define CSTR_f_bad          2   // badly recognized
 #define CSTR_f_dust             4       // dust
@@ -306,7 +271,6 @@ typedef struct strucCSTR_rast_attr {
 #define CSTR_f_all              127     // non fictive element
 #define CSTR_f_fict             128     // fictive element
 #define CSTR_f_detouch      256 // fictive element ???
-#define CSTR_f_spell        512 // speller solid cstr
 	uchar kegl_font;
 	uchar dlang_dup;
 #define CSTR_fd_none    0
@@ -317,26 +281,19 @@ typedef struct strucCSTR_rast_attr {
 	//// 92
 	uchar kegf;
 	uchar font_spec;
-#define CSTR_fs_none    0
 #define CSTR_fs_courier 1
 	int16_t nClust;
 	//// 96
 	uint32_t flg_new;
-#define CSTR_fn_shave       0x00000001 // shaved cell
-#define CSTR_fn_acccap      0x00000002 // aceent cap
 #define CSTR_fn_under       0x00000004 // shaved cell
 #define CSTR_fn_initvers    0x00000008 // init versions
-#define CSTR_fn_allocvers   0x00000010 // allocation version struct
 #define CSTR_fn_temp        0x00000020 // temporary
 #define CSTR_fn_val2odd     0x00000040  // odd valid word on pass2
 #define CSTR_fn_val2even    0x00000080 // even valid word on pass2
 #define CSTR_fn_bl_cut      0x00000100 // cut by base line(s)
 #define CSTR_fn_down        0x00000200 // pointer to start branch
-#define CSTR_fn_downend     0x00000400 // pointer to stop  branch
 #define CSTR_fn_hide        0x00000800 // pointer to stop  branch
 #define CSTR_fn_stop        0x00001000 // stop cell marked
-#define CSTR_fn_space       0x00002000 // need convert to space ' '
-#define CSTR_fn_taken       0x00004000 // was taken from dust
 	//// 100
 	uchar version;
 	uchar font_new;
@@ -371,7 +328,6 @@ typedef struct _strucCSTR_head {
 	CCOM_handle container;
 	Bool32 private_container;
 	uint32_t Properties;
-#define CSTR_LN_NO          0x00000000
 #define CSTR_LN_FICT        0x00000001
 
 	int32_t number;
@@ -381,7 +337,6 @@ typedef struct _strucCSTR_head {
 	struct _strucCSTR_head *prev, *next, *next_fragm_line;
 } CSTR_head;
 
-#define CSTR_TYPE_IMAGE_NO  0   // no type
 #define CSTR_TYPE_IMAGE_LP  1   // linerepresentation
 #define CSTR_TYPE_IMAGE_RS  2   // RecRaster
 #define CSTR_TYPE_IMAGE_RS1 3   // B/W bitmap aligned to 1 byte
@@ -394,29 +349,11 @@ typedef int32_t CSTR_rast;
 #endif
 
 #define CSTR_ANSI_CHARSET            0
-#define CSTR_DEFAULT_CHARSET         1
-#define CSTR_SYMBOL_CHARSET          2
-#define CSTR_SHIFTJIS_CHARSET        128
-#define CSTR_HANGEUL_CHARSET         129
-#define CSTR_HANGUL_CHARSET          129
-#define CSTR_GB2312_CHARSET          134
-#define CSTR_CHINESEBIG5_CHARSET     136
-#define CSTR_OEM_CHARSET             255
-#define CSTR_JOHAB_CHARSET           130
-#define CSTR_HEBREW_CHARSET          177
-#define CSTR_ARABIC_CHARSET          178
-#define CSTR_GREEK_CHARSET           161
-#define CSTR_TURKISH_CHARSET         162
-#define CSTR_VIETNAMESE_CHARSET      163
-#define CSTR_THAI_CHARSET            222
 #define CSTR_EASTEUROPE_CHARSET      238
 #define CSTR_RUSSIAN_CHARSET         204
 
-#define MAC_CHARSET             77
 #define BALTIC_CHARSET          186
 #define TURKISH_CHARSET         162	// 31.05.2002 E.P.
-#define UZBEK_CHARSET           254
-#define KAZAH_CHARSET           253
 
 // разные версии линий
 #define CSTR_LINVERS_MAIN        0

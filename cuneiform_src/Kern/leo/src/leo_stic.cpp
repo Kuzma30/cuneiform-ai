@@ -61,7 +61,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <assert.h>
 #include <math.h>
 
-#define ERECT_ENABLE 0
 
 #include "evn.h"
 #include "leo.h"

@@ -65,12 +65,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 		  inline Type const & Get##Var ( void ) const   \
 			{ return Var; }
 
-	  #define Protected( Type, Var )                   \
-		protected:                                      \
-		  Type  Var;                                    \
-		public:                                         \
-		  inline Type const & Get##Var( void )  const 	\
-			{ return Var; }
 
 
          template <class T> inline void swap( T& a, T& b )
@@ -87,17 +81,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
          stdConsole("*** File %s, line %d", __FILE__, __LINE__);
 #endif
 #ifdef NDEBUG
-   #define COMMENT_LINE()
 #else
-   #define COMMENT_LINE( comment ) \
-      stdConsole("*** File %s, line %d: %s", __FILE__, __LINE__, comment);
 #endif
 
    #define RET_FALSE  { REPORT_LINE(); return FALSE; }
-   #define RET_ZERO   { REPORT_LINE(); return 0;     }
-   #define RET_VOID   { REPORT_LINE(); return ;      }
-   #define RET_NULL   { REPORT_LINE(); return NULL;  }
-   #define RET_FFFF   { REPORT_LINE(); return -1;    }
 
 
    #ifndef IFRETFALSE

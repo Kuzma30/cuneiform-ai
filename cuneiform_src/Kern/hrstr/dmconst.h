@@ -66,8 +66,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 		    //        and shorten the search
 #define TRSO3 220   // >=  o,O,0 (cutted) treated as reliable
 		    //        and shorten the search */
-#define TRSTBOX 200 // stick born by events/stairs good to remain as it is
-#define WDLIM 110   // width limit: can't try to cut when wider
 #define MONstick 70 // near_tall_stick_cut MONUS
 #define VD0    202  // start value fod dust cutten (-32*dust_no)
 #define MINlet 70   // minimal value to retain 'letter' decision
@@ -77,8 +75,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define TRSG2 70    // >= glued  successfully
 #define TRSM1 20    // allowed estimate deficit after glue success
 #define TRSw  240   // > reliable w=v||v
-#define TRSBOX 140  // letter produced by TIGER remains in 3x5 in_list
 
 #define STK_H 32    // stack capacity
 
-#define  ANDREW5x3

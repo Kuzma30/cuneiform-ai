@@ -79,7 +79,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define N_HIST 12                      // number of histograms
 #define MAX_NEW_FUNC 9
 #define MAX_VERS     16
-#define BON 4
 #define YES 1
 #define NO 0
 
@@ -1164,7 +1163,6 @@ static void ecrecog ()
 fin:;
 }
 
-#define TRESH_MATR 100
 static uchar filled_head()
 {
 s_glue  GL;

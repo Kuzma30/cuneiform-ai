@@ -58,7 +58,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // Microsoft Developer Studio generated include file.
 // Used by RBLOCK.rc
 //
-#define IDD_DIALOG1                     101
 #define IDS_ERR_NO                      2000
 #define IDS_ERR_NOTIMPLEMENT            2001
 #define IDS_ERR_NO_MEMORY               2002
@@ -69,9 +68,5 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        102
-#define _APS_NEXT_COMMAND_VALUE         40001
-#define _APS_NEXT_CONTROL_VALUE         1000
-#define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

@@ -119,9 +119,7 @@ static char    WriteRtfPageNumber[MAX_PATH]="1";
 
 static FILE *out;  // the RTF file being written
 
-#define  TwipsToEMU_Koef (360000 * 2.54)/1440
 
-#define CHEREDOVON
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 //                                 FullRtf                                                        //

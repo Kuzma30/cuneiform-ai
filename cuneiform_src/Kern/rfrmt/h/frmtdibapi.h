@@ -65,13 +65,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 DECLARE_HANDLE(HDIB);
 
 /* DIB constants */
-#define PALVERSION   0x300
 
 /* DIB Macros*/
 
-#define IS_WIN30_DIB(lpbi)  ((*(LPDWORD)(lpbi)) == sizeof(BITMAPINFOHEADER))
-#define RECTWIDTH(lpRect)     ((lpRect)->right - (lpRect)->left)
-#define RECTHEIGHT(lpRect)    ((lpRect)->bottom - (lpRect)->top)
 
 // WIDTHBYTES performs DWORD-aligning of DIB scanlines.  The "bits"
 // parameter is the bit count for the scanline (biWidth * biBitCount),

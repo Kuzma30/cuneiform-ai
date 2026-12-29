@@ -72,18 +72,10 @@
 
 #define MEMSET(a,b,c)       memset(a,b,c)
 #define MEMCHR(a,b,c)       memchr(a,b,c)
-#define MEMCPY(a,b,c)       memcpy(a,b,c)
 
-#define TG_STREAM  1
 #define TB_STREAM  2
-#define ED_STREAM  3
-#define TX_STREAM  4
-#define DB_STREAM  5
-#define IM_STREAM  6
 #define VC_STREAM  7
-#define WK_STREAM  8
 
-#define DIRSEP        '\\'
 
 int16_t TE_open(int16_t, char *, int16_t, int16_t); /* / stream, name, ... */
 int16_t TE_write(int16_t, puchar, uint32_t); /* / stream, name, ... */
@@ -110,11 +102,9 @@ private:
 #define TGOPEN(a,b,c,d)        TE_open(a,b,c,d)
 #define TBOPEN(a,b,c,d)        TE_table_op(a,b,c,d)
 #define TGREAD(a,b,c)          TE_read(a,b,c)
-#define TGWRITE(a,b,c)         TE_write(a,b,c)
 #define TGGETS(a,b,c)          TE_handle_fgets(a,b,c)
 #define TGFILELTH(a)           TE_file_length(a)
 
-#define BO_READ                O_RDONLY|O_BINARY
 #define BO_READ_TEXT           O_RDONLY|O_TEXT
 
 typedef struct {

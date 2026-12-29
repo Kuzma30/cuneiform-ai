@@ -54,9 +54,7 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#define _NOT_ALL_      // не делать полный поиск
 // #define _NEED_SCALE_   // масштабировать под стандартную высоту
-#define STANDARD_HEIGHT 38  // стандартная высота
 //#define _TEST_ADD_FAT_
 
 #define OLEG_ACC 0
@@ -1003,9 +1001,6 @@ static int AddTestRecogCollection( uchar *rast,int xbit,int yrow,
 //
 // не штрафовать точки на расстоянии <= bound
 //
-#define STRAF_NOTFAR 2
-#define STRAF_FAR    4
-#define STRAF_CLUFAR 1
 
 
 ///////////////////////

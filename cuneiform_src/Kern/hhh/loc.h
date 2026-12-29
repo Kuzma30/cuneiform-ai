@@ -82,11 +82,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    LOC_FUNC(uchar*) LOC_GetSegmentPool(void);
 
 // error code
-#define ER_LOC_NO_ERROR 0
-#define ER_LOC_NO_RECOG 1
-#define ER_LOC_OPEN     2
-#define ER_LOC_MEMORY   3
-#define ER_LOC_READ     4
 
 
 #endif

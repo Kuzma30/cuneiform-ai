@@ -61,7 +61,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "std.h"
 #include "leo.h"
 #include "leo_func.h"
-#define COLLECT_CTB1
 static char         cont_name[256];
 static CTB_handle   this_ctb={0};
 

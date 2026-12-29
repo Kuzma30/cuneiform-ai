@@ -70,7 +70,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #pragma pack (push,8)
 
-#define RFRMT_MAXNAME 260
 
 RFRMT_FUNC(Bool32) RFRMT_Init(uint16_t wHeightCode,Handle hStorage);
 RFRMT_FUNC(Bool32) RFRMT_Done();

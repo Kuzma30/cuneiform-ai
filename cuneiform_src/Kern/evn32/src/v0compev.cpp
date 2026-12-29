@@ -168,7 +168,6 @@ uint16_t events_recog()
 //	One byte: topological code - will counted in seek_event
 //	One byte per line: line start and ebd codes
 
-#define next_var (a) { (a+1)->ln = a->ln; a++;}
 
 static void ev_vector_cnt()
 {

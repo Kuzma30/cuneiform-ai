@@ -108,7 +108,6 @@ static int16_t acc_semicircle(cell *cc,puchar r);
 #define ACC_2DOT           16
 #define ACC_CIR			   32
 #define ACC_DOT			   64
-#define ACC_UNKNOWN		  127
 #define ACC_SUPERUP		  128
 #define ACC_ROOF_INV	  256
 #define ACC_DOUBLE_RIGHT  512	// HUNGAR 30.08.2000 E.P. Над O, U

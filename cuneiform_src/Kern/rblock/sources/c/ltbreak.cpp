@@ -84,7 +84,6 @@ static constexpr uint32_t ZagolovokBreakingCoeff = 3;
 
 # define MIN_BREAKED_BLOCK_HEIGHTES_WIDTH  4
 # define MAX_NARROW_COLUMN_DISTANCE        4
-# define MAX_BULLET_DISTANCE               8
 
 // результат имеет максимумы в серединах линий, минимумы
 // (~нули!) -- между линиями (~строками).

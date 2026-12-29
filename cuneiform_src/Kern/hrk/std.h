@@ -151,7 +151,6 @@ typedef struct tagStdMemInfo
       {  return (stdAccess(path, 04) != -1); }
 #endif //__cplusplus
 
-   #define stdUnlink unlink
 
 
    STD_FUNC( Bool32 ) stdCheckDirectory( const char* name, Bool32 bCreateIfNone );
@@ -180,11 +179,8 @@ typedef struct tagStdMemInfo
    STD_FUNC( int32_t ) stdGetDirectoryInfo(
       const char * lpBuffer, // current directory name buffer
       int32_t nFlags,
-#define STD_DIRINFO_FL_DRVTYPE                  0x00000001
       void* pExtParm DEFAULT_NULL
       ); //return special info
-#define STD_DIRINFO_DRV_LOCAL                    0x00000001
-#define STD_DIRINFO_DRV_NET                         0x00000002
 
    STD_FUNC( int32_t ) stdCmpFileTime(
       const char * lpFileName1,
@@ -205,10 +201,6 @@ typedef struct tagStdMemInfo
 	STD_FUNC(const char*) stdGetComputerName();
 
 
-#define STD_CMPFILETIME_LESS                      -1
-#define STD_CMPFILETIME_EQUAL                    0
-#define STD_CMPFILETIME_MORE                      1
-#define STD_CMPFILETIME_ERR                        -2
 
 /* On Windows wchar_t is 16 bit. On Unix it is 32 bit.
  * In C++ we CANNOT redefine wchar_t with a macro: it is a fundamental type
@@ -229,7 +221,6 @@ STD_FUNC( Bool32 ) stdMoveFile(
       const char * lpFileNameDst,
       const char * lpFileNameSrc,
 #define STD_MOVEFILE_FL_OVERWRITE      0x00000001                    -1
-#define STD_MOVEFILE_FL_DEFAULT        STD_MOVEFILE_FL_OVERWRITE                    -1
       int32_t nFlags
 #ifdef __cplusplus
       =STD_MOVEFILE_FL_OVERWRITE
@@ -286,7 +277,6 @@ STD_FUNC( Bool32 ) stdMoveFile(
     STD_FUNC( uchar ) stdLeoTypefaceChar(uchar c);
       // 'A'lat => 'A'rus (conversion to dominant letter)
 
-#define     STD_LEO_CASE_NONE   0
 #define     STD_LEO_CASE_LOWER  1
 #define     STD_LEO_CASE_UPPER  2
     STD_FUNC( int32_t ) stdLeoIsCase(uchar Code);

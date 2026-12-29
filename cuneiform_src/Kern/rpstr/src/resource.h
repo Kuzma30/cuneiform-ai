@@ -56,14 +56,5 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define RPSTR_ERR_MIN             2048
 #define RPSTR_ERR_NO              2048
-#define RPSTR_ERR_NOTOPERATE      2049
-#define RPSTR_ERR_NOMEMORY        2050
 #define RPSTR_ERR_NOTIMPLEMENT    2051
-#define RPSTR_ERR_NULL            2052
-#define RPSTR_ERR_VALUE           2053
-#define RPSTR_ERR_NONEXIST        2054
-#define RPSTR_ERR_DOUBLICATE      2055
-#define RPSTR_ERR_FAILURE         2056
-#define RPSTR_ERR_INTERNAL        2057
-#define RPSTR_ERR_MAX             2057
 

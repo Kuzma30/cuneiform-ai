@@ -144,7 +144,6 @@ CTB_FUNC(char *) CTB_get_error_name(char *str);
 #define CTB_ERR_SIGN            3
 #define CTB_ERR_HEAD            4
 #define CTB_ERR_VERS            5
-#define CTB_ERR_MEM             6
 #define CTB_ERR_OPEN_NDX        7
 #define CTB_ERR_READ            8
 #define CTB_ERR_NDX             9
@@ -153,8 +152,6 @@ CTB_FUNC(char *) CTB_get_error_name(char *str);
 #define CTB_ERR_KILLED          12
 #define CTB_ERR_UNKNOWN_PACK    13
 #define CTB_ERR_WRITE           14
-#define CTB_ERR_ALIGN           15
-#define CTB_ERR_DIF_VERSION     16
 
 
 #endif

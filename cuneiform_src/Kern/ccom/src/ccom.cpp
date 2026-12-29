@@ -69,7 +69,6 @@ static  Bool32      ccom_init=FALSE;
 static  Bool32      ccom_show_kill_mode=FALSE;
 static uint16_t              wHeightRC      = 0;
 static uint16_t              wLowRC         = CCOM_ERR_NO;
-#define     CCOM_DAT    "ccom.dat"
 
 // memory funct
 static void *   ccom_alloc(uint32_t len)   {

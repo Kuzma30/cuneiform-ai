@@ -58,9 +58,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /* CTB_PROT : read & write LEMAN protocol file                             */
 /***************************************************************************/
 
-#define PROTOCOL_BUFFER_SIZE	2048*4
-#define OUT_BUFFER_SIZE		    8*2048
-#define SHOW1
 
 #include <stdio.h>
 #include <string.h>

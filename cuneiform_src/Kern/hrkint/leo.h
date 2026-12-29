@@ -138,11 +138,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
          #define ER_LEO_SMALL_OBJECT   2
          #define ER_LEO_LARGE_OBJECT   3
          #define ER_LEO_NOINIT_R35     4
-         #define ER_LEO_NOINIT_NET     5
-         #define ER_LEO_NOINIT_TRE     6
          #define ER_LEO_NOINIT_IND     7
          #define ER_LEO_NOINIT_EVN     8
-         #define ER_LEO_NOINIT_NCU     9
          #define ER_LEO_OPEN           10
 
 

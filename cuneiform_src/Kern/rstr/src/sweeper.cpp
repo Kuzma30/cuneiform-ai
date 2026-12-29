@@ -78,12 +78,8 @@ static int16_t nx;
 static uchar scsweep[512];
 
 
-#define ROK       50
-#define NBOXMAX   4096
 #define BXSZ      ((int16_t)((64*(int32_t)page_st.actual_resolution)/300))
 #define SMALL     ((8*page_st.actual_resolution)/300)
-#define BNDBX     32
-#define BND1BX    16
 
 
 static Bool badcell(cell *);

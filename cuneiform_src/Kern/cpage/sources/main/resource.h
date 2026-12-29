@@ -61,19 +61,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define IDS_ERR_NO                      2000
 #define IDS_ERR_NOTIMPLEMENT            2001
 #define IDS_ERR_NO_MEMORY               2002
-#define IDS_ERR_NOPAGE                  2003
-#define IDS_ERR_WRITEFILE               2004
-#define IDS_ERR_READFILE                2005
 #define IDS_ERR_DISCREP                 2006
-#define IDS_ERR_OLDFILEVERSION          2007
 
 // Next default values for new objects
 //
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        101
-#define _APS_NEXT_COMMAND_VALUE         40001
-#define _APS_NEXT_CONTROL_VALUE         1000
-#define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

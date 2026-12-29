@@ -77,9 +77,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif
 
 #define step             8
-#define SizeWhitePicsels 1
-#define SizeBlackPicsels 16
-#define MAXRASTERSIZE    1000
 
 void   CalculateRectForRaster(DLine* pCLine, PAGEINFO* page_info); //
 void   CalculatePolynomia(DLine* pCLine, PAGEINFO* page_info); //

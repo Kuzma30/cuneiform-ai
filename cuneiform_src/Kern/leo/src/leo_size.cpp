@@ -56,7 +56,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "minmax.h"
 
-#define NO_SIZES0
 //
 //  Получение размеров - стандартная высота больших.маленьких букв
 //                     стандартная ширина
@@ -168,12 +167,8 @@ static int letCount[256];
 static int allMetka[MAX_HEIGHT];
 #define METKA_DIGIT  1
 #define METKA_LETTER 2
-#define METKA_BIG    4
-#define METKA_SMALL  8
 //
 
- #define INIT_SIZE 4096
- #define STEP_SIZE 256
  static int allSize=0;
  static int allLetter=0;
  typedef struct tagLetInfo {

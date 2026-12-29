@@ -143,7 +143,6 @@ static int acceptLineLight=0,acceptLineBold=MAXTHICK;
 static int BoundLIGHT=0;
 static int BoundBOLD =0;
 
-#define MAXSNAP 2048
 
 #define MAXGISTHICK 50
 static int GistThickness[MAXGISTHICK];

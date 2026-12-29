@@ -80,8 +80,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rcmstate.h"
 #include "embbox.h"
 
-#define RASTER_SIZE 128*64/8
-#define RASTER_WIDTH_B 128/8
 static int16_t my_Ps;
 
 BoxState box_st;

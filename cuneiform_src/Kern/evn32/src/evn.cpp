@@ -71,12 +71,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #ifdef WIN32
 #define NAME     ".\\bin\\hnd1rus.dat"
-#define NAME_RT  ".\\bin\\hnd2rus.dat"
 #define NAMEP    ".\\bin\\rec1r&e.dat"
 #define NAME_RTP ".\\bin\\rec2r&e.dat"
 #else
 #define NAME     "hnd1rus.dat"
-#define NAME_RT  "hnd2rus.dat"
 #define NAMEP    "rec1r&e.dat"
 #define NAME_RTP "rec2r&e.dat"
 #endif

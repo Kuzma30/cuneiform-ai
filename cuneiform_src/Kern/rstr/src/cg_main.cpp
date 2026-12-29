@@ -86,12 +86,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define  CUT_PEN   15  //штраф за разрез
 #define  PASS_PEN  45  //штраф за пропущенный dust
-#define  CUT_rlI   30  //штраф отрезанным "rlI"
 #define  PEN_TOP_DUST    15      //штраф для м,н,п,ц,ы, если сверху есть dust
 #define  RO_DUST_OFF     80      //макс. ошибка для распознавания без dust'ов
 #define  RO_COMPOSE     210      //максимальная ошибка для собранной буквы
 #define  RO_BAD  MAX_RO-MINlet   //максимальная ошибка у плохой буквы
-#define  RELIABLE_A     190      //надежная "а" (не может быть частью
 #define  RELIABLE_9     150      //надежная "9"  другого символа)
 #define  I_wo_point     150      //вероятность для "i" без точки
 #define  G_to_T   100  //фора для 'т'

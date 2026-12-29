@@ -59,13 +59,5 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define __LEO_TUNE_H__
 
 #define MIN_PROB      80
-#define MIN_REC_PROB  80
-#define MIN_DIG_PROB  100
-#define MIN_LTR_PROB  100
-#define MID_LTR_PROB  150
-#define MIN_GOOD_PROB 200
-#define MIN_REC_VIT   240
-#define MIN_REC_VIT1  240
-#define MIN_TAB_PROB  229
 
 #endif

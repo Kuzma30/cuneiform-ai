@@ -89,10 +89,7 @@ The following constants are restriction flags for special replacement table.
 #define ARTFILE_ID "CTC AS v1.0"
 #define TABFILE_ID "CTC RT v1.0"
 
-#define BUFF_SIZE 0x5000
-#define LINE_LTH  120
 
-#define EMP "_EMPTY"
 
 #define XOR_MASK  0x4a
 
@@ -111,12 +108,9 @@ typedef struct
   uchar  _unused;
  } ArtVH;
 
-#define NOVOC -1
 #define  VOC  0
-#define PREF  1
 #define BODY  2
 #define POST  3
-#define FREC  4
 
 
 

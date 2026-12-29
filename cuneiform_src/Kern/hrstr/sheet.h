@@ -60,10 +60,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define __SHEET__
 
 
-#define MAXSHEETS 10
 
-#define MAXH 128
-#define MAXV 128
 
 typedef struct Line {int Ax,Ay,Bx,By;}  LINE;
 

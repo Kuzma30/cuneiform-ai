@@ -218,7 +218,6 @@ static CSTR_head *llRaw, *ll1, *ll2;
 #define ERR_GET_RAST -3   // получение растра и параметров
 #define ERR_GET_LINE -4   // получение параметров строки
 #define ERR_NEW_LINE -5   // создание строки
-#define ERR_NEW_RAST -6   // создание растра
 
 #define MAX_LEN_WORD  48
 static int WrdLength(CSTR_rast first, CSTR_rast last) {

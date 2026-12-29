@@ -377,7 +377,6 @@ static void dif_Sdol(cell *c)
 
 #define PROBOK  210
 #define DELPROB  70
-#define PROBBAD 120
 
 static void dif_add(cell *c)
  {

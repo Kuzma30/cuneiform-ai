@@ -59,7 +59,6 @@
 #include "clinefunc.h"
 #include "compat_defs.h"
 
-#define ADD_LEN_MAS   50
 
 extern int len_inv_mas;
 extern int len_event_mas;

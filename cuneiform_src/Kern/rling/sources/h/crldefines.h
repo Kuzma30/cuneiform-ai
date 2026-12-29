@@ -64,7 +64,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-#define     RLING_MAX_IMAGE_NAME           256
 #define     RLING_MAX_WORD_LENGHT          32       //see Speldefs.h
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -78,22 +77,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define   RLING_ERROR_CANT_OPEN_USER_DICTONARY       8
 #define   RLING_ERROR_TOO_MANY_USER_DICTONARY        9
 #define   RLING_ERROR_MEMORY_FAULT                   13
-#define   RLING_ERROR_UNSUPPORTED_LANGUAGE           33
 ////////////////////////////////////////////////////////////////////////////////////
-#define BOX_NUM				512;
-#define BOX_NUM0			2048;
 #define BOXHLTH	            (sizeof(BOX))	// the box header length
 #define BOXSIZE             (BOXHLTH+32*4)	// the length of box
 #define BOXBOUNDARY         (BOXSIZE-6)	// the boundary control
-#define     RLING_RGBQUDSSIZE(a, b)        a += ( (0x0001 << b) * sizeof(RLINGRGBQUAD) )
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-# define    RLING_EXTENDBYTES(a,b)         (((a) + (b) - 1)/(b))*(b)
-# define    RLING_EXTENDBITS(a,b)          (((a) + ((b)*8) - 1)/((b)*8))*(b)
-# define    RLING_DIB_EXT                  4
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-# define    RLING_INCH_TO_METER(a)         ( ( (a) / 2.54 ) * 100 )
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
 #include <string.h>

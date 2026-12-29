@@ -68,20 +68,12 @@
 #define GOOD_PROB	70
 
 /* Scan codes for keyboard */
-#define BACK_SPACE 0x0e
 #define ENTER      0x1c
-#define ESCAPE     0x01
-#define UP_ARROW   0x48
-#define LEFT_ARROW 0x4b
-#define RIGHT_ARROW 0x4d
-#define DOWN_ARROW 0x50
-#define INS	   0x52
 #define F1	   0x3b
 #define F2	   0x3c
 #define F3	   0x3d
 #define F4	   0x3e
 #define F5	   0x3f
-#define ALT_X	   0x2d
 
 typedef struct sheet_disk_descr SDD; // Header of ED-file
 typedef struct fragm_disk_descr FDD; // Fragment descriptor in header of file
@@ -95,10 +87,8 @@ typedef struct d_dp {
 	uchar type;
 #define VERT     0x01    // vertical splitting
 #define HOR      0x02    // horisontal splitting
-#define NONSP    0x04    // nonsplittable part
 #define TERM     0x08    // terminal part
 #define NEW      0x20    // not yet splitted
-#define NONREST  0x40    // not yet restructed
 	int16_t x, w, y, h; // coordinates and sizes
 	struct d_dp *parent; // encompassing part
 	struct d_dp *next; // next and previsious parts
@@ -126,25 +116,15 @@ typedef struct d_df {
 	int16_t user_num; // Number of fragment given by user
 	int16_t lplain; // Width of fragment in ED text mode
 	uint16_t type;
-#define ONE_LINE      0x0001
-#define LEFT_ALLIGN   0x0002
-#define RIGHT_ALLIGN  0x0004
 #define CENTER        0x0008
-#define POS_INDENT    0x0010
-#define NEG_INDENT    0x0020
 #define BULLET        0x0040
-#define POESY         0x0080
-#define LN_SPACE      0x0100
 #define NOT_RECOG     0x0200
 #define BORDER        0x0400
 #define BRACKET       0x8000
 #define MCOL_BEG      (BRACKET|0x1000)
 #define NEW_COL       (BRACKET|0x2000)
-#define MCOL_END      (BRACKET|0x3000)
 #define TAB_BEG       (BRACKET|0x4000)
-#define NEW_ROW       (BRACKET|0x5000)
 #define DEL           (NOT_RECOG|BORDER)
-#define FICT_FR_FLAGS (BORDER|BRACKET)
 
 	int16_t base; // Regular margin from 'x'
 	int16_t xmin; // Calculated minimum x-coord for fragment
@@ -153,7 +133,6 @@ typedef struct d_df {
 	int16_t pnum; // if TAB_BEG | MCOL_BEG - number of cells/columns
 } DF;
 
-#define fict_fr(a) (a->type & (FICT_FR_FLAGS))
 
 // Line descriptor
 typedef struct d_dl {
@@ -165,16 +144,9 @@ typedef struct d_dl {
 	uchar pitch; // Pitch - number of plain characters per inch or 0.
 	int16_t x, w; // Horizontal position
 	uchar paragraph;
-#define ORD_LN   0
-#define NEW_PAR  0x1        // new paragraph
-#define BUL_PAR  0x2        // paragraph with bullet
 	int16_t indent; // size of indent (only if paragraph)
 	int16_t bulind; // size of bullet indent (only if bullet)
 	uint16_t type; // 0 for deleted line
-#define DL_HUGE_XW   0x1      // XW changed due to huge letter
-#define DL_HUGE      0x2      // Huge letter
-#define DL_ASSEMBLY  0x4      // Line assembled from pieces
-#define DL_SINGLE    0x8      // Single-letter line
 	uchar* edbeg; // Address of the ED-text
 	int16_t edlth; // It's length
 	int16_t npieces; // Number of original pieces within line - 1
@@ -225,12 +197,9 @@ typedef struct {
 	SDD* psdd; // ED header
 	int16_t font; // Font properties as in ED struct font_kegle
 
-#define FONT_SERIFIC       1
-#define FONT_HELVETIC      2
 #define FONT_BOLD          4
 #define FONT_LIGHT         8
 #define FONT_ITALIC       16
-#define FONT_STRAIGHT     32
 #define FONT_UNDERLINE    64
 
 	// Parts
@@ -306,7 +275,6 @@ typedef struct {
 	uchar rtflchar;
 	puchar rtf_hugep;
 	uchar rtf_hugelist[2];
-#define RTF_LINE_BUF_SIZE sizeof(L.graph)
 
 	puchar hyp_buff; // Pointer to hyphination buffer start
 	puchar hyp_ptr; // Pointer to current place in that buffer
@@ -323,32 +291,8 @@ int16_t ed_scan(Bool(*func_spec)(puchar p, int16_t lth), Bool(*func_char)(puchar
 
 #if RTF_DEBUG!=0
 #define PGM " "
-#define MSG(s)               if(L.debug)fprintf(L.prt,"\n" PGM s)
-#define MSG2(s1,s2)          if(L.debug)fprintf(L.prt,"\n" PGM s1,s2)
-#define MSG3(s1,s2,s3)       if(L.debug)fprintf(L.prt,"\n" PGM s1,s2,s3)
-#define MSG4(s1,s2,s3,s4)    if(L.debug)fprintf(L.prt,"\n" PGM s1,s2,s3,s4)
-#define MSG5(s1,s2,s3,s4,s5) if(L.debug)fprintf(L.prt,"\n" PGM s1,s2,s3,s4,s5)
 #else
-#define MSG(s)               /* */
-#define MSG2(s1,s2)          /* */
-#define MSG3(s1,s2,s3)       /* */
-#define MSG4(s1,s2,s3,s4)    /* */
-#define MSG5(s1,s2,s3,s4,s5) /* */
 #endif
 //*****************************************************************************
-#define msg_6_1 "RTF: Open error in RTF-file."
-#define msg_6_2 "RTF: Write error in RTF-file."
-#define msg_6_3 "RTF: Out of memory."			/**/
-#define msg_6_4 ""
-#define msg_6_5 "RTF: Open error in ED-file."
-#define msg_6_6 "RTF: Read error in ED-file."		/**/
-#define msg_6_7 "RTF: Incorect length of ED-file header."
-#define msg_6_8 "RTF: Too many lines."
-#define msg_6_9 "RTF: ED-file is corrupted."
-#define msg_6_10 "RTF: Too long line."
-#define msg_6_11 "RTF: Write error in ED-file."
-#define msg_6_12 "RTF: Too many fragments."
-#define msg_6_13 "RTF: More fragments in ED-file than shown in header."
-#define msg_6_14 "RTF: Duplicated fragment in table."
 
 #endif

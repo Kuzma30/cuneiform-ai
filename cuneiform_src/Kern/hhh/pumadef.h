@@ -77,14 +77,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define PUMA_MODULE_RSTR	    103
 #define PUMA_MODULE_RLINE	    104
 #define PUMA_MODULE_RFRMT	    105
-#define PUMA_MODULE_RCOLOR	    106
 #define PUMA_MODULE_RIMAGE	    107
 #define PUMA_MODULE_RPSTR	    108
 #define PUMA_MODULE_RPIC	    109
 #define PUMA_MODULE_RANALFRM	110
 #define PUMA_MODULE_CED		    111
 #define PUMA_MODULE_ROUT	    112
-#define PUMA_MODULE_RAGR        113
 //Allex
 #define PUMA_MODULE_RSTUFF      114
 #define PUMA_MODULE_RVERLINE    115
@@ -96,7 +94,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define PUMA_MODULE_RRECCOM     119
 //Tanya
 #define PUMA_MODULE_RMSEGMENT   120
-#define PUMA_MODULE_SSTREAK     121
 //Andrey
 #define PUMA_MODULE_RCORRKEGL     122
 //allex
@@ -105,7 +102,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define NAME_IMAGE_INPUT		"Исходное изображение"
 #define NAME_IMAGE_BINARIZE     "Бинаризованное изображение"
 #define NAME_IMAGE_DELLINE		"Изображение со снятыми линиями"
-#define NAME_IMAGE_ORTOMOVE     "Изображение после ортосдвига"
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 // allex
 #define PUMA_IMAGE_USER		"ImageFromUser"

@@ -258,12 +258,10 @@ RRECCOM_FUNC(Bool32) exc_set_all_alphabet_gra(void);
 //#define RRECCOM_ERR_NOEXPORT           2061
 #define RRECCOM_ERR_NOLANGUAGE         2062
 #define RRECCOM_ERR_NOSETALPHABET      2063
-#define RRECCOM_ERR_NOGRA              2064
 //#define RRECCOM_ERR_USE                2065
 //#define RRECCOM_ERR_NOTENOUGHTMEMORY   2066
 //#define RRECCOM_ERR_GETORIENT          2067
 //#define RRECCOM_ERR_IMAGEINFO          2068
-#define RRECCOM_ERR_MAX                2068
 
 
 

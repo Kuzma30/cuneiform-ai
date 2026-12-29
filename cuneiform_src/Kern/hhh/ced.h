@@ -74,14 +74,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   #define CED_FUNC  FUN_IMPO
 #endif
 
-#define FUN_IMPO_VOID  FUN_IMPO__  __FUN_IMPO
-#define FUN_EXPO_VOID  FUN_EXPO__  __FUN_EXPO
 
 
 
 #pragma pack (push,8)
 
-#define CED_MAXNAME 260
 
 #ifndef Handle
 	typedef void * Handle;
@@ -120,7 +117,6 @@ typedef struct edCol
 #define DEFAULT_PITCH           0
 #define FIXED_PITCH             1
 #define VARIABLE_PITCH          2
-#define MONO_FONT               8
 
 /* Font Families */
 #define FF_DONTCARE         (0<<4)  /* Don't care or don't know. */
@@ -134,25 +130,8 @@ typedef struct edCol
 #define FF_DECORATIVE       (5<<4)  /* Old English, etc. */
 
 #define ANSI_CHARSET            0
-#define DEFAULT_CHARSET         1
-#define SYMBOL_CHARSET          2
-#define SHIFTJIS_CHARSET        128
-#define HANGEUL_CHARSET         129
-#define HANGUL_CHARSET          129
-#define GB2312_CHARSET          134
-#define CHINESEBIG5_CHARSET     136
-#define OEM_CHARSET             255
-#define JOHAB_CHARSET           130
-#define HEBREW_CHARSET          177
-#define ARABIC_CHARSET          178
-#define GREEK_CHARSET           161
 #define TURKISH_CHARSET         162
-#define VIETNAMESE_CHARSET      163
-#define THAI_CHARSET            222
-#define EASTEUROPE_CHARSET      238
-#define RUSSIAN_CHARSET         204
 
-#define MAC_CHARSET             77
 #define BALTIC_CHARSET          186
 
 #endif
@@ -173,11 +152,9 @@ typedef struct edCol
 #define ED_SECT_NEW_PAGE       1
 #define ED_SECT_CONTINUE       0
 /* orientation selections */
-#define ED_ORIENT_PORTRAIT   0
 #define ED_ORIENT_LANDSCAPE  1
 
 //Положение фрейма
-#define	ED_POSXR	(0x7fffffff-1)
 
 //Стили символов
 #define ED_ULINED		1
@@ -189,14 +166,12 @@ typedef struct edCol
 #define ED_STRIKE		128
 #define ED_SUPSCR		256
 #define	ED_SUBSCR		512
-#define ED_FNOTE		1024
 
 //для абзацев
 #define ED_PARA_KEEP	1
 #define ED_PARA_KEEP_NEXT	3
 
 //- Positions the paragraph to the right within the reference frame.
-#define	ED_POSXC 	(0x7fffffff-2)
 //- Centers the frame horizontally within the reference frame.
 //Слияние ячеек
 #define	ED_CELL_MRGF	1
@@ -264,9 +239,7 @@ enum CED_IMPORT_ENTRIES
 typedef void (*FNRDProc)(uchar* ptr, uint32_t lth);
 
 //Для CreatePicture
-#define ED_ALIGN_BOT            0        // align picture bottom to base line
 #define ED_ALIGN_MIDDLE         1        // center picture vertically to baseline
-#define ED_ALIGN_TOP            2        // align picture top to base line
 
 #define DEC_FUN(a,b,c) typedef a (*FN##b)c
 
@@ -411,7 +384,6 @@ typedef enum
 		CED_FNCED_GetPageRecogLang
 } CED_EXPORT_ENTRIES;
 #ifdef _DEBUG
-#define		CED_FNCED_ShowTree 0xffff
 #endif
 
 

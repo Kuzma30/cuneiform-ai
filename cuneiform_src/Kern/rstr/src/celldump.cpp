@@ -68,7 +68,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "status.h"
 #include "msgerr.h"
 
-# define CELLDUMP_SNAP_PASS 'h'
 
 static cell *dump_list = NULL;
 

@@ -82,7 +82,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "un_buff.h"
 #include "cfio.h"
 
-#define CRIME_CUT   50
 #define RESULT      2
 #define RSL_HANDLE 1
 #define RSL_VERLINE CPAGE_GetInternalType("RVL_VERIFY")
@@ -340,38 +339,6 @@ Bool32 AboutLines (PRSPreProcessImage Image, Bool32 *BadScan, int32_t *ScanQual)
 }
 
 
-#define two0         1
-#define two1         2
-#define two2         4
-#define two3         8
-#define two4         16
-#define two5         32
-#define two6         64
-#define two7         128
-#define two8         256
-#define two9         512
-#define two10        1024
-#define two11        2048
-#define two12        4096
-#define two13        8192
-#define two14        16384
-#define two15        32768
-#define two16        65536
-#define two17        131072
-#define two18        262144
-#define two19        524288
-#define two20        1048576
-#define two21        2097152
-#define two22        4194304
-#define two23        8388608
-#define two24        16777216
-#define two25        33554432
-#define two26        67108864
-#define two27        134217728
-#define two28        268435456
-#define two29        536870912
-#define two30        1073741824
-#define two31        2147483648
 
 struct FictInterval
 {

@@ -2838,12 +2838,6 @@ return seg_pool;
 /* ------------ Discrimination for russian letters ------------------*/
 
 
-#define DB_TEXT_ROW 16          // first row for text window
-#define DB_TEXT_COL 1		// first column in text window
-#define DB_TIF_ROW 3            // first row for tif window
-#define DB_TIF_COL 2            // first column in tif window
-#define DB_TIF_H 13             // height of tif window
-#define DB_TIF_W 40             // width of tif window
 void add_raster(puchar target,int16_t wb,int16_t row,int16_t col,puchar source,int16_t h,int16_t w);
 
 struct rst create_raster(cell * c, const s_glue * gl)
@@ -2886,7 +2880,6 @@ if(c && !(c->cg_flag & c_cg_noenv)){
 return _rst;
 }
 
-#define copy_byte       *t++=0xff
 
 void c_add_raster(puchar target,int16_t wb,int16_t y,int16_t col,puchar source,int16_t sh,int16_t swb)
 {

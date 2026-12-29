@@ -84,7 +84,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #pragma pack (push,8)
 
-#define RCUTP_MAXNAME 260
 
 RCUTP_FUNC(Bool32) RCUTP_Init(uint16_t wHeightCode,Handle hStorage);
 RCUTP_FUNC(Bool32) RCUTP_Done();

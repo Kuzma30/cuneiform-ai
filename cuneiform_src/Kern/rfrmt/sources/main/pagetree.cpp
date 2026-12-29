@@ -75,7 +75,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "cpagetyps.h"
 #include "creatertf.h"
 
-#define TABL__ ON
 
 #include "lst3_win.h"
 //char NameFuncErr[100],Buff[60]; int NumErr;
@@ -103,7 +102,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	#define CONS_MESS22(...) ((void)0)  // console tracing, off
 	#define CONS_MESS23(...) ((void)0)  // console tracing, off
 
-#define  My_Debug ON
 #define  COLH   struct h_colh
 
 typedef void(*FMyDraw)(void);
@@ -1362,7 +1360,6 @@ int16_t SortHorLine1(LINE_KNOT *LineHK,int16_t NumH,LINE_KNOT *LineVK,int16_t Nu
 }
 
 
-#define MAX_STYLE 100
 #define FONT_OCR struct h_font_ocr
 #define STYLE struct h_style
 #define PARAG struct h_parag
@@ -1455,7 +1452,6 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 
 	FlagOdinSectorOdnaColonka = TRUE;
 	//--Инициализация системы:чтение internal-файла--
-	#define TRUE_READ_ED   //Alik 17.04.97
 	FlagBadColumn = 0;
 
 	if(!OpenFullOutTiger(InFileName))

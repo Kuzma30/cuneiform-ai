@@ -835,7 +835,6 @@ int chn_mat(int16_t coo,uint16_t  *bgf,uchar bgf_col,
 if ( loc_iobraz[NUM]&loc_i_abn1[NUM]) goto nex_i; \
     }
 
-#define LIMIT 1
 /////////
 /// end sors fun
 ///

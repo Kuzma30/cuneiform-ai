@@ -97,7 +97,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
   #define                CFIO_ALLOC(a,b)                  GlobalAlloc(a,b)
-  #define                CFIO_REALLOC(a,b,c)              GlobalRealloc(a,b,c)
   #define                CFIO_FREE(a)                     GlobalFree(a)
   #define                CFIO_LOCK(a)                     GlobalLock(a)
   #define                CFIO_UNLOCK(a)                   GlobalUnlock(a)
@@ -154,8 +153,6 @@ public:
 #define                CFIO_GF_APPEND              0x00000010
 #define                CFIO_GF_BINARY              0x00000020
 #define                CFIO_GF_COMMIT              0x00000040
-#define                CFIO_GF_FILE                0x00000080
-#define                CFIO_GF_STORAGE             0x00000100
 #define                CFIO_GF_IN_MEMORY           0x00000200
 #define                CFIO_GF_TEMPORARY           0x00000400
 #define                CFIO_GF_LOCKED              0x00000800
@@ -163,7 +160,6 @@ public:
 #define                CFIO_GF_SEEK_BEG            0x00002000
 #define                CFIO_GF_SEEK_END            0x00004000
 #define                CFIO_GF_MEMORY_FILE_CLUSTER 0x00008000
-#define                CFIO_GF_COMPLITE            0x00010000
 //     local funcs
 #define                HandleFILE                  Handle
 #define                CFIO_OPEN(a,b)                   fopen(a,b)
@@ -179,9 +175,7 @@ public:
 #define                CFIO_STRLEN(a)                   strlen(a)
 #define                CFIO_GETFOLDERSITEMS             split_path
 #define                CFIO_MAKEPATH                    make_path
-#define                CFIO_MAKEFULLPATH                _fullpath
 #define                CFIO_MAKEFOLDER(a)               CreateDirectory(a,NULL)      //_mkdir(a) //
-#define                CFIO_DELETEFOLDER                RemoveDirectory         //_rmdir          //
 //                                                 CreateFolder
 //     local flags
 #define                CFIO_GF_CWRITE              "w"
@@ -193,7 +187,6 @@ public:
 #define                CFIO_GF_CTEXT               "t"
 #define                CFIO_GF_CBINARY             "b"
 #define                CFIO_GF_CCOMMIT             "c"
-#define                CFIO_GF_CNOCOMMIT           "n"
 
 struct CTC_mem_cluster
 {

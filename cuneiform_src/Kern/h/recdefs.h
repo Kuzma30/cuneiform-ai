@@ -62,7 +62,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #pragma pack(1)
 
-#define  RD_UNRECOG_CHAR   '~'
 /////////////////////////////////////////////////////////
 // RecRaster - rectangular peace of black/white image
 // Black pixel is 1
@@ -73,12 +72,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define  REC_MAX_VERS          16
 
 #define  REC_GW_WORD8(a)  ( ( (a+63)/64 )*8)
-#define  REC_GW_WORD16(a) ( ( (a+63)/64 )*4)
 #define  REC_GW_WORD32(a) ( ( (a+63)/64 )*2)
-#define  REC_GW_WORD64(a) ( ( (a+63)/64 )*1)
 
-#define  RRBWr( recRasterRef ) ((( (recRasterRef) .lnPixWidth + 63) >> 6) << 3)
-#define  RRBWp( recRasterPtr ) ((( (recRasterPtr)->lnPixWidth + 63) >> 6) << 3)
 
 
 typedef struct tagRecRaster
@@ -155,7 +150,6 @@ typedef struct tagUniVersions
 typedef struct tagRecVector {
 Point16 beg,end;
 int32_t incline;   // 2048 * tangens
-#define INCLINE_UNKNOWN	(-0x41414141)	  ///	      _______
 int32_t  len;  // -1 - It isn't vector;  metric Eucleede ы xэ + yэ
 int32_t Mx,My;
 int32_t Cx,Cy;  // debug purposes
@@ -163,7 +157,6 @@ int32_t area;
 uchar Mn; // normalized moment
 uchar reserve[3];
 #define MAX_VECT	64
-#define NORMA_FACTOR	12
 }  RecVector;
 
 typedef struct tagRecData
@@ -189,7 +182,6 @@ typedef struct tagRecObject
 
 // Styles of images
 #define LS_HAND      1   // handprinted letters
-#define LS_INDEX     2   // post-indexes
 #define LS_PRINT     4   // printed lettres
 
 #pragma pack()

@@ -57,7 +57,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*----------------------------------------------------------------------*/
 /*	DATA.H	10.08.1993	M.Kronrod	in SCAN-LEM		*/
 /*----------------------------------------------------------------------*/
-#define	noCARMAN
 /*----------------------------------------------------------------------*/
 // 03.08.1993	Begin from LEMAN's DATA.H 02.08.1993 (??????)
 //		DELETE Itek (see also ZONE.C);

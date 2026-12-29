@@ -93,19 +93,6 @@ using namespace std;
 #define RPD_ENWND_YES          0x00000020
 #define RPD_ENWND_NO            0x00000040
 
-#define RPD_EDT_WD_ICON         222
-#define RPD_EDT_WD_NOICON    264
-#define RPD_BUTTON_TOP           42
-#define RPD_BUTTON_HGT           14
-#define RPD_BUTTON1_WD           76
-#define RPD_BUTTON1_LFT          194
-#define RPD_BUTTON2_WD           55
-#define RPD_BUTTON21_LFT        157
-#define RPD_BUTTON22_LFT        216
-#define RPD_BUTTON3_WD           46
-#define RPD_BUTTON31_LFT        125
-#define RPD_BUTTON32_LFT        175
-#define RPD_BUTTON33_LFT        225
 
 #define RPD_ENWND_CANCEL  0x00000002
 #define RPD_ENWND_ABORT    0x00000004
@@ -114,8 +101,6 @@ using namespace std;
 #define RPD_ENWND_YES          0x00000020
 #define RPD_ENWND_NO            0x00000040
 
-#define RPD_DLG_DU_WIDTH       278
-#define RPD_DLG_DU_HEIGHT     63
 
 
 

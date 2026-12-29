@@ -66,48 +66,20 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define IDS_ERR_OPEN_FILE               2005
 #define IDS_ERR_CLOSE_FILE              2006
 #define IDS_ERR_PAGE_NOT_LOADED         2007
-#define IDS_STRING2008                  2008
 #define IDS_ERR_OBJECT_NOT_FOUND        2008
 #define IDS_ERR_POSSIBLE_LOSS_OF_DATA   2009
-#define IDS_ERR_CREATE_DIRECTORY        2010
-#define IDS_STRING2012                  2012
 #define IDS_ERR_PICTURE_DATA            2012
-#define IDS_STRING2013                  2013
 #define IDS_ERR_LOAD_ALPHABET           2013
-#define IDS_STRING2014                  2014
 #define IDS_ERR_LOAD_REC6LIST           2014
-#define IDS_STRING2015                  2015
 #define IDS_ERR_UPDATE_ACTIVE_ALPHABET  2015
-#define IDS_FMT_START                   3000
-#define IDS_FMT_Text                    3001
-#define IDS_FMT_SmartText               3002
-#define IDS_FMT_TableText               3003
-#define IDS_FMT_CSV                     3004
-#define IDS_FMT_DBF                     3005
-#define IDS_FMT_WKS                     3006
-#define IDS_FMT_HTML                    3007
-#define IDS_CODE                        3100
-#define IDS_CODE_START                  3100
-#define IDS_CODE_ASCII                  3101
-#define IDS_CODE_ANSI                   3102
-#define IDS_CODE_KOI8R                  3103
-#define IDS_CODE_ISO                    3104
-#define IDS_MODULE_TEXT                 3200
 #define IDS_MODULE_TEXT_Table           3201
 #define IDS_MODULE_TEXT_Rows            3202
 #define IDS_MODULE_TEXT_Cols            3203
 #define IDS_MODULE_TEXT_Cells           3204
-#define IDS_STRING3205                  3205
-#define IDS_MSG_ERR_CAPTION             3300
-#define IDS_MSG_ERR_POSSIBLE_LOSS_OF_DATA 3301
 
 // Next default values for new objects
 //
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        101
-#define _APS_NEXT_COMMAND_VALUE         40001
-#define _APS_NEXT_CONTROL_VALUE         1000
-#define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

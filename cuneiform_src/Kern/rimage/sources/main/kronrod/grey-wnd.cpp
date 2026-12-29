@@ -75,7 +75,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define KRONROD_ALLOC(a)          RIMAGEAlloc(a)
 #define KRONROD_FREE(h)           RIMAGEFree(h)
 #define KRONROD_LOCK(h)           RIMAGELock(h)
-#define KRONROD_UNLOC(h)          RIMAGEUnlock(h)
 
 ///////////////////////////////////////////////////////////////////////////////
 
