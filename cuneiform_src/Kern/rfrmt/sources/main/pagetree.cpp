@@ -114,7 +114,9 @@ typedef struct tagSETUP_GENERATE_TREE
 
 static int16_t   FlagOdinSectorOdnaColonka = FALSE;
 static int16_t   MaxLev;
-static FRAME   *ArrFrm;
+// the page's fragments as frames, and pointers to them (PageTree reorders the pointers)
+static std::vector<FRAME> ArrFrm;
+static std::vector<FRAME*> FrmPtr;
 
 
 /*
@@ -135,17 +137,17 @@ int16_t  GenerateTreeByFragm(Rect16 *RectFragm,int16_t NumFragm,
 void   GetFirstIndexFragm(Rect16 *RectFragm,int16_t NumCol,int16_t *nc,FRAME **frm);
 int16_t  CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH,
                           int16_t NumLH,FRAME **frm,int16_t NumFrm,INF_TREE *Inf,int16_t size_x,int16_t size_y);
-int16_t  AddLine1(LINE_KNOT **Line1,int16_t *nCurr,int16_t *nMax,int16_t Coor,int16_t Thres);
+int16_t  AddLine1(std::vector<LINE_KNOT> *Line1,int16_t *nCurr,int16_t *nMax,int16_t Coor,int16_t Thres);
 int16_t  SearchColHist1(FRAME **frm,int16_t k_frm,BOUND *bnd,int16_t ave_x,int16_t ave_y,
-                     int16_t reg,int16_t *k_int,int16_t **intr1,int16_t **begI,int16_t **endI,int16_t *NumMax);
-int16_t  SearchInterval1(FRAME **frm,int16_t k_frm,int16_t **beg1,int16_t **end1,
+                     int16_t reg,int16_t *k_int,std::vector<int16_t> *intr1,std::vector<int16_t> *begI,std::vector<int16_t> *endI,int16_t *NumMax);
+int16_t  SearchInterval1(FRAME **frm,int16_t k_frm,std::vector<int16_t> *beg1,std::vector<int16_t> *end1,
                       int16_t *k_int1,BOUND *bnd,int16_t ave_dir,int16_t ave_ort,int16_t reg,int16_t *NumMax);
 KNOTT* IncKnot(KNOTT *up,KNOTT *after,KNOTT **free);
 void   FillFieldKNOTT1(KNOTT *ptr,int16_t Left,int16_t Right,int16_t Top,int16_t Bottom,
 																					int16_t InBegFrm,int16_t NumFrm,int16_t InColA,
 																					uint OrderChild,uint Type,uint AllowOCR,uint JustH,uint JustV,char *Name);
 int16_t  SortHorLine1(LINE_KNOT *LineHK,int16_t NumH,LINE_KNOT *LineVK,int16_t NumV,
-                   KNOTT *Root,KNOTT ***colt1,int16_t *k_colt1,FRAME **frm);
+                   KNOTT *Root,std::vector<KNOTT*> *colt1,int16_t *k_colt1,FRAME **frm);
 int16_t  Check_IsItFalseHorLine(int16_t recalc,int16_t reg,FRAME **frm,int16_t *his,int16_t pos,int16_t len,
 																													int16_t maxh,int16_t sum,int16_t len_group,int16_t *his_first_group,
 																													int16_t *his_second_group,BOUND *bnd,int16_t k_frm);
@@ -269,17 +271,11 @@ int statis1(TYPE *arr,int n,TYPE *ave1,TYPE *sig1,TYPE *med,TYPE *mod,int regim)
 
 
 //==
-static int16_t Realloc2(KNOTT*** colt,KNOTT*** colnt,KNOTT*** colnt1,
-	int16_t **begI,int16_t **endI,int16_t **intr,int16_t /*nOld*/,int16_t nNew)
-{ // sizes in size_t: int16_t overflowed past 4095 pointers
-  size_t newS =nNew*sizeof(PTR), newS1=nNew*sizeof(int16_t);
-  if((colt   && ((*colt=(KNOTT**)realloc(*colt,newS))==NULL))||
-     (colnt  && ((*colnt=(KNOTT**)realloc(*colnt,newS))==NULL))||
-     (colnt1 && ((*colnt1=(KNOTT**)realloc(*colnt1,newS))==NULL))||
-     (begI   && ((*begI=(int16_t*)realloc(*begI,newS1))==NULL))||
-     (endI   && ((*endI=(int16_t*)realloc(*endI,newS1))==NULL))||
-     (intr   && ((*intr=(int16_t*)realloc(*intr,newS1))==NULL)))
-       return NOT_ALLOC;
+static int16_t Realloc2(std::vector<KNOTT*>* colt,std::vector<KNOTT*>* colnt,std::vector<KNOTT*>* colnt1,
+	std::vector<int16_t> *begI,std::vector<int16_t> *endI,std::vector<int16_t> *intr,int16_t /*nOld*/,int16_t nNew)
+{ // the column lists grown to nNew (those given)
+  for(auto *v : {colt,colnt,colnt1}) if(v) v->resize(nNew);
+  for(auto *v : {begI,endI,intr}) if(v) v->resize(nNew);
   return 0;
 }
 
@@ -303,10 +299,9 @@ int16_t GenerateTreeByFragm(Rect16 *RectFragm,int16_t NumFragm,
 	int16_t  i,fl=0;
 	BOUND  BndAll;
 
-	ArrFrm=(FRAME*) malloc(NumFragm*sizeof(FRAME));
-	frm=   (FRAME**)malloc(NumFragm*sizeof(PTR));
-	if(!ArrFrm || !frm)
-		return NOT_ALLOC;
+	ArrFrm.assign(MAX(NumFragm,0), h_frame{});
+	FrmPtr.assign(MAX(NumFragm,0), nullptr);
+	frm=FrmPtr.data();
 
 	*Frm1=frm;
 
@@ -352,7 +347,6 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 	int16_t     i,nVmax=3*MAX_COL,nHmax=3*MAX_COL,nV,nH,j;
 	int16_t fl,tmp,InBegFrm,NumF,ThresX,ThresY;
 	int16_t     left,right,top,bottom,NumMax=3*MAX_COL,MaxOld;
-	int16_t     *intr,*begI,*endI;
 	int16_t     k_colnt,k_colnt1,k_colt,minz;
 	int16_t     fl_beg/*Признак первого расщепления на колонки*/;
 	int16_t     order/*Тип искомой упорядоченности:HOR - горизонт. или VER - вертикал.*/;
@@ -360,19 +354,15 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 	TREE2     Tree;
 	BOUND     bndc;
 	KNOTT     *PrevChild,*Child;
-	KNOTT     **colt,**colnt,**colnt1,*ptr;
-	LINE_KNOT *LineVK,*LineHK;
+	KNOTT     *ptr;
 
 	CONS_MESS1("===  CreateTreePlainTxt1  === ");
 
 	//LineVK, LineHK - виртуальные либо натуральные линии разграфки,
 	//   сепарирующие найденные колонки, с помощью этих линий производитс
 	//   горизонт. и вертикал. выравнивание колонок
-	LineVK=(LINE_KNOT*)malloc((nVmax+2)*sizeof(LINE_KNOT));
-	LineHK=(LINE_KNOT*)malloc((nHmax+2)*sizeof(LINE_KNOT));
-	intr=(int16_t*)malloc(NumMax*sizeof(int16_t));
-	begI=(int16_t*)malloc(NumMax*sizeof(int16_t));
-	endI=(int16_t*)malloc(NumMax*sizeof(int16_t));
+	std::vector<LINE_KNOT> LineVK(nVmax+2),LineHK(nHmax+2);
+	std::vector<int16_t> intr(NumMax),begI(NumMax),endI(NumMax);
 	//Заносим в разграфку натурал. линии после их ортогонализации
 	//-- Замыкание системы H- и V-линий с краев по рамке листа --
 	LineVK[0].beg=BndTxt.left;
@@ -383,16 +373,7 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 	LineVK[0].TypeLine=LineVK[1].TypeLine=LineHK[0].TypeLine=LineHK[1].TypeLine=HIDDEN_LINE;
 	nV=nH=2;
 
-	colt=  (KNOTT**)malloc(NumMax*sizeof(PTR));
-	colnt= (KNOTT**)malloc(NumMax*sizeof(PTR));
-	colnt1=(KNOTT**)malloc(NumMax*sizeof(PTR));
-	// Frees them on every return; what goes into Inf is set to NULL there.
-	FreeAtExit arrays(LineVK,LineHK,intr,begI,endI,colt,colnt,colnt1);
-	if(colt==NULL||colnt==NULL||colnt1==NULL)
-	{
-		CONS_MESS9("NOT_ALLOC 609");
-		return NOT_ALLOC;
-	}
+	std::vector<KNOTT*> colt(NumMax),colnt(NumMax),colnt1(NumMax);
 	//--Создание спискового простр-ва и корня дерева--
 	Tree.NumKnot=NumMax*2;
 	Tree.NumSeg=-1;
@@ -726,12 +707,11 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 		if(flTerm == TRUE)
 			break;
 	} //end of while
-	free(colt);
-	colt=NULL;  // SortHorLine1 makes the terminal list anew
+	colt.clear();  // SortHorLine1 makes the terminal list anew
 	tmp=k_colt;
 
 	//сортируем линии разграфки и перенумеруем их в узлах дерева
-	if((fl=SortHorLine1(LineHK,nH,LineVK,nV,Tree.Root,&colt,&k_colt,frm)))
+	if((fl=SortHorLine1(LineHK.data(),nH,LineVK.data(),nV,Tree.Root,&colt,&k_colt,frm)))
     {
 		CONS_MESS9("1047    fl-260");
 		return fl-260;
@@ -745,20 +725,14 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 	Inf->Tree=Tree;           //дерево
 	Tree.ArrSeg=NULL;         //now Inf's
 	Tree.NumSeg=-1;
-	Inf->StatCell=NULL;       //PageTree sets it
-	Inf->LineVK=LineVK;       //V-разграфка дерева LineVK[nV]
+	Inf->StatCell.clear();       //PageTree sets it
+	Inf->LineVK=std::move(LineVK);	//V-разграфка дерева LineVK[nV]
 	Inf->nV=nV;               //
-	Inf->LineHK=LineHK;       //H-разграфка дерева LineHK[nH]
+	Inf->LineHK=std::move(LineHK);	//H-разграфка дерева LineHK[nH]
 	Inf->nH=nH;               //
-	Inf->ColT=colt;           //терминал. колонки дерева colt[NumT]
+	Inf->ColT=std::move(colt);	//терминал. колонки дерева colt[NumT]
 	Inf->NumT=k_colt;         //
-	LineVK=LineHK=NULL;  //now Inf's; the exit guard must not free them
-	colt=NULL;
-	if(!(Inf->bnd_col=(BOUND*)malloc((k_colt+1)*sizeof(BOUND))))
-	{
-		CONS_MESS9("1076    NOT_ALLOC");
-		return NOT_ALLOC;
-	}
+	Inf->bnd_col.assign(k_colt+1, h_bound{});
 
 	for(i=0; i <= k_colt; ++i)
 	{
@@ -786,10 +760,10 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 //Обменные параметры: Line1[nCurr] - система линий
 //                    nMax - максимальное число линий
 //==
-int16_t AddLine1(LINE_KNOT **Line1,int16_t *nCurr,int16_t *nMax,int16_t Coor,int16_t Thres)
+int16_t AddLine1(std::vector<LINE_KNOT> *Line1,int16_t *nCurr,int16_t *nMax,int16_t Coor,int16_t Thres)
 //==
 {
-	int16_t i,n; LINE_KNOT *Line=*Line1;
+	int16_t i,n; std::vector<LINE_KNOT> &Line=*Line1;
 	for(i=0; i < *nCurr; ++i)
 		if(abs(Line[i].beg-Coor) < Thres)
 			return i;
@@ -798,10 +772,7 @@ int16_t AddLine1(LINE_KNOT **Line1,int16_t *nCurr,int16_t *nMax,int16_t Coor,int
 	if(n >= *nMax) //обработка переполнение массива линий
 	{
 		*nMax=(int16_t)(*nMax*1.5);
-		if((Line=(LINE_KNOT*)realloc(Line,*nMax*sizeof(LINE_KNOT))
-		)==NULL)
-			return NOT_ALLOC;
-		*Line1=Line;
+		Line.resize(*nMax);
 	}
 	Line[n].beg=Coor;
 	Line[n].Thick=0;
@@ -825,12 +796,12 @@ Return:
 
 //==
 int16_t SearchColHist1(FRAME **frm,int16_t k_frm,BOUND *bnd,int16_t ave_x,int16_t ave_y,
-    int16_t reg,int16_t *k_int,int16_t **intr1,int16_t **begI,int16_t **endI,int16_t *NumMax)
+    int16_t reg,int16_t *k_int,std::vector<int16_t> *intr1,std::vector<int16_t> *begI,std::vector<int16_t> *endI,int16_t *NumMax)
 //==
 {
 	int16_t ave_dir,ave_ort,i,kcol,x,in,kf,fl,ki,MaxOld=*NumMax;
 	int k_bloc;
-	int16_t *intr=*intr1;
+	std::vector<int16_t> &intr=*intr1;
 	KNOT4 *Free,**knot,*ptr;
 	std::vector<KNOT4*> beg(*NumMax);
 
@@ -855,10 +826,7 @@ int16_t SearchColHist1(FRAME **frm,int16_t k_frm,BOUND *bnd,int16_t ave_x,int16_
 	}
 	if(MaxOld != *NumMax)
 	{
-		// realloc frees the caller's block: hand the new one back at once
-		if((intr=(int16_t*)realloc(intr,*NumMax*sizeof(int16_t)))==NULL)
-			return NOT_ALLOC;
-		*intr1=intr;
+		intr.resize(*NumMax);
 		beg.resize(*NumMax);
 	}
 	kcol=*k_int+1;
@@ -881,7 +849,7 @@ int16_t SearchColHist1(FRAME **frm,int16_t k_frm,BOUND *bnd,int16_t ave_x,int16_
 		if(kcol < 2)
 			in=(x < intr[0]) ? 0 : 1;
 		else
-			in=search_int((int*)intr,*k_int,x);
+			in=search_int((int*)intr.data(),*k_int,x);
 		ptr=(KNOT4*)inc_lst((KNOT**)&beg[in],(KNOT**)&Free);
 		ptr->f=frm[i];
 	}
@@ -929,15 +897,15 @@ Return:
   < 0 - ERR*/
 
 //===
-int16_t SearchInterval1(FRAME **frm,int16_t k_frm,int16_t **beg1,int16_t **end1,
+int16_t SearchInterval1(FRAME **frm,int16_t k_frm,std::vector<int16_t> *beg1,std::vector<int16_t> *end1,
     int16_t *k_int1,BOUND *bnd,int16_t ave_dir,int16_t ave_ort,int16_t reg,int16_t *NumMax)
 //===
 {
 	int16_t k_int,pos,min_col,min_int,maxh,minh,midh,kstr,len,len_group,i,j;
 	int16_t beg_int,end_int,sumh,ave_h,mi,ma,Home,Fin;
 	std::vector<int16_t> his,his_first_group,his_second_group;
-	int16_t last_real_line,
-		    *Beg=*beg1,*End=*end1,tmp_pos;
+	int16_t last_real_line,tmp_pos;
+	std::vector<int16_t> &Beg=*beg1,&End=*end1;
 
 	//--Расчет параметров одномерной колонизации--
 	min_col=1;//миним. длина колонки в пикселах
@@ -1080,11 +1048,8 @@ int16_t SearchInterval1(FRAME **frm,int16_t k_frm,int16_t **beg1,int16_t **end1,
 				if(k_int > *NumMax-2)
 				{
 					*NumMax=(int16_t)(*NumMax*1.5);
-					if((Beg=(int16_t*)realloc(Beg,*NumMax*sizeof(int16_t)))==NULL ||
-					(End=(int16_t*)realloc(End,*NumMax*sizeof(int16_t)))==NULL)
-					{
-						return -5;
-					 }
+					Beg.resize(*NumMax);
+					End.resize(*NumMax);
 				}
 			}
 		}
@@ -1094,7 +1059,7 @@ int16_t SearchInterval1(FRAME **frm,int16_t k_frm,int16_t **beg1,int16_t **end1,
 	// the last column has no interval after it: it ends at the far edge
 	// (CreateTreePlainTxt1 reads begI[j] for it; k_int <= NumMax-2 here)
 	Beg[k_int+1]=End[k_int+1]=Fin;
-	*beg1=Beg; *end1=End; *k_int1=k_int;
+	*k_int1=k_int;
 	CONS_MESS2("k_int=%d",k_int);
 	CONS_MESS2("=== end SearchInterval1===");
 	return k_int >= 0 ? 1 : 0;
@@ -1321,7 +1286,7 @@ int compLINE_KNOT1(LINE_KNOT *a,LINE_KNOT *b)
 //если V-линии не упорядочены, они также сортируютс
 //==
 int16_t SortHorLine1(LINE_KNOT *LineHK,int16_t NumH,LINE_KNOT *LineVK,int16_t NumV,
-    KNOTT *Root,KNOTT ***colt1,int16_t *k_colt1,FRAME **frm)
+    KNOTT *Root,std::vector<KNOTT*> *colt1,int16_t *k_colt1,FRAME **frm)
 //==
 {
 	std::vector<INDEX_SORT> Ind(MAX(NumH,NumV));
@@ -1329,7 +1294,8 @@ int16_t SortHorLine1(LINE_KNOT *LineHK,int16_t NumH,LINE_KNOT *LineVK,int16_t Nu
   std::vector<int16_t> Index(NumH),IndexV(NumV);
   int16_t i,DepthTree=20,flV;
   STACK St;
-	KNOTT *Curr,**colt;
+	KNOTT *Curr;
+	std::vector<KNOTT*> &colt=*colt1;
 	int16_t k_colt;
 
 	StDefault.dyLow=0; // was NORM_SCAN(20), but its scale MulScanRes was never set
@@ -1366,8 +1332,7 @@ int16_t SortHorLine1(LINE_KNOT *LineHK,int16_t NumH,LINE_KNOT *LineVK,int16_t Nu
 			return NOT_ALLOC;
   }
 
-	if((colt=(KNOTT**)malloc(k_colt*sizeof(KNOTT*))) == NULL)
-		return NOT_ALLOC;
+	colt.assign(k_colt, nullptr);
   ClearStack(&St);//Для повтор.прохода по дереву чистим стек
   Curr=Root;
 	k_colt=-1;
@@ -1392,7 +1357,7 @@ int16_t SortHorLine1(LINE_KNOT *LineHK,int16_t NumH,LINE_KNOT *LineVK,int16_t Nu
 	  }
   #endif
   DelStack(&St);
-  *colt1=colt; *k_colt1=k_colt;
+  *k_colt1=k_colt;
   return 0;
 }
 
@@ -1450,32 +1415,24 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 	std::vector<std::vector<COLH>> ColH,ColH_New;
 	INF_TREE Inf{};	// zeroed: the exit guard frees whatever has been built
 	FRAME **frm=NULL;
-	KNOTT *RootUdal=NULL;
 	// Frees the page data and the tree on every return. The tree's nodes live
 	// in Inf.Tree.ArrSeg (Inf.Tree.Root is one of them); the RtfPage keeps
 	// copies of what it needs.
 	struct Cleanup
 	{
-		INF_TREE &Inf; FRAME **&frm; KNOTT *&RootUdal;
+		INF_TREE &Inf;
 		~Cleanup()
 		{
-			free(RootUdal);
-			free(ArrFrm);
-			ArrFrm=NULL;
-			free(frm);
+			ArrFrm.clear();
+			FrmPtr.clear();
 			FreeStructFull();
 			ful.NumStr.clear();
 			ful.UserNumber.clear();
 			ful.FragFlag.clear();
 			frmt_st.RectFragm.clear();
 			free_lst((KNOT**)Inf.Tree.ArrSeg,Inf.Tree.NumSeg);
-			free(Inf.LineVK);
-			free(Inf.LineHK);
-			free(Inf.bnd_col);
-			free(Inf.StatCell);
-			free(Inf.ColT);
 		}
-	} cleanup{Inf,frm,RootUdal};
+	} cleanup{Inf};
 
 
 	CRtfSector*             pRtfSector;
@@ -1487,12 +1444,7 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 	CRtfChar*               pRtfChar;
 
 	SETUP_GENERATE_TREE setup;
-	Inf.Tree.Root = (KNOTT*)malloc(sizeof(KNOTT));
-	KNOTT *pRoot=Inf.Tree.Root,*ptr,*ptr1,*ptr2;
-	RootUdal=pRoot;
-
-	ArrFrm  = NULL;
-	frm     = NULL;
+	KNOTT *pRoot=NULL,*ptr,*ptr1,*ptr2;	// the tree's root once it is built
 
 	CONS_MESS23("Begin FileName=%s ",OutFileName);
 
@@ -1624,7 +1576,7 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 	}
 
  	pRoot=Inf.Tree.Root;
-	Inf.StatCell=(STAT_CELL*)malloc(ful.NumCol*sizeof(STAT_CELL));
+	Inf.StatCell.assign(MAX(ful.NumCol,1), STAT_CELL{});	// (StatCell[0] is set even for no columns)
 	Inf.StatCell[0].HeiStr=42;//~т.к. из ED-файла приходит неверные значени
 	Inf.MonoSpaceTrue     =22;//~
 	Inf.k_str=ful.NumStr.data();

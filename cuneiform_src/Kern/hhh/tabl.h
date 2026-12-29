@@ -293,15 +293,15 @@ typedef struct hINF_TREE
   KNOTT     *Table,*HierV,*HierH;//Некоторые узлы дерева
   KNOTT     **TermV;//[NumTV] - терминал. V-графы
   int       NumTV;
-  STAT_CELL *StatCell;////[NumTV] - Стат-ка по терм. V-графам
+  std::vector<STAT_CELL> StatCell;////[NumTV] - Стат-ка по терм. V-графам
   PAR_TABL  ParTabl;
   PAR       *ParStr;
-  LINE_KNOT *LineVK,*LineHK;//[nH],[nV]-разграфка дерева горизонталями и вер-ми
+  std::vector<LINE_KNOT> LineVK,LineHK;//[nH],[nV]-разграфка дерева горизонталями и вер-ми
   int       nH,nV;
   //++Индексы ключевых линий
   int       InLineBotTabl;
   //++Стр-ра терм. ячеек
-  KNOTT     **ColT;//[NumT] - терминал. ячейки
+  std::vector<KNOTT*> ColT;//[NumT] - терминал. ячейки
   int       NumT;
   //++Описание листа
   float     slope;
@@ -310,7 +310,9 @@ typedef struct hINF_TREE
   int       SizeXGlob,SizeYGlob;
   int       NumFrm;
   //++Описания терминал.ячеек
-  BOUND     bnd_page,*bnd_col,**bnd_str;
+  BOUND     bnd_page;
+  std::vector<BOUND> bnd_col;
+  BOUND     **bnd_str;
   FRAME     ***sym;
   int       k_colt,**k_sym;
   int16_t  	*k_str;
