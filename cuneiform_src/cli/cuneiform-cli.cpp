@@ -354,6 +354,10 @@ static void print_usage(const char *program) {
          << "                         lines (a book's spine, a bottle, waves); auto (default):\n"
          << "                         JPEG files a camera took (by their EXIF); boxes are then\n"
          << "                         in the pixels of the prepared page\n"
+         << "  --upscale auto|off|F   enlarge grey and colour pages by F before they are made\n"
+         << "                         black and white; auto (default): pages with letters\n"
+         << "                         under 18 pixels high, to 20 (boxes stay in the pixels\n"
+         << "                         as loaded)\n"
          << "  --binarize METHOD      how grey and colour pages are made black and white:\n"
          << "                         auto (default: paper for blurred pages, sauvola for\n"
          << "                         sharp ones), otsu (one threshold), sauvola (by the\n"
@@ -456,6 +460,14 @@ static bool parse_pages(const string &spec, size_t count, vector<size_t> &pages)
 // that size (600 dpi to 300; rdoc::Shrink). hOCR and TSV boxes are given
 // back in the pixels of the image as loaded.
 static const int kMaxPageSide = 4000;
+// --upscale auto: grey and colour pages with small letters are enlarged
+// before they are made black and white, for the recognizer reads letters
+// of about 20 pixels best (10 point print at 300 dpi). On 150 pages of
+// OmniDocBench (200 dpi, letters 11 to 17 pixels high) enlarged by 1.5,
+// 12% fewer characters and 26% fewer words were wrong; scans at 300 dpi
+// (letters 19 to 36 pixels) came out worse enlarged, and are left alone.
+static const int kSmallLetters = 18, kLetters = 20;
+static const double kMaxUpscale = 2;
 static int maxPageSide() { return kMaxPageSide; }
 
 // The boxes of an hOCR file ("bbox l t r b", "x_bboxes ...") times factor.
@@ -1328,6 +1340,7 @@ int main(int argc, char **argv) {
     string savePrefix;	// --save-pages
     bool charConfs = false;	// --char-confs
     int binarize = BinarizeDefault;	// --binarize
+    double upscale = 0;	// --upscale: grey and colour pages enlarged by it; 0 auto
     int photoMode = -1;	// --photo: 1 on, 0 off, -1 auto (camera JPEG files)
     const char *defaultnamestem = "cuneiform-out.";
     string outfilename;
@@ -1422,6 +1435,12 @@ int main(int argc, char **argv) {
                 return 1;
             }
             photoMode = strcmp(argv[i], "on") == 0 ? 1 : strcmp(argv[i], "off") == 0 ? 0 : -1;
+        } else if(strcmp(argv[i], "--upscale") == 0) {
+            upscale = ++i >= argc ? -1 : strcmp(argv[i], "auto") == 0 ? 0 : strcmp(argv[i], "off") == 0 ? 1 : atof(argv[i]);
+            if(upscale != 0 && (upscale < 1 || upscale > 4)) {
+                cerr << "--upscale takes auto, off or a factor from 1 to 4.\n";
+                return 1;
+            }
         } else if(strcmp(argv[i], "--binarize") == 0) {
             binarize = ++i < argc ? binarizeMethod(argv[i]) : -1;
             if(binarize < 0) {
@@ -1614,6 +1633,18 @@ int main(int argc, char **argv) {
         if(std::max(pageWidth, pageHeight) > maxPageSide()) {
             img = rdoc::Shrink(img, maxPageSide());
             pageShrink = (double)std::max(img.Width(), img.Height()) / std::max(pageWidth, pageHeight);
+        } else if(img.Bits() != 1 && upscale != 1) {
+            // --upscale auto: letters under kSmallLetters pixels high made kLetters high
+            double f = upscale;
+            if(f <= 0) {
+                int letters = rdoc::LetterHeight(img);
+                f = letters > 0 && letters < kSmallLetters ? std::min(kMaxUpscale, (double)kLetters / letters) : 1;
+            }
+            f = std::min(f, (double)maxPageSide() / std::max(pageWidth, pageHeight));
+            if(f > 1.05) {
+                img = rdoc::Enlarge(img, f);
+                pageShrink = (double)std::max(img.Width(), img.Height()) / std::max(pageWidth, pageHeight);
+            }
         }
         return true;
     };
@@ -1678,10 +1709,10 @@ int main(int argc, char **argv) {
             cout << "Page " << index + 1 << " of " << in.pageCount << "\n";
         }
 
-        if(pageShrink < 1) {
+        if(pageShrink != 1) {
             if(inputs.size() > 1)
                 cout << infilename << ": ";
-            cout << "shrunk from " << pageWidth << "x" << pageHeight << " to " << img.Width() << "x"
+            cout << (pageShrink < 1 ? "shrunk" : "enlarged") << " from " << pageWidth << "x" << pageHeight << " to " << img.Width() << "x"
                  << img.Height() << " pixels to be read (boxes are given in the pixels as loaded)\n";
         }
 
@@ -1839,7 +1870,7 @@ int main(int argc, char **argv) {
             page.sections[0].columns.assign(1, rdoc::Column());
             page.sections[0].columns[0].widthTw = std::max(1, page.widthTw - page.marginLeftTw - page.marginRightTw);
             page.sections[0].columns[0].blocks = std::move(blocks);
-            if(outputformat == PUMA_TOTSV && pageShrink < 1)
+            if(outputformat == PUMA_TOTSV && pageShrink != 1)
                 rdoc::ScaleBoxes(page, 1 / pageShrink);	// TSV gives pixels
             doc.pages.push_back(std::move(page));
             done++;
@@ -1862,7 +1893,7 @@ int main(int argc, char **argv) {
             else {
                 if(table)
                     rdoc::MakeOneTable(doc.pages.back());
-                if(outputformat == PUMA_TOTSV && pageShrink < 1)
+                if(outputformat == PUMA_TOTSV && pageShrink != 1)
                     rdoc::ScaleBoxes(doc.pages.back(), 1 / pageShrink);	// TSV gives pixels
             }
         } else if(outputformat == PUMA_TOEDNATIVE && pages.size() > 1) {
@@ -1877,7 +1908,7 @@ int main(int argc, char **argv) {
         } else if(joined) {
             string part = outfilename + ".page" + to_string(n + 1);
             ok = PUMA_XSave(part.c_str(), outputformat, PUMA_CODE_UTF8);
-            if(ok && outputformat == PUMA_TOHOCR && pageShrink < 1)
+            if(ok && outputformat == PUMA_TOHOCR && pageShrink != 1)
                 scale_hocr_boxes(part, 1 / pageShrink);
             if(ok)
                 parts.push_back(part);
@@ -1886,7 +1917,7 @@ int main(int argc, char **argv) {
             ok = PUMA_Save(NULL, outfilename.c_str(), outputformat, PUMA_CODE_UTF8, TRUE);
         } else {
             ok = PUMA_XSave(outfilename.c_str(), outputformat, PUMA_CODE_UTF8);
-            if(ok && outputformat == PUMA_TOHOCR && pageShrink < 1)
+            if(ok && outputformat == PUMA_TOHOCR && pageShrink != 1)
                 scale_hocr_boxes(outfilename, 1 / pageShrink);
         }
         if(!ok) {

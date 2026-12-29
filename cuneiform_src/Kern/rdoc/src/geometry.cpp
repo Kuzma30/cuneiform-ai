@@ -292,6 +292,68 @@ Image RotateBy(const Image &src, double degrees)
 	return dst;
 }
 
+Image Enlarge(const Image &src, double factor)
+{
+	const int w = src.Width(), h = src.Height(), bits = src.Bits();
+	if (src.Empty() || factor <= 1 || bits == 1)
+		return src;
+	const int dw = (int)std::lround(w * factor), dh = (int)std::lround(h * factor);
+	const int channels = bits == 24 || bits == 32 ? 3 : 1, bytes = bits / 8;
+	Image dst = Image::Make(dw, dh, channels == 3 ? 24 : 8, (int)std::lround(src.DpiX() * factor),
+		(int)std::lround(src.DpiY() * factor));
+	// the source's columns for each column of the result, and their weights
+	std::vector<int> x0(dw);
+	std::vector<float> fx(dw);
+	for (int x = 0; x < dw; x++) {
+		float sx = std::max(0.f, std::min(w - 1.f, (float)((x + 0.5) / factor - 0.5)));
+		x0[x] = std::min(w - 2, (int)sx);
+		if (w == 1)
+			x0[x] = 0;
+		fx[x] = sx - x0[x];
+	}
+	std::vector<float> a((size_t)w * channels), b((size_t)w * channels);
+	auto load = [&](int y, std::vector<float> &to) {
+		const uint8_t *row = src.Row(y);
+		for (int x = 0; x < w; x++)
+			if (channels == 3)
+				for (int c = 0; c < 3; c++)
+					to[3 * x + c] = row[x * bytes + c];
+			else
+				to[x] = (float)PixelGrey(src, row, x);
+	};
+	int loaded0 = -1, loaded1 = -1;
+	for (int y = 0; y < dh; y++) {
+		float sy = std::max(0.f, std::min(h - 1.f, (float)((y + 0.5) / factor - 0.5)));
+		int y0 = std::min(std::max(0, h - 2), (int)sy), y1 = std::min(h - 1, y0 + 1);
+		float ty = sy - y0;
+		if (loaded0 != y0) {
+			if (loaded1 == y0) {
+				a.swap(b);
+				loaded0 = y0;
+				loaded1 = -1;
+			} else {
+				load(y0, a);
+				loaded0 = y0;
+			}
+		}
+		if (loaded1 != y1) {
+			load(y1, b);
+			loaded1 = y1;
+		}
+		uint8_t *out = dst.Row(y);
+		for (int x = 0; x < dw; x++) {
+			int i = x0[x], j = std::min(w - 1, i + 1);
+			float t = fx[x];
+			for (int c = 0; c < channels; c++) {
+				float top = a[i * channels + c] * (1 - t) + a[j * channels + c] * t;
+				float bottom = b[i * channels + c] * (1 - t) + b[j * channels + c] * t;
+				out[x * channels + c] = (uint8_t)std::lround(top * (1 - ty) + bottom * ty);
+			}
+		}
+	}
+	return dst;
+}
+
 Image Shrink(const Image &src, int maxSide)
 {
 	int w = src.Width(), h = src.Height();

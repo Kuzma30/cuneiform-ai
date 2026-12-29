@@ -109,6 +109,12 @@ RDOC_API Image Turn(const Image &img, int clockwise);
 // Shrunk by averaging to at most maxSide pixels a side, its resolution with
 // it; grey (8 bits) unless in colour. The page as it is when no larger.
 RDOC_API Image Shrink(const Image &img, int maxSide);
+// Enlarged by the factor (more than 1), bilinear; grey (8 bits) unless in
+// colour, its resolution with it. 1 bit pages are returned as they are.
+RDOC_API Image Enlarge(const Image &img, double factor);
+// The usual height of the letters of the page in pixels (the median of
+// the parts of the ink of a letter's proportions); 0 if not known.
+RDOC_API int LetterHeight(const Image &img);
 // Rows top to top + height - 1 of the page.
 RDOC_API Image CropRows(const Image &img, int top, int height);
 // The part left, top, width x height of the page (kept inside it).

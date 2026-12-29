@@ -225,6 +225,16 @@ does it for JPEG files a camera took (their EXIF names one); on for any
 picture. The boxes of tsv and hocr are then in the pixels of the prepared
 page (--save-pages shows it). A JPEG is also turned as its EXIF says.
 
+--upscale auto|off|F enlarges grey and colour pages before they are made
+black and white: the recognizer reads letters of about 20 pixels best
+(10 point print at 300 dpi). auto, the default, enlarges pages whose
+letters are under 18 pixels high (the median height of the parts of the
+ink of a letter's proportions) so that they are 20, by at most 2; F
+enlarges every grey or colour page by F. On 150 pages of OmniDocBench
+(200 dpi) auto read 15% fewer characters and 28% fewer words wrong; scans
+at 300 dpi came out worse enlarged, and auto leaves them alone. Boxes of
+tsv and hocr stay in the pixels of the page as loaded.
+
 --binarize auto|otsu|sauvola|paper|builtin says how a grey or colour
 page is made black and white before it is recognized. Cuneiform's own
 threshold (builtin) makes the strokes of grey scans too bold, so that

@@ -150,3 +150,85 @@ Image Binarize(const Image &img, Binarization method, int windowPx)
 }
 
 } // namespace rdoc
+
+namespace rdoc {
+
+int LetterHeight(const Image &img)
+{
+	const int w = img.Width(), h = img.Height();
+	if (img.Empty() || w <= 0 || h <= 0)
+		return 0;
+	// ink: below Otsu's threshold (1 bit pages: black)
+	std::vector<uint8_t> grey = GreyOf(img);
+	int hist[256] = {0};
+	for (uint8_t v : grey)
+		hist[v]++;
+	const int t = OtsuThreshold(hist);
+	// the runs of ink of each row, joined to those they touch in the row above
+	struct Run { int x0, x1, parent; };
+	std::vector<Run> runs;
+	std::vector<int> top, bottom, left, right;
+	auto find = [&](int i) {
+		while (runs[i].parent != i)
+			i = runs[i].parent = runs[runs[i].parent].parent;
+		return i;
+	};
+	size_t prev0 = 0, prev1 = 0;
+	std::vector<int> rowOf;
+	for (int y = 0; y < h; y++) {
+		const uint8_t *g = &grey[(size_t)y * w];
+		size_t cur0 = runs.size();
+		for (int x = 0; x < w;) {
+			if (g[x] > t) {
+				x++;
+				continue;
+			}
+			int x0 = x;
+			while (x < w && g[x] <= t)
+				x++;
+			int id = (int)runs.size();
+			runs.push_back({x0, x - 1, id});
+			rowOf.push_back(y);
+		}
+		size_t cur1 = runs.size();
+		for (size_t i = cur0, j = prev0; i < cur1; i++) {
+			while (j < prev1 && runs[j].x1 < runs[i].x0 - 1)
+				j++;
+			for (size_t k = j; k < prev1 && runs[k].x0 <= runs[i].x1 + 1; k++) {
+				int a = find((int)i), b = find((int)k);
+				if (a != b)
+					runs[std::max(a, b)].parent = std::min(a, b);
+			}
+		}
+		prev0 = cur0;
+		prev1 = cur1;
+		if (runs.size() > 20000000)	// not a page of text
+			return 0;
+	}
+	const size_t n = runs.size();
+	top.assign(n, h);
+	bottom.assign(n, -1);
+	left.assign(n, w);
+	right.assign(n, -1);
+	for (size_t i = 0; i < n; i++) {
+		int r = find((int)i);
+		top[r] = std::min(top[r], rowOf[i]);
+		bottom[r] = std::max(bottom[r], rowOf[i]);
+		left[r] = std::min(left[r], runs[i].x0);
+		right[r] = std::max(right[r], runs[i].x1);
+	}
+	// letters: not specks, rules, pictures or whole words run together
+	std::vector<int> heights;
+	for (size_t i = 0; i < n; i++)
+		if (runs[i].parent == (int)i) {
+			int ch = bottom[i] - top[i] + 1, cw = right[i] - left[i] + 1;
+			if (ch >= 4 && ch <= 300 && cw <= 3 * ch && cw * 6 >= ch)
+				heights.push_back(ch);
+		}
+	if (heights.size() < 20)
+		return 0;
+	std::nth_element(heights.begin(), heights.begin() + heights.size() / 2, heights.end());
+	return heights[heights.size() / 2];
+}
+
+} // namespace rdoc

@@ -229,6 +229,7 @@ PUMA_XSave / ROUT_MakeDocPage
 | `WriteCells`, `MakeOneTable` (`cells_write.cpp`) | клітинки таблиць, рядок на клітинку; сторінка як одна таблиця (`--table`), в тому числі з колонок слів без ліній |
 | `WriteText`, `WriteHtml` (`text_write.cpp`) | текст і HTML з `rdoc::Document` — для сторінок з областями (`--zones`), які є документом блоків, а не сторінкою CED; таблиці (табуляції / `<table>` з об'єднаннями), картинки в HTML як PNG у `data:` |
 | `PreparePhoto`, `IsCameraPhoto`, `ExifTurn` (`photo.cpp`) | фото сторінки, як його готує Android-застосунок (порт `PageFinder`, `PageCleaner`, `Dewarper`): сторінка під кутом → прямокутник, вирівняне освітлення й Otsu, випрямлені рядки, розтягнуті стиснуті літери; знімок камери за EXIF (Make/Model) і поворот за EXIF Orientation (`--photo`) |
+| `Enlarge` (`geometry.cpp`), `LetterHeight` (`binarize.cpp`) | білінійне збільшення сірої чи кольорової сторінки; медіанна висота літер за зв'язними компонентами (`--upscale auto`: літери нижчі за 18 px збільшуються до 20) |
 | `Binarize` (`binarize.cpp`) | сіра чи кольорова сторінка → 1 біт до розпізнавача (`--binarize`): Otsu, Sauvola, «папір» (сторінка, поділена на яскравість паперу, і Otsu) або auto — «папір» для розмитих сканів, Sauvola для різких сторінок (за часткою чорнила в світлішій половині його сірих) |
 | `CropRect`, `KeepRect`, `WritePng` | частина сторінки; сторінка, біла поза прямокутником (область для розпізнавання); зображення в PNG (`--save-pages`) |
 
