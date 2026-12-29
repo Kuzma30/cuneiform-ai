@@ -102,7 +102,7 @@
 
 /* --- Key type for search in the dictionary. ----------------------- */
 
-#define KEYTYPE uchar
+using KEYTYPE = uchar;
 #define NATURAL uint16_t
 
 /* --- Positional tree. --------------------------------------------- */

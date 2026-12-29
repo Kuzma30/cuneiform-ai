@@ -64,8 +64,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //#define DEMO
 #ifdef DEMO
   //#define uint  unsigned int
-  #define KNOT struct h_knot
-  KNOT { KNOT *next,*back; };
+  struct h_knot; using KNOT = h_knot;
+  struct h_knot { KNOT *next,*back; };
   typedef struct {int i;} PAR;
   typedef struct {int i;} STAT_STR;
   typedef struct {STAT_STR *stat_str; int dx_col,dy_col,dsym_col,dy_Low,dy_Upp;} STAT_COL;

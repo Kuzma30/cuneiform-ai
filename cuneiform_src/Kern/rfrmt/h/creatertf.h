@@ -154,8 +154,8 @@ typedef struct tagKEGL {
 			int16_t Count;
 } KEGL;
 
-#define FONT struct h_font
-FONT { const char *family;
+struct h_font; using FONT = h_font;
+struct h_font { const char *family;
        const char *name;
        int16_t Bold,Italic,Underline;
      };

@@ -102,7 +102,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	#define CONS_MESS22(...) ((void)0)  // console tracing, off
 	#define CONS_MESS23(...) ((void)0)  // console tracing, off
 
-#define  COLH   struct h_colh
+struct h_colh; using COLH = h_colh;
 
 typedef void(*FMyDraw)(void);
 typedef struct tagSETUP_GENERATE_TREE
@@ -297,7 +297,7 @@ int16_t GenerateTreeByFragm(Rect16 *RectFragm,int16_t NumFragm,
 	int16_t  i,fl=0;
 	BOUND  BndAll;
 
-	ArrFrm.assign(MAX(NumFragm,0), h_frame{});
+	ArrFrm.assign(MAX(NumFragm,0), FRAME{});
 	FrmPtr.assign(MAX(NumFragm,0), nullptr);
 	frm=FrmPtr.data();
 
@@ -730,7 +730,7 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 	Inf->nH=nH;               //
 	Inf->ColT=std::move(colt);	//терминал. колонки дерева colt[NumT]
 	Inf->NumT=k_colt;         //
-	Inf->bnd_col.assign(k_colt+1, h_bound{});
+	Inf->bnd_col.assign(k_colt+1, BOUND{});
 
 	for(i=0; i <= k_colt; ++i)
 	{
@@ -1360,19 +1360,19 @@ int16_t SortHorLine1(LINE_KNOT *LineHK,int16_t NumH,LINE_KNOT *LineVK,int16_t Nu
 }
 
 
-#define FONT_OCR struct h_font_ocr
-#define STYLE struct h_style
-#define PARAG struct h_parag
-STYLE { int16_t Alignment;
+struct h_font_ocr; using FONT_OCR = h_font_ocr;
+struct h_style; using STYLE = h_style;
+struct h_parag; using PARAG = h_parag;
+struct h_style { int16_t Alignment;
         int16_t IndentFirst,IndentLeft,IndentRight;
         int16_t SpaceBefore,SpaceAfter,SpaceBetwLine;
         int16_t Font,SizeFont;};
-PARAG { int16_t NumStyle; //Индекс в табл. стилей
+struct h_parag { int16_t NumStyle; //Индекс в табл. стилей
         int16_t BegStr, EndStr; //Гранич. строки абзаца
         SRECT bnd;
         int16_t MaxSize; };       //
-COLH { SRECT bnd;/*рамка объединения*/};
-FONT_OCR { char *FileBase; };
+struct h_colh { SRECT bnd;/*рамка объединения*/};
+struct h_font_ocr { char *FileBase; };
 
 //==
 int16_t CalcNumDau(KNOTT *Knot)

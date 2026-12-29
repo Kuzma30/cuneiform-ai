@@ -108,12 +108,12 @@
 
 #include "wind32.h"
 
-#define FRAME struct h_frame
-FRAME {
+struct h_frame; using FRAME = h_frame;
+struct h_frame {
 	unsigned long start_pos, end_pos;
 	int left, up, right, down;
 };
-#define TYPE int /*тип расстояний между FRAME*/
+using TYPE = int; /*тип расстояний между FRAME*/
 
 typedef int (*FUN_POMP)(void);
 typedef void (*FUN_MESS)(uint16_t wPar, uint32_t lPar);
@@ -129,16 +129,16 @@ typedef TYPE (*DistFrame)(FRAME*, FRAME*);
 //#define ID4
 #endif
 
-#define ID_SYM struct h_id_sym /*Идентификатор символа*/
+struct h_id_sym; using ID_SYM = h_id_sym; /*Идентификатор символа*/
 
 #ifdef ID4
-ID_SYM {unsigned char col,str,comp,word;};
-#define CONV uchar
+struct h_id_sym {unsigned char col,str,comp,word;};
+using CONV = uchar;
 #else
-ID_SYM {
+struct h_id_sym {
 	uint col, str, comp, word;
 };
-#define CONV uint
+using CONV = uint;
 #endif
 
 typedef void * PTR;
@@ -152,8 +152,8 @@ typedef void *** PTR3;
 #define doi(p1,p2,p3) for(p1=(int)(p2); p1>=(int)(p3); --p1)
 
 //Структура структуры в памяти
-#define PIECE  struct h_piece
-PIECE {
+struct h_piece; using PIECE = h_piece;
+struct h_piece {
 	int up, down;
 };
 #define POINT_H POINT *
@@ -161,62 +161,62 @@ typedef struct hFRM_ARR {
 	FRAME **FrmArr, **frm;
 	int NumArr, NumFrm, AllFrm;
 } FRM_ARR;
-#define BOUND struct h_bound
-BOUND {
+struct h_bound; using BOUND = h_bound;
+struct h_bound {
 	int left, up, right, down;
 };
-#define POS_STR struct h_pos_str
+struct h_pos_str; using POS_STR = h_pos_str;
 
-POS_STR {
+struct h_pos_str {
 	uint HeadLine :1, buf :15;
 };
 
-#define STAT_STR struct h_stat_str
-STAT_STR {
+struct h_stat_str; using STAT_STR = h_stat_str;
+struct h_stat_str {
 	int dx, dy, dsym, down_line;
 	POS_STR PosStr;
 };
-#define STAT_COL struct h_stat_col
-STAT_COL {
+struct h_stat_col; using STAT_COL = h_stat_col;
+struct h_stat_col {
 	STAT_STR *stat_str;
 	int dx_col, dy_col, dsym_col, dy_Low, dy_Upp;
 };
-#define KNOT struct h_knot
-#define KNOT2 struct h_knot2
-#define KNOT3 struct h_knot3
-#define KNOT4 struct h_knot4
-#define FRML  struct h_frml
-#define AS struct h_as
-KNOT {
+struct h_knot; using KNOT = h_knot;
+struct h_knot2; using KNOT2 = h_knot2;
+struct h_knot3; using KNOT3 = h_knot3;
+struct h_knot4; using KNOT4 = h_knot4;
+struct h_frml; using FRML = h_frml;
+struct h_as; using AS = h_as;
+struct h_knot {
 	KNOT *next, *back;
 };
-KNOT2 {
+struct h_knot2 {
 	KNOT2 *next, *back;
 	FRAME *f;
 	TYPE dist;
 };
-KNOT3 {
+struct h_knot3 {
 	KNOT3 *next, *back;
 	FRAME *f;
 	int cl;
 	KNOT3 *beg;
 };
-KNOT4 {
+struct h_knot4 {
 	KNOT4 *next, *back;
 	FRAME *f;
 };
-FRML {
+struct h_frml {
 	FRML *next, *back;
 	int left, up, right, down;
 };
-AS {
+struct h_as {
 	KNOT3 ***beg_as; //Двумерный массив голов списков сегментов АС
 	KNOT3 *beg_free; //Ук-ль на голову списка свободных эл-тов списк. прост-ва
 	int kx, ky, dx, dy, xmin, ymin; //Кол-ва и размеры сегментов по осям,начало АС
 	BOUND *bnd; //Габарит. прямоугольник АС (без учета фиктив. полос)
 };
-#define REFER struct h_refer
-REFER {
+struct h_refer; using REFER = h_refer;
+struct h_refer {
 	uint ss;
 };
 typedef struct hTITLE_PRS {
@@ -227,8 +227,8 @@ typedef struct hTITLE_PRS {
 /* was #pragma pack(1): in-memory structures only (KNOTT and the tree
    nodes hold pointers), so natural alignment; never read from files */
 
-#define PAR struct h_par
-PAR {
+struct h_par; using PAR = h_par;
+struct h_par {
 	float ax, ay, percent_kgv;
 	int xmin_abs, ymin_abs; /*параметры filtr_size*/
 	float ax_as, ay_as; /*параметры развертки*/
@@ -299,39 +299,39 @@ PAR {
 	int AllowLine;//Включать ли поиск линий
 };
 
-#define POS_BIT struct h_pos_bit
-POS_BIT {
+struct h_pos_bit; using POS_BIT = h_pos_bit;
+struct h_pos_bit {
 	uint pos1;
 	uint pos :8, word :1, sym :1, comma :1, parag :1, JoinComp :1, Index :1,
 			Fract :1, MultiPoint :1;
 };
-#define POS_BIT8 struct h_pos_bit8
-POS_BIT8 {
+struct h_pos_bit8; using POS_BIT8 = h_pos_bit8;
+struct h_pos_bit8 {
 	uint pos1, pos2, pos3;
 	uint pos :8, word :1, sym :1, comma :1, parag :1, JoinComp :1, Index :1,
 			Fract :1, MultiPoint :1;
 };
-#define POS1_BIT struct h_pos1_bit
-POS1_BIT {
+struct h_pos1_bit; using POS1_BIT = h_pos1_bit;
+struct h_pos1_bit {
 	int DownL;
 	uint pos :8, cut_comp :2, buf :6;
 };
 //POS1_BIT { uint pos:8,cut_comp:2,buf:6; uint pos1; };
-#define POS_INT struct h_pos_int
-POS_INT {
+struct h_pos_int; using POS_INT = h_pos_int;
+struct h_pos_int {
 	uint pos :8, word :1, sym :1, comma :1, parag :1, JoinComp :1, Index :1,
 			Fract :1, MultiPoint :1;
 };
-#define POS2_BIT struct h_pos_bit2
-POS2_BIT {
+struct h_pos_bit2; using POS2_BIT = h_pos_bit2;
+struct h_pos_bit2 {
 	uint pos1;
 	uint pos :8;
 	uint AveCrossInt :4; //Целая часть сред.сложности символа(числа пересечений)
 	uint AveCrossFloat :4;//Дроб. часть сред.сложности символа(ЦМР - 1/16)
 };
 
-#define POS3_BIT struct h_pos_bit3
-POS3_BIT {
+struct h_pos_bit3; using POS3_BIT = h_pos_bit3;
+struct h_pos_bit3 {
 	uint pos1;
 	uint pos :8;
 	uint NumHole :4; //Число дыр
@@ -350,8 +350,8 @@ POS3_BIT {
  узлы одного уровня могут находиться на разном расстоянии от корня);
  end - признак блокировки (1 - конец блока);
  buf - резерв */
-#define KNOTG struct h_knotg
-KNOTG {
+struct h_knotg; using KNOTG = h_knotg;
+struct h_knotg {
 	KNOTG *next, *back, *up, *down;
 	FRML *f;
 	uint reg :1, typ :4, lev :4, end :1, buf :6;
@@ -452,18 +452,18 @@ uint32_t SendMessage_m(uint16_t wParam, uint32_t lParam);
 int chk_string(FRAME ***str, int *ksym, int k_str, FRAME **frms);
 int chk_ptr(void *ptr);
 /* was #pragma pack(1) */
-#define PRS_ONE1 struct h_prs_one1
+struct h_prs_one1; using PRS_ONE1 = h_prs_one1;
 //#ifdef INTEL
 //Вариации описания pole_bit
 #ifdef PRS_T
 typedef unsigned short PRS_ONE;
 #else
-#define PRS_ONE struct h_prs_one
-PRS_ONE1 {
+struct h_prs_one; using PRS_ONE = h_prs_one;
+struct h_prs_one1 {
 	uchar code;
 	uint16_t metri;
 };
-PRS_ONE {
+struct h_prs_one {
 	uint typ :2, het :1, scob :1, dummi :12;
 	uchar dummi1;
 };
@@ -502,7 +502,7 @@ int compare(TYPE *a, TYPE *b);
 //	void  u4sort(void *base, int  num, int  width, int  (*compare)());
 
 int search_int(int *x, int n, int a);
-#define TYPE int /*тип сортируемых данных*/
+/* TYPE (int, above) - тип сортируемых данных */
 float tg(float ang);
 //int est_struct(char *file_frm,char *file_pcx,FRAME ***frm_arr,int *k_arr_frm,
 //         FRAME ***frm1,int *k_frm1);

@@ -63,7 +63,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "v1comp.h"
 
 
-#define Ecom struct main_memory_str
+struct main_memory_str; using Ecom = main_memory_str;
 //#include "status.h"
 //#include "msgerr.h"
 

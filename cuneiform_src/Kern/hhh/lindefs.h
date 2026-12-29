@@ -87,12 +87,12 @@ typedef struct lines_par{
 	int linnm;
 }	PAR_LINE;
 
-#define STRETCH struct h_STRETCH //Один отрезок
-#define LINE struct h_LINE //Описание одной линии
-#define BOX struct h_BOX
-#define KNOTL struct h_KNOTL //Узлы, возникающие при пересечении линий
-#define LINES struct h_LINES //Вся структура линий, боксов и узлов.
-STRETCH
+struct h_STRETCH; using STRETCH = h_STRETCH; //Один отрезок
+struct h_LINE; using LINE = h_LINE; //Описание одной линии
+struct h_BOX; using BOX = h_BOX;
+struct h_KNOTL; using KNOTL = h_KNOTL; //Узлы, возникающие при пересечении линий
+struct h_LINES; using LINES = h_LINES; //Вся структура линий, боксов и узлов.
+struct h_STRETCH
 {
 	POINT Beg,End;       //начало и конец отрезка после поворота
   POINT BegOld,EndOld; //начало и конец отрезка до поворота
@@ -100,12 +100,12 @@ STRETCH
   float b;             //смещение
   short thickness; //средняя толщина отрезка
 };
-LINE
+struct h_LINE
 {
 	int NumStretch;
   STRETCH *Stretch; //[NumStretch] - число отрезков одной линии
 };
-BOX
+struct h_BOX
 {
 	short Top;   //Индекс верхней линии бокса
   short Left;  //Индекс левой линии бокса
@@ -113,7 +113,7 @@ BOX
   short Right; //Индекс правой линии бокса
   short Diag13, Diag24;
 };
-KNOTL
+struct h_KNOTL
 {
   short InVertLine;   //номер вертикальной линии
   short InVertStretch;//и номер отрезка в порядке обхода ее отрезков
@@ -122,7 +122,7 @@ KNOTL
   POINT PointIntersection;//точка пересечения линий
   short TypeIntersection;//тип пересечения линий
 };
-LINES
+struct h_LINES
 {
 	short NumAll;  //общее число линий
   short NumVert; //число вертикальных линий

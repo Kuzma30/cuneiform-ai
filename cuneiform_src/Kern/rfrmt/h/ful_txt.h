@@ -89,7 +89,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define FIRST 0
 #define NEXT 1
 
-#define PAR_FUL struct h_par_ful
+struct h_par_ful; using PAR_FUL = h_par_ful;
 
 
 #define MAX_VALUE 10
@@ -98,28 +98,28 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    TITLE_FUL is read from a file as a whole and stays packed. */
 
 //#define ID_SYM struct h_id_sym /*Идентификатор символа*/
-#define SRECT struct h_srect
-#define ZN struct h_zn
-#define TITLE_ZN struct h_title_zn
-#define ALT_SPELL struct h_alt_spell
-#define TITLE_WORD struct h_title_word
-#define TITLE_STR struct h_title_str
-#define TITLE_FUL struct h_title_ful
-#define W_GEN struct h_w_gen
-#define ALT_ZN struct h_alt_zn
-#define S_GEN struct h_s_gen
-#define RECOG_MODES struct h_recog_modes
-#define COOR_COMP struct h_coor_comp
+struct h_srect; using SRECT = h_srect;
+struct h_zn; using ZN = h_zn;
+struct h_title_zn; using TITLE_ZN = h_title_zn;
+struct h_alt_spell; using ALT_SPELL = h_alt_spell;
+struct h_title_word; using TITLE_WORD = h_title_word;
+struct h_title_str; using TITLE_STR = h_title_str;
+struct h_title_ful; using TITLE_FUL = h_title_ful;
+struct h_w_gen; using W_GEN = h_w_gen;
+struct h_alt_zn; using ALT_ZN = h_alt_zn;
+struct h_s_gen; using S_GEN = h_s_gen;
+struct h_recog_modes; using RECOG_MODES = h_recog_modes;
+struct h_coor_comp; using COOR_COMP = h_coor_comp;
 //ID_SYM { unsigned char col,str,comp,word; };
-SRECT {int left,top,right,bottom;};
+struct h_srect {int left,top,right,bottom;};
 #define LEN_START 3
-COOR_COMP
+struct h_coor_comp
 {
 	uchar  start_pos[LEN_START];
 	uchar  buf;
 	short lenght;
 };
-TITLE_ZN { uchar Z_Code; // identification code header (= 0)
+struct h_title_zn { uchar Z_Code; // identification code header (= 0)
            ID_SYM Z_Id; // identification code
            uchar Z_Gen;  //Родословная знакоместа
            SRECT Z_Rect;// Frame
@@ -127,7 +127,7 @@ TITLE_ZN { uchar Z_Code; // identification code header (= 0)
            uchar Z_Num_Alt;// # of alternatives
            uchar Z_NumComp;
          };
-ALT_ZN { uchar a_Code; //Код символа
+struct h_alt_zn { uchar a_Code; //Код символа
          uchar a_Base; //Номер базы
          uchar a_Prob;
          uchar a_language;
@@ -136,23 +136,23 @@ ALT_ZN { uchar a_Code; //Код символа
          uchar a_Spell;
          float a_Dist;//Дефект распознавания
        };
-ZN { TITLE_ZN Title;     //Заголовок знакоместа
+struct h_zn { TITLE_ZN Title;     //Заголовок знакоместа
      ALT_ZN Alt[REC_MAX_VERS];//Альтернативы
    };
 
-W_GEN { uint16_t W_NumSym; //Число символов
+struct h_w_gen { uint16_t W_NumSym; //Число символов
         uchar W_Spell;  //Spell-Check
         uchar Reserv[2];
 		uint16_t FontNumber;
 		uint16_t FontSize;
       };
-ALT_SPELL { uchar Len; //Длина подсказки с завершающим \0 (счет - с 1)
+struct h_alt_spell { uchar Len; //Длина подсказки с завершающим \0 (счет - с 1)
             uchar Reserv;
             int  Penalty;//Штраф в метрике SPELL до данной альтернативы
             char *Alt; //Сама альтернатива - строка в формате С
           };
 
-TITLE_WORD { uchar Z_Code; //Опознавательный код заголовка (=1)
+struct h_title_word { uchar Z_Code; //Опознавательный код заголовка (=1)
              W_GEN W_Gen; //Родословная слова
              //SRECT W_Rect;//Рамка
              int NumAltSpell; //Число подсказок
@@ -162,13 +162,13 @@ TITLE_WORD { uchar Z_Code; //Опознавательный код заголо�
               uchar Dummy[DELTA_TITLE];
            };
 
-S_GEN {
+struct h_s_gen {
 			uint16_t S_NumWord;//Число слов в строке
 		    uchar HeadLine;
 			uchar Reserv[2];
       };
 
-TITLE_STR {
+struct h_title_str {
 			uchar     Z_Code;       //Опознавательный код заголовка (=2)
             S_GEN    S_Gen;        //Родословная строки
             SRECT    S_Rect;       //Base Line
@@ -177,7 +177,7 @@ TITLE_STR {
 			uint32_t   S_Flags;      //NEGA_STR vmk 10-06-2001
 				uchar Dummy[DELTA_TITLE];
           };
-RECOG_MODES
+struct h_recog_modes
 {
 	uchar s[10];
 };
@@ -196,7 +196,7 @@ typedef struct h_lev
 } LEV;
 
 #pragma pack(push,1)
-TITLE_FUL
+struct h_title_ful
 { uint16_t wFHSize; //Размер заголовка файла
   uint16_t wZHSize; //Размер локал.заголовка знакоместа, слова или строки
 uint32_t dNumZ;  //Количество знакомест в файле
@@ -215,8 +215,8 @@ uint32_t ZOffset;  //Смещение секции знакомест в фай�
 };
 #pragma pack(pop)
 static_assert(sizeof(TITLE_FUL) == 80, "TITLE_FUL is the 80-byte file header");
-#define PAR_FUL struct h_par_ful
-PAR_FUL
+struct h_par_ful; using PAR_FUL = h_par_ful;
+struct h_par_ful
 { char KodNoRecog;//Код нераспознан. символа для b_find
   char KodNoRecogOut;//Код нераспознан. символа для выходного текста
   int  NumAlt; //Макс.число искомых подсказок для SPELL
@@ -339,8 +339,8 @@ void image_r(SRECT *b);
 
 typedef int (*REGLE)(uchar kod);
 
-#define FEAT_LET struct h_feat_let
-FEAT_LET
+struct h_feat_let; using FEAT_LET = h_feat_let;
+struct h_feat_let
 { uint Lang:1; // 0 - R, 1 - E
   uint Let:1;  // 1 - Letter, 0 - нет
   uint Chif:1; // 1 - цифра (0...9 * + - =)
