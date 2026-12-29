@@ -1163,6 +1163,9 @@ struct Geometry {
     bool deskew = true;         // --deskew auto|off
     bool orientation = true;    // --orientation auto|off
     int rotate = 0;             // --rotate: clockwise, set by hand
+    // --binarize: grey and colour pages are tried as they will be read
+    bool binarize = false;
+    rdoc::Binarization method = rdoc::Binarization::Auto;
 };
 
 // Straightens the page and turns it upright; says what it did.
@@ -1237,6 +1240,13 @@ static int binarizeMethod(const char *name)
     return -1;
 }
 
+static rdoc::Binarization binarizeAs(int method)
+{
+    return method == BinarizeSauvola ? rdoc::Binarization::Sauvola
+        : method == BinarizePaper ? rdoc::Binarization::Paper
+        : method == BinarizeOtsu ? rdoc::Binarization::Otsu : rdoc::Binarization::Auto;
+}
+
 static void normalizeGeometry(rdoc::Image &img, const Geometry &g, const char *name, std::string &done)
 {
     done.clear();
@@ -1275,6 +1285,10 @@ static void normalizeGeometry(rdoc::Image &img, const Geometry &g, const char *n
         : sideways ? std::vector<int>{0, 90, 270} : std::vector<int>{0, 180, 90, 270};
     // the scores of the turns read (-1: not read)
     std::map<int, long> score;
+    // tried black and white as it will be read: the recognizer's own
+    // threshold reads grey scans badly upright, and upside down then
+    // wins by the chance words it finds
+    const rdoc::Image tried = g.binarize ? rdoc::Binarize(img, g.method) : img;
     auto trial = [&](const std::vector<int> &which) {
         // the band with the most ink may be a picture: then the whole page
         for(int pass = 0; pass < 2; pass++) {
@@ -1282,7 +1296,7 @@ static void normalizeGeometry(rdoc::Image &img, const Geometry &g, const char *n
             long mostLetters = 0;
             bool cropped = false;	// a band, not the whole page, was read
             for(int turn : which) {
-                rdoc::Image candidate = turn ? rdoc::Turn(img, turn) : img;
+                rdoc::Image candidate = turn ? rdoc::Turn(tried, turn) : tried;
                 cropped = cropped || candidate.Height() > kSampleRows;
                 long confirmed = -1, letters = 0;
                 if(!sampleReadability(candidate, name, whole, confirmed, letters)) {
@@ -1313,6 +1327,17 @@ static void normalizeGeometry(rdoc::Image &img, const Geometry &g, const char *n
     // nothing readable either way up: it may lie on its side after all
     if(!sideways && score[bestTurn()] < kTurnLetters && !score.count(90))
         trial({90, 270});
+    // the upright reading failed (the recognizer died on the band): the
+    // whole page upright; failing again, it is no sign the page is upside
+    // down, and a reading upside down has to be plainly text to turn it
+    if(score[0] < 0) {
+        long confirmed = -1, letters = 0;
+        if(sampleReadability(tried, name, true, confirmed, letters))
+            score[0] = confirmed;
+        if(debug)
+            fprintf(stderr, "geometry: turn 0 (whole page, again): score %ld\n", score[0]);
+    }
+    const bool uprightFailed = score[0] < 0;
     int best = bestTurn();
     long bestScore = score[best], upright = std::max(0L, score[0]);
     // a few confirmed words are chance: a page with little text stays as it is
@@ -1320,7 +1345,7 @@ static void normalizeGeometry(rdoc::Image &img, const Geometry &g, const char *n
     // a few words by chance
     bool quarter = best == 90 || best == 270;
     if(best && bestScore >= (quarter ? 2 : 1) * kTurnLetters
-       && bestScore >= (quarter ? 3 : 2) * upright) {
+       && bestScore >= (quarter ? 3 : 2) * upright && (quarter || !uprightFailed || bestScore >= kSureLetters)) {
         img = rdoc::Turn(img, best);
         snprintf(note, sizeof note, "%sturned %d degrees", done.empty() ? "" : ", ", best);
         done += note;
@@ -1692,6 +1717,8 @@ int main(int argc, char **argv) {
     }
     vector<string> parts;	// outputs of the pages, to be joined
     bool joined = pages.size() > 1 && outputformat != PUMA_TORTF && !docOut;
+    geometry.binarize = binarize != BinarizeBuiltin;
+    geometry.method = binarizeAs(binarize);
     size_t done = 0;
     int failed = 0;
     for(size_t n = 0; n < pages.size(); n++) {
@@ -1750,10 +1777,7 @@ int main(int argc, char **argv) {
 
         // grey and colour pages: made black and white here (--binarize)
         if(binarize != BinarizeBuiltin && img.Bits() != 1) {
-            static const rdoc::Binarization method[] = {rdoc::Binarization::Otsu, rdoc::Binarization::Otsu,
-                                                        rdoc::Binarization::Sauvola, rdoc::Binarization::Paper,
-                                                        rdoc::Binarization::Auto};
-            img = rdoc::Binarize(img, method[binarize]);
+            img = rdoc::Binarize(img, binarizeAs(binarize));
         }
 
         // --save-pages: the page (or a zone of it, 'part') as the recognizer gets it
