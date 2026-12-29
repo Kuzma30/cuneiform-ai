@@ -386,8 +386,13 @@ of 1937, parliamentary proceedings 1814-1945; grey, public domain):
 
 python3 tests/unlv/more_sets.py omni OmniDocBench.json images ~/unlv
 python3 tests/unlv/more_sets.py page kb_radio dut xml tif ~/unlv
-python3 tests/unlv/unlv_accuracy.py run --data ~/unlv --sets omni,kb_radio \
-    --out more --cuneiform builddir/cuneiform --order-free
+python3 tests/unlv/unlv_accuracy.py run --data ~/unlv --sets omni,kb_radio,kb_parl \
+    --out more --cuneiform builddir/cuneiform --order-free \
+    --baseline tests/unlv/baseline-more.json
+
+(baseline-more.json: kb_parl every fourth page of the proceedings, as
+sgd/00530144.tif, 00530148.tif, ...; add --whole-page and
+baseline-more-whole.json for whole pages).
 
 --distort turns, skews or bends the pages first, to see how Cuneiform
 copes, and --cuneiform-args passes options to it:

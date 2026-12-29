@@ -1,0 +1,72 @@
+{
+ "kb_parl": {
+  "chars": 2007972,
+  "char_errors": 569113,
+  "words": 318671,
+  "word_errors": 118584,
+  "pages": 295,
+  "failed": 0
+ },
+ "kb_radio": {
+  "chars": 480473,
+  "char_errors": 316904,
+  "words": 75953,
+  "word_errors": 57758,
+  "pages": 204,
+  "failed": 0
+ },
+ "omni": {
+  "chars": 1280997,
+  "char_errors": 1315967,
+  "words": 212931,
+  "word_errors": 76621,
+  "pages": 725,
+  "failed": 0
+ },
+ "Total": {
+  "chars": 3769442,
+  "char_errors": 2201984,
+  "words": 607555,
+  "word_errors": 252963,
+  "pages": 1224,
+  "failed": 0
+ },
+ "order_free": {
+  "kb_parl.3B": {
+   "flex_chars": 1970711,
+   "flex_errors": 432037,
+   "bag_words": 318671,
+   "bag_found": 210755,
+   "extra_words": 141784,
+   "outside_words": 3600,
+   "unfiltered": 2
+  },
+  "kb_radio.3B": {
+   "flex_chars": 473107,
+   "flex_errors": 318198,
+   "bag_words": 75953,
+   "bag_found": 19654,
+   "extra_words": 24520,
+   "outside_words": 158,
+   "unfiltered": 4
+  },
+  "omni.3B": {
+   "flex_chars": 1274177,
+   "flex_errors": 434246,
+   "bag_words": 212931,
+   "bag_found": 153517,
+   "extra_words": 71874,
+   "outside_words": 179439,
+   "unfiltered": 10
+  },
+  "Total": {
+   "flex_chars": 3717995,
+   "flex_errors": 1184481,
+   "bag_words": 607555,
+   "bag_found": 383926,
+   "extra_words": 238178,
+   "outside_words": 183197,
+   "unfiltered": 16
+  }
+ }
+}
