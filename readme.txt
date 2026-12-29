@@ -256,7 +256,10 @@ page white outside it), as PREFIX-001.png, PREFIX-002.png, ..., and the
 black and white page the recognizer reads as PREFIX-001-bw.png (zones:
 PREFIX-001-z1.png, PREFIX-001-z1-bw.png, ...); with --binarize builtin
 the first is grey or colour and the second the recognizer's own
-binarization of it.
+binarization of it. With --prepare-only the pages are only prepared and
+saved, not read: a program can show them and read them then with
+--deskew off --orientation off --photo off, its boxes fitting them (YAGF
+does so, with the turn and the skew Cuneiform says on standard output).
 
 Each page is turned and straightened before it is recognized:
 
@@ -265,9 +268,11 @@ Each page is turned and straightened before it is recognized:
                           text lines run tells whether the page lies on
                           its side; which way up it goes is the way that
                           gives more words the dictionary knows.
-  --deskew auto|off       a page skewed by 6 degrees or more is turned
+  --deskew auto|on|off    a page skewed by 6 degrees or more is turned
                           straight (auto, the default); the recognizer
-                          copes as well with smaller skews by itself
+                          copes as well with smaller skews by itself.
+                          on: any skew seen (from 0.3 degrees), for a
+                          page to be shown straight
   --rotate 90|180|270     turns every page clockwise by hand (no
                           orientation detection then)
 

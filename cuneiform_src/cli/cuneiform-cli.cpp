@@ -380,7 +380,9 @@ static void print_usage(const char *program) {
          << "\n"
          << "Pages:\n"
          << "  -p, --pages LIST       the pages to read in each file, from 1: 1,3-5,8- (default: all)\n"
-         << "  --deskew auto|off      straighten skewed pages (default: auto)\n"
+         << "  --deskew auto|on|off   straighten skewed pages; auto (default): by 6 degrees or\n"
+         << "                         more (the recognizer reads smaller skews as well), on:\n"
+         << "                         any skew seen (a page to be shown straight)\n"
          << "  --orientation auto|off turn pages that are sideways or upside down (default: auto)\n"
          << "  --rotate 90|180|270    turn every page by hand, in degrees clockwise\n"
          << "  --char-confs           tsv: a 13th field, char_confs, with each character's own\n"
@@ -404,6 +406,9 @@ static void print_usage(const char *program) {
          << "                         straightened, turned; a zone with the rest white) as\n"
          << "                         PREFIX-001.png, and the black and white page the\n"
          << "                         recognizer reads as PREFIX-001-bw.png (zones: -z1 ...)\n"
+         << "  --prepare-only         with --save-pages: the pages prepared and saved, not\n"
+         << "                         read (to show them, then read them with --deskew off\n"
+         << "                         --orientation off --photo off: the boxes fit them)\n"
          << "\n"
          << "Input files: " << rdoc::InputFormats()
 #ifdef USE_MAGICK
@@ -641,6 +646,7 @@ static bool join_pages(const vector<string> &parts, const string &out, int32_t f
 static const double kTextStrength = 1.5;	// EstimateSkew strength of a page with text lines
 static const double kDeskewStrength = 3.0;	// and these to go by (a skewed page: about 10)
 static const double kMinDeskew = 6.0;		// smaller skews the recognizer handles as well (UNLV, --distort)
+static const double kAnyDeskew = 0.3;		// --deskew on: any skew seen (a page to be shown straight)
 static const double kMaxCross = 3.5;		// lines across a page on its side are faint (2.5 to 3)
 static const double kClearAxis = 2.0;		// lines plainly across, or down, the page (tables: under 1.6)
 static const long kSureLetters = 100;		// score that settles upright text (upside down: under 50, upright: several hundred)
@@ -1197,7 +1203,8 @@ static LanguageGuess detectLanguage(const rdoc::Image &img, const char *name, bo
 }
 
 struct Geometry {
-    bool deskew = true;         // --deskew auto|off
+    bool deskew = true;         // --deskew auto|on|off
+    bool deskewAll = false;     // --deskew on: small skews too
     bool orientation = true;    // --orientation auto|off
     int rotate = 0;             // --rotate: clockwise, set by hand
     // --binarize: grey and colour pages are tried as they will be read
@@ -1315,7 +1322,7 @@ static void normalizeGeometry(rdoc::Image &img, const Geometry &g, const char *n
     bool sideways = e.vertical && e.axisRatio >= kClearAxis && e.crossStrength < kMaxCross;
     // straighten only by plain lines: a few lines of italics slant like
     // lines down the page, faintly, and so do the columns of a table
-    if(g.deskew && std::abs(e.degrees) >= kMinDeskew && e.strength >= kDeskewStrength
+    if(g.deskew && std::abs(e.degrees) >= (g.deskewAll ? kAnyDeskew : kMinDeskew) && e.strength >= kDeskewStrength
        && (!e.vertical || sideways)) {
         img = rdoc::RotateBy(img, -e.degrees);
         snprintf(note, sizeof note, "%sskew of %.2f degrees straightened", done.empty() ? "" : ", ", e.degrees);
@@ -1407,6 +1414,7 @@ int main(int argc, char **argv) {
     bool table = false;	// --table: each page is one table
     vector<Zone> zones;	// --zones
     string savePrefix;	// --save-pages
+    bool prepareOnly = false;	// --prepare-only: the pages saved, not read
     bool charConfs = false;	// --char-confs
     int binarize = BinarizeDefault;	// --binarize
     double upscale = 0;	// --upscale: grey and colour pages enlarged by it; 0 auto
@@ -1524,6 +1532,8 @@ int main(int argc, char **argv) {
                 return 1;
             }
             savePrefix = argv[i];
+        } else if(strcmp(argv[i], "--prepare-only") == 0) {
+            prepareOnly = true;
         } else if(strcmp(argv[i], "--zones") == 0) {
             string why;
             if(++i >= argc) {
@@ -1536,11 +1546,14 @@ int main(int argc, char **argv) {
             }
         } else if(strcmp(argv[i], "--deskew") == 0 || strcmp(argv[i], "--orientation") == 0) {
             bool deskew = argv[i][2] == 'd';
-            if(++i >= argc || (strcmp(argv[i], "auto") != 0 && strcmp(argv[i], "off") != 0)) {
-                cerr << (deskew ? "--deskew" : "--orientation") << " takes auto or off.\n";
+            bool on = ++i < argc && deskew && strcmp(argv[i], "on") == 0;
+            if(i >= argc || (strcmp(argv[i], "auto") != 0 && strcmp(argv[i], "off") != 0 && !on)) {
+                cerr << (deskew ? "--deskew takes auto, on or off.\n" : "--orientation takes auto or off.\n");
                 return 1;
             }
-            (deskew ? geometry.deskew : geometry.orientation) = strcmp(argv[i], "auto") == 0;
+            (deskew ? geometry.deskew : geometry.orientation) = strcmp(argv[i], "off") != 0;
+            if(deskew)
+                geometry.deskewAll = on;
         } else if(strcmp(argv[i], "--rotate") == 0) {
             int r = ++i < argc ? atoi(argv[i]) : -1;
             if(r != 0 && r != 90 && r != 180 && r != 270) {
@@ -1604,6 +1617,10 @@ int main(int argc, char **argv) {
     // pages of zones are documents of blocks: their text and HTML from them
     const bool docOut = is_document_format(outputformat) ||
         (!zones.empty() && (outputformat == PUMA_TOTEXT || outputformat == PUMA_TOHTML));
+    if(prepareOnly && (savePrefix.empty() || !zones.empty())) {
+        cerr << "--prepare-only needs --save-pages, and is for whole pages (not --zones).\n";
+        return 1;
+    }
     if(!zones.empty() && !docOut) {
         cerr << "--zones needs the format text, html, docx, pdf, latex, tsv or cells.\n";
         return 1;
@@ -1946,6 +1963,10 @@ int main(int argc, char **argv) {
         }
 
         savePage(img, "");
+        if(prepareOnly) {	// the page saved as it would be read: no more
+            done++;
+            continue;
+        }
         if(!recognize(img)) {
             failed++;
             continue;
@@ -2003,7 +2024,7 @@ int main(int argc, char **argv) {
     }
 
     int rc = done > 0 ? 0 : 1;
-    if(done > 0 && docOut) {
+    if(done > 0 && docOut && !prepareOnly) {
         bool ok = outputformat == PUMA_TOPDF ? rdoc::WritePdf(doc, outfilename, err)
             : outputformat == PUMA_TOTEXT ? rdoc::WriteText(doc, outfilename, err)
             : outputformat == PUMA_TOHTML ? rdoc::WriteHtml(doc, outfilename, err)
@@ -2016,7 +2037,7 @@ int main(int argc, char **argv) {
             rc = 1;
         }
     }
-    if(done > 0 && joined && !join_pages(parts, outfilename, outputformat)) {
+    if(done > 0 && joined && !prepareOnly && !join_pages(parts, outfilename, outputformat)) {
         cerr << "Could not write " << outfilename << ".\n";
         rc = 1;
     }
