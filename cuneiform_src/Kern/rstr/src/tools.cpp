@@ -350,9 +350,30 @@ void kit_init() {
 
 puchar give_kit_addr() { return kit_curr; }
 
+// Frees the kit back to a, but not the records of components live cells
+// still point to: a cell a cut was tried on and given up is restored with
+// the component an estimate made for it above a, and the next records
+// written over it left it rows of no height and lines out of place (glue
+// looping for ever, crashes, as the addresses fell).
 void take_kit_addr(puchar a)
-         { kit_curr = a;
-         }
+{
+ for (cell *c = cell_f()->next; c && c != cell_l(); c = c->next)
+ {
+  puchar e = (puchar)c->env;
+  if (!e || e < a || e >= kit_curr)
+    continue;
+  // the record: the c_comp, a length word, the lines up to a closing 0
+  puchar l = e + c->env->lines + 2;
+  for (int16_t n = 0; n < c->env->nl && l + sizeof(lnhead) <= kit_curr && ((lnhead *)l)->lth > 0; n++)
+    l += ((lnhead *)l)->lth;
+  l += 2;
+  if (l > kit_curr)
+    l = kit_curr;
+  if (l > a)
+    a = l;
+ }
+ kit_curr = a;
+}
 
 #include <assert.h>
 cell * new_cell()

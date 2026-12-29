@@ -175,11 +175,11 @@ MN *glue(c_comp **cp, int16_t flag_dist)
      if (c2ur+cp2->h+3 < c1ur) goto fin; // too far
      Lc1=cp1->nl;                    // number of lines in component
      lp1=(lnhead *) ( (char *)cp1 + cp1->lines + 2); // beginning of first line
-     for (lc1=0; lc1 < Lc1; lc1++)
+     for (lc1=0; lc1 < Lc1 && lp1->lth; lc1++)
      {
        Lc2=cp2->nl;                // number of lines in component
        lp2=(lnhead *) ( (char *)cp2 + cp2->lines + 2); // beginning of first line
-       for (lc2=0; lc2 < Lc2; lc2++)
+       for (lc2=0; lc2 < Lc2 && lp2->lth; lc2++)
        {
           glueline();                    // glue, if possible
           lp2=(lnhead *) ((char *)lp2+lp2->lth);   // next line
@@ -208,7 +208,7 @@ static void comptorast(c_comp *cp1)
 
  Lc1=cp1->nl;			       // number of lines in component
  lp1=(lnhead *) ( (char *)cp1 + cp1->lines + 2); // beginning of first line
- for (lc1=0; lc1 < Lc1; lc1++)
+ for (lc1=0; lc1 < Lc1 && lp1->lth; lc1++)  // no further than the closing 0
  {
    h1=lp1->row+c1ur-rastur;
    int1=(interval *)(lp1+1);       // ptr to current interval
@@ -224,6 +224,10 @@ static void glueline()
  struct int_s *wint1;
  struct int_s *wint2;
 
+ // a line without intervals glues nothing; walking it, the indexes
+ // below could never meet its end (y > n) and the loop went for ever
+ if (lp1->h <= 0 || lp2->h <= 0)
+   return;
  n1=lp1->h-1;
  h10=h1=lp1->row+c1ur-rastur;
  y1=0;
@@ -363,6 +367,17 @@ static void inttorast( int16_t h, int16_t end, int16_t lth)
  {
  int16_t j,je,me,ib,jb,mb;
 
+ // inside the raster only: a component spoilt on the way (seen with
+ // address layout randomization: rows of no height, rows far off) wrote
+ // past it and brought the reading down
+ if (h < 0 || h >= 64 || lth <= 0)
+   return;
+ if (end > 128)
+   end = 128;
+ if (end - lth < 0)
+   lth = end;
+ if (lth <= 0)
+   return;
  ib=end-lth;
  mb = 0xff >> (ib & 7);
  jb = (h << 4) + (ib>>3);
@@ -374,7 +389,8 @@ static void inttorast( int16_t h, int16_t end, int16_t lth)
   return;
   }
  raster[jb] |= mb;
- raster[je] |= me;
+ if (je < (int16_t)sizeof(raster))	// end 128 on the last row: past it
+   raster[je] |= me;
  for (j=jb+1; j < je; j++)
   raster[j] = 0xff;
  }
