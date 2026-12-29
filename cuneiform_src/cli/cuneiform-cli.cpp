@@ -169,15 +169,50 @@ static string language_table(const char *indent) {
     return os.str();
 }
 
-// The first line is read by programs (YAGF): keep it.
+// Languages often found together on a page; any others join with + as well.
+static const struct { const char *spec, *descr; } combined[] = {
+    {"ukr+eng",     "Ukrainian+English"},
+    {"ukr+rus",     "Ukrainian+Russian"},
+    {"ukr+rus+eng", "Ukrainian+Russian+English"},
+    {"rus+eng",     "Russian+English (as ruseng)"},
+    {"pol+ukr",     "Polish+Ukrainian"},
+    {"bul+eng",     "Bulgarian+English"},
+    {"srp+eng",     "Serbian+English"},
+    {"srp+hrv",     "Serbian+Croatian"},
+    {"ger+eng",     "German+English"},
+    {"fra+eng",     "French+English"},
+    {"spa+eng",     "Spanish+English"},
+    {"ger+fra+eng", "German+French+English"},
+    {NULL, NULL}
+};
+
+// The combinations, two a line, indented.
+static string combined_table(const char *indent) {
+    ostringstream os;
+    for(int n = 0; combined[n].spec; n++) {
+        bool last = n % 2 == 1 || !combined[n + 1].spec;
+        os << (n % 2 ? "" : indent) << left << setw(12) << combined[n].spec;
+        if(last)
+            os << combined[n].descr << "\n";
+        else
+            os << setw(29) << combined[n].descr;
+    }
+    return os.str();
+}
+
+// The first two lines are read by programs (YAGF): keep them.
 static string supported_languages() {
     ostringstream os;
     os << "Supported languages:";
     for(const langlist *l = langs; l->puma_number >= 0; l++)
         os << " " << l->name;
-    os << ".\n" << language_table("  ")
+    os << ".\nCombined languages:";
+    for(int n = 0; combined[n].spec; n++)
+        os << " " << combined[n].spec;
+    os << " (any languages join with +).\n" << language_table("  ")
        << "  auto   found by reading the first pages (the default)\n"
-       << "  A+B    a page in several languages: ukr+eng, ukr+rus, ger+fra+eng, ...\n";
+       << "  A+B    a page in several languages, for example:\n"
+       << combined_table("    ");
     return os.str();
 }
 
@@ -325,8 +360,9 @@ static void print_usage(const char *program) {
          << language_table("      ")
          << "      auto   found by reading the first pages (the default; it takes a few\n"
          << "             seconds: -l is faster, and surer on pages of little text)\n"
-         << "      A+B    a page in several languages: ukr+eng, ukr+rus, pol+ukr, ger+fra+eng\n"
-         << "             (each language more takes about the time of one reading)\n"
+         << "      A+B    a page in several languages (each language more takes about\n"
+         << "             the time of one reading), for example:\n"
+         << combined_table("        ")
          << "  --table                read each page as one table (formats docx, pdf, latex,\n"
          << "                         tsv, cells)\n"
          << "  --zones FILE           read only the parts of the pages FILE lists, a line each:\n"

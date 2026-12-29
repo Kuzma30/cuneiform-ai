@@ -317,7 +317,9 @@ dictionary knows most of the words, counting the letters only it has (і ї
 on its side is read turned as well. This takes a few seconds; on a page with
 little text (a cover, a page of figures) it may fall back on English. To
 set the language use the switch -l followed by its code; "cuneiform -l"
-lists them. CF_DEBUG_LANGUAGE=1 shows the scores.
+lists them, the languages on its first line and the usual combinations of
+them on the second ("Combined languages:"). CF_DEBUG_LANGUAGE=1 shows the
+scores.
 
 A page in several languages takes them all, joined by +: -l ukr+eng,
 -l ukr+rus, -l pol+ukr, -l ger+fra+eng. A Cyrillic language with English
