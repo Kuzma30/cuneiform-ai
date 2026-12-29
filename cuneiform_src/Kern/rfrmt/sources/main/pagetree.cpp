@@ -2010,9 +2010,11 @@ BadReturn:
 				{	//str. begin
 					if(ful.TitleStr[nc][ns].S_Gen.S_NumWord<=0)
 						continue;
+					// the line just added: lines without words are left out,
+					// and the next ones are not at their number ns
 					pRtfFragment->m_arStrings.push_back( new CRtfString() );
 
-					pRtfString=pRtfFragment->m_arStrings[ns];
+					pRtfString=pRtfFragment->m_arStrings.back();
 					pRtfString->m_wWordsCount = ful.TitleStr[nc][ns].S_Gen.S_NumWord;//nega_str добавить m_Flag в RtfString и занести туда признак NEGATIVE
 					pRtfString->S_Flags       = ful.TitleStr[nc][ns].S_Flags; //NEGA_STR
 
@@ -2053,7 +2055,14 @@ BadReturn:
 							RtfAssignRect_CRect_SRect( &pRtfChar->m_Idealrect, &ful.Zn[nc][ns][nw][nz].Title.Z_Rect );
 						}//char end
 					}//word end
+					// its words had no characters: the line is left out too
+					if(pRtfString->m_arWords.empty())
+					{
+						delete pRtfFragment->m_arStrings.release(pRtfFragment->m_arStrings.size() - 1);
+					}
 				}//str end
+				// the lines there are (the count was set to all lines before)
+				pRtfFragment->m_wStringsCount = (uint16_t)pRtfFragment->m_arStrings.size();
 			}//vert.end
 		}//hor.end
 	}//sec.end
@@ -2134,8 +2143,9 @@ BadReturn:
 					if(ful.TitleStr[nc][ns].S_Gen.S_NumWord<=0)
 						continue;
 
+					// the line just added (lines without words are left out)
 					pRtfFragment->m_arStrings.push_back( new CRtfString() );
-					pRtfString=pRtfFragment->m_arStrings[ns];
+					pRtfString=pRtfFragment->m_arStrings.back();
 
 					if(ful.TitleStr[nc][ns].S_Attr)
 					{
@@ -2191,7 +2201,11 @@ BadReturn:
 							RtfAssignRect_CRect_SRect( &pRtfChar->m_Idealrect, &ful.Zn[nc][ns][nw][nz].Title.Z_Rect );
 						}
 					}//word end
+					// its words had no characters: the line is left out too
+					if(pRtfString->m_arWords.empty())
+						delete pRtfFragment->m_arStrings.release(pRtfFragment->m_arStrings.size() - 1);
 				}//str end
+				pRtfFragment->m_wStringsCount = (uint16_t)pRtfFragment->m_arStrings.size();
 			}//vert.end
 		}//hor.end
 	}//sec.end

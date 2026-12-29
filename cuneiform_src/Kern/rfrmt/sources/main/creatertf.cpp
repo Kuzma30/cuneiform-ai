@@ -783,6 +783,8 @@ void CRtfPage::CorrectKegl(void)
 			    int nz;
 				pRtfWord   = pRtfString->m_arWords[nw];
 				CountChars = pRtfWord->m_wCharsCount;
+				// a word fits the buffer (a longer one is cut)
+				CountChars = MIN(CountChars, MAX_BUFFER_SIZE - 2);
 				for(nz=0; nz<CountChars; nz++)
 				{
 					pRtfChar = pRtfWord->m_arChars[nz];
@@ -797,11 +799,21 @@ void CRtfPage::CorrectKegl(void)
 				TmpString+=tmp_str;
 			}
 
-			pRtfWord   = (CRtfWord*)pRtfString->m_arWords[0];
-			pFirstChar = (CRtfChar*)pRtfWord->m_arChars[0];
-			pRtfWord   = (CRtfWord*)pRtfString->m_arWords[CountWords-1];
-			CountChars = pRtfWord->m_wCharsCount;
-			pLastChar  = (CRtfChar*)pRtfWord->m_arChars[CountChars-1];
+			// the first and the last character of the line: a line can
+			// have no words, and a word no characters (its letters were
+			// all taken out), and then there is nothing to measure
+			pFirstChar = pLastChar = NULL;
+			for(int nw=0; nw<CountWords && !pFirstChar; nw++)
+				if(pRtfString->m_arWords[nw]->m_wCharsCount > 0)
+					pFirstChar = (CRtfChar*)pRtfString->m_arWords[nw]->m_arChars[0];
+			for(int nw=CountWords-1; nw>=0 && !pLastChar; nw--)
+			{
+				pRtfWord = (CRtfWord*)pRtfString->m_arWords[nw];
+				if(pRtfWord->m_wCharsCount > 0)
+					pLastChar = (CRtfChar*)pRtfWord->m_arChars[pRtfWord->m_wCharsCount-1];
+			}
+			if(!pFirstChar || !pLastChar)
+				continue;
 
 			LenghtStr  = (int16_t)( pLastChar->m_Idealrect.right - pFirstChar->m_Idealrect.left);
       // adjust kegl to the text line real width (Microsoft function)

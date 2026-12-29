@@ -424,7 +424,9 @@ static int16_t func_mode_val( puchar func, uchar from, uchar to)
 {
 int16_t ans;
 int16_t i, j, maxv;
-uchar counts[128];
+// func[] are uchar: rows without ink hold 255 (see discrim_un), so all
+// 256 values are counted (128 counts were written past on such rows)
+uchar counts[256];
 
   memset ( counts, 0, sizeof( counts ) );
 
