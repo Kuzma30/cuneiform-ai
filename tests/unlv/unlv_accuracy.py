@@ -492,9 +492,10 @@ def recognize(args, name, page, folder, workdir, variant=None):
                     if crop.width < 8 or crop.height < 8:
                         continue
                     path = os.path.join(workdir, '%s.z%02d.bmp' % (page, k))
-                    # bitonal pages stay so; grey or colour pages go grey
-                    # (to bitonal they would be dithered)
-                    crop.convert('1' if im.mode == '1' else 'L').save(path, dpi=dpi)
+                    # bitonal pages stay so (to bitonal others would be
+                    # dithered), grey ones grey, colour ones colour
+                    crop.convert('1' if im.mode == '1' else 'L' if im.mode in ('L', 'I;16', 'I', 'LA')
+                                 else 'RGB').save(path, dpi=dpi)
                     inputs.append(path)
     lang = set_option(args.data, name, 'lang') or LANG.get(name, 'eng')
     cmd = [args.cuneiform, '-l', lang, '-f', 'text', '-o', out]
