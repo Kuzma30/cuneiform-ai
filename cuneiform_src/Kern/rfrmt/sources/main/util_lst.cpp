@@ -261,14 +261,14 @@ typedef FRAME PRMTR;
 //==конструктор
 int NewStack(int size,STACK *St)
 //==
-{ if((St->arr=(KNOTT**)malloc(size*sizeof(PTR)))==NULL) return NOT_ALLOC;
+{ St->arr.assign(size, nullptr);
   St->size=size; St->pos=0;
   return 0;
 }
 //==деструктор
 void DelStack(STACK *St)
 //==
-{ if(St->arr != NULL) free(St->arr); }
+{ *St = STACK{}; }
 //Parameters:ptr - заносимый объект
 //Return: 0 - OK, NOT_ALLOC - переполнение стека
 //==занести в стек
@@ -345,16 +345,12 @@ KNOTT *NextKnot(KNOTT *Curr,STACK *St)
 //==
 int InitSubAlloc(long Size,SUB_ALLOC *Sub)
 //==
-{ int NumPtr=(int)(Size/SIZE_SEGL),in; long k;
-  if((long)NumPtr*SIZE_SEGL  < Size) ++NumPtr;
-  Sub->Ptr=(char**)malloc(NumPtr*sizeof(PTR));           //ml
-  Sub->SizePtr=(long*)malloc(NumPtr*sizeof(long));       //ml
-  Sub->NumPtr=NumPtr; Sub->CurrPtr=0; Sub->CurrPos=0; Sub->Size=Size;
-  in=-1;
+{ *Sub = SUB_ALLOC{};
+  Sub->Size=Size;
   while(Size > 0)
-  { k=MIN(SIZE_SEGL,Size);
-    if((Sub->Ptr[++in]=(char*)malloc((uint)k))==NULL)return NOT_ALLOC;
-    Sub->SizePtr[in]=k; Size-=k;
+  { const long k=MIN(SIZE_SEGL,Size);
+    Sub->Ptr.push_back(std::make_unique<char[]>(k));
+    Sub->SizePtr.push_back(k); Size-=k;
   }
   return 0;
 }
@@ -364,17 +360,17 @@ int InitSubAlloc(long Size,SUB_ALLOC *Sub)
 char *Submalloc(uint size,SUB_ALLOC *s)
 //==
 { long pos;
+  const int NumPtr=(int)s->Ptr.size();
   // keep every block aligned for any type: blocks are handed out back to back
   size = (size + alignof(std::max_align_t) - 1) & ~(uint)(alignof(std::max_align_t) - 1);
-  if(s->CurrPtr >= s->NumPtr || s->SizePtr[s->CurrPtr]-s->CurrPos < (long)size)
+  if(s->CurrPtr >= NumPtr || s->SizePtr[s->CurrPtr]-s->CurrPos < (long)size)
   { s->CurrPos=0;//переход к след.сегменту
-    while (++s->CurrPtr < s->NumPtr && s->SizePtr[s->CurrPtr] < (long)size);
-    if(s->CurrPtr >= s->NumPtr)//Исчерпаны все сегменты,заводим новый
-    { s->Ptr=(char**)realloc(s->Ptr,(s->NumPtr+1)*sizeof(PTR));
-      s->SizePtr=(long*)realloc(s->SizePtr,(s->NumPtr+1)*sizeof(long));
-      if((s->Ptr[s->NumPtr]=(char*)malloc((uint)SIZE_SEGL))==NULL)return NULL;
-      s->SizePtr[s->NumPtr]=SIZE_SEGL; s->Size+=SIZE_SEGL;
-      s->CurrPtr=s->NumPtr++;
+    while (++s->CurrPtr < NumPtr && s->SizePtr[s->CurrPtr] < (long)size);
+    if(s->CurrPtr >= NumPtr)//Исчерпаны все сегменты,заводим новый
+    { const long k=MAX(SIZE_SEGL,(long)size);	// (a block larger than a segment: one of its own)
+      s->Ptr.push_back(std::make_unique<char[]>(k));
+      s->SizePtr.push_back(k); s->Size+=k;
+      s->CurrPtr=NumPtr;
     }
   }
   pos=s->CurrPos;
@@ -384,10 +380,7 @@ char *Submalloc(uint size,SUB_ALLOC *s)
 //==Освободить память SubAllocator-a
 void DeleteSubAlloc(SUB_ALLOC *s)
 //==
-{ int i;
-  for(i=0; i < s->NumPtr; ++i) free(s->Ptr[i]);
-  free(s->Ptr); free(s->SizePtr);
-  *s = SUB_ALLOC{};	// deleting it again is harmless
+{ *s = SUB_ALLOC{};	// deleting it again is harmless
 }
 //==Позиционироваться к началу SubAllocator-a без очистки памяти под него
 

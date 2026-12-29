@@ -58,6 +58,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define __TABL_H
 
 #include "wind32.h"
+#include <memory>
+#include <vector>
 
 //#define DEMO
 #ifdef DEMO
@@ -83,14 +85,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   //typedef struct {int i;};
 #endif
 #define SUB_TREE
-typedef struct hSUB_ALLOC
+// Many small blocks freed all together (the segmented address space of the
+// 16-bit original): handed out back to back from segments of SIZE_SEGL
+// bytes, more segments taken as needed (InitSubAlloc, Submalloc,
+// DeleteSubAlloc).
+struct SUB_ALLOC
 {
-	char **Ptr;//[NumPtr][SizePtr[i]]Массив указателей (сегментир.адрес.простр-во)
-  int NumPtr,CurrPtr;//Число указателей, индекс текущ. сегмента
-  long *SizePtr,Size;//[NumPtr]Массив длин сегментов и общей длины простр-ва
-  long CurrPos;      //позиция в текущ.сегменте
-
-} SUB_ALLOC;
+  std::vector<std::unique_ptr<char[]>> Ptr;	// the segments
+  std::vector<long> SizePtr;			// and their lengths
+  int CurrPtr = 0;				// the segment in use
+  long CurrPos = 0;				// the position in it
+  long Size = 0;				// the length of them all
+};
 
 #define SIZE_SEGL 65500L
 
@@ -353,12 +359,12 @@ int PASC FreeParTabl(PAR_TABL *p);
 
 //==Stack
 
-typedef struct hSTACK
+struct STACK
 {
-	KNOTT **arr;//[size] массив указателей
-  int pos;//индекс текущ.свобод.позиция
-  int size;//размер
-} STACK;
+  std::vector<KNOTT*> arr;	// [size]
+  int pos = 0;			// the next free place
+  int size = 0;
+};
 int NewStack(int size,STACK *St);
 void DelStack(STACK *St);
 int PushStack(KNOTT *ptr,STACK *St);
