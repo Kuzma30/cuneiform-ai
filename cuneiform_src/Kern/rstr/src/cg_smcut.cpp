@@ -125,9 +125,9 @@ void dp_pass0(cell *CP, raster *rp, struct cut_elm *cutp,
   LC=CP; r=rp; cut_list=cutp; vers_list=versp;
   iemax=ncut-1;    fl_b=0;  connect_=1;
   ie1=iemax;  vers=&cut_list[ie1].versm;
-  ie2=ir=(let(vers) || dust(vers)) ? ie1-1 : ie1;
+  ie2=ir=(is_let(vers) || is_dust(vers)) ? ie1-1 : ie1;
   ib1=ib2=0;      vers=&cut_list[1].versm;
-  if (let(vers))  ib2=1;
+  if (is_let(vers))  ib2=1;
   else
     if (cut_list->gvarm & c_cg_cutdone)  ib2=on_path(0,ie2,cut_list);
   iec=ib2;  ibc=ie2;
@@ -135,10 +135,10 @@ void dp_pass0(cell *CP, raster *rp, struct cut_elm *cutp,
   cut=cut_list+ie1;
 /*
 //отщепляем правые dust'ы
-  if (dust(&cut->versm) && cut->duflm==0)
+  if (is_dust(&cut->versm) && cut->duflm==0)
   {
     right_dust=1;  iemax--;  cut--;
-//    if (dust(&cut->versm) && cut->duflm==0)  iemax--;
+//    if (is_dust(&cut->versm) && cut->duflm==0)  iemax--;
     ir=ie1=ie2=iemax;
   }
 */
@@ -1046,7 +1046,7 @@ static void spec_pairs()
      cut=cut_list+i;
 	 vers=&cut->versm;
 	 let=vers->vers[0].let;
-     if (dust(vers))
+     if (is_dust(vers))
        {
         cuts=cut_list+cut->px;  //левый край dust'а
         if(!(cuts->dh != 0 &&      //dust отрезан слева
@@ -1199,7 +1199,7 @@ static int good_path(struct cut_elm *cut_list, int16_t ncut)
   while (i>0)
   {
     in=cut->px;  cutn=cut_list+in; vers=&cut->versm;
-    if (dust(vers))
+    if (is_dust(vers))
     {
       if (i<ncut1 && in>0 && (cut->dh != 0 || cutn->dh != 0))  return 0;
     }

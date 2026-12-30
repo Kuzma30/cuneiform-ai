@@ -195,10 +195,10 @@ Bool glue_overlap(cell *LC, cell *E)
   while (1)
   {
     cell *P;
-    while ( dust(B) && B != E )  B=B->next;  //первый не dust
+    while ( is_dust(B) && B != E )  B=B->next;  //первый не dust
     if (B==E)  break;
     C=B->next;
-    while ( dust(C) && C != E )  C=C->next;  //следующий не dust
+    while ( is_dust(C) && C != E )  C=C->next;  //следующий не dust
     if (C==E)  break;
     if (P=overlap_cell(B,C))
     {
@@ -208,7 +208,7 @@ Bool glue_overlap(cell *LC, cell *E)
       }
       del_cell(B); del_cell(C);
       B=P;
-      if (B->w>=cgs.minw && !wide(B))
+      if (B->w>=cgs.minw && !is_wide(B))
         full_recog(B,NULL,cgs.trs2,cgs.trs2);
     }
     else
@@ -301,7 +301,7 @@ static char quote(cell *B)
 {
   cell *P;
 
-  if ( !dust(B) && B->nvers && !fict(P=B->prevl) && P->nvers )
+  if ( !is_dust(B) && B->nvers && !is_fict(P=B->prevl) && P->nvers )
   {
     uchar let1=B->vers[0].let,let2=P->vers[0].let;
     if ( ( let1=='>' && let2=='>' || let1=='<' && let2=='<' )
@@ -370,13 +370,13 @@ static void mark_own_dust(cell *B)
   int16_t rc=B->r_col+B->w;
   cell *C=B->prev;
 
-  while (dust(C))
+  while (is_dust(C))
   {
     if (!lefter(C,B->r_col))  set_noglue(C);
     C=C->prev;
   }
   C=B->next;
-  while (dust(C))
+  while (is_dust(C))
   {
     if (lefter(C,rc))  set_noglue(C);
     C=C->next;
@@ -405,7 +405,7 @@ static int16_t discr_vers(cell *B1, int16_t mon, char all_vers)
 void adjust_3x5(Bool prerecog)
 {
  cell *B=cell_f()->nextl;
- while ( !fict(B) )
+ while ( !is_fict(B) )
  {
    if ( B->w <= 3*B->h )
    {
@@ -419,7 +419,7 @@ void adjust_3x5(Bool prerecog)
        if (may_glue(B))
        {
          if (prerecog)  full_recog(B,NULL,(int16_t)(-((int16_t)cgs.trs2)),cgs.trs2);
-         if ( let(B) &&
+         if ( is_let(B) &&
               ((let=B->vers[0].let)=='m' || let=='n' || let==liga_rt) )
            if ( dust_monus=up_dust_mon(B) )
            {
@@ -438,10 +438,10 @@ void adjust_3x5(Bool prerecog)
          stick_center_study(B,NULL,1);      // AL, IF : 94.01.07
          det_snap(B,"bring sticks");
        }
-       if ( let(B) && B->vers[0].prob<cgs.trs2 )  //ненадежные - как плохие
+       if ( is_let(B) && B->vers[0].prob<cgs.trs2 )  //ненадежные - как плохие
          set_bad(B);
        full_recog(B,NULL,(int16_t)(-((int16_t)cgs.trs2)),cgs.trs2);
-       if ( let(B) && language != PUMA_LANG_RUSSIAN ||
+       if ( is_let(B) && language != PUMA_LANG_RUSSIAN ||
             B->nvers && memchr("\xac\xad\xaf\xe6\xeb",B->vers[0].let,5) &&
 		    !is_russian_baltic_conflict(B->vers[0].let) // 17.07.2001 E.P.
 		  )
@@ -462,7 +462,7 @@ void adjust_3x5(Bool prerecog)
          set_let(B);  set_let(B->prevl);
        }
      }
-     if (let(B))
+     if (is_let(B))
      { char c = B->vers[0].let;
        cell *DOT = NULL;
        c = B->vers[0].let;

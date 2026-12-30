@@ -117,4 +117,3 @@ extern int16_t HIST_STATISTIC;
 struct uf_bases { int16_t bb1,bb2; };
 
 struct uf_bases uf_let_case(void);
-#define arrnum(a)	(sizeof(a)/sizeof(a[0]))

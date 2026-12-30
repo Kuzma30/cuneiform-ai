@@ -79,8 +79,7 @@ constexpr auto LINE_WIDTH = 8000; //line length in pixels
 constexpr auto LINE_HEIGHT = RASTER_HEIGHT;
 #define MAXINT16 0x7FFF
 
-#define middle(C)  ( (C)->r_col -1 + (((C)->w+1)>>1) )
-#define lefter(C,x)  ( middle(C) < (x) )
+#define lefter(C,x)  ( cell_middle(C) < (x) )
 
 
 //cut point - graph node in dynamic matching

@@ -307,7 +307,7 @@ static uchar classify (cell **cells, int16_t N, grup *box, grup *bottom,
 static int16_t horiz_proj(cell **cells, int16_t N, uchar *proj, int16_t size);
 static void change(void **arr, int16_t i, int16_t j);
 static int16_t recog_one(cell *B0, s_glue *GL, int16_t tol, SVERS *vers);
-//static char wide (cell *C);
+//static char is_wide (cell *C);
 static int16_t recog_set(cell *C,cell **org_cells, int16_t N, uchar cut_fl,
                      uchar cut_fine, int16_t inc,
                      int16_t tolbox, uchar *gvar, SVERS *vers, int16_t *width);
@@ -590,9 +590,9 @@ static int16_t get_sym_width2()
 //строим гистограмму
 
  B=cell_f()->nextl;
- while ( !fict(B) )
+ while ( !is_fict(B) )
  {
-   if (let(B) && strchr(unify_width,B->vers[0].let) &&
+   if (is_let(B) && strchr(unify_width,B->vers[0].let) &&
 		!is_russian_baltic_conflict(B->vers[0].let)	&&  // 17.07.2001 E.P.
 		!is_russian_turkish_conflict(B->vers[0].let)	// 21.05.2002 E.P.
 	  )
@@ -630,7 +630,7 @@ static int16_t get_sym_width3(cell *WB, cell *WE)
   int16_t  s=0,ws=0;
 
   for (B=WB; B != WE; B=B->next)
-    if (let(B) && strchr(unify_width,B->vers[0].let) &&
+    if (is_let(B) && strchr(unify_width,B->vers[0].let) &&
 		 !is_russian_baltic_conflict(B->vers[0].let) &&	// 17.07.2001 E.P.
 		 !is_russian_turkish_conflict(B->vers[0].let)	// 21.05.2002 E.P.
 	   )
@@ -667,7 +667,7 @@ cell *process_word (cell *WB, cell *WE)
 		{
         let=E->vers[0].let;
 
-       if ( let(E) &&
+       if ( is_let(E) &&
 				(
 				let==(uchar)'\xe2' &&
 					!is_russian_turkish_conflict(let) || // 21.05.2002 E.P.
@@ -675,14 +675,14 @@ cell *process_word (cell *WB, cell *WE)
 				)
        {                 //"т" не всегда надежно по эвентам
          if ( !complete_recog(E) )
-           if ( E != WB && !let(E->prev) || E != WE && !let(E->next) )
+           if ( E != WB && !is_let(E->prev) || E != WE && !is_let(E->next) )
            {
              let_to_bad(E);
              full_recog(E,NULL,0,cgs.trs2);
            }
        }
        else
-         if ( !dust(E) && E->nvers)
+         if ( !is_dust(E) && E->nvers)
            if ( ST && strchr("\xae\x8e\xe1" "C\xe6\x96",let) &&		// "ю╬ёCЎ╓"
 				!is_russian_baltic_conflict(let) &&	// 17.07.2001 E.P.
 				!is_russian_turkish_conflict(let)	// 21.05.2002 E.P.
@@ -700,8 +700,8 @@ cell *process_word (cell *WB, cell *WE)
      if ( C->col - end_col > max_gate )
        if (rcm_st.pass4_in)
        {
-         while ( dust(C) && C != WE )  C=C->next;
-         if (dust(C))  break;
+         while ( is_dust(C) && C != WE )  C=C->next;
+         if (is_dust(C))  break;
          if (!let_or_bad(C->prevl))  break;   //фиктивный в начале строки
          if (!is_stick(C) || !is_stick(C->prevl)) break;
        }
@@ -744,7 +744,7 @@ static cell *process_frame (cell *WB, cell *WE)
  {
 
 //   C=NULL;
-   while ( let(B) || !may_glue(B) )      //ищем начало
+   while ( is_let(B) || !may_glue(B) )      //ищем начало
    {
      B=B->next;
      if ( B==RW )
@@ -755,7 +755,7 @@ static cell *process_frame (cell *WB, cell *WE)
    E=B->next;      //ищем конец
    h1=B->row; h2=h1+B->h;
    maxcl=B->col+B->w;
-   for ( n=1; !let(E) && may_glue(E) && ( E != RW ); n++ )
+   for ( n=1; !is_let(E) && may_glue(E) && ( E != RW ); n++ )
    {
      h1=MIN(h1,E->row);
      h2=MAX(h2,E->row+E->h);
@@ -789,14 +789,14 @@ static cell *process_frame (cell *WB, cell *WE)
    }
    else   //n==1
    {
-     if ( dust(B) )    //одиночный dust клеим в специальных случаях
+     if ( is_dust(B) )    //одиночный dust клеим в специальных случаях
      {
        int16_t bottom=B->row+B->h;        //нижняя граница dust'а
        int16_t middle=(B->row+bottom)>>1; //середина
 
        //направо
        C=B->next;
-       if ( C != RW && !dust(C) && may_glue(C) )  //не конец слова
+       if ( C != RW && !is_dust(C) && may_glue(C) )  //не конец слова
                                         //C - dust, если C - точка над "i"
          if ( (let=C->vers[0].let) != '!' && let !='?' )
          {
@@ -831,7 +831,7 @@ static cell *process_frame (cell *WB, cell *WE)
 
        //налево
        C=B->prev;
-       if ( C != LW && !dust(C) && may_glue(C) )  //не начало слова
+       if ( C != LW && !is_dust(C) && may_glue(C) )  //не начало слова
          if ( (let=C->vers[0].let) != '!' && let !='?' )
          {
            int16_t midc=C->row+(C->h>>1);
@@ -879,17 +879,17 @@ static cell *process_frame (cell *WB, cell *WE)
 //ёыхтр:
 
    C=B->prev;  let=C->vers[0].let;
-   if ( C != LW && !dust(C) && (may_glue(C) || let==(uchar)'\xec' || let==(uchar)'\x9c'))
+   if ( C != LW && !is_dust(C) && (may_glue(C) || let==(uchar)'\xec' || let==(uchar)'\x9c'))
    {
      char  add=0;          //флаг: добавить символ слева
-     if ( dust(B) && lefter(B,C->r_col+C->w) )  //C перекрывается dust'ом
+     if ( is_dust(B) && lefter(B,C->r_col+C->w) )  //C перекрывается dust'ом
      {
        if ( !complete_recog(C) )  //по 3x5, если не распознавалась
        {
          let_to_bad(C);
          full_recog(C,NULL,0,cgs.trs2);
        }
-       if ( bad(C) || strchr(left_to_dust,let) )  add=1;
+       if ( is_bad(C) || strchr(left_to_dust,let) )  add=1;
      }
      if ( !add && strchr(left_to_bad,let) &&
 			!is_russian_baltic_conflict(let) &&	// 17.07.2001 E.P.
@@ -909,12 +909,12 @@ static cell *process_frame (cell *WB, cell *WE)
        if ( let=='!' )
        {
          C=B->prev;
-         if ( C != LW && dust(C) )
+         if ( C != LW && is_dust(C) )
            if ( C->r_col+C->w > B->r_col )  B=C;  //точка от '!'
        }
      }
      else
-       while ( dust(B) && lefter(B,C->r_col+C->w) && B != E )  B=B->next;
+       while ( is_dust(B) && lefter(B,C->r_col+C->w) && B != E )  B=B->next;
    }
    if (B==E)  continue;
 
@@ -922,7 +922,7 @@ static cell *process_frame (cell *WB, cell *WE)
 
    E2=E; C=E->prev;
    if ( E != RW && may_glue(E) )
-     if ( dust(C) && !lefter(C,E->r_col) &&
+     if ( is_dust(C) && !lefter(C,E->r_col) &&
           strchr(right_to_dust,E->vers[0].let) ||
           strchr(right_to_bad,E->vers[0].let) &&
 		   !is_russian_baltic_conflict(E->vers[0].let) &&	// 17.07.2001 E.P.
@@ -937,16 +937,16 @@ static cell *process_frame (cell *WB, cell *WE)
        }
        set_let(E);  let=E->vers[0].let;
        E=E->next;
-       if ( E != RW && let=='!' && dust(E) && E->r_col < maxcl )
+       if ( E != RW && let=='!' && is_dust(E) && E->r_col < maxcl )
          E=E->next;       //E - точка от '!'
        E2=E;
      }
      else                 //справа не добавляем
      {
-       while ( dust(C) && !lefter(C,E->r_col) && C != B )  C=C->prev;
+       while ( is_dust(C) && !lefter(C,E->r_col) && C != B )  C=C->prev;
        E=C->next;
      }
-   if ( E==B->next && dust(B) )  { B=E2; continue; }
+   if ( E==B->next && is_dust(B) )  { B=E2; continue; }
 
 //разрезание-склеивание
 
@@ -1016,7 +1016,7 @@ static int16_t one_glue (int16_t n, cell **S, int16_t tol)
   for ( i=0; i<n; i++ )
   {
     cg_flag |= B->cg_flag;
-    if(language == PUMA_LANG_RUSSIAN && !dust(B))
+    if(language == PUMA_LANG_RUSSIAN && !is_dust(B))
       if (nstick<2)
         switch(fl_b)
         {
@@ -1053,7 +1053,7 @@ static int16_t one_glue (int16_t n, cell **S, int16_t tol)
       if ( !mn->mnnext )
       {                              //склеилось
         B=create_my_cell(mn,LB,0,0);  //совокупный элемент
-        if ( dust(B) )  goto ret;
+        if ( is_dust(B) )  goto ret;
         B->cg_flag=cg_flag;
         inter_diff(B);
         set_erection(B, inc);
@@ -1074,7 +1074,7 @@ static int16_t one_glue (int16_t n, cell **S, int16_t tol)
   B->cg_flag=cg_flag;
   inter_diff(B);
   GL.var=GL.fres=GL.arg=0; GL.flarg=GFsrc;
-  if ( !dust(B) && crecell(B,&GL,3) >=0 )  //совокупный растр - в BOX'е,
+  if ( !is_dust(B) && crecell(B,&GL,3) >=0 )  //совокупный растр - в BOX'е,
   {                                        //B не изменился
     B->broken_II = nstick==2;
     set_erection(B, inc);
@@ -1143,7 +1143,7 @@ static cell *cut_glue (cell *LC, cell *E, char ovfl)
   {
     if (!(B=break_cell(B)))
     {
-      if (bad(B)) set_let(B); //не рассыпалась - не режем
+      if (is_bad(B)) set_let(B); //не рассыпалась - не режем
       B=B->next;
     }
   }
@@ -1158,7 +1158,7 @@ static cell *cut_glue (cell *LC, cell *E, char ovfl)
   B=LC->next;
   for ( j=0,C=B; C != E; C=C->next )
   {
-    if ( dust(C) )
+    if ( is_dust(C) )
     {
       int16_t mid=C->row+(C->h>>1);
       if ( C->h>cgs.my_bases.ps>>1 && mid<cgs.my_bases.b1 || mid>b4 )  continue;            //с соседней строки
@@ -1242,7 +1242,7 @@ static cell *break_cell(cell *B)
   uchar *rp1;                   //промежуточный растр
   cell *C=NULL,*RC=B->next;    //AK C=NULL
 
-  if (!composed(B))  return RC;
+  if (!is_composed(B))  return RC;
 
   det_snap(B,"cell fuse");
   rp1=(uchar*)save_raster(B);
@@ -1347,7 +1347,7 @@ static int16_t init_dp(struct cut_elm *cut_list, seg_vers **vers_list,
   {
 
     C=list->cells[i];
-    if ( dust(C) )
+    if ( is_dust(C) )
     {
 
       if ( C->r_col>=maxcl )
@@ -1419,7 +1419,7 @@ static int16_t init_dp(struct cut_elm *cut_list, seg_vers **vers_list,
         if ( maxcl>C->r_col )           //внахлест
         {
 //          x=((seci-1)->x+C->r_col-rastlc)>>1;
-//          ro=middle(C)-rastlc;
+//          ro=cell_middle(C)-rastlc;
 //          (seci-1)->x=MIN(x,ro);
           if ( lefter(C,(seci-1)->x+rastlc) )  //перекрывается предыдущим
           {                        // "большим" - обходимся как с dust'ом
@@ -1434,7 +1434,7 @@ static int16_t init_dp(struct cut_elm *cut_list, seg_vers **vers_list,
 
       maxcl=MAX(maxcl,C->r_col+C->w);
       nc=0;
-      if ( bad(C) &&
+      if ( is_bad(C) &&
            ( C->w > cut_width ||
              C->r_col < (seci-1)->x+rastlc ||
              C->r_col+C->w > C->nextl->r_col ) //перекрывается с соседями
@@ -1492,7 +1492,7 @@ static int16_t init_dp(struct cut_elm *cut_list, seg_vers **vers_list,
     if ( i==ncut ) continue;        //разрезов не хватило
 
     seci->duflm++;                  //число компонент в сегменте
-    if (dust(C))
+    if (is_dust(C))
     {
       if ( is_defis(C) )
       {
@@ -1505,7 +1505,7 @@ static int16_t init_dp(struct cut_elm *cut_list, seg_vers **vers_list,
         seci->versm.flg=0;  set_bad_vers(&seci->versm);
       }
       else
-        if (!just(C)) save_vers(C,&seci->versm);//just(C) еще не распознавался
+        if (!is_just(C)) save_vers(C,&seci->versm);//is_just(C) еще не распознавался
     seci->lv.v2 = MIN(seci->lv.v2,C->row);
     seci->lv.v3 = MIN(seci->lv.v3,C->col);
     seci->rv.v2 = MAX(seci->rv.v2,C->row+C->h);
@@ -1533,7 +1533,7 @@ static int16_t init_dp(struct cut_elm *cut_list, seg_vers **vers_list,
         isdust=C->row>cgs.my_bases.bm || C->row+C->h<cgs.my_bases.b2 ||
                if_dust(C)&0xC;
       else
-        isdust=dust(versi);
+        isdust=is_dust(versi);
       if (isdust)
         if (C->w<cgs.minp)       ro=0;
         else                 ro=norm(PASS_PEN,cgs.my_bases.ps);
@@ -1756,12 +1756,12 @@ void dp_bound(struct cut_elm *cut_list,seg_vers **vers_list,
         seg_vers *cur_vers;
         cut->var &= ~NOT_CUT;    //разрешаем разрез по оптимальному пути
         versi=&cut->versm;
-        if ( dust(versi) )
+        if ( is_dust(versi) )
         {
           if (pass==1) type=1;
         }
         else
-          if ( bad(versi)
+          if ( is_bad(versi)
                ||
                !( versi->nvers>0 && versi->vers[0].prob>cgs.trs2 )
                ||                //не распознавался с dust'ами
@@ -1843,7 +1843,7 @@ void dp_bound(struct cut_elm *cut_list,seg_vers **vers_list,
         cut=cut_list+i;
       }
       while ( cut->dh != 0 && i>ib1 );
-      if ( i == (cut_list+i1)->px && dust(versi) )
+      if ( i == (cut_list+i1)->px && is_dust(versi) )
         type = (pass==1) ? 1 : 2;
       if (i<ib1)  { i=ib1; cut=cut_list+ib1; }
 
@@ -2126,7 +2126,7 @@ static uchar accept_segment(cell *C, raster *r0, struct cut_elm *cut_list,
   let= (versi1->nvers) ? versi1->vers[0].let : 0;
   if ( let==(uchar)'\xec' )
     for ( i=0,CI=left_list.cells; i<left_list.N; i++,CI++ )
-      if (!dust(*CI)) rest_vers(*CI,versi1);
+      if (!is_dust(*CI)) rest_vers(*CI,versi1);
 
 //Аликов флаг
 
@@ -2204,7 +2204,7 @@ static uchar accept_segment(cell *C, raster *r0, struct cut_elm *cut_list,
     }
 
 //штраф для отрезанной палки
-  if ( !dust(&vers) && ro<RO_BAD )
+  if ( !is_dust(&vers) && ro<RO_BAD )
   {
     if ( cut_fl & c_cg_cutl && forbid_stick_cut(C,&vers,r0->h,&cpos1,2) )
       roi[2] += MONstick;
@@ -2213,7 +2213,7 @@ static uchar accept_segment(cell *C, raster *r0, struct cut_elm *cut_list,
       roi[2] += MONstick;
   }
 
-  if ( dust(&vers) ) width=cgs.my_bases.ps;
+  if ( is_dust(&vers) ) width=cgs.my_bases.ps;
   s += sprintf (s," ro=(%d",ro);
   for (i=1; i<ROI_LEN; i++)
   {
@@ -2327,8 +2327,8 @@ static char *unite_list(char *resstr,int16_t i1,int16_t i0,struct cut_elm *cut_l
     if ( (cur_vers=find_vers(i1,i,vers_list)) )
     {
       vers1=&cur_vers->vers;
-      if ( !dust(vers1) && (cur_vers=find_vers(i,i0,vers_list)) )
-        if ( !dust(vers2=&cur_vers->vers) )
+      if ( !is_dust(vers1) && (cur_vers=find_vers(i,i0,vers_list)) )
+        if ( !is_dust(vers2=&cur_vers->vers) )
         {
           if (vers1->nvers)
           {
@@ -2483,7 +2483,7 @@ static int16_t select_cells(cell *C,MN *mn1,int16_t pos1, int16_t pos2, uchar cu
          if (cut_fl & c_cg_cutr && CI->r_col+CI->w==pos2)
            CI->cg_flag |= c_cg_cutr;
 
-         if (dust(CI) && cut(CI) && CI->w==1)  //Аликовы фокусы
+         if (is_dust(CI) && is_cut(CI) && CI->w==1)  //Аликовы фокусы
            del_cell(CI);
          else
          {
@@ -2557,10 +2557,10 @@ int16_t recogij(cell *C, cell **org_cells, int16_t N, uchar cut_fl,
 //вычисляем cut_* и удаляем далекие
 
   P=org_cells+box.n;
-  for (i=0; i<bottom.n; i++,P++) cut_low |= cut(*P);
-  for (i=0;    i<top.n; i++,P++) cut_up  |= cut(*P);
+  for (i=0; i<bottom.n; i++,P++) cut_low |= is_cut(*P);
+  for (i=0;    i<top.n; i++,P++) cut_up  |= is_cut(*P);
   Nfar=far_top.n+far_bottom.n;
-  for (i=0;   i<Nfar; i++,P++) { cut_up |= cut(*P); del_cell(*P); }
+  for (i=0;   i<Nfar; i++,P++) { cut_up |= is_cut(*P); del_cell(*P); }
   N -= Nfar;
   if ( box.n>MAX_CELLS_IN_LIST-1 )
   {
@@ -2571,7 +2571,7 @@ int16_t recogij(cell *C, cell **org_cells, int16_t N, uchar cut_fl,
 
   if ( language == PUMA_LANG_RUSSIAN )
     for ( i=0; i<box.n; i++ )
-      if( !dust(B=org_cells[i]) )
+      if( !is_dust(B=org_cells[i]) )
         if (nstick<2)  nstick += is_stick(B);
         else           nstick = 3;
   *gvar = gvard = (uchar)nstick;
@@ -2662,7 +2662,7 @@ int16_t recogij(cell *C, cell **org_cells, int16_t N, uchar cut_fl,
     rod=recog_set(C,org_cells,(int16_t)(box.n+top.n+bottom.n),cut_fl,cut_fine,inc,cgs.trs2,
                   &gvard,&versd,&widthd);
     if ( let_or_bad(&versd) )
-      if ( rod<ro+fora || dust(vers) )
+      if ( rod<ro+fora || is_dust(vers) )
       {
         ro=rod;
         *gvar = gvard | all;                //все в одном cell'е
@@ -2688,7 +2688,7 @@ ret:
   if ( cut_fl )                    //штраф за разрез
   {
     uchar let=vers->vers[0].let;
-    if ( dust(vers) && let != '-' ||
+    if ( is_dust(vers) && let != '-' ||
          cut_up  && !(*gvar &  up_dust) && let != 'i' &&
 			!(let ='\xa9' &&
 				!is_russian_turkish_conflict(let) // 21.05.2002 E.P.
@@ -2711,7 +2711,7 @@ static int16_t recog_one (cell *B0, s_glue *GL, int16_t tol, SVERS *vers)
 {
   int16_t ro =MAX_RO;  //ошибка распознавания
 
-  if ( dust(B0) )   //все вместе - dust; не распознаем
+  if ( is_dust(B0) )   //все вместе - dust; не распознаем
   {
     if (B0->w<cgs.minp)
       ro=0;
@@ -2725,7 +2725,7 @@ static int16_t recog_one (cell *B0, s_glue *GL, int16_t tol, SVERS *vers)
     }
   }
   else
-    if (B0->w>=cgs.minw && !wide(B0))
+    if (B0->w>=cgs.minw && !is_wide(B0))
     {
       if (full_recog(B0,GL,tol,2))  ro=loc_err(B0);
     }
@@ -2737,7 +2737,7 @@ static int16_t recog_one (cell *B0, s_glue *GL, int16_t tol, SVERS *vers)
   wide  возвращает 1, если cell слишком широк, иначе - 0
 -----------------------------------------------------------------*/
 /*
-static char wide (cell *C)
+static char is_wide (cell *C)
 {
   int16_t h=my_bases.b3-C->row;
   return ( C->w > (h<<1) + ((language==LANG_RUSSIAN) ? -(h>>3) : (h>>3)) );
@@ -3140,7 +3140,7 @@ static uchar accept_vers(char *s, struct cut_elm *cut_list,
 
   //штраф для 'L', если собрана из палки и точки
       case 'L':
-      if ( dust(versr) && secm->dh==0 && stick(letl) )  pen = -30;
+      if ( is_dust(versr) && secm->dh==0 && stick(letl) )  pen = -30;
       break;
 
   //штраф для 'U', если собрана из 'L' и палки
@@ -3186,7 +3186,7 @@ static uchar accept_vers(char *s, struct cut_elm *cut_list,
     if (i1 != ip)
     {
     //несколько несвязных секций собрались в "плохой"
-      if ( !dust(vers0) && vers0->vers[0].prob<MAX_RO-RO_COMPOSE
+      if ( !is_dust(vers0) && vers0->vers[0].prob<MAX_RO-RO_COMPOSE
            && not_connect_chain(il,i0,cut_list) ) goto retb;
 
     //объединение двух сегментов
@@ -3245,17 +3245,17 @@ static uchar accept_vers(char *s, struct cut_elm *cut_list,
   if (i1==ip)
   {
   //dust-секция собралась в не-dust
-    if ( dust(&secr->versm) && !dust(vers)
+    if ( is_dust(&secr->versm) && !is_dust(vers)
          && vers->vers[0].prob>=MAX_RO-RO_COMPOSE )  goto ret1;
   }
   else
   {
   //dust-секции собрались в не-dust
-    if ( !dust(vers0) && vers0->vers[0].prob>=MAX_RO-RO_COMPOSE
+    if ( !is_dust(vers0) && vers0->vers[0].prob>=MAX_RO-RO_COMPOSE
          && dust_chain(il,i0,cut_list) ) goto retu;
 
   //большой элемент разрезан на 2 dust'а
-    if ( let_or_bad(vers0) && dust(versr) && dust(versl) && il==secm->px
+    if ( let_or_bad(vers0) && is_dust(versr) && is_dust(versl) && il==secm->px
          && secm->dh != 0 )
       goto retu;
   }
@@ -3312,7 +3312,7 @@ static uchar dust_chain(int16_t i1, int16_t i0, struct cut_elm *cut_list)
   struct cut_elm *cur,*last;
 
   for ( cur=&cut_list[i0], last=&cut_list[i1]; cur>last; cur-- )
-   if ( !dust(&cur->versm) )  return 0;
+   if ( !is_dust(&cur->versm) )  return 0;
   return 1;
 }
 
@@ -3364,7 +3364,7 @@ static cell *recover_path(void *kita, raster *r, struct cut_elm *cut_list,
   if (ovfl)                    //надо отступить влево;  куда?
   {
     seci0=cut_list+ib;                //отступаем на dust'ы
-    while (ib>0 && dust(&seci0->versm))
+    while (ib>0 && is_dust(&seci0->versm))
     {
       ib=seci0->px;  seci0=cut_list+ib;
     }
@@ -3375,7 +3375,7 @@ static cell *recover_path(void *kita, raster *r, struct cut_elm *cut_list,
       versi0=&seci0->versm;  v0=&versi0->vers[0];
       if (versi0->nvers && v0->prob<cgs.trs2) set_bad(versi0);
       if (seci0->px != 0)
-        if ( bad(versi0) || v0->let==(uchar)'\xeb' ||
+        if ( is_bad(versi0) || v0->let==(uchar)'\xeb' ||
             ( (ilet=letter_in(letters_left_to_bad,v0->let)) &&
 			  !is_russian_baltic_conflict(v0->let) &&	// 17.07.2001 E.P.
 			  !is_russian_turkish_conflict(v0->let) &&	// 21.05.2002 E.P.
@@ -3388,7 +3388,7 @@ static cell *recover_path(void *kita, raster *r, struct cut_elm *cut_list,
 			  set_bad(versi0);
           ib=seci0->px;           //отступаем на один символ
           seci0=cut_list+ib;      //отступаем на dust'ы
-          while (ib>0 && dust(&seci0->versm))
+          while (ib>0 && is_dust(&seci0->versm))
           {
             ib=seci0->px;  seci0=cut_list+ib;
           }
@@ -3478,7 +3478,7 @@ static cell *recover_path(void *kita, raster *r, struct cut_elm *cut_list,
             cell *C=B;
             while ( B )
             {
-              if ( !dust(B) )  break;
+              if ( !is_dust(B) )  break;
               B=(cell *)B->complist;
             }
             if (!B && let_or_bad(versi0) && versi0->nvers)
@@ -3500,7 +3500,7 @@ static cell *recover_path(void *kita, raster *r, struct cut_elm *cut_list,
             }
           }
           if (B)
-            if ( !dust(B) )
+            if ( !is_dust(B) )
             {
               rest_vers(B,versi0);
               seci=cut_list+seci0->px;
@@ -3553,9 +3553,9 @@ static int16_t locate(cell *B, struct cut_elm *cut_list, int16_t N, int16_t left
 /*
 static void set_type(cell * C, SVERS *vers)
 {
-  char new_dust=dust(vers);
+  char new_dust=is_dust(vers);
 
-  if( dust(C) && !new_dust && C->h>sMALL_SIZE)   //меняем dust на не dust
+  if( is_dust(C) && !new_dust && C->h>sMALL_SIZE)   //меняем dust на не dust
   {
     cell *LC=C->prev;
     (C->next)->prev=LC; LC->next=C->next; // DELETE
@@ -3564,7 +3564,7 @@ static void set_type(cell * C, SVERS *vers)
     insert_cell1(C,LC);
   }
   else
-    if( !dust(C) && new_dust )         //меняем не dust на dust
+    if( !is_dust(C) && new_dust )         //меняем не dust на dust
     {
       set_dust(C);
       set_bad_cell(C);
@@ -3751,7 +3751,7 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
  static char ms29500[]={"stick > 29500"};
  static char msingl[]={"single nondiscrim ready"};
 
-  if (dust(B1))  return 0;
+  if (is_dust(B1))  return 0;
 
 #ifdef PROTOCOL
 //  rec_count++;
@@ -3777,7 +3777,7 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
   GL->ncell=1; GL->ngluc=1;                //данные для crecell
   GL->celist[0]=B1; GL->complist[0]=B1->env;
   GL->celist[1]=NULL; GL->complist[1]=NULL;
-//  if ( cut(B1) ) GL->flarg=GFcut;          //отрезанные уточняются по 3x5
+//  if ( is_cut(B1) ) GL->flarg=GFcut;          //отрезанные уточняются по 3x5
 //  else           GL->flarg=0;
 //  GL->flarg=0; GL->ncell=n;
   GL->arg=0;  GL->flarg=0;
@@ -3801,7 +3801,7 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
  }
  c = B1->vers[0].let;
  p1= B1->vers[0].prob;
- if ( let(B1) && p1<trs ) let_to_bad(B1);
+ if ( is_let(B1) && p1<trs ) let_to_bad(B1);
 
 //   send to BOX: bad patterns;
 //                miltiple version;
@@ -3921,7 +3921,7 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
          B1->flg = c_f_bad;
          goto estiBOX;
        }
-       // not solid, but not too bad  (170 -- trs)
+       // not solid, but not too is_bad  (170 -- trs)
        rest_vers(B1,&svown);
     argBOX_ready:
        goto estiBOX;
@@ -4011,7 +4011,7 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
     if ( crecell(B1,GL,3) < 0 )            //растр в BOX'е, B не изменился
       return 0;
     if ( gl0 )  GL=gl0;
-//    if ( composed(B1) )  GL->ncell=2;        //для diffrv
+//    if ( is_composed(B1) )  GL->ncell=2;        //для diffrv
     save_vers(B1,&svorg);
     if ( B1->nvers ) porg=B1->vers[0].prob;
     else             porg=0;
@@ -4022,7 +4022,7 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
    }
 
    if ( language != PUMA_LANG_RUSSIAN )
-     if(!B1->nvers) if ( bad(B1) && !cut(B1)
+     if(!B1->nvers) if ( is_bad(B1) && !is_cut(B1)
             && B1->env && (B1->env->nl==1) && 3*B1->w<=B1->h  )
        {
          int16_t d=cgs.my_bases.ps>>2, bottom=B1->row+B1->h;
@@ -4066,7 +4066,7 @@ static void corr_cut()
       }
       continue;
     }
-    if ( bad(b2) && b2->vers[0].prob>MINlet ) set_let(b2);
+    if ( is_bad(b2) && b2->vers[0].prob>MINlet ) set_let(b2);
     if ( language != PUMA_LANG_RUSSIAN )
     {
       b1=b2->prevl; b3=b2->nextl;
@@ -4164,7 +4164,7 @@ static int16_t forbid_stick_cut(cell *c, SVERS *vers, int16_t h, cut_pos *cpos,
   ///////
   if (row1 >= bm3) return 0;     // or lower than (middle--b3)
   if (cpos->flag & 8) return 1;  // thick nonsimple cut
-  if (cpos->flag & 4) return 0;  // sophisticated cut (double, horizontal)
+  if (cpos->flag & 4) return 0;  // sophisticated is_cut (double, horizontal)
   if (3*wd > h)    return 1;  // simple thick
   /////// // 93/01/25 very thin cut --> not a 'k' -- NOT INVENTED
   ////////   NOT INVENTED :  if (5*wd < c->h) return 0;
@@ -4188,7 +4188,7 @@ cell * create_my_cell(MN * mn, cell * ci, char bdiff, char dflag)
 
  //меняем не dust на dust, если смещен по высоте
 
- if( !dust(C) && ( C->row>cgs.my_bases.bm || C->row+C->h<cgs.my_bases.b2 )
+ if( !is_dust(C) && ( C->row>cgs.my_bases.bm || C->row+C->h<cgs.my_bases.b2 )
 	 // Nick - 17.05.99
 	 && (!status_st.p2_active || C->h <= CCOM_DUST_SIZE || C->w <= CCOM_DUST_SIZE) )
  {

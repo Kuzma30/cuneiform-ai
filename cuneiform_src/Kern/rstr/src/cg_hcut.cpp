@@ -103,7 +103,7 @@ void  base_lines_cut()
   fb3=bl.n3>0 && bl.n3<255;
   fb4=bl.n4>0 && bl.n4<255;
 
-  if (fict(B0) || !(cut=dirt_frag(&B0,&E0,B0,E0->prevl,FALSE)))
+  if (is_fict(B0) || !(cut=dirt_frag(&B0,&E0,B0,E0->prevl,FALSE)))
     return;
 
   BI=B0;  EI=E0=E0->nextl;
@@ -111,9 +111,9 @@ void  base_lines_cut()
   while(dirt_frag(&BI,&EI,cell_f()->nextl,cell_l()->prevl,TRUE))
   {
     cell *R;
-    if (fict(BI->prevl)) BI=cell_f()->next;
+    if (is_fict(BI->prevl)) BI=cell_f()->next;
     else                 BI=BI->prevl;
-    if (fict(EI->nextl)) { R=cell_l();   EI=R->prev;  }
+    if (is_fict(EI->nextl)) { R=cell_l();   EI=R->prev;  }
     else                 { EI=EI->nextl; R=EI->nextl; }
     bl_cut(BI,EI,cut);
     BI=R;  EI=E0;
@@ -152,7 +152,7 @@ static int16_t dirt_frag(cell **B, cell **E, cell *first, cell *last, Bool stop_
     return gbCol1/abs(gbCol1);
 */
   *B=*E=NULL;
-  for ( ; c != end && !fict(c); c=c->nextl)
+  for ( ; c != end && !is_fict(c); c=c->nextl)
   {
     if (c==last && 4*c->w < c->h)  continue;
 
@@ -273,8 +273,8 @@ mark:
   if (dirtup==0 && ncap>1)  dirtup += ncap;
   if (!(*B))   { *B=capb;  *E=cape; }
 /*
-  if (*B && !fict((*B)->prevl))  *B=(*B)->prevl;
-  if (*E && !fict((*E)->nextl))  *E=(*E)->nextl;
+  if (*B && !is_fict((*B)->prevl))  *B=(*B)->prevl;
+  if (*E && !is_fict((*E)->nextl))  *E=(*E)->nextl;
 */
   if (dirtup > 2*dirtdown)  return  1;
   if (dirtdown > 2*dirtup)  return -1;
@@ -403,16 +403,16 @@ static Bool clip_cell(int16_t j, cell *c, int16_t b1, int16_t b2, int16_t b3, in
         t->cg_flag=c->cg_flag;
         if (t->r_col != c->r_col)           t->cg_flag &= ~c_cg_cutl;
         if (t->r_col+t->w != c->r_col+c->w) t->cg_flag &= ~c_cg_cutr;
-        if (dust(t))
+        if (is_dust(t))
         {
 //          if (t->row+t->h==crow+b2 || t->row==crow+b3+2)
           continue;
         }
         nbig++;
-        if (bad(t))
+        if (is_bad(t))
         {
           full_recog(t,NULL,cgs.trs2,cgs.trs2);
-          if (!let(t))  repair &= clip_cell((int16_t)(j+1),t,0,(int16_t)(crow+b2-t->row),(int16_t)(crow+b3-t->row),0,st_inc);
+          if (!is_let(t))  repair &= clip_cell((int16_t)(j+1),t,0,(int16_t)(crow+b2-t->row),(int16_t)(crow+b3-t->row),0,st_inc);
         }
       }
       del_cell(c);
@@ -422,7 +422,7 @@ static Bool clip_cell(int16_t j, cell *c, int16_t b1, int16_t b2, int16_t b3, in
     else
       return clip_cell((int16_t)(j+1),c,0,(int16_t)(crow+b2-c->row),(int16_t)(crow+b3-c->row),0,st_inc);
   }
-  return let(c) != 0;
+  return is_let(c) != 0;
 }
 
 static int16_t create_cells(cell *whither, raster *r, cell *celist[], int16_t st_inc)

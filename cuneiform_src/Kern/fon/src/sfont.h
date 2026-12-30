@@ -64,7 +64,6 @@
 inline constexpr auto WR_MAX_HEIGHT = 64;
 inline constexpr auto WR_MAX_WIDTH = 128;
 
-#define arrnum(a)       (sizeof(a)/sizeof(a[0]))
 
 /*======= Data templates=============== */
 inline constexpr auto NFIELDDWORD = 2; // сколько двойных слов для полей
@@ -187,7 +186,7 @@ inline constexpr auto SIZEBUF = 65532l; // get buffers of such sizes
 #endif
 
 // how many clusters?
-#define MAXWEICLUS (4*1024*1024L/sizeof(welet))
+inline constexpr auto MAXWEICLUS = (4*1024*1024L/sizeof(welet));
 
 typedef struct tag_Nraster_header {
 	uint16_t w;

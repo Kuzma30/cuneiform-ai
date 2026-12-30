@@ -54,6 +54,7 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#include <iterator>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -227,7 +228,7 @@ static struct {
 void BaseLineStatisticInit(void) {
 	int i;
 
-	for (i = 0; i < arrnum(lht); i++)
+	for (i = 0; i < std::size(lht); i++)
 		memset(&lht[i], 0, sizeof(lht[0])); //init
 }
 /////////////////
@@ -239,7 +240,7 @@ int16_t count_line_hi(void) {
 	uchar ch;
 	UniVersions vers;
 
-	if (rb_in.line_number >= arrnum(lht))
+	if (rb_in.line_number >= std::size(lht))
 		return 0;
 	memset(&lht[rb_in.line_number], 0, sizeof(lht[0])); //init
 	/* check validate of base 2 and base 3                       */

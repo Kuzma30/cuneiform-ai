@@ -132,9 +132,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    #define DELPTR( ptr ) { if (ptr!=NULL) { delete ptr; ptr=NULL; } };
    #endif
 
-   #ifndef LENGTH_OF
-   #define LENGTH_OF( arr ) (sizeof(arr)/sizeof(arr[0]))
-   #endif
 
    #include "minmax.h"
 

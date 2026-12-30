@@ -127,56 +127,51 @@ typedef struct raster_struct raster;
  };
  extern CutGlueState cgs;
 
-//---------------------  macros  --------------------------------------
+//---------------------  flags  ---------------------------------------
+// (of a cell or of a version: whatever has the fields)
 
-#define let(x)  ( (x)->flg & c_f_let )
-#define bad(x)  ( (x)->flg & c_f_bad )
-#define dust(x) ( (x)->flg & c_f_dust )
-#define fict(x) ( (x)->flg & c_f_fict )
-#define cut(x)  ( (x)->cg_flag & c_cg_cutl+c_cg_cutr )
-#define just(x) ( (x)->cg_flag & c_cg_just )
-#define composed(x)    ( (x)->cg_flag & c_cg_comp )
-#define let_or_bad(x)  ( (x)->flg & ( c_f_let | c_f_bad  ) )
-#define complete_recog(x) ( (x)->recsource & ( c_rs_BOX | c_rs_bitcmp ) )
+template<class T> constexpr auto is_let(const T *x)   { return x->flg & c_f_let; }
+template<class T> constexpr auto is_bad(const T *x)   { return x->flg & c_f_bad; }
+template<class T> constexpr auto is_dust(const T *x)  { return x->flg & c_f_dust; }
+template<class T> constexpr auto is_fict(const T *x)  { return x->flg & c_f_fict; }
+template<class T> constexpr auto is_cut(const T *x)   { return x->cg_flag & (c_cg_cutl+c_cg_cutr); }
+template<class T> constexpr auto is_just(const T *x)  { return x->cg_flag & c_cg_just; }
+template<class T> constexpr auto is_composed(const T *x) { return x->cg_flag & c_cg_comp; }
+template<class T> constexpr auto let_or_bad(const T *x) { return x->flg & (c_f_let | c_f_bad); }
+template<class T> constexpr auto complete_recog(const T *x) { return x->recsource & (c_rs_BOX | c_rs_bitcmp); }
 
-#define set_dust(x) ( (x)->flg = c_f_dust )
-#define set_bad(x)  ( (x)->flg = c_f_bad  )
-#define set_let(x)  ( (x)->flg = c_f_let  )
-#define set_just(x) ( (x)->cg_flag |= c_cg_just )
-#define let_to_bad(x) ( (x)->flg = ( (x)->flg & ~c_f_let | c_f_bad ) )
-#define set_noglue(x) ((x)->cg_flag |= c_cg_noglue)
+template<class T> void set_dust(T *x)   { x->flg = c_f_dust; }
+template<class T> void set_bad(T *x)    { x->flg = c_f_bad; }
+template<class T> void set_let(T *x)    { x->flg = c_f_let; }
+template<class T> void set_just(T *x)   { x->cg_flag |= c_cg_just; }
+template<class T> void let_to_bad(T *x) { x->flg = (x->flg & ~c_f_let) | c_f_bad; }
+template<class T> void set_noglue(T *x) { x->cg_flag |= c_cg_noglue; }
 
-#define wide(C)    ( (C)->w > ((C)->h<<1) + ((C)->h>>2) )
-#define middle(C)  ( (C)->r_col -1 + (((C)->w+1)>>1) )
-#define lefter(C,x)  ( middle(C) < (x) )
+template<class T> constexpr bool is_wide(const T *C) { return C->w > (C->h<<1) + (C->h>>2); }
+template<class T> constexpr auto cell_middle(const T *C) { return C->r_col - 1 + ((C->w+1)>>1); }
+template<class T> constexpr bool lefter(const T *C, int x) { return cell_middle(C) < x; }
 
-#define ben_cut(x)    ( (x)->var & NOT_CUT )
-#define point_fit(x,p)                    \
-        ( p==1 && ((x)->var & 0x5E)==0 || \
-          p==2 && ((x)->var & 0x78)==0 || \
-          p==3 && ((x)->var & 0x70)==0 || \
-          p==4 )
-#define in_set(var,set)                   \
-        ( set==0 && ((var) & 0x7F)!=40 || \
-          set==1 && ((var) & 0x5E)==0  || \
-          set==2 && ((var) & 0x7B)==0  || \
-          set==3 && ((var) & 0x77)==0  || \
-          set==4 && ((var) & 0x7F)==40 )
-/*
-#define point_fit(x,p)                       \
-        ( p==1 && ((x)->var & 8) == 0     || \
-          p==2 && ((x)->var & 0x7F) != 40 || \
-          p==3 )
-#define in_set(var,set)                           \
-        ( set==0 && ((var &  8)==0 || var==40) || \
-          set==1 &&  (var &  8)==0 ||             \
-          set==2 &&  (var & 40)==8 ||             \
-          set==3 &&  (var & 0x7F)==40 )
-*/
+template<class T> constexpr auto ben_cut(const T *x) { return x->var & NOT_CUT; }
+template<class T> constexpr bool point_fit(const T *x, int p)
+{
+  return (p==1 && (x->var & 0x5E)==0) ||
+         (p==2 && (x->var & 0x78)==0) ||
+         (p==3 && (x->var & 0x70)==0) ||
+          p==4;
+}
+constexpr bool in_set(int var, int set)
+{
+  return (set==0 && (var & 0x7F)!=40) ||
+         (set==1 && (var & 0x5E)==0)  ||
+         (set==2 && (var & 0x7B)==0)  ||
+         (set==3 && (var & 0x77)==0)  ||
+         (set==4 && (var & 0x7F)==40);
+}
 
-#define may_glue(x) \
-  (!( (x)->cg_flag & c_cg_noglue || (x)->flg & (c_f_solid | c_f_confirmed \
-     | c_f_detouch) ))
+template<class T> constexpr bool may_glue(const T *x)
+{
+  return !( (x->cg_flag & c_cg_noglue) || (x->flg & (c_f_solid | c_f_confirmed | c_f_detouch)) );
+}
 
 //------------------  functions  --------------------------------------
 
