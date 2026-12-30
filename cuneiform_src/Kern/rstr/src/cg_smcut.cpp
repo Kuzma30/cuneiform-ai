@@ -1131,16 +1131,19 @@ static void spec_pairs()
                 //ищем ближайший к x0 разрез
                 is=i;
 		        cuts=cut;
-                while (cuts->x > x0)
+                while (is > 0 && cuts->x > x0)
 		          {
 		           is--;
 		           cuts--;
 		          };
                 if ( (cuts+1)->x-x0 < x0-cuts->x )
 			      is++;
-                //распознаем
-                addij(LC,r,cut_list,vers_list,ncut,cut->px,is,0);
-                addij(LC,r,cut_list,vers_list,ncut,is,ip,0);
+                //распознаем (x0 левее первого разреза: резать негде)
+                if ( cuts->x <= x0 )
+                  {
+                   addij(LC,r,cut_list,vers_list,ncut,cut->px,is,0);
+                   addij(LC,r,cut_list,vers_list,ncut,is,ip,0);
+                  }
                }
             }
      letp=let; ip=i;

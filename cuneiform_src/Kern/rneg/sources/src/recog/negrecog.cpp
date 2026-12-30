@@ -572,7 +572,7 @@ int CountLetter(Rect16* pRc,int n,Bool vertical)
 
  if(vertical)
  {
-	for(int i=n;i>=0;i--)
+	for(int i=n-1;i>=0;i--)
 	{
 		if((pRc[i].bottom-pRc[i].top>DX)&&(pRc[i].right-pRc[i].left>DY))
 			count++;
@@ -580,7 +580,7 @@ int CountLetter(Rect16* pRc,int n,Bool vertical)
  }
  else
  {
-	for(int i=n;i>=0;i--)
+	for(int i=n-1;i>=0;i--)
 	{
 		if((pRc[i].bottom-pRc[i].top>DY)&&(pRc[i].right-pRc[i].left>DX))
 			count++;

@@ -478,7 +478,7 @@ static char get_sym_width(int16_t *sw, int16_t *mw, int16_t *md)
  int16_t width_hist[MAX_WIDTH]={0};  //гистограмма "черных" отрезков
  int16_t *top1,*top2,*bot;           //вершины I и II мод и граница между ними
  int16_t sq_hist=0,main_sq;          //площади: общая и II моды
- int16_t ps2=cgs.my_bases.ps>>1;
+ int16_t ps2=MIN(cgs.my_bases.ps>>1,MAX_WIDTH-1);	// tall letters: within the histograms
  int16_t w,pick;
 
  memset(proj,'0',MAX_COL);
@@ -514,7 +514,7 @@ static char get_sym_width(int16_t *sw, int16_t *mw, int16_t *md)
   }
 
   top1=arr_top(width_hist+1,ps2);           // I  мода
-  top2=arr_top(width_hist+ps2,cgs.my_bases.ps); // II мода (ширина букв)
+  top2=arr_top(width_hist+ps2,MIN(cgs.my_bases.ps,MAX_WIDTH-ps2)); // II мода (ширина букв)
   bot=arr_bot(top1,(int16_t)(top2-top1));              //граница между ними
   main_sq=hist_sq(bot,top2);                //площадь II моды
   if ( main_sq+(main_sq<<1) <= sq_hist<<1 )
@@ -525,7 +525,7 @@ static char get_sym_width(int16_t *sw, int16_t *mw, int16_t *md)
   else
   {
     *sw=top2-width_hist;            //вершина II моды
-    while (*top2 != 0)  top2++;     //ее правый край+1
+    while (top2 < width_hist+MAX_WIDTH && *top2 != 0)  top2++;     //ее правый край+1
     *mw=top2-1-width_hist;
     top1=arr_top(gate_hist+1,ps2);
     pick=(*top1)>>1;

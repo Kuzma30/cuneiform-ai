@@ -389,6 +389,16 @@ for(c=cp;i<ed_nvers;i++)
 return TRUE;
 }
 
+// How many letters the alternatives of a cell have from their nl-th on: some may
+// be empty, and the last one written is marked
+static int16_t ed_count_codes(const UniVersions &uni,int nl)
+{
+int count=0;
+for(int i=0;i<MAX(uni.lnAltCnt,1) && i<(int)(sizeof(uni.Alt)/sizeof(uni.Alt[0]));i++)
+    count+=(int)strlen((const char*)&uni.Alt[i].Code[nl]);
+return (int16_t)count;
+}
+
 Bool32 ed_make_word(CSTR_rast b, CSTR_rast e,uchar *language)
 {
 uchar           *l,p;
@@ -465,6 +475,7 @@ wb= (right-left-1+7)/8;
         return FALSE;
     for(nl=0;nl<nlig;nl++)
     {
+    n=MIN(n,ed_count_codes(uni,nl));
     ed_write((uchar*)&bmr,sizeof(bmr));
 
     for(k=i=0;k<n;)
@@ -535,6 +546,7 @@ for(c=b;c&&c!=e;c=CSTR_GetNext(c))
         return FALSE;
     for(nl=0;nl<nlig;nl++)
     {
+    n=MIN(n,ed_count_codes(uni,nl));
     ed_write((uchar*)&bmr,sizeof(bmr));
 
     for(k=i=0;k<n;)

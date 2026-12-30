@@ -852,7 +852,9 @@ static int MinBoundLeft(uchar *pic,int xbyte,int yrow,int *bou )
     k=(j<<3)+tabl1[cc];
 
 	// попробовать избежать отдельных точек - грязи
-	if( k < minBou && i > 0 &&   k >= prevBou - 3  )
+	// (the last row's last points have nothing after them)
+	if( k < minBou && i > 0 &&   k >= prevBou - 3  &&
+	    ( i+1 < yrow || ((k+2)>>3) < xbyte ) )
 	{
      if( ( pic[(k+1)>>3]&mas1[(k+1)&7] ) &&
 		 ( pic[(k+2)>>3]&mas1[(k+2)&7] ) )

@@ -283,11 +283,11 @@ static Bool32 RecognizeStringsPass2()
 		rc = FALSE;
 	if(rc)
 		rc = ReadLinesPass2();
-	if(rc)
+	// The reading told to end here too: the next page is not to find this one's fonts
+	if(!RSTR_EndPage(puma_pg.hCPAGE) && rc)
 	{
-		rc = RSTR_EndPage(puma_pg.hCPAGE);
-		if(!rc)
-			SetReturnCode_puma(RSTR_GetReturnCode());
+		rc = FALSE;
+		SetReturnCode_puma(RSTR_GetReturnCode());
 	}
 
 	return rc;

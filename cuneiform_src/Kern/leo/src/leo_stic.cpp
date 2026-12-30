@@ -135,7 +135,7 @@ for (i=0; i<h; i++)
   tab_angle[i] = ((h-1-i)*inc)/2048;
 return TRUE; // normal skew
 }
-thread_local static int  hist_wid[128],
+thread_local static int  hist_wid[128+1],	// by width: 128 is one
             hist_le[128],
             hist_ri[128],
             hist_wi [128],
@@ -212,6 +212,9 @@ uchar   il, ie, *loc;
 uint16_t *lp;
 int     i, n, ir, n_2, n_0, wa,wm,rm,wmm,rmm;
 int     jmp, or_, ol, lim;
+
+if( w>128 || h>128 )
+    return 0; // no letter: larger than the histograms
 
 memset(hist_wid,0,sizeof(hist_wid[0])*w);
 memset(hist_le, -1,sizeof(hist_le[0])*h);
