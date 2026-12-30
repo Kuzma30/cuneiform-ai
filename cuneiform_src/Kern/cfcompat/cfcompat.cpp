@@ -78,7 +78,12 @@
 #include <unistd.h>
 #include <assert.h>
 #include <string.h>
+#ifdef _WIN32
+#include <direct.h>
+#include <io.h>
+#else
 #include <dlfcn.h>
+#endif
 #include <stdarg.h>
 
 #if defined(__APPLE__) && defined(__MACH__)
@@ -100,7 +105,11 @@ int LoadString(HINSTANCE hInstance, uint uID, char* lpBuffer, int nBufferMax) {
 }
 
 int CreateDirectory(const char *dir, void *dummy) {
+#ifdef _WIN32
+	if (!_mkdir(dir))
+#else
 	if (!mkdir(dir, 0755))
+#endif
 		return TRUE;
 	else
 		return FALSE;
@@ -110,7 +119,14 @@ int CreateDirectory(const char *dir, void *dummy) {
 // Windows call, a length of 0 asks for the size the buffer needs.
 static const char *temp_dir() {
 	const char *t = getenv("TMPDIR");
+#ifdef _WIN32
+	// Windows: %TMPDIR% if the caller set one, else %TEMP%, %TMP%, the current folder
+	if (!(t && *t)) t = getenv("TEMP");
+	if (!(t && *t)) t = getenv("TMP");
+	return t && *t && strlen(t) < 4000 ? t : ".";
+#else
 	return t && *t && strlen(t) < 4000 ? t : "/tmp";
+#endif
 }
 
 uint32_t GetTempPath(uint32_t nBufferLength, char* lpBuffer) {
@@ -167,6 +183,7 @@ Bool GetClientRect(HWND hWnd, LPRECT lpRect) {
 
 
 
+#ifndef __MINGW32__	// (MinGW's C library has these)
 long _filelength(int fd) {
 	struct stat foo;
 	if (fstat(fd, &foo) != 0) {
@@ -188,6 +205,7 @@ int _access(const char *filename, int mode) {
 	assert(mode == 0);
 	return stat(filename, &foo);
 }
+#endif
 
 Bool SetWindowText(HWND hWnd, const char * lpString) {
 	return 0;
@@ -347,6 +365,20 @@ int GetWindowText(HWND hWnd, char* lpString, int nMaxCount) {
 	return 0;
 }
 
+#ifdef _WIN32
+// No plug-in libraries are loaded on Windows (the one caller, snp_sjtl, then does without).
+HMODULE LoadLibrary(const char *) {
+	return NULL;
+}
+
+Bool FreeLibrary(HMODULE) {
+	return FALSE;
+}
+
+void* GetProcAddress(HMODULE, const char *) {
+	return NULL;
+}
+#else
 HMODULE LoadLibrary(const char * lpFileName) {
 	return dlopen(lpFileName, RTLD_LAZY);
 }
@@ -358,6 +390,7 @@ Bool FreeLibrary(HMODULE hModule) {
 void* GetProcAddress(HMODULE hModule, const char * lpProcName) {
 	return dlsym(hModule, lpProcName);
 }
+#endif
 
 HGDIOBJ GetStockObject(int fnObject) {
 	return -1;
@@ -449,6 +482,27 @@ static void get_install_path(char *path) {
 	GetModuleFileName(thismod, modulepath, psize);
 	winpath_to_internal(modulepath);
 	split_path(modulepath, path, fname, suffix);
+}
+
+#elif defined(_WIN32)
+
+// (declared here: <windows.h> clashes with the compat types of this file)
+extern "C" __declspec(dllimport) unsigned long __stdcall GetModuleFileNameA(void *, char *, unsigned long);
+
+// Windows: the "datafiles" folder beside the program (as the zip lays it out).
+static void get_install_path(char *path) {
+	char exe[1024];
+	unsigned long n = GetModuleFileNameA(NULL, exe, sizeof exe);
+	if (n == 0 || n >= sizeof exe)
+		return;
+	for (char *c = exe; *c; ++c)
+		if (*c == '\\') *c = '/';
+	char *slash = strrchr(exe, '/');
+	if (!slash)
+		return;
+	*slash = '\0';
+	strcat(path, exe);
+	strcat(path, "/datafiles");
 }
 
 #else
@@ -627,6 +681,27 @@ create_temp_file(void) {
 
 #else
 
+#ifdef _WIN32
+CFCOMPAT_FUNC (FILE*)
+create_temp_file(void) {
+	// An open file cannot be unlinked on Windows: _O_TEMPORARY deletes it on close.
+	for (int attempt = 0; attempt < 100; ++attempt) {
+		std::string name = std::string(temp_dir()) + "\\CFXXXXXX";
+		if (_mktemp_s(&name[0], name.size() + 1) != 0)
+			return NULL;
+		int fd = _open(name.c_str(), _O_CREAT | _O_EXCL | _O_RDWR | _O_BINARY | _O_TEMPORARY,
+		               _S_IREAD | _S_IWRITE);
+		if (fd == -1) {
+			if (errno == EEXIST) continue;
+			return NULL;
+		}
+		FILE *f = _fdopen(fd, "w+b");
+		if (!f) _close(fd);
+		return f;
+	}
+	return NULL;
+}
+#else
 CFCOMPAT_FUNC (FILE*)
 create_temp_file(void) {
 	std::string name = std::string(temp_dir()) + "/CF.XXXXXX";
@@ -643,4 +718,5 @@ create_temp_file(void) {
 	close(tmp_fd);
 	return tmp_file;
 }
+#endif
 #endif

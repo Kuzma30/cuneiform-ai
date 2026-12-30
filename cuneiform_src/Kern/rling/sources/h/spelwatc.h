@@ -65,7 +65,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 //---------------------Turbo large pointers---------------------------
-#define V_OFF(a,b) (int)((long int)a-(long int)b)
+#define V_OFF(a,b) (int)((const char *)(a)-(const char *)(b))	// an offset in the segment
 #define V_POINT(a,b) (uchar *)(a+b)
 #define SET_VOC_ROOT(a) a
 

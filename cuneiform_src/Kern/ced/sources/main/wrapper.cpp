@@ -68,7 +68,7 @@ FILE *logStream;
 /* Chops off 32 bits on 64 bit machines, but it is ok, since
  * the result is only used informally.
  */
-#define pointer_to_num(x) ((unsigned int)reinterpret_cast<unsigned long>(x))
+#define pointer_to_num(x) ((unsigned int)reinterpret_cast<uintptr_t>(x))
 
 //create page
 CED_FUNC(CED_page) CED_CreatePage(char * _imageName,EDSIZE _sizeOfImage,EDSIZE _dpi,int _turn,

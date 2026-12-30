@@ -89,6 +89,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define O_BINARY 0
 #endif
 
+#ifdef _WIN32
+#include <io.h>
+inline int fsync(int fd) { return _commit(fd); }
+#endif
+
 enum XFileOpenMode
 {  XF_UNDEFINED = 0,
    XF_READ      = O_RDONLY|O_BINARY,

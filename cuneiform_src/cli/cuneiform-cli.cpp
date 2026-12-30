@@ -1403,7 +1403,28 @@ static void normalizeGeometry(rdoc::Image &img, const Geometry &g, const char *n
     }
 }
 
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+// (declared here: <windows.h> clashes with the compat types)
+extern "C" __declspec(dllimport) int __stdcall SetConsoleOutputCP(unsigned int);
+
+// Windows: files are opened in binary mode, as on other systems (the recognizer's
+// data files are binary, the output is written byte for byte); the console shows
+// UTF-8. The manifest (cuneiform.manifest) makes UTF-8 the code page of the
+// file names and of argv.
+static void windowsSetup() {
+    _set_fmode(_O_BINARY);
+    _setmode(_fileno(stdout), _O_BINARY);
+    _setmode(_fileno(stdin), _O_BINARY);
+    SetConsoleOutputCP(65001);
+}
+#endif
+
 int main(int argc, char **argv) {
+#ifdef _WIN32
+    windowsSetup();
+#endif
     vector<string> infiles;
     int langcode = -1;	// -1: found by reading (-l auto)
     Languages languages;	// -l A+B: the others

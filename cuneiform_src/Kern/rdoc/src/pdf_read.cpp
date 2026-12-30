@@ -7,6 +7,7 @@
 #include "rdoc_own.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <cmath>
 #include <functional>
 #include <map>

@@ -223,7 +223,7 @@ Bool TableText_Prepare()
 	long lth = 0;
 
 	// Середина свободной памяти, округленная до 8
-        rout_mem.MemCur = (Byte*)((((ulong)rout_mem.MemStart + (ulong)rout_mem.MemEnd) >>4) <<3);
+        rout_mem.MemCur = (Byte*)((((uintptr_t)rout_mem.MemStart + (uintptr_t)rout_mem.MemEnd) >>4) <<3);
 
 	// Массив дескрипторов строк текста
 	rout_br.BegLineText = (LINE_TEXT*)rout_mem.MemCur;

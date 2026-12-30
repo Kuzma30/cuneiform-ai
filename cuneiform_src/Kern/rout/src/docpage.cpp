@@ -9,6 +9,7 @@
 #include "crling.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <vector>
 
 namespace {

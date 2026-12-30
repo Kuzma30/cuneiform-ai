@@ -127,11 +127,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/stat.h>
-#ifdef WIN32
-typedef unsigned int uint;
-#else
 #include <sys/types.h>
-#endif
+typedef unsigned int uint;	// (glibc's sys/types.h has it, MinGW's not)
 #include <string.h>
 #include <fcntl.h>
 

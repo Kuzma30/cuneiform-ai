@@ -68,7 +68,9 @@ CFCOMPAT_FUNC(HANDLE) CreateFile(const char * lpFileName, uint32_t dwDesiredAcce
 CFCOMPAT_FUNC(HWND) FindWindow(const char * lpClassName, const char * lpWindowName);
 CFCOMPAT_FUNC(uint) RegisterWindowMessage(const char * lpString);
 
+#ifndef __MINGW32__	// MinGW has it
 CFCOMPAT_FUNC(long) _tell(int handle);
+#endif
 
 CFCOMPAT_FUNC(Bool) GetComputerName(char* lpBuffer, long unsigned int *lpnSize);
 
@@ -92,9 +94,15 @@ CFCOMPAT_FUNC(int) WideCharToMultiByte(uint CodePage, uint32_t dwFlags, const wc
 
 CFCOMPAT_FUNC(Bool) ShowWindow(HWND hWnd, int nCmdShow);
 
+#ifndef __MINGW32__	// MinGW has it
 CFCOMPAT_FUNC(long) _filelength(int fd);
+#endif
+#ifndef __MINGW32__	// MinGW's C library has these
 CFCOMPAT_FUNC(long) _msize(void *memblock);
+#endif
+#ifndef __MINGW32__	// MinGW has it
 CFCOMPAT_FUNC(int) _access(const char *filename, int mode);
+#endif
 CFCOMPAT_FUNC(Bool) SetWindowText(HWND hWnd,const char * lpString);
 CFCOMPAT_FUNC(int) ReleaseDC(HWND hWnd, HDC hDC);
 CFCOMPAT_FUNC(Bool) IsIconic(HWND hWnd);
@@ -102,7 +110,7 @@ CFCOMPAT_FUNC(HDC) GetDC(HWND hWnd);
 CFCOMPAT_FUNC(Bool) EndPaint(HWND hWnd, ...);
 CFCOMPAT_FUNC(HDC) BeginPaint(HWND hwnd,...);
 CFCOMPAT_FUNC(LRESULT) SendMessage(HWND hWnd, uint Msg, WPARAM wParam, LPARAM lParam);
-#ifndef __CYGWIN__
+#if !defined(__CYGWIN__) && !defined(__MINGW32__)
 CFCOMPAT_FUNC(void) strlwr(char *foo);
 #endif
 CFCOMPAT_FUNC(HWND) CreateWindow(
@@ -170,11 +178,15 @@ CFCOMPAT_FUNC(Bool) RegisterClass(const WNDCLASS *lpWndClass);
 CFCOMPAT_FUNC(HMODULE) GetModuleHandle(const char * lpModuleName);
 CFCOMPAT_FUNC(HICON) LoadIcon(HINSTANCE hInstance, const char * lpIconName);
 
+#ifndef __MINGW32__	// MinGW has it
 CFCOMPAT_FUNC(long) filelength(int fd);
+#endif
 CFCOMPAT_FUNC(int) LoadCursor(HINSTANCE hInstance, const char * lpCursorName);
 CFCOMPAT_FUNC(Bool) Rectangle(HDC hdc,
 		int nLeftRect, int nTopRect, int nRightRect, int nBottomRect);
+#ifndef __MINGW32__	// MinGW has it
 CFCOMPAT_FUNC(char*) _strupr(char*s);
+#endif
 
 #endif /* not WIN32 */
 

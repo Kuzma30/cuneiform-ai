@@ -12,7 +12,7 @@ platforms.
 Linux
 FreeBSD
 OS X
-Windows using MSVC, MinGW, and Cygwin
+Windows (MinGW-w64: llvm-mingw, MSYS2)
 
 The following people have sent patches or have otherwise helped the
 project. If someone is missing, please let me know, so I can add them.
@@ -132,19 +132,51 @@ CF_DATADIR to that of the data files and TMPDIR to a writable folder.
 
 Compiling on Windows
 
-Run CMake. Point it to the directory you extracted the source to. 
-Select a different directory for your build tree, You can not build inside
-your source tree.
+The console program runs on 64-bit Windows 10 and 11. The simplest is the
+zip that tools/build_windows.sh makes (cross-compiled on Linux):
 
-Select "Visual studio [the version you are using] project files", 
-"MinGW makefiles", or "Cygwin makefiles" depending on your environment.
-If you are using MinGW or Cygwin, set CMAKE_BUILD_TYPE to what you want
-(probaly "debug" as above). Click "config", then "generate".
+  cuneiform\cuneiform.exe     the program
+  cuneiform\*.dll             the recognizer and the libraries it uses
+  cuneiform\datafiles\        the recognizer's data and the word lists
 
-For Visual Studio, open the generated project files.
-Then select "Build solution (F7)".
+Unpack it anywhere and run cuneiform.exe from a command prompt:
 
-For MinGW and Cygwin, cd into your build tree and run "mingw32-make" or "make". 
+  cuneiform\cuneiform.exe -l ukr -o page.txt page.tif
+
+The data files are looked for in the "datafiles" folder beside
+cuneiform.exe (CF_DATADIR, if set, comes first); temporary files go to
+%TMPDIR%, else %TEMP%. File names may be in any language: the program
+works in UTF-8 (its manifest asks Windows for it, which Windows 10 1903
+and later do), and so does its console output.
+
+To make the zip on Linux (nothing is installed in the system):
+
+  1. llvm-mingw, the UCRT build for Linux, unpacked anywhere:
+     https://github.com/mstorsjo/llvm-mingw/releases
+     (llvm-mingw-*-ucrt-ubuntu-*-x86_64.tar.xz)
+  2. the image libraries from MSYS2 (pip install zstandard first):
+     curl -LO https://repo.msys2.org/mingw/ucrt64/ucrt64.db
+     tools/msys2_fetch.py ucrt64.db ~/win-sysroot \
+         mingw-w64-ucrt-x86_64-zlib mingw-w64-ucrt-x86_64-libpng \
+         mingw-w64-ucrt-x86_64-libjpeg-turbo mingw-w64-ucrt-x86_64-libtiff \
+         mingw-w64-ucrt-x86_64-openjpeg2
+  3. MINGW_ROOT=/path/to/llvm-mingw WIN_SYSROOT=~/win-sysroot/ucrt64 \
+         tools/build_windows.sh build-win
+     which leaves build-win/cuneiform-windows-x64.zip.
+
+On Windows itself, in an MSYS2 UCRT64 shell (https://www.msys2.org):
+
+  pacman -S mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,zlib,libpng,libjpeg-turbo,libtiff,openjpeg2}
+  cmake -G Ninja -S . -B build -DCMAKE_BUILD_TYPE=Release
+  cmake --build build
+
+and then copy the datafiles folder beside build\cuneiform.exe (or set
+CF_DATADIR).
+
+On Windows the pages are read one after another in one process: there
+is no fork(), so the trial readings (orientation, language) run in the
+program itself, and a page cannot be stopped after a time limit. Visual
+Studio (MSVC) builds are not maintained.
 
 
 Further info on configuration and running
@@ -164,11 +196,9 @@ have to point the CF_DATADIR environment variable to a directory
 containing the .dat files. These can be found in the "datafiles"
 directory of the source package.
 
-WINDOWS NOTE: Cuneiform tries to access its data files in the
-directory that contains the DLLs. You can place Cuneiform
-anywhere you want on your hard drive, just put the .dat files
-in the same directory. This works also when using Cuneiform
-as a library.
+WINDOWS NOTE: Cuneiform looks for its data files in the "datafiles"
+folder beside the program (cuneiform.exe, or the program that uses the
+Cuneiform library), unless CF_DATADIR is set.
 
 
 Running

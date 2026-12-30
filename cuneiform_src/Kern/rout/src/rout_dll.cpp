@@ -157,17 +157,17 @@ ROUT_FUNC(Bool32) ROUT_SetImportData(uint32_t dwType, void * pData)
 
 		// Язык
 		case ROUT_LONG_Language:
-			SetLanguage ((long)pData);
+			SetLanguage ((long)(intptr_t)pData);
 			break;
 
 		// Формат
 		case ROUT_LONG_Format:
-			SetFormat((long)pData);
+			SetFormat((long)(intptr_t)pData);
 			break;
 
 		// Выходная кодировка
 		case ROUT_LONG_Code:
-			SetActiveCode ((long)pData);
+			SetActiveCode ((long)(intptr_t)pData);
 			break;
 
 		// Сохранение концов строк
@@ -186,7 +186,7 @@ ROUT_FUNC(Bool32) ROUT_SetImportData(uint32_t dwType, void * pData)
 
 		// Количество подстановок из REC6.DAT
 		case ROUT_LONG_CountTigerToUserCharSet:
-			rout_codes.CountTigerToUserCharSet = (long) pData;
+			rout_codes.CountTigerToUserCharSet = (long)(intptr_t)pData;
 			break;
 
 		// Массив подстановок [3][128] (Tiger/Windows/DOS)
@@ -196,41 +196,41 @@ ROUT_FUNC(Bool32) ROUT_SetImportData(uint32_t dwType, void * pData)
 
 		// Максимальное количество строк текста в одной таблице
 		case ROUT_LONG_MaxTextLinesInOneTable:
-			rout_opt.MaxTextLinesInOneTable	= (long) pData;
+			rout_opt.MaxTextLinesInOneTable	= (long)(intptr_t)pData;
 			break;
 
 		// Интервал между ячейками таблицы по вертикали
 		case ROUT_ULONG_TableTextIntervalBetweenCellsYY:
 			{
-                        ulong ul = (ulong) pData;
+                        ulong ul = (ulong)(uintptr_t)pData;
 			if (ul > 100)
 				{
 				WRONG_ARGUMENT;
 				break;
 				}
 			else
-                                rout_opt.TableTextIntervalBetweenCellsYY = (ulong) pData;
+                                rout_opt.TableTextIntervalBetweenCellsYY = (ulong)(uintptr_t)pData;
 			}
 			break;
 
 		// Интервал между ячейками таблицы по горизонтали
 		case ROUT_ULONG_TableTextIntervalBetweenCellsXX:
 			{
-                        ulong ul = (ulong) pData;
+                        ulong ul = (ulong)(uintptr_t)pData;
 			if (ul > 100)
 				{
 				WRONG_ARGUMENT;
 				break;
 				}
 			else
-                                rout_opt.TableTextIntervalBetweenCellsXX = (ulong) pData;
+                                rout_opt.TableTextIntervalBetweenCellsXX = (ulong)(uintptr_t)pData;
 			}
 			break;
 
 		// Смещение таблицы от начала строки
 		case ROUT_ULONG_TableTextLeftIndent:
 			{
-                        ulong ul = (ulong) pData;
+                        ulong ul = (ulong)(uintptr_t)pData;
 			if (ul > 100)
 				{
 				WRONG_ARGUMENT;
@@ -265,7 +265,7 @@ ROUT_FUNC(Bool32) ROUT_SetImportData(uint32_t dwType, void * pData)
 		// Опции табличного текста (экспорт-импорт выполняются
 		// по одинаковому номеру, см. enum ROUT_EXPORT_ENTRIES)
 		case ROUT_LONG_TableTextOptions:
-			rout_opt.TableTextOptions = (long) pData;
+			rout_opt.TableTextOptions = (long)(intptr_t)pData;
 			break;
 
 		default:
