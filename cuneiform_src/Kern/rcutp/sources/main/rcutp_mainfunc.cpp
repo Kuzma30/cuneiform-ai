@@ -71,6 +71,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "recdefs.h"
 #include "minmax.h"
 #include "rcutp_prot.h"
+#include "stable_qsort.h"
 
 thread_local extern  uchar      language;
 
@@ -263,12 +264,12 @@ if(CP)
     }
    ans_ptr->x=127;
 
-   qsort((void *)(ans),CP,sizeof(struct own_cut),Alik_sort_function);
+   stable_qsort((void *)(ans),CP,sizeof(struct own_cut),Alik_sort_function);
    Alik_set_method_for_cut_points(ans,dy,dx,CountCut);
    Alik_cor_height_and_var(CP,ans,my_penalty,dx,dy);
    Alik_new_points(&CP,ans,ans_ptr,dy,dx,my_penalty,product);
    //AK! posible stack crash there when ans pointed to last vector element!
-   qsort((void *)(ans),CP,sizeof(struct own_cut),Alik_sort_function);
+   stable_qsort((void *)(ans),CP,sizeof(struct own_cut),Alik_sort_function);
   }
  }
  return CP;

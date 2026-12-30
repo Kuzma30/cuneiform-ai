@@ -75,6 +75,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "minmax.h"
 #include "lt_shared.h"
 #include "roots.h"
+#include "stable_qsort.h"
 
 
 
@@ -265,7 +266,7 @@ static void CalculateDirectionsValues (BLOCK *pBlock)
                               rMatrix.xLeft, rMatrix.xRight);
     }
 
-    qsort ((char *) Dirs, N_DIRECTIONS, sizeof (DIRECTION), CompDirsPictureDensity); //AK 04.03.97
+    stable_qsort ((char *) Dirs, N_DIRECTIONS, sizeof (DIRECTION), CompDirsPictureDensity); //AK 04.03.97
 }
 // new page
 /****************************************************************************
@@ -361,8 +362,8 @@ void CalculateDustDistribution (BLOCK *p)
         DSD_Matrix [i] = DSD_Matrix [i] * 100 / nDSD_Sum;
     }
 
-    qsort ((char*)DQD_Matrix, DD_MATRIX_SIZE, sizeof (int), DD_CompProc); //AK 04.03.97
-    qsort ((char*)DSD_Matrix, DD_MATRIX_SIZE, sizeof (int), DD_CompProc); //AK 04.03.97
+    stable_qsort ((char*)DQD_Matrix, DD_MATRIX_SIZE, sizeof (int), DD_CompProc); //AK 04.03.97
+    stable_qsort ((char*)DSD_Matrix, DD_MATRIX_SIZE, sizeof (int), DD_CompProc); //AK 04.03.97
 }
 // new page
 

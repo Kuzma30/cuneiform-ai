@@ -528,7 +528,9 @@ static int maxPageSide() { return kMaxPageSide; }
 static void scale_hocr_boxes(const string &name, double factor);
 
 static const long kMaxJobs = 256;	// --jobs
+#ifndef _WIN32	// (no fork)
 static const size_t kMaxWorkers = 8;	// processes for a page (PUMA_Word32_Workers)
+#endif
 
 // A part of a page the user marked (--zones).
 struct Zone {

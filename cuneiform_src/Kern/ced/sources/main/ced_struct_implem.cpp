@@ -63,6 +63,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "ced_struct.h"
 #include "cedint.h"
+#include "stable_qsort.h"
 CEDPage::~CEDPage()
 {
 	CEDChar * ch1,*ch;
@@ -802,7 +803,7 @@ void CEDParagraph::CreateTableOfCells()
 			}
 		}
 	}
-	qsort( (void *)x.data(), (size_t)numOfC, sizeof(quant), comp );
+	stable_qsort( (void *)x.data(), (size_t)numOfC, sizeof(quant), comp );
 	//delete dublicates
 	int i1=x[0].x;
 	int n=0;

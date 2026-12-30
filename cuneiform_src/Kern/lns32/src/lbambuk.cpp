@@ -75,7 +75,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "hliner.h"
 #include "decl.h"
 
-	int cdecl compFragLevels( const void *frag1, const void *frag2 ); //used by qsort()
+	int cdecl compFragLevels( const void *frag1, const void *frag2 ); //used by stable_qsort()
 
    void RegisterBlackSquare(int left, int top, int right, int bottom );
    void RegisterCheckBox( Rect16& rcbox );
@@ -101,6 +101,7 @@ Bool LineTable::makeIt( RasterSegmentTable* rb, RowSegmentTable* sb, Bool isVert
 }
 
 #include "frag.h"
+#include "stable_qsort.h"
 
 void LineTable::computeHRasters( RasterSegmentTable* rb, RowSegmentTable* sb ){
 
@@ -789,7 +790,7 @@ Bool LineTable::linkHFragments( void ){
 	};
 	// sort fragments by level
    if (fragmentsCount > 0)
-      qsort( &((*this)[0]), fragmentsCount, sizeof(TLineFragment), compFragLevels );
+      stable_qsort( &((*this)[0]), fragmentsCount, sizeof(TLineFragment), compFragLevels );
 
 //	cleanLinks();
 	// first pass: make initial lines by fragments
@@ -864,7 +865,7 @@ Bool LineTable::linkVFragments( void ){
 	};
 	// sort fragments by level
    if (fragmentsCount > 0)
-      qsort( &((*this)[0]), fragmentsCount, sizeof(TLineFragment), compFragLevels );
+      stable_qsort( &((*this)[0]), fragmentsCount, sizeof(TLineFragment), compFragLevels );
 
 //	cleanLinks();
 
@@ -1215,8 +1216,8 @@ Bool AnalyzeFragments( LineTable& hLB, LineTable& vLB)
    TLineFragment* _lf_hor = &(hLB[0]);
    TLineFragment* _lf_ver = &(vLB[0]);
 
-   _curr = _lf_ver; qsort(&vv, nv, sizeof(vv[0]), byStartY);
-   _curr = _lf_hor; qsort(&hh, nh, sizeof(hh[0]), byStartY);
+   _curr = _lf_ver; stable_qsort(&vv, nv, sizeof(vv[0]), byStartY);
+   _curr = _lf_hor; stable_qsort(&hh, nh, sizeof(hh[0]), byStartY);
 
    /////////////////////////////
    // start checkbox search
@@ -1393,7 +1394,7 @@ Bool AnalyzeFragmentsII( LineTable& hLB, LineTable& vLB)
    for (i=0; i < nv; i++ ) vv[i]=i;
 
    vfrags = LnsGetFragments(FALSE);
-   qsort(&vv, nv, sizeof(vv[0]), comp_vfrags_byXLevel);
+   stable_qsort(&vv, nv, sizeof(vv[0]), comp_vfrags_byXLevel);
 
    /////////////////////
    // start text linkage
@@ -1455,8 +1456,8 @@ Bool AnalyzeFragmentsII( LineTable& hLB, LineTable& vLB)
 
    hfrags = LnsGetFragments(TRUE);
 
-   qsort(&hh, nh, sizeof(hh[0]), comp_hfrags_byYLevel);
-   qsort(&vv, nv, sizeof(vv[0]), comp_vfrags_byYLevel);
+   stable_qsort(&hh, nh, sizeof(hh[0]), comp_hfrags_byYLevel);
+   stable_qsort(&vv, nv, sizeof(vv[0]), comp_vfrags_byYLevel);
 
 
    /////////////////////////////////////////////////////////

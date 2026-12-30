@@ -176,7 +176,7 @@ Bool32 ROUT_SaveObject(
         if ( pos > 0 )
         {
             // Вставить пустую строку
-            if (fwrite(gEOL, strlen(gEOL), 1, f) != strlen(gEOL))
+            if (fwrite(gEOL, 1, strlen(gEOL), f) != strlen(gEOL))
             {
                 fclose(f);
                 FreeWorkMem();
@@ -804,11 +804,6 @@ static Bool LoadAlphabet(
     FILE *f = NULL;
     int fd;
     char buf[256] = "";
-#if defined(WIN32) || defined(__CYGWIN__)
-    const char line_end = '\n';
-#else
-    const char line_end = '\r';
-#endif
 
     ASSERT (language >= 0 && language < PUMA_LANG_TOTAL);
 
@@ -847,13 +842,10 @@ static Bool LoadAlphabet(
     fclose(f);
     f = NULL;
 
-    char *p1 = strchr(upper, line_end);
-    char *p2 = strchr(lower, line_end);
-    char *p3 = strchr(vowels, line_end);
-
-    if ( p1 ) *p1 = 0;
-    if ( p2 ) *p2 = 0;
-    if ( p3 ) *p3 = 0;
+    // the file has Windows line endings; Windows itself gives "\n"
+    upper[strcspn(upper, "\r\n")] = 0;
+    lower[strcspn(lower, "\r\n")] = 0;
+    vowels[strcspn(vowels, "\r\n")] = 0;
 
     if ( (long)strlen(upper) != sizeAlphabet ||
          (long)strlen(lower) != sizeAlphabet ||

@@ -88,6 +88,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "frmtstate.h"
 
 #include <vector>
+#include "stable_qsort.h"
 
 
 
@@ -1385,7 +1386,7 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 
  		if(num>1)
 		{
-			qsort((void *)(frm+n_beg),num,sizeof(FRAME *),Alik_sort_function);
+			stable_qsort((void *)(frm+n_beg),num,sizeof(FRAME *),Alik_sort_function);
 
 			for(j=0; j < num-1; ++j)
 			{

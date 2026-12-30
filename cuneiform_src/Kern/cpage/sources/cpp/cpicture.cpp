@@ -65,6 +65,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "polyblock.h"
 
 #include "decl.h"
+#include "stable_qsort.h"
 
 // extern functions
 
@@ -209,7 +210,7 @@ CPAGE_FUNC(Bool32)  CPAGE_PictureGetMask(CPAGE_page hPage, CPAGE_block hPicture,
 			}
 		}
 		// Упорядочим их
-		qsort(lpVer,nMaxVer,sizeof(long),CompareLong);
+		stable_qsort(lpVer,nMaxVer,sizeof(long),CompareLong);
 		// Уберем повторяющиеся величины
 		for(i=1;i<nMaxVer;i++)
 		{
@@ -221,7 +222,7 @@ CPAGE_FUNC(Bool32)  CPAGE_PictureGetMask(CPAGE_page hPage, CPAGE_block hPicture,
 				continue;
 			}
 		}
-		qsort(lpHor,nMaxHor,sizeof(long),CompareLong);
+		stable_qsort(lpHor,nMaxHor,sizeof(long),CompareLong);
 		for(i=1;i<nMaxHor;i++)
 		{
 			if(lpHor[i]==lpHor[i-1])

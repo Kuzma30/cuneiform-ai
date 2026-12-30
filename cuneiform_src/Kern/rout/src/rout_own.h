@@ -154,11 +154,8 @@ thread_local extern uint16_t gwLowRC_rout;
 // Для удобства
 
 // Конец строки
-#if defined(_WIN32) || defined(__CYGWIN__)
-inline constexpr char gEOL[4] = {0x0d, 0x0a};
-#else
+// (the same on every system, as in the formats that rout does not write)
 inline constexpr char gEOL[4] = {0x0a, 0x00};
-#endif
 
 // Имя страницы без расширения .tif или .fed;
 // может включать или не включать путь
