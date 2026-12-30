@@ -104,8 +104,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	typedef void   *pvoid, *pvoid;
 #endif
 ///////////////////////////////////////////////////////////////////////////////////////////////
-#define CFIO_MAX_PATH          256
-#define CFIO_MAX_OWNER         16
+inline constexpr auto CFIO_MAX_PATH = 256;
+inline constexpr auto CFIO_MAX_OWNER = 16;
 #define CFIO_MAX_COMMENT       48
 ///////////////////////////////////////////////////////////////////////////////////////////////
 CFIO_FUNC(Bool32) CFIO_Init(uint16_t wHeightCode,Handle hStorage);
@@ -156,14 +156,14 @@ enum CFIOFolders
 #define DEC_FUN(a,b,c) typedef a (*FNCFIO##b)c; CFIO_FUNC(a) CFIO_##b c
 //////////////////////////////////////////////////////////////////////////////////////////
 //Open storage
-#define   OS_CREATE               0x01
+inline constexpr auto OS_CREATE = 0x01;
 //typedef   Handle (*FNOpenStorage)(char *, uint32_t);
 //Handle    OpenStorage            (char * lpName,
 //								  uint32_t dwTypes);
 DEC_FUN(Handle, OpenStorage, (pchar, uint32_t) );
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Close Storage
-#define   CS_ALL                  0x20                                 // Close all open storages
+inline constexpr auto CS_ALL = 0x20; // Close all open storages
 //typedef   Bool32 (*FNCloseStorage)(Handle, uint32_t);
 //Bool32    CloseStorage            (Handle  hStorage,
 //								   uint32_t  dwFlag);
@@ -189,13 +189,13 @@ DEC_FUN(uint32_t, WriteFileToStorage, (Handle , Handle, pchar ));
 DEC_FUN(Handle, ReadFileFromStorage, (Handle , pchar ));
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Open file
-#define   OSF_CREATE               0x01
-#define   OSF_OPEN                 0x02
-#define   OSF_READ                 0x04
-#define   OSF_WRITE                0x08
-#define   OSF_BINARY               0x10
-#define   OSF_IN_MEMORY            0x20
-#define   OSF_TEMPORARY            0x40
+inline constexpr auto OSF_CREATE = 0x01;
+inline constexpr auto OSF_OPEN = 0x02;
+inline constexpr auto OSF_READ = 0x04;
+inline constexpr auto OSF_WRITE = 0x08;
+inline constexpr auto OSF_BINARY = 0x10;
+inline constexpr auto OSF_IN_MEMORY = 0x20;
+inline constexpr auto OSF_TEMPORARY = 0x40;
 //typedef   Handle (*FNOpen)(Handle, char *, uint32_t);
 //Handle    OpenFreeFile    (Handle hFile,
 //						   char * lpName,
@@ -203,10 +203,10 @@ DEC_FUN(Handle, ReadFileFromStorage, (Handle , pchar ));
 DEC_FUN(Handle, OpenFreeFile, (Handle, pchar, uint32_t));
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Close file
-#define   CSF_SAVEDISK             0x01
-#define   CSF_SAVESTORAGE          0x02
-#define   CSF_DELETE               0x04
-#define   CSF_WRITE                0x08
+inline constexpr auto CSF_SAVEDISK = 0x01;
+inline constexpr auto CSF_SAVESTORAGE = 0x02;
+inline constexpr auto CSF_DELETE = 0x04;
+inline constexpr auto CSF_WRITE = 0x08;
 //typedef   Bool32 (*FNClose)(Handle, uint32_t);
 //Bool32    CloseFreeFile    (Handle hFile,
 //							uint32_t dwFlag);
@@ -227,9 +227,9 @@ DEC_FUN(uint32_t, WriteToFile, (Handle, pchar, uint32_t));
 DEC_FUN(uint32_t, ReadFromFile, (Handle, pchar, uint32_t));
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //Seek pointer
-#define   FS_END                   0x01
-#define   FS_BEGIN                 0x02
-#define   FS_CUR                   0x04
+inline constexpr auto FS_END = 0x01;
+inline constexpr auto FS_BEGIN = 0x02;
+inline constexpr auto FS_CUR = 0x04;
 //typedef   uint32_t (*FNSeek)(Handle, uint32_t, uint32_t);
 //uint32_t    SeekFilePointer (Handle hFile,
 //						   uint32_t dwBytes,
@@ -248,21 +248,21 @@ DEC_FUN(Bool32, FlushFile, (Handle));
 ///////////////////////////////////////////////////////////////////////////////////////////////////////Memory
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Alloc memory
-#define   MAF_GPTR                   0x0001
-#define   MAF_GNHD                   0x0002
-#define   MAF_GALL_GMEM_FIXED        0x0004
-#define   MAF_GALL_GMEM_MOVEABLE     0x0008
+inline constexpr auto MAF_GPTR = 0x0001;
+inline constexpr auto MAF_GNHD = 0x0002;
+inline constexpr auto MAF_GALL_GMEM_FIXED = 0x0004;
+inline constexpr auto MAF_GALL_GMEM_MOVEABLE = 0x0008;
 #define   MAF_GALL_GPTR              0x0010
-#define   MAF_GALL_GHND              0x0020
-#define   MAF_GALL_GMEM_DDESHARE     0x0040
-#define   MAF_GALL_GMEM_DISCARDABLE  0x0080
-#define   MAF_GALL_GMEM_LOWER        0x0100
-#define   MAF_GALL_GMEM_NOCOMPACT    0x0200
-#define   MAF_GALL_GMEM_NODISCARD    0x0400
-#define   MAF_GALL_GMEM_NOT_BANKED   0x0800
-#define   MAF_GALL_GMEM_NOTIFY       0x1000
-#define   MAF_GALL_GMEM_SHARE        0x2000
-#define   MAF_GALL_GMEM_ZEROINIT     0x4000
+inline constexpr auto MAF_GALL_GHND = 0x0020;
+inline constexpr auto MAF_GALL_GMEM_DDESHARE = 0x0040;
+inline constexpr auto MAF_GALL_GMEM_DISCARDABLE = 0x0080;
+inline constexpr auto MAF_GALL_GMEM_LOWER = 0x0100;
+inline constexpr auto MAF_GALL_GMEM_NOCOMPACT = 0x0200;
+inline constexpr auto MAF_GALL_GMEM_NODISCARD = 0x0400;
+inline constexpr auto MAF_GALL_GMEM_NOT_BANKED = 0x0800;
+inline constexpr auto MAF_GALL_GMEM_NOTIFY = 0x1000;
+inline constexpr auto MAF_GALL_GMEM_SHARE = 0x2000;
+inline constexpr auto MAF_GALL_GMEM_ZEROINIT = 0x4000;
 //typedef   Handle (*FNAlloc)(uint32_t, uint32_t);
 //Handle    AllocMemory      (uint32_t dwSize,
 //							uint32_t dwFlag);

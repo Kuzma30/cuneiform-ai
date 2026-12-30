@@ -85,12 +85,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define MAX_HEIGHT 128
 #define MAX_WIDTH  128
-#define POROG_BAD_LINGVO 80
-#define POROG_PROB_GOOD 185
-#define POROG_GOOD_DVA  210   // if from 2 symbols 1.10.98
-#define POROG_VERYGOOD  250   // for clusters weight 1
+constexpr auto POROG_BAD_LINGVO = 80;
+constexpr auto POROG_PROB_GOOD = 185;
+constexpr auto POROG_GOOD_DVA = 210; // if from 2 symbols 1.10.98
+constexpr auto POROG_VERYGOOD = 250; // for clusters weight 1
 
-#define POROG_360       220  //  можно взять из 3,6,0 как букву
+constexpr auto POROG_360 = 220; //  можно взять из 3,6,0 как букву
 
 #ifdef _MAIN_LINGVO_
  #define LINGVO_COUNT    128
@@ -98,7 +98,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  #define LINGVO_COUNT    1
 #endif
 
-#define MAXFONT         8
+constexpr auto MAXFONT = 8;
 #define UNRECOG_SYMBOL '~'
 
 #include <stdlib.h>

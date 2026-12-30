@@ -61,7 +61,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*  Содержание :  Структуры, макросы и прототипы функций работы с памятью.    */
 /*  Назначение :  Оптимизация работы с памятью.                               */
 /*----------------------------------------------------------------------------*/
-#define        MaxBufPart    100
+inline constexpr auto MaxBufPart = 100;
 typedef struct tagUN_BUFF
 {
 	/*  отведенная изначально память  */

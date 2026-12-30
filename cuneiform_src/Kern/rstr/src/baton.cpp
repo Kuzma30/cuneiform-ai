@@ -71,20 +71,20 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "linear.h"
 
 #define VERTMAX  64*2
-#define HORMAX  128
-#define MASHINCL 2048
-#define INCLMIN     0
-#define INCLMAX  2048
-#define DELINCL   200
+constexpr auto HORMAX = 128;
+constexpr auto MASHINCL = 2048;
+constexpr auto INCLMIN = 0;
+constexpr auto INCLMAX = 2048;
+constexpr auto DELINCL = 200;
 #define INCL0    (-INCLMIN/DELINCL)
 #define NINCL    (INCLMAX/DELINCL+INCL0+1)                           // 11
-#define NINCLMAX 50
+constexpr auto NINCLMAX = 50;
 #define DELLEFT  ((VERTMAX/2*(-INCLMIN)+(MASHINCL/4))/(MASHINCL/2))  // 0
 #define DELRIGHT ((VERTMAX/2*INCLMAX+(MASHINCL/4))/(MASHINCL/2))     // 17
 #define HORSZMAX (2*HORMAX+1+DELLEFT+DELRIGHT)                       // 275
-#define NVALMAX 1024
-#define NSTICKMAX 30
-#define NEXTRMAX 128
+constexpr auto NVALMAX = 1024;
+constexpr auto NSTICKMAX = 30;
+constexpr auto NEXTRMAX = 128;
 
 /* from O.S.  */
 #define lr    HORMAX
@@ -336,8 +336,8 @@ static void ordextr()
     }
  }
 
-#define THINST  4
-#define LLACUN  3
+constexpr auto THINST = 4;
+constexpr auto LLACUN = 3;
 
 static Bool is_stick(struct extr *ex)
  {

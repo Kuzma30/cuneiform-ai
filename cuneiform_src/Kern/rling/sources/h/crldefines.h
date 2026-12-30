@@ -64,19 +64,19 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-#define     RLING_MAX_WORD_LENGHT          32       //see Speldefs.h
+inline constexpr auto RLING_MAX_WORD_LENGHT = 32; //see Speldefs.h
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 // размер мозгов для словаря
-#define SizeTables	0x00210000	//	2162688 07.06.2002 E.P.
+inline constexpr auto SizeTables = 0x00210000; //	2162688 07.06.2002 E.P.
 ///////////////////////////////////////////////////////////////////////////////////////////////////////
-#define   RLING_ERROR_CANT_OPEN_TABLE                2
-#define   RLING_ERROR_ED_ALREADY_CHEKED              3
-#define   RLING_ERROR_MEMORY_ERROR                   4
-#define   RLING_ERROR_WRONG_ED_FILE                  5
-#define   RLING_ERROR_CANT_OPEN_USER_DICTONARY       8
-#define   RLING_ERROR_TOO_MANY_USER_DICTONARY        9
-#define   RLING_ERROR_MEMORY_FAULT                   13
+inline constexpr auto RLING_ERROR_CANT_OPEN_TABLE = 2;
+inline constexpr auto RLING_ERROR_ED_ALREADY_CHEKED = 3;
+inline constexpr auto RLING_ERROR_MEMORY_ERROR = 4;
+inline constexpr auto RLING_ERROR_WRONG_ED_FILE = 5;
+inline constexpr auto RLING_ERROR_CANT_OPEN_USER_DICTONARY = 8;
+inline constexpr auto RLING_ERROR_TOO_MANY_USER_DICTONARY = 9;
+inline constexpr auto RLING_ERROR_MEMORY_FAULT = 13;
 ////////////////////////////////////////////////////////////////////////////////////
 #define BOXHLTH	            (sizeof(BOX))	// the box header length
 #define BOXSIZE             (BOXHLTH+32*4)	// the length of box

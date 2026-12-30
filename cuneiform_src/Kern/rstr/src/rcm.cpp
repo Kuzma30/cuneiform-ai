@@ -401,7 +401,7 @@ static int32_t memory_length;
 LineState cur_line;
 LineMeasures line_ms;
 
-#define MEMORY                  0x50000 //500000        //0x450000
+constexpr auto MEMORY = 0x50000; //500000        //0x450000
 Bool32 read_rec_file(int16_t lang, puchar pool, puchar * end) {
 	uint32_t l;
 	int16_t h;

@@ -66,7 +66,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "globus.h"
 #include "msgerr.h"
 
-#define LBUF 0x6000
+constexpr auto LBUF = 0x6000;
 
 static uchar *grim1 = NULL, *grim2;	// Pointer to internal buffer
 static int16_t ls, nsb1;		// Length of string and strings per buffer

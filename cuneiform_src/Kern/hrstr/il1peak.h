@@ -55,10 +55,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 
-#define MAX_HOR_IL1 128
-#define MAX_VERT_IL1 64
+inline constexpr auto MAX_HOR_IL1 = 128;
+inline constexpr auto MAX_VERT_IL1 = 64;
 
-#define NFUNC 20	         // number of projections
+inline constexpr auto NFUNC = 20; // number of projections
 // Peaks of the projections, built by il1peak.cpp for il1tg.cpp;
 // defined in il1tg.cpp.
 struct PeakState
@@ -69,8 +69,8 @@ struct PeakState
 extern PeakState peak_st;
 #define NO 0
 #define YES 1
-#define WAY_DOWN 0
-#define WAY_UP 1
+inline constexpr auto WAY_DOWN = 0;
+inline constexpr auto WAY_UP = 1;
 #define MIN_JUMP 30/100	         // minimal difference between max and min
 				 //                     for peak
 #define MIN_WIDTH_JUMP 6/100	 // ~~~~~~~~~ in % of height
@@ -85,12 +85,12 @@ extern PeakState peak_st;
 #define VERY_LEFT_PEAK_LEVEL 25/100
 #define RIGHT_PEAK_LEVEL 60/100
 #define VERY_RIGHT_PEAK_LEVEL 75/100
-#define LEFT_PEAK 0x01
-#define MIDDLE_PEAK 0x02
-#define RIGHT_PEAK 0x04
-#define LONG_PEAK 0x08
-#define SHORT_PEAK 0x10
-#define SHARP_PEAK 0x20
-#define NONSHARP_PEAK 0x40
+inline constexpr auto LEFT_PEAK = 0x01;
+inline constexpr auto MIDDLE_PEAK = 0x02;
+inline constexpr auto RIGHT_PEAK = 0x04;
+inline constexpr auto LONG_PEAK = 0x08;
+inline constexpr auto SHORT_PEAK = 0x10;
+inline constexpr auto SHARP_PEAK = 0x20;
+inline constexpr auto NONSHARP_PEAK = 0x40;
 
 

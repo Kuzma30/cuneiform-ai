@@ -511,8 +511,8 @@ void    p2_msk_done(void)
     return;
 }
 
-#define MIN_MSK_PROB        207
-#define MIN_MSK_PROB_SIM    230
+constexpr auto MIN_MSK_PROB = 207;
+constexpr auto MIN_MSK_PROB_SIM = 230;
 static char similar_letters[]="\xa2\x82\x93\xe3\x91\xe1\x8e\xae\x80\xef\xab";
 Bool32   p2_msk_inc(CSTR_rast    rst)
 {

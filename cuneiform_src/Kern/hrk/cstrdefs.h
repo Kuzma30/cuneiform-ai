@@ -62,7 +62,7 @@
 #pragma pack (push,8)
 #define DEBUG_MODE 1
 
-#define     CSTR_VERSION_CODE  2
+inline constexpr auto CSTR_VERSION_CODE = 2;
 
 typedef struct _strucCSTR_head * CSTR_line;	// a CSTR text line
 
@@ -337,9 +337,9 @@ typedef struct _strucCSTR_head {
 	struct _strucCSTR_head *prev, *next, *next_fragm_line;
 } CSTR_head;
 
-#define CSTR_TYPE_IMAGE_LP  1   // linerepresentation
-#define CSTR_TYPE_IMAGE_RS  2   // RecRaster
-#define CSTR_TYPE_IMAGE_RS1 3   // B/W bitmap aligned to 1 byte
+inline constexpr auto CSTR_TYPE_IMAGE_LP = 1; // linerepresentation
+inline constexpr auto CSTR_TYPE_IMAGE_RS = 2; // RecRaster
+inline constexpr auto CSTR_TYPE_IMAGE_RS1 = 3; // B/W bitmap aligned to 1 byte
 #ifdef DEBUG_MODE
 
 typedef struct strucCSTR_cell * CSTR_rast;
@@ -348,24 +348,24 @@ typedef struct strucCSTR_cell * CSTR_rast;
 typedef int32_t CSTR_rast;
 #endif
 
-#define CSTR_ANSI_CHARSET            0
-#define CSTR_EASTEUROPE_CHARSET      238
-#define CSTR_RUSSIAN_CHARSET         204
+inline constexpr auto CSTR_ANSI_CHARSET = 0;
+inline constexpr auto CSTR_EASTEUROPE_CHARSET = 238;
+inline constexpr auto CSTR_RUSSIAN_CHARSET = 204;
 
 #define BALTIC_CHARSET          186
 #define TURKISH_CHARSET         162	// 31.05.2002 E.P.
 
 // разные версии линий
-#define CSTR_LINVERS_MAIN        0
-#define CSTR_LINVERS_MAINOUT     1
-#define CSTR_LINVERS_PASS2       2
-#define CSTR_LINVERS_PASS2SNAP  12
+inline constexpr auto CSTR_LINVERS_MAIN = 0;
+inline constexpr auto CSTR_LINVERS_MAINOUT = 1;
+inline constexpr auto CSTR_LINVERS_PASS2 = 2;
+inline constexpr auto CSTR_LINVERS_PASS2SNAP = 12;
 
-#define CSTR_LINVERS_ENG         3
-#define CSTR_LINVERS_ENGOUT      4
-#define CSTR_LINVERS_SAVE        5
+inline constexpr auto CSTR_LINVERS_ENG = 3;
+inline constexpr auto CSTR_LINVERS_ENGOUT = 4;
+inline constexpr auto CSTR_LINVERS_SAVE = 5;
 // для базовых линий
-#define CSTR_LINVERS_BAL         8
+inline constexpr auto CSTR_LINVERS_BAL = 8;
 
 #pragma pack (pop)
 #endif

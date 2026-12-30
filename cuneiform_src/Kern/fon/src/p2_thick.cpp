@@ -58,7 +58,7 @@
 #define _ADDCLU_
 // use special razmaz for small bitmaps
 #define _SPECSMALL_
-#define SMALLPOROG 18
+constexpr auto SMALLPOROG = 18;
 
 #include "fon.h"
 #include "sfont.h"

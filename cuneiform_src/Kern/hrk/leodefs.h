@@ -62,7 +62,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #pragma pack(8)
 
-#define LEO_CONT_STD_PAGE_ID 999999
+inline constexpr auto LEO_CONT_STD_PAGE_ID = 999999;
 
 typedef struct tagLeoPageSetup
 {
@@ -93,43 +93,43 @@ typedef struct tagLeoFieldSetup
 }  LeoFieldSetup;
 
 
-#define REC_STATUS_METHODS_3X5    0x0002
-#define REC_STATUS_METHODS_MSK    0x0010
-#define REC_STATUS_METHODS_EVN    0x0020
-#define REC_STATUS_METHODS_NCU    0x0800      // Global NET CUBE
-#define REC_STATUS_METHODS_CUT_LEFT    0x80000000  // Cut left
-#define REC_STATUS_METHODS_CUT_RIGHT   0x40000000  // Cut right
+inline constexpr auto REC_STATUS_METHODS_3X5 = 0x0002;
+inline constexpr auto REC_STATUS_METHODS_MSK = 0x0010;
+inline constexpr auto REC_STATUS_METHODS_EVN = 0x0020;
+inline constexpr auto REC_STATUS_METHODS_NCU = 0x0800; // Global NET CUBE
+inline constexpr auto REC_STATUS_METHODS_CUT_LEFT = 0x80000000; // Cut left
+inline constexpr auto REC_STATUS_METHODS_CUT_RIGHT = 0x40000000; // Cut right
 
-#define REC_METHOD_DIC   254
-#define REC_METHOD_LEO   253
-#define REC_METHOD_FON   100
+inline constexpr auto REC_METHOD_DIC = 254;
+inline constexpr auto REC_METHOD_LEO = 253;
+inline constexpr auto REC_METHOD_FON = 100;
 
-#define REC_METHOD_3X5   1
-#define REC_METHOD_MSK   4
-#define REC_METHOD_EVN   5
-#define REC_METHOD_NCU   13
-#define REC_METHOD_FINAL 17
+inline constexpr auto REC_METHOD_3X5 = 1;
+inline constexpr auto REC_METHOD_MSK = 4;
+inline constexpr auto REC_METHOD_EVN = 5;
+inline constexpr auto REC_METHOD_NCU = 13;
+inline constexpr auto REC_METHOD_FINAL = 17;
 
 
-#define REC_STATUS_V3X5		    0x0001 // vector 3x5 is ready
-#define REC_STATUS_STIC 	    0x0004 // can used array of sticks
-#define REC_STATUS_BROKEN_II    0x0008 // consists of two sticks
+inline constexpr auto REC_STATUS_V3X5 = 0x0001; // vector 3x5 is ready
+inline constexpr auto REC_STATUS_STIC = 0x0004; // can used array of sticks
+inline constexpr auto REC_STATUS_BROKEN_II = 0x0008; // consists of two sticks
 
-#define LEO_FONT_NONE   0
-#define LEO_FONT_TW     2
-#define LEO_FONT_MTR    4
+inline constexpr auto LEO_FONT_NONE = 0;
+inline constexpr auto LEO_FONT_TW = 2;
+inline constexpr auto LEO_FONT_MTR = 4;
 
-#define LEO_VALID_NONE      0x00
-#define LEO_VALID_DIGIT     0x01
-#define LEO_VALID_RUSSIAN   0x02
-#define LEO_VALID_LATIN     0x04
-#define LEO_VALID_ALL       0x08
-#define LEO_VALID_LINGVO    0x10
-#define LEO_VALID_FONT      0x20
-#define LEO_VALID_FINAL     0x40
+inline constexpr auto LEO_VALID_NONE = 0x00;
+inline constexpr auto LEO_VALID_DIGIT = 0x01;
+inline constexpr auto LEO_VALID_RUSSIAN = 0x02;
+inline constexpr auto LEO_VALID_LATIN = 0x04;
+inline constexpr auto LEO_VALID_ALL = 0x08;
+inline constexpr auto LEO_VALID_LINGVO = 0x10;
+inline constexpr auto LEO_VALID_FONT = 0x20;
+inline constexpr auto LEO_VALID_FINAL = 0x40;
 
-#define LEO_CONTROL_NONE            0x00
-#define LEO_CONTROL_CASE            0x10
+inline constexpr auto LEO_CONTROL_NONE = 0x00;
+inline constexpr auto LEO_CONTROL_CASE = 0x10;
 
 //#define  FFC_FON_CONFIRMED    0x8000  // первая альтернатива однозначно подтверждена
 //#define  FFC_FON_TWIN         0x4000  // несколько первых альтернатив укладываются в близкие кластеры и плохо различимы

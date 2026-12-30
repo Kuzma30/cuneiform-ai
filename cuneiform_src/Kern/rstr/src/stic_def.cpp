@@ -152,7 +152,7 @@ static int16_t num_of_lines(center_interval center[],int16_t nc,int16_t dy,int16
 static int16_t study_typ_of_center_line(cell *c,int16_t typ_snap,
 	int16_t typ,uchar right[],int16_t dy,int16_t prob);
 
-#define MIN_LIMIT_HEIGHT 4
+constexpr auto MIN_LIMIT_HEIGHT = 4;
 #define LIMIT_HEIGHT     STICK_LIMIT_HEIGHT
 #define LIMIT_WIDTH      64                /* N.B. LIMIT_WIDTH*4 < 256 !!! */
 #define LIMIT_CENTER     LIMIT_HEIGHT*3

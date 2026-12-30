@@ -58,7 +58,7 @@
 
 
 
-#define CLINE_MaxVerticsNumber        4
+inline constexpr auto CLINE_MaxVerticsNumber = 4;
 
 
 typedef union {

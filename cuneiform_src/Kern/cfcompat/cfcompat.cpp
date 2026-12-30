@@ -609,7 +609,7 @@ winpath_to_internal(char *p) {
 
 #if WIN32
 
-#define BUFSIZE 100
+constexpr auto BUFSIZE = 100;
 
 CFCOMPAT_FUNC (FILE*)
 create_temp_file(void) {

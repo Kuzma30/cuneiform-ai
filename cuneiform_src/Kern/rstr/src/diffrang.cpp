@@ -79,12 +79,12 @@ static int16_t long_line( puchar seg,int16_t w,int16_t line,int16_t part);
 
 #define bytlen(c) ((c+7)>>3)
 
-#define NUM_LINES       5       /* число линий                  */
-#define NUM_OFF_LIN    	4	/* max num of skip lines	*/
-#define DIST_LIN        4	/* max различие в длине 	*/
+constexpr auto NUM_LINES = 5; /* число линий                  */
+constexpr auto NUM_OFF_LIN = 4; /* max num of skip lines	*/
+constexpr auto DIST_LIN = 4; /* max различие в длине 	*/
 
-#define A_C  2                  /* тип "скругление"		*/
-#define N_C  16			/* тип "нет скругления"		*/
+constexpr auto A_C = 2; /* тип "скругление"		*/
+constexpr auto N_C = 16; /* тип "нет скругления"		*/
 
 
 static int16_t height;

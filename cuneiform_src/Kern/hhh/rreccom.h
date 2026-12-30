@@ -241,23 +241,23 @@ RRECCOM_FUNC(Bool32) exc_set_all_alphabet_gra(void);
 */
 
 // error codes (moved 30.07.01 from "exc\src\resource.h")
-#define RRECCOM_ERR_MIN                2048
-#define RRECCOM_ERR_NO                 2048
+inline constexpr auto RRECCOM_ERR_MIN = 2048;
+inline constexpr auto RRECCOM_ERR_NO = 2048;
 //#define RRECCOM_ERR_NOTOPERATE         2049
 //#define RRECCOM_ERR_NOMEMORY           2050
-#define RRECCOM_ERR_NOTIMPLEMENT       2051
+inline constexpr auto RRECCOM_ERR_NOTIMPLEMENT = 2051;
 //#define RRECCOM_ERR_INTERNAL           2052
 //#define RRECCOM_ERR_DUMPOPEN           2053
 //#define RRECCOM_ERR_DUMPWRITE          2054
 //#define RRECCOM_ERR_CALLBACK           2055
 //#define RRECCOM_ERR_PARAM              2056
 //#define RRECCOM_ERR_NOCOMP             2057
-#define RRECCOM_ERR_NOINITEV           2058
+inline constexpr auto RRECCOM_ERR_NOINITEV = 2058;
 //#define RRECCOM_ERR_DIFVERSIONS        2059
 //#define RRECCOM_ERR_NOIMPORT           2060
 //#define RRECCOM_ERR_NOEXPORT           2061
-#define RRECCOM_ERR_NOLANGUAGE         2062
-#define RRECCOM_ERR_NOSETALPHABET      2063
+inline constexpr auto RRECCOM_ERR_NOLANGUAGE = 2062;
+inline constexpr auto RRECCOM_ERR_NOSETALPHABET = 2063;
 //#define RRECCOM_ERR_USE                2065
 //#define RRECCOM_ERR_NOTENOUGHTMEMORY   2066
 //#define RRECCOM_ERR_GETORIENT          2067

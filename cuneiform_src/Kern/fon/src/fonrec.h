@@ -54,11 +54,11 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-#define STRAFPOINT      3
+inline constexpr auto STRAFPOINT = 3;
 
-#define FONDigitColumn       1
-#define FONDigitFuzzyColumn  2
-#define FONSmesColumn        3
+inline constexpr auto FONDigitColumn = 1;
+inline constexpr auto FONDigitFuzzyColumn = 2;
+inline constexpr auto FONSmesColumn = 3;
 
 typedef struct tagFONBase
 	{

@@ -58,8 +58,8 @@
 // или с плохой оценкой ( < POROG_PROB )
 // понизить оценку распознавания
 #define _ADD_STRAF_SMALL_
-#define POROG_WEIGHT 2
-#define POROG_PROB   200
+constexpr auto POROG_WEIGHT = 2;
+constexpr auto POROG_PROB = 200;
 
 // имена символов указаны правильно -
 // а не с точностью до регистра
@@ -70,7 +70,7 @@
 //#define _OLD_LEO_
 
 #define ParolBase "ClBas"  // in ctb - cluster
-#define POROG_GOOD 110     // if < POROG_GOOD - set unrecog
+#define POROG_GOOD 110 // if < POROG_GOOD - set unrecog
 #include "fon.h"
 #include "ctb.h"
 #include "sfont.h"
@@ -343,10 +343,10 @@ FON_FUNC(int32_t) FONInit(const char *name)
 	return fonbase.inBase;
 }
 //////////////////////////////////////////
-#define POROG_TWIN 7
-#define POROG_ALERT 180
-#define POROG_WID_REJECT 3
-#define POROG_HEI_REJECT 3
+constexpr auto POROG_TWIN = 7;
+constexpr auto POROG_ALERT = 180;
+constexpr auto POROG_WID_REJECT = 3;
+constexpr auto POROG_HEI_REJECT = 3;
 
 // получить поле в виде DWORD[2]
 static int32_t GetBaseField(int16_t nField, FONBASE *fbase, uint32_t *field) {

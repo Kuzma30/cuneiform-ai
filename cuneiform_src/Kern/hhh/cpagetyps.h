@@ -125,7 +125,7 @@ typedef struct tagCPAGE_TABLE
 
 } CPAGE_TABLE;
 
-#define CPAGE_MAXCORNER  1000
+inline constexpr auto CPAGE_MAXCORNER = 1000;
 
 typedef struct tagCPAGE_PICTURE
 {

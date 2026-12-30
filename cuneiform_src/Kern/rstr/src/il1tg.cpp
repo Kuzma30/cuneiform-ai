@@ -76,17 +76,17 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "linestate.h"
 #include "embbox.h"
 
-#define N_HIST 12                      // number of histograms
-#define MAX_NEW_FUNC 9
+constexpr auto N_HIST = 12; // number of histograms
+constexpr auto MAX_NEW_FUNC = 9;
 #define MAX_VERS     16
 #define YES 1
 #define NO 0
 
-#define ACCENT_NOT_FOUND    0
-#define ACCENT_IS_FOUND     1
+constexpr auto ACCENT_NOT_FOUND = 0;
+constexpr auto ACCENT_IS_FOUND = 1;
 
-#define A_ACCENT            0x01
-#define O_ACCENT            0x02
+constexpr auto A_ACCENT = 0x01;
+constexpr auto O_ACCENT = 0x02;
 
 struct statist             // structure for statistics
  {
@@ -179,9 +179,9 @@ static Bool hole_in_func            (puchar, int16_t, int16_t, int16_t);
 static Bool flat_func               (puchar, int16_t, int16_t, int16_t);
 static void ecrecog                 (void);
 static uchar filled_head             (void);
-#define FH_Y_FILLED                 1
-#define FH_N_FILLED                 2
-#define FH_NO_IDEA                  0
+constexpr auto FH_Y_FILLED = 1;
+constexpr auto FH_N_FILLED = 2;
+constexpr auto FH_NO_IDEA = 0;
 static Bool not_letter              (cell *);
 
 static int16_t  oa_accent_removing      ( cell *srC );
@@ -424,7 +424,7 @@ NHRet: ;
     }
 }
 
-#define MON_NH         -10
+constexpr auto MON_NH = -10;
 
 static void NHdiff( cell * C )
 {
@@ -463,7 +463,7 @@ int16_t i1, i2, i3, i4, pnlH, pnlN, midw;
    sort_vers( C );
 }
 
-#define PNL_G_EMPTY_MID 16
+constexpr auto PNL_G_EMPTY_MID = 16;
 static void GCcell( cell * C )
 {
 s_glue  GL;
@@ -524,9 +524,9 @@ CGR_Ret: ;
     }
 }
 
-#define MON_T 12
-#define MON_Y 22
-#define BON_TY 6
+constexpr auto MON_T = 12;
+constexpr auto MON_Y = 22;
+constexpr auto BON_TY = 6;
 static void TYcell (cell *C)
 {
 int16_t mon_T = 0;
@@ -1046,7 +1046,7 @@ static Bool hill_in_func (puchar f, int16_t from, int16_t to, int16_t jmp)
 }
 */
 
-#define PNL_C   80
+constexpr auto PNL_C = 80;
 static void ecrecog ()
 {
     int16_t n1, n2, n3, jump;

@@ -153,10 +153,10 @@ typedef struct tagRMCBProgressPoints
 } RMCBProgressPoints, *PRMCBProgressPoints;
 ////////////////////////////////////////////////////////////////////////////////////////////////
 
-#define PUMA_SVL_FIRST_STEP                         0x1
-#define PUMA_SVL_SECOND_STEP                        0x2
-#define PUMA_SVL_THRID_STEP                         0x3
-#define PUMAMaxNumLines                             2000
+inline constexpr auto PUMA_SVL_FIRST_STEP = 0x1;
+inline constexpr auto PUMA_SVL_SECOND_STEP = 0x2;
+inline constexpr auto PUMA_SVL_THRID_STEP = 0x3;
+inline constexpr auto PUMAMaxNumLines = 2000;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////
 #define DEC_FUN(a,b,c) typedef a (*FNRMARKER##b)c; RMARKER_FUNC(a) RMARKER_##b c

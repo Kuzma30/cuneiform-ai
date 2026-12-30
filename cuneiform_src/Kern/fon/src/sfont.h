@@ -61,13 +61,13 @@
 #define SFONT_H
 
 #include <cstdint>
-#define WR_MAX_HEIGHT   64
-#define WR_MAX_WIDTH    128
+inline constexpr auto WR_MAX_HEIGHT = 64;
+inline constexpr auto WR_MAX_WIDTH = 128;
 
 #define arrnum(a)       (sizeof(a)/sizeof(a[0]))
 
 /*======= Data templates=============== */
-#define NFIELDDWORD 2  // сколько двойных слов для полей
+inline constexpr auto NFIELDDWORD = 2; // сколько двойных слов для полей
 #define MAXFIELD   NFIELDDWORD*32
 #define SetFields(dest,sour) {dest[0] =sour[0];dest[1]=sour[1];}
 #define AddFields(dest,sour) {dest[0]|=sour[0];dest[1]|=sour[1];}
@@ -79,14 +79,14 @@ void MakeDWORDField(int i, uint32_t *fifi);
 void AddDWORDField(int i, uint32_t *fifi);
 
 // маски параметров кластера
-#define FON_CLU_SOLID    1
-#define FON_CLU_ITALIC   2
-#define FON_CLU_BOLD     4
-#define FON_CLU_SERIF    8
-#define FON_CLU_GELV    16
-#define FON_CLU_NARROW  32
-#define FON_CLU_FIXED   64
-#define FON_CLU_TWIN   128
+inline constexpr auto FON_CLU_SOLID = 1;
+inline constexpr auto FON_CLU_ITALIC = 2;
+inline constexpr auto FON_CLU_BOLD = 4;
+inline constexpr auto FON_CLU_SERIF = 8;
+inline constexpr auto FON_CLU_GELV = 16;
+inline constexpr auto FON_CLU_NARROW = 32;
+inline constexpr auto FON_CLU_FIXED = 64;
+inline constexpr auto FON_CLU_TWIN = 128;
 
 typedef struct tag_welet {
 	char raster[WR_MAX_HEIGHT * WR_MAX_WIDTH];
@@ -177,7 +177,7 @@ typedef struct tag_answer {
 } answer;
 
 // clusterization options
-#define SIZEBUF   65532l   // get buffers of such sizes
+inline constexpr auto SIZEBUF = 65532l; // get buffers of such sizes
 #ifdef WIN32
 #define MAXHAU    128      // maximal number of big bitmap buffers
 #define MAXSYM    32000    // how many symbols ?
@@ -238,8 +238,8 @@ typedef struct tagFontField {
 	uint16_t inFont[256];
 } FONTFIELD;
 
-#define METKA_VALID 0x80  // get as good in font
-#define POROG_ANGLES  20           // 18 ?
+inline constexpr auto METKA_VALID = 0x80; // get as good in font
+inline constexpr auto POROG_ANGLES = 20; // 18 ?
 int16_t Razmaz2(uchar *bSource, uchar *bDest, int16_t xbit, int16_t yrow, int16_t porogX,
 		int16_t porogY);
 int16_t Razmaz2xByte(uchar *bSource, uchar *bDest, int16_t xbyteAll, int16_t xbit,

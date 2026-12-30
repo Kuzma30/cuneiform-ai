@@ -65,8 +65,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif
 
 
-#define     BufferSize    500000
-#define     WorkMemSize   180000
+inline constexpr auto BufferSize = 500000;
+inline constexpr auto WorkMemSize = 180000;
 
 void *	myAlloc(size_t stAllocateBlock);
 void	myFree(void * mem);

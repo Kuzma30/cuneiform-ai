@@ -56,7 +56,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define _USE_CSTR_
 
-#define MAX_ALT_BOU   4
+constexpr auto MAX_ALT_BOU = 4;
 
 #include <algorithm>
 #include <stdlib.h>
@@ -1009,7 +1009,7 @@ static int MoveAllLeft(uchar *inBuf,int xbyte,
 ///////////////////////
 
 /////////////
-#define    MAX_GLUE  16
+constexpr auto MAX_GLUE = 16;
 
 static RECBOU bestStack[MAX_GLUE];
 static int  inBestStack=0;
@@ -1429,7 +1429,7 @@ static int PutNewRasters(uchar *inBuf,int xbit,int yrow,CSTR_rast outFir,
 }
 ////////////////
 
-#define MIN_WIDTH 8
+constexpr auto MIN_WIDTH = 8;
 
 ////////////////
 static RECS2 recs2[2];

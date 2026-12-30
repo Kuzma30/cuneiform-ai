@@ -77,8 +77,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "vl_rule.h"
 #include "myraster.h"
 /*---------------------------------------------------------------------------*/
-#define       MaxRastrHeight         33
-#define       MaxRastrSize         1000
+constexpr auto MaxRastrHeight = 33;
+constexpr auto MaxRastrSize = 1000;
 /*------------extern functions-----------------------------------------------*/
 Bool MyGetRaster (CPAGE_page hCPage, VL_I_TASK *pTask, uchar **ppData);
 /*------------own functions--------------------------------------------------*/

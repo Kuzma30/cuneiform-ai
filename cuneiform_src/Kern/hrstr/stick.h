@@ -101,7 +101,7 @@ typedef struct { int16_t row,  /* row in c_comp */
 /*----------------------------------------------------------------------*/
 // Row histograms and abrises of the c_comp stic_def.cpp builds for
 // stic_mak.cpp; defined in stic_def.cpp.
-#define STICK_LIMIT_HEIGHT 256
+inline constexpr auto STICK_LIMIT_HEIGHT = 256;
 struct StickHist
 {
     uchar GL_hist [2*STICK_LIMIT_HEIGHT];          // array for histogramm

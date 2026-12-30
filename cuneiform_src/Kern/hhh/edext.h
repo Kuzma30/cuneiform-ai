@@ -95,18 +95,18 @@ typedef struct edExtention EDEXT;
 #define EDEXT_VERSION		0x0000
 
 
-#define	EDEXT_TIFF_DESC	0x202	//Описатель исходного изображения
+inline constexpr auto EDEXT_TIFF_DESC = 0x202; //Описатель исходного изображения
 
-#define EDEXT_FONTS		0x300
-#define EDEXT_BORDERS	0x301
-#define EDEXT_SECTION	0x302
-#define EDEXT_FRAME		0x303
-#define EDEXT_PARAGRAPH 0x304
-#define EDEXT_TABLE_ROW 0x305
+inline constexpr auto EDEXT_FONTS = 0x300;
+inline constexpr auto EDEXT_BORDERS = 0x301;
+inline constexpr auto EDEXT_SECTION = 0x302;
+inline constexpr auto EDEXT_FRAME = 0x303;
+inline constexpr auto EDEXT_PARAGRAPH = 0x304;
+inline constexpr auto EDEXT_TABLE_ROW = 0x305;
 //SS_EXTENTION может быть 16 и 32 битно длинным - здесь 32
 #define EDEXT_PICS		(0x306|0x8000)
-#define EDEXT_TABLE_CELL 0x307
-#define EDEXT_CHAR		0x308
+inline constexpr auto EDEXT_TABLE_CELL = 0x307;
+inline constexpr auto EDEXT_CHAR = 0x308;
 typedef struct sTable
 {
  EDEXT 	  head;

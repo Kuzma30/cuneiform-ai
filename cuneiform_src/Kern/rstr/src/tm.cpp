@@ -339,28 +339,28 @@ int16_t del_squares()
 #include "linear.h"
 #include "lang.h"
 
-#define FIRST_AVAILABLE_TM_POSITION 2
+constexpr auto FIRST_AVAILABLE_TM_POSITION = 2;
      // TM may not be placed before this position (in TEXT string)
 #define GREATER_MULTIPLIER 2/3
-#define min_TM_comp_h 7   // see create_new_bas()
-#define min_TM_comp_w 2   // see create_new_bas()
+constexpr auto min_TM_comp_h = 7; // see create_new_bas()
+constexpr auto min_TM_comp_w = 2; // see create_new_bas()
 #define min_TM_Ps     (min_TM_comp_h-2)   // bbs3-bbs2  see create_new_bas()
-#define NOT_SMALLEST_SIZE  12  // min Ps value for which produce make_all_glues()
-#define min_TM_box_w  12  // min allowed width of the whole TM box
+constexpr auto NOT_SMALLEST_SIZE = 12; // min Ps value for which produce make_all_glues()
+constexpr auto min_TM_box_w = 12; // min allowed width of the whole TM box
 
-#define TM_DUST_W     4  //9    // If cell is less then TM_DUST_WxTM_DUST_H
+constexpr auto TM_DUST_W = 4; //9    // If cell is less then TM_DUST_WxTM_DUST_H
 #define TM_DUST_H     min_TM_comp_h  //9    // it is supposed to be dust.
 /* 18.4.95
 */
-#define MIN_SUSPECTED_NUM 1 // 1 for (R), one-digit index, asterix, etc.
+constexpr auto MIN_SUSPECTED_NUM = 1; // 1 for (R), one-digit index, asterix, etc.
 			    // otherwise 2
-#define MAX_M_IN_T    2   // T may be twice greater in width then M
-#define MAX_TM_CONFID 254
-#define BAD_TM_CONFID 126
+constexpr auto MAX_M_IN_T = 2; // T may be twice greater in width then M
+constexpr auto MAX_TM_CONFID = 254;
+constexpr auto BAD_TM_CONFID = 126;
 #define BOTTOM_EXP    (MAX_TM_PROB+2)
-#define CR128         128   // for (R)
-#define DIGITS64       64   // for upper digits
-#define MIN_DIGIT_PROB 127  // for upper digits
+constexpr auto CR128 = 128; // for (R)
+#define DIGITS64 64 // for upper digits
+#define MIN_DIGIT_PROB 127 // for upper digits
 #define MAXINT 32000
 #define c_f_symb (c_f_let | c_f_bad )   // | c_f_punct)
 

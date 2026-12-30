@@ -145,13 +145,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   R35_FUNC(void)   R35SetMTR(int fnt) ;
 
 // error code
-#define ER_R35_NO_ERROR  0
-#define ER_R35_NO_RECOG  1
-#define ER_R35_TOO_SMALL 2
-#define ER_R35_OPEN	     3
-#define ER_R35_READ	     4
-#define ER_R35_MEMORY	 5
-#define ER_R35_NO_LOAD	 6
+inline constexpr auto ER_R35_NO_ERROR = 0;
+inline constexpr auto ER_R35_NO_RECOG = 1;
+inline constexpr auto ER_R35_TOO_SMALL = 2;
+inline constexpr auto ER_R35_OPEN = 3;
+inline constexpr auto ER_R35_READ = 4;
+inline constexpr auto ER_R35_MEMORY = 5;
+inline constexpr auto ER_R35_NO_LOAD = 6;
 
 
 #endif

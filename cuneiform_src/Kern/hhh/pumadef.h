@@ -64,38 +64,38 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "lang_def.h"
 
 // constants
-#define PUMA_MODULE_CCOM	      1
-#define PUMA_MODULE_CPAGE	      2
-#define PUMA_MODULE_CFIO	      3
-#define PUMA_MODULE_CSTR	      4
-#define PUMA_MODULE_CIMAGE	      5
-#define PUMA_MODULE_CLINE         6
+inline constexpr auto PUMA_MODULE_CCOM = 1;
+inline constexpr auto PUMA_MODULE_CPAGE = 2;
+inline constexpr auto PUMA_MODULE_CFIO = 3;
+inline constexpr auto PUMA_MODULE_CSTR = 4;
+inline constexpr auto PUMA_MODULE_CIMAGE = 5;
+inline constexpr auto PUMA_MODULE_CLINE = 6;
 
-#define PUMA_MODULE_REXC	    100
-#define PUMA_MODULE_RLTABLE	    101
-#define PUMA_MODULE_RBLOCK	    102
-#define PUMA_MODULE_RSTR	    103
-#define PUMA_MODULE_RLINE	    104
-#define PUMA_MODULE_RFRMT	    105
-#define PUMA_MODULE_RIMAGE	    107
-#define PUMA_MODULE_RPSTR	    108
-#define PUMA_MODULE_RPIC	    109
-#define PUMA_MODULE_RANALFRM	110
-#define PUMA_MODULE_CED		    111
-#define PUMA_MODULE_ROUT	    112
+inline constexpr auto PUMA_MODULE_REXC = 100;
+inline constexpr auto PUMA_MODULE_RLTABLE = 101;
+inline constexpr auto PUMA_MODULE_RBLOCK = 102;
+inline constexpr auto PUMA_MODULE_RSTR = 103;
+inline constexpr auto PUMA_MODULE_RLINE = 104;
+inline constexpr auto PUMA_MODULE_RFRMT = 105;
+inline constexpr auto PUMA_MODULE_RIMAGE = 107;
+inline constexpr auto PUMA_MODULE_RPSTR = 108;
+inline constexpr auto PUMA_MODULE_RPIC = 109;
+inline constexpr auto PUMA_MODULE_RANALFRM = 110;
+inline constexpr auto PUMA_MODULE_CED = 111;
+inline constexpr auto PUMA_MODULE_ROUT = 112;
 //Allex
-#define PUMA_MODULE_RSTUFF      114
-#define PUMA_MODULE_RVERLINE    115
+inline constexpr auto PUMA_MODULE_RSTUFF = 114;
+inline constexpr auto PUMA_MODULE_RVERLINE = 115;
 //Alik
 #define PUMA_MODULE_RSL         116
-#define PUMA_MODULE_SLINEDOT    117
+inline constexpr auto PUMA_MODULE_SLINEDOT = 117;
 //Andrey
-#define PUMA_MODULE_RNORM       118
-#define PUMA_MODULE_RRECCOM     119
+inline constexpr auto PUMA_MODULE_RNORM = 118;
+inline constexpr auto PUMA_MODULE_RRECCOM = 119;
 //Tanya
-#define PUMA_MODULE_RMSEGMENT   120
+inline constexpr auto PUMA_MODULE_RMSEGMENT = 120;
 //Andrey
-#define PUMA_MODULE_RCORRKEGL     122
+inline constexpr auto PUMA_MODULE_RCORRKEGL = 122;
 //allex
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 // Allex (перенесено из mpuma.h

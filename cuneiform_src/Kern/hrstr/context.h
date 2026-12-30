@@ -78,76 +78,76 @@ typedef struct din_var {
 	int16_t back; // refference to previous element
 } dv;
 /*######## Constants Defenitions : ############*/
-#define APOSTROPH       0x27
-#define NEG_HALF_SPACE  0x1e
-#define POS_HALF_SPACE  0x1f
-#define REGULAR_SPACE   0x20
+inline constexpr auto APOSTROPH = 0x27;
+inline constexpr auto NEG_HALF_SPACE = 0x1e;
+inline constexpr auto POS_HALF_SPACE = 0x1f;
+inline constexpr auto REGULAR_SPACE = 0x20;
 /*** Words types : *****/
-#define UINT            0x01
+inline constexpr auto UINT = 0x01;
 #define NUMBER          0x02
 #define UPPER           0x04
 #define LOWER           0x08
-#define AFTERDOT        0x10
-#define AFTERAPOSTROPHE 0x20
-#define COMPLEX         0x40
-#define AFTERDOTCOM     0x80
-#define BAD_SYM                  1
-#define ALPHANUM                 2
-#define SPEC_SYM                 4
-#define DOT_SPACE                8
-#define SPEC_SYM_SLASH        0x10
-#define NOT_EXPECT_DELIM       0x80
-#define DELIM_WORD_IS_POSSIBLE 0x01
-#define DELIM_DIG_IS_POSSIBLE  0x02
-#define DELIM_REGULAR          0x04
-#define REAL_WORD_DELIM        0x10
-#define REAL_DIG_DELIM         0x20
-#define BONUS       16        // bonus for probability
-#define MONUS       50        // antibonus for probability
-#define MONUS1I     20        // antibonus for 1-i-l case
-#define BONUS_SLASH  30       // bonus or monus for SLASH being between
+inline constexpr auto AFTERDOT = 0x10;
+inline constexpr auto AFTERAPOSTROPHE = 0x20;
+inline constexpr auto COMPLEX = 0x40;
+inline constexpr auto AFTERDOTCOM = 0x80;
+inline constexpr auto BAD_SYM = 1;
+inline constexpr auto ALPHANUM = 2;
+inline constexpr auto SPEC_SYM = 4;
+inline constexpr auto DOT_SPACE = 8;
+inline constexpr auto SPEC_SYM_SLASH = 0x10;
+inline constexpr auto NOT_EXPECT_DELIM = 0x80;
+inline constexpr auto DELIM_WORD_IS_POSSIBLE = 0x01;
+inline constexpr auto DELIM_DIG_IS_POSSIBLE = 0x02;
+inline constexpr auto DELIM_REGULAR = 0x04;
+inline constexpr auto REAL_WORD_DELIM = 0x10;
+inline constexpr auto REAL_DIG_DELIM = 0x20;
+inline constexpr auto BONUS = 16; // bonus for probability
+inline constexpr auto MONUS = 50; // antibonus for probability
+inline constexpr auto MONUS1I = 20; // antibonus for 1-i-l case
+inline constexpr auto BONUS_SLASH = 30; // bonus or monus for SLASH being between
 // two letters
 #define MAX_VERS      8             // maximal number of alternatives
 #define MAX_PROB      254           // maximal probability of letter
 #define MIN_PROB      2             // minimal probability of letter
-#define MAX_SYMB      80            // maximal admissible number of
+inline constexpr auto MAX_SYMB = 80; // maximal admissible number of
 // symbols in word
 #define MAX_NUM_WORDS (MAX_SYMB/2)  // maximum admissible number of
 // words in line
 #undef COMPLEX_PROT                 /* Complex_word Protocol Flag */
-#define COMP_NVAR     3             // Number of variants in Complex_word
+inline constexpr auto COMP_NVAR = 3; // Number of variants in Complex_word
 /***** Complex_word --> Types of conserning symbols: *****/
-#define L_BIG         0
-#define L_SMALL       1
-#define L_NUM         2
-#define L_UNDEF       3
-#define L_EMPTY       4
+inline constexpr auto L_BIG = 0;
+inline constexpr auto L_SMALL = 1;
+inline constexpr auto L_NUM = 2;
+inline constexpr auto L_UNDEF = 3;
+inline constexpr auto L_EMPTY = 4;
 /******* Complex_word --> Penalties types: ************/
-#define JMP          35      // Jump penalty (was 25)
-#define JMP_SN        8      // Additional jump penalty
+inline constexpr auto JMP = 35; // Jump penalty (was 25)
+inline constexpr auto JMP_SN = 8; // Additional jump penalty
 // from small to numeric
-#define ADD_JMP_SN    12     // One more additional jump penalty from small
+inline constexpr auto ADD_JMP_SN = 12; // One more additional jump penalty from small
 // to numeric, if small is single version
-#define NUM_INC       5      // Increase numeric power (was 10)
-#define SMALL_INC     3      // Increase small power
+inline constexpr auto NUM_INC = 5; // Increase numeric power (was 10)
+inline constexpr auto SMALL_INC = 3; // Increase small power
 /******  Context Penalties:  **********/
-#define REFUSE_BOUND     66      // Refuse boundary for version selection
-#define ADM_PROB         120
+inline constexpr auto REFUSE_BOUND = 66; // Refuse boundary for version selection
+inline constexpr auto ADM_PROB = 120;
 // for vowel letter after 'I'
-#define TITLE_JMP        25      // after dot small letter penalty
-#define BON_DIG_CHAR     50
-#define FRANCH_ART_BONUS   30
-#define GER_DOUBLE_S_MONUS 40
-#define SWED_LJU_BONUS     50
+inline constexpr auto TITLE_JMP = 25; // after dot small letter penalty
+inline constexpr auto BON_DIG_CHAR = 50;
+inline constexpr auto FRANCH_ART_BONUS = 30;
+inline constexpr auto GER_DOUBLE_S_MONUS = 40;
+inline constexpr auto SWED_LJU_BONUS = 50;
 /********  Irish Name Parsing **********************/
-#define  NO_IRISH_NAME      0
+inline constexpr auto NO_IRISH_NAME = 0;
 #define  CAPITAL_M         'M'
 #define  LOWER_A           'a'
 #define  LOWER_C           'c'
-#define  AFTER_C            1
+inline constexpr auto AFTER_C = 1;
 /****** Numeral object Processing Variants *********/
-#define CONTINUE_ACTION     0
-#define NO_ACTION           1
+inline constexpr auto CONTINUE_ACTION = 0;
+inline constexpr auto NO_ACTION = 1;
 /***** Common variables and functions **********/
 // The word context.cpp is working on; defined there.
 struct WordContext

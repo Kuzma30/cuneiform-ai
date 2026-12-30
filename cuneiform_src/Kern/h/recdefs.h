@@ -69,7 +69,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define  REC_MAX_RASTER_SIZE   4*1024  // 256*128
 #define  REC_MAX_RASTER_SIZE_EX  256*128
-#define  REC_MAX_VERS          16
+inline constexpr auto REC_MAX_VERS = 16;
 
 #define  REC_GW_WORD8(a)  ( ( (a+63)/64 )*8)
 #define  REC_GW_WORD32(a) ( ( (a+63)/64 )*2)
@@ -181,8 +181,8 @@ typedef struct tagRecObject
 	} RecObject;
 
 // Styles of images
-#define LS_HAND      1   // handprinted letters
-#define LS_PRINT     4   // printed lettres
+inline constexpr auto LS_HAND = 1; // handprinted letters
+inline constexpr auto LS_PRINT = 4; // printed lettres
 
 #pragma pack()
 

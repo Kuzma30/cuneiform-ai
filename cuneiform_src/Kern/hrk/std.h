@@ -277,8 +277,8 @@ STD_FUNC( Bool32 ) stdMoveFile(
     STD_FUNC( uchar ) stdLeoTypefaceChar(uchar c);
       // 'A'lat => 'A'rus (conversion to dominant letter)
 
-#define     STD_LEO_CASE_LOWER  1
-#define     STD_LEO_CASE_UPPER  2
+inline constexpr auto STD_LEO_CASE_LOWER = 1;
+inline constexpr auto STD_LEO_CASE_UPPER = 2;
     STD_FUNC( int32_t ) stdLeoIsCase(uchar Code);
       // upper, lower or nondefined
     STD_FUNC( uchar)  stdLeoSetUpperCase(uchar Code);
@@ -302,9 +302,9 @@ STD_FUNC( Bool32 ) stdMoveFile(
 */
 
 // INI-file Read-Write Functions
-#define STD_SETPROF_DIR_PROJECT                     0x00000000
-#define STD_SETPROF_DIR_WINDOWS                   0x00000001
-#define STD_SETPROF_DIR_VERSION						0x00000002
+inline constexpr auto STD_SETPROF_DIR_PROJECT = 0x00000000;
+inline constexpr auto STD_SETPROF_DIR_WINDOWS = 0x00000001;
+inline constexpr auto STD_SETPROF_DIR_VERSION = 0x00000002;
 STD_FUNC( Bool32 ) stdGetProfileString(char* szString,int32_t* nStrLen,const char* szIniFileName,const char* szSection,const char* szKey,int32_t nFlags
 #ifdef __cplusplus
                                        =STD_SETPROF_DIR_PROJECT

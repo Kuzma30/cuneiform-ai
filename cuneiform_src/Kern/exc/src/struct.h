@@ -67,7 +67,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
         #define WORLD_MAX_WIDTH         4096
         #define WORLD_MAX_RESOLUTION    400
 #endif
-        #define WORLD_MIN_RESOLUTION    50
+        inline constexpr auto WORLD_MIN_RESOLUTION = 50;
 
 #define err_pnlet(c)  ((c))->nextl=((c))->prevl=(cell*)(0xffff0000);
 // AL 900318

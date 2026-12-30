@@ -85,11 +85,11 @@ static int16_t incl_init(int16_t,pairs *);
 static uint16_t skew_stat(int16_t,CSTR_line,int16_t,pairs *);
 static void total_skew();
 
-#define DINCL  10
-#define DINCLF 50
-#define DPREVL 300
-#define NRELABMIN 7
-#define NRELABMAX 30
+constexpr auto DINCL = 10;
+constexpr auto DINCLF = 50;
+constexpr auto DPREVL = 300;
+constexpr auto NRELABMIN = 7;
+constexpr auto NRELABMAX = 30;
 
 int16_t skew_corr(CSTR_line ln, int16_t pool_src)
  {
@@ -289,7 +289,7 @@ static int16_t incl_init(int16_t n,pairs *pool)
  return incl;
  }
 
-#define HIMAX  1000
+constexpr auto HIMAX = 1000;
 
 static uint16_t skew_stat(int16_t incl,CSTR_line ln,int16_t pool_n,pairs *pool)
  {

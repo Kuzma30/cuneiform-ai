@@ -74,7 +74,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "compat_defs.h"
 
-#define MAX_DUST_CELLS 12
+constexpr auto MAX_DUST_CELLS = 12;
 //extern uchar accent_tab[];
 static char b1b2;
 static cell *LET, *I1;

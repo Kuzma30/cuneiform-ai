@@ -83,12 +83,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif
 #define  INCLINE_FACTOR  2048
 #define  RELY_LET  220
-#define  V_SIZE  10000  //макс. размер страницы по вертикали
+constexpr auto V_SIZE = 10000; //макс. размер страницы по вертикали
 #define  USER_FRAG       CPAGE_BLOCK_USER  //фрагмент, помеченный пользователем
 #define  UNCERTAIN_FRAG  CPAGE_BLOCK_UNCERTAIN //неопределенный (хороший или плохой)
 
 #define  MAX_KEG   127 //максимальный размер кегля в пикселах
-#define  KEG_PAGE  10  //максимальное число кеглей на странице
+constexpr auto KEG_PAGE = 10; //максимальное число кеглей на странице
 #define  FRAG_PAGE MaxHorLines*MaxVerLines //максимальное число фрагментов на странице, включая ячейки таблиц
 #define  BIG_FRAG_PAGE FRAG_PAGE //максимальное число фрагментов на странице
 //#define  BIG_FRAG_PAGE 50 //максимальное число фрагментов на странице

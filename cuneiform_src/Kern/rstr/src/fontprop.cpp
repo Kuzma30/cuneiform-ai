@@ -74,7 +74,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "status.h"
 
 
-#define WORDMAX  100
+constexpr auto WORDMAX = 100;
 struct word_inf {cell *c; int16_t dens,n;} static bld[WORDMAX];
 static int16_t nw;
 
@@ -131,11 +131,11 @@ static uchar twinsl[]={"cCpPsSvVwVxXzZ0O1l"};
 static uchar twinsr[]={"\xa2\x82\xa3\x83\xa4\x84\xa6\x86\xa7\x87\xa8\x88\xa9\x89\xaa\x8a\xab\x8b\xac\x8c\xad\x8d\xae\x8e\xaf\x8f\xe0\x90\xe1\x91\xe2\x92\xe3\x93\xe4\x94\xe5\x95\xe6\x96\xe7\x97\xe8\x98\xe9\x99\xea\x9a\xeb\x9b\xec\x9c\xed\x9d\xee\x9e\xef\x9f"};
 //				      "БбЦцДдФфГгХхИиЙйКкЛлМмНнОоПпЯяРрСсТтУуЖжВвЬьЫыЗзШшЭэЩщЧчЪъ
 
-#define NVAR         256 // Valdemar & Oleg
+constexpr auto NVAR = 256; // Valdemar & Oleg
 #define NLET         256
-#define f_italic     4
-#define f_italic_add 6
-#define f_italic_lst 20
+constexpr auto f_italic = 4;
+constexpr auto f_italic_add = 6;
+constexpr auto f_italic_lst = 20;
 #define PROBMIN      30000
 #define DPROB        500
 
@@ -316,13 +316,13 @@ static char tabincl[256]={
 //      Ю А Б Ц Д Е Ф Г Х И Й К Л М Н О
         0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};                   // 240 - 255
 //      П Я Р С Т У Ж В Ь Ы З Ш Э Щ Ч
-#define KEGMAX    63
-#define KEGMIN    12
-#define WMAX     128
-#define RINCL      1
-#define LINCL      2
-#define BNDINCL  200
-#define BNDNINCL 150
+constexpr auto KEGMAX = 63;
+constexpr auto KEGMIN = 12;
+constexpr auto WMAX = 128;
+constexpr auto RINCL = 1;
+constexpr auto LINCL = 2;
+constexpr auto BNDINCL = 200;
+constexpr auto BNDNINCL = 150;
 
 int16_t letincl(cell *c)
  {
@@ -402,8 +402,8 @@ static int32_t inclin(int16_t n,int16_t *line)
  return inc;
  }
 
-#define LSER      1
-#define HSER      2
+constexpr auto LSER = 1;
+constexpr auto HSER = 2;
 
 // ▓═║╝╗Ф═ ╗╜Д╝Ю╛╗ЮЦ╔Б ╝ ╒╝╖╛╝╕╜╝╛ Ю═А╞╝╚╝╕╔╜╗╗ А╔Ю╗Д╝╒ ╜═ ║Ц╙╒╔
 // ▌╜╗ ╛╝ёЦБ Ю═╞╝╚╝ё═БЛАО ╒ ╜╗╕╜╔╘-0x01 ╗/╗╚╗ ╒╔ЮЕ╜╔╘-0x02 Г═АБ╗ ║Ц╙╒К
@@ -475,17 +475,17 @@ static void serif(cell *c)
 
 static int16_t averwid;
 
-#define LSTRMAX 300
-#define LSTRMIN 5
-#define LSTRMINF 3
-#define BNDOK    70
-#define BND0    100
-#define BND1    120
-#define BND2    210
-#define NLETOK  22
-#define NCUTMAX  5
-#define NTHLMAX  3
-#define DELTMAX  4
+constexpr auto LSTRMAX = 300;
+constexpr auto LSTRMIN = 5;
+constexpr auto LSTRMINF = 3;
+constexpr auto BNDOK = 70;
+constexpr auto BND0 = 100;
+constexpr auto BND1 = 120;
+constexpr auto BND2 = 210;
+constexpr auto NLETOK = 22;
+constexpr auto NCUTMAX = 5;
+constexpr auto NTHLMAX = 3;
+constexpr auto DELTMAX = 4;
 
 static int16_t total_pitch=0;  // =0 Nick 04.01.2002
 static int16_t base_prevstr=0; // =0 Nick 04.01.2002
@@ -1065,7 +1065,7 @@ static void underline()
 
  }
 
-#define BNDPROB 100
+constexpr auto BNDPROB = 100;
 /*
 static char tabpos[256]={
 	0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -1192,9 +1192,9 @@ static uchar keg_word(cell *c1,cell *c2,int16_t n,B_LINES *bl)
  return (uchar)ss;
  }
 
-#define NOTAPPL -200
-#define MINPROB  180
-#define DENSMAX   40
+constexpr auto NOTAPPL = -200;
+constexpr auto MINPROB = 180;
+constexpr auto DENSMAX = 40;
 
 static void bold_word(cell *c1,cell *c2,struct word_inf *inf)
  {
@@ -1313,10 +1313,10 @@ for (c=c1,n=s=0; c!=c2; c=c->next)// Piter add init s=0
 /* printf("s=%ld,n=%ld,dens=%u",s,n,aver_dens); scanf("%c",&l);*/
  }
 
-#define NODENS   255
-#define STDKEG    22
-#define MKEGDENS  65
-#define MDENS      4
+constexpr auto NODENS = 255;
+constexpr auto STDKEG = 22;
+constexpr auto MKEGDENS = 65;
+#define MDENS 4
 /*
 static char tabss[256]={
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,

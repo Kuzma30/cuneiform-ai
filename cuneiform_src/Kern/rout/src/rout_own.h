@@ -214,10 +214,10 @@ inline constexpr char gEOL[4] = {0x0a, 0x00};
 
 // Склейка переносов и строк (Words.cpp):
 // Все буквы (позиционная таблица)
-#define CASE_UPPER	1	// Прописная буква
-#define CASE_LOWER	2	// Строчная буква
-#define CASE_VOWEL	4	// Гласная буква
-#define CASE_DIGIT	8	// Цифра
+inline constexpr auto CASE_UPPER = 1; // Прописная буква
+inline constexpr auto CASE_LOWER = 2; // Строчная буква
+inline constexpr auto CASE_VOWEL = 4; // Гласная буква
+inline constexpr auto CASE_DIGIT = 8; // Цифра
 
 // Последний конец строки в текущем абзаце
 
@@ -297,7 +297,7 @@ typedef struct {
 // Имя подпапки для картинок "<page>_files". Путь не включается.
 
 // Таблица алфавитов
-#define kMaxSizeAlphabet 63
+inline constexpr auto kMaxSizeAlphabet = 63;
 
 // Output options, set through ROUT_SetImportData; defined in rout_dll.cpp.
 struct RoutOptions
@@ -509,9 +509,9 @@ Bool MakeHOCR();
 #define FONT_ITALIC       16 // курсивный
 #define FONT_UNDERLINE    64 // подчеркнутый
 
-#define ALIGN_LEFT		2
-#define ALIGN_RIGHT		4
-#define ALIGN_CENTER	8
+inline constexpr auto ALIGN_LEFT = 2;
+inline constexpr auto ALIGN_RIGHT = 4;
+inline constexpr auto ALIGN_CENTER = 8;
 #define ALIGN_MASK		(ALIGN_LEFT | ALIGN_RIGHT | ALIGN_CENTER)
 
 //*****************************************************************

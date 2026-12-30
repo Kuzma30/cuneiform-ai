@@ -3,7 +3,7 @@
 
 #include "struct.h"
 
-#define MAX_LINE_COUNT 5000
+inline constexpr auto MAX_LINE_COUNT = 5000;
 
 // What RSTR keeps about the page being recognized (rcm.cpp).
 struct PageState

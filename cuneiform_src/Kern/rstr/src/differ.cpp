@@ -91,7 +91,7 @@ static void dif_inv_roof(cell *c,uchar noRoof,uchar roof); // Nick 05.9.00
 static void dif_f_t_inv_roof(cell *c1); // Nick 12.09.00
 static void dif_f_Ii_right_accent(cell *c1,uchar Ii); // Nick 13.09.00
 static void dif_j_i_bottom_accent(cell *c1 );
-#define SMALKEG 18
+constexpr auto SMALKEG = 18;
 
 void differ()
  {
@@ -273,8 +273,8 @@ static void dif_n_ri(cell *c)
   }
  }
 
-#define SMAXE 1
-#define SMINB 5
+constexpr auto SMAXE = 1;
+constexpr auto SMINB = 5;
 
 static void dif_BE(cell *c)
  {
@@ -310,7 +310,7 @@ static void dif_BE(cell *c)
  c->vers[1].let=0;
  }
 
-#define PROB_V_OK 170
+constexpr auto PROB_V_OK = 170;
 
 static void dif_vy(cell *c)
  {
@@ -376,7 +376,7 @@ static void dif_Sdol(cell *c)
  }
 
 #define PROBOK  210
-#define DELPROB  70
+constexpr auto DELPROB = 70;
 
 static void dif_add(cell *c)
  {
@@ -436,7 +436,7 @@ ret:
  }
 
 #define NLET    256
-#define PRADDOK 31000
+constexpr auto PRADDOK = 31000;
 
 static Bool compadd(cell *c)
  {
@@ -488,7 +488,7 @@ static Bool compadd(cell *c)
  return FALSE;
  }
 
-#define DELPRSAE 70
+constexpr auto DELPRSAE = 70;
 
 static void dif_sae(cell *c)
  {
@@ -559,7 +559,7 @@ static void dif_uv(cell *c)
   }
  }
 
-#define DELTA_O0 10
+constexpr auto DELTA_O0 = 10;
 
 static void dif_O0(cell *c)
  {

@@ -74,14 +74,14 @@ The following constants are restriction flags for special replacement table.
  ------------------------------------------------------------------------- */
 
 
-#define ANY_S  0x00   /*No restrictions                                */
+inline constexpr auto ANY_S = 0x00; /*No restrictions                                */
 #define BAD_S  0x01   /*Replacement applies only for notconfidentially
                         recognized symb                                */
 #define EMB_S  0x01   /*Replacement applies for a couple of symbs with
                         overlapped envelopes.                          */
-#define DEL_S  0x02   /* Only for delemeters.                          */
-#define WID_S  0x04   /* wide letter */
-#define FAX_M  0x10   /*Only for Fax recognition                       */
+inline constexpr auto DEL_S = 0x02; /* Only for delemeters.                          */
+inline constexpr auto WID_S = 0x04; /* wide letter */
+inline constexpr auto FAX_M = 0x10; /*Only for Fax recognition                       */
 
 /* -------------------------------------------------------------------------
    Some definitions for Spec dictionary and Spec Replacements Table.
@@ -91,7 +91,7 @@ The following constants are restriction flags for special replacement table.
 
 
 
-#define XOR_MASK  0x4a
+inline constexpr auto XOR_MASK = 0x4a;
 
 typedef struct
  {
@@ -108,9 +108,9 @@ typedef struct
   uchar  _unused;
  } ArtVH;
 
-#define  VOC  0
-#define BODY  2
-#define POST  3
+inline constexpr auto VOC = 0;
+inline constexpr auto BODY = 2;
+inline constexpr auto POST = 3;
 
 
 

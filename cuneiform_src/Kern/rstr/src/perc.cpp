@@ -120,28 +120,28 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 
 #define NUMBER      '#'
-#define PRO_NUMBER  0xC3
+constexpr auto PRO_NUMBER = 0xC3;
 #define PRO_NUM_PART '\x8b'
 
-#define BW_K_NOM     1
-#define BW_K_DENOM   2
-#define BH_K_NOM     1
-#define BH_K_DENOM   7
-#define EW_K_NOM     4
-#define EW_K_DENOM   5
-#define EH_K_NOM     4   //for percent
-#define EH_K_DENOM   5
-#define EH_K_NOM_N   11   //for number
-#define EH_K_DENOM_N 10
-#define  H_K_DENOM_N  8   //for number
+constexpr auto BW_K_NOM = 1;
+constexpr auto BW_K_DENOM = 2;
+constexpr auto BH_K_NOM = 1;
+constexpr auto BH_K_DENOM = 7;
+constexpr auto EW_K_NOM = 4;
+constexpr auto EW_K_DENOM = 5;
+constexpr auto EH_K_NOM = 4; //for percent
+constexpr auto EH_K_DENOM = 5;
+constexpr auto EH_K_NOM_N = 11; //for number
+constexpr auto EH_K_DENOM_N = 10;
+constexpr auto H_K_DENOM_N = 8; //for number
 
-#define LeftDust     1
-#define RightDust    2
+constexpr auto LeftDust = 1;
+constexpr auto RightDust = 2;
 
-#define RELIABLE_SL  220
-#define RELIABLE_O   210
-#define RELIABLE_NUM 200
-#define LIKE_O       100
+constexpr auto RELIABLE_SL = 220;
+constexpr auto RELIABLE_O = 210;
+constexpr auto RELIABLE_NUM = 200;
+constexpr auto LIKE_O = 100;
 #define middle(x) ((x)->r_col + ((x)->w>>1))
 
 

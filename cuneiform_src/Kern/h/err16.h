@@ -64,20 +64,20 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    #endif
 
    // common use error codes
-   #define ER_NONE                0   // all right
-   #define ER_NOMEMORY            -3  // lack of memory
-   #define ER_CANTOPEN            -6  // cannot open file
-   #define ER_CANTREAD            -7  // cannot read file
-   #define ER_CORRUPTED           -14 // data corrupted (file, internal structure)
-   #define ER_CURRENTLYDISABLED   -18 // attempt to do currently disabled action
-   #define ER_NOTREADY            -33 // abstract device still not ready
+   inline constexpr auto ER_NONE = 0; // all right
+   inline constexpr auto ER_NOMEMORY = -3; // lack of memory
+   inline constexpr auto ER_CANTOPEN = -6; // cannot open file
+   inline constexpr auto ER_CANTREAD = -7; // cannot read file
+   inline constexpr auto ER_CORRUPTED = -14; // data corrupted (file, internal structure)
+   inline constexpr auto ER_CURRENTLYDISABLED = -18; // attempt to do currently disabled action
+   inline constexpr auto ER_NOTREADY = -33; // abstract device still not ready
 
 
       // DLL specific
    //
    //#define ER_USERFIRST           -1024
 
-   #define ER_USERFIRST           -1024
+   inline constexpr auto ER_USERFIRST = -1024;
       // user's error coding convention:
       // #define ER_MY_ERROR1        (ER_USERFIRST - 1)
       // #define ER_MY_ERROR2        (ER_USERFIRST - 2)

@@ -69,9 +69,9 @@ typedef struct
 	} PRGTIME;
 
 // Флаги обновления контейнеров
-#define FLG_UPDATE_NO		0
+inline constexpr auto FLG_UPDATE_NO = 0;
 #define FLG_UPDATE			(uint32_t)-1
-#define FLG_UPDATE_CCOM		0x1
-#define FLG_UPDATE_CPAGE	0x2
+inline constexpr auto FLG_UPDATE_CCOM = 0x1;
+inline constexpr auto FLG_UPDATE_CPAGE = 0x2;
 
 #endif //_MPUMA_TIME_H_

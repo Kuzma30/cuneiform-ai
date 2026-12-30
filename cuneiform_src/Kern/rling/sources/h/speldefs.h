@@ -98,35 +98,35 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define SS_NEG_HALF_SPACE      0x1e
 #define SS_POS_HALF_SPACE      0x1f
 ///////////////////////////////////////////////////////////////////////////
-#define MAX_SHEET              1
-#define MAX_FRAGM              128
-#define TOO_MANY_FRAGMS        -2
-#define MAX_LINE_LTH           1000
-#define ALL                    1
-#define SIZE_NEW_SEGM          128
-#define EXIST                  1
-#define NONEXIST               0
+inline constexpr auto MAX_SHEET = 1;
+inline constexpr auto MAX_FRAGM = 128;
+inline constexpr auto TOO_MANY_FRAGMS = -2;
+inline constexpr auto MAX_LINE_LTH = 1000;
+inline constexpr auto ALL = 1;
+inline constexpr auto SIZE_NEW_SEGM = 128;
+inline constexpr auto EXIST = 1;
+inline constexpr auto NONEXIST = 0;
 #define RIGHT                  1
 #define LEFT                   0
-#define FRAGM_EL_TYPE          3
-#define END                    0x4f
-#define TAB                    0x09
-#define RETURN                 0x0D
+inline constexpr auto FRAGM_EL_TYPE = 3;
+inline constexpr auto END = 0x4f;
+inline constexpr auto TAB = 0x09;
+inline constexpr auto RETURN = 0x0D;
 #define DEL                    0x53
 #define NEW_LINE               1
-#define CONT_LINE              2
-#define FRAGM                  0
-#define SHEET                  1
-#define LINE                   2
+inline constexpr auto CONT_LINE = 2;
+inline constexpr auto FRAGM = 0;
+inline constexpr auto SHEET = 1;
+inline constexpr auto LINE = 2;
 #define YES                    1
 #define NO                     0
-#define LAST_LETTER            -1
+inline constexpr auto LAST_LETTER = -1;
 ///////#define BUFSIZE 8192
 #define MAX_STRING_LTH         80
-#define SPACE                  0x20
+inline constexpr auto SPACE = 0x20;
 #define ON                     1
 #define OFF                    0
-#define LARGE                  0
+inline constexpr auto LARGE = 0;
 #define UPPER                  0
 #define LOWER                  1
 #define OFF                    0
@@ -134,11 +134,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define DELTA                  50
 /////////////////////////////////////////////////////////////////////////////
-#define MAX_PARTS              16       /* max basic parts of object stored*/
-#define MAX_WORDS              32       /* max nmb of words to compare    */
+inline constexpr auto MAX_PARTS = 16; /* max basic parts of object stored*/
+inline constexpr auto MAX_WORDS = 32; /* max nmb of words to compare    */
 #define MAX_WORD_SIZE          32       /* max size of an inputing word   */
-#define OK                     1        /* standart reply of a function   */
-#define FAIL                   0        /* standart reply of a function   */
+inline constexpr auto OK = 1; /* standart reply of a function   */
+inline constexpr auto FAIL = 0; /* standart reply of a function   */
 //////////////////////////////////////////////////////////////////////////////
 //                    E D C O N V   C O N S T A N T S                      //
 //////////////////////////////////////////////////////////////////////////////
@@ -151,24 +151,24 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
                                            * user dictionaries. */
 #define All_dicts              3          /* word has to be checked according all
                                            * available dicts. */
-#define Stop                   2          /* proc reply: stop loop routine     */
-#define Ok                     1          /* proc reply: OK (cond is satisfied)*/
-#define No                     0          /* proc reply: BAD (not satisfied)   */
+inline constexpr auto Stop = 2; /* proc reply: stop loop routine     */
+inline constexpr auto Ok = 1; /* proc reply: OK (cond is satisfied)*/
+inline constexpr auto No = 0; /* proc reply: BAD (not satisfied)   */
 /**************************************************************************/
 /* VOCABULARY: constant definitions.                                      */
 /**************************************************************************/
-#define VOC_W                  1           /* write in vocabulary                 */
-#define VOC_R                  2           /* read from vocabulary (search in voc)*/
+inline constexpr auto VOC_W = 1; /* write in vocabulary                 */
+inline constexpr auto VOC_R = 2; /* read from vocabulary (search in voc)*/
 #ifdef ENGLISH_L
    #define MAX_VOC_SIZE        0xf000      /*  */
 #else
    #define MAX_VOC_SIZE        0x6000      /*  24K */
 #endif
-#define VOC_MEM_OVERFLOW       -2
-#define VOC_WRONG_ACCESS       -3
-#define VOC_ACCNT_OVERFLOW     -4
-#define VOC_ACCNT_ZERO         -5
-#define VOC_TOO_SMALL          -6      /* MAX_VOC_SIZE less then sizeof(vert) */
+inline constexpr auto VOC_MEM_OVERFLOW = -2;
+inline constexpr auto VOC_WRONG_ACCESS = -3;
+inline constexpr auto VOC_ACCNT_OVERFLOW = -4;
+inline constexpr auto VOC_ACCNT_ZERO = -5;
+inline constexpr auto VOC_TOO_SMALL = -6; /* MAX_VOC_SIZE less then sizeof(vert) */
 /**************************************************************************/
 typedef uchar byte;
 
@@ -501,7 +501,7 @@ typedef struct tab
 
 typedef struct letter LT;               /* code & probability of letter     */
 
-#define POS 0
+inline constexpr auto POS = 0;
 
 typedef struct stdhlt {
 /*    POS stdh;   */                     /*header                          */
@@ -584,12 +584,12 @@ struct vstate
 	uchar state;
 };
                   /*           Voc states definitions */
-#define VOC_CHANGED  0x01
+inline constexpr auto VOC_CHANGED = 0x01;
 
 typedef struct vstate voc_state;
 /**************************************************************************/
 
-#define MAX_VOC_NUMBER 2
+inline constexpr auto MAX_VOC_NUMBER = 2;
 
 typedef struct
 {
@@ -818,7 +818,7 @@ typedef struct super
 
 
 
-#define FIR_CHECKED 1               /*             spelling is done    */
+inline constexpr auto FIR_CHECKED = 1; /*             spelling is done    */
 
 char  *find_byte_flag(void);
 
@@ -832,22 +832,22 @@ char  *find_byte_flag(void);
   /* special position number used for to store artificialy constructed alts:*/
 #define SPEC_POS MAX_VIEW_SIZE
   /* min difference in probabilities to consider alts to be similar: */
-#define MIN_DIFF_PROB 8
+inline constexpr auto MIN_DIFF_PROB = 8;
   /* min prob to consider alt, pos,...  */
-#define PROB_MIN 100
+inline constexpr auto PROB_MIN = 100;
   /* prob allowed to use the estimation of alt, pos,...  */
-#define PROB_ALLOWED 199
+inline constexpr auto PROB_ALLOWED = 199;
   /* min prob to be sure in the back_recog result (BOX) */
   /* ...... ??       */
 //////////////////////////////////////////////////////////////////////////////
 // Diferences for correct words
 // Allex 26.04.99             rise MD_for_not_name
-#define PROB_TO_BRK           164   /* 152 */
-#define MD_for_name           50   /*  40 */
-#define MD_for_not_name       50   /*50 Lepik, 27 dec 93, 110  */
-#define MD_for_one_char       25
-#define MD_for_first_in_name  60
-#define MD_for_first          50
+inline constexpr auto PROB_TO_BRK = 164; /* 152 */
+inline constexpr auto MD_for_name = 50; /*  40 */
+inline constexpr auto MD_for_not_name = 50; /*50 Lepik, 27 dec 93, 110  */
+inline constexpr auto MD_for_one_char = 25;
+inline constexpr auto MD_for_first_in_name = 60;
+inline constexpr auto MD_for_first = 50;
 //////////////////////////////////////////////////////////////////////////////
                                 /* alternatives is less than this one,     */
                                 /* alternatives may be subsituted one by another*/
@@ -868,50 +868,50 @@ struct tifref
 /*              defines for spelling checker's FLAGS :                   */
 /* ===================================================================== */
   /* ASCII-codes' identification (see all_lt in spellfun.c) : */
-#define _BLK 2
-#define _SPC 3
-#define _WDV 4
-#define _TRM 5
-#define E_CP 6
-#define E_OD 7
-#define R_CP 8
-#define R_OD 9
-#define _APF 10
-#define _DIG 11
-#define _SP1 12
-#define _SP2 13
-#define E_DL 14
+inline constexpr auto _BLK = 2;
+inline constexpr auto _SPC = 3;
+inline constexpr auto _WDV = 4;
+inline constexpr auto _TRM = 5;
+inline constexpr auto E_CP = 6;
+inline constexpr auto E_OD = 7;
+inline constexpr auto R_CP = 8;
+inline constexpr auto R_OD = 9;
+inline constexpr auto _APF = 10;
+inline constexpr auto _DIG = 11;
+inline constexpr auto _SP1 = 12;
+inline constexpr auto _SP2 = 13;
+inline constexpr auto E_DL = 14;
 
   /* context flags (type): */
-#define T_CHEESE   0x01   /* this means part might  be a quantity */
-#define T_ALPHA    0x02   /* all alphabetic              */
-#define T_DIG      0x04   /* all digital                 */
-#define T_DELIM    0x08   /* an alt-delimiter            */
-#define T_CAP      0x10   /* all capitals must be or are */
-#define T_LOW      0x20   /* all low case must be or are */
-#define T_STMT     0x40   /* beg of sentence             */
-#define T_NAME     0x80   /* name                        */
+inline constexpr auto T_CHEESE = 0x01; /* this means part might  be a quantity */
+inline constexpr auto T_ALPHA = 0x02; /* all alphabetic              */
+inline constexpr auto T_DIG = 0x04; /* all digital                 */
+inline constexpr auto T_DELIM = 0x08; /* an alt-delimiter            */
+inline constexpr auto T_CAP = 0x10; /* all capitals must be or are */
+inline constexpr auto T_LOW = 0x20; /* all low case must be or are */
+inline constexpr auto T_STMT = 0x40; /* beg of sentence             */
+inline constexpr auto T_NAME = 0x80; /* name                        */
 
   /* newline, blank, alts, space, hyphen flags (type_sp): */
-#define T_LINE     0x01   /* new line begins here                      */
-#define T_BLANK    0x02   /* blank (originally)                        */
-#define T_MYBLANK  0x04   /* there is a blank (T_BLANK) assigned by me */
-#define T_SP1      0x08   /* suspected space&it's available            */
-#define T_SP2      0x10   /* suspected space&it's not avail            */
-#define T_HYPHEN   0x20   /* hyphen                                    */
-#define T_MIXED    0x40   /* mixed (alphabetic+digital)  */
+inline constexpr auto T_LINE = 0x01; /* new line begins here                      */
+inline constexpr auto T_BLANK = 0x02; /* blank (originally)                        */
+inline constexpr auto T_MYBLANK = 0x04; /* there is a blank (T_BLANK) assigned by me */
+inline constexpr auto T_SP1 = 0x08; /* suspected space&it's available            */
+inline constexpr auto T_SP2 = 0x10; /* suspected space&it's not avail            */
+inline constexpr auto T_HYPHEN = 0x20; /* hyphen                                    */
+inline constexpr auto T_MIXED = 0x40; /* mixed (alphabetic+digital)  */
 
 // 08-13-93 09:11pm, Mike
 // Added after Lepik.
-#define T_APF      0x80   /* apostrof ' occured                        */
+inline constexpr auto T_APF = 0x80; /* apostrof ' occured                        */
 
 
   /* change, spec repl, glue-cut, alts  - flags (type_art): */
-#define T_CHANGE   0x01   /* word change (only within dict intewrface) */
-#define T_REPL     0x02   /* special replacement                       */
-#define T_GC       0x04   /* glue-cut                                  */
-#define T_ALTS     0x08   /* alts available or not 1-st alts are considered*/
-#define T_BRK      0x10   /* fall a badly recognized symbol into  blank */
+inline constexpr auto T_CHANGE = 0x01; /* word change (only within dict intewrface) */
+inline constexpr auto T_REPL = 0x02; /* special replacement                       */
+inline constexpr auto T_GC = 0x04; /* glue-cut                                  */
+inline constexpr auto T_ALTS = 0x08; /* alts available or not 1-st alts are considered*/
+inline constexpr auto T_BRK = 0x10; /* fall a badly recognized symbol into  blank */
 /* ===================================================================== */
 /*               Spelling Checker Data Structure Chart                   */
 /* ===================================================================== */
@@ -1152,8 +1152,8 @@ typedef struct objstr {
           } SOBJ;
 
  /*                 Reading object status                                  */
- #define S_NEWOBJ 0
- #define S_OLDOBJ 1
+ inline constexpr auto S_NEWOBJ = 0;
+ inline constexpr auto S_OLDOBJ = 1;
 
 /* ============================================================ */
 /*  words to choose the best:                                   */
@@ -1266,7 +1266,7 @@ typedef struct partstr
 //  uchar cond_obj12r;/* cond12 for obj1&obj2 to check after  */
 // } ARTS;
 
-#define MAX_ARTS 41
+inline constexpr auto MAX_ARTS = 41;
 
 /* ====================================================================== */
 /* Multipliers for estimation of object, word, positions, letters         */
@@ -1274,35 +1274,35 @@ typedef struct partstr
 /* ====================================================================== */
 /*                      Object rejection multipliers:                     */
 /* ====================================================================== */
-#define RMobj_no        67
-#define RMobj_max_blank 3
-#define RMobj_min_lth   2
+inline constexpr auto RMobj_no = 67;
+inline constexpr auto RMobj_max_blank = 3;
+inline constexpr auto RMobj_min_lth = 2;
 
-#define MINlth_for_space 3      /* Min lth of part to convert appropriate   */
+inline constexpr auto MINlth_for_space = 3; /* Min lth of part to convert appropriate   */
                 /* Susp space into space if another bounding*/
                 /* part was not found.                     */
 
 
-#define RMobj_blank_pen 100
-#define RMobj_spsp_pen  40
+inline constexpr auto RMobj_blank_pen = 100;
+inline constexpr auto RMobj_spsp_pen = 40;
 /* ====================================================================== */
 /*                      Part rejection multipliers:                       */
 /* ====================================================================== */
 
 /*
 */
-#define RMpart_blank_pen 80
+inline constexpr auto RMpart_blank_pen = 80;
 
-#define RMpart_artno  45
-#define RMpart_art_max_blank 2
+inline constexpr auto RMpart_artno = 45;
+inline constexpr auto RMpart_art_max_blank = 2;
 #define RMpart_art_minlth_low RMobj_min_lth+1
 #define RMpart_art_minlth_cap RMobj_min_lth+2
 #define RMpart_art_minlth_nam RMobj_min_lth+2
 /* ====================================================================== */
 /*                      Word rejection multipliers:                       */
 /* ====================================================================== */
-#define RMwrd_stop 261
-#define RMwrd_no   241
+inline constexpr auto RMwrd_stop = 261;
+inline constexpr auto RMwrd_no = 241;
 #define RMwrd_minlth_low RMobj_min_lth
 
 #define RMwrd_minlth_cap RMobj_min_lth+1
@@ -1311,31 +1311,31 @@ typedef struct partstr
 #define RMwrd_minlth_cap RMobj_min_lth
 #define RMwrd_minlth_nam RMobj_min_lth
   */
-#define RMwrd_bad_alt_nmb 80
-#define RMwrd_low_alt_nmb  40
-#define RMwrd_dif_alt_wt   20
-#define RMwrd_repl_alt     10  /* negative: special replacement done      */
-#define RMwrd_gc_alt       15  /* negative: glue-cut            done      */
+inline constexpr auto RMwrd_bad_alt_nmb = 80;
+inline constexpr auto RMwrd_low_alt_nmb = 40;
+inline constexpr auto RMwrd_dif_alt_wt = 20;
+inline constexpr auto RMwrd_repl_alt = 10; /* negative: special replacement done      */
+inline constexpr auto RMwrd_gc_alt = 15; /* negative: glue-cut            done      */
 /* ====================================================================== */
 /*                      Object evaluation multipliers:                    */
 /* ====================================================================== */
 /* ====================================================================== */
 /*                      Word evaluation multipliers:                      */
 /* ====================================================================== */
-#define VMwrd_min  15       /* positive - negative (min to accept)     */
-#define VMwrd_sure 25       /* positive - negative (mark+mark_doubt)   */
+inline constexpr auto VMwrd_min = 15; /* positive - negative (min to accept)     */
+inline constexpr auto VMwrd_sure = 25; /* positive - negative (mark+mark_doubt)   */
                 /* (min to be sure if no alternative words)*/
-#define VMwrd_bad_alt_nmb  10  /* negative */
-#define VMwrd_low_alt_nmb   5 /*8*/  /* negative */
+inline constexpr auto VMwrd_bad_alt_nmb = 10; /* negative */
+inline constexpr auto VMwrd_low_alt_nmb = 5; /*8*/  /* negative */
 #define VMwrd_voc_prob     70  /* 60*/  /* positive -- Lepik set up to 60 from 50
                 * due to stdc20-8  (INMOS                */
-#define VMwrd_contxt_ok     9  /* positive: context of word = cont of obj */
-#define VMwrd_dif_alt_wt    6  /* negative */
-#define VMwrd_repl_alt      5  /* negative: special replacement done      */
-#define VMwrd_gc_alt        7  /* negative: glue-cut            done      */
-#define VMwrd_change        5  /* negative: change of word      done      */
-#define VMwrd_delim        30  /* negative: delimeter in a word chain     */
-#define VMwrd_alts          2  /* negative: not first alts are presented  */
+inline constexpr auto VMwrd_contxt_ok = 9; /* positive: context of word = cont of obj */
+inline constexpr auto VMwrd_dif_alt_wt = 6; /* negative */
+inline constexpr auto VMwrd_repl_alt = 5; /* negative: special replacement done      */
+inline constexpr auto VMwrd_gc_alt = 7; /* negative: glue-cut            done      */
+inline constexpr auto VMwrd_change = 5; /* negative: change of word      done      */
+inline constexpr auto VMwrd_delim = 30; /* negative: delimeter in a word chain     */
+inline constexpr auto VMwrd_alts = 2; /* negative: not first alts are presented  */
 /* ====================================================================== */
 /*                      Position evaluation multipliers:                  */
 /* ====================================================================== */
@@ -1360,8 +1360,8 @@ typedef struct partstr
 //#define list sp_list
 //#define tableBOX sp_tableBOX
 
-#define  TWICE_ERR          0x3   /* spelling rerun on the page */
-#define  WRONG_FILE         0x5   /* incorrect ed-file */
+inline constexpr auto TWICE_ERR = 0x3; /* spelling rerun on the page */
+inline constexpr auto WRONG_FILE = 0x5; /* incorrect ed-file */
 /************************************************************/
 /****                   STATISTIC COLLECTION             ****/
 /************************************************************/

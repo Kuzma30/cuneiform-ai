@@ -153,11 +153,11 @@ int16_t find_word()
 return 1;
 }
 
-#define SMAX_PROB 240
-#define PROB_OK   170
+constexpr auto SMAX_PROB = 240;
+constexpr auto PROB_OK = 170;
 #define MIN_PROB  150
-#define MID_PROB  200
-#define ok_K_hgt  10
+constexpr auto MID_PROB = 200;
+constexpr auto ok_K_hgt = 10;
 static uchar ruslet[]  ="\x89\x96\x93\x8a\x85\x8d\x83\x98\x99\x87\x95\x9a\x94\x9b\x82\x80\x8f\x90\x8e\x8b\x84\x86\x9d\x9f\x97\x91\x8c\x88\x92\x9c\x81\x9e\xe3\xa5\xeb\xa0\xae\xef\xa8\xee";
 //					   "ЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЭЯЧСМИТЬБЮуеыаояию"
 /***************************************************************/

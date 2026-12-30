@@ -115,7 +115,7 @@ void cell_to_svcell(cell *c);
 static int16_t rec_own(cell *,s_glue *,int16_t,int16_t,int16_t,pint16_t);
 static int16_t forbid_stick_cut(cell *,cut_pos *,int16_t);
 
-#define TUR_PALKA_POROG 211
+constexpr auto TUR_PALKA_POROG = 211;
 
 extern uchar language;
 static int16_t  dust_monus;

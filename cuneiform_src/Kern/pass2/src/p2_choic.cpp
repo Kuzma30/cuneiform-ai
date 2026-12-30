@@ -321,8 +321,8 @@ static int MixedProbs(RecVersions *old, RecVersions *ver) {
 }
 ///////////////////
 
-#define POROG_NICE_FON 245    // was 250
-#define POROG_NOTBAD_FON 220  // was 207
+constexpr auto POROG_NICE_FON = 245; // was 250
+constexpr auto POROG_NOTBAD_FON = 220; // was 207
 static int AddFonVersions(RecVersions *old, RecVersions *ver) {
 	int oldProb = old->Alt[0].Prob;
 	int j, i;
@@ -655,8 +655,8 @@ int32_t p2_leoMixture(CSTR_rast rast, RecVersions *old, RecVersions *ver,
 	return 0;
 }
 /////////////////
-#define POROG_PALKA 6
-#define POROG_1_PALKA 190  // was 180
+constexpr auto POROG_PALKA = 6;
+constexpr auto POROG_1_PALKA = 190; // was 180
 static const char Palki[] = "![]()1Ifiltr";
 static Bool32 IsInPalki(uchar cc) // 15.09.2000
 {

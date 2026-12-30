@@ -75,7 +75,7 @@ int16_t recogij(cell *C, cell **org_cells, int16_t N, uchar cut_fl,
 
 extern uchar mwInput[];
 
-#define LINE_WIDTH 8000            //line length in pixels
+constexpr auto LINE_WIDTH = 8000; //line length in pixels
 #define LINE_HEIGHT RASTER_HEIGHT
 #define MAXINT16 0x7FFF
 

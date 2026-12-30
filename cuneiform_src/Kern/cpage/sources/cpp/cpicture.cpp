@@ -133,7 +133,7 @@ CPAGE_FUNC(Bool32)  CPAGE_PictureGetPlace(CPAGE_page hPage,CPAGE_block hPicture,
 return rc;
 }
 //###########################################
-#define MAXDIFF 0 // максимальное расхождение в координатах при определении верт или гор.
+constexpr auto MAXDIFF = 0; // максимальное расхождение в координатах при определении верт или гор.
 //При значениях >0 работает неверно при заполнении массивов lpVer и lpHor при коротких линиях !!! Art
 
 static int _cdecl CompareLong( const void *arg1, const void *arg2 ){long a = *(const long*)arg1, b = *(const long*)arg2; return (a > b) - (a < b);} // difference truncated to int on LP64

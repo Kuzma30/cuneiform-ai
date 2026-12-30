@@ -104,7 +104,7 @@ typedef struct _HorizontalBarRecord HORIZONTAL_BAR_RECORD;
  *   Representative letter height accounting                                *
  ***************************************************************************/
 /*
-# define HEIGHTES_MEMORY_ALLOCATION_QUANTUM  256
+constexpr auto HEIGHTES_MEMORY_ALLOCATION_QUANTUM = 256;
 
 static Bool CalculateLetterRepresentativeHeight (void)
 {

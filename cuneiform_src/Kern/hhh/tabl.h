@@ -97,7 +97,7 @@ struct SUB_ALLOC
   long Size = 0;				// the length of them all
 };
 
-#define SIZE_SEGL 65500L
+inline constexpr auto SIZE_SEGL = 65500L;
 
 //Задание априорной информации о структуре таблиц
 //---Иерархия линий(=> и бланка) по типам линий
@@ -157,21 +157,21 @@ typedef struct hCONTENT
                      //коды или NULL
 } CONTENT;
 #endif
-#define IN_NO -30000
+inline constexpr auto IN_NO = -30000;
 //Содержимое графы
-#define ALG_BEG 0
-#define ALG_END 1
-#define ALG_CENTER 2
-#define TRUEinBLOCK 2
+inline constexpr auto ALG_BEG = 0;
+inline constexpr auto ALG_END = 1;
+inline constexpr auto ALG_CENTER = 2;
+inline constexpr auto TRUEinBLOCK = 2;
 //Типы узлов
-#define ROOT 0
-#define TXT  1
-#define CELL 2
-#define CELL_CAPT 3
-#define HIER_V 4
-#define HIER_H 5
+inline constexpr auto ROOT = 0;
+inline constexpr auto TXT = 1;
+inline constexpr auto CELL = 2;
+inline constexpr auto CELL_CAPT = 3;
+inline constexpr auto HIER_V = 4;
+inline constexpr auto HIER_H = 5;
 
-#define INDEF -32000
+inline constexpr auto INDEF = -32000;
 
 #ifndef DEMO
 typedef struct hINF_CELL

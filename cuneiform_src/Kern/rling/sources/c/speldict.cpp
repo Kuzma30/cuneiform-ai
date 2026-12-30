@@ -105,7 +105,7 @@ static int16_t chkfill(KEYTYPE * word, int16_t cnt, LTIMG * wrddef[], int16_t ga
 
 /* -- Macro -- */
 
-#define HAVE_BLANK 2
+constexpr auto HAVE_BLANK = 2;
 
 /* -- Data -- */
 
@@ -127,14 +127,14 @@ static uchar *ndptr; /* pointer to current vertex in  */
 /*************************************************************************/
 /* -- Pointer tree node head fields. -------------------------------- */
 
-#define VERTV_SIZE      1
+constexpr auto VERTV_SIZE = 1;
 #define VERTV_CONT(p)   ((uint16_t)((*(p))&0x01))       /* Boolean */
 #define VERTV_NOTERM(p) ((uint16_t)((*(p))&0x02))       /* Boolean */
 #define VERTV_KEY(p)    ((char)((*(p)) >> 2))       /* char */
 
 /* -- Positional tree node fields. ---------------------------------- */
 
-#define VERTP_SIZE      3
+constexpr auto VERTP_SIZE = 3;
 #define VERTP_EXIST(p)  ((uint16_t)((*(p))&0x04))       /* Boolean */
 #define VERTP_SHIFT0(p) ((uint16_t)((*(p)) >> 3))       /* uint16_t */
 #define VERTP_SHIFT1(p) ((uint16_t)(*(p+1)))            /* uint16_t */
@@ -142,7 +142,7 @@ static uchar *ndptr; /* pointer to current vertex in  */
 
 /* -- Pointer tree node postfics fields. ---------------------------- */
 
-#define POSTFICS_SIZE       2
+constexpr auto POSTFICS_SIZE = 2;
 #define POSTFICS_CONT       VERTV_CONT              /* Boolean */
 #define POSTFICS_TAIL(p)    ((uint16_t)((*(p))&0x02))   /* Boolean */
 #define POSTFICS_ACCNT(p)   ((uint16_t)((*(p))&0x04))   /* Boolean */
@@ -151,7 +151,7 @@ static uchar *ndptr; /* pointer to current vertex in  */
 
 /* -- Pointer tree node account fields. ----------------------------- */
 
-#define ACCOUNT_SIZE        1
+constexpr auto ACCOUNT_SIZE = 1;
 #define ACCOUNT_WRDTERM(p)  ((uint16_t)((*(p))&0x08))   /* Boolean */
 #define ACCOUNT_FREQ(p)     ((uint16_t)((*(p)) >> 5))   /* uint16_t */
 
@@ -457,7 +457,7 @@ int16_t test_tail(uchar * ptr, int16_t * accounter, int16_t * tailmaxl, LTIMG * 
 /* the tail variant with the number varnum.                              */
 /*************************************************************************/
 
-#define MASK 0x1L
+constexpr auto MASK = 0x1L;
 
 int16_t comp_tail(int16_t varnum, int16_t rest, int16_t cnt, KEYTYPE * wptr, int16_t * tailmaxl,
 		LTIMG * wrddef[], int16_t * tailfound) {

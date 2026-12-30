@@ -74,7 +74,7 @@ typedef struct
 
 /////////////////////
 
-#define NONE    -1
+inline constexpr auto NONE = -1;
 #define	FALSE	0
 #define	TRUE	1
 
@@ -128,8 +128,8 @@ typedef struct
                       };
 #endif
 
-#define MAX_NM  8
-#define  LIMI  60
+inline constexpr auto MAX_NM = 8;
+inline constexpr auto LIMI = 60;
 
 
 

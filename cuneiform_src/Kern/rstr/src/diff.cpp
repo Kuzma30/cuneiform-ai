@@ -552,7 +552,7 @@ int16_t ij_test(cell *c)
  return 1;
  }
 
-#define TRPROB 50
+constexpr auto TRPROB = 50;
 // OLEG : SERBIAN PASS4
 /*static*/ int16_t ij_dot(cell *c)
  {
@@ -1155,7 +1155,7 @@ static int16_t upper_right_line(cell *c)
 
 /////////////
 // Nick 18.06.2002
-#define MAX_UPR 32
+constexpr auto MAX_UPR = 32;
 static int16_t upper_right_angle(cell *c)
  {
  lnhead *line;

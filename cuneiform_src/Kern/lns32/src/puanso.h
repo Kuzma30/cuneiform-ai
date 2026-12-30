@@ -72,7 +72,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    #	include "paraline.h"
    #endif
 
-   #define STRANGE_PHI   10             // ?
+   inline constexpr auto STRANGE_PHI = 10; // ?
    #define ZERO_DIVIDER  0.001          // ???
 
 	//#define HLINE_

@@ -68,7 +68,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef _SPECPRJ_H_
 #define _SPECPRJ_H_
 
-#define SPEC_PRJ_GIP	1
-#define SPEC_PRJ_CONS	2
+inline constexpr auto SPEC_PRJ_GIP = 1;
+inline constexpr auto SPEC_PRJ_CONS = 2;
 
 #endif

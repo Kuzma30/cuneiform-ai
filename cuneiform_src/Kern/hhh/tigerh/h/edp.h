@@ -68,7 +68,7 @@
 #define GOOD_PROB	70
 
 /* Scan codes for keyboard */
-#define ENTER      0x1c
+inline constexpr auto ENTER = 0x1c;
 #define F1	   0x3b
 #define F2	   0x3c
 #define F3	   0x3d

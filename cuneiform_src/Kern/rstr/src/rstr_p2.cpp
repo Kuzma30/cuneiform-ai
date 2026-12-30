@@ -1308,8 +1308,8 @@ static int32_t IsTwinCluster(int nClus, uchar name, uchar *tName)
 #define v_bs2 2   // на второй
 #define v_bs3 4
 ////////////////
-#define v_capital 2
-#define v_small   1
+constexpr auto v_capital = 2;
+constexpr auto v_small = 1;
 //
 typedef struct tagParamRecogSize
 {

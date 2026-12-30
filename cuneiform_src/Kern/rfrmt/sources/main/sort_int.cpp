@@ -71,9 +71,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 static  int  w ;
 static  int  (*c)(char *, char *);
 
-#define MAX_KEY_SIZE 100
+constexpr auto MAX_KEY_SIZE = 100;
 static  char  flip_buffer[MAX_KEY_SIZE+4] ; /*¬ ЄбЁ¬ «. а §¬Ґа. н«-в  ¤ ­­ле*/
-#define MAX__DEPTH 300 /* Maximal depth of recursion */
+constexpr auto MAX__DEPTH = 300; /* Maximal depth of recursion */
 static char* base_arr[MAX__DEPTH] ; /* base buffer */
 static int num_arr[MAX__DEPTH] ; /* num buffer */
 static char **base_ptr, **base_start_ptr, **base_end_ptr ;

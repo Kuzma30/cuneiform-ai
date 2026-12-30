@@ -69,7 +69,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #pragma pack (push,8)
 
-#define CPAGE_MAXNAME 260
+inline constexpr auto CPAGE_MAXNAME = 260;
 
 #ifndef _Not_Cpagetyps  // Almi 30.08.00
 #include "cpagetyps.h"
@@ -127,8 +127,8 @@ DEC_FUN(void  ,  CPAGE_SetBlockUserNum,(CPAGE_page page,CPAGE_block block,uint32
 DEC_FUN(uint32_t,  CPAGE_GetBlockFlags,(CPAGE_page page,CPAGE_block block));
 DEC_FUN(void  ,  CPAGE_SetBlockFlags,(CPAGE_page page,CPAGE_block block,uint32_t flags));
 //Paul 09-08-99
-#define CPAGE_BLOCK_USER       0x1  //выделен пользователем
-#define CPAGE_BLOCK_UNCERTAIN  0x2  //грязь или нет ?
+inline constexpr auto CPAGE_BLOCK_USER = 0x1; //выделен пользователем
+inline constexpr auto CPAGE_BLOCK_UNCERTAIN = 0x2; //грязь или нет ?
 //
 DEC_FUN(Bool32,  CPAGE_SetBlockData,(CPAGE_page page,CPAGE_block block, CPAGE_type Type, void * lpData, uint32_t Size));
 DEC_FUN(uint32_t,  CPAGE_GetBlockData,(CPAGE_page page,CPAGE_block block, CPAGE_type Type, void * lpData, uint32_t Size));

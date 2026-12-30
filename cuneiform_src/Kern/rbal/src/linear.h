@@ -132,8 +132,8 @@ int16_t  types_of_vers(CSTR_rast );
 int16_t  types_byBOX(CSTR_rast );
 void set_difflg(CSTR_rast , int16_t filter);
 
-#define f_cut 1
-#define f_retain 0xc0
+inline constexpr auto f_cut = 1;
+inline constexpr auto f_retain = 0xc0;
 
 
 

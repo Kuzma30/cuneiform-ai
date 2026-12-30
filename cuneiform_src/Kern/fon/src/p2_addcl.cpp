@@ -111,12 +111,12 @@ int16_t ReadAllFromWr(char  *name,uchar *buf,int16_t size,int16_t *nClu,char *mo
 void MakRas(char *inp,const char *ras,int16_t point);
 int16_t GetNumSym(char *NameWr);
 
-#define MAXWELHAU  16
-#define MAXWELSYM  2048    // maximal number old clusters
+constexpr auto MAXWELHAU = 16;
+constexpr auto MAXWELSYM = 2048; // maximal number old clusters
 
 #define SIGNAL_START    12
 #define SIGNAL_CLUSTER  50
-#define SIGNAL_ADD       5
+constexpr auto SIGNAL_ADD = 5;
 // 3- for st.cluster, reorder, accept
 #define SIGNAL_SAVE     30
 void   Signal(void);
@@ -179,7 +179,7 @@ int16_t DistRasBit(puchar r,int16_t w,int16_t h,     // b/w bitmap
 		 int16_t xo,int16_t yo,int16_t bdist);
 
 
-#define POROGWH 8     // we add two rows & columns !
+constexpr auto POROGWH = 8; // we add two rows & columns !
 /***********************/
 // porog - for same letters
 // porog2 - for other names

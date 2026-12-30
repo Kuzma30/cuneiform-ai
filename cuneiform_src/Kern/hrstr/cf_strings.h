@@ -75,20 +75,20 @@ typedef struct _String STRING;
 
 /* Flags of string */
 
-# define SF_NULL                       0x00
+inline constexpr auto SF_NULL = 0x00;
 
 /* Internal flags */
 
-# define SF_RECT_ACCOUNTED             0x01
-# define SF_REPRESENTATION_ACCOUNTED   0x02
-# define SF_NEED_UPDATE                0x04
-# define SF_NEED_DELETE                0x08
-# define SF_DONT_VBREAK                0x10
+inline constexpr auto SF_RECT_ACCOUNTED = 0x01;
+inline constexpr auto SF_REPRESENTATION_ACCOUNTED = 0x02;
+inline constexpr auto SF_NEED_UPDATE = 0x04;
+inline constexpr auto SF_NEED_DELETE = 0x08;
+inline constexpr auto SF_DONT_VBREAK = 0x10;
 
 /* External flags */
 
-# define SF_SPECIAL                    0x20
-# define SF_VERTCUT                    0x40
+inline constexpr auto SF_SPECIAL = 0x20;
+inline constexpr auto SF_VERTCUT = 0x40;
 
 struct _String {
 	STRING *pNext;

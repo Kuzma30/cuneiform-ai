@@ -133,14 +133,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    LEO_FUNC(char *) LEOGetMetName(int32_t method, char *met_name);
    LEO_FUNC(int16_t)  LEOGetErr(void);
       // Err16.h defined codes or one of the next
-         #define ER_LEO_NO_ERROR       0
-         #define ER_LEO_NULL_OBJECT    1
-         #define ER_LEO_SMALL_OBJECT   2
-         #define ER_LEO_LARGE_OBJECT   3
-         #define ER_LEO_NOINIT_R35     4
-         #define ER_LEO_NOINIT_IND     7
-         #define ER_LEO_NOINIT_EVN     8
-         #define ER_LEO_OPEN           10
+         inline constexpr auto ER_LEO_NO_ERROR = 0;
+         inline constexpr auto ER_LEO_NULL_OBJECT = 1;
+         inline constexpr auto ER_LEO_SMALL_OBJECT = 2;
+         inline constexpr auto ER_LEO_LARGE_OBJECT = 3;
+         inline constexpr auto ER_LEO_NOINIT_R35 = 4;
+         inline constexpr auto ER_LEO_NOINIT_IND = 7;
+         inline constexpr auto ER_LEO_NOINIT_EVN = 8;
+         inline constexpr auto ER_LEO_OPEN = 10;
 
 
    LEO_FUNC(int32_t)  LEOGetCPU(void);

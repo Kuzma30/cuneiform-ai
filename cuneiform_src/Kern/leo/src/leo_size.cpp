@@ -146,9 +146,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define MAX_HEIGHT 128
 #define MAX_WIDTH  256
 #define POROG_HEIGHT 5
-#define POROG_WIDTH  2
-#define MIN_STAT     2  // minimal need for statistic
-#define MIN_STAT_ONE 1  // need for one letter stat.
+constexpr auto POROG_WIDTH = 2;
+constexpr auto MIN_STAT = 2; // minimal need for statistic
+constexpr auto MIN_STAT_ONE = 1; // need for one letter stat.
 
 #include <stdlib.h>
 #include <string.h>
@@ -165,8 +165,8 @@ static int letCount[256];
 
 // 6.10.1998 - Nick
 static int allMetka[MAX_HEIGHT];
-#define METKA_DIGIT  1
-#define METKA_LETTER 2
+constexpr auto METKA_DIGIT = 1;
+constexpr auto METKA_LETTER = 2;
 //
 
  static int allSize=0;

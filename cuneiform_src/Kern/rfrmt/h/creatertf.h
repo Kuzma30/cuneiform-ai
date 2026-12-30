@@ -70,37 +70,37 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "recdefs.h"
 #include "compat_defs.h"
 
-#define TIRE                  0x97        //'-'
+inline constexpr auto TIRE = 0x97; //'-'
 
 //Fragment output types
-#define FOT_SINGLE            0
-#define FOT_FRAME             1
+inline constexpr auto FOT_SINGLE = 0;
+inline constexpr auto FOT_FRAME = 1;
 
 //Fragment types
-#define FT_TEXT               0
-#define FT_FRAME              1
-#define FT_TABLE              2
-#define FT_PICTURE            3
+inline constexpr auto FT_TEXT = 0;
+inline constexpr auto FT_FRAME = 1;
+inline constexpr auto FT_TABLE = 2;
+inline constexpr auto FT_PICTURE = 3;
 
 //HorizontalColumn types
-#define HC_SingleTerminal     0
-#define HC_AllTerminal        1
-#define HC_FrameAndColumn     2
-#define HC_AllFrame           3
-#define HC_ONLY_PICTURE_TABLE 4
+inline constexpr auto HC_SingleTerminal = 0;
+inline constexpr auto HC_AllTerminal = 1;
+inline constexpr auto HC_FrameAndColumn = 2;
+inline constexpr auto HC_AllFrame = 3;
+inline constexpr auto HC_ONLY_PICTURE_TABLE = 4;
 
-#define MaxFontSize           72
-#define DefFontSize           24
-#define MAX_BUFFER_SIZE       2048
-#define ChangedKeglSize       6
+inline constexpr auto MaxFontSize = 72;
+inline constexpr auto DefFontSize = 24;
+inline constexpr auto MAX_BUFFER_SIZE = 2048;
+inline constexpr auto ChangedKeglSize = 6;
 
 //       wFont bits
-#define TG_EDW_SERIF          1      //сериф.
-#define TG_EDW_GELV           2      //без сериф.
-#define TG_EDW_BOLD           4
-#define TG_EDW_ITALIC         16
-#define TG_EDW_UNDERLINE      64
-#define TG_EDW_NARROW         128     // user defined
+inline constexpr auto TG_EDW_SERIF = 1; //сериф.
+inline constexpr auto TG_EDW_GELV = 2; //без сериф.
+inline constexpr auto TG_EDW_BOLD = 4;
+inline constexpr auto TG_EDW_ITALIC = 16;
+inline constexpr auto TG_EDW_UNDERLINE = 64;
+inline constexpr auto TG_EDW_NARROW = 128; // user defined
 
 #define NOBOLD                0x0004
 #define NOCURSIV              0x0008
@@ -112,20 +112,20 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define USE_FRAME             0x0002   // use only frames
 
 // Size A4
-#define DefaultWidthPage      11906
-#define DefaultHeightPage     16838
+inline constexpr auto DefaultWidthPage = 11906;
+inline constexpr auto DefaultHeightPage = 16838;
 
-#define DefMargL              1800 // Left   margin in twips    (the default is 1800).
-#define DefMargR              1800 // Right  margin in twips    (the default is 1800).
-#define DefMargT              1440 // Top    margin in twips    (the default is 1440).
-#define DefMargB              1440 // Bottom margin in twips    (the default is 1440).
+inline constexpr auto DefMargL = 1800; // Left   margin in twips    (the default is 1800).
+inline constexpr auto DefMargR = 1800; // Right  margin in twips    (the default is 1800).
+inline constexpr auto DefMargT = 1440; // Top    margin in twips    (the default is 1440).
+inline constexpr auto DefMargB = 1440; // Bottom margin in twips    (the default is 1440).
 
-#define RTF_TP_LEFT_ALLIGN           0 //- выравниваение по левому краю
-#define	RTF_TP_RIGHT_ALLIGN          1 //- выравнивание по правому краю
-#define RTF_TP_LEFT_AND_RIGHT_ALLIGN 2 //- выравнивание по ширине
-#define RTF_TP_CENTER                3 //- выравнивание по центру
-#define RTF_TP_ONE                   4 //- каждая строка состоит из одного слова, выравнивание левому краю
-#define RTF_TP_TYPE_LINE             5 //- список
+inline constexpr auto RTF_TP_LEFT_ALLIGN = 0; //- выравниваение по левому краю
+inline constexpr auto RTF_TP_RIGHT_ALLIGN = 1; //- выравнивание по правому краю
+inline constexpr auto RTF_TP_LEFT_AND_RIGHT_ALLIGN = 2; //- выравнивание по ширине
+inline constexpr auto RTF_TP_CENTER = 3; //- выравнивание по центру
+inline constexpr auto RTF_TP_ONE = 4; //- каждая строка состоит из одного слова, выравнивание левому краю
+inline constexpr auto RTF_TP_TYPE_LINE = 5; //- список
 
 class  CRtfSector;
 class  CRtfFragment;

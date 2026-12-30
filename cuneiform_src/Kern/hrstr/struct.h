@@ -70,7 +70,7 @@
 #define WORLD_MAX_RESOLUTION    400
 #endif
 
-#define LPOOL_SIZE                  8000
+inline constexpr auto LPOOL_SIZE = 8000;
 #define RASTER_MAX_HEIGHT               63
 #define RASTER_MAX_WIDTH                128
 #define SMALL_SIZE                          8

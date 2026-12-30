@@ -72,7 +72,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "roots.h"
 #include "layout.h"
 
-#define max_po_li 1000
+constexpr auto max_po_li = 1000;
 
 
 ////////////// KERNEL //////////////////

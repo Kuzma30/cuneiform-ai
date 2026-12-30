@@ -85,7 +85,7 @@ using namespace std;
 #define MB_STYLE( flags ) (flags & 0x0000000f)
 #define MB_ICON( flags ) (flags & 0x000000f0)
 
-#define RPD_ENWND_OK            0x00000001
+#define RPD_ENWND_OK 0x00000001
 #define RPD_ENWND_CANCEL  0x00000002
 #define RPD_ENWND_ABORT    0x00000004
 #define RPD_ENWND_RETRY     0x00000008

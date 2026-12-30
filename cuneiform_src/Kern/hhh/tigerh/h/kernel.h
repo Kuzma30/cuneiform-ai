@@ -55,9 +55,9 @@
  */
 
 //	TIGER run options
-#define FORCE_ONE_COLUMN     2
-#define DOTMATRIX           16
-#define BCRLOUT             64
+inline constexpr auto FORCE_ONE_COLUMN = 2;
+inline constexpr auto DOTMATRIX = 16;
+inline constexpr auto BCRLOUT = 64;
 
 //	Kernel functions
 Bool kernel_init(void);

@@ -61,7 +61,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ccom.h"
 #include "cpage.h"
 
-#define MAX_STR_COUNT 100
+inline constexpr auto MAX_STR_COUNT = 100;
 
 class SpecialString;
 

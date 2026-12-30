@@ -157,7 +157,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	  uchar  palkiLeo;   // вход != 0 - распознавать палки по ЛЕО
 	} FonSpecInfo;
 
-#define MAXCHECKALT 4
+inline constexpr auto MAXCHECKALT = 4;
 	// информация о результатах проверки символа
 	typedef struct tagFonTestInfo {
 		int16_t nClust; // какой кластер
@@ -197,19 +197,19 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	/////////
 	// ПАРАМЕТРЫ КЛАСТЕРИЗАЦИИ ///
 	// кластеризовать и рукописные символы
-#define FONCLU_ClusterHand  0x4000
+inline constexpr auto FONCLU_ClusterHand = 0x4000;
 	// в одной строке может быть много шрифтов
-#define FONCLU_MultiFontRow 0x2000
+inline constexpr auto FONCLU_MultiFontRow = 0x2000;
 	// сохранять как файл .clu
-#define FONCLU_SaveAsClu    0x1000
+inline constexpr auto FONCLU_SaveAsClu = 0x1000;
 	// сохранять все кластеры - не искать шрифты
-#define FONCLU_NotFonts     0x800
+inline constexpr auto FONCLU_NotFonts = 0x800;
 	// сохранять даже слабые кластеры
-#define FONCLU_SaveWeak     0x400
+inline constexpr auto FONCLU_SaveWeak = 0x400;
 	// добавлять к уже имеющимся кластерам
-#define FONCLU_AddClu       0x200
+inline constexpr auto FONCLU_AddClu = 0x200;
     // входной файл - файл растров (tiger format)
-#define FONCLU_InputR       0x100
+inline constexpr auto FONCLU_InputR = 0x100;
 	// маска для порога
-#define FONCLU_Threshold    0xFF
+inline constexpr auto FONCLU_Threshold = 0xFF;
 #endif

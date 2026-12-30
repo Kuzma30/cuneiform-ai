@@ -83,7 +83,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 static int16_t my_Ps;
 
 BoxState box_st;
-#define WIDE5x3  170
+constexpr auto WIDE5x3 = 170;
 static servBOX SBOX5x3;
 static uchar  bool5x3;
 

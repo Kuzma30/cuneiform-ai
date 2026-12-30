@@ -81,9 +81,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "am_buff.h"
 #include "amt_geom.h"
 /*----------------------------------------------------------------------------*/
-#define       MaxComps       25000//12000
-#define       MaxLines        2000
-#define       MaxZherTotal    100
+constexpr auto MaxComps = 25000; //12000
+constexpr auto MaxLines = 2000;
+constexpr auto MaxZherTotal = 100;
 /*------------extern objects--------------------------------------------------*/
 extern uint16_t      gwHeightRC_rver;
 extern uint16_t      gwLowRC_rver;

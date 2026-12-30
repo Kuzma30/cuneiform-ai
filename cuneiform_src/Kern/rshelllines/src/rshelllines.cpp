@@ -86,11 +86,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define RSL_HANDLE 1
 #define RSL_VERLINE CPAGE_GetInternalType("RVL_VERIFY")
 
-#define     RSL_AboutLines_SizeMyBuff    492000
-#define     RSL_AboutLines_SizeWorkMem   180000
+constexpr auto RSL_AboutLines_SizeMyBuff = 492000;
+constexpr auto RSL_AboutLines_SizeWorkMem = 180000;
 
 //#define     RSL_ERR_NO_MEMORY "Ошибка выделения памяти системой"
-#define RSL_ERR_NO_MEMORY 1
+constexpr auto RSL_ERR_NO_MEMORY = 1;
 #define     MAF_GALL_GPTR              0x0010
 static char       cCommentBuffer[CFIO_MAX_COMMENT];
 

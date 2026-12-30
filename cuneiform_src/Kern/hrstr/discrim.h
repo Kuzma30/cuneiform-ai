@@ -56,16 +56,16 @@
 
 #include "cttypes.h"
 
-#define LARGE_KEGL      23      // given in pixels; >= greater 12 kegl
-#define SMALL_KEGL      15      // given in pixels
+inline constexpr auto LARGE_KEGL = 23; // given in pixels; >= greater 12 kegl
+inline constexpr auto SMALL_KEGL = 15; // given in pixels
 // if less than SMALL_KEGL we don't see for curve
 //#define LIMIT_KEGL      18 // if less first and last lines is valueble
-#define SERIF     128  // code of half serif
-#define CURVE     129  // code of curve
-#define NON_CURVE 130  // code of non curve
+inline constexpr auto SERIF = 128; // code of half serif
+inline constexpr auto CURVE = 129; // code of curve
+inline constexpr auto NON_CURVE = 130; // code of non curve
 #define UNDEF     131  // angle undefined
-#define THIN            120  // density coefficient
-#define BOLD            200  // density coefficient
+inline constexpr auto THIN = 120; // density coefficient
+inline constexpr auto BOLD = 200; // density coefficient
 
 struct rst {
 	unsigned char * raster;

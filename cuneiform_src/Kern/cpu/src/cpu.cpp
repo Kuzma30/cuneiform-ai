@@ -64,7 +64,7 @@ CPUID0 MACRO
 #define CPUID0 _asm _emit 0fh _asm _emit 0a2h
 
 #define FAMILY_MASK   0f00h
-#define FAMILY_SHIFT  8
+#define FAMILY_SHIFT 8
 
 
 

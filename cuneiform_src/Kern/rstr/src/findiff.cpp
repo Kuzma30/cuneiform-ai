@@ -100,9 +100,9 @@ static void delspace();
 
 extern int16_t final_crit_russian(cell * c);
 
-#define PROBD 160
-#define PROBB 130
-#define PROBL 100
+constexpr auto PROBD = 160;
+constexpr auto PROBB = 130;
+constexpr auto PROBL = 100;
 
 void final_crit()
  {
@@ -232,7 +232,7 @@ void final_crit()
   }
  }
 
-#define DVY 10
+constexpr auto DVY = 10;
 
 static void final_vy(cell *c)
  {
@@ -247,7 +247,7 @@ static void final_vy(cell *c)
  c->nvers=2;
  }
 
-#define DEG 30
+constexpr auto DEG = 30;
 
 static void final_eg(cell *c)
  {
@@ -261,7 +261,7 @@ static void final_eg(cell *c)
  sort_vers(c);
  }
 
-#define DAO 20
+constexpr auto DAO = 20;
 
 static void final_ao_gpq(cell *c)
  {
@@ -319,7 +319,7 @@ static void final_ao_gpq(cell *c)
  c->vers[nvers].let=0; c->nvers=nvers;
  }
 
-#define DOQ 30
+constexpr auto DOQ = 30;
 
 static void final_OQ(cell *c)
  {
@@ -372,8 +372,8 @@ static int16_t final_slash_l(cell *c)
  return 1;
  }
 
-#define NOMINCL     30
-#define DENOMINCL   11
+constexpr auto NOMINCL = 30;
+constexpr auto DENOMINCL = 11;
 
 static Bool is_slash(cell *c)
  {
@@ -652,7 +652,7 @@ static void final_d_chck(cell *c)
  }
 
 #define NLET     256
-#define PROBCMP1 31000
+constexpr auto PROBCMP1 = 31000;
 
 static void final_Il_1(cell *c)
  {

@@ -110,11 +110,11 @@ EVN_FUNC(Bool32) EVNInitLanguage(const char *tabevn1, const char *tabevn2, uchar
 EVN_FUNC(Bool32) EVNSetLanguage( uchar lang);
 
 // error code
-#define ER_EVN_NO_ERROR 0
-#define ER_EVN_NO_RECOG 1
-#define ER_EVN_OPEN     2
-#define ER_EVN_MEMORY   3
-#define ER_EVN_READ     4
+inline constexpr auto ER_EVN_NO_ERROR = 0;
+inline constexpr auto ER_EVN_NO_RECOG = 1;
+inline constexpr auto ER_EVN_OPEN = 2;
+inline constexpr auto ER_EVN_MEMORY = 3;
+inline constexpr auto ER_EVN_READ = 4;
 
 
 #endif

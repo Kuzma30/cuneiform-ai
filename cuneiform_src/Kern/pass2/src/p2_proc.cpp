@@ -90,9 +90,9 @@
 // параметры для нового распознавания
 #define _USE_FON_
 
-#define POROG_BROKEN 200
-#define TRSGLUFINE  240
-#define POROG_2PALKI 240
+constexpr auto POROG_BROKEN = 200;
+constexpr auto TRSGLUFINE = 240;
+constexpr auto POROG_2PALKI = 240;
 
 #ifdef _USE_FON_
 #define TRSFI      220   // in check_word, estletter
@@ -107,11 +107,11 @@
 // 180 - TRSGOODCUT , TRSNOTBADCUT  in CG_MAIN
 // PROB_OK 220 in p2_rec
 //
-#define POROG_PUNCT 220
+constexpr auto POROG_PUNCT = 220;
 
-#define POROG_SELF_SOLID  20  // for testSelf
-#define POROG_SELF_COMMON 40  // for testSelf
-#define MAX_WID_BROKEN    64
+constexpr auto POROG_SELF_SOLID = 20; // for testSelf
+constexpr auto POROG_SELF_COMMON = 40; // for testSelf
+constexpr auto MAX_WID_BROKEN = 64;
 
 #include <stdlib.h>
 #include <string.h>
@@ -131,8 +131,8 @@
 
 #ifdef _USE_LEO_
 #define POROG_GOOD_LEO 220   // 180 - many errors
-#define POROG_GOOD_SPEC 245  // some letters - bad leo
-#define POROG_GOOD_VERY_SPEC 252
+constexpr auto POROG_GOOD_SPEC = 245; // some letters - bad leo
+constexpr auto POROG_GOOD_VERY_SPEC = 252;
 //#include "leo.h"
 static RecObject ro;
 static uchar specBadRus[] = "\xd5\xf5\xc3\xe3\xe0\xc2\xe2\xde\xfe\xd2\xf2\xc9\xe9\xca\xea";
@@ -215,9 +215,9 @@ static CSTR_head *llRaw, *ll1, *ll2;
 /////////////
 
 // коды ошибок для p2_proc
-#define ERR_GET_RAST -3   // получение растра и параметров
-#define ERR_GET_LINE -4   // получение параметров строки
-#define ERR_NEW_LINE -5   // создание строки
+constexpr auto ERR_GET_RAST = -3; // получение растра и параметров
+constexpr auto ERR_GET_LINE = -4; // получение параметров строки
+constexpr auto ERR_NEW_LINE = -5; // создание строки
 
 #define MAX_LEN_WORD  48
 static int WrdLength(CSTR_rast first, CSTR_rast last) {

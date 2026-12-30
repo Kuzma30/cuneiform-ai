@@ -67,14 +67,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif
 
 /***********************   header structure ****************************/
-#define CTB_DATA_SIZE    256
+inline constexpr auto CTB_DATA_SIZE = 256;
 
-#define CTB_PRINT_FONT      0x01
-#define CTB_PRINT_ITALIC    0x02
-#define CTB_PRINT_BOLD      0x04
-#define CTB_PRINT_SERIFIC   0x08
-#define CTB_PRINT_GELV      0x10
-#define CTB_PRINT_NARROW    0x20
+inline constexpr auto CTB_PRINT_FONT = 0x01;
+inline constexpr auto CTB_PRINT_ITALIC = 0x02;
+inline constexpr auto CTB_PRINT_BOLD = 0x04;
+inline constexpr auto CTB_PRINT_SERIFIC = 0x08;
+inline constexpr auto CTB_PRINT_GELV = 0x10;
+inline constexpr auto CTB_PRINT_NARROW = 0x20;
 typedef struct  {
 	uchar   charset;        // 0) font charset
 	uchar   width;          // 1) 0-255
@@ -184,35 +184,35 @@ typedef struct 	{
 
 
 // CTB-file types : WIDTH_HEIGHT_COLORS
-#define CTB_UNKNOWN     0
-#define CTB_128_96_2    1
-#define CTB_128_64_2    2
-#define CTB_128_64_4    3
-#define CTB_128_96_16   4
-#define CTB_128_64_16   5
-#define CTB_256_96_2    6
-#define CTB_256_96_16   7
-#define CTB_384_64_2    8
-#define CTB_384_32_2    9
-#define CTB_128_96_4    10
-#define CTB_256_128_4   11
-#define CTB_256_96_4    12
-#define CTB_256_128_2   13
-#define CTB_256_128_16  14
-#define CTB_128_128_16  15
-#define CTB_256_128_256 16
+inline constexpr auto CTB_UNKNOWN = 0;
+inline constexpr auto CTB_128_96_2 = 1;
+inline constexpr auto CTB_128_64_2 = 2;
+inline constexpr auto CTB_128_64_4 = 3;
+inline constexpr auto CTB_128_96_16 = 4;
+inline constexpr auto CTB_128_64_16 = 5;
+inline constexpr auto CTB_256_96_2 = 6;
+inline constexpr auto CTB_256_96_16 = 7;
+inline constexpr auto CTB_384_64_2 = 8;
+inline constexpr auto CTB_384_32_2 = 9;
+inline constexpr auto CTB_128_96_4 = 10;
+inline constexpr auto CTB_256_128_4 = 11;
+inline constexpr auto CTB_256_96_4 = 12;
+inline constexpr auto CTB_256_128_2 = 13;
+inline constexpr auto CTB_256_128_16 = 14;
+inline constexpr auto CTB_128_128_16 = 15;
+inline constexpr auto CTB_256_128_256 = 16;
 
-#define CTB_NON_SIGNUMS 0x00
-#define CTB_GRAY_SCALE  0x01
-#define CTB_PLANE       0x02
+inline constexpr auto CTB_NON_SIGNUMS = 0x00;
+inline constexpr auto CTB_GRAY_SCALE = 0x01;
+inline constexpr auto CTB_PLANE = 0x02;
 
 #define CTB_GRAY        (CTB_GRAY_SCALE|CTB_PLANE)
 
-#define CTB_COMP_NONE	0
-#define CTB_COMP_PCX	1
+inline constexpr auto CTB_COMP_NONE = 0;
+inline constexpr auto CTB_COMP_PCX = 1;
 
-#define BASE_MAX_W 255
-#define BASE_MAX_H 127
+inline constexpr auto BASE_MAX_W = 255;
+inline constexpr auto BASE_MAX_H = 127;
 
 //****************** FILES ***********************
 
@@ -254,7 +254,7 @@ typedef struct 	{
     uchar  is_sort;       // base is sorted
     uchar  attr_size;     // number of attributes
     } CTB_handle;
-#define CTB_OEM_CHARSET             255
+inline constexpr auto CTB_OEM_CHARSET = 255;
 
 
 

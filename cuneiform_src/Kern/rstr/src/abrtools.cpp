@@ -84,7 +84,7 @@ static uchar txmax2;
 static uchar topfl;
 static int16_t total_lth_inter_white;
 static int16_t total_lth_black;
-#define  MLTPLR 64
+constexpr auto MLTPLR = 64;
 
 static uchar pen_over_b2[8]={ 0,0,20,80,120,200,220,240 };
 static int16_t  x_beg, y_beg, delta_x, delta_y;
@@ -652,7 +652,7 @@ uchar  shift_from_top;
   }
 }
 
-#define GAP_MAX_SIZE 128
+constexpr auto GAP_MAX_SIZE = 128;
  int16_t gap_in_side(
        uchar from, uchar to, uchar code_func, int16_t tresh, uchar *flit)
 {

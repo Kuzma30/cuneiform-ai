@@ -67,14 +67,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "status.h"
 
 #define P   'd'        /* snap identifier for module PROP.C */
-#define MaxNumPass 14  /* maximal number of passes */
+constexpr auto MaxNumPass = 14; /* maximal number of passes */
 
-#define Mrg_Num_Nar    4      /* number of the marginal narrow letters */
-#define Normal_Num_Nar 3      /* 'normal' number of the narrow letters */
+constexpr auto Mrg_Num_Nar = 4; /* number of the marginal narrow letters */
+constexpr auto Normal_Num_Nar = 3; /* 'normal' number of the narrow letters */
 
 
-#define Mrg_Num_Wid     4      /* number of the marginal wide letters */
-#define Normal_Num_Wide 3      /* 'normal' number of the wide letters */
+constexpr auto Mrg_Num_Wid = 4; /* number of the marginal wide letters */
+constexpr auto Normal_Num_Wide = 3; /* 'normal' number of the wide letters */
 
 
 cell *cell_f();         /* get first cell of the string */
@@ -112,8 +112,8 @@ typedef struct prop_tab_el
 /**** Prototypes of all functions *******/
 int16_t des_re_rec();
 
-#define TROUBLE_PROP      14
-#define ONE_LET_LINE_TRSH 4
+constexpr auto TROUBLE_PROP = 14;
+constexpr auto ONE_LET_LINE_TRSH = 4;
 
 PropState prop_st;
 static int16_t  call_flag;

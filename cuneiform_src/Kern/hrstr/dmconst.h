@@ -55,26 +55,26 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 
-#define TRS1 220    // <=  mark as BAD before cut
-#define TRS2 220       // >=  don't try to estimate by 3x5
-#define TRS4B 220      // >=  stop cut attempts for bold at level 2
-#define TRS5B 220      // >=  stop cut attempts for bold at level 1
-#define TRS4T 220      // >=  stop cut attempts for thin at level 2
-#define TRS5T 220      // >=  stop cut attempts for thin at level 1
-#define TRSO1 200   // >=  o,O,0 treated as reliable and NOT to be cut
-#define TRSO2 220   // >=  o,O,0 (cutted) treated as reliable
+inline constexpr auto TRS1 = 220; // <=  mark as BAD before cut
+inline constexpr auto TRS2 = 220; // >=  don't try to estimate by 3x5
+inline constexpr auto TRS4B = 220; // >=  stop cut attempts for bold at level 2
+inline constexpr auto TRS5B = 220; // >=  stop cut attempts for bold at level 1
+inline constexpr auto TRS4T = 220; // >=  stop cut attempts for thin at level 2
+inline constexpr auto TRS5T = 220; // >=  stop cut attempts for thin at level 1
+inline constexpr auto TRSO1 = 200; // >=  o,O,0 treated as reliable and NOT to be cut
+inline constexpr auto TRSO2 = 220; // >=  o,O,0 (cutted) treated as reliable
 		    //        and shorten the search
-#define TRSO3 220   // >=  o,O,0 (cutted) treated as reliable
+inline constexpr auto TRSO3 = 220; // >=  o,O,0 (cutted) treated as reliable
 		    //        and shorten the search */
-#define MONstick 70 // near_tall_stick_cut MONUS
-#define VD0    202  // start value fod dust cutten (-32*dust_no)
-#define MINlet 70   // minimal value to retain 'letter' decision
-#define TRSG   170  // >= mark as GOOD after cut, to prevent glue
-#define MONdust 36  // penalty for dust
-#define TRSG1 240   // >= is good, not to be glued
-#define TRSG2 70    // >= glued  successfully
-#define TRSM1 20    // allowed estimate deficit after glue success
-#define TRSw  240   // > reliable w=v||v
+inline constexpr auto MONstick = 70; // near_tall_stick_cut MONUS
+inline constexpr auto VD0 = 202; // start value fod dust cutten (-32*dust_no)
+inline constexpr auto MINlet = 70; // minimal value to retain 'letter' decision
+inline constexpr auto TRSG = 170; // >= mark as GOOD after cut, to prevent glue
+inline constexpr auto MONdust = 36; // penalty for dust
+inline constexpr auto TRSG1 = 240; // >= is good, not to be glued
+inline constexpr auto TRSG2 = 70; // >= glued  successfully
+inline constexpr auto TRSM1 = 20; // allowed estimate deficit after glue success
+inline constexpr auto TRSw = 240; // > reliable w=v||v
 
-#define STK_H 32    // stack capacity
+inline constexpr auto STK_H = 32; // stack capacity
 

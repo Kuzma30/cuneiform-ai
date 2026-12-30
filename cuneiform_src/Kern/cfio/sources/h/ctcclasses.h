@@ -83,8 +83,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ctcbaseclasses.h"
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-#define                 CFIO_MEMORY_GLOBAL           0x0001
-#define                 CFIO_MEMORY_LOCK             0x0002
+inline constexpr auto CFIO_MEMORY_GLOBAL = 0x0001;
+inline constexpr auto CFIO_MEMORY_LOCK = 0x0002;
 
 // A block of memory CFIO has allocated.
 class MemoryEntry : public EntryHeader
@@ -232,7 +232,7 @@ private:
 };
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-#define    FICTIV_BLOC             0xffffffff
+inline constexpr auto FICTIV_BLOC = 0xffffffff;
 #define    FICTIV_Handle           (void *)FICTIV_BLOC
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //

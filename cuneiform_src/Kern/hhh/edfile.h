@@ -326,10 +326,10 @@ typedef struct letterEx
 
 
 //Fragment types
-#define TP_LEFT_ALLIGN   0x0002
-#define TP_RIGHT_ALLIGN  0x0004
-#define TP_CENTER        0x0008
-#define TP_BRACKET       0x8000
+inline constexpr auto TP_LEFT_ALLIGN = 0x0002;
+inline constexpr auto TP_RIGHT_ALLIGN = 0x0004;
+inline constexpr auto TP_CENTER = 0x0008;
+inline constexpr auto TP_BRACKET = 0x8000;
 #define TP_MCOL_BEG      (TP_BRACKET|0x1000)
 #define TP_NEW_COL       (TP_BRACKET|0x2000)
 #define TP_MCOL_END      (TP_BRACKET|0x3000)

@@ -148,7 +148,7 @@ typedef struct
     int32_t   num;
 	} VERSION;
 
-#define R35_MAX_VERS 4
+constexpr auto R35_MAX_VERS = 4;
 static Bool32 recog_cluster(uint16_t Im3x5[], uchar let, VERSION *v);
 static Bool32 recog_cluster5x3(uint16_t Im3x5[], uchar let, VERSION *v);
 static void r35_recog_full_prn(uint16_t Im3x5[],VERSION vers[], int32_t *nvers);

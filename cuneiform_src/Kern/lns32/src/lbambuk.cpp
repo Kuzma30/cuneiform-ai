@@ -1136,12 +1136,12 @@ Bool  has_V_linked(  PLine  line, PLine  frag ){
 }
 
 /////////////////////////////////////
-#define CORNER_DELTA    3     //  <= | ver...start.x - hor...start.x | ; y also
-#define HV_LENGTH_DELTA 6     //  <= | checkbox height-width |
-#define VV_LENGTH_DELTA 3     //  <= | left_len - right_len  |
+constexpr auto CORNER_DELTA = 3; //  <= | ver...start.x - hor...start.x | ; y also
+constexpr auto HV_LENGTH_DELTA = 6; //  <= | checkbox height-width |
+constexpr auto VV_LENGTH_DELTA = 3; //  <= | left_len - right_len  |
 
-#define MAX_CHBOX_SIZE  80
-#define MIN_CHBOX_SIZE  20
+constexpr auto MAX_CHBOX_SIZE = 80;
+constexpr auto MIN_CHBOX_SIZE = 20;
 
 static TLineFragment* _curr = NULL;
 int cdecl byStartY( const void *int1, const void *int2)

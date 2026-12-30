@@ -77,21 +77,21 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 //#define NEW_PROBEL
 
-#define sp_min      897
-#define sp_min1     725
-#define sp_max      392
-#define sp_max1     326
+constexpr auto sp_min = 897;
+constexpr auto sp_min1 = 725;
+constexpr auto sp_max = 392;
+constexpr auto sp_max1 = 326;
 
-#define lw_min        2
-#define lw_aver       8
-#define lw_max       11
-#define lw_max1      12
+constexpr auto lw_min = 2;
+constexpr auto lw_aver = 8;
+constexpr auto lw_max = 11;
+constexpr auto lw_max1 = 12;
 
-#define SMALLKEG     10
+constexpr auto SMALLKEG = 10;
 
-#define prob_min     70
+constexpr auto prob_min = 70;
 
-#define NBSMIN        5
+constexpr auto NBSMIN = 5;
 
 static uchar dist[300];
 
@@ -602,70 +602,70 @@ static void order()
  }
 */
 
-#define d_dig          17        // before and after digit
-#define d_1            13        // before and after 1
-#define d_sl           10        // before and after slash
-#define d_ast          10        // before and after asterisk
-#define d_it_ast        6        // before asterisk in French italic
-#define d_amp          10        // before and after &
-#define d_g            26        // before and after g
-#define d_Y             5        // before and after Y
-#define d_star          6        // before and after *
-#define d_add           5        // before and after @
-#define d_point_b       4        // before .
-#define d_def_b        15        // before -
-#define d_sign_b        2        // before ! and ?
-#define d_invsign_b     6        // before invers ! and ?
-#define d_perc_b        5        // before %
-#define d_signit_b      4        // before ? italic
-#define d_lbr_b        12        // before (
-#define d_rbr_b         8        // before ) and ]
-#define d_J_b           4        // before J
-#define d_Jcur_b        5        // before J italic
-#define d_plus_b        4        // before +
-#define d_v_b          17        // before v
-#define d_w_b          15        // before w
-#define d_y_b          50        // before y
-#define d_j_b           4        // before j
-#define d_jcur_b        5        // before j italic
-#define d_T_b           6        // before T
-#define d_f_b           7        // before f
-#define d_tligaf_b     21        // before t and ligas fi,fl,...
-#define d_fcur_b        3        // before f italic
-#define d_bhikmnr_b    30        // before bhikmnr gelvetic not italic
-#define d_lowit_b       6        // before lower italic
-#define d_Ait_b        21        // before A italic
-#define d_git_b         7        // before g italic
-#define d_fcur_a        4        // after f italic
-#define d_f_a           4        // after f
-#define d_r_a          19        // after r
-#define d_FP_a         15        // after F and P
-#define d_rbr_a         9        // after )
-#define d_lbr_a         8        // after ( and [
-#define d_heigit_a     10        // after height italic
-#define d_vwyit_a      10        // after v,w,y italic
-#define d_tit_a        15        // after t italic
-#define d_git_a        10        // after g italic
-#define d_sign_a        6        // after ! and ?
-#define d_invsign_a     2        // after invers ! and ?
-#define d_dhimnq_a     30        // after dhimnq gelvetic not italic
-#define d_a_A          16        // between small and large
-#define d_pnt_A        13        // between punctuation and large
-#define d_pn_a         30        // between point and small
-#define d_S_1           6        // between $ and lI
-#define d_pn_ast       15        // between point and asterisk
-#define d_t_t          13        // between t and t
-#define d_def_dig      17        // between defis and digit
-#define d_f_bhl        10        // between f and b,h,l
-#define d_ap_qt         3        // between ' and "
-#define d_dig_slsh     20        // between digit and slash
-#define d_g_g          15        // between g and g
-#define d_cm_dig       15        // between , and digit
-#define d_A_VW          8        // between A and V or W
-#define d_l_ast        15        // between l and asterisk (french)
-#define d_flat         10        // between flats gelvetic not italic
-#define d_sign          8        // between ? and !
-#define d_rus_lowered  10        // russian italic 'p' 'y'
+constexpr auto d_dig = 17; // before and after digit
+constexpr auto d_1 = 13; // before and after 1
+constexpr auto d_sl = 10; // before and after slash
+constexpr auto d_ast = 10; // before and after asterisk
+constexpr auto d_it_ast = 6; // before asterisk in French italic
+constexpr auto d_amp = 10; // before and after &
+constexpr auto d_g = 26; // before and after g
+constexpr auto d_Y = 5; // before and after Y
+constexpr auto d_star = 6; // before and after *
+constexpr auto d_add = 5; // before and after @
+constexpr auto d_point_b = 4; // before .
+constexpr auto d_def_b = 15; // before -
+constexpr auto d_sign_b = 2; // before ! and ?
+constexpr auto d_invsign_b = 6; // before invers ! and ?
+constexpr auto d_perc_b = 5; // before %
+constexpr auto d_signit_b = 4; // before ? italic
+constexpr auto d_lbr_b = 12; // before (
+constexpr auto d_rbr_b = 8; // before ) and ]
+constexpr auto d_J_b = 4; // before J
+constexpr auto d_Jcur_b = 5; // before J italic
+constexpr auto d_plus_b = 4; // before +
+constexpr auto d_v_b = 17; // before v
+constexpr auto d_w_b = 15; // before w
+constexpr auto d_y_b = 50; // before y
+constexpr auto d_j_b = 4; // before j
+constexpr auto d_jcur_b = 5; // before j italic
+constexpr auto d_T_b = 6; // before T
+constexpr auto d_f_b = 7; // before f
+constexpr auto d_tligaf_b = 21; // before t and ligas fi,fl,...
+constexpr auto d_fcur_b = 3; // before f italic
+constexpr auto d_bhikmnr_b = 30; // before bhikmnr gelvetic not italic
+constexpr auto d_lowit_b = 6; // before lower italic
+constexpr auto d_Ait_b = 21; // before A italic
+constexpr auto d_git_b = 7; // before g italic
+constexpr auto d_fcur_a = 4; // after f italic
+constexpr auto d_f_a = 4; // after f
+constexpr auto d_r_a = 19; // after r
+constexpr auto d_FP_a = 15; // after F and P
+constexpr auto d_rbr_a = 9; // after )
+constexpr auto d_lbr_a = 8; // after ( and [
+constexpr auto d_heigit_a = 10; // after height italic
+constexpr auto d_vwyit_a = 10; // after v,w,y italic
+constexpr auto d_tit_a = 15; // after t italic
+constexpr auto d_git_a = 10; // after g italic
+constexpr auto d_sign_a = 6; // after ! and ?
+constexpr auto d_invsign_a = 2; // after invers ! and ?
+constexpr auto d_dhimnq_a = 30; // after dhimnq gelvetic not italic
+constexpr auto d_a_A = 16; // between small and large
+constexpr auto d_pnt_A = 13; // between punctuation and large
+constexpr auto d_pn_a = 30; // between point and small
+constexpr auto d_S_1 = 6; // between $ and lI
+constexpr auto d_pn_ast = 15; // between point and asterisk
+constexpr auto d_t_t = 13; // between t and t
+constexpr auto d_def_dig = 17; // between defis and digit
+constexpr auto d_f_bhl = 10; // between f and b,h,l
+#define d_ap_qt 3 // between ' and "
+constexpr auto d_dig_slsh = 20; // between digit and slash
+constexpr auto d_g_g = 15; // between g and g
+constexpr auto d_cm_dig = 15; // between , and digit
+constexpr auto d_A_VW = 8; // between A and V or W
+constexpr auto d_l_ast = 15; // between l and asterisk (french)
+constexpr auto d_flat = 10; // between flats gelvetic not italic
+constexpr auto d_sign = 8; // between ? and !
+constexpr auto d_rus_lowered = 10; // russian italic 'p' 'y'
 
 static int16_t delta(cell *c1,cell *c2,uchar let1,uchar let2)
  {

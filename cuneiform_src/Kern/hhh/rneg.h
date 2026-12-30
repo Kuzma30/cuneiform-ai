@@ -67,7 +67,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   #define RNEG_FUNC  FUN_IMPO
 #endif
 
-#define Max_Str_Count 1000
+inline constexpr auto Max_Str_Count = 1000;
 
 struct NegTemp
 {

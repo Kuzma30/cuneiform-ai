@@ -75,10 +75,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "minmax.h"
 #include "roots.h"
 
-# define MIN_GLUED_COLUMN_HEIGHTES_WIDTH    4
+constexpr auto MIN_GLUED_COLUMN_HEIGHTES_WIDTH = 4;
 
-# define COLUMN_SHIFT_FLUCTUATION_DIVIDER  20
-# define COLUMN_SHIFT_SMALL_FLUCTUATION    16
+constexpr auto COLUMN_SHIFT_FLUCTUATION_DIVIDER = 20;
+constexpr auto COLUMN_SHIFT_SMALL_FLUCTUATION = 16;
 
 # define IsCrossedIntervals(a1, a2, b1, b2)  (!((a2) < (b1) || (b2) < (a1)))
 

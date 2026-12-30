@@ -132,9 +132,9 @@ struct FragmDiskDescr
 #pragma pack ( pop )
 
 ///////////////////////////////////////////////////////////////////
-#define CRL_ED_BUFFER_SIZE                     32000
-#define CRL_ED_RECT_ARRAY_SIZE                 100
-#define CRL_ED_VERS_ARRAY_SIZE                 100
+inline constexpr auto CRL_ED_BUFFER_SIZE = 32000;
+inline constexpr auto CRL_ED_RECT_ARRAY_SIZE = 100;
+inline constexpr auto CRL_ED_VERS_ARRAY_SIZE = 100;
 
 // A line in ED format (letters with their versions and boxes), checked by the dictionary and written back.
 class EdBuffer

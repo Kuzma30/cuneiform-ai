@@ -74,7 +74,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    void ConvertBWLine( void* image_line_ptr );
 
 
-#define Word16_BIT_SIZE   16
+constexpr auto Word16_BIT_SIZE = 16;
 
 #ifndef NDEBUG
 #endif

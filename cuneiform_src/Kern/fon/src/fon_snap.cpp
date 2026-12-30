@@ -66,7 +66,7 @@
 
 #include "compat_defs.h"
 
-#define NUM_IN_SNAP 9     // maximal pictures in snap
+constexpr auto NUM_IN_SNAP = 9; // maximal pictures in snap
 Bool IsSnap = FALSE;
 static int InSnap = 0; // now pictures in snap
 static RecRaster *snapRaster = NULL;

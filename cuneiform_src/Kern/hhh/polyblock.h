@@ -69,18 +69,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # define  TYPE_PICTURE      CPAGE_GetInternalType("TYPE_PICTURE")
 # define  TYPE_SCROLL       CPAGE_GetInternalType("TYPE_SCROLL")
 # define  TYPE_LINE         CPAGE_GetInternalType("TYPE_LINE")
-# define  MaxNum			1000
+inline constexpr auto MaxNum = 1000;
 
 //константы аттрибутов фрагментов (к текстовому фрагменту и к ячейке таблицы) типа: негатив - позитив для представлени
 //01.01.01 Логинов
-# define TYPE_NEGATIVE 1
-# define TYPE_POSITIVE 0
+inline constexpr auto TYPE_NEGATIVE = 1;
+inline constexpr auto TYPE_POSITIVE = 0;
 
 //константы ориентации содержимого фрагментов (к текстовому фрагменту и к ячейке таблицы)
 //01.01.01 Логинов
-# define TYPE_LEFTRIGHT 0
-# define TYPE_UPDOWN    1
-# define TYPE_DOWNUP    2
+inline constexpr auto TYPE_LEFTRIGHT = 0;
+inline constexpr auto TYPE_UPDOWN = 1;
+inline constexpr auto TYPE_DOWNUP = 2;
 
 
 //Значения нижеследующих констант нельзя менять. Они используются для побитового сравнени

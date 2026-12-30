@@ -74,10 +74,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif
 
 
-#define VerticalLine     0
-#define HorizantalLine   1
+inline constexpr auto VerticalLine = 0;
+inline constexpr auto HorizantalLine = 1;
 
-#define MaxNumber        4
+inline constexpr auto MaxNumber = 4;
 
 
 #include "cline.h"

@@ -86,10 +86,10 @@ static Bool badcell(cell *);
 static Bool near_garb(cell *);
 static Bool badglue(cell **,int16_t);
 
-#define BIGANGLE  100
-#define NLETBLN    10
-#define GARBLETMAX  3
-#define DEFBASE    10
+constexpr auto BIGANGLE = 100;
+constexpr auto NLETBLN = 10;
+constexpr auto GARBLETMAX = 3;
+constexpr auto DEFBASE = 10;
 
 
 int16_t delgarb()
@@ -183,11 +183,11 @@ return 1;
 }
 
 
-#define WHPROP     30
-#define PRBAD     100
-#define PRSTBAD   150
-#define DELST      50
-#define PROBGL    120
+constexpr auto WHPROP = 30;
+constexpr auto PRBAD = 100;
+constexpr auto PRSTBAD = 150;
+constexpr auto DELST = 50;
+constexpr auto PROBGL = 120;
 
 static Bool badcell(cell *c)
  {

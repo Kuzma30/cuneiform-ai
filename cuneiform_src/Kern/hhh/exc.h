@@ -232,29 +232,29 @@ EXC_FUNC(Bool32) exc_set_all_alphabet_gra(void);
 -*/
 
 // error codes (moved 30.07.01 from "exc\src\resource.h")
-#define REXC_ERR_MIN                2048
-#define REXC_ERR_NO                 2048
-#define REXC_ERR_NOTOPERATE         2049
-#define REXC_ERR_NOMEMORY           2050
-#define REXC_ERR_NOTIMPLEMENT       2051
-#define REXC_ERR_INTERNAL           2052
-#define REXC_ERR_DUMPOPEN           2053
-#define REXC_ERR_DUMPWRITE          2054
-#define REXC_ERR_CALLBACK           2055
-#define REXC_ERR_PARAM              2056
-#define REXC_ERR_NOCOMP             2057
-#define REXC_ERR_NOINITEV           2058
-#define REXC_ERR_DIFVERSIONS        2059
-#define REXC_ERR_NOIMPORT           2060
-#define REXC_ERR_NOEXPORT           2061
-#define REXC_ERR_NOLANGUAGE         2062
-#define REXC_ERR_NOSETALPHABET      2063
-#define REXC_ERR_NOGRA              2064
-#define REXC_ERR_USE                2065
-#define REXC_ERR_NOTENOUGHTMEMORY   2066
-#define REXC_ERR_GETORIENT          2067
-#define REXC_ERR_IMAGEINFO          2068
-#define REXC_ERR_MAX                2068
+inline constexpr auto REXC_ERR_MIN = 2048;
+inline constexpr auto REXC_ERR_NO = 2048;
+inline constexpr auto REXC_ERR_NOTOPERATE = 2049;
+inline constexpr auto REXC_ERR_NOMEMORY = 2050;
+inline constexpr auto REXC_ERR_NOTIMPLEMENT = 2051;
+inline constexpr auto REXC_ERR_INTERNAL = 2052;
+inline constexpr auto REXC_ERR_DUMPOPEN = 2053;
+inline constexpr auto REXC_ERR_DUMPWRITE = 2054;
+inline constexpr auto REXC_ERR_CALLBACK = 2055;
+inline constexpr auto REXC_ERR_PARAM = 2056;
+inline constexpr auto REXC_ERR_NOCOMP = 2057;
+inline constexpr auto REXC_ERR_NOINITEV = 2058;
+inline constexpr auto REXC_ERR_DIFVERSIONS = 2059;
+inline constexpr auto REXC_ERR_NOIMPORT = 2060;
+inline constexpr auto REXC_ERR_NOEXPORT = 2061;
+inline constexpr auto REXC_ERR_NOLANGUAGE = 2062;
+inline constexpr auto REXC_ERR_NOSETALPHABET = 2063;
+inline constexpr auto REXC_ERR_NOGRA = 2064;
+inline constexpr auto REXC_ERR_USE = 2065;
+inline constexpr auto REXC_ERR_NOTENOUGHTMEMORY = 2066;
+inline constexpr auto REXC_ERR_GETORIENT = 2067;
+inline constexpr auto REXC_ERR_IMAGEINFO = 2068;
+inline constexpr auto REXC_ERR_MAX = 2068;
 
 
 

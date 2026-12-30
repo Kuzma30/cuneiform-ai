@@ -70,7 +70,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <type_traits>
 #include <vector>
 
-#define		FICTIVE			0xf000
+inline constexpr auto FICTIVE = 0xf000;
 #define		COLUMN_BEGIN	(1|FICTIVE)
 #define		LAST_IN_COLUMN	(2|FICTIVE)
 #define		FRAME_BEGIN		(3|FICTIVE)

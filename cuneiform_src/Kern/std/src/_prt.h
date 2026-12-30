@@ -77,7 +77,7 @@ using namespace std;
 
 
 
-#define TIMER_DELTA 10
+inline constexpr auto TIMER_DELTA = 10;
 // file
 class stdPrtFILE
 {

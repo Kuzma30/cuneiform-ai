@@ -63,7 +63,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "leo_tune.h"
 #include "cpu.h"
 #define PC_TYPE 0
-#define MAX_FIELDS 1000
+constexpr auto MAX_FIELDS = 1000;
 #include "leo.h"
 #include "alphaset.h"
 #include "leo_func.h"

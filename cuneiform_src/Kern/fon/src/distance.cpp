@@ -64,10 +64,10 @@
 // размазывать мелких на полпиксела
 //#define _USE_HALF_
 
-#define MAX_ALT              5
+constexpr auto MAX_ALT = 5;
 
-#define POROG_HALF_WIDTH    4      // 21
-#define POROG_HALF_HEIGHT   13     // 23
+#define POROG_HALF_WIDTH 4 // 21
+#define POROG_HALF_HEIGHT 13 // 23
 #include <stdlib.h>
 #include <string.h>
 #include <fcntl.h>

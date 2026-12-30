@@ -59,41 +59,41 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define R_W 128         /* raster width (in dots) */
 #define R_S  128*64/8 //R_H*R_W/8   /* raster size */
 
-#define NEW_POINTS_NAV_BOUND  19  /* граница нависания                                      */
-#define NAV_BOUND       25  /* граница нависания                                      */
-#define BOUND_SH         2  /* граница короткого разрезания                           */
-#define MaxHeightBrus    5  /* высота бруса (СТ,КЛ итд.)                              */
-#define MIN_WIDTH_WINGS  2  /* ширина бруса (СТ,КЛ итд.)                              */
-#define MIN_WIDTH_RAS   20
-#define MaxCountBrus    15  /* макс. кол-во брусов.                             */
-#define MAX_WIDTH_STOLB  8  /* ширина ноги (Т)                                */
-#define MIN_OSNOV_D     16  /* мин. основание для Д*/
-#define MIN_WIDTH_TAIL   6  /* ширина хвоста У     */
-#define MIN_HEIGHT_FOR_C 6
-#define MAX_HEIGHT_FOR_C 11
-#define MAX_BAD_INTERVAL 6
+inline constexpr auto NEW_POINTS_NAV_BOUND = 19; /* граница нависания                                      */
+inline constexpr auto NAV_BOUND = 25; /* граница нависания                                      */
+inline constexpr auto BOUND_SH = 2; /* граница короткого разрезания                           */
+inline constexpr auto MaxHeightBrus = 5; /* высота бруса (СТ,КЛ итд.)                              */
+inline constexpr auto MIN_WIDTH_WINGS = 2; /* ширина бруса (СТ,КЛ итд.)                              */
+inline constexpr auto MIN_WIDTH_RAS = 20;
+inline constexpr auto MaxCountBrus = 15; /* макс. кол-во брусов.                             */
+inline constexpr auto MAX_WIDTH_STOLB = 8; /* ширина ноги (Т)                                */
+inline constexpr auto MIN_OSNOV_D = 16; /* мин. основание для Д*/
+inline constexpr auto MIN_WIDTH_TAIL = 6; /* ширина хвоста У     */
+inline constexpr auto MIN_HEIGHT_FOR_C = 6;
+inline constexpr auto MAX_HEIGHT_FOR_C = 11;
+inline constexpr auto MAX_BAD_INTERVAL = 6;
 
 
-#define MINCOL       4  /* номер начального столбца для отрезания                     */
-#define MAX_HOLE    10  /* максимальная ширина ямы                                    */
-#define NUMB_STEP    8  /* (5) число шагов влево для поиска палки у "р" или "ь"       */
-#define MIN_D        3  /* минимальная высота отростка ниже базовой линии             */
-#define LEN_D        3  /* (5) максимальная высота (MIN_D+LEN_D) отростка             */
-#define LEFT_STEP    3  /* число шагов влево на ощупывание ноги                       */
-#define MIN_FOOT     3  /* минимальная ширина ноги у "д", "щ", "ц" и т.д.             */
-#define MAX_FOOT    10  /* максимальная ширина ноги                                   */
-#define FROM_CEN_UP 10  /* (4) отход от предложенной верхней базовой линии от центра  */
-#define FROM_CEN_DW  4  /* отход от предложенной нижней базовой линии от центра       */
-#define TO_CENTER    3  /* отход от предложенной базовой линии к центру               */
-#define MAX_SDVIG    2  /* максимальный сдвиг в стороны от низа ямы                   */
-#define STEP_SER     8  /* шаг вперед от найденного серифа                            */
-#define DEFIS_LEN    6  /* длина дефиса                                               */
-#define OTSTUP_L     4  /* отступ вверх от нижней базовой линии у крюка "л"           */
-#define SDVIG_L      8  /* число шагов вправо от крюка "л"                            */
-#define SDVIG_H      5  /* минимальная ступенька                                      */
-#define Y_CUT        6  /* местоположение пересечения линий "у"                       */
-#define OTSTUP      10
-#define MAX_CUT_POINT_NUMBER 30 /* maximal number of cut points */
+inline constexpr auto MINCOL = 4; /* номер начального столбца для отрезания                     */
+inline constexpr auto MAX_HOLE = 10; /* максимальная ширина ямы                                    */
+inline constexpr auto NUMB_STEP = 8; /* (5) число шагов влево для поиска палки у "р" или "ь"       */
+inline constexpr auto MIN_D = 3; /* минимальная высота отростка ниже базовой линии             */
+inline constexpr auto LEN_D = 3; /* (5) максимальная высота (MIN_D+LEN_D) отростка             */
+inline constexpr auto LEFT_STEP = 3; /* число шагов влево на ощупывание ноги                       */
+inline constexpr auto MIN_FOOT = 3; /* минимальная ширина ноги у "д", "щ", "ц" и т.д.             */
+inline constexpr auto MAX_FOOT = 10; /* максимальная ширина ноги                                   */
+inline constexpr auto FROM_CEN_UP = 10; /* (4) отход от предложенной верхней базовой линии от центра  */
+inline constexpr auto FROM_CEN_DW = 4; /* отход от предложенной нижней базовой линии от центра       */
+inline constexpr auto TO_CENTER = 3; /* отход от предложенной базовой линии к центру               */
+inline constexpr auto MAX_SDVIG = 2; /* максимальный сдвиг в стороны от низа ямы                   */
+inline constexpr auto STEP_SER = 8; /* шаг вперед от найденного серифа                            */
+inline constexpr auto DEFIS_LEN = 6; /* длина дефиса                                               */
+inline constexpr auto OTSTUP_L = 4; /* отступ вверх от нижней базовой линии у крюка "л"           */
+inline constexpr auto SDVIG_L = 8; /* число шагов вправо от крюка "л"                            */
+inline constexpr auto SDVIG_H = 5; /* минимальная ступенька                                      */
+inline constexpr auto Y_CUT = 6; /* местоположение пересечения линий "у"                       */
+inline constexpr auto OTSTUP = 10;
+inline constexpr auto MAX_CUT_POINT_NUMBER = 30; /* maximal number of cut points */
 
 struct tag_brus { int16_t  L; int16_t  R; int16_t H; int16_t P;}; /* L-left,R_right,H-height,P-position */
 typedef struct tag_brus  Coor_brus;

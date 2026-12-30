@@ -69,9 +69,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "func.h"
 #include "embbox.h"
 
-#define  CONST_PLUS 10      // this constant is added abris values in order
+constexpr auto CONST_PLUS = 10; // this constant is added abris values in order
                             // to avoid negative values caused by shifting
-#define AVOID_PRYSCH 3
+constexpr auto AVOID_PRYSCH = 3;
 
 /************** all function prototypes ***********************************/
 int16_t u_around_bl_corner ( s_glue * );
@@ -97,9 +97,9 @@ static uchar str_right[256];
 static uchar l_tab_shift[256];       // the tables of shifts ( avoiding italic
 static uchar r_tab_shift[256];       //  and oblique )
 
-#define ST_PEN_NUM 5
+constexpr auto ST_PEN_NUM = 5;
 static int16_t pen_for_staires[ST_PEN_NUM+1] = { 0, 14, 36, 60, 72, 120 };
-#define LRD_PEN_NUM 7
+constexpr auto LRD_PEN_NUM = 7;
 static int16_t pen_for_left_right_dist[LRD_PEN_NUM+1] =
                                      { 0, 0, 12, 46, 80, 120, 160, 220 };
 static uchar comp_h, un_code;
@@ -108,8 +108,8 @@ static int16_t pen_u, pen_n;
 static int16_t maxrow, maxcol, minrow, mincol;
 
 
-#define Let_n   2
-#define Let_u   4
+constexpr auto Let_n = 2;
+constexpr auto Let_u = 4;
 void discrim_un( cell *GC, s_glue *GL, int16_t cod_let )
 {
 int16_t wi;

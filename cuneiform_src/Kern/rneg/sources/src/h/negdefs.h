@@ -62,7 +62,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "recdefs.h"
 #include "ccom.h"
 
-#define MAX_STR 1000
+inline constexpr auto MAX_STR = 1000;
 
 struct Rotating
 {
@@ -92,8 +92,8 @@ struct Rotating
 	}
 };
 
-#define FlVert 1
-#define FlDown2Up 2
+inline constexpr auto FlVert = 1;
+inline constexpr auto FlDown2Up = 2;
 
 struct Negativ
 {

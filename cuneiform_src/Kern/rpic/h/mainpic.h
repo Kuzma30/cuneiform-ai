@@ -73,11 +73,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define PICS_QUANTUM		16
 #define HOR_BOUND_SIZE		20
 #define VER_BOUND_SIZE		10
-#define LOCAL           20 //15
-#define OVERALL         20
+inline constexpr auto LOCAL = 20; //15
+inline constexpr auto OVERALL = 20;
 #define DIFFERENCE1  4  //3
 #define CONDITION1      700
-#define CONDITION2      6
+inline constexpr auto CONDITION2 = 6;
 
 ////////////////////////////////////////////////////////////////////////////////
 

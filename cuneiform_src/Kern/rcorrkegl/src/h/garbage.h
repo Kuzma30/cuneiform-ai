@@ -67,46 +67,46 @@ static const uchar stick_like[]={"/\\<>(){}[]!1\xc3\xe3\xd2\xf2IiJjlrTtf"};   //
 
 //Для заведомо хорошего фрагмента
 
-#define  G_GOOD0  6           //безусловно достаточное число хороших
-#define  G_GOOD1  2           //достаточное число хороших при дополнительных условиях
-#define  G_HIGH_NOM    1      //доля символов с высокой оценкой среди распознанных не палочных
-#define  G_HIGH_DENOM  2
-#define  G_PUNCT      10      //доля пунктуаций при числе больших компонент <=NBIG
-#define  G_BIG         2
+inline constexpr auto G_GOOD0 = 6; //безусловно достаточное число хороших
+inline constexpr auto G_GOOD1 = 2; //достаточное число хороших при дополнительных условиях
+inline constexpr auto G_HIGH_NOM = 1; //доля символов с высокой оценкой среди распознанных не палочных
+inline constexpr auto G_HIGH_DENOM = 2;
+inline constexpr auto G_PUNCT = 10; //доля пунктуаций при числе больших компонент <=NBIG
+inline constexpr auto G_BIG = 2;
 
 //
 
-#define  SMALL_FRAG  20      //размер маленького фрагмента относительно большого
+inline constexpr auto SMALL_FRAG = 20; //размер маленького фрагмента относительно большого
 
 //condition1
 
-#define  CON1_HIGH          3   //минимальное количество с высокой оценкой
-#define  CON1_HIGH_L_NOM    1   //доля с высокой оценкой среди всех больших
-#define  CON1_HIGH_L_DENOM  3   //
-#define  CON1_HIGH_M_NOM    1   // то же в случае, когда все распознаны
-#define  CON1_HIGH_M_DENOM  2   //
-#define  CON1_PUNCT_NOM     2   //доля пунктуаций
-#define  CON1_PUNCT_DENOM   1   //
+inline constexpr auto CON1_HIGH = 3; //минимальное количество с высокой оценкой
+inline constexpr auto CON1_HIGH_L_NOM = 1; //доля с высокой оценкой среди всех больших
+inline constexpr auto CON1_HIGH_L_DENOM = 3; //
+inline constexpr auto CON1_HIGH_M_NOM = 1; // то же в случае, когда все распознаны
+inline constexpr auto CON1_HIGH_M_DENOM = 2; //
+inline constexpr auto CON1_PUNCT_NOM = 2; //доля пунктуаций
+inline constexpr auto CON1_PUNCT_DENOM = 1; //
 
-#define  CON1_LET_NOM       1   //доля распознанных
-#define  CON1_LET_DENOM     2   //
-#define  CON1_PUNCT         5   //доля пунктуаций при числе распознанных >=CON1_LET
-#define  CON1_LET           3
+inline constexpr auto CON1_LET_NOM = 1; //доля распознанных
+inline constexpr auto CON1_LET_DENOM = 2; //
+inline constexpr auto CON1_PUNCT = 5; //доля пунктуаций при числе распознанных >=CON1_LET
+inline constexpr auto CON1_LET = 3;
 
 //condition3
 
-#define  CON3_GOOD          1   //количество хороших или
-#define  CON3_HIGH          4   //количество с высокой оценкой и
-#define  CON3_HIGH_NOM      3   //их доля среди всех больших
-#define  CON3_HIGH_DEHOM    4   //
-#define  CON3_PUNCT         5   //доля пунктуаций , когда больших >CON3_BIG
-#define  CON3_PUNCT_MIN     4   //количество пунктуаций
+inline constexpr auto CON3_GOOD = 1; //количество хороших или
+inline constexpr auto CON3_HIGH = 4; //количество с высокой оценкой и
+inline constexpr auto CON3_HIGH_NOM = 3; //их доля среди всех больших
+inline constexpr auto CON3_HIGH_DEHOM = 4; //
+inline constexpr auto CON3_PUNCT = 5; //доля пунктуаций , когда больших >CON3_BIG
+inline constexpr auto CON3_PUNCT_MIN = 4; //количество пунктуаций
 //#define  CON3_BIG           2
 
 //condition4
 
-#define  CON4_GOOD          2   //количество хороших
+inline constexpr auto CON4_GOOD = 2; //количество хороших
 
 //номер страницы
 
-#define  PN_KEGL            4   //допуск на кегль 1/PN_KEGL
+inline constexpr auto PN_KEGL = 4; //допуск на кегль 1/PN_KEGL

@@ -80,7 +80,7 @@
 //#define PROF_COL
 //--Отделение графики
 #endif
-#define PLAIN 0
+inline constexpr auto PLAIN = 0;
 
 #if defined (WIN_MOD) && !defined (__MRK__) && !defined (__DOT__)
 //#include "resource.h"
@@ -95,8 +95,8 @@
 #define DRAW
 #endif
 
-#define WORK 0
-#define EDIT 1
+inline constexpr auto WORK = 0;
+inline constexpr auto EDIT = 1;
 
 //#define INTEL
 //#define AU
@@ -375,10 +375,10 @@ typedef struct h_spec {
 //  const char *drive,const char *dir,const char *fname,const char *ext);
 #endif
 
-#define MAX_BLOC 10
-#define MIN_KNOT 10
-#define SIZE_FRAME_FILE 16
-#define SIZE_SEG 65500
+inline constexpr auto MAX_BLOC = 10;
+inline constexpr auto MIN_KNOT = 10;
+inline constexpr auto SIZE_FRAME_FILE = 16;
+inline constexpr auto SIZE_SEG = 65500;
 
 #ifndef BITS32
 #define MAX_FRAME 16300
@@ -388,9 +388,9 @@ typedef struct h_spec {
 
 #define P 0
 #define R 1
-#define S 2
-#define T 3
-#define PROP 0
+inline constexpr auto S = 2;
+inline constexpr auto T = 3;
+inline constexpr auto PROP = 0;
 #define LEFT 0
 #define RIGHT 1
 #define CENTER 3
@@ -422,8 +422,8 @@ POS_INT GetStrBit(long pos);
  иначе дерево в ОЗУ не генерится*/
 /*#define TREE1*/
 /*-----Графика-----*/
-#define EGA 16
-#define CGA 4
+inline constexpr auto EGA = 16;
+inline constexpr auto CGA = 4;
 void pointt_w(int x1, int y1, int krat, int ifil);
 void point_w(int x1, int y1), point(int x, int y), vect_w(int x1, int y1),
 		vector_w(int x1, int y1, int x2, int y2), vect(int x, int y), vector(
@@ -582,20 +582,20 @@ int breath(int **pprs, int j, int *jj);
 int CutVertComp(int **pprs, int *num, int up, int down, int *LineCut, int reg,
 		int dir, int *num_alt, int *nCurrA, int *found_max);
 //==Колонизация==
-#define UNSORT 0
+inline constexpr auto UNSORT = 0;
 #define HOR    1
-#define VER    2
+inline constexpr auto VER = 2;
 #define TERM   3
-#define MATR   4
-#define IND    5
-#define TREE   6
-#define TABL   8
-#define FORMUL 9
-#define MAX_LEV  6 /*макс.число уровней*/
+inline constexpr auto MATR = 4;
+inline constexpr auto IND = 5;
+inline constexpr auto TREE = 6;
+inline constexpr auto TABL = 8;
+inline constexpr auto FORMUL = 9;
+inline constexpr auto MAX_LEV = 6; /*макс.число уровней*/
 //==Иерархич.индекс==
 #define LET 1
-#define STR 3
-#define COL 4
+inline constexpr auto STR = 3;
+inline constexpr auto COL = 4;
 #define MAX_COL 45 /*Макс.число терминал. колонок*/
 /*Рамки всех уровней, кроме компонент, связаны в списки по уровням*/
 int search_col(FRAME **frm, int k_frm, int *intr, int *k_int1, BOUND *bnd,
@@ -692,16 +692,16 @@ int EstAngleLine(LINES *Lines1,float *tg_ang1,int NumStretchAll);
 int Free_Line(LINES *Lines);
 //--Диагностика тестировщика структуры линий--
 //--Ориентация линии--
-#define HOR_LINE 1
-#define VER_LINE 2
+inline constexpr auto HOR_LINE = 1;
+inline constexpr auto VER_LINE = 2;
 //--Тип линии--
-#define SOLID_LINE  0
-#define DOUBLE_LINE 1
-#define HIDDEN_LINE 3
-#define DOT_LINE    4
+inline constexpr auto SOLID_LINE = 0;
+inline constexpr auto DOUBLE_LINE = 1;
+inline constexpr auto HIDDEN_LINE = 3;
+inline constexpr auto DOT_LINE = 4;
 //--Начал. или конеч. (.) отрезка--
-#define POINT_BEG 1
-#define POINT_END 2
+inline constexpr auto POINT_BEG = 1;
+inline constexpr auto POINT_END = 2;
 //Мин.тангенс, при котором еще делаем поворот всей системы линий
 //fi|10'  |20'  |30'  |60'  |90'  |120' |150' |180' |210' |
 //tg|.0029|.0058|.0087|.0175|.0262|.0349|.0437|.0524|.0612|
@@ -760,7 +760,7 @@ int CopyBMPLMem(BMPL *BmpIn,BMPL *BmpOut);
 #include "undef32.h"
 #include "tabl.h"
 #include "wind32.h"
-#define NOT_ALLOC -3
+inline constexpr auto NOT_ALLOC = -3;
 //Основная ф-ция структурайзера
 #ifndef GLOB
 int PASC est_column(char *file_frm,char *file_prs,INF_TREE **InfStr);
@@ -811,8 +811,8 @@ int PASC EstAnglePlainImage(char *File,float *tg_ang);
 int PASC DeSkewlePlainImage(char *FileIn,char *FileOut,float tg_ang);
 
 //TypeCall: CALL_BOX - without open output PRN-file, CALL_STR - with ...
-#define CALL_STR 0
-#define CALL_BOX 1
+inline constexpr auto CALL_STR = 0;
+inline constexpr auto CALL_BOX = 1;
 
 int init_file_prs (char *file_prs,FRAME **frm,int NumFrm,int TypeCall);
 int init_file_prs3(char *file_prs,FRAME **frm,int NumFrm,int TypeCall);

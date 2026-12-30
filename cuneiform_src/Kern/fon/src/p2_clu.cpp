@@ -64,7 +64,7 @@
 #define _UNION_ONEONE_    // union 1-1 clusters
 #define _NEW_POROG_
 //#define _TEST_FAT_
-#define _POROG_FAT_ 70  // 70 - good for cten42, very bad cten100
+#define _POROG_FAT_ 70 // 70 - good for cten42, very bad cten100
 // 80 - better for cten100, bad cten42
 
 // add symbols to clusters (if exist)
@@ -135,7 +135,7 @@ static int16_t OutCTBBase = 1; // save as grey CTB
 static uchar metkaGoodStat[MAXWEICLUS * 2];
 static uchar saveOnlyBest = 0; // make one font ?
 static uint32_t allFields[4][NFIELDDWORD];
-#define MAXKEGL 127
+constexpr auto MAXKEGL = 127;
 static int16_t keglBuffer[MAXKEGL + 1];
 ////////////////
 // ctb-functions

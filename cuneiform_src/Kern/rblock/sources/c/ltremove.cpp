@@ -90,15 +90,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *                                                                          *
  ***************************************************************************/
 
-# define MIN_DISTANCE    0
-# define MAX_DISTANCE    3
+constexpr auto MIN_DISTANCE = 0;
+constexpr auto MAX_DISTANCE = 3;
 
-# define N_DIRECTIONS    4
+constexpr auto N_DIRECTIONS = 4;
 
 # define LEFT   0
-# define TOP    1
+constexpr auto TOP = 1;
 # define RIGHT  2
-# define BOTTOM 3
+constexpr auto BOTTOM = 3;
 
 
 typedef struct _Dir
@@ -280,8 +280,8 @@ static void CalculateDirectionsValues (BLOCK *pBlock)
  *                                                                          *
  ***************************************************************************/
 
-# define DD_MATRIX_WIDTH   2
-# define DD_MATRIX_HEIGHT  2
+constexpr auto DD_MATRIX_WIDTH = 2;
+constexpr auto DD_MATRIX_HEIGHT = 2;
 # define DD_MATRIX_SIZE    (DD_MATRIX_WIDTH * DD_MATRIX_HEIGHT)
 
 static int DQD_Matrix [DD_MATRIX_SIZE]; /* Dust Quantity Distribution */

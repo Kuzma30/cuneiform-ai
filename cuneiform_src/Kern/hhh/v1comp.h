@@ -142,6 +142,6 @@ uchar scan_buffer[0x4000+LINE_MAX_LTH];  // buffer for image reding
  */
 };
 
-#define NET_COMPONENT 10
+inline constexpr auto NET_COMPONENT = 10;
 
 #endif

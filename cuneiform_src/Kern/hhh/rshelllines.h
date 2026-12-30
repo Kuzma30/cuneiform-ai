@@ -76,7 +76,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   #define RSHELLLINES_CLASS CLASS_IMPO
 #endif
 
-#define step             8
+inline constexpr auto step = 8;
 
 void   CalculateRectForRaster(DLine* pCLine, PAGEINFO* page_info); //
 void   CalculatePolynomia(DLine* pCLine, PAGEINFO* page_info); //

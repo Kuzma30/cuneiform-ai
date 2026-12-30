@@ -138,20 +138,20 @@ CTB_FUNC(Bool32) CTB_GetRecRaster(char *fname, int32_t id_rast ,
 CTB_FUNC(int32_t) CTB_get_error(void);
 CTB_FUNC(char *) CTB_get_error_name(char *str);
 
-#define CTB_ERR_NONE			0
-#define CTB_ERR_OPEN_CTB		1
-#define CTB_ERR_SEEK            2
-#define CTB_ERR_SIGN            3
-#define CTB_ERR_HEAD            4
-#define CTB_ERR_VERS            5
-#define CTB_ERR_OPEN_NDX        7
-#define CTB_ERR_READ            8
-#define CTB_ERR_NDX             9
-#define CTB_ERR_NOT_OPEN        10
-#define CTB_ERR_ZERO_DATA       11
-#define CTB_ERR_KILLED          12
-#define CTB_ERR_UNKNOWN_PACK    13
-#define CTB_ERR_WRITE           14
+inline constexpr auto CTB_ERR_NONE = 0;
+inline constexpr auto CTB_ERR_OPEN_CTB = 1;
+inline constexpr auto CTB_ERR_SEEK = 2;
+inline constexpr auto CTB_ERR_SIGN = 3;
+inline constexpr auto CTB_ERR_HEAD = 4;
+inline constexpr auto CTB_ERR_VERS = 5;
+inline constexpr auto CTB_ERR_OPEN_NDX = 7;
+inline constexpr auto CTB_ERR_READ = 8;
+inline constexpr auto CTB_ERR_NDX = 9;
+inline constexpr auto CTB_ERR_NOT_OPEN = 10;
+inline constexpr auto CTB_ERR_ZERO_DATA = 11;
+inline constexpr auto CTB_ERR_KILLED = 12;
+inline constexpr auto CTB_ERR_UNKNOWN_PACK = 13;
+inline constexpr auto CTB_ERR_WRITE = 14;
 
 
 #endif

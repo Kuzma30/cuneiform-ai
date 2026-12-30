@@ -367,7 +367,7 @@ void unload_user_dicts(void) {
 
 /* ------------------------------------------------------------------ */
 
-#define VOCMEMSIZE 0x10000L     /* 64K */
+constexpr auto VOCMEMSIZE = 0x10000L; /* 64K */
 // old version : read list of vocs from disk file USER.LST
 
 //////////////////////////////////////////////////////////////////////////////

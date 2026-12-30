@@ -76,7 +76,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*  interface our util  */
 #include "skew1024.h"
 /*----------------------------------------------------------------------------*/
-#define       MaxZherOnLine         50
+constexpr auto MaxZherOnLine = 50;
 typedef struct tagAM_ZHERTVY
 {
 	int      nZher;

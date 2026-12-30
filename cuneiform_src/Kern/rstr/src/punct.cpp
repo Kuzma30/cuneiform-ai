@@ -78,8 +78,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "linestate.h"
 
 
-#define HPERMIN 4
-#define KEGM    14
+constexpr auto HPERMIN = 4;
+constexpr auto KEGM = 14;
 
 static puchar rstr;
 static int16_t italic;
@@ -359,7 +359,7 @@ void punct()
 
 #define PROBMIN    40
 #define PROBOK     120
-#define PROBOK_ceo 190
+constexpr auto PROBOK_ceo = 190;
 
 static void bad_to_dust()
  {
@@ -408,7 +408,7 @@ static void bad_to_dust()
   }
  }
 
-#define DCDUST  2
+constexpr auto DCDUST = 2;
 
 static void glue_dust()
  {
@@ -972,7 +972,7 @@ static void punctsign(cell **ac1,cell **ac2)
   }
  }
 
-#define BASEOK 15
+constexpr auto BASEOK = 15;
 /////////////////
 /////////////////
 static int16_t dustpos(int16_t h,cell *c)

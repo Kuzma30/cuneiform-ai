@@ -146,20 +146,20 @@ public:
 // base operations with files and storages as files
 // storageheader and fileheader translate HandleFILE to owns Handle
 //     global flags
-#define                CFIO_GF_CREATE              0x00000001
-#define                CFIO_GF_OPEN                0x00000002
-#define                CFIO_GF_WRITE               0x00000004
-#define                CFIO_GF_READ                0x00000008
-#define                CFIO_GF_APPEND              0x00000010
-#define                CFIO_GF_BINARY              0x00000020
-#define                CFIO_GF_COMMIT              0x00000040
-#define                CFIO_GF_IN_MEMORY           0x00000200
-#define                CFIO_GF_TEMPORARY           0x00000400
-#define                CFIO_GF_LOCKED              0x00000800
-#define                CFIO_GF_SEEK_CURR           0x00001000
-#define                CFIO_GF_SEEK_BEG            0x00002000
-#define                CFIO_GF_SEEK_END            0x00004000
-#define                CFIO_GF_MEMORY_FILE_CLUSTER 0x00008000
+inline constexpr auto CFIO_GF_CREATE = 0x00000001;
+inline constexpr auto CFIO_GF_OPEN = 0x00000002;
+inline constexpr auto CFIO_GF_WRITE = 0x00000004;
+inline constexpr auto CFIO_GF_READ = 0x00000008;
+inline constexpr auto CFIO_GF_APPEND = 0x00000010;
+inline constexpr auto CFIO_GF_BINARY = 0x00000020;
+inline constexpr auto CFIO_GF_COMMIT = 0x00000040;
+inline constexpr auto CFIO_GF_IN_MEMORY = 0x00000200;
+inline constexpr auto CFIO_GF_TEMPORARY = 0x00000400;
+inline constexpr auto CFIO_GF_LOCKED = 0x00000800;
+inline constexpr auto CFIO_GF_SEEK_CURR = 0x00001000;
+inline constexpr auto CFIO_GF_SEEK_BEG = 0x00002000;
+inline constexpr auto CFIO_GF_SEEK_END = 0x00004000;
+inline constexpr auto CFIO_GF_MEMORY_FILE_CLUSTER = 0x00008000;
 //     local funcs
 #define                HandleFILE                  Handle
 #define                CFIO_OPEN(a,b)                   fopen(a,b)

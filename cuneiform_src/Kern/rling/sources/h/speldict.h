@@ -96,7 +96,7 @@
 #define STAT_DICT_SIGN  "CTCDict"
 
 
-#define ABCSIZE  66             /* size of alfabet <= 64          ??? */
+inline constexpr auto ABCSIZE = 66; /* size of alfabet <= 64          ??? */
 
 #define MAX_WORD_SIZE 32        /* Maximal lth of word <-> tree depth */
 

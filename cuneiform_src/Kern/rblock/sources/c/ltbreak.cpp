@@ -391,7 +391,7 @@ Bool BlockBreakOnVertical (BLOCK *p, BLOCK **pq, BLOCK **pr,
 }
 
 # define VERT_HYST_LOW_LEVEL(n)  ((n) / 4)
-# define CONDITIONAL_BREAKING_FACTOR 3
+constexpr auto CONDITIONAL_BREAKING_FACTOR = 3;
 
 Bool CorrectCondition (int iColumn)
 {
@@ -932,7 +932,7 @@ Bool TryCutBlockOnHorizontal (BLOCK *p)
     return (FALSE);
 }
 
-# define SEPARATOR_FLUCTUATION_DIVIDER 10
+constexpr auto SEPARATOR_FLUCTUATION_DIVIDER = 10;
 
 //Bool TryCutBlockByVerticalSeparator (BLOCK *p, int i)
 Bool TryCutBlockByVerticalSeparator (BLOCK *p, int i, Bool NotWholeBlock)

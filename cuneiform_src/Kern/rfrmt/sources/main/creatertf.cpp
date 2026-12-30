@@ -4097,7 +4097,7 @@ void  Rtf_CED_CreateChar( EDRECT* slayout, letterEx* Letter, CRtfChar* pRtfChar 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 //                                 CheckVerLines                                                  //
 ////////////////////////////////////////////////////////////////////////////////////////////////////
-#define LMin  500
+constexpr auto LMin = 500;
 
 Bool CheckLines(RECT* Rect, Bool FlagVer, RtfSectorInfo *SectorInfo)
 {

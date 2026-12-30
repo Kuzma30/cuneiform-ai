@@ -70,54 +70,54 @@
 
 /*######## Constants Defenitions : ############*/
 
-#define let_monN 8
-#define PNL_BINT_INDX  6
-#define c_rn_bint_idx  8
+inline constexpr auto let_monN = 8;
+inline constexpr auto PNL_BINT_INDX = 6;
+inline constexpr auto c_rn_bint_idx = 8;
 
-#define LEFT_S    1
-#define RIGHT_S   2
-#define TOP_S     3
-#define BOTTOM_S  4
+inline constexpr auto LEFT_S = 1;
+inline constexpr auto RIGHT_S = 2;
+inline constexpr auto TOP_S = 3;
+inline constexpr auto BOTTOM_S = 4;
 
-#define PNL_FOR_CONCAVE_BC  24    // Penalty for "anti" round
+inline constexpr auto PNL_FOR_CONCAVE_BC = 24; // Penalty for "anti" round
 //  abris at bottom corner
-#define PNL_FOR_CONVEX_BC  24     // Penalty for round
+inline constexpr auto PNL_FOR_CONVEX_BC = 24; // Penalty for round
 //  abris at bottom corner
-#define PNL_FOR_SERIF_BC  10      // Penalty for serifical
+inline constexpr auto PNL_FOR_SERIF_BC = 10; // Penalty for serifical
 //  abris at bottom corner
-#define ROUND_SIDE_PNL 80
-#define FUNNEL_PNL 40
-#define GAP_IN_SIDE_PNL 20
-#define CONST_VALLY_PNL 20
+inline constexpr auto ROUND_SIDE_PNL = 80;
+inline constexpr auto FUNNEL_PNL = 40;
+inline constexpr auto GAP_IN_SIDE_PNL = 20;
+inline constexpr auto CONST_VALLY_PNL = 20;
 
-#define BC_SERIF    1
-#define BC_CONCAVE  2
-#define BC_CONVEX   3
-#define BC_STRAIGHT_ANGLE 4
+inline constexpr auto BC_SERIF = 1;
+inline constexpr auto BC_CONCAVE = 2;
+inline constexpr auto BC_CONVEX = 3;
+inline constexpr auto BC_STRAIGHT_ANGLE = 4;
 
-#define SMOOTH_FUNC         0
-#define NOT_FOUND_MON_DECR  1
-#define FOUND_MON_DECR      2
-#define NOT_FOUND_MON_INCR  1
-#define FOUND_MON_INCR      2
+inline constexpr auto SMOOTH_FUNC = 0;
+inline constexpr auto NOT_FOUND_MON_DECR = 1;
+inline constexpr auto FOUND_MON_DECR = 2;
+inline constexpr auto NOT_FOUND_MON_INCR = 1;
+inline constexpr auto FOUND_MON_INCR = 2;
 
-#define NOT_FOUND_ONE_INT_ZONE  3
-#define FOUND_ONE_INT_ZONE      2
-#define FOUND_TWO_INT_ZONE      1
-#define NOT_FOUND_TWO_INT_ZONE  0
+inline constexpr auto NOT_FOUND_ONE_INT_ZONE = 3;
+inline constexpr auto FOUND_ONE_INT_ZONE = 2;
+inline constexpr auto FOUND_TWO_INT_ZONE = 1;
+inline constexpr auto NOT_FOUND_TWO_INT_ZONE = 0;
 
-#define BOT_MIN_LEFT_S 2
-#define TOP_MIN_LEFT_S 3
-#define BOT_MIN_RGHT_S 3
-#define TOP_MIN_RGHT_S 3
+inline constexpr auto BOT_MIN_LEFT_S = 2;
+inline constexpr auto TOP_MIN_LEFT_S = 3;
+inline constexpr auto BOT_MIN_RGHT_S = 3;
+inline constexpr auto TOP_MIN_RGHT_S = 3;
 
-#define LIGHT_COMP       1
-#define SEMI_BOLD_COMP   2
-#define BOLD_COMP        3
+inline constexpr auto LIGHT_COMP = 1;
+inline constexpr auto SEMI_BOLD_COMP = 2;
+inline constexpr auto BOLD_COMP = 3;
 
-#define MEDIUM_LETTER_bdh      20
-#define TALL_LETTER_bdh        38
-#define DISTANCED_BASE_LINES   12
+inline constexpr auto MEDIUM_LETTER_bdh = 20;
+inline constexpr auto TALL_LETTER_bdh = 38;
+inline constexpr auto DISTANCED_BASE_LINES = 12;
 
 /****** Global Variables: *************/
 extern char db_pass;

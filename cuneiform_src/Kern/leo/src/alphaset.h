@@ -54,13 +54,13 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-#define	ALPH_ALL 	0x00
-#define	ALPH_RUS 	0x01
-#define	ALPH_DIG	0x02
-#define	ALPH_ROM	0x04
-#define	ALPH_R_E	0x08
-#define	ALPH_ENG    0x10
-#define	ALPH_RALL   0x20
+inline constexpr auto ALPH_ALL = 0x00;
+inline constexpr auto ALPH_RUS = 0x01;
+inline constexpr auto ALPH_DIG = 0x02;
+inline constexpr auto ALPH_ROM = 0x04;
+inline constexpr auto ALPH_R_E = 0x08;
+inline constexpr auto ALPH_ENG = 0x10;
+inline constexpr auto ALPH_RALL = 0x20;
 //
 // 1 - Capital Russian letters
 // 2 - Digital

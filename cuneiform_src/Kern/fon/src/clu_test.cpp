@@ -680,9 +680,9 @@ int TestIntersectFields(int count,FONTFIELD *f1,InfoCluster *infoC)
 // test - multi-fonts in strings
 #include "clu_lang.h"
 
-#define POROG_STAY  10
-#define POROG_COUNT 20
-#define POROG_ADD   240
+constexpr auto POROG_STAY = 10;
+constexpr auto POROG_COUNT = 20;
+constexpr auto POROG_ADD = 240;
 
 static int allStay[256];
 int TestStayGood(int numCluster, int numSymbol,InfoCluster *infoC,

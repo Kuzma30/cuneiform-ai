@@ -58,7 +58,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "lnslang.h"
 #endif
 
-#define MaxNumberOfBabbles 100
+inline constexpr auto MaxNumberOfBabbles = 100;
 
 // A block of RomBubble records (a memory pool for line search), blocks linked in a list.
 class BubbleBlock

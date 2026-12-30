@@ -114,9 +114,9 @@ typedef struct edCol
 
 #ifndef _WINGDI_
 
-#define DEFAULT_PITCH           0
-#define FIXED_PITCH             1
-#define VARIABLE_PITCH          2
+inline constexpr auto DEFAULT_PITCH = 0;
+inline constexpr auto FIXED_PITCH = 1;
+inline constexpr auto VARIABLE_PITCH = 2;
 
 /* Font Families */
 #define FF_DONTCARE         (0<<4)  /* Don't care or don't know. */
@@ -129,7 +129,7 @@ typedef struct edCol
 #define FF_SCRIPT           (4<<4)  /* Cursive, etc. */
 #define FF_DECORATIVE       (5<<4)  /* Old English, etc. */
 
-#define ANSI_CHARSET            0
+inline constexpr auto ANSI_CHARSET = 0;
 #define TURKISH_CHARSET         162
 
 #define BALTIC_CHARSET          186
@@ -141,58 +141,58 @@ typedef struct edCol
 #define HPOS_MRG		(1<<4)
 #define HPOS_COL		(2<<4)
 
-#define VPOS_PAGE		0
-#define VPOS_MRG		1
-#define VPOS_PARA		2
+inline constexpr auto VPOS_PAGE = 0;
+inline constexpr auto VPOS_MRG = 1;
+inline constexpr auto VPOS_PARA = 2;
 
 //База для шрифта/признака картинки
-#define ED_PICT_BASE	0x10000
+inline constexpr auto ED_PICT_BASE = 0x10000;
 
 //Для разрыва раздела
-#define ED_SECT_NEW_PAGE       1
-#define ED_SECT_CONTINUE       0
+inline constexpr auto ED_SECT_NEW_PAGE = 1;
+inline constexpr auto ED_SECT_CONTINUE = 0;
 /* orientation selections */
-#define ED_ORIENT_LANDSCAPE  1
+inline constexpr auto ED_ORIENT_LANDSCAPE = 1;
 
 //Положение фрейма
 
 //Стили символов
-#define ED_ULINED		1
-#define ED_HIDDEN		2
-#define ED_BOLD			4
-#define ED_ITALIC		16
-#define ED_PROTECT		32
-#define	ED_ULINE		64
-#define ED_STRIKE		128
-#define ED_SUPSCR		256
-#define	ED_SUBSCR		512
+inline constexpr auto ED_ULINED = 1;
+inline constexpr auto ED_HIDDEN = 2;
+inline constexpr auto ED_BOLD = 4;
+inline constexpr auto ED_ITALIC = 16;
+inline constexpr auto ED_PROTECT = 32;
+inline constexpr auto ED_ULINE = 64;
+inline constexpr auto ED_STRIKE = 128;
+inline constexpr auto ED_SUPSCR = 256;
+inline constexpr auto ED_SUBSCR = 512;
 
 //для абзацев
-#define ED_PARA_KEEP	1
-#define ED_PARA_KEEP_NEXT	3
+inline constexpr auto ED_PARA_KEEP = 1;
+inline constexpr auto ED_PARA_KEEP_NEXT = 3;
 
 //- Positions the paragraph to the right within the reference frame.
 //- Centers the frame horizontally within the reference frame.
 //Слияние ячеек
-#define	ED_CELL_MRGF	1
+inline constexpr auto ED_CELL_MRGF = 1;
 // - ячейка первая в объединяемой группе
-#define	ED_CELL_MRG		2
+inline constexpr auto ED_CELL_MRG = 2;
 //- ячейка очередная в объедияемой группе, т.е.
 
-#define ED_DROPCAP		1
+inline constexpr auto ED_DROPCAP = 1;
 // - Фрейм является буквицей
 
-#define ED_TDIR_UP		2
-#define ED_TDIR_DOWN	4
+inline constexpr auto ED_TDIR_UP = 2;
+inline constexpr auto ED_TDIR_DOWN = 4;
 // - направление текста в ячейке таблицы или фрейме
 
 //Типы границ ячейки, абзаца и др.
-#define ED_BRDR_NONE	0
-#define ED_BRDR_SINGLE	1
-#define ED_BRDR_SHADOWED 2
-#define ED_BRDR_DOTTED	3
-#define ED_BRDR_DASHED	4
-#define ED_BRDR_DOUBLE	5
+inline constexpr auto ED_BRDR_NONE = 0;
+inline constexpr auto ED_BRDR_SINGLE = 1;
+inline constexpr auto ED_BRDR_SHADOWED = 2;
+inline constexpr auto ED_BRDR_DOTTED = 3;
+inline constexpr auto ED_BRDR_DASHED = 4;
+inline constexpr auto ED_BRDR_DOUBLE = 5;
 
 //#include "ced_struct.h" //Структуры, обрабатываемые CED_FormattedLoad
 
@@ -239,7 +239,7 @@ enum CED_IMPORT_ENTRIES
 typedef void (*FNRDProc)(uchar* ptr, uint32_t lth);
 
 //Для CreatePicture
-#define ED_ALIGN_MIDDLE         1        // center picture vertically to baseline
+inline constexpr auto ED_ALIGN_MIDDLE = 1; // center picture vertically to baseline
 
 #define DEC_FUN(a,b,c) typedef a (*FN##b)c
 

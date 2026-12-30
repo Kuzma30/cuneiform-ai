@@ -2261,7 +2261,7 @@ static int16_t acc_semicircle(cell *cc,puchar r)
 // Nick 07.09.00
 // how many intersections >= 2 - on height from 0 to mHei
 // return < 0 - some error
-#define MAXNUMINT 64
+constexpr auto MAXNUMINT = 64;
 int16_t NumIntersect2(c_comp *cmp, int mHei)
 {
  int      i,crow;

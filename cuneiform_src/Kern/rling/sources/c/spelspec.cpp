@@ -68,7 +68,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //  #include "iolib.h"
 
 
-#define SP_ABC_NO    12
+constexpr auto SP_ABC_NO = 12;
 
 typedef struct spec_abc {
 		ArtVH           *    hd;

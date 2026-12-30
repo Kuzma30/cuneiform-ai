@@ -292,7 +292,7 @@ struct charParams
 #pragma pack()
 
 #define MAX_WIDTH 300
-#define MAX_RTF_GROUPS     50
+inline constexpr auto MAX_RTF_GROUPS = 50;
 
 struct StrRtfColor {                       // color table in an rtf file
       COLORREF color;                      // color
@@ -351,19 +351,19 @@ struct StrRtfFont {                       // font table in an rtf file
       };
 
 
-#define RTF_FILE_INCOMPLETE 1
-#define RTF_SYNTAX_ERROR    2
+inline constexpr auto RTF_FILE_INCOMPLETE = 1;
+inline constexpr auto RTF_SYNTAX_ERROR = 2;
 
-#define PARAM_NONE          0
-#define PARAM_INT           1
-#define PARAM_DBL           2
+inline constexpr auto PARAM_NONE = 0;
+inline constexpr auto PARAM_INT = 1;
+inline constexpr auto PARAM_DBL = 2;
 
-#define DEFAULT_PFMT		0x0
+#define DEFAULT_PFMT 0x0
 
-#define ROFLAG_IGNORE_TABLE   0x1      // ignore table information
-#define ROFLAG_IGNORE_SLASH   0x2      // do not treat backslash as a special character
-#define ROFLAG_IN_SUPSCR      0x4      // in superscript group
-#define ROFLAG_IN_SUBSCR      0x8      // in subscript group
+inline constexpr auto ROFLAG_IGNORE_TABLE = 0x1; // ignore table information
+inline constexpr auto ROFLAG_IGNORE_SLASH = 0x2; // do not treat backslash as a special character
+inline constexpr auto ROFLAG_IN_SUPSCR = 0x4; // in superscript group
+inline constexpr auto ROFLAG_IN_SUBSCR = 0x8; // in subscript group
 
 Bool BeginRtfGroup(/*PTERWND w,*/struct StrRtfOut *rtf);
 Bool WriteRtfControl(/*PTERWND w,*/struct StrRtfOut *rtf, const char* control,int type, double val);

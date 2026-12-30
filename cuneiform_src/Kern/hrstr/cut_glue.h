@@ -57,21 +57,21 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //#define  MY_DEBUG
 
 #define  MAXINT   32767     //макс. целое число
-#define  MININT  -32767     //мин.  целое число
+inline constexpr auto MININT = -32767; //мин.  целое число
 #define  MAX_COL  10000     //макс. значение столбца
-#define  MAX_CUTS  63       //макс. число сечений
+inline constexpr auto MAX_CUTS = 63; //макс. число сечений
 #define  MAX_SECT  MAX_CUTS //макс. число cell'ов после разрезания
-#define  RASTER_WIDTH   128 //размеры растра
-#define  RASTER_HEIGHT   64
-#define  MAX_RO   254  //макс. вероятность
-#define  MAX_SEG_VERS  256
+inline constexpr auto RASTER_WIDTH = 128; //размеры растра
+inline constexpr auto RASTER_HEIGHT = 64;
+inline constexpr auto MAX_RO = 254; //макс. вероятность
+inline constexpr auto MAX_SEG_VERS = 256;
 
-#define  NOT_CUT  128  //флаг: запретить разрез
+inline constexpr auto NOT_CUT = 128; //флаг: запретить разрез
 
-#define  united     1  //компоненты секции объединялись
-#define  glued      2  //компоненты секции склеивались
-#define  up_dust    4  //использованы верхние dust'ы
-#define  low_dust   8  //нижние
+inline constexpr auto united = 1; //компоненты секции объединялись
+inline constexpr auto glued = 2; //компоненты секции склеивались
+inline constexpr auto up_dust = 4; //использованы верхние dust'ы
+inline constexpr auto low_dust = 8; //нижние
 #define  all  up_dust+low_dust   //все компоненты использованы
 
 //---------------------  types   --------------------------------------

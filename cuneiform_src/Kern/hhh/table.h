@@ -67,7 +67,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*---------------------------------------------------------------------------*/
 #include "cttypes.h"
 /*---------------------------------------------------------------------------*/
-#define    MaxTableUsers       5
+inline constexpr auto MaxTableUsers = 5;
 typedef enum
 {
 		TABLE_USER_COMMON = 0,
@@ -112,8 +112,8 @@ typedef struct tagTABLE_SPECIAL_PROPERTIES
 	char    Type[5];       // характер особенности узла
 }TABLE_SPECIAL_PROPERTIES;
 /*---------------------------------------------------------------------------*/
-#define    MaxHorLines        99
-#define    MaxVerLines        50
+inline constexpr auto MaxHorLines = 99;
+inline constexpr auto MaxVerLines = 50;
 #define    MaxCells          (MaxHorLines-1)*(MaxVerLines-1)
 typedef struct tagTABLE_DESC
 {

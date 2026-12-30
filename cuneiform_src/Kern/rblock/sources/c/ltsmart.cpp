@@ -94,9 +94,9 @@ static int  nSB_Size;
 static int  nSB_CellWidth;
 static int  nSB_CellHeight;
 
-# define NEEDED_COMP_MIN_WIDTH  8
-# define NEEDED_COMP_MIN_HEIGHT 8
-# define NEEDED_REMAINED_SQUARE 10
+constexpr auto NEEDED_COMP_MIN_WIDTH = 8;
+constexpr auto NEEDED_COMP_MIN_HEIGHT = 8;
+constexpr auto NEEDED_REMAINED_SQUARE = 10;
 
 Bool SB_MatrixAllocateBody (BLOCK *p, int nCellWidth, int nCellHeight)
 {
@@ -322,7 +322,7 @@ Bool BlockBreakByMatrix (BLOCK *p, BLOCK **pq, BLOCK **pr)
     }
 }
 
-# define SB_ITERATIONS   3
+constexpr auto SB_ITERATIONS = 3;
 
 static int SB_CoefficientX_Nom [SB_ITERATIONS] = { 1, 2, 4 };
 static int SB_CoefficientX_Den [SB_ITERATIONS] = { 1, 1, 1 };

@@ -75,8 +75,8 @@ extern uchar work_raster[];
 extern  uchar language;
 
 //------------------ Common definitions
-#define PURE_DUST_HEIGHT 3
-#define PURE_DUST_WIDTH  3
+constexpr auto PURE_DUST_HEIGHT = 3;
+constexpr auto PURE_DUST_WIDTH = 3;
 
 //------------------ Common functions definitions
 uint16_t events_recog();
@@ -90,24 +90,24 @@ void recog_one();
 
 //------------------ Recognition cases
 
-#define cs_3_3			2	// less than 3*3 envelope size
-#define cs_dash_defis_size	4	// dash or defis only by size
-#define cs_punct_sw_size	8	// punctuation detected by size and
+constexpr auto cs_3_3 = 2; // less than 3*3 envelope size
+constexpr auto cs_dash_defis_size = 4; // dash or defis only by size
+constexpr auto cs_punct_sw_size = 8; // punctuation detected by size and
 					// extended sidewais
-#define cs_stick_by_size	10	// stick by size: height/4 >= width
-#define cs_punct_up_size	12	// punctuation detected by size and
+constexpr auto cs_stick_by_size = 10; // stick by size: height/4 >= width
+constexpr auto cs_punct_up_size = 12; // punctuation detected by size and
 					// extended upward
-#define cs_punct_sq_size	14	// punctuation detected by size and
+constexpr auto cs_punct_sq_size = 14; // punctuation detected by size and
 					// has a square envelope
-#define cs_mult_ev		16  // multiple answer by events only
+constexpr auto cs_mult_ev = 16; // multiple answer by events only
 					// for cutting because the component is toll
-#define cs_letter_ev		22	// perfect letter by events
-#define cs_net_cut		26  // net wide enough for cutting component
-#define cs_one_line_ltr         28	// one line letter recognized by features
+constexpr auto cs_letter_ev = 22; // perfect letter by events
+constexpr auto cs_net_cut = 26; // net wide enough for cutting component
+#define cs_one_line_ltr 28 // one line letter recognized by features
 					// determinated after features analizis
 					// multiple possibilities letter
 					// features gives almost different answers
-#define cs_comma_dot		38	// determined as comma or dot by
+#define cs_comma_dot 38 // determined as comma or dot by
 					// comma_dot criterium
 
 static uchar v_dash_defis[] = {ch_punct,cs_dash_defis_size,0};

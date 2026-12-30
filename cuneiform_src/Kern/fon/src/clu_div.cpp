@@ -66,7 +66,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "clu_lang.h"
 #include "minmax.h"
 
-#define POROG_TEST 5
+constexpr auto POROG_TEST = 5;
 
 extern const	int  Num11[256];
 extern InfoCluster infoClusterStat[MAXWEICLUS];

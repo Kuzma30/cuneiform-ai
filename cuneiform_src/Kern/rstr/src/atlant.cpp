@@ -75,9 +75,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define zone_err(i,j) { des|=i; mn_err=j; goto mn_error; }
 // 930727               des=i;  (versions 'n' 'u' make different bits)
-#define pen_roof_upright 100
-#define pen_roof_itun 32
-#define pen_roof_itm  64
+constexpr auto pen_roof_upright = 100;
+constexpr auto pen_roof_itun = 32;
+constexpr auto pen_roof_itm = 64;
 static int fl_sort_vers;
 static char leg_midw, leg_uneven, leg_maxpos, leg_minpos, leg_botw, pen_ne,
             unev1, unev2, unev3, unev12, unev23,

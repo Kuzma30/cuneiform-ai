@@ -60,36 +60,36 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <stdlib.h>
 #include <string.h>
 
-#define prot_size 2
+inline constexpr auto prot_size = 2;
 
-#define MAX_LINES 64	// maximum number of shortened lines in component
+inline constexpr auto MAX_LINES = 64; // maximum number of shortened lines in component
 #define MAX_CELLS_IN_LIST 8
-#define MERGE1 0x1
-#define MERGE2 0x2
-#define SPLIT  0x4
-#define CONT   0x8
-#define MAX_HOR 128
+inline constexpr auto MERGE1 = 0x1;
+inline constexpr auto MERGE2 = 0x2;
+inline constexpr auto SPLIT = 0x4;
+inline constexpr auto CONT = 0x8;
+inline constexpr auto MAX_HOR = 128;
 
-#define MAX_GLUE_COMP 8
-#define LEFT_DISTANCE_MIN  20
-#define RIGHT_DISTANCE_MIN 10
+inline constexpr auto MAX_GLUE_COMP = 8;
+inline constexpr auto LEFT_DISTANCE_MIN = 20;
+inline constexpr auto RIGHT_DISTANCE_MIN = 10;
 
-#define GFbadl   2      // may involve bad  at left side
-#define GFbadr   1
-#define GFsrc    4      // cell OR newcell to be used for makerast
+inline constexpr auto GFbadl = 2; // may involve bad  at left side
+inline constexpr auto GFbadr = 1;
+inline constexpr auto GFsrc = 4; // cell OR newcell to be used for makerast
 ///////// #define GFfinal  128    // decision will be treated as final
-#define GFcut    64     // pattern produced by cut (not by Tiger)
+inline constexpr auto GFcut = 64; // pattern produced by cut (not by Tiger)
 
-#define GRdust 4        // dust has been cut
-#define GRflo  8        // {0OoQD} - not to be cut
+inline constexpr auto GRdust = 4; // dust has been cut
+inline constexpr auto GRflo = 8; // {0OoQD} - not to be cut
 
-#define GAtigr 1	// estimate by tiger
-#define GABOXl 2        // estimate by BOX with NO LINEAR CRIT
-#define GAbox  8        // try to take all-in-box to BOX
-#define GAsur  4    // try to take all surrounding to BOX
-#define GAown  16       // try to estimate as is
-#define GABOXR  32       // BOX REQURED (not only allowed)
-#define GABOXs  64       // BOX sticks REQURED (not only allowed)
+inline constexpr auto GAtigr = 1; // estimate by tiger
+inline constexpr auto GABOXl = 2; // estimate by BOX with NO LINEAR CRIT
+inline constexpr auto GAbox = 8; // try to take all-in-box to BOX
+inline constexpr auto GAsur = 4; // try to take all surrounding to BOX
+inline constexpr auto GAown = 16; // try to estimate as is
+inline constexpr auto GABOXR = 32; // BOX REQURED (not only allowed)
+inline constexpr auto GABOXs = 64; // BOX sticks REQURED (not only allowed)
 #define GAallest GAbox+GAsur+GAown
 
 struct andrew

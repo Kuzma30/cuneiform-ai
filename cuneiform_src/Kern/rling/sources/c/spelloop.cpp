@@ -237,7 +237,7 @@ int32_t read_all_vtab( int16_t tabn, char *buff)
 
 static int16_t perebor_threshold;
 static uchar * tempword;
-#define MAX_PART_VARS 36
+constexpr auto MAX_PART_VARS = 36;
 static int16_t part_var_counter;
 
 int16_t check_cancel( uint16_t);
@@ -423,7 +423,7 @@ int16_t ed_conv(struct dict_state * dict, user_voc voc_array[], int16_t voc_no)
  if it is expected to be not worth.
  */
 /*************************************************************************/
-#define TEMP_PEREBOR_THRESHOLD 512
+constexpr auto TEMP_PEREBOR_THRESHOLD = 512;
 //////////////////////////////////////////////////////////////////////////////
 int16_t anal_part_wrd(SOBJ * obj, LTIMG * wrddef[], struct dict_state * dict,
 		user_voc voc_array[], int16_t voc_no) {

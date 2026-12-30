@@ -56,7 +56,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 //NB  Upper index functions proto
 #define MAX_TM_COMPS 8
-#define MAX_TM_PROB  200
+inline constexpr auto MAX_TM_PROB = 200;
 #define NEW_TM 1
 #define topCR 1
 

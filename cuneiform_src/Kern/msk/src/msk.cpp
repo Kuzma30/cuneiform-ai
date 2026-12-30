@@ -672,8 +672,8 @@ short recindex
 
 
 
-#define MIN_WID_PERC  33
-#define MAX_WID_PERC 460
+constexpr auto MIN_WID_PERC = 33;
+constexpr auto MAX_WID_PERC = 460;
 int new_reco(short ptr_char, short hor,uint16_t  *bgf,
              uchar  *p1616, uchar bgf_col, uchar pri, short m1,
              short n1,short m2,short n2, uchar *ch, uchar enable_1)

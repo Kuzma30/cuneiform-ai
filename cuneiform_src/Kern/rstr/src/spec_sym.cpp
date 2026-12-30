@@ -107,14 +107,14 @@ static Bool concave_line(uchar fun[],int16_t h);
 static Bool ray_head_and_hands(uchar left[],uchar right[],int16_t h);
 static Bool ray_head_and_feets(cell *c);
 
-#define NON_BULLET       0
-#define BAD_RECTANGLE    1
-#define RECTANGLE        2
-#define ELLIPSE          3
-#define TRIANGLE         4
+constexpr auto NON_BULLET = 0;
+constexpr auto BAD_RECTANGLE = 1;
+#define RECTANGLE 2
+constexpr auto ELLIPSE = 3;
+constexpr auto TRIANGLE = 4;
 #define LIMIT_HEIGHT     128
-#define GOOD_CODE        254
-#define BAD_CODE         126
+constexpr auto GOOD_CODE = 254;
+#define BAD_CODE 126
 #define CODE_BULLET      liga_bull
 
 #define INC_FAX( val )            \

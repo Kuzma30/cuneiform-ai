@@ -70,7 +70,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "minmax.h"
 #include "linestate.h"
 
-#define INCL_FAC 2048
+constexpr auto INCL_FAC = 2048;
 
 extern Handle hSnapSerifTrace;
 

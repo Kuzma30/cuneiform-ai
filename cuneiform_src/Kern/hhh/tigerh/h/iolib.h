@@ -84,8 +84,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <fcntl.h>
 
 #define BO_READ_TEXT  O_RDONLY|O_TEXT
-#define S_IREAD       0
-#define S_IWRITE      0
+inline constexpr auto S_IREAD = 0;
+inline constexpr auto S_IWRITE = 0;
 #define O_TEXT        0
 
 #endif

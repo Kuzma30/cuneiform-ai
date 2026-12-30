@@ -84,21 +84,21 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define  MAX_GATE  RASTER_WIDTH  //макс. просвет внутри символа
 #define  MAX_WIDTH RASTER_WIDTH  //макс. ширина символа
 
-#define  CUT_PEN   15  //штраф за разрез
-#define  PASS_PEN  45  //штраф за пропущенный dust
-#define  PEN_TOP_DUST    15      //штраф для м,н,п,ц,ы, если сверху есть dust
-#define  RO_DUST_OFF     80      //макс. ошибка для распознавания без dust'ов
-#define  RO_COMPOSE     210      //максимальная ошибка для собранной буквы
+constexpr auto CUT_PEN = 15; //штраф за разрез
+constexpr auto PASS_PEN = 45; //штраф за пропущенный dust
+constexpr auto PEN_TOP_DUST = 15; //штраф для м,н,п,ц,ы, если сверху есть dust
+constexpr auto RO_DUST_OFF = 80; //макс. ошибка для распознавания без dust'ов
+constexpr auto RO_COMPOSE = 210; //максимальная ошибка для собранной буквы
 #define  RO_BAD  MAX_RO-MINlet   //максимальная ошибка у плохой буквы
-#define  RELIABLE_9     150      //надежная "9"  другого символа)
-#define  I_wo_point     150      //вероятность для "i" без точки
-#define  G_to_T   100  //фора для 'т'
-#define  P_to_L    35  //фора для 'л'
-#define  O_to_B    60  //фора для 'б'
-#define  mi_PEN    60  //штраф для 'm', если есть i
-#define  m_nc_PEN  30  //штраф для 'm', если несвязная
-#define  H_PEN     30  //штраф для собранной 'H'
-#define  IEE_IU_PEN 40 //штраф в сочетаниях 'ыо' и  'ью'
+constexpr auto RELIABLE_9 = 150; //надежная "9"  другого символа)
+constexpr auto I_wo_point = 150; //вероятность для "i" без точки
+constexpr auto G_to_T = 100; //фора для 'т'
+constexpr auto P_to_L = 35; //фора для 'л'
+constexpr auto O_to_B = 60; //фора для 'б'
+constexpr auto mi_PEN = 60; //штраф для 'm', если есть i
+constexpr auto m_nc_PEN = 30; //штраф для 'm', если несвязная
+constexpr auto H_PEN = 30; //штраф для собранной 'H'
+constexpr auto IEE_IU_PEN = 40; //штраф в сочетаниях 'ыо' и  'ью'
 
 //---------------------  types   --------------------------------------
 
@@ -228,7 +228,7 @@ typedef struct grup_struct grup;
         MAX_RO, 240, 240, MAX_RO, MAX_RO, MAX_RO, 240, MAX_RO, MAX_RO, 240 };
  //     ў       н    Н    о       О       п       П    к       К       л
 
-#define RESLEN 26 //максимальная длина пересечения results_left_to_bad и
+constexpr auto RESLEN = 26; //максимальная длина пересечения results_left_to_bad и
                   // results_right_to_bad
 
  static uchar  left_to_bad[] = {" /!l1IJ)}]cCnrvt\xa3\x83\xe1\xf7\x91\xe7(u<>\xec\x9c\xaf\x8f|\x0"}; // 0 =>liga_exm.  10.09.2000 E.P.

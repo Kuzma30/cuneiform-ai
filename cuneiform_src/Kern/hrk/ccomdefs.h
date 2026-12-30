@@ -60,7 +60,7 @@
 #include "recdefs.h"
 #pragma pack (push,8)
 
-#define CCOM_DUST_SIZE      8
+inline constexpr auto CCOM_DUST_SIZE = 8;
 //-------------------- user blocks      --------------------------
 struct _USER_BLOCK {
 	uint32_t code;
@@ -69,11 +69,11 @@ struct _USER_BLOCK {
 	struct _USER_BLOCK * next_block;
 };
 typedef struct _USER_BLOCK CCOM_USER_BLOCK;
-#define CCOM_UB_DENSITY     1
-#define CCOM_UB_BEGENDS     2
-#define CCOM_UB_CAPDROPLN   3
-#define CCOM_UB_MERGEFRAME  4
-#define CCOM_UB_SIZELINEREP 5
+inline constexpr auto CCOM_UB_DENSITY = 1;
+inline constexpr auto CCOM_UB_BEGENDS = 2;
+inline constexpr auto CCOM_UB_CAPDROPLN = 3;
+inline constexpr auto CCOM_UB_MERGEFRAME = 4;
+inline constexpr auto CCOM_UB_SIZELINEREP = 5;
 //-------------------- component in kit --------------------------
 
 struct _CCOM_comp {

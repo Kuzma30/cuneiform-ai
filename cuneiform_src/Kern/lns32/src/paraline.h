@@ -65,14 +65,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	/* integral page restrictions */
 // #define MAX_H_LINES_COUNT     4095 //2047       // result lines
 // #define MAX_H_LINES_COUNT     8000 //2047       // result lines
-   #define MAX_H_LINES_COUNT     16000             // result lines
+   inline constexpr auto MAX_H_LINES_COUNT = 16000; // result lines
 
 //	#define MAX_H_RASTERS_COUNT   5400 // << max possible! 4095       // line fragments (filtred rasters)
 //	#define MAX_H_RASTERS_COUNT   8000 // << max possible! 4095       // line fragments (filtred rasters)
-	#define MAX_H_RASTERS_COUNT   16000 // << max possible! 4095       // line fragments (filtred rasters)
+	inline constexpr auto MAX_H_RASTERS_COUNT = 16000; // << max possible! 4095       // line fragments (filtred rasters)
 
 //	#define MAX_H_DASHES_COUNT    8192      // dashes at rasters
-	#define MAX_H_DASHES_COUNT    16000     // dashes at rasters
+	inline constexpr auto MAX_H_DASHES_COUNT = 16000; // dashes at rasters
 
 
 #ifndef WIN32
@@ -84,13 +84,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 // #define MAX_V_LINES_COUNT     4095 //2047      // result lines
 //	#define MAX_V_LINES_COUNT     8000  //2047      // result lines
-	#define MAX_V_LINES_COUNT     16000 //2047      // result lines
+	inline constexpr auto MAX_V_LINES_COUNT = 16000; //2047      // result lines
 
 //	#define MAX_V_RASTERS_COUNT   5400 // << max possible! 4095      // line fragments (filtred rasters)
 //	#define MAX_V_RASTERS_COUNT   8000 // << max possible! 4095      // line fragments (filtred rasters)
-	#define MAX_V_RASTERS_COUNT   16000                              // line fragments (filtred rasters)
+	inline constexpr auto MAX_V_RASTERS_COUNT = 16000; // line fragments (filtred rasters)
 //	#define MAX_V_DASHES_COUNT    8192      // dashes at rasters
-	#define MAX_V_DASHES_COUNT    16000     // dashes at rasters
+	inline constexpr auto MAX_V_DASHES_COUNT = 16000; // dashes at rasters
 
 #ifndef WIN32
 	#define MAX_V_SEGMENTS_COUNT  16000     // filtred segments on page
@@ -106,13 +106,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 	/* fragment first pass linkage restrictions */
    // maximum level delta when fragments checked to be linked
-	#define CHECK_FRAGMENTS_DELTA 24 // 15
+	inline constexpr auto CHECK_FRAGMENTS_DELTA = 24; // 15
 	// Longitudinal restriction: unfilled space len * RATIO < summary fragments length
-	#define LINK_FRAGMENTS_RATIO 		10
+	inline constexpr auto LINK_FRAGMENTS_RATIO = 10;
 	// Crossline restriction: level delta < DELTA
-	#define LINK_FRAGMENTS_DELTA 		5        	// maximum delta when fragments can be linked
+	inline constexpr auto LINK_FRAGMENTS_DELTA = 5; // maximum delta when fragments can be linked
    // Maximum gap between fragments
-   #define LINK_FRAGMENTS_GAP          40
+   inline constexpr auto LINK_FRAGMENTS_GAP = 40;
 
 
 

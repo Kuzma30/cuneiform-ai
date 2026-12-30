@@ -71,8 +71,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "layout.h"
 # include "my_mem.h"
 /************************************** Remove function
-# define BLOCKS_LINKS_QUANTUM_MASK  7
-# define BLOCKS_LINKS_QUANTUM_SHIFT 3
+constexpr auto BLOCKS_LINKS_QUANTUM_MASK = 7;
+constexpr auto BLOCKS_LINKS_QUANTUM_SHIFT = 3;
 
 static void BlocksAddLink (BLOCK *p, BLOCK *q)
 {

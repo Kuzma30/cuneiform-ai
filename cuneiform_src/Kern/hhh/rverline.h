@@ -103,8 +103,8 @@ DEC_FUN(Bool32, RVERLINE_MarkLines,(CCOM_handle hCComp, CPAGE_page hCPage));
 /**  Описание управления верификацией линий.                                     **/
 /***  A. Режим поиска  ***/
 typedef int  Regime_VerifyLines;
-#define    RVL_Default          0x00000000
-#define    RVL_FutuTablCorr     0x00000001
+inline constexpr auto RVL_Default = 0x00000000;
+inline constexpr auto RVL_FutuTablCorr = 0x00000001;
 /**  Конец описания управления верификацией линий.                               **/
 
 

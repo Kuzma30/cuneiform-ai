@@ -61,14 +61,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 //#define _PRINT_BOLD_
 
-#define POROG_SOSED_MAX 11    //  standard = 11
-#define POROG_ONELINE   5     //  old was 8, last 6
+constexpr auto POROG_SOSED_MAX = 11; //  standard = 11
+constexpr auto POROG_ONELINE = 5; //  old was 8, last 6
 
-#define MIN_HEIGHT      12
-#define MIN_SIZE_LINE   16
+constexpr auto MIN_HEIGHT = 12;
+constexpr auto MIN_SIZE_LINE = 16;
 
-#define P2_BOLD         2
-#define P2_LIGHT        1
+constexpr auto P2_BOLD = 2;
+constexpr auto P2_LIGHT = 1;
 
 #include <stdlib.h>
 #include <string.h>
@@ -99,16 +99,16 @@ static uchar SetBoldByTable(int nThick, int midThick,
  static int nFile=0;
 #endif
 ///////////////////////
-#define MIN_STAT_PAGE 5  // минимальная длина слова для
+constexpr auto MIN_STAT_PAGE = 5; // минимальная длина слова для
                          // оценки статистики страницы
-#define POROG_INTERLINE 4  // если разница жирностей строк
+constexpr auto POROG_INTERLINE = 4; // если разница жирностей строк
                            // меньше порога, установить одинаково
-#define POROG_ONECOL  7
-#define POROG_ONECELL 9
+constexpr auto POROG_ONECOL = 7;
+constexpr auto POROG_ONECELL = 9;
 
-#define MAXTHICK 256
+constexpr auto MAXTHICK = 256;
 #define MAXHEI   128
-#define ADD_THIN 4
+constexpr auto ADD_THIN = 4;
 typedef struct tagThick {
         CSTR_rast first;
         CSTR_rast last;
@@ -130,7 +130,7 @@ typedef struct tagThickColumn {
 }
 THICKparam;
 
-#define BOLDMAXWORD 128
+constexpr auto BOLDMAXWORD = 128;
 static WORDThick WordThick[BOLDMAXWORD];
 static int thickBuffer[MAXTHICK];
 static int heiAllBuffer[MAXHEI];
@@ -144,13 +144,13 @@ static int BoundLIGHT=0;
 static int BoundBOLD =0;
 
 
-#define MAXGISTHICK 50
+constexpr auto MAXGISTHICK = 50;
 static int GistThickness[MAXGISTHICK];
 
 // данные по колонкам, строчкам таблиц
-#define MAXTAB 8
-#define MAXCOL 16
-#define MAXROW 64
+constexpr auto MAXTAB = 8;
+constexpr auto MAXCOL = 16;
+constexpr auto MAXROW = 64;
 static THICKparam thickCol[MAXTAB][MAXCOL];
 static THICKparam thickRow[MAXTAB][MAXROW];
 static void TestColumnsThick(void);
@@ -273,8 +273,8 @@ static Bool32 FillThickBuffer(CCOM_comp *comp,int *thickBuf,int *height)
    return TRUE;
 }
 //////////////////////
-#define POROG_LIGHT 23
-#define POROG_BOLD  33      // 31-32
+constexpr auto POROG_LIGHT = 23;
+constexpr auto POROG_BOLD = 33; // 31-32
 //
 ////////////////
 static int AddThickStat(CSTR_rast first,uchar name,int *thickBuffer)

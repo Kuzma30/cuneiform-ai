@@ -376,7 +376,7 @@ BF_Ret:
     return new_prob( pen );
 }
 
-#define MAX_PEN_FOR_ONE_LEG  100
+constexpr auto MAX_PEN_FOR_ONE_LEG = 100;
 uchar A_filt()
 {
  int16_t  pen, i;
@@ -862,7 +862,7 @@ uchar HH_filt()
 }
 
 
-#define PNL_JMP_RS 20
+constexpr auto PNL_JMP_RS = 20;
 uchar w_filt()
 {
  int16_t pen, i, i3, j1, j2, db;
@@ -1567,8 +1567,8 @@ KF_Ret:
    return new_prob( pen );
 }
 
-#define PNL_X_NOSIM 40
-#define PNL_X_FLAT_SIDE 40
+constexpr auto PNL_X_NOSIM = 40;
+constexpr auto PNL_X_FLAT_SIDE = 40;
 uchar x_filt()
 {
 int16_t wi, tresh;

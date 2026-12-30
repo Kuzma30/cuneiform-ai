@@ -98,33 +98,33 @@ typedef unsigned long int near *	PDWORD;
 
 # define LEFT    0x4b
 # define RIGHT   0x4d
-# define UP      0x48
-# define DOWN    0x50
+constexpr auto UP = 0x48;
+constexpr auto DOWN = 0x50;
 # define F1      0x3b
 # define F2      0x3c
 # define F3      0x3d
 # define F4      0x3e
 # define F5      0x3f
-# define F6      0x40
-# define F7      0x41
-# define F9      0x43
-# define F10     0x44
+constexpr auto F6 = 0x40;
+constexpr auto F7 = 0x41;
+constexpr auto F9 = 0x43;
+constexpr auto F10 = 0x44;
 
-# define FILENAME_LENGTH 64
+constexpr auto FILENAME_LENGTH = 64;
 
-# define SCREEN_WIDTH    80
-# define SCREEN_HEIGHT   25
+constexpr auto SCREEN_WIDTH = 80;
+constexpr auto SCREEN_HEIGHT = 25;
 
-# define SCR_LEFT        2
-# define SCR_RIGHT       78
-# define SCR_TOP         4
-# define SCR_BOTTOM      23
+constexpr auto SCR_LEFT = 2;
+constexpr auto SCR_RIGHT = 78;
+constexpr auto SCR_TOP = 4;
+constexpr auto SCR_BOTTOM = 23;
 
-# define STATUS_COLUMN   2
-# define STATUS_ROW      2
+constexpr auto STATUS_COLUMN = 2;
+constexpr auto STATUS_ROW = 2;
 
-# define MODE_COLUMN     2
-# define MODE_ROW        24
+constexpr auto MODE_COLUMN = 2;
+constexpr auto MODE_ROW = 24;
 
 # define TEXT_COLOR      CYAN
 # define TEXT_BACKGROUND BLACK
@@ -383,7 +383,7 @@ static void save_field (void)
     fclose (f);
 }
 
-# define METHODS  4
+constexpr auto METHODS = 4;
 
 int16_t Hall_algorithm (void);
 int16_t Guo_and_Hall_algorithm (void);
@@ -588,7 +588,7 @@ void main (int16_t argc, char **argv)
 # ifdef SHV_DEBUG
 # define WIDTH  FIELD_WIDTH
 # define HEIGHT FIELD_HEIGHT
-# define DELETABLE_MASK         0x10
+constexpr auto DELETABLE_MASK = 0x10;
 # define IS_PIXEL(x, y)        ((x) > 0 && (x) < WIDTH  && \
                                 (y) > 0 && (y) < HEIGHT && \
                                 (field[x][y] & ~DELETABLE_MASK) \
@@ -617,7 +617,7 @@ void main (int16_t argc, char **argv)
 # define DP5     (IS_DELETABLE (x + 1, y + 1))
 # define DP6     (IS_DELETABLE (x, y + 1))
 
-# define PATH_LEN   8
+constexpr auto PATH_LEN = 8;
 static int16_t path_x [PATH_LEN] = { -1,  0,  1,  1,  1,  0, -1, -1 };
 static int16_t path_y [PATH_LEN] = { -1, -1, -1,  0,  1,  1,  1,  0 };
 

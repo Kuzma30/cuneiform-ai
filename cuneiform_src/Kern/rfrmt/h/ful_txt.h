@@ -66,7 +66,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	    #define FUL
 	#endif
 //#define MAX_ALT 4
-#define DELTA_TITLE 4
+inline constexpr auto DELTA_TITLE = 4;
 //#define CMP
 //------Значения поля TITLE_WORD.W_GEN.W_Spell-------
 // SPELL_NOT - слово не пропущено через SPELL (либо вообще не было обращения
@@ -76,23 +76,23 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // SPELL_CORR - в пределах данного радиуса поиска нашлись подсказки к слову
 // SPELL_PART - данное слово есть часть слова
 //     (либо за счет переноса, либо за счет слияния слов)
-#define SPELL_NOT  0
-#define SPELL_FIND 1
-#define SPELL_CORR 2
-#define SPELL_PART 3
-#define SPELL_NOFIND 4
+inline constexpr auto SPELL_NOT = 0;
+inline constexpr auto SPELL_FIND = 1;
+inline constexpr auto SPELL_CORR = 2;
+inline constexpr auto SPELL_PART = 3;
+inline constexpr auto SPELL_NOFIND = 4;
 //---Кодировка языков (Может быть сумма нескольких слагаемых)---
 //#define CYR 1
 //#define UKR 2
 //#define ENG 4
 
 #define FIRST 0
-#define NEXT 1
+inline constexpr auto NEXT = 1;
 
 struct h_par_ful; using PAR_FUL = h_par_ful;
 
 
-#define MAX_VALUE 10
+inline constexpr auto MAX_VALUE = 10;
 
 /* In-memory structures: natural alignment (they hold pointers). Only
    TITLE_FUL is read from a file as a whole and stays packed. */
@@ -112,7 +112,7 @@ struct h_recog_modes; using RECOG_MODES = h_recog_modes;
 struct h_coor_comp; using COOR_COMP = h_coor_comp;
 //ID_SYM { unsigned char col,str,comp,word; };
 struct h_srect {int left,top,right,bottom;};
-#define LEN_START 3
+inline constexpr auto LEN_START = 3;
 struct h_coor_comp
 {
 	uchar  start_pos[LEN_START];
@@ -323,15 +323,15 @@ void bounds_rect(int ii,SRECT *bnd,int nx);
 void image_r(SRECT *b);
 //---КОРРЕКТОР ПО ОДНОРОДНОСТИ
 //Возможные языки слова
-#define RUS 0
+inline constexpr auto RUS = 0;
 //Признаки Ц/Б
 #define LET 1
 //Верхний/нижний регистры
-#define UPP 0
-#define LOW 1
+inline constexpr auto UPP = 0;
+inline constexpr auto LOW = 1;
 //Возможные позиции знакомест в слове
 #define FIRST 0
-#define MIDDLE 2
+inline constexpr auto MIDDLE = 2;
 //Значения параметра Action
 #define TEST 0
 

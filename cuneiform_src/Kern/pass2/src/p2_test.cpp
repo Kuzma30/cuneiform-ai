@@ -69,8 +69,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "p2.h"					// 01.06.2001 E.P.
 extern P2GLOBALS p2globals;		// 01.06.2001 E.P.
 
-#define P_TEST 240
-#define P_IN   245      // зилнпэ
+constexpr auto P_TEST = 240;
+constexpr auto P_IN = 245; // зилнпэ
 
 
 static uchar porogSelfTest[256]={
