@@ -89,7 +89,7 @@ int main(int argc, char **argv) {
     }
     out_dir = argv[1];
     std::string log_name = out("api.log");
-    apilog = fopen(log_name.c_str(), "w");
+    apilog = fopen(log_name.c_str(), "wb");
     if (!apilog) {
         fprintf(stderr, "cannot write %s\n", log_name.c_str());
         return 2;

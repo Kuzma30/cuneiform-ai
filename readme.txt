@@ -164,6 +164,12 @@ To make the zip on Linux (nothing is installed in the system):
          tools/build_windows.sh build-win
      which leaves build-win/cuneiform-windows-x64.zip.
 
+To check it on Linux, with Wine: unpack the zip, copy apitest.exe there
+(cmake --build build-win --target apitest) and run the regression test on
+that folder; it must give what the Linux program gives, byte for byte:
+
+  WINE=/path/to/wine tests/regress.sh cuneiform out-win tests/expected
+
 On Windows itself, in an MSYS2 UCRT64 shell (https://www.msys2.org):
 
   pacman -S mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,zlib,libpng,libjpeg-turbo,libtiff,openjpeg2}

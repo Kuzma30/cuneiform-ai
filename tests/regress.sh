@@ -12,6 +12,9 @@
 # API test's api.log and api_* files: not the other *.log files, not the
 # copies of the inputs (name.bmp, name_pdf.pdf, ...) and not the
 # directories of pictures.
+# The Windows program (build-dir has cuneiform.exe) is run by Wine on another
+# system: build-dir is then the folder of the unpacked zip, with apitest.exe of
+# the same build copied there, and $WINE the command (wine).
 # Exit status is 1 if any case differs or fails.
 set -u
 src=$(cd "$(dirname "$0")/.." && pwd)
@@ -20,6 +23,22 @@ mkdir -p "$out"
 out=$(cd "$out" && pwd)
 export CF_DATADIR="$src/datafiles"
 fail=0
+windows=
+if [ -e "$build/cuneiform.exe" ]; then
+  windows=1
+  case $(uname -s) in
+    MINGW*|MSYS*|CYGWIN*) ;;
+    *)
+      mkdir -p "$out/wine"
+      for p in cuneiform apitest; do
+        printf '#!/bin/sh\nexec "%s" "%s" "$@"\n' "${WINE:-wine}" "$build/$p.exe" > "$out/wine/$p"
+        chmod +x "$out/wine/$p"
+      done
+      build=$out/wine
+      export CF_PYTHON=none	# (no Python in Wine: tests/pymupdf_check.sh is skipped)
+      ;;
+  esac
+fi
 # image|lang|extra args
 cases="images/test.bmp|rus|
 images/clip.bmp|eng|
@@ -188,12 +207,13 @@ if (cd "$out" && timeout 60 "$build/cuneiform" --orientation off --save-pages pr
    && [ -s "$out/prepared-001.png" ] && ! grep -q '^Language' "$out/prepared.log"; then
   echo "prepare-only no language ok"
 else echo "prepare-only no language DIFF"; fail=1; fi
-# The second pass in several processes gives what it gives in one
+# The second pass in several processes gives what it gives in one (Windows has
+# no fork: there it is read in one)
 if (cd "$out" && CF_GEOMETRY_NOFORK=1 timeout 300 "$build/cuneiform" -l rus --orientation off --deskew off -f tsv -o pass2_one.tsv book_1.bmp > pass2_one.log 2>&1 \
     && timeout 300 "$build/cuneiform" -l rus --orientation off --deskew off -f tsv -o pass2_several.tsv book_1.bmp > pass2_several.log 2>&1 \
     && CF_DEBUG_PASS2=check timeout 300 "$build/cuneiform" -l rus --orientation off --deskew off -f tsv -o pass2_check.tsv book_1.bmp > pass2_check.log 2>&1) \
    && cmp -s "$out/pass2_one.tsv" "$out/pass2_several.tsv" && cmp -s "$out/pass2_one.tsv" "$out/pass2_check.tsv" \
-   && grep -q '^pass 2: .*taken from them' "$out/pass2_check.log" && ! grep -q '^pass 2: line' "$out/pass2_check.log"; then
+   && { [ -n "$windows" ] || grep -q '^pass 2: .*taken from them' "$out/pass2_check.log"; } && ! grep -q '^pass 2: line' "$out/pass2_check.log"; then
   echo "pass 2 in several processes ok"
 else echo "pass 2 in several processes DIFF"; fail=1; fi
 # A page turned upright is begun as it lies and that reading ended: it and the
