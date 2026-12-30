@@ -117,6 +117,22 @@ for fmt in text tsv pdf; do
   echo "multi eng $fmt $status"
 done
 
+# --jobs: pages read side by side give what they give one after another, in
+# every format, the messages too. Upside down and sideways pages start trial
+# readings beside the others.
+mkdir -p "$out/jobs1" "$out/jobs4"
+for fmt in text smarttext html hocr rtf native pdf docx latex tsv cells; do
+  for j in 1 4; do
+    # (the name of the output is in some of the formats: the same in both)
+    (cd "$out/jobs$j" && timeout 300 "$build/cuneiform" -l eng -f $fmt --jobs $j -o "all.$fmt" ../phototest.bmp \
+      ../upside_png.png ../columns.bmp ../sideways_png.png ../table.bmp ../scan_pdf.pdf ../pages_jb2.jb2) > "$out/jobs$j/all.$fmt.log" 2>&1
+    echo "rc=$?" >> "$out/jobs$j/all.$fmt.log"
+  done
+  if grep -q '^rc=0$' "$out/jobs4/all.$fmt.log" && [ -s "$out/jobs4/all.$fmt" ]; then echo "jobs $fmt read ok"
+  else echo "jobs $fmt read DIFF"; fail=1; fi
+done
+if diff -r "$out/jobs1" "$out/jobs4" > "$out/jobs.diff" 2>&1; then echo "jobs 4 as 1 ok"; else echo "jobs 4 as 1 DIFF"; fail=1; fi
+
 # Table cells (-f cells): tables as Cuneiform finds them, and each page read
 # as one table (--table), with a table found, with rules only under the
 # header and with none (the form and the page of two columns)

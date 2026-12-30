@@ -79,8 +79,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <algorithm>
 #include <set>
 #include <map>
+#include <atomic>
+#include <mutex>
+#include <thread>
 #ifndef _WIN32
 #include <cerrno>
+#include <fcntl.h>
 #include <sys/wait.h>
 #include <unistd.h>
 #include <dirent.h>
@@ -380,6 +384,9 @@ static void print_usage(const char *program) {
          << "\n"
          << "Pages:\n"
          << "  -p, --pages LIST       the pages to read in each file, from 1: 1,3-5,8- (default: all)\n"
+         << "  -j, --jobs N|auto      read N pages at once, each in a thread of its own; auto: one\n"
+         << "                         for each processor (default: 1; the result is the same;\n"
+         << "                         rtf pages are read one after another)\n"
          << "  --deskew auto|on|off   straighten skewed pages; auto (default): by 6 degrees or\n"
          << "                         more (the recognizer reads smaller skews as well), on:\n"
          << "                         any skew seen (a page to be shown straight)\n"
@@ -522,6 +529,8 @@ static int maxPageSide() { return kMaxPageSide; }
 // The boxes of an hOCR file ("bbox l t r b", "x_bboxes ...") times factor.
 static void scale_hocr_boxes(const string &name, double factor);
 
+static const long kMaxJobs = 256;	// --jobs
+
 // A part of a page the user marked (--zones).
 struct Zone {
     size_t page = 0;	// from 0, of the pages read
@@ -613,6 +622,17 @@ static void scale_hocr_boxes(const string &name, double factor) {
     }
     ofstream f(name, ios::binary | ios::trunc);
     f << out;
+}
+
+// The output of page n (from 0) by itself: book.html gives book-page2.html.
+// The number goes before the first point: the recognizer names the folder of
+// a page's pictures by the name without its extensions (book-page2_files), so
+// each page has a folder of its own.
+static string pageFileName(const string &out, size_t n) {
+    const size_t slash = out.find_last_of("/\\");
+    const size_t dot = out.find('.', slash == string::npos ? 0 : slash + 1);
+    const string number = "-page" + to_string(n + 1);
+    return dot == string::npos ? out + number : out.substr(0, dot) + number + out.substr(dot);
 }
 
 /**
@@ -793,6 +813,45 @@ static unsigned trialSeconds()
     return n > 0 ? (unsigned)n : 60;
 }
 
+// A trial reading's child and the pipe its result comes by. With --jobs
+// several threads read pages, and each may start children. A child must not
+// hold the writing end of another thread's pipe (that thread would wait for
+// the end of its own child's result until this child ends too): pipe, fork
+// and the closing of the parent's writing end are one step, under a lock.
+// The pipe is closed in programs run meanwhile (Python for PDF pages).
+// Processes and not threads: a trial that loops for ever or crashes can be
+// ended without the pages being read beside it.
+struct TrialChild {
+    pid_t pid = -1;	// 0 in the child, -1: there is none
+    int fd = -1;	// the child writes to it, the parent reads
+};
+
+static TrialChild startTrial()
+{
+    static std::mutex lock;
+    TrialChild c;
+    int fds[2];
+    fflush(stdout);
+    fflush(stderr);
+    std::lock_guard<std::mutex> hold(lock);
+    if(pipe(fds) != 0)
+        return c;
+    fcntl(fds[0], F_SETFD, FD_CLOEXEC);
+    fcntl(fds[1], F_SETFD, FD_CLOEXEC);
+    c.pid = fork();
+    if(c.pid == 0) {
+        close(fds[0]);
+        c.fd = fds[1];
+        return c;
+    }
+    close(fds[1]);
+    if(c.pid < 0)
+        close(fds[0]);
+    else
+        c.fd = fds[0];
+    return c;
+}
+
 // Deletes a folder and what is in it (the trial reading's temporary files).
 static void removeTree(const std::string &path)
 {
@@ -824,8 +883,7 @@ static bool sampleReadability(const rdoc::Image &img, const char *name, bool who
 #else
     // CF_GEOMETRY_NOFORK: in this process, for debugging tools that do not
     // follow children
-    int fds[2];
-    if(getenv("CF_GEOMETRY_NOFORK") || pipe(fds) != 0)
+    if(getenv("CF_GEOMETRY_NOFORK"))
         return readSample(img, name, whole, confirmed, letters);
     // the child's temporary files go to a folder of its own, removed after
     // it (it ends without the recognizer's cleanup)
@@ -833,12 +891,9 @@ static bool sampleReadability(const rdoc::Image &img, const char *name, bool who
     std::string scratch = std::string(tmp && *tmp ? tmp : "/tmp") + "/cuneiform-trial-XXXXXX";
     if(!mkdtemp(&scratch[0]))
         scratch.clear();
-    fflush(stdout);
-    fflush(stderr);
-    pid_t pid = fork();
+    const TrialChild child = startTrial();
+    const pid_t pid = child.pid;
     if(pid < 0) {
-        close(fds[0]);
-        close(fds[1]);
         if(!scratch.empty())
             removeTree(scratch);
         return readSample(img, name, whole, confirmed, letters);
@@ -847,24 +902,22 @@ static bool sampleReadability(const rdoc::Image &img, const char *name, bool who
         if(!scratch.empty())
             setenv("TMPDIR", scratch.c_str(), 1);
         alarm(trialSeconds());	// the recognizer can loop on a page read the wrong way
-        close(fds[0]);
         long result[3] = {0, 0, 0};
         result[0] = readSample(img, name, whole, result[1], result[2]);
-        ssize_t n = write(fds[1], result, sizeof result);
+        ssize_t n = write(child.fd, result, sizeof result);
         _exit(n == (ssize_t)sizeof result ? 0 : 1);	// no exit handlers, no flushing
     }
-    close(fds[1]);
     long result[3] = {0, 0, 0};
     size_t got = 0;
     while(got < sizeof result) {
-        ssize_t n = read(fds[0], (char *)result + got, sizeof result - got);
+        ssize_t n = read(child.fd, (char *)result + got, sizeof result - got);
         if(n < 0 && errno == EINTR)
             continue;
         if(n <= 0)
             break;
         got += (size_t)n;
     }
-    close(fds[0]);
+    close(child.fd);
     int status = 0;
     while(waitpid(pid, &status, 0) < 0 && errno == EINTR) {}
     if(!scratch.empty())
@@ -904,23 +957,20 @@ static bool readWords(const rdoc::Image &img, const char *name, int language, st
 #ifdef _WIN32
     bool ok = readWordsHere(img, name, language, words);
 #else
-    int fds[2];
     bool ok = false;
-    if(getenv("CF_GEOMETRY_NOFORK") || pipe(fds) != 0)
+    if(getenv("CF_GEOMETRY_NOFORK"))
         ok = readWordsHere(img, name, language, words);
     else {
         const char *tmp = getenv("TMPDIR");
         std::string scratch = std::string(tmp && *tmp ? tmp : "/tmp") + "/cuneiform-trial-XXXXXX";
         if(!mkdtemp(&scratch[0]))
             scratch.clear();
-        fflush(stdout);
-        fflush(stderr);
-        pid_t pid = fork();
+        const TrialChild child = startTrial();
+        const pid_t pid = child.pid;
         if(pid == 0) {
             if(!scratch.empty())
                 setenv("TMPDIR", scratch.c_str(), 1);
             alarm(trialSeconds() * 5);	// a whole page
-            close(fds[0]);
             // the words: their number, then each one's letters
             std::string out;
             auto put = [&](const void *p, size_t n) { out.append((const char *)p, n); };
@@ -936,7 +986,7 @@ static bool readWords(const rdoc::Image &img, const char *name, int language, st
             }
             size_t sent = 0;
             while(read && sent < out.size()) {
-                ssize_t n = write(fds[1], out.data() + sent, out.size() - sent);
+                ssize_t n = write(child.fd, out.data() + sent, out.size() - sent);
                 if(n < 0 && errno == EINTR)
                     continue;
                 if(n <= 0)
@@ -945,20 +995,19 @@ static bool readWords(const rdoc::Image &img, const char *name, int language, st
             }
             _exit(read && sent == out.size() ? 0 : 1);
         }
-        close(fds[1]);
         std::string in;
         if(pid > 0) {
             char buf[65536];
             for(;;) {
-                ssize_t n = read(fds[0], buf, sizeof buf);
+                ssize_t n = read(child.fd, buf, sizeof buf);
                 if(n < 0 && errno == EINTR)
                     continue;
                 if(n <= 0)
                     break;
                 in.append(buf, (size_t)n);
             }
+            close(child.fd);
         }
-        close(fds[0]);
         int status = 0;
         if(pid > 0)
             while(waitpid(pid, &status, 0) < 0 && errno == EINTR) {}
@@ -1027,39 +1076,29 @@ static std::vector<LanguageTrial> languageTrials(const std::vector<TrialJob> &jo
             struct Child { pid_t pid; int fd; std::string scratch; };
             std::vector<Child> children;
             size_t last = std::min(jobs.size(), first + width);
-            fflush(stdout);
-            fflush(stderr);
             for(size_t k = first; k < last; k++) {
-                int fds[2];
-                if(pipe(fds) != 0) {
-                    children.push_back({-1, -1, ""});
-                    continue;
-                }
                 std::string scratch = std::string(tmp && *tmp ? tmp : "/tmp") + "/cuneiform-trial-XXXXXX";
                 if(!mkdtemp(&scratch[0]))
                     scratch.clear();
-                pid_t pid = fork();
-                if(pid == 0) {
+                const TrialChild child = startTrial();
+                if(child.pid == 0) {
                     if(!scratch.empty())
                         setenv("TMPDIR", scratch.c_str(), 1);
-                    close(fds[0]);
                     alarm(trialSeconds());	// or in a language it is not in
                     int32_t language = jobs[k].language;
                     PUMA_SetImportData(PUMA_Word32_Language, &language);
                     LanguageTrial result;
                     result.ok = readSample(*jobs[k].img, name, false, result.confirmed, result.letters, &result);
-                    ssize_t n = write(fds[1], &result, sizeof result);
+                    ssize_t n = write(child.fd, &result, sizeof result);
                     _exit(n == (ssize_t)sizeof result ? 0 : 1);
                 }
-                close(fds[1]);
-                if(pid < 0) {
-                    close(fds[0]);
+                if(child.pid < 0) {
                     if(!scratch.empty())
                         removeTree(scratch);
                     children.push_back({-1, -1, ""});
                     continue;
                 }
-                children.push_back({pid, fds[0], scratch});
+                children.push_back({child.pid, child.fd, scratch});
             }
             for(size_t k = first; k < last; k++) {
                 Child &c = children[k - first];
@@ -1444,6 +1483,7 @@ int main(int argc, char **argv) {
     string savePrefix;	// --save-pages
     bool prepareOnly = false;	// --prepare-only: the pages saved, not read
     bool charConfs = false;	// --char-confs
+    size_t jobs = 1;	// --jobs: pages read at once
     int binarize = BinarizeDefault;	// --binarize
     double upscale = 0;	// --upscale: grey and colour pages enlarged by it; 0 auto
     int photoMode = -1;	// --photo: 1 on, 0 off, -1 auto (camera JPEG files)
@@ -1524,6 +1564,16 @@ int main(int argc, char **argv) {
                 return 1;
             }
             pagespec = argv[i];
+        } else if(strcmp(argv[i], "-j") == 0 || strcmp(argv[i], "--jobs") == 0) {
+            const char *v = ++i < argc ? argv[i] : "";
+            char *end = nullptr;
+            long n = strcmp(v, "auto") == 0 ? std::max(1L, std::min((long)std::thread::hardware_concurrency(), kMaxJobs))
+                : strtol(v, &end, 10);
+            if(n < 1 || n > kMaxJobs || (end && *end)) {
+                cerr << "--jobs takes auto or a number of pages from 1 to " << kMaxJobs << ".\n";
+                return 1;
+            }
+            jobs = (size_t)n;
         } else if(strcmp(argv[i], "--dotmatrix") == 0) {
             dotmatrix = TRUE;
         } else if(strcmp(argv[i], "--fax") == 0) {
@@ -1664,6 +1714,7 @@ int main(int argc, char **argv) {
         unique_ptr<rdoc::ImageFile> file;	// none: through ImageMagick
         size_t pageCount = 1;
         string why;	// why rdoc did not open it
+        unique_ptr<mutex> reading{new mutex};	// a file gives one page at a time
     };
     vector<Input> inputs;
     vector<pair<size_t, size_t>> pages;	// input, page in it
@@ -1705,49 +1756,58 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-    PUMA_SetImportData(PUMA_Bool32_DotMatrix, &dotmatrix);
-    PUMA_SetImportData(PUMA_Bool32_Fax100, &fax);
-    PUMA_SetImportData(PUMA_Bool32_OneColumn, &onecolumn);
-    PUMA_SetImportData(PUMA_Bool32_PreserveLineBreaks, &keepLines);
+    // the options, for the recognizer of this thread
+    auto setOptions = [&] {
+        PUMA_SetImportData(PUMA_Bool32_DotMatrix, &dotmatrix);
+        PUMA_SetImportData(PUMA_Bool32_Fax100, &fax);
+        PUMA_SetImportData(PUMA_Bool32_OneColumn, &onecolumn);
+        PUMA_SetImportData(PUMA_Bool32_PreserveLineBreaks, &keepLines);
+    };
+    setOptions();
 
-    // the last page loaded was shrunk by this (1: as it is), and from this size
-    double pageShrink = 1;
-    int pageWidth = 0, pageHeight = 0;
-    auto readPage = [&](size_t n, rdoc::Image &img, bool quiet) {
+    // a page loaded was shrunk by this (1: as it is), and from this size
+    struct LoadedSize {
+        double shrink = 1;
+        int width = 0, height = 0;
+    };
+    auto readPage = [&](size_t n, rdoc::Image &img, bool quiet, ostream &errs) {
         const Input &in = inputs[pages[n].first];
+        lock_guard<mutex> hold(*in.reading);
+        string err;
         if(in.file) {
             if(in.file->ReadPage(pages[n].second, img, err))
                 return true;
             if(!quiet)
-                cerr << in.name << ": page " << pages[n].second + 1 << ": " << err << "\n";
+                errs << in.name << ": page " << pages[n].second + 1 << ": " << err << "\n";
             return false;
         }
 #ifdef USE_MAGICK
         if(read_with_magick(in.name.c_str(), img, err))
             return true;
         if(!quiet)	// both reasons: the first often says more (a password)
-            cerr << in.why << "\n" << err << "\n";
+            errs << in.why << "\n" << err << "\n";
         return false;
 #else
         return false;
 #endif
     };
-    auto loadPage = [&](size_t n, rdoc::Image &img, bool quiet) {
-        pageShrink = 1;
-        if(!readPage(n, img, quiet))
+    auto loadPage = [&](size_t n, rdoc::Image &img, LoadedSize &size, bool quiet, ostream &out, ostream &errs) {
+        double &pageShrink = size.shrink;
+        int &pageWidth = size.width, &pageHeight = size.height;
+        if(!readPage(n, img, quiet, errs))
             return false;
         // a camera's JPEG: turned as its EXIF says, and made a page (--photo)
         bool photo = photoMode == 1 || (photoMode < 0 && rdoc::IsCameraPhoto(img));
         if(int turn = rdoc::ExifTurn(img)) {
             img = rdoc::Turn(img, turn);
             if(!quiet)
-                cout << "turned by " << turn << " degrees, as its EXIF says\n";
+                out << "turned by " << turn << " degrees, as its EXIF says\n";
         }
         if(photo) {
             string done;
             img = rdoc::PreparePhoto(img, done);
             if(!quiet && !done.empty())
-                cout << "photo: " << done << " (--photo off reads it as it is)\n";
+                out << "photo: " << done << " (--photo off reads it as it is)\n";
         }
         pageWidth = img.Width();
         pageHeight = img.Height();
@@ -1778,7 +1838,8 @@ int main(int argc, char **argv) {
         long bestScore = -1;
         for(size_t n = 0; n < pages.size() && n < 3 && found < 0; n++) {
             rdoc::Image img;
-            if(!loadPage(n, img, true))
+            LoadedSize size;
+            if(!loadPage(n, img, size, true, cout, cerr))
                 continue;
             if(geometry.rotate)
                 img = rdoc::Turn(img, geometry.rotate);
@@ -1799,9 +1860,12 @@ int main(int argc, char **argv) {
             cout << "Language eng (too little text to tell: -l gives it).\n";
         }
     }
-    PUMA_SetImportData(PUMA_Word32_Language, &langcode);
     int32_t secondLanguage = languages.second;
-    PUMA_SetImportData(PUMA_Word32_SecondLanguage, &secondLanguage);
+    auto setLanguage = [&] {
+        PUMA_SetImportData(PUMA_Word32_Language, &langcode);
+        PUMA_SetImportData(PUMA_Word32_SecondLanguage, &secondLanguage);
+    };
+    setLanguage();
 
     rdoc::Document doc;
     {
@@ -1812,30 +1876,44 @@ int main(int argc, char **argv) {
         doc.title = stem;
     }
     vector<string> parts;	// outputs of the pages, to be joined
-    bool joined = pages.size() > 1 && outputformat != PUMA_TORTF && !docOut;
+    bool joined = pages.size() > 1 && outputformat != PUMA_TORTF && outputformat != PUMA_TOEDNATIVE && !docOut;
     geometry.binarize = !binarizeOwn(binarize);
     geometry.method = binarizeAs(binarize);
-    size_t done = 0;
+    size_t done = 0;	// pages whose results were taken
     int failed = 0;
-    for(size_t n = 0; n < pages.size(); n++) {
+
+    // What a page read gives: taken into the document in the order of the pages.
+    struct PageResult {
+        bool ready = false;	// the page was read, or failed
+        bool ok = false;
+        bool broken = false;	// PUMA_XClose failed: no more pages
+        bool hasPage = false;
+        rdoc::Page page;	// hasPage: for the document
+        string part;	// or the file of its output
+        ostringstream out, errs;	// --jobs: what it said
+    };
+
+    // Reads page n in the recognizer of this thread. It says what it does on
+    // out and errs, and changes nothing the other pages use.
+    auto processPage = [&](size_t n, PageResult &result, ostream &out, ostream &errs) {
         const Input &in = inputs[pages[n].first];
         size_t index = pages[n].second;
         const char *infilename = in.name.c_str();
         rdoc::Image img;
-        if(!loadPage(n, img, false)) {
-            failed++;
-            continue;
-        }
+        LoadedSize size;
+        if(!loadPage(n, img, size, false, out, errs))
+            return;
+        const double pageShrink = size.shrink;
         if(pages.size() > 1) {
             if(inputs.size() > 1)
-                cout << infilename << ": ";
-            cout << "Page " << index + 1 << " of " << in.pageCount << "\n";
+                out << infilename << ": ";
+            out << "Page " << index + 1 << " of " << in.pageCount << "\n";
         }
 
         if(pageShrink != 1) {
             if(inputs.size() > 1)
-                cout << infilename << ": ";
-            cout << (pageShrink < 1 ? "shrunk" : "enlarged") << " from " << pageWidth << "x" << pageHeight << " to " << img.Width() << "x"
+                out << infilename << ": ";
+            out << (pageShrink < 1 ? "shrunk" : "enlarged") << " from " << size.width << "x" << size.height << " to " << img.Width() << "x"
                  << img.Height() << " pixels to be read (boxes are given in the pixels as loaded)\n";
         }
 
@@ -1851,13 +1929,13 @@ int main(int argc, char **argv) {
                 if(s.left < img.Width() && s.top < img.Height())
                     pageZones.push_back(s);
                 else
-                    cerr << infilename << ": a zone of page " << n + 1 << " is outside it.\n";
+                    errs << infilename << ": a zone of page " << n + 1 << " is outside it.\n";
             }
 
         if(invertDarkPage(img)) {
             if(inputs.size() > 1)
-                cout << infilename << ": ";
-            cout << "light text on a dark page: read as its negative\n";
+                out << infilename << ": ";
+            out << "light text on a dark page: read as its negative\n";
         }
 
         // the zones were marked on the page as it is: not straightened or turned
@@ -1866,8 +1944,8 @@ int main(int argc, char **argv) {
             normalizeGeometry(img, geometry, infilename, geometryDone);
             if(!geometryDone.empty()) {
                 if(inputs.size() > 1)
-                    cout << infilename << ": ";
-                cout << geometryDone << "\n";
+                    out << infilename << ": ";
+                out << geometryDone << "\n";
             }
         }
 
@@ -1884,9 +1962,9 @@ int main(int argc, char **argv) {
                 return;
             string why, name = savePrefix + pageName + part + ".png";
             if(rdoc::WritePng(image, name, why))
-                cout << "Saved " << name << "\n";
+                out << "Saved " << name << "\n";
             else
-                cerr << why << "\n";
+                errs << why << "\n";
         };
         auto saveRead = [&](const string &part) {	// after PUMA_XOpen: what it reads
             rdoc::Image bw;
@@ -1901,7 +1979,7 @@ int main(int argc, char **argv) {
             for(int lang : languages.others) {
                 otherWords.emplace_back();
                 if(!readWords(image, infilename, lang, otherWords.back()))
-                    cerr << infilename << ": not read in " << language_code(lang) << ".\n";
+                    errs << infilename << ": not read in " << language_code(lang) << ".\n";
             }
             Bool32 mendNow = languages.others.empty();	// else after the other readings' words
             if(!languages.others.empty()) {
@@ -1911,11 +1989,11 @@ int main(int argc, char **argv) {
             PUMA_SetImportData(PUMA_Bool32_MendWords, &mendNow);
 
             if(!PUMA_XOpen(const_cast<uint8_t *>(image.dib.data()), infilename)) {
-                cerr << "PUMA_Xopen failed.\n";
+                errs << "PUMA_Xopen failed.\n";
                 return false;
             }
             if(!PUMA_XFinalRecognition()) {
-                cerr << "PUMA_XFinalrecognition failed.\n";
+                errs << "PUMA_XFinalrecognition failed.\n";
                 PUMA_XClose();
                 return false;
             }
@@ -1992,52 +2070,44 @@ int main(int argc, char **argv) {
             page.sections[0].columns[0].blocks = std::move(blocks);
             if(outputformat == PUMA_TOTSV && pageShrink != 1)
                 rdoc::ScaleBoxes(page, 1 / pageShrink);	// TSV gives pixels
-            doc.pages.push_back(std::move(page));
-            done++;
-            continue;
+            result.page = std::move(page);
+            result.hasPage = result.ok = true;
+            return;
         }
 
         savePage(img, "");
         if(prepareOnly) {	// the page saved as it would be read: no more
-            done++;
-            continue;
+            result.ok = true;
+            return;
         }
-        if(!recognize(img)) {
-            failed++;
-            continue;
-        }
+        if(!recognize(img))
+            return;
         saveRead("");
 
         bool ok;
         if(docOut) {
-            doc.pages.emplace_back();
-            ok = PUMA_XGetDocPage(&doc.pages.back());
-            if(!ok)
-                doc.pages.pop_back();
-            else {
+            ok = result.hasPage = PUMA_XGetDocPage(&result.page);
+            if(ok) {
                 if(table)
-                    rdoc::MakeOneTable(doc.pages.back());
+                    rdoc::MakeOneTable(result.page);
                 if(outputformat == PUMA_TOTSV && pageShrink != 1)
-                    rdoc::ScaleBoxes(doc.pages.back(), 1 / pageShrink);	// TSV gives pixels
+                    rdoc::ScaleBoxes(result.page, 1 / pageShrink);	// TSV gives pixels
             }
         } else if(outputformat == PUMA_TOEDNATIVE && pages.size() > 1) {
-            // one page a file: name-2.cf, name-3.cf, ...
-            string name = outfilename;
-            if(done > 0) {
-                size_t dot = name.rfind('.');
-                string suffix = "-" + to_string(inputs.size() > 1 ? n + 1 : index + 1);
-                name = dot == string::npos ? name + suffix : name.substr(0, dot) + suffix + name.substr(dot);
-            }
-            ok = PUMA_XSave(name.c_str(), outputformat, PUMA_CODE_UTF8);
+            // a file a page, named when the page's turn comes (takePage)
+            const string part = pageFileName(outfilename, n);
+            ok = PUMA_XSave(part.c_str(), outputformat, PUMA_CODE_UTF8);
+            if(ok)
+                result.part = part;
         } else if(joined) {
-            string part = outfilename + ".page" + to_string(n + 1);
+            const string part = pageFileName(outfilename, n);
             ok = PUMA_XSave(part.c_str(), outputformat, PUMA_CODE_UTF8);
             if(ok && outputformat == PUMA_TOHOCR && pageShrink != 1)
                 scale_hocr_boxes(part, 1 / pageShrink);
             if(ok)
-                parts.push_back(part);
+                result.part = part;
         } else if(done > 0) {
-            // RTF: the pages go into one document
+            // RTF: the pages go into one document (in one recognizer: no --jobs)
             ok = PUMA_Save(NULL, outfilename.c_str(), outputformat, PUMA_CODE_UTF8, TRUE);
         } else {
             ok = PUMA_XSave(outfilename.c_str(), outputformat, PUMA_CODE_UTF8);
@@ -2045,18 +2115,105 @@ int main(int argc, char **argv) {
                 scale_hocr_boxes(outfilename, 1 / pageShrink);
         }
         if(!ok) {
-            cerr << "PUMA_XSave failed.\n";
+            errs << "PUMA_XSave failed.\n";
             PUMA_XClose();
-            failed++;
-            continue;
+            return;
         }
-        done++;
+        result.ok = true;
 
         if(!PUMA_XClose()) {
-            cerr << "PUMA_XClose failed.\n";
-            return 1;
+            errs << "PUMA_XClose failed.\n";
+            result.broken = true;
         }
+    };
+
+    // Takes the result of page n, the pages before it taken: false to stop.
+    auto takePage = [&](size_t n, PageResult &result) {
+        if(!result.ok) {
+            failed++;
+            return true;
+        }
+        if(result.hasPage)
+            doc.pages.push_back(std::move(result.page));
+        else if(!result.part.empty() && joined)
+            parts.push_back(result.part);
+        else if(!result.part.empty()) {
+            // one page a file: name.cf, name-2.cf, name-3.cf, ...
+            string name = outfilename;
+            if(done > 0) {
+                size_t dot = name.rfind('.');
+                string suffix = "-" + to_string(inputs.size() > 1 ? n + 1 : pages[n].second + 1);
+                name = dot == string::npos ? name + suffix : name.substr(0, dot) + suffix + name.substr(dot);
+            }
+            remove(name.c_str());	// (rename does not replace a file on Windows)
+            if(rename(result.part.c_str(), name.c_str()) != 0) {
+                cerr << "Could not write " << name << ".\n";
+                failed++;
+                return true;
+            }
+        }
+        done++;
+        return !result.broken;
+    };
+
+    bool stopped = false;
+    if(outputformat == PUMA_TORTF && !docOut)
+        jobs = 1;	// each page is added to the document the recognizer holds
+    jobs = std::min(jobs, std::max<size_t>(pages.size(), 1));
+    if(jobs == 1) {
+        for(size_t n = 0; n < pages.size() && !stopped; n++) {
+            PageResult result;
+            processPage(n, result, cout, cerr);
+            stopped = !takePage(n, result);
+        }
+    } else {
+        // --jobs: this thread and jobs - 1 more, each with a recognizer of its
+        // own, take the next page not taken yet. Results wait for the pages
+        // before them; whoever finishes the page waited for hands them over.
+        vector<PageResult> results(pages.size());
+        atomic<size_t> next{0};
+        atomic<bool> stop{false};
+        mutex handing;	// results, taken, and what takePage changes
+        size_t taken = 0;
+        auto work = [&] {
+            while(!stop) {
+                const size_t n = next++;
+                if(n >= pages.size())
+                    return;
+                PageResult &mine = results[n];	// no one else's until it is ready
+                processPage(n, mine, mine.out, mine.errs);
+                lock_guard<mutex> hold(handing);
+                mine.ready = true;
+                for(; taken < results.size() && results[taken].ready && !stop; taken++) {
+                    PageResult &r = results[taken];
+                    cout << r.out.str() << flush;
+                    cerr << r.errs.str() << flush;
+                    if(!takePage(taken, r))
+                        stop = true;
+                    r = PageResult();
+                }
+            }
+        };
+        vector<thread> threads;
+        for(size_t k = 1; k < jobs; k++)
+            threads.emplace_back([&] {
+                if(!PUMA_Init(0, 0)) {	// the other threads read the pages
+                    lock_guard<mutex> hold(handing);
+                    cerr << "PUMA_Init failed in a thread of --jobs.\n";
+                    return;
+                }
+                setOptions();
+                setLanguage();
+                work();
+                PUMA_Done();
+            });
+        work();
+        for(thread &t : threads)
+            t.join();
+        stopped = stop;
     }
+    if(stopped)
+        return 1;
 
     int rc = done > 0 ? 0 : 1;
     if(done > 0 && docOut && !prepareOnly) {

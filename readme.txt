@@ -173,8 +173,8 @@ On Windows itself, in an MSYS2 UCRT64 shell (https://www.msys2.org):
 and then copy the datafiles folder beside build\cuneiform.exe (or set
 CF_DATADIR).
 
-On Windows the pages are read one after another in one process: there
-is no fork(), so the trial readings (orientation, language) run in the
+On Windows all pages are read in one process (with --jobs in several
+threads of it): there is no fork(), so the trial readings (orientation, language) run in the
 program itself, and a page cannot be stopped after a time limit. Visual
 Studio (MSVC) builds are not maintained.
 
@@ -316,6 +316,15 @@ the measures it goes by on standard error.
 -p (--pages) chooses the pages of a file of several pages, for example
 -p 1,3-5,8- (the 8th page and those after it), in each input file. By
 default all pages are recognized.
+
+-j N (--jobs N) reads N pages at once, each in a thread with a recognizer
+of its own; auto takes one for each processor, 1 (one page after another)
+is the default. The result and the messages are the same and come in the
+order of the pages. 24 pages took 26 seconds with 1, 14 with 2, 9 with 4
+and 7 with 8 on a processor of 4 cores (8 threads), and 71, 100, 148 and
+232 MB of memory. Pages of rtf go into one document of the recognizer
+and are read one after another. The PDF pages PyMuPDF draws are drawn one
+at a time.
 
 PDF files are decoded by Cuneiform's own reader, which takes the scanned
 image of each page. --pdf-decoder chooses another way:
