@@ -85,7 +85,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef _WIN32
 #include <cerrno>
 #include <fcntl.h>
+#include <csignal>
 #include <sys/wait.h>
+#ifdef __linux__
+#include <sys/prctl.h>
+#endif
 #include <unistd.h>
 #include <dirent.h>
 #include <sys/stat.h>
@@ -1344,6 +1348,136 @@ static rdoc::Binarization binarizeAs(int method)
         : method == BinarizeOtsu ? rdoc::Binarization::Otsu : rdoc::Binarization::Auto;
 }
 
+// The page read as it lies while its skew is measured and trial readings tell
+// whether it is upright (normalizeGeometry). It nearly always stays as it is,
+// and is then read already. The reading runs in a child, a copy of the program
+// that goes on as if nothing were to be done and finishes the program's work:
+// a page lying the wrong way can make the recognizer loop or crash, and leaves
+// something of itself in it. The child says and writes nothing before it hears
+// that the page is right (await); else it is ended, and the page is turned or
+// straightened and read here, as without it.
+class ReadingAhead {
+public:
+    explicit ReadingAhead(bool wanted) : wanted_(wanted) {}
+    ReadingAhead(const ReadingAhead &) = delete;
+    ReadingAhead &operator=(const ReadingAhead &) = delete;
+    ~ReadingAhead() { stop(); }
+
+    // True in the child: go on with the page as it is.
+    bool start()
+    {
+#ifndef _WIN32
+        if(!wanted_ || getenv("CF_GEOMETRY_NOFORK"))
+            return false;
+        wanted_ = false;
+        if(pipe(fds_) != 0)
+            return false;
+        // the child's temporary files, for it may be ended at any time
+        const char *tmp = getenv("TMPDIR");
+        scratch_ = std::string(tmp && *tmp ? tmp : "/tmp") + "/cuneiform-ahead-XXXXXX";
+        if(!mkdtemp(&scratch_[0]))
+            scratch_.clear();
+        cout.flush();
+        cerr.flush();
+        fflush(stdout);
+        fflush(stderr);
+        const pid_t parent = getpid();
+        pid_ = fork();
+        if(pid_ == 0) {
+            close(fds_[1]);
+#ifdef __linux__
+            // it does not outlive the program, when that is killed
+            prctl(PR_SET_PDEATHSIG, SIGKILL);
+#endif
+            if(getppid() != parent)
+                _exit(1);
+            if(!scratch_.empty())
+                setenv("TMPDIR", scratch_.c_str(), 1);
+            scratch_.clear();	// the parent removes it
+            child_ = true;
+            return true;
+        }
+        if(pid_ < 0)
+            clean();
+#endif
+        return false;
+    }
+
+    // In the child, the page read: returns when that was the page to read.
+    void await()
+    {
+#ifndef _WIN32
+        if(!child_)
+            return;
+        char go = 0;
+        ssize_t n;
+        do
+            n = read(fds_[0], &go, 1);
+        while(n < 0 && errno == EINTR);
+        if(n != 1)
+            _exit(1);	// the parent is gone
+        close(fds_[0]);
+        child_ = false;
+#endif
+    }
+
+    // In the parent, the page stays as it is: the child finishes. If it does not
+    // (it crashed), the page is to be read here.
+    void accept()
+    {
+#ifndef _WIN32
+        if(pid_ <= 0)
+            return;
+        // (this process holds the reading end too: no SIGPIPE)
+        bool told = write(fds_[1], "g", 1) == 1;
+        if(!told)
+            kill(pid_, SIGKILL);
+        int status = 0;
+        pid_t got;
+        while((got = waitpid(pid_, &status, 0)) < 0 && errno == EINTR) {}
+        if(told && got == pid_ && WIFEXITED(status)) {
+            finished = true;
+            exitCode = WEXITSTATUS(status);
+        }
+        pid_ = -1;
+        clean();
+#endif
+    }
+
+    // In the parent: the child, if there is one, reads what is not to be read.
+    void stop()
+    {
+#ifndef _WIN32
+        if(pid_ <= 0)
+            return;
+        kill(pid_, SIGKILL);
+        while(waitpid(pid_, nullptr, 0) < 0 && errno == EINTR) {}
+        pid_ = -1;
+        clean();
+#endif
+    }
+
+    bool finished = false;	// the child did the program's work:
+    int exitCode = 0;	// how it ended
+
+private:
+    bool wanted_;
+#ifndef _WIN32
+    void clean()
+    {
+        close(fds_[0]);
+        close(fds_[1]);
+        if(!scratch_.empty())
+            removeTree(scratch_);
+        scratch_.clear();
+    }
+    pid_t pid_ = -1;	// in the parent
+    bool child_ = false;	// this is the child, and has not heard yet
+    int fds_[2] = {-1, -1};
+    std::string scratch_;
+#endif
+};
+
 static void normalizeGeometry(rdoc::Image &img, const Geometry &g, const char *name, std::string &done)
 {
     done.clear();
@@ -1892,8 +2026,15 @@ int main(int argc, char **argv) {
         bool hasPage = false;
         rdoc::Page page;	// hasPage: for the document
         string part;	// or the file of its output
-        ostringstream out, errs;	// --jobs: what it said
+        ostringstream out, errs;	// --jobs, readAhead: what it said
+        bool finished = false;	// ReadingAhead's child did the rest of the program
+        int exitCode = 0;
     };
+
+    // One page is read while its skew and the way up it lies are looked for
+    // (ReadingAhead). Of several, --jobs reads some at the same time.
+    const bool readAhead = pages.size() == 1 && (geometry.orientation || geometry.deskew) && !geometry.rotate && !prepareOnly
+        && savePrefix.empty() && std::thread::hardware_concurrency() > 1;
 
     // Reads page n in the recognizer of this thread. It says what it does on
     // out and errs, and changes nothing the other pages use.
@@ -1941,9 +2082,21 @@ int main(int argc, char **argv) {
         }
 
         // the zones were marked on the page as it is: not straightened or turned
+        ReadingAhead ahead(readAhead);
         if(pageZones.empty()) {
             string geometryDone;
-            normalizeGeometry(img, geometry, infilename, geometryDone);
+            if(!ahead.start()) {	// (the child reads the page as it is)
+                normalizeGeometry(img, geometry, infilename, geometryDone);
+                if(geometryDone.empty())
+                    ahead.accept();
+                else
+                    ahead.stop();
+            }
+            if(ahead.finished) {
+                result.finished = true;
+                result.exitCode = ahead.exitCode;
+                return;
+            }
             if(!geometryDone.empty()) {
                 if(inputs.size() > 1)
                     out << infilename << ": ";
@@ -2082,7 +2235,9 @@ int main(int argc, char **argv) {
             result.ok = true;
             return;
         }
-        if(!recognize(img))
+        const bool recognized = recognize(img);
+        ahead.await();	// nothing was said or written before this
+        if(!recognized)
             return;
         saveRead("");
 
@@ -2165,7 +2320,16 @@ int main(int argc, char **argv) {
     if(jobs == 1) {
         for(size_t n = 0; n < pages.size() && !stopped; n++) {
             PageResult result;
-            processPage(n, result, cout, cerr);
+            if(readAhead) {
+                processPage(n, result, result.out, result.errs);
+                if(result.finished) {
+                    PUMA_Done();
+                    return result.exitCode;
+                }
+                cout << result.out.str() << flush;
+                cerr << result.errs.str() << flush;
+            } else
+                processPage(n, result, cout, cerr);
             stopped = !takePage(n, result);
         }
     } else {
