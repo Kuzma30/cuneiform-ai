@@ -64,14 +64,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "stdafx.h"
 #include "rout_own.h"
 
-static CED_section gSectionHandle = 0;
-static long gHitSections = 0;
-static CED_para gColumnHandle = 0;
-static long gHitColumns = 0;
-static CED_para gFrameHandle = 0;
-static long gHitFrames = 0;
-static CED_para gTableHandle = 0;
-static Handle gRowHandle = 0;
+thread_local static CED_section gSectionHandle = 0;
+thread_local static long gHitSections = 0;
+thread_local static CED_para gColumnHandle = 0;
+thread_local static long gHitColumns = 0;
+thread_local static CED_para gFrameHandle = 0;
+thread_local static long gHitFrames = 0;
+thread_local static CED_para gTableHandle = 0;
+thread_local static Handle gRowHandle = 0;
 
 // Вызов функции обхода
 // Если функция=NULL, тогда обход все равно совершается,

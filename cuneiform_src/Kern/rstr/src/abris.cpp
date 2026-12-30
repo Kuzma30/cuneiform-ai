@@ -63,15 +63,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "minmax.h"
 #include "rcmstate.h"
 
-AbrisState ab;
-static uchar wbyte;
-static char mon_fl;
-static uchar bmax;
-static uchar bmin1;
-static uchar bxmin11;
-static uchar bxmax1;
-static cell *scl;
-static uchar letter;
+thread_local AbrisState ab;
+thread_local static uchar wbyte;
+thread_local static char mon_fl;
+thread_local static uchar bmax;
+thread_local static uchar bmin1;
+thread_local static uchar bxmin11;
+thread_local static uchar bxmax1;
+thread_local static cell *scl;
+thread_local static uchar letter;
 
 static uchar s_filt(cell *);
 static uchar w_filt();
@@ -97,8 +97,8 @@ static uchar E_filt();
 static uchar CR_filt();
 static uchar yu_filt();
 
-static char let_mol[let_monN] = {" 0Oaeo"};
-static char let_mind[80] = {
+thread_local static char let_mol[let_monN] = {" 0Oaeo"};
+thread_local static char let_mind[80] = {
    1,  0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 // 0   1 2 3 4 5 6 7 8 9 a b c d e f
 // 30

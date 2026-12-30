@@ -74,15 +74,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "pumadef.h"
 #include "compat_defs.h"
 
-static Bool32 gbFormat = TRUE;
+thread_local static Bool32 gbFormat = TRUE;
 
 //////////////////////////////////////////////////////////////////GLOBAL VARIABLES
-static uint16_t            gwHeightRC = 0;
-static uint32_t            gwRC = 0;
-static HANDLE            ghStorage = NULL;
-static HINSTANCE         ghInst =  NULL;
-static char				 szPath[_MAX_PATH] = ".";
-static char				 szTempPath[_MAX_PATH] = ".";
+thread_local static uint16_t            gwHeightRC = 0;
+thread_local static uint32_t            gwRC = 0;
+thread_local static HANDLE            ghStorage = NULL;
+thread_local static HINSTANCE         ghInst =  NULL;
+thread_local static char				 szPath[_MAX_PATH] = ".";
+thread_local static char				 szTempPath[_MAX_PATH] = ".";
 //////////////////////////////////////////////////////////////////////////////////
 //
 PUMA_FUNC(Bool) PUMA_Init(uint16_t wHeightCode, void* hStorage)
@@ -117,7 +117,7 @@ PUMA_FUNC(uint32_t) PUMA_GetReturnCode()
 //
 PUMA_FUNC(char *) PUMA_GetReturnString(uint32_t dwError)
 {
-	static char szBuffer[512];
+	thread_local static char szBuffer[512];
 	uint16_t low = (uint16_t)(dwError &  0xFFFF);
 	uint16_t hei = (uint16_t)(dwError >> 16);
 
@@ -139,7 +139,7 @@ PUMA_FUNC(char *) PUMA_GetReturnString(uint32_t dwError)
 }
 
 //////////////////////////////////////////////////////////////////////////////////
-extern Bool32 gnPreserveLineBreaks;	// c/out.cpp
+thread_local extern Bool32 gnPreserveLineBreaks;	// c/out.cpp
 
 PUMA_FUNC(Bool) PUMA_SetImportData(uint32_t dwType, void * pData)
 {
@@ -230,7 +230,7 @@ char *	GetModuleTempPath()
 ////////////////////////////////////////////////////////////
 char * GetResourceString(uint32_t id)
 {
-    static char szBuffer[1024] = "";
+    thread_local static char szBuffer[1024] = "";
 	LoadString(ghInst,id,szBuffer,sizeof(szBuffer));
 	return szBuffer;
 }

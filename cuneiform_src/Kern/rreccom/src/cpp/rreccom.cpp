@@ -61,9 +61,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "resource.h"
 #include "compat_defs.h"
 /*********************************************************************************************/
-static uint16_t gwHeightRC = 0;
-uint16_t gwLowRC_rrec = RRECCOM_ERR_NO; /* Not static since it is accessed in recog.cpp. */
-uchar*  lnOcrPath = NULL;
+thread_local static uint16_t gwHeightRC = 0;
+thread_local uint16_t gwLowRC_rrec = RRECCOM_ERR_NO; /* Not static since it is accessed in recog.cpp. */
+thread_local uchar*  lnOcrPath = NULL;
 /*********************************************************************************************/
 /*********************************************************************************************/
 /*********************************************************************************************/

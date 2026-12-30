@@ -76,10 +76,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 constexpr auto MAX_DUST_CELLS = 12;
 //extern uchar accent_tab[];
-static char b1b2;
-static cell *LET, *I1;
-static int16_t n_news;
-static cell *new_cells[MAX_DUST_CELLS];
+thread_local static char b1b2;
+thread_local static cell *LET, *I1;
+thread_local static int16_t n_news;
+thread_local static cell *new_cells[MAX_DUST_CELLS];
 
 static int16_t col_comps(cell *B1, MN *mn1, int16_t pass);
 static int16_t thinlev_top(puchar,int16_t,int16_t);

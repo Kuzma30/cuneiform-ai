@@ -16,6 +16,6 @@ struct CompWork
     uchar work_raster[2048 * 4], work_raster_1[2048 * 4];
 };
 
-extern CompWork cwork;
+thread_local extern CompWork cwork;
 
 #endif

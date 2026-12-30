@@ -68,7 +68,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <memory.h>
 #include <string.h>
 
-int16_t NewFx=0,NewFy=0;
+thread_local int16_t NewFx=0,NewFy=0;
 ////////////////
 /////////////////////
 // make ideal picture from weighted

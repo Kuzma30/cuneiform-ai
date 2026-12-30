@@ -66,8 +66,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 
 //--------------------------GLOBAL VARIABLES------------------------
-CutBases cut_bl;
-uchar      language;
+thread_local CutBases cut_bl;
+thread_local uchar      language;
 
 
 

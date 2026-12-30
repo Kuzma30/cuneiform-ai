@@ -121,22 +121,22 @@ typedef int32_t (* MKFAM)(raster_header * rh, uint16_t nclu);
 //   (now 128*64+... > 8192)
 //
 // working buffer
-static char mybuffer[MAX(2*MAXSYM * sizeof(int16_t), MAX(2*sizeof (welet ),sizeof(access_tab)))];
-welet *welBuf = (welet *) mybuffer;
-welet *dist_wel = (welet *) (mybuffer + MAX(MAXSYM * sizeof(int16_t),
+thread_local static char mybuffer[MAX(2*MAXSYM * sizeof(int16_t), MAX(2*sizeof (welet ),sizeof(access_tab)))];
+thread_local welet *welBuf = (welet *) mybuffer;
+thread_local welet *dist_wel = (welet *) (mybuffer + MAX(MAXSYM * sizeof(int16_t),
 		sizeof(welet))); // use as
 
 // union twins with solid? - tiger
 //             remove week? - CTB
-static uchar p2_active = 4;
-static int16_t porogCluster = 2;
-static int16_t IsCTBBase = 1; // load from b/w CTB
-static int16_t OutCTBBase = 1; // save as grey CTB
-static uchar metkaGoodStat[MAXWEICLUS * 2];
-static uchar saveOnlyBest = 0; // make one font ?
-static uint32_t allFields[4][NFIELDDWORD];
+thread_local static uchar p2_active = 4;
+thread_local static int16_t porogCluster = 2;
+thread_local static int16_t IsCTBBase = 1; // load from b/w CTB
+thread_local static int16_t OutCTBBase = 1; // save as grey CTB
+thread_local static uchar metkaGoodStat[MAXWEICLUS * 2];
+thread_local static uchar saveOnlyBest = 0; // make one font ?
+thread_local static uint32_t allFields[4][NFIELDDWORD];
 constexpr auto MAXKEGL = 127;
-static int16_t keglBuffer[MAXKEGL + 1];
+thread_local static int16_t keglBuffer[MAXKEGL + 1];
 ////////////////
 // ctb-functions
 int StartCTB(const char *outname, CTB_handle *ccc, int16_t countFont, uint32_t *allFil);
@@ -167,17 +167,17 @@ void init11(void);
 int16_t SaveCluster(int16_t fh, CTB_handle *cc, int16_t fhh, CTB_handle *ccc, int16_t clus,
 		int16_t NumAll, uchar *m1, uchar *m2);
 
-int16_t NumHauBit = 0; // number of bitmap buffers
-static uchar *BitHau[MAXHAU]; // big buffers
-static int32_t LastBit = 0;
-Nraster_header *rh = NULL;
-int16_t nClus[MAXSYM];
-uchar language = 0, langCyrilRoman = 0;
-static int16_t clusBuffer[MAXSYM];
-static int16_t *mysteck = NULL; // == dist_wel
+thread_local int16_t NumHauBit = 0; // number of bitmap buffers
+thread_local static uchar *BitHau[MAXHAU]; // big buffers
+thread_local static int32_t LastBit = 0;
+thread_local Nraster_header *rh = NULL;
+thread_local int16_t nClus[MAXSYM];
+thread_local uchar language = 0, langCyrilRoman = 0;
+thread_local static int16_t clusBuffer[MAXSYM];
+thread_local static int16_t *mysteck = NULL; // == dist_wel
 
-static uint32_t MaxSizeBuf = 0; // space in buffer for bitmaps
-static uchar IsRhHauBuf = 0; // 0 - use extern buffer for rh, BitHau[0]
+thread_local static uint32_t MaxSizeBuf = 0; // space in buffer for bitmaps
+thread_local static uchar IsRhHauBuf = 0; // 0 - use extern buffer for rh, BitHau[0]
 // 1 - is only rh buf
 // 2 - exist rh,BitHau[0]
 
@@ -199,11 +199,11 @@ extern const int Num11[256] = {  /* extern: C++ gives namespace-scope const inte
 		3, 4, 4, 5, 4, 5, 5, 6, 3, 4, 4, 5, 4, 5, 5, 6, 4, 5, 5, 6, 5, 6, 6, 7,
 		3, 4, 4, 5, 4, 5, 5, 6, 4, 5, 5, 6, 5, 6, 6, 7, 4, 5, 5, 6, 5, 6, 6, 7,
 		5, 6, 6, 7, 6, 7, 7, 8 };
-static uchar mas00[8] = { 128, 64, 32, 16, 8, 4, 2, 1 };
+thread_local static uchar mas00[8] = { 128, 64, 32, 16, 8, 4, 2, 1 };
 
-static void (*PutPercent)(uint32_t pp) = NULL;
+thread_local static void (*PutPercent)(uint32_t pp) = NULL;
 //////////
-static uint32_t my_percent = 0;
+thread_local static uint32_t my_percent = 0;
 //////
 void Signal(void) {
 	if (PutPercent)
@@ -922,8 +922,8 @@ static int16_t ClusterHausdorfDLL(char *NameWr, int16_t porog, char *szOutName,
 }
 //////////////
 //
-static uchar tabl[8* 256 ];
-static uchar WasInit11 = 0;
+thread_local static uchar tabl[8* 256 ];
+thread_local static uchar WasInit11 = 0;
 /////
 // пометить, где в байтах стоят 1
 void init11(void) {
@@ -1316,7 +1316,7 @@ static int UnionSingles(int let, int porog, int NumClus, int NumAll,
 
 ///////////////////////
 // test - can union uniqal symbols with other clusters
-static int16_t maxClusName[256];
+thread_local static int16_t maxClusName[256];
 #endif
 static int16_t TestUnionOne(int16_t porog, int16_t NumAll, int16_t NumClus) {
 	int16_t i, j, k;

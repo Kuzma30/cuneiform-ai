@@ -133,7 +133,7 @@ static int16_t anal_part_wrd(SOBJ*, LTIMG**, struct dict_state*, user_voc*, int1
 /***********************************************************************/
 
 
-static char *q_free_alloc_mem; /* poiter to save SPQ.free_alloc_mem */
+thread_local static char *q_free_alloc_mem; /* poiter to save SPQ.free_alloc_mem */
 
 
 
@@ -235,13 +235,13 @@ int32_t read_all_vtab( int16_t tabn, char *buff)
 /*                                                                     */
 /***********************************************************************/
 
-static int16_t perebor_threshold;
-static uchar * tempword;
+thread_local static int16_t perebor_threshold;
+thread_local static uchar * tempword;
 constexpr auto MAX_PART_VARS = 36;
-static int16_t part_var_counter;
+thread_local static int16_t part_var_counter;
 
 int16_t check_cancel( uint16_t);
-static int16_t obj_number, sp_n;
+thread_local static int16_t obj_number, sp_n;
 //////////////////////////////////////////////////////////////////////////
 int16_t ed_conv(struct dict_state * dict, user_voc voc_array[], int16_t voc_no)
 /* extern insted of static -- from Mike */
@@ -249,7 +249,7 @@ int16_t ed_conv(struct dict_state * dict, user_voc voc_array[], int16_t voc_no)
 	/* basic structure of the whole object being considered: */
 	/* fundamental parts of the object: */
 	/* best words within object fundamental parts (mixed buf for parts):  */
-	static uchar word[MAX_WORDS * sizeof(SWORD)];
+	thread_local static uchar word[MAX_WORDS * sizeof(SWORD)];
 
 
 	int16_t ret; /* return flag: check=proc results       */

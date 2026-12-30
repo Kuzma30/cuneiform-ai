@@ -66,8 +66,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //#include "ced_struct.h"
 
 //First of all, we define all .dib as metafiles since word does not know about .dib
-static int		font,kegl,lang;
-static int foregroundColor,backgroundColor,fontNum;
+thread_local static int		font,kegl,lang;
+thread_local static int foregroundColor,backgroundColor,fontNum;
 
 void NewFormattedFDD(const fragm_disk_descr* pt);
 //void NewFormattedFD(const fragm_disk* pt);

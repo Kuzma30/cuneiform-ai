@@ -61,14 +61,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 Bool16 boxes_account();
 
-extern c_comp wcomp;
-extern MN * main_number_ptr;
-extern BOX * boxchain, *dl_last_in_chain;
-extern uchar lpool[];
-extern uint16_t lpool_lth;
-extern uchar work_raster[];
-extern version * start_rec, * rec_ptr;
-extern uchar  *events_tree, *events_tree_rt;
+thread_local extern c_comp wcomp;
+thread_local extern MN * main_number_ptr;
+thread_local extern BOX * boxchain, *dl_last_in_chain;
+thread_local extern uchar lpool[];
+thread_local extern uint16_t lpool_lth;
+thread_local extern uchar work_raster[];
+thread_local extern version * start_rec, * rec_ptr;
+thread_local extern uchar  *events_tree, *events_tree_rt;
 Bool16 init_event_trees(void);
 void event_close(void);
 

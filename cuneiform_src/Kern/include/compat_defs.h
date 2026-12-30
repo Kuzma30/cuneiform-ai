@@ -155,7 +155,7 @@ typedef int (* _CRT_ALLOC_HOOK)(int, void *, int, int, long, const char *, int);
 #define WINAPI
 #endif
 
-extern int HFILE_ERROR;
+inline constexpr int HFILE_ERROR = 0;	// was a global never set: its value was 0
 typedef int HFILE;
 
 typedef struct tagRECT {

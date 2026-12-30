@@ -92,13 +92,13 @@ constexpr auto RSL_AboutLines_SizeWorkMem = 180000;
 //#define     RSL_ERR_NO_MEMORY "Ошибка выделения памяти системой"
 constexpr auto RSL_ERR_NO_MEMORY = 1;
 #define     MAF_GALL_GPTR              0x0010
-static char       cCommentBuffer[CFIO_MAX_COMMENT];
+thread_local static char       cCommentBuffer[CFIO_MAX_COMMENT];
 
-static char *Buffer = NULL;
-static char *WorkMem = NULL;
+thread_local static char *Buffer = NULL;
+thread_local static char *WorkMem = NULL;
 
-static uint16_t            gwHeightRC = 0;
-static uint16_t            gwLowRC = 0;
+thread_local static uint16_t            gwHeightRC = 0;
+thread_local static uint16_t            gwLowRC = 0;
 //DVP DLine*             tempLine;
 
 

@@ -83,8 +83,8 @@ extern Bool32   p2_msk_inc(CSTR_rast    rst);
 
 #define MAX_LEN_WORD  48
 
-static uchar left_limit_word[] =" .";
-static uchar right_limit_word[]=" .,"
+thread_local static uchar left_limit_word[] =" .";
+thread_local static uchar right_limit_word[]=" .,"
 "\xd0"
    "\xdd\xde\'\":/\x1f";
 static CSTR_rast erect_next_word(CSTR_rast cs)

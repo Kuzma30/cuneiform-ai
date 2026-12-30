@@ -67,7 +67,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define ED_PPP(p)   ( (p) + (ED_LLP(p)&15) )
 #define ED_LREC(p) ( (ED_LLP(p)<64)? ED_LLP(p):( (ED_LLP(p)&64)? (*ED_PPP(p)):(*(int16_t*)(ED_PPP(p))) ) )
 
-static unsigned char ed_table[]=
+thread_local static unsigned char ed_table[]=
     {
     10,     /* 0  SS_BITMAP_REF         */
     4,      /* 1  SS_TEXT_REF           */

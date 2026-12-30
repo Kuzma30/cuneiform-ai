@@ -107,12 +107,12 @@ typedef struct raster_struct raster;
 
 
 //cg_main.c
- extern uchar sticks_left_to_bad[];
- extern uchar letters_left_to_bad[];
- extern uchar prob_left_to_bad[];
- extern uchar sticks_right_to_bad[];
- extern uchar letters_right_to_bad[];
- extern uchar prob_right_to_bad[];
+ thread_local extern uchar sticks_left_to_bad[];
+ thread_local extern uchar letters_left_to_bad[];
+ thread_local extern uchar prob_left_to_bad[];
+ thread_local extern uchar sticks_right_to_bad[];
+ thread_local extern uchar letters_right_to_bad[];
+ thread_local extern uchar prob_right_to_bad[];
 
  // State of the cutting and gluing of the current word (cg_main.cpp).
  struct CutGlueState
@@ -125,7 +125,7 @@ typedef struct raster_struct raster;
    char *snap = snap_text;
    uchar trs2;             // >trs2 - буква хорошая во всех отношениях
  };
- extern CutGlueState cgs;
+ thread_local extern CutGlueState cgs;
 
 //---------------------  flags  ---------------------------------------
 // (of a cell or of a version: whatever has the fields)

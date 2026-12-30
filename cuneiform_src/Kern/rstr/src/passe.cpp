@@ -611,13 +611,13 @@ return  ret > 0;
 }
 
 
-static uchar russian_letters[] ="\xa9\xe6\xad\xe8\xe9\xea\xe4\xeb\xa2\xab\xa4\xa6\xed\xef\xac\xa8\xe2\xec\xa1\x89\x96\x93\x83\x98\x99\x9a\x94\x8f\x8b\x84\x86\x9d\x9f\x97\x88\x81\xf0\xf1\xf7\xf8\xc0\xc8";
-static uchar english_letters[] ="Ili";
-static uchar two_lang_letters[]="\xfe" "234567890\xe3\x93\xaa\x8a\xa5\x85\x8d\xa3\xa7\x87\xe5\x95\x82\xa0\x80\xaf\xe0\x90\xae\x8e\xe7\xe1\x91\x8c\x92\x9c\xf5";
+thread_local static uchar russian_letters[] ="\xa9\xe6\xad\xe8\xe9\xea\xe4\xeb\xa2\xab\xa4\xa6\xed\xef\xac\xa8\xe2\xec\xa1\x89\x96\x93\x83\x98\x99\x9a\x94\x8f\x8b\x84\x86\x9d\x9f\x97\x88\x81\xf0\xf1\xf7\xf8\xc0\xc8";
+thread_local static uchar english_letters[] ="Ili";
+thread_local static uchar two_lang_letters[]="\xfe" "234567890\xe3\x93\xaa\x8a\xa5\x85\x8d\xa3\xa7\x87\xe5\x95\x82\xa0\x80\xaf\xe0\x90\xae\x8e\xe7\xe1\x91\x8c\x92\x9c\xf5";
 //static uchar eng_lang_letters[]="ю234567890yYkKeEHr33xXBaAnpPoOvcCMTbm";
-static uchar punct_letters[]   ="(){}[]!\xbc,.\"':?\\/-_";
-static uchar russian_prepositions[]="\xa0\xa2\xe1\xae\xaa\xe3\x80\x82\x91\x8e\x8a\x93\xfd\xf7";
-static uchar critical_digitals[]="183";
+thread_local static uchar punct_letters[]   ="(){}[]!\xbc,.\"':?\\/-_";
+thread_local static uchar russian_prepositions[]="\xa0\xa2\xe1\xae\xaa\xe3\x80\x82\x91\x8e\x8a\x93\xfd\xf7";
+thread_local static uchar critical_digitals[]="183";
 
 
 
@@ -885,12 +885,12 @@ for(c=b;c!=e;c=c->next)
 if(flag_nvers && (min_prob< 220 || flag_big_nvers ))   return  TRUE;
 else                              return FALSE;
 }
-
+thread_local 
 
 
 
 static uchar russian_ligas[] ="\xf0\xf1\xf5\xf7\xf8\xfd\xc0\xc8";
-static uchar russian_ligas_recode[] ="\xa4\xa4\xe2\xa8\xa3\xa0\xa5\x85";
+thread_local static uchar russian_ligas_recode[] ="\xa4\xa4\xe2\xa8\xa3\xa0\xa5\x85";
 Bool russian_word(uchar *wrd)
 {
 int16_t i,ii,iv;
@@ -1002,10 +1002,10 @@ for(i=0;english_voc_all[i][0]!='\0';i++)
 return FALSE;
 }
 
-static uchar rus_two_lang_letters[]="\x85\x92\x93\x8e\x90\x80\x8d\x8a\x95\x91\x82\x8c\xa5\xe3\xa8\xae\xe0\xa0\xe5\xe1\xaf" "1234567890,\xfe\xd7\xd8!._<>;";
-static uchar eng_two_lang_letters[]="ETYOPAHKXCBMeyuopaxcn1234567890,\xfe\xd7\xd8!._<>;";
-static uchar rus_two_lang_letters1[]="\x85\x92\x93\x8e\x90\x80\x8d\x8a\x95\x91\x82\x8c\xa5\xe3\xa8\xae\xe0\xa0\xe5\xe1\xaf";
-static uchar eng_two_lang_letters1[]="ETYOPAHKXCBMeyuopaxcn";
+thread_local static uchar rus_two_lang_letters[]="\x85\x92\x93\x8e\x90\x80\x8d\x8a\x95\x91\x82\x8c\xa5\xe3\xa8\xae\xe0\xa0\xe5\xe1\xaf" "1234567890,\xfe\xd7\xd8!._<>;";
+thread_local static uchar eng_two_lang_letters[]="ETYOPAHKXCBMeyuopaxcn1234567890,\xfe\xd7\xd8!._<>;";
+thread_local static uchar rus_two_lang_letters1[]="\x85\x92\x93\x8e\x90\x80\x8d\x8a\x95\x91\x82\x8c\xa5\xe3\xa8\xae\xe0\xa0\xe5\xe1\xaf";
+thread_local static uchar eng_two_lang_letters1[]="ETYOPAHKXCBMeyuopaxcn";
 
 static Bool mixed_eng_rus_word(cell *b, cell *e);
 static Bool mixed_rus_eng_word(cell *b, cell *e);
@@ -1271,11 +1271,11 @@ for(c=b;c!=e;c=c->next)
 return FALSE;
 }
 
-
+thread_local 
 //static uchar left_limit_word[] =" .";
 //static uchar right_limit_word[]=" -.РЭЮ.";
 static uchar left_limit_word[] =" \x1f";
-static uchar right_limit_word[]=" -\x1f\x2e"; // 31.05.2001 E.P.
+thread_local static uchar right_limit_word[]=" -\x1f\x2e"; // 31.05.2001 E.P.
 
 cell * next_word(cell *cs)
 {

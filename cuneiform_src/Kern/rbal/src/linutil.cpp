@@ -79,7 +79,7 @@ int16_t count_line_hi(void);
 int16_t draft_cut_hyps(int16_t bs, int16_t fl);
 
 #define MAX_HEIGHT 70  // such was...  change ?
-extern uchar language;
+thread_local extern uchar language;
 
 
 /*============= Local function portotypes ==============*/
@@ -212,7 +212,7 @@ uchar to_lower(uchar c) {
 	return c;
 }
 
-static struct {
+thread_local static struct {
 	int16_t ns1, ns2;
 	uchar lcase, caps;
 } lht[128];
@@ -387,7 +387,7 @@ int16_t h_hist(void) {
  *		1 - base line 1		*
  *		2 - base line 2		*
  *--------------------------------------*/
-BalStat bstat;
+thread_local BalStat bstat;
 
 int16_t setup_let_case(int16_t ckH) {
 	int16_t i, umax, lmax, lh, uprob, lprob, ret = 0;
@@ -962,7 +962,7 @@ int16_t GetPsFromHeights(void) {
 
 ////////////////
 
-static uchar BracketsList[] = "<>()[]";
+thread_local static uchar BracketsList[] = "<>()[]";
 
 uchar BracketIn(UniVersions *v) {
 	int i;

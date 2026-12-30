@@ -87,27 +87,27 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "resource.h"
 #include "excstate.h"
 //static  uchar*  lnOcrPath;
-static  Rect16  merge_frame;
-static  Bool32  is_merge_frame=FALSE;
-static  CCOM_handle NumContainer =0;
-static  int32_t   curr_line=0, original_density;
-static  uchar   original_begends;
-static  uchar * rasterDIB4=NULL;
-static  int32_t   DIB_Hei,    DIB_Wid,
+thread_local static  Rect16  merge_frame;
+thread_local static  Bool32  is_merge_frame=FALSE;
+thread_local static  CCOM_handle NumContainer =0;
+thread_local static  int32_t   curr_line=0, original_density;
+thread_local static  uchar   original_begends;
+thread_local static  uchar * rasterDIB4=NULL;
+thread_local static  int32_t   DIB_Hei,    DIB_Wid,
                 DIB_HRes,   DIB_VRes,
                 DIB_TCol,   DIB_TRow,
                 DIB_BW,     DIB_FM=1,
                 DIB_TWid,   DIB_THei ;
-static  Bool32  EnableTemplate=FALSE;
-static  uchar mask_l[]     =
+thread_local static  Bool32  EnableTemplate=FALSE;
+thread_local static  uchar mask_l[]     =
         {255,    127,   63,   31,   15,    7,    3,   1};
-static  uchar mask_r[]     =
+thread_local static  uchar mask_r[]     =
         {  128,  192,  224,  240,  248,  252,  254, 255};
-static FNREXC_ProgressStart  fnProgressStart_exc =NULL;
-static FNREXC_ProgressStep   fnProgressStep_exc  =NULL;
-static FNREXC_ProgressFinish fnProgressFinish_exc=NULL;
+thread_local static FNREXC_ProgressStart  fnProgressStart_exc =NULL;
+thread_local static FNREXC_ProgressStep   fnProgressStep_exc  =NULL;
+thread_local static FNREXC_ProgressFinish fnProgressFinish_exc=NULL;
 //=========== Progress Monitor
-static  uint32_t progress_vol=0, progress_rel=0;
+thread_local static  uint32_t progress_vol=0, progress_rel=0;
 void    progress_start (uint32_t volume)
 {
 progress_vol=volume;
@@ -136,14 +136,14 @@ if( fnProgressStep_exc )
 return step;
 }
  //------------------ Image attributes ---------------------
-static int16_t  image_blth    ;  // pixels per line
-static int16_t  image_height  ;  // lines in file number
-int16_t  image_lth     ;  // bytes per line
-uchar image_black   ;  // mask for black pixels adding
-static uchar image_white   ;  // mask for wite pixels adding
+thread_local static int16_t  image_blth    ;  // pixels per line
+thread_local static int16_t  image_height  ;  // lines in file number
+thread_local int16_t  image_lth     ;  // bytes per line
+thread_local uchar image_black   ;  // mask for black pixels adding
+thread_local static uchar image_white   ;  // mask for wite pixels adding
 
-static char image_file_status = -1;
-static uchar image_invert = 0;
+thread_local static char image_file_status = -1;
+thread_local static uchar image_invert = 0;
 //========== Global func ==========
 void extrcomp(void);
 void save_component(ExtComponent *c, version *vs, version *ve,
@@ -186,27 +186,27 @@ static void reset_cache(void);
 static Bool extrcomp_setup_memory(void);
 
 //========== Import data
-extern struct main_memory_str Q;
+thread_local extern struct main_memory_str Q;
 //========== Global data
-static uchar       language=-1;
-static TImageOpen  Tiger_ImageOpen;
-static TImageRead  Tiger_ImageRead;
-static TImageClose Tiger_ImageClose;
-static Tiger_ProcComp    Tiger_ProcessComp;
-static uchar matrix=0;
-static uint16_t  actual_resolution;
-static int16_t nAll;
-ExtrParams ex_par;
+thread_local static uchar       language=-1;
+thread_local static TImageOpen  Tiger_ImageOpen;
+thread_local static TImageRead  Tiger_ImageRead;
+thread_local static TImageClose Tiger_ImageClose;
+thread_local static Tiger_ProcComp    Tiger_ProcessComp;
+thread_local static uchar matrix=0;
+thread_local static uint16_t  actual_resolution;
+thread_local static int16_t nAll;
+thread_local ExtrParams ex_par;
 //========== Local data
 
 constexpr auto CACHESIZE = (64*1024);
 
-static uchar cache[CACHESIZE],*cache_end,*cache_curr;
-static int16_t  MaxScale;
+thread_local static uchar cache[CACHESIZE],*cache_end,*cache_curr;
+thread_local static int16_t  MaxScale;
 // error_exit: the component search stops, Extracomp returns rc
 namespace { struct ExcExit { int rc; }; }
-static uint16_t            wHeightRC =                         0;
-static uint16_t            wLowRC =                            REXC_ERR_NO;;
+thread_local static uint16_t            wHeightRC =                         0;
+thread_local static uint16_t            wLowRC =                            REXC_ERR_NO;;
 
 //============= Source CODE =============
 
@@ -779,9 +779,9 @@ void image_file_close(void)
  image_file_status = -1;
 }
 
-static uchar rest_line_mask_tab[8]=
+thread_local static uchar rest_line_mask_tab[8]=
  {0xff,0x80,0xc0,0xe0,0xf0,0xf8,0xfc,0xfe};
-static uchar start_line_mask_tab[8]=
+thread_local static uchar start_line_mask_tab[8]=
  {0xff,0x7f,0x3f,0x1f,0x0f,0x07,0x03,0x01};
 
 Bool image_file_open (void)
@@ -1147,7 +1147,7 @@ struct big_merge_struct
 
 typedef struct big_merge_struct BM;
 
-static BM W;
+thread_local static BM W;
 
 static void frame_hist (MN *mn);
 uchar* frame_cut_MN(int16_t, int16_t);
@@ -1385,9 +1385,9 @@ static void frame_select()
 }
 //----------------------- Frame cut ---------------------------------------
 
-static MN * frame_comp;
-static int16_t frame_upper, frame_comp_col, frame_height;
-static BOX * frame_end;
+thread_local static MN * frame_comp;
+thread_local static int16_t frame_upper, frame_comp_col, frame_height;
+thread_local static BOX * frame_end;
 static void frame_put (uchar* p, int16_t x, int16_t l, int16_t from, int16_t to);
 
 void frame_cut_MN_set (MN *mn)                  //AK 14.03.97 void
@@ -1427,8 +1427,8 @@ box_cont:
   }
  return cdata.work_raster;
 }
-static uchar start_shift[] = {255, 127, 63, 31, 15, 7, 3 ,1};
-static uchar end_shift[] = {0,0x80,0xc0,0xe0,0xf0,0xf8,0xfc,0xfe};
+thread_local static uchar start_shift[] = {255, 127, 63, 31, 15, 7, 3 ,1};
+thread_local static uchar end_shift[] = {0,0x80,0xc0,0xe0,0xf0,0xf8,0xfc,0xfe};
 static void frame_put (uchar* p, int16_t x, int16_t l, int16_t from, int16_t to)
 {
  uchar b;

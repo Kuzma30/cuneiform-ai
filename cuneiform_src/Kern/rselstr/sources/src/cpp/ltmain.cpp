@@ -77,14 +77,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "roots.h"
 
 
-extern uint16_t run_options;
+thread_local extern uint16_t run_options;
 
 /*********************************/
 
-static Bool bOptionForceOneColumn      = FALSE;
-LayoutParams lt_par;
+thread_local static Bool bOptionForceOneColumn      = FALSE;
+thread_local LayoutParams lt_par;
 
-static Bool bOptionSpecialHorizontalCutting         = TRUE;
+thread_local static Bool bOptionSpecialHorizontalCutting         = TRUE;
 
 
 

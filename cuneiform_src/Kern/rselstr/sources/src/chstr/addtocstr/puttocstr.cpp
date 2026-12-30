@@ -69,14 +69,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 
-FilterRect filter_rc;
+thread_local FilterRect filter_rc;
 
 
 /*----------------------------------------------------------------------------*/
 //Параметры
 
-static int	DPIX;
-static int	DPIY;
+thread_local static int	DPIX;
+thread_local static int	DPIY;
 
 /*-------------------------------------------------------------------------------------*/
 

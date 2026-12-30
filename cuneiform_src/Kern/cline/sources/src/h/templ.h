@@ -66,9 +66,9 @@
 // Clear(). This replaces the allocator that picked the pool by
 // sizeof(TYPE) and so depended on all pooled classes differing in size.
 template<class TYPE> class Pool {
-	inline static TYPE* s_free = nullptr;
-	inline static std::vector<std::unique_ptr<TYPE[]> > s_blocks;
-	inline static int s_blockLen = 0;
+	thread_local inline static TYPE* s_free = nullptr;
+	thread_local inline static std::vector<std::unique_ptr<TYPE[]> > s_blocks;
+	thread_local inline static int s_blockLen = 0;
 
 	static void Grow() {
 		std::unique_ptr<TYPE[]> b(new TYPE[s_blockLen]);

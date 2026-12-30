@@ -75,12 +75,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "minmax.h"
 #include "linestate.h"
 
-extern uchar language;
+thread_local extern uchar language;
 
-AccentCells acc_cells;
+thread_local AccentCells acc_cells;
 
-static B_LINES bl;
-static int16_t H;
+thread_local static B_LINES bl;
+thread_local static int16_t H;
 
 static int16_t acc_lr(cell *,cell *,puchar);
 static int16_t acc_roof(cell *,puchar);

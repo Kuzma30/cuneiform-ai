@@ -56,5 +56,5 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 constexpr auto BUFFSIZE = 8192;
-char spell_buff_pool[BUFFSIZE];
+thread_local char spell_buff_pool[BUFFSIZE];
 //char spell_buff_out [BUFFSIZE];

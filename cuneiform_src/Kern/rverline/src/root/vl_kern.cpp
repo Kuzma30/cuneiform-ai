@@ -85,13 +85,13 @@ constexpr auto MaxComps = 25000; //12000
 constexpr auto MaxLines = 2000;
 constexpr auto MaxZherTotal = 100;
 /*------------extern objects--------------------------------------------------*/
-extern uint16_t      gwHeightRC_rver;
-extern uint16_t      gwLowRC_rver;
+thread_local extern uint16_t      gwHeightRC_rver;
+thread_local extern uint16_t      gwLowRC_rver;
 //extern Handle      hUseCLine;
 /*------------own objects-----------------------------------------------------*/
-static Regime_VerifyLines   MainRegime;
-static Rect16 Rc[MaxComps];
-static int WhatDo[MaxComps];
+thread_local static Regime_VerifyLines   MainRegime;
+thread_local static Rect16 Rc[MaxComps];
+thread_local static int WhatDo[MaxComps];
 /*------------extern functions------------------------------------------------*/
 void   SetReturnCode_rverline (uint16_t rc);
 Bool WasInitRVERLINE ();

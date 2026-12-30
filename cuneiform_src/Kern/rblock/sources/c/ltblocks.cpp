@@ -85,7 +85,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 // int16_t LayoutUserNumber = 0; // Piter 08-17-95 06:26pm
 
-BlockLists blocks_st;
+thread_local BlockLists blocks_st;
 
 
 Bool RectIsCrossed (RECTANGLE *p, RECTANGLE *q)

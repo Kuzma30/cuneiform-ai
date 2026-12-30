@@ -72,7 +72,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "compat_defs.h"
 
-PUMALinesBuffer gSVLBuffer = {0};
+thread_local PUMALinesBuffer gSVLBuffer = {0};
 
 # define INCLINE_FACTOR  2048
 
@@ -119,7 +119,7 @@ extern Handle hVertTestCells;
 extern Handle hFon;
 extern Handle hEnd;
 
-static uint32_t gwRC = 0;
+thread_local static uint32_t gwRC = 0;
 
 static Bool32 rblockProgressStep(uint32_t perc)
 {

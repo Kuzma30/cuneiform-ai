@@ -108,7 +108,7 @@ typedef struct _Dir
             int nPictureSquare;
         } DIRECTION;
 
-static DIRECTION Dirs [N_DIRECTIONS];
+thread_local static DIRECTION Dirs [N_DIRECTIONS];
 // new page
 static int PassHorzInterval (int y, int x1, int x2)
 {
@@ -188,7 +188,7 @@ static int CompDirsPictureDensity (const void *pi,
             - p -> nPictureSquare * q -> nWidth);
 }
 // new page
-static RECTANGLE rMatrix;
+thread_local static RECTANGLE rMatrix;
 
 // new page
 static void CalculateDirectionsValues (BLOCK *pBlock)
@@ -284,8 +284,8 @@ constexpr auto DD_MATRIX_WIDTH = 2;
 constexpr auto DD_MATRIX_HEIGHT = 2;
 constexpr auto DD_MATRIX_SIZE = (DD_MATRIX_WIDTH * DD_MATRIX_HEIGHT);
 
-static int DQD_Matrix [DD_MATRIX_SIZE]; /* Dust Quantity Distribution */
-static int DSD_Matrix [DD_MATRIX_SIZE]; /* Dust Square   Distribution */
+thread_local static int DQD_Matrix [DD_MATRIX_SIZE]; /* Dust Quantity Distribution */
+thread_local static int DSD_Matrix [DD_MATRIX_SIZE]; /* Dust Square   Distribution */
 
 static int DD_CompProc (const void *pi, const void *qi)
 {

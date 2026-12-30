@@ -62,7 +62,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "cricontrol.h"
 
 // exteren globals
-extern RasterProcessor * Control_cri;
+thread_local extern RasterProcessor * Control_cri;
 // extern functions
 void SetReturnCode_rimage(uint16_t rc);
 uint16_t GetReturnCode_rimage();

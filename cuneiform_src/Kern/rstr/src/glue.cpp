@@ -64,26 +64,26 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "func.h"
 #include "minmax.h"
 
-static int16_t n1,n2;
-static int16_t h1,h2, h10, h20;
-static int16_t y1,y2;
-static struct int_s *int1;
-static struct int_s *int2;
-static lnhead *lp1;
-static lnhead *lp2;
-static int pass;
-static int16_t gi1l,gi1e,gh1;
-static uchar can_glue;
-static int16_t gi2l,gi2e,gh2;
-static int16_t gs1l,gs1e,sh1;
-static int16_t gs2l,gs2e,sh2;
-static char fgl1,fgl2;
-static int16_t rastur,rastlc;
-static int16_t maxh, maxw;
-static int16_t c1ur,c1lc;
-static int16_t c2ur,c2lc;
-static uchar raster[128*64/8];
-static int16_t arg_dist;
+thread_local static int16_t n1,n2;
+thread_local static int16_t h1,h2, h10, h20;
+thread_local static int16_t y1,y2;
+thread_local static struct int_s *int1;
+thread_local static struct int_s *int2;
+thread_local static lnhead *lp1;
+thread_local static lnhead *lp2;
+thread_local static int pass;
+thread_local static int16_t gi1l,gi1e,gh1;
+thread_local static uchar can_glue;
+thread_local static int16_t gi2l,gi2e,gh2;
+thread_local static int16_t gs1l,gs1e,sh1;
+thread_local static int16_t gs2l,gs2e,sh2;
+thread_local static char fgl1,fgl2;
+thread_local static int16_t rastur,rastlc;
+thread_local static int16_t maxh, maxw;
+thread_local static int16_t c1ur,c1lc;
+thread_local static int16_t c2ur,c2lc;
+thread_local static uchar raster[128*64/8];
+thread_local static int16_t arg_dist;
 
 static void comptorast(c_comp *);
 static void glueline();

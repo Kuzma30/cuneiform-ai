@@ -60,8 +60,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "polyblock.h"
 #include "resource.h"
 
-static Handle varTYPE_CPAGE_TABLE = 0;
-static Handle varTYPE_CPAGE_PICTURE = 0;
+thread_local static Handle varTYPE_CPAGE_TABLE = 0;
+thread_local static Handle varTYPE_CPAGE_PICTURE = 0;
 
 void DefConvertInit()
 {

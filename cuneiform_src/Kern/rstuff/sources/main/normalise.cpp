@@ -127,7 +127,7 @@ extern Handle hPrep2;
 extern Handle hKillLineAfter;
 extern Handle hEnd;
 extern Handle hDebugAutoTemplate;
-extern Handle hWndTurn;
+thread_local extern Handle hWndTurn;
 extern Handle hDebugPrintResolution;
 
 Bool32    AutoTemplate          ( PRSPreProcessImage );

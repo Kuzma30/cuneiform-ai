@@ -73,10 +73,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rstrmem.h"
 #include "pagestate.h"
 
-extern uchar language;
+thread_local extern uchar language;
 
-static B_LINES bl;
-static cell* clist[2];
+thread_local static B_LINES bl;
+thread_local static cell* clist[2];
 
 static void final_vy(cell *);
 static void final_eg(cell *);

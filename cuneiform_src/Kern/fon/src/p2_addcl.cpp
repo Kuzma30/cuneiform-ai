@@ -141,21 +141,21 @@ typedef struct tagSWEL
       char  ycen;
     } SWEL;
 
-extern int16_t NewFx,NewFy;
-extern int16_t  NumHauBit; // number of bitmap buffers
-extern Nraster_header *rh;
-extern	int16_t   nClus[MAXSYM];
-extern	welet *welBuf,*dist_wel;     // use as xbytes,myst
+thread_local extern int16_t NewFx,NewFy;
+thread_local extern int16_t  NumHauBit; // number of bitmap buffers
+thread_local extern Nraster_header *rh;
+thread_local extern	int16_t   nClus[MAXSYM];
+thread_local extern	welet *welBuf,*dist_wel;     // use as xbytes,myst
 
-static int16_t   NumWelHau=0;       // number of bitmap buffers
-static uchar  *WelHau[MAXWELHAU];   // big buffers for welet
-static int16_t   IsStart[MAXWELSYM];     // first added symbol
-static int16_t   IsAdd[MAXWELSYM];     // last added symbol+1
-static int16_t   FirLet[256];
-static uint32_t LastWel=0;         // last size
-static uint32_t MaxSizeBuf2=0;    // space in buffer for bitmaps
-static int16_t IsRhHauBuf2=0;
-static SWEL *swel=NULL;
+thread_local static int16_t   NumWelHau=0;       // number of bitmap buffers
+thread_local static uchar  *WelHau[MAXWELHAU];   // big buffers for welet
+thread_local static int16_t   IsStart[MAXWELSYM];     // first added symbol
+thread_local static int16_t   IsAdd[MAXWELSYM];     // last added symbol+1
+thread_local static int16_t   FirLet[256];
+thread_local static uint32_t LastWel=0;         // last size
+thread_local static uint32_t MaxSizeBuf2=0;    // space in buffer for bitmaps
+thread_local static int16_t IsRhHauBuf2=0;
+thread_local static SWEL *swel=NULL;
 
 static int32_t StartHausdorfDLL2(int num,void *ExternBuf, uint32_t SizeExternBuf);
 static void EndHausdorfDLL2(void);
@@ -165,7 +165,7 @@ static int16_t FindBestClusterMemory(int16_t let,int16_t w,int16_t h,uchar *buf,
 typedef struct tagPOSXY
 	{int16_t sr_col,sr_row; }     // source row,col
 		POSXY;
-static POSXY *posXY=NULL;
+thread_local static POSXY *posXY=NULL;
 
 int16_t FindCenterRaster(uchar *raster,int16_t xbyte,int16_t yrow,int16_t *y);
 int16_t FindCenterWel(welet *wl,int16_t *y);

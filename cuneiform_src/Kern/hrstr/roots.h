@@ -134,14 +134,14 @@ typedef struct {
 
 extern ROOT *pRoots;
 extern int16_t nRoots;
-extern int16_t nOriginalRoots;
+thread_local extern int16_t nOriginalRoots;
 extern ROOT *pAfterRoots;
 
 extern ROOT_EXT *pRootExts;
 extern ROOT_EXT *pAfterRootExts;
 
-extern int nSuitablePageHeight;
-extern int nPageOffset;
+thread_local extern int nSuitablePageHeight;
+thread_local extern int nPageOffset;
 
 #define MAX_DUST_WIDTH   8
 #define MAX_DUST_HEIGHT  8

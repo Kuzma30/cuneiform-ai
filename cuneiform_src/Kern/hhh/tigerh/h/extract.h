@@ -101,7 +101,7 @@ struct BlockAccess
     int nCurrentBlock = 0;
     BLOCK *pCurrentBlock = NULL;
 };
-extern BlockAccess blk_st;
+thread_local extern BlockAccess blk_st;
 
 void BlocksAccessTableBuild (void);
 void BlocksAccessTableFree  (void);

@@ -84,19 +84,19 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "roots.h"
 
 // one more slot than heights counted: PicturesSecondStage reads [h+1]; it stays 0
-static uint16_t pBlockHystogram[MaxHeightOfLetter+1];
-static uint32_t nComps;
-FilterRect filter_rc;
-static CCOM_handle exthCCOM;
+thread_local static uint16_t pBlockHystogram[MaxHeightOfLetter+1];
+thread_local static uint32_t nComps;
+thread_local FilterRect filter_rc;
+thread_local static CCOM_handle exthCCOM;
 
 // Picture candidates of the page (while the roots are read) and the boxes
 // of the big letters RPIC found.
-static std::vector<CCOM_comp> Pics;
-static std::vector<RPIC_Comp_Rect> BigLetters;
+thread_local static std::vector<CCOM_comp> Pics;
+thread_local static std::vector<RPIC_Comp_Rect> BigLetters;
 
 // The page matrix cells; CellsPage is the view (NULL when freed).
-static std::vector<uchar> CellsPageStorage;
-static uchar *CellsPage = NULL;
+thread_local static std::vector<uchar> CellsPageStorage;
+thread_local static uchar *CellsPage = NULL;
 
 void CellsPageFree (void)
 {

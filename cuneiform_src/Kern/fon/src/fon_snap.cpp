@@ -67,13 +67,13 @@
 #include "compat_defs.h"
 
 constexpr auto NUM_IN_SNAP = 9; // maximal pictures in snap
-Bool IsSnap = FALSE;
-static int InSnap = 0; // now pictures in snap
-static RecRaster *snapRaster = NULL;
-static HWND hwndSnap = NULL;
-static char recogResult[256];
-static char nameSnap[NUM_IN_SNAP + 1];
-static int probSnap[NUM_IN_SNAP + 1];
+thread_local Bool IsSnap = FALSE;
+thread_local static int InSnap = 0; // now pictures in snap
+thread_local static RecRaster *snapRaster = NULL;
+thread_local static HWND hwndSnap = NULL;
+thread_local static char recogResult[256];
+thread_local static char nameSnap[NUM_IN_SNAP + 1];
+thread_local static int probSnap[NUM_IN_SNAP + 1];
 ////////////
 //
 //  return -1  - no memory

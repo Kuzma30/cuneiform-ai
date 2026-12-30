@@ -79,7 +79,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "frmttable.h"
 
 
-static int32_t	PageIncline2048 = 2048;
+thread_local static int32_t	PageIncline2048 = 2048;
 void    SetReturnCode_rfrmt(uint16_t rc);
 
 extern uint32_t   GetPictCount(void);

@@ -159,7 +159,7 @@ static void boxes_to_line() {
 	cwork.lpool_lth = (puchar) lnp - cwork.lpool + sizeof(lnp->lth);
 }
 
-static uchar make_fill[] = { 0, 1, 3, 7, 15, 31, 63, 127, 255 };
+thread_local static uchar make_fill[] = { 0, 1, 3, 7, 15, 31, 63, 127, 255 };
 
 puchar make_raster() {
 	lnhead * lp;

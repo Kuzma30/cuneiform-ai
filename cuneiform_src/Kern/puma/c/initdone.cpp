@@ -354,7 +354,7 @@ char * GetModulesString(uint32_t dwError)
 {
 	uint16_t low = (uint16_t)(dwError &  0xFFFF);
 	uint16_t hei = (uint16_t)(dwError >> 16);
-	static char szString[512];
+	thread_local static char szString[512];
 	uint32_t 	id = IDS_ERR_UNKNOWN;
 
 

@@ -63,7 +63,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "dif.h"
 #include "minmax.h"
 #include "difstate.h"
-  static uchar font_type=0,omni=1;
+  thread_local static uchar font_type=0,omni=1;
 int16_t  NumVertInterval(uchar *RASTER,int16_t D_X, int16_t dy, int16_t i);
 int16_t  VertSum(uchar *rastr,int16_t D_X, int16_t dy, int16_t i);
 int16_t  SumBits(uchar *rastr,int16_t D_X);
@@ -104,21 +104,21 @@ int16_t no_serific(uchar *RASTR,int16_t dy,int16_t dx,int16_t wb);
 extern int16_t uple_hook; // bottom left  hook in small russian italic II,III
 extern int16_t up_jack  ; // upper jack
 
-static int16_t upper_skip_lines,lower_skip_lines;
-static int16_t diskr_f2,
+thread_local static int16_t upper_skip_lines,lower_skip_lines;
+thread_local static int16_t diskr_f2,
     diskr_sh,diskr_g,diskr_tsh,diskr_ju,diskr_m,diskr_ii,diskr_p,diskr_N,
     diskr_c, diskr_o, diskr_e,diskr_b,diskr_3,
     IN_N_Bonus,IN_equ,IN_P_Bonus,
     IN_I_Bonus,IN_IN_Monus,IN_dis,diskr_i,diskr_n,IN_N,IN_I,IN_M,IN_pics,
     mii;
 
- static int16_t left_dist[4], right_dist[4], num_foot, c_or_e,d_c,d_e,
+ thread_local static int16_t left_dist[4], right_dist[4], num_foot, c_or_e,d_c,d_e,
     right_max,left_max,left_line,right_line,
     left_dist_big[4], right_dist_big[4],lower_long_line;
-static int16_t av_tl, av_bl,av_br, rotate;
+thread_local static int16_t av_tl, av_bl,av_br, rotate;
 /* g-Ж, sh-Ш, b-B, k-K, ju-Ю, f2-ИНП, tsh-Щ, ii-Ы, o-O, c-C, e-E,
    h-Х, ja-Я, z-З, ee-Э, d-Д, ce-Ц  */
-static int16_t fill_center,up_down_serif,up_down_serif_B,IN_horiz_dis,broken_M_pen;
+thread_local static int16_t fill_center,up_down_serif,up_down_serif_B,IN_horiz_dis,broken_M_pen;
 
 static int16_t DiskrSymSh( uchar *RASTER, int16_t Wx, uchar NWIDTH, uchar NLENGTH);
 static int16_t DiskrSh(uchar *RASTR,int16_t D_X,int16_t dx,int16_t Ly);

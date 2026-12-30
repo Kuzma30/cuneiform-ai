@@ -68,7 +68,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ukr.h"
 #include "minmax.h"
 
-strucI workI;
+thread_local strucI workI;
 
 
 void dif_II( void )

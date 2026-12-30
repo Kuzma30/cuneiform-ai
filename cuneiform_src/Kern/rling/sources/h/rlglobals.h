@@ -68,7 +68,7 @@ struct RlingEd
     puchar ED_out_bound = NULL;     // end of the ED output buffer
     puchar svbox_pool = NULL;
 };
-extern RlingEd rl_ed;
+thread_local extern RlingEd rl_ed;
 
 // rling's own copies of the recognition settings; defined in rling_ma.cpp.
 struct RlingState
@@ -77,7 +77,7 @@ struct RlingState
     uchar fax1x2 = 0;
     int16_t vocs_NOK = 0;           // 0 - vocs found at load
 };
-extern RlingState rl_st;
+thread_local extern RlingState rl_st;
 
 // The loaded user vocabularies; defined in speldici.cpp.
 struct RlingDicts
@@ -86,7 +86,7 @@ struct RlingDicts
     user_voc voc_array[MAX_VOC_NUMBER];
     int16_t real_voc_no = 0;
 };
-extern RlingDicts rl_dicts;
+thread_local extern RlingDicts rl_dicts;
 
 // The word being spell-checked; defined in speldat1.cpp.
 struct SpellWord
@@ -96,7 +96,7 @@ struct SpellWord
     LTIMG wrdimg[MAX_WORD_SIZE];
     LTIMG *wrddef[MAX_WORD_SIZE];
 };
-extern SpellWord rl_word;
+thread_local extern SpellWord rl_word;
 
 // The alphabet of the current language; defined in spelabc.cpp.
 struct RlingAbc
@@ -107,10 +107,10 @@ struct RlingAbc
     KEYTYPE codepermit[256] = {};       // letter allowed in a word
     STD std_abc = {};
 };
-extern RlingAbc rl_abc;
+thread_local extern RlingAbc rl_abc;
 
-extern dQ SPQ;                          // ED-file access; spelq.cpp
-extern ARTS artbase[MAX_ARTS];          // spelart.cpp
-extern char spell_buff_pool[];          // spelbuf.cpp
+thread_local extern dQ SPQ;                          // ED-file access; spelq.cpp
+thread_local extern ARTS artbase[MAX_ARTS];          // spelart.cpp
+thread_local extern char spell_buff_pool[];          // spelbuf.cpp
 
 #endif

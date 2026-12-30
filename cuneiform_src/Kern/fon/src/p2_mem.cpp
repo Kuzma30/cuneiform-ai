@@ -68,9 +68,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "fonrec.h"
 #include "ctb.h"
 
-extern Nraster_header *rh;
+thread_local extern Nraster_header *rh;
 
-static int32_t numAddedMemory=0;
+thread_local static int32_t numAddedMemory=0;
 ////////////
 int32_t GetNumMemory(void)
 {

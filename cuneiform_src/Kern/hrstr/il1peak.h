@@ -66,7 +66,7 @@ struct PeakState
     int16_t n_peak[NFUNC];
     puchar peak_vect[NFUNC];
 };
-extern PeakState peak_st;
+thread_local extern PeakState peak_st;
 #define NO 0
 #define YES 1
 inline constexpr auto WAY_DOWN = 0;

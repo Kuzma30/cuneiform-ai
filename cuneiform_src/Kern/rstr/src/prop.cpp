@@ -80,7 +80,7 @@ constexpr auto Normal_Num_Wide = 3; /* 'normal' number of the wide letters */
 cell *cell_f();         /* get first cell of the string */
 /*  short_recog_cell(cell *);  */   /* recognition of the cell */
 puchar proptab_ptr();          /* obtain ptr to proportional table */
-extern uchar *letters_pidx_table;
+thread_local extern uchar *letters_pidx_table;
 
 typedef struct prop_struct
  {
@@ -115,13 +115,13 @@ int16_t des_re_rec();
 constexpr auto TROUBLE_PROP = 14;
 constexpr auto ONE_LET_LINE_TRSH = 4;
 
-PropState prop_st;
-static int16_t  call_flag;
+thread_local PropState prop_st;
+thread_local static int16_t  call_flag;
 
 /*-------- prop_l_delta and prop_r_delta are members of prop_st --------*/
 /*------------------------------------------------------------------------*/
 
-static prop_struct *glp;
+thread_local static prop_struct *glp;
 void proc_string(void);
 void cnt_delta(void);
 void re_recog(void);

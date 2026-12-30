@@ -69,8 +69,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 constexpr auto POROG_TEST = 5;
 
 extern const	int  Num11[256];
-extern InfoCluster infoClusterStat[MAXWEICLUS];
-extern int countCluster[256]; // how many clust
+thread_local extern InfoCluster infoClusterStat[MAXWEICLUS];
+thread_local extern int countCluster[256]; // how many clust
 
 Bool32 BadCluster(InfoCluster *infoC);
 void GetClusterStatistic(int numSymbol,int numCluster,Nraster_header *rh,
@@ -137,8 +137,8 @@ static Bool32 isAddField(uchar name,InfoCluster *infoC,int numCluster,uint32_t *
 ///////////
 // ищем - кто еще не вошел
 // и заполняем - кто смешан
-static int smes[256];
-static int uniqal[256];
+thread_local static int smes[256];
+thread_local static int uniqal[256];
 static int GetSameField(uint32_t *field,uint32_t *addField,int let,
 						  int numCluster,InfoCluster *infoC,
 						  int *numSmes,

@@ -83,29 +83,29 @@ typedef struct { int flag; int part; int coord; } UsedTag;
 
 
 
-	static PPSArray<XSEGM> h_lns;
-	static PPSArray<XSEGM> v_lns;
- static PPSArray<XPoint16> h1_lns;
- static	PPSArray<XPoint16> v1_lns;
- static	PPSArray<XPoint16> hlink;
- static	PPSArray<XPoint16> vlink;
- static	PPSArray<XSEGM> YMapping;  // Ax-type of mapping object (mo), Ay-number of mo, Bx-y-coord of mo
- static	PPSArray<int>   YMapLnsNum;// number of a h_line having y-rank in accordance with YLnsOrder
- static	PPSArray<int>   YLnsOrder; // y-rank of a h_line among h_lines (ahly-rank)
- static	PPSArray<int>   YpARank;   // ahly-rank of a h_line previous to p.A of v_line
- static	PPSArray<int>   YpBRank;   // ahly-rank of a h_line previous to p.B of v_line
- static	PPSArray<XSEGM> XMapping;
- static	PPSArray<int>   XMapLnsNum;
- static	PPSArray<int>   XLnsOrder;
- static	PPSArray<int>   XpARank;
- static	PPSArray<int>   XpBRank;
-   static PPSArray<Bool>  HMarkedNoise;
-   static PPSArray<Bool>  VMarkedNoise;
- static	PPSArray<XPoint16> StripLine;
-	static PPSArray<XPoint16> Hlev;
-	static PPSArray<XPoint16> Vlev;
+	thread_local static PPSArray<XSEGM> h_lns;
+	thread_local static PPSArray<XSEGM> v_lns;
+ thread_local static PPSArray<XPoint16> h1_lns;
+ thread_local static	PPSArray<XPoint16> v1_lns;
+ thread_local static	PPSArray<XPoint16> hlink;
+ thread_local static	PPSArray<XPoint16> vlink;
+ thread_local static	PPSArray<XSEGM> YMapping;  // Ax-type of mapping object (mo), Ay-number of mo, Bx-y-coord of mo
+ thread_local static	PPSArray<int>   YMapLnsNum;// number of a h_line having y-rank in accordance with YLnsOrder
+ thread_local static	PPSArray<int>   YLnsOrder; // y-rank of a h_line among h_lines (ahly-rank)
+ thread_local static	PPSArray<int>   YpARank;   // ahly-rank of a h_line previous to p.A of v_line
+ thread_local static	PPSArray<int>   YpBRank;   // ahly-rank of a h_line previous to p.B of v_line
+ thread_local static	PPSArray<XSEGM> XMapping;
+ thread_local static	PPSArray<int>   XMapLnsNum;
+ thread_local static	PPSArray<int>   XLnsOrder;
+ thread_local static	PPSArray<int>   XpARank;
+ thread_local static	PPSArray<int>   XpBRank;
+   thread_local static PPSArray<Bool>  HMarkedNoise;
+   thread_local static PPSArray<Bool>  VMarkedNoise;
+ thread_local static	PPSArray<XPoint16> StripLine;
+	thread_local static PPSArray<XPoint16> Hlev;
+	thread_local static PPSArray<XPoint16> Vlev;
 
-        static PPSArray<ADJ>      ADJA;
+        thread_local static PPSArray<ADJ>      ADJA;
 
 
 

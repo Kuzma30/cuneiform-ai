@@ -77,9 +77,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //********************************************************************
 //*************** static data : **************************************
 //********************************************************************
-static uchar save_pack[256*128+3+CTB_DATA_SIZE]; // global bit map buffer
-static uchar zero_data[CTB_DATA_SIZE]={0};  // zero attributes              //
-static uint32_t mask_r[]={  255,    128,  192,  224,  240,  248,  252,  254, 255};
+thread_local static uchar save_pack[256*128+3+CTB_DATA_SIZE]; // global bit map buffer
+thread_local static uchar zero_data[CTB_DATA_SIZE]={0};  // zero attributes              //
+thread_local static uint32_t mask_r[]={  255,    128,  192,  224,  240,  248,  252,  254, 255};
 //                        0      1      2    3      4    5     6     7     8
 //********************************************************************
 //********************* static function : ****************************
@@ -98,10 +98,10 @@ Bool32  CTB_files_init(const char *file_name,uchar *data,int16_t maxX,int16_t ma
 //********************************************************************
 //************ global data : *****************************************
 //********************************************************************
-static int32_t   ctb_err_code = CTB_ERR_NONE;   // error code
-static char * ctb_tmp_dir=NULL;
-CTB_FUNC(char) local_grey_ctb[256] = "page6666";
-CTB_FUNC(char) local_ctb_name[256] = "ct666666";
+thread_local static int32_t   ctb_err_code = CTB_ERR_NONE;   // error code
+thread_local static char * ctb_tmp_dir=NULL;
+thread_local CTB_FUNC(char) local_grey_ctb[256] = "page6666";
+thread_local CTB_FUNC(char) local_ctb_name[256] = "ct666666";
 //********************************************************************
 //***********  EXPORT functions from CTB_pack ************************
 //********************************************************************

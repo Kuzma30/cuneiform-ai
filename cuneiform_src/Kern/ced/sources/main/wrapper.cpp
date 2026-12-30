@@ -62,8 +62,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ced_struct.h"
 #include "cedint.h"
 
-char logName[_MAX_PATH];
-FILE *logStream;
+thread_local char logName[_MAX_PATH];
+thread_local FILE *logStream;
 
 /* Chops off 32 bits on 64 bit machines, but it is ok, since
  * the result is only used informally.

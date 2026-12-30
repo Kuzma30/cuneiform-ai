@@ -63,7 +63,7 @@
 
 #include "compat_defs.h"
 
-static uchar alph_russian[256] = {
+thread_local static uchar alph_russian[256] = {
 //  0 1 2 3 4 5 6 7 8 9 A B C D E F
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 0
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 1
@@ -82,7 +82,7 @@ static uchar alph_russian[256] = {
 		1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, // e
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 // f
 		};
-static uchar alph_digital[256] = {
+thread_local static uchar alph_digital[256] = {
 //  0 1 2 3 4 5 6 7 8 9 A B C D E F
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 0
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 1
@@ -101,7 +101,7 @@ static uchar alph_digital[256] = {
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // e
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 // f
 		};
-static uchar alph_ruseng[256] = {
+thread_local static uchar alph_ruseng[256] = {
 //  0 1 2 3 4 5 6 7 8 9 A B C D E F
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 0
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 1
@@ -120,7 +120,7 @@ static uchar alph_ruseng[256] = {
 		1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, // e
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 // f
 		};
-static uchar alph_english[256] = {
+thread_local static uchar alph_english[256] = {
 //  0 1 2 3 4 5 6 7 8 9 A B C D E F
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 0
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 1
@@ -139,7 +139,7 @@ static uchar alph_english[256] = {
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // e
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 // f
 		};
-static uchar alph_ce[256] = {
+thread_local static uchar alph_ce[256] = {
 //  0 1 2 3 4 5 6 7 8 9 A B C D E F
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 0
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 1
@@ -158,7 +158,7 @@ static uchar alph_ce[256] = {
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // e
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 // f
 		};
-static uchar *alph_lang[PUMA_LANG_TOTAL] = { alph_english, // LANG_ENGLISH    0
+thread_local static uchar *alph_lang[PUMA_LANG_TOTAL] = { alph_english, // LANG_ENGLISH    0
 		alph_english, // LANG_GERMAN     1
 		alph_english, // LANG_FRENCH     2
 		alph_russian, // LANG_RUSSIAN    3
@@ -639,7 +639,7 @@ Bool16 rec_set_alpha(uchar language, uchar *alphabet) {
 	return TRUE;
 }
 
-static const char *tabevn1[PUMA_LANG_TOTAL] = { "rec1.dat", // LANG_ENGLISH		0
+thread_local static const char *tabevn1[PUMA_LANG_TOTAL] = { "rec1.dat", // LANG_ENGLISH		0
 		"rec1.dat", // LANG_GERMAN		1
 		"rec1.dat", // LANG_FRENCH		2
 		"rec1rus.dat", // LANG_RUSSIAN		3
@@ -669,7 +669,7 @@ static const char *tabevn1[PUMA_LANG_TOTAL] = { "rec1.dat", // LANG_ENGLISH		0
 		"rec1tur.dat" // LANG_TURKISH		27
 		};
 
-static const char *tabevn2[PUMA_LANG_TOTAL] = { "rec2.dat", // LANG_ENGLISH		0
+thread_local static const char *tabevn2[PUMA_LANG_TOTAL] = { "rec2.dat", // LANG_ENGLISH		0
 		"rec2.dat", // LANG_GERMAN		1
 		"rec2.dat", // LANG_FRENCH		2
 		"rec2rus.dat", // LANG_RUSSIAN		3

@@ -71,6 +71,6 @@ struct DiffState
     int16_t broken_ii;      // two sticks flag for rus discr
     uchar broken_flag;      // broken raster discrim safety
 };
-extern DiffState diff_st;
+thread_local extern DiffState diff_st;
 
 #endif

@@ -67,26 +67,26 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 //общие параметры склейки
- static cell *LC;                  //cell ёыхтр юЄ ёъыхщъш
- static raster *r;                 //растр
- static int16_t ncut;
- static struct cut_elm *cut_list;  //ёяшёюъ ncut ёхўхэшщ
- static seg_vers **vers_list;      //таблица распознававшихся сегментов
+ thread_local static cell *LC;                  //cell ёыхтр юЄ ёъыхщъш
+ thread_local static raster *r;                 //растр
+ thread_local static int16_t ncut;
+ thread_local static struct cut_elm *cut_list;  //ёяшёюъ ncut ёхўхэшщ
+ thread_local static seg_vers **vers_list;      //таблица распознававшихся сегментов
 
 //текущие параметры разрезания
- static int16_t ib2;  //последняя надежная граница при движении слева
- static int16_t ib1;  // то же, если последняя буква из списка
- static int16_t il;   //последняя вероятная граница при движении слева
- static int16_t iec;  //граница при движении по связным компонентам
- static int16_t ie2;  //последняя надежная граница при движении справа
- static int16_t ie1;  // то же, если последняя буква из списка
- static int16_t ir;   //последняя вероятная граница при движении справа
- static int16_t ibc;  //граница при движении по связным компонентам
- static int16_t iemax;       //правая граница
- static char fl_b;       //флаг: при движении слева встретился "ь"
- static uchar connect_;    //флаг режима по связным компонентам
+ thread_local static int16_t ib2;  //последняя надежная граница при движении слева
+ thread_local static int16_t ib1;  // то же, если последняя буква из списка
+ thread_local static int16_t il;   //последняя вероятная граница при движении слева
+ thread_local static int16_t iec;  //граница при движении по связным компонентам
+ thread_local static int16_t ie2;  //последняя надежная граница при движении справа
+ thread_local static int16_t ie1;  // то же, если последняя буква из списка
+ thread_local static int16_t ir;   //последняя вероятная граница при движении справа
+ thread_local static int16_t ibc;  //граница при движении по связным компонентам
+ thread_local static int16_t iemax;       //правая граница
+ thread_local static char fl_b;       //флаг: при движении слева встретился "ь"
+ thread_local static uchar connect_;    //флаг режима по связным компонентам
 
- static int16_t w1,w2,h2;
+ thread_local static int16_t w1,w2,h2;
 
 static char l2r(int16_t *ib1, int16_t *ib2, int16_t *il);
 static char lcut_out(int16_t ib, int16_t ii, int16_t ie, int16_t wmin, int16_t wmax,

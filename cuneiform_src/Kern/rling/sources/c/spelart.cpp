@@ -90,7 +90,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 #include "rlglobals.h"
 
-static LT stddig[] =
+thread_local static LT stddig[] =
   {
     {'0',0}, {'1',0}, {'2',0}, {'3',0}, {'4',0}, {'5',0},
     {'6',0}, {'7',0}, {'8',0}, {'9',0}
@@ -107,9 +107,9 @@ static int16_t checkart1 (SOBJ * obj, int16_t pi1, int16_t pi2, struct artstr * 
 static int16_t  set_act_art (SOBJ * obj, int16_t act_art[]);
 static int16_t  setart_new (SOBJ * obj, int16_t * pa, uchar code,uchar type);
 
-static int16_t max_art;      /* last index */
+thread_local static int16_t max_art;      /* last index */
 
-ARTS artbase[MAX_ARTS] =
+thread_local ARTS artbase[MAX_ARTS] =
 
 /*
 | what repl  |  by what  |   type  |type_sp  |cond for source  |cond for obj |
@@ -131,8 +131,8 @@ ARTS artbase[MAX_ARTS] =
 
 /* ------------------------------------------------------------------ */
 
-static int16_t AlreadyLoaded=0;
-static int Built_inSize;
+thread_local static int16_t AlreadyLoaded=0;
+thread_local static int Built_inSize;
 
 
 // 08-13-93 09:44pm, Mike
@@ -478,7 +478,7 @@ No_checkart:
 }
 
   // Valdemar             ¬    ¦    и    й    о    ®    Ї
-static uchar wide_let[]={ 0xec,0xe6,0xf8,0xf9,0xfe,0xce,0xcf };
+thread_local static uchar wide_let[]={ 0xec,0xe6,0xf8,0xf9,0xfe,0xce,0xcf };
 /* ********************************************************************** */
 /* This procedure checks whether pos1|pos2 to be modified
    meets all conditions, specified by artbase.

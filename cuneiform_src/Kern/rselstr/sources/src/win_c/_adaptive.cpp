@@ -70,18 +70,18 @@
 #include "extract.h"
 
 // settings of status.h
-unsigned char language = 3;
+thread_local unsigned char language = 3;
 
 #include "newfunc.h"
 
-ProgressFns progress_fn;
+thread_local ProgressFns progress_fn;
 
 #include "layout.h"
 
 #include "new_c.h" // exthCCOM
 
 
-uint16_t run_options = 0;
+thread_local uint16_t run_options = 0;
 
 uint32_t progress_set_percent(uint32_t volume) {
 	uint32_t rc = 0;
@@ -109,9 +109,9 @@ void progress_finish(void) {
 // large for it is cut (the callers take only small ones), and the indices
 // are ints: a large component used to wrap them and write before the
 // buffer, over progress_fn
-static uchar work_raster[REC_MAX_RASTER_SIZE];
-extern uint16_t lpool_lth;
-extern uchar lpool[];
+thread_local static uchar work_raster[REC_MAX_RASTER_SIZE];
+thread_local extern uint16_t lpool_lth;
+thread_local extern uchar lpool[];
 
 static puchar copy_raster(const RecRaster &rs) {
 	memset(work_raster, 0, sizeof work_raster);

@@ -57,39 +57,39 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "abris.h"
 #include <string.h>
 
-static int16_t gl_mincol;
-static int16_t gl_minrow;
-static int16_t gl_maxcol;
-static int16_t gl_maxrow;
-static uchar lxmin11;
-static uchar lxmin12;
-static uchar lxmin21;
-static uchar lxmin22;
-static uchar ljmp1;
-static uchar ljmp2;
-static uchar leftfl;
-static uchar rxmin12;
-static uchar rxmin21;
-static uchar rxmin22;
-static uchar rjmp1;
-static uchar rjmp2;
-static uchar rightfl;
-static uchar sfl;
-static uchar botfl;
-static uchar tmin2;
-static uchar txmin12;
-static uchar txmin21;
-static uchar txmin22;
-static uchar txmax2;
-static uchar topfl;
-static int16_t total_lth_inter_white;
-static int16_t total_lth_black;
+thread_local static int16_t gl_mincol;
+thread_local static int16_t gl_minrow;
+thread_local static int16_t gl_maxcol;
+thread_local static int16_t gl_maxrow;
+thread_local static uchar lxmin11;
+thread_local static uchar lxmin12;
+thread_local static uchar lxmin21;
+thread_local static uchar lxmin22;
+thread_local static uchar ljmp1;
+thread_local static uchar ljmp2;
+thread_local static uchar leftfl;
+thread_local static uchar rxmin12;
+thread_local static uchar rxmin21;
+thread_local static uchar rxmin22;
+thread_local static uchar rjmp1;
+thread_local static uchar rjmp2;
+thread_local static uchar rightfl;
+thread_local static uchar sfl;
+thread_local static uchar botfl;
+thread_local static uchar tmin2;
+thread_local static uchar txmin12;
+thread_local static uchar txmin21;
+thread_local static uchar txmin22;
+thread_local static uchar txmax2;
+thread_local static uchar topfl;
+thread_local static int16_t total_lth_inter_white;
+thread_local static int16_t total_lth_black;
 constexpr auto MLTPLR = 64;
 
-static uchar pen_over_b2[8]={ 0,0,20,80,120,200,220,240 };
-static int16_t  x_beg, y_beg, delta_x, delta_y;
-static int16_t  orient;
-static uchar pen_for_convex[6] = { 0, 32, 48, 64, 128, 240 };
+thread_local static uchar pen_over_b2[8]={ 0,0,20,80,120,200,220,240 };
+thread_local static int16_t  x_beg, y_beg, delta_x, delta_y;
+thread_local static int16_t  orient;
+thread_local static uchar pen_for_convex[6] = { 0, 32, 48, 64, 128, 240 };
 
 
 void abris_reset()

@@ -70,14 +70,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 //		Common variables
 // Oleg
-extern  uchar   save_event_txt[],save_event_txts[];
-extern Bool32  enable_save_stat;
+thread_local extern  uchar   save_event_txt[],save_event_txts[];
+thread_local extern Bool32  enable_save_stat;
 // Oleg
-extern c_comp wcomp;
-extern version * start_rec, *rec_ptr;
+thread_local extern c_comp wcomp;
+thread_local extern version * start_rec, *rec_ptr;
 extern uchar recors_change;
-extern uchar lpool[];
-extern uchar* events_tree;
+thread_local extern uchar lpool[];
+thread_local extern uchar* events_tree;
 extern void ev_lang_filter();
 //	Internal function description
 static uint16_t net_comp_count();
@@ -99,14 +99,14 @@ struct ev_vari	{
 		};
 typedef struct ev_vari VAR;
 
-uchar evline[3+12], evline1[3+12];
-VAR evvars[64], * evendvar;
-static uint16_t evrow_b3, evrow_b4; uint16_t evrow_b1, evrow_b2;
-uint16_t evcol_b1, evcol_b2, evcol_b3, evcol_b4;
-uchar* seek_responce;
-extern int16_t evfulln;
-static uchar ev;
-static VAR * vp;
+thread_local uchar evline[3+12], evline1[3+12];
+thread_local VAR evvars[64], * evendvar;
+thread_local static uint16_t evrow_b3, evrow_b4; thread_local uint16_t evrow_b1, evrow_b2;
+thread_local uint16_t evcol_b1, evcol_b2, evcol_b3, evcol_b4;
+thread_local uchar* seek_responce;
+thread_local extern int16_t evfulln;
+thread_local static uchar ev;
+thread_local static VAR * vp;
 
 //
 //
@@ -344,8 +344,8 @@ static uint16_t net_comp_count()
 
 
 
-uchar taba[] = {0,1,3,6,10,15,21,28,36,45,55};
-uchar tabb[] = {0,255,0,3,9,19,34,55,83,119,164,219};
+thread_local uchar taba[] = {0,1,3,6,10,15,21,28,36,45,55};
+thread_local uchar tabb[] = {0,255,0,3,9,19,34,55,83,119,164,219};
 
 static uint16_t rot(uint16_t n) { return ((n<<3) + (n>>13)); }
 

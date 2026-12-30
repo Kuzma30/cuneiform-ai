@@ -80,20 +80,20 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif
 //-------------- FROM DIF.DLL
 extern Bool32 DIF_SetLanguage(uchar lang);
-static int evn_error_code=ER_EVN_NO_ERROR;
-static  char    load_tab1[256], load_tab2[256];
-char alphabet[256];
-uchar   language;
-Bool32  enable_save_stat=FALSE;
-uchar   save_event_txt[36],save_eventr_txt[36];
-uchar   save_event_txts[80],save_eventr_txts[80];
-static uchar *events_treeh=NULL, *events_tree_rth=NULL;  // event tables hnd
-static uchar *events_treep=NULL, *events_tree_rtp=NULL;  // event tables prn
-uchar *events_tree=NULL,  *events_tree_rt=NULL;  // event tables
-extern c_comp wcomp;         // working component structure
-extern version* start_rec;   // ptr to answer
-extern uchar lpool[];
-extern uchar evline[], evline1[];
+thread_local static int evn_error_code=ER_EVN_NO_ERROR;
+thread_local static  char    load_tab1[256], load_tab2[256];
+thread_local char alphabet[256];
+thread_local uchar   language;
+thread_local Bool32  enable_save_stat=FALSE;
+thread_local uchar   save_event_txt[36],save_eventr_txt[36];
+thread_local uchar   save_event_txts[80],save_eventr_txts[80];
+thread_local static uchar *events_treeh=NULL, *events_tree_rth=NULL;  // event tables hnd
+thread_local static uchar *events_treep=NULL, *events_tree_rtp=NULL;  // event tables prn
+thread_local uchar *events_tree=NULL,  *events_tree_rt=NULL;  // event tables
+thread_local extern c_comp wcomp;         // working component structure
+thread_local extern version* start_rec;   // ptr to answer
+thread_local extern uchar lpool[];
+thread_local extern uchar evline[], evline1[];
 
 extern MN * c_locomp (uchar* raster, int32_t bw, int32_t h, int16_t upper, int16_t left);
 extern int16_t MN_to_line(MN *);
@@ -190,8 +190,8 @@ int32_t evn_tab_init_prn(const char *file1, const char *file2 )
 
 
 
-static int evn_active=0, evn_active_prn=0;
-static uchar ev_num_ln; uchar ev_rt_num_ln;
+thread_local static int evn_active=0, evn_active_prn=0;
+thread_local static uchar ev_num_ln; thread_local uchar ev_rt_num_ln;
 
 EVN_FUNC(Bool32)  EVNInitPRN(void)
 {
@@ -333,7 +333,7 @@ return i;
 
 }
 
-static uchar evn_multy_lpool[6000+2];
+thread_local static uchar evn_multy_lpool[6000+2];
 EVN_FUNC(uchar *)  EVNMakeLine( RecRaster   *rRaster , int32_t parm)
 {
 MN *mn=NULL;
@@ -465,7 +465,7 @@ left = MAX(0,left);
 m=c_locomp (raster,bw,h,upper,left);
 return m;
 }
-extern uchar* segment_pool;
+thread_local extern uchar* segment_pool;
 EVN_FUNC(uchar*) EVN_GetSegmentPool(void)
 {
 return segment_pool;

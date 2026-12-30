@@ -57,12 +57,12 @@
 #include <stdio.h>
 #include "clinefunc.h"
 
-extern LIST<LineContainer>* pLCont;
-extern LineContainer* pMainCont;
-extern int size_inv;
-extern int size_event;
-extern int size_cupoint;
-extern int size_line;
+thread_local extern LIST<LineContainer>* pLCont;
+thread_local extern LineContainer* pMainCont;
+thread_local extern int size_inv;
+thread_local extern int size_event;
+thread_local extern int size_cupoint;
+thread_local extern int size_line;
 
 CLINE_FUNC void CLINE_Reset() {
 

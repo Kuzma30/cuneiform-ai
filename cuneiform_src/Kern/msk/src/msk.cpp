@@ -78,16 +78,16 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 #include "minmax.h"
 
-static int16_t err;
-static uint32_t bit_cnt_msk[66000];
-static uint16_t Limii;
-static short initiated=0;
-static int nm, char_lst[16],number_lst[16],lst[16], ms[16];
-static char alphabet[256];
-static int is_latin;
+thread_local static int16_t err;
+thread_local static uint32_t bit_cnt_msk[66000];
+thread_local static uint16_t Limii;
+thread_local static short initiated=0;
+thread_local static int nm, char_lst[16],number_lst[16],lst[16], ms[16];
+thread_local static char alphabet[256];
+thread_local static int is_latin;
 
-static uint16_t iobraz[16],iobraz1[16],iobraz2[16];
-static uint32_t obraz[32*4];
+thread_local static uint16_t iobraz[16],iobraz1[16],iobraz2[16];
+thread_local static uint32_t obraz[32*4];
 
 // Loaded mask tables; slot 0 means "no table". abc_n/abc/abc_ind/ptr_ind
 // point into the table chosen by MSKSetHndTab.
@@ -96,12 +96,12 @@ struct MskTable {
     std::vector<MSK_abc_ind> abc_ind = std::vector<MSK_abc_ind>(256);
     std::vector<short> ptr_ind = std::vector<short>(260, -1);
 };
-static std::vector<MskTable> tables(1);
+thread_local static std::vector<MskTable> tables(1);
 
-static uint16_t abc_n;
-static MSK_abc_ind *abc_ind;
-static MSK_abc *abc;
-static short *ptr_ind;
+thread_local static uint16_t abc_n;
+thread_local static MSK_abc_ind *abc_ind;
+thread_local static MSK_abc *abc;
+thread_local static short *ptr_ind;
 
 /***************************************************************/
 /***************************************************************/
@@ -109,7 +109,7 @@ static short *ptr_ind;
 static void MMX_setup_obraz(uint32_t *obraz, uint16_t *iobraz,
                             uint16_t *iobraz2);
 
-static uchar   *tmp_ptr;
+thread_local static uchar   *tmp_ptr;
 static void all_open(int32_t *image)
 {
     tmp_ptr = (uchar*)image;
@@ -123,11 +123,11 @@ static void all_close(void)
 }
 
 static Bool32 all_anding(int32_t *image,uint16_t *tmp,int32_t L);
-static Bool32 (*anding)(int32_t *image,uint16_t *tmp,int32_t L)=all_anding;
+thread_local static Bool32 (*anding)(int32_t *image,uint16_t *tmp,int32_t L)=all_anding;
 static void all_setup_obraz(uint32_t *obraz, uint16_t *iobraz, uint16_t *iobraz2);
-static void (*setup_obraz)(uint32_t *obraz, uint16_t *iobraz, uint16_t *iobraz2)=all_setup_obraz;
-static void (*proc_open)(int32_t *image)=all_open;
-static void (*proc_close)(void)=all_close;
+thread_local static void (*setup_obraz)(uint32_t *obraz, uint16_t *iobraz, uint16_t *iobraz2)=all_setup_obraz;
+thread_local static void (*proc_open)(int32_t *image)=all_open;
+thread_local static void (*proc_close)(void)=all_close;
 
 
 int double_alphabet(int32_t i,int32_t n1)

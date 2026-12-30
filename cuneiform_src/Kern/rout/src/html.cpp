@@ -75,7 +75,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rout_own.h"
 #include "compat_defs.h"
 
-static std::string gPageFilesFolder;
+thread_local static std::string gPageFilesFolder;
 
 using namespace std;
 
@@ -90,9 +90,9 @@ static Bool OptimizeTags();
 static Bool Picture();
 static Bool CreatePageFilesFolder();
 
-static ulong sFontStyle = 0;		// Стиль шрифта
-static long rowspan = 0, colspan = 0;
-static Bool hocrmode = FALSE; // If true, print hOCR tags to output.
+thread_local static ulong sFontStyle = 0;		// Стиль шрифта
+thread_local static long rowspan = 0, colspan = 0;
+thread_local static Bool hocrmode = FALSE; // If true, print hOCR tags to output.
 
 //********************************************************************
 Bool MakeHTML()
@@ -216,21 +216,21 @@ Bool Static_MakeHTML(
     //! \~russian прямоугольник символа
 	edRect r = {0};
 
-	static unsigned int iPage(1);
+	thread_local static unsigned int iPage(1);
     //! \~russian прямоугольник строки
 	//! \~english rectangle state variable, for the current line, is expanded per incoming char.
-	static edRect rcLine = {0};
+	thread_local static edRect rcLine = {0};
     //! \~russian прямоугольник строки
 	//! \~english true if last none-space character was in line (i.e had a valid bbox).
-	static bool isInLine(false);
+	thread_local static bool isInLine(false);
     //! \~russian номер текущей строки
 	//! \~english state flag for current line nr.
-	static unsigned int iLine(1);
+	thread_local static unsigned int iLine(1);
     //! \~russian позиция начала строки в текстовом буфере вывода
-	static Byte* pLineStart = 0;
+	thread_local static Byte* pLineStart = 0;
 	//! \~english is the ptr to the location that gMemCur pointed to when reason was BROWSE_LINE_START
 
-	static std::vector<edRect >	currentLineCharBBoxes;
+	thread_local static std::vector<edRect >	currentLineCharBBoxes;
 	currentLineCharBBoxes.reserve(200);
 
 

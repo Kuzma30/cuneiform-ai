@@ -65,7 +65,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 /* ASCII */
-static const char *leo_typeface_class[]={
+thread_local static const char *leo_typeface_class[]={
 /* 000 */ "",
 /* 001 */ "",
 /* 002 */ "",
@@ -325,7 +325,7 @@ static const char *leo_typeface_class[]={
 };
 
 /* ASCII */
-static const char *leo_typeface_one[]={
+thread_local static const char *leo_typeface_one[]={
 /* 000 */ "",
 /* 001 */ "",
 /* 002 */ "",

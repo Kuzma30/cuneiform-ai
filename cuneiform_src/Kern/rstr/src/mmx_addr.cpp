@@ -79,8 +79,8 @@ extern int32_t MMX_scalar (PWORD,PWORD);
 /*******************************/
 /**** set standart address *****/
 /*******************************/
-uint16_t (*scalarf)(PWORD,PWORD,uint16_t)=all_scalarf;   //AK 14.03.97
-int32_t (*scalar) (PWORD,PWORD)=all_scalar;
+thread_local uint16_t (*scalarf)(PWORD,PWORD,uint16_t)=all_scalarf;   //AK 14.03.97
+thread_local int32_t (*scalar) (PWORD,PWORD)=all_scalar;
 
 
 /*******************************/

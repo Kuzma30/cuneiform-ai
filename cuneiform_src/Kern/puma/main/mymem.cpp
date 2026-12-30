@@ -90,8 +90,8 @@ void	myFree(void * mem)
 
 
 
-static uchar* Buffer;
-static uchar* WorkMem;
+thread_local static uchar* Buffer;
+thread_local static uchar* WorkMem;
 
 void GiveMainBuff (void **vvBuff, int *Size)
 {

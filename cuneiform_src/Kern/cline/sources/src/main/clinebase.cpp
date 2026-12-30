@@ -67,23 +67,23 @@
 
 //////////////////////////////////////////////////////////////////GLOBAL VARIABLES
 
-int size_inv = 0;
-int size_event = 0;
-int size_cupoint = 0;
-static int size_comp = 0;
-int size_line = 0;
+thread_local int size_inv = 0;
+thread_local int size_event = 0;
+thread_local int size_cupoint = 0;
+thread_local static int size_comp = 0;
+thread_local int size_line = 0;
 
 
-int len_inv_mas = 10000;
-int len_event_mas = 1000;
-int len_cupoint_mas = 1000;
-int len_comp_mas = 100;
-int len_line_mas = 100;
-int len_hline_mas = 10;
+thread_local int len_inv_mas = 10000;
+thread_local int len_event_mas = 1000;
+thread_local int len_cupoint_mas = 1000;
+thread_local int len_comp_mas = 100;
+thread_local int len_line_mas = 100;
+thread_local int len_hline_mas = 10;
 
 
-LIST<LineContainer>* pLCont;
-LineContainer* pMainCont;
+thread_local LIST<LineContainer>* pLCont;
+thread_local LineContainer* pMainCont;
 
 /////////////////////////////////////////
 

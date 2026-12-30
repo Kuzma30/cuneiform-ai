@@ -86,9 +86,9 @@ static int32_t  scalar_all(int16_t Im3x5_1[],int16_t Im3x5_2[]);
 static void   ALL_open_image(uint16_t Im3x5[]);
 static void   ALL_close_image (void);
 
-static int32_t (*scalar)(int16_t Im3x5_1[],int16_t Im3x5_2[])=scalar_all;
-static void  (*open_image)(uint16_t Im3x5[])=ALL_open_image;
-static void  (*close_image)(void)=ALL_close_image;
+thread_local static int32_t (*scalar)(int16_t Im3x5_1[],int16_t Im3x5_2[])=scalar_all;
+thread_local static void  (*open_image)(uint16_t Im3x5[])=ALL_open_image;
+thread_local static void  (*close_image)(void)=ALL_close_image;
 
 
 static void* r35_alloc(uint32_t len){return malloc(len);}
@@ -131,11 +131,11 @@ typedef struct eltab
 
 static Bool32 r35_init(const char *, elm3x5 **, ind3x5 **);
 static Bool32 r35_close( elm3x5 **, ind3x5 **);
-static int32_t r35_cpu=0;
+thread_local static int32_t r35_cpu=0;
 #ifdef MTR_LEARN
 static r35_fnt=0x80;
 #else
-static uchar r35_fnt=0;
+thread_local static uchar r35_fnt=0;
 #endif
 /************************************/
 /************** RECOG ***************/
@@ -160,20 +160,20 @@ static void r35_recog(uint16_t Im3x5[],VERSION vers[], int32_t nvers, Bool32 r5x
 /***********************************/
 static void   ALL_normalize_res(uint32_t res_comp[],uint16_t res[],int32_t numx);
 static void   normalize_res_3x5(uint32_t res_comp[],uint16_t res[],int32_t numx);
-static void   (*normalize_res)(uint32_t res_comp[],uint16_t res[],int32_t numx)=ALL_normalize_res;
+thread_local static void   (*normalize_res)(uint32_t res_comp[],uint16_t res[],int32_t numx)=ALL_normalize_res;
 static int32_t  MakeScale(int32_t Xcut[],int32_t Xval[],int32_t L,int32_t dL);
 
 static void   ALL_compress_line(uchar *lin,int32_t nx,int32_t *buf_comp,int32_t numx,int32_t Xcut[],int32_t Xval[]);
 static void   ALL_compress_gray_line(uchar *lin,int32_t nx,int32_t *buf_comp,int32_t numx,int32_t Xcut[],int32_t Xval[]);
 static int32_t  ALL_SumBits(uchar *str,int32_t start, int32_t stop);
 static int32_t  ALL_SumGray(uchar *str,int32_t start, int32_t stop);
-static void   (*compress_line)(uchar *lin,int32_t nx,
+thread_local static void   (*compress_line)(uchar *lin,int32_t nx,
 							   int32_t *buf_comp,int32_t numx,
 							   int32_t Xcut[],int32_t Xval[])=
 							   ALL_compress_line;
 
 static void   ALL_addcomp(uint32_t res_comp[],int32_t buf_comp[],int32_t numx,int32_t numy);
-static void   (*addcomp)(uint32_t res_comp[],int32_t buf_comp[],
+thread_local static void   (*addcomp)(uint32_t res_comp[],int32_t buf_comp[],
 						 int32_t numx,int32_t numy)=ALL_addcomp;
 
 /* ******************************* */
@@ -206,22 +206,22 @@ static uchar recode_prob( int32_t prob );
 /***********************************/
 /*************** DATA **************/
 /***********************************/
-static ind3x5 *header3x5,*header3x5ndx,*header3x5all,*header3x5print;
-static elm3x5 *tab3x5,*tab3x5ndx,*tab3x5all,*tab3x5print;
+thread_local static ind3x5 *header3x5,*header3x5ndx,*header3x5all,*header3x5print;
+thread_local static elm3x5 *tab3x5,*tab3x5ndx,*tab3x5all,*tab3x5print;
 // Allocated element counts of the tables (_msize of my_alloc'ed memory
 // gave the usable size of the block, not the element count).
-static int32_t tab3x5ndx_n, tab3x5all_n, tab3x5print_n;
+thread_local static int32_t tab3x5ndx_n, tab3x5all_n, tab3x5print_n;
 static int32_t *TabCountRef(elm3x5 **tab)
 {
-	static int32_t none;
+	thread_local static int32_t none;
 	if(tab == &tab3x5ndx)   return &tab3x5ndx_n;
 	if(tab == &tab3x5all)   return &tab3x5all_n;
 	if(tab == &tab3x5print) return &tab3x5print_n;
 	none = 0;
 	return &none;
 }
-static char   alpha[256];
-static int16_t  r35_error_code=ER_R35_NO_ERROR;
+thread_local static char   alpha[256];
+thread_local static int16_t  r35_error_code=ER_R35_NO_ERROR;
 
 /***********************************/
 /************* COMPRESS ************/
@@ -912,10 +912,10 @@ return TRUE;
 }
 
 
-static uchar   double_raster[REC_MAX_RASTER_SIZE];
-static uchar   quadro_raster[REC_MAX_RASTER_SIZE];
-static uchar  dquadro_raster[REC_MAX_RASTER_SIZE];
-static uchar   tab16x256[16]={0x00,0x03,0x0C,0x0F,
+thread_local static uchar   double_raster[REC_MAX_RASTER_SIZE];
+thread_local static uchar   quadro_raster[REC_MAX_RASTER_SIZE];
+thread_local static uchar  dquadro_raster[REC_MAX_RASTER_SIZE];
+thread_local static uchar   tab16x256[16]={0x00,0x03,0x0C,0x0F,
                        0x30,0x33,0x3C,0x3F,
                        0xC0,0xC3,0xCC,0xCF,
                        0xF0,0xF3,0xFC,0xFF };

@@ -78,19 +78,19 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 constexpr auto pen_roof_upright = 100;
 constexpr auto pen_roof_itun = 32;
 constexpr auto pen_roof_itm = 64;
-static int fl_sort_vers;
-static char leg_midw, leg_uneven, leg_maxpos, leg_minpos, leg_botw, pen_ne,
+thread_local static int fl_sort_vers;
+thread_local static char leg_midw, leg_uneven, leg_maxpos, leg_minpos, leg_botw, pen_ne,
             unev1, unev2, unev3, unev12, unev23,
             botw1, botw2, botw3, botw12, botw23,
             sumw1, sumw2, sumw3, sumw12, sumw23;
-static int16_t leg_sumw;
-static char mn_err, des, mhh, shh, ehh, hhh;
-static uchar at_sum[64];
-static char at_end[3][64], at_lth[3][64];
-static char at_dif0[64], at_dif1[64], at_dif2[64];
-static char at_roof[128];
+thread_local static int16_t leg_sumw;
+thread_local static char mn_err, des, mhh, shh, ehh, hhh;
+thread_local static uchar at_sum[64];
+thread_local static char at_end[3][64], at_lth[3][64];
+thread_local static char at_dif0[64], at_dif1[64], at_dif2[64];
+thread_local static char at_roof[128];
 
-static uchar pens_leg[32] = {
+thread_local static uchar pens_leg[32] = {
 100,
 100,64,100,
 100,64,100,
@@ -101,15 +101,15 @@ static uchar pens_leg[32] = {
 100,100,
 36
 };
-static uchar pen_ne_12[] = {0,12,36,64,96,100,128,160 };
+thread_local static uchar pen_ne_12[] = {0,12,36,64,96,100,128,160 };
 
 
-static uchar pen_roofm[8]={0,2,4,12,24,36,48,100};
-static uchar pen_roofn[8]={0,2,4,12,24,36,48,100};
-static uchar pen_iroofn[8]={0,0,0,0,12,36,48,100};
-static uchar pen_floor[8]={0,0,0,0,12,36,48,100};
-static uchar pen_ifloor[8]={0,2,4,12,24,36,48,100};
-static uchar ital_un, cum_ital;
+thread_local static uchar pen_roofm[8]={0,2,4,12,24,36,48,100};
+thread_local static uchar pen_roofn[8]={0,2,4,12,24,36,48,100};
+thread_local static uchar pen_iroofn[8]={0,0,0,0,12,36,48,100};
+thread_local static uchar pen_floor[8]={0,0,0,0,12,36,48,100};
+thread_local static uchar pen_ifloor[8]={0,2,4,12,24,36,48,100};
+thread_local static uchar ital_un, cum_ital;
 static int16_t analeg(pchar);
 void del_vers(cell *c, uchar x, uchar pen);
 

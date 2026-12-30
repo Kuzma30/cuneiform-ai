@@ -111,7 +111,7 @@ struct PumaOptions
     char szLayoutFileName[256] = "Layout.bin";
     uchar nSpecialProject = 0;
 };
-extern PumaOptions puma_opt;
+thread_local extern PumaOptions puma_opt;
 
 // The page being recognized and what recognition made of it; defined in puma.cpp.
 struct PumaPage
@@ -126,7 +126,7 @@ struct PumaPage
     char global_buf[64000] = {};        // the special project text (PUMA_GetSpecialBuffer)
     int32_t global_buf_len = 0;
 };
-extern PumaPage puma_pg;
+thread_local extern PumaPage puma_pg;
 
 // The caller's progress callbacks; defined in puma.cpp.
 struct ProgressFns
@@ -135,7 +135,7 @@ struct ProgressFns
     FNPUMA_ProgressFinish Finish = NULL;
     FNPUMA_ProgressStep Step = NULL;
 };
-extern ProgressFns progress_fn;
+thread_local extern ProgressFns progress_fn;
 //allex
 
 

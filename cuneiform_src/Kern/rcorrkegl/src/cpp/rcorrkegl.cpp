@@ -65,11 +65,11 @@
 
 Bool32 CorrectKegl(int32_t version);
 
-static uint16_t gwHeightRC = 0;
-static uint16_t gwLowRC = 0;
-static Bool32 snap_enable = TRUE;
-Bool32 gbFax100 = FALSE;
-static uchar language = 3;
+thread_local static uint16_t gwHeightRC = 0;
+thread_local static uint16_t gwLowRC = 0;
+thread_local static Bool32 snap_enable = TRUE;
+thread_local Bool32 gbFax100 = FALSE;
+thread_local static uchar language = 3;
 
 
 RCK_FUNC(Bool32) RCORRKEGL_Init(uint16_t wHeightCode,HANDLE hStorage)

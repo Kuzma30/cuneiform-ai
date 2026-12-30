@@ -137,21 +137,21 @@ static int GetNextFont(int *bSize,int *lSize,int *pSize,
 					   uint32_t *fields);
 
 // //////////
-InfoCluster infoClusterStat[MAXWEICLUS];
-int countCluster[256]; // how many clusters with name
+thread_local InfoCluster infoClusterStat[MAXWEICLUS];
+thread_local int countCluster[256]; // how many clusters with name
 
 // if not found very good symbol - get best from bad
-static int TestFillAll  = 1;
+thread_local static int TestFillAll  = 1;
 // в одном поле (строке)   - один шрифт
-static int OneFontField = 1;
+thread_local static int OneFontField = 1;
 
-static int maxCluster[256];   // which   best
-static int max2Cluster[256];   // small or big - name same in examples!
-static int bestSizes[MAX_HEIGHT];
-static int bestWidth[MAX_WIDTH];
+thread_local static int maxCluster[256];   // which   best
+thread_local static int max2Cluster[256];   // small or big - name same in examples!
+thread_local static int bestSizes[MAX_HEIGHT];
+thread_local static int bestWidth[MAX_WIDTH];
 
-static uint32_t    usedFields[256][NFIELDDWORD];
-static FONTFIELD fontField[MAXFONT];
+thread_local static uint32_t    usedFields[256][NFIELDDWORD];
+thread_local static FONTFIELD fontField[MAXFONT];
 
 
 void SetFillAll(int sss)
@@ -207,8 +207,8 @@ void AddDWORDField(int i,uint32_t *fifi)
 //
 //  попробовать на похожесть с иными
 //
-static char somnitLet[]="\x8E\xA1\x87\x4F"; // ОбЗO-eng
-static char accordDig[]="0630";
+thread_local static char somnitLet[]="\x8E\xA1\x87\x4F"; // ОбЗO-eng
+thread_local static char accordDig[]="0630";
 static int TryRename(int testCluster,int numSymbol,Nraster_header *rh,
 				     int16_t *nClus,int numClus,InfoCluster *infoC )
 {
@@ -741,7 +741,7 @@ int best;
 //////////////////
 ///////////////////
 #if defined (_TEST_MULTI_FONT_) && defined(_GOOD_BIG_SMALL_)
-static uint16_t inNewField[256];
+thread_local static uint16_t inNewField[256];
 
 static int CompareFonts(int numF,FONTFIELD *fontF,
 						uint32_t *oldField, int allCount,
@@ -1661,19 +1661,19 @@ uint32_t fields[NFIELDDWORD]={0,0};
  return numBest;
 }
 //////////////
-static int bigSizes[WR_MAX_HEIGHT];
-static int litSizes[WR_MAX_HEIGHT];
-static uint32_t bigFields[WR_MAX_HEIGHT][NFIELDDWORD];
-static uint32_t litFields[WR_MAX_HEIGHT][NFIELDDWORD];
+thread_local static int bigSizes[WR_MAX_HEIGHT];
+thread_local static int litSizes[WR_MAX_HEIGHT];
+thread_local static uint32_t bigFields[WR_MAX_HEIGHT][NFIELDDWORD];
+thread_local static uint32_t litFields[WR_MAX_HEIGHT][NFIELDDWORD];
 
-static KUCHKA kuBig[MAXFONT];
-static KUCHKA kuLit[MAXFONT];
+thread_local static KUCHKA kuBig[MAXFONT];
+thread_local static KUCHKA kuLit[MAXFONT];
 
-static int numBig;        // num groups
-static int numLit;        // num groups
-static int allBig,allLit; // all letters
-static int goodBig;       // large groups
-static int goodLit;       // large groups
+thread_local static int numBig;        // num groups
+thread_local static int numLit;        // num groups
+thread_local static int allBig,allLit; // all letters
+thread_local static int goodBig;       // large groups
+thread_local static int goodLit;       // large groups
 
 // now - very simple
 static int GetAccord(int size,int num,KUCHKA *ku)

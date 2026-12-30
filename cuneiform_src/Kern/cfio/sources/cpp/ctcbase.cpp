@@ -71,7 +71,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ctccontrol.h"
 #include "compat_defs.h"
 //////////////////////////////////////////////////////////////////////////////////
-extern StorageManager * Control_ctc;
+thread_local extern StorageManager * Control_ctc;
 //////////////////////////////////////////////////////////////////////////////////
 //
 EntryHeader::EntryHeader()
@@ -502,10 +502,10 @@ char * DiskFileRecord::SetFileName(char * lpName )
 
 //////////////////////////////////////////////////////////////////////////////////
 //
-static char Folder[CFIO_MAX_PATH];
-static char File[CFIO_MAX_PATH];
-static char Extension[CFIO_MAX_PATH];
-static char Out[CFIO_MAX_PATH];
+thread_local static char Folder[CFIO_MAX_PATH];
+thread_local static char File[CFIO_MAX_PATH];
+thread_local static char Extension[CFIO_MAX_PATH];
+thread_local static char Out[CFIO_MAX_PATH];
 //////////////////////////////////////////////////////////////////////////////////
 //
 Bool32 DiskFileRecord::ProvideFileFolder(char * lpFileName)

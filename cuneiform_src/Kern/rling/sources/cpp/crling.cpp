@@ -61,7 +61,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <cstring>
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 // exteren globals
-extern std::unique_ptr<SpellChecker> Control_crl;
+thread_local extern std::unique_ptr<SpellChecker> Control_crl;
 // extern functions
 void SetReturnCode_rling(uint16_t rc);
 

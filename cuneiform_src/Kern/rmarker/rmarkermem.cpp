@@ -58,10 +58,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rmarker.h"
 #include "rmfunc.h"
 
-static uchar* Buffer=NULL;
-static uchar* WorkMem=NULL;
-static int BufferSize=0;
-static int WorkMemSize=0;
+thread_local static uchar* Buffer=NULL;
+thread_local static uchar* WorkMem=NULL;
+thread_local static int BufferSize=0;
+thread_local static int WorkMemSize=0;
 
 
 

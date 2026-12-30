@@ -68,7 +68,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
-PtrList<TypeNameTable,CPAGE_type> NameData;
+thread_local PtrList<TypeNameTable,CPAGE_type> NameData;
 
 TypeNameTable::TypeNameTable(const char * name)
 {

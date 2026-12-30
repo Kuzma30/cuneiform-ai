@@ -84,18 +84,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "linestate.h"
 #include "embbox.h"
 
-static struct cut_elm cut_pnts[64];
-static struct {int16_t row,col,count;} debug_try_cut ={0};
+thread_local static struct cut_elm cut_pnts[64];
+thread_local static struct {int16_t row,col,count;} debug_try_cut ={0};
 
-static struct cut_elm *my_cut_points;  //ALIK 01-31-96 04:56pm
+thread_local static struct cut_elm *my_cut_points;  //ALIK 01-31-96 04:56pm
 
-static SVERS sv00, svown;
-static B_LINES my_bases;
-static int16_t bs12, bs2m, bsm3, bs34;
-static char glob_diff;
-static char glob_dflg;
-static char wch[80];
-static char madeBOX;
+thread_local static SVERS sv00, svown;
+thread_local static B_LINES my_bases;
+thread_local static int16_t bs12, bs2m, bsm3, bs34;
+thread_local static char glob_diff;
+thread_local static char glob_dflg;
+thread_local static char wch[80];
+thread_local static char madeBOX;
 #ifdef NEW_TM    //10.4.95
  static int16_t TM_suspect(int16_t position, cell *c);
 #endif
@@ -103,7 +103,7 @@ static Bool is_comma(cell *c, int16_t bases3);
 static void delcels(all_cells *);
 static int16_t colcels(all_cells *,MN *,cell *,cell *,int16_t);
 static int16_t forest(cell *,int16_t,int16_t);
-static int16_t pen_badust;  // penalty for "bad-->dust" transform
+thread_local static int16_t pen_badust;  // penalty for "bad-->dust" transform
 int16_t    try_cut_accent(cell *, B_LINES *, int16_t);
 cell *dot_ij(cell *c);
 static int16_t dust_is_dot(all_cells *,cell *);
@@ -117,15 +117,15 @@ static int16_t forbid_stick_cut(cell *,cut_pos *,int16_t);
 
 constexpr auto TUR_PALKA_POROG = 211;
 
-extern uchar language;
-static int16_t  dust_monus;
-static uchar dust_mon_flag;
+thread_local extern uchar language;
+thread_local static int16_t  dust_monus;
+thread_local static uchar dust_mon_flag;
 
 extern FILE *dbg_f;
 static void corr_cut();
-static c_comp * env_to_show;
+thread_local static c_comp * env_to_show;
 
-static char log_str[256], *log_s;
+thread_local static char log_str[256], *log_s;
 
 static void lsnap(char user,cell *C,const char *txt, int16_t p)
 {
@@ -275,7 +275,7 @@ static int16_t colcels(all_cells *CL, MN  *mn1, cell *I1,cell *I3, int16_t wd)
 return CL->Nb;
 }
 
-static int16_t dust_usage;
+thread_local static int16_t dust_usage;
 //extern char accent_tab[];
 int16_t discrid(cell *B1, int16_t mon)
  {
@@ -565,7 +565,7 @@ cell * finpat(cell *BC, s_glue *GL, int16_t var, uchar flag, uchar pen)
  return BC;
 }
 
-static int16_t max_var;
+thread_local static int16_t max_var;
 
 static int16_t allow_comp(cell *B1, int16_t bnd1, int16_t bnd2, int16_t p0)
 {
@@ -862,12 +862,12 @@ fin:
   return ans;
 }
 
-static char ms220ready[]={"m > 220 --> ready"};
-static char msw3ready[]={"w <= 3  --> ready"};
-static char msf170bef[]={"f supports i,j"};
-static char msnat220[]={"native >220 --> ready"};
-static char ms29500[]={"stick > 29500"};
-static char msingl[]={"single nondiscrim ready"};
+thread_local static char ms220ready[]={"m > 220 --> ready"};
+thread_local static char msw3ready[]={"w <= 3  --> ready"};
+thread_local static char msf170bef[]={"f supports i,j"};
+thread_local static char msnat220[]={"native >220 --> ready"};
+thread_local static char ms29500[]={"stick > 29500"};
+thread_local static char msingl[]={"single nondiscrim ready"};
 
 int16_t estcomp(char user, cell *B1, SVERS *save, int16_t trs, int16_t bnd1, int16_t bnd2,
     s_glue *GL, cut_pos *cpos1, cut_pos *cpos2, char pnt1 ,char pnt2, char iv)
@@ -1184,7 +1184,7 @@ retp:
  return pans;
 }
 
-static uchar thick_crit[33] =
+thread_local static uchar thick_crit[33] =
 { 4,4,6,6,8,8,10,10,12,12,16,16,18,18,20,20,
   22,22,24,24,26,26,28,28,30,30,30,30,30,30,30,32,32};
 

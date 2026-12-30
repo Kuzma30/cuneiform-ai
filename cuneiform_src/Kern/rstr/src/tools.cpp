@@ -76,10 +76,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 int32_t  EVNRecog_lp(/*c_comp*/CCOM_comp *ec, uchar * lp, uint16_t lth, uchar *res    );
 [[noreturn]] extern void ErrorExit(int Code);
 //#define NUMBER_OF_CELLS (0x30000/sizeof (cell))
-static puchar kit_start, kit_curr;
+thread_local static puchar kit_start, kit_curr;
 
-static cell first_cell, last_cell;
-static cell * empty_cell, * free_cell_chain, * cell_boundary;
+thread_local static cell first_cell, last_cell;
+thread_local static cell * empty_cell, * free_cell_chain, * cell_boundary;
 
 static puchar save_kit(puchar c, int16_t l);
 static void rest_kit(puchar s, puchar k);
@@ -87,7 +87,7 @@ static int16_t second_recog(cell *c);
 static puchar comp_to_kit(MN * mn);
 static void comp_from_kit(cell *c);
 
-static uchar il1_pool[8192]={0};	// 19.07.2001 E.P.
+thread_local static uchar il1_pool[8192]={0};	// 19.07.2001 E.P.
 
 
 

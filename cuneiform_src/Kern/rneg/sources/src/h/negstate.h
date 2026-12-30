@@ -74,7 +74,7 @@ struct NegParams
     int min_let_w = 0;
     double inf_prob = .6;
 };
-extern NegParams neg_par;
+thread_local extern NegParams neg_par;
 
 // The page being searched; defined in recnegmain.cpp.
 struct NegPage
@@ -86,6 +86,6 @@ struct NegPage
     uchar ImageName[CPAGE_MAXNAME] = {};
     NegImage *pNegImage = NULL;
 };
-extern NegPage neg_pg;
+thread_local extern NegPage neg_pg;
 
 #endif

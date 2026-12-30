@@ -68,16 +68,16 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "wind32.h"
 
-static  int  w ;
-static  int  (*c)(char *, char *);
+thread_local static  int  w ;
+thread_local static  int  (*c)(char *, char *);
 
 constexpr auto MAX_KEY_SIZE = 100;
-static  char  flip_buffer[MAX_KEY_SIZE+4] ; /*¬ ЄбЁ¬ «. а §¬Ґа. н«-в  ¤ ­­ле*/
+thread_local static  char  flip_buffer[MAX_KEY_SIZE+4] ; /*¬ ЄбЁ¬ «. а §¬Ґа. н«-в  ¤ ­­ле*/
 constexpr auto MAX__DEPTH = 300; /* Maximal depth of recursion */
-static char* base_arr[MAX__DEPTH] ; /* base buffer */
-static int num_arr[MAX__DEPTH] ; /* num buffer */
-static char **base_ptr, **base_start_ptr, **base_end_ptr ;
-static int* num_ptr ;
+thread_local static char* base_arr[MAX__DEPTH] ; /* base buffer */
+thread_local static int num_arr[MAX__DEPTH] ; /* num buffer */
+thread_local static char **base_ptr, **base_start_ptr, **base_end_ptr ;
+thread_local static int* num_ptr ;
 
 //flip - ®Ў¬Ґ­ Ї ал н«-в®ў ¬Ґбв ¬Ё
 static  void  flip(char*, char *) ;

@@ -72,7 +72,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //Параметры
 
 
-extern std::unique_ptr<SpecialStringList> list;
+thread_local extern std::unique_ptr<SpecialStringList> list;
 
 /*-------------------------------------------------------------------------------------*/
 

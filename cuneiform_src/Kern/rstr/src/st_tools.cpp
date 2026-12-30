@@ -98,14 +98,14 @@ static int16_t kill_version( uchar prob);
 
   extern Bool test_alphabet_elem(uchar let);
 /*......................................................................*/
-static uint16_t mkm3=0x3333,	// MK Variables
+thread_local static uint16_t mkm3=0x3333,	// MK Variables
 	mkm4=0x4444, mkm5=0x5555;
 #ifdef	MKPRINT_ENABLE
 uint16_t	mkma=0xAAAA, mkmb=0xBBBB, mkmc=0xCCCC, mkmd=0xDDDD, mkme=0xEEEE;
 uint16_t	d,d0,d1,d2,d3,d4,d5,d6,d7,d8,d9,d10;	// MK OTLADKA
 #endif
 //////static	int16_t	mk_INT_short_snap_last_typ;	// 18.06.1993	SOPLI
-StickState sticks_st;
+thread_local StickState sticks_st;
 /*......................................................................*/
 
 #define bytlen(bit) (((bit)+7)>>3)

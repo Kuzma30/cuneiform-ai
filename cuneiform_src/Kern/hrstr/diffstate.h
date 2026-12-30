@@ -74,6 +74,6 @@ struct DiffState
     uchar broken_flag;     // broken raster discrim safety
     uchar broken_ii;       // two sticks flag for rus discr
 };
-extern DiffState diff_st;
+thread_local extern DiffState diff_st;
 
 #endif

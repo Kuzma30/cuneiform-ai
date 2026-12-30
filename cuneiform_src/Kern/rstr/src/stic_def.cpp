@@ -159,19 +159,19 @@ constexpr auto MIN_LIMIT_HEIGHT = 4;
 #define LIMIT_OF_ANGLES  8
 /*----------------------------------------------------------------------*/
 						// GLOBAL VARIABLES :
-StickHist gl_st;
+thread_local StickHist gl_st;
 
-static center_interval GL_center [LIMIT_CENTER];	// center of c_comp-intervals
+thread_local static center_interval GL_center [LIMIT_CENTER];	// center of c_comp-intervals
 
 
-static int16_t  GL_hooks[4];		/* array of "hooks"		*/
-static int16_t  GL_hist_int[LIMIT_HEIGHT];	/* number of intervals in any row */
+thread_local static int16_t  GL_hooks[4];		/* array of "hooks"		*/
+thread_local static int16_t  GL_hist_int[LIMIT_HEIGHT];	/* number of intervals in any row */
 
-	static uchar GL_left0 [LIMIT_HEIGHT],	/* left and right abris-arrays	*/
+	thread_local static uchar GL_left0 [LIMIT_HEIGHT],	/* left and right abris-arrays	*/
 	     GL_right0[LIMIT_HEIGHT];	// NO STATIC from 19.01.1993
 
-static int16_t GL_tab_angle [LIMIT_HEIGHT];		/* optimal center inc line */
-static int16_t num_lines;
+thread_local static int16_t GL_tab_angle [LIMIT_HEIGHT];		/* optimal center inc line */
+thread_local static int16_t num_lines;
 /*----------------------------------------------------------------------*/
 /*                                                                       */
 /* in WATCOM __STK need time for init size for array - use global array  */

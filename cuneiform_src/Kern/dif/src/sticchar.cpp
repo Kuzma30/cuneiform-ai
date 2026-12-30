@@ -133,7 +133,7 @@ static void find_conc_new (int16_t *ind1, int16_t *ind2, uchar fun[], int16_t nn
   int16_t level, int16_t sl, int16_t *extr_pos, uchar *extr_fun);
 ///////////////////////////////////////////////////////////////////////////
 
-static uchar tab_1[]=
+thread_local static uchar tab_1[]=
 	{
 	120,	// 0. no left upper flag and left mode > 0
 	80,	// 1. too down begin of nose

@@ -79,10 +79,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 // The hystogram arrays: the storages own the memory, the pointers are
 // the views the layout code indexes (NULL while nothing is allocated).
-static std::vector<int> HystogramStorage, HystVertHeightesSumStorage,
+thread_local static std::vector<int> HystogramStorage, HystVertHeightesSumStorage,
     HystHorzHeightesSumStorage, HystInt1Storage, HystInt2Storage,
     HystTopsStorage, HystBottomsStorage;
-HystState hyst_st;
+thread_local HystState hyst_st;
 
 static int *HystogramArray (std::vector<int> &storage, int n)
 {

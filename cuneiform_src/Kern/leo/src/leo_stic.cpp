@@ -73,20 +73,20 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "minmax.h"
 
 // extern data
-extern unsigned char alphabet[];
-extern uchar nIsPrint;
-extern int32_t  leo_typ_of_font;
+thread_local extern unsigned char alphabet[];
+thread_local extern uchar nIsPrint;
+thread_local extern int32_t  leo_typ_of_font;
 
 // from module LEO.C
-extern uchar    leo_alpha_type,prn_roma_regim;
+thread_local extern uchar    leo_alpha_type,prn_roma_regim;
 
 // для осмысленности assert
-static int32_t try_call_vec = 0;
+thread_local static int32_t try_call_vec = 0;
 
-static int32_t   leo_stick_nose_1;
+thread_local static int32_t   leo_stick_nose_1;
 
-static int leo_av_inc=0, leo_av_inc_n=0,leo_av_inc1=0, leo_av_inc_n1=0, is_pool=0, save_w, save_h;
-static uint16_t save_pool[4096];
+thread_local static int leo_av_inc=0, leo_av_inc_n=0,leo_av_inc1=0, leo_av_inc_n1=0, is_pool=0, save_w, save_h;
+thread_local static uint16_t save_pool[4096];
 
 static int      leo_current_slash_level(void);
 static int      leo_current_1_level(void);
@@ -135,12 +135,12 @@ for (i=0; i<h; i++)
   tab_angle[i] = ((h-1-i)*inc)/2048;
 return TRUE; // normal skew
 }
-static int  hist_wid[128],
+thread_local static int  hist_wid[128],
             hist_le[128],
             hist_ri[128],
             hist_wi [128],
             hist_num[128];
-static int32_t  slash_level=700;
+thread_local static int32_t  slash_level=700;
 
 
 static Bool32 leo_stick_thin_prop(RecRaster *r,int ang[],int num, int den)

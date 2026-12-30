@@ -88,17 +88,17 @@
 //Handle    hUseCLine;
 
 
-Bool32 gbNOFILLGAP3 = FALSE;
-Bool32 gbNOHBORDER = FALSE;
-Bool32 gbNOVBORDER = FALSE;
+thread_local Bool32 gbNOFILLGAP3 = FALSE;
+thread_local Bool32 gbNOHBORDER = FALSE;
+thread_local Bool32 gbNOVBORDER = FALSE;
 
-static CIMAGEIMAGECALLBACK cbk;
+thread_local static CIMAGEIMAGECALLBACK cbk;
 
-static Imxs imxs;
+thread_local static Imxs imxs;
 
-static uint16_t min_h_len = 40, min_v_len = 40;
-static uint16_t rc16;
-static uint32_t rc32;
+thread_local static uint16_t min_h_len = 40, min_v_len = 40;
+thread_local static uint16_t rc16;
+thread_local static uint32_t rc32;
 
 //////////////////////////////////////////////////////////////////////////////////////////////
 

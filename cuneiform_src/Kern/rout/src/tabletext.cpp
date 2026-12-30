@@ -64,17 +64,17 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "stdafx.h"
 #include "rout_own.h"
 
-static LINE_TEXT *gEndLineText = NULL;
-static CELL_TEXT *gTableText = NULL;
-static CELL_TEXT *gCellText = NULL;
-static long *gTableRowTops = NULL;
-static long *gTableRowBottoms = NULL;
-static long gTableTextHeight = 0;
-static long gTableTextWidth = 0;
-static long *gTableColLefts = NULL;
-static long *gTableColRights = NULL;
-static long gXpos = 0;
-static long gYpos = 0;
+thread_local static LINE_TEXT *gEndLineText = NULL;
+thread_local static CELL_TEXT *gTableText = NULL;
+thread_local static CELL_TEXT *gCellText = NULL;
+thread_local static long *gTableRowTops = NULL;
+thread_local static long *gTableRowBottoms = NULL;
+thread_local static long gTableTextHeight = 0;
+thread_local static long gTableTextWidth = 0;
+thread_local static long *gTableColLefts = NULL;
+thread_local static long *gTableColRights = NULL;
+thread_local static long gXpos = 0;
+thread_local static long gYpos = 0;
 
 static Bool Static_TableText_Prepare(Handle hObject, long reason);
 static Bool LineEnd();
@@ -883,7 +883,7 @@ static Bool TableText_Finish(
 */
 
 	// Номер строки текста и колонки таблицы (static)
-	static long line, col;
+	thread_local static long line, col;
 
 	switch(reason)
 		{

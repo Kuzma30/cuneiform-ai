@@ -69,7 +69,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define IS_IN_TABLE 111
 
-extern Bool32 bSearchPicture;
+thread_local extern Bool32 bSearchPicture;
 
 // The caller's progress callbacks; defined in _adaptive.cpp.
 struct ProgressFns
@@ -78,7 +78,7 @@ struct ProgressFns
     FNRBLOCK_ProgressStep Step = NULL;
     FNRBLOCK_ProgressFinish Finish = NULL;
 };
-extern ProgressFns progress_fn;
+thread_local extern ProgressFns progress_fn;
 
 
 Bool32 ReadRoots(CCOM_handle hCCOM, Bool32 BLOCKS);

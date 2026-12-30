@@ -80,15 +80,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 
-extern uint16_t run_options;
+thread_local extern uint16_t run_options;
 
 /*********************************/
 //CPAGE_block hBlocksAfterFirstExtraction = NULL;
 
-static Bool bOptionForceOneColumn      = FALSE;
-LayoutParams lt_par;
-LayoutOptions lt_opt;
-LayoutData lt_data;
+thread_local static Bool bOptionForceOneColumn      = FALSE;
+thread_local LayoutParams lt_par;
+thread_local LayoutOptions lt_opt;
+thread_local LayoutData lt_data;
 
 
 

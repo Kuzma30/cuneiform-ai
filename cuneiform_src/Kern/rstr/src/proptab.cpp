@@ -67,7 +67,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ;*****  h<w ==> p=128 - (64*h)/w    ******
 */
 
-static uchar letters_pidx_table_lat[512] = {
+thread_local static uchar letters_pidx_table_lat[512] = {
 10,100,		//  0
 10,100,		//  1
 10,100,		//  2
@@ -340,7 +340,7 @@ static uchar letters_pidx_table_lat[512] = {
 10,100		// ff
 };
 
-static uchar letters_pidx_table_rus[512]={
+thread_local static uchar letters_pidx_table_rus[512]={
   1,127,  1,127,  1,127,  1,127,  1,127,  1,127,  1,127,  1,127,  1,127,  1,127,  1,127,  1,127,  1,127,  1,127,  1,127,  1,127, // 0x00
   1,127,  1,127,  1,127,  1,127,  1,127,  1,127,  1,127,  1,127,  1,127,  1,127,  1,127,  1,127,  1,127,  1,127,  1,127,  1,127, // 0x01
   1,127,
@@ -569,8 +569,8 @@ static uchar letters_pidx_table_rus[512]={
         1,127 //
               };
 
-static uchar work_table[512]={0};        /* 23.09.1997 E.Pliskin */
-uchar *letters_pidx_table=work_table;
+thread_local static uchar work_table[512]={0};        /* 23.09.1997 E.Pliskin */
+thread_local uchar *letters_pidx_table=work_table;
 
 #define SET_LET(a,b,c) \
 {work_table[2*(uchar)(a)]=(b);\

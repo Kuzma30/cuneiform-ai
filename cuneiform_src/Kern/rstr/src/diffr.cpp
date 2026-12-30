@@ -70,8 +70,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 #include "diffstate.h"
 
-DiffState diff_st;
-static uchar font_type=0,omni=1;
+thread_local DiffState diff_st;
+thread_local static uchar font_type=0,omni=1;
 static int16_t AngleBottomLeft(uchar *raster,int16_t D_X,int16_t hei);
 static int16_t AngleTopLeft(uchar *raster,int16_t D_X,int16_t hei);
 static int16_t AngleBottomRight(uchar *raster,int16_t D_X,int16_t hei);
@@ -163,21 +163,21 @@ static int16_t DiskrII(uchar *raster,int16_t D_X,int16_t hei);
 #define bytlen(bits)  ((bits+7)>>3)
 
 
-static int16_t upper_skip_lines,lower_skip_lines;
-static int16_t diskr_g,diskr_sh,diskr_b,diskr_k,diskr_ju,diskr_f2,diskr_tsh,
+thread_local static int16_t upper_skip_lines,lower_skip_lines;
+thread_local static int16_t diskr_g,diskr_sh,diskr_b,diskr_k,diskr_ju,diskr_f2,diskr_tsh,
 	diskr_ii,IN_N_Bonus,IN_P_Bonus,IN_I_Bonus,IN_IN_Monus,diskr_N,
     diskr_o,diskr_c,diskr_e,diskr_h,diskr_ja,diskr_z,diskr_ee,diskr_d,
     diskr_ce,IN_dis,diskr_i,diskr_n,diskr_p,IN_equ,IN_N,IN_I,IN_M,IN_pics,
     diskr_m,mii,diskr_tsche,diskr_l,
     diskr_EZ,diskr_B,diskr_E,diskr_y,
     diskr_9,diskr_6,diskr_5,diskr_2,diskr_8;
-static int16_t left_dist[4], right_dist[4], num_foot, c_or_e,d_c,d_e,
+thread_local static int16_t left_dist[4], right_dist[4], num_foot, c_or_e,d_c,d_e,
     right_max,left_max,left_line,right_line,
     left_dist_big[4], right_dist_big[4],lower_long_line;
-static int16_t av_tl, av_bl,av_br, rotate;
+thread_local static int16_t av_tl, av_bl,av_br, rotate;
 /* g-Ж, sh-Ш, b-B, k-K, ju-Ю, f2-ИНП, tsh-Щ, ii-Ы, o-O, c-C, e-E,
    h-Х, ja-Я, z-З, ee-Э, d-Д, ce-Ц  */
-static int16_t fill_center,up_down_serif,up_down_serif_B,IN_horiz_dis,broken_M_pen;
+thread_local static int16_t fill_center,up_down_serif,up_down_serif_B,IN_horiz_dis,broken_M_pen;
 
 /*  clear diskrimination flags */
 void init_diskrim(puchar raster,int16_t height ,int16_t width)

@@ -63,7 +63,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 Bool16 boxes_account();
 
-extern version * start_rec, * rec_ptr;
+thread_local extern version * start_rec, * rec_ptr;
 
 static void boxes_to_line();
 
@@ -159,7 +159,7 @@ cont_box:
 }
 
 
-static uchar make_fill[] = {0, 1, 3, 7, 15, 31, 63, 127, 255};
+thread_local static uchar make_fill[] = {0, 1, 3, 7, 15, 31, 63, 127, 255};
 void WriteInterval ( uchar *p, int end , int len)
 {
 int16_t     sh;

@@ -41,7 +41,7 @@ struct Obj
 	bool IsName(const char *n) const { return type == Name && str == n; }
 };
 
-const Obj kNull;
+thread_local const Obj kNull;
 
 const Obj &Obj::operator[](const std::string &key) const
 {
@@ -461,7 +461,7 @@ bool RunLength(const Bytes &in, Bytes &out)
 
 std::string FullFilterName(const std::string &n)
 {
-	static const std::map<std::string, std::string> abbrev = {
+	thread_local static const std::map<std::string, std::string> abbrev = {
 		{"AHx", "ASCIIHexDecode"}, {"A85", "ASCII85Decode"}, {"LZW", "LZWDecode"},
 		{"Fl", "FlateDecode"}, {"RL", "RunLengthDecode"}, {"CCF", "CCITTFaxDecode"},
 		{"DCT", "DCTDecode"}};
@@ -1061,13 +1061,13 @@ void PdfPages::Scan(const Bytes &content, const Obj &resources, Matrix ctm, std:
 			while (lx.Read(k) && !(k.Is(Obj::Keyword) && k.str == "ID")) {
 				if (!k.Is(Obj::Name) || !lx.Read(v))
 					break;
-				static const std::map<std::string, std::string> keys = {
+				thread_local static const std::map<std::string, std::string> keys = {
 					{"BPC", "BitsPerComponent"}, {"CS", "ColorSpace"}, {"D", "Decode"},
 					{"DP", "DecodeParms"}, {"F", "Filter"}, {"H", "Height"}, {"IM", "ImageMask"},
 					{"I", "Interpolate"}, {"W", "Width"}};
 				auto it = keys.find(k.str);
 				if (v.Is(Obj::Name)) {
-					static const std::map<std::string, std::string> names = {
+					thread_local static const std::map<std::string, std::string> names = {
 						{"G", "DeviceGray"}, {"RGB", "DeviceRGB"}, {"CMYK", "DeviceCMYK"}, {"I", "Indexed"}};
 					auto n = names.find(v.str);
 					if (n != names.end() && it != keys.end() && it->second == "ColorSpace")

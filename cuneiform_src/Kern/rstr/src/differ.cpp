@@ -73,7 +73,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "status.h"
 #include "linestate.h"
 
-extern uchar language;
+thread_local extern uchar language;
 
 static void dif_DO(cell *);
 static void dif_FP(cell *);

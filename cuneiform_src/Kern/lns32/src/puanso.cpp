@@ -60,21 +60,21 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	#	include "puanso.h"
 	#endif
 
-	static double delta1; 	// д [x2-x1]
-	static double delta2; 	// д [x2э-x1э]
-	static double delta3;		// д [x2*x2*x2-x1*x1*x1]
+	thread_local static double delta1; 	// д [x2-x1]
+	thread_local static double delta2; 	// д [x2э-x1э]
+	thread_local static double delta3;		// д [x2*x2*x2-x1*x1*x1]
 		// for next values sum is for y = [0..curLine]
 
-	static double MYc;     	// д delta1(y)*y
-	static double MXc_2;   	// д delta2(y)
+	thread_local static double MYc;     	// д delta1(y)*y
+	thread_local static double MXc_2;   	// д delta2(y)
 		// tensor of inertia on absolute coords;
-	static double Mxx;			//	д [delta1(y)*yэ]
-	static double Mxy_2;		// д [delta2(y)*y]
-	static double Myy_6;		// д [delta3(y)]
+	thread_local static double Mxx;			//	д [delta1(y)*yэ]
+	thread_local static double Mxy_2;		// д [delta2(y)*y]
+	thread_local static double Myy_6;		// д [delta3(y)]
 		// tensor of inertia on center mass coords;
 
-	static double xx1, xx2, yy;
-	static double sum;
+	thread_local static double xx1, xx2, yy;
+	thread_local static double sum;
 
 void LineMoments::flashPuanso( void ){
 	delta1 = delta2 = delta3 = mass = MYc = MXc_2 = Mxx = Mxy_2 = Myy_6 = 0;

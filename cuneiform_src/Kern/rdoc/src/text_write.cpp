@@ -112,7 +112,7 @@ std::string Html(const std::string &s)
 
 std::string Base64(const Bytes &b)
 {
-	static const char *digits = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+	thread_local static const char *digits = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 	std::string o;
 	o.reserve((b.size() + 2) / 3 * 4);
 	for (size_t i = 0; i < b.size(); i += 3) {

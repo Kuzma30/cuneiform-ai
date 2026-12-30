@@ -134,14 +134,14 @@ constexpr auto MAX_WID_BROKEN = 64;
 constexpr auto POROG_GOOD_SPEC = 245; // some letters - bad leo
 constexpr auto POROG_GOOD_VERY_SPEC = 252;
 //#include "leo.h"
-static RecObject ro;
-static uchar specBadRus[] = "\xd5\xf5\xc3\xe3\xe0\xc2\xe2\xde\xfe\xd2\xf2\xc9\xe9\xca\xea";
-static uchar specBadEng[] = "mnVvWwaBrYQ";
-static uchar specBadNon[] = "";
-static uchar *specBadLeo = specBadRus;
-static uchar specVeryBadRus[] = "\xd9\xf9";
-static uchar specVeryBadEng[] = "";
-static uchar *specVeryBadLeo = specBadNon;
+thread_local static RecObject ro;
+thread_local static uchar specBadRus[] = "\xd5\xf5\xc3\xe3\xe0\xc2\xe2\xde\xfe\xd2\xf2\xc9\xe9\xca\xea";
+thread_local static uchar specBadEng[] = "mnVvWwaBrYQ";
+thread_local static uchar specBadNon[] = "";
+thread_local static uchar *specBadLeo = specBadRus;
+thread_local static uchar specVeryBadRus[] = "\xd9\xf9";
+thread_local static uchar specVeryBadEng[] = "";
+thread_local static uchar *specVeryBadLeo = specBadNon;
 #endif
 //======== EXTERN FUNCTIONS
 int p2_rotateRecRaster(RecRaster *rec, int ninc);
@@ -156,24 +156,24 @@ int32_t p2_setOddEvenFlag(CSTR_rast first, CSTR_rast last);
 // snap.c
 //extern Handle hSnapLEO;
 //////// local variables    //////////
-P2GLOBALS p2globals;
+thread_local P2GLOBALS p2globals;
 //static float fallTime=0.0f;
 // из какой колонки строка
-static int p2_lineColumn = 0;
+thread_local static int p2_lineColumn = 0;
 // средний наклон текущего слова
-static int p2_incline = 0;
-static uchar p2_font; // OLEG
+thread_local static int p2_incline = 0;
+thread_local static uchar p2_font; // OLEG
 // показывать слова в снэпе
-static Bool32 p2_ShowWords = FALSE;
+thread_local static Bool32 p2_ShowWords = FALSE;
 // место остановки
-static int p2_stopColumn = -1;
+thread_local static int p2_stopColumn = -1;
 // вызывать ЛЕО при случае ?
-static int p2_needLeo = 0;
-static CSTR_line lineSnap = (CSTR_line) NULL;
+thread_local static int p2_needLeo = 0;
+thread_local static CSTR_line lineSnap = (CSTR_line) NULL;
 
 // какой язык на прежней строке Nick 08.08.2001
-static int prevLine = -11;
-static int prevLang = -1;
+thread_local static int prevLine = -11;
+thread_local static int prevLang = -1;
 /*======= Local funcs ==================*/
 // установить язык
 FON_FUNC(int32_t) FONRecogBroken(CSTR_rast firLeo,CSTR_rast lasLeo,
@@ -210,8 +210,8 @@ static char nickName[12]="nickb00";
 #endif
 
 //////////////////////
-static char outt[1024];
-static CSTR_head *llRaw, *ll1, *ll2;
+thread_local static char outt[1024];
+thread_local static CSTR_head *llRaw, *ll1, *ll2;
 /////////////
 
 // коды ошибок для p2_proc
@@ -669,9 +669,9 @@ static Bool IsLeoLanguage(uchar lang) {
 ////////////////////
 // букву можно распознать ЛЕО ?
 static Bool32 IsLeoStandardLetter(uchar let, uchar lang) {
-	static char alpha_str[] =
+	thread_local static char alpha_str[] =
 			"\xc9\xd6\xd3\xca\xc5\xcd\xc3\xd8\xd9\xc7\xd5\xda\xd4\xdb\xc2\xc0\xcf\xd0\xce\xcb\xc4\xc6\xdd\xdf\xd7\xd1\xcc\xc8\xd2\xdc\xc1\xde" "0123456789\xe9\xf6\xf3\xea\xe5\xed\xe3\xf8\xf9\xe7\xf5\xfa\xf4\xfb\xe2\xe0\xef\xf0\xee\xeb\xe4\xe6\xfd\xff\xf7\xf1\xec\xe8\xf2\xfc\xe1\xfe#%+";
-	static char latin_str[] =
+	thread_local static char latin_str[] =
 			"QWERTYUIOPASDFGHJKLZXCVBNM0123456789qwertyuiopasdfghjklzxcvbnm#%+";
 
 	if (lang == PUMA_LANG_RUSSIAN) {
@@ -706,11 +706,11 @@ static void SetRecogAlphabet(FontInfo *fontinfo) {
 		if( p2_needLeo && IsLeoLanguage((uchar)p2globals.language) )
 #endif
 		{
-			static char alpha_str[] =
+			thread_local static char alpha_str[] =
 					"\xc9\xd6\xd3\xca\xc5\xcd\xc3\xd8\xd9\xc7\xd5\xda\xd4\xdb\xc2\xc0\xcf\xd0\xce\xcb\xc4\xc6\xdd\xdf\xd7\xd1\xcc\xc8\xd2\xdc\xc1\xde" "0123456789\xe9\xf6\xf3\xea\xe5\xed\xe3\xf8\xf9\xe7\xf5\xfa\xf4\xfb\xe2\xe0\xef\xf0\xee\xeb\xe4\xe6\xfd\xff\xf7\xf1\xec\xe8\xf2\xfc\xe1\xfe#%+";
-			static char latin_str[] =
+			thread_local static char latin_str[] =
 					"QWERTYUIOPASDFGHJKLZXCVBNM0123456789qwertyuiopasdfghjklzxcvbnm#%+";
-			static char dig_str[] = "0123456789+";
+			thread_local static char dig_str[] = "0123456789+";
 			// remove from alpha_str  - "/^()"
 
 			uchar *aa;

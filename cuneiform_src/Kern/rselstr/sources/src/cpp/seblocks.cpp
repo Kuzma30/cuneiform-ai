@@ -75,9 +75,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "layout.h"
 
 
-BlockAccess blk_st;
+thread_local BlockAccess blk_st;
 // Block number -> block; the storage owns the table.
-static std::vector<BLOCK *> BlockPointerStorage;
+thread_local static std::vector<BLOCK *> BlockPointerStorage;
 
 void BlocksAccessTableBuild (void)
 {

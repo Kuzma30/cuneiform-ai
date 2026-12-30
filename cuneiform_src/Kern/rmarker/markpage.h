@@ -90,7 +90,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define IDS_ERR_INITIATED_BY_ALLEX      2029
 
 
-extern PUMALinesBuffer gSVLBuffer;
+thread_local extern PUMALinesBuffer gSVLBuffer;
 
 void SetReturnCode_rmarker(uint32_t rc);
 

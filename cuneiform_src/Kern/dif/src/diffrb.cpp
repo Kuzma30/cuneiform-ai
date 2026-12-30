@@ -87,7 +87,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "difstate.h"
 #include "diskrtab.h"       /* таблицы      */
 
-DiffState diff_st;
+thread_local DiffState diff_st;
 
 #define bytlen(bits)  (REC_GW_WORD8(bits))
 

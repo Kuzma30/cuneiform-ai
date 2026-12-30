@@ -71,12 +71,12 @@ extern  uint16_t typ_thin_stick(lnhead *lin,int16_t dy,int16_t dx);
 extern  int16_t LeftDistance(uchar *RASTER, int16_t NWIDTH);
 extern  int16_t RightDistance(uchar *RASTER, int16_t NWIDTH);
 
-static uchar   alphabet[256];
-DifMode dif_md;
-uchar   language;
+thread_local static uchar   alphabet[256];
+thread_local DifMode dif_md;
+thread_local uchar   language;
 #include "minmax.h"
 
-static uchar  cutl_flag, cutr_flag;
+thread_local static uchar  cutl_flag, cutr_flag;
 
 DIF_FUNC(void)  DIFSetFont( int32_t typ_of_font)
 {

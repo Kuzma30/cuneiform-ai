@@ -64,15 +64,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //#include "exc.h"
 #include "resource.h"
 
-static  CSTR_head head, tail;
-static  int32_t     num_lines      = 0,num_fragments0=0,num_fragments1 = 0;
-static  int32_t     user_number = 0xFFFFFF+1;
-static uint16_t           wHeightRC      = 0;
-static uint16_t           wLowRC         = CSTR_ERR_NO;
+thread_local static  CSTR_head head, tail;
+thread_local static  int32_t     num_lines      = 0,num_fragments0=0,num_fragments1 = 0;
+thread_local static  int32_t     user_number = 0xFFFFFF+1;
+thread_local static uint16_t           wHeightRC      = 0;
+thread_local static uint16_t           wLowRC         = CSTR_ERR_NO;
 // First/last line of each fragment, per version (0/1); built by
 // CSTR_SortFragm, sized to the largest fragment number seen.
-static  std::vector<CSTR_line> FragmFirst[2], FragmLast[2];
-static  int32_t FragmMin[2], FragmMax[2];
+thread_local static  std::vector<CSTR_line> FragmFirst[2], FragmLast[2];
+thread_local static  int32_t FragmMin[2], FragmMax[2];
 //int     mem=0;
 // memory funct
 static void *   cstr_alloc(uint32_t len)

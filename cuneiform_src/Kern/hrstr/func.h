@@ -72,9 +72,9 @@
 
 #define c_locomp EVN_CLocomp
 
-extern uchar *let_linpos, *let_lindef, *let_lincomp, *let_linshape,
+thread_local extern uchar *let_linpos, *let_lindef, *let_lincomp, *let_linshape,
 		*let_sans_acc, *let_lindef3;
-extern uint16_t *accent_tab; // 30.08.2000 E.P.
+thread_local extern uint16_t *accent_tab; // 30.08.2000 E.P.
 
 // module diffrv.c
 void r_criteria(cell *c, const s_glue * gl);
@@ -159,7 +159,7 @@ struct PropState
     uchar prop_in_trouble;         // if DELTA>14 then line was strange (for cutting)
     int16_t prop_l_delta, prop_r_delta;  // proportional coefficients
 };
-extern PropState prop_st;
+thread_local extern PropState prop_st;
 
 // module diff.c
 int16_t ij_dot(cell *);
@@ -181,7 +181,7 @@ struct AccentCells
     cell *accadr1;
     cell *accadr2;
 };
-extern AccentCells acc_cells;
+thread_local extern AccentCells acc_cells;
 int16_t bottom_accent(cell *c);
 int16_t accent(cell *);
 int16_t type_acc(cell *, Bool);
@@ -276,8 +276,8 @@ void embBOXF(servBOX *, int16_t, Bool);
 
 // module scalar.asm
 int16_t proport(uint16_t, uint16_t, uint16_t, int16_t, int16_t);
-extern uint16_t (*scalarf)(PWORD, PWORD, uint16_t);
-extern int32_t (*scalar)(PWORD, PWORD);
+extern thread_local uint16_t (*scalarf)(PWORD, PWORD, uint16_t);
+extern thread_local int32_t (*scalar)(PWORD, PWORD);
 int16_t long_sqrt(uint32_t);
 
 // module funcBOX.asm

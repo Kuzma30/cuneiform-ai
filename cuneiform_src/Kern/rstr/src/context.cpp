@@ -65,19 +65,19 @@ static int16_t get_est_substr_in_word ( const char * );
 static int16_t est_rest_dig ( dv *);
 static int16_t test_var ( const char * );
 /*****************/
-static dv * cdv, *last_dv, *last_dig_dv, *beg_dv;
-static int16_t best_l, num_v, admvar = 0, maxest;
-static int16_t delim_flag, possible_delim_flag;
+thread_local static dv * cdv, *last_dv, *last_dig_dv, *beg_dv;
+thread_local static int16_t best_l, num_v, admvar = 0, maxest;
+thread_local static int16_t delim_flag, possible_delim_flag;
 /***********************************************************************/
 
-static cell *WB; // first cell in word
-static cell *EB; // last cell in word
-static uchar after_word_flag;
-static uchar fl_cap_first; // first letter has capital version flag
-static int16_t num_dig, num_upper, num_lower, num_bad, num_let;
-static uchar irish_name_pos;
-static pCell use_word_flags[MAX_NUM_WORDS];
-static pCell pDotComCell;
+thread_local static cell *WB; // first cell in word
+thread_local static cell *EB; // last cell in word
+thread_local static uchar after_word_flag;
+thread_local static uchar fl_cap_first; // first letter has capital version flag
+thread_local static int16_t num_dig, num_upper, num_lower, num_bad, num_let;
+thread_local static uchar irish_name_pos;
+thread_local static pCell use_word_flags[MAX_NUM_WORDS];
+thread_local static pCell pDotComCell;
 
 static int16_t find_and_class_word (cell *);
 static uchar classify (cell *);
@@ -105,8 +105,8 @@ static int16_t make_best_choice (int16_t);
 #include "status.h"
 #include "linestate.h"
 
-WordContext wctx;
-static int16_t total_words;
+thread_local WordContext wctx;
+thread_local static int16_t total_words;
 
 static void contextNumberTable(void);
 /****************/

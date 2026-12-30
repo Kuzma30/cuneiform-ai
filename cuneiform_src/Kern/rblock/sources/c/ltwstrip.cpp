@@ -90,16 +90,16 @@ template <class T> static inline T *vb_resize (std::vector<T> &v, size_t n)
 
 
 
-static int  * pWSB_Hyst1       = NULL;
-static std::vector<int> pWSB_Hyst1_storage;
-static int  * pWSB_Hyst2       = NULL;
-static std::vector<int> pWSB_Hyst2_storage;
-static int    nWSB_HystColumns = 0;
-static int    xWSB_HystOffset  = 0;
+thread_local static int  * pWSB_Hyst1       = NULL;
+thread_local static std::vector<int> pWSB_Hyst1_storage;
+thread_local static int  * pWSB_Hyst2       = NULL;
+thread_local static std::vector<int> pWSB_Hyst2_storage;
+thread_local static int    nWSB_HystColumns = 0;
+thread_local static int    xWSB_HystOffset  = 0;
 
-static WSB_POINT * pWSB_Points = NULL;
-static std::vector<WSB_POINT> pWSB_Points_storage;
-static int         nWSB_Points = 0;
+thread_local static WSB_POINT * pWSB_Points = NULL;
+thread_local static std::vector<WSB_POINT> pWSB_Points_storage;
+thread_local static int         nWSB_Points = 0;
 
 void WSB_BuildHystograms (void)
 {

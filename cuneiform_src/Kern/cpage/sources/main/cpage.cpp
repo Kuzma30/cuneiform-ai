@@ -61,9 +61,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "namedata.h"
 
 
-extern PtrList<PageWithHistory,CPAGE_page> Page;
-extern CPAGE_page              hCurPage;
-extern PtrList<TypeNameTable,CPAGE_type>	NameData;
+thread_local extern PtrList<PageWithHistory,CPAGE_page> Page;
+thread_local extern CPAGE_page              hCurPage;
+thread_local extern PtrList<TypeNameTable,CPAGE_type>	NameData;
 
 #define PAGE_H(page) Page.GetItem(page)
 

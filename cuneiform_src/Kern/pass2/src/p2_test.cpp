@@ -67,13 +67,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // Ради language
 #include "ligas.h"				// 01.06.2001 E.P.
 #include "p2.h"					// 01.06.2001 E.P.
-extern P2GLOBALS p2globals;		// 01.06.2001 E.P.
+thread_local extern P2GLOBALS p2globals;		// 01.06.2001 E.P.
 
 constexpr auto P_TEST = 240;
 constexpr auto P_IN = 245; // зилнпэ
 
 
-static uchar porogSelfTest[256]={
+thread_local static uchar porogSelfTest[256]={
 	P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,
 	P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,
 	P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,P_TEST,
@@ -93,7 +93,7 @@ static uchar porogSelfTest[256]={
 };
 
 // с кем путаются буквы на первом проходе
-static uchar *testAlts[256]={
+thread_local static uchar *testAlts[256]={
 	(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),
     (uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),
 	(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""),(uchar*)(""), //32-47

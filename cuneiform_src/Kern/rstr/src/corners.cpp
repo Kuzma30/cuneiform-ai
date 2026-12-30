@@ -91,21 +91,21 @@ static int16_t left_right_dist();
 
 // Indexed by row within the glued box. The box height (comp_h) is a uchar, so
 // 256 rows cover every box.
-static uchar str_left[256];
-static uchar str_right[256];
+thread_local static uchar str_left[256];
+thread_local static uchar str_right[256];
 
-static uchar l_tab_shift[256];       // the tables of shifts ( avoiding italic
-static uchar r_tab_shift[256];       //  and oblique )
+thread_local static uchar l_tab_shift[256];       // the tables of shifts ( avoiding italic
+thread_local static uchar r_tab_shift[256];       //  and oblique )
 
 constexpr auto ST_PEN_NUM = 5;
-static int16_t pen_for_staires[ST_PEN_NUM+1] = { 0, 14, 36, 60, 72, 120 };
+thread_local static int16_t pen_for_staires[ST_PEN_NUM+1] = { 0, 14, 36, 60, 72, 120 };
 constexpr auto LRD_PEN_NUM = 7;
-static int16_t pen_for_left_right_dist[LRD_PEN_NUM+1] =
+thread_local static int16_t pen_for_left_right_dist[LRD_PEN_NUM+1] =
                                      { 0, 0, 12, 46, 80, 120, 160, 220 };
-static uchar comp_h, un_code;
-static uchar num_st, beg_zone, end_zone;
-static int16_t pen_u, pen_n;
-static int16_t maxrow, maxcol, minrow, mincol;
+thread_local static uchar comp_h, un_code;
+thread_local static uchar num_st, beg_zone, end_zone;
+thread_local static int16_t pen_u, pen_n;
+thread_local static int16_t maxrow, maxcol, minrow, mincol;
 
 
 constexpr auto Let_n = 2;

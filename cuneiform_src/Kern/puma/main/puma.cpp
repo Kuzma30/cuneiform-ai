@@ -67,10 +67,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rdoc.h"
 #include "rout.h"
 
-PumaOptions puma_opt;
-PumaPage puma_pg;
-ProgressFns progress_fn;
-static puchar gpInputDIB = NULL;
+thread_local PumaOptions puma_opt;
+thread_local PumaPage puma_pg;
+thread_local ProgressFns progress_fn;
+thread_local static puchar gpInputDIB = NULL;
 
 
 
@@ -160,7 +160,7 @@ Bool32 BinariseImage()
 }
 
 //////////////////////////////////////////////////
-static int32_t s_ConsoleLine = 0;
+thread_local static int32_t s_ConsoleLine = 0;
 static Bool32 PreOpenInitialize(const char * lpFileName)
 {
     Bool32 rc = TRUE;

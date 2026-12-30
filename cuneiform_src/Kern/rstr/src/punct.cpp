@@ -81,11 +81,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 constexpr auto HPERMIN = 4;
 constexpr auto KEGM = 14;
 
-static puchar rstr;
-static int16_t italic;
-static B_LINES bl;
-static cell *clist[4];
-static puchar sv_fantom=NULL;
+thread_local static puchar rstr;
+thread_local static int16_t italic;
+thread_local static B_LINES bl;
+thread_local static cell *clist[4];
+thread_local static puchar sv_fantom=NULL;
 
 static void order();
 static void bad_to_dust();

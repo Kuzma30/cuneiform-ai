@@ -69,11 +69,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //#include "myrpstr.h"
 
 #define  MAX_KEG    40
-static uint16_t              wHeightRC      = 0;
-static uint16_t              wLowRC         = RPSTR_ERR_NO;
-static Bool32      snap_enable = TRUE;
-static Bool32      gbFax100 = FALSE;
-const char *       sp_err="no spell errors";
+thread_local static uint16_t              wHeightRC      = 0;
+thread_local static uint16_t              wLowRC         = RPSTR_ERR_NO;
+thread_local static Bool32      snap_enable = TRUE;
+thread_local static Bool32      gbFax100 = FALSE;
+thread_local const char *       sp_err="no spell errors";
 // from COR_SPEL.C
 Bool32 correct_line_spell(CSTR_line line, CSTR_rast* re, CSTR_rast* rb, int32_t line_num,
 						  Bool32 disable_new_dict, Bool32 disable_check_word, int32_t* rf);
@@ -84,9 +84,9 @@ extern Bool32   rpstr_correct_spell(CSTR_line ln,
 extern Bool32 rpstr_txt_spell(char * s,uchar lang);
 
 extern int Snap_Console(const char *text);;
-uchar    language=3;
+thread_local uchar    language=3;
 
-static uchar   s_lang4page = -1;
+thread_local static uchar   s_lang4page = -1;
 
 static uchar set_lang4page(const uchar lang)
 {

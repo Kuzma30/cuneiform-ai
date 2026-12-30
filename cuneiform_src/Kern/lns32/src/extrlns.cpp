@@ -87,22 +87,22 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "decl.h"
 
 	/* Implementation ************************/
-	static   HVSegmentTable  *   hvSB = NULL;
-	static   RasterSegmentTable *   hRB  = NULL;
-	static   LineTable  *   hLB  = NULL;
-   static   RasterSegmentTable *   vRB  = NULL;
-   static   LineTable  *   vLB  = NULL;
+	thread_local static   HVSegmentTable  *   hvSB = NULL;
+	thread_local static   RasterSegmentTable *   hRB  = NULL;
+	thread_local static   LineTable  *   hLB  = NULL;
+   thread_local static   RasterSegmentTable *   vRB  = NULL;
+   thread_local static   LineTable  *   vLB  = NULL;
    /*****************************************/
 
 #include "rombabble.h"
    //*******************Rom********************
-   static RomBubble*	Rptr = NULL;
-   static RomBubble*	Rptr2 = NULL;
-   static RomBubble*	Rptr3 = NULL;
-   static BubbleBlock*	RBlockFirst = NULL;
-   static BubbleBlock*	RBlockCurrent = NULL;
-   static BubbleBlock*	RBlockPrev = NULL;
-   static int			Romi = 0;
+   thread_local static RomBubble*	Rptr = NULL;
+   thread_local static RomBubble*	Rptr2 = NULL;
+   thread_local static RomBubble*	Rptr3 = NULL;
+   thread_local static BubbleBlock*	RBlockFirst = NULL;
+   thread_local static BubbleBlock*	RBlockCurrent = NULL;
+   thread_local static BubbleBlock*	RBlockPrev = NULL;
+   thread_local static int			Romi = 0;
    //******************************************
 
 

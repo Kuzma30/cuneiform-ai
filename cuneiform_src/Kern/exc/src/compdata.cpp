@@ -60,7 +60,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "v1comp.h"
 #include "excstate.h"
 
-CompData cdata;
-struct main_memory_str Q;
+thread_local CompData cdata;
+thread_local struct main_memory_str Q;
 //uchar string[8192]; // 20.01.97 19:15
 

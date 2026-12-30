@@ -77,7 +77,7 @@ struct ProgressFns
     FNRSELSTR_ProgressStep Step = NULL;
     FNRSELSTR_ProgressFinish Finish = NULL;
 };
-extern ProgressFns progress_fn;
+thread_local extern ProgressFns progress_fn;
 
 void PageLayoutStrings(CCOM_handle hCCOM,CPAGE_page hCPAGE);
 void SetReturnCode_rselstr(uint32_t rc);

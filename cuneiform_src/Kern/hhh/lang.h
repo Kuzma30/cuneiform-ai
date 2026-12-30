@@ -58,5 +58,5 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define _LANG_INCLUDED_
 #include "lang_def.h"
 #include "cttypes.h"
-extern uchar language;
+thread_local extern uchar language;
 #endif

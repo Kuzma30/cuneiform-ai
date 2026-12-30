@@ -71,10 +71,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "am_comm.h"  // Own functions
 #include "am_err.h"
 /*------------own objects-----------------------------------------------------*/
-static uint32_t wRltMainCode;
+thread_local static uint32_t wRltMainCode;
 #define     MaxResCodes   3
-static FILE *fRes[MaxResCodes];
-static int   cRes[MaxResCodes];
+thread_local static FILE *fRes[MaxResCodes];
+thread_local static int   cRes[MaxResCodes];
 /*----------------------------------------------------------------------------*/
 /*----------------------------------------------------------------------------*/
 /*----------------------------------------------------------------------------*/

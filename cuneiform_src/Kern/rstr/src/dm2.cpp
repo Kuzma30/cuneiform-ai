@@ -78,7 +78,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 #include "diffstate.h"
 
-static char txg6[]={"n,a,m,e,l"};
+thread_local static char txg6[]={"n,a,m,e,l"};
 // bad letters are allowed to eat good letters:
 //    if the eaten letter is in list
 //    if the result is registered
@@ -91,31 +91,31 @@ static char txg6[]={"n,a,m,e,l"};
 	10,11 for UKR_I,II
 	12,13 for turkish palka
 */
-static uchar sticks_left_to_bad[]  =  {"  /l1IJ)}]  11"};
+thread_local static uchar sticks_left_to_bad[]  =  {"  /l1IJ)}]  11"};
 
 
-static uchar letters_left_to_bad[] =  {" nrvtcC(u<>\xec\x9c\xaf|\xe1\x91\xa3"}; // 0th pos for sticks
+thread_local static uchar letters_left_to_bad[] =  {" nrvtcC(u<>\xec\x9c\xaf|\xe1\x91\xa3"}; // 0th pos for sticks
 
-static char ltmp0[] = "kDPbh\x8f\xaf "; /* stick */
-static char ltmp1[] = "m"; /* n */
-static char ltmp2[] = "nm"; /* r */
-static char ltmp3[] = "w"; /* v */
-static char ltmp4[] = "u"; /* t */
-static char ltmp5[] = "ao"; /* c */
-static char ltmp6[] = "O6"; /* C */
-static char ltmp7[] = "oO6"; /* ( */
-static char ltmp8[] = "w"; /* u */
-static char ltmp9[] = "od\xae"; /* < */
-static char ltmp10[] = "xX\xe5"; /* > */
-static char ltmp11[] = "\xeb"; /* м */
-static char ltmp12[] = "\x9b"; /* › */
-static char ltmp13[] = "\xe8\xe9"; /* Ї */
-static char ltmp14[] = "\xad\x8d\xa8\x88\xaf\x8f\xaa\x8a\xac\x8c"; /* | */
-static char ltmp15[] = "\xae"; /* б */
-static char ltmp16[] = "\x8e"; /* ‘ */
-static char ltmp17[] = "\xaf"; /* Ј */
+thread_local static char ltmp0[] = "kDPbh\x8f\xaf "; /* stick */
+thread_local static char ltmp1[] = "m"; /* n */
+thread_local static char ltmp2[] = "nm"; /* r */
+thread_local static char ltmp3[] = "w"; /* v */
+thread_local static char ltmp4[] = "u"; /* t */
+thread_local static char ltmp5[] = "ao"; /* c */
+thread_local static char ltmp6[] = "O6"; /* C */
+thread_local static char ltmp7[] = "oO6"; /* ( */
+thread_local static char ltmp8[] = "w"; /* u */
+thread_local static char ltmp9[] = "od\xae"; /* < */
+thread_local static char ltmp10[] = "xX\xe5"; /* > */
+thread_local static char ltmp11[] = "\xeb"; /* м */
+thread_local static char ltmp12[] = "\x9b"; /* › */
+thread_local static char ltmp13[] = "\xe8\xe9"; /* Ї */
+thread_local static char ltmp14[] = "\xad\x8d\xa8\x88\xaf\x8f\xaa\x8a\xac\x8c"; /* | */
+thread_local static char ltmp15[] = "\xae"; /* б */
+thread_local static char ltmp16[] = "\x8e"; /* ‘ */
+thread_local static char ltmp17[] = "\xaf"; /* Ј */
 
-static char *results_left_to_bad[] = {
+thread_local static char *results_left_to_bad[] = {
         ltmp0, ltmp1, ltmp2, ltmp3, ltmp4, ltmp5, ltmp6, ltmp7, ltmp8, ltmp9,
         ltmp10, ltmp11, ltmp12, ltmp13, ltmp14, ltmp15, ltmp16, ltmp17
 };
@@ -124,34 +124,34 @@ static char *results_left_to_bad[] = {
 	0 pos reserved for liga_i
 	6-7 pos for turkish II_dot_accent, i_sans_accent 21.05.2002 E.P.
 */
-static uchar sticks_right_to_bad[] =  {" /l1I]11"};  // 1st pos reserved for liga_i
-static uchar letters_right_to_bad[] = {" nvt)u><\xe1\xe6\x96\xae\x8e\xaa\xf7"}; // 0th pos for sticks
+thread_local static uchar sticks_right_to_bad[] =  {" /l1I]11"};  // 1st pos reserved for liga_i
+thread_local static uchar letters_right_to_bad[] = {" nvt)u><\xe1\xe6\x96\xae\x8e\xaa\xf7"}; // 0th pos for sticks
 
-static char rtmp0[] = "d\xad\xa8\xaf\x8f";
-static char rtmp1[] = "m"; /* n */
-static char rtmp2[] = "w"; /* v */
-static char rtmp3[] = "u"; /* t */
-static char rtmp4[] = "o"; /* ) */
-static char rtmp5[] = "w"; /* u */
-static char rtmp6[] = "bop6D\xae"; /* < */
-static char rtmp7[] = "kXx\xaa\xa6"; /* > */
-static char rtmp8[] = "\xaa\xa6"; /* б */
-static char rtmp9[] = "\xe9"; /* ж */
-static char rtmp10[] = "\x99"; /* – */
-static char rtmp11[] = "\xee"; /* ® */
-static char rtmp12[] = "\x9e"; /* Ћ */
-static char rtmp13[] = "\xa6"; /* Є */
-static char rtmp14[] = "\xe8"; /* ч */
+thread_local static char rtmp0[] = "d\xad\xa8\xaf\x8f";
+thread_local static char rtmp1[] = "m"; /* n */
+thread_local static char rtmp2[] = "w"; /* v */
+thread_local static char rtmp3[] = "u"; /* t */
+thread_local static char rtmp4[] = "o"; /* ) */
+thread_local static char rtmp5[] = "w"; /* u */
+thread_local static char rtmp6[] = "bop6D\xae"; /* < */
+thread_local static char rtmp7[] = "kXx\xaa\xa6"; /* > */
+thread_local static char rtmp8[] = "\xaa\xa6"; /* б */
+thread_local static char rtmp9[] = "\xe9"; /* ж */
+thread_local static char rtmp10[] = "\x99"; /* – */
+thread_local static char rtmp11[] = "\xee"; /* ® */
+thread_local static char rtmp12[] = "\x9e"; /* Ћ */
+thread_local static char rtmp13[] = "\xa6"; /* Є */
+thread_local static char rtmp14[] = "\xe8"; /* ч */
 
-static char *results_right_to_bad[] = {
+thread_local static char *results_right_to_bad[] = {
         rtmp0, rtmp1, rtmp2, rtmp3, rtmp4, rtmp5, rtmp6, rtmp7, rtmp8, rtmp9,
         rtmp10, rtmp11, rtmp12, rtmp13, rtmp14,
 };
 
-static char *ltoi;
-static int16_t lton;
-static int16_t glue_pass;
-static char percgot;       // percent was got as result of a glue
+thread_local static char *ltoi;
+thread_local static int16_t lton;
+thread_local static int16_t glue_pass;
+thread_local static char percgot;       // percent was got as result of a glue
 
 void collect_pat(cell *BC, s_glue *GL, cell *EC);
 cell * finpat(cell *BC, s_glue *GL, int16_t var, uchar flag,uchar pen);
@@ -165,7 +165,7 @@ static void glue_dust_dust();
 static void glue_all_dusts();
 #endif
 static int16_t contain(cell *,cell *);
-static cut_pos cposd;
+thread_local static cut_pos cposd;
 // russian glue-heuristics
 static void glue_III();
 static Bool config_III(cell *BC,cell *EC, cell *ECN);
@@ -473,12 +473,12 @@ bcforw:
  }
 
 
-static char txt11[]="B-->B";
-static char txt12[]="B-->L";
-static char txt21[]="B<--B";
-static char txt22[]="L<--B";
+thread_local static char txt11[]="B-->B";
+thread_local static char txt12[]="B-->L";
+thread_local static char txt21[]="B<--B";
+thread_local static char txt22[]="L<--B";
 
-static int lll=0;
+thread_local static int lll=0;
 int16_t glue_to_o (uchar c2, uchar c3, cell *BC, cell *EC)
 {
   if (
@@ -1222,8 +1222,8 @@ return( BC->nvers>0 && BC->vers[0].let==(uchar)'>' &&
         EC->nvers>0 && EC->vers[0].let==(uchar)'\xaa' &&
         EC->col - BC->col - BC->w<3 );
 }
-static s_glue GLG;
-static cell *C;
+thread_local static s_glue GLG;
+thread_local static cell *C;
 
 void glue_III()
  {

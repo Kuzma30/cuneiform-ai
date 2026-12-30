@@ -66,16 +66,16 @@
 #include "status.h"
 
 // settings of status.h
-StatusSettings status_st;
-unsigned char language = 3;
+thread_local StatusSettings status_st;
+thread_local unsigned char language = 3;
 
 #include "newfunc.h"
 
-Bool32 bSearchPicture = FALSE;
-ProgressFns progress_fn;
+thread_local Bool32 bSearchPicture = FALSE;
+thread_local ProgressFns progress_fn;
 
 
-uint16_t run_options = 0;
+thread_local uint16_t run_options = 0;
 
 /*
  void set_percentage(void)
@@ -121,10 +121,10 @@ void progress_finish(void) {
 
 extern MN * LOC_CLocomp(uchar* raster, int32_t bw, int32_t h, int16_t upper,
 		int16_t left);
-extern uchar work_raster[];
+thread_local extern uchar work_raster[];
 //extern c_comp wcomp;
-extern uint16_t lpool_lth;
-extern uchar lpool[];
+thread_local extern uint16_t lpool_lth;
+thread_local extern uchar lpool[];
 //extern version * start_rec, *rec_ptr;
 
 /* LOC_CLocomp is in loc.c and calls c_locomp function

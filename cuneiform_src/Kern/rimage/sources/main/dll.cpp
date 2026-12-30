@@ -70,10 +70,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 
 //////////////////////////////////////////////////////////////////GLOBAL VARIABLES
-static uint16_t            gwHeightRC = 0;
-static uint16_t            gwLowRC = 0;
-RasterProcessor *      Control_cri = NULL;
-static int32_t             InitCount =  0;
+thread_local static uint16_t            gwHeightRC = 0;
+thread_local static uint16_t            gwLowRC = 0;
+thread_local RasterProcessor *      Control_cri = NULL;
+thread_local static int32_t             InitCount =  0;
 
 Bool32 InitCFIOInterface(Bool32 Status);
 //////////////////////////////////////////////////////////////////////////////////

@@ -20,7 +20,7 @@ namespace {
 
 const char *BabelName(const std::string &iso)
 {
-	static const std::map<std::string, const char *> names = {
+	thread_local static const std::map<std::string, const char *> names = {
 		{"en", "english"}, {"de", "ngerman"}, {"fr", "french"}, {"ru", "russian"}, {"sv", "swedish"},
 		{"es", "spanish"}, {"it", "italian"}, {"uk", "ukrainian"}, {"sr", "serbianc"}, {"hr", "croatian"},
 		{"pl", "polish"}, {"da", "danish"}, {"pt", "portuguese"}, {"nl", "dutch"}, {"cs", "czech"},

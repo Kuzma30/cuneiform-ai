@@ -83,8 +83,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // The string being formed.  Its letter and dust lists are views: of the
 // buffers below after StringPrepare, or (while a string is split) of the
 // lists of an existing string; String never owns them.
-StringLists strings_st;
-static std::vector<int> StringLettersBuffer, StringDustBuffer;
+thread_local StringLists strings_st;
+thread_local static std::vector<int> StringLettersBuffer, StringDustBuffer;
 
 // A string of the list owns its letter and dust lists; the STRING part
 // keeps pointing at them.

@@ -67,8 +67,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 static void make_seg_line (uchar* raster, int16_t width);
 
 //      Internal variables
-static BWSS *bp,*bpe;
-static uchar extrcomp_flag;
+thread_local static BWSS *bp,*bpe;
+thread_local static uchar extrcomp_flag;
 #define SEG_DELIM -0x7000
 
 BWSS *locomp_seglist(uchar* raster, BWSS *bwsp, BWSS *bwe, int16_t height, int16_t width)

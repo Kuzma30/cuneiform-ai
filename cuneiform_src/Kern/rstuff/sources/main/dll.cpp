@@ -80,8 +80,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "compat_defs.h"
 
-static LinesTotalInfo *gLTInfo = NULL;
-static uchar db_spec_prj = 0;
+thread_local static LinesTotalInfo *gLTInfo = NULL;
+thread_local static uchar db_spec_prj = 0;
 //////////////////////////////////////////////////////////////////GLOBAL VARIABLES
 struct tagRC16
 {
@@ -94,8 +94,8 @@ union  RCode
 	uint32_t            gwRC;
 };
 
-static RCode  RC = {0};
-static uint16_t wHighErrCode=0;
+thread_local static RCode  RC = {0};
+thread_local static uint16_t wHighErrCode=0;
 
 #define RESULT 2
 
@@ -103,10 +103,10 @@ static uint16_t wHighErrCode=0;
 /////////////////////////////////////////////////////////////////////////////////////////
 //Handle hUseCLine;
 
-Handle hWndTurn=NULL;
+thread_local Handle hWndTurn=NULL;
 
-int KVO=1;
-int move;
+thread_local int KVO=1;
+thread_local int move;
 
 #undef APIENRTY
 #define APIENTRY

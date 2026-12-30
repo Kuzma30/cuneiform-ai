@@ -67,10 +67,10 @@ struct main_memory_str; using Ecom = main_memory_str;
 //#include "status.h"
 //#include "msgerr.h"
 
-extern uchar double_fax;
-extern BOX *boxchain, *dl_last_in_chain;
-extern MN * main_number_ptr;
-extern struct main_memory_str Q;
+thread_local extern uchar double_fax;
+thread_local extern BOX *boxchain, *dl_last_in_chain;
+thread_local extern MN * main_number_ptr;
+thread_local extern struct main_memory_str Q;
 
 extern Bool16 component_account(void);
 extern void alone_comp(void);

@@ -385,11 +385,11 @@ void StringsListEdit (void)
         }
     }
 }
-
+thread_local 
 static int nStripHeight;
-static int nDustUpper, nDustLower;
-static int nDustLeft, nDustRight;
-static int nDustGap;
+thread_local static int nDustUpper, nDustLower;
+thread_local static int nDustLeft, nDustRight;
+thread_local static int nDustGap;
 
 static Bool PassForDust (STRING *pString, ROOT *pRootsBegin, ROOT *pRootsAfter)
 {

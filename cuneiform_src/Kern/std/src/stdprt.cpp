@@ -66,7 +66,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 //static stdPrtFILE theFile("a+");
 //static stdPrtFILE theFile("a+");
-static XStack<StdPrtEventData> xsEventTypeData;
+thread_local static XStack<StdPrtEventData> xsEventTypeData;
 
 
 
@@ -116,7 +116,7 @@ static XStack<StdPrtEventData> xsEventTypeData;
    return true;
 };
 */
-static CPrtSysEventSender SysEvent;
+thread_local static CPrtSysEventSender SysEvent;
 
 
 
@@ -124,11 +124,11 @@ static CPrtSysEventSender SysEvent;
 
 
 
-static XStack<int>  xsParamsShift;
+thread_local static XStack<int>  xsParamsShift;
 //vector<xsParamsShift>
 typedef XStack<char> XString;
 
-static stdPrtFILE theParaseFile;
+thread_local static stdPrtFILE theParaseFile;
 
 
 

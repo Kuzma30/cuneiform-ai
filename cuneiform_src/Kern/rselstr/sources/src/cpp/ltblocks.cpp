@@ -77,7 +77,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "minmax.h"
 #include "roots.h"
 
-BlockLists blocks_st;
+thread_local BlockLists blocks_st;
 
 BLOCK *BlocksAddDescriptor (void)
 {

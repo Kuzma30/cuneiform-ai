@@ -90,26 +90,26 @@ Bool    my_p2_spell(pchar s,uchar lang) {return FALSE;};
 ///////////////////////////////
 // распознать с разрезанием/склейкой кусок - от first до last,
 // результат поместить в lineFon
-int32_t (*RSTR_p2_RecogCutGlu)( CSTR_rast  first,CSTR_rast last, CSTR_line  lineFon,
+thread_local int32_t (*RSTR_p2_RecogCutGlu)( CSTR_rast  first,CSTR_rast last, CSTR_line  lineFon,
 							 P2GLOBALS *pglob)=
                    my_p2_RecogCutGlu;
 
 //////////////////////
 // допустимые символы, перекодировка
-void  (*RSTR_p2_SetP2Alphabet)(int lang,char *alf)=my_p2_SetP2Alphabet;
-uchar  (*RSTR_p2_GetCodePage)(int lang)=my_p2_GetCodePage;
-void  (*RSTR_p2_DecodeCode)(char *pCode,int let)=my_p2_DecodeCode;
+thread_local void  (*RSTR_p2_SetP2Alphabet)(int lang,char *alf)=my_p2_SetP2Alphabet;
+thread_local uchar  (*RSTR_p2_GetCodePage)(int lang)=my_p2_GetCodePage;
+thread_local void  (*RSTR_p2_DecodeCode)(char *pCode,int let)=my_p2_DecodeCode;
 //////////////////
 // снэр
-Bool    (*RSTR_p2_NoStopSnapLEO)(void)=my_NoStopSnapLEO;
+thread_local Bool    (*RSTR_p2_NoStopSnapLEO)(void)=my_NoStopSnapLEO;
 ///////////////
 // проверка по словарю
-Bool    (*RSTR_p2_spell)(pchar s,uchar lang)=my_p2_spell;
+thread_local Bool    (*RSTR_p2_spell)(pchar s,uchar lang)=my_p2_spell;
 
 // дополнительное распознавание (LEO)
-Bool32  (*ADDREC_SetupField)(void *letInfo,int32_t nFont,void* fontInfo)=mySetupField;
-Bool32  (*ADDREC_SetupPage)(void *info)=mySetupPage;
-Bool32  (*ADDREC_Recog)(RecObject* obj)=mySpecRecog;
+thread_local Bool32  (*ADDREC_SetupField)(void *letInfo,int32_t nFont,void* fontInfo)=mySetupField;
+thread_local Bool32  (*ADDREC_SetupPage)(void *info)=mySetupPage;
+thread_local Bool32  (*ADDREC_Recog)(RecObject* obj)=mySpecRecog;
 
 //uchar	db_status=0;
 //uchar   spec_camera=0;

@@ -114,10 +114,10 @@ void    WriteCupDrop(CRtfChar* pRtfChar,int16_t font);
 Bool    CheckLines(RECT* Rect, Bool FlagVer, RtfSectorInfo *SectorInfo);
 void    Cleaning_LI_FRMT_Used_Flag(void);
 
-static char    WriteRtfPageNumber[MAX_PATH]="1";
+thread_local static char    WriteRtfPageNumber[MAX_PATH]="1";
 
 
-static FILE *out;  // the RTF file being written
+thread_local static FILE *out;  // the RTF file being written
 
 
 
@@ -3848,7 +3848,7 @@ void PutChar(uchar sym)
 //==Return: >0 - код символа, 0 - END_OF_FILE
 void PutC(char sym)
 //==
-{ static char b[SIZE_BLOC]; static int16_t pos=-1;
+{ thread_local static char b[SIZE_BLOC]; thread_local static int16_t pos=-1;
 	if(frmt_st.RtfWriteMode == FALSE)
   return;
   if(sym==0)

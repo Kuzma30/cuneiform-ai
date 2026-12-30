@@ -618,8 +618,8 @@ constexpr auto DELETABLE_MASK = 0x10;
 # define DP6     (IS_DELETABLE (x, y + 1))
 
 constexpr auto PATH_LEN = 8;
-static int16_t path_x [PATH_LEN] = { -1,  0,  1,  1,  1,  0, -1, -1 };
-static int16_t path_y [PATH_LEN] = { -1, -1, -1,  0,  1,  1,  1,  0 };
+thread_local static int16_t path_x [PATH_LEN] = { -1,  0,  1,  1,  1,  0, -1, -1 };
+thread_local static int16_t path_y [PATH_LEN] = { -1, -1, -1,  0,  1,  1,  1,  0 };
 
 # include <stdio.h>
 
@@ -866,7 +866,7 @@ typedef struct
       const char *string;
       } SHAPE;
 
-static SHAPE picture_shape [] =
+thread_local static SHAPE picture_shape [] =
 {
     7, 7, "*?.?.?* ",
     6, 6, "*?.?.*  ",

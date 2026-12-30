@@ -107,7 +107,7 @@ Bool32 InitCFIOInterface(Bool32 Status)
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 //
 #define RIMAGE
-static char cCommentBuffer[CFIO_MAX_COMMENT];
+thread_local static char cCommentBuffer[CFIO_MAX_COMMENT];
 
 void    RIMAGEComment(const char *Comment)
 {

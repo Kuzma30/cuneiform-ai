@@ -120,7 +120,7 @@ inline constexpr auto TALL_LETTER_bdh = 38;
 inline constexpr auto DISTANCED_BASE_LINES = 12;
 
 /****** Global Variables: *************/
-extern char db_pass;
+thread_local extern char db_pass;
 /***** Common variables and functions **********/
 /***** State shared by abris.cpp and abrtools.cpp **********/
 // Abrises (side profiles) of the cell being analysed and their extrema:
@@ -168,7 +168,7 @@ struct AbrisState
     uchar histo[128];             
     uchar histo_max_value;        
 };
-extern AbrisState ab;
+thread_local extern AbrisState ab;
 
 /********** functions from module ABRTOOLS.C are common use *****************/
 uchar a_rb_corner(int16_t);

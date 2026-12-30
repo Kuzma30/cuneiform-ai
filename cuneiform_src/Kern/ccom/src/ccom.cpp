@@ -62,13 +62,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ccom_fun.h"
 #include "resource.h"
 // static dates
-static  CCOM_cont   top, tail;
-static  int32_t       num_containers = 0;
-static  int32_t       user_number    = 0xFFFF+1;
-static  Bool32      ccom_init=FALSE;
-static  Bool32      ccom_show_kill_mode=FALSE;
-static uint16_t              wHeightRC      = 0;
-static uint16_t              wLowRC         = CCOM_ERR_NO;
+thread_local static  CCOM_cont   top, tail;
+thread_local static  int32_t       num_containers = 0;
+thread_local static  int32_t       user_number    = 0xFFFF+1;
+thread_local static  Bool32      ccom_init=FALSE;
+thread_local static  Bool32      ccom_show_kill_mode=FALSE;
+thread_local static uint16_t              wHeightRC      = 0;
+thread_local static uint16_t              wLowRC         = CCOM_ERR_NO;
 
 // memory funct
 static void *   ccom_alloc(uint32_t len)   {
@@ -83,7 +83,7 @@ static void     ccom_free(void *ptr,uint32_t len) { free(ptr);};
 
 static inline void * my_alloc(uint32_t a0) { return ccom_alloc(a0); }
 static inline void my_free(void *a0, uint32_t a1) { ccom_free(a0, a1); }
-static Bool32 (*my_MakeLP)( RecRaster   *rRaster , uchar *lp, int16_t *lp_size, int16_t *numcomp)=NULL;
+thread_local static Bool32 (*my_MakeLP)( RecRaster   *rRaster , uchar *lp, int16_t *lp_size, int16_t *numcomp)=NULL;
 
 /////////////////////
 // common functions

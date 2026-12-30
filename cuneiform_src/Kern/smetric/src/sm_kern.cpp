@@ -73,9 +73,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "skewtrip.h"
 #include "compat_defs.h"
 /*------------own objects----------------------------------------------------*/
-static uint16_t      gwHeightRC = 0;      // Уникальный номер библиотеки в одном сеансе
-static uint16_t      gwLowRC    = ER_ROUGH_NONE;      // Ошибки в работе библиотеки
-static HANDLE      ghStorage  = NULL;   // Указатель на хранилище
+thread_local static uint16_t      gwHeightRC = 0;      // Уникальный номер библиотеки в одном сеансе
+thread_local static uint16_t      gwLowRC    = ER_ROUGH_NONE;      // Ошибки в работе библиотеки
+thread_local static HANDLE      ghStorage  = NULL;   // Указатель на хранилище
 /*------------own functions--------------------------------------------------*/
 /*------------extern functions------------------------------------------------*/
 Bool AM_InitComm (uint16_t wRltOwnCode);

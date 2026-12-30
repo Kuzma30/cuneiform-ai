@@ -72,10 +72,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "linestate.h"
 #include "status.h"
 
-extern uchar language;
+thread_local extern uchar language;
 //////////////////////////////////////////////////////////////////////////////////////
 //
-static uchar Only_symbols[257]={
+thread_local static uchar Only_symbols[257]={
 /*     0 1 2 3 4 5 6 7 8 9 a b c d e f  */
 /* 0*/ 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 /* 1*/ 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,

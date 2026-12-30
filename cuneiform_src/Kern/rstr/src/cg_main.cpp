@@ -128,45 +128,45 @@ typedef struct grup_struct grup;
 
  //extern char accent_tab[];
 
- uchar sticks_left_to_bad[]  =  {"  1/!|l1IJ)}[]"};  // 0,1st pos reserved for liga_i, liga_exm
+ thread_local uchar sticks_left_to_bad[]  =  {"  1/!|l1IJ)}[]"};  // 0,1st pos reserved for liga_i, liga_exm
 												    // 2nd	for turkish i_sans_accent - Nick 12.06.02
- uchar letters_left_to_bad[] =  {" nrvtcC(u<>\xec\x9c\xa8\x88\xf7\xaa\x8a\xab\xad\x8d\xaf\x8f\xe1\x91\xa3\x83"}; // 0th pos for sticks " nrvtcC(u<>ьЬиИчкКлнНпПсСгГ"
+ thread_local uchar letters_left_to_bad[] =  {" nrvtcC(u<>\xec\x9c\xa8\x88\xf7\xaa\x8a\xab\xad\x8d\xaf\x8f\xe1\x91\xa3\x83"}; // 0th pos for sticks " nrvtcC(u<>ьЬиИчкКлнНпПсСгГ"
 
- static char ltmp0[] = "kDPbh\xa2\x82\xad\x8d\xa8\x88\xaf\x8f\xaa\x8a\xac\x8c\xe6\x96\xe8\x98\xe9\x99\xee\x9e";
- static char ltmp1[] = "m"; /* m */
- static char ltmp2[] = "nm"; /* r */
- static char ltmp3[] = "w"; /* v */
- static char ltmp4[] = "u"; /* t */
- static char ltmp5[] = "ao"; /* c */
- static char ltmp6[] = "O6"; /* C */
- static char ltmp7[] = "oO\xae\x8e" "06"; /* ( */
- static char ltmp8[] = "w"; /* u */
- static char ltmp9[] = "od\xae"; /* < */
- static char ltmp10[] = "xX\xa6\x86\xe5"; /* > */
- static char ltmp11[] = "\xeb"; /* № */
- static char ltmp12[] = "\x9b"; /* ▄ */
- static char ltmp13[] = "\xac\xe8\xe9"; /* ш */
- static char ltmp14[] = "\x98\x99"; /* ╚ */
- static char ltmp15[] = "\xe8\xe9"; /* ў */
- static char ltmp16[] = "\xee"; /* ъ */
- static char ltmp17[] = "\x9e";
- static char ltmp18[] = "\xac"; /* ы */
- static char ltmp19[] = "\xe8\xe9\xee"; /* э */
- static char ltmp20[] = "\x98\x99\x9e"; /* ═ */
- static char ltmp21[] = "\xf5\xe8\xe9"; /* я */
- static char ltmp22[] = "\x98\x99"; /* ╧ */
- static char ltmp23[] = "\xae\xe4"; /* ё */
- static char ltmp24[] = "\x8e"; /* ╤ */
- static char ltmp25[] = "\xaf"; /* у */
- static char ltmp26[] = "\x8f"; /* ├ */
+ thread_local static char ltmp0[] = "kDPbh\xa2\x82\xad\x8d\xa8\x88\xaf\x8f\xaa\x8a\xac\x8c\xe6\x96\xe8\x98\xe9\x99\xee\x9e";
+ thread_local static char ltmp1[] = "m"; /* m */
+ thread_local static char ltmp2[] = "nm"; /* r */
+ thread_local static char ltmp3[] = "w"; /* v */
+ thread_local static char ltmp4[] = "u"; /* t */
+ thread_local static char ltmp5[] = "ao"; /* c */
+ thread_local static char ltmp6[] = "O6"; /* C */
+ thread_local static char ltmp7[] = "oO\xae\x8e" "06"; /* ( */
+ thread_local static char ltmp8[] = "w"; /* u */
+ thread_local static char ltmp9[] = "od\xae"; /* < */
+ thread_local static char ltmp10[] = "xX\xa6\x86\xe5"; /* > */
+ thread_local static char ltmp11[] = "\xeb"; /* № */
+ thread_local static char ltmp12[] = "\x9b"; /* ▄ */
+ thread_local static char ltmp13[] = "\xac\xe8\xe9"; /* ш */
+ thread_local static char ltmp14[] = "\x98\x99"; /* ╚ */
+ thread_local static char ltmp15[] = "\xe8\xe9"; /* ў */
+ thread_local static char ltmp16[] = "\xee"; /* ъ */
+ thread_local static char ltmp17[] = "\x9e";
+ thread_local static char ltmp18[] = "\xac"; /* ы */
+ thread_local static char ltmp19[] = "\xe8\xe9\xee"; /* э */
+ thread_local static char ltmp20[] = "\x98\x99\x9e"; /* ═ */
+ thread_local static char ltmp21[] = "\xf5\xe8\xe9"; /* я */
+ thread_local static char ltmp22[] = "\x98\x99"; /* ╧ */
+ thread_local static char ltmp23[] = "\xae\xe4"; /* ё */
+ thread_local static char ltmp24[] = "\x8e"; /* ╤ */
+ thread_local static char ltmp25[] = "\xaf"; /* у */
+ thread_local static char ltmp26[] = "\x8f"; /* ├ */
 
- static char *results_left_to_bad[] = {
+ thread_local static char *results_left_to_bad[] = {
          ltmp0, ltmp1, ltmp2, ltmp3, ltmp4, ltmp5, ltmp6, ltmp7, ltmp8, ltmp9,
          ltmp10, ltmp11, ltmp12, ltmp13, ltmp14, ltmp15, ltmp16, ltmp17, ltmp18, ltmp19,
          ltmp20, ltmp21, ltmp22, ltmp23, ltmp24, ltmp25, ltmp26
       };
 
- uchar prob_left_to_bad[] =
+ thread_local uchar prob_left_to_bad[] =
       { MAX_RO, MAX_RO, MAX_RO, MAX_RO, MAX_RO, MAX_RO, MAX_RO, MAX_RO, MAX_RO,
  //     stick   n       r       v       t       c       C       (       u
         MAX_RO, MAX_RO, MAX_RO, MAX_RO, 240, 240, MAX_RO, MAX_RO, MAX_RO,
@@ -179,48 +179,48 @@ typedef struct grup_struct grup;
 	1st pos reserved for liga_exm,
 	2-3 pos for turkish II_dot_accent, i_sans_accent 21.05.2002 E.P.
 */
- uchar sticks_right_to_bad[] =  {"1111/!|l1I[]"};
+ thread_local uchar sticks_right_to_bad[] =  {"1111/!|l1I[]"};
 
 
- uchar letters_right_to_bad[] = {" cJnNvt)u><\xa3\x83\xe1\x91\xe6\x96\xa8\x88\xf7\xad\x8d\xae\x8e\xaf\x8f\xaa\x8a\xab"};	// " cJnNvt)u><гГсСцЦиИчнНоОпПкКл"
+ thread_local uchar letters_right_to_bad[] = {" cJnNvt)u><\xa3\x83\xe1\x91\xe6\x96\xa8\x88\xf7\xad\x8d\xae\x8e\xaf\x8f\xaa\x8a\xab"};	// " cJnNvt)u><гГсСцЦиИчнНоОпПкКл"
                                                       // 0th pos for sticks
 
- static char tmp0[] = "dU\xab\x8b\xac\x8c\xad\x8d\xa8\x88\xaf\x8f\xe8\x98\xeb\x9b";
- static char tmp1[] = "k"; /* c */
- static char tmp2[] = "U"; /* J */
- static char tmp3[] = "m"; /* n */
- static char tmp4[] = "W"; /* N */
- static char tmp5[] = "w"; /* v */
- static char tmp6[] = "u"; /* t */
- static char tmp7[] = "oO\xae\x8e" "0"; /* ) */
- static char tmp8[] = "w"; /* u */
- static char tmp9[] = "bop6D\xae\xe0"; /* > */
- static char tmp10[] = "kxX\xaa\x8a\xa6\x86\xe5\x95"; /* < */
- static char tmp11[] = "\xe2"; /* г */
- static char tmp12[] = "\x92"; /* Г */
- static char tmp13[] = "\xaa\xa6"; /* с */
- static char tmp14[] = "\x8a\x86"; /* С */
- static char tmp15[] = "\xe9"; /* ц */
- static char tmp16[] = "\x99"; /* ц */
- static char tmp17[] = "\xac\xe8"; /* ў */
- static char tmp18[] = "\x98"; /* И */
- static char tmp19[] = "\xe8"; /* ў */
- static char tmp20[] = "\xe8"; /* н */
- static char tmp21[] = "\x98"; /* Н */
- static char tmp22[] = "\xee"; /* о */
- static char tmp23[] = "\x9e"; /* О */
- static char tmp24[] = "\xf5\xe8"; /* п */
- static char tmp25[] = "\x98"; /* П */
- static char tmp26[] = "\xa6"; /* к */
- static char tmp27[] = "\x86"; /* К */
- static char tmp28[] = "\xac"; /* л */
+ thread_local static char tmp0[] = "dU\xab\x8b\xac\x8c\xad\x8d\xa8\x88\xaf\x8f\xe8\x98\xeb\x9b";
+ thread_local static char tmp1[] = "k"; /* c */
+ thread_local static char tmp2[] = "U"; /* J */
+ thread_local static char tmp3[] = "m"; /* n */
+ thread_local static char tmp4[] = "W"; /* N */
+ thread_local static char tmp5[] = "w"; /* v */
+ thread_local static char tmp6[] = "u"; /* t */
+ thread_local static char tmp7[] = "oO\xae\x8e" "0"; /* ) */
+ thread_local static char tmp8[] = "w"; /* u */
+ thread_local static char tmp9[] = "bop6D\xae\xe0"; /* > */
+ thread_local static char tmp10[] = "kxX\xaa\x8a\xa6\x86\xe5\x95"; /* < */
+ thread_local static char tmp11[] = "\xe2"; /* г */
+ thread_local static char tmp12[] = "\x92"; /* Г */
+ thread_local static char tmp13[] = "\xaa\xa6"; /* с */
+ thread_local static char tmp14[] = "\x8a\x86"; /* С */
+ thread_local static char tmp15[] = "\xe9"; /* ц */
+ thread_local static char tmp16[] = "\x99"; /* ц */
+ thread_local static char tmp17[] = "\xac\xe8"; /* ў */
+ thread_local static char tmp18[] = "\x98"; /* И */
+ thread_local static char tmp19[] = "\xe8"; /* ў */
+ thread_local static char tmp20[] = "\xe8"; /* н */
+ thread_local static char tmp21[] = "\x98"; /* Н */
+ thread_local static char tmp22[] = "\xee"; /* о */
+ thread_local static char tmp23[] = "\x9e"; /* О */
+ thread_local static char tmp24[] = "\xf5\xe8"; /* п */
+ thread_local static char tmp25[] = "\x98"; /* П */
+ thread_local static char tmp26[] = "\xa6"; /* к */
+ thread_local static char tmp27[] = "\x86"; /* К */
+ thread_local static char tmp28[] = "\xac"; /* л */
 
- static char *results_right_to_bad[] =
+ thread_local static char *results_right_to_bad[] =
    {tmp0, tmp1, tmp2, tmp3, tmp4, tmp5, tmp6, tmp7, tmp8, tmp9,
     tmp10, tmp11, tmp12, tmp13 ,tmp14 ,tmp15, tmp16, tmp17, tmp18, tmp19,
     tmp20, tmp21, tmp22, tmp23 ,tmp24 ,tmp25, tmp26, tmp27, tmp28};
  //  к   К   л
- uchar prob_right_to_bad[] =
+ thread_local uchar prob_right_to_bad[] =
       { MAX_RO, MAX_RO, MAX_RO, MAX_RO, MAX_RO, MAX_RO, MAX_RO, MAX_RO, MAX_RO,
  //     stick   c       J       n       N       v       t       )       u
         MAX_RO, MAX_RO, MAX_RO, MAX_RO, 240, 240, MAX_RO, MAX_RO, 240, 240,
@@ -231,25 +231,25 @@ typedef struct grup_struct grup;
 constexpr auto RESLEN = 26; //максимальная длина пересечения results_left_to_bad и
                   // results_right_to_bad
 
- static uchar  left_to_bad[] = {" /!l1IJ)}]cCnrvt\xa3\x83\xe1\xf7\x91\xe7(u<>\xec\x9c\xaf\x8f|\x0"}; // 0 =>liga_exm.  10.09.2000 E.P.
- static uchar right_to_bad[] = {"/|!l1I]nvt)u><\xa3\x83\xf7\xaf\x8f\xe1\x91\xaa\x8a\xe6\x96\xe7\xae\x8e\x0"};
- static uchar       sticks[] = {"  1lI1]!"}; // 0,1 -> liga_i,liga_exm // 08.09.2000 E.P.
+ thread_local static uchar  left_to_bad[] = {" /!l1IJ)}]cCnrvt\xa3\x83\xe1\xf7\x91\xe7(u<>\xec\x9c\xaf\x8f|\x0"}; // 0 =>liga_exm.  10.09.2000 E.P.
+ thread_local static uchar right_to_bad[] = {"/|!l1I]nvt)u><\xa3\x83\xf7\xaf\x8f\xe1\x91\xaa\x8a\xe6\x96\xe7\xae\x8e\x0"};
+ thread_local static uchar       sticks[] = {"  1lI1]!"}; // 0,1 -> liga_i,liga_exm // 08.09.2000 E.P.
 											// 2 -> turkish i_sans_accent	Nick 12.06.02
- static uchar  left_to_dust[] = {"\xab\xae\xe7" "1!"};
- static uchar right_to_dust[] = {"\xa3\x83\xae\xa8\xe7!"};
+ thread_local static uchar  left_to_dust[] = {"\xab\xae\xe7" "1!"};
+ thread_local static uchar right_to_dust[] = {"\xa3\x83\xae\xa8\xe7!"};
 
- static uchar unify_width[] =   //символы "стандартной" ширины
+ thread_local static uchar unify_width[] =   //символы "стандартной" ширины
   {"023456789\xa0\xa1\xa2\xa3\xa5\xa7\xa8\xaa\xab\xad\xae\xaf\xe0\xe1\xe2\xe3\xe4\xe5\xe6\xe7\xea\xec\xed\xef\x80\x81\x82\x83\x85\x87\x88\x8a\x8b\x8d\x8e\x8f\x90\x91\x92\x93\x94\x95\x96\x97\x9a\x9c\x9d\x9f\xf0\xf1\xf7\xf8\xfd"};
 
- CutGlueState cgs;
- static int16_t        blank; //ширина пробела
- static int16_t ps3;          // 1/3 высоты строчной буквы
- static int16_t sym_dist=0;   //среднее расстояние между символами
- static int16_t line_sym_width=0;  //средняя ширина символа в строке
- static int16_t cut_width=0;  //при ширине > cut_width можно резать
+ thread_local CutGlueState cgs;
+ thread_local static int16_t        blank; //ширина пробела
+ thread_local static int16_t ps3;          // 1/3 высоты строчной буквы
+ thread_local static int16_t sym_dist=0;   //среднее расстояние между символами
+ thread_local static int16_t line_sym_width=0;  //средняя ширина символа в строке
+ thread_local static int16_t cut_width=0;  //при ширине > cut_width можно резать
 
 
- static uchar trg;              //порог для склеивания
+ thread_local static uchar trg;              //порог для склеивания
 
 // char bs_cut_en=0;
 
@@ -3056,7 +3056,7 @@ static uchar accept_vers(char *s, struct cut_elm *cut_list,
                    //версии сегмента (i2,i0), его левой и правой частей
   int16_t pen=0;       //штраф: в пользу сборки >0, в пользу разрезания <0
   int16_t ip=secr->px;                   //предыдущая точка оптимального пути
-  static char except[]="(by exception)", rule[]="";
+  thread_local static char except[]="(by exception)", rule[]="";
   char *reason=except;
 
   if (!secr->versm.flg)
@@ -3744,12 +3744,12 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
  uchar  p1, pans, porg;
  char *pmsg,madeBOX;
 
- static char ms220ready[]={"m > 220 --> ready"};
- static char msw3ready[]={"w <= 3  --> ready"};
- static char msf170bef[]={"f supports i,j"};
- static char msnat220[]={"native >220 --> ready"};
- static char ms29500[]={"stick > 29500"};
- static char msingl[]={"single nondiscrim ready"};
+ thread_local static char ms220ready[]={"m > 220 --> ready"};
+ thread_local static char msw3ready[]={"w <= 3  --> ready"};
+ thread_local static char msf170bef[]={"f supports i,j"};
+ thread_local static char msnat220[]={"native >220 --> ready"};
+ thread_local static char ms29500[]={"stick > 29500"};
+ thread_local static char msingl[]={"single nondiscrim ready"};
 
   if (is_dust(B1))  return 0;
 

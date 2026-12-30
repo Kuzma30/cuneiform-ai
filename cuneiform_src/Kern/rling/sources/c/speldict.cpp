@@ -109,18 +109,18 @@ constexpr auto HAVE_BLANK = 2;
 
 /* -- Data -- */
 
-static PTDictState dictInfo; /* dictionary control structure  */
+thread_local static PTDictState dictInfo; /* dictionary control structure  */
 
-static KEYTYPE *wptr; /* pointer to working word       */
-static int16_t rest; /* lth of word rest              */
-static int16_t cnt; /* character counter             */
-static TShiftType lthorshift; /* lth of curr VERTV or shift to */
+thread_local static KEYTYPE *wptr; /* pointer to working word       */
+thread_local static int16_t rest; /* lth of word rest              */
+thread_local static int16_t cnt; /* character counter             */
+thread_local static TShiftType lthorshift; /* lth of curr VERTV or shift to */
 
-static int16_t poslevel; /* current level in pos. tree if indpos==1  */
-static int16_t indpos; /* 1-ndptr points to pos. tree,0-otherwise  */
-static int16_t maxlevel; /* max num of level in current pos. tree    */
+thread_local static int16_t poslevel; /* current level in pos. tree if indpos==1  */
+thread_local static int16_t indpos; /* 1-ndptr points to pos. tree,0-otherwise  */
+thread_local static int16_t maxlevel; /* max num of level in current pos. tree    */
 
-static uchar *ndptr; /* pointer to current vertex in  */
+thread_local static uchar *ndptr; /* pointer to current vertex in  */
 
 /*************************************************************************/
 /*              Macros & constants insted of Bit Fields.                 */

@@ -54,7 +54,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-static uchar *english_voc[]={
+thread_local static uchar *english_voc[]={
   (uchar*)("at")  ,          (uchar*)("on")  ,
   (uchar*)("pro") ,          (uchar*)("more"),
   (uchar*)("an")  ,          (uchar*)("mr")  ,
@@ -91,7 +91,7 @@ static uchar *english_voc[]={
   (uchar*)("cashe"),
   (uchar*)("\0") // end of word list
 };
-static uchar *russian_voc[]={
+thread_local static uchar *russian_voc[]={
   (uchar*)("\xaa\xa0\xaa"),            (uchar*)("\xa5\xa3\xae"),
   (uchar*)("\xa7\xa0"),             (uchar*)("\xe2\xa0\xaa"),
   (uchar*)("\xad\xa0"),             (uchar*)("\xad\xa5"),
@@ -113,13 +113,13 @@ static uchar *russian_voc[]={
   (uchar*)("\xaa\xe2\xae"),
   (uchar*)("\0") // end of word list
 };
-static uchar *english_voc_all[]={
+thread_local static uchar *english_voc_all[]={
 (uchar*)("for"),
 (uchar*)("ole"),
 (uchar*)("win"),
 (uchar*)("\0")
 };
-static uchar *russian_voc_all[]={
+thread_local static uchar *russian_voc_all[]={
 (uchar*)("\xe8\xeb\xe8"),
 (uchar*)("\xeb\xe5\xf2"),
 (uchar*)("\xf1\xe8\xeb"),
@@ -134,7 +134,7 @@ static uchar *russian_voc_all[]={
 (uchar*)("\0")
 };
 
-static uchar *russian_voc_short[]={
+thread_local static uchar *russian_voc_short[]={
 (uchar*)("\xf2\xfb\xf1"),
 (uchar*)("\xf1\xee\xf7"),
 (uchar*)("\xf1\xf2\xf0"),

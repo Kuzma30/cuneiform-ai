@@ -75,8 +75,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 constexpr auto WORDMAX = 100;
-struct word_inf {cell *c; int16_t dens,n;} static bld[WORDMAX];
-static int16_t nw;
+thread_local struct word_inf {cell *c; int16_t dens,n;} static bld[WORDMAX];
+thread_local static int16_t nw;
 
 static void italic(cell *);
 static int16_t linerev(int16_t,int16_t *);
@@ -89,9 +89,9 @@ static int16_t dens_let(cell *);
 static int16_t pitch();
 
 // RCM.C
-static uchar bad_italic[]="03\x87\x8e\x91\x9d\xa5\xa7\xae\xe1\xed" "eocOC"; // a g m u..."03гнящЕГНЯЩeocOC"
-static uchar nei_italic[]="02356789()%\x87\x8e\x91\x9d\xa5\xa7\xa9\xae\xe1\xed";	// "02356789()%гнящЕГИНЯЩ"
-static uchar one_italic[]="\xa2\xaa";	// "БЙ"
+thread_local static uchar bad_italic[]="03\x87\x8e\x91\x9d\xa5\xa7\xae\xe1\xed" "eocOC"; // a g m u..."03гнящЕГНЯЩeocOC"
+thread_local static uchar nei_italic[]="02356789()%\x87\x8e\x91\x9d\xa5\xa7\xa9\xae\xe1\xed";	// "02356789()%гнящЕГИНЯЩ"
+thread_local static uchar one_italic[]="\xa2\xaa";	// "БЙ"
 
 #define STAT_PIT
 #ifdef  STAT_PIT
@@ -102,12 +102,12 @@ struct B { int16_t mid; // Е═Ю═╙Б╔Ю╗АБ╗╙═
            };
 typedef struct B STAT;
 
-static STAT    stat_tabgi[256];
-static STAT    stat_tabss[256];
-static STAT    stat_tabgs[256];
-static STAT    stat_tabcr[256];
-static STAT    stat_tabmd[256];
-static STAT *  stat_tab;
+thread_local static STAT    stat_tabgi[256];
+thread_local static STAT    stat_tabss[256];
+thread_local static STAT    stat_tabgs[256];
+thread_local static STAT    stat_tabcr[256];
+thread_local static STAT    stat_tabmd[256];
+thread_local static STAT *  stat_tab;
 
 #endif
 
@@ -127,8 +127,8 @@ void font_let()
 
  }
 
-static uchar twinsl[]={"cCpPsSvVwVxXzZ0O1l"};
-static uchar twinsr[]={"\xa2\x82\xa3\x83\xa4\x84\xa6\x86\xa7\x87\xa8\x88\xa9\x89\xaa\x8a\xab\x8b\xac\x8c\xad\x8d\xae\x8e\xaf\x8f\xe0\x90\xe1\x91\xe2\x92\xe3\x93\xe4\x94\xe5\x95\xe6\x96\xe7\x97\xe8\x98\xe9\x99\xea\x9a\xeb\x9b\xec\x9c\xed\x9d\xee\x9e\xef\x9f"};
+thread_local static uchar twinsl[]={"cCpPsSvVwVxXzZ0O1l"};
+thread_local static uchar twinsr[]={"\xa2\x82\xa3\x83\xa4\x84\xa6\x86\xa7\x87\xa8\x88\xa9\x89\xaa\x8a\xab\x8b\xac\x8c\xad\x8d\xae\x8e\xaf\x8f\xe0\x90\xe1\x91\xe2\x92\xe3\x93\xe4\x94\xe5\x95\xe6\x96\xe7\x97\xe8\x98\xe9\x99\xea\x9a\xeb\x9b\xec\x9c\xed\x9d\xee\x9e\xef\x9f"};
 //				      "БбЦцДдФфГгХхИиЙйКкЛлМмНнОоПпЯяРрСсТтУуЖжВвЬьЫыЗзШшЭэЩщЧчЪъ
 
 constexpr auto NVAR = 256; // Valdemar & Oleg
@@ -139,8 +139,8 @@ constexpr auto f_italic_lst = 20;
 #define PROBMIN      30000
 #define DPROB        500
 
-static uchar solid_italic[]="\xf0\xf1\xf5\xf7\xf8\xfd"; // a g m u...
-static uchar strong_italic[]="\xf0\xf1\xf5\xf7\xf8"; // a is not strong
+thread_local static uchar solid_italic[]="\xf0\xf1\xf5\xf7\xf8\xfd"; // a g m u...
+thread_local static uchar strong_italic[]="\xf0\xf1\xf5\xf7\xf8"; // a is not strong
 //static uchar non_inclinable_letters[]="▒А▌╝═";
 static void italic(cell *c)
  {
@@ -291,7 +291,7 @@ return;
 
 // рЮАКХЖЮ ХМТНПЛХПСЕР Н БНГЛНФМНЛ ПЮЯОНКНФЕМХХ 'ГЮБХРСЬЕЙ' МЮ ЙНМЖЮУ АСЙБ.
 // нМХ ЛНЦСР ПЮЯОНКЮЦЮРЭЯЪ ЯОПЮБЮ-0x01 Х/ХКХ ЯКЕБЮ-0x02 НР АСЙБШ
-static char tabincl[256]={
+thread_local static char tabincl[256]={
         0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,    // 0  - 23
         0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,    // 24 - 47
 //                        ! " # $ % & ' ( ) * + , - . /
@@ -407,7 +407,7 @@ constexpr auto HSER = 2;
 
 // ▓═║╝╗Ф═ ╗╜Д╝Ю╛╗ЮЦ╔Б ╝ ╒╝╖╛╝╕╜╝╛ Ю═А╞╝╚╝╕╔╜╗╗ А╔Ю╗Д╝╒ ╜═ ║Ц╙╒╔
 // ▌╜╗ ╛╝ёЦБ Ю═╞╝╚╝ё═БЛАО ╒ ╜╗╕╜╔╘-0x01 ╗/╗╚╗ ╒╔ЮЕ╜╔╘-0x02 Г═АБ╗ ║Ц╙╒К
-static char tabserif[256]={
+thread_local static char tabserif[256]={
         0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,        //  0-23
         0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,        // 24-47
 //                        ! " # $ % & ' ( ) * + , - . /
@@ -473,7 +473,7 @@ static void serif(cell *c)
  if (n1<n2) c->font|=c_fp_gelv;
  }
 
-static int16_t averwid;
+thread_local static int16_t averwid;
 
 constexpr auto LSTRMAX = 300;
 constexpr auto LSTRMIN = 5;
@@ -487,9 +487,9 @@ constexpr auto NCUTMAX = 5;
 constexpr auto NTHLMAX = 3;
 constexpr auto DELTMAX = 4;
 
-static int16_t total_pitch=0;  // =0 Nick 04.01.2002
-static int16_t base_prevstr=0; // =0 Nick 04.01.2002
-static int16_t kegl_prevstr=0; // =0 Nick 04.01.2002
+thread_local static int16_t total_pitch=0;  // =0 Nick 04.01.2002
+thread_local static int16_t base_prevstr=0; // =0 Nick 04.01.2002
+thread_local static int16_t kegl_prevstr=0; // =0 Nick 04.01.2002
 
 void checkpitch()
  {
@@ -1092,7 +1092,7 @@ static char tabpos[256]={
 // ___________ 1 2 3
 // ___________     3
 //
-static char tabpos[256]={
+thread_local static char tabpos[256]={
         0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,     //  0-23
         0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,     // 24-47
 //                        ! " # $ % & ' ( ) * + , - . /
@@ -1244,7 +1244,7 @@ if(0)
 }
  }
 
-static char aver_dens;
+thread_local static char aver_dens;
 
 void avdens()
  {
@@ -1413,7 +1413,7 @@ static char tabmd[256]={
 // ПЮГМШУ РХОНБ ЬПХТРНБ.
 
 //  еЯКХ ЬПХТР ХЛЕЕР РХО 'ХРЮКХЙ'.
-static char tabgi[256]={
+thread_local static char tabgi[256]={
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
     0,0,0,0,0,0,0,0,0,0,0,0,1,-7,-1,0,0,0,0,0,0,0,0,-9,
 //                    ! " # $  %  & ' ( ) * + , - .  /
@@ -1443,7 +1443,7 @@ static char tabgi[256]={
 
 // └═╚╔╔ ╗╓ЦБ ╛═АА╗╒К ╔А╚╗ ХЮ╗ДБ █┘ ┬▓─▀┬┼.
 //  ≤╗Ю╗╜═ ║Ц╙╒К ╜╔╝╞Ю╔╓╔╚╔╜═. ≤Ю╗ДБ А╔Ю╗Д╜К╘.
-static char tabss[256]={
+thread_local static char tabss[256]={
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
     0,0,0,0,0,0,0,0,0,0,0,0,2,-7,1,0,0,0,0,0,0,0,0,-8,
 //                    ! " # $  % & ' ( ) * + , - .  /
@@ -1471,7 +1471,7 @@ static char tabss[256]={
 
 
 //  ≤╗Ю╗╜═ ║Ц╙╒К ╜╔╝╞Ю╔╓╔╚╔╜═. ≤Ю╗ДБ █┘ А╔Ю╗Д╜К╘.
-static char tabgs[256]={
+thread_local static char tabgs[256]={
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
     0,0,0,0,0,0,0,0,0,0,0,0,1,-7,-1,0,0,0,0,0,0,0,0,-11,
 //                    ! " # $  %  & ' ( ) * + , - .  /
@@ -1500,7 +1500,7 @@ static char tabgs[256]={
 
 
 //   . ≤╗Ю╗╜═ ║Ц╙╒К ║╝╚ЛХ╔ Г╔╛ Ю═╖╛╔Ю ╙╔ё╚О.
-static char tabcr[256]={
+thread_local static char tabcr[256]={
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
     0,0,0,0,0,0,0,0,0,0,0,0,1,-7,-1,0,0,0,0,0,0,0,0,-8,
 //                    ! " # $  %  & ' ( ) * + , - .  /
@@ -1528,7 +1528,7 @@ static char tabcr[256]={
 
 
 //  . ≤╗Ю╗╜═ ║Ц╙╒К ╛╔╜ЛХ╔ ╗╚╗ Ю═╒╜╝ Ю═╖╛╔ЮЦ ╙╔ё╚О.
-static char tabmd[256]={
+thread_local static char tabmd[256]={
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
     0,0,0,0,0,0,0,0,0,0,0,0,2,-7,-1,0,0,0,0,0,0,0,0,-8,
 //                    ! " # $  %  & ' ( ) * + , - .  /

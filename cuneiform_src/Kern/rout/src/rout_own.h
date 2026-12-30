@@ -127,7 +127,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // Отладочная опция для проверки межмодульных связей
 
 // Параметры инициализации и мой код ошибки
-extern uint16_t gwLowRC_rout;
+thread_local extern uint16_t gwLowRC_rout;
 
 // Язык распознавания, см. lang_def.h
 
@@ -318,7 +318,7 @@ struct RoutOptions
     char TableTextSeparators[8] = "";
     long TableTextOptions = ROUT_TABLE_TEXT_INCLUDED | ROUT_TABLE_TEXT_ALIGN_COLUMNS | 0;
 };
-extern RoutOptions rout_opt;
+thread_local extern RoutOptions rout_opt;
 
 // The output buffer; defined in rout_dll.cpp.
 struct RoutMemory
@@ -330,7 +330,7 @@ struct RoutMemory
     Byte *MemEnd = 0;
     Byte *MemCur = 0;
 };
-extern RoutMemory rout_mem;
+thread_local extern RoutMemory rout_mem;
 
 // Code conversion tables; defined in rout_dll.cpp.
 struct RoutCodes
@@ -340,7 +340,7 @@ struct RoutCodes
     uchar **TigerToUserCharSet = NULL;
     Byte AlphabetTable[256] = {};
 };
-extern RoutCodes rout_codes;
+thread_local extern RoutCodes rout_codes;
 
 // Walk over the CED page being written out; defined in rout_dll.cpp.
 struct RoutBrowse
@@ -374,7 +374,7 @@ struct RoutBrowse
     long PictureLength = 0;
     EDSIZE PictureGoal = {};
 };
-extern RoutBrowse rout_br;
+thread_local extern RoutBrowse rout_br;
 
 //*****************************************************************
 // Конец глобальных данных

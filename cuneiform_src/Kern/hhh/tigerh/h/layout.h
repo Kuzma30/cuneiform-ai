@@ -514,7 +514,7 @@ struct BlockLists
     BLOCK *pBottomBlocksList = NULL;
     int nNextBlockNumber = 0;
 };
-extern BlockLists blocks_st;
+thread_local extern BlockLists blocks_st;
 
 Bool RectIsCrossed (RECTANGLE *p, RECTANGLE *q);
 void RectAsgPlus (RECTANGLE *p, RECTANGLE *q);
@@ -670,7 +670,7 @@ struct LayoutParams
     int16_t nIncline = 0;                       // page incline (2048 scale)
     Bool bOptionBusinessCardsLayout = FALSE;
 };
-extern LayoutParams lt_par;
+thread_local extern LayoutParams lt_par;
 
 
 

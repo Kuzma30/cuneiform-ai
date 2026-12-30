@@ -66,27 +66,27 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "mainpic.h"
 #include <vector>
 
-uint32_t nComps;
-uint16_t pHystogram[MaxHeightOfLetter];
-uint32_t nPics;
-CCOM_comp * pPics;
-uint32_t nAverageHeight;
-int my_upper;
-int my_left;
-int my_bottom;
-int my_right;
-char tmp_str[200];
-static const char * file_name;
-static Handle resFile_comp;
-static Handle logFile_comp;
-static Handle resFile_pict;
-static Handle logFile_pict;
-static Handle resFile_blocks;
-static Handle logFile_blocks;
+thread_local uint32_t nComps;
+thread_local uint16_t pHystogram[MaxHeightOfLetter];
+thread_local uint32_t nPics;
+thread_local CCOM_comp * pPics;
+thread_local uint32_t nAverageHeight;
+thread_local int my_upper;
+thread_local int my_left;
+thread_local int my_bottom;
+thread_local int my_right;
+thread_local char tmp_str[200];
+thread_local static const char * file_name;
+thread_local static Handle resFile_comp;
+thread_local static Handle logFile_comp;
+thread_local static Handle resFile_pict;
+thread_local static Handle logFile_pict;
+thread_local static Handle resFile_blocks;
+thread_local static Handle logFile_blocks;
 
 // Storage behind pPics/nPics (mainpic.h); code that deletes entries
 // shifts pPics in place and decrements nPics, so the size is re-synced.
-static std::vector<CCOM_comp> picsStore;
+thread_local static std::vector<CCOM_comp> picsStore;
 static void AddPic(const CCOM_comp &c)
 {
 	picsStore.resize(nPics);

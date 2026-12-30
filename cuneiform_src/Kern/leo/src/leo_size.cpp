@@ -158,26 +158,26 @@ constexpr auto MIN_STAT_ONE = 1; // need for one letter stat.
 #include "std.h"
 
 
-static int allHeights[MAX_HEIGHT];
-static int allWidthes[MAX_WIDTH];
-static int allCount=0;
-static int letCount[256];
+thread_local static int allHeights[MAX_HEIGHT];
+thread_local static int allWidthes[MAX_WIDTH];
+thread_local static int allCount=0;
+thread_local static int letCount[256];
 
 // 6.10.1998 - Nick
-static int allMetka[MAX_HEIGHT];
+thread_local static int allMetka[MAX_HEIGHT];
 constexpr auto METKA_DIGIT = 1;
 constexpr auto METKA_LETTER = 2;
 //
 
- static int allSize=0;
- static int allLetter=0;
+ thread_local static int allSize=0;
+ thread_local static int allLetter=0;
  typedef struct tagLetInfo {
 	 int name;
      int width;
 	 int height;
 	 int cluster;
  } LetInfo;
- static LetInfo *letInfo=NULL;
+ thread_local static LetInfo *letInfo=NULL;
 
 //////////////////
 LEO_FUNC(void) LEO_ClearStat(void)
@@ -456,7 +456,7 @@ int *mysteck;
 //;*****  h<w ==> p=128 - (64*h)/w    ******
 typedef struct { int pmin,pmax;} PROP_STR;
 
-static PROP_STR letters_prop_table_rus[256]={
+thread_local static PROP_STR letters_prop_table_rus[256]={
         1,127,
         1,127,
         1,127,
@@ -715,8 +715,8 @@ static PROP_STR letters_prop_table_rus[256]={
         1,127 //
               };
 
-static int32_t leo_narrow, leo_narrow_pen;
-extern uchar leo_alpha_type;
+thread_local static int32_t leo_narrow, leo_narrow_pen;
+thread_local extern uchar leo_alpha_type;
 #include "alphaset.h"
 
 void leo_sizes_init_stat(void)

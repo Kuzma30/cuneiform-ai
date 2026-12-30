@@ -66,14 +66,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "memops.h"
 
 
-static  TImageOpen  __f_op = NULL;
-static  TImageRead  __f_rd = NULL;
-static  TImageClose __f_cl = NULL;
+thread_local static  TImageOpen  __f_op = NULL;
+thread_local static  TImageRead  __f_rd = NULL;
+thread_local static  TImageClose __f_cl = NULL;
 
 //*******************Rom********************
-   static RomBubble* Romptr;// = new RomBubble ;
+   thread_local static RomBubble* Romptr;// = new RomBubble ;
    //Romptr->next = NULL;
-   static RomBubble* Romptr3 = Romptr;
+   thread_local static RomBubble* Romptr3 = Romptr;
    //div_t div_result;
 //******************************************
 

@@ -116,7 +116,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 /* ------------------------------------------------------------------ */
 
-static byte tab_alphas [256] =
+thread_local static byte tab_alphas [256] =
 {
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,    // 0
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,    // 10

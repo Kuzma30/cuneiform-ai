@@ -157,7 +157,7 @@ extern int32_t read_all_vtab(int16_t seqn, char *p);
 
 /* -- Data -- */
 
-RlingDicts rl_dicts;
+thread_local RlingDicts rl_dicts;
 /*-----------------17-02-93 02:49pm-----------------
  Global work pointer to static dictionary control structure.
  --------------------------------------------------*/

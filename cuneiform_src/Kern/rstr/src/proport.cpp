@@ -72,7 +72,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //
 //
 
-extern uchar * letters_pidx_table;
+thread_local extern uchar * letters_pidx_table;
 
 void v2_pidx_crit (cell *c)
 {

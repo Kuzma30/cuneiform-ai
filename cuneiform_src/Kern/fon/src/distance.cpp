@@ -83,7 +83,7 @@ constexpr auto MAX_ALT = 5;
 #include "fonrec.h"
 #include "ctbdefs.h"
 #include "ligas.h"    // 13.09.2000
-extern uchar language;
+thread_local extern uchar language;
 
 int16_t RazmazHalf(uchar *bSource, uchar *bDest, int16_t xbit, int16_t yrow);
 ///////////////////////
@@ -92,7 +92,7 @@ int16_t RazmazHalf(uchar *bSource, uchar *bDest, int16_t xbit, int16_t yrow);
 //
 
 #ifdef OLEG_ACC
-static int sign_tab[513] = { 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, // 0
+thread_local static int sign_tab[513] = { 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, // 0
 		2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, // 1
 		2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, // 2
 		2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, // 3
@@ -125,7 +125,7 @@ static int sign_tab[513] = { 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, // 
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // e
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 // f
 		};
-static int *sign;
+thread_local static int *sign;
 #include "array1.h"
 static int DistToWelet(puchar r, int fullByte, int w, int h, welet * wl,
 		int xo, int yo, int porog, int dist1) {
@@ -183,7 +183,7 @@ static int DistToWelet(puchar r, int fullByte, int w, int h, welet * wl,
 //
 // штрафуем точки cluster's
 //
-static int sig_tab[513] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 0
+thread_local static int sig_tab[513] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 0
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 1
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 2
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 3
@@ -775,8 +775,8 @@ static int16_t CheckLetter(int16_t w, int16_t h, uchar *buf, uchar *bufrazmaz,
 }
 
 ///////////////////////
-static uchar buf[REC_MAX_RASTER_SIZE];
-static uchar bufrazmaz[REC_MAX_RASTER_SIZE];
+thread_local static uchar buf[REC_MAX_RASTER_SIZE];
+thread_local static uchar bufrazmaz[REC_MAX_RASTER_SIZE];
 static uchar const mask0[8] = { 255, 128, 192, 224, 240, 248, 252, 254 };
 //////////////
 int16_t RecogClu(uchar *rast, int16_t xbyte, int16_t xbit, int16_t yrow, RECRESULT *recres,
@@ -1023,7 +1023,7 @@ static int AddTestRecogCollection( uchar *rast,int xbit,int yrow,
 ///////////////////////
 
 ///////////////////////////
-static uchar *tmpBufScale = NULL;
+thread_local static uchar *tmpBufScale = NULL;
 
 void EndScale(void) {
 	if (tmpBufScale)

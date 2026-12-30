@@ -451,7 +451,7 @@ namespace {
 
 // the places of the words another reading has (PUMA_XTakeWords): not the
 // first language's to mend
-std::vector<Box> known_elsewhere;
+thread_local std::vector<Box> known_elsewhere;
 
 // A piece of a word: at the end of a line with a hyphen (or the ~ of a
 // letter not known, as where the picture cuts the line), or the start of

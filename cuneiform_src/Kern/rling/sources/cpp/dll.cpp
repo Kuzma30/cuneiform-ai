@@ -77,10 +77,10 @@
 #include <memory>
 
 //////////////////////////////////////////////////////////////////GLOBAL VARIABLES
-static uint16_t gwHeightRC = 0;
-static uint16_t gwLowRC = 0;
-static Handle ghInst = NULL;
-std::unique_ptr<SpellChecker> Control_crl;
+thread_local static uint16_t gwHeightRC = 0;
+thread_local static uint16_t gwLowRC = 0;
+thread_local static Handle ghInst = NULL;
+thread_local std::unique_ptr<SpellChecker> Control_crl;
 ///////////////////////////////////////////////////////////////////////////////////
 void SetReturnCode_rling(uint16_t rc);
 ///////////////////////////////////////////////////////////////////////////////////
@@ -151,7 +151,7 @@ RLINGS_FUNC(char *) RLINGS_GetReturnString(uint32_t dwError)
 #endif
 {
 	uint16_t rc = (uint16_t)(dwError & 0xFFFF) + IDS_RLING_ERR_NO;
-	static char szBuffer[512];
+	thread_local static char szBuffer[512];
 
 	if( dwError >> 16 != gwHeightRC)
 	gwLowRC = IDS_RLING_ERR_NOTIMPLEMENT;

@@ -69,7 +69,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rsdefines.h"
 #include "rsfunc.h"
 
-static RSCBProgressPoints ProgressPoints = {NULL};
+thread_local static RSCBProgressPoints ProgressPoints = {NULL};
 //////////////////////////////////////////////////////////////////////////////////////
 //
 Bool32 SetCBProgressPoints(void * pData)

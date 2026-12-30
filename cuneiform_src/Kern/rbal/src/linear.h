@@ -155,7 +155,7 @@ struct BalState
     uchar let_to_dust;
     bas_ln all_bases[32];
 };
-extern BalState bal;
+thread_local extern BalState bal;
 
 #define cpsu(i)  ((((i)<3) && ((i)>-3))? i : ((i) * 26 / DPs))
 #define cpsau(i)  ((i) * 26 / DPs)
@@ -237,4 +237,4 @@ struct RbalInput
     int16_t (*RSTR_skew_corr)(CSTR_line ln, int16_t pool_src) = NULL;
     int16_t (*RSTR_rast_is_BOX_solid)(CSTR_rast B1, int16_t scale) = NULL;
 };
-extern RbalInput rb_in;
+thread_local extern RbalInput rb_in;

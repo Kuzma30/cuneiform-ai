@@ -74,7 +74,7 @@ struct ExtrParams
     uint16_t image_disp_byte = 0, image_disp_end = 0;
     uchar image_disp_mask = 0;
 };
-extern ExtrParams ex_par;
+thread_local extern ExtrParams ex_par;
 
 // The component being built and its work buffers; defined in compdata.cpp.
 struct CompData
@@ -89,6 +89,6 @@ struct CompData
     // code got from a second array it hoped the linker put right after.
     uchar work_raster[2*2048*32];
 };
-extern CompData cdata;
+thread_local extern CompData cdata;
 
 #endif

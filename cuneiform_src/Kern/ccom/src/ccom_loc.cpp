@@ -57,7 +57,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <string.h>
 #include "ccom.h"
 #include "ccom_fun.h"
-static uchar make_fill[] = {0, 1, 3, 7, 15, 31, 63, 127, 255};
+thread_local static uchar make_fill[] = {0, 1, 3, 7, 15, 31, 63, 127, 255};
 static Bool32 StoreOneInterval( uchar *p, int end , int len,uchar *pe)
 {
 int16_t     sh;

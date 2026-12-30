@@ -56,7 +56,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "mpuma.h"
 
-static struct
+thread_local static struct
 {
     int format;
     int code[10];
@@ -212,7 +212,7 @@ long	_EnumCodes(long f,long prev)
     return rc;
 }
 
-static long enumLanguage[] = {
+thread_local static long enumLanguage[] = {
     PUMA_LANG_ENGLISH   ,	// 0
     PUMA_LANG_GERMAN    ,	// 1
     PUMA_LANG_FRENCH    ,	// 2
@@ -271,7 +271,7 @@ long _EnumLanguage(long prev)
     return rc;
 }
 
-static long enumFormatMode[] =
+thread_local static long enumFormatMode[] =
 {
     PUMA_FORMAT_NONE,
     PUMA_FORMAT_ALL,
@@ -298,7 +298,7 @@ long _EnumFormatMode(long prev)
     return rc;
 }
 
-static long enumTable[] =
+thread_local static long enumTable[] =
 {
     PUMA_TABLE_NONE,
     PUMA_TABLE_DEFAULT,
@@ -327,7 +327,7 @@ long _EnumTable(long prev)
     return rc;
 }
 
-static long enumPicture[] =
+thread_local static long enumPicture[] =
 {
     PUMA_PICTURE_NONE,
     PUMA_PICTURE_ALL,

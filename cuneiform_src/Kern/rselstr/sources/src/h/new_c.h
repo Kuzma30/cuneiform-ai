@@ -84,7 +84,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ////////////////////////////////////////////////////////////////////////////////
 	
 
-extern CCOM_handle exthCCOM;
+thread_local extern CCOM_handle exthCCOM;
 
 // Resize the root storage (ltroots.cpp); pRoots follows it.
 void RootsResize (size_t n);

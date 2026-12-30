@@ -73,7 +73,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "compat_defs.h"
 
-extern int move;
+thread_local extern int move;
 extern Handle OrtMove;
 void CopyMove(uchar* newpmasp,uchar* oldpmasp,int newbytewide,int oldbytewide,int num_str,int move);
 void* MyMemAlloc(uint32_t size);

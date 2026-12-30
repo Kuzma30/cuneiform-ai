@@ -66,9 +66,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "cpunicode.h"
 #include "ligas.h"	// Теперь в HHH 01.09.2000 E.P.
 
-static HANDLE ghInst_rout = NULL;
-static CED_char gCharHandle = 0;
-static struct letterEx *gAlt = NULL;
+thread_local static HANDLE ghInst_rout = NULL;
+thread_local static CED_char gCharHandle = 0;
+thread_local static struct letterEx *gAlt = NULL;
 
 static Bool Static_MakeText(Handle hObject, long reason);
 static Bool TableStub();

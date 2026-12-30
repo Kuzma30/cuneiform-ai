@@ -458,7 +458,7 @@ for(ind=i=0;i<n;i++,ind+=direct)
 return(FALSE);
 }
 /*----------------------------------------------------------------------*/
-static uchar tab_1[]=
+thread_local static uchar tab_1[]=
 	{
 	120,	// 0. no left upper flag and left mode > 0
 	80,	// 1. too down begin of nose

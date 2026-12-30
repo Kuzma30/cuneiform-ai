@@ -84,8 +84,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    static Bool has_V_linked(  PLine  line, PLine  frag );
 	static inline int   line_length( PLine line );
 
-   static RasterSegmentTable*   rb_ = NULL;
-   static RowSegmentTable*      sb_ = NULL;
+   thread_local static RasterSegmentTable*   rb_ = NULL;
+   thread_local static RowSegmentTable*      sb_ = NULL;
 
 Bool LineTable::makeIt( RasterSegmentTable* rb, RowSegmentTable* sb, Bool isVertical ){
 
@@ -1143,7 +1143,7 @@ constexpr auto VV_LENGTH_DELTA = 3; //  <= | left_len - right_len  |
 constexpr auto MAX_CHBOX_SIZE = 80;
 constexpr auto MIN_CHBOX_SIZE = 20;
 
-static TLineFragment* _curr = NULL;
+thread_local static TLineFragment* _curr = NULL;
 int cdecl byStartY( const void *int1, const void *int2)
 {
    return   _curr[*(int*)int1].fragmentAsIs.start.y -
@@ -1311,8 +1311,8 @@ Bool AnalyzeFragments( LineTable& hLB, LineTable& vLB)
 // search vertical lines for letter sticks
 /*#include <windows.h> // OutputDebugString*/
 #include "lns.h"
-static LnsFrag* vfrags = NULL;
-static LnsFrag* hfrags = NULL;
+thread_local static LnsFrag* vfrags = NULL;
+thread_local static LnsFrag* hfrags = NULL;
 
 inline int xlevel( LnsFrag& lf1) { return (lf1.A.x + lf1.B.x) >> 1; }
 inline int ylevel( LnsFrag& lf1) { return (lf1.A.y + lf1.B.y) >> 1; }

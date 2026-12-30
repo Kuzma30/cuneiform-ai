@@ -171,30 +171,30 @@ static uint16_t check_bb(void);
 
 
 
-/*extern*/ static uchar *segment_pool;
+/*extern*/ thread_local static uchar *segment_pool;
 
 /*========= Global data ===================*/
 
 /*========= Local data ===================*/
-static uchar Rus_similar_Eng[]="\xa3\xafrn$\xe7\x97\x90";//"гпrNn$чЧР";
-static uchar abris_online;
-static uchar corners[4];
-static int16_t hist_n[128],hist_d[128];/* число интервалов в строке и плотность */
-static int16_t hist_white[128]; /* расстояние между 1-ой и второй палкой */
-static int16_t hist_black[128]; /* конец 1-ой палки                      */
-static uchar rus_like[]="\xe5"; // "оОх"
-static uchar emu_like[]="x"; // "oOx"
-static STICK *stick; // pointer to array of stick if NULL no calculated stick
-static STICK stic[30];
-static int16_t   nstick;       // number of sticks in letter
-static uint16_t dens;
-static s_glue glc;
+thread_local static uchar Rus_similar_Eng[]="\xa3\xafrn$\xe7\x97\x90";//"гпrNn$чЧР";
+thread_local static uchar abris_online;
+thread_local static uchar corners[4];
+thread_local static int16_t hist_n[128],hist_d[128];/* число интервалов в строке и плотность */
+thread_local static int16_t hist_white[128]; /* расстояние между 1-ой и второй палкой */
+thread_local static int16_t hist_black[128]; /* конец 1-ой палки                      */
+thread_local static uchar rus_like[]="\xe5"; // "оОх"
+thread_local static uchar emu_like[]="x"; // "oOx"
+thread_local static STICK *stick; // pointer to array of stick if NULL no calculated stick
+thread_local static STICK stic[30];
+thread_local static int16_t   nstick;       // number of sticks in letter
+thread_local static uint16_t dens;
+thread_local static s_glue glc;
 //AK!
-static int16_t l_abris[80],r_abris[80];
+thread_local static int16_t l_abris[80],r_abris[80];
 
-static int16_t top_dnri_hook;// bootom right hook samll russian italic letters III,II
-static int16_t upri_hook, bot_upri_hook;
-static int16_t bot_uple_hook;
+thread_local static int16_t top_dnri_hook;// bootom right hook samll russian italic letters III,II
+thread_local static int16_t upri_hook, bot_upri_hook;
+thread_local static int16_t bot_uple_hook;
 /*
  number of foots < 16 +
  iclineness :
@@ -204,7 +204,7 @@ static int16_t bot_uple_hook;
  64 - any incline
  128 - must match number of foots and his incline
  */
-static uchar let_stick[256] = {
+thread_local static uchar let_stick[256] = {
    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
    0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -783,8 +783,8 @@ return 0;
 }
 
 /* Analize '<<' and '>>' abris */
-static uchar dh1[8]={ 0,0,0,1,1,2,2,3 };
-static uchar dh2[8]={ 0,0,1,1,1,2,2,3 };
+thread_local static uchar dh1[8]={ 0,0,0,1,1,2,2,3 };
+thread_local static uchar dh2[8]={ 0,0,1,1,1,2,2,3 };
 int16_t chkquocks2(cell * c,puchar rstr,int16_t h,int16_t w,int16_t d)
 {
 int16_t i,i1,i2,extr1,ln,ln1,h1,h2;
@@ -997,8 +997,8 @@ uint16_t check_ya( cell * c)
 }
 
 // Andrew zone
-static STICK st[30],*stickLP;
-static int16_t nstickLP;
+thread_local static STICK st[30],*stickLP;
+thread_local static int16_t nstickLP;
 
 uint16_t check_pl( cell * c, cell * ci,uchar let,struct rst * const rst )
 {
@@ -1726,7 +1726,7 @@ for(i=0;i<nstick;i++)
  return cnt > 1 ? 100 : 0;
 }
 
-static int nstick_broken;
+thread_local static int nstick_broken;
 Bool two_stick_online(s_glue *GL,int16_t *dest_foot, int16_t *wid_foot)
 {
 STICK  *s[2],ss[2];
@@ -2471,7 +2471,7 @@ do
 return (vl > 0);
 }
 
-static uchar futuris[]={ 30,90,140,210 };
+thread_local static uchar futuris[]={ 30,90,140,210 };
 
 uint16_t check_futuris_aa(struct rst * const rst)
 {

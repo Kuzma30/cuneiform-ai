@@ -93,17 +93,17 @@ constexpr auto prob_min = 70;
 
 constexpr auto NBSMIN = 5;
 
-static uchar dist[300];
+thread_local static uchar dist[300];
 
 // Перенес в функцию space_ligas() в конце модуля 29.08.2000 E.P.
 //static uchar  leftlig[]={"ffffrr./fij!?Ў "},
 //	     rightlig[]={"ilfiti/.lij!?Ў "};
 
-static int16_t sm,sp,spmin,spmax;
-static uint16_t n;
-static int32_t H;
-static Bool italic;
-static int16_t  gap;
+thread_local static int16_t sm,sp,spmin,spmax;
+thread_local static uint16_t n;
+thread_local static int32_t H;
+thread_local static Bool italic;
+thread_local static int16_t  gap;
 
 /* static void order();*/
 static int16_t delta(cell *,cell *,uchar,uchar);
@@ -1784,15 +1784,15 @@ static void space_ligas(uchar *let1, uchar *let2) // 29.08.2000 E.P.
   uchar c1=(let1)?(*let1):0,
        c2=(let2)?(*let2):0;
 
-static uchar  leftlig[]={"ffffrr./fij!?\xe1\xe0"},
+thread_local static uchar  leftlig[]={"ffffrr./fij!?\xe1\xe0"},
             rightlig[]={"ilfiti/.lij!?\xe1\xe0"};
 
-static uchar  leftlig_cen[]={"ff"},
+thread_local static uchar  leftlig_cen[]={"ff"},
             rightlig_cen[]={"fl"};
 
-static uchar rightlig_baltic[]={"ilfiti/.lrj!?"};
+thread_local static uchar rightlig_baltic[]={"ilfiti/.lrj!?"};
 
-static uchar rightlig_turkish[]={"ilfiti/.lrj!?"};
+thread_local static uchar rightlig_turkish[]={"ilfiti/.lrj!?"};
 
   // Different codes for some ligas in Central Europe languages.
   if (is_cen_language(language))

@@ -71,14 +71,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //////////////////////////////////////////////////////////////////////
 
 
-static uchar MaskForRightShift[9] =
+thread_local static uchar MaskForRightShift[9] =
 {
 //  00000000   00000001   00000011   00000111   00001111
 	0x00,      0x01,      0x03,      0x07,      0xf,
 //  00011111   00111111   01111111   11111111
 	0x1f,      0x3f,      0x7f,      0xff
 };
-static uchar MaskForLeftShift[9] =
+thread_local static uchar MaskForLeftShift[9] =
 {
 //  00000000   10000000   11000000   11100000   11110000
 	0x00,      0x80,      0xc0,      0xe0,      0xf0,

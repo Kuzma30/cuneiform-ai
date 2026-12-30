@@ -91,7 +91,7 @@ template <class T> static inline T *vb_resize (std::vector<T> &v, size_t n)
 }
 
 
-static std::vector<SEPARATOR> pSeps_storage;
+thread_local static std::vector<SEPARATOR> pSeps_storage;
 
 Bool32 DeleteSeps (int n)
 {

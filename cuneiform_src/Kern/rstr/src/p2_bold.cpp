@@ -131,28 +131,28 @@ typedef struct tagThickColumn {
 THICKparam;
 
 constexpr auto BOLDMAXWORD = 128;
-static WORDThick WordThick[BOLDMAXWORD];
-static int thickBuffer[MAXTHICK];
-static int heiAllBuffer[MAXHEI];
-static int heiLitBuffer[MAXHEI];
+thread_local static WORDThick WordThick[BOLDMAXWORD];
+thread_local static int thickBuffer[MAXTHICK];
+thread_local static int heiAllBuffer[MAXHEI];
+thread_local static int heiLitBuffer[MAXHEI];
 
-static int pageLight=0,pageBold=MAXTHICK;
-static int pageLineLight=0,pageLineBold=MAXTHICK;
-static int acceptLineLight=0,acceptLineBold=MAXTHICK;
+thread_local static int pageLight=0,pageBold=MAXTHICK;
+thread_local static int pageLineLight=0,pageLineBold=MAXTHICK;
+thread_local static int acceptLineLight=0,acceptLineBold=MAXTHICK;
 
-static int BoundLIGHT=0;
-static int BoundBOLD =0;
+thread_local static int BoundLIGHT=0;
+thread_local static int BoundBOLD =0;
 
 
 constexpr auto MAXGISTHICK = 50;
-static int GistThickness[MAXGISTHICK];
+thread_local static int GistThickness[MAXGISTHICK];
 
 // данные по колонкам, строчкам таблиц
 constexpr auto MAXTAB = 8;
 constexpr auto MAXCOL = 16;
 constexpr auto MAXROW = 64;
-static THICKparam thickCol[MAXTAB][MAXCOL];
-static THICKparam thickRow[MAXTAB][MAXROW];
+thread_local static THICKparam thickCol[MAXTAB][MAXCOL];
+thread_local static THICKparam thickRow[MAXTAB][MAXROW];
 static void TestColumnsThick(void);
 static void TestRowsThick(void);
 static void TestAccordRowsColumns(void);
@@ -1196,7 +1196,7 @@ static void PointsBoldness(CSTR_rast first,int nWord,WORDThick *wthick)
 static const char   bold_word_limits[]="-.,:;'"; // OLEG
 // 0xba - обозначение для i с приклееной точкой
 static const char Palki[]="![]()1Ifilt"; // liga_i макра // 08.09.2000 E.P.
-static WORDThick  prevLineThick;
+thread_local static WORDThick  prevLineThick;
 //////////////////
 void p2_BoldInit(int p2)
 {

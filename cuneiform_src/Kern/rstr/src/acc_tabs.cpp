@@ -68,7 +68,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 // RCM.C
 
-static uint16_t accent_tab_lat[256] =
+thread_local static uint16_t accent_tab_lat[256] =
 	{
    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 // 0
@@ -104,7 +104,7 @@ static uint16_t accent_tab_lat[256] =
 //    n~ o` o' o^ o~ o:        u` u' u^ u:  y'    y:
    };
 
-	static uint16_t accent_tab_rus[256] = {
+	thread_local static uint16_t accent_tab_rus[256] = {
    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 // 0
    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -221,7 +221,7 @@ char tblt[]={0x11,0x11,0x11,0x16,0x10,0x16,0x11,0x16,0x11,0x16,
 		0: free
 ************/
 
-   static uchar let_linpos_lat[256] = {
+   thread_local static uchar let_linpos_lat[256] = {
    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 // 0
    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -257,7 +257,7 @@ char tblt[]={0x11,0x11,0x11,0x16,0x10,0x16,0x11,0x16,0x11,0x16,
 //     n~  o`   o'   o^   o~   o:     0 u`   u'   u^   u:   y'     y:
    };
 
-   static uchar let_linpos_rus[256] = {
+   thread_local static uchar let_linpos_rus[256] = {
    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 // 0
    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -324,7 +324,7 @@ uchar let_tbdf[]={ 0, 0x40,0,0x40,0x40,1,5,0,0x40,0x40,0,0,0,0,0,0x40,
 // define bases: 1 - bs1, 2 - bs2, 4 - bs3, 8 - bs4
 // Nick 25.12.2001 for a,n,o,u accents (0xe0 - 0xe5, f1, f2-f6, f9-fc) change from 0x16 to 0x14
 
- static   uchar let_lindef_lat[256] = {
+ thread_local static   uchar let_lindef_lat[256] = {
 
    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 // 0
@@ -363,7 +363,7 @@ uchar let_tbdf[]={ 0, 0x40,0,0x40,0x40,1,5,0,0x40,0x40,0,0,0,0,0,0x40,
 
 // Nick 25/01/2001 для русского маленького 'о' изменено с 0x34 на 0x36
 //                 для i с 6 на 4
-   static uchar let_lindef_rus[256] = {
+   thread_local static uchar let_lindef_rus[256] = {
    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 // 0
    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -406,7 +406,7 @@ uchar let_tbdf[]={ 0, 0x40,0,0x40,0x40,1,5,0,0x40,0x40,0,0,0,0,0,0x40,
 
 
 // lindef3 == lindef when b3 made, so twins could be resolved (as pP, yY)
-   static uchar  let_lindef3_lat[256] = {
+   thread_local static uchar  let_lindef3_lat[256] = {
 
    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 // 0
@@ -442,7 +442,7 @@ uchar let_tbdf[]={ 0, 0x40,0,0x40,0x40,1,5,0,0x40,0x40,0,0,0,0,0,0x40,
    0, 6,0x36,0x36,0x36,0x36,0x36, 0, 0,0x36,0x36,0x36,0x36,0x0a, 0,0x0a      //  n, o, u, y^ y:
 // f0
    };
-   static uchar let_lindef3_rus[256] = {
+   thread_local static uchar let_lindef3_rus[256] = {
    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 // 0
    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -495,7 +495,7 @@ static char tbdf[]={    // starts at 'space'
 //           a b c d e f  g  h i j k l m n o p  q r s t  u v w x y z
 **********/
 // Nick 25.12.2001 for a,n,o,u accents (0xe0 - 0xe5, f1, f2-f6, f9-fc) change from 1 to 0
-   static uchar let_lincomp_lat[256] = {
+   thread_local static uchar let_lincomp_lat[256] = {
 
      9,3,9,10,9,2,9,12,9,1,0,10,0,3,2,8,
 //                                                         last 0f
@@ -528,7 +528,7 @@ static char tbdf[]={    // starts at 'space'
 //    n  o  o  o  o  o        u  u  u  u  y     y
    };
 
-   static uchar let_lincomp_rus[256] = {
+   thread_local static uchar let_lincomp_rus[256] = {
      9,3,9,10,9,2,9,12,9,1,0,10,0,3,2,8,
 //                                                         last 0f
      4,3,4,15,4,7,4,14,4,9,5,4,4,9,5,6,
@@ -561,7 +561,7 @@ static char tbdf[]={    // starts at 'space'
    };
 
 
-   static uchar let_linshape_lat[256] = {
+   thread_local static uchar let_linshape_lat[256] = {
 // 1 - capital
 // 2 - sticky
 // 4 - stick allows to define bs1
@@ -605,7 +605,7 @@ static char tbdf[]={    // starts at 'space'
 // f0
    };
 
-   static uchar let_linshape_rus[256] = {
+   thread_local static uchar let_linshape_rus[256] = {
    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 // 0
    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -642,7 +642,7 @@ static char tbdf[]={    // starts at 'space'
 
 
 /**************/
-static uchar let_sans_acc_lat[257] = {
+thread_local static uchar let_sans_acc_lat[257] = {
    "\0               "
    "                "
    ".!\"#$%&'()*+,-./"
@@ -672,7 +672,7 @@ static uchar let_sans_acc_lat[257] = {
    "eeeeiiii"
    " nooooo  uuuuy y"
 };
-static uchar let_sans_acc_rus[257] = {
+thread_local static uchar let_sans_acc_rus[257] = {
    "\0               "
    "                "
    ".!\"#$%&'()*+,-./"
@@ -691,12 +691,12 @@ static uchar let_sans_acc_rus[257] = {
    "\xf0\xf1ooo\xf5o\xf7\xf8uuuu\xfd y"
 };
 /************/
-uchar    *let_linpos,    *let_lindef,
+thread_local uchar    *let_linpos,    *let_lindef,
         *let_lincomp,   *let_linshape,
         *let_sans_acc,  *let_lindef3;
-uint16_t *accent_tab; // 30.08.2000 E.P.
+thread_local uint16_t *accent_tab; // 30.08.2000 E.P.
 
- static uchar alph_russian[256]={
+ thread_local static uchar alph_russian[256]={
 
 //  0 1 2 3 4 5 6 7 8 9 A B C D E F
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,    // 0
@@ -716,7 +716,7 @@ uint16_t *accent_tab; // 30.08.2000 E.P.
     1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,    // e
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0     // f
  };
-static uchar alph_digital[256]={
+thread_local static uchar alph_digital[256]={
 //  0 1 2 3 4 5 6 7 8 9 A B C D E F
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,    // 0
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,    // 1
@@ -735,7 +735,7 @@ static uchar alph_digital[256]={
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,    // e
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0     // f
  };
- static uchar alph_english[256]={
+ thread_local static uchar alph_english[256]={
 //  0 1 2 3 4 5 6 7 8 9 A B C D E F
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,    // 0
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,    // 1
@@ -754,7 +754,7 @@ static uchar alph_digital[256]={
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,    // e
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0     // f
  };
- static uchar alph_ce[256]={
+ thread_local static uchar alph_ce[256]={
 //  0 1 2 3 4 5 6 7 8 9 A B C D E F
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,    // 0
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,    // 1
@@ -775,9 +775,9 @@ static uchar alph_digital[256]={
  };
  // [3] - Nick 20.10.2000 - на странице может быть 3 языка одновременно -
  // русский, английский и цифровой !!!
-uchar fon_alphabet_language[3][256];
+thread_local uchar fon_alphabet_language[3][256];
 
-static uchar *alphabet_language[PUMA_LANG_TOTAL]={	// 31.08.2000 E.P.
+thread_local static uchar *alphabet_language[PUMA_LANG_TOTAL]={	// 31.08.2000 E.P.
 alph_english        , // LANG_ENGLISH     0
 alph_english        , // LANG_GERMAN      1
 alph_english        , // LANG_FRENCH      2

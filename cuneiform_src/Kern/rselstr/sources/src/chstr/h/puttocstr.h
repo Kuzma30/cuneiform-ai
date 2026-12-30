@@ -78,8 +78,8 @@
 //Параметры
 
 
-extern std::unique_ptr<SpecialStringList> list;
-extern std::unique_ptr<SpecialStringDraftList> prelist;
+thread_local extern std::unique_ptr<SpecialStringList> list;
+thread_local extern std::unique_ptr<SpecialStringDraftList> prelist;
 extern Handle StrD;
 extern Handle Root;
 
@@ -130,4 +130,4 @@ struct FilterRect
 {
     int32_t top = 0, left = 0, bottom = 0, right = 0;
 };
-extern FilterRect filter_rc;
+thread_local extern FilterRect filter_rc;

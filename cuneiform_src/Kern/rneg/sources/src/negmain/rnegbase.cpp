@@ -59,8 +59,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 
 
-static Handle NegResD;
-static Handle PrintResConsole;
+thread_local static Handle NegResD;
+thread_local static Handle PrintResConsole;
 
 
 

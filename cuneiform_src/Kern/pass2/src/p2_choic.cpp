@@ -80,7 +80,7 @@
 
 #include "rstr_p2.h"
 /////////////////////
-extern P2GLOBALS p2globals;
+thread_local extern P2GLOBALS p2globals;
 //////////
 
 static int StayOldPalki(RecVersions *oldVer, RecVersions *newVer,
@@ -279,7 +279,7 @@ static Bool32 IsSpecialTwins(uchar name1, uchar name2) {
 }
 /////////////
 //        ASCII НПнп
-static char mixedLetters[] = "\x8d\x8f\xad\xaf";
+thread_local static char mixedLetters[] = "\x8d\x8f\xad\xaf";
 static int MixedProbs(RecVersions *old, RecVersions *ver) {
 	int i, j;
 	int prob;

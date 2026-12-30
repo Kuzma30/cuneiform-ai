@@ -85,8 +85,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "skew1024.h"
 
 const int SMETRIC_MIN_LINE_LNG = 60; //линии с длиной < SMETRIC_MIN_LINE_LNG не учитываются при вычислении угла наклона
-static int32_t giResolX = 300;
-static int32_t giResolY = 300;
+thread_local static int32_t giResolX = 300;
+thread_local static int32_t giResolY = 300;
 /*------------extern functions------------------------------------------------*/
 Bool CalcTripSkew (Rect16 *pRc, int nRc, int SkewProp, int DeltaProp
 				, int StepProp, int MaxSize, Un_GYST *pBegGt, Un_GYST *pMidGt

@@ -79,7 +79,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 /////////////////////////////////
-extern uint16_t run_options;
+thread_local extern uint16_t run_options;
 
 
 //////////////////////////////////

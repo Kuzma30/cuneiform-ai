@@ -95,7 +95,7 @@ struct BalStat
     uchar disable_twins = 0;    // only for russian
     int16_t it_done = 0;
 };
-extern BalStat bstat;
+thread_local extern BalStat bstat;
 
 struct uf_bases { int16_t bb1,bb2; };
 

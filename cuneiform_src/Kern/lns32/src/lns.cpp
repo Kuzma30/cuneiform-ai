@@ -63,7 +63,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "sweeper.h"
 #include "hliner.h"
 
-static Err16 lnserr = ER_NONE;
+thread_local static Err16 lnserr = ER_NONE;
 
 
 /// 10.02.99, VP ------- registering fragments for external usage
@@ -71,8 +71,8 @@ static Err16 lnserr = ER_NONE;
 /// --------------------
 
 /////////////////////////////////////////////////
-static int nSquares = 0;
-static Rect16 BlackSquares[256]={0};
+thread_local static int nSquares = 0;
+thread_local static Rect16 BlackSquares[256]={0};
 
 static void ResetBlackSquares()  // call on new page
 {
@@ -93,8 +93,8 @@ void RegisterBlackSquare(int left, int top, int right, int bottom )
 
 
 /////////////////////////////////////////////////
-static int nCheckBoxes = 0;
-static Rect16 CheckBoxes[256] = {0};
+thread_local static int nCheckBoxes = 0;
+thread_local static Rect16 CheckBoxes[256] = {0};
 
 static void ResetCheckBoxes()  // call on new page
 {
@@ -291,7 +291,7 @@ LNS_FUNC( void )            LnsPageFinish()
    Frag_HFree();
 }
 
-LnsSetupStr lnsSetup = {0};
+thread_local LnsSetupStr lnsSetup = {0};
 
 LNS_FUNC( Bool16 )          LnsSetup( LnsSetupStr* ls ) // can call before LnsExtractLines
 {

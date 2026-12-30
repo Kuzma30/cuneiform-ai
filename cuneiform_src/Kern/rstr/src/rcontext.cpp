@@ -211,7 +211,7 @@ cnt += help_spelling_checker(c);
 return cnt > 0;
 }
 
-static uchar predessor[]="\xae\xee\xa5\xe1\xe3\xed";
+thread_local static uchar predessor[]="\xae\xee\xa5\xe1\xe3\xed";
 
 int16_t help_spelling_checker(cell * c)
 {

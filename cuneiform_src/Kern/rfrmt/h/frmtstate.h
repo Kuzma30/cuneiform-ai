@@ -79,7 +79,7 @@ struct FrmtOptions
     char UnRecogSymbol = '~';
     uint32_t nLanguage = PUMA_LANG_RUSENG;
 };
-extern FrmtOptions frmt_opt;
+thread_local extern FrmtOptions frmt_opt;
 
 // State of the page being formatted; defined in frmt.cpp.
 struct FrmtState
@@ -100,6 +100,6 @@ struct FrmtState
     std::vector<Rect16> RectFragm;
     int SizeYGlob = 0;
 };
-extern FrmtState frmt_st;
+thread_local extern FrmtState frmt_st;
 
 #endif

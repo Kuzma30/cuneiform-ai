@@ -70,7 +70,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  * so I moved them here. JussiP.
  */
 
-FulText ful;
+thread_local FulText ful;
 /* End of things brought from ful_txt.h. */
 
 /* Rectangles are written in frmtfile.cpp and they contain 16-bit integers.
@@ -87,7 +87,7 @@ static void readSRECT(SRECT *r, FILE *f) {
 }
 
 
-static uint16_t NumZ,NumW,NumS;
+thread_local static uint16_t NumZ,NumW,NumS;
 
 // The median height of all character boxes, into frmt_st.SizeYGlob.
 // (The original also gathered per-column and per-line statistics and revised

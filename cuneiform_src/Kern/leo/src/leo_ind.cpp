@@ -69,7 +69,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "msk.h"
 
 
-extern int  LEO_error_code;
+thread_local extern int  LEO_error_code;
 
 // functions from module MYSORT.C
 extern  void stdQsort(void *pMas,int Num, int width,

@@ -73,7 +73,7 @@
 
 // language is a plain global of each library: the liga_* macros of
 // ligas.h, used by several libraries, read it.
-extern unsigned char language;
+thread_local extern unsigned char language;
 
 // Recognition settings of rstr, rblock and rselstr; each of them defines
 // its own status_st.
@@ -99,15 +99,15 @@ struct StatusSettings
     unsigned char NO_Punct = 0;
     unsigned char db_special_project = 0;
 };
-extern StatusSettings status_st;
+thread_local extern StatusSettings status_st;
 
 // exc's image geometry
-extern int image_lth;                   // bytes per line
-extern unsigned char image_black;       // mask for black pixels adding
+thread_local extern int image_lth;                   // bytes per line
+thread_local extern unsigned char image_black;       // mask for black pixels adding
 #ifdef Ecom
-extern Ecom Q;
+thread_local extern Ecom Q;
 #else
-extern unsigned char Q[];
+thread_local extern unsigned char Q[];
 #endif
 ///////////////////////////////////////////////////////////////////////////////////////////////
 #endif	// _STATUS_H_

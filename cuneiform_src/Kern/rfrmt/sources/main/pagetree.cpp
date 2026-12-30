@@ -99,11 +99,11 @@ typedef struct tagSETUP_GENERATE_TREE
 	int16_t size_x,size_y; //standard sizes of symbols in page
 } SETUP_GENERATE_TREE;
 
-static int16_t   FlagOdinSectorOdnaColonka = FALSE;
-static int16_t   MaxLev;
+thread_local static int16_t   FlagOdinSectorOdnaColonka = FALSE;
+thread_local static int16_t   MaxLev;
 // the page's fragments as frames, and pointers to them (PageTree reorders the pointers)
-static std::vector<FRAME> ArrFrm;
-static std::vector<FRAME*> FrmPtr;
+thread_local static std::vector<FRAME> ArrFrm;
+thread_local static std::vector<FRAME*> FrmPtr;
 
 
 /*

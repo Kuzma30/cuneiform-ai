@@ -65,9 +65,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //------------------------ Common working fields
 
 
-extern int16_t image_lth     ;  // bytes per line
-extern uchar image_black   ;  // mask for black pixels adding
-extern struct main_memory_str Q;
+thread_local extern int16_t image_lth     ;  // bytes per line
+thread_local extern uchar image_black   ;  // mask for black pixels adding
+thread_local extern struct main_memory_str Q;
 
 void analise();
 BWS *extrcomp_seglist(uchar* raster, BWS *bwsp, BWS *bwe, int16_t width);

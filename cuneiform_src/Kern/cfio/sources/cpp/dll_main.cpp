@@ -77,11 +77,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //////////////////////////////////////////////////////////////////GLOBAL
 void SetReturnCode_cfio(uint16_t rc);
 //////////////////////////////////////////////////////////////////GLOBAL VARIABLES
-static uint16_t            wHeightRC =                         0;
-static uint16_t            wLowRC =                            0;
-StorageManager *      Control_ctc =                           NULL;
-static int32_t             InitCount =                         0;
-static Bool32            InitDone =                          FALSE;
+thread_local static uint16_t            wHeightRC =                         0;
+thread_local static uint16_t            wLowRC =                            0;
+thread_local StorageManager *      Control_ctc =                           NULL;
+thread_local static int32_t             InitCount =                         0;
+thread_local static Bool32            InitDone =                          FALSE;
 //////////////////////////////////////////////////////////////////////////////////
 //
 CFIO_FUNC(Bool32) CFIO_Init(uint16_t wHeightCode,Handle hStorage)

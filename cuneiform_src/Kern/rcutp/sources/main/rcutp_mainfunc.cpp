@@ -72,10 +72,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "minmax.h"
 #include "rcutp_prot.h"
 
-extern  uchar      language;
+thread_local extern  uchar      language;
 
-alignas(16) static uchar MemForCutPoints[65536];
-alignas(16) static uchar MemForCutPointsTwo[65536];
+alignas(16) thread_local static uchar MemForCutPoints[65536];
+alignas(16) thread_local static uchar MemForCutPointsTwo[65536];
 
 /* The work buffers are carved into byte and int16_t arrays with byte
    sizes that may be odd; int16_t arrays must start at an even address. */
@@ -83,11 +83,11 @@ static inline pchar align_i16(pchar p)
 {
 	return (pchar)(((uintptr_t)p + alignof(int16_t) - 1) & ~(uintptr_t)(alignof(int16_t) - 1));
 }
-static uchar ForRaster3[R_S];
+thread_local static uchar ForRaster3[R_S];
 void snap_clear_screen(void);
 
 
-static int16_t GDE_KAK[13][3] = {{1,0,0} ,{4,0,0}  ,{8,0,0} ,
+thread_local static int16_t GDE_KAK[13][3] = {{1,0,0} ,{4,0,0}  ,{8,0,0} ,
                             {1,8,0} ,{8,1,0} ,{8,8,0},
                             {1,8,8},{8,8,1},{8,1,8},{8,8,8},
 			    {4,8,8},{8,4,8},{8,8,4}};

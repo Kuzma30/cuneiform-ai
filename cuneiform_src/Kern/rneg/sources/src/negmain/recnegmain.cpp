@@ -79,17 +79,17 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 //Настройки
 
-NegParams neg_par;
-static double neg_cut_str;
+thread_local NegParams neg_par;
+thread_local static double neg_cut_str;
 //int max_let_h;
 //int max_let_w;
-static int inf_betw_str_h;
-static int sup_square;
+thread_local static int inf_betw_str_h;
+thread_local static int sup_square;
 /*----------------------------------------------------------------------------*/
 //Параметры
 
-NegPage neg_pg;
-static int nIncline;
+thread_local NegPage neg_pg;
+thread_local static int nIncline;
 /*----------------------------------------------------------------------------*/
 
 

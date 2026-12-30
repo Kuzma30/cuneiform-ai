@@ -127,7 +127,7 @@ public:
    };
 };
 
-static stdPrtFILE* theFile;//("a+");
+thread_local static stdPrtFILE* theFile;//("a+");
 // table
 class CTableEvnFiller
 {
@@ -172,7 +172,7 @@ public:
    Bool32 SendTextToConsole(char *text, int len);
 };
 
-static stdPrtConsole  stdPrtConsole;
+thread_local static stdPrtConsole  stdPrtConsole;
 
 // send to console
 class CPrtSendEventToConsole

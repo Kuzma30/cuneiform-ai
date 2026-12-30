@@ -157,18 +157,18 @@ typedef struct tagLineList       //список строк
 } LineList;
 
 
-extern Bool32      gbFax100;
+thread_local extern Bool32      gbFax100;
 
 
-static CPAGE_page hCPAGE;
-static KegTab  keg_tab;
-static int32_t num_keg,num_keg_opt;     //количество кеглей на странице исходное и оптимальное
-static KegStat  keg_stats;            //статистика кеглей на исходной странице
-static uchar max_keg=0,min_keg=255;   //минимальный и максимальный кегли на страницы
-static int32_t version;                 //версия строки
-static int32_t num_frag=0;              //число фрагментов на странице
-static Bool fr_ovf;                   //на странице больше FRAG_PAGE фрагментов
-static int16_t fragments[LINE_PAGE+FRAG_PAGE],*fragments_end=NULL,*cur_fragment;
+thread_local static CPAGE_page hCPAGE;
+thread_local static KegTab  keg_tab;
+thread_local static int32_t num_keg,num_keg_opt;     //количество кеглей на странице исходное и оптимальное
+thread_local static KegStat  keg_stats;            //статистика кеглей на исходной странице
+thread_local static uchar max_keg=0,min_keg=255;   //минимальный и максимальный кегли на страницы
+thread_local static int32_t version;                 //версия строки
+thread_local static int32_t num_frag=0;              //число фрагментов на странице
+thread_local static Bool fr_ovf;                   //на странице больше FRAG_PAGE фрагментов
+thread_local static int16_t fragments[LINE_PAGE+FRAG_PAGE],*fragments_end=NULL,*cur_fragment;
 /*     структура фрагментов на странице:
   n1    -  число строк в 1-ом фрагменте
   i[1]  -  номер первой строки
@@ -177,10 +177,10 @@ static int16_t fragments[LINE_PAGE+FRAG_PAGE],*fragments_end=NULL,*cur_fragment;
   n2    -  число строк в 2-ом фрагменте
            . . .
 */
-static uchar fragfont[FRAG_PAGE],*cur_font;
-static RecStat recstat[FRAG_PAGE];
+thread_local static uchar fragfont[FRAG_PAGE],*cur_font;
+thread_local static RecStat recstat[FRAG_PAGE];
 
-static PageWord cur_word;
+thread_local static PageWord cur_word;
 
 
 static Bool32 get_stats();
@@ -965,7 +965,7 @@ static Bool rtf_correct()
 
 
 
-static int cur_line=INT_MAX;
+thread_local static int cur_line=INT_MAX;
 
 
 static void garbage_fragments()
@@ -1279,8 +1279,8 @@ static Bool condition34(RecStat *rsti, int32_t ngood)
 
 static CPAGE_block find_hBlock(int32_t fragment)
 {
-  static int32_t  number[BIG_FRAG_PAGE+1]; int32_t  *n=number;
-  static CPAGE_block handle[BIG_FRAG_PAGE+1]; CPAGE_block *h=handle;
+  thread_local static int32_t  number[BIG_FRAG_PAGE+1]; int32_t  *n=number;
+  thread_local static CPAGE_block handle[BIG_FRAG_PAGE+1]; CPAGE_block *h=handle;
 
   if (fragment<0)    //инициализация
   {

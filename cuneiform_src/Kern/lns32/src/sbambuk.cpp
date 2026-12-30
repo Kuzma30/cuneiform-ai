@@ -70,9 +70,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    #include "hliner.h"
 
    #include "smooth.h"
-   static int _smooth_height=0;
+   thread_local static int _smooth_height=0;
 
-	static uchar bytebit0[8] = {
+	thread_local static uchar bytebit0[8] = {
 		0x7F, 0xBF,	0xDF,	0xEF,
 		0xF7,	0xFB,	0xFD,	0xFE
 	};
@@ -89,11 +89,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    //   static RowSegmentTable far * vsb_       = NULL;
 
 	#ifndef NDEBUG_SBAMBUK
-		static int started_ = 0;
+		thread_local static int started_ = 0;
 	#endif
 
-	static int width_dword_ = 0;
-	static int width_byte_ = 0;
+	thread_local static int width_dword_ = 0;
+	thread_local static int width_byte_ = 0;
 
 #ifdef __TGREADER_H
 HVSegmentTable::HVSegmentTable( ImageLineReader  & reader )

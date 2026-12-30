@@ -74,10 +74,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 /*------------own objects-----------------------------------------------------*/
 /* These two would be static, but they are accessed in vl_kern.cpp. */
-uint16_t      gwHeightRC_rver = 0;      // Уникальный номер библиотеки в одном сеансе
-uint16_t      gwLowRC_rver    = ER_ROUGH_NONE;      // Ошибки в работе библиотеки
-static HANDLE      ghStorage  = NULL;   // Указатель на хранилище
-static Handle RltVertix_VL; // корневая вершина отладки для верификации линий
+thread_local uint16_t      gwHeightRC_rver = 0;      // Уникальный номер библиотеки в одном сеансе
+thread_local uint16_t      gwLowRC_rver    = ER_ROUGH_NONE;      // Ошибки в работе библиотеки
+thread_local static HANDLE      ghStorage  = NULL;   // Указатель на хранилище
+thread_local static Handle RltVertix_VL; // корневая вершина отладки для верификации линий
 /*------------extern functions------------------------------------------------*/
 /*------------own functions---------------------------------------------------*/
 void   SetReturnCode_rverline (uint16_t rc);

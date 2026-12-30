@@ -93,7 +93,7 @@ uint32_t GetReturnCode_ced();
 
 //function, exported from CFIO
 
-#define DEC_FUN(a,b,c) a My##b c;extern FN##b b
+#define DEC_FUN(a,b,c) a My##b c;extern thread_local FN##b b
 
 DEC_FUN(void, CED_BitmapRef,(const bit_map_ref* pt));
 DEC_FUN(void, CED_TextRef,(const text_ref* pt));
@@ -389,8 +389,8 @@ Bool WriteRtfParaBorder(struct StrRtfOut *rtf, CEDParagraph * para);
 Bool WriteRtfColor(struct StrRtfOut *rtf,Bool head = TRUE);
 
 
-extern char logName[_MAX_PATH];
-extern FILE *logStream;
+thread_local extern char logName[_MAX_PATH];
+thread_local extern FILE *logStream;
 
 
 

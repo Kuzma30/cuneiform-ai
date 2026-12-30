@@ -206,7 +206,7 @@ static void  improve_proN();
 Bool test_cell(cell *c);
 //void Leo_ContStoreC(cell *c);
 /******* Global variable *********/
-static perc_struct *gpt;
+thread_local static perc_struct *gpt;
 
 
 void number( void ) // Andrew for compose number
@@ -718,7 +718,7 @@ static void  improve_proN()
   }
 }
 
-static RecRaster workRaster;
+thread_local static RecRaster workRaster;
 
 /* swapbytes takes a 32 bit value and does an endianness change.
  * Since it was only used on Windows (not Mac) I'm assuming it means

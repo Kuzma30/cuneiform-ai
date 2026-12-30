@@ -63,7 +63,7 @@ struct ShaveState
     unsigned char *SHAVE_RASTER = NULL;
     unsigned char *SHAVE_FLAGS = NULL;
 };
-extern ShaveState shave_st;
+thread_local extern ShaveState shave_st;
 
 
 #define WIDTH  shave_st.SHAVE_CELL->w

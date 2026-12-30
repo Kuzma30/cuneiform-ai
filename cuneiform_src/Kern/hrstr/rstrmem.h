@@ -17,6 +17,6 @@ struct RstrMemory
     puchar box_table;                   // BOX tables
 };
 
-extern RstrMemory rmem;
+thread_local extern RstrMemory rmem;
 
 #endif

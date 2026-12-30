@@ -77,8 +77,8 @@ typedef struct spec_abc {
 		uchar    *  * postf;
 } SABC;
 
-static SABC          SpABC[SP_ABC_NO];
-static ArtFH  *        SpABCroot;
+thread_local static SABC          SpABC[SP_ABC_NO];
+thread_local static ArtFH  *        SpABCroot;
 
 /* ------------------------------------------------------------------ */
 

@@ -66,17 +66,17 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "strparams.h"
 
 //////////////////////////////////////////////////////////////////GLOBAL VARIABLES
-static uint16_t gwHeightRC = 0;
-static uint32_t gwRC = 0;
+thread_local static uint16_t gwHeightRC = 0;
+thread_local static uint32_t gwRC = 0;
 //Handle hVertCellsWork=NULL;
 //Handle hNegaCellsWork=NULL;
 //Handle hUseCLine=NULL;
 //Handle hStrPointed;
 
 
-std::unique_ptr<SpecialStringList> list;
-std::unique_ptr<SpecialStringDraftList> prelist;
-StrParams str_par;
+thread_local std::unique_ptr<SpecialStringList> list;
+thread_local std::unique_ptr<SpecialStringDraftList> prelist;
+thread_local StrParams str_par;
 
 /////////////////////////////////////////
 

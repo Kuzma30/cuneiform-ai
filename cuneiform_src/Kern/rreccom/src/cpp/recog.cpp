@@ -72,13 +72,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 /*********************************************************************************************/
 
-static uchar alphabet[256];
-static uint16_t comp_max_h, comp_max_w, comp_min_h, comp_min_w;
-static int16_t MaxScale;
+thread_local static uchar alphabet[256];
+thread_local static uint16_t comp_max_h, comp_max_w, comp_min_h, comp_min_w;
+thread_local static int16_t MaxScale;
 
 
-extern uint16_t gwLowRC_rrec;
-extern uchar*  lnOcrPath;
+thread_local extern uint16_t gwLowRC_rrec;
+thread_local extern uchar*  lnOcrPath;
 /*********************************************************************************************/
 Bool32 rec_init(RRecComControl control, char *spath, uchar lang);
 void recog(CCOM_handle hCCOM, uint32_t flags);

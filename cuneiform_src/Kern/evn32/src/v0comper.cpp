@@ -69,27 +69,27 @@ struct ev_vari	{
 		};
 typedef struct ev_vari VAR;
 // Oleg
-extern  uchar   save_eventr_txt[],save_eventr_txts[];
-extern  Bool32  enable_save_stat;
+thread_local extern  uchar   save_eventr_txt[],save_eventr_txts[];
+thread_local extern  Bool32  enable_save_stat;
 // Oleg
-extern c_comp wcomp;
-extern uchar work_raster[],work_raster_1[];
-extern version * start_rec, *rec_ptr;
+thread_local extern c_comp wcomp;
+thread_local extern uchar work_raster[],work_raster_1[];
+thread_local extern version * start_rec, *rec_ptr;
 extern uchar recors_change;
-extern uchar lpool[];
-extern uchar* events_tree_rt;
-extern uchar evline[], evline1[];
-extern VAR evvars[64], * evendvar;
+thread_local extern uchar lpool[];
+thread_local extern uchar* events_tree_rt;
+thread_local extern uchar evline[], evline1[];
+thread_local extern VAR evvars[64], * evendvar;
 /* defined uint16_t in v0compev.cpp (was declared uchar here) */
-extern uint16_t evrow_b1, evrow_b2;
-extern uint16_t evcol_b1, evcol_b2, evcol_b3, evcol_b4, evcol_b5;
-extern uchar* seek_responce;
-extern MN *main_number_ptr;
-extern BOX *boxchain, *dl_last_in_chain;
-extern char alphabet[];
+thread_local extern uint16_t evrow_b1, evrow_b2;
+thread_local extern uint16_t evcol_b1, evcol_b2, evcol_b3, evcol_b4, evcol_b5;
+thread_local extern uchar* seek_responce;
+thread_local extern MN *main_number_ptr;
+thread_local extern BOX *boxchain, *dl_last_in_chain;
+thread_local extern char alphabet[];
 
-static uchar ev;
-static VAR * vp;
+thread_local static uchar ev;
+thread_local static VAR * vp;
 
 Bool16 boxes_account();
 extern void make_raster(void);
@@ -108,7 +108,7 @@ static void lower_row(int16_t row);
 static void lower_col(int16_t col);
 void ev_lang_filter();
 
-extern uchar ev_rt_num_ln;
+thread_local extern uchar ev_rt_num_ln;
 int16_t events_recog_rt()
 {
  MN *mn;
@@ -353,7 +353,7 @@ var_plus: vp->add = 1; (vp+1)->ln = vp->ln; vp++; return;
 var_minus: vp->add = -1; (vp+1)->ln = vp->ln; vp++; return;
 }
 
-extern uchar tabb[], taba[];
+thread_local extern uchar tabb[], taba[];
 
 static uint16_t rot(uint16_t n) { return ((n<<3) + (n>>13)); }
 
@@ -393,7 +393,7 @@ for(i=0;i<n;i++)
 
 }
 
-static uchar var_answer[128];
+thread_local static uchar var_answer[128];
 
 static int16_t first_var()
 {
@@ -430,7 +430,7 @@ var_loop:
  ev1 = evline+3+nl; ev2=evline1+3+nl; goto var_loop;
 }
 
-static c_comp rot_save;
+thread_local static c_comp rot_save;
 
 static void save_rot_comp()
 {

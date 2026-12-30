@@ -50,7 +50,7 @@ int16_t get_font_name(int16_t FontNumber);
 
 std::vector<FrmtTable> &FrmtTables()
 {
-	static std::vector<FrmtTable> tables;
+	thread_local static std::vector<FrmtTable> tables;
 	return tables;
 }
 

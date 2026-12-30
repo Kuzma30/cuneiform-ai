@@ -87,8 +87,8 @@ constexpr auto A_C = 2; /* тип "скругление"		*/
 constexpr auto N_C = 16; /* тип "нет скругления"		*/
 
 
-static int16_t height;
-static int16_t buf_lines[NUM_LINES];	/* буфер длин линий	*/
+thread_local static int16_t height;
+thread_local static int16_t buf_lines[NUM_LINES];	/* буфер длин линий	*/
 
 typedef struct
 	{
@@ -98,10 +98,10 @@ typedef struct
 			br;             /* НИЖНИЙ  ПРАВЫЙ	*/
 	}CRN ;				/* 4 угла		*/
 
-static CRN cut_crn={0}, cut_crn0={0}, cut_crn1={0};
+thread_local static CRN cut_crn={0}, cut_crn0={0}, cut_crn1={0};
 #include "diffrang.h"
 
-static CRN	angles,				/* буфер углов 		*/
+thread_local static CRN	angles,				/* буфер углов 		*/
 *default_corners ;                      /* углы по умолчанию    */
 
 static int16_t non_similar_angles(uchar def_a, uchar a,

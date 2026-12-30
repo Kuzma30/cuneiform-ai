@@ -76,16 +76,16 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "compat_defs.h"
 
-extern Bool32 gbNOFILLGAP3;
-extern Bool32 gbNOHBORDER;
-extern Bool32 gbNOVBORDER;
+thread_local extern Bool32 gbNOFILLGAP3;
+thread_local extern Bool32 gbNOHBORDER;
+thread_local extern Bool32 gbNOVBORDER;
 
 
 Bool32 RLINE_SubInit( void );
 
 ///////////////////////////////////GLOBAL VARIABLES///////////////////////////////
-static uint16_t            gwHeightRC = 0;
-static uint16_t            gwLowRC = 0;
+thread_local static uint16_t            gwHeightRC = 0;
+thread_local static uint16_t            gwLowRC = 0;
 //////////////////////////////////////////////////////////////////////////////////
 
 

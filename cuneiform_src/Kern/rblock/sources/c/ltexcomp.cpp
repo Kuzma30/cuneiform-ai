@@ -93,31 +93,31 @@ template <class T> static inline T *rebase (T *p, T *oldPool, T *newPool)
 }
 
 
-static uchar *pMatrix = NULL;
-static int  nWidth;
-static int  nHeight;
-static int  nSize;     // резонно предположить, что это -- размер матрицы
-static int  BlackMask; // что выделяем; нормальное значение -- PMC_ROOT
+thread_local static uchar *pMatrix = NULL;
+thread_local static int  nWidth;
+thread_local static int  nHeight;
+thread_local static int  nSize;     // резонно предположить, что это -- размер матрицы
+thread_local static int  BlackMask; // что выделяем; нормальное значение -- PMC_ROOT
 
-static INTERVAL *pIntervals = NULL;
-static std::vector<INTERVAL> pIntervals_storage;
-static int nIntervals = 0;
+thread_local static INTERVAL *pIntervals = NULL;
+thread_local static std::vector<INTERVAL> pIntervals_storage;
+thread_local static int nIntervals = 0;
 
-static INTERVAL *pPrevIntervals = NULL;
-static std::vector<INTERVAL> pPrevIntervals_storage;
-static int nPrevIntervals = 0;
+thread_local static INTERVAL *pPrevIntervals = NULL;
+thread_local static std::vector<INTERVAL> pPrevIntervals_storage;
+thread_local static int nPrevIntervals = 0;
 
-static STRIP *pStripsPool      = NULL;
-static std::vector<STRIP> pStripsPool_storage;
-static int   nStripsPoolLength = 0;
-static STRIP *pFreeStripsList  = NULL;
+thread_local static STRIP *pStripsPool      = NULL;
+thread_local static std::vector<STRIP> pStripsPool_storage;
+thread_local static int   nStripsPoolLength = 0;
+thread_local static STRIP *pFreeStripsList  = NULL;
 
-static COMP  *pCompsPool       = NULL;
-static std::vector<COMP> pCompsPool_storage;
-static int   nCompsPoolLength  = 0;
-static COMP  *pFreeCompsList   = NULL;
+thread_local static COMP  *pCompsPool       = NULL;
+thread_local static std::vector<COMP> pCompsPool_storage;
+thread_local static int   nCompsPoolLength  = 0;
+thread_local static COMP  *pFreeCompsList   = NULL;
 
-static int nNextCompNumber = 1;
+thread_local static int nNextCompNumber = 1;
 
 /****************************************************************************
  *                                                                          *

@@ -71,10 +71,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //-------------- FROM DIF.DLL
 
 
-extern c_comp wcomp;         // working component structure
-extern version* start_rec;   // ptr to answer
-extern uchar lpool[];
-extern uchar evline[], evline1[];
+thread_local extern c_comp wcomp;         // working component structure
+thread_local extern version* start_rec;   // ptr to answer
+thread_local extern uchar lpool[];
+thread_local extern uchar evline[], evline1[];
 
 extern MN * c_locomp (uchar* raster, int32_t bw, int32_t h, int16_t upper, int16_t left);
 extern void MN_to_line(MN *);

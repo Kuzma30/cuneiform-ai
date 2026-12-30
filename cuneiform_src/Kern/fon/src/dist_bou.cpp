@@ -109,10 +109,10 @@ typedef struct tagMYSTACK {
 } MYSTACK;
 */
 
-extern uchar language;
+thread_local extern uchar language;
 
-static int *AllBounds=NULL;
-static RECBOU AllRecBou[MAX_ALT_BOU];
+thread_local static int *AllBounds=NULL;
+thread_local static RECBOU AllRecBou[MAX_ALT_BOU];
 
 // 0xba - обозначение для i с приклееной точкой
 // 0xbc - обозначение для ! с приклееной точкой (без точки)
@@ -524,8 +524,8 @@ int j,k;
 }
 //////////////
 
-static int FirstRow[WR_MAX_HEIGHT];
-static int NumInRow[WR_MAX_HEIGHT];
+thread_local static int FirstRow[WR_MAX_HEIGHT];
+thread_local static int NumInRow[WR_MAX_HEIGHT];
 
 /////////
 static Bool32 IsSinglePoint(int *bou)
@@ -669,10 +669,10 @@ static int FindBestClustersBound(int w,int h,uchar *buf,uchar *bufrazmaz,
 }
 
 ///////////////////////
-static uchar buf[REC_MAX_RASTER_SIZE];
-static uchar bufrazmaz[2*REC_MAX_RASTER_SIZE];
+thread_local static uchar buf[REC_MAX_RASTER_SIZE];
+thread_local static uchar bufrazmaz[2*REC_MAX_RASTER_SIZE];
 
-static int StartInRow[WR_MAX_HEIGHT];
+thread_local static int StartInRow[WR_MAX_HEIGHT];
 
 // bounds - massiv yyrow*maxNames
 ///////////////////////////
@@ -885,7 +885,7 @@ static void RemoveLeft(uchar *inBuf,
     }
 }
 ////////////////
-static void (*MoveWindowRow)(uchar *outrow,uchar *inrow,int SizeByte,int fbit);
+thread_local static void (*MoveWindowRow)(uchar *outrow,uchar *inrow,int SizeByte,int fbit);
 ///////////////////////////////////
 void MoveWindowRow0(uchar *outrow,uchar *inrow,int SizeByte,int fbit)
 {
@@ -1011,8 +1011,8 @@ static int MoveAllLeft(uchar *inBuf,int xbyte,
 /////////////
 constexpr auto MAX_GLUE = 16;
 
-static RECBOU bestStack[MAX_GLUE];
-static int  inBestStack=0;
+thread_local static RECBOU bestStack[MAX_GLUE];
+thread_local static int  inBestStack=0;
 //////////////
 static int GetFromStack(uchar *inBuf,int xbyte,int xbit,int yrow,
 						uchar *outBuf,int *oBit,
@@ -1056,7 +1056,7 @@ int maxWidth=REC_MAX_RASTER_SIZE/MAX(1,yrow);
 	return startX;
 }
 ///////////////
-extern Bool IsSnap;
+thread_local extern Bool IsSnap;
 int AddBitmapToSnap(uchar *buf,int xbit,int yrow,int num,int dist);
 
 ///////////////////
@@ -1244,7 +1244,7 @@ static int GetAsRecRaster(uchar *inBuf,int xbit,int yrow,
 }
 ///////////////
 // from rcm.c
-static uchar decode_ASCII_to_[256][4]=
+thread_local static uchar decode_ASCII_to_[256][4]=
 {
 /*       0    1      2      3      4      5      6      7      8      9      a      b      c      d      e      f  */
 /* 0*/ "\x00","\x01","\x02","\x03","\x04","\x05","\x06","\x07","\x08","\x09","\x0a","\x0b","\x0c","\x0d","\x0e","\x0f",
@@ -1265,7 +1265,7 @@ static uchar decode_ASCII_to_[256][4]=
 /* f*/ "\xe4","\xe4","\x20","\x20","\x20","\xf2","\x20","\xe8","\xe3","\x20","\x20","\x20","\x20","\xe0","\x95","\x20"
 };
 //////////////////
-static uchar CodePages[PUMA_LANG_TOTAL]={
+thread_local static uchar CodePages[PUMA_LANG_TOTAL]={
 CSTR_ANSI_CHARSET            , // LANG_ENGLISH
 CSTR_ANSI_CHARSET            , // LANG_GERMAN
 CSTR_ANSI_CHARSET            , // LANG_FRENCH
@@ -1432,7 +1432,7 @@ static int PutNewRasters(uchar *inBuf,int xbit,int yrow,CSTR_rast outFir,
 constexpr auto MIN_WIDTH = 8;
 
 ////////////////
-static RECS2 recs2[2];
+thread_local static RECS2 recs2[2];
 ////////////
 FON_FUNC(int32_t) FONRecog2Glue(CSTR_rast firLeo,CSTR_rast lasLeo,
 							  CSTR_rast firOut,CSTR_rast lasOut,

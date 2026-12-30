@@ -76,7 +76,7 @@ extern Handle hSnapSerifTrace;
 
 Bool32 p2_Line2Raster(c_comp *comp, RecRaster *rec);
 
-static uint16_t tabserif[256]={
+thread_local static uint16_t tabserif[256]={
         0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,        //  0-23
         0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,        // 24-47
 //                        ! " # $ % & ' ( ) * + , - . /
@@ -102,7 +102,7 @@ static uint16_t tabserif[256]={
         0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};                       // 240 - 255
 //      р с т у ф х ц ч ш щ ъ ы ь э ю
 
-static uint16_t tabvserif[256]={
+thread_local static uint16_t tabvserif[256]={
         0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,        //  0-23
         0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,        // 24-47
 //                        ! " # $ % & ' ( ) * + , - . /

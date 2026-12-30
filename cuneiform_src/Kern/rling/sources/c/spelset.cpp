@@ -80,7 +80,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 
-static char trm_flag=0;  /* turns to 1 if .?! are occured    */
+thread_local static char trm_flag=0;  /* turns to 1 if .?! are occured    */
 
 /*NEW*/
 /*END*/

@@ -106,7 +106,7 @@ Bool32 BlockRecord::operator == (BlockRecord & Block)
 	return FALSE;
 }
 
-static 	CPAGE_CONVERTOR s_ConvertorBlocks = {0,DefConvertBlock};
+thread_local static 	CPAGE_CONVERTOR s_ConvertorBlocks = {0,DefConvertBlock};
 //#################################
 uint32_t BlockRecord::Convert(CPAGE_type type,void * lpdata,uint32_t size)
 {

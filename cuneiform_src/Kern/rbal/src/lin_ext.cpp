@@ -62,10 +62,10 @@
 #include "cstr.h"
 #include "linear.h"
 #include "linutil.h"
-static int16_t oldmult;
-static int16_t bsdust_upper;
-static int16_t bsdust_lower;
-static int16_t bsdust_ps;
+thread_local static int16_t oldmult;
+thread_local static int16_t bsdust_upper;
+thread_local static int16_t bsdust_lower;
+thread_local static int16_t bsdust_ps;
 #include "ligas.h"
 
 #include "bal.h"
@@ -74,11 +74,11 @@ static int16_t bsdust_ps;
 static int16_t skew_corr_stat(CSTR_line ln, int16_t pool_src);
 static int16_t rast_is_BOX_solid(CSTR_rast B1, int16_t scale);
 
-static uchar let_linempty[512] = { 0 };
+thread_local static uchar let_linempty[512] = { 0 };
 
-uchar language = 3;
-static int32_t nIncline = 0;
-static uchar db_pass = 0;
+thread_local uchar language = 3;
+thread_local static int32_t nIncline = 0;
+thread_local static uchar db_pass = 0;
 
 static RbalInput make_input()
 {
@@ -89,8 +89,8 @@ static RbalInput make_input()
 	in.RSTR_rast_is_BOX_solid = rast_is_BOX_solid;
 	return in;
 }
-RbalInput rb_in = make_input();
-static uchar decode_ASCII_to_[256][4] = { 0 };
+thread_local RbalInput rb_in = make_input();
+thread_local static uchar decode_ASCII_to_[256][4] = { 0 };
 
 ///////////////////////////////
 CSTR_rast cell_f() {

@@ -60,7 +60,7 @@ public:
 	size_t Fonts() const { return std::max<size_t>(1, fonts_.size()); }
 	const std::map<int, uint32_t> &FontCodes(size_t f) const
 	{
-		static const std::map<int, uint32_t> none;
+		thread_local static const std::map<int, uint32_t> none;
 		return f < fonts_.size() ? fonts_[f] : none;
 	}
 

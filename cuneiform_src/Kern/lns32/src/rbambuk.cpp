@@ -67,7 +67,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
     #endif
 
-   static RowSegmentTable* sb_ = NULL;
+   thread_local static RowSegmentTable* sb_ = NULL;
 
 Bool        RasterSegmentTable::makeIt( RowSegmentTable* sb ) //build rasters by segbambuk
 	{

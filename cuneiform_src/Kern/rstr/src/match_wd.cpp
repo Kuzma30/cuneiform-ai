@@ -67,7 +67,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "wrgb.h"
 #include "minmax.h"
 
-extern uchar * letters_pidx_table;
+thread_local extern uchar * letters_pidx_table;
 int16_t get_cuts (cell *C, struct cut_elm *list, int16_t nmax );
 int16_t recogij(cell *C, cell **org_cells, int16_t N, uchar cut_fl,
                    uchar cut_fine,int16_t inc, int16_t *roi, uchar *gvar,

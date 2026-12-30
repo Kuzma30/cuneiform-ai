@@ -30,7 +30,7 @@ struct LineState
     }
 };
 
-extern LineState cur_line;
+thread_local extern LineState cur_line;
 
 // What recognition measured on the current line; defined in rcm.cpp.
 // Unlike LineState it is not reset between attributes.
@@ -42,6 +42,6 @@ struct LineMeasures
     Bool TM_check_active = FALSE;
     int16_t digital_string_penalty = 0;
 };
-extern LineMeasures line_ms;
+thread_local extern LineMeasures line_ms;
 
 #endif

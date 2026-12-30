@@ -66,9 +66,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <vector>
 #include "roots.h"
 
-static uint16_t pBlockHystogram[MaxHeightOfLetter];
-static uint32_t nComps;
-CCOM_handle exthCCOM;
+thread_local static uint16_t pBlockHystogram[MaxHeightOfLetter];
+thread_local static uint32_t nComps;
+thread_local CCOM_handle exthCCOM;
 
 # undef __LOAD_ROOTS_C__
 
@@ -81,7 +81,7 @@ extern Rect16 oldRoot;
 
 // Boxes of the big letters RPIC found ("pic's to letters boxes" blocks),
 // kept while the roots are read.
-static std::vector<RPIC_Comp_Rect> BigLetters;
+thread_local static std::vector<RPIC_Comp_Rect> BigLetters;
 
 static void FillBigLetters (CPAGE_page hCPAGE)
 {

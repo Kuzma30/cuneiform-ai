@@ -68,11 +68,11 @@ struct RcmState
     uchar valid_word_number;
     char alphabet[256];       // letters allowed for the language
 };
-extern RcmState rcm_st;
+thread_local extern RcmState rcm_st;
 
 // Code tables of rcm.cpp.
-extern uchar decode_ASCII_to_[256][4];
-extern uchar decode_rus_ASCII_to_[256][4];
-extern uchar CodePages[PUMA_LANG_TOTAL];
+thread_local extern uchar decode_ASCII_to_[256][4];
+thread_local extern uchar decode_rus_ASCII_to_[256][4];
+thread_local extern uchar CodePages[PUMA_LANG_TOTAL];
 
 #endif

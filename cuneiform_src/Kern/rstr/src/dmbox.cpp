@@ -80,29 +80,29 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rcmstate.h"
 #include "embbox.h"
 
-static int16_t my_Ps;
+thread_local static int16_t my_Ps;
 
-BoxState box_st;
+thread_local BoxState box_st;
 constexpr auto WIDE5x3 = 170;
-static servBOX SBOX5x3;
-static uchar  bool5x3;
+thread_local static servBOX SBOX5x3;
+thread_local static uchar  bool5x3;
 
 
-static int16_t Proi[][6]=
+thread_local static int16_t Proi[][6]=
  {
   {255,230,190,110,50, 0},             // all   DEFAULT
   {255,180,100,70, 40, 0},             // wM@  VERY BAD
   {255,220,160,100,60, 0},             // 1il   NOT VERY BAD
  };
 
-static uint16_t prob[7]={32768, 32113, 31455, 30475, 29200, 0,0};
+thread_local static uint16_t prob[7]={32768, 32113, 31455, 30475, 29200, 0,0};
 //                    100     98     96     93
 
 static int16_t many_legs(s_glue *);
 
 #include "linutil.h"
 
-static uchar wide_let[] = {166,172,228,232,233,235,238};
+thread_local static uchar wide_let[] = {166,172,228,232,233,235,238};
 
 
 //  Add component to box raster
@@ -962,8 +962,8 @@ retpt:
  return GL->ncell;
  }
 
-static int16_t sv_w, sv_h, sv_r, sv_c, sv_mr, sv_mc, sv_dens;
-static int16_t sc_w, sc_h, sc_r, sc_c, sc_mr, sc_mc, sc_dens;
+thread_local static int16_t sv_w, sv_h, sv_r, sv_c, sv_mr, sv_mc, sv_dens;
+thread_local static int16_t sc_w, sc_h, sc_r, sc_c, sc_mr, sc_mc, sc_dens;
 void SBOX_to_static()
  { sv_r=box_st.SBOX.up_row;
    sv_c=box_st.SBOX.left_col;

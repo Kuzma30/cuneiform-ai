@@ -71,6 +71,6 @@ struct StrParams
     double cut_str = .85;
     double inf_let_black = .2;
 };
-extern StrParams str_par;
+thread_local extern StrParams str_par;
 
 #endif

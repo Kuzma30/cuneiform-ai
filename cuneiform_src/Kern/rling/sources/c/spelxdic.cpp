@@ -34,7 +34,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 
-extern uchar language;
+thread_local extern uchar language;
 void append_by_lang(int16_t lang, pchar src, pchar dst);
 
 namespace {
@@ -53,7 +53,7 @@ struct WordList {
 	std::vector<uchar> alphabet;    // the small letters of the words
 };
 
-WordList list;
+thread_local WordList list;
 
 bool ReadAll(int fd, void *buf, size_t n) {
 	char *p = static_cast<char *>(buf);
@@ -241,11 +241,11 @@ struct Rule {
 };
 
 // a sign in a word of letters, for a letter it looks like (one costs one)
-const Rule kSignsLatin[] = {
+thread_local const Rule kSignsLatin[] = {
 	{ "1", "il" }, { "|", "il" }, { "!", "il" }, { ">", "irltf" }, { "0", "o" },
 	{ "5", "s" }, { "6", "b" }, { "8", "b" }, { "}", "j" },
 };
-const Rule kSignsCyrillic[] = {     // cp1251
+thread_local const Rule kSignsCyrillic[] = {     // cp1251
 	{ "1", "\xB3" },        // і
 	{ "|", "\xB3" },
 	{ "!", "\xB3" },
@@ -257,7 +257,7 @@ const Rule kSignsCyrillic[] = {     // cp1251
 };
 
 // letters for letters (one costs two)
-const Rule kLatin[] = {
+thread_local const Rule kLatin[] = {
 	{ "n>", "m" }, { "l>", "b" }, { "rn", "m" }, { "m", "rn" }, { "nu", "m" },
 	{ "ni", "m" }, { "in", "m" }, { "ml", "nd" }, { "cl", "d" }, { "d", "cl" },
 	{ "li", "h" }, { "h", "li" }, { "lh", "th" }, { "ri", "n" }, { "u", "n" },
@@ -265,7 +265,7 @@ const Rule kLatin[] = {
 	{ "l", "i" }, { "i", "l" }, { "l", "t" }, { "t", "l" }, { "vv", "w" },
 	{ "o", "a" }, { "a", "o" }, { "s", "e" }, { "y", "v" },
 };
-const Rule kCyrillic[] = {   // cp1251
+thread_local const Rule kCyrillic[] = {   // cp1251
 	{ "\xED", "\xE8" },     // н и
 	{ "\xE8", "\xED" },     // и н
 	{ "\xEF", "\xEB" },     // п л

@@ -96,7 +96,7 @@ typedef void(*pExitByCatchFunc)(int32_t);
 // defined at "Rling_Ma.c"
 
 	// global variables
-	extern    uchar     language;
+	thread_local extern    uchar     language;
 	// C-typef functions
 	void      SetErrorExit( pExitByCatchFunc );
 	int16_t     TE_table_op(int16_t, int16_t, int16_t, int16_t);

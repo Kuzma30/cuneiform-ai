@@ -74,8 +74,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 extern int16_t idshv;
 
-static int16_t nx;
-static uchar scsweep[512];
+thread_local static int16_t nx;
+thread_local static uchar scsweep[512];
 
 
 #define BXSZ      ((int16_t)((64*(int32_t)page_st.actual_resolution)/300))

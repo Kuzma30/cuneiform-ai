@@ -15,6 +15,6 @@ struct StickState
     uchar left_letter_EEM;
 };
 
-extern StickState sticks_st;
+thread_local extern StickState sticks_st;
 
 #endif

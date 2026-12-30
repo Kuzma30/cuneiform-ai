@@ -61,4 +61,4 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "speldefs.h"
 
-dQ SPQ;
+thread_local dQ SPQ;

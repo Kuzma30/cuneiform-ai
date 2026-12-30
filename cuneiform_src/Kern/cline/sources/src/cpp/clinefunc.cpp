@@ -60,14 +60,14 @@
 #include "compat_defs.h"
 
 
-extern int len_inv_mas;
-extern int len_event_mas;
-extern int len_cupoint_mas;
-extern int len_comp_mas;
-extern int len_line_mas;
-extern int len_hline_mas;
+thread_local extern int len_inv_mas;
+thread_local extern int len_event_mas;
+thread_local extern int len_cupoint_mas;
+thread_local extern int len_comp_mas;
+thread_local extern int len_line_mas;
+thread_local extern int len_hline_mas;
 
-extern LIST<LineContainer>* pLCont;
+thread_local extern LIST<LineContainer>* pLCont;
 
 Bool CopyData(const void* from, void* to, int size) {
 #ifdef _DEBUG

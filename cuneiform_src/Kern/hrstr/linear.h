@@ -85,9 +85,9 @@ struct LineBases
     char all_diffs_made;
     char dust_in;
 };
-extern LineBases lbs;
+thread_local extern LineBases lbs;
 
-extern CSTR_line     lin_str;     // pass3.c only
+thread_local extern CSTR_line     lin_str;     // pass3.c only
 
 
 #define cpsu(i)  ((((i)<3) && ((i)>-3))? i : ((i) * 26 / DPs))
@@ -98,7 +98,7 @@ extern CSTR_line     lin_str;     // pass3.c only
 #define cpsf1(i)   cpsaf(i)+1
 #define cpsf2(i)   cpsaf(i)-1
 
-extern uchar     *let_linpos,
+thread_local extern uchar     *let_linpos,
                 *let_linshape,
                 *let_lindef,
 				// let_lindef когда знаем точно bs3

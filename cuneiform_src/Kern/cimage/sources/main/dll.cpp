@@ -71,10 +71,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 
 //////////////////////////////////////////////////////////////////GLOBAL VARIABLES
-static uint16_t            gwHeightRC = 0;
-static uint16_t            gwLowRC =    0;
-ImageStore *      Control_cti =    NULL;
-static int32_t             InitCount =  0;
+thread_local static uint16_t            gwHeightRC = 0;
+thread_local static uint16_t            gwLowRC =    0;
+thread_local ImageStore *      Control_cti =    NULL;
+thread_local static int32_t             InitCount =  0;
 /////////////////////////////////////////
 #undef APIENTRY
 #define APIENTRY

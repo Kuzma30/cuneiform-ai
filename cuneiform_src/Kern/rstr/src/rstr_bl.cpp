@@ -73,10 +73,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "status.h"
 #include "rcmstate.h"
 
-extern uchar language;
+thread_local extern uchar language;
 
 
-extern uchar *letters_pidx_table;  // 512
+thread_local extern uchar *letters_pidx_table;  // 512
 
 
 
@@ -84,12 +84,12 @@ extern uchar *letters_pidx_table;  // 512
 //int16_t           pen_up;         // for otladka 't' in St_tools.c
 
 
-CSTR_line     lin_str=(CSTR_line)NULL;     // pass3.c only
+thread_local CSTR_line     lin_str=(CSTR_line)NULL;     // pass3.c only
 
-LineBases lbs;
+thread_local LineBases lbs;
 
 
-static BAL_bas_ln all_bases[32];
+thread_local static BAL_bas_ln all_bases[32];
 
 // Linpon.c
 
@@ -825,7 +825,7 @@ static void SetBalGlobals(BAL_INOUT_GLOBALS  *balGlob)
 	balGlob->nIncline = page_st.nIncline;
 }
 //////////////////////
-static CSTR_head *llRaw=(CSTR_head *)NULL;
+thread_local static CSTR_head *llRaw=(CSTR_head *)NULL;
 static uint16_t SetNoScaleLine(CSTR_line ln )
 {
 	CSTR_attr lattr;

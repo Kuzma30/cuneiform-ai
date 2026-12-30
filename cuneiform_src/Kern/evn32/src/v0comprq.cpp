@@ -57,8 +57,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "struct.h"
 #include "recdefs.h"
-extern uchar lpool[];
-extern uint16_t lpool_lth;
+thread_local extern uchar lpool[];
+thread_local extern uint16_t lpool_lth;
 #include<string.h>
 //#include"excdefs.h"
 #include"lang_def.h"
@@ -67,12 +67,12 @@ extern uint16_t lpool_lth;
 //------------------ FROM DIF.DLL
 extern uint16_t DIF_typ_thin_stick(uchar *lin,int16_t dy,int16_t dx);
 //------------------ Common working fields
-extern c_comp wcomp;
-extern int16_t evfulln;
-extern version *start_rec, *rec_ptr;
-static version records[128];
-extern uchar work_raster[];
-extern  uchar language;
+thread_local extern c_comp wcomp;
+thread_local extern int16_t evfulln;
+thread_local extern version *start_rec, *rec_ptr;
+thread_local static version records[128];
+thread_local extern uchar work_raster[];
+thread_local extern  uchar language;
 
 //------------------ Common definitions
 constexpr auto PURE_DUST_HEIGHT = 3;
@@ -110,10 +110,10 @@ constexpr auto cs_net_cut = 26; // net wide enough for cutting component
 #define cs_comma_dot 38 // determined as comma or dot by
 					// comma_dot criterium
 
-static uchar v_dash_defis[] = {ch_punct,cs_dash_defis_size,0};
-static uchar v_side_punct[] = {ch_punct,cs_punct_sw_size,0};
-static uchar v_up_punct[] = {ch_punct,cs_punct_up_size,0};
-static uchar v_sq_punct[] = {ch_punct,cs_punct_sq_size,0};
+thread_local static uchar v_dash_defis[] = {ch_punct,cs_dash_defis_size,0};
+thread_local static uchar v_side_punct[] = {ch_punct,cs_punct_sw_size,0};
+thread_local static uchar v_up_punct[] = {ch_punct,cs_punct_up_size,0};
+thread_local static uchar v_sq_punct[] = {ch_punct,cs_punct_sq_size,0};
 //static uchar v_small_stick[] = {ch_letter,cs_stick_by_size,
 //		'l','i','I','!','j','f','t',0};
 //static uchar v_stick_by_size[] = {ch_letter,cs_stick_by_size,
@@ -163,7 +163,7 @@ ret:
  return (wcomp.nvers = rec_ptr - start_rec);
 }
 
-extern Bool32  enable_save_stat;
+thread_local extern Bool32  enable_save_stat;
 void recog_one()
 {
  int16_t nvers;

@@ -118,7 +118,7 @@ struct BoxState
     int16_t best_answer_BOX = 0;    // estimate of the best BOX answer
     char dust_in_pattern = 0;
 };
-extern BoxState box_st;
+thread_local extern BoxState box_st;
 
 #define mBOX box_st.SBOX.matrBOX.vect
 

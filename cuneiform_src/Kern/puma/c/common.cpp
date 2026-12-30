@@ -61,8 +61,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ccom.h"
 #include "cstr.h"
 
-static uint32_t g_flgUpdate = 0;
-static PRGTIME g_PrgTime;
+thread_local static uint32_t g_flgUpdate = 0;
+thread_local static PRGTIME g_PrgTime;
 
 void ClearAll( void )
 {
@@ -244,7 +244,7 @@ void ProgressFinish()
 Bool32 ProgressStep(uint32_t step,char*name,uint32_t percent)
 {
 	Bool32 rc = TRUE;
-	static uint32_t old = 0;
+	thread_local static uint32_t old = 0;
 
 	g_PrgTime.dwStep = step;
 	g_PrgTime.name = name ? name : g_PrgTime.name;
@@ -287,7 +287,7 @@ Bool32 ProgressStepAutoLayout(uint32_t step,uint32_t percent)
 	return ProgressStep(step, GetResourceString(IDS_AUTOLAYOUT), percent);
 }
 
-static uint32_t bInitPrgTime = 0;
+thread_local static uint32_t bInitPrgTime = 0;
 void ResetPRGTIME()
 {
 	bInitPrgTime = 0;

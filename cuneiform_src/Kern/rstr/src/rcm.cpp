@@ -82,15 +82,15 @@
 
 #define LOCAL_GREY_CTB "page6666"
 #define LOCAL_CTB_NAME "ct666666"
-static char local_grey_ctb[256] = "page6666";
-char local_ctb_name[256] = "ct666666";
+thread_local static char local_grey_ctb[256] = "page6666";
+thread_local char local_ctb_name[256] = "ct666666";
 
-static uint32_t local_ret_error_code = 0;
-static uchar lnOcrPath[256], lnOcrLingPath[256];
+thread_local static uint32_t local_ret_error_code = 0;
+thread_local static uchar lnOcrPath[256], lnOcrLingPath[256];
 static void store_colors(CSTR_line lino);
 // Storage of the working memory RSTRInit sets up (cells and rasters, the
 // kit, the memory pool); the pointers below are views of it.
-static std::vector<uchar> CellsPageStorage, KitStorage, MemoryPoolStorage;
+thread_local static std::vector<uchar> CellsPageStorage, KitStorage, MemoryPoolStorage;
 
 static uchar *ZeroedStorage(std::vector<uchar> &storage, size_t n) {
 	storage.assign(n, 0);
@@ -102,7 +102,7 @@ static void rstr_get_colors(int16_t row, int16_t col, int16_t w, int16_t h,
 	*ColorLtr = 0;
 }
 ;
-static void (*my_get_colors)(int16_t row, int16_t col, int16_t w, int16_t h,
+thread_local static void (*my_get_colors)(int16_t row, int16_t col, int16_t w, int16_t h,
 		int32_t *ColorLrt, int32_t *ColorBack) = rstr_get_colors;
 static int32_t RemoveDustIfPointLine(CSTR_line lin);
 // RSTR_CON
@@ -143,14 +143,14 @@ uchar convert_eng_liga(uchar c);
 #include "status.h"
 
 // settings of status.h
-StatusSettings status_st;
-static unsigned char spell_check = 0;
-static unsigned char second_english = 0;	// RSTR_Word8_SecondEnglish
-static unsigned char matrix = 0;
-unsigned char language = 3;
-static char user_dict_name[256] = "";
-static unsigned char mmx = 0;
-static unsigned char p2_disable = 0;
+thread_local StatusSettings status_st;
+thread_local static unsigned char spell_check = 0;
+thread_local static unsigned char second_english = 0;	// RSTR_Word8_SecondEnglish
+thread_local static unsigned char matrix = 0;
+thread_local unsigned char language = 3;
+thread_local static char user_dict_name[256] = "";
+thread_local static unsigned char mmx = 0;
+thread_local static unsigned char p2_disable = 0;
 #include "func.h"
 #include "ligas.h"
 #include "alik_rec.h"
@@ -160,14 +160,14 @@ static unsigned char p2_disable = 0;
 #include "compwork.h"
 #include "pagestate.h"
 
-static Bool32 enable_pass2 = TRUE;
-static Bool32 stop_user = FALSE;
-CompWork cwork;
-PageState page_st;
+thread_local static Bool32 enable_pass2 = TRUE;
+thread_local static Bool32 stop_user = FALSE;
+thread_local CompWork cwork;
+thread_local PageState page_st;
 int16_t text_findstat(char * w);
-uchar string[8192];  /* seen as "union Work string" through cuthdr.h */
-static uchar double_fax; // setup in RSTR_SetOptions
-uchar decode_ASCII_to_[256][4] = {
+thread_local uchar string[8192];  /* seen as "union Work string" through cuthdr.h */
+thread_local static uchar double_fax; // setup in RSTR_SetOptions
+thread_local uchar decode_ASCII_to_[256][4] = {
 /*       0      1      2      3      4      5      6      7      8      9      a      b      c      d      e      f  */
 /* 0*/"\x00", "\x01", "\x02", "\x03", "\x04", "\x05", "\x06", "\x07", "\x08",
 		"\x09", "\x0a", "\x0b", "\x0c", "\x0d", "\x0e", "\x0f",/* 0*/
@@ -202,7 +202,7 @@ uchar decode_ASCII_to_[256][4] = {
 		/* f*/"\xe4", "\xe4", "\x20", "\x20", "\x20", "\xf2", "\x20", "\xe8",
 		"\xe3", "\x20", "\x20", "\x20", "\x20", "\xe0", "\x95", "\x20" /* f*/
 };
-uchar decode_rus_ASCII_to_[256][4] = {
+thread_local uchar decode_rus_ASCII_to_[256][4] = {
 /*       0    1      2      3      4      5      6      7      8      9      a      b      c      d      e      f  */
 /* 0*/"\x00", "\x01", "\x02", "\x03", "\x04", "\x05", "\x06", "\x07", "\x08",
 		"\x09", "\x0a", "\x0b", "\x0c", "\x0d", "\x0e", "\x0f",
@@ -247,8 +247,8 @@ uchar decode_rus_ASCII_to_[256][4] = {
 		/* f*/"\xe4", "\xe4", "\x20", "\x20", "\x20", "\xf2", "\x20", "\xe8",
 		"\xe3", "\x20", "\x20", "\x20", "\x20", "\xe0", "\x95", "\x20" };
 
-RcmState rcm_st;
-uchar CodePages[PUMA_LANG_TOTAL] = { // 29.08.2000 E.P.
+thread_local RcmState rcm_st;
+thread_local uchar CodePages[PUMA_LANG_TOTAL] = { // 29.08.2000 E.P.
 		CSTR_ANSI_CHARSET, // LANG_ENGLISH    0
 				CSTR_ANSI_CHARSET, // LANG_GERMAN     1
 				CSTR_ANSI_CHARSET, // LANG_FRENCH     2
@@ -279,7 +279,7 @@ uchar CodePages[PUMA_LANG_TOTAL] = { // 29.08.2000 E.P.
 				TURKISH_CHARSET // LANG_TURKISH	  27
 		};
 
-static const char *tab3x5[] = { "rec3.dat", // LANG_ENGLISH   0
+thread_local static const char *tab3x5[] = { "rec3.dat", // LANG_ENGLISH   0
 		"rec3.dat", // LANG_GERMAN    1
 		"rec3.dat", // LANG_FRENCH    2
 		"rec3rus.dat", // LANG_RUSSIAN   3
@@ -309,7 +309,7 @@ static const char *tab3x5[] = { "rec3.dat", // LANG_ENGLISH   0
 		"rec3tur.dat" // LANG_TURKISH		27
 		};
 
-static const char *tabevn1[] = { "rec1.dat", // LANG_ENGLISH   0
+thread_local static const char *tabevn1[] = { "rec1.dat", // LANG_ENGLISH   0
 		"rec1.dat", // LANG_GERMAN    1
 		"rec1.dat", // LANG_FRENCH    2
 		"rec1rus.dat", // LANG_RUSSIAN   3
@@ -338,7 +338,7 @@ static const char *tabevn1[] = { "rec1.dat", // LANG_ENGLISH   0
 		"rec1blt.dat", // LANG_ESTONIAN	26
 		"rec1tur.dat" // LANG_TURKISH		27
 		};
-static const char *tabevn2[] = { "rec2.dat", // LANG_ENGLISH   0
+thread_local static const char *tabevn2[] = { "rec2.dat", // LANG_ENGLISH   0
 		"rec2.dat", // LANG_GERMAN    1
 		"rec2.dat", // LANG_FRENCH    2
 		"rec2rus.dat", // LANG_RUSSIAN   3
@@ -368,10 +368,10 @@ static const char *tabevn2[] = { "rec2.dat", // LANG_ENGLISH   0
 		"rec2tur.dat" // LANG_TURKISH		27
 		};
 
-RstrMemory rmem;
-static int32_t kit_size = 65536* 4 ;
-static uint16_t wHeightRC = 0;
-static uint16_t wLowRC = RSTR_ERR_NO;
+thread_local RstrMemory rmem;
+thread_local static int32_t kit_size = 65536* 4 ;
+thread_local static uint16_t wHeightRC = 0;
+thread_local static uint16_t wLowRC = RSTR_ERR_NO;
 
 // Thrown by ErrorExit: abandons the recognition of the current line;
 // caught in RSTRRecognizeMain.
@@ -391,15 +391,15 @@ void correct_letters_pidx_table(void);
 
 //=============== External data ==============
 //=============== Local data ==============
-static int32_t nResolutionY = 300; // setup in RSTR_SetOptions
+thread_local static int32_t nResolutionY = 300; // setup in RSTR_SetOptions
 
 //=============== Code implementation ======
-static puchar box_pool = NULL; /* boxes pool for extr_comp */
-static puchar memory_pool = NULL, memory_pool_end = NULL;
+thread_local static puchar box_pool = NULL; /* boxes pool for extr_comp */
+thread_local static puchar memory_pool = NULL, memory_pool_end = NULL;
 extern puchar load_BOX(puchar end);
-static int32_t memory_length;
-LineState cur_line;
-LineMeasures line_ms;
+thread_local static int32_t memory_length;
+thread_local LineState cur_line;
+thread_local LineMeasures line_ms;
 
 constexpr auto MEMORY = 0x50000; //500000        //0x450000
 Bool32 read_rec_file(int16_t lang, puchar pool, puchar * end) {
@@ -422,10 +422,10 @@ Bool32 read_rec_file(int16_t lang, puchar pool, puchar * end) {
 	*end = pool + l;
 	return TRUE;
 }
-static puchar box_pool_save;
+thread_local static puchar box_pool_save;
 // The language whose tables are in the memory pool (and 256 with the second
 // language); -1: none. RSTRInit makes the pool anew, so it is reset there.
-static int old_language=-1;
+thread_local static int old_language=-1;
 Bool32 trees_load(void) {
 	int lang = language;
 	if (language >= PUMA_LANG_TOTAL)

@@ -98,12 +98,12 @@ struct statist             // structure for statistics
 
 
 
-PeakState peak_st;
+thread_local PeakState peak_st;
 
-static int16_t total_num_let;
-static struct statist *hor;
-static struct statist *vert;
-static uchar *hist[N_HIST]; // histograms:
+thread_local static int16_t total_num_let;
+thread_local static struct statist *hor;
+thread_local static struct statist *vert;
+thread_local static uchar *hist[N_HIST]; // histograms:
 			   //   0 - black vertical
 			   //   1 - black filled vertical
 			   //   2 - white vertical
@@ -117,19 +117,19 @@ static uchar *hist[N_HIST]; // histograms:
                //  10 - left abris ( as in ABRIS.C )
                //  11 - right abris ( as in ABRIS.C )
 
-static uchar *funcs[MAX_NEW_FUNC];
-static int16_t  nfunc=1;
-static char recog_res[10];
-static char *R;
-static int16_t  dx,dy;
-static cell * ec_c;
-static int16_t  oaprop;
+thread_local static uchar *funcs[MAX_NEW_FUNC];
+thread_local static int16_t  nfunc=1;
+thread_local static char recog_res[10];
+thread_local static char *R;
+thread_local static int16_t  dx,dy;
+thread_local static cell * ec_c;
+thread_local static int16_t  oaprop;
 //static int16_t  DOprop;
-static int16_t  TYprop;
-static int16_t  ecprop;
-static int16_t bon_a,mon_c;
-static int16_t  gmax_y, gmin_y;
-static uchar maxprob;
+thread_local static int16_t  TYprop;
+thread_local static int16_t  ecprop;
+thread_local static int16_t bon_a,mon_c;
+thread_local static int16_t  gmax_y, gmin_y;
+thread_local static uchar maxprob;
 struct nose_struct
 {
     int16_t peak;
@@ -137,9 +137,9 @@ struct nose_struct
     int16_t y;
 };
 
-static version    oa_src_vers[MAX_VERS];
-static uchar       oa_src_nvers;
-static int16_t        oa_accent_existing_flag;
+thread_local static version    oa_src_vers[MAX_VERS];
+thread_local static uchar       oa_src_nvers;
+thread_local static int16_t        oa_accent_existing_flag;
 
 static void oacell                  (cell *);
 static void eccell                  (cell *);
@@ -365,9 +365,9 @@ static void eccell (cell *C)
         put_ec_case     (C);
     }
  }
-
+thread_local 
 static char vrot[] = {0, 0, 0, 0, 1, 2, 2, 3, 3};
-static char vrot_small[] =
+thread_local static char vrot_small[] =
    {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 2, 2, 3, 3};
 //  0  1  2  3  4  5  6  7  8  9  10 11 12 13 14 15 16 17
 static void NHcell (cell *C)

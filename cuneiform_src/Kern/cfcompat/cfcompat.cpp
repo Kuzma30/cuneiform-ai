@@ -98,7 +98,6 @@
 
 #include "compat_defs.h"
 
-CFCOMPAT_FUNC(int) HFILE_ERROR;
 
 int LoadString(HINSTANCE hInstance, uint uID, char* lpBuffer, int nBufferMax) {
 	return 0;
@@ -469,7 +468,7 @@ mkdtemp(char *tmpl) {
 
 /* General helper functions. */
 
-static const char *separator = "/"; /* Yes, on Windows too. */
+thread_local static const char *separator = "/"; /* Yes, on Windows too. */
 
 #ifdef WIN32
 

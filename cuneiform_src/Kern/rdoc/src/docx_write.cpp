@@ -71,7 +71,7 @@ void DocxBuilder::Paragraph(const rdoc::Paragraph &p)
 			body_ << " w:hanging=\"" << -p.firstIndent << '"';
 		body_ << "/>";
 	}
-	static const char *jc[] = {"left", "right", "center", "both"};
+	thread_local static const char *jc[] = {"left", "right", "center", "both"};
 	body_ << "<w:jc w:val=\"" << jc[(int)p.align] << "\"/></w:pPr>";
 	for (size_t li = 0; li < p.lines.size(); li++) {
 		const Line &ln = p.lines[li];
@@ -165,7 +165,7 @@ void DocxBuilder::Table(const rdoc::Table &t)
 				body_ << "<w:gridSpan w:val=\"" << span << "\"/>";
 			if (c.rows > 1)
 				body_ << (r == c.row ? "<w:vMerge w:val=\"restart\"/>" : "<w:vMerge/>");
-			static const char *side[] = {"left", "right", "top", "bottom"};
+			thread_local static const char *side[] = {"left", "right", "top", "bottom"};
 			body_ << "<w:tcBorders>";
 			for (int s : {2, 0, 3, 1})
 				body_ << "<w:" << side[s] << (c.border[s] ? " w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"000000\"/>" : " w:val=\"nil\"/>");
@@ -228,7 +228,7 @@ void DocxBuilder::Body(const Document &doc)
 	// section's with the body; 'type' tells how a section starts.
 	struct Ref { const Page *page; const Section *sec; bool first; };
 	std::vector<Ref> secs;
-	static const Section empty;
+	thread_local static const Section empty;
 	for (const Page &p : doc.pages) {
 		if (p.sections.empty())
 			secs.push_back(Ref{&p, &empty, true});

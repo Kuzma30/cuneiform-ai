@@ -57,25 +57,25 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ////////////////////////
 // распознать с разрезанием/склейкой кусок - от first до last,
 // результат поместить в lineFon
-extern int32_t (*RSTR_p2_RecogCutGlu)( CSTR_rast  first,CSTR_rast last,
+extern thread_local int32_t (*RSTR_p2_RecogCutGlu)( CSTR_rast  first,CSTR_rast last,
 							  CSTR_line  lineFon,
 							  P2GLOBALS *p2globals);
 ///////////////////
 // допустимые символы, перекодировка
 // по языку заполнить массив допустимых символов alphaBet[256]
-extern void  (*RSTR_p2_SetP2Alphabet)(int lang,char *alphaBet);
+thread_local extern void  (*RSTR_p2_SetP2Alphabet)(int lang,char *alphaBet);
 // по языку получить номер кодовой страницы
-extern uchar  (*RSTR_p2_GetCodePage)(int lang);
+thread_local extern uchar  (*RSTR_p2_GetCodePage)(int lang);
 // перевести let в ANSII (возможно строку)
-extern void  (*RSTR_p2_DecodeCode)(char *pCode,int let);
+extern thread_local void  (*RSTR_p2_DecodeCode)(char *pCode,int let);
 //////////////////
 // снэр
-extern Bool (*RSTR_p2_NoStopSnapLEO)(void);
+extern thread_local Bool (*RSTR_p2_NoStopSnapLEO)(void);
 ///////////////
 // проверка по словарю
-extern Bool (*RSTR_p2_spell)(pchar s,uchar lang);
+thread_local extern Bool (*RSTR_p2_spell)(pchar s,uchar lang);
 
 // дополнительное распознавание (LEO)
-extern Bool32  (*ADDREC_SetupField)(void *letInfo,int32_t nFont,void* fontInfo);
-extern Bool32  (*ADDREC_SetupPage)(void *info);
-extern Bool32  (*ADDREC_Recog)(RecObject* obj);
+thread_local extern Bool32  (*ADDREC_SetupField)(void *letInfo,int32_t nFont,void* fontInfo);
+extern thread_local Bool32  (*ADDREC_SetupPage)(void *info);
+extern thread_local Bool32  (*ADDREC_Recog)(RecObject* obj);

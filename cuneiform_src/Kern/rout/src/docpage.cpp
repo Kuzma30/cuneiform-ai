@@ -51,7 +51,7 @@ void EndWord(DocState &d)
 	d.word.clear();
 }
 
-DocState *gDoc = nullptr;
+thread_local DocState *gDoc = nullptr;
 
 const char *IsoLanguage(long lang)
 {

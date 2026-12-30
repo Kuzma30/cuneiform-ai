@@ -121,8 +121,8 @@ Bool    is_russian_language(uchar lang);
 
 extern FILE *dbg_f;
 extern Bool bCancelled;
-extern uchar language;
-static uchar   pass2;
+thread_local extern uchar language;
+thread_local static uchar   pass2;
 int16_t    del_squares();
 Bool   ProgressSetPhase (char *text, uint16_t wPhaseSize);
 Bool   ProgressSetPercentage (uint16_t wPercentage);
@@ -133,7 +133,7 @@ int16_t    tot_strings(void);
 Bool   kernel_reload_vocs(void);
 void   delete_spaces(void);
 
-static uchar   save_sp;
+thread_local static uchar   save_sp;
 
 static  void pass3_special_recode(CSTR_line ln);
 void pass3_table_points_suspension(CSTR_line ln);
@@ -164,8 +164,8 @@ void clear_cells(void);
 void clear_cells_pass2(void);
 void clear_dust_alternates(void);
 
-static  Bool    font_ready=FALSE;
-static  CSTR_line   lne, lneout, lnout, lnsave;
+thread_local static  Bool    font_ready=FALSE;
+thread_local static  CSTR_line   lne, lneout, lnout, lnsave;
 static int16_t  pass3_num_killed_line()
 {
 int16_t n;
@@ -332,7 +332,7 @@ return (pen>0);
 
 // The English reading of a line of Ukrainian, Serbian or Bulgarian read with
 // English is that of a line of Russian: without the letters of the language.
-static struct { uchar ukr, ser, bul; bool off; } english_step;
+thread_local static struct { uchar ukr, ser, bul; bool off; } english_step;
 static void language_flags_for_english(bool english)
 {
     if( english && !english_step.off )
@@ -1284,7 +1284,7 @@ return;
 
 void save_rest_incline(int16_t mode)
 {
-static int16_t sIncline;
+thread_local static int16_t sIncline;
 cell *c,*e;
 if( !mode )
   sIncline = page_st.nIncline;  // save
@@ -1299,7 +1299,7 @@ return;
 
 void save_rest_bases(int16_t mode, int16_t line_crit)
 {
-static int16_t ominrow, omincol,
+thread_local static int16_t ominrow, omincol,
    obbs1,   obbs2,   obbs3,   obbs4,   obbsm,
    oNb1 ,   oNb2 ,   oNb3 ,   oNb4 ,   oNbt,
    oPs  ,   oPsf ,   omulti_bas;

@@ -61,12 +61,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "std.h"
 #include "leo.h"
 #include "leo_func.h"
-static char         cont_name[256];
-static CTB_handle   this_ctb={0};
+thread_local static char         cont_name[256];
+thread_local static CTB_handle   this_ctb={0};
 
-extern int  LEO_error_code;
-extern  uchar field_number;
-extern  uchar leo_current_alpha_ndx;
+thread_local extern int  LEO_error_code;
+thread_local extern  uchar field_number;
+thread_local extern  uchar leo_current_alpha_ndx;
 void leo_close_cont(void)
 {
 if( this_ctb.bas )

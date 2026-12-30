@@ -247,8 +247,8 @@ private:
 bool ImageFile::PyMuPdfAvailable(const std::string &python, std::string &err)
 {
 	// asked once for each interpreter
-	static std::mutex lock;
-	static std::map<std::string, std::string> known;	// interpreter: "" or why not
+	thread_local static std::mutex lock;
+	thread_local static std::map<std::string, std::string> known;	// interpreter: "" or why not
 	std::string py = Interpreter(python);
 	std::lock_guard<std::mutex> hold(lock);
 	auto it = known.find(py);

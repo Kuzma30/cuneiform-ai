@@ -69,16 +69,16 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 
-static int32_t nLine=0;
+thread_local static int32_t nLine=0;
 
 //static Bool  bReady = FALSE;
 
-static XMatrix< uchar > xmImageMap;
-static XStack<Line16>   xsLines;
+thread_local static XMatrix< uchar > xmImageMap;
+thread_local static XStack<Line16>   xsLines;
 extern const uchar bit1_cnt[256];
 extern const uchar bit0_cnt[256];
-static const uchar* BlackBitsCountTbl=bit1_cnt;
-static Tiger_ImageInfo ImageInfo={0};
+thread_local static const uchar* BlackBitsCountTbl=bit1_cnt;
+thread_local static Tiger_ImageInfo ImageInfo={0};
 
 
 Bool32   HLiner_Setup( Tiger_ImageInfo* pTgInfo )

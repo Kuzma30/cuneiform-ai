@@ -82,18 +82,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // EVN_CLocomp is c_locomp with left clamped to >= 0 (evn32/src/evn.cpp)
 #define c_locomp(a, b, c, d, e)        EVN_CLocomp((a), (b), (c), (d), (e))
 
-static uchar *pRaster;
-static int   nRasterWidth;
-static int   nRasterHeight;
-static int   nRasterByteWidth;
+thread_local static uchar *pRaster;
+thread_local static int   nRasterWidth;
+thread_local static int   nRasterHeight;
+thread_local static int   nRasterByteWidth;
 
-static int   aRasterHystogram [EXTENDED_RASTER_MAX_HEIGHT];
-static int   yRasterUpBreakLimit;
-static int   yRasterDownBreakLimit;
-static int   yRasterBreakLine;
+thread_local static int   aRasterHystogram [EXTENDED_RASTER_MAX_HEIGHT];
+thread_local static int   yRasterUpBreakLimit;
+thread_local static int   yRasterDownBreakLimit;
+thread_local static int   yRasterBreakLine;
 
-static int   nOldRoots;
-static ROOT  *pOldAfterRoots;
+thread_local static int   nOldRoots;
+thread_local static ROOT  *pOldAfterRoots;
 
 extern  CCOM_comp *get_CCOM_comp(PROOT r);
 extern  puchar make_raster_CCOM(CCOM_comp *cmp);
@@ -101,7 +101,7 @@ extern  puchar make_extended_raster_CCOM(CCOM_comp *cmp);
 
 void RotatePageToReal (void);// Piter
 
-static int nQuantityOfOnes [256] =
+thread_local static int nQuantityOfOnes [256] =
 {
     0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4,
     1, 2, 2, 3, 2, 3, 3, 4, 2, 3, 3, 4, 3, 4, 4, 5,

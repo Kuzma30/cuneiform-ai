@@ -62,8 +62,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "lang_def.h"
 #include "ligas.h"
 
-extern uchar language;
-extern uchar langCyrilRoman;
+thread_local extern uchar language;
+thread_local extern uchar langCyrilRoman;
 
 static Bool32 CyrilLanguage(void)
 {

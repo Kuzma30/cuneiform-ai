@@ -66,20 +66,20 @@ MN * c_locomp (uchar* raster, int32_t bw, int32_t h, int16_t upper, int16_t left
 #define MAX_INT_NUMB            32*2
 #define LINE_POOL_LENGTH        512*20
 
-static BOX * boxalloc;
-static BOX * boxallocend;
-static MN * mainalloc;
-static MN * first_dead_comp;
-static BWSS * segm_repr_end;
-static BWSS * op, *np;
-static int16_t ol, nl;
-static int16_t rast_lc;
-static int16_t lineno;
+thread_local static BOX * boxalloc;
+thread_local static BOX * boxallocend;
+thread_local static MN * mainalloc;
+thread_local static MN * first_dead_comp;
+thread_local static BWSS * segm_repr_end;
+thread_local static BWSS * op, *np;
+thread_local static int16_t ol, nl;
+thread_local static int16_t rast_lc;
+thread_local static int16_t lineno;
 
 
-static BWSS lines[LINE_POOL_LENGTH+9];
-static uchar boxes[BOXSIZE * MAX_BOX_NUMB];
-static MN main_numbers[MAX_INT_NUMB];
+thread_local static BWSS lines[LINE_POOL_LENGTH+9];
+thread_local static uchar boxes[BOXSIZE * MAX_BOX_NUMB];
+thread_local static MN main_numbers[MAX_INT_NUMB];
 
    // Oleg : 18-08-1994 : link DIFFRV.C
    // Vald: 10-03-96 07:18pm set it const

@@ -75,12 +75,12 @@ typedef struct tagRecogStat
   int16_t nbig,ndust,weight;
 } RecogStat;
 
-static B_LINES bl;
-static Bool fb1;
-static Bool fb2;
-static Bool fb3;
-static Bool fb4;
-static int16_t bl_lim=3;
+thread_local static B_LINES bl;
+thread_local static Bool fb1;
+thread_local static Bool fb2;
+thread_local static Bool fb3;
+thread_local static Bool fb4;
+thread_local static int16_t bl_lim=3;
 
 static int16_t dirt_frag(cell **B, cell **E, cell *first, cell *last, Bool stop_first);
 static void bl_cut(cell *B, cell *E, int16_t cut);

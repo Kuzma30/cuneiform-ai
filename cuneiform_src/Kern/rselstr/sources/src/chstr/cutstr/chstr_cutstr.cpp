@@ -643,7 +643,7 @@ Bool InitStrMas(Rect16** ppRc,int len)
 					#endif
 					//#ifdef _DEBUG
 					{ // устроить один раз ассерт
-					  static bool bCallOnce = true;
+					  thread_local static bool bCallOnce = true;
             assert(bCallOnce); // см. комментарий 10 строками выше
 						bCallOnce = false;
 					}

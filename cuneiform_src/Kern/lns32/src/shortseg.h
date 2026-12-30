@@ -54,7 +54,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-static int tabNumShortSegm[256] = {
+thread_local static int tabNumShortSegm[256] = {
  0, //  0: 00000000 <=
  0, //  1: 00000001 <=
  1, //  2: 00000010 <=

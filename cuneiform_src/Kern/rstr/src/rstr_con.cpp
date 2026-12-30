@@ -69,9 +69,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define mkdir(a, b) mkdir(a)
 #endif
 
-extern char  local_ctb_name[];
-static CTB_handle   this_ctb={0};
-static int  datalen = 38;
+thread_local extern char  local_ctb_name[];
+thread_local static CTB_handle   this_ctb={0};
+thread_local static int  datalen = 38;
 
 
 int16_t rstr_cont_store(RecRaster *r,uchar let, uchar nLns,Rect16 *rect,uchar IsPrint,

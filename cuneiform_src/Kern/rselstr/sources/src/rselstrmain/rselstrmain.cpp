@@ -80,9 +80,9 @@ constexpr auto max_po_li = 1000;
 
 
 
-static int16_t nStrings;
-static CCOM_handle HCCOM;
-static CPAGE_page HCPAGE;
+thread_local static int16_t nStrings;
+thread_local static CCOM_handle HCCOM;
+thread_local static CPAGE_page HCPAGE;
 
 struct PL;
 struct PL
@@ -101,7 +101,7 @@ struct PL
 
 /////////////////////////////////
 
-extern uint16_t run_options;
+thread_local extern uint16_t run_options;
 extern Handle hStrPointedD;
 extern Handle hDrawComp;
 

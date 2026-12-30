@@ -156,7 +156,7 @@ struct RootsState
     ROOT *pAfterOriginalRoots = NULL;  // end of the roots before cutting
     int nCurrentFillingRoots = 0;      // progress of string forming
 };
-extern RootsState roots_st;
+thread_local extern RootsState roots_st;
 
 
 

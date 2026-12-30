@@ -118,20 +118,20 @@ static void reload_lang_vocs();
 static void correct_let_tables(void); // ўл§лў Ґвбп ў д ©«Ґ EMBBOX.C: load_BOX()
 static void correct_letters_pidx_table(void);
 
-uchar language;
-RlingEd rl_ed;
-RlingState rl_st;
-static puchar memory_pool = NULL; /* start of memory pool */
-static puchar memory_pool_end = NULL; /* end of memory pool */
-static puchar box_pool = NULL; /* boxes pool for extr_comp */
-static uchar sv_lang = 255;
-static char seq_name[] = "rec0";
-static int16_t file_handle[16] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+thread_local uchar language;
+thread_local RlingEd rl_ed;
+thread_local RlingState rl_st;
+thread_local static puchar memory_pool = NULL; /* start of memory pool */
+thread_local static puchar memory_pool_end = NULL; /* end of memory pool */
+thread_local static puchar box_pool = NULL; /* boxes pool for extr_comp */
+thread_local static uchar sv_lang = 255;
+thread_local static char seq_name[] = "rec0";
+thread_local static int16_t file_handle[16] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
 		-1, -1, -1, -1, -1 };
-static int16_t file_stream[16] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+thread_local static int16_t file_stream[16] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 		0 };
-static int16_t stream_op[10] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-static const char * const lang_suff[] = { "", "grm", "frn", "rus", "swe", "spa", "ita",
+thread_local static int16_t stream_op[10] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+thread_local static const char * const lang_suff[] = { "", "grm", "frn", "rus", "swe", "spa", "ita",
 		"r&e", "ukr", "ser", "cro", "pol", "dan", "por", "dut", "dig", "uzb",
 		"kaz", "kaz", // 04.09.2000 E.P.
 		"cze", "rom", "hun", "bul", // 04.09.2000 E.P. LANG_CZECH и т.д.
@@ -142,7 +142,7 @@ static const char * const lang_suff[] = { "", "grm", "frn", "rus", "swe", "spa",
 /////////////////////////////////////////////////////////////////////////////////////
 //  exit generation functions
 typedef void(*pExitByCatchFunc)(int32_t);
-static pExitByCatchFunc pExitFunc = NULL;
+thread_local static pExitByCatchFunc pExitFunc = NULL;
 
 void SetErrorExit(pExitByCatchFunc pExternalExitFunc) {
 	pExitFunc = pExternalExitFunc;

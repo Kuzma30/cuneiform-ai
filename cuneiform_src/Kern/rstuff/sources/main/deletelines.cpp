@@ -83,7 +83,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 		int wide10;
 	};
 
-	extern int KVO;
+	thread_local extern int KVO;
 //	extern Handle hUseCLine;
 	extern Handle hNewLine;
 //	extern Handle InsideKill;

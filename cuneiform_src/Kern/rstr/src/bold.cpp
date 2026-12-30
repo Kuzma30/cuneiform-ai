@@ -66,9 +66,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "func.h"
 #include "shaving.h"
 
-ShaveState shave_st;
-static int16_t SHAVE_HEIGHT;
-static int16_t SHAVE_WIDTH ;
+thread_local ShaveState shave_st;
+thread_local static int16_t SHAVE_HEIGHT;
+thread_local static int16_t SHAVE_WIDTH ;
 
 Bool boldshave(cell *C,int16_t method)
 //
@@ -102,7 +102,7 @@ Bool boldshave(cell *C,int16_t method)
  adjust_links(C);
  return 1;
  }
-
+thread_local 
 static uchar mask[]={0x80,0x40,0x20,0x10,0x08,0x04,0x02,0x01};
 static void rotate_coords(int16_t *row,int16_t *col,int16_t direct,int16_t H)
 {

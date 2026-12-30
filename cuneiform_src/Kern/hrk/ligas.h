@@ -202,11 +202,11 @@ inline constexpr auto ED_MAC = 2;
 #endif
 
 #ifndef __KERNEL__
-        extern  uchar     fEdCode; // Change code letter in module LINUTIL.C
-        extern  uchar     bEdCode[];
+        thread_local extern  uchar     fEdCode; // Change code letter in module LINUTIL.C
+        thread_local extern  uchar     bEdCode[];
 #else
-        uchar   fEdCode = 0;  //ASCII
-        uchar   bEdCode[4]={//  ASCII, WIN, MAC, FRN
+        thread_local uchar   fEdCode = 0;  //ASCII
+        thread_local uchar   bEdCode[4]={//  ASCII, WIN, MAC, FRN
                                 0xFE,0x95,0xA5,0xB0 // BULLET
                               };
 #endif

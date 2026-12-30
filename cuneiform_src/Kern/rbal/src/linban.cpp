@@ -61,25 +61,25 @@
 
 #include "cstr.h"
 #include "linear.h"
-static hi_ac hi_beg[192];
-static uchar lin_begs[192];
-static uchar lin_ends[192];
-BalState bal;
-static int16_t sum_maxrow;
-static int16_t max_height;
-static int16_t max_crow;
-static int16_t old_minrow;
-static int16_t old_maxrow;
-static int16_t out_of_minmax;
-static int16_t sum_ans;
-static char diffs_made;
-static int16_t sbst;
-static int16_t Nst;
-static int16_t nctot;
-static int16_t nab1;
-static int16_t sbsd;
-static int16_t krit_loc;
-static bas_acc_t bas_acc[8];
+thread_local static hi_ac hi_beg[192];
+thread_local static uchar lin_begs[192];
+thread_local static uchar lin_ends[192];
+thread_local BalState bal;
+thread_local static int16_t sum_maxrow;
+thread_local static int16_t max_height;
+thread_local static int16_t max_crow;
+thread_local static int16_t old_minrow;
+thread_local static int16_t old_maxrow;
+thread_local static int16_t out_of_minmax;
+thread_local static int16_t sum_ans;
+thread_local static char diffs_made;
+thread_local static int16_t sbst;
+thread_local static int16_t Nst;
+thread_local static int16_t nctot;
+thread_local static int16_t nab1;
+thread_local static int16_t sbsd;
+thread_local static int16_t krit_loc;
+thread_local static bas_acc_t bas_acc[8];
 #include "ligas.h"
 
 #include "linutil.h"
@@ -97,7 +97,7 @@ static int16_t doubt_bas();
 #endif
 
 //IGOR
-extern uchar language;
+thread_local extern uchar language;
 //IGOR
 
 int16_t obtain_diff(int16_t arg);
@@ -1209,7 +1209,7 @@ void make_difbas(CSTR_rast B1, int16_t filter) {
 		set_rus_difflg(B1, filter);
 }
 
-static uchar t_type;
+thread_local static uchar t_type;
 // set basflg, difflg;
 void set_difflg(CSTR_rast B1, int16_t filter) {
 	//c_comp *env;

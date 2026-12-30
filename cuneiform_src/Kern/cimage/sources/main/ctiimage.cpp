@@ -62,7 +62,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "cticontrol.h"
 
 // exteren globals
-extern ImageStore * Control_cti;
+thread_local extern ImageStore * Control_cti;
 // extern functions
 void SetReturnCode_cimage(uint16_t rc);
 

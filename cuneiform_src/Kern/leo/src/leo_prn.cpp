@@ -75,16 +75,16 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "leo_tune.h"
 #include "leo_func.h"
 
-extern int  LEO_error_code;
-extern uchar nIsPrint;
+thread_local extern int  LEO_error_code;
+thread_local extern uchar nIsPrint;
 
 // data from module LEO.C
-extern unsigned char alphabet[];
-extern uchar leo_alpha_type, prn_roma_regim;
-extern Bool32 leo_enable_fon_recog;
+thread_local extern unsigned char alphabet[];
+thread_local extern uchar leo_alpha_type, prn_roma_regim;
+thread_local extern Bool32 leo_enable_fon_recog;
 
 // data from module LEO_DLL.C
-extern int32_t  leo_typ_of_font, leo_MSK_ndx[];
+thread_local extern int32_t  leo_typ_of_font, leo_MSK_ndx[];
 
 static void leo_compress_prn( RecVersions *v)
 {
@@ -185,7 +185,7 @@ leo_compress( v );
 return;
 }
 
-static uchar bit_cnt[]={
+thread_local static uchar bit_cnt[]={
 		0,1,1,2,1,2,2,3,
 		1,2,2,3,2,3,3,4,
 		1,2,2,3,2,3,3,4,
@@ -280,7 +280,7 @@ for(sc=0, ii=8*6,i=6;i<12;i++,ii+=8)
 return sc;
 }
 
-static uchar start_pos[]={
+thread_local static uchar start_pos[]={
 		8,
 		7,
 		6,6, 					/* 2 dup (6) */

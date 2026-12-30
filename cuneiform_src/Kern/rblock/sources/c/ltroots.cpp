@@ -84,9 +84,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 // The roots: RootsStorage owns them, roots_st.pRoots/nRoots is the view the
 // layout code works with.
-static std::vector<ROOT> RootsStorage;
-RootsState roots_st;
-RootSpace root_sp;
+thread_local static std::vector<ROOT> RootsStorage;
+thread_local RootsState roots_st;
+thread_local RootSpace root_sp;
 
 void RootsResize (size_t n)
 {
@@ -95,17 +95,17 @@ void RootsResize (size_t n)
 }
 
 
-static int16_t  nOriginalRoots;
+thread_local static int16_t  nOriginalRoots;
 
 
-static int   nSuitablePageHeight;
-static int   nPageOffset;
+thread_local static int   nSuitablePageHeight;
+thread_local static int   nPageOffset;
 
-static std::vector<ROOT_STRIP> RootStrips;
-static int nRootStrips = 0;
+thread_local static std::vector<ROOT_STRIP> RootStrips;
+thread_local static int nRootStrips = 0;
 
-static int nRootStripsStep;
-static int nRootStripsOffset;
+thread_local static int nRootStripsStep;
+thread_local static int nRootStripsOffset;
 
 
 void CalculatePageParameters (void)

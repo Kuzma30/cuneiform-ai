@@ -71,6 +71,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "rlglobals.h"
 
-SpellWord rl_word;
+thread_local SpellWord rl_word;
 
 /* ------------------------------------------------------------------ */

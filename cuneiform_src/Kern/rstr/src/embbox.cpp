@@ -90,20 +90,20 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   Bool test_alphabet_elem(uchar let);
 #endif
 
-static long   allK=0;                      //AK -"-
+thread_local static long   allK=0;                      //AK -"-
 
 
-static struct res_recog RR;
-extern puchar fontBOX/*,auto_pool*/;    /* BOX table for font  */
-static puchar  omniBOX;    /* BOX save table for omni  */
+thread_local static struct res_recog RR;
+thread_local extern puchar fontBOX/*,auto_pool*/;    /* BOX table for font  */
+thread_local static puchar  omniBOX;    /* BOX save table for omni  */
 
-static indBOX *wiptr, *indp;
-static uchar curlet;
+thread_local static indBOX *wiptr, *indp;
+thread_local static uchar curlet;
 
-static char forbidBOX[]={"&#@!-."};
+thread_local static char forbidBOX[]={"&#@!-."};
 
-static puchar full_list[512];
-static puchar omni_full_list[512];
+thread_local static puchar full_list[512];
+thread_local static puchar omni_full_list[512];
 
 /* A letter list in the box pool is an LST header followed by a NULL
    terminated array of pointers: keep the header pointer-sized. */
@@ -213,7 +213,7 @@ static void store_new_bests(uint16_t ibcos, char pl, char ff,char n_rsn)
   RR.n_rsn[0]    =n_rsn;
  }
 
-static char rbfo, rbfc, rbfv, rbfw, rbfx, rbfs, rbfp, rbfz, rbil;
+thread_local static char rbfo, rbfc, rbfv, rbfw, rbfx, rbfs, rbfp, rbfz, rbil;
 
 static int16_t letagain(uchar curleta,int16_t fl)
 {

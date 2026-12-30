@@ -75,7 +75,7 @@ struct CutBases
     int16_t bbs1 = 0, bbs2 = 0, bbs3 = 0, bbs4 = 0;
     int16_t Nb1 = 0, Nb2 = 0, Nb3 = 0;
 };
-extern CutBases cut_bl;
+thread_local extern CutBases cut_bl;
 
 
 

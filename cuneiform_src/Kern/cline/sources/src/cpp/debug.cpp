@@ -56,7 +56,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "clinefunc.h"
 
-extern LIST<LineContainer>* pLCont;
+thread_local extern LIST<LineContainer>* pLCont;
 
 
 

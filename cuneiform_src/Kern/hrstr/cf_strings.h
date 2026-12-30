@@ -142,5 +142,5 @@ struct StringLists
     STRING *pStringsUpList = NULL;
     STRING *pStringsDownList = NULL;
 };
-extern StringLists strings_st;
+thread_local extern StringLists strings_st;
 # endif

@@ -86,13 +86,13 @@ template <class T> static inline T *vb_resize (std::vector<T> &v, size_t n)
 }
 
 
-static uchar *pSB_Matrix = NULL;
-static std::vector<uchar> pSB_Matrix_storage;
-static int  nSB_Width;
-static int  nSB_Height;
-static int  nSB_Size;
-static int  nSB_CellWidth;
-static int  nSB_CellHeight;
+thread_local static uchar *pSB_Matrix = NULL;
+thread_local static std::vector<uchar> pSB_Matrix_storage;
+thread_local static int  nSB_Width;
+thread_local static int  nSB_Height;
+thread_local static int  nSB_Size;
+thread_local static int  nSB_CellWidth;
+thread_local static int  nSB_CellHeight;
 
 constexpr auto NEEDED_COMP_MIN_WIDTH = 8;
 constexpr auto NEEDED_COMP_MIN_HEIGHT = 8;
@@ -324,10 +324,10 @@ Bool BlockBreakByMatrix (BLOCK *p, BLOCK **pq, BLOCK **pr)
 
 constexpr auto SB_ITERATIONS = 3;
 
-static int SB_CoefficientX_Nom [SB_ITERATIONS] = { 1, 2, 4 };
-static int SB_CoefficientX_Den [SB_ITERATIONS] = { 1, 1, 1 };
-static int SB_CoefficientY_Nom [SB_ITERATIONS] = { 1, 2, 4 };
-static int SB_CoefficientY_Den [SB_ITERATIONS] = { 1, 1, 1 };
+thread_local static int SB_CoefficientX_Nom [SB_ITERATIONS] = { 1, 2, 4 };
+thread_local static int SB_CoefficientX_Den [SB_ITERATIONS] = { 1, 1, 1 };
+thread_local static int SB_CoefficientY_Nom [SB_ITERATIONS] = { 1, 2, 4 };
+thread_local static int SB_CoefficientY_Den [SB_ITERATIONS] = { 1, 1, 1 };
 
 Bool TrySmartBreaking (BLOCK *pBlock)
 {

@@ -90,13 +90,13 @@ constexpr auto NEXTRMAX = 128;
 constexpr auto lr = HORMAX;
 
 
-static STICK cane[NSTICKMAX];
-static int32_t hist[ /*** HORSZMAX*NINCL ***/  4000 ];    // 4000
+thread_local static STICK cane[NSTICKMAX];
+thread_local static int32_t hist[ /*** HORSZMAX*NINCL ***/  4000 ];    // 4000
 //static uchar raster[VERTMAX*HORMAX/8];                  // 1024
-static uchar raster[VERTMAX*HORMAX];                      //O.S.
-static struct val {int32_t b,e,y,c;} val[NVALMAX];
-static struct extr {uchar x,incl,h;} extr[NEXTRMAX];
-static int32_t ps,H,W,/*lr,*/mdl,dl,dr,horsz,MD,nval,nextr,nstick;
+thread_local static uchar raster[VERTMAX*HORMAX];                      //O.S.
+thread_local static struct val {int32_t b,e,y,c;} val[NVALMAX];
+thread_local static struct extr {uchar x,incl,h;} extr[NEXTRMAX];
+thread_local static int32_t ps,H,W,/*lr,*/mdl,dl,dr,horsz,MD,nval,nextr,nstick;
 struct baton_pairs {uchar b,e;};  /* skew.cpp has a different struct baton_pairs */
 
 static int32_t line_to_hist(lnhead *);
@@ -108,10 +108,10 @@ static int32_t typend(STICK *,int32_t);
 static int32_t bend(int32_t,struct baton_pairs *);
 static void ordsticks();
 
-static int32_t tab_incl[VERTMAX*NINCLMAX];
-static int32_t n_incl=NINCL;
-static int32_t d_incl=DELINCL;
-static int32_t b_incl=INCLMIN;
+thread_local static int32_t tab_incl[VERTMAX*NINCLMAX];
+thread_local static int32_t n_incl=NINCL;
+thread_local static int32_t d_incl=DELINCL;
+thread_local static int32_t b_incl=INCLMIN;
 
 void set_tab_incl()
  {

@@ -66,7 +66,7 @@ inline constexpr auto ALPH_RALL = 0x20;
 // 2 - Digital
 // 4 - Roma digit
 //
-inline uchar typ_of_alpha[256] = {
+thread_local inline uchar typ_of_alpha[256] = {
      0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 //                                                         last 0f
      0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -98,7 +98,7 @@ inline uchar typ_of_alpha[256] = {
    };
 
 
-inline uchar up_of_alpha[256] = {
+thread_local inline uchar up_of_alpha[256] = {
      0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 //                                                         last 0f
      0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -129,7 +129,7 @@ inline uchar up_of_alpha[256] = {
 //
    };
 
-inline uchar leo_accepted[256]={
+thread_local inline uchar leo_accepted[256]={
   0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 //                                                         last 0f
      0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,

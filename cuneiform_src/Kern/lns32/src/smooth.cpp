@@ -59,14 +59,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "smooth.h"
 #include "lns.h"
 ///////////////////////////////////////////////////////////////////
-static int32_t* buff=NULL;
-static int nLines=0; // count of lines passed through buffer
-static int width_dword =0;
+thread_local static int32_t* buff=NULL;
+thread_local static int nLines=0; // count of lines passed through buffer
+thread_local static int width_dword =0;
 
 constexpr auto DEF_SMOOTH_HEIGHT = 4;
 constexpr auto MAX_SMOOTH_HEIGHT = 16; // crazy...
 
-static int nSmoothHeight=DEF_SMOOTH_HEIGHT; // count of lines smoothed vertically
+thread_local static int nSmoothHeight=DEF_SMOOTH_HEIGHT; // count of lines smoothed vertically
 
 Bool     smooth_start(int _width_dword)
 {

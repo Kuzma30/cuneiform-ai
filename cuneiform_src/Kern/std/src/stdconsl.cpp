@@ -66,9 +66,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    #include <winuser.h>
 #endif
 
-static FTConsole _ConsoleHandler = NULL;
+thread_local static FTConsole _ConsoleHandler = NULL;
 
-static char _ConsoleFileName[256]={0};
+thread_local static char _ConsoleFileName[256]={0};
 
 STD_FUNC( int ) stdConsole(const char* str, ... )
 {

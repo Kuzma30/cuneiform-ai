@@ -150,93 +150,93 @@ void	mk_hist_WORD (uint16_t *Hist_WORD, LPBYTE p, uint16_t n);
 //extern  char    Main_Dir_Name [];   // H:\CUNEI  (see zB SCANTAB.C)
 /*----------------------------------------------------------------------*/
 							//VARIABLES
-static int32_t    Ln_hist;
-static int32_t	Korob_Files_Address;
+thread_local static int32_t    Ln_hist;
+thread_local static int32_t	Korob_Files_Address;
 
-static uint16_t	Itek;		//current Line "FROM"
-static uint16_t	I_to;		//current Line "TO"
-static char Main_Dir_Name[128];  // H:\CUNEI (see zB SCANTAB.C); never set
-static uint16_t	NI, NJ, NI_1, NJ_1, NJ_2, NJx3;
-static uint16_t	N_Bytes_FROM;
-static uint16_t	N_Bytes_per_ONE_MEM = 64000;	// it was 0xC000: 48 Kb
-static uint16_t	N_Bytes_in_MBIT_Line;		// 2550 -> 319
-static uint16_t	N_Bytes_in_all_MBIT;		// 200 * 319 = 63 800
+thread_local static uint16_t	Itek;		//current Line "FROM"
+thread_local static uint16_t	I_to;		//current Line "TO"
+thread_local static char Main_Dir_Name[128];  // H:\CUNEI (see zB SCANTAB.C); never set
+thread_local static uint16_t	NI, NJ, NI_1, NJ_1, NJ_2, NJx3;
+thread_local static uint16_t	N_Bytes_FROM;
+thread_local static uint16_t	N_Bytes_per_ONE_MEM = 64000;	// it was 0xC000: 48 Kb
+thread_local static uint16_t	N_Bytes_in_MBIT_Line;		// 2550 -> 319
+thread_local static uint16_t	N_Bytes_in_all_MBIT;		// 200 * 319 = 63 800
 
-static uint16_t	N_Lines_per_1_MEM;	// 64000 / 2550 = 25 (25.098)
-static uint16_t	N_Lines_per_4_MEMs;	// 4 * 25 = 100
-static uint16_t	N_Lines_per_8_MEMs;	// 8 * 25 = 200
-static uint16_t	N_of_TEK_MEM;		// 0 - 7;
-static uint16_t	N_Lines_in_TEK_MEM;
-static uint16_t	N_tek_Line_in_MBIT;
+thread_local static uint16_t	N_Lines_per_1_MEM;	// 64000 / 2550 = 25 (25.098)
+thread_local static uint16_t	N_Lines_per_4_MEMs;	// 4 * 25 = 100
+thread_local static uint16_t	N_Lines_per_8_MEMs;	// 8 * 25 = 200
+thread_local static uint16_t	N_of_TEK_MEM;		// 0 - 7;
+thread_local static uint16_t	N_Lines_in_TEK_MEM;
+thread_local static uint16_t	N_tek_Line_in_MBIT;
 
-static uchar	IER;
-static uchar	Flag_ERR_Hist_L, Flag_ERR_Hist_R;
-static uchar	mk_Key;		// -Key		MK KEY for OTLADKA PRINTS
-static uchar	Flag_3x3;	// +3x3		enable any work 3*3;
-static uchar	Flag_5work;	// +5work	Work with 5x, 5y;
-static uchar	Flag_d8P;	// +d8P		Porog +- Diapazon_8 (for Speed)
-static uchar	Flag_GLUE;	// +Glue 	make Korob (right + 2);
-static uchar	Flag_Hor;	// +Hor		Hor. SEDLO;
-static uchar	Flag_Lapl;	// +Laplas	Laplas 3*3 Contour
-static uchar	Flag_MAX;	// +MAX		for new POROG QUANT 1x3 (use D_16)
-static uchar	Flag_musor;	// +musor1x5	DELETE small Korobs
-static uchar	Flag_0musor;	// +0musor	DELETE Korobs more 8*8 with F=0
-static uchar	Flag_PLAN;	// +Plan	"Plan" 3*3 Contour
-static uchar	Flag_T;		// -T		SHAVE (not used now);
-static uchar	Flag_Vert;	// +Vert        Vert. SEDLO;
-static uchar	Flag_VERB;	// +Verblud	Porog with GORB;	// OLD WERB
-static uchar	Flag_WrKor;	// +WrKor	Write 2 Korob Files
-static uchar	Flag_Xverb;	// +Xverblud	for TIMES ROMAN
-static uchar	Flag_Z;		// -Z		RAZREZ (not used now);
-static uchar	Flag_Draw, Flag_see;		// for OTLADKA only
-static uchar	Flag_STAT;			// for OTLADKA: Statistic
-static uchar	Flag_FactPR, Flag_grHist;	// for OTLADKA only
-static uchar	Flag_OTL;	// can be used for any non-destructive OTLADKA  M.K.
+thread_local static uchar	IER;
+thread_local static uchar	Flag_ERR_Hist_L, Flag_ERR_Hist_R;
+thread_local static uchar	mk_Key;		// -Key		MK KEY for OTLADKA PRINTS
+thread_local static uchar	Flag_3x3;	// +3x3		enable any work 3*3;
+thread_local static uchar	Flag_5work;	// +5work	Work with 5x, 5y;
+thread_local static uchar	Flag_d8P;	// +d8P		Porog +- Diapazon_8 (for Speed)
+thread_local static uchar	Flag_GLUE;	// +Glue 	make Korob (right + 2);
+thread_local static uchar	Flag_Hor;	// +Hor		Hor. SEDLO;
+thread_local static uchar	Flag_Lapl;	// +Laplas	Laplas 3*3 Contour
+thread_local static uchar	Flag_MAX;	// +MAX		for new POROG QUANT 1x3 (use D_16)
+thread_local static uchar	Flag_musor;	// +musor1x5	DELETE small Korobs
+thread_local static uchar	Flag_0musor;	// +0musor	DELETE Korobs more 8*8 with F=0
+thread_local static uchar	Flag_PLAN;	// +Plan	"Plan" 3*3 Contour
+thread_local static uchar	Flag_T;		// -T		SHAVE (not used now);
+thread_local static uchar	Flag_Vert;	// +Vert        Vert. SEDLO;
+thread_local static uchar	Flag_VERB;	// +Verblud	Porog with GORB;	// OLD WERB
+thread_local static uchar	Flag_WrKor;	// +WrKor	Write 2 Korob Files
+thread_local static uchar	Flag_Xverb;	// +Xverblud	for TIMES ROMAN
+thread_local static uchar	Flag_Z;		// -Z		RAZREZ (not used now);
+thread_local static uchar	Flag_Draw, Flag_see;		// for OTLADKA only
+thread_local static uchar	Flag_STAT;			// for OTLADKA: Statistic
+thread_local static uchar	Flag_FactPR, Flag_grHist;	// for OTLADKA only
+thread_local static uchar	Flag_OTL;	// can be used for any non-destructive OTLADKA  M.K.
 
-static uchar	Flag_ERR_DISK;
-static uchar	Flag_Korob_OK;
+thread_local static uchar	Flag_ERR_DISK;
+thread_local static uchar	Flag_Korob_OK;
 
-static uchar	Flag_OPEN=FALSE;
-static uchar	Porog_12, Porog_34,   Porog_08, Porog_88;  // for OTLADKA
-static uchar	Diapazon_8, Porog_38, Porog_58, Porog_78;
-static uchar	Diapazon_16;
+thread_local static uchar	Flag_OPEN=FALSE;
+thread_local static uchar	Porog_12, Porog_34,   Porog_08, Porog_88;  // for OTLADKA
+thread_local static uchar	Diapazon_8, Porog_38, Porog_58, Porog_78;
+thread_local static uchar	Diapazon_16;
 //----------------------------------------------------------------------//
-static char	mkText [199];					//ARRAYs
-static int32_t	Hist_tek [256], Hist_glad [256];
+thread_local static char	mkText [199];					//ARRAYs
+thread_local static int32_t	Hist_tek [256], Hist_glad [256];
 /*----------------------------------------------------------------------*/
 //////FILE	*mkFile_TEMP_IMG;	// defete 02.09.1992
-static FILE	*mkFile_KOROBS_HEADS;
-static FILE	*mkFile_KOROBS_BODIES;
+thread_local static FILE	*mkFile_KOROBS_HEADS;
+thread_local static FILE	*mkFile_KOROBS_BODIES;
 /*----------------------------------------------------------------------*/
 								//HANDLEs
-static HANDLE	hMem08[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };	// ARRAY for 8 MEMs
-static HANDLE	hMBIT=0;
-static HANDLE	hMREF=0;
-static HANDLE	hPPMEM=0;
+thread_local static HANDLE	hMem08[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };	// ARRAY for 8 MEMs
+thread_local static HANDLE	hMBIT=0;
+thread_local static HANDLE	hMREF=0;
+thread_local static HANDLE	hPPMEM=0;
 /*----------------------------------------------------------------------*/
-static LPBYTE	pMem08 [8];	// ARRAY for 8 MEMs			//POINTERs
-static LPBYTE	pMBIT, pMBIT_tek;
-static LPBYTE	pMREF;		// for KOROBS REFERENCES
-static LPBYTE	pMem_TEK, pMem_kuda;
-static uchar far * far * ppMem;	//Array of FAR Pointers
+thread_local static LPBYTE	pMem08 [8];	// ARRAY for 8 MEMs			//POINTERs
+thread_local static LPBYTE	pMBIT, pMBIT_tek;
+thread_local static LPBYTE	pMREF;		// for KOROBS REFERENCES
+thread_local static LPBYTE	pMem_TEK, pMem_kuda;
+thread_local static uchar far * far * ppMem;	//Array of FAR Pointers
 /*----------------------------------------------------------------------*/
 							// KOROB VARIABLES
-static uint16_t	Korob_i1;		// ==Itek !!!
-static uint16_t	Korob_i2;		// include this Line
-static uint16_t	Korob_j1, Korob_nj;
-static uint16_t	Korob_Factor;
-static int16_t	Korob_x, Korob_y;
-static uchar	Korob_porog;
+thread_local static uint16_t	Korob_i1;		// ==Itek !!!
+thread_local static uint16_t	Korob_i2;		// include this Line
+thread_local static uint16_t	Korob_j1, Korob_nj;
+thread_local static uint16_t	Korob_Factor;
+thread_local static int16_t	Korob_x, Korob_y;
+thread_local static uchar	Korob_porog;
 /*----------------------------------------------------------------------*/
-static uint16_t	N_Korob;					// KOROBS STATISTIC
-static int32_t	LS_Korobs, LSH_Korobs, LSL_Korobs, LNgrey16, LNgreyD8, LNgrey08;
+thread_local static uint16_t	N_Korob;					// KOROBS STATISTIC
+thread_local static int32_t	LS_Korobs, LSH_Korobs, LSL_Korobs, LNgrey16, LNgreyD8, LNgrey08;
 /*----------------------------------------------------------------------*/
 	//  - - -   - X -   X X X   X X X   X - X   X X X   - X X   X X X
 	//  - X -   X X -   -   X   - - X   X - X   X - -   X - -   - - X
 	//  X - X   - X -   X X -   - X X   X X X   X X X   X X X   - X -
 	//  X - X   - X -   X - -   - - X   - - X   - - X   X - X   X - -
 	//  - X -   X X X   X X X   X X X   - - X   X X X   X X X   X - -
-static uint16_t	Hex_35 [16] = {
+thread_local static uint16_t	Hex_35 [16] = {
 	   002552, 026227, 071647, 071317, 055711, 074717, 034757, 071244,
 	   075257, 075716, 025755, 065657, 074447, 065556, 074747, 074744};
 	//  X X X   X X X   - X -   X X -   X X X   X X -   X X X   X X X
@@ -291,7 +291,7 @@ void	grey_open_init_flags ()  {			// 02.11.1992
 uint16_t	k, kk, n;
 uchar	b1, b2, bb, cc;
 char	Full_Name_GREY_INI [33];
-static	char	Name_GREY_INI[]="\\grey.ini";	// 10 chars, include 00
+thread_local static	char	Name_GREY_INI[]="\\grey.ini";	// 10 chars, include 00
 char	buf [888];
 
 	for (k=0; k<22; k++)

@@ -82,8 +82,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 // The roots: RootsStorage owns them, roots_st.pRoots/nRoots is the view the
 // layout code works with.
-static std::vector<ROOT> RootsStorage;
-RootsState roots_st;
+thread_local static std::vector<ROOT> RootsStorage;
+thread_local RootsState roots_st;
 
 void RootsResize (size_t n)
 {
@@ -92,25 +92,25 @@ void RootsResize (size_t n)
 }
 
 
-static int16_t  nOriginalRoots;
+thread_local static int16_t  nOriginalRoots;
 
 // Segment data of the roots saved over the layout pass.
-static std::vector<ROOT_EXT> RootExts;
-static bool bRootExtsSaved = false;
+thread_local static std::vector<ROOT_EXT> RootExts;
+thread_local static bool bRootExtsSaved = false;
 
-static int nRootSpaceWidth;
-static int nRootSpaceHeight;
-static RECTANGLE rRootSpace;
+thread_local static int nRootSpaceWidth;
+thread_local static int nRootSpaceHeight;
+thread_local static RECTANGLE rRootSpace;
 
-static int   nPageHeight;
-static int   nSuitablePageHeight;
-static int   nPageOffset;
+thread_local static int   nPageHeight;
+thread_local static int   nSuitablePageHeight;
+thread_local static int   nPageOffset;
 
-static std::vector<ROOT_STRIP> RootStrips;
-static int nRootStrips = 0;
+thread_local static std::vector<ROOT_STRIP> RootStrips;
+thread_local static int nRootStrips = 0;
 
-static int nRootStripsStep;
-static int nRootStripsOffset;
+thread_local static int nRootStripsStep;
+thread_local static int nRootStripsOffset;
 
 
 void CalculatePageParameters (void)

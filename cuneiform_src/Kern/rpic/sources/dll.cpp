@@ -64,8 +64,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "mainpic.h"
 
 ///////////////////////////////////GLOBAL VARIABLES///////////////////////////////
-static uint16_t            gwHeightRC = 0;
-static uint16_t            gwLowRC = 0;
+thread_local static uint16_t            gwHeightRC = 0;
+thread_local static uint16_t            gwLowRC = 0;
 //////////////////////////////////////////////////////////////////////////////////
 
 

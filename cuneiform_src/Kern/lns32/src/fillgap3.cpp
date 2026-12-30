@@ -60,13 +60,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "fillgap_.h"
 #include "lns.h"
 
-static uchar* buff=NULL;
-static uchar* buff_=NULL;
-static int nByteWidth=0;
+thread_local static uchar* buff=NULL;
+thread_local static uchar* buff_=NULL;
+thread_local static int nByteWidth=0;
 
-static Bool16 No_Fillgap = FALSE;
+thread_local static Bool16 No_Fillgap = FALSE;
 
-extern LnsSetupStr lnsSetup;
+thread_local extern LnsSetupStr lnsSetup;
 
  // fill gaps with 3 pels
 Bool     FillGap3_Init(int wImageByteWidth)

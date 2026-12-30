@@ -330,7 +330,7 @@ struct StickHist
     uchar GL_left1[LIMIT_HEIGHT];           // auxiliary left and
     uchar GL_right1[LIMIT_HEIGHT];          //   right abris arrays
 };
-extern StickHist gl_st;
+thread_local extern StickHist gl_st;
 
 // How the caller asked to discriminate; defined in dif.cpp.
 struct DifMode
@@ -339,7 +339,7 @@ struct DifMode
     Bool32 dif_adding_mode = FALSE;
     int32_t dif_typ_of_font = 0;
 };
-extern DifMode dif_md;
+thread_local extern DifMode dif_md;
 
 #endif
 

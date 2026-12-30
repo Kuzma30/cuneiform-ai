@@ -67,7 +67,7 @@ struct LayoutOptions
     Bool bOptionBlocksRemovingByDustDistribution = TRUE;
     Bool bOptionSpecialHorizontalCutting = TRUE;
 };
-extern LayoutOptions lt_opt;
+thread_local extern LayoutOptions lt_opt;
 
 // The area the roots occupy; defined in ltroots.cpp.
 struct RootSpace
@@ -77,7 +77,7 @@ struct RootSpace
     int nRootSpaceHeight = 0;
     RECTANGLE rRootSpace = {};
 };
-extern RootSpace root_sp;
+thread_local extern RootSpace root_sp;
 
 // The components, the page matrix and the separators of the page;
 // defined in ltmain.cpp.
@@ -89,7 +89,7 @@ struct LayoutData
     int nSeps = 0;
     CLINE_container HCLINE = 0;     // the lines of the page
 };
-extern LayoutData lt_data;
+thread_local extern LayoutData lt_data;
 
 // The histogram of the block being broken (lthyst.cpp); the arrays are
 // views into lthyst.cpp's storage.
@@ -105,6 +105,6 @@ struct HystState
     int nHystColumns = 0;
     int nHystColumnWidth = 0;
 };
-extern HystState hyst_st;
+thread_local extern HystState hyst_st;
 
 #endif

@@ -88,8 +88,8 @@ constexpr auto POROG_PROB = 200;
 #include "compat_defs.h"
 
 
-static char alphabet[256];
-static FONBASE fonbase = { 0, 0, 0, 0, 0 };
+thread_local static char alphabet[256];
+thread_local static FONBASE fonbase = { 0, 0, 0, 0, 0 };
 
 /////////////
 FON_FUNC(void) FONDone(void)

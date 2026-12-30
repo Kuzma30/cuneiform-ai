@@ -60,8 +60,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "frag.h"
 #include "xstack.h"
 
-static XStack< LnsFrag > hFrag;
-static XStack< LnsFrag > vFrag;
+thread_local static XStack< LnsFrag > hFrag;
+thread_local static XStack< LnsFrag > vFrag;
 
 Bool Frag_HAlloc( int nitems )
 {

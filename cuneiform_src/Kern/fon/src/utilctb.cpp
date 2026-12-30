@@ -66,7 +66,7 @@
 
 #define ParolBase "ClBas"
 
-static uchar UseHand = 0;
+thread_local static uchar UseHand = 0;
 
 /////////////////
 void EndCTB(CTB_handle *CTBFile) {
@@ -111,7 +111,7 @@ int SaveWeletAsCTB(welet *wel, CTB_handle *CTBFile) {
 	uint16_t *pword16;
 	uint32_t *pword32;
 	int16_t *pint16;
-	static int num = 0;
+	thread_local static int num = 0;
 	int i;
 
 	//  if( (j=write(flout,wel,sizeof(welet))) !=sizeof(welet))
@@ -184,9 +184,9 @@ int SaveWeletAsCTB(welet *wel, CTB_handle *CTBFile) {
 //   input from b/w ctb-base
 //
 //////////////////////
-static CTB_handle CTBfileBW;
-static unsigned char CTBima[((BASE_MAX_W + 7) / 8) * (BASE_MAX_H + 1)];
-static unsigned char CTBdata[MAX(CTB_DATA_SIZE, 36)];
+thread_local static CTB_handle CTBfileBW;
+thread_local static unsigned char CTBima[((BASE_MAX_W + 7) / 8) * (BASE_MAX_H + 1)];
+thread_local static unsigned char CTBdata[MAX(CTB_DATA_SIZE, 36)];
 
 void CloseBase(void) {
 	CTB_close(&CTBfileBW);

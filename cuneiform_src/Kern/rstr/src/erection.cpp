@@ -81,28 +81,28 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "status.h"
 #include "rcmstate.h"
 
-static uchar incline_main[]     ="\xad\xe8\xaf\xe7\xa8\xe2\x85\x8d\x83\x98\x8f\x90\x97\x88\x92irbtfnBTEIPDFHLN"; // "ншпчитЕНГШПРЧИТirbtfnBTEIPDFHLN"
-static uchar incline_chars[]    =
+thread_local static uchar incline_main[]     ="\xad\xe8\xaf\xe7\xa8\xe2\x85\x8d\x83\x98\x8f\x90\x97\x88\x92irbtfnBTEIPDFHLN"; // "ншпчитЕНГШПРЧИТirbtfnBTEIPDFHLN"
+thread_local static uchar incline_chars[]    =
 	"\xa9\xe6\xad\xa3\xe8\xe9\xea\xe4\xeb\xa2\xaf\xe0\xef\xe7\xa8\xe2\xea\xec\xa1\xee\x89\x96\x85\x8d\x83\x98\x99\x9a\x94\x9b\x82\x8f\x90\x9f\x97\x88\x92\x9c\x9a\x81\x9e\xf7\xf5ijbrtfnBTEIPDFHLNR";
 //	"йцнгшщъфывпрячитъьбюЙЦЕНГШЩЪФЫВПРЯЧИТЬЪБЮ\xf7\xf5ijbrtfnBTEIPDFHLNR";
 // cursive Ё,в
-static uchar aux_inc_chars[]    ="\xaa\xea\xa5\xa0\xfd\xae\xa6\xed\xe1\xac\x8a\x8e\x86\x91\x8cukdhqecmoKUOCM";
-static uchar disable_rerecog[] ="\xe1\xa8\xac\xa2\xec" "cb";
-static uchar incline_alias[]    ="\xa1||";
-static uchar nonincline_alias[] ="6)>";
-static uchar incline_alias2[]   ="\xaf\x8f";
-static uchar nonincline_alias2[]="\xab\x8b";
-static int16_t  local_pass;
-static int16_t  hist[256], num_extr, max_incline, line_incline;
-static uchar extr[4];
+thread_local static uchar aux_inc_chars[]    ="\xaa\xea\xa5\xa0\xfd\xae\xa6\xed\xe1\xac\x8a\x8e\x86\x91\x8cukdhqecmoKUOCM";
+thread_local static uchar disable_rerecog[] ="\xe1\xa8\xac\xa2\xec" "cb";
+thread_local static uchar incline_alias[]    ="\xa1||";
+thread_local static uchar nonincline_alias[] ="6)>";
+thread_local static uchar incline_alias2[]   ="\xaf\x8f";
+thread_local static uchar nonincline_alias2[]="\xab\x8b";
+thread_local static int16_t  local_pass;
+thread_local static int16_t  hist[256], num_extr, max_incline, line_incline;
+thread_local static uchar extr[4];
 
 
   extern int16_t LeftDistance(uchar *RASTER, int16_t NWIDTH);
 
 
 #define bytlen(bit) (((bit)+7)>>3)
-static int16_t  erect_page_incline[2048/16],erect_page_incline_mode;
-static int16_t  erect_page_num_represent, erect_page_words=0;
+thread_local static int16_t  erect_page_incline[2048/16],erect_page_incline_mode;
+thread_local static int16_t  erect_page_num_represent, erect_page_words=0;
 static Bool erect_solid_stick(cell *c);
 static Bool add_versions(cell *c, version *save_versions, int16_t save_nvers);
 static Bool no_bad_alias(cell *c);

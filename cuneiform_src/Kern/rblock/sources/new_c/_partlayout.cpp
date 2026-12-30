@@ -83,7 +83,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "lt_shared.h"
 #include "roots.h"
 
-static const char * file_name;
+thread_local static const char * file_name;
 
 // Resize an owning vector and return its data, like realloc.
 template <class T> static inline T *vb_resize (std::vector<T> &v, size_t n)
@@ -103,7 +103,7 @@ template <class T> static inline T *vb_resize (std::vector<T> &v, size_t n)
 */
 static int IsInPoly(Point32 a, POLY_ * pPoly);
 
-static CCOM_handle hCcom;
+thread_local static CCOM_handle hCcom;
 
 
 

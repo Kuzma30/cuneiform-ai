@@ -91,7 +91,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define  NOCURSIV             0x0008
 #define  NOSIZE               0x0020
 
-FrmtState frmt_st;
+thread_local FrmtState frmt_st;
 
 
 

@@ -56,8 +56,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "backup.h"
 
-PtrList<PageWithHistory,CPAGE_page>	Page;
-CPAGE_page				hCurPage = NULL;
+thread_local PtrList<PageWithHistory,CPAGE_page>	Page;
+thread_local CPAGE_page				hCurPage = NULL;
 
 
 //#################################

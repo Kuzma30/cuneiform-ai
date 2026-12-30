@@ -69,7 +69,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "msgerr.h"
 
 
-static cell *dump_list = NULL;
+thread_local static cell *dump_list = NULL;
 
 void setup_dump (void)
 {

@@ -415,7 +415,7 @@ struct FulText
   PAR_FUL par_ful = {};
   SUB_ALLOC SubZn = {};         // memory of Zn, TitleStr, TitleWord
 };
-extern FulText ful;
+thread_local extern FulText ful;
 void FreeClustOCR(void);
 //#ifdef BLANK
 //void ExtrKnot(KNOTT *Curr,KNOTT **back,KNOTT **next);

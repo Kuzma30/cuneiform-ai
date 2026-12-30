@@ -64,7 +64,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "minmax.h"
 
 #define MAX_ADD_DIS  30		/* max discrim for adding 'є','1'	*/
-static uchar tab_t[]=					// dis_t
+thread_local static uchar tab_t[]=					// dis_t
 	{
 	40,  /* 0.  no flags                                  */
 	20,  /* 1.  no beam : exist only one flags>1          */
@@ -102,7 +102,7 @@ static uchar tab_t[]=					// dis_t
 	};
 
 
-static uchar tab_l[]=					// dis_l
+thread_local static uchar tab_l[]=					// dis_l
 	{
 	2,	// 0. right upper flag > left or no left
 	8,	// 1. -- // -- + long right flag
@@ -125,13 +125,13 @@ static uchar tab_l[]=					// dis_l
 	SI,	// 18. thin LEG exist
 	6	// 19. about thin '(' or ')'	09.06.1993
 	};
-static uchar tab_slash[] =
+thread_local static uchar tab_slash[] =
 	{
 	20, /* 0. for long central flag       */
 	0,  /* 1. for near central flag       */
 	40  /* 2. central beam                */
 	};
-static uchar tab_I[]=				// dis_I
+thread_local static uchar tab_I[]=				// dis_I
 	{
 	20,	// 0. long halfserif
 	8, 	// 1. too different flaghs
@@ -153,7 +153,7 @@ static uchar tab_I[]=				// dis_I
 	6	// 17. about thin '(' or ')'	09.06.1993
 	};
 
-static uchar tab_1[]=					// dis_1
+thread_local static uchar tab_1[]=					// dis_1
 	{
 	60,  /* 0. no left upper flag : zones 0, 1        */
 	2,   /* 1. for right upper flag : zone  0         */
@@ -178,7 +178,7 @@ static uchar tab_1[]=					// dis_1
 	BP   /* 20. bad proportions                       */
 	};
 
-static uchar tab_circle_brace[]=
+thread_local static uchar tab_circle_brace[]=
   {
   70, /* 0. up or down serif                 */
   10, /* 1. '(' similar    't'               */
@@ -189,7 +189,7 @@ static uchar tab_circle_brace[]=
   28  /* 6. bad budgles                      */
   };
 
-static uchar tab_sq_brace[]=
+thread_local static uchar tab_sq_brace[]=
   {
   44,  /* 0. no flag : В  MK: 44 from 29.09.1993 (old 4)  */
   8,   /* 1. bad paar flags : ВД  for ], ДВ for [         */
@@ -203,21 +203,21 @@ static uchar tab_sq_brace[]=
 
 /*----------------------------------------------------------------------*/
 						// GLOBAL VARIABLES :
-StickHist gl_st;
+thread_local StickHist gl_st;
 
-static center_interval GL_center [LIMIT_CENTER];	// center of c_comp-intervals
+thread_local static center_interval GL_center [LIMIT_CENTER];	// center of c_comp-intervals
 
 
-static int16_t  GL_hooks[4];		/* array of "hooks"		*/
-static int16_t  GL_hist_int[LIMIT_HEIGHT];	/* number of intervals in any row */
+thread_local static int16_t  GL_hooks[4];		/* array of "hooks"		*/
+thread_local static int16_t  GL_hist_int[LIMIT_HEIGHT];	/* number of intervals in any row */
 
-	static uchar GL_left0 [LIMIT_HEIGHT],	/* left and right abris-arrays	*/
+	thread_local static uchar GL_left0 [LIMIT_HEIGHT],	/* left and right abris-arrays	*/
 	     GL_right0[LIMIT_HEIGHT];	// NO STATIC from 19.01.1993
 
-static int16_t GL_tab_angle [LIMIT_HEIGHT];		/* optimal center inc line */
-static int16_t num_lines;
-static int16_t nIncline=0;
-extern uchar language;
+thread_local static int16_t GL_tab_angle [LIMIT_HEIGHT];		/* optimal center inc line */
+thread_local static int16_t num_lines;
+thread_local static int16_t nIncline=0;
+thread_local extern uchar language;
 
 ////////////////////Functions prototypes/////////////////////////////
 uchar lnhead_stick_center_study(lnhead *lin,int16_t dy,int16_t dx,

@@ -66,7 +66,7 @@
 #include "rcutp.h"
 
 #include "rcutp_prot.h"
-extern uchar language;
+thread_local extern uchar language;
 
 //-------------------------------------------------------
 RCUTP_FUNC(Bool32) RCUTP_SetBL_for_CutPoints(

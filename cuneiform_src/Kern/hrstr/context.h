@@ -64,7 +64,7 @@
 
 
 /****** Global Variables: *************/
-extern uchar language;
+thread_local extern uchar language;
 
 /******* Context Internal Type Definitions: **********/
 typedef cell * pCell;
@@ -158,7 +158,7 @@ struct WordContext
     uchar swed_lju_flag;
     uchar fl_beg_irish_name;
 };
-extern WordContext wctx;
+thread_local extern WordContext wctx;
 
 void vers_to_first_place(cell *A, int16_t nver);
 int16_t get_nvers(cell *A, int16_t Let);

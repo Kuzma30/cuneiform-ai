@@ -77,7 +77,7 @@
 #include "p2.h"
 #include "rstr_p2.h"
 ////////////
-extern P2GLOBALS p2globals;
+thread_local extern P2GLOBALS p2globals;
 // Ради language
 #include "ligas.h"				// 01.06.2001 E.P.
 ////////////////
@@ -199,7 +199,7 @@ P2_FUNC(Bool32) p2_Comp2Raster(int16_t lt,uchar *lp,int16_t w,int16_t h,
 	return ret;
 }
 ////////////
-static int fir1[256] = { 8, 7, 6, 6, 5, 5, 5, 5, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3,
+thread_local static int fir1[256] = { 8, 7, 6, 6, 5, 5, 5, 5, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3,
 		3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
 		2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1,
 		1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
@@ -211,7 +211,7 @@ static int fir1[256] = { 8, 7, 6, 6, 5, 5, 5, 5, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3,
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 ///////////
-static int las1[256] = { 8, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0, 4, 0,
+thread_local static int las1[256] = { 8, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0, 4, 0,
 		1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0, 5, 0, 1, 0, 2, 0, 1, 0, 3, 0,
 		1, 0, 2, 0, 1, 0, 4, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0, 6, 0,
 		1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0, 4, 0, 1, 0, 2, 0, 1, 0, 3, 0,
@@ -315,8 +315,8 @@ void MoveWindowRow1(uchar *outrow, uchar *inrow, int SizeByte, int fir) {
 	//  outrow[SizeByte] |= (uchar)tiffWindow.maska;
 }
 ///////////////
-static void (*MoveWindowRow)(uchar *orow, uchar *irow, int SizeByte, int fir);
-static uchar tmpRaster[REC_MAX_RASTER_SIZE];
+thread_local static void (*MoveWindowRow)(uchar *orow, uchar *irow, int SizeByte, int fir);
+thread_local static uchar tmpRaster[REC_MAX_RASTER_SIZE];
 /////////////////
 int p2_rotateRecRaster(RecRaster *rec, int ninc) {
 	int xbyte8 = REC_GW_WORD8(rec->lnPixWidth);
@@ -463,7 +463,7 @@ int32_t p2_TextProb(CSTR_line cc, CSTR_rast first, CSTR_rast last, char *intxt,
 	return strlen(intxt);
 }
 //////////////////
-static uint32_t oddEvenFlag = CSTR_fn_val2odd;
+thread_local static uint32_t oddEvenFlag = CSTR_fn_val2odd;
 int32_t p2_setOddEvenFlag(CSTR_rast first, CSTR_rast last) {
 	int numCell;
 	CSTR_rast curr;
@@ -541,8 +541,8 @@ Bool32 p2_is_upperASCII(uchar ch) {
 	return 0;
 }
 //////////////////
-static uchar rus_alias[] = "\xa3\xaf\xe2\xa1\x82" "8"; // "гптбВ8"
-static uchar eng_alias[] = "rnr68B";
+thread_local static uchar rus_alias[] = "\xa3\xaf\xe2\xa1\x82" "8"; // "гптбВ8"
+thread_local static uchar eng_alias[] = "rnr68B";
 /////////////
 uchar p2_rsadd_get_alias_class(uchar let, uchar lang) {
 	uchar *fa;

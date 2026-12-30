@@ -88,17 +88,17 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <stdarg.h>
 #include "compat_defs.h"
 
-static FNCFIOAllocMemory CFIO_Alloc = 0;
-static FNCFIOFreeMemory CFIO_Free = 0;
-static const char *gFile = 0;
-static long gLine = 0;
-static uint16_t gwHighRC_rout = 0;
-uint16_t gwLowRC_rout = 0;
-static HANDLE ghStorage_rout = NULL;
-RoutOptions rout_opt;
-RoutMemory rout_mem;
-RoutCodes rout_codes;
-RoutBrowse rout_br;
+thread_local static FNCFIOAllocMemory CFIO_Alloc = 0;
+thread_local static FNCFIOFreeMemory CFIO_Free = 0;
+thread_local static const char *gFile = 0;
+thread_local static long gLine = 0;
+thread_local static uint16_t gwHighRC_rout = 0;
+thread_local uint16_t gwLowRC_rout = 0;
+thread_local static HANDLE ghStorage_rout = NULL;
+thread_local RoutOptions rout_opt;
+thread_local RoutMemory rout_mem;
+thread_local RoutCodes rout_codes;
+thread_local RoutBrowse rout_br;
 
 //********************************************************************
 ROUT_FUNC(Bool32) ROUT_Init(uint16_t wHighCode,HANDLE hStorage)

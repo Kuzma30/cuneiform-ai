@@ -62,7 +62,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
           br;     // █┬├█┬┴  ▐░─┌⌡┴
 */
 #ifndef INTERSEPTOR
-static uchar def_corn[]=
+thread_local static uchar def_corn[]=
 {
 0000, 0000, 0000, 0000, /*   */
 0000, 0000, 0000, 0000, /*   */
@@ -585,7 +585,7 @@ A_C , 0000, 0000, 0000, /* Щ */
 #endif
 
 
-static uchar def_corn_cs[]=
+thread_local static uchar def_corn_cs[]=
 {
 0000, 0000, 0000, 0000, /*   */
 0000, 0000, 0000, 0000, /*   */

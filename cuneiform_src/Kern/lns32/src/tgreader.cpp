@@ -63,16 +63,16 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 	void ExtrLinesInitLNS(void);
 
-static  TImageOpen   __f_op = NULL;
-static  TImageRead   __f_rd = NULL;
-static  TImageClose  __f_cl = NULL;
+thread_local static  TImageOpen   __f_op = NULL;
+thread_local static  TImageRead   __f_rd = NULL;
+thread_local static  TImageClose  __f_cl = NULL;
 
 
    #include "fillgap3.h"
    #include "shortseg.h"
 
-static Bool HBorder=TRUE;
-static Bool VBorder=TRUE;
+thread_local static Bool HBorder=TRUE;
+thread_local static Bool VBorder=TRUE;
 
 //********************************************
 
@@ -93,7 +93,7 @@ void  InitLNS( TImageOpen   f_op,
 
 #define BUF_LEN   0x7FFF
 
-extern LnsSetupStr lnsSetup;
+thread_local extern LnsSetupStr lnsSetup;
 
 ImageLineReader::ImageLineReader(void)
 	{  

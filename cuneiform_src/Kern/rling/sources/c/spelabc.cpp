@@ -97,10 +97,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 /* ------------------------------------------------------------------ */
 
-RlingAbc rl_abc;
+thread_local RlingAbc rl_abc;
 
-  static uchar all_lt [256];
-  static uchar tabstdn[256];    /* nmbs of STD symb in order      */
+  thread_local static uchar all_lt [256];
+  thread_local static uchar tabstdn[256];    /* nmbs of STD symb in order      */
 
 
 

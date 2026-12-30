@@ -69,9 +69,9 @@ struct  shift_inform   /* work struct for function find_opt_shift */
 	    over;
 	};
 
-static int16_t inc_periods[LIMIT_HEIGHT];
-static int inc_num_EEM ;
-static uchar inc_char_EEM;
+thread_local static int16_t inc_periods[LIMIT_HEIGHT];
+thread_local static int inc_num_EEM ;
+thread_local static uchar inc_char_EEM;
 /////////////////////// Functions prototypes //////////////////////////
 int16_t make_center_line_dif (center_interval center[], int16_t nc,
       uchar left[], uchar right[],
@@ -818,7 +818,7 @@ static int16_t correct_result (center_interval cent[], int16_t inc[], int16_t dy
 int16_t i, j, n1=dy>>2, n2=dy-(dy>>2), d, num_periods, pp;
 int16_t len_tek, len_old;
 
-static  int16_t OTL_key_VARIANT=2;  // 0 RET, 1 OLD, or 2 NEW MK;
+thread_local static  int16_t OTL_key_VARIANT=2;  // 0 RET, 1 OLD, or 2 NEW MK;
 
 						// 15.01.1994 NEW EDITION:
 	if (OTL_key_VARIANT==0)  return (0);	////// OTLADKA # 0 //////

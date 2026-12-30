@@ -190,7 +190,7 @@ int16_t Razmaz(uchar *bSource, uchar *bDest, int16_t xbyte, int16_t xbit, int16_
 //  � MAXSINT !
 //  ��ୠ� �窠 == 1  !!!
 //
-static uchar tmpbuf[(WR_MAX_WIDTH >> 3) * WR_MAX_HEIGHT];
+thread_local static uchar tmpbuf[(WR_MAX_WIDTH >> 3) * WR_MAX_HEIGHT];
 int16_t MoveUpDownBitmap2(int16_t xbyte, int16_t yrow, uchar *bDest) {
 	int16_t i;
 	uchar *b1;

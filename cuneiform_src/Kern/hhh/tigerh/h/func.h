@@ -251,8 +251,8 @@ void embBOXF(servBOX *, int16_t, Bool);
 
 // module scalar.asm
 int16_t proport(uint16_t, uint16_t, uint16_t, int16_t, int16_t);
-extern uint16_t (*scalarf)(PWORD, PWORD, uint16_t);
-extern int32_t (*scalar)(PWORD, PWORD);
+extern thread_local uint16_t (*scalarf)(PWORD, PWORD, uint16_t);
+extern thread_local int32_t (*scalar)(PWORD, PWORD);
 int16_t long_sqrt(uint32_t);
 
 // module funcBOX.asm

@@ -72,16 +72,16 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "leo_tune.h"
 #include "leo_func.h"
 
-uchar leo_alpha_type, prn_roma_regim;
+thread_local uchar leo_alpha_type, prn_roma_regim;
 //extern int nNdxHei;
 extern int32_t   GLU_all,
         GLU_rus ,
         GLU_dig ,
         GLU_rom ,
         GLU_rall;
-extern int32_t  leo_MSK_ndx[];
+thread_local extern int32_t  leo_MSK_ndx[];
 
-unsigned char alphabet[256];
+thread_local unsigned char alphabet[256];
 
 Bool32 leo_add_vers(RecVersions *dst, RecVersions *src)
 {

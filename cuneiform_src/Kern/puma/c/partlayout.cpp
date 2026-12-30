@@ -65,29 +65,29 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "mpuma.h"
 #include "cfio.h"
 
-static int32_t gnNumberTables = 0;
-static CLINE_container hCLINE = 0;
-static CCOM_handle hLinesCCOM = NULL;
-static Handle hDebugCancelRemoveLines = NULL;
-static Handle hDebugCancelSearchLines = NULL;
-static Handle hDebugCancelAutoTemplate = NULL;
-static Handle hDebugCancelSearchTables = NULL;
-static Handle hDebugCancelVerifyLines = NULL;
-static Handle hDebugCancelSearchDotLines = NULL;
-static Handle hDebugCancelComponent = NULL;
-static Handle hDebugCancelExtractBlocks = NULL;
-static Handle hDebugCancelSearchPictures = NULL;
-static Handle hDebugEnableSearchSegment = NULL;
-static Handle hDebugSVLines = NULL;
-static Handle hDebugSVLinesStep = NULL;
-static Handle hDebugSVLinesData = NULL;
-static Handle hDebugLayoutFromFile = NULL;
-static Handle hDebugHandLayout = NULL;
-static Handle hDebugPrintBlocksCPAGE = NULL;
-static Handle hDebugCancelTurn = NULL;
-static Bool32 grc_line = TRUE;
-static Bool32 gneed_clean_line = FALSE;
-static Bool32 gKillVSLComponents = TRUE;
+thread_local static int32_t gnNumberTables = 0;
+thread_local static CLINE_container hCLINE = 0;
+thread_local static CCOM_handle hLinesCCOM = NULL;
+thread_local static Handle hDebugCancelRemoveLines = NULL;
+thread_local static Handle hDebugCancelSearchLines = NULL;
+thread_local static Handle hDebugCancelAutoTemplate = NULL;
+thread_local static Handle hDebugCancelSearchTables = NULL;
+thread_local static Handle hDebugCancelVerifyLines = NULL;
+thread_local static Handle hDebugCancelSearchDotLines = NULL;
+thread_local static Handle hDebugCancelComponent = NULL;
+thread_local static Handle hDebugCancelExtractBlocks = NULL;
+thread_local static Handle hDebugCancelSearchPictures = NULL;
+thread_local static Handle hDebugEnableSearchSegment = NULL;
+thread_local static Handle hDebugSVLines = NULL;
+thread_local static Handle hDebugSVLinesStep = NULL;
+thread_local static Handle hDebugSVLinesData = NULL;
+thread_local static Handle hDebugLayoutFromFile = NULL;
+thread_local static Handle hDebugHandLayout = NULL;
+thread_local static Handle hDebugPrintBlocksCPAGE = NULL;
+thread_local static Handle hDebugCancelTurn = NULL;
+thread_local static Bool32 grc_line = TRUE;
+thread_local static Bool32 gneed_clean_line = FALSE;
+thread_local static Bool32 gKillVSLComponents = TRUE;
 
 /////////////////////////////////////////////////////////////////////////
 // Allex

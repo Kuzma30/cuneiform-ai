@@ -177,7 +177,7 @@ int   ylast=MIN(h,yrow2-ymove-1);
 //
 // проверка растров с размазыванием и сдвигом
 //
-extern welet *welBuf;
+thread_local extern welet *welBuf;
 int TestMoveRaster(int start,Nraster_header *rh,int NumAll,
 				   int NumClus, int16_t *nClus,
 				   int16_t  *LasIn, int16_t *NumIn,
@@ -461,8 +461,8 @@ int TestClusterGood(  Nraster_header *rh,
 	return 0;
 }
 ///////////
-static int cou1[MAXFIELD];
-static int cou2[MAXFIELD];
+thread_local static int cou1[MAXFIELD];
+thread_local static int cou2[MAXFIELD];
 static void GetStatField(FONTFIELD *ff,InfoCluster *infoC,int *cou)
 {
  uint32_t fil;
@@ -684,7 +684,7 @@ constexpr auto POROG_STAY = 10;
 constexpr auto POROG_COUNT = 20;
 constexpr auto POROG_ADD = 240;
 
-static int allStay[256];
+thread_local static int allStay[256];
 int TestStayGood(int numCluster, int numSymbol,InfoCluster *infoC,
 				 FONTFIELD *fontField)
 {
@@ -915,7 +915,7 @@ int TestAddFontGood(int numCluster, InfoCluster *infoC,
 	return numStay;
 }
 ////////////////
-static uchar isInColumn[256];
+thread_local static uchar isInColumn[256];
 int AnalyzeTablColumn(welet *wel,int numWelet,int column)
 {
 	int i;

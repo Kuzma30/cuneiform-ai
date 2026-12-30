@@ -81,9 +81,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 #include "linestate.h"
 
-static uchar digital_mode;            // see in module pass3.c
-static uchar alphabet_set[32];
-static cell *clist[2];
+thread_local static uchar digital_mode;            // see in module pass3.c
+thread_local static uchar alphabet_set[32];
+thread_local static cell *clist[2];
 
 Bool isLikeDigit(uchar c)
 {

@@ -70,17 +70,17 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "stdafx.h"
 #include "rout_own.h"
 
-static Bool gPageLoadedByMe = FALSE;
-static long gTargetObjectIndex = 0;
-static Handle gTargetObjectHandle = 0;
-static long gSizeAlphabet = 0;
-static Byte gUpper[256] = {0};
-static Byte gLower[256] = {0};
-static Byte gVowels[256] = {0};
-static long gAT_sizeAlphabet[PUMA_LANG_TOTAL] = {0};
-static char gAT_upper[PUMA_LANG_TOTAL][kMaxSizeAlphabet+1] = {0};
-static char gAT_lower[PUMA_LANG_TOTAL][kMaxSizeAlphabet+1] = {0};
-static char gAT_vowels[PUMA_LANG_TOTAL][kMaxSizeAlphabet+1] = {0};
+thread_local static Bool gPageLoadedByMe = FALSE;
+thread_local static long gTargetObjectIndex = 0;
+thread_local static Handle gTargetObjectHandle = 0;
+thread_local static long gSizeAlphabet = 0;
+thread_local static Byte gUpper[256] = {0};
+thread_local static Byte gLower[256] = {0};
+thread_local static Byte gVowels[256] = {0};
+thread_local static long gAT_sizeAlphabet[PUMA_LANG_TOTAL] = {0};
+thread_local static char gAT_upper[PUMA_LANG_TOTAL][kMaxSizeAlphabet+1] = {0};
+thread_local static char gAT_lower[PUMA_LANG_TOTAL][kMaxSizeAlphabet+1] = {0};
+thread_local static char gAT_vowels[PUMA_LANG_TOTAL][kMaxSizeAlphabet+1] = {0};
 
 static Bool Static_GetTargetObject(Handle hObject, long reason);
 static Bool GetWorkMem();
@@ -400,7 +400,7 @@ Bool Static_GetTargetObject(
     // gTargetObjectIndex - искомый номер объекта
     // Возвращает FALSE для того чтобы прекратить поиск.
 
-    static long countObjectsFound; // Static не удалять...
+    thread_local static long countObjectsFound; // Static не удалять...
 
     if(reason == BROWSE_PAGE_START)
         countObjectsFound = 0;
@@ -504,7 +504,7 @@ char *ROUT_GetDefaultObjectName(
         заданного индекса объекта.
 */
     char suffix[40] = "", ext[5] = "";
-    static char name[_MAX_PATH] = "";
+    thread_local static char name[_MAX_PATH] = "";
 
     switch(rout_opt.Format)
     {

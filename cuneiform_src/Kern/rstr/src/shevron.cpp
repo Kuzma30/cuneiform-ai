@@ -69,7 +69,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rstrmem.h"
 
 
-static cell *clbeg,*clend;
+thread_local static cell *clbeg,*clend;
 static void analysis_words(void);
 
 uchar Alik_find_black_interval(puchar str,uchar len,puchar intrvl);
@@ -158,7 +158,7 @@ constexpr auto PROB_OK = 170;
 #define MIN_PROB  150
 constexpr auto MID_PROB = 200;
 constexpr auto ok_K_hgt = 10;
-static uchar ruslet[]  ="\x89\x96\x93\x8a\x85\x8d\x83\x98\x99\x87\x95\x9a\x94\x9b\x82\x80\x8f\x90\x8e\x8b\x84\x86\x9d\x9f\x97\x91\x8c\x88\x92\x9c\x81\x9e\xe3\xa5\xeb\xa0\xae\xef\xa8\xee";
+thread_local static uchar ruslet[]  ="\x89\x96\x93\x8a\x85\x8d\x83\x98\x99\x87\x95\x9a\x94\x9b\x82\x80\x8f\x90\x8e\x8b\x84\x86\x9d\x9f\x97\x91\x8c\x88\x92\x9c\x81\x9e\xe3\xa5\xeb\xa0\xae\xef\xa8\xee";
 //					   "ЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЭЯЧСМИТЬБЮуеыаояию"
 /***************************************************************/
 void analysis_words(void)

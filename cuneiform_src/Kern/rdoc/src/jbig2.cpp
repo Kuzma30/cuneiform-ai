@@ -400,7 +400,7 @@ struct StdLine
 };
 
 // Tables B.1 to B.15: RANGELOW, PREFLEN, RANGELEN
-const std::vector<StdLine> kStdTables[15] = {
+thread_local const std::vector<StdLine> kStdTables[15] = {
 	{{0, 1, 4, 'N'}, {16, 2, 8, 'N'}, {272, 3, 16, 'N'}, {65808, 3, 32, 'U'}},
 	{{0, 1, 0, 'N'}, {1, 2, 0, 'N'}, {2, 3, 0, 'N'}, {3, 4, 3, 'N'}, {11, 5, 6, 'N'}, {75, 6, 32, 'U'},
 	 {0, 6, 0, 'O'}},
@@ -446,7 +446,7 @@ const std::vector<StdLine> kStdTables[15] = {
 // Table B.n
 const Huffman &Std(int n)
 {
-	static const std::vector<Huffman> tables = [] {
+	thread_local static const std::vector<Huffman> tables = [] {
 		std::vector<Huffman> v(15);
 		for (int t = 0; t < 15; t++) {
 			for (const StdLine &l : kStdTables[t])
@@ -466,7 +466,7 @@ struct RunCode
 	int run;
 };
 
-const RunCode kWhiteCodes[] = {
+thread_local const RunCode kWhiteCodes[] = {
 	{"00110101", 0}, {"000111", 1}, {"0111", 2}, {"1000", 3}, {"1011", 4}, {"1100", 5}, {"1110", 6},
 	{"1111", 7}, {"10011", 8}, {"10100", 9}, {"00111", 10}, {"01000", 11}, {"001000", 12},
 	{"000011", 13}, {"110100", 14}, {"110101", 15}, {"101010", 16}, {"101011", 17}, {"0100111", 18},
@@ -488,7 +488,7 @@ const RunCode kWhiteCodes[] = {
 	{"010011011", 1728},
 };
 
-const RunCode kBlackCodes[] = {
+thread_local const RunCode kBlackCodes[] = {
 	{"0000110111", 0}, {"010", 1}, {"11", 2}, {"10", 3}, {"011", 4}, {"0011", 5}, {"0010", 6},
 	{"00011", 7}, {"000101", 8}, {"000100", 9}, {"0000100", 10}, {"0000101", 11}, {"0000111", 12},
 	{"00000100", 13}, {"00000111", 14}, {"000011000", 15}, {"0000010111", 16}, {"0000011000", 17},
@@ -515,7 +515,7 @@ const RunCode kBlackCodes[] = {
 };
 
 // make-up codes of both colours
-const RunCode kExtendedCodes[] = {
+thread_local const RunCode kExtendedCodes[] = {
 	{"00000001000", 1792}, {"00000001100", 1856}, {"00000001101", 1920}, {"000000010010", 1984},
 	{"000000010011", 2048}, {"000000010100", 2112}, {"000000010101", 2176}, {"000000010110", 2240},
 	{"000000010111", 2304}, {"000000011100", 2368}, {"000000011101", 2432}, {"000000011110", 2496},
@@ -552,13 +552,13 @@ struct RunTable
 
 const RunTable &WhiteRuns()
 {
-	static const RunTable t(kWhiteCodes, sizeof kWhiteCodes / sizeof kWhiteCodes[0]);
+	thread_local static const RunTable t(kWhiteCodes, sizeof kWhiteCodes / sizeof kWhiteCodes[0]);
 	return t;
 }
 
 const RunTable &BlackRuns()
 {
-	static const RunTable t(kBlackCodes, sizeof kBlackCodes / sizeof kBlackCodes[0]);
+	thread_local static const RunTable t(kBlackCodes, sizeof kBlackCodes / sizeof kBlackCodes[0]);
 	return t;
 }
 

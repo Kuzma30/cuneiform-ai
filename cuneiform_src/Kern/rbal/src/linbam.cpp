@@ -61,68 +61,68 @@
 #include "status.h"
 #include "cstr.h"
 #include "linear.h"
-static char fl_fail;
-static int16_t wrk_dup;
-static int16_t wrk_ddn;
-static int16_t cur_up;
-static int16_t cur_ps1;
-static int16_t cur_ps2;
-static int16_t cur_dn;
-static int16_t cur_dup;
-static int16_t cur_ddn;
-static int16_t cur_h;
-static int16_t int_upper;
-static int16_t int_lower;
-static int16_t int_up;
-static int16_t int_dn;
-static int16_t int_dup;
-static int16_t int_ddn;
-static int16_t int_supper;
-static int16_t int_slower;
-static int16_t int_ini;
-static int16_t int_fid;
-static int16_t int_fis;
-static int16_t int_ps1;
-static int16_t int_ps2;
-static int16_t int_sps1;
-static int16_t int_sps2;
-static int16_t int_sbs1;
-static int16_t int_sbs2;
-static int16_t int_sbst;
-static int16_t int_sfbd;
-static int16_t int_sfbs;
-static int16_t int_smin2;
-static int16_t int_smax2;
-static int16_t int_smin1;
-static int16_t int_smax1;
-static int16_t int_smid1;
-static int16_t int_smid2;
-static int16_t int_ssumb1;
-static int16_t int_ssumb2;
-static int16_t int_snb1;
-static int16_t int_snb2;
-static int16_t int_snf;
-static int16_t int_bs1;
-static int16_t int_bs2;
-static int16_t int_bst;
-static int16_t int_fbd;
-static int16_t int_fbs;
-static int16_t int_min2;
-static int16_t int_max2;
-static int16_t int_min1;
-static int16_t int_max1;
-static int16_t int_mid1;
-static int16_t int_mid2;
-static int16_t int_sumb1;
-static int16_t int_sumb2;
-static int16_t int_nb1;
-static int16_t int_nb2;
-static int16_t int_nf;
-static CSTR_rast Start_cell;
-static CSTR_rast End_cell;
-static CSTR_rast Fail_Scell;
-static CSTR_rast Fail_Ecell;
-static CSTR_rast Fail_cell;
+thread_local static char fl_fail;
+thread_local static int16_t wrk_dup;
+thread_local static int16_t wrk_ddn;
+thread_local static int16_t cur_up;
+thread_local static int16_t cur_ps1;
+thread_local static int16_t cur_ps2;
+thread_local static int16_t cur_dn;
+thread_local static int16_t cur_dup;
+thread_local static int16_t cur_ddn;
+thread_local static int16_t cur_h;
+thread_local static int16_t int_upper;
+thread_local static int16_t int_lower;
+thread_local static int16_t int_up;
+thread_local static int16_t int_dn;
+thread_local static int16_t int_dup;
+thread_local static int16_t int_ddn;
+thread_local static int16_t int_supper;
+thread_local static int16_t int_slower;
+thread_local static int16_t int_ini;
+thread_local static int16_t int_fid;
+thread_local static int16_t int_fis;
+thread_local static int16_t int_ps1;
+thread_local static int16_t int_ps2;
+thread_local static int16_t int_sps1;
+thread_local static int16_t int_sps2;
+thread_local static int16_t int_sbs1;
+thread_local static int16_t int_sbs2;
+thread_local static int16_t int_sbst;
+thread_local static int16_t int_sfbd;
+thread_local static int16_t int_sfbs;
+thread_local static int16_t int_smin2;
+thread_local static int16_t int_smax2;
+thread_local static int16_t int_smin1;
+thread_local static int16_t int_smax1;
+thread_local static int16_t int_smid1;
+thread_local static int16_t int_smid2;
+thread_local static int16_t int_ssumb1;
+thread_local static int16_t int_ssumb2;
+thread_local static int16_t int_snb1;
+thread_local static int16_t int_snb2;
+thread_local static int16_t int_snf;
+thread_local static int16_t int_bs1;
+thread_local static int16_t int_bs2;
+thread_local static int16_t int_bst;
+thread_local static int16_t int_fbd;
+thread_local static int16_t int_fbs;
+thread_local static int16_t int_min2;
+thread_local static int16_t int_max2;
+thread_local static int16_t int_min1;
+thread_local static int16_t int_max1;
+thread_local static int16_t int_mid1;
+thread_local static int16_t int_mid2;
+thread_local static int16_t int_sumb1;
+thread_local static int16_t int_sumb2;
+thread_local static int16_t int_nb1;
+thread_local static int16_t int_nb2;
+thread_local static int16_t int_nf;
+thread_local static CSTR_rast Start_cell;
+thread_local static CSTR_rast End_cell;
+thread_local static CSTR_rast Fail_Scell;
+thread_local static CSTR_rast Fail_Ecell;
+thread_local static CSTR_rast Fail_cell;
 #include "ligas.h"
 #include "lang_def.h"	// 08.09.2000 E.P.
 #include "minmax.h"
@@ -179,7 +179,7 @@ int16_t can_serve(CSTR_rast b, int16_t bs, int16_t pass) {
 	return 0;
 }
 
-static int init_type;
+thread_local static int init_type;
 
 CSTR_rast def_init_cell() {
 	CSTR_rast b1, b2, b3;
@@ -760,7 +760,7 @@ void set_int()
 	//maxdef_col = Start_cell->col+Start_cell->w;
 }
 
-static uchar fbd, fbs;
+thread_local static uchar fbd, fbs;
 int16_t same_int(CSTR_rast St, uchar dir) {
 	int16_t ch, rb;
 	CSTR_rast_attr attr;

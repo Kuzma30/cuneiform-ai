@@ -67,28 +67,28 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "vl_rule.h"
 /*------------own objects-----------------------------------------------------*/
 /*  Верификация линий  */
-static Handle VL_Into;
-static Handle VL_I_PrimLines; //+
-static Handle VL_I_PrimBoxes; //+
-static Handle VL_Out;
-static Handle VL_O_VerifLines;//+
-static Handle VL_O_CorrLines; //+
-static Handle VL_O_ModelLines;
-static Handle VL_O_SaveComps; //+
-static Handle VL_Control;
-static Handle VL_C_ContErr;
-static Handle VL_C_ContWarn;
-static Handle VL_C_ContRare;
-static Handle VL_Upravlenie;
-static Handle VL_U_NoPointedLines;
-static Handle VL_U_AbleKillShortVert;
-static Handle VL_U_NewFormalVerify;
-static Handle VL_U_NoInvestLongLines;
-static Handle VL_U_AbleHoriZher;
-static Handle VL_Debug;
-static Handle VL_D_Info;
-static Handle VL_D_InvestImage;
-static Handle VL_D_WrResLine;
+thread_local static Handle VL_Into;
+thread_local static Handle VL_I_PrimLines; //+
+thread_local static Handle VL_I_PrimBoxes; //+
+thread_local static Handle VL_Out;
+thread_local static Handle VL_O_VerifLines;//+
+thread_local static Handle VL_O_CorrLines; //+
+thread_local static Handle VL_O_ModelLines;
+thread_local static Handle VL_O_SaveComps; //+
+thread_local static Handle VL_Control;
+thread_local static Handle VL_C_ContErr;
+thread_local static Handle VL_C_ContWarn;
+thread_local static Handle VL_C_ContRare;
+thread_local static Handle VL_Upravlenie;
+thread_local static Handle VL_U_NoPointedLines;
+thread_local static Handle VL_U_AbleKillShortVert;
+thread_local static Handle VL_U_NewFormalVerify;
+thread_local static Handle VL_U_NoInvestLongLines;
+thread_local static Handle VL_U_AbleHoriZher;
+thread_local static Handle VL_Debug;
+thread_local static Handle VL_D_Info;
+thread_local static Handle VL_D_InvestImage;
+thread_local static Handle VL_D_WrResLine;
 //Handle hUseCLine;
 /*----------------------------------------------------------------------------*/
 void AM_MakeTreeRules_VerifLines (Handle parent)

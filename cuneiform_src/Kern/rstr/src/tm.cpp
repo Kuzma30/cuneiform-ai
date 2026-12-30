@@ -1208,7 +1208,7 @@ static void init_sublist (int16_t mode)   // Initialization of sublist
 //        1 - deleting new & restoring old cells,
 //        2 - deleting old cells
 {
-  static cell *old_first_in_substr, *old_last_in_substr;
+  thread_local static cell *old_first_in_substr, *old_last_in_substr;
   cell *c, *last, *cn, *cprev;
 
 	c=cell_f();

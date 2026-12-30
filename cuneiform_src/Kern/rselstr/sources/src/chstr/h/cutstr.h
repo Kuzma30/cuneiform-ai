@@ -74,7 +74,7 @@
 /*----------------------------------------------------------------------------*/
 //Параметры
 
-extern std::unique_ptr<SpecialStringList> list;
+thread_local extern std::unique_ptr<SpecialStringList> list;
 extern Handle StrD;
 extern Handle CutStrV;
 extern Handle StrPix;

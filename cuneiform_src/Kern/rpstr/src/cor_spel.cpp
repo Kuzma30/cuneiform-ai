@@ -85,29 +85,29 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define SS_POS_HALF_SPACE 0x1f
 #define MAX_LEN_WORD  48
 
-static  char    dash[]="-\x5F\x97";
-static  uchar   ed_left_limit_word[] =" -()[{.,:!\'\"\xbb\xab?\x84</\x97\x99\xa9\xae";
-static  uchar   ed_right_limit_word[]=" -()]}.,:;!\'\"\xbb\xab?/>\x84\x97\x99\xa9\xae";
-static  uchar   ed_half_spaces[3]="\x1e\x1f";
-static  uchar   multy_language;
+thread_local static  char    dash[]="-\x5F\x97";
+thread_local static  uchar   ed_left_limit_word[] =" -()[{.,:!\'\"\xbb\xab?\x84</\x97\x99\xa9\xae";
+thread_local static  uchar   ed_right_limit_word[]=" -()]}.,:;!\'\"\xbb\xab?/>\x84\x97\x99\xa9\xae";
+thread_local static  uchar   ed_half_spaces[3]="\x1e\x1f";
+thread_local static  uchar   multy_language;
 extern  Bool32  skip_line;
 extern  Handle  hSnapSpell,hSnapMatch,hSnapEndWord,hSnapStartWord;
-extern  const char*   sp_err;
+thread_local extern  const char*   sp_err;
 
 /* language is defined (with initializer) in rpstr.c.
  * Tentative definition here conflicts with modern linkers. Use extern. */
-extern uchar   language;
-static  uchar   ed_buffer[32000], edo_buffer[32000], *MED_file_bound, *MED_file_end ;
-static  RecVersions ed_vers[100];
-static  Rect16  ed_rect[100];
-static  int32_t   ed_nvers;
+thread_local extern uchar   language;
+thread_local static  uchar   ed_buffer[32000], edo_buffer[32000], *MED_file_bound, *MED_file_end ;
+thread_local static  RecVersions ed_vers[100];
+thread_local static  Rect16  ed_rect[100];
+thread_local static  int32_t   ed_nvers;
 ;
 
-static struct  vers_ref            ed_vrs;
-static struct  bit_map_ref         bmr;
-static struct  fragm_disk          ed_fd={0};
-static struct  fragm_disk_descr    ed_fdd={0};
-static struct  sheet_disk_descr    ed_sdd={0};
+thread_local static struct  vers_ref            ed_vrs;
+thread_local static struct  bit_map_ref         bmr;
+thread_local static struct  fragm_disk          ed_fd={0};
+thread_local static struct  fragm_disk_descr    ed_fdd={0};
+thread_local static struct  sheet_disk_descr    ed_sdd={0};
 
 // Nick 27.01.2001
 // Nick 18.06.2001
@@ -838,7 +838,7 @@ return ed_exclude_to_vers(sizeout, (uchar*)(sec_wrd));
 //return TRUE;
 }
 
-static uchar non_letters[]="\xab\xbb()\x1f\x1e,.!?";
+thread_local static uchar non_letters[]="\xab\xbb()\x1f\x1e,.!?";
 Bool32  rpstr_get_solid(CSTR_rast rus, CSTR_rast ruse)
 {
 CSTR_rast       r;
@@ -975,8 +975,8 @@ return 0;
 }
 
 
-static  char    double_eng[]="ETYOPAHKXCBMeyuopaxcnr";
-static  char    double_rus[]="\xc5\xd2\xd3\xce\xd0\xc0\xcd\xca\xd5\xd1\xc2\xcc\xe5\xf3\xe8\xee\xf0\xe0\xf5\xf1\xef\xe3";
+thread_local static  char    double_eng[]="ETYOPAHKXCBMeyuopaxcnr";
+thread_local static  char    double_rus[]="\xc5\xd2\xd3\xce\xd0\xc0\xcd\xca\xd5\xd1\xc2\xcc\xe5\xf3\xe8\xee\xf0\xe0\xf5\xf1\xef\xe3";
 //static  char    double_rus[]="ЕТУОРАНКХСВМеуиорахсп";
 Bool32 rpstr_double_word(CSTR_rast   beg,    CSTR_rast   end,
                           uchar lang)
@@ -1259,7 +1259,7 @@ for(n=0;*wrd;wrd++)
 return n;
 }
 
-static const char *rpstr_short_prefix[]={
+thread_local static const char *rpstr_short_prefix[]={
 "\xef\xee",
 "\xe2",
 "\xe8",
@@ -1280,7 +1280,7 @@ static const char *rpstr_short_prefix[]={
 "\xea\xf2\xee",
 "\0"
 };
-static const char *rpstr_short_postfix[]={
+thread_local static const char *rpstr_short_postfix[]={
 "\xef\xee",
 "\xe2",
 "\xe8",
@@ -1301,7 +1301,7 @@ static const char *rpstr_short_postfix[]={
 "\xea\xf2\xee",
 "\0"
 };
-static const char *rpstr_disable_words[]={
+thread_local static const char *rpstr_disable_words[]={
 "=",
 "+",
 "-",

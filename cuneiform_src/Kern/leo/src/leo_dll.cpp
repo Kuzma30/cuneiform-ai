@@ -80,48 +80,48 @@ constexpr auto MAX_FIELDS = 1000;
 #include "minmax.h"
 #include "cfcompat.h"
 
-uchar field_number=0;
-Bool32 leo_enable_fon_recog=FALSE;
-int  LEO_error_code=ER_LEO_NO_ERROR;
-static FILE *  fp_glob;
-static Bool32 leo_enable_stored=FALSE;
+thread_local uchar field_number=0;
+thread_local Bool32 leo_enable_fon_recog=FALSE;
+thread_local int  LEO_error_code=ER_LEO_NO_ERROR;
+thread_local static FILE *  fp_glob;
+thread_local static Bool32 leo_enable_stored=FALSE;
 // for registartion of alphabet set
-static int32_t leo_alpha_count=1;
-static char  *leo_alpha_reg[256];
-uchar leo_current_alpha_ndx=0;
-static int32_t fields_tab[MAX_FIELDS]={0};
+thread_local static int32_t leo_alpha_count=1;
+thread_local static char  *leo_alpha_reg[256];
+thread_local uchar leo_current_alpha_ndx=0;
+thread_local static int32_t fields_tab[MAX_FIELDS]={0};
 static void* leo_alloc(uint32_t len){return malloc(len);}
 static void  leo_free(void *ptr,uint32_t len){ free(ptr);}
 static inline void* my_alloc(uint32_t a0) { return leo_alloc(a0); }
 static inline void my_free(void *a0, uint32_t a1) { leo_free(a0, a1); }
-static Bool32 leo_is_load = FALSE;
-static uchar save_alpha_valid=0, save_isPrint=0;
+thread_local static Bool32 leo_is_load = FALSE;
+thread_local static uchar save_alpha_valid=0, save_isPrint=0;
 
 
-static Bool32   leo_init_evn_hnd=FALSE,
+thread_local static Bool32   leo_init_evn_hnd=FALSE,
                 leo_init_net_hnd=FALSE,
                 leo_init_r35_hnd=FALSE,
                 leo_init_msk_hnd=FALSE,
                 leo_init_glu_hnd=FALSE;
 
-static Bool32   leo_init_evn_prn=FALSE,
+thread_local static Bool32   leo_init_evn_prn=FALSE,
                 leo_init_r35_prn=FALSE,
                 leo_init_msk_prn=FALSE,
                 leo_init_msk_prn_mtr=FALSE;
 
-static Bool32   leo_init_net_ndx=FALSE,
+thread_local static Bool32   leo_init_net_ndx=FALSE,
                 leo_init_r35_ndx=FALSE;
 
-int32_t  leo_typ_of_font = LEO_FONT_NONE, leo_MSK_ndx[3]={0};
-static int nNdxWid , nNdxHei;
-static Bool32  no_init_ndx=TRUE, no_init_hnd=TRUE,  no_init_prn=TRUE;
-uchar nIsPrint=0;
-static char alphabet_dig[256],alphabet_all[256];
+thread_local int32_t  leo_typ_of_font = LEO_FONT_NONE, leo_MSK_ndx[3]={0};
+thread_local static int nNdxWid , nNdxHei;
+thread_local static Bool32  no_init_ndx=TRUE, no_init_hnd=TRUE,  no_init_prn=TRUE;
+thread_local uchar nIsPrint=0;
+thread_local static char alphabet_dig[256],alphabet_all[256];
 
 // data from module leo.c
-static int set_cpu=0;
-extern uchar leo_alpha_type, prn_roma_regim;
-extern unsigned char alphabet[256];
+thread_local static int set_cpu=0;
+thread_local extern uchar leo_alpha_type, prn_roma_regim;
+thread_local extern unsigned char alphabet[256];
 
 
 

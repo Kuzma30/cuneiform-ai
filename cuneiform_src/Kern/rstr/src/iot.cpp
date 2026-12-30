@@ -77,8 +77,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 static int16_t rec_ii(cell*c,cell*cap);
 static int16_t rec_ii_halo(cell * c);
 
-static uchar iot_pen_lc[]={ 120,60,10,0,0 };
-static uchar iot_pen_uc[]={ 140,10,0 ,0,0 };
+thread_local static uchar iot_pen_lc[]={ 120,60,10,0,0 };
+thread_local static uchar iot_pen_uc[]={ 140,10,0 ,0,0 };
 
 int16_t cut_by_pos_ii(s_glue * const gl,uchar let)
 {

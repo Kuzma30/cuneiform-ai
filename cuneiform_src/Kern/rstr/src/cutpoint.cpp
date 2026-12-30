@@ -97,12 +97,12 @@ static void make_func();
 static int16_t make_extrem(pchar,struct extrem_elem *);
 static int16_t make_absextr(char,struct extrem_elem *);
 static void make_info();
-static char bodyes[128], cut_place[128];
-static char foots[128], heads[128];
-static struct extrem_elem exbody[MAX_HOR/2];
-static struct extrem_elem exfoot[MAX_HOR/2];
-static struct extrem_elem exhead[MAX_HOR/2];
-static int16_t totalh;
+thread_local static char bodyes[128], cut_place[128];
+thread_local static char foots[128], heads[128];
+thread_local static struct extrem_elem exbody[MAX_HOR/2];
+thread_local static struct extrem_elem exfoot[MAX_HOR/2];
+thread_local static struct extrem_elem exhead[MAX_HOR/2];
+thread_local static int16_t totalh;
 //Lepik searches objezd:
  static int16_t  SearchObjezd(int16_t x,  puchar c,
                           int16_t width, int16_t y,
@@ -1600,10 +1600,10 @@ agacut:;
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 constexpr auto obLook = 4;
 //                       0    1    2    3    4    5    6    7
-static uchar bits[8] ={0x80,0x40,0x20,0x10,0x08,0x04,0x02,0x01};
-static uchar lstr[8] ={0x80,0xC0,0xE0,0xF0,0x78,0x3C,0x1E,0x0F};
-static uchar rstr[8] ={0xF0,0x78,0x3C,0x1E,0x0F,0x07,0x03,0x01};
-static uchar  aux[8] ={0x07,0x03,0x01,0x00,0x00,0x80,0xC0,0xE0};
+thread_local static uchar bits[8] ={0x80,0x40,0x20,0x10,0x08,0x04,0x02,0x01};
+thread_local static uchar lstr[8] ={0x80,0xC0,0xE0,0xF0,0x78,0x3C,0x1E,0x0F};
+thread_local static uchar rstr[8] ={0xF0,0x78,0x3C,0x1E,0x0F,0x07,0x03,0x01};
+thread_local static uchar  aux[8] ={0x07,0x03,0x01,0x00,0x00,0x80,0xC0,0xE0};
 
 
 int16_t  SearchObjezd(int16_t     x,         // column number where cutting is going.

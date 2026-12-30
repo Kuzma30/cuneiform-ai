@@ -134,10 +134,10 @@ struct _RootStrip
     };
 
 extern ROOT_STRIP *pRootStrips;
-extern int nRootStrips;
+thread_local extern int nRootStrips;
 
-extern int nRootStripsStep;
-extern int nRootStripsOffset;
+thread_local extern int nRootStripsStep;
+thread_local extern int nRootStripsOffset;
 
 void CalculatePageParameters (void);
 
@@ -199,11 +199,11 @@ struct _Interval
         COMP  *pComp;
     };
 
-extern INTERVAL *pIntervals;
-extern int nIntervals;
+thread_local extern INTERVAL *pIntervals;
+thread_local extern int nIntervals;
 
-extern INTERVAL *pPrevIntervals;
-extern int nPrevIntervals;
+thread_local extern INTERVAL *pPrevIntervals;
+thread_local extern int nPrevIntervals;
 
 void IntervalsInit (void);
 void IntervalsBuild (int y);
@@ -226,9 +226,9 @@ struct _Strip
 # define STRIPS_POOL_FIRST_ALLOCATION      1000
 # define STRIPS_POOL_ALLOCATION_QUANTUM    500
 
-extern STRIP *pStripsPool;
-extern int   nStripsPoolLength;
-extern STRIP *pFreeStripsList;
+thread_local extern STRIP *pStripsPool;
+thread_local extern int   nStripsPoolLength;
+thread_local extern STRIP *pFreeStripsList;
 
 STRIP *StripNew (void);
 void StripDelete (STRIP *pStrip);
@@ -259,9 +259,9 @@ struct _Component
 # define COMPS_POOL_FIRST_ALLOCATION     100
 # define COMPS_POOL_ALLOCATION_QUANTUM   50
 
-extern COMP *pCompsPool;
-extern int  nCompsPoolLength;
-extern COMP *pFreeCompsList;
+thread_local extern COMP *pCompsPool;
+thread_local extern int  nCompsPoolLength;
+thread_local extern COMP *pFreeCompsList;
 
 extern COMP *pCompsList;
 
@@ -329,7 +329,7 @@ void CompsFreeData (void);
 # define PAGE_MATRIX_REAL_HEIGHT (PAGE_MATRIX_HEIGHT << PAGE_COMP_SHIFT)
 
 extern uchar *PageMatrix;   /* [PAGE_MATRIX_SIZE] */
-extern Bool bPageMatrixInitialized;
+thread_local extern Bool bPageMatrixInitialized;
 
 void PageMatrixInit (int nWidth, int nHeight);
 void SpecCompPut (MN *mn);
@@ -491,7 +491,7 @@ void BlocksBuildTopAndBottomLists (void);
  *   Hystogram                                                              *
  ***************************************************************************/
 
-extern int  *pHystogram;
+thread_local extern int  *pHystogram;
 extern int  *pHystVertHeightesSum;
 extern int  *pHystHorzHeightesSum;
 extern int  *pHystInt1;
@@ -520,12 +520,12 @@ void HystogramFreeData (void);
 # define MARKED_CELL          2
 # define SUSPICION_COMP_CELL  4
 
-extern uchar *pSB_Matrix;
-extern int  nSB_Width;
-extern int  nSB_Height;
-extern int  nSB_Size;
-extern int  nSB_CellWidth;
-extern int  nSB_CellHeight;
+thread_local extern uchar *pSB_Matrix;
+thread_local extern int  nSB_Width;
+thread_local extern int  nSB_Height;
+thread_local extern int  nSB_Size;
+thread_local extern int  nSB_CellWidth;
+thread_local extern int  nSB_CellHeight;
 
 
 Bool SB_MatrixBuild (BLOCK *pBlock, int nCellWidth, int nCellHeight);
@@ -630,7 +630,7 @@ void LayoutPart1 (void);
 void LayoutPart2 (void);
 
 
-extern Bool bOptionForceOneColumn;
+thread_local extern Bool bOptionForceOneColumn;
 extern Bool bOptionBusinessCardsLayout;
 
 # endif

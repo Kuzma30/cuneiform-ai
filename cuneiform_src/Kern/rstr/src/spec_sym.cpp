@@ -80,7 +80,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 /* results compare abris-arrays with curves and vert lines  */
 /* -1 - non compare, 0 - not similar, 1 - similar           */
-static int16_t flag_abris_curve_left, flag_abris_curve_right,
+thread_local static int16_t flag_abris_curve_left, flag_abris_curve_right,
 	   flag_abris_line_left, flag_abris_line_right;
 
 static int16_t comp_is_bullet(cell *c );

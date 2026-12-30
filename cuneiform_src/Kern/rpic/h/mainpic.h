@@ -82,13 +82,13 @@ inline constexpr auto CONDITION2 = 6;
 ////////////////////////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////////////////////////
-extern uint32_t nComps;
-extern uint16_t pHystogram[MaxHeightOfLetter];
-extern uint32_t nPics;
-extern CCOM_comp * pPics;
-extern uint32_t nAverageHeight;
-extern int my_upper, my_left, my_bottom, my_right;
-extern char tmp_str[200];
+thread_local extern uint32_t nComps;
+thread_local extern uint16_t pHystogram[MaxHeightOfLetter];
+thread_local extern uint32_t nPics;
+thread_local extern CCOM_comp * pPics;
+thread_local extern uint32_t nAverageHeight;
+thread_local extern int my_upper, my_left, my_bottom, my_right;
+thread_local extern char tmp_str[200];
 
 ////////////////////////////////////////////////////////////////////////////////
 

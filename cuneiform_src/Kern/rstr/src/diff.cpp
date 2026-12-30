@@ -77,14 +77,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 #include "pagestate.h"
 
-extern uchar language;
+thread_local extern uchar language;
 
-static B_LINES bl;
-static int16_t H;
-static int16_t curr_frag;
-static cell *clist[2];
+thread_local static B_LINES bl;
+thread_local static int16_t H;
+thread_local static int16_t curr_frag;
+thread_local static cell *clist[2];
 
-static int16_t dist_point_of_i_1,dist_point_of_i_2,
+thread_local static int16_t dist_point_of_i_1,dist_point_of_i_2,
     dist_point_of_i_3,dist_point_of_i_b;
 
 int16_t AnglesCurve(uchar *raster,int16_t D_X,int16_t hei);
@@ -685,7 +685,7 @@ ret0:
  return -1;
  }
 
-extern strucI workI;
+thread_local extern strucI workI;
 cell *dot_iUkr(cell *c)
  {
  cell *cc,*csv;

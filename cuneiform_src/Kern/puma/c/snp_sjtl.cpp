@@ -60,18 +60,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "cstr.h"
 #include "compat_defs.h"
 
-static HINSTANCE hSJTL = 0;
+thread_local static HINSTANCE hSJTL = 0;
 
 typedef int (*FSJTL_1)(const char*);
 typedef int (*FSJTL_2)(const char*, CSTR_line, int);
 typedef int (*FSJTL_3)(const char*, const char*);
 typedef void (*FSJTL_4)(void);
 
-static FSJTL_1 fSJTL_save = NULL;
-static FSJTL_2 fSJTL_save_old = NULL;
-static FSJTL_3 fSJTL_open = NULL;
-static FSJTL_1 fSJTL_mkfrm = NULL;
-static FSJTL_4 fSJTL_close = NULL;
+thread_local static FSJTL_1 fSJTL_save = NULL;
+thread_local static FSJTL_2 fSJTL_save_old = NULL;
+thread_local static FSJTL_3 fSJTL_open = NULL;
+thread_local static FSJTL_1 fSJTL_mkfrm = NULL;
+thread_local static FSJTL_4 fSJTL_close = NULL;
 
 void My_SJTL_Init()
 {

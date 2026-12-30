@@ -1079,7 +1079,7 @@ return
 sign[d[0] ]+sign[d[1] ]+sign[d[2] ]+sign[d[3] ]+sign[d[4] ]+sign[d[5] ]+sign[d[6] ]+sign[d[7] ]   ;
 }
 
-int (*bit_distance[])(  char d[])={
+thread_local int (*bit_distance[])(  char d[])={
 bit_distance000,
 bit_distance001,
 bit_distance002,

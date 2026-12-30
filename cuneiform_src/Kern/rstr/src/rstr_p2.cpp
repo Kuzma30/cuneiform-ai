@@ -107,7 +107,7 @@ int CopyVers2CSTR(RecVersions *ver, cell *c);    // pass3
 
 //======== EXTERN BUFFERS
 extern Handle hSnapLEO;
-extern uchar fon_alphabet_language[3][256];
+thread_local extern uchar fon_alphabet_language[3][256];
 
 ////////////
 

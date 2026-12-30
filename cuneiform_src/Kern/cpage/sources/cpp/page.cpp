@@ -93,7 +93,7 @@ PageRecord & PageRecord::operator = (PageRecord & Page)
 	return *this;
 }
 
-static 	CPAGE_CONVERTOR s_ConvertorPages = {0,DefConvertPage};
+thread_local static 	CPAGE_CONVERTOR s_ConvertorPages = {0,DefConvertPage};
 //#################################
 CPAGE_CONVERTOR SetConvertorPages(CPAGE_CONVERTOR convertor)
 {

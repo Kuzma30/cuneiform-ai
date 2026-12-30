@@ -70,10 +70,10 @@ static Bool TableDBF_Finish(long reason);
 static Bool MakeDbfHeader();
 static Byte DbfLanguage();
 
-static DBF_HEADER *dbf_header;	// Адрес заголовка
-static DBF_FIELD *dbf_fields;	// Адрес описателя поля
-static long rec_num;	// Номер текущей записи DBF-файла
-static Byte *rec_ptr;	// Адрес текущей записи
+thread_local static DBF_HEADER *dbf_header;	// Адрес заголовка
+thread_local static DBF_FIELD *dbf_fields;	// Адрес описателя поля
+thread_local static long rec_num;	// Номер текущей записи DBF-файла
+thread_local static Byte *rec_ptr;	// Адрес текущей записи
 
 //********************************************************************
 Bool MakeTableDBF()

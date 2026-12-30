@@ -109,7 +109,7 @@ struct StickHist
     uchar GL_left1 [STICK_LIMIT_HEIGHT],           // auxiliary left and
           GL_right1[STICK_LIMIT_HEIGHT];           //    right abris-arrays
 };
-extern StickHist gl_st;
+thread_local extern StickHist gl_st;
 /*----------------------------------------------------------------------*/
 typedef struct						// l->xxx, r->xxx;
 	{

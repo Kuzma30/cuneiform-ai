@@ -78,18 +78,18 @@ void   save_dust(void);
 void   restore_dust(void);
 
 extern uchar let_captype[];
-extern uchar language;
+thread_local extern uchar language;
 
 /// static variables
 
-static int16_t DPs, DPsf;
-static char diff_curv = 0;   // always !
+thread_local static int16_t DPs, DPsf;
+thread_local static char diff_curv = 0;   // always !
 
-static int16_t change_vote = 0;  // only ++, never more used !
+thread_local static int16_t change_vote = 0;  // only ++, never more used !
 
-static int16_t ncut_cells=0;  // static
-static int16_t ncut_vers=0;   // static
-static int16_t ntot_cells=0;  // static
+thread_local static int16_t ncut_cells=0;  // static
+thread_local static int16_t ncut_vers=0;   // static
+thread_local static int16_t ntot_cells=0;  // static
 
 //////////////////
 
@@ -337,17 +337,17 @@ void inter_diff(cell *B1)
 }
 //////////////////////////
 
-static int16_t  top, bot, db, bs1, bs2, bs3, bs4;
+thread_local static int16_t  top, bot, db, bs1, bs2, bs3, bs4;
 
 //
 // FAX 100*200 penalties
 // large below b1     (prorated to (b2-b1)/8; /6 /4
 // static unsigned char ptu1138[9]={0,0,12,24,54,96,140,180,240};
-   static unsigned char ftu1138[9]={0,0,0,12,24,44,76,120,180};
+   thread_local static unsigned char ftu1138[9]={0,0,0,12,24,44,76,120,180};
 // static unsigned char ptu1136[9]={0,12,36,128,240,240,240,240};
-   static unsigned char ftu1136[9]={0,0,12,26,100,180,240,240};
+   thread_local static unsigned char ftu1136[9]={0,0,12,26,100,180,240,240};
 // static unsigned char ptu1130[9]={0,12,48,240,240,240,240};
-   static unsigned char ftu1130[9]={0,0,12,28,180,240,240,240};
+   thread_local static unsigned char ftu1130[9]={0,0,12,28,180,240,240,240};
 // small above b2     (prorated to (b2-b1)/8
 /*****************
 // static unsigned char ptu2138[9]={0,12,80,180,240,240,240,240};
@@ -358,20 +358,20 @@ static int16_t  top, bot, db, bs1, bs2, bs3, bs4;
    static unsigned char ftu2135[9]={0,0,12,28,140,240,240,240};
 ****************/
 // static unsigned char ptu2138[9]={0,12,50,180,240,240,240,240};
-   static unsigned char ftu2138[9]={0,0,12,60,180,240,240,240};
+   thread_local static unsigned char ftu2138[9]={0,0,12,60,180,240,240,240};
 // static unsigned char ptu2136[9]={0,12,80,140,240,240,240,240};
-   static unsigned char ftu2136[9]={0,0,12,80,140,240,240,240};
+   thread_local static unsigned char ftu2136[9]={0,0,12,80,140,240,240,240};
 // static unsigned char ptu2135[9]={0,12,48,240,240,240,240,240};
-   static unsigned char ftu2135[9]={0,0,12,28,140,240,240,240};
+   thread_local static unsigned char ftu2135[9]={0,0,12,28,140,240,240,240};
 
 // static unsigned char ptu12[8]={0,20,100,240,240,240,240,240};
-   static unsigned char ftu12[8]={0,20,100,240,240,240,240,240};
+   thread_local static unsigned char ftu12[8]={0,20,100,240,240,240,240,240};
 // too small: prorated to Ps/16
 // static unsigned char ptu22[8]={0,0,12,36,72,128,180,240};
-   static unsigned char ftu22[8]={0,0,12,36,72,128,180,240};
+   thread_local static unsigned char ftu22[8]={0,0,12,36,72,128,180,240};
 // static unsigned char ptu3[8]={112,48,16,0,0,0,0,0};
 //   static unsigned char ftu3[8]={48,16,0,0,0,0,0,0};
-static unsigned char ftu3[6][4] =
+thread_local static unsigned char ftu3[6][4] =
 // 't' penalty depends on j=(b2-b1) and i=(b2-top)
  {  0,0,0,0,
     0,0,0,0,
@@ -382,16 +382,16 @@ static unsigned char ftu3[6][4] =
  };
 
 // static unsigned char ptu4[8]={112,80,20,0,0,0,0,0};
-   static unsigned char ftu4[8]={80,20,0,0,0,0,0,0};
+   thread_local static unsigned char ftu4[8]={80,20,0,0,0,0,0,0};
 // static unsigned char ptd1[8]={0,0,20,40,80,100,140,240};
 // 940329   static unsigned char ftd1[8]={0,0,0,20,40,80,100,140};
-   static unsigned char ftd1[8]={0,0,0,20,40,60,80,140};
+   thread_local static unsigned char ftd1[8]={0,0,0,20,40,60,80,140};
 // static unsigned char ptd2[8]={0,0,0,0,20,40,60,80};
-   static unsigned char ftd2[8]={0,0,0,0,20,40,60,80};
+   thread_local static unsigned char ftd2[8]={0,0,0,0,20,40,60,80};
 // static unsigned char ptd3[8]={240,100,20,0,0,0,0,0};
-   static unsigned char ftd3[8]={240,100,20,0,0,0,0,0};
+   thread_local static unsigned char ftd3[8]={240,100,20,0,0,0,0,0};
 // static unsigned char ptd6[8]={0,0,20,80,120,140,240,240};
-   static unsigned char ftd6[8]={0,0,0,20,60,100,120,240};
+   thread_local static unsigned char ftd6[8]={0,0,0,20,60,100,120,240};
 
 static int16_t cut_by_posf(cell *C, uchar chr, int16_t wp, uchar flg, uchar arg)
 {
@@ -665,23 +665,23 @@ cut:
 }
 ///////////////////
 // large below b1     if b2-b1 > 8 --> prorated to (b2-b1)/8
-static unsigned char ptu1138[9]={0,0,12,24,54,96,140,180,240};
-static unsigned char ptu1136[9]={0,12,36,128,240,240,240,240};
-static unsigned char ptu1130[9]={0,12,48,240,240,240,240};
+thread_local static unsigned char ptu1138[9]={0,0,12,24,54,96,140,180,240};
+thread_local static unsigned char ptu1136[9]={0,12,36,128,240,240,240,240};
+thread_local static unsigned char ptu1130[9]={0,12,48,240,240,240,240};
 // small above b2     (prorated to (b2-b1)/8
-static unsigned char ptu2138[9]={0,12,50,180,240,240,240,240};
+thread_local static unsigned char ptu2138[9]={0,12,50,180,240,240,240,240};
 //static unsigned char ptu2136[9]={0,12,80,140,240,240,240,240};
-static unsigned char ptu2136[9]={0,12,70,120,240,240,240,240};
-static unsigned char ptu2135[9]={0,12,48,240,240,240,240,240};
+thread_local static unsigned char ptu2136[9]={0,12,70,120,240,240,240,240};
+thread_local static unsigned char ptu2135[9]={0,12,48,240,240,240,240,240};
 
 
-static unsigned char ptu12[8]={0,20,100,240,240,240,240,240};
+thread_local static unsigned char ptu12[8]={0,20,100,240,240,240,240,240};
 // too small: prorated to Ps/16
-static unsigned char ptu22[8]={0,0,12,36,72,128,180,240};
+thread_local static unsigned char ptu22[8]={0,0,12,36,72,128,180,240};
 // 940123 TRY TO: static unsigned char ptu22[8]={0,0,36,80,128,180,220,240};
-static unsigned char ptu22p[8]={240,180,120,96,64,32,0,0};
+thread_local static unsigned char ptu22p[8]={240,180,120,96,64,32,0,0};
 /////////  static unsigned char ptu3[8]={112,48,16,0,0,0,0,0};
-static unsigned char ptu3[6][4] =
+thread_local static unsigned char ptu3[6][4] =
 // 't' penalty depends on j=(b2-b1) and i=(b2-top)
  {  0,0,0,0,
     0,0,0,0,
@@ -690,12 +690,12 @@ static unsigned char ptu3[6][4] =
     96,24,8,0,
     112,48,16,0
  };
-static unsigned char ptu4[8]={112,80,20,0,0,0,0,0};
-static unsigned char ptd1[8]={0,0,20,40,80,100,140,240};
-static unsigned char ptd2[8]={0,0,0,0,20,40,60,80};
-static unsigned char ptd3[8]={240,100,20,0,0,0,0,0};
-static unsigned char ptd6[8]={0,0,20,80,120,140,240,240};
-static unsigned char ptd7[8]={140,20,0,0,0,0,0,0}; //  ж й ¤
+thread_local static unsigned char ptu4[8]={112,80,20,0,0,0,0,0};
+thread_local static unsigned char ptd1[8]={0,0,20,40,80,100,140,240};
+thread_local static unsigned char ptd2[8]={0,0,0,0,20,40,60,80};
+thread_local static unsigned char ptd3[8]={240,100,20,0,0,0,0,0};
+thread_local static unsigned char ptd6[8]={0,0,20,80,120,140,240,240};
+thread_local static unsigned char ptd7[8]={140,20,0,0,0,0,0,0}; //  ж й ¤
 
 
 

@@ -74,21 +74,21 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "minmax.h"
 
 #include "cfcompat.h"
-static int16_t   crsadd_rus1=10;
-static int16_t   crsadd_rus2=10;
-static int16_t   crsadd_eng1=10;
-static int16_t   crsadd_eng2=10;
-static int16_t   crsadd_eng3 = 20;
-static int16_t   crsadd_re1 =15;
-static int16_t   crsadd_re2 =20;
-static int16_t   crsadd_dup1=220;
-static int16_t   crsadd_dup2=10;
-static int16_t   crsadd_dup3=180;
-static int16_t   crsadd_dup4r=150;
-static int16_t   crsadd_dup5r=170;
-static int16_t   crsadd_dup4e=150;
-static int16_t   crsadd_equa1=100;
-static int16_t   crsadd_equa2=100;
+thread_local static int16_t   crsadd_rus1=10;
+thread_local static int16_t   crsadd_rus2=10;
+thread_local static int16_t   crsadd_eng1=10;
+thread_local static int16_t   crsadd_eng2=10;
+thread_local static int16_t   crsadd_eng3 = 20;
+thread_local static int16_t   crsadd_re1 =15;
+thread_local static int16_t   crsadd_re2 =20;
+thread_local static int16_t   crsadd_dup1=220;
+thread_local static int16_t   crsadd_dup2=10;
+thread_local static int16_t   crsadd_dup3=180;
+thread_local static int16_t   crsadd_dup4r=150;
+thread_local static int16_t   crsadd_dup5r=170;
+thread_local static int16_t   crsadd_dup4e=150;
+thread_local static int16_t   crsadd_equa1=100;
+thread_local static int16_t   crsadd_equa2=100;
 #define MAX_LEN_WORD  68
 
 
@@ -99,19 +99,19 @@ int16_t   norec, nall, nh, nm, ns;
 Bool32  var_width, var_kegl, var_dig, case_up, case_dn, case_dig;
 } RSADD_STAT;
 
-static uchar left_limit_word[] =" ./\x1e\x1f";
-static uchar right_limit_word[]=" -.,\xd0\xdd\xde\'\":/";
-static uchar rus_similar[]="\x9f" "18$";
-static uchar eng_similar[]="SISS";
-static uchar rus_alias  []="\xa3\xaf\xe2\xa1\x82" "8";
-static uchar eng_alias  []="rnr68B";
-static uchar rus_equal  []="\xe2\xae\xe0\xaa\xe5\xe1\xa2\xac\x85\x92\x93\x8e\x90\x80\x8d\x8a\x95\x91\x82\x8c\xa5\xe3\xa8\xae\xe0\xa0\xe5\xe1\x93\x8e\x90\x95\x91\xad\xa3\xfd\xf5" "123456789031";
-static uchar eng_equal  []="TOPKXCBMETYOPAHKXCBMeyuopaxcyopxcHIam1234567890\x87\xba";
-static uchar rus_uni_letters[]="\xa9\x89\xe9\x99\xe4\x94\xeb\x9b\xa4\x84\xa6\x86\xed\x9d\xef\x9f\xee\x9e\x81\xf0";
-static uchar eng_uni_letters[]="iwWRFGLZz\xb1\xb2\xb3\xb4\xb5\xb6\xb9"; //+N
-static uchar true_terms[]="/-\x5F";
+thread_local static uchar left_limit_word[] =" ./\x1e\x1f";
+thread_local static uchar right_limit_word[]=" -.,\xd0\xdd\xde\'\":/";
+thread_local static uchar rus_similar[]="\x9f" "18$";
+thread_local static uchar eng_similar[]="SISS";
+thread_local static uchar rus_alias  []="\xa3\xaf\xe2\xa1\x82" "8";
+thread_local static uchar eng_alias  []="rnr68B";
+thread_local static uchar rus_equal  []="\xe2\xae\xe0\xaa\xe5\xe1\xa2\xac\x85\x92\x93\x8e\x90\x80\x8d\x8a\x95\x91\x82\x8c\xa5\xe3\xa8\xae\xe0\xa0\xe5\xe1\x93\x8e\x90\x95\x91\xad\xa3\xfd\xf5" "123456789031";
+thread_local static uchar eng_equal  []="TOPKXCBMETYOPAHKXCBMeyuopaxcyopxcHIam1234567890\x87\xba";
+thread_local static uchar rus_uni_letters[]="\xa9\x89\xe9\x99\xe4\x94\xeb\x9b\xa4\x84\xa6\x86\xed\x9d\xef\x9f\xee\x9e\x81\xf0";
+thread_local static uchar eng_uni_letters[]="iwWRFGLZz\xb1\xb2\xb3\xb4\xb5\xb6\xb9"; //+N
+thread_local static uchar true_terms[]="/-\x5F";
 
-static uchar   spec_camera=0;
+thread_local static uchar   spec_camera=0;
 
 RSADD_FUNC(void) RSADD_SetRSTR(uchar camera)
 {
@@ -119,7 +119,7 @@ spec_camera     = camera;
 }
 
 extern  int16_t   rec_versions_triad( char *w,uchar lang);
-static  Bool32  tables=FALSE;
+thread_local static  Bool32  tables=FALSE;
 
 static  void rsadd_clear_hide(CSTR_line lrus);
 static  Bool32 rsadd_eng_L(CSTR_rast eng,CSTR_rast enge,CSTR_rast rus);
@@ -985,7 +985,7 @@ return TRUE;
 }
 
 
-static const char *rsadd_prev_eng_group[]={
+thread_local static const char *rsadd_prev_eng_group[]={
 "www",
 "http",
 "mail",
@@ -993,7 +993,7 @@ static const char *rsadd_prev_eng_group[]={
 "http:",
 "\0"
 };
-static const char *rsadd_prev_eng_group_err[]={
+thread_local static const char *rsadd_prev_eng_group_err[]={
 "wvw",
 "ww",
 "\0"

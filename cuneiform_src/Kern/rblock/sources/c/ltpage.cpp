@@ -91,9 +91,9 @@ template <class T> static inline T *vb_resize (std::vector<T> &v, size_t n)
     return v.data ();
 }
 
-static std::vector<uchar> PageMatrix_storage;
+thread_local static std::vector<uchar> PageMatrix_storage;
 
-static Bool bPageMatrixInitialized = FALSE;
+thread_local static Bool bPageMatrixInitialized = FALSE;
 
 void PageMatrixInit (int nWidth, int nHeight)
 {
@@ -296,9 +296,9 @@ void PageMatrixBuild (void)
 
 typedef void (*DRAW_ACTION) (int, int, int);
 
-static int nExtension;
-static DRAW_ACTION fDrawMatrixPictureHorzInterval;
-static DRAW_ACTION fDrawMatrixPictureVertInterval;
+thread_local static int nExtension;
+thread_local static DRAW_ACTION fDrawMatrixPictureHorzInterval;
+thread_local static DRAW_ACTION fDrawMatrixPictureVertInterval;
 
 void PutMatrixPictureHorzInterval (int y, int x1, int x2)
 {

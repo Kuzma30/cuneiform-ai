@@ -73,9 +73,9 @@ struct pairs {int16_t x,y; char f;};
 typedef struct pairs pairs;
 
 
-static int16_t row,row_prev;
-static int16_t incline_prev;
-static int16_t relab;
+thread_local static int16_t row,row_prev;
+thread_local static int16_t incline_prev;
+thread_local static int16_t relab;
 
 static int16_t skew_pool_fill(CSTR_line,pairs *);
 static int16_t skew_pool_refill(CSTR_line ln,pairs *pool);

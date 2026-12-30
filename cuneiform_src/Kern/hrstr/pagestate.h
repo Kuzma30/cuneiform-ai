@@ -18,6 +18,6 @@ struct PageState
     int32_t Flag_Courier = FALSE;
 };
 
-extern PageState page_st;
+thread_local extern PageState page_st;
 
 #endif
