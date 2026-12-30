@@ -386,6 +386,10 @@ cell * new_cell()
  //assert(c < cell_boundary); // Valdemar
  if( c >= cell_boundary )
     ErrorExit (RSTR_ERR_NOPLACE);
+ // the second pass reads a line the same whatever lines were read before it:
+ // nothing of their cells is left (the first pass keeps to what it was)
+ if (status_st.p2_active)
+	 memset((void *)c, 0, sizeof(*c));
  c->difflg = 0;
  c->bas1=c->bas2=c->bas3=c->bas4=c->basflg=0;
  c->recsource = 0;

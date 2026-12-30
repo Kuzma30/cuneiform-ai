@@ -534,6 +534,7 @@ static int maxPageSide() { return kMaxPageSide; }
 static void scale_hocr_boxes(const string &name, double factor);
 
 static const long kMaxJobs = 256;	// --jobs
+static const size_t kMaxWorkers = 8;	// processes for a page (PUMA_Word32_Workers)
 
 // A part of a page the user marked (--zones).
 struct Zone {
@@ -807,6 +808,13 @@ static bool readSample(const rdoc::Image &img, const char *name, bool whole, lon
     return ok;
 }
 
+// How many processes may read this thread's page at once.
+static void setWorkers(size_t n)
+{
+    uint32_t workers = (uint32_t)n;
+    PUMA_SetImportData(PUMA_Word32_Workers, &workers);
+}
+
 #ifndef _WIN32
 // How long a trial reading may take (CF_TRIAL_SECONDS): the recognizer
 // can loop for ever on a page read the wrong way, or in the wrong language.
@@ -906,6 +914,7 @@ static bool sampleReadability(const rdoc::Image &img, const char *name, bool who
         if(!scratch.empty())
             setenv("TMPDIR", scratch.c_str(), 1);
         alarm(trialSeconds());	// the recognizer can loop on a page read the wrong way
+        setWorkers(1);	// others read beside it
         long result[3] = {0, 0, 0};
         result[0] = readSample(img, name, whole, result[1], result[2]);
         ssize_t n = write(child.fd, result, sizeof result);
@@ -1089,6 +1098,7 @@ static std::vector<LanguageTrial> languageTrials(const std::vector<TrialJob> &jo
                     if(!scratch.empty())
                         setenv("TMPDIR", scratch.c_str(), 1);
                     alarm(trialSeconds());	// or in a language it is not in
+                    setWorkers(1);	// the others read beside it
                     int32_t language = jobs[k].language;
                     PUMA_SetImportData(PUMA_Word32_Language, &language);
                     LanguageTrial result;
@@ -2317,6 +2327,14 @@ int main(int argc, char **argv) {
     if(outputformat == PUMA_TORTF && !docOut)
         jobs = 1;	// each page is added to the document the recognizer holds
     jobs = std::min(jobs, std::max<size_t>(pages.size(), 1));
+#ifndef _WIN32
+    // The processors the pages leave free help each page
+    const size_t workers = getenv("CF_GEOMETRY_NOFORK") ? 1
+        : std::max<size_t>(1, std::min<size_t>(std::thread::hardware_concurrency() / jobs, kMaxWorkers));
+#else
+    const size_t workers = 1;
+#endif
+    setWorkers(workers);
     if(jobs == 1) {
         for(size_t n = 0; n < pages.size() && !stopped; n++) {
             PageResult result;
@@ -2370,6 +2388,7 @@ int main(int argc, char **argv) {
                 }
                 setOptions();
                 setLanguage();
+                setWorkers(workers);
                 work();
                 PUMA_Done();
             });

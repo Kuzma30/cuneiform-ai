@@ -70,6 +70,7 @@ constexpr auto MIN_SIZE_LINE = 16;
 constexpr auto P2_BOLD = 2;
 constexpr auto P2_LIGHT = 1;
 
+#include <limits.h>
 #include <stdlib.h>
 #include <string.h>
 #include <memory.h>
@@ -80,6 +81,7 @@ constexpr auto P2_LIGHT = 1;
 #include "func.h"
 #include "lang.h"
 #include "cstr.h"
+#include "rstr.h"
 #include "fon.h"
 #include "std.h"
 //#include "linear.h"
@@ -139,6 +141,40 @@ thread_local static int heiLitBuffer[MAXHEI];
 thread_local static int pageLight=0,pageBold=MAXTHICK;
 thread_local static int pageLineLight=0,pageLineBold=MAXTHICK;
 thread_local static int acceptLineLight=0,acceptLineBold=MAXTHICK;
+// what the line asked of them and gave them (RSTR_Pass2Line)
+thread_local static RSTR_Pass2Line lineAccept;
+
+static bool acceptLightOver(int t)
+{
+ if( acceptLineLight > t )
+     lineAccept.lightFrom=MAX(lineAccept.lightFrom,t+1);
+ else
+     lineAccept.lightTo=MIN(lineAccept.lightTo,t);
+ return acceptLineLight > t;
+}
+
+static bool acceptBoldOver(int t)
+{
+ if( acceptLineBold > t )
+     lineAccept.boldFrom=MAX(lineAccept.boldFrom,t+1);
+ else
+     lineAccept.boldTo=MIN(lineAccept.boldTo,t);
+ return acceptLineBold > t;
+}
+
+void p2_BoldBeginLine()
+{
+ lineAccept.lightFrom=lineAccept.boldFrom=lineAccept.lettersFrom=INT_MIN;
+ lineAccept.lightTo=lineAccept.boldTo=lineAccept.lettersTo=INT_MAX;
+ lineAccept.counts=lineAccept.asked=FALSE;
+ lineAccept.light=0;
+ lineAccept.bold=MAXTHICK;
+}
+
+void p2_BoldGetLine(RSTR_Pass2Line *line)
+{
+ *line=lineAccept;
+}
 
 thread_local static int BoundLIGHT=0;
 thread_local static int BoundBOLD =0;
@@ -674,6 +710,7 @@ static int SetTestBold(int nWord,WORDThick *wthick,int maxWord,WORDThick *prevLi
     int prevThick,prevBold;
     int sosedThick;
 
+    lineAccept.asked=TRUE;
     if(prevLine->bold &&
       abs(prevLine->thick-wthick[maxWord].thick) < POROG_INTERLINE)
      bold=prevLine->bold;
@@ -1039,6 +1076,7 @@ static int CorrectBoldness(int nWord,WORDThick *wthick,WORDThick *line,WORDThick
          if( BoundLIGHT && BoundBOLD && (BoundLIGHT == BoundBOLD) &&
                  (line->thick == BoundLIGHT) )
          {
+                lineAccept.asked=TRUE;
                 if( prevLine->thick &&
                         prevLine->thick + POROG_INTERLINE <=  line->thick
                   )
@@ -1066,13 +1104,14 @@ static int CorrectBoldness(int nWord,WORDThick *wthick,WORDThick *line,WORDThick
                   return P2_BOLD;
                 }
 
+        lineAccept.asked=TRUE;
         if(prevLine->bold == P2_LIGHT )
                 {
                 int add=(line->nLet > MIN_SIZE_LINE?0:line->nLet>12?1:2);
 
          if( prevLine->thick + POROG_INTERLINE >  line->thick ||
              prevLine->thick + POROG_INTERLINE ==  line->thick  &&
-             acceptLineLight + 2 >  line->thick
+             acceptLightOver(line->thick - 2)
                    )
                  {
                   SetAllBoldness(nWord,wthick,P2_LIGHT);
@@ -1092,7 +1131,7 @@ static int CorrectBoldness(int nWord,WORDThick *wthick,WORDThick *line,WORDThick
                 {
          if( prevLine->thick - POROG_INTERLINE <  line->thick ||
                          prevLine->thick - POROG_INTERLINE ==  line->thick  &&
-             acceptLineBold - 2 < line->thick
+             !acceptBoldOver(line->thick + 1)
                    )
                  {
                   SetAllBoldness(nWord,wthick,P2_BOLD);
@@ -1197,6 +1236,43 @@ static const char   bold_word_limits[]="-.,:;'"; // OLEG
 // 0xba - обозначение для i с приклееной точкой
 static const char Palki[]="![]()1Ifilt"; // liga_i макра // 08.09.2000 E.P.
 thread_local static WORDThick  prevLineThick;
+//////////////////
+static bool prevLettersOver(int n)
+{
+ if( prevLineThick.nLet > n )
+     lineAccept.lettersFrom=MAX(lineAccept.lettersFrom,n+1);
+ else
+     lineAccept.lettersTo=MIN(lineAccept.lettersTo,n);
+ return prevLineThick.nLet > n;
+}
+
+void p2_BoldGetState(RSTR_Pass2State *state)
+{
+ state->thick=prevLineThick.thick;
+ state->bold=prevLineThick.bold;
+ state->letters=prevLineThick.nLet;
+ state->pageLight=pageLight;
+ state->pageBold=pageBold;
+ state->pageLineLight=pageLineLight;
+ state->pageLineBold=pageLineBold;
+ state->acceptLight=acceptLineLight;
+ state->acceptBold=acceptLineBold;
+}
+
+void p2_BoldSetState(const RSTR_Pass2State *state)
+{
+ // the rest of prevLineThick is not used
+ memset(&prevLineThick,0,sizeof(prevLineThick));
+ prevLineThick.thick=(int16_t)state->thick;
+ prevLineThick.bold=(uchar)state->bold;
+ prevLineThick.nLet=(uchar)state->letters;
+ pageLight=state->pageLight;
+ pageBold=state->pageBold;
+ pageLineLight=state->pageLineLight;
+ pageLineBold=state->pageLineBold;
+ acceptLineLight=state->acceptLight;
+ acceptLineBold=state->acceptBold;
+}
 //////////////////
 void p2_BoldInit(int p2)
 {
@@ -1395,7 +1471,7 @@ int p2_SetBoldLine(CSTR_line line)
 
 
 
- if(LineThick.nLet > 20 || LineThick.nLet >= prevLineThick.nLet && LineThick.nLet > 5 )
+ if(LineThick.nLet > 20 || LineThick.nLet > 5 && !prevLettersOver(LineThick.nLet) )
  {
    int nl=0,nb=0;
    for(i=0;i<nWord;i++)
@@ -1410,16 +1486,17 @@ int p2_SetBoldLine(CSTR_line line)
    {
       LineThick.bold=P2_BOLD;
           if( corRet==P2_BOLD &&  status_st.p2_active && LineThick.nLet > MIN_SIZE_LINE)
-                  acceptLineBold=MIN(acceptLineBold,LineThick.thick);
+                  { acceptLineBold=MIN(acceptLineBold,LineThick.thick); lineAccept.bold=LineThick.thick; }
    }
    else  if(nl>0 && nb==0 )
    {
      LineThick.bold=P2_LIGHT;
          if( corRet==P2_LIGHT && status_st.p2_active && LineThick.nLet > MIN_SIZE_LINE)
-                 acceptLineLight=MAX(acceptLineLight,LineThick.thick);
+                 { acceptLineLight=MAX(acceptLineLight,LineThick.thick); lineAccept.light=LineThick.thick; }
    }
    else LineThick.bold=0;
    prevLineThick=LineThick;
+   lineAccept.counts=TRUE;
  }
 
  // запомним статистику по столбцу колонки

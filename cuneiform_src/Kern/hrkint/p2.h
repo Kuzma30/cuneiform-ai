@@ -76,6 +76,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 	// return < 0 - error
     P2_FUNC(int32_t)  p2_proc(CSTR_line lineRaw,CSTR_line lineOne,P2GLOBALS *P2globals);
+    // The language of the last word of line lineNumber, if it was the last one
+    // read and is known, else -1: the next line begins with it.
+    P2_FUNC(int32_t)  p2_GetWordLanguage(int32_t lineNumber);
+    P2_FUNC(void)  p2_SetWordLanguage(int32_t lineNumber, int32_t lang);
+    // The font of the last word: a word whose own is not looked for gets it.
+    P2_FUNC(int32_t)  p2_GetWordFont(void);
+    P2_FUNC(void)  p2_SetWordFont(int32_t font);
+    // Whether the line got the font of a word of the lines before it, and
+    // whether it has left one itself, since p2_BeginLine.
+    P2_FUNC(void)  p2_BeginLine(void);
+    P2_FUNC(int32_t)  p2_AskedWordFont(void);
+    P2_FUNC(int32_t)  p2_LeftWordFont(void);
 	P2_FUNC(int32_t)  p2_recog(RecRaster *recRast,RecVersions *vers,void *specInfo,int32_t testSelf);
 	// распознать компоненту в линейном представлении
     P2_FUNC(int32_t)  p2_RecogCompLp(int16_t sizeLp,uchar *lp,int16_t w,int16_t h,

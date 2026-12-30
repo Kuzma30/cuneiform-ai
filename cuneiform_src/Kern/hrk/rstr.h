@@ -232,6 +232,46 @@ RSTR_FUNC(Bool32) RSTR_StudyAlphabetPass2(RSTR_info *str);
 // 18   RSTR_FNCHANGELINENUMBER   изменить номер текущей строки
 typedef Bool32 (*FNRSTR_ChangeLineNumber)(int32_t add);
 RSTR_FUNC(Bool32) RSTR_ChangeLineNumber(int32_t add);
+
+// What the second pass over a line finds left by the lines before it. Read
+// from an equal state a line gives the same, whoever read the lines before:
+// so copies of the process read parts of the page at once (puma, pass2lines).
+struct RSTR_Pass2State
+{
+	int32_t line;			// lines read
+	int32_t incline, pageIncline;	// the skew of the last one, and before it
+	int32_t language, wordLanguage;	// of the recognizer; of the last word (Russian with English), or -1
+	int32_t linePitch;		// of the last line that has one (typewriter)
+	int32_t pitch, pitchBase, pitchSize;	// where it was, and how large; 0 if there was none
+	int32_t pageLight, pageBold, pageLineLight, pageLineBold;	// boldness on the page
+	int32_t pageLines;		// lines ruled on the page
+	// Not compared, see RSTR_Pass2Line: the last line whose boldness counts;
+	// the font of the last word; the boldness of the lines accepted as light
+	// (the most) and bold (the least).
+	int32_t thick, bold, letters;
+	int32_t wordFont;		// of the last word
+	int32_t acceptLight, acceptBold;
+};
+RSTR_FUNC(void) RSTR_GetPass2State(RSTR_Pass2State *state);
+RSTR_FUNC(void) RSTR_SetPass2State(const RSTR_Pass2State *state);
+RSTR_FUNC(Bool32) RSTR_SamePass2State(const RSTR_Pass2State *a, const RSTR_Pass2State *b);
+
+// How the line read last used and changed the rest of the state. A copy that
+// starts in the middle of the page does not know it well (acceptLight and
+// acceptBold gather over the page); but a line seldom asks for it, and mostly
+// only whether a value is above some other.
+struct RSTR_Pass2Line
+{
+	int32_t lightFrom, lightTo;	// any acceptLight from .. to gives the same line
+	int32_t boldFrom, boldTo;
+	int32_t lettersFrom, lettersTo;
+	int32_t asked;			// for thick and bold
+	int32_t askedFont, setsFont;	// for wordFont, and whether it leaves its own
+	int32_t light, bold;		// what the line itself adds
+	int32_t counts;			// it is the last line whose boldness counts now
+	int32_t whole;			// 0: it changed more than itself and the state
+};
+RSTR_FUNC(void) RSTR_GetPass2Line(RSTR_Pass2Line *line);
 // 19   RSTR_SETSPECPRJ   установить признак спец-проекта
 typedef Bool32 (*FNRSTR_SetSpecPrj)(uchar nSpecPrj);
 RSTR_FUNC(Bool32) RSTR_SetSpecPrj(uchar nSpecPrj);

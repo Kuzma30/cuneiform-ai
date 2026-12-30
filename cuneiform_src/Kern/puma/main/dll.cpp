@@ -156,6 +156,7 @@ PUMA_FUNC(Bool) PUMA_SetImportData(uint32_t dwType, void * pData)
 	CASE_DATAUP(PUMA_Word32_Language,uint32_t,puma_opt.nLanguage,FLG_UPDATE_CCOM);
 	CASE_DATAUP(PUMA_Word32_SecondLanguage,uint32_t,puma_opt.nSecondLanguage,FLG_UPDATE_CCOM);
 	CASE_DATA(PUMA_Bool32_MendWords,Bool32,puma_opt.bMendWords);
+	CASE_DATA(PUMA_Word32_Workers,uint32_t,puma_opt.nWorkers);
 	CASE_DATA(PUMA_Bool32_Speller,Bool32,puma_opt.bSpeller);
 	CASE_DATA(PUMA_Bool32_PreserveLineBreaks,Bool32,gnPreserveLineBreaks);
 	CASE_DATAUP(PUMA_Bool32_OneColumn,Bool32,puma_opt.bOneColumn,FLG_UPDATE_CPAGE);

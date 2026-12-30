@@ -8,6 +8,7 @@ c/initdone.cpp
 c/out.cpp 
 c/partlayout.cpp 
 c/partrecog.cpp 
+c/pass2lines.cpp
 c/snp_sjtl.cpp 
 c/words.cpp
 main/mymem.cpp 

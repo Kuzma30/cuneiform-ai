@@ -169,8 +169,11 @@ enum PUMA_EXPORT_ENTRIES {
 	PUMA_FNPUMA_XGetTemplate,
 	PUMA_Word32_SecondLanguage,	// read with the language: PUMA_LANG_ENGLISH with Ukrainian, Serbian
 								// or Bulgarian; -1 none (Russian with English is PUMA_LANG_RUSENG)
-	PUMA_Bool32_MendWords		// words the dictionaries do not know mended with the word lists in
+	PUMA_Bool32_MendWords,		// words the dictionaries do not know mended with the word lists in
 								// PUMA_XFinalRecognition (TRUE); FALSE: by PUMA_XMendWords
+	PUMA_Word32_Workers			// processes that may read a page at once, this one with them: 1 no
+								// others (the default), more: copies of this one (fork) help it with
+								// the second pass over the lines. The result is the same.
 };
 
 Bool32 LPUMA_Load(char * lpPath);

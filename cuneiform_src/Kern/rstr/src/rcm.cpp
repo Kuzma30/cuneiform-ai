@@ -59,6 +59,7 @@
 #else
 #endif
 
+#include <stddef.h>
 #include <vector>
 #include <string.h>
 #include <stdlib.h>
@@ -81,6 +82,7 @@
 
 #include "compat_defs.h"
 #include "rcmstate.h"
+#include "p2.h"
 
 #define LOCAL_GREY_CTB "page6666"
 #define LOCAL_CTB_NAME "ct666666"
@@ -120,6 +122,16 @@ Bool32 p2_msk_init();
 void p2_msk_done(void);
 // p2_bold
 void p2_BoldInit(int);
+void p2_BoldGetState(RSTR_Pass2State *state);
+void p2_BoldSetState(const RSTR_Pass2State *state);
+void p2_BoldBeginLine();
+void p2_BoldGetLine(RSTR_Pass2Line *line);
+// fontprop
+void font_GetState(RSTR_Pass2State *state);
+void font_SetState(const RSTR_Pass2State *state);
+// the second pass over a line gave up, or began again without the numbers
+thread_local static bool pass2_line_odd = false;
+
 // linutil.c
 void BaseLineStatisticInit(void);
 // MMX_ADDR.C
@@ -1238,6 +1250,9 @@ RSTR_FUNC(Bool32) RSTRRecognizeMain(
 	CSTR_attr lattr= {0};
 
 	//test_count_lines++;
+	p2_BoldBeginLine();
+	p2_BeginLine();
+	pass2_line_odd=false;
 
 	local_ret_error_code=0;
 	cur_line.BL=FALSE;
@@ -1338,6 +1353,7 @@ RSTR_FUNC(Bool32) RSTRRecognizeMain(
 				CSTR_SetLineAttr (lin, &lattr);
 				page_st.line_number--;
 				cur_line.rerecog=TRUE;
+				pass2_line_odd=true;
 				goto start; // recognize
 			}
 			// Nick 14.05.2001
@@ -1358,6 +1374,7 @@ RSTR_FUNC(Bool32) RSTRRecognizeMain(
 	catch (const RstrAbort &abort)
 	{
 		rc = abort.code;
+		pass2_line_odd=true;
 		if( rc == RSTR_ERR_NOPLACE ) // can be warning
 			return TRUE;
 		stop_user =( rc==RSTR_ERR_USERBREAK );
@@ -1624,6 +1641,45 @@ RSTR_FUNC(Bool32) RSTR_SetOptions (RSTR_Options *opt)
 	return ret;
 }
 
+
+RSTR_FUNC(void) RSTR_GetPass2State(RSTR_Pass2State *state)
+{
+	memset(state,0,sizeof(*state));
+	state->line=page_st.line_number;
+	state->incline=page_st.nIncline;
+	state->pageIncline=page_st.nPageIncline;
+	state->language=language;
+	state->wordLanguage=p2_GetWordLanguage(page_st.line_number);
+	state->wordFont=p2_GetWordFont();
+	font_GetState(state);
+	state->pageLines=page_st.num_of_lines;
+	p2_BoldGetState(state);
+}
+
+RSTR_FUNC(void) RSTR_SetPass2State(const RSTR_Pass2State *state)
+{
+	page_st.line_number=(int16_t)state->line;
+	page_st.nIncline=(int16_t)state->incline;
+	page_st.nPageIncline=(int16_t)state->pageIncline;
+	language=(uchar)state->language;
+	p2_SetWordLanguage(state->line,state->wordLanguage);
+	p2_SetWordFont(state->wordFont);
+	font_SetState(state);
+	p2_BoldSetState(state);
+}
+
+RSTR_FUNC(Bool32) RSTR_SamePass2State(const RSTR_Pass2State *a, const RSTR_Pass2State *b)
+{
+	return memcmp(a,b,offsetof(RSTR_Pass2State,thick))==0;
+}
+
+RSTR_FUNC(void) RSTR_GetPass2Line(RSTR_Pass2Line *line)
+{
+	p2_BoldGetLine(line);
+	line->askedFont=p2_AskedWordFont();
+	line->setsFont=p2_LeftWordFont();
+	line->whole=!pass2_line_odd;
+}
 
 RSTR_FUNC(Bool32) RSTR_Recog (CSTR_line lini, CSTR_line lino)
 {

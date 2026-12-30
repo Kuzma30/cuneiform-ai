@@ -147,6 +147,7 @@ thread_local static uchar *specVeryBadLeo = specBadNon;
 int p2_rotateRecRaster(RecRaster *rec, int ninc);
 // p2_tools.c
 int32_t p2_setOddEvenFlag(CSTR_rast first, CSTR_rast last);
+void p2_startOddEvenFlag(void);
 //======== EXTERN VARIABLES
 //extern char alphabet[256];  // rcm.c
 //extern uchar fon_alphabet_language[2][256];
@@ -163,6 +164,7 @@ thread_local static int p2_lineColumn = 0;
 // средний наклон текущего слова
 thread_local static int p2_incline = 0;
 thread_local static uchar p2_font; // OLEG
+thread_local static bool p2_fontAsked, p2_fontLeft; // p2_BeginLine
 // показывать слова в снэпе
 thread_local static Bool32 p2_ShowWords = FALSE;
 // место остановки
@@ -174,6 +176,42 @@ thread_local static CSTR_line lineSnap = (CSTR_line) NULL;
 // какой язык на прежней строке Nick 08.08.2001
 thread_local static int prevLine = -11;
 thread_local static int prevLang = -1;
+
+P2_FUNC(int32_t) p2_GetWordFont(void)
+{
+	return p2_font;
+}
+
+P2_FUNC(void) p2_SetWordFont(int32_t font)
+{
+	p2_font = (uchar) font;
+}
+
+P2_FUNC(void) p2_BeginLine(void)
+{
+	p2_fontAsked = p2_fontLeft = false;
+}
+
+P2_FUNC(int32_t) p2_AskedWordFont(void)
+{
+	return p2_fontAsked;
+}
+
+P2_FUNC(int32_t) p2_LeftWordFont(void)
+{
+	return p2_fontLeft;
+}
+
+P2_FUNC(int32_t) p2_GetWordLanguage(int32_t lineNumber)
+{
+	return prevLine == lineNumber ? prevLang : -1;
+}
+
+P2_FUNC(void) p2_SetWordLanguage(int32_t lineNumber, int32_t lang)
+{
+	prevLine = lineNumber;
+	prevLang = lang;
+}
 /*======= Local funcs ==================*/
 // установить язык
 FON_FUNC(int32_t) FONRecogBroken(CSTR_rast firLeo,CSTR_rast lasLeo,
@@ -553,6 +591,7 @@ static int32_t p2_processWord(CSTR_line lineRaw, CSTR_line lineFon,
 		// определим наклон букв - по распознанной строке!
 		p2_incline = p2_getIncline(first, last);
 		p2_font = p2_getFont(first, last); // OLEG
+		p2_fontLeft = true;
 
 
 		{
@@ -891,6 +930,8 @@ P2_FUNC(int32_t) p2_proc(CSTR_line lineRaw,CSTR_line lineOne,P2GLOBALS *p2glob)
 		p2_initCTB(nickName);
 	}
 #endif
+
+	p2_startOddEvenFlag();
 
 	// создадим рабочую строку
 	// с уникальным номером версии
@@ -2188,6 +2229,8 @@ static CSTR_rast AddRastersLine(CSTR_rast fRast, CSTR_rast eRast,
 				&& !(rs.lnPixHeight && (comp = CSTR_GetComp(fRast)) == NULL)) // OLEG
 		{
 			// attr.language=p2globals.language;
+			if (!p2_fontLeft)
+				p2_fontAsked = true;
 			if (p2_font)
 				attr.font = p2_font;
 			if (emptyCollect) {

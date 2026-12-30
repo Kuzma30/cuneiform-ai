@@ -61,6 +61,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <stdio.h>
 #include "struct.h"
 #include "func.h"
+#include "rstr.h"
 #include "ligas.h"
 #include "msgerr.h"
 #include "lang.h"
@@ -490,6 +491,22 @@ constexpr auto DELTMAX = 4;
 thread_local static int16_t total_pitch=0;  // =0 Nick 04.01.2002
 thread_local static int16_t base_prevstr=0; // =0 Nick 04.01.2002
 thread_local static int16_t kegl_prevstr=0; // =0 Nick 04.01.2002
+
+void font_GetState(RSTR_Pass2State *state)
+{
+ state->linePitch=line_ms.pitchsize;
+ state->pitch=total_pitch;
+ state->pitchBase=total_pitch?base_prevstr:0;	// (they only tell whether it holds yet)
+ state->pitchSize=total_pitch?kegl_prevstr:0;
+}
+
+void font_SetState(const RSTR_Pass2State *state)
+{
+ line_ms.pitchsize=(int16_t)state->linePitch;
+ total_pitch=(int16_t)state->pitch;
+ base_prevstr=(int16_t)state->pitchBase;
+ kegl_prevstr=(int16_t)state->pitchSize;
+}
 
 void checkpitch()
  {

@@ -329,6 +329,11 @@ and 7 with 8 on a processor of 4 cores (8 threads), and 71, 100, 148 and
 and are read one after another. The PDF pages PyMuPDF draws are drawn one
 at a time.
 
+A single page is read faster too when there are several processors: part of
+the work on its lines is shared among copies of the program (fork; not on
+Windows). With --jobs only the processors the pages leave free do so. The
+result is the same.
+
 PDF files are decoded by Cuneiform's own reader, which takes the scanned
 image of each page. --pdf-decoder chooses another way:
 

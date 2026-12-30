@@ -2134,7 +2134,7 @@ int16_t lang=c->language;
 
 if( lang==PUMA_LANG_ENGLISH && status_st.multy_language )
     lang    = PUMA_LANG_RUSENG;
-memset(ver,0,sizeof(RecVersions));
+memset(ver,0,sizeof(UniVersions));
 ver->lnAltCnt = MIN(c->nvers, REC_MAX_VERS);
 ver->lnAltCnt = MAX(ver->lnAltCnt, 0);
 ver->lnAltMax = REC_MAX_VERS;

@@ -464,6 +464,11 @@ int32_t p2_TextProb(CSTR_line cc, CSTR_rast first, CSTR_rast last, char *intxt,
 }
 //////////////////
 thread_local static uint32_t oddEvenFlag = CSTR_fn_val2odd;
+// Neighbouring words of a line differ in it; each line starts anew.
+void p2_startOddEvenFlag(void) {
+	oddEvenFlag = CSTR_fn_val2odd;
+}
+
 int32_t p2_setOddEvenFlag(CSTR_rast first, CSTR_rast last) {
 	int numCell;
 	CSTR_rast curr;

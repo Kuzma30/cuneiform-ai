@@ -279,54 +279,10 @@ static Bool32 RecognizeStringsPass2()
 	uchar w8 = 1;
 	RSTR_SetImportData(RSTR_Word8_P2_active,&w8);
 
-	int count = CSTR_GetMaxNumber();
-	int i;
-
 	if(!ProgressStep(2,GetResourceString(IDS_PRG_RECOG2),0))
 		rc = FALSE;
-
-	for(i=1;rc && i<=count;i++)
-	{
-		CSTR_line lin_out,lin_in;
-		if(!ProgressStep(2,NULL,i*100/count))
-			rc = FALSE;
-
-
-		lin_out = CSTR_GetLineHandle(i, CSTR_LINVERS_MAINOUT);
-		if(lin_out == (CSTR_line)NULL)
-		{
-        continue;
-//			SetReturnCode_puma(CSTR_GetReturnCode());
-//			rc = FALSE;
-//			break;
-		}
-
-		lin_in  = CSTR_GetLineHandle (i,CSTR_LINVERS_MAIN);
-		if(lin_in == (CSTR_line)NULL)
-		{
-        continue;
-//			SetReturnCode_puma(CSTR_GetReturnCode());
-//			rc = FALSE;
-//			break;
-		}
-
-		if (!RSTR_Recog(lin_in, lin_out) ) // Recognition
-		{
-			SetReturnCode_puma(RSTR_GetReturnCode());
-			break;
-		}
-		/*
-		else
-		{
-        if( !LDPUMA_Skip(hDebugCancelPostSpeller)||
-		!gbSpeller )
-		{
-		PrintResult(i,lin_out);
-		}
-        }
-		*/
-
-	}
+	if(rc)
+		rc = ReadLinesPass2();
 	if(rc)
 	{
 		rc = RSTR_EndPage(puma_pg.hCPAGE);

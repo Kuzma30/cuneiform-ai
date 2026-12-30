@@ -1595,5 +1595,155 @@ if( CSTR_GetCollectionUni(src,&vr)  )
 return TRUE;
 }
 
+//////////////////////////////////////////
+// a line as bytes (CSTR_SaveLine, CSTR_LoadLine)
+//////////////////////////////////////////
+namespace {
+// what follows the attributes of a cell
+struct SavedCell
+{
+    CSTR_rast_attr attr;
+    int32_t pixWidth, pixHeight;
+    int32_t raster;             // bytes of the raster, -1: there is none
+    int32_t versions, comp;     // whether there are any
+};
+struct SavedComp
+{
+    CCOM_comp comp;             // (its pointers mean nothing)
+    int32_t lines, versions;    // bytes of the line representation, -1: none
+};
+int32_t rasterSize(const CSTR_cell *c) { return (c->lnPixWidth+7)/8*c->lnPixHeight; }
+}
 
+CSTR_FUNC(Bool32) CSTR_SaveLine (CSTR_line lin, std::vector<uchar> &bytes)
+{
+if( !lin )
+    {
+    wLowRC=CSTR_ERR_NULL;
+    return FALSE;
+    }
+const CSTR_cell *c;
+for(c=lin->first.next;c && c!=&lin->last;c=c->next)
+    if( c->dup || c->dupend || c->complist || c->user_block || (c->env && c->env->user_block) ||
+        c->next_down || c->prev_down || c->next_up || c->prev_up )
+        return FALSE;
+auto put = [&](const void *p, size_t n) { bytes.insert(bytes.end(), (const uchar*)p, (const uchar*)p+n); };
+for(c=lin->first.next;c && c!=&lin->last;c=c->next)
+    {
+    SavedCell s;
+    memset((void*)&s,0,sizeof(s));
+    s.attr      = c->attr;
+    s.pixWidth  = c->lnPixWidth;
+    s.pixHeight = c->lnPixHeight;
+    s.raster    = c->recRaster ? rasterSize(c) : -1;
+    s.versions  = c->vers!=NULL;
+    s.comp      = c->env!=NULL;
+    put(&s,sizeof(s));
+    if( c->recRaster )
+        put(c->recRaster,s.raster);
+    if( c->vers )
+        put(c->vers,sizeof(*c->vers));
+    if( c->env )
+        {
+        SavedComp e;
+        memset((void*)&e,0,sizeof(e));
+        e.comp     = *c->env;
+        e.comp.linerep = NULL;
+        e.comp.user_block = NULL;
+        e.comp.next_comp = NULL;
+        e.comp.vers = NULL;
+        e.lines    = c->env->linerep ? c->env->size_linerep : -1;
+        e.versions = c->env->vers!=NULL;
+        put(&e,sizeof(e));
+        if( c->env->linerep )
+            put(c->env->linerep,e.lines);
+        if( c->env->vers )
+            put(c->env->vers,sizeof(*c->env->vers));
+        }
+    }
+return TRUE;
+}
 
+CSTR_FUNC(Bool32) CSTR_LoadLine (CSTR_line lin, const uchar *bytes, size_t size)
+{
+if( !lin )
+    {
+    wLowRC=CSTR_ERR_NULL;
+    return FALSE;
+    }
+CSTR_DeleteLoops(lin);
+for(CSTR_cell *c=lin->first.next;c && c!=&lin->last;)
+    c = CSTR_DelRaster(c);
+const uchar *end = bytes+size;
+auto take = [&](void *p, size_t n) { memcpy(p,bytes,n); bytes += n; };
+while( bytes<end )
+    {
+    SavedCell s;
+    take(&s,sizeof(s));
+    CSTR_cell *c = (CSTR_cell*)my_alloc(sizeof(CSTR_cell));
+    if( !c )
+        {
+        wLowRC=CSTR_ERR_NOMEMORY;
+        return FALSE;
+        }
+    c->attr         = s.attr;
+    c->lnPixWidth   = s.pixWidth;
+    c->lnPixHeight  = s.pixHeight;
+    c->line_no      = lin;
+    c->next         = &lin->last;
+    c->prev         = lin->last.prev;
+    c->prev->next   = c;
+    lin->last.prev  = c;
+    if( s.raster>=0 )
+        {
+        if( !(c->recRaster=(uchar*)my_alloc(s.raster+1)) )
+            {
+            wLowRC=CSTR_ERR_NOMEMORY;
+            return FALSE;
+            }
+        take(c->recRaster,s.raster);
+        }
+    if( s.versions )
+        {
+        if( !(c->vers=(UniVersions*)my_alloc(sizeof(UniVersions))) )
+            {
+            wLowRC=CSTR_ERR_NOMEMORY;
+            return FALSE;
+            }
+        take(c->vers,sizeof(UniVersions));
+        }
+    if( s.comp )
+        {
+        SavedComp e;
+        RecVersions v;
+        take(&e,sizeof(e));
+        CCOM_comp *n = CCOM_New(lin->container,e.comp.upper,e.comp.left,e.comp.w,e.comp.h);
+        if( !n )
+            {
+            wLowRC=CSTR_ERR_INTERNAL;
+            return FALSE;
+            }
+        c->env = n;
+        const uchar *lines = bytes;
+        if( e.lines>=0 )
+            bytes += e.lines;
+        if( e.versions )
+            take(&v,sizeof(v));
+        // (CCOM_Store adds the two zero bytes at the end)
+        if( !CCOM_Store(n,e.comp.numcomp,e.lines>2?e.lines-2:0,e.lines>2?(uchar*)lines:NULL,e.comp.nl,
+                e.comp.begs,e.comp.ends,e.versions?&v:NULL,NULL) )
+            {
+            wLowRC=CSTR_ERR_INTERNAL;
+            return FALSE;
+            }
+        // as it was there, whatever CCOM_New and CCOM_Store made of it
+        CCOM_comp was = e.comp;
+        was.linerep     = n->linerep;
+        was.user_block  = n->user_block;
+        was.next_comp   = n->next_comp;
+        was.vers        = n->vers;
+        *n = was;
+        }
+    }
+return TRUE;
+}
