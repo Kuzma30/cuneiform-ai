@@ -201,6 +201,8 @@ static int32_t line_to_hist(lnhead *line)
   {
   //for (pr=raster+lr*y,xm=v->e,x=xm-v->l; x<xm; x++)
   // *(pr+x/8)|=(128>>(x&7));
+  // the component can have rows outside the cell's height: y<0 wrote before raster
+  if (y<0 || y>=H || v->l>v->e || v->e>HORMAX) continue;
   memset(raster+lr*y+v->e-v->l,1,v->l);
   if (3*v->l>=2*ps) continue;
   switch(MD)
