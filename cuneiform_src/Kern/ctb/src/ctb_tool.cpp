@@ -128,6 +128,7 @@ snprintf(tmpname,sizeof(tmpname),"%s/%s",ctb_tmp_dir,local_grey_ctb);
 CTB_unlink(tmpname);
 rmdir(ctb_tmp_dir);
 free(ctb_tmp_dir);
+ctb_tmp_dir=NULL;	// the next session (PUMA_Init) makes its own
 }
 return;
 }
@@ -164,14 +165,15 @@ static void free_tmp_pattern(char* tmp) {
 
 CTB_FUNC(int32_t) CTB_gettmpdirname(void) {
     char* tmp = get_tmp_pattern();
-    ctb_tmp_dir = (char*)(malloc(strlen(tmp) + 1));
-    strncpy(ctb_tmp_dir, tmp, strlen(tmp) + 1);
-    ctb_tmp_dir = mkdtemp(ctb_tmp_dir);
+    char* dir = (char*)(malloc(strlen(tmp) + 1));
+    strcpy(dir, tmp);
     free_tmp_pattern(tmp);
-    if(!ctb_tmp_dir)
+    if(!mkdtemp(dir)) {
+        free(dir);
         return 1;
-    else
-        return 0;
+    }
+    ctb_tmp_dir = dir;
+    return 0;
 }
 
 

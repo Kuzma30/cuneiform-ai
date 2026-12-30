@@ -423,6 +423,9 @@ Bool32 read_rec_file(int16_t lang, puchar pool, puchar * end) {
 	return TRUE;
 }
 static puchar box_pool_save;
+// The language whose tables are in the memory pool (and 256 with the second
+// language); -1: none. RSTRInit makes the pool anew, so it is reset there.
+static int old_language=-1;
 Bool32 trees_load(void) {
 	int lang = language;
 	if (language >= PUMA_LANG_TOTAL)
@@ -510,6 +513,7 @@ RSTR_FUNC(Bool32) RSTRInit(void)
 	page_st.Flag_Courier=FALSE;
 	memory_length=MEMORY;
 	memory_pool = ZeroedStorage(MemoryPoolStorage, memory_length);
+	old_language=-1;	// a new pool: no tables in it yet
 	memory_pool_end = (puchar)(memory_pool + memory_length);
 	rmem.box_table = memory_pool;
 	cell_f()->next =cell_l();
@@ -1511,7 +1515,6 @@ RSTR_FUNC(Bool32) RSTR_SetOptions (RSTR_Options *opt)
 	int i;
 	Bool32 ret=TRUE;
 	uchar slanguage;
-	static int old_language=-1;	// and the second language, as loaded
 
 	if( opt->language )
 	{
