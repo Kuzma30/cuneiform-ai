@@ -434,11 +434,18 @@ static void print_usage(const char *program) {
 #ifdef USE_MAGICK
 #include <Magick++.h>
 
-// Formats rdoc does not read, through ImageMagick: one page.
-static bool read_with_magick(const char *fname, rdoc::Image &img) {
+// Formats rdoc does not read, through ImageMagick: one page. err: why not.
+static bool read_with_magick(const char *fname, rdoc::Image &img, string &err) {
     Magick::Blob blob;
     try {
         Magick::Image image(fname);
+        // Ghostscript draws no page of a PDF it cannot open (a password, a
+        // broken file), and Magick gives an empty image without an error:
+        // its type() then recurses until the stack ends
+        if(image.columns() == 0 || image.rows() == 0) {
+            err = string(fname) + ": ImageMagick finds no page in it";
+            return false;
+        }
         // Cuneiform seems to have problems with non-bitmap images.
         if(image.type() != Magick::BilevelType) {
             if(image.totalColors() > 2)
@@ -447,7 +454,7 @@ static bool read_with_magick(const char *fname, rdoc::Image &img) {
         }
         image.write(&blob, "DIB");
     } catch(Magick::Exception &error_) {
-        cerr << error_.what() << "\n";
+        err = error_.what();
         return false;
     }
     const uint8_t *p = (const uint8_t*)blob.data();
@@ -1656,6 +1663,7 @@ int main(int argc, char **argv) {
         string name;
         unique_ptr<rdoc::ImageFile> file;	// none: through ImageMagick
         size_t pageCount = 1;
+        string why;	// why rdoc did not open it
     };
     vector<Input> inputs;
     vector<pair<size_t, size_t>> pages;	// input, page in it
@@ -1670,8 +1678,10 @@ int main(int argc, char **argv) {
         if(in.file)
             in.pageCount = in.file->PageCount();
 #ifdef USE_MAGICK
-        else if(!magick) {
-            Magick::InitializeMagick("");
+        else {
+            in.why = err;
+            if(!magick)
+                Magick::InitializeMagick("");
             magick = true;
         }
 #else
@@ -1713,7 +1723,11 @@ int main(int argc, char **argv) {
             return false;
         }
 #ifdef USE_MAGICK
-        return read_with_magick(in.name.c_str(), img);
+        if(read_with_magick(in.name.c_str(), img, err))
+            return true;
+        if(!quiet)	// both reasons: the first often says more (a password)
+            cerr << in.why << "\n" << err << "\n";
+        return false;
 #else
         return false;
 #endif
