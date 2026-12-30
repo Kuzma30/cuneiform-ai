@@ -442,7 +442,10 @@ Bool BrowseCells(FNROUT_BrowseFunction BrowseFunction)
 			rout_br.CellHandle = CED_GetLogicalCell(
 							gTableHandle,
 							rout_br.IndexTableCell);
-			ASSERT(rout_br.CellHandle);
+			// (a row can have fewer cells than the table says: a cell
+			// joined with the one above it may not be there)
+			if (!rout_br.CellHandle)
+				continue;
 
 			rout_br.HitCells++;
 			BROWSE_FUNCTION(rout_br.CellHandle, BROWSE_CELL_START);

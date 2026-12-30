@@ -3028,6 +3028,9 @@ Bool CRtfFragment::FWriteText(int16_t NumberCurrentFragment,RtfSectorInfo *Secto
     int         shading = -1;
 #endif
 
+	if(m_arStrings.empty())	// its lines had no characters (PageTree)
+		return TRUE;
+
 	InitFragment(SectorInfo);
 
 //--- Цикл по строкам
