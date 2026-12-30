@@ -113,8 +113,11 @@ Bool32 Layout(puchar lpdata)
 	RMCBProgressPoints CBforRM;
 	RMPreProcessImage  DataforRM;
 
-	//Bool32 rc_line = TRUE;
-	//Bool32 need_clean_line = FALSE;
+	// Of this page: the lines search sets them (they were locals here once).
+	// A page whose lines were not found made the next pages of the session
+	// skip the verification of lines.
+	grc_line = TRUE;
+	gneed_clean_line = FALSE;
 	PRGTIME	prev;
 
 	ClearAll();

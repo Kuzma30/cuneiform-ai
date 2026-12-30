@@ -65,6 +65,8 @@
 #include <time.h>
 #include <fcntl.h>
 #include "leo.h"
+#include "msk.h"
+#include "r35.h"
 #include "fon.h"
 #include "std.h"
 #include "rstr.h"
@@ -1576,14 +1578,23 @@ RSTR_FUNC(Bool32) RSTR_SetOptions (RSTR_Options *opt)
 	if( second_english && language==PUMA_LANG_RUSSIAN && slanguage!=PUMA_LANG_RUSSIAN )
 		status_st.multy_language=TRUE;
 
+	// Every page starts as the first of a session does (and so as in the CLI,
+	// one page a process): the classifiers MSK and R35 with no alphabet (the
+	// fields of a page set theirs, and the next page kept the last one) and
+	// the tables of the language read again (the dictionaries, only when the
+	// language changes).
+	{
+		char none[256] = {};
+		MSKSetAlphabet(none);
+		R35SetAlphabet(none);
+	}
+	if( !trees_load() )
+	{
+		wLowRC = RSTR_ERR_NOINITRSTR;
+		return FALSE;
+	}
 	if( old_language!=opt->language + (status_st.multy_language ? 256 : 0) )
 	{
-		if( !trees_load() )
-		{
-			wLowRC = RSTR_ERR_NOINITRSTR;
-			return FALSE;
-		}
-
 		if( !Reload_lang_vocs(slanguage) )
 		{
 			wLowRC = RSTR_ERR_NOINITRSTR;

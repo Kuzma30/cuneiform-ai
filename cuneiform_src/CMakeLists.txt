@@ -66,6 +66,21 @@ if(NOT WIN32 AND NOT CMAKE_SYSTEM_NAME STREQUAL "FreeBSD")
     find_library(DL_LIB dl)
 endif()
 
+# The recognizer's globals are thread_local (one recognizer in each thread).
+# In a shared library the default TLS model finds every one of them through
+# __tls_get_addr, a third more time; initial-exec reads them at a fixed
+# offset, but then no program can dlopen the libraries (the static TLS block
+# has no room for their 3 MB): they must be linked, as the CLI is.
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    set(CF_TLS_INITIAL_EXEC_DEFAULT ON)
+else()
+    set(CF_TLS_INITIAL_EXEC_DEFAULT OFF)
+endif()
+option(CF_TLS_INITIAL_EXEC "thread_local in the initial-exec model (the libraries cannot be dlopen'ed)" ${CF_TLS_INITIAL_EXEC_DEFAULT})
+if(CF_TLS_INITIAL_EXEC)
+    add_compile_options(-ftls-model=initial-exec)
+endif()
+
 # Emulate Windows DLL symbol resolve order.
 if(UNIX AND NOT APPLE)
   set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-Bsymbolic")

@@ -97,6 +97,7 @@ fon32
 mmx32
 msk32
 pass2
+r3532
 rbal
 rcutp
 rling
