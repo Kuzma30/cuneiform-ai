@@ -238,8 +238,9 @@ Bool32 RasterRotator::Descew(PCTDIB cDIBIn, PCTDIB cDIBOut )
 			throw IDS_RIMAGE_EXIT_BY_USER;
 		}
 
-		memset(BufferForGray, BitFillforGray, HorisontalShiftInBytes);
-		memset(BufferForGray + wLineBytesWTo - HorisontalShiftInBytes, BitFillforGray, HorisontalShiftInBytes);
+		// all of the line: the composing below can leave its last bits unset,
+		// and they went into the picture as the memory had them
+		memset(BufferForGray, BitFillforGray, wWorkGrayBufferLenght);
 
 		switch ( wBitLenght )
 		{

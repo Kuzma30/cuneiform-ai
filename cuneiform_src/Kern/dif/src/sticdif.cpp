@@ -260,10 +260,11 @@ uchar lnhead_stick_center_study(lnhead *lin,int16_t dy,int16_t dx,
         STICK_CHARS *res_left_chars,STICK_CHARS *res_right_chars,
         STICK_SIGNUMS *res_signums)
 {
-int16_t wide,opt,left_mode,right_mode,inc_v, nc, num_angles,f_a;
+int16_t wide=0,opt,left_mode=0,right_mode=0,inc_v=0, nc, num_angles,f_a;
 uchar ret_br=0;
-STICK_CHARS left_chars,right_chars;
-STICK_SIGNUMS signums;
+// zeros: not every member is set before it is read
+STICK_CHARS left_chars={},right_chars={};
+STICK_SIGNUMS signums={};
 
   memset(GL_left0, 0xFF, dy );
   memset(GL_right0,0xFF, dy );
@@ -2150,10 +2151,10 @@ return(dis_l_stroked(l,r,s)<MAX_ADD_DIS);
 //////////////////////////////////////////////////////////////////////
 uint16_t typ_thin_stick(lnhead *lin,int16_t dy,int16_t dx)
 {
-int16_t wide,opt,left_mode,right_mode,inc_v, nc, num_angles,f_a;
+int16_t wide=0,opt,left_mode=0,right_mode=0,inc_v=0, nc, num_angles,f_a;
 uint16_t ret=0;
-STICK_CHARS left_chars,right_chars;
-STICK_SIGNUMS signums;
+STICK_CHARS left_chars={},right_chars={};	// (zeros, as above)
+STICK_SIGNUMS signums={};
 
 memset(GL_left0, 0xFF, dy );
 memset(GL_right0,0xFF, dy );

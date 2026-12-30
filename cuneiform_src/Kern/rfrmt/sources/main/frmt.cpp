@@ -117,10 +117,8 @@ RFRMT_FUNC(Bool32)  RFRMT_Formatter(char* lpInputImageName , CED_page* PtrEdTree
  }
 
 
- frmt_st.FlagMode = 0;
- frmt_st.ExFlagMode = FALSE;
-
- frmt_st.RtfWriteMode = FALSE;
+ // nothing of the page before
+ frmt_st = FrmtState();
  strcpy((char*)frmt_st.WriteRtfImageName,lpInputImageName);
 
 
