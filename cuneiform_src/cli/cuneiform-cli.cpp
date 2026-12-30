@@ -1833,6 +1833,8 @@ int main(int argc, char **argv) {
     // Set the language; -l auto: by the first pages with enough text, turned
     // upright for it (the page is turned upright again after this, by its
     // language)
+    if(langcode < 0 && prepareOnly && (!geometry.orientation || geometry.rotate))
+        langcode = PUMA_LANG_ENGLISH;	// nothing is read, not even to tell which way up a page is
     if(langcode < 0) {
         int found = -1;
         long bestScore = -1;

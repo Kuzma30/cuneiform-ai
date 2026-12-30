@@ -270,6 +270,19 @@ Image RotateBy(const Image &src, double degrees)
 		for (int i = 0; i < 256; i++)
 			greyOf[i] = (uint8_t)((pal[4 * i] * 11 + pal[4 * i + 1] * 59 + pal[4 * i + 2] * 30) / 100);
 	double cx = (w - 1) / 2.0, cy = (h - 1) / 2.0, ncx = (nw - 1) / 2.0, ncy = (nh - 1) / 2.0;
+	// the source a byte or three a pixel, its lines one after another
+	const int channels = colour ? 3 : 1;
+	const size_t line = (size_t)w * channels;
+	std::vector<uint8_t> plane(line * h);
+	for (int y = 0; y < h; y++) {
+		const uint8_t *row = src.Row(y);
+		uint8_t *to = &plane[line * y];
+		if (colour)
+			memcpy(to, row, line);
+		else
+			for (int x = 0; x < w; x++)
+				to[x] = bits == 8 ? greyOf[row[x]] : (uint8_t)PixelGrey(src, row, x);
+	}
 	// a counterclockwise turn on the screen (y down): the source point of
 	// (x, y) is the destination point turned clockwise
 	for (int y = 0; y < nh; y++) {
@@ -280,7 +293,21 @@ Image RotateBy(const Image &src, double degrees)
 			double sx = cx + dx * c - dy * s;
 			double sy = cy + dx * s + dy * c;
 			uint8_t v[3];
-			Sample(src, sx, sy, colour ? 3 : 1, v, bits == 8 ? greyOf : nullptr);
+			if (sx >= 0 && sy >= 0 && sx < w - 1 && sy < h - 1) {
+				// inside the page: what Sample gives, sooner
+				int x0 = (int)sx, y0 = (int)sy;
+				const uint8_t *p = &plane[line * y0 + (size_t)x0 * channels], *q = p + line;
+				double fx = sx - x0, fy = sy - y0;
+				double w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy;
+				for (int k = 0; k < channels; k++, p++, q++) {
+					int a00 = p[0], a10 = p[channels], a01 = q[0], a11 = q[channels];
+					if (a00 == a10 && a00 == a01 && a00 == a11)
+						v[k] = (uint8_t)a00;	// most of a page: paper
+					else
+						v[k] = (uint8_t)(int)(a00 * w00 + a10 * w10 + a01 * w01 + a11 * w11 + 0.5);
+				}
+			} else
+				Sample(src, sx, sy, channels, v, bits == 8 ? greyOf : nullptr);
 			if (outBits == 24)
 				memcpy(d + 3 * x, v, 3);
 			else if (outBits == 8)

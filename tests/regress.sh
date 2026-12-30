@@ -183,6 +183,11 @@ for fmt in text html cells; do
 done
 saved=$(cd "$out/saved" && ls table-001-z1.png table-001-z1-bw.png table-001-z2.png table-001-z2-bw.png table-001-z3.png 2>/dev/null | wc -l)
 if [ "$saved" = 5 ]; then echo "table save-pages ok"; else echo "table save-pages $saved of 5 DIFF"; fail=1; fi
+# --prepare-only without orientation reads nothing: it looks for no language
+if (cd "$out" && timeout 60 "$build/cuneiform" --orientation off --save-pages prepared --prepare-only phototest.bmp > prepared.log 2>&1) \
+   && [ -s "$out/prepared-001.png" ] && ! grep -q '^Language' "$out/prepared.log"; then
+  echo "prepare-only no language ok"
+else echo "prepare-only no language DIFF"; fail=1; fi
 
 # The language found by reading (no -l), of pages the loop above unpacked,
 # upright and turned

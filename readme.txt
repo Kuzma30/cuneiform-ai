@@ -290,6 +290,9 @@ binarization of it. With --prepare-only the pages are only prepared and
 saved, not read: a program can show them and read them then with
 --deskew off --orientation off --photo off, its boxes fitting them (YAGF
 does so, with the turn and the skew Cuneiform says on standard output).
+Give -l when the language is known: which way up a page is is told by
+reading it, and -l auto finds the language first, which takes longer than
+the rest. With --orientation off nothing is read, and -l is not needed.
 
 Each page is turned and straightened before it is recognized:
 
