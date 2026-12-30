@@ -358,7 +358,7 @@ int32_t CalculateShadowSum (int *pShadow, int nLength)
     return (lResult);
 }
 
-# define MAX_INCLINE_CORRECTION (INCLINE_FACTOR / 40)
+constexpr auto MAX_INCLINE_CORRECTION = (INCLINE_FACTOR / 40);
 
 Bool CorrectIncline (int nRoughIncline, int *pnIncline)
 {

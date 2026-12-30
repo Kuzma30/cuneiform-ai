@@ -71,14 +71,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <vector>
 
 inline constexpr auto FICTIVE = 0xf000;
-#define		COLUMN_BEGIN	(1|FICTIVE)
-#define		LAST_IN_COLUMN	(2|FICTIVE)
-#define		FRAME_BEGIN		(3|FICTIVE)
-#define		FRAME_END		(4|FICTIVE)
-#define		TAB_BEGIN		(5|FICTIVE)
-#define		TAB_CELL_BEGIN	(6|FICTIVE)
-#define		TAB_END			(7|FICTIVE)
-#define		TAB_ROW_BEGIN	(8|FICTIVE)
+inline constexpr auto COLUMN_BEGIN = (1|FICTIVE);
+inline constexpr auto LAST_IN_COLUMN = (2|FICTIVE);
+inline constexpr auto FRAME_BEGIN = (3|FICTIVE);
+inline constexpr auto FRAME_END = (4|FICTIVE);
+inline constexpr auto TAB_BEGIN = (5|FICTIVE);
+inline constexpr auto TAB_CELL_BEGIN = (6|FICTIVE);
+inline constexpr auto TAB_END = (7|FICTIVE);
+inline constexpr auto TAB_ROW_BEGIN = (8|FICTIVE);
 class CEDPage;
 class CEDSection;
 class CEDParagraph;

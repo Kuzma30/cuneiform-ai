@@ -275,8 +275,8 @@ LEO_FUNC(int32_t) LEO_GetCommonStat(int32_t *sizes,int32_t *ocenka)
 
 
 //////////////
-#define UNIQ_RUS "\x85\xa0\xa1\xa5"   // "Еабе"
-#define HIGH_LET "\x90\x93\x94\xe0\xe3\xe4"   // "РУФруф"
+constexpr char UNIQ_RUS[] = "\x85\xa0\xa1\xa5"; // "Еабе"
+constexpr char HIGH_LET[] = "\x90\x93\x94\xe0\xe3\xe4"; // "РУФруф"
 static int ClusterAnalyze(int name,int count,int all,LetInfo *lInfo,
 						  int *mysteck,
 						  int NumClus,int *size,int *ocenka)

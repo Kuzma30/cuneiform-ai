@@ -73,7 +73,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 #define NAME        "hnd3rus.dat"
-#define NAME_PRINT  "rec3r&e.dat"
+constexpr char NAME_PRINT[] = "rec3r&e.dat";
 
 #define PC_TYPE 0
 #define R35_DEBUG

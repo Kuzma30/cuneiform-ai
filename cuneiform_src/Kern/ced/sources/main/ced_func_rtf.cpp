@@ -68,8 +68,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 static Bool WriteRtfUnicodeText(struct StrRtfOut *rtf, const char* text, int TextLen);
 
-#define MAX_LEN 500
-#define MAX_RTF_COLORS     200
+constexpr auto MAX_LEN = 500;
+constexpr auto MAX_RTF_COLORS = 200;
 #define TextDefBkColor	RGB(255,255,255)
 
 #define far

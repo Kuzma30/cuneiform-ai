@@ -93,7 +93,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 void  q_sort( char *, size_t, size_t,
 			  int (*)( const void *, const void * ) );
 
-# define DEFAULT_ROOTS_FILENAME  "a.rts"
+inline constexpr char DEFAULT_ROOTS_FILENAME[] = "a.rts";
 
 
 /****************************************************************************

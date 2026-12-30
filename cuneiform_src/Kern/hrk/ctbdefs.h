@@ -206,7 +206,7 @@ inline constexpr auto CTB_NON_SIGNUMS = 0x00;
 inline constexpr auto CTB_GRAY_SCALE = 0x01;
 inline constexpr auto CTB_PLANE = 0x02;
 
-#define CTB_GRAY        (CTB_GRAY_SCALE|CTB_PLANE)
+inline constexpr auto CTB_GRAY = (CTB_GRAY_SCALE|CTB_PLANE);
 
 inline constexpr auto CTB_COMP_NONE = 0;
 inline constexpr auto CTB_COMP_PCX = 1;
@@ -221,8 +221,8 @@ inline constexpr auto BASE_MAX_H = 127;
 #define RET_FREAD(a,b)  (b)
 #define RET_FWRITE(a,b) (b)
 #define BAD_FOPEN       NULL
-#define R_B             "rb"
-#define R_B_PLUS        "rb+"
+inline constexpr char R_B[] = "rb";
+inline constexpr char R_B_PLUS[] = "rb+";
 
 typedef FILE*          FFILE;
 

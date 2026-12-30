@@ -121,7 +121,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define NUMBER      '#'
 constexpr auto PRO_NUMBER = 0xC3;
-#define PRO_NUM_PART '\x8b'
+constexpr auto PRO_NUM_PART = '\x8b';
 
 constexpr auto BW_K_NOM = 1;
 constexpr auto BW_K_DENOM = 2;

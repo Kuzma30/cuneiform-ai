@@ -76,8 +76,8 @@ constexpr auto MASHINCL = 2048;
 constexpr auto INCLMIN = 0;
 constexpr auto INCLMAX = 2048;
 constexpr auto DELINCL = 200;
-#define INCL0    (-INCLMIN/DELINCL)
-#define NINCL    (INCLMAX/DELINCL+INCL0+1)                           // 11
+constexpr auto INCL0 = (-INCLMIN/DELINCL);
+constexpr auto NINCL = (INCLMAX/DELINCL+INCL0+1); // 11
 constexpr auto NINCLMAX = 50;
 #define DELLEFT  ((VERTMAX/2*(-INCLMIN)+(MASHINCL/4))/(MASHINCL/2))  // 0
 #define DELRIGHT ((VERTMAX/2*INCLMAX+(MASHINCL/4))/(MASHINCL/2))     // 17
@@ -87,7 +87,7 @@ constexpr auto NSTICKMAX = 30;
 constexpr auto NEXTRMAX = 128;
 
 /* from O.S.  */
-#define lr    HORMAX
+constexpr auto lr = HORMAX;
 
 
 static STICK cane[NSTICKMAX];

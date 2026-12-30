@@ -194,7 +194,7 @@ typedef struct comp_struc c_comp;
    every record must start at an address aligned for it; kit_align() rounds
    a pool cursor up, KIT_SLACK is the most padding that can add. */
 #define KIT_ALIGN  alignof(c_comp)
-#define KIT_SLACK  (KIT_ALIGN - 1)
+inline constexpr auto KIT_SLACK = (KIT_ALIGN - 1);
 static inline uchar *kit_align(uchar *p)
 {
 	return (uchar *)(((uintptr_t)p + KIT_SLACK) & ~(uintptr_t)KIT_SLACK);

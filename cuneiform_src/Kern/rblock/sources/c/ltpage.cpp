@@ -155,7 +155,7 @@ void PageMatrixPutRoots (void)
 }
 
 constexpr auto HORZ_GLUE_DIST = 8;
-# define VERT_GLUE_DIST  (4 * PAGE_MATRIX_WIDTH)
+constexpr auto VERT_GLUE_DIST = (4 * PAGE_MATRIX_WIDTH);
 
 // склейка по х: все (рутовые) интервалы строчной развертки не далее HORZ_GLUE_DIST
 // (== 8 == размер пылинки, кстати) сливаются. (Т.е., заливаются интервалы между ними)

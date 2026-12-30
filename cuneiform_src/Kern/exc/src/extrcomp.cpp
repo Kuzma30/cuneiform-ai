@@ -199,7 +199,7 @@ static int16_t nAll;
 ExtrParams ex_par;
 //========== Local data
 
-#define CACHESIZE       (64*1024)
+constexpr auto CACHESIZE = (64*1024);
 
 static uchar cache[CACHESIZE],*cache_end,*cache_curr;
 static int16_t  MaxScale;

@@ -98,8 +98,8 @@ typedef	struct	{
 	unsigned char	MDX_tag;        //	MDX tag ( dBase IV only )
 }	DBF_FIELD;
 
-#define	DBF_TERM_BYTE	'\x0d'
-#define	DBF_TERM_FILE	'\x1a'
+inline constexpr auto DBF_TERM_BYTE = '\x0d';
+inline constexpr auto DBF_TERM_FILE = '\x1a';
 
 // DBT files header
 typedef struct	{

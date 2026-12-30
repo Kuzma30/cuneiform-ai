@@ -119,15 +119,15 @@ inline constexpr auto FIXED_PITCH = 1;
 inline constexpr auto VARIABLE_PITCH = 2;
 
 /* Font Families */
-#define FF_DONTCARE         (0<<4)  /* Don't care or don't know. */
-#define FF_ROMAN            (1<<4)  /* Variable stroke width, serifed. */
+inline constexpr auto FF_DONTCARE = (0<<4); /* Don't care or don't know. */
+inline constexpr auto FF_ROMAN = (1<<4); /* Variable stroke width, serifed. */
                                     /* Times Roman, Century Schoolbook, etc. */
-#define FF_SWISS            (2<<4)  /* Variable stroke width, sans-serifed. */
+inline constexpr auto FF_SWISS = (2<<4); /* Variable stroke width, sans-serifed. */
                                     /* Helvetica, Swiss, etc. */
-#define FF_MODERN           (3<<4)  /* Constant stroke width, serifed or sans-serifed. */
+inline constexpr auto FF_MODERN = (3<<4); /* Constant stroke width, serifed or sans-serifed. */
                                     /* Pica, Elite, Courier, etc. */
-#define FF_SCRIPT           (4<<4)  /* Cursive, etc. */
-#define FF_DECORATIVE       (5<<4)  /* Old English, etc. */
+inline constexpr auto FF_SCRIPT = (4<<4); /* Cursive, etc. */
+inline constexpr auto FF_DECORATIVE = (5<<4); /* Old English, etc. */
 
 inline constexpr auto ANSI_CHARSET = 0;
 #define TURKISH_CHARSET         162
@@ -137,9 +137,9 @@ inline constexpr auto ANSI_CHARSET = 0;
 #endif
 
 //Для CreateFrame
-#define HPOS_PAGE		(0<<4)
-#define HPOS_MRG		(1<<4)
-#define HPOS_COL		(2<<4)
+inline constexpr auto HPOS_PAGE = (0<<4);
+inline constexpr auto HPOS_MRG = (1<<4);
+inline constexpr auto HPOS_COL = (2<<4);
 
 inline constexpr auto VPOS_PAGE = 0;
 inline constexpr auto VPOS_MRG = 1;

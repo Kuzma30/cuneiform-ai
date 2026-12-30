@@ -290,7 +290,7 @@ int16_t ed_scan(Bool(*func_spec)(puchar p, int16_t lth), Bool(*func_char)(puchar
 		int16_t lth), puchar start, puchar end);
 
 #if RTF_DEBUG!=0
-#define PGM " "
+inline constexpr char PGM[] = " ";
 #else
 #endif
 //*****************************************************************************

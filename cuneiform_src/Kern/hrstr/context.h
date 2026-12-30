@@ -112,7 +112,7 @@ inline constexpr auto BONUS_SLASH = 30; // bonus or monus for SLASH being betwee
 #define MIN_PROB      2             // minimal probability of letter
 inline constexpr auto MAX_SYMB = 80; // maximal admissible number of
 // symbols in word
-#define MAX_NUM_WORDS (MAX_SYMB/2)  // maximum admissible number of
+inline constexpr auto MAX_NUM_WORDS = (MAX_SYMB/2); // maximum admissible number of
 // words in line
 #undef COMPLEX_PROT                 /* Complex_word Protocol Flag */
 inline constexpr auto COMP_NVAR = 3; // Number of variants in Complex_word
@@ -141,9 +141,9 @@ inline constexpr auto GER_DOUBLE_S_MONUS = 40;
 inline constexpr auto SWED_LJU_BONUS = 50;
 /********  Irish Name Parsing **********************/
 inline constexpr auto NO_IRISH_NAME = 0;
-#define  CAPITAL_M         'M'
-#define  LOWER_A           'a'
-#define  LOWER_C           'c'
+inline constexpr auto CAPITAL_M = 'M';
+inline constexpr auto LOWER_A = 'a';
+inline constexpr auto LOWER_C = 'c';
 inline constexpr auto AFTER_C = 1;
 /****** Numeral object Processing Variants *********/
 inline constexpr auto CONTINUE_ACTION = 0;

@@ -109,14 +109,14 @@ private:
 typedef MemoryEntry *PCTCMemoryHeader, **PPCTCMemoryHeader;
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-#define                CFIO_FILE_CREATE                    CFIO_GF_CREATE
-#define                CFIO_FILE_OPEN                      CFIO_GF_OPEN
-#define                CFIO_FILE_WRITE                     CFIO_GF_WRITE
-#define                CFIO_FILE_READ                      CFIO_GF_READ
-#define                CFIO_FILE_BINARY                    CFIO_GF_BINARY
-#define                CFIO_FILE_IN_MEMORY                 CFIO_GF_IN_MEMORY
-#define                CFIO_FILE_TEMPORARY                 CFIO_GF_TEMPORARY
-#define                CFIO_FILE_LOCKED                    CFIO_GF_LOCKED
+inline constexpr auto CFIO_FILE_CREATE = CFIO_GF_CREATE;
+inline constexpr auto CFIO_FILE_OPEN = CFIO_GF_OPEN;
+inline constexpr auto CFIO_FILE_WRITE = CFIO_GF_WRITE;
+inline constexpr auto CFIO_FILE_READ = CFIO_GF_READ;
+inline constexpr auto CFIO_FILE_BINARY = CFIO_GF_BINARY;
+inline constexpr auto CFIO_FILE_IN_MEMORY = CFIO_GF_IN_MEMORY;
+inline constexpr auto CFIO_FILE_TEMPORARY = CFIO_GF_TEMPORARY;
+inline constexpr auto CFIO_FILE_LOCKED = CFIO_GF_LOCKED;
 // An open file in CFIO's list of files.
 class FileEntry : public EntryHeader
 {

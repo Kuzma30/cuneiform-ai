@@ -344,7 +344,7 @@ constexpr auto FIRST_AVAILABLE_TM_POSITION = 2;
 #define GREATER_MULTIPLIER 2/3
 constexpr auto min_TM_comp_h = 7; // see create_new_bas()
 constexpr auto min_TM_comp_w = 2; // see create_new_bas()
-#define min_TM_Ps     (min_TM_comp_h-2)   // bbs3-bbs2  see create_new_bas()
+constexpr auto min_TM_Ps = (min_TM_comp_h-2); // bbs3-bbs2  see create_new_bas()
 constexpr auto NOT_SMALLEST_SIZE = 12; // min Ps value for which produce make_all_glues()
 constexpr auto min_TM_box_w = 12; // min allowed width of the whole TM box
 
@@ -357,12 +357,12 @@ constexpr auto MIN_SUSPECTED_NUM = 1; // 1 for (R), one-digit index, asterix, et
 constexpr auto MAX_M_IN_T = 2; // T may be twice greater in width then M
 constexpr auto MAX_TM_CONFID = 254;
 constexpr auto BAD_TM_CONFID = 126;
-#define BOTTOM_EXP    (MAX_TM_PROB+2)
+constexpr auto BOTTOM_EXP = (MAX_TM_PROB+2);
 constexpr auto CR128 = 128; // for (R)
 #define DIGITS64 64 // for upper digits
 #define MIN_DIGIT_PROB 127 // for upper digits
 #define MAXINT 32000
-#define c_f_symb (c_f_let | c_f_bad )   // | c_f_punct)
+constexpr auto c_f_symb = (c_f_let | c_f_bad ); // | c_f_punct)
 
 void TM_control (void)
 {

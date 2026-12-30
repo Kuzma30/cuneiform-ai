@@ -100,8 +100,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
    /* lines restrictions */
-	#define MAX_ABS_INCLINE       0.2      // 11 may 99; old = 0.1 ~ 5.7 grad
-	#define MAX_MyyMxx_RATIO      (int) 100	//
+	inline constexpr auto MAX_ABS_INCLINE = 0.2; // 11 may 99; old = 0.1 ~ 5.7 grad
+	inline constexpr auto MAX_MyyMxx_RATIO = (int) 100; //
 
 
 	/* fragment first pass linkage restrictions */

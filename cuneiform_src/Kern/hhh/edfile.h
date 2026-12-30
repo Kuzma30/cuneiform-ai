@@ -330,15 +330,15 @@ inline constexpr auto TP_LEFT_ALLIGN = 0x0002;
 inline constexpr auto TP_RIGHT_ALLIGN = 0x0004;
 inline constexpr auto TP_CENTER = 0x0008;
 inline constexpr auto TP_BRACKET = 0x8000;
-#define TP_MCOL_BEG      (TP_BRACKET|0x1000)
-#define TP_NEW_COL       (TP_BRACKET|0x2000)
-#define TP_MCOL_END      (TP_BRACKET|0x3000)
-#define TP_FRAME_BEG      (TP_BRACKET|0x6000)
-#define TP_FRAME_END      (TP_BRACKET|0x7000)
-#define TP_NEW_TAB_BEG	 (TP_BRACKET|0x4100)
-#define TP_NEW_ROW_BEG   (TP_BRACKET|0x5100)
-#define TP_NEW_CELL_BEG  (TP_BRACKET|0x2100)
-#define TP_NEW_TAB_END   (TP_BRACKET|0x3100)
+inline constexpr auto TP_MCOL_BEG = (TP_BRACKET|0x1000);
+inline constexpr auto TP_NEW_COL = (TP_BRACKET|0x2000);
+inline constexpr auto TP_MCOL_END = (TP_BRACKET|0x3000);
+inline constexpr auto TP_FRAME_BEG = (TP_BRACKET|0x6000);
+inline constexpr auto TP_FRAME_END = (TP_BRACKET|0x7000);
+inline constexpr auto TP_NEW_TAB_BEG = (TP_BRACKET|0x4100);
+inline constexpr auto TP_NEW_ROW_BEG = (TP_BRACKET|0x5100);
+inline constexpr auto TP_NEW_CELL_BEG = (TP_BRACKET|0x2100);
+inline constexpr auto TP_NEW_TAB_END = (TP_BRACKET|0x3100);
 
 
 #pragma pack(pop)

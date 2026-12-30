@@ -512,7 +512,7 @@ Bool MakeHOCR();
 inline constexpr auto ALIGN_LEFT = 2;
 inline constexpr auto ALIGN_RIGHT = 4;
 inline constexpr auto ALIGN_CENTER = 8;
-#define ALIGN_MASK		(ALIGN_LEFT | ALIGN_RIGHT | ALIGN_CENTER)
+inline constexpr auto ALIGN_MASK = (ALIGN_LEFT | ALIGN_RIGHT | ALIGN_CENTER);
 
 //*****************************************************************
 // TableText.cpp

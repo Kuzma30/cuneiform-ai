@@ -81,7 +81,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define  STRRCHR  strrchr
 #define  STRSPN   strspn
 
-#define  MAX_GATE  RASTER_WIDTH  //макс. просвет внутри символа
+constexpr auto MAX_GATE = RASTER_WIDTH; //макс. просвет внутри символа
 #define  MAX_WIDTH RASTER_WIDTH  //макс. ширина символа
 
 constexpr auto CUT_PEN = 15; //штраф за разрез

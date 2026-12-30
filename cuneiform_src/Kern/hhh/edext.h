@@ -104,7 +104,7 @@ inline constexpr auto EDEXT_FRAME = 0x303;
 inline constexpr auto EDEXT_PARAGRAPH = 0x304;
 inline constexpr auto EDEXT_TABLE_ROW = 0x305;
 //SS_EXTENTION может быть 16 и 32 битно длинным - здесь 32
-#define EDEXT_PICS		(0x306|0x8000)
+inline constexpr auto EDEXT_PICS = (0x306|0x8000);
 inline constexpr auto EDEXT_TABLE_CELL = 0x307;
 inline constexpr auto EDEXT_CHAR = 0x308;
 typedef struct sTable

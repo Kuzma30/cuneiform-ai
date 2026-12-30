@@ -282,7 +282,7 @@ static void CalculateDirectionsValues (BLOCK *pBlock)
 
 constexpr auto DD_MATRIX_WIDTH = 2;
 constexpr auto DD_MATRIX_HEIGHT = 2;
-# define DD_MATRIX_SIZE    (DD_MATRIX_WIDTH * DD_MATRIX_HEIGHT)
+constexpr auto DD_MATRIX_SIZE = (DD_MATRIX_WIDTH * DD_MATRIX_HEIGHT);
 
 static int DQD_Matrix [DD_MATRIX_SIZE]; /* Dust Quantity Distribution */
 static int DSD_Matrix [DD_MATRIX_SIZE]; /* Dust Square   Distribution */

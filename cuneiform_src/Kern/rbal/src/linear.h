@@ -212,7 +212,7 @@ uint16_t el_pidx_crit(uint16_t t_let,int16_t pidx);
 
 // added
                       //   | CSTR_f_punct  ???
-#define f_letter ( CSTR_f_let | CSTR_f_bad )
+inline constexpr auto f_letter = ( CSTR_f_let | CSTR_f_bad );
 
 // внешние функции
 // What RSTR hands over with each line (GetRstrGlobals); defined in lin_ext.cpp.

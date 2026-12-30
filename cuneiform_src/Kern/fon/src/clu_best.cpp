@@ -99,7 +99,7 @@ constexpr auto POROG_360 = 220; //  можно взять из 3,6,0 как бу
 #endif
 
 constexpr auto MAXFONT = 8;
-#define UNRECOG_SYMBOL '~'
+constexpr auto UNRECOG_SYMBOL = '~';
 
 #include <stdlib.h>
 #include <string.h>

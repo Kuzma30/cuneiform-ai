@@ -178,15 +178,15 @@ inline constexpr auto CFIO_GF_MEMORY_FILE_CLUSTER = 0x00008000;
 #define                CFIO_MAKEFOLDER(a)               CreateDirectory(a,NULL)      //_mkdir(a) //
 //                                                 CreateFolder
 //     local flags
-#define                CFIO_GF_CWRITE              "w"
-#define                CFIO_GF_CREAD               "r"
-#define                CFIO_GF_CAPPEND             "a"
-#define                CFIO_GF_CWRITEREAD          "w+"
-#define                CFIO_GF_CREADWRITE          "r+"
-#define                CFIO_GF_CAPPENDEOF          "a+"
-#define                CFIO_GF_CTEXT               "t"
-#define                CFIO_GF_CBINARY             "b"
-#define                CFIO_GF_CCOMMIT             "c"
+inline constexpr char CFIO_GF_CWRITE[] = "w";
+inline constexpr char CFIO_GF_CREAD[] = "r";
+inline constexpr char CFIO_GF_CAPPEND[] = "a";
+inline constexpr char CFIO_GF_CWRITEREAD[] = "w+";
+inline constexpr char CFIO_GF_CREADWRITE[] = "r+";
+inline constexpr char CFIO_GF_CAPPENDEOF[] = "a+";
+inline constexpr char CFIO_GF_CTEXT[] = "t";
+inline constexpr char CFIO_GF_CBINARY[] = "b";
+inline constexpr char CFIO_GF_CCOMMIT[] = "c";
 
 struct CTC_mem_cluster
 {

@@ -126,17 +126,17 @@ constexpr auto STATUS_ROW = 2;
 constexpr auto MODE_COLUMN = 2;
 constexpr auto MODE_ROW = 24;
 
-# define TEXT_COLOR      CYAN
-# define TEXT_BACKGROUND BLACK
+constexpr auto TEXT_COLOR = CYAN;
+constexpr auto TEXT_BACKGROUND = BLACK;
 
-# define FIELD_WIDTH     (SCR_RIGHT - SCR_LEFT + 1)
-# define FIELD_HEIGHT    (SCR_BOTTOM - SCR_TOP + 1)
+constexpr auto FIELD_WIDTH = (SCR_RIGHT - SCR_LEFT + 1);
+constexpr auto FIELD_HEIGHT = (SCR_BOTTOM - SCR_TOP + 1);
 
-# define MAX_COLOR       LIGHTGRAY
-# define MIN_COLOR       BLACK
+constexpr auto MAX_COLOR = LIGHTGRAY;
+constexpr auto MIN_COLOR = BLACK;
 
-# define WHITE_COLOR     MAX_COLOR
-# define BLACK_COLOR     MIN_COLOR
+constexpr auto WHITE_COLOR = MAX_COLOR;
+constexpr auto BLACK_COLOR = MIN_COLOR;
 
 int16_t cursor_beg, cursor_end;
 

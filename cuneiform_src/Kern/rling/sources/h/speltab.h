@@ -86,8 +86,8 @@ inline constexpr auto FAX_M = 0x10; /*Only for Fax recognition                  
 /* -------------------------------------------------------------------------
    Some definitions for Spec dictionary and Spec Replacements Table.
  ------------------------------------------------------------------------ */
-#define ARTFILE_ID "CTC AS v1.0"
-#define TABFILE_ID "CTC RT v1.0"
+inline constexpr char ARTFILE_ID[] = "CTC AS v1.0";
+inline constexpr char TABFILE_ID[] = "CTC RT v1.0";
 
 
 

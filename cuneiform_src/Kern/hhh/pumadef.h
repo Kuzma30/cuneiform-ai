@@ -99,15 +99,15 @@ inline constexpr auto PUMA_MODULE_RCORRKEGL = 122;
 //allex
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 // Allex (перенесено из mpuma.h
-#define NAME_IMAGE_INPUT		"Исходное изображение"
-#define NAME_IMAGE_BINARIZE     "Бинаризованное изображение"
-#define NAME_IMAGE_DELLINE		"Изображение со снятыми линиями"
+inline constexpr char NAME_IMAGE_INPUT[] = "Исходное изображение";
+inline constexpr char NAME_IMAGE_BINARIZE[] = "Бинаризованное изображение";
+inline constexpr char NAME_IMAGE_DELLINE[] = "Изображение со снятыми линиями";
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 // allex
-#define PUMA_IMAGE_USER		"ImageFromUser"
-#define PUMA_IMAGE_BINARIZE "ImageBinarize"
-#define PUMA_IMAGE_DELLINE	"ImageAfterDeleteLine"
-#define PUMA_IMAGE_ROTATE	"ImageAfterRotate"
-#define PUMA_IMAGE_TURN		"Изображение после разворота"
-#define PUMA_IMAGE_ORTOMOVE "After OrtoMove"
+inline constexpr char PUMA_IMAGE_USER[] = "ImageFromUser";
+inline constexpr char PUMA_IMAGE_BINARIZE[] = "ImageBinarize";
+inline constexpr char PUMA_IMAGE_DELLINE[] = "ImageAfterDeleteLine";
+inline constexpr char PUMA_IMAGE_ROTATE[] = "ImageAfterRotate";
+inline constexpr char PUMA_IMAGE_TURN[] = "Изображение после разворота";
+inline constexpr char PUMA_IMAGE_ORTOMOVE[] = "After OrtoMove";
 #endif

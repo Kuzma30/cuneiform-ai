@@ -73,7 +73,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    #endif
 
    inline constexpr auto STRANGE_PHI = 10; // ?
-   #define ZERO_DIVIDER  0.001          // ???
+   inline constexpr auto ZERO_DIVIDER = 0.001; // ???
 
 	//#define HLINE_
 	//#define HLINE_

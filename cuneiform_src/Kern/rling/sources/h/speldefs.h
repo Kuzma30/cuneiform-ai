@@ -143,10 +143,10 @@ inline constexpr auto FAIL = 0; /* standart reply of a function   */
 //                    E D C O N V   C O N S T A N T S                      //
 //////////////////////////////////////////////////////////////////////////////
 #define BLANK                  (uchar)bad_char
-#define CR                     (uchar)0xFF
+inline constexpr auto CR = (uchar)0xFF;
 #define TRADEMARK              0X7E
-#define WRDDIV                 (uchar)'-'
-#define EOLIST                 (uchar)0x01
+inline constexpr auto WRDDIV = (uchar)'-';
+inline constexpr auto EOLIST = (uchar)0x01;
 #define User_dicts             4          /* word has to be checked only according
                                            * user dictionaries. */
 #define All_dicts              3          /* word has to be checked according all
@@ -571,7 +571,7 @@ typedef struct v vert;                /* type of vocabulary vertexes       */
 /* Vocabulary gobal var's structure ( MAX_WORD_SIZE*2+6 bytes )            */
 /***************************************************************************/
 
-#define DYN_DICT_HEADER "CTC USD"
+inline constexpr char DYN_DICT_HEADER[] = "CTC USD";
 
 struct vstate
 {
@@ -830,7 +830,7 @@ char  *find_byte_flag(void);
 #define MAX_VIEW_SIZE 16
 */
   /* special position number used for to store artificialy constructed alts:*/
-#define SPEC_POS MAX_VIEW_SIZE
+inline constexpr auto SPEC_POS = MAX_VIEW_SIZE;
   /* min difference in probabilities to consider alts to be similar: */
 inline constexpr auto MIN_DIFF_PROB = 8;
   /* min prob to consider alt, pos,...  */

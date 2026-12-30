@@ -93,7 +93,7 @@
 
 /* --- Dictionary constants. ---------------------------------------- */
 
-#define STAT_DICT_SIGN  "CTCDict"
+inline constexpr char STAT_DICT_SIGN[] = "CTCDict";
 
 
 inline constexpr auto ABCSIZE = 66; /* size of alfabet <= 64          ??? */

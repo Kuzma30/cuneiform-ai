@@ -70,7 +70,7 @@ typedef struct
 
 // Флаги обновления контейнеров
 inline constexpr auto FLG_UPDATE_NO = 0;
-#define FLG_UPDATE			(uint32_t)-1
+inline constexpr auto FLG_UPDATE = (uint32_t)-1;
 inline constexpr auto FLG_UPDATE_CCOM = 0x1;
 inline constexpr auto FLG_UPDATE_CPAGE = 0x2;
 
