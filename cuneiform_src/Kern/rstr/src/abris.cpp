@@ -1526,7 +1526,7 @@ int16_t pen, degree;
 uchar k_filt()
 {
 uchar wi, wi1, fl;
-int16_t pen, degree, numi_mode_val;
+int16_t pen, degree, numi_mode_val = 0;
 
    pen = 0;
    wi = test_bottom_corner( ab.l_abr, &degree );

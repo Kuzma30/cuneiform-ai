@@ -1340,7 +1340,7 @@ void make_all_cuts()
  uchar left_dust_allowed, left_dust_seen, fldust, svcg, fljust;
  int16_t  av_dens, ndens, gv0, gf0, N, mw, mh, mrr, mrc, i, rpn;
  uchar c0, c1, c3, *rp1, *rp2, already_cut;
- uchar acc_p;
+ uchar acc_p = 0;
  uint16_t fo1, fo2, fo3, sp0;
  int16_t  p0, p1, p2, p3;
  v_val pe;
@@ -1349,7 +1349,7 @@ void make_all_cuts()
  char bf_d[180], *bf_p;
  SVERS  sv0, sv1, sv2, sv3;
  uchar   csv1[32], csv2[32];               // savearea for cutten bits
- s_glue GL;
+ s_glue GL = {};
  struct cut_elm  *cpnt0, *cpntw, *cpnt1, *cpnt2;
  uchar best_vars[64], best_flags[64];
  cell *done_cells[64];

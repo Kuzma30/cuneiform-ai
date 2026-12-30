@@ -1936,7 +1936,7 @@ static int16_t average_angle(uchar *RASTER, int16_t D_X, int16_t dx, int16_t dy,
 int16_t i=0,n,p,H;
 if( t==0 )
 {       /* при t=0 срезаем массивные строки - ищем корни */
-while( SumBits(RASTER,(uchar)bytlen(dx))>(dx>>1) && i<dy )
+while( i<dy && SumBits(RASTER,(uchar)bytlen(dx))>(dx>>1) )
 	{
 	i++;
 	RASTER+=D_X;  /* black strings */
@@ -2246,7 +2246,7 @@ static void DiskrIN(uchar *RASTR,int16_t D_X,int16_t dy,int16_t bw,int16_t dx)
 /****	   dy        kоличество  строк                              ********/
 /****      D_X       количество  байтов  в  строке                  ********/
 /***************************************************************************/
-{  uchar  n[256],hist[256];
+{  uchar  n[256]={0},hist[256]={0};
    int16_t   ua[256],da[256];
    int16_t  i,n2=dy-2*(dy>>2),n4,mean,fine;
    int16_t 	incr,decr,old,neue,equ;
@@ -2362,7 +2362,7 @@ if( up_space!=-1 && down_space!=-1 )
 	IN_equ=2;
 	return;
 	}
-memset(hist,0,dy<<1);
+memset(hist,0,sizeof(hist));
 } /* end of horiz study */
 
 if( no_serific(RASTR,dy,dx,bw) )
@@ -2371,8 +2371,8 @@ if( no_serific(RASTR,dy,dx,bw) )
 	n2 = dy - (n4<<1);
 	RAST = RASTR+D_X*n4;
 	}
-memset(ua,0xFF,dy<<1);
-memset(da,0xFF,dy<<1);
+memset(ua,0xFF,sizeof(ua));	/* by columns: not dy of them */
+memset(da,0xFF,sizeof(da));
 i = diff_st.end1+ol-1;
 n[i] = (uchar)CenterVertInterval( RAST, D_X, n2, i,&ua[i],&da[i] );
 				/* запасной левый отсчет 		*/

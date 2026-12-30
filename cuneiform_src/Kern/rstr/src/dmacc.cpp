@@ -174,7 +174,7 @@ int16_t try_cut_top_accent(cell *C1, B_LINES *my_bases, int16_t flag)
  uchar let,chr;
  int16_t  prob, dh, rpn, i, cr, cc, cw, ch, mh, ww;
  MN   *mn1;
- s_glue GL;
+ s_glue GL = {};
 
 #define PROBOK 140
 

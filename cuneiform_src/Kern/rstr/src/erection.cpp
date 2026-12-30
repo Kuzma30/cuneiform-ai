@@ -1058,7 +1058,7 @@ if( !c->env     )              return c->w;
 if( ((long)(dy-1)*abs(inc))<2048 )
   inc=0;
 if( inc==0 )                   return c->w;
-for (i=0; i<dy; i++)
+for (i=0; i<256; i++)	// all: the raster can have more rows than the cell
   tab_angle[i] = ((long)(dy-1-i)*inc)/2048;
 
   //  rotate without shaving

@@ -664,7 +664,7 @@ Bool StrGetRaster(CPAGE_page hCPage,uchar* ImageName,Rect16 N,CCOM_comp* comp,Re
  h=rec2.lnPixHeight;
  bytewide=(w+7)/8;
  vbytewide=(h+7)/8;
- k=(1+scale)*8;
+ k=REC_GW_WORD8(w);	// (not (1+scale)*8: a width of 64 has 8 bytes in a row)
  nowbyte=0;
  nowbyte2=0;
  int j2;

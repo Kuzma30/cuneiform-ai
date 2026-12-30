@@ -584,7 +584,7 @@ static int16_t get_sym_width2()
  uchar *ip,*ip2;
  int16_t ws=0;           //искомая ширина
  uchar hist[256]={0}; //гистограмма ширины
- uchar top=0,*itop;   //вершина гистограммы
+ uchar top=0,*itop=NULL;   //вершина гистограммы
  int16_t s=0,s1=0;       //площадь гистограммы: общая и в области (3/4;5/4)ws
 
 //строим гистограмму
@@ -610,6 +610,7 @@ static int16_t get_sym_width2()
 
 //результат достоверен, если в области максимума сосредоточено больше 3/4s
 
+ if (!itop)  return 0;     //в области средней ширины букв нет
  if (top>2)  ws=itop-hist;
  ip2=itop+(ws>>2);
  for (ip=itop-(ws>>2); ip<=ip2; ip++)  s1 += *ip;
@@ -3338,7 +3339,7 @@ static cell *recover_path(void *kita, raster *r, struct cut_elm *cut_list,
   struct cut_elm *seci,*seci0;      //описатели i-го и i0-го сечения
   SVERS *versi0;                     //версии сечения
   uchar csv[32];                     //параметры сечения
-  s_glue GL;
+  s_glue GL = {};
   cut_pos    cpos;
   MN *mn1;
 
@@ -3636,7 +3637,7 @@ static void paste()
   uchar p,c2,c3;
   int16_t bdiff;
   char dflag;
-  s_glue GL;
+  s_glue GL = {};
   uchar expect;   //ожидаемый результат
   int16_t  inc;      //усредненный наклон
 

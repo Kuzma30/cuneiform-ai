@@ -656,7 +656,7 @@ constexpr auto PROBCMP1 = 31000;
 
 static void final_Il_1(cell *c)
  {
- s_glue GL;
+ s_glue GL = {};
  servBOX *s;
  indBOX *h;
  elmBOX *elm;

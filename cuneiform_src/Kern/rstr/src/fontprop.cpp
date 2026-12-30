@@ -145,7 +145,7 @@ thread_local static uchar strong_italic[]="\xf0\xf1\xf5\xf7\xf8"; // a is not st
 //static uchar non_inclinable_letters[]="▒А▌╝═";
 static void italic(cell *c)
  {
- s_glue GL;
+ s_glue GL = {};
  servBOX *s;
  indBOX *h;
  elmBOX *elm;

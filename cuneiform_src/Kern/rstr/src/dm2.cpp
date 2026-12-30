@@ -941,7 +941,7 @@ static void glue_dust_dust()
  MN  *mn;
  cell w;
  SVERS svv1, sav1, sav2;
- s_glue GL;
+ s_glue GL = {};
 
  BC=cell_f();
  while (1)

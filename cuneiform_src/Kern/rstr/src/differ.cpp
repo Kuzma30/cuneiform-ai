@@ -440,7 +440,7 @@ constexpr auto PRADDOK = 31000;
 
 static Bool compadd(cell *c)
  {
- s_glue GL;
+ s_glue GL = {};
  servBOX *s;
  indBOX *h;
  elmBOX *elm;

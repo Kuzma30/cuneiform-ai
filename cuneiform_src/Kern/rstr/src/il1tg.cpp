@@ -374,7 +374,7 @@ static void NHcell (cell *C)
 {
     int16_t     i, rot;
     int16_t     col,row,h,w;
-    s_glue  GL;
+    s_glue  GL = {};
     uchar    sv [sizeof ( C-> nvers) + sizeof (C -> vers)];
     cell    c, *p, *pl, *n, *nl;
 
@@ -466,7 +466,7 @@ int16_t i1, i2, i3, i4, pnlH, pnlN, midw;
 constexpr auto PNL_G_EMPTY_MID = 16;
 static void GCcell( cell * C )
 {
-s_glue  GL;
+s_glue  GL = {};
 uint16_t wup, wbot;
 char wc;
 int16_t pnl, wd, op;
@@ -1165,7 +1165,7 @@ fin:;
 
 static uchar filled_head()
 {
-s_glue  GL;
+s_glue  GL = {};
 uint16_t wup, wbot;
 
      // prepare GL-structure to call the function "make_broken_raster"
