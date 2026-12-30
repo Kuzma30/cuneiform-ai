@@ -106,7 +106,7 @@ int init_lst(KNOT ***knot,int *k_bloc,int max_knot,KNOT **beg_free,int size_item
   if( (fl=alloc_seg(kn,&kb,max_knot,size_item,size_bloc)) ) return fl-10;
   if(*k_bloc == -1) /*первый  захват памяти для данного списка*/
     {if( (*knot=(KNOT**)malloc((MAX_BLOC+2)*sizeof(KNOT*))) == NULL) return -3;}
-  do0(i,0,kb) (*knot)[i+(*k_bloc+1)]=kn[i];
+  for(i=0; i<=(int)kb; ++i) (*knot)[i+(*k_bloc+1)]=kn[i];
   /*===собственно инициализация ссылок===*/
   if(*k_bloc == -1) /*первый  захват памяти для данного списка*/
     { *beg_free=kn[0]; kn[0][0].back=NULL; }
@@ -119,9 +119,9 @@ int init_lst(KNOT ***knot,int *k_bloc,int max_knot,KNOT **beg_free,int size_item
       }
   }
   *k_bloc+=kb+1; k_item=-1;
-  do0(i,0,kb)
+  for(i=0; i<=(int)kb; ++i)
   { ptr=kn[i];
-    do0(j,0,size_bloc[i])
+    for(j=0; j<=(int)(size_bloc[i]); ++j)
     { ptr1=(KNOT*) ((char*)ptr + j*size_item); /*ptr[j]*/
       ptr2=(KNOT*) ((char*)ptr1 + size_item);  /*ptr[j+1]*/
       if( ++k_item == max_knot )
@@ -152,11 +152,11 @@ int alloc_seg(KNOT **kn,int *kb,int max_kn,uint size_item,int *size_bloc)
     else
     { --(*kb); size=determine_free_memory(k*size_item);
       if(size < (uint)MIN_KNOT*size_item) /*памяти явно не хватает*/
-        { do0(i,0,*kb) free(kn[i]); return -3; }
+        { for(i=0; i<=(int)(*kb); ++i) free(kn[i]); return -3; }
       k_knot=size/size_item;
     }
     if((*kb) > MAX_BLOC-2) /*очень много мелких кусочков памяти*/
-      { do0(i,0,*kb) free((char*)kn[i]); return -4; }
+      { for(i=0; i<=(int)(*kb); ++i) free((char*)kn[i]); return -4; }
   }
   return 0;
 }
@@ -173,7 +173,7 @@ uint determine_free_memory(uint size1)
 void free_lst(KNOT **knot,int k_bloc)
 { int i;
   if(k_bloc < 0 || knot == NULL) return;
-  doi(i,k_bloc,0) free((char*)knot[i]); free((char*)knot);
+  for(i=(int)k_bloc; i>=0; --i) free((char*)knot[i]); free((char*)knot);
 }
 #ifndef CLUST1
 
@@ -225,7 +225,7 @@ typedef FRAME PRMTR;
 //  k=-1; ave_x=ave_y=0;
 //  while(1)
 //  { if((kb1=fread_m(b,sizeof(FRAME),kb,rw)) == 0 || k >= kf)break;
-//    do0(i,0,kb1-1)
+//    for(i=0; i<(int)kb1; ++i)
 //    { if((dx=b[i].right-b[i].left) < MAX_SIZE &&
 //         (dy=b[i].down-b[i].up) < MAX_SIZE) //Сразу отбрасываем большие белые
 //      { x=(b[i].left+b[i].right)>>1; y=(b[i].up+b[i].down)>>1;

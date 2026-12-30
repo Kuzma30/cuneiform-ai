@@ -54,7 +54,6 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-#define __PUMA_CPP__
 
 #include <string>
 #include <cstring>
@@ -283,8 +282,6 @@ PUMA_FUNC(Bool32) PUMA_XGetRotateDIB(void ** lpDIB, Point32 * p)
     //
     PAGEINFO    PInfo = {0};
 
-    IS_VALID(p);
-    IS_VALID(lpDIB);
 
 
     if(!CPAGE_GetPageData(puma_pg.hCPAGE,PT_PAGEINFO,(void*)&PInfo,sizeof(PInfo)))

@@ -62,9 +62,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "mymem.h"
 
-#ifndef IS_VALID
-	#define IS_VALID(a)
-#endif
 
 // Doubly linked list whose element handles (H, an opaque pointer type) are
 // node pointers that stay valid until the element is deleted. The list
@@ -84,7 +81,7 @@ template<class TYPE, class H> class PtrList
 	Node * Head = nullptr;
 	Node * Tail = nullptr;
 
-	static Node * node(H h) { IS_VALID(h); return reinterpret_cast<Node *>(h); }
+	static Node * node(H h) { return reinterpret_cast<Node *>(h); }
 	static H handle(Node * n) { return reinterpret_cast<H>(n); }
 
 public:

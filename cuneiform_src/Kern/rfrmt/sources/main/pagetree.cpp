@@ -89,18 +89,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <vector>
 
-#include "freeatexit.h"
 
-	#define CONS_MESS1(...) ((void)0)  // console tracing, off
-	#define CONS_MESS2(...) ((void)0)  // console tracing, off
-	#define CONS_MESS3(...) ((void)0)  // console tracing, off
-	#define CONS_MESS4(...) ((void)0)  // console tracing, off
-	#define CONS_MESS6(...) ((void)0)  // console tracing, off
-	#define CONS_MESS9(...) ((void)0)  // console tracing, off
-	#define CONS_MESS20(...) ((void)0)  // console tracing, off
-	#define CONS_MESS21(...) ((void)0)  // console tracing, off
-	#define CONS_MESS22(...) ((void)0)  // console tracing, off
-	#define CONS_MESS23(...) ((void)0)  // console tracing, off
 
 struct h_colh; using COLH = h_colh;
 
@@ -192,11 +181,11 @@ int statis(TYPE *arr,int n,TYPE *ave1,TYPE *sig1,TYPE *med,TYPE *mod,int regim)
   u4sort(arr,n+1,sizeof(TYPE),(COMP_FUN)comp1); //медиана
   if(regim) //обрезаем края выборки
   { int beg=n/regim; if((n-=2*beg)<0){n+=2*beg;goto m1;}
-    if(beg) do0(i,0,n) arr[i]=arr[i+beg];
+    if(beg) for(i=0; i<=(int)n; ++i) arr[i]=arr[i+beg];
   }
   m1: *med=arr[n>>1];
-  do0(i,0,n) ave+=arr[i]; ave/=(long)(n+1);
-  do0(i,0,n)
+  for(i=0; i<=(int)n; ++i) ave+=arr[i]; ave/=(long)(n+1);
+  for(i=0; i<=(int)n; ++i)
   { work=arr[i]-ave;
     sig+=work*work;
   }
@@ -209,7 +198,7 @@ int statis(TYPE *arr,int n,TYPE *ave1,TYPE *sig1,TYPE *med,TYPE *mod,int regim)
 void bound_frm(FRAME **frm,int k_frm,BOUND *bnd)
 {
 	int ymin=32000,ymax=-32000,xmin=32000,xmax=-32000,i;
-	do0(i,0,k_frm)
+	for(i=0; i<=(int)k_frm; ++i)
 	{
 		ymin=MIN(ymin,frm[i]->up);
 		ymax=MAX(ymax,frm[i]->down);
@@ -246,15 +235,15 @@ int statis1(TYPE *arr,int n,TYPE *ave1,TYPE *sig1,TYPE *med,TYPE *mod,int regim)
 			int beg=n/regim;
 			if((n-=2*beg)<0)
 				{n+=2*beg;goto m1;}
-      if(beg) do0(i,0,n)
+      if(beg) for(i=0; i<=(int)n; ++i)
 				arr[i]=arr[i+beg];
     }
     m1: *med=arr[n>>1];
   }
-  do0(i,0,n) ave+=arr[i]; ave/=(long)(n+1);
+  for(i=0; i<=(int)n; ++i) ave+=arr[i]; ave/=(long)(n+1);
   if(*sig1)
   {
-		do0(i,0,n)
+		for(i=0; i<=(int)n; ++i)
 			{ work=arr[i]-ave; sig+=work*work; }
     sig=(long)/*(float)*/sqrt(sig/(float)(n+1)); *sig1=(TYPE)sig;
   }
@@ -354,7 +343,6 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 	KNOTT     *PrevChild,*Child;
 	KNOTT     *ptr;
 
-	CONS_MESS1("===  CreateTreePlainTxt1  === ");
 
 	//LineVK, LineHK - виртуальные либо натуральные линии разграфки,
 	//   сепарирующие найденные колонки, с помощью этих линий производитс
@@ -384,12 +372,10 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 	} pool{Tree};
 	if((fl=init_lst(&Tree.ArrSeg,&Tree.NumSeg,Tree.NumKnot,(KNOT**)&Tree.free,sizeof(KNOTT)))!=0)
 	{
-		CONS_MESS9("NOT_ALLOC 618");
 		return -90-fl;
 	}
 	if((Tree.Root=IncKnot(NULL,NULL,&Tree.free)) == NULL)
 	{
-		CONS_MESS9("NOT_ALLOC 624");
 		return -6;
 	}
 	FillFieldKNOTT1(Tree.Root,0,1,0,1,0,NumFrm,IN_NO,UNSORT,ROOT,TRUE,ALG_BEG,ALG_BEG,NULL);
@@ -419,12 +405,9 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 
 		k_colnt1=-1; /*Число нетерминал. колонок след. уровня*/
 		//--цикл попытки дробления всех узлов текущего уровня--
-		CONS_MESS1("while....................  k_colnt=%d ",k_colnt);
 
-		do0(i,0,k_colnt)
+		for(i=0; i<=(int)k_colnt; ++i)
 		{
-			CONS_MESS1("beg......................1 ");
-			CONS_MESS1("i=%d ",i);
 			ptr=colnt[i];          //текущий узел
 			left=ptr->InBegFrm;    //индекс первой рамки (фрагмента) узла
 			kf=ptr->NumFrm-1;      //число рамок(фрагментов)узла
@@ -432,13 +415,11 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 														 //если же узел удастся разбить, то порядок
 														 //узла определяется упорядоченностью его дочерних
 														 //узлов (V- или H-порядок)
-			CONS_MESS1("(index first fragm)left=%d , (count fragm) kf=%d ",left,kf);
              //bndc - рамка узла
 			if(!fl_beg)
 				bound_frm(&frm[left],kf,&bndc); //рамка узла есть рамка входящих в узел рамок фрагментов
 			else
 				bndc=BndTxt; //вначале рамка узла-корня есть рамка всего листа
-			CONS_MESS1("fl_beg=%d, bndc : left=%d,  right=%d,  up=%d,  down=%d",fl_beg,bndc.left,bndc.right,bndc.up,bndc.down);
 			//---
 			MaxOld=NumMax;
 			//-- попытка разбиение узла путем построения соответствующего --
@@ -451,16 +432,13 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 				if((fl=SearchColHist1(&frm[left],kf,&bndc,size_x,size_y,order,
         		&kcol,&intr,&begI,&endI,&NumMax)) < 0)
 				{
-					CONS_MESS9(" 715 !!!!! SearchColHist1 fl=%d",fl);
 					return fl-2000;
 				}
-				CONS_MESS1("after SearchColHist1 MaxOld=%d, NumMax=%d",MaxOld,NumMax);
 			}
 
 			if(MaxOld != NumMax &&
 				Realloc2(&colt,&colnt,&colnt1,NULL,NULL,NULL,MaxOld,NumMax) == NOT_ALLOC)
   				{
-					CONS_MESS9("NOT_ALLOC 726");
 					return NOT_ALLOC;
 				}
 
@@ -478,13 +456,11 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 				if((fl=SearchColHist1(&frm[left],kf,&bndc,size_x,size_y,order,
 					&kcol,&intr,&begI,&endI,&NumMax)) < 0)
 				{
-					CONS_MESS9("744 fl-2000");
 					return fl-2000;
 				}
 				if(MaxOld != NumMax &&
 					Realloc2(&colt,&colnt,&colnt1,NULL,NULL,NULL,MaxOld,NumMax) == NOT_ALLOC)
 				{
-					CONS_MESS9("752 NOT_ALLOC");
 		          	return NOT_ALLOC;
 				}
 			}
@@ -493,8 +469,6 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 
 			if(kcol > 0)
 			{
-				CONS_MESS1("beg------------------2");
-				CONS_MESS1("kcol=%d",kcol);
 				BOUND b;
 				//,bnd;
 		 		if(fl_beg && ptr->OrderChild == HOR)
@@ -502,17 +476,14 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 
 				//Разбиение удалось => заносим в дерево дочерний куст подколонок данного узла
 				PrevChild=NULL;
-				do0(j,0,kcol) //цикл внесению дочерей в дерево
+				for(j=0; j<=(int)kcol; ++j) //цикл внесению дочерей в дерево
 				{
 				//вставляем дочерний узел в дерево:
 				//      ptr - узел-родитель
 				//      PrevChild - предыдущее дит
 				//      Tree.free - свободное списковое пространство дерева
-					CONS_MESS1("beg------------------3");
-					CONS_MESS1("j=%d",j);
 					if((Child=IncKnot(ptr,PrevChild,&Tree.free)) == NULL)
 					{
-						CONS_MESS9("788 !!!!!! IncKnot return -7");
 						return -7;
 					}
 
@@ -520,25 +491,20 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 					tmp=j ? intr[j-1]+1 : 0;
 					InBegFrm=ptr->InBegFrm+tmp;
 					NumF=intr[j]-tmp+1;
-					CONS_MESS1("InBegFrm=%d ,  NumF=%d",InBegFrm,NumF);
 					//--ищем близкие линии или генерим новые для границ колонки--
 					bound_frm(&frm[InBegFrm],NumF-1,&b);
 					del=begI[j]-(j ? endI[j-1] : 0);
 					if(order == HOR)
 					{
-						CONS_MESS1("beg------------------4");
-						CONS_MESS1("order == HOR");
 						minz=MIN(ThresX,del);
 						if((left= !j ? ptr->Rect.left :
 							AddLine1(&LineVK,&nV,&nVmax,(int16_t)endI[j-1],minz)) < 0)
 						{
-							CONS_MESS9("819       left-100");
 							return left-100;
 						}
 						if((right= j==kcol ? ptr->Rect.right :
 						AddLine1(&LineVK,&nV,&nVmax,begI[j],minz)) < 0)
 						{
-							CONS_MESS9("826       right-200");
 						 	return right-200;
 						}
 					//top=ptr->Rect.top; bottom=ptr->Rect.bottom;
@@ -548,31 +514,24 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 						minz=MIN(ThresY,del1);
 						if((top=AddLine1(&LineHK,&nH,&nHmax,b.up,minz)) < 0)
 						{
-							CONS_MESS9("836       top-100");
 							return top-100;
 						}
 						if((bottom=AddLine1(&LineHK,&nH,&nHmax,b.down,minz)) < 0)
 						{
-							CONS_MESS9("842       bottom-100");
 							return bottom-100;
 						}
-						CONS_MESS1("end------------------4");
 					}
 					else
 					{
-						CONS_MESS1("beg------------------5");
-						CONS_MESS1("order == VER");
 						minz=MIN(ThresY,del);
 						if((top= !j ? ptr->Rect.top :
 						AddLine1(&LineHK,&nH,&nHmax,endI[j-1],minz)) < 0)
 						{
-							CONS_MESS9("858       top-300");
 							return top-300;
 						}
 						if((bottom= j==kcol ? ptr->Rect.bottom :
 						AddLine1(&LineHK,&nH,&nHmax,begI[j],minz)) < 0)
 						{
-							CONS_MESS9("865       bottom-400");
 							return bottom-400;
 						}
 					//left=ptr->Rect.left; right=ptr->Rect.right;
@@ -581,29 +540,24 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 						minz=MIN(ThresX,del1);
 						if((left=AddLine1(&LineVK,&nV,&nVmax,b.left,minz)) < 0)
 						{
-							CONS_MESS9("874       left-100");
 							return left-100;
 						}
 						if((right=AddLine1(&LineVK,&nV,&nVmax,b.right,minz)) < 0)
 						{
-							CONS_MESS9("880       right-200");
 							return right-200;
 						}
-						CONS_MESS1("end------------------5");
 					}
 
 				//--разрешение противоречия равенства индексов начальной и конечной--
 				//  границ для малоразмерных колонок
 					if(left == right) //узкая колонка
 					{
-						CONS_MESS1("left == right <<узкая колонка>>");
 						if(j != kcol || !fl)
 						{
 					  //minz=fl ? (order==HOR ? begI[j]:b.right) : bnd.right;
 							minz=fl ? (order==HOR ? begI[j]:b.right) : b.right;
 							if((right=AddLine1(&LineVK,&nV,&nVmax,minz,-1)) < 0)
 	                		{
-								CONS_MESS9("917       right-200");
 								return right-200;
 							}
 						}
@@ -613,21 +567,18 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 	     					minz=fl ? (order==HOR ? endI[j-1]:b.left) : b.right;
 							if((left=AddLine1(&LineVK,&nV,&nVmax,minz,-1)) < 0)
 	                		{
-								CONS_MESS9("927       right-200");
 								return right-200;
 							}
 						}
 					}
 					if(top == bottom) //низкая колонка
 					{
-						CONS_MESS1("top == bottom <<низкая колонка>>");
 						if(j != kcol || !fl)
 						{
 		//				 minz=fl ? (order==VER ? begI[j]:b.down) : bnd.down;
 							minz=fl ? (order==VER ? begI[j]:b.down) : b.down;
 							if((bottom=AddLine1(&LineHK,&nH,&nHmax,minz,-1)) < 0)
 		              		{
-								CONS_MESS9("942       bottom-100");
 								return bottom-100;
 							}
 						}
@@ -636,7 +587,6 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 							minz=order==VER ? endI[j-1]:b.up;
 							if((top=AddLine1(&LineHK,&nH,&nHmax,minz,-1)) < 0)
 		             		{
-								CONS_MESS9("952       top-100");
 								return top-100;
 							}
 						}
@@ -647,7 +597,6 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 					if(LineVK[left].beg-30 >= LineVK[right].beg ||
 							 LineHK[top].beg -10 >  LineHK[bottom].beg)  //LineHK[top].beg >= LineHK[bottom].beg)
 					{
-						CONS_MESS9("961 return -6");
 						return -6;
 					}
 
@@ -663,21 +612,16 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 							NumMax=(int16_t)(NumMax*1.5);
 							if(Realloc2(&colt,&colnt,&colnt1,&begI,&endI,&intr,old,NumMax) == NOT_ALLOC)
 		                	{
-								CONS_MESS9("976    NOT_ALLOC");
 								return NOT_ALLOC;
 							}
 						}
 						colnt1[k_colnt1]=Child;//Запоминаем очередную нетерминал. колонку
 					}
          			PrevChild=Child;
-					CONS_MESS1("end------------------3");
 				}
-				CONS_MESS1("end------------------2");
 			}
 			else /*Обнаружена терминал. колонка*/
 			{
-				CONS_MESS1("Обнаружена терминал. колонка");
-				CONS_MESS1("beg------------------2.1");
 				if(++k_colt >= NumMax)
 				{
 					int16_t old=NumMax;
@@ -685,7 +629,6 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 					if(Realloc2(&colt,&colnt,&colnt1,&begI,&endI,&intr,old,NumMax)
 					== NOT_ALLOC)
 					{
-						CONS_MESS9("1012    NOT_ALLOC");
 						return NOT_ALLOC;
 					 }
 				}
@@ -693,12 +636,10 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 				//заполняем поля очередного терминал. узла
 				ptr->OrderChild=TERM;
 				colt[k_colt]->InColA=(int)frm[left]->start_pos;
-				CONS_MESS1("end------------------2.1");
 			}
-			CONS_MESS1("end------------------1");
 		}
 		//переписываем узлы следующего уровня в текущий уровень для след.итерации
-		do0(i,0,k_colnt1) colnt[i]=colnt1[i];
+		for(i=0; i<=(int)k_colnt1; ++i) colnt[i]=colnt1[i];
 		k_colnt=k_colnt1;
 		fl_beg=0;
 		order = order==HOR ? VER:HOR;//меняем порядок на ортогональный для след.итерации
@@ -711,12 +652,10 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 	//сортируем линии разграфки и перенумеруем их в узлах дерева
 	if((fl=SortHorLine1(LineHK.data(),nH,LineVK.data(),nV,Tree.Root,&colt,&k_colt,frm)))
     {
-		CONS_MESS9("1047    fl-260");
 		return fl-260;
 	}
 	if(tmp != k_colt)
 	{
-		CONS_MESS9("1053    fl-11");
 		return fl-11;
 	}
 	//заносим в выходную "деревянную" структуру дерево и его причандалы
@@ -743,8 +682,6 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 		Inf->bnd_col[i].up   = Inf->LineHK[Inf->ColT[i]->Rect.top].beg;
 		Inf->bnd_col[i].down = Inf->LineHK[Inf->ColT[i]->Rect.bottom].beg;
 	}
-	CONS_MESS1("==  !!!! end  CreateTreePlainTxt1   == ");
-	CONS_MESS9("1103    return 0; ");
 
 	return 0;
 }
@@ -803,23 +740,19 @@ int16_t SearchColHist1(FRAME **frm,int16_t k_frm,BOUND *bnd,int16_t ave_x,int16_
 	KNOT4 *Free,**knot,*ptr;
 	std::vector<KNOT4*> beg(*NumMax);
 
-	CONS_MESS3("===beg    SearchColHist1   ===");
 
 	if(reg==HOR)
 	{
 		ave_dir=ave_x;ave_ort=ave_y;
-		CONS_MESS3("reg==HOR,ave_dir=%d ; ave_ort=%d",ave_dir,ave_ort);
 	}
 	else
 	{
 		ave_dir=ave_y;ave_ort=ave_x;
-		CONS_MESS3("reg==VER,ave_dir=%d ; ave_ort=%d",ave_dir,ave_ort);
 	}
 
 	if((fl=SearchInterval1(frm,k_frm,begI,endI,k_int,bnd,ave_dir,ave_ort,reg,NumMax))
       <= 0)
 	{
-		CONS_MESS3("!!!!! SearchInterval1 return<0");
 		return fl;
 	}
 	if(MaxOld != *NumMax)
@@ -828,9 +761,8 @@ int16_t SearchColHist1(FRAME **frm,int16_t k_frm,BOUND *bnd,int16_t ave_x,int16_
 		beg.resize(*NumMax);
 	}
 	kcol=*k_int+1;
-	CONS_MESS3("kcol=%d",kcol);
 
-	do0(i,0,kcol) beg[i]=NULL;
+	for(i=0; i<=(int)kcol; ++i) beg[i]=NULL;
 
 	for(i=0; i < kcol; ++i) intr[i]=((*begI)[i]+(*endI)[i])>>1;
 
@@ -840,8 +772,7 @@ int16_t SearchColHist1(FRAME **frm,int16_t k_frm,BOUND *bnd,int16_t ave_x,int16_
       sizeof(KNOT4)))!=0)
 		return -fl-50;
 
-	CONS_MESS3("k_frm=%d",k_frm);
-	do0(i,0,k_frm) /*занесение рамок в списки колонок*/
+	for(i=0; i<=(int)k_frm; ++i) /*занесение рамок в списки колонок*/
 	{
 		x=(reg==HOR) ? frm[i]->left: frm[i]->up;
 		if(kcol < 2)
@@ -853,7 +784,7 @@ int16_t SearchColHist1(FRAME **frm,int16_t k_frm,BOUND *bnd,int16_t ave_x,int16_
 	}
 	kf=-1;
 	ki=-1;
-	do0(i,0,kcol)
+	for(i=0; i<=(int)kcol; ++i)
 	{
 		ptr=beg[i];
 		if(ptr==NULL)
@@ -867,11 +798,9 @@ int16_t SearchColHist1(FRAME **frm,int16_t k_frm,BOUND *bnd,int16_t ave_x,int16_
 	free_lst((KNOT**)knot,k_bloc);
 	if(kf != k_frm)
 	{
-		CONS_MESS3("!!!!!!SearchColHist1: kf != k_frm;return -7");
 		return -7;
 	}
 	*k_int=ki;
-	CONS_MESS3("===SearchColHist1: normal end; kcol=%d===",kcol);
 	return kcol;
 }
 
@@ -916,19 +845,15 @@ int16_t SearchInterval1(FRAME **frm,int16_t k_frm,std::vector<int16_t> *beg1,std
 	if(reg==HOR)
 		min_int=5;/*ave_dir * 1.5*/;  //~~~
 
-	CONS_MESS2("=== begin SearchInterval1===");
-	CONS_MESS2("min_int= %d",min_int);
 
 	if(reg==HOR)
 	{
 		Home=bnd->left; Fin=bnd->right;
-		CONS_MESS2("reg==HOR; Home=%d; Fin=%d;",Home,Fin);
 	}
 	else
   	{
 		Home=bnd->up; 	Fin=bnd->down;
     	len_group = bnd->right-bnd->left+2;
-		CONS_MESS2("reg==VER; Home=%d; Fin=%d;",Home,Fin);
 	}
 
 	//Оценка числа строк(HOR)листа /ширины листа в символах(VER)
@@ -936,7 +861,6 @@ int16_t SearchInterval1(FRAME **frm,int16_t k_frm,std::vector<int16_t> *beg1,std
                    (bnd->right-bnd->left)/(1.2*ave_ort));
   //--Вычисление профиля-гистограммы числа компонент, проецирующихся в данный пиксел--
 	len=Fin-Home+2;//длина гистограммы
-	CONS_MESS2("kstr=%d  len_hist=%d",kstr,len);
 	his.assign(len,0);
 	--len;
 
@@ -944,7 +868,6 @@ int16_t SearchInterval1(FRAME **frm,int16_t k_frm,std::vector<int16_t> *beg1,std
 	{
 		if(len_group<0)
 		{
-   			CONS_MESS21("begin len_group=%d ",len_group);
 			len_group=0;
 		}
 		his_first_group.assign(len_group+4,0);
@@ -953,32 +876,26 @@ int16_t SearchInterval1(FRAME **frm,int16_t k_frm,std::vector<int16_t> *beg1,std
 		--len_group;
 	}
 
-	CONS_MESS2("k_frm=%d ",k_frm+1);
 
-	do0(i,0,k_frm)
+	for(i=0; i<=(int)k_frm; ++i)
 	{
 
 		if(reg==HOR)
 		{
 			mi=frm[i]->left-Home; ma=frm[i]->right-Home;
-		    CONS_MESS2("reg==HOR: frm[i]->left=%d,frm[i]->right=%d, mi=%d, ma=%d",
-			                     frm[i]->left,frm[i]->right,mi,ma);
 		}
 		else
 		{
 			mi=frm[i]->up-Home;
 			ma=frm[i]->down-Home;
-		    CONS_MESS2("reg==VER: frm[i]->up=%d,frm[i]->down=%d,mi=%d,ma=%d",
-			                     frm[i]->up,frm[i]->down,mi,ma);
 		}
 
 		if(mi < 0 || ma > len)
 		{
-		 	CONS_MESS2("!!!!!! mi < 0 || ma > len return -6");
 			return -6;
 		}
 
-		do0(j,mi,ma) ++his[j];
+		for(j=(int)mi; j<=(int)ma; ++j) ++his[j];
 	}
 	//--Поиск межколон. интервалов--
 	k_int=-1; pos=-1;
@@ -987,7 +904,6 @@ int16_t SearchInterval1(FRAME **frm,int16_t k_frm,std::vector<int16_t> *beg1,std
 		if(pos>=len)
 	    {
 			*k_int1=-1;
-			CONS_MESS2("===колонки не обнаружены===");
 			return 0;
 		} /*колонки не обнаружены*/
 	}
@@ -997,7 +913,6 @@ int16_t SearchInterval1(FRAME **frm,int16_t k_frm,std::vector<int16_t> *beg1,std
 		while(pos < len-min_int-min_col && (int16_t)his[++pos] > maxh);
 		if(pos >= len-min_int-min_col)
 	    {
-			CONS_MESS2("!!!!!! pos >= len-min_int-min_col");
 			break;
 		}
 		beg_int=pos;
@@ -1011,12 +926,10 @@ int16_t SearchInterval1(FRAME **frm,int16_t k_frm,std::vector<int16_t> *beg1,std
 			 continue;
 		if(pos >= len)
 			break;
-		CONS_MESS2("beg_int=%d; pos=%d",beg_int,pos);
 		tmp_pos=pos;
 		sumh=0;
-		do0(i,beg_int,pos)   sumh+=his[i];
+		for(i=(int)beg_int; i<=(int)pos; ++i)   sumh+=his[i];
 		ave_h=sumh/(pos-beg_int+1);
-		CONS_MESS2("ave_h=%d",ave_h);
 		if(ave_h <= midh)/*интервал найден, ищем его конец*/
 		{
 			while((int16_t)his[++pos] <= maxh)
@@ -1028,7 +941,6 @@ int16_t SearchInterval1(FRAME **frm,int16_t k_frm,std::vector<int16_t> *beg1,std
 			}
 			end_int=pos;
 
-			CONS_MESS2("end_int=%d",end_int);
 
 			if(pos < len-min_col) //не тривиальный интервал - т.е. еще не правая граница
 			{
@@ -1039,7 +951,6 @@ int16_t SearchInterval1(FRAME **frm,int16_t k_frm,std::vector<int16_t> *beg1,std
 				(Beg[k_int] - Home < min_col))
 				{
 					--k_int;
-					CONS_MESS2(" колонка узкая,интервал не принимается! ");
 				    continue;
 				}
 				last_real_line=end_int;
@@ -1058,8 +969,6 @@ int16_t SearchInterval1(FRAME **frm,int16_t k_frm,std::vector<int16_t> *beg1,std
 	// (CreateTreePlainTxt1 reads begI[j] for it; k_int <= NumMax-2 here)
 	Beg[k_int+1]=End[k_int+1]=Fin;
 	*k_int1=k_int;
-	CONS_MESS2("k_int=%d",k_int);
-	CONS_MESS2("=== end SearchInterval1===");
 	return k_int >= 0 ? 1 : 0;
 }
 
@@ -1077,14 +986,12 @@ int16_t Check_IsItFalseHorLine(int16_t last_real_line,int16_t reg,FRAME **frm,in
 
 	if(reg==HOR || len_group<=0) goto end1;
 
-	CONS_MESS2("===begin Check_IsItFalseHorLine===");
-	CONS_MESS2("pos=%d len=%d last_real_line=%d",pos,len,last_real_line);
 
 	if(last_real_line>0) --last_real_line;
 	Home=bnd->left;
 	Fin =bnd->right;
 ///////////////////        First_Group             /////////////////////////////////////
-	do0(i,0,k_frm)
+	for(i=0; i<=(int)k_frm; ++i)
 	{
 		if(frm[i]->up >= last_real_line + bnd->up && frm[i]->down <= pos +  bnd->up )
 		{
@@ -1094,27 +1001,24 @@ int16_t Check_IsItFalseHorLine(int16_t last_real_line,int16_t reg,FRAME **frm,in
 		}
 	}
 	k_frm_first=First_Group.size()-1;
-	CONS_MESS2(" new_count_frm-first=%d ",k_frm_first+1);
 
 	memset(his_first_group,0,(len_group+1)*sizeof(int16_t));
-	do0(i,0,k_frm_first)
+	for(i=0; i<=(int)k_frm_first; ++i)
 	{
 		mi=First_Group[i].left  - Home;
 		ma=First_Group[i].right - Home;
 		if(mi < 0 || ma > len_group)
 		{
-			CONS_MESS2("!!!!!! mi < 0 || ma > len First_Group ");
 			goto end1;
 		}
 
-		do0(j,mi,ma) ++his_first_group[j];
+		for(j=(int)mi; j<=(int)ma; ++j) ++his_first_group[j];
 	}
 
 ////////////////////////// Second_Group   ////////////////////////////////////////////////
 	old_pos=pos;
 	while(pos <= len  && (int16_t)his[++pos] > maxh);
-	CONS_MESS2("Second_Group new pos = %d",pos);
-	do0(i,0,k_frm)
+	for(i=0; i<=(int)k_frm; ++i)
 	{
 		if(frm[i]->up >= old_pos + bnd->up && frm[i]->down <= pos +  bnd->up )
 		{
@@ -1125,23 +1029,21 @@ int16_t Check_IsItFalseHorLine(int16_t last_real_line,int16_t reg,FRAME **frm,in
 	}
 
 	k_frm_second=Second_Group.size()-1;
-	CONS_MESS2("Second_Group new_count_frm=%d ",k_frm_second+1);
 
 	memset(his_second_group,0,(len_group+1)*sizeof(int16_t));
-	do0(i,0,k_frm_second)
+	for(i=0; i<=(int)k_frm_second; ++i)
 	{
 		mi=Second_Group[i].left -Home;
 		ma=Second_Group[i].right-Home;
 		if(mi < 0 || ma > len_group)
 		{
-		 	CONS_MESS2("!!!!!! mi < 0 || ma > len Second_Group");
 			goto end1;
 		}
-		do0(j,mi,ma) ++his_second_group[j];
+		for(j=(int)mi; j<=(int)ma; ++j) ++his_second_group[j];
 	}
 
 /////////  Compary white intervals //////////////////////////////
-	do0(i,0,len_group)
+	for(i=0; i<=(int)len_group; ++i)
 	{
 		while(i<= len_group && (int16_t)his_first_group[++i] <= maxh);
 		while(i<= len_group && (int16_t)his_first_group[++i] >  maxh);
@@ -1150,26 +1052,22 @@ int16_t Check_IsItFalseHorLine(int16_t last_real_line,int16_t reg,FRAME **frm,in
 
 		while(i<= len_group && (int16_t)his_first_group[++i] > maxh);
 		beg_white_int=i;
-		CONS_MESS2("First Group beg_white_int=%d ",i);
 		while(i<= len_group && (int16_t)his_first_group[++i] <= maxh);
 		end_white_int=i;
 		if(end_white_int>=len_group)
 			break;
-		CONS_MESS2("First Group end_white_int=%d ",i);
 
 		if(beg_white_int==end_white_int)
 		{
-			CONS_MESS2("beg_white_int==end_white_int i=%d ",i);
 			goto end1;
 		}
 		if(!check_white_int(beg_white_int,end_white_int,maxh,his_second_group))
 		{
-			CONS_MESS2("===Can't find white interval->First Group===");
 			goto end0;
 		}
 	}
 
-	do0(i,0,len_group)
+	for(i=0; i<=(int)len_group; ++i)
 	{
 		while(i<= len_group && (int16_t)his_second_group[++i] <= maxh);
 		while(i<= len_group && (int16_t)his_second_group[++i] >  maxh);
@@ -1178,22 +1076,18 @@ int16_t Check_IsItFalseHorLine(int16_t last_real_line,int16_t reg,FRAME **frm,in
 
 		while(i<= len_group && (int16_t)his_second_group[++i] > maxh);
 		beg_white_int=i;
-		CONS_MESS2("Second Group beg_white_int=%d ",i);
 
 		while(i<= len_group && (int16_t)his_second_group[++i] <= maxh);
 		end_white_int=i;
 		if(end_white_int>=len_group)
 			break;
-		CONS_MESS2("Second Group end_white_int=%d ",i);
 
 		if(beg_white_int==end_white_int)
 		{
-			CONS_MESS2("Second Group beg_white_int==end_white_int i=%d ",i);
 			goto end1;
 		}
 		if(!check_white_int(beg_white_int,end_white_int,maxh,his_first_group))
 		{
-			CONS_MESS2("===Second Group Can't find white interval===");
 			goto end0;
 		}
 	}
@@ -1213,7 +1107,7 @@ int16_t check_white_int(int16_t beg_white_int,int16_t end_white_int,int16_t maxh
 {
  int16_t i,count_white_picsels=0;
 
- do0(i,beg_white_int,end_white_int)
+ for(i=(int)beg_white_int; i<=(int)end_white_int; ++i)
  {
   if((int16_t)his_second_group[++i] <= maxh) ++count_white_picsels;
  }
@@ -1443,7 +1337,6 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 	SETUP_GENERATE_TREE setup;
 	KNOTT *pRoot=NULL,*ptr,*ptr1,*ptr2;	// the tree's root once it is built
 
-	CONS_MESS23("Begin FileName=%s ",OutFileName);
 
 	//settings for GenFullTxtfromTree
 	ful.par_ful.AllowSpell=0;
@@ -1458,7 +1351,6 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 	{
 		return TRUE;
 	}
-	CONS_MESS20("OpenFullOutTiger ");
 
 	if( ful.NumCol>=0 )
 		fl=CalcStatTiger();
@@ -1471,10 +1363,8 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 	if(fl=GenerateTreeByFragm(frmt_st.RectFragm.data(),ful.NumCol,&setup,&frm,&Inf))
 	{
 		--ful.NumCol;
-		CONS_MESS22("  NameFile-> %s ",OutFileName);
 		goto BadReturn;
 	}
-	CONS_MESS22("GenerateTreeByFragm ");
 	 //---объединяем результаты распознавания текстовых фрагментов в колонки---
 	if( Inf.NumT )
 		FlagOdinSectorOdnaColonka=FALSE;
@@ -1519,7 +1409,6 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 			if(Inf.ColT[i]->Type) inCol = Inf.ColT[i]->InBegFrm=(int)frm[n_beg]->start_pos;
 		}
 
-		CONS_MESS6("beg=%d num=%d inCol=%d",n_beg,num,ful.NumCol-inCol);
    //многофрагментная колонка => объединяем строки фрагментов
 		if( num>1 && (Inf.ColT[i]->Type  || ( FlagOdinSectorOdnaColonka && !Inf.NumT ) ))
 		{
@@ -1567,7 +1456,6 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 			ful.TitleWord[inCol] = tW;
 			ful.Zn[inCol]        = Z ;
 			ful.NumStr[inCol]    = TotalNumStr-1;
-			CONS_MESS6("********* end multiframe ********");
 		}
 	}
 
@@ -1597,8 +1485,6 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
    /*****************     Начал. порядок - горизон. *********************************/
 		if(pRoot->OrderChild == HOR)
 		{
-			CONS_MESS4("Начал. порядок - горизон.");
-			CONS_MESS4("Количество колон =%d",ful.k_col[1]+1);
 
 			K_Sect=0;
 			K_Hor.assign(K_Sect+1,0);
@@ -1615,7 +1501,6 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 				K_Ver_Flag_Term[0][ih]=0;
 				iv=0;
 				kp=CalcNumDau(ptr)-1;
-				CONS_MESS4(" #Col=%d",ih+1);
 				if(kp < 0) //Терминал.колонка
 				{
 					if(ptr->NumFrm>1 && !ptr->Type)
@@ -1648,20 +1533,17 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 							if(ptr1->NumFrm>1 && !ptr1->Type)
 							{
 								K_Ver_Flag_Term[0][ih]=2;
-					 			CONS_MESS4(">>> %d не отсортированных фрагмента",ptr1->NumFrm);
 
 								i_nse=ptr1->InBegFrm+ptr1->NumFrm;
 								for(i_nsb=ptr1->InBegFrm; i_nsb<i_nse; ++iv,++i_nsb)
 								{
 									Colt[0][ih][iv]=(int16_t)frm[i_nsb]->start_pos;
-									CONS_MESS4(" #term=%d",ful.NumCol+1-Colt[0][ih][iv]);
 								}
 							}
 							else
 							{
 								if(!K_Ver_Flag_Term[0][ih])  K_Ver_Flag_Term[0][ih]=1;
 									Colt[0][ih][iv]=ptr1->InBegFrm;
-								CONS_MESS4(" #term=%d",ful.NumCol+1-Colt[0][ih][iv]);
 								iv++;
 							}
 						}
@@ -1674,8 +1556,6 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 		else
 		if(pRoot->OrderChild == VER)
 		{
-		 	CONS_MESS4("Начал. порядок - вертикал.");
-			CONS_MESS4("Количество секций =%d",ful.k_col[1]+1);
 
 			K_Sect=ful.k_col[1];
 			K_Hor.assign(K_Sect+1,0);
@@ -1686,7 +1566,6 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 			for(i=0,ptr=pRoot->down; i <= K_Sect; ++i,ptr=ptr->next)
 			{
 				kp=CalcNumDau(ptr)-1;
-				CONS_MESS4("***Секция #%d- из   %d   гориз. колонок ",i+1,kp<0?1:kp+1);
 
 				//Секция - одна терминал. колонка
 				if(kp < 0)
@@ -1711,20 +1590,16 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 
 					if(ptr->NumFrm>1 && !ptr->Type)
 					{
-						CONS_MESS4(">>> %d не отсортированных фрагмента",ptr->NumFrm);
 
 						i_nse=ptr->InBegFrm+ptr->NumFrm;
 						for(i_ns1=0,i_nsb=ptr->InBegFrm; i_nsb<i_nse; ++i_ns1,++i_nsb)
 						{
 							Colt[i][0][i_ns1]=(int16_t)frm[i_nsb]->start_pos;
-							CONS_MESS4(" #term=%d",ful.NumCol+1-Colt[i][0][i_ns1]);
 						}
-						CONS_MESS4("Колонка сложной структуры (фреймы) ");
 					}
 					else
 					{
 						Colt[i][0][0]=ptr->InBegFrm;
-						CONS_MESS4(" #term=%d",ful.NumCol+1-Colt[i][0][0]);
 					}
 				}
 	//Секция - из kp H-колонок
@@ -1739,7 +1614,6 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 					{
 						kp1=CalcNumDau(ptr1)-1;//Число дочерей H-col
 						K_Ver_Flag_Term[i][ih]=0;
-					 	CONS_MESS4(" #Col=%d",ih+1);
 
 						if(kp1 < 0)            //Терм. H-col
 						{
@@ -1758,19 +1632,16 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 
 							if(ptr1->NumFrm>1 && !ptr1->Type)
 							{
-							 	CONS_MESS4(">>> %d не отсортированных фрагмента",ptr1->NumFrm);
 
 								i_nse=ptr1->InBegFrm+ptr1->NumFrm;
 								for(i_ns1=0,i_nsb=ptr1->InBegFrm; i_nsb<i_nse; ++i_ns1,++i_nsb)
 								{
 									Colt[i][ih][i_ns1]=(int16_t)frm[i_nsb]->start_pos;
-									CONS_MESS4(" #term=%d",ful.NumCol+1-Colt[i][ih][i_ns1]);
 								}
 							}
 							else
 							{
 								Colt[i][ih][0]=ptr1->InBegFrm;
-								CONS_MESS4(" #term=%d",ful.NumCol+1-Colt[i][ih][0]);
 							}
 						}
 						else
@@ -1792,13 +1663,11 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 									if(ptr2->NumFrm>1 && !ptr2->Type)
 									{
 										K_Ver_Flag_Term[i][ih]=2;
-										CONS_MESS4(">>> %d не отсортированных фрагмента",ptr2->NumFrm);
 
 										i_nse=ptr2->InBegFrm+ptr2->NumFrm;
 										for(i_nsb=ptr2->InBegFrm; i_nsb<i_nse; ++iv,++i_nsb)
 										{
 											Colt[i][ih][iv]=(int16_t)frm[i_nsb]->start_pos;
-											CONS_MESS4(" #term=%d",ful.NumCol+1-Colt[i][ih][iv]);
 
 										}
 									}
@@ -1807,7 +1676,6 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 										if(!K_Ver_Flag_Term[i][ih])
 											K_Ver_Flag_Term[i][ih]=1;
 										Colt[i][ih][iv]=ptr2->InBegFrm;
-										CONS_MESS4(" #term=%d",ful.NumCol+1-Colt[i][ih][iv]);
 
 										iv++;
 									}
@@ -1861,7 +1729,7 @@ BadReturn:
 
 				Colt[0][0].assign(K_Ver[0][0]+1,0);
 
-				do0(i,0,ful.NumCol)
+				for(i=0; i<=(int)(ful.NumCol); ++i)
 				{
 					Colt[0][0][i]=i;
 				}
@@ -1870,11 +1738,11 @@ BadReturn:
 		}
 	}
 
-	do0(i,0,K_Sect)
+	for(i=0; i<=(int)K_Sect; ++i)
 	{
-		do0(ih,0,K_Hor[i])
+		for(ih=0; ih<=(int)(K_Hor[i]); ++ih)
 		{
-			do0(iv,0,K_Ver[i][ih])
+			for(iv=0; iv<=(int)(K_Ver[i][ih]); ++iv)
 			{
 				nc=Colt[i][ih][iv];
  				frmt_st.RectFragm[nc].left   = (int16_t)(frmt_st.RectFragm[nc].left   * frmt_st.Twips);
@@ -1895,20 +1763,20 @@ BadReturn:
 	K_Ver_Add_On.assign(K_Sect+1,{});
 	K_Ver_Offset.assign(K_Sect+1,{});
 
-	do0(i,0,K_Sect)
+	for(i=0; i<=(int)K_Sect; ++i)
 	{
 		SRECT BndTmp;
 		ColH[i].assign(K_Hor[i]+1,{});
 		K_Ver_Add_On[i].assign(K_Hor[i]+1,0);
 		K_Ver_Offset[i].assign(K_Hor[i]+1,0);
 
-		do0(ih,0,K_Hor[i])
+		for(ih=0; ih<=(int)(K_Hor[i]); ++ih)
 		{
 			K_Ver_Add_On[i][ih]=0;
 			K_Ver_Offset[i][ih]=0;
 			if(K_Ver_Flag_Term[i][ih]>=2)
 				flag_vse_term=0;
-			do0(iv,0,K_Ver[i][ih])
+			for(iv=0; iv<=(int)(K_Ver[i][ih]); ++iv)
 			{
 				nc=Colt[i][ih][iv];
 				if(!iv)
@@ -1926,18 +1794,17 @@ BadReturn:
 		}
 	}
 
-	CONS_MESS20("Подсчет реалных размеров кеглей ");
 /////////////////////////////////////////////////////////////////////////////////////////
 //                                                                                     //
 //                  Подсчет реалных размеров кеглей                                    //
 //                                                                                     //
 /////////////////////////////////////////////////////////////////////////////////////////
-	do0(i,0,K_Sect)
+	for(i=0; i<=(int)K_Sect; ++i)
 	{	//sect begin
 		int index_word;
-		do0(ih,0,K_Hor[i])
+		for(ih=0; ih<=(int)(K_Hor[i]); ++ih)
 		{//hor. col.  begin
-			do0(iv,0,K_Ver[i][ih])
+			for(iv=0; iv<=(int)(K_Ver[i][ih]); ++iv)
 			{	//vert. col.  begin
 				nc=Colt[i][ih][iv];
 				if( ful.NumStr[nc] < 0)
@@ -1954,7 +1821,7 @@ BadReturn:
 				pRtfFragment->m_rect.bottom   = frmt_st.RectFragm[nc].bottom;
 				pRtfFragment->m_Flag          = ful.FragFlag [nc]; //nega_str сделать цикл и занести в массив RtfString признаки негативности
 
-				do0(ns,0,ful.NumStr[nc])
+				for(ns=0; ns<=(int)(ful.NumStr[nc]); ++ns)
 				{	//str. begin
 					if(ful.TitleStr[nc][ns].S_Gen.S_NumWord<=0)
 						continue;
@@ -1966,7 +1833,7 @@ BadReturn:
 					pRtfString->m_wWordsCount = ful.TitleStr[nc][ns].S_Gen.S_NumWord;//nega_str добавить m_Flag в RtfString и занести туда признак NEGATIVE
 					pRtfString->S_Flags       = ful.TitleStr[nc][ns].S_Flags; //NEGA_STR
 
-					do0(nw,0,ful.TitleStr[nc][ns].S_Gen.S_NumWord-1)
+					for(nw=0; nw<(int)(ful.TitleStr[nc][ns].S_Gen.S_NumWord); ++nw)
 					{//word begin
 						if(ful.TitleWord[nc][ns][nw].W_Gen.W_NumSym == 0)
 						{
@@ -1980,7 +1847,7 @@ BadReturn:
 						pRtfWord->m_wIdealFontPointSize = ((ful.TitleWord[nc][ns][nw]).W_Gen).FontSize;
 						pRtfWord->m_wFontNumber         = ((ful.TitleWord[nc][ns][nw]).W_Gen).FontNumber;
 
-						do0(nz,0,ful.TitleWord[nc][ns][nw].W_Gen.W_NumSym-1)
+						for(nz=0; nz<(int)(ful.TitleWord[nc][ns][nw].W_Gen.W_NumSym); ++nz)
 						{	//char begin
 							pRtfWord->m_arChars.push_back( new CRtfChar() );
 							pRtfChar=pRtfWord->m_arChars[nz];
@@ -2022,10 +1889,10 @@ BadReturn:
 //Новые координаты гор.колонок после пересчета реал. размеров вер.кол , параг. и строк  //
 //////////////////////////////////////////////////////////////////////////////////////////
 	ColH_New.assign(K_Sect+1,{});
-	do0(i,0,K_Sect)
+	for(i=0; i<=(int)K_Sect; ++i)
 	{
 		ColH_New[i].assign(K_Hor[i]+1,{});
-		do0(ih,0,K_Hor[i])
+		for(ih=0; ih<=(int)(K_Hor[i]); ++ih)
 		{
 			ColH_New[i][ih].bnd.left    = ColH[i][ih].bnd.left;
 			ColH_New[i][ih].bnd.right   = ColH[i][ih].bnd.right;
@@ -2038,14 +1905,14 @@ BadReturn:
 /////////////////////////////////////////////////////////////////////////////////////////
 // Добавляем отформатированные текстовые фрагменты (Page).
 	RtfPage->Count.RtfSectors = K_Sect;
-	do0(i,0,K_Sect)
+	for(i=0; i<=(int)K_Sect; ++i)
 	{	//sect begin
 		int index_word;
 		RtfPage->m_arSectors.push_back( new CRtfSector() );
 		pRtfSector = RtfPage->m_arSectors[i];
 		pRtfSector->m_wHorizontalColumnsCount = K_Hor[i];
 
-		do0(ih,0,K_Hor[i])
+		for(ih=0; ih<=(int)(K_Hor[i]); ++ih)
 		{//hor. col.  begin
 			pRtfSector->m_arHorizontalColumns.push_back( new CRtfHorizontalColumn() );
 			pRtfHorizontalColumn	= pRtfSector->m_arHorizontalColumns[ih];
@@ -2061,7 +1928,7 @@ BadReturn:
 			pRtfHorizontalColumn->m_wVerticalColumnsCount	= K_Ver[i][ih];
 			pRtfHorizontalColumn->m_wType 	= K_Ver_Flag_Term[i][ih];
 
-			do0(iv,0,K_Ver[i][ih])
+			for(iv=0; iv<=(int)(K_Ver[i][ih]); ++iv)
 			{	//vert. col.  begin
 				nc=Colt[i][ih][iv];
 				if( ful.NumStr[nc] < 0)
@@ -2086,7 +1953,7 @@ BadReturn:
 				pRtfFragment->m_wStringsCount = ful.NumStr[nc]+1;
 				pRtfFragment->m_Flag          = ful.FragFlag[nc]; //nega
 
-				do0(ns,0,ful.NumStr[nc])
+				for(ns=0; ns<=(int)(ful.NumStr[nc]); ++ns)
 				{	//str. begin
 					if(ful.TitleStr[nc][ns].S_Gen.S_NumWord<=0)
 						continue;
@@ -2106,7 +1973,7 @@ BadReturn:
 					pRtfString->m_wWordsCount = ful.TitleStr[nc][ns].S_Gen.S_NumWord;
 					pRtfString->S_Flags       = ful.TitleStr[nc][ns].S_Flags; //NEGA_STR
 
-					do0(nw,0,ful.TitleStr[nc][ns].S_Gen.S_NumWord-1)
+					for(nw=0; nw<(int)(ful.TitleStr[nc][ns].S_Gen.S_NumWord); ++nw)
 					{	//word begin
 						if(ful.TitleWord[nc][ns][nw].W_Gen.W_NumSym == 0)
 						{
@@ -2126,7 +1993,7 @@ BadReturn:
 						else
 							pRtfWord->m_wRealFontPointSize = RtfPage->GetNewKegl(pRtfWord->m_wIdealFontPointSize);
 
-						do0(nz,0,ful.TitleWord[nc][ns][nw].W_Gen.W_NumSym-1)
+						for(nz=0; nz<(int)(ful.TitleWord[nc][ns][nw].W_Gen.W_NumSym); ++nz)
 						{
 							pRtfWord->m_arChars.push_back( new CRtfChar() );
 							pRtfChar=pRtfWord->m_arChars[nz];

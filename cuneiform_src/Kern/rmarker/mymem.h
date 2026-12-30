@@ -63,15 +63,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	#define Handle void *
 #endif
 
-#ifdef _DEBUG
-	#ifndef IS_VALID
-		#define IS_VALID(a) _ASSERT(_CrtIsValidPointer(a, 1, TRUE ))
-	#endif
-#else
-	#ifndef IS_VALID
-		#define IS_VALID(a)
-	#endif
-#endif
 
 void *	myAlloc(size_t stAllocateBlock);
 void	myFree(void * mem);

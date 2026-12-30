@@ -3806,10 +3806,10 @@ void PutCom(const char *Command,int32_t value,int16_t space)
 { char Num[16]; int16_t i,len;	// (an int and its nul need 12)
 	if(frmt_st.RtfWriteMode == FALSE)
   return;
-  len=strlen_m(Command); do0(i,0,len-1) PutC(Command[i]);
+  len=strlen_m(Command); for(i=0; i<(int)len; ++i) PutC(Command[i]);
   if(value >= 0)
   { sprintf(Num, "%d", value);
-    len=strlen_m(Num); do0(i,0,len-1) PutChar(Num[i]);
+    len=strlen_m(Num); for(i=0; i<(int)len; ++i) PutChar(Num[i]);
   }
   if(space) PutChar(' ');
 }
@@ -3819,7 +3819,7 @@ void Put(const char *Data)
 { int16_t i,len;
 	if(frmt_st.RtfWriteMode == FALSE)
   return;
- len=strlen_m(Data); do0(i,0,len-1) PutC(Data[i]);
+ len=strlen_m(Data); for(i=0; i<(int)len; ++i) PutC(Data[i]);
 }
 
 //==
@@ -3840,7 +3840,7 @@ void PutChar(uchar sym)
     //itoa((uint)sym,s,16);
     PutC('\\');
     PutC('\'');
-    len=strlen_m(s); do0(i,0,len-1) PutC(s[i]);
+    len=strlen_m(s); for(i=0; i<(int)len; ++i) PutC(s[i]);
   }
 }
 

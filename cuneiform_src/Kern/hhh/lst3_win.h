@@ -148,8 +148,6 @@ typedef void *** PTR3;
 #if !defined (DOS_MOD)
 #endif
 
-#define do0(p1,p2,p3) for(p1=(int)(p2); p1<=(int)(p3); ++p1)
-#define doi(p1,p2,p3) for(p1=(int)(p2); p1>=(int)(p3); --p1)
 
 //Структура структуры в памяти
 struct h_piece; using PIECE = h_piece;

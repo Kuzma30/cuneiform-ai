@@ -102,23 +102,6 @@
 #include "rlglobals.h"
 ///////////////////////////////////////////////////////////////////////////////
 //
-#ifdef _DEBUG
-#ifdef RLING_SECONDARY
-//FILE *dbg_fs;
-#define TPR(x)  /*   dbg_fs=fopen("rlings.dbg","a");\
-                   fprintf(dbg_fs,"%s \t %d \t %p \t %s \n",#x ,obj_number, SPQ.ns_symb,obj.wordchar );\
-                   fclose(dbg_fs);
-				*/
-#else
-//FILE *dbg_f;
-#define TPR(x)  /*   dbg_f=fopen("rling.dbg","a");\
-                   fprintf(dbg_f,"%s \t %d \t %p \t %s \n",#x ,obj_number, SPQ.ns_symb,obj.wordchar );\
-                   fclose(dbg_f);
-				*/
-#endif
-#else
-#define TPR(x)
-#endif
 
 //////////////////////////////////////////////////////////////////////////////////////
 
@@ -296,13 +279,11 @@ int16_t ed_conv(struct dict_state * dict, user_voc voc_array[], int16_t voc_no)
 				continue;
 		/*  printf ( "Obj # %d\n", obj.nmb ); */
 
-		TPR(genobj)
 		if (checkobj(&rl_word.obj) == No) /* object rejected */
 			continue;
 
 		rl_word.obj.word = (SWORD *) &word[0];
 		tempword = (puchar) word + sizeof(word) - sizeof(SWORD);
-		TPR(chkobj=yes)
 		/*Start_part:*/
 		sp_n = 0;
 		part_var_counter = 0;
@@ -325,7 +306,6 @@ int16_t ed_conv(struct dict_state * dict, user_voc voc_array[], int16_t voc_no)
 				if (!(setpart(&rl_word.obj, rl_word.part)))
 					continue;
 
-				TPR(setp=yes)
 				rl_word.obj.word->next = NULL;
 				rl_word.obj.allowedlth = 0;
 				/* ---------------- start words generation for a given part ---------------- */
@@ -334,26 +314,20 @@ int16_t ed_conv(struct dict_state * dict, user_voc voc_array[], int16_t voc_no)
 				if (checkpart(&rl_word.obj) == No) /* part rejected                          */
 					goto No_part;
 
-				TPR(chkpart=yes)
 				/* ----- dict (static) : ----- */
 				setimg(&rl_word.obj, rl_word.wrdimg); /* set part image                         */
-				TPR(setimg)
 				setdef(rl_word.wrdimg, rl_word.wrddef, &(rl_word.obj.lthok)); /* set part wrddef               */
-				TPR(setdef)
 				rl_word.obj.voc_kind = 2; /* dict is currently being used           */
 
 				if (anal_part_wrd(&rl_word.obj, rl_word.wrddef, dict, voc_array, voc_no) == No)
 					goto SetBlue;
 
-				TPR(analpart=yes)
 				sp_n++;
 				ret = selectpart(&rl_word.obj); /* have we gathered smth worth ?    */
-				TPR(selectpart=?)
 
 				if (ret == Ok) /* Yes, dynamic spelling not needed */
 					goto Ok_part;
 
-				TPR(selectpart not ok)
 
 				if (ret == No) { /* No, try part change & glue-cut: */
 #ifdef PARTSPEC
@@ -374,20 +348,17 @@ int16_t ed_conv(struct dict_state * dict, user_voc voc_array[], int16_t voc_no)
 					{
 						if (!(setpart (&rl_word.obj,rl_word.part))) /*alloc new part buff                  */
 						break; /* buff overflowed !!!                 */
-						TPR(setpart glue == yes)
 					}
 
 					if (partgc(&rl_word.obj,rl_word.part)) /* Try to apply glue-cut of the part    */
 					goto Start_wrd_gen; /* restart the changed part treatment   */
 
-					TPR(partgc == no)
 
 					if(!(rl_word.obj.type_art&T_BRK))
 					{
 						if (!(setpart (&rl_word.obj,rl_word.part))) /*alloc new part buff                  */
 						break; /* buff overflowed !!!                 */
 
-						TPR(setpart partgc = yes)
 					}
 
 					if(!(rl_word.obj.type_sp&T_BLANK))
@@ -395,17 +366,15 @@ int16_t ed_conv(struct dict_state * dict, user_voc voc_array[], int16_t voc_no)
 						if(partbrk(&rl_word.obj,rl_word.part))
 						goto Start_wrd_gen;
 
-						TPR(partbrk = no)
 					}
 
 #endif
-					No_part: TPR(NO part)
+					No_part:
 					rl_word.obj.part_max--; /* remove the part:             */
 					continue;
 				} else
 					/* Ok - select-part :              */
 					Ok_part: {
-						TPR(OK part)
 
 						if (rl_word.obj.part_end == rl_word.obj.pos_part[rl_word.obj.pos_part_nmb]) /* last part ?  */
 							if (ret = selectobj(&rl_word.obj, bpart, rl_word.part)) /* select best parts-chain,    */
@@ -417,22 +386,17 @@ int16_t ed_conv(struct dict_state * dict, user_voc voc_array[], int16_t voc_no)
 			} /* ==================== end of for loop ========================= */
 		} /* ==================== end of for loop ========================= */
 		Select: ret = selectopt(&rl_word.obj, rl_word.part);/*find opt parts-chain, no matter entire or not*/
-		TPR(selectopt)
 
 		if (ret == Ok) /* best part-chain found                            */
 			Out_obj: {
-				TPR(before outobj)
 				outobj(&rl_word.obj, rl_word.part); /* modify ed, if any best alts differ from originals*/
-TPR			(outobj done)
 		}
 		else
 		{
 			if (ret==No) /* no good words found */
 			SetBlue:
 			{
-				TPR(setblue)
 				setobj_blue (&rl_word.obj); /* the object is to be blue (not reliable) */
-				TPR(setblue done)
 			}
 		}
 

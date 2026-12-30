@@ -85,16 +85,6 @@
 #include "rreccom.h"
 #include "rcorrkegl.h"
 
-// predefined
-#ifdef __PUMA_CPP__
-#define EXTERN
-#define VAL(a)		= a
-#define VAL2(a,b)	= { a,b }
-#else
-#define EXTERN		extern
-#define VAL(a)
-#define VAL2(a,b)
-#endif
 // What the caller sets through PUMA_SetImportData; defined in puma.cpp.
 struct PumaOptions
 {
@@ -147,13 +137,6 @@ struct ProgressFns
 };
 extern ProgressFns progress_fn;
 //allex
-#ifdef _DEBUG
-#ifdef _MSC_VER
-#include<crtdbg.h>
-#endif
-EXTERN _CrtMemState g_dbgMemState;
-
-#endif
 
 
 Bool32 IsUpdate(uint32_t flg);
