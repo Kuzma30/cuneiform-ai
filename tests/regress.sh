@@ -196,6 +196,15 @@ if (cd "$out" && CF_GEOMETRY_NOFORK=1 timeout 300 "$build/cuneiform" -l rus --or
    && grep -q '^pass 2: .*taken from them' "$out/pass2_check.log" && ! grep -q '^pass 2: line' "$out/pass2_check.log"; then
   echo "pass 2 in several processes ok"
 else echo "pass 2 in several processes DIFF"; fail=1; fi
+# A page turned upright is begun as it lies and that reading ended: it and the
+# pages after it read as each does by itself
+if (cd "$out" && set -- upside_png.png sideways_png.png phototest.bmp \
+    && for p; do timeout 60 "$build/cuneiform" -l eng -f text -o "ended_$p.txt" "$p" || exit 1; done \
+    && timeout 100 "$build/cuneiform" -l eng -f text -o ended_all.txt "$@" \
+    && { cat "ended_$1.txt"; printf '\f'; cat "ended_$2.txt"; printf '\f'; cat "ended_$3.txt"; } > ended_each.txt) > "$out/ended.log" 2>&1 \
+   && grep -q '^upside_png.png: turned 180' "$out/ended.log" && cmp -s "$out/ended_all.txt" "$out/ended_each.txt"; then
+  echo "pages after a reading ended ok"
+else echo "pages after a reading ended DIFF"; fail=1; fi
 
 # The language found by reading (no -l), of pages the loop above unpacked,
 # upright and turned

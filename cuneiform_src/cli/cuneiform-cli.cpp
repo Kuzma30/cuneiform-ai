@@ -80,18 +80,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <set>
 #include <map>
 #include <atomic>
+#include <chrono>
+#include <condition_variable>
 #include <mutex>
+#include <system_error>
 #include <thread>
 #ifndef _WIN32
-#include <cerrno>
-#include <fcntl.h>
-#include <csignal>
-#include <sys/wait.h>
-#ifdef __linux__
-#include <sys/prctl.h>
-#endif
-#include <unistd.h>
-#include <dirent.h>
 #include <sys/stat.h>
 #endif
 
@@ -815,7 +809,6 @@ static void setWorkers(size_t n)
     PUMA_SetImportData(PUMA_Word32_Workers, &workers);
 }
 
-#ifndef _WIN32
 // How long a trial reading may take (CF_TRIAL_SECONDS): the recognizer
 // can loop for ever on a page read the wrong way, or in the wrong language.
 static unsigned trialSeconds()
@@ -825,131 +818,135 @@ static unsigned trialSeconds()
     return n > 0 ? (unsigned)n : 60;
 }
 
-// A trial reading's child and the pipe its result comes by. With --jobs
-// several threads read pages, and each may start children. A child must not
-// hold the writing end of another thread's pipe (that thread would wait for
-// the end of its own child's result until this child ends too): pipe, fork
-// and the closing of the parent's writing end are one step, under a lock.
-// The pipe is closed in programs run meanwhile (Python for PDF pages).
-// Processes and not threads: a trial that loops for ever or crashes can be
-// ended without the pages being read beside it.
-struct TrialChild {
-    pid_t pid = -1;	// 0 in the child, -1: there is none
-    int fd = -1;	// the child writes to it, the parent reads
+// A reading that may be told to end before it is done, or by a time. One
+// started by another (parent) ends with it.
+struct ReadingLimit {
+    std::atomic<bool> stop{false};
+    std::chrono::steady_clock::time_point until = std::chrono::steady_clock::time_point::max();
+    std::shared_ptr<ReadingLimit> parent;
+    bool over() const
+    {
+        return stop || std::chrono::steady_clock::now() >= until || (parent && parent->over());
+    }
+};
+static thread_local std::shared_ptr<ReadingLimit> readingLimit;	// this thread's
+
+// The recognizer asks between its steps, and between lines, if it is to go on.
+static Bool32 readingStep(uint32_t, const char *, uint32_t)
+{
+    return !readingLimit || !readingLimit->over();
+}
+
+// Sets the recognizer of the calling thread as the program's options say.
+static std::function<void()> setRecognizer;
+
+// Threads that did not end when told to (the recognizer loops): the program
+// goes on without them, and ends without waiting for them (main).
+static std::atomic<int> abandonedReaders{0};
+
+// Reads in another thread, with a recognizer of its own: that of this thread
+// may be reading, and trial readings leave nothing in it. 'read' runs there; it
+// owns all it uses, for the thread may be abandoned.
+template<class Result> class Reader {
+public:
+    Reader() = default;
+    Reader(Reader &&) = default;
+    ~Reader()
+    {
+        if(thread_.joinable()) {
+            shared_->limit->stop = true;
+            end();
+        }
+    }
+
+    // False if there can be no other thread.
+    bool start(std::function<bool(Result &)> read, unsigned seconds)
+    {
+        shared_ = std::make_shared<Shared>();
+        shared_->limit->until = std::chrono::steady_clock::now() + std::chrono::seconds(seconds);
+        shared_->limit->parent = readingLimit;
+        try {
+            thread_ = std::thread([shared = shared_, read = std::move(read)] {
+                readingLimit = shared->limit;
+                bool ok = false;
+                try {
+                    if(PUMA_Init(0, 0)) {
+                        setRecognizer();
+                        setWorkers(1);	// others read beside it
+                        ok = read(shared->result);
+                    }
+                } catch(const std::exception &) {
+                    ok = false;
+                }
+                PUMA_Done();
+                std::lock_guard<std::mutex> hold(shared->lock);
+                shared->ok = ok;
+                shared->done = true;
+                shared->ended.notify_all();
+            });
+        } catch(const std::system_error &) {
+            return false;
+        }
+        return true;
+    }
+
+    // Waits for the reading; false if it failed or took too long.
+    bool wait(Result &result)
+    {
+        if(!thread_.joinable() || !end() || !shared_->ok)
+            return false;
+        result = std::move(shared_->result);
+        return true;
+    }
+
+private:
+    struct Shared {
+        std::shared_ptr<ReadingLimit> limit = std::make_shared<ReadingLimit>();
+        std::mutex lock;
+        std::condition_variable ended;
+        bool done = false, ok = false;
+        Result result;
+    };
+    bool end()
+    {
+        // told to end at its time, it does so at the recognizer's next step
+        const auto last = shared_->limit->until + std::chrono::seconds(5);
+        std::unique_lock<std::mutex> hold(shared_->lock);
+        if(!shared_->ended.wait_until(hold, last, [&] { return shared_->done; })) {
+            abandonedReaders++;
+            thread_.detach();
+            return false;
+        }
+        hold.unlock();
+        thread_.join();
+        return true;
+    }
+    std::shared_ptr<Shared> shared_;
+    std::thread thread_;
 };
 
-static TrialChild startTrial()
-{
-    static std::mutex lock;
-    TrialChild c;
-    int fds[2];
-    fflush(stdout);
-    fflush(stderr);
-    std::lock_guard<std::mutex> hold(lock);
-    if(pipe(fds) != 0)
-        return c;
-    fcntl(fds[0], F_SETFD, FD_CLOEXEC);
-    fcntl(fds[1], F_SETFD, FD_CLOEXEC);
-    c.pid = fork();
-    if(c.pid == 0) {
-        close(fds[0]);
-        c.fd = fds[1];
-        return c;
-    }
-    close(fds[1]);
-    if(c.pid < 0)
-        close(fds[0]);
-    else
-        c.fd = fds[0];
-    return c;
-}
+// CF_GEOMETRY_NOFORK: all in this thread and process, for debugging
+static bool readsAlone() { return getenv("CF_GEOMETRY_NOFORK") != nullptr; }
 
-// Deletes a folder and what is in it (the trial reading's temporary files).
-static void removeTree(const std::string &path)
-{
-    if(DIR *d = opendir(path.c_str())) {
-        while(dirent *e = readdir(d)) {
-            if(!strcmp(e->d_name, ".") || !strcmp(e->d_name, ".."))
-                continue;
-            std::string p = path + "/" + e->d_name;
-            struct stat st;
-            if(lstat(p.c_str(), &st) == 0 && S_ISDIR(st.st_mode))
-                removeTree(p);
-            else
-                unlink(p.c_str());
-        }
-        closedir(d);
-    }
-    rmdir(path.c_str());
-}
-#endif
-
-// The same in a child process where there is fork(): the recognizer keeps
-// a little of each page for the next (the trial readings would change the
-// result), and a page it fails on, turned the wrong way, takes only the
-// child down. False if the reading fails.
+// The same in another thread. False if the reading fails.
 static bool sampleReadability(const rdoc::Image &img, const char *name, bool whole, long &confirmed, long &letters)
 {
-#ifdef _WIN32
-    return readSample(img, name, whole, confirmed, letters);
-#else
-    // CF_GEOMETRY_NOFORK: in this process, for debugging tools that do not
-    // follow children
-    if(getenv("CF_GEOMETRY_NOFORK"))
+    struct Score { long confirmed = 0, letters = 0; };
+    Reader<Score> reader;
+    auto read = [img, name = std::string(name), whole](Score &s) {
+        return readSample(img, name.c_str(), whole, s.confirmed, s.letters);
+    };
+    if(readsAlone() || !reader.start(read, trialSeconds()))
         return readSample(img, name, whole, confirmed, letters);
-    // the child's temporary files go to a folder of its own, removed after
-    // it (it ends without the recognizer's cleanup)
-    const char *tmp = getenv("TMPDIR");
-    std::string scratch = std::string(tmp && *tmp ? tmp : "/tmp") + "/cuneiform-trial-XXXXXX";
-    if(!mkdtemp(&scratch[0]))
-        scratch.clear();
-    const TrialChild child = startTrial();
-    const pid_t pid = child.pid;
-    if(pid < 0) {
-        if(!scratch.empty())
-            removeTree(scratch);
-        return readSample(img, name, whole, confirmed, letters);
-    }
-    if(pid == 0) {
-        if(!scratch.empty())
-            setenv("TMPDIR", scratch.c_str(), 1);
-        alarm(trialSeconds());	// the recognizer can loop on a page read the wrong way
-        setWorkers(1);	// others read beside it
-        long result[3] = {0, 0, 0};
-        result[0] = readSample(img, name, whole, result[1], result[2]);
-        ssize_t n = write(child.fd, result, sizeof result);
-        _exit(n == (ssize_t)sizeof result ? 0 : 1);	// no exit handlers, no flushing
-    }
-    long result[3] = {0, 0, 0};
-    size_t got = 0;
-    while(got < sizeof result) {
-        ssize_t n = read(child.fd, (char *)result + got, sizeof result - got);
-        if(n < 0 && errno == EINTR)
-            continue;
-        if(n <= 0)
-            break;
-        got += (size_t)n;
-    }
-    close(child.fd);
-    int status = 0;
-    while(waitpid(pid, &status, 0) < 0 && errno == EINTR) {}
-    if(!scratch.empty())
-        removeTree(scratch);
-    if(got != sizeof result || !WIFEXITED(status) || WEXITSTATUS(status) != 0) {
-        if(getenv("CF_DEBUG_GEOMETRY"))
-            fprintf(stderr, "geometry: the trial reading %s %d\n", WIFSIGNALED(status) ? "died of signal" : "exited with",
-                    WIFSIGNALED(status) ? WTERMSIG(status) : WEXITSTATUS(status));
-        return false;	// it failed, or crashed
-    }
-    confirmed = result[1];
-    letters = result[2];
-    return result[0] != 0;
-#endif
+    Score s;
+    if(!reader.wait(s))
+        return false;
+    confirmed = s.confirmed;
+    letters = s.letters;
+    return true;
 }
 
-
-// Reads the page in a language for its words (-l A+B), in a child process
-// where there is fork(), as the trial readings are. False if it fails.
+// Reads the page in a language for its words (-l A+B). False if it fails.
 static bool readWordsHere(const rdoc::Image &img, const char *name, int language, std::vector<PUMA_Word> &words)
 {
     int32_t lang = language, none = -1;
@@ -965,98 +962,16 @@ static bool readWordsHere(const rdoc::Image &img, const char *name, int language
     return ok;
 }
 
+// The same in another thread.
 static bool readWords(const rdoc::Image &img, const char *name, int language, std::vector<PUMA_Word> &words)
 {
-#ifdef _WIN32
-    bool ok = readWordsHere(img, name, language, words);
-#else
-    bool ok = false;
-    if(getenv("CF_GEOMETRY_NOFORK"))
-        ok = readWordsHere(img, name, language, words);
-    else {
-        const char *tmp = getenv("TMPDIR");
-        std::string scratch = std::string(tmp && *tmp ? tmp : "/tmp") + "/cuneiform-trial-XXXXXX";
-        if(!mkdtemp(&scratch[0]))
-            scratch.clear();
-        const TrialChild child = startTrial();
-        const pid_t pid = child.pid;
-        if(pid == 0) {
-            if(!scratch.empty())
-                setenv("TMPDIR", scratch.c_str(), 1);
-            alarm(trialSeconds() * 5);	// a whole page
-            // the words: their number, then each one's letters
-            std::string out;
-            auto put = [&](const void *p, size_t n) { out.append((const char *)p, n); };
-            bool read = readWordsHere(img, name, language, words);
-            uint32_t count = read ? (uint32_t)words.size() : 0;
-            put(&count, sizeof count);
-            for(uint32_t k = 0; k < count; k++) {
-                uint32_t n = (uint32_t)words[k].letters.size();
-                uint8_t known = (words[k].known ? 1 : 0) | (words[k].mended ? 2 : 0);
-                put(&known, 1);
-                put(&n, sizeof n);
-                put(words[k].letters.data(), n * sizeof(PUMA_Letter));
-            }
-            size_t sent = 0;
-            while(read && sent < out.size()) {
-                ssize_t n = write(child.fd, out.data() + sent, out.size() - sent);
-                if(n < 0 && errno == EINTR)
-                    continue;
-                if(n <= 0)
-                    break;
-                sent += (size_t)n;
-            }
-            _exit(read && sent == out.size() ? 0 : 1);
-        }
-        std::string in;
-        if(pid > 0) {
-            char buf[65536];
-            for(;;) {
-                ssize_t n = read(child.fd, buf, sizeof buf);
-                if(n < 0 && errno == EINTR)
-                    continue;
-                if(n <= 0)
-                    break;
-                in.append(buf, (size_t)n);
-            }
-            close(child.fd);
-        }
-        int status = 0;
-        if(pid > 0)
-            while(waitpid(pid, &status, 0) < 0 && errno == EINTR) {}
-        if(!scratch.empty())
-            removeTree(scratch);
-        if(pid < 0)
-            ok = readWordsHere(img, name, language, words);
-        else if(WIFEXITED(status) && WEXITSTATUS(status) == 0) {
-            size_t at = 0;
-            auto get = [&](void *p, size_t n) {
-                if(at + n > in.size())
-                    return false;
-                memcpy(p, in.data() + at, n);
-                at += n;
-                return true;
-            };
-            uint32_t count = 0;
-            ok = get(&count, sizeof count);
-            words.clear();
-            for(uint32_t k = 0; ok && k < count; k++) {
-                PUMA_Word w;
-                uint8_t known = 0;
-                uint32_t n = 0;
-                ok = get(&known, 1) && get(&n, sizeof n) && n < 4096;
-                if(ok) {
-                    w.known = (known & 1) != 0;
-                    w.mended = (known & 2) != 0;
-                    w.letters.resize(n);
-                    ok = get(w.letters.data(), n * sizeof(PUMA_Letter));
-                }
-                words.push_back(w);
-            }
-        }
-    }
-#endif
-    return ok;	// the caller sets the language of the page again
+    Reader<std::vector<PUMA_Word>> reader;
+    auto read = [img, name = std::string(name), language](std::vector<PUMA_Word> &w) {
+        return readWordsHere(img, name.c_str(), language, w);
+    };
+    if(readsAlone() || !reader.start(read, trialSeconds() * 5))	// a whole page
+        return readWordsHere(img, name, language, words);	// the caller sets the language of the page again
+    return reader.wait(words);
 }
 
 // A language's score: the letters of the words its dictionary confirms,
@@ -1070,8 +985,8 @@ static long languageScore(const LanguageTrial &t)
     return t.ok ? t.confirmed + kSpecialWeight * std::min(t.special, t.confirmed) : -1;
 }
 
-// The page read in each of the languages. The readings are trial readings
-// in children that run side by side (a few at a time) where there is fork().
+// The page read in each of the languages: trial readings side by side, in
+// threads (a few at a time).
 struct TrialJob {
     const rdoc::Image *img;
     int language;
@@ -1080,69 +995,24 @@ struct TrialJob {
 static std::vector<LanguageTrial> languageTrials(const std::vector<TrialJob> &jobs, const char *name, int current)
 {
     std::vector<LanguageTrial> trials(jobs.size());
-#ifndef _WIN32
-    if(!getenv("CF_GEOMETRY_NOFORK")) {
-        long cpus = sysconf(_SC_NPROCESSORS_ONLN);
-        size_t width = (size_t)std::max(1L, std::min(cpus, 8L));
-        const char *tmp = getenv("TMPDIR");
+    if(!readsAlone()) {
+        const size_t width = std::max(1u, std::min(std::thread::hardware_concurrency(), 8u));
         for(size_t first = 0; first < jobs.size(); first += width) {
-            struct Child { pid_t pid; int fd; std::string scratch; };
-            std::vector<Child> children;
-            size_t last = std::min(jobs.size(), first + width);
-            for(size_t k = first; k < last; k++) {
-                std::string scratch = std::string(tmp && *tmp ? tmp : "/tmp") + "/cuneiform-trial-XXXXXX";
-                if(!mkdtemp(&scratch[0]))
-                    scratch.clear();
-                const TrialChild child = startTrial();
-                if(child.pid == 0) {
-                    if(!scratch.empty())
-                        setenv("TMPDIR", scratch.c_str(), 1);
-                    alarm(trialSeconds());	// or in a language it is not in
-                    setWorkers(1);	// the others read beside it
-                    int32_t language = jobs[k].language;
+            const size_t last = std::min(jobs.size(), first + width);
+            std::vector<Reader<LanguageTrial>> readers(last - first);
+            for(size_t k = first; k < last; k++)
+                readers[k - first].start([img = *jobs[k].img, language = (int32_t)jobs[k].language,
+                                          name = std::string(name)](LanguageTrial &t) mutable {
                     PUMA_SetImportData(PUMA_Word32_Language, &language);
-                    LanguageTrial result;
-                    result.ok = readSample(*jobs[k].img, name, false, result.confirmed, result.letters, &result);
-                    ssize_t n = write(child.fd, &result, sizeof result);
-                    _exit(n == (ssize_t)sizeof result ? 0 : 1);
-                }
-                if(child.pid < 0) {
-                    if(!scratch.empty())
-                        removeTree(scratch);
-                    children.push_back({-1, -1, ""});
-                    continue;
-                }
-                children.push_back({child.pid, child.fd, scratch});
-            }
-            for(size_t k = first; k < last; k++) {
-                Child &c = children[k - first];
-                if(c.pid < 0)
-                    continue;
-                LanguageTrial result;
-                size_t got = 0;
-                while(got < sizeof result) {
-                    ssize_t n = read(c.fd, (char *)&result + got, sizeof result - got);
-                    if(n < 0 && errno == EINTR)
-                        continue;
-                    if(n <= 0)
-                        break;
-                    got += (size_t)n;
-                }
-                close(c.fd);
-                int status = 0;
-                while(waitpid(c.pid, &status, 0) < 0 && errno == EINTR) {}
-                if(!c.scratch.empty())
-                    removeTree(c.scratch);
-                if(got == sizeof result && WIFEXITED(status) && WEXITSTATUS(status) == 0)
-                    trials[k] = result;
-                else if(getenv("CF_DEBUG_LANGUAGE"))
-                    fprintf(stderr, "language: the trial in %s %s\n", language_code(jobs[k].language),
-                            WIFSIGNALED(status) ? "was stopped or crashed" : "failed");
-            }
+                    t.ok = readSample(img, name.c_str(), false, t.confirmed, t.letters, &t);
+                    return t.ok;
+                }, trialSeconds());
+            for(size_t k = first; k < last; k++)
+                if(!readers[k - first].wait(trials[k]) && getenv("CF_DEBUG_LANGUAGE"))
+                    fprintf(stderr, "language: the trial in %s failed or was stopped\n", language_code(jobs[k].language));
         }
         return trials;
     }
-#endif
     for(size_t k = 0; k < jobs.size(); k++) {
         int32_t language = jobs[k].language;
         PUMA_SetImportData(PUMA_Word32_Language, &language);
@@ -1358,136 +1228,6 @@ static rdoc::Binarization binarizeAs(int method)
         : method == BinarizeOtsu ? rdoc::Binarization::Otsu : rdoc::Binarization::Auto;
 }
 
-// The page read as it lies while its skew is measured and trial readings tell
-// whether it is upright (normalizeGeometry). It nearly always stays as it is,
-// and is then read already. The reading runs in a child, a copy of the program
-// that goes on as if nothing were to be done and finishes the program's work:
-// a page lying the wrong way can make the recognizer loop or crash, and leaves
-// something of itself in it. The child says and writes nothing before it hears
-// that the page is right (await); else it is ended, and the page is turned or
-// straightened and read here, as without it.
-class ReadingAhead {
-public:
-    explicit ReadingAhead(bool wanted) : wanted_(wanted) {}
-    ReadingAhead(const ReadingAhead &) = delete;
-    ReadingAhead &operator=(const ReadingAhead &) = delete;
-    ~ReadingAhead() { stop(); }
-
-    // True in the child: go on with the page as it is.
-    bool start()
-    {
-#ifndef _WIN32
-        if(!wanted_ || getenv("CF_GEOMETRY_NOFORK"))
-            return false;
-        wanted_ = false;
-        if(pipe(fds_) != 0)
-            return false;
-        // the child's temporary files, for it may be ended at any time
-        const char *tmp = getenv("TMPDIR");
-        scratch_ = std::string(tmp && *tmp ? tmp : "/tmp") + "/cuneiform-ahead-XXXXXX";
-        if(!mkdtemp(&scratch_[0]))
-            scratch_.clear();
-        cout.flush();
-        cerr.flush();
-        fflush(stdout);
-        fflush(stderr);
-        const pid_t parent = getpid();
-        pid_ = fork();
-        if(pid_ == 0) {
-            close(fds_[1]);
-#ifdef __linux__
-            // it does not outlive the program, when that is killed
-            prctl(PR_SET_PDEATHSIG, SIGKILL);
-#endif
-            if(getppid() != parent)
-                _exit(1);
-            if(!scratch_.empty())
-                setenv("TMPDIR", scratch_.c_str(), 1);
-            scratch_.clear();	// the parent removes it
-            child_ = true;
-            return true;
-        }
-        if(pid_ < 0)
-            clean();
-#endif
-        return false;
-    }
-
-    // In the child, the page read: returns when that was the page to read.
-    void await()
-    {
-#ifndef _WIN32
-        if(!child_)
-            return;
-        char go = 0;
-        ssize_t n;
-        do
-            n = read(fds_[0], &go, 1);
-        while(n < 0 && errno == EINTR);
-        if(n != 1)
-            _exit(1);	// the parent is gone
-        close(fds_[0]);
-        child_ = false;
-#endif
-    }
-
-    // In the parent, the page stays as it is: the child finishes. If it does not
-    // (it crashed), the page is to be read here.
-    void accept()
-    {
-#ifndef _WIN32
-        if(pid_ <= 0)
-            return;
-        // (this process holds the reading end too: no SIGPIPE)
-        bool told = write(fds_[1], "g", 1) == 1;
-        if(!told)
-            kill(pid_, SIGKILL);
-        int status = 0;
-        pid_t got;
-        while((got = waitpid(pid_, &status, 0)) < 0 && errno == EINTR) {}
-        if(told && got == pid_ && WIFEXITED(status)) {
-            finished = true;
-            exitCode = WEXITSTATUS(status);
-        }
-        pid_ = -1;
-        clean();
-#endif
-    }
-
-    // In the parent: the child, if there is one, reads what is not to be read.
-    void stop()
-    {
-#ifndef _WIN32
-        if(pid_ <= 0)
-            return;
-        kill(pid_, SIGKILL);
-        while(waitpid(pid_, nullptr, 0) < 0 && errno == EINTR) {}
-        pid_ = -1;
-        clean();
-#endif
-    }
-
-    bool finished = false;	// the child did the program's work:
-    int exitCode = 0;	// how it ended
-
-private:
-    bool wanted_;
-#ifndef _WIN32
-    void clean()
-    {
-        close(fds_[0]);
-        close(fds_[1]);
-        if(!scratch_.empty())
-            removeTree(scratch_);
-        scratch_.clear();
-    }
-    pid_t pid_ = -1;	// in the parent
-    bool child_ = false;	// this is the child, and has not heard yet
-    int fds_[2] = {-1, -1};
-    std::string scratch_;
-#endif
-};
-
 static void normalizeGeometry(rdoc::Image &img, const Geometry &g, const char *name, std::string &done)
 {
     done.clear();
@@ -1593,6 +1333,59 @@ static void normalizeGeometry(rdoc::Image &img, const Geometry &g, const char *n
     }
 }
 
+// The page read as it lies while another thread measures its skew and trial
+// readings there tell whether it is upright (normalizeGeometry). It nearly
+// always stays as it is, and is then read already; else that reading is told to
+// end, and the page is read again, turned or straightened.
+class ReadingAhead {
+public:
+    ReadingAhead() = default;
+    ReadingAhead(const ReadingAhead &) = delete;
+    ReadingAhead &operator=(const ReadingAhead &) = delete;
+    ~ReadingAhead() { readingLimit = before_; }
+
+    // False if there can be no other thread.
+    bool start(const rdoc::Image &img, const Geometry &g, const char *name)
+    {
+        auto own = std::make_shared<ReadingLimit>();
+        own->parent = before_;
+        started_ = geometry_.start([img = rdoc::Image(img), g, name = std::string(name), own](Found &f) mutable {
+            normalizeGeometry(img, g, name.c_str(), f.done);
+            if(!f.done.empty()) {
+                f.img = std::move(img);
+                own->stop = true;
+            }
+            return true;
+        }, trialSeconds() * 20);	// many trial readings
+        if(started_)
+            readingLimit = own;	// for what this thread reads now
+        return started_;
+    }
+
+    // The page read: true if another was to be read, which img is then, and done
+    // says what was done to it.
+    bool changed(rdoc::Image &img, std::string &done)
+    {
+        if(!started_)
+            return false;
+        started_ = false;
+        Found f;
+        const bool found = geometry_.wait(f);
+        readingLimit = before_;
+        if(!found || f.done.empty())
+            return false;
+        img = std::move(f.img);
+        done = f.done;
+        return true;
+    }
+
+private:
+    struct Found { rdoc::Image img; std::string done; };	// done: empty if it stays as it is
+    std::shared_ptr<ReadingLimit> before_ = readingLimit;
+    bool started_ = false;
+    Reader<Found> geometry_;
+};
+
 #ifdef _WIN32
 #include <fcntl.h>
 #include <io.h>
@@ -1611,7 +1404,7 @@ static void windowsSetup() {
 }
 #endif
 
-int main(int argc, char **argv) {
+static int run(int argc, char **argv) {
 #ifdef _WIN32
     windowsSetup();
 #endif
@@ -1907,7 +1700,11 @@ int main(int argc, char **argv) {
         PUMA_SetImportData(PUMA_Bool32_OneColumn, &onecolumn);
         PUMA_SetImportData(PUMA_Bool32_PreserveLineBreaks, &keepLines);
     };
-    setOptions();
+    setRecognizer = [&] {
+        setOptions();
+        PUMA_SetImportData(PUMA_FNPUMA_ProgressStep, (void *)readingStep);
+    };
+    setRecognizer();
 
     // a page loaded was shrunk by this (1: as it is), and from this size
     struct LoadedSize {
@@ -2011,7 +1808,11 @@ int main(int argc, char **argv) {
         PUMA_SetImportData(PUMA_Word32_Language, &langcode);
         PUMA_SetImportData(PUMA_Word32_SecondLanguage, &secondLanguage);
     };
-    setLanguage();
+    setRecognizer = [&, setOther = setRecognizer] {
+        setOther();
+        setLanguage();
+    };
+    setRecognizer();
 
     rdoc::Document doc;
     {
@@ -2036,15 +1837,16 @@ int main(int argc, char **argv) {
         bool hasPage = false;
         rdoc::Page page;	// hasPage: for the document
         string part;	// or the file of its output
-        ostringstream out, errs;	// --jobs, readAhead: what it said
-        bool finished = false;	// ReadingAhead's child did the rest of the program
-        int exitCode = 0;
+        ostringstream out, errs;	// --jobs: what it said
     };
 
-    // One page is read while its skew and the way up it lies are looked for
-    // (ReadingAhead). Of several, --jobs reads some at the same time.
-    const bool readAhead = pages.size() == 1 && (geometry.orientation || geometry.deskew) && !geometry.rotate && !prepareOnly
-        && savePrefix.empty() && std::thread::hardware_concurrency() > 1;
+    if(outputformat == PUMA_TORTF && !docOut)
+        jobs = 1;	// each page is added to the document the recognizer holds
+    jobs = std::min(jobs, std::max<size_t>(pages.size(), 1));
+    // Pages read one after another are read while their skew and the way up
+    // they lie are looked for (ReadingAhead); --jobs reads other pages then.
+    const bool readAhead = jobs == 1 && (geometry.orientation || geometry.deskew) && !geometry.rotate && !prepareOnly
+        && savePrefix.empty() && !readsAlone() && std::thread::hardware_concurrency() > 1;
 
     // Reads page n in the recognizer of this thread. It says what it does on
     // out and errs, and changes nothing the other pages use.
@@ -2092,32 +1894,24 @@ int main(int argc, char **argv) {
         }
 
         // the zones were marked on the page as it is: not straightened or turned
-        ReadingAhead ahead(readAhead);
-        if(pageZones.empty()) {
-            string geometryDone;
-            if(!ahead.start()) {	// (the child reads the page as it is)
-                normalizeGeometry(img, geometry, infilename, geometryDone);
-                if(geometryDone.empty())
-                    ahead.accept();
-                else
-                    ahead.stop();
-            }
-            if(ahead.finished) {
-                result.finished = true;
-                result.exitCode = ahead.exitCode;
+        ReadingAhead ahead;
+        string geometryDone;
+        auto sayGeometry = [&] {
+            if(geometryDone.empty())
                 return;
-            }
-            if(!geometryDone.empty()) {
-                if(inputs.size() > 1)
-                    out << infilename << ": ";
-                out << geometryDone << "\n";
-            }
+            if(inputs.size() > 1)
+                out << infilename << ": ";
+            out << geometryDone << "\n";
+        };
+        if(pageZones.empty() && !(readAhead && ahead.start(img, geometry, infilename))) {
+            normalizeGeometry(img, geometry, infilename, geometryDone);
+            sayGeometry();
         }
-
-        // grey and colour pages: made black and white here (--binarize)
-        if(!binarizeOwn(binarize) && img.Bits() != 1) {
-            img = rdoc::Binarize(img, binarizeAs(binarize));
-        }
+        auto binarizePage = [&] {
+            if(!binarizeOwn(binarize) && img.Bits() != 1)
+                img = rdoc::Binarize(img, binarizeAs(binarize));
+        };
+        binarizePage();
 
         // --save-pages: the page (or a zone of it, 'part') as the recognizer gets it
         char pageName[32];
@@ -2138,7 +1932,7 @@ int main(int argc, char **argv) {
         };
 
         // reads 'image' in the language(s): PUMA left open on it
-        auto recognize = [&](const rdoc::Image &image) {
+        auto recognize = [&](const rdoc::Image &image, ostream &errs) {
             // -l A+B: the page read in the other languages first, for their words
             std::vector<std::vector<PUMA_Word>> otherWords;
             for(int lang : languages.others) {
@@ -2200,7 +1994,7 @@ int main(int argc, char **argv) {
                 // (PUMA keeps the image it reads till it is closed)
                 rdoc::Image only = rdoc::KeepRect(img, z.left, z.top, z.width, z.height);
                 savePage(only, zonePart);
-                if(!recognize(only))
+                if(!recognize(only, errs))
                     continue;
                 saveRead(zonePart);
                 rdoc::Page part;
@@ -2245,8 +2039,17 @@ int main(int argc, char **argv) {
             result.ok = true;
             return;
         }
-        const bool recognized = recognize(img);
-        ahead.await();	// nothing was said or written before this
+        ostringstream readErrs;	// of no interest if this was not the page to read
+        bool recognized = recognize(img, readErrs);
+        if(ahead.changed(img, geometryDone)) {
+            if(recognized)
+                PUMA_XClose();
+            readErrs.str("");
+            sayGeometry();
+            binarizePage();
+            recognized = recognize(img, readErrs);
+        }
+        errs << readErrs.str();
         if(!recognized)
             return;
         saveRead("");
@@ -2324,12 +2127,9 @@ int main(int argc, char **argv) {
     };
 
     bool stopped = false;
-    if(outputformat == PUMA_TORTF && !docOut)
-        jobs = 1;	// each page is added to the document the recognizer holds
-    jobs = std::min(jobs, std::max<size_t>(pages.size(), 1));
 #ifndef _WIN32
     // The processors the pages leave free help each page
-    const size_t workers = getenv("CF_GEOMETRY_NOFORK") ? 1
+    const size_t workers = readsAlone() ? 1
         : std::max<size_t>(1, std::min<size_t>(std::thread::hardware_concurrency() / jobs, kMaxWorkers));
 #else
     const size_t workers = 1;
@@ -2338,16 +2138,7 @@ int main(int argc, char **argv) {
     if(jobs == 1) {
         for(size_t n = 0; n < pages.size() && !stopped; n++) {
             PageResult result;
-            if(readAhead) {
-                processPage(n, result, result.out, result.errs);
-                if(result.finished) {
-                    PUMA_Done();
-                    return result.exitCode;
-                }
-                cout << result.out.str() << flush;
-                cerr << result.errs.str() << flush;
-            } else
-                processPage(n, result, cout, cerr);
+            processPage(n, result, cout, cerr);
             stopped = !takePage(n, result);
         }
     } else {
@@ -2386,8 +2177,7 @@ int main(int argc, char **argv) {
                     cerr << "PUMA_Init failed in a thread of --jobs.\n";
                     return;
                 }
-                setOptions();
-                setLanguage();
+                setRecognizer();
                 setWorkers(workers);
                 work();
                 PUMA_Done();
@@ -2426,5 +2216,16 @@ int main(int argc, char **argv) {
         return 1;
     }
 
+    return rc;
+}
+
+int main(int argc, char **argv) {
+    const int rc = run(argc, argv);
+    if(abandonedReaders) {	// they still read: nothing they use may be taken from them
+        cout.flush();
+        cerr.flush();
+        fflush(nullptr);
+        std::_Exit(rc);
+    }
     return rc;
 }

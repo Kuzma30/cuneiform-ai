@@ -173,10 +173,9 @@ On Windows itself, in an MSYS2 UCRT64 shell (https://www.msys2.org):
 and then copy the datafiles folder beside build\cuneiform.exe (or set
 CF_DATADIR).
 
-On Windows all pages are read in one process (with --jobs in several
-threads of it): there is no fork(), so the trial readings (orientation, language) run in the
-program itself, and a page cannot be stopped after a time limit. Visual
-Studio (MSVC) builds are not maintained.
+On Windows there is no fork(): the second pass over the lines of a page
+runs in one process there. Trial readings (orientation, language) run in
+threads, as elsewhere. Visual Studio (MSVC) builds are not maintained.
 
 
 Further info on configuration and running
@@ -329,10 +328,11 @@ and 7 with 8 on a processor of 4 cores (8 threads), and 71, 100, 148 and
 and are read one after another. The PDF pages PyMuPDF draws are drawn one
 at a time.
 
-A single page is read faster too when there are several processors: part of
+With several processors pages read one after another are read faster too:
+a page is read while its skew and orientation are looked for, and part of
 the work on its lines is shared among copies of the program (fork; not on
-Windows). With --jobs only the processors the pages leave free do so. The
-result is the same.
+Windows). With --jobs other pages are read meanwhile, and only the
+processors they leave free share the lines. The result is the same.
 
 PDF files are decoded by Cuneiform's own reader, which takes the scanned
 image of each page. --pdf-decoder chooses another way:
