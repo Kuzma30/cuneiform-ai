@@ -412,7 +412,7 @@ static bool pen_down_f(const cell *C, uchar chr, int16_t dn, int16_t b3, int16_t
     if (lbs.Nb3<=0) break;
     if ((i=cpsf(bot-b3)) < 0) return false;
     if (i > 7) break;
-    if (memchr("[]{}",chr,4))
+    if (memchr("[]{}",chr,4) && i < 7)	// (ftd3 has 8, as in pen_down_u)
      i++;
     pen_dn=ftd3[i]; break;
    case 4:
@@ -564,6 +564,7 @@ static bool pen_upper_f(const cell *C, uchar chr, uchar dflag, int16_t up, int16
     if (i <= 3)
     { int j1;
       j1 = (j <= 5)? j:5;
+      if (j1 < 0) j1 = 0;	// b2 above b1: not a row of the table
       pen_up=ftu3[j1][i];
     }
     //if ((Nb1>0) && (j > 4) && (top <= (b1+2)))
@@ -901,6 +902,7 @@ static bool pen_upper_u(const cell *C, uchar chr, uchar dflag, int16_t up, int16
     if (i <= 3)
     { int j1;
       j1 = (j <= 5)? j:5;
+      if (j1 < 0) j1 = 0;	// b2 above b1: not a row of the table
       pen_up=ptu3[j1][i];
     }
     if ((lbs.Nb1>0) && (j > 5) && (top <= (b1+2)))
