@@ -813,15 +813,15 @@ char buf[200],tmp[200];
   if(r_abris[i] >  extr1 ){ extr1=r_abris[i]; ln = i; }
   if(r_abris[i] >= extr1 ) ln1 = i;
   }
-  if(abs((ln+ln1)/2 -  h/2) >  h/3 ) goto err;
+  if(abs((ln+ln1)/2 -  h/2) >  h/3 ) return 0;
 
-  if( d<0? r_abris[(ln+ln1)/2] == w : l_abris[(ln+ln1)/2] == 0 ) goto err;
+  if( d<0? r_abris[(ln+ln1)/2] == w : l_abris[(ln+ln1)/2] == 0 ) return 0;
 
   h1 = ln-i1;
   tanx =((d<0)? l_abris[i1] : w-r_abris[i1]) ;
   tany =h1;
-  if(tany==0) goto err;
-  if((ln1-ln)*4 > h) goto err;   // may be curve
+  if(tany==0) return 0;
+  if((ln1-ln)*4 > h) return 0;   // may be curve
 
   for(i=i1,sum1=0;i < ln ;i++)
 
@@ -841,12 +841,12 @@ char buf[200],tmp[200];
   if(r_abris[i] >= extr1 ){ extr1=r_abris[i]; ln = i; }
   if(r_abris[i] >  extr1 ) ln1 = i;
   }
-  if(abs((ln+ln1)/2 -  h/2) >  h/3 ) goto err;
+  if(abs((ln+ln1)/2 -  h/2) >  h/3 ) return 0;
    h2 = i2-ln;
   tanx =((d<0)? l_abris[i2] : w-r_abris[i2]) ;
   tany =h2;
-  if(tany==0) goto err;
-  if((ln-ln1)*4 > h) goto err; //  may be curve
+  if(tany==0) return 0;
+  if((ln-ln1)*4 > h) return 0; //  may be curve
 
   for(i=ln,sum2=0;i <= i2 ;i++)
    sum2 += ((i-ln)*tanx/tany) - ((d<0)? l_abris[i] : w-r_abris[i]);
@@ -857,12 +857,7 @@ char buf[200],tmp[200];
    sum1 = h1 < sizeof(dh1)/sizeof(dh1[0]) ? abs(sum1) <= dh1[h1] : abs(sum1*3) < h1; // make var sum logical
    strcat(buf,"\n Quockets2 ");
    strcat(buf,sum1&&sum2 ? " Yes" : " No");
-   if( abs(h1-h2) > MIN(h1,h2)/2) goto err;
-   goto snp;
-   err:
-   strcpy(buf,"Error or no quockets");
-   sum1=0;sum2=0;
-   snp:
+   if( abs(h1-h2) > MIN(h1,h2)/2) return 0;
 
 return (sum1 && sum2);
 }
@@ -1003,7 +998,7 @@ thread_local static int16_t nstickLP;
 uint16_t check_pl( cell * c, cell * ci,uchar let,struct rst * const rst )
 {
 char  maxL=0,maxR=0;
-int16_t i,j1,j2,j,sym,nInvest;
+int16_t i,j1,j2,j,sym,nInvest=0;
 uint16_t penL=0,penP=0,pen=0,top=0,meanLetter,meanLetter0;
 uint16_t left=0,right=0,mean=0,D_X;
 int16_t begin0,begin;
@@ -1012,6 +1007,39 @@ MN *mn;
 cell * cc=NULL;
 int16_t dx,dy;
 int16_t pen_serif = 0;
+
+// limit the penalties and take the one of the letter
+auto result = [&]() -> uint16_t
+{
+if( penP > 80 )
+  penP = 80;
+if( penL > 80 )
+  penL = 80;
+if( maxR > 0 )
+  {
+  if( 2*(maxL-maxR) < 3*(nInvest+1) )
+    {
+    penP = 0;
+    }
+  else if( 2*(maxL-maxR) == 3*(nInvest+1) )
+    {
+    if( penP > 20 )
+      penP = 20;
+    if( penL > 40 )
+      penL = 40;
+    }
+   }
+
+switch( let )
+  {
+  case (uchar)'\xaf':  case (uchar)'\x8f':
+    return  penP+pen_serif;
+  case (uchar)'\xab':  case (uchar)'\x8b':
+    return  penL;
+  }/* switch let */
+
+return pen;
+};
 
 dx = rst->w;   dy = rst->h;   RASTR=rst->raster;
 D_X = (dx+7)>>3;
@@ -1023,13 +1051,13 @@ if( !(c->pos_inc&erect_rot) )
   if( (stick[0].incl >= 400) && (stick[1].incl <= 100) )
     {
     penP = 80;
-    goto  retPL;
+    return result();
     }
 //for  П  if  ...
 if( (stick[0].w >= 5) && (stick[0].incl <= 0 ) && (stick[0].bot >= 0) )
   {
   penL = 80;
-  goto  retPL;
+  return result();
   }
 
 if( stick[0].incl <= stick[1].incl )
@@ -1120,13 +1148,13 @@ if( stick[0].incl <= stick[1].incl )
    if( !left && !right )
     {
     penL = 80;
-    goto  retPL;
+    return result();
     }
 
    if( !left )
     {
     penL = 80;
-    goto  retPL;
+    return result();
     }
 
    if( !right )
@@ -1136,14 +1164,14 @@ if( stick[0].incl <= stick[1].incl )
       if( (stick[0].w > 3) && (left > 3*nInvest) )
         {
         penP = !(c->pos_inc&erect_rot) ? 80 : 20;
-        goto  retPL;
+        return result();
         }
       if( (stick[0].w <= 3) && (left > 2*nInvest) )
         {
         // Oleg : ERECTION conditions : 09-08-95 08:33pm
         if( !(c->pos_inc&erect_rot) ) // 3 left vertical points ? маразм
           penP = !(c->pos_inc&erect_rot) ? 80 : 20;
-        goto  retPL;
+        return result();
         }
       }
 
@@ -1158,19 +1186,19 @@ if( stick[0].incl <= stick[1].incl )
         penL = 60;
         }
       }
-    goto  retPL;
+    return result();
     }
 
   if( (left - right) < 3*nInvest )
     {// left  is  musor
     penL = 40;
-    goto  retPL;
+    return result();
     }
 
   if( (right >= 3*nInvest/2) && (3*top >= 2*left) )
     {// right is  serif
     penL = 60;
-    goto  retPL;
+    return result();
     }
 
   sym = 256*left/right;
@@ -1183,7 +1211,7 @@ if( stick[0].incl <= stick[1].incl )
     penL = 500-sym;
     }
 
-  goto  retPL;
+  return result();
   } // end of sample stick[0].incl <= stick[1].incl : ||, //
 
 // stick[0].incl > stick[1].incl : /|
@@ -1221,7 +1249,7 @@ if( nstickLP != 2 )
     if(  stick[0].bot <= -2 )
       {
       penP = 20;
-      goto  retPL;
+      return result();
       }
     }
    return 0;  // error or  inproper number of sticks
@@ -1290,13 +1318,13 @@ for(RAST=RASTR+(dy-1)*D_X,i=0;i<nInvest;i++,RAST-=D_X)
 if( !left && !right )
   {
   penL = 80;
-  goto  retPL;
+  return result();
   }
 
 if( !left )
   {
   penL = 80;
-  goto  retPL;
+  return result();
   }
 
 if( !right )
@@ -1306,12 +1334,12 @@ if( !right )
     if( (stickLP[0].w > 3) && (left > 3*nInvest) )
       {
       penP = (!(c->pos_inc&erect_rot)) ? 80 : 20;
-      goto  retPL;
+      return result();
       }
     if( (stickLP[0].w <= 3) && (left > 2*nInvest) )
       {
       penP = (!(c->pos_inc&erect_rot)) ? 80 : 20;
-      goto  retPL;
+      return result();
       }
     }
   if( !((c->pos_inc&erect_rot) && maxL<4 && maxR<3) )
@@ -1325,19 +1353,19 @@ if( !right )
       penL = 60;
       }
     }
-   goto  retPL;
+   return result();
    }
 
 if( (left - right) < 3*nInvest )
   {// left  is  musor
   penL = 40;
-  goto  retPL;
+  return result();
   }
 
 if( (right >= 3*nInvest/2) && (3*top >= 2*left) )
   {// right is  serif
   penL = 60;
-  goto  retPL;
+  return result();
   }
 
 sym = 256*left/right;
@@ -1350,35 +1378,7 @@ else
   penL = 500-sym;
   }
 
-retPL:
-if( penP > 80 )
-  penP = 80;
-if( penL > 80 )
-  penL = 80;
-if( maxR > 0 )
-  {
-  if( 2*(maxL-maxR) < 3*(nInvest+1) )
-    {
-    penP = 0;
-    }
-  else if( 2*(maxL-maxR) == 3*(nInvest+1) )
-    {
-    if( penP > 20 )
-      penP = 20;
-    if( penL > 40 )
-      penL = 40;
-    }
-   }
-
-switch( let )
-  {
-  case (uchar)'\xaf':  case (uchar)'\x8f':
-    return  penP+pen_serif;
-  case (uchar)'\xab':  case (uchar)'\x8b':
-    return  penL;
-  }/* switch let */
-
-return pen;
+return result();
 }/*check_pl*/
 
 uint16_t check_tg( cell * c, uchar let, puchar RASTR, int16_t dx, int16_t dy )
@@ -2144,8 +2144,9 @@ if( n_3>j-3 )
 	{
 	up_n_signum=down_n_signum=similar_n=0;
   similar_i=3*30;
-	goto calc_prob;
 	}
+else
+{
 
 stair=similar_n=similar_i=0;
 if( up_n_signum==0 || dest_foot-dop<3 )
@@ -2256,8 +2257,8 @@ if( stair+up_stair>6 ||
         }
 stair += up_stair;
 }
+}
 
-calc_prob:;
 p = triangle_top(raster,w,h,foot_wid) && triangle_bottom(raster,w,h,foot_wid) ;
 
 switch( let )
@@ -2654,7 +2655,7 @@ interval *in;
      if(c)
  gaps = ((c_comp*)c->env)->nl - ((c_comp*)c->env)->begs - ((c_comp*)c->env)->ends + 1;
  if( let == (uchar)'\xa0' && gaps == 1 && c->recsource & c_rs_ev )
-        goto ret; // I trust events
+        return 0; // I trust events
     if(!abris_online){  calc_abris((puchar)segm,h); abris_online=TRUE;  }
 if(!diff_st.broken_flag){
 if(c && let != (uchar)'\xa0' && check_bend_up(c)){ pen_v+=80; pen_z+=80;pen_ie+=80; }
@@ -2719,7 +2720,6 @@ if( c && !check_bend_dn(c) && corner_type(corners[3]) == CURVE) pen_a += 60;
 for(i=h/5+1,cnt=0;i< 2*h/3;i++)
  if(l_abris[i] - l_abris[i-1] > 2 ) cnt++;
   if(cnt > 0) pen_e += cnt*40;
-ret:
  // get out result
     switch(let){
     case (uchar)'\xa0'  : return pen_a;
@@ -3014,16 +3014,13 @@ int16_t     dist;
 
 c = cl->prevl;
 if( c )
+    { // (otherwise: stick first in line)
     dist = cl->col - (c->col + c->w);
-else
-    goto kill; // stick first in line
+    if( memchr("\xec\x9c\x9a\xea",c->vers[0].let,4) &&
+        c->vers[0].prob > 12 && dist < c->w )
+        return 0;
+    }
 
-if( memchr("\xec\x9c\x9a\xea",c->vers[0].let,4) &&
-    c->vers[0].prob > 12 && dist < c->w )
-    return 0;
-else
-goto kill;
-kill:
 sc = *cl;
 stick_center_study(&sc,&glc,1);
 if( !(cl->pos_inc&erect_rot) )

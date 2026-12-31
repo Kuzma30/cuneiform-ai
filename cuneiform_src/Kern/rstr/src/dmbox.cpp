@@ -128,57 +128,44 @@ static void make_box_raster5x3(PWORD matr, c_comp * cp,
  w2 = w + w;
  w3 = w + w2;
  w4 = w + w3;
-next_line:
- r3 = (lp->row + cp->upper - row) * 3;
- row_rest = h - r3 % h; pm = matr + (r3/h)*5;
- ip = (interval *)(lp+1);
+ do
+ {
+  r3 = (lp->row + cp->upper - row) * 3;
+  row_rest = h - r3 % h; pm = matr + (r3/h)*5;
+  ip = (interval *)(lp+1);
 
- while (ip->l)
-  {
-//              Count segment dispersion
-   xe = ip->e * 5 + add_col; xs = xe - (ip++)->l * 5;
-   s1 = s2 = s3 = s4 = s5 = 0;
-   if (xs < w)
-    {
-     if (xe <= w) { s1 = xe - xs; goto fint; }
-     s1 = w - xs; xs = w; goto sec_cell;
-    }
-   if (xs < w2)
-    {
-sec_cell:
-     if (xe <= w2) {s2 = xe - xs; goto fint; }
-     s2 = w2 - xs; xs = w2; goto thr_cell;
-    }
-   if (xs < w3)
-    {
-thr_cell:
-     if (xe <= w3) {s3 = xe - xs; goto fint; }
-     s3 = w3 - xs; xs = w3; goto fou_cell;
-    }
-   if (xs < w4)
-    {
-fou_cell:
-     if (xe <= w4) {s4 = xe - xs; goto fint; }
-     s4 = w4 - xs; s5 = xe - w4;
-    }
-   else s5 = xe - xs;
-fint:;
+  while (ip->l)
+   {
+ //              Count segment dispersion
+    xe = ip->e * 5 + add_col; xs = xe - (ip++)->l * 5;
+    s1 = s2 = s3 = s4 = s5 = 0;
+    // the parts of the segment in the 5 columns
+    if (xs < w)
+     { s1 = MIN(xe,w) - xs; xs += s1; }
+    if (xs < w2)
+     { s2 = MIN(xe,w2) - xs; xs += s2; }
+    if (xs < w3)
+     { s3 = MIN(xe,w3) - xs; xs += s3; }
+    if (xs < w4)
+     { s4 = MIN(xe,w4) - xs; xs += s4; }
+    s5 = xe - xs;
 
-//      Add segment to box raster
-   if ((row_rest -= 3) >= 0)
-    { *pm += s1*3; *(pm+1) += s2*3; *(pm+2) += s3*3; *(pm+3) += s4*3; *(pm+4) += s5*3; continue; }
-   p = pm; pm+=5; row_rest+=h;
-   switch (h - row_rest)
-    {
-     case 1: *pm += s1; *(pm+1) += s2; *(pm+2) += s3; *(pm+3) += s4; *(pm+4) += s5;
-     *p += s1*2; *(p+1) += s2*2; *(p+2) += s3*2; *(p+3) += s4*2; *(p+4) += s5*2;  break;
-     case 2: *pm += s1*2; *(pm+1) += s2*2; *(pm+2) += s3*2;  *(pm+3) += s4*2; *(pm+4) += s5*2;
-     *p += s1; *(p+1) += s2; *(p+2) += s3;  *(p+3) += s4; *(p+4) += s5; break;
-     case 3: *pm += s1*3; *(pm+1) += s2*3; *(pm+2) += s3*3; *(pm+3) += s4*3; *(pm+4) += s5*3; break;
-    }
-  }
- lp = (lnhead *)((puchar)lp + lp->lth);
- if (lp->lth != 0) goto next_line;
+ //      Add segment to box raster
+    if ((row_rest -= 3) >= 0)
+     { *pm += s1*3; *(pm+1) += s2*3; *(pm+2) += s3*3; *(pm+3) += s4*3; *(pm+4) += s5*3; continue; }
+    p = pm; pm+=5; row_rest+=h;
+    switch (h - row_rest)
+     {
+      case 1: *pm += s1; *(pm+1) += s2; *(pm+2) += s3; *(pm+3) += s4; *(pm+4) += s5;
+      *p += s1*2; *(p+1) += s2*2; *(p+2) += s3*2; *(p+3) += s4*2; *(p+4) += s5*2;  break;
+      case 2: *pm += s1*2; *(pm+1) += s2*2; *(pm+2) += s3*2;  *(pm+3) += s4*2; *(pm+4) += s5*2;
+      *p += s1; *(p+1) += s2; *(p+2) += s3;  *(p+3) += s4; *(p+4) += s5; break;
+      case 3: *pm += s1*3; *(pm+1) += s2*3; *(pm+2) += s3*3; *(pm+3) += s4*3; *(pm+4) += s5*3; break;
+     }
+   }
+  lp = (lnhead *)((puchar)lp + lp->lth);
+ }
+ while (lp->lth != 0);
 }/*make_box_raster5x3*/
 
 int16_t crecell5x3(cell *B1, s_glue *GL)
@@ -348,8 +335,9 @@ int16_t dmiBOX(cell *A, s_glue *GL, int16_t fl2)
      return -1; // strong sticks not to be BOXtted
    }
    embBOX(&box_st.SBOX,&svers,(Bool)((A->pos_inc&erect_rot)!=0));       // BOX estimate
-   if (GL->arg & GABOXs)  goto makeans;   // single "stick" version
-   if ((box_st.best_answer_BOX > 29500 && language != PUMA_LANG_RUSSIAN) ||
+   if (GL->arg & GABOXs)
+     ;                                    // single "stick" version
+   else if ((box_st.best_answer_BOX > 29500 && language != PUMA_LANG_RUSSIAN) ||
        (box_st.best_answer_BOX > 30300 && language == PUMA_LANG_RUSSIAN)
       )
    {
@@ -359,9 +347,9 @@ int16_t dmiBOX(cell *A, s_glue *GL, int16_t fl2)
        stick_center_study(BC,GL,1); // Oleg : 04.09.92.
        return -1;  // good sticks - no need in BOX
      }
-     goto makeans;  // tiger_to_BOX_mixture
-   }  // BEST > 29500
-// express estimate advices  "full" BOX
+   }  // BEST > 29500: tiger_to_BOX_mixture
+   else
+   { // express estimate advices  "full" BOX
    typl=0;
    ps=(int16_t)get_size();    // try to cut some letters by linear criterion
    if (ps)
@@ -371,13 +359,15 @@ int16_t dmiBOX(cell *A, s_glue *GL, int16_t fl2)
 #endif
    embBOXF(&box_st.SBOX,typl,(Bool)((A->pos_inc&erect_rot)!=0));
    ffull=1;
-   goto makeans;
+   }
  } // IF (ftv) -- solid TIGERs versions in cell
  else   // no solid tiger versions at all --> use full BOX
  {
    typl=0;
    if (GL->arg & GABOXl)
-    {typl=15; embBOXF(&box_st.SBOX,typl,(Bool)((A->pos_inc&erect_rot)!=0)); goto makeans;}
+    {typl=15; embBOXF(&box_st.SBOX,typl,(Bool)((A->pos_inc&erect_rot)!=0));}
+   else
+   {
    ps=(int16_t)get_size();    // try to cut some letters by linear criterion
    if (ps)
    {
@@ -392,71 +382,73 @@ int16_t dmiBOX(cell *A, s_glue *GL, int16_t fl2)
    if (GL->ncell > 1) typl |= 16;      // forbid sticks
    embBOXF(&box_st.SBOX,typl,(Bool)((A->pos_inc&erect_rot)!=0));
    ffull=1;
+   }
  }
-makeans:
- BC->nvers=0;
- dv1 = BC->vers;
- BC->recsource |= c_rs_BOX;
- BC->history   |= c_rs_BOX;
+ for (;;)
+ {
+  BC->nvers=0;
+  dv1 = BC->vers;
+  BC->recsource |= c_rs_BOX;
+  BC->history   |= c_rs_BOX;
 #pragma warning ( disable : 4047 ) //AK 11.03.97
 
- v=(t_answer*)&(box_st.SBOX.best_BOX);                       //AK 04.03.97 ? for address
- vx=VERS_IN_CELL-1;
- fBOXvers=v->ltr;
- wbuf[0]=0;   // clear print buf
- flnu=0;
- if ((box_st.SBOX.dens >= 16) && (fvers==0))  // bold non-tiger letter
-        // bold 'u' and 'n' tend to substitute each other
-  {
-    flnu=1;
-    upper = mBOX[1] + mBOX[4];
-    lower = mBOX[10]+ mBOX[13];
-    if (upper < lower) flnu=1; else flnu=2;
-  }
- while ((c=v->ltr) != 0)
-  { 
-    wcos=v->iprob;
-
-  BC->nvers++;
-  switch (flnu)
+  v=(t_answer*)&(box_st.SBOX.best_BOX);                       //AK 04.03.97 ? for address
+  vx=VERS_IN_CELL-1;
+  fBOXvers=v->ltr;
+  wbuf[0]=0;   // clear print buf
+  flnu=0;
+  if ((box_st.SBOX.dens >= 16) && (fvers==0))  // bold non-tiger letter
+         // bold 'u' and 'n' tend to substitute each other
    {
-    case 1: if (c=='n')
-            { c='u';
-            }
-            break;
-    case 2: if (c=='u')
-            { c='n';
-            }
-            if( language==PUMA_LANG_RUSSIAN && c==(uchar)'\xf7' )
-            { c=(uchar)'\xaf';
-            }
-            break;
+     flnu=1;
+     upper = mBOX[1] + mBOX[4];
+     lower = mBOX[10]+ mBOX[13];
+     if (upper < lower) flnu=1; else flnu=2;
    }
-  dv1->let=c;
-  pl=0;  // assume non-discrimination
-  if (!ftv)                            // BOX full list
-   {
-    switch (c)
-    {
-    case '@': pl=1; break;
+  while ((c=v->ltr) != 0)
+   { 
+     wcos=v->iprob;
 
-    case '1': case 'l': case 'i': case 'I':
+   BC->nvers++;
+   switch (flnu)
+    {
+     case 1: if (c=='n')
+             { c='u';
+             }
+             break;
+     case 2: if (c=='u')
+             { c='n';
+             }
+             if( language==PUMA_LANG_RUSSIAN && c==(uchar)'\xf7' )
+             { c=(uchar)'\xaf';
+             }
+             break;
+    }
+   dv1->let=c;
+   pl=0;  // assume non-discrimination
+   if (!ftv)                            // BOX full list
+    {
+     switch (c)
+     {
+     case '@': pl=1; break;
+
+     case '1': case 'l': case 'i': case 'I':
 		pl=2; break;
 
 	// Конфликтные коды 31.08.2000 E.P.
-    case liga_exm_usual:
+     case liga_exm_usual:
 		if (liga_exm_usual == liga_exm) pl=2;
 		break;
 
-    case liga_exm_latin:
+     case liga_exm_latin:
 		if (liga_exm_latin == liga_exm) pl=2;
 		break;
 
 	case liga_i_usual:
-       if (liga_i_usual == liga_i) pl=2; break;
+        if (liga_i_usual == liga_i) pl=2; break;
 
 	case liga_i_latin:
-       if (liga_i_latin == liga_i) pl=2; break;
+        if (liga_i_latin == liga_i) pl=2; break;
 
 	// Турецкие палки 30.05.2002 E.P.
 	case i_sans_accent:
@@ -466,171 +458,169 @@ makeans:
 
 		break;
 
-    default: pl=0;
-    }
-   }
-  if (wcos != 32767)                   //  found in BOX table
-   {
-   for (px=0,pb1=prob,pi1=Proi[pl],pb2=pb1+1,pi2=pi1+1;
-                         px<5; px++, pi1++, pb1++,pi2++,pb2++)
-    {
-    if (wcos >= *pb2)
-     {
-      w1 = proport(wcos,*pb1,*pb2,*pi1,*pi2);
-      if (w1==0)  w1=2;
-      w1 &= 0x00fe;
-      dv1->prob = (uchar)w1;
-      if ((my_Ps < 18) && (v->fnt ==4) && ((c=='i') || (c=='l'))) flit=w1-8;
-      break;
-      }
-    }
-   }
-  dv1++;
-  v++;
-  if (!(--vx)) break;
-  }                                    // while  versions
- dv1->prob = dv1->let = 0;
-
- box_st.SBOX.best_BOX[BC->nvers].ltr=0;
-
-   if( !ftv ){
-   dv1 = BC->vers;
-   for(i=0;i<BC->nvers;i++){
-      c = dv1[i].let;
-      if( isWideLetter(c) && isKlasterFull((int16_t)(0x100+c)) )
-      if( dv1[i].prob >= WIDE5x3 ){
-          crecell5x3(BC,GL);
-          embBOXF(&SBOX5x3,(int16_t)(0x100+c),(Bool)((A->pos_inc&erect_rot)!=0));
-          wcos = SBOX5x3.best_BOX->iprob;
-          for (px=0,pb1=prob,pi1=Proi[pl],pb2=pb1+1,pi2=pi1+1;
-               px<5; px++, pi1++, pb1++,pi2++,pb2++){
-             if( wcos >= *pb2 ){
-                w1 = proport(wcos,*pb1,*pb2,*pi1,*pi2);
-
-
-                if (w1==0)  w1=2;
-                else if( w1 > dv1[i].prob )
-                  w1 = dv1[i].prob;
-                w1 &= 0x00fe;
-                break;
-             }
-          }
-          dv1[i].prob = (uchar)w1;
-      }
-   }// for  versions
-   }//if( !ftv )
-
- if (fl2)    // recog2 requested
-   recBOX(0,0,ftv,BC);
-  BC->cg_flag = scg; // restore flag
- // -------------- Russian discrim -----------------
- if(language == PUMA_LANG_RUSSIAN) r_criteria(BC,GL);
-
- // APPEND
- if (fvers)
- {
-   if (ffull && stick)   // weak sticks only in TIGER
-   {
-     if (box_st.best_answer_BOX <= 29500)       // nothing valuable obtained
-     {                                 // retain tiger's versions
-       rest_vers(BC,&svers);
-       if ((fvers==1) && (BC->vers[0].let == box_st.SBOX.best_BOX[0].ltr))
-       {
-         goto personal;    // BOX same as TIGER - not to penalize
-       }
-       for ( dv2=BC->vers;
-            (((wc=dv2->let)!=0) && ((w1=dv2->prob)!=0));
-            dv2++)
-         dv2->prob = (w1/2) & 0xfe;   // suppress sticks, forget other
-       goto personal;
+     default: pl=0;
      }
-     // else : sticks were a dream of EVENTS; retain BOX best list
-         best3=beste=0;
-         for ( dv2=(version*)&(svers.vers);                    //AK 04.03.97 ? for address
-               (((wc=dv2->let)!=0) && ((w1=dv2->prob)!=0));
-               dv2++)
-            if (beste < w1) beste=w1;    // beste - best tiger stick
-         for ( dv2=BC->vers;
-               (((wc=dv2->let)!=0) && ((w1=dv2->prob)!=0));
-               dv2++)
-           if ( (wc == '!') || (wc == 'i') || (wc == 'l') ||
-				(wc == 'I') || (wc == '1') || (wc == liga_exm) ||
-				(wc == liga_i) ||
-				language == PUMA_LANG_TURKISH &&  // 30.05.2002 E.P.
-					(wc==i_sans_accent||wc==II_dot_accent)
-
-			  )  // stick
-          if (best3 < w1) best3=w1;  // best3 - best BOX stick estimate
-         beste = (beste+best3)/2;
-         for ( dv2=BC->vers;
-               (((wc=dv2->let)!=0) && ((w1=dv2->prob)!=0));
-               dv2++)
-           if ( (wc == '!') || (wc == 'i') || (wc == 'l') ||
-				(wc == 'I') || (wc == '1') || (wc == liga_exm) ||
-				(wc == liga_i) ||
-				language == PUMA_LANG_TURKISH &&  // 30.05.2002 E.P.
-					(wc==i_sans_accent||wc==II_dot_accent)
-			  )  // stick
-           dv2->prob = (uchar)beste;   // make all sticks equivalent by BOX
-         goto personal;
-       }
-     // else: BOX run at TIGER's letters; append BOX_best list by tiger's letters
-     for (dv1=svers.vers; (c=dv1->let) != 0; dv1++)
-      {
-       for (ftv=0, dv2=BC->vers; (dv2->let && dv2->prob); dv2++)
-        {
-          if (dv1->let==dv2->let)
-            {
-              ftv=1;
-              pb=dv2->prob = (dv2->prob+dv1->prob)/2 & 0xfe;
-          if ((fvers==1) && (BC->vers[0].let == box_st.SBOX.best_BOX[0].ltr))
-         if ((pb < 220) &&  (pb >= 170))
-           //  07/14/92
-           if ( BC->cg_flag & c_cg_cut == 0 )
-             dv2->prob = 218;
-                 // promote strong single version to maximal possible value
-         // (try not to stop cut attempts)
-         //  07/11/92  FOR ORIGINAL LETTERS  O N L Y
-              break;
-            }
-        }
-      if (ftv) continue;     // Tiger letter found in BOX
-      if (BC->nvers < (VERS_IN_CELL-1))   // TIGER's version killed
-        {
-         dv2->let=c;
-     if (fBOXvers)               // version killed
-           w1 = (dv1->prob/2) & 0xfe;
-         else
-           w1 = dv1->prob & 0xfe;   // all were killed
-         dv2->prob = w1 & 0x00fe;
-   dv2++; dv2->let=dv2->prob=0;
-         BC->nvers++;
-        }
-      else   // list of versions is full; try to replace weakest
-        {
-     sort_vers(BC);
-     if (fBOXvers)               // version killed
-           w1 = (dv1->prob/2) & 0xfe;
-         else
-           w1 = dv1->prob & 0xfe;   // all were killed
-     w1 &= 0x00fe;
-     if (w1 > dv2->prob)        // killed is better
-     {
-       (dv2-1)->let=c;
-       (dv2-1)->prob = (uchar)w1;
-     }  // don't increment dv2: list is full
     }
-      }    // for all old tiger's
-   }       // if fvers   (append tiger versions to BOX)
-
-  // apply personal trial criteria
-
-personal:
-  if (flit && (BC->h > (my_Ps+1))) promote(0,BC,'t',(int16_t)(flit+512));
-  for (w1max=(dv2=BC->vers)->prob;
-       (((c_acc=dv2->let) != 0) && ((w1=dv2->prob) != 0)); dv2++)
+   if (wcos != 32767)                   //  found in BOX table
     {
-      c = let_sans_acc[c_acc];
+    for (px=0,pb1=prob,pi1=Proi[pl],pb2=pb1+1,pi2=pi1+1;
+                          px<5; px++, pi1++, pb1++,pi2++,pb2++)
+     {
+     if (wcos >= *pb2)
+      {
+       w1 = proport(wcos,*pb1,*pb2,*pi1,*pi2);
+       if (w1==0)  w1=2;
+       w1 &= 0x00fe;
+       dv1->prob = (uchar)w1;
+       if ((my_Ps < 18) && (v->fnt ==4) && ((c=='i') || (c=='l'))) flit=w1-8;
+       break;
+       }
+     }
+    }
+   dv1++;
+   v++;
+   if (!(--vx)) break;
+   }                                    // while  versions
+  dv1->prob = dv1->let = 0;
+
+  box_st.SBOX.best_BOX[BC->nvers].ltr=0;
+
+    if( !ftv ){
+    dv1 = BC->vers;
+    for(i=0;i<BC->nvers;i++){
+       c = dv1[i].let;
+       if( isWideLetter(c) && isKlasterFull((int16_t)(0x100+c)) )
+       if( dv1[i].prob >= WIDE5x3 ){
+           crecell5x3(BC,GL);
+           embBOXF(&SBOX5x3,(int16_t)(0x100+c),(Bool)((A->pos_inc&erect_rot)!=0));
+           wcos = SBOX5x3.best_BOX->iprob;
+           for (px=0,pb1=prob,pi1=Proi[pl],pb2=pb1+1,pi2=pi1+1;
+                px<5; px++, pi1++, pb1++,pi2++,pb2++){
+              if( wcos >= *pb2 ){
+                 w1 = proport(wcos,*pb1,*pb2,*pi1,*pi2);
+
+
+                 if (w1==0)  w1=2;
+                 else if( w1 > dv1[i].prob )
+                   w1 = dv1[i].prob;
+                 w1 &= 0x00fe;
+                 break;
+              }
+           }
+           dv1[i].prob = (uchar)w1;
+       }
+    }// for  versions
+    }//if( !ftv )
+
+  if (fl2)    // recog2 requested
+    recBOX(0,0,ftv,BC);
+   BC->cg_flag = scg; // restore flag
+  // -------------- Russian discrim -----------------
+  if(language == PUMA_LANG_RUSSIAN) r_criteria(BC,GL);
+
+  // APPEND
+  if (fvers)
+  {
+    if (ffull && stick)   // weak sticks only in TIGER
+    {
+      if (box_st.best_answer_BOX <= 29500)       // nothing valuable obtained
+      {                                 // retain tiger's versions
+        rest_vers(BC,&svers);
+        if (!((fvers==1) && (BC->vers[0].let == box_st.SBOX.best_BOX[0].ltr)))
+               // (BOX same as TIGER - not to penalize)
+        for ( dv2=BC->vers;
+             (((wc=dv2->let)!=0) && ((w1=dv2->prob)!=0));
+             dv2++)
+          dv2->prob = (w1/2) & 0xfe;   // suppress sticks, forget other
+      }
+      else
+      { // sticks were a dream of EVENTS; retain BOX best list
+          best3=beste=0;
+          for ( dv2=(version*)&(svers.vers);                    //AK 04.03.97 ? for address
+                (((wc=dv2->let)!=0) && ((w1=dv2->prob)!=0));
+                dv2++)
+             if (beste < w1) beste=w1;    // beste - best tiger stick
+          for ( dv2=BC->vers;
+                (((wc=dv2->let)!=0) && ((w1=dv2->prob)!=0));
+                dv2++)
+            if ( (wc == '!') || (wc == 'i') || (wc == 'l') ||
+				(wc == 'I') || (wc == '1') || (wc == liga_exm) ||
+				(wc == liga_i) ||
+				language == PUMA_LANG_TURKISH &&  // 30.05.2002 E.P.
+					(wc==i_sans_accent||wc==II_dot_accent)
+
+			  )  // stick
+           if (best3 < w1) best3=w1;  // best3 - best BOX stick estimate
+          beste = (beste+best3)/2;
+          for ( dv2=BC->vers;
+                (((wc=dv2->let)!=0) && ((w1=dv2->prob)!=0));
+                dv2++)
+            if ( (wc == '!') || (wc == 'i') || (wc == 'l') ||
+				(wc == 'I') || (wc == '1') || (wc == liga_exm) ||
+				(wc == liga_i) ||
+				language == PUMA_LANG_TURKISH &&  // 30.05.2002 E.P.
+					(wc==i_sans_accent||wc==II_dot_accent)
+			  )  // stick
+            dv2->prob = (uchar)beste;   // make all sticks equivalent by BOX
+      }
+    }
+    else
+      // BOX run at TIGER's letters; append BOX_best list by tiger's letters
+      for (dv1=svers.vers; (c=dv1->let) != 0; dv1++)
+       {
+        for (ftv=0, dv2=BC->vers; (dv2->let && dv2->prob); dv2++)
+         {
+           if (dv1->let==dv2->let)
+             {
+               ftv=1;
+               pb=dv2->prob = (dv2->prob+dv1->prob)/2 & 0xfe;
+           if ((fvers==1) && (BC->vers[0].let == box_st.SBOX.best_BOX[0].ltr))
+          if ((pb < 220) &&  (pb >= 170))
+            //  07/14/92
+            if ( BC->cg_flag & c_cg_cut == 0 )
+              dv2->prob = 218;
+                  // promote strong single version to maximal possible value
+          // (try not to stop cut attempts)
+          //  07/11/92  FOR ORIGINAL LETTERS  O N L Y
+               break;
+             }
+         }
+       if (ftv) continue;     // Tiger letter found in BOX
+       if (BC->nvers < (VERS_IN_CELL-1))   // TIGER's version killed
+         {
+          dv2->let=c;
+      if (fBOXvers)               // version killed
+            w1 = (dv1->prob/2) & 0xfe;
+          else
+            w1 = dv1->prob & 0xfe;   // all were killed
+          dv2->prob = w1 & 0x00fe;
+    dv2++; dv2->let=dv2->prob=0;
+          BC->nvers++;
+         }
+       else   // list of versions is full; try to replace weakest
+         {
+      sort_vers(BC);
+      if (fBOXvers)               // version killed
+            w1 = (dv1->prob/2) & 0xfe;
+          else
+            w1 = dv1->prob & 0xfe;   // all were killed
+      w1 &= 0x00fe;
+      if (w1 > dv2->prob)        // killed is better
+      {
+        (dv2-1)->let=c;
+        (dv2-1)->prob = (uchar)w1;
+      }  // don't increment dv2: list is full
+     }
+       }    // for all old tiger's
+    }       // if fvers   (append tiger versions to BOX)
+
+   // apply personal trial criteria
+
+   if (flit && (BC->h > (my_Ps+1))) promote(0,BC,'t',(int16_t)(flit+512));
+   for (w1max=(dv2=BC->vers)->prob;
+        (((c_acc=dv2->let) != 0) && ((w1=dv2->prob) != 0)); dv2++)
+     {
+       c = let_sans_acc[c_acc];
 
 	   // CROAT, POLISH, CZECH, ROMAN, HUNGAR 05.09.2000 E.P.
 	   if (!BC->accent_leader && is_cen_language(language) &&
@@ -686,36 +676,36 @@ personal:
 		 )
 		   c=0;
 
-      if (c == 'm') flag_m |= 1;
-      if (c == 'n') flag_m |= 2;
-      if (c == 'u') flag_m |= 4;
-      if (c == '\xb6') flag_m |= 2;  // "ri"
+       if (c == 'm') flag_m |= 1;
+       if (c == 'n') flag_m |= 2;
+       if (c == 'u') flag_m |= 4;
+       if (c == '\xb6') flag_m |= 2;  // "ri"
 
-      if ( (w1max >= 60) &&
-           ( memchr("sSaoO0QGDwWMNHURdxq6<>cCkBEA\xee\x9e",c,30) &&
+       if ( (w1max >= 60) &&
+            ( memchr("sSaoO0QGDwWMNHURdxq6<>cCkBEA\xee\x9e",c,30) &&
 				!is_russian_baltic_conflict(c)&&// 17.07.2001 E.P.
 				!is_russian_turkish_conflict(c)	// 21.05.2002 E.P.
 		   ||
-             ( c == ss_deaf_sound ) ||
-             ( c == (uchar)liga_CC ) || ( c == (uchar)liga_CR )
-           )
-         )
+              ( c == ss_deaf_sound ) ||
+              ( c == (uchar)liga_CC ) || ( c == (uchar)liga_CR )
+            )
+          )
 		w1=abris(GL,BC,c,w1);
 
-      if ((c=='r') || (c=='f') || (c=='t'))
-        flag_rtf=1;
+       if ((c=='r') || (c=='f') || (c=='t'))
+         flag_rtf=1;
 
-      if  ((c=='h') || (c=='b'))
-       {
-         w1=h_filt(BC,w1,GL,c);
-         if (w1 <= 2) w1=2;
-       }
+       if  ((c=='h') || (c=='b'))
+        {
+          w1=h_filt(BC,w1,GL,c);
+          if (w1 <= 2) w1=2;
+        }
 
-    if( memchr("YTIJL1il![]<>()/F7\xe2\x92\xa3\x83\xf8|",c,24) &&
+     if( memchr("YTIJL1il![]<>()/F7\xe2\x92\xa3\x83\xf8|",c,24) &&
 			!is_russian_baltic_conflict(c)&&// 17.07.2001 E.P.
 			!is_russian_turkish_conflict(c)	// 21.05.2002 E.P.
 		||     // "03.03.1993 RESTORE"
-        language != PUMA_LANG_RUSSIAN &&
+         language != PUMA_LANG_RUSSIAN &&
 		( c==liga_i  ||  c==liga_j  ||
 
 		// Конфликтные коды 17.07.2001 E.P.
@@ -739,7 +729,7 @@ personal:
 			is_turkish_palka(c)		// Турецкие палки. 30.05.2002 E.P.
 		  )
 		)
-                flag_stick=1; // Oleg : 16.09.92.
+                 flag_stick=1; // Oleg : 16.09.92.
 
 	if(
 	  language==PUMA_LANG_CROATIAN && (c==CROAT_d||c=='d') ||
@@ -752,71 +742,70 @@ personal:
 
 			flag_stick=1;
 
-    dv2->prob = w1 & 0x00fe;
-    }
+     dv2->prob = w1 & 0x00fe;
+     }
 
- if (flag_rtf|flag_stick)
-   stick_center_study(BC,GL,1);                // Oleg : 04.09.92.
- if (flag_m)
-   atlant(BC,GL,ftv,flag_m);                   // study legs
- apply_monus(BC);
- sort_vers(BC);
- //
- pb = 0;
- if (BC->nvers==0)             // no versions got
- {
-   if (fsvers.nvers > 0)       //  1st atempt done ?
+  if (flag_rtf|flag_stick)
+    stick_center_study(BC,GL,1);                // Oleg : 04.09.92.
+  if (flag_m)
+    atlant(BC,GL,ftv,flag_m);                   // study legs
+  apply_monus(BC);
+  sort_vers(BC);
+  //
+  pb = 0;
+  if (BC->nvers==0)             // no versions got
+  {
+    if (fsvers.nvers > 0)       //  1st atempt done ?
+    {
+      rest_vers(BC,&fsvers);
+      BC->flg = c_f_let;
+      adjust_links(BC);
+      pb = BC->vers[0].prob;
+      return pb;
+    }
+    if (fsvers.nvers==0)
+      return 0;
+  }
+  else
+  {
+   BC->flg = c_f_let;
+   adjust_links(BC);
+   pb = BC->vers[0].prob;
+   if (pb >= 36)
+     return pb;
+
+   // weak answer
+   if (fsvers.nvers == 0)   // 1st attempt done an d fully wrong
+     return pb;
+   if (fsvers.nvers > 0)    // 1st made some versions - compare
    {
-     rest_vers(BC,&fsvers);
-     BC->flg = c_f_let;
-     adjust_links(BC);
-     pb = BC->vers[0].prob;
+     if (fsvers.vers[0].prob > pb)  // 1st was better
+     {
+       rest_vers(BC,&fsvers);
+       pb = BC->vers[0].prob;
+     }
      return pb;
    }
-   if (fsvers.nvers==0)
-     return 0;
-   goto make_full;
- }
-
- BC->flg = c_f_let;
- adjust_links(BC);
- pb = BC->vers[0].prob;
- if (pb >= 36)
-   return pb;
-
- // weak answer
- if (fsvers.nvers == 0)   // 1st attempt done an d fully wrong
-   return pb;
- if (fsvers.nvers > 0)    // 1st made some versions - compare
- {
-   if (fsvers.vers[0].prob > pb)  // 1st was better
-   {
-     rest_vers(BC,&fsvers);
-     pb = BC->vers[0].prob;
-   }
-   return pb;
- }
- // 1st attempt just done, was weak
-make_full:
- if (ffull)                   // already full BOX ?
-   return pb;
- save_vers(BC,&fsvers);
- set_bad_cell(BC);
- save_vers(BC,&svers);
- fvers = 0;
- ftv = 0;
- ffull=1;
- ps=(int16_t)get_size();    // try to cut some letters by linear criterion
- if (ps)
-   typl=recBOX(1,0,ftv,BC);
- else typl=15;  // all tiger's were bad - don't believe linear criterion
+  }
+  // 1st attempt just done, was weak
+  if (ffull)                   // already full BOX ?
+    return pb;
+  save_vers(BC,&fsvers);
+  set_bad_cell(BC);
+  save_vers(BC,&svers);
+  fvers = 0;
+  ftv = 0;
+  ffull=1;
+  ps=(int16_t)get_size();    // try to cut some letters by linear criterion
+  if (ps)
+    typl=recBOX(1,0,ftv,BC);
+  else typl=15;  // all tiger's were bad - don't believe linear criterion
 #ifdef NO_LIN_KLASTER
-   typl = 15;
+    typl = 15;
 #endif
-   if (GL->ncell > 1) typl |= 16;      // forbid sticks
- embBOXF(&box_st.SBOX,typl,(Bool)((A->pos_inc&erect_rot)!=0));
- goto makeans;
-
+    if (GL->ncell > 1) typl |= 16;      // forbid sticks
+  embBOXF(&box_st.SBOX,typl,(Bool)((A->pos_inc&erect_rot)!=0));
+ }
 }
 
 #include "p2libr.h"
@@ -860,20 +849,14 @@ if( 0&&spec_camera )
 return ret;
 }
 
-int16_t crepat(cell *A, s_glue *GL, int16_t var, int16_t flag)
+// add the close cells of the left and of the right
+static void add_neighbours(cell *A, s_glue *GL, int16_t var, int16_t flag)
  {
  cell *BC, *DC;
  int16_t  d1, e3, e4;
  uchar pc;
 
  BC = A;
- box_st.dust_in_pattern=0;
- GL->ncell=1;
- GL->celist[0]=A;
- GL->ngluc=1;
- GL->complist[0]=A->env;
- if (!(var & 3)) goto retpt;
-
  DC=BC;
  e3=MAX(BC->w*LEFT_DISTANCE_MIN,200);
  e4=MAX(BC->w*RIGHT_DISTANCE_MIN,200);
@@ -956,7 +939,17 @@ int16_t crepat(cell *A, s_glue *GL, int16_t var, int16_t flag)
   if (GL->ncell+2 >= MAX_GLUE_COMP)
    break;
   }
-retpt:
+ }
+
+int16_t crepat(cell *A, s_glue *GL, int16_t var, int16_t flag)
+ {
+ box_st.dust_in_pattern=0;
+ GL->ncell=1;
+ GL->celist[0]=A;
+ GL->ngluc=1;
+ GL->complist[0]=A->env;
+ if (var & 3)
+  add_neighbours(A, GL, var, flag);
  GL->complist[GL->ncell]=NULL;
  GL->celist[GL->ncell]=NULL;
  return GL->ncell;

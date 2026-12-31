@@ -608,6 +608,255 @@ static int16_t create_new_bas (cell *first, int16_t cmps)
 
 
 
+// T or M is not found: (1) *T*, no M,    (2) *M*, no T
+static uchar guess_TM(uchar TM_found, int16_t Tprob, int16_t Mprob, cell *&tc, cell *&fc, uchar &confidence)
+{
+	 if ((TM_found&16==16) || (TM_found&3)==0  // too much letters or not T nor M
+			 ||  (Tprob+Mprob<BOTTOM_EXP) )  // too small expectations
+			 return TM_found;
+	 confidence=BAD_TM_CONFID;
+
+	 if (TM_found&2) //  *M* exists
+			{
+	if (fc==cell_f()->nextl)
+		 {
+			 tc = fc->prev;
+			 if (tc==cell_f()
+		|| tc->row<lbs.minrow || tc->row+tc->h > lbs.minrow+lbs.bbs3
+		|| (fc->col-tc->col < TM_DUST_W)             // too thin  "T"
+		|| (fc->col-cell_f()->next->col > fc->w+10)  // too width "T"
+
+                || (cell_l()->prev->col+cell_l()->prev->w -(fc->col+fc->w)
+                        > fc->w)  // too wide * in M*
+
+		)
+		return TM_found;
+			 cell_f()->nextl=tc;
+			 tc->prevl=cell_f();
+			 tc->nextl=fc;
+			 fc->prevl=tc;
+			 tc->flg=c_f_bad;
+		 }
+	else tc=cell_f()->nextl;  // pseudo-T
+			}
+	 else            // *T* exists
+			{
+	if (tc->nextl==cell_l())
+		 {
+			 fc = tc->next;
+			 if (fc==cell_l()
+		 || fc->row<lbs.minrow || fc->row+fc->h>lbs.minrow+lbs.bbs3
+		 || (fc->col+fc->w-(tc->col+tc->w) < TM_DUST_W)
+
+		 || (tc->col-cell_f()->next->col > tc->w)  // too wide * in *T
+		 )
+		 return TM_found;
+			 cell_l()->prevl=fc;
+			 fc->nextl=cell_l();
+			 fc->prevl=tc;
+			 tc->nextl=fc;
+			 fc->flg=c_f_bad;
+		 }
+	else fc=tc->nextl;        // pseudo-M
+			}
+	 TM_found|=3;
+	 return TM_found;
+}
+
+// Check the sublist for TradeMark. tc: T, fc: M
+static uchar find_TM(int16_t strange_disposition, int16_t shift, int16_t chkTM,
+		     cell *&tc, cell *&fc, uchar &confidence
+#ifdef UP_DIGITS
+		     , uchar &all_digits
+#endif
+		    )
+{
+	cell *c;
+	int16_t i, j, max_v, Tprob=0, Mprob=0;
+	uchar let, TM_found=0;
+
+
+
+	// Check series of recognized letters
+	c=cell_f();
+	if (c->nextl==cell_l())  // no letters are recognized
+		 return TM_found;
+	i=0;  // # of letters
+  while (c=c->nextl)
+        if (c->nvers) i++;
+	if (i==0 || i>4)
+		 return TM_found;
+	c=cell_f();
+#ifdef topCR
+	// Check for (R)
+	if (i==1 && chkTM)
+		 {
+				fc=c->nextl;
+				if (fc->nvers && fc->vers[0].let==liga_CR)
+					 {
+						 TM_found=CR128;
+						 return TM_found;
+					 }
+		 }
+#endif
+
+#ifdef UP_DIGITS
+	if (chkTM)
+		 {
+			while ( (c=c->nextl) &&	c->next) // check for digits
+				{
+					if (is_dig(c->vers[0].let) && c->vers[0].prob>MIN_DIGIT_PROB)
+							continue;
+					else
+						 {
+							all_digits=0;
+							break;
+						}
+				}
+			if (all_digits)
+				{
+					 TM_found=DIGITS64;
+					 init_sublist(2);  // delete old cells
+					 return TM_found;
+				}
+			c=cell_f();
+		 }
+#endif
+
+  while ( (c=c->nextl) && c->next) // check for T in TradeMark
+	{
+		max_v = (c->nvers>2) ? 3 : c->nvers;
+    if (!c->nvers)    // 30.3.95
+       continue;
+		for (j=0; j<max_v; j++)
+				{
+				let=c->vers[j].let;
+	if (let=='t' || let=='T' ||  // let=='1' ||
+					( language==PUMA_LANG_RUSSIAN && (let==(uchar)'\xe2' || let==(uchar)'\x92')) ) // Russian T
+						{
+							tc = c;
+							TM_found=1;  // T is found
+							Tprob += c->vers[j].prob;
+						}
+				}
+		if (TM_found)
+		      {
+		       if ((Tprob<<shift) < tc->vers[0].prob)
+			    TM_found=0;      // exclude T
+		       break;
+		      }
+	}
+
+	if (!TM_found)    // T is not found
+		 {
+			 if (strange_disposition)
+			     return TM_found;
+			 tc=(cell *) NULL;
+			 c = cell_f();
+
+		 }
+
+	fc=c->nextl;
+  while (!fc->nvers && fc!=cell_l())  //30.3.95
+	fc=fc->nextl;                 //30.3.95
+
+	if (fc==cell_l())   // M will not be found
+	   {
+	     if (strange_disposition)
+	       return TM_found;
+	     return guess_TM(TM_found,Tprob,Mprob,tc,fc,confidence);
+	   }
+
+  // 30.3.95 - below  - no T
+  if ( !tc && ((fc->col - cell_f()->next->col) > MAX_M_IN_T*fc->w))
+       return TM_found;
+  // 30.3.95
+
+  max_v = (fc->nvers>2) ? 3 : fc->nvers;
+  for (j=0; j<max_v; j++)
+      {
+	let=fc->vers[j].let;
+	if (let=='m' || let=='M' ||
+			(language==PUMA_LANG_RUSSIAN && (let==(uchar)'\xac' || let==(uchar)'\x8c') ) ) // Russian M
+	   {
+	     TM_found|=2;  // M is found
+	     Mprob += fc->vers[j].prob;
+	   }
+      }
+
+
+
+  if (TM_found!=3)
+     {
+       if (strange_disposition)
+         return TM_found;
+       return guess_TM(TM_found,Tprob,Mprob,tc,fc,confidence); // *T*M*  not found
+     }
+
+  if ((Mprob<<shift) < fc->vers[0].prob)
+     {
+       TM_found &= 0xfd;      // exclude M
+       if (strange_disposition)
+         return TM_found;
+       return guess_TM(TM_found,Tprob,Mprob,tc,fc,confidence);
+     }
+
+
+      // check for punctuations and distance between T and M
+      j=fc->col -(tc->col+tc->w);   // distance
+      if ( tc->next!=fc &&          // M is not successor of T
+	   j>((tc->w)<<1) && j>((fc->w)<<1)  // too great distance
+	 )
+	 {
+	   TM_found &=0xfc;    // exclude 3
+	   return TM_found;
+	 }
+
+
+  // Otherwise T is first (0) or second (1) in letter sequence.
+	// Check left '(' and right ')'
+     {
+       c=tc->prevl;
+       while (c!=cell_f() && !c->prevl->nvers)   //30.3.95
+	     c=c->prevl;
+
+       if (c!=cell_f()) // Check left '('
+	  {
+	    max_v = (c->nvers>2) ? 3 : c->nvers;
+	    for (j=0; j<max_v; j++)
+		{
+		 let=c->vers[j].let;
+		 if (let=='(')
+				{
+			 TM_found|=4;  // '(TM' found
+			 break;
+				 }
+		}
+			TM_found|=16;
+		}
+
+    c=fc->nextl;                              //30.3.95
+    while (c!=cell_l() && !c->nextl->nvers)   //30.3.95
+	     c=c->nextl;
+    if (c!=cell_l()) // Check right ')'
+		{
+			max_v = (fc->nvers>2) ? 3 : c->nvers;
+			for (j=0; j<max_v; j++)
+		{
+		 let=c->vers[j].let;
+		 if (let==')')
+				{
+			 TM_found|=8;  // 'TM)' found
+			 break;
+				}
+		}
+			TM_found|=16;
+		}
+
+	 return TM_found;
+		 }
+}
+
 static int16_t try_TM (cell **first_cell_ptr, int16_t num)
 {
 
@@ -625,14 +874,14 @@ static int16_t try_TM (cell **first_cell_ptr, int16_t num)
 			 *tc,
 			 *clist[MAX_TM_COMPS];
 
-	int16_t i=0, j, max_v, Tprob=0, Mprob=0;
+	int16_t i=0;
 	int16_t shift=2, strange_disposition=0;
 	int16_t  obbs1, obbs2, obbs3, obbs4, oPs, oPsf, ominrow;
 	int16_t  obbsm;  // Nick 28.01.2002
 	uchar omulti_bas, //olang,
-       let, TM_found=0, components_may_be_modified=0,
-			 confidence=MAX_TM_CONFID,
-			 chkTM;
+	       TM_found=0, components_may_be_modified=0,
+				 confidence=MAX_TM_CONFID,
+				 chkTM;
 #ifdef UP_DIGITS
 	uchar	all_digits=1;
 #endif
@@ -714,288 +963,50 @@ static int16_t try_TM (cell **first_cell_ptr, int16_t num)
 	 oPs  =lbs.Ps;
 	 oPsf =lbs.Psf;
 	 omulti_bas=lbs.multi_bas;
-	if (create_new_bas (cell_f()->next,num)) // Change base lines && language
-		 goto restore;  // no bases are set
-	components_may_be_modified=1;
-
-	init_sublist(0);
-  line_ms.small_size=min_TM_comp_h;
-// Sublist is modified
-	lbs.multi_bas &=0x7f;
-			 // When (multi_bas & 128 == 0) def_locbas() does not change bbs*, etc
-	ReRecogComponents(1);
-			 // Set new nextl references BUT IN OTHER ITEMS DON'T DELETE OLD!?
-	criteries();
-	chkTM=0;
-	goto chk_TM;
-cont_TM:
-	make_all_cuts();
-
-//  make_all_glues();  Quite bad for small TMs 23.2.95
-	ReRecogComponents(0);
-#ifdef topCR
-  trade_marks(); // for compose(R)
-#endif
-  chkTM++;
-	Tprob=Mprob=0;
-  goto chk_TM;  // 18.4.95
-
-// 18.4.95  below
-gogo_TM:
-  chkTM++;
-  make_all_glues();
-  ReRecogComponents(0);
-	Tprob=Mprob=0;
-// 18.4.95  eof insertion
-
-chk_TM:    // check for TradeMark
-  TM_found=0;
-
-
-	// Check series of recognized letters
-	c=cell_f();
-	if (c->nextl==cell_l())  // no letters are recognized
-		 goto anal;
-	i=0;  // # of letters
-  while (c=c->nextl)
-        if (c->nvers) i++;
-	if (i==0 || i>4)
-		 goto anal;
-	c=cell_f();
-#ifdef topCR
-	// Check for (R)
-	if (i==1 && chkTM)
-		 {
-				fc=c->nextl;
-				if (fc->nvers && fc->vers[0].let==liga_CR)
-					 {
-						 TM_found=CR128;
-						 goto restore;
-					 }
-		 }
-#endif
-
-#ifdef UP_DIGITS
-	if (chkTM)
-		 {
-			while ( (c=c->nextl) &&	c->next) // check for digits
-				{
-					if (is_dig(c->vers[0].let) && c->vers[0].prob>MIN_DIGIT_PROB)
-							continue;
-					else
-						 {
-							all_digits=0;
-							break;
-						}
-				}
-			if (all_digits)
-				{
-					 TM_found=DIGITS64;
-					 init_sublist(2);  // delete old cells
-					 goto restore_bases;
-				}
-			c=cell_f();
-		 }
-#endif
-
-  while ( (c=c->nextl) && c->next) // check for T in TradeMark
+	if (!create_new_bas (cell_f()->next,num)) // Change base lines && language
 	{
-		max_v = (c->nvers>2) ? 3 : c->nvers;
-    if (!c->nvers)    // 30.3.95
-       continue;
-		for (j=0; j<max_v; j++)
-				{
-				let=c->vers[j].let;
-	if (let=='t' || let=='T' ||  // let=='1' ||
-					( language==PUMA_LANG_RUSSIAN && (let==(uchar)'\xe2' || let==(uchar)'\x92')) ) // Russian T
-						{
-							tc = c;
-							TM_found=1;  // T is found
-							Tprob += c->vers[j].prob;
-						}
-				}
-		if (TM_found)
-		      {
-		       if ((Tprob<<shift) < tc->vers[0].prob)
-			    TM_found=0;      // exclude T
-		       break;
-		      }
-	}
+		components_may_be_modified=1;
 
-	if (!TM_found)    // T is not found
-		 {
-			 if (strange_disposition)
-			     goto anal;
-			 tc=(cell *) NULL;
-			 c = cell_f();
-
-		 }
-
-	fc=c->nextl;
-  while (!fc->nvers && fc!=cell_l())  //30.3.95
-	fc=fc->nextl;                 //30.3.95
-
-	if (fc==cell_l())   // M will not be found
-	   {
-	     if (strange_disposition)
-		 goto anal;
-	     goto hard_case;
-	   }
-
-  // 30.3.95 - below  - no T
-  if ( !tc && ((fc->col - cell_f()->next->col) > MAX_M_IN_T*fc->w))
-       goto anal; //goto hard_case;
-  // 30.3.95
-
-  max_v = (fc->nvers>2) ? 3 : fc->nvers;
-  for (j=0; j<max_v; j++)
-      {
-	let=fc->vers[j].let;
-	if (let=='m' || let=='M' ||
-			(language==PUMA_LANG_RUSSIAN && (let==(uchar)'\xac' || let==(uchar)'\x8c') ) ) // Russian M
-	   {
-	     TM_found|=2;  // M is found
-	     Mprob += fc->vers[j].prob;
-	   }
-      }
-
-
-
-  if (TM_found!=3)
-     {
-       if (strange_disposition)
-		 goto anal;
-       goto hard_case; // *T*M*  not found
-     }
-
-  if ((Mprob<<shift) < fc->vers[0].prob)
-     {
-       TM_found &= 0xfd;      // exclude M
-       if (strange_disposition)
-          goto anal;
-       goto hard_case;
-     }
-
-
-      // check for punctuations and distance between T and M
-      j=fc->col -(tc->col+tc->w);   // distance
-      if ( tc->next!=fc &&          // M is not successor of T
-	   j>((tc->w)<<1) && j>((fc->w)<<1)  // too great distance
-	 )
-	 {
-	   TM_found &=0xfc;    // exclude 3
-	   goto anal;
-	 }
-
-
-  // Otherwise T is first (0) or second (1) in letter sequence.
-	// Check left '(' and right ')'
-     {
-       c=tc->prevl;
-       while (c!=cell_f() && !c->prevl->nvers)   //30.3.95
-	     c=c->prevl;
-
-       if (c!=cell_f()) // Check left '('
-	  {
-	    max_v = (c->nvers>2) ? 3 : c->nvers;
-	    for (j=0; j<max_v; j++)
+		init_sublist(0);
+	  line_ms.small_size=min_TM_comp_h;
+	// Sublist is modified
+		lbs.multi_bas &=0x7f;
+				 // When (multi_bas & 128 == 0) def_locbas() does not change bbs*, etc
+		ReRecogComponents(1);
+				 // Set new nextl references BUT IN OTHER ITEMS DON'T DELETE OLD!?
+		criteries();
+		chkTM=0;
+		for (;;)
 		{
-		 let=c->vers[j].let;
-		 if (let=='(')
-				{
-			 TM_found|=4;  // '(TM' found
-			 break;
-				 }
-		}
-			TM_found|=16;
-		}
-
-    c=fc->nextl;                              //30.3.95
-    while (c!=cell_l() && !c->nextl->nvers)   //30.3.95
-	     c=c->nextl;
-    if (c!=cell_l()) // Check right ')'
-		{
-			max_v = (fc->nvers>2) ? 3 : c->nvers;
-			for (j=0; j<max_v; j++)
-		{
-		 let=c->vers[j].let;
-		 if (let==')')
-				{
-			 TM_found|=8;  // 'TM)' found
-			 break;
-				}
-		}
-			TM_found|=16;
-		}
-
-//   if ((TM_found&3)!=3)  // TM is not found
-//       goto hard_case;
-     if (strange_disposition && TM_found!=3)
-	 goto anal;
-	 goto restore;
-		 }
-
-hard_case:    // (1) *T*, no M,    (2) i=-1 - *M*, no T
-	 if ((TM_found&16==16) || (TM_found&3)==0  // too much letters or not T nor M
-			 ||  (Tprob+Mprob<BOTTOM_EXP) )  // too small expectations
-			 goto anal;
-	 confidence=BAD_TM_CONFID;
-
-	 if (TM_found&2) //  *M* exists
+			TM_found=find_TM(strange_disposition,shift,chkTM,tc,fc,confidence
+#ifdef UP_DIGITS
+					 ,all_digits
+#endif
+					);
+			if (TM_found==DIGITS64 || chkTM>=2 || (TM_found&3)==3 || TM_found==CR128)
+				break;
+			if (!chkTM)
 			{
-	if (fc==cell_f()->nextl)
-		 {
-			 tc = fc->prev;
-			 if (tc==cell_f()
-		|| tc->row<lbs.minrow || tc->row+tc->h > lbs.minrow+lbs.bbs3
-		|| (fc->col-tc->col < TM_DUST_W)             // too thin  "T"
-		|| (fc->col-cell_f()->next->col > fc->w+10)  // too width "T"
-
-                || (cell_l()->prev->col+cell_l()->prev->w -(fc->col+fc->w)
-                        > fc->w)  // too wide * in M*
-
-		)
-		goto anal;
-			 cell_f()->nextl=tc;
-			 tc->prevl=cell_f();
-			 tc->nextl=fc;
-			 fc->prevl=tc;
-			 tc->flg=c_f_bad;
-		 }
-	else tc=cell_f()->nextl;  // pseudo-T
+				make_all_cuts();
+//  make_all_glues();  Quite bad for small TMs 23.2.95
+				ReRecogComponents(0);
+#ifdef topCR
+				trade_marks(); // for compose(R)
+#endif
 			}
-	 else            // *T* exists
+			else if (lbs.Ps>NOT_SMALLEST_SIZE)
 			{
-	if (tc->nextl==cell_l())
-		 {
-			 fc = tc->next;
-			 if (fc==cell_l()
-		 || fc->row<lbs.minrow || fc->row+fc->h>lbs.minrow+lbs.bbs3
-		 || (fc->col+fc->w-(tc->col+tc->w) < TM_DUST_W)
-
-		 || (tc->col-cell_f()->next->col > tc->w)  // too wide * in *T
-		 )
-		 goto anal;
-			 cell_l()->prevl=fc;
-			 fc->nextl=cell_l();
-			 fc->prevl=tc;
-			 tc->nextl=fc;
-			 fc->flg=c_f_bad;
-		 }
-	else fc=tc->nextl;        // pseudo-M
+				make_all_glues();
+				ReRecogComponents(0);
 			}
-	 TM_found|=3;
+			else
+				break;
+			chkTM++;
+		}
+	}		// (otherwise no bases are set)
 
-anal:
-// 18.4.95  see below
-   if (chkTM<2 && (TM_found&3)!=3 && TM_found!=CR128)
-      {
-	if (!chkTM) goto cont_TM;
-	if (lbs.Ps>NOT_SMALLEST_SIZE)
-	   goto gogo_TM;
-      }
-// 18.4.95  e of
-restore:
+	if (TM_found!=DIGITS64)
+	{
      line_ms.small_size=SMALL_SIZE;
 	 if ((TM_found&3)==3
 #ifdef topCR
@@ -1025,12 +1036,9 @@ restore:
 		 }
 
 		 i=0; c=beg;
-		 while (i<MAX_TM_COMPS)
+		 clist[i++]=c;
+		 while (c!=end)
 		 {
-			 clist[i++]=c;
-		 omit:
-			 if (c==end)
-					break;
 			 c=c->next;
 			 if (c->row<lbs.minrow || c->row+c->h>lbs.minrow+lbs.bbs3)
 					{                      // dust upper base 0 or below base 3
@@ -1042,8 +1050,13 @@ restore:
 				 }
 			else
 				 first_dust=dust=c;
-			goto omit;
 					}
+			 else
+			 {
+				 if (i>=MAX_TM_COMPS)
+					break;
+				 clist[i++]=c;
+			 }
 		 }
 		 c=end->next;
 
@@ -1079,9 +1092,7 @@ restore:
      if ( components_may_be_modified )
 				init_sublist(1);     // delete new cells
 
-#ifdef UP_DIGITS
- restore_bases:
-#endif
+	}
 	 // Restore old bases
 	 lbs.minrow=ominrow;
 	 lbs.bbs1=obbs1;

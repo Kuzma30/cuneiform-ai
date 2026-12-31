@@ -297,6 +297,116 @@ void collect_pat(cell *BC, s_glue *GL, cell *EC)
  }
 
 
+// Make the cells of the glued patterns; return the one containing the old pattern bc,
+// NULL: there is no such one or it is garbage or dust.
+static cell *make_glued_cells(MN *mn, cell *LC, int16_t bdiff, char dflag, cell &bc,
+                              s_glue &GL, int16_t &ngc)
+ {
+ cell *CC,*WC;
+
+ WC=NULL;                             // new cell containing old pattern
+ ngc=0;
+ while(/*1*/ngc<MAX_CELLS_IN_LIST)
+ {
+   GL.nclist[ngc++]=CC=create_cell(mn,LC,(char)bdiff,dflag);
+   inter_diff(CC);
+   if (!CC->env)
+     return NULL;  // NOT to recog garbage
+   if (if_dust(CC) & 7)              //  posed OR sized as dust
+   {
+     if (CC->flg & (c_f_let|c_f_bad))  // brought as letter - redo list
+     {  CC->flg=c_f_dust;
+        CC->prevl->nextl=CC->nextl;
+        CC->nextl->prevl=CC->prevl;
+        err_pnlet(CC);  // AL 940318 make err links
+     }
+   }
+   else  // posed and sized as letter
+     if (CC->flg & c_f_dust)   // brought as dust
+     { cell *cc1;
+       (CC->next)->prev=CC->prev; (cc1=CC->prev)->next=CC->next; // DELETE
+       set_bad_cell(CC);
+       CC->flg = c_f_bad;
+       insert_cell(CC,cc1);
+     }
+   if (contain(CC,&bc)) WC=CC;
+   if (!mn->mnnext)
+     break;
+   mn=mn->mnnext ;
+ }
+ if (WC && (WC->flg & c_f_dust))
+   return NULL;
+ return WC;
+ }
+
+// Is the letter with its dust (or its part) better than it was: c1l,p1l; c1,p1: after the discrimination ?
+// defl: the dust is a defis.
+static bool better_with_dust(cell *WC, s_glue &GL, int16_t nsc, int16_t ngc, int16_t inc,
+                             uchar c1l, int16_t p1l, int16_t p1, char defl)
+ {
+ int16_t i, p2;
+ SVERS svv1;
+ uchar cp;
+
+ if (ngc == nsc)                      // same number of comps
+ {
+   GL.arg   = GAtigr+GAallest;
+   GL.flarg = GFcut;
+   cposd.flag=8;
+   i=estcomp('b',WC,&svv1,TRSG2,0,0,&GL,&cposd,&cposd,0,0,0);
+#ifdef UFA
+   if( (i>=TRSG2-20) && (i > p1) && (GL.var & 15))
+#else
+   if ((i>=TRSG2) && (i > p1) && (GL.var & 15))
+#endif
+   {
+     if (GL.var & 15)
+       collect_pat(WC,&GL,NULL);
+     if (WC->nextl->cg_flag & c_cg_cutl) WC->cg_flag |= c_cg_cutr;
+     if (WC->prevl->cg_flag & c_cg_cutr) WC->cg_flag |= c_cg_cutl;
+     return true;
+   }
+   return false;
+ }
+ // glued - check compound cell
+ if (!(WC->flg & (c_f_let|c_f_bad)))  // glued pattern doesn't contain
+   return false;
+ set_erection(WC, inc);
+ GL.arg   = GAtigr+GAallest;
+ GL.flarg = GFcut;
+ cposd.flag=8;
+ i=0;
+ if (WC && (WC->flg & (c_f_bad | c_f_let)))
+   i=estcomp('b',WC,&svv1,TRSG2,0,0,&GL,&cposd,&cposd,0,0,0);
+ if (i<TRSG2)
+   return false;
+
+ const int16_t var_w = GL.var & 15;
+ p2 = p1;
+ cp=WC->vers[0].let;
+ if (cp == c1l)    // same letter got -- must be better
+   p2 = p1l;       // than non_discriminated by dust
+ if (defl)         // dust was defis  -- must be seriously better
+   { p2=p1+16; if (p2 > 254) p2=254; }
+ if (!((i > p2) ||
+       ((i==p2) && (var_w > 0) && (var_w < 8))   // boxed - can be equal
+      ))
+   return false;
+
+ if ((cp==liga_uperc) || (cp==liga_lperc))
+	 percgot =1;
+ if (GL.var)
+ {
+   if (GL.var == 8)
+     finpat(WC, &GL, 8, 0, 240);
+   else
+     collect_pat(WC,&GL,NULL);
+ }
+ if (WC->nextl->cg_flag & c_cg_cutl) WC->cg_flag |= c_cg_cutr;
+ if (WC->prevl->cg_flag & c_cg_cutr) WC->cg_flag |= c_cg_cutl;
+ return true;
+ }
+
 static void glue_let_dust()
  {
 //
@@ -307,12 +417,11 @@ static void glue_let_dust()
 //	ON EXIT : better recognized string.
 //
  s_glue GL={0};
- cell *BC,*LC,*WC,*WS,*CC,*DC;
+ cell *BC,*WC,*WS,*DC;
  int16_t bdiff; char dflag;
- int16_t i, nsc, ngc, n, p1, p1l, p2;
- SVERS svv1;
+ int16_t nsc, ngc, n, p1, p1l;
  char  defl;
- uchar c1, c1l, c2, cp;
+ uchar c1, c1l;
  cell bc;
  MN *mn;
  int16_t  inc=0;
@@ -351,10 +460,10 @@ static void glue_let_dust()
   memcpy(&bc,BC,sizeof(bc));
   bdiff=BC->bdiff;
   dflag = BC->difflg & 0xf0;
-  LC=WS=WC=BC->prevl;
+  WS=BC->prevl;
   mn=glue(GL.complist, glue_pass);
   inc = erection_compose_inc(GL.ncell, GL.celist);
-  if (mn == NULL) {  goto bcforw; }
+  if (mn == NULL) {  BC=WS->nextl; continue; }
   for (n=0; n < nsc; n++)
   {
     DC=GL.celist[n];
@@ -363,111 +472,15 @@ static void glue_let_dust()
         defl=1;
     GL.kitlist[n]=del_save_cell(DC);
   }
-  WC=NULL;                             // new cell containing old pattern
   ngc=0;
-  while(/*1*/ngc<MAX_CELLS_IN_LIST)
+  WC=make_glued_cells(mn,WS,bdiff,dflag,bc,GL,ngc);    // new cell containing old pattern
+  if (!WC || !better_with_dust(WC,GL,nsc,ngc,inc,c1l,p1l,p1,defl))
   {
-    GL.nclist[ngc++]=CC=create_cell(mn,LC,(char)bdiff,dflag);
-    inter_diff(CC);
-    if (!CC->env)
-      {   goto  delrest; }  // NOT to recog garbage
-    if (if_dust(CC) & 7)              //  posed OR sized as dust
-    {
-      if (CC->flg & (c_f_let|c_f_bad))  // brought as letter - redo list
-      {  CC->flg=c_f_dust;
-         CC->prevl->nextl=CC->nextl;
-         CC->nextl->prevl=CC->prevl;
-         err_pnlet(CC);  // AL 940318 make err links
-      }
-    }
-    else  // posed and sized as letter
-      if (CC->flg & c_f_dust)   // brought as dust
-      { cell *cc1;
-        (CC->next)->prev=CC->prev; (cc1=CC->prev)->next=CC->next; // DELETE
-        set_bad_cell(CC);
-        CC->flg = c_f_bad;
-        insert_cell(CC,cc1);
-      }
-    if (contain(CC,&bc)) WC=CC;
-    if (!mn->mnnext)
-      break;
-    mn=mn->mnnext ;
-  }
-  if ((!WC) || (WC->flg & c_f_dust))
-    goto not_contains;
-  if (ngc == nsc)                      // same number of comps
-  {
-    GL.arg   = GAtigr+GAallest;
-    GL.flarg = GFcut;
-    cposd.flag=8;
-    i=estcomp('b',WC,&svv1,TRSG2,0,0,&GL,&cposd,&cposd,0,0,0);
-#ifdef UFA
-    if( (i>=TRSG2-20) && (i > p1) && (GL.var & 15))
-#else
-    if ((i>=TRSG2) && (i > p1) && (GL.var & 15))
-#endif
-    {
-      if (GL.var & 15)
-        collect_pat(WC,&GL,NULL);
-      if (WC->nextl->cg_flag & c_cg_cutl) WC->cg_flag |= c_cg_cutr;
-      if (WC->prevl->cg_flag & c_cg_cutr) WC->cg_flag |= c_cg_cutl;
-      goto bcforw;
-    }
-    else goto rejct1;
-  }
-  // glued - check compound cell
-  if (!(WC->flg & (c_f_let|c_f_bad)))  // glued pattern doesn't contain
-     {  not_contains:    goto  delrest; }
-  set_erection(WC, inc);
-  GL.arg   = GAtigr+GAallest;
-  GL.flarg = GFcut;
-  cposd.flag=8;
-  i=0;
-  if (WC && (WC->flg & (c_f_bad | c_f_let)))
-    i=estcomp('b',WC,&svv1,TRSG2,0,0,&GL,&cposd,&cposd,0,0,0);
-  if  (i>=TRSG2)
-  { int16_t var_w;
-    var_w = GL.var & 15;
-    p2 = p1;
-    cp=WC->vers[0].let;
-    if (cp == c1l)    // same letter got -- must be better
-      p2 = p1l;       // than non_discriminated by dust
-    if (defl)         // dust was defis  -- must be seriously better
-      { p2=p1+16; if (p2 > 254) p2=254; }
-    if ((i > p2) ||
-        ((i==p2) && (var_w > 0) && (var_w < 8))   // boxed - can be equal
-       )
-    {
-      glok:
-      cp=WC->vers[0].let;
-      if ((cp==liga_uperc) || (cp==liga_lperc))
-	 percgot =1;
-      if (GL.var)
-      {
-        if (GL.var == 8)
-          finpat(WC, &GL, 8, 0, 240);
-        else
-          collect_pat(WC,&GL,NULL);
-      }
-      if (WC->nextl->cg_flag & c_cg_cutl) WC->cg_flag |= c_cg_cutr;
-      if (WC->prevl->cg_flag & c_cg_cutr) WC->cg_flag |= c_cg_cutl;
-      goto bcforw;   // AL 940318
-    }
-    if (cp != c1l)       // different letter, dust was not a defis,
-      if ((defl==0) && (i > (p1-TRSM1)))   /* not too worse  */
-    {
-      c2 = WC->vers[0].let;
-      if (c1==c2) goto glok;
-    }
-  }
-
-rejct1:
-delrest:;
   for (n=0; n < ngc; n++)
     del_cell(GL.nclist[n]);
   for (n=0; n < nsc; n++)
     rest_cell(GL.kitlist[n],WS);
-bcforw:
+  }
   BC=WS->nextl;
   }
  }
@@ -498,83 +511,44 @@ int16_t glue_to_o (uchar c2, uchar c3, cell *BC, cell *EC)
 }
 
 
-static void glue_let_bad()
+// Two neighbour cells to be glued
+struct GLUE_PAIR
  {
- int16_t   i, j, dist, ndist, wdg, bdiff, trsuccess;
- char dflag, gtofl;
- uint16_t  p1, p2, pt;
- uchar  *tx1, *tx2, **rp1, *rp2, *rps, c2, c3, cw, flb;
- uchar  rus_iee;
- cell  *B1, *B2, *BP, *BD, *BC, *EC, *WS;
- void  *k1, *k2, *k3;
- c_comp *S[8];
- char sgfl,fgd, flgBOX;
- MN  *mn;
- cell w;
- SVERS svv1, sav1, sav2;
- s_glue GL={0};
- int16_t inc=0;     cell *C[8];
+ cell *BC,*EC;            // the left one and the right one (BC: the glued one after success)
+ cell *B1,*B2;            // the same ones, the bad one is the first
+ cell *BD;                // dust between them, if fgd
+ char  fgd;
+ uchar c2,c3;             // letters
+ uint16_t p1,p2,pt;       // probabilities; the glued one must have pt
+ int16_t trsuccess;       //                                    and this one
+ uchar rus_iee;           // flag to promote 'л'
+ char  gtofl;             // the result must be 'o'
+ };
 
- lll++;
- flb=0;               // 1st pass:  B+B  only
-passfb:
- BC=cell_f();
- while (1)
-  {
-  BC=BC->nextl;
-  if (!BC) break;
-  EC=BC->nextl;
-  BP=BC->prevl;
-  if (!EC) break;                      // BC = dummy cell at end
-  if (!EC->next) break;                // EC = dummy cell at end
-  if( BC->accent_leader )
-    continue; // Oleg : 06/10/97 17:51 : can't glued fictive images
-  fgd=0;  		               // no dust inside
-  rus_iee = 0;                          // flag to promote 'л'
-  diff_st.broken_ii = 0;                        // two sticks flag
-   if (!tsimple(BC)) continue;          // not simple ( "glued" earlier)
-   if (!tsimple(EC)) continue;          // not simple ( "glued" earlier)
-   if(BC->cg_flag & c_cg_noglue ||
-      EC->cg_flag & c_cg_noglue ) continue; // Valdemar 12-09-95 06:47pm
-   gtofl = 0;
-   c2 = c3 = 0;	// (no letters: is_bad_turkish_glue reads them below)
-  if (BC->nvers && EC->nvers)  // recovering after stick cut
-  {
+enum PAIR_RESULT { PAIR_SKIPPED, PAIR_GLUED, PAIR_RESTORED };
 
-    c2=BC->vers[0].let;
-    c3=EC->vers[0].let;
-    p1=p2=pt=0;   // allow any glue estimate
-    gtofl = 0;
-    if (glue_to_o(c2,c3,BC,EC))
-    {
-      gtofl = 1;
-      goto asif2bad;
-    }
- no_gtofl:
-    gtofl = 0;
-    BC=BP->nextl;
-    EC=BC->nextl;
-    if( !EC ) break; //. Oleg : 23mar00
+// Two good letters look like the halves of a cut one
+static bool looks_cut(GLUE_PAIR &P, uchar flb)
+ {
+ const uchar c2=P.c2, c3=P.c3;
+
     if(language==PUMA_LANG_RUSSIAN)
     {/* Valdemar patch some special cases */
-    if( ((c2=='>' && c3=='>') || (c2=='<' && c3=='<')) &&
-       BC->vers[0].prob > 200 && EC->vers[0].prob > 200 )
-       continue; // stay till punctuation
      if(memchr("\xec\x9c\x9a",c2,3) &&
         !is_russian_baltic_conflict(c2) &&	// 17.07.2001 E.P.
 		!is_russian_turkish_conflict(c2)&&	// 21.05.2002 E.P.
 		 (memchr("/1!()\xf8",c3,6) || c3==liga_exm) && // 10.09.2000 E.P.
-        flb == 2 && abs(BC->h - EC->h) < 4 &&
-             abs(BC->row - EC->row) < 4
+        flb == 2 && abs(P.BC->h - P.EC->h) < 4 &&
+             abs(P.BC->row - P.EC->row) < 4
 	) /*to paste л */
-     { rus_iee = is_lower(c2) ? 1 : 2;   goto asif2bad; }
+     { P.rus_iee = is_lower(c2) ? 1 : 2;   return true; }
 
        if(memchr("\xec\x9c\x9a",c2,3) &&
           !is_russian_baltic_conflict(c2) &&	// 17.07.2001 E.P.
 		  !is_russian_turkish_conflict(c2)&&	// 21.05.2002 E.P.
-		   c3=='|' && BC->vers[0].prob < 150
+		   c3=='|' && P.BC->vers[0].prob < 150
 		 )
-         goto asif2bad; /* bad 'м' try to paste л */
+         return true; /* bad 'м' try to paste л */
     }
     if (memchr("lI1/J)!",c2,7) ||         // stick character ?
 		c2==liga_i ||
@@ -583,11 +557,9 @@ passfb:
 			||
 		c2==liga_exm
 		)
-      if (BC->cg_flag & c_cg_cutr)        // cut at right side
+      if (P.BC->cg_flag & c_cg_cutr)        // cut at right side
         if ((c3=='c') || (c3=='(') || (c3=='<') || (c3==')'))
-          { 
-            goto asif2bad;
-          }
+          return true;
     if (memchr("lI1/J)!",c3,7) ||         // stick character ?
 		c3==liga_i ||
 		   language==PUMA_LANG_TURKISH &&  // 30.05.2002 E.P.
@@ -595,45 +567,40 @@ passfb:
 			||
 		c3==liga_exm
 		)
-      if (EC->cg_flag & c_cg_cutl)        // cut at left  side
+      if (P.EC->cg_flag & c_cg_cutl)        // cut at left  side
         if ((c2=='c') || (c2=='(') || (c2=='<') || (c2==(uchar)'\x83'))
-          { 
-            goto asif2bad;
-          }
-  }
-  if (flb == 2)
-	  continue; // 3nd pass - glue 'л'
-  if (flb)
-	  goto backg;   // 2nd pass - good to bad
-  if (!(BC->flg & c_f_bad) || (!(EC->flg & c_f_bad)))
-	  continue;
+          return true;
+  return false;
+ }
 
-  p1 = BC->vers[0].prob;
-  p2 = EC->vers[0].prob;
-  pt= (p2 > p1)? p2:p1;
-
-asif2bad:
-  tx1=(uchar*)(txg6);
+// Glue the pair as two bad ones
+static void as_two_bad(GLUE_PAIR &P)
+ {
   ltoi=NULL;
-  c2=1;      // dummy character, not to coincide with any pattern
-  trsuccess=70;
-  B1=BC; B2=EC;
-  BD=BC->next;
-   fgd = 0;  // AL 940311
-  if (BD!=EC) fgd=1;                   // dust inside
-  bdiff=BC->bdiff; dflag = BC->difflg & 0xf0;
-  goto trygl;
+  P.c2=1;    // dummy character, not to coincide with any pattern
+  P.trsuccess=70;
+  P.B1=P.BC; P.B2=P.EC;
+  P.BD=P.BC->next;
+  P.fgd = P.BD!=P.EC;                  // dust inside
+ }
 
-				       // bad-to-err
-backg:
-  trsuccess=140;
+// Glue the pair as a bad one with a good one; false: they are not to be glued
+static bool as_bad_and_good(GLUE_PAIR &P)
+ {
+ cell *BC=P.BC, *EC=P.EC, *&B1=P.B1, *&B2=P.B2, *&BD=P.BD;
+ uint16_t &p1=P.p1, &p2=P.p2, &pt=P.pt;
+ uchar &c2=P.c2;
+ char  &fgd=P.fgd;
+ uchar  *tx1, *tx2, **rp1, *rp2, *rps;
+
+  P.trsuccess=140;
   BD=BC->next;
    fgd = 0;  // AL 940311
     if (BD!=EC) fgd=1;                   // dust inside
 	if (!fgd) // Is it dust between comps
 		{
 		if(BD->flg & c_f_fict)
-			continue; // Oleg 26-07-99
+			return false; // Oleg 26-07-99
 		}
   // if ((BC->flg & c_f_bad) || (BC->cg_flag & c_cg_rqdot))
   if (BC->flg & c_f_bad )   // 93.08.19 no more RQDOT
@@ -643,10 +610,9 @@ backg:
     rp2=letters_right_to_bad;
     rps=sticks_right_to_bad;
     rps[0] = liga_i;
-    goto trgl2;
   }
   // if ((EC->flg & c_f_bad) || (EC->cg_flag & c_cg_rqdot))
-  if (EC->flg & c_f_bad )   // 93.08.19 no more RQDOT
+  else if (EC->flg & c_f_bad )   // 93.08.19 no more RQDOT
   {
     B1=EC; B2=BC; tx1=(uchar*)(txt21); tx2=(uchar*)(txt22);
     rp1=(uchar**)results_left_to_bad;
@@ -654,10 +620,9 @@ backg:
     rps=sticks_left_to_bad;
     rps[0] = liga_i;
 	rps[1] = liga_exm; // 10.09.2000 E.P.
-    goto trgl2;
   }
-  continue;                            // both good and not to be glued
-trgl2:
+  else
+    return false;                      // both good and not to be glued
   p1 = B1->vers[0].prob;
   p2 = B2->vers[0].prob;
   c2 = B2->vers[0].let;
@@ -675,31 +640,107 @@ trgl2:
   {
     ltoi=(char*)(strchr(rps,c2));   // is letter a proper stick?
     if (ltoi)
-		{ltoi=(char*)(rp1[0]); goto pairgot;}
-
+      ltoi=(char*)(rp1[0]);
+    else
+    {
     ltoi=(char*)(strchr(rp2,c2));  // is letter in the list ?
     if (!ltoi ||
         is_russian_baltic_conflict(c2)||// 17.07.2001 E.P.
 		is_russian_turkish_conflict(c2)	// 21.05.2002 E.P.
 	   )
     {
-       continue;
+       return false;
     }
     lton=ltoi-(char*)rp2;
     ltoi=(char*)(rp1[lton]);
-  pairgot:
+    }
     glsnap('b',BC,(pchar)(tx2));
     pt=((p2<<1)+p1)/3;
   }
-				       // Check width of compound letter
-trygl:
+  return true;
+ }
+
+// Is the glued cell BC with the estimate i good enough ?
+static bool good_pair(const GLUE_PAIR &P, cell *BC, int16_t i)
+ {
+ const uint16_t p1=P.p1, p2=P.p2, pt=P.pt;
+ const uchar c2=P.c2, c3=P.c3, rus_iee=P.rus_iee;
+ uchar cw;
+
+  /* cursiv 'л' confuse with '¬' let's promote him */
+  if( language == PUMA_LANG_RUSSIAN && rus_iee)
+    if( rus_iee == 1 )
+      promote(1,BC,'\xeb',60);
+   else if(rus_iee == 2)
+	      promote(1,BC,'\x9b',60);
+
+  if (P.gtofl)
+  { uchar vers_c;
+    vers_c = BC->vers[0].let;
+    if (! ( memchr("oO0\xae\x8e",vers_c,5) &&
+			!is_russian_turkish_conflict(BC->vers[0].let)	// 21.05.2002 E.P.
+		)
+	   )
+    {
+      return false;
+    }
+  }
+  if ((i<pt) || (i<P.trsuccess))               // 50 - bad symbol penalty
+  {
+    return false;
+  }
+  if (!ltoi)                           // not a  restricted result
+    return true;
+  cw = BC->vers[0].let;
+
+  if (strchr(ltoi,cw) &&
+      !is_russian_baltic_conflict(cw) &&	// 17.07.2001 E.P.
+	  !is_russian_turkish_conflict(cw)&&	// 21.05.2002 E.P.
+	  (
+		// Сомнительные приклейки i_sans_accent 27.06.2002 E.P.
+		!is_bad_turkish_glue(c2,c3,cw) ||
+			( i > 220 && (i+i) > (p1+p2) )
+	  )
+	 )
+    return true;
+  if (i > p2 ||
+      (c2=='|' && i > p1)
+     )                          // more than biggest
+    return true;
+  if ((cw=='m') && (c2=='r'))
+  {
+    if ((i > 220) && ((i+i) > (p1+p2)))
+      return true;
+  }
+  if( language==PUMA_LANG_RUSSIAN && BC->vers[0].prob>230 &&
+      c2==(uchar)'\xaf' && c3==(uchar)'\xf8' && cw==(uchar)'\xf5' )
+      return true; // Oleg : 30-03-1995 : near cursive rus n+cursive rus ge
+  return false;
+ }
+
+static PAIR_RESULT glue_pair(GLUE_PAIR &P, s_glue &GL)
+ {
+ cell *&BC=P.BC, *EC=P.EC, *B1=P.B1, *B2=P.B2, *BD=P.BD, *WS;
+ const char fgd=P.fgd;
+ int16_t   i, j, dist, ndist, wdg, bdiff;
+ char dflag;
+ void  *k1, *k2, *k3;
+ c_comp *S[8];
+ char sgfl, flgBOX;
+ MN  *mn;
+ cell w;
+ SVERS svv1, sav1, sav2;
+ int16_t inc=0;     cell *C[8];
+ bool made=true;
+
+					       // Check width of compound letter
   i=BC->r_col+BC->w;
   j=EC->r_col+EC->w;
   wdg = j - BC->r_col;
   dist=EC->r_col-i; ndist = 3;
   if (fgd) // Is it dust between comps
   {
-    if(BD->flg & c_f_space) continue; // Valdemar 12-09-95 07:08pm
+    if(BD->flg & c_f_space) return PAIR_SKIPPED; // Valdemar 12-09-95 07:08pm
     dist -= BD->w;
     ndist = 6;
   }
@@ -719,9 +760,9 @@ trygl:
    {  ndist += BC->h/6; diff_st.broken_ii=1; ltoi=NULL;}
   }      // end if lang RUSSIAN
   if (dist > ndist)
-  {    continue; }
+    return PAIR_SKIPPED;
   if (wdg > 2*B1->h)
-  {  continue;  }
+    return PAIR_SKIPPED;
 
 				       // Glue only 2 components
   WS=BC->prevl;
@@ -736,7 +777,7 @@ trygl:
 				       // Try to glue and if success
 				       //     try to recognize
   mn=glue(S,2);        // allow distant glue at top and bottom
-  if (mn == NULL) {  continue; }
+  if (mn == NULL) return PAIR_SKIPPED;
 
   if (mn->mnnext || diff_st.broken_ii)   // glued
    {
@@ -784,8 +825,8 @@ trygl:
    inc = erection_compose_inc(2, GL.celist);
    }
    i=0;
-   if ( crecell(B1,&GL,3) < 0)  // make_broken_raster rejects cells
-     goto fingb;
+   if ( crecell(B1,&GL,3) >= 0)  // (otherwise make_broken_raster rejects cells)
+   {
    SBOX_to_static();
    SBOX_to_GL(&GL);
    sgfl = BC->cg_flag;
@@ -794,6 +835,7 @@ trygl:
    dmBOX(BC,&GL);
    BC->cg_flag = sgfl;
    i= BC->vers[0].prob;
+   }
    }
   else
    {
@@ -806,10 +848,9 @@ trygl:
    if (fgd) k3=del_save_cell(BD);
    BC=create_cell(mn,WS,(char)bdiff, dflag);
    inter_diff(BC);
-   if (!BC->env)
-    {
-    goto  restc;                       // NOT to recog dust
-    }
+   made = BC->env != NULL;            // NOT to recog dust
+   if (made)
+   {
    set_erection(BC, inc);
    GL.arg = GAtigr + GAown;
    //GL.flarg = GFfinal + GFcut;
@@ -819,64 +860,25 @@ trygl:
    if (BC && (BC->flg & (c_f_bad | c_f_let)))
      i=estcomp('b',BC,&svv1,140,0,0,&GL,&cposd,&cposd,0,0,0);
    }
-fingb:
-  /* cursiv 'л' confuse with '¬' let's promote him */
-  if( language == PUMA_LANG_RUSSIAN && rus_iee)
-    if( rus_iee == 1 )
-      promote(1,BC,'\xeb',60);
-   else if(rus_iee == 2)
-	      promote(1,BC,'\x9b',60);
+   }
 
-  if (gtofl)
-  { uchar vers_c;
-    vers_c = BC->vers[0].let;
-    if (! ( memchr("oO0\xae\x8e",vers_c,5) &&
-			!is_russian_turkish_conflict(BC->vers[0].let)	// 21.05.2002 E.P.
-		)
-	   )
-    {
-      goto restc;
-    }
-  }
-  if ((i<pt) || (i<trsuccess))               // 50 - bad symbol penalty
+  if (made && good_pair(P,BC,i))         // accept new cells
   {
-    goto restc;
-  }
-  if (!ltoi)                           // not a  restricted result
-    goto accel;
-  cw = BC->vers[0].let;
-
-  if (strchr(ltoi,cw) &&
-      !is_russian_baltic_conflict(cw) &&	// 17.07.2001 E.P.
-	  !is_russian_turkish_conflict(cw)&&	// 21.05.2002 E.P.
-	  (
-		// Сомнительные приклейки i_sans_accent 27.06.2002 E.P.
-		!is_bad_turkish_glue(c2,c3,cw) ||
-			( i > 220 && (i+i) > (p1+p2) )
-	  )
-	 )
-    goto accel;
-  if (i > p2 ||
-      (c2=='|' && i > p1)
-     )                          // more than biggest
-    goto accel;
-  if ((cw=='m') && (c2=='r'))
+  if (BC->nextl->cg_flag & c_cg_cutl) BC->cg_flag |= c_cg_cutr;
+  if (BC->prevl->cg_flag & c_cg_cutr) BC->cg_flag |= c_cg_cutl;
+  if (flgBOX)
+   {
+     collect_pat(BC,&GL,NULL);
+   }
+  else
   {
-    if ((i > 220) && ((i+i) > (p1+p2)))
-      goto accel;
+     if (GL.var == 8)
+        finpat(BC, &GL, 8, 0, 32);
   }
-  if( language==PUMA_LANG_RUSSIAN && BC->vers[0].prob>230 &&
-      c2==(uchar)'\xaf' && c3==(uchar)'\xf8' && cw==(uchar)'\xf5' )
-      goto accel; // Oleg : 30-03-1995 : near cursive rus n+cursive rus ge
-  if ( ((BC->recsource & c_rs_ev) == 0) ||
-       ( i < 220) ||
-       ( MAX(p1,p2) > 170 ) ||
-       ( (i+i) <= (p1+p2))
-     )
-     goto unrel_rs;
-unrel_rs:
+  return PAIR_GLUED;
+  }
 
-restc:                                 // restore pre-glue cells
+                                       // restore pre-glue cells
   if (flgBOX)
   {
    memcpy(BC,&w,sizeof(w));
@@ -902,31 +904,89 @@ restc:                                 // restore pre-glue cells
      if ((BC->flg & c_f_bad) && sav2.nvers)
       rest_vers(BC,&sav2);
    }
-   BC = BP->nextl;
-   EC = BC->nextl;
+   BC = WS->nextl;
   }
-  if (gtofl)
-    goto no_gtofl;  // (+)--> o failed; make registered
-  continue;
-accel:                                 // accept new cells
-  if (BC->nextl->cg_flag & c_cg_cutl) BC->cg_flag |= c_cg_cutr;
-  if (BC->prevl->cg_flag & c_cg_cutr) BC->cg_flag |= c_cg_cutl;
-  if (flgBOX)
-   { 
-     collect_pat(BC,&GL,NULL);
-   }
+  return PAIR_RESTORED;
+ }
+
+static void glue_let_bad()
+ {
+ uchar flb;
+ GLUE_PAIR P;
+ cell *&BC=P.BC, *&EC=P.EC, *BP;
+ s_glue GL={0};
+
+ lll++;
+ // 1st pass:  B+B  only; 2nd one: glue backward two bad cells;
+ // russian have a special (3rd) pass to paste 'л'
+ for (flb=0; flb <= (language==PUMA_LANG_RUSSIAN ? 2 : 1); flb++)
+ {
+ BC=cell_f();
+ while (1)
+  {
+  BC=BC->nextl;
+  if (!BC) break;
+  EC=BC->nextl;
+  BP=BC->prevl;
+  if (!EC) break;                      // BC = dummy cell at end
+  if (!EC->next) break;                // EC = dummy cell at end
+  if( BC->accent_leader )
+    continue; // Oleg : 06/10/97 17:51 : can't glued fictive images
+  P.rus_iee = 0;                        // flag to promote 'л'
+  diff_st.broken_ii = 0;                        // two sticks flag
+   if (!tsimple(BC)) continue;          // not simple ( "glued" earlier)
+   if (!tsimple(EC)) continue;          // not simple ( "glued" earlier)
+   if(BC->cg_flag & c_cg_noglue ||
+      EC->cg_flag & c_cg_noglue ) continue; // Valdemar 12-09-95 06:47pm
+   P.gtofl = 0;
+   P.c2 = P.c3 = 0;	// (no letters: is_bad_turkish_glue reads them below)
+  if (BC->nvers && EC->nvers)  // recovering after stick cut
+  {
+    P.c2=BC->vers[0].let;
+    P.c3=EC->vers[0].let;
+    P.p1=P.p2=P.pt=0;   // allow any glue estimate
+    if (glue_to_o(P.c2,P.c3,BC,EC))
+    {
+      P.gtofl = 1;
+      as_two_bad(P);
+      if (glue_pair(P,GL) != PAIR_RESTORED)
+        continue;
+      P.gtofl = 0;                     // (+)--> o failed; make registered
+    }
+    BC=BP->nextl;
+    EC=BC->nextl;
+    if( !EC ) break; //. Oleg : 23mar00
+    if( language==PUMA_LANG_RUSSIAN &&
+        ((P.c2=='>' && P.c3=='>') || (P.c2=='<' && P.c3=='<')) &&
+        BC->vers[0].prob > 200 && EC->vers[0].prob > 200 )
+       continue; // stay till punctuation
+    if (looks_cut(P,flb))
+    {
+      as_two_bad(P);
+      glue_pair(P,GL);
+      continue;
+    }
+  }
+  if (flb == 2)
+	  continue; // 3nd pass - glue 'л'
+  if (flb)      // 2nd pass - good to bad
+  {
+	  if (!as_bad_and_good(P))
+		  continue;
+  }
   else
   {
-     if (GL.var == 8)
-        finpat(BC, &GL, 8, 0, 32);
+	  if (!(BC->flg & c_f_bad) || (!(EC->flg & c_f_bad)))
+		  continue;
+
+	  P.p1 = BC->vers[0].prob;
+	  P.p2 = EC->vers[0].prob;
+	  P.pt= MAX(P.p1,P.p2);
+	  as_two_bad(P);
   }
-  continue;
+  glue_pair(P,GL);
   }
-  // russian have a special pass to paste 'л'
- if((flb && language!=PUMA_LANG_RUSSIAN) ||
-    (flb==2 && language==PUMA_LANG_RUSSIAN) ) return;
- flb++;                                // glue backward two bad cells
- goto passfb;
+ }
  }
 
 static void glue_dust_dust()
@@ -937,9 +997,7 @@ static void glue_dust_dust()
  void *k1, *k2;
  c_comp *S[8];
  cell   *C[8]; int16_t inc=0;
- char  flgBOX;
  MN  *mn;
- cell w;
  SVERS svv1, sav1, sav2;
  s_glue GL = {};
 
@@ -983,18 +1041,9 @@ static void glue_dust_dust()
 				       // Try to glue and if success
   mn=glue(S,0);        //   try to recognize
   if (mn == NULL) {  continue; }
-  if (mn->mnnext)                      // not glued
-   {
-   flgBOX=1;
-                       // try to recognize by BOX compound
-   memcpy(&w,BC,sizeof(w));            //     component
-				       // Count extended envelope for 2 dusts
+  if (mn->mnnext) continue;            // not glued
   // dusts MUST be GLUED, not COLLECTED  (changing cell type "dust" to "bad")
-   goto restc;
-   }
-  else
-   {
-   flgBOX=0;
+
    bdiff=BC->bdiff; dflag = BC->difflg & 0xf0;
    save_vers(BC,&sav1);
    save_vers(EC,&sav2);
@@ -1002,29 +1051,19 @@ static void glue_dust_dust()
    k2=del_save_cell(EC);
    BC=create_cell(mn,WS,(char)bdiff,dflag);
    inter_diff(BC);
-   if ((!BC->env) || (BC->flg & c_f_dust))
+   i=0;
+   if (BC->env && !(BC->flg & c_f_dust))
     {
-    goto  restc;
-    }
    set_erection( BC, inc );
    GL.arg = GAtigr + GAown;
    // GL.flarg = GFfinal + GFcut;
    GL.flarg = GFcut;
    cposd.flag=8;
-   i=0;
    if (BC && (BC->flg & (c_f_bad | c_f_let)))
      i=estcomp('b',BC,&svv1,140,0,0,&GL,&cposd,&cposd,0,0,0);
-   }
-// fingb:
+    }
   if (i<140)                           // 50 - bad symbol penalty
    {
-restc:
-   if (flgBOX)
-    {
-    memcpy(BC,&w,sizeof(w));
-    }
-   else
-    {
     del_cell(BC);
     BC=rest_cell(k2,WS);
     i=0;
@@ -1043,14 +1082,6 @@ restc:
         rest_vers(BC,&sav1);
     }
    }
-   continue;
-   }
-  if (flgBOX)
-   {
-   if (GL.var & 15)
-      collect_pat(BC,&GL,NULL);
-   }
-  continue;
   }
  }
 

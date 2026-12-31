@@ -292,11 +292,81 @@ void analysis_words(void)
 }
 /*************************************************************/
 #define  AlikSevron ON
+// The rows from the upper (or the lower) edge up to the first one with 2 intervals.
+static void study_edge(puchar CurPos, int16_t step, int16_t hor_byte, int16_t hgt, uchar *I,
+                       uchar &inter, int16_t &sum, int16_t &priznak)
+{
+ int16_t i;
+ uchar Col,bound[2],prev_b[2];
+ bool one=false;
+
+ for(i=0; i<hgt; i++)
+  {
+   Col=Alik_find_black_interval(CurPos,(uchar)hor_byte,I);
+   CurPos+=step;
+   switch(Col)
+    {
+     case  0: break;
+     case  1: one=true; sum++; bound[0]=I[0]; bound[1]=I[1];
+	      break;
+     case  2:
+	     prev_b[0]=I[1];
+	     prev_b[1]=I[2];
+	     if(I[2]-I[1]-1==1) inter=1;
+	     if(i==0 && hgt>ok_K_hgt && Alik_find_black_interval(CurPos,(uchar)hor_byte,I)==1)
+                return;
+	     if(one && prev_b[0]+1>=bound[0] && prev_b[1]-1<=bound[1])
+	        return;
+	     if(i < hgt/3) {sum+=10; priznak++;}
+	     return;
+     default: sum-=5;
+    }
+  }
+}
+
+// Do the gap between 2 intervals and the single interval go one into another without steps ?
+static uchar steady_gap(puchar CurPos, int16_t hor_byte, int16_t hgt, uchar *I)
+{
+ int16_t i;
+ uchar Col,prev_col=0,prev_b[4];
+
+ for(i=0; i<hgt; i++)
+  {
+   Col=Alik_find_black_interval(CurPos,(uchar)hor_byte,I);
+   CurPos+=hor_byte;
+
+   switch(Col)
+    {
+     case  0:  prev_col=0;
+               break;
+     case  1:  if(i>0 && prev_col==2 &&
+	          prev_b[1]+1>=I[0] && prev_b[2]-1<=I[1])
+	                         return 0;
+	       prev_b[0]=I[0]; prev_b[1]=I[1];
+	       prev_col=1;
+               break;
+     case  2:  if(prev_col==1 &&
+	          I[1]+1>=prev_b[0] && I[2]-1<=prev_b[1])
+	                         return 0;
+               if(prev_col==2 &&
+	          (I[2]-1<=prev_b[1] || I[1]+1>=prev_b[2]))
+	                         return 0;
+	       prev_b[0]=I[0]; prev_b[1]=I[1];
+	       prev_b[2]=I[2]; prev_b[3]=I[3];
+	       prev_col=2;
+	       break;
+     default:
+	       return 0;
+    }
+  }
+ return 1;
+}
+
 int16_t check_shevron(cell *c,int16_t flag_qual)
 {
 int16_t   i,i1,i2,penalty,hor_byte,sum,priznak,width,hgt,hgt2,hgt3,hgt23,l_priz;
-uchar  Col,*CurPos,*I,bound[2],prev_b[4],povedenie,max_interval,priz2,
-      inter1,inter2,priz_12,prev_col,up_max,dw_max,priz_seredini,tmp_max,
+uchar  Col,*CurPos,*I,max_interval,priz2,
+      inter1,inter2,priz_12,up_max,dw_max,priz_seredini,tmp_max,
       l_min[3],r_min[3],l_m[2],r_m[2],priz_k,prev_left_dist;
 puchar raster;
 
@@ -318,7 +388,7 @@ char  snap[380],*buf=snap;
  raster=save_raster(c);
  hor_byte=(width+7)>>3;
  I=rmem.cut_points2;
- sum=0; povedenie=0; priznak=0; max_interval=0; priz2=0; l_priz=0;
+ sum=0; priznak=0; max_interval=0; priz2=0; l_priz=0;
  inter1=0; inter2=0; up_max=0;  dw_max=0; priz_seredini=0;
  priz_k=1; prev_left_dist=(uchar)width;
  for(i=0;i<3;i++)
@@ -326,45 +396,11 @@ char  snap[380],*buf=snap;
     l_min[i]=0; r_min[i]=0;
     if(i<2) { l_m[i]=0; r_m[i]=0;}
    }
- CurPos=raster;
 
 //-------------------------step1--------------------------------------------
- for(i=0; i<hgt; i++)
-  {
-   Col=Alik_find_black_interval(CurPos,(uchar)hor_byte,I);
-   CurPos+=hor_byte;
-   switch(Col)
-    {
-     case  0: break;
-     case  1: if(povedenie<=1)
-	       {povedenie=1; sum++; bound[0]=I[0]; bound[1]=I[1];}
-	      break;
-     case  2:
-	     prev_b[0]=I[1];
-	     prev_b[1]=I[2];
-	     if(I[2]-I[1]-1==1) inter1=1;
-	     if(Alik_find_black_interval(CurPos,(uchar)hor_byte,I)==1 && i==0 && hgt>ok_K_hgt)
-                goto step2;
-	     if(!povedenie)
-	      {
-	       if(i < hgt3) {sum+=10; priznak++;}
-	       goto step2;
-	      }
-	     else
-	      {
-	       if(prev_b[0]+1>=bound[0] && prev_b[1]-1<=bound[1]) goto step2;
-	       else
-	        {
-	         if(i < hgt3) {sum+=10; priznak++;}
-		 goto step2;
-		}
-	      }
-     default: sum-=5;
-    }
-  }
+ study_edge(raster,hor_byte,hor_byte,hgt,I,inter1,sum,priznak);
 
 //-------------------------step2--------------------------------------------
-step2:
 #ifdef AlikSevron
   buf+=sprintf(buf,"step1: priznak=%d,sum=%d,flag_qual=%d\n ",priznak,sum,
                flag_qual);
@@ -379,44 +415,9 @@ step2:
 #endif
 
  if(sum<0) return -1;
- povedenie=0;
- CurPos=raster+(hgt-1)*hor_byte;
- for(i=0; i<hgt; i++)
-  {
-   Col=Alik_find_black_interval(CurPos,(uchar)hor_byte,I);
-   CurPos-=hor_byte;
-   switch(Col)
-    {
-     case  0: break;
-     case  1: if(povedenie<=1)
-	       {povedenie=1; sum++; bound[0]=I[0]; bound[1]=I[1];}
-	      break;
-     case  2:
-	     prev_b[0]=I[1];
-	     prev_b[1]=I[2];
-	     if(I[2]-I[1]-1==1) inter2=1;
-	     if(Alik_find_black_interval(CurPos,(uchar)hor_byte,I)==1 && i==0 && hgt>ok_K_hgt)
-                goto step3;
-	     if(!povedenie)
-	      {
-	       if(i < hgt3) {sum+=10; priznak++;}
-	       goto step3;
-	      }
-	     else
-	      {
-	       if(prev_b[0]+1>=bound[0] && prev_b[1]-1<=bound[1]) goto step3;
-	       else
-	        {
-	         if(i < hgt3) {sum+=10; priznak++;}
-		 goto step3;
-		}
-	      }
-     default: sum-=5;
-    }
-  }
+ study_edge(raster+(hgt-1)*hor_byte,-hor_byte,hor_byte,hgt,I,inter2,sum,priznak);
 
 //-------------------------step3--------------------------------------------
-step3:
 #ifdef AlikSevron
   buf+=sprintf(buf,"step2: priznak=%d,sum=%d,inter1=%d,inter2=%d ",
                     priznak,sum,inter1,inter2);
@@ -431,41 +432,9 @@ step3:
 #endif
 
  if((sum<0 || !priznak) && !flag_qual)  priznak=-1;
- priz_12=1;
- prev_col=0;
- CurPos=raster;
- for(i=0; i<hgt; i++)
-  {
-   Col=Alik_find_black_interval(CurPos,(uchar)hor_byte,I);
-   CurPos+=hor_byte;
-
-   switch(Col)
-    {
-     case  0:  prev_col=0;
-               break;
-     case  1:  if(i>0 && prev_col==2 &&
-	          prev_b[1]+1>=I[0] && prev_b[2]-1<=I[1])
-	                         {priz_12=0; goto step4;}
-	       prev_b[0]=I[0]; prev_b[1]=I[1];
-	       prev_col=1;
-               break;
-     case  2:  if(prev_col==1 &&
-	          I[1]+1>=prev_b[0] && I[2]-1<=prev_b[1])
-	                         {priz_12=0; goto step4;}
-               if(prev_col==2 &&
-	          (I[2]-1<=prev_b[1] || I[1]+1>=prev_b[2]))
-	                         {priz_12=0; goto step4;}
-	       prev_b[0]=I[0]; prev_b[1]=I[1];
-	       prev_b[2]=I[2]; prev_b[3]=I[3];
-	       prev_col=2;
-	       break;
-     default:
-	       priz_12=0; goto step4;
-    }
-  }
+ priz_12=steady_gap(raster,hor_byte,hgt,I);
 
 //-------------------------step4--------------------------------------------
-step4:
 #ifdef AlikSevron
   buf+=sprintf(buf,"step3: priz_12=%d\n ",priz_12);
 #endif
@@ -573,13 +542,13 @@ if(priz2<=1 && !max_interval && abs(up_max-dw_max)<=3 && tmp_max>(width<<1)/3)
   if((l_min[0] && !l_min[1] && l_min[2] && !r_min[0] && r_min[1] && !r_min[2])
 				||
     (!l_min[0] && l_min[1] && !l_min[2] && r_min[0] && !r_min[1] && r_min[2]))
-    { priznak=3;  goto end; }
+    return 3;
   if(flag_qual)
   {
   if((l_min[0] && l_min[1] && l_min[2] && !r_min[0] && r_min[1] && !r_min[2])
 				||
     (!l_min[0] && l_min[1] && !l_min[2] && r_min[0] && r_min[1] && r_min[2]))
-    { priznak=3;  goto end; }
+    return 3;
 
   }
  }
@@ -678,8 +647,6 @@ if(flag_qual)
    outtextxy(10,70,snap);
   }
 #endif
-
-end:
 
 #ifdef AlikSevron
   buf+=sprintf(buf,"end: priznak=%d ",priznak);

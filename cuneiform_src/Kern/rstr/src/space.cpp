@@ -115,6 +115,21 @@ static void insert_space(cell *,cell *,int16_t);
 
 static void space_ligas(uchar *let1, uchar *let2); // 29.08.2000 E.P.
 
+static void set_spaces(uint16_t s, int16_t nh, const uint16_t *hist)
+{
+ if ( s > 0 && s < 127 && nh > 0 && nh < 128 &&
+	  hist[s] && hist[nh])
+ {
+	s++;
+	if ( hist[s-1] && hist[s] && !hist[s+1])
+		s++;
+ }
+
+ spmin=s-1;
+ sp=s;
+ spmax=s+1;
+}
+
 void space_size(int16_t h)
 {
  int16_t nh,nh1,i,j,d,pl,sss,dd,sv;
@@ -314,9 +329,8 @@ void space_size(int16_t h)
 
  if (n-hist[nh]<=1)
  {
-	 s=h;
-	 d=0;
-	 goto ret1;
+	 set_spaces(h,nh,hist);
+	 return;
  }
 
  for (i=0; i<=nh; i++)
@@ -416,24 +430,17 @@ void space_size(int16_t h)
 
  if (n+1<=(hist[nh]+1)*lw_aver && d==1)
 	 d=0;
- if (s)
- {
-	if (!d)
-	{
-		d=1;
-		goto cntrl;
-	}
-  	else
-		if (abs(s-(ss+d/2))<=MIN(s,ss+d/2))
-		{
-			sv=s;
-			s=(s+ss+((s>ss)?d/2:0)+1)/2;
-			d=3;
-			goto cntrl;
-		}
- }
 
- if (d)
+ bool have_s=true;	// is there an estimate s to be tested ?
+ if (s && !d)
+	d=1;
+ else if (s && abs(s-(ss+d/2))<=MIN(s,ss+d/2))
+ {
+	sv=s;
+	s=(s+ss+((s>ss)?d/2:0)+1)/2;
+	d=3;
+ }
+ else if (d)
  {
 	s=ss;
 	if (!fl)
@@ -447,76 +454,72 @@ void space_size(int16_t h)
 	}
 
 	d=2;
-	goto cntrl;
  }
  else
-	goto avgap;
+	have_s=false;
 ////////////////////////////////////////////
-cntrl:
  sss=(n>=lw_aver) ? sp_min : sp_min1;
- if (s-sm>=H/sss)
-	goto ret;
-////////////////////////////////////////////
-avgap:
- if ( nh > 127 )
-	 nh = 127;
- if ( nh < 0 )
-	 nh = 0;
-
- ss=(S*256)/(n-hist[nh]);
- for (S=i=0; i < 128 && i<nh; i++)
+ if (!have_s || s-sm<H/sss)	// by the average gap
  {
-	 j=(i*256)-ss;
-	 if (j<0)
-		 j=-j;
-	 S+=(long)j*hist[i];
- }
- s1=S/(n-hist[nh]);
+	 if ( nh > 127 )
+		 nh = 127;
+	 if ( nh < 0 )
+		 nh = 0;
 
- if (s1<384)
-	s1+=256;
+	 ss=(S*256)/(n-hist[nh]);
+	 for (S=i=0; i < 128 && i<nh; i++)
+	 {
+		 j=(i*256)-ss;
+		 if (j<0)
+			 j=-j;
+		 S+=(long)j*hist[i];
+	 }
+	 s1=S/(n-hist[nh]);
 
- if (s1>ss)
-	s1=ss;
+	 if (s1<384)
+		s1+=256;
+
+	 if (s1>ss)
+		s1=ss;
 
 
- for (s=(ss+s1+128)/256; s < 128 &&  s<nh; s++)
- {
-	if (hist[s]==0)
-	{
-		d=4;
-		break;
-	}
+	 for (s=(ss+s1+128)/256; s < 128 &&  s<nh; s++)
+	 {
+		if (hist[s]==0)
+		{
+			d=4;
+			break;
+		}
 
-	if (hist[s]<hist[s+1])
-	{
-		d=5;
-		break;
-	}
+		if (hist[s]<hist[s+1])
+		{
+			d=5;
+			break;
+		}
 
-	if ((s>h/2) && (hist[s]==hist[s+1]))
-	{
-		d=6;
-		break;
-	}
- }
+		if ((s>h/2) && (hist[s]==hist[s+1]))
+		{
+			d=6;
+			break;
+		}
+	 }
 
- for (n2=0,i=s;i < 128 && i<=nh; i++)
-	 n2+=hist[i];
+	 for (n2=0,i=s;i < 128 && i<=nh; i++)
+		 n2+=hist[i];
 
- for (i=nh-1; !hist[i]; i--)
- {}
+	 for (i=nh-1; !hist[i]; i--)
+	 {}
 
- s1=((ss+128)/256+(s1+128)/256+i+1)/2+1;
+	 s1=((ss+128)/256+(s1+128)/256+i+1)/2+1;
 
- if ( n+1<(n2+1)*lw_min && s1>s ||
-      (n2 && n+1>(n2+1)*(lw_max+dd) || !n2 && n+1>lw_max1+dd) && s1<s)
- {
-	 s=s1;
-	 d=7;
+	 if ( n+1<(n2+1)*lw_min && s1>s ||
+	      (n2 && n+1>(n2+1)*(lw_max+dd) || !n2 && n+1>lw_max1+dd) && s1<s)
+	 {
+		 s=s1;
+		 d=7;
+	 }
  }
 /////////////////////////////////////////////
-ret:
  sss=(n>=lw_aver)?sp_min:sp_min1;
  if (s-sm<H/sss)
  {
@@ -552,12 +555,14 @@ ret:
  d*=10;
 
  if (d>=80)
-	 goto ret1;
+ {
+	 set_spaces(s,nh,hist);
+	 return;
+ }
 
  if (s > 1 && s < 128 && (d!=30 || sv>s) && !hist[s] && hist[s+1]<hist[s-1] && hist[s-2])
  {
 	 s++;
-	 d++;
  }
  else
 	if ( s > 1 && s < 127 &&
@@ -565,24 +570,10 @@ ret:
 		 hist[s+1] )
 	{
 	 s--;
-	 d+=2;
 	}
 
 //////////////////////////////////////////////
-ret1:
- if ( s > 0 && s < 127 && nh > 0 && nh < 128 &&
-	  hist[s] && hist[nh])
- {
-	s++;
-	if ( hist[s-1] && hist[s] && !hist[s+1])
-		s++;
-	d+=5;
- }
-
-
- spmin=s-1;
- sp=s;
- spmax=s+1;
+ set_spaces(s,nh,hist);
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////
 /*
