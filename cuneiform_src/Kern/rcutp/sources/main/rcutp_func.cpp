@@ -182,6 +182,50 @@ int16_t i;
  return 1;
 }
 
+// The black interval lb...rb of a row above the foot I of a 'D': is it a leg
+// (left, middle or right) of it? Its place is remembered then.
+static bool Alik_leg_of_D(MasIntervals &I,uchar lb,uchar rb,int16_t dif)
+{
+ if(lb==rb && I.wf>0)  return false;
+
+ if((lb<=I.osnl && rb<=I.osnl)  ||
+    (lb>=I.osnr && rb>=I.osnr)) return false;
+
+ /*  ▀╔╒═О  ╚═╞╙═ └ */
+ if(!I.cvl)     {I.lb=lb; I.cvl++; return true;}
+ else
+  {
+   if(lb<=I.lb)
+     {
+      if((I.lb<=lb+4) && I.wf>2 &&
+         (rb-lb+1 >= (I.wf<<1) || rb-lb+1 > dif))
+                                return false;
+      I.lb=lb; I.cvl=1; return true;
+     }
+   if(lb-I.lb<MINCOL) return false;
+  }
+ /*  ┘АБЛ АЮ╔╓╜ОО  ╚═╞╙═ └└ */
+ if(I.cvl && I.cvr &&
+     lb > I.lb + MAX((MIN_OSNOV_D>>1),(I.rb-I.lb)/3) &&
+     rb < I.rb - (I.rb-I.lb)/3)
+      {I.mb=lb+((rb-lb)>>1); I.cvm++; return true;}
+ /*  ▐Ю═╒═О  ╚═╞╙═ └ */
+ if(I.cvl)
+  {
+   if(!I.cvr)    {I.rb=rb; I.cvr++; return true;}
+   else
+     if(rb>=I.rb)
+      {
+       if((I.rb+4 >= rb) && I.wf>2 &&
+           (rb-lb+1 >= (I.wf<<1) || rb-lb+1 > dif))     return false;
+
+       if(lb>I.rb && lb-2<=I.rb && rb-lb<I.wf)  return false;
+        I.rb=rb; I.cvr=1;  return true;
+      }
+  }
+ return false;
+}
+
 void Alik_Check_Rus_D(pchar raster_frag,pchar SourceRaster,int16_t dy,int16_t dx,
                       pint16_t cut_points,puchar IntBuf,int16_t row,pchar product,
 		      pchar product_two,pint16_t penalty,puchar CountCut)
@@ -302,46 +346,8 @@ MasIntervals1 MI1[MAX_CUT_POINT_NUMBER];
        lb=*CurIntBuf++; rb=*CurIntBuf++;
        for(i=0;i<ColOst;i++)
         {
-         if(lb==rb && MI[i].wf>0)  continue;
-
-         if((lb<=MI[i].osnl && rb<=MI[i].osnl)  ||
-	    (lb>=MI[i].osnr && rb>=MI[i].osnr)) continue;
-
-         /*  ▀╔╒═О  ╚═╞╙═ └ */
-         if(!MI[i].cvl)     {MI[i].lb=lb; MI[i].cvl++; goto con;}
-	 else
-	  {
-	   if(lb<=MI[i].lb)
-	     {
-	      if((MI[i].lb<=lb+4) && MI[i].wf>2 &&
-	         (rb-lb+1 >= (MI[i].wf<<1) || rb-lb+1 > dif))
-	                                continue;
-	      MI[i].lb=lb; MI[i].cvl=1; goto con;
-	     }
-	   if(lb-MI[i].lb<MINCOL) continue;
-	  }
-	 /*  ┘АБЛ АЮ╔╓╜ОО  ╚═╞╙═ └└ */
-         if(MI[i].cvl && MI[i].cvr &&
-	     lb > MI[i].lb + MAX((MIN_OSNOV_D>>1),(MI[i].rb-MI[i].lb)/3) &&
-             rb < MI[i].rb - (MI[i].rb-MI[i].lb)/3)
-              {MI[i].mb=lb+((rb-lb)>>1); MI[i].cvm++; goto con;}
-         /*  ▐Ю═╒═О  ╚═╞╙═ └ */
-         if(MI[i].cvl)
-	  {
-	   if(!MI[i].cvr)    {MI[i].rb=rb; MI[i].cvr++; goto con;}
-	   else
-	     if(rb>=MI[i].rb)
-	      {
-	       if((MI[i].rb+4 >= rb) && MI[i].wf>2 &&
-	           (rb-lb+1 >= (MI[i].wf<<1) || rb-lb+1 > dif))     continue;
-
-	       if(lb>MI[i].rb && lb-2<=MI[i].rb && rb-lb<MI[i].wf)  continue;
-	        MI[i].rb=rb; MI[i].cvr=1;  goto con;
-	      }
-	  }
-	 continue;
-	  /* ╛═╙А╗╛═╚Л╜═О Х╗Ю╗╜═ ╜╝ё╗ */
-con:	 MI[i].wf=MAX(MI[i].wf,rb-lb+1);
+         if(Alik_leg_of_D(MI[i],lb,rb,dif))
+           MI[i].wf=MAX(MI[i].wf,rb-lb+1);
 	}
       }
 
@@ -521,22 +527,26 @@ pint16_t   Pcut_points;
     {
       penalty++;
       if(*Pproduct++ > BOUND_SH)   continue;
+      bool again=false;       // the last point moves here
       if(i == i1)
         {
          if(*(Pproduct-1) > *(Pproduct-2)) continue;
-         if((*(Pproduct-1) < *(Pproduct-2)) || (*penalty<i2)) goto f4b;
-         if(*penalty>i2) goto f4c;
+         again = (*(Pproduct-1) < *(Pproduct-2)) || (*penalty<i2);
+         if(!again && *penalty>i2) { i1--; continue; }
         }
-      i1=i;
-      Pcut_points++;
-f4b:  i2=*penalty;
+      if(!again)
+        {
+         i1=i;
+         Pcut_points++;
+        }
+      i2=*penalty;
       *Pcut_points=i;
       if((uint16_t)i2 > NAV_BOUND)
         {
          Pcut_points--;
          i1=1;
         }
-f4c:  i1--;
+      i1--;
     }
     *cut_points=((uint16_t)((pchar)Pcut_points-(pchar)cut_points)>>1);
 }
@@ -968,12 +978,11 @@ void Alik_form_bound(pchar raster,uint16_t ry,uint16_t rx,uint16_t xbytes,
       while(1)
        {
         Ah += 8;
-        if(Ah >= crx)   {Al=0; goto j3b;}
+        if(Ah >= crx)   {Al=0; break;}
         Al=*Praster; Praster+=one;
-        if(Al)  break;
+        if(Al)          {Al=Ptable[(uchar)Al]+Ah; break;}
        }
-      Al=Ptable[(uchar)Al]+Ah;
-j3b:  if(prizn != 0  && !tmp_xbytes)  Al=rx-Al;
+      if(prizn != 0  && !tmp_xbytes)  Al=rx-Al;
       *adr_bound++ =Al;
       Praster=(pchar)Praster1 + i*xbytes;
      }
@@ -999,7 +1008,8 @@ uint16_t  DX,DI,Offset,Count;
    penalty=penalty;
    first=first;
    HRastr = (uchar)((ry*3)>>2);
-b0:
+while(1)
+{
    /* АД╝Ю╛╗Ю╝╒═╚╗ ═╓Ю╔А ╓╚О ЕЮ═╜╔╜╗О Б╝Г╔╙ Ю═╖Ю╔╖═*/
    Pcut_points=Pcut_points1=(pint16_t)((pchar)cut_points+((int16_t)(*cut_points)<<1));
    Ptrace = Ptrace1 = trace;
@@ -1007,13 +1017,16 @@ b0:
    Ppenalty = Ppenalty1 = (pint16_t)((pchar)penalty + ((int16_t)rx<<1));
 
    Comp = 255;  DX = 0;  Count=rx;
-b1:
-   for( i=Count; i>0; --i )  { Count--;  if(*Ptrace++ != Comp)   goto b2; }
-   goto b10;
-b2:
-   if (Comp < *(Ptrace-1))    { DX = Count;  goto b9;}
-   if (!DX)  goto b9;
-   if((DX-Count) > MAX_HOLE)  { DX -= Count; goto b9;}
+   while(1)
+   {
+   bool step=false;
+   for( i=Count; i>0 && !step; --i )  { Count--;  step = *Ptrace++ != Comp; }
+   if (!step)  break;
+
+   if (Comp < *(Ptrace-1))    DX = Count;
+   else if (DX && (DX-Count) > MAX_HOLE)  DX -= Count;
+   else if (DX)
+   {
    DX++;
    Pproduct  = Pproduct1;
    Ppenalty  = Ppenalty1;
@@ -1044,26 +1057,26 @@ while(1)
  }
    Ptrace = Ptrace1;
    Offset = (int16_t)((pchar)Pcut_points - (pchar)Pcut_points1);
-   if(Offset <= 6)  { DX=0; goto b9;}
-   Pcut_points = Pcut_points1;
-   Offset = (Offset>>1)-3;
-   *(Pcut_points+3) -= Offset; /*6*/
-   Offset = Offset>>1;
-   *(Pcut_points+2) -= Offset; /*2*/
-   Pcut_points += 3;
-   DX=0;
-b9:
-   Comp = *(Ptrace-1);
-   if(Count) goto b1;
-b10:
-   *cut_points =((uint16_t)((pchar)Pcut_points-(pchar)cut_points)>>1);
-   if(!ind)
+   if(Offset > 6)
     {
-     trace += rx;
-     Alik_del_y_cut(trace,rx,cut_points,first);
-     ind=1;
-     goto b0;
+     Pcut_points = Pcut_points1;
+     Offset = (Offset>>1)-3;
+     *(Pcut_points+3) -= Offset; /*6*/
+     Offset = Offset>>1;
+     *(Pcut_points+2) -= Offset; /*2*/
+     Pcut_points += 3;
     }
+   DX=0;
+   }
+   Comp = *(Ptrace-1);
+   if(!Count) break;
+   }
+   *cut_points =((uint16_t)((pchar)Pcut_points-(pchar)cut_points)>>1);
+   if(ind) break;
+   trace += rx;
+   Alik_del_y_cut(trace,rx,cut_points,first);
+   ind=1;
+}
 }
 
 void  Alik_del_y_cut(pchar trace,int16_t rx,pint16_t cut_points,int16_t first)
@@ -1081,25 +1094,40 @@ int16_t   Count,i,j;
       Ptr = Pcut_points++; CurTrace = BegTrace - *Ptr;
       if(*Ptr<=3 || *(trace-*Ptr-1)<=Y_CUT || CurTrace<trace) continue;
       TraceEnd = CurTrace + 5;
-      while(1)
-       {
-        if(*CurTrace>=*(CurTrace+1)) goto end;
-        if(++CurTrace > TraceEnd)    break;
-       }
+      while(CurTrace<=TraceEnd && *CurTrace<*(CurTrace+1)) ++CurTrace;
+      if(CurTrace<=TraceEnd) continue;  // it does not grow all along
       for(j=i;j>0;j--)   {*Ptr = *(Ptr+1); Ptr++;}
       Pcut_points--;
-end:;
      }
    *cut_points =((uint16_t)((pchar)Pcut_points-(pchar)cut_points)>>1)-1;
    }
 }
 
+// Moves the point to a thin place not farther than MAX_SDVIG: to one side, then
+// to the other. product and penalty are of the point 0. false: there is none.
+static bool Alik_shift_to_thin(pint16_t point,pchar product,pint16_t penalty,char thin)
+{
+int16_t   cur_sdvig=-1,abs_sdvig=0;
+
+ while(*(product - *point) > thin || *(penalty - *point) > NAV_BOUND)
+  {
+   if(abs_sdvig == MAX_SDVIG)
+    {
+     if(cur_sdvig == 1)  return false;
+     *point -= MAX_SDVIG;
+     cur_sdvig = 1;  abs_sdvig = 0;
+    }
+   abs_sdvig++;
+   *point -= cur_sdvig;
+  }
+ return true;
+}
+
 void Alik_del_equal_hole(pint16_t cut_points,pchar product,pint16_t penalty,
                          int16_t size_x,int16_t size_y,int16_t first)
 {
-pint16_t  CurCutPoints,LastCutPoints,FindCutPoints,last,Ppenalty;
-pchar Pproduct;
-int16_t   Count,LastCount,i,NextCutPoint,cur_sdvig,abs_sdvig;
+pint16_t  CurCutPoints,LastCutPoints,FindCutPoints,last;
+int16_t   Count,LastCount,i,NextCutPoint;
 
  if((Count = *cut_points - first) > 0)
   {
@@ -1115,48 +1143,32 @@ int16_t   Count,LastCount,i,NextCutPoint,cur_sdvig,abs_sdvig;
      CurCutPoints++;
      while(1)
       {
+       bool found=false;
        NextCutPoint = *CurCutPoints++;
        LastCount = Count--;
        FindCutPoints = CurCutPoints;
-       if(!Count) { if(first<0) goto at2c;  break; }
-at2:   for(i=Count; i>0; i--)
-          if(*FindCutPoints++ == NextCutPoint)  {Count=i-1; goto at2b;}
-       Count=0;
-       if(first>=0)  goto at4;
-at2c:  Pproduct = product - NextCutPoint;
-       cur_sdvig = -1;  abs_sdvig = 0;
-       Ppenalty = (pint16_t)((pchar)penalty - (NextCutPoint<<1));
-       Count=size_y;
-       while(1)
+       if(!Count && first>=0) break;
+       do       // the points equal to it go; the last ones take their places
         {
-         if(*Pproduct <= (char)Count && *Ppenalty <= NAV_BOUND) goto at4;
-         if(abs_sdvig == MAX_SDVIG)
-          {
-          if(cur_sdvig == 1)  break;
-          NextCutPoint -= MAX_SDVIG;
-          Pproduct += MAX_SDVIG;
-          Ppenalty = (pint16_t)((pchar)Ppenalty + (MAX_SDVIG<<1));
-          cur_sdvig = 1;  abs_sdvig = 0;
-          }
-         abs_sdvig++;
-         NextCutPoint -= cur_sdvig;
-         *(CurCutPoints-1) = NextCutPoint;
-         Pproduct += cur_sdvig;
-         Ppenalty = (pint16_t)((pchar)Ppenalty + (cur_sdvig<<1));
+         found=false;
+         for(i=Count; i>0 && !found; i--)
+            if(*FindCutPoints++ == NextCutPoint)  {Count=i-1; found=true;}
+         if(!found) break;
+         if(Count)  *--FindCutPoints = *last;
+         last--;
+         LastCount--;
         }
-       CurCutPoints--;  //at2ab:
-       FindCutPoints=CurCutPoints;
-       goto at3a;
-at2b:  if(Count)
-        {
-         FindCutPoints--;
-at3a:    *FindCutPoints = *last;
-        }
-       last--;
-       LastCount--;
+       while(LastCount>0 && first>=0);
        if(LastCount<=0) break;
-       if(first>=0) goto at2;
-at4:   Count = LastCount -1;
+       if(first<0 && !found &&
+          !Alik_shift_to_thin(CurCutPoints-1,product,penalty,(char)size_y))
+        {
+         *--CurCutPoints = *last;
+         last--;
+         LastCount--;
+         if(LastCount<=0) break;
+        }
+       Count = LastCount -1;
        if(!Count) break;
       }
       CurCutPoints = LastCutPoints; //at5:
@@ -1368,15 +1380,25 @@ uint16_t  CountPoints,i,Chastnoe,c2;
 }
 
 
+// The trace is at the base line BasLin here, give or take 1, and is even.
+static bool Alik_at_base_line(pchar trace,char BasLin)
+{
+ char Granisa = *trace - *(trace+1);
+ if(Granisa<-1 || Granisa>1) return false;
+ Granisa = *trace;
+ if(Granisa < BasLin) Granisa++;
+ else if(Granisa > BasLin) Granisa--;
+ return Granisa == BasLin;
+}
+
 void Alik_double_serif(pint16_t cut_points,pchar trace,pchar product,int16_t rx,
                        int16_t ry,int16_t bl_up,int16_t bl_dw,pint16_t penalty,
 		       puchar bufer,puchar IntBuf)
 {
 pint16_t   BegCP,CurCP,OldCP,Ppenalty;
-char   BasLin,Granisa;
 uchar   c,c1,*CurPos,pos;
 pchar  PTrace,Pproduct;
-int16_t    i,j,BX,tmp,ver_byte;
+int16_t    i,j,tmp,ver_byte;
 
   ver_byte=(ry+7)>>3;
   BegCP = OldCP = CurCP = (pint16_t)((pchar)cut_points + (*cut_points<<1));
@@ -1389,31 +1411,19 @@ int16_t    i,j,BX,tmp,ver_byte;
   for(i=rx-1; i>0; i--)
    {
      Ppenalty=++penalty;
-     if((uchar)*Pproduct > c)    goto v9;
-     if((uint16_t)*Ppenalty > NAV_BOUND)  goto v9a;
-     BasLin = (char)bl_dw;     BX=rx;
-v1a: Granisa = *(PTrace+BX) - *(PTrace+BX+1);
-     if(Granisa)
+     bool thin = (uchar)*Pproduct <= c;
+     if(thin && (uint16_t)*Ppenalty > NAV_BOUND)  { PTrace++;  Pproduct++;  continue; }
+     if(thin && Alik_at_base_line(PTrace+rx,(char)bl_dw) &&
+                Alik_at_base_line(PTrace,(char)bl_up) &&
+        (uchar)*Pproduct<=(c1+1))          //06-24-96 08:40pm
       {
-       if(Granisa<0) Granisa=-Granisa;
-       if(Granisa != 1) goto v9;
+       CurCP=BegCP;
+       if((uchar)*Pproduct < c1)           //06-24-96 08:41pm
+          {c1=(uchar)*Pproduct; CurCP=OldCP;}
+       *++CurCP=i;   BegCP=CurCP;
       }
-     Granisa = *(PTrace+BX);
-     if(Granisa != BasLin)
-      {
-       if(Granisa < BasLin) Granisa++;
-       else Granisa--;
-       if(Granisa != BasLin) goto v9;
-      }
-     BasLin=(char)bl_up;
-     if(!(BX-=rx)) goto v1a;
-     if((uchar)*Pproduct>(c1+1)) goto v9;  //06-24-96 08:40pm
-     CurCP=BegCP;
-     if((uchar)*Pproduct < c1)             //06-24-96 08:41pm
-        {c1=(uchar)*Pproduct; CurCP=OldCP;}
-     *++CurCP=i;   BegCP=CurCP;
-     goto v9a;
-v9:  if(c1==0xFE) goto v9a;
+     else if(c1!=0xFE)                     // the serif is over
+     {
      c1=0xFE;
      tmp=(int16_t)((pchar)OldCP-(pchar)CurCP);
      if(tmp<-4)
@@ -1431,12 +1441,12 @@ v9:  if(c1==0xFE) goto v9a;
 
        PTrace  +=j;
        Pproduct+=j;
-       if((i-=j)>0)   goto v9b;
-       else   break;
+       if((i-=j)<=0)  break;
       }
-     if(tmp==-4) CurCP--;
-v9b: OldCP=BegCP=CurCP;
-v9a: PTrace++;  Pproduct++;
+     else if(tmp==-4) CurCP--;
+     OldCP=BegCP=CurCP;
+     }
+     PTrace++;  Pproduct++;
    }
  *cut_points=((uint16_t)((pchar)CurCP - (pchar)cut_points)>>1);
 }
@@ -1459,10 +1469,10 @@ int16_t  i,j,Count,FindCP;
        {
         if(j)  *(--Ptr)=*LastCP;
         LastCP--;
-        if(!(--i)) goto end;
+        if(!(--i)) break;
        }
     }
-end: *cut_points=((uint16_t)((pchar)LastCP - (pchar)cut_points )>>1);
+   *cut_points=((uint16_t)((pchar)LastCP - (pchar)cut_points )>>1);
   }
 }
 
@@ -1528,76 +1538,97 @@ pint16_t  CurCP,LastCP,Ppenalty;
       if(c<BLine) continue;
       PtrTrace=CurTrace-SDVIG_L;
       c1=BLine-SDVIG_H;
-ak2:  if(*--CurTrace>c)  continue;
-      if(*CurTrace<=c1)
+      do
        {
-        NewPoint=(int16_t)(PTrace-CurTrace)-2;
-        if((*(CurCP-1)+2) < NewPoint)
+        if(*--CurTrace>c)  break;
+        if(*CurTrace<=c1)
          {
-          Ppenalty=(pint16_t)((pchar)penalty - (NewPoint<<1));
-          if(*Ppenalty <= NAV_BOUND)   *++LastCP=NewPoint;
+          NewPoint=(int16_t)(PTrace-CurTrace)-2;
+          if((*(CurCP-1)+2) < NewPoint)
+           {
+            Ppenalty=(pint16_t)((pchar)penalty - (NewPoint<<1));
+            if(*Ppenalty <= NAV_BOUND)   *++LastCP=NewPoint;
+           }
+          break;
          }
-        continue;
        }
-     if(PtrTrace < CurTrace) goto ak2;
+      while(PtrTrace < CurTrace);
     }
  *cut_points=((uint16_t)((pchar)LastCP - (pchar)cut_points)>>1);
   }
 }
 
+// The height of the row of a raster stood on its side, bytes long.
+static int16_t Alik_row_height(pchar row,int16_t bytes)
+{
+ int16_t height=bytes<<3;
+ pchar p;
+
+ for(p=row; !*p; p++)          height-=8;
+ height-=fb_table[(uchar)*p];
+ for(p=row+bytes-1; !*p; p--)  height-=8;
+ return height-fb_table[256+(uchar)*p];
+}
+
+// The cut at row is not one of a 'p': it is low there, or in NUMB_STEP rows
+// before it there is none in one piece and high enough.
+static bool Alik_not_p_cut(pchar row,int16_t bytes,char h_row)
+{
+ int16_t    c,height,first_height;
+
+ first_height=Alik_row_height(row,bytes);
+ if((char)first_height<=h_row) return true;
+ for(c=NUMB_STEP-1;c>0;c--)
+  {
+   row-=bytes;
+   height=Alik_row_height(row,bytes);
+   if((height<<2)-(char)height>=(first_height<<2) &&
+      Alik_count_int_number(row,bytes)==1)
+     return false;
+  }
+ return true;
+}
+
 void Alik_del_p_cut(pchar raster,pint16_t cut_points,int16_t size_x,int16_t size_y,
                     int16_t first,char h_row)
 {
-pchar  PRaster,PRasterOld,Pfb_table;
 pint16_t   CurCP;
-int16_t    step,i,Count,CP,HgtRaster,HgtRasterOld,Sum;
-char   c,c1,flag=0;
+int16_t    i,CP,bytes;
 
  if(*cut_points!=first)
   {
-     CurCP=(pint16_t)((pchar)cut_points + ((first+1)<<1));
-     Count=*cut_points-first;  step=1;  Pfb_table=fb_table;
-     PRaster=raster;   first=((size_y+7)>>3);
-     raster+=(uint16_t)first*(size_x-1);  size_y=first<<3;
-r1:  for(i=Count;i>0;i--)
+     CurCP=cut_points + first+1;
+     bytes=((size_y+7)>>3);
+     raster+=(uint16_t)bytes*(size_x-1);
+     for(i=*cut_points-first;i>0;i--)
       {
         CP=*CurCP++;
-        if(CP<0)
-            {
-               PRasterOld=PRaster=raster + CP*first;
-               c=NUMB_STEP;
-               HgtRaster=size_y;
-               goto r3;
-            }
+        if(CP<0 && !Alik_not_p_cut(raster + CP*bytes,bytes,h_row))
+          {     // the last point takes its place
+           --CurCP; *CurCP=(int16_t)(*((pchar)CurCP + (i<<1) - 2));
+          }
       }
-     goto r8;
-r1b: if(!(--c)) {flag=1; goto r6;}
-     HgtRasterOld=HgtRaster;  PRaster-=first;
-//r1c:
-     HgtRaster=size_y;   PRasterOld=PRaster;
-r3:  c1=*PRaster;
-     if(!c1) {HgtRaster-=8; PRaster+=step; goto r3;}
-     c1=Pfb_table[(uchar)c1];
-     HgtRaster-=c1; PRaster=PRasterOld;  step*=-1;
-     if(step<=0) { Pfb_table+=256; PRaster+=first-1; goto r3; }
-     c1=(char)HgtRaster;  HgtRaster<<=2;   Pfb_table-=256;
-     if(c!=NUMB_STEP)
-      {
-       HgtRaster-=c1;
-       if(HgtRasterOld>HgtRaster) { HgtRaster=HgtRasterOld;  goto r1b; }
-       HgtRaster=HgtRasterOld;
-       Sum=Alik_count_int_number(PRaster,first);
-       if(Sum != 1) goto r1b;
-       if(c)  flag=0;
-       else   flag=1;
-       goto r6;
-      }
-     if(c1>h_row) goto r1b;
-     c=0;flag=1;
-r6:  if(!flag) {--CurCP; *CurCP=(int16_t)(*((pchar)CurCP + (i<<1) - 2));}
-     if((--i)) { Count=i; goto r1;}
-r8:  *cut_points=((uint16_t)((pchar)CurCP - (pchar)cut_points)>>1)-1;
+     *cut_points=((uint16_t)((pchar)CurCP - (pchar)cut_points)>>1)-1;
   }
+}
+
+// The thinnest place of product before Ptr, NULL if Ptr is out of it.
+static pchar Alik_thin_before(pchar Ptr,pchar ProdBeg,pchar ProdEnd)
+{
+ if(Ptr<=ProdBeg+1 || Ptr>ProdEnd) return NULL;
+ // (the decrement and the read of Ptr-1 were unsequenced)
+ while(Ptr-1>ProdBeg && (--Ptr, *Ptr>*(Ptr-1)));
+ return Ptr;
+}
+
+// The thinnest place after Ptr behind a column not thicker than bl_up, or NULL.
+static pchar Alik_thin_after(pchar Ptr,pchar ProdBeg,pchar ProdEnd,char bl_up)
+{
+ if(Ptr<ProdBeg || Ptr>=ProdEnd) return NULL;
+ while(Ptr+1<ProdEnd && *++Ptr>bl_up);
+ Ptr--;
+ while(Ptr+4<ProdEnd && (++Ptr, *Ptr>=*(Ptr+1) || *Ptr>*(Ptr+2) || *Ptr>*(Ptr+3)));
+ return Ptr+4<ProdEnd ? Ptr : NULL;
 }
 
 void Alik_cut_d(pchar dw_trace,pint16_t cut_points,pchar product,int16_t size_x,
@@ -1630,10 +1661,11 @@ const pchar ProdBeg=product, ProdEnd=product+size_x;
       {
         if((Trace=*PTrace++)>c || Trace<c1)  continue;
         I1=-LEFT_STEP;
-        while(1)
+        while(I1 && (char)bl_dw > *(PTrace+I1-1)) ++I1;
+        if(I1)                   // too low before it: to the next foot
          {
-          if((char)bl_dw <= *(PTrace+I1-1)) goto ad4d;
-          if(!(++I1))            break;
+          i-=MAX_FOOT; PTrace+=MAX_FOOT;
+          continue;
          }
         while(1)
          {
@@ -1643,27 +1675,51 @@ const pchar ProdBeg=product, ProdEnd=product+size_x;
           if(I1 < -3)            break;
          }
         I1=I1-i+1;
-ad3:    TraceOld=Trace;
-ad3a:   if(!(--i))               break;
-        Trace=*PTrace++;
-        if(TraceOld>=Trace)      goto ad3;
-        if(Trace>*PTrace)        goto ad3a;
-        if(TraceOld < c1)        goto ad4b;
-        goto ad4a;
-ad4:    Trace=*PTrace++;
-        if(Trace<=c)             goto ad4a;
-        if(TraceOld>Trace)       continue;
-        if(TraceOld==Trace)
+
+        // down to the lowest place, until the trace rises
+        bool rise=false;
+        TraceOld=Trace;
+        while(!rise && --i)
+         {
+          Trace=*PTrace++;
+          if(TraceOld>=Trace)    TraceOld=Trace;
+          else                   rise = Trace<=*PTrace;
+         }
+        if(!rise)                break;
+
+        // along the foot, to its end
+        enum { EndOfTrace, NoFoot, Edge, Flat } foot = EndOfTrace;
+        if(TraceOld < c1)        foot=Edge;
+        else
+         {
+          TraceOld=Trace;
+          while(foot==EndOfTrace && --i)
+           {
+            Trace=*PTrace++;
+            if(Trace>c)
+             {
+              if(TraceOld>Trace)             foot=NoFoot;
+              else if(TraceOld==Trace)       foot=Flat;
+              else if(Trace >= (char)bl_dw)  foot=Edge;
+             }
+            TraceOld=Trace;
+           }
+         }
+        if(foot==EndOfTrace)     break;
+        if(foot==NoFoot)         continue;
+        if(foot==Flat)
          {
           I1=-I1-i-2;
           if(I1 <= MIN_FOOT)     continue;
           if(I1 <= MAX_FOOT)     I1=0;
           I1=(I1+(i<<1))>>1;
-          Ptr=product-I1;
-          if(Ptr<=ProdBeg+1 || Ptr>ProdEnd) goto ad4d;
-          // (the decrement and the read of Ptr-1 were unsequenced)
-          while(Ptr-1>ProdBeg && (--Ptr, *Ptr>*(Ptr-1)));
-ad8:      I1=(int16_t)(product-Ptr);
+          Ptr=Alik_thin_before(product-I1,ProdBeg,ProdEnd);
+         }
+        else
+          Ptr=Alik_thin_after(product+I1,ProdBeg,ProdEnd,(char)bl_up);
+        if(Ptr)
+         {
+          I1=(int16_t)(product-Ptr);
           if(I1<MINCOL)          break;
           if(I1<size_x)
            {
@@ -1671,20 +1727,8 @@ ad8:      I1=(int16_t)(product-Ptr);
              if((uint16_t)*(pint16_t)Ptr <= NAV_BOUND)
                         *++CurCP=I1;
            }
-ad4d:     i-=MAX_FOOT; PTrace+=MAX_FOOT;
-          if(i<=0)               break;
-          continue;
-ad4b:     Ptr=product+I1;
-          if(Ptr<ProdBeg || Ptr>=ProdEnd) goto ad4d;
-          while(Ptr+1<ProdEnd && *++Ptr>(char)bl_up);  Ptr--;
-          while(Ptr+4<ProdEnd && (++Ptr, *Ptr>=*(Ptr+1) || *Ptr>*(Ptr+2) || *Ptr>*(Ptr+3)));
-          if(Ptr+4>=ProdEnd) goto ad4d;
-          goto ad8;
          }
-        if(Trace >= (char)bl_dw) goto ad4b;
-ad4a:   TraceOld=Trace;
-        if(--i)                  goto ad4;
-        break;
+        i-=MAX_FOOT; PTrace+=MAX_FOOT;
       }
      }
     *cut_points=((uint16_t)((pchar)CurCP - (pchar)cut_points)>>1);
@@ -1788,60 +1832,74 @@ uchar   POutCurBit,PNextBit,CurOutByte,CountPicsel,c,c1;
     }
 }
 
+// Looks for the first byte with a black pixel from Ptr on, step by step; its
+// place goes to Ras, counted from c+8. false: none until y_size.
+static bool Alik_first_black(pchar Ptr,int16_t step,const char *table,char c,int16_t y_size,char &Ras)
+{
+ for(c+=8; c<=y_size; c+=8, Ptr+=step)
+  {
+   if(*Ptr)
+    {
+     Ras=table[(uchar)*Ptr]+c;
+     return true;
+    }
+  }
+ return false;
+}
+
 void Alik_cor_pnt(pint16_t old_points,pint16_t new_points,pint16_t bufer,int16_t np,
                   int16_t x_size,int16_t y_size,int16_t y_byte,pchar raster,pchar trace)
 {
-int16_t   i,flag;
+int16_t   i;
 pint16_t  POldPoints,PNewPoints,PBufer;
-pchar Pfb_table,Ptr,PtrOld,PTrace;
-char  Ras,c,c1,tmp;
+pchar PtrOld,PTrace;
+char  Ras,tmp;
 
- c = tmp =(uchar) (y_size - ((y_size+7) & 0x0f8) - 8);
+ tmp =(uchar) (y_size - ((y_size+7) & 0x0f8) - 8);
  y_size--;
  POldPoints=old_points;
  PBufer=bufer;
  for(i=np;i>0;i--) *PBufer++ = *POldPoints++;
- flag=1;
  PNewPoints=new_points;
  while(1)
   {
       PBufer=bufer++;
-      *PNewPoints=*PBufer; PNewPoints+=flag;
+      *PNewPoints++=*PBufer;
       PtrOld=raster + (*PBufer) * y_byte;
-      Ptr=PtrOld-y_byte;
-      Pfb_table=fb_table;
-      c=-8;
-bb4:  c1=c;
-bb5:  c1+=8;
-      if(c1 <= y_size)
+      bool both=false;  // ends of the row are found
+      if(Alik_first_black(PtrOld-y_byte,1,fb_table,-8,y_size,Ras))
        {
-        Ras=*Ptr; Ptr+=flag;
-        if(!Ras)  goto bb5;
-        Ras=Pfb_table[(uchar)Ras];
-        Ras+=c1;  flag=1;
-        if(Pfb_table!=fb_table) Ras=y_size-Ras;
         *PNewPoints++=Ras;
-        if(Pfb_table!=fb_table) goto bb10;
-        Pfb_table+=256; flag=-1;
-        c=tmp;
-        Ptr=PtrOld; Ptr--;
-        goto bb4;
+        both=Alik_first_black(PtrOld-1,-1,fb_table+256,tmp,y_size,Ras);
+        if(both)
+         {
+          Ras=y_size-Ras;
+          *PNewPoints++=Ras;
+         }
        }
-      PTrace=trace + *(PNewPoints-1) -1;
-      flag=1;
-      *PNewPoints++= (int16_t)*PTrace;
-      *PNewPoints++= (int16_t)(y_size - *(PTrace + x_size));
-bb10: if(!(--np)) break;
+      if(!both)
+       {
+        PTrace=trace + *(PNewPoints-1) -1;
+        *PNewPoints++= (int16_t)*PTrace;
+        *PNewPoints++= (int16_t)(y_size - *(PTrace + x_size));
+       }
+      if(!(--np)) break;
   }
  *PNewPoints=x_size;
+}
+
+// The n points after Ptr move to its place.
+static void Alik_del_point(pint16_t Ptr,int16_t n)
+{
+ for(;n>0;n--,Ptr++) *Ptr = *(Ptr+1);
 }
 
 int16_t  Alik_del_doubl_cut(pint16_t cut_points,pchar product,pint16_t penalty,
                         int16_t npoints)
 {
-int16_t   dob,i,Count,CP;
+int16_t   dob,Count,CP;
 char  c,c1;
-pint16_t  CurCP,PPen,Ptr;
+pint16_t  CurCP,PPen;
 pchar PProd,PProdNew;
 
  if(npoints <= 1)    return npoints;
@@ -1851,56 +1909,64 @@ pchar PProd,PProdNew;
        CP = *CurCP++;
        if((++CP) != *CurCP)      continue;
        PProdNew=PProd+(++CP);  c=*(PProdNew+1);
-       if(Count==1 || CP != *(CurCP+1))
+       enum { DelFirst, DelSecond, DelBoth } del = DelFirst;
+       if(Count==1 || CP != *(CurCP+1))         // two points side by side
         {
-         if(c <= *(PProdNew+2))
+         if(c < *(PProdNew+2))        del=DelSecond;
+         else if(c == *(PProdNew+2))
           {
-           if(c < *(PProdNew+2))                                goto u2a;
-
-	   PPen=(pint16_t)((pchar)penalty + (CP=(CP<<1)));
-           if(*PPen <= *(PPen+1))
+           PPen=penalty+CP;
+           if(*PPen < *(PPen+1))      del=DelSecond;
+           else if(*PPen == *(PPen+1))
             {
-             if(*PPen < *(PPen+1) || *PProdNew < *(PProdNew+3)) goto u2a;
-             if(*PProdNew == *(PProdNew+3))
+             if(*PProdNew < *(PProdNew+3))           del=DelSecond;
+             else if(*PProdNew == *(PProdNew+3))
               {
-               if(*(PProdNew-1) == *(PProdNew+4))  continue;
-               if(*(PProdNew-1) < *(PProdNew+4))
-                {
-u2a:             CurCP++; dob=0;
-                 if(--Count)                                    goto u3a;
-                 --c1;      break;
-                }
+               if(*(PProdNew-1) == *(PProdNew+4))    continue;
+               if(*(PProdNew-1) < *(PProdNew+4))     del=DelSecond;
               }
             }
           }
-u3:      dob=2;
-u3a:     for(i=Count,Ptr=--CurCP;i>0;i--)
-                           {*Ptr = *(Ptr+1); Ptr++;}
-         CurCP=(pint16_t)((pchar)CurCP + dob);  --c1;  continue;
         }
-u1a0:  if(c != *(PProdNew+2))
+       else                                     // three or more
+        while(1)
+         {
+          if(c != *(PProdNew+2))
+           {
+            if(c <  *(PProdNew+2))    del=DelSecond;
+            break;
+           }
+          if(c == *(PProdNew+3))      {del=DelBoth; break;}
+          if((c=(c>>2)) >= *(PProdNew+3))
+           {
+            Alik_del_point(--CurCP,Count);
+            --c1;  --Count; CurCP++;
+            break;
+           }
+          if((c=*(PProdNew+3)>>2) >= *(PProdNew+2))  {del=DelBoth; break;}
+          CurCP++;   --Count;   PProdNew++;
+         }
+
+       if(del==DelBoth)
         {
-         if(c <  *(PProdNew+2))                                 goto u2a;
-         else                                                   goto u3;
-        }
-       if(c != *(PProdNew+3))
-        {
-         if((c=(c>>2)) <  *(PProdNew+3))
+         dob=2;
+         do
           {
-           if((c=*(PProdNew+3)>>2) >= *(PProdNew+2))            goto u1a1;
-           CurCP++;   --Count;   PProdNew++;                    goto u1a0;
-          }
-         for(i=Count,Ptr=--CurCP;i>0;i--) {*Ptr = *(Ptr+1); Ptr++;}
-         --c1;  --Count; CurCP++;                               goto u3;
+           Alik_del_point(--CurCP,Count);
+           if(!(--dob))     break;
+           CurCP+=2; c1-=2;
+          } while(Count-=2);
+         if(dob)   break;
+         continue;
         }
-u1a1:  dob=2;
-       do
+       if(del==DelSecond)
         {
-         for(i=Count,Ptr=--CurCP;i>0;i--) {*Ptr = *(Ptr+1);  Ptr++;}
-         if(!(--dob))     break;
-         CurCP+=2; c1-=2;
-        } while(Count-=2);
-       if(dob)   break;
+         CurCP++;
+         if(!(--Count))     {--c1; break;}
+        }
+       Alik_del_point(--CurCP,Count);
+       if(del==DelFirst)    CurCP++;
+       --c1;
       } while (--Count);
  return (int16_t)c1;
 }
@@ -1943,10 +2009,12 @@ do
   I1=0;  WPenNew=WPen;                      /*a2d:*/
   for(i=rx;i>0;--i)
    {
+    bool black=false;                        /* black up to the edge */
     if(*PBuf1 & c)                           /*a3:*/
      do
       {
-       if(PBuf1==PBuf) {I1=0; goto a10a;}   /*a5:*/
+       black = PBuf1==PBuf;                  /*a5:*/
+       if(black) break;
        PBuf1-=ByteLenStr;
       }while(*PBuf1 & c);
     else
@@ -1958,17 +2026,21 @@ do
         }while(!(*PBuf1 & c));               /*a4b:*/
        PBuf1-=ByteLenStr;
       }
-    Ptr=PBuf1; I2=I1;                       /*a6:*/
-    while(Ptr != PBuf)                      /*a8:*/
+    I2=I1;                                  /*a6:*/
+    if(!black)
+     for(Ptr=PBuf1; Ptr != PBuf; )          /*a8:*/
+      {
+       Ptr-=ByteLenStr;                     /*a7:*/
+       if(*Ptr & c) { I1++; *Ptr ^= c; }
+      }
+    if((uint16_t)I1<=(uint16_t)I2)  I1=0;   /*a9:*/
+    else
      {
-      Ptr-=ByteLenStr;                      /*a7:*/
-      if(*Ptr & c) { I1++; *Ptr ^= c; }
+      *WPenNew+=I1;                         /*a10:*/
+      if(I1 & 0x8000) I1=10*NAV_BOUND;
+      I1<<=1;
      }
-     if((uint16_t)I1<=(uint16_t)I2) {I1=0; goto a10a;}  /*a9:*/
-     *WPenNew+=I1;                          /*a10:*/
-     if(I1 & 0x8000) I1=10*NAV_BOUND;
-     I1<<=1;
-a10a: if(flag){++WPenNew; if(!(c>>=1)) {c=0x80; ++PBuf; ++PBuf1; ++CurBound;}}
+      if(flag){++WPenNew; if(!(c>>=1)) {c=0x80; ++PBuf; ++PBuf1; ++CurBound;}}
       else    {--WPenNew; if(!(c<<=1)) { c=1;   --PBuf; --PBuf1; --CurBound;}}
    }
 
