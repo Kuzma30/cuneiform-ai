@@ -1605,7 +1605,7 @@ int16_t    i,CP,bytes;
         CP=*CurCP++;
         if(CP<0 && !Alik_not_p_cut(raster + CP*bytes,bytes,h_row))
           {     // the last point takes its place
-           --CurCP; *CurCP=(int16_t)(*((pchar)CurCP + (i<<1) - 2));
+           --CurCP; *CurCP=*(CurCP + i-1);
           }
       }
      *cut_points=((uint16_t)((pchar)CurCP - (pchar)cut_points)>>1)-1;
