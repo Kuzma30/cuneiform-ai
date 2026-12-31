@@ -224,22 +224,12 @@ Bool32 WriteTiffDescr(HANDLE hFile, CEDPage* page);
 Bool32 WritePictTable(HANDLE hFile, CEDPage* page);
 Bool32 WritePara(HANDLE hFile,CEDParagraph* hPara);
 
-Bool32	CED_FormattedWrite(char * fileName, CEDPage *page)
+//Write header of the file, tables of fonts and pictures, parameters of the page
+static Bool32 WriteHeader(HANDLE hFile, CEDPage *page)
 {
-	int ret;
-	int fn;
-	int sec;
-	CEDChar *tmpChr;
-	HANDLE hFile=CFIO_OpenFreeFile(0, (pchar)fileName,OSF_CREATE|OSF_BINARY|OSF_WRITE);
+	//Write header
 	fragm_disk_descr fdd;
 	pageDescr pd; memset(&pd,0,sizeof(pd));  /* no stack garbage in the file */
-
-	if (!hFile)
-	{
-		SetReturnCode_ced(CFIO_GetReturnCode());
-		return FALSE;
-	}
-	//Write header
 	sheet_disk_descr sdd; memset(&sdd,0,sizeof(sdd));  /* no stack garbage in the file */
 	sdd.code=SS_SHEET_DESCR;
 	sdd.quant_fragm=1;
@@ -248,14 +238,14 @@ Bool32	CED_FormattedWrite(char * fileName, CEDPage *page)
 	sdd.resolution=(uint16_t)page->dpi.cx;
 	sdd.incline=page->turn;
 	sdd.version=2000;
-	if (!CFIO_WriteToFile(hFile,(pchar)&sdd,sizeof(sdd))) goto ED_WRITE_END;
+	if (!CFIO_WriteToFile(hFile,(pchar)&sdd,sizeof(sdd))) return FALSE;
 	memset((void*)&fdd,0,sizeof(fdd));
 	fdd.code=SS_FRAGMENT;
-	if (!CFIO_WriteToFile(hFile,(pchar)&fdd,sizeof(fdd))) goto ED_WRITE_END;
+	if (!CFIO_WriteToFile(hFile,(pchar)&fdd,sizeof(fdd))) return FALSE;
 	//Write text description of version
-	if (!WriteExtCode(hFile,EDEXT_VERSION,(void*)"CuneiForm2000 file format",strlen("CuneiForm2000 file format")+1)) goto ED_WRITE_END;
+	if (!WriteExtCode(hFile,EDEXT_VERSION,(void*)"CuneiForm2000 file format",strlen("CuneiForm2000 file format")+1)) return FALSE;
 	//Write table of fonts
-	if (!WriteFontTable(hFile,page)) goto ED_WRITE_END;
+	if (!WriteFontTable(hFile,page)) return FALSE;
 	//Write the boundaries of the page
 	pd.paperw=page->pageSizeInTwips.cx;
 	pd.paperh=page->pageSizeInTwips.cy;
@@ -265,238 +255,269 @@ Bool32	CED_FormattedWrite(char * fileName, CEDPage *page)
 	pd.margr=page->pageBordersInTwips.right;
 	pd.resizeToFit=uchar(page->resizeToFit);
 	pd.recogLang=page->recogLang;
-	if (!WriteExtCode(hFile,EDEXT_BORDERS, &pd,sizeof(pd))) goto ED_WRITE_END;
+	if (!WriteExtCode(hFile,EDEXT_BORDERS, &pd,sizeof(pd))) return FALSE;
 	//Write parameters of .tif
-	if (!WriteTiffDescr(hFile,page)) goto ED_WRITE_END;
+	if (!WriteTiffDescr(hFile,page)) return FALSE;
 	//Write all available pictures
-	if (!WritePictTable(hFile, page)) goto ED_WRITE_END;
-	//Write descriptions of sections and paragraphs.
-	for (sec=0;sec<page->GetNumberOfSections();sec++)
+	if (!WritePictTable(hFile, page)) return FALSE;
+	return TRUE;
+}
+
+//Write paragraph, or beginning or end of a table, row, cell, frame or column
+static Bool32 WriteObject(HANDLE hFile, CEDParagraph *hPara, Bool32 *firstCol)
+{
+	rowParam	rp; memset(&rp,0,sizeof(rp));  /* no stack garbage in the file */
+	edRowDescr *rd;
+	cellParam	cp; memset(&cp,0,sizeof(cp));  /* no stack garbage in the file */
+	edCellDescr *cd;
+	edFrameDescr *fd;
+	frameParam	fp; memset(&fp,0,sizeof(fp));  /* no stack garbage in the file */
+	switch (hPara->type)
 	{
-		CEDSection * sect=page->GetSection(sec);
-		int i;
-		sectParams1	sp; memset(&sp,0,sizeof(sp));  /* no stack garbage in the file */
-		sp.bottomMargin=sect->borders.bottom;
-		sp.topMargin=sect->borders.top;
-		sp.leftMargin=sect->borders.left;
-		sp.rightMargin=sect->borders.right;
-		sp.columns=sect->numberOfColumns;
-		sp.colInterval=sect->colInterval;
-		sp.numSnakeCols=sect->numSnakeCols;
-		if (!WriteExtCode(hFile,EDEXT_SECTION,&sp,sizeof(sp),sizeof(sectParams2)+sect->numSnakeCols*8)) goto ED_WRITE_END;
-		for (i=0;i<sect->numSnakeCols;i++)
-			if (!CFIO_WriteToFile(hFile,(pchar)&(sect->colInfo[i].width),4)) goto ED_WRITE_END;
-		for (i=0;i<sect->numSnakeCols;i++)
-			if (!CFIO_WriteToFile(hFile,(pchar)&(sect->colInfo[i].space),4)) goto ED_WRITE_END;
-		sectParams2	sp2; memset(&sp2,0,sizeof(sp2));  /* no stack garbage in the file */
-		sp2.footerY=sect->footerY;
-		sp2.headerY=sect->headerY;
-		sp2.width=sect->width;
-		sp2.height=sect->height;
-		sp2.orientation=sect->orientation;
-		sp2.sectionBreak=sect->sectionBreak;
-		sp2.lineBetCol=sect->lineBetCol;
-		if (!CFIO_WriteToFile(hFile,(pchar)&sp2,sizeof(sp2))) goto ED_WRITE_END;
-		if (!WriteRemark(hFile,SSR_FRAG_TYPE,TP_MCOL_BEG)) goto ED_WRITE_END;
-		if (!WriteRemark(hFile,SSR_FRAG_PNUM,MIN(sect->numberOfColumns,1))) goto ED_WRITE_END;
-		//Write headers of paragraphs in rows
-		Bool32 fisrtCol=TRUE;//In order for it not to write NEW_COL in the beginning og first column
-		CEDParagraph* hPara=sect->paragraphs;
-		while (hPara&&hPara->parentNumber==sec)
-		{
-			rowParam	rp; memset(&rp,0,sizeof(rp));  /* no stack garbage in the file */
-			edRowDescr *rd;
-			cellParam	cp; memset(&cp,0,sizeof(cp));  /* no stack garbage in the file */
-			edCellDescr *cd;
-			edFrameDescr *fd;
-			frameParam	fp; memset(&fp,0,sizeof(fp));  /* no stack garbage in the file */
-			switch (hPara->type)
-			{
-			default:
-				if (!WritePara(hFile,hPara)) goto ED_WRITE_END;
-				break;
-			case TAB_BEGIN:
-				if (!WriteRemark(hFile,SSR_FRAG_TYPE,TP_NEW_TAB_BEG)) goto ED_WRITE_END;
-				break;
-			case TAB_ROW_BEGIN:
-				if (!WriteRemark(hFile,SSR_FRAG_TYPE,TP_NEW_ROW_BEG)) goto ED_WRITE_END;
-				rd=hPara->Descr<edRowDescr>();
-				rp.topBrdrType=rd->topBrdrType;
-				rp.topBrdrWidth=rd->topBrdrWidth;
-				rp.bottomBrdrType=rd->bottomBrdrType;
-				rp.bottomBrdrWidth=rd->bottomBrdrWidth;
-				rp.leftBrdrType=rd->leftBrdrType;
-				rp.leftBrdrWidth=rd->leftBrdrWidth;
-				rp.rightBrdrType=rd->rightBrdrType;
-				rp.rightBrdrWidth=rd->rightBrdrWidth;
-				rp.gaph=rd->gaph;
-				rp.header=uchar(rd->header);
+	default:
+		if (!WritePara(hFile,hPara)) return FALSE;
+		break;
+	case TAB_BEGIN:
+		if (!WriteRemark(hFile,SSR_FRAG_TYPE,TP_NEW_TAB_BEG)) return FALSE;
+		break;
+	case TAB_ROW_BEGIN:
+		if (!WriteRemark(hFile,SSR_FRAG_TYPE,TP_NEW_ROW_BEG)) return FALSE;
+		rd=hPara->Descr<edRowDescr>();
+		rp.topBrdrType=rd->topBrdrType;
+		rp.topBrdrWidth=rd->topBrdrWidth;
+		rp.bottomBrdrType=rd->bottomBrdrType;
+		rp.bottomBrdrWidth=rd->bottomBrdrWidth;
+		rp.leftBrdrType=rd->leftBrdrType;
+		rp.leftBrdrWidth=rd->leftBrdrWidth;
+		rp.rightBrdrType=rd->rightBrdrType;
+		rp.rightBrdrWidth=rd->rightBrdrWidth;
+		rp.gaph=rd->gaph;
+		rp.header=uchar(rd->header);
  				rp.left=rd->header;
-				rp.position=rd->position;
-				rp.rowHeight=rd->rowHeight;
-				rp.left=rd->left;
+		rp.position=rd->position;
+		rp.rowHeight=rd->rowHeight;
+		rp.left=rd->left;
 
-				if (!WriteExtCode(hFile,EDEXT_TABLE_ROW,&rp,sizeof(rp))) goto ED_WRITE_END;
-				break;
+		if (!WriteExtCode(hFile,EDEXT_TABLE_ROW,&rp,sizeof(rp))) return FALSE;
+		break;
 
-			case TAB_CELL_BEGIN:
-				if (!WriteRemark(hFile,SSR_FRAG_TYPE,TP_NEW_CELL_BEG)) goto ED_WRITE_END;
-				cd=hPara->Descr<edCellDescr>();
-				cp.topBrdrType=cd->topBrdrType;
-				cp.topBrdrWidth=cd->topBrdrWidth;
-				cp.bottomBrdrType=cd->bottomBrdrType;
-				cp.bottomBrdrWidth=cd->bottomBrdrWidth;
-				cp.leftBrdrType=cd->leftBrdrType;
-				cp.leftBrdrWidth=cd->leftBrdrWidth;
-				cp.rightBrdrType=cd->rightBrdrType;
-				cp.rightBrdrWidth=cd->rightBrdrWidth;
-				cp.cellX=cd->cellX;
-				cp.color=cd->color;
-				cp.shading=cd->shading;
-				cp.merging=cd->merging;
-				cp.vertTextAlign=cd->vertTextAlign;
-				cp.flag=cd->flag;
-				memcpy(&(cp.layout),&(cd->layout),sizeof(edBox));
-				if (!WriteExtCode(hFile,EDEXT_TABLE_CELL,&cp,sizeof(cp))) goto ED_WRITE_END;
-				break;
+	case TAB_CELL_BEGIN:
+		if (!WriteRemark(hFile,SSR_FRAG_TYPE,TP_NEW_CELL_BEG)) return FALSE;
+		cd=hPara->Descr<edCellDescr>();
+		cp.topBrdrType=cd->topBrdrType;
+		cp.topBrdrWidth=cd->topBrdrWidth;
+		cp.bottomBrdrType=cd->bottomBrdrType;
+		cp.bottomBrdrWidth=cd->bottomBrdrWidth;
+		cp.leftBrdrType=cd->leftBrdrType;
+		cp.leftBrdrWidth=cd->leftBrdrWidth;
+		cp.rightBrdrType=cd->rightBrdrType;
+		cp.rightBrdrWidth=cd->rightBrdrWidth;
+		cp.cellX=cd->cellX;
+		cp.color=cd->color;
+		cp.shading=cd->shading;
+		cp.merging=cd->merging;
+		cp.vertTextAlign=cd->vertTextAlign;
+		cp.flag=cd->flag;
+		memcpy(&(cp.layout),&(cd->layout),sizeof(edBox));
+		if (!WriteExtCode(hFile,EDEXT_TABLE_CELL,&cp,sizeof(cp))) return FALSE;
+		break;
 
-			case TAB_END:
-				if (!WriteRemark(hFile,SSR_FRAG_TYPE,TP_NEW_TAB_END)) goto ED_WRITE_END;
-				break;
+	case TAB_END:
+		if (!WriteRemark(hFile,SSR_FRAG_TYPE,TP_NEW_TAB_END)) return FALSE;
+		break;
 
-			case FRAME_BEGIN:
-				if (!WriteRemark(hFile,SSR_FRAG_TYPE,TP_FRAME_BEG)) goto ED_WRITE_END;
-				fd=hPara->Descr<edFrameDescr>();
-				fp.posx=fd->rec.x;
-				fp.posy=fd->rec.y;
-				fp.absw=fd->rec.w;
-				fp.absh=fd->rec.h;
-				fp.borderSpace=fd->borderSpace;
-				fp.dxfrtextx=fd->dxfrtextx;
-				fp.dxfrtexty=fd->dxfrtexty;
-				fp.position=fd->position;
-				fp.flag=fd->flag;
-				if (!WriteExtCode(hFile,EDEXT_FRAME,&fp,sizeof(fp),0)) goto ED_WRITE_END;
-				break;
+	case FRAME_BEGIN:
+		if (!WriteRemark(hFile,SSR_FRAG_TYPE,TP_FRAME_BEG)) return FALSE;
+		fd=hPara->Descr<edFrameDescr>();
+		fp.posx=fd->rec.x;
+		fp.posy=fd->rec.y;
+		fp.absw=fd->rec.w;
+		fp.absh=fd->rec.h;
+		fp.borderSpace=fd->borderSpace;
+		fp.dxfrtextx=fd->dxfrtextx;
+		fp.dxfrtexty=fd->dxfrtexty;
+		fp.position=fd->position;
+		fp.flag=fd->flag;
+		if (!WriteExtCode(hFile,EDEXT_FRAME,&fp,sizeof(fp),0)) return FALSE;
+		break;
 
-			case FRAME_END:
-				if (!WriteRemark(hFile,SSR_FRAG_TYPE,TP_FRAME_END)) goto ED_WRITE_END;
-				break;
+	case FRAME_END:
+		if (!WriteRemark(hFile,SSR_FRAG_TYPE,TP_FRAME_END)) return FALSE;
+		break;
 
-			case COLUMN_BEGIN:
-				if(!fisrtCol)
-					if (!WriteRemark(hFile,SSR_FRAG_TYPE,TP_NEW_COL)) goto ED_WRITE_END;
-				fisrtCol=FALSE;
-				break;
-			case LAST_IN_COLUMN:
-				break;
-			}
-			hPara=hPara->next;
-		}
-		if (!WriteRemark(hFile,SSR_FRAG_TYPE,TP_MCOL_END)) goto ED_WRITE_END;
+	case COLUMN_BEGIN:
+		if(!*firstCol)
+			if (!WriteRemark(hFile,SSR_FRAG_TYPE,TP_NEW_COL)) return FALSE;
+		*firstCol=FALSE;
+		break;
+	case LAST_IN_COLUMN:
+		break;
 	}
+	return TRUE;
+}
 
-	if (!WriteRemark(hFile,SSR_FRAG_END,0)) goto ED_WRITE_END;
+//Write description of the section and its paragraphs
+static Bool32 WriteSection(HANDLE hFile, CEDSection *sect, int sec)
+{
+	int i;
+	sectParams1	sp; memset(&sp,0,sizeof(sp));  /* no stack garbage in the file */
+	sp.bottomMargin=sect->borders.bottom;
+	sp.topMargin=sect->borders.top;
+	sp.leftMargin=sect->borders.left;
+	sp.rightMargin=sect->borders.right;
+	sp.columns=sect->numberOfColumns;
+	sp.colInterval=sect->colInterval;
+	sp.numSnakeCols=sect->numSnakeCols;
+	if (!WriteExtCode(hFile,EDEXT_SECTION,&sp,sizeof(sp),sizeof(sectParams2)+sect->numSnakeCols*8)) return FALSE;
+	for (i=0;i<sect->numSnakeCols;i++)
+		if (!CFIO_WriteToFile(hFile,(pchar)&(sect->colInfo[i].width),4)) return FALSE;
+	for (i=0;i<sect->numSnakeCols;i++)
+		if (!CFIO_WriteToFile(hFile,(pchar)&(sect->colInfo[i].space),4)) return FALSE;
+	sectParams2	sp2; memset(&sp2,0,sizeof(sp2));  /* no stack garbage in the file */
+	sp2.footerY=sect->footerY;
+	sp2.headerY=sect->headerY;
+	sp2.width=sect->width;
+	sp2.height=sect->height;
+	sp2.orientation=sect->orientation;
+	sp2.sectionBreak=sect->sectionBreak;
+	sp2.lineBetCol=sect->lineBetCol;
+	if (!CFIO_WriteToFile(hFile,(pchar)&sp2,sizeof(sp2))) return FALSE;
+	if (!WriteRemark(hFile,SSR_FRAG_TYPE,TP_MCOL_BEG)) return FALSE;
+	if (!WriteRemark(hFile,SSR_FRAG_PNUM,MIN(sect->numberOfColumns,1))) return FALSE;
+	//Write headers of paragraphs in rows
+	Bool32 firstCol=TRUE;//In order for it not to write NEW_COL in the beginning of first column
+	CEDParagraph* hPara=sect->paragraphs;
+	while (hPara&&hPara->parentNumber==sec)
+	{
+		if (!WriteObject(hFile,hPara,&firstCol)) return FALSE;
+		hPara=hPara->next;
+	}
+	if (!WriteRemark(hFile,SSR_FRAG_TYPE,TP_MCOL_END)) return FALSE;
+	return TRUE;
+}
 
-	//Write the file itself
-	tmpChr=page->GetChar(0);
-	if (tmpChr)
+//Write font, colors and language, which the text begins with
+static Bool32 WriteFirstFont(HANDLE hFile, CEDChar *tmpChr)
+{
+	if (!tmpChr)
+	{
+		font=kegl=0;
+		return TRUE;
+	}
+	font_kegl fk; memset(&fk,0,sizeof(fk));  /* no stack garbage in the file */
+	fk.code=SS_FONT_KEGL;
+	font=fk.new_font=tmpChr->fontAttribs;
+	kegl=fk.new_kegl=tmpChr->fontHeight;
+	if (!CFIO_WriteToFile(hFile,(pchar)&fk,sizeof(fk))) return FALSE;
+	charParams	chp; memset(&chp,0,sizeof(chp));  /* no stack garbage in the file */
+	chp.fontNumber=fontNum=tmpChr->fontNum;
+	chp.foregroundColor=foregroundColor=tmpChr->foregroundColor;
+	chp.backgroundColor=backgroundColor=tmpChr->backgroundColor;
+	if (!WriteExtCode(hFile,EDEXT_CHAR,&chp,sizeof(chp))) return FALSE;
+	EdTagLanguage fl; memset(&fl,0,sizeof(fl));  /* no stack garbage in the file */
+	fl.code=SS_LANGUAGE;
+	fl.language=lang=tmpChr->fontLang;
+	if (!CFIO_WriteToFile(hFile,(pchar)&fl,sizeof(fl))) return FALSE;
+	return TRUE;
+}
+
+//Write symbol and what has changed since the previous one
+static Bool32 WriteChar(HANDLE hFile, CEDChar *chr)
+{
+	bit_map_ref bmr; memset(&bmr,0,sizeof(bmr));  /* no stack garbage in the file */
+	bmr.code=SS_BITMAP_REF;
+	bmr.col=(uint16_t)chr->layout.left;
+	bmr.row=(uint16_t)chr->layout.top;
+	bmr.height=(uint16_t)(chr->layout.bottom-chr->layout.top);
+	bmr.width=uint16_t(chr->layout.right-chr->layout.left);
+	if (!CFIO_WriteToFile(hFile,(pchar)(&bmr),sizeof(bmr))) return FALSE;
+	if(chr->fontHeight!=kegl||chr->fontAttribs!=font)
 	{
 		font_kegl fk; memset(&fk,0,sizeof(fk));  /* no stack garbage in the file */
 		fk.code=SS_FONT_KEGL;
-		font=fk.new_font=tmpChr->fontAttribs;
-		kegl=fk.new_kegl=tmpChr->fontHeight;
-		if (!CFIO_WriteToFile(hFile,(pchar)&fk,sizeof(fk))) goto ED_WRITE_END;
+		font=fk.new_font=chr->fontAttribs;
+		kegl=fk.new_kegl=chr->fontHeight;
+		if (!CFIO_WriteToFile(hFile,(pchar)&fk,sizeof(fk))) return FALSE;
+	}
+	if(chr->fontNum!=fontNum||chr->foregroundColor!=foregroundColor||chr->backgroundColor!=backgroundColor)
+	{
 		charParams	chp; memset(&chp,0,sizeof(chp));  /* no stack garbage in the file */
-		chp.fontNumber=fontNum=tmpChr->fontNum;
-		chp.foregroundColor=foregroundColor=tmpChr->foregroundColor;
-		chp.backgroundColor=backgroundColor=tmpChr->backgroundColor;
-		if (!WriteExtCode(hFile,EDEXT_CHAR,&chp,sizeof(chp))) goto ED_WRITE_END;
+		chp.fontNumber=fontNum=chr->fontNum;
+		chp.foregroundColor=foregroundColor=chr->foregroundColor;
+		chp.backgroundColor=backgroundColor=chr->backgroundColor;
+		if (!WriteExtCode(hFile,EDEXT_CHAR,&chp,sizeof(chp))) return FALSE;
+	}
+	if(chr->fontLang!=lang)
+	{
 		EdTagLanguage fl; memset(&fl,0,sizeof(fl));  /* no stack garbage in the file */
 		fl.code=SS_LANGUAGE;
-		fl.language=lang=tmpChr->fontLang;
-		if (!CFIO_WriteToFile(hFile,(pchar)&fl,sizeof(fl))) goto ED_WRITE_END;
+		fl.language=lang=chr->fontLang;
+		if (!CFIO_WriteToFile(hFile,(pchar)&fl,sizeof(fl))) return FALSE;
+	}
+	if (!chr->alternatives.empty())
+	{
+		if (!CFIO_WriteToFile(hFile,(pchar)chr->alternatives.data(),chr->alternatives.size()*sizeof(letterEx))) return FALSE;
 	}
 	else
-		font=kegl=0;
-	fn=0;
-
-	CEDLine *line;
-	if(line=page->GetLine(0))
 	{
+		letterEx l; memset(&l,0,sizeof(l));  /* no stack garbage in the file */
+		l.alternative=' ';
+		l.probability=254;
+		if (!CFIO_WriteToFile(hFile,(pchar)&l,sizeof(letterEx))) return FALSE;
+	}
+	return TRUE;
+}
+
+//Write line
+static Bool32 WriteLine(HANDLE hFile, CEDLine *line)
+{
+	if (!WriteRemark(hFile,SSR_LINE_FN,line->parentNumber)) return FALSE;
+	if(line->SetCurChar(0))
+	{
+		CEDChar *chr=line->GetCurChar();
 		do
 		{
-			//CFIO_WriteToFile(hFile,(char*)&lb,sizeof(lb));
-			if (!WriteRemark(hFile,SSR_LINE_FN,line->parentNumber)) goto ED_WRITE_END;
-			if(line->SetCurChar(0))
-			{
-				CEDChar *chr=line->GetCurChar();
-				do
-				{
-					line->SetCurChar(chr);
-					bit_map_ref bmr; memset(&bmr,0,sizeof(bmr));  /* no stack garbage in the file */
-					bmr.code=SS_BITMAP_REF;
-					bmr.col=(uint16_t)chr->layout.left;
-					bmr.row=(uint16_t)chr->layout.top;
-					bmr.height=(uint16_t)(chr->layout.bottom-chr->layout.top);
-					bmr.width=uint16_t(chr->layout.right-chr->layout.left);
-					if (!CFIO_WriteToFile(hFile,(pchar)(&bmr),sizeof(bmr))) goto ED_WRITE_END;
-					if(chr->fontHeight!=kegl||chr->fontAttribs!=font)
-					{
-						font_kegl fk; memset(&fk,0,sizeof(fk));  /* no stack garbage in the file */
-						fk.code=SS_FONT_KEGL;
-						font=fk.new_font=chr->fontAttribs;
-						kegl=fk.new_kegl=chr->fontHeight;
-						if (!CFIO_WriteToFile(hFile,(pchar)&fk,sizeof(fk))) goto ED_WRITE_END;
-					}
-					if(chr->fontNum!=fontNum||chr->foregroundColor!=foregroundColor||chr->backgroundColor!=backgroundColor)
-					{
-						charParams	chp; memset(&chp,0,sizeof(chp));  /* no stack garbage in the file */
-						chp.fontNumber=fontNum=chr->fontNum;
-						chp.foregroundColor=foregroundColor=chr->foregroundColor;
-						chp.backgroundColor=backgroundColor=chr->backgroundColor;
-						if (!WriteExtCode(hFile,EDEXT_CHAR,&chp,sizeof(chp))) goto ED_WRITE_END;
-					}
-					if(chr->fontLang!=lang)
-					{
-						EdTagLanguage fl; memset(&fl,0,sizeof(fl));  /* no stack garbage in the file */
-						fl.code=SS_LANGUAGE;
-						fl.language=lang=chr->fontLang;
-						if (!CFIO_WriteToFile(hFile,(pchar)&fl,sizeof(fl))) goto ED_WRITE_END;
-					}
-					if (!chr->alternatives.empty())
-					{
-						if (!CFIO_WriteToFile(hFile,(pchar)chr->alternatives.data(),chr->alternatives.size()*sizeof(letterEx))) goto ED_WRITE_END;
-					}
-					else
-					{
-						letterEx l; memset(&l,0,sizeof(l));  /* no stack garbage in the file */
-						l.alternative=' ';
-						l.probability=254;
-						if (!CFIO_WriteToFile(hFile,(pchar)&l,sizeof(letterEx))) goto ED_WRITE_END;
-					}
-					chr=line->NextChar(FALSE);
-				}while(chr);
-			}
-			if (line->hardBreak||line->defChrFontHeight>0)
-			{
-				line_beg lb; memset(&lb,0,sizeof(lb));  /* no stack garbage in the file */
-				lb.code=SS_LINE_BEG;
-				lb.base_line=!line->hardBreak;
-				lb.height=line->defChrFontHeight;
-				if (!CFIO_WriteToFile(hFile,(pchar)&lb,sizeof(line_beg))) goto ED_WRITE_END;
-			}
-			line=line->next;//para->NextLine(FALSE);
-		}while(line);
+			line->SetCurChar(chr);
+			if (!WriteChar(hFile,chr)) return FALSE;
+			chr=line->NextChar(FALSE);
+		}while(chr);
+	}
+	if (line->hardBreak||line->defChrFontHeight>0)
+	{
+		line_beg lb; memset(&lb,0,sizeof(lb));  /* no stack garbage in the file */
+		lb.code=SS_LINE_BEG;
+		lb.base_line=!line->hardBreak;
+		lb.height=line->defChrFontHeight;
+		if (!CFIO_WriteToFile(hFile,(pchar)&lb,sizeof(line_beg))) return FALSE;
+	}
+	return TRUE;
+}
+
+static Bool32 WritePage(HANDLE hFile, CEDPage *page)
+{
+	if (!WriteHeader(hFile,page)) return FALSE;
+	//Write descriptions of sections and paragraphs.
+	for (int sec=0;sec<page->GetNumberOfSections();sec++)
+		if (!WriteSection(hFile,page->GetSection(sec),sec)) return FALSE;
+	if (!WriteRemark(hFile,SSR_FRAG_END,0)) return FALSE;
+	//Write the file itself
+	if (!WriteFirstFont(hFile,page->GetChar(0))) return FALSE;
+	for (CEDLine *line=page->GetLine(0);line;line=line->next)
+		if (!WriteLine(hFile,line)) return FALSE;
+	return TRUE;
+}
+
+Bool32	CED_FormattedWrite(char * fileName, CEDPage *page)
+{
+	HANDLE hFile=CFIO_OpenFreeFile(0, (pchar)fileName,OSF_CREATE|OSF_BINARY|OSF_WRITE);
+	if (!hFile)
+	{
+		SetReturnCode_ced(CFIO_GetReturnCode());
+		return FALSE;
 	}
 
-	SetReturnCode_ced(IDS_ERR_NO);
-	ret=TRUE;
-	goto FINAL;
-ED_WRITE_END:
-	SetReturnCode_ced(CFIO_GetReturnCode());
-	ret=FALSE;
-FINAL:
+	Bool32 ret=WritePage(hFile,page);
+	SetReturnCode_ced(ret?IDS_ERR_NO:CFIO_GetReturnCode());
 	CFIO_CloseFreeFile(hFile,CSF_SAVEDISK);
 	return ret;
 }

@@ -74,33 +74,170 @@ constexpr auto MAX_RTF_COLORS = 200;
 
 #define far
 
+// Is the size of a frame, whose first object is para, to be written?
+// Not if there is only one picture or only one table in the frame.
+static Bool IsFrameSizeNeeded(CEDParagraph* para)
+{
+	//if there is only one paragraph in a frame and this paragraph is real.
+	if (para&&(!para->GetNextObject())&&(!(para->type&FICTIVE)))
+	{
+		CEDLine * l=para->lines;
+		//if there is only one line in a paragraph
+		if (l&&((!l->next)||
+			l->next->parentNumber!=l->parentNumber))
+		{
+			CEDChar * c=l->chars;
+			//the same for symbol
+			if (c&&l->GetCountChar()==1&&CED_IsPicture(c))
+				return FALSE;
+		}
+	}
+	//if there is only one paragraph in a frame and this paragraph is a table
+	if (para&&(!para->GetNextObject())&&(para->type==TAB_BEGIN))
+		return FALSE;
+	return TRUE;
+}
+
+static Bool WriteRtfTable(struct StrRtfOut *rtf, CEDParagraph* para)
+{
+	CEDParagraph * prevRow=0;
+	for (int tblRowNum=0;tblRowNum<(para->Descr<EDTABDESCR>())->numOfRows;tblRowNum++)
+	{
+		CEDParagraph * tblRow=para->GetRow(tblRowNum);
+		WriteRtfRow(rtf,tblRow, prevRow);
+		prevRow=tblRow;
+		for (int tblCellNum=0;tblCellNum<(tblRow->Descr<EDROWDESCR>())->numOfCells;tblCellNum++)
+		{
+			CEDParagraph* hPara=tblRow->GetCell(tblCellNum);
+			CEDParagraph* para1=hPara->GetFirstObject();
+			rtf->reset=TRUE;
+			if (!WriteRtfControl(rtf,"pard",PARAM_NONE,0)) return FALSE;
+			while (para1)
+			{
+				if(!WriteRtfPara(rtf,para1,para1->GetNextObject()?TRUE:FALSE)) return FALSE;
+				para1=para1->GetNextObject();
+			}
+			if(!WriteRtfControl(rtf,"cell",PARAM_NONE,0)) return FALSE;
+		}
+		if (!WriteRtfControl(rtf,"row",PARAM_NONE,0)) return FALSE; // write para break
+	}
+	return TRUE;
+}
+
+static Bool WriteRtfColumn(struct StrRtfOut *rtf, CEDSection* sect, int colNum)
+{
+	CEDParagraph* col=sect->GetColumn(colNum);
+
+	Bool firstParaGraph=TRUE;//process first element in a row - for correct paragraph convertation
+	CEDParagraph* para=col->GetFirstObject();
+	while (para)
+	{
+		if (para->type&FICTIVE)
+		{
+			if (para->type==TAB_BEGIN)
+			{
+				if (!WriteRtfTable(rtf,para)) return FALSE;
+				rtf->RtfInTable=FALSE;
+				para=para->GetNextObject();
+				rtf->reset=TRUE;
+				if (!WriteRtfControl(rtf,"pard",PARAM_NONE,0)) return FALSE;
+			}
+			else
+				if (para->type==FRAME_BEGIN)
+				{
+					rtf->RtfInFrame=TRUE;
+					if (!WriteRtfControl(rtf,"pard",PARAM_NONE,0)) return FALSE;
+					rtf->reset=TRUE;
+					rtf->frm=para;
+					para=rtf->frm->GetFirstObject();
+					rtf->wrtFrmSz=IsFrameSizeNeeded(para);
+				}
+		}
+		else
+		{
+			int shading=para->shading;
+			//if we found painted paragraph, which is first one in a non-first line
+			//then we fill in fake paragraph in order not to paint column break in word
+			if (colNum!=0&&firstParaGraph&&rtf->PrevPfmt&&shading!=rtf->PrevPfmt->shading)
+			{
+				if (!WriteRtfControl(rtf,"pard",PARAM_NONE,0)) return FALSE;
+				if (!WriteRtfControl(rtf,"fs",PARAM_INT,2)) return FALSE;
+				rtf->PrevChar.fontHeight=2;
+				if (!WriteRtfControl(rtf,"par",PARAM_NONE,0)) return FALSE;
+				rtf->reset=TRUE;
+			}
+			if(!WriteRtfPara(rtf,para, TRUE)) return FALSE;
+			para=para->GetNextObject();
+		}
+		if (!para&&rtf->RtfInFrame )
+		{
+			para=rtf->frm->GetNextObject();
+			rtf->RtfInFrame =FALSE;
+			rtf->reset=TRUE;
+			if (!WriteRtfControl(rtf,"pard",PARAM_NONE,0)) return FALSE;
+		}
+		firstParaGraph=FALSE;
+	}
+	return TRUE;
+}
+
+static Bool WriteRtfHeader(struct StrRtfOut *rtf)
+{
+    // write the rtf header
+    if (!BeginRtfGroup(rtf)) return FALSE;
+    if (!WriteRtfControl(rtf,"rtf",PARAM_INT,1)) return FALSE;
+    if (!WriteRtfControl(rtf,"ansi",PARAM_NONE,0)) return FALSE;
+    if (!WriteRtfControl(rtf,"deff",PARAM_INT,0)) return FALSE;
+    if (!WriteRtfControl(rtf,"deflang",PARAM_INT,1024)) return FALSE;
+    //fill in font table with default values
+	for (int i=0;i<rtf->page->FontCount();i++)
+		rtf->table[i]=rtf->page->fontTable[i].fontNumber;
+	rtf->maxFntNum=-1;
+	if (!WriteRtfFont(rtf,TRUE)) return FALSE; //write the font table
+    if (!WriteRtfColor(rtf)) return FALSE; //write the color table
+    if (!WriteRtfMargin(rtf)) return FALSE; //write default margin and paper information
+	return TRUE;
+}
+
+// the text after the header
+static Bool WriteRtfBody(struct StrRtfOut *rtf)
+{
+	rtf->PrevPfmt=DEFAULT_PFMT;
+	for (CEDSection* sect=rtf->page->GetSection(0);sect!=NULL;sect=sect->next)
+	{
+		if (!WriteRtfSection(rtf,sect)) return FALSE; //write section properties
+		for (int colNum=0;colNum<sect->numberOfColumns;colNum++)
+		{
+			if (!WriteRtfColumn(rtf,sect,colNum)) return FALSE;
+			if (colNum!=sect->numberOfColumns-1)
+				if (!WriteRtfControl(rtf,"column",PARAM_NONE,0)) return FALSE;
+		}
+		// write section break if any
+		if (!WriteRtfControl(rtf,"pard",PARAM_NONE,0)) return FALSE;  // end any open table
+		if (sect->next)
+			if (!WriteRtfControl(rtf,"sect",PARAM_NONE,0)) return FALSE; // end the previous section
+	}
+
+    // terminate table in not terminated properly
+    if (rtf->RtfInTable) {
+       if (!WriteRtfControl(rtf,"sstblend",PARAM_NONE,0)) return FALSE; // instructs the reader to ignore the following cell/row symbols
+       if (!WriteRtfControl(rtf,"cell",PARAM_NONE,0)) return FALSE; // write para break
+       if (!WriteRtfControl(rtf,"row",PARAM_NONE,0)) return FALSE; // write para break
+    }
+
+    // end all open groups
+    for (int j=rtf->GroupLevel;j>0;j--) if (!EndRtfGroup(rtf)) return FALSE;
+	return TRUE;
+}
+
 Bool32	CEDPage::FormattedWriteRtf(const char * fileName, Bool merge)
 {
-	Bool ret;
-    struct StrRtfOut far *rtf=NULL;
-//    long WriteBegRow,WriteEndRow;
-//    LPBYTE ptr,fmt;
-    int  j;
-    CEDSection* sect;
-
-//	Bool inFrm=FALSE;
-
-//	Bool result;
-//    uint AllocType;
-//    OFSTRUCT OpenBuf;
-
-//       WriteBegRow=0;
-//       WriteBegCol=0;
-//       WriteEndRow=TotalLines-1;
-//       WriteEndCol=LineLen(WriteEndRow);     // last uchar not included
-
     // allocate space for the Strrtf info structure
     // rtf, its font map and its color table are freed on every return
     std::unique_ptr<StrRtfOut> rtfHolder(new StrRtfOut());	// value-initialized: scalars are zero
-    rtf=rtfHolder.get();
+    struct StrRtfOut *rtf=rtfHolder.get();
     std::vector<int> fontMap;
     std::vector<StrRtfColor> colors(MAX_RTF_COLORS);	// zeroed
-
 
 	//read old rtf
 	HANDLE oldRtfHndl;
@@ -145,206 +282,20 @@ Bool32	CEDPage::FormattedWriteRtf(const char * fileName, Bool merge)
 
 	fontMap.assign(rtf->page->FontCount(),-1);
 	rtf->table=fontMap.data();
-
-	//    rtf->output=output;                         // output type
-    /*if (rtf->output==RTF_FILE)*/
-/*    else {
-       rtf->BufLen=0;                // calculate estimated text size
-       for (l=WriteBegRow;l<=WriteEndRow;l++) rtf->BufLen=rtf->BufLen+LineLen(l)+2;
-       rtf->BufLen=(rtf->BufLen*3/2);// add estimated space for the formatting info
-       if (rtf->BufLen<=0) rtf->BufLen=1;
-
-       if (output==RTF_BUF) AllocType=GMEM_MOVEABLE;
-       else                 AllocType=GMEM_MOVEABLE|GMEM_DDESHARE;   // clipboard data needs to be shareable
-       if ( NULL==(rtf->hBuf=GlobalAlloc(AllocType,rtf->BufLen))
-         || NULL==(rtf->buf=(uchar *)GlobalLock(rtf->hBuf)) ){
-          PrintError(w,MSG_OUT_OF_MEM,"RtfWrite(buf)");
-          return FALSE;
-       }
-       rtf->BufIndex=0;              // next character position in the buffer
-    }
-*/
-    // allocate color table
     rtf->color=colors.data();
 
-
-	if (!merge)
+	Bool ret=merge ? WriteRtfMergedHeader(rtf,fileName) : WriteRtfHeader(rtf);
+	if (!ret && !rtf->hFile)	// the merged file is not open yet
 	{
-    // write the rtf header
-    if (!BeginRtfGroup(rtf)) goto WRITE_END;
-    if (!WriteRtfControl(rtf,"rtf",PARAM_INT,1)) goto WRITE_END;
-    if (!WriteRtfControl(rtf,"ansi",PARAM_NONE,0)) goto WRITE_END;
-    if (!WriteRtfControl(rtf,"deff",PARAM_INT,0)) goto WRITE_END;
-    if (!WriteRtfControl(rtf,"deflang",PARAM_INT,1024)) goto WRITE_END;
-    //fill in font table with default values
-	for (int i=0;i<rtf->page->FontCount();i++)
-		rtf->table[i]=rtf->page->fontTable[i].fontNumber;
-	rtf->maxFntNum=-1;
-	if (!WriteRtfFont(rtf,TRUE)) goto WRITE_END; //write the font table
-    if (!WriteRtfColor(rtf)) goto WRITE_END; //write the color table
-//    if (!WriteRtfStylesheet(w,rtf)) goto WRITE_END; //write the color table
-    if (!WriteRtfMargin(rtf)) goto WRITE_END; //write default margin and paper information
+		if (rtf->oldFile)   CFIO_FreeMemory(rtf->oldFile);          // free old rtf
+		return FALSE;
 	}
-	else
-	{
-		if (!WriteRtfMergedHeader(rtf,fileName))
-		{
-			if (rtf->hFile) goto WRITE_END; //write default margin and paper information
+	if (ret) ret=WriteRtfBody(rtf);
+	SetReturnCode_ced(ret?IDS_ERR_NO:CFIO_GetReturnCode());
 
-			if (rtf->oldFile)   CFIO_FreeMemory(rtf->oldFile);          // free old rtf
-			return FALSE;
-		}
-	}
-    sect=GetSection(0);
-	rtf->PrevPfmt=DEFAULT_PFMT;
-/*    if (cid(WriteBegRow)>0) {
-       PrevPfmt=DEFAULT_PFMT;    // force writing of cell data
-       PrevCell=PrevFID=0;
-       if (!CellCharIncluded(w,WriteBegRow,WriteBegCol,WriteEndRow,WriteEndCol))
-          rtf->flags|=ROFLAG_IGNORE_TABLE;
-    }
-    else if (ParaCharIncluded(w,WriteBegRow,WriteBegCol,WriteEndRow,WriteEndCol)) {
-       PrevPfmt=DEFAULT_PFMT;    // force writing of frame data
-       PrevCell=PrevFID=0;
-    }
-*/
-    // write the text lines
-	for (;sect!=NULL;sect=sect->next) /* was sect>0: pointer vs int comparison is invalid in C++ */
-	{
-		if (!WriteRtfSection(rtf,sect)) goto WRITE_END; //write section properties
-		//	int sectNum=0;
-		for (int colNum=0;colNum<sect->numberOfColumns;colNum++)
-		{
-			CEDParagraph* col=sect->GetColumn(colNum);
-
-			Bool firstParaGraph=TRUE;//process first element in a row - for correct paragraph convertation
-			CEDParagraph* para=col->GetFirstObject();
-			while (para)
-			{
-				if (para->type&FICTIVE)
-				{
-					if (para->type==TAB_BEGIN)
-					{
-						CEDParagraph * prevRow=0;
-						for (int tblRowNum=0;tblRowNum<(para->Descr<EDTABDESCR>())->numOfRows;tblRowNum++)
-						{
-							CEDParagraph * tblRow=para->GetRow(tblRowNum);
-							WriteRtfRow(rtf,tblRow, prevRow);
-							prevRow=tblRow;
-							for (int tblCellNum=0;tblCellNum<(tblRow->Descr<EDROWDESCR>())->numOfCells;tblCellNum++)
-							{
-								CEDParagraph* hPara=tblRow->GetCell(tblCellNum);
-								CEDParagraph* para1=hPara->GetFirstObject();
-								rtf->reset=TRUE;
-								if (!WriteRtfControl(rtf,"pard",PARAM_NONE,0)) goto WRITE_END;
-								while (para1)
-								{
-									if(!WriteRtfPara(rtf,para1,para1->GetNextObject()?TRUE:FALSE)) goto WRITE_END;
-									para1=para1->GetNextObject();
-								}
-								if(!WriteRtfControl(rtf,"cell",PARAM_NONE,0)) goto WRITE_END;
-							}
-							if (!WriteRtfControl(rtf,"row",PARAM_NONE,0)) goto WRITE_END; // write para break
-						}
-						rtf->RtfInTable=FALSE;
-						para=para->GetNextObject();
-						rtf->reset=TRUE;
-						if (!WriteRtfControl(rtf,"pard",PARAM_NONE,0)) goto WRITE_END;
-					}
-					else
-						if (para->type==FRAME_BEGIN)
-						{
-							rtf->RtfInFrame=TRUE;
-							if (!WriteRtfControl(rtf,"pard",PARAM_NONE,0)) goto WRITE_END;
-							rtf->reset=TRUE;
-							rtf->frm=para;
-							para=rtf->frm->GetFirstObject();
-							//if there is only one picture in a frame --- dont write frame's width and height
-							rtf->wrtFrmSz=TRUE;
-							//if there is only one paragraph in a frame and this paragraph is real.
-							if (para&&(!para->GetNextObject())&&(!(para->type&FICTIVE)))
-							{
-								CEDLine * l=para->lines;
-								//if there is only one line in a paragraph
-								if (l&&((!l->next)||
-									l->next->parentNumber!=l->parentNumber))
-								{
-									CEDChar * c=l->chars;
-									//the same for symbol
-									if (c&&((!c->next)||
-										c->next->parentNumber!=c->parentNumber)
-										&&CED_IsPicture(c))
-										rtf->wrtFrmSz=FALSE;
-								}
-							}
-							//if there is only one picture in a frame --- dont write frame's width and height
-							//if there is only one paragraph in a frame and this paragraph is a table
-							if (para&&(!para->GetNextObject())&&(para->type==TAB_BEGIN))
-								rtf->wrtFrmSz=FALSE;
-						}
-				}
-				else
-				{
-					int shading=para->shading;
-					//if we found painted paragraph, which is first one in a non-first line
-					//then we fill in fake paragraph in order not to paint column break in word
-					if (colNum!=0&&firstParaGraph&&rtf->PrevPfmt&&shading!=rtf->PrevPfmt->shading)
-					{
-						if (!WriteRtfControl(rtf,"pard",PARAM_NONE,0)) goto WRITE_END;
-						if (!WriteRtfControl(rtf,"fs",PARAM_INT,2)) goto WRITE_END;
-						rtf->PrevChar.fontHeight=2;
-						if (!WriteRtfControl(rtf,"par",PARAM_NONE,0)) goto WRITE_END;
-						rtf->reset=TRUE;
-					}
-					if(!WriteRtfPara(rtf,para, TRUE)) goto WRITE_END;
-					para=para->GetNextObject();
-				}
-				if (!para&&rtf->RtfInFrame )
-				{
-					para=rtf->frm->GetNextObject();
-					rtf->RtfInFrame =FALSE;
-					rtf->reset=TRUE;
-					if (!WriteRtfControl(rtf,"pard",PARAM_NONE,0)) goto WRITE_END;
-				}
-				firstParaGraph=FALSE;
-			}
-			if (colNum!=sect->numberOfColumns-1)
-				if (!WriteRtfControl(rtf,"column",PARAM_NONE,0)) goto WRITE_END;
-		}
-       // write section break if any
-		if (!WriteRtfControl(rtf,"pard",PARAM_NONE,0)) goto WRITE_END;  // end any open table
-		if (sect->next)
-			if (!WriteRtfControl(rtf,"sect",PARAM_NONE,0)) goto WRITE_END; // end the previous section
-
-      continue;
-	}
-
-    // terminate table in not terminated properly
-    if (rtf->RtfInTable) {
-       if (!WriteRtfControl(rtf,"sstblend",PARAM_NONE,0)) goto WRITE_END; // instructs the reader to ignore the following cell/row symbols
-       if (!WriteRtfControl(rtf,"cell",PARAM_NONE,0)) goto WRITE_END; // write para break
-       if (!WriteRtfControl(rtf,"row",PARAM_NONE,0)) goto WRITE_END; // write para break
-    }
-
-    // end all open groups
-    for (j=rtf->GroupLevel;j>0;j--) if (!EndRtfGroup(rtf)) goto WRITE_END;
-
-	ret=TRUE;
-	SetReturnCode_ced(IDS_ERR_NO);
-	goto FINAL;
-WRITE_END:
-	SetReturnCode_ced(CFIO_GetReturnCode());
-	ret=FALSE;
-FINAL:
-    // flush text buffer
     FlushRtfLine(rtf);             // flush the rtf line to the output
-
 	CFIO_CloseFreeFile(rtf->hFile,CSF_SAVEDISK);
-
     if (merge&&rtf->oldFile)   CFIO_FreeMemory(rtf->oldFile);          // free old rtf
-
-//    if (output==RTF_FILE || output==RTF_BUF) TerArg.modified=PageModifyCount=0;       // reset modification flag
-
     return ret;
 }
 
@@ -352,222 +303,96 @@ char* GetLiteralBorderType(int type);
 
 static int CharCharset(struct StrRtfOut *rtf, const CEDChar *chr);
 
-Bool WriteRtfPara(struct StrRtfOut far *rtf,CEDParagraph* p, Bool brk)
+// Writes the symbols of the line, a run of the same font and code page at once
+static Bool WriteRtfLine(struct StrRtfOut *rtf, CEDLine* l)
 {
-	CEDLine * lastLin=0;
-	CEDLine* l;
-	CEDChar* chr;
-	CEDChar lastChar;
-	int j,FirstCol,LastCol,len;
 	char ptr[MAX_LEN];
+	int len=0;		// length of the segment
+	const int LastCol=CED_GetCountChar(l);	// last uchar not included
 
-	/*       // write header control if any
-       if (LineLen(l)==1 && tabw(l) && tabw(l)->type&INFO_HDR) {
-          if (!RtfInHdrFtr) {
-             if (l==0 || !(PfmtId[pfmt(l-1)].flags&PAGE_HDR)) {
-                if (!BeginRtfGroup(w,rtf)) goto WRITE_END;
-                if (!WriteRtfControl(w,rtf,"header",PARAM_NONE,0)) goto WRITE_END; // end the previous section
-                RtfInHdrFtr=PAGE_HDR;
-             }
-          }
-          else {
-             if (!EndRtfGroup(w,rtf)) goto WRITE_END;
-             RtfInHdrFtr=0;
-             PrevFont=PrevPfmt=-1;    // force write of attribute
-          }
-          continue;
-       }
-
-       // write footer control if any
-       if (LineLen(l)==1 && tabw(l) && tabw(l)->type&INFO_FTR) {
-          if (!RtfInHdrFtr) {
-             if (l==0 || !(PfmtId[pfmt(l-1)].flags&PAGE_FTR)) {
-                if (!BeginRtfGroup(w,rtf)) goto WRITE_END;
-                if (!WriteRtfControl(w,rtf,"footer",PARAM_NONE,0)) goto WRITE_END; // end the previous section
-                RtfInHdrFtr=PAGE_FTR;
-             }
-          }
-          else {
-             if (!EndRtfGroup(w,rtf)) goto WRITE_END;
-             RtfInHdrFtr=0;
-             PrevFont=PrevPfmt=-1;    // force write of attribute
-          }
-          continue;
-       }
-*/
-       // write paragraph formats
-//       if ((int)pfmt(l)!=PrevPfmt || cid(l)!=PrevCell || fid(l)!=PrevFID) {
-         // terminate any super/subscript groups
-//         if (rtf->flags&ROFLAG_IN_SUPSCR) {
-//            if (!EndRtfGroup(rtf)) return FALSE;      // end the group
-//            rtf->flags&=~ROFLAG_IN_SUPSCR;  // out of superscript group
-//         }
-//         if (rtf->flags&ROFLAG_IN_SUBSCR) {
-//            if (!EndRtfGroup(rtf)) return FALSE;      // end the group
-//            rtf->flags&=~ROFLAG_IN_SUBSCR;  // out of subscript group
-//         }
-
-		if (rtf->RtfInFrame&&rtf->reset)
-			if (!WriteFrmPos(rtf,rtf->frm,rtf->wrtFrmSz)) return FALSE;
-		if (!WriteRtfParaFmt(rtf,p,rtf->PrevPfmt/*,cid(l),PrevCell,fid(l),PrevFID*/)) return FALSE;
-		rtf->PrevPfmt=p;
-//         PrevCell=cid(l);
-//         PrevFID=fid(l);
-
-         // reset font as fonts could have changed in a higher group
-//         if (!WriteRtfControl(w,rtf,"plain",PARAM_NONE,0)) goto WRITE_END;
-//         if (!WriteRtfControl(w,rtf,"fs",PARAM_INT,2*TerFont[0].PointSize)) goto WRITE_END;  // write because pointsize can be intepretted differently on 'plain'
-//         PrevFont=-1;
-//       }
-
-       // Write character formats and para break
-		 int parent=p->lines?p->lines->parentNumber:0;
-		for (l=p->lines;l&&l->parentNumber==parent;l=l->next)
+	//!!Warning  - cycle is longer then a line (length of line +1), so be careful
+	for (int j=0;LastCol>0&&j<=LastCol;j++)
+	{
+		CEDChar* chr=l->GetChar(j);	// none when j==LastCol
+		const CEDChar& prv=rtf->PrevChar;
+		const bool newFont=j<LastCol&&
+			(prv.fontHeight!=chr->fontHeight||
+			 prv.fontAttribs!=chr->fontAttribs||
+			 prv.fontNum!=chr->fontNum);
+		if (j==LastCol || len==MAX_LEN ||
+			(len && !CED_IsPicture(chr) && CharCharset(rtf, chr) != rtf->TextCharset) ||
+			newFont || CED_IsPicture(chr))
 		{
-			lastLin=l;
-			// determine the column range to write
-			FirstCol=0;
-			LastCol=CED_GetCountChar(l);                // last uchar not included
-			if (FirstCol>=LastCol) goto LINE_END;  // nothing to write
+			if (!WriteRtfUnicodeText(rtf,ptr,len)) return FALSE; // write text
+			if (j==LastCol) break;           // end of line
+			if (newFont&&!CED_IsPicture(chr))
+				if (!WriteRtfCharFmt(rtf,chr)) return FALSE;	// write font change
+			len=0;                           // reset line segment length
+		}
 
-//       ptr=pText(l);                   // lock the text
-//       fmt=OpenCfmt(w,l);
-//       CurFont=fmt[0];
-//	   if(CurFont!=PrevFont) // Piter CharSet
-//	   {
-//               if (!WriteRtfCharFmt(rtf,l->GetChar(0))) return FALSE;
-//               PrevFont=CurFont;
-//	   }
-       len=0;      // length of the segment
-       for (j=0;j<=LastCol;j++)
-	   {
-		   chr=l->GetChar(j);//this construction is correct
-			//!!Warning  - cycle is longer then a line (length of line +1), so be careful
-		   //this one is also correct
-		   CEDChar * prvCh=&(rtf->PrevChar);//chr?chr->prev:0;
-		   //in the next if we primarily need last call check
-		   // since it is the symbol outside of a line
-          if ( j==LastCol || len==MAX_LEN||
-			  (len && !CED_IsPicture(chr) && CharCharset(rtf, chr) != rtf->TextCharset) ||
-			  (prvCh&&(prvCh->fontHeight!=chr->fontHeight||
-			  prvCh->fontAttribs!=chr->fontAttribs||
-			  prvCh->fontNum!=chr->fontNum))
-/*            || ptr[j]==ParaChar || ptr[j]==CellChar || ptr[j]==LINE_CHAR
-            || ptr[j]==ROW_CHAR*/ || CED_IsPicture(chr)/*TerFont[fmt[j]].style&PICT*/)
-		  {
-             if (!WriteRtfUnicodeText(rtf,ptr,len)) return FALSE; // write text
-             if (j<LastCol&&prvCh&&(!CED_IsPicture(chr))&&(prvCh->fontHeight!=chr->fontHeight||
-			  prvCh->fontAttribs!=chr->fontAttribs||
-			  prvCh->fontNum!=chr->fontNum))
-			 {          // write font change
-               if (!WriteRtfCharFmt(rtf,chr)) return FALSE;
-//               PrevFont=CurFont;
-             }
-             if (j==LastCol) break;           // end of line
-             len=0;                           // reset line segment length
-          }
-//          CurFont=fmt[j];
-
-          // write picture and parabreak
-		   if(chr&&CED_IsPicture(chr))
+		if (CED_IsPicture(chr))
+		{
+			for (int pict=0;pict<rtf->page->PictCount();pict++)
 			{
-				for (int pict=0;pict<rtf->page->PictCount();pict++)
+				if (rtf->page->picsTable[pict].pictNumber==chr->fontNum-ED_PICT_BASE)
 				{
-					if (rtf->page->picsTable[pict].pictNumber==chr->fontNum-ED_PICT_BASE)
+					if (rtf->page->picsTable[pict].type==1)
 					{
-						if (rtf->page->picsTable[pict].type==1)
-						{
-							if (!WriteRtfDIB(rtf, pict)) return FALSE;
-						}
-						else if (rtf->page->picsTable[pict].type==2)
-							if (!WriteRtfMetafile(rtf, pict)) return FALSE;
-
-						break;
+						if (!WriteRtfDIB(rtf, pict)) return FALSE;
 					}
+					else if (rtf->page->picsTable[pict].type==2)
+						if (!WriteRtfMetafile(rtf, pict)) return FALSE;
+
+					break;
 				}
-				continue;
 			}
-/*          if (TerFont[CurFont].style&PICT) {
-             result=TRUE;
-             if (output==RTF_FRAME_BUF) {     // write objects as ids
-                result=WriteRtfControl(w,rtf,"subpictid",PARAM_INT,CurFont);
-             }
-             else if (TerFont[CurFont].ObjectType==OBJ_NONE || TerFont[CurFont].ObjectType==OBJ_EMBED_TEMP) {
-                if (TerFont[CurFont].LinkFile && !(TerFlags&TFLAG_IGNORE_PICT_LINK))
-                   result=WriteRtfLinkedPicture(w,rtf,CurFont);
-                else {
-                   if      (TerFont[CurFont].PictType==PICT_METAFILE) result=WriteRtfMetafile(w,rtf,CurFont);
-                   else if (TerFont[CurFont].PictType==PICT_DIBITMAP) result=WriteRtfDIB(w,rtf,CurFont);
-                   else if (TerFont[CurFont].PictType==PICT_CONTROL)  result=WriteRtfCtl(w,rtf,CurFont);
-                }
-             }
-             else {
-                result=WriteRtfObject(w,rtf,CurFont);
-             }
-             if (!result) goto WRITE_END;
-          }
-*/
-		if(!CED_IsPicture(chr))
+		}
+		else
 		{
 			if (len == 0)	// a run has one font and code page
 				rtf->TextCharset = CharCharset(rtf, chr);
 			ptr[len]=chr->alternatives[0].alternative;
 			len++;
 		}
-
-/*          else if (ptr[j]==CellChar || ptr[j]==LINE_CHAR) { // write cell or line break
-             if (CurFont!=PrevFont) {        // write the font change
-                if (!WriteRtfCharFmt(w,rtf,CurFont,PrevFont)) goto WRITE_END; // write the font change
-                PrevFont=CurFont;
-             }
-             if (ptr[j]==CellChar  && !WriteRtfControl(w,rtf,"cell",PARAM_NONE,0)) goto WRITE_END;
-             if (ptr[j]==LINE_CHAR && !WriteRtfControl(w,rtf,"line",PARAM_NONE,0)) goto WRITE_END;
-          }
-          else if (ptr[j]==ROW_CHAR) {       // write row break
-             if (CurFont!=PrevFont) {        // write the font change
-                if (!WriteRtfCharFmt(w,rtf,CurFont,PrevFont)) goto WRITE_END; // write the font change
-                PrevFont=CurFont;
-             }
-             if (!WriteRtfControl(w,rtf,"intbl",PARAM_NONE,0)) goto WRITE_END; // write para break
-             if (!WriteRtfControl(w,rtf,"row",PARAM_NONE,0)) goto WRITE_END; // write para break
-             RtfInTable=FALSE;
-          }
-          else len++;                         // do not write para char
- */    }
-//       CloseCfmt(w,l);
-
-       LINE_END:
-       // Write EOL in non-wordwrap mode
-//       if (!TerArg.WordWrap && l<WriteEndRow && !WriteRtfControl(w,rtf,"par",PARAM_NONE,0)) goto WRITE_END; // write para break
-       //If line is not last one in paragraph
-		if (l->next&&l->next->parentNumber==parent&&l->hardBreak)
-		   if (!WriteRtfControl(rtf,"line",PARAM_NONE,0)) return FALSE;
-		}
-
-
-//         int ParaFID=PrevFID;
-//         if (CurFont!=PrevFont) {        // write the font change
-		if (brk)
-		{
-			if (lastLin&&lastLin->defChrFontHeight>0)
-			{
-				lastChar.CopyFormat(rtf->PrevChar);
-				lastChar.fontHeight=lastLin->defChrFontHeight;
-//			int ttt=lastLin->GetChar(lastLin->GetCountChar()-1)->fontHeight;
-//			lastLin->GetChar(lastLin->GetCountChar()-1)->fontHeight=lastLin->defChrFontHeight;
-				if (!WriteRtfCharFmt(rtf,&lastChar)) return FALSE; // write the font change
-//				memset (&(rtf->PrevChar),0,sizeof(CEDChar));
-				rtf->PrevChar.fontHeight=lastLin->defChrFontHeight;
-//				PrevFont=CurFont;
-//			lastLin->GetChar(lastLin->GetCountChar()-1)->fontHeight=ttt;
-			}
-//         }
-//         if (ParaFID==0 || !(ParaFrame[ParaFID].flags&(PARA_FRAME_LINE|PARA_FRAME_RECT))) {
-			if (!WriteRtfControl(rtf,"par",PARAM_NONE,0)) return FALSE; // write para break
-//         }
-		}
+	}
 	return TRUE;
-    }
+}
+
+Bool WriteRtfPara(struct StrRtfOut far *rtf,CEDParagraph* p, Bool brk)
+{
+	CEDLine * lastLin=0;
+
+	// write paragraph formats
+	if (rtf->RtfInFrame&&rtf->reset)
+		if (!WriteFrmPos(rtf,rtf->frm,rtf->wrtFrmSz)) return FALSE;
+	if (!WriteRtfParaFmt(rtf,p,rtf->PrevPfmt)) return FALSE;
+	rtf->PrevPfmt=p;
+
+	// Write character formats and para break
+	int parent=p->lines?p->lines->parentNumber:0;
+	for (CEDLine* l=p->lines;l&&l->parentNumber==parent;l=l->next)
+	{
+		lastLin=l;
+		if (!WriteRtfLine(rtf,l)) return FALSE;
+		//If line is not last one in paragraph
+		if (l->next&&l->next->parentNumber==parent&&l->hardBreak)
+			if (!WriteRtfControl(rtf,"line",PARAM_NONE,0)) return FALSE;
+	}
+
+	if (brk)
+	{
+		if (lastLin&&lastLin->defChrFontHeight>0)
+		{
+			CEDChar lastChar;
+			lastChar.CopyFormat(rtf->PrevChar);
+			lastChar.fontHeight=lastLin->defChrFontHeight;
+			if (!WriteRtfCharFmt(rtf,&lastChar)) return FALSE; // write the font change
+			rtf->PrevChar.fontHeight=lastLin->defChrFontHeight;
+		}
+		if (!WriteRtfControl(rtf,"par",PARAM_NONE,0)) return FALSE; // write para break
+	}
+	return TRUE;
+}
 
 /*****************************************************************************
     BeginRtfGroup:
@@ -1043,7 +868,6 @@ Bool WriteRtfCharFmt(struct StrRtfOut far *rtf,CEDChar* curChar)
     if (CurPointSize!=PrevPointSize) if (!WriteRtfControl(rtf,"fs",PARAM_INT,CurPointSize)) return FALSE;   // write point size
 
     //write style
-//    if (CurStyle==PrevStyle) goto SKIP_STYLES;  // no change to style
 
     if ((CurStyle&ED_BOLD)!=(PrevStyle&ED_BOLD)) { // process bold
        if (CurStyle&ED_BOLD) result=WriteRtfControl(rtf,"b",PARAM_NONE,0); // turn on
@@ -1090,7 +914,6 @@ Bool WriteRtfCharFmt(struct StrRtfOut far *rtf,CEDChar* curChar)
        if (!WriteRtfText(w,rtf,"EQ \\X(",6)) return FALSE;
     }
 */
-//    SKIP_STYLES:
 
     // Check for the beginning of new field group
 /*    if (CurFieldId>0 && CurFieldId!=PrevFieldId) {
@@ -1515,30 +1338,15 @@ Bool WriteRtfText(struct StrRtfOut far *rtf, const char* text, int TextLen)
     }
     return TRUE;
 }
-/*****************************************************************************
-    WriteRtfRow:
-    Write the table row information to the file
-******************************************************************************/
-Bool WriteRtfRow(struct StrRtfOut far *rtf, CEDParagraph* NewCell,CEDParagraph * prevRow)
+// Are the row and its cells formatted in the same way as the previous one?
+static bool IsSameRtfRow(CEDParagraph* NewCell,CEDParagraph * prevRow)
 {
-    Bool result;
-    CEDParagraph*  CellId,*PrevCellId;
-	int c;
-
+	if (!prevRow)
+		return false;
 	EDROWDESCR* td=NewCell->Descr<EDROWDESCR>();
-	EDROWDESCR* prvtd=prevRow?prevRow->Descr<EDROWDESCR>():0;
+	EDROWDESCR* prvtd=prevRow->Descr<EDROWDESCR>();
 
-//   	int left,heig,lb,rb,tb,bb,gp,pos;
-//	CED_GetTableRowParams(tblRow,&left,&heig,&lb,0,&rb,0,&tb,0,&bb,0,&gp,&pos,0);
-//	fprintf(stream,"\nRow: left=%d,heig=%d,lb=%d,rb=%d,tb=%d,bb=%d,gp=%d,pos=%d",left,heig,lb,rb,tb,bb,gp,pos);
-
-//	CurCellId=NewCell;
-//    CurRowId=cell[CurCellId].row;
-
-    // check if row formatting is identical to the previous row
-//    PrevRowId=TableRow[CurRowId].PrevRow;
-    if ( prvtd==0
-      || prvtd->gaph!=td->gaph
+    if ( prvtd->gaph!=td->gaph
       || prvtd->left!=td->left
       || prvtd->numOfCells!=td->numOfCells
       || prvtd->position!=td->position
@@ -1552,14 +1360,14 @@ Bool WriteRtfRow(struct StrRtfOut far *rtf, CEDParagraph* NewCell,CEDParagraph *
       || prvtd->bottomBrdrType!=td->bottomBrdrType
       || prvtd->bottomBrdrWidth!=td->bottomBrdrWidth
 	)
-	  goto WRITE_ROW;
+	  return false;
 
-	CellId=NewCell->GetCell(0);        // now check for cell formatting
-	PrevCellId=prevRow->GetCell(0);
+	CEDParagraph* CellId=NewCell->GetCell(0);        // now check for cell formatting
+	CEDParagraph* PrevCellId=prevRow->GetCell(0);
 
-    for (c=0;CellId;c++)
+    for (int c=0;CellId;c++)
 	{
-		if (!PrevCellId) goto WRITE_ROW;  // prev row had less number of cells
+		if (!PrevCellId) return false;  // prev row had less number of cells
 		EDCELLDESCR* cd=CellId->Descr<EDCELLDESCR>();
 		EDCELLDESCR* prvcd=PrevCellId->Descr<EDCELLDESCR>();
 
@@ -1574,24 +1382,33 @@ Bool WriteRtfRow(struct StrRtfOut far *rtf, CEDParagraph* NewCell,CEDParagraph *
          || prvcd->topBrdrType!=cd->topBrdrType
          || prvcd->vertTextAlign!=cd->vertTextAlign
          || prvcd->flag!=cd->flag
-		 ) goto WRITE_ROW;
+		 ) return false;
 
 		c++;
 		CellId=NewCell->GetCell(c);        // now check for cell formatting
 		PrevCellId=prevRow->GetCell(c);
     }
-    if (PrevCellId) goto WRITE_ROW;   // prev row had additional cells
+    return !PrevCellId;   // prev row may have additional cells
+}
 
-    rtf->RtfInTable=TRUE;   // to ensure that table is terminated properly.
-    return TRUE;       // the current row has identical properties as the previous row
+/*****************************************************************************
+    WriteRtfRow:
+    Write the table row information to the file
+******************************************************************************/
+Bool WriteRtfRow(struct StrRtfOut far *rtf, CEDParagraph* NewCell,CEDParagraph * prevRow)
+{
+	EDROWDESCR* td=NewCell->Descr<EDROWDESCR>();
 
-
-    WRITE_ROW:
+	if (IsSameRtfRow(NewCell,prevRow))
+	{
+		rtf->RtfInTable=TRUE;   // to ensure that table is terminated properly.
+		return TRUE;
+	}
 
     if (!WriteRtfControl(rtf,"trowd",PARAM_NONE,0)) return FALSE;
 
     // write table data
-    result=TRUE;
+    Bool result=TRUE;
     if      (td->position==TP_CENTER)        result=WriteRtfControl(rtf,"trqc",PARAM_NONE,0);
     else if (td->position==TP_RIGHT_ALLIGN) result=WriteRtfControl(rtf,"trqr",PARAM_NONE,0);
     if (!result) return result;
@@ -1657,8 +1474,7 @@ Bool WriteRtfRow(struct StrRtfOut far *rtf, CEDParagraph* NewCell,CEDParagraph *
     // write the cell information
     for (int cl=0;cl<td->numOfCells;cl++)
 	{
-		CellId=NewCell->GetCell(cl);
-        WriteRtfCell(rtf,CellId);
+        WriteRtfCell(rtf,NewCell->GetCell(cl));
     }
 
     rtf->RtfInTable=TRUE;   // to ensure that table is terminated properly.
@@ -1944,57 +1760,30 @@ Bool WriteRtfMetafile(struct StrRtfOut far *rtf,int pict)
 
 int ReadRtfFontTable(struct StrRtfOut far *rtf, int * maxFontNum);
 int ReadRtfColorTable(struct StrRtfOut far *rtf);
-Bool WriteRtfMergedHeader(struct StrRtfOut far *rtf, const char * name)
+// The index of the control word in the text of len bytes, or -1.
+static int FindRtfControl(const char* text, int len, int from, const char* word)
 {
-	int oldIndex;
-	Bool head;
-	char * ptr=rtf->oldFile;
-	int len=rtf->oldFileLen;
-	int i;
-	for (i=0;i<len-(int)strlen("\\fonttbl");i++)
-		if (memcmp(ptr+i,"\\fonttbl",strlen("\\fonttbl"))==0)
-			if (i==0||ptr[i-1]!='\\')
-				break;
-	if (i==len-(int)strlen("\\fonttbl"))
-	{
-		SetReturnCode_ced(IDS_ERR_NOT_RTF);
-		return FALSE;
-	}
-	i+=strlen("\\fonttbl");
-	rtf->TextIndex=i;
-	int m;
-	if (ReadRtfFontTable(rtf,&m))
-	{
-		SetReturnCode_ced(IDS_ERR_NOT_RTF);
-		return FALSE;
-	}
-//	if (m=-1) m=0;
-	rtf->maxFntNum=m;
-	m++;
-	for (i=0;i<rtf->page->FontCount();i++)
-	{
-		if (rtf->table[i]==-1)
-		{
-			rtf->table[i]=m;
-			m++;
-		}
-	}
-    Bool ret=TRUE;
-	//remove old file - it is similar to rtf
-	rtf->hFile=CFIO_OpenFreeFile(0, (pchar)name,OSF_CREATE|OSF_BINARY);
-	if (!rtf->hFile) goto END_HDR;
+	const int wordLen=strlen(word);
+	for (int i=from;i<len-wordLen;i++)
+		if (memcmp(text+i,word,wordLen)==0&&(i==0||text[i-1]!='\\'))
+			return i;
+	return -1;
+}
 
-	if (HFILE_ERROR==(HFILE)CFIO_WriteToFile(rtf->hFile,(char*)rtf->oldFile,rtf->TextIndex-1)) goto END_HDR;
-	if (!WriteRtfFont(rtf,FALSE)) goto END_HDR;
-    if (!FlushRtfLine(rtf)) goto END_HDR;    // flush the rtf line to the output
+// Copies the old file to the new one, adding the fonts and colors of the page.
+static Bool WriteRtfMergedFile(struct StrRtfOut *rtf)
+{
+	const char * ptr=rtf->oldFile;
+	const int len=rtf->oldFileLen;
 
-	oldIndex=rtf->TextIndex;
+	if (HFILE_ERROR==(HFILE)CFIO_WriteToFile(rtf->hFile,(char*)rtf->oldFile,rtf->TextIndex-1)) return FALSE;
+	if (!WriteRtfFont(rtf,FALSE)) return FALSE;
+	if (!FlushRtfLine(rtf)) return FALSE;    // flush the rtf line to the output
 
-	for (i=rtf->TextIndex-1;i<len-(int)strlen("\\colortbl");i++)
-		if (memcmp(ptr+i,"\\colortbl",strlen("\\colortbl"))==0)
-			if (i==0||ptr[i-1]!='\\')
-				break;
-	if (i!=len-(int)strlen("\\colortbl"))
+	const int oldIndex=rtf->TextIndex;
+	int i=FindRtfControl(ptr,len,rtf->TextIndex-1,"\\colortbl");
+	const Bool head=i<0;
+	if (!head)
 	{
 		i+=strlen("\\colortbl");
 		while (ptr[i]==' ')
@@ -2005,33 +1794,60 @@ Bool WriteRtfMergedHeader(struct StrRtfOut far *rtf, const char * name)
 			SetReturnCode_ced(IDS_ERR_NOT_RTF);
 			return FALSE;
 		}
-		head=FALSE;
 	}
 	else
-	{
 		rtf->TextIndex++;
-		head=TRUE;
-	}
-    if (HFILE_ERROR==(HFILE)CFIO_WriteToFile(rtf->hFile,((char*)rtf->oldFile)+oldIndex-1,rtf->TextIndex-oldIndex)) goto END_HDR;
-	if (!WriteRtfColor(rtf,head)) goto END_HDR;
-    if (!FlushRtfLine(rtf)) goto END_HDR;    // flush the rtf line to the output
+	if (HFILE_ERROR==(HFILE)CFIO_WriteToFile(rtf->hFile,((char*)rtf->oldFile)+oldIndex-1,rtf->TextIndex-oldIndex)) return FALSE;
+	if (!WriteRtfColor(rtf,head)) return FALSE;
+	if (!FlushRtfLine(rtf)) return FALSE;    // flush the rtf line to the output
 
-    if (HFILE_ERROR==(HFILE)CFIO_WriteToFile(rtf->hFile,((char*)rtf->oldFile)+rtf->TextIndex-1,rtf->oldFileLen-(rtf->TextIndex+2))) goto END_HDR;
+	if (HFILE_ERROR==(HFILE)CFIO_WriteToFile(rtf->hFile,((char*)rtf->oldFile)+rtf->TextIndex-1,rtf->oldFileLen-(rtf->TextIndex+2))) return FALSE;
 
 	// end the previous section
-	if (!WriteRtfControl(rtf,"sect",PARAM_NONE,0)) goto END_HDR;
-	if (!WriteRtfControl(rtf,"plain",PARAM_NONE,0)) goto END_HDR;
-	if (!WriteRtfControl(rtf,"fs",PARAM_INT,24)) goto END_HDR;
+	if (!WriteRtfControl(rtf,"sect",PARAM_NONE,0)) return FALSE;
+	if (!WriteRtfControl(rtf,"plain",PARAM_NONE,0)) return FALSE;
+	return WriteRtfControl(rtf,"fs",PARAM_INT,24);
+}
+
+Bool WriteRtfMergedHeader(struct StrRtfOut far *rtf, const char * name)
+{
+	int i=FindRtfControl(rtf->oldFile,rtf->oldFileLen,0,"\\fonttbl");
+	if (i<0)
+	{
+		SetReturnCode_ced(IDS_ERR_NOT_RTF);
+		return FALSE;
+	}
+	rtf->TextIndex=i+strlen("\\fonttbl");
+	int m;
+	if (ReadRtfFontTable(rtf,&m))
+	{
+		SetReturnCode_ced(IDS_ERR_NOT_RTF);
+		return FALSE;
+	}
+	rtf->maxFntNum=m;
+	m++;
+	for (i=0;i<rtf->page->FontCount();i++)
+	{
+		if (rtf->table[i]==-1)
+		{
+			rtf->table[i]=m;
+			m++;
+		}
+	}
+	//remove old file - it is similar to rtf
+	rtf->hFile=CFIO_OpenFreeFile(0, (pchar)name,OSF_CREATE|OSF_BINARY);
+	if (!rtf->hFile)
+	{
+		SetReturnCode_ced(CFIO_GetReturnCode());
+		return FALSE;
+	}
+	if (!WriteRtfMergedFile(rtf))
+		return FALSE;
+
 	//in order to draw "}" at the end
 	rtf->GroupLevel=1;
 	rtf->SpacePending=FALSE;          // delimit the last control by '{' character
-
-	goto OK;
-END_HDR:
-	SetReturnCode_ced(CFIO_GetReturnCode());
-	ret=FALSE;
-OK:
-	return ret;
+	return TRUE;
 }
 
 Bool GetRtfWord(struct StrRtfOut far *rtf);
@@ -2201,11 +2017,13 @@ int nameCmp(const char* s1,const char* s2)
 
 Bool GetRtfChar(struct StrRtfOut far *rtf);
 Bool PushRtfChar(struct StrRtfOut far *rtf);
+constexpr int EMPTY_RTF_WORD = -1;
 /*****************************************************************************
-    GetRtfWord:
+    ReadRtfWord:
     Reads the next word from the input file or the input buffer.
+    Returns EMPTY_RTF_WORD for a word of no letters.
 ******************************************************************************/
-Bool GetRtfWord(struct StrRtfOut far *rtf)
+static int ReadRtfWord(struct StrRtfOut far *rtf)
 {
     uchar CurChar,TempChar;
     uchar line[MAX_WIDTH+1];
@@ -2213,8 +2031,6 @@ Bool GetRtfWord(struct StrRtfOut far *rtf)
     int  len,i,j,k,temp,GroupLevel;
     Bool SpecialChar,NumParamFound,NumFound;
 //    Bool IgnoreSlash=rtf->flags&RFLAG_IGNORE_SLASH;
-
-    NEXT_WORD:
 
     if (rtf->eof) return FALSE; // end of file
 
@@ -2395,7 +2211,7 @@ Bool GetRtfWord(struct StrRtfOut far *rtf)
 
     if (!(rtf->IsControlWord)) {
         if (rtf->WordLen>0) return TRUE;     // an oridnary word extracted
-        else                goto NEXT_WORD;  // suppress zero length words
+        else                return EMPTY_RTF_WORD;
     }
 
     // Separate numeric parameter for the control word
@@ -2432,6 +2248,20 @@ Bool GetRtfWord(struct StrRtfOut far *rtf)
 
     return TRUE;
 }
+
+/*****************************************************************************
+    GetRtfWord:
+    The next word, zero length words are suppressed.
+******************************************************************************/
+Bool GetRtfWord(struct StrRtfOut far *rtf)
+{
+	int ret;
+	do
+		ret=ReadRtfWord(rtf);
+	while (ret==EMPTY_RTF_WORD);
+	return ret;
+}
+
 void lTrim(char* string);
 void rTrim(char* string);
 /*****************************************************************************
