@@ -590,8 +590,7 @@ static int CountRealLetters(BLOCK *p)
 	int16_t Language;
 	int nRealLetters = 0;
 
-	ROOT *pRoot = p->pRoots;
-	while(pRoot!=NULL)
+	for(ROOT *pRoot = p->pRoots; pRoot != NULL; pRoot = pRoot->u1.pNext)
 	{
 		if(!CCOM_GetRaster((CCOM_comp*)(pRoot->pComp), &rec)) continue;
 		if(!CCOM_GetLanguage(hCcom, &Language)) continue;
@@ -604,7 +603,6 @@ static int CountRealLetters(BLOCK *p)
 		{
 			nRealLetters++;
 		}
-		pRoot = pRoot->u1.pNext;
 	}
 	return nRealLetters;
 }
