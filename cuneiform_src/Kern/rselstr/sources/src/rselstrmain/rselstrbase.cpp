@@ -68,10 +68,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //////////////////////////////////////////////////////////////////GLOBAL VARIABLES
 thread_local static uint16_t gwHeightRC = 0;
 thread_local static uint32_t gwRC = 0;
-//Handle hVertCellsWork=NULL;
-//Handle hNegaCellsWork=NULL;
-//Handle hUseCLine=NULL;
-//Handle hStrPointed;
 
 
 thread_local std::unique_ptr<SpecialStringList> list;
@@ -88,22 +84,11 @@ RSELSTR_FUNC(Bool32) RSELSTR_Init(uint16_t wHeightCode,HANDLE hStorage)
 	gwHeightRC = wHeightCode;
 /*------------------------------------------------------------------------------------------*/
 
-//	CHSTR_Init(wHeightCode,NULL);
-
 /*------------------------------------------------------------------------------------------*/
 
 
 
 
-//	LDPUMA_Registry(&hVertCellsWork,"Обработка вертикальных ячеек таблиц",MainDebug);
-//    LDPUMA_RegistryHelp(hVertCellsWork,"Активизация вершины разрешит обработку вертикальных ячеек таблиц.",FALSE);
-
-//	LDPUMA_Registry(&hNegaCellsWork,"Обработка негативных ячеек таблиц",MainDebug);
-//    LDPUMA_RegistryHelp(hNegaCellsWork,"Активизация вершины разрешит обработку негативных ячеек таблиц.",FALSE);
-
-
-//	LDPUMA_Registry(&hStrPointed,"Проставка флагов точечных линий на строки",MainDebug);
-//    LDPUMA_RegistryHelp(hStrPointed,"Активизация вершины разрешит проставку флагов точечных линий на строки.",FALSE);
 
 
 
@@ -127,14 +112,9 @@ RSELSTR_FUNC(Bool32) RSELSTR_Init(uint16_t wHeightCode,HANDLE hStorage)
 
 
 
-
-//	LDPUMA_Registry (&hUseCLine,"Работа с контейнером линий",NULL);
 
  list.reset();
  prelist.reset();
-
-// list=new SpecialStringList;
-// prelist=new SpecialStringDraftList;
 
  const char *pText;
 
@@ -169,8 +149,6 @@ RSELSTR_FUNC(Bool32) RSELSTR_Done()
 {
 
 /*------------------------------------------------------------------------------------------*/
-
-//	CHSTR_Done();
 
 /*------------------------------------------------------------------------------------------*/
 	list.reset();

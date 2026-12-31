@@ -461,12 +461,7 @@ int16_t k, max_negat_left=0, max_negat_right=0; // 09.12.1993
 opt = MAX (tab_angle[0], tab_angle[dy-1]);  // NB: NO VERY GOOD !!!
 for (i=0; i<dy; i++) {	/* dilate (step=4) and shift (inc = tab_angle) */
 	if ( left[i]!=0xFF )  {
-		/******************************	BEFORE 09.12.1993
-		left[i] <<= 2;
-		left[i]  = opt + left[i] - tab_angle[i];
-		****************************************/
 		k = opt + (left [i] << 2) - tab_angle [i];	// 09.12.1993
-//////		if (k<0)  k = 0;	// NEGAT CASE (It is possible !!!!!!)
 		if (k<0)  if (max_negat_left>k)  max_negat_left = k;
 		left [i] = (uchar)k;
 		}
@@ -474,12 +469,7 @@ for (i=0; i<dy; i++) {	/* dilate (step=4) and shift (inc = tab_angle) */
 		left[i] = (uchar)opt;  /* empty string */
 
 	if ( right[i]!=0xFF )  {
-		/******************************	BEFORE 09.12.1993
-		right[i] = (dx - 1 - right[i]) << 2;
-		right[i] = opt + right[i] - tab_angle[i];
-		****************************************/
 		k = opt + ((dx - 1 - right[i]) << 2) - tab_angle [i];
-//////		if (k<0)  k = 0;	// NEGAT CASE (It is possible !!!!!!)
 		if (k<0)  if (max_negat_right>k)  max_negat_right = k;
 		right [i] = (uchar)k;
 		}
@@ -507,7 +497,6 @@ int16_t	d_L, d_R;	// 24.02.1993
 	dis = 0;		// 18.11.1993 (0 or 100);
    if( s->incline>256 )
          return 126;
-//////	dis += mk_dis_for_liga_exm;	// 06.01.1994 (0 or 2);	MOVE TO END;
 
 lmu = l->mount[0];  rmu = r->mount[0];	max_u = MAX (lmu, rmu);
 lmd = l->mount[4];  rmd = r->mount[4];	max_d = MAX (lmd, rmd);
@@ -527,7 +516,6 @@ DIS_HALF_SERIF (l,r,4,1,tab_I[0]);	/* test downer serif */		// 20
 
 if( l->up_serif && r->up_serif )
 	DIS_DIFFERENT_SERIFS(l,r,0,4,wid,tab_I[1]);			// *8
-//////if( l->down_serif && r->down_serif )
 if( l->down_serif && (r->down_serif || r->down_hook))	// 28.06.1993 about 'L'
 	DIS_DIFFERENT_SERIFS(l,r,4,4,wid,tab_I[1]);			// *8
 
@@ -545,13 +533,6 @@ if( num_z==2 && t>2 )		/* two empty half-serif */
 	dis += t>4 ? tab_I[7]<<1:tab_I[7];				// 60
 if( rmu>1 && lmu>rmu*2 && lmd>rmu*2 && rmd>rmu*2 )
    dis += 70;
-/******************************************************	BEFORE 26.10.1993
-if( num_z==3 &&			// three empty half-serif
-    (lmu>0 && s->dis_nose_1==0 ||	// exist 1-nose
-     rmu>0 && s->r_f_symptom && s->l_f_symptom ))
-//////	dis += tab_I[8];	// similar 'f','1'			// 70
-	dis += 50;		// PROBA 22.10.1993 EVENING;		// 50
-	*********************************************************************/
 
 if (num_z==3)  {		// three empty half-serif  26.10.1993 Edition:
     if (rmu>0 && s->r_f_symptom && s->l_f_symptom)
@@ -606,51 +587,27 @@ else	{	/* all angles empty */
 
 if ( wid<3 )  { l->c_meandr++;  r->c_meandr++; }	// MODIFY c_meandr !!!
 
-/*********************************************	OLD OLEG VARIANT
-DIS_CENTER_FLAGS(l,r,1,wid,inc,tab_I[3], tab_I[4]);
-DIS_CENTER_FLAGS(l,r,2,wid,inc,tab_I[3], tab_I[4]);
-DIS_CENTER_FLAGS(l,r,3,wid,inc,tab_I[3], tab_I[4]);
-	********************************************************/
-
 				// This Part - as in dis_l !!!
 				// ABOUT ONE PIXEL		// 24.02.1993
 	d_L = d_R = tab_I[4];	// DEFAULT			// =12
-	/*********************************************	before 27.07.1993
-	if (s->neck<2)  {					// as in dis_l
-	    if ( (!l->num_long_flags) && !s->cut_l &&
-		 ( (wid>=4 && dy>18) ||				// 23.02 17:30
-		   (wid==3 && !l->num_flags) ) )	d_L = 0;
-	    if ( (!r->num_long_flags) && !s->cut_r &&
-		 ( (wid>=4 && dy>18) ||				// 23.02 17:30
-		   (wid==3 && !r->num_flags) ) )	d_R = 0;
-	    }
-	    *************************************************************/
 	if (s->neck<2)  {
-//////	    if ( (!l->num_long_flags) && !s->cut_l &&	// OLD
 	    if ( !s->cut_l &&
-//////		 (dy>24)  ||				// 27.07.1993 PROBA
 		 (dy>24 && !s->neck)  ||			// 29.07.1993 PROBA
 		 (!l->num_long_flags) &&
 		  ((wid>=4 && dy>18) || (wid==3 && !l->num_flags)))  d_L = 0;
-//////	    if ( (!r->num_long_flags) && !s->cut_r &&	// OLD
 	    if ( !s->cut_r &&
-//////		 (dy>24)  ||				// 27.07.1993 PROBA
 		 (dy>24 && !s->neck)  ||			// 29.07.1993 PROBA
 		 (!r->num_long_flags) &&
 		  ((wid>=4 && dy>18) || (wid==3 && !r->num_flags)))  d_R = 0;
 	    }
 
-//////DIS_CENTER_FLAGS(l,r,1,wid,inc,tab_I[3], ddd);		// 60,12(0)
 DIS_CENTER_FLAG(l,1,wid,inc,tab_I[3], d_L);			// 60,12(0)
 DIS_CENTER_FLAG(r,1,wid,inc,tab_I[3], d_R);			// 60,12(0)
-//////DIS_CENTER_FLAGS(l,r,2,wid,inc,tab_I[3], ddd);		// 60,12(0)
 DIS_CENTER_FLAG(l,2,wid,inc,tab_I[3], d_L);			// 60,12(0)
 DIS_CENTER_FLAG(r,2,wid,inc,tab_I[3], d_R);			// 60,12(0)
-//////DIS_CENTER_FLAGS(l,r,3,wid,inc,tab_I[3], ddd);		// 60,12(0)
 DIS_CENTER_FLAG(l,3,wid,inc,tab_I[3], d_L);			// 60,12(0)
 DIS_CENTER_FLAG(r,3,wid,inc,tab_I[3], d_R);			// 60,12(0)
 
-//////DIS_CENTER_CONCS(l,r,2,inc,tab_I[3], 0);	//////tab_I[4]);
 DIS_CENTER_CONCS(l,r,2,inc,tab_I[3],tab_I[4]);	// RESTORE (SEPULENIE 28.01.93)
 								// 60,12
 
@@ -681,9 +638,6 @@ if ( wid<3 )  { l->c_meandr--;  r->c_meandr--; }	// RESTORE c_meandr !!!
 if( (r->mount[3] && r->mount[4]) && l->mount[4]==0 )
 	dis += ( r->down_hook + l->up_hook )*tab_I[5];		// *60
 	/* left up or right down hooks */
-
-//////if( s->base_2<2 && s->base_2>-1 )	DELETE 28.01.1993  MK
-//////	dis += tab_I[11] ;	/* short stick ??? */		// 70
 
 if( wid*2 > s->height )
 	dis += tab_I[12];					// 80
@@ -732,26 +686,6 @@ DIS_CENTER_FLAGS(l,r,3,128,inc,tab_slash[0],tab_slash[1]);	// 20, 0
 DIS_CENTER_FLAG(r,4,128,inc,tab_slash[0],tab_slash[1]);		// 20, 0
 DIS_CENTER_FLAG(l,4,128,inc,tab_slash[0]>>2,tab_slash[1]>>2); /* inc! */
 
-/******************************************************************
-if ( s->cut_l | s->cut_r  )		// OLD OLEG;
-	{
-	DIS_BEAM(l,r,1,2,wid==1 ? tab_slash[2]<<1 : tab_slash[2]) ;	// 40
-	DIS_BEAM(l,r,3,2,wid==1 ? tab_slash[2]<<1 : tab_slash[2]) ;	// 40
-	}
-	***********************************************************/
-/*
-if ( s->cut_l | s->cut_r  )  {		// 13.12.1993 PROBA for j11/36 "/1"
-	DIS_BEAM (l, r, 1, 2, tab_slash[2]) ;				// 40
-	DIS_BEAM (l, r, 3, 2, tab_slash[2]) ;				// 40
-	}
-else
- {   // 18.11.1993 for j8/18(20) "of Defense", first 'f'
-	if (l->mount[2] && r->mount[2]>=2 &&
-	    abs (r->m_pos[2] - s->base_2) < 3)
-		dis += tab_slash[2];					// 40
-	// NOTA BENE: zones 1,3 and other beam's lens - to future...
-	}
-*/
 return(dis);
 }
 
@@ -763,7 +697,6 @@ int16_t   dis_sI=0;
 int16_t	dis=0, t, lmu, rmu, lmd, rmd, dy=s->height;
 int16_t	wid=s->stick_width, inc=s->inc;
 int16_t	tt = (dy>30) ? 2 : 1;	// 25.02.1993	// CAUTION: USED TWICE ######
-//////int16_t	d_L, d_R;	// 04.06.1993
 if( typ_add && s->incline>256 )
     return 200;
 if( !dif_md.digit_mode )
@@ -805,9 +738,7 @@ t = wid>6 ? 1 : 0;
 if( lmu<=t )				/* no left upper flag */
 	dis += tab_1[0];						// 60
 #ifndef RUS_ENG_LANG
-//if(  language != LANG_RUSSIAN || language == LANG_RUSSIAN && lmd<1 && rmd<1 )
 #else
-//if( multy_language )
 #endif
 if( !( dif_md.dif_typ_of_font&LEO_FONT_TW ) )
 if( lmd<1 && rmd<1 ||
@@ -855,7 +786,6 @@ if( typ_add==0 && !(s->typ_nose_1&&l->mount[0]>wid) )	/* not add */
 int16_t ser = l->up_serif + r->up_serif + l->down_serif + r->down_serif ;
 
 if(0)
-//if(  language != LANG_RUSSIAN )
 {
 if ( lmu==1 && rmu==1 && lmd==1 && rmd==1 && ser>5 ||	// study angle:
 /////lmu>1  && rmu>1  && lmd>1  && rmd>1  && ser>4 )	// flags+serifs-information
@@ -886,21 +816,13 @@ if ( (s->typ_nose_1==0)  &&		// 02.06.1993 PROBA:
      lmu > 3  &&
      lmd > 2  &&			// add 17:30 (for #4 ???)
      (s->lll_nose_1  ||  dy>24 && l->m_pos[0]<3) )
-//////		dis += 88;	// PROBA-88				// 88
 		dis += 20;	// PROBA-20				// 20
-
-/******************************************************************
-if (r->conc[0]>=MAX(wid,3))	// 09.06.1993  for CUT. 'h' to "ll"
-	dis += 80;		// PROBA-80				// 80
-	***************************************************************/
 
 if (s->cut_r &&		// 09.06.1993 PROBA for CUT. "The" (stdj10);
     (r->mount[0] || r->m_meandr==0) &&
     !r->down_serif &&
 ////l->mount[0]>MAX(wid*2-3,5))	// first
     l->mount[0]>MAX(wid,5))	// second
-//////	dis += 80;		// PROBA-80				// 80
-//////	dis += 160;		// PROBA-160				// 160
 	dis += (rmu+2)*80;	// PROBA-rmu"*80			// *80
 }
 /*.......................................................................*/
@@ -916,7 +838,6 @@ else	{ /* no serifs */
 		FOUR_CONC(l,r,tab_1[13]);				// *20?
 	}
 /*......................................................................*/
-///if (l->mount[1]>2 && l->mb_pos[1]>5)	// 21.10.1993 for TOO DOWN NOSE
 if (l->mount[1]>2  &&  			// 22.10.1993 for TOO DOWN NOSE
     l->mb_pos[1] >			// 22.10.1993 vers-080
 ////(s->cut_l ? 3 : 4))			// ok55/4(5) "22021"  (exotic Nose)
@@ -945,9 +866,6 @@ else
 DIS_BRACES(l,r,tab_1[8]); /* braces [,] */    // 40
 #endif
 
-//////if( lmu==1 )	// OLD OLEG
-//////if ( (lmu==1) && (dy<22) ) 	// MK 19.01.1922:  stdh25/15 (???)
-//////if ( lmu==1 )		// OLD OLEG RESTORE OTLADKA 02.02.1992
 if ( (lmu==1) && (dy<22) ) 	// 28.07.1993	SNOWA PROBA ##############
 	{
 	t = find_beam(l,r,1);
@@ -999,8 +917,6 @@ if( lmu>2*MAX(lmd,rmd) && l->me_pos[0]<4 && lmu>8 && lmu==l->mount[0])
 /*......................................................................*/
 dis = MAX(dis,dis_sI);
 if(0)
-//if( is_digital_string() )
-//if( language==LANG_RUSSIAN )
   {
   if( dis>100 )     dis=40;
   else if( dis>60 ) dis=20;
@@ -1123,8 +1039,6 @@ else
     if( inc==0 && abs(lu-ld)>=s->stick_width )
         dis += 40;
     }
-//if( (!lu || !ld || !ru || !rd) && lu+ld+ru+rd>s->stick_width )
-  //  dis += 40;
 if( abs(r->mount[4]-l->mount[4])<2 && abs(r->mount[0]-l->mount[0])<2 )
     dis += tab_circle_brace[2];   /* similar '1' */
 
@@ -1187,7 +1101,6 @@ int16_t	wid=s->stick_width, inc=s->inc;
 int16_t	tt;		// MK WORK 28.01.1992
 int16_t	d_L, d_R;	// 23.02.1993
 
-//	dis = dis_LIMIT_EEM;		// 18.11.1993 (0 or 100);
 if( s->incline>256 )
          return 126;
 
@@ -1205,7 +1118,6 @@ if ( rmu>t && lmu==0 )  {	/* no left upper flags ВДД */
 
 DIS_BRACES(l,r,tab_l[3]);	/* braces [,] */		// *40
 
-//////if( r->down_hook==0 )			// OLD OLEG
 if ( !r->up_hook && !r->down_hook )		// 25.02.1993	// for BUMERANG
 {	/* not exist right down hook : find brace-configurations */
 
@@ -1259,7 +1171,6 @@ if (lmu>=3  &&  l->m_pos[0]>=6  &&	// stdf7/7**,27,39,46 and
 t = 1;
 num_l = (lmu>t)+(rmu>t)+(lmd>t)+(rmd>t);	// number of long flags
 num_z = (lmu==0)+(rmu==0)+(lmd==0)+(rmd==0);	// number of empty angles
-//////num_z = (lmu<tt)+(rmu<tt)+(lmd<tt)+(rmd<tt);	// for BUMERANG
 
 
 
@@ -1433,8 +1344,6 @@ int16_t	wid=s->stick_width, inc=s->inc;
 int16_t	tt;		// MK WORK 28.01.1992
 int16_t	d_L, d_R;	// 23.02.1993
 
-//	dis = dis_LIMIT_EEM;		// 18.11.1993 (0 or 100);
-
 tt = (dy>30) ? 2 : 1;	// used in some places... (see also BUMERANG)
 
 lmu = l->mount[0];  rmu = r->mount[0];
@@ -1586,9 +1495,6 @@ if( wid<3 )  { l->c_meandr++;  r->c_meandr++;  }	// MODIFY c_meandr !!!
 		 (!r->num_long_flags) &&
 		  ((wid>=4 && dy>18) || (wid==3 && !r->num_flags)))  d_R = 0;
 	    }
-
-//DIS_CENTER_CONC(l,2,inc,tab_l[6],d_L);    // 23.02.1993 // 60,12(0)
-//DIS_CENTER_CONC(r,2,inc,tab_l[6],d_R);    // 23.02.1993 // 60,12(0)
 
 // special polish
 if( l->mount[2]<3 || r->mount[2]<3 )
@@ -1862,7 +1768,6 @@ if( l->up_serif==2 && l->down_serif==2 &&
     r->up_serif==0 && r->down_serif==0 &&  t<2 )
 	dis += tab_t[15];  /* similar    ],) */				// 60
 
-//////t = MAX( l->m_pos[t], r->m_pos[t])+1;
 tpos = MAX( l->m_pos[t], r->m_pos[t])+1;	// 18.11.1993
 if( tpos>dy>>1 )
 	dis += tab_t[13]*(tpos-(dy>>1)); /* too low beam */	     // *16
@@ -1945,7 +1850,6 @@ else
     dis += tab_sq_brace[0]; // more FALSE;    // 44
   if (r->mb_pos[0]>=2)
     dis += tab_sq_brace[5]; // more FALSE   // 88
-//////  if ((l->conc[5]) && (dy - l->cb_pos[5] >= 2)) #############
   if ((l->conc[4]) && (dy - l->cb_pos[4] >= 2)) // 19.11.1993
     dis += tab_sq_brace[5]; // more FALSE   // 88
   }
@@ -1980,16 +1884,6 @@ if ( l->conc[3]>1 && r->conc[3]>1 ) // Oleg : 05.17.1994 pdem0/18
 
   if( s->cut_l )  dis  += tab_sq_brace[7];    // 24.06.1993
   if( s->cut_r )  dis  += tab_sq_brace[7];
-
-/********************************* 19.11.1993 DELETE IT (PROBA)
-if ((rmu==1 && (rmd)) ||  // 29.09.1993 for stdh6/7 'l' ("celebrate")
-    (rmd==1 && (rmu)))  {
-  if (wid>=3)
-    dis += tab_sq_brace[0]; // WIDE STICK with THIN   // 44
-  if (r->num_flags>2)
-    dis += tab_sq_brace[5]; // WIDE STICK with THIN   // 88
-  }
-  *******************************************************/
 
 return(dis);
 }

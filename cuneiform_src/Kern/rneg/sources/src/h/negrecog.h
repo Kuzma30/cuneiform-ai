@@ -55,7 +55,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 #include <stdio.h>
-/*#include <windows.h>*/
 
 
 #include "ccom.h"
@@ -74,8 +73,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //Настройки
 
 
-//extern int max_let_h;
-//extern int max_let_w;
 /*----------------------------------------------------------------------------*/
 
 //Параметры

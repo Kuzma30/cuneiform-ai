@@ -101,7 +101,6 @@ static Bool32 StartModules(Handle  ghStorage)
 		SetReturnCode_puma(REXC_GetReturnCode());
 		return FALSE;
 	}
-//	REXC_SetImportData(REXC_OcrPath, GetModulePath());
 	if(!RLINE_Init(PUMA_MODULE_RLINE,ghStorage))
 	{
 		SetReturnCode_puma(RLINE_GetReturnCode());
@@ -227,8 +226,6 @@ Bool32 ModulesDone(Handle  ghStorage)
 	Bool32 rc = TRUE;
 
 	ROUT_Done();
-//#ifdef _DEBUG
-//#endif
 	My_SJTL_Done();
 	RPIC_Done();
 	RIMAGE_Done();
@@ -253,10 +250,6 @@ Bool32 ModulesDone(Handle  ghStorage)
 	RMSEGMENT_Done();
 #endif //_USE_RMSEGMENT_
 
-/*
-	if(ghStorage)
-		CloseStorage(ghStorage,CS_ALL);
-		*/
 	CFIO_Done();
 	return rc;
 }
@@ -618,18 +611,6 @@ char * GetModulesString(uint32_t dwError)
 			}
 			break;
 		case PUMA_MODULE_RANALFRM:
-			/*switch(low)
-			{
-		case 0	: // IDS_CIMAGE_ERR_NO	Ошибок нет.
-				id = IDS_ERR_NO;
-				break;
-		case 1	: // IDS_CIMAGE_ERR_NOTIMPLEMENT	Функция не реализована.
-				id = IDS_ERR_NOTIMPLEMENT;
-				break;
-		case 2	: // IDS_CIMAGE_ERR_NO_MEMORY	Не хватает оперативной памяти.
-					id = IDS_ERR_NO_MEMORY;
-					break;
-			}*/
 			break;
 		case PUMA_MODULE_CED:
 			break;

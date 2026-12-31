@@ -62,5 +62,4 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 thread_local CompData cdata;
 thread_local struct main_memory_str Q;
-//uchar string[8192]; // 20.01.97 19:15
 

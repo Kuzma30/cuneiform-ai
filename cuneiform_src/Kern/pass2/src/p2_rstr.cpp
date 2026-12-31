@@ -111,9 +111,6 @@ thread_local Bool32  (*ADDREC_SetupField)(void *letInfo,int32_t nFont,void* font
 thread_local Bool32  (*ADDREC_SetupPage)(void *info)=mySetupPage;
 thread_local Bool32  (*ADDREC_Recog)(RecObject* obj)=mySpecRecog;
 
-//uchar	db_status=0;
-//uchar   spec_camera=0;
-
 P2_FUNC(void) P2_SetRSTR( Handle RecogCutGlu,
                           Handle setAlpha,Handle GetPage,Handle Decode,
                           Handle NoStopSnapLEO,

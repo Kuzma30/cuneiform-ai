@@ -109,8 +109,6 @@ CLINE_FUNC Bool CLINE_Init(int, Handle) {
 	}
 
 
-	//    LDPUMA_Registry(&MainDebug,SNAP_ROOT_MAIN_DEBUG,NULL);
-
 
 
 	return TRUE;

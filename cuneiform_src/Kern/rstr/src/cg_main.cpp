@@ -67,7 +67,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "linutil.h"
 #include "status.h"
 #include "p2libr.h"
-//#include "Alik_rec.h"
 #include "cut_glue.h"
 
 #include "compat_defs.h"
@@ -75,8 +74,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rcmstate.h"
 #include "linestate.h"
 #include "embbox.h"
-
-//#define  PROTOCOL
 
 #define  STRRCHR  strrchr
 #define  STRSPN   strspn
@@ -125,8 +122,6 @@ struct grup_struct      //группа cell'ов
 typedef struct grup_struct grup;
 
 //-------------------  variables  -------------------------------------
-
- //extern char accent_tab[];
 
  thread_local uchar sticks_left_to_bad[]  =  {"  1/!|l1IJ)}[]"};  // 0,1st pos reserved for liga_i, liga_exm
 												    // 2nd	for turkish i_sans_accent - Nick 12.06.02
@@ -251,11 +246,7 @@ constexpr auto RESLEN = 26; //максимальная длина пересеч
 
  thread_local static uchar trg;              //порог для склеивания
 
-// char bs_cut_en=0;
-
 #ifdef PROTOCOL
-// static int16_t rec_count=0;      //счетчик для статистики
-// static int16_t t;
 #endif
 
 //---------------------  macros  --------------------------------------
@@ -277,7 +268,6 @@ static int16_t hist_sq(int16_t *hist, int16_t *top);
 static int16_t get_sym_width2();
 static int16_t get_sym_width3(cell *WB, cell *WE);
 
-//static cell *process_word (cell *WB, cell *WE);
 static cell *process_frame (cell *WB, cell *WE);
 static int16_t one_glue (int16_t n, cell **S, int16_t tol);
 static cell *cut_glue (cell *LC, cell *E, char ovfl);
@@ -307,7 +297,6 @@ static uchar classify (cell **cells, int16_t N, grup *box, grup *bottom,
 static int16_t horiz_proj(cell **cells, int16_t N, uchar *proj, int16_t size);
 static void change(void **arr, int16_t i, int16_t j);
 static int16_t recog_one(cell *B0, s_glue *GL, int16_t tol, SVERS *vers);
-//static char is_wide (cell *C);
 static int16_t recog_set(cell *C,cell **org_cells, int16_t N, uchar cut_fl,
                      uchar cut_fine, int16_t inc,
                      int16_t tolbox, uchar *gvar, SVERS *vers, int16_t *width);
@@ -323,7 +312,6 @@ static int16_t locate(cell *B, struct cut_elm *cut_list, int16_t N, int16_t left
 static int16_t is_stick(cell *B);
 static void paste();
 static void compose_cg_flags(cell *B, cell *L, cell *R);
-//static int16_t full_recog (cell *B1, s_glue *gl0, int16_t tolbox, int16_t trs);
 static void corr_cut();
 static int16_t have_upper_dot(cell *c);
 static int16_t forbid_stick_cut(cell *c, SVERS *vers, int16_t h, cut_pos *cpos,
@@ -341,7 +329,6 @@ void test_match_cell_word(B_LINES *my_bases, int16_t cut_width);
 
 static void close_ds(struct cut_elm *, int16_t , int16_t );  //AK 23.03.97 add    ???
 void set_bad_vers(SVERS *);                          //AK 23.03.97 add
-//extern void det_snap(cell *, const char *);                //AK 23.03.97 add
 
 /**************************************************************************/
 
@@ -380,7 +367,6 @@ void cuts_glues()
 	sticks[2] = '1';
 	}
 
-// if (pass4_in) { trs2=trg=180; }
  if (rcm_st.pass4_in) { cgs.trs2=trg=200; }
  else          { cgs.trs2=220; trg=190; }
 
@@ -397,14 +383,9 @@ void cuts_glues()
  if ( language == PUMA_LANG_RUSSIAN && !rcm_st.pass4_in )
  {
    get_sym_width(&line_sym_width,&cut_width,&sym_dist);
-//   if (get_sym_width(&sym_width,&cut_width))  minw=sym_width>>2;
-//   else                                       minw=my_bases.ps/5;
-//   minp=minw>>1;
  }
  else
    cgs.minw=cgs.minp;
-//   minw=minp=my_bases.ps/10;
-// minw=MAX(minw,1); minp=max(minp,1);
 
 //уточняем оценки и расставляем точки над 'i'
 
@@ -445,14 +426,12 @@ adjust_3x5(TRUE);
 	 paste();
 
 
-// if (pass4_in && bs_cut_en)
  if (rcm_st.pass4_in)
  {
    base_lines_cut();
  }
 
 #ifdef PROTOCOL
-//  wr_prot ("pro",'c',(int16_t)'\n');
 #endif
 
 //если p>MINlet, то "хорошая"
@@ -744,7 +723,6 @@ static cell *process_frame (cell *WB, cell *WE)
  do  // цикл по "плохим" участкам
  {
 
-//   C=NULL;
    while ( is_let(B) || !may_glue(B) )      //ищем начало
    {
      B=B->next;
@@ -1125,8 +1103,6 @@ static cell *cut_glue (cell *LC, cell *E, char ovfl)
 
 
 #ifdef PROTOCOL
-//  clock_on();
-//  rec_count=0;
 #endif
 
 #pragma warning ( disable : 4047 4024 )
@@ -1214,15 +1190,7 @@ static cell *cut_glue (cell *LC, cell *E, char ovfl)
       if (dp_passi(LC,&r,cut_list,&vers_list,ncut,pass))  break;
 
 
-/*
-  {
-    int16_t t=clock_read();
-    wr_prot ("time",'d',t);
-  }
-*/
-
 #ifdef PROTOCOL
-//  wr_prot ("numrecog",'d',rec_count_let(rec_count,cut_list,ncut)*10);
 #endif
 
 //восстановление cell'ов оптимального пути
@@ -1394,8 +1362,6 @@ static int16_t init_dp(struct cut_elm *cut_list, seg_vers **vers_list,
 
 
           close_ds(seci,x,(int16_t)(ncut-1));
-//          close_ds(seci,MAX(mincl,C->r_col-1)-rastlc,ncut-1);
-//          close_ds(seci,MIN(maxcl,C->r_col-1)-rastlc,ncut-1);
           ncut++;
 		  seci++;
 
@@ -1414,8 +1380,6 @@ static int16_t init_dp(struct cut_elm *cut_list, seg_vers **vers_list,
 			  if ( ncut==MAX_CUTS )
 				  break;
 			}
-//        else                            //dust-секция анулируется
-//          (seci-1)->x=((seci-1)->x+C->r_col-rastlc)>>1;
 		}
       }
       else  // !dust_sect
@@ -1423,9 +1387,6 @@ static int16_t init_dp(struct cut_elm *cut_list, seg_vers **vers_list,
 
         if ( maxcl>C->r_col )           //внахлест
         {
-//          x=((seci-1)->x+C->r_col-rastlc)>>1;
-//          ro=cell_middle(C)-rastlc;
-//          (seci-1)->x=MIN(x,ro);
           if ( lefter(C,(seci-1)->x+rastlc) )  //перекрывается предыдущим
           {                        // "большим" - обходимся как с dust'ом
             maxcl=MAX(maxcl,C->r_col+C->w); continue;
@@ -1583,8 +1544,6 @@ static int16_t init_dp(struct cut_elm *cut_list, seg_vers **vers_list,
 ---------------------------------------------------------------------*/
 static void fict_sect(struct cut_elm *cut, int16_t x, int16_t px)
 {
-//   init_sect(cut);
-//   cut->x=x; cut->dh=0; cut->h=0;  cut->px=px;
   memset(cut,0,sizeof(struct cut_elm));
   cut->x=MIN(x,127); cut->px=(char)px;
   cut->lv.v2=cut->lv.v3=MAXINT;  cut->rv.v2=cut->rv.v3=MININT;
@@ -1612,7 +1571,6 @@ static void init_sect(struct cut_elm *cpnti)
 static void close_ds(struct cut_elm *cut, int16_t x, int16_t px)
 {
   fict_sect(cut,x,px);
-//  memset(&cut->versm,0,sizeof(SVERS));
   set_dust(&cut->versm);  set_bad_vers(&cut->versm);
   cut->duflr=1;
 }
@@ -1640,7 +1598,6 @@ int16_t get_cuts (cell *C, struct cut_elm *list, int16_t nmax )
   struct cut_elm list0[MAX_CUTS];  //полный список сечений
   struct cut_elm *cpnti,*spnti;    //исходные и отобранные сечения
   char x_prev,v_prev; //координата и тип разреза предыдущего сечения
-//  uchar raster[RASTER_WIDTH*RASTER_HEIGHT/8];  //растр для разрезания
   MN *mn1;
   uchar csv[32];       //параметры сечения
   cut_pos cpos;
@@ -1658,17 +1615,12 @@ int16_t get_cuts (cell *C, struct cut_elm *list, int16_t nmax )
 
  rp1=(uchar*)save_raster(C);
 
-// clock_on();
-
 
  if( !Alik )
   N0=cut_points(mw, mh, rp1, list0);
  else
   N0=Alik_cut_points(mw, mh, rp1, list0, C->row); // ALIK : 01-31-96 05:50pm
 
-
-// t=clock_read();
-// wr_prot ("time",'d',t);
 
  N0 = MIN (N0,MAX_CUTS);
 
@@ -1882,11 +1834,6 @@ void dp_bound(struct cut_elm *cut_list,seg_vers **vers_list,
       }
       i2p=i2;
     } //end while i>0
-/*
-    if (pass==1)
-      for (cut=cut_list+(*ib+1),cut1=cut_list+*ie; cut<cut1; cut++)
-        if (cut->dh==0)  cut->var &= ~NOT_CUT;
-*/
     //добавляем слева хороший из списка
 
     if ( *ib > ib1 )
@@ -2748,13 +2695,6 @@ static int16_t recog_one (cell *B0, s_glue *GL, int16_t tol, SVERS *vers)
 /*----------------------------------------------------------------
   wide  возвращает 1, если cell слишком широк, иначе - 0
 -----------------------------------------------------------------*/
-/*
-static char is_wide (cell *C)
-{
-  int16_t h=my_bases.b3-C->row;
-  return ( C->w > (h<<1) + ((language==LANG_RUSSIAN) ? -(h>>3) : (h>>3)) );
-}
-*/
 
 /*-----------------06-23-95 03:59pm-------------------------------
   recog_set  распознает совокупность N cell'ов org_cells как один;
@@ -2867,8 +2807,6 @@ static cell *unite (cell *C, cell **org_cells, int16_t N, s_glue *GL, uchar *gva
   }
 
   inter_diff(B);
-
-//  glsnap('a',B,"B");
 
   return B;
 }
@@ -3544,30 +3482,6 @@ static int16_t locate(cell *B, struct cut_elm *cut_list, int16_t N, int16_t left
 /*--------------------------------------------------------------------
   set_type  приводит тип cell'а C (dust - не dust) к типу vers
 --------------------------------------------------------------------*/
-/*
-static void set_type(cell * C, SVERS *vers)
-{
-  char new_dust=is_dust(vers);
-
-  if( is_dust(C) && !new_dust && C->h>sMALL_SIZE)   //меняем dust на не dust
-  {
-    cell *LC=C->prev;
-    (C->next)->prev=LC; LC->next=C->next; // DELETE
-    set_bad(C);
-    set_bad_cell(C);
-    insert_cell1(C,LC);
-  }
-  else
-    if( !is_dust(C) && new_dust )         //меняем не dust на dust
-    {
-      set_dust(C);
-      set_bad_cell(C);
-      C->prevl->nextl=C->nextl;
-      C->nextl->prevl=C->prevl;
-      err_pnlet(C);  // AL 940318 make err links
-    }
-}
-*/
 /*--------------------------------------------------------------------
    is_stick  возвращает 1, если cell B - stick, и 0 в противном случае
 --------------------------------------------------------------------*/
@@ -3836,7 +3750,6 @@ static SINGLE study_single(cell *B1, s_glue *GL, int16_t trs)
   }
 
   if (B1->w < cgs.minw)
-//   if (B1->w <= 3)
   {
     return SINGLE_READY;
   }
@@ -3909,24 +3822,6 @@ static SINGLE study_single(cell *B1, s_glue *GL, int16_t trs)
     return TO_BOX;
   }
   // usual native letter (unknown as to be tested against some discrim. rule
-  /******** ATEMPT  to confirm single by BOXes ***********  93.07.08 ***
-    svarg=GL->arg;
-    GL->arg |= GABOXs;         // direct request
-    crepat(B1,GL,0,0);
-    crecell(B1,GL,3);         // make raster, box
-    dmBOX(B1,GL);
-    SBOX_to_static();
-    SBOX_to_GL(GL);
-    GL->arg=svarg;
-    rest_vers(B1,&svown);   // back to events
-    if (best_answer_BOX < 29200)  // original not confirmed
-    // 29200 --> 50; (50 + 254)/2 --> 152
-    {
-      if (db_status && (db_trace_flag & 2))
-        est_snap(db_pass,B1,"p<30000 to BOXes");
-      return TO_BOX;
-    }
-*** END OF ATTEMPT    93.07.08 ***********************************************/
   return SINGLE_READY;
 }
 
@@ -3942,13 +3837,7 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
   if (is_dust(B1))  return 0;
 
 #ifdef PROTOCOL
-//  rec_count++;
 #endif
-
-  //if (pass4_in)
-  //{
-  //  estletter(B1,gl0); goto retp;
-  //}
 
   if(rcm_st.pass4_in)
   {// OLEG : SERBIAN PASS4
@@ -3959,15 +3848,11 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
       ij_dot(B1)>0 )
     ret -= 100;
   return recog_result(B1,tol);
-  //return ret;
   }
 
   GL->ncell=1; GL->ngluc=1;                //данные для crecell
   GL->celist[0]=B1; GL->complist[0]=B1->env;
   GL->celist[1]=NULL; GL->complist[1]=NULL;
-//  if ( is_cut(B1) ) GL->flarg=GFcut;          //отрезанные уточняются по 3x5
-//  else           GL->flarg=0;
-//  GL->flarg=0; GL->ncell=n;
   GL->arg=0;  GL->flarg=0;
   if (trs==0)      GL->arg |= GABOXR;     //обязательно по 3x5
   else if (trs>0)
@@ -3975,12 +3860,6 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
                    GL->flarg=GFcut;       //по 3x5, как правило,
        }
        else           trs = -trs;         //по 3x5 при необходимости
-//  if (trs<0)  trs = -trs;
-//  else
-//  {
-//    GL->arg |= GABOXR;
-//    if (trs>0)  GL->arg |= GAtigr;
-//  }
 
  GL->var=0;
  if ( GL->arg & GAtigr )       // request for full estimation
@@ -4009,7 +3888,6 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
     if ( crecell(B1,GL,3) < 0 )            //растр в BOX'е, B не изменился
       return 0;
     if ( gl0 )  GL=gl0;
-//    if ( is_composed(B1) )  GL->ncell=2;        //для diffrv
     save_vers(B1,&svorg);
     if ( B1->nvers ) porg=B1->vers[0].prob;
     else             porg=0;

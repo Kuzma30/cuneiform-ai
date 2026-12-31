@@ -286,14 +286,11 @@ void EdBuffer::Write(puchar pP, uint16_t wSize)
 Bool32 EdBuffer::ExcludeToVers(int32_t size, char* pStr)
 {
 	uchar  *p,*pe;
-	//struct  vers_ref     vf;
-	//struct  bit_map_ref  bm;
 	struct  VersRef     vf;
 	struct  BitMapRef   bm;
 	int32_t   i;
 	Bool32	new_bmp;
 
-	//i=-1;
 	i=miEdNVers=0;
 	mEdVers[0].lnAltCnt=0;
 	new_bmp=FALSE;
@@ -311,8 +308,6 @@ Bool32 EdBuffer::ExcludeToVers(int32_t size, char* pStr)
 			if( !new_bmp && !(!bm.row && !bm.col &&
 				!bm.height && !bm.width) )
 			{
-                //i++;
-                //memset(&ed_vers[i],0,sizeof(RecVersions));
                 mEdRect[i].top    = bm.row;
                 mEdRect[i].left   = bm.col;
                 mEdRect[i].bottom = bm.height;
@@ -323,8 +318,6 @@ Bool32 EdBuffer::ExcludeToVers(int32_t size, char* pStr)
         default:
             memcpy(&vf,p,sizeof(vf));
             p+=sizeof(vf);
-            //if( vf.code<30  )
-			//  return FALSE;
             mEdVers[i].Alt[mEdVers[i].lnAltCnt].Code = vf.code;
             mEdVers[i].Alt[mEdVers[i].lnAltCnt].Prob =
                 (vf.prob>1?vf.prob:254);

@@ -64,7 +64,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <stdio.h>
 #include <math.h>
 #include <stdlib.h>
-/*#include <windows.h>*/
 /*  interface our-other  */
 #include "cpage.h"
 #include "cline.h"

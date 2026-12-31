@@ -64,58 +64,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 
 
-//static stdPrtFILE theFile("a+");
-//static stdPrtFILE theFile("a+");
 thread_local static XStack<StdPrtEventData> xsEventTypeData;
 
 
 
 
 
-//static CSysDataEventTypeList SysDataToEventTypeList; // добавление системных сообщений в xsEventTypeData
-
-//static CTableEvnFiller *gl_TableEvnCreator = NULL;
-
-/*bool ReadFromEvnTable(char* TableName)
-{
-   if(!TableName)
-      RET_FALSE;
-   FILE* fl = fopen(TableName,"rt");
-   if(!fl)
-      RET_FALSE;
-   char r_string[1024*4+256] = {0}; // 1024*4 - макс. размер строки в таблице
-   int i = 99;
-   while(fgets(r_string,(1024*4+256-1),fl))
-   {
-      char* n_string = strchr(r_string,'\t'); // указатель на данные
-      if(!n_string)
-        continue;
-      *n_string = 0; // отрезание данных от строки сообщения
-      n_string++;
-      char *p = strchr(n_string,'\n');
-      if(p)
-         *p=0;
-      char* p_string = strchr(n_string,'\t');
-      if(p_string)
-      {
-         *p_string = 0;
-         p++;
-      };
-      char f_string[256];
-      EvnParseFormat(n_string,f_string);
-      int TblEvnNo = atoi(n_string);
-      if(TblEvnNo < 100)
-         continue;
-      m_TableEvnCreator.xsTblEventData[TblEvnNo-100].hEvent = i;
-      strcpy(m_TableEvnCreator.xsTblEventData[TblEvnNo-100].szFormat,r_string);
-      m_TableEvnCreator.xsTblEventData[TblEvnNo-100].nFlags = (p_string==NULL) ? SPE_PUBLIC|SPE_WAIT|SPE_WITHTIME : atoi(p_string);
-      xsEventTypeData[i].iEvnNo = TblEvnNo;
-      strcpy(xsEventTypeData[i].FrmtEvnString,f_string);
-   };
-   fclose(fl);
-   return true;
-};
-*/
 thread_local static CPrtSysEventSender SysEvent;
 
 
@@ -178,107 +132,5 @@ static StdPrtEvent spe2= { "Файл %s распознан по форме %s", 
 #186 Evn=101  myfile.tif  SZV1_1
 
 
-/*Bool32 SendTimerEvent()
-{
-   time_t new_time;
-   time(&new_time);
-   localtime( &new_time );
-   struct tm *date;
-   date = localtime( &new_time );
-   if(!gl_szOldTime || ((new_time-gl_szOldTime) > TIMER_DELTA*60))
-   {
-      char buff[512] = {0};
-      sprintf( buff, szStdPrtSysEventList[1].szFormat ,gl_iEventCount , asctime(date));
-      fprintf(theFile,"%s\n",buff);
-      SendEvnToConsole(buff);
-      gl_szOldTime = new_time;
-   };
-   return TRUE;
-};*/
 
-/*
-Bool32 SendEvnToConsole(StdPrtEvent* pspe,va_list& List)
-{
-   if((HANDLE)(stdPrtConsole) == NULL)
-      return FALSE;
-
-   char buf[4097*2] = {0};
-   char buff1[4097] = {0};
-   char buff2[4097] = {0};
-   int32_t nBytesWritten=sprintf( buff1,"#%05i\tEvn=%03i",gl_iEventCount,xsEventTypeData[(pspe->hEvent-1)].iEvnNo);
-   nBytesWritten+=vsprintf( buff2, pspe->szFormat, List );
-   nBytesWritten=sprintf(buf,"%s\t%s",buff1,buff2);
-   unsigned long nRBytesWritten = 0;
-   stdPrtConsole.SendTextToConsole(buf, strlen(buf));
-   //WriteConsole((HANDLE)stdPrtConsole,buf,nBytesWritten,&nRBytesWritten,NULL);
-   return TRUE;
-};
-
-Bool32 SendEvnToConsole(char *evn_str)
-{
-   if((HANDLE)(stdPrtConsole) == NULL)
-      return FALSE;
-   stdPrtConsole.SendTextToConsole(evn_str, strlen(evn_str));
-   //unsigned long nBytesWritten = 0;
-   //WriteConsole(stdPrtConsole,evn_str,strlen(evn_str),&nBytesWritten,NULL);
-   return TRUE;
-};
-*/
-
-
-/*
-STD_FUNC(int32_t) stdPrt( StdPrtEvent* pspe, ... )
-{
-   if (NULL==(FILE*)theFile)
-      return 0;
-   int nBytesWritten=0;
-
-   if(pspe->hEvent)
-   {
-
-      va_list List;
-      va_start(List, pspe);
-      nBytesWritten=fprintf(theFile,"#%05i\tEvn=%03i",gl_iEventCount,xsEventTypeData[(pspe->hEvent-1)].iEvnNo);
-      nBytesWritten=vfprintf( theFile, xsEventTypeData[(pspe->hEvent-1)].FrmtEvnString, List );
-      fprintf(theFile,"\n");
-      fflush(theFile);
-      SendEvnToConsole(pspe,List);
-      //nBytesWritten = SendEvn(xsEventTypeData[pspe->hEvent],List);
-      //nBytesWritten=fprintf( theFile, pspe->szFormat, List );
-      va_end( List );
-   }
-   else
-   {
-      va_list List;
-      va_start(List, pspe);
-
-      StdPrtEventData szEvnData = {0};
-      int32_t res = EvnParseFormat(pspe->szFormat,szEvnData.FrmtEvnString);
-      if(!res)
-         RET_FALSE;
-      szEvnData.iEvnNo = ++gl_iLastEventNo;
-      nBytesWritten=fprintf( theFile, "#%05i\tEvn=001\tEvnNo=%03i\tEvnPar=%i\t%s\n" ,gl_iEventCount ,szEvnData.iEvnNo ,res , pspe->szFormat);
-      char buffer[4097] = {0};
-      sprintf(buffer,"#%05i\tEvn=001\tEvnNo=%03i\tEvnPar=%i\t%s" ,gl_iEventCount ,szEvnData.iEvnNo ,res , pspe->szFormat);
-      //char buffer2[4097] = {0};
-      //OemToChar(buffer,buffer2);
-      SendEvnToConsole(buffer);
-      gl_iEventCount++;
-      xsEventTypeData.Push(&szEvnData,&(pspe->hEvent));
-      //pspe->hEvent++;
-      //pspe->hEvent = szEvnData.iEvn No-100;
-
-      nBytesWritten = fprintf(theFile,"#%05i\tEvn=%03i",gl_iEventCount,szEvnData.iEvnNo);
-      nBytesWritten=vfprintf( theFile, szEvnData.FrmtEvnString, List );
-      fprintf(theFile,"\n\r");
-      fflush(theFile);
-      SendEvnToConsole(pspe,List);
-
-      va_end( List );
-   }
-
-   return nBytesWritten ? ++gl_iEventCount : 0;
-};
-
-*/
 #endif

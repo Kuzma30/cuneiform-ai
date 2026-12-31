@@ -631,7 +631,6 @@ if(!priz_12 && max_interval )                                    --priznak;
  else       ++priznak;
 
  if(priz2<=1 && !flag_qual) priznak-=2;
-// if(hgt && (l_priz+3)/hgt && priznak<2)  priznak-=2;
  if(((l_m[0] && l_m[1] && (r_m[0] || r_m[1]))  ||
      (r_m[0] && r_m[1] && (l_m[0] || l_m[1]))) && hgt>ok_K_hgt)   priznak--;
  if(!flag_qual && l_priz>hgt) priznak--;

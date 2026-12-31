@@ -56,7 +56,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "lnslang.h"
 
-/*#include <windows.h>*/
 #include "compat_defs.h"
 
 #include "lns.h"

@@ -153,16 +153,6 @@ typedef struct d_dl {
 	int16_t lplain; // Number of print characters including spaces
 } DL;
 
-// RTF segment header
-// typedef struct d_seg
-//    {
-//    void*   next;           // Next segment
-//    void*   begtext;        // Begin of used space in the segment
-//    void*   endtext;        // End of used space in the segment
-//    int16_t     flag;
-// #define SEG_MALLOC 1        // Segment was created by malloc
-//    } SEG;
-
 struct line_ref {
 	struct line_ref * next;
 	struct line_ref * prev;

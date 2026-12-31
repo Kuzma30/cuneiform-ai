@@ -54,8 +54,6 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-//#define  MY_DEBUG
-
 #define  MAXINT   32767     //макс. целое число
 inline constexpr auto MININT = -32767; //мин.  целое число
 #define  MAX_COL  10000     //макс. значение столбца

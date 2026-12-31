@@ -61,7 +61,6 @@
  ИНННННННННННННННННННННННННННННННННННННННННННННННННННННННННННННННННННННННННННННј
  */
 #include "spelmode.h"
-/////// #include <dos.h>
 #include "spelwatc.h"
 
 #include "speldefs.h"

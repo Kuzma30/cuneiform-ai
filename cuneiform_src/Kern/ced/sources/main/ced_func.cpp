@@ -60,17 +60,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ced_struct.h"
 #include "cedint.h"
 #include "resource.h"
-//#include "cfio.h"
-//#include "edfile.h"
-//#include "edext.h"
-//#include "ced_struct.h"
 
 //First of all, we define all .dib as metafiles since word does not know about .dib
 thread_local static int		font,kegl,lang;
 thread_local static int foregroundColor,backgroundColor,fontNum;
 
 void NewFormattedFDD(const fragm_disk_descr* pt);
-//void NewFormattedFD(const fragm_disk* pt);
 
 
 
@@ -88,7 +83,6 @@ void NewFormattedFDD(const fragm_disk_descr* pt);
 void PrintPara(FILE *stream,Handle para);
 void CED_ShowTree(char * name, CED_page hEdPage)
 {
-//	CEDPage * page=(CEDPage *)hEdPage;
 	Bool32 inFrm=FALSE, inTbl=FALSE;
 	Handle frm;
 	Handle tblRow;

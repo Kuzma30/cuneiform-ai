@@ -568,9 +568,6 @@ static char tbdf[]={    // starts at 'space'
 // 8 - small
 // 16 - may be above b1 ($)
 // 32 - d,b,h (may be above b1)
-/*
-#define c_bs_b1a    1      // agrees to be at  b1
-*/
    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 // 0
    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -924,8 +921,6 @@ if( !status_st.langUkr && !status_st.langSer && !status_st.langBul )	// 31.08.20
 
      let_linpos[UKR_I] = 0x11;   // base lines for diskrim
      let_linpos[UKR_i] = 0x11;
-     //let_linpos['I'] = 0x11;
-     //let_linpos['i'] = 0x11;
      let_linpos[UKR_II]= 0x11;
      let_linpos[UKR_ii]= 0x11;
      let_linpos[UKR_E] = 0x11;

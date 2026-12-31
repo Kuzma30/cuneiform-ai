@@ -140,8 +140,6 @@ static int16_t skew_pool_fill(CSTR_line ln,pairs *pool)
  com=CSTR_GetComp(rst);
  row=com->upper;
 
- //nl=(c_comp **)((pchar)ln+ln->dust)-&(ln->c_comp[0]);
- //if (nl>255) nl=255;
  for (	 p=pool,i=0; i<255 && rst; rst=CSTR_GetNext(rst))
   {
   com=CSTR_GetComp(rst);
@@ -192,7 +190,6 @@ static int16_t skew_pool_refill2(CSTR_line ln,pairs *pool)
 
  p=pool;
 
-// while ((cl=cl->nextl)->nextl != NULL)
  rst = CSTR_GetNextRaster(rst, CSTR_f_let | CSTR_f_bad);
  for(nl=0;nl<255; rst = CSTR_GetNextRaster(rst, CSTR_f_let | CSTR_f_bad) )
  {

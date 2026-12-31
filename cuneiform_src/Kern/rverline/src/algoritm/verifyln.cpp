@@ -63,7 +63,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*----------------------------------------------------------------------------*/
 #include <stdio.h>
 #include <math.h>
-/*#include <windows.h>*/
 #include <stdlib.h>
 /*  interface our-other  */
 #include "lnsdefs.h"
@@ -385,14 +384,6 @@ void InvestLongLineWithBoxes (LineInfo *pLns, Rect16 *pRc, int *pWhatDo
 		Flag = LI_IsTrue;
 		if ((!Hori)&&(Lent<=70))
 			Flag = 0;
-/*		if (Hori&&(!AM_Skip (AM_GetKeyOfRule (RU_VL_Debug))))
-		{//отладка нецелых линий
-			pLns->Anew.x = pLns->A.x;
-			pLns->Anew.y = pLns->Anew.y;
-			pLns->Bnew.x = (int16_t)((pLns->A.x+pLns->B.x)*.5);
-			pLns->Bnew.y = (int16_t)((pLns->A.y+pLns->B.y)*.5);
-			Flag = LI_NOTWHOLE;
-		}*/
 	}
 	PutNewFlagOfLine (pLns, Flag);
 }

@@ -257,7 +257,6 @@ long _EnumLanguage(long prev)
             if(enumLanguage[i]==next)
             {
                 next = enumLanguage[i + 1];
-                //              if(REXC_IsLanguage((uchar)next) && RSTR_IsLanguage((uchar)next) )
                 if(RRECCOM_IsLanguage((uchar)next) && RSTR_IsLanguage((uchar)next) )
                 {
                     rc = next;

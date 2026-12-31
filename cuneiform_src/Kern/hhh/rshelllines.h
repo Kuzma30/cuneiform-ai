@@ -82,16 +82,13 @@ void   CalculateRectForRaster(DLine* pCLine, PAGEINFO* page_info); //
 void   CalculatePolynomia(DLine* pCLine, PAGEINFO* page_info); //
 void   DrowRectForRaster(Rect32* rect); //
 void   DrowPolynomia(DLine* pCLine); //
-//void   DrowGetCorrectedLineStripesIntervals(CLine* pCLine, Handle HndMyWindow);
 Bool   GetLineStripesIntervals(CLINE_line line, DLine* pCLine, pchar  pRaster, Bool FlagVerticalLine); //
-//Bool   GetCorrectedLineStripesIntervals(CLine* pCLine);
 void   CheckDotLines(DLine* pCLine, Bool FlagVerticalLine); //
 int    Bits2Ints(uchar* pBits, int nByteWidth, int32_t* pIntervals); //
 void   TypeIntervals(int y, int16_t Count, uint16_t* pIntervals); //
 void   TypeStripe(CLINE_line hStripe, DEvent* pStripe); //
 Bool   GetLineFragments(CLINE_line line, DLine* pCLine); //
 Handle DrawLineFragments(CLINE_line line, CPDLine pCLine, Handle HndMyWindow, int ColorIndex, Bool32 ForAllLines = FALSE); //
-//void DrawSeparationPoints(CLine* pCLine, Handle HndMyWindow);
 Bool   CorrectLineFragments(CLINE_line line, DLine* pCLine); //
 HANDLE GetTransposedRaster(DLine* pCLine, char* Buffer, char** pRaster); //
 void   FreeTransposedBuffer(HANDLE hbuf, char* pRaster); //
@@ -103,17 +100,7 @@ void   DeleteNoiseEvents(CLINE_line hLine, DLine* pLine);
 
 
 
-//EXTERN Handle hDebugDrowFriendLines                        VAL( NULL );
-//EXTERN Handle hDebugDrowGroupOfExtensibleLines             VAL( NULL );
-//EXTERN Handle hDebugDrawLosedVerticalLines                 VAL( NULL );
 
 
 
-//EXTERN Handle hDebugDrawAllLineFragments                   VAL( NULL );
 
-
-//EXTERN Handle hDebugDrowPass3                              VAL( NULL );
-//EXTERN Handle hDebugDrowTableZone                          VAL( NULL );
-
-
-//EXTERN Handle hDebugProfStart	      	        		   VAL( NULL );

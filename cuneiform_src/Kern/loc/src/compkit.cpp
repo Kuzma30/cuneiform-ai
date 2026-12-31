@@ -81,8 +81,6 @@ void event_close(void);
 
 
 
-//void save_component(c_comp *,version *,version *,uchar*,uint16_t);
-
 
 
 

@@ -62,7 +62,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*  Назначение :  Формальности ввода/вывода (с унифицированным буфером и без).*/
 /*----------------------------------------------------------------------------*/
 #include "cline.h"
-/* !!! Bool LoadLinesVP_rv (Handle hC, int Type, void *vB, char *pStr, uint16_t *pCode); */
 Bool LoadLinesVP_rv (CLINE_container hC, int Type, void *vB, char *pStr, uint16_t *pCode);
 Bool LoadLinesInfo_rv (CLINE_container hC, void *vB, char *pStr,Bool Hori);
 Bool MyReSetLines(void* vLines,int Count,CLINE_container hCLINE,char *pStr);

@@ -73,7 +73,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define BP 80	/* bad proportions	*/
 #define ST 80	/* similar  't'		*/
 #define BR 40	/* similar  braces	*/
-//////#define BR_i 20	/* similar  braces for case letter 'i' with point {Ь} */
 #define BR_i 0	/* similar  braces for case letter 'i' with point {Ь} */
 #define DB 70	/* auxiliary beam	*/
 /*----------------------------------------------------------------------*/
@@ -221,7 +220,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 		dis += (ll+rr)*(tab);              \
 	}
 
-					// 27.07.1993:	for lev==1 only;
 #define DIS_CURVE_MK(L,R,i,lev,tab)		\
 	{					\
 int16_t	lm=L->mount[i],	rm=R->mount[i];		\

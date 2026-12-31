@@ -72,8 +72,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "linedefs.h"
 #include "cline.h"
 
-//extern Handle hUseCLine;
-
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 //
 Bool32 ShortVerticalLinesProcess ( uint32_t Step, PRMPreProcessImage Image )
@@ -85,7 +83,6 @@ Bool32 ShortVerticalLinesProcess ( uint32_t Step, PRMPreProcessImage Image )
 	{
 
 		gSVLBuffer.HLinesBufferA = gSVLBuffer.LineInfoA->Hor.Lns = NULL/*(LineInfo *)myAlloc(sizeof(LineInfo) * PUMAMaxNumLines)*/;
-		//gSVLBuffer.VLinefBufferA = gSVLBuffer.LineInfoA->Ver.Lns = (LineInfo *)myAlloc(sizeof(LineInfo) * PUMAMaxNumLines);
 
 		if ( gSVLBuffer.VLinefBufferA == NULL )
 			gSVLBuffer.VLinefBufferA = gSVLBuffer.LineInfoA->Ver.Lns = (LineInfo *)CFIO_DAllocMemory((sizeof(LineInfo) * PUMAMaxNumLines), MAF_GALL_GPTR, (pchar)"puma", (pchar)"SVL step I lines pool");
@@ -98,7 +95,6 @@ Bool32 ShortVerticalLinesProcess ( uint32_t Step, PRMPreProcessImage Image )
 	{
 
 		gSVLBuffer.HLinesBufferB = gSVLBuffer.LineInfoB->Hor.Lns = NULL/*(LineInfo *)myAlloc(sizeof(LineInfo) * PUMAMaxNumLines)*/;
-		//gSVLBuffer.VLinefBufferB = gSVLBuffer.LineInfoB->Ver.Lns = (LineInfo *)myAlloc(sizeof(LineInfo) * PUMAMaxNumLines);
 
 		if ( gSVLBuffer.VLinefBufferB == NULL )
 			gSVLBuffer.VLinefBufferB = gSVLBuffer.LineInfoB->Ver.Lns = (LineInfo *)CFIO_DAllocMemory((sizeof(LineInfo) * PUMAMaxNumLines), MAF_GALL_GPTR, (pchar)"puma", (pchar)"SVL step II lines pool");
@@ -116,10 +112,6 @@ Bool32 ShortVerticalLinesProcess ( uint32_t Step, PRMPreProcessImage Image )
 
 	if ( Step == PUMA_SVL_THRID_STEP )
 	{
-		//myFree ( gSVLBuffer.HLinesBufferA );
-		//myFree ( gSVLBuffer.HLinesBufferB );
-		//myFree ( gSVLBuffer.VLinefBufferA );
-		//myFree ( gSVLBuffer.VLinefBufferB );
 		if ( gSVLBuffer.VLinefBufferA != NULL )
 		{
 			CFIO_FreeMemory(gSVLBuffer.VLinefBufferA);
@@ -148,13 +140,7 @@ Bool32 ShortVerticalLinesProcess ( uint32_t Step, PRMPreProcessImage Image )
 Bool32 ReadSVLFromPageContainer ( LinesTotalInfo *LTInfo, PRMPreProcessImage Image )
 {
 
-// CPAGE_block         hBlockLine;
-// CPAGE_block         hBlockLineHor;
-// CPAGE_block         hBlockLineVer;
-// CPAGE_block         hBlockLinePrev;
  uint32_t         nTagSize;
-// uint32_t         nReal;
-// uint32_t         wErr32;
 
  nTagSize = sizeof (LinesTotalInfo);
  Bool32 fl_break;
@@ -163,8 +149,6 @@ Bool32 ReadSVLFromPageContainer ( LinesTotalInfo *LTInfo, PRMPreProcessImage Ima
  CLINE_container hCLINE=Image->hCLINE;
 
 
-//   if(!LDPUMA_Skip(hUseCLine))
-//   {
 	 CLINE_line hline;
 	 CPDLine cpdata;
 	 hline=CLINE_GetFirstLine(hCLINE);
@@ -218,114 +202,6 @@ Bool32 ReadSVLFromPageContainer ( LinesTotalInfo *LTInfo, PRMPreProcessImage Ima
 		  break;
 	 }
 		 return TRUE;
-/*   }
-   else
-   {
-	LineInfo       *pLHor, *pLVer;
-	pLHor = LTInfo->Hor.Lns;
-    pLVer = LTInfo->Ver.Lns;
-
-	hBlockLine = CPAGE_GetBlockFirst (Image->hCPAGE, RLINE_BLOCK_TYPE);
-	if (!hBlockLine)
-	{
-		//sprintf (pStr, "Линии не выделялись.");
-		//return RV_EMPTY;
-		bRet =  FALSE;
-	}
-
-	wErr32 = CPAGE_GetReturnCode ();
-
-	if (wErr32!=0)
-	{
-		//Error_CPage ("[GetBlockFirst]");
-		bRet =  FALSE;
-	}
-	//берем.... что берем?
-	if ( bRet )
-	{
-		nReal = CPAGE_GetBlockData (Image->hCPAGE, hBlockLine, RLINE_BLOCK_TYPE, (void *)LTInfo, nTagSize);
-
-		wErr32 = CPAGE_GetReturnCode ();
-	}
-
-	if ((nReal!=nTagSize)||(wErr32!=0))
-	{
-		//Error_CPage ("[GetBlockData]");
-		bRet = FALSE;
-	}
-	if (LTInfo->Hor.Cnt + LTInfo->Ver.Cnt >= PUMAMaxNumLines)
-	{
-		//sprintf (pStr, "Не хватило памяти под %d линии!", LTInfo.Hor.Cnt + LTInfo.Ver.Cnt);
-		//return RV_DOUBT;
-		bRet = FALSE;
-	}
-	//  Горизонтальные линии
-	if ( bRet && pLHor != NULL )
-	{
-		for (int32_t i=0; i<LTInfo->Hor.Cnt; i++)
-		{
-			if (i==0)
-				hBlockLineHor = CPAGE_GetBlockFirst (Image->hCPAGE, (uint32_t)(LTInfo->Hor.Lns));
-			else
-				hBlockLineHor = CPAGE_GetBlockNext (Image->hCPAGE, hBlockLinePrev, (uint32_t)(LTInfo->Hor.Lns));
-			wErr32 = CPAGE_GetReturnCode ();
-			if (wErr32!=0)
-			{
-				//if (i==0)
-					//Error_CPage ("[GetBlockFirst]");
-				//else
-					//Error_CPage ("[GetBlockNext]");
-				bRet = FALSE;
-				break;
-			}
-			nTagSize = sizeof (LineInfo);
-			nReal = CPAGE_GetBlockData (Image->hCPAGE, hBlockLineHor, (uint32_t)(LTInfo->Hor.Lns), (void *)&(pLHor[i]), nTagSize);
-			wErr32 = CPAGE_GetReturnCode ();
-			if ((nReal!=nTagSize)||(wErr32!=0))
-			{
-				//Error_CPage ("[GetBlockData]");
-				bRet = FALSE;
-				break;
-			}
-			hBlockLinePrev = hBlockLineHor;
-		}
-	}
-	// Вертикальные линии
-	if ( bRet && pLVer != NULL )
-	{
-		for (int32_t i=0; i<LTInfo->Ver.Cnt; i++)
-		{
-			if (i==0)
-				hBlockLineVer = CPAGE_GetBlockFirst (Image->hCPAGE, (uint32_t)(LTInfo->Ver.Lns));
-			else
-				hBlockLineVer = CPAGE_GetBlockNext (Image->hCPAGE, hBlockLinePrev, (uint32_t)(LTInfo->Ver.Lns));
-			wErr32 = CPAGE_GetReturnCode ();
-			if (wErr32!=0)
-			{
-				//if (i==0)
-					//Error_CPage ("[GetBlockFirst]");
-				//else
-					//Error_CPage ("[GetBlockNext]");
-				bRet = FALSE;
-				break;
-			}
-			nTagSize = sizeof (LineInfo);
-			nReal = CPAGE_GetBlockData (Image->hCPAGE, hBlockLineVer, (uint32_t)(LTInfo->Ver.Lns), (void *)&(pLVer[i]), nTagSize);
-			wErr32 = CPAGE_GetReturnCode ();
-			if ((nReal!=nTagSize)||(wErr32!=0))
-			{
-				//Error_CPage ("[GetBlockData]");
-				bRet = FALSE;
-				break;
-			}
-			hBlockLinePrev = hBlockLineVer;
-		}
-	}
-	LTInfo->Hor.Lns = pLHor;
-	LTInfo->Ver.Lns = pLVer;
-
-   }
-*/
 }
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 //

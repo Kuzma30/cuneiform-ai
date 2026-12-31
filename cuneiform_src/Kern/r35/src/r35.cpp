@@ -517,7 +517,6 @@ switch(cpu)
 		open_image    = MMX_open_image;
 		close_image   = MMX_close_image;
         normalize_res = MMX_normalize_res;
-        //normalize_res = ALL_normalize_res;
 		break;
 	default:
 		scalar        = scalar_all;
@@ -738,7 +737,6 @@ uint32_t stop[]={255,   230,   190,   110,   50,   0}  ;
 prob >>= 15;
 if( prob>=32767 )
 	return 255;
-//return (uchar)(prob>>7);
 for(i=0;i<sizeof(stop)/sizeof(stop[0]);i++)
 	{
 	res = prob-start[i] ;
@@ -835,62 +833,6 @@ R35_FUNC(Bool32)   R35Binarize(RecRaster *rRaster,
 int i,j,ii,iii,j1, dbx=(dx+63)/64*8;
 
 
-/*
-{
-lev=1;
-unsigned long lev;
-int skip_x = 0, skip_y = 0;
-unsigned long n;
-for(n=lev=i=ii=0;i<dy;i++,ii+=dx)
-	for(j=0;j<dx;j++)
-		if( CompImage[ii+j] )
-			{
-			lev += CompImage[ii+j];
-			n++;
-			}
-if( n )
-	lev /= n;
-lev-=lev/2;
-skip_y=-1;
-for(i=ii=0;i<dy;i++,ii+=dx)
-	{
-	for(j=0;j<dx;j++)
-		if( CompImage[ii+j]>=lev )
-			{
-			skip_y=i;
-			break;
-			}
-	if( skip_y!=-1 )
-		break;
-	}
-if( skip_y==-1 )
-	skip_y=dy;
-skip_x=dx;
-for(i=ii=0;i<dy;i++,ii+=dx)
-	{
-	for(j=0;j<dx;j++)
-		if( CompImage[ii+j]>=lev)
-		{
-		if( skip_x>j )
-			skip_x=j;  // min horizontal destination
-        break;
-		}
-    if( skip_x==0 )
-        break;
-	}
-memset(rRaster->Raster,0,dbx*dy);
-
-rRaster->lnPixWidth=dx-skip_x;
-rRaster->lnPixHeight=dy-skip_y;
-rRaster->lnRasterBufSize = REC_MAX_RASTER_SIZE;
-for(i=skip_y,ii=skip_y*dx,iii=0;i<dy;i++,ii+=dx,iii+=dbx)
-	for(j1=0,j=skip_x;j<dx;j++,j1++)
-		{
-		if( CompImage[ii+j]>=lev )
-			rRaster->Raster[iii+(j1>>3)] |= mask_byte[j1&7];
-		}
-}
-*/
 rRaster->lnPixWidth      = dx;
 rRaster->lnPixHeight     = dy;
 rRaster->lnRasterBufSize = REC_MAX_RASTER_SIZE;  ;

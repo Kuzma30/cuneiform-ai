@@ -156,8 +156,6 @@ thread_local static char percgot;       // percent was got as result of a glue
 void collect_pat(cell *BC, s_glue *GL, cell *EC);
 cell * finpat(cell *BC, s_glue *GL, int16_t var, uchar flag,uchar pen);
 
-//extern uchar accent_tab[];
-
 static void glue_let_dust();
 static void glue_let_bad();
 static void glue_dust_dust();
@@ -274,25 +272,13 @@ void make_all_glues()
 
 void collect_pat(cell *BC, s_glue *GL, cell *EC)
  {
- //cell *WC;
  int16_t  n, fl;
  fl = 0;
  EC=EC;
  GL_to_SBOX(GL);     // GL --> SBOX
  SBOX_to_static();          // SBOX --> globals
  static_to_cell(BC);         // globals --> cell
-/*
- for (n=0; n < GL->maxnc; n++)
-  {
-  WC=GL->maxlist[n];
-  if ((WC != BC) && (WC != EC))
-     del_cell(WC);
-  }
- if (EC)
-     del_cell(EC);
-     */
     compose_cell (GL->maxnc, GL->maxlist, BC);
- //BC->cg_flag |= c_cg_noenv;
  n = GL->ncell = GL->maxnc;
  }
 
@@ -602,7 +588,6 @@ static bool as_bad_and_good(GLUE_PAIR &P)
 		if(BD->flg & c_f_fict)
 			return false; // Oleg 26-07-99
 		}
-  // if ((BC->flg & c_f_bad) || (BC->cg_flag & c_cg_rqdot))
   if (BC->flg & c_f_bad )   // 93.08.19 no more RQDOT
   {
     B1=BC; B2=EC; tx1=(uchar*)(txt11); tx2=(uchar*)(txt12);
@@ -611,7 +596,6 @@ static bool as_bad_and_good(GLUE_PAIR &P)
     rps=sticks_right_to_bad;
     rps[0] = liga_i;
   }
-  // if ((EC->flg & c_f_bad) || (EC->cg_flag & c_cg_rqdot))
   else if (EC->flg & c_f_bad )   // 93.08.19 no more RQDOT
   {
     B1=EC; B2=BC; tx1=(uchar*)(txt21); tx2=(uchar*)(txt22);
@@ -627,13 +611,6 @@ static bool as_bad_and_good(GLUE_PAIR &P)
   p2 = B2->vers[0].prob;
   c2 = B2->vers[0].let;
   ltoi=NULL;
-  /**** 93.08.19 no more RQDOT
-  if (B2->cg_flag & c_cg_rqdot)
-   {
-     glsnap('b',BC,tx1);
-     pt = p2 = 190; goto trygl;
-   }
-  ***********  RQDOT *********/
   if (p2 < 140)
    { glsnap('b',BC,(pchar)(tx1)); pt=p2; }
   else
@@ -798,7 +775,6 @@ static PAIR_RESULT glue_pair(GLUE_PAIR &P, s_glue &GL)
    GL.ncell=3;
    GL.var = 0; GL.fres = 0;
    GL.arg=0;
-   //GL.flarg=GFfinal+GFcut;
    GL.flarg=GFcut;
    GL.complist[0]=B1->env;
    GL.complist[1]=B2->env;
@@ -817,7 +793,6 @@ static PAIR_RESULT glue_pair(GLUE_PAIR &P, s_glue &GL)
    GL.ncell=2;
    GL.var = 0; GL.fres = 0;
    GL.arg=0;
-   //GL.flarg=GFfinal+GFcut;
    GL.flarg=GFcut;
    GL.complist[0]=B1->env;
    GL.complist[1]=B2->env;
@@ -853,7 +828,6 @@ static PAIR_RESULT glue_pair(GLUE_PAIR &P, s_glue &GL)
    {
    set_erection(BC, inc);
    GL.arg = GAtigr + GAown;
-   //GL.flarg = GFfinal + GFcut;
    GL.flarg = GFcut;
    cposd.flag=8;
    i=0;
@@ -1056,7 +1030,6 @@ static void glue_dust_dust()
     {
    set_erection( BC, inc );
    GL.arg = GAtigr + GAown;
-   // GL.flarg = GFfinal + GFcut;
    GL.flarg = GFcut;
    cposd.flag=8;
    if (BC && (BC->flg & (c_f_bad | c_f_let)))

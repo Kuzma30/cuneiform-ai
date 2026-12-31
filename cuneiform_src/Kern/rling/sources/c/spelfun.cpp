@@ -74,7 +74,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   #include <stdlib.h>
   #include <ctype.h>
 
-//  #include "iolib.h"
   #include "speldefs.h"
   #include "spelfunc.h"
   #include "tigeremulate.h"
@@ -168,7 +167,6 @@ int16_t check_compound (SOBJ   *    obj,
    Satisfaction/Ouality not founding
   Le, 02.10.93. Moscow.
 */
-/*		   depth ++;                            */
        depth += 2;
 
        loclth = 0;

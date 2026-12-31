@@ -56,16 +56,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 
-//#include "c_types.h"
-
 #include <stdlib.h>
 #include "struct.h"
 #include "v1comp.h"
 
 
 struct main_memory_str; using Ecom = main_memory_str;
-//#include "status.h"
-//#include "msgerr.h"
 
 thread_local extern uchar double_fax;
 thread_local extern BOX *boxchain, *dl_last_in_chain;
@@ -74,11 +70,6 @@ thread_local extern struct main_memory_str Q;
 
 extern Bool16 component_account(void);
 extern void alone_comp(void);
-
-//extern void picture_process(MN * mn);
-//extern void SpecCompPut (MN * mn);
-//void set_active_MN(MN * mnnew,MN * mnold); // pic_apx.c
-//MN * accept_greate_picture(MN * mn);        // pic_apx.c
 
 
 

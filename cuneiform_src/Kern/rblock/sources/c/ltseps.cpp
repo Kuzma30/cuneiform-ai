@@ -75,9 +75,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include "my_mem.h"
 # include "cline.h"
 
-//#include "lns.h"
-//#include "rline.h"
-
 #include "minmax.h"
 
 #include <vector>
@@ -111,27 +108,19 @@ void SeparatorsGet (void)
 #define ABS1 10
 #define ABS2 40
 
-	//int nl;
 	PAGEINFO			  pInfo;
-//	LineInfo			  lInfo;
-//	LinesTotalInfo        lti;
-//	CPAGE_block                pBlock;
 	CPAGE_page                pPage;
-//	uint32_t				  HorType;
-//	uint32_t				  VerType;
 	uint32_t				  ResolutionCoeff;
 	uint32_t i,j;
 
 	CPAGE_page hPage = CPAGE_GetHandlePage(CPAGE_GetCurrentPage( ));
 	CPAGE_block hBlock;
-//	Point16 p_start, p_end;
 	uint32_t key;
 	uint32_t color;
 
 	int32_t nPics;
 	POLY_  *pPics;
 	std::vector<POLY_> pPics_storage;
-//	extern Handle hUseCLine;
 	CLINE_line hline;
 
 
@@ -142,8 +131,6 @@ void SeparatorsGet (void)
     SeparatorsFreeData ();
 
 
-//	 if(!LDPUMA_Skip(hUseCLine))
-//	 {
 	  hline = CLINE_GetFirstLine(lt_data.HCLINE);
 	  if(!hline)
 		 return;
@@ -170,50 +157,6 @@ void SeparatorsGet (void)
 	   }
 	  }
 //	 }
-/*	 else
-	 {
-	  pBlock = CPAGE_GetBlockFirst ( pPage, RLINE_BLOCK_TYPE );
-	  if(pBlock == NULL) return;
-	  CPAGE_GetBlockData( pPage, pBlock, RLINE_BLOCK_TYPE, &lti, sizeof(LinesTotalInfo));
-	  HorType = (uint32_t)lti.Hor.Lns;
-	  VerType = (uint32_t)lti.Ver.Lns;
-
-
-	  pBlock = CPAGE_GetBlockFirst ( pPage, HorType );
-	  while ( pBlock )
-	  {
-		CPAGE_GetBlockData( pPage, pBlock, HorType, &lInfo, sizeof(LineInfo));
-		nSeps++;
-		pSeps = realloc (pSeps, nSeps*sizeof(SEPARATOR));
-
-		pSeps [nSeps-1].xBegin = lInfo.A.x;
-        pSeps [nSeps-1].yBegin = lInfo.A.y;
-        pSeps [nSeps-1].xEnd   = lInfo.B.x;
-        pSeps [nSeps-1].yEnd   = lInfo.B.y;
-        pSeps [nSeps-1].nWidth = lInfo.Thickness;
-		pSeps [nSeps-1].Type   = SEP_HORZ;
-		pBlock = CPAGE_GetBlockNext( pPage, pBlock, HorType );
-	  }
-
-
-
-	  pBlock = CPAGE_GetBlockFirst ( pPage, VerType );
-	  while ( pBlock )
-	  {
-		CPAGE_GetBlockData( pPage, pBlock, VerType, &lInfo, sizeof(LineInfo));
-		nSeps++;
-		pSeps = realloc (pSeps, nSeps*sizeof(SEPARATOR));
-
-		pSeps [nSeps-1].xBegin = lInfo.A.x;
-        pSeps [nSeps-1].yBegin = lInfo.A.y;
-        pSeps [nSeps-1].xEnd   = lInfo.B.x;
-        pSeps [nSeps-1].yEnd   = lInfo.B.y;
-        pSeps [nSeps-1].nWidth = lInfo.Thickness;
-		pSeps [nSeps-1].Type   = SEP_VERT;
-		pBlock = CPAGE_GetBlockNext( pPage, pBlock, VerType );
-	  }
-	 }
-*/
 	color = 200;
 	key = 111;
 
@@ -237,9 +180,6 @@ void SeparatorsGet (void)
 			}
 		}
 	}
-
-	//LDPUMA_WaitUserInput(NULL, NULL);
-	//LDPUMA_DeleteLines(NULL, key);
 
 	/* Deleting separators from pictures */
 	nPics = 0;
@@ -337,22 +277,6 @@ void SeparatorsGet (void)
 		}
 	}
 
-
-	/*
-	for(i = 0; i < nSeps; i++)
-	{
-		color = 200;
-		key = 111;
-		p_start.x = pSeps[i].xBegin;
-		p_start.y = pSeps[i].yBegin;
-		p_end.x   = pSeps[i].xEnd;
-		p_end.y   = pSeps[i].yEnd;
-
-		LDPUMA_DrawLine(NULL, &p_start, &p_end, 0, color, 4, key);
-	}
-	*/
-
-		//LDPUMA_WaitUserInput(NULL, NULL);
 
 }
 

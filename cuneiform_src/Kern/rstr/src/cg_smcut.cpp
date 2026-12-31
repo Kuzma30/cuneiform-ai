@@ -152,14 +152,6 @@ static void dp_between()
     dp_bound(cut_list,vers_list,pass,&il,&ir);
     if (ir<=il)  return;
     if (il>=ib1 && ir<=ie1)  return; //на этом интервале уже считали
-/*
-    {
-      struct cut_elm *cute=cut_list+ir;
-      for (cut=cut_list+(il+1); cut<cute; cut++)
-        if ((cut->var & 0x7F)==40)  break;
-      if (cut==cute)  return;  //новых точек не будет
-    }
-*/
     for ( i=il+1; i<=ir; i++ )
     {
       if ( !ben_cut(cut_list+i) )  //разрешен на данном проходе
@@ -192,7 +184,6 @@ void dp_pass0(cell *CP, raster *rp, struct cut_elm *cutp,
   int16_t cc;
   struct cut_elm *cut;
   SVERS *vers;
-//  seg_vers *cur_vers;
 
   if ((ncut=n)<2)  return;
   LC=CP; r=rp; cut_list=cutp; vers_list=versp;
@@ -206,15 +197,6 @@ void dp_pass0(cell *CP, raster *rp, struct cut_elm *cutp,
   iec=ib2;  ibc=ie2;
   w1=cgs.sym_width-(cgs.sym_width>>2);  w2=cgs.sym_width+(cgs.sym_width>>2);  h2=r->h<<1;
   cut=cut_list+ie1;
-/*
-//отщепляем правые dust'ы
-  if (is_dust(&cut->versm) && cut->duflm==0)
-  {
-    right_dust=1;  iemax--;  cut--;
-//    if (is_dust(&cut->versm) && cut->duflm==0)  iemax--;
-    ir=ie1=ie2=iemax;
-  }
-*/
 //крайние хорошие распознаем с сопутствующими dust'ами
   if (ie1 != ie2 && cut->duflm)
     addij(LC,r,cut_list,vers_list,ncut,ie2,ie1,0);
@@ -356,8 +338,6 @@ void dp_pass0(cell *CP, raster *rp, struct cut_elm *cutp,
       }
       if (ib2==ie2)  { spec_pairs(); return; }
     }
-//    if (il>ir)  break;
-//    if (iec==iemax || ibc==0 || iec<ibc)  break;
     if (iec==iemax && ibc==0)  break;
     connect_ = 1-connect_;
   }
@@ -1043,8 +1023,6 @@ static void spec_pairs()
              {
               if (addij(LC,r,cut_list,vers_list,ncut,il,j,0)>1)
 				 break;
-//              if (cut_list[j].versm.vers[0].prob<trs2)
-//			       break;
               if (addij(LC,r,cut_list,vers_list,ncut,j,ip,0)>1)
 				 continue;
               if ( (*letr==(uchar)'\xe2' || *letr==(uchar)'\x92')  &&

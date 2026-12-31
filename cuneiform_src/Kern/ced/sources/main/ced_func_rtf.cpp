@@ -489,21 +489,6 @@ Bool FlushRtfLine(struct StrRtfOut far *rtf)
           return 0;//PrintError(w,MSG_ERR_FILE_WRITE,"FlushRtfLine");
        }
     }
-/*    else {                   // write to buffer
-       if (rtf->BufIndex+rtf->TextLen>rtf->BufLen) { // expand the buffer
-          rtf->BufLen=rtf->BufLen + (rtf->BufLen/4); // expand 25 percent
-          if (rtf->BufLen<(rtf->BufIndex+rtf->TextLen)) rtf->BufLen=rtf->BufIndex+rtf->TextLen;
-
-          GlobalUnlock(rtf->hBuf);
-          if ( NULL==(rtf->hBuf=GlobalReAlloc(rtf->hBuf,rtf->BufLen+1, 0))
-            || NULL==(rtf->buf=(uchar *)GlobalLock(rtf->hBuf)) ){
-             return PrintError(w,MSG_OUT_OF_MEM,"FlushRtfLine");
-          }
-       }
-       HugeMove(rtf->text,&(rtf->buf[rtf->BufIndex]),rtf->TextLen);
-       rtf->BufIndex=rtf->BufIndex+rtf->TextLen;
-    }
-*/
     rtf->TextLen=0;                                 // reset buffer
     rtf->SpacePending=FALSE;                        // line already delimited
 
@@ -516,9 +501,7 @@ Bool FlushRtfLine(struct StrRtfOut far *rtf)
 ******************************************************************************/
 Bool WriteRtfFont(struct StrRtfOut far *rtf, Bool head)
 {
-//    int i;
 	char /*name[32],*/family[32];
-//    uchar FontFamily,DefFamily;
 
 	if (head)
 	{
@@ -526,7 +509,6 @@ Bool WriteRtfFont(struct StrRtfOut far *rtf, Bool head)
 		if (!WriteRtfControl(rtf,"fonttbl",PARAM_NONE,0)) return FALSE;
 	}
 	char* ch=0;
-//	char tmp[100];
 	fontDiscr fond;
 	CEDPage* page=rtf->page;
 
@@ -622,7 +604,6 @@ Bool WriteRtfFont(struct StrRtfOut far *rtf, Bool head)
 ******************************************************************************/
 Bool WriteRtfMargin(struct StrRtfOut far *rtf)
 {
-//    float PaperHeight,PaperWidth;
 	CEDPage * page=rtf->page;
 
 	if (page->pageSizeInTwips.cx>=0)
@@ -706,54 +687,38 @@ Bool WriteRtfSection(struct StrRtfOut far *rtf, CEDSection* sect)
 ******************************************************************************/
 Bool WriteRtfCharFmt(struct StrRtfOut far *rtf,CEDChar* curChar)
 {
-//    uchar CurTypeFace[32],PrevTypeFace[32];
     uchar CurFamily,PrevFamily;
     uint CurStyle,PrevStyle;
-//    int  CurCharSID,PrevCharSID;
     int  /*i,*/CurPointSize,PrevPointSize/*,CurFieldId,PrevFieldId*/;
     Bool result;
     COLORREF PrevTextColor,CurTextColor;
     COLORREF PrevTextBkColor,CurTextBkColor;
-//	uchar CurCharSet,PrevCharSet;
 
 	CEDChar* prevChar=&(rtf->PrevChar);//curChar->prev;
     if (curChar==0) return TRUE;
-//    if (curChar->fontNum>=rtf->page->FontCount() || (prevChar&&prevChar->fontNum>=rtf->page->FontCount())) return TRUE;
 
     // extract value for comparison
     if (prevChar!=NULL) { /* was prevChar>0: pointer vs int comparison is invalid in C++ */
-//       lstrcpy(PrevTypeFace,TerFont[PrevFont].TypeFace);
        PrevFamily=rtf->table[rtf->page->GetFontByNum(prevChar->fontNum)];
        PrevStyle=prevChar->fontAttribs;
        PrevTextColor=prevChar->foregroundColor;
        PrevTextBkColor=prevChar->backgroundColor;
-//       PrevFieldId=TerFont[PrevFont].FieldId;
-//       PrevCharSID=TerFont[PrevFont].CharStyId;
        PrevPointSize=prevChar->fontHeight;  // store as twice the point size
-//	   PrevCharSet = 	TerFont[PrevFont].CharSet; // Piter CharSet
     }
     else {
-//       lstrcpy(PrevTypeFace,"");
        PrevFamily=-1;
        PrevStyle=0;
        PrevTextColor=-1;
        PrevTextBkColor=-1;
        PrevPointSize=0;
-//       PrevFieldId=0;
-//       PrevCharSID=1;          // default style id
-//	   PrevCharSet = 0; // Piter CharSet
 
        WriteRtfControl(rtf,"plain",PARAM_NONE,0);  // turnoff formatting
     }
-//    lstrcpy(CurTypeFace,TerFont[CurFont].TypeFace);
     CurFamily=rtf->table[rtf->page->GetFontByNum(curChar->fontNum)];
     CurStyle=curChar->fontAttribs;
     CurTextColor=curChar->foregroundColor;
     CurTextBkColor=curChar->backgroundColor;
-//    CurFieldId=TerFont[CurFont].FieldId;
-//    CurCharSID=TerFont[CurFont].CharStyId;
     CurPointSize=curChar->fontHeight;  // store as twice the point size
-//	CurCharSet=TerFont[CurFont].CharSet; // Piter CharSet
 
     // end superscript/subscript groups
     if ((CurStyle&ED_SUPSCR)!=(PrevStyle&ED_SUPSCR) && !(CurStyle&ED_SUPSCR)) {
@@ -769,60 +734,6 @@ Bool WriteRtfCharFmt(struct StrRtfOut far *rtf,CEDChar* curChar)
     if (rtf->flags&ROFLAG_IN_SUPSCR) if (!EndRtfGroup(rtf)) return FALSE;      // end the group
     if (rtf->flags&ROFLAG_IN_SUBSCR) if (!EndRtfGroup(rtf)) return FALSE;      // end the group
 
-    // Check for the end of a previous field group
-//    if (PrevFieldId>0 && PrevFieldId!=CurFieldId) {  // close the previous field result
-//       if (!EndRtfGroup(w,rtf)) return FALSE;        // end current field result
-//       if (!EndRtfGroup(w,rtf)) return FALSE;        // end current field group
-//
-//       WriteRtfControl(w,rtf,"plain",PARAM_NONE,0);  // turnoff formatting
-//       lstrcpy(PrevTypeFace,"");                     // force writing of font information
-//       PrevFamily=FF_DONTCARE;
-//       PrevStyle=0;
-//       PrevTextColor=0;
-//       PrevTextBkColor=TextDefBkColor;
-//       PrevPointSize=0;
-//       PrevFieldId=0;
-//       PrevCharSID=1;                    // default style id
-//	   PrevCharSet = 0; // Piter CharSet
-//    }
-
-    // Check for the end of a previous equation (boxed string)
-//    if (PrevStyle&CHAR_BOX && !(CurStyle&CHAR_BOX)) {  // close the previous field result
-//       WriteRtfText(w,rtf,")",1);                    // close the equation
-//       if (!EndRtfGroup(w,rtf)) return FALSE;        // close the fldinst group
-//       if (!BeginRtfGroup(w,rtf)) return FALSE;      // begin group for fldrslt
-//       if (!WriteRtfControl(w,rtf,"fldrslt",PARAM_NONE,0)) return FALSE;   // field display
-//       if (!EndRtfGroup(w,rtf)) return FALSE;        // close fldrslt group
-//       if (!EndRtfGroup(w,rtf)) return FALSE;        // close field group
-//
-//       WriteRtfControl(w,rtf,"plain",PARAM_NONE,0);  // turnoff formatting
-//       lstrcpy(PrevTypeFace,"");                     // force writing of font information
-//       PrevFamily=FF_DONTCARE;
-//       PrevStyle=0;
-//       PrevTextColor=0;
-//       PrevTextBkColor=TextDefBkColor;
-//       PrevPointSize=0;
-//       PrevFieldId=0;
-//       PrevCharSID=1;                    // default style id
-//	   PrevCharSet = 0; // Piter CharSet
-//    }
-
-    // check for the end of previous footnote
-//    if (PrevStyle&FNOTETEXT && CurStyle&FNOTEREST) if (!EndRtfGroup(w,rtf)) return FALSE;
-//    if (PrevStyle&FNOTEREST && !(CurStyle&(FNOTETEXT|FNOTEREST))) if (!EndRtfGroup(w,rtf)) return FALSE;
-//    if (PrevStyle&FNOTE && !(CurStyle&(FNOTE|FNOTETEXT|FNOTEREST))) if (!EndRtfGroup(w,rtf)) return FALSE;
-//   if (PrevStyle&FNOTETEXT && !(CurStyle&(FNOTETEXT|FNOTEREST))) {
-//       if (!EndRtfGroup(w,rtf)) return FALSE;
-//       if (!EndRtfGroup(w,rtf)) return FALSE;
-//    }
-
-    // check for the beginning a footnote style
-//    if (!(PrevStyle&FNOTE) && CurStyle&FNOTE) if (!BeginRtfGroup(w,rtf)) return FALSE;      // begin footnote reference group
-//    if (PrevStyle&FNOTE && CurStyle&FNOTETEXT) {
-//       if (!BeginRtfGroup(w,rtf)) return FALSE;      // begin footnote reference group
-//       if (!WriteRtfControl(w,rtf,"footnote",PARAM_NONE,0)) return FALSE;
-//    }
-
 
     // check for default properties
     if ( CurFamily==0
@@ -837,11 +748,6 @@ Bool WriteRtfCharFmt(struct StrRtfOut far *rtf,CEDChar* curChar)
          if (!WriteRtfControl(rtf,"plain",PARAM_NONE,0)) return FALSE;
          return WriteRtfControl(rtf,"fs",PARAM_INT,CurPointSize);  // other RTF reader may interpret different default pointsize on 'plain', so write here
 	}
-
-    //write the character style id
-//    if (CurCharSID!=PrevCharSID) {
-//      if (!WriteRtfControl(w,rtf,"cs",PARAM_INT,CurCharSID)) return FALSE;
-//    }
 
     //write typeface/family
     if (CurFamily!=PrevFamily) {
@@ -905,46 +811,8 @@ Bool WriteRtfCharFmt(struct StrRtfOut far *rtf,CEDChar* curChar)
        if (!result) return FALSE;
     }
 
-/*    if (CurStyle&CHAR_BOX && !(PrevStyle&CHAR_BOX)) {
-       if (!BeginRtfGroup(w,rtf)) return FALSE;      // begin field group
-       if (!WriteRtfControl(w,rtf,"field",PARAM_NONE,0)) return FALSE;
-       if (!BeginRtfGroup(w,rtf)) return FALSE;      // begin instruction group
-       if (!WriteRtfControl(w,rtf,"fldinst",PARAM_NONE,0)) return FALSE;
-
-       if (!WriteRtfText(w,rtf,"EQ \\X(",6)) return FALSE;
-    }
-*/
-
     // Check for the beginning of new field group
-/*    if (CurFieldId>0 && CurFieldId!=PrevFieldId) {
-       if (!BeginRtfGroup(w,rtf)) return FALSE;      // begin field group
-       if (!WriteRtfControl(w,rtf,"field",PARAM_NONE,0)) return FALSE;
-       if (!BeginRtfGroup(w,rtf)) return FALSE;      // begin instruction group
-       if (!WriteRtfControl(w,rtf,"fldinst",PARAM_NONE,0)) return FALSE;
-
-       if (CurFieldId==FIELD_ID_PAGE) if (!WriteRtfText(w,rtf,"PAGE",4)) return FALSE;
-       // !!! Stas begins
-       if (CurFieldId==FIELD_ID_DATE) if (!WriteRtfText(w,rtf,"DATE",4)) return FALSE;
-       if (CurFieldId==FIELD_ID_TIME) if (!WriteRtfText(w,rtf,"TIME",4)) return FALSE;
-       if (CurFieldId==FIELD_ID_FILE) if (!WriteRtfText(w,rtf,"FILENAME",4)) return FALSE;
-       // !!! Stas ends
-       if (!EndRtfGroup(w,rtf)) return FALSE;        // end the instruction group
-       if (!BeginRtfGroup(w,rtf)) return FALSE;      // begin the result group
-       if (!WriteRtfControl(w,rtf,"fldrslt",PARAM_NONE,0)) return FALSE;
-    }
-*/
     // begin superscript/subscript groups
-/*    if ((CurStyle&SUPSCR)!=(PrevStyle&SUPSCR) && CurStyle&SUPSCR) rtf->flags|=ROFLAG_IN_SUPSCR;
-    if (rtf->flags&ROFLAG_IN_SUPSCR) {
-       if (!BeginRtfGroup(w,rtf)) return FALSE;      // begin the group
-       if (!WriteRtfControl(w,rtf,"super",PARAM_NONE,0)) return TRUE; // turn on
-    }
-    if ((CurStyle&SUBSCR)!=(PrevStyle&SUBSCR) && CurStyle&SUBSCR) rtf->flags|=ROFLAG_IN_SUBSCR;
-    if (rtf->flags&ROFLAG_IN_SUBSCR) {
-       if (!BeginRtfGroup(w,rtf)) return FALSE;      // begin the group
-       if (!WriteRtfControl(w,rtf,"sub",PARAM_NONE,0)) return TRUE; // turn on
-    }
-*/
 	rtf->PrevChar.CopyFormat(*curChar);
     return TRUE;
 }
@@ -970,17 +838,11 @@ Bool WriteRtfParaFmt(struct StrRtfOut far *rtf,CEDParagraph* NewPfmt,CEDParagrap
     int CurLeftIndent,PrevLeftIndent=0;
     int CurRightIndent,PrevRightIndent=0;
     int CurFirstIndent,PrevFirstIndent=0;
-//    int CurTabId,PrevTabId=0;
-//    uint CurFlags,PrevFlags=0,NoValueFlags;
-//    int CurCellId,PrevCellId=0;
-//    int CurRowId,PrevRowId=0;
     int CurShading,PrevShading=0;
-//    int CurParaFID,PrevParaFID=0;
     int CurSpaceBefore,PrevSpaceBefore=0;
     int CurSpaceAfter,PrevSpaceAfter=0;
     int CurSpaceBetween,PrevSpaceBetween=0;
     int CurSpaceBetweenMult,PrevSpaceBetweenMult=0;
-//    int CurParaSID,PrevParaSID=0;
 	int CurParaKeep,PrevParaKeep=0;
 	int CurAlignment,PrevAlignment=0;
 	int CurLbt,PrevLbt=0;
@@ -1002,13 +864,7 @@ Bool WriteRtfParaFmt(struct StrRtfOut far *rtf,CEDParagraph* NewPfmt,CEDParagrap
        PrevLeftIndent=PrevPfmt->indent.left;
        PrevRightIndent=PrevPfmt->indent.right;
        PrevFirstIndent=PrevPfmt->indent.top;
-//       PrevFlags=ResetUintFlag(PfmtId[PrevPfmt].flags,PAGE_HDR_FTR);
-//       PrevTabId=PfmtId[PrevPfmt].TabId;
-//      PrevCellId=PrevCell;
-//       PrevRowId=cell[PrevCellId].row;
        PrevShading=PrevPfmt->shading;
-//       PrevParaFID=PrevFID;
-//       PrevParaSID=PfmtId[PrevPfmt].StyId;
        PrevSpaceBefore=PrevPfmt->interval.cx;
        PrevSpaceAfter=PrevPfmt->interval.cy;
        PrevSpaceBetween=PrevPfmt->spaceBetweenLines;
@@ -1028,13 +884,7 @@ Bool WriteRtfParaFmt(struct StrRtfOut far *rtf,CEDParagraph* NewPfmt,CEDParagrap
     CurLeftIndent=NewPfmt->indent.left;
     CurRightIndent=NewPfmt->indent.right;
     CurFirstIndent=NewPfmt->indent.top;
-//    CurFlags=ResetUintFlag(PfmtId[NewPfmt].flags,PAGE_HDR_FTR);
-//    CurTabId=PfmtId[NewPfmt].TabId;
-//    CurCellId=NewCell;
-//    CurRowId=cell[CurCellId].row;
     CurShading=NewPfmt->shading;
-//    CurParaFID=NewFID;
-//    CurParaSID=PfmtId[NewPfmt].StyId;
     CurSpaceBefore=NewPfmt->interval.cx;
     CurSpaceAfter=NewPfmt->interval.cy;
     CurSpaceBetween=NewPfmt->spaceBetweenLines;
@@ -1050,10 +900,6 @@ Bool WriteRtfParaFmt(struct StrRtfOut far *rtf,CEDParagraph* NewPfmt,CEDParagrap
 	CurTbw=NewPfmt->topBrdrWidth;
 	CurBbw=NewPfmt->bottomBrdrWidth;
 	CurBrdrBtw=NewPfmt->brdrBtw;
-    // terminate the previous para frame text box
-//    if (PrevParaFID>0 && PrevParaFID!=CurParaFID && ParaFrame[PrevParaFID].flags&PARA_FRAME_TEXT_BOX) {
-//       if (!WritePfObjectTail(w,rtf,PrevFID)) return FALSE;
-//    }
 
     // check for default para
     if ( CurLeftIndent==0 && CurRightIndent==0 && CurFirstIndent==0
@@ -1079,32 +925,9 @@ Bool WriteRtfParaFmt(struct StrRtfOut far *rtf,CEDParagraph* NewPfmt,CEDParagrap
        PrevLeftIndent=PrevRightIndent=PrevFirstIndent/*=PrevTabId=PrevParaFID*/=0;
        PrevSpaceBefore=PrevSpaceAfter=PrevSpaceBetween=PrevSpaceBetweenMult=0;
 	   PrevAlignment=TP_LEFT_ALLIGN;
-//       PrevFlags=0;
-//       PrevParaSID=0;
     }
 
 
-//    // check if style id needs to be written
-//    if (CurParaSID!=PrevParaSID || reset) {
-//       if (!WriteRtfControl(w,rtf,"s",PARAM_INT,CurParaSID)) return FALSE;
-//    }
-
-
-    // check if tab id needs to be written
-//    if (CurTabId!=PrevTabId || reset) {
-//       // write tab position
-//       if (!WriteRtfTab(w,rtf,CurTabId)) return FALSE;
-
-       // force writing of other parameters
-//       PrevFirstIndent=PrevLeftIndent=PrevRightIndent=0;
-//       PrevSpaceBefore=PrevSpaceAfter=PrevSpaceBetween=0;
-//       PrevFlags=0;
-//    }
-
-    // write any paragraph bullets
-//    if (CurFlags&BULLET && (reset || !(PrevFlags&BULLET))) {
-//       if (!WriteRtfBullet(w,rtf)) return FALSE;
-//    }
 
     // check if para border specification need to be written
     if (rtf->reset ||CurLbt!=PrevLbt ||CurRbt!=PrevRbt ||CurTbt!=PrevTbt
@@ -1116,60 +939,9 @@ Bool WriteRtfParaFmt(struct StrRtfOut far *rtf,CEDParagraph* NewPfmt,CEDParagrap
 
        // force writing of other parameters
        PrevFirstIndent=PrevLeftIndent=PrevRightIndent=PrevSpaceBetweenMult=0;
-//       PrevFlags=0;
     }
 
     // check if para frame specification need to be written
-/*    if ((reset || CurParaFID!=PrevParaFID) && CurParaFID>0) {
-       if (ParaFrame[CurParaFID].flags&PARA_FRAME_OBJECT) {
-          // write object frame header
-          if (!BeginRtfGroup(w,rtf)) return FALSE;   // begin 'do' group
-          if (!WriteRtfControl(w,rtf,"do",PARAM_NONE,0)) return FALSE;
-          if (!(ParaFrame[CurParaFID].flags&PARA_FRAME_HPAGE) && !WriteRtfControl(w,rtf,"dobxmargin",PARAM_NONE,0)) return FALSE;
-          if ((ParaFrame[CurParaFID].flags&PARA_FRAME_HPAGE) && !WriteRtfControl(w,rtf,"dobxpage",PARAM_NONE,0)) return FALSE;
-          if (!(ParaFrame[CurParaFID].flags&PARA_FRAME_VPAGE) && !WriteRtfControl(w,rtf,"dobypara",PARAM_NONE,0)) return FALSE;
-          if ((ParaFrame[CurParaFID].flags&PARA_FRAME_VPAGE) && !WriteRtfControl(w,rtf,"dobypage",PARAM_NONE,0)) return FALSE;
-          if (!WriteRtfControl(w,rtf,"dodhgt",PARAM_INT,12288+ParaFrame[CurParaFID].y)) return FALSE;     // z order
-
-          // write the frame object type
-          if (ParaFrame[CurParaFID].flags&PARA_FRAME_TEXT_BOX) {
-             if (!WriteRtfControl(w,rtf,"dptxbx",PARAM_NONE,0)) return FALSE;  // text box
-             if (!WriteRtfControl(w,rtf,"dptxbxmar",PARAM_INT,ParaFrame[CurParaFID].margin)) return FALSE;  // text box
-             if (!BeginRtfGroup(w,rtf)) return FALSE;   // begin the text group
-             if (!WriteRtfControl(w,rtf,"dptxbxtext",PARAM_NONE,0)) return FALSE;  // text box
-          }
-          else if (ParaFrame[CurParaFID].flags&PARA_FRAME_LINE) {
-             if (!WriteRtfControl(w,rtf,"dpline",PARAM_NONE,0)) return FALSE;  // text box
-             WritePfObjectTail(w,rtf,NewFID);
-          }
-          else if (ParaFrame[CurParaFID].flags&PARA_FRAME_RECT) {
-             if (!WriteRtfControl(w,rtf,"dprect",PARAM_NONE,0)) return FALSE;  // text box
-             WritePfObjectTail(w,rtf,NewFID);
-          }
-       }
-       else {             // write text frame header
-          // write the additional para border information
-          int margin=ParaFrame[CurParaFID].margin;
-          if (margin<0) margin=0;
-          if (!WriteRtfControl(w,rtf,"brsp",PARAM_INT,margin)) return FALSE;
-
-          // write the frame information
-          if      ((ParaFrame[CurParaFID].flags&PARA_FRAME_VPAGE) && !WriteRtfControl(w,rtf,"pvpg",PARAM_NONE,0)) return FALSE;
-          else if ((ParaFrame[CurParaFID].flags&PARA_FRAME_VMARG) && !WriteRtfControl(w,rtf,"pvmrg",PARAM_NONE,0)) return FALSE;
-          else if (!(ParaFrame[CurParaFID].flags&(PARA_FRAME_VPAGE|PARA_FRAME_VMARG)) && !WriteRtfControl(w,rtf,"pvpara",PARAM_NONE,0)) return FALSE;
-
-          if (!(ParaFrame[CurParaFID].flags&PARA_FRAME_HPAGE) && !WriteRtfControl(w,rtf,"phmrg",PARAM_NONE,0)) return FALSE;
-          if ((ParaFrame[CurParaFID].flags&PARA_FRAME_HPAGE) && !WriteRtfControl(w,rtf,"phpg",PARAM_NONE,0)) return FALSE;
-          if (!WriteRtfControl(w,rtf,"posx",PARAM_INT,ParaFrame[CurParaFID].x)) return FALSE;
-          if (!WriteRtfControl(w,rtf,"posy",PARAM_INT,ParaFrame[CurParaFID].ParaY)) return FALSE;
-          if (!WriteRtfControl(w,rtf,"absh",PARAM_INT,ParaFrame[CurParaFID].MinHeight)) return FALSE;
-          if (!WriteRtfControl(w,rtf,"absw",PARAM_INT,ParaFrame[CurParaFID].width)) return FALSE;
-          if (!WriteRtfControl(w,rtf,"dxfrtext",PARAM_INT,ParaFrame[CurParaFID].DistFromText)) return FALSE;
-          if (!WriteRtfControl(w,rtf,"dfrmtxtx",PARAM_INT,ParaFrame[CurParaFID].DistFromText)) return FALSE;
-          if (!WriteRtfControl(w,rtf,"dfrmtxty",PARAM_INT,0)) return FALSE;
-       }
-    }
-*/
     // compare and write indents
     if (CurFirstIndent!=PrevFirstIndent&&CurFirstIndent>=0) {
        if (!WriteRtfControl(rtf,"fi",PARAM_INT,CurFirstIndent)) return FALSE;
@@ -1213,7 +985,6 @@ Bool WriteRtfParaFmt(struct StrRtfOut far *rtf,CEDParagraph* NewPfmt,CEDParagrap
     // compare and write double spacing
     if (PrevSpaceBetweenMult!=CurSpaceBetweenMult/* && CurSpaceBetween==PrevSpaceBetween*/) {
        if (CurSpaceBetweenMult)   {
-//           result=WriteRtfControl(w,rtf,"sl",PARAM_INT,480);
            result=WriteRtfControl(rtf,"slmult",PARAM_INT,1);
        }
        else
@@ -1424,51 +1195,6 @@ Bool WriteRtfRow(struct StrRtfOut far *rtf, CEDParagraph* NewCell,CEDParagraph *
     // write border
 //dont write borders, since they overlap with information about cell boundaries. even in a quite strange manner.
 //(if we put all boundaries near every line, they will appear near table only
-/*    if (td->topBrdrType>0) {
-       if (!WriteRtfControl(rtf,"trbrdrt",PARAM_NONE,0)) return FALSE;
-	   if(td->topBrdrType==1)
-		if (!WriteRtfControl(rtf,"brdrs",PARAM_NONE,0)) return FALSE;
-       if (td->topBrdrWidth>=0)
-	   {
-		if (!WriteRtfControl(rtf,"brdrw",PARAM_INT,td->topBrdrWidth)) return FALSE;
-	   }
-	   else
-		if (!WriteRtfControl(rtf,"brdrw",PARAM_INT,4)) return FALSE;
-    }
-    if (td->bottomBrdrType>0) {
-       if (!WriteRtfControl(rtf,"trbrdrb",PARAM_NONE,0)) return FALSE;
-	   if(td->bottomBrdrType==1)
-		if (!WriteRtfControl(rtf,"brdrs",PARAM_NONE,0)) return FALSE;
-       if (td->bottomBrdrWidth>=0)
-	   {
-		if (!WriteRtfControl(rtf,"brdrw",PARAM_INT,td->bottomBrdrWidth)) return FALSE;
-	   }
-	   else
-		if (!WriteRtfControl(rtf,"brdrw",PARAM_INT,4)) return FALSE;
-    }
-    if (td->leftBrdrType>0) {
-       if (!WriteRtfControl(rtf,"trbrdrl",PARAM_NONE,0)) return FALSE;
-	   if(td->leftBrdrType==1)
-		if (!WriteRtfControl(rtf,"brdrs",PARAM_NONE,0)) return FALSE;
-       if (td->leftBrdrWidth>=0)
-	   {
-		if (!WriteRtfControl(rtf,"brdrw",PARAM_INT,td->leftBrdrWidth)) return FALSE;
-	   }
-	   else
-		if (!WriteRtfControl(rtf,"brdrw",PARAM_INT,4)) return FALSE;
-    }
-    if (td->rightBrdrType>0) {
-       if (!WriteRtfControl(rtf,"trbrdrr",PARAM_NONE,0)) return FALSE;
-	   if(td->rightBrdrType==1)
-		if (!WriteRtfControl(rtf,"brdrs",PARAM_NONE,0)) return FALSE;
-       if (td->rightBrdrWidth>=0)
-	   {
-		if (!WriteRtfControl(rtf,"brdrw",PARAM_INT,td->rightBrdrWidth)) return FALSE;
-	   }
-	   else
-		if (!WriteRtfControl(rtf,"brdrw",PARAM_INT,4)) return FALSE;
-    }
-*/
     // write the cell information
     for (int cl=0;cl<td->numOfCells;cl++)
 	{
@@ -1692,13 +1418,8 @@ Bool PutRtfHexChar(struct StrRtfOut far *rtf,uchar CurChar)
 Bool WriteRtfMetafile(struct StrRtfOut far *rtf,int pict)
 {
    long l;//,bmHeight,bmWidth;
-//   HGLOBAL hMem;
    uchar *pMem;
    Bool result=TRUE;
-
-   // get picture height/width
-//   bmHeight=ScrToTwipsY(TerFont[pict].bmHeight);  // picture height in twips
-//   bmWidth=ScrToTwipsX(TerFont[pict].bmWidth);    // picture width in twips
 
    if (!BeginRtfGroup(rtf)) return FALSE;     // begin current picture
    if (!WriteRtfControl(rtf,"pict",PARAM_NONE,0)) return FALSE;      // write picture group control
@@ -1714,25 +1435,9 @@ Bool WriteRtfMetafile(struct StrRtfOut far *rtf,int pict)
    // write picture width
 //   if (bmWidth>0) {
       if (!WriteRtfControl(rtf,"picwgoal",PARAM_INT,rtf->page->picsTable[pict].pictGoal.cx)) return FALSE;  // write picture format
-      //if (!WriteRtfControl(w,rtf,"picwgoal",PARAM_INT,(int)(bmWidth) )) return FALSE;  // write picture format
-      //if (!WriteRtfControl(w,rtf,"picscalex",PARAM_INT,(int)(((long)TerFont[pict].PictWidth*100*20)/bmWidth))) return FALSE;
-//   }
-/*   else {
-      if (!WriteRtfControl(rtf,"picwgoal",PARAM_INT,(int)(TerFont[pict].PictWidth*20) )) return FALSE;  // write picture format
-      if (!WriteRtfControl(rtf,"picscalex",PARAM_INT,100)) return FALSE;  // write picture format
-   }
-*/
    // write picture height
 //   if (bmHeight>0) {
       if (!WriteRtfControl(rtf,"pichgoal",PARAM_INT,rtf->page->picsTable[pict].pictGoal.cy)) return FALSE;  // write picture format
-      //if (!WriteRtfControl(w,rtf,"pichgoal",PARAM_INT,(int)(bmHeight) )) return FALSE;  // write picture format
-      //if (!WriteRtfControl(w,rtf,"picscaley",PARAM_INT,(int)(((long)TerFont[pict].PictHeight*100*20)/bmHeight))) return FALSE;
-//   }
-/*   else {
-      if (!WriteRtfControl(rtf,"pichgoal",PARAM_INT,(int)(TerFont[pict].PictHeight*20))) return FALSE;  // write picture format
-      if (!WriteRtfControl(rtf,"picscaley",PARAM_INT,100)) return FALSE;
-   }
-*/
 
    // write picture alignment
    if (!WriteRtfControl(rtf,"sspicalign",PARAM_INT,rtf->page->picsTable[pict].pictAlign )) return FALSE;  // write picture format
@@ -1745,12 +1450,6 @@ Bool WriteRtfMetafile(struct StrRtfOut far *rtf,int pict)
       result=PutRtfHexChar(rtf,pMem[l]);
       if (!result) break;
    }
-
-   // recreate the metafile, this calls unlocks and releases the buffer
-//   GlobalUnlock(hMem);
-//   if ( NULL==(TerFont[pict].hMeta=TerSetMetaFileBits(hMem)) ){
-//      return PrintError(w,MSG_ERR_META_RECREATE,"WriteRtfMetafile");
-//   }
 
    if (!EndRtfGroup(rtf)) return FALSE;       // end current picture
    return result;
@@ -1862,7 +1561,6 @@ int ReadRtfFontTable(struct StrRtfOut far *rtf,int * maxFontNum)//PTERWND w,stru
     int    len,FontId,CurFont,ControlGroupLevel=0,CurGroupLevel,WordLen;
     Bool   ExtractingName,NameWordRead;
 	int maxNum=-1;
-//    font=rtf->font;
     ControlGroupLevel=rtf->GroupLevel=2;
 	memset(&font,0,sizeof(font));
 	font.FontId=-1;
@@ -1902,26 +1600,8 @@ int ReadRtfFontTable(struct StrRtfOut far *rtf,int * maxFontNum)//PTERWND w,stru
 
        // get the rtf font table slot
 /*       if (FontId<MAX_RTF_SEQ_FONTS)*/ CurFont=FontId;  // lower numbers are stored sequentially
-/*       else {
-          if (MaxRtfFonts<MAX_RTF_SEQ_FONTS) CurFont=MAX_RTF_SEQ_FONTS;
-          else for (CurFont=MAX_RTF_SEQ_FONTS;CurFont<MaxRtfFonts;CurFont++) if (!(font[CurFont].InUse)) break;
-       }
-*/
        if (CurFont<0/* || CurFont>=MAX_RTF_FONTS*/) return RTF_SYNTAX_ERROR;
 
-/*       if (CurFont>=MaxRtfFonts) {    // allocate
-          int NewMaxRtfFonts=CurFont+50;
-          if (NewMaxRtfFonts>=MAX_RTF_FONTS) NewMaxRtfFonts=MAX_RTF_FONTS-1;
-          if (NewMaxRtfFonts<(CurFont+1))    NewMaxRtfFonts=CurFont+1;
-
-          if (NULL==(rtf->font=(struct StrRtfFont far *)OurRealloc(rtf->font,sizeof(struct StrRtfFont)*NewMaxRtfFonts))) {
-             PrintError(w,MSG_OUT_OF_MEM,"ReadRtfFontTable");
-             return RTF_SYNTAX_ERROR;
-          }
-          FarMemSet(&(rtf->font[MaxRtfFonts]),0,sizeof(struct StrRtfFont)*(NewMaxRtfFonts-MaxRtfFonts));  // initialize with zeros
-          MaxRtfFonts=NewMaxRtfFonts;
-       }
-*/
        // initialize the rtf font table slot
 //       font[CurFont].InUse=TRUE;
        font.FontId=FontId;
@@ -2028,7 +1708,6 @@ static int ReadRtfWord(struct StrRtfOut far *rtf)
 	char TempString[MAX_WIDTH+1];
     int  len,i,j,k,temp,GroupLevel;
     Bool SpecialChar,NumParamFound,NumFound;
-//    Bool IgnoreSlash=rtf->flags&RFLAG_IGNORE_SLASH;
 
     if (rtf->eof) return FALSE; // end of file
 
@@ -2131,7 +1810,6 @@ static int ReadRtfWord(struct StrRtfOut far *rtf)
 
             default:        // control word found
               if (rtf->IsControlWord) { // a control word already active
-//                 wsprintf(NULL,line,"Cannot understand this RTF syntax!",MB_OK);
                  rtf->eof=TRUE;
                  return FALSE;
               }
@@ -2220,7 +1898,6 @@ static int ReadRtfWord(struct StrRtfOut far *rtf)
     }
 
     if (i==0) {
-        // wsprintf(NULL,rtf->CurWord,"Cannot understand this RTF control word!",MB_OK);
         rtf->eof=TRUE;
         return FALSE;
     }
@@ -2234,11 +1911,9 @@ static int ReadRtfWord(struct StrRtfOut far *rtf)
     lstrcpy(TempString,rtf->param);              // copy to data segment
     if (lstrlen(TempString)>0) {
        rtf->IntParam=atoi(TempString);           // number in integer format
-//       rtf->DoubleParam=strtod(TempString,NULL); // number in double format
     }
     else {
        rtf->IntParam=1;                         // a TRUE value
-//       rtf->DoubleParam=1;
     }
 
     // increment number of control words in the group
@@ -2311,25 +1986,17 @@ Bool GetRtfChar(struct StrRtfOut far *rtf)
     if (rtf->StackLen>0) {
        rtf->StackLen--;
        rtf->CurChar=rtf->stack[rtf->StackLen];
-//       rtf->FilePos++;       // advance file position
        return TRUE;
     }
 
     // read from the file
     rtf->eof=FALSE;
-//    if (rtf->hFile) {
        if (rtf->TextIndex<rtf->oldFileLen) {  // read from the temporary buffer
           rtf->CurChar=rtf->oldFile[rtf->TextIndex];
           (rtf->TextIndex)++;
-//          rtf->FilePos++;    // advance file position
           return TRUE;
        }
 
-       // read more characters from the file
-//       rtf->TextLen=_lread(rtf->hFile,rtf->text,MAX_WIDTH);
-//       if (rtf->TextLen==HFILE_ERROR) return PrintError(w,MSG_ERR_FILE_READ,"RTF input file.");
-
-//       if (rtf->TextLen==0)
 	   else
 	   {
           rtf->eof=TRUE;
@@ -2387,7 +2054,6 @@ Bool WriteRtfParaBorder(struct StrRtfOut far *rtf, CEDParagraph * para)
 	   else
 		   if (!WriteRtfControl(rtf,"brdrw",PARAM_INT,4)) return FALSE;
 
-//       if (CurFlags&PARA_BOX_DOUBLE && !WriteRtfControl(w,rtf,"brdrdb",PARAM_NONE,0)) return FALSE;
        if (/*!(CurFlags&PARA_BOX_DOUBLE) &&*/ !WriteRtfControl(rtf,GetLiteralBorderType(para->leftBrdrType),PARAM_NONE,0)) return FALSE;
     }
     else {
@@ -2478,25 +2144,6 @@ Bool WriteRtfColor(struct StrRtfOut far *rtf,Bool head)
        }
     }
     // scan the stylesheet table
-/*    for (i=0;i<TotalSID;i++) {
-       // fill the text foreground color
-       for (j=0;j<TotalColors;j++) {                        // scan the color table
-          if (StyleId[i].TextColor==color[j].color) break;  // color found
-       }
-       if (j==TotalColors && TotalColors<MAX_RTF_COLORS) {
-          color[TotalColors].color=StyleId[i].TextColor;
-          TotalColors++;
-       }
-       // fill the text foreground color
-       for (j=0;j<TotalColors;j++) {                         // scan the color table
-          if (StyleId[i].TextBkColor==color[j].color) break; // color found
-       }
-       if (j==TotalColors && TotalColors<MAX_RTF_COLORS) {
-          color[TotalColors].color=StyleId[i].TextBkColor;
-          TotalColors++;
-       }
-    }
-*/
     rtf->TotalColors=TotalColors;                           // total number of colors in the table
 
     // write the color table
@@ -2504,7 +2151,6 @@ Bool WriteRtfColor(struct StrRtfOut far *rtf,Bool head)
 	{
 		if (!BeginRtfGroup(rtf)) return FALSE;      // begin color group
 		if (!WriteRtfControl(rtf,"colortbl",PARAM_NONE,0)) return FALSE;
-//		if (!WriteRtfText(rtf,";",1)) return FALSE; // write the default color
 	}
     for (i=oldColors;i<TotalColors;i++)
 	{                  // write colors from the font table
@@ -2543,7 +2189,6 @@ int ReadRtfColorTable(struct StrRtfOut far *rtf)
     for (i=0;i<MAX_RTF_COLORS;i++) color->color=-1;   // initialize colors
 
     ControlGroupLevel=rtf->GroupLevel=2;
-//    rtf->IgnoreCrLfInControlWord=TRUE;     // ignore cr/lf in control word
 
     while (TRUE) {
        // get color number
@@ -2574,8 +2219,6 @@ int ReadRtfColorTable(struct StrRtfOut far *rtf)
           if (lstrcmpi(rtf->CurWord,";")==0) CurColor++;                   // next color begins
        }
     }
-
-//    rtf->IgnoreCrLfInControlWord=FALSE;       // reset this flag
 
     return 0;                 // successful
 }

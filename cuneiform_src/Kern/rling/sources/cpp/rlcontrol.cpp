@@ -70,7 +70,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 // для скидывания с мозгов в файл
-//#define RLING_DUMP
 #ifdef RLING_DUMP
   #include "PumaMemoryToFileDumper.h"
 #endif
@@ -519,7 +518,6 @@ Bool32 SpellChecker::CorrectHypWord(CSTR_rast BegF, CSTR_rast EndF, uint32_t * p
 		 mcEderator.AddWord(BegS, EndS, (puchar)pLanguageS)    )
 	{
 		// Это уже делается в CheckED
-		//PumaMemoryToFileDumper Dmp(mcEderator.GetEdPool(), mcEderator.GetEdPoolSize(), "RLingMakeHypWord.ed");
 
 		if ( CheckED(mcEderator.GetEdPool(), mcEderator.GetEdOutPool(), mcEderator.GetEdPoolSize(), &wSizeOut, &iOut, mcEderator.GetEdOutPoolCapacity()) )
 		{

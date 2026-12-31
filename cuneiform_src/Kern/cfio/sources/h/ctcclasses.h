@@ -223,9 +223,6 @@ public:
 	uint32_t             DecreaseContentsCounter() { return --wContensCounter; };
 	DiskFileRecord *    GetStorage() { return pStorageFile; };
 	char*             GetStorageFolder() { return pcFolder; };
-//	Handle             EnumItemContents(Handle Item = NULL);
-//	Bool32             DeleteItemFromStorage(Handle Item);
-//	Bool32             AddItemToStorage(Handle hNewItem, uint32_t wID = 0, uint32_t wNewSize = 0);
 
 private:
 	Handle             AcceptFile(DiskFileRecord * File) { return (pStorageFile = File)->GetFileHandle(); };

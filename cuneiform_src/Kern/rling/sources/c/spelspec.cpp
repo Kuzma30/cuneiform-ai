@@ -65,7 +65,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   #include "speldefs.h"
   #include "spelfunc.h"
   #include "tigeremulate.h"
-//  #include "iolib.h"
 
 
 constexpr auto SP_ABC_NO = 12;
@@ -156,8 +155,6 @@ int16_t check_art_dict (char word[], int16_t * wordlth, int16_t * vockind)
                          *body_b = _2cap (*p);
   *body_b = 0;
 
- /*for ( no= (strcmp ( CapWord, word) != 0 ) ? 2 : 0; no<SP_ABC_NO; no++ )*/
-
  /** Do not forget about Latyn **/
 
  /** The first (0) triple is always main dictionary prefs - postfs */
@@ -177,7 +174,6 @@ int16_t check_art_dict (char word[], int16_t * wordlth, int16_t * vockind)
           {
             if(*body_e != *p ) break;
           }
-    /*     if((!*p) && lth)                   Lepik -- 08/06/92 04:30pm  */
     /*                                                                   */
     /* This restriction prohibits 1st and 2nd.                             */
 
@@ -218,7 +214,6 @@ int16_t test_apppostrof (uchar word[],SWORD *wrd, int16_t *l, int16_t *r)
 
   for ( apf  = 0; apf < wrd -> lth; apf++)
         if (CapWord[apf] == 0x27)             break;
-    //  if (wrd ->pos[apf] ->type_sp & T_APF)             break;
   if (apf == wrd -> lth)
 				             	                        return FALSE;
 
@@ -237,7 +232,6 @@ int16_t test_apppostrof (uchar word[],SWORD *wrd, int16_t *l, int16_t *r)
 
   for ( i  = wrd -> lth -1; i >apf; i--)
         if (CapWord[i] == 0x27)             break;
-      //if (wrd ->pos[i] ->type_sp & T_APF)                  break;
 
   if ( (i == apf) && *l)                             return TRUE;
 

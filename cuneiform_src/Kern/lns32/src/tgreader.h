@@ -61,8 +61,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    #  include "lnslang.h"
 	#endif
 
-//	_TYPEDEFFAR( ImageLineReader );
-
 	#ifndef __ERROBJ_H
 	#	include "errobj.h"
 	#endif

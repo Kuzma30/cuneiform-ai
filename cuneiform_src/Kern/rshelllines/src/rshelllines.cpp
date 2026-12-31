@@ -89,7 +89,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 constexpr auto RSL_AboutLines_SizeMyBuff = 492000;
 constexpr auto RSL_AboutLines_SizeWorkMem = 180000;
 
-//#define     RSL_ERR_NO_MEMORY "Ошибка выделения памяти системой"
 constexpr auto RSL_ERR_NO_MEMORY = 1;
 #define     MAF_GALL_GPTR              0x0010
 thread_local static char       cCommentBuffer[CFIO_MAX_COMMENT];
@@ -99,7 +98,6 @@ thread_local static char *WorkMem = NULL;
 
 thread_local static uint16_t            gwHeightRC = 0;
 thread_local static uint16_t            gwLowRC = 0;
-//DVP DLine*             tempLine;
 
 
 typedef Bool32 (*FNPUMA_XSetTemplate)(Rect32 rect);
@@ -107,22 +105,6 @@ typedef Bool32 (*FNPUMA_XGetTemplate)(Rect32 *pRect);
 // RSPreProcessImage comes from rstuff.h (this file had a stale copy)
 
 Bool32 AboutLines (PRSPreProcessImage Image, Bool32 *BadScan, int32_t *ScanQual);
-
-//  Bool APIENTRY DllMain( HANDLE hModule,
-//                         uint32_t  ul_reason_for_call,
-//                         pvoid lpReserved
-//  				  )
-//  {
-//      switch (ul_reason_for_call)
-//      {
-//  	  case DLL_PROCESS_ATTACH:
-//   	  case DLL_THREAD_ATTACH:
-//        case DLL_THREAD_DETACH:
-//        case DLL_PROCESS_DETACH:
-//  	  break;
-//      }
-//      return TRUE;
-//  }
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //                     FindLineFrag
@@ -181,9 +163,6 @@ RSL_FUNC(Bool32) RSL_SetImportData(uint32_t dwType, void * pData)
     uint32_t nTeor = sizeof (RSPreProcessImage);
     CPAGE_block VerifyN = CPAGE_GetBlockFirst (*phCPage, RSL_VERLINE);//hPage, RSL_VERLINE);
     CPAGE_GetBlockData (*phCPage, VerifyN, RSL_VERLINE, Image, nTeor);
-//     uint32_t err32 = CPAGE_GetReturnCode ();
-//     if (err32)
-//         return FALSE;
 
     if( *Image->pgrc_line )
     {
@@ -205,8 +184,6 @@ RSL_FUNC(Bool32) RSL_SetImportData(uint32_t dwType, void * pData)
 
         }
     }
-
-    //CPAGE_DeleteBlock(&phCPage, VerifyN);
 
     return rc;
 }
@@ -291,7 +268,6 @@ Bool32 AboutLines (PRSPreProcessImage Image, Bool32 *BadScan, int32_t *ScanQual)
 			/*  1. Контроль.  */
 			if ((Image->pgneed_clean_line==NULL)&&(BadScan!=NULL))
 				break;
-				//return TRUE;
 
 			/*  2. Инициализация.  */
 			vMain = Buffer;
@@ -348,15 +324,6 @@ struct FictInterval
 	int32_t RelIndex;
 };
 
-
-// struct TieComp
-// {
-// 	int32_t LeftBorder;
-// 	int32_t RightBorder;
-// 	int32_t Weight;
-// 	Bool32 IsNoiseComp;
-// 	int32_t VoteResult;
-// };
 
 
 

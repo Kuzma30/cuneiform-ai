@@ -621,10 +621,6 @@ static int16_t  account_neighbors (int16_t x, int16_t y)
     int16_t Xwrk, Ywrk;
 
     counter = 0;
-/*****************************************************
-    for (i = 0; i < PATH_LEN; i++)
-	counter += IS_PIXEL(x+path_x[i],y+path_y[i]);
-*******************************************************/
 
     wmod8 = (shave_st.SHAVE_CELL->w+7)>>3;
     for (i = 0; i < PATH_LEN; i++)
@@ -697,22 +693,6 @@ static int16_t account_connect4_components (int16_t x, int16_t y)
 
     return (color_changes / 2);
 }
-/*
-
-static print_object (void)
-{
-    int16_t x, y;
-
-    for (y = 0; y < HEIGHT; y++)
-    {
-        for (x = 0; x < WIDTH; x++)
-	    putchar (PP ? account_neighbors (x, y) + '0': '.');
-        printf (": %2.2x%2.2x",   *R(0, y), *R(8, y));
-        printf (": %2.2x%2.2x\n", *F(0, y), *F(8, y));
-    }
-    getch ();
-}
-*/
 
 
 static int16_t Hall_algorithm (void)
@@ -963,7 +943,6 @@ int16_t shaving (int16_t method)
 	case 1: return (Guo_and_Hall_algorithm ());
 	case 2: return (Talalai_algorithm ());
 	case 3: return (Hall_algorithm ());
-/*	case 4: return (Karzanov_and_Komissarchik_algorithm ()); */
 	default: return -1;
     }
 }

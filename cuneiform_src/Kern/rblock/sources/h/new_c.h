@@ -57,15 +57,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef __NEW_C_H__
 #define __NEW_C_H__
 
-//#include <windows.h>
-
-//# include "iolib.h"
 # include "resource.h"
 # include "pumadef.h"
 # include "layout.h"
 # include "extract.h"
 # include "kernel.h"
-//# include "status.h"
 # include "ccom.h"
 # include "cpage.h"
 # include "newfunc.h"
@@ -90,7 +86,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # define MaxHeightOfLetter 100
 # define DIFFERENCE1  4  //3
 # define CONDITION1      700
-//# define BOUND 15
 # define BOUND 1
 ////////////////////////////////////////////////////////////////////////////////
 

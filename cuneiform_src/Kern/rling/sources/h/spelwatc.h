@@ -69,7 +69,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define V_POINT(a,b) (uchar *)(a+b)
 #define SET_VOC_ROOT(a) a
 
-/*typedef signed char * char*;*/
 /************************* Bitfield types *****************************/
 
 

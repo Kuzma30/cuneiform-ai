@@ -83,7 +83,6 @@ thread_local static puchar gpInputDIB = NULL;
 Bool32 BinariseImage()
 {
     Bool32 rc = TRUE;
-    //char * lpRecogName = NULL;
 
     if(InitPRGTIME())
         ProgressStart();
@@ -132,15 +131,6 @@ Bool32 BinariseImage()
 
             puma_pg.pRecogName = PUMA_IMAGE_BINARIZE;
         }
-
-        //              RCOLOR_SetProgress(rcolorStart,rcolorStep,rcolorFinish);
-        //              if(!RCOLOR_Convert(gpInputDIB,&gpRecogDIB))
-        //              {
-        //                      SetReturnCode_puma(RCOLOR_GetReturnCode());
-        //                      rc = FALSE;
-        //              }
-        //              else
-        //                      LDPUMA_CreateWindow(PUMA_IMAGE_BINARIZE,gpRecogDIB);
 
         RestorePRGTIME(prev);
     }
@@ -266,7 +256,6 @@ PUMA_FUNC(Bool32) PUMA_XOpenClbk(PUMAIMAGECALLBACK CallBack,const char * lpFileN
                 SetReturnCode_puma(CIMAGE_GetReturnCode());
                 rc = FALSE;
             }
-            //gpInputDIB = (puchar)pDIB;
         }
     }
     if(rc)
@@ -376,7 +365,6 @@ PUMA_FUNC(Bool32) PUMA_XPageAnalysis( )
     _CrtMemCheckpoint( &checkPt1 );
     _CrtMemDumpStatistics( &checkPt1 );
     _CrtDbgReport(_CRT_WARN, NULL, 0, NULL, "WARNING: Page Analysis.\n");
-    //	_CrtMemDumpAllObjectsSince(NULL);
 #endif
 
     rc = Layout(puma_pg.pRecogDIB);
@@ -405,9 +393,7 @@ PUMA_FUNC(Bool) PUMA_XFinalRecognition( )
     }
     else {
         if(rc) {
-            //                      PRGTIME prev = StorePRGTIME(20,100);
             rc = Recognize();
-            //                      RestorePRGTIME( prev );
         }
     }
     if(DonePRGTIME())
@@ -448,12 +434,6 @@ PUMA_FUNC(Bool32) PUMA_Save(CED_page hEdPage, const char * lpOutFileName, int32_
                 break;
     #endif
                     case PUMA_TORTF:
-                /*
-                            SetOptionsToFRMT();
-                            rc = RFRMT_SaveRtf((char*)lpOutFileName,lnCode);
-                            if(!rc)
-                                    SetReturnCode_puma(RFRMT_GetReturnCode());
-                                    */
                 if(bAppend)
                     rc = CED_MergeFormattedRtf((char*)lpOutFileName, puma_pg.hEdPage);
                 else
@@ -586,7 +566,6 @@ PUMA_FUNC(Bool32) PUMA_XSetTemplate(Rect32 rect)
         PAGEINFO           PInfo = {0};
 
         GetPageInfo(puma_pg.hCPAGE,&PInfo);
-        //		PInfo.status &= ~(PINFO_USERTEMPLATE | PINFO_AUTOTEMPLATE);
         PInfo.status &= ~3;
         if(rect.left<0 && rect.right<0 &&
            rect.bottom<0 && rect.top<0)

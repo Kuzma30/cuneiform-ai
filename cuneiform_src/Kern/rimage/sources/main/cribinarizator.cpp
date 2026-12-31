@@ -579,7 +579,6 @@ Bool32 Binarizer::PrepareIndexTable(PCTDIB pDIB)
 
 }
 
-//#include <math.h>
 uchar Binarizer::IndexPalleteToGray(PCTDIBRGBQUAD pQuad)
 {
 	float b = ((float)(pQuad->rgbBlue) * 70 ) / 255;

@@ -208,7 +208,6 @@ void NegRecog(CPAGE_page hCPage,NegativeList** proot,int& nRC,int skew)
    {
     if( NegGetRaster(hCPage,pN[j],&rec,vertical) )
     {
-     //         if (vertical) TurnOverNeg(&rec);
               for(turn=0; turn<2; turn++)
               {
 
@@ -220,10 +219,6 @@ void NegRecog(CPAGE_page hCPage,NegativeList** proot,int& nRC,int skew)
                      prob1[turn] += NegRecControl((int)vs[j].Alt[0].Prob);
 
                    }
-     //	  if( !(RSTR_RecogOneLetter_all (&rec,Alf, &(vs[j]),(int32_t)(2)) ) )
-     //            Prob[2]=0;
-     //	  else
-     //		  Prob[2]=vs[j].Alt[0].Prob;
      	          if( !(RSTR_RecogOneLetter_all (&rec,Alf, &(vs[j]),(int32_t)(0)) ) )
                      Prob[0]=0;
      	          else
@@ -242,17 +237,6 @@ void NegRecog(CPAGE_page hCPage,NegativeList** proot,int& nRC,int skew)
               vs[j].Alt[0].Prob=(uchar)( ((int)(Prob[0])+(int)(Prob[1])/*+(int)(Prob[2])*/)/2/*3*/);
 
 
-     	  /*else
-     	  {
-     		  vs[j].lnAltMax =uvs[j].lnAltMax;
-     		  vs[j].lnAltCnt=uvs[j].lnAltCnt;
-     		  for(int alt=0;alt<uvs[j].lnAltCnt;alt++)
-     		  {
-     			  vs[j].Alt[alt].Code=uvs[j].Alt[alt].Code[0];
-                   vs[j].Alt[alt].Prob=uvs[j].Alt[alt].Prob;
-     		  }
-
-     	  }*/
     }
     else
        vs[j].Alt[0].Prob=0;
@@ -275,89 +259,11 @@ void NegRecog(CPAGE_page hCPage,NegativeList** proot,int& nRC,int skew)
    for(j=1;j<nN;j++)
    {
     prec+=NegRecControl(vs[j].Alt[0].Prob);
-/*    if( (pN[j].left-pN[j-1].right)>(medium_w/2)*3+2)
-	{
-		NegPutLetter(result.data(),len_result,vs[j].Alt[0],TRUE);
-		if( (pN[j].right-pN[j].left+1>(pN[j].bottom-pN[j].top+1)*2) && (pN[j].bottom-pN[j].top+1<medium_h/2) )
-			result[len_result-1]='-';
-		if( (pN[j].top<pN[j-1].top) && (pN[j].bottom-pN[j].top+1<medium_h/2) )
-		{
-				len_result--;
-				if( IfExistI(vs[j-1]) )
-				 result[len_result-1]=256+'Й';
-		}
-		if((pN[j].bottom-pN[j].top+1<(medium_h/3)*2)&&( (result[len_result-1]=='I')||(result[len_result-1]=='|')||((result[len_result-1]=='?') && (IfExistDef(vs[j]))) ) )
-			result[len_result-1]=',';
-	}
-    else
-	{
-		NegPutLetter(result.data(),len_result,vs[j].Alt[0],FALSE);
-		if( (pN[j].right-pN[j].left+1>(pN[j].bottom-pN[j].top+1)*2) && (pN[j].bottom-pN[j].top+1<medium_h/2) )
-			result[len_result-1]='-';
-		if( (pN[j].top<pN[j-1].top) && (pN[j].bottom-pN[j].top+1<medium_h/2) )
-		{
-				len_result--;
-				if( IfExistI(vs[j-1]) )
-				 result[len_result-1]=256+'Й';
-		}
-		if((pN[j].bottom-pN[j].top+1<(medium_h/3)*2)&&( (result[len_result-1]=='I')||(result[len_result-1]=='|')||((result[len_result-1]=='?') && (IfExistDef(vs[j]))) ) )
-			result[len_result-1]=',';
-	}*/
    }
    r=1;
    (now->neg).p_rec+=prec/(double)(nN);
   }
 
-/*   for(j=1;j<nN;j++)
-   {
-
-    if(result[r]!='?')
-    {
-	  if(result[r]!=' ')
-	  {
-       if(result[r]=='|')
-		   result[r]='I';
-	   if(Language==7)
-	   {
-		   if( ((result[r-1]==256+'ь')||(result[r-1]==256+'Ь'))&&((result[r]=='I' )||(result[r]=='i')||(result[r]=='1')||(result[r]=='l')) )
-		   {
-			   if(result[r-1]==256+'ь')
-				   result[r-1]=256+'ы';
-			   else
-				   result[r-1]=256+'Ы';
-			   NegMoveResult(result.data(),len_result,r);
-			   r--;
-		   }
-		   if( (result[r-1]!=' ')&&(result[r-1]!='?')&&(!(IfGl(result[r-1])))&&(result[r]==256+'Д') )
-		   {
-		    if(IfExistA(vs[j]))
-			{
-			 if(j<nN-1)
-			 {
-				if(!(IfGl(result[r+1])))
-				result[r]=256+'А';
-			 }
-			 else
-				 result[r]=256+'А';
-			}
-		   }
-       }
-
-	    if( (pN[j].right-pN[j].left+1>pN[j].bottom-pN[j].top+1) && (result[r]=='I') )
-		   result[r]='-';
-        r++;
-
-	  }
-      else
-	  {
-		  j--;
-		  r++;
-	  }
-    }
-    else
-	   r++;
-   }
-*/
 //Andrey
   (now->neg).Flags = 0;
   if (vertical)
@@ -379,8 +285,6 @@ void NegRecog(CPAGE_page hCPage,NegativeList** proot,int& nRC,int skew)
 
 
   }
-//  if((now->neg).rot.pmasp)
-//   DeleteRotateMas(&((now->neg).rot.pmasp),&((now->neg).rot.begx),&((now->neg).rot.movey),&((now->neg).rot.flmovey),&((now->neg).rot.hi));
   if(!(now->neg).nRc)
   {
 	  temp=now;
@@ -782,7 +686,6 @@ Bool NegGetRaster(CPAGE_page hCPage,Rect16 N,RecRaster* rec,Bool vert)
 
 void TurnOverNeg(RecRaster rec, uchar* Raster)
 {
-//   int wide = (*rec).lnPixWidth;
     int hwide = rec.lnPixHeight;
     int bytewide = 8;
     for(int i=0; i<hwide/2; i++)
@@ -933,43 +836,6 @@ CCOM_handle GetNegCCOM(CPAGE_page hCPage,Rect16* pRc,int i)
  if(REXCExtraDIB(Control,(uchar*)(lpDIB),pRc[i].left,pRc[i].top,pRc[i].right-pRc[i].left+1,pRc[i].bottom-pRc[i].top+1))
     return REXCGetContainer();
  return 0;
-/*
- uchar* pmasp;
- if(!GetMasP(&(pRc[i]),&pmasp))
-	 return 0;
-
- if( pRc[i].bottom-pRc[i].top > pRc[i].right-pRc[i].left )
- {
-	  min_h=min_let_w;
-	  min_w=min_let_h;
-	  max_w=pRc[i].right-pRc[i].left+1;
-	  max_h=max_w*2;
-
- }
- else
- {
-      min_h=min_let_h;
-	  min_w=min_let_w;
-	  max_h=pRc[i].bottom-pRc[i].top+1;
-	  max_w=max_h*2;
- }
-
- int bytewide=(pRc[i].right-pRc[i].left+8)/8;
- Bool fotomet=FALSE;
- Bool RevOv=TRUE;
-
- Control.MinCompHei=min_h;
- Control.MinCompWid=min_w;
- Control.MaxCompHei=max_h+1;
- Control.MaxCompWid=bytewide*8;
- Control.MaxScale=0;
- Control.Control=Ex_ExtraComp|Ex_EvnRecog;
-
-
- if(REXCExtra(Control,pmasp,bytewide,RevOv,bytewide*8,pRc[i].bottom-pRc[i].top+1,(DPIX*10000)/254,(DPIY*10000)/254,0,0,0,0,fotomet))
-    return REXCGetContainer();
- return 0;
- */
 }
 
 void SortLetter(Rect16 *pRc,int n,Bool vert)

@@ -64,7 +64,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*  Назначение :                                                                                   */
 /*-------------------------------------------------------------------------------------------------*/
 #include <stdio.h>
-/*#include <windows.h>*/
 /*  interface our-other  */
 #include "lnsdefs.h"
 #include "rsdefines.h"

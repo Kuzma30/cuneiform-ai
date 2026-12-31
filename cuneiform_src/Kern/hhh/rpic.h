@@ -60,11 +60,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef __GLOBUS_H
 #include "globus.h"
 #endif
-/*
-#ifndef __RECDEFS_H
-   #include "recdefs.h"
-#endif
-*/
 #ifdef __RPIC__
   #define RPIC_FUNC  FUN_EXPO
 #else
@@ -92,12 +87,6 @@ typedef enum
 #define DEC_FUN(a,b,c) typedef a (*FN##b)c; RPIC_FUNC(a) b c
 DEC_FUN(Bool32, RPIC_SearchPictures,(CCOM_handle hCCOM, CCOM_handle hCCOM_big,CPAGE_page hCPAGE));
 #undef DEC_FUN
-
-/*
-typedef void   (*FNRPIC_ProgressStart)( void );
-typedef	Bool32 (*FNRPIC_ProgressStep)(uint32_t perc);
-typedef	void   (*FNRPIC_ProgressFinish)( void );
-*/
 
 struct _RPIC_Comp_Rect
 {

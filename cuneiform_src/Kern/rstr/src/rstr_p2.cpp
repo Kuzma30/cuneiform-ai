@@ -58,13 +58,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
  #include <stdlib.h>
  #include <sys/stat.h>
-/* #include <io.h>*/
 
  
  #include <assert.h>
  #include <stdio.h>
  #include <fcntl.h>
-/* #include <direct.h>*/
  #include <string.h>
 
 #include  "std.h"
@@ -93,9 +91,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rstrmem.h"
 #include "pagestate.h"
 #include "rcmstate.h"
-
-//#include "p2.h"
-//#include "rstr_p2.h"
 
 static int p2_checkUpperLower(void);
 
@@ -176,8 +171,6 @@ static void AttrCstr2Cell(cell *attr,CSTR_rast_attr *c)
 {
         attr->row   = c->row     ;
         attr->col   = c->col     ;
-        //attr->w     = c->w       ;
-        //attr->h     = c->h       ;
         attr->r_row = c->r_row   ;
         attr->r_col = c->r_col   ;
 
@@ -436,10 +429,6 @@ int32_t p2_Cstr2Cell( CSTR_line lin,CSTR_rast first,CSTR_rast last,Bool32 needVe
   numCell++;
  }
 
- //c2=cell_l();
- //c1->next=c1->nextl=c2;
- //c2->prev=c2->prevl=c1;
-
 
  return numCell;
 }
@@ -454,8 +443,6 @@ static void p2_CopyAttr2CSTR(CSTR_rast_attr *attr, cell *c)
         attr->r_row = c->r_row   ;
         attr->r_col = c->r_col   ;
 
-  //attr->row=attr->r_row-(int16_t)((int32_t)nIncline*attr->r_col/2048);
-  //attr->col=attr->r_col+(int16_t)((int32_t)nIncline*attr->r_row/2048);
         attr->row=c->row;
         attr->col=c->col;
 
@@ -572,10 +559,6 @@ UniVersions     uvs;
        }
     continue;
     }
-
-    // don't take dust  ?
-    //if( c->flg & c_f_dust )
-        //      continue;
 
     if( attrlin.Flags & CSTR_STR_SCALED )
         {
@@ -983,21 +966,6 @@ int32_t p2_setBasLines(CSTR_line lineIn)
 
  lbs.bbsm =lineAttr.bsm;
 
-/* not need !!!!
- if( line_readyBL==TRUE&& lineAttr.tab_number )
-     {
-     bbs1  =lineAttr.bs1+minrow-minr;
-     bbs2  =lineAttr.bs2+minrow-minr;
-     bbs3  =lineAttr.bs3+minrow-minr;
-     bbs4  =lineAttr.bs4+minrow-minr;
-	 bbsm  =lineAttr.bsm+minrow-minr; // Nick 17.10.2000
-     }
-
-// bbsm =lineAttr.bsm;
-
- minrow = minr;
-*/
-
  lbs.Nb1  =lineAttr.Nb1;
  lbs.Nb2  =lineAttr.Nb2;
  lbs.Nb3  =lineAttr.Nb3;
@@ -1020,7 +988,6 @@ int32_t p2_setBasLines(CSTR_line lineIn)
  {
 
   page_st.current_fragment=(int16_t)lineAttr.fragment;
-//  lineout_fragment();
  }
 return 0;
 }
@@ -1117,8 +1084,6 @@ if( v->lnAltCnt>1 && v->Alt[0].Prob==v->Alt[1].Prob )
                 }
         if( n1>n0 )
                 {
-        //a0.Code=c1;
-                //a1.Code=c0 ;
         v->Alt[0]=a1;
                 v->Alt[1]=a0;
 
@@ -1468,8 +1433,6 @@ static int CheckCluHeights(int heiUp, int heiDn, int basUp, int basDn)
 			 if ( is_lower(prev->vers[0].let) )
 				 c->vers[0].let = twinName;
 			 // после большой - любая: пример АйТи
-//			 else if( is_upper(prev->vers[0].let) )
-//				 c->vers[0].let = name;
 		 }
 
 		 continue;
@@ -1936,7 +1899,6 @@ static int CheckBases(int *basUp, int *basDn,
 
 	if( best < 0 )
 	{
-		//*basUp = *basDn = -1;
 		return 0;
 	}
 
@@ -2061,7 +2023,6 @@ static int AntiUpBase(int basDn)
 
   }  // end for
 
- // if (numUp > 0 ) ????
   if( numUp > 0 &&
 	  numUp >= numDn + numTwin
 	 )
@@ -2173,7 +2134,6 @@ static int p2_checkUpperLower(void)
 	else // if( c->vers[0].prob < 180 )
 	{
 		notConfirmed++;
-//		continue;
 	}
 
     ch = let_lindef[name];
@@ -2242,7 +2202,6 @@ static int p2_checkUpperLower(void)
   {
 	  heiDn = (downS.height + (downS.sizeNum>>1))/downS.sizeNum;
 	  porog = MAX(porog,heiDn/4);
-//	  heiDn = downS.sizeMax;
   }
 
 

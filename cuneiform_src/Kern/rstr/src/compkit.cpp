@@ -61,8 +61,6 @@
 
 Bool boxes_account();
 
-//extern version * start_rec, * rec_ptr;
-
 static void boxes_to_line();
 
 

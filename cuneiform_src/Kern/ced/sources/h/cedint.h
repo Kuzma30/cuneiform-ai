@@ -62,11 +62,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef __GLOBUS_H
 #include "globus.h"
 #endif
-/*
-#ifndef __RECDEFS_H
-   #include "recdefs.h"
-#endif
-*/
 
 //
 #pragma pack (push,8)
@@ -80,7 +75,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ced.h"
 #include "ced_struct.h"
 #include "cfio.h"
-//#include "edfile.h"
 
 #ifdef _DEBUG
 #else
@@ -343,7 +337,6 @@ struct StrRtfOut {                        // Rtf output file processing block
 	};
 
 struct StrRtfFont {                       // font table in an rtf file
-//      Bool InUse;                         // TRUE when the slot is in use
       int  FontId;                        // font id
       char family[32];                    // font family
       char name[32];                      // font name

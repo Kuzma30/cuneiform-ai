@@ -66,17 +66,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	#endif
 
 
-//	_TYPEDEFFAR( LineMoments );
-
    #ifndef __PARALINE_H
    #	include "paraline.h"
    #endif
 
    inline constexpr auto STRANGE_PHI = 10; // ?
    inline constexpr auto ZERO_DIVIDER = 0.001; // ???
-
-	//#define HLINE_
-	//#define HLINE_
 
 
 

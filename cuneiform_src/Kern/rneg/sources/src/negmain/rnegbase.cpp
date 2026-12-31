@@ -155,11 +155,6 @@ RNEG_FUNC(Bool32) RNEG_Init(uint16_t wHeightCode,Handle parent)
  pText = "Печать в файл recneg.res результатов";
 
 /*Вершина печати в консоль результата*/
-/*
- LDPUMA_Registry (&PrintResConsole,"Печать в консоль результатов", NegRoot);
- pText = "Печать в консоль результатов распознавания и вероятностных оценок";
- LDPUMA_RegistryHelp (PrintResConsole, pText, FALSE);
-*/
  /*Использовать функцию RecogOneLetter*/
  pText = "Использовать функцию RecogOneLetter";
 

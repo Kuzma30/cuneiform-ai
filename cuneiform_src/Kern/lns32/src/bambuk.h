@@ -106,7 +106,6 @@ EntryListTable( BHandle max_members_count, BEntry max_entry_count )
 
 Bool        createBambuk( BHandle max_members_count, BEntry max_entry_count )
       {  //assert( max_members_count > 0 );
-         //assert( max_entry_count > 0 );
 
 			nextHandle 	= 0;
 			ok = 	( 	members.create( max_members_count) &&
@@ -208,7 +207,6 @@ Bool        shrinkBambuk(  BHandle new_members_count,
 									BEntry new_entries_count = 0 )
 	{
 		assert( isOk() );
-//      assert( new_members_count > 0 );
 		BHandle 	old_members_count = members.volume();
 		assert( new_members_count < old_members_count );
 		BEntry	old_entries_count = entries.volume();
@@ -224,12 +222,6 @@ Bool        shrinkBambuk(  BHandle new_members_count,
 				(!entries.shrink(new_entries_count))
       	)	return WRONG();
 
-		/*
-		if (old_members_count < new_members_count)
-			cleanLinks( old_members_count );
-		if (old_entries_count < new_entries_count)
-			cleanEntries( old_members_count );
-		*/
 		return TRUE;
 	};
 
@@ -262,24 +254,6 @@ private :
 		{ return (entries[ entry ].count == 0);
 		};
 };
-/*
-template <class T>
-void EntryListTable<T>::appendMemberList( BEntry senior, BEntry junior )
-	{
-		assert( !noEntry(junior) );
-		assert( !noEntry(senior) );
-
-		assert( links[ entries[ senior ].last ] == NULLBHandle );
-
-		links[ entries[ senior ].last ] = links[ entries[ junior ].first ];
-		entries[ senior ].last = entries[ junior ].last;
-		entries[ senior ].count += entries[ junior ].count;
-
-		entries[ junior ].first	= NULLBHandle;
-		entries[ junior ].last 	= NULLBHandle;
-		entries[ junior ].count	= 0;
-	};
-*/
 template <class T>
 void  EntryListTable<T>::cleanEntries( int32_t from )
 	{	assert( isOk() );
@@ -326,7 +300,6 @@ HugeEntryListTable( BHandle max_members_count, BEntry max_entry_count )
 
 Bool        createBambuk( BHandle max_members_count, BEntry max_entry_count )
 		{	// assert( max_members_count > 0 );
-			// assert( max_entry_count > 0 );
 
 			nextHandle 	= 0;
 			ok = 	( 	members.create( max_members_count) &&
@@ -444,7 +417,6 @@ Bool        shrinkBambuk(  BHandle new_members_count,
 								BEntry new_entries_count = 0 )
 	{
 		assert( isOk() );
-//		assert( new_members_count > 0 );
 		BHandle 	old_members_count = members.volume();
 		assert( new_members_count < old_members_count );
 		BEntry	old_entries_count = entries.volume();
@@ -460,12 +432,6 @@ Bool        shrinkBambuk(  BHandle new_members_count,
 				(!entries.shrink(new_entries_count))
       	)	return WRONG();
 
-		/*
-		if (old_members_count < new_members_count)
-			cleanLinks( old_members_count );
-		if (old_entries_count < new_entries_count)
-			cleanEntries( old_members_count );
-		*/
 		return TRUE;
 	};
 
@@ -498,24 +464,6 @@ private :
 		{ return (entries[ entry ].count == 0);
 		};
 };
-/*
-template <class T>
-void HugeEntryListTable<T>::appendMemberList( BEntry senior, BEntry junior )
-	{
-		assert( !noEntry(junior) );
-		assert( !noEntry(senior) );
-
-		assert( links[ entries[ senior ].last ] == NULLBHandle );
-
-		links[ entries[ senior ].last ] = links[ entries[ junior ].first ];
-		entries[ senior ].last = entries[ junior ].last;
-		entries[ senior ].count += entries[ junior ].count;
-
-		entries[ junior ].first	= NULLBHandle;
-		entries[ junior ].last 	= NULLBHandle;
-		entries[ junior ].count	= 0;
-	};
-*/
 template <class T>
 void  HugeEntryListTable<T>::cleanEntries( int32_t from )
 	{	assert( isOk() );

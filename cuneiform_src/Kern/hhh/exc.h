@@ -107,11 +107,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define ExRc_NotEnoughMemory    4
 
 typedef Bool  (* Tiger_ProcComp)    (void * pool,uint32_t size);
-/*
-#ifndef Handle
-typedef void * Handle ;
-#endif
-*/
 enum    REXCParametrs
     {
 //-    REXC_FNEVNPROPERT,
@@ -153,11 +148,6 @@ enum    REXCParametrs
 // 1    REXC_FNEVNPROPERT   установить опции для эвент
 // setup condition for recognition all comps without Event-algoriphm
 //       and alphabet (256 ANSI indicators for any letter)
-/*-Andrey: moved to RRecCom (recognition) and RNorm (autorotate)
-//--------------------------------------------------------------
-typedef Bool32   (*FNREXC_SetEVNProperties)(ExcControl ExCW,char *spath, uchar lang);
-EXC_FUNC(Bool32)  REXC_SetEVNProperties(ExcControl ExCW,char *spath, uchar lang);
--*/
 // 2    REXC_FNEXTRACOMP    найти компоненты с помощью коллбэков
 typedef Bool32 (*FNREXC_Excomp)(ExcControl Control,
     TImageOpen  tio,        TImageClose tic,

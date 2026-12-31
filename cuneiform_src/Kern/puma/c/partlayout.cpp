@@ -153,7 +153,6 @@ Bool32 Layout(puchar lpdata)
 		SET_CB(CBforRS, rexcProgressStep);
 		SET_CB(CBforRS, DPumaSkipComponent);
 		SET_CB(CBforRS, DPumaSkipTurn);
-		//SET_CB(CBforRS, SetReturnCode);
 		CBforRS.pSetReturnCode = (void*) SetReturnCode_puma;
 		SET_CB(CBforRS, GetModulePath);
 		SET_CB(CBforRS, SetUpdate);
@@ -171,7 +170,6 @@ Bool32 Layout(puchar lpdata)
 		SET_CB(CBforRM, rexcProgressStep);
 		SET_CB(CBforRM, DPumaSkipComponent);
 		SET_CB(CBforRM, DPumaSkipTurn);
-		//SET_CB(CBforRM, SetReturnCode);
 		CBforRM.pSetReturnCode = (void*) SetReturnCode_puma;
 		SET_CB(CBforRM, GetModulePath);
 		SET_CB(CBforRM, SetUpdate);
@@ -223,14 +221,8 @@ Bool32 Layout(puchar lpdata)
 				rc = FALSE;
 			}
 
-//	Rect32 rect={50,100,3300,2449};
-//			PUMA_XSetTemplate(rect);	//Paul 26-02-2002
-
-//			PUMA_XSetTemplate(DataforRS.gRectTemplate);	//Paul 26-02-2002
 		}
 	}
-
-//    RestorePRGTIME(prev);
 
 	// Gleb 02.11.2000
 	// Далее - разметка. Вынесена в RMARKER.DLL

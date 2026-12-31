@@ -88,15 +88,11 @@
 #include "spelmode.h"
 
 #include "tigeremulate.h"
-/*
-#include "spelwatc.h"
- */
 #include <ctype.h>
 #include <time.h>
 
 #include "speldefs.h"
 #include "spelfunc.h"
-//  #include "iolib.h"        // IO stream library
 #include "lang.h"         // language trigger
 #include "compat_defs.h"
 #include "rlglobals.h"
@@ -116,7 +112,6 @@ void ErrorExit(int Code);
 
 
 /********DEBUG*********/
-/*int16_t env; */
 /* =================================================================== */
 /*                      Functions' Definition                          */
 /* =================================================================== */
@@ -180,7 +175,6 @@ static int16_t run_page() /* run one page */
 
 	if (begin(0) == FALSE) {
 		ErrorExit(RLING_ERROR_WRONG_ED_FILE);
-		//return WRONG_FILE;
 	}
 
 	// !!! And now we must test ed-file  to preserve it
@@ -188,7 +182,6 @@ static int16_t run_page() /* run one page */
 	// ??? ACT !!!
 	if (*find_byte_flag() & FIR_CHECKED) {
 		ErrorExit(RLING_ERROR_ED_ALREADY_CHEKED);
-		//return(TWICE_ERR);
 	}
 
 	// TG_SPELL
@@ -403,7 +396,6 @@ int16_t anal_part_wrd(SOBJ * obj, LTIMG * wrddef[], struct dict_state * dict,
 			continue;
 
 		/* Mike */
-		/*  printf( "%s\n", obj->wordchar ); */
 
 		if (!(genwrd(obj)))
 			continue;

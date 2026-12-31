@@ -55,27 +55,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 # include <string.h>
-/*# include <crtdbg.h>*/
 #include <assert.h>
 #include "compat_defs.h"
 
 
-/*
-# include "iolib.h"
-# include "layout.h"
-# include "extract.h"
-# include "kernel.h"
-# include "status.h"
-# include "ccom.h"
-# include "cpage.h" //Rom 08-02-99
-# include "newfunc.h"
-# include "exc.h"
-# include "excdefs.h"
-# include "polyblock.h"
-# include "ctp.h" //Rom 08-02-99
-# include "pic&table.h"
-# include "rpic.h"
-*/
 # include "new_c.h"
 
 #include <vector>
@@ -132,7 +115,6 @@ Bool32 IsNotGoodComp (PAGEINFO	pInfo, CCOM_comp *comp)
 		(comp->left + comp->w > pInfo.Width*0.9))
 	{
 		if ( (comp->h/comp->w > 6) || (comp->w/comp->h > 6)) return TRUE;
-		//if (comp->scale < 2) return TRUE;
 		if ((comp->h > pInfo.Height*0.95) || (comp->w > pInfo.Width*0.95)) return TRUE;
 		if (comp->h*comp->w > pInfo.Height*pInfo.Width*0.6) return TRUE;
 	}
@@ -232,30 +214,22 @@ Bool32 PicturesSecondStage(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 			comp = CCOM_GetFirst(hCCOM, &MyFiltrateIn);
 			while(comp)
 			{
-				//sprintf(tmp_str, " %i  (comp)\n", comp);
-				//LDPUMA_FPuts(hFile,tmp_str);
 				if( (comp->h < MaxHeightOfLetter) && (comp->h > MinHeightOfLetter) )
 				{
 
 
 
-					//Result1 += OVERALL*pBlockHystogram[comp->h];
 					Result1 += pBlockHystogram[comp->h]/20+
 						pBlockHystogram[comp->h-1]/20+pBlockHystogram[comp->h+1]/20;
 					if(comp->h - nMaxLocal < DIFFERENCE1)
 					{
-						//Result2 += LOCAL*pLocalHystogram[comp->h];
 						Result2 += pLocalHystogram[comp->h]+pLocalHystogram[comp->h-1]+pLocalHystogram[comp->h+1];
 					}
 				}
 				comp = CCOM_GetNext(comp, &MyFiltrateIn);
 			}
 
-			//Result1 = Result1/nComps;
-			//Result1 = Result1/10;
 			Result1 = Result1/20;
-			//Result2 = Result2/nLocalComps;
-			//Result2 = Result2/20;
 			Result2 = Result2/40;
 
 
@@ -360,8 +334,6 @@ Bool32 PicturesSecondStage(CCOM_handle hCCOM,CPAGE_page hCPAGE)
 
 	/***********************************************************************************/
 
-
-//	LastCheck( hCCOM, hCPAGE);
 
 
 //Almi 12.07.00
@@ -553,8 +525,6 @@ Bool32 ReadRoots(CCOM_handle hCCOM, Bool32 BLOCKS)
     while (comp)
     {
 		i++;
-		//if(bSearchPicture && !LDPUMA_Skip(hDebugCancelGreatComp) && comp->scale > 1)
-		//if((comp->scale > 1)&&(comp->type!=CCOM_CH_LETTER))
 		if((comp->h > MinHeightOfLetter) && (comp->h < MaxHeightOfLetter))
 		{
 			nComps++;
@@ -617,8 +587,6 @@ ROOT   RootRecord = {0};
 
 		//***************Rom********************
 
-		//if ( ((comp->h <= 2) && (comp->w <= 3)) || ((comp->h <= 3) && (comp->w <= 2)) )
-		//if ( (comp->h <= 3) && (comp->w <= 3) )
 		if ( comp->h*comp->w < 6 )
 			return FALSE;// Piter
 

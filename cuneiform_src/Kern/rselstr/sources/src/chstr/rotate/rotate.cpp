@@ -115,26 +115,6 @@ RSELSTR_FUNC(Bool32) RSELSTR_RotateRaster(uchar* pmasp,int skew,Rect16* Rc,int16
 	 return FALSE;
 
 
-/* double a=(2048.*2048.)/(double)(skew*skew);
- a-=a*a;
- a+=1.;
- a-=(double)(skew*skew)/(2048.*2048); //a<=0;
- double b=(double)(w*skew)/1024.-(double)(h*skew)/1024.;
- b-=((double)(2*w)*2048.*2048.)/(double)(skew*skew);
- b+=((double)(2*h)*2048.*2048.*2048.)/((double)(skew*skew)*(double)(skew));
- double c=(double)(-h*h)-(double)(w*w);
- c-=((double)(skew*skew)*(double)(w*w))/(2048.*2048.)-((double)(h*w)*(double)(skew))/1024.;
- c-=((double)(h*h)*2048.*2048.)/(double)(skew*skew);
- c+=((double)(w*h)*4096.)/(double)(skew); //c<=0
- double D=b*b-4.*a*c;
-
- int x;
- if(D<0)
-	 return FALSE;
- D=sqrt(D);
- x=(int)((-b+D)/(2.*a));
- x=(int)((-b-D)/(2.*a));
-*/
  int16_t x=(int16_t)( ((double)(w)-(double)(h*2048)/(double)(skew))/(1.-2048.*2048./(double)(skew*skew)) );
  if((x<0)||(x>w))
 	 return FALSE;
@@ -449,14 +429,6 @@ RSELSTR_FUNC(Bool32) RSELSTR_RotateRaster(uchar* pmasp,int skew,Rect16* Rc,int16
 	for(j=0;j<newbytewide;j++)
 	{
 
-//		if (newnumstr < 0 || newnumstr >= my_temp_size)
-//		{
-//#ifdef _DEBUG
-//			_ASSERT(0);
-//#endif
-//			return FALSE;
-//		}
-
 		safe[newnumstr]=0;
 
 	//k=0
@@ -563,20 +535,6 @@ RSELSTR_FUNC(Bool32) RSELSTR_RotateRaster(uchar* pmasp,int skew,Rect16* Rc,int16
    if(begx[i]!=begx[i+1])
     numstr+=((begx[i+1]>>3)-(begx[i]>>3));
   }
-/*
-  //for debug
-  bytewide=(neww+7)/8;
-  for(i=0;i<newh;i++)
-  {
-	  for(j=0;j<bytewide;j++)
-	  {
-		  if(((j<20)||(j>70))&&(safe[i*bytewide+j]!=255))
-			  nowbyte=nowbyte;
-		  for(k=0;k<8;k++)
-			  nowbyte=(int)(((128>>k)&(safe[i*bytewide+j]))>>(7-k));
-	  }
-  }
-*/
 
   Rc->top=Rc->bottom-newh+1;
   Rc->right=Rc->left+neww-1;

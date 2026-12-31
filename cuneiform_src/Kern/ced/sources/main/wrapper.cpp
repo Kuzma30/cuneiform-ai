@@ -627,17 +627,6 @@ CED_FUNC(CED_para) CED_GetColumn(CED_section hEdSection,int number)
 
 ///////////////////////////////////////////////////////////
 
-/*uint32_t CED_GetCountFrame(Handle hEdSection)
-{
-	return (hEdSection)->numberOfFrames;
-}
-
-Handle CED_GetFrame(Handle hEdSection,int number)
-{
-	return ((hEdSection)->GetFrame(number));
-}
-*/
-
 
 
 
@@ -659,10 +648,6 @@ CED_FUNC(Bool32) CED_IsTable(CED_para hObject)
 	return (hObject)->type==TAB_BEGIN?TRUE:FALSE;
 }
 
-/*CED_FUNC(Bool32) CED_IsPicture(CED_para hObject)
-{
-	return FALSE;
-}*/
 CED_FUNC(Bool32) CED_IsFrame(CED_para hObject)
 {
 	return (hObject)->type==FRAME_BEGIN?TRUE:FALSE;

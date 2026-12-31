@@ -74,7 +74,6 @@ class RasterRotator
 {
 #define   CTROTATOR_MIN_TANG             0.0001
 #define   CTROTATOR_MAX_TANG             0.2
-//	static uint32_t    LAtoBytes[512];
 public:
 	Bool32 RotatePoint(int32_t iX, int32_t iY, int32_t * prX, int32_t * prY);
 	RasterRotator( PCRProgressor pProgressIndicator);

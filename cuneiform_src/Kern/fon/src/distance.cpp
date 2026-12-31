@@ -54,15 +54,9 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-// #define _NEED_SCALE_   // масштабировать под стандартную высоту
-//#define _TEST_ADD_FAT_
-
 #define OLEG_ACC 0
 
-//#define CHECK_EQUAL
-
 // размазывать мелких на полпиксела
-//#define _USE_HALF_
 
 constexpr auto MAX_ALT = 5;
 
@@ -232,9 +226,6 @@ int16_t DistWeletRazmaz(puchar r, int fullByte, int w, int h, welet * wl, int xo
 	uchar maskaStart, maskaHvost;
 	uchar *rr;
 
-	// test
-	// wei=(wl->weight)/3;  // better on sb0_037
-	//bit_dist_level=wei;
 	sign = &sig_tab[256] - wei;
 
 	startx += xo;
@@ -383,10 +374,6 @@ int16_t DistWeletRazmaz(puchar r,int fullByte,int w,int h,welet * wl,
 	uchar initCC;
 	uchar *rr;
 
-	// test
-	//  wei=(wl->weight)/3;  // better on sb0_037
-	// wei=wl->weight>>1;     // old version
-
 	startx += xo;
 	starty += yo; // variation
 	rbyte=(w+7)>>3;
@@ -450,16 +437,7 @@ int distOne(uchar *buf, uchar *bufrazmaz, int w, int h, int bestdist,
 	//  на каких-то отлично, но на иных бяка
 	if( w < POROG_HALF_WIDTH || h < POROG_HALF_HEIGHT )
 	{
-		//return  255 - cmp( buf, (w+7)>>3, w, h, wel);
-
-		//dist1 = wel->weight/10;
-		//dist1 = wel->weight/3;
-
 		dist1 = wel->summa/wel->fill;
-
-		// not-weighted distance == 2
-		//if(dist1 < 64 ) dist1 *=2;
-		// else dist1=127;
 
 		dist1 = -dist1;
 
@@ -467,10 +445,6 @@ int distOne(uchar *buf, uchar *bufrazmaz, int w, int h, int bestdist,
 		w2 = w + 1;
 		h2 = h + 1;
 
-		//		wei = 	wel->weight/3;
-		//		bufrazmaz = buf;
-		//		w2 = w;
-		//		h2 = h;
 	}
 
 	else // standard
@@ -523,7 +497,6 @@ int distWelet(uchar *buf, uchar *bufraz, int w, int h, welet * wl, int porog,
 
 	// center - special threshold??? check !!!
 	center = best = distOne(buf, bufraz, w, h, bound, wl, 0, 0, countRazmaz);
-	// center =best=distOne(buf,bufraz,w,h,porog,wl,0,0);
 	if (best == 0)
 		return best;
 
@@ -630,7 +603,6 @@ static int LookBestClusters(int w, int h, uchar *buf, uchar *bufrazmaz,
 				abs(col - wel->sr_col) <= 1 && abs(row - wel->sr_row) <= 1))
 			//	  wel-> work < 230 )
 			continue;
-		//   dist=(255 - wel->work + 4)/(2*STRAFPOINT) ;
 
 		if (wel->num < 0) // не из нашего алфавита
 			continue;
@@ -662,7 +634,6 @@ static int LookBestClusters(int w, int h, uchar *buf, uchar *bufrazmaz,
 				if (porog < 0)
 					break;
 			}
-			//	if(dist==0) break;
 		}
 
 	}
@@ -884,7 +855,6 @@ int16_t CheckClu(uchar *rast, int16_t xbyte, int16_t xbit, int16_t yrow, FONBASE
 	Razmaz2(buf, bufrazmaz, xbit, yrow, 0, (int16_t) POROG_ANGLES);
 	clear_after(bufrazmaz, xbit, yrow);
 
-	//porog=MAX(xbit,yrow);
 	porog = MIN(50, xbit + yrow);
 
 	i
@@ -903,8 +873,6 @@ static int DistToWeletReal(puchar r,int fullByte,int w,int h,welet * wl,
 	uchar cbyte,cc;
 	int rbyte;
 	int dist;
-
-	// dist1 = wl->summa/wl->fill;
 
 	curr = wl->raster + WR_MAX_WIDTH*((WR_MAX_HEIGHT-h)/2) +
 	(WR_MAX_WIDTH-w)/2;
@@ -1026,8 +994,4 @@ static int AddTestRecogCollection( uchar *rast,int xbit,int yrow,
 
 ///////////////////////////
 // сколько точек вылазит
-
-///////////////////////
-//#define KOEFF 4
-///////////////////////
 

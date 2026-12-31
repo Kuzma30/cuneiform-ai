@@ -130,7 +130,6 @@ int16_t events_recog_rt()
 
  ev_rt_num_ln = MIN(mn->mnlines,15);
  main_number_ptr = mn; boxes_account();
- //snap_keep(snap_rotate,NULL,0);
  ev_vector_cnt();
  rest_rot_comp();
  n = seek_events(evline);
@@ -332,7 +331,6 @@ static int16_t seek_events(uchar* ep)
  uint16_t hash,i,nl;
  uint32_t di;
  uchar* p;
- //if (db_status) snap_keep(snap_vector,ep,*ep+4);
  if( enable_save_stat )
  {
 int i,n;
@@ -383,7 +381,6 @@ static int16_t first_var()
    *(ev2++) = *(ev1++) + p->add;
    if( evline[0]<nl )	 return -1; // OELG
    n=evline[0]-nl; if (n) memcpy (ev2,ev1,n);
-   //snap_keep (snap_variation,NULL,0);
    n = seek_events(evline1);
    if (n > 0)
     {

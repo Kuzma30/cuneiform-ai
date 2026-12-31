@@ -83,12 +83,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "evn.h"
 #include "loc.h"
 #include "excdefs.h"
-//#include "rcutp.h"
 #include "minmax.h"
 
 #include "resource.h"
 #include "excstate.h"
-//static  uchar*  lnOcrPath;
 thread_local static  Rect16  merge_frame;
 thread_local static  Bool32  is_merge_frame=FALSE;
 thread_local static  CCOM_handle NumContainer =0;
@@ -157,25 +155,10 @@ int16_t source_read(uchar *start, uchar *ptr, uchar *end);
 
 //========= Import func =========
 // from GRA_REC.c
-/*-Andrey: moved to RRecCom (recognition) and RNorm (autorotate)
-//--------------------------------------------------------------
-extern void     exc_ori_init(void);
-extern void     exc_ori_add(void);
-extern uchar    exc_ori_result(void);
--*/
 // from COMPKIT.C
 extern int16_t   MN_to_line(MN * mn);
 //-extern uchar * make_raster();
 // from ALPHABET.C
-/*-Andrey: moved to RRecCom (recognition) and RNorm (autorotate)
-//--------------------------------------------------------------
-extern Bool16   rexc_set_alpha(uchar language, uchar *alphabet);
-extern Bool16   rexc_load_tables(uchar language);
-extern Bool16   rexc_is_language(uchar language);
-extern int32_t    rexc_gra_type_ori(uchar lang);
-extern int32_t    rexc_gra_type_rec(uchar lang);
-extern void     exc_ori_recog(RecVersions *v);
--*/
 // from MATRIX.C
 extern int16_t  matrix_read(uchar *buff, uint16_t lth);
 extern void matrix_open ();
@@ -293,7 +276,6 @@ ex_par.nBlack=0;
 nAll=image_height;
 ex_par.nWid=image_lth;
 extrcomp();
-//CCOM_CompressContatiner(NumContainer);
 progress_stop();
 
 image_file_close();
@@ -341,7 +323,6 @@ for(;;)
 ////////////////////
 Bool16  EXC_DIBClose(void)
 {
-//rasterDIB4  = NULL;
 curr_line   = 0;
 EnableTemplate = FALSE;
 return TRUE;
@@ -468,7 +449,6 @@ for(    g = (ExcBox*)pool, ge = (ExcBox*)((char*)pool+size)  ;
         g<ge ;
         g++)
         {
-//      push_box_to_container(g);
         }
 
 return TRUE;
@@ -561,7 +541,6 @@ g<ge    ;
 g=(ExtComponent*)((char*)g+sizeof(uint16_t)+sizeof(ExtComponent)+lth+g->nvers))
     {
     lth = *((uint16_t*)((uchar*)g + sizeof(ExtComponent))); // size
-       //push_comp_to_container(g);
     }
 return TRUE;
 }
@@ -643,7 +622,6 @@ case    ExRc_OK:
             !CCOM_GetContainerVolume(NumContainer) )
             {
             wLowRC = REXC_ERR_NOCOMP;
-            //break;
             }
         }
     return TRUE;
@@ -819,7 +797,6 @@ Bool image_file_open (void)
 	 //Никитин А. 11.12.2002
 	 //если разрешение не в пределах нормы локально выставим 300
 	 actual_resolution = 300;
-//        error_exit (ERR_image,ExRc_IncorrectParam);
  }
 
  ex_par.image_disp_byte = p.wImageDisplacement / 8;
@@ -970,36 +947,6 @@ memcpy(lp,ls,len);
 return TRUE;
 }
 
-/*-Andrey: moved to RNorm (autorotate)
-//--------------------------------------------------------------
-EXC_FUNC(Bool32) REXC_GetOrient(uchar *ori)
-{
-if( !ori )
-    {
-    wLowRC = REXC_ERR_PARAM;
-    return FALSE;
-    }
-*ori  = exc_ori_result();
-
-if (*ori == 5)
-{
-	const double formatA4 = 1.4;
-	uint32_t PageNumber = CPAGE_GetCurrentPage();
-	CPAGE_page h_Page = CPAGE_GetHandlePage(PageNumber);
-	PAGEINFO page_info = {0};
-    if(GetPageInfo(h_Page,&page_info))
-	{
-		if ((double)page_info.Height/page_info.Width > formatA4) *ori=0;
-		else *ori = 4;
-	}
-}
-
-if( *ori==4 )
-    wLowRC =REXC_ERR_GETORIENT;
-return (*ori<4);
-}
--*/
-
 
 
 EXC_FUNC(Bool32) REXC_SetImportData(uint32_t dwType, void * pData)
@@ -1015,7 +962,6 @@ switch(dwType)
     CASE_PDATA(REXC_ProgressStart,      FNREXC_ProgressStart, fnProgressStart_exc);
         CASE_PDATA(REXC_ProgressStep,   FNREXC_ProgressStep,  fnProgressStep_exc);
         CASE_PDATA(REXC_ProgressFinish, FNREXC_ProgressFinish,fnProgressFinish_exc);
-//    CASE_PDATA(REXC_OcrPath,    uchar*, lnOcrPath);
     default:
             wLowRC = REXC_ERR_NOTIMPLEMENT;
             return FALSE;
@@ -1037,12 +983,9 @@ EXC_FUNC(Bool32) REXC_Init(uint16_t wHeightCode, Handle hStorage)
 {
 if(Q.boxstart)
     {
-    //wLowRC = REXC_ERR_USE;
-    //return FALSE;
     ExtrcompDone();
     }
 wHeightRC = wHeightCode;
-//-exc_ori_init();
 NumContainer =0;
 return ExtrcompInit();
 }
@@ -1101,8 +1044,6 @@ static int16_t big_merge(MN *mn)
  if( !frame_cut_points() )
     return 0;
  frame_select();
-
-// if (!RCUTP_RExc_CP(mn, &W, &wcomp, actual_resolution)) return 0;
 
  is_merge_frame=FALSE;
  if( !frame_cut(mn) )
@@ -1903,7 +1844,6 @@ if( cdata.wcomp.w>=ex_par.comp_max_w || cdata.wcomp.h>=ex_par.comp_max_h )
         CCOM_New(NumContainer ,sv_upper, sv_left, sv_w, sv_h);
         return TRUE;
         }
-    // store picture with long intervals;
 
     if( check_long_intervals(mn, scale_2) )
         { // process large intervals

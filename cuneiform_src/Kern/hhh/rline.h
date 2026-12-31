@@ -59,11 +59,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "globus.h"
 
-/*
-#ifndef __RECDEFS_H
-   #include "recdefs.h"
-#endif
-*/
 #ifdef __RLINE__
   #define RLINE_FUNC  FUN_EXPO
 #else
@@ -96,13 +91,7 @@ typedef enum
 DEC_FUN(Bool32,  RLINE_SearchLines,(CPAGE_page lpInPage,CLINE_container* phCLINE));
 DEC_FUN(Bool32,  RLINE_DeleteLines,(CPAGE_page lpInPage, const char* lpOutDIB));
 DEC_FUN(Bool32,  RLINE_LinesPass1, (CPAGE_page hCPage,CCOM_handle hCCOM,CLINE_container* phCLINE,PBool32 pgneed_clean_line, Bool32 sdl, uchar lang));
-//DEC_FUN(Bool32,  RLINE_DeleteLines,(void* lpInName , void* lpDIB, void** lpOutName));
 
-/*
-DEC_FUN();
-DEC_FUN();
-DEC_FUN();
-*/
 #undef DEC_FUN
 
 

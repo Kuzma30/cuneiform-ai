@@ -192,8 +192,6 @@ if (wctx.n_ltr == 1 )             /** single letter case: **/
           if( !status_st.langBul &&
 			  i == wctx.n_ltr-1 && wc->vers[0].prob > 150 ) // last letter in word
             {  wc->vers[0].let=(uchar)'\xec';
-        /*  else  wc->vers[0].prob=MAX(0,wc->vers[0].prob-20); // decrease prob
-          sort_vers(wc);*/
 					return_code = NO_ACTION; // Oleg : 12-07-1994 : go complex word
             }
          }

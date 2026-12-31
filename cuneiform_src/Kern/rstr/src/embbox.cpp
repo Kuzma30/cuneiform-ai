@@ -498,8 +498,6 @@ static void straight_BOX(puchar free)
  elmBOX *m;
  o=(indBOX  *)rmem.box_table;
  m=(elmBOX  *)(rmem.box_table+1024);
- //while (++o != (indBOX *) m)    o->numel *= sizeof (elmBOX);
- //while (free -(puchar)m > 0) { m->list *= sizeof(elmBOX); m++; }
 }
 
 static puchar list_BOX(puchar free, int16_t typl)
@@ -526,7 +524,6 @@ static puchar list_BOX(puchar free, int16_t typl)
       if( owiptr->ltr ){
          curlet = ocurlet = owiptr->ltr;
          tlw = 0;
-         //wmatr=(elmBOX *)((puchar)matr+owiptr->numel);
          wmatr=matr+owiptr->numel;
          ((LST *)free)->let = curlet;
          ((LST *)free)->flag = 0;
@@ -538,7 +535,6 @@ static puchar list_BOX(puchar free, int16_t typl)
             }
             list = wmatr->list;
             if (!list) break;
-            //wmatr=(elmBOX *)((puchar)matr+list);
             wmatr=(elmBOX *)matr+list;
          }
          if( tlw ){
@@ -609,7 +605,6 @@ static puchar list_BOX(puchar free, int16_t typl)
    }
    list = wmatr->list;
    if (!list) break;
-   //wmatr=(elmBOX *)((puchar)matr+list);
    wmatr=(elmBOX *)matr+list;
    }
 

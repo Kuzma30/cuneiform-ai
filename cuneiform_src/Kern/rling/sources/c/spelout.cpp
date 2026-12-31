@@ -147,10 +147,6 @@ int16_t outobj (SOBJ * obj, SPART * part)
    if (findpart (obj, part, beg, obj->opt_part[ei], &pi)) /* find part      */
       {
        if (obj->pos[pos].type_sp & (T_SP1|T_SP2)) /* spsp1 or spsp2-pos ?       */
-        // 02-25-94 01:33pm, Mike
-        //if(ei==obj->pos_part_nmb)
-        //  outpos_repl (obj, pos, ' ');        /* sure parts' delimiter      */
-        //else
         if(ei!=obj->pos_part_nmb)
 	 {
           int16_t dummy;
@@ -166,10 +162,6 @@ int16_t outobj (SOBJ * obj, SPART * part)
    else
      {
        if (obj->pos[pos].type_sp & (T_SP1|T_SP2)) /* spsp1 or spsp2-pos ?       */
-         // 02-25-94 01:33pm, Mike
-         //if(ei==obj->pos_part_nmb)
-         //   outpos_repl (obj, pos, ' ');   /* sure parts' delimiter      */
-         //else
          if(ei!=obj->pos_part_nmb)
 	  {
            int16_t dummy;
@@ -384,7 +376,6 @@ int16_t outpos_ins_bl (SOBJ * obj, SPART * part,
                    int16_t pos, int16_t anew)
 
 {
- /*LT  * lt1;*/
  uchar c;
 
  c = obj->pos[SPEC_POS].alt[anew].orig.code; /* what to insert          */
@@ -456,7 +447,6 @@ int16_t outpos_ins_shift (SOBJ * obj, int16_t pos, uchar cnew)
  LT  * symb;      /* end of pos, i.e. where to insert       */
  LT  * lt;        /* beg of pos,after which to insert       */
  int16_t lth=0;
- /*struct segm  *tmp;*/
  int32_t shift=0;
  int16_t endposp, endpos;
  int16_t pi;                         /* curr pos                               */
@@ -499,7 +489,6 @@ int16_t outpos_ins_shift (SOBJ * obj, int16_t pos, uchar cnew)
 
    getpos_bel (obj, (int16_t)(pi - 1), &lt, &symb, &lth);/* get beg(lt),end(symb) & lth */
    SPQ.ns_symb = (uchar*)((char  *)(symb)); /* set SPQ.ns_symb via last pos     */
-   /* ????SPQ.ns_symb = wrdimg[i-1].source+( (pi-1==pos) ? shift:0); */
   }
  else                                    /* segm not changed, just         */
   {                                      /* shift-to-right is needed :     */
@@ -512,7 +501,6 @@ int16_t outpos_ins_shift (SOBJ * obj, int16_t pos, uchar cnew)
     }
    SPQ.ns_segm = savesegm;
    SPQ.ns_symb = (uchar*)(savesymb + ((segm==savesegm)? sizeof(LT):0));
-   /* ??? SPQ.ns_symb=savesymb+ ((tmp==savesegm)? sizeof(LT):0); */
   }
 return(OK);
 }
@@ -585,7 +573,6 @@ int16_t corrpos_lt (SOBJ * obj, int16_t pos, int32_t lth)
 int16_t shift_left(int16_t v_s,struct segm * cur_segm, char * cur_symb)
  {
   char  *c;
-  /*int16_t l;*/
   char  *from;
   char  *to;
   char  *end;
@@ -593,10 +580,6 @@ int16_t shift_left(int16_t v_s,struct segm * cur_segm, char * cur_symb)
   c=cur_symb;
   if (c == NULL)
     return(OK);
-/*
-  end=(char  *)cur_segm;
-  end+=sizeof(struct segm)+cur_segm->busy_lth-1;
-*/
   end=(char*)(&cur_segm ->string[cur_segm->busy_lth]);
   end+=0;
   from=(char  *)cur_symb;
@@ -604,10 +587,6 @@ int16_t shift_left(int16_t v_s,struct segm * cur_segm, char * cur_symb)
   while (from < end)
     *to++=*from++;
   cur_segm->busy_lth -=v_s;
-/*****************************************************
-   if(cur_segm == SPQ.ns_segm)    // THIS IS WRONG
-       SPQ.ns_symb-= v_s;
- *****************************************************/
   if(cur_segm == SPQ.ns_segm)
   {
    if (cur_segm->busy_lth+v_s == SPQ.ns_symb-(uchar *)cur_segm->string+2)

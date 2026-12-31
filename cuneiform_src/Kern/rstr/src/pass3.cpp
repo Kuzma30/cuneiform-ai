@@ -61,13 +61,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //////////////////////////////////////////////////////////////////////
 #include <stdlib.h>
  #include <sys/stat.h>
-/* #include <io.h> */
  
  #include <stdlib.h>
  #include <assert.h>
  #include <stdio.h>
  #include <fcntl.h>
-/* #include <direct.h>*/
  #include <string.h>
 
  #include "globus.h"
@@ -213,7 +211,6 @@ if( language==PUMA_LANG_RUSSIAN && status_st.langBul )
 if( language==PUMA_LANG_RUSSIAN && status_st.multy_language )
     attrlin.language            =PUMA_LANG_RUSENG;
 strcpy((char*)attrlin.VersionName,"EmptyLine");
-//attrlin.Flags|=CSTR_STR_EMPTY;
 CSTR_SetLineAttr(lino, &attrlin);
 CSTR_SetLineAttr(lin,  &attrlin);
 return;
@@ -437,7 +434,6 @@ static LINE_STATE take_ready_base_lines(PASS3_LINE &P)
             CSTR_GetLineAttr(lout,&lattr);
             if( lattr.Flags & CSTR_STR_ReadyBL )
                 lattr.Flags -=CSTR_STR_ReadyBL;
-            //CSTR_GetLineAttr(lout,&lattr);
 				CSTR_SetLineAttr(lout,&lattr); // Nick 13.02.01
             clear_cells();
             letters_ini(!Step?ln:lne, 1);
@@ -826,7 +822,6 @@ static LINE_STATE finish_letters(PASS3_LINE &P)
         if( !Step || Step && !no_crit )
             if(!status_st.p2_active && !cur_line.readyBL ) // ???
                 basefin(!Step?ln:lne);  // Nick 12.02.001
-			// was basefin(Step?ln:lne);  // Nick 12.02.001
 
         if( (language==PUMA_LANG_RUSSIAN && status_st.langSer) )
             {
@@ -1567,17 +1562,6 @@ void letters_ini(CSTR_line lin, Bool enable_scaling)
         continue;
     if ( cmp->scale && ((cur.w>>cmp->scale) > RASTER_MAX_WIDTH ||  (cur.h>>cmp->scale) > RASTER_MAX_HEIGHT )     )
         continue;
-/* еще не построены bsdust_upper и т.п. ! Nick 16.03.2001
-    if( cur.flg==CSTR_f_dust )
-        {
-        int16_t c2bdiff=(char)(obtain_diff(cmp->left));
-        if( cmp->upper+cmp->h < bsdust_upper + c2bdiff ||
-           (cmp->upper+(cmp->h+1)/2>bsdust_lower+c2bdiff) &&
-          !(cmp->h<bsdust_ps/2 && cmp->w>=bsdust_ps) ||
-            cmp->h>(bsdust_lower-bsdust_upper)<<1 )
-            continue;
-        }
-*/
     if( cur_line.scale<cmp->scale )
         {
         cur_line.scale=cmp->scale;
@@ -2176,13 +2160,6 @@ ver->lnAltCnt = MIN(c->nvers, REC_MAX_VERS);
 ver->lnAltCnt = MAX(ver->lnAltCnt, 0);
 ver->lnAltMax = REC_MAX_VERS;
 
-/*  comment Nick 17.02.2001
-if( c->nvers>1 && c->vers[0].prob==c->vers[1].prob && c->vers[0].prob>2 )
-  {
-  c->vers[1].prob-=2;
-  }
-*/
-
 if( ver->lnAltCnt )
   {
   for(i=0;i<ver->lnAltCnt;i++)
@@ -2265,8 +2242,6 @@ if( cur_line.readyBL )
     attrlin.Flags |= CSTR_STR_ReadyBL;
 if( cur_line.tabcell )
     attrlin.tab_number=cur_line.tabcell;
-//if( line_tabcell )
-//    attrlin.tab_column=line_tabcell;
 if( cur_line.handfragment )
     attrlin.Flags |= CSTR_STR_HandFragment;
 marow=macol=-16000;
@@ -2325,7 +2300,6 @@ for (c = cell_f()->next; c != cell_l(); c = c -> next)
         cc.h <<= cur_line.scale;
         need_scale=1;
         }
-//   if( (rst=CSTR_NewRaster (lino ,cc.col, cc.row,cc.w))!=0 )
    if( (rst=CSTR_InsertRaster(old_rst))!=0 )
         {
         CopyAttr2CSTR(&attr,&cc);
@@ -2936,7 +2910,6 @@ return;
 void pass3_table_points_suspension(CSTR_line ln)
 {
 CSTR_rast       rst, rsts;
-//CSTR_rast_attr  attr;
 UniVersions     uni;
 char            dots[]=".,\xd5";
 int32_t           numdots=0;
@@ -2946,7 +2919,6 @@ if( !cur_line.tabcell )
 for(numdots=0,rst=CSTR_GetNext(CSTR_GetFirstRaster(ln));rst;rst=CSTR_GetNext(rst))
     {
     CSTR_GetCollectionUni(rst,&uni);
-    //CSTR_GetAttr(rst,&attr);
     if( uni.lnAltCnt && strchr(dots,uni.Alt[0].Liga) /*||
        !uni.lnAltCnt && attr.h<CCOM_DUST_SIZE*/ )
         {

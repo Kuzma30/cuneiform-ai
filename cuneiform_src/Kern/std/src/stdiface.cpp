@@ -62,7 +62,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "internal.h"
 #pragma hdrstop
 
-/*#include <windows.h>*/
 #include "wmb.h"
 #include "std.h"
 

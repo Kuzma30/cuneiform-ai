@@ -279,10 +279,7 @@ case (uchar)'\x82' :      case (uchar)'\xa2' :
        {
        if( !DiskrRight(rastr0, D_X, Dx, dy,1) )
             { // need pimple
-            //if( BonusAnglesCurve(rastr0,D_X,dy)<2 )
                 P+=9*1;
-            //else
-            //    P+=step_diskr;
             }
 
        diskr_b = P;
@@ -363,8 +360,6 @@ case (uchar)'\xa5' :
 			P += MIN(2*(7-IN_I+IN_equ) * step_diskr,160)/2;
 		   else if( IN_I==3 && IN_equ>2 )
 			P += IN_equ*step_diskr;
-		   //if( IN_I>10 && IN_M==0 )
-            //P += 40;
 		   }
 
       if( inc>0 )  // OLEG : ERECTION conditions : 09-12-95 07:29pm
@@ -407,42 +402,13 @@ case (uchar)'\xa5' :
 			}
 		   else
 		   {
-			   /*
-       if( rotate && dnri_hook )
-        fill_center_zone(rastr+D_X*(Hy>>2),(int16_t)D_X,(int16_t)(Hy-(Hy>>2)),(int16_t)end1,(int16_t)beg2,0);
-      else
-        fill_center_zone(rastr,D_X,Hy,end1,beg2,0);
-		*/
 		   DiskrIN(rastr0,D_X,dy,bw,dx);
-		   /*
-		   if( fill_center==0 )
-			{
-			if( broken_flag )
-				{
-				if( IN_I<=3 || IN_pics==0 )
-					P += 2*step_diskr;
-				}
-			else
-				P += 8*step_diskr;
-			}
-			*/
            if( 2*diff_st.LOCAL[0]>5*diff_st.LOCAL_W[0] )
             P += 2*step_diskr;
 		   if( IN_I<3 )
 			P += MIN(2*(7-IN_I+IN_equ) * step_diskr,160)/2;
 		   else if( IN_I==3 && IN_equ>2 )
 			P += IN_equ*step_diskr;
-		   /*
-      if( IN_I>=9 )
-        { // очень негоризонтальная перекладина
-        if( (F=up_down_hist_M(rastr0+D_X, (int16_t)D_X,(int16_t)Dx, (int16_t)(dy-2)))>0 )
-          P += F*step_diskr>>2;
-        if( LOCAL[1]>(Dx>>1) &&
-        broken_M(rastr0+2*D_X, D_X,(int16_t)(dy-4),(int16_t)(LOCAL[0]-LOCAL_W[0]/2),
-          (int16_t)(LOCAL[1]-LOCAL_W[1]/2)) )
-          P += 4*step_diskr;
-        }
-		   */
 		   }
 
       if( inc>0 )  // OLEG : ERECTION conditions : 09-12-95 07:29pm
@@ -472,42 +438,14 @@ case (uchar)'\xa5' :
 			P = 6*step_diskr;
 		else
 		   {
-			/*
-      if( rotate && dnri_hook )
-        fill_center_zone(rastr+D_X*(Hy>>2),(int16_t)D_X,(int16_t)(Hy-(Hy>>2)),(int16_t)end1,(int16_t)beg2,0);
-      else
-        fill_center_zone(rastr,D_X,Hy,end1,beg2,0);
-		*/
 		   DiskrIN(rastr0,D_X,dy,bw,dx);
 		   if( DiskrHorizIN(rastr0,D_X,dy) )
 			{   // жирная перекладина
 			IN_N=3;
 			IN_I=2;
 			}
-		   /*
-		   if( fill_center==0 )
-			{
-			if( broken_flag )
-				{
-				if( IN_N>=3 || IN_pics==0 )
-					P += 2*step_diskr;
-				}
-			else
-				P += 8*step_diskr;
-			}
-		   */
 		   if( IN_N>3 )
 			P += MIN(IN_N * step_diskr,160)/2;
-		   /*
-		   if( DiskrRight(rastr0, (int16_t)D_X, (int16_t)Dx, (int16_t)dy,(int16_t)(dy>22?3:2)) )
-			P += 3*step_diskr;
-		   if( omni )
-			{
-			if( LOCAL_W[0]>(LOCAL_W[1]<<1) &&
-			(LOCAL_W[1]>1 || LOCAL_W[1]==1 && LOCAL_W[0]>3 ) )
-				P += 2*step_diskr;
-			}
-			*/
 		   }
 
     if( IN_N_Bonus && diff_st.broken_flag && (diff_st.broken_ii ||
@@ -534,7 +472,6 @@ case (uchar)'\xa5' :
         if( rotate && (diff_st.dnri_hook/*||dy<22&&up_jack>1*/) )
           fill_center_zone(rastr+D_X*(Hy>>2),D_X,(int16_t)(Hy-(Hy>>2)),diff_st.end1,diff_st.beg2,1);
         else
-          //fill_center_zone(rastr,D_X,Hy,end1,beg2,0);
           fill_center_zone(rastr+D_X*(Hy>>2),D_X,(int16_t)(Hy-(Hy>>2)),diff_st.end1,diff_st.beg2,1);
         {
         int16_t f_c=fill_center;
@@ -578,10 +515,6 @@ case (uchar)'\xa5' :
        FOOT(rastr, D_X,(uchar)Dx, (uchar)Hy,0);
        if( rotate ) // OLEG : ERECTION conditions : 09-20-95
         {
-/*
-        F=FOOT3(rastr, D_X, uple_hook?LOCAL[0]-LOCAL_W[0]/2:0 ,
-                            dnri_hook?LOCAL[2]+LOCAL_W[2]/2:Dx, Hy,Hy<10?1:2);
-*/
         if( F!=3 )
           P  = 10*step_diskr;
         }
@@ -664,9 +597,6 @@ case (uchar)'\xa5' :
     break;
 // capiatl & small IO
     case (uchar)'\x9e' :  case (uchar)'\xee' :
-		//{
-		//int32_t ret=DIF_GetNoCutPoint(rastr0, (uchar)dx, (uchar)dy);
-		//}
     if( diskr_ju<0 )
        {
        r=FOOT_HEI( rastr0, D_X, (uchar)dx, (uchar)dy);
@@ -765,7 +695,6 @@ int16_t no_serific(uchar *RASTR,int16_t dy,int16_t dx,int16_t wb)
 // The test of the edge columns (VertSum of columns 0-2 and dx-3..dx-1 with
 // wb as the line length) went unused: every letter counts as one without
 // serifs.
-//return ( l0>dy || l1>dy ) && ( r0>dy || r1>dy ) ;
 return 1;
 }
 
@@ -1514,8 +1443,6 @@ for(ny=num=i=0;i<dy;i++,r+=D_X)
     if( l )
 		{
 		num += l;   // SUM of black bits in critical lines
-        //if( l>d )
-		//	num+=l;
         ny++;       // num of critical lines
 		}
 	}

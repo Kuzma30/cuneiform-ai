@@ -83,8 +83,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  /* George, 12.11.01 */
 
 
-// int16_t LayoutUserNumber = 0; // Piter 08-17-95 06:26pm
-
 thread_local BlockLists blocks_st;
 
 
@@ -147,9 +145,6 @@ void BlocksRemoveDescriptor (BLOCK *p)
         if (p == blocks_st.pBottomBlocksList)
             blocks_st.pBottomBlocksList = p -> pUp;
 
-//	if (p -> pChildren != NULL)	// ATAL - no more children list
-//	    free (p -> pChildren);
-
 
         if (p -> pNext != NULL) p -> pNext -> pPrev = p -> pPrev;
         if (p -> pPrev != NULL) p -> pPrev -> pNext = p -> pNext;
@@ -187,25 +182,8 @@ void TryingAddBorderDust (BLOCK *p, ROOT *pRoot, int32_t *yTop,  int32_t *yBotto
 	if (pRoot -> yRow + pRoot -> nHeight - 1 > p -> Rect.yBottom + p->nAverageHeight/2)
 		return;
 
-	/*
-	if (pRoot -> xColumn < p -> Rect.xLeft)
-		p -> Rect.xLeft   = pRoot -> xColumn;
-
-	if (pRoot -> xColumn + pRoot -> nWidth - 1 > p -> Rect.xRight)
-		p -> Rect.xRight  = pRoot -> xColumn + pRoot -> nWidth - 1;
-
-	if (pRoot -> yRow < p -> Rect.yTop)
-		p -> Rect.yTop    = pRoot -> yRow;
-
-	if (pRoot -> yRow + pRoot -> nHeight - 1 > p -> Rect.yBottom)
-		p -> Rect.yBottom = pRoot -> yRow + pRoot -> nHeight - 1;
-		*/
-
 
 	pRoot -> nBlock = p -> nNumber;
-	//pRoot -> u1.pNext = p -> pRoots;
-	//p -> pRoots    = pRoot;
-	//p -> nHeightesSum += pRoot -> nHeight;// Piter
 
 
 	if (pRoot -> xColumn < *xLeft)
@@ -218,14 +196,9 @@ void TryingAddBorderDust (BLOCK *p, ROOT *pRoot, int32_t *yTop,  int32_t *yBotto
 		*yTop = pRoot -> yRow;
 
 	if (pRoot -> yRow + pRoot -> nHeight - 1 > *yBottom)
-			//p -> Rect.yBottom = pRoot -> yRow + pRoot -> nHeight - 1;
 		*yBottom = pRoot -> yRow + pRoot -> nHeight - 1;
 
 
-    //p -> nRoots++;
-
-    //if (pRoot -> bType & ROOT_LETTER) p -> nLetters++;
-	//p -> nDust++;
 }
 // ***************************************************
 
@@ -233,7 +206,6 @@ void TryingAddBorderDust (BLOCK *p, ROOT *pRoot, int32_t *yTop,  int32_t *yBotto
 // вызывается в цикле по рутам:
 // в каждом блоке, которому принадлежит рут,
 // в числе прочего (кол-ва компонент типа) накапливаются:
-// - сумма высот входящих в блок рутов (??);
 // - обтягивающий прямоугольник;
 void BlockAccountRoot (BLOCK *p, ROOT *pRoot)
 {
@@ -241,7 +213,6 @@ void BlockAccountRoot (BLOCK *p, ROOT *pRoot)
     if (IS_LAYOUT_DUST (*pRoot))
 	{
         p -> nDust++;
-		//return; //rom
 	}
   // end Piter
 
@@ -293,12 +264,6 @@ void BlockAccountRoot (BLOCK *p, ROOT *pRoot)
     p -> nRoots++;
 
     if (pRoot -> bType & ROOT_LETTER) p -> nLetters++;
-/*
-    if (IS_LAYOUT_DUST (*pRoot))
-        p -> nDust++;
-    else
-        p -> nHeightesSum += pRoot -> nHeight;
-*/
 }
 
 // если пылевых блоков столько же, сколько основных --
@@ -337,8 +302,6 @@ void BlocksExtract ()
 {
     BLOCK *p;
     ROOT *pRoot;
-	//Bool32 WasExtendedUp;
-	//Bool32 WasExtendedDown;
 
     BlocksFreeData ();
 
@@ -381,78 +344,11 @@ void BlocksExtract ()
         // можем считать, что здесь вычисляется средняя
         // высота входящего в блок рута.
         BlockSetAverageHeight (p);
-		/*
-		WasExtendedUp = FALSE; //Rom
-		WasExtendedDown = FALSE; //Rom
-	// ******************** Rom 23-02-99 ***************
-	// Trying include border dust
-		for (pRoot = pRoots; pRoot < pAfterRoots; pRoot++)
-		{
-			if (pRoot -> nBlock == DUST_BLOCK_NUMBER ||
-				pRoot -> nBlock == REMOVED_BLOCK_NUMBER)
-			{
-				continue;
-			}
-			if (IS_LAYOUT_DUST (*pRoot))
-			{
-				TryingAddBorderDust (p, pRoot,&WasExtendedUp, &WasExtendedDown);
-			}
-		}
-	// *************************************************
-	*/
         BlockCalculateBreakingParameters (p);
     }
 
 
 
-	/*DDD
-{                // Формируем блоки с рисунками
-puchar           pbPicStrip;
-puchar           pbPic;
-int16_t             i;
-uint16_t            right;
-uint16_t            wSizeStrip;
-strip *         pStrip;
-strip_header  * pStrips;
-
-    wSizeStrip=update_pictures(&pbPic);
-    if( wSizeStrip <= 0 ) return;
-
-    pbPicStrip = pbPic;
-    while( pbPicStrip < (pbPic + wSizeStrip)){
-
-        p = BlocksAddDescriptor ();
-
-        p -> Type    = BLOCK_PICTURE;
-        p -> uFlags |= BF_NOT_BREAK_BLOCK | BF_NOT_REMOVE_FRAME_LIKE_ROOTS;
-        p -> nNumber = ++nNextBlockNumber;
-        p -> nRoots       = 0;
-        p -> nLetters     = 0;
-        p -> nDust        = 0;
-        p -> nHeightesSum = 0;
-        p -> pRoots       = NULL;
-        p -> pEndRoots    = NULL;
-        // Определение прямоугольника описывающего рисунок
-		pStrips= (strip_header  *)pbPicStrip;
-        p -> hPicture     = pStrips -> handle;
-        pStrip =(strip *)(pbPicStrip+sizeof(strip_header));
-
-        p -> Rect.xLeft   =
-        p -> Rect.xRight  = pStrips -> left;
-        p -> Rect.yTop    = pStrips -> top ;
-        p -> Rect.yBottom = p -> Rect.yTop +
-                             pStrips -> n_strip * strip_H ;
-
-        for(i=0; i < pStrips -> n_strip; i++, pStrip++){
-                right = p -> Rect.xLeft + (pStrip -> col + pStrip -> len)*8;
-                if(p -> Rect.xRight < right) p -> Rect.xRight = right;
-                }
-
-        pbPicStrip += sizeof(strip_header)+
-                       pStrips -> n_strip * sizeof(strip);
-		}// end while
-}// конец работы с рисунками
-*/
 }
 
 void BlockSetRootsNumbers (BLOCK *p)
@@ -573,8 +469,6 @@ void BlocksAbsorbDust (void)
     BLOCK *p;
     ROOT *pRoot;
     ROOT *pRootsBegin, *pRootsAfter;
-	//Bool32 WasExtendedUp;
-	//Bool32 WasExtendedDown;
 	int32_t xLeft, yTop, yBottom, xRight;
 
 
@@ -616,8 +510,6 @@ void BlocksAbsorbDust (void)
 
 	for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
     {
-		//WasExtendedUp = FALSE; //Rom
-		//WasExtendedDown = FALSE; //Rom
 		yTop    = p -> Rect.yTop;
 		xLeft   = p -> Rect.xLeft;
 		yBottom = p -> Rect.yBottom;
@@ -627,22 +519,6 @@ void BlocksAbsorbDust (void)
 	// Trying include border dust
 		for (pRoot = roots_st.pRoots; pRoot < roots_st.pAfterRoots; pRoot++)
 		{
-			/*
-			if (pRoot -> nBlock == DUST_BLOCK_NUMBER ||
-				pRoot -> nBlock == REMOVED_BLOCK_NUMBER)
-			{
-				continue;
-			}
-			*/
-
-			/*  ????? Rom 16-08-99
-			if (pRoot -> nBlock != DUST_BLOCK_NUMBER &&
-				pRoot -> nBlock != REMOVED_BLOCK_NUMBER)
-			{
-				continue;
-			}
-			*/
-
 			if (IS_LAYOUT_DUST (*pRoot))
 			{
 				TryingAddBorderDust (p, pRoot,&yTop, &yBottom, &xLeft, &xRight);

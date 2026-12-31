@@ -120,26 +120,6 @@ CEDSection * CEDPage::InsertSection()
 	curSect=sect;
 	return sect;
 }
-/*
-CEDSection * CEDPage::DeleteSection(Bool32 _deleteSubItems)
-{
-	if (!curSect)
-		return 0;
-	if (curSect->prev)
-	{
-		(curSect->prev)->next=curSect->next;
-		(curSect->next)->prev=curSect->prev;
-		if (!_deleteSubItems)
-		{
-			for(CEDParagraph* para = curSect->paragraphs;para;para=para->next)
-				para->internalNumber--;
-		}
-		else
-		{
-
-		for(CEDSection * sect=curSect->next;sect;sect=sect->next)
-			sect->internalNumber--;
-*/
 
 
 
@@ -250,9 +230,6 @@ CEDParagraph * CEDSection::CreateColumn()
 {
 	if(!columnsBeg)
 	{
-//		if (framesEnd)
-//			SetCurParagraph(framesEnd);
-		//start column
 		CEDParagraph * para =InsertParagraph();
 		columnsBeg=para;
 		para->type=COLUMN_BEGIN;
@@ -292,17 +269,6 @@ CEDParagraph * CEDSection::GetColumn( int _num)
 	return para;
 }
 
-/*CEDParagraph * CEDSection::GetFrame( int _num)
-{
-	if (_num>numberOfFrames)
-		return 0;
-	CEDParagraph *para=framesBeg;
-	for (int i=0;i<_num;i++)
-		para=(CEDParagraph*)(para->Descr<EDFRAMEDESCR>())->next;
-	return para;
-}
-
-*/
 CEDParagraph * CEDSection::CreateFrame(CEDParagraph* hObject, edBox rect, char position, int borderSpace, int dxfrtextx, int dxfrtexty)
 {
 	if (hObject->type!=COLUMN_BEGIN)
@@ -331,9 +297,6 @@ CEDParagraph * CEDSection::CreateFrame(CEDParagraph* hObject, edBox rect, char p
 		else
 			return 0;
 	}
-//		if (columnsEnd)
-//			SetCurParagraph(columnsEnd);
-		//start frame
 		CEDParagraph * para =InsertParagraph();
 		para->type=FRAME_BEGIN;
 		edFrameDescr* framinf=new EDFRAMEDESCR();
@@ -349,49 +312,11 @@ CEDParagraph * CEDSection::CreateFrame(CEDParagraph* hObject, edBox rect, char p
 		para->descriptor=framinf;
 		//finish frame
 		CEDParagraph * para1 =InsertParagraph();
-//		framesEnd=para1;
 		para1->type=FRAME_END;
 		(para->Descr<EDFRAMEDESCR>())->next=para1;
 		SetCurParagraph(para/*framesBeg*/);
-//		framesCur=framesBeg;
-/*	if(!framesBeg)
-	{
-		framesBeg=para;
-	}
-	else
-	{
-		(framesCur->Descr<EDFRAMEDESCR>())->nextFrame=para;
-	}
-	numberOfFrames++;*/
 	return	curPara;
 }
-
-/*
-CEDParagraph * CEDSection::ReCreateTable(CEDParagraph * hTable,EDSIZE sz, int * cx,int * cy, int * table,
-				   Bool32 * bHorShow,Bool32 * bVerShow)
-{
-
-	EDTABDESCR * td=hTable->Descr<EDTABDESCR>();
-	free(td->linesX);
-	free(td->linesY);
-	free(td->table);
-	free(td->horShow);
-	free(td->verShow);
-	td->size=sz;
-	td->linesX=(int*)malloc(sizeof(int)*(sz.cx+1));
-	td->linesY=(int*)malloc(sizeof(int)*(sz.cy+1));
-	memcpy(td->linesX,cx,(sz.cx+1)*sizeof(int));
-	memcpy(td->linesY,cy,(sz.cy+1)*sizeof(int));
-	td->table=(int*)malloc(sizeof(int)*sz.cx*sz.cy);
-	memcpy(td->table,table,sz.cy*sz.cx*sizeof(int));
-	td->horShow=(int*)malloc(sizeof(int)*(sz.cy+1));
-	memcpy(td->horShow,bHorShow,(sz.cy+1)*sizeof(int));
-	td->verShow=(int*)malloc(sizeof(int)*(sz.cx+1));
-	memcpy(td->verShow,bHorShow,(sz.cx+1)*sizeof(int));
-	SetCurParagraph(hTable);
-	return	curPara;
-}
-*/
 
 
 // A table is a TAB_BEGIN .. TAB_END pair placed at the end of a column or
@@ -527,17 +452,6 @@ CEDParagraph * CEDSection::CreateParagraph(CEDParagraph * hObject,int align, EDR
 		SetCurParagraph((colde->next));
 	else
 	{
-//		switch(hObject->type)
-//		{
-		/*
-		case FRAME_BEGIN:
-			SetCurParagraph(framesEnd);
-			break;
-			*/
-//		case COLUMN_BEGIN:
-//			SetCurParagraph(columnsEnd);
-//			break;
-//		default:
 			return 0;
 //		}
 	}
@@ -576,8 +490,6 @@ CEDParagraph * CEDSection::InsertParagraph(Bool32 AfterCurrent)
 	else
 	{
 		paragraphs=para;
-//		if(internalNumber!=0)
-//		{
 			CEDSection *ww=prev;
 			while(ww&&!ww->paragraphs)
 				ww=ww->prev;
@@ -650,8 +562,6 @@ CEDLine * CEDParagraph::InsertLine()
 	}
 	else
 	{
-//		if(internalNumber!=0)
-//		{
 			CEDParagraph *ww=prev;
 			while(ww&&!ww->lines)
 				ww=ww->prev;
@@ -832,8 +742,6 @@ void CEDParagraph::CreateTableOfCells()
 			tabDescriptor->linesX[j]=x[i].x;
 			j++;
 		}
-//	(Descr<EDTABDESCR>())->linesX[0]=0;
-//	memcpy((Descr<EDTABDESCR>())->linesX+1,x,cx*sizeof(int));
 
 	int * table=tabDescriptor->table=new int [cx*cy];
 	memset(table,-1,cx*cy*sizeof(int));
@@ -948,15 +856,10 @@ CEDChar * CEDLine::InsertChar()
 			(chr->next)->prev=chr;
 		curChar->next=chr;
 		chr->prev=curChar;
-//		chr->internalNumber=curChar->internalNumber+1;
-//		for(CEDChar * chr1=chr->next;chr1;chr1=chr1->next)
-//			chr1->internalNumber++;
 	}
 	else
 	{
 		chars=chr;
-//		if(internalNumber!=0)
-//		{
 			CEDLine *ww=prev;
 			while(ww&&!ww->chars)
 				ww=ww->prev;
@@ -967,7 +870,6 @@ CEDChar * CEDLine::InsertChar()
 					qq=qq->next;
 				qq->next=chr;
 				chr->prev=qq;
-//				chr->internalNumber=qq->internalNumber+1;
 			}
 			ww=next;
 			while(ww&&!ww->chars)
@@ -992,8 +894,6 @@ void CEDLine::SetCurChar(CEDChar* _char)
 CEDChar * CEDLine::SetCurChar(int _number)
 {
 	int num=0;
-//	if (chars)
-//		i=chars->internalNumber;
 	CEDChar* chr;
 	for (chr=chars;chr&&num!=_number;chr=chr->next)
 		num++;
@@ -1020,8 +920,6 @@ CEDChar * CEDLine::NextChar(Bool32 _goThroughLines)
 CEDChar*	CEDLine::GetChar(int _num)
 {
 	int num=0;
-//	if (chars)
-//		i=chars->internalNumber;
 	CEDChar* chr;
 	for (chr=chars;chr&&num!=_num;chr=chr->next)
 		num++;

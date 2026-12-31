@@ -111,7 +111,6 @@ struct font_kegl                       /*  1 - serific     */
  uchar code;                            /*  4 - bold        */
  uchar new_kegl;                        /*  8 - light       */
  uint16_t new_font;                        /* 16 - italic      */
-// uchar reserv;                          /* 32 - straight    */
  };                                    /* 64 - underlined  */
 
 struct kegl
@@ -317,11 +316,6 @@ typedef struct letterEx
 
 /* Misceleneaus  */
 
-
-//#define	SSR_SECT_BORD_TOP		34
-//#define	SSR_SECT_BORD_BOTTOM	35
-//#define	SSR_SECT_BORD_LEFT		36
-//#define	SSR_SECT_BORD_RIGHT		37
 
 
 

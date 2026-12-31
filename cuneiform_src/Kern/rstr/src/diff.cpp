@@ -96,18 +96,12 @@ static void test_c(cell *);
 static int16_t long_line_c(cell *);
 static void crit_oa(cell *);
 static int16_t short_lines(cell *);
-// static int16_t n_or_ri(cell *);
-// static void n_or_u(cell *,version *);
-// static uchar left_line(cell *);
-//static int16_t ij_dot(cell *);
 static int16_t excl_dot(cell *);
 static int16_t inv_dot(cell *);
 static int16_t not_rt(cell *);
 static int16_t long_lines_rt(cell *);
 static int16_t not_ff(cell *);
 static int16_t long_lines_ff(cell *);
-// static int16_t not_1(cell *);
-// static int16_t not_no(cell *);
 static int16_t upper_right_line(cell *);
 uint32_t check_letter(cell *c, uchar let); // 18.06.2002 E.P.
 
@@ -138,7 +132,6 @@ void criteries()
  }
  }
 
-//extern uchar pass_cut;
 void criteria (cell *c)
  {
  uchar  let,*raster;
@@ -147,7 +140,6 @@ void criteria (cell *c)
  version    save[VERS_IN_CELL];
  int16_t    snvers;
 
-// #define PROB_V_OK 170
 if( c->nvers>0 )
     memcpy(save,c->vers,c->nvers*sizeof(version));	// (it copied nvers bytes)
 snvers=c->nvers;
@@ -396,41 +388,6 @@ static int16_t short_lines(cell *c)
  return a;
  }
 
-/*
-static int16_t n_or_ri(cell *c)
- {
- int16_t r;
- version *v1,*v2;
-
- if (!pitchsize && dot_ri(c))
-  {
-  c->vers[0].let=liga_ri;
-  c->vers[1].let=0;
-  if (c->vers[0].prob < 240)   // penalized ?
-   c->vers[0].prob = 174;      // ensure cut process
-  c->nvers=1;
-  if (db_status)
-   snap_newcell(c);
-  if (snap_activity('d'))
-   {
-   snap_show_text("n->ri");
-   snap_monitor();
-   }
-  return 1;
-  }
- for (r=c->nvers=0,v1=v2=c->vers; v1->let; v1++)
-  if (v1->let!=liga_ri)
-   {
-   v2->let=v1->let; v2->prob=v1->prob;
-   v2++; (c->nvers)++;
-   }
-  else r=-1;
- v2->let=0;
- if (!c->nvers) set_bad_cell(c);
- return r;
- }
-*/
-
 cell *dot_ri(cell *c)
  {
  cell *cc;
@@ -451,61 +408,6 @@ cell *dot_ri(cell *c)
     return cc;
  return NULL;
  }
-
-/*
-static void n_or_u(cell *c,version *vers)
- {
- uchar l1,l2;
- version *v1,*v2;
- uchar str[5];
-
- if (tenv(c) && (l1=left_line(c))!=0)
-  {
-  l2=(l1=='n')?'u':'n';
-  vers->let=l1;
-  for (c->nvers=0,v1=v2=c->vers; v1->let; v1++)
-   if (v1->let!=l2)
-    {
-    v2->let=v1->let; v2->prob=v1->prob;
-    v2++; (c->nvers)++;
-    }
-  v2->let=0;
-  if (db_status)
-   snap_newcell(c);
-  if (snap_activity('d'))
-   {
-   sprintf(str,"%c-->%c",l2,l1);
-   snap_show_text(str);
-   snap_monitor();
-   }
-  }
- }
-
-static uchar left_line(cell *c)
- {
- lnhead *line;
- int16_t l,H,h,b1,b2,e1,e2;
- interval *i1,*i2;
-
- for (H=c->h,line=(lnhead *)((pchar)(c->env)+c->env->lines+sizeof(int16_t));
-			  (l=line->lth)>0; line=(lnhead *)((pchar)line+l) )
-  if (line->flg&l_fend && (h=line->h)>=3*H/4 && line->row+h+2>=H)
-   {
-   i1=(interval *)((pchar)line+sizeof(lnhead))+(h-2);
-   if ((b1=(e1=i1->e)-i1->l)<(c->w)/2) break;
-   }
- if (l)
-  {
-  i2=i1-(h/2-2);
-  e2=i2->e; b2=e2-i2->l;
-  if (e1>e2+2 && b1>b2) return 'u';
-  if (abs(b1-b2)<=1 && abs(e1-e2)<=1 && abs(e1-b1-e2+b2)<=1 ||
-      e1>e2+1 && b1<b2-1)
-   return 'n';
-  }
- return 0;
- }
-*/
 
 int16_t ij_test(cell *c)
  {
@@ -708,16 +610,6 @@ cell *dot_iUkr(cell *c)
     if (cc->cg_flag&c_cg_just && cc->h>=2 && cc->w>=2 ||
 	!(cc->cg_flag&c_cg_just) && cc->h+cc->w >=3)
      if(    8*cc->w>=c->w && cc->h>2 &&
-/*
-            (abs(cc->h-cc->w)<=H/5 ||
-             cc->h<cc->w && cc->w-(cc->h+((fax1x2)?2:0))<=H/4 ||
-             cc->h<cc->w && 3*(c->row-cc->row)>=c->h && abs(cc->w-c->w)<=1) &&
-            cc->col+3>=c->col &&
-            c->col+c->w/2-(cc->col+cc->w/2)<=MAX(2,c->w/4) &&
-            cc->col+cc->w-6<=c->col+c->w &&
-            (memchr("ij",c->prevl->vers[0].let,2)==NULL ||
-                         c->prevl->col+c->prevl->w<cc->col) &&
-*/
             (rw=abs(c->col+c->w/2-(cc->col+cc->w/2))) <= c->w &&
             (
               c->nextl->h < c->h/2 ||
@@ -959,7 +851,6 @@ void c_to_ctail(cell * c, uchar compose)
 
  for (e=c->col+c->w,cc=c->next; cc->col<=e; cc=cc->next)
   if (cc->flg&(c_f_dust|c_f_punct) &&
-      // AL cc->row>=c->row+c->h && cc->h>cc->w-2 && cc->h>=c->h/4 &&
       cc->row>=c->row+c->h && cc->h>=cc->w-2 && cc->h>=c->h/4 &&
       abs(c->col+c->w/2-(cc->col+cc->w/2))<=c->w/4)
    {
@@ -1032,7 +923,6 @@ static int16_t not_ff(cell *c)
  if (tenv(c) && long_lines_ff(c))
   {
   for (c->nvers=0,v1=v2=c->vers; v1->let; v1++)
-   //if (v1->let!=liga_ff)
   if (!is_liga_ff(v1->let))
     {
     v2->let=v1->let; v2->prob=v1->prob;
@@ -1067,59 +957,6 @@ static int16_t long_lines_ff(cell *c)
   }
  return 0;
  }
-
-/*
-static int16_t not_1(cell *c)
- {
- version *v1,*v2;
-
- if ((c->cg_flag&c_cg_cutl) && tenv(c) && ((c->env)->nl==1) &&
-	    !(((c->env)->stairs[3])&0x20))
-  {
-  if (c->vers[0].let=='1')
-   {
-   for (v1=c->vers; v1->let; v1++)
-    if ((v1->prob-=70)<=0)
-     v1->prob=2;
-   }
-  else
-   {
-   for (c->nvers=0,v1=v2=c->vers; v1->let; v1++)
-    if (v1->let!='1')
-     {
-     v2->let=v1->let; v2->prob=v1->prob;
-     v2++; (c->nvers)++;
-     }
-   v2->let=0;
-   if (!c->nvers)
-    set_bad_cell(c);
-   return 1;
-   }
-  }
- return 0;
- }
-*/
-
-/*
-static int16_t not_no(cell *c)
- {
- version *v1,*v2;
-
- if (tenv(c) && upper_right_line(c))
-  {
-  for (c->nvers=0,v1=v2=c->vers; v1->let; v1++)
-   if (v1->let!='n' && v1->let!='o')
-    {
-    v2->let=v1->let; v2->prob=v1->prob;
-    v2++; (c->nvers)++;
-    }
-  v2->let=0;
-  if (!c->nvers) set_bad_cell(c);
-  return 1;
-  }
- return 0;
- }
-*/
 
 static int16_t upper_right_line(cell *c)
  {
@@ -1220,7 +1057,6 @@ static int16_t upper_right_angle(cell *c)
 		return 100;
 
 	return (300*nDuga)/MAX(1,maxH);
-//	return 0;
 }
 /////////////
 /////////////

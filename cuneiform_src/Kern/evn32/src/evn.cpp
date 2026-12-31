@@ -450,7 +450,6 @@ else if( parm==2 )
             while( (mn=mn->mnnext)!=NULL );
         lp[1]=lp[0]=0;
         lp[3]=lp[2]=0;
-        //lp[5]=lp[4]=0;
         lp = (uchar*)evn_multy_lpool;
         *((uint16_t*)lp)=lall+2 ;
         }

@@ -91,11 +91,9 @@ void set_MMX_addr(void)
 #if defined(PC_TYPE) && defined( _USE_MMX_)
   scalar  = MMX_scalar;
   scalarf = all_scalarf;
-  //_cmp = _cmp1;
 #else
   scalar  = all_scalar;
   scalarf = all_scalarf;
-  //_cmp = _cmp0;
 
 #endif
 
@@ -107,6 +105,5 @@ void set_all_addr(void)
 {
   scalar  = all_scalar;
   scalarf = all_scalarf;
-  //_cmp = _cmp0;
 return;
 }

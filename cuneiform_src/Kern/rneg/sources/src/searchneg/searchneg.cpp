@@ -295,17 +295,6 @@ void CutNeg(CPAGE_page hCPage,NegativeList** proot,int& nRc,int skew)
   fl_cont=FALSE;
 
 
-/*  if(IsNegBlack(hCPage,now))
-  {
-	 if((now->neg).rot.pmasp)
-           RSELSTR_UnRotateRect(-skew,&((now->neg).pRc[0]),1,(now->neg).rot.Rc,(now->neg).rot.begx,(now->neg).rot.movey,(now->neg).rot.flmovey,(now->neg).rot.hi);
-	 DeleteRotateMas(&((now->neg).rot.pmasp),&((now->neg).rot.begx),&((now->neg).rot.movey),&((now->neg).rot.flmovey),&((now->neg).rot.hi));
-     fl_cont=TRUE;
-	 now=now->next;
-  }
-  if(fl_cont)
-	  continue;
-*/
   w=(now->neg).pRc[0].right-(now->neg).pRc[0].left+1;
   h=(now->neg).pRc[0].bottom-(now->neg).pRc[0].top+1;
   if( (h<=neg_par.inf_neg_h*3) || (w<=neg_par.inf_neg_w ) )
@@ -548,48 +537,6 @@ void SearchNegByBlack(CPAGE_page hCPage,NegativeList** proot,int& nRC)
  }
 }
 
-/*
-Bool IfDrob(CPAGE_page hCPage,Rect16* pRc,int num,CCOM_comp * pdr)
-{
- int inteps=2;
- int delta=5;
- int oldbot=pRc[num].bottom;
- int oldtop=pRc[num].top;
- int left=pdr->left;
- int oldright=pRc[num].right;
- int oldleft=pRc[num].left;
- int delta_top=pRc[num].top-pdr->upper;
- if(delta_top<0) delta_top=-delta_top;
- int delta_bottom=pRc[num].bottom-pdr->upper-pdr->h+1;
- if(delta_bottom<0) delta_bottom=-delta_bottom;
-
- if( (left-oldright)>inteps || (left-oldright)<0 )
-	 return FALSE;
- if( (delta_top>delta) || (delta_bottom>delta) )
-	 return FALSE;
-
- if(oldtop>pdr->upper) pRc[num].top=pdr->upper;
- if(oldbot<pdr->upper+pdr->h-1) pRc[num].bottom=pdr->upper+pdr->h-1;
- pRc[num].left=oldright;
- pRc[num].right=left;
- if( !(IsNegBlack(hCPage,now,num)) )
- {
-  pRc[num].top=oldtop;
-  pRc[num].bottom=oldbot;
-  pRc[num].right=oldright;
-  pRc[num].left=oldleft;
-  return FALSE;
- }
- else
- {
-  pRc[num].left=oldleft;
-  pRc[num].right=pdr->left+pdr->w-1;
- }
-
- return TRUE;
-}
-*/
-
 
 
 void NormNeg(CPAGE_page hCPage,NegativeList* now,NegativeList** proot,int& nRc)
@@ -693,8 +640,6 @@ void NormNeg(CPAGE_page hCPage,NegativeList* now,NegativeList** proot,int& nRc)
  i=w-lp;
  while(stop>0)
  {
-//  if( (h-topp)>(w-lp) ) black_del=sup_neg_black_del;
-//  else black_del=weak_neg_black_del;
   count_black=i;
   for(;p<pend;p++)
   {
@@ -729,8 +674,6 @@ void NormNeg(CPAGE_page hCPage,NegativeList* now,NegativeList** proot,int& nRc)
  i=w-lp;
  while(stop>0)
  {
-//  if( (h-topp)>(w-lp) ) black_del=sup_neg_black_del;
-//  else black_del=weak_neg_black_del;
   count_black=i;
   bytep=(*p);
        for(k=0;k<rect;k++)
@@ -945,31 +888,6 @@ void NegMoveMas(Rect16* pRc,int& nRc,int num)
   }
   nRc--;
 }
-/*
-void NegMoveMas(Rotating* rot,int nRc,int num)
-{
-  Rotating r;
-  r.begx=rot[num].begx;
-  r.flmovey=rot[num].flmovey;
-  r.hi=rot[num].hi;
-  r.movey=rot[num].movey;
-  r.pmasp=rot[num].pmasp;
-	for(int i=num;i<nRc-1;i++)
-	{
-		rot[i].begx=rot[i+1].begx;
-		rot[i].flmovey=rot[i+1].flmovey;
-		rot[i].hi=rot[i+1].hi;
-		rot[i].movey=rot[i+1].movey;
-		rot[i].pmasp=rot[i+1].pmasp;
-	}
-   rot[i].begx=r.begx;
-   rot[i].flmovey=r.flmovey;
-   rot[i].hi=r.hi;
-   rot[i].movey=r.movey;
-   rot[i].pmasp=r.pmasp;
-   DeleteRotateMas(rot[i].pmasp,rot[i].begx,rot[i].movey,rot[i].flmovey,rot[i].hi);
-}
-*/
 
 
 
@@ -1161,33 +1079,3 @@ void PostRotate(NegativeList* now,int skew)
 
 
 
-/*union of two strogo more massivs
-
-#include<stdio.h>
-#include<stdlib.h>
-void un(float [],float [],float [],int);
-
-main()
-{float *a,*b,*c,s;int n,i=0;FILE *f,*g;
-printf("Enter N\n");scanf("%d",&n);
-a=(float*)malloc(n*sizeof(float));
-b=(float*)malloc(n*sizeof(float));
-c=(float*)malloc((2*n+1)*sizeof(float));
-do{f=fopen("a.dat","r");g=fopen("b.dat","r");}while((f==NULL)||(g==NULL));
-while(fscanf(f,"%f",&s)>0){a[i]=s;i++;printf("%f ",s);}fclose(f);
-i=0;printf("\n");
-while(fscanf(g,"%f",&s)>0){b[i]=s;i++;printf("%f ",s);}fclose(g);printf("\n");
-un(a,b,c,n);i=0;
-while(c[i]!='\0'){printf("%f ",c[i]);i++;}
-return;}
-
-void un(float a[],float b[],float c[],int n)
-{int i,j,l=0,m=0,d,e=0,k;float x;
-for(i=0; i<n; i++){x=b[i];d=n;
-while(e!=d){k=(d+e)/2;if(x>a[k]) e=k+1;else d=k;}
-if(x==a[d]){c[l]=a[m];l++;m++;continue;}
-for(j=m ; j<d ; j++){c[l]=a[m];l++;m++;}
-c[l]=x;l++;} c[l]='\0';
-return;}
-
-*/

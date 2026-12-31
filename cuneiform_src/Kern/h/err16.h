@@ -54,7 +54,6 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-//#pragma message(__FILE__"(1)  :")
 #ifndef __ERR16_H
 #define __ERR16_H
 
@@ -78,9 +77,5 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    //#define ER_USERFIRST           -1024
 
    inline constexpr auto ER_USERFIRST = -1024;
-      // user's error coding convention:
-      // #define ER_MY_ERROR1        (ER_USERFIRST - 1)
-      // #define ER_MY_ERROR2        (ER_USERFIRST - 2)
-      // ...
 
 #endif

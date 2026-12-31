@@ -63,7 +63,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*----------------------------------------------------------------------------*/
 
 #include <stdio.h>
-/*#include <windows.h>*/
 #include <string.h>
 /*  interface our-other  */
 #include "lnsdefs.h"
@@ -87,7 +86,6 @@ constexpr auto MaxZherTotal = 100;
 /*------------extern objects--------------------------------------------------*/
 thread_local extern uint16_t      gwHeightRC_rver;
 thread_local extern uint16_t      gwLowRC_rver;
-//extern Handle      hUseCLine;
 /*------------own objects-----------------------------------------------------*/
 thread_local static Regime_VerifyLines   MainRegime;
 thread_local static Rect16 Rc[MaxComps];
@@ -111,7 +109,6 @@ RVERLINE_FUNC(Bool32) RVERLINE_MarkLines (CCOM_handle hCComp, CPAGE_page hCPage)
 {
 	uchar  err8;
 	uint16_t Code;
-//	uint32_t HoriType, VertType;
 	Bool ret, AbleShortVert;
 	LinesTotalInfo  lti = {0};  // Структура хранения линий
 	LineInfo LHor[MaxLines], LVer[MaxLines];
@@ -144,10 +141,7 @@ RVERLINE_FUNC(Bool32) RVERLINE_MarkLines (CCOM_handle hCComp, CPAGE_page hCPage)
 	/*  Считываю линии  */
 	lti.Hor.Lns = LHor;
 	lti.Ver.Lns = LVer;
-//	if(!AM_Skip(hUseCLine))
 		ret=MyGetLines(&lti,MaxLines,hCLINE,Str);
-//	else
-//	    ret = MyGetLines (&lti, MaxLines, hCPage, &HoriType, &VertType, Str);
 	switch (ret)
 	{
 		case RV_TRUE :
@@ -199,10 +193,6 @@ RVERLINE_FUNC(Bool32) RVERLINE_MarkLines (CCOM_handle hCComp, CPAGE_page hCPage)
 	{
 		return FALSE;
 	}
-	/*  Проверка
-	ret = MyGetZher (Zhertvy, &nZher, MaxZherTotal, hCPage);
-	if (!ret)
-		return FALSE;  */
 	/*  Отписывание результатов работы  */
 	WriteResForLines ((void *)(&lti));
 	/*  Отрисовка результатов работы  */
@@ -210,10 +200,7 @@ RVERLINE_FUNC(Bool32) RVERLINE_MarkLines (CCOM_handle hCComp, CPAGE_page hCPage)
 	if (nZher>0)
 		RLTDraw_VL_R_Zhertvy (Zhertvy, nZher, myMainWindow, RU_VL_O_SaveComps);
 	/*  Перезаписываю линии с проставленными флагами их верификации  */
-//	if(!AM_Skip(hUseCLine))
 		ret=MyReSetLines(&lti,MaxLines,hCLINE);
-//	else
-//	    ret = MyReSetLines ((void *)(&lti), MaxLines, hCPage, HoriType, VertType);
 	if (!ret)
 	{
 		return FALSE;

@@ -97,7 +97,6 @@ int16_t prop_index(int16_t h, int16_t w) {
 /////////////////
 static void v2_pidx_crit(CSTR_rast c) {
 	int16_t pidx;
-	// version *v, *wv;
 	UniVersions vers, wvers = { 0 };
 	uint16_t let;
 	int i, j;
@@ -112,19 +111,14 @@ static void v2_pidx_crit(CSTR_rast c) {
 
 	attr.reasno = 0;
 	pidx = prop_index(attr.h, attr.w);
-	// wv = v = c->vers;
 	wvers.lnAltMax = REC_MAX_VERS;
 
-	// while (v->let)
 	for (i = j = 0; i < vers.lnAltCnt; i++) {
 		if (is_cen_language(language) && !attr.accent_leader)
-			//let = (wv->let=v->let) * 2;
 			let = ((uint16_t) vers.Alt[i].Liga) * 2;
 		else
-			//let = (let_sans_acc[wv->let=v->let]) * 2;
 			let = (rb_in.let_sans_acc[vers.Alt[i].Liga]) * 2;
 
-		//   wv->prob = v->prob;
 		if (pidx + rb_in.prop_l_delta < rb_in.letters_pidx_table[let]) {
 			attr.reasno |= CSTR_rn_left;
 			continue;
@@ -135,18 +129,14 @@ static void v2_pidx_crit(CSTR_rast c) {
 			continue;
 		}
 
-		//   v++;
-		//   wv++;
 		wvers.Alt[j] = vers.Alt[i];
 		j++;
 	}
 
-	// wv->let = 0;
 	CSTR_SetAttr(c, &attr);
 
 	wvers.lnAltCnt = j;
 
-	// if ((c->nvers -= v-wv) == 0)
 	if (wvers.lnAltCnt <= 0)
 		set_bad_cell(c);
 	else
@@ -154,57 +144,7 @@ static void v2_pidx_crit(CSTR_rast c) {
 }
 
 ////////////////////
-/*
- static void comp_from_kit(cell *c)
- {
- c_comp * w = c->env;
- //AK! add c/g close bag c->evn == NULL
- if ( c->env )
- {
- memcpy (&wcomp,w,sizeof(c_comp));
- w = (c_comp *)((puchar)w + w->lines);
- lpool_lth=*(pint16_t)w;
- w=(c_comp *)((pint16_t)w+1);
- memcpy (lpool,w,lpool_lth);
- rec_ptr=start_rec;
- }
- }
- */
 ////////////////////////////////////////////////////////////////////////////////////////////
-/*
- static Bool32 Ccomp2ExtComponenet(CCOM_comp *cmp, ExtComponent *ec,
- CSTR_rast_attr *cur, int line_scale)
- {
- // test cmp - плохие не берем
- if ( (cmp->type&CCOM_CH_GREAT) || cmp->scale>2-1*0)
- return FALSE;
- if ( cur->h>PROPMAX*cur->w)
- return FALSE;
- if (!cmp->scale && (cur->w > RASTER_MAX_WIDTH ||  cur->h > RASTER_MAX_HEIGHT )     )
- return FALSE;
- if ( cmp->scale && ((cur->w>>line_scale) > RASTER_MAX_WIDTH ||
- (cur->h>>line_scale) > RASTER_MAX_HEIGHT )     )
- return FALSE;
-
-
- ec->size     = sizeof(ExtComponent); // +cmp->size_linerep +2;
-
- ec->upper    = cmp->upper>>line_scale;
- ec->left     = cmp->left>>line_scale;
- ec->h        = cmp->h>>line_scale;
- ec->w        = cmp->w>>line_scale;
- ec->rw       = ((ec->w+7)/8);
- ec->type     = cmp->type;
- ec->lines    = sizeof(ExtComponent);
- ec->nl       = cmp->nl;
- ec->begs     = cmp->begs;
- ec->ends     = cmp->ends;
- ec->large    = cmp->large;
- ec->scale    = cmp->scale;
-
- return TRUE;
- }
- */
 ////////////////////
 /////////////////
 // Tools.c
@@ -214,7 +154,6 @@ int16_t short_recog_cell(CSTR_rast c, int line_scale) {
 
 	CSTR_rast_attr attr;
 	CCOM_comp *comp;
-	// ExtComponent ec;
 	int16_t *pint16;
 	uchar * lpool;
 	UniVersions vers = { 0 };
@@ -225,31 +164,19 @@ int16_t short_recog_cell(CSTR_rast c, int line_scale) {
 	// исходно была ошибка Tools.c -
 	// если c->env == 0 в lpool лежало неизвестно что!
 
-	// if( (c->cg_flag & CSTR_cg_comp) &&  !c->env )
-	//   return 0;
 	if ((attr.cg_flag & CSTR_cg_comp) || !comp)
 		return 0;
 
-	// comp_from_kit(c);
-
 	// CCOM_comp -> to ExtComponent
-	/*  memset(&ec,0,sizeof(ExtComponent));
-	 if( !Ccomp2ExtComponenet(comp,&ec,&attr,line_scale) )
-	 return 0;
-	 */
-	// n = (int16_t)EVNRecog_lp(c->env,lpool,lpool_lth,&res[0]);
 
 	pint16 = (int16_t *) comp->linerep;
 	// *pint16 == comp->size_linerep ?????
 	lpool = comp->linerep + 2;
-	//  n = (int16_t)EVNRecog_lp(&ec,lpool,*pint16,&res[0]);
 	n = (int16_t) EVNRecog_lp(comp, lpool, *pint16, &res[0]);
 
 	vers.lnAltMax = REC_MAX_VERS;
 	if (n) {
 		for (i = 0; i < n; i++) {
-			//c->vers[i].let=res[i];
-			//c->vers[i].prob=254;
 			vers.Alt[i].Liga = res[i];
 			vers.Alt[i].Prob = 254;
 			vers.Alt[i].Method = REC_METHOD_EVN;

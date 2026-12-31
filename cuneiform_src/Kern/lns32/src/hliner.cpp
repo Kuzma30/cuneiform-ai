@@ -71,8 +71,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 thread_local static int32_t nLine=0;
 
-//static Bool  bReady = FALSE;
-
 thread_local static XMatrix< uchar > xmImageMap;
 thread_local static XStack<Line16>   xsLines;
 extern const uchar bit1_cnt[256];
@@ -91,9 +89,6 @@ Bool32   HLiner_Setup( Tiger_ImageInfo* pTgInfo )
 
    nLine=0;
 
-   //if (ImageInfo.bFotoMetrics != 0) // white pixel is 0
-   //   BlackBitsCountTbl = bit1_cnt;
-   //else
       BlackBitsCountTbl = bit0_cnt;
 
    return TRUE;
@@ -242,8 +237,6 @@ int32_t    HLiner_Analyze(void) // returns count of extracted lines
          {
             if (line_on[j-1] == 100 && line_on[j+1]==100)
                line_on[j] = 100; // recover
-//            else if (line_on[j-2] == 100 && line_on[j+2]==100)
-//               line_on[j] = 100; // recover
          }
       }
    }

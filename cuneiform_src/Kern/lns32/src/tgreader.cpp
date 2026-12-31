@@ -137,10 +137,6 @@ ImageLineReader::~ImageLineReader(void)
 
 void*   ImageLineReader::getLine(void)
    {
-//#ifdef LNS_DEBUG
-//   lines_counter++;
-//   printf("\n[%d]\t", lines_counter);
-//#endif
       if (lines_count == 0)    // there is no lines in buf...
       {  int32_t res = Tiger_Callback_ImageRead( line_buf.data(), (BUF_LEN/wImageByteWidth)*wImageByteWidth ); // 03-09-94 01:45pm
          lines_count = res / wImageByteWidth;

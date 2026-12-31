@@ -65,7 +65,6 @@ class BubbleBlock
 {
 
 private:
-//	const int	MaxNumberOfBabbles = 10;
 
 public:
 	int			Max;
@@ -76,6 +75,5 @@ public:
 public:
 
 BubbleBlock		(  );
-//~BubbleBlock		( void ) {};
 
 };

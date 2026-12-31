@@ -215,22 +215,6 @@ RLINGS_FUNC(Bool32) RLINGS_CheckSecWord(pchar pWord, int32_t * pOutCheck)
 }
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-/*
-#if defined( __RLING__ )
-RLING_FUNC(Bool32) RLING_CheckFile(pchar pFile, int32_t * pOutCheck)
-#else
-RLINGS_FUNC(Bool32) RLINGS_CheckFile(pchar pFile, int32_t * pOutCheck)
-#endif
-{
-	SetReturnCode_rling(IDS_RLING_ERR_NO);
-
-	if ( Control_crl )
-		return Control_crl->CheckFile( (char*)pFile, pOutCheck);
-
-	SetReturnCode_rling(IDS_RLING_DLL_NOT_INITIALISING);
-	return FALSE;
-}
-*/
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
 #if defined( __RLING__ )

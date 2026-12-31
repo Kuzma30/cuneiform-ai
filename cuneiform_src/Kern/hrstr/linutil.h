@@ -98,7 +98,6 @@ int16_t is_russian_turkish_conflict(uchar c);
 int16_t  isletter(uchar ch);
 Bool is_digit(uchar ch);
 int16_t  twin(uchar ch);
-//int16_t  setup_let_case(void);
 int16_t  setup_let_case(int16_t);
 int16_t  count_line_hi(void);
 int16_t  draft_cut_hyps(int16_t bs,int16_t fl);

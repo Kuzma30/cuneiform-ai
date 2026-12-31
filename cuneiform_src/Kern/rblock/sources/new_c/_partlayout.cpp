@@ -57,24 +57,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include <string.h>
 
 # include <stdlib.h>
-//# include "iolib.h"
-/*
-# include "layout.h"
-# include "extract.h"
-# include "kernel.h"
-# include "status.h"
-
-# include "ccom.h"
-# include "newfunc.h"
-# include "cpage.h"
-# include "polyblock.h"
-*/
-/*
-# include "exc.h"
-# include "excdefs.h"
-# include "ctp.h"
-# include "pic&table.h"
-*/
 # include "new_c.h"
 #include "minmax.h"
 
@@ -91,16 +73,6 @@ template <class T> static inline T *vb_resize (std::vector<T> &v, size_t n)
     v.resize (n);
     return v.data ();
 }
-/////////////////////////////////////
-//extern uint16_t run_options;
-//extern int nComps;
-//extern CCOM_comp *pComps;
-//extern uchar *CellsPage; // *** Rom 03-03-99
-/*
-#define BOUND 15
-#define PICS_QUANTUM 16
-#define COMPS_QUANTUM 128
-*/
 static int IsInPoly(Point32 a, POLY_ * pPoly);
 
 thread_local static CCOM_handle hCcom;
@@ -312,12 +284,10 @@ Bool32 CrossedBy1 (POLY_ * poly, POLY_ * rectangle)
 		point.x = rectangle->com.Vertex[1].x;
 		point.y = poly->com.Vertex[poly->com.count-2].y;
 		InsertVertex(poly, poly->com.count-1, point);
-		//poly->com.Vertex[poly->com.count-1] = rectangle->com.Vertex[1];
 		InsertVertex(poly, poly->com.count-1, rectangle->com.Vertex[1]);
 		point.x = poly->com.Vertex[0].x;
 		point.y = rectangle->com.Vertex[1].y;
 		poly->com.Vertex[poly->com.count-1] = point;
-		//InsertVertex(poly, poly->com.count-1, point);
 		return TRUE;
 	}
 
@@ -359,10 +329,8 @@ Bool32 CrossedBy2 (POLY_ * poly, POLY_ * rectangle)
 		InsertVertex(poly, 1, point);
 		point.y = rectangle->com.Vertex[2].y;
 		point.x = poly->com.Vertex[0].x;
-		//InsertVertex(poly, poly->com.count, point);
 		InsertVertex(poly, 1, rectangle->com.Vertex[2]);
 		poly->com.Vertex[0] = point;
-		//poly->com.Vertex[0] = rectangle->com.Vertex[2];
 
 		return TRUE;
 	}
@@ -437,9 +405,6 @@ Bool32 PolysIsCrossed (POLY_ * poly1, POLY_ * poly2,Bool32 pic)
 			return TRUE;
 	}
 
-//	if(NumberOfLettersInArea(rect, poly1) < NumberOfLettersInArea(rect, poly2))
-//		return TRUE;
-
 	if (IsInPoly(poly2->com.Vertex[0], poly1))
 	{
 		CrossedBy0(poly1, poly2);
@@ -501,8 +466,6 @@ Bool32 PageRoatateBlocks (CPAGE_page hPage)
 				block.com.Vertex[3].x-=defect;
 			}
 		}
-//		if(block.negative!=TYPE_NEGATIVE)
-//		{
 		 for (i=0; i<block.com.count; i++)
 		 {
 			IDEAL_XY(block.com.Vertex[i].x, block.com.Vertex[i].y);
@@ -547,9 +510,6 @@ void PageLayoutBlocks(CCOM_handle hCCOM)
 	CPAGE_page hPage = CPAGE_GetHandlePage(CPAGE_GetCurrentPage( ));
 	file_name = "";
 	hCcom = hCCOM;
-
-  //RootsLoadFile (DEFAULT_ROOTS_FILENAME);
-	//run_options = 0;
 
 	if(ReadRoots(hCCOM, TRUE))
 	{
@@ -711,11 +671,6 @@ static bool SeparateCrossedPolys(POLY_ * all_polys, int &max)
 			}
 			/**/
 
-			/*
-			if (all_polys[j].com.count!=4) continue;
-			if (i==j) continue;
-			block = all_polys[j];
-			*/
 			block.com.Vertex[0].x-=BOUND;
 			block.com.Vertex[0].y-=BOUND;
 			block.com.Vertex[1].x+=BOUND;
@@ -725,12 +680,6 @@ static bool SeparateCrossedPolys(POLY_ * all_polys, int &max)
 			block.com.Vertex[3].x-=BOUND;
 			block.com.Vertex[3].y+=BOUND;
 			int count = 0;
-			/*
-			if(IsInPoly(all_polys[i].com.Vertex[0], &all_polys[j])) count++;
-			if(IsInPoly(all_polys[i].com.Vertex[1], &all_polys[j])) count++;
-			if(IsInPoly(all_polys[i].com.Vertex[2], &all_polys[j])) count++;
-			if(IsInPoly(all_polys[i].com.Vertex[3], &all_polys[j])) count++;
-			*/
 			if(IsInPoly(block.com.Vertex[0], &all_polys[i])) count++;
 			if(IsInPoly(block.com.Vertex[1], &all_polys[i])) count++;
 			if(IsInPoly(block.com.Vertex[2], &all_polys[i])) count++;
@@ -739,7 +688,6 @@ static bool SeparateCrossedPolys(POLY_ * all_polys, int &max)
 			switch(count)
 			{
 			case 1:
-				//PolysIsCrossed(&block, &all_polys[i]);
 				PolysIsCrossed(&all_polys[i], &block,FALSE);
 				break;
 			case 2:
@@ -772,7 +720,6 @@ Bool32 OutputFragments(CPAGE_page hPage)
 	CPAGE_block h;
 	CPAGE_block h_next;
 
-	//Point16 Point;
 	int i,j,max,nPics;
 	POLY_  * pPics;
 	std::vector<POLY_> pPics_storage;
@@ -782,9 +729,6 @@ Bool32 OutputFragments(CPAGE_page hPage)
 	POLY_	block;
 	POLY_	* all_polys;
 	std::vector<POLY_> all_polys_storage;
-
-	//LDPUMA_FPuts(resFile_blocks, "  <2 Н Страница \n");
-	//LDPUMA_FPuts(resFile_blocks, "  <4 Н Перед обработкой пересечений \n");
 
 
 	BlocksExtract(); // inserted by Rom to remove NULL-sized blocks
@@ -809,7 +753,6 @@ Bool32 OutputFragments(CPAGE_page hPage)
 				}
 
 		all_polys[i].com.type = TYPE_TEXT;//Текст, Картинка, Таблица;
-		//all_polys[i].com.number = ++count;//порядковый номер
 		all_polys[i].com.number = p->nNumber;//порядковый номер
 		all_polys[i].com.Color = 0;
 		all_polys[i].com.count = 4;
@@ -846,51 +789,6 @@ Bool32 OutputFragments(CPAGE_page hPage)
 
 
 	/*Numeraciya Kartinok*/
-	/*
-	PrevMin = -2000;
-	Min = -1000;
-	while(Min != PrevMin)
-	{
-		PrevMin = Min;
-		Min = 65535;
-
-		for(i=0; i<nPics; i++)
-		{
-			if( (pPics[i].com.Vertex[0].y < Min) &&
-				(pPics[i].com.Vertex[0].y > PrevMin))
-			{
-				Min = pPics[i].com.Vertex[0].y;
-			}
-		}
-
-		for(i=0; i<nPics; i++)
-		{
-			if(pPics[i].com.Vertex[0].y == Min)
-			{
-				pPics[i].com.number = ++BlockNumber;
-			}
-		}
-	}
-
-	for(h = CPAGE_GetBlockFirst(hPage,TYPE_IMAGE);
-	h!=NULL;
-	h = CPAGE_GetBlockNext(hPage,h,TYPE_IMAGE))
-	{
-		CPAGE_GetBlockData(hPage, h, TYPE_IMAGE, &block, sizeof(POLY_));
-		for(i=0; i<nPics; i++)
-		{
-			for(j=0; j<pPics[i].com.count; j++)
-			{
-				if(pPics[i].com.Vertex[j] != block.com.Vertex[i])
-				{
-					break;
-				}
-			}
-			BlockNumber = all_polys[i].com.number;
-			all_polys[i].com.number = 0;
-		}
-	}
-	*/
 
 
 	// **********************************************
@@ -909,12 +807,6 @@ Bool32 OutputFragments(CPAGE_page hPage)
 			block.com.Vertex[3].x-=BOUND;
 			block.com.Vertex[3].y+=BOUND;
 			count = 0;
-			/*
-			if(IsInPoly(all_polys[i].com.Vertex[0], &all_polys[j])) count++;
-			if(IsInPoly(all_polys[i].com.Vertex[1], &all_polys[j])) count++;
-			if(IsInPoly(all_polys[i].com.Vertex[2], &all_polys[j])) count++;
-			if(IsInPoly(all_polys[i].com.Vertex[3], &all_polys[j])) count++;
-			*/
 			if(IsInPoly(block.com.Vertex[0], &all_polys[i])) count++;
 			if(IsInPoly(block.com.Vertex[1], &all_polys[i])) count++;
 			if(IsInPoly(block.com.Vertex[2], &all_polys[i])) count++;
@@ -923,7 +815,6 @@ Bool32 OutputFragments(CPAGE_page hPage)
 			switch(count)
 			{
 			case 1:
-				//PolysIsCrossed(&block, &all_polys[i]);
 				PolysIsCrossed(&all_polys[i], &block,TRUE);
 				break;
 			case 2:
@@ -942,15 +833,11 @@ Bool32 OutputFragments(CPAGE_page hPage)
 		;
 	// **********************************************
 
-   	//LDPUMA_FPuts(resFile_blocks, "  <4 Н После обработки пересечений \n");
-
 	PrevMin = -2000;
 	Min = -1000;
-	//for (i=0; i<max; i++)
 	while(Min != PrevMin)
 	{
 		PrevMin = Min;
-		//Min = all_polys[0].com.Vertex[0].y;
 		Min = 65535;
 
 		for(i=0; i<max; i++)
@@ -1077,7 +964,6 @@ Bool32 OutputFragments(CPAGE_page hPage)
 
 LT_FreeAllData ();
 
-//CPAGE_BackUp(hPage); //Rom
 std::vector<POLY_> ().swap (all_polys_storage);
 std::vector<POLY_> ().swap (pPics_storage);
 
@@ -1089,8 +975,6 @@ int IsInPoly(Point32 a, POLY_ * p)
 {
 	int i,y,n,ind;
 	int Count = 0;
-	//POLY_ *p;
-	//p = (POLY_*)pPoly;
 	n = p->com.count;
 	for(i=0;i < n;i++)
 	{

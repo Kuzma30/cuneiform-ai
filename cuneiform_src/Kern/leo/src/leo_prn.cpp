@@ -503,18 +503,6 @@ switch( stdAsciiToAnsi(loc->Alt[i].Code) )
         else
             loc->Alt[i].Prob=1;
         break;
-/*
-    case    (uchar)'Б':
-        pen = 0;
-        if( leo_diskr_right_up_hole(Im3x5) )
-            pen += 30;
-        num++;
-        if( loc->Alt[i].Prob>pen )
-            loc->Alt[i].Prob-=pen;
-        else
-            loc->Alt[i].Prob=1;
-        break;
-*/
     default:
         break;
     }
@@ -1190,7 +1178,6 @@ if( R35Pack(&object->recData.recRaster, CompImage16x16,16, 16) )
     memcpy(&rr, &recR, sizeof(RecRaster));
 
     leo_smoothing16(&rr,&rr_sm);
-    //object->recData.recRaster = rr_sm;
     }
 
 
@@ -1497,7 +1484,6 @@ ver.lnAltMax = REC_MAX_VERS;
 MSKRecogChar(leo_MSK_ndx[1],recRaster, &ver);
 LeoAddPVers(Cnts,&ver);
 
-//leo_snapChar(over,"EXPERT TEST COLLECTION: ",0);
 leoProbsToVer_expert(Cnts,&ver,over);
 leo_sort_vers_prob(&ver);
 leo_compress( &ver );

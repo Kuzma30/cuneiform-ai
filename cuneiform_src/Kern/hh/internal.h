@@ -102,7 +102,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
       #  ifndef _WINDOWS_
 
 
-//      #     include <windows.h>
       #     include "win_mini.h"
       #  endif
       #endif

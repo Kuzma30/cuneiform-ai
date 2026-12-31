@@ -92,7 +92,6 @@ static Bool UpdateActiveAlphabet();
 Bool32 ROUT_UnloadEd(void)
 {
     // Выгрузка ED-файла
-    //	DEBUG_PRINT("ROUT_UnloadEd");
     ClearError();
 
     // Страница была загружена мной?
@@ -115,7 +114,6 @@ Bool32 ROUT_SaveObject(
         )
 {
     // Конвертирование в один формат и запись в файл
-    //	DEBUG_PRINT("ROUT_OneFile");
     ClearError();
 
     // Загружена ли страница
@@ -222,7 +220,6 @@ Bool32 ROUT_GetObject
                 // На выходе: длина использованной памяти
                 )
 {
-    //	DEBUG_PRINT("ROUT_OneFormat");
     ClearError();
 
     // Загружена ли страница
@@ -509,7 +506,6 @@ char *ROUT_GetDefaultObjectName(
     switch(rout_opt.Format)
     {
                 case ROUT_FMT_Text:
-        //strcpy(suffix,"");
         strcpy(ext,".txt");
         break;
                 case ROUT_FMT_SmartText:
@@ -523,23 +519,19 @@ char *ROUT_GetDefaultObjectName(
         break;
 
                 case ROUT_FMT_CSV:
-        //strcpy(suffix,"");
         strcpy(ext,".csv");
         break;
 
                 case ROUT_FMT_DBF:
-        //strcpy(suffix,"");
         strcpy(ext,".dbf");
         break;
 
                 case ROUT_FMT_WKS:
-        //strcpy(suffix,"");
         strcpy(ext,".wks");
         break;
 
                 case ROUT_FMT_HTML:
                 case ROUT_FMT_HOCR:
-        //strcpy(suffix,"");
         strcpy(ext,".htm");
         break;
 

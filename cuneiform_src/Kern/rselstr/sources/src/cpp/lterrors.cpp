@@ -107,9 +107,7 @@ void ErrorInternal (const char *s)
 
 void ErrorEmptyPage (void)
 {
-	//    LT_Getch ();
 	FreeAllData ();
 	SetReturnCode_rselstr(IDS_ERR_EMPTYPAGE);
 	throw LayoutAbort{};
-	//    exit (-1);
 }

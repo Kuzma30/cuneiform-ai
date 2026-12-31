@@ -125,9 +125,6 @@ protected:
 	uint32_t m_LastEDPoolSize = 0;
 	uint32_t m_LastEDOutPoolSize = 0;
 	puchar m_LastEDPool = nullptr;
-	//char   m_SecLastWord[RLING_MAX_WORD_LENGHT + 4];
-	//int32_t   m_SecLastCheck;
-	//char   m_SecLastDictonaryPath[512];
 	int32_t m_SecLanguage;
 	char m_LastDictonaryPath[512];
 	int32_t m_Language;

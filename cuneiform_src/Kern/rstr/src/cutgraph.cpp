@@ -74,8 +74,6 @@ static void place_in_list(void);
 static int16_t wr_vertex(void);
 static void add_edge(void);
 static int16_t next_edge(void);
-// static void three_excl_connect  (void);
-// static int16_t concomp          (int16_t);
 
 int16_t make_graph()
 //
@@ -112,17 +110,6 @@ static int16_t init_list()
 //
 {
 	lnhead *lp;
-	/*
-	 struct ln_head
-	 {
-	 int16_t lth;	   // length of one line representation
-	 int16_t h;		   // height of line
-	 int16_t row;	   // relative row of line start
-	 uchar flg;	   // flags of free beg and free end
-	 #define l_fbeg		0x20
-	 #define l_fend		0x80
-	 };
-	 */
 
 	sl_ptr = Ed_lines;
 	lp = (lnhead *) t_line_ptr;
@@ -227,10 +214,6 @@ static int16_t merge_split()
 		n_lines = max_line - n_verts;
 	}
 	return wr_vertex(); //Paul 02-02-2000
-	/*
-	 wr_vertex();		         // add vertex to graph
-	 return 1;
-	 */
 }
 
 static void intersect()
@@ -419,17 +402,12 @@ void find_path()
 			continue;
 		}
 
-		/*
-		 if (verts[path[path_lth-1]].in > 1)            // "S"-case
-		 flag=1;
-		 */
 		path[path_lth--] = 0;
 		if (path_lth >= 1) // ****** >= 0 ??
 			continue; // backtracking
 		S_flag = 1;
 		break;
 	}
-	//  if (S_flag)
 	{
 		for (l = 0; l < svpathl; l++)
 			path[l] = svpath[l];
@@ -531,166 +509,3 @@ void excl_connect()
 	}
 }
 
-/*
- static void three_excl_connect()
- //
- //  This procedure finds connected components of the graph
- //  after deletion of each (one by one) vertex of the path,
- //  and gives three answers: cut the leftmost segment of
- //  line, middle segment or rigthmost segment.
- //
- {
- struct less_vertex_elem *lv_ptr;
- int16_t n,vert;
- int16_t i,j,k;
- pchar c;
- pchar ac;
- pchar s;
-
- lv_ptr=less_vertices;
- memset(matrix,0,sizeof(matrix));
- for (vert=0; vert < n_verts; vert++,lv_ptr++)
- {
- switch (verts[vert].bot-verts[vert].top)
- {
-
- case 1  :
- memcpy(matrix,adj_matrix,n_verts*MAX_LINES);
- for (n=0,c=&matrix[0][vert]; n < n_verts; n++,c+=MAX_LINES)
- if (*c) *c=0;
- memset(matrix[vert],0,MAX_LINES);
- lv_ptr->n_connect=concomp(n_verts);
- lv_ptr->l_connect=lv_ptr->r_connect=lv_ptr->n_connect;
- break;
-
- case 2  :
- memcpy(matrix,adj_matrix,n_verts*MAX_LINES);
- for (n=0,c=&matrix[0][vert]; n < n_verts; n++,c+=MAX_LINES)
- if (*c == 1) *c=0;
- for (n=0,c=matrix[vert]; n < n_verts; n++,c++)
- if (*c == -1) *c=0;
- lv_ptr->l_connect=concomp(n_verts);
- memcpy(matrix,adj_matrix,n_verts*MAX_LINES);
- for (n=0,c=&matrix[0][vert]; n < n_verts; n++,c+=MAX_LINES)
- if (*c == -1) *c=0;
- for (n=0,c=matrix[vert]; n < n_verts; n++,c++)
- if (*c == 1) *c=0;
- lv_ptr->r_connect=concomp(n_verts);
- lv_ptr->n_connect=lv_ptr->l_connect;
- break;
-
- default :
- memcpy(matrix,adj_matrix,n_verts*MAX_LINES);
- for (n=0,c=&matrix[0][vert]; n < n_verts; n++,c+=MAX_LINES)
- if (*c == 1) *c=0;
- for (n=0,c=matrix[vert]; n < n_verts; n++,c++)
- if (*c == -1) *c=0;
- lv_ptr->l_connect=concomp(n_verts);
- memcpy(matrix,adj_matrix,n_verts*MAX_LINES);
- for (n=0,c=&matrix[0][vert]; n < n_verts; n++,c+=MAX_LINES)
- if (*c == -1) *c=0;
- for (n=0,c=matrix[vert]; n < n_verts; n++,c++)
- if (*c == 1) *c=0;
- lv_ptr->r_connect=concomp(n_verts);
- for (i=0; i < n_verts; i++)
- {
- ac=adj_matrix[i];
- c=matrix[i];
- if (i != vert)
- {
- for (j=0; j < n_verts; j++,c++,ac++)
- {
- if (j != vert) *c=*ac;
- else
- switch (*ac)
- {
- case  0:
- matrix[i][n_verts]=0;
- matrix[i][n_verts+1]=0;
- break;
- case  1:
- matrix[i][n_verts]=1;
- matrix[i][n_verts+1]=0;
- matrix[i][vert]=0;
- break;
- case -1:
- matrix[i][n_verts]=0;
- matrix[i][n_verts+1]=-1;
- matrix[i][vert]=0;
- break;
- }
- }
- }
- else
- {
- s=(pchar)matrix[n_verts];
- memcpy(s,adj_matrix[vert],MAX_LINES);
- for (k=0; k < n_verts; k++,s++)
- if (*s == 1) *s=0;
- s=(pchar)matrix[n_verts+1];
- memcpy(s,adj_matrix[vert],MAX_LINES);
- for (k=0; k < n_verts; k++,s++)
- if (*s == -1) *s=0;
- memset(matrix[vert],0,MAX_LINES);
- }
- }
- lv_ptr->n_connect=concomp(n_verts+2)-1;
- break;
- }
- memset(lv_ptr->roof,0,s_width);
- for (n=0; n < n_verts; n++)
- {
- if (n == vert)
- continue;
- for (i=verts[n].top; i < verts[n].bot; i++)
- lv_ptr->roof[i]=1;
- }
- }
- }
-
- static int16_t concomp(int nv)
- {
- char mark[MAX_LINES];
- int16_t ncp;
- char vert_list[MAX_LINES];
- int16_t beg,end;
- pchar mc,mp;
- int16_t n;
- int16_t i;
-
- memset(mark,0xFF,sizeof(mark));
- mark[0]=1;
- vert_list[0]=0;
- beg=0;
- end=1;
- ncp=1;                                 // connected component number
- while (1)
- {
- while (beg < end)
- {
- mp=matrix[vert_list[beg]];
- mc=mark;
- for (n=0; n < nv; n++,mp++,mc++)
- if ((*mp != 0) && (*mc == -1))
- {
- *mc=ncp;
- vert_list[end++]=n;
- }
- beg++;
- }
- for (mc=mark,n=0; n < nv; n++,mc++)
- {
- if (*mc == -1)                          // new connected component
- {
- vert_list[beg]=n;
- end=beg+1;
- *mc=++ncp;
- break;
- }
- }
- if (n == nv)
- break;
- }
- return ncp;
- }
- */

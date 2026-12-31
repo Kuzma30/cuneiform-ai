@@ -652,7 +652,6 @@ Bool BrowseTableText(
 					}
 				else
 					{
-//					ASSERT ( line >= 0 && line < gCellText->lines);
 					}
 
 				rout_br.CurLineText = NULL;

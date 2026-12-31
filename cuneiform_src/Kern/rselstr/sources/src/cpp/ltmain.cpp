@@ -97,7 +97,6 @@ void LT_FreeAllData (void)
 {
     HystogramFreeData ();
     BlocksFreeData ();
-//    InclinesFreeData ();
     RootsFreeData ();
 
 }
@@ -109,7 +108,6 @@ uint32_t i;
 
 
     if (roots_st.nRoots == 0)
-//        ErrorInternal ((uchar*)"Page is empty");
 		ErrorEmptyPage();
 
     blocks_st.nNextBlockNumber = FIRST_REGULAR_BLOCK_NUMBER;
@@ -119,9 +117,7 @@ uint32_t i;
     CalculatePageParameters ();
 
 
-//    InclinesAccount ();
     RotatePageToIdeal ();
-//    InclinesFreeData ();
     RootStripsCalculate ();
 
     for (i = 0; i < roots_st.nRoots; i++)
@@ -148,8 +144,6 @@ void PageStrings2 (void)
 
 void LayoutPart1 (void)
 {
-//extern SheetsCorrectRoots();
-
 
 
     bOptionForceOneColumn      = ((run_options & FORCE_ONE_COLUMN) != 0);

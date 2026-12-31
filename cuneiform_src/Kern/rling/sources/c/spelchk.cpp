@@ -500,10 +500,6 @@ int16_t checkwrd (SOBJ * obj)
      + RMwrd_low_alt_nmb * wrd->low_alt_nmb
     /* + RMwrd_dif_alt_wt  * wrd->dif_wt */; /* Lepik comment */
 
-/*   Lepik's comment
- if (val > RMwrd_no)
-  return No;
-*/
   return Ok;
 }
 
@@ -583,7 +579,6 @@ static int16_t GetMaxDiff( SOBJ * pObj, int16_t WordLenght)
 			MaxDiff = MD_for_first;
 		else
 			MaxDiff = MD_for_not_name;
-			        //MD_for_one_char * WordLenght;
 
 		return MaxDiff;
 }

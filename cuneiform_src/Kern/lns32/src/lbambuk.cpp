@@ -54,8 +54,6 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-//#include "lnslang.h"
-
 	#ifndef __PUANSO_H
 	#	include "puanso.h"
 	#endif
@@ -575,7 +573,6 @@ void LineTable::computeVRasters( RasterSegmentTable* rb, RowSegmentTable* sb ){
 	BHandle dash, seg;
    BEntry col;
 	BHandle frag_handle = 0;
-//   PTLineFragment fragment;
 	LineMoments puanso;
 	double sum_phi = 0.0;
    int32_t sum_len = 0;
@@ -638,9 +635,6 @@ void LineTable::computeVRasters( RasterSegmentTable* rb, RowSegmentTable* sb ){
             frg->aveW    =puanso.aveW   ;
 		      frg->mainMxx =puanso.mainMxx;//???   transp?
 	         frg->mainMyy =puanso.mainMyy;//???
-//		      frg->relMxx  =puanso.relMxx ;//???
-//		      frg->relMxy  =puanso.relMxy ;//???
-//		      frg->relMyy  =puanso.relMyy ;//???
             frg->A.y     = puanso.left;
             frg->B.y     = puanso.right + 1;
             frg->A.x     = (int16_t)( puanso.Yc + (puanso.left-puanso.Xc)*puanso.Phi );
@@ -844,8 +838,6 @@ Bool LineTable::linkHFragments( void ){
          return FALSE;
       }
 		#ifndef NDEBUG
-			//if ( (cur_line % 10) == 0 )
-			//	printf(".");
 		#endif
 	}; // while bas_frag...
 	// second pass - try link lines ... (???)
@@ -866,8 +858,6 @@ Bool LineTable::linkVFragments( void ){
 	// sort fragments by level
    if (fragmentsCount > 0)
       stable_qsort( &((*this)[0]), fragmentsCount, sizeof(TLineFragment), compFragLevels );
-
-//	cleanLinks();
 
 	// first pass: make initial lines by fragments
    Bool not_linked[ MAX_V_RASTERS_COUNT ];
@@ -919,8 +909,6 @@ Bool LineTable::linkVFragments( void ){
          return FALSE;
       }
 		#ifndef NDEBUG
-			//if ( (cur_line % 10) == 0 )
-			//	printf(".");
 		#endif
 	};
 	// second pass - try link lines ... (???)
@@ -1310,7 +1298,6 @@ Bool AnalyzeFragments( LineTable& hLB, LineTable& vLB)
 
 ///////////////////////////////////////////
 // search vertical lines for letter sticks
-/*#include <windows.h> // OutputDebugString*/
 #include "lns.h"
 thread_local static LnsFrag* vfrags = NULL;
 thread_local static LnsFrag* hfrags = NULL;

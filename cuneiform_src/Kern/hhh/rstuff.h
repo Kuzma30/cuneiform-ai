@@ -84,11 +84,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 #pragma pack (push,8)
-/*
-#ifndef Handle
-        #define Handle void *
-#endif
-*/
 ///////////////////////////////////////////////////////////////////////////////////////////
 //
 typedef struct tagRSPreProcessImage
@@ -160,9 +155,6 @@ typedef enum
 				RSTUFF_FN_RSSetSpecPrj
 } RSTUFF_EXPORT_ENTRIES;
 //////////////////////////////////////////////////////////////////////////////////////////////
-//typedef void   (*PRSTUFFCBPRogressStart)(void);
-//typedef Bool32 (*PRSTUFFCBPRogressStep)(uint32_t);
-//typedef void   (*PRSTUFFCBPRogressFinish)(void);
 //////////////////////////////////////////////////////////////////////////////////////////////
 typedef enum
 {

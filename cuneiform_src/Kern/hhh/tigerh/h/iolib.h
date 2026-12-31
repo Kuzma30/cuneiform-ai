@@ -70,11 +70,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifdef PC_TYPE
 
 #include <stdlib.h>
-/*#include <io.h>*/
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <sys/types.h>
-//#include <bios.h>
 
 #define BO_READ_TEXT  O_RDONLY|O_TEXT
 

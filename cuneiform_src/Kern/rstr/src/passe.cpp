@@ -210,9 +210,7 @@ void   set_spell_solid(void)
 {
 cell   *c, *e, *cc, *ce, *ee, *t;
 uchar    word_len,buf[MAX_LEN_WORD+40], *wrd, *pwrd, llanguage,
-//      left_terms[]="<(Ч\"\'/[",
         left_terms[]="//<(\"\'/[",
-//      right_terms[]="/)>ХШј\"!\';?\x1e\x1f",
         right_terms[]="///)>\xbc\"!\';?\x1e\x1f",	// 31.05.2001 E.P.
 		nextlet;
 int16_t		l,n=sizeof(buf)-1;
@@ -267,7 +265,6 @@ while(1)
       cell  *cu, *cd;
       if ( !cells_get_solid(c,e) &&
             (short_spell(wrd,llanguage,nextlet ) ||
-            //_spell_agressive(wrd,llanguage) ||
             _spell((pchar)(wrd),llanguage) ||
             short_spell_re(wrd,llanguage )) )
         {
@@ -278,10 +275,8 @@ while(1)
             }
         if( cc->prev->nvers && strchr("\x1e\x1f",cc->prev->vers[0].let) )
             cc->prev->flg_new = c_fn_space ;
-            //cc->prev->vers[0].let=' ';
         if( ce->nvers && strchr("\x1e\x1f",ce->vers[0].let) )
             ce->flg_new = c_fn_space ;
-            //ce->vers[0].let=' ';
         rcm_st.valid_word_number++;
         for(cu=cd=NULL,u=d=0,t=cc;t!=ce;t=t->next)
             {
@@ -427,7 +422,6 @@ while(1)
     val = 1;
     if( is_eng==1 )
       {
-     // eng++;
       r1 = change_Il1(c,e);
       r2 = eng_recognize(c,e);
       if( r1 || r2 ) val = 1; // may be english word
@@ -595,7 +589,6 @@ for(pw=w; *s; s++)
      }
  if( ss==liga_i ) ss='i';
  if( ss==liga_j ) ss='j';
- //strcat(pw,decode_ASCII_to_[ss]); // recode to MS Windows code table
  if( strlen(pw) + strlen((const char*)(decode_ASCII_to_[ss]))<75 )
 	strcat(pw,(const char*)(decode_ASCII_to_[ss]));    // recode to MS Windows code table
  else
@@ -614,7 +607,6 @@ return  ret > 0;
 thread_local static uchar russian_letters[] ="\xa9\xe6\xad\xe8\xe9\xea\xe4\xeb\xa2\xab\xa4\xa6\xed\xef\xac\xa8\xe2\xec\xa1\x89\x96\x93\x83\x98\x99\x9a\x94\x8f\x8b\x84\x86\x9d\x9f\x97\x88\x81\xf0\xf1\xf7\xf8\xc0\xc8";
 thread_local static uchar english_letters[] ="Ili";
 thread_local static uchar two_lang_letters[]="\xfe" "234567890\xe3\x93\xaa\x8a\xa5\x85\x8d\xa3\xa7\x87\xe5\x95\x82\xa0\x80\xaf\xe0\x90\xae\x8e\xe7\xe1\x91\x8c\x92\x9c\xf5";
-//static uchar eng_lang_letters[]="ю234567890yYkKeEHr33xXBaAnpPoOvcCMTbm";
 thread_local static uchar punct_letters[]   ="(){}[]!\xbc,.\"':?\\/-_";
 thread_local static uchar russian_prepositions[]="\xa0\xa2\xe1\xae\xaa\xe3\x80\x82\x91\x8e\x8a\x93\xfd\xf7";
 thread_local static uchar critical_digitals[]="183";
@@ -649,7 +641,6 @@ if( b==e->prev )
 for(rp=rd=r1=re=r=n=0,c=b;c!=e;c=c->next)
   {
   if( c->nvers<1 )  continue;
-    //return 2; // may be english or russian
   ch = c->vers[0].let;
   pr = c->vers[0].prob;
   if( memchr(punct_letters,ch,sizeof(punct_letters)) )   continue;
@@ -930,7 +921,6 @@ for(ii=i=0;i<MAX_LEN_WORD-1&&wrd[i]!='\0';i++)
   if( !memchr(punct_letters,wrd[i],sizeof(punct_letters)) )
     {
     c = to_lower(wrd[i]);
-    //strcat(w,decode_ASCII_to_[c]);
 	if( strlen((const char*)(w)) + strlen((const char*)(decode_ASCII_to_[c]))<MAX_LEN_WORD-1 )
 		strcat((char*)(w),(const char*)(decode_ASCII_to_[c]));
 	else
@@ -1078,7 +1068,6 @@ Bool eng_word_to_rus_word(cell *b, cell *e)
 {
   cell *c;
   uchar *p,ch,pp;
-//  uchar rot=0;
   for(c=b;c!=e;c=c->next)
     if( c->nvers>0 )
       {
@@ -1090,11 +1079,8 @@ Bool eng_word_to_rus_word(cell *b, cell *e)
       c->vers[0].let = ch;
       c->vers[1].let = c->vers[1].prob=0;
       c->language=PUMA_LANG_RUSSIAN;
-//      if( c->pos_inc&erect_old )  rot=1;
       c->nvers=1;
       }
-//if( rot )
-//	erection_one_incline_word(b, e);
 return TRUE;
 }
 
@@ -1102,7 +1088,6 @@ Bool rus_word_to_eng_word(cell *b, cell *e)
 {
   cell *c;
   uchar *p,ch,pp;
-//  uchar rot=0;
   for(c=b;c!=e;c=c->next)
     if( c->nvers>0 )
       {
@@ -1114,11 +1099,8 @@ Bool rus_word_to_eng_word(cell *b, cell *e)
       c->vers[0].let = ch;
       c->vers[1].let = c->vers[1].prob=0;
       c->language=PUMA_LANG_ENGLISH;
-//      if( c->pos_inc&erect_old )  rot=1;
       c->nvers=1;
       }
-//if( rot )
-//  erection_one_incline_word(b, e);
 return TRUE;
 }
 
@@ -1199,7 +1181,6 @@ while(1)
     }
   else
     next_wrd=1;
-  //if( p2_active || !(c->dupstart||e->prev->dupend) )
   if( prev_wrd && curr_wrd && next_wrd )
     { // prev is russian, curr is mixed, next is russian
     eng_word_to_rus_word(c, e);
@@ -1234,7 +1215,6 @@ while(1)
     }
   else
     next_wrd=1;
-  //if( p2_active || !(c->dupstart||e->prev->dupend) )
   if( prev_wrd && curr_wrd && next_wrd )
     { // prev is russian, curr is mixed, next is russian
     rus_word_to_eng_word(c, e);
@@ -1248,16 +1228,6 @@ while(1)
   if( e==NULL )break;
   c = e;
   }
-/*
-if( language == LANG_RUSSIAN && multy_language )
-for(c=cell_f();c!=cell_l();c=c->next )
-    {
-    if(!( c->flg&(c_f_let|c_f_bad)) &&  c->language!=LANG_RUSSIAN )
-        {
-        c->language=LANG_RUSSIAN;
-        }
-    }
-*/
 
 return;
 }
@@ -1272,8 +1242,6 @@ return FALSE;
 }
 
 thread_local 
-//static uchar left_limit_word[] =" .";
-//static uchar right_limit_word[]=" -.РЭЮ.";
 static uchar left_limit_word[] =" \x1f";
 thread_local static uchar right_limit_word[]=" -\x1f\x2e"; // 31.05.2001 E.P.
 

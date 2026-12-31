@@ -119,25 +119,6 @@ void  base_lines_cut()
     BI=R;  EI=E0;
   }
 }
-/*
-static Bool dirt_frag(cell **B,cell **E)
-{
-  cell *c=cell_f()->next;
-  gbCol1=gbCol2=0;
-  glsnap('o',c,"Cut by bases; input r_col for begin and end");
-  if (gbCol1==0 && gbCol2==0 || gbCol1>gbCol2)
-    return FALSE;
-
-  *B=*E=NULL;
-  for ( ; c->next; c=c->next)
-  {
-    if (c->r_col==gbCol1)   *B=c;
-    if (c->r_col==gbCol2) { *E=c;  break; }
-  }
-
-  return (B && E);
-}
-*/
 
 
 enum DIRT { DIRT_SKIP, DIRT_NO, DIRT_UP, DIRT_DOWN };
@@ -167,7 +148,6 @@ static DIRT dirt_kind(cell *c, bool count_cap, int16_t &ncap, cell *&capb, cell 
     if (!c->nvers)
     {
       uchar let=c->pr_vers.let;
-//        if (c->pr_vers.prob>=220)  return DIRT_SKIP;
       if (d2)
       {
         if (!d3)
@@ -234,20 +214,6 @@ static DIRT dirt_kind(cell *c, bool count_cap, int16_t &ncap, cell *&capb, cell 
         if (fb1 && c->row<bl.b1+bl_lim)  return DIRT_UP;
         break;
       }
-/*
-    if (d2 || d3)
-    {
-      ClustInfo cli;
-      int32_t nc=FONGetNumCluster(c->r_clink);
-	      FONGetClustInfo(&cli,nc);
-      if (cli.prob>=trs2)
-      {
-        if (d2) dirtup++;
-        if (d3) dirtdown++;
-        goto mark;
-      }
-    }
-*/
   }
   return DIRT_NO;
 }
@@ -257,12 +223,6 @@ static int16_t dirt_frag(cell **B, cell **E, cell *first, cell *last, Bool stop_
   cell *c=*B,*end=*E;
   cell *capb=NULL,*cape=NULL;
   int16_t dirtup=0,dirtdown=0,ncap=0;
-/*
-  gbCol1=gbCol2=0;
-  glsnap('o',c,"Cut by bases; input r_col for begin and end");
-  if (gbCol1 != 0 && gbCol2 != 0 && abs(gbCol1)<=abs(gbCol2))
-    return gbCol1/abs(gbCol1);
-*/
   *B=*E=NULL;
   for ( ; c != end && !is_fict(c); c=c->nextl)
   {
@@ -283,10 +243,6 @@ static int16_t dirt_frag(cell **B, cell **E, cell *first, cell *last, Bool stop_
 
   if (dirtup==0 && ncap>1)  dirtup += ncap;
   if (!(*B))   { *B=capb;  *E=cape; }
-/*
-  if (*B && !is_fict((*B)->prevl))  *B=(*B)->prevl;
-  if (*E && !is_fict((*E)->nextl))  *E=(*E)->nextl;
-*/
   if (dirtup > 2*dirtdown)  return  1;
   if (dirtdown > 2*dirtup)  return -1;
   return 0;
@@ -359,11 +315,9 @@ static Bool clip_cell(int16_t j, cell *c, int16_t b1, int16_t b2, int16_t b3, in
 {
 //отрезает от c все, что выходит за b1,b4 (отсчет от c->row); b2,b3 - дополнительные разрезы,
 // если нужно
-//  int16_t j;
   int16_t crow=c->row;  //b1,b2,b3,b4 refer to crow
   Bool repair=TRUE;
 
-//  for (j=0; j<2 && c; j++)
   if (j<2)
   {
     Bool cut_made=FALSE;
@@ -416,7 +370,6 @@ static Bool clip_cell(int16_t j, cell *c, int16_t b1, int16_t b2, int16_t b3, in
         if (t->r_col+t->w != c->r_col+c->w) t->cg_flag &= ~c_cg_cutr;
         if (is_dust(t))
         {
-//          if (t->row+t->h==crow+b2 || t->row==crow+b3+2)
           continue;
         }
         nbig++;
@@ -480,7 +433,6 @@ static void replace_frag(cell *B, cell *E, RecogStat *rs, cell *sv_frag)
 {
   cell *c;
   int16_t weight=256,nbig=0,ndust=0;
-//  B_LINES bs=bl;
 
   E=E->next;
   for (c=B; c != E; c=c->next)

@@ -485,7 +485,6 @@ Bool TryCutBlockOnVertical (BLOCK *p, int bcr_cut, Bool32 SecondStage)
         hyst_st.nHystColumns = (p -> Rect.xRight - p -> Rect.xLeft + 1)
                        / hyst_st.nHystColumnWidth + 1;
 
-        //memset (pHystogram, 0, nHystColumns * sizeof (int));
 		memset (hyst_st.pHystogram, 0, (hyst_st.nHystColumns + 1) * sizeof (int));// Piter 08.07.99
 
         for (pRoot = p -> pRoots; pRoot != NULL; pRoot = pRoot -> u1.pNext)
@@ -766,8 +765,6 @@ Bool HorizontalBreakingCondition (BLOCK *p, int iBegin, int iEnd)
 
     if ((iEnd - iBegin + 1) * 4 >=  p -> nAverageHeight * 5)
         return (TRUE);
-//    if ((iEnd - iBegin + 1) >=  p -> nAverageHeight * 5) // Piter
-//        return (TRUE);
 
     /* Irregular case: space and line */
 

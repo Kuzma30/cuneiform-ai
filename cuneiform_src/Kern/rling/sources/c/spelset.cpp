@@ -250,43 +250,11 @@ int16_t readobj (int16_t status,SOBJ * obj)   /* Two statuses may occur         
 	obj->pos_part_nmb++;              /* EOobj is the last part end position:  */
 	obj->pos_part[obj->pos_part_nmb]=npos; /* last part end position           */
 	obj->nmb=nobj+1;                  /* nmb of obj read + 1                   */
-	/*
-	AddAcsentGrps(obj);
-	*/
 	return (Ok);                      /* Ok: object exists & may be considered */
 }
 
 /* ------------------------------------------------------------------ */
 
-/*
- AddAcsentGrps (SOBJ *obj)
- { int PosNo;
-   int i,j,k;
-   STD s;
-   PosNo = obj->pos_part[obj->pos_part_nmb];
-   for ( i =0; i< PosNo; i++)
-	{ memset (&s, -1, sizeof(s));
-	  for ( j =0; j < obj -> pos[i].alt_nmb; j++)
-	   { if (!codepermit[obj -> pos[i].alt[j].orig] ) continue;
-	   	 if (!AcsInd[obj -> pos[i].alt[j].orig]) continue;
-	   	 s.stdlt [codetable[obj -> pos[i].alt[j].orig]].attr
-		                        =AcsInd[obj -> pos[i].alt[j].orig];
-	   }
-	  for ( j =0; j < ABCSize; j++)
-	  {
-		if ( s.stdlt[j].attr==-1) continue;
-		for ( k=s.stdlt[j].attr; AcsGrps[k]>0x20; k++)
-		   if (s.stdlt[AcsGrps[k]].attr == -1)
-								  {
-								   obj->pos[i]
-								  }
-			else
-			   s.stdlt[AcsGrps[k]].attr =-1;
-
-	  }
-	}
- }
-*/
 /***********************************************************************/
 /* This procedure analyses current alphabetic or digital ED-symbol.
    Alphabetic/digital symbols, may be together with EOLIST-flag,
@@ -339,7 +307,6 @@ int16_t analsymb (SOBJ * obj, int16_t npos, int16_t * nalt)
     /* Unknown symbol is an alphabet letter. */
     obj->pos[npos].alt[*nalt].type |= T_ALPHA ;
    /* ------------------------------------------------------------------ */
-   /* obj->pos[npos].alt[*nalt].type |= T_BAD; */
    /* ------------------------------------------------------------------ */
 
   }
@@ -376,11 +343,9 @@ int16_t analspsp (SOBJ * obj, int16_t npos, int16_t * nalt)
   {
    case  _SP1:                  /* 1-st kind                             */
     obj->pos[npos].           type_sp |= T_SP1;
-/*  obj->pos[npos].alt[*nalt].type_sp |= T_SP1; */
     break;
    case  _SP2:                  /* 2-nd kind                             */
     obj->pos[npos].           type_sp |= T_SP2;
-/*  obj->pos[npos].alt[*nalt].type_sp |= T_SP2; */
     break;
   }
 
@@ -429,7 +394,6 @@ int16_t analother (SOBJ * obj, int16_t npos,int16_t nalt)
                 }
 
     default:    /* 08-30-93 05:13pm, Mike */
-                /* return (No);           */
                 return Ok;
   }
 }
@@ -464,10 +428,6 @@ int16_t checkline (void)
  skip_letter_in_line(SPQ.ns_segm,0);  /* try to find something in the line */
  if (!SPQ.ns_symb)                    /* found ?                        */
   return(No);                       /* No: end of ED, stop everything */
-/*??? moved to checkexline
- obj->pos_line = npos;
- obj->pos[npos].type_sp |= T_LINE;
-???*/
  return(Ok);                        /* Ok */
 }
 
@@ -616,9 +576,6 @@ void setpos (SOBJ * obj, int16_t npos, int16_t * nalt, LT  * lt)
    obj->pos[npos].tif_ref.col=SPQ.stack->map_ref.col;
    obj->pos[npos].tif_ref.width=SPQ.stack->map_ref.width;
    obj->pos[npos].tif_ref.height=SPQ.stack->map_ref.height;
-/* ?????
-   obj->pos[npos].tif_ref=SPQ.stack->map_ref;
-*/
    obj->pos[npos].tif_ref.segm=SPQ.ns_segm;
    obj->pos[npos].tif_ref.symb=(char*)(SPQ.ns_symb);
   }
@@ -656,9 +613,6 @@ void setalt (SOBJ * obj, int16_t npos, int16_t * nalt, LT  * lt)
   }
 
  obj->pos[npos].alt[*nalt].seqnum = (uchar)i;     /* sequential nmb in orig alt-list*/
- /*
- obj->pos[npos].alt[*nalt].dif_wt = i;
- */
 
  /*?  actually seqnum may be accumulated in sumnum (new !),
       and dif_wt could be used for the sum of attr (prob) difference
@@ -915,9 +869,6 @@ int16_t genwrd (SOBJ * obj)
    j = obj->word->altn[i];
    obj->word->type    |= obj->word->pos[i]->alt[j].type; /* accumulate type */
    obj->word->type_sp |= obj->word->pos[i]->type_sp;
-/*
-   obj->word->dif_wt += obj->word->pos[i]->alt[j].dif_wt;
-*/
 /*Lepik */
    if(max_wt< (cur_wt= obj->word->pos[i]->alt[j].dif_wt))
               max_wt = cur_wt;
@@ -942,10 +893,6 @@ int16_t genwrd (SOBJ * obj)
     }
 /* else */                                       /* if ordinary symbs      */
 
-  /*  if ( (obj->word->type & T_ALPHA)
-       &&(obj->word->type & T_DIG)  )
-     obj->word->type |= T_MIXED;
-  */
     j = obj->word->altn[0];
     if (
 	(obj->word->pos[0]->alt[j].type & T_CAP)  /* CAP symb in 1-st pos  */

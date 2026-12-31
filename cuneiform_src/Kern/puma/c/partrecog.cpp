@@ -54,8 +54,6 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-//#define _USE_REF_  // Nick 23.05.2001
-
 #ifdef _DEBUG
 #include <windows.h>
 #endif
@@ -66,8 +64,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "mpuma.h"
 #include "specprj.h"
 #include "ligas.h"		// 12.06.2002 E.P.
-
-//#include "sjtl.h"
 
 
 #ifdef _USE_REF_    // Nick 23.05.2001
@@ -102,7 +98,6 @@ static Bool32 MakeStrings(CCOM_handle hccom,CPAGE_page hcpage)
 			SetReturnCode_puma(RSELSTR_GetReturnCode());
 			rc=FALSE;
 		 }
-//	RSELSTR_GetObjects(hccom,hcpage);
 	return rc;
 }
 //////////////////////////////////////////
@@ -113,21 +108,13 @@ Bool32 SetupRecognition(int language, const PAGEINFO &info, CPAGE_page hCPAGE)
 	Bool32 rc = TRUE;
 	// рапознавание строк
 
-//    FrhPageSetup setup={0};
-//    FrhFieldSetup fsetup={0};
     RSTR_Options opt={0};
 
-//    opt.setup = &fsetup;
     opt.pageSkew2048 = info.Incline2048;//0
-//    setup.nResolutionY = info.DPIY;//300;
     int32_t nResolutionY = info.DPIY;//300;
-//    fsetup.nMaxLetWidth = 127;
-//    fsetup.nMaxLetHeight = 64;
-//    fsetup.wFlags = FFS_PRINTED;
 
     opt.language = language;
     puma_pg.global_buf_len=0;   // OLEG fot Consistent
-//    if(!RSTR_NewPage(&setup,hCPAGE))
     // a Cyrillic language read with English, as Russian is in PUMA_LANG_RUSENG
     uchar secondEnglish = puma_opt.nSecondLanguage == PUMA_LANG_ENGLISH;
     RSTR_SetImportData(RSTR_Word8_SecondEnglish, &secondEnglish);
@@ -227,17 +214,6 @@ static Bool32 RecognizeStringsPass1(void)
                 rc = FALSE;
 				break;
 			}
-			/*
-			else
-			{
-			if( !LDPUMA_Skip(hDebugCancelStringsPass2)&&
-			(!LDPUMA_Skip(hDebugCancelPostSpeller)||
-			!gbSpeller) )
-			{
-			PrintResult(i,lin_out);
-			}
-			}
-			*/
 
 #ifdef _USE_REF_    // Nick 23.05.2001
 			{
@@ -300,61 +276,6 @@ static Bool32 RecognizeStringsPass2(Pass2Helpers &helpers)
 	return rc;
 }
 ///////////////////////////////////////////////
-/*
-static Bool StoreColorStrings()
-{
-Bool            rc = TRUE;
-int             count = CSTR_GetMaxNumber();
-int             i;
-
-
-	for(i=1;rc && i<=count;i++)
-	{
-	CSTR_line lin_in;
-
-	  if(!ProgressStep(2,NULL,i*100/count))
-	  rc = FALSE;
-
-		lin_in  = CSTR_GetLineHandle (i,CSTR_LINVERS_MAINOUT);
-		if(lin_in == (CSTR_line)NULL)
-		{
-		SetReturnCode_puma(CSTR_GetReturnCode());
-		rc = FALSE;
-		break;
-		}
-        CSTR_rast       rst=CSTR_GetFirstRaster(lin_in);
-        CSTR_rast_attr  attr;
-        Point32         point,size;
-        uint32_t          lpColor[10];
-        uchar           lpMask[4096];
-
-		  for(rst=CSTR_GetNext(rst);rst;rst=CSTR_GetNext(rst))
-		  {
-		  CSTR_GetAttr(rst,&attr);
-		  point.x = attr.col;
-		  point.y = attr.row;
-		  size.x  = attr.w;
-		  size.y  = attr.h;
-		  if( attr.flg & (CSTR_f_let|CSTR_f_bad|CSTR_f_punct) )
-		  {
-		  CSTR_GetImage(rst,lpMask,CSTR_TYPE_IMAGE_RS1);
-		  *lpColor=3;
-		  if( !RCOLOR_GetColorMask( point, lpMask, size, lpColor) )
-		  {
-		  SetReturnCode_puma(RCOLOR_GetReturnCode());
-		  rc = FALSE;
-		  return rc;
-		  }
-		  attr.ColorLtr   = *((uchar*)lpColor);
-		  attr.ColorBack  = *(((uchar*)lpColor)+1);
-		  CSTR_SetAttr(rst,&attr);
-		  }
-		  }
-
-			}
-
-			  return rc;
-}*/
 double portion_of_rus_letters(CSTR_line lin_ruseng)
 {
     if( !lin_ruseng )
@@ -462,7 +383,6 @@ Bool32 Recognize()
                                 memset(flagfrag,0,nf*sizeof(int32_t));
                                 for (i=0; hBlock && i<nf ; i++)
                                 {
-                                    //nunfrag[i]=CPAGE_GetBlockInterNum(hCPAGE,hBlock);
                                     flagfrag[i]=CPAGE_GetBlockFlags(puma_pg.hCPAGE,hBlock);
                                     hBlock = CPAGE_GetBlockNext (puma_pg.hCPAGE,hBlock,TYPE_TEXT);
                                 }
@@ -580,30 +500,11 @@ Bool32 Recognize()
 						}
                         CSTR_SortFragm( 1 );
                         RPSTR_CorrectIncline(1);
-//                        RPSTR_CollectCapDrops(1);
-//#ifdef _DEBUG
-//#endif
 						//
 						// Печать результатов в консоль
 						//
 
                         int count = CSTR_GetMaxNumber();
-                        /*
-                        //
-                        // Печать строк во временный файл
-                        //
-                        Handle tmpfile=LDPUMA_FOpen(NULL,"at");
-                        char    str[1024];
-                        if( tmpfile )
-                            {
-                            for(int i=1;i<=count;i++)
-                                    {
-                                    CSTR_LineToTxt(CSTR_GetLineHandle(i, 1),str);
-                                    LDPUMA_FPuts(tmpfile,str);
-                                    }
-                            LDPUMA_FClose(tmpfile);
-                            }
-                            */
 						//
                         // OLEG fot Consistent
 						if( SPEC_PRJ_CONS==puma_opt.nSpecialProject )

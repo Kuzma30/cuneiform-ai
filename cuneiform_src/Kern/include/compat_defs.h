@@ -76,14 +76,6 @@
 #include<crtdbg.h>
 
 #include <io.h>
-/*
- #define open(a, b, c) _open(a, b, c)
- #define close(a) _close(a)
- #define read(a, b, c) _read(a, b, c)
- #define write(a, b, c) _write(a, b, c)
- #define filelength(a) _filelength(a)
- #define lseek(a, b, c) _lseek(a, b, c)
- */
 #else
 #ifndef _ASSERT
 #define _ASSERT(a) assert(a)
@@ -260,12 +252,6 @@ typedef struct tagLOGPALETTE {
 	uint16_t palNumEntries;
 	PALETTEENTRY palPalEntry[1];
 } LOGPALETTE;
-
-/*
- typedef struct {
- int x;
- } HPALETTE;
- */
 
 typedef Bool(*WNDENUMPROC)(HWND, int);
 

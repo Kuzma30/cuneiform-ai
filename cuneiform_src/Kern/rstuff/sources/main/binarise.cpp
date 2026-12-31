@@ -65,9 +65,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*  Назначение :                                                              */
 /*----------------------------------------------------------------------------*/
 
-//#include <windows.h>
-//#include "resource.h"
-//#include "dpuma.h"
 #include <stdio.h>
 #include <string.h>
 #include "rstuff.h"

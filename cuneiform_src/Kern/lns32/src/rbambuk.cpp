@@ -168,8 +168,6 @@ void RasterSegmentTable::joinRasters( BEntry first, BEntry second ){
 				BHandle cur_dash;
 				assert( first 	!= NULLBEntry );
 				assert( second != NULLBEntry );
-//				if (memberEntryCount(first) < memberEntryCount(second))
-//					swap( first, second );
 				cur_dash = firstEntryMember( second );
 				assert( cur_dash != NULLBHandle );
 				do (*this)[ cur_dash ].rasterEntry = first;

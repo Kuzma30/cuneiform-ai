@@ -58,17 +58,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define __RSTRDEFS_H
 
 #pragma pack(1)
-/*
-#ifndef __EXCSTRUC_H
-   #include "excdefs.h"
-#endif
-*/
-
-//#ifndef __FRHSTRUC_H
-//   #include "frhdefs.h"
-//#endif
-
-//#include "cttypext.h"
 
 typedef struct tagRSTR_Options
 {
@@ -88,29 +77,6 @@ uchar	StyleSpelling;
 uchar	EnableLearn;    //
 int32_t   pageSkew2048;
 }RSTR_Options;
-/*
-typedef struct tagSaveString  // str in H\struct.h OLD TIGER
-{
- int16_t row;             // upper bound of line box (in real coord)
- int16_t col;             // left  bound of line box (in real coord)
- int16_t lower;           // lower bound of line box (in real coord)
- int16_t right;           // right bound of line box (in real coord)
- uint16_t dust;           // c_comp offset to first dust ptr (in bytes)
- uint16_t end;            // offset to end end of dust ptrs (in bytes)
- uint16_t lth;            // total size of struc 'end == lth'  (in bytes)
- uint16_t first;          // unused now
- uint16_t last;           // unused now
- uint16_t scale;          // scale of the string (unused now)
- int16_t fragment;        // fragment of the string (unused now)
- uchar language;        // language of the string (unused now)
- int32_t nSkew;		// string's skew (recalculated, not page!)
- int32_t strFlag;
- uchar reserve[21];
- void *vAddStringData;  //Almi added
- void *vAddStatisticData;  //Almi added
- ExtComponent* c_comp[1];       // array of ptrs to components
-}  SaveString;
-*/
 
 #pragma pack()
 

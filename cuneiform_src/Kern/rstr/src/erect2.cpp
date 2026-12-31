@@ -245,7 +245,6 @@ for(nalt=nall=nval=0,r=beg;r && r!=end; r=CSTR_GetNext(r))
         }
     nall++;
     }
-//if( nall==1 ) //???
 if( nall<4 && nall && nval==nall && nalt<1 )
     return TRUE;
 if( !small_inc )
@@ -254,8 +253,6 @@ if( !small_inc )
         {
         if( nval*25>nall*14 )
             return TRUE;
-//        if( nall==4 && nval>1 )
-//            return TRUE;
         }
     if( !inc && nall>3 && nval*3>=nall*2 && nalt<1 )
         return TRUE;
@@ -398,22 +395,6 @@ for(r=CSTR_GetNext(CSTR_GetFirstRaster(ln));r ; r=CSTR_GetNext(r))
             }
         CSTR_StoreCollectionUni(r,&u);
         }
-        /*
-    if( !(a.RecogHistory & CSTR_hi_fon) &&
-        (a.clink>200 && a.flg&CSTR_f_confirmed) )
-        {
-        a.RecogHistory |= CSTR_hi_fon;
-        CSTR_SetAttr(r,&a);
-        p0 = u.Alt[0].Prob;
-        u.Alt[0].Prob = (uchar)a.clink ;
-        for(i=1;i<u.lnAltCnt;i++)
-            {
-            p=u.Alt[i].Prob;
-            u.Alt[i].Prob = (uchar)(p*a.clink/p0);
-            }
-        CSTR_StoreCollectionUni(r,&u);
-        }
-        */
     }
 return;
 }

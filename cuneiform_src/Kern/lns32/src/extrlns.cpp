@@ -107,7 +107,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 
-//#define DELETE_PTR(ptr) if (ptr != NULL) { ::delete ptr; ptr = NULL; };
 #define DELETE_PTR(ptr) if (ptr != NULL) { delete ptr; ptr = NULL; };
 static void _destroy_lines(void)
 {
@@ -378,8 +377,6 @@ Bool ExtrLinesGetInfo(  LinesTotalInfo * lti,
 				LCpy( li.A, hLB->linesRoot[i].lineAsIs.start );
 				LCpy( li.B, hLB->linesRoot[i].lineAsIs.end   );
             li.Thickness = ( hLB->linesRoot[i].lineAsIs.width10 + 5 ) / 10;
-				//li.A = hLB->linesRoot[i].lineAsIs.start;
-				//li.B = hLB->linesRoot[i].lineAsIs.end;
 				li.ExtrDllHnd = i;
             li.Extractor = LI_LNSDLL;
 			li.Flags = hLB->linesRoot[i].lineAsIs.flags; //******************Rom
@@ -405,8 +402,6 @@ Bool ExtrLinesGetInfo(  LinesTotalInfo * lti,
 				LCpy( li.A, vLB->linesRoot[i].lineAsIs.start );
 				LCpy( li.B, vLB->linesRoot[i].lineAsIs.end   );
             li.Thickness = ( vLB->linesRoot[i].lineAsIs.width10 + 5 ) / 10;
-				//li.A = vLB->linesRoot[i].lineAsIs.start;
-				//li.B = vLB->linesRoot[i].lineAsIs.end;
 				li.ExtrDllHnd = i;
             li.Extractor = LI_LNSDLL;
 			li.Flags = vLB->linesRoot[i].lineAsIs.flags; //******************Rom

@@ -78,7 +78,6 @@ Bool32 SetCBProgressPoints(void * pData)
 	SET_CB_POINTS(pPoints, DPumaSkipTurn);
 	SET_CB_POINTS(pPoints, rexcProgressStep);
 	SET_CB_POINTS(pPoints, GetModulePath);
-	//SET_CB_POINTS(pPoints,                   );
 #undef SET_CB_POINTS
 	return true;
 }

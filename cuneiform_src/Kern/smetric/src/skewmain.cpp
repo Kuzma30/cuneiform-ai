@@ -67,7 +67,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <math.h>
 #include <string.h>
 #include <stdlib.h>
-/*#include <windows.h>*/
 /*  interface our-other  */
 /*  interface our  */
 #include "smetric.h"
@@ -362,8 +361,6 @@ SMetric_FUNC(Bool32) SMetric_FindMainSkew (void *vB, char *cWork, int SizeWork, 
 		return ret;
 		/*  2.2. Угол по линиям.  */
 	ret = FindSkewForLines (vB, cWork, SizeWork, &InvSkew, pRcReg, SkewReg, pStr);
-//	if ((ret!=RV_TRUE)&&(ret!=RV_EMPTY))
-//		return ret;
 		/*  2.3. Финальный угол.  */
 	if (ret==RV_TRUE)
 	{

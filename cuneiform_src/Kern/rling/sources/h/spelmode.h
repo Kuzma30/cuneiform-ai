@@ -66,9 +66,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /********************************************************************/
 
 #include "spel_src.h"
-//#define      WATCOM
-//#undef       TURBO_C
-//#undef       BC_FOR_WIN
 
 /*********************************************************************/
 /****************** Static  dictionary config  ***********************/

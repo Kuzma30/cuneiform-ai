@@ -111,23 +111,6 @@ int16_t compare_vect(v_val *a, v_val *b)
    return x;
  x = (a1 = a->v1) - (b1=b->v1);
    return x;
- /************* 93.06.15 attempt to ignore weak 2nd component's difference
-  {
-   y = MAX(a2, b2);
-   if (y > 170)      // one of vectors -- not too bad
-     return x;
-   if (abs(x) > 70)  // solid deficit
-     return x;
-   // both vectors weak in 2nd component
-   y = (a1=a->v1)-(b1=b->v1);
-   if (MAX(a1,b1) < 170)  // both unreliable
-     return x;
-   if (abs(y) > 50)  // reliable deficit of 1st component  50=220-170
-     return y;
-   return x;
- }
- 93.06.15 *******************/
- //// return  (a->v1 - b->v1);
  }
 
 #pragma warning ( disable : 4047 )				   //AK 11.03.97
@@ -266,7 +249,6 @@ void save_rast_vers(CSTR_rast C, SVERS *S)
  S->nClust        = attr.nClust;   // Nick
 
  nn=S->nvers;
-// if (nn==0)  nn = 1;
  for (i=0, d=(version*)&(S->vers); i<nn; i++, d++ ) //AK 04.03.97 ? for address
  {
    d->let  = vers.Alt[i].Liga;
@@ -292,7 +274,6 @@ int16_t rast_is_BOX_solid (CSTR_rast B1,int16_t scale)
  cmp = CSTR_GetComp(B1);
  CSTR_GetAttr(B1,&attr);
 
-// if (!tenv(B1))
  if( !cmp || (attr.cg_flag & CSTR_cg_noenv) )
      return 0;
 
@@ -338,6 +319,4 @@ int16_t rast_is_BOX_solid (CSTR_rast B1,int16_t scale)
 
  return box_st.best_answer_BOX;
 }
-//////////////////////
-//#endif
 

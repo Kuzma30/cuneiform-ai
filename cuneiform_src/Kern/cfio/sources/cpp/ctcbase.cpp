@@ -76,7 +76,6 @@ thread_local extern StorageManager * Control_ctc;
 //
 EntryHeader::EntryHeader()
 {
-	//ASSERT( FALSE );
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
@@ -286,50 +285,6 @@ Bool32 DiskFileRecord::MoveFromMemory(Handle dFile)
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-/*
-Handle DiskFileRecord::AssemblyToOne()
-{
-	uint32_t      DataLeft = wMemorySize;
-	uint32_t      ReadFromCluster;
-	MCLUSTER  *	pCurrentCluster = mcFirst.mcNext;
-	Handle      hMemoryBlock;
-	void *      lpData;
-	void *      lpDest;
-	char *      lpSeek;
-
-	hMemoryBlock = 	Control_ctc->Alloc(wMemorySize, MAF_GALL_GHND);
-
-	if ( hMemoryBlock )
-	{
-		lpSeek = (char *)(lpDest = Control_ctc->Lock(hMemoryBlock));
-
-		while(DataLeft)
-		{
-			if ( DataLeft > CFIO_GF_MEMORY_FILE_CLUSTER )
-			{
-				ReadFromCluster = CFIO_GF_MEMORY_FILE_CLUSTER;
-			}
-			else
-			{
-				ReadFromCluster = DataLeft;
-			}
-			// take pointer to memory
-			lpData = GetPtrToMemoryCluster(NULL, pCurrentCluster);
-			// write memory to one block
-			memcpy( (void *)lpSeek, lpData, ReadFromCluster);
-			lpSeek += ReadFromCluster;
-
-			ClosePtrToMemoryCluster(NULL, pCurrentCluster);
-
-			pCurrentCluster = pCurrentCluster->mcNext;
-		}
-
-		Control_ctc->Unlock(hMemoryBlock);
-	}
-
-	return hMemoryBlock;
-}
-*/
 //////////////////////////////////////////////////////////////////////////////////
 //
 uint32_t DiskFileRecord::Seek(uint32_t Position, uint32_t Flag)
@@ -516,7 +471,6 @@ Bool32 DiskFileRecord::ProvideFileFolder(char * lpFileName)
 	if ( strlen(lpFileName) == 0 )
 		return FALSE;
 
-	//MAKEFULLPATH(FullPath, lpFileName, _MAX_PATH);
 	CFIO_GETFOLDERSITEMS(lpFileName, Folder, File, Extension);
 	CFIO_MAKEPATH ( Out, Folder, NULL, NULL);
 
@@ -524,7 +478,6 @@ Bool32 DiskFileRecord::ProvideFileFolder(char * lpFileName)
 		return TRUE;
 
 	CFIO_MAKEFOLDER(Out);
-	//CreateDirectory(Out, NULL);
 
 	CFIO_MAKEPATH(Out, Folder, File, Extension);
 
@@ -623,7 +576,6 @@ Bool32 DiskFileRecord::KillLastCluster(PCFIOMCLUSTER pEndCluster)
 			Control_ctc->Free(pCluster->mcHandle);
 			// delete memory cluster info
 			delete pCluster;
-			// decrease cluster counter;
 			wClusterCounter--;
 			pCluster = pNextToDelete;
 		}
@@ -772,7 +724,6 @@ uint32_t DiskFileRecord::WriteToMemory(void * pData, uint32_t wDataSize, uint32_
 	uint32_t ClusterOffset;
 	uint32_t wAllData = wDataSize * wDataCounter;
 	uint32_t AvailableToWriteInCluster;
-	//uint32_t i;
 	uint32_t Counter = 0;
 	char *     Sorc = (char *)pData;
 	char *     Desc;
@@ -831,7 +782,6 @@ uint32_t DiskFileRecord::ReadFromMemory(void * pData, uint32_t wDataSize, uint32
 	uint32_t ClusterOffset;
 	uint32_t wAllData = wDataSize * wDataCounter;
 	uint32_t AvailableToReadInCluster;
-//	uint32_t i;
 	uint32_t Counter = 0;
 	char *     Sorc;
 	char *     Desc = (char *)pData;

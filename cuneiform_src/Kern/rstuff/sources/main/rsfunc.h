@@ -73,7 +73,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ccomdefs.h"
 #include "lnsdefs.h"
 #include "linedefs.h"
-//#include "RStuff.H"
 //////////////////////////
 //общего назначения
 void SetReturnCode_rstuff(uint16_t);
@@ -111,7 +110,6 @@ Bool32    RemoveLines          ( PRSPreProcessImage, puchar *);
 Bool32    MyGetZher            ( void **, int32_t *, int32_t, CPAGE_page );
 Bool32    remove_overlayed     ( CCOM_comp *,CCOM_handle );
 Bool32    comp_over            ( CCOM_comp *,CCOM_comp * );
-//Bool32    AboutLines           ( PRSPreProcessImage, Bool32 *, int32_t * );
 Bool32    AboutLines           ( PRSPreProcessImage, Bool32 *, int32_t * );
 void GiveMainBuff (void **vvBuff, int *Size);
 void GiveWorkBuff (char **ccBuff, int *Size);
@@ -120,8 +118,6 @@ void SetWorkBuff(void *vBuff, int Size);
 void ReSetMem(void);
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 // обработка коротких вертикальных линий
-//Bool32    ShortVerticalLinesProcess    ( PRSPreProcessImage, uint32_t );
-//Bool32    ReadSVLFromPageContainer     ( PRSPreProcessImage, void * );
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 // калбэки
 Bool32    SetCBProgressPoints(void *);

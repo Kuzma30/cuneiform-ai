@@ -101,7 +101,6 @@ inline constexpr auto CON3_HIGH_NOM = 3; //их доля среди всех б�
 inline constexpr auto CON3_HIGH_DEHOM = 4; //
 inline constexpr auto CON3_PUNCT = 5; //доля пунктуаций , когда больших >CON3_BIG
 inline constexpr auto CON3_PUNCT_MIN = 4; //количество пунктуаций
-//#define  CON3_BIG           2
 
 //condition4
 

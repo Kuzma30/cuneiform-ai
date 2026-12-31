@@ -77,9 +77,7 @@ DECLARE_HANDLE(HDIB);
 #define WIDTHBYTES(bits)    (((bits) + 31) / 32 * 4)
 
 /* Function prototypes */
-//Bool      WINAPI  CreateDIBPalette(HDIB hDIB, CPalette* cPal);//!!! Art - устарело
 
-//Bool       WINAPI       SaveDIB (Handle hDib, CFile& file);//!!! Art - устарело
 Bool              FrmtSaveFile(Handle hDib,  const char * lpszPathName);
 
 #endif //!_INC_DIBAPI

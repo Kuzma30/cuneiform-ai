@@ -57,7 +57,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef __DATA_H__
 #define __DATA_H__
 
-/*#include <crtdbg.h>*/
 #include <assert.h>
 #include "compat_defs.h"
 #include <vector>

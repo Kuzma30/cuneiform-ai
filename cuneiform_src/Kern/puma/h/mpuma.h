@@ -143,14 +143,6 @@ thread_local extern ProgressFns progress_fn;
 
 Bool32 IsUpdate(uint32_t flg);
 void SetUpdate(uint32_t flgAdd, uint32_t flgRemove);
-//typedef struct
-//	{
-//	uint32_t dwBeg;   // Начало текущего диапозона
-//	uint32_t dwEnd;	// Конец
-//
-//	uint32_t dwStep;  // текущий номер шага
-//	char * name;	// текущее название шага
-//	} PRGTIME;
 //////////////////////////////////////////////////////////////////
 // 07.07,2000 Allex
 // Вынес Бинаризацию наверх из PreProcessImage
@@ -201,7 +193,6 @@ void SetOptionsToFRMT(void);
 // 1. Для инициализации внутреннего счетчика надо вызвать InitPRGTIME. Возвращает TRUE, если выполняется впервые
 // 2. Внутри одной функции разбиение идет всегда от 0 до 100 процентов
 // 3. Перед вызовом функции надо установить диапозон прогресса для этой функции в масштабе 0 - 100
-//		Для этого надо выполнить StorePRGTIME(uint32_t beg, uint32_t end);
 // 4. После возврата из этой функции надо восстановить счетчик функцией RestorePRGTIME(PRGTIME prev)
 //		Параметром этой функции должно быть возвращаемое значение функции StorePRGTIME
 // 5. В конце функции вызвать DonePRGTIME
@@ -234,12 +225,6 @@ Bool32 ProgressStepTables(uint32_t step, uint32_t percent);
 Bool32 ProgressStepSearchTables(uint32_t step, uint32_t percent);
 Bool32 ProgressStepAutoLayout(uint32_t step, uint32_t percent);
 /////////////////////////////////////////////////////////////////////////////////////////////////////
-// Allex (перенесено в pumadef.h
-//#define NAME_IMAGE_INPUT		"Исходное изображение"
-//#define NAME_IMAGE_BINARIZE    "Бинаризованное изображение"
-//#define NAME_IMAGE_DELLINE		"Изображение со снятыми линиями"
-/////////////////////////////////////////////////////////////////////////////////////////////////////
-//
 Bool32 PreProcessImage();
 Bool32 BinariseImage();
 

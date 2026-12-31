@@ -59,11 +59,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define CT_SKEW
 
-/*
-#if defined (_MSC_VER)
-	#define BITS32
-#endif
-*/
 #ifdef BITS32
   #define _pascal
 #endif
@@ -96,10 +91,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	#define DEBUG_MEM
 #endif
 
-
-//#if !defined (WIN_MOD) || !defined (DLL_MOD)
-//   #error  ......NOT WIN_MOD OR NOT DLL_MOD......
-//#endif
 
 #define MAIN5 //Line
 
@@ -135,7 +126,6 @@ typedef unsigned int uint;	// (glibc's sys/types.h has it, MinGW's not)
 #ifdef MSC_MOD
   #include <memory.h>
   #include <malloc.h>
-/*  #define MAXINT      0x7FFF*/
   #ifndef WIN32
   #endif
 #else
@@ -147,47 +137,6 @@ typedef unsigned int uint;	// (glibc's sys/types.h has it, MinGW's not)
 	#endif
 
 #endif
-/*
-#ifndef WIN_MOD
-  typedef unsigned char uchar;
-  typedef unsigned int uint16_t;
-  typedef signed long int32_t;
-  typedef unsigned long DWORD;
-  typedef int Bool;
-  #ifndef PASCAL
-	  #define PASCAL _pascal
-  #endif
-  #ifndef char*
-     typedef char * char*;
-  #endif
-  #define LOWORD(l) ((uint16_t)(l))
-  typedef int HFILE;
-#endif
-*/
-/*
-#ifdef WIN_MOD
-  //#define STRICT
-  #include <windows.h>
-  #include <windowsx.h>
-
-  #ifdef TC_MOD
-    //#define CALLBACK FAR PASCAL
-    typedef unsigned int uint;
-    typedef uint WPARAM;
-    typedef int32_t LPARAM;
-  #endif
-  #ifndef WIN32
-    #ifdef DLL_MOD
-      #define PASC PASCAL _export
-    #else
-      #define PASC PASCAL _export
-    #endif
-  #else
-    #define PASC
-  #endif
-  int PutMyMessage(HWND,int,char *);
-#else
-*/
 #ifdef WIN32
   #define PASC 
 #else
@@ -197,14 +146,6 @@ typedef unsigned int uint;	// (glibc's sys/types.h has it, MinGW's not)
   #define _export
   #define pascal
 
-  /*
-  typedef struct {int left,top,right,bottom;} RECT;
-  typedef struct h_point { int x,y; } POINT ;
-
-  int UnionRect(RECT *out,RECT *in1,RECT *in2);
-  int SetRectEmpty(RECT *r);
-  int CopyRect(RECT *out,RECT *in);
-  */
 #endif
 
 #ifdef DLL_MOD
@@ -256,9 +197,6 @@ typedef unsigned int uint;	// (glibc's sys/types.h has it, MinGW's not)
 // ---------------- ђ Ў®в  б Ї ¬пвмо Ё ®Ўа Ў®вЄ  ®иЁЎ®Є: ЉЋЌ…– --------------
 
 #ifndef WIN_MOD
-/*
-	int GetPrivateProfileInt(char *section, char *key, int Default, char *name);
-*/
 #endif
 
 

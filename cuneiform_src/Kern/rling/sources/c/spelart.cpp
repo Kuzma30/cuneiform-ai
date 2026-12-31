@@ -84,7 +84,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   #include "tigeremulate.h"
   #include "speldefs.h"
   #include "spelfunc.h"
-//  #include "iolib.h"
   #include "lang.h"
 
 #include "compat_defs.h"
@@ -185,7 +184,6 @@ Bool loadArtBase (int16_t CountryCode)
 		return FALSE;
 	}
 
-	//memset( artbase+i, 0, sizeof(ARTS)*(MAX_ARTS-i) ); // Bound
 	memset( &artbase[i], 0, (&artbase[MAX_ARTS] - &artbase[i]) ); // Bound
 
 	if ( TGREAD( h, (char *) (artbase+i), sizeof(ARTS)*f.rep_no ) != (int32_t)(sizeof(ARTS)*f.rep_no) )
@@ -347,7 +345,6 @@ int16_t  partbrk(SOBJ*obj,SPART  part[])
      if(!checkart_permit(obj))
 	   return(No);
     obj->max_art=max_art;
-/*    ind_in_part=obj->part->lth; */
 
       if ( obj -> part -> lth < obj -> allowedlth)
              obj -> allowedlth = obj -> part -> lth;
@@ -390,7 +387,6 @@ int16_t  checkart_permit (SOBJ * obj)
  int16_t val=0, lth=0, lthmin=0;
  int16_t i;
 
- /* lth = obj->part->lth+1; */
  for (i = 0; i <= obj -> part ->lth; i++)
    if ( !(obj ->pos[obj -> part ->posn[i]].alt[0].type & T_DELIM))
       lth ++;
@@ -402,7 +398,6 @@ int16_t  checkart_permit (SOBJ * obj)
   {
    if ( (obj->part->type & T_CAP) && (!(obj->part->type & T_LOW)) )
     lthmin = RMpart_art_minlth_cap;
- /*  if ( (obj->part->type & T_LOW) && (!(obj->part->type & T_CAP)) ) */
    else
     lthmin = RMpart_art_minlth_low;
   }
@@ -758,7 +753,6 @@ int16_t init_specpos (SOBJ * obj)
   {
    obj->pos[SPEC_POS].alt[i].lt = lt;              /* all ltrs in std    */
    obj->pos[SPEC_POS].alt[i].orig.code = lt->code; /* all ltrs in std    */
-/* obj->pos[SPEC_POS].alt[i].orig.attr = ????; */
   }
  return(OK);
 }

@@ -161,20 +161,6 @@ puchar DezaBinarizer::Black_file(puchar anPblack, int32_t stry)
 			}
 	}
 	return(pblack);
-	/*
-	unsigned short int ir, l ,len;
-	short int shby, shift;
-	unsigned char *ptbend;
-	shby=shift=0;
-	for (ptb=ptgrey, ptbend=ptb+spx*stry; ptb!=ptbend; ptb++)
-	  { ir<<=1; if (*ptb) ir++;
-		if (++shby==spx) { shby=0; ir<<=sdvig; shift=7; }
-		if (!(++shift&0x8FF8)) continue;
-	*pblack++=(unsigned char)ir;
-		shift=0;
-	  }
-	return(pblack);
-	*/
 }
 
 int32_t DezaBinarizer::Our1(int32_t spr)
@@ -584,16 +570,6 @@ void DezaBinarizer::Raspred(int32_t str)
 
 	colall = colall + 1L * spx2 * str - (chet_color[lg0i] - l);
 	ptb    = regPtb;
-	/*
-	unsigned short int len, i;
-	long l;
-	l=chet_color[lg0i]; len=spx*str;
-	for (i=0, ptb=ptgrey; i<len; i++, ptb++)
-	{ if (*ptb<lg0) *ptb=lg0;
-	if ( (i%spx) <=spx2) chet_color[*ptb]++;
-	}
-	colall=colall+1L*spx2*str-(chet_color[lg0i]-l);
-	*/
 }
 
 void DezaBinarizer::Ras1_pred(int32_t str)
@@ -615,15 +591,6 @@ void DezaBinarizer::Ras1_pred(int32_t str)
     }
 
 	colall += 1L * spx2 * str;
-	/*
-	unsigned short int len, i;
-	len=spx*str;
-
-	for (i=0, ptb=ptgrey; i<len; i++,ptb++)
-		if ( (i%spx) <=spx2) chet_color[*ptb]++;
-
-	colall+=1L*spx2*str;
-	*/
 }
 
 int32_t DezaBinarizer::GetBinarized(puchar ptbl, uint32_t lenbl)
@@ -658,7 +625,6 @@ int32_t DezaBinarizer::GetBinarized(puchar ptbl, uint32_t lenbl)
 			if (indbl==nstrb/*1*/)
 				ptbtek=ptbosn;// Piter new
 
-			// indbl+=spybr; if (indbl==nstrb1) ptbtek=ptbosn;// Piter Old string
 			return(ret+spybr);
 		}
 

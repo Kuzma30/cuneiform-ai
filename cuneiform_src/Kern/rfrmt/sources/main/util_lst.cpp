@@ -60,7 +60,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "lst3_win.h"
 #include "aldebug.h"
 
-//#include <math.h>
 #include "wind32.h"
 
 #ifdef WIN32
@@ -136,58 +135,6 @@ typedef FRAME PRMTR;
 //==========автоматической настройкой фильтра малых, если рамок очень много
 //Выдача исходных коор-т old верхнего левого угла рамки f:
 //==либо из сегмент.массива рамок, либо Rotate
-//void GetOldCoor(FRAME *f, POINT *old,float tg_ang)
-//==Восстановление старых коор-т рамки f в рамке fo
-//==Восстановление старых коор-т рамки f в RECT fo
-//void RestoreOldCoorRect(FRAME *f,RECT *fo,float tg_ang)
-////Чтение белых рамок и оценивание их стандартных размеров
-//#define MAX_STAT 8000
-//#define MAX_SIZE 30
-////==========
-//int read_frmW(char *file_frm,POINT_H *CentrW,int *SizeX_W,int *SizeY_W,
-//    long *k_frm)
-//{ FILE *rw; long kf,k; long ave_x,ave_y;
-//  int kb=1000,kb1,i,x,y,dx,dy,sig,med,mod,ave;
-//  STATIC POINT_H c; STATIC int *sx,*sy; STATIC FRAME *b;
-//
-//  if( (rw=fopen_m(file_frm,OF_READ)) == NULL)
-//    {*SizeX_W=0;*SizeY_W=0;*k_frm=-1;return 1;}
-//  kf= filelength_m(rw)/SIZE_FRAME_FILE;
-//  //if(kf > (long)MAX_FRAME) kf=MAX_FRAME/2-1;
-//  if((c=(POINT_H)halloc_m(kf,sizeof(POINT)))==NULL) return -3;
-//  if(kf < MAX_STAT)
-//  { sx=(int*)malloc_m((int)kf*sizeof(int));
-//    sy=(int*)malloc_m((int)kf*sizeof(int));
-//    if(sx==NULL||sy==NULL) return -3;
-//  }
-//  if((b=(FRAME*)malloc_m(kb*sizeof(FRAME)))==NULL) return -3;
-//  --kf;
-//
-//  k=-1; ave_x=ave_y=0;
-//  while(1)
-//  { if((kb1=fread_m(b,sizeof(FRAME),kb,rw)) == 0 || k >= kf)break;
-//    for(i=0; i<(int)kb1; ++i)
-//    { if((dx=b[i].right-b[i].left) < MAX_SIZE &&
-//         (dy=b[i].down-b[i].up) < MAX_SIZE) //Сразу отбрасываем большие белые
-//      { x=(b[i].left+b[i].right)>>1; y=(b[i].up+b[i].down)>>1;
-//        c[++k].x=x; c[k].y=y;
-//        if(kf < MAX_STAT) { sx[k]=dx; sy[k]=dy; }
-//        else { ave_x+=(long)dx; ave_y+=(long)dy; }
-//      }
-//    }
-//  }
-//  fclose_m(rw);free_m(b);
-//  if(kf < MAX_STAT)
-//  { sig=0;med=0;mod=0;statis1(sx,(int)k,&ave,&sig,&med,&mod,10);*SizeX_W=ave;
-//    sig=0;med=0;mod=0;statis1(sy,(int)k,&ave,&sig,&med,&mod,10);*SizeY_W=ave;
-//    free_m(sx);free_m(sy);
-//  }
-//  else { *SizeX_W=(int)((float)(ave_x)/(k+1)+.5);
-//         *SizeY_W=(int)((float)(ave_y)/(k+1)+.5);
-//       }
-//  *CentrW=c;*k_frm=k;
-//  return 0;
-//}
 /*==освобождение памяти от FRAME*/
 
 #endif
@@ -238,13 +185,6 @@ int OverflowStack(STACK *St)
 KNOTT *NextKnot(KNOTT *Curr,STACK *St)
 //==
 {
- /*
-	KNOTT *Next=Curr->next;
-  if(Curr->down)        //Есть дочерние узлы, идем вниз
-  { if(Next) PushStack(Next,St); return Curr->down; }
-  else                  //Если есть правый сосед, идем к нему, иначе выбираем из стека
-    return (Next) ? Next : PopStack(St);
-*/
 	KNOTT *Next=Curr->next;
   if(Curr->down)        //Есть дочерние узлы, идем вниз
    {
@@ -349,25 +289,6 @@ int GetTypeDoc(void)
 */ // !!! Art - устарело
 #endif /*__STR__ */
 
-
-/*
-//==
-int ProjectFrm(FRAME **frm,int NumFrm,float tg_ang)
-//==
-{ FRAME *f; int i;
-  float fi=(float)atan(tg_ang);
-  int xa,ya,xc,yc,dx,dy;
-  float si=(float)sin(fi),co=(float)cos(fi);
-  for(i=0; i < NumFrm; ++i)
-  { f=frm[i]; xa=(f->right + f->left)>>1; ya=(f->up + f->down)>>1;
-    xc=(int)(xa*co+ya*si); yc=(int)(-xa*si+ya*co);
-    dx=xc-xa; dy=yc-ya;
-    f->left+=dx; f->right+=dx; f->down+=dy; f->up+=dy;
-  }
-  return 1;
-}
-*/
-//#undef CT_SKEW
 
 #ifdef CT_SKEW
 	#include "skew1024.h"

@@ -115,8 +115,6 @@ Bool PictureFromChar(CED_char charHandle)
 			return TRUE;
 			}
 		}
-//	ASSERT(gPictureData);
-//	ASSERT(gPictureLength >= 0);
 	rout_br.PictureData = 0;
 	rout_br.PictureLength = 0;
 	memset (&gPictureSize,0,sizeof(gPictureSize));

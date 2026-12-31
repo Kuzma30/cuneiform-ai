@@ -54,14 +54,11 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-/*
-#include <windows.h>*/
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
 #include <assert.h>
-/*#include <crtdbg.h>*/
 
 #include "ctiimage.h"
 #include "cpage.h"
@@ -84,9 +81,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	};
 
 	thread_local extern int KVO;
-//	extern Handle hUseCLine;
 	extern Handle hNewLine;
-//	extern Handle InsideKill;
 	extern Handle hNotTestAlik;
 	extern Handle NotKillPointed;
 	extern Handle ObvKillLines;
@@ -359,10 +354,6 @@ Bool DelOneHorLine(uchar* pmasp,int bytewide,int num_str,int begx,int begy,int e
   {
 	  memset(now,255,size_t);
       now-=bytewide;
-//	  for(;now<end;now++)
-//	    (*now)=255;
-//	  j-=bytewide;
-//	  end-=bytewide;
   }
   }
   return TRUE;
@@ -719,45 +710,6 @@ Bool DelOneVerLine(uchar* pmasp,int bytewide,int num_str,int begx,int begy,int e
  }
 }
 
-/*
-Bool GetMasP(CPAGE_page hCPage,uchar* ImageName,int x1,int y1,int x2,int y2,uchar** ppmasp)
-{
-    int prewide;
-	int left=x1;
-	int h=y2-y1+1;
-	int w=x2-x1+1;
-	int upper=y1;
-	prewide=((w+7)>>3)<<3;
-
-	PAGEINFO info = {0};
-	CIMAGEInfoDataInGet DataInto = {0};
-	CIMAGEInfoDataOutGet DataOut = {0};
-
-	Bool ret;
-
-	DataInto.dwHeight   = (uint32_t)(h);
-	DataInto.dwWidth    = (uint32_t)(prewide);
-	DataInto.wByteWidth = (uint16_t)(prewide/8);
-	DataInto.dwX        = left;
-	DataInto.dwY        = upper;
-	DataInto.MaskFlag   = 0x00;
-    GetPageInfo(hCPage,&info);
-
-	DataOut.dwWidth    = DataInto.dwWidth;
-	DataOut.dwHeight   = DataInto.dwHeight;
-	DataOut.wByteWidth = DataInto.wByteWidth;
-	DataOut.byBit      = (uint16_t)info.BitPerPixel;
-	DataOut.lpData     = *ppmasp;
-	ret = CIMAGE_GetData (ImageName, &DataInto, &DataOut);
-	if (!ret)
-		return FALSE;
-	if (DataOut.lpData==NULL)
-		return FALSE;
-	*ppmasp = DataOut.lpData;
-	return TRUE;
-}
-*/
-
 Bool DelLineFromInside(uchar* pmasp,const int bytewide,int num_str,CLINE_line hline)
 {
  CLINE_event hevent;
@@ -776,7 +728,6 @@ Bool DelLineFromInside(uchar* pmasp,const int bytewide,int num_str,CLINE_line hl
  int endw=(bytewide<<3)-1;
  int byte_count=end_str*bytewide;
  int size_t;
-// int j;
  uchar* pmaspend=pmasp+bytewide*num_str;
 
  data_line=CLINE_GetLineData(hline);
@@ -824,9 +775,6 @@ Bool DelLineFromInside(uchar* pmasp,const int bytewide,int num_str,CLINE_line hl
 		 Beg=data_inv->Pos;
 		 End=data_inv->Lent+Beg;
 		 End--;
-/*		 if ((End+7)/8 < bytewide)
-			End += 7;
-*/
 		 p0=pmasp+(Level+(Beg>>3));
 		 p=pmasp+(Level+(End>>3));
 		 size_t=p-p0-1;
@@ -840,20 +788,6 @@ Bool DelLineFromInside(uchar* pmasp,const int bytewide,int num_str,CLINE_line hl
 #ifdef _DEBUG
 		 _ASSERT(pUp>=pmasp&&pDown<pmaspend);
 #endif
-/*
-		 switch(End&7)
-		 {
-		 case 7:(*p)=255;(*pUp)=255;(*pDown)=255;break;
-		 case 6:(*p)|=127;(*pUp)|=127;(*pDown)|=127;break;
-		 case 5:(*p)|=63;(*pUp)|=63;(*pDown)|=63;break;
-		 case 4:(*p)|=31;(*pUp)|=31;(*pDown)|=31;break;
-		 case 3:(*p)|=15;(*pUp)|=15;(*pDown)|=15;break;
-		 case 2:(*p)|=7;(*pUp)|=7;(*pDown)|=7;break;
-		 case 1:(*p)|=3;(*pUp)|=3;(*pDown)|=3;break;
-		 case 0:(*p)|=1;(*pUp)|=1;(*pDown)|=1;break;
-		 default:break;
-		 }
-*/
 		 if (p == p0)
 		 {
 			 for (int i = 7 - (Beg - ((Beg>>3)<<3)); i >= 7 - (End - ((End>>3)<<3)); i--)
@@ -878,13 +812,6 @@ Bool DelLineFromInside(uchar* pmasp,const int bytewide,int num_str,CLINE_line hl
 		 default:break;
 		 }
 
-/*		 for(p--,pUp--,pDown--;p>p0;p--,pUp--,pDown--)
-		 {
-			 (*p)=255;
-			 (*pUp)=255;
-			 (*pDown)=255;
-		 }
-*/
 		 if(size_t>0)
 		 {
 		  p-=size_t;
@@ -940,19 +867,11 @@ Bool DelLineFromInside(uchar* pmasp,const int bytewide,int num_str,CLINE_line hl
 		 Beg=data_inv->Pos;
 		 End=data_inv->Lent+Beg;
 		 End--;
-/*
-		 if ((End+7)/8 < bytewide)
-			 End +=7;
-*/
 		 p0=pmasp+(Level+(Beg>>3));
 		 p=pmasp+(Level+(End>>3));
 		 size_t=p-p0-1;
 		 pUp=p-bytewide;
 		 pDown=p+bytewide;
-// Beg Almi 12-08-2003
-//#ifdef _DEBUG
-//		 _ASSERT(pUp>=pmasp&&pDown<pmaspend);
-//#endif
 	if (pUp<pmasp)
 	{
 #ifdef _DEBUG
@@ -995,13 +914,6 @@ Bool DelLineFromInside(uchar* pmasp,const int bytewide,int num_str,CLINE_line hl
 		 default:break;
 		 }
 
-/*		 for(p--,pUp--,pDown--;p>p0;p--,pUp--,pDown--)
-		 {
-			 (*p)=255;
-			 (*pUp)=255;
-			 (*pDown)=255;
-		 }
-*/
 		 if(size_t>0)
 		 {
 		  p-=size_t;

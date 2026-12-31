@@ -59,15 +59,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "wind32.h"
 #include "recdefs.h"
 
-//typedef unsigned char uchar;
-
 
 	#ifdef WIN_MOD
 	    #define FUL
 	#endif
-//#define MAX_ALT 4
 inline constexpr auto DELTA_TITLE = 4;
-//#define CMP
 //------Значения поля TITLE_WORD.W_GEN.W_Spell-------
 // SPELL_NOT - слово не пропущено через SPELL (либо вообще не было обращения
 //   к SPELL_CHECK, либо слово недостойное);
@@ -82,9 +78,6 @@ inline constexpr auto SPELL_CORR = 2;
 inline constexpr auto SPELL_PART = 3;
 inline constexpr auto SPELL_NOFIND = 4;
 //---Кодировка языков (Может быть сумма нескольких слагаемых)---
-//#define CYR 1
-//#define UKR 2
-//#define ENG 4
 
 #define FIRST 0
 inline constexpr auto NEXT = 1;
@@ -97,7 +90,6 @@ inline constexpr auto MAX_VALUE = 10;
 /* In-memory structures: natural alignment (they hold pointers). Only
    TITLE_FUL is read from a file as a whole and stays packed. */
 
-//#define ID_SYM struct h_id_sym /*Идентификатор символа*/
 struct h_srect; using SRECT = h_srect;
 struct h_zn; using ZN = h_zn;
 struct h_title_zn; using TITLE_ZN = h_title_zn;
@@ -154,7 +146,6 @@ struct h_alt_spell { uchar Len; //Длина подсказки с заверш�
 
 struct h_title_word { uchar Z_Code; //Опознавательный код заголовка (=1)
              W_GEN W_Gen; //Родословная слова
-             //SRECT W_Rect;//Рамка
              int NumAltSpell; //Число подсказок
              int PosFirstCorr;//позиция первой правки типа Ins,Del
              ALT_SPELL *AltSpell;//Подсказки
@@ -211,7 +202,6 @@ uint32_t ZOffset;  //Смещение секции знакомест в фай�
   uint16_t nWord;    // Число слов
   uint16_t nStr;     // Число строк
   uchar Reserv[26];
-  //uchar *Reserv;//malloc(size=wFHSize-46)
 };
 #pragma pack(pop)
 static_assert(sizeof(TITLE_FUL) == 80, "TITLE_FUL is the 80-byte file header");
@@ -248,8 +238,6 @@ uint32_t IntervalTimer;
 };
 
 //---Прототипы функций
-//int OpenFullOut(char *FileName);
-//int FormatStr(int nc,SRECT *Bnd,char ***Str,int **Ksym,int ncOut);
 uchar KoderSym(uchar Base,uchar Kod);
 int PASC GenFullTxt(char *FileNameFul,char *FileNameOut);
 int AnalysLocationPairRect(SRECT b1,SRECT b2);
@@ -259,7 +247,6 @@ int OrderBndTxt(SRECT *BndColTxt);
 void MoveOneCol(SRECT *Bnd,int dx,int dy);
 int FreeStructFull(void);
 int RtfFreeStructFull(void);
-//int SaveFull(char *FileName);
 void init1_par_ful(void);
 //int ChooseBestWord(ZN *Zn,TITLE_WORD t,char *word,float k1,float k2,
 //    float gam_Ins,float gam_Del);
@@ -274,45 +261,27 @@ float DistIns(ZN *Zn,int kz,char *y,float k1,float k2,float D_Max,float gam,
       int pos);
 float DistEqNum(ZN *Zn,int kz,char *y,float k1,float k2,float D_Max);
 float DistAltZn(ZN x,char y,float k1,float k2,float D_Max);
-//float DistMaxWord(ZN *Zn,int kz);
-//float Dist2MaxWord(ZN *Zn,int kz);
-//--FullSpellFull--
-//int GenFullSpellFull(char *FileNameFul,char *FileNameOut,int CodLang,
-//    char *NameCorr);
 int PASC GenFullSpellFull(char *FileNameFul,char *FileNameOut,INF_TREE *Inf);
 int GetNextAltWord(ZN *WordAlt,int k,int Reg,int CodLang,uchar *word,float *dist);
 int TstCarry(int nc,int ns,int nw);
-//int TestPunctuationMarks(char sym);
-//int init_ful();
 int AllowWordLang(uchar *word,int CodLang);
 int TstCarry(int nc,int ns,int nw);
 int PutStructAltSpell(uchar *buf,uint16_t  *Dist,TITLE_WORD *t);
 int InsertWord(int nc,int ns,int nw,ZN *zi,int kz);
-//int TstNameOwr(uchar LastCod,uchar FirstCod);
-//uchar GetAlt(int nc,int ns,int nw,int nz,int na);
-//int PASC InitSpell(char *PathName,int cod,int TypeDoc1);
 #ifndef WIN_MOD
-//void AnsiToOem(const char *word1,char *word2);
-//void OemToAnsi(const char *word1,char *word2);
 #endif
-//uint16_t Penalty1LenWord(int n);
 int NormParSpellOCR(ZN *z,int kz,int flo,uint16_t *reinst,uint16_t *reinstb,uint16_t *redel,
     uint16_t *reelse,uint16_t *reunknow,float *del,uint16_t *porog);
 int Norm2ParSpellOCR(ZN *z,int kz,int flo,uint16_t *reinst,uint16_t *reinstb,uint16_t *redel,
     uint16_t *reelse,uint16_t *reunknow,float *del,uint16_t *porog);
 int FindWord(int flo,ZN *z,uchar *word,uchar *buf,uint16_t *DistMin,uint16_t *porog1,
 TITLE_WORD *t,uint16_t MaxAltSpell);
-//void SetTimerOwn(DWORD NumMs);
-//int PASCAL _export killOwn(void);
-//--SpelOneWord--
 int CloseSpell(void);
 int PASC SpellOneWord(uchar *in,uchar *out,int MaxAltSpell);
 int PASC CorrOneWord(uchar *in,uchar *out,
          uchar LastCod,int fl_all,int HeadLine,SRECT *bnds);
 //--SpelNewOneWord--
 typedef int (CALLBACK *FUNC_GEN_FULWORD)(ID_SYM id,ZN *z,int MaxZn);
-//int  PASC InitOneSpell(FUNC_GEN_FULWORD AddrFuncGenFulWord);
-//void PASC CloseOneSpell(void);
 int PASC FindOneWord(ID_SYM id,int Reg,char *OutWord);
 int PASC FindOneWord1(ZN *zBuf,int NumZnWord, int Reg,char *OutWord);
 //--Query FullFile--
@@ -351,10 +320,8 @@ struct h_feat_let
   uint DelimSubWord:1;// - ( ) [ ] { } " '
   uint IndCl:6;//Индекс кластера перепутыванмя,если > 0
   uint Reserv:2;
-  //uchar RusLat;//Коды сходных по написанию букв др.яз. или 0
 };
 
-//int Init_FeatLet(void);
 uchar Get1Alt(ZN *z,int na);
 int GetFeatLet(ZN *z,int fl_all,int fl_Ext,REGLE Regle);
 int R_Chif(uchar cod);
@@ -389,13 +356,7 @@ int AllowRelDistAltOCR(ZN *z,int alt1,int alt2);
 void MyUnionRect(SRECT *s1,SRECT *s2,SRECT *u);
 
 // (was #pragma pack(1))
-//#ifdef FUL
 
-  //#define PASCAL
-  //#define FAR
-  //#include "vocab.h"
-
-//#endif
 // (was #pragma pack(2), left active for every later declaration)
 #include "tabl.h"
 
@@ -417,34 +378,9 @@ struct FulText
 };
 thread_local extern FulText ful;
 void FreeClustOCR(void);
-//#ifdef BLANK
-//void ExtrKnot(KNOTT *Curr,KNOTT **back,KNOTT **next);
-//void ReverseInsertKnot(KNOTT *Curr,KNOTT *back,KNOTT *next);
-//int PASC GenFullTxtfromTree(char *FileNameFul,char *FileNameOut,INF_TREE *Inf);
 void PASC OnBreakFrm(int ExtBreak_on);
-//int FormatKnot(KNOTT *Knot,SRECT *Bnd,char ***Str,int **Ksym);
-//int compKNOTT_RectBottom(KNOTT **a,KNOTT **b);
-//int compKNOTT_RectRight(KNOTT **a,KNOTT **b);
 int CorrFulCell(KNOTT **AllT,int nT,INF_TREE *Inf);
 int CorrCol5_7(int nc);
-//#endif
-//Изменения Ful-формата
-// 1.В заголовке файла после поля ZOffset (смещение секции знакомест)
-// добавилось поле uchar ProcSpell;//Признак обработки Spell
-// 2. После чтения OpenFul вместо поля W_Rect (8 байт) в TitleWord - другие поля
-//TITLE_WORD { uchar Z_Code; //Опознавательный код заголовка (=1)
-//             W_GEN W_Gen; //Родословная слова
-//             //SRECT W_Rect;//Рамка
-//             int NumAltSpell; //Число подсказок
-//             int PosFirstCorr;//позиция первой правки типа Ins,Del
-//             ALT_SPELL *AltSpell;//Подсказки
-//             uint16_t W_Attr; //Атрибуты слова
-//           };
-//ALT_SPELL { uchar Len; //Длина подсказки с завершающим \0 (счет - с 1)
-//            uchar Reserv;
-//            int  Penalty;//Штраф в метрнике SPELL до данной альтернативы
-//            char *Alt; //Сама альтернатива - строка в формате С
-//          };
 
 #include "undef32.h"
 

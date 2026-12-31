@@ -124,7 +124,6 @@ thread_local static char *R;
 thread_local static int16_t  dx,dy;
 thread_local static cell * ec_c;
 thread_local static int16_t  oaprop;
-//static int16_t  DOprop;
 thread_local static int16_t  TYprop;
 thread_local static int16_t  ecprop;
 thread_local static int16_t bon_a,mon_c;
@@ -165,7 +164,6 @@ static int16_t  valley                  (puchar, int16_t, int16_t, int16_t);
 static Bool fill                    (puchar, int16_t, int16_t, int16_t);
 static void oarecog                 (cell *);
 static void TYrecog                 (void);
-//static void put_two_case            (cell *, pchar);
 static void put_oa_case             (cell *);
 static void put_ec_case             (cell *);
 static void make_hor_vert_ec        (void);
@@ -175,7 +173,6 @@ static Bool not_AvanGard_a          (void);
 static Bool middle_long_sharp_peak  (int16_t,   int16_t, int16_t);
 static Bool pure_concave            (puchar, int16_t, int16_t, int16_t);
 static Bool hole_in_func            (puchar, int16_t, int16_t, int16_t);
-// static Bool hill_in_func            (puchar, int16_t, int16_t, int16_t);
 static Bool flat_func               (puchar, int16_t, int16_t, int16_t);
 static void ecrecog                 (void);
 static uchar filled_head             (void);
@@ -763,16 +760,6 @@ static void oa_by_shape(cell *C)
         oaprop = 5;
         return;
     }
-/*  this check is wrong or useless - L.D. 09/28/92
-     (except I9/20/17 and I7/19/7);
-    if (difference (funcs [3], dy * 1 / 10, dy * 9 / 10) > 2)
-    {
-        strcat (recog_res, "a");
-        oaprop = 6;
-     printf("%3d |%3d   \n",line_number+1, total_num_let);
-        return;
-    }
-*/
 }
 
 static void oarecog(cell *C)
@@ -819,56 +806,6 @@ static Bool not_AvanGard_a()
  return FALSE;
  }
 
-/***********
-static void put_two_case(cell *C, pchar pair)
-{
-    int16_t     i, m, n;
-    version *v, *v1;
-    version vers [16];
-    pchar   c;
-
-    n = strlen (recog_res);
-    if (!n) goto end;             // no ideas - left old versions
-    if (n == 2) goto end;
-    v = vers;
-    c = recog_res;
-    for (i = 0; i < n; i ++, v ++, c ++)
-    {
-        v -> let  = *c;
-        v -> prob = maxprob;
-    }
-    v1 = C -> vers;
-    for (i = 0; i < C -> nvers; i ++, v1 ++)
-    {
-        if (strchr (pair, v1 -> let))               continue;
-        v -> let  = v1 -> let;
-        v -> prob = v1 -> prob;
-        if ( (v1 -> let == 'Q') && strchr (pair, 'O'))
-         {
-          if (strchr (recog_res, 'D'))
-            {
-              // if 'O' is worse than 'D', then 'Q' has to be made less too
-              v -> prob -= ( DOprop << 2 ) ;
-              if ( v -> prob <= 0 )   v -> prob = 2;
-            }
-         }
-        if ( (v1 -> let == '0') && strchr (pair, 'O'))
-        {
-            if (strchr (recog_res, 'O'))    v -> prob = maxprob;
-            else                                    continue;
-        }
-        v++;
-    }
-    v -> let   = 0;                         // end flag for versions in cell
-    m          = v - vers;
-    m          = MIN (m, 8);
-    C -> nvers = m;
-    memcpy (C -> vers, vers, MIN (m + 1, 8) * sizeof (*v));
-    C -> flg   = c_f_let;
-    sort_vers (C);
-end:;
-}
-**************/
 
 static void make_hor_vert_ec ()
 {
@@ -1029,17 +966,6 @@ static Bool hole_in_func (puchar f, int16_t from, int16_t to, int16_t jmp)
       return FALSE;
 }
 
-/*
-static Bool hill_in_func (puchar f, int16_t from, int16_t to, int16_t jmp)
-{
-    int16_t  max;
-    max = gmax ( f, from, to );
-    if ( ( max - f[to] > jmp ) && ( max - f[from]  > jmp ) )
-      return TRUE;
-    else
-      return FALSE;
-}
-*/
 
 constexpr auto PNL_C = 80;
 static void ecrecog ()
@@ -1117,13 +1043,11 @@ static void ecrecog ()
         {
             strcat (recog_res, "c");
             ecprop = 333;
-     /* printf("'c': %3d |%3d   \n",line_number+1, total_num_let);*/
         }
         else
         {
             strcat (recog_res, "e");
             ecprop = 33;
-     /* printf("'e': %3d |%3d   \n",line_number+1, total_num_let);    */
         }
         return;
     }
@@ -1131,7 +1055,6 @@ static void ecrecog ()
     {
         strcat (recog_res, "e");
         ecprop = 3;
-  /*   printf("'c': %3d |%3d   \n",line_number+1, total_num_let); */
         return;
     }
 
@@ -1334,20 +1257,4 @@ version    *srcv, *resv;
     memcpy( resC->vers, oa_src_vers, sizeof( oa_src_vers ) );
 
 }
-
-/****************************************************
-static print_hist(int16_t dx, int16_t dy)
-{
- int16_t start, end, i;
- for (; dy; dy--)
-  {
-   start = dx - hist[3][dy-1];
-   end   = hist[4][dy-1]-1;
-   for (i=0; i<start; i++) printf(".");
-   for (i=start; i<=end; i++) printf("*");
-   for (i=end; i<=dx; i++) printf(".");
-   printf("\n");
-  }
-}
-***************************************************/
 

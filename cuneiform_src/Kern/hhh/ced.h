@@ -63,11 +63,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif
 #include "lang_def.h"
 
-/*
-#ifndef __RECDEFS_H
-   #include "recdefs.h"
-#endif
-*/
 #ifdef __CED__
   #define CED_FUNC  FUN_EXPO
 #else
@@ -193,8 +188,6 @@ inline constexpr auto ED_BRDR_SHADOWED = 2;
 inline constexpr auto ED_BRDR_DOTTED = 3;
 inline constexpr auto ED_BRDR_DASHED = 4;
 inline constexpr auto ED_BRDR_DOUBLE = 5;
-
-//#include "ced_struct.h" //Структуры, обрабатываемые CED_FormattedLoad
 
 CED_FUNC(Bool32) CED_Init(uint16_t wHeightCode,Handle hStorage);
 CED_FUNC(Bool32) CED_Done();
@@ -388,7 +381,6 @@ typedef enum
 
 
 #define DEC_FUN(a,b,c) typedef a (*FN##b)c; CED_FUNC(a) b c
-//#define DEC_FUN(a,b,c) typedef a (*FN##b)c;a b c
 
 DEC_FUN(uint32_t, CED_IsEdFile, (char * file,Bool32 readFromFile, uint32_t bufLen));
 
@@ -441,8 +433,6 @@ DEC_FUN(CED_para, CED_GetColumn,(CED_section hEdSection,int number));
 DEC_FUN(int32_t, CED_GetSnakeColumnWidth,(CED_section hEdSection,int number));
 DEC_FUN(int32_t, CED_GetSnakeColumnSpacing,(CED_section hEdSection,int number));
 DEC_FUN(Bool32, CED_GetSectionParams,(CED_section hEdSection,EDRECT* border, int* colInterval, char* sectionBreak, int* width, int* height, char* orientation, int* headerY, int* footerY));
-//DEC_FUN(uint32_t, CED_GetCountFrame,(CED_section hEdSection));
-//DEC_FUN(CED_para, CED_GetFrame,(CED_section hEdSection,int number));
 DEC_FUN(EDBOX, CED_GetFrameRect,(CED_para hEdFrame));
 DEC_FUN(int32_t, CED_GetFramePosition,(CED_para hEdFrame));
 DEC_FUN(int32_t, CED_GetFrameBorderSpace,(CED_para hEdFrame));

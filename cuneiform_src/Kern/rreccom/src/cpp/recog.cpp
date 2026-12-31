@@ -54,7 +54,6 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-//#define _USE_GRA_ 1
 /*********************************************************************************************/
 #ifdef _MSC_VER
 #include <windows.h>
@@ -84,14 +83,12 @@ Bool32 rec_init(RRecComControl control, char *spath, uchar lang);
 void recog(CCOM_handle hCCOM, uint32_t flags);
 void recog_evn(CCOM_comp* pcomp, bool if_use_gra);
 void make_raster(CCOM_comp* pcomp);
-//void recog_gra(RecVersions *v, CCOM_comp* pcomp);
 void getExtComp(CCOM_comp* pcomp, /*ExtComponent*/CCOM_comp* ec);
 
 
 extern Bool16 rec_is_language(uchar);
 extern Bool16 rec_set_alpha(uchar, uchar*);
 extern Bool16 rec_load_tables(uchar);
-//extern int32_t rec_gra_type_rec(uchar);
 /*********************************************************************************************/
 RRECCOM_FUNC(Bool32)  RRECCOM_Recog(CCOM_handle hCCOM, RRecComControl Control,char *spath, uchar lang)
 {
@@ -100,7 +97,6 @@ RRECCOM_FUNC(Bool32)  RRECCOM_Recog(CCOM_handle hCCOM, RRecComControl Control,ch
 	recog(hCCOM, Control.flags);
 
 #ifdef _USE_GRA_
-//	if (Control.flags & RECOG_GRA) GraDone();
 #endif
 	return TRUE;
 }
@@ -190,13 +186,9 @@ void recog_evn(CCOM_comp* pcomp, bool if_use_gra)
 		getExtComp(&comp, &ec);
 
 		nvers = (int16_t)EVNRecog_lp(&ec, comp.linerep + sizeof(int16_t), comp.size_linerep - sizeof(int16_t), evn_res);
-//-		nvers = (int16_t)EVNRecog_lp(&comp, comp.linerep + sizeof(int16_t), comp.size_linerep - sizeof(int16_t), evn_res);
 
-//		pcomp->type |= ec.type;
 		pcomp->type = ec.type;
 		pcomp->cs = ec.cs;
-//-		pcomp->type = comp.type;
-//-		pcomp->cs = comp.cs;
     }
 
 	if (nvers)

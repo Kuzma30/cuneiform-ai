@@ -154,7 +154,6 @@ Bool32 SearchAndKill ( PRSPreProcessImage Image, LinesTotalInfo *LTInfo )
 
 				if ( LineCount++ != 0 && bShowStepLineDebug )
 				{
-					//LDPUMA_DeleteRects(hLineKillerWindow, 316);
 				}
 
 				if ( bShowLineDebug || bShowStepLineDebug)
@@ -180,8 +179,6 @@ Bool32 SearchAndKill ( PRSPreProcessImage Image, LinesTotalInfo *LTInfo )
 
 					j += sprintf ( str + j, "\n");
 
-
-					//LDPUMA_DrawLine(hLineKillerWindow, &pLHor[1].A, &pLHor[1].B, 0/*LtiB->Skew1024*/, 0x00ff00, (pLHor[1].Thickness * (-100)), 315 );
 
 					if ( gKillZone > 0 )
 					{
@@ -215,7 +212,6 @@ Bool32 SearchAndKill ( PRSPreProcessImage Image, LinesTotalInfo *LTInfo )
 
 				if ( LineCount++ != 0 && bShowStepLineDebug )
 				{
-					//LDPUMA_DeleteRects(hLineKillerWindow, 316);
 				}
 
 				if ( bShowLineDebug || bShowStepLineDebug)
@@ -242,8 +238,6 @@ Bool32 SearchAndKill ( PRSPreProcessImage Image, LinesTotalInfo *LTInfo )
 
 					j += sprintf ( str + j, "\n");
 
-
-					//LDPUMA_DrawLine(hLineKillerWindow, &pLVer[1].A, &pLVer[1].B, 0/*LtiB->Skew1024*/, 0x00ff00, ( pLVer[1].Thickness * (-100) ), 315 );
 
 					if ( gKillZone > 0 )
 					{
@@ -276,8 +270,6 @@ Bool32 SearchAndKill ( PRSPreProcessImage Image, LinesTotalInfo *LTInfo )
 		ZoomRect.top    = 0;
 		ZoomRect.bottom = 0;
 
-		//if ( bShowStepLineDebug )
-			//LDPUMA_ZoomToRect(NULL, &ZoomRect);
 	 }
 	return TRUE;
 }
@@ -515,7 +507,6 @@ Bool32 CheckSquare(LineInfo *Line, Rect16 *Rect, uint32_t KillZone, uint32_t Rat
 	uint32_t SLine;
 	int32_t  iTemp;
 	int32_t A0 = Line->A.x;
-//	int32_t B0 = Line->B.y;
 	int32_t B0 = Line->A.y; //Almi 30.11.00
 	int32_t As = A0 - Line->B.x;
 	int32_t Bs = B0 - Line->B.y;
@@ -550,8 +541,6 @@ Bool32 CheckSquare(LineInfo *Line, Rect16 *Rect, uint32_t KillZone, uint32_t Rat
 		}
 		else
 		{
-//			S.bottom = Line->B.y - Thick;
-//			S.top = Line->A.y + Thick;
 			S.top = Line->A.y - Thick;
 			S.bottom = Line->B.y + Thick; //Almi 01.12.00
 		}
@@ -608,8 +597,6 @@ Bool32 CheckSquare(LineInfo *Line, Rect16 *Rect, uint32_t KillZone, uint32_t Rat
 		SLine = 1 + (iTemp < 0 ? -iTemp : iTemp);
 		iTemp = S.right - S.left;
 		SLine *= 1 + (iTemp < 0 ? -iTemp : iTemp);
-/*		iTemp = (int32_t)(Halfs * (float)iTemp / temp);
-		SLine -= iTemp < 0 ? -iTemp : iTemp;*/
 
 		// отношение
 		if ( SLine != 0 )
@@ -634,8 +621,6 @@ Bool32 CheckSquare(LineInfo *Line, Rect16 *Rect, uint32_t KillZone, uint32_t Rat
 		}
 		else
 		{
-//			S.right = Line->B.x - Thick;
-//			S.left = Line->A.x + Thick;
 			S.left = Line->A.x - Thick;
 			S.right = Line->B.x + Thick; //Almi 01.12.00
 		}

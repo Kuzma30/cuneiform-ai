@@ -61,7 +61,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // frmtdll.cpp :
 // ============================================================================
 
-/*#include <windows.h>*/
 #include "resource.h"
 #include "rfrmt.h"
 #include "pumadef.h"
@@ -76,7 +75,6 @@ thread_local FrmtOptions frmt_opt;
 
 
 ///////////////////////////////////////////////////////////////
-//Handle hUseCLine;
 
 RFRMT_FUNC(Bool32) RFRMT_Init(uint16_t wHeightCode,HANDLE hStorage)
 {
@@ -98,8 +96,6 @@ RFRMT_FUNC(Bool32) RFRMT_Init(uint16_t wHeightCode,HANDLE hStorage)
 
 
 
-
-// LDPUMA_Registry (&hUseCLine,"Работа с контейнером линий", NULL);
 
 
  gwHeightRC = wHeightCode;

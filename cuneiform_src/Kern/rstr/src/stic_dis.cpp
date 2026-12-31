@@ -87,7 +87,6 @@ extern uchar no_linear_crit;
 #ifdef	MKPRINT_ENABLE				// MK OTLADKA Variables
 extern uint16_t	mkm1, mkm2;
 extern uint16_t	mkma, mkmb, mkmc, mkmd;
-///extern uint16_t	d,d0,d1,d2,d3,d4,d5,d6,d7,d8,d9;
 #endif
 /*......................................................................*/
 /*......................................................................*/
@@ -135,7 +134,6 @@ static int16_t dis_0xBA (STICK_CHARS *l, STICK_CHARS *r, STICK_SIGNUMS *s,
 		 int16_t add_flag);
 static int16_t dis_0xBB (STICK_CHARS *l, STICK_CHARS *r, STICK_SIGNUMS *s,
      int16_t add_flag);
-//////static int16_t dis_i (STICK_CHARS *l,STICK_CHARS *r,STICK_SIGNUMS *s);
 static int16_t dis_i (STICK_CHARS *l, STICK_CHARS *r, STICK_SIGNUMS *s,
 		 int16_t npoints_1_or_2);
 static int16_t dis_j (STICK_CHARS *l, STICK_CHARS *r, STICK_SIGNUMS *s);
@@ -168,7 +166,6 @@ if( no_linear_crit )
 switch( let )
 	{
 	case 'f' : dis = dis_f(l,r,s) ;		break;
-//////	case 'F' : dis = dis_F(r,s) ;		break;	// 07.01.1993	MK
 	case 'F' : dis = dis_F(l,r,s) ;		break;	// 25.03.1993	MK
 	case 'r' : dis = dis_r(l,r,s);		break;
 	case 't' : dis = dis_t(l,r,s,sign_f);	break;
@@ -411,7 +408,6 @@ else	{	// (1) small flags
 		}	// NECK NOT EXIST
 
 	if( s->neck<2 )  {	// bad neck
-//////		if( l->up_serif==2 )			// OLD OLEG
 		if( l->up_serif==2 || l->up_hook )	// 22.02.1993
 			dis += tab_0xBA[9];  /* upper serif !  */	// 30
 		if( r->up_serif==2 )
@@ -419,18 +415,8 @@ else	{	// (1) small flags
 		if ( l->m_meandr<1 && r->m_meandr<1 && lc<1 && rc<1 )
 			dis += tab_0xBA[10]; /* true stick     */	// 40
 
-//////		if( s->base_2>=dy/3 )		// OLD OLEG
-//////		if ( s->base_2 >= (dy + fax1x2 + fax1x2)/3 + fax1x2 )
 		if ( s->base_2 >= (dy + status_st.fax1x2 + status_st.fax1x2)/3 )	// 24.02.1993
 			dis += tab_0xBA[10];	/* true stick     */	// 40
-/***********************************
-if (!fax1x2) {	if( s->base_2>=dy/3 )			// NO FAX
-			dis += tab_0xBA[10]; }				// 40
-//////	else {	if( s->base_2>(dy+2)/3 )			// MK FAX
-//////	else {	if( s->base_2>=(dy+2)/3 )			// MK FAX
-	else {	if( s->base_2 > (dy+2)/3 )		// 02.02.1993
-			dis += tab_0xBA[10]; }				// 40
-			****************************************************/
 		}	// BAD NECK
 /*......................................................................*/
 //////	{		// (2) QQQQQQ	********* UNKNOWN BRACES *********
@@ -441,9 +427,6 @@ if (!fax1x2) {	if( s->base_2>=dy/3 )			// NO FAX
 	if( r->conc[0] || r->conc[1] )	r->c_meandr--;
 
 	DIS_CENTER_FLAG(r,1,wid,inc,tab_0xBA[6],tab_0xBA[7]);		//60,12
-//////	if( s->neck<2 )		// OLD OLEG before 02.02.1993
-//////	if ( (s->neck<2) && (s->base_2<dy/3) )		// SOPLI (see BETTER)
-//////	if ( (s->neck<2) && (s->base_2<dy/3-1) )	// 22.02.1993
 	if ( (s->neck<2) && (s->base_2<dy/3-status_st.fax1x2) )	// 23.02.1993
 	    DIS_CENTER_FLAGS(l,r,2,wid,inc,tab_0xBA[6],tab_0xBA[7]);	//60,12
 	DIS_CENTER_FLAGS(l,r,3,wid,inc,tab_0xBA[6],tab_0xBA[7]);	//60,12
@@ -457,8 +440,6 @@ if (!fax1x2) {	if( s->base_2>=dy/3 )			// NO FAX
 	CALC_LENGTH_BEAM_FLAGS(l,r,wid,s,t);
 	DIS_BEAM(l,r,3,t,tab_0xBA[8]) ;					// 20
 	if( rt==1 && (s->neck==0 || (l->mount[2]+r->mount[2])>=dy))
-//////				// EXPERIMENT 02.02.1993: ###
-//////	if( s->neck < 2 )	// ##########################
 		DIS_BEAM(l,r,2,1,tab_0xBA[8]) ;				// 20
 	if( r->mount[4]>3 && l->mount[4]==0 )
 		dis += tab_0xBA[19] ;					// 60
@@ -467,7 +448,6 @@ if (!fax1x2) {	if( s->base_2>=dy/3 )			// NO FAX
 	if( l->mount[0] && l->mount[4] && r->mount[4] &&
 	    l->mount[0]>l->mount[4] )
 		dis += tab_0xBA[16];					// 40
-//////	if( l->down_serif && r->down_serif )
 	if( l->down_serif && (r->down_serif || r->down_hook))	// 27.07.1993
 		DIS_DIFFERENT_SERIFS(l,r,4,2,wid,tab_0xBA[13]);		// 26
 	}	// (1) SMALL FLAGS
@@ -495,7 +475,6 @@ if ( s->neck < 2  &&  r->down_serif  &&	// 16.02.1993  fax9/20(19) "tool"
 if ((MIN(wid,6) + wid + r->mount[4]) > dy)			// 12.10.1993
 	dis += 100;		// too int32_t right down flag		// 100
 
-				// 16.01.1994	PROBA dis/=2 for NECK==3;
 	if (s->neck==3)  dis = (dis >> 2) << 1;		// DIVIDE DIS / 2;
 
 return(dis);
@@ -532,7 +511,6 @@ if (npoints_1_or_2==1  &&	// 07.12.1993: NO DISCRIM in Case "n==2"
 /*......................................................................*/
 
 DIS_CENTER_FLAGS(l,r,2,128,inc,tab_i[0],tab_i[1]);
-//////DIS_BRACES(l,r,tab_i[2]);		/* braces [,] */	// OLD OLEG
 DIS_BRACE(l,r,tab_i[2]); 		// MK: brace '[' in ANY CASE;	// 40
 if (s->dis_up_dot)			// MK NEW 08/11.01.1992:
 		{ DIS_BRACE(r,l,tab_i[3]); }	// brace '[' with {ш}	// 0 !
@@ -541,7 +519,6 @@ if (s->dis_up_dot)			// MK NEW 08/11.01.1992:
 if ( (maxlen + s->stick_width + maxlen)*2  >  s->height*3 )	// 08.07.1993
 	dis += 222;				// PSEUDOPROPORTION	// 222
 
-//////if (l->mount[0] > l->mount[4] + r->mount[4] + 2)		// 28.07.1993
 if (l->mount[0] >	// see frae7/10,  stdm11/8:		// 29.07.1993
 ////MAX ((l->mount[4] + r->mount[4] + 2), (s->stick_width + 1)))
 				// 17.01.1994 frac11/15 "Writer":
@@ -596,7 +573,6 @@ static int16_t dis_1 (STICK_CHARS *l,STICK_CHARS *r,STICK_SIGNUMS *s, int16_t ty
 int16_t	dis=0, t, lmu, rmu, lmd, rmd, dy=s->height;
 int16_t	wid=s->stick_width, inc=s->inc;
 int16_t	tt = (dy>30) ? 2 : 1;	// 25.02.1993	// CAUTION: USED TWICE ######
-//////int16_t	d_L, d_R;	// 04.06.1993
 
 lmu = MAX(l->mount[0],l->mount[1]);  rmu = MAX(r->mount[0],r->mount[1]);
 lmd = l->mount[4];  rmd = r->mount[4];
@@ -608,11 +584,6 @@ if( lmu==1 && dy>20 )
 t = wid>6 ? 1 : 0;
 if( lmu<=t )				/* no left upper flag */
 	dis += tab_1[0];						// 60
-//#ifndef RUS_ENG_LANG
-//if(  language != LANG_RUSSIAN || language == LANG_RUSSIAN && lmd<1 && rmd<1 )
-//#else
-//if( multy_language )
-//#endif
 if( language != PUMA_LANG_RUSSIAN ||
     language == PUMA_LANG_RUSSIAN && !status_st.multy_language && lmd<1 && rmd<1 ||
     language == PUMA_LANG_RUSSIAN && status_st.multy_language )
@@ -670,21 +641,13 @@ if ( (s->typ_nose_1==0)  &&		// 02.06.1993 PROBA:
      lmu > 3  &&
      lmd > 2  &&			// add 17:30 (for #4 ???)
      (s->lll_nose_1  ||  dy>24 && l->m_pos[0]<3) )
-//////		dis += 88;	// PROBA-88				// 88
 		dis += 20;	// PROBA-20				// 20
-
-/******************************************************************
-if (r->conc[0]>=MAX(wid,3))	// 09.06.1993  for CUT. 'h' to "ll"
-	dis += 80;		// PROBA-80				// 80
-	***************************************************************/
 
 if (s->cut_r &&		// 09.06.1993 PROBA for CUT. "The" (stdj10);
     (r->mount[0] || r->m_meandr==0) &&
     !r->down_serif &&
 ////l->mount[0]>MAX(wid*2-3,5))	// first
     l->mount[0]>MAX(wid,5))	// second
-//////	dis += 80;		// PROBA-80				// 80
-//////	dis += 160;		// PROBA-160				// 160
 	dis += (rmu+2)*80;	// PROBA-rmu"*80			// *80
 }
 /*.......................................................................*/
@@ -706,7 +669,6 @@ else	{ /* no serifs */
 	    *************************************************************/
 	}
 /*......................................................................*/
-///if (l->mount[1]>2 && l->mb_pos[1]>5)	// 21.10.1993 for TOO DOWN NOSE
 if (l->mount[1]>2  &&  			// 22.10.1993 for TOO DOWN NOSE
     l->mb_pos[1] >			// 22.10.1993 vers-080
 ////(s->cut_l ? 3 : 4))			// ok55/4(5) "22021"  (exotic Nose)
@@ -720,9 +682,6 @@ DIS_CENTER_CONCS(l,r,2,inc,tab_1[6],tab_1[7]);			// 60,12
 DIS_BRACES(l,r,tab_1[8]); /* braces [,] */    // 40
 #endif
 
-//////if( lmu==1 )	// OLD OLEG
-//////if ( (lmu==1) && (dy<22) ) 	// MK 19.01.1922:  stdh25/15 (???)
-//////if ( lmu==1 )		// OLD OLEG RESTORE OTLADKA 02.02.1992
 if ( (lmu==1) && (dy<22) ) 	// 28.07.1993	SNOWA PROBA ##############
 	{
 	t = find_beam(l,r,1);
@@ -785,7 +744,6 @@ int16_t	tt;		// MK WORK 28.01.1992
 int16_t	d_L, d_R;	// 23.02.1993
 
 	dis = sticks_st.dis_LIMIT_EEM;		// 18.11.1993 (0 or 100);
-//////	dis += mk_dis_for_liga_exm;	// 06.01.1994 (0 or 2);	MOVE TO END;
 
 tt = (dy>30) ? 2 : 1;	// used in some places... (see also BUMERANG)
 
@@ -801,14 +759,12 @@ if ( rmu>t && lmu==0 )  {	/* no left upper flags ВДД */
 
 DIS_BRACES(l,r,tab_l[3]);	/* braces [,] */		// *40
 
-//////if( r->down_hook==0 )			// OLD OLEG
 if ( !r->up_hook && !r->down_hook )		// 25.02.1993	// for BUMERANG
 {	/* not exist right down hook : find brace-configurations */
 
 if (!s->dis_left_brace)			// MK 25.01.1993
 	DIS_BRACES_CIRCLE(l,r,wid,tab_l[3]);	// braces (,)	// *40
 
-//////if( l->mount[4]>2 && r->conc[4]>2 && r->conc[4]>wid && r->mount[4]==0  )
 if( l->mount[4]>2 && r->conc[4]>2 && r->mount[4]==0 &&	// 30.06.1993 PROBA
 	(r->conc[4]>wid ||
 	 l->down_hook && r->conc[4]>8))	// frac3/1 "POUR" 'U'=>'ll' (last l)
@@ -818,7 +774,6 @@ if( l->mount[4]>2 && r->conc[4]>2 && r->mount[4]==0 &&	// 30.06.1993 PROBA
 if ( lmu>1 && lmd==0 && rmu==0 && rmd>1  )		// conf : ї
 		dis += inc ? 0 : tab_l[4]*(lmu+rmd-2);	//	  А   // *2
 
-//////if( lmu==0 && lmd>1 && rmu>1 && rmd==0  )		// OLD OLEG
 if( lmu==0 && lmd>tt && rmu>tt && rmd==0  )		// conf : Ъ   // BUMERANG
 		dis += tab_l[5]*(rmu+lmd-2);		//	  Щ   // *40
 
@@ -859,24 +814,6 @@ if (lmu>=3  &&  l->m_pos[0]>=6  &&	// stdf7/7**,27,39,46 and
 t = 1;
 num_l = (lmu>t)+(rmu>t)+(lmd>t)+(rmd>t);	// number of long flags
 num_z = (lmu==0)+(rmu==0)+(lmd==0)+(rmd==0);	// number of empty angles
-//////num_z = (lmu<tt)+(rmu<tt)+(lmd<tt)+(rmd<tt);	// for BUMERANG
-
-/******************************	BEFORE 31.05.1993
-if( num_z==3 &&
-    (num_l==1 && rmd==0 && r->mount[3]==0 ||
-     (lmu>1&&dy>16 || lmu>0&&dy<17) &&
-     s->dis_nose_1==0 && r->mount[3]==0 ||
-     rmu>0 && s->r_f_symptom && s->l_f_symptom ))
-	dis += tab_l[11];	// similar 'f','1'		// 48
-	*****************************************/
-
-/**************************************
-if( (num_z==3) && (s->dis_nose_1==0) &&		// 31.05.1993
-    (num_l==1 && rmd==0 && r->mount[3]==0 ||
-     (lmu>1&&dy>16 || lmu>0&&dy<17) && r->mount[3]==0 ||	// MODIFIED
-     rmu>0 && s->r_f_symptom && s->l_f_symptom ))
-	dis += tab_l[11];	// similar 'f','1'		// 48
-	*****************************************/
 
 if ( (num_z==3) &&					// 01.06.1993
      (rmu>0 && s->r_f_symptom && s->l_f_symptom  ||	// Similar 'f'  ||
@@ -891,15 +828,11 @@ if ( (num_l==1) &&				// 09.07.1993, 12.10.1993
 		dis += tab_l[11];	// similar 'L'		// 48
 
 if ( num_l==3 && lmu>0 && s->typ_nose_1==1 &&	// OLD OLEG   &&
-/////pitchsize==0 &&					// 25.05.1993 &&
      ( (line_ms.pitchsize==0) || (l->m_pos[0]>=MAX(wid,5)-1) ) &&	// 01.06.1993 &&
      lmu >= lmd)					// 31.05.1993
 	dis += tab_l[11];	// similar '1'			// 48
 
-//////if (num_l==3 && inc && s->cut_r && rmu<2)		// 02.06.1993	PROBA
-////if (num_l==3 && s->inc_v16>16 && s->cut_r && rmu<2)	// 03.06.1993	(_v16);
 if (num_l==3 && abs(s->inc_num)>1 && s->cut_r && rmu<2)	// 10.12.1993	EDIT;
-//////	dis += 80;	// PROBA-80 for 'I' INC,CUT 		// 80
 	dis += 40;	// PROBA-40 for 'I' INC,CUT 		// 40
 
 			// MK 01.02.1993  for LENKA fax40/22(21):
@@ -912,7 +845,6 @@ if( num_l==2 && num_z==2 && r->down_serif && l->down_serif )
 if ( ( lmd==0 || (lmd==1 && dy>30) || (rmd<<1>dy && lmd<3) ) &&
      (l->conc[4]<1 || l->ce_pos[4]==dy-1) )	// find L-configurations
 	{
-//////	if( rmd>wid-1 && wid>4 && (lmu<<1)<rmd )		// OLD OLEG
 	if( rmd>wid-1 && wid>4 && (lmu<<1)<rmd && rmu<rmd)	// for BUMERANG
 		dis += tab_l[13];				// 80
 	else if( !inc )  {
@@ -921,32 +853,14 @@ if ( ( lmd==0 || (lmd==1 && dy>30) || (rmd<<1>dy && lmd<3) ) &&
 		}
 	}
 
-/******************************************
-if (r->conc[0]>=MAX(wid,3))	// 09.06.1993  for CUT. 'h' to "ll"
-	dis += 80;		// PROBA-80			// 80
-	***********************************/
-
-/******************************************
-if ( !(l->mount[0] && l->mount[4] && r->mount[4]) )  {
-	if ( s->neck==2 &&
-	     (lmu<2  ||  lmu==2 && l->m_meandr>1 && dy>20 ) )
-		dis += tab_l[12];				// 20
-	}	****************************/
-
 if ( s->neck==2 &&
      ( !(l->mount[0] && l->mount[4] && r->mount[4]) )  &&
-//// ( ((wid + 2) << 2)  >  dy)  &&		// "NO ZIRAFA"	// 22.02.1993
      ( lmu<2  ||  lmu==2 && l->m_meandr>1 && dy>20 ) )		// MK EDITION
 		dis += tab_l[12];				// 20
 
 if ( s->neck==3 )				// 18.02.1993	//m.b.NECK=3
-//////		dis += tab_l[12];				// 20
 		dis += 100;			// 15.12.1993	// 100
 
-				// MK-SOPLI 26/28.01.1992 for 'I'=>'l'
-//////if (dis<tab_l[11] && lmu>t && rmu>t && lmd>t)  dis = tab_l[10];	// 70;
-//////if (dis<tab_l[10] && lmu>t && rmu>t && lmd>t)  dis = tab_l[10];	// 70;
-////tt = (dy>30) ? (t + 1) : t;	// ok36/4 "Central"  37*16 [6-5-5] (3,2,6,5)
 if (dis<tab_l[10] && lmu>tt && rmu>tt && lmd>tt)  dis = tab_l[10];	// 70;
 
 if (s->cut_r &&		// 09.06.1993 PROBA for CUT. "The" (stdj10);
@@ -954,13 +868,10 @@ if (s->cut_r &&		// 09.06.1993 PROBA for CUT. "The" (stdj10);
     !r->down_serif &&
 ////l->mount[0]>MAX(wid*2-3,5))	// first
     l->mount[0]>MAX(wid,5))	// second
-//////	dis += 80;		// PROBA 80			// 80
-//////	dis += 160;		// PROBA 160			// 160
 	dis += (rmu+2)*80;	// PROBA rmu"*80		// *80
 }
 /*......................................................................*/
 else    {						// EMPTY ANGLES:
-//////	if( s->neck>1 )					// OLD OLEG
 	/****************************************************************
 	if( ( s->neck==3 ) ||				// 22,23.02.1993:
 //////	    ( s->neck==2 ) && ((wid+2)<<2)>dy )	// "NO ZIRAFA"	### ??? ###
@@ -989,21 +900,14 @@ else    {						// EMPTY ANGLES:
 /*	for left and right chars of stick		*/
 if( wid<3 )  { l->c_meandr++;  r->c_meandr++;  }	// MODIFY c_meandr !!!
 
-//////DIS_CENTER_FLAGS(l,r,1,wid,inc,tab_l[6], tab_l[7]);	// OLD OLEG
-//////DIS_CENTER_FLAGS(l,r,2,wid,inc,tab_l[6], tab_l[7]);	// OLD OLEG
-
 				// ABOUT ONE PIXEL		// 23.02.1993
 	d_L = d_R = tab_l[7];	// DEFAULT			// =12
 	if (s->neck<2)  {	// see OLD VARIANT in dis_I !!!!!!!!!!!!!!
-//////	    if ( (!l->num_long_flags) && !s->cut_l &&	// OLD
 	    if ( !s->cut_l &&
-//////		 (dy>24)  ||				// 27.07.1993 PROBA
 		 (dy>24 && !s->neck)  ||			// 29.07.1993 PROBA
 		 (!l->num_long_flags) &&
 		  ((wid>=4 && dy>18) || (wid==3 && !l->num_flags)))  d_L = 0;
-//////	    if ( (!r->num_long_flags) && !s->cut_r &&	// OLD
 	    if ( !s->cut_r &&
-//////		 (dy>24)  ||				// 27.07.1993 PROBA
 		 (dy>24 && !s->neck)  ||			// 29.07.1993 PROBA
 		 (!r->num_long_flags) &&
 		  ((wid>=4 && dy>18) || (wid==3 && !r->num_flags)))  d_R = 0;
@@ -1015,9 +919,7 @@ if( wid<3 )  { l->c_meandr++;  r->c_meandr++;  }	// MODIFY c_meandr !!!
 
 DIS_FLAGS_L_R(1,tab_l[6]);				// 60, 12(0)/12(0)
 DIS_FLAGS_L_R(2,tab_l[6]);				// 60, 12(0)/12(0)
-//////DIS_FLAGS_L_R(3,tab_l[6]);				// 60, 12(0)/12(0)
 
-//////DIS_CENTER_CONCS(l,r,2,inc,tab_l[6],tab_l[7]);	// OLD OLEG
 DIS_CENTER_CONC(l,2,inc,tab_l[6],d_L);		// 23.02.1993	// 60,12(0)
 DIS_CENTER_CONC(r,2,inc,tab_l[6],d_R);		// 23.02.1993	// 60,12(0)
 
@@ -1059,7 +961,6 @@ if ( (s->neck==1) && (wid>=6) &&
 //	 l->ce_pos[1]==l->mb_pos[2]-1 )
 //	 ||
        ( l->conc[0] && r->conc[0] &&	// fax 27/7 "Capability", first 'є'
-//////	 ( l->cb_pos[0]==r->cb_pos[0] && l->cb_pos[0]!=0  ||
 	 ( l->cb_pos[0]==r->cb_pos[0] && abs(l->cb_pos[0]-s->base_2)<4  ||
 	   l->ce_pos[0]==r->ce_pos[0] && abs(l->ce_pos[0]-s->base_2)<4 ) &&
 	   l->cb_pos[0]!=l->ce_pos[0] && r->cb_pos[0]!=r->ce_pos[0] )
@@ -1075,10 +976,6 @@ if ( (s->neck==1) && (wid>=6) &&
 if ( l->conc[4] && r->conc[4] &&	// j1/16 "CURTIS": 'R'=>"II"
      (l->ce_pos[4] - l->cb_pos[4] + r->ce_pos[4] - r->cb_pos[4]) >= (dy>>1) )
 		dis += tab_l[18];					// 20
-
-			// 15.02.1993	CUT & NO MOUNT PROBA:
-//////if ( s->cut_r && r->num_flags==0 )
-//////		dis += 166;	//////////////////////////////////////////
 
 /**********************	DELETE IT 22.09.1993 (see fraf9/14):
 			// 11.03.1993	SOPLI about '2'=>'l'(inc); NE NA MESTE !!!
@@ -1259,9 +1156,6 @@ if( wid<3 )  { l->c_meandr++;  r->c_meandr++;  }	// MODIFY c_meandr !!!
 		  ((wid>=4 && dy>18) || (wid==3 && !r->num_flags)))  d_R = 0;
 	    }
 
-//DIS_CENTER_CONC(l,2,inc,tab_l[6],d_L);    // 23.02.1993 // 60,12(0)
-//DIS_CENTER_CONC(r,2,inc,tab_l[6],d_R);    // 23.02.1993 // 60,12(0)
-
 // special polish
 if( l->mount[2]<3 || r->mount[2]<3 )
   {
@@ -1394,8 +1288,6 @@ if( language == PUMA_LANG_RUSSIAN )
         {
 	if( s->incline<16*8 )
                 dis = 100;
-//        if( r->mount[0]>4 )
-//                dis += 100;
         }
 return(dis);
 }

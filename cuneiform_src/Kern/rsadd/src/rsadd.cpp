@@ -343,8 +343,6 @@ static Bool32 GoodWordBounds(CSTR_rast cs, CSTR_rast best, int32_t engCol, int32
 	if( iUp >= 5 )
 		return TRUE;
 
-	//iUp = rect.top + (rect.bottom-rect.top)/3;
-	//iDn = rect.bottom - (rect.bottom-rect.top)/3;
 	iUp = (rect.bottom + rect.top)/2 - 1;
 	iDn = (rect.bottom + rect.top)/2 + 1;
 
@@ -969,18 +967,6 @@ int    nlet;
    if( nlet < 2 )
 	   return FALSE;
 
-/* old version
-   for(r=rus;r && r!=ruse;r=CSTR_GetNext(r))
-   {
-    CSTR_GetAttr(r,&a);
-    CSTR_GetCollectionUni(r,&u);
-    if( !(a.flg&CSTR_f_solid) &&
-         (u.lnAltCnt && !strchr(non_letters,u.Alt[0].Code[0]) ||
-        !u.lnAltCnt ))
-        return FALSE;
-   }
-*/
-
 return TRUE;
 }
 
@@ -1175,7 +1161,6 @@ uchar           rlen,rwrd[MAX_LEN_WORD+40];
 uchar           elen,ewrd[MAX_LEN_WORD+40],*types[]={(uchar*)("no"),(uchar*)("rus"),(uchar*)("eng"),(uchar*)("rus-eng")};
 CSTR_rast_attr  eattr,rattr, attr, tmpattr;
 int16_t           type = 0;
-//int16_t           rtri, etri;
 uchar           buf[256],buf1[256],buf2[256],buf3[256];
 Bool32          rsolid, esolid, verdict, aliases,
                 enorec, rnorec, equal, similar, short_russian=FALSE,
@@ -1357,9 +1342,6 @@ while(1)
                 type = 3;
                 break;
             }
-
-//        rtri=rec_versions_triad( rwrd,LANG_RUSSIAN);
-//        etri=rec_versions_triad( ewrd,LANG_ENGLISH);
 
         enorec=FALSE;
         if( estat.norec && !rstat.norec )

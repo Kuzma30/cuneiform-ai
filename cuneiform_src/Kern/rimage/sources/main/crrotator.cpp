@@ -152,14 +152,6 @@ Bool32 RasterRotator::Rotate(PCTDIB cDIBIn, PCTDIB cDIBOut, int32_t Num, int32_t
 		return FALSE;
 	}
 
-	/*
-	if ( cDIBIn->GetPixelSize() == 4 )
-	{
-		SetReturnCode_rimage(IDS_RIMAGE_UNDER_CONSTRUCTION);
-		return FALSE;
-	}
-	*/
-
 	mfTang=  fNum / fDenum;
 	mfCos =  fDenum / fG;
 	mfSin =  fNum / fG;
@@ -207,8 +199,6 @@ Bool32 RasterRotator::Descew(PCTDIB cDIBIn, PCTDIB cDIBOut )
 	Bool32 Ret = TRUE;
 	uint32_t Line;
 	uint32_t wBitLenght = cDIBIn->GetPixelSize();
-//	uint32_t wLines = cDIBIn->GetLinesNumber();
-//	uint32_t wLineW = cDIBIn->GetLineWidth();
 	uint32_t wLineBytesWTo = cDIBOut->GetLineWidthInBytes();
 	uint32_t HorisontalShiftInBytes = (((wBitLenght * HorisontalShift) + 7) / 8);
 	int32_t  Direction = (mfTang > 0 ? 1 : -1);
@@ -298,11 +288,9 @@ void RasterRotator::ComposeLineLA(PCTDIB cDIBIn, int32_t iDirect, uint32_t wLine
 	for ( j = 0; j < wBuffLen; )
 	{
 		StartByte = j / 8; //откуда начнем
-//		EndByte   = (j + VShiftLenght[j])/8; //последний копируемый
 		EndByte   = (j - 1 + VShiftLenght[j])/8; //последний копируемый
 
 		FulBytes = EndByte - StartByte + 1;
-//		Bits     = (j + VShiftLenght[j]) - EndByte * 8;
 		Bits     = j - StartByte * 8;
 
 		if ( VShiftLenght[j] == 0 )
@@ -613,7 +601,6 @@ void RasterRotator::AllocWorkBuffers(uint32_t wStringBufferRange)
 
 	if ( wStringBufferRange )
 	{
-		//hBufferForGray = RIMAGEAlloc( wLineBytesWTo + HorisontalShiftInBytes * 2 + ( VShiftLenght[0] * 2 )  );     //буфер для конечной картинки
 		hBufferForGray = RIMAGEDAlloc( wWorkGrayBufferLenght = ( mwDescewedWidth * 4 ), "Rotator::AllocWorkBuffer - buffer for gray");     //буфер для конечной картинки
 		BufferForGray  = (puchar)RIMAGELock(hBufferForGray);
 	}

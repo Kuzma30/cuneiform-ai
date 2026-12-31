@@ -605,7 +605,6 @@ void InitRc(Rect16* pRc,int nRC,CCOM_comp * pcomp)
 		 #ifdef _X86_
 			 #define DebugBreak()    _asm { int 3 }
 
-			 // для DebugBreakEx() (см. ниже);
 			 // существует только в Windows старше W98 (W98 годится)
 			 // или старше NT 4.0 (NT 4.0 годится)
 			 #ifndef WINBASEAPI
@@ -641,7 +640,6 @@ Bool InitStrMas(Rect16** ppRc,int len)
 					#else
 					      OutputDebugString("puma/RSELSTR/chstr_cutstr.cpp(~688) {InitStrMas(), заплатка на утечку памяти}: на этом файле надо отладиться!\n");
 					#endif
-					//#ifdef _DEBUG
 					{ // устроить один раз ассерт
 					  thread_local static bool bCallOnce = true;
             assert(bCallOnce); // см. комментарий 10 строками выше
@@ -651,8 +649,6 @@ Bool InitStrMas(Rect16** ppRc,int len)
 			else // нам передали для обнуления указатель,
 			{    // указывающий на "живую" память -- так что
 			     // скорее всего, мы имеем дело с утечкой
-				// !!!
-				// или так: DelStrMas(ppRc);
 				delete [] (*ppRc);
 				// !!!
 			}

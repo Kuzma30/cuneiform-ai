@@ -64,7 +64,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <string.h>
 #include <stdlib.h>
-//#include <math.h>
 
 #include "wind32.h"
 
@@ -115,7 +114,6 @@ static void quick_sort(char *base1,int num1)
 { int num, num_smaller ;
   char *base, *smallQ, *largeQ;
   base_start_ptr = base_arr ;
-//  base_end_ptr = base_start_ptr + MAX__DEPTH + 1 ;
 		base_end_ptr = base_start_ptr + MAX__DEPTH;  //071299
   base_ptr = base_start_ptr + 1 ;
   num_ptr = (int*) num_arr ;

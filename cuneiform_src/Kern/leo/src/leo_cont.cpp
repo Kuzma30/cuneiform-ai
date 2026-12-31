@@ -73,7 +73,6 @@ if( this_ctb.bas )
     {
     CTB_close(&this_ctb);
     memset(&this_ctb,0,sizeof(this_ctb));
-//    CTB_unlink(cont_name);
     cont_name[0]=0;
     }
 

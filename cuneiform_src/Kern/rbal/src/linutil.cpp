@@ -250,7 +250,6 @@ int16_t count_line_hi(void) {
 		return 0;// NO
 
 	c = cell_f();
-	//while((c=c->nextl)->nextl != NULL)
 	while ((c = CSTR_GetNextRaster(c, CSTR_f_let)) != NULL) {
 		CSTR_GetAttr(c, &attr);
 
@@ -310,7 +309,6 @@ int16_t h_hist(void) {
 	UniVersions vers;
 
 	c = cell_f();
-	// while((c=c->nextl)->nextl != NULL)
 	while ((c = CSTR_GetNextRaster(c, f_letter)) != NULL) {
 		CSTR_GetAttr(c, &attr);
 		if (attr.h < 0 || attr.h >= MAX_HEIGHT)
@@ -321,7 +319,6 @@ int16_t h_hist(void) {
 
 		CSTR_GetCollectionUni(c, &vers);
 
-		//	if(!(c->flg & CSTR_f_let))continue;
 		if (!(attr.flg & CSTR_f_let) || vers.lnAltCnt <= 0)
 			continue;
 
@@ -400,7 +397,6 @@ int16_t setup_let_case(int16_t ckH) {
 	int firLineNumber = 1; // у нас нет линии 0
 
 	bstat.page_stat = 0;
-	//if(line_number < 2) return 0;
 	if (ckH)
 		lh = ckH;
 	else if ((lh = h_hist()) == 0)
@@ -446,7 +442,6 @@ int16_t setup_let_case(int16_t ckH) {
 int16_t draft_cut_hyps(int16_t bs, int16_t flag) {
 	CSTR_rast c;
 	CSTR_rast_attr attr;
-	//version * v;
 	UniVersions vers;
 	int i;
 	uchar ldef, let, gtwin = 0;
@@ -456,11 +451,9 @@ int16_t draft_cut_hyps(int16_t bs, int16_t flag) {
 
 	if (flag) // add homotetia  versions
 	{
-		//  while ((c=c->nextl)->nextl)
 		while ((c = CSTR_GetNextRaster(c, CSTR_f_let))) {
 			CSTR_GetCollectionUni(c, &vers);
 			let = vers.Alt[0].Liga;
-			//   if(!(c->flg & CSTR_f_let) || !isletter(let))
 			if (vers.lnAltCnt <= 0 || !isletter(let))
 				continue;
 
@@ -469,7 +462,6 @@ int16_t draft_cut_hyps(int16_t bs, int16_t flag) {
 			let = is_lower(let) ? to_upper(let) : to_lower(let);
 			promote(0, c, let, 0); // insvers
 
-			//   c->vers[c->nvers].let=c->vers[c->nvers].prob=0;
 		}
 	}
 
@@ -477,7 +469,6 @@ int16_t draft_cut_hyps(int16_t bs, int16_t flag) {
 	if (bs == 3) // cut hyps by bb3
 	{
 		while ((c = CSTR_GetNextRaster(c, CSTR_f_let))) {
-			//   if(!(c->flg & CSTR_f_let)) continue;
 			CSTR_GetAttr(c, &attr);
 			dist = 0;
 			diff = 0;
@@ -486,7 +477,6 @@ int16_t draft_cut_hyps(int16_t bs, int16_t flag) {
 
 			CSTR_GetCollectionUni(c, &vers);
 
-			//   for (v=c->vers; (let=v->let) != 0; v++)
 			for (i = 0; i < vers.lnAltCnt; i++) {
 				dist = abs((attr.row + attr.h) - (bal.minrow + bal.bbs3 + diff)); // Is it far from bbs3
 				let = vers.Alt[i].Liga;
@@ -500,7 +490,6 @@ int16_t draft_cut_hyps(int16_t bs, int16_t flag) {
 				if (ldef == 2) // Is it sunk letter
 				{
 					if (dist < 3) { // Yes try to discrim
-						//v->prob |= 1; // Exclude from statistic by base line detection
 						vers.Alt[i].Prob |= 1;
 						cutting_made = 1;
 					}
@@ -508,7 +497,6 @@ int16_t draft_cut_hyps(int16_t bs, int16_t flag) {
 				if (ldef & 1 && ldef != 7) // Is it lay on bs3 don't touch ¤,ж,й
 				{
 					if (dist > 2) { // Yes try to discrim
-						//v->prob |= 1;
 						vers.Alt[i].Prob |= 1;
 						cutting_made = 1;
 					}
@@ -523,13 +511,10 @@ int16_t draft_cut_hyps(int16_t bs, int16_t flag) {
 
 	c = cell_f();
 	if (bs == 2) {
-		//  while ((c=c->nextl)->nextl)
 		while ((c = CSTR_GetNextRaster(c, CSTR_f_let))) {
-			// if(!(c->flg & CSTR_f_let)) continue;
 			CSTR_GetAttr(c, &attr);
 			CSTR_GetCollectionUni(c, &vers);
 
-			//   for (v=c->vers; (let=v->let) != 0; v++)
 			for (i = 0; i < vers.lnAltCnt; i++) {
 				let = vers.Alt[i].Liga;
 
@@ -537,14 +522,12 @@ int16_t draft_cut_hyps(int16_t bs, int16_t flag) {
 				dist = (bal.bbs3 - bal.Ps) - (attr.row - bal.minrow);
 
 				if ((ldef & 2) == 2 && dist > 3) { // Is it letter lay on bb2
-					//v->prob |= 1; // Exclude from statistic by base line detection
 					vers.Alt[i].Prob |= 1; // Exclude from statistic by base line detection
 					cutting_made = 1;
 				}
 
 				if (ldef & 1 && dist <= 3) // capital
 				{
-					//v->prob |= 1;
 					vers.Alt[i].Prob |= 1; // Exclude from statistic by base line detection
 					cutting_made = 1;
 				}
@@ -558,24 +541,20 @@ int16_t draft_cut_hyps(int16_t bs, int16_t flag) {
 
 	if (bs == 1) {
 		while ((c = CSTR_GetNextRaster(c, CSTR_f_let))) {
-			// if(!(c->flg & CSTR_f_let)) continue;
 			CSTR_GetAttr(c, &attr);
 			CSTR_GetCollectionUni(c, &vers);
 
-			//   for (v=c->vers; (let=v->let) != 0; v++)
 			for (i = 0; i < vers.lnAltCnt; i++) {
 				let = vers.Alt[i].Liga;
 				ldef = rb_in.let_linpos[let] >> 4;
 				dist = (bal.bbs3 - bal.Ps) - (attr.row - bal.minrow);
 				if (ldef & 1 && dist <= 3) // Is it lay near bb2
 				{
-					//v->prob |= 1; // Exclude from statistic by base line detection
 					vers.Alt[i].Prob |= 1; // Exclude from statistic by base line detection
 					cutting_made = 1;
 				}
 				if ((ldef & 2) == 2 && dist <= 3) // small
 				{
-					//v->prob |= 1;
 					vers.Alt[i].Prob |= 1; // Exclude from statistic by base line detection
 					cutting_made = 1;
 				}
@@ -592,13 +571,11 @@ int16_t draft_cut_hyps(int16_t bs, int16_t flag) {
 /////////////
 
 void set_rus_difflg(CSTR_rast B1, int16_t filter) {
-	//CSTR_comp *env;
 	CCOM_comp *env;
 	CSTR_rast_attr attr;
 
 	uchar let, tbe, tshp;
 	uchar fl1, fl2, fl2t, flt, flnt, fl_cut, fl_retain;
-	//  version *v0;
 	UniVersions vers;
 	int i;
 	uchar cap_shape, solid, notwins;
@@ -612,7 +589,6 @@ void set_rus_difflg(CSTR_rast B1, int16_t filter) {
 	flt = 0;
 	flnt = 0; // 't' only
 
-	//  env=B1->env;
 	env = CSTR_GetComp(B1);
 
 	cap_shape = 1; // capital in shape
@@ -620,13 +596,7 @@ void set_rus_difflg(CSTR_rast B1, int16_t filter) {
 	CSTR_GetAttr(B1, &attr);
 	CSTR_GetCollectionUni(B1, &vers);
 
-	//  for (v0=B1->vers; (let=v0->let) != 0; v0++)
 	for (i = 0; i < vers.lnAltCnt; i++) {
-		/*
-		 if( v0->prob & 1){
-		 v0->prob &= 0xfe; continue;  // clear cut flag
-		 }
-		 */
 		let = vers.Alt[i].Liga;
 
 		tbe = rb_in.let_lindef[let];
@@ -647,7 +617,6 @@ void set_rus_difflg(CSTR_rast B1, int16_t filter) {
 
 		fl2t |= tbe; // accumulate b1/b2
 
-		//if (v0->prob & 1)     // cutten version
 		if (vers.Alt[i].Prob & 1) // cutten version
 			continue;
 
@@ -677,9 +646,7 @@ void set_rus_difflg(CSTR_rast B1, int16_t filter) {
 		fl1 &= tbe;
 
 		if (bal.lin_pass == 3 &&
-		//		v0 == B1->vers && B1->nvers > 1 &&
 				i == 0 && vers.lnAltCnt > 1 &&
-		//       (v0->prob - (v0+1)->prob) > 60 &&
 				vers.Alt[i].Prob - vers.Alt[i + 1].Prob > 60 && !twin(let)
 				&& (attr.recsource & CSTR_rs_BOX))
 			break; //
@@ -811,7 +778,6 @@ int16_t GetPsFromHeights(void) {
 	};
 
 	c = cell_f();
-	//  while( (c=c->nextl)->nextl )
 	while (c = CSTR_GetNextRaster(c, f_letter)) {
 		int16_t df, sn;
 
@@ -974,11 +940,8 @@ int16_t def_upper_side(void) {
 
 	c = cell_f();
 	n_def = n_sn = 0;
-	//  while( (c=c->nextl)->nextl )
 	while ((c = CSTR_GetNextRaster(c, CSTR_f_let))) {
 		int16_t df, sn, b_top;
-
-		//    if(!(c->flg & CSTR_f_let) ) continue;
 
 		CSTR_GetAttr(c, &attr);
 

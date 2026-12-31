@@ -63,7 +63,6 @@
 
 #define _UNION_ONEONE_    // union 1-1 clusters
 #define _NEW_POROG_
-//#define _TEST_FAT_
 #define _POROG_FAT_ 70 // 70 - good for cten42, very bad cten100
 // 80 - better for cten100, bad cten42
 
@@ -99,7 +98,6 @@
 #include <new>
 #include <vector>
 
-//#include "frombas.h"
 int OpenBase(char *);
 void CloseBase(void);
 
@@ -219,7 +217,6 @@ thread_local static uint32_t my_percent = 0;
 void Signal(void) {
 	if (PutPercent)
 		PutPercent(++my_percent);
-	// progress_set_percent(++my_percent);
 }
 /**************************/
 
@@ -778,8 +775,6 @@ static int16_t ClusterHausdorfDLL(char *NameWr, int16_t porog, char *szOutName,
 	cin->nsymbols = NumAll;
 	cin->memused += (uint32_t) (NumHauBit - 1) * SIZEBUF;
 
-	//ret=CurClus;  // if return - good, return as in prev.version
-
 	// если чтение было из файла .r - записать туда номера кластеров
 	if (NameWr != NULL) {
 		// call external function && write numbers to file .r
@@ -955,17 +950,6 @@ uint16_t PutSymbolRaster(uchar *pHau, uchar *rast, int16_t rbyte, int16_t xbits,
 				summa += num;
 				for (; num; num--, tb++)
 					rr[*tb]++;
-				/*
-				 summa+=Num11[num];
-				 if(num&128) *rr++;   rr++;
-				 if(num&64) *rr++;    rr++;
-				 if(num&32) *rr++;    rr++;
-				 if(num&16) *rr++;    rr++;
-				 if(num&8) *rr++;     rr++;
-				 if(num&4) *rr++;     rr++;
-				 if(num&2) *rr++;     rr++;
-				 if(num&1) *rr++;     rr++;
-				 */
 			}
 		}
 	}
@@ -1188,11 +1172,6 @@ int16_t SaveCluster(int16_t fh, CTB_handle *CTBfile, int16_t fhSnap,
 	welBuf->porog=welBuf->weight/POROG_IDEAL;
 #endif
 
-	//#ifdef _IDEAL_
-	// if(wel->weight >= POROG_IDEAL) MakeIdeal(wel,wel->weight/POROG_IDEAL);
-	// wel->fill=FindDistanceWr(wel,dist_wel);
-	//#else
-
 	for (i = 0; i < j; i++)
 		if (welBuf->raster[i])
 			welBuf->fill++;
@@ -1200,8 +1179,6 @@ int16_t SaveCluster(int16_t fh, CTB_handle *CTBfile, int16_t fhSnap,
 		if (keglBuffer[i] > keglBuffer[j])
 			j = i;
 	welBuf->kegl = (uchar) j;
-
-	//#endif
 
 	welBuf->num = clus;
 
@@ -1394,7 +1371,6 @@ static int16_t TestUnionOne(int16_t porog, int16_t NumAll, int16_t NumClus) {
 				 best,
 				 (int16_t)(rh[k].h<20?porog*2:rh[k].h<30?porog*3:porog*4)) )
 	 {
-	   /*printf(" union %d with %d %c \n",i,best,(char)rh[k].let);*/
 	  nClus[k]=best;
 	  NumIn[best]++;
 	  for(j=0;j<NumAll;j++)  if(nClus[j] > i ) nClus[j]--;
@@ -1412,7 +1388,6 @@ static int16_t TestUnionOne(int16_t porog, int16_t NumAll, int16_t NumClus) {
 				 rh[k].h, CurName,(int16_t)( porog>>2),NumIn) ) != -1 )
 	 {
 	  rh[k].num=j+1;  // symbol number+1 - to mark ! ( > 0 - was union)
-	  /*printf(" union N=%d %c with %c (N=%d)\n",i,(char)rh[k].let,(char)rh[j].let,j);*/
 	 }
   #endif
  }
@@ -1567,10 +1542,6 @@ int16_t TestUnionSolid(int16_t porog, int16_t NumAll, int16_t Clus2, int16_t Num
 	for (k = Clus2, j = 0; k < NumClus; k++) {
 		if (IsTwin[k] == -1)
 			continue;
-		/*
-		 if(rh[IsTwin[k]].let != rh[FirIn[k]].let )
-		 printf(" Union %c with solid %c \n",(uchar)rh[FirIn[k]].let,(uchar)rh[IsTwin[k]].let);
-		 */
 		rh[FirIn[k]].num = IsTwin[k] + 1; // +1 - to mark that was union
 		j++;
 	}

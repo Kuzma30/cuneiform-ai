@@ -56,7 +56,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 // RCUTP.cpp : Defines the entry point for the DLL application.
 //
-/*#include "StdAfx.h"*/
 #include <stdlib.h>
 #include "resource.h"
 #include "rcutp.h"

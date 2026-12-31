@@ -88,10 +88,6 @@ struct NegTemp
 #pragma pack (push,8)
 
 
-//#ifndef Handle
- //       #define Handle void *
-//#endif
-
 RNEG_FUNC(Bool32) RNEG_Init(uint16_t wHeightCode,Handle parent);
 RNEG_FUNC(Bool32) RNEG_Done();
 RNEG_FUNC(uint32_t) RNEG_GetReturnCode();

@@ -58,7 +58,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define __EXTRLNS_H
 
 #include "err16.h"
-//#include "cline.h"
 
 void  ExtrLinesInitLNS(void);
 void  ExtrLinesDoneLNS(void);

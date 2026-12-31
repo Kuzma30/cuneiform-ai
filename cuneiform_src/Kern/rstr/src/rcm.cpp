@@ -408,12 +408,8 @@ struct RstrAbort
 [[noreturn]] void ErrorExit(int Code);
 void pass3(CSTR_line lin, CSTR_line lino);
 void correct_letters_pidx_table(void);
-//extern "C" Bool16 matrix_field();
-//extern "C" Bool16 not_matrix_field();
 
 //=============== Global data ==============
-
-//uchar language; // setup in RSTR_SetOptions
 
 //=============== External data ==============
 //=============== Local data ==============
@@ -458,8 +454,6 @@ Bool32 trees_load(void) {
 		return FALSE;
 	if (language == PUMA_LANG_RUSSIAN && status_st.multy_language)
 		lang = PUMA_LANG_RUSENG;
-	//if( !EVNInitLanguage( tabevn1[lang], tabevn2[lang],language) )
-	//   return FALSE;
 
 	if (!read_rec_file((uchar) lang, rmem.box_table, &box_pool))
 		return FALSE;
@@ -549,8 +543,6 @@ RSTR_FUNC(Bool32) RSTRInit(void)
 #ifdef _USE_FON_
 	// готовый шрифт
 	if( FONInit(local_grey_ctb)<0 ) {
-		//ErrorExit(RSTR_ERR_INTERNAL);
-		//return FALSE;
 	}
 #endif
 	chdir((const char*)(lnOcrPath));
@@ -624,8 +616,6 @@ RSTR_FUNC(Bool32) RSTRNewPage(int32_t resolutiony, CPAGE_page myPage )
 	{
 		CLINE_container hCLINE=CLINE_GetMainContainer();
 
-		//	if(!LDPUMA_Skip(hUseCLine))
-		//    {
 		CLINE_line hline;
 		CPDLine cpdata;
 		hline=CLINE_GetFirstLine(hCLINE);
@@ -660,48 +650,6 @@ RSTR_FUNC(Bool32) RSTRNewPage(int32_t resolutiony, CPAGE_page myPage )
 				hline=CLINE_GetNextLine(hline);
 			}
 		}
-		/*    }
-		 else
-		 {
-		 myBlock = CPAGE_GetBlockFirst ( myPage, RLINE_BLOCK_TYPE );
-		 while(myBlock)
-		 {
-		 size = CPAGE_GetBlockData( myPage, myBlock, RLINE_BLOCK_TYPE, &lti, sizeof(LinesTotalInfo));
-		 if ( size!=sizeof(LinesTotalInfo) )
-		 {
-		 wLowRC  = RSTR_ERR_INTERNAL;
-		 return FALSE;
-		 }
-
-		 myHor = CPAGE_GetBlockFirst ( myPage, (uint32_t)lti.Hor.Lns );
-		 while(myHor)
-		 {
-		 size = CPAGE_GetBlockData( myPage, myHor, (uint32_t)lti.Hor.Lns, &lineinfo, sizeof(lineinfo));
-		 if ( size!=sizeof(lineinfo) )
-		 {
-		 wLowRC  = RSTR_ERR_INTERNAL;
-		 return FALSE;
-		 }
-
-		 if( (lineinfo.Flags&LI_IsTrue) &&
-		 !(lineinfo.Flags&LI_IsAtTable) &&
-		 abs(lineinfo.A.x-lineinfo.B.x)>
-		 abs(lineinfo.A.y-lineinfo.B.y) )
-		 {
-		 page_lines[num_of_lines].beg.row=lineinfo.A.y;
-		 page_lines[num_of_lines].beg.col=lineinfo.A.x;
-		 page_lines[num_of_lines].end.row=lineinfo.B.y;
-		 page_lines[num_of_lines].end.col=lineinfo.B.x;
-		 page_lines[num_of_lines].type=HOR_LN;
-		 page_lines[num_of_lines].width=lineinfo.Thickness;
-		 num_of_lines++;
-		 }
-
-		 myHor = CPAGE_GetBlockNext ( myPage,myHor, (uint32_t)lti.Hor.Lns );
-		 }
-		 myBlock = CPAGE_GetBlockNext( myPage, myBlock, RLINE_BLOCK_TYPE );
-		 }
-		 }*/
 	}
 #endif
 	p2_BoldInit(0);
@@ -790,8 +738,6 @@ RSTR_FUNC(Bool32) RSTR_EndPage( CPAGE_page myPage )
 			int size_line_data=sizeof(DLine);
 			CLINE_container hCLINE=CLINE_GetMainContainer();
 
-			//	if(!LDPUMA_Skip(hUseCLine))
-			//    {
 			CLINE_line hline;
 			CPDLine cpdata;
 			DLine data;
@@ -823,45 +769,6 @@ RSTR_FUNC(Bool32) RSTR_EndPage( CPAGE_page myPage )
 					hline=CLINE_GetNextLine(hline);
 				}
 			}
-			/*    }
-			 else
-			 {
-			 myBlock = CPAGE_GetBlockFirst ( myPage, RLINE_BLOCK_TYPE );
-			 while(myBlock)
-			 {
-			 size = CPAGE_GetBlockData( myPage, myBlock, RLINE_BLOCK_TYPE, &lti, sizeof(LinesTotalInfo));
-			 if ( size!=sizeof(LinesTotalInfo) )
-			 {
-			 wLowRC  = RSTR_ERR_INTERNAL;
-			 return FALSE;
-			 }
-
-			 myHor = CPAGE_GetBlockFirst ( myPage, (uint32_t)lti.Hor.Lns );
-			 while(myHor)
-			 {
-			 size = CPAGE_GetBlockData( myPage, myHor, (uint32_t)lti.Hor.Lns, &lineinfo, sizeof(lineinfo));
-			 if ( size!=sizeof(lineinfo) )
-			 {
-			 wLowRC  = RSTR_ERR_INTERNAL;
-			 return FALSE;
-			 }
-
-			 if( (lineinfo.Flags&LI_IsTrue) &&
-			 (lineinfo.Flags&LI_IsNotAtTable) &&
-			 abs(lineinfo.A.x-lineinfo.B.x)>
-			 abs(lineinfo.A.y-lineinfo.B.y) &&
-			 rcm_find(lineinfo.A.x,lineinfo.A.y,
-			 lineinfo.B.x,lineinfo.B.y) )
-			 {
-			 lineinfo.Flags |= LI_Used;
-			 CPAGE_SetBlockData( myPage, myHor, (uint32_t)lti.Hor.Lns, &lineinfo, sizeof(lineinfo));
-			 }
-
-			 myHor = CPAGE_GetBlockNext ( myPage,myHor, (uint32_t)lti.Hor.Lns );
-			 }
-			 myBlock = CPAGE_GetBlockNext( myPage, myBlock, RLINE_BLOCK_TYPE );
-			 }
-			 }*/
 		}
 #endif
 	} // end if p2_active=0
@@ -1226,14 +1133,11 @@ Bool32 rstr_bad_recog_line(CSTR_line lout) {
 		n++;
 	}
 	if (!n)
-		//return FALSE;
 		return TRUE; // Nick 19.03.2001 -Saus032
 
 	pav /= n;
 	return (pav < 140 && pmax < 180 || pav < 100 && pmax < 200 && nbad);
 }
-
-//int32_t test_count_lines = 0;
 
 RSTR_FUNC(Bool32) RSTRRecognize(
 		CSTR_line lin, // pointer to raw string
@@ -1383,7 +1287,6 @@ RSTR_FUNC(Bool32) RSTRRecognizeMain(
 {
 	CSTR_attr lattr= {0};
 
-	//test_count_lines++;
 	p2_BoldBeginLine();
 	p2_BeginLine();
 	pass2_line_odd=false;
@@ -1515,8 +1418,6 @@ RSTR_FUNC(Bool32) RSTR_NewPage(int32_t resolutiony, CPAGE_page Page)
 
 Bool32 Reload_lang_vocs(uchar lang) {
 #ifdef     _USE_SPELLING_
-	//if( lang==LANG_DIG )
-	//    return TRUE;
 	RLING_UnloadDictonary();
 	if( lang == PUMA_LANG_RUSENG )
 	lang = PUMA_LANG_RUSSIAN;
@@ -1532,8 +1433,6 @@ Bool32 Reload_lang_vocs(uchar lang) {
 
 Bool32 Reload_lang_vocs_aux(uchar lang) {
 #ifdef     _USE_SPELLING_
-	//if( language==LANG_DIG )
-	//    return TRUE;
 	RLING_UnloadSecDictonary();
 	if( lang == PUMA_LANG_RUSSIAN || lang == PUMA_LANG_ENGLISH )
 	{
@@ -1843,7 +1742,6 @@ RSTR_FUNC(Bool32) RSTR_SetImportData (uint32_t dwType, const void * pData)
 		case RSTR_OcrPath:
 		strcpy((char*)(lnOcrPath),(char *)pData);
 		strcpy((char*)(lnOcrLingPath),(char *)pData);
-		/*strcat(lnOcrLingPath,"\\BIN\\");*/
 		strcat((char*)(lnOcrLingPath), "/");
 		break;
 		case RSTR_Word8_mmx:
@@ -1899,23 +1797,8 @@ RSTR_FUNC(Bool32) RSTR_SetImportData (uint32_t dwType, const void * pData)
 			}
 
 			strcpy(tmp_ctb, tmp_ctb_name);
-			// strcpy(local_ctb_name, tmp_dir);
-			// strcat(local_ctb_name, tmp_ctb);
 
 			strcpy(tmp_gray, tmp_gray_name);
-			// strcpy(local_grey_ctb, tmp_dir);
-			// strcat(local_grey_ctb, tmp_gray);
-			/*
-			 strcpy(local_ctb_name,(char *)pData);
-			 if( local_ctb_name[strlen(local_ctb_name)-1]!='\\' )
-			 strcat(local_ctb_name,"\\");
-			 strcat(local_ctb_name,LOCAL_CTB_NAME);
-			 strcpy(local_grey_ctb,(char *)pData);
-			 if( local_grey_ctb[strlen(local_grey_ctb)-1]!='\\' )
-			 strcat(local_grey_ctb,"\\");
-			 strcat(local_grey_ctb,LOCAL_GREY_CTB);
-			 strcpy(windows_tmp_dir,(char *)pData);
-			 */
 			break;
 
 		}

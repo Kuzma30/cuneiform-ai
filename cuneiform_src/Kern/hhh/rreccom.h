@@ -65,23 +65,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    #ifndef __RECDEFS_H
    #include "recdefs.h"
    #endif
-/*
-   #ifndef __IMGACCS_H
-   #include "imgaccs.h"
-   #endif
-
-   #ifndef __EXCDEFS_H
-   #include "excdefs.h"
-   #endif
-
-   #ifndef __RECDEFS_H
-   #include "recdefs.h"
-   #endif
-
-   #ifndef __CCOMDEFS_H
-   #include "ccomdefs.h"
-   #endif
-*/
 #ifdef __RRECCOM__
   #define RRECCOM_FUNC  FUN_EXPO
 #else
@@ -89,18 +72,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif
 
 // Return codes for Extracomp
-/*
-#define ExRc_OK                 0       // Compatible with Err16.h
-#define ExRc_InternalError      -1      // Compatible with Err16.h
-#define ExRc_MemAllocFail       -3      // Compatible with Err16.h
-#define ExRc_DumpOpenFail       -6      // Compatible with Err16.h
-#define ExRc_DumpWriteFail      -8      // Compatible with Err16.h
-#define ExRc_ErrorInCallback    -4000
-#define ExRc_IncorrectParam     -20     // Compatible with Err16.h
-#define ExRc_NotEnoughMemory    4
-
-typedef Bool  (* Tiger_ProcComp)    (void * pool,uint32_t size);
-*/
 #ifndef Handle
 typedef void * Handle ;
 #endif
@@ -163,8 +134,6 @@ typedef struct tagRRecComControl
 typedef Bool32   (*FNRRECCOM_Recog)(CCOM_handle hCCOM, RRecComControl Control, char *spath, uchar lang);
 RRECCOM_FUNC(Bool32)  RRECCOM_Recog(CCOM_handle hCCOM, RRecComControl Control, char *spath, uchar lang);
 //2		RRECCOM_FNRECOGCOMP опознать одну компоненту
-//typedef Bool32   (*FNRRECCOM_RecogComp)(RecRaster* comp_raster, RecVersions* comp_vers, uchar lang, Bool32 need_align8 = false);
-//RRECCOM_FUNC(Bool32)  RRECCOM_RecogComp(RecRaster* comp_raster, RecVersions* comp_vers, uchar lang, Bool32 need_align8 = false);
 
 /*
 // 1    RRECCOM_FNEVNPROPERT   установить опции для эвент
@@ -210,58 +179,14 @@ RRECCOM_FUNC(Bool32)     RRECCOMMakeLP  ( RecRaster   *rRaster , uchar *lp, int1
 // 8    RRECCOM_FNREX_ISLANGUAGE существует ли язык
 typedef Bool32 (*FNRRECCOM_IsLanguage)(uchar language);
 RRECCOM_FUNC(Bool32)  RRECCOM_IsLanguage(uchar language);
-/*
-// 9    RRECCOM_FNGETORIENT    ориентация страницы
-//typedef Bool32 (*FNRRECCOM_GetOrient)(uchar *ori);
-   RRECCOM_FUNC(Bool32) RRECCOM_GetOrient(uchar *ori, CCOM_handle hCCOM);
-
-// 10   RRECCOM_FNMN2CCOM      из MN в CCOM_comp
-typedef CCOM_comp*   (*FNRRECCOM_MN2CCOM)(CCOM_handle hCCOM,Handle hmn);
-RRECCOM_FUNC(CCOM_comp*)   RRECCOM_MN2CCOM(CCOM_handle hCCOM,Handle hmn);
-// 11   RRECCOM_FNGETINVERTION инверсный ли образ (белое на чёрном)
-typedef Bool32 (*FNRRECCOM_GetInvertion)(uchar *inv);
-RRECCOM_FUNC(Bool32) RRECCOM_GetInvertion(uchar *inv);
-typedef Bool32 (*FNRRECCOM_ProgressStart )(void);
-typedef Bool32 (*FNRRECCOM_ProgressStep  )(uint32_t step);
-typedef Bool32 (*FNRRECCOM_ProgressFinish)(void);
-// 12   RRECCOM_FNEVNALPHABET   установка алфавита для евент
-typedef Bool32 (*FNRRECCOM_SetEVNAlphabet)(char *spath, uchar lang);
-RRECCOM_FUNC(Bool32) RRECCOM_SetEVNAlphabet(char *spath, uchar lang);
-// 13   RRECCOM_FNEXTRACOMP3CB 3 коллбэка
-typedef Bool32  (*FNRRECCOMExtracomp3CB)(ExcControl ExCW,TImageOpen tio,
-                                TImageClose tic, TImageRead tir);
-RRECCOM_FUNC(Bool32)  RRECCOMExtracomp3CB(ExcControl ExCW,TImageOpen tio,
-                                TImageClose tic, TImageRead tir);
-// 14   RRECCOM_FNEXTGETRECRASTERORIENT ориентация рабочего растра
-typedef Bool32 (*FNexc_get_rec_raster_orient)(RecRaster   *rs,int32_t *res);
-RRECCOM_FUNC(Bool32) exc_get_rec_raster_orient(RecRaster   *rs,int32_t *res);
-// 15   RRECCOM_FNSETALLALPHAGRA   алфавит нейронной сети
-typedef Bool32 (*FNexc_set_all_alphabet_gra)(void);
-RRECCOM_FUNC(Bool32) exc_set_all_alphabet_gra(void);
-*/
 
 // error codes (moved 30.07.01 from "exc\src\resource.h")
 inline constexpr auto RRECCOM_ERR_MIN = 2048;
 inline constexpr auto RRECCOM_ERR_NO = 2048;
-//#define RRECCOM_ERR_NOTOPERATE         2049
-//#define RRECCOM_ERR_NOMEMORY           2050
 inline constexpr auto RRECCOM_ERR_NOTIMPLEMENT = 2051;
-//#define RRECCOM_ERR_INTERNAL           2052
-//#define RRECCOM_ERR_DUMPOPEN           2053
-//#define RRECCOM_ERR_DUMPWRITE          2054
-//#define RRECCOM_ERR_CALLBACK           2055
-//#define RRECCOM_ERR_PARAM              2056
-//#define RRECCOM_ERR_NOCOMP             2057
 inline constexpr auto RRECCOM_ERR_NOINITEV = 2058;
-//#define RRECCOM_ERR_DIFVERSIONS        2059
-//#define RRECCOM_ERR_NOIMPORT           2060
-//#define RRECCOM_ERR_NOEXPORT           2061
 inline constexpr auto RRECCOM_ERR_NOLANGUAGE = 2062;
 inline constexpr auto RRECCOM_ERR_NOSETALPHABET = 2063;
-//#define RRECCOM_ERR_USE                2065
-//#define RRECCOM_ERR_NOTENOUGHTMEMORY   2066
-//#define RRECCOM_ERR_GETORIENT          2067
-//#define RRECCOM_ERR_IMAGEINFO          2068
 
 
 

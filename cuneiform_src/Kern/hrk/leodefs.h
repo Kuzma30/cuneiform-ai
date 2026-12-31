@@ -67,15 +67,9 @@ inline constexpr auto LEO_CONT_STD_PAGE_ID = 999999;
 typedef struct tagLeoPageSetup
 {
    uint32_t     Options;
-      // #define LEO_USEHISTORY 0x00000001
-      // #define LEO_...        0x00000001
    int32_t      nResolutionX;
    int32_t      nResolutionY;
    uchar      AlphaStylesTable[256];
-      // AlphaTable[i]==0 <=> no such letter on the page;
-      // else
-      // if  AlphaTable[i] & LS_HAND => such handprinted letter;
-      // if  AlphaTable[i] & LS_INDX => such index letter; ...
    int32_t      nIdPage;
    uchar      _reserved[52-4];
 }  LeoPageSetup;
@@ -130,12 +124,6 @@ inline constexpr auto LEO_VALID_FINAL = 0x40;
 
 inline constexpr auto LEO_CONTROL_NONE = 0x00;
 inline constexpr auto LEO_CONTROL_CASE = 0x10;
-
-//#define  FFC_FON_CONFIRMED    0x8000  // первая альтернатива однозначно подтверждена
-//#define  FFC_FON_TWIN         0x4000  // несколько первых альтернатив укладываются в близкие кластеры и плохо различимы
-//#define  FFC_FON_ALERT        0x2000  // знакоместо сомнително (плохой размер, наличие других кластеров с такой буквой...)        // но не настолько, чтобы однозначно забраковать
-//#define  FFC_FON_REJECT       0x1000  // результат сегментации и распознавания знакоместа забракован шрифтом
-//#define  FFC_FON_CHANGE       0x0800  // произвел замену первой альтернативы
 
 #pragma pack()
 

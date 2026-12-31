@@ -78,7 +78,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // в виду использования их только внутри данного класса, решил просто
 // скопировать описание и изменить слегка имя
 // хотя имело бы смысл использовать из файла, лежащего в данном модуле
-//#include "cor_spell.h"
 
 struct VersRef
 {
@@ -174,11 +173,6 @@ protected:
 	struct FragmDisk         mFd;
 	struct VersRef           mVr;
 	struct BitMapRef         mBmr;
-	//struct sheet_disk_descr    mSdd;
-	//struct fragm_disk_descr    mFdd;
-	//struct fragm_disk          mFd;
-	//struct vers_ref            mVr;
-	//struct bit_map_ref         mBmr;
 
 private:
 	void   Write(puchar pP, uint16_t wSize);

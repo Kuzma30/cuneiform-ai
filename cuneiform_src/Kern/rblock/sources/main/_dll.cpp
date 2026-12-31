@@ -69,9 +69,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 
 
-//#include "status.h"
-//#include "newfunc.h"
-
 //////////////////////////////////////////////////////////////////GLOBAL VARIABLES
 thread_local static uint16_t            gwHeightRC = 0;
 thread_local static uint32_t            gwRC = 0;
@@ -85,8 +82,6 @@ thread_local extern unsigned short int run_options;
 RBLOCK_FUNC(Bool32) RBLOCK_Init(uint16_t wHeightCode,HANDLE hStorage)
 {
 	gwHeightRC = wHeightCode;
-
-	//Open_Res_Log();
 
  return TRUE;
 }

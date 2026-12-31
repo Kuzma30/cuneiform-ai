@@ -59,10 +59,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define _ACTIVE_LINGVO_
 // использовать признаки курсивности и т.п.
 // при выборе кластеров
-//#define _TEST_ITALIC_SERIF_
-
-//#define _OUT_COUNT_FONT_
-//#define _SAVE_CTB_
 
 // use ASCII (DOS-coding) !!!
 
@@ -72,7 +68,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define _TEST_STAY_
 
 // базироваться в первую очередь на хорошем контексте
-//#define _MAIN_LINGVO_
 
 // производится попытка анализа - сколько шрифтов
 // находится в базе
@@ -167,8 +162,6 @@ static int HausInnerDistance(Nraster_header *rh1,Nraster_header *rh2,int porog)
 {
 int dist;
 
-//     if(rh[i].fat || rh[j].fat )  porog=0;
-
 	 dist=DistanceHausDLL(rh1->pHau,(int16_t)(rh1->xbyte),rh1->h,
 		  rh2->pHaur,(int16_t)(rh2->xbyte),
 		  (int16_t)(rh2->h+1),(int16_t)porog);
@@ -218,8 +211,6 @@ static int TryRename(int testCluster,int numSymbol,Nraster_header *rh,
  int porog;
  char *qq;
  char accordName;
-
-// return 0;
 
  if( testCluster < 0 || testCluster >= numClus)
 	 return 0;
@@ -445,7 +436,6 @@ static int FindBest(int  let,int numCluster,InfoCluster *infoC,
 
 	for(i=0,best=-1;i<numCluster;i++)
 	{
-//		if( metkaGood[i] < POROG_PROB_GOOD ) continue;
 		if(infoC[i].let != let )
 			continue;
 		if(infoC[i].invalid )
@@ -518,11 +508,8 @@ static int BestBySize(int let,int numCluster,InfoCluster *infoC,int bSize,int po
 		if( metkaGood[i] < POROG_PROB_GOOD ) continue;
 		if(infoC[i].let != let ) continue;
 		if(infoC[i].invalid ) continue;
-//		if(infoC[i].count <= 1) continue;
 		if( (dist=abs(infoC[i].mh-bSize)) > porog ) continue;
 
-		//if( best < 0 || abs(infoC[i].mh-bSize)< abs(infoC[best].mh-bSize) ||
-		//	abs(infoC[i].mh-bSize) == abs(infoC[best].mh-bSize) &&
 		if( best < 0 ||	infoC[i].count > infoC[best].count )
 			best=i;
 	}
@@ -820,7 +807,6 @@ const auto noFont=[maxC]{ std::fill_n(maxC,256,-1); return -1; };
 
    for(j=0;j<numCluster;j++)
 	{
-//     if( metkaGood[j] < POROG_PROB_GOOD ) continue;
 	 if(infoC[j].invalid ) continue;
 
 	  // не из этого поля ?
@@ -986,14 +972,6 @@ const auto noFont=[maxC]{ std::fill_n(maxC,256,-1); return -1; };
       !OneFontField && nGood <= 1 )
        return noFont();
 
-/*	// не мало новых кластеров?
-	if( nGood <= 5 && nOld*2 >= nGood )
-		return noFont();
-
-	// не очень мало символов ?
-    if( allGood*2 <= inField && nGood <= 5 )
-		return noFont();
-*/
 	if(sBig < 0 && sLit < 0)
 			return noFont();
 
@@ -1162,15 +1140,6 @@ int FindBestClusters(int numSymbol,int numCluster,Nraster_header *rh,
 				  metka,161);
 	}
 
-/*	// test 3 & З (Ze)
-	if( (i=maxCluster['3']) >= 0 && (metkaValid[i]&LEO_VALID_DIGIT))
-	{
-	  if(maxCluster[135]>=0 ) // ze
-	    maxCluster[135]=TestO0b6(numSymbol,rh,i,maxCluster[135],
-				  nClus,bSize-porogSize,numCluster,infoCluster,
-				  metka,135);
-	}
-*/
    } // testDigits
 
  if (TestFillAll)
@@ -2016,8 +1985,6 @@ int i;
 		goodBig--;
 		return 1;
  }
-
-//  if(numBig <= 0 || numLit>0 && countLit[0] > countBig[0] )
 
  	 sizeLit=GetMiddleValue(litSizes,kuLit);
 	 sizeBig=(sizeLit<<2)/3;

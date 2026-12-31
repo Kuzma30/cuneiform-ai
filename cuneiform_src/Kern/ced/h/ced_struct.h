@@ -61,8 +61,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define _CED_STRUCT_
 
 
-/*#include <windows.h>*/
-//#include "edfile.h"
 #include "ced.h"
 
 #include <memory>
@@ -315,7 +313,6 @@ public:
 	CEDParagraph * CreateCell(CEDParagraph* hRow, int cellX, int merging, int vertTextAlign, int leftBrdrType, int leftBrdrWidth, int rightBrdrType, int rightBrdrWidth, int topBrdrType, int topBrdrWidth, int bottomBrdrType, int bottomBrdrWidth, EDBOX layout, int shading, int color);
 
 	CEDParagraph * GetColumn( int _num);
-//	CEDParagraph * GetFrame( int _num);
 
 	CEDSection() = default;
 

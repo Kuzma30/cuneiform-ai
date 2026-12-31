@@ -294,12 +294,6 @@ public:
 	RDIB_FUNC(Bool32) CopyPalleteFromDIB(DibImage *pSrcDIB);
 	// get DIB vrsion by enum versions
 	RDIB_FUNC(DibImage::CTDIBVersion) GetVersion(void);
-	////////////////////////////Creating
-	// get 4 external function for class:
-	// Handle (*PCTDIBMemAlloc)(uint32_t);
-	// void   (*PCTDIBMemFree)(Handle);
-	// pvoid  (*PCTDIBMemLock)(Handle);
-	// void   (*PCTDIBMemUnlock)(Handle);
 	RDIB_FUNC(Bool32) SetExternals(PCTDIBMemAlloc pfAlloc, PCTDIBMemFree pfFree, PCTDIBMemLock pfLock, PCTDIBMemUnlock pfUnlock);
 	// start to create new DIB
 	RDIB_FUNC(Handle) CreateDIBBegin(int32_t Width, int32_t Height, uint32_t BitCount, uint32_t UseColors = 0, CTDIBVersion dVersion = WindowsVersion);

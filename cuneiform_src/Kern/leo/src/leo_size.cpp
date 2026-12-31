@@ -98,49 +98,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //
 //
 //  Пример использования
-/*
-  int comSize[4],prob[4];
-
-    ClearStat();  // начать работу, очистить статистику
-    for(;;)
-	{
-	  if(NextSymbol(&name,&width,&height,&valid) == 0)  break; // условно
-      NumAll=AddStat(int name,int width,int height,int valid);
-	  // if(NumAll > ... ) break;
-      NumLet=AddStatLetter(int name,int width,int height,int valid);
-	}
-
-
-    GetCommonStat(comSize,prob);
-	if( comSize[0] == 0) printf("Мало данных");
-    else if( comSize[1] == 0) printf("Высота =%d,ширина=%d\n",
-	       comSize[0],comSize[2]);
-	else printf("Высота большой=%d,высота маленькой=%d,ширина=%d\n",
-	       comSize[0],comSize[1],comSize[2]);
-
-    for(i=1;i<256;i++)
-	{
-	 printf("\nСимвол %c ",(char)i);
-	 j=GetLetStat(i,comSize,prob);
-	 if( j< 0) printf("Error %d",j);
-     if( comSize[0] == 0) printf("Мало данных");
-     else if( comSize[2] == 0) printf("Высота =%d,ширина=%d\n",
-	       comSize[0],comSize[1]);
-	 else printf("Высота большой=%d,ширина большой %d;Высота маленькой=%d,ширина=%d",
-	       comSize[0],comSize[1],comSize[2],comSize[3]);
-    }
-
-        // можно повторять при желании
-    ...
-	{
-     NumLet=AddStatLetter(int name,int width,int height,int valid);
-	}
-	....
-	GetLetStat(int name,int *sizes4,int *ocenka2);
-	....
-
-    ClearStat(); // все очистить, освободить память
-*/
 //
 
 #define MAX_HEIGHT 128
@@ -794,7 +751,6 @@ if( let )
                 if( leo_narrow>5 && leo_narrow_pen>1 || leo_narrow>10 )
                     pr=(pmin+pr)/2;
                 return 128*(256-(256*pr)/pmin)/256;
-                //return 255-255*((2*256*pr)/pmin-256)/256;
                 }
             if( pr>pmax ) // стало const 255, 255-0, const 0 ,0-255, const 255
                 return 10+255*2*((256*pr)/pmax-256)/256;

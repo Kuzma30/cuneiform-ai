@@ -54,7 +54,6 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/*#include <io.h>*/
 #include <string.h>
 #include "cttypes.h"
 #include "lang.h"

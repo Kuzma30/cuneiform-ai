@@ -674,7 +674,6 @@ static void final_Il_1(cell *c)
   h=(indBOX *)rmem.box_table+'1';
   for (max=0,i=h->numel; i; i=elm->list)
    {
-   //elm=(elmBOX *)((tableBOX+NLET*sizeof(indBOX))+i);
    elm=(elmBOX *)(rmem.box_table+NLET*sizeof(indBOX))+i;
    prob=(*scalarf)(elm->vect,s->matrBOX.vect,s->matrBOX.isq_rt);
    if (max<prob)
@@ -688,7 +687,6 @@ static void final_Il_1(cell *c)
    c->vers[1].prob=c->vers[2].prob=c->vers[0].prob;
    c->nvers=3;
    c->vers[3].let=0;
-   // c->flg=c_f_let;
    compose_cell(2,GL.celist,c);
    c->left=c->col;
    c->right=c->col+c->w;

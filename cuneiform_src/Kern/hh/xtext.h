@@ -82,8 +82,6 @@ public:
    ~XText()
    {
 #ifdef _DEBUG
-//      if (dummy != 0 || buf[nSize-1] != 0)
-//         asm int 3;
 #endif
    };
 
@@ -108,11 +106,6 @@ public:
 
    int    GetBufSize(void){ return nSize; };
 
-///////////////
-// ??
-//   operator int(void) const { return atoi(buf); };
-//   int    strlen(void){ return ::strlen(buf); };
-//   XText& operator = ( XText& xt ) { strcpy(buf, xt.buf); return *this; };
 };
 
 class XPChar
@@ -123,15 +116,6 @@ public:
    XPChar(char* p){ ptr=p; };
    operator char * (void) const { return ptr; };
    Bool32 NotEmpty(void) { return ptr!=NULL && ptr[0] != 0; };
-
-/* comfortable, but may be not safe in use...
-   XPChar& operator = ( char* str ) { strcpy(ptr, str);    return *this; };
-   XPChar& operator += ( char* str ) { strcat(ptr, str);    return *this; };
-   Bool32 operator == ( char* str ) { return strcmp(ptr, str)==0; };
-   Bool32 operator != ( char* str ) { return strcmp(ptr, str)!=0; };
-   Bool32 operator > ( char* str ) { return strcmp(ptr, str) > 0; };
-   Bool32 operator < ( char* str ) { return strcmp(ptr, str) < 0; };
-*/
 
 };
 

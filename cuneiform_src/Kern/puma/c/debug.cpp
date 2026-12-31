@@ -128,8 +128,5 @@ void InitDebug()
                 "Отменяет определение цвета символа и фона"
                 ,FALSE);
 */
-        //LDPUMA_RegVariable(hDebugRoot,"Серифный шрифт в RTF.",gpSerifName,"char *");
-        //LDPUMA_RegVariable(hDebugRoot,"Безсерифный шрифт в RTF.",gpSansSerifName,"char *");
-        //LDPUMA_RegVariable(hDebugRoot,"Моноширинный шрифт в RTF.",gpCourierName,"char *");
 
 }

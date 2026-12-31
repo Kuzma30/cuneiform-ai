@@ -75,7 +75,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 int32_t  EVNRecog_lp(/*c_comp*/CCOM_comp *ec, uchar * lp, uint16_t lth, uchar *res    );
 [[noreturn]] extern void ErrorExit(int Code);
-//#define NUMBER_OF_CELLS (0x30000/sizeof (cell))
 thread_local static puchar kit_start, kit_curr;
 
 thread_local static cell first_cell, last_cell;
@@ -229,7 +228,6 @@ void AKClearVers()
 {
 	cell * Count;
 	char   Let;
-	//uchar   Prob;
 	int    i;
 
 	// проверяем цепочку на случай зацикливания или обрыва
@@ -249,12 +247,6 @@ void AKClearVers()
 		}
 
 		sort_vers(Count);
-		/*
-		if (Count->vers[0].let == bad_char)
-		{
-			Count = del_cell(Count);
-		}
-		*/
 	}
 }
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -383,7 +375,6 @@ cell * new_cell()
 	 free_cell_chain=c->next;
  else
 	 c=empty_cell++;
- //assert(c < cell_boundary); // Valdemar
  if( c >= cell_boundary )
     ErrorExit (RSTR_ERR_NOPLACE);
  // the second pass reads a line the same whatever lines were read before it:
@@ -523,8 +514,6 @@ Bool compose_cell(int16_t n,cell **clist,cell *c)
     ret=FALSE;
   if( right-left>RASTER_MAX_WIDTH )
     ret=FALSE;
-//if( !ret )
-//    return ret;
  if( ret )
      {
      inc = erection_compose_inc(n, clist);
@@ -588,8 +577,6 @@ Bool compose_cell_save(int16_t n,cell **clist,cell *c)
     ret = FALSE;
   if( right-left>RASTER_MAX_WIDTH )
     ret = FALSE;
-//if( !ret )
-//    return ret;
  if( ret )
      {
      inc = erection_compose_inc(n, clist);
@@ -648,12 +635,6 @@ c_comp *compose_comp(int16_t n,c_comp **c)
     right=c[i]->left+c[i]->w;
    cwork.wcomp.nl+=c[i]->nl;
    }
-   /*
- if( lower-wcomp.upper>RASTER_MAX_HEIGHT )
-    return NULL;
- if( right-wcomp.left>RASTER_MAX_WIDTH )
-    return NULL;
-    */
  cwork.wcomp.h=lower-cwork.wcomp.upper;
  cwork.wcomp.w=right-cwork.wcomp.left;
  cwork.wcomp.rw=(cwork.wcomp.w+7)/8;
@@ -770,10 +751,6 @@ void insert_cell(cell *c,cell *ci)
 	int16_t col=c->col;
 	if(!(ci->flg & c_f_space)) // Valdemar 02-15-96 00:17am
 // Paul 10-11-96
-/*
- if (col <= ci->col)  while ((ci->prev)->col > col) ci=ci->prev;
- else                 while ((ci=ci->next)->col <= col);
-*/
 	//AK! Crashed line when ci->prev pointed to first_cell or ci
 	//    pointed to last_cell
 	if (col <= ci->col)
@@ -979,7 +956,6 @@ cc.begs = c->env->begs;
 cc.ends = c->env->ends;
 cc.scale = c->env->scale;
 
-// n = (int16_t)EVNRecog_lp(c->env,lpool,lpool_lth,&res[0]);
  n = (int16_t)EVNRecog_lp(&cc,cwork.lpool,cwork.lpool_lth,&res[0]);
 
 //восстановление из структуры CCOM_comp результатов EVNRecog_lp
@@ -1009,11 +985,8 @@ cc.scale = c->env->scale;
   c->nvers=n;
 }
 
- //recog_letter();
  v2_pidx_crit(c);
  sort_vers(c);
- //c->reasno = wcomp.reasno;
- //return vers_to_cell(c);
  return c->nvers;
 }
 

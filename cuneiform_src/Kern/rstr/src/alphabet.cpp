@@ -156,17 +156,8 @@ Bool digital_last_context(void)
         if( curr->next==NULL )break;
         continue;
         }
-        /*
-    if( !enable_setup_alphabet && !test_alphabet_elem(c) )
-        {
-        curr = del_cell(curr);
-        if( curr->next==NULL )break;
-        continue;
-        }
-         */
     if( (curr->flg&c_f_let) )
       {
-      //if( memchr("0123456789ОобЗзТВ°l",c,19) &&
       if( isLikeDigit(c) && // 21.05.2002 E.P.
 		  curr->vers[0].prob > 150  // Nick 26.02.2001
 		)
@@ -365,19 +356,6 @@ void set_all_alphabet(void)
 
   del_alphabet_elem(0);
 
-/*
-  // В болгарском нет ЫыЭэE:e: 08.09.2000 E.P.
-  if (language==LANG_RUSSIAN && langBul)
-	{
-	del_alphabet_elem(r_EE_2dot);
-	del_alphabet_elem(r_e_2dot);
-	del_alphabet_elem(155); // Ы
-	del_alphabet_elem(235);	// ы
-	del_alphabet_elem(157);	// Э
-	del_alphabet_elem(237); // э
-	}
-*/
-
 
   return;
 }
@@ -411,7 +389,6 @@ void set_digital_mode(void)
 {
 digital_mode=2;
 set_digital_alphabet();
-//digital_string_penalty=0;
 return;
 }
 

@@ -84,10 +84,6 @@ typedef struct tagLnsFrag
    double mainMxx;// squared sum in own axes
    double mainMyy;// squared sum in own axes
 
-//   double relMxx ;// squared sum by X axes
-//   double relMxy ;// squared sum by Y axes
-//   double relMyy ;// mixed sum
-
    int16_t frag_handle;   // internal usage - link to own data; 0xffff - undefined
    char  reserved[22];
 } LnsFrag;
@@ -120,11 +116,6 @@ typedef struct tagLineInfo
    //========= Специальные характеристики ==========================
 	uint32_t         Flags;         // common use info
 //все флаги вынесены в LineDefs.h
-/*
-      #define LI_NOISE      0x00000001   // is a noise line
-                                         // attached to form element
-      #define LI_COVERED    0x00000020   // always with LI_NOISE
-*/
 	/*****  Выставляются верификатором линий.  *****/
 /*		// Либо только один из следующих, либо ни одного. Если ни одного, то
 		// либо линия сомнительна, либо не иссдедовалась.
@@ -145,10 +136,6 @@ typedef struct tagLineInfo
  #define LI_FRMT_Used    0x00008000  // Formatter used
 */
 	/*****  Выставляются выделителем таблиц.  *****/
-/*
-	#define LI_IsAtTable    0x00000400
-	#define LI_IsNotAtTable 0x00000800
-*/
 	/**********************************************/
    int16_t          SegCnt;        // число сегментов в составной линии, 0-неинициализировано
    uchar          Quality;       // 0-255; 255 == good line
@@ -180,17 +167,11 @@ typedef struct tagLineInfo
 
 
 
-//#define LI_START_JOINED    0x0001   // left or top
-//#define LI_END_JOINED      0x0002   // right bottom
-
 
 typedef struct tagLnsInfoArray
 {
 	LineInfo*      Lns;            // first line pointer
    int32_t          Cnt;             // total lines count
-//   int32_t          SumLen;         // sum lines len (excluding noise)
-//removed   int32_t          NoiseCnt;       // count of noise lines
-//   int32_t          ExtCnt;         // count of extended lines
    char reserved[12];
 }  LnsInfoArray;
 
@@ -201,7 +182,6 @@ typedef struct tagLCSetup
    int32_t       MinExtLineFilling;    // 50 (in PERCENTS)
    int32_t       MinHLen;              //
    int32_t       MinVLen;              //
-   // for all fields 0 - use default;
 }  LCSetup;
 
 

@@ -156,8 +156,6 @@ static int GetSameField(uint32_t *field,uint32_t *addField,int let,
 		if( infoC[i].let< 0 || infoC[i].let> 255)
 			continue;
 
-        // if(!strchr(testLet,let))  continue;
-
 		// уже работали с буквой ?
 		if( infoC[i].good )
 		{
@@ -262,26 +260,6 @@ static Bool32 SameSizes(InfoCluster *infoC,int i,int j,
 extern int16_t DistanceHausDLL(uchar  *b1,int16_t xbyte1,int16_t yrow1,
 						uchar  *b2,int16_t xbyte2,int16_t yrow2,
 						int16_t porog);
-/*
-static int TestRaster(int num,int numSymbol,Nraster_header *rh,int16_t *nClus,
-					  int i1,int i2)
-{
- int sum1=0;
- int sum2=0;
-
-	for(i=0;i<numSymbol;i++)
-	{
-		if(nClus[i] == i1)
-		{
-			sum1+=DistanceHausDLL(rh[num].pHau,rh[num].byte1,int16_t yrow1,
-						uchar  *b2,int16_t xbyte2,int16_t yrow2,
-						int16_t porog);
-		}
-
-	}
-	return 0;
-}
-*/
 ////////////////////////
 static int TrySubdivide(int numSymbol,Nraster_header *rh,
 			    int16_t *nClus,InfoCluster *infoC,

@@ -674,7 +674,6 @@ thread_local extern LayoutParams lt_par;
 
 
 
-//Bool AddRoot(CCOM_comp * comp);// Piter
 Bool AddRoot(CCOM_comp * comp, Bool32 FirstTime);// Roman
 
 # endif

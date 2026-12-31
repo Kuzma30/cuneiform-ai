@@ -195,58 +195,6 @@ Bool32 Filter(int32_t upper, int32_t left, int32_t w, int32_t h)
 	return TRUE;
 }
 
-/*
-Bool IfBadCut(CCOM_handle hCCOM,Rect16* pRc,Rect16 Rc,int nRc,uchar* pmasp,SpecialString* my_str)
-{
- if(my_str->neg)
-	 return FALSE;
-
- if(nRc==0)
-	 return TRUE;
-
- int num=0;
-
- int medium_size=GetMediumSize((CCOM_handle)hCCOM,Rc,num,my_str->vertical);
- int max_size=GetMaxSize((CCOM_handle)hCCOM,Rc,num,my_str->vertical);
-
- if(my_str->vertical)
- {
-  if(num<=nRc)
-  {
-	  my_str->vertical=FALSE;
-	  return TRUE;
-  }
- }
-
- std::vector<int> h_top_buf(nRc); int* h_top=h_top_buf.data();
- std::vector<int> h_bottom_buf(nRc); int* h_bottom=h_bottom_buf.data();
-
- int incl_factor;
- if(my_str->vertical)
-	 incl_factor=(Rect.right-Rect.+1)*abs(skew)/2048;
- else
-	 incl_factor=(Rect.right-Rect.left+1)*abs(skew)/2048;
-
- for(int i=0;i<nRc;i++)
- {
-	 GetStrBounds((CCOM_handle)hCCOM,pRc,nRc,i,&(h_top[i]),&(h_bottom[i]),my_str->vertical,Rc);
- }
-
- for(int i=0;i<nRc;i++)
- {
-  if(h_bottom[i]-h_top[i]>3*max_size)
-  {
-	  my_str->vertical=FALSE;
-	  return TRUE;
-  }
- }
-
-
-
- return FALSE;
-}
-*/
-
 
 
 int GetMinCol(CCOM_comp** pC,int nN,Bool vert)

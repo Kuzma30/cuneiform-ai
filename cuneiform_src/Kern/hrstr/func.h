@@ -528,7 +528,6 @@ void maden_comp(puchar, int16_t, int16_t, int16_t, int16_t);
 c_comp *get_comp(PROOT);
 void Pass2(void);
 Bool32 read_rec_file(int16_t seqn, puchar pool, puchar * end);
-///////////////////int16_t cond_open(int16_t seqn, pchar name, uint16_t b1, uint16_t b2);
 puchar seq_nam(int16_t seqn);
 int16_t to_voc(void);
 void to_edp(void);
@@ -543,7 +542,6 @@ void error_exit(int16_t group, int16_t element);
 
 // module testsnap
 void write_events(cell *);
-/*void snap_sticks(cell *,char *);*/
 
 // module v0compmn.asm
 void extrcomp(void);

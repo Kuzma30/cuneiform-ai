@@ -74,7 +74,6 @@ typedef struct tagFONBase
 	}
 	FONBASE;
 
-//int16_t CutOffClusters(welet *ww,int16_t num);
 typedef struct tagRecResult
 {
    short int nClust;

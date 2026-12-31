@@ -716,7 +716,6 @@ int16_t check_numb_2_9 (uchar c)
       ( c == liga_inv_qm ) || ( c == liga_inv_exm ) )
     return FALSE;
 
-// if ((c >= ligas_beg)&&(c <= ligas_end)) return TRUE;    // ligatures B1-BF
  if (is_liga(c)) return TRUE;  // 05.09.2000 E.P.
 
  if ( language != PUMA_LANG_ENGLISH && language != PUMA_LANG_RUSSIAN &&
@@ -837,8 +836,6 @@ int16_t check_foreign_language_ligature_slavic(uchar c)
        case CROAT_d          :     return TRUE;
        case CROAT_SR         :     return TRUE;
        case CROAT_sr         :     return TRUE;
-       //case CROAT_CA         :     return TRUE;
-       //case CROAT_ca         :     return TRUE;
        case CROAT_ZR         :     return TRUE;
        case CROAT_zr         :     return TRUE;
        case CROAT_CR         :     return TRUE;
@@ -855,8 +852,6 @@ int16_t check_foreign_language_ligature_slavic(uchar c)
        case c_right_accent   :     return TRUE;
        case POLISH_ZZD       :     return TRUE;
        case POLISH_zd        :     return TRUE;
-       //case POLISH_CC        :     return TRUE;
-       //case POLISH_c         :     return TRUE;
        case POLISH_EE        :     return TRUE;
        case POLISH_e         :     return TRUE;
        case POLISH_NN        :     return TRUE;
@@ -888,8 +883,6 @@ int16_t check_foreign_language_ligature_slavic(uchar c)
  // Остальные лиги // 07.09.2000 E.P.
  if (is_liga(c))
 	 return 1;
-
-// if ((c >= ligas_beg)&&(c <= ligas_end)) return 1;    // ligatures B1-BF
 
  if ( language != PUMA_LANG_ENGLISH &&
       !(language == PUMA_LANG_RUSSIAN && status_st.langSer) &&

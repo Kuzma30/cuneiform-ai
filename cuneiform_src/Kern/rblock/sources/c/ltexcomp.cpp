@@ -129,8 +129,6 @@ void IntervalsInit (void)
 {
     if (pIntervals == NULL)
     {
-        // интервал -- он интервал и есть: xBegin, xEnd (и COMP*);
-        // nWidth и nHeight -- of PageMatrix;
         pIntervals = vb_resize (pIntervals_storage, MAX (nHeight, nWidth));
     }
 

@@ -173,7 +173,6 @@ while( (c=c->next) != cell_l() )
 	switch( comp_is_bullet(c)  )
 	   {
 	   case BAD_RECTANGLE  :
-/*		new_vers(c,CODE_BULLET,BAD_CODE); */
 /*              NOT USED in next passes           */
 		break;
 	   case RECTANGLE  :

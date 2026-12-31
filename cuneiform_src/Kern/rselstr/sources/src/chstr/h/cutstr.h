@@ -55,7 +55,6 @@
  */
 
 #include <stdio.h>
-/*#include <windows.h>*/
 #include <time.h>
 
 #include "lhstr.h"
@@ -95,6 +94,5 @@ Bool GetMasP(CPAGE_page, uchar*, Rect16, uchar**);
 CCOM_handle GetStrCCOM(CPAGE_page, uchar*, Rect16, Bool, Bool);
 Bool InitStrMas(Rect16**, int);
 void InitRc(Rect16*, int, CCOM_comp *);
-//void DelStrMas(Rect16*);
 void DelStrMas(Rect16**);
 Bool AddLenStrMas(Rect16**, int&, int);

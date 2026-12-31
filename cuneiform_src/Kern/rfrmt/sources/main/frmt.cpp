@@ -62,9 +62,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //
 // ============================================================================
 
-//#include <afxtempl.h>
-//#include <afxwin.h>
-//#include <windows.h>
 #ifdef _MSC_VER
 #include<windows.h>
 #else

@@ -61,9 +61,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <memory>
 #include <vector>
 
-//#define DEMO
 #ifdef DEMO
-  //#define uint  unsigned int
   struct h_knot; using KNOT = h_knot;
   struct h_knot { KNOT *next,*back; };
   typedef struct {int i;} PAR;
@@ -82,7 +80,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   } STRET;
   typedef struct { KNOT ***beg_as; KNOT *beg_free;
          int kx,ky,dx,dy,xmin,ymin; BOUND *bnd; } AS;
-  //typedef struct {int i;};
 #endif
 // Many small blocks freed all together (the segmented address space of the
 // 16-bit original): handed out back to back from segments of SIZE_SEGL
@@ -224,7 +221,6 @@ typedef struct hKNOTT
   RECT Rect;//Пиксел./текст. рамка узла либо индексы гранич.линий
   int InBegFrm,NumFrm;//Индекс начал.рамки и число рамок узла
   int InColA;         //Индекс априор.графы(ParTabl.InfCell[InColA])
-  //int InTerm;       //Индекс терминал.ячейки(sym[InTerm][nstr][ncomp])
   //поле InTerm м.б. совмещено с полем InBegFrm
   uint OrderChild:4,  //UNSORT,VER,HOR,MATR,TABL,FORMUL,TERM
        Type:4,        //TXT,TITLE,CELL,CELL_TITLE,CELL_CAPT,HIER_V,HIER_H
@@ -379,7 +375,6 @@ int OverflowStack(STACK *St);
 int FilterPiecesLinesKnot(KNOTT *Knot,int flL,int flR,int flU,int flD,
       int ThickH,int ThickV,int ThickAbsH,int ThickAbsV,int ThickRel,
       FRAME **fRm1,LINE_KNOT *LineH,LINE_KNOT *LineV,STAT_CELL *StatCell);
-//LINE_KNOT *LineH,LINE_KNOT *LineV,STAT_CELL *StatCell);
 
 //== TREE2-Utilites
 

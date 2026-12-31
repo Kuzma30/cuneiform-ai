@@ -71,15 +71,6 @@ extern const uchar bit0_cnt[256];
 extern const uchar bit1_cnt[256];
 extern const uchar first_bit0_pos[256];
 extern const uchar first_bit1_pos[256];
-/**
-#ifndef BIG_ENDIAN
-#define hi_byte( some_word )     ( *( ((uchar*)&some_word) +1 )    )
-#define low_byte( some_word )    (    (uchar)some_word             )
-#else
-#define hi_byte( some_word )     (    (uchar)some_word             )
-#define low_byte( some_word )    ( *( ((uchar*)&some_word) +1 )    )
-#endif
-**/
 #define hi_byte( some_word )     (    ((uint16_t)some_word)>>8       )
 #define low_byte( some_word )    (    (uchar)some_word             )
 

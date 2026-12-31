@@ -55,23 +55,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 # include "iolib.h"
-//# include "layout.h"
-//# include "extract.h"
-//# include "kernel.h"
-//# include "status.h"
 
 # include "debug.h"
-//# include "pumadef.h"
 
-//////////////////////////////////
-//Handle hDebugStrings = NULL;
-//////////////////////////////////
 void InitDebug()
 {
-	//layout = 0;
-
-    //LDPUMA_RegVariable(hDebugLayout,"Установить уровень отладки.",&layout,"unsigned char");
-
 
 
 

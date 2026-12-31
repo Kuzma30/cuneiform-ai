@@ -77,7 +77,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "edfile.h"
 #include "rtfedwrite.h"
 #include "lnsdefs.h"
-//#include "Rline.h"
 #include "linedefs.h"
 #include "normdefs.h"
 #include "cstrdefs.h"
@@ -183,9 +182,6 @@ CRtfPage::CRtfPage()
 	m_hED                       = NULL;
  SetRect(&m_rect, 32000, 32000, 0, 0 );
  SetRect(&m_rectReal, 32000, 32000, 0, 0 );
-// m_arSectors.RemoveAll();
-// m_arFragments.RemoveAll();
-//	arKegls.RemoveAll();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -233,7 +229,6 @@ void CRtfPage::Rtf_CED_CreatePage(void)
 		resizeToFit = TRUE;
 
 #ifdef _DEBUG
-//	CED_SetLogFileName("ced.log");
 #endif
 
 	m_hED = CED_CreatePage((char*)frmt_st.WriteRtfImageName, sizeOfImage, dpi, (int)PageInfo.Incline2048,
@@ -538,7 +533,6 @@ void CRtfPage::AddLines(void)
 			}
 		}
 		else
-//		if( i < CountSectors )
 		{
 			pRtfSector = m_arSectors[i-1];
 			pRtfSector->SectorInfo.PaperW=PaperW;
@@ -1609,10 +1603,6 @@ CRtfSector::CRtfSector()
 	SectorInfo.InterSectorDist = 0;
 	SetRect(&m_rect, 32000, 32000, 0, 0 );
 	SetRect(&m_rectReal, 32000, 32000, 0, 0 );
-//	m_arHorizontalColumns.RemoveAll();
-//	m_arHTerminalColumnsIndex.RemoveAll();
-//	m_arRightBoundTerminalColumns.RemoveAll();
-//	m_arWidthTerminalColumns.RemoveAll();
 }
 
 CRtfSector::~CRtfSector()
@@ -1883,11 +1873,6 @@ CRtfHorizontalColumn::CRtfHorizontalColumn()
 	m_wType  = HC_SingleTerminal;
 	SetRect(&m_rect, 32000, 32000, 0, 0 );
 	SetRect(&m_rectReal, 32000, 32000, 0, 0 );
-//	m_arVerticalColumns.RemoveAll();
-//	m_arSpacePlace.RemoveAll();
-//	m_arVTerminalColumnsGroup.RemoveAll();
-// m_arVTerminalColumnsIndex.RemoveAll();
-// m_arOrderingNumber.RemoveAll();
 }
 
 CRtfHorizontalColumn::~CRtfHorizontalColumn()
@@ -1953,7 +1938,6 @@ void CRtfHorizontalColumn::FindHeadingAndSetFrameFlag(void)
 	int                 i,j,FlagLeft,FlagRight,tmp;
 	int32_t                MaxWidth=1,MaxHeight=1;
 
-//	Hist.RemoveAll();
 	m_wVerticalColumnsCount = m_arVerticalColumns.size();
 
 	for(i=0; i<m_wVerticalColumnsCount; i++)
@@ -2057,7 +2041,6 @@ void CRtfHorizontalColumn::FindHeadingAndSetFrameFlag(void)
 
 		}
 	}
-//	Hist.RemoveAll();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -2153,8 +2136,6 @@ void CRtfHorizontalColumn::DefineTerminalProperty(void)
 			}
 		}
 	}
-
-//	Hist.RemoveAll();
 
 	if(m_arSpacePlace.size())
 	{
@@ -2911,7 +2892,6 @@ CRtfVerticalColumn::CRtfVerticalColumn()
 	m_wType =FT_TEXT;
 	m_wFragmentsCount = 0;
 	SetRect(&m_rect, 32000, 32000, 0, 0 );
-//	m_arFragments.RemoveAll();
 	m_bFlagObjectInColumn=0;
 	m_PagePtr=0;
 }
@@ -2980,7 +2960,6 @@ CRtfFragment::CRtfFragment()
 	m_CountCentreEqual = 0;
 
 	SetRect(&m_rect, 32000, 32000, 0, 0 );
-	//m_arStrings.RemoveAll();
 	m_bOutPutType = FOT_FRAME;
 	m_LeftOffsetFragmentFromVerticalColumn  =0;
 	m_RightOffsetFragmentFromVerticalColumn =0;
@@ -3251,7 +3230,6 @@ Bool CRtfFragment::FWriteText(int16_t NumberCurrentFragment,RtfSectorInfo *Secto
 							CED_para hObject__ = CED_CreateFrame(SectorInfo->hEDSector, SectorInfo->hColumn, playout__, 0x22,-1, -1, -1);
 							CED_SetFrameFlag(hObject__, ED_DROPCAP);
 							EDSIZE  interval__ ={0,0};
-//							if(m_Flag & CSTR_STR_NEGATIVE) //nega
 							if(pRtfString->S_Flags & CSTR_STR_NEGATIVE) //NEGA_STR
 								shading = 10000;
 							CED_para  hParagraph__ = CED_CreateParagraph(SectorInfo->hEDSector, hObject__, TP_LEFT_ALLIGN, slayout,
@@ -3455,22 +3433,7 @@ void CRtfFragment::InitFragment(RtfSectorInfo* SectorInfo)
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 Bool CRtfFragment::FWriteTable(int16_t NumberCurrentFragment,RtfSectorInfo *SectorInfo, Bool OutPutType)
 {
-// CString  TableString;
-//	uint32_t   CountTableElem;
-//	uint32_t   Tindex;
-//	char     Tsym;
-
 	WriteTable((uint32_t)NumberCurrentFragment, SectorInfo, OutPutType);
-/*	if(RtfWriteMode)
-	{
-		CountTableElem = TableString.GetLength();
-		for( Tindex=0;  Tindex<CountTableElem; Tindex++ )
-		{
-			Tsym=(char)TableString.GetAt(Tindex);
-			if(Tsym)
-				PutC(Tsym);
-		}
-	}*/
 	return TRUE;
 }
 
@@ -3479,11 +3442,6 @@ Bool CRtfFragment::FWriteTable(int16_t NumberCurrentFragment,RtfSectorInfo *Sect
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 Bool CRtfFragment::FWritePicture(int16_t NumberCurrentFragment,RtfSectorInfo *SectorInfo, Bool OutPutType)
 {
-//	CString  PictString;
-//	uint32_t   Pindex;
-//	uint32_t  CountPictElem;
-//	char     Psym;
-
 	WritePict( (uint32_t)NumberCurrentFragment, SectorInfo,/* &PictString,*/ OutPutType );
 /*	if(RtfWriteMode)
 	{
@@ -3608,7 +3566,6 @@ void CRtfFragment::new_paragraph( Bool OutPutType )
 CRtfString::CRtfString()
 {
  m_wWordsCount = 0;
-//	m_arWords.RemoveAll();
  m_wLeftIndent=0;
  m_wRightIndent=0;
  m_wFirstIndent=0;
@@ -3632,7 +3589,6 @@ CRtfString::~CRtfString()
 
 uint16_t CRtfString::GetRealStringSize(void)
 {
-//	CString         TmpString;
 	char tmp_str[MAX_BUFFER_SIZE] ;
 	CRtfWord*       pRtfWord;
 	CRtfChar        *pRtfChar;
@@ -3687,7 +3643,6 @@ uint16_t CRtfString:: get_max_font_size()
 CRtfWord::CRtfWord()
 {
 	m_wCharsCount = 0;
-//	m_arChars.RemoveAll();
 }
 
 CRtfWord::~CRtfWord()
@@ -3768,20 +3723,15 @@ int16_t GetRealSizeKegl( /*CString**/const char* str, int16_t width, int16_t Fon
 
 	int len=strlen(str);
 	if(FontPointSize>30) //~ в больших кеглях большая ошибка в Microsoft function
-//		*str +="     ";
 		len+=5;
 	else
 	if(FontPointSize>20)
 		len++;
-//		*str +=" ";
 
 	if( !(frmt_st.FlagMode & NOBOLD) && ((char)FontNumber & TG_EDW_BOLD))
 		koef = float(4./5.);
 
-//	if( str->GetLength() < MAX_BUFFER_SIZE )
 	sz=str;
-//	else
-//		return FALSE;
 	//Заполняем хвост строки пробелами
 	sz.resize(len,' ');
 
@@ -3840,7 +3790,6 @@ void PutChar(uchar sym)
   else //Cyrillic
   { 
     sprintf(s, "%x", (uint) sym);
-    //itoa((uint)sym,s,16);
     PutC('\\');
     PutC('\'');
     len=strlen_m(s); for(i=0; i<(int)len; ++i) PutC(s[i]);
@@ -3869,7 +3818,6 @@ int16_t GetRealSize( char* str,int16_t len,int16_t FontSize,int16_t FontNumber,i
 	SIZE        size = {0, 0};
 	int         n_Weight=600,fn;
 	uchar        bItalic;
-//	TEXTMETRIC  tm;
 
 	if( !(frmt_st.FlagMode & NOBOLD) && ((char)FontNumber & TG_EDW_BOLD))
 		n_Weight=800;
@@ -3881,7 +3829,6 @@ int16_t GetRealSize( char* str,int16_t len,int16_t FontSize,int16_t FontNumber,i
 	else
 		bItalic = FALSE;
 
-//	CClientDC dc(AfxGetMainWnd());
 	HWND wnd=GetActiveWindow();
 	HDC dc=GetDC(wnd);
 
@@ -3912,7 +3859,6 @@ int16_t GetRealSize( char* str,int16_t len,int16_t FontSize,int16_t FontNumber,i
                      DEFAULT_PITCH | FF_MODERN, "Courier");
 
 	HFONT pOldFont = (HFONT)SelectObject(dc,testFont);
-//	GetTextMetrics(dc,&tm);
 	if (!GetTextExtentPoint32(dc,str,strlen(str),&size))
 	{
 		/* No GDI on this platform (the cfcompat stub fails). Estimate the
@@ -3997,7 +3943,6 @@ int16_t CreateEmptyRtfFile(void)
  strcpy(Nname,(char*)frmt_st.WriteRtfImageName);
 	Put(Nname);
 	Put("\" \\imagepage");
-// strcpy(Nname,WriteRtfPageNumber);
 	Put("1");
  Put(";}");
  Put("}");
@@ -4048,7 +3993,6 @@ CED_para Rtf_CED_CreateParagraph(int16_t FirstIndent, int16_t LeftIndent,int16_t
 	if(m_Flag & CSTR_STR_NEGATIVE){//nega
 	   align = TP_CENTER;
 	   shad  = 10000;
-//#ifdef VMK002
 		if((m_Flag & CSTR_STR_UPDOWN) || (m_Flag & CSTR_STR_DOWNUP))
 		{
 //			int addIndent =  SectorInfo->PaperW - SectorInfo->MargL - SectorInfo->MargR -
@@ -4062,7 +4006,6 @@ CED_para Rtf_CED_CreateParagraph(int16_t FirstIndent, int16_t LeftIndent,int16_t
 				indent.top=0;
 			}
 		}
-//#endif
 	}
 	return CED_CreateParagraph(SectorInfo->hEDSector, SectorInfo->hObject, align, indent,
  							    SectorInfo->userNum, -1, interval, playout, -1, shad, -1, -1, FALSE);
@@ -4104,14 +4047,8 @@ constexpr auto LMin = 500;
 
 Bool CheckLines(RECT* Rect, Bool FlagVer, RtfSectorInfo *SectorInfo)
 {
-// LinesTotalInfo     lti;
-// CPAGE_block             hVH;
-// CPAGE_block             hBlock;
-// uint32_t             size;
-// LineInfo           lineinfo;
  CPAGE_page             hPage;
  int32_t              VCentre,HCentre;
-// extern Handle hUseCLine;
 
 	 if(FlagVer==TRUE && Rect->bottom-Rect->top<LMin/2)
    return FALSE;
@@ -4121,8 +4058,6 @@ Bool CheckLines(RECT* Rect, Bool FlagVer, RtfSectorInfo *SectorInfo)
   HCentre = Rect->left+(Rect->right-Rect->left)/2;
   VCentre = Rect->top+(Rect->bottom-Rect->top)/2;
 
-//   if(!LDPUMA_Skip(hUseCLine))
-//   {
 	 CLINE_line hline;
 	 CPDLine cpdata;
 	 DLine data;
@@ -4175,79 +4110,6 @@ Bool CheckLines(RECT* Rect, Bool FlagVer, RtfSectorInfo *SectorInfo)
  	   hline=CLINE_GetNextLine(hline);
 	  }
 	 }
-/*   }
-   else
-   {
-   hBlock = CPAGE_GetBlockFirst ( hPage, RLINE_BLOCK_TYPE );
-		while(hBlock)
-		{
-   size = CPAGE_GetBlockData( hPage, hBlock, RLINE_BLOCK_TYPE, &lti, sizeof(LinesTotalInfo));
-   if ( size!=sizeof(LinesTotalInfo) )
-			{ return FALSE; }
-
-			if(FlagVer)
-    hVH = CPAGE_GetBlockFirst ( hPage, (uint32_t)lti.Ver.Lns );
-			else
-    hVH = CPAGE_GetBlockFirst ( hPage, (uint32_t)lti.Hor.Lns );
-
-    while(hVH)
-			{
- 			if(FlagVer)
-     size = CPAGE_GetBlockData( hPage, hVH, (uint32_t)lti.Ver.Lns, &lineinfo, sizeof(lineinfo));
-				else
-     size = CPAGE_GetBlockData( hPage, hVH, (uint32_t)lti.Hor.Lns, &lineinfo, sizeof(lineinfo));
-
-    if ( size!=sizeof(lineinfo) )
-				{ return FALSE;	}
-
-    if( (lineinfo.Flags  & LI_IsTrue)    &&
-        !(lineinfo.Flags & LI_IsAtTable) &&
-        !(lineinfo.Flags & LI_Used)      &&
-        !(lineinfo.Flags & LI_FRMT_Used)
-								)
-				{
-  			if(FlagVer)
-					{
-					 if( lineinfo.A.x*Twips > Rect->left   && lineinfo.B.x*Twips > Rect->left   &&
-							   lineinfo.A.x*Twips < Rect->right  && lineinfo.B.x*Twips < Rect->right  &&
-										VCentre >lineinfo.A.y*Twips       && VCentre < lineinfo.B.y*Twips      &&
-							   abs(lineinfo.A.y - lineinfo.B.y)*Twips > (Rect->bottom-Rect->top)/2 )
-      return TRUE;
-					}
-					else
-     {//Hor
-					 if( ((lineinfo.A.y*Twips > Rect->top   && lineinfo.A.y*Twips < Rect->bottom) ||
-							    (lineinfo.B.y*Twips > Rect->top   && lineinfo.B.y*Twips < Rect->bottom)) &&
-							   abs(lineinfo.A.x - lineinfo.B.x)*Twips > SectorInfo->PaperW/2 )
-						{
-						 if(lineinfo.A.y*Twips > Rect->top   && lineinfo.A.y*Twips < Rect->bottom)
-							{
-					   Rect->top = (int32_t)(lineinfo.A.y*Twips);
-								Rect->bottom = (int32_t)(lineinfo.A.y*Twips+10);
-								lineinfo.Flags |= LI_FRMT_Used;
-        CPAGE_SetBlockData( hPage, hVH, (uint32_t)lti.Hor.Lns, &lineinfo, sizeof(lineinfo));
-							}
-							else
-       {
-					   Rect->top = (int32_t)(lineinfo.B.y*Twips);
-								Rect->bottom = (int32_t)(lineinfo.B.y*Twips+10);
-        lineinfo.Flags |= LI_FRMT_Used;
-        CPAGE_SetBlockData( hPage, hVH, (uint32_t)lti.Hor.Lns, &lineinfo, sizeof(lineinfo));
-							}
-       return TRUE;
-						}
-					}
-				}
-
- 			if(FlagVer)
-     hVH = CPAGE_GetBlockNext ( hPage,hVH, (uint32_t)lti.Ver.Lns );
-				else
-     hVH = CPAGE_GetBlockNext ( hPage,hVH, (uint32_t)lti.Hor.Lns );
-			}
-   hBlock = CPAGE_GetBlockNext( hPage, hBlock, RLINE_BLOCK_TYPE );
-		}
-   }
-*/
  return FALSE;
 }
 
@@ -4256,19 +4118,11 @@ Bool CheckLines(RECT* Rect, Bool FlagVer, RtfSectorInfo *SectorInfo)
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 void Cleaning_LI_FRMT_Used_Flag(void)
 {
-// LinesTotalInfo     lti;
-// CPAGE_block             hVH;
-// CPAGE_block             hBlock;
-// uint32_t             size;
-// LineInfo           lineinfo;
  CPAGE_page             hPage;
-// extern Handle hUseCLine;
 
  hPage  = CPAGE_GetHandlePage ( CPAGE_GetCurrentPage()  );
  CLINE_container hCLINE=CLINE_GetMainContainer();
 
-//  if(!LDPUMA_Skip(hUseCLine))
-//  {
   CLINE_line hline;
   CPDLine cpdata;
   DLine data;
@@ -4291,33 +4145,4 @@ void Cleaning_LI_FRMT_Used_Flag(void)
 	   hline=CLINE_GetNextLine(hline);
 	  }
   }
-/*  }
-  else
-  {
-  hBlock = CPAGE_GetBlockFirst ( hPage, RLINE_BLOCK_TYPE );
-
-		while(hBlock)
-		{
-   size = CPAGE_GetBlockData( hPage, hBlock, RLINE_BLOCK_TYPE, &lti, sizeof(LinesTotalInfo));
-   if ( size!=sizeof(LinesTotalInfo) )
-			{ return; }
-
-    hVH = CPAGE_GetBlockFirst ( hPage, (uint32_t)lti.Hor.Lns );
-
-    while(hVH)
-			 {
-     size = CPAGE_GetBlockData( hPage, hVH, (uint32_t)lti.Hor.Lns, &lineinfo, sizeof(lineinfo));
-     if ( size!=sizeof(lineinfo) )
-				  return;
-
-     if(lineinfo.Flags & LI_FRMT_Used)
-				 {
-      lineinfo.Flags &= 0xffff7fff;
-      CPAGE_SetBlockData( hPage, hVH, (uint32_t)lti.Hor.Lns, &lineinfo, sizeof(lineinfo));
-				 }
-     hVH = CPAGE_GetBlockNext ( hPage,hVH, (uint32_t)lti.Hor.Lns );
-				}
-	   hBlock = CPAGE_GetBlockNext( hPage, hBlock, RLINE_BLOCK_TYPE );
-		}
- }*/
 }

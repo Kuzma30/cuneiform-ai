@@ -193,8 +193,6 @@ int16_t MN_to_line(MN * mn)
  return 0;
 }
 
-//void save_component(c_comp *,version *,version *,uchar*,uint16_t);
-
 
 
 

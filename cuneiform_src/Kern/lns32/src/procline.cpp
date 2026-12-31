@@ -93,7 +93,6 @@ constexpr auto Word16_BIT_SIZE = 16;
 	static inline void new_segment( int left, int right );
 
 #ifndef NDEBUG
-//	extern word seg_len_histo[34];
 #endif
 
 

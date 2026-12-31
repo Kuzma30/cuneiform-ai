@@ -70,7 +70,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //
 //#define CFIO_USE_WIN32_API
 #include "ctccontrol.h"
-//#undef  CFIO_USE_WIN32_API
 #ifndef  _MSC_VER
 #include <unistd.h>
 #endif
@@ -98,60 +97,6 @@ StorageEntry::~StorageEntry()
 }
 //////////////////////////////////////////////////////////////////////////////////
 //
-/*
-Bool32 StorageEntry::AddItemToStorage(Handle hNewItem, uint32_t wID, uint32_t wNewSize)
-{
-	StorageContents * pCurrent, * New;
-
-	for ( pCurrent = &Contents; pCurrent->GetNext() != NULL; pCurrent = pCurrent->GetNext() )
-	{}
-
-	New      = new StorageContents(hNewItem, wID, wNewSize, NULL);
-	pCurrent->SetNext(New);
-
-	return TRUE;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-Bool32 StorageEntry::DeleteItemFromStorage(Handle Item)
-{
-	StorageContents * pCurrent, * Erase;
-
-	for ( pCurrent = ((Erase = &Contents)->GetNext()); pCurrent != NULL; pCurrent = pCurrent->GetNext() )
-	{
-		if ( pCurrent->GetHandle() == Item )
-		{
-			Erase->SetNext(pCurrent->GetNext());
-			delete pCurrent;
-			return TRUE;
-		}
-
-		Erase = pCurrent;
-	}
-	return FALSE;
-}
-//////////////////////////////////////////////////////////////////////////////////
-//
-Handle StorageEntry::EnumItemContents(Handle Item)
-{
-	StorageContents * pCurrent;
-
-	if ( Item )
-	{
-		for( pCurrent = Contents.GetNext(); pCurrent != NULL; pCurrent = pCurrent->GetNext() )
-		{
-			if ( pCurrent->GetHandle() == Item )
-				if ( pCurrent->GetNext() )
-					return pCurrent->GetNext()->GetHandle();
-				else
-					return NULL;
-		}
-		return NULL;
-	}
-
-	return Contents.GetNext()->GetHandle();
-}
-*/
 //////////////////////////////////////////////////////////////////////////////////
 //
 StorageEntryList::StorageEntryList()

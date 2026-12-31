@@ -101,7 +101,6 @@ for(c=cell_f()->next;c!=cell_l();c=c->next)
             c->flg_new |= c_fn_temp;
             c->vers[0].prob=100;
             }
-            //c=del_cell(c);
         }
     }
 return;
@@ -124,9 +123,6 @@ Bool  tradeCR( cell *c )
    nextc = c->next;
    save_flg = (uchar)nextc->flg;
    if( save_flg & (c_f_dust|c_f_space) ){
-//   if( (save_flg & c_f_space) ||
-//       ( (save_flg & c_f_dust) && (nextc->complist[0].size==1) )
-//     ){
       nextc = c->nextl;
       save_flg = (uchar)nextc->flg;
    }
@@ -309,8 +305,6 @@ int16_t is_square(cell *a)
    case 14:
    case 15:  break;
  }
-//if( !cellsq ) // Oleg
-//    return 0;
  dens = (int16_t)((sumlth*255) / cellsq);
  a->dens = dens/8;  // for calc BOLD
  if (dens > 127)     // too dens - not a sqare
@@ -404,7 +398,6 @@ static int16_t check_TM (cell **first_cell)
   last_at_all=cell_l();
   for (c = *first_cell; c != cell_l(); c = c->next)
   {
-  //	if (c->row+c->h < bottom && c->flg!=c_f_space && c->flg!=c_f_fict)
 	if (c->row+c->h < bottom && (c->flg&c_f_space)!=c_f_space && (c->flg&c_f_fict)!=c_f_fict)
 		 {
 		for (c1=cell_f() /* *first_cell*/; c1 != c; c1 = c1->next)
@@ -578,15 +571,6 @@ static int16_t create_new_bas (cell *first, int16_t cmps)
 		}
 	   }
       }
-/*
-  if (snap_activity('h'))
-     {
-       char sna[12];
-       sprintf(sna,"NoBases %i", no_bases_set);
-       snap_show_text(sna);
-       snap_monitor();
-     }
-*/
 
   if (no_bases_set) return 1;
 	// Check for zone1 & zone2 intersection
@@ -1104,7 +1088,6 @@ static int16_t try_TM (cell **first_cell_ptr, int16_t num)
 	 lbs.Ps  =oPs;
 	 lbs.Psf =oPsf;
 	 lbs.multi_bas=omulti_bas;
-//   language = olang;  // Restore language
 
 	// Restore first & last cell links
 	fc=cell_f();
@@ -1182,11 +1165,6 @@ static void ReRecogComponents (int16_t mode)
 		 c->flg = c_f_bad;
 	   }
 
-/*  comm. 29.3.95 *
-	else       // final re-recognition
-	   if (!c->nvers)
-		c->flg=c_f_dust;
-* */
 	if (c->flg & c_f_symb)
 	   {
 			 c->prevl=prevl;

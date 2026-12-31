@@ -80,9 +80,7 @@ Bool boldshave(cell *C,int16_t method)
  int16_t bd; char df;
  uchar sv[sizeof(D->nvers)+sizeof(D->vers)];
  uchar svf;
-// cell c;
 
- // memcpy (&c,C,sizeof(c));
  memcpy (sv,&C->nvers,sizeof(C->nvers)+sizeof(C->vers));
  svf = (uchar)C->flg;
  shave_st.SHAVE_CELL=C;
@@ -96,7 +94,6 @@ Bool boldshave(cell *C,int16_t method)
  bd=C->bdiff; df = C->difflg & 0xf0;
  del_cell(C);
  C=create_cell(mn,D,(char)bd, df);
- // memcpy (C,&c,sizeof(c));
  memcpy (&C->nvers,sv,sizeof(C->nvers)+sizeof(C->vers));
  C->flg = svf;
  adjust_links(C);

@@ -66,7 +66,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "cricontrol.h"
 #include "crimemory.h"
 /////////////////////////////////////////////////
-//#define RIMAGE_DUMP_ENABLE
 
 #ifdef RIMAGE_DUMP_ENABLE
 #include "PumaMemoryToFileDumper.h"
@@ -87,22 +86,6 @@ RasterProcessor::RasterProcessor()
 	DIBOpeningType   = FALSE;
 	mcLastDIBName[0] = 0x0;
 
-	/*
-#define DecFunction(a) FNCIMAGE##a a; if(!CIMAGE_GetExportData(CIMAGE_FN_##a, &a)) \
-				printf("CIMAGE_GetExportData == FALSE : %-3i,%s \n",a,CIMAGE_GetReturnString(CIMAGE_GetReturnCode()));
-// \
-	DecFunction(GetData);
-	DecFunction(ReplaceData);
-	DecFunction(GetCallbackImage);
-	DecFunction(WriteCallbackImage);
-	DecFunction(WriteDIB);
-	DecFunction(ReadDIB);
-	DecFunction(GetImageInfo);
-	DecFunction(DeleteImage);
-	DecFunction(FreeCopedDIB);
-
-#undef  DecFunction
-  */
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
@@ -135,14 +118,6 @@ Bool32 RasterProcessor::Binarise(char* cDIBIn, char* cDIBOut, uint32_t wFlag, ui
 		return FALSE;
 	}
 
-		/*
-    if ( !SupportedIndexColorImage(mpSourceDIB) )
-    {
-        CloseSourceDIB();
-		SetReturnCode_rimage(IDS_RIMAGE_NOTSUPPORTED_INDEX_COLOR);
-		return FALSE;
-    }
-		*/
 	// создаем новый
 	if ( ! CreateDestinatonDIB(1) )           // create DIB 1 bit per pixel
 	{
@@ -234,7 +209,6 @@ Bool32 RasterProcessor::Rotate(char*  cDIBIn, char*  cDIBOut, int32_t High, int3
 			  mpSourceDIB->GetDIBPtr( &pDIBtoSet )
 			  /*mpSourceDIB->GetDIBHandle(&hDIBtoSet)*/ )
 		{
-//			SetDIB(cDIBOut, hDIBtoSet);
 			WriteDIB(cDIBOut, pDIBtoSet);
 			SetReturnCode_rimage(IDS_RIMAGE_ERR_NO);
 			NoDest = Ret = TRUE;
@@ -278,7 +252,6 @@ Bool32 RasterProcessor::Turn(char*  cDIBIn, char*  cDIBOut, uint32_t wFlag, uint
 	int32_t     NewWidth;
 	int32_t     NewHeight;
 	Bool32    bRet = FALSE;
-	//void *   pSDIB;
 
 	if ( wFlag != RIMAGE_TURN_90 && wFlag != RIMAGE_TURN_270 && wFlag != RIMAGE_TURN_180 )
 	{
@@ -298,13 +271,6 @@ Bool32 RasterProcessor::Turn(char*  cDIBIn, char*  cDIBOut, uint32_t wFlag, uint
 	}
 	NewWidth = ( wFlag == RIMAGE_TURN_180 ? mpSourceDIB->GetImageWidth() : mpSourceDIB->GetImageHeight() );
 	NewHeight = ( wFlag == RIMAGE_TURN_180 ? mpSourceDIB->GetImageHeight() : mpSourceDIB->GetImageWidth() );
-	/*
-	if ( !mpSourceDIB->GetDIBPtr( &pSDIB ) )
-	{
-		SetReturnCode_rimage(IDS_RIMAGE_INVALID_EXTERNAL_DIB);
-		return FALSE;
-	}
-	*/
 	//открываем вертелку
 	if ( !mpTurner )
 	{
@@ -335,30 +301,7 @@ Bool32 RasterProcessor::Turn(char*  cDIBIn, char*  cDIBOut, uint32_t wFlag, uint
 
 
 	// вертим
-	/*
-	if ( !(mp_TurnedDIB = mpTurner->TurnDIB(pSDIB, wFlag)) )
-	{
-		SetReturnCode_rimage(IDS_RIMAGE_CANT_TURN_DIB);
-		return FALSE;
-	}
-	*/
 
-	/*
-	//отписваем новый в контейнер и освобождаем
-	if ( !WriteDIB(cDIBOutt, mp_TurnedDIB) )
-	{
-		SetReturnCode_rimage(IDS_RIMAGE_UNABLE_WRITE_DIB);
-		return FALSE;
-	}
-
-	if ( !mpTurner->FreeDIB(mp_TurnedDIB) )
-	{
-		SetReturnCode_rimage(IDS_RIMAGE_INVALID_EXTERNAL_DIB);
-		return FALSE;
-	}
-
-	mp_TurnedDIB = NULL;
-	*/
 	//отписваем новый в контейнер и освобождаем
 	if ( !CloseDestinationDIB(cDIBOut) )
 	{
@@ -487,28 +430,6 @@ Bool32 RasterProcessor::CloseDestinationDIB(char*  cDIBName)
 		return FALSE;
 	}
 
-	/*
-	while ( mpDestinationDIB )
-	{
-		if ( mpDestinationDIB->DestroyDIB() )
-		{
-			hDIB = NULL;
-		}
-		else
-		{
-			if ( mpDestinationDIB->GetDIBHandle(&hDIB) )
-			{
-				RIMAGEUnlock(hDIB);
-				RIMAGEFree(hDIB);
-			}
-			else
-			{
-				delete mpDestinationDIB;
-				mpDestinationDIB = NULL;
-			}
-		}
-	}
-	*/
 	delete mpDestinationDIB;
 	mpDestinationDIB = NULL;
 
@@ -553,7 +474,6 @@ Bool32 RasterProcessor::CreateDestinatonDIB(uint32_t BitCount)
 
 	if ( !mpDestinationDIB->SetResolutionDPM(wXResolution, wYResolution) )
 	{
-		//return FALSE;
 	}
 
 	if ( !mpDestinationDIB->SetRGBQuad(0, BWQuads[0] ) )

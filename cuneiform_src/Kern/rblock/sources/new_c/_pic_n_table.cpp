@@ -55,22 +55,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 # include <string.h>
-/*# include <crtdbg.h>*/
 
 # include "new_c.h"
 #include "minmax.h"
 #include "roots.h"
 
 /************** External declaration ***********************/
-//extern uchar *CellsPage;
-//extern RPIC_Comp_Rect * pBigLetters;
-//extern int nBigLetters;
 
-//extern Handle logFile_comp;
-
-
-//extern CCOM_comp *pComps;
-//extern int nComps;
 
 //int my_upper, my_left, my_bottom, my_right;
 /***********************************************************/
@@ -84,12 +75,6 @@ Bool32 MyFiltrateOr (int32_t upper, int32_t left, int32_t w, int32_t h)
 	    (upper+h>filter_rc.bottom)&&(left+w>filter_rc.right)) return FALSE;
 	if((upper>=filter_rc.bottom)||(left>=filter_rc.right)||
 	    (upper+h<=filter_rc.upper)||(left+w<=filter_rc.left)) return FALSE;
-	/*
-	if(upper<my_bottom) return TRUE;
-	if(left<my_right) return TRUE;
-	if(upper+h>my_upper) return TRUE;
-	if(left+w>my_left) return TRUE;
-	*/
 
 	return TRUE;
 };
@@ -97,16 +82,10 @@ Bool32 MyFiltrateOr (int32_t upper, int32_t left, int32_t w, int32_t h)
 
 void DeleteRoot(ROOT * lpRoot)
 {
-	//ROOT* pRoot;
 	int32_t nn;
 
-	//for (pRoot = lpRoot; pRoot < pRoots + nRoots; pRoot++)
-	//{
-		//memcpy(pRoot,pRoot+1, sizeof(ROOT));
-	//pRoot =
 		nn = (lpRoot - roots_st.pRoots)/sizeof(ROOT);
 		nn = roots_st.nRoots - nn-100;
-		//nn = nn/2;
 		nn = (roots_st.pRoots+roots_st.nRoots)-lpRoot-1;
 		memmove(lpRoot,lpRoot+1, nn*sizeof(ROOT));
 	//}
@@ -119,8 +98,6 @@ Bool32 DeleteRootsFromPictures (void)
 	CPAGE_page		pPage;
 	CPAGE_block h = NULL;
 	POLY_ block;
-//	int i;
-//	CCOM_comp comp;
 	ROOT * pRoot;
 
 	pPage = CPAGE_GetHandlePage(CPAGE_GetCurrentPage( ));
@@ -136,7 +113,6 @@ Bool32 DeleteRootsFromPictures (void)
 			filter_rc.right  =  block.com.Vertex[1].x;
 			filter_rc.upper  =  block.com.Vertex[1].y;
 			filter_rc.bottom =  block.com.Vertex[2].y;
-			//if(MyFiltrateIn(pRoot -> yRow, pRoot -> xColumn, pRoot -> nWidth, pRoot -> nHeight ))
 			if(MyFiltrateOr(pRoot -> yRow, pRoot -> xColumn, pRoot -> nWidth, pRoot -> nHeight ))
 			{
 				DeleteRoot(pRoot);

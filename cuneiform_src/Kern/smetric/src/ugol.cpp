@@ -65,7 +65,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <stdio.h>
 #include <math.h>
-/*#include <windows.h>*/
 
 #include "smetric.h"
 /*  interface our util  */

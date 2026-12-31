@@ -112,7 +112,6 @@ uchar get_let_tb(uchar);
 void insert_basar(int16_t x1, int16_t x2);
 int16_t  cells_for_base (int16_t base);
 CSTR_rast def_init_cell();
-/*int16_t  multi_hist();*/
 int16_t  same_int(CSTR_rast, uchar);
 void extend_int();
 void cell_bases();

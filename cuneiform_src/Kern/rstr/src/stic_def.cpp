@@ -281,7 +281,6 @@ int16_t stick_center_study (cell *c, s_glue *GLU, int16_t typ_snap )
 {
 int16_t dis_left_brace=0,dis_right_brace=0; /* discrim value for braces   */
 int16_t	dis_slash=0, l_f_sym=0, r_f_sym=0, typ_inc, typ_T;
-///uint16_t	T_2_3, T_skok;			// OLD  typ_Y  for  Y_config
 uint16_t	T_2_3, T_skok_LR;		// OLD  typ_Y  for  Y_config
 int16_t typ,wide,opt,prob,left_mode,right_mode,inc_v;
 int16_t skip_ul,skip_dl,skip_ur,skip_dr;
@@ -334,7 +333,6 @@ prob = ADD_PROB(c) - abs(dy-nc)*20;
 if ( num_of_lines (GL_center, nc, dy, GL_hist_int) && !c_T )
 		{
 		if( typ_snap )
-//////			del_sticks(c,0);	// OLEG:decrease prob for stics
 			del_sticks_F_60(c);	// 05.03.1993
 		return(1);
 		}
@@ -366,16 +364,6 @@ typ=make_center_line (GL_center, (int16_t)(nc-(GL_center[nc-1].len==1)),
 		GL_tab_angle, c_wide, c_T, c_f, c_r,
     &wide, GL_hooks, &inc_v, 1); // with correct
 
-/*********************************************************
-mkma = (tab_angle[0] << 8)  |  (tab_angle[2] & 0xFF);
-mkmb = (tab_angle[3] << 8)  |  (tab_angle[7] & 0xFF);
-mkmc = (tab_angle[8] << 8)  |  (tab_angle[20]& 0xFF);
-mkmd = (tab_angle[21]<< 8)  |  (tab_angle[22]& 0xFF);
-//////mkme = (tab_angle[3] << 8)  |  (tab_angle[7] & 0xFF);
-***********************************************************/
-
-//////mkm1 = typ;
-
 /* ------- center_line, array of hooks, typ inc and wide ready -------- */
 
 			// here was DEBUG_GRAPH
@@ -391,8 +379,6 @@ if( c_slash)
 			// here was DEBUG_GRAPH
 //////typ = study_typ_of_center_line(c,typ_snap,typ,right,dy,prob);
 typ = study_typ_of_center_line (c, typ_snap, typ, GL_right0, dy, prob);
-
-//////mkm2 = typ;
 
 if( typ!=-2 )
 	return( typ );  /* not stick : ret code >0 */
@@ -436,10 +422,6 @@ if (GL_tab_angle[0]!=GL_tab_angle[dy-1]  &&
 				gl_st.GL_cent, dy, GL_tab_angle, 0) >> 1) + 1;
 	}
 
-//////mkm3 = (opt<<8) | wide;
-//////mkm4 = tab_angle[0];
-//////mkm5 = tab_angle[dy-1];
-
 set_stick_char (GL_left0, GL_right0, GL_hooks, dy, dx, opt, wide,
 		(int16_t)(opt - MIN (GL_tab_angle[0], GL_tab_angle[dy-1])),
 		skip_ul, skip_dl, skip_ur, skip_dr,
@@ -477,14 +459,8 @@ if( c_Y || c_T )
 		typ_T = T_roof (&GL_hist_int[s], &GL_left0[s], &GL_right0[s],
 				2, dx);
 		}
-//////	if( !typ_T && wide<<2>dy && wide>4 )		// OLD OLEG;
-//////		typ_T = abris_leap(left,dy,wide<<2);
-//////	if( !typ_T )					// NEW MK 14.01.1993
-//////		typ_T = abris_leap_new (left, right, dy/2, wide);
-//////		typ_T = abris_leap_new (left0, right0, dy/2, wide);
 	}
 else
-//////	typ_T = T_2_3 = T_skok = 0;	// OLD  typ_T = typ_Y = 0 ;
 	typ_T = T_2_3 = T_skok_LR = 0;	// OLD  typ_T = typ_Y = 0 ;
 /* -------------------- TY-sign ready ------------------- */
 
@@ -552,7 +528,6 @@ return(0);   /* normal return */
 static void add_stick_vers_a_posteriory (cell *c,	// 23.11.1993
 		STICK_CHARS *l, STICK_CHARS *r, STICK_SIGNUMS *s)  {
 
-//////int16_t	i, n=c->nvers, num, tmp, c_f=check_let(c,'f');
 int16_t	wid=s->stick_width, dy=s->height, inc=s->inc;
 int16_t	prob_0=c->vers[0].prob, prob_new;
 int16_t	let_0=c->vers[0].let;
@@ -566,9 +541,7 @@ int16_t	let_0=c->vers[0].let;
 	    !l->num_long_flags  &&  !r->num_long_flags)  {
 		prob_new = (l->conc[2] + r->conc[2]) >= ((wid+1)>>1) ?
 			   MIN (prob_0+2, 254) : MAX (prob_0-2, 2);
-//////		add_stick_vers (c, liga_exm, 254);	// ST_TOOLS.C
 		add_stick_vers (c, (char)liga_exm, (uchar)prob_new);
-//////		sort_vers (c);
 		}
 					// NOTA BENE: without TEST of LINEAR;
 
@@ -578,7 +551,6 @@ int16_t	let_0=c->vers[0].let;
 	    dy > 24)
 		add_stick_vers (c, ']', (uchar)MIN (prob_0+2, 254));
 
-//////	sort_vers (c);
 	return;
 }
 /*----------------------------------------------------------------------*/
@@ -588,19 +560,14 @@ int16_t i;
 w <<= 2;
 for(i=0;i<n;i++)
 	if( hist_int[i]>1 || w-(right[i]-left[i])>8 )
-//////		return(FALSE); /* >2 steps or >1 intervals */
 		return (0);	/* >2 steps or >1 intervals */
 
-//////return(TRUE); /* upper layer similar roof        */
 	return (2);	/* upper layer similar roof        */
 }
 /*----------------------------------------------------------------------*/
 static int16_t calc_T_config(int16_t hist_int[],int16_t n,int16_t up_lim,int16_t lev)
 {							// 21.01.1993
 int16_t	i, s;
-//////		It was  n2=n>>1;  (REALLY USED h/4 ???)
-//////	for (s=0,i=1; i<n2; i++)  if (hist_int[i]>2)  s++;	// see T_3
-//////	if (s>0)  return (200 + s);
 
 for(i=0;i<n&&hist_int[i]!=1;i++);  /* upper trash     */
 if( i>up_lim && i>1 )
@@ -630,7 +597,6 @@ return(FALSE);
 #endif
 /*----------------------------------------------------------------------*/
 /* abris 'Y' hav'nt long jumps in upper zone */		// 21.01.1993	MK
-/////static Bool abris_leap_new (uchar left[], uchar right[], int16_t n, int16_t wide)  {
 static uint16_t abris_leap_new (uchar left[], uchar right[], int16_t n, int16_t wide)  {
 							// 17.02.1993
 ////int16_t	i, porog = MAX (wide, 4) << 2, d, dL=0, dR=0;
@@ -638,8 +604,6 @@ int16_t	i, porog = MAX (wide-2, 4) << 2, d, dL=0, dR=0;
 		// NOTA BENE: left,right - MASTAB.4 (*4),  wide - MAST.1 (sic!)
 
 	for(i=1; i<n; i++)  {
-//////	    if ( (dd = left[i+1] - left [i])  > porog)  return (dd>>2);
-//////	    if ( (dd = right[i] - right[i+1]) > porog)  return (dd>>2);
 	    if ( (d = left[i+1] - left [i])  > dL)  dL = d;
 	    if ( (d = right[i] - right[i+1]) > dR)  dR = d;
 	    }
@@ -684,7 +648,6 @@ switch(typ)
 			(!(c->cg_flag&c_cg_noenv)))  N_lines = env->nl; **/
 		    if (tenv(c))
 		       N_lines = c->env->nl;    // 18.02.1994
-//////		    if (N_lines<2)  		// 08.07.1993
 		    if (N_lines<=2)  {		// 09.03.1993
                         if( typ_snap )
 				del_sticks(c,0);
@@ -714,7 +677,6 @@ switch(typ)
 	case 1 :                                /* find '('                */
 			// here was DEBUG_GRAPH
 		if( typ_snap )  {
-//////			del_sticks_OLD (c, 0);	/* decrease prob for stics */
 			del_sticks (c, '(');	// 21.10.1993
 			if( !(c->cg_flag&c_cg_cut) )  {
 				prob =  cut_by_pos(c,'(',prob,1,1) ;
@@ -728,7 +690,6 @@ switch(typ)
 	case 2 :                                /* find ')'                */
 			// here was DEBUG_GRAPH
 		if( typ_snap )  {
-//////			del_sticks_OLD (c, 0);	/* decrease prob for stics */
 			del_sticks (c, ')');	// 21.10.1993
 			if( !(c->cg_flag&c_cg_cut) )  {
 				prob =  cut_by_pos(c,')',prob,1,1) ;
@@ -801,7 +762,6 @@ if( dx>=3 )
 	    n_2 = dy - 2;
 	    porog = dx / 4;	// NB: realy 3/4: right FROM ZERO ON RIGHT !
 	    for (i=0; i<n_2; i++)
-//////		if ((right1[i]+left1[i]) < porog)  { *dis_l = 44; return; }
 		if ((right1[i]+left1[i]) < porog)  { *dis_l = 70; return; }
 	    }
 /*......................................................................*/
@@ -875,12 +835,7 @@ int16_t	k, max_negat_left=0, max_negat_right=0;	// 09.12.1993
 opt = MAX (tab_angle[0], tab_angle[dy-1]);	// NB: NO VERY GOOD !!!
 for (i=0; i<dy; i++) {	/* dilate (step=4) and shift (inc = tab_angle) */
 	if ( left[i]!=0xFF )  {
-		/******************************	BEFORE 09.12.1993
-		left[i] <<= 2;
-		left[i]  = opt + left[i] - tab_angle[i];
-		****************************************/
 		k = opt + (left [i] << 2) - tab_angle [i];	// 09.12.1993
-//////		if (k<0)  k = 0;	// NEGAT CASE (It is possible !!!!!!)
 		if (k<0)  if (max_negat_left>k)  max_negat_left = k;
 		left [i] = (uchar)k;
 		}
@@ -888,12 +843,7 @@ for (i=0; i<dy; i++) {	/* dilate (step=4) and shift (inc = tab_angle) */
 		left[i] = (uchar)opt;  /* empty string */
 
 	if ( right[i]!=0xFF )  {
-		/******************************	BEFORE 09.12.1993
-		right[i] = (dx - 1 - right[i]) << 2;
-		right[i] = opt + right[i] - tab_angle[i];
-		****************************************/
 		k = opt + ((dx - 1 - right[i]) << 2) - tab_angle [i];
-//////		if (k<0)  k = 0;	// NEGAT CASE (It is possible !!!!!!)
 		if (k<0)  if (max_negat_right>k)  max_negat_right = k;
 		right [i] = (uchar)k;
 		}
@@ -946,7 +896,6 @@ return(ret);
 /*----------------------------------------------------------------------*/
 //////	make_center_line - see STIC_MAK.C ////////////////////////////////
 /*----------------------------------------------------------------------*/
-//////	static int16_t inc_periods[LIMIT_HEIGHT];	### NB: It was HERE !!!!!!
 /*----------------------------------------------------------------------*/
 			// here was DEBUG_GRAPH
 /* make left and right abris and array of center of intervals  */
@@ -1066,54 +1015,6 @@ return(n);
 			// here was DEBUG_GRAPH
 /*-----------------------------------------------------------------------*/
 /* if abris(fun[0:n-1]) is arc curve(w-limit wide) return 1 else return 0  */
-/*static int16_t abris_convexity(uchar fun[],int16_t n,int16_t w)
-{
-uchar i,ff,fo,imin,num,minim,eq;
-
-minim = find_minimum( fun, n, &imin );
-
-if( w>0 )
-	{
-	i=n>>2;
-	if( (imin<i || imin>(n-i)) )
-		return(0) ;
-	}
-else if( imin==0 || imin==n-1 )
-	return(0);
-
-for(eq=num=0,fo=fun[0],i=1;i<imin;i++)
-	{
-	ff=fun[i];
-	if( ff>fo )
-		num++;
-        if( ff==fo )
-		eq++;
-	fo=ff;
-	}
-
-
-for(fo=fun[imin],i=imin+1;i<n;i++)
-	{
-	ff=fun[i];
-	if( ff<fo )
-		num++;
-	if( ff==fo )
-		eq++;
-	fo=ff;
-	}
-if( w>0 )
-	{
-	w>>=1;
-	if( !w ) w=2;
-	if( (fun[0]-minim + fun[n-1]-minim)<=2*w )
-		return(0);
-	}
-
-if( w>0 )
-	return( num==0 && eq*4<n*3 );
-else
-	return (num<3) ;
-}*/
 /*----------------------------------------------------------------------*/
 /* simple rule for defined number of sticks in c_comp   */
 static int16_t num_of_lines(center_interval center[],int16_t nc,int16_t dy,int16_t hist[])

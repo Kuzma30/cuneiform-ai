@@ -59,9 +59,6 @@
 #include "resource.h"
 #include "ced_struct.h"
 #include "cedint.h"
-//#include "mymem.h"
-//#include "edfile.h"
-//#include "edext.h"
 
 
 

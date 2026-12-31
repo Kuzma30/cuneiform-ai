@@ -81,8 +81,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   #include "speldefs.h"
   #include "spelfunc.h"
   #include "udicfunc.h"
-//  #include "iolib.h"
-//  #include "status.h"
   #include "lang.h"
   #include "tigeremulate.h"
 
@@ -148,12 +146,6 @@ for(i=0;i<num;i++)
 return;
 }
 
-//Bool ispermitted (uchar a)
-//{
-// if ( isalpha (a))                   return TRUE;
-// if ( a == '\'')                     return TRUE;
-//                                     return FALSE;
-//}
 
 /* ------------------------------------------------------------------ */
 // 08-13-93 07:26pm, Mike

@@ -83,7 +83,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 thread_local extern uint16_t run_options;
 
 /*********************************/
-//CPAGE_block hBlocksAfterFirstExtraction = NULL;
 
 thread_local static Bool bOptionForceOneColumn      = FALSE;
 thread_local LayoutParams lt_par;
@@ -108,7 +107,6 @@ void LT_FreeAllData (void)
     PageMatrixFreeData ();
     CompsFreeData ();
     IntervalsFreeData ();
-//    InclinesFreeData ();
     RootsFreeData ();
 
 
@@ -122,7 +120,6 @@ i=0; i=i;
 
 
     if (roots_st.nRoots == 0)
-        //ErrorInternal ("Page is empty");
 		return;
 
     blocks_st.nNextBlockNumber = FIRST_REGULAR_BLOCK_NUMBER;
@@ -141,22 +138,11 @@ i=0; i=i;
     InitialBreakingProceed ();
 
 
-//    InclinesAccount ();
     RotatePageToIdeal ();
-//    InclinesFreeData ();
     RootStripsCalculate ();
 
 
     BlocksExtract ();
-	//BlockAnalyse();
- /*    Pit 09-27-94 03:42pm
-    new_picture(3,5,300,500);
-    del_picture(0);
-    new_picture(300,500,100,100);
-
-    BlocksExtract ();
-
-*/
     BlocksBreak ();
 
 
@@ -201,7 +187,6 @@ void PageStrings1 (void)
 
     if (roots_st.nRoots == 0)
 		ErrorEmptyPage();
-//        ErrorInternal ("Page is empty");
 
     blocks_st.nNextBlockNumber = FIRST_REGULAR_BLOCK_NUMBER;
 
@@ -209,9 +194,7 @@ void PageStrings1 (void)
     CalculatePageParameters ();
 
 
-//    InclinesAccount ();
     RotatePageToIdeal ();
-//    InclinesFreeData ();
     RootStripsCalculate ();
 
     for (i = 0; i < roots_st.nRoots; i++)
@@ -219,7 +202,6 @@ void PageStrings1 (void)
 
 
     BlocksExtract ();
-	//BlockAnalyse();
 
 }
 
@@ -242,59 +224,9 @@ void LayoutPart1 (void)
         PageLayoutPart1 ();
 
 // маркируются ROOTы попадающие в ячейки таблиц
-    //DDD SheetsCorrectRoots(); // Piter 08-17-95 07:29pm
     BlocksExtract ();
-	//BlockAnalyse();
 
 
 }
 
 /**********************************************/
-/*
-void PageLayout(void);
-
-void main (int nArgc, char **pArgv)
-{
-    int  i;
-    int nFilesDefined = 0;
-    char *p;
-
-    for (i = 1; i < nArgc; i++)
-    {
-        if (*pArgv[i] == '-')
-        {
-            for (p = pArgv[i] + 1; *p; p++)
-                switch (*p)
-                {
-                    case 'h':
-                        printf (szHelpText);
-                        exit (0);
-                    default:
-                        fprintf (stderr, "Bad option: \"%s\"\n%s\n",
-                                pArgv [i], szQuickHelpText);
-                        exit (-1);
-                        break;
-                }
-        }
-        else
-        {
-            switch (nFilesDefined)
-            {
-                case 0:
-                    strcpy (szRootsFilename, pArgv [i]);
-                    nFilesDefined++;
-                    break;
-
-                default:
-                    fprintf (stderr, "Unnecessary filename: \"%s\"\n%s\n",
-                                pArgv [i], szQuickHelpText);
-                    exit (-1);
-            }
-        }
-    }
-
-    RootsLoadFile (szRootsFilename);
-    PageLayout ();
-    exit (0);
-}
-*/

@@ -54,12 +54,9 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-//#define _SAVE_INVALID_CLU_
-
 #include <stdlib.h>
 #include <string.h>
 #include <memory.h>
-/*#include <io.h>*/
 
 
 #include "struct.h"
@@ -69,10 +66,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "cstr.h" // OLEG
 #include "fon.h"
 #include "std.h"
-//#include "linear.h"
 
 #include "msk.h"
-//#include "r35.h"
 #include "leo.h"
 #include "ctb.h"
 #include "linutil.h"
@@ -456,7 +451,6 @@ Bool32 RecogLEO(RecRaster *Rs,uchar Language,UniVersions *Us)
     LEOSetupPage(&ps);
 
     LEORecogPrintChar(&ro);
-    //        memcpy(Vs,&ro.recResults,sizeof(RecVersions));
     if( Us->lnAltCnt )
     {
         c = Us->Alt[0].Liga     ;

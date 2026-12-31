@@ -57,11 +57,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <stdio.h>
 #include "globus.h"
 #include "struct.h"
-//#include "func.h"
 #include "v1comp.h"
 #include "seglines.h"
 struct main_memory_str; using Ecom = main_memory_str;
-//#include "status.h"
 #include "msgerr.h"
 #include "excstate.h"
 

@@ -82,8 +82,6 @@ thread_local extern uchar *letters_pidx_table;  // 512
 
 
 
-//int16_t           pen_up;         // for otladka 't' in St_tools.c
-
 
 thread_local CSTR_line     lin_str=(CSTR_line)NULL;     // pass3.c only
 
@@ -171,9 +169,6 @@ void get_b_lines(cell *C, B_LINES *bas)
      dif = C->bdiff;
      if (C->difflg & (c_db_down + c_db_up))
 	 {
-//       if (C->difflg & c_db_up)   dif --;     // restore proper
-//       else          dif ++;     // base diff without corrections
-//   // Nick - 16.03.2001 - accord to  set c_db_up,down !
        if (C->difflg & c_db_up)   dif ++;     // restore proper
        else          dif --;     // base diff without corrections
 	 }
@@ -271,7 +266,6 @@ int16_t is_english(uchar ch)
 {
 return (ch >= 'a' && ch <= 'z')||(ch >= 'A' && ch <= 'Z')||
        (
-//	   ch>=ligas_beg && ch<=ligas_end &&
 	   is_liga(ch) &&  // 14.09.2000 E.P.
 
 	   ch!=liga_exm && ch!=liga_qm )
@@ -706,7 +700,6 @@ int16_t if_dust(cell *C)
  // MUST request local BASELINES !!!!!!!!!!!!!!
  rb = 0;
  wps = def_locbas(C);
- /////////  931230 if (5*C->h > 3*wps) rb |= 16;    // indicate LARGE
  w1=(C->row - lbs.minrow)-lbs.bbsm-C->bdiff;
  if (w1 >= 0)
   rb |= 1;

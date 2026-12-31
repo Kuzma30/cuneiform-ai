@@ -57,7 +57,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
-/*#include <io.h>*/
 #include <ctype.h>
 
 #define PC_TYPE 0
@@ -73,7 +72,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "leo_func.h"
 
 thread_local uchar leo_alpha_type, prn_roma_regim;
-//extern int nNdxHei;
 extern int32_t   GLU_all,
         GLU_rus ,
         GLU_dig ,
@@ -134,8 +132,6 @@ if( v->lnAltCnt>1 && v->Alt[0].Prob==v->Alt[1].Prob )
 		}
 	if( n1>n0 )
 		{
-        //a0.Code=c1;
-		//a1.Code=c0 ;
         v->Alt[0]=a1;
 		v->Alt[1]=a0;
 

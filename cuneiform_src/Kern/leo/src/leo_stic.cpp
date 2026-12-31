@@ -328,7 +328,6 @@ v->lnAltMax=REC_MAX_VERS;
 slash_level = leo_current_slash_level();
 level_1=leo_current_1_level();
 inc =  abs(leo_get_global_incline());
-//simple_st=0;
     if( ret>slash_level )
                 {
                 if( !nose_1 )
@@ -703,7 +702,6 @@ if( ( (n==1 && (w*4<=h*3||!nIsPrint)) || (n==2 && w*2<=h) ) &&   lpool)
             return TRUE;
             }
 
-//        if( alphabet['|'] )
           if( leo_alpha_type!=ALPH_DIG )
             {
             r.Alt[r.lnAltCnt].Code='|';
@@ -778,11 +776,9 @@ if( ( (n==1 && (w*4<=h*3||!nIsPrint)) || (n==2 && w*2<=h) ) &&   lpool)
         return FALSE;
     if( rstick==4 )
         {
-//        Bool32 reg_lat=TRUE;
         r.lnAltCnt=0;
         r.lnAltMax=REC_MAX_VERS;
 
-        //if( alphabet[(uchar)'|'] )
         if( leo_alpha_type!=ALPH_DIG )
             {
             r.Alt[r.lnAltCnt].Code='|';
@@ -807,27 +803,6 @@ if( ( (n==1 && (w*4<=h*3||!nIsPrint)) || (n==2 && w*2<=h) ) &&   lpool)
             r.Alt[r.lnAltCnt].Method=REC_METHOD_FINAL;
             r.lnAltCnt++;
             }
-/*
-        if( alphabet['l'] )
-            {
-            r.Alt[r.lnAltCnt].Code='l';
-            r.Alt[r.lnAltCnt].Prob=0;
-            r.Alt[r.lnAltCnt].Method=REC_METHOD_FINAL;
-            r.Alt[r.lnAltCnt].CodeExt=0;
-            r.lnAltCnt++;
-            reg_lat=TRUE;
-            }
-
-        if( alphabet['t'] )
-            {
-            r.Alt[r.lnAltCnt].Code='t';
-            r.Alt[r.lnAltCnt].Prob=0;
-            r.Alt[r.lnAltCnt].Method=REC_METHOD_FINAL;
-            r.Alt[r.lnAltCnt].CodeExt=0;
-            r.lnAltCnt++;
-            reg_lat=TRUE;
-            }
-*/
         if( DIFStick_expert( (int16_t)w, (int16_t)h, (uchar*)lpool, &r ))
             {
             if( prn_roma_regim )
@@ -837,13 +812,6 @@ if( ( (n==1 && (w*4<=h*3||!nIsPrint)) || (n==2 && w*2<=h) ) &&   lpool)
                     r.Alt[c].Code='I';
                 }
             leo_sort_vers_prob( &r );
-/*
-            if( reg_lat && memchr("tl",r.Alt[0].Code,2) && r.Alt[0].Prob<230 )
-                {
-                leo_kill(&r,"tl");
-                leo_sort_vers_prob( &r );
-                }
-*/
             if( w*2<=h && r.Alt[0].Prob>200 || w<h && r.Alt[0].Prob>220 )
                 {
 

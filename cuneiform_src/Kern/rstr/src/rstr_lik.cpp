@@ -73,7 +73,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "pagestate.h"
 
 
-//extern Bool  FlagRestDust;
 void   save_dust(void);
 void   restore_dust(void);
 
@@ -277,7 +276,6 @@ void interdif(cell *P, cell *N, cell *B1)
    else
      B1->bdiff=(char)wdp;
  }
-// if (abs(B1->bdiff) < 2)
 if(lbs.Ns1+lbs.Ns2 > 0 && B1->bdiff != 0) smart_diff( B1 ); // Valdemar
 if (abs(B1->bdiff) < 2 && language != PUMA_LANG_RUSSIAN) // Valdemar
   {
@@ -324,33 +322,17 @@ thread_local static int16_t  top, bot, db, bs1, bs2, bs3, bs4;
 // large below b1     (prorated to (b2-b1)/8; /6 /4
 // static unsigned char ptu1138[9]={0,0,12,24,54,96,140,180,240};
    thread_local static unsigned char ftu1138[9]={0,0,0,12,24,44,76,120,180};
-// static unsigned char ptu1136[9]={0,12,36,128,240,240,240,240};
    thread_local static unsigned char ftu1136[9]={0,0,12,26,100,180,240,240};
-// static unsigned char ptu1130[9]={0,12,48,240,240,240,240};
    thread_local static unsigned char ftu1130[9]={0,0,12,28,180,240,240,240};
 // small above b2     (prorated to (b2-b1)/8
-/*****************
-// static unsigned char ptu2138[9]={0,12,80,180,240,240,240,240};
-   static unsigned char ftu2138[9]={0,0,12,60,180,240,240,240};
-// static unsigned char ptu2136[9]={0,12,128,240,240,240,240,240};
-   static unsigned char ftu2136[9]={0,0,12,80,180,240,240,240};
-// static unsigned char ptu2135[9]={0,12,48,240,240,240,240,240};
-   static unsigned char ftu2135[9]={0,0,12,28,140,240,240,240};
-****************/
-// static unsigned char ptu2138[9]={0,12,50,180,240,240,240,240};
    thread_local static unsigned char ftu2138[9]={0,0,12,60,180,240,240,240};
-// static unsigned char ptu2136[9]={0,12,80,140,240,240,240,240};
    thread_local static unsigned char ftu2136[9]={0,0,12,80,140,240,240,240};
-// static unsigned char ptu2135[9]={0,12,48,240,240,240,240,240};
    thread_local static unsigned char ftu2135[9]={0,0,12,28,140,240,240,240};
 
-// static unsigned char ptu12[8]={0,20,100,240,240,240,240,240};
    thread_local static unsigned char ftu12[8]={0,20,100,240,240,240,240,240};
 // too small: prorated to Ps/16
 // static unsigned char ptu22[8]={0,0,12,36,72,128,180,240};
    thread_local static unsigned char ftu22[8]={0,0,12,36,72,128,180,240};
-// static unsigned char ptu3[8]={112,48,16,0,0,0,0,0};
-//   static unsigned char ftu3[8]={48,16,0,0,0,0,0,0};
 thread_local static unsigned char ftu3[6][4] =
 // 't' penalty depends on j=(b2-b1) and i=(b2-top)
  {  0,0,0,0,
@@ -361,16 +343,10 @@ thread_local static unsigned char ftu3[6][4] =
     48,16,0,0
  };
 
-// static unsigned char ptu4[8]={112,80,20,0,0,0,0,0};
    thread_local static unsigned char ftu4[8]={80,20,0,0,0,0,0,0};
-// static unsigned char ptd1[8]={0,0,20,40,80,100,140,240};
-// 940329   static unsigned char ftd1[8]={0,0,0,20,40,80,100,140};
    thread_local static unsigned char ftd1[8]={0,0,0,20,40,60,80,140};
-// static unsigned char ptd2[8]={0,0,0,0,20,40,60,80};
    thread_local static unsigned char ftd2[8]={0,0,0,0,20,40,60,80};
-// static unsigned char ptd3[8]={240,100,20,0,0,0,0,0};
    thread_local static unsigned char ftd3[8]={240,100,20,0,0,0,0,0};
-// static unsigned char ptd6[8]={0,0,20,80,120,140,240,240};
    thread_local static unsigned char ftd6[8]={0,0,0,20,60,100,120,240};
 
 // The penalties are applied to the weight; 0: they are too high.
@@ -504,7 +480,6 @@ static bool pen_upper_f(const cell *C, uchar chr, uchar dflag, int16_t up, int16
     }
     if (lbs.Nb2<=0)
     {
-      //if (bbsm <= top)  pen_up=120;
       if ((b3-(b3-b1)*2/5) <= top) pen_up=120;
       break;
     }
@@ -517,7 +492,6 @@ static bool pen_upper_f(const cell *C, uchar chr, uchar dflag, int16_t up, int16
     }
     j=b2-b1;
     i = -i;
-    //93.01.27if (i && (dflag & c_df_round)) i--;
     if (i < 2) break;
     // if (i==2)
     // { pen_up = 12; break; }
@@ -544,10 +518,8 @@ static bool pen_upper_f(const cell *C, uchar chr, uchar dflag, int16_t up, int16
     // 93.01.27
     if ((dflag & c_df_round)  && (i > 1))
     {
-    ///  && (pen_up >= 20)) pen_up -= 20;
       pen_up = (pen_up + pen_upr) /2;
     }
-    //// if ((pen_up >= 20) && (dflag & c_df_round)) pen_up -= 20;
     break;
 
     case 3:
@@ -558,8 +530,6 @@ static bool pen_upper_f(const cell *C, uchar chr, uchar dflag, int16_t up, int16
        i=cpsf(b2+bsi-top);
        if (i < 0) return false;
      }
-    // if ((i < 8) && ((b2-b1) > 3))
-    //   pen_up=ftu3[i];
     j = b2-b1;
     if (i <= 3)
     { int j1;
@@ -567,7 +537,6 @@ static bool pen_upper_f(const cell *C, uchar chr, uchar dflag, int16_t up, int16
       if (j1 < 0) j1 = 0;	// b2 above b1: not a row of the table
       pen_up=ftu3[j1][i];
     }
-    //if ((Nb1>0) && (j > 4) && (top <= (b1+2)))
     if ((lbs.Nb1>0) && (j > 5) && (top <= (b1+2)))
       pen_up+=4;   /* prevent too tall 't'  */
     break;
@@ -588,7 +557,6 @@ static bool pen_upper_f(const cell *C, uchar chr, uchar dflag, int16_t up, int16
     case 5:   // 'g'
      if (lbs.Nb2<=0)
      {
-       //if (bbsm <= top)  pen_up=120;
        if ((b3-(b3-b1)*2/5) <= top) pen_up=120;
        if (b1-top >= 1) pen_up=4;
        break;
@@ -659,7 +627,6 @@ thread_local static unsigned char ptu1136[9]={0,12,36,128,240,240,240,240};
 thread_local static unsigned char ptu1130[9]={0,12,48,240,240,240,240};
 // small above b2     (prorated to (b2-b1)/8
 thread_local static unsigned char ptu2138[9]={0,12,50,180,240,240,240,240};
-//static unsigned char ptu2136[9]={0,12,80,140,240,240,240,240};
 thread_local static unsigned char ptu2136[9]={0,12,70,120,240,240,240,240};
 thread_local static unsigned char ptu2135[9]={0,12,48,240,240,240,240,240};
 
@@ -667,9 +634,7 @@ thread_local static unsigned char ptu2135[9]={0,12,48,240,240,240,240,240};
 thread_local static unsigned char ptu12[8]={0,20,100,240,240,240,240,240};
 // too small: prorated to Ps/16
 thread_local static unsigned char ptu22[8]={0,0,12,36,72,128,180,240};
-// 940123 TRY TO: static unsigned char ptu22[8]={0,0,36,80,128,180,220,240};
 thread_local static unsigned char ptu22p[8]={240,180,120,96,64,32,0,0};
-/////////  static unsigned char ptu3[8]={112,48,16,0,0,0,0,0};
 thread_local static unsigned char ptu3[6][4] =
 // 't' penalty depends on j=(b2-b1) and i=(b2-top)
  {  0,0,0,0,
@@ -884,7 +849,6 @@ static bool pen_upper_u(const cell *C, uchar chr, uchar dflag, int16_t up, int16
     // 93.01.27
     if ((dflag & c_df_round)  && (i > 1))
     {
-    ///  && (pen_up >= 20)) pen_up -= 20;
       pen_up = (pen_up + pen_upr) /2;
     }
 #endif
@@ -925,7 +889,6 @@ static bool pen_upper_u(const cell *C, uchar chr, uchar dflag, int16_t up, int16
     case 5:   // 'g'
      if (lbs.Nb2<=0)
      {
-       //if (bbsm <= top)  pen_up=120;
        if ((b3-(b3-b1)*2/5) <= top) pen_up=120;
        if (b1-top >= 1) pen_up=4;
        break;
@@ -990,14 +953,6 @@ int16_t cut_by_posu(cell *C, uchar chr, int16_t wp, uchar flg, uchar arg)
      if (chr=='p') { pen_up = 24; return penalized(wp, pen_dn+pen_up, arg); }
      // smalls are forbidden
      if (let_linshape[chr] & 8) pen_up = 140;   // small - penalize deadly
-    /*******************************************
-     // 940125  not too small
-      i = b3-top;   // compare to Ps
-      if (i < 0) goto cut;
-      i = i*8/Ps;
-      if (i <= 7)
-        pen_up=ptu22p[i];
-    **********************************************/
      return penalized(wp, pen_dn+pen_up, arg);
    }
    bsi=0;
@@ -1130,7 +1085,6 @@ void all_cell_levcut(int16_t arg) // Valdemar makes func global
   if (!(C->flg & c_f_let)) continue;
   if ( arg &&
        (C->nvers==1) &&
-       // 940114 (MEMCHR("4ERAFMdbm",C->vers[0].let,9)) &&
                  (memchr("4ERAFMbm",C->vers[0].let,8)) &&
        ( cell_is_BOX_solid(C) > 31500) )
      { C->vers[0].prob &= 0xfe; C->difflg |= c_db_solid; continue; }
@@ -1204,11 +1158,9 @@ static void all_cell_ledust()
  while ((C=C->nextl)->nextl)
  {
    cell *wc;
-   //  if (if_dust(C) & 7)    931229: not large:
    df = if_dust(C);
    if ((df & 7) && ((df & 16) == 0))
    {
-//     trans_total++;
      lbs.let_to_dust = 1;
      C->flg = c_f_dust;
 ////// 93.08.19  No more RQDOT
@@ -1225,27 +1177,21 @@ static int16_t dust_to_let()
  {
  int16_t n;
  cell *c,*cn, *cp;
- // glsnap('d',cell_f()->next,"dust_to_let beg");
  for (n=0,c=(cell_f())->next; c->next!=NULL; c=c->next)
  {
    if (c->env && (c->env)->large&ch_underlined)
    {
      cp=c->prev;
      cn=c->next;
-     //n+=shaving_let(c); // OLEG : need tunning
      c=cp->next;
      if (c==cn)  //  nothing brought by shaving
       { c = cp; continue; }
    }
    if (c->flg & c_f_dust)   // brought as dust
    { int16_t wr;
-     //   if (((wr=if_dust(c)) & 7) == 0)  931229 -- or LARGE
      if ((((wr=if_dust(c)) & 7) == 0) || (wr & 16))
      // not posed as dust, not sized as small dust
      {
-       //if (wr & 8)    // not sized as large - retain as dust
-       //  continue;   // LARGE ??? -- maybe, use some other method ??
-       // eliminate as dust; if "inside" -- bring as letter
        if (((wr=c->row - lbs.minrow + c->h/2) <= lbs.bbs1) || (wr >= lbs.bbs4))
          continue;   // outside the line - not to be letter
        // AL 940411
@@ -1259,7 +1205,6 @@ static int16_t dust_to_let()
      }
    } // if dust
  }   // for cells
- // glsnap('d',cell_f()->next,"dust_to_let end");
  return n;
  }
 

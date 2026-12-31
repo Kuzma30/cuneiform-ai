@@ -71,21 +71,16 @@ void *	myAlloc(size_t stAllocateBlock)
 {
 	char * mem = NULL;
 
-//#ifdef _DEBUG
-
 	mem = (char *)malloc(stAllocateBlock);
 	if(!mem)
 		SetReturnCode_puma(IDS_ERR_NO_MEMORY);
-//#endif
 
 	return mem;
 }
 //####################################
 void	myFree(void * mem)
 {
-//#ifdef _DEBUG
 	free(mem);
-//#endif
 }
 
 

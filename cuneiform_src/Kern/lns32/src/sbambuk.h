@@ -99,8 +99,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	#	include "paraline.h"
 	#endif
 
-//	#define V_FLT_LEN  (int)16
-
 
 /*
 * TBlackSeg **********************************************
@@ -162,7 +160,6 @@ RowSegmentTable( BHandle max_members, BEntry max_entries ):
 Bool isOk( void )
 	{
    	return (HugeEntryListTable< TBlackSeg >::isOk());
-		//return (EntryListTable< TBlackSeg >::isOk());
 	};
 
 	/** horisontal building routines **/
@@ -201,12 +198,6 @@ void addHorisontal( int32_t left, int32_t right )
             bs.dashHandle = NULLBHandle;
             bs.nLower = NULLBHandle;
             //========================= 06-21-95 02:27pm ======================
-            /**
-				THIS[new_member].left = left;
-				THIS[new_member].right = right;
-				THIS[new_member].dashHandle = NULLBHandle;
-				THIS[new_member].nLower = NULLBHandle;
-             **/
 			};
 
 	/** vertical building routines **/

@@ -62,9 +62,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <memory.h>
 #include <string.h>
 #include <stdlib.h>
-/*#include <io.h>*/
 #include <fcntl.h>
-/*#include <sys\stat.h>*/
 
 Bool32 BadCluster(InfoCluster *infoC);
 
@@ -423,7 +421,6 @@ static int TestSymbolGood(  Nraster_header *rh,
    }
 
    if( xmove <= 1 ) // find more-less same cluster
-	//   return nClus[i];
 		return i+1;
   }
 
@@ -660,15 +657,6 @@ int TestIntersectFields(int count,FONTFIELD *f1,InfoCluster *infoC)
       for(j=i+1;j<count;j++)
 	  {
 		  // разных кеглей ?
-/*       if(f1[i].testField==0 && f1[j].testField==0)
-          continue;
-       if(f1[i].sBig > 0 && f1[j].sBig > 0 &&
-		  abs( f1[i].sBig - f1[j].sBig ) > 2 )
-          continue;
-       if(f1[i].sLit > 0 && f1[j].sLit > 0 &&
-		  abs( f1[i].sLit - f1[j].sLit ) > 2 )
-          continue;
-*/
        TestCommonFields(f1+i,f1+j,infoC);
 	  }
 	}

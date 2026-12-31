@@ -70,8 +70,5 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
    /* Can be called without LC_Init() & LC_Done() */
 
-// RectsArray*    LC_LookForRects( LinesTotalInfo* lti );
-// ChBxArray*     LC_LookForCheckBoxes( LinesTotalInfo* lti );
-
 
 #endif

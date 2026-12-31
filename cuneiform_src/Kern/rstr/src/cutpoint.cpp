@@ -83,7 +83,6 @@ static void regmin(char);
 static void make_limits();
 static void findbotbnd();
 static int16_t bot_serif(char);
-// static int16_t verifh(pchar,char,CHAR);
 static int16_t walltest(int16_t,int16_t,int16_t,int16_t,int16_t);
 static int16_t middle_puso(char);
 static int16_t lower_gap(char);
@@ -91,7 +90,6 @@ static void lower_pen(char);
 static void findtopbnd();
 static int16_t top_serif(char);
 static int16_t upper_gap(char);
-// static int16_t lower_gap2(char);
 static void define_cat(struct extrem_elem *,char);
 static void make_func();
 static int16_t make_extrem(pchar,struct extrem_elem *);
@@ -395,7 +393,6 @@ static int16_t scamin(int16_t a,int16_t d,int16_t r)
  }
 
 static void regmin(char c)
-// cut in x=bestx, method=c;
  {
  int16_t v, line_num; char rept, full, w, wx, ww, dh, h, vr;
  struct info_elm *inf;
@@ -1325,7 +1322,6 @@ int16_t Alik_cut_points(int16_t width,int16_t height,uchar *r,struct cut_elm *an
  t_line_ptr=c_boxln(t_comp_ptr);                  // box presentation of a component ->  line presentation of the component
  if ((i=(char)make_graph()) <= 0 && width<20)  return i;        // make graph of shortened lines for  turned raster
 
- //Alik_define_cut_points((pchar)ForRaster1,&oct[1],width,height,row);
  RCUTP_SetBL_for_CutPoints(lbs.minrow,lbs.bbs1,lbs.bbs2,lbs.bbs3,lbs.bbs4,lbs.Nb1,lbs.Nb2,lbs.Nb3,language);
  RCUTP_CutPoints((uchar*)((pchar)rmem.raster1), &oct[1], width, height, row);
 
@@ -1362,8 +1358,6 @@ MN  *cut_rast(puchar r,int16_t width, int16_t height,int16_t upper, int16_t left
 	if (flg)
 		memset (svp,0,16);
 
-	// if (flg != 0)                       // to store pattern for full cuts
-	//   for (i=0; i<16; i++) svp[i]=0;
 	cpos->flag = 0;
 	totc = 0;
 
@@ -1473,12 +1467,6 @@ MN  *cut_rast(puchar r,int16_t width, int16_t height,int16_t upper, int16_t left
 					if (r1<0)
 						r1=r0;
 				}
-				//  Commented by Le, 12-02-94 11:58am.
-				//   else            // interval ended or not started yet
-				//     if (r1>=0)    // not a contigious interval
-				//        f1 |= 2;   // interval end
-				//
-				// Instead:
 				else
 					if (f1 &1)      // if was.
 					{

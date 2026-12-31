@@ -150,7 +150,6 @@ int16_t Razmaz(uchar *bSource, uchar *bDest, int16_t xbyte, int16_t xbit, int16_
 			*b1 = 0;
 	}
 
-	// if(!fat)
 	fat = VeryFat(bSource, xbit, yrow, xbyte);
 
 	// ���㫨� ��᫥���� ��ப� '⮫�⮣�'

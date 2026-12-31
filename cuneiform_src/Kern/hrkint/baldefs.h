@@ -126,8 +126,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    int16_t ps, b1, b2, b3, b4;
    int16_t n1, n2, n3, n4;
    uchar fl_def;
-//   uchar fl_ext;
-//   cell *c1, *c2, *cf1, *cf2;
  } BAL_bas_ln;
 
 #endif

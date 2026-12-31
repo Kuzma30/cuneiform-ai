@@ -179,23 +179,6 @@ PumaBool PUMA_XClose(void);
 PumaBool PUMA_XFinalRecognition(void);
 PumaBool PUMA_XSave(const char * lpOutFileName, int32_t lnFormat, int32_t lnCode );
 uint32_t PUMA_SaveToMemory(PumaHandle hEdPage, int32_t lnFormat, int32_t lnCode, char * lpMem, uint32_t size );
-/*
-PumaBool32 PUMA_XPageAnalysis(void);
-int32_t PUMA_EnumLanguages(int32_t nPrev );
-int32_t PUMA_EnumFormats(int32_t nPrev );
-int32_t PUMA_EnumCodes(int32_t format, int32_t nPrev );
-int32_t PUMA_EnumFormatMode(int32_t nPrev );
-int32_t PUMA_EnumTable(int32_t nPrev );
-int32_t PUMA_EnumPicture(int32_t nPrev );
-PumaBool32 PUMA_XGetRotateDIB(void ** lpDIB, Point32 * p);
-void  PUMA_RenameImageName(char * name);
-PumaBool32 PUMA_XSetTemplate(Rect32 rect);
-PumaBool32 PUMA_XGetTemplate(Rect32 *pRect);
-PumaBool32 PUMA_Save(Handle hEdPage, const char * lpOutFileName, int32_t lnFormat, int32_t lnCode, PumaBool32 bAppend );
-PumaBool32 PUMA_XOpenClbk,(PUMAIMAGECALLBACK CallBack,const char * lpFileName);
-void PUMA_GetSpecialBuffer(char * szResult,int32_t *nResultLength);
-PumaBool32 PUMA_SetSpecialProject(uint8_t nSpecPrj);
-*/
 #ifdef __cplusplus
 }
 #endif

@@ -55,7 +55,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 
-/*#include <windows.h>*/
 #include <fstream>
 #include "markpage.h"
 #include "rmfunc.h"
@@ -133,8 +132,6 @@ static void   rblockProgressFinish( void )
 Bool32 PageMarkup(PRMPreProcessImage Image)
 {
 
-//	int32_t  Nominator = 0;   // числитель
-//	int32_t  Denominator = 0;	// знаменатель определяемого угла поворота
 	Bool32 rc=TRUE;
 
 	gSVLBuffer.VLinefBufferA = NULL;
@@ -164,8 +161,6 @@ Bool32 PageMarkup(PRMPreProcessImage Image)
      CPAGE_GetBlockData(Image->hCPAGE,h,TYPE_BIG_COMP, &big_Image, sizeof(BIG_IMAGE));
      CPAGE_DeleteBlock(Image->hCPAGE,h);
 	}
-//    if(big_Image.hCCOM==NULL)
-//		big_Image.hCCOM=(CCOM_handle)(Image->hCCOM);
 
 
 //Поиск очевидных картинок
@@ -250,8 +245,6 @@ Bool32 SearchPictures ( PRMPreProcessImage Image, BIG_IMAGE big_Image )
 {
 	Bool32 rc=TRUE;
 
-
-//	rc = ProgressStep(1,/*GetResourceString(IDS_PRG_OPEN),*/10);
 
 	if(rc)
 	{

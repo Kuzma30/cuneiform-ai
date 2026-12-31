@@ -63,7 +63,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*----------------------------------------------------------------------------*/
 #include <stdio.h>
 #include <math.h>
-/*#include <windows.h>*/
 /*  interface our-other  */
 #include "lnsdefs.h"
 /*  interface my         */
@@ -381,7 +380,6 @@ void FullNewMyLine (RLT_LINE* pLine,DLine* pline,Bool Hori,Bool ContWarn)
 	pLine->Wid   = pSLine->Wid10/10;
 	pLine->nSeg  = (int16_t)pline->n_event;
 	pLine->Plot  = (pline->Qual*255)/100;
-//	pLine->nSeg=1;
 	if (pLine->Wid<=0)
 	{
      #ifdef Almi

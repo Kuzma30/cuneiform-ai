@@ -397,8 +397,6 @@ static void dif_add(cell *c)
    if (c->nextl->col<c->col+c->w)
     if (compadd(c))
      return;
-/* if (c->nvers<=1 || c->vers[0].prob>=PROBOK)
-  return;*/
  for (v=c->vers; v->let!=0 && v->let!='@'; v++) ;
  if (v->let==0 || c->vers[0].prob-v->prob>=DELPROB)
   return;
@@ -474,7 +472,6 @@ static Bool compadd(cell *c)
   h=(indBOX *)rmem.box_table+'@';
   for (max=0,i=h->numel; i; i=elm->list)
    {
-   //elm=(elmBOX *)((tableBOX+NLET*sizeof(indBOX))+i);
    elm=(elmBOX *)(rmem.box_table+NLET*sizeof(indBOX))+i;
    prob=(*scalarf)(elm->vect,s->matrBOX.vect,s->matrBOX.isq_rt);
    if (max<prob)

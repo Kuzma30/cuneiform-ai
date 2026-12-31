@@ -97,10 +97,6 @@ static void estimate_letter (cell *, int16_t);
 static int16_t class_of_letter (char);
 static void setup_complex (void);
 static int16_t make_best_choice (int16_t);
-/*******************
- static int16_t is_cons_jmp          ( dv *prv, dv *crn );
- static int16_t is_vowel_jmp         ( dv *prv, dv *crn );
- ********************/
 #include "tuner.h"
 #include "status.h"
 #include "linestate.h"
@@ -223,7 +219,6 @@ void context_proc_line() {
 			complex_word(); // mixed alphanumeric or lower_upper type
 		}
 #else
-		//if( !p2_active )
 		if (wctx.word_flag & COMPLEX)
 			complex_word(); // mixed alphanumeric or lower_upper type
 #endif

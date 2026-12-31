@@ -198,7 +198,6 @@ if( ret==1 )
 		    case '/':
             case 'l':
             case 't':
-//            case 'f':
                 r = stick_recog(res->Alt[i].Code,
                            &res_left_chars, &res_right_chars,
                            &res_signums);

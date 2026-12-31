@@ -57,7 +57,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*----------------------------------------------------------------------*/
 /*	ST_TOOLS.C	28.01.1994	old S_TOOLS.C			*/
 /*----------------------------------------------------------------------*/
-//////#define	MKPRINT_ENABLE
 #define	mk_80_for_CUT	80
 /*----------------------------------------------------------------------*/
 /*
@@ -93,9 +92,6 @@ static int16_t num_zero_intervals(uchar fun[],int16_t n,int16_t lev);
 static int16_t kill_stick(version *v);
 static int16_t kill_version( uchar prob);
 
-//////  extern int16_t pen_up, pen_dn;	// 10.01.1994	for OTLADKA PRINT ONLY;
-//  extern int16_t pen_up;		// 17.01.1994	for OTLADKA 't'
-
   extern Bool test_alphabet_elem(uchar let);
 /*......................................................................*/
 thread_local static uint16_t mkm3=0x3333,	// MK Variables
@@ -104,7 +100,6 @@ thread_local static uint16_t mkm3=0x3333,	// MK Variables
 uint16_t	mkma=0xAAAA, mkmb=0xBBBB, mkmc=0xCCCC, mkmd=0xDDDD, mkme=0xEEEE;
 uint16_t	d,d0,d1,d2,d3,d4,d5,d6,d7,d8,d9,d10;	// MK OTLADKA
 #endif
-//////static	int16_t	mk_INT_short_snap_last_typ;	// 18.06.1993	SOPLI
 thread_local StickState sticks_st;
 /*......................................................................*/
 
@@ -239,7 +234,6 @@ B_LINES bl;
 
 	for(i=0;i<n;i++)  {
 	    if (dis_CUT &&		// 21.10.1993: This - BEFORE CONTINUE !
-//////		(c->vers[i].let == '('  ||  c->vers[i].let == ')'  ||
 		(c->vers[i].let == '('  &&  abs(c->h-base_4_1)>3   ||  //26.10.1993
 					    c->vers[i].let == ')'  ||
 		 c->vers[i].let == '['  ||  c->vers[i].let == ']'  ||
@@ -524,22 +518,14 @@ void add_thick_stick_versions (cell *c, int16_t dx, int16_t wide, int16_t inc,
 			   STICK_SIGNUMS *s)
 {
 int16_t	prob = conv_prob((int16_t)ADD_PROB(c));	// POSIT,EVEN  (prob.0 - 4  or  254)
-//////int16_t  wid=s->stick_width;	// NB: wide - THE SAME ???
 int16_t	prob_l = 0;	// 07.01.1994 for liga_exm !!!
-
-//////	if (prob<140)  prob = 200;	// 17.01.1994, 200 - for der Laterne;
-					// MANY ERRORS for CRASY LETTERS;
 
 			// NB: VERSIONS ARE SORTED NOW !!!
 if (c->nvers>=1 && c->vers[0].let=='l')  prob_l = c->vers[0].prob;  // 'l' #0;
 else
 if (c->nvers>=2 && c->vers[1].let=='l')  prob_l = c->vers[1].prob;  // 'l' #1;
 
-//////mkm1 = full_wide;
-//////mkm2 = (l->max_flag<<8) | r->max_flag;
-
 if (s->neck==3)					// 16.12.1993  ADD ╨ FIRST:
-//////	add_stick_vers (c, liga_i, cut_by_pos(c,liga_i,prob,1,1));
 if(language != PUMA_LANG_RUSSIAN)
 	add_stick_vers (c, (char)liga_i,	// 17.01.1994, 140 for der Laterne:
 			(uchar)cut_by_pos(c,liga_i,(char)(MAX(prob,140)),1,1));
@@ -548,7 +534,6 @@ if( !inc &&  wide<<1<=dx &&				// ADD ╨ SECOND:
     s->neck && typ_snap &&
     similar_0xBA (l, r, s) )
 	/* no inc; exist neck; thin stick; similar '╨' */
-//////	add_stick_vers (c,'╨',cut_by_pos(c,'╨',prob,1,1));
 if(language != PUMA_LANG_RUSSIAN)
 	add_stick_vers (c, (char)liga_i, (uchar)cut_by_pos(c,liga_i,prob,1,1));
 
@@ -562,7 +547,6 @@ if( !(c->cg_flag & c_cg_cutl ) && (dot_ij(c)==NULL) && typ_snap )  // ╨,1 ???
 	{                   /* not left cut and not i-dot */
 	if( similar_0xBA (l, r, s) )			// ADD ╨ THIRD:
 	    if (c->nvers==0  ||  c->vers[0].let != '/')	// PROBA 25.06.1993
-//////		add_stick_vers(c,'╨',cut_by_pos(c,'╨',prob,1,1));
 if(language != PUMA_LANG_RUSSIAN)
 		add_stick_vers (c, (char)liga_i, (uchar)cut_by_pos(c,liga_i,prob,1,1));
 /*......................................................................*/
@@ -630,7 +614,6 @@ if ((s->right_mode - s->left_mode < 5)  &&	// 07.01.1994
     (prob_l) && !cur_line.tabcell)
     {			// SECOND VARIANT: 'l' #0 or #1;
     int16_t	tl, lbeg, lend, l_len,  tr, rbeg, rend, r_len,  prob_new;
-    ////int16_t	mk_base = s->height - s->stick_width - 1;	// FIRST PROBA;
     int16_t	base_C = s->height - s->stick_width -2;		// for CONCAVE;
     int16_t	base_M = base_C + 1;				// for MOUNT;
 	lbeg = lend = l_len = rbeg = rend = r_len = 0;  tl = tr = 3;
@@ -663,8 +646,6 @@ if ((s->right_mode - s->left_mode < 5)  &&	// 07.01.1994
 		    if (s->neck)  prob_new -= 2;		// LESS; (ENTE);
 		    if (prob_new>254)  prob_new = 254;	// CENSURE;
 		    add_stick_vers (c, (char)liga_exm, (uchar)prob_new);
-            //////		sort_vers (c);			// VERY VERY OLD (COPY OF...);
-            //////		mk_dis_for_liga_exm = 2;	// 06.01.1994
 		    sticks_st.mk_dis_for_liga_exm = (prob_l==254) ? 2 : 0;	// l 254->252;
 		    }
 	    }
@@ -674,7 +655,6 @@ if (language == PUMA_LANG_SPANISH	&&		// 03.01.1994  INVERS EXM !
     s->base_2mk+2 < 0		&&
     s->base_3mk+2 < s->height	&&
     l->num_long_flags + r->num_long_flags == 0)  {
-//////		add_stick_vers (c, invers_exm, pr);
 		add_stick_vers (c, (char)invers_exm, (uchar)prob);	// ????????????
 		}
 
@@ -776,7 +756,6 @@ return(  s  );
 /* transformation prob to correct (>0,even) number */
 int16_t conv_prob(int16_t prob)
 {
-//////if( prob<=0 )
 if( prob<=1 )		// 06.01.1994 for CASE 1;
 	return( 2 );
 if( prob&1 )		// ODD to

@@ -64,7 +64,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "cfio.h"
 
 #include "ced.h"
-//#include "ced_struct.h"
 #include "resource.h"
 
 #include <stdio.h>

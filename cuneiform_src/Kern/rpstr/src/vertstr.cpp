@@ -61,7 +61,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 extern Handle hVertCompD;
-//Bool dpVertCompD;
 
 RPSTR_FUNC(void) RPSTR_NormalizeVertStr(void)
 {

@@ -111,7 +111,6 @@ int16_t    try_cut_accent(cell *, B_LINES *, int16_t);
 cell *dot_ij(cell *c);
 static int16_t dust_is_dot(all_cells *,cell *);
 static int16_t owned_dust(cell *,cell *);
-//static int16_t dust_is_cut(cell *,all_cells *);
 cell * finpat(cell *,s_glue *, int16_t, uchar, uchar);
 void svcell_to_cell(cell *c);
 void cell_to_svcell(cell *c);
@@ -137,7 +136,6 @@ static void lsnap(char user,cell *C,const char *txt, int16_t p)
 
 
 
-//static int dc_cnt=0;
 static void delcels(all_cells *CL)
  {
  int16_t nc;
@@ -149,14 +147,12 @@ static void delcels(all_cells *CL)
  for (nc=0; nc < CL->Nb; nc++)
  {
    wc = CL->bcells[nc];
-   //if (wc->flg != 0xff)
      del_cell(wc);
 
  }
  for (nc=0; nc < CL->Nd; nc++)
  {
    wc = CL->dcells[nc];
-   //if (wc->flg != 0xff)
      del_cell(wc);
  }
 }
@@ -170,7 +166,6 @@ static int16_t colcels(all_cells *CL, MN  *mn1, cell *I1,cell *I3, int16_t wd)
  CL->flag = 0;
  mincol = 32000; maxend = -32000;
   pen_badust = (language == PUMA_LANG_RUSSIAN )? 160:0; // Valdemar
- //pen_badust = 0;
  CL->Nb=CL->Nd=fdust=0;
  CL->minb=CL->mind=CL->minf=32000;
  if (!mn1->mnnext)
@@ -178,7 +173,6 @@ static int16_t colcels(all_cells *CL, MN  *mn1, cell *I1,cell *I3, int16_t wd)
  do                 // create cells for all the components got by cut
   {
   newcell=create_cell(mn1,I1,glob_diff,glob_dflg);    newcell->difflg |= 128;
-  //est_snap(db_pass,I1,"cut_off cell inserted");
   newcell->cg_flag |= c_cg_just;
   if (!newcell->env)
     {
@@ -282,7 +276,6 @@ return CL->Nb;
 }
 
 thread_local static int16_t dust_usage;
-//extern char accent_tab[];
 int16_t discrid(cell *B1, int16_t mon)
  {
  uchar p; int16_t fl, np, max, dd; version *v;  uchar c;
@@ -563,16 +556,7 @@ cell * finpat(cell *BC, s_glue *GL, int16_t var, uchar flag, uchar pen)
    }
    return GC;
  }
- /***
- for (n=0; n < nsc; n++)
- {
-   WC=GL->celist[n];
-   if (WC != BC)
-     del_cell(WC);
- }
- ****/
  compose_cell (nsc,GL->celist,BC);
-// BC->cg_flag |= c_cg_noenv;
  return BC;
 }
 
@@ -683,7 +667,6 @@ static int16_t rec_own(cell *B1,s_glue *GL,int16_t bnd1,int16_t bnd2, int16_t du
    n2=crecell(B1,GL,3);
    if (n2>=0)
    {
-//     est_snap(db_pass,B1,"close Bad & Dust");
    set_bad_cell(B1);
    dmBOX(B1,GL);
    save_vers(B1,&(sv_v[2]));
@@ -1393,7 +1376,6 @@ void CUTTER::first_estimate()
 
    try_cut_bot_accent(B1,&my_bases,0);
 
-   // 940329 p0=estcomp('a',B1,&sv0,TRS2,190,100,&GL,&cposd,&cposd,0,0,0);
    p0=estcomp('a',B1,&sv0,TRS2,170,100,&GL,&cposd,&cposd,0,0,0);
    memcpy(&sv00,&svown,sizeof(sv00));
    if (dust_mon_flag)
@@ -1554,7 +1536,6 @@ void CUTTER::estimate_right(char n1, cut_elm *cpnt1, cell *T3)
 		 {
 			p3=0; //c3=0;
 			set_bad_cell(T3);
-			//goto savers3;
 		 }
 	 }
 
@@ -2068,7 +2049,6 @@ bool CUTTER::make_cuts()
  for (done_ind=0; done_ind < done_num; done_ind++)
  {
    int16_t var, flag;
-   // int16_t  col;
    cell *CF, *CFN;
    CFN=CF = done_cells [done_ind];
    var = best_vars[done_ind];

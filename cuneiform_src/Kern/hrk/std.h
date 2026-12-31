@@ -386,11 +386,6 @@ STD_FUNC(const char*) stdGetProperty(const char* pKey);
 );
    // true - есть ошибка с таким номером (диапазон [0, stdGetErrorCount()-1] ):
    // простейший вариант использования:
-   //
-   // stdSetErrorCount(0)
-   // ...
-   // if (stdGetError())   // были зарегистрированы ошибки
-   //    MyErrorProc();
 
    STD_FUNC( Bool32 ) stdGetLastError( StdError* pse
 #ifdef __cplusplus

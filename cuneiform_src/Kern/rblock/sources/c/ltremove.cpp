@@ -506,13 +506,6 @@ void BlocksRemoveEmptyBlocks (void)
         }
 
 
-/*
-        if (p -> nLetters <= (p -> nRoots - p -> nDust) / 10)
-        {
-            BlockRemove (p);
-            continue;
-        }
-*/
     }
 
 

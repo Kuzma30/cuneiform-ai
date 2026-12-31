@@ -84,8 +84,4 @@ thread_local extern CutBases cut_bl;
 //
 
 
-//EXTERN Handle hDebugRoot					     VAL( NULL );
-//EXTERN Handle hDebugMy            VAL( NULL );
-//EXTERN Handle hDebugCutP          VAL( NULL );
-
 #endif // __rcutp_prot_h_

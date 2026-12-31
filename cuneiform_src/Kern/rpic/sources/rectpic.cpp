@@ -54,7 +54,6 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-/*# include <windows.h>*/
 # include <stdio.h>
 
 #include "pumadef.h"
@@ -202,8 +201,6 @@ Bool32 SearchRectanglePictures(CCOM_handle hCCOM, CCOM_handle hCCOM_big,CPAGE_pa
 			comp = CCOM_GetFirst(hCCOM_big, &MyFiltrateIn);
 			while(comp)
 			{
-				//sprintf(tmp_str, " %i  (comp)\n", comp);
-				//LDPUMA_FPuts(hFile,tmp_str);
 				if( (comp->h < MaxHeightOfLetter-1) && (comp->h > MinHeightOfLetter) )
 				{
 
@@ -211,11 +208,9 @@ Bool32 SearchRectanglePictures(CCOM_handle hCCOM, CCOM_handle hCCOM_big,CPAGE_pa
 					sprintf(tmp_str, " %i  (pHystogram[comp->h])\n", pHystogram[comp->h]);
 
 
-					//Result1 += OVERALL*pHystogram[comp->h];
 					Result1 += pHystogram[comp->h]/20+pHystogram[comp->h-1]/20+pHystogram[comp->h+1]/20;
 					if(comp->h - nMaxLocal < DIFFERENCE1)
 					{
-						//Result2 += LOCAL*pLocalHystogram[comp->h];
 						Result2 += pLocalHystogram[comp->h]+pLocalHystogram[comp->h-1]+pLocalHystogram[comp->h+1];
 					}
 				}
@@ -226,8 +221,6 @@ Bool32 SearchRectanglePictures(CCOM_handle hCCOM, CCOM_handle hCCOM_big,CPAGE_pa
 			comp = CCOM_GetFirst(hCCOM, &MyFiltrateIn);
 			while(comp)
 			{
-				//sprintf(tmp_str, " %i  (comp)\n", comp);
-				//LDPUMA_FPuts(hFile,tmp_str);
 				if( (comp->h < MaxHeightOfLetter-1) && (comp->h > MinHeightOfLetter) )
 				{
 
@@ -235,20 +228,16 @@ Bool32 SearchRectanglePictures(CCOM_handle hCCOM, CCOM_handle hCCOM_big,CPAGE_pa
 					sprintf(tmp_str, " %i  (pHystogram[comp->h])\n", pHystogram[comp->h]);
 
 
-					//Result1 += OVERALL*pHystogram[comp->h];
 					Result1 += pHystogram[comp->h]/20+pHystogram[comp->h-1]/20+pHystogram[comp->h+1]/20;
 					if(comp->h - nMaxLocal < DIFFERENCE1)
 					{
-						//Result2 += LOCAL*pLocalHystogram[comp->h];
 						Result2 += pLocalHystogram[comp->h]+pLocalHystogram[comp->h-1]+pLocalHystogram[comp->h+1];
 					}
 				}
 				comp = CCOM_GetNext(comp, &MyFiltrateIn);
 			}
 
-			//Result1 = Result1/nComps;
 			Result1 = Result1/10;
-			//Result2 = Result2/nLocalComps;
 			Result2 = Result2/20;
 
 			sprintf(tmp_str , " Picture %i (i)\n", i);
@@ -281,7 +270,6 @@ Bool32 SearchRectanglePictures(CCOM_handle hCCOM, CCOM_handle hCCOM_big,CPAGE_pa
 		/*                      Analys by comp's intervals                        */
 		/**************************************************************************/
 
-		//CCOM_USER_BLOCK uBlock;
 		uBlock.code = CCOM_UB_DENSITY;
 		if( CCOM_GetUserBlock(&pPics[i], &uBlock) )
 		{
@@ -362,16 +350,8 @@ Bool32 SearchRectanglePictures(CCOM_handle hCCOM, CCOM_handle hCCOM_big,CPAGE_pa
 				common.h += pPics[i].upper - common.upper;
 				common.w += pPics[i].left  - common.left;
 				pPics[i] = common;
-				/*
-				if((pPics[i].type!=CCOM_CH_LETTER)||(pPics[j].type!=CCOM_CH_LETTER))
-				{
-				pPics[i].type = CCOM_CH_MERGE;
-				}
-				*/
 				pPics[i].type = CCOM_CH_NOTLTR;
 				DeleteFromPics (j);
-				//j=0;
-				//i=0;
 			}
 		}
 	}
@@ -433,7 +413,6 @@ Bool32 SearchRectanglePictures(CCOM_handle hCCOM, CCOM_handle hCCOM_big,CPAGE_pa
 			rect.top = pPics[i].upper - (int32_t)(0.3*(double)(pPics[i].h));
 			rect.left = pPics[i].left - 12*pPics[i].h;
 			rect.bottom = pPics[i].upper + (int32_t)(1.3*(double)(pPics[i].h));
-			//rect.right = pPics[i].left + pPics[i].w;
 			rect.right = pPics[i].left;
 			CheckAreaForComps(hCCOM,hCCOM_big, rect, pPics[i].h, &Result1, &Result2);
 			if(Result2 > 7)

@@ -209,7 +209,6 @@ int16_t compare_vect(v_val *, v_val *);
 int16_t cell_is_BOX_solid(cell*);
 
 // module locomp.asm
-/*#define c_locomp(a, b, c, d, e)        EVN_CLocomp((a), (b), (c), (d), (e))*/
 MN *c_locomp(puchar, int32_t, int32_t, int16_t, int16_t);
 
 // module v0compgl.asm
@@ -496,7 +495,6 @@ void maden_comp(puchar, int16_t, int16_t, int16_t, int16_t);
 c_comp *get_comp(PROOT);
 void Pass2(void);
 void read_rec_file(int16_t seqn, puchar pool, puchar * end);
-///////////////////int16_t cond_open(int16_t seqn, pchar name, uint16_t b1, uint16_t b2);
 puchar seq_nam(int16_t seqn);
 int16_t to_voc(void);
 void to_edp(void);

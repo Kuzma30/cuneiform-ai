@@ -143,8 +143,6 @@ static void make_func ()
     for (i = 0; i < dy; i++)    funcs [4][i] =
                                         abs (hist [3][dy - 1 - i] - hist [4][i]);
     for (i = 0; i < dy; i++)    funcs [5][i] = hist [1][i];
-//    for (i = 0; i < dx; i++)    funcs [6][i] = hist [5][i];
-//    for (i = 0; i < dx; i++)    funcs [7][i] = hist [6][i];
     m = gmax (hist [1], 0, (int16_t)(dy - 1));
     for (i = 0; i < dy; i++)    funcs [8][i] = m - hist [1][i];
     nfunc = 8;
@@ -207,126 +205,6 @@ static int16_t gmin (puchar func, int16_t from, int16_t to)
     return s;
 }
 
-/*
-static int16_t pure_hill (puchar func, int16_t from, int16_t to)
-{
- while (from != to)
-  {
-   if (func[from] <= func[from+1]) from++;
-   else break;
-  }
- while (from != to)
-  {
-   if (func[from] >= func[from+1]) from++;
-   else return FALSE;
-  }
- return TRUE;
-}
-
-static int16_t flthll_1 ()
-//
-//	This procedure checks absence of hill on bottom one third
-//	of letter and presence of it on top one third.
-//
-{
-    int16_t beg, end;
-    int16_t i1, i2;
-    int16_t lw1;
-    int16_t b1, b2;
-
-    beg = 0;
-    end = dy - 1;
-    b1  = (beg + end) * 33 / 100;
-    b2  = (beg + end) * 67 / 100;
-    lw1 = line_width (hist [1], beg, end);
-    i1  = integral (hist [1], beg, b1, lw1);
-    i2  = integral (hist [1], b2, end, lw1);
-    if (!((i1 < (b1 - beg) * 6/10) && (i2 > (end - b2) * 12/10)))   return 0;
-                                                                    return 1;
-}
-
-static int16_t flat_1()
-//
-//	This procedure checks absence of hills on top and bottom
-//	one thirds of letter.
-//
-{
-    int16_t beg, end;
-    int16_t i1, i2;
-    int16_t lw1;
-    int16_t b1, b2;
-
-    beg = 0;
-    end = dy - 1;
-    b1  = (beg + end) * 33 / 100;
-    b2  = (beg + end) * 67 / 100;
-    lw1 = line_width (hist [1], beg, end);
-    i1  = integral (hist [1], beg, b1, lw1);
-    i2  = integral (hist [1], b2, end, lw1);
-    if ((i1 < (b1 - beg) * 6/10) && (i2 < (end - b2) * 6/10))       return 1;
-    if (gmax (hist [1], beg, end) - gmin (hist [1], beg, end) == 1) return 1;
-                                                                    return 0;
-}
-
-static int16_t botserif (int16_t width, int16_t area)
-{
-    int16_t beg, end;
-    int16_t i1, lw1;
-
-    lw1 = line_width (hist [1], 0, dy * 5/10);
-    beg = 0;
-    end = dy * width / 100;
-    i1  = integral (hist [1], beg, end, lw1);
-    if (i1 >= (end - beg + 1) * area / 100)     return 1;
-    beg = 1;                                    // exclude 1 pixel size foot
-    i1  = integral (hist [1], beg, end, lw1);
-    if (i1 >= (end - beg + 1) * area / 100)     return 1;
-    beg = 0;
-    if (gmax (hist [1], beg, end) - lw1 >= 4)   return 1;   // 4 is something
-                                                return 0;
-}
-
-static int16_t topserif (int16_t width,int16_t area)
-{
-    int16_t beg, end;
-    int16_t i1, lw1;
-
-    lw1 = line_width (hist [1], dy * 5/10, dy - 1);
-    beg = dy * (100 - width) / 100;
-    end = dy - 1;
-    i1  = integral (hist [1], beg, end, lw1);
-    if (i1 >= (end - beg + 1) * area / 100)         return 1;
-                                                    return 0;
-}
-
-static int16_t toprser ()
-{
-    int16_t i, i1;
-
-    extremum (hist [4], 4, 0, dy - 1,
-                line_width (hist [4], 0, dy - 1), YES, YES);
-    i1 = 0;
-    for (i = 0; i < n_peak [4]; i++)
-    if ((peak_vect [4][i] & RIGHT_PEAK) && !(peak_vect [4][i] & MIDDLE_PEAK))
-    i1 ++;
-    if (i1)                                     return 1;
-                                                return 0;
-}
-
-static int16_t toplser()
-{
-    int16_t i, i1;
-
-    extremum (hist [3], 3, 0, dy - 1,
-                line_width (hist [3], 0, dy - 1), YES, YES);
-    i1 = 0;
-    for (i = 0; i < n_peak[3]; i++)
-    if ((peak_vect [3][i] & RIGHT_PEAK) && !(peak_vect [3][i] & MIDDLE_PEAK))
-    i1 ++;
-    if (i1)                                     return 1;
-                                                return 0;
-}
-*/
 
 static int16_t vertsym (int16_t bound)
 {
@@ -340,47 +218,6 @@ static int16_t centrsym (int16_t bound)
                                                                 return 0;
 }
 
-/*
-static int16_t toplad (int16_t jump, int16_t percent)
-//
-//	This procedure checks left brim on top of letter.
-//
-{
-    int16_t i, m, s;
-    int16_t beg, end;
-
-    beg = dy * 67 / 100;
-    end = dy - 1;
-    m   = gmax (hist [1], beg, end);
-    for (i = end; i >= beg; i--)
-    {
-        if ((hist [1][i] == m) || (hist [1][i] > hist [1][i-1]))    break;
-    }
-    if (i >= end - dy * jump / 100)             return 0;
-    s = integral (hist [1], i, end, 0);
-    if (s <= (end - i + 1) * m * percent / 100) return 1;
-                                                return 0;
-}
-
-static int16_t botlad(int16_t jump,int16_t percent)
-//
-//	This procedure checks left brim on bottom of letter.
-//
-{
-    int16_t i, m, s;
-    int16_t beg, end;
-
-    beg = 0;
-    end = dy * 33 / 100;
-    m   = gmax (hist [1], beg, end);
-    for (i = beg; i <= end; i++)
-    if ((hist [1][i] == m) || (hist [1][i] > hist [1][i + 1]))  break;
-    if (i <= dy * jump / 100)                   return 0;
-    s = integral (hist [1], beg, i, 0);
-    if (s < (i+1) * m * percent / 100)          return 1;
-                                                return 0;
-}
-*/
 
 static Bool increase (puchar f, int16_t from, int16_t to)
 {
@@ -392,18 +229,4 @@ static Bool increase (puchar f, int16_t from, int16_t to)
                                                 return TRUE;
 }
 
-/*
-static Bool decrease (puchar f, int16_t from, int16_t to)
-//
-//	This procedure checks function to be decreasing.
-//
-{
-    int16_t i;
-
-    for (i = from; i < to; i++)
-        if (f [i] < f [i + 1])                  return FALSE;
-    if (f [from] == f [to])                     return FALSE;
-                                                return TRUE;
-}
-*/
 

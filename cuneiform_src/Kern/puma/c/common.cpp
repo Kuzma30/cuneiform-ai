@@ -96,18 +96,6 @@ void ClearAll( void )
 //  либо при получении нового довернутого изображения, либо при
 //  закрытии файла
 	CIMAGE_DeleteImage((puchar)PUMA_IMAGE_TURN		);
-	/*
-	if(hCPAGE && CPAGE_GetCountBlock(hCPAGE))
-	{
-		CPAGE_BackUp(hCPAGE);
-		CPAGE_block hBlock = CPAGE_GetBlockFirst(hCPAGE,0);
-		while(hBlock)
-		{
-			CPAGE_DeleteBlock(hCPAGE,hBlock);
-			hBlock = CPAGE_GetBlockNext(hCPAGE,hBlock,0);
-		}
-	}
-	*/
 }
 ///////////////////////////////////////////////////////
 // Функции прогресс индикатора
@@ -140,20 +128,11 @@ Bool32  ExtractComponents( Bool32 bIsRotate, CCOM_handle * prev_ccom, puchar nam
 
 	// будет распознавания эвентами
 	exc.Control  = Ex_ExtraComp|/*Ex_EvnRecog|*/Ex_Picture;
-    //exc.Control |= Ex_NetRecog;
 
 	//Andrey: orientation is obtained from new library RNORM
     //exc.Control |= ( bIsRotate ? Ex_Orient : 0 );
     if( puma_opt.nPictures )
         exc.Control |= Ex_PictureLarge;
-/*
-	if(rc && !REXC_SetEVNProperties(exc, GetModulePath(),(uchar)gnLanguage) )
-	{ // инициализировать распознавание по эвентам и задать алфавит
-		SetReturnCode_puma(REXC_GetReturnCode());
-		rc = FALSE;
-	}
-	else
-*/
 	{
 		uchar w8 = (uchar)puma_opt.bDotMatrix;
 			REXC_SetImportData(REXC_Word8_Matrix,&w8);
@@ -161,9 +140,6 @@ Bool32  ExtractComponents( Bool32 bIsRotate, CCOM_handle * prev_ccom, puchar nam
 		w8 = (uchar)puma_opt.bFax100;
 			REXC_SetImportData(REXC_Word8_Fax1x2,&w8);
 	}
-/*
-	if(rc && !REXCExtraDIB( exc, lpdata,0,0,0,0) ) // поиск компонент в DIB-e
-*/
     CIMAGEIMAGECALLBACK clbk;
     if(rc && !CIMAGE_GetCallbackImage(name, &clbk))
     {
@@ -251,7 +227,6 @@ Bool32 ProgressStep(uint32_t step,char*name,uint32_t percent)
 
 	uint32_t perc = g_PrgTime.dwBeg + percent*(g_PrgTime.dwEnd - g_PrgTime.dwBeg)/100;
 	rc = TRUE;
-//	_ASSERT(perc>=old);
 	if(progress_fn.Step)
 		rc &= progress_fn.Step(step,g_PrgTime.name,perc);
 

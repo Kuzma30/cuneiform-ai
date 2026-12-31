@@ -55,8 +55,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 
-//#define NO_LIN_KLASTER // for full 3x5 without linear klasterization
-
 /*********************************************************************/
 /*                                                                   */
 /*                           module DMBOX                            */
@@ -74,7 +72,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ligas.h"
 #include "linear.h"
 #include "lang.h"
-//#include "linutil.h"	// 09.07.2001 E.P.
 
 #include "compat_defs.h"
 #include "rcmstate.h"
@@ -198,9 +195,6 @@ static int16_t recBOX(int16_t rq, int16_t tpl, int16_t ftv, cell *BC)
  int16_t typl, svr, svh, svw, svc, svmr, svmc, pa, pA, py;
  uchar c1, c2, c3;
 uchar p1, p2, p3;
-//extern uchar no_linpen;
-//if( no_linpen )
-//    return 8;
 
  typl = ftv;   // **********************  not used
  typl=tpl;
@@ -822,30 +816,6 @@ if(rcm_st.pass4_in)
   }
 else
   ret= dmiBOX(BC,GL,1);
-            /*
-if( 0&&spec_camera )
-    {
-    all_probs++;
-    if(!BC->nvers)
-        zero_probs++;
-    else
-        {
-        if( BC->vers[0].prob>50 )
-            good_probs++;
-        else
-            zero_probs++;
-        }
-    if( all_probs>100 )
-        {
-
-        if( good_probs*4*2<zero_probs )
-            {
-       //     good_probs = zero_probs/ret;
-            ErrorExit(3);
-            }
-        }
-    }
- */
 return ret;
 }
 
@@ -882,10 +852,6 @@ static void add_neighbours(cell *A, s_glue *GL, int16_t var, int16_t flag)
      if ((flag & GFbadl) == 0) break;
      if (2*DC->w > 3*A->w) break;
 ////// 93.08.19  No more RQDOT
-     /*******
-     if (DC->cg_flag & c_cg_rqdot)
-       goto take_bad1;
-     *******/
      pc = DC->vers[0].prob;
      if (pc > 200) break;   // 10/23/92:  was  > 170
     }
@@ -925,10 +891,6 @@ static void add_neighbours(cell *A, s_glue *GL, int16_t var, int16_t flag)
      if ((flag & GFbadr) == 0) break;
      if (2*DC->w > 3*A->w) break;
 ////// 93.08.19  No more RQDOT
-     /********
-     if (DC->cg_flag & c_cg_rqdot)
-       goto take_bad2;
-     *********/
      pc = DC->vers[0].prob;
      if (pc > 200) break;    // 10/23/92  was 170
     }

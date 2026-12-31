@@ -58,7 +58,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <string.h>
 #include <stdio.h>
 #include <ctype.h>
-/*#include <io.h>*/
 
 #include "leo_tune.h"
 #include "cpu.h"
@@ -283,7 +282,6 @@ if( leo_is_load )
     MSKDone();
     EVNDone();
     CTB_done();
-    //LEODonePass2(); // DEBUG mode
 
     leo_close_cont();
     LEO_ClearStat();

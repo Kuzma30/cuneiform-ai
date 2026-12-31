@@ -73,10 +73,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   void	ErrorExit(int Code);
   //end AK
 
-  //AK  kill all stupid macros!!!!!!!!
-  //#define t Q.t
-  //#define  st Q.st
-  //#define N Q.N
 /**********************************************************************/
 
 /**********************************************************************/
@@ -97,10 +93,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 int16_t begin(uchar batch_run)
 {
-	/* int16_t  *p;*/
 	uint16_t i;
 	uint16_t i1;
-	/*  uint32_t l;*/
 
 	SPQ.real_num        = 0;
 	SPQ.sw_symb         = 0;
@@ -330,7 +324,6 @@ int16_t set_descr(char c)
  {
   int16_t i  /*,k*/;
   struct segm  *segm_ptr;
-  /* char * return_str_ptr;*/
   check_free_mem();
   if (c == SHEET)
    {                                   /* sheet */
@@ -558,7 +551,6 @@ void shift(char dir,int16_t v_s,struct segm *cur_segm,char *cur_symb)
 */
  {
   char  *c;
-  /*int16_t l;*/
   char  *from;
   char  *to;
   char  *end;

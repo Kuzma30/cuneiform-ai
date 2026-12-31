@@ -65,14 +65,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // WritePict()         - Write  Picture
 
 // ============================================================================
-//#include "afx.h"
-//#include <afxwin.h>
 #include "stdafx.h"
 
 #include <math.h>
 #include <vector>
-/*#include <io.h>
-#include <direct.h>*/
 
 #include "cpage.h"
 #include "cpagetyps.h"
@@ -92,8 +88,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define  USE_NONE              0x0040   // no formatting
 
-
-//Bool SaveMetafile(CString * str, /*CIMAGE*/BITMAPINFOHEADER * lpDIB);
 
 /*
 * Dib Header Marker - used in writing DIBs to files
@@ -153,7 +147,6 @@ uchar GetPictRect( uint32_t NumberPict , Rect16* RectPict,uint32_t* UserNumber )
 Bool WritePict( uint32_t IndexPict,RtfSectorInfo* SectorInfo /*, CString* PictString*/, Bool OutPutTypeFrame)
 {
 	uint32_t        PictNumber    = 0;
-//	int           Realx,Realy;
 
 
 
@@ -175,11 +168,6 @@ Bool WritePict( uint32_t IndexPict,RtfSectorInfo* SectorInfo /*, CString* PictSt
 	uint32_t   NumberPage    = CPAGE_GetCurrentPage();
 	CPAGE_page   h_Page        = CPAGE_GetHandlePage(NumberPage);
 	CPAGE_block   h_Pict        = CPAGE_PictureGetFirst(h_Page);
-//	CString  str;
-/*
-	if(RtfWriteMode)
-		PictString->Empty();
-*/
 	while( h_Pict )
 	{
 		if( ++PictNumber > IndexPict )
@@ -212,16 +200,6 @@ Bool WritePict( uint32_t IndexPict,RtfSectorInfo* SectorInfo /*, CString* PictSt
 		FrameOffset = abs(WhN.x - Wh.x);
 		if(Lr.x<0)
 			FrameOffset += abs(Lr.x);
-/*
- 	if(CPAGE_GetBlockData(h_Page,h_Pict,TYPE_CPAGE_PICTURE,&pict,sizeof(pict))==sizeof(pict))
-	 {
-		 for(uint32_t i = 0; i<pict.Number;i++)
-		 {
-				RtfLt.x = pict.Corner[i].x;
-				RtfLt.y = pict.Corner[i].y;
-			}
-		}
-*/
 
 /*		if(RtfWriteMode)
 		{

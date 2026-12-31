@@ -139,17 +139,4 @@ typedef struct artstr
   uchar _unused;
  } ARTS;
 
-/*
-#if !defined(WATCOM) && !defined(THINK_C)
-  #if sizeof(TabFH)%2 != 0
-  #error Must be odd length of structure for MAC portability.
-#endif
-  #if sizeof(ARTS)%2 != 0
-  #error Must be odd length of structure for MAC portability.
-#endif
-#if sizeof(ArtFH)%2 != 0 || sizeof(ArtVH)%2 != 0
-  #error Must be odd length of structure for MAC portability.
-  #endif
-#endif
-*/
 #endif

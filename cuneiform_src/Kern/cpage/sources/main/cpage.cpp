@@ -242,11 +242,6 @@ CPAGE_FUNC(CPAGE_block)  CPAGE_GetBlockFirst(CPAGE_page page, CPAGE_type type)
 	PROLOG;
 	int count = PAGE_H(page).Block.GetCount();
 	int i;
-/*
-#ifdef _DEBUG
-	_ASSERT(CPAGE_GetNameInternalType(type));
-#endif
-*/
 	DefConvertInit();
 	for(i = 0;i<count;i++)
 	{
@@ -266,11 +261,6 @@ CPAGE_FUNC(CPAGE_block)  CPAGE_GetBlockNext(CPAGE_page page,CPAGE_block block, C
 	int count = PAGE_H(page).Block.GetCount();
 	int pos   = PAGE_H(page).Block.GetPos(block) + 1;
 	int i;
-/*
-#ifdef _DEBUG
-	_ASSERT(CPAGE_GetNameInternalType(type));
-#endif
-*/
 	DefConvertInit();
 	for(i = pos; i<count && i>=0 ;i++)
 	{

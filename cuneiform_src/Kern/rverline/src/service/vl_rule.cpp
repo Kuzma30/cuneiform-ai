@@ -89,7 +89,6 @@ thread_local static Handle VL_Debug;
 thread_local static Handle VL_D_Info;
 thread_local static Handle VL_D_InvestImage;
 thread_local static Handle VL_D_WrResLine;
-//Handle hUseCLine;
 /*----------------------------------------------------------------------------*/
 void AM_MakeTreeRules_VerifLines (Handle parent)
 {
@@ -145,7 +144,6 @@ pText = " \
 	/*  Третий узел  */
 	/*  Четвертый узел  */
 	/*  Пятый узел  */
-//	    AM_RegiVert(&hUseCLine,"Работа с контейнером линий",NULL);
 }
 /*----------------------------------------------------------------------------*/
 Handle AM_GetKeyOfRule (VL_RULES Code)

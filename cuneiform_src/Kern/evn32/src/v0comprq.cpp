@@ -60,7 +60,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 thread_local extern uchar lpool[];
 thread_local extern uint16_t lpool_lth;
 #include<string.h>
-//#include"excdefs.h"
 #include"lang_def.h"
 #include "ligas.h"	// 04.06.2002 E.P.
 #include "ccomdefs.h"
@@ -81,7 +80,6 @@ constexpr auto PURE_DUST_WIDTH = 3;
 //------------------ Common functions definitions
 uint16_t events_recog();
 uint16_t events_recog_rt();
-//void sort_events_box(version *p, uint16_t n);
 int16_t stick_w_4();
 
 //------------------ Internal functions
@@ -114,12 +112,6 @@ thread_local static uchar v_dash_defis[] = {ch_punct,cs_dash_defis_size,0};
 thread_local static uchar v_side_punct[] = {ch_punct,cs_punct_sw_size,0};
 thread_local static uchar v_up_punct[] = {ch_punct,cs_punct_up_size,0};
 thread_local static uchar v_sq_punct[] = {ch_punct,cs_punct_sq_size,0};
-//static uchar v_small_stick[] = {ch_letter,cs_stick_by_size,
-//		'l','i','I','!','j','f','t',0};
-//static uchar v_stick_by_size[] = {ch_letter,cs_stick_by_size,
-//		'l','i','I','!','j',0};
-//static uchar v_temp_one_line[] = {ch_stick,cs_one_line_ltr,0};
-//static uchar v_comma_dot[] = {ch_punct,cs_comma_dot,0};
 
 static uint32_t check_iIl1();	// 04.06.2002 E.P.
 static uint32_t check_letter(uchar let); // 18.06.2002 E.P.
@@ -223,7 +215,6 @@ void recog_one()
  wcomp.nvers = 0;
  wcomp.reasno = 0;
  wcomp.large = 0;
-// wcomp.scale = 0;
  start_rec = rec_ptr = records;
 
  // Size of component analysis

@@ -65,7 +65,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*  Назначение :                                                              */
 /*----------------------------------------------------------------------------*/
 
-/*#include <windows.h>*/
 #include "resource.h"
 #include "rstuff.h"
 #include "rsfunc.h"
@@ -101,7 +100,6 @@ thread_local static uint16_t wHighErrCode=0;
 
 
 /////////////////////////////////////////////////////////////////////////////////////////
-//Handle hUseCLine;
 
 thread_local Handle hWndTurn=NULL;
 
@@ -120,14 +118,6 @@ RSTUFF_FUNC(Bool32) RSTUFF_Init(uint16_t wHeightCode,Handle hStorage)
 
 	wHighErrCode = wHeightCode;
 
-//	Buffer=NULL;
-//	Buffer=(uchar*)RSTUFFAlloc(BufferSize*sizeof(uchar));
-//	if(!Buffer)
-//		return FALSE;
-//	WorkMem=(uchar*)RSTUFFAlloc(WorkMemSize*sizeof(uchar));
-//	if(!WorkMem)
-//		return FALSE;
-
 	gLTInfo = (LinesTotalInfo*)RSTUFFAlloc(sizeof(LinesTotalInfo));
 
    	if(!SMetric_Init (wHeightCode, hStorage))
@@ -135,17 +125,10 @@ RSTUFF_FUNC(Bool32) RSTUFF_Init(uint16_t wHeightCode,Handle hStorage)
 		return FALSE;
 	}
 
-/*    if (!SLINEDOT_Init(PUMA_MODULE_SLINEDOT, hStorage))
-    {
-        //        SetReturnCode_rstuff(SLINEDOT_GetReturnCode());
-        return FALSE;
-    }*/
-
     rc = RLINE_Init(PUMA_MODULE_RLINE, hStorage);
 
     if(!rc)
     {
-//        SetReturnCode_rstuff(RLINE_GetReturnCode());
         return FALSE;
 	}
 
@@ -160,20 +143,11 @@ RSTUFF_FUNC(Bool32)RSTUFF_Done()
 {
 	if ( gLTInfo )
 		RSTUFFFree(gLTInfo);
-//	if ( Buffer )
-//		RSTUFFFree(Buffer);
-//	if ( WorkMem )
-//		RSTUFFFree(WorkMem);
 
 	if (!SMetric_Done())
 	{
 		return FALSE;
 	}
-
-/*    if (!SLINEDOT_Done())
-    {
-        return FALSE;
-	}*/
 
 
 
@@ -200,22 +174,6 @@ RSTUFF_FUNC(Bool32) RSTUFF_SetImportData(uint32_t dwType, void * pData)
 	case RSTUFF_FN_SetProgresspoints:
 		rc = SetCBProgressPoints( pData );
 		break;
-//	case RSTUFF_FN_SetProgressStart:
-//		pProgressStart = pData;
-//		rc = TRUE;
-//		break;
-//	case RSTUFF_FN_SetProgressStep:
-//		pProgressStep = pData;
-//		rc = TRUE;
-//		break;
-//	case RSTUFF_FN_SetProgressFinish:
-//		pProgressFinish = pData;
-//		rc = TRUE;
-//		break;
-//	case RSTUFF_FN_SetInitPRGTIME:
-//		pInitPRGTIME = pData;
-//		rc = TRUE;
-//		break;
 	default:
 		SetReturnCode_rstuff((uint16_t)IDS_RSTUFF_ERR_NOTIMPLEMENT);
 		rc = FALSE;
@@ -252,14 +210,6 @@ void SetReturnCode_rstuff(uint16_t rc)
 void SetReturnCode_rstuff(uint32_t rc)
 {
 	RC.gwRC=rc;
-//	uint16_t low = (uint16_t)(rc &  0xFFFF);
-//	uint16_t hei = (uint16_t)(rc >> 16);
-//	if(low > 0 && low != IDS_RSTUFF_ERR_NO)
-//		LDPUMA_Console("%s\n",GetModulesString(gwRC));
-//
-//	if(gwRC == nDebugReturnCode &&
-//		nDebugReturnCode)
-//			LDPUMA_Stop();
 }
 
 void DebugInit (void)
@@ -276,28 +226,6 @@ void DebugInit (void)
 
 
 
-//	LDPUMA_Registry(&InsideKill,"Удаление линий Алика" ,MainDebug);
-//	LDPUMA_RegistryHelp(InsideKill,"Разрешить удаление линий Алика",FALSE);
-
-
-//    LDPUMA_RegVariable(OrtMove,"Сдвиг",&move,"int");
-
-//	LDPUMA_Registry (&hUseCLine,"Работа с контейнером линий",NULL);
-
-/*-Andrey: moved to RNORM
-//-----------------------
-	LDPUMA_Registry(&hDebugAutoTemplate,"Автоматическое ограничение области распознавания.",hMainTime);
-	LDPUMA_RegistryHelp(hDebugAutoTemplate,"Автоматическое ограничение области распознавания.",FALSE);
-	LDPUMA_Registry(&hAutoTemplate1,"Подробнее.",hDebugAutoTemplate);
-	LDPUMA_Registry(&hAutoTemplateWrite,"Отписать в файл.",hDebugAutoTemplate);
-	LDPUMA_RegistryHelp(hAutoTemplateWrite,"Отписать в файл.",FALSE);
-	LDPUMA_Registry(&hAutoTemplateBC,"Большие компоненты.",hDebugAutoTemplate);
-	LDPUMA_RegistryHelp(hAutoTemplateBC,"Большие компоненты.",FALSE);
-	LDPUMA_Registry(&hAutoTemplateBCShow,"Прорисовка больших компонент.",hDebugAutoTemplate);
-	LDPUMA_RegistryHelp(hAutoTemplateBCShow,"Прорисовка больших компонент.",FALSE);
-	LDPUMA_Registry(&hAutoTemplateMar,"Поля.",hDebugAutoTemplate);
-	LDPUMA_RegistryHelp(hAutoTemplateMar,"Поля.",FALSE);
--*/
 
 }
 //////////////////////////////////////////////////////////////////////////////////

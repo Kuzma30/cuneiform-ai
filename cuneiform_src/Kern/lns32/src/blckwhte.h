@@ -62,17 +62,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	//= interface =================================//
 	// please, comment one of the next...
 	#define BLACK_IS_ZERO
-	//#define WHITE_IS_ZERO
 
 	//= implementation ============================//
 	#ifndef __BIT_FUNC_H
    #	include "bit_func.h"
    #endif
-	/*
-	extern const word bit_word[16];
-	extern const first_bit0_pos[256];
-	extern const first_bit1_pos[256];
-   */
 
 	#ifdef BLACK_IS_ZERO
 
@@ -80,8 +74,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 		#	error Both WHITE_IS_ZERO and BLACK_IS_ZERO defined
 		#endif
 
-//		#define BLACK 0
-//		#define WHITE 1
 		#define WBYTE 0xFF
 
 
@@ -91,8 +83,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 		#ifdef BLACK_IS_ZERO
 		#	error Both WHITE_IS_ZERO and BLACK_IS_ZERO defined
 		#endif
-//		#define BLACK 1
-//		#define WHITE 0
 		#define WBYTE 0x00
 
 			(                                                        \

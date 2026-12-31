@@ -145,17 +145,6 @@ Bool32 p2_leo_choise_fon_or_leo(uchar p_fon, uchar p_leo) {
 	if (p_fon >= p_leo + 5)
 		return TRUE;
 
-	/*
-	 if( p_fon > 140 )
-	 {
-	 if( p_fon > p_leo + 40)
-	 return TRUE;
-	 return FALSE;
-	 }
-
-	 if( p_fon > p_leo + 60)
-	 return TRUE;
-	 */
 	return FALSE; // low FON
 }
 ////////////////////////
@@ -238,8 +227,6 @@ int32_t p2_leo_sort_vers_prob(RecVersions *v) {
 			n1 += (v->Alt[i].Code == c1);
 		}
 		if (n1 > n0) {
-			//a0.Code=c1;
-			//a1.Code=c0 ;
 			v->Alt[0] = a1;
 			v->Alt[1] = a0;
 
@@ -368,7 +355,6 @@ static int AddFonVersions(RecVersions *old, RecVersions *ver) {
 int32_t p2_leoMixture(CSTR_rast rast, RecVersions *old, RecVersions *ver,
 		FontInfo *fontinfo) {
 	Bool32 enable_let = TRUE;
-	//int32_t    old_case ;
 	uchar oldProb; //  = data[14]
 	uchar oldName; //  = data[3]
 	int i;
@@ -461,7 +447,6 @@ int32_t p2_leoMixture(CSTR_rast rast, RecVersions *old, RecVersions *ver,
 		return 1;
 	}
 
-	// enable_correct_case =  ((data[27]&LEO_CONTROL_CASE)==0);
 	if (!oldName || !fontinfo)
 		enable_let = TRUE;
 	else
@@ -522,11 +507,8 @@ int32_t p2_leoMixture(CSTR_rast rast, RecVersions *old, RecVersions *ver,
 			}
 		}
 		if (oldName == ver->Alt[0].Code) {
-			//if( ver->Alt[0].Prob>240 ) ver->Alt[0].Prob=255;
-			//else
 			ver->Alt[0].Prob = MAX(oldProb, ver->Alt[0].Prob);
 			i = 1;
-			//    data[15] |= LEO_VALID_FONT;
 		} else
 			i = 0;
 		for (; i < ver->lnAltCnt; i++)
@@ -957,9 +939,6 @@ int p2_selectRusEng(CSTR_rast rusStart, CSTR_rast rusEnd, CSTR_rast engStart,
 	int isMultiRus, isMultiEng;
 	int isPalkaRus, isPalkaEng;
 	int engLang = -1;
-
-	//    if( nnew == 1 &&  TestPalka(engStart,engEnd,rusStart,rusEnd) )
-	//         return 1;
 
 	if (!engStart)
 		return 1; // better russian

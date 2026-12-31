@@ -65,10 +65,6 @@ constexpr auto POROG_PROB = 200;
 // а не с точностью до регистра
 #define _GOOD_BIG_SMALL_
 
-//#define _USEDIF_    // diskriminator test
-//#define _NO_RECOG_
-//#define _OLD_LEO_
-
 #define ParolBase "ClBas"  // in ctb - cluster
 #define POROG_GOOD 110 // if < POROG_GOOD - set unrecog
 #include "fon.h"
@@ -76,14 +72,10 @@ constexpr auto POROG_PROB = 200;
 #include "sfont.h"
 #include "fonrec.h"
 
-//#include "frhdefs.h"
-
 #include <memory.h>
 #include <string.h>
 #include <stdlib.h>
-/*#include <io.h>*/
 #include <fcntl.h>
-/*#include <sys\stat.h>*/
 
 #include "compat_defs.h"
 #include "learnt.h"
@@ -114,8 +106,6 @@ FON_FUNC(void) FONDone(void)
 	fonbase.isFirst=FALSE;
 
 	EndBounds();
-	//  FONEndSnap();
-	//	CTB_done();       // need ???
 }
 /////////////////
 void clu_SaveLearnt(LearntSaver &save);	// p2_clu.cpp
@@ -173,10 +163,6 @@ static void SetFirstNext(void) {
 	for(i=1,wel=fonbase.start;i<=fonbase.inBase;i++,wel++)
 	{
 		wel->next=0;
-		/*
-		if(wel->let < 0 || wel->let > 255)
-		continue;
-		*/
 		if(fonbase.first[wel->let]==0)
 		fonbase.first[wel->let]=i;
 		else
@@ -299,14 +285,12 @@ static int LoadCTB(const char *name) {
 	// grey file ?
 	if ((ctbhan.signums & CTB_GRAY) == 0) {
 		CTB_close(&ctbhan);
-		//	 MessageBox(GetActiveWindow(),name,"Not grey base",MB_OK);
 		return -42;
 	}
 
 	if (CTB_read_global_data(&ctbhan, CTBdata) == 0 || memcmp(&CTBdata[1],
 			ParolBase, 5) != 0) {
 		CTB_close(&ctbhan);
-		//	 MessageBox(GetActiveWindow(),name,"Not cluster CTB-base",MB_OK);
 		return -43;
 	}
 
@@ -354,8 +338,6 @@ FON_FUNC(int32_t) FONInit(const char *name)
 		SetFirstNext();
 		return fonbase.inBase;
 	}
-
-	//FONInitSnap(NULL);
 
 	memset(&fonbase,0,sizeof(FONBASE));
 	if(name==NULL)
@@ -452,7 +434,6 @@ static void SetFonFlags(FonSpecInfo *specInfo, RecVersions *collection,
 	if (GetBaseField(specInfo->nFieldRow, &fonbase, nField) == 0
 			|| EmptyField(nField))
 		return;
-	// goto metkaAlert;
 
 	isInField = FALSE;
 
@@ -492,7 +473,6 @@ static void SetFonFlags(FonSpecInfo *specInfo, RecVersions *collection,
 	if (isInField)
 		specInfo->wFonFlags |= FFC_FON_REJECT;
 	else
-		// if(!goodHeight)
 		specInfo->wFonFlags |= FFC_FON_ALERT;
 
 	return;
@@ -689,8 +669,6 @@ FON_FUNC(int32_t) FONSetAlphabet(char *coll)
 	{
 		for(i=0,wel=fonbase.start;i<fonbase.inBase;i++,wel++)
 		{
-			/*if( wel->let < 0 || wel->let > 255 )
-			continue;*/
 			if( alphabet[wel->let] )
 			wel->num=abs(wel->num);
 			else
@@ -835,68 +813,6 @@ int AddVersion(RECRESULT *recres, uchar let, uchar rec, int nClust, int num,
 	return num;
 }
 /////////////////////
-/*
- static uint16_t id=1971;
- welet * wl;
- uint16_t nvers=0,nrec;
- uchar index[16],*ndx;
- PWORD lp;
-
-
- memset(answ,0,sizeof(Version)*(MAXVERS+1));
- // {Valdemar classic version
- id++; // var to prevent recognition by the same cluster
- memset(index,255,sizeof(index));
- #ifdef STANDALONE
- lp=init_fac(r,h,w);
- #else
- lp = lpool+1;
- #endif
- get_index(lp,index);
- for(nvers=nrec=0,ndx = index; *ndx != 255 ; ndx++)
- {
- for(wl=first_clu(*ndx); wl != NULL; wl=next_clu())
- {
- if(wl->work1 == id) continue;
- recv(r,h,w,wl,answ); nrec++;
- wl->work1 = id;
- }
- nvers = sort_versi(answ);
- }
- nvers = cut_vers(answ);
-
- if(nvers==0 || answ[0].prob < PROB_OK )
- {
- uint32_t i,nindexes;
- uchar like[16];
- for(nindexes=ndx-index,i=0;i<nindexes;i++)
- {
- get_most_likely(index[i],like); // get all close indexes
- for(ndx=like;*ndx != 255;ndx++)
- for(wl=first_clu(*ndx); wl != NULL; wl=next_clu())
- {
- if(wl->work1 == id) continue;
- recv(r,h,w,wl,answ);     nrec++;
- wl->work1 = id;
- }
- }
- nvers = sort_versi(answ);
- } // if nothing were recognized
-
- if(nrec == 0  )//|| answ[0].prob < 100 )  // <100 - on cun 1-100 more 3 errors
- // we can't seek proper patterns. Try linear seek
- for(wl=first_clu(ALL_CELLS); wl != NULL; wl=next_clu())
- {
- if(wl->work1 == id) continue;
- recv(r,h,w,wl,answ);     nrec++;
- }
-
- nvers = sort_versi(answ);
- nvers = cut_vers(answ);
-
- return nvers;
- }
- */
 // end Valdemar }
 ///////////////////
 //

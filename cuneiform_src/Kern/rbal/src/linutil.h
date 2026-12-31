@@ -54,8 +54,6 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-//#include "struct.h"
-
 Bool is_liga_ff(uchar c) ;
 Bool is_liga_ffl(uchar c);
 uchar to_lower(uchar c);
@@ -73,7 +71,6 @@ int16_t is_cen_bottom_accent(uchar c); // 12.09.2000 E.P.
 int16_t  isletter(uchar ch);
 Bool is_digit(uchar ch);
 int16_t  twin(uchar ch);
-//int16_t  setup_let_case(void);
 int16_t  setup_let_case(int16_t);
 int16_t  count_line_hi(void);
 int16_t  draft_cut_hyps(int16_t bs,int16_t fl);

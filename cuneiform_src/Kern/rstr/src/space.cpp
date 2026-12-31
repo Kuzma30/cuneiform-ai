@@ -71,11 +71,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ligas.h"
 #include "lang.h"
 #include "linutil.h"
-//#include "edfile.h"
 #include "minmax.h"
 #include "linestate.h"
-
-//#define NEW_PROBEL
 
 constexpr auto sp_min = 897;
 constexpr auto sp_min1 = 725;
@@ -96,8 +93,6 @@ constexpr auto NBSMIN = 5;
 thread_local static uchar dist[300];
 
 // Перенес в функцию space_ligas() в конце модуля 29.08.2000 E.P.
-//static uchar  leftlig[]={"ffffrr./fij!?Ў "},
-//	     rightlig[]={"ilfiti/.lij!?Ў "};
 
 thread_local static int16_t sm,sp,spmin,spmax;
 thread_local static uint16_t n;
@@ -105,7 +100,6 @@ thread_local static int32_t H;
 thread_local static Bool italic;
 thread_local static int16_t  gap;
 
-/* static void order();*/
 static int16_t delta(cell *,cell *,uchar,uchar);
 static int16_t vers1(cell *);
 static int16_t longtail(cell *);
@@ -140,7 +134,6 @@ void space_size(int16_t h)
  uchar let1,let2,fl;
 
  snap_newpass('f');
-/* order();*/
  gap=0;
  H=(h+((status_st.fax1x2)?2:0))*256;
  sm=nh=3*h/2+((status_st.fax1x2)?5:2);
@@ -576,22 +569,6 @@ void space_size(int16_t h)
  set_spaces(s,nh,hist);
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////
-/*
-static void order()
- {
- cell *c1,*c2,c;
-
- for (c1=(cell_f())->nextl; (c2=c1->nextl)->nextl!=NULL; c1=c2)
-  if (c1->left==c2->left && c1->w>c2->w)
-   {
-   memcpy(&c,c1,sizeof(cell));
-   memcpy(c1,c2,sizeof(cell));
-   c1->next=c.next; c1->nextl=c.nextl; c1->prev=c.prev; c1->prevl=c.prevl;
-   c.next=c2->next; c.nextl=c2->nextl; c.prev=c2->prev; c.prevl=c2->prevl;
-   memcpy(c2,&c,sizeof(cell));
-   }
- }
-*/
 
 constexpr auto d_dig = 17; // before and after digit
 constexpr auto d_1 = 13; // before and after 1
@@ -904,8 +881,6 @@ static int16_t delta(cell *c1,cell *c2,uchar let1,uchar let2)
  if ((c2->font|c2->font_new)&c_fp_it &&
 	 (let2=='p' || let2=='y' && longtail(c2)))
   d+=H/d_lowit_b;
-/* if (let1==0x27 && let2=='"' || let1=='"' && let2==0x27)
-  d-=H/d_ap_qt;*/
  if ((c1->font|c1->font_new)&c_fp_it &&
 		(let1=='g' ||
 			language==PUMA_LANG_TURKISH && let1==g_semicircle // 27.06.2002 E.P.
@@ -1168,7 +1143,6 @@ void space_cell()
     if(language==PUMA_LANG_RUSSIAN)
 	{
         int16_t distance;
-        //if (memchr("ыЫшШщЩюЮжЖ",let2,10) && c2->w>c2->h) i-=c2->w/3;
         if (isletter(let2) && let2>128 && c2->w>c2->h)
 			i-=c2->w/3;
         distance=c2->col-c1->col-c1->w;
@@ -1258,7 +1232,6 @@ if( status_st.p2_active  )
     }
 
  c=new_cell();
- //memset(c,0,sizeof(cell)); // Valdemar 11-20-95 05:46pm
  c->row=c->col=c->r_row=c->r_col=c->w=c->h=0;
  c->flg=c_f_space;
  c->flg_new = 0;
@@ -1435,7 +1408,6 @@ for ( cnt=0,c1=(cell_f())->next;
 if( cell_f()->next && ((cell_f())->next)->next )
 for  ( c2=((cell_f())->next)->next;
        c2 != cell_l() && c2->next != cell_l();
-	   //c2->next!=NULL && (c2->next)->next!=NULL;                      //AK!
 	   c2=c2->next)
 	if (c2->vers[0].let=='"')
 	{
@@ -1531,7 +1503,6 @@ for ( c2=(cell_f())->next; /*c2->next!=NULL*/c2 != cell_l(); c2=c2->next)
 
 for ( c1=(cell_f())->next;
       c1 != cell_l();
-      //(c2=c1->next)!=NULL && (c3=c2->next)!=NULL && (c4=c3->next)!=NULL;
 	  c1=c1->next )
 {
 	c2 = c1->next;
@@ -1554,7 +1525,6 @@ for ( c1=(cell_f())->next;
 
 for ( c1=(cell_f())->next;
       c1 != cell_l();
-//      (c2=c1->next)!=NULL && (c3=c2->next)!=NULL && (c4=c3->next)!=NULL;
 	  c1=c1->next)
 {
 	c2 = c1->next;
@@ -1592,7 +1562,6 @@ for ( c1=(cell_f())->next;
 
 for ( c1=(cell_f())->next;
       c1 != cell_l();
-//      (c2=c1->next)!=NULL && (c3=c2->next)!=NULL && (c4=c3->next)!=NULL;
 	  c1=c1->next)
 {
 	c2 = c1->next;
@@ -1626,7 +1595,6 @@ for ( c1=(cell_f())->next;
 
 for ( c1=(cell_f())->next;
 	  c1 != cell_l();
-//      (c2=c1->next)!=NULL && (c3=c2->next)!=NULL && (c4=c3->next)!=NULL;
 	  c1=c1->next)
 {
 	c2 = c1->next;
@@ -1685,7 +1653,6 @@ if (cnt)
 	context_proc_line();
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// call after space_size(get_size());
 int16_t get_space_size(void)
 {
 	return sp;
@@ -1747,8 +1714,6 @@ for(;c!=cell_l();c=c->nextl)
         c->next==c->nextl &&
         (c->flg&c_f_let) && (c->flg&c_f_solid) &&
         (c->nextl->flg&c_f_let) && c->nextl->nvers>0 &&
-//        !strchr("(\xd7",c->vers[0].let) &&
-//        strchr("(\xd7",c->nextl->vers[0].let) &&
         c->vers[0].let != left_quocket &&		// 04.09.2001 E.P.
         c->nextl->vers[0].let==left_quocket &&	// 04.09.2001 E.P.
 

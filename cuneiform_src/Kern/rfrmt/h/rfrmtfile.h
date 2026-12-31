@@ -72,8 +72,6 @@ Bool CreateInternalFileForFormatter(FILE *fpInternalFileName);
 Bool CheckComingLine(CSTR_line* Comingline);
 Bool CheckLineForFilling(CSTR_line* Comingline);
 
-//Bool CheckRect(InternalRect* Inner);
-
 /////////////////////////////////////////////////////////////////////////////
 
 class CFragment;

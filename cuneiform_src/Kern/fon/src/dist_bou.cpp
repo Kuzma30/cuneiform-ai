@@ -99,16 +99,6 @@ typedef struct tagREC2
 	  int  nClust;
 	}
   RECS2;
-/*
-typedef struct tagMYSTACK {
-	int name;
-	int num;
-	int dist;
-	int firY;
-	int height;
-	int bounds[WR_MAX_HEIGHT];
-} MYSTACK;
-*/
 
 thread_local extern uchar language;
 
@@ -300,7 +290,6 @@ uchar *rr;
     // add upper cluster lines
  for(i=sty;i<starty;i++,curr+=WR_MAX_WIDTH)
  {
-//	 if(bou[i] < 0) continue;
      for(j=stx;j<=bou[i];j++)
 		 if(curr[j]> wei) dist++;
  }
@@ -386,7 +375,6 @@ static int distWeletBound(uchar *buf,uchar *bufraz,int w,int h,welet * wl,int po
 
 // center - special threshold??? check
  center =best=distOneBound(buf,bufraz,w,h,bound,wl,0,0,bou,countRazmaz);
-// center =best=distOne(buf,bufraz,w,h,porog,wl,0,0);
  if(best == 0 ) return best;
  if(best >= bound ) return porog+1;
 
@@ -608,7 +596,6 @@ static int FindBestClustersBound(int w,int h,uchar *buf,uchar *bufrazmaz,
   if(yStart < 0) continue;
 
   if( abs(wel->mh- yHeight)*4 > wel->mh ) continue; // check for height likeness
-//  if( abs(wel->mw-w)*3 >= wel->mw ) continue;
 
   dist=distWeletBound(buf+yStart*xbyte,
 	   bufrazmaz+yStart*xbyteRazmaz,
@@ -658,7 +645,6 @@ static int FindBestClustersBound(int w,int h,uchar *buf,uchar *bufrazmaz,
 	  porog = recBounds[maxNames-1].dist-1;
 	  if(porog < 0) break;
 	 }
-//	if(dist==0) break;
   }
 
  }
@@ -684,8 +670,6 @@ static void FillLeft(uchar *pic,int xbyte,int yrow,int bits,
  int i,j,k;
 
  if( yrow > WR_MAX_HEIGHT ) yrow=WR_MAX_HEIGHT;  // return -1; ???
-
-// memset(FirstRow,0,WR_MAX_HEIGHT*sizeof(int));
 
  for(i=0;i<yrow;i++,pic+=xbyte)
   {
@@ -716,9 +700,6 @@ static int LookLeft(int *startRow,int yrow,int bits,int height,
 
  *outHeight=yrow;
  if(yrow <= height ) return 0; // start from 0
-
-// memset(FirstRow,0,yrow*sizeof(int));
-// memset(NumInRow,0,yrow*sizeof(int));
 
  for(i=0,NumStart=0,IsBlack=0;i<yrow;i++)
   {
@@ -810,7 +791,6 @@ static int LookLeft(int *startRow,int yrow,int bits,int height,
 	}
  }
 
-// FRow=MIN(FRow,yrow-height);
  *outHeight=LRow-FRow;
  return FRow;
 }
@@ -1018,7 +998,6 @@ static int GetFromStack(uchar *inBuf,int xbyte,int xbit,int yrow,
 						uchar *outBuf,int *oBit,
 						int *bou)
 {
-//int *bou;
 int startX;
 int outByte,outBit;
 int maxWidth=REC_MAX_RASTER_SIZE/MAX(1,yrow);
@@ -1032,8 +1011,6 @@ int maxWidth=REC_MAX_RASTER_SIZE/MAX(1,yrow);
 		  memcpy(outBuf,inBuf,outByte);
        return 0;
 	}
-
-//    bou=(best?&bestStack[num-1].bounds[0]:&mystack[num-1].bounds[0]);
 
     startX=MinBoundLeft(inBuf,xbyte,yrow,bou);
 
@@ -1301,9 +1278,6 @@ int  i;
 UniVersions cver,*ver;
 uchar let;
 
-//if( lang==LANG_ENGLISH && multy_language )
-//    lang    = LANG_RUSENG;
-
  if(!rast) return FALSE;
  ver=&cver;
  memset(ver,0,sizeof(UniVersions));
@@ -1511,7 +1485,6 @@ FON_FUNC(int32_t) FONRecog2Glue(CSTR_rast firLeo,CSTR_rast lasLeo,
  if(IsSnap)
  {
 	 AddBitmapToSnap( buf, outByte<<3, yrow, '#' ,numAlt);
-//	 AddBitmapToSnap( bufrazmaz, outBit+2, yrow+2, 0 ,numAlt);
      FONShowSnap();
  }
 
@@ -1670,7 +1643,6 @@ FON_FUNC(int32_t) FONRecogBroken(CSTR_rast firLeo,CSTR_rast lasLeo,
  // fill specInfo
         memset(&specInfo,0,sizeof(FonSpecInfo));
 
-//        specInfo.nFieldRow=p2globals.line_number;
         specInfo.col      =attr.col;
         specInfo.row      =attr.row;
         if( verOld.lnAltCnt > 0)
@@ -1693,10 +1665,6 @@ FON_FUNC(int32_t) FONRecogBroken(CSTR_rast firLeo,CSTR_rast lasLeo,
 	  return 0;
   if( verOld.lnAltCnt <= 0  || verOld.Alt[0].Prob < porog)
 	  return 0;
-
-  // уменьшим ...
-//  for( i=0; i < verOld.lnAltCnt; i++)
-//    verOld.Alt[i].Prob = MAX(1,verOld.Alt[i].Prob-10);
 
  // remove old
   for(rst=CSTR_GetNext(firOut);rst && rst!=lasOut;)

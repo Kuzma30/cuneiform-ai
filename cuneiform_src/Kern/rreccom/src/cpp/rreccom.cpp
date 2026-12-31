@@ -73,27 +73,18 @@ thread_local uchar*  lnOcrPath = NULL;
 /*********************************************************************************************/
 RRECCOM_FUNC(Bool32) RRECCOM_SetImportData(uint32_t dwType, const void * pData)
 {
-//#define CASE_DATA(a,b,c)        case a: c = *(b *)pData; break
 #define CASE_PDATA(a,b,c)       case a: c = (b)pData;    break
 
 	gwLowRC_rrec = RRECCOM_ERR_NO;
 
 	switch(dwType)
     {
-/*        CASE_DATA(RRECCOM_Word8_Matrix             ,uchar,matrix);
-        CASE_DATA(RRECCOM_Word8_Fax1x2             ,uchar,fax1x2);
-    CASE_DATA(RRECCOM_Word16_ActualResolution,uint16_t,actual_resolution);
-    CASE_PDATA(RRECCOM_ProgressStart,      FNRRECCOM_ProgressStart, fnProgressStart);
-        CASE_PDATA(RRECCOM_ProgressStep,   FNRRECCOM_ProgressStep,  fnProgressStep);
-        CASE_PDATA(RRECCOM_ProgressFinish, FNRRECCOM_ProgressFinish,fnProgressFinish);
-*/
     CASE_PDATA(RRECCOM_OcrPath,    uchar*, lnOcrPath);
 		default:
 				gwLowRC_rrec = RRECCOM_ERR_NOTIMPLEMENT;
 				return FALSE;
     }
 
-//#undef CASE_DATA
 #undef CASE_PDATA
 
 	return TRUE;
@@ -110,24 +101,10 @@ RRECCOM_FUNC(uint32_t)   RRECCOM_GetReturnCode(void)
 /*********************************************************************************************/
 RRECCOM_FUNC(Bool32) RRECCOM_Init(uint16_t wHeightCode, Handle hStorage)
 {
-/*
-if(Q.boxstart)
-    {
-    //wLowRC = RRECCOM_ERR_USE;
-    //return FALSE;
-    ExtrcompDone();
-    }
-*/
-
 	gwHeightRC = wHeightCode;
 
     if (!gwHeightRC) return FALSE;
 
-/*	norm_ori_init();
-
-NumContainer =0;
-return ExtrcompInit();
-*/
 	return TRUE;
 }
 /*********************************************************************************************/

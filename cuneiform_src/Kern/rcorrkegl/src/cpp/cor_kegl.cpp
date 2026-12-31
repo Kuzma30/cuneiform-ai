@@ -64,13 +64,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <ctype.h>
 #include "cstr.h"
 #include "cpage.h"
-//#include "ccom.h"
 #include "rcorrkegl.h"
-//#include "..\resource.h"
 #include "wrgb.h"
 #include "lst3_win.h"
-//#include "table.h"
-//#include "leodefs.h"
 #include "cor_kegl.h"
 #include "garbage.h"
 #include "ligas.h"
@@ -91,7 +87,6 @@ constexpr auto UNCERTAIN_FRAG = CPAGE_BLOCK_UNCERTAIN; //неопределен�
 constexpr auto KEG_PAGE = 10; //максимальное число кеглей на странице
 #define  FRAG_PAGE MaxHorLines*MaxVerLines //максимальное число фрагментов на странице, включая ячейки таблиц
 constexpr auto BIG_FRAG_PAGE = FRAG_PAGE; //максимальное число фрагментов на странице
-//#define  BIG_FRAG_PAGE 50 //максимальное число фрагментов на странице
 constexpr auto LINE_PAGE = FRAG_PAGE; //максимальное число строк на странице
 
 typedef uint16_t KegStat[MAX_KEG+2];
@@ -220,8 +215,6 @@ static Bool add2list(LineNumber **frag_lines, int32_t fn, int32_t ln);
 static void kegl_by_frag();
 static void keg_frag_stats();
 
-//uint32_t myMonitorProc(Handle wnd,Handle hwnd,uint32_t message,uint32_t wParam,uint32_t lParam);
-
 Bool32 CorrectKegl(int32_t ver)
 {
 
@@ -280,8 +273,6 @@ static Bool32 get_stats()
     line = CSTR_GetLineHandle (i, version);
 
 
-//    if (!LDPUMA_SkipEx(hSnapMain,TRUE,FALSE,1))
-//      LDPUMA_CSTR_Monitor(hSnapMain,line,0,myMonitorProc);
     if( line )
     {
       CSTR_attr  l_attr;
@@ -302,10 +293,6 @@ static Bool32 get_stats()
       if (!add2list(frag_lines,j,i))  break;
       frag_size[j]++;
       if (j>num_frag && num_frag<FRAG_PAGE)  num_frag++;
-/*
-      frag_lines[j][frag_size[j]]=i;
-      if (frag_size[j]<LINE_PAGE-1)  frag_size[j]++;
-*/
       j--;
       fsti=font_stat+j;
       rsti=recstat+j;
@@ -440,7 +427,6 @@ static void get_keg_tab()
 {
   uint16_t *prev_max=NULL,*cur_min=NULL,*keg_statsi=NULL;
   int32_t prev_max_n=0,min_n=INT_MAX,prev_n=0;
-//  int32_t prev_size=0,i_prev=0;
   int32_t i,j;
   uchar rely1,rely2,extend2;
   KegTabElement *keg_tabi;
@@ -534,7 +520,6 @@ static void get_keg_tab()
     rely2=*(tab+1)-1;  extend2=*(tab+2);  keg_tabi=keg_tab+j;
     for (k=rely1,keg_statsi=keg_stats+k; k<=rely2; k++,keg_statsi++)
       if (*keg_statsi>=tol)  { n += *keg_statsi;  keg += *keg_statsi*k; }
-//    if (n>0)  keg=keg*2/n;  //размер шрифта от верха заглавной до низа опущенной
     if (n>0)  keg=(keg+n/2)/n;
     for ( ; j<rely1;    j++,keg_tabi++)  keg_tabi->keg1=-(char)keg;
     for ( ; j<=rely2;   j++,keg_tabi++)  keg_tabi->keg0= (char)keg;
@@ -650,20 +635,6 @@ static void  cor_gen_fragment()
 
     if (keg<0)    //надежных нет - оставляем, как есть
       break;
-/*
-    if (keg<0)    //оставляем, как есть, только масштабирование
-    {
-      set_cur_word(&fin);
-      do
-      {
-        keg0=2*get_word_keg();
-        set_word_keg(keg0);
-        mark_word(RGB(0,0,0));
-      }
-      while (next_word());
-      break;
-    }
-*/
     rely=get_cur_word();
     keg0=keg;
     set_word_keg(keg0);
@@ -928,7 +899,6 @@ static Bool rtf_correct()
   CSTR_rast_attr  attr;
   PAGEINFO     PageInfo;
 
-//  CPAGE_page hCPAGE = CPAGE_GetHandlePage( CPAGE_GetCurrentPage());
   GetPageInfo(hCPAGE,&PageInfo);
   dpi  = (uint16_t)PageInfo.DPIY;    //разрешение сканера по вертикали
   dpi2=2*dpi;
@@ -946,14 +916,6 @@ static Bool rtf_correct()
         uchar keg;
         CSTR_GetAttr(rst,&attr);
         keg = (uchar)((attr.keg*2*72+dpi/2)/dpi);  //размер шрифта от верха заглавной до низа опущенной в пунктах (1/72 дюйма)
-//        keg = (uchar)((attr.keg*72+dpi/2)/dpi);
-/*
-        if (keg>=12)
-        {
-          keg= (attr.keg*2*72+dpi)/dpi2*2;  //округление до ближайшего четного
-//          keg= (attr.keg*72+dpi)/dpi2*2;  //округление до ближайшего четного
-        }
-*/
         attr.keg=attr.kegf;
         attr.kegf=keg;
         CSTR_SetAttr(rst,&attr);
@@ -1081,9 +1043,6 @@ static void garbage_fragments()
   if (page_num && page_num->top != main_area.top && page_num->bottom != main_area.bottom)
     page_num=NULL;
 
-/*  if( snap_enable && !LDPUMA_SkipEx(hSnapGarbage,FALSE,TRUE,1) )
-    if (line)  LDPUMA_CSTR_Monitor(hSnapGarbage,line,0,myMonitorProc);*/
-
 //добавление фрагментов
   while(1)
   {
@@ -1195,9 +1154,6 @@ static void garbage_fragments()
 
   }
 
-/*  if( snap_enable && !LDPUMA_SkipEx(hSnapGarbage,FALSE,TRUE,1) )
-    if (line)  LDPUMA_CSTR_Monitor(hSnapMain,line,0,myMonitorProc);*/
-
 //удаление фрагментов
 
 	hBlock = CPAGE_GetBlockFirst(hCPAGE,TYPE_TEXT);
@@ -1223,8 +1179,6 @@ static void garbage_fragments()
 static Bool in_gap(int32_t top, int32_t bottom, uchar *proj)
 {
   int32_t i=(top+bottom)/2;
-
-//  return proj[i]==0;
 
   for (i=top; i<=bottom; i++)
     if (proj[i] != 0)
@@ -1413,15 +1367,4 @@ static void keg_frag_stats()
   get_keg_tab();
   num_keg=sv_num_keg;
 }
-
-/*
-    // delete all
-    	CPAGE_block hBlock = CPAGE_GetBlockFirst(hCPAGE,TYPE_TEXT);
-	    while(hBlock)
-	    {
-		    CPAGE_block hNext = CPAGE_GetBlockNext(hCPAGE,hBlock,TYPE_TEXT);
-		    CPAGE_DeleteBlock(hCPAGE,hBlock);
-		    hBlock = hNext;
-	    }
-*/
 

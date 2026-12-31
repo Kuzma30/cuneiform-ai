@@ -74,7 +74,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <stdlib.h>
 #include <string.h>
-/*#include <io.h>*/
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <stdio.h>
@@ -102,7 +101,6 @@ int16_t CheckAccessTab(int16_t fh,void *buf);
 typedef int32_t (* MKFAM) (raster_header * rh,uint16_t nclu);
 uint16_t PutSymbolRaster(uchar *pHau,uchar *rast,int16_t rbyte,
 		 int16_t xbits,int16_t xbyte,int16_t yrow);
-//int16_t FindDistanceWr(welet *wel,welet *outwel);
 void init11(void);
 int16_t SaveCluster(int16_t fh, CTB_handle *CTBfile, int16_t fhSnap,
 		CTB_handle *CTBsnap, int16_t clus, int16_t NumAll, uchar *metkaGood,
@@ -257,9 +255,6 @@ int16_t AddToClusters(char  *rname,int16_t NumClus,int16_t porog,int16_t porog2,
    {
     nClus[allnum]=-i;  // mark invalid
     NumBad++;
-    /*
-    printf(" Invalid - %c with %c (%d)!\n",(uchar)rh.let,(uchar)swel[i-1].let,i);
-    */
    }
    else
     {NumGood++;
@@ -275,11 +270,6 @@ int16_t AddToClusters(char  *rname,int16_t NumClus,int16_t porog,int16_t porog2,
 
  close(fh);
 
- /*
- for(i=0,fh=0;i< NumClus;i++) if(IsAdd[i]) fh++;
- printf( " Bad symbol=%d ,Good symbol=%d Not-add %d\n",  NumBad,NumGood,NotClus);
- printf("allnum=%d  init cluster=%d  updated %d\n",allnum,NumClus,fh);
- */
  return allnum;
 }
 //////////////////////////
@@ -372,10 +362,6 @@ int16_t stx,sty;
  for(i=0;i<wl->w;i++) if(rr[i]>=0 && rr[i+1]<0)
 	 {sw->dist1=rr[i+1];break;}
 
- /*
- if(i >= wl->w ) printf("Invalid dist1 %d \n",(int16_t)sw->dist1);
- */
-
  rr=sw->raster=(pchar)(WelHau[NumWelHau-1]+LastWel);
  for(i=0;i<h;i++,ras+=WR_MAX_WIDTH,rr+=w) memcpy(rr,ras,w);
  LastWel+=(int32_t)w*h;
@@ -411,7 +397,6 @@ int16_t FindBestClusterMemory(int16_t let,int16_t w,int16_t h,uchar *buf,uchar *
   if(let && swel[i].let != let ||  abs(swel[i].w-w) > POROGWH
 					 ||  abs(swel[i].h-h) > POROGWH)
 	continue;
-//  return (i+1);
 
   #ifdef _MOVE_
   for(x=0;x<2;x=(x==0?-1:x+2))
@@ -703,14 +688,7 @@ static int16_t AddToCluster(int16_t clus,int16_t firCl,int16_t lastCl,welet *wel
  wel->weight=(uchar)wei;
  wel->porog =wel->weight/POROG_IDEAL;
 
-//#ifdef _IDEAL_
-// if(wel->weight >= POROG_IDEAL) MakeIdeal(wel,wel->weight/POROG_IDEAL);
-// wel->fill=FindDistanceWr(wel,dist_wel);
-//#else
  for(i=0,wel->fill=0;i<WR_MAX_WIDTH*WR_MAX_HEIGHT;i++) if(wel->raster[i]) wel->fill++;
-//#endif
-
-// wel->attr |= FON_CLU_UPDATE;
 
  return j;
 }
@@ -971,7 +949,6 @@ int16_t AddClusterHausdorf(char  *NameWr,char  *szOutName,
 	  // nothing added
       if(IsAdd[j-1] <= 0 )
 	 {
-//	  welBuf->attr &= ~FON_CLU_UPDATE;
 	  welBuf->num=i;
 	  if( write(fh,welBuf,sizeof(welet)) != sizeof(welet))
 	    {ret=-11; break;}

@@ -99,12 +99,10 @@ Bool32 p2_StoreVersions(CSTR_rast rast, RecVersions *rver) {
 
 	for (i = 0; i < ver->lnAltCnt; i++) {
 		let = rver->Alt[i].Code;
-		//strcpy(ver->Alt[i].Code , decode_ASCII_to_[let]);
 		RSTR_p2_DecodeCode((char*)(ver->Alt[i].Code), let);
 		ver->Alt[i].Liga = let;
 		ver->Alt[i].Prob = rver->Alt[i].Prob;
 		ver->Alt[i].Method = rver->Alt[i].Method;
-		//ver->Alt[i].Charset   =  CodePages[lang]; // Oleg
 		ver->Alt[i].Charset = RSTR_p2_GetCodePage(lang);
 		ver->Alt[i].Info = rver->Alt[i].Info;
 	}
@@ -158,23 +156,11 @@ static Bool32 Lines2Raster(CCOM_lnhead *linerep, int16_t size, int16_t w,
 P2_FUNC(Bool32) p2_Comp2Raster(int16_t lt,uchar *lp,int16_t w,int16_t h,
 		RecRaster *rec)
 {
-	//int16_t  w, h;
-	//uchar  *lp;
-	//int16_t  *lt;
 	Bool32 ret;
-
-	// if( !comp || !rec )
-	//    return FALSE;
 
 	rec->lnPixWidth = w;
 	rec->lnPixHeight = h;
 	rec->lnRasterBufSize=REC_MAX_RASTER_SIZE;
-
-	// if( comp->scale )
-	//    {
-	//    rec->lnPixWidth  >>= comp->scale;
-	//    rec->lnPixHeight >>= comp->scale;
-	//    }
 
 	if( rec->lnPixWidth <= 0 ||
 			rec->lnPixHeight <= 0 )
@@ -182,19 +168,12 @@ P2_FUNC(Bool32) p2_Comp2Raster(int16_t lt,uchar *lp,int16_t w,int16_t h,
 
 	memset( rec->Raster, 0 , REC_GW_WORD8(rec->lnPixWidth)*rec->lnPixHeight);
 
-	//  lp = (uchar *)(comp+1);
-	//  lt = *(int16_t*)lp;
-	//
 	w=(int16_t)rec->lnPixWidth;
 	h=(int16_t)rec->lnPixHeight;
 
 	//  do  { // comps cycle - in CCOM_GetRaster if numcomp>1
 	//          if( (*lt) <= 2 ) break;
 	ret = Lines2Raster((CCOM_lnhead*)&lp[2],(int16_t)(lt-2), w, h ,rec);
-	//      lp += *lt;
-	//      lt  = (int16_t*)lp;
-	//       }
-	//  while( ret );
 
 	return ret;
 }
@@ -266,7 +245,6 @@ static void MoveWindowRow2(uchar *outrow, uchar *inrow, int SizeByte, int fir) {
 		return;
 	}
 
-	//  outrow[SizeByte-1] |=       (uchar)tiffWindow.maska;
 }
 ///////////////
 void MoveWindowRow1(uchar *outrow, uchar *inrow, int SizeByte, int fir) {
@@ -312,7 +290,6 @@ void MoveWindowRow1(uchar *outrow, uchar *inrow, int SizeByte, int fir) {
 		return;
 	}
 
-	//  outrow[SizeByte] |= (uchar)tiffWindow.maska;
 }
 ///////////////
 thread_local static void (*MoveWindowRow)(uchar *orow, uchar *irow, int SizeByte, int fir);
@@ -331,8 +308,6 @@ int p2_rotateRecRaster(RecRaster *rec, int ninc) {
 
 	if (ninc == 0)
 		return 1;
-
-	//rec->lnPixWidth=erect_raster_value(tmpRaster,(int16_t)rec->lnPixWidth,(int16_t)yrow,(int16_t)ninc);
 
 	max_shift = ((long) (yrow - 1) * ninc) / 2048;
 	if (max_shift < 0)
@@ -370,8 +345,6 @@ int p2_rotateRecRaster(RecRaster *rec, int ninc) {
 		}
 
 	}
-
-	//  rec->lnPixWidth=erect_raster_value(tmpRaster,(int16_t)rec->lnPixWidth,(int16_t)yrow,(int16_t)ninc);
 
 	// найти настоящие границы !
 	for (i = 0, firCol = outXbit; i < outXbyte; i++) {
@@ -454,7 +427,6 @@ int32_t p2_TextProb(CSTR_line cc, CSTR_rast first, CSTR_rast last, char *intxt,
 			break;
 	}
 
-	//      if(ansi)
 	{
 		for (txt = intxt; *txt; txt++)
 			*txt = stdAnsiToAscii(*txt);

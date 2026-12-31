@@ -70,10 +70,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *                                                                          *
  ***************************************************************************/
 
-//# include <conio.h>
 # include <stdio.h>
 # include <stdlib.h>
-/*# include <conio.h>*/
 
 # include "resource.h"
 # include "newfunc.h"
@@ -95,28 +93,22 @@ void FreeAllData (void)
 
 void ErrorNoEnoughMemory (const char *message)
 {
-//    LT_Getch ();
     FreeAllData ();
 	SetReturnCode_rblock(IDS_ERR_NO_MEMORY);
 	throw LayoutAbort{};
-//    exit (-1);
 }
 
 void ErrorInternal (const char *s)
 {
-//    LT_Getch ();
     FreeAllData ();
 	SetReturnCode_rblock(IDS_ERR_INTERNAL);
 	throw LayoutAbort{};
-//    exit (-1);
 }
 
 void ErrorEmptyPage (void)
 {
-//    LT_Getch ();
     FreeAllData ();
 	SetReturnCode_rblock(IDS_ERR_EMPTYPAGE);
 	throw LayoutAbort{};
-//    exit (-1);
 }
 

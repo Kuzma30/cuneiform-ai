@@ -85,8 +85,6 @@
 
 
 
-//Handle    hUseCLine;
-
 
 thread_local Bool32 gbNOFILLGAP3 = FALSE;
 thread_local Bool32 gbNOHBORDER = FALSE;
@@ -126,10 +124,6 @@ Bool32 RLINE_SubInit(void) {
 
 
 
-	//LDPUMA_Registry(&RLINE_NoFillgap,"Не выполнять 'размазывание' линий", RLINE_Root); // регистрация вершины отладки
-	//LDPUMA_Registry(&RLINE_NoHorBorder,"Не выделять горизонтальные поля", RLINE_Root); // регистрация вершины отладки
-	//LDPUMA_Registry(&RLINE_NoVerBorder,"Не выделять вертикальные поля", RLINE_Root); // регистрация вершины отладки
-
 
 
 
@@ -138,14 +132,6 @@ Bool32 RLINE_SubInit(void) {
 	 LDPUMA_RegistryHelp(RLINE_ShowWithoutLines,
 	 "Показать изображение после снятия линий", FALSE); // регистрация вершины отладки
 	 */
-	//    LDPUMA_Registry (&hUseCLine,"Работа с контейнером линий",NULL);
-	/*
-	 LDPUMA_Registry(&Parts,"Этапирование второго и третьего прохода",RLINE_Root);
-	 LDPUMA_RegistryHelp(Parts,"Этапирование второго и третьего прохода по линиям",FALSE);
-	 */
-	//	LDPUMA_Registry(&Part2,"Второй проход",Parts);
-
-	//	LDPUMA_Registry(&Part3,"Третий проход",Parts);
 
 	//Almi 16.05.01
 
@@ -156,13 +142,7 @@ Bool32 RLINE_SubInit(void) {
 
 
 
-	//	LDPUMA_Registry(&hDebugShortLinesDrawRect, "Рисовать прямоугольники коротких линий", hRLINE_CorrectControl);
-	//  LDPUMA_RegistryHelp(hDebugShortLinesDrawRect, "Рисовать прямоугольники растров линий или содержащих их компонент", FALSE);
-
 #ifdef _DEBUG
-	/*    ofstream outfile("lines.res", ios::out|ios::binary);
-	 if (outfile) outfile.close();
-	 */
 	int err_no;
 	if (remove("lines.res") == -1) err_no = errno;
 	if (remove("lines.txt") == -1) err_no = errno;
@@ -230,7 +210,6 @@ Bool32 RLINE_SearchLines(CPAGE_page lpInPage, CLINE_container* phCLINE) {
 
 	// Работаем...
 	if (!LnsExtractLines(min_h_len, min_v_len, &result_h_count, &result_v_count)) {
-		//rc16 = LnsGetError ();
 		SetReturnCode_rline(rc16);
 		CLINE_DeleteContainer(*PHCLINE);
 		*PHCLINE = CLINE_CreateContainer(TRUE);

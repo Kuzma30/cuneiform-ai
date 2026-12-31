@@ -89,7 +89,6 @@ Bool32 GetObjects (CCOM_handle hCCOM,CPAGE_page hCPage)
 	return FALSE;
 
 
-// LDPUMA_ConsoleN("Активизируется CHSTR");
  int16_t* begx=NULL;
  int16_t* movey=NULL;
  int* hi=NULL;
@@ -112,7 +111,6 @@ Bool32 GetObjects (CCOM_handle hCCOM,CPAGE_page hCPage)
  DPIX=info.DPIX;
  DPIY=info.DPIY;
  uchar ImageName[CPAGE_MAXNAME];
-// uchar RotateImageName[CPAGE_MAXNAME];
 
 
  str_par.inf_str_h=str_par.inf_str_h*((int)(DPIY)+1)/300;
@@ -201,7 +199,6 @@ Bool32 GetObjects (CCOM_handle hCCOM,CPAGE_page hCPage)
    pRc[0].top=Rc.top;
    pRc[0].right=Rc.right;
    pRc[0].left=Rc.left;
-//  fl_rotate=MyRotateImage(ImageName,RotateImageName,-skew,&(pRc[0]),my_str->vertical,my_str->m_num_frag,&rot,&unrot);
 
 
    pmaspold = Data;
@@ -212,9 +209,6 @@ Bool32 GetObjects (CCOM_handle hCCOM,CPAGE_page hCPage)
 	  my_str=my_str->next;
 	  continue;
    }
-
-//  int w=pRc[0].right-pRc[0].left+1;
-//  int h=pRc[0].bottom-pRc[0].top+1;
 
    int w=Rc.right-Rc.left+1;
    int h=Rc.bottom-Rc.top+1;
@@ -245,10 +239,7 @@ Bool32 GetObjects (CCOM_handle hCCOM,CPAGE_page hCPage)
    {
     time=clock();
     fl_rotate=RSELSTR_RotateRaster(pmasp,-skew,&(pRc[0]),begx,movey,flmovey,str_par.inf_betw_str_h);
-//    if(fl_rotate)
-//     LDPUMA_ConsoleN("Time rotate=%d",clock()-time);
    }
-//  LDPUMA_WaitUserInput (StrD,MainWindowD);
 
 
 
@@ -281,14 +272,6 @@ Bool32 GetObjects (CCOM_handle hCCOM,CPAGE_page hCPage)
    if(my_str->vertical)
    {
 	my_str->left-=oldleft-pRc[nRc-1].top;
-/*
-    if(IfBadCut(hCCOM,pRc,Rc,nRc,pmasp,my_str))
-    {
-	 DelStrMas(pRc);
-	 DeleteRotateMas(begx,movey,flmovey,hi);
-	 ret=FALSE;
-    }
-	*/
    }
    if(!ret)
 	  continue;
@@ -299,18 +282,6 @@ Bool32 GetObjects (CCOM_handle hCCOM,CPAGE_page hCPage)
     RSELSTR_UnRotateRect(-skew,pRc,nRc,unrotRc,begx,movey,flmovey,hi);
    }
 
-/* hi=NULL;
-  if(!(hi=new int[nRc]))
-  {
-	 DelStrMas(pRc);
-	 my_str=my_str->next;
-	 ret=FALSE;
-  }
-  if(!ret)
-	  continue;
-
-  MyUnRotateRect(pRc,nRc,hi,unrot);
-*/
   }
 
 
@@ -421,10 +392,6 @@ Bool32 GetObjects (CCOM_handle hCCOM,CPAGE_page hCPage)
    }
 
 
-//   if(nomem)
-//	   continue;
-
-//   SortLetter(pN,nN,my_str->vertical);
    int j;
    if(fl_rotate)
    {
@@ -614,7 +581,6 @@ Bool32 GetObjects (CCOM_handle hCCOM,CPAGE_page hCPage)
 
 
  CleanCont();
-// LDPUMA_ConsoleN("Time work CHSTR=%d",clock()-TIME);
  return TRUE;
 }
 
@@ -635,7 +601,6 @@ Bool StrGetRaster(CPAGE_page hCPage,uchar* ImageName,Rect16 N,CCOM_comp* comp,Re
 		return FALSE;
 
  int i,j,k;
-// uchar Data[1000];
  uchar bytep;
  int h=N.bottom-N.top+1;
  int w=N.right-N.left+1;
@@ -648,11 +613,6 @@ Bool StrGetRaster(CPAGE_page hCPage,uchar* ImageName,Rect16 N,CCOM_comp* comp,Re
  uchar pmasp[REC_MAX_RASTER_SIZE];
  for(i=REC_MAX_RASTER_SIZE-1;i>=0;i--)
 	 pmasp[i]=0;
-/* memset (Data, 0, sizeof (Data));
- pmasp=Data;
- if( !(GetMasP(hCPage,ImageName,N,&pmasp)) )
-	 return FALSE;
-*/
  int nowbyte;
  int nowbyte2;
 
@@ -702,14 +662,6 @@ Bool StrGetRaster(CPAGE_page hCPage,uchar* ImageName,Rect16 N,CCOM_comp* comp,Re
  }
 
 
-/* if(!neg)
- {
-	 j=h*bytewide;
-	 for(i=0;i<j;i++)
-	   pmasp[i]=~(pmasp[i]);
-
- }
- */
  if((k=(w%8))>0)
  {
 	  bytep=0;

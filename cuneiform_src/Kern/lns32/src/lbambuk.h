@@ -94,8 +94,6 @@ struct Line {
 #define LF_DONTLINK 0x0001 // don't try to link
 #define LF_HLINER   0x0002 // extracted by HLiner
 
-// Bool  isStartJoined;    // 10-11-93 09:27pm, Basil
-// Bool  isEndJoined;      // ...
 };
 
 typedef 	Line * 	PLine;

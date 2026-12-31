@@ -140,7 +140,6 @@ void serif_let()
 {
   cell *c=cell_f()->next;
   while (c=serif_word(c));
-//  LDPUMA_DeleteRects(NULL, key);
 }
 
 static cell *serif_word(cell *c)
@@ -148,14 +147,12 @@ static cell *serif_word(cell *c)
   int32_t np=0,nm=0,meas=0;
   int32_t serif=0;
   Bool reliable;
-//  int32_t tol;
   cell *beg=c,*end;
   B_LINES my_bases; //Ў §®ўлҐ «Ё­ЁЁ
 
   if (!c->next)
     return NULL;
   get_b_lines(NULL,&my_bases);
-//  tol=my_bases.ps/16+1;
 
   do
   {
@@ -179,14 +176,12 @@ static cell *serif_word(cell *c)
           if (m>0)  c->font |= c_fp_ser;
           else      c->font |= c_fp_gelv;
         }
-//        if (!(c->font&c_fp_it))
         meas += m;
       }
     }
     c=c->next;
   }
   while (!(c->flg & c_f_fict));
-//  while (!(c->flg & (c_f_space | c_f_fict)));
   end=c;
 
   serif=meas;  reliable = MAX(np,nm) >= 2*MIN(np,nm);
@@ -215,7 +210,6 @@ static cell *serif_word(cell *c)
           if (m>0)  { np++; m = 1; }
           else
           if (m<0)  { nm++; m =-1; }
-  //        if (!(c->font&c_fp_it))
             meas += m;
         }
       }
@@ -232,7 +226,6 @@ static cell *serif_word(cell *c)
     else           font = c_fp_ser | c_fp_gelv;
 
     for (c=beg; c!=end; c=c->next)
-//      if (c->flg & (c_f_let | c_f_bad) && !(c->font & c_fp_it))
       if (c->flg & (c_f_let | c_f_bad))
       {
         c->font &= ~(c_fp_gelv | c_fp_ser);
@@ -277,17 +270,6 @@ static int32_t new_serif(cell *c)
   if (abs(meas)<2)  meas=0;
   if (meas==0 && status_st.p2_active)  meas=fon_test(c);
   return meas;
-/*
-  else
-  {
-    int32_t nmin=(np,nm),nmax=MAX(np,nm);
-    if (nmin>1 || nmax-nmin<2)
-      return 0;
-
-    meas= (meas+nfoot/2)/nfoot;
-    return (abs(meas) > c->h/8) ? meas : 0;
-  }
-*/
 }
 
 static int32_t fon_test(cell *c)
@@ -523,9 +505,6 @@ static int32_t downserif(c_comp *env, uchar shape, int16_t H, STICK *st)
       x2=intv->e;  x1=x2-intv->l;
       in=h-i;
       for (i=0;  i<in;  i++,intv++)
-//        if (intv->l<=w2 || intv->e<x1 || intv->e-intv->l>=x2)
-//          break;              //a tump on the line end
-//        else
         {
           int16_t dx=(i*st->incl+INCL_FAC/2)/INCL_FAC,s;
           if (shape&2)
@@ -554,7 +533,6 @@ static int32_t downserif(c_comp *env, uchar shape, int16_t H, STICK *st)
         if (vmaxl<1)  rv -= 2;
         else
         if (vmaxl>0 && st->incl==0 || vmaxl>1)
-//        if (vmaxl>0)
         {
           if (i-begl<=st->w)
           {
@@ -567,7 +545,6 @@ static int32_t downserif(c_comp *env, uchar shape, int16_t H, STICK *st)
         if (vmaxr<1)  rv -= 2;
         else
         if (vmaxr>0 && st->incl==0 || vmaxr>1)
-//        if (vmaxr>0)
         {
           if (i-begr<=st->w)
           {
@@ -578,10 +555,6 @@ static int32_t downserif(c_comp *env, uchar shape, int16_t H, STICK *st)
 
       if (rv==1 && lsum+rsum >= (H+8)/16+1)  rv=2;
       rv /= 2;
-
-//      rv = lsum+rsum;
-//      if (shape>2)  rv /= 2;
-//      rv -= H/16+1;
 
       return rv;
     }
@@ -616,25 +589,14 @@ static int32_t upserif(c_comp *env, uchar shape, int16_t H, STICK *st)
         continue;             //line not corresponds to stick
 
       x2=intv->e;  x1=x2-intv->l;
-//      i0=env->h-st->y-st->l;        //in 'p' stick not begins on top
       i0=MAX(line->row,env->h-st->y-st->l);  //finish interval in serif search
       i0=i-i0;                               //number of intervals in serif search
       for (i=0;  i<=i0 && shape != 0;  i++,intv--)
-//        if (intv->l<=w2 || intv->e<x1 || intv->e-intv->l>=x2)
-//          break;               //a tump on the line begin
-//        else
         {
           int16_t dx=(i*st->incl+INCL_FAC/2)/INCL_FAC,s;
           if (shape&2)
           {
             s=x1-(intv->e-intv->l-dx);
-/*
-            if (s>w3)  //top of russian 'p'
-            {
-              vmaxl=lsum=0;   shape &= 0xFD;
-            }
-            else
-*/
             {
               if (s>=vmaxl)  { vmaxl=s;  imaxl=i; }
               if (s>0)
@@ -647,13 +609,6 @@ static int32_t upserif(c_comp *env, uchar shape, int16_t H, STICK *st)
           if (shape&1)
           {
             s=intv->e-dx-x2;
-/*
-            if (s>w3)  //top of russian 'p'
-            {
-              vmaxr=rsum=0;  shape &= 0xFE;
-            }
-            else
-*/
             {
               if (s>vmaxr)  { vmaxr=s;  imaxr=i; }
               if (s>0)
@@ -669,7 +624,6 @@ static int32_t upserif(c_comp *env, uchar shape, int16_t H, STICK *st)
         if (vmaxl<1)  rv -= 2;
         else
         if (vmaxl>0 && st->incl==0 || vmaxl>1)
-//        if (vmaxl>0)
         {
           if (i-begl<=st->w)
           {
@@ -682,7 +636,6 @@ static int32_t upserif(c_comp *env, uchar shape, int16_t H, STICK *st)
         if (vmaxr<1)  rv -= 2;
         else
         if (vmaxr>0 && st->incl==0 || vmaxr>1)
-//        if (vmaxr>0)
         {
           if (i-begr<=st->w)
           {
@@ -694,17 +647,12 @@ static int32_t upserif(c_comp *env, uchar shape, int16_t H, STICK *st)
       if (rv==1 && lsum+rsum >= (H+8)/16+1)  rv=2;
       rv /= 2;
 
-//      rv = lsum+rsum;
-//      if (shape>2)  rv /= 2;
-//      rv -= H/16+1;
-
       return rv;
     }
   return 0;
 }
 
 static interval *interval_fit(int16_t i, lnhead *line, int16_t H, STICK *st)
-//return pointer to i-th interval of the line if it corresponds to stick st;
 {
   int16_t h0=H-(line->row+i);    //from raster bottom
   int16_t x0=st->x+(h0-st->y)*st->incl/INCL_FAC;

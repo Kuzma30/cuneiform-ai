@@ -157,13 +157,6 @@ typedef enum
 
 } ROUT_EXPORT_ENTRIES;
 
-/*
-#ifdef __ROUT__
-	#define DEC_FUN(a,b,c) typedef a (*FN##b)c; ROUT_FUNC(a) b c
-#else
-	#define DEC_FUN(a,b,c) typedef a (*FN##b)c;
-//#endif
-*/
 #define DEC_FUN(a,b,c) ROUT_FUNC(a) b c
 
 namespace rdoc { struct Page; }
@@ -337,10 +330,6 @@ typedef enum
 	// ROUT_LONG_TableTextOptions = 100
 
 } ROUT_IMPORT_ENTRIES;
-
-//#define DEC_FUN(a,b,c) typedef a (*FN##b)c
-// Колбэки
-//#undef DEC_FUN
 
 //*****************************************************************
 // Коды возврата

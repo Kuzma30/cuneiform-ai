@@ -104,27 +104,6 @@ int16_t matrix_read(uchar *buff, uint16_t lth)
  l = rest % ls;
  pc = grim1 + rest;
  // read one line of raster
-/*
-#ifdef _DEBUG
-  //AK! add for konsole apps when read 1 lines of raster
- if (lth == image_lth)
- {
-    *pc++ = 0;
-	memcpy(pc,buff,ls-2);
-	pc += ls-2;
-	*pc++ = 0;
-	lmax = ls;
-	nsb1 = 3;
-	rest = ls * 2;
-	memcpy(reserv, pc - rest, rest);
-	matrix_process();
-    pc = grim2 + ls + 1;
-    memcpy (pwr,pc,ls-2);
-	memcpy (grim1,reserv,rest);
- }
- else
- {
-#endif  */
 	 if (l)
        {
         memcpy (pc, buff, ls - l);
@@ -165,11 +144,6 @@ int16_t matrix_read(uchar *buff, uint16_t lth)
         pc += ls;
        }
      memcpy (grim1,reserv,rest);
-/*
-#ifdef _DEBUG
-   }
-#endif
-   */
  return (nsb1-2)*(ls-2);
 }
 

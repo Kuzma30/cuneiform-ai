@@ -395,7 +395,6 @@ MasIntervals1 MI1[MAX_CUT_POINT_NUMBER];
 #ifdef Alikd
 #endif
 	 CP=dx-MI[i].mb;
-//	 if(!Alik_kill_left_right_points(cut_points,CP))
            *++CurCP=CP;
         }
       }
@@ -675,10 +674,6 @@ Coor_brus CB[MaxCountBrus+1];  // +1 Nick 24.08.2002, was bug
 	   {
 		if(!Alik_Check_T(bufer,hgt,(int16_t)(CB[j].R-interval+1),(int16_t)(CB[j+1].L+interval-1)))
 			continue;
-	/*
-		if(((CB[j].R-CB[j].L)>>1)>(CB[j+1].R-CB[j+1].L))
-		   CB[j].L=CB[j].R-(CB[j+1].R-CB[j+1].L)-2;
-	*/
 		if(*(penalty+CB[j].L)==0 && *(product_two+CB[j].L-1)<=MaxHeightBrus)
 			--CB[j].L;
 

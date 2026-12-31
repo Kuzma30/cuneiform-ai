@@ -69,7 +69,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # include <stdio.h>
 # include <stdlib.h>
 # include <string.h>
-/*# include <crtdbg.h>*/
 #include <assert.h>
 
 # include "c_memory.h"
@@ -110,7 +109,6 @@ if( lt_data.PageMatrix==NULL )
         return;
     }
 
-//    memset (PageMatrix, PMC_NULL, PAGE_MATRIX_SIZE); //********* Rom 08-02-99
     bPageMatrixInitialized = TRUE;
 }
 
@@ -183,7 +181,6 @@ void PageMatrixHorzGlue (void)
 
             if (lt_data.PageMatrix [o + x] & PMC_ROOT)
             {
-//                if (xLastPicture < xLast && x - xLast <= HORZ_GLUE_DIST)
                 if (xLast>=0 && xLastPicture < xLast && x - xLast <= HORZ_GLUE_DIST) // Piter
                 {
                     for (xLast++; xLast < x; xLast++)
@@ -196,7 +193,6 @@ void PageMatrixHorzGlue (void)
             }
         }
 
-        //if (xLastPicture < xLast && x - xLast <= HORZ_GLUE_DIST)
 		if (xLast>=0 && xLastPicture < xLast && x - xLast <= HORZ_GLUE_DIST) // Piter
         {
             for (xLast++; xLast < x; xLast++)
@@ -230,7 +226,6 @@ void PageMatrixVertGlue (void)
 
             if (lt_data.PageMatrix [o] & PMC_ROOT)
             {
-               // if (oLastPicture < oLast && o - oLast <= VERT_GLUE_DIST)
 				 if (oLast >=0 && oLastPicture < oLast && o - oLast <= VERT_GLUE_DIST) // Piter
                 {
                     for (oLast += PAGE_MATRIX_WIDTH;
@@ -247,7 +242,6 @@ void PageMatrixVertGlue (void)
             }
         }
 
-        //if (oLastPicture < oLast && o - oLast <= VERT_GLUE_DIST)
 		if (oLast >=0 && oLastPicture < oLast && o - oLast <= VERT_GLUE_DIST)
         {
             for (oLast += PAGE_MATRIX_WIDTH;
@@ -457,7 +451,6 @@ void DrawRealHorzPictureLine (LPOINT Point1, LPOINT Point2, int nWidth)
 
     LocalEnd.x = XY_UNCOMPRESS (XY_COMPRESS (Point1.x));
 #ifndef NO_GEORGE
-    //LocalEnd.y = Point1.y + LocalEnd.x * dy / dx;
     LocalEnd.y = Point1.y; //George
     // грубо говоря, закрашивание происходит
     // по каждому вертикальному интервалу
@@ -470,7 +463,6 @@ void DrawRealHorzPictureLine (LPOINT Point1, LPOINT Point2, int nWidth)
 
         LocalEnd.x += PAGE_COMP_FACTOR;
 #ifndef NO_GEORGE
-        //LocalEnd.y = Point1.y + LocalEnd.x * dy / dx;
         LocalEnd.y = Point1.y + (LocalEnd.x-LocalBegin.x) * dy / dx; //George
         // в общем, при Point1.x=0 это было бы честным закрашиванием парралелограмма.
         // теперь это оно же, но поднятое на высоту, на которую линия бы поднялась
@@ -536,7 +528,6 @@ void DrawRealPictureLine (LPOINT Point1, LPOINT Point2, int nWidth)
 void PutRealPictureLine (LPOINT Point1, LPOINT Point2, int nWidth)
 {
     nExtension = 0; // утолщение линии при рисовании в матрице страницы;
-    // сейчас (23.10.01) -- 0 либо 1;
 
     // настроить (глобальные) указатели на функции
     fDrawMatrixPictureHorzInterval = PutMatrixPictureHorzInterval;

@@ -69,8 +69,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "minmax.h"
 #include "stickstate.h"
 
-//////  #include "inc_tab_rstr.h"
-
 
 /*......................................................................*/
 #ifdef	MKPRINT_ENABLE				// MK OTLADKA Variables
@@ -88,7 +86,6 @@ extern uint16_t	d,d0,d1,d2,d3,d4,d5,d6,d7,d8,d9,d10;
 /*......................................................................*/
 #endif
 /*----------------------------------------------------------------------*/
-//////extern	int16_t del_sticks_F_60 (cell *c);			// 05.03.1993
 /*----------------------------------------------------------------------*/
 struct  shift_inform   /* work struct for function find_opt_shift */
 	{
@@ -125,21 +122,17 @@ static int16_t find_opt_shift(INC_BASE *angles[],int16_t num_angles,
 		int16_t dy, int16_t dx, center_interval center[], int16_t nc, int16_t wid,
 		Bool sig_T,Bool sig_f,int16_t tab_angle[],
 		uchar hist[], struct shift_inform *res);
-//////static int16_t intermediate_center_d(center_interval *c,int16_t inc);
-//////static int16_t intermediate_center_u(center_interval *c,int16_t inc);
 static void make_hist(center_interval center[], int16_t nc, uchar hist[], int16_t inc[],
 		int16_t dx, int16_t len, int16_t typ);
 static void make_hist_centers_LIMITED (center_interval center[], int16_t nc,
 		uchar hist[], int16_t inc[], int16_t dx, int16_t len_limit);
 static int16_t make_result( int16_t n,int16_t opt,int16_t res[]);
-//////static int16_t make_tab_angles(INC_BASE angle[], int16_t hei, int16_t tab[]);
 static void make_tab_angles(INC_BASE angle[], int16_t hei, int16_t tab[]);
 
 	int16_t max_center_hist(uchar fun[],int16_t n,
 		    center_interval center[],int16_t nc,int16_t tab[],int16_t typ);
 static	int16_t max_center_hist_new(uchar fun[],int16_t n,	// MK PROBA 15.01.1993
 		    center_interval center[],int16_t nc,int16_t tab[],int16_t typ);
-////////////////////center_interval center[],int16_t nc,int16_t tab[],int16_t len_limit);
 
 static int16_t calc_LENs_LIMITED (uchar fun[], int16_t n, int16_t sum);
 
@@ -149,9 +142,6 @@ static int16_t width_of_hist(uchar hist[],int16_t len);
 
 /**************************************/
 #define LIMIT_HEIGHT	STICK_LIMIT_HEIGHT
-///#define LIMIT_WIDTH	64		// N.B. LIMIT_WIDTH*4 < 256 !!!
-///#define LIMIT_CENTER	LIMIT_HEIGHT*3
-///#define LIMIT_OF_ANGLES	7
 /**************************************/
 
 /* GLOBAL VARIABLES : */	/****** see STIC_DEF.C ******/
@@ -183,7 +173,6 @@ thread_local static int16_t inc_periods[LIMIT_HEIGHT];
 /*	    4 - wide c_comp(for comp_wide=1)			*/
 /*								*/
 /* GLOBAL : array left1,right1,cent				*/
-//////static int16_t make_center_line(center_interval center[],int16_t nc,
 /*----------------------------------------------------------------------*/
 int16_t make_center_line (center_interval center[], int16_t nc,		// 22.11.1993
 			uchar left[], uchar right[],
@@ -198,23 +187,17 @@ int16_t opt, wd, ov, wid, en, optmax, i, dop_opt, dop_opt_BBB_1, dop_opt_BBB_2;
 int16_t brace=0, ny;
 int16_t k, sum, len_hist_LENs, mk_len_limit;
 
-//////mkm1 = dx;
-//////mkm2 = dy;
-
 	sig_r = sig_r;	// 17.11.1993: NOT USED NOW (for NO WARNING);
 /*......................................................................*/
 					// CALCULATIONS for LEN's:
 //////////wid = centers_len_to_hist (center, nc, dy, dx, hist_BBB);
 len_hist_LENs = centers_len_to_hist (center, nc, dy, dx, gl_st.GL_hist);
-//wid = max_center_hist(hist,wid,center,nc,tab_angle,0)>>1; // calc average width
-//wid = max_center_hist_new(hist_BBB,wid,center,nc,tab_angle,0)>>1;//19.02.1993
 wid = max_center_hist_new (gl_st.GL_hist,len_hist_LENs,center,nc,tab_angle,0) >> 1;
 					// NB: tab_angle UNDEFINED now;
 //////mkm3 = wid;
 /*......................................................................*/
 	mk_len_limit = 0;		// 15.10.1993 work with TOO BIG WIDE
 	if (wid*2+1>=dy)  {		// 19.11.1993 k11/31 'F' 21*11 wid=10
-//////	for (k=wid*2/3,sum=0; k>=0; k++)  sum += GL_hist [k];  // ############
 		for (k=wid*2/3,sum=0; k>=0; k--)  sum += gl_st.GL_hist [k];  // N small LENs
 		if (sum*3>=nc)  {
 			mk_len_limit = wid*2/3;	// used here (LENs) and for CENTERs
@@ -237,13 +220,6 @@ else	make_hist_centers_LIMITED (center, nc, gl_st.GL_hist, tab_angle,
 				dx, mk_len_limit);
 /* calc hist  for angle=0 */	// NB: really - FOR BEGIN ANGLE !!!
 
-//////opt=max_center_hist(hist,dx<<1,center,nc,tab_angle,(wid<<1)>dy);//OLEG
-//////if (!fax1x2)			// MK PROBA 15.01.1993
-//////	opt=max_center_hist(hist,dx<<1,center,nc,tab_angle,(wid<<1)>dy);
-//////   else				// PROBA 19.02.1993: in ANY CASE:
-					// BEFORE 14.10.1993:
-//////	opt=max_center_hist_new(hist_BBB,dx<<1,center,nc,tab_angle,(wid<<1)>dy);
-					// 14.10.1993: (k11/14, h14/1):
 	opt=max_center_hist_new(gl_st.GL_hist,(int16_t)(dx<<1),center,nc,tab_angle, 0); // ???
 if (opt<0)
 	return(4);	/* no stick: an empty histogram has no maximum (opt -1) */
@@ -306,19 +282,12 @@ if( en )  /* if en==0 - not similar braces or vert line */
 		}
 	}
 
-/**********************************************	17.11.1993 DELETE IT:
-//////if( en==3 && (wid*3<dx || wid<=3) && !sig_r )	// KNOT !!!???!!!
-if ( en==3 && (wid*3<dx || wid<=2) && !sig_r )	// 27.10.1993 PROBA for {2}
-	en=0;				// NB: en==3 : abris is vert line
-	******************************************************************/
-
 					// it was below, inside;
 					// it was "SHURIK" Error;
 					// move it here 24.03.1993
 	tmp.wide = (num_of_short_int(center,nc,1)*3>dy);
 
 
-//////if( (brace==0 || wid*3<=wd) && en!=3 && (optmax+dop_opt)*8<dy*5 )  {
 if ((brace==0 || wid*3<=wd) &&
      en!=3 &&				// NO VERT (Left or Right)
 /////(optmax+dop_opt)*8<dy*5)		// OLEGs 5/8 condition;
@@ -329,7 +298,6 @@ if ((brace==0 || wid*3<=wd) &&
 	tmp.max    = optmax ;
 	tmp.imax   = imax;
 	tmp.over   = ov;
-//////	tmp.wide = (num_of_short_int(center,nc,1)*3>dy); // before 24.03.1993
 	tmp.opt    = opt;        /* first angle = 0         */
 
 	imax = find_opt_shift (angles, num_angles, dy, dx, center, nc, wid,
@@ -340,14 +308,6 @@ if ((brace==0 || wid*3<=wd) &&
 	}
 /*......................................................................*/
 					// DELETE IT 17.11.1993:
-/**********************************************************************
-if (imax==-1)  {					// 16.11.1993
-	inc_num_EEM = 0;		// But how for case nIncline!=0 ???
-	memset (tab_angle, 0, dy*sizeof(int16_t));	// ????????????????????????
-	}
-else
-	inc_num_EEM = angles[imax]->num;
-	*****************************************************************/
 /*......................................................................*/
 
 i = bad_overlay (ov, wid, dy, tmp.wide, sig_f);
@@ -365,23 +325,12 @@ if ( i )
 	/*            ret_code = 4 (for wide c_comp) or  3     */
 
 make_result (dy, opt, tab_angle);	/* step tab_angle = 4 */
-//MKPRINT_BUF (6, tab_angle);
 
 compress_centers (center, nc, tab_angle, dy, gl_st.GL_cent, hooks );
-
-/**************************************	BEFORE 22.11.1993 (see below);
-if (imax!=-1)		// correct base incline if exist inc
-	correct_result (GL_cent, tab_angle, dy);
-	****************************************/
 
 			// here was DEBUG_GRAPH
 
 *wide = wid;
-/*****************************************************	BEFORE 16.11.1993
-if (imax<0)
-	imax = 0;
-*inc_v = angles[ imax ]->tg-angles[0]->tg;
-*******************************************************/
 
 			// 16.11.1993 Begin use information about inc
 			// without information about nIncline (f_a):
@@ -400,7 +349,6 @@ else	{
 
 if( enable_correct )
   {
-//////if (inc_num_EEM)	// 22.11.1993 move it here with new condition;
   if (sticks_st.inc_num_EEM>0)        // 10.12.1993: FORW/BACK INC:
     correct_result (gl_st.GL_cent, tab_angle, dy);
   if (sticks_st.inc_num_EEM<0)
@@ -481,9 +429,6 @@ int16_t centers_len_to_hist(center_interval center[],int16_t nc,int16_t dy,int16
 {
 int16_t i;
 center_interval *p_center=&center[0],*p_end=&center[nc];	// OLEG OLD
-//////center_interval *p_center = (!fax1x2)  ?  &center[0]  :  &center[1];
-//////center_interval *p_end    = (!fax1x2)  ?  &center[nc] :  &center[nc-1];
-		//////////////////////////// MK PROBA 14.01.1993 ///////////
 
 memset(hist,0,2*dx);
 for(;p_center!=p_end;p_center++)
@@ -542,13 +487,6 @@ int16_t	hist_U[mk10], hist_D[mk10];
 
 	k = inc [0];	// fow NO WARNING, NOT USED NOW (All ZEROES);
 
-	/******************************	BEFORE 27.10.1993, without RETURN;
-if (sig_left)  {	// left abris		###### IT WAS ERROR ??? ######
-	for( i=0; i<n; i++)
-		if( (fun[i]-inc[i])>1 )
-			hist++;
-		***************************/
-
 if (sig_left==0)  {	// left abris	// 27.10.1993 (LEFT or RIGHT - ???)
 	for (i=0; i<n2; i++)  		// 27.10.1993
 		if (fun[i]==0)  kU++;
@@ -559,14 +497,6 @@ if (sig_left==0)  {	// left abris	// 27.10.1993 (LEFT or RIGHT - ???)
 	return (0);		// NOT LEFT LINE;
 	}
 /*......................................................................*/
-/******************************************************	BEFORE 27.10.1993
-else	{	// right abris : sub wide of stick for compare with inc line
-        for( i=0; i<n; i++)
-		if( (fun[n-1-i]-inc[i])>1 )
-			hist++;
-	}
-return( hist<= (n>16?n>>3:2) ? 1 : 0 );
-	***********************************/
 
 	memset (hist_U, 0, mk10*sizeof(int16_t));	// 27.10.1993
 	memset (hist_D, 0, mk10*sizeof(int16_t));
@@ -605,7 +535,6 @@ return ( p_inc_per - inc_periods );
 /* in  : center[0:nc-1] - primary set of centers of intervals      */
 /*       ang[] - tab of optimal angle                              */
 /* out : cent[] = overlay "center[]" and "ang"                     */
-/*       hooks[0:4] array of "hooks" : 0,1 - left; 2,3 - right;    */
 /*                  0,2 - upper; 1,3 - downer quadrants            */
 static void compress_centers(center_interval center[],int16_t nc,int16_t ang[],int16_t n,
 			    center_interval cent[],int16_t hooks[])
@@ -687,15 +616,12 @@ for (pp=num_periods-1, i=dy-1, d=j;			// DOWNER PARTS
      i-=inc_periods[pp], d=0, pp--)  {
 	for (j=d;
 	     j<inc_periods[pp] &&
-//////	     intermediate_center_d(&cent[i-j],inc[i]);	// OLD EDITION
-/////////////return( c->len!=0 && inc - (c->col<<1) >= 4  );	// BODY !!!
 	     cent[i-j].len!=0 &&			// MK EDITION
 	     (inc[i] - (cent[i-j].col<<1)) >= 4;
 	     j++);	// CONTINUE
 
 	for (; j!=0; j--)  {	// 27.10.1993 PROBA (BIG SKOK):
 		len_tek = cent[i-j].len;
-//////	len_old = cent[i-j-1].len;		// MAC.ERROR 14.01.1994
 		len_old = cent[i-j+1].len;		// 14.01.1994 stda10/18 'l'
 		if (abs(len_tek - len_old)<=1)  break;	// (else there is BIG SKOK !!!)
 		}
@@ -712,22 +638,14 @@ for (pp=num_periods-1, i=dy-1-inc_periods[num_periods-1]+1;	// UPPER PARTS
      i-= --pp>=0 ? inc_periods[pp] : 0)  {
 					// HERE WAS MAC.ERR. 10.05.1993:
 //////	if( inc[i]<inc[i-1] )             /* next group is'n changed */
-	/**************************************	BEFORE 26.10.1993
-	if ( (i==0) || (inc[i]<inc[i-1]) )	// next group is'n changed
-	    for (j=0; j<inc_periods[pp] &&
-		 intermediate_center_u(&cent[i+j],inc[i]); j++);    // CONTINUE
-		 ********************************************************/
 					// 26.10.1993 NEW EDITION,
 					// because old used undefined j (???):
 	if ((i!=0) && (inc[i]>=inc[i-1]))  continue;  // next group was changed
 
 	for (j=0;
 	     j<inc_periods[pp] &&
-//////	     intermediate_center_u(&cent[i+j],inc[i]);	// OLD EDITION;
-/////////////return( c->len!=0 && (c->col<<1) - inc >= 4  );    // BODY !!!
 	     cent[i+j].len!=0 &&			// MK EDITION
 	     ((cent[i+j].col<<1) - inc[i]) >= 4;
-//////	     ((cent[i+j].col<<1) - inc[i]) == 4;	// PROBA 26.10.1993
 	     j++);    // CONTINUE
 
 	for (; j!=0 && i+j!=dy; j--)  {	// 27.10.1993 PROBA (BIG SKOK):
@@ -813,8 +731,6 @@ num_periods = calc_inc_periods (inc, dy, inc_periods);
 		break;		// ELSE  begin correct from this line;
 		}
 
-			// NOW  i = i.first (corrected by MK);
-
 	    while (i<=i_down)  {
 		inc [i++] -= 4;		// modify TO RIGHT (M=4);
 		}
@@ -839,7 +755,6 @@ num_periods = calc_inc_periods (inc, dy, inc_periods);
 			// 17.01.1994 EDITION:
 			// SKIP ONE LINE and then may be SOME LINES more:
 	    while (--i>=i_up)  {
-//////		if (i<dy-1  &&			// NOT LAST LINE and
 		if (i<dy-2  &&			// NOT LAST LINE and
 		    abs(cent[i].len-cent[i+1].len)>1)	// BIG SKOK to DOWN;
 			continue;		// SKIP THIS LINE;
@@ -853,8 +768,6 @@ num_periods = calc_inc_periods (inc, dy, inc_periods);
 			continue;		// SKIP THIS LINE;
 		break;		// ELSE  begin correct from this line;
 		}
-
-			// NOW  i = i.last (corrected by MK);
 
 	    while (i>=i_up)  {
 		inc [i--] += 4;		// modify TO LEFT (M=4);
@@ -901,22 +814,17 @@ for (pp=num_periods-1, i=dy-1, d=j;			// DOWNER PARTS
      i-=inc_periods[pp], d=0, pp--)  {
 	for (j=d;
 	     j<inc_periods[pp] &&
-//////	     intermediate_center_d(&cent[i-j],inc[i]);	// OLD EDITION
-/////////////return( c->len!=0 && inc - (c->col<<1) >= 4  );	// BODY !!!
 	     cent[i-j].len!=0 &&			// MK EDITION
-//////	     (inc[i] - (cent[i-j].col<<1)) >= 4;	// FORW INC
 	     (inc[i] - (cent[i-j].col<<1)) <= -4;	// BACK INC
 	     j++);	// CONTINUE
 
 	for (; j!=0; j--)  {	// 27.10.1993 PROBA (BIG SKOK):
 		len_tek = cent[i-j].len;
-//////	len_old = cent[i-j-1].len;		// MAC.ERROR 14.01.1994
 		len_old = cent[i-j+1].len;		// 14.01.1994
 		if (abs(len_tek - len_old)<=1)  break;	// (else there is BIG SKOK !!!)
 		}
 
 	for (j--; j>=0; j--)  {		/* modify   */
-//////		inc [i-j] -= 4;		/* step = 4 */	// FORW INC
 		inc [i-j] += 4;		/* step = 4 */	// BACK INC
 		}
 	}
@@ -928,11 +836,6 @@ for (pp=num_periods-1, i=dy-1-inc_periods[num_periods-1]+1;	// UPPER PARTS
      i-= --pp>=0 ? inc_periods[pp] : 0)  {
 					// HERE WAS MAC.ERR. 10.05.1993:
 //////	if( inc[i]<inc[i-1] )             /* next group is'n changed */
-	/**************************************	BEFORE 26.10.1993
-	if ( (i==0) || (inc[i]<inc[i-1]) )	// next group is'n changed
-	    for (j=0; j<inc_periods[pp] &&
-		 intermediate_center_u(&cent[i+j],inc[i]); j++);    // CONTINUE
-		 ********************************************************/
 					// 26.10.1993 NEW EDITION,
 					// because old used undefined j (???):
 //////	if ((i!=0) && (inc[i]>=inc[i-1]))  continue;  // next group was changed
@@ -941,10 +844,7 @@ for (pp=num_periods-1, i=dy-1-inc_periods[num_periods-1]+1;	// UPPER PARTS
 
 	for (j=0;
 	     j<inc_periods[pp] &&
-//////	     intermediate_center_u(&cent[i+j],inc[i]);	// OLD EDITION;
-/////////////return( c->len!=0 && (c->col<<1) - inc >= 4  );    // BODY !!!
 	     cent[i+j].len!=0 &&			// MK EDITION
-//////	     ((cent[i+j].col<<1) - inc[i]) >= 4;	// FORW INC
 	     ((cent[i+j].col<<1) - inc[i]) <= -4;	// BACK INC
 	     j++);    // CONTINUE
 
@@ -955,7 +855,6 @@ for (pp=num_periods-1, i=dy-1-inc_periods[num_periods-1]+1;	// UPPER PARTS
 		}
 
 	for (j--; j>=0; j--)  {
-//////		inc [i+j] += 4;		/* step = 4 */	// FORW INC
 		inc [i+j] -= 4;		/* step = 4 */	// BACK INC
 		}
 	}
@@ -1029,12 +928,6 @@ for (pr=1,curr_max=start_max,ovmax=start_over,imax=-1,i=0; i<num_angles; i++)
 		ovmax = over;
 		}
 
-			// here was DEBUG_GRAPH
-//////#if defined(DEBUG_GRAPH)
-//////#if  KADR==1
-//////.......................
-//////#endif
-//////#endif
 	}
 
 if( imax!=-1 && start_over-ovmax<=((dy>8?dy>>3:1)+1) &&
@@ -1093,9 +986,6 @@ static void make_hist (center_interval center[],int16_t nc, uchar hist[], int16_
 {
 int16_t k;
 center_interval *p_center=&center[0], *p_end=&center[nc];	// OLEG
-//////center_interval *p_center = (!fax1x2)  ?  &center[0]  :  &center[1];
-//////center_interval *p_end    = (!fax1x2)  ?  &center[nc] :  &center[nc-1];
-		//////////////////////////// MK PROBA 14.01.1993 ///////////
 
 memset (hist, 0, 2*dx);
 
@@ -1152,7 +1042,6 @@ return ( opt%4==0 );	/* return 1 if cut between two cells, else return 0 */
 /* in  : angle - base table of inc, hei - heigh of c_comp	*/
 /* out : ang[0:dy-1] - tab of angle				*/
 /* return :  max offset						*/
-//////static int16_t make_tab_angles (INC_BASE *angle, int16_t hei, int16_t ang[])  {
 static void make_tab_angles (INC_BASE *angle, int16_t hei, int16_t ang[])  {
 							// 09.12.1993
 							// case BACK NAKLON;
@@ -1166,19 +1055,6 @@ int16_t disp_for_BACK_NAKLON=0;
 	    if (angle->tg<0)				// 09.12.1993
 		disp_for_BACK_NAKLON = - angle->inc[hei-1];
 
-	    /************************** BEFORE 09.12.1993 (CAN NOT BE H>64)
-	    if ( hei>128 )  {
-int16_t j;
-		for (j=0; p_ang>p_beg; j++)  {
-		    if ( j==128 )  j=0;
-		    *(--p_ang) = *(p_angle+j);
-		    }
-		}
-	    else
-		for( ; p_ang>p_beg; )
-			* --p_ang = * p_angle++ ;
-	    *************************************/
-
 	    for ( ; p_ang>p_beg; )			// 09.12.1993:
 		* --p_ang = (* p_angle++) + disp_for_BACK_NAKLON;
 	    }
@@ -1191,12 +1067,10 @@ int16_t j;
 }
 /*----------------------------------------------------------------------*/
 /* find maximun in hist of centers                         */
-/* in  : typ=1 - find max overlay and max value in hist,   */
 /*       typ=0 - only max in hist, fun[0:n-1] - histogramm */
 /*       center[0:nc-1] - array of center,                 */
 /*       tab_angle[0:dy-1] - tab of angle                  */
 /* return : position of maximun in hist                    */
-//////////////////////static int16_t max_center_hist(uchar fun[],int16_t n,
 int16_t	max_center_hist (uchar fun[], int16_t n,
 		center_interval center[], int16_t nc, int16_t tab_angle[], int16_t typ)
 {
@@ -1258,7 +1132,6 @@ for (i=0; i<n;)  {			// NB: this part - for CENTERs ONLY !!!
 
 	while ( i<n && fun[i]==ff )  i++;  /* fun[i] = const */
 	if( ff>maxim )  {
-//////	    if (......)  {	// MK VARIANT:
 		ic = i+io-1;
 		over = 	overlay_interval(center,nc,(int16_t)(ic>>2),(int16_t)(ic%4==0),tab_angle);
 		if( over>=ov )  {	/* num of over can be increase */
@@ -1273,12 +1146,8 @@ for (i=0; i<n;)  {			// NB: this part - for CENTERs ONLY !!!
 /*......................................................................*/
 else	{     /* typ==0 : overlay chars are non interessant */
 
-//////uchar	*b_fun=&fun[0], *e_fun=&fun[n], *p_fun, *p_old;
 uchar	fold, ftek, fnext;
 uchar	porog_2 = (nc - 1) >> 1;	// for 18 porog_2=8;
-//////uchar	porog_4 = (nc - 2) >> 2;	// for 18 porog_2=4;
-
-//////for (p_fun=b_fun; p_fun<e_fun;)  {	// IT WAS POIINTER-CICLE...
 
 	ftek = 0;	// for ftek => fold
 	for (i=0; i<n; i++)  {
@@ -1286,9 +1155,6 @@ uchar	porog_2 = (nc - 1) >> 1;	// for 18 porog_2=8;
 	    ftek = fun [i];
 	    if ((fold + ftek) >= porog_2)  {	// m.b see 4 Cases: ODD/EVEN i/wid ???
 		fnext = (i==n-1) ? 0 : fun[i+1];	// BBB
-//////		if (fold>ftek)  return (i + i - 2);	// for fold
-//////		if (fold<ftek)  return (i + i);		// for ftek
-//////		return (i + i - 1);			// fold / ftek
 		if (fold<ftek)  {
 		    if (ftek<fnext)  return (i+i+2);	// 4,5,6: NEXT
 			       else  return (i+i);	// 4,5,3: TEK
@@ -1307,11 +1173,8 @@ return (im);
 /*----------------------------------------------------------------------*/
 static int16_t calc_LENs_LIMITED (uchar fun[], int16_t n, int16_t sum)  {	// 15.10.1993
 
-					// see max_center_hist_new (Part 2);
-
 int16_t	i, im=-1, maxim=0;	// MK:   maxim=0;
 uchar	fold, ftek, fnext;
-///uchar	porog_2 = (nc - 1) >> 1;	// for 18 porog_2=8;
 uchar	porog_2 = (sum - 1) >> 1;	// for 18 porog_2=8;
 /*......................................................................*/
 	ftek = 0;	// for ftek => fold

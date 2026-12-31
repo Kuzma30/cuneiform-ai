@@ -414,8 +414,6 @@ MSK_FUNC(Bool32)  MSKInit(const char *NameFile)
         return FALSE;
     }
 
-    //	memset(alphabet,0,256*sizeof(alphabet[0]));
-
     for(i=0;i<256;i++) {
         bit_cnt_msk[i]=0;
         for (k=0;k<16;k++)
@@ -711,11 +709,6 @@ int new_reco(short ptr_char, short hor,uint16_t  *bgf,
     if ( p1616==NULL )
         chn_mat(hor, bgf, bgf_col, n1, m1, n2, m2, iobraz,16,0,0,15,15);
     else memmove(iobraz,p1616,32);
-    /*
-        jj=0;
-        for (i=0;i<16;i++)
-                jj+=(short)bit_cnt_msk[iobraz[i]];
-*/
     memcpy(iobraz1,iobraz,16*sizeof(short));
     memcpy(iobraz1,iobraz,16*sizeof(short));
     add_abc(0,iobraz1);

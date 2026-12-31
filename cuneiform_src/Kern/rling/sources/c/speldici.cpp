@@ -129,7 +129,6 @@
  * valid C99 but cause 'multiple definition' errors with modern linkers
  * especially in C++ mode. Declare as extern to make the dependency explicit. */
 void ErrorExit(int Code);
-//uint32_t  LoadUserDict( char*, char*, uint32_t, voc_state*);
 
 uchar * load_stat_dict(char *point);
 /*---------- Updated : 04-01-93 09:46pm, Mike ------
@@ -227,7 +226,6 @@ uchar * load_stat_dict(char *point)
 	size = read_all_vtab(7, point);
 	if (size == -1) {
 		ErrorExit(RLING_ERROR_CANT_OPEN_TABLE);
-		//return (uchar  *)dict;
 	} else {
 		dict->size = size;
 		dictHdr = (PTDictHeaderMask) point;
@@ -265,15 +263,6 @@ uchar * load_stat_dict(char *point)
 		dict->abcSize = (uint16_t) size;
 	}
 
-	/*  -- Load decode tables. -- NEED TO THINK ABOUT !!!
-	 --
-	 --  memcpy( nearBuf, dictHdr->abcUpper, sizeof(dictHdr->abcUpper));
-	 --  memcpy( alphabet[0], nearBuf, sizeof(dictHdr->abcUpper) );
-	 --  memcpy( nearBuf, dictHdr->abcLower, sizeof(dictHdr->abcLower));
-	 --  memcpy( alphabet[1], nearBuf, sizeof(dictHdr->abcLower) );
-	 --
-	 */
-
 	/* -- Initialize decoder tables. */
 	dectable_init();
 
@@ -295,10 +284,6 @@ uchar * load_stat_dict(char *point)
 	//  Bolvano ( after Lepik )!!!!
 	//  If you want to use .ART and so on you need to load these files!!!!!
 
-	//  else {
-	//    return dict->root + dict->size;
-	//  }
-
 	// Here is the new version of dictionary loading.
 
 	point = (char*)(dict->root + dict->size); // temp: for return value counting.
@@ -315,28 +300,6 @@ uchar * load_stat_dict(char *point)
 }
 
 /* ------------------------------------------------------------------ */
-// 08-13-93 05:37pm, Mike
-// Not needed with IOLIB.H
-//
-//int32_t read_all_voc( int16_t seqn, char *name, char  *p )
-//    /*-----------------17-02-93 02:27pm-----------------
-//     Function reads an dictionary file with name <name>
-//     or with number <seqn> into far memory location <p>.
-//     --------------------------------------------------*/
-//{
-//  int32_t l;
-//  uchar w[MAXPATH];
-//
-//  full_name( w, (puchar)name );
-//  l = read_all_file( (char *)w, p );
-//  if ( l <= 0 ) {
-//    full_name( w, (puchar)seq_nam( seqn ));
-//    l =  read_all_file( (char *)w, p );
-//  }
-//
-//  return l;
-//}
-//
 /* ------------------------------------------------------------------ */
 
 void init_stat_dict(struct dict_state * dict)

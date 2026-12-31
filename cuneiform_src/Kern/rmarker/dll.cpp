@@ -54,17 +54,11 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-/*#include<windows.h>*/
 #include "rmarker.h"
 #include "rmarkermem.h"
 #include "rmfunc.h"
 #include "rneg.h"
 #include "pumadef.h"
-
-//Handle hUseCLine;
-
-//extern uchar* Buffer;
-//extern uchar* WorkMem;
 
 
 RMARKER_FUNC(Bool32) RMARKER_PageMarkup(PRMPreProcessImage Image,void* vBuff,int Size,void* vWork,int SizeWork)
@@ -89,14 +83,6 @@ RMARKER_FUNC(Bool32) RMARKER_Init(uint16_t wHeightCode,Handle hStorage)
 {
 
 
-// Buffer=NULL;
-// Buffer=(uchar*)RMARKERAlloc(BufferSize*sizeof(uchar));
-// if(!Buffer)
-//	return FALSE;
-// WorkMem=(uchar*)RMARKERAlloc(WorkMemSize*sizeof(uchar));
-// if(!WorkMem)
-//	return FALSE;
-
 /*------------------------------------------------------------------------------------------*/
 
 	RNEG_Init(wHeightCode,NULL);
@@ -116,8 +102,6 @@ RMARKER_FUNC(Bool32) RMARKER_Init(uint16_t wHeightCode,Handle hStorage)
 
 
 
-
-// LDPUMA_Registry (&hUseCLine,"Работа с контейнером линий",NULL);
 
 
 
@@ -143,11 +127,6 @@ RMARKER_FUNC(Bool32) RMARKER_Init(uint16_t wHeightCode,Handle hStorage)
 
 RMARKER_FUNC(Bool32) RMARKER_Done()
 {
-//	if ( Buffer )
-//		RMARKERFree(Buffer);
-//	if ( WorkMem )
-//		RMARKERFree(WorkMem);
-
 /*------------------------------------------------------------------------------------------*/
 
 

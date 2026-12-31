@@ -130,16 +130,7 @@ BWS line1start[SEG_MAX_NUM];    // line 1
 BWS line2start[SEG_MAX_NUM];    // line 2
 //  Big tables uses 36*SEG_MAX_NUM bytes (36 Kb now).
 uchar scan_buffer[0x4000+LINE_MAX_LTH];  // buffer for image reding
-/*
- MN  *mnstart; // [SEG_MAX_NUM];    // pool of main numbers
-*/
  BOX *boxstart;	   // box pool
- /*
- BWS *line1start; // [SEG_MAX_NUM];    // line 1
- BWS *line2start; //[SEG_MAX_NUM];    // line 2
-//   Big tables uses 36*SEG_MAX_NUM bytes (36 Kb now).
- uchar *scan_buffer; //[0x4000+LINE_MAX_LTH];  // buffer for image reading
- */
 };
 
 inline constexpr auto NET_COMPONENT = 10;

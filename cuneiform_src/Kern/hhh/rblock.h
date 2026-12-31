@@ -60,11 +60,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef __GLOBUS_H
 #include "globus.h"
 #endif
-/*
-#ifndef __RECDEFS_H
-   #include "recdefs.h"
-#endif
-*/
 #ifdef __RBLOCK__
   #define RBLOCK_FUNC  FUN_EXPO
 #else

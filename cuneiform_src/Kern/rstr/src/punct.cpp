@@ -67,7 +67,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "struct.h"
 #include "func.h"
-//#define SAVE_FEAT //Loginov
 #include "ligas.h"
 #include "lang.h"
 #include "tuner.h"
@@ -100,9 +99,6 @@ static void intval (cell *,cell *);
 static void no_cut(cell *);
 static int16_t dustpos(int16_t,cell *);
 #ifdef PUNCT_CORRECTION
- //static int16_t exist_prev_next(cell *c,int16_t *dif1,int16_t *dif2);
-//static int16_t get_dust_status(cell *c,uchar *dust_st);
-//static int16_t dust_pos_new(cell *);
 int16_t is_dash(cell *c);
 int16_t is_dust_2(cell *c);
 int16_t is_dust(cell *);
@@ -171,7 +167,6 @@ void punct()
        if( (c1->pos_inc&erect_rot) && c1->stick_inc>256 )  // OLEG
         italic=1;
        if (c1->nextl->prev==c1 ||
-                //     (c2->flg & (c_f_space|c_f_punct)) ||
           (c1->flg & (c_f_solid|c_f_confirmed)) // Vald
           )
          {c1=c1->nextl; continue;}
@@ -183,10 +178,6 @@ void punct()
            c1->next->cg_flag&c_cg_cutl &&
            c1->nextl->prev->cg_flag&c_cg_cutr)
         {
-             /*
-             c1->next=c1->nextl;
-             c1->nextl->prev=c1;
-             */
              hide(c2);
              c1=c1->nextl;
              continue;
@@ -220,12 +211,10 @@ void punct()
         }
         else
         {
-            //    if (memchr("Ј’ђ",(l=c1->vers[0].let),5))  Paul  10-14-96
             if (memchr("\x83\xa3\x92\x90",(l=c1->vers[0].let),4))
               x-=(c1->w)/2;
             if (memchr("\xe3\x93" "7",l,3))
               x-=(c1->w)/4;
-            //    if ((c1->font&c_fp_it || italic) && memchr("€ЌЏ16Ў",l,14))Paul  10-14-96
             if (((c1->font|c1->font_new)&c_fp_it || italic) &&
 				!(memchr("\x80\x84\x86\x8a\x95\x96\x99\x9a\x9b\x9c",l,10) &&
 					!is_russian_turkish_conflict(l) // 21.05.2002 E.P.
@@ -268,23 +257,9 @@ void punct()
                   d=(c->w)/2;
               if (!(c2->flg&c_f_bad) &&
                  (x-d>c2->col+(c2->w)/2 ||
-                 /*      accent_tab[l] && c->col+c->w>c2->col && c2->row<bl.bm ||*/
                   !((c->font|c->font_new)&c_fp_it) && c2->row+c2->h>=bl.b3-3 && c2->w<=4 &&
                   c->col+c->w>c2->col && strchr("adhijlmnquzAIHKLMNRZ12",l)!=NULL))
               {
-              /*
-              if( c2->main_acc )
-                { // OLEG : save accent for pass2
-                cell    *cc=c2->main_acc, *cn=cc->next;
-                clist[0]=cc;
-                clist[1]=c2;
-                compose_cell(2,clist,cc);
-                if( cc->accent_leader )
-                    cc->accent_leader=0;
-                c2=cn;
-                }
-              else
-              */
                 {
                 no_cut(c2);
                 c2=hide(c2);
@@ -368,9 +343,6 @@ static void bad_to_dust()
 
  for (c=cell_f()->nextl; c->next!=NULL; c=c->nextl)
   {
-  //  Oleg
-  //if (!tsimple(c))
-  //  continue;
   get_b_lines(c,&bl);
   rstr=NULL;
   if(
@@ -645,26 +617,6 @@ static void dots()
    if( c->accent_leader )
     c->accent_leader=0;
    }
-   /*
-  else if( accent_tab[let] && accent_tab[let]!=ACC_DOT &&
-            (c->next->flg&(c_f_dust|c_f_punct)) &&
-            (c->next->flg_new&c_fn_acccap) )
-    { // OLEG : forming accent with cap for pass2
-    cc=c->next;
-    if (db_status)
-        snap_newcell(cc);
-    if (snap_activity('e'))
-        {
-        snap_show_text("delete accent satellit");
-        snap_monitor();
-        }
-    clist[0]=c;
-    clist[1]=cc;
-    compose_cell(2,clist,c);
-    if( c->accent_leader )
-        c->accent_leader=0;
-    }
-    */
   for(i=0;i<c->nvers;i++)
     {
     c->vers[i]=vers[i];
@@ -999,7 +951,6 @@ static int16_t dustpos(int16_t h,cell *c)
   return 2;
  if (mid<bl.bm)
   {
-//  if (bl.n1>0 && mid+h/7<bl.b1 || c->row+c->h<=bl.b1)
   if (mid<bl.b1)    //Paul  04-10-96
            return 5;
   if (mid<bl.b2 || !status_st.fax1x2 && mid==bl.b2)
@@ -1501,7 +1452,6 @@ static void intval(cell *c,cell *cb)
        c2->col-(c1->col+c1->w)<=MAX(3,h/5) &&
        abs(c1->row-c2->row)<=1 &&
        abs(c1->row+c1->h-(c2->row+c2->h))<=1 &&
-       //!line_tabcell &&
        (d=dustpos(h,c1))>=0 && d<=3 &&
        MIN(c1->row,c2->row)>bl.b1)
     {
@@ -1536,12 +1486,6 @@ static void intval(cell *c,cell *cb)
       c2->vers[0].let='"';
      else
       {
-/*      if (c1->h>c2->h)
-       {
-       sav1=c2->next; sav2=c2->prev;
-       memcpy(c2,c1,sizeof(cell));
-       c2->next=sav1; c2->prev=sav2;
-       }   */
       c2->vers[0].let=0x27;
       }
      }
@@ -1751,7 +1695,6 @@ static void intval(cell *c,cell *cb)
         c3->flg=c_f_punct;
       c3->left=c3->col;
       c3->right=c3->col+c3->w;
-      //c1=c1->prev;
       c1=cp; // AL 940320
       }
      else
@@ -1882,7 +1825,6 @@ static void intval(cell *c,cell *cb)
     compose_cell(2,clist,c3);
     c3->left=c3->col;
     c3->right=c3->col+c3->w;
-    //c1=c1->prev->next;
     c1=cp->next;
     }
    }

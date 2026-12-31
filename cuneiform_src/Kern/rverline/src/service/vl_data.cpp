@@ -62,7 +62,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*  Назначение :  Обмен с другими библиотеками.                               */
 /*----------------------------------------------------------------------------*/
 #include <stdio.h>
-/*#include <windows.h>*/
 /*  interface our-other  */
 #include "cpage.h"
 #include "lnsdefs.h"
@@ -356,14 +355,6 @@ Bool MySetZher (void **vvZher, int nZher, CPAGE_page hCPage)
 			Error_CPage ("[CreateBlock]");
 			return FALSE;
 		}
-/*		nReal = CPAGE_SetBlockData (hCPage, hBlockZher, RVERLINE_ZHERTVY_LINIY, (void *)&(vvZher[i]), nTeor);
-		err32 = CPAGE_GetReturnCode ();
-//		if ((nReal!=nTeor)||(err32!=0))
-		if (!nReal||(err32!=0))
-		{
-			Error_CPage ("[GetBlockData]");
-			return FALSE;
-		}*/
 	}
 	return TRUE;
 }

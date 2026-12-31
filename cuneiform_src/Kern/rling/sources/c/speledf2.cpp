@@ -59,14 +59,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "spelwatc.h"
 
-/////#include <dos.h>
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
-/*#define BUFSIZE 8192*/
 #define MAX_STRING_LTH 80
 
-//#include "iolib.h"
 #include "speldefs.h"
 #include "spelfunc.h"
 
@@ -101,15 +98,11 @@ uchar  *next_symb(int16_t i, int16_t j, int16_t k,
     k=YES means search in all segments of given line.
     k=NO  means searh in given segm
 */
- //int16_t i,j,k;
- //struct segm  *cur_segm;
- //uchar  *cur_symb;
  {
   uint16_t ret;
   uchar l;
   void * NsCache[8];
   uint16_t NsCount = 0;
-  /* struct segm  *segm_ptr; */
 
   if (cur_symb == NULL)
     return(NULL);
@@ -311,10 +304,8 @@ uchar  *next_symb(int16_t i, int16_t j, int16_t k,
 
       if ( NsCount == 8 )
             ErrorExit(RLING_ERROR_WRONG_ED_FILE);
-          //return(SPQ.ns_symb);
       // конец заглушки
    }                                   /* end of while */
-/* return(SPQ.ns_symb);*/
  }
 
 int16_t check_mem(int16_t l)
@@ -353,7 +344,6 @@ int16_t check_mem(int16_t l)
        }
      }
    }
-/* return(YES);*/
  }
 
 int16_t esc_next_symb(int16_t i,int16_t j ,int16_t k )
@@ -435,9 +425,6 @@ int16_t push_stack(void)
     This procedure creates new level in stack and copies to it previous one.
 */
  {
- /*
-  SPQ.stack-=sizeof(struct state_stack_elem);
- */
   SPQ.stack--;
   SPQ.st.stack_level++;
   copy_prev_level();
@@ -503,9 +490,6 @@ void create_new_stack(void)
 }
 /////////////////////////////////////////////////////////////////////////
 void stack_to_null(void)
-/*
-    This procedure clears given stack;
-*/
  {
   SPQ.stack->stack_type=0;                     /* ??????? */
   SPQ.stack-> line_row=0;                      /* ??????? */

@@ -77,22 +77,6 @@ thread_local ProgressFns progress_fn;
 
 thread_local uint16_t run_options = 0;
 
-/*
- void set_percentage(void)
- {
- LDPUMA_StatusLine("set_percentage(void)");
- };
-
- void progress_next_step(void)
- {
- LDPUMA_StatusLine("progress_next_step(void)");
- };
- uint32_t progress_set_step (uint32_t volume)
- {
- LDPUMA_StatusLine("progress_set_step(%lu)",volume);
- return 0;
- };
- */
 uint32_t progress_set_percent(uint32_t volume) {
 	uint32_t rc = 0;
 	if (progress_fn.Step)
@@ -122,19 +106,11 @@ void progress_finish(void) {
 extern MN * LOC_CLocomp(uchar* raster, int32_t bw, int32_t h, int16_t upper,
 		int16_t left);
 thread_local extern uchar work_raster[];
-//extern c_comp wcomp;
 thread_local extern uint16_t lpool_lth;
 thread_local extern uchar lpool[];
-//extern version * start_rec, *rec_ptr;
 
 /* LOC_CLocomp is in loc.c and calls c_locomp function
  * in locompmn.c.
- */
-/*
- MN * c_locomp (puchar raster, int32_t bw, int32_t h, int16_t upper, int16_t left)
- {
- return LOC_CLocomp (raster, bw, h, upper, left);
- }
  */
 
 

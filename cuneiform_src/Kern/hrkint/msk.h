@@ -61,7 +61,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    #include "globus.h"
    #endif
 
-   /*#include "mskdefs.h"*/
    #include "recdefs.h"
 
    #ifdef __MSK__

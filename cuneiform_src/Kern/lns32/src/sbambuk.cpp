@@ -55,7 +55,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 #include "lnslang.h"
-	//#   define DEBUG_SBAMBUK
 
    #include <fcntl.h>
 
@@ -80,13 +79,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
    /* VERTICAL FILTRATION+SEGMENT EXTRACTION PART...*******************/
-   //   static uint16_t cur_row_ = 0;
-
-   // static TBlackSeg far * v_segments_;
-   //   static TBlackSeg far * cur_seg_;
-
-   //   static BHandle new_segment_ = NULLBHandle;
-   //   static RowSegmentTable far * vsb_       = NULL;
 
 	#ifndef NDEBUG_SBAMBUK
 		thread_local static int started_ = 0;
@@ -103,10 +95,8 @@ HVSegmentTable::HVSegmentTable( ImageLineReader  & reader )
 
 
    /* set frame */
-//   left   = reader.wAddX;
    left   = 0;
    right  = left + reader.wImageWidth -1;
-//   bottom = reader.wAddY;
    bottom = 0;
    top    = bottom + reader.wImageHeight-1;
 
@@ -133,15 +123,6 @@ HVSegmentTable::HVSegmentTable( ImageLineReader  & reader )
       else {   errCode = BERROR( ER_NOMEMORY ); };
       filter.destroy();
    };
-	/******
-   if (errCode == ER_NONE)
-		if (!hBambuk.shrinkBambuk( hBambuk.segCount ))
-         {  errCode = BERROR( ER_NOMEMORY ); };
-
-   if (errCode == ER_NONE)
-		if (!vBambuk.shrinkBambuk( vBambuk.segCount ))
-         {  errCode = BERROR( ER_NOMEMORY ); };
-	******/
 
  }
 
@@ -156,7 +137,6 @@ Bool HVSegmentTable::makeIt(   ImageLineReader * reader,
 
       uchar*   new_line = NULL;
 		int 		cur_row = 0;
-//      int width_byte = reader->lineWidthByte(); assert(width_byte > 0);
 
 		hBambuk.hInitProcess( left, right, 16 );
 
@@ -178,8 +158,6 @@ Bool HVSegmentTable::makeIt(   ImageLineReader * reader,
 			return TRUE;
 		};
 
-   //      vsb_ = &( vBambuk );
-   //      v_segments_ = &((*vsb_)[0]);
 		assert( hBambuk.memberTotalCount() == 0 );
 		assert( vBambuk.memberTotalCount() == 0 );
 
@@ -218,16 +196,6 @@ Bool HVSegmentTable::makeIt(   ImageLineReader * reader,
 			return WRONG();
 		};
 
-/*
-      if (!vBambuk.vUpdateFirst(    (int32_t*)new_line,
-                                    (int32_t*)(filter->cur16),
-												16
-										  )
-			) {
-         errCode = ER_NOMEMORY;
-			return WRONG();
-		};
-*/
       int32_t white_line[1024]; memset(white_line, 0xff, sizeof(white_line));
       if (!vBambuk.vUpdate(    (int32_t*)new_line,
                                (int32_t*)(filter->cur16),
@@ -287,15 +255,6 @@ Bool HVSegmentTable::makeIt(   ImageLineReader * reader,
 				return WRONG();
 			}
 
-/*
-      if (!vBambuk.vUpdateLast(  (int32_t*)(filter->cur16),
-                                 (int32_t*)(filter->last16),
-											top+1
-								 		)
-         ){                               errCode = ER_NOMEMORY;
-			return WRONG();       // close vertical segments touching down bound
-		};
-*/
 		#ifndef NDEBUG_SBAMBUK
 			assert( started_ == 0 );
 		#endif

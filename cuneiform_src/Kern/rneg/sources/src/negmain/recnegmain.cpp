@@ -81,8 +81,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 thread_local NegParams neg_par;
 thread_local static double neg_cut_str;
-//int max_let_h;
-//int max_let_w;
 thread_local static int inf_betw_str_h;
 thread_local static int sup_square;
 /*----------------------------------------------------------------------------*/
@@ -100,8 +98,6 @@ RNEG_FUNC(void) RNEG_RecogNeg(CCOM_handle hCCOM, CPAGE_page hCPage,uchar* pImage
 {
 
 
-
-// LDPUMA_ConsoleN("");
 
 
  #define NEGA   1<<14
@@ -406,15 +402,6 @@ RNEG_FUNC(void) RNEG_RecogNeg(CCOM_handle hCCOM, CPAGE_page hCPage,uchar* pImage
 //------------------------------
 
 //commented by Andrey
-/*          if(Rc.bottom-Rc.top>Rc.right-Rc.left)
-			{
-                   block.orient=TYPE_DOWNUP;
-
-				   block.com.Flags|=VERTICA;
-			}
-			else
-				block.orient=TYPE_LEFTRIGHT;
-*/
             if ((now->neg).Flags&FlVert)
             {
                 block.com.Flags |= VERTICA;
@@ -432,7 +419,6 @@ RNEG_FUNC(void) RNEG_RecogNeg(CCOM_handle hCCOM, CPAGE_page hCPage,uchar* pImage
 			block.com.Vertex[3].y = Rc.bottom;
 //Andrey: create TYPE_TEXT block
 	CPAGE_CreateBlock(hCPage, TYPE_IMAGE,0,0,&block,size_poly);
-//			CPAGE_CreateBlock(hCPage, TYPE_TEXT,0,0,&block,size_poly);
    }
    now=now->next;
   }
@@ -453,7 +439,6 @@ RNEG_FUNC(void) RNEG_RecogNeg(CCOM_handle hCCOM, CPAGE_page hCPage,uchar* pImage
 
  ResetMyImage();
 
-// LDPUMA_ConsoleN("Time work RNEG=%d",clock()-time);
 }
 
 
@@ -694,37 +679,6 @@ Bool IfNeedGlobalRotate(NegativeList* root,int& skew)
  while(now)
  {
 //Andrey 06.03.2003 - по-моему тут глюки: не может left уменьшиться при довороте на небольшой положительный угол
-/*  if(nIncline>=0)
-  {
-	  now->neg.pRc->left-=pNegImage->rotate.begx[now->neg.pRc->top];
-	  now->neg.pRc->right-=pNegImage->rotate.begx[now->neg.pRc->bottom];
-	  if(now->neg.pRc->left<0)
-		  now->neg.pRc->left=0;
-	  if(now->neg.pRc->right>=pNegImage->Wide)
-		  now->neg.pRc->right=pNegImage->Wide-1;
-	  now->neg.pRc->top-=(int16_t)((int)(now->neg.pRc->right)*nIncline/2048);
-	  now->neg.pRc->bottom-=(int16_t)((int)(now->neg.pRc->left)*nIncline/2048);
-	  if(now->neg.pRc->top<0)
-		  now->neg.pRc->top=0;
-	  if(now->neg.pRc->bottom>=pNegImage->Height)
-		  now->neg.pRc->bottom=pNegImage->Height-1;
-  }
-  else
-  {
-	  now->neg.pRc->left-=pNegImage->rotate.begx[now->neg.pRc->bottom];
-	  now->neg.pRc->right-=pNegImage->rotate.begx[now->neg.pRc->top];
-	  if(now->neg.pRc->left<0)
-		  now->neg.pRc->left=0;
-	  if(now->neg.pRc->right>=pNegImage->Wide)
-		  now->neg.pRc->right=pNegImage->Wide-1;
-	  now->neg.pRc->top-=(pNegImage->Wide-now->neg.pRc->left)*(-nIncline)/2048;
-	  now->neg.pRc->bottom-=(pNegImage->Wide-now->neg.pRc->right)*(-nIncline)/2048;
-	  if(now->neg.pRc->top<0)
-		  now->neg.pRc->top=0;
-	  if(now->neg.pRc->bottom>=pNegImage->Height)
-		  now->neg.pRc->bottom=pNegImage->Height-1;
-  }
-*/
   if(nIncline>=0)
   {
 	  now->neg.pRc->left+=neg_pg.pNegImage->rotate.begx[now->neg.pRc->top];
@@ -776,35 +730,6 @@ void UnRotateNeg(NegativeList* root,int& skew)
  while(now)
  {
 //Andrey 06.03.2003 - по-моему тут глюки: не может left уменьшиться при отвороте от небольшого положительного угола
-/*  if(nIncline>=0)
-  {
-	  for(int i=0;i<now->neg.nRc;i++)
-	  {
-	   now->neg.pRc[i].top+=(int16_t)((int)(now->neg.pRc[i].left)*nIncline/2048);
-	   now->neg.pRc[i].bottom+=(int16_t)((int)(now->neg.pRc[i].right)*nIncline/2048);
-	   if(now->neg.pRc[i].left<0)
-		  now->neg.pRc[i].left=0;
-	   if(now->neg.pRc[i].right>pNegImage->rotate.Rc.right)
-		  now->neg.pRc->right=pNegImage->rotate.Rc.right;
-	   now->neg.pRc[i].left+=pNegImage->rotate.begx[now->neg.pRc[i].bottom];
-	   now->neg.pRc[i].right+=pNegImage->rotate.begx[now->neg.pRc[i].top];
-	  }
-  }
-  else
-  {
-	  for(int i=0;i<now->neg.nRc;i++)
-	  {
-	   now->neg.pRc[i].top+=(pNegImage->Wide-now->neg.pRc[i].right)*(-nIncline)/2048;
-	   now->neg.pRc[i].bottom+=(pNegImage->Wide-now->neg.pRc[i].left)*(-nIncline)/2048;
-	   if(now->neg.pRc[i].left<0)
-		  now->neg.pRc[i].left=0;
-	   if(now->neg.pRc[i].right>pNegImage->rotate.Rc.right)
-		  now->neg.pRc->right=pNegImage->rotate.Rc.right;
-	   now->neg.pRc[i].left+=pNegImage->rotate.begx[now->neg.pRc[i].top];
-	   now->neg.pRc[i].right+=pNegImage->rotate.begx[now->neg.pRc[i].bottom];
-	  }
-  }
-*/
   if(nIncline>=0)
   {
 	  for(int i=0;i<now->neg.nRc;i++)

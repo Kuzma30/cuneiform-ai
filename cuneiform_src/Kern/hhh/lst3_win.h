@@ -60,34 +60,23 @@
 #include "sys_prog.h"
 #include <memory>
 
-/*#include <io.h>*/
 #include <sys/types.h>
 
 #include "compat_defs.h"
 #include "minmax.h"
 
-//#define TIGER_CORR
-//#define __MRK__
-//#define __DOT__
-//В этом случае формат хранения рамок: FRAME + POINT OldCoor
-//#if defined (__DOT__) || defined (__MRK__)
 #define OLD_COOR
-//#endif
-//#define BLANK
 #ifdef __STR_DLL__
 #endif
 
 #ifndef BLANK
-//#define PROF_COL
 //--Отделение графики
 #endif
 inline constexpr auto PLAIN = 0;
 
 #if defined (WIN_MOD) && !defined (__MRK__) && !defined (__DOT__)
-//#include "resource.h"
 #endif
 //вариант, когда считается, что в метриках смертей стоят глубины
-//#define _DEPTH_
 
 #define DEBUG
 #define VIZ
@@ -99,13 +88,7 @@ inline constexpr auto PLAIN = 0;
 inline constexpr auto WORK = 0;
 inline constexpr auto EDIT = 1;
 
-//#define INTEL
-//#define AU
-//ext - .prn or .prc
-//#define OLD_NAME   В файле column.c
-
 //для динамич. переключения длины PRS-кода
-//#define PRS_2_3
 
 #include "wind32.h"
 
@@ -122,12 +105,10 @@ typedef int(*COMP_FUN)(void);
 typedef TYPE (*DistFrame)(FRAME*, FRAME*);
 
 #ifndef CPP
-//#define CPP
 #endif
 
 //Если установлено ID4, ID_SYM длиной 4 байта, иначе - 8
 #ifndef BLANK
-//#define ID4
 #endif
 
 struct h_id_sym; using ID_SYM = h_id_sym; /*Идентификатор символа*/
@@ -365,15 +346,7 @@ typedef struct h_spec {
 #ifndef CPP
 #endif
 
-//typedef int(*COMP_FUN)(void);
-//typedef TYPE (*DistFrame)(FRAME*,FRAME*);
-
 #ifdef WIN32
-//#define _splitpath __splitpath
-//#define _makepath  __makepath
-//void _splitpath(const char *f,char *drive,char *dir,char *fname,char *ext);
-//void _makepath(char *f,
-//  const char *drive,const char *dir,const char *fname,const char *ext);
 #endif
 
 inline constexpr auto SIZE_FRAME_FILE = 16;
@@ -418,7 +391,6 @@ POS_INT GetStrBit(long pos);
 
 /*Режим TREE1 - генерация дерева структуры общего вида (объемная по памяти операция)
  иначе дерево в ОЗУ не генерится*/
-/*#define TREE1*/
 /*-----Графика-----*/
 inline constexpr auto EGA = 16;
 inline constexpr auto CGA = 4;
@@ -449,7 +421,6 @@ int chk_string(FRAME ***str, int *ksym, int k_str, FRAME **frms);
 int chk_ptr(void *ptr);
 /* was #pragma pack(1) */
 struct h_prs_one1; using PRS_ONE1 = h_prs_one1;
-//#ifdef INTEL
 //Вариации описания pole_bit
 #ifdef PRS_T
 typedef unsigned short PRS_ONE;
@@ -464,9 +435,7 @@ struct h_prs_one {
 	uchar dummi1;
 };
 #endif
-//#else
 
-//#endif
 /* was #pragma pack(2) */
 /*-------------Прототипы ф-ций-------------*/
 int init_lst(std::unique_ptr<char[]> *knots, int max_knot, KNOT **beg_free,
@@ -486,13 +455,9 @@ int sort_lett(int k_cl, KNOT3 **beg_free1, KNOT3 **beg_cl, COMP_FUN CompFun);
 int cut_word_unfold(int *k_cl1, KNOT3 **beg_cl);
 int project_frm(FRAME **frm, int k_frm, float tg_ang, int AllowW,
 		POINT_H CentrW, long k_frmW);
-/*TYPE dist_frm(FRAME *f1,FRAME *f2);*/
-//long time(void);
 void sort_int(TYPE *a, int num, int *nodr);
 int comp1(TYPE *a, TYPE *b);
 int compare(TYPE *a, TYPE *b);
-
-//	void  u4sort(void *base, int  num, int  width, int  (*compare)());
 
 int search_int(int *x, int n, int a);
 /* TYPE (int, above) - тип сортируемых данных */
@@ -538,7 +503,6 @@ int statis(TYPE *arr, int n, TYPE *ave1, TYPE *sig1, TYPE *med, TYPE *mod,
 int statisF(float *arr, int n, float *ave, float *sig, float *med, float *mod);
 int sort_str(int k_str, KNOT3 **beg_str, FRAME **frms);
 int sort1_str(int k_str, FRAME ***str, int *ksym, FRAME **frms);
-//int gen_str(KNOT3 **beg_str,int k_str,FRAME ***str,int *ksym);
 int gen_str(KNOT3 **beg_str, int k_str, FRAME ***str, int *ksym, FRAME **frm,
 		int *IndSmall, int k_frm, int k_small);
 int union_str(int *k_str1, FRAME **frms, KNOT3 **beg_str, int *ksym,
@@ -676,14 +640,11 @@ void union1_frm(FRAME **frm,int k_frm,BOUND *bnd);
 
 #ifdef MAIN5
 #include "undef32.h"
-//  #include "detlin.h"
 #include "lindefs.h"
 #include "wind32.h"
 int ReadLines(char *FileLine,LINES *Lines1,int *NumStretchAll1);
 int TestLines(LINES *Lines1);
 int EstAngleLine(LINES *Lines1,float *tg_ang1,int NumStretchAll);
-//int PASC CorrectImage(BMPL *obmp,RECT *lpRect,int nRect);
-//int PASC PutImage(BMPL *obmp,char *outname,int teep);
 int Free_Line(LINES *Lines);
 //--Диагностика тестировщика структуры линий--
 //--Ориентация линии--

@@ -56,7 +56,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "lnslang.h"
 
-//#define LNS_FUNC( ret_type ) __declspec(dllexport) ret_type
 #include "lns.h"
 #include "lnscheck.h"
 #include "extrlns.h"
@@ -252,17 +251,6 @@ LNS_FUNC( Bool16 )          LnsUpload( LinesTotalInfo* lti,
    int32_t h,v;
    if (ExtrLinesGetInfo(lti, min_h_len, min_v_len,h,v))
    {
-      /*
-      Bool res =  LC_Init(lti) &&
-                  //LC_CorrectSkew(lti) &&
-                  LC_MarkBadLines(lti);
-      //assert(res);
-      LC_Done(lti);
-      if (!res)
-         lnserr = ER_NOMEMORY;
-      return res;
-      */
-
       __RejectNearBound(lti);
 
       return TRUE;

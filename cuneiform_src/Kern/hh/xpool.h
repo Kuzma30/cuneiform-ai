@@ -146,12 +146,6 @@ public:
          return TRUE;
       };
 
-   //XPool&   operator =  ( XPool  const & mp );  // memcpy
-   //XPool&   operator += ( XPool const & mp );   // concatenation
-   //operator PByte() const  {  return (PByte)Data; };
-   //operator PVoid() const  {  return (PVoid)Data; };
-   //PByte    operator + (uint i) const { return ((PByte)Data)+i; };
-
    void*    VPtr( int32_t i=0 ) const    { return (void*)(((uchar*)Data)+i);};
    uchar*   BPtr( int32_t i=0 ) const    { return        (((uchar*)Data)+i);};
    char*    CPtr( int32_t i=0 ) const    { return (char*)(((uchar*)Data)+i);};
@@ -161,32 +155,11 @@ public:
 
    //BINFILE_READ_FUNCS_PROTOTYPES
 
-   //Bool     Write( RBinFile bf, int32_t size = -1 ) const;
    void     MemSet( uchar pattern )
    {
       if (Data)
          memset(Data, pattern, Volume );
    }
-/*
-   void     CopyFrom(const void* src, int32_t size = -1 )
-      {  assert(src);
-         if (size == -1)
-            size = Volume;
-		assert(size>=0);
-		if (((uint32_t)size) > Volume)
-            size = Volume;
-         if (size) memcpy(Data, src, (uint)size);
-      };
-   void     CopyTo(void* dst, int32_t size = -1 )
-      {  assert(dst);
-         if (size == -1)
-            size = Volume;
-		assert(size >=0);
-		 if (((uint32_t)size) > Volume)
-            size = Volume;
-			if (size) memcpy(dst, Data, (uint)size);
-		};
-*/
 };
 
 inline Err16 XPool::Read( XFile& bf, Bool32 swap_bytes )

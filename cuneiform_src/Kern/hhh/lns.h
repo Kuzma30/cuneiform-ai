@@ -98,7 +98,6 @@ typedef struct tagLnsSetupStr
                                                 int32_t*  result_h_count,
                                                 int32_t*  result_v_count
                                               );*/
-   //LNS_FUNC( Bool16 )			ExtractAllComponents( LinesTotalInfo          *lti );
    LNS_FUNC( Bool16 )			ExtractAllEvents(CLINE_container hCLINE, LinesTotalInfo          *lti);
    LNS_FUNC( Bool16 )          LnsGetCount( int32_t   min_h_len,
                                             int32_t   min_v_len,

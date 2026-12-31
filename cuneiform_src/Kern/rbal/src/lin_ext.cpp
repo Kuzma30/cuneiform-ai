@@ -110,7 +110,6 @@ CSTR_rast cell_l() {
 
 ////  Tools.c
 void sort_vers(CSTR_rast c) {
-	// version *v,*vs,*vm;
 	UniAlt tmp;
 	UniVersions vers;
 	int i, j;
@@ -154,10 +153,8 @@ void set_bad_cell(CSTR_rast c) {
 
 	CSTR_GetAttr(c, &attr);
 
-	// c->nvers=0;
 	attr.recsource = 0;
 	attr.RecogHistory = 0;
-	// attr.bottom_accent = 0;  // need not in CSTR ?
 	attr.accent_leader = 0;
 
 	if (attr.flg & (CSTR_f_let | CSTR_f_bad))
@@ -175,7 +172,6 @@ void glsnap(char I, CSTR_rast C, const char *txt) {
 
 	return;
 
-	// snap_newcell(C);
 }
 
 // skew.c
@@ -195,7 +191,6 @@ void ideal_rc(CSTR_rast c) {
 // dm1.c
 void promote(uchar sn, CSTR_rast cl, uchar let, int16_t delta) {
 	uchar wl, wl_sacc, let_sacc;
-	// version *vp1, *vp2;
 	UniVersions vers;
 	int i, j;
 	uchar p1, pw;
@@ -214,7 +209,6 @@ void promote(uchar sn, CSTR_rast cl, uchar let, int16_t delta) {
 		dlv = dlt = dlt - 512;
 	} // absolute value (not a promotion)
 
-	// for (vp2=vp1=cl->vers; (((wl=vp1->let) != 0) && ((p1=vp1->prob) != 0)); vp1++)
 	for (i = j = 0; i < vers.lnAltCnt; i++) {
 		wl = vers.Alt[i].Liga;
 		p1 = vers.Alt[i].Prob;
@@ -255,7 +249,6 @@ void promote(uchar sn, CSTR_rast cl, uchar let, int16_t delta) {
 				pwi += delta;
 				if (pwi <= 2)
 					pwi = 2;
-				//vp1->prob=(uchar)pwi;
 				vers.Alt[i].Prob = (uchar) pwi;
 				CSTR_StoreCollectionUni(cl, &vers);
 
@@ -276,7 +269,6 @@ void promote(uchar sn, CSTR_rast cl, uchar let, int16_t delta) {
 		i = vers.lnAltCnt;
 
 	memset(&vers.Alt[i], 0, sizeof(UniAlt));
-	//vp1->let=let;
 	vers.Alt[i].Liga = let;
 	strcpy((char*)(vers.Alt[i].Code), (const char*)(decode_ASCII_to_[let]));
 
@@ -292,7 +284,6 @@ void promote(uchar sn, CSTR_rast cl, uchar let, int16_t delta) {
 	if (pwi > 254)
 		pwi = 254;
 
-	// vp1->prob=(uchar)pwi;
 	vers.Alt[i].Prob = (uchar) pwi;
 	if (vers.lnAltCnt < REC_MAX_VERS)
 		vers.lnAltCnt++;
@@ -324,26 +315,11 @@ static int16_t rast_is_BOX_solid(CSTR_rast B1, int16_t scale) {
 #define PROPMAX   25
 	///////////////////////
 
-/*
- Bool snap_newcell (CSTR_rast c)
- {
- return FALSE;
- }
- */
 /////////////////
 // old - если arg==0 - добавить мусор из строки lin_str
 // проверить/изменить метки мусор-нет
 static void test_dust(void) // int16_t arg)
 {
-	/*
-	 if (arg==0)
-	 {
-	 dust_ini(lin_str);
-	 glsnap('d',cell_f()->next,"dust initted");
-	 dust_in = 1;
-	 }
-	 */
-
 	all_cell_ledust();
 	glsnap('d', cell_f()->next, "letters to dust");
 	dust_to_let();
@@ -369,7 +345,6 @@ static int refine_bases(CSTR_line ln) {
 		//   now - only check dust-letter
 		test_dust();
 
-		//   if (cell_f()->nextl->next == NULL)
 		if (!CSTR_GetNextRaster(cell_f(), f_letter))
 			return bases_known(); // line emptied
 
@@ -377,7 +352,6 @@ static int refine_bases(CSTR_line ln) {
 		nIncline = rb_in.RSTR_skew_corr(ln, 2);
 
 		C = cell_f();
-		//   while (C && C->next && (C=C->next)->next != NULL)            //AK add c/g 06.03.98
 		for (C = CSTR_GetNext(C); C; C = CSTR_GetNext(C))
 			ideal_rc(C);
 
@@ -412,7 +386,6 @@ static int basedraft(CSTR_line ln, uchar isDust) {
 
 	if (!isDust) // начальный проход
 	{
-		//if (line_number == 0)
 		if (rb_in.line_number <= 1)
 			bal.oldPs2 = -1;
 		else {
@@ -444,7 +417,6 @@ static int basedraft(CSTR_line ln, uchar isDust) {
 		//   now - only check dust-letter
 		test_dust();
 
-		//   if (cell_f()->nextl->next == NULL)
 		if (!CSTR_GetNextRaster(cell_f(), f_letter))
 			return bases_known(); // line emptied
 
@@ -452,7 +424,6 @@ static int basedraft(CSTR_line ln, uchar isDust) {
 		nIncline = rb_in.RSTR_skew_corr(ln, 2);
 
 		C = cell_f();
-		//   while (C && C->next && (C=C->next)->next != NULL)            //AK add c/g 06.03.98
 		for (C = CSTR_GetNext(C); C; C = CSTR_GetNext(C))
 			ideal_rc(C);
 

@@ -72,9 +72,7 @@ thread_local static  TImageClose __f_cl = NULL;
 
 //*******************Rom********************
    thread_local static RomBubble* Romptr;// = new RomBubble ;
-   //Romptr->next = NULL;
    thread_local static RomBubble* Romptr3 = Romptr;
-   //div_t div_result;
 //******************************************
 
 #define Tiger_Callback_ImageOpen       (*__f_op)
@@ -98,9 +96,6 @@ void  InitSweeperCallbacks(
 	}
 
 
-
-//static uchar* ImageBuf = NULL;
-//static uchar* ResultBuf = NULL;
 
 
 

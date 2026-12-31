@@ -103,8 +103,6 @@ thread_local RoutBrowse rout_br;
 //********************************************************************
 ROUT_FUNC(Bool32) ROUT_Init(uint16_t wHighCode,HANDLE hStorage)
 {
-//	DEBUG_PRINT("ROUT_Init(%d,%d)",wHighCode,hStorage);
-
 	gwHighRC_rout = wHighCode;
 	ghStorage_rout = hStorage;
 	gwLowRC_rout = 0;
@@ -119,7 +117,6 @@ ROUT_FUNC(Bool32) ROUT_Init(uint16_t wHighCode,HANDLE hStorage)
 //********************************************************************
 ROUT_FUNC(Bool32) ROUT_Done()
 {
-//	DEBUG_PRINT("ROUT_Done");
 	ROUT_UnloadEd();
 
 	if (rout_mem.OwnMemory)

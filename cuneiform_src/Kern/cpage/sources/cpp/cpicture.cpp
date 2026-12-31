@@ -158,18 +158,6 @@ CPAGE_FUNC(Bool32)  CPAGE_PictureGetMask(CPAGE_page hPage, CPAGE_block hPicture,
 	SetReturnCode_cpage(IDS_ERR_NO);
 
 	_ASSERT(lpSize);
-/*
-	if(CPAGE_PictureGetPlace(hPage,hPicture,Skew2048, &lt, &wh))
-	{
-		uint32_t size = (wh.x + 7)/8 * wh.y;
-		*lpSize = size;
-		if(lpData && *lpSize == size)
-		{
-			memset(lpData,0xFF,size);
-		}
-		rc = TRUE;
-	}
-	*/
 	CPAGE_PICTURE pict = {0};
 	if(CPAGE_GetBlockData(hPage,hPicture,TYPE_CPAGE_PICTURE,&pict,sizeof(pict))==sizeof(pict))
 	{

@@ -249,17 +249,6 @@ if( shave || inc )
     d_x = shift_raster (raster, dy, dx, tab_angle,
       (int16_t)(MAX (abs(tab_angle[0]), abs(tab_angle[dy-1]))), sh_raster, inc);
 
-/*
-	 if( line_number == 16 && c->col == 462)
-	 {
-		char qq[64];
-		MessageBox(GetActiveWindow(),itoa(dx,qq,10),"old",MB_OK);
-		MessageBox(GetActiveWindow(),itoa(dy,qq,10),"dy",MB_OK);
-		MessageBox(GetActiveWindow(),itoa(inc,qq,10),"inc",MB_OK);
-		MessageBox(GetActiveWindow(),itoa(d_x,qq,10),"new",MB_OK);
-	 }
-*/
-
   if( (sh_mn = c_locomp (sh_raster, (int16_t)bytlen(d_x), dy, 0, 0))==NULL )
     return c;
 
@@ -1078,7 +1067,6 @@ return fict_shift_left_intervals(c, tab_angle);
 
 Bool    test_incline_of_word(cell *b,cell *e,int32_t inc)
 {
-//Bool    ret=TRUE;
 cell  * c;
 int16_t     i,wn, up,let;
 for(up=let=i=0, c=b; c!=e; c=c->next, i++)
@@ -1249,7 +1237,6 @@ for(line=(lnhead *)((pchar)c->env+c->env->lines+sizeof(int16_t)),left_shift=c->w
   for(h=line->h,ind=line->row,inter=(interval *)((pchar)line+sizeof(lnhead)); h; h--,inter++,ind++)
     if( (w=inter->e - inter->l - (tab_angle[ind]-min_shift))< left_shift )
       left_shift = w;  // max left limit
-//min_shift -= left_shift;
 
 // rotating during shift table
 for(line=(lnhead *)((pchar)c->env+c->env->lines+sizeof(int16_t)),w=0;

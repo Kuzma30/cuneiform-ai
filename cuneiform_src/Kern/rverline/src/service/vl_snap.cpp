@@ -63,7 +63,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*---------------------------------------------------------------------------*/
 #include <stdio.h>
 #include <math.h>
-/*#include <windows.h>*/
 /*  interface our  */
 #include "skew1024.h"
 /*  interface our-other  */
@@ -86,10 +85,7 @@ void   SetReturnCode_rverline (uint16_t rc);
 void My_WaitUserInput (Handle myKey, Handle myWindow)
 {
 	uint32_t Key;
-//	if (AM_Skip (AM_GetKeyOfRule (RU_FT_D_StopUnderHL)))
 		Key = 0;
-//	else
-//		AM_MessageBoxOk ("Ok!");
 }
 /*---------------------------------------------------------------------------*/
 void Draw_Lines_Verif (LinesTotalInfo *pLti, uint32_t OperCode, Handle myWindow
@@ -136,7 +132,6 @@ void Draw_Lines_Verif (LinesTotalInfo *pLti, uint32_t OperCode, Handle myWindow
 			ColorLine = RGB(255,  0,255); //фиолетовый
 		if (pLns->Flags & LI_COMPLEX)
 			ColorLine = RGB(200,100,100); //коричневый
-//			ColorLine = (128+RGB(255,255,  0))/2;//RGB(255,100,100); //коричневый
 		pLns++;
 	}
 }

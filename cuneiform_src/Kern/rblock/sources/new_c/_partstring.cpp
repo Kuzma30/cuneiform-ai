@@ -56,23 +56,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 # include <string.h>
 
-/*
-# include "iolib.h"
-# include "layout.h"
-# include "extract.h"
-# include "kernel.h"
-# include "status.h"
-
-# include "pumadef.h"
-# include "ccom.h"
-# include "newfunc.h"
-# include "exc.h"
-# include "excdefs.h"
-# include "cstr.h"
-# include "cstrdefs.h"
-# include "cpage.h"
-# include "polyblock.h"
-*/
 # include "new_c.h"
 #include "minmax.h"
 /////////////////////////////////
@@ -89,34 +72,5 @@ void RotatePageToIdeal (void);
 void RotatePageToReal (void);
 
 /////////////////////////////////
-/*
-uint32_t myMonitorProc(Handle wnd,Handle hwnd,uint32_t message,uint32_t wParam,uint32_t lParam)
-{
-	uint32_t rc = 0; // если обработка не состоялась
-	switch(message)
-	{
-	case WM_LBUTTONDBLCLK:
-		{
-			Point32 p = { (uint16_t)lParam, (uint16_t)(lParam>>16)};  // vertical position of cursor  }
-			p = LDPUMA_GetRasterPixel(wnd,p);
-			LDPUMA_Console("Растр [%i,%i].",p.x,p.y);
-		}
-		break;
-	case WM_KEYDOWN:
-		switch((int)wParam)
-		{
-		case VK_F1:
-			LDPUMA_Console("Позиция %i из %i",LDPUMA_CSTR_GetPosition(NULL),LDPUMA_CSTR_GetLength());
-			LDPUMA_RasterText("F1 - подсказка. см. консоль.");
-			break;
-		case VK_F2:
-			LDPUMA_CSTR_Update();
-			break;
-		}
-		break;
-	}
-	// Дефолтный обработчик вызывать не надо !!!
-return rc;
-}*/
 /////////////////////////////////////
 

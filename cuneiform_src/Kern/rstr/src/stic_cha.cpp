@@ -57,7 +57,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*----------------------------------------------------------------------*/
 /*	STIC_CHA.C	28.01.1994	old CHA_STIC.C			*/
 /*----------------------------------------------------------------------*/
-//////#define	MKPRINT_ENABLE
 /*----------------------------------------------------------------------*/
 /*----------------------------------------------------------------------*/
 
@@ -77,7 +76,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "stickstate.h"
 #include "status.h"
 
-//////extern uchar left0[], right0[];	// MK NEW 19.01.1993
 /*......................................................................*/
 #ifdef	MKPRINT_ENABLE				// MK OTLADKA Variables
 extern	uint16_t	mkm1, mkm2;
@@ -112,12 +110,8 @@ static void set_long(uchar fun[],int16_t skip_u,int16_t skip_d,int16_t n,
 	      int16_t left[],int16_t right[],int16_t l_pos[],int16_t r_pos[],
               int16_t lb_pos[],int16_t le_pos[],int16_t rb_pos[],int16_t re_pos[],
 	      int16_t *ll,int16_t *rr);
-//static void find_peak(int16_t *ind1,int16_t *ind2,uchar fun[],int16_t nn,int16_t level,int16_t sr,
-//////	 int16_t *extr_pos,uchar *extr_fun);
 static void find_peak_new(int16_t *ind1,int16_t *ind2,uchar fun[],int16_t nn,	// MK
 	int16_t level,int16_t sr,int16_t *extr_pos,uchar *extr_fun);
-//static void find_conc(int16_t *ind1,int16_t *ind2,uchar fun[],int16_t nn,int16_t level,int16_t sr,
-//////	 int16_t *extr_pos,uchar *extr_fun);
 static void find_conc_new(int16_t *ind1,int16_t *ind2,uchar fun[],int16_t nn,	// MK
 	int16_t level,int16_t sr,int16_t *extr_pos,uchar *extr_fun);
 static Bool find_first_ne(uchar fun[],int16_t n,int16_t direct,int16_t level);
@@ -160,7 +154,6 @@ static Bool sign_t_TOP (uchar left[], uchar right[]);
 	}
 /*----------------------------------------------------------------------*/
 /* in : left,right - abris arrays (by inc need correct (shift),     */
-/*                   step of fun-scale = 4 ),                       */
 /*      dy - c_comp hei and wid , opt - center-line stick,            */
 /*      wide - optimal wide of stick,                               */
 /*                                                                  */
@@ -176,7 +169,6 @@ int16_t set_stick_char (uchar left[], uchar right[], int16_t hooks[],
 		   STICK_CHARS *l, STICK_CHARS *r, STICK_SIGNUMS *s,
 		   int16_t *l_mode, int16_t *r_mode)
 {
-//////int16_t l,r;
 int16_t	lm, rm;
 int16_t	lll_dis;
 
@@ -197,9 +189,6 @@ lm = opt - (wide<<1) + 2;	/* left  mode */
 if( lm%4 )
 	{
 	lm = ((lm>>2)<<2)+2 ;
-//////	if( fun_ge(left,dy,l-2)<fun_le(left,dy,lm+2) )	// BEFORE 01.02.1993
-//mkm3 =	fun_ge(left,dy,lm-2)<<8; //////////////////////////////////////
-//mkm3 |=	fun_le(left,dy,lm+2);	/////////////////////////////////////////////
 	if( fun_ge(left,dy,(int16_t)(lm-2)) <= fun_le(left,dy,(int16_t)(lm+2))+1 )	// 01.02.1993
 		lm += 2;    /* select black column */
 	else
@@ -211,7 +200,6 @@ if (lm<0)  lm = 0;	// 14.10.1993 for h14/1 CUT: "Tri" => "Yli" (see 'l')
 
 calc_chars (l, lm, 1, left, dy, skip_ul, skip_dl);
 
-//////signums->dis_nose_1 = study_nose_1(left,dy,lm,wide);
 	/* study_nose_1 - discriminator 1 for flat long nose */
 lll_dis = study_nose_1(left,dy,lm,wide);	// 01.06.1993
 s->lll_nose_1 = lll_dis >> 8;		// 00xx or 01xx => 0 or 1
@@ -228,13 +216,6 @@ r->down_hook = (hooks[3]>1);	/*   ╟╟╟╟                         */
 s->height = dy;
 s->width  = dx;
 s->stick_width  = (uchar)wide;
-
-/*****************************	BEFORE 10.12.1993:
-//////s->inc    = inc;		// before 03.06.1993
-s->inc    = inc>>8;		// 03.06.1993: inc: (0/1).(inc_v/16)
-//////s->inc_v16 = inc & 0xFF;
-s->inc_v16 = (char) (inc & 0xFF);	// 17.11.1993 for case inc_v16<0;
-********************************/
 
 s->inc = (inc_num!=0);
 s->inc_num = (uchar)inc_num;	// 10.12.1993
@@ -253,14 +234,10 @@ correct_neck (l, r, 2, 0);
 num_flag_conc (r, wide);	// NB: 06.01.1994 add l,r->max_flag;
 num_flag_conc (l, wide);
 
-//////*l_mode = (lm-corr_mode)>>2;
-///*l_mode = left_mode_EEM = (lm-corr_mode)>>2;	// 05.08.1993	SOPLI I WOPLI
-///*r_mode = (rm-corr_mode)>>2;
 *l_mode = sticks_st.left_mode_EEM = (lm-corr_mode)>>2;	// 07.01.1994
 s->left_mode  = (uchar)(sticks_st.left_mode_EEM);
 *r_mode = (rm-corr_mode)>>2;
 s->right_mode = (uchar)(*r_mode);
-//////s->full_width = l->max_flag + wide + r->max_flag;	// 07.01.1994	###
 s->full_width = (s->right_mode - s->left_mode + 1) +	// 07.01.1994
 		l->max_flag + r->max_flag;
 
@@ -321,7 +298,6 @@ return(s);
 
 
 /* set good half-serifs                                              */
-/* in : left[0:dy-1],right[0:dy-1] - abris-arrays ;                  */
 /*      left_chars,right_chars - stick chars;                        */
 /*      skip_ul(dl,ur,dr) - numbers of upper left ( downer left,     */
 /*                          upper right,downer right) skipped rows ; */
@@ -383,7 +359,6 @@ return;
 
 
 /* find hidden serifs                                                */
-/* in : left[0:dy-1],right[0:dy-1] - abris-arrays ;                  */
 /*      left_chars,right_chars - stick chars;                        */
 /*      skip_ul(dl,ur,dr) - numbers of upper left ( downer left,     */
 /*                          upper right,downer right) skipped rows ; */
@@ -551,14 +526,6 @@ if( dis==0 )	{  /* second conditions for low nose */
 		dis += tab_1[8];	// too low nose			// 80
 	}
 /*......................................................................*/
-/************************************************************************
-if (dis==0)		// 31.05.1993	PROBA for STD-4 unlv2009,2010
-	if (lmin>=3)
-//////		dis += tab_1[9];	// VERT FLAT NOSE		// 12
-		dis += 2;	//   ************************************
-		*********************************************************/
-
-//////	if (lmin>=3)  dis |= 0x0100;	// 01.06.1993  for signums->lll_nose_1
 
 	if (lmin>=3 && lmin>imin)		// 02.06.1993
 		dis |= 0x0100;			// for signums->lll_nose_1
@@ -587,7 +554,6 @@ return( ret );
 }
 /*----------------------------------------------------------------------*/
 /* study upper zone  of right abris                                */
-/* in  : fun[0:n-1] - begin of abris ( step of fun-scale=4),       */
 /*       dx - wide of c_comp , m - diapason for study : fun[i]>dx-m  */
 /*                                                                 */
 /* out : r->f_symptom  : 0(not sign),1(bad f-abris),2(good)        */
@@ -623,7 +589,6 @@ return(0);
 }
 
 /* study upper zone  of right abris                                */
-/* in  : fun[0:n-1] - begin of abris ( step of fun-scale=4),       */
 /*       nx - wide of c_comp                                         */
 /*                                                                 */
 /* out : l->f_symptom : 0(not f left abris),1(bad f),2(good f)     */
@@ -796,7 +761,6 @@ return(0);
 }
 /*----------------------------------------------------------------------*/
 /*  calculate flags and concates for left(typ=1) or right(typ=0) abris	*/
-/*  in : abris[0:n-1]-abris array(step of fun-scale = 4),		*/
 /*       skip_u,skip_d - upper or downer skip line			*/
 /*									*/
 /*  out : res->mount[0:4], res->conc[0:4], res->m_meandr ( number of	*/
@@ -892,8 +856,6 @@ static void find_peak_new (int16_t *ind1, int16_t *ind2, uchar fun[], int16_t nn
 {							// 14.01.1993
 int16_t	i=*ind1, extr;
 uchar	f=*extr_fun;
-///int16_t	w_of_max = right0 [i] - left0 [i];	// MK 19.01.1993
-///uchar	f_i, w_i;
 
 	extr=*ind2=i++ ;
 
@@ -904,28 +866,13 @@ uchar	f=*extr_fun;
 	for(; i<nn && fun[i]>level+4 && fun[i]>=fun[i-1]-sr; i++)
 		if ( f<fun[i] )  f=fun[(extr=i)];
 
-/******		{					// PROBA 19.01.1993
-		if ( f > (f_i=fun[i]) )  continue;
-		w_i = right0 [i] - left0 [i];
-		if ( (f < f_i) || (w_of_max < w_i) )
-			{ f = fun [(extr=i)];  w_of_max = w_i; }
-		}******/
-
 		/* decrease fun */
 	for(; i<nn && fun[i]>level+4 && fun[i]<=fun[i-1]+sr; i++)
 		if ( f<fun[i] )  f=fun[(extr=i)];
 
-/******		{					// PROBA 19.01.1993
-		if ( f > (f_i=fun[i]) )  continue;
-		w_i = right0 [i] - left0 [i];
-		if ( (f < f_i) || (w_of_max < w_i) )
-			{ f = fun [(extr=i)];  w_of_max = w_i; }
-		}******/
-
 	*ind1 = i-1;
 	*extr_pos = extr ;
 	*extr_fun = f;
-//	return;
 }
 /*----------------------------------------------------------------------*/
 static void find_conc_new (int16_t *ind1, int16_t *ind2, uchar fun[], int16_t nn,
@@ -949,7 +896,6 @@ uchar	f=*extr_fun;
 	*ind1 = i-1;
 	*extr_pos = extr ;
 	*extr_fun = f;
-//	return;
 }
 /*----------------------------------------------------------------------*/
 #ifdef	OLEG_find_conc_OLD
@@ -1074,19 +1020,15 @@ int16_t	i, k, b, e, ex,  nn = n_full - skip_d;
 uchar	level=(uchar)lev, f;	// NB: int16_t lev, uchar level;
 int16_t	nL, nR;		// 28.01.1994 (OLD l, r);
 
-///for (l=r=0,i=skip_u;i<nn;i++) //this cykl find near mounts for any interval:
 for (nL=nR=0,i=skip_u; i<nn; i++)  {			// 28.01.1994
 	if ( (f=fun[i])>=level-4 && f<level &&		// FIRST IF;
 //////	     (fun[i-1]>=level || i==skip_u) )		// OLEG
 	     (i==skip_u || fun[i-1]>=level) )		// 27.01.1994
 		{
-//////		for (k=i++; i<n && abs(fun[i]-f)<4 && fun[i]<level; i++);
 		for (k=i++; i<nn && abs(fun[i]-f)<4 && fun[i]<level; i++);
 		i--;
-//////		if ( i<n-1 && fun[i+1]>=level-4 || i==n-1 )	// OLEG
 		if ( i==nn-1 || fun[i+1]>=level-4 )		// 28.01.1994
 			nL++;
-//////		if ( fun[i+1]>=level || i==nn-1 )  {	/* local conc */
 		if ( i==nn-1 || fun[i+1]>=level )  {	// 28.01.1994
 			b = index_arr (k,lim,SIZ);
 			e = index_arr (i,lim,SIZ);
@@ -1100,13 +1042,10 @@ for (nL=nR=0,i=skip_u; i<nn; i++)  {			// 28.01.1994
 //////		(fun[i-1]<=level || i==skip_u))		// OLEG
 		(i==skip_u || fun[i-1]<=level))		// 27.01.1994
 		{
-//////		for (k=i++; i<n && abs(fun[i]-f)<4 && fun[i]>level; i++);
 		for (k=i++; i<nn && abs(fun[i]-f)<4 && fun[i]>level; i++);
 		i--;
-//////		if ( i<n-1 && fun[i+1]<=level+4 || i==n-1)	// OLEG
 		if ( i==nn-1 || fun[i+1]<=level+4)		// 28.01.1994
 			nR++;
-//////		if ( fun[i+1]<=level || i==nn-1 )  {	/* local pimple */
 		if ( i==nn-1 || fun[i+1]<=level )  {	// 28.01.1994
 			b = index_arr(k,lim,SIZ);
 			e = index_arr(i,lim,SIZ);
@@ -1164,7 +1103,6 @@ static int16_t compress4(int16_t v)
 {
 if ( v==0 )			// 0  1  2  3  4  5  6  7  8  9 10 11  v
 	return(0);		// 0  1  1  1  1  1  2  2  2  2  3  3  OLEG
-//////if ( v<4 )		// 0  1  1  1  1  2  2  2  2  2  3  3  MISA
 if ( v<5 )			// NB: THE SAME ???
 	return(1);
 if ( v==5 )			// 08.07.1993 MK PROBA
@@ -1267,9 +1205,7 @@ if( c->row<bl->b2 )  {		/* normal position */
 		/* neck not exist, stick hav'nt down serifs */
 	}
 else	{
-//////	s->base_2 = -1; /* high base line 2 */
 	s->base_2 = s->base_3 = -1;	/* high base line 2 */
-		// NB: bl->n2 = 0,1 - BASE 2 not exist, 127 - surrealno;
 	s->base_2mk = (bl->n2>0) ? (bl->b2 - c->row) : 0x80;
 	s->base_3mk = (bl->n3>0) ? (bl->b3 - c->row) : 0x80;
 	s->base_4mk = (bl->n4>0) ? (bl->b4 - c->row) : 0x80;
@@ -1277,9 +1213,6 @@ else	{
 /*......................................................................*/
 	s->t_TOP = (uchar)sign_t_TOP (left, right);	// 09.01.1994
 /*......................................................................*/
-//////s->dis_up_dot      = (dot_ij(c)!=NULL ? 80 : 0);    /* set */
-							// 05.08.1993
-//////	s->up_dot_NAVIS = ( c->cg_flag & c_cg_rqdot );	// 26.08.1993 DELETE
 	cdot = dot_ij(c);
 	if (cdot==NULL)
 	    s->dis_up_dot = s->up_dot_H = s->up_dot_W = s->up_dot_dCOL = 0;
@@ -1296,10 +1229,8 @@ s->dis_right_brace = (uchar)dis_right_brace;
 s->l_f_symptom     = (uchar)l_f_sym;
 s->r_f_symptom	   = (uchar)r_f_sym;
 s->T_config	   = (uchar)T_config;
-//////s->Y_config        = Y_config;
 s->T_2		   = T_2_3 >> 8;
 s->T_3		   = T_2_3 & 0xFF;
-//////s->T_skok		 = T_skok;
 s->T_skok_L	   = T_skok >> 8;		// 17.02.1993
 s->T_skok_R	   = T_skok & 0xFF;	// 17.02.1993
 s->cut_l	   = ( c->cg_flag & c_cg_cutl );
@@ -1307,10 +1238,6 @@ s->cut_r	   = ( c->cg_flag & c_cg_cutr );
 
 s->num_lines = (uchar)num_lines; /* OLEG:03.03.94. */
 s->incline = normal_incline;
-/////mkm2 = (l->mb_pos[1]<<8) | l->me_pos[1];  // L.1
-/////mkm3 = (l->mb_pos[2]<<8) | l->me_pos[2];  // L.2
-/////mkm4 = (r->mb_pos[3]<<8) | r->me_pos[3];  // R.3
-/////mkm5 = (r->mb_pos[4]<<8) | r->me_pos[4];  // R.4
 
 return;
 }
@@ -1325,18 +1252,11 @@ return;
 /*----------------------------------------------------------------------*/
 Bool sign_neck (uchar left[], uchar right[], int16_t n, int16_t base, int16_t mode)
 {							// 18.02.1993
-///int16_t i,s,l,ml,sig_wide=mode>10?1:0,f,e=3;   /* sig_wide = signum of thick */
-///int16_t i,l,ml,sig_wide=mode>10?1:0,f;	/* sig_wide = signum of thick */
 int16_t	i, l, ml, f;
 int16_t	n_less, n_eq;
 int16_t	i1, i1m, i2, di;
-////int16_t	sig_wide=mode>10?1:0;	// sig_wide = signum of thick	OLEG EDITION;
-////int16_t	sig_wide = (mode>10);	// sig_wide = signum of thick	MK EDITION;
 int16_t	sig_wide = FALSE;	// 09.01.1994 PROBA DELETE IT;
 
-//////mkma = mode<<8;
-//mkm1 = mode<<8;
-//////if( sig_wide )	mode >>= 1;		/* thick stick */
 if( sig_wide )	mode = (mode>>1) - 1;		/* thick stick */
 	  else  if (mode>=6)  mode -= 2;	// CASE 6-10  from 08.02.1993
 	  else	mode--;				// NORMAL CASE
@@ -1347,7 +1267,6 @@ if( base<2 )  { if( n>12 ) return(0); };	/* too high base */
 /*......................................................................*/
 if (!status_st.fax1x2)  {					// OLD OLEG: NO FAX
 	n /= 3;			// (h/3): limit of neck begin  */
-//////	base -= base<5?1:2;	// NB: OLEG used mod.base &zB [base+i]
 	i1 = (base<5) ? (base-1) : (base-2);	// (-1,0,+1) or (-2,-1,0)
 	if (base<=2)  i1++;	/////////////////////////////////////////////
 	i1m = i1 - 1;				// before THREE LINES
@@ -1357,18 +1276,13 @@ if (!status_st.fax1x2)  {					// OLD OLEG: NO FAX
 /*......................................................................*/
 else	{					// NEW MK: if FAX
 	n = (n+2) / 3;		// (1+h+1)/3: +FAX+ limit of neck begin */
-//////	i1 = (base<5) ? (base-2) : (base-4);	// (-2,0,+2) or (-4,-2,0)
 	i1 = (base<7) ? (base-2) : (base-4);	// (-2,0,+2) or (-4,-2,0)
 	if (base<=2)  i1 += 2;	// before 16.02.1993
-//////	i1m = i1 - 2;		// see fax10/12 "application": 't'(-136)=>'k'
-//////	i1m = i1 - 1;				// before THREE LINES
 	i1m = (i1>2) ? (i1 - 1) : i1;		// before OR NOT of THREE LINES
 	i2 = i1 + 6;		// NOT INCLUDING:  after  THREE LINES
-//////	i1m = (i1>2) ? (i1 - 1) : i2;		// before THREE LINES or DOUBLE
 	di = 2;
 	}
 /*......................................................................*/
-//////mode --;		// see BELOW from 08.02.1993
 for(f=-1,ml=mode,n_less=n_eq=0,i=i1;i<i2;i+=di)  {
 	l = (right[i]-left[i])>>2;	/* wide c_comp at level (base+i)	*/
 	if( sig_wide )	l >>= 1;		/* for wide c_comp	*/
@@ -1377,16 +1291,6 @@ for(f=-1,ml=mode,n_less=n_eq=0,i=i1;i<i2;i+=di)  {
 	if( l<MAX(1,mode-1) && f==-1 )	f = i;  /* f = first row neck	*/
 	if( ml>l )	ml = l;			/* minimum wide of neck	*/
 	}
-//////mkma |= mode;			// mode.mode'
-//////mkmb = f<<8;			//    f.f'
-//////mkmc = (n_less<<8) | n_eq;	// less.eq
-//////mkmd = ml;			//   00.ml
-//////mkme = (i1m<<8) | i2;
-//mkm1 |= mode;			// mode.mode'
-//mkm2 = f<<8;			//    f.f'
-//mkm3 = (n_less<<8) | n_eq;	// less.eq
-//mkm4 = ml;			//   00.ml
-//mkm5 = (i1m<<8) | i2;
 /*......................................................................*/
 	sticks_st.N_eq_Neck = n_eq;
 /*......................................................................*/
@@ -1419,18 +1323,14 @@ if( n_less==0 ) {  // not find neck belong diapason base,base+3 (base correct)
 	return (0);	// MK EDITION
 }
 /*......................................................................*/
-//////if( s>0 )  {	/* exist neck */		// NECK EXIST: (sic!)
 	if ( ml == mode-1 ) return (1);	/* width neck = width stick - 1	*/
 	else	{			/* width neck > width stick - 1 */
 					// MK PROBAS 04.02.1993
 //////		if (fax1x2)  f = ( (f-1) & 0xFE ) + 1;	// FAX: 5->5, 6->5;
 		if (status_st.fax1x2)  f = (f-1) & 0xFE;		// FAX: 5->4, 6->4;
-//////mkmb |= (f&0xFF);
-//mkm2 |= (f&0xFF);
 		if( f>=n-1 ) return (1);  /* low neck  */
 			else return (2);  /* high neck */
 		}
-//////return( s );
 }
 /*----------------------------------------------------------------------*/
 static	Bool  sign_t_TOP (uchar left[], uchar right[])  {	// 26.01.1994
@@ -1554,13 +1454,10 @@ for (sc=sf=n=i=0; i<5 ;i++)
 		sf++;
 	if(res->conc[i]>0 )
 		sc++;
-//////	if( n<res->mount[i] )
-//////		n = res->mount[i];
 	if( max_flag<res->mount[i] )		// EDITION 06.01.1994
 		max_flag = res->mount[i];
 	}
 	/* nr - maximal longs */
-//////t = n>width/2 ? width/2 :1;
 t = (max_flag>width/2)  ?  width/2  :  1;	// EDITION 06.01.1994
 if( !t ) t=1;
 for(n=i=0; i<5 ;i++)

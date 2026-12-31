@@ -60,11 +60,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef __CTTYPES_H
 #include "cttypes.h"
 #endif
-/*
-#ifndef __EVNDEFS_H
-#include "evndefs.h"
-#endif
-*/
 #pragma pack(push,1) // Byte align
 
 // c_comp in H\struct.h OLD TIGER
@@ -94,7 +89,6 @@ typedef struct tagExtComponent
  int16_t nvers;           // number of alternative versions, 0 - none !!
  int16_t records;         // recognition records offset, 0 - none     !!
  int16_t lines;           // ptr to line representation, 0 - never
-                        // p_body == (char*)p_comp + lines;
  int16_t nl;               // number of lines
  uchar begs;             // number of free begins
  uchar ends;             // number of free ends
@@ -105,9 +99,6 @@ typedef struct tagExtComponent
 #define ch_cut_left       0x80
 #define ch_cut_right      0x40
     /*  for 'FRH' internal work  */
-//#define el_vert_big      32     // more than anyone letter
-//#define el_hori_big      64     // extremely long
-////////////////
  uchar scale;                    // scale of the component
  uchar begends;
  int32_t dens;
@@ -163,9 +154,6 @@ typedef struct tagExtInterval
 {
  uchar l;        // length of interval
  uchar e;        // end of interval from left bound of comp in pixels
-                 // so, start == e-l, relatively to left bound of comp
-         //beg = inter->e - inter->l;
-         //end = inter->e - 1;
 
 } ExtInterval;
 
@@ -264,19 +252,6 @@ typedef struct tagREXC_RGBQUAD { // rgbq
 //Andrey: это потом надо будет убрать, аналог есть в tigerh\h\struct.h
 #define RASTER_MAX_HEIGHT	63
 #define RASTER_MAX_WIDTH	128
-/*
-struct big_merge_struct
-{
- int16_t vh[2*RASTER_MAX_HEIGHT+2];
- char eh[MAX_NUM_CUTPN];
- char sh[MAX_NUM_CUTPN];
- uint16_t np;
- int16_t min_est;
- CP cp[MAX_NUM_CUTPN];
-};
-
-typedef struct big_merge_struct BM;
-*/
       #pragma pack(pop)
 
 #endif // __EXCSTRUC_H

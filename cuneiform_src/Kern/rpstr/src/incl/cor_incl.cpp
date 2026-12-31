@@ -61,7 +61,6 @@ Bool32  incl_test_fragment(int32_t version, int32_t fragm)
 int32_t       old_bottom;
 CSTR_line   line;
 CSTR_attr   attr;
-//return TRUE;
 line = CSTR_FirstLineFragm( fragm, version );
 CSTR_GetLineAttr(line,&attr);
 old_bottom = attr.row+attr.hei;

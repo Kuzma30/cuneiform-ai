@@ -254,7 +254,6 @@ Bool32 RectangleMaskLine::GetLeftIntersection(PCTIMaskLineSegment pcSegm)
 
 	while ( pL )
 	{
-		//wItype = pL->IsIntersectWith( pcSegm );
 		wItype = pcSegm->IsIntersectWith( pL );
 
 		if ( !(wItype == CTIMLSEGMINTERSECTFULLRIGHT ||

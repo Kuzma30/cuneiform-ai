@@ -139,12 +139,6 @@ int CalcStatTiger(void)
 //                    uchar Spell check end string for -
 //                    uchar Base  base number чтобы задавать шрифты для таблицы шрифтов RTF (семейство + имя)
 
-// -------  paragraphs mark --------
-//if(BEG_PARAG1(Zn[nc][ns][0][0].Title.Z_Id) == 1 ||
-//  (Zn[nc][ns][0][0].Title.Z_Num_Alt==1 &&
-//   Zn[nc][ns][0][0].Alt[0].a_Code=='#') )
-//     ++k_parag[nc];
-
 
 short __cdecl  OpenFullOutTiger(FILE *in)
 {
@@ -162,7 +156,6 @@ short __cdecl  OpenFullOutTiger(FILE *in)
  fseek(in,4,SEEK_CUR);	// MonoSpaceAllPage, HeiStrAllPage: not used
 
  frmt_st.Twips = ((float)K_TwipsInInch)/frmt_st.ScanResolution;
-// Twips = (float)((int)(Twips+0.5));
 	if(!ful.NumCol)
 		return FALSE;
 	ful.NumStr.assign(ful.NumCol,0);
@@ -220,14 +213,12 @@ short __cdecl  OpenFullOutTiger(FILE *in)
 			t->Z_Code = 2;
 			t->S_Attr = 0;
 
-			//fread_m(&t->S_Rect,sizeof(SRECT),1,in);             // 4 base lines,?
 			readSRECT(&t->S_Rect, in);
 			//exchange : top,bottom - standard, left,right - extern
 			tmp              = t->S_Rect.right;
 			t->S_Rect.right  = t->S_Rect.bottom;
 			t->S_Rect.bottom = tmp;
 			//Реальные коор. строки!
-			//fread_m(&t->S_Real_Rect,sizeof(SRECT),1,in);
 			readSRECT(&t->S_Real_Rect, in);
 			fread(&tmp,2,1,in);
 			t->S_Gen.S_NumWord = tmp;               // NumWrd
@@ -265,19 +256,14 @@ short __cdecl  OpenFullOutTiger(FILE *in)
 					TITLE_ZN  *tz = &z->Title;
 					int16_t     num;
 #pragma pack(1)
-					//   struct RECT_TIGER {int top,left,bottom,right;} rect;
 					struct ALT_TIGER1  {unsigned char let, prob;} alt1;
 					struct ALT_TIGER2  {unsigned char language, spellnocarrying, FlagCapDrop, spell, base;} alt2;
 #pragma pack()
 
-					//fread_m(&tz->Z_Rect,sizeof(SRECT),1,in); // BOX
 					readSRECT(&tz->Z_Rect, in);
-					//fread_m(&tz->Z_RealRect,sizeof(SRECT),1,in); // Real BOX
 					readSRECT(&tz->Z_RealRect, in);
 
 					fread(&num, sizeof(int16_t), 1, in);  tz->Z_Num_Alt=(uchar)MIN(num,REC_MAX_VERS); //NumAlt
-//					if(num > 1)
-//						num = 1;
 
 					tz->Z_Code     = 0;
 					tz->Z_Id.col   = nc+1;

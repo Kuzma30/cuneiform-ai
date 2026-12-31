@@ -63,7 +63,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <vector>
-/*#include <windows.h>*/
 
 #include "compat_defs.h"
 
@@ -94,8 +93,6 @@ FON_FUNC(int32_t) FONEndSnap(void)
 		SendMessage( hwndSnap, WM_DESTROY, 0, 0);
 	}
 
-	//	UnregisterClass(szGluName, hGluInstance);
-	//	WasRegister = FALSE;
 	return 1;
 }
 ////////////////////
@@ -120,7 +117,6 @@ int AddBitmapToSnap(uchar *buf, int xbit, int yrow, int name, int dist) {
 
 	if (InSnap >= NUM_IN_SNAP)
 		InSnap = 0;
-	//return -10;
 
 	if (name <= 0) {
 		nameSnap[InSnap] = '~';
@@ -220,11 +216,8 @@ FON_FUNC(int32_t) FONShowSnap(void)
 	}
 
 	ReleaseDC(hwndSnap,hDC);
-	//  SetWindowText(hwndSnap,nameSnap);
 	PutNamesSnap(InSnap,(uchar*)(nameSnap),probSnap);
 	SetWindowText(hwndSnap,recogResult);
-
-	//  ShowWindow(hwndSnap,SW_SHOWNORMAL);
 
 	return InSnap;
 }

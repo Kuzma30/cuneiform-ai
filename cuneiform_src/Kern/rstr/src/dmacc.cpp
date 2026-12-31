@@ -75,7 +75,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 
 constexpr auto MAX_DUST_CELLS = 12;
-//extern uchar accent_tab[];
 thread_local static char b1b2;
 thread_local static cell *LET, *I1;
 thread_local static int16_t n_news;
@@ -110,7 +109,6 @@ static int16_t drop_comps()
    del_cell(new_cells[--n_news]);
  if (LET)
    del_cell(LET);
- // est_snap(db_pass,I1,"all deleted");
  return -1;
 }
 
@@ -124,7 +122,6 @@ static int16_t col_comps(cell *B1, MN *mn1, int16_t pass)
  do                 // create cells for all the components got by cut
  {
    newcell=create_cell(mn1,I1,B1->bdiff,B1->difflg);
-   // est_snap(db_pass,newcell,"acc: new cell");
    newcell->difflg |= 128;
    newcell->cg_flag |= just;
    if (!newcell->env)
@@ -265,9 +262,6 @@ int16_t try_cut_top_accent(cell *C1, B_LINES *my_bases, int16_t flag)
  if( dh<1 )
     return 0;
  rp3 = rp2 + ww * dh;
- // for (i=0; i<ww; i++,rp3++)
- //   *rp3=0;
- // extrcomp both parts
  mn1 = c_locomp(rp2,ww,dh,C1->r_row,C1->r_col);
  if( mn1==NULL )
   return 0;
@@ -280,14 +274,11 @@ int16_t try_cut_top_accent(cell *C1, B_LINES *my_bases, int16_t flag)
   return 0;
  if ( col_comps (C1, mn1,1) < 0)
    return 0;
- // est_snap(db_pass,C1,"horiz. cut done");
  ret_ans = 0;
  memcpy (&sv_b1,C1,sizeof(cell));
  del_retain_cell(C1);
- // est_snap(db_pass,I1,"old C1 deleted");
  memcpy(C1,LET,sizeof(cell));
  del_cell(LET);
- // est_snap(db_pass,I1,"new LET deleted");
  insert_cell(C1,I1);
  if (flag)    // final accent's cut ?
  {
@@ -428,7 +419,6 @@ int16_t try_cut_top_accent(cell *C1, B_LINES *my_bases, int16_t flag)
  del_retain_cell(C1);
  memcpy(C1,&sv_b1,sizeof(cell));
  insert_cell(C1,I1);
- // est_snap(db_pass,C1,"line restored");
  return ret_ans;
 }
 /**************************************************************************/
@@ -510,7 +500,6 @@ int16_t try_cut_bot_accent(cell *C1, B_LINES *my_bases, int16_t flag)
 
 #define PROBOK 140
 
- //est_snap(db_pass,C1,"try cut bottom accent?");
  let=C1->vers[0].let;
  prob=C1->vers[0].prob;
 
@@ -578,9 +567,6 @@ if (is_turkish_language(language))
 	}
 
  rp3 = rp2 + ww * (ch-dh);
- // for (i=0; i<ww; i++,rp3++)
- //   *rp3=0;
- // extrcomp both parts: first bottom accent, next letter
  mn1 = c_locomp(rp3,ww,dh,(int16_t)(C1->r_row+ch-dh),C1->r_col);
  if( mn1==NULL )
   return 0;
@@ -593,14 +579,11 @@ if (is_turkish_language(language))
   return 0;
  if ( col_comps (C1, mn1,1) < 0)
    return 0;
- // est_snap(db_pass,C1,"horiz. cut done");
  ret_ans = 0;
  memcpy (&sv_b1,C1,sizeof(cell));
  del_retain_cell(C1);
- // est_snap(db_pass,I1,"old C1 deleted");
  memcpy(C1,LET,sizeof(cell));
  del_cell(LET);
- // est_snap(db_pass,I1,"new LET deleted");
  insert_cell(C1,I1);
  // est_snap(db_pass,I1,"new C1 inserted");
  // NOW line contains:  C1 (=LET), new_cells

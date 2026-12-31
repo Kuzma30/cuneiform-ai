@@ -83,10 +83,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "compat_defs.h"
 #include "rlglobals.h"
-//////////////////
-// AK change   27.01.99
-//  #include "iolib.h"
-//  #include "face_lng.h"
 
 /* ------------------------------------------------------------------ */
 
@@ -106,12 +102,9 @@ thread_local RlingAbc rl_abc;
 
 /* ------------------------------------------------------------------ */
 /* 01-15-94 10:11pm, Mike                                             */
-/*    #define ACSBUFSZ 120                                            */
 /*                                                                    */
-/*    uchar AcsGrps[ACSBUFSZ];                                         */
 /*    uchar AcsInd [256];                 - Table of shifts in AcsGrps */
 /*                                                                    */
-/*  static Bool setUpAcsGrps ( int16_t h );                               */
 /*                                                                    */
 /* ------------------------------------------------------------------ */
 
@@ -175,9 +168,6 @@ Bool InitializeAlphabet (int16_t CountryCode)
   }
 
   /* 01-15-94 10:10pm, Mike     */
-  /*  if ( !setUpAcsGrps(h) ) { */
-  /*    TGCLOSE(h);             */
-  /*    return FALSE;           */
   /*  }                         */
   }	// closes h
 
@@ -202,21 +192,12 @@ Bool InitializeAlphabet (int16_t CountryCode)
 /* 01-15-94 10:10pm, Mike                                             */
 /* Bool setUpAcsGrps ( int16_t h )                                        */
 /* {                                                                  */
-/*   int16_t  i = 0, j = 0;                                               */
 /*                                                                    */
-/*   if ( TGGETS( h, AcsGrps, sizeof(AcsGrps) ) == NULL ) {           */
-/*     return FALSE;                                                  */
 /*   }                                                                */
 /*                                                                    */
-/*   memset( AcsInd, 0, sizeof(AcsInd));                              */
 /*                                                                    */
 /*   do{                                                              */
-/*     while ( AcsGrps[i] == (uchar)' ' ) { i++; }                     */
-/*     j =i;                                                          */
-/*     while ( AcsGrps[i] > 0x20 ) { AcsInd[ AcsGrps[i++] ] = j; }    */
-/*   } while ( AcsGrps[i] != 0 );                                     */
 /*                                                                    */
-/*   return TRUE;                                                     */
 /* }                                                                  */
 /*                                                                    */
 /* ------------------------------------------------------------------ */
@@ -272,7 +253,6 @@ void initcode( void )
   all_lt[(uchar)TRADEMARK] =E_DL;
 
   all_lt[(uchar)WRDDIV]    =_WDV;  // 11-23-93 Mike : DASH problem...
-  /* i=(uchar)WRDDIV; all_lt[i]=E_DL; */
 
   all_lt[0x1e] = _SP1;
   all_lt[0x1f] = _SP2;

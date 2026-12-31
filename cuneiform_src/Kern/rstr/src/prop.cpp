@@ -155,8 +155,6 @@ prop_struct glstr;
 
   snap_newpass(P);
 /*****************************************************/
-//  if (line_scale)        /* if the string contains scaled components, */
-//    pre_re_rec();        /* than it is necessary re-recognize this string */
   while (1)
    {
     proc_string();
@@ -198,13 +196,6 @@ void re_recog(void)
 	     // 2. component has width <= 4 pixels and
 	     //    typeface(font) of this string is very thin;
 	 short_recog_cell(glp->BC);
-	 /***
-	 if (glp->BC->nvers)
-	   { ij_dot(glp->BC);
-	     if (glp->BC->nvers==0)
-	       glp->BC->reasno=0;
-	   }
-	 ***/
 
       } /* end-while */
 }

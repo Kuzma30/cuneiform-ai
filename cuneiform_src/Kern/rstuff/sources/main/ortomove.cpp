@@ -54,7 +54,6 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-/*#include <windows.h>*/
 #include <stdio.h>
 #include <time.h>
 #include <stdlib.h>
@@ -87,8 +86,6 @@ void CleanImage(uchar* pmasp,int bytewide,int num_str,int wide);
 Bool32 OrtoMove(PRSPreProcessImage Image)
 {
 
-// LDPUMA_ConsoleN("Активизируется ортосдвиг");
-// int time=clock();
  CPAGE_page hCPage=Image->hCPAGE;
  PAGEINFO info = {0};
  uchar OldImage[CPAGE_MAXNAME];
@@ -118,17 +115,6 @@ Bool32 OrtoMove(PRSPreProcessImage Image)
  uchar* pmasp=(uchar*)(olddib.GetPtrToBitFild());
 
  int oldwide=(int)(olddib.GetLineWidth());
-// uchar* oldpmasp=NULL;
-// oldpmasp=new uchar[oldbytewide*num_str];
-// if(!oldpmasp)
-// {
-//  olddib->ResetDIB();
-//  delete olddib;
-// }
-
-// MasCopy(oldpmasp,pmasp,oldbytewide,num_str);
-// olddib->ResetDIB();
-// delete olddib;
 
  int max_move=abs((num_str*move)/2048);
  if(!max_move)
@@ -202,8 +188,6 @@ Bool32 OrtoMove(PRSPreProcessImage Image)
 
 
 
-// time=clock()-time;
-// LDPUMA_ConsoleN("Time work=%d",time);
  return TRUE;
 }
 
@@ -391,108 +375,3 @@ void MyMemUnLock(void* mem)
 	return;
 }
 
-/*
-switch(bytemove)
-   {
-   case 0:break;
-   case 1:newpmasp[newnowbyte]=255;
-	      newnowbyte++;
-		  break;
-   case 2:newpmasp[newnowbyte]=255;
-	      newnowbyte++;
-	      newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  break;
-   case 3:newpmasp[newnowbyte]=255;
-          newnowbyte++;
-	      newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  break;
-   case 4:newpmasp[newnowbyte]=255;
-	      newnowbyte++;
-	      newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  break;
-   case 5:newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  break;
-   case 6:newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  break;
-   case 7:newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  break;
-   case 8:newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  break;
-   case 9:newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  newpmasp[newnowbyte]=255;
-		  newnowbyte++;
-		  break;
-   }
-   */

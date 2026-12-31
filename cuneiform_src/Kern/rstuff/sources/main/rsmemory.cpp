@@ -88,9 +88,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #else
  #define CFIO_MAX_COMMENT       48
 #endif
-// extern functions
-//void SetReturnCode_rstuff(uint16_t rc);
-//uint16_t GetReturnCode_rstuff();
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 
 thread_local static uchar* Buffer=NULL;

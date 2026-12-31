@@ -72,7 +72,6 @@ thread_local static uint16_t              wLowRC         = CCOM_ERR_NO;
 
 // memory funct
 static void *   ccom_alloc(uint32_t len)   {
-//return malloc(len);
 void *ma = malloc(len);
     if( !ma )
         return NULL;
@@ -526,7 +525,6 @@ CCOM_FUNC(Bool32)          CCOM_Delete(CCOM_handle hcont,CCOM_comp * comp)
 {
 CCOM_comp   * curr;
 CCOM_cont   * cont=hcont;
-//CCOM_USER_BLOCK  * ub, * ubc;
 if( !comp || !cont)
     {
     wLowRC=CCOM_ERR_NULL;
@@ -557,29 +555,6 @@ else
         cont->first = NULL;
     curr = cont->first;
     }
-/*
-{
-int32_t sz=(comp->w>comp->h)?comp->w:comp->h;
-cont->nall--;
-if( sz<8 )
-    cont->nsmall[sz]--;
-}
-
-
-my_free(comp->linerep, 0);
-if( comp->vers )
-    my_free(comp->vers,0);
-ub = comp->user_block;
-while( ub )
-  {
-  ubc = ub->next_block;
-  my_free( ub->data, ub->size );
-  my_free( ub , 0);
-  ub = ubc;
-  }
-my_free(comp, 0);
-return TRUE;
-*/
 CCOM_DeleteComp(hcont,comp);
 return TRUE;
 }
@@ -605,7 +580,6 @@ if( !comp )
     }
 if( ((uchar*)filtrate)==NULL )
     {
-    //return comp->next_comp;
     for(curr=comp->next_comp; curr!=NULL; curr=curr->next_comp)
         {
         if( ccom_filtrate(curr) )
@@ -637,7 +611,6 @@ if( !cont )
 
 if( ((uchar*)filtrate)==NULL )
     {
-    //return cont->first;
     for(curr=cont->first; curr!=NULL; curr=curr->next_comp)
         {
         if( ccom_filtrate(curr) )
@@ -771,8 +744,6 @@ if( !comp || !rec )
     wLowRC=CCOM_ERR_NULL;
     return FALSE;
     }
-//if( !comp->scale )
-//    return CCOM_GetRaster(comp,rec);
 
 if( !comp->size_linerep )
     {
@@ -832,8 +803,6 @@ if( comp->numcomp>1 )
     h = comp->h;
     if( comp->scale )
         {
-        //w >>= comp->scale;
-        //h >>= comp->scale;
         w =(w+(1<<comp->scale)-1)>> comp->scale;
         h =(h+(1<<comp->scale)-1)>> comp->scale;
         }
@@ -848,8 +817,6 @@ w = comp->w;
 h = comp->h;
 if( comp->scale )
     {
-    //w >>= comp->scale;
-    //h >>= comp->scale;
     w =(w+(1<<comp->scale)-1)>> comp->scale;
     h =(h+(1<<comp->scale)-1)>> comp->scale;
     }

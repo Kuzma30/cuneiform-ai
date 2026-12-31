@@ -57,14 +57,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef __MAINPIC_H__
 #define __MAINPIC_H__
 
-//# include
 # include "resource.h"
 # include "pumadef.h"
 # include "debug.h"
 # include "rpic.h"
 # include "cpage.h"
 # include "ccom.h"
-//# include "kernel.h"
 
 
 ////////////////////////////////////////////////////////////////////////////////

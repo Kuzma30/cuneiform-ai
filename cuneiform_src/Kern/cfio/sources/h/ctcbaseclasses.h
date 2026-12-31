@@ -207,7 +207,6 @@ class DiskFileRecord
 {
 private:
 	HandleFILE          hFile;
-	//LPOFSTRUCT          pOpenFile;
 	char                cFileName[CFIO_MAX_PATH];
 	uint32_t              wSeeker;
 	char                cFlag[32];

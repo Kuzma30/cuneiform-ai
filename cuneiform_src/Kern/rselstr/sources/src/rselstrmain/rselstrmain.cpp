@@ -61,7 +61,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rselstr.h"
 
 # include "new_c.h"
-//#include "ColorFrm.h"
 #include "cline.h"
 #include "lns.h"
 #include "rline.h"
@@ -614,7 +613,6 @@ void PointedProc()
  PAGEINFO info={0};
  GetPageInfo(HCPAGE,&info);
  lt_par.nIncline=info.Incline2048;
-// Bool fl_use_cline=!LDPUMA_Skip(hUseCLine);
 
  int Right;
  int Left;
@@ -622,7 +620,6 @@ void PointedProc()
  int Bottom;
  Bool fl_beg;
  Bool fl_end;
-// Rect32 CellRect;
 
  CLINE_container hCLINE=CLINE_GetMainContainer();
  CLINE_line hline;
@@ -636,8 +633,6 @@ void PointedProc()
  now->prev=NULL;
 
 
-//  if(fl_use_cline)
-//  {
    for(hline=CLINE_GetFirstLine(hCLINE);hline;hline=CLINE_GetNextLine(hline))
    {
 	  data_line=CLINE_GetLineData(hline);

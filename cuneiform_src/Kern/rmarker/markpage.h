@@ -57,8 +57,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef __MARK_PAGE_H__
 #define __MARK_PAGE_H__
 
-/*#include <crtdbg.h>*/
-
 #include <rmarker.h>
 
 #include "puma.h"

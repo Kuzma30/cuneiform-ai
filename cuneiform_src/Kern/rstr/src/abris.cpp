@@ -226,11 +226,6 @@ uchar s_filt(cell *cl)
  //AK! add
  if (ab.rxmax1 >= 0 && ab.rxmax1 < 128 && ab.r_abr[ab.rxmax1]-ab.rmin1 > 3)         // there is a gap in right side
    {
-    //AK!
-	//let_mon[let_mind['a'-'0']] -= PNL_GAP;
-    //let_mon[let_mind['o'-'0']] -= PNL_GAP;
-    //let_mon[let_mind['O'-'0']] -= PNL_GAP;
-    //let_mon[let_mind['0'-'0']] -= PNL_GAP;
     if ( let_mind[(uchar)'a'-(uchar)'0'] < let_monN )
 		ab.let_mon[let_mind[(uchar)'a'-(uchar)'0']] -= PNL_GAP;
     if ( let_mind[(uchar)'o'-(uchar)'0'] < let_monN )
@@ -245,11 +240,6 @@ uchar s_filt(cell *cl)
   {
    if (ab.ljmp > 1)
     {         // gap at left - try to monus 'e','o' and so on
-     //AK!
-	 //let_mon[let_mind['e'-'0']] -= PNL_GAP;
-     //let_mon[let_mind['o'-'0']] -= PNL_GAP;
-     //let_mon[let_mind['O'-'0']] -= PNL_GAP;
-     //let_mon[let_mind['0'-'0']] -= PNL_GAP;
      if ( let_mind[(uchar)'e'-(uchar)'0'] < let_monN )
         ab.let_mon[let_mind[(uchar)'e'-(uchar)'0']] -= PNL_GAP;
      if ( let_mind[(uchar)'o'-(uchar)'0'] < let_monN )
@@ -270,10 +260,6 @@ uchar s_filt(cell *cl)
     }
    if (ab.lnmid < 2)      // one line (black interval) at middle level
     {
-     //AK!
-	 //let_mon[let_mind['o'-'0']] -= PNL_1LN;
-     //let_mon[let_mind['O'-'0']] -= PNL_1LN;
-     //let_mon[let_mind['0'-'0']] -= PNL_1LN;
      if ( let_mind[(uchar)'o'-(uchar)'0'] < let_monN )
          ab.let_mon[let_mind[(uchar)'o'-(uchar)'0']] -= PNL_1LN;
      if ( let_mind[(uchar)'O'-(uchar)'0'] < let_monN )
@@ -497,11 +483,6 @@ static int16_t c_lower_pen( bool *final )
               if ( wfrom > ab.fullh - wto )
                 pen += 120;
         }
-        /******
-        if ( ( abs(r_abr[midh] - r_abr[beg2]) <= 1 ) &&
-             ( abs(r_abr[midh] - r_abr[end2]) <= 1 ) )  // bold 'c' case
-            return pen;
-        *******/
         //AK! add
 		if ( wi < 128 && wi >= 0 &&
 			 ( fl - wi  >= ((ab.fullw+2)/3) ) && ( ab.wid[wi1] == ab.sumh[wi1] ) )
@@ -1322,7 +1303,6 @@ int16_t pen, degree, numi_mode_val = 0;
        get_max_min( ab.top, (uchar)((ab.midw>>1)), (uchar)(ab.midw + 1), &ab.tmax,
                                         &ab.tmin1, &ab.txmax1, &ab.txmin11 );
        if ( ab.tmax > ( wi + ((ab.bases.b3 - ab.bases.b2)>>1) )  )
-       //if ( tmax - ( wi + ((bases.b3 - bases.b2)>>1) ) > (fullh/10) )
           pen += 60;
        return new_prob( pen );
    }
@@ -1469,7 +1449,6 @@ uchar  wi1, wi2;
     pen = 0;  wi1 = wi2 = (ab.fullh/6);
 
     return (uchar)ab.cprob;
-    //return new_prob( pen );
 }
 
 uchar q_filt()
@@ -1608,7 +1587,6 @@ int16_t h_filt(cell *c, int16_t prob, s_glue *GL, uchar h_or_b_Let)
 
  ab.cprob=prob;
  nc = 0; pnl = 0;
- // ALLD 940331 ... fullh = c->h;
  letter = h_or_b_Let, fax_corr = 0;
  if ( status_st.fax1x2 ) fax_corr = 2;
 

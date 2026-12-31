@@ -506,10 +506,6 @@ void StringsDustAccount (void)
 
     for (pString = strings_st.pStringsList; pString != NULL; pString = pString -> pNext)
     {
-/*  STDD19 !!!
-        if (! (pString -> uFlags & SF_SPECIAL))
-            StringDustAccount (pString);
-*/
         StringDustAccount (pString);
     }
 }

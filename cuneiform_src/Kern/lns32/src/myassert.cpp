@@ -59,8 +59,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <stdio.h>
 #include <stdlib.h>
 
-/*#include <windows.h> // MB()*/
-
 
 void   __assertfail( char  *__msg,
                                    char  *__cond,

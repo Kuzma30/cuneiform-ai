@@ -86,33 +86,13 @@ static void exchangelines();
 static void fax_double();
 static int16_t fax_test();
 static void emptyline();
-/*
-static MN   * Cmnstart;
-static BWS  * Cline1;
-static BWS  * Cline2;
-static uchar * Cscan;*/
-/*
-comp_mem_alloc()
-{
-  Cmnstart = malloc ( sizeof (MN)  * SEG_MAX_NUM);
-  Cline1   = malloc ( sizeof (BWS) * SEG_MAX_NUM);
-  Cline2   = malloc ( sizeof (BWS) * SEG_MAX_NUM);
-  Cscan    = malloc (0x4000 + LINE_MAX_LTH);
-}
-  */
 
 //========================== Extract components pass ====================
 
 void extrcomp()
 {
- // TGCV prop_init();
- // TGCV rules_open();
- // TGCV sweeper_ini();
- // TGCV progress_next = progress_set_step (image_height + 1);
  initdsect();
- //enough_memory();
  allocboxes();
- // TGCV save_comp_ini();
  cdata.double_fax = ex_par.fax1x2;
  begin();
 
@@ -134,30 +114,13 @@ void extrcomp()
  emptyline();
  analise();
 }
-  /*
-static void enough_memory()
-{
- Q.boxalloc = (BOX *)box_pool;
- root_file = (PROOT) (((uchar*)Q.boxalloc) + BOX_NUMBER*BOXSIZE);
- if (memory_pool_end <= (uchar*)root_file) error_exit(ERR_comp,9);
-}
-    */
 static void initdsect()
 {
  MN *p;
  int16_t i;
- /*memset (&Q, 0, sizeof(Q));
-
- Q.mnstart    = Cmnstart;
- Q.line1start = Cline1;
- Q.line2start = Cline2;
- Q.scan_buffer = Cscan;
-   */
  memset (Q.mnstart,      0 , sizeof (MN)  * SEG_MAX_NUM);
  memset (Q.line1start,   0 , sizeof (BWS) * SEG_MAX_NUM);
  memset (Q.line2start,   0 , sizeof (BWS) * SEG_MAX_NUM);
- /*memset (Q.scan_buffer,  0 , 0x4000 + LINE_MAX_LTH);
-   */
  Q.lineno = 0;
  p = Q.mainalloc = Q.mnstart;
  for (i = 0; i < SEG_MAX_NUM-1; p++, i++) p->mnfirstbox = (BOX *)(p+1);

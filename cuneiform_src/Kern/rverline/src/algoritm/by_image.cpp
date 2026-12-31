@@ -63,7 +63,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*---------------------------------------------------------------------------*/
 #include <stdio.h>
 #include <math.h>
-/*#include <windows.h>*/
 #include <stdlib.h>
 #include <string.h>
 /*  interface our-other  */
@@ -346,18 +345,7 @@ int InvestShortLineWithRastr_rv_pne (CPAGE_page hCPage, LineInfo *pLns)
 	}
 	/*  5. Гистограмма.  */
 	MakeLightProfil (&Task, Profil, Buffer, FALSE, &Beg, &End, TRUE);
-	/*  5-1. Бессмыслица ради Коноплева, который четные разы не дает.
-	memset (Data, 0, sizeof (Data));
-	Buffer = Data;
-	ret = MyGetRaster (hCPage, &Task, &Buffer);
-	if (!ret)
-	{
-		if (!AM_Skip (AM_GetKeyOfRule (RU_VL_C_ContWarn)))
-			AM_Console ("Ну и хрен! Не дали данные для (%d %d) (%d %d)\n"
-			,pLns->A.x ,pLns->A.y, pLns->B.x, pLns->B.y);
-	}*/
 	/*  6. Решение по линии.  */
-//	if ((Task.LineWid <= 2)&&((Task.MyNormWidth >= 300)))
 	if ((Task.LineWid <= 3)&&((Task.MyNormWidth >= 200))) //28.09.00
 		ret = DecisionByImage (Profil, Beg, End, Task.MyNormWidth, 10, 69);//70);
 	else

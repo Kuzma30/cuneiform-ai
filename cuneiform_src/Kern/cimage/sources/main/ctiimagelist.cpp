@@ -89,13 +89,6 @@ Bool32 StoredImageList::AddImage(const char *lpName, Handle hDIB, uint32_t wFlag
 	StoredImage * NewImage = NULL;
 	StoredImage * LastImage = NULL;
 
-/* commented by Andrey
-    if ( FindImage(lpName, &LastImage) )
-	{
-		SetReturnCode_cimage(IDS_CIMAGE_IMAGE_NAME_REPEATED);
-		return FALSE;
-	}
-*/
     while (FindImage(lpName, &LastImage))
     {
         LastImage = NULL;

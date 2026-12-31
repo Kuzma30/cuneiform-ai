@@ -65,7 +65,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*----------------------------------------------------------------------------*/
 #include <stdio.h>
 #include <string.h>
-/*#include <windows.h>*/
 /*  interface our-other  */
 /*  interface my        */
 #include "am_comm.h"  // Own functions
@@ -129,16 +128,4 @@ uint32_t AM_GetOperCode (uint16_t wLocCode)
 /*----------------------------------------------------------------------------*/
 /*----------------------------------------------------------------------------*/
 /*----------------------------------------------------------------------------*/
-/*void AM_Console (const char *message, ...)
-{
-	int rc = 0;
-	if (LDPUMA_Console)
-	{
-		va_list marker;
-		va_start (marker, message);
-		rc = LDPUMA_Console (message, marker);
-		va_end (marker);
-	}
-//	return rc;
-}*/
 /*----------------------------------------------------------------------------*/

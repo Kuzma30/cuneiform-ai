@@ -98,7 +98,6 @@ typedef struct tagGraphNode
   uint16_t   prev;  //previous node in this path
   Weight weight;   //accrued weight to current node
   uint32_t  monitors; //rates of monitoring letters
-// SVERS  vers;  //versions for segment from prev to current
 } GraphNode;
 
 typedef struct tagStrRaster   //растр строки
@@ -126,75 +125,6 @@ typedef struct tagCutAdd
 #define vers_list (vers_pool.node)
 
 
-
-/*
-//stubs
-
-static void  CBS_Init() {}
-static void  CBS_Calc() {}
-static void  letToDust(Bool exact) {}
-static Bool LINDefineLines(cell *f, cell *l)  { return FALSE; }
-static Bool SetBases ()   { return FALSE; }
-static void StrRec(uchar *alphabet, int32_t mode) {}
-
-int32_t match_word(CSTR_rast wb, CSTR_rast we, uchar *word, MatchWordPar *param)
-//match word to line fragment from wb to we (not include)
-//returns weight ( < 0, if error occur
-{
-  set_param(param);
-  alphabet=make_alphabet(word);
-  if (*alphabet==0)
-    return -1;
-
-  if (!make_cell_string(wb,we))
-    return -1;
-
-  if (!param->bases)
-  {
-    CBS_Init(); // init base lines
-    CBS_Calc(); // calc base lines by big components
-    letToDust(FALSE);
-  }
-
-  StrRec(alphabet,0);
-
-  if (!param->bases)
-  {
-    Bool linOK=FALSE;
-    if (LINDefineLines(cell_f(),cell_l()))
-      linOK=SetBases();
-    if (linOK)
-    {
-      letToDust(TRUE);
-      StrRec(alphabet,1);
-    }
-  }
-
-  if (!make_str_raster(wb,we,str_raster))
-    return -1;
-
-  if (!calc_cut_points(wb,we))
-    return -1;
-  return match(word);
-}
-
-static Bool make_cell_string(CSTR_rast wb, CSTR_rast we)
-{
-  return FALSE;
-}
-
-static void calc_bl()
-{
-  CBS.Init(); // init base lines
-  CBS.Calc(); // calc base lines by big components
-  letToDust(FALSE);
-  linOK=FALSE;
-  if (LINDefineLines(Cell_f(),Cell_l()))
-    linOK=SetBases();
-  if (linOK)
-    letToDust(TRUE);
-}
-*/
 
 
 

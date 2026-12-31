@@ -142,7 +142,6 @@ constexpr auto f_italic_lst = 20;
 
 thread_local static uchar solid_italic[]="\xf0\xf1\xf5\xf7\xf8\xfd"; // a g m u...
 thread_local static uchar strong_italic[]="\xf0\xf1\xf5\xf7\xf8"; // a is not strong
-//static uchar non_inclinable_letters[]="▒А▌╝═";
 static void italic_by_shape(cell *c, Bool disable_it, int16_t sv_save_stick_inc)
  {
  s_glue GL = {};
@@ -203,7 +202,6 @@ static void italic_by_shape(cell *c, Bool disable_it, int16_t sv_save_stick_inc)
   c->dens=s->dens;
 
   if (letincl(c) ||
-//	  let>=ligas_beg && let<=ligas_end ||
 	  is_liga(let) ||  // 14.09.2000 E.P.
       memchr("$&#257/",let,7) ||
       language==PUMA_LANG_RUSSIAN && let==r_cu_z )
@@ -270,7 +268,6 @@ static void italic_by_shape(cell *c, Bool disable_it, int16_t sv_save_stick_inc)
              sv_save_stick_inc!=NO_INCLINE
              ) )
        {
-       //if( !c->nvers|| !strchr(non_inclinable_letters,c->vers[0].let) )
        c->font|=c_fp_str;
        }
   }
@@ -335,7 +332,6 @@ int16_t letincl(cell *c)
  int32_t s;
 
  let=let_sans_acc[c->vers[0].let];
- //if( language==LANG_RUSSIAN || language==LANG_ENGLISH )
  if( erection_cyr_language(language) )
     return 0;
  if (c->env==NULL || (f=tabincl[let])==0 || c->h<KEGMIN)
@@ -344,7 +340,6 @@ int16_t letincl(cell *c)
  if (let=='t')
   maxi=c->h-1;
  h=maxi-mini+1;
-/* printf("let=%c,h=%u,mini=%u,maxi=%u\n",let,c->h,mini,maxi);*/
  if (f&RINCL) {memset(right,0,h+h); nr=h;}
  if (f&LINCL) {for (i=0; i<h; i++) left[i]=WMAX; nl=h;}
  for (line=(lnhead *)((pchar)(c->env)+c->env->lines+sizeof(int16_t));
@@ -367,7 +362,6 @@ int16_t letincl(cell *c)
   {s+=inclin(nr,right); i++;}
  if (f&LINCL && (nl=linerev(nl,left))>=KEGMIN/2)
   {s+=inclin(nl,left); i++;}
-/* scanf("%c",&i);*/
  if (!i) return 0;
  if ((s=s/i-page_st.nPageIncline)>=((let=='/')?3:1)*BNDINCL)
   {c->font_new|=c_fp_it; return 1*0;}
@@ -387,7 +381,6 @@ static int16_t linerev(int16_t n,int16_t *line)
  for (end=n/2; end<n-1; end++)
   if (abs(line[end]-line[end+1])>1) break;
  for (i=beg; i<=end; i++) line[i-beg]=line[i];
-/* for (i=0; i<=end-beg; i++) printf(" %u",line[i]); printf("\n");*/
  return end-beg+1;
  }
 
@@ -399,7 +392,6 @@ static int32_t inclin(int16_t n,int16_t *line)
  for (sxy=sy=x=0; x<n; x++)
   {sy+=line[x]; sxy+=x*line[x];}
  inc=-12288*(2*sxy-(n-1)*sy)/(n*(n*n-1));
-/* printf("sy=%ld,sxy=%ld,inc=%ld\n",sy,sxy,inc);*/
  return inc;
  }
 
@@ -536,7 +528,6 @@ static int16_t pitch()
     nc++;
    let=c->vers[0].let;
    if (
-//	   (let=c->vers[0].let)>=ligas_beg && let<=ligas_end &&
 	  is_liga(let) &&  // 14.09.2000 E.P.
 
        let!=liga_i &&
@@ -551,7 +542,6 @@ static int16_t pitch()
  for (n=0,c=(cell_f())->next; c->next!=NULL && n<LSTRMAX; c=c->next)
   if (!(c->flg&(c_f_dust|c_f_space)) && (let=c->vers[0].let)!='[' &&
 
-//      (let<ligas_beg || let>ligas_end ||
 	  (!is_liga(let) ||  // 14.09.2000 E.P.
 
        let==liga_i ||
@@ -637,7 +627,6 @@ static int16_t pitch()
     {min=s; p=w; nl=n1;}
    }
   }
-/* printf("p=%u,d=%u\n",p,s); scanf("%c",&i);*/
  if (!nl || min>BND2*h)
   return 0;
  if (mg)
@@ -1048,8 +1037,6 @@ void font_str()
 //
 static void underline()
  {
-//	return;
-
  int16_t nl=(int16_t)page_st.num_of_lines;
 
  STRLN *lines=page_st.page_lines;
@@ -1265,14 +1252,9 @@ thread_local static char aver_dens;
 
 void avdens()
  {
- //str *ln;
  int32_t /*l,*/s,n;
- //c_comp **curr,**last,*cmp;
  lnhead *line;
  interval *ic,*ie;
- //extern puchar box_pool,string_curr;
- //extern puchar comp_file,comp_curr;
- //extern uint16_t comp_lth;
  cell *c,*c1=cell_f(),*c2=cell_l();
 
  total_pitch=0;  // =0 Nick 04.01.2002 was =-1
@@ -1291,33 +1273,6 @@ for (c=c1,n=s=0; c!=c2; c=c->next)// Piter add init s=0
 			}
 		}
 	}
- /*
- for (s=n=0,ln=(str *)box_pool; (puchar)ln!=string_curr;
-					  ln=(str *)((puchar)ln+ln->lth))
-  {
-  last=(c_comp **)((puchar)ln+ln->dust);
-
-  for (curr=&(ln->c_comp); curr<last; curr++) //AK 04.03.97 ? for address
-   {
-   cmp=*curr;
-   if (cmp->size==1 && !((file_comp *)cmp)->h && !((file_comp *)cmp)->w)
-    {
-    l=((int32_t)((file_comp *)cmp)->lth)<<4;
-    if ((comp_curr-comp_file+l)>>4>comp_lth)
-     error_exit(ERR_comp,2);
-    read_comp(((file_comp *)cmp)->offset,comp_curr,l);
-    cmp=(c_comp *)comp_curr;
-    }
-   if (cmp->h>=KEGMAX || cmp->w>=WMAX) continue;
-   n+=(cmp->h)*(cmp->w);
-   for (line=(lnhead *)((puchar)cmp+cmp->lines+sizeof(int16_t));
-		  line->lth>0; line=(lnhead *)((puchar)line+line->lth))
-    for (ie=(ic=(interval *)((puchar)line+sizeof(lnhead)))+line->h;
-							  ic<ie; ic++)
-     s+=ic->l;
-   }
-  }
-  */
  if (!n)
   {aver_dens=16; return;}
  aver_dens=(16*s+n/2)/n+9;
@@ -1327,7 +1282,6 @@ for (c=c1,n=s=0; c!=c2; c=c->next)// Piter add init s=0
   aver_dens--;
  if (aver_dens<=14)
   aver_dens++;
-/* printf("s=%ld,n=%ld,dens=%u",s,n,aver_dens); scanf("%c",&l);*/
  }
 
 constexpr auto NODENS = 255;

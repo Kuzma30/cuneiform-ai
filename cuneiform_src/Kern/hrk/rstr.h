@@ -175,8 +175,6 @@ enum RSTRFunctions {
 // 1)   RSTR_FNNEWPAGE      новая страница
 typedef Bool32(*FNRSTR_NewPage)(int32_t resolutiony, CPAGE_page myPage);
 RSTR_FUNC(Bool32) RSTR_NewPage (int32_t resolutiony, CPAGE_page myPage);
-//typedef Bool32(*FNRSTR_NewPage)(FrhPageSetup* setup, CPAGE_page myPage);
-//RSTR_FUNC(Bool32)  RSTR_NewPage (FrhPageSetup* setup, CPAGE_page myPage);
 // 2)   RSTR_FNSETOPTIONS   установка опций
 typedef Bool32(*FNRSTR_SetOptions)(RSTR_Options *opt);
 RSTR_FUNC(Bool32) RSTR_SetOptions (RSTR_Options *opt);

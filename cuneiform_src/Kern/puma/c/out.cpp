@@ -93,19 +93,6 @@ Bool32 ConverROUT(char * lpOutFileName, int32_t lnFormat, int32_t lnCode,Bool32 
 		return FALSE;
 	}
 
-	/*
-	if (!LoadAlphabet(Rec6DatFilename))
-		{
-		SetReturnCode_puma(ROUT_GetReturnCode());
-		return FALSE;
-		}
-
-	if (!ROUT_SetAlphabet(sizeAlphabet,upper,lower,vowels))
-		{
-		SetReturnCode_puma(ROUT_GetReturnCode());
-		return FALSE;
-		}
-	*/
 		// Количество объектов
 		long countObjects = ROUT_CountObjects();
 		if ( countObjects == -1 )

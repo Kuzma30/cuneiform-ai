@@ -55,7 +55,6 @@
  */
 
 #include <stdio.h>
-/*#include <windows.h>*/
 #include <math.h>
 #include<time.h>
 
@@ -108,7 +107,6 @@ CCOM_handle GetStrCCOM(CPAGE_page, uchar*, Rect16, Bool, Bool);
 Bool InitStrMas(Rect16**, int);
 Bool InitStrMas(CCOM_comp***, int);
 void InitRc(Rect16*, int, CCOM_comp *);
-//void DelStrMas(Rect16*);
 void DelStrMas(Rect16**);
 void DelStrMas(CCOM_comp**);
 Bool AddLenStrMas(Rect16**, int&, int);
@@ -121,7 +119,6 @@ Bool InitRotateMas(int**, int);
 void DeleteRotateMas(int16_t*, int16_t*, uchar*, int*);
 Bool32 Filter(int32_t, int32_t, int32_t, int32_t);
 int GetStrW(uchar*, int, int, int, int, int&, int&);
-//Bool IfBadCut(Handle,Rect16*,Rect16,int,uchar*,SpecialString*);
 int GetMinCol(CCOM_comp** pC, int nN, Bool vert);
 Bool InitPrepList(CPAGE_page hCPAGE);
 

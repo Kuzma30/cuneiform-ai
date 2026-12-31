@@ -54,12 +54,8 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-//#define _OLD_TABL_VERSION_
-
 #define _TEST_THIN_
 #define _NEW_SMALL_
-
-//#define _PRINT_BOLD_
 
 constexpr auto POROG_SOSED_MAX = 11; //  standard = 11
 constexpr auto POROG_ONELINE = 5; //  old was 8, last 6
@@ -84,7 +80,6 @@ constexpr auto P2_LIGHT = 1;
 #include "rstr.h"
 #include "fon.h"
 #include "std.h"
-//#include "linear.h"
 #include "p2libr.h"
 #include "ligas.h"	// 08.09.2000 E.P.
 #include "minmax.h"
@@ -271,7 +266,6 @@ static void FillFromLine(CCOM_lnhead *linerep,int size,int *thickBuf,int add)
                   return;
           j=MIN(MAXTHICK-1,inter->l+add);
           thickBuf[j]++;
-      //StoreOneInterval( buf, inter->e-inter->l, MIN(w,inter->e));
    }
   }
 }
@@ -297,7 +291,6 @@ static Bool32 FillThickBuffer(CCOM_comp *comp,int *thickBuf,int *height)
         }
    *height=h;
    do  { // comps cycle
-        //ret = Linerep2Raster((CCOM_lnhead*)(pWord8+2),(int16_t)((*pInt16)-2), w, h);
                 FillFromLine((CCOM_lnhead*)(pWord8+2),(*pInt16)-2,thickBuf,0);
                 if( comp->numcomp <= 1)
                         break;
@@ -649,9 +642,6 @@ static int GetOneBold(int thick,int prevBold,int prevThick)
  int minVal=BoundLIGHT;
  int maxVal=BoundBOLD;
 
- //if( minVal == 0)     minVal=pageLineLight;
- //if( maxVal == 0 )    maxVal=pageLineBold;
-
  if( minVal == 0)
      minVal=pageLight;
  if( maxVal == 0)     // MAXTHICK )
@@ -783,9 +773,6 @@ static int SetTestBold(int nWord,WORDThick *wthick,int maxWord,WORDThick *prevLi
 
             if( wthick[i].nLet >= 3 ) continue;
 
-            //if( wthick[i-1].nLet < 3 ||  wthick[i+1].nLet < 3 )
-            //      continue;
-
             bold=wthick[i].bold;
 
 #ifdef _NEW_SMALL_
@@ -860,14 +847,10 @@ static int CorrectBoldness(int nWord,WORDThick *wthick,WORDThick *line,WORDThick
         Bool isGoodStat;
         int maxWord;
 
-//      memset(thickBuffer,0,sizeof(thickBuffer));
         for(i=0,maxWord=0,isGoodStat=FALSE;i<nWord;i++)
         {
        if(  wthick[i].nLet>wthick[maxWord].nLet  )
                   maxWord=i;
-
-//       if(wthick[i].nLet < 3)
-//                 continue;
 
            minVal=MIN(minVal,wthick[i].thick);
        maxVal=MAX(maxVal,wthick[i].thick);
@@ -896,7 +879,6 @@ static int CorrectBoldness(int nWord,WORDThick *wthick,WORDThick *line,WORDThick
                         nLight++;
            }
 
-//         thickBuffer[MIN(MAXTHICK-1,wthick[i].thick)]++;
         }
 
         if(minVal > maxVal)
@@ -1945,15 +1927,6 @@ static int FindBounds(int *val,int size)
 				}
 				if( promMax > minVal)
 				{
-/*
-					if( val[promMax] > MIN(val[bestMin],val[bestMax]) )
-					{
-                       if(val[minVal] > val[maxVal])
-						   minVal = maxVal;
-					   else if(val[minVal] < val[maxVal])
-                           maxVal = minVal;
-					}
-*/
                     if( val[promMax] > val[bestMin] && val[minVal] > val[maxVal])
 						   minVal = maxVal;
 				    else if( val[promMax] > val[bestMax] && val[minVal] < val[maxVal])
@@ -1991,10 +1964,6 @@ static int TestStatsMinMax(int *stats, int *mins,int *maxs,
 						   int maxLight, int minBold)
 {
 	int midThick;
-
-// all intersect ?
-//		if( maxLight <= minBold )
-//			return 0;
 
 		midThick = Progib(stats,MAXTHICK,0);
 
@@ -2127,7 +2096,6 @@ static void TestColumnsThick(void)
 
          if(pageLight==0 || pageBold==MAXTHICK)
 		 {
-//           if(BoundLIGHT == 0 && BoundBOLD == 0 )
            if( thickCol[i][j].minThick >= POROG_BOLD )
 			   thickCol[i][j].bold = P2_BOLD;
 		   else

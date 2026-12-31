@@ -161,20 +161,6 @@ void GetRecFileName(int16_t tab, int16_t lang, pchar wname) {
 }
 ////////////////////////////////////////////////////////////////////////////////////
 //
-/*
- int16_t to_voc()
- {
- if (vocs_NOK == 0)
- {
- ed_load();
- if (!spelling(comp_file, comp_lth))
- ed_flip();
-
- return 0;
- }
- return 1;
- }
- */
 ////////////////////////////////////////////////////////////////////////////////////
 //
 void append_by_lang(int16_t lang, pchar src, pchar dst) {
@@ -183,16 +169,6 @@ void append_by_lang(int16_t lang, pchar src, pchar dst) {
 	if ((lang >= 0) && (lang < PUMA_LANG_TOTAL)) {
 		strcat(dst, lang_suff[lang]);
 	}
-	/* Закомментарил 09.07.2001 E.P.
-	 else
-	 {
-	 if( is_cen_language(language) && // 08.09.2000 E.P.
-	 n>0 && n<4 )
-	 strcat(dst,"CEN"); // rec1,rec2,rec3 for croatian
-
-	 strcat(dst,"R&E"); // rec1,rec2,rec3 for Rus/Eng mode
-	 }
-	 */
 }
 ////////////////////////////////////////////////////////////////////////////////////
 //
@@ -326,15 +302,11 @@ void trees_load_rling() {
 
 	reload_lang_vocs();
 
-	//      all_loaded = 1;
-
 }
 //////////////////////////////////////////////////////////////////////////////////////
 // протащено из filesys.c
 void xdict_load(int16_t lang);
 void reload_lang_vocs() {
-	//int32_t roots_lth;
-
 	correct_letters_pidx_table();
 	correct_let_tables();
 	rl_st.vocs_NOK = 0;
@@ -353,14 +325,7 @@ void reload_lang_vocs() {
 		ErrorExit(RLING_ERROR_MEMORY_FAULT);
 	// Max size for recog tables storing
 	box_pool = memory_pool + SizeTables;
-	//#undef SizeTables
 
-	//      roots_lth = box_n;
-	//      roots_lth *= BOXSIZE;
-	//      root_file = (PROOT)((puchar)box_pool + roots_lth);
-
-	//      if (memory_pool_end <= (puchar)root_file)
-	//              ErrorExit(9);
 }
 ////////////////////////////////////////////////////////////////////////////////////////
 // протащено из acc_tabs.c

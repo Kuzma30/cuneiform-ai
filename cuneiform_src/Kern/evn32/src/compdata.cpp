@@ -63,7 +63,6 @@ thread_local BOX * boxchain, *dl_last_in_chain;
 thread_local c_comp wcomp;
 thread_local uchar work_raster[2048*4], work_raster_1[2048*4];
 thread_local version * start_rec, *rec_ptr;
-//uchar string[8192];
 thread_local uint16_t lpool_lth;
 thread_local uchar lpool[6000];
 thread_local int16_t evfulln;

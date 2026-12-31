@@ -659,8 +659,6 @@ return    std_ANSI_to_ASCII[Code];
 
 
 
-/*#include "winnls.h"*/
-
 
 STD_FUNC(Bool32) stdLeoCompareChar(uchar c1, uchar c2)
 {

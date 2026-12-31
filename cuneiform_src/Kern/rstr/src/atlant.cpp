@@ -180,11 +180,6 @@ static ZONE study_legs(LEGS &L, const cell *AA, int16_t flag_m, const char *end0
  char *lp0, *lp1, *lp2, *e0, *e1, *e2;
  char l0, l1, l3, l5;
 
- // before 10/25:  leg_botw   = leg_maxpos - leg_minpos;
- //                    uneven = max - min;
- // after  10/25:      botw   = last + (last-1) - first - (first+1)
- // if (leg_uneven <= 2)  return leg_midw;
- // if ((leg_botw > 0) && fl) return (-leg_midw);  // wider at bottom
  char la[3], un[3], bw[3], sm[3];
  des = 0;
  mn_err = 0;
@@ -1023,9 +1018,6 @@ static int16_t analeg (char *l)
    leg_uneven = leg_botw = 0;
    return leg_midw;
  }
- // before 10/25:  leg_botw = leg_maxpos - leg_minpos;
- // if (leg_uneven <= 2)  return leg_midw;
- // if ((leg_botw > 0) && fl) return (-leg_midw);  // wider at bottom
  return leg_midw;
 
  }

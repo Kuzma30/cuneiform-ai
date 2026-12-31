@@ -476,30 +476,18 @@ int16_t FindDistanceWr(welet *wel,welet *outwel)
  // up part
  fullout=(uchar *)outwel->raster+(starty-1)*WR_MAX_WIDTH;
  cout=fullout+WR_MAX_WIDTH;
- /*
- fullout+=WR_MAX_WIDTH-1;
- cout+=WR_MAX_WIDTH-1;
- j=starty*WR_MAX_WIDTH;
- for(i=0;i<j;i++,fullout--,cout--) *fullout=*cout+1;
- */
 
  for(i=0;i<starty;i++,fullout-=WR_MAX_WIDTH,cout-=WR_MAX_WIDTH)
  {
-  //memcpy(fullout,cout,WR_MAX_WIDTH);
   for(j=0;j<WR_MAX_WIDTH;j++) fullout[j]=cout[j]+1;
  }
 
  // down part
  fullout=(uchar *)outwel->raster+(starty+sizey)*WR_MAX_WIDTH;
  cout=fullout-WR_MAX_WIDTH;
- /*
- j=(WR_MAX_HEIGHT-starty-sizey)*WR_MAX_WIDTH;
- for(i=0;i<j;i++,fullout++,cout++) *fullout=*cout+1;
- */
 
  for(i=starty+sizey;i<WR_MAX_HEIGHT;i++,fullout+=WR_MAX_WIDTH,cout+=WR_MAX_WIDTH)
  {
-  //memcpy(fullout,cout,WR_MAX_WIDTH);
   for(j=0;j<WR_MAX_WIDTH;j++) fullout[j]=cout[j]+1;
  }
 
@@ -539,7 +527,6 @@ welet tmp_wel;
 #ifdef _TEST_FAT_
   if( ww->weight > 1 && ww->fixed==0 )
   {
- //   if( ((ww->summa*100L)/((int32_t)ww->mw*ww->mh*ww->weight)) < 75 )
 	   porog=TestFat(ww,porog,_POROG_FAT_);
   }
 #endif

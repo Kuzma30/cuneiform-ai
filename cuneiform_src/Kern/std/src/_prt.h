@@ -67,10 +67,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "stdprt.h"
 #include "xstack.h"
 #include "xpath.h"
-/*#include "wincon.h"
-#include "direct.h"*/
 #include "time.h"
-/*#include "windows.h"*/
 #pragma warning (disable:4530)
 #pragma warning(disable:4786)
 using namespace std;
@@ -149,7 +146,6 @@ class stdPrtConsole
    uint uiMesasageHandle;
    Bool32 bUseConsole;
 public:
-   //operator HANDLE (void) const { return bUseConsole ? hConsoleOutput = FindWindow( NULL, "PrtConsole") : 0; };
     operator HANDLE (void) const { return NULL;};
    stdPrtConsole() : hConsoleOutput(0) , bUseConsole(0)
    {
@@ -205,14 +201,12 @@ public:
 
 
 // send to public
-/*#include "windows.h"*/
 
 class CPrtSendEventToPublic
 {
    XPath file_name;
    FILE  *file;
    bool bUse;
-//   HANDLE  file;
 public:
    CPrtSendEventToPublic ()
    {
@@ -226,52 +220,15 @@ public:
       file_name = szString;
       bUse = true;
 
-      /*char szString[_MAX_PATH] = {0};
-      int32_t size = _MAX_PATH;
-
-      stdGetProfileString(szString,&size,"protocol.ini","Options","Path",STD_SETPROF_DIR_PROJECT);
-      if(!szString[0])
-          return;
-      file_name = szString;
-      FILE* fl = fopen(szString, "a+");
-
-      //OFSTRUCT of={0};
-      file = ::CreateFile(szString,
-         GENERIC_READ|GENERIC_WRITE,
-         FILE_SHARE_WRITE|FILE_SHARE_READ,
-         NULL,
-         OPEN_ALWAYS,
-         FILE_ATTRIBUTE_NORMAL|FILE_FLAG_RANDOM_ACCESS,
-         NULL
-         );*/
-/*      if (file == INVALID_HANDLE_VALUE)
-         stdMessageBox("Open failed","Protocol");
-      else
-      {
-         /*if (n != 0)
-         {
-            char mess[256]; sprintf(mess, "setvbuf()->%d", n);
-            stdMessageBox(mess,"Protocol");
-         };
-      }*/
-
    };
    ~CPrtSendEventToPublic()
    {
       if (file)
          fclose(file);
-      /*if (file!=INVALID_HANDLE_VALUE)
-         ::CloseHandle(file);*/
 
    };
-/*#include "Winbase.h"*/
    Bool32 operator()(char* EventText)
    {
-/*      if(!file||file==INVALID_HANDLE_VALUE)
-         RET_FALSE;
-      if (file!=INVALID_HANDLE_VALUE)
-      {*/
-
       if(!bUse)
          return TRUE;
       XPath spath = file_name;
@@ -303,9 +260,6 @@ public:
          };
       }
       fflush(file);
-/*      __int64 pos = 0;
-      fgetpos(file,&pos);
-      fseek(file,pos,SEEK_END);*/
       int n = fputs(EventText, file);
       fflush(file);
       fclose(file);
@@ -315,24 +269,6 @@ public:
       if (n < 0)
          RET_FALSE;
 
-/*         unsigned long size = strlen(EventText)*sizeof(char);
-         unsigned long size_out = 0;
-         XPath spath = file_name;*/
-/*         spath.SetExt("id");
-         HANDLE hnd = CreateFile((char*)spath,GENERIC_READ|GENERIC_WRITE,0,
-            NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
-         // поставить таймаут
-	      while( hnd==INVALID_HANDLE_VALUE )
-         {
-            hnd = CreateFile(spath,GENERIC_READ|GENERIC_WRITE,0,
-               NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
-         };
-         ::CloseHandle(hnd);
-         WriteFile(file,EventText,size,&size_out,NULL);
-         _unlink((char*)spath);
-         if(size!=size_out)
-            RET_FALSE;
-      };*/
       return true;
    };
 };

@@ -69,10 +69,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 // Insert your headers here
 
-/*#include <windows.h>*/
 #include <stdio.h>
 #include <stdlib.h>
-/*#include <typeinfo.h>*/
 
 #ifndef Handle
 	typedef void *  Handle;

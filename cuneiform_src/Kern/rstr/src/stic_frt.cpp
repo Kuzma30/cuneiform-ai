@@ -78,7 +78,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifdef	MKPRINT_ENABLE				// MK OTLADKA Variables
 extern uint16_t	mkm1, mkm2;
 extern uint16_t	mkma, mkmb, mkmc, mkmd;
-///extern uint16_t	d,d0,d1,d2,d3,d4,d5,d6,d7,d8,d9;
 #endif
 /*......................................................................*/
 /*......................................................................*/
@@ -144,7 +143,6 @@ if( t<0 )  {
 			}
 		if( lm==0 && rm && r->mb_pos[0]<2 && r->mount[4]>0 &&
 		    r->mount[3]==0 && r->mount[2]==0 && r->mount[1]==0 )
-//////			dis += r->up_hook?tab_f[0]<<2:tab_f[0];       //160,40
 			if (!status_st.fax1x2)		// OLD OLEG
 			    dis += r->up_hook?tab_f[0]<<2:tab_f[0];   //160,40
 			else			// NEW MK PROBA
@@ -243,9 +241,6 @@ if( ( r->down_hook || r->mount[4]>2 ) && l->mount[0]>1 )
 	      (dy>16 && ((!l->num_flags) || (!r->num_flags)) ) ))
 		dis += tab_f[15];				// 80 (BP)
 
-//////	if ( l->up_serif == 2 )				// 17.02.1993 PROBA
-//////		dis += 222;				// 222
-
 /*......................................................................*/
 
 if( s->l_f_symptom>0 && s->r_f_symptom>1 )
@@ -289,17 +284,12 @@ int16_t	dis=0, wid_2=wid>>1, dy=s->height;	// t
 int16_t	lmu, rmu;	// 26.01.1994 (OLD lm, rm);
 int16_t	lmd, rmd;	// 25.01.1994
 
-//////printf (" r(%d,%d) ", r->mount[0], r->mount[4]);
-
 lmu = MAX(l->mount[0],l->mount[1]);	// "UPPER ZONE: 0 or 1
 rmu = MAX(r->mount[0],r->mount[1]);
 
 lmd = l->mount [4];	rmd = r->mount [4];	// 25.01.1994, DOWN ZONE;
 
 if( lmu>=1 && rmu>=1 )  {
-//////	if( lm*3>rm*4 && lm>3 )			// OLD OLEG
-//////		dis += (lm-rm)/2*tab_r[0];	// l.flag > r.flag	// *8
-
 	if ( lmu>=3)  {				// 24.03.1993 MK PROBA
 	    if (!inc)  {
 		if ( lmu >= rmu - (lmu>=wid) )	// NO INC:  NEW
@@ -338,52 +328,16 @@ else
 //////	if( r->mount[2]>wid_2 )dis += tab_r[4];	// right center flag	// 10
 						// 07.01.1994:
 	if (r->mount[2]>wid_2)			// right center flag
-//////		dis += (r->mount[2]<wid) ? 10 : 100;		// 10/100
-//////		dis += (r->mount[2]<=wid) ? 10 : 100;		// 10/100
 		dis += (r->mount[2]<=wid) ? 10 : 80;		// 10/80
 
 dis += ((nr>2)+(nl>2))*tab_r[5];	// too many left or right flags	// *6
 
-/******************************	21.01.1994	MK_PROBA_DELETE (2 Places)
-//////if (r->down_serif && l->down_serif==0 ||
-if ((r->down_serif || r->mount[4]>2) && l->down_serif==0 ||	// 07.01.1994
-    l->down_serif && r->down_serif==0 )  {
-	if( abs(r->mount[4]-l->mount[4])>wid_2+1 )
-		dis += tab_r[6] ;	// too different down flags	// 4
-//////	if( l->mount[4]==0 && r->mount[4]>1 )
-	if (l->mount[4]==0 && r->mount[4] > (inc ? 2 : 1))  {	// 20.11.1993
-static	uchar	OTL_similar_t=0;
-		dis += tab_r[10];					// 20
-//////		if (r->mount[4]>wid)		// 07.01.1994 similar 't'
-		if (r->mount[4]>wid &&		// 07.01.1994 similar 't'
-		    OTL_similar_t==1)		// 17.01.1994 FOR DEBUG;
-			dis += 30;					// 30
-		}
-//////	DIS_CURVE(l,r,4,1,tab_r[7]);					// 10
-	DIS_CURVE_MK(l,r,4,1,tab_r[7]);		// 27.07.1993		// 10
-	}
-*****************************************************************************/
-
 if( r->mount[0]==0 && r->mount[1] >0 && r->mb_pos[1]>dy/6 )
 	dis += tab_r[8]; /* for bad catting parts */			// 60
 
-//////if (lm+rm<2 && wid>3)	// OLD OLEG
-/////  || (wid>8 && rm<2) )	// and NEW MK 10.05.1993: first PROBA (||);
 if (wid>3 && rmu<2)		// MK 11.05.1993
 	dis += tab_r[9];	/* too small beam */			// 80
 
-/******************************	21.01.1994	MK_PROBA_DELETE (2 Places)
-t=r->mount[4];
-//////if( t>rm && l->mount[4]<2 )		// before 24.03.1993
-//////	dis += tab_r[10]*(t-rm);	// too long right downer flag	// *20
-//////if( t>=rm && l->mount[4]<2 )		//   from 24.03.1993
-if( t>=rmu && l->mount[4]<2 && l->mount[3]<2)	//   from 09.01.1994
-	dis += tab_r[10]*(t-rmu+2);	// too long right downer flag	// *20
-			// NOTA BENE: DOUBLE ABOVE  "too different down flags"
-			//			and "similar 't'" (SEE!!!);
-***************************************************************************/
-
-//////if( abs( lmu-l->mount[4])<2 && abs(rmu-r->mount[4])<2 && lmu>1 && rmu>1 )
 if (abs(lmu-lmd)<2 && abs(rmu-rmd)<2 && lmu>1 && rmu>1 &&	// MK EDITION
     (rmu+rmd) - (lmu+lmd) < 4)  // 27.01.1994 MK ADD CONDITION;
 	dis += tab_r[14];	// similar 'I'				// 50
@@ -396,7 +350,6 @@ if (abs(lmu-lmd)<2 && abs(rmu-rmd)<2 && lmu>1 && rmu>1 &&	// MK EDITION
 if (rmd>3)  {			// RIGTH DOWN	// 25/26.01.1994
 	if (lmd<2)		// zB 1/3
 		dis += 50;						// 50
-//////	if (rmu<=rmd)		// 25/26.01.1994
 	if (rmu+lmd<=rmd)	// 27.01.1994
 		dis += 100;	// really 't'				// 100
 	}
@@ -426,12 +379,10 @@ if (dy>=16)  {			// 26.01.1994 for GLUE
 	/*......*/
 	}
 
-//////if (lmd>=3 && rmd<=1)	// 26.01.1994	k19/5 "traditional" (4/2)
 if (lmd>=3 && rmd==0)		// 27.01.1994	k19/5 "traditional" (4/2)
 	dis += 60;		// as OLD for GLUE "r.";		// 60
 
 if (s->t_TOP)			// t^
-//////	dis += 50;		// 25.01.1994				// 50
 	dis += 20;		// 25.01.1994				// 20
 
 if (rmu>=wid*4  &&		// 'c' cutted or not glued
@@ -454,8 +405,6 @@ t = find_beam (l, r, 1);
 /*......................................................................*/
 if( t<0 )  {						// BAD BEAM:
 	t=find_beam(l,r,0);
-//////	lm = l->mount[t];	// ###### but if t<0 - ?????? QWERTY ######
-//////	rm = r->mount[t];	// 23.03.1993 make it more akkuratno !!!
 	if( t<0 )  {
 		dis += tab_t[0];  /* no flag long >=1  */		// 40
 		lm = rm = 0;	// MK 23.03.1993 about SHURIK g20/51 s->r ERR
@@ -463,7 +412,6 @@ if( t<0 )  {						// BAD BEAM:
 	    else  { lm = l->mount[t];  rm = r->mount[t]; }	// 23.03.1993
 
 	if( lm+rm>1 )  {	/* first flag>=2, second flag=0 */
-//////		dis += lm ? lm*tab_t[1] : tab_t[1];		      // *20,20
 		/************************************************************
 		dis += lm ? lm*tab_t[1] :		// 18.10.1993:	// *20
 			    ((s->cut_l || s->cut_r) ? tab_t[32] :	// 60
@@ -474,14 +422,10 @@ if( t<0 )  {						// BAD BEAM:
 		else
 		  if ((s->cut_l || s->cut_r) && rm<3 &&	// 19.10.1993
 		      rm>r->mount[4])			// 20.10.1993
-//////			dis += tab_t[32];	// 19.10.1993 	// 60
-//////			dis += tab_t[32];	// 20.10.1993	// 44
-				// 20.11.1993 fax8/19(21) "using" 'n' => "tl"
 			dis += (wid>=5 ? 88 : 44);		// 88/44
 		else	dis += tab_t[1];			// 20
 
 		if( t==0 && r->mb_pos[0]<2 &&
-//////		    !(s->base_2!=-1 && abs(r->m_pos[0]-s->base_2)<2 ) &&
 		    !(s->base_2!=-1 &&			// 18.11.1993
 		      abs(r->m_pos[0]-s->base_2) < (status_st.fax1x2 ? 3 : 2 )) &&
 		    !(r->m_pos[0]>dy/6&&r->me_pos[0]>dy/3) )
@@ -512,7 +456,6 @@ else	{						// NORMAL BEAM:
 				// MK PROBA 03.02.1993 about 'r'=>'t'
 	if ((t==0) && (wid>=4) && (lm<=1) && (rm>=4) &&
 	    (r->mount[4]<5))	// 07.01.1994 EDITION
-//////		dis += 122;	// MK PROBA 03.02.1993		// ###########
 		dis += 22;	// MK PROBA 04.02.1993			// 22
 
 if (!status_st.fax1x2)	{				// OTLADKA 20.01.1993
@@ -632,27 +575,17 @@ if( l->up_serif==2 && l->down_serif==2 &&
     r->up_serif==0 && r->down_serif==0 &&  t<2 )
 	dis += tab_t[15];  /* similar    ],) */				// 60
 
-//////t = MAX( l->m_pos[t], r->m_pos[t])+1;
 tpos = MAX( l->m_pos[t], r->m_pos[t])+1;	// 18.11.1993
 if( tpos>dy>>1 )
 	dis += tab_t[13]*(tpos-(dy>>1)); /* too low beam */	     // *16
 /* ----------------- FIND f-CONFIGURATIONS ------------------- */
 
-//////if (tpos>(dy>>2) && r->mount[0]>2 && r->mount[1]>2 && l->conc[0]>0 )
 if (t>0 &&		// 18.11.1993 PROBA for f10/15 "of"
     r->mount[0] > (wid>2 ? 2 : 1) &&
     l->conc[0]>0 )
 	dis += tab_t[14];   /* head : similar to 'f' */			// 14
 		// NB: include THIN STICK, but EXCLUDE SOME OTHER CASES;
 
-/**********************************
-if( (s->l_f_symptom>0 && s->l_f_symptom<3 &&
-     s->r_f_symptom==1 ||
-     s->l_f_symptom==3 && s->r_f_symptom==2 ||
-     sl==1 && s->r_f_symptom && (!inc || s->l_f_symptom) )
-    && sign_f && r->down_hook==0 )
-	dis += tab_t[16];	// similar 'f' ! MANY KNOTs		// 70
-    **********************************************/
 if ( s->r_f_symptom==2 )	// similar 'f'		// 10.02.1993
 	if (r->up_serif==2)
 		dis += tab_t[16];					// 70
@@ -678,12 +611,6 @@ if( l->m_meandr==1 && l->num_flags==1 && l->mount[4] &&
 
 /*......................................................................*/
 {				// MK: TOO int32_t HOOK: for "t." ==> 't'
-///int16_t	n1, n2;			// NB: tab_t[29]=80 (fax12/32 "document.")
-///	n1 = MAX (wid, (lm+rm));
-//////	n2 = (n1<4) ? (n1+4) : (n1*2);	// 4 - MK VOLUNTAR.	before 9.3.1993
-///	n2 = (n1<4) ? (n1+4) : (n1*2)-2; // 4 - MK VOLUNTAR.	from 09.03.1993
-//////	if (r->mount[4]>n2)  dis += tab_t [29];	// before 26.01.1993	// 80
-//////	if (r->mount[4]>=n2) dis += tab_t [29];	// from 26.01.1993	// 80
 	if ((r->mount[4]>=lm+wid+rm) &&		// 10.03.1993
 //////	    (r->mb_pos[4]+wid > dy))		// 10.03.1993 no big hook
 	    (r->m_pos[4]+wid+3 > dy))		// 11.03.1993 no big hook
@@ -695,12 +622,6 @@ if( l->m_meandr==1 && l->num_flags==1 && l->mount[4] &&
 			// d19/35(36)	"with"	    2-3-2 / 7, BIG HOOK (-7)
 }
 /*......................................................................*/
-	/********************************************************************
-	if (s->neck==1)			// 18.10.1993 for d7/2
-		dis += 10;						// 10
-	if (s->neck>=2)			// 18.10.1993 for d7/2
-		dis += 40;						// 40
-		*************************************************************/
 
 	if (s->neck>=2)			// 20.10.1993
 		dis += 20;						// 20

@@ -349,12 +349,6 @@ static int16_t make_tail (
      return ( VOC_MEM_OVERFLOW ); /* -- we cann't write even only vertex: haven't RAM */
 
      /* -- zeroing wrdterm flag in vertex, which was term in tree -- */
-/*
-  if ( voc->lev == -1 )
-    ((vert  *)V_POINT(voc->vocseg,sizeof(DYN_DICT_HEADER)))->wrdterm=0;
-  else
-    ((vert  *)V_POINT(voc->vocseg,voc->path[voc->lev]))->wrdterm=0;
- */
        /* -- race through input sequence of letters -- */
   for ( newlth=0; newlth <= *lth ; newlth++ ) {
     voc->lev++;         /* -- change level & allocate memory for new vert */

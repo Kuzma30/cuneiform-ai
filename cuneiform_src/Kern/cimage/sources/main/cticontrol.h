@@ -75,8 +75,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "minmax.h"
 
-//#define CIMAGE_CBR_ONE_LINE
-
 // The CIMAGE module itself: images (DIBs) stored by name, read whole or by rectangles, with masks.
 class ImageStore
 {

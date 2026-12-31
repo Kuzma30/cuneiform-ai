@@ -118,13 +118,6 @@ Bool32 DibImage::AttachDIB() {
 
 	if (IsExternalsSets() && hDIB && !UnderConstruction)
 		pDIB = pExternalLock(hDIB);
-	/*
-	 #if defined (WIN32) & defined(CTDIB_USE_WIN32_API)
-	 pDIB = GlobalLock( hDIB );
-	 #else
-	 pDIB = hDIB;
-	 #endif
-	 */
 	if (pDIB) { // bitmapinfoheader
 		IsAvailable = TRUE;
 		pSimpleHead = (PCTDIBBITMAPINFOHEADER) pDIB;
@@ -532,7 +525,6 @@ Bool32 DibImage::SetRGBQuad(uint32_t wQuad, CTDIBRGBQUAD Quad) {
 
 	if (pRGBQuads == NULL)
 		return FALSE;
-	//CTDIB_UNDECONST(FALSE);
 
 	if (wQuad > GetActualColorNumber()) {
 		return FALSE;
@@ -678,33 +670,22 @@ Bool32 DibImage::SetFuelLineFromDIB(DibImage * pSrcDIB, uint32_t nSrcLine,
 	switch (this->GetPixelSize()) {
 	case 1:
 	case 4:
-		//		pBuffer = new uchar[pSrcDIB->GetUsedLineWidthInBytes() + 1];
 		pBuffer = new uchar[pSrcDIB->GetUsedLineWidthInBytes()];
 
 		if (pBuffer == NULL)
 			return FALSE;
 
 		memset(pBuffer, 0, pSrcDIB->GetUsedLineWidthInBytes());
-		//		memcpy ( pBuffer, pSrcStart, this->GetUsedLineWidthInBytes() + 1 );
 		memcpy(pBuffer, pSrcStart, this->GetUsedLineWidthInBytes() + t);
 
 		wShift = pSrcDIB->GetPixelShiftInByte(wSrcX);
 
 		if (wShift) {
-			//			uint32_t wByte  = this->GetUsedLineWidthInBytes() + 1;
 			uint32_t wByte = this->GetUsedLineWidthInBytes() + t;
 			puchar pwByte = pBuffer;
 			uchar wShiftic = 0;
 
-			//			while ( wByte-- )
 			while (wByte - t > 0) {
-				/*	Commemted by Andrey 11.04.2002
-				 wShiftic = *(pwByte + 1);
-				 *pwByte = *pwByte << wShift;
-				 wShiftic = wShiftic >> (8 - wShift);
-				 *pwByte |= wShiftic;
-				 pwByte++;
-				 */
 				wByte--;
 				if (wByte)
 					wShiftic = *(pwByte + 1);

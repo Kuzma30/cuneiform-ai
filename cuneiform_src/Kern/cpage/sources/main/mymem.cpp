@@ -70,21 +70,16 @@ void *	myAlloc(size_t stAllocateBlock)
 {
 	void * mem = NULL;
 
-//#ifdef _DEBUG
-
 	mem = malloc(stAllocateBlock);
 	if(!mem)
 		SetReturnCode_cpage(IDS_ERR_NO_MEMORY);
-//#endif
 
 	return mem;
 }
 //####################################
 void	myFree(void * mem)
 {
-//#ifdef _DEBUG
 	free(mem);
-//#endif
 }
 
 

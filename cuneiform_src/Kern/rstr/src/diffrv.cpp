@@ -156,7 +156,6 @@ static uint16_t check_iee( cell * c,uchar let);
 static uint16_t check_oa( cell * c,uchar let,struct rst * const rst);
 static uint16_t check_ee( cell * c);
 static uint16_t check_uu( cell * c,int16_t h);
-//static uint16_t check_ss(cell * c,puchar pint,int16_t height);
 static uint16_t check_veza(cell * c,seg_bw * segm,int16_t h,int16_t w,uchar let);
 static uint16_t check_nn(cell * c);
 static uint16_t check_m( cell * c);
@@ -317,8 +316,6 @@ snvers=c->nvers;
  segment_pool = EVN_GetSegmentPool();
  make_white_hist(segment_pool,_rst.h);
  dens = internal_filling((seg_bw*)segment_pool,_rst.h,_rst.w);
-
-//#pragma warning	( disable : 4047 4024 )				   //AK 11.03.97
 
  calc_angles(&_rst,segment_pool,/*&*/corners,              //AK 04.03.97 ? for address
               (uchar)(c->cg_flag&c_cg_cutl),(uchar)(c->cg_flag&c_cg_cutr));
@@ -887,34 +884,6 @@ int16_t i;
   }
  return pen;
 }
-/*
-uint16_t check_ss(cell * c,puchar pint,int16_t height)
-{
-seg_bw * segm;
-int16_t i,j,col,prev_col;
-uint16_t d=0,gaps=0;
-
-  if( c ) // 'c' mustn't have a hole
-  gaps = ((c_comp*)c->env)->nl - ((c_comp*)c->env)->begs - ((c_comp*)c->env)->ends + 1;
-  if( gaps == 1 ) d += 40;
-  if( gaps > 1  ) d += 100;
-
-for(j=0,col=0,prev_col=0;j < height/3;j++){
- // from middle to upright
-for(i=0,segm = (seg_bw*)pint,segm++;i < height/2 - j;i++) // set active line
- while((segm++)->segwhite != 0x9000); // skip lines
- prev_col = col; col = 0;
-//do
- // skip dot or dust
-// if(segm->segblack < 2){ col +=segm->segblack + segm->segwhite; continue; }
-// else            { col +=segm->segblack;// break; }
-// while((segm++)->segwhite != 0x9000);
- if(prev_col > 0 && col > 0)
-  if(prev_col - col > 1) { d += 80; break; }
- }
- return d;
-}
-*/
 uint16_t check_AL(cell * c,uchar let)
 {
 int16_t gaps;
@@ -1078,8 +1047,6 @@ if( stick[0].incl <= stick[1].incl )
     }
   //calculate  begin  first  stick  in  the  bottom
   meanLetter0 = (stick[0].x+stick[1].x)/2;
-  //   if( stick[0].w <= stick[0].x )
-  //     meanLetter0 = (2*stick[0].x+stick[1].x)/3;
   begin0 = stick[0].x - ( 500 +(stick[0].y)*stick[0].incl)/2048
 			 - stick[0].w/2;
 
@@ -1271,8 +1238,6 @@ for(RAST=RASTR+(dy-1)*D_X,i=0;i<dy/4;i++,RAST-=D_X)
 	 }
 //calculate  begin  first  stick  in  the  bottom
 meanLetter0 = (stickLP[0].x+stickLP[1].x)/2;
-//   if( stickLP[0].w <= stickLP[0].x )
-//     meanLetter0 = (2*stickLP[0].x+stickLP[1].x)/3;
 begin0 = stickLP[0].x - ( 500 +(dy/4+stickLP[0].y)*stickLP[0].incl)/2048
 			 - stickLP[0].w/2;
 
@@ -1687,7 +1652,6 @@ int16_t s=0;
      stick_online(c);
      if( nstick != 3 && nstick!=4 ) return TRUE; // error or no sticks
 
-//if( nstick == 3)
 s+= ( stick[0].incl==0)+( stick[1].incl==0 )+( stick[2].incl==0 ) ;
  return s>0;
 }
@@ -2523,7 +2487,6 @@ if( max*4 > (h-2)*3 )
        ((i-max_value) % (r_abris[max_value]-r_abris[i]))/((i-max_value)/2);
          for(i=max_value;i < lbound;i++)
       sum += ((i-max_value)/tan) - (r_abris[max_value] - r_abris[i]);
-           //if( r_abris[i] - r_abris[i+step] > 1 ) break;
        if( h < 18 )
        { if( sum < 3 ) pen += 80; }// равномерно - это курсивная футурис а
        else if( sum < 5 ) pen+=80;
@@ -2679,7 +2642,6 @@ if( c && !check_bend_dn(c) && corner_type(corners[3]) == CURVE) pen_a += 60;
      if(dens > BOLD) { pen_e += 60;pen_v += 40; }
      else            { pen_e += 80;pen_v += 80; }
 
-  // h=i; // real height
  tresh = h/10 + h%10/5;  smooth=0;
  /* find  left pad */
        if( let == (uchar)'\xa2' ){

@@ -115,7 +115,6 @@ static int16_t Num2Interval(uchar *r,int16_t D_X,int16_t dx,int16_t dy);
 static int16_t broken_M(uchar * r,int16_t D_X,int16_t dy,int16_t ll1, int16_t ll);
 static int16_t descr_ce(uchar *r,int16_t D_X,int16_t h);
 #ifndef INTERSEPTOR
-//static int16_t DiskrJu(uchar *RASTR,int16_t D_X,int16_t dx,int16_t Ly);
 #else
 static int16_t DiskrJu1(uchar *RASTR,int16_t D_X,int16_t dx,int16_t Ly);
 #endif
@@ -306,8 +305,6 @@ switch( (uchar)let )
 			P += MIN(2*(7-IN_I+IN_equ) * step_diskr,160)/2;
 		   else if( IN_I==3 && IN_equ>2 )
 			P += IN_equ*step_diskr;
-		   //if( IN_I>10 && IN_M==0 )
-            //P += 40;
 		   }
 
       if( inc>0 )  // OLEG : ERECTION conditions : 09-12-95 07:29pm
@@ -555,7 +552,6 @@ switch( (uchar)let )
 		   }
 		   else P = diskr_ja;
 		break;
-/*  case '8' :*/
   case (uchar)'\x95' :
 	   if (is_turkish_language(language)) // 21.05.2002 E.P.
 		  break;
@@ -856,20 +852,10 @@ switch( (uchar)let )
   case '<' :
     if( !DiskrRightBig(rastr0, D_X, Dx, dy, 1) )
 			P = 3*step_diskr;
-                /*
-                DiskrLeft(rastr0, D_X, Dx, dy, 2);
-		if( left_line==1 )
-			P+=3*step_diskr;
-                 */
 		break;
 	case '>' :
     if( !DiskrLeftBig(rastr0, D_X, Dx, dy, 1) )
 			P = 3*step_diskr;
-      /*
-                DiskrRight(rastr0, D_X, Dx, dy, 2);
-		if( right_line==1 )
-			P+=3*step_diskr;
-       */
 		break;
 	case '0' :
   case (uchar)'\x8e' :
@@ -1415,31 +1401,6 @@ if( ret && (s3>0||s2>0) )
 return  (ret) ;
 }
 #else
-/*
-static int16_t DiskrJu(uchar *RASTR,int16_t D_X,int16_t dx,int16_t Ly)
-{
-uchar *RASTER=RASTR;
-int16_t i,ret,r,s2,s3,n;
-dx = bytlen(dx);
-
-for(n=s2=s3=i=0;i<Ly; i++, RASTER+=D_X,n++ )
-	{
-	r =  NumHorizInterval(RASTER,dx);
-	s2 += (r==2);
-	s3 += (r==3);
-	}
-  // NumHorizInterval : число интервалов в строке
-
-n = Ly/3;
-ret = 0	;
-if( s3<n ) ret += n - s3;
-if( !broken_flag && s2==0 ) ret += 2;
-#ifdef UFA
-if( ret && s3>3 )	ret = 1;
-#endif
-return  (ret) ;
-}
-*/
 #endif
 
 /* for letters 'ж' */

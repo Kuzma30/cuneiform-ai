@@ -204,7 +204,6 @@ static int16_t test_O0(cell *c);
 static void  improve_proN();
 
 Bool test_cell(cell *c);
-//void Leo_ContStoreC(cell *c);
 /******* Global variable *********/
 thread_local static perc_struct *gpt;
 
@@ -347,8 +346,6 @@ bool found=false;
    case  '/':
       rcslds=search_left_dust();
       rcsrds=search_right_dust(gpt->like_O);
-//      if ( gpt->ldcp == gpt->rdcp )
-//        break;
       if ( (rcslds) && (rcsrds)&& gpt->BC->vers[gpt->n_ver_perc].prob>=RELIABLE_SL ||
            rcslds>=RELIABLE_O && gpt->FL & RightDust ||
            rcsrds>=RELIABLE_O && gpt->FL & LeftDust
@@ -392,7 +389,6 @@ bool found=false;
   merge_ld();
   merge_rd();
   change_vers();
-//  Leo_ContStoreC(gpt->BC);
   return;
 } /*------------------------------------------------------------------*/
 
@@ -525,14 +521,12 @@ static void merge_ld()
 {
 
  if (gpt->ldcp)  collect_cell(gpt->BC, gpt->ldcp);
-// del_cell(gpt->ldcp);
 } /*------------------------------------------------------------------*/
 
 static void merge_rd()
 {
 
  if (gpt->rdcp)  collect_cell(gpt->BC, gpt->rdcp);
- // del_cell(gpt->rdcp);
 } /*------------------------------------------------------------------*/
 
 static void collect_cell(cell *mainc, cell *c2)
@@ -828,7 +822,6 @@ Bool test_cell(cell *c)
   assert(REC_MAX_VERS==VERS_IN_CELL);
   for (i=0,alt=result->Alt,v=c->vers; i<c->nvers; i++,alt++,v++)
     alt->Code=stdAsciiToAnsi(v->let);
-//  memcpy(result->Alt,c->vers,sizeof(version)*c->nvers);
   if (!LEORecogCharPRN_expert(&recobj))  return FALSE;
   c->nvers=(int16_t)result->lnAltCnt;
   for (i=0,alt=result->Alt,v=c->vers; i<c->nvers; i++,alt++,v++)
@@ -837,7 +830,6 @@ Bool test_cell(cell *c)
     v->prob=alt->Prob;
   }
   v->let=v->prob=0;
-//  memcpy(c->vers,result->Alt,sizeof(version)*c->nvers);
 return TRUE;
 #else
 return FALSE;

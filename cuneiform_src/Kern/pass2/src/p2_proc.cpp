@@ -66,13 +66,9 @@
 #define _FON_2_PALKI_
 #define _FON_GLUE_BROKEN_
 
-//#define _FON_GLUE_
-//#define _LEO_LAST_
-
 // использовать флаги для уменьшения перебора при
 // разрезании-склеивании
 // также должен стоять в p2_tools !!!
-//#define _USE_DETOUCH_
 
 #define _USE_LEO_
 // распознавать английский по ЛЕО
@@ -86,7 +82,6 @@
 #define _TEST_OUT_SOLID_
 
 // сохранить символы, кластеры в базах
-// #define _SAVE_IN_CTB_
 // параметры для нового распознавания
 #define _USE_FON_
 
@@ -133,7 +128,6 @@ constexpr auto MAX_WID_BROKEN = 64;
 #define POROG_GOOD_LEO 220   // 180 - many errors
 constexpr auto POROG_GOOD_SPEC = 245; // some letters - bad leo
 constexpr auto POROG_GOOD_VERY_SPEC = 252;
-//#include "leo.h"
 thread_local static RecObject ro;
 thread_local static uchar specBadRus[] = "\xd5\xf5\xc3\xe3\xe0\xc2\xe2\xde\xfe\xd2\xf2\xc9\xe9\xca\xea";
 thread_local static uchar specBadEng[] = "mnVvWwaBrYQ";
@@ -148,17 +142,8 @@ int p2_rotateRecRaster(RecRaster *rec, int ninc);
 // p2_tools.c
 int32_t p2_setOddEvenFlag(CSTR_rast first, CSTR_rast last);
 void p2_startOddEvenFlag(void);
-//======== EXTERN VARIABLES
-//extern char alphabet[256];  // rcm.c
-//extern uchar fon_alphabet_language[2][256];
 /*======= Export funcs =================*/
-//int32_t   p2_proc (CSTR_line lineDraft,CSTR_line lineOne);
-//int16_t     estletter       (cell * BC,s_glue * GL);
-// snap.c
-//extern Handle hSnapLEO;
-//////// local variables    //////////
 thread_local P2GLOBALS p2globals;
-//static float fallTime=0.0f;
 // из какой колонки строка
 thread_local static int p2_lineColumn = 0;
 // средний наклон текущего слова
@@ -413,9 +398,6 @@ static CSTR_rast CompareRecogVersions(CSTR_rast first, CSTR_rast last,
 		strcat(outt, "-pass2");
 	}
 
-	//  lastNew=CSTR_GetLastRaster(lineFon);
-	//  firstNew=CSTR_GetNext(firstNew);
-
 	// словарное слово не заменяем на несловарное !
 	if (isSolid && useSpell && WrdLength(first, last) >= 3 && !GoodSpell(
 			firstNew, lastNew, 2)) {
@@ -425,7 +407,6 @@ static CSTR_rast CompareRecogVersions(CSTR_rast first, CSTR_rast last,
 		return first;
 	}
 
-	//#ifdef _TEST_OUT_SOLID_
 	// было не словарное - стало словарное?
 	if (!isSolid && GoodSpell(firstNew, lastNew, useSpell ? 5 : 8)) {
 		first = ReplaceWord(first, last, firstNew, lastNew, -p2_incline);
@@ -434,16 +415,13 @@ static CSTR_rast CompareRecogVersions(CSTR_rast first, CSTR_rast last,
 
 
 		// флажки для словарного слова
-		//           first=CSTR_GetNext(savFirst?savFirst:CSTR_GetFirstRaster(savLine));
 		p2_setOddEvenFlag(first, last);
 		return first;
 	}
-	//#endif
 
 	// смешаем результаты распознавани
 	// и запишем в lineOne - что-то из старого можем удалить
 	ret = composeWords(firstNew, lastNew, &first, last, fontinfo, broken);
-	//	  *firOld = first;
 
 
 	if (ret < 0)
@@ -462,8 +440,6 @@ static int32_t p2_processWord(CSTR_line lineRaw, CSTR_line lineFon,
 	CSTR_rast firstNew = CSTR_GetFirstRaster(lineFon);
 	CSTR_rast lastNew, rst;
 	uchar isSolid = 0;
-	//  CSTR_rast       savFirst;
-	//  CSTR_line       savLine;
 	CSTR_rast first = *firOld;
 
 	// clear lineFon
@@ -473,9 +449,6 @@ static int32_t p2_processWord(CSTR_line lineRaw, CSTR_line lineFon,
 	// результат распознавания - в lineFon
 	if ((ret = CheckWord(first, last, lineFon, &isSolid)) < 0)
 		return ret;
-
-	//  savFirst=CSTR_GetPrev(first);
-	//  savLine=CSTR_GetRasterLine(first);
 
 	if (p2_ShowWords) {
 		p2_TextProb((CSTR_line) NULL, first, last, outt, 1000);
@@ -542,7 +515,6 @@ static int32_t p2_processWord(CSTR_line lineRaw, CSTR_line lineFon,
 				if (!(*firOld))
 					ret = -1;
 				else
-					//if ( brRet == 2 || glRet > 0 )
 					ret = 4;
 			} else if (ret == 4)
 				ret = 2;
@@ -597,7 +569,6 @@ static int32_t p2_processWord(CSTR_line lineRaw, CSTR_line lineFon,
 		{
 			CSTR_rast firOld = (CSTR_rast) NULL, lasOld;
 
-			//B->r_row-(int16_t)((int32_t)nIncline*B->r_col/2048);
 			// возьмем нужный кусок сырой строки
 			FindAccordLine(lineRaw, &firOld, &lasOld, first, last,
 					(int) p2globals.nIncline);
@@ -666,7 +637,6 @@ static int32_t p2_processWord(CSTR_line lineRaw, CSTR_line lineFon,
 			GlueRerecog(CSTR_GetNext(firstNew), CSTR_GetLastRaster(
 					lineFon), lineRaw, TRUE);
 
-			//		   RerecogPalki(CSTR_GetNext(firstNew), CSTR_GetLastRaster(lineFon), lineRaw);
 		}
 
 		lastNew = CSTR_GetLastRaster(lineFon);
@@ -687,8 +657,6 @@ static int32_t p2_processWord(CSTR_line lineRaw, CSTR_line lineFon,
 	default:
 		break;
 	}
-
-	//  first=CSTR_GetNext(savFirst?savFirst:CSTR_GetFirstRaster(savLine));
 
 	return ret;
 }
@@ -866,8 +834,6 @@ static Bool32 GoodSpace(CSTR_rast rast) {
 //   return >= 0  - OK
 P2_FUNC(int32_t) p2_proc(CSTR_line lineRaw,CSTR_line lineOne,P2GLOBALS *p2glob)
 {
-	//answer ans[256],nans[256];
-
 	CSTR_rast first=CSTR_GetFirstRaster(lineOne);
 	CSTR_rast last;
 	CSTR_rast firstNew; // in row lineFon
@@ -883,11 +849,7 @@ P2_FUNC(int32_t) p2_proc(CSTR_line lineRaw,CSTR_line lineOne,P2GLOBALS *p2glob)
 	RecVersions rv; // OLEG
 	char word_limits[]="-"; // OLEG
 	int32_t retSelect=0;
-	//clock_t         cl1=clock();
 
-	//return ret;
-
-	//  RSTR_p2_GetP2Globals(&p2globals);
 	memcpy(&p2globals,p2glob,sizeof(P2GLOBALS));
 
 	linNumber = p2globals.line_number;
@@ -921,7 +883,6 @@ P2_FUNC(int32_t) p2_proc(CSTR_line lineRaw,CSTR_line lineOne,P2GLOBALS *p2glob)
 	p2globals.line_alphabet=ALPHA_DIGITAL;
 
 	// для разрезания - now before p2_proc
-	//  RSTR_p2_setBasLines(lineRaw);
 
 #ifdef _SAVE_IN_CTB_
 	if(p2globals.line_number == 1)
@@ -939,9 +900,6 @@ P2_FUNC(int32_t) p2_proc(CSTR_line lineRaw,CSTR_line lineOne,P2GLOBALS *p2glob)
 	{
 		lineFon=CSTR_NewLine(linNumber,linVers,-1);
 		if( lineFon) break;
-		//      uint32_t   cstrErr=CSTR_GetReturnCode();
-		//      cstrErr&=0xFFFF;
-		//      if(cstrErr!=CSTR_ERR_DOUBLICATE) break;
 	}
 
 	if(!lineFon)
@@ -972,7 +930,6 @@ P2_FUNC(int32_t) p2_proc(CSTR_line lineRaw,CSTR_line lineOne,P2GLOBALS *p2glob)
 	if( p2globals.multy_language )
 	{
 		CSTR_rast dup=(CSTR_rast)NULL,dupend;
-		//  CSTR_rast prevFir, prevDup;
 		uchar lang;
 
 		if( p2globals.line_number != prevLine + 1 )
@@ -1086,8 +1043,6 @@ P2_FUNC(int32_t) p2_proc(CSTR_line lineRaw,CSTR_line lineOne,P2GLOBALS *p2glob)
 				p2_needLeo = 0; // 1 - bad results
 
 
-				//     prevFir=CSTR_GetPrevRaster(first,CSTR_f_all|CSTR_f_fict);
-				//     prevDup=CSTR_GetPrevRaster(dup,CSTR_f_all|CSTR_f_fict);
 				dupend =CSTR_GetNextRaster(dupend,CSTR_f_all|CSTR_f_fict);
 
 				ret = RerecogLang( lineRaw,lineFon,&first,last,lang,&fontinfo,FALSE);
@@ -1101,11 +1056,6 @@ P2_FUNC(int32_t) p2_proc(CSTR_line lineRaw,CSTR_line lineOne,P2GLOBALS *p2glob)
 				break;
 
 				p2_needLeo=0;
-
-				//     first=CSTR_GetNext(prevFir);
-				//rsadd_study_word(first,last,&rstat);
-				//     dup=CSTR_GetNext(prevDup);
-				//rsadd_study_word(dup,dupend,&estat);
 
 				spel1 = GoodSpell(first,last,4);
 				spel2 = GoodSpell(dup,dupend,4);
@@ -1134,9 +1084,6 @@ P2_FUNC(int32_t) p2_proc(CSTR_line lineRaw,CSTR_line lineOne,P2GLOBALS *p2glob)
 					// nothing need !!!???
 #else
 					CSTR_SetDup(first,dup);
-					//dupend=CSTR_GetPrev(dupend);
-					//if(last) first=CSTR_GetPrev(last);
-					//else     first=CSTR_GetPrev(CSTR_GetLastRaster(lineOne));
 					CSTR_SetDupEnd(LastRaster(first,last),LastRaster(dup,dupend));
 #endif
 				}
@@ -1216,7 +1163,6 @@ P2_FUNC(int32_t) p2_proc(CSTR_line lineRaw,CSTR_line lineOne,P2GLOBALS *p2glob)
 
 			// протестируем слово, возможно перераспознаем
 			p2_needLeo = 1;
-			//  ret = RerecogLang( lineRaw,lineFon,first,last,language,&fontinfo,TRUE);
 			ret = p2_processWord(lineRaw, lineFon,&first, last, &fontinfo,TRUE);
 			p2_SetLanguage(first,last,(uchar)p2globals.language);
 
@@ -1229,7 +1175,6 @@ P2_FUNC(int32_t) p2_proc(CSTR_line lineRaw,CSTR_line lineOne,P2GLOBALS *p2glob)
 			break;
 			first=last;
 
-			//  firstNew=lastNew;   // если хотим все сцепить
 			// удалим старое
 			for(lastNew=CSTR_GetNext(firstNew);lastNew;lastNew=CSTR_GetNext(firstNew) )
 			CSTR_DelRaster(lastNew);
@@ -1247,7 +1192,6 @@ P2_FUNC(int32_t) p2_proc(CSTR_line lineRaw,CSTR_line lineOne,P2GLOBALS *p2glob)
 	p2_ShowWords=FALSE; // set TRUE in snap (if need)!
 	p2_stopColumn=-1;
 
-	// fallTime+=((float)(clock()-cl1))/CLOCKS_PER_SEC;
 	memcpy(p2glob, &p2globals, sizeof(P2GLOBALS));
 	return ret;
 }
@@ -1413,7 +1357,6 @@ P2_FUNC(int32_t) p2_recog(RecRaster *recRast,RecVersions *vers,void *sinfo,int32
 				}
 				vers->lnAltCnt = ii;
 
-				//levcut(cell *C, int16_t arg);
 				// нужно вызвать в строке cell-ов для помеченных как LEO
 				return vers->lnAltCnt;
 			}
@@ -1520,7 +1463,6 @@ static int32_t CheckWord(CSTR_rast first, CSTR_rast last, CSTR_line lineOut,
 		// не буква ?
 		if (!(attr.flg & (CSTR_f_bad | CSTR_f_let))) {
 			verNew = verOld;
-			//memset(&verNew,0,sizeof(verNew));
 			for (i = 0; i < verOld.lnAltCnt; i++)
 				verNew.Alt[i].Prob = MIN(verNew.Alt[i].Prob, POROG_BROKEN);
 			rast = FillAnswer(lineOut, rst, &verNew, rast);
@@ -1550,7 +1492,6 @@ static int32_t CheckWord(CSTR_rast first, CSTR_rast last, CSTR_line lineOut,
 					ret = 1;
 			}
 		}
-		//      else ci->flg &= ~c_f_solid; // clear solid mark
 
 
 		if (!CSTR_GetImage(rst, (uchar*) &recRast, CSTR_TYPE_IMAGE_RS))
@@ -1708,11 +1649,6 @@ static int FindEqualLine(CSTR_line lineRaw, CSTR_rast *firOld,
 		if (attr.col < bLeft)
 			continue;
 
-		//          if( attr.row < rect->top - porog )
-		//				continue;
-		//			if( attr.row + attr.h > rect->bottom + porog )
-		//				continue;
-
 		if (attr.col >= bRight)
 			break;
 		if (attr.col + attr.w > rect->right + porog)
@@ -1730,7 +1666,6 @@ static int FindEqualLine(CSTR_line lineRaw, CSTR_rast *firOld,
 		return 0;
 
 	if (abs(newrect.left - rect->left) > porog ||
-	//abs( newrect.top    - rect->top ) > porog ||
 			abs(newrect.right - rect->right) > porog //||
 	//abs( newrect.bottom - rect->bottom ) > porog
 	)
@@ -2228,7 +2163,6 @@ static CSTR_rast AddRastersLine(CSTR_rast fRast, CSTR_rast eRast,
 				CSTR_TYPE_IMAGE_RS) && CSTR_GetCollection(fRast, &vr)
 				&& !(rs.lnPixHeight && (comp = CSTR_GetComp(fRast)) == NULL)) // OLEG
 		{
-			// attr.language=p2globals.language;
 			if (!p2_fontLeft)
 				p2_fontAsked = true;
 			if (p2_font)
@@ -2315,7 +2249,6 @@ static Bool32 SomnitelnyjBlRazrez(CSTR_rast_attr *attrFon, RecVersions *vrFon,
 
 	// Конфликтные коды. 16.07.2001 E.P.
 			!is_baltic_language(language) && (
-	//           vrFon->Alt[0].Code==(uchar)'®' &&	// 0xae liga_CR
 			vrFon->Alt[0].Code == liga_CR && // Макрос 01.06.2001 E.P.
 					(let == (uchar) '\xa1' || // 0xa1
 							let == (uchar) '\xe0' || // 0xe0
@@ -2530,7 +2463,6 @@ static int16_t findWordBound(CSTR_rast *nextRast, CSTR_rast endRaster,
 		// слева от границы ?
 		if (attr.col + attr.w > bound)
 			break;
-		//    if( !left(curRast,bound) )
 		num++;
 	}
 	*nextRast = curRast;
@@ -2551,7 +2483,6 @@ static int32_t composeWords(CSTR_rast fStart, CSTR_rast fEnd,
 	CSTR_rast startLeo, startFon;
 	CSTR_rast_attr attrLeo, attrFon;
 	int nold, nnew, i;
-	//CSTR_line       lin_out= CSTR_GetRasterLine(lStart);
 	int endLeoWord = 0;
 	int fonRight, leoRight;
 	CSTR_rast lStart = *oldLStart;
@@ -2579,7 +2510,6 @@ static int32_t composeWords(CSTR_rast fStart, CSTR_rast fEnd,
 		if (!curLeo) {
 
 			curLeo = LastRaster(*oldLStart, lEnd);
-			//curLeo=CSTR_GetPrev(lEnd);
 			if (!curLeo)
 				return 0;
 
@@ -2683,13 +2613,6 @@ static int32_t composeWords(CSTR_rast fStart, CSTR_rast fEnd,
 				break;
 		}
 
-		//  if(firWord) // store spaces & dust before first Letter
-		//  {
-		//      firWord=FALSE;
-		//        if( !AddRastersLine( CSTR_GetNextRaster(lStart, CSTR_f_all),startLeo, lin_out) )
-		//          return -4;
-		//  }
-
 		if (!nextFon)
 			nextFon = fEnd;
 		if (!nextLeo)
@@ -2755,24 +2678,6 @@ static int32_t composeWords(CSTR_rast fStart, CSTR_rast fEnd,
 
 	} // end for
 
-	/*
-	 if(c1->flg & (c_f_confirmed|c_f_solid)) goto cont; // already confirmed
-	 if(c2->nvers > 1 && c2->vers[0].prob - c2->vers[1].prob <= 20)
-	 mixture(c2,c1);// special case probs are very close
-
-	 if(c1->vers[0].prob > c2->vers[0].prob+30) goto cont; // nick
-
-	 if( !(c1->cg_flag & c_cg_cut) && c2->cg_flag & c_cg_cut)
-	 if( c2->cg_flag & c_cg_cutl )
-	 if( (c2->prev->flg & (c_f_punct|c_f_dust)) &&
-	 (c2->prev->cg_flag & c_cg_cutr)
-	 ) goto cont;
-	 else if( c2->cg_flag & c_cg_cutr )
-	 if( (c2->next->flg & (c_f_punct|c_f_dust)) &&
-	 (c2->next->cg_flag & c_cg_cutl)
-	 ) goto cont;
-	 */
-
 	return 1;
 }
 ///////////////////////////
@@ -2810,9 +2715,6 @@ static int p2_getIncline(CSTR_rast first, CSTR_rast last) {
 		if (attr.h > maxY)
 			maxY = attr.h;
 
-		//if(attr.stick_inc != NO_INCLINE)
-		//       summa+=attr.stick_inc;
-
 		// Oleg ubivaet stick_inc ( erection_delete )
 		if (attr.save_stick_inc != NO_INCLINE)
 			summa += attr.save_stick_inc;
@@ -2841,13 +2743,10 @@ P2_FUNC(int32_t) p2_RecogCompLp(int16_t sizeLp,uchar *lp,int16_t w,int16_t h,
 	if( !lp )
 	return 0;
 
-	//  if(!p2_Line2Raster( comp, &recRast) )
 	if( !p2_Comp2Raster(sizeLp,lp,w,h,&recRast))
 	return 0;
 
 	// поворот к исходному положению - теперь в p2_recog()
-	//  if( p2_incline != 0 )
-	//        p2_rotateRecRaster(&recRast, -p2_incline);
 
 	memset(&specinfo,0,sizeof(specinfo));
 	specinfo.col=col;
@@ -2892,7 +2791,6 @@ static int32_t RecogWord(CSTR_rast first, CSTR_rast last, CSTR_line lineFon,
 	}
 
 	// параметры из RSTR  - вдруг что-то изменилось?
-	//  RSTR_p2_GetP2Globals(&p2globals);
 
 	return ret;
 }

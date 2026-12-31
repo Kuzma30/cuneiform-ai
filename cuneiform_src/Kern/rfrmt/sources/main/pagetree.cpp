@@ -77,7 +77,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 #include "lst3_win.h"
-//char NameFuncErr[100],Buff[60]; int NumErr;
 #include "ful_txt.h"
 #include "globus.h"
 #include "wind32.h"
@@ -157,8 +156,6 @@ void RtfAssignRect_CRect_SRect(tagRECT *s1,SRECT *s2);
 void RtfAssignRect_CRect_Rect16(tagRECT *s1,Rect16 *s2);
 void	RtfCalcRectSizeInTwips(tagRECT *s1, float Twips);
 void RtfAssignRect_CRect_CRect(tagRECT *s1,tagRECT *s2);
-
-//int16_t CreateEmptyRtfFile(void);
 
 ////////////// functions, which are moved from other modules //////////////
 
@@ -480,7 +477,6 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 						{
 						 	return right-200;
 						}
-					//top=ptr->Rect.top; bottom=ptr->Rect.bottom;
 					//!!!для разновысоких колонок можно уточнять и верхи и низы!!!
 					//но тогда придется рассчитать рамки новых колонок
 						del1=b.down-b.up;
@@ -507,7 +503,6 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 						{
 							return bottom-400;
 						}
-					//left=ptr->Rect.left; right=ptr->Rect.right;
 					//!!!для разношироких колонок можно уточнять и боковые линии!!!
 						del1=b.right-b.left;
 						minz=MIN(ThresX,del1);
@@ -527,7 +522,6 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 					{
 						if(j != kcol || !fl)
 						{
-					  //minz=fl ? (order==HOR ? begI[j]:b.right) : bnd.right;
 							minz=fl ? (order==HOR ? begI[j]:b.right) : b.right;
 							if((right=AddLine1(&LineVK,&nV,&nVmax,minz,-1)) < 0)
 	                		{
@@ -536,7 +530,6 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 						}
 						else
 						{
-				//		 minz=fl ? (order==HOR ? endI[j-1]:b.left) : bnd.right;
 	     					minz=fl ? (order==HOR ? endI[j-1]:b.left) : b.right;
 							if((left=AddLine1(&LineVK,&nV,&nVmax,minz,-1)) < 0)
 	                		{
@@ -548,7 +541,6 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 					{
 						if(j != kcol || !fl)
 						{
-		//				 minz=fl ? (order==VER ? begI[j]:b.down) : bnd.down;
 							minz=fl ? (order==VER ? begI[j]:b.down) : b.down;
 							if((bottom=AddLine1(&LineHK,&nH,&nHmax,minz,-1)) < 0)
 		              		{

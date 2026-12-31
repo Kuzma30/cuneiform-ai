@@ -77,7 +77,6 @@ inline constexpr auto RIGHT_DISTANCE_MIN = 10;
 inline constexpr auto GFbadl = 2; // may involve bad  at left side
 inline constexpr auto GFbadr = 1;
 inline constexpr auto GFsrc = 4; // cell OR newcell to be used for makerast
-///////// #define GFfinal  128    // decision will be treated as final
 inline constexpr auto GFcut = 64; // pattern produced by cut (not by Tiger)
 
 inline constexpr auto GRdust = 4; // dust has been cut
@@ -94,8 +93,6 @@ inline constexpr auto GABOXs = 64; // BOX sticks REQURED (not only allowed)
 
 struct andrew
  {
-// char dum[prot_size];
-
  char a_Totalth;
  char a_bestc, a_best, a_bestx, a_bestxr, a_bestxh;
  char a_Exbn, a_Exbx, a_Exfn, a_Exhn, a_Eahn, a_Eafn;
@@ -139,7 +136,6 @@ struct common
  struct less_vertex_elem c_less_vertices[MAX_LINES];
  struct short_line_header c_lines[MAX_LINES];
  uchar c_path[MAX_LINES];
-// char dum[prot_size];
  };
 
 struct edik
@@ -185,13 +181,6 @@ static_assert(sizeof(union Work) <= 8192, "union Work does not fit in rcm.cpp st
 
 // atlant's memory
 #define cell_raster     W.ct.w_rast
-//#define at_roof         W.ct.a_roof
-//#define at_end          W.ct.a_end
-//#define at_lth          W.ct.a_lth
-//#define at_sum          W.ct.a_sum
-//#define at_dif0         W.ct.a_dif0
-//#define at_dif1         W.ct.a_dif1
-//#define at_dif2         W.ct.a_dif2
 
 // common (cutgraph & cutpoint)
 #define Ed_lines	W.cp.c.c_lines

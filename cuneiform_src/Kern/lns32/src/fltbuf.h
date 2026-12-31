@@ -57,7 +57,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    #ifndef __LNSLANG_H
    #  include "lnslang.h"
 	#endif
-//	_TYPEDEFFAR( FilterBuffer );
 
 	/* 10-05-93 07:11pm, Basil.
 	 * FilterBuffer is class that supports buffer of vertical segments

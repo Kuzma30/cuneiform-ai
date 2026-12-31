@@ -63,15 +63,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 	/* integral page restrictions */
-// #define MAX_H_LINES_COUNT     4095 //2047       // result lines
-// #define MAX_H_LINES_COUNT     8000 //2047       // result lines
    inline constexpr auto MAX_H_LINES_COUNT = 16000; // result lines
 
-//	#define MAX_H_RASTERS_COUNT   5400 // << max possible! 4095       // line fragments (filtred rasters)
-//	#define MAX_H_RASTERS_COUNT   8000 // << max possible! 4095       // line fragments (filtred rasters)
 	inline constexpr auto MAX_H_RASTERS_COUNT = 16000; // << max possible! 4095       // line fragments (filtred rasters)
 
-//	#define MAX_H_DASHES_COUNT    8192      // dashes at rasters
 	inline constexpr auto MAX_H_DASHES_COUNT = 16000; // dashes at rasters
 
 
@@ -82,14 +77,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif
 
 
-// #define MAX_V_LINES_COUNT     4095 //2047      // result lines
-//	#define MAX_V_LINES_COUNT     8000  //2047      // result lines
 	inline constexpr auto MAX_V_LINES_COUNT = 16000; //2047      // result lines
 
-//	#define MAX_V_RASTERS_COUNT   5400 // << max possible! 4095      // line fragments (filtred rasters)
-//	#define MAX_V_RASTERS_COUNT   8000 // << max possible! 4095      // line fragments (filtred rasters)
 	inline constexpr auto MAX_V_RASTERS_COUNT = 16000; // line fragments (filtred rasters)
-//	#define MAX_V_DASHES_COUNT    8192      // dashes at rasters
 	inline constexpr auto MAX_V_DASHES_COUNT = 16000; // dashes at rasters
 
 #ifndef WIN32

@@ -172,31 +172,6 @@ Bool BrowsePage(
 		// Фреймы на странице отменены, теперь они принадлежат
 		// колонке и обрабатываются в функции BrowseParagraphs()
 		// -- 18.10.99 E.P.
-/*
-		// Фреймы
-		frames = CED_GetCountFrame(gSectionHandle);
-		for (indexFrame = 0; indexFrame < frames; indexFrame++)
-			{
-			gFrameHandle = CED_GetFrame(gSectionHandle,indexFrame);
-
-			// Начало фрейма
-			ASSERT(gFrameHandle);
-			gHitFrames++;
-			BROWSE_FUNCTION(gFrameHandle,BROWSE_FRAME_START);
-
-			// Обход абзацев, таблиц и фреймов
-			if (!BrowseParagraphs(gFrameHandle,
-							BrowseFunction,
-							wantSkipTableCells,
-							wantSkipParagraphs
-				))
-				return FALSE;
-
-			// Конец фрейма
-			BROWSE_FUNCTION(gFrameHandle,BROWSE_FRAME_END);
-			gFrameHandle = NULL;
-			}
-*/
 		// Конец раздела
 		BROWSE_FUNCTION(gSectionHandle,BROWSE_SECTION_END);
 		gSectionHandle = NULL;

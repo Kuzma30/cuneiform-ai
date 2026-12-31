@@ -65,7 +65,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <stdio.h>
 #include <string.h>
-/*#include <windows.h>*/
 /*  interface our  */
 #include "smetric.h"
 /*  interface my   */
@@ -151,12 +150,6 @@ SMetric_FUNC(Bool32) SMetric_SetImportData(uint32_t dwType, void *pData)
 	}
 	switch (dwType)
 	{
-/**		case SMetric_DTSMetric_RegimeOfVerifyLines :
-			if (pData!=NULL)
-				memcpy (&MainRegime, pData, sizeof (Regime_VerifyLines));
-			else
-				memset (&MainRegime, 0, sizeof (Regime_VerifyLines));
-			break;**/
 		case SMetric_ResolX:
 			SMetric_SetResolX(reinterpret_cast<intptr_t>(pData));
 			break;

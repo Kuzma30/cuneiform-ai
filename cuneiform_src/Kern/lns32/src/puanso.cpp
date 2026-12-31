@@ -54,8 +54,6 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-//#include "lnslang.h"
-
 	#ifndef __PUANSO_H
 	#	include "puanso.h"
 	#endif
@@ -67,7 +65,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 	thread_local static double MYc;     	// д delta1(y)*y
 	thread_local static double MXc_2;   	// д delta2(y)
-		// tensor of inertia on absolute coords;
 	thread_local static double Mxx;			//	д [delta1(y)*yэ]
 	thread_local static double Mxy_2;		// д [delta2(y)*y]
 	thread_local static double Myy_6;		// д [delta3(y)]
@@ -80,16 +77,12 @@ void LineMoments::flashPuanso( void ){
 	delta1 = delta2 = delta3 = mass = MYc = MXc_2 = Mxx = Mxy_2 = Myy_6 = 0;
    left = 0x7FF0;
 	right = 0;
-//		down = 0x7FF0;
-//		up = 0;
 }
 
 void LineMoments::increase( int x1, int x2, int y ){
 
    left = MIN(x1, left);
    right = MAX(x2, right);
-//   down = MIN(y, down );
-//   up  = MAX(y, up);
 	xx1 = (double)x1;
 	xx2 = (double)x2;
 	yy  = (double)y;
@@ -136,7 +129,6 @@ void LineMoments::atOwnCoords( void ){
 	}
 	else {
 		Phi =  (relMxy)/(relMyy_xx);
-		/* tg2Phi =  (2 * relMxy)/(Myy-Mxx); */
 		/* from this moment Phi assumed near 0 */
 		mainMxx = relMxx + (relMyy-relMxx)*Phi*Phi - relMxy*Phi*(double)2.0;
 		mainMyy = relMyy - (relMyy-relMxx)*Phi*Phi + relMxy*Phi*(double)2.0;
@@ -177,14 +169,6 @@ Bool LineMoments::isALine( void )
    if (aveW < 0.1)
       return FALSE;
 
-/* 04 oct 98
-   double aveWpow3 = aveW * aveW * aveW;
-   double Cubus = mainMxx / aveWpow3;
-   if (Cubus > 1500) // VP: before 16 sep 98 == 1000
-   {
-      return FALSE;
-   }
-*/
    /////////////////////////
    return TRUE;
 }

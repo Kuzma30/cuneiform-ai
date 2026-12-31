@@ -96,8 +96,6 @@ private:
 	char                       szFileFolder[CFIO_MAX_PATH];
 	char                       szStorageFolder[CFIO_MAX_PATH];
 	char                       szBuffer[CFIO_MAX_PATH];
-	//uint32_t                     wHeightRC;
-	//uint32_t                     wLowRC;
 
 public:
 	StorageManager();

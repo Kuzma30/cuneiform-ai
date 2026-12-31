@@ -121,7 +121,6 @@ inline constexpr auto LINE = 2;
 #define YES                    1
 #define NO                     0
 inline constexpr auto LAST_LETTER = -1;
-///////#define BUFSIZE 8192
 #define MAX_STRING_LTH         80
 inline constexpr auto SPACE = 0x20;
 #define ON                     1
@@ -604,9 +603,6 @@ typedef struct
 /*                                                                         */
 /***************************************************************************/
 /* CONDDEF>H */   /* Constants for dictionary sgueeze */
-/*
-#define  MAX_WORD_SIZE 32
-*/
 #define  NO        0
 /*======================================================================*/
 
@@ -653,7 +649,6 @@ typedef struct super
   uchar text_line[sizeof(struct letter)*MAX_STRING_LTH];  //  2 * 80
   dt  *tab_ptr;
   char * text_buff;
-  //////// char text_buff_pool[BUFSIZE];   // 8192
   char ins_status;
   char  *beg_alloc_mem;
   char  *end_alloc_mem;
@@ -765,9 +760,6 @@ typedef struct super
   int16_t big_tif_height;
   int16_t save_flag;
   struct dict_state d_state;
- /* voc_state v_state;      */
- /* char vocfile [40];      */
- /* char temp_voc_file[40]; */
   int16_t conv_call;
   char  *w_c;
   char check_word[40];
@@ -775,7 +767,6 @@ typedef struct super
   char* r_p;
   char *buff_out;
   int16_t ed_out;
-  ////// char text_buff_out[BUFSIZE];  // 8192
   char word_out[6][20];
   char* w_out;
   dst st;
@@ -783,11 +774,6 @@ typedef struct super
   struct super_ed E;
   struct super_next N;
  } dQ;
- //AK
- //#define st Q.st
- //#define E Q.E
- //#define t Q.t
- //#define N Q.N
 
 
 
@@ -826,9 +812,6 @@ char  *find_byte_flag(void);
   /* max size of an object view field (max nmb of positions) : */
 
 #define MAX_VIEW_SIZE 28
-/*
-#define MAX_VIEW_SIZE 16
-*/
   /* special position number used for to store artificialy constructed alts:*/
 inline constexpr auto SPEC_POS = MAX_VIEW_SIZE;
   /* min difference in probabilities to consider alts to be similar: */
@@ -1012,9 +995,6 @@ inline constexpr auto T_BRK = 0x10; /* fall a badly recognized symbol into  blan
     uchar seqnum;  /* sequential nmb in original alt list      */
                    /* 0, if was not available (then generated) */
     int16_t dif_wt;            /* weight of discrepancy with orig alts     */
-/* ???
-    uint16_t prob_BOX;
-   ??? */
     uchar type;
                    /* T_ALPHA - alphabetic   */
                    /* T_DIG   - digital      */
@@ -1033,9 +1013,6 @@ inline constexpr auto T_BRK = 0x10; /* fall a badly recognized symbol into  blan
     struct letter orig;         /* original ltr & prob                  */
     struct letter  * lt;    /* ref to current ltr & prob            */
     int16_t dif_wt;                 /* weight of discrepancy with orig alts */
-/* ???
-    struct matrBOX e_BOX;
-     ??? */
                     /*   context info:   */
     uchar type;
                     /* T_ALPHA - all alts alphabetic   */
@@ -1247,24 +1224,6 @@ typedef struct partstr
 /* ============================================================ */
 /*  struct of special replacements & glue-cut definition:       */
 /* ============================================================ */
-// 08-13-93 08:50pm, Mike
-//
-//typedef struct artstr
-// {
-//  uchar sr1;       /* code1 of what replace */
-//  uchar sr2;       /* code2 of what replace */
-//  uchar obj1;      /* code1 by what replace */
-//  uchar obj2;      /* code2 by what replace */
-//  uchar objt1;     /* type of obj1          */
-//  uchar objt2;     /* type of obj2          */
-//  uchar objts1;    /* type_sp of obj1       */
-//  uchar objts2;    /* type_sp of obj2       */
-//  uchar cond_sr1;  /* cond1 for sr1         */
-//  uchar cond_sr2;  /* cond2 for sr2         */
-//  uchar cond_sr12; /* cond12 for sr1&sr2    */
-//  uchar cond_obj12x;/* cond12 for obj1&obj2 to check before */
-//  uchar cond_obj12r;/* cond12 for obj1&obj2 to check after  */
-// } ARTS;
 
 inline constexpr auto MAX_ARTS = 41;
 
@@ -1307,10 +1266,6 @@ inline constexpr auto RMwrd_no = 241;
 
 #define RMwrd_minlth_cap RMobj_min_lth+1
 #define RMwrd_minlth_nam RMobj_min_lth+1
- /*
-#define RMwrd_minlth_cap RMobj_min_lth
-#define RMwrd_minlth_nam RMobj_min_lth
-  */
 inline constexpr auto RMwrd_bad_alt_nmb = 80;
 inline constexpr auto RMwrd_low_alt_nmb = 40;
 inline constexpr auto RMwrd_dif_alt_wt = 20;
@@ -1357,8 +1312,6 @@ inline constexpr auto VMwrd_alts = 2; /* negative: not first alts are presented 
 
 /**********************************************************/
 #define batch_run sp_batch_run
-//#define list sp_list
-//#define tableBOX sp_tableBOX
 
 inline constexpr auto TWICE_ERR = 0x3; /* spelling rerun on the page */
 inline constexpr auto WRONG_FILE = 0x5; /* incorrect ed-file */
@@ -1377,8 +1330,6 @@ typedef struct wordstack
       int16_t          depth;
     } WSTACK;
 
-
-//#include "msgerr.h"
 
 // 08-13-93 08:41pm, Mike
 // 6-bit dictionary ...

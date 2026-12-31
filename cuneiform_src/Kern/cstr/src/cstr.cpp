@@ -61,7 +61,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "cstr.h"
 #include "ccom.h"
-//#include "exc.h"
 #include "resource.h"
 
 thread_local static  CSTR_head head, tail;
@@ -81,7 +80,6 @@ static void *   cstr_alloc(uint32_t len)
     if( !ma )
         return NULL;
     memset(ma,0,len);
-    //mem+=len;
     return ma;
     }
 static void     cstr_free(void *ptr,uint32_t len) { free(ptr);};
@@ -640,8 +638,6 @@ if( cell->attr.col==-16000 && (cell->attr.flg&CSTR_f_fict) )
     { //  fictive elm
     return (CSTR_rast)cell->next;
     }
-//if( cell->next_down && cell->prev_down )
-//        cstr_delete_branch(cell->next_down);
 env  = cell->env ;
 prev = cell->prev;
 next = cell->next;

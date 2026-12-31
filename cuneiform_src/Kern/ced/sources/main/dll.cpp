@@ -71,9 +71,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //////////////////////////////////////////////////////////////////GLOBAL VARIABLES
 thread_local static uint16_t            gwHeightRC = 0;
 thread_local static uint32_t            gwRC = 0;
-//static uint32_t			length=0;		//length of current block
-//////////////////////////////////////////////////////////////////////////////////
-//
 CED_FUNC(Bool32) CED_Init(uint16_t wHeightCode,HANDLE hStorage)
 {
 	gwHeightRC = wHeightCode;

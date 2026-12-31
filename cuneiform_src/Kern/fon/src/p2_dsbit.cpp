@@ -73,7 +73,6 @@ static int16_t DistanceBitDLL(uchar *b1, int16_t xbyte1, int16_t yrow1, uchar *b
 	int16_t dist;
 
 	for (i = 0, dist = 0; i < yrow; i++, b1 += xbyte1, b2 += xbyte2) {
-		//memset(btmp,0,xbyte*sizeof(ulong));
 		for (j = 0; j < xbyte; j++)
 			dist += Num11[b1[j] ^ b2[j]];
 		if (dist >= porog)

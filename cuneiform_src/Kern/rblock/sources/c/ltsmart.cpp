@@ -188,46 +188,6 @@ void SB_MatrixFreeData (void)
     }
 }
 
-/*
-static int CalculateSuspicionCells (COMP *pComp)
-{
-    STRIP *pStrip;
-    uchar  *pBegin, *pEnd, *p;
-    int   nSuspicionCells;
-
-    nSuspicionCells = 0;
-
-    for (pStrip = pComp -> pStripsListBegin;
-             pStrip != NULL;
-                 pStrip = pStrip -> pNext)
-    {
-        pBegin = pSB_Matrix
-                + pStrip -> y * nSB_Width
-                + pStrip -> xBegin;
-
-        pEnd   = pSB_Matrix
-                + pStrip -> y * nSB_Width
-                + pStrip -> xEnd;
-
-        if (pStrip -> y == nSB_Height - 1)
-        {
-            nSuspicionCells += pStrip -> xEnd - pStrip -> xBegin + 1;
-            memset (pBegin, SUSPICION_COMP_CELL, pEnd - pBegin + 1);
-        }
-        else
-        {
-            for (p = pBegin; p <= pEnd; p++)
-                if (*(p + nSB_Width) == WHITE_CELL)
-                {
-                    nSuspicionCells++;
-                    *p = SUSPICION_COMP_CELL;
-                }
-        }
-    }
-
-    return (nSuspicionCells);
-}
-*/
 
 int CompsFindCompToCut (COMP **ppResult)
 {
@@ -264,10 +224,6 @@ int CompsFindCompToCut (COMP **ppResult)
     }
 
     *ppResult = pResult;
-/*
-    if (CalculateSuspicionCells (pResult) > pResult -> nSquare / 4)
-        return (FCC_FOUND_SUSPICION);
-*/
     return (FCC_FOUND);
 }
 

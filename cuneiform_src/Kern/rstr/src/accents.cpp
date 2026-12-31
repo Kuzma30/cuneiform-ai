@@ -99,22 +99,6 @@ static int16_t acc_semicircle(cell *cc,puchar r);
 
 //static void debug_print_raster(char *text, puchar r); 19.07.2001 E.P.
 
-/* См. ligas.h 31.08.2000 E.P.
-#define ACC_LEFT			1
-#define ACC_RIGHT			2
-#define ACC_LR				(ACC_LEFT|ACC_RIGHT)
-#define ACC_ROOF			4
-#define ACC_TILD			8
-#define ACC_2DOT           16
-#define ACC_CIR			   32
-#define ACC_DOT			   64
-#define ACC_SUPERUP		  128
-#define ACC_ROOF_INV	  256
-#define ACC_DOUBLE_RIGHT  512	// HUNGAR 30.08.2000 E.P. Над O, U
-#define ACC_SEMICIRCLE	 1024	// ROMAN 31.08.2000 E.P. Полукруг над А.
-#define ACC_WEAK_ROOF	 2048	// ROMAN 31.05.2001 E.P. Слабый акцент над 'i'
-#define ACC_MACRON		 4096	// LATVIAN 05.07.2001 E.P. Черта сверху над AEIU
-*/
 //**************************************************************************
 int16_t bottom_accent(cell *c)
 {
@@ -2652,21 +2636,4 @@ static int16_t acc_macron(cell *c,puchar r)
 	return 0;
 }
 //**************************************************************************
-/*
-void debug_print_raster(char *text, puchar r)
-{
-// Отладочная печать растра 19.07.2001 E.P.
-char buf[500]={0};
-char *p=buf;
-long n;
-
-p +=sprintf(p,"%s\n",text);
-
-for(n=0; n< 10; n++)
-	p += sprintf(p,"%x ", r[n]);
-
-	snap_show_text(buf);
-	snap_monitor();
-}
-*/
 //**************************************************************************

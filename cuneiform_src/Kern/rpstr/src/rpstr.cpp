@@ -66,8 +66,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "cap_drop.h"
 #include "ligas.h"	// 12.06.2002 E.P.
 
-//#include "myrpstr.h"
-
 #define  MAX_KEG    40
 thread_local static uint16_t              wHeightRC      = 0;
 thread_local static uint16_t              wLowRC         = RPSTR_ERR_NO;
@@ -110,7 +108,6 @@ RPSTR_FUNC(Bool32)  RPSTR_Init( uint16_t wHeightCode , Handle hStorage)
 wHeightRC = wHeightCode;
 wLowRC    = RPSTR_ERR_NO;
 snap_enable = TRUE;
-//kegl_snap_init();
 
 
 return TRUE;
@@ -135,13 +132,6 @@ return (wHeightRC<<16)|(wLowRC-RPSTR_ERR_MIN);
 
 
 
-//Bool32 CorrectKegl(int32_t version);
-
-//RPSTR_FUNC(Bool32) RPSTR_CorrectKegl(int32_t version)
-//{
-//  return CorrectKegl(version);
-//}
-
 
 
 RPSTR_FUNC(Bool32) RPSTR_CorrectIncline(int32_t version)
@@ -161,12 +151,8 @@ Bool32 correct_line_spell(CSTR_line line, CSTR_rast* re, CSTR_rast* rb, int32_t 
 						  Bool32 disable_new_dict, Bool32 disable_check_word, int32_t* rf)
 {
 	char            snapstr[256];
-//	CSTR_attr       lattr;
 
 	snap_enable=TRUE;
-
-//    CSTR_GetLineAttr(line,&lattr);
-//    if( !(lattr.Flags & CSTR_STR_CapDrop) )
 
     if( !rpstr_correct_spell(line,rb, re, rf,line_num,disable_new_dict, disable_check_word) )
         {
@@ -183,10 +169,8 @@ RPSTR_FUNC(Bool32) RPSTR_CorrectSpell(int32_t version)
 {
 int32_t           n,  i, rf=-1;
 CSTR_line       line;
-//char            snapstr[256];
 CSTR_rast       rb=(CSTR_rast)0, re=(CSTR_rast)0;
 Bool32          disable_new_dict=FALSE, disable_check_word=FALSE;
-//CSTR_attr       lattr;
 
 snap_enable=TRUE;
 n=CSTR_GetMaxNumber ();
@@ -204,45 +188,6 @@ for(i=1;i<=n;i++)
 	if (!correct_line_spell(line, &re, &rb, i, disable_new_dict, disable_check_word, &rf))
 		return FALSE;
 
-/*  вынесено в функцию correct_line_spell
-
-	CSTR_GetLineAttr(line,&lattr);
-//    if( !(lattr.Flags & CSTR_STR_CapDrop) )
-    if( !LDPUMA_SkipEx(hSnapSpell,TRUE,TRUE,1) && snap_enable )
-        {
-        sprintf(snapstr,"before spelling line %d",i);
-        Snap_Console(snapstr);
-        LDPUMA_RasterText("before spelling");
-        LDPUMA_CSTR_Monitor(hSnapSpell,line,0,myMonitorProc);
-
-        if( exit_enable )
-            {
-            LDPUMA_DestroyRasterWnd();
-            return FALSE;
-            }
-        }
-
-
-    if( !rpstr_correct_spell(line,&rb,&re,&rf,i,disable_new_dict, disable_check_word) )
-        {
-        sprintf("speller error : %s ",sp_err);
-        Snap_Console(snapstr);
-        LDPUMA_DestroyRasterWnd();
-        return FALSE;
-        }
-    if( !skip_line && !LDPUMA_SkipEx(hSnapSpell,TRUE,TRUE,1) && snap_enable )
-        {
-        sprintf(snapstr,"after spelling line %d",i);
-        Snap_Console(snapstr);
-        LDPUMA_RasterText("after spelling");
-        LDPUMA_CSTR_Monitor(hSnapSpell,line,0,myMonitorProc);
-        }
-    if( exit_enable )
-        {
-        LDPUMA_DestroyRasterWnd();
-        return FALSE;
-        }
-*/
     }
 
 if( re )

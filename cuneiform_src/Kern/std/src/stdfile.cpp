@@ -65,7 +65,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <sys/stat.h>
 
 #include "std.h"
-/*#include <io.h>*/
 #include <fcntl.h>
 #include "xpath.h"
 #ifdef WIN32
@@ -132,8 +131,6 @@ STD_FUNC( const char* ) stdGetHomeDirectory(void)
 
 
 
-/*#include "WinReg.h"
-#include "Windows.h"*/
 #include "xpath.h"
 
 #if WIN32

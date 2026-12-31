@@ -78,10 +78,8 @@ int16_t u_around_bl_corner ( s_glue * );
 int16_t n_around_ur_corner ( s_glue * );
 void comp_row_col( s_glue * );
 static void comp_parms( uchar );
-// static int16_t bottom_right_corner (puchar, uchar, uchar, uchar);
 static int16_t bottom_left_corner (puchar, uchar, uchar, uchar);
 static int16_t upper_right_corner (puchar, uchar, uchar, uchar);
-//static int16_t upper_left_corner (puchar, uchar, uchar, uchar);
 static Bool is_italic();
 static void compare_corners_mass();
 static void make_straight_abris (s_glue *, puchar, puchar);
@@ -197,30 +195,6 @@ static void make_straight_abris (s_glue *GL, puchar left_shift, puchar right_shi
   }
 }
 
-/*********************
-static int16_t upper_left_corner (puchar s_left, uchar from, uchar to, uchar minst)
-{
-    int16_t  dif;
-    int16_t  st, prev, cur;
-
- for ( st=0, cur=to-1, prev=to; ( cur>=from && st<minst ); prev--, cur-- )
-  {
-    if ( s_left[prev] - s_left[cur] > AVOID_PRYSCH )
-     { st = 0; continue; }
-    dif = s_left[cur] - s_left[prev];
-    if ( dif > 0 )
-     {
-      if ( dif > 1 )
-        { st = 0;  break; }
-       else
-        { st --; continue; }
-      }
-    if ( dif == 0 ) continue;
-    st ++;
-  }
- return st;
-}
-*******************/
 
 static int16_t upper_right_corner (puchar s_right, uchar from, uchar to, uchar minst)
 {
@@ -269,30 +243,6 @@ static int16_t bottom_left_corner (puchar s_left, uchar from, uchar to, uchar mi
 }
 
 
-/*****************
-static int16_t bottom_right_corner (puchar s_right, uchar from, uchar to, uchar minst)
-{
-    int16_t  dif;
-    int16_t  st, prev, cur;
-
- for ( st=0, cur=from+1, prev=from; ( cur <= to && st<minst ); prev++, cur++ )
-  {
-    if ( s_right[prev] - s_right[cur] > AVOID_PRYSCH )
-     { st = 0; continue; }
-    dif = s_right[cur] - s_right[prev];
-    if ( dif > 0 )
-     {
-      if ( dif > 1 )
-        { st = 0;  break; }
-       else
-        { st --; continue; }
-      }
-    if ( dif == 0 ) continue;
-    st ++;
-  }
- return st;
-}
-******************/
 
 static void comp_parms( uchar fullh )
 {

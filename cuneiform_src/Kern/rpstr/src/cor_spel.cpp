@@ -132,7 +132,6 @@ struct  bit_map_ref  bm;
 int32_t   i;
 Bool32  new_bmp;
 
-//i=-1;
 i=ed_nvers=0;
 ed_vers[0].lnAltCnt=0;
 new_bmp=FALSE;
@@ -149,8 +148,6 @@ for(;p<pe;)
                         if( !new_bmp && !(!bm.row && !bm.col &&
                             !bm.height && !bm.width) )
                             {
-                //i++;
-                //memset(&ed_vers[i],0,sizeof(RecVersions));
                 ed_rect[i].top    = bm.row;
                 ed_rect[i].left   = bm.col;
                 ed_rect[i].bottom = bm.height;
@@ -161,8 +158,6 @@ for(;p<pe;)
         default:
             memcpy(&vf,p,sizeof(vf));
             p+=sizeof(vf);
-            //if( vf.code<30  )
-              //  return FALSE;
             ed_vers[i].Alt[ed_vers[i].lnAltCnt].Code = vf.code;
             ed_vers[i].Alt[ed_vers[i].lnAltCnt].Prob =
                 (vf.prob>1?vf.prob:254);
@@ -712,7 +707,6 @@ for(r=hsp=n=0,d=0;*s;s++,n++)
         hsp++;
     }
 return( d!=n &&
-	   // !(hsp*3>n && hsp>2 && n>3) &&  // Nick comment 13/08/01 - Enz_018
 	   r!=n);
 }
 
@@ -847,7 +841,6 @@ else
         }
     }
 return ed_exclude_to_vers(sizeout, (uchar*)(sec_wrd));
-//return TRUE;
 }
 
 thread_local static uchar non_letters[]="\xab\xbb()\x1f\x1e,.!?";
@@ -989,7 +982,6 @@ return 0;
 
 thread_local static  char    double_eng[]="ETYOPAHKXCBMeyuopaxcnr";
 thread_local static  char    double_rus[]="\xc5\xd2\xd3\xce\xd0\xc0\xcd\xca\xd5\xd1\xc2\xcc\xe5\xf3\xe8\xee\xf0\xe0\xf5\xf1\xef\xe3";
-//static  char    double_rus[]="ЕТУОРАНКХСВМеуиорахсп";
 Bool32 rpstr_double_word(CSTR_rast   beg,    CSTR_rast   end,
                           uchar lang)
 {
@@ -1158,38 +1150,6 @@ if( bol && !bolp || !bol && bolp )
     }
 return;
 }
-/*
-void save_frh( CSTR_rast beg,CSTR_rast end, int32_t num_ln)
-{
-CSTR_rast_attr  attr;
-FILE       *fp=fopen("d:\\frh.txt","at");
-if( fp )
-    {
-    UniVersions c;
-    int32_t       i;
-    if( num_ln<2 && num_ln!=-1)
-        fprintf(fp,"New Line\n");
-    fprintf(fp,"-- line %d \n", num_ln);
-    while( beg && beg!=end)
-        {
-        CSTR_GetAttr(beg,&attr);
-        fprintf(fp,"{%d,%d,%d,%d} ",attr.row,attr.col,attr.row+attr.h,attr.col+attr.w);
-        CSTR_GetCollectionUni(beg,&c);
-        if( c.lnAltCnt )
-            {
-            for(i=0;i<c.lnAltCnt;i++)
-                fprintf(fp,"%s(%d) ",c.Alt[i].Code,c.Alt[i].Prob);
-            }
-        else
-            {
-            fprintf(fp,"%s(%d) ",c.Alt[0].Code,c.Alt[0].Prob);
-            }
-        fprintf(fp,"\n");
-        beg = CSTR_GetNext(beg);
-        }
-    }
-fclose(fp);
-}*/
 
 static void rpstr_correct_dash(CSTR_rast prevend)
 {

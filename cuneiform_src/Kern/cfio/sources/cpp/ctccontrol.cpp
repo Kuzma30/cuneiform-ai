@@ -299,7 +299,6 @@ Handle StorageManager::AllocNewMemory(uint32_t wFlag, uint32_t wSize,
 	Handle hNewMemory = NULL;
 
 	if (bGlobal) {
-		// alloc new memory;
 		hNewMemory = CFIO_ALLOC(wFlag, wSize);
 	} else {
 		hNewMemory = (Handle) ::new char[wSize];
@@ -363,14 +362,8 @@ pvoid StorageManager::LockMemory(Handle hMemory) {
 	// ну , тут осталось немного. отписывать адрес в память,
 	// но пока тут падает, а так как глобальная память не используется, то и
 	// оставим это на потом
-	//PCTCMemoryHeader pMemoryHeader;
 
 	if (TakeMemory(hMemory, &wMemorySize, &wMemoryStatus)) {
-		//if ( GetMemory(hMemory, &pMemoryHeader) )
-		//{
-		//	wMemorySize = pMemoryHeader->GetSize();
-		//	wMemoryStatus = pMemoryHeader->GetFlag();
-
 		if (wMemorySize && (wMemoryStatus & CFIO_MEMORY_GLOBAL)) {
 			// if memory can be locked
 			if (LockatorMemoryInList(hMemory, TRUE))
@@ -462,7 +455,6 @@ Bool32 StorageManager::CloseFileAndDettach(Handle File, uint32_t Flag,
 		FileList.DeleteItem(File);
 
 		if (CurrentFile) {
-			//delete CurrentFile;        //AK   clear mistakes
 			return TRUE;
 		}
 	}

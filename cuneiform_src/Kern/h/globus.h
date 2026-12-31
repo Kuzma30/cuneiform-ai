@@ -135,10 +135,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
             #endif
          #endif
       #elif _MSC_VER == 800  /* MSVC 1.5 *********************************/
-         /* ??
-         #define CLA_IMPO    __declspec( dllimport )
-         #define CLA_EXPO    __declspec( dllexport )
-         */
          #define FUN_IMPO__
           #define __FUN_IMPO  __far _pascal
          #define FUN_EXPO__

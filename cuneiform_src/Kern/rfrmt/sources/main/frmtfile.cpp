@@ -64,7 +64,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <stdlib.h>
 #include "stdafx.h"
 #include <cstring>
-//#include <afxtempl.h>
 #include "cpage.h"
 #include "cpagetyps.h"
 #include "cstr.h"
@@ -387,9 +386,6 @@ void CFragment::AddString( CSTR_line* Comingline, PageElementCount* Count)
 // Дусты и полупробелы выкидываем.
 static Bool IsRasterToSkip( const CSTR_rast_attr &rast_attr, const RecVersions &vers )
 {
- //#define NEG_HALF_SPACE  0x1e
- //#define POS_HALF_SPACE  0x1f
- //#define REGULAR_SPACE   0x20
  return (rast_attr.flg&CSTR_f_dust) || (rast_attr.flg&CSTR_f_fict) ||
         ((rast_attr.flg&CSTR_f_space) &&
          (!vers.Alt[0].Code || vers.Alt[0].Code == 0x1e || vers.Alt[0].Code == 0x1f));

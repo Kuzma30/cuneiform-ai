@@ -59,7 +59,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // ============================================================================
 
 
-/*#include <windows.h>*/
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -314,16 +313,6 @@ Bool32 LastCheck(CCOM_handle hCCOM, CCOM_handle hCCOM_big,CPAGE_page hCPAGE)
 ////////////////////////////////////////////////////////////////////////////////
 Bool32 DeleteFromPics(uint32_t position)
 {
-	/*
-	uint32_t i;
-
-	for(i=position;i<nPics-1;i++)
-	{
-		pPics[i] = pPics[i+1];
-	}
-	nPics--;
-	*/
-
 	pPics[position].large |= CCOM_LR_KILLED;
 
 	return TRUE;
@@ -355,9 +344,7 @@ Bool32 IsNotGoodComp (PAGEINFO	pInfo, CCOM_comp *comp)
 		(comp->left + comp->w > pInfo.Width*0.9))
 	{
 		if ( (comp->h/comp->w > 6) || (comp->w/comp->h > 6)) return TRUE;
-		//if (comp->scale < 2) return TRUE;
 		if ((comp->h > pInfo.Height*0.95) || (comp->w > pInfo.Width*0.95)) return TRUE;
-		//if (comp->h*comp->w > pInfo.Height*pInfo.Width*0.6) return TRUE;
 		if (comp->h*comp->w > pInfo.Height*pInfo.Width*0.8) return TRUE;
 	}
 	else
@@ -396,7 +383,6 @@ RPIC_FUNC(Bool32) RPIC_SearchPictures (CCOM_handle hCCOM, CCOM_handle hCCOM_big,
 
 	OpenLogRes();
 	file_name = "";
-	//color = 23650;
 	color = 200;
 	key = 111;
 	ClearPics();
@@ -409,8 +395,6 @@ RPIC_FUNC(Bool32) RPIC_SearchPictures (CCOM_handle hCCOM, CCOM_handle hCCOM_big,
 		pHystogram[i] = 0;
 	}
 
-
-	//LDPUMA_FPuts(hFile, (char*)&pInfo.szImageName);
 
 	if((pInfo.Angle == 90)||(pInfo.Angle == 270))
 	{
@@ -462,80 +446,17 @@ RPIC_FUNC(Bool32) RPIC_SearchPictures (CCOM_handle hCCOM, CCOM_handle hCCOM_big,
 	for(i=0;i<MaxHeightOfLetter;i++)
 	{
 		nAverageHeight += pHystogram[i]*i;
-		/*
-		sprintf(tmp_str, " %i (i)\n", i);
-		LDPUMA_FPuts(logFile,tmp_str);
-		sprintf(tmp_str, " %i (pHystogram[i])\n", pHystogram[i]);
-		LDPUMA_FPuts(logFile,tmp_str);
-		*/
 	}
 	nAverageHeight /= nComps;
 	sprintf(tmp_str, "Average height %i (nAverageHeight)\n", nAverageHeight);
 	/**************************************************/
 
 	/************** first union all crossed and included pictures ******************/
-	/*
-	for (i=0; i<nPics; i++)
-	{
-		for (j=0; j<nPics; j++)
-		{
-			if ( (pPics[i].upper  < pPics[j].upper)&&
-				 (pPics[i].left   < pPics[j].left)&&
-				 (pPics[i].left   + pPics[i].w > pPics[j].left + pPics[j].w)&&
-				 (pPics[i].upper  + pPics[i].h > pPics[j].upper + pPics[j].h) )
-			{
-				DeleteFromPics (j);
-				j--;
-			}
-		}
-	}
-
-
-
-
-	for (i=0; i<nPics; i++)
-	{
-		for (j=0; j<nPics; j++)
-		{
-			if (i==j) continue;
-			if ( (pPics[i].upper - VER_BOUND_SIZE < pPics[j].upper + pPics[j].h)&&
-				 (pPics[i].left  - HOR_BOUND_SIZE < pPics[j].left  + pPics[j].w)&&
-				 (pPics[i].left  + pPics[i].w + HOR_BOUND_SIZE > pPics[j].left)&&
-				 (pPics[i].upper + pPics[i].h + VER_BOUND_SIZE > pPics[j].upper) )
-			{
-				common = pPics[i];
-				if (pPics[i].upper >= pPics[j].upper)
-					common.upper = pPics[j].upper;
-				if (pPics[i].left >= pPics[j].left)
-					common.left = pPics[j].left;
-				if (pPics[i].upper + pPics[i].h < pPics[j].upper + pPics[j].h)
-					common.h = pPics[j].upper + pPics[j].h - pPics[i].upper;
-				if (pPics[i].left  + pPics[i].w < pPics[j].left + pPics[j].w)
-					common.w = pPics[j].left + pPics[j].w - pPics[i].left;
-				common.h += pPics[i].upper - common.upper;
-				common.w += pPics[i].left  - common.left;
-				pPics[i] = common;
-				DeleteFromPics (j);
-				j=0;
-				i=0;
-			}
-		}
-	}
-	*/
 	/***********************************************************************************/
 
 	color = 200;
 	key = 111;
 
-	//sprintf(tmp_str, "Amount of 'letters' on the first step %i (nComps)\n", nComps);
-	//LDPUMA_FPuts(logFile_comp,tmp_str);
-	//sprintf(tmp_str, "  <2 Н Страница = %d \n", page_count++);
-	//LDPUMA_FPuts(resFile_comp,tmp_str);
-
-	//char* str;
-	//str = LDPUMA_GetFileName(NULL);
-
-	//LDPUMA_FPuts(resFile_comp, "  <2 Н Страница \n");
 	sprintf(tmp_str, "  <4 П Перед выделением линий \n", nComps);
 	sprintf(tmp_str, "  <4 Р %d \n", nComps);
 	sprintf(tmp_str, "Amount of pictures on the before first step %i (nPics)\n", nPics);
@@ -559,12 +480,6 @@ RPIC_FUNC(Bool32) RPIC_SearchPictures (CCOM_handle hCCOM, CCOM_handle hCCOM_big,
 				 (pPics[i].left   + pPics[i].w > pPics[j].left + pPics[j].w)&&
 				 (pPics[i].upper  + pPics[i].h > pPics[j].upper + pPics[j].h) )
 			{
-				/*
-				if((pPics[i].type!=CCOM_CH_LETTER)||(pPics[j].type!=CCOM_CH_LETTER))
-				{
-					pPics[i].type = CCOM_CH_MERGE;
-				}
-				*/
 				if(pPics[j].large & CCOM_LR_KILLED)
 				{
 					// it's bad, but will work cause pPics[].large not initialised in RPIC
@@ -610,15 +525,7 @@ RPIC_FUNC(Bool32) RPIC_SearchPictures (CCOM_handle hCCOM, CCOM_handle hCCOM_big,
 				common.h += pPics[i].upper - common.upper;
 				common.w += pPics[i].left  - common.left;
 				pPics[i] = common;
-				/*
-				if((pPics[i].type!=CCOM_CH_LETTER)||(pPics[j].type!=CCOM_CH_LETTER))
-				{
-					pPics[i].type = CCOM_CH_MERGE;
-				}
-				*/
 				DeleteFromPics (j);
-				//j=0;
-				//i=0;
 			}
 		}
 	}
@@ -626,16 +533,6 @@ RPIC_FUNC(Bool32) RPIC_SearchPictures (CCOM_handle hCCOM, CCOM_handle hCCOM_big,
 	/***********************************************************************************/
 
 	/**/
-	/* rom
-	for (i=0; i<nPics; i++)
-	{
-		if(pPics[i].type == CCOM_CH_LETTER)
-		{
-			DeleteFromPics (i);
-			i--;
-		}
-	}
-	*/
 
 	LastCheck( hCCOM,hCCOM_big, hCPAGE);
 

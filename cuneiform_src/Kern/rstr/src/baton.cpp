@@ -92,7 +92,6 @@ constexpr auto lr = HORMAX;
 
 thread_local static STICK cane[NSTICKMAX];
 thread_local static int32_t hist[ /*** HORSZMAX*NINCL ***/  4000 ];    // 4000
-//static uchar raster[VERTMAX*HORMAX/8];                  // 1024
 thread_local static uchar raster[VERTMAX*HORMAX];                      //O.S.
 thread_local static struct val {int32_t b,e,y,c;} val[NVALMAX];
 thread_local static struct extr {uchar x,incl,h;} extr[NEXTRMAX];
@@ -128,15 +127,6 @@ void set_tab_incl()
    tab_incl[h*n_incl+i]=d/(MASHINCL/2);
    }
   }
-/*
- for (i=0; i<n_incl; i++)
-  {
-  printf("incl=%d\n",(i-b_incl)*d_incl);
-  for (h=0; h<VERTMAX; h++)
-   printf(" %d",tab_incl[h*n_incl+i]);
-  scanf("%c",&h);
-  }
- */
  }
 
 int16_t sticks_in_letter(cell *c,int16_t mode,STICK **res)
@@ -199,8 +189,6 @@ static int32_t line_to_hist(lnhead *line)
                            ym=(y=H-1-line->row)-line->h;
                                                    y>ym; y--,v++)
   {
-  //for (pr=raster+lr*y,xm=v->e,x=xm-v->l; x<xm; x++)
-  // *(pr+x/8)|=(128>>(x&7));
   // the component can have rows outside the cell's height: y<0 wrote before raster
   if (y<0 || y>=H || v->l>v->e || v->e>HORMAX) continue;
   memset(raster+lr*y+v->e-v->l,1,v->l);
@@ -227,13 +215,6 @@ static int32_t line_to_hist(lnhead *line)
       (*(ph+*pt))++;
     }
 
-  /*
-  for (pt=tab_incl+abs(h),ph=hist,i=0; i<NINCL; i++,pt++,ph+=horsz)
-   if (h>0)
-    (*(ph+x+dl-*pt))++;
-   else
-    (*(ph+x+dl+*pt))++;
-  */
   }
  return TRUE;
  }
@@ -242,12 +223,6 @@ static int32_t sticks_find()
  {
  int32_t i,x,hh,max;                                                 //20.02.97
  PLONG ph;                                                        //20.02.97
-
-/* for (i=0; i<NINCL; i++)
-  {
-  printf("incl=%d\n",(i-INCL0)*DELINCL);
-  for (x=0; x<horsz; x++) printf(" %u",hist[i*horsz+x]); scanf("%c",&x);
-  }*/
 
  max=ps/5;
  for (ph=hist,nextr=i=0; i<NINCL; i++,ph++)
@@ -259,24 +234,9 @@ static int32_t sticks_find()
   }
  ordextr();
 
-/*
- for (i=0; i<nextr; i++)
-  printf("x=%d,incl=%d,h=%d\n",
-         extr[i].x-dl,(extr[i].incl-INCL0)*DELINCL,extr[i].h);
- scanf("%c",&x);
-*/
-
  for (nstick=i=0; i<nextr; i++)
   if (!is_stick(&extr[i])) return -5;
  ordsticks();
-
-/*
- for (i=0; i<nstick; i++)
-  printf("x=%d,y=%d,l=%d,incl=%d,w=%d,top=%d,bot=%d\n",
-         cane[i].x,cane[i].y,cane[i].l,cane[i].incl,cane[i].w,
-                                                 cane[i].top,cane[i].bot);
- scanf("%c",&x);
-*/
 
  return nstick;
  }
@@ -317,8 +277,6 @@ static int32_t test_extr(int32_t i,int32_t x,int32_t hh)
 
  if (nextr==NEXTRMAX) return FALSE;
  extr[nextr].x=(uchar)x; extr[nextr].incl=(uchar)i; extr[nextr].h=(uchar)hh; nextr++;
-
-/* printf("x=%d,incl=%d,hist=%d\n",x-dl,(i-INCL)*DELINCL,hh);*/
 
  return TRUE;
  }
@@ -503,10 +461,8 @@ static int32_t typend(STICK *st,int32_t mode)
   val[ll].b=(uchar)(x-(x0-dx));
   for (x=xm; /* !(raster[y*lr+x/8]&(128>>(x&7))) */!raster[y*lr+x]; x--) ;
   val[ll].e=(uchar)(x-(x0-dx));
-/*  printf("b=%d,e=%d\n",val[ll].b,val[ll].e);*/
   ll++;
   }
-/* scanf("%c",&x);*/
 
  r=bend(ll,val);
  for (i=0; i<ll; i++) val[i].b=2*dx-val[i].e;

@@ -268,12 +268,10 @@ int	k = 255;
 	KmaxR = hist_next_max (k, 32);
 	if (k<0)  return false;
 	/*..............................................................*/
-				/* a) until less then  (LmaxR * 3/4);	*/
 const int32_t	Lporog_34 = Hist_glad [KmaxR] * 3 / 4;
 	while (k>=0 && Hist_glad [k]>=Lporog_34)  k--;
 	if (k<=0)  return false;
 	/*..............................................................*/
-			/* b) then find MONOTON.MINIMUM or INCREASE * 2;*/
 int32_t	Ln = Hist_glad [k], Lporog_MM = Ln;
 const int32_t	L_incr_2 = Ln*2;
 	for (; k>=0; k--)  {
@@ -283,7 +281,6 @@ const int32_t	L_incr_2 = Ln*2;
 	    }
 	if (k<=0)  return false;
 	/*..............................................................*/
-				/* c) then find more then MONO_MIN * 2;	*/
 	while (k>=0 && Hist_glad [k]<=Lporog_MM*2)  k--;
 	if (k<=0)  return false;
 	/*..............................................................*/
@@ -541,9 +538,7 @@ static void	Korob_calc_Factor ()	{			// 07.09.1992
 			/*	OLD: Var-1 24.07.1992:			*/
 			/* Ndiff - number of points (i,j), for each	*/
 			/*    or right (i,j+1), or down (i+1,j) SOSED	*/
-			/*    has other density about porog;		*/
 			/*..............................................*/
-			/* Nblack - number of black points (>=porog);	*/
 			/*	Var-1: spec.work for RIGHT & DOWN !!!	*/
 			/*	Var-2: all black Border is diff !!!!!!	*/
 			/* porog: HAND - par_W;  AUTO - Porog_12;	*/
@@ -556,7 +551,6 @@ const uchar	*pU, *pC, *pD;	/* Up, Centre, Down */
 	i1 = Korob_i1;	j1 = Korob_j1;
 	i2 = Korob_i2;	nj = Korob_nj;	nj_1 = nj - 1;
 
-//////	por_tek = Porog_38;	// before 07.09.1992
 	por_tek = Porog_12;	//   from 07.09.1992
 
 	LNdiff = LNblack = 0;

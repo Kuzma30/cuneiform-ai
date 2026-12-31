@@ -106,11 +106,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   void	ErrorExit(int Code);
   void ed_out_write(puchar p, uint16_t size);
 
-  //AK kill all stupid macros
-  //#define t  SPQ.t
-  //#define st SPQ.st
-  //#define N  SPQ.N
-
 
 // --------------------------------------------------------------------
 

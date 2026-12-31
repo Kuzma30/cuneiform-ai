@@ -110,7 +110,6 @@ struct BIG_IMAGE
 extern Handle ObvKillLines;
 extern Handle hNewLine;
 extern Handle NotKillPointed;
-//extern Handle hUseCLine;
 extern Handle hAngles;
 extern Handle hCalcMuchSkew;
 extern Handle hTalkMuchSkew;
@@ -143,10 +142,6 @@ Bool32 Normalise( PRSPreProcessImage Image)
 	rc =  PreProcessImage( Image );
 
 
-//	if( rc )
-//		rc = AutoTemplate( Image );
-//		rc = RNORM_AutoTemplate( Image );
-
 
 	if ( rc )
 		rc = SearchLines( Image );
@@ -163,18 +158,6 @@ Bool32 Normalise( PRSPreProcessImage Image)
 	if(rc)
 	    rc= CreateContainerBigComp( Image );
 
-
-/*    if (rc &&
-
-		//  В Турецком зазря удаляются точки над буквами. 02.07.2002 E.P..
-		Image->gnLanguage != LANG_TURKISH &&
-
-		LDPUMA_Skip(hDotLine) &&
-		LDPUMA_Skip(Image->hDebugCancelSearchDotLines)
-	   )
-//    if (rc && LDPUMA_Skip(hDotLine) && LDPUMA_Skip(Image->hDebugCancelSearchDotLines))
-        rc = SLINEDOT_SearchDotLines(*(Image->phCCOM), Image->hCPAGE, Image->phCLINE);//Almi 0822
-//        SLINEDOT_SearchDotLines(*(Image->phCCOM), Image->hCPAGE, Image->phCLINE);*/
 
 	if ( rc )
         rc = SearchNewLines( Image );
@@ -287,7 +270,6 @@ Bool32 PreProcessImage( PRSPreProcessImage Image )
 	PCIMAGEBITMAPINFOHEADER info = (PCIMAGEBITMAPINFOHEADER)Image->pinfo;
 	/////////////////////////////////
 	Bool32 rc = TRUE;
-	//char * lpRecogName = NULL;
 	uint32_t Angle = 0;
 
 	hWndTurn = 0;
@@ -308,13 +290,10 @@ Bool32 PreProcessImage( PRSPreProcessImage Image )
 		strcpy((char*)PInfo.szImageName, glpRecogName);
 		PInfo.BitPerPixel = info->biBitCount;
 		PInfo.DPIX = info->biXPelsPerMeter*254L/10000;
-//		PInfo.DPIX = PInfo.DPIX < 200 ? 200 : PInfo.DPIX;
 		PInfo.DPIY = info->biYPelsPerMeter*254L/10000;
-//		PInfo.DPIY = PInfo.DPIY < 200 ? 200 : PInfo.DPIY;
 		PInfo.Height = info->biHeight;
 		PInfo.Width = info->biWidth;
 //		PInfo.X = 0; Уже установлено
-//		PInfo.Y = 0;
 		PInfo.Incline2048 = 0;
 		PInfo.Page = 1;
 		PInfo.Angle = Angle;
@@ -332,7 +311,6 @@ Bool32 PreProcessImage( PRSPreProcessImage Image )
 	{
 		if(TRUE/*DPumaSkipComponent()*/)
 		{
-//			uchar ori;
 			PRGTIME prev = StorePRGTIME(65, 85);
 			rc = ExtractComponents( gbAutoRotate, NULL, (puchar)glpRecogName, Image);
 			RestorePRGTIME(prev);
@@ -422,14 +400,11 @@ Bool32 PreProcessImage( PRSPreProcessImage Image )
 		GetPageInfo(hCPAGE,&PInfo);
 		strcpy((char*)PInfo.szImageName, glpRecogName);
 		PInfo.BitPerPixel = info->biBitCount;
-//		PInfo.DPIX = info->biXPelsPerMeter*254L/10000;
 		PInfo.DPIX = PInfo.DPIX < 200 ? 200 : PInfo.DPIX;
-//		PInfo.DPIY = info->biYPelsPerMeter*254L/10000;
 		PInfo.DPIY = PInfo.DPIY < 200 ? 200 : PInfo.DPIY;
 		PInfo.Height = info->biHeight;
 		PInfo.Width = info->biWidth;
 //		PInfo.X = 0; Уже установлено
-//		PInfo.Y = 0;
 		PInfo.Incline2048 = 0;
 		PInfo.Page = 1;
 		PInfo.Angle = Angle;
@@ -449,18 +424,6 @@ Bool32 ExtractComponents( Bool32 bIsRotate, CCOM_handle * prev_ccom, puchar name
 {
 	Bool32 rc = TRUE;
 	ExcControl      exc = {0};
-//	RSGETMODULEPATH  pGetModulePath;
-//	RSSETUPDATE      pSetUpdate;
-//
-//	if ( ProgressPoints.pGetModulePath && ProgressPoints.pSetUpdate)
-//	{
-//		pGetModulePath = (RSGETMODULEPATH)ProgressPoints.pGetModulePath;
-//		pSetUpdate     = (RSSETUPDATE)ProgressPoints.pSetUpdate;
-//	}
-//	else
-//	{
-//		return false;
-//	}
 
     if(prev_ccom)
     {
@@ -482,7 +445,6 @@ Bool32 ExtractComponents( Bool32 bIsRotate, CCOM_handle * prev_ccom, puchar name
 	// будет распознавания эвентами
 	//Andrey: опознавалка вынесена в отдельный модуль RRecCom
 	exc.Control  = Ex_ExtraComp|/*Ex_EvnRecog|*/Ex_Picture;
-    //exc.Control |= Ex_NetRecog;
 
 	//Andrey: orientation is obtained from new library RNORM
     //exc.Control |= ( bIsRotate ? Ex_Orient : 0 );
@@ -505,10 +467,6 @@ Bool32 ExtractComponents( Bool32 bIsRotate, CCOM_handle * prev_ccom, puchar name
 			REXC_SetImportData(REXC_Word8_Fax1x2,&w8);
 	}
 
-//exc.Control ^= Ex_EvnRecog;
-/*
-	if(rc && !REXCExtraDIB( exc, lpdata,0,0,0,0) ) // поиск компонент в DIB-e
-*/
     CIMAGEIMAGECALLBACK clbk;
     if(rc && !CIMAGE_GetCallbackImage(name, &clbk))
     {
@@ -563,8 +521,6 @@ Bool32 SearchLines ( PRSPreProcessImage Image )
 
 		if(!RLINE_SearchLines(Image->hCPAGE,Image->phCLINE))
 		{
-			//SetReturnCode_rstuff(RLINE_GetReturnCode());
-			//rc = FALSE;
 			*Image->pgrc_line = FALSE;
 		}
 	}
@@ -574,181 +530,8 @@ Bool32 SearchLines ( PRSPreProcessImage Image )
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-/*Bool32 ShortVerticalLinesProcess ( PRSPreProcessImage Image, uint32_t Step )
-{
-	Bool32 bRet = FALSE;
-
-	if ( !gLTInfo )
-		return bRet;
-
-	if ( Step == RS_SVL_FIRST_STEP )
-	{
-
-		//gLTInfo->Hor.Lns = (LineInfo *)RSTUFFAlloc(sizeof(LineInfo) * RStuffMaxNumLines * 2);
-		gLinesData.VLinefBufferA = gLTInfo->Ver.Lns = (LineInfo *)RSTUFFAlloc(sizeof(LineInfo) * RStuffMaxNumLines * 2);
-
-		if (gLTInfo->Ver.Lns != NULL )
-			bRet = TRUE;
-
-		if ( bRet )
-			bRet = ReadSVLFromPageContainer( Image, (void *)gLTInfo );
-
-	}
-
-	if ( Step == RS_SVL_SECOND_STEP )
-	{
-		LinesTotalInfo       LTInfo = {0};
-
-		//LTInfo.Hor.Lns = (LineInfo *)RSTUFFAlloc(sizeof(LineInfo) * RStuffMaxNumLines * 2);
-		gLinesData.VLinefBufferB = LTInfo.Ver.Lns = (LineInfo *)RSTUFFAlloc(sizeof(LineInfo) * RStuffMaxNumLines * 2);
-
-		if (LTInfo.Ver.Lns != NULL )
-			bRet = TRUE;
-
-		if ( bRet )
-			bRet = ReadSVLFromPageContainer( Image, (void *)&LTInfo );
-
-		//RSTUFFFree ( LTInfo.Hor.Lns );
-		RSTUFFFree ( gLinesData.VLinefBufferA );
-		//RSTUFFFree ( gLTInfo->Hor.Lns );
-		RSTUFFFree ( gLinesData.VLinefBufferB );
-	}
-
-	return bRet;
-}
-*/
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-/*Bool32 ReadSVLFromPageContainer ( PRSPreProcessImage Image, void * pInf )
-{
-	Bool32         bRet = TRUE;
-
-	LinesTotalInfo *LTInfo = (LinesTotalInfo *) pInf;
-	LineInfo       *pLHor, *pLVer;
-
-	CPAGE_block         hBlockLine;
-	CPAGE_block         hBlockLineHor;
-	CPAGE_block         hBlockLineVer;
-	CPAGE_block         hBlockLinePrev;
-	uint32_t         nTagSize;
-	uint32_t         nReal;
-	uint32_t         wErr32;
-
-	nTagSize = sizeof (LinesTotalInfo);
-	pLHor = LTInfo->Hor.Lns;
-	pLVer = LTInfo->Ver.Lns;
-
-	hBlockLine = CPAGE_GetBlockFirst (Image->hCPAGE, RLINE_BLOCK_TYPE);
-	if (!hBlockLine)
-	{
-		//sprintf (pStr, "Линии не выделялись.");
-		//return RV_EMPTY;
-		bRet =  FALSE;
-	}
-
-	wErr32 = CPAGE_GetReturnCode ();
-
-	if (wErr32!=0)
-	{
-		//Error_CPage ("[GetBlockFirst]");
-		bRet =  FALSE;
-	}
-	//берем.... что берем?
-	if ( bRet )
-	{
-		nReal = CPAGE_GetBlockData (Image->hCPAGE, hBlockLine, RLINE_BLOCK_TYPE, (void *)LTInfo, nTagSize);
-
-		wErr32 = CPAGE_GetReturnCode ();
-	}
-
-	if ((nReal!=nTagSize)||(wErr32!=0))
-	{
-		//Error_CPage ("[GetBlockData]");
-		bRet = FALSE;
-	}
-	if (LTInfo->Hor.Cnt + LTInfo->Ver.Cnt >= RStuffMaxNumLines)
-	{
-		//sprintf (pStr, "Не хватило памяти под %d линии!", LTInfo.Hor.Cnt + LTInfo.Ver.Cnt);
-		//return RV_DOUBT;
-		bRet = FALSE;
-	}
-	if ((LTInfo->Hor.Cnt==0)&&(LTInfo->Ver.Cnt==0))
-	{
-		//sprintf (pStr, "Линии выделялись, но ни одной не выделено.");
-		//return RV_EMPTY;
-		bRet = FALSE;
-	}
-	//  Горизонтальные линии
-	if ( bRet && pLHor != NULL )
-	{
-		for (int32_t i=0; i<LTInfo->Hor.Cnt; i++)
-		{
-			if (i==0)
-				hBlockLineHor = CPAGE_GetBlockFirst (Image->hCPAGE, (uint32_t)(LTInfo->Hor.Lns));
-			else
-				hBlockLineHor = CPAGE_GetBlockNext (Image->hCPAGE, hBlockLinePrev, (uint32_t)(LTInfo->Hor.Lns));
-			wErr32 = CPAGE_GetReturnCode ();
-			if (wErr32!=0)
-			{
-				//if (i==0)
-					//Error_CPage ("[GetBlockFirst]");
-				//else
-					//Error_CPage ("[GetBlockNext]");
-				bRet = FALSE;
-				break;
-			}
-			nTagSize = sizeof (LineInfo);
-			nReal = CPAGE_GetBlockData (Image->hCPAGE, hBlockLineHor, (uint32_t)(LTInfo->Hor.Lns), (void *)&(pLHor[i]), nTagSize);
-			wErr32 = CPAGE_GetReturnCode ();
-			if ((nReal!=nTagSize)||(wErr32!=0))
-			{
-				//Error_CPage ("[GetBlockData]");
-				bRet = FALSE;
-				break;
-			}
-			hBlockLinePrev = hBlockLineHor;
-		}
-	}
-	//  Вертикальные линии
-	if ( bRet && pLVer != NULL )
-	{
-		for (int32_t i=0; i<LTInfo->Ver.Cnt; i++)
-		{
-			if (i==0)
-				hBlockLineVer = CPAGE_GetBlockFirst (Image->hCPAGE, (uint32_t)(LTInfo->Ver.Lns));
-			else
-				hBlockLineVer = CPAGE_GetBlockNext (Image->hCPAGE, hBlockLinePrev, (uint32_t)(LTInfo->Ver.Lns));
-			wErr32 = CPAGE_GetReturnCode ();
-			if (wErr32!=0)
-			{
-				//if (i==0)
-					//Error_CPage ("[GetBlockFirst]");
-				//else
-					//Error_CPage ("[GetBlockNext]");
-				bRet = FALSE;
-				break;
-			}
-			nTagSize = sizeof (LineInfo);
-			nReal = CPAGE_GetBlockData (Image->hCPAGE, hBlockLineVer, (uint32_t)(LTInfo->Ver.Lns), (void *)&(pLVer[i]), nTagSize);
-			wErr32 = CPAGE_GetReturnCode ();
-			if ((nReal!=nTagSize)||(wErr32!=0))
-			{
-				//Error_CPage ("[GetBlockData]");
-				bRet = FALSE;
-				break;
-			}
-			hBlockLinePrev = hBlockLineVer;
-		}
-	}
-
-	//*pHoriType = (uint32_t)LTInfo.Hor.Lns;
-	//*pVertType = (uint32_t)LTInfo.Ver.Lns;
-	//LTInfo->Hor.Lns = pLHor;
-	//LTInfo->Ver.Lns = pLVer;
-
-	return bRet;
-}
-*/
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 // удаляем линии
 Bool32    KillLines(PRSPreProcessImage Image)
@@ -811,8 +594,6 @@ Bool32 RemoveLines(PRSPreProcessImage Image, puchar * lppDIB)
 		*lppDIB = (puchar)hDIB;
 		if(rc)
 		{
-		//if( CCOM_GetContainerVolume((CCOM_handle)*Image->phCCOM)>30000 )
-		//	CCOM_CompressContatiner((CCOM_handle)*Image->phCCOM);
         if( CCOM_GetContainerVolume(*Image->phCCOM)<60000 &&
             MyGetZher ((void**)victim, &nvict, 100, hcpage) && nvict )
             yes_victim = TRUE;
@@ -855,26 +636,6 @@ Bool32 RemoveLines(PRSPreProcessImage Image, puchar * lppDIB)
 
                 if( yes_victim )
                 {
-                /*
-                Rect16 rect1;
-	            uint32_t key = 111;
-                for(i=0;i<nvict;i++)
-                    {
-                    exa = victim[i];
-                    rect1.top = exa->upper;
-		            rect1.left = exa->left;
-		            rect1.bottom = exa->upper+exa->h;
-		            rect1.right = exa->left+exa->w;
-		            LDPUMA_DrawRect(NULL, &rect1, 0, 23635, 1, key);
-                    }
-
-                if(!LDPUMA_Skip(hShowCheckLetters))
-	                {
-		                LDPUMA_Console("Puma_Коробки жертв  \n");
-		                LDPUMA_WaitUserInput(NULL, NULL);
-		                LDPUMA_DeleteRects(NULL, key);
-	                }
-                    */
                 for(i=0;i<nvict;i++)
                     {
                     exa = victim[i];
@@ -921,10 +682,6 @@ Bool32 MyGetZher (void **vvZher, int32_t *nZher, int32_t MaxZher, CPAGE_page hCP
 		err32 = CPAGE_GetReturnCode ();
 		if (err32!=0)
 		{
-			//if (i==0)
-			//	Error_CPage ("[GetBlockFirst]");
-			//else
-			//	Error_CPage ("[GetBlockNext]");
 			return FALSE;
 		}
 		if (!hBlockZher)
@@ -935,7 +692,6 @@ Bool32 MyGetZher (void **vvZher, int32_t *nZher, int32_t MaxZher, CPAGE_page hCP
 		err32 = CPAGE_GetReturnCode ();
 		if (!nReal||(err32!=0))
 		{
-			//Error_CPage ("[SetBlockData]");
 			return FALSE;
 		}
 		hBlockPrev = hBlockZher;
@@ -1011,15 +767,6 @@ Bool32  comp_over(CCOM_comp *sour,CCOM_comp *cur)
 	return FALSE;
 }
 /////////////////////////////////////////////////////////////////////////////////////////////////////
-//
-/////////////////////////////////////////////////////////////////////////////////////////////////////
-//
-//Bool32 AboutLines(PRSPreProcessImage Image, Bool32 *BadScan, int32_t *ScanQual)
-//{
-//	return TRUE;
-//}
-/////////////////////////////////////////////////////////////////////////////////////////////////////
-//
 Bool32 CalcIncline(PRSPreProcessImage Image)
 {
 	int SizeWork,SizeMain;
@@ -1049,10 +796,7 @@ Bool32 CalcIncline(PRSPreProcessImage Image)
 	MainBuff.SizeCurr = MainBuff.SizeBuff;
 	GiveWorkBuff (&cWork, &SizeWork);
 		/***  линии  ***/
-//	if(!LDPUMA_Skip(hUseCLine))
 		ret=LoadLinesVP_rv(hCLINE,UN_LD_LinesVP2,&MainBuff,Str,&Code);
-//	else
-//	    ret = LoadLinesVP_rv (hCPage, UN_LD_LinesVP, (void *)(&MainBuff), Str, &Code);
 	if ((ret!=RV_TRUE)&&(ret!=RV_EMPTY))
 	{
 		SetReturnCode_rstuff (Code);
@@ -1096,12 +840,8 @@ Bool32 CalcIncline(PRSPreProcessImage Image)
 	TalkMuchSkew = (FALSE);
 
 //  5.1 Определяем угол наклона страницы (ее заполнения в целом).
-//	if(!LDPUMA_Skip(hUseCLine))
 		ret=ConvertLinesToAM_rv (UN_LD_LinesVP2, UN_LD_LinesAM, (void *)(&MainBuff)
 			,(int *)cWork, SizeWork / sizeof (int), &RcReg, SkewReg, Str, ContWarn);
-//	else
-//		ret = ConvertLinesToAM_rv (UN_LD_LinesVP, UN_LD_LinesAM, (void *)(&MainBuff)
-//			,(int *)cWork, SizeWork / sizeof (int), &RcReg, SkewReg, Str, ContWarn); // f-t-e-d
 	if (ret==RV_DOUBT)
 	{
 			SetReturnCode_rstuff (Code);

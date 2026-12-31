@@ -77,7 +77,6 @@ typedef   RectangleMaskSegment         *PCTIMaskLineSegment,   **PPCTIMaskLineSe
 // A segment of a row of a rectangle mask, from one column to another.
 class RectangleMaskSegment
 {
-//#define                   CTIMLSEGMINTERSECTNO                  0
 #define                   CTIMLSEGMINTERSECTIN                  1
 #define                   CTIMLSEGMINTERSECTLEFT                2
 #define                   CTIMLSEGMINTERSECTRIGHT               3

@@ -220,7 +220,6 @@ CSTR_rast def_init_cell() {
 		nmax = 0;
 		b1 = NULL;
 		b2 = cell_f();
-		//while ( (b2=b2->nextl)->nextl != NULL)
 		while (b2) {
 			b2 = CSTR_GetNextRaster(b2, f_letter);
 			if (!b2)
@@ -239,7 +238,6 @@ CSTR_rast def_init_cell() {
 				if (!b3)
 					break;
 
-				//  if (b3->difflg & dflg)
 				CSTR_GetAttr(b3, ab2);
 				if (ab2->basflg & dflg) // agrees to be same type ?
 				{
@@ -268,7 +266,6 @@ CSTR_rast def_init_cell() {
 		nmax = 0;
 		b1 = NULL;
 		b2 = cell_f();
-		//while ((b2=b2->nextl)->nextl != NULL)
 		while (b2) {
 			b2 = CSTR_GetNextRaster(b2, f_letter);
 			if (!b2)
@@ -311,28 +308,6 @@ CSTR_rast def_init_cell() {
 	return Start_cell;
 }
 
-// void make_intpairs();
-/*
- // если arg==0 - добавить мусор из строки lin_str
- // проверить/изменить метки мусор-нет
- void bring_dust(int16_t arg)
- {
- if (arg==0)
- {
- dust_ini(lin_str);
- glsnap('d',cell_f()->next,"dust initted");
- dust_in = 1;
- }
- all_cell_ledust();
- glsnap('d',cell_f()->next,"letters to dust");
- dust_to_let();
- glsnap('d',cell_f()->next,"dust to letters");
- discrim_by_dust();
- glsnap('d',cell_f()->next,"discrim by dust");
- }
-
- //////////////////
- */
 // Bases of which one contradicts the others: the less reliable is moved.
 static void agree_bases() {
 	if (bal.bbs2 < bal.bbs1) {
@@ -424,7 +399,6 @@ void stand_bas() {
 					CSTR_rast B1;
 					CSTR_rast_attr at;
 					B1 = cell_f();
-					//while  ((B1=B1->next)->next)
 					while (B1 = CSTR_GetNext(B1)) {
 						CSTR_GetAttr(B1, &at);
 						at.bdiff = 0;
@@ -469,7 +443,6 @@ static bool out_of_place(uchar chr, int16_t rowup, int16_t rowdn) {
 			return true;
 		// 'f'
 		break;
-		// case 4: quest_excl = 1;
 	}
 	return chr == 'n' && (bal.bbs2 - rowup) > 2;
 }
@@ -502,7 +475,6 @@ static void cut_sunk_cell(CSTR_rast wc) {
 	fl2 = fl2t = 0;
 	flt = 0;
 
-	//env=wc->env;
 	env = CSTR_GetComp(wc);
 
 	attr.basflg = 0;
@@ -540,7 +512,6 @@ static void cut_sunk_cell(CSTR_rast wc) {
 			t_type |= 1;
 		} // 't' obtained
 
-		//    if (env && (env->large & ch_underlined) || (wc->flg_new&CSTR_fn_under))
 		if (env && (env->large & CCOM_LR_UNDERLINED) || (attr.flg_new
 				& CSTR_fn_under)) {
 			if (tshp & 2) // sticky in shape
@@ -624,7 +595,6 @@ int16_t multi_hist(int16_t p) {
 	bal.bs_int_no = 0;
 	/**********/
 #ifdef DBG
-	// printf ("line: %d  mr: %d linpos: %d\n",line_number,sum_ans,linpos_arg);
 #endif
 	/**********/
 	set_basarr(&bal.all_bases[0], -32000, 32000);
@@ -705,7 +675,6 @@ int16_t multi_hist(int16_t p) {
 				extend_int();
 		}
 
-		//   Start_cell=Start_cell->nextl;
 		Start_cell = CSTR_GetNextRaster(Start_cell, f_letter | CSTR_f_fict);
 		if (Fail_Scell) {
 			Fail_cell = Start_cell;
@@ -727,7 +696,6 @@ void set_int()
 	CSTR_rast_attr attr;
 	CSTR_GetAttr(Start_cell, &attr);
 
-	//int_up = int_upper = int_ini = Start_cell->row - minrow - Start_cell->bdiff;
 	int_up = int_upper = int_ini = attr.row - bal.minrow - attr.bdiff;
 	int_dn = int_lower = int_upper + (ch = attr.h);
 	int_dup = int_ddn = 1;
@@ -753,10 +721,7 @@ void set_int()
 		int_ps2 = attr.h;
 	if ((int_fid & (CSTR_db_b3 | CSTR_db_b1)) == (CSTR_db_b3 | CSTR_db_b1))
 		int_ps1 = attr.h;
-	//   RUndef=LUndef=NULL;
 	Fail_Scell = Fail_Ecell = NULL;
-	//mindef_col = Start_cell->col;
-	//maxdef_col = Start_cell->col+Start_cell->w;
 }
 
 thread_local static uchar fbd, fbs;
@@ -866,13 +831,11 @@ int16_t same_int(CSTR_rast St, uchar dir) {
 			if (dir == 1) {
 				Fail_cell = End_cell;
 				if (Fail_Ecell == NULL)
-					//  Fail_Ecell = Fail_cell->prevl;
 					Fail_Ecell = CSTR_GetPrevRaster(Fail_cell, f_letter
 							| CSTR_f_fict);
 			} else {
 				Fail_cell = Start_cell;
 				if (Fail_Scell == NULL)
-					//Fail_Scell = Fail_cell->nextl;
 					Fail_Scell = CSTR_GetNextRaster(Fail_cell, f_letter
 							| CSTR_f_fict);
 			}
@@ -1365,7 +1328,6 @@ static void set_basint()
 		n_again++;
 
 		CSTR_GetAttr(Start_cell, &attr);
-		//s1  = Start_cell->col;
 		s1 = attr.col;
 
 		CSTR_GetAttr(End_cell, &attr);
@@ -1399,7 +1361,6 @@ static void set_basint()
 				// AL 940405  check columns, not cells
 				CSTR_GetAttr(bn->c1, &attr);
 				CSTR_GetAttr(CSTR_GetNextRaster(bp->c2, f_letter | CSTR_f_fict), &attrn);
-				//if (bn->c1->col <= bp->c2->nextl->col)    // bp, bn overlap --> new covered
 				if (attr.col <= attrn.col)
 					return;
 			}
@@ -1452,17 +1413,14 @@ static void set_basint()
 			break;
 		if (e1c >= sn) // overlaps right side;
 		{
-			//wc = wcm = bn->c1->prevl;
 			wc = wcm = CSTR_GetPrevRaster(bn->c1, f_letter | CSTR_f_fict);
 			maxdif = 0;
 			while (1) {
-				//wcn = wc->nextl;
 				wcn = CSTR_GetNextRaster(wc, f_letter | CSTR_f_fict);
 
 				CSTR_GetAttr(wc, &attr);
 				CSTR_GetAttr(wcn, &attrn);
 
-				//dif = wcn->col - wc->col - wc->w;
 				dif = attrn.col - attr.col - attr.w;
 
 				if (dif > maxdif) {
@@ -1473,7 +1431,6 @@ static void set_basint()
 					break;
 				wc = wcn;
 			}
-			//wc = wcm->nextl;
 			wc = CSTR_GetNextRaster(wcm, f_letter | CSTR_f_fict);
 			End_cell = wcm;
 			bn->c1 = wc;
@@ -1498,13 +1455,11 @@ static void set_basint()
 	bn->endf = bn->endcol;
 	if (Fail_Ecell) {
 		bn->cf2 = Fail_Ecell;
-		//bn->endf = bn->cf2->col+bn->cf2->w;
 		CSTR_GetAttr(bn->cf2, &attr);
 		bn->endf = attr.col + attr.w;
 	}
 	if (Fail_Scell) {
 		bn->cf1 = Fail_Scell;
-		//bn->startf = bn->cf1->col;
 		CSTR_GetAttr(bn->cf1, &attr);
 		bn->startf = attr.col;
 	}
@@ -1672,7 +1627,6 @@ int16_t int_nosmall(bas_ln *bc) {
 	slet = int_smalls(bc);
 	if (slet <= 1)
 		return 1;
-	// ELSE: if (slet >= 2)  return 0;   // too many smalls
 	return 0;
 }
 
@@ -1690,10 +1644,8 @@ int16_t int_caps(bas_ln *bc) {
 		cells++;
 		CSTR_GetAttr(wc, &attr);
 		CSTR_GetCollectionUni(wc, &vers);
-		//v0=wc->vers;
 		nv = (int16_t) vers.lnAltCnt; // wc->nvers;
 		dsmall = dcap = 0;
-		//if ((v0->let == bad_char) || (nv==0))
 		if (vers.lnAltCnt > 0) { // (else bad cell)
 			for (i = 0; i < vers.lnAltCnt; i++) {
 				chr = vers.Alt[i].Liga;
@@ -1713,7 +1665,6 @@ int16_t int_caps(bas_ln *bc) {
 		}
 		if (wc == bc->c2)
 			break;
-		//wc=wc->nextl;
 		wc = CSTR_GetNextRaster(wc, f_letter | CSTR_f_fict);
 	}
 
@@ -1740,11 +1691,8 @@ int16_t int_smalls(bas_ln *bc) {
 
 		CSTR_GetAttr(wc, &attr);
 		CSTR_GetCollectionUni(wc, &vers);
-		//v0=wc->vers;
-		//nv = wc->nvers;
 		nv = (int16_t) vers.lnAltCnt;
 		dsmall = dcap = 0;
-		//if ((v0->let == bad_char) || (nv==0))
 		if (vers.lnAltCnt > 0) { // (else bad cell)
 			for (i = 0; i < vers.lnAltCnt; i++) {
 				chr = vers.Alt[i].Liga;
@@ -1764,7 +1712,6 @@ int16_t int_smalls(bas_ln *bc) {
 		}
 		if (wc == bc->c2)
 			break;
-		//wc=wc->nextl;
 		wc = CSTR_GetNextRaster(wc, f_letter | CSTR_f_fict);
 	}
 	if (capsrq > 2)
@@ -2035,7 +1982,6 @@ static int16_t count_ints(CSTR_rast s1) {
 		sw = s1;
 		CSTR_GetAttr(sw, &attr);
 		while (attr.col < bc->startcol) {
-			//sw=sw->nextl;
 			sw = CSTR_GetNextRaster(sw, f_letter | CSTR_f_fict);
 			CSTR_GetAttr(sw, &attr);
 		}
@@ -2054,14 +2000,12 @@ static int16_t count_ints(CSTR_rast s1) {
 		//while (sw->nextl)
 		while (CSTR_GetNextRaster(sw, f_letter | CSTR_f_fict)) {
 			bc->ncells++;
-			//sw=sw->nextl;
 			sw = CSTR_GetNextRaster(sw, f_letter | CSTR_f_fict);
 			CSTR_GetAttr(sw, &attr);
 			if (attr.col >= bc->endcol)
 				break;
 		}
 
-		//bc->c2 = sw->prevl;
 		bc->c2 = CSTR_GetPrevRaster(sw, f_letter | CSTR_f_fict);
 		if ((bc->fl_ext & 1) == 0) {
 			CSTR_GetAttr(bc->c2, &attr);
@@ -2357,14 +2301,10 @@ static void make_intpairs() {
 	CSTR_rast_attr attr;
 	int16_t Scol, Ecol, i;
 
-	//s1 = cell_f()->nextl;
 	s1 = CSTR_GetNextRaster(cell_f(), f_letter | CSTR_f_fict);
-	//sn = cell_l()->prevl;
 	sn = CSTR_GetPrevRaster(cell_l(), f_letter | CSTR_f_fict);
-	//Scol = cell_f()->next->col;
 	CSTR_GetAttr(CSTR_GetNext(cell_f()), &attr);
 	Scol = attr.col;
-	//Ecol = cell_l()->prev->col + cell_l()->prev->w;
 	CSTR_GetAttr(CSTR_GetPrev(cell_l()), &attr);
 	Ecol = attr.col + attr.w;
 

@@ -55,15 +55,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 
-//#include "c_types.h"
-
 #include <string.h>
 #include "struct.h"
 #include "v1comp.h"
-
-//#include "func.h"
-//#include "evsnap.h"
-//#include "extrcomp.h"
 
 //	Function description
 //void snap_keep (uchar code, uchar* arg1, uint16_t arg2);
@@ -120,7 +114,6 @@ uint16_t events_recog()
  uint16_t i,k;
  uchar* p;
  version *v;
- //snap_keep (snap_stright,NULL,0);
  // The lines in the pool, not wcomp.nl: the vector gets a byte for each
  // (evline holds NET_COMPONENT of them), and nl can fall short of the pool
  if (net_comp_count() > NET_COMPONENT)
@@ -342,7 +335,6 @@ static uint16_t seek_events (uchar* ep)
  uint32_t di;
  uchar* p;
 
- //if (db_status) snap_keep(snap_vector,ep,*ep+4);
  if(enable_save_stat)
  {
 int i,n;
@@ -393,7 +385,6 @@ static int16_t first_var()
    *(ev2++) = *(ev1++) + p->add;
    if( evline[0]<nl )	 return -1; // OLEG
    n=evline[0]-nl; if (n) memcpy (ev2,ev1,n);
-   //snap_keep (snap_variation,NULL,0);
    n = seek_events(evline1); if (n > 0) return n;
    if (++p == evendvar) return 0;
    ev1 = evline+3+nl; ev2=evline1+3+nl;

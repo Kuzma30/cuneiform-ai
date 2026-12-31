@@ -67,14 +67,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ctimemory.h"
 
 /////////////////////////////////////////////////
-//#define CIMAGE_DUMP_ENABLE
 
 #ifdef CIMAGE_DUMP_ENABLE
 #include "PumaMemoryToFileDumper.h"
 #endif
 //////////////////////////////////////////////////
-//#define _TRASING
-//
 #ifdef _TRASING
 #include "afx.h"
 #endif
@@ -284,8 +281,6 @@ Bool32 ImageStore::WriteCBImage(char*  lpName, CIMAGEIMAGECALLBACK Cbk )
 
 #ifdef CIMAGE_DUMP_ENABLE
 
-	//WriteDIBtoBMP("Allex.CBWrited.bmp", mCBWDestianationDIB);
-
 #endif
 
 	mCBWDestianationDIB.reset();
@@ -313,7 +308,6 @@ Bool32 ImageStore::GetCBImage (char*  lpName, PCIMAGEIMAGECALLBACK pCbk)
 #ifdef CIMAGE_DUMP_ENABLE
 	DibImage  DebugDIB;
 	DebugDIB.SetDIBbyPtr(hImage);
-	//WriteDIBtoBMP("Allex.CBReaded.bmp",&DebugDIB);
 #endif
 
 	if ( strlen( lpName ) < CIMAGE_MAX_IMAGE_NAME)
@@ -408,7 +402,6 @@ Bool32 ImageStore::GetImage(char*  lpName, PCIMAGE_InfoDataInGet lpIn, PCIMAGE_I
 		if ( pDscDIB->SetDIBbyPtr(pDIBMemory) )
 		{
 #ifdef CIMAGE_DUMP_ENABLE
-			//WriteDIBtoBMP("Allex.AlmiData.bmp",pDscDIB);
 #endif
 			//////////////////////////////////////
 			// смотрим, что там на выход;
@@ -446,14 +439,6 @@ Bool32 ImageStore::GetImage(char*  lpName, PCIMAGE_InfoDataInGet lpIn, PCIMAGE_I
 				iY = (int32_t)lpIn->dwY;
 
 			    // для Almi - заполняем белым пикселом
-				/*
-				for ( ;iY < 0; iY++, lplpOut->dwHeight++ )
-				{
-					// копируем полученное в lplpOut.lpData
-					CIMAGE_MEMSET(pOutLine, WhiteBit, lplpOut->wByteWidth);
-					pOutLine += lplpOut->wByteWidth;
-				}
-				*/
 				//end для Almi
 
 				for ( nOutLine = 0;nOutLine < lplpOut->dwHeight; nOutLine++ )
@@ -864,7 +849,6 @@ Bool32 ImageStore::CBImageOpen(PCIMAGE_ImageInfo lpImageInfo)
 	uint32_t wFrgb;
 	uint32_t wSrgb;
 	Handle hDescDIB;
-	//CTDIBRGBQUAD tmpQ;
 
 #if defined( _TRASING ) & defined ( _DEBUG )
 	if ( wCBStep != 0 )
@@ -1111,7 +1095,6 @@ Bool32 ImageStore::FreeBuffers()
 
 	if ( mhCopyedDIB )
 	{
-		//CIMAGEFree(mhCopyedDIB);
 		mhCopyedDIB = NULL;
 	}
 
@@ -1125,9 +1108,6 @@ Bool32 ImageStore::FreeBuffers()
 
 		mpDIBFromImage.reset();
 		// даем знать, что мы его стерли
-		//if ( pDIB != NULL )
-		//	*pDIB = NULL;
-		//return TRUE;
 	}
 
 	return TRUE;
@@ -1514,11 +1494,6 @@ Bool32 ImageStore::ApplayMaskToDIBLine(PCTDIB pcDIB, PCTIMaskLineSegment pSegm, 
 		CIMAGE_MEMSET( pPixB, (uchar)pcDIB->GetWhitePixel(), wSegmLenght );
 		bRet = TRUE;
 		break;
-		//wSegmLenght = ((pSegm->GetEnd() - pSegm->GetStart() + 1) * wBitCount ) / 8;
-		//wWP24 = (uchar)pcDIB->GetWhitePixel();
-		//memset( pPix, wWP24, wSegmLenght );
-		//bRet = TRUE;
-		//break;
 	}
 
 	return bRet;

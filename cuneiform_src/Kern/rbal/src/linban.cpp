@@ -110,8 +110,6 @@ void set_basarr(bas_ln * bs, int16_t x, int16_t l) {
 
 	bs->startcol = x;
 	bs->endcol = l;
-	// bs->mindef = minc;
-	// bs->maxdef = maxc;
 	bs->ps = bal.Ps;
 	bs->b1 = bal.bbs1;
 	bs->b2 = bal.bbs2;
@@ -214,8 +212,6 @@ void complete_bas(const char *txt) {
 	CSTR_rast B1;
 	CSTR_rast_attr attr;
 
-	//glsnap('d',cell_f()->nextl,"to complete ");
-
 	bal.bbs0 = bal.min_crow;
 	bal.Ps = bal.Psf = bal.bbs3 - bal.bbs2;
 	if (bal.Ps <= 0) {
@@ -242,7 +238,6 @@ void complete_bas(const char *txt) {
 
 	diffs_by_cells();
 	B1 = cell_f();
-	//while ((B1=B1->nextl)->nextl)
 	for (B1 = CSTR_GetNextRaster(B1, f_letter); B1; B1 = CSTR_GetNextRaster(B1,
 			f_letter)) {
 		CSTR_GetAttr(B1, &attr);
@@ -480,7 +475,6 @@ int16_t b1b2_byhist() {
 			lb2 = i;
 		}
 	}
-	//if( m2 < 6 ) lb2=-1; // weak peak. Valdemar 09-21-94 07:15pm
 	if (lb2 < 0) //  NO MAX obtained;
 		return 0;
 	ibeg = 1;
@@ -514,14 +508,11 @@ int16_t b1b2_byhist() {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //AK! crash at memset
 void hist_bot(int16_t x1, int16_t x2) {
-	//cell      *a;
 	CSTR_rast a;
 	CSTR_rast_attr attr;
 
 	int16_t hcell, hend;
-	//lnhead    *Lp1, *Lp2;
 	CCOM_lnhead *Lp1, *Lp2;
-	//c_comp    *cp1;
 	CCOM_comp *cp1;
 	int16_t Lc1, lc1, rowd;
 	CCOM_interval * int1, *int2;
@@ -530,19 +521,15 @@ void hist_bot(int16_t x1, int16_t x2) {
 	if (bal.hist_done & 1)
 		return;
 	bal.hist_done |= 1;
-	//glsnap('d',cell_f()->nextl,"make bases by histogram");
-	//AK add loop memset(lin_ends,0,sizeof(lin_ends));
 	for (il = 0; il < sizeof(lin_ends); lin_ends[il++] = 0)
 		;
 
 	a = cell_f();
-	//while ((a=a->nextl)->nextl != NULL)
 	a = CSTR_GetNextRaster(a, f_letter);
 	for (; a; a = CSTR_GetNextRaster(a, f_letter)) {
 		cp1 = CSTR_GetComp(a);
 		CSTR_GetAttr(a, &attr);
 
-		//if (a->env == NULL)
 		if (!cp1)
 			continue;
 		if (attr.col < x1)
@@ -553,9 +540,7 @@ void hist_bot(int16_t x1, int16_t x2) {
 		if ((rowd = -attr.bdiff) == -127)
 			rowd = 0;
 		rowd = rowd + hcell + 32;
-		//cp1 = a->env;
 		Lc1 = cp1->nl; // number of lines in component
-		//Lp1=(lnhead *) ( (char *)cp1 + cp1->lines + 2);           // beginning of first line
 		Lp1 = (CCOM_lnhead *) (cp1->linerep + 2); // beginning of first line
 		Lp2 = Lp1;
 		for (lc1 = 0; lc1 < Lc1; lc1++, Lp1 = Lp2) {
@@ -563,7 +548,6 @@ void hist_bot(int16_t x1, int16_t x2) {
 			if (!(Lp1->flg & l_fend))
 				continue; // free ends only
 			hend = Lp1->row + Lp1->h;
-			//if (3*hend < 2*a->h)
 			if (3* hend < 2* attr .h)
 				continue; //  ignore stalagmites
 			if (Lp1->h < 4)
@@ -588,13 +572,10 @@ void hist_bot(int16_t x1, int16_t x2) {
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
 void hist_top(int16_t x1, int16_t x2) {
-	//cell *a;
 	CSTR_rast a;
 	CSTR_rast_attr attr;
 	int16_t hcell, hbeg;
-	//lnhead *Lp1, *Lp2;
 	CCOM_lnhead *Lp1, *Lp2;
-	//c_comp *cp1;
 	CCOM_comp *cp1;
 	int16_t Lc1, lc1, rowd;
 	int il;
@@ -602,16 +583,13 @@ void hist_top(int16_t x1, int16_t x2) {
 	if (bal.hist_done & 2)
 		return;
 	bal.hist_done |= 2;
-	//AK add loop memset(lin_begs,0,sizeof(lin_begs));
 	for (il = 0; il < sizeof(lin_begs); lin_begs[il++] = 0)
 		;
 	a = cell_f();
-	//while ((a=a->nextl)->nextl != NULL)
 	a = CSTR_GetNextRaster(a, f_letter);
 	for (; a; a = CSTR_GetNextRaster(a, f_letter)) {
 		cp1 = CSTR_GetComp(a);
 		CSTR_GetAttr(a, &attr);
-		//if (a->env == NULL) continue;
 		if (!cp1)
 			continue;
 		if (attr.col < x1)
@@ -622,9 +600,7 @@ void hist_top(int16_t x1, int16_t x2) {
 		if ((rowd = -attr.bdiff) == -127)
 			rowd = 0;
 		rowd = rowd + hcell + 32;
-		//cp1 = a->env;
 		Lc1 = cp1->nl; // number of lines in component
-		//Lp1=(lnhead *) ( (char *)cp1 + cp1->lines + 2); // beginning of first line
 		Lp1 = (CCOM_lnhead *) (cp1->linerep + 2); // beginning of first line
 		Lp2 = Lp1;
 		for (lc1 = 0; lc1 < Lc1; lc1++, Lp1 = Lp2) {
@@ -717,7 +693,6 @@ static int16_t stand_bases() {
 
 int16_t defbas(int16_t filter) {
 	int16_t mb1, i, bbh, mult;
-	//cell *B1;
 	CSTR_rast B1;
 	CSTR_rast_attr attr;
 	uchar ret;
@@ -739,10 +714,8 @@ int16_t defbas(int16_t filter) {
 	bstat.HIST_STATISTIC = 0;
 
 	B1 = cell_f();
-	//while((B1=B1->next)->next)
 	for (B1 = CSTR_GetNext(B1); B1; B1 = CSTR_GetNext(B1)) {
 		CSTR_GetAttr(B1, &attr);
-		// B1->difflg &= ret;  // retain some flags
 		attr.difflg &= ret; // retain some flags
 		CSTR_SetAttr(B1, &attr);
 	}
@@ -854,19 +827,8 @@ int16_t defbas(int16_t filter) {
 			{
 				bal.histofl = 3;
 				bal.multi_bas = 2;
-				// multi_hist(2);
 				return 1;
 			}
-			/***************************************************    ?? OFF 940106
-			 // 931229
-			 if (mult && (all_doubts & 32))  // base 1 doubtful
-			 {
-			 histofl = 3;
-			 multi_bas = 1;
-			 // multi_hist(1);
-			 return 1;
-			 }
-			 *******************************************************/
 			//IGOR
 							if ((bbh < 0 && (!bstat.HIST_STATISTIC && language == PUMA_LANG_RUSSIAN))
 									&& (!(bbh = bas_by_hist(-32000, 32000, 3))))
@@ -894,7 +856,6 @@ void discrim_pos() {
 	CSTR_rast_attr attr;
 
 	B1 = cell_f();
-	//while ((B1=B1->next)->next)
 	for (B1 = CSTR_GetNext(B1); B1; CSTR_SetAttr(B1, &attr), B1 = CSTR_GetNext(
 			B1)) {
 		CSTR_GetAttr(B1, &attr);
@@ -942,7 +903,6 @@ void diffs_by_cells() {
 	B1 = cell_f();
 	if (bal.fl_artifact) {
 		for (B1 = CSTR_GetNext(B1); B1; B1 = CSTR_GetNext(B1))
-		//while((B1=B1->next)->next)
 		{
 			CSTR_GetAttr(B1, &attr);
 			attr.bdiff = 0;
@@ -953,11 +913,9 @@ void diffs_by_cells() {
 	}
 
 	diffs_made = 1;
-	// if( hist_diffs() ) return;
 	mdif = ndif = 0;
 	difet = (rb_in.fax1x2) ? 4 : 2;
 
-	//while ((B1=B1->next)->next)
 	for (B1 = CSTR_GetNext(B1); B1; B1 = CSTR_GetNext(B1)) {
 		CSTR_GetAttr(B1, &attr);
 		if (attr.difflg & 64)
@@ -980,7 +938,6 @@ void diffs_by_cells() {
 	// how many spontaneous diffs
 	i = j = 0;
 	B1 = cell_f();
-	//while ((B1=B1->nextl)->nextl)
 	for (B1 = CSTR_GetNextRaster(B1, f_letter); B1; B1 = CSTR_GetNextRaster(B1,
 			f_letter)) {
 		CSTR_GetAttr(B1, &attr);
@@ -997,7 +954,6 @@ void diffs_by_cells() {
 	if (3* i <= j) // not too many stupid letters - may forbid stupid
 	{
 		B1 = cell_f();
-		//while ((B1=B1->nextl)->nextl)
 		for (B1 = CSTR_GetNextRaster(B1, f_letter); B1; B1
 				= CSTR_GetNextRaster(B1, f_letter)) {
 			CSTR_GetAttr(B1, &attr);
@@ -1019,7 +975,6 @@ void diffs_by_cells() {
 	/* finally set diffs for everybody  */
 	P = N = cell_f();
 	while (1) {
-		//N=N->nextl;
 		N = CSTR_GetNextRaster(N, f_letter | CSTR_f_fict);
 		CSTR_GetAttr(N, &attr);
 
@@ -1031,7 +986,6 @@ void diffs_by_cells() {
 		) {
 			B1 = P;
 			while (1) {
-				//B1=B1->next;
 				B1 = CSTR_GetNext(B1);
 				if (!B1 || B1 == N)
 					break;
@@ -1040,7 +994,6 @@ void diffs_by_cells() {
 			P = N;
 		}
 
-		//if (N->flg & c_f_fict) break;
 		if (attr.flg & CSTR_f_fict)
 			break;
 	} // while let_bad
@@ -1064,15 +1017,12 @@ void hist_max(CSTR_rast a) {
 	if ((rowd = -attr.bdiff) == -127)
 		rowd = 0;
 	rowd = rowd + hcell;
-	//cp1 = a->env;
 	cp1 = CSTR_GetComp(a);
 	Lc1 = cp1->nl; // number of lines in component
-	//Lp1=(lnhead *) ( (char *)cp1 + cp1->lines + 2); // beginning of first line
 	Lp1 = (CCOM_lnhead *) (cp1->linerep + 2); // beginning of first line
 	Lp2 = Lp1;
 	for (lc1 = 0; lc1 < Lc1; lc1++, Lp1 = Lp2) {
 		int16_t th;
-		//Lp2=(lnhead *) ((char *)Lp1+Lp1->lth);   // next line
 		Lp2 = (CCOM_lnhead *) ((char *) Lp1 + Lp1->lth); // next line
 		if (!(Lp1->flg & l_fbeg))
 			continue;
@@ -1129,7 +1079,6 @@ void hist_max(CSTR_rast a) {
 
 	if (pa2 == NULL) // no more maximums
 	{
-		// a->bas1 = (char)pa1->row;
 		attr.bas1 = (char) pa1->row;
 		CSTR_SetAttr(a, &attr);
 		return;
@@ -1178,13 +1127,10 @@ void make_difbas(CSTR_rast B1, int16_t filter) {
 }
 
 thread_local static uchar t_type;
-// set basflg, difflg;
 void set_difflg(CSTR_rast B1, int16_t filter) {
-	//c_comp *env;
 	CCOM_comp *env;
 	uchar let, tbe, tshp;
 	uchar fl1, fl2, fl2t, flt, fl_cut, fl_retain;
-	//  version *v0;
 	uchar cap_shape;
 	UniVersions vers;
 	int i;
@@ -1197,14 +1143,12 @@ void set_difflg(CSTR_rast B1, int16_t filter) {
 	fl1 = 0xff; // all lines defined
 	fl2 = fl2t = 0;
 	flt = 0;
-	//env=B1->env;
 	env = CSTR_GetComp(B1);
 
 	t_type = 0;
 	cap_shape = 1; // capital in shape
 
 	CSTR_GetCollectionUni(B1, &vers);
-	//for (v0=B1->vers; (let=v0->let) != 0; v0++)
 	for (i = 0; i < vers.lnAltCnt; i++) {
 		let = vers.Alt[i].Liga;
 
@@ -1226,7 +1170,6 @@ void set_difflg(CSTR_rast B1, int16_t filter) {
 
 		fl2t |= tbe; // accumulate b1/b2
 
-		//if ( fl_cut && (v0->prob & 1))                  // cutten version
 		if (fl_cut && (vers.Alt[i].Prob & 1)) // cutten version
 			continue;
 
@@ -1245,10 +1188,6 @@ void set_difflg(CSTR_rast B1, int16_t filter) {
 				// retain only b3 line for sticks while dusts not present
 			}
 			////// 93.08.19  No more RQDOT
-			/*****************
-			 if ((let=='i') || (let=='j'))
-			 B1->cg_flag |= c_cg_rqdot;   // dot needed for 'i' and 'j'
-			 ******************/
 		}
 		if ((tbe & 1) && ((t_type & 4) == 0)) // bs1 defined, not by stick
 			t_type |= 2; // large
@@ -1279,7 +1218,6 @@ void set_difflg(CSTR_rast B1, int16_t filter) {
 		if (fl2 & (CSTR_db_b2 | c_df_b2a))
 			attr.basflg |= CSTR_bs_b2a;
 		attr.difflg = attr.difflg | (fl1 & 15);
-		//if (flt & (B1->nvers==1))
 		if (flt & (vers.lnAltCnt == 1))
 			attr.basflg |= CSTR_bs_t; // "t-only" version
 	}
@@ -1315,7 +1253,6 @@ static bool dbsum_once(int16_t filter, int16_t &rz, int16_t &draft_cut_12, int16
 
 	B1 = cell_f();
 	B1 = CSTR_GetNextRaster(B1, f_letter);
-	//while ((B1=B1->nextl)->nextl)
 	for (; B1; B1 = CSTR_GetNextRaster(B1, f_letter)) {
 		uchar ww;
 
@@ -1717,7 +1654,6 @@ static int16_t doubt_bas() {
 			hn = hc + 1;
 			s = (n2 = (*hp).b2) + (n3 = (*hc).b2) + (n4 = (*hn).b2);
 			n = bal.Ns2 - (bal.Ns2 + 5) / 6; // allow 1/6 to be outside the 3 boxes
-			// if (((i=n-s) > 0) && (i > 3))
 			if (n > s) {
 				hpp = hp - 1;
 				hnn = hn + 1;
@@ -1735,7 +1671,6 @@ static int16_t doubt_bas() {
 			hn = hc + 1;
 			s = (n2 = (*hp).b1) + (n3 = (*hc).b1) + (n4 = (*hn).b1);
 			n = bal.Ns1 - (bal.Ns1 + 5) / 6; // allow 1/6 to be outside the 3 boxes
-			// if (((i=n-s) > 0) && (i > 3))
 			if (n > s) {
 				hpp = hp - 1;
 				hnn = hn + 1;
@@ -1796,8 +1731,6 @@ static int16_t doubt_bas() {
 				krit_loc += abs(bal.obs4-bal.bbs4+wd);
 				if (bal.krit_hist > 5)
 				return 99;
-				// if (2*change_vote > cells_inln)
-				//    return 8;
 			}
 			bal.histiter++;
 			if (krit_loc) // not stabilized

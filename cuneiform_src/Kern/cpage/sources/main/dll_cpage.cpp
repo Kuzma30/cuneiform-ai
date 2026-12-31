@@ -115,8 +115,6 @@ void SetReturnCode_cpage(uint16_t rc) {
 
 #ifdef DPUMA_ON
 
-//#define TIMECONTROL 1
-
 static int s_prolog = 0;
 #ifdef TIMECONTROL
 static clock_t s_tbeg = 0;
