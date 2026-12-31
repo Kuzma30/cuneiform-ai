@@ -371,20 +371,11 @@ void BlockRemove (BLOCK *p)
 {
     ROOT *pRoot;
 
-// for pictures
-	//DDD
-    //DDD if(p -> Type == BLOCK_PICTURE){
-    //DDD int ret = del_picture( p -> hPicture);
-	//DDD ret=ret;
-    //DDD goto OUT;
-    //DDD }
-// for any
     for (pRoot = p -> pRoots; pRoot != NULL; pRoot = pRoot -> u1.pNext)
     {
         pRoot -> nBlock =
             IS_LAYOUT_DUST (*pRoot) ? DUST_BLOCK_NUMBER : REMOVED_BLOCK_NUMBER;
     }
-//OUT:
     BlocksRemoveDescriptor (p);
 }
 // new page
@@ -403,6 +394,46 @@ void BlockConvertToDust (BLOCK *p)
     BlocksRemoveDescriptor (p);
 }
 // new page
+// Does the block look like a piece of a picture by the page matrix around it
+static Bool IsPictureByPageMatrix (BLOCK *p)
+{
+    if (p -> nLetters > 5 ||
+        p -> nRoots - p -> nDust > 50)
+    {
+        return FALSE;
+    }
+
+    CalculateDirectionsValues (p);
+
+    return
+        Dirs [0].nPictureSquare >= Dirs [0].nWidth     &&
+        Dirs [1].nPictureSquare >= Dirs [1].nWidth     &&
+        Dirs [2].nPictureSquare >= Dirs [2].nWidth / 2
+            ||
+        Dirs [0].nPictureSquare >= Dirs [0].nWidth * 2 &&
+        Dirs [1].nPictureSquare >= Dirs [1].nWidth * 2 &&
+        Dirs [2].nPictureSquare >= Dirs [2].nWidth / 3;
+}
+
+// Is the dust, of which the block mostly consists, spread as over a picture
+static Bool IsPictureByDustDistribution (BLOCK *p)
+{
+    if (p -> nDust < 3 * (p -> nRoots - p -> nDust) ||
+        CalculateSquareOfLetters (p)
+            > (p -> Rect.xRight  - p -> Rect.xLeft + 1) *
+              (p -> Rect.yBottom - p -> Rect.yTop  + 1) / 3)
+    {
+        return FALSE;
+    }
+
+    CalculateDustDistribution (p);
+
+    return
+        DSD_Matrix [0] <= 75 && DQD_Matrix [0] <= 60 &&
+        DSD_Matrix [3] >=  7 && DQD_Matrix [3] >= 11 && // Pit 7-7-94
+        CalculateSquareOfLetters (p) == 0;              // Pit
+}
+
 void BlocksRemoveEmptyBlocks (void)
 {
     BLOCK *p, *pNext;
@@ -430,59 +461,12 @@ void BlocksRemoveEmptyBlocks (void)
             continue;
         }
 
-        if (! lt_opt.bOptionBlocksRemovingByPageMatrix)
-            goto AFTER_REMOVING_BY_PAGE_MATRIX;
-
-        if (p -> nLetters > 5 ||
-            p -> nRoots - p -> nDust > 50)
-        {
-            goto AFTER_REMOVING_BY_PAGE_MATRIX;
-        }
-
-        CalculateDirectionsValues (p);
-
-        if (Dirs [0].nPictureSquare >= Dirs [0].nWidth     &&
-            Dirs [1].nPictureSquare >= Dirs [1].nWidth     &&
-            Dirs [2].nPictureSquare >= Dirs [2].nWidth / 2
-                ||
-            Dirs [0].nPictureSquare >= Dirs [0].nWidth * 2 &&
-            Dirs [1].nPictureSquare >= Dirs [1].nWidth * 2 &&
-            Dirs [2].nPictureSquare >= Dirs [2].nWidth / 3)
+        if (lt_opt.bOptionBlocksRemovingByPageMatrix && IsPictureByPageMatrix (p) ||
+            lt_opt.bOptionBlocksRemovingByDustDistribution && IsPictureByDustDistribution (p))
         {
             BlockRemove (p);
             continue;
         }
-
-      AFTER_REMOVING_BY_PAGE_MATRIX:
-        ;
-
-
-        if (! lt_opt.bOptionBlocksRemovingByDustDistribution)
-            goto AFTER_REMOVING_BY_DUST_DISTRIBUTION;
-
-        if (p -> nDust < 3 * (p -> nRoots - p -> nDust) ||
-            CalculateSquareOfLetters (p)
-                > (p -> Rect.xRight  - p -> Rect.xLeft + 1) *
-                  (p -> Rect.yBottom - p -> Rect.yTop  + 1) / 3)
-        {
-            goto AFTER_REMOVING_BY_DUST_DISTRIBUTION;
-        }
-
-        CalculateDustDistribution (p);
-
-        if (DSD_Matrix [0] <= 75 && DQD_Matrix [0] <= 60 &&
-           // DSD_Matrix [2] >=  7 && DQD_Matrix [2] >= 11
-            DSD_Matrix [3] >=  7 && DQD_Matrix [3] >= 11 // Pit 7-7-94
-            &&  CalculateSquareOfLetters (p) == 0       // Pit
-            )
-        {
-            BlockRemove (p);
-            continue;
-        }
-
-      AFTER_REMOVING_BY_DUST_DISTRIBUTION:
-        ;
-
 
         if ((
              p -> nLetters == 0                     &&

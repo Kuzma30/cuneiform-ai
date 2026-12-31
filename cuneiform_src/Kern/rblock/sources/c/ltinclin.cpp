@@ -255,54 +255,49 @@ int CalculateIncline (int dy, int dx)
         return (int)( ( (int32_t) dy * INCLINE_FACTOR - dx / 2) / dx  );
 }
 
+// The nearest bar of the same string, looked for in the direction of the
+// step (1 or -1), or -1
+static int NextBarOfString (int iBar, int step, int nLower)
+{
+    for (int oSkipped = 1; oSkipped <= nMaxSkippedRecords; oSkipped++)
+    {
+        iBar += step;
+
+        if (iBar < 0 || iBar >= nBarRecords)
+            break;
+
+        if (pBar [iBar].bAllocated &&
+            abs (pBar [iBar].nLower - nLower) <= MAX_EQUAL_LOWERS_DIFFERENCE)
+        {
+            return iBar;
+        }
+    }
+
+    return -1;
+}
+
+// The last bar of the string in the direction of the step; all are freed
+static int TakeBarsOfString (int iBar, int step, int nLower)
+{
+    while (TRUE)
+    {
+        pBar [iBar].bAllocated = FALSE;
+        const int iNext = NextBarOfString (iBar, step, nLower);
+
+        if (iNext < 0)
+            return iBar;
+
+        iBar = iNext;
+    }
+}
+
 Bool SelectStringAndCalculateIncline (int iStart)
 {
-    int iLeft, iRight, oSkipped;
     int nLower = pBar [iStart].nLower;
     extern uchar fax1x2;
 
-    for (iLeft = iStart; iLeft >= 0;)
-    {
-        pBar [iLeft].bAllocated = FALSE;
-
-        for (oSkipped = 1;
-                 oSkipped <= nMaxSkippedRecords && iLeft - oSkipped >= 0;
-                     oSkipped++)
-        {
-            if (pBar [iLeft - oSkipped].bAllocated &&
-                abs (pBar [iLeft - oSkipped].nLower - nLower)
-                    <= MAX_EQUAL_LOWERS_DIFFERENCE)
-            {
-                goto NEXT_LEFT_LETTER;
-            }
-        }
-        break;
-
-      NEXT_LEFT_LETTER:
-        iLeft -= oSkipped;
-    }
-
-    for (iRight = iStart; iRight < nBarRecords;)
-    {
-        pBar [iRight].bAllocated = FALSE;
-
-        for (oSkipped = 1;
-                 oSkipped <= nMaxSkippedRecords &&
-                 iRight + oSkipped < nBarRecords;
-                     oSkipped++)
-        {
-            if (pBar [iRight + oSkipped].bAllocated &&
-                abs (pBar [iRight + oSkipped].nLower - nLower)
-                    <= MAX_EQUAL_LOWERS_DIFFERENCE)
-            {
-                goto NEXT_RIGHT_LETTER;
-            }
-        }
-        break;
-
-      NEXT_RIGHT_LETTER:
-        iRight += oSkipped;
-    }
+    const int iLeft  = TakeBarsOfString (iStart, -1, nLower);
+    const int iRight = TakeBarsOfString (iStart,  1, nLower);
 
     if (fax1x2)
     {

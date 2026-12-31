@@ -326,9 +326,9 @@ void WSB_BuildPoints (void)
 
 }
 
-Bool WSB_BreakBlock (BLOCK * p, WSB_POINT Point)
+// Finds the empty column near the point where the block may be broken
+static Bool WSB_FindBreakingLine (BLOCK * p, WSB_POINT Point, int &xBreakingLine)
 {
-    BLOCK *q, *r;
     ROOT  *pRoot;
 
     int   iColumn;
@@ -336,15 +336,7 @@ Bool WSB_BreakBlock (BLOCK * p, WSB_POINT Point)
     int   nHystSum;
 
     int   iBreakingColumn;
-    int   xBreakingLine;
     int   iLSpaceEnd, iRSpaceEnd;
-    Bool  bLineCorrected;
-
-    if (p -> uFlags & BF_WHITE_STRIPS_BREAKING_APPLIED)
-        return FALSE;
-
-    if (p -> pHorzHystogram == NULL)
-        ErrorInternal ("pHorzHystogram not builded in WSB_BreakBlock");
 
     /*
      *  Hystograms building
@@ -374,13 +366,11 @@ Bool WSB_BreakBlock (BLOCK * p, WSB_POINT Point)
     iBreakingColumn = xBreakingLine - p -> Rect.xLeft;
 
     if (iBreakingColumn < 0 || iBreakingColumn >= hyst_st.nHystColumns)
-        goto NO_BREAK;	// the breaking point is not over the block
+        return FALSE;	// the breaking point is not over the block
 
     /*
      *  Correction of breaking line
      */
-
-    bLineCorrected = FALSE;
 
     if (hyst_st.pHystogram [iBreakingColumn] != 0)
     {
@@ -412,7 +402,6 @@ Bool WSB_BreakBlock (BLOCK * p, WSB_POINT Point)
         {
             xBreakingLine   = iColumn + p -> Rect.xLeft;
             iBreakingColumn = iColumn;
-            bLineCorrected  = TRUE;
         }
     }
 
@@ -422,7 +411,7 @@ Bool WSB_BreakBlock (BLOCK * p, WSB_POINT Point)
      */
 
     if (hyst_st.pHystogram [iBreakingColumn] != 0)
-        goto NO_BREAK;
+        return FALSE;
 
     for (iLSpaceEnd = iBreakingColumn - 1;
              iLSpaceEnd > 0 && hyst_st.pHystogram [iLSpaceEnd] == 0;
@@ -436,25 +425,30 @@ Bool WSB_BreakBlock (BLOCK * p, WSB_POINT Point)
     {
     }
 
-    if (iRSpaceEnd - iLSpaceEnd - 1 < MAX (p -> nAverageHeight, 1))
-        goto NO_BREAK;
+    return iRSpaceEnd - iLSpaceEnd - 1 >= MAX (p -> nAverageHeight, 1);
+}
 
-    /*
-     *  Breaking
-     */
+Bool WSB_BreakBlock (BLOCK * p, WSB_POINT Point)
+{
+    BLOCK *q, *r;
+    int   xBreakingLine;
 
-    if (! BlockBreakOnVertical (p, &q, &r, xBreakingLine, 0))
-        goto NO_BREAK;
+    if (p -> uFlags & BF_WHITE_STRIPS_BREAKING_APPLIED)
+        return FALSE;
 
-    q -> uFlags |= BF_WHITE_STRIPS_BREAKING_APPLIED;
-    r -> uFlags |= BF_WHITE_STRIPS_BREAKING_APPLIED;
-    q -> uFlags |= BF_NOT_GLUE_BLOCK;
-    r -> uFlags |= BF_NOT_GLUE_BLOCK;
+    if (p -> pHorzHystogram == NULL)
+        ErrorInternal ("pHorzHystogram not builded in WSB_BreakBlock");
+
+    if (! WSB_FindBreakingLine (p, Point, xBreakingLine) ||
+        ! BlockBreakOnVertical (p, &q, &r, xBreakingLine, 0))
+    {
+        p -> uFlags |= BF_WHITE_STRIPS_BREAKING_APPLIED;
+        return FALSE;
+    }
+
+    q -> uFlags |= BF_WHITE_STRIPS_BREAKING_APPLIED | BF_NOT_GLUE_BLOCK;
+    r -> uFlags |= BF_WHITE_STRIPS_BREAKING_APPLIED | BF_NOT_GLUE_BLOCK;
     return TRUE;
-
-  NO_BREAK:
-    p -> uFlags |= BF_WHITE_STRIPS_BREAKING_APPLIED;
-    return FALSE;
 }
 
 Bool WSB_CutUpperLine (BLOCK * p, WSB_POINT Point)
@@ -692,26 +686,20 @@ void WhiteStripsBreaking (void)
 
         Point = pWSB_Points [iPoint];
 
-      AGAIN:
-        for (pBlock = blocks_st.pBlocksList; pBlock != NULL; pBlock = pBlock -> pNext)
+        pBlock = blocks_st.pBlocksList;
+
+        while (pBlock != NULL)
         {
-            if (pBlock -> Type != BLOCK_TEXT)
-                continue;
-
-            if (pBlock -> uFlags & BF_WHITE_STRIPS_BREAKING_APPLIED)
-                continue;
-
-            if (pBlock -> Rect.xLeft  >= Point.xMain + xWSB_HystOffset ||
-                pBlock -> Rect.xRight <= Point.xMain + xWSB_HystOffset)
+            if (pBlock -> Type == BLOCK_TEXT &&
+                ! (pBlock -> uFlags & BF_WHITE_STRIPS_BREAKING_APPLIED) &&
+                pBlock -> Rect.xLeft  < Point.xMain + xWSB_HystOffset &&
+                pBlock -> Rect.xRight > Point.xMain + xWSB_HystOffset &&
+                (WSB_BreakBlock (pBlock, Point) || WSB_CutUpperLine (pBlock, Point)))
             {
-                continue;
+                pBlock = blocks_st.pBlocksList;     // the list has changed
             }
-
-            if (WSB_BreakBlock (pBlock, Point))
-                goto AGAIN;
-
-            if (WSB_CutUpperLine (pBlock, Point))
-                goto AGAIN;
+            else
+                pBlock = pBlock -> pNext;
         }
     }
 

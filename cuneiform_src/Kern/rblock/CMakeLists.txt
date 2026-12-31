@@ -30,7 +30,6 @@ sources/c/ltremove.cpp
 sources/c/ltroots.cpp
 sources/c/ltseps.cpp
 sources/c/ltsmart.cpp
-sources/c/lttrees.cpp
 sources/c/ltwstrip.cpp
 sources/c/scalar.cpp
 sources/c/seform.cpp

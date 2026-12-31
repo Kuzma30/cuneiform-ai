@@ -357,33 +357,20 @@ void BlocksExtract ()
         for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
         {
             if (p -> nNumber == pRoot -> nBlock)
-            {
-                BlockAccountRoot (p, pRoot);
-                // перейти на следующий оборот внешнего цикла
-                goto FOUND; //"break здесь и continue во внешнем"
-            }
+                break;
         }
 
-        /* Block descriptor not found */
-        p = BlocksAddDescriptor (); // создание нового блока
-        // или инициализация самого списка блоков
-
-        p -> Type = BLOCK_TEXT;
-        p -> nNumber = pRoot -> nBlock;
-
-		    p -> nUserNum = pRoot ->nUserNum; // Piter
-		    /*
-		    // Piter 08-17-95 06:26pm
-		    if(LayoutUserNumber){
-		    p -> nUserNum = LayoutUserNumber;
-		    LayoutUserNumber = 0;
-		    }
-		    */
+        if (p == NULL)
+        {
+            // создание нового блока
+            // или инициализация самого списка блоков
+            p = BlocksAddDescriptor ();
+            p -> Type = BLOCK_TEXT;
+            p -> nNumber = pRoot -> nBlock;
+            p -> nUserNum = pRoot ->nUserNum; // Piter
+        }
 
         BlockAccountRoot (p, pRoot);
-
-FOUND:
-        ;
     }
 
 
@@ -553,21 +540,20 @@ void BlocksRemoveFrameLikeRoots (void)
     ROOT  *pFrameLikeRoot;
 
 
-  AGAIN:
-    for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
+    p = blocks_st.pBlocksList;
+
+    while (p != NULL)
     {
-        if (p -> Type != BLOCK_TEXT ||
-            (p -> uFlags & BF_NOT_REMOVE_FRAME_LIKE_ROOTS))
+        pFrameLikeRoot = NULL;
+
+        if (p -> Type == BLOCK_TEXT &&
+            ! (p -> uFlags & BF_NOT_REMOVE_FRAME_LIKE_ROOTS))
         {
-            continue;
+            pFrameLikeRoot = GetFrameLikeRoot (p);
         }
 
-        pFrameLikeRoot = GetFrameLikeRoot (p);
-
-        if (pFrameLikeRoot == NULL)
-            continue;
-
-        if (p -> nRoots - p -> nDust > 3 &&
+        if (pFrameLikeRoot != NULL &&
+            p -> nRoots - p -> nDust > 3 &&
             pFrameLikeRoot -> nWidth > 2 * pFrameLikeRoot -> nHeight)
         {
             pBuilded = BlockBuildNewWithoutRoot (p, pFrameLikeRoot);
@@ -575,12 +561,13 @@ void BlocksRemoveFrameLikeRoots (void)
             if (pBuilded != NULL)
                 pBuilded -> uFlags |= BF_NOT_REMOVE_FRAME_LIKE_ROOTS;
 
-            goto AGAIN;
+            p = blocks_st.pBlocksList;      // the list has changed
         }
+        else
+            p = p -> pNext;
     }
-
 }
-
+
 void BlocksAbsorbDust (void)
 {
     BLOCK *p;

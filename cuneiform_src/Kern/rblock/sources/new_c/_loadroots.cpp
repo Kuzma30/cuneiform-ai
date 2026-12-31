@@ -566,19 +566,16 @@ Bool32 ReadRoots(CCOM_handle hCCOM, Bool32 BLOCKS)
 		{
 			if (BLOCKS)  //Если мы находимся на этапе выделения фрагментов
 			{
-				//if(!SearchPicturesSecond(hCCOM,  BLOCKS, comp)) goto lNextComp;
 				if(!IsNotGoodComp(pInfo, comp))
 				{
 					Pics.push_back (*comp); // составляем перечень картинок
 				}
 			}
-			goto lNextComp;
 		}
+		else
+			AddRoot(comp, TRUE);
 
-        AddRoot(comp, TRUE)
-			;
-	lNextComp:
-			comp = CCOM_GetNext(comp,NULL);
+		comp = CCOM_GetNext(comp,NULL);
     }
 
 

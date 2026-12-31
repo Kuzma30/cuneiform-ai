@@ -581,22 +581,59 @@ Bool32 DeletePoly(POLY_ * all_polys, int max, int i)
 /**/
 
 /**/
-Bool32 BlockAnalyse()
+// How many roots of the block are surely read as letters or digits (but not
+// as "i", "I" or "l", which any stick is)
+static int CountRealLetters(BLOCK *p)
 {
-	BLOCK *p;
-	//BLOCK *q;
-	//BLOCK *r;
- uint32_t nAverageHeight;
-
-	ROOT *pRoot;
-
 	RecRaster rec;
 	RecVersions vs;
 	int16_t Language;
+	int nRealLetters = 0;
 
+	ROOT *pRoot = p->pRoots;
+	while(pRoot!=NULL)
+	{
+		if(!CCOM_GetRaster((CCOM_comp*)(pRoot->pComp), &rec)) continue;
+		if(!CCOM_GetLanguage(hCcom, &Language)) continue;
+		if(!RSTR_RecogOneLetter(&rec, Language, &vs))continue;
+		if( (vs.lnAltCnt > 0)&&
+			(vs.Alt[0].Prob > 240)&&
+			(vs.Alt[0].Code != 'i')&&
+			(vs.Alt[0].Code != 'I')&&
+			(vs.Alt[0].Code != 'l'))
+		{
+			nRealLetters++;
+		}
+		pRoot = pRoot->u1.pNext;
+	}
+	return nRealLetters;
+}
+
+// Is the block too low, too narrow or without letters to be text
+static bool IsBlockEmpty(BLOCK *p, uint32_t nAverageHeight, bool inTable)
+{
+	if(p->Rect.yBottom - p->Rect.yTop < nAverageHeight*0.7)
+		return true;
+
+	if((uint32_t)(p->Rect.xRight-p->Rect.xLeft) < nAverageHeight && !inTable)
+		return true;
+
+	if( (p->nLetters < 2)&& !inTable &&
+		((p->nAverageHeight < nAverageHeight/0.7)||
+		 (p->nAverageHeight > nAverageHeight*0.7)))
+	{
+		const int nRealLetters = p->nRoots < 20 ? CountRealLetters(p) : 0;
+		return !(nRealLetters > 1 || (nRealLetters == 1 && p->nRoots<4));
+	}
+	return false;
+}
+
+Bool32 BlockAnalyse()
+{
+	BLOCK *p;
+ uint32_t nAverageHeight;
 
  uint32_t i = 0;
-	int nRealLetters = 0;
 	nAverageHeight = 0;
 
   if(roots_st.nRoots == 0) return TRUE;
@@ -629,87 +666,102 @@ Bool32 BlockAnalyse()
 		return false;
 	};
 
-AGAIN_PQ:
-	//for (p = r; p->pNext != NULL; p = p -> pNext)
-	for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
-    {
-		//if(p->pNext->Rect.yBottom - p->pNext->Rect.yTop < nAverageHeight*0.7)
-		if(p->Rect.yBottom - p->Rect.yTop < nAverageHeight*0.7)
+	p = blocks_st.pBlocksList;
+	while (p != NULL)
+	{
+		if (IsBlockEmpty(p, nAverageHeight, inTable(p)))
 		{
-			/*
-			q = p -> pNext;
-			p->pNext = p->pNext->pNext;
-			free(q);
-			*/
 			BlocksRemoveDescriptor(p);
-			goto AGAIN_PQ;
+			p = blocks_st.pBlocksList;
 		}
-
-		if((uint32_t)(p->Rect.xRight-p->Rect.xLeft) < nAverageHeight && !inTable(p))
-		{
-			/*
-			q = p -> pNext;
-			p->pNext = p->pNext->pNext;
-			free(q);
-			*/
-			BlocksRemoveDescriptor(p);
-			goto AGAIN_PQ;
-		}
-
-		/*
-		if( (p->nLetters < 2)&&
-			((p->pNext->nAverageHeight < nAverageHeight/0.7)||
-			 (p->pNext->nAverageHeight > nAverageHeight*0.7)))
-		*/
-		if( (p->nLetters < 2)&& !inTable(p) &&
-			((p->nAverageHeight < nAverageHeight/0.7)||
-			 (p->nAverageHeight > nAverageHeight*0.7)))
-		{
-			nRealLetters = 0;
-			if(p->nRoots < 20)
-			{
-				//for(i=0;i<p->nRoots;i++)
-				pRoot = p->pRoots;
-				while(pRoot!=NULL)
-				{
-					/*
-					if(p->pRoots[i].pComp == 0xcdcdcdcd)
-						continue;
-					*/
-					if(!CCOM_GetRaster((CCOM_comp*)(pRoot->pComp), &rec)) continue;
-					if(!CCOM_GetLanguage(hCcom, &Language)) continue;
-					if(!RSTR_RecogOneLetter(&rec, Language, &vs))continue;
-					if( (vs.lnAltCnt > 0)&&
-						(vs.Alt[0].Prob > 240)&&
-						(vs.Alt[0].Code != 'i')&&
-						(vs.Alt[0].Code != 'I')&&
-						(vs.Alt[0].Code != 'l'))
-					{
-						nRealLetters++;
-					}
-					pRoot = pRoot->u1.pNext;
-				}
-			}
-			if((nRealLetters > 1)||(nRealLetters == 1 && p->nRoots<4))
-			{
-				continue;
-			}
-			/*
-			q = p -> pNext;
-			p->pNext = p->pNext->pNext;
-			free(q);
-			goto AGAIN_PQ;
-			*/
-			BlocksRemoveDescriptor(p);
-			goto AGAIN_PQ;
-		}
+		else
+			p = p -> pNext;
 	}
-	//pBlocksList = r->pNext;
-	//free (r);
 
 	return TRUE;
 }
 /**/
+// Changes the fragments so that they do not cross one another; false: to be
+// done once more from the beginning
+static bool SeparateCrossedPolys(POLY_ * all_polys, int &max)
+{
+	for (int i=0; i<max; i++)
+    {
+		for (int j=0; j<max; j++)
+		{
+			if (all_polys[j].com.count!=4) continue;
+			if (i==j) continue;
+			POLY_ block = all_polys[j];
+			/*
+			Check if fragments are not crossed without "bounding"
+			*/
+			if( !(IsInPoly(block.com.Vertex[0], &all_polys[i]))&&
+				!(IsInPoly(block.com.Vertex[1], &all_polys[i]))&&
+				!(IsInPoly(block.com.Vertex[2], &all_polys[i]))&&
+				!(IsInPoly(block.com.Vertex[3], &all_polys[i])))
+			{
+				continue;
+			}
+			/**/
+			if( (IsInPoly(block.com.Vertex[0], &all_polys[i]))&&
+				(IsInPoly(block.com.Vertex[1], &all_polys[i]))&&
+				(IsInPoly(block.com.Vertex[2], &all_polys[i]))&&
+				(IsInPoly(block.com.Vertex[3], &all_polys[i])))
+			{
+				DeletePoly(all_polys, max, j);
+				if(max > 0) max--;
+			}
+			/**/
+
+			/*
+			if (all_polys[j].com.count!=4) continue;
+			if (i==j) continue;
+			block = all_polys[j];
+			*/
+			block.com.Vertex[0].x-=BOUND;
+			block.com.Vertex[0].y-=BOUND;
+			block.com.Vertex[1].x+=BOUND;
+			block.com.Vertex[1].y-=BOUND;
+			block.com.Vertex[2].x+=BOUND;
+			block.com.Vertex[2].y+=BOUND;
+			block.com.Vertex[3].x-=BOUND;
+			block.com.Vertex[3].y+=BOUND;
+			int count = 0;
+			/*
+			if(IsInPoly(all_polys[i].com.Vertex[0], &all_polys[j])) count++;
+			if(IsInPoly(all_polys[i].com.Vertex[1], &all_polys[j])) count++;
+			if(IsInPoly(all_polys[i].com.Vertex[2], &all_polys[j])) count++;
+			if(IsInPoly(all_polys[i].com.Vertex[3], &all_polys[j])) count++;
+			*/
+			if(IsInPoly(block.com.Vertex[0], &all_polys[i])) count++;
+			if(IsInPoly(block.com.Vertex[1], &all_polys[i])) count++;
+			if(IsInPoly(block.com.Vertex[2], &all_polys[i])) count++;
+			if(IsInPoly(block.com.Vertex[3], &all_polys[i])) count++;
+
+			switch(count)
+			{
+			case 1:
+				//PolysIsCrossed(&block, &all_polys[i]);
+				PolysIsCrossed(&all_polys[i], &block,FALSE);
+				break;
+			case 2:
+				if(all_polys[i].alphabet != block.com.number)
+				{
+					InsertRectangleInPoly(&block, &all_polys[i]);
+					all_polys[i].alphabet = block.com.number;
+					break;
+				}
+				return false;
+			case 3: break;
+			case 4: break;
+			default:break;
+			}
+		}
+
+	}
+	return true;
+}
+
 ////////////////////////////////////
 Bool32 OutputFragments(CPAGE_page hPage)
 {
@@ -888,85 +940,8 @@ Bool32 OutputFragments(CPAGE_page hPage)
 
 
 	// ******** Processing crossed bloks ************
-AGAIN:
-	for ( i=0; i<max; i++)
-    {
-		for (j=0; j<max; j++)
-		{
-			if (all_polys[j].com.count!=4) continue;
-			if (i==j) continue;
-			block = all_polys[j];
-			/*
-			Check if fragments are not crossed without "bounding"
-			*/
-			if( !(IsInPoly(block.com.Vertex[0], &all_polys[i]))&&
-				!(IsInPoly(block.com.Vertex[1], &all_polys[i]))&&
-				!(IsInPoly(block.com.Vertex[2], &all_polys[i]))&&
-				!(IsInPoly(block.com.Vertex[3], &all_polys[i])))
-			{
-				continue;
-			}
-			/**/
-			if( (IsInPoly(block.com.Vertex[0], &all_polys[i]))&&
-				(IsInPoly(block.com.Vertex[1], &all_polys[i]))&&
-				(IsInPoly(block.com.Vertex[2], &all_polys[i]))&&
-				(IsInPoly(block.com.Vertex[3], &all_polys[i])))
-			{
-				DeletePoly(all_polys, max, j);
-				if(max > 0) max--;
-				//goto AGAIN;
-			}
-			/**/
-
-			/*
-			if (all_polys[j].com.count!=4) continue;
-			if (i==j) continue;
-			block = all_polys[j];
-			*/
-			block.com.Vertex[0].x-=BOUND;
-			block.com.Vertex[0].y-=BOUND;
-			block.com.Vertex[1].x+=BOUND;
-			block.com.Vertex[1].y-=BOUND;
-			block.com.Vertex[2].x+=BOUND;
-			block.com.Vertex[2].y+=BOUND;
-			block.com.Vertex[3].x-=BOUND;
-			block.com.Vertex[3].y+=BOUND;
-			count = 0;
-			/*
-			if(IsInPoly(all_polys[i].com.Vertex[0], &all_polys[j])) count++;
-			if(IsInPoly(all_polys[i].com.Vertex[1], &all_polys[j])) count++;
-			if(IsInPoly(all_polys[i].com.Vertex[2], &all_polys[j])) count++;
-			if(IsInPoly(all_polys[i].com.Vertex[3], &all_polys[j])) count++;
-			*/
-			if(IsInPoly(block.com.Vertex[0], &all_polys[i])) count++;
-			if(IsInPoly(block.com.Vertex[1], &all_polys[i])) count++;
-			if(IsInPoly(block.com.Vertex[2], &all_polys[i])) count++;
-			if(IsInPoly(block.com.Vertex[3], &all_polys[i])) count++;
-
-			switch(count)
-			{
-			case 1:
-				//PolysIsCrossed(&block, &all_polys[i]);
-				PolysIsCrossed(&all_polys[i], &block,FALSE);
-				break;
-			case 2:
-				if(all_polys[i].alphabet != block.com.number)
-				{
-					InsertRectangleInPoly(&block, &all_polys[i]);
-					all_polys[i].alphabet = block.com.number;
-					break;
-				}
-				else
-				{
-					goto AGAIN;
-				}
-			case 3: break;
-			case 4: break;
-			default:break;
-			}
-		}
-
-	}
+	while (!SeparateCrossedPolys(all_polys, max))
+		;
 	// **********************************************
 
    	//LDPUMA_FPuts(resFile_blocks, "  <4 Н После обработки пересечений \n");

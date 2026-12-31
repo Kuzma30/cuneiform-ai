@@ -1220,94 +1220,89 @@ Bool TrySpecialHorizontalCutting (BLOCK *p) /* Debugging not completed */
             ));
 }
 
+// Tries all the ways to break the block; TRUE: it is broken or cut, and the
+// list of blocks has changed
+static Bool TryBreakBlock (BLOCK *p)
+{
+    for (int i = 0; i < lt_data.nSeps; i++)
+    {
+        switch (lt_data.pSeps [i].Type)
+        {
+            default:
+                break;
+
+            case SEP_VERT:
+                if (TryCutBlockByVerticalSeparator   (p, i, TRUE))
+                    return TRUE;
+                break;
+
+            case SEP_HORZ:
+                if (TryCutBlockByHorizontalSeparator (p, i))
+                    return TRUE;
+                break;
+
+            case SEP_RECT:
+                if (TryCutBlockByRectangleSeparator  (p, i))
+                    return TRUE;
+                break;
+        }
+    }
+
+    if (TryCutBlockOnVertical (p, 0, FALSE))
+        return TRUE;
+
+    if (lt_opt.bOptionSpecialHorizontalCutting && TrySpecialHorizontalCutting (p))
+        return TRUE;
+
+    if (TryCutBlockOnHorizontal (p))
+        return TRUE;
+
+    if (TrySmartBreaking (p))
+        return TRUE;
+
+    if (lt_par.bOptionBusinessCardsLayout && TryCutBlockOnVertical (p, 1, FALSE))
+        return TRUE;
+
+    // Rom
+    for (int i = 0; i < lt_data.nSeps; i++)
+    {
+        if (lt_data.pSeps [i].Type == SEP_VERT &&
+            TryCutBlockByVerticalSeparator (p, i, FALSE))
+        {
+            return TRUE;
+        }
+    }
+
+    return TryCutBlockOnVertical (p, 0, TRUE);
+}
+
 void BlocksBreak (void)
 {
     BLOCK *p;
-    int i;
     int nRootsInNotBreakedBlocks;
 
     if (!HystogramAllocateBody ())
         return;
 
     nRootsInNotBreakedBlocks = 0;
- AGAIN:
-    for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
+    p = blocks_st.pBlocksList;
+
+    while (p != NULL)
     {
-        if (p -> uFlags & BF_NOT_BREAK_BLOCK)
-			continue;
-
-        for (i = 0; i < lt_data.nSeps; i++)
+        if (! (p -> uFlags & BF_NOT_BREAK_BLOCK))
         {
-            switch (lt_data.pSeps [i].Type)
+            if (TryBreakBlock (p))
             {
-                default:
-                    break;
-
-                case SEP_VERT:
-                    //if (TryCutBlockByVerticalSeparator   (p, i))  goto AGAIN;
-					if (TryCutBlockByVerticalSeparator   (p, i, TRUE))
-						goto AGAIN;
-                    break;
-
-                case SEP_HORZ:
-                    if (TryCutBlockByHorizontalSeparator (p, i))
-						goto AGAIN;
-                    break;
-
-                case SEP_RECT:
-                    if (TryCutBlockByRectangleSeparator  (p, i))
-						goto AGAIN;
-                    break;
+                p = blocks_st.pBlocksList;
+                continue;
             }
+
+            p -> uFlags |= BF_NOT_BREAK_BLOCK;
+            nRootsInNotBreakedBlocks += p -> nRoots;
+            progress_set_percent (nRootsInNotBreakedBlocks * 100 / roots_st.nRoots);
         }
 
-
-        //if (TryCutBlockOnVertical (p,0))          goto AGAIN;
-		if (TryCutBlockOnVertical (p,0, FALSE))          goto AGAIN;
-
-        if (lt_opt.bOptionSpecialHorizontalCutting &&
-            TrySpecialHorizontalCutting (p))    goto AGAIN;
-
-        if (TryCutBlockOnHorizontal (p))        goto AGAIN;
-
-        if (TrySmartBreaking (p))               goto AGAIN;
-
-        if ( lt_par.bOptionBusinessCardsLayout &&
-             TryCutBlockOnVertical (p,1, FALSE))       goto AGAIN;
-
-		// Rom
-		//Handle hNotWholeLine = NULL;
-		//Handle hHystogramNull = NULL;
-
-					for (i = 0; i < lt_data.nSeps; i++)
-					{
-						switch (lt_data.pSeps [i].Type)
-						{
-		                default:
-		                    break;
-
-		                case SEP_VERT:
-							if (TryCutBlockByVerticalSeparator   (p, i, FALSE))
-								goto AGAIN;
-		                    break;
-
-							/*
-							case SEP_HORZ:
-		                    if (TryCutBlockByHorizontalSeparator (p, i))  goto AGAIN;
-		                    break;
-							*/
-						}
-					}
-
-		/* Rom */
-		if (TryCutBlockOnVertical (p,0, TRUE))          goto AGAIN;
-
-
-
-        p -> uFlags |= BF_NOT_BREAK_BLOCK;
-        nRootsInNotBreakedBlocks += p -> nRoots;
-        progress_set_percent (nRootsInNotBreakedBlocks * 100 / roots_st.nRoots);
-
+        p = p -> pNext;
     }
 
     WhiteStripsBreaking ();

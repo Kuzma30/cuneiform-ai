@@ -246,21 +246,6 @@ void LayoutPart1 (void)
     BlocksExtract ();
 	//BlockAnalyse();
 
-// ******** temporary ***************
-    // Piter 08-28-95 05:58pm
-    // Удаление фрагментов не входящих в таблицы
-//{
-//    BLOCK *p;
-//    lrep:
-//       for (p = pBlocksList; p != NULL; p = p -> pNext)
-//  switch(p -> nUserNum)
-//  {
-//  case 0:
-//        BlockRemove (p);
-//        goto lrep;
-//  }
-
-//}//**************************************
 
 }
 
