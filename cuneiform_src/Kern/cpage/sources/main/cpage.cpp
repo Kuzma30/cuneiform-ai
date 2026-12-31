@@ -336,8 +336,8 @@ CPAGE_FUNC(Bool32)  CPAGE_UpdateBlocks( CPAGE_page hPage, CPAGE_type type )
 	auto hBlock = CPAGE_GetBlockFirst(hPage,type);
 	if(!hBlock)
 	{
-		rc = TRUE;
-		goto lOut;
+		EPILOG;
+		return TRUE;
 	}
 	// Создадим временные блоки и удалим старые.
 	// Тем самым предотвращаем зацикливание.
@@ -385,7 +385,7 @@ CPAGE_FUNC(Bool32)  CPAGE_UpdateBlocks( CPAGE_page hPage, CPAGE_type type )
 			BLOCK_H_H(hPage,hBlock).SetType(type);
 		}
 	}
-lOut:EPILOG;
+	EPILOG;
 return rc;
 }
 //###########################################

@@ -110,14 +110,13 @@ Bool PictureFromChar(CED_char charHandle)
 				{
 				ERR_PICTURE_DATA;
 				MyDebugPrint("pictUserNumber = %d",pictUserNumber);
-				goto Fail;
+				break;
 				}
 			return TRUE;
 			}
 		}
 //	ASSERT(gPictureData);
 //	ASSERT(gPictureLength >= 0);
-Fail:
 	rout_br.PictureData = 0;
 	rout_br.PictureLength = 0;
 	memset (&gPictureSize,0,sizeof(gPictureSize));
