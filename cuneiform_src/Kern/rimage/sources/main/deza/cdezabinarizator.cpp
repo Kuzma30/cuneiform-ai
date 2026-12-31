@@ -231,23 +231,7 @@ int32_t DezaBinarizer::Our1(int32_t spr)
 			indbeg+=3;
 		}
 	}
-	while (TRUE);  //goto CLB;
-	/*
-	ypor=spr; bufmark[0]=bufmark[1]=0;
-	CLB: x=bufmark[0]; y=bufmark[1]; ptb=ptgrey+y*spx+x;
-	while ( *ptb<urov[1] )
-	{
-		if (++x<spx) { ptb++; continue; }
-		if (++y>=ypor) return(0);
-		x=0; ptb++;
-	}
-	lg=urov[0]; bufmark[0]=x; bufmark[1]=y;
-	*ptb=0x00; indbeg=indend=0;
-	st[indend++]=x; st[indend++]=y; ptb++;
-	Right_str(); st[indend++]=shed;
-	while (indbeg!=indend) { Elem_st(); indbeg+=3; }
-	goto CLB;
-	*/
+	while (TRUE);
 }
 
 int32_t DezaBinarizer::Xygo(int32_t x1, int32_t y1)
@@ -470,7 +454,6 @@ int32_t DezaBinarizer::Get1()
 	if (lg2==pg1)
 	{
 		xx=pg1;
-		//goto Gt1;
 	}
 	else
 	{
@@ -689,7 +672,7 @@ int32_t DezaBinarizer::GetBinarized(puchar ptbl, uint32_t lenbl)
 		ptbtek = ptbosn;
 		spybr  -= nstrb1;
 		ret    += nstrb1;
-	} while( TRUE );         //goto GB1;
+	} while( TRUE );
 }
 
 int32_t DezaBinarizer::CloseTrackBin()

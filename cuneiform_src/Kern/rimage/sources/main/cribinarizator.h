@@ -70,7 +70,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ctdib.h"	// Added by ClassView
 #include "rprogressor.h"	// Added by ClassView
 #include "cdezabinarizator.h"
-//#include "KronrodBinarizer.h"
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 //
 typedef short int (* CRDezaImageRead)(unsigned char *, short, short);
@@ -140,7 +139,6 @@ private:
 	Bool32                 mbKronrodInvert;
 	CTBINTigerImageInfo    mDezaImageInfo;
 	PCDezaBinarizator      mpDezaBinarizator;
-	//PCKronrodBinarizator   mpKronrodBinarizator;
 protected:
 	PCRProgressor mpProgressor;
 };

@@ -60,6 +60,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "resource.h"
 #include <stdlib.h>
 #include <math.h>
+#include "grey-wnd.h"
 #include "cribinarizator.h"
 #include "crimemory.h"
 
@@ -76,7 +77,6 @@ Binarizer::Binarizer()
 	mpOutcomeDIB      = NULL;
 	mpszGreyBuffer    = NULL;
 	mpDezaBinarizator = NULL;
-	//mpKronrodBinarizator = NULL;
 	mhszGreyBuffer    = NULL;
 	mpszGreyBuffer    = NULL;
 	mpProgressor      = NULL;
@@ -192,12 +192,6 @@ Bool32 Binarizer::OpenBinarizator(uint32_t wFlag)
 		break;
 	//Open Kronrod
 	case CTBIN_KRONROD:
-		/*
-		if ( !mpKronrodBinarizator )
-		{
-			mpKronrodBinarizator = new KronrodBinarizer;
-		}
-		*/
 		mwGreyBufferSize = mpIncomeDIB->GetLineWidth() + 8;
 		if ( !(mhszGreyBuffer = RIMAGEDAlloc( mwGreyBufferSize, "Binarizator - grey buffer")) ||
 			 !(mpszGreyBuffer = (puchar)RIMAGELock(mhszGreyBuffer)) )
@@ -239,13 +233,6 @@ Bool32 Binarizer::CloseBinarizator()
 			RIMAGEFree(mhszGreyBuffer);
 
 		mhszGreyBuffer = NULL;
-		/*
-		if ( mpKronrodBinarizator)
-		{
-			delete mpKronrodBinarizator;
-			mpKronrodBinarizator = NULL;
-		}
-		*/
 		break;
 	////////////////////////////////////////////
 	default:
@@ -345,24 +332,10 @@ Bool32 Binarizer::OnBinarizeLoop()
 }
 /////////////////////////////////////////////////////////////////////////////////////////////
 // Kronrod binarization
-	#undef FUN_IMPO
-	#define FUN_IMPO(a)    a
-	
-		FUN_IMPO(void)   grey_open(uint16_t Width, uint16_t Height);
-		FUN_IMPO(uint16_t) grey_to(puchar);
-		FUN_IMPO(void)   grey_from(puchar);
-		FUN_IMPO(void)   grey_close(void);
-	
-	#undef FUN_IMPO
 //////////////////////////////////////////////////////////
 //
 Bool32 Binarizer::KronrodOpenBin(uint32_t wHeight, uint32_t wWeidth)
 {
-	/*
-	if ( !mpKronrodBinarizator )
-		return FALSE;
-	*/
-	//mpKronrodBinarizator->grey_open(wHeight, wWeidth);
 	grey_open((uint16_t)wHeight, (uint16_t)wWeidth);
 	mbKronrodInvert = TRUE;
 	return TRUE;
@@ -371,10 +344,6 @@ Bool32 Binarizer::KronrodOpenBin(uint32_t wHeight, uint32_t wWeidth)
 
 int16_t Binarizer::KronrodImageRead(puchar lpImage, int16_t fstLine, int16_t nLines)
 {
-	/*
-	if ( !mpKronrodBinarizator )
-		return FALSE;
-	*/
 	return (int16_t)KronrodImageRead(lpImage, (int32_t)fstLine, (int32_t)nLines );
 }
 
@@ -479,7 +448,6 @@ Bool32 Binarizer::KronrodGreyTo(puchar pGTo)
 			*(pGTo + i)=~(*(pGTo + i));
 	}
 
-	//return mpKronrodBinarizator->grey_to(pGTo);
 	return grey_to(pGTo);
 }
 
@@ -488,7 +456,6 @@ Bool32 Binarizer::KronrodGreyFrom(puchar pGFrom)
 	uint32_t Size = mpOutcomeDIB->GetLineWidthInBytes();
 	uint32_t i;
 
-	//mpKronrodBinarizator->grey_from(pGFrom);
 	grey_from(pGFrom);
 
 	if(mbKronrodInvert)
@@ -501,7 +468,6 @@ Bool32 Binarizer::KronrodGreyFrom(puchar pGFrom)
 
 Bool32 Binarizer::KronrodCloseGray()
 {
-	//mpKronrodBinarizator->grey_close();
 	grey_close();
 
 	return TRUE;
