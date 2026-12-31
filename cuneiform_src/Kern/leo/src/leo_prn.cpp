@@ -621,6 +621,81 @@ return;
 }
 
 // Print letters
+// The last steps of leoRecogPrintAllChar: the answer goes from ver to object.
+static Bool32 leo_finish_all_char( RecObject* object, RecVersions &ver, const RecVersions &per, Bool32 per_nonrec )
+{
+leo_compress_prn(&ver);
+leo_reduce_typefaces(&ver);
+leo_compress( &ver );
+if( leo_alpha_type==ALPH_ALL )
+    {
+    if( alphabet[(uchar)'\x87'] && alphabet['3'] )
+        leo_reverse_russian(&ver, (uchar)'\x87', '3');
+    if( alphabet[(uchar)'\x8e'] && alphabet['0'] )
+        leo_reverse_russian(&ver, (uchar)'\x8e', '0');
+    }
+if( !( leo_alpha_type==ALPH_ALL && ver.lnAltCnt && leo_strchr_codes_ansi((uchar*)("\xce\xc7"), ver.Alt[0].Code)) )
+if( per.lnAltCnt && ver.lnAltCnt && leo_comp_codes(ver.Alt[1].Code,per.Alt[0].Code) )
+    {
+    switch( leo_prn_undef(&ver) )
+        {
+        case    1: // C1(P),C2(P-1),...
+            if( per.Alt[0].Prob>200 )
+                {
+                ver.Alt[1].Code = ver.Alt[0].Code;
+                ver.Alt[0].Code = per.Alt[0].Code;
+                }
+            break;
+        case    2: // C1(P),C2(P),...
+            if( per.Alt[0].Prob>150 )
+                {
+                ver.Alt[1].Code = ver.Alt[0].Code;
+                ver.Alt[0].Code = per.Alt[0].Code;
+                }
+            break;
+        case    3: // C1(P),C2(P),C3(P),...
+            ver=per;
+            leo_compress_prn(&ver);
+            leo_reduce_typefaces(&ver);
+            leo_compress( &ver );
+            break;
+        default:
+            break;
+        }
+    }
+if( per.lnAltCnt && ver.lnAltCnt>1 && ver.Alt[0].Prob==ver.Alt[1].Prob && ver.Alt[0].Prob>200 &&
+    per.Alt[0].Prob>120 && ver.Alt[1].Code==per.Alt[0].Code )
+    {
+    ver.Alt[1].Code=ver.Alt[0].Code;
+    ver.Alt[0].Code=per.Alt[0].Code;
+    }
+if( alphabet['N'] )
+    {
+    int32_t i_N=leo_exist_code(&ver,'N');
+    if( i_N!=-1 && ver.Alt[i_N].Method==REC_METHOD_3X5 &&
+        ver.Alt[0].Prob>240 &&  ver.Alt[i_N].Prob>200 )
+        {
+        ver.Alt[i_N].Prob=199;
+        }
+    }
+if( per_nonrec && ver.lnAltCnt && ver.Alt[0].Prob>10 )
+    {
+    ver.Alt[0].Prob -= 10;
+    leo_sort_vers_prob(&ver);
+    }
+leo_decode_to_ansi( &ver );
+if( prn_roma_regim )
+    {
+    leo_decode_to_roma( &ver );
+    leo_compress( &ver );
+    }
+
+memcpy(&object->recResults,&ver,sizeof(RecVersions));
+
+
+return TRUE;
+}
+
 Bool32 leoRecogPrintAllChar( RecObject*  object )
 {
 RecVersions ver, loc, per, msk, r35;
@@ -721,7 +796,7 @@ if( ver.lnAltCnt && per.lnAltCnt && per.Alt[0].Prob>80 &&
                         }
                     }
                 ver = per;
-                goto XOPOIII_HET3X5;
+                return leo_finish_all_char( object, ver, per, per_nonrec );
                 }
 
             }
@@ -738,7 +813,7 @@ if( alphabet['N'] )
             if( loc.Alt[0].Prob>200 )
                 {
                 ver.Alt[0].Prob=254;
-                goto XOPOIII_HET3X5;
+                return leo_finish_all_char( object, ver, per, per_nonrec );
                 }
             }
         if( leo_exist_code(&ver, (uchar)'#')!=-1 &&
@@ -748,7 +823,7 @@ if( alphabet['N'] )
             if( loc.Alt[0].Prob>200 )
                 {
                 ver.Alt[0].Prob=254;
-                goto XOPOIII_HET3X5;
+                return leo_finish_all_char( object, ver, per, per_nonrec );
                 }
             }
         }
@@ -1041,78 +1116,8 @@ if( leo_enable_fon_recog )
     {
     leo_set_max_vers(&ver, ver.Alt[0].Prob>60 ? ver.Alt[0].Prob-60 : 1);
     }
-XOPOIII_HET3X5:;
 
-leo_compress_prn(&ver);
-leo_reduce_typefaces(&ver);
-leo_compress( &ver );
-if( leo_alpha_type==ALPH_ALL )
-    {
-    if( alphabet[(uchar)'\x87'] && alphabet['3'] )
-        leo_reverse_russian(&ver, (uchar)'\x87', '3');
-    if( alphabet[(uchar)'\x8e'] && alphabet['0'] )
-        leo_reverse_russian(&ver, (uchar)'\x8e', '0');
-    }
-if( !( leo_alpha_type==ALPH_ALL && ver.lnAltCnt && leo_strchr_codes_ansi((uchar*)("\xce\xc7"), ver.Alt[0].Code)) )
-if( per.lnAltCnt && ver.lnAltCnt && leo_comp_codes(ver.Alt[1].Code,per.Alt[0].Code) )
-    {
-    switch( leo_prn_undef(&ver) )
-        {
-        case    1: // C1(P),C2(P-1),...
-            if( per.Alt[0].Prob>200 )
-                {
-                ver.Alt[1].Code = ver.Alt[0].Code;
-                ver.Alt[0].Code = per.Alt[0].Code;
-                }
-            break;
-        case    2: // C1(P),C2(P),...
-            if( per.Alt[0].Prob>150 )
-                {
-                ver.Alt[1].Code = ver.Alt[0].Code;
-                ver.Alt[0].Code = per.Alt[0].Code;
-                }
-            break;
-        case    3: // C1(P),C2(P),C3(P),...
-            ver=per;
-            leo_compress_prn(&ver);
-            leo_reduce_typefaces(&ver);
-            leo_compress( &ver );
-            break;
-        default:
-            break;
-        }
-    }
-if( per.lnAltCnt && ver.lnAltCnt>1 && ver.Alt[0].Prob==ver.Alt[1].Prob && ver.Alt[0].Prob>200 &&
-    per.Alt[0].Prob>120 && ver.Alt[1].Code==per.Alt[0].Code )
-    {
-    ver.Alt[1].Code=ver.Alt[0].Code;
-    ver.Alt[0].Code=per.Alt[0].Code;
-    }
-if( alphabet['N'] )
-    {
-    int32_t i_N=leo_exist_code(&ver,'N');
-    if( i_N!=-1 && ver.Alt[i_N].Method==REC_METHOD_3X5 &&
-        ver.Alt[0].Prob>240 &&  ver.Alt[i_N].Prob>200 )
-        {
-        ver.Alt[i_N].Prob=199;
-        }
-    }
-if( per_nonrec && ver.lnAltCnt && ver.Alt[0].Prob>10 )
-    {
-    ver.Alt[0].Prob -= 10;
-    leo_sort_vers_prob(&ver);
-    }
-leo_decode_to_ansi( &ver );
-if( prn_roma_regim )
-    {
-    leo_decode_to_roma( &ver );
-    leo_compress( &ver );
-    }
-
-memcpy(&object->recResults,&ver,sizeof(RecVersions));
-
-
-return TRUE;
+return leo_finish_all_char( object, ver, per, per_nonrec );
 }
 
 
@@ -1139,6 +1144,36 @@ c = *((int16_t*)&rr->Raster[ii]);
 memcpy(&rr_sm->Raster[ii],&c,2);
 return;
 }
+// The last steps of leoRecogPrintDotChar: the answer goes from ver to object.
+static Bool32 leo_finish_dot_char( RecObject* object, RecVersions &ver, Bool32 per_nonrec )
+{
+leo_compress_prn(&ver);
+leo_reduce_typefaces(&ver);
+leo_compress( &ver );
+if( leo_alpha_type==ALPH_ALL )
+    {
+    if( alphabet[(uchar)'\x87'] && alphabet['3'] )
+        leo_reverse_russian(&ver, (uchar)'\x87', '3');
+    if( alphabet[(uchar)'\x8e'] && alphabet['0'] )
+        leo_reverse_russian(&ver, (uchar)'\x8e', '0');
+    }
+if( per_nonrec && ver.lnAltCnt && ver.Alt[0].Prob>10 )
+    {
+    ver.Alt[0].Prob -= 10;
+    leo_sort_vers_prob(&ver);
+    }
+leo_decode_to_ansi( &ver );
+if( prn_roma_regim )
+    {
+    leo_decode_to_roma( &ver );
+    leo_compress( &ver );
+    }
+
+memcpy(&object->recResults,&ver,sizeof(RecVersions));
+
+return TRUE;
+}
+
 Bool32 leoRecogPrintDotChar( RecObject*  object )
 {
 RecVersions ver, loc,  per, tmp, msk, r35;
@@ -1220,11 +1255,13 @@ if( alphabet['N'] )
         {
         if( (leo_exist_code(&ver, (uchar)'N')!=-1 ) && ver.lnAltCnt==1 )
             {
-            goto XOPOIII_HET3X5;
+            return leo_finish_dot_char( object, ver, per_nonrec );
             }
         }
     }
-NOT_N:;
+bool again;
+do      // once more if the answer is a weak N
+{
 if( ver.lnAltCnt==1 )
         over[ ver.Alt[0].Code ]++;
 
@@ -1400,46 +1437,21 @@ if( !(object->recData.lwStatus & REC_STATUS_V3X5) )
         }
     } // end non sticks
 
-if( ver.lnAltCnt==1 &&
+again = ver.lnAltCnt==1 &&
     ver.Alt[0].Code=='N' &&
     ver.Alt[0].Method==REC_METHOD_EVN &&
     ver.Alt[0].Prob<100 &&
-    !not_n)
-    {
+    !not_n;
+if( again )
     not_n++;
-    goto NOT_N;
-    }
+} while( again );
+
 if( leo_enable_fon_recog )
     {
     leo_set_max_vers(&ver, ver.Alt[0].Prob>60 ? ver.Alt[0].Prob-60 : 1);
     }
-XOPOIII_HET3X5:;
 
-leo_compress_prn(&ver);
-leo_reduce_typefaces(&ver);
-leo_compress( &ver );
-if( leo_alpha_type==ALPH_ALL )
-    {
-    if( alphabet[(uchar)'\x87'] && alphabet['3'] )
-        leo_reverse_russian(&ver, (uchar)'\x87', '3');
-    if( alphabet[(uchar)'\x8e'] && alphabet['0'] )
-        leo_reverse_russian(&ver, (uchar)'\x8e', '0');
-    }
-if( per_nonrec && ver.lnAltCnt && ver.Alt[0].Prob>10 )
-    {
-    ver.Alt[0].Prob -= 10;
-    leo_sort_vers_prob(&ver);
-    }
-leo_decode_to_ansi( &ver );
-if( prn_roma_regim )
-    {
-    leo_decode_to_roma( &ver );
-    leo_compress( &ver );
-    }
-
-memcpy(&object->recResults,&ver,sizeof(RecVersions));
-
-return TRUE;
+return leo_finish_dot_char( object, ver, per_nonrec );
 }
 
 Bool32 leoRecogPrintChar( RecObject*  object )

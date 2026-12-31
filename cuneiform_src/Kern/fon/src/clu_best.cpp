@@ -111,6 +111,7 @@ constexpr auto UNRECOG_SYMBOL = '~';
 #include "fonrec.h"
 #include "clu_lang.h"
 #include "minmax.h"
+#include <algorithm>
 #include <vector>
 
 int16_t DistanceHausDLL(uchar  *b1,int16_t xbyte1,int16_t yrow1,
@@ -810,6 +811,7 @@ int nGood=0,nOld;
 int allGood=0, allBad=0;
 int porogS;
 uint32_t oldField[NFIELDDWORD];
+const auto noFont=[maxC]{ std::fill_n(maxC,256,-1); return -1; };
 
 // get maximal clusters
 
@@ -982,18 +984,18 @@ uint32_t oldField[NFIELDDWORD];
 
    if(OneFontField && nGood <= 0 ||
       !OneFontField && nGood <= 1 )
-       goto endNoFont;
+       return noFont();
 
 /*	// не мало новых кластеров?
 	if( nGood <= 5 && nOld*2 >= nGood )
-		goto endNoFont;
+		return noFont();
 
 	// не очень мало символов ?
     if( allGood*2 <= inField && nGood <= 5 )
-		goto endNoFont;
+		return noFont();
 */
 	if(sBig < 0 && sLit < 0)
-			goto endNoFont;
+			return noFont();
 
 	i=CompareFonts( numF, fontF, oldField,
 					nOld+nGood, sBig, sLit, inNewField);
@@ -1001,19 +1003,19 @@ uint32_t oldField[NFIELDDWORD];
     if(  i < 0 ) // new font !
 		{
 	       if( numF >= MAXFONT )
-			   goto endNoFont;
+			   return noFont();
 
 		   // не мало новых - для режима в одной строке 1 шрифт?
 		   if( OneFontField && nGood < 10 &&
 				 (nOld*2 >= nGood || allGood*2 <= inField )
 	           )
-		           goto endNoFont;
+		           return noFont();
 
 		   // не мало новых - для режима в одной строке м.б. много шрифтов?
            if( !OneFontField && nGood < 10 &&
 				 nOld > nGood && allGood*2 <= inField
 	           )
-			   goto endNoFont;
+			   return noFont();
 
 		   SetFields(fontF[numF].field,testField);
 		   SetFields(fontF[numF].testField,testField);
@@ -1024,10 +1026,6 @@ uint32_t oldField[NFIELDDWORD];
 
    // no intersection with other clusters - return numF
    return i;
-
-endNoFont:
-   for(j=0;j<256;j++) maxC[j]=-1;
-   return -1;
 }
 #endif
 //////////////////
@@ -1092,10 +1090,10 @@ int FindBestClusters(int numSymbol,int numCluster,Nraster_header *rh,
    GetBestClusters(minBig,maxBig,minLit,maxLit,porogSize,
 				   bWidth ,infoCluster, countCluster, numCluster,
 				   metka, maxCluster, max2Cluster,curFields);
-   if(curFont != 0)
-	   goto fillGood;
+   const bool testDigits = curFont == 0;
 
 #else
+  const bool testDigits = true;
   AnalyzeInfo(numCluster,infoCluster,
 		metka,metkaValid,&bSize,&lSize,&porogSize,&bWidth);
 
@@ -1108,6 +1106,8 @@ int FindBestClusters(int numSymbol,int numCluster,Nraster_header *rh,
 					bWidth ,infoCluster, countCluster, numCluster,
 					metka, maxCluster, max2Cluster,0);
 #endif
+   if( testDigits )
+   {
 	{
      int sizeDigit,j;
 
@@ -1171,8 +1171,7 @@ int FindBestClusters(int numSymbol,int numCluster,Nraster_header *rh,
 				  metka,135);
 	}
 */
-
-fillGood:
+   } // testDigits
 
  if (TestFillAll)
  {

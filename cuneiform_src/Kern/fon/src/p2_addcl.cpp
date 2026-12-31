@@ -630,7 +630,8 @@ int16_t j;
 ////////////////////////////////////
 // add, save raster to weighted raster
 // use mysteck as buffer
-int16_t SaveAddCluster(int16_t fh,int16_t clus,int16_t firCl,int16_t lastCl,welet *wel,welet *dist_wel,
+// Adds the rasters of cluster clus to wel; returns how many.
+static int16_t AddToCluster(int16_t clus,int16_t firCl,int16_t lastCl,welet *wel,
 		     Nraster_header *rh,int16_t *nClu)
 {
  int16_t i,j;
@@ -645,7 +646,7 @@ int16_t SaveAddCluster(int16_t fh,int16_t clus,int16_t firCl,int16_t lastCl,wele
  wel->attr &= ~FON_CLU_FIXED;
 
  if(wei >= MAXINCLUS )
- {j=0; /*wel->attr &= ~FON_CLU_UPDATE;*/ goto lsave;}
+   return 0;
 
  startx=(WR_MAX_WIDTH-wel->w)/2;
  starty=(WR_MAX_HEIGHT-wel->h)/2;
@@ -683,7 +684,7 @@ int16_t SaveAddCluster(int16_t fh,int16_t clus,int16_t firCl,int16_t lastCl,wele
    if(wei >= MAXINCLUS) break;
   }
 
- if(j ==0 ) {/*wel->attr &= ~FON_CLU_UPDATE;*/ goto lsave;}  // nothing add
+ if(j ==0 ) return 0;  // nothing add
 
   // middle width,height
  wel->mw=(uchar)( (summax+((uint16_t)wei/2)) /(uint16_t)wei );
@@ -711,7 +712,13 @@ int16_t SaveAddCluster(int16_t fh,int16_t clus,int16_t firCl,int16_t lastCl,wele
 
 // wel->attr |= FON_CLU_UPDATE;
 
-lsave:
+ return j;
+}
+
+int16_t SaveAddCluster(int16_t fh,int16_t clus,int16_t firCl,int16_t lastCl,welet *wel,welet * /*dist_wel*/,
+		     Nraster_header *rh,int16_t *nClu)
+{
+ int16_t j=AddToCluster(clus,firCl,lastCl,wel,rh,nClu);
  wel->num=clus;
  if( write(fh,wel,sizeof(welet)) !=sizeof(welet))
    return -11;

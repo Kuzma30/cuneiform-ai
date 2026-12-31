@@ -274,7 +274,8 @@ int det_sym_sort(short ptr_char, uint16_t pri, uint16_t abc_n1,
     nm=0; list[0]=abc_n1; meas[0]=999; l=0; L = LIMI;
     proc_open((int32_t*)(obraz));
     jj=ptr_char;
-    for(j=ptr_ind[jj];j!=-1;j=ptr_ind[++jj])
+    bool exact=false;   // nothing can be nearer: the search is over
+    for(j=ptr_ind[jj];j!=-1 && !exact;j=ptr_ind[++jj])
     {
         let = abc_ind[j].let;			// letter
 
@@ -329,12 +330,13 @@ int det_sym_sort(short ptr_char, uint16_t pri, uint16_t abc_n1,
                 {	meas[0]=ii;	char_lst[0]=(int)let;     //(int32_t)let;
                     number_lst[0]=i; lst[0]= list[0]=(uint16_t)i;	l=1;
                 }
-                if (!ii)	goto end_cykl;
+                if (!ii)
+                {	exact=true;
+                    break;
+                }
             } // end of storing result
         } // end of letter 'let'
     } // end of etalons
-
-    end_cykl:;
 
         if( l && nm>2 && ms[0]+4>=ms[1] && meas[0]>0)
         {	for (j1=2;j1<nm;j1++)
@@ -360,12 +362,12 @@ int det_sym_sort(short ptr_char, uint16_t pri, uint16_t abc_n1,
                 continue;
             }
             for (k=0;k<j;k++)
-                if (char_lst[k]==char_lst[i]) goto nni;
+                if (char_lst[k]==char_lst[i]) break;
+            if (k<j) continue;  // the letter is there already
             char_lst[j]=char_lst[i];
             lst[j]=lst[i];
             ms[j]=ms[i];
             j++;
-            nni:;
         }
         nm=j;
 
@@ -678,16 +680,15 @@ int new_reco(short ptr_char, short hor,uint16_t  *bgf,
              uchar  *p1616, uchar bgf_col, uchar pri, short m1,
              short n1,short m2,short n2, uchar *ch, uchar enable_1)
 {
-    short rt/*,i,jj*/;
+    short rt;
     uint16_t k ;
     short  k1;
     uint16_t  list[2],meas[6];
     int32_t l1;
-    rt=0;
     if  (abc_n==0 || m2<=m1+1 )	//04.02.97
     {
-        rt=-1; ch[0]=0; nm=0;
-        goto ret;
+        ch[0]=0; nm=0;
+        return -1;
     }
 
     l1=( (int32_t)(n2-n1+1) * (int32_t)100);
@@ -697,15 +698,15 @@ int new_reco(short ptr_char, short hor,uint16_t  *bgf,
 
     if (k1<MIN_WID_PERC)
     {
-        nm=rt=1; ms[0]=0;
+        nm=1; ms[0]=0;
         lst[0]=-1; char_lst[0]=ch[0]='~';
-        goto ret;
+        return 1;
     }
     if (k1>MAX_WID_PERC && enable_1)
     {
-        nm=rt=1; ms[0]=0;lst[0]=-1;
+        nm=1; ms[0]=0;lst[0]=-1;
         char_lst[0]=ch[0]=is_latin?'I':'1';
-        goto ret;
+        return 1;
     }
     if ( p1616==NULL )
         chn_mat(hor, bgf, bgf_col, n1, m1, n2, m2, iobraz,16,0,0,15,15);
@@ -720,23 +721,22 @@ int new_reco(short ptr_char, short hor,uint16_t  *bgf,
     add_abc(0,iobraz1);
 
     k=det_sym_sort(ptr_char,pri,abc_n,iobraz,iobraz1,list,meas,k1);
-    if (k==0) goto bd;
+    if (k!=0)
+    {
+        if (meas[0]<Limii)
+            k=1;
+        else {
+            if (meas[0]==999)	k=0;
+            else k=2;
+        }
 
-    if ( ( (k>=1) && (meas[0]<Limii  ) ) )
-        k=1;
-    else {
-        if (meas[0]==999)	k=0;
-        else k=2;
+        rt=1; ch[0]=(uchar)abc[list[0]].let;
     }
-
-    rt=1; ch[0]=(uchar)abc[list[0]].let;
-    bd:
     if (k!=1)
     {
         rt=-1;
         if (meas[0]==999) ch[0]=0;
     }
-    ret:
     return rt;
 }
 
@@ -825,15 +825,6 @@ int chn_mat(int16_t coo,uint16_t  *bgf,uchar bgf_col,
 /**************************************************/
 /***/
 
-
-/**************************************************/
-/**   determination of symbol iobraz             **/
-/**       list - indexes of chars in ABC1        **/
-/**       meas - corresponding measures.         **/
-/**************************************************/
-#define CYKL(NUM) { \
-if ( loc_iobraz[NUM]&loc_i_abn1[NUM]) goto nex_i; \
-    }
 
 /////////
 /// end sors fun

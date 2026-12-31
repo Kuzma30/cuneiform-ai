@@ -1026,7 +1026,7 @@ Bool32 CalcIncline(PRSPreProcessImage Image)
 	char Str[256];
 	Bool ret, WasLine, ManyComp;
 	Bool CalcMuchSkew, TalkMuchSkew;
-	uint16_t Code;
+	uint16_t Code = 0;	// (not every failure of LoadLinesVP_rv gives one)
 	int32_t SkewReg, Skew, SkewLocVerLin;
 	Rect16 RcReg;
     PAGEINFO info = {0};
