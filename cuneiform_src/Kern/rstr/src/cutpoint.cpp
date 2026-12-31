@@ -159,9 +159,8 @@ static void allcuts()
   cline=linumsx[pnt];
   if (cline==0) continue;
   cline--;
-  if ((cline==path[0]) || (cline==path[path_lth-1])) goto try_;
-  if (less_vertices[cline].n_connect == 1) continue;
-try_:
+  if ((cline!=path[0]) && (cline!=path[path_lth-1]) &&
+      (less_vertices[cline].n_connect == 1)) continue;
   svbestx=bestx=(char)pnt; svbest=best=Extrc->val;
   // TRY TO AVOID ALL semantic - just take minbody
  if (svbest < 3) { regmin(4); continue; }
@@ -215,9 +214,8 @@ try_:
   cline=linumsx[pnt];
   if (cline==0) continue;
   cline--;
-  if ((cline==path[0]) || (cline==path[path_lth-1])) goto try2;
-  if (less_vertices[cline].n_connect == 1) continue;
-try2:
+  if ((cline!=path[0]) && (cline!=path[path_lth-1]) &&
+      (less_vertices[cline].n_connect == 1)) continue;
   if ((foots[bestx]+heads[bestx]) < t_width)  continue;  // lower case
   if (upper_gap(5)) continue;
   }
@@ -244,12 +242,32 @@ try2:
  }
 
 
+// Is the place that became wider good for the kind of cuts arg ?
+static bool good_place(char arg, int16_t nx, const struct info_elm *inf)
+ {
+ int16_t cline;
+
+ switch (arg)
+  {
+  case 2:                          // min at separ. line
+   cline=linums[nx];
+   if (cline==0) return true;      // no ciutgraph's line here
+   cline--;
+				   // single line connecting the pattern
+   return (inf->topline == inf->botline) && (less_vertices[cline].n_connect >= 2);
+  case 3:                          // sum at many lines
+   return inf->topline != inf->botline; // (else single line connects the pattern)
+  default:                         // sum at single line
+   return true;
+  }
+ }
+
 static void minlincut(char arg)
 //
 //    This procedure builds graphics and finds all reasonable cutting points.
 //
  {
- int16_t nx, cline,min, max, svf, svn, svl,twh, tw2, tw3, is4,
+ int16_t nx, min, max, svf, svn, svl,twh, tw2, tw3, is4,
      wdsfl, lastx, lastw, curw, nfix, flgr, fldef;
  struct info_elm *inf;
 
@@ -299,44 +317,27 @@ static void minlincut(char arg)
      return;
     }
    flgr=0;
-   goto gr1;
    }
-				    // became wider
-  if ((inf->topline == inf->botline) && fldef)
-   if ((lastw < 5) && ((curw - lastw) > 1) && (nx > 5))  // end-of-defis
-    { fldef=0; bestx = nx-1; regmin(8); }
-  if (flgr)  goto gr1;              // still grows
-  flgr=1;
-  nfix++;
-  if ((nx < 5) && (!wdsfl))         // too early
-   goto gr1;
-  if ((lastw<<2) > tw3)             // too thick
-   goto gr1;		// ????????????????????????????????????
-  switch (arg)
+  else                              // became wider
    {
-   case 0:                          // sum at single line
-   case 1:
-    break;
-   case 2:                          // min at separ. line
-    cline=linums[nx];
-    if (cline==0) break;            // no ciutgraph's line here
-    cline--;
-    if ( (inf->topline != inf->botline)  ||
-	 (less_vertices[cline].n_connect < 2)
-       )                            // single line connecting the pattern
-     goto gr1;                      // no need to fix
-    break;
-   case 3:                          // sum at many lines
-    if (inf->topline == inf->botline) // single line connects the pattern
-     goto gr1;
-    break;
+   if ((inf->topline == inf->botline) && fldef)
+    if ((lastw < 5) && ((curw - lastw) > 1) && (nx > 5))  // end-of-defis
+     { fldef=0; bestx = nx-1; regmin(8); }
+   if (!flgr)                       // (else still grows)
+    {
+    flgr=1;
+    nfix++;
+    if (((nx >= 5) || wdsfl) &&     // not too early
+	((lastw<<2) <= tw3) &&      // not too thick
+	good_place(arg, nx, inf))
+     {				    // ready to register the point
+     if (wdsfl)                     // wall passed
+      { fixcut(nfix,lastx,nx,arg);  wdsfl=0; svn=0; max=0; min=127; }
+     else
+      { svn=nx; svf=nfix; svl=lastx; }
+     }
+    }
    }
-				    // ready to register the point
-  if (wdsfl)                        // wall passed
-   { fixcut(nfix,lastx,nx,arg);  wdsfl=0; svn=0; max=0; min=127; }
-  else
-   { svn=nx; svf=nfix; svl=lastx; }
-gr1:
   lastx=nx;
   lastw=curw;
   }
@@ -418,15 +419,11 @@ static void regmin(char c)
    full=0;
    vr &= ~32;
    }
-  goto mark;
   }
-
- if (rept)
-  { h=bestxh; dh=bestxr; goto mark;  }
-
-
-
-
+ else if (rept)
+  { h=bestxh; dh=bestxr; }
+ else
+  {
  line_num = linumsx[wx];
  if (line_num==0)
  { h=dh=(char)t_width;}
@@ -449,33 +446,27 @@ static void regmin(char c)
  /*****************************************************************/
  if ((3*dh) > (t_width<<1))
   return;                               //  too thick
-mark:;
+  }
  for (v=1,ad=odrans+1; v<STK_H-1; ad++,v++)
   {
   if (wx == 127) break;
 
-  if (wx < (ad->x)) goto ins;
   if (wx > (ad->x)) continue;
-					// same
-  if ((vr & ad->var) & 32) break;       // both full
-  if ((vr & ad->var) & 64) break;       // both diag
-  if (!((vr | ad->var) & (32+64)))      // both usual
+  ww=0;                                 // replace flag
+  if (wx == (ad->x))			// same
    {
-   if (ad->dh < dh) break;              // old thinner
-   if (ad->dh > dh) goto repl;          // new thinner
-   if (ad->h == h)   	    	        // exactly same cut point
-    break;                              // new full or not - ignore it
-   goto ins;                            // same size, another cut
+   if ((vr & ad->var) & 32) break;      // both full
+   if ((vr & ad->var) & 64) break;      // both diag
+   if (!((vr | ad->var) & (32+64)))     // both usual
+    {
+    if (ad->dh < dh) break;             // old thinner
+    if (ad->dh > dh) ww=1;              // new thinner
+    else if (ad->h == h)   	        // exactly same cut point
+     break;                             // new full or not - ignore it
+    }                                   // (or same size, another cut)
+   else if (!(vr & 32))
+    continue;                           // usual - after full
    }
-  if (!(vr & 32))
-   continue;                            // usual - after full
-  goto ins;                             // usual and unusual
-repl:
-  ww=1;                                 // replace flag
-  goto proc;
-ins:
-  ww=0;
-proc:
   w=ad->x;   ad->x=wx;    wx=w;
   w=ad->dh;  ad->dh=dh;   dh=w;
   w=ad->h;   ad->h=h;     h=w;
@@ -526,8 +517,9 @@ static void findbotbnd()
  extrc=&exhead[0];
  nm=0;
  nmax1=nmax2=-1;
- for (; nm < Exhn; nm++, extrc++)
+ for (;; nm++, extrc++)
   {
+  if (nm >= Exhn) return;
   if ((extrc->beg > bestx) && (nmax1==-1)) return;
   if (extrc->type <= 0) continue;
   if ((extrc->val<<1) < ExhM) continue;
@@ -536,12 +528,9 @@ static void findbotbnd()
   nmax2=nm;
   rbnd = extrc->end+1;
   rwpnt= extrc->beg;
-  goto lrdo;
+  break;
   }
 
- return;
-
-lrdo:;
 		   // lbnd - 1-st BIG MAX to the left of the point
 		   //   move it to left untill body (the Max) is thick enough
  v1=bodyes[lbnd];
@@ -827,8 +816,9 @@ static void findtopbnd()
  extrc=&exfoot[0];
  nm=0;
  nmax1=nmax2=-1;
- for (; nm < Exfn; nm++, extrc++)
+ for (;; nm++, extrc++)
   {
+  if (nm >= Exfn) return;
   if ((extrc->beg > bestx) && (nmax1==-1)) return;
   if (extrc->type <= 0) continue;
   if (((t_width-extrc->val)<<1) < (t_width-ExhM)) continue;
@@ -836,12 +826,9 @@ static void findtopbnd()
   if (extrc->end < bestx)  { nmax1=nm; lbnd=extrc->beg; continue; }
   nmax2=nm;
   rbnd = extrc->end+1;
-  goto lrdo;
+  break;
   }
 
- return;
-
-lrdo:;
 		  // lbnd - 1-st BIG MAX to the left of the point
 		  //   move it to left untill body (the Max) is thick enough
  v1=bodyes[lbnd];
@@ -909,27 +896,26 @@ static int16_t top_serif(char ret)
   }
 				 // not beside MAxbody
 				 // unless seems to be "dash_to_serif" type
- if (lastmax && ((Nmb-lastmax) < 3))
+ bool adjust=true;
+ if (lastmax && ((Nmb-lastmax) < 3) &&
+     ((exbody[lastmax].val << 1) >= ExbM)) // (allow after small max)
   {
-  if ((exbody[lastmax].val << 1) < ExbM)
-   goto allow;                   // after small max
   x=exbody[lastmax].end;
   x2=exbody[Nmb].end;
   x1=exbody[Nmb].beg;
   if (NBmax > 1)                 // not "r_to_anything
    {
    bestx=(x1+x2)>>1;
-   goto rt;
+   adjust=false;
    }
-
 				 // allow beside HIGH wall
-  if ((heads[x] - heads[x1]) > 3) goto allow;
 				 // inhibit "diamond" cut in the area
-  if ((x+4) > x2)
+  else if ((heads[x] - heads[x1]) <= 3 && (x+4) > x2)
    return 0;
   }
 
- allow:
+ if (adjust)
+ {
  v1=bodyes[bestx];
  for (nx=bestx; nx<totalh; nx++)
   {
@@ -951,7 +937,7 @@ static int16_t top_serif(char ret)
  v1=v2=v3=heads[bestx];
  for (nx=bestx+1; nx<totalh; nx++)
   {
-  if (nx > (Rbnd+1)) goto tryback;
+  if (nx > (Rbnd+1)) break;
   v2=heads[nx];
   if (v2<v1) break;              // till end of rising bridge
   if ((v2-v3)>3) break;          // 'r' and other upper bridges not
@@ -960,18 +946,16 @@ static int16_t top_serif(char ret)
   v1=v2;
 
   }
- tryback:;
  v1=v2=v3;
  for (nx=bestx; nx>=0; nx--)
   {
-  if (nx < Lbnd) goto ok;
+  if (nx < Lbnd) break;
   v2=heads[nx];
   if (v2<v3) break;
   if (cmin > nx) cmin=(char)nx;
 
   }
-ok:
-rt:
+ }
  v2=bestx;
  regmin(ret);
 
@@ -1029,6 +1013,23 @@ static void define_cat(struct extrem_elem *fun, char N)
   }
  }
 
+// The body between two neighbour rows: the row with the head x and the foot z,
+// and the other one with the head u and the foot y. cp: where to cut.
+static int16_t joint_body(int16_t u, int16_t x, int16_t y, int16_t z, int16_t *cp)
+ {
+ if (u < x)
+  {
+  *cp=u+1;
+  if (u == z) return 1;
+  }
+ else
+  {
+  *cp=x;
+  if (u > x && y == x) return 1;
+  }
+ return y > z ? x-y+1 : x-z;
+ }
+
 static void make_func()
 //
 // This procedure calculates all three functions:
@@ -1037,7 +1038,7 @@ static void make_func()
  {
  struct short_line_header *l_ptr;
  struct segment  *s_ptr;
- int16_t n,x,y,z,bd,bn, cps,cpn, u,p;
+ int16_t n,x,bd,bn, cps=0,cpn, p;
  char *h1, *h2, *f1, *f2, *cb, *cp;
 
  totalh=0;
@@ -1071,52 +1072,12 @@ static void make_func()
       n < totalh;
       n++, h1++, h2++, f1++, f2++, cb++, cp++)
   {
-   if (n==(totalh-1)) { bd=127; goto back; }
-   if ((u=*h2) > (x=*h1))
-    {
-     cps=x; y=*f2;
-     if (y == x)   { bd=1; goto back; }
-     z=*f1;
-     if (y > z)  { bd=x-y+1; goto back; }
-     // else (y <= z)
-     bd=x-z; goto back;
-    }
-
-   if (u == x)   // *h2 == *h1
-    {
-     cps=x; y=*f2; z=*f1;
-     if (y > z) { bd=x-y+1; goto back; }
-     bd=x-z; goto back;
-    }
-   // else (*h2 < * h1)
-     cps=u+1; y=*f2; z=*f1;
-     if (u == z) { bd=1; goto back; }
-     if (y > z ) { bd=x-y+1; goto back; }
-     bd=x-z; goto back;
-  back:
+   if (n==(totalh-1))
+    bd=127;
+   else
+    bd=joint_body(*h2, *h1, *f2, *f1, &cps);
    if (n==0) { *cp=(char)cps; *cb=(char)bd; continue; }
-   if ((u=h1[-1]) > (x=*h1))
-    {
-     cpn=x; y=f1[-1];
-     if (y == x)   { bn=1; goto compl_; }
-     z=*f1;
-     if (y > z)  { bn=x-y+1; goto compl_; }
-     // else (y <= z)
-     bn=x-z; goto compl_;
-    }
-
-   if (u == x)   // h1[-1] == *h1
-    {
-     cpn=x; y=f1[-1]; z=*f1;
-     if (y > z) { bn=x-y+1; goto compl_; }
-     bn=x-z; goto compl_;
-    }
-   // else (h1[-1] < *h1)
-     cpn=u+1; y=f1[-1]; z=*f1;
-     if (u == z) { bn=1; goto compl_; }
-     if (y > z)  { bn=x-y+1; goto compl_; }
-     bn=x-z; goto compl_;
-  compl_:
+   bn=joint_body(h1[-1], *h1, f1[-1], *f1, &cpn);
    if (bn <= bd)
      { *cp=(char)cpn; *cb=(char)bn; }
    else
@@ -1148,9 +1109,8 @@ static int16_t make_extrem( char func[], struct extrem_elem extr[])
    el->beg=0;
    el->type = - curd;
    el->val=func[0];
-   goto jump;
    }
-  if ((curd ^ prevd) & 0x80)                  // another sign of diff ?
+  else if ((curd ^ prevd) & 0x80)                  // another sign of diff ?
    {
    N++; el++;
    el->type= prevd;                           // diff sign === extremum type
@@ -1164,9 +1124,7 @@ static int16_t make_extrem( char func[], struct extrem_elem extr[])
     }
    else
     if (Extrem > prevf) { Extrem=prevf; Extrex=prevx; }
-   goto jump;
    }
-jump:
   prevf = curf;
   prevx = (char)n;
   prevd = curd;
@@ -1209,9 +1167,8 @@ static int16_t make_absextr( char f, struct extrem_elem extr[])
    el->type = - curd;
    if (f) el->val = points[0].botf;
    else   el->val = points[0].toph;
-   goto jump;
    }
-  if ((curd ^ prevd) & 0x80)                   // another sign of diff ?
+  else if ((curd ^ prevd) & 0x80)                   // another sign of diff ?
    {
    N++; el++;
    el->type= prevd;                            // diff sign === extremum type */
@@ -1226,9 +1183,7 @@ static int16_t make_absextr( char f, struct extrem_elem extr[])
     {
     if (Extrem > prevf) { Extrem=prevf; Extrex=prevx; }
     }
-   goto jump;
    }
-  jump:
   prevf = curf;
   prevx = (char)n;
   prevd = curd;
@@ -1316,8 +1271,9 @@ int16_t cut_points(int16_t width,int16_t height,uchar *r,struct cut_elm *ans)
   make_info();
   make_limits();
   minlincut(0);
-  goto ret;          // only one line in component
-  }
+  }                  // only one line in component
+ else
+  {
  find_path();		     // find maximal path from left side
                      //    to right side
  excl_connect();     // check connectivity components of graph after
@@ -1330,8 +1286,8 @@ int16_t cut_points(int16_t width,int16_t height,uchar *r,struct cut_elm *ans)
  minlincut(1);
  minlincut(2);
  minlincut(3);
+  }
 
-ret:;
  for (a1=&ans[1],oc1=&oct[1],n=0, a=0; n<STK_H-1; n++)
   {
   a1->x=oc1->x;
@@ -1460,136 +1416,136 @@ MN  *cut_rast(puchar r,int16_t width, int16_t height,int16_t upper, int16_t left
 	s=(uchar*)(svp);
 	tr1 = tr2 = -1;
 ////////
-agacut:;
-	dx=(width+7)>>3;
-	c=r+x/8+dx*r0;                       // H-end
-	bt=0x80>>(x%8);
-	b=bt ^ 0xff;
-	if (flg)                             // cut
+	for (;;)
 	{
-		for (y=0; y < dh; y++,r0++,c+=dx)
+		dx=(width+7)>>3;
+		c=r+x/8+dx*r0;                       // H-end
+		bt=0x80>>(x%8);
+		b=bt ^ 0xff;
+		if (flg)                             // cut
 		{
-			if ( (char*)s < svp || (char*)s > (svp + 32 ))              //AK! add
+			for (y=0; y < dh; y++,r0++,c+=dx)
 			{
-				continue;
-			}
-
-			if ((uchar)(*c & bt) != 0)   // interval starts or continues
-			{
-				// Lepik:
-				if( !status_st.cuts_point_methode )
-					if ((fl ==0) &&(!(f1 & 1)))      // beginning of vertical interval
-					{
-						int16_t ret;
-						ret = SearchObjezd(x, c, width, y, dh, r0, height, (int16_t)(height -h));
-						if (ret)
-						{
-							ret -=1;
-							y +=ret;
-							r0+=ret;
-							c+= (dx*ret);
-							while (ret-- >=0)
-							{
-								*s |= bs;
-								bs = (uchar)(bs>>1);
-								if (bs==0)
-								{
-									bs=0x80;
-									s++;
-								}
-							}
-
-							continue;
-						}
-					}
-				//
-				totc ++;
-
-				if (tr1 < 0)
-					tr1 = r0;
-
-				if (f1 & 2)
-					f1 |= 4;   // start after end - sophisticated cut
-				f1 |= 1;       // interval start
-				r2=r0;
-				*s |= bs;
-				if (r1<0)
-					r1=r0;
-			}
-			//  Commented by Le, 12-02-94 11:58am.
-			//   else            // interval ended or not started yet
-			//     if (r1>=0)    // not a contigious interval
-			//        f1 |= 2;   // interval end
-			//
-			// Instead:
-			else
-				if (f1 &1)      // if was.
+				if ( (char*)s < svp || (char*)s > (svp + 32 ))              //AK! add
 				{
-					f1 &= 0xfe;
-					f1 |=2;
-				};
-	//
-			bs = (uchar)(bs>>1);
+					continue;
+				}
 
-			if (bs==0)
-			{
-				bs=0x80;
-				s++;
-			}
+				if ((uchar)(*c & bt) != 0)   // interval starts or continues
+				{
+					// Lepik:
+					if( !status_st.cuts_point_methode )
+						if ((fl ==0) &&(!(f1 & 1)))      // beginning of vertical interval
+						{
+							int16_t ret;
+							ret = SearchObjezd(x, c, width, y, dh, r0, height, (int16_t)(height -h));
+							if (ret)
+							{
+								ret -=1;
+								y +=ret;
+								r0+=ret;
+								c+= (dx*ret);
+								while (ret-- >=0)
+								{
+									*s |= bs;
+									bs = (uchar)(bs>>1);
+									if (bs==0)
+									{
+										bs=0x80;
+										s++;
+									}
+								}
 
-			*c &= b;
-		}
-	}
-	else                                         // glue
-	{
-		for (y=0; y < dh; y++,c+=dx)
-		{
-			if ( (char*)s < svp || (char*)s > (svp + 32 ))              //AK! add
-			{
-				continue;
-			}
+								continue;
+							}
+						}
+					//
+					totc ++;
 
-			if (*s & bs)
-				*c |= bt;
+					if (tr1 < 0)
+						tr1 = r0;
 
-			bs = (uchar)(bs>>1);
-
-			if (bs==0)
-			{
-				bs=0x80;
-				s++;
-			}
-		}
-	}
-	x++;
-	fl--;
-
-	if (flg && (r1 >= 0))  // return cut position;
-	{
-		cpos->row1=tr1+upper;
-
-		/**/
-		cpos->row2=r2+upper;
+					if (f1 & 2)
+						f1 |= 4;   // start after end - sophisticated cut
+					f1 |= 1;       // interval start
+					r2=r0;
+					*s |= bs;
+					if (r1<0)
+						r1=r0;
+				}
+				//  Commented by Le, 12-02-94 11:58am.
+				//   else            // interval ended or not started yet
+				//     if (r1>=0)    // not a contigious interval
+				//        f1 |= 2;   // interval end
+				//
+				// Instead:
+				else
+					if (f1 &1)      // if was.
+					{
+						f1 &= 0xfe;
+						f1 |=2;
+					};
 		//
-		// Le: to cover possible gap:
-		if (f1 & 2)
-				f1 |=1;
-		//
-		cpos->flag |= f1;     // store cut type
-		cpos->cuth = totc;    // no of pixels cut -- to prevent "near a stick cuts"
-		if (f1 & 4)
-		{
-			if (3*totc > (r2-tr1))
-				cpos->flag |= 8;  // thick
-		}
-	}
+				bs = (uchar)(bs>>1);
 
-	if (fl > 0)
-	{
+				if (bs==0)
+				{
+					bs=0x80;
+					s++;
+				}
+
+				*c &= b;
+			}
+		}
+		else                                         // glue
+		{
+			for (y=0; y < dh; y++,c+=dx)
+			{
+				if ( (char*)s < svp || (char*)s > (svp + 32 ))              //AK! add
+				{
+					continue;
+				}
+
+				if (*s & bs)
+					*c |= bt;
+
+				bs = (uchar)(bs>>1);
+
+				if (bs==0)
+				{
+					bs=0x80;
+					s++;
+				}
+			}
+		}
+		x++;
+		fl--;
+
+		if (flg && (r1 >= 0))  // return cut position;
+		{
+			cpos->row1=tr1+upper;
+
+			/**/
+			cpos->row2=r2+upper;
+			//
+			// Le: to cover possible gap:
+			if (f1 & 2)
+					f1 |=1;
+			//
+			cpos->flag |= f1;     // store cut type
+			cpos->cuth = totc;    // no of pixels cut -- to prevent "near a stick cuts"
+			if (f1 & 4)
+			{
+				if (3*totc > (r2-tr1))
+					cpos->flag |= 8;  // thick
+			}
+		}
+
+		if (fl <= 0)
+			break;
 		r0=height-h;
 		r1=r2=-1;
 		f1 &= 0xfe;
-		goto agacut;
 	}
 
 	if (flg==2)

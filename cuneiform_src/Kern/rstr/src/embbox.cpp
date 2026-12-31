@@ -215,6 +215,20 @@ static void store_new_bests(uint16_t ibcos, char pl, char ff,char n_rsn)
 
 thread_local static char rbfo, rbfc, rbfv, rbfw, rbfx, rbfs, rbfp, rbfz, rbil;
 
+// Take the first letter of the group that is not used yet (a bit of used for each one).
+template <class T> static int16_t similar(T &used, const char *group)
+{
+   for (int bit=1; *group; group++, bit<<=1)
+     if (!(used & bit))
+     {
+       used |= bit;
+       curlet = (uchar)*group;
+       wiptr = &indp[curlet];
+       break;
+     }
+   return 1;
+}
+
 static int16_t letagain(uchar curleta,int16_t fl)
 {
    int16_t fl1, fl2, fl4;
@@ -223,91 +237,28 @@ static int16_t letagain(uchar curleta,int16_t fl)
    fl4 = fl*4;
    wiptr=NULL;
    if(language==PUMA_LANG_RUSSIAN) return 0;
+   static const char bottoms[] = { (char)c_bottom_accent, (char)CC_bottom_accent, 0 };
    switch (curleta)
     {
-     case 'c':
-      rbfc |= fl1;
-      goto cC;
-     case 'C':
-      rbfc |= fl2;
-      cC:
-      if (!(rbfc & 1)) { rbfc |= 1; curlet = 'c'; goto comrl; }
-      if (!(rbfc & 2)) { rbfc |= 2; curlet = 'C'; goto comrl; }
-      break;
-     case 'i':
-      rbil |= fl1;
-      goto il;
-     case 'l':
-      rbil |= fl2;
-      il:
-      if (!(rbil & 1)) { rbil |= 1; curlet = 'i'; goto comrl; }
-      if (!(rbil & 2)) { rbil |= 2; curlet = 'l'; goto comrl; }
-      break;
-     case 'o':
-      rbfo |= fl1; goto oO0;
-     case 'O':
-      rbfo |= fl2; goto oO0;
-     case '0':
-      rbfo |= fl4;
-      oO0:
-      if (!(rbfo & 1)) { rbfo |= 1; curlet = 'o'; goto comrl; }
-      if (!(rbfo & 2)) { rbfo |= 2; curlet = 'O'; goto comrl; }
-      if (!(rbfo & 4)) { rbfo |= 4; curlet = '0'; goto comrl; }
-     break;
-     case 'p':
-      rbfp |= fl1;
-      goto pP;
-     case 'P':
-      rbfp |= fl2;
-      pP:
-      if (!(rbfp & 1)) { rbfp |= 1; curlet = 'p'; goto comrl; }
-      if (!(rbfp & 2)) { rbfp |= 2; curlet = 'P'; goto comrl; }
-      break;
-     case 's':
-      rbfs |= fl1;
-      goto sS;
-     case 'S':
-      rbfs |= fl2;
-      sS:
-      if (!(rbfs & 1)) { rbfs |= 1; curlet = 's'; goto comrl; }
-      if (!(rbfs & 2)) { rbfs |= 2; curlet = 'S'; goto comrl; }
-      break;
-     case 'v':
-      rbfv |= fl1;
-      goto vV;
-     case 'V':
-      rbfv |= fl2;
-      vV:
-      if (!(rbfv & 1)) { rbfv |= 1; curlet = 'v'; goto comrl; }
-      if (!(rbfv & 2)) { rbfv |= 2; curlet = 'V'; goto comrl; }
-      break;
-     case 'w':
-      rbfw |= fl1;
-      goto wW;
-     case 'W':
-      rbfw |= fl2;
-      wW:
-      if (!(rbfw & 1)) { rbfw |= 1; curlet = 'w'; goto comrl; }
-      if (!(rbfw & 2)) { rbfw |= 2; curlet = 'W'; goto comrl; }
-      break;
-     case 'x':
-      rbfx |= fl1;
-      goto xX;
-     case 'X':
-      rbfx |= fl2;
-      xX:
-      if (!(rbfx & 1)) { rbfx |= 1; curlet = 'x'; goto comrl; }
-      if (!(rbfx & 2)) { rbfx |= 2; curlet = 'X'; goto comrl; }
-      break;
-     case 'z':
-      rbfz |= fl1;
-      goto zZ;
-     case 'Z':
-      rbfz |= fl2;
-      zZ:
-      if (!(rbfz & 1)) { rbfz |= 1; curlet = 'z'; goto comrl; }
-      if (!(rbfz & 2)) { rbfz |= 2; curlet = 'Z'; goto comrl; }
-      break;
+     case 'c': rbfc |= fl1; return similar(rbfc, "cC");
+     case 'C': rbfc |= fl2; return similar(rbfc, "cC");
+     case 'i': rbil |= fl1; return similar(rbil, "il");
+     case 'l': rbil |= fl2; return similar(rbil, "il");
+     case 'o': rbfo |= fl1; return similar(rbfo, "oO0");
+     case 'O': rbfo |= fl2; return similar(rbfo, "oO0");
+     case '0': rbfo |= fl4; return similar(rbfo, "oO0");
+     case 'p': rbfp |= fl1; return similar(rbfp, "pP");
+     case 'P': rbfp |= fl2; return similar(rbfp, "pP");
+     case 's': rbfs |= fl1; return similar(rbfs, "sS");
+     case 'S': rbfs |= fl2; return similar(rbfs, "sS");
+     case 'v': rbfv |= fl1; return similar(rbfv, "vV");
+     case 'V': rbfv |= fl2; return similar(rbfv, "vV");
+     case 'w': rbfw |= fl1; return similar(rbfw, "wW");
+     case 'W': rbfw |= fl2; return similar(rbfw, "wW");
+     case 'x': rbfx |= fl1; return similar(rbfx, "xX");
+     case 'X': rbfx |= fl2; return similar(rbfx, "xX");
+     case 'z': rbfz |= fl1; return similar(rbfz, "zZ");
+     case 'Z': rbfz |= fl2; return similar(rbfz, "zZ");
      case c_bottom_accent:
 
 		// йНМТКХЙРМШИ ЙНД 17.07.2001 E.P.
@@ -315,7 +266,7 @@ static int16_t letagain(uchar curleta,int16_t fl)
 			return 0;
 
       rbfc |= fl1;
-      goto c_bottom;
+      return similar(rbfc, bottoms);
 
      case CC_bottom_accent:
 		// йНМТКХЙРМШИ ЙНД 17.07.2001 E.P.
@@ -323,15 +274,10 @@ static int16_t letagain(uchar curleta,int16_t fl)
 			return 0;
 
       rbfc |= fl2;
-      c_bottom:
-      if (!(rbfc & 1)) { rbfc |= 1; curlet = c_bottom_accent; goto comrl; }
-      if (!(rbfc & 2)) { rbfc |= 2; curlet = CC_bottom_accent; goto comrl; }
-      break;
+      return similar(rbfc, bottoms);
 
      default: return 0;
-      comrl:  wiptr=&indp[curlet];
     }
- return 1;
 }
 
 void embBOX(servBOX *SBOX, SVERS *tvers, Bool erection)
@@ -376,7 +322,8 @@ for (hyp=0, hypa=(version*)&tvers->vers, ans_ptr=SBOX->best_BOX;	//AK 04.03.97 ?
 
     fll=1;                   // some letter in BOX table
     rbil=rbfo=rbfc=rbfv=rbfw=rbfx=rbfs=rbfp=rbfz=0;//TMP
-relet:           // repeat for "similar" letter[s]
+    do               // repeat for "similar" letter[s]
+    {
     wmatr= matr+wiptr->numel;
     klist = full_list[wiptr->ltr];
     klist += sizeof(LST);
@@ -418,9 +365,8 @@ relet:           // repeat for "similar" letter[s]
             }// while end  (all versions of one letter)
         }
 
-    if (letagain(ocurlet,1))  // TRY to use "similar" letter, mark current as used
-        if (wiptr)
-            goto relet;
+    }
+    while (letagain(ocurlet,1) && wiptr);  // TRY to use "similar" letter, mark current as used
     }   // for all versions in cell
 
 ans_ptr->ltr=0;                       // end of list
@@ -611,7 +557,8 @@ static puchar list_BOX(puchar free, int16_t typl)
       return free;
    }/*if( typl >= 32 )*/
 
-second:
+ for (;;)
+ {
  indp=owiptr=(indBOX  *)rmem.box_table;
  matr=(elmBOX  *)(rmem.box_table+1024);
  rbil=rbfo=rbfc=rbfv=rbfw=rbfx=rbfs=rbfp=rbfz=0;
@@ -637,25 +584,24 @@ second:
   if ((tlw = typl & 0x0f) != 0)
     if ((let_lincomp[ocurlet] & tlw) == 0)   // size incompatible to letter
       continue;
-  //wmatr=(elmBOX *)((puchar)matr+owiptr->numel);
-  wmatr=matr+owiptr->numel;
   if ((flp=letagain(curlet,0))==0)
    {
      ((LST *)free)->let = curlet;
      ((LST *)free)->flag = 0;
      free += sizeof (LST);
-     goto lwrk; // not a "paired" letter
-   }
+   }                                    // not a "paired" letter
+  else
+   {
   if (wiptr==NULL) continue;            // all versions used
 
   ((LST *)free)->let = ocurlet;
   ((LST *)free)->flag = 1;
   free += sizeof(LST);
+   }
 
-rwrk:;
-  //wmatr=(elmBOX *)((puchar)matr+wiptr->numel);
-  wmatr=matr+wiptr->numel;
-lwrk:;
+  do
+  {
+  wmatr=matr+(flp ? wiptr->numel : owiptr->numel);
   while(1)
    {
    if( ( (wmatr->bnd/256) & 0x01 ) == 0 ){
@@ -667,17 +613,15 @@ lwrk:;
    wmatr=(elmBOX *)matr+list;
    }
 
-  if (flp == 0) goto lwrs;  // not a paired letter
-  if  (letagain(curlet,1) && wiptr) goto rwrk;
-lwrs:;
+  }
+  while (flp && letagain(curlet,1) && wiptr);  // the next one of a paired letter
   *((puchar *)free) = NULL; free += sizeof (puchar *);
   }
- if ((typl & 256) == 0)
-  {
-   full_list[16+typl] = free;
-   typl |= 256;
-   goto second;
-  }
+ if (typl & 256)
+  break;
+ full_list[16+typl] = free;
+ typl |= 256;
+ }
  ((LST *)free)->let = 0;  free += sizeof (LST);
 
  return free;

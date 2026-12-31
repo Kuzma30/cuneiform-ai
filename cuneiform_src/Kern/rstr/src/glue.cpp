@@ -151,9 +151,9 @@ MN *glue(c_comp **cp, int16_t flag_dist)
  maxw -= rastlc; maxh -= rastur;
  if ((maxw > RASTER_MAX_WIDTH) || (maxh > RASTER_MAX_HEIGHT))
    return NULL;
- pass=1;
  can_glue=0;
- again:
+ for (pass=1;; pass=2)
+ {
  memset (raster,0,sizeof(raster));
 
  i=0;
@@ -169,10 +169,9 @@ MN *glue(c_comp **cp, int16_t flag_dist)
    {
      c2ur=cp2->upper;
      c2lc=cp2->left;
-     if (c2lc > c1lc+cp1->w+4) goto fin; // too far
-     if (c2lc+cp2->w+4 < c1lc) goto fin; // too far
-     if (c2ur > c1ur+cp1->h+3) goto fin; // too far
-     if (c2ur+cp2->h+3 < c1ur) goto fin; // too far
+     if (c2lc <= c1lc+cp1->w+4 && c2lc+cp2->w+4 >= c1lc &&
+         c2ur <= c1ur+cp1->h+3 && c2ur+cp2->h+3 >= c1ur) // not too far
+     {
      Lc1=cp1->nl;                    // number of lines in component
      lp1=(lnhead *) ( (char *)cp1 + cp1->lines + 2); // beginning of first line
      for (lc1=0; lc1 < Lc1 && lp1->lth; lc1++)
@@ -186,18 +185,14 @@ MN *glue(c_comp **cp, int16_t flag_dist)
        }
        lp1=(lnhead *) ((char *)lp1+lp1->lth);   // next line
      }
-fin:
+     }
      j++;
    } // WHILE cp2
    i++;
  }   // WHILE cp1
 /****  testcnt++; if ((testcnt & 7)==0) return NULL; ***/
- if ((flag_dist) && (pass==1))
- {
-   if (can_glue)   // was glued
-     return(c_locomp(raster,128/8,64,rastur,rastlc));
-   else
-     { pass=2; goto again; }
+ if (!flag_dist || (pass!=1) || can_glue)   // was glued
+   break;
  }
   return(c_locomp(raster,128/8,64,rastur,rastlc));
  }
@@ -241,10 +236,12 @@ static void glueline()
  gs1l=gs2l=0;		               // nothing in latch
  int1=(struct int_s *)(lp1+1); 	       // ptr to first interval in line
  int2=(struct int_s *)(lp2+1); 	       // ptr to 2nd   interval in line
- compl_:
- //if ((y1 == n1) && (y2 == n2))
- //  goto end;
- glubl:
+ // the next interval of the left (right) line
+ auto shift1 = [] { h1++; y1++; int1++; fgl1=0; };
+ auto shift2 = [] { h2++; y2++; int2++; fgl2=0; };
+
+ for (;;)
+ {
  if (glueable())
  {
    // take to latches
@@ -252,56 +249,40 @@ static void glueline()
    gs1e=gi1e; gs1l=gi1l; sh1=gh1; fgl1=1;
    gs2e=gi2e; gs2l=gi2l; sh2=gh2; fgl2=1;
    if (h1 == h2)
-   {
      gluetorast();
-     goto shiftboth;
-   }
  }
  else
    gluetorast();   // glue from latches
  if ((y1 == n1) && (y2 == n2))
-   goto end;
+   break;
  // shift 1st or 2nd or both
  if (h1 < h2)
  {                 /* left line's interval is upper than right one's */
    if (y1 < n1)
    {
-     gosh1:
-     h1++; y1++; int1++;
-     fgl1=0;
-     goto compl_;
+     shift1();
+     continue;
    }
    if (fgl1)
-     goto end;
+     break;
    if (y2 < n2)
-   {
-     h2++; y2++; int2++;
-     fgl2=0;
-   }
-   goto compl_;
+     shift2();
+   continue;
  }
  if (h2 < h1)                          // left line's interval is upper
  {                                //     than right one's
    if (y2 < n2)
    {
-     gosh2:
-     h2++; y2++; int2++;
-     fgl2=0;
-     goto compl_;
+     shift2();
+     continue;
    }
    if (fgl2)
-     goto end;
+     break;
    if (y1 < n1)
-   {
-     h1++; y1++; int1++;
-     fgl1=0;
-   }
-   goto compl_;
+     shift1();
+   continue;
  }
 				       // h1 == h2
-shiftboth:
- if ((y1 == n1) && (y2 == n2))
-   goto end;
  if ((y1 < n1) && (y2 < n2))           // may shift both
  {
    b=int1->e + c1lc - rastlc - 1;
@@ -317,34 +298,27 @@ shiftboth:
    if (b < B)                           // 1-st then 2-nd
    {
      if (wb > b)                         // 1-st will be closer
-       goto gosh1;
+       { shift1(); continue; }
      if (wA < A)                         // 2-nd will be closer
-       goto gosh2;
+       { shift2(); continue; }
    }
    else
    {
      if (wB > B)                         // 2-st will be closer
-       goto gosh2;
+       { shift2(); continue; }
      if (wa < a)
-       goto gosh1;
+       { shift1(); continue; }
    }
  }
  if (y1 < n1)                          // left could be shifted
- {
-   h1++; y1++; int1++;
-   fgl1=0;
- }
+   shift1();
  if (fgl1)
-   goto end;
+   break;
  if (y2 < n2)                          // right could be shifted
- {
-   h2++; y2++; int2++;
-   fgl2=0;
- }
+   shift2();
  if (fgl2)
-   goto end;
- goto glubl;
-end:
+   break;
+ }
  gluetorast();
 }
 
@@ -427,7 +401,7 @@ static int16_t glueable()
  switch(dh)                            // dh - distance (in rows)
   {			               //    between two intervals
   case 3:
-   if (pass==2) goto ret03;
+   if (pass==2) break;
    gh1=lh-1;
    gh2=lh-2;
    gi1l=1;
@@ -442,12 +416,9 @@ static int16_t glueable()
     gi1l=gi2l=gi1e-MAX(a,A);
     return(1);
     }
-   ret03:
-   gh1=0;
-   gh2=0;
-   return(0);
+   break;
   case 2:
-   if (pass==2) goto ret02;
+   if (pass==2) break;
    gh1=lh-1;
    gi1l=1;
    if (b == A-2) { gi1e=A;             return(1);}
@@ -462,10 +433,7 @@ static int16_t glueable()
     gi1l=gi1e-MAX(a,A);
     return(1);
     }
-   ret02:
-   gh1=0;
-   gh2=0;
-   return(0);
+   break;
   case 1:
    gh1=lh-1;
    gh2=lh;
@@ -475,22 +443,19 @@ static int16_t glueable()
      if (arg_dist == 2)
      { int16_t wm;
        if ((n1 < (wm=maxh-2)) || (n2 < wm))  // not a full height fragments
-         goto ret01;
+         break;
      }
      if (b == A-5) { gi1e=A-2; gi2e=A;   gi1l=2; gi2l=2; return(1);}
      if (b == A-4) { gi1e=A-2; gi2e=A;   gi1l=1; gi2l=2; return(1);}
      if (a == B+4) { gi1e=B+4; gi2e=B+3; gi1l=1; gi2l=2; return(1);}
      if (a == B+5) { gi1e=B+5; gi2e=B+3; gi1l=2; gi2l=2; return(1);}
-     goto ret01;
+     break;
    }
    if (b == A-3) { gi1e=A-1; gi2e=A;   gi2l=1; return(1);}
    if (b == A-2) { gi1e=A;                     return(1);}
    if (a == B+2) { gi1e=B+2;                   return(1);}
    if (a == B+3) { gi1e=B+3; gi2e=B+2; gi2l=1; return(1);}
-   ret01:
-   gh1=0;
-   gh2=0;
-   return(0);
+   break;
   case 0:
    gh1=lh;
    if ((pass==2) && ((h1==0) || (h1==maxh)))
@@ -498,23 +463,23 @@ static int16_t glueable()
      if (arg_dist == 2)
      { int16_t wm;
        if ((n1 < (wm=maxh-2)) || (n2 < wm))  // not a full height fragments
-         goto ret01;
+         break;
      }
      if (b == A-5) { gi1e=A-2; gi2e=A;   gi1l=2; gi2l=2; return(1);}
      if (b == A-4) { gi1e=A-2; gi2e=A;   gi1l=1; gi2l=2; return(1);}
      if (a == B+4) { gi1e=B+4; gi2e=B+3; gi1l=1; gi2l=2; return(1);}
      if (a == B+5) { gi1e=B+5; gi2e=B+3; gi1l=2; gi2l=2; return(1);}
-     goto ret00;
+     break;
    }
    if (b == A-3) { gi1e=A;   gi1l=2;   return(1);}
    if (b == A-2) { gi1e=A;   gi1l=1;   return(1);}
    if (a == B+2) { gi1e=B+2; gi1l=1;   return(1);}
    if (a == B+3) { gi1e=B+3; gi1l=2;   return(1);}
-   ret00:
-   gh1=0;
-   gh2=0;
-   return(0);
+   break;
   default :
    return(0);	                       // nonglueable
   }
+ gh1=0;
+ gh2=0;
+ return(0);
  }

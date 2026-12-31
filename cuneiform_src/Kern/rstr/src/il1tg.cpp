@@ -197,11 +197,9 @@ void il1 ()
     snap_newpass ('c');
     C = cell_f ();
     total_num_let = 0;
-loop:;
-    C = C -> next;
-    if (C -> next != NULL)
+    for (C = C -> next; C -> next != NULL; C = C -> next)
     {
-    if (not_letter(C)) goto loop;
+    if (not_letter(C)) continue;
         total_num_let++;
         oacell  (C);
         eccell  (C);
@@ -225,7 +223,6 @@ loop:;
           C->vers[i].let = SERB_J;
       }
    }
-        goto    loop;
     }
 }
 
@@ -267,6 +264,45 @@ int16_t was_a = (let_sans_acc[C->vers[0].let] == 'a')?1:0;
 		}
 }
 
+// The letter that has the accent; 0: it is not 'a' or 'o'.
+static uchar accent_base( uchar let )
+{
+    switch  ( let )
+    {
+        case    a_left_accent :
+            // Конфликтный код 07.09.2000 E.P.
+            if (is_cen_language(language) ||
+                is_baltic_language(language) // 17.07.2001 E.P.
+               )
+                return 0;
+            return 'a';
+
+        case    a_right_accent:
+        case    a_roof_accent :
+            // Конфликтные коды 07.09.2000 E.P.
+            if (is_baltic_language(language)) // 17.07.2001 E.P.
+                return 0;
+            return 'a';
+
+        case    a_2dot_accent :
+            return 'a';
+
+        case    o_left_accent :
+            // Конфликтный код 07.09.2000 E.P.
+            if (is_cen_language(language) ||
+                is_baltic_language(language)
+               )
+                return 0;
+            return 'o';
+
+        case    o_right_accent:
+        case    o_roof_accent :
+        case    o_2dot_accent :
+            return 'o';
+    }
+    return 0;
+}
+
 static int16_t oa_accent_removing( cell *srC )
 {
 int16_t        new_nvers, i, ret_code;
@@ -280,61 +316,16 @@ version    *wpv;
         new_nvers = srC->nvers;
         for ( i = 0; i < srC->nvers; i++ )
         {
-            switch  ( srC->vers[i].let )
+            const uchar base = accent_base( srC->vers[i].let );
+            const uchar bit  = base == 'a' ? A_ACCENT : base == 'o' ? O_ACCENT : 0;
+            if  ( base && (flag & bit) )
+                new_nvers --;
+            else
             {
-                case    a_left_accent :
-					// Конфликтный код 07.09.2000 E.P.
-					if (is_cen_language(language) ||
-						is_baltic_language(language) // 17.07.2001 E.P.
-					   )
-						goto default_case;
-
-                case    a_right_accent:
-                case    a_roof_accent :
-					// Конфликтные коды 07.09.2000 E.P.
-					if (is_baltic_language(language)) // 17.07.2001 E.P.
-						goto default_case;
-
-                case    a_2dot_accent :
-                {
-                    if  ( (flag & A_ACCENT) == 0 )
-                    {
-                        wpv->let = 'a';
-                        wpv->prob = srC->vers[i].prob;
-                        wpv++;
-                        flag |= A_ACCENT;
-                    }
-                    else
-                        new_nvers --;
-                    break;
-                }
-                case    o_left_accent :
-					// Конфликтный код 07.09.2000 E.P.
-					if (is_cen_language(language) ||
-						is_baltic_language(language)
-					   )
-						goto default_case;
-
-                case    o_right_accent:
-                case    o_roof_accent :
-                case    o_2dot_accent :
-                {
-                    if  ( (flag & O_ACCENT) == 0 )
-                    {
-                        wpv->let = 'o';
-                        wpv->prob = srC->vers[i].prob;
-                        wpv++;
-                        flag |= O_ACCENT;
-                    }
-                    else
-                        new_nvers --;
-                    break;
-                }
-                default:
-default_case:
-                        wpv->let = srC->vers[i].let;
-                        wpv->prob = srC->vers[i].prob;
-                        wpv++;
+                wpv->let = base ? base : srC->vers[i].let;
+                wpv->prob = srC->vers[i].prob;
+                wpv++;
+                flag |= bit;
             }
         }
         if ( flag == (A_ACCENT + O_ACCENT) )
@@ -395,10 +386,9 @@ static void NHcell (cell *C)
         else
           rot = MIN ( vrot [box_st.SBOX.dens / 4], 17 );  // the treshold of the density
         if (!rot)
-          {
-             NHdiff( C );              // differ N and H by usual way
-             goto NHRet;
-          }
+          NHdiff( C );              // differ N and H by usual way
+        else
+        {
         // the density is large enough - use sheving
         memcpy (&c, C, sizeof (c));
  // !!!!! boldshave deletes the cell and creates it;
@@ -420,7 +410,7 @@ static void NHcell (cell *C)
         if (C->flg & (c_f_bad | c_f_let))
           adjust_links ( C );
         memcpy (&(C -> nvers), sv, sizeof (C -> nvers) + sizeof(C -> vers));
-NHRet: ;
+        }
     }
 }
 
@@ -493,10 +483,11 @@ int16_t pnl, wd, op;
                                       // box votes contra 'G'
              wc = 'G';
              op = 3;
-             goto CGR_ApplayPenalty;
            }
-          else     goto CGR_Ret;    // no decision - nothing to change
+          else     return;    // no decision - nothing to change
          }
+        else
+         {
         wbot = box_st.SBOX.matrBOX.vect[10] + box_st.SBOX.matrBOX.vect[11] +
                box_st.SBOX.matrBOX.vect[13] + box_st.SBOX.matrBOX.vect[14];
         wup  = box_st.SBOX.matrBOX.vect[1] + box_st.SBOX.matrBOX.vect[2] +
@@ -515,12 +506,11 @@ int16_t pnl, wd, op;
           wc = 'G';
           op = 2;
          }
-CGR_ApplayPenalty:
+         }
         pnl &= 0xfffe;                   // penalty has to be even
         if ( pnl > 250 ) pnl = 250;      // "normalize" penalty
         cell_bonus_let ( C, wc, (int16_t)(-pnl) );  // apply penalty
         sort_vers( C );
-CGR_Ret: ;
     }
 }
 
@@ -569,13 +559,13 @@ static void TYrecog ()
 
 // test the top abris ( hist[9] ) against flatness
 
-    if ( dx < 5 )  goto TY_noshift;
-    if ( dy < 20 ) goto TY_noshift;
-    jmp   = MAX( dy / 20, 1 );   // set admissible jump of top abris
-    shift = dx >> 2;             // set shift from any side 1/4 of width
-    from  = shift;
-    to    = dx - shift;
-TY_noshift:
+    if ( dx >= 5 && dy >= 20 )
+    {
+      jmp   = MAX( dy / 20, 1 );   // set admissible jump of top abris
+      shift = dx >> 2;             // set shift from any side 1/4 of width
+      from  = shift;
+      to    = dx - shift;
+    }
     rc = hole_in_func( hist[9], from, to, jmp );
     if ( ! rc )
       TYprop |= 1;
@@ -712,11 +702,8 @@ static Bool fill (puchar func, int16_t from, int16_t to, int16_t percent)
     else                                                    return FALSE;
 }
 
-static void oarecog(cell *C)
-//
-//	This procedure recognizes given raster with assumption
-//	that it represents o and a (Avant-Garde).
-//
+// The first choice of oarecog.
+static void oa_by_shape(cell *C)
 {
     int16_t d;
     strcpy (recog_res, "");
@@ -725,13 +712,13 @@ static void oarecog(cell *C)
     oaprop  = 0;
 
     if (!((C->font|C->font_new)&c_fp_it) && not_AvanGard_a())
-     {strcat(recog_res,"a"); goto fin;}
+     {strcat(recog_res,"a"); return;}
 
     if (vertsym (1))
     {
         strcat (recog_res, "o");
         oaprop = 1;
-        goto fin;
+        return;
     }
     d = 1;
     if ( status_st.fax1x2 ) d = 0;
@@ -739,7 +726,7 @@ static void oarecog(cell *C)
     {
         strcat (recog_res, "a");
         oaprop = 2;
-        goto fin;
+        return;
     }
 
 /*---------	Additional check for italic 'a'		-----------*/
@@ -750,14 +737,14 @@ static void oarecog(cell *C)
 	strcat (recog_res, "a");
 	oaprop=9;
 	if ((C->cg_flag & c_cg_cutr) == 0)
-		if (hist[4][dy-d] >= hist[4][dy-d+1])		goto fin;
+		if (hist[4][dy-d] >= hist[4][dy-d+1])		return;
     }
 /*---------------*/
     if (valley (funcs [2], (int16_t)(dy * 6 / 100), (int16_t)(dy * 94 / 100), 100))
     {
         strcat (recog_res, "o");
         oaprop = 3;
-        goto fin;
+        return;
     }
     if (!fill (funcs [2], (int16_t)(dy * 6 / 100), (int16_t)(dy * 3 / 10), 45))
     // funcs[2] - right abris (the distances from right side to first black point)
@@ -767,14 +754,14 @@ static void oarecog(cell *C)
 	{
 	     strcat (recog_res, "o");
 	     oaprop = 4;
-	     goto fin;
+	     return;
 	}
     }
     if (centrsym (1))
     {
         strcat (recog_res, "o");
         oaprop = 5;
-        goto fin;
+        return;
     }
 /*  this check is wrong or useless - L.D. 09/28/92
      (except I9/20/17 and I7/19/7);
@@ -783,10 +770,18 @@ static void oarecog(cell *C)
         strcat (recog_res, "a");
         oaprop = 6;
      printf("%3d |%3d   \n",line_number+1, total_num_let);
-        goto fin;
+        return;
     }
 */
-fin:;
+}
+
+static void oarecog(cell *C)
+//
+//	This procedure recognizes given raster with assumption
+//	that it represents o and a (Avant-Garde).
+//
+{
+    oa_by_shape(C);
     bon_a = 0;
     if (strlen (recog_res) > 0 && !strchr (recog_res, 'a'))
     {
@@ -1062,7 +1057,7 @@ static void ecrecog ()
     {
         strcat (recog_res, "e");
         ecprop = 1;
-        goto fin;
+        return;
     }
 
     jump = MAX ( dy / 10, 1 ) - 1;
@@ -1086,23 +1081,23 @@ static void ecrecog ()
                 strcat (recog_res, "ce");
                 mon_c -= 20;
                 ecprop = 20;
-                goto fin;
+                return;
             }
             strcat (recog_res, "c");
             ecprop = 2;
-            goto fin;
+            return;
         }
         case    FH_Y_FILLED:
         {
                 strcat (recog_res, "e");
                 ecprop = 22;
-                goto fin;
+                return;
         }
         case    FH_NO_IDEA:
         {
             strcat (recog_res, "ce");
             ecprop = 222;
-            goto fin;
+            return;
         }
       }
     }
@@ -1130,14 +1125,14 @@ static void ecrecog ()
             ecprop = 33;
      /* printf("'e': %3d |%3d   \n",line_number+1, total_num_let);    */
         }
-        goto fin;
+        return;
     }
     if (n1 - n2 < 0)
     {
         strcat (recog_res, "e");
         ecprop = 3;
   /*   printf("'c': %3d |%3d   \n",line_number+1, total_num_let); */
-        goto fin;
+        return;
     }
 
     if (n1 == n2 + 1)
@@ -1154,13 +1149,11 @@ static void ecrecog ()
           mon_c -= ( PNL_C * (jump + 1) ) / n2;
           ecprop = 44;
         }
-        goto fin;
+        return;
     }
 
     strcat (recog_res, "e");
     ecprop = 5;
-    goto fin;
-fin:;
 }
 
 static uchar filled_head()
