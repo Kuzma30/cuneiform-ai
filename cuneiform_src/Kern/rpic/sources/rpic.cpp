@@ -431,25 +431,10 @@ RPIC_FUNC(Bool32) RPIC_SearchPictures (CCOM_handle hCCOM, CCOM_handle hCCOM_big,
 			nComps++;
 			pHystogram[comp->h]++;
 		}
-		if( comp->scale < 1 )
-			goto lNextComp_big;
-			/*
-			if( comp->cs == 255)
-			{
-			comp->type = CCOM_CH_LETTER;
-			goto lNextComp;
-			}
-		*/
-		if( IsNotGoodComp(pInfo, comp) )
-		{
-			goto lNextComp_big;
-		}
+		if( comp->scale >= 1 && !IsNotGoodComp(pInfo, comp) )
+			AddPic(*comp);
 
-		AddPic(*comp);
-
-lNextComp_big:
 		comp = CCOM_GetNext(comp,NULL);
-
 	}
 //end stepa_am
 
@@ -463,25 +448,8 @@ lNextComp_big:
 			nComps++;
 			pHystogram[comp->h]++;
 		}
-		if( /*comp->scale < */1 )
-			goto lNextComp;
-			/*
-			if( comp->cs == 255)
-			{
-			comp->type = CCOM_CH_LETTER;
-			goto lNextComp;
-			}
-		*/
-		if( IsNotGoodComp(pInfo, comp) )
-		{
-			goto lNextComp;
-		}
-
-		AddPic(*comp);
-
-lNextComp:
+		// (these are only counted: a picture is made of the big ones)
 		comp = CCOM_GetNext(comp,NULL);
-
 	}
 
 

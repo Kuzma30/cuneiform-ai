@@ -69,99 +69,49 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 ////////////////////////////////////////////////////////////////////////////////
+static Bool32 IsInsideOfPicture(const CCOM_comp *comp)
+{
+	for(uint32_t i=0; i<nPics; i++)
+	{
+		if ( (comp->upper >= pPics[i].upper)&&
+			 (comp->left >= pPics[i].left)&&
+			 (comp->upper + comp->h < pPics[i].upper + pPics[i].h)&&
+			 (comp->left + comp->w <= pPics[i].left + pPics[i].w))
+		{
+			return TRUE;
+		}
+	}
+	return FALSE;
+}
+////////////////////////////////////////////////////////////////////////////////
+// Adds the components of the area, which are not in a picture: Result1 - of
+// about the given height, Result2 - of about a third of it
+static void CountCompsOfArea(CCOM_handle hCCOM, const Rect32 &rect, int32_t Height, uint32_t *Result1, uint32_t *Result2)
+{
+	for(CCOM_comp *comp = CCOM_GetFirst(hCCOM,NULL); comp; comp = CCOM_GetNext(comp,NULL))
+	{
+		if(comp->h < Height/6 || comp->h > Height*1.5)
+			continue;
+		if(comp->upper < rect.top || comp->left < rect.left ||
+		   comp->upper + comp->h > rect.bottom || comp->left + comp->w > rect.right)
+			continue;
+		if(IsInsideOfPicture(comp))
+			continue;
+
+		if((comp->h > Height*0.5)&&(comp->h < Height*1.5))
+			(*Result1)++;
+		else if((comp->h > Height/3*0.5)&&(comp->h < Height/3*1.5))
+			(*Result2)++;
+	}
+}
+////////////////////////////////////////////////////////////////////////////////
 Bool32 CheckAreaForComps(CCOM_handle hCCOM, CCOM_handle hCCOM_big, Rect32 rect, int32_t Height, uint32_t *Result1, uint32_t *Result2)
 {
-	CCOM_comp * comp;
-	uint32_t i;
-	comp =  NULL;
-
-
-	Handle MainWindowD=NULL;
-    MainWindowD=NULL;
-    if(!MainWindowD)
-       MainWindowD=NULL;
-
-
 	*Result1 = 0;
 	*Result2 = 0;
 
-
-//stepa_am
-comp = CCOM_GetFirst(hCCOM_big,NULL);
-	while (comp)
-	{
-		if(comp->h < Height/6) goto lNextComp_big;
-		if(comp->h > Height*1.5) goto lNextComp_big;
-		if(comp->upper < rect.top) goto lNextComp_big;
-		if(comp->left < rect.left) goto lNextComp_big;
-		if(comp->upper + comp->h > rect.bottom) goto lNextComp_big;
-		if(comp->left + comp->w > rect.right) goto lNextComp_big;
-		if((comp->h < Height/3 )&&(comp->upper < rect.top))goto lNextComp_big;
-		for(i=0; i<nPics; i++)
-		{
-			if ( (comp->upper >= pPics[i].upper)&&
-				 (comp->left >= pPics[i].left)&&
-				 (comp->upper + comp->h < pPics[i].upper + pPics[i].h)&&
-				 (comp->left + comp->w <= pPics[i].left + pPics[i].w))
-			{
-				goto lNextComp_big;
-			}
-		}
-
-		if((comp->h > Height*0.5)&&(comp->h < Height*1.5))
-		{
-			(*Result1)++;
-			goto lNextComp_big;
-		}
-
-		if((comp->h > Height/3*0.5)&&(comp->h < Height/3*1.5))
-		{
-			(*Result2)++;
-			goto lNextComp_big;
-		}
-
-lNextComp_big:
-		comp = CCOM_GetNext(comp,NULL);
-	}
-//end stepa_am
-
-	comp = CCOM_GetFirst(hCCOM,NULL);
-	while (comp)
-	{
-		if(comp->h < Height/6) goto lNextComp;
-		if(comp->h > Height*1.5) goto lNextComp;
-		if(comp->upper < rect.top) goto lNextComp;
-		if(comp->left < rect.left) goto lNextComp;
-		if(comp->upper + comp->h > rect.bottom) goto lNextComp;
-		if(comp->left + comp->w > rect.right) goto lNextComp;
-		if((comp->h < Height/3 )&&(comp->upper < rect.top))goto lNextComp;
-		for(i=0; i<nPics; i++)
-		{
-			if ( (comp->upper >= pPics[i].upper)&&
-				 (comp->left >= pPics[i].left)&&
-				 (comp->upper + comp->h < pPics[i].upper + pPics[i].h)&&
-				 (comp->left + comp->w <= pPics[i].left + pPics[i].w))
-			{
-				goto lNextComp;
-			}
-		}
-
-		if((comp->h > Height*0.5)&&(comp->h < Height*1.5))
-		{
-			(*Result1)++;
-			goto lNextComp;
-		}
-
-		if((comp->h > Height/3*0.5)&&(comp->h < Height/3*1.5))
-		{
-			(*Result2)++;
-			goto lNextComp;
-		}
-
-lNextComp:
-		comp = CCOM_GetNext(comp,NULL);
-	}
-
+	CountCompsOfArea(hCCOM_big, rect, Height, Result1, Result2);
+	CountCompsOfArea(hCCOM, rect, Height, Result1, Result2);
 
 	return TRUE;
 }
