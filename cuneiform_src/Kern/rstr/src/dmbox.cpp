@@ -964,6 +964,12 @@ retpt:
 
 thread_local static int16_t sv_w, sv_h, sv_r, sv_c, sv_mr, sv_mc, sv_dens;
 thread_local static int16_t sc_w, sc_h, sc_r, sc_c, sc_mr, sc_mc, sc_dens;
+// The second pass reads a line the same whatever was read before it (new_cell):
+// dens_to_cell may give what no letter of the line has set.
+void SBOX_newline()
+ { sv_w=sv_h=sv_r=sv_c=sv_mr=sv_mc=sv_dens=0;
+   sc_w=sc_h=sc_r=sc_c=sc_mr=sc_mc=sc_dens=0;
+ }
 void SBOX_to_static()
  { sv_r=box_st.SBOX.up_row;
    sv_c=box_st.SBOX.left_col;

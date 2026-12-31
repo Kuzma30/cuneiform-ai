@@ -96,6 +96,9 @@ thread_local static char glob_diff;
 thread_local static char glob_dflg;
 thread_local static char wch[80];
 thread_local static char madeBOX;
+// The second pass reads a line the same whatever was read before it (new_cell):
+// the mark of the last letter decides about a wide one.
+void madeBOX_newline() { madeBOX=0; }
 #ifdef NEW_TM    //10.4.95
  static int16_t TM_suspect(int16_t position, cell *c);
 #endif

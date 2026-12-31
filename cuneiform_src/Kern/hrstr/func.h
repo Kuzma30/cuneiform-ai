@@ -263,6 +263,8 @@ int16_t dmiBOX(cell *, s_glue *, int16_t);
 servBOX *make_broken_raster(s_glue *, int16_t);
 int16_t crecell(cell *, s_glue *, int16_t);
 int16_t crepat(cell *, s_glue *, int16_t, int16_t);
+void SBOX_newline();
+void madeBOX_newline();
 void SBOX_to_static();
 void SBOX_to_GL(s_glue *);
 void GL_to_SBOX(s_glue *);

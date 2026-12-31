@@ -148,6 +148,7 @@ static void boxes_to_line() {
 		n = (bp->boxptr - sizeof(BOX)) / sizeof(BOXINT);
 		goto cont_box;
 	}
+	ip->e = 0;	// (not what the pool had there before)
 	(ip++)->l = 0;
 	lnp->lth = (puchar) ip - (puchar) lnp;
 	lnp->h = (lnp->lth - sizeof(*lnp) - sizeof(*ip)) / sizeof(*ip);

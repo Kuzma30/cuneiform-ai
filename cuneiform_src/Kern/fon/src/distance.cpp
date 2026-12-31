@@ -777,6 +777,13 @@ static int16_t CheckLetter(int16_t w, int16_t h, uchar *buf, uchar *bufrazmaz,
 ///////////////////////
 thread_local static uchar buf[REC_MAX_RASTER_SIZE];
 thread_local static uchar bufrazmaz[REC_MAX_RASTER_SIZE];
+// DistWeletRazmaz looks a byte past a row when the cluster is wider: after the
+// last row there was what the raster before had left.
+static void clear_after(uchar *razmaz, int xbit, int yrow) {
+	const int end = ((xbit + 9) >> 3) * (yrow + 2);
+	if (end < REC_MAX_RASTER_SIZE)
+		memset(razmaz + end, 0, MIN(16, REC_MAX_RASTER_SIZE - end));
+}
 static uchar const mask0[8] = { 255, 128, 192, 224, 240, 248, 252, 254 };
 //////////////
 int16_t RecogClu(uchar *rast, int16_t xbyte, int16_t xbit, int16_t yrow, RECRESULT *recres,
@@ -803,6 +810,7 @@ int16_t RecogClu(uchar *rast, int16_t xbyte, int16_t xbit, int16_t yrow, RECRESU
 	else
 #endif
 	Razmaz2(buf, bufrazmaz, xbit, yrow, 0, POROG_ANGLES);
+	clear_after(bufrazmaz, xbit, yrow);
 
 	if (porog < 0)
 		porog = MIN(50, xbit + yrow + 4);
@@ -874,6 +882,7 @@ int16_t CheckClu(uchar *rast, int16_t xbyte, int16_t xbit, int16_t yrow, FONBASE
 	else
 #endif
 	Razmaz2(buf, bufrazmaz, xbit, yrow, 0, (int16_t) POROG_ANGLES);
+	clear_after(bufrazmaz, xbit, yrow);
 
 	//porog=MAX(xbit,yrow);
 	porog = MIN(50, xbit + yrow);

@@ -63,7 +63,7 @@ level	page_num	block_num	par_num	line_num	word_num	left	top	width	height	conf	te
 5	1	1	1	5	11	872	121	92	15	96	froze,
 5	1	1	1	5	12	978	121	52	13	78	the
 4	1	1	1	6	0	67	144	901	16	-1	
-5	1	1	1	6	1	67	144	98	13	0	vrheel
+5	1	1	1	6	1	67	144	98	13	99	wheel
 5	1	1	1	6	2	179	144	140	16	99	stopped,
 5	1	1	1	6	3	334	144	60	13	99	and
 5	1	1	1	6	4	407	144	52	13	80	the

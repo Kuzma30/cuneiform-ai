@@ -369,6 +369,8 @@ void pass3(CSTR_line ln,CSTR_line lout)
         { // some init
         rcm_st.pass4_in = TRUE;
         p2_init();  //init data for second pass
+        SBOX_newline();
+        madeBOX_newline();
         pass2=0; // safe init
         }
 
