@@ -119,10 +119,14 @@ int16_t events_recog_rt()
  make_raster();
  c_rastror (work_raster, work_raster_1, wcomp.w, wcomp.h);
  mn = c_locomp(work_raster_1,(wcomp.h+7)/8,wcomp.w,0,-((-wcomp.h) & 7));
- if (mn == NULL || mn->mnnext!=NULL )  // Oleg : 20-01-1999 : mnnext can be zero.
-    goto no_answer;                       // for case recog external LP-represenation
- if (mn->mnlines > NET_COMPONENT)
-  {if (net_comp(mn) > NET_COMPONENT) goto no_answer;}
+ if (mn == NULL || mn->mnnext!=NULL ||  // Oleg : 20-01-1999 : mnnext can be zero.
+                                        // for case recog external LP-represenation
+     (mn->mnlines > NET_COMPONENT && net_comp(mn) > NET_COMPONENT))
+  {
+   rest_rot_comp();
+   rec_ptr = start_rec;
+   return 0;
+  }
 
  ev_rt_num_ln = MIN(mn->mnlines,15);
  main_number_ptr = mn; boxes_account();
@@ -134,21 +138,11 @@ int16_t events_recog_rt()
     {
     n = first_var();
     if (n <= 0)
-        goto no_vers;
+      {
+        rec_ptr = start_rec;
+        return 0;
+      }
     }
-if(0)
- { // 12-09-2000 Неправильно сгенерировалась таблица Эвент
-	 int i;
-	 for(i=0;i<n;i++)
-	 {
-		 if( seek_responce[i]==0 )
-		 {
-			memmove(seek_responce+i,seek_responce+i+1,n-i-1);
-			n--;
-			i--;
-		 }
-	 }
-	}
 
  k=0;a=b=start_rec; while (a != rec_ptr)
   {
@@ -164,28 +158,74 @@ if(0)
  /*** AL 940112 ***   VERIFY WITH AT  ****/
  rec_ptr = b;
  ev_lang_filter();
- n = (b=rec_ptr) - start_rec;
- if (n==0) goto no_vers;  /***     AL 940112 ***/
- //snap_keep(snap_vers,(uchar*)start_rec,n);
- return n;
+ return rec_ptr - start_rec;
+}
 
-no_answer:
- rest_rot_comp();
-no_vers:
- rec_ptr = start_rec;
- //snap_keep (snap_vers,NULL,0);
- return 0;
+// The event of the line that starts in the box bp; bp becomes its last box.
+// false: the line does not count.
+static bool line_event(BOX *&bp)
+{
+ int16_t x, y;
+ LNSTRT *lp = (LNSTRT *) ((uchar*)bp + sizeof(BOX));
+ BOXINT *ip;
+ bool free_beg = (bp->boxflag & (BOXFREEBEG - BOXBEG)) != 0;
+
+ if (bp->boxptr <= sizeof(BOX) + sizeof(LNSTRT) + sizeof(BOXINT) + 2)
+  {
+   VAR *vs = vp;
+   bool one_point = bp->boxptr <= sizeof(BOX) + sizeof(LNSTRT) + 2;
+   if (one_point && (bp->boxflag & (BOXFREEBEG + BOXFREEEND - BOXBEG - BOXEND)))
+    {
+     evline[0]--;
+     if (free_beg) evline[1]--;
+     if (bp->boxflag & (BOXFREEEND - BOXEND)) evline[2]--;
+     return false;
+    }
+   if (one_point || free_beg)
+     { y = lp->y; x = lp->x - (lp->l+1)/2; }
+   else
+     { y = bp->boxey; x = bp->boxex - (bp->boxel+1)/2; }
+   vp->ln++;
+   upper_row(y); upper_col(x);
+   ev += ev>>4;
+   while (vs != vp) {vs->add += vs->add >> 4; vs++;}
+   return true;
+  }
+
+//	Long lines
+
+ vp->ln++;
+
+ upper_row (lp->y);
+ if (free_beg)  x = lp->x - (lp->l + 1)/2;
+ else  { ip = (BOXINT *)(lp+1);  x = lp->x + ip->d - (ip->l + 1)/2; }
+ upper_col (x);
+
+ ip = (BOXINT *)((uchar*)bp + bp->boxptr);
+ while ((bp->boxflag & BOXEND) == 0)
+  {
+   x = (ip-1)->l; bp = bp->boxnext;
+   ip = (BOXINT *)((uchar*)bp + bp->boxptr);
+  }
+
+ if (bp->boxflag & (BOXFREEEND - BOXEND))
+  { x = bp->boxex - (bp->boxel + 1)/2; }
+ else
+  {
+   if (bp->boxptr > sizeof(BOX) + sizeof(BOXINT) + 2)
+    x = (((BOXINT *)((uchar*)ip -1)) - 2)->l;
+   x = bp->boxex - (((BOXINT *)((uchar*)ip -1)) - 1)->d - (x+1)/2;
+  }
+ lower_row(bp->boxey); lower_col(x);
+ return true;
 }
 
 static void ev_vector_cnt()
 {
- int16_t n, nd, x, y;
+ int16_t n, nd;
  uchar* ep;
  MN *mn;
  BOX *bp;
- LNSTRT *lp;
- VAR *vs;
- BOXINT *ip;
 
  evrow_b1 = (wcomp.h + 3)/4; evrow_b2 = wcomp.h - evrow_b1;
  n = wcomp.w%5; nd = wcomp.w/5;
@@ -197,66 +237,20 @@ static void ev_vector_cnt()
  mn = main_number_ptr;
  evline[0] = mn->mnlines; evline[1] = mn->mnbegs; evline[2] = mn->mnends;
 
- ep = evline+4; vp = evvars; evvars[0].ln = 0; bp = boxchain;
+ ep = evline+4; vp = evvars; evvars[0].ln = 0;
 
-loop:
- lp = (LNSTRT *) ((uchar*)bp + sizeof(BOX));
- if (bp->boxptr <= sizeof(BOX) + sizeof(LNSTRT) + sizeof(BOXINT) + 2)
+ for (bp = boxchain; ; bp = bp->boxnext)
   {
-   vs = vp;
-   if (bp->boxptr <= sizeof(BOX) + sizeof(LNSTRT) + 2)
-    {
-     if (bp->boxflag & (BOXFREEBEG + BOXFREEEND - BOXBEG - BOXEND))
-      {
-       evline[0]--;
-       if (bp->boxflag & (BOXFREEBEG - BOXBEG)) evline[1]--;
-       if (bp->boxflag & (BOXFREEEND - BOXEND)) evline[2]--;
-       goto skip;
-      }
-     else
-      {
-bybeg:       y = lp->y; x = lp->x - (lp->l+1)/2; goto double_lab;
-      }
-    }
-   else
-    {
-     if (bp->boxflag & (BOXFREEBEG - BOXBEG)) goto bybeg;
-     y = bp->boxey; x = bp->boxex - (bp->boxel+1)/2;
-double_lab:
-      vp->ln++;
-      upper_row(y); upper_col(x);
-      ev += ev>>4;
-      while (vs != vp) {vs->add += vs->add >> 4; vs++;} goto next_line;
-    }
+   if (line_event(bp)) *(ep++) = ev;
+   if (bp == dl_last_in_chain) break;
   }
-
-//	Long lines
-
- vp->ln++;
-
- upper_row (lp->y);
- if (bp->boxflag & (BOXFREEBEG - BOXBEG))  x = lp->x - (lp->l + 1)/2;
- else  { ip = (BOXINT *)(lp+1);  x = lp->x + ip->d - (ip->l + 1)/2; }
- upper_col (x);
-
-line_loop:
- ip = (BOXINT *)((uchar*)bp + bp->boxptr);
- if ((bp->boxflag & BOXEND) == 0)
-   { x = (ip-1)->l; bp = bp->boxnext; goto line_loop; }
-
- if (bp->boxflag & (BOXFREEEND - BOXEND))
-  { x = bp->boxex - (bp->boxel + 1)/2; }
- else
-  {
-   if (bp->boxptr > sizeof(BOX) + sizeof(BOXINT) + 2)
-    x = (((BOXINT *)((uchar*)ip -1)) - 2)->l;
-   x = bp->boxex - (((BOXINT *)((uchar*)ip -1)) - 1)->d - (x+1)/2;
-  }
- lower_row(bp->boxey); lower_col(x);
-
-next_line:	*(ep++) = ev;
-skip:		if (bp != dl_last_in_chain) {bp = bp->boxnext; goto loop;}
  evendvar = vp;
+}
+
+// The event is at a border of its zone: ev + add is possible as well.
+static void event_variant(int16_t add)
+{
+ vp->add = add; (vp+1)->ln = vp->ln; vp++;
 }
 
 static void upper_row(int16_t row)
@@ -264,93 +258,69 @@ static void upper_row(int16_t row)
  if (row >= evrow_b2)
   {
    ev = 2*16*5;
-   if (row == evrow_b2)  { vp->add = -16*5; (vp+1)->ln = vp->ln; vp++; }
+   if (row == evrow_b2)  event_variant(-16*5);
    return;
   }
  if (row >= evrow_b1)
   {
    ev = 1*16*5;
-   if (row == evrow_b1) { vp->add = -16*5; (vp+1)->ln = vp->ln; vp++; }
-   else if (row+1 == evrow_b2) { vp->add = 16*5; (vp+1)->ln = vp->ln; vp++;}
+   if (row == evrow_b1) event_variant(-16*5);
+   else if (row+1 == evrow_b2) event_variant(16*5);
    return;
   }
  ev = 0;
- if (row+1 == evrow_b1) { vp->add = 16*5; (vp+1)->ln = vp->ln; vp++;}
+ if (row+1 == evrow_b1) event_variant(16*5);
  return;
+}
+
+// The column zone of an event, 0...4, comes into ev times unit.
+static void col_event(int16_t col, int16_t unit)
+{
+ int16_t zone, variant = 0;     // variant: the zone next to it
+ if (col >= evcol_b2)
+  {
+   if (col == evcol_b2)      { zone = 2; variant = -1; }
+   else if (col <= evcol_b3)
+    {
+     if (col == evcol_b3)    { zone = 3; variant = -1; }
+     else                    { zone = 2; if (col+1 == evcol_b3) variant = 1; }
+    }
+   else if (col >  evcol_b4)   zone = 4;
+   else if (col == evcol_b4) { zone = 4; variant = -1; }
+   else                      { zone = 3; if (col+1 == evcol_b4) variant = 1; }
+  }
+ else if (col <= evcol_b1)
+  {
+   if (col == evcol_b1)      { zone = 1; variant = -1; }
+   else                      { zone = 0; if (col+1 == evcol_b1) variant = 1; }
+  }
+ else                        { zone = 1; if (col+1 == evcol_b2) variant = 1; }
+
+ ev += zone*unit;
+ if (variant) event_variant(variant*unit);
 }
 
 static void upper_col(int16_t col)
 {
- if (col >= evcol_b2)
-  {
-   if (col == evcol_b2) { ev += 2*16; goto var_minus; }
-   if (col <= evcol_b3)
-    {
-     if (col == evcol_b3) { ev += 3*16; goto var_minus;}
-     ev += 2*16; if (col+1 == evcol_b3) goto var_plus;
-     return;
-    }
-   if (col >  evcol_b4) { ev += 4*16; return; }
-   if (col == evcol_b4) { ev += 4*16; goto var_minus; }
-   ev += 3*16; if (col+1 == evcol_b4) goto var_plus;
-   return;
-  }
- if (col <= evcol_b1)
-  {
-   if (col == evcol_b1) { ev += 1*16; goto var_minus; }
-   if (col+1 == evcol_b1) goto var_plus;
-   return;
-  }
- ev += 1*16; if (col+1 == evcol_b2) goto var_plus;
- return;
-
-var_plus: vp->add = 1*16; (vp+1)->ln = vp->ln; vp++; return;
-var_minus: vp->add = -1*16; (vp+1)->ln = vp->ln; vp++; return;
+ col_event(col, 16);
 }
 
 static void lower_row(int16_t row)
 {
  if (row >= evrow_b1)
   {
-   if (row == evrow_b1) {ev += 1*5; goto var_minus; }
+   if (row == evrow_b1) { ev += 1*5; event_variant(-1*5); return; }
    if (row >= evrow_b2)
-    { ev += 2*5; if (row == evrow_b2) goto var_minus;  return; }
-   ev += 1*5; if (row+1 == evrow_b2) goto var_plus; return;
+    { ev += 2*5; if (row == evrow_b2) event_variant(-1*5);  return; }
+   ev += 1*5; if (row+1 == evrow_b2) event_variant(1*5);
+   return;
   }
- if (row+1 == evrow_b1) goto var_plus; return;
-
-var_plus: vp->add = 1*5; (vp+1)->ln = vp->ln; vp++; return;
-var_minus: vp->add = -1*5; (vp+1)->ln = vp->ln; vp++; return;
-
+ if (row+1 == evrow_b1) event_variant(1*5);
 }
 
 static void lower_col(int16_t col)
 {
- if (col >= evcol_b2)
-  {
-   if (col == evcol_b2) { ev += 2; goto var_minus; }
-   if (col <= evcol_b3)
-    {
-     if (col == evcol_b3) { ev += 3; goto var_minus;}
-     ev += 2; if (col+1 == evcol_b3) goto var_plus;
-     return;
-    }
-   if (col >  evcol_b4) { ev += 4; return; }
-   if (col == evcol_b4) { ev += 4; goto var_minus; }
-   ev += 3; if (col+1 == evcol_b4) goto var_plus;
-   return;
-  }
- if (col <= evcol_b1)
-  {
-   if (col == evcol_b1) { ev += 1; goto var_minus; }
-   if (col+1 == evcol_b1) goto var_plus;
-   return;
-  }
- ev += 1; if (col+1 == evcol_b2) goto var_plus;
- return;
-
-var_plus: vp->add = 1; (vp+1)->ln = vp->ln; vp++; return;
-var_minus: vp->add = -1; (vp+1)->ln = vp->ln; vp++; return;
+ col_event(col, 1);
 }
 
 thread_local extern uchar tabb[], taba[];
@@ -406,28 +376,34 @@ static int16_t first_var()
  memcpy (evline1,evline,4);
  ev1 = evline+4;
  ev2 = evline1+4; nl =1;
-var_loop:
- n = p->ln - nl;
- if (n) {nl = p->ln; memcpy (ev2,ev1,n); ev1+=n; ev2+=n;}
- *(ev2++) = *(ev1++) + p->add;
- if( evline[0]<nl )	 return -1; // OELG
- n=evline[0]-nl; if (n) memcpy (ev2,ev1,n);
- //snap_keep (snap_variation,NULL,0);
- n = seek_events(evline1);
- if (n > 0)
+ for (;;)
   {
-   if (var_answer_cnt == 0) { 	memcpy (var_answer,seek_responce,n);
-				var_answer_cnt = n; }
-   else
+   n = p->ln - nl;
+   if (n) {nl = p->ln; memcpy (ev2,ev1,n); ev1+=n; ev2+=n;}
+   *(ev2++) = *(ev1++) + p->add;
+   if( evline[0]<nl )	 return -1; // OELG
+   n=evline[0]-nl; if (n) memcpy (ev2,ev1,n);
+   //snap_keep (snap_variation,NULL,0);
+   n = seek_events(evline1);
+   if (n > 0)
     {
-     uchar* s = seek_responce;
-     while (n--) { if (memchr (var_answer,*s,var_answer_cnt) == NULL)
-			{ var_answer[var_answer_cnt++] = *s; }
-		   s++; }
+     if (var_answer_cnt == 0)
+      {
+       memcpy (var_answer,seek_responce,n);
+       var_answer_cnt = n;
+      }
+     else
+      {
+       for (uchar* s = seek_responce; n--; s++)
+        {
+         if (memchr (var_answer,*s,var_answer_cnt) == NULL)
+           var_answer[var_answer_cnt++] = *s;
+        }
+      }
     }
+   if (++p == evendvar) { seek_responce = var_answer; return var_answer_cnt; }
+   ev1 = evline+3+nl; ev2=evline1+3+nl;
   }
- if (++p == evendvar) { seek_responce = var_answer; return var_answer_cnt; }
- ev1 = evline+3+nl; ev2=evline1+3+nl; goto var_loop;
 }
 
 thread_local static c_comp rot_save;
@@ -463,34 +439,9 @@ static int16_t net_comp (MN *mn)
 void ev_lang_filter()
 {
  version *v1,*v2;
-/*
- uchar l;
-
-   for (v1=v2=start_rec; v1!=rec_ptr; v1++)
-    if( (l=v1->let) != UKR_E && l != UKR_e && l != UKR_g && l != UKR_G &&
-        l != liga_i && !memchr("iI",l,2) )
-     {v2->let=v1->let; v2->prob=v1->prob; v2++;}
-   rec_ptr=v2;
-
-   for (v1=v2=start_rec; v1!=rec_ptr; v1++)
-    if( (l=v1->let) != SERB_HH && l != SERB_hh && l != SERB_H && l != SERB_h &&
-        l != SERB_L && l != SERB_l && l != SERB_N && l != SERB_n &&
-        l != SERB_U && l != SERB_u && l != SERB_J && l != SERB_j &&
-        l != liga_j && !memchr("jJ",l,2) )
-     {v2->let=v1->let; v2->prob=v1->prob; v2++;}
-   rec_ptr=v2;
-
-   for (v1=v2=start_rec; v1!=rec_ptr; v1++)
-       if( !(is_english(v1->let) ) ) //||v1->let=='$'  ) )
-              { v2->let=v1->let; v2->prob=v1->prob; v2++; }
-          goto ret;
-*/
-   for (v1=v2=start_rec; v1!=rec_ptr; v1++)
-       if( alphabet[v1->let] )
-              { v2->let=v1->let; v2->prob=v1->prob; v2++; }
-          goto ret;
-
-  ret:
-   rec_ptr=v2;
+ for (v1=v2=start_rec; v1!=rec_ptr; v1++)
+   if( alphabet[v1->let] )
+      { v2->let=v1->let; v2->prob=v1->prob; v2++; }
+ rec_ptr=v2;
 }
 

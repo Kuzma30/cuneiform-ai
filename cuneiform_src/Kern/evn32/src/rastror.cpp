@@ -66,21 +66,21 @@ static void rotate_8(uchar* sr, uchar* tr);
 void c_rastror (uchar* sr, uchar* tr, uint16_t w, uint16_t h)
 {
  uchar* p;
- uint16_t l, ws, hs, loop1, loop2;
+ uint16_t l, ws, hs, row, col;
  wb = (w+7)/8; hb = (h+7)/8;
  p = sr + wb * h; l = wb * (hb*8 - h);
  if (l) memset (p,0,l);	// clear bottom of source raster
- ws = wb * 7; hs = hb * 8; loop1 = hb; tr += hb;
- goto enter_loop;
-loop_1:
- p = tr; loop2 = wb;
-loop_2:
- rotate_8(sr,p);
- sr++; p += hs; if (--loop2) goto loop_2;
-
- sr += ws;
-enter_loop:
- tr--; if (loop1--) goto loop_1;
+ ws = wb * 7; hs = hb * 8; tr += hb;
+ for (row = 0; row < hb; row++)
+  {
+   p = --tr;
+   for (col = 0; col < wb; col++)
+    {
+     rotate_8(sr,p);
+     sr++; p += hs;
+    }
+   sr += ws;
+  }
 }
 
 thread_local static uchar subst1[256] = {

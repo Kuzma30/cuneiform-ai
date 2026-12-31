@@ -70,7 +70,7 @@ thread_local extern uchar image_black   ;  // mask for black pixels adding
 thread_local extern struct main_memory_str Q;
 
 void analise();
-BWS *extrcomp_seglist(uchar* raster, BWS *bwsp, BWS *bwe, int16_t width);
+void extrcomp_seglist(uchar* raster, BWS *bwsp, BWS *bwe, int16_t width);
 uint32_t progress_set_percent (uint32_t volume);
 int16_t source_read(uchar* start, uchar* ptr, uchar* end);
 
@@ -116,32 +116,20 @@ void extrcomp()
  cdata.double_fax = ex_par.fax1x2;
  begin();
 
- if (cdata.double_fax)
+ while (Q.lineno++, readline())
   {
-fax_loop:
-   Q.lineno++;
-   if (!readline()) goto lastline;
-   analise();
-   Q.lineno++;
-   if (!readline()) { fax_double(); analise(); goto lastline; }
-   if (!fax_test()) error_exit (ERR_comp,14);   // not a fax image
-   analise();
-// TGCV    if (Q.lineno >= progress_next)
-   progress_set_percent (Q.lineno);
-   goto fax_loop;
-  }
-
-main_loop:
- Q.lineno++;
- if (readline())
-  {
+   if (cdata.double_fax)        // lines go in pairs
+    {
+     analise();
+     Q.lineno++;
+     if (!readline()) { fax_double(); analise(); break; }
+     if (!fax_test()) error_exit (ERR_comp,14);   // not a fax image
+    }
    analise();
  // TGCV   if (Q.lineno >= progress_next)
    progress_set_percent (Q.lineno);
-   goto main_loop;
   }
 
-lastline:
  exchangelines();
  emptyline();
  analise();
@@ -209,8 +197,13 @@ static uint16_t readline()
  uchar* p;
  int16_t i;
  p =  Q.dcodeptr + image_lth;
-after_read:
- if (p + image_lth > Q.dcodeend) goto rd_source;
+ while (p + image_lth > Q.dcodeend)
+  {
+   i = source_read (Q.scan_buffer, p, Q.dcodeend);
+   if ( i<=0 ) return 0;
+   Q.dcodeend = Q.dcodeend - p + i + Q.scan_buffer;
+   p = Q.scan_buffer;
+  }
 
  Q.dcodeptr = p; exchangelines();
  p+=ex_par.image_disp_byte;
@@ -218,12 +211,6 @@ after_read:
  extrcomp_seglist (p,Q.newline,Q.newline + SEG_MAX_NUM,
                    ex_par.image_disp_end);
  return 1;
-
-rd_source:
- i = source_read (Q.scan_buffer, p, Q.dcodeend);
- if ( i<=0 ) return 0;
- Q.dcodeend = Q.dcodeend - p + i + Q.scan_buffer;
- p = Q.scan_buffer;     goto after_read;
 }
 
 static int16_t fax_test()

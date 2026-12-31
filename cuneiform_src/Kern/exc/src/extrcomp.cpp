@@ -873,104 +873,27 @@ void save_component(ExtComponent *c, version *vs, version *ve, uchar* lp, uint16
 {
 char pool[64*1024];
 char *p=pool;
-//Bool32  mkrs=FALSE;
-//RecVersions gravers;
-
-//int     i,j;
-//unsigned char evn_res[17]="",gra_res[17]="";
-#ifdef OLEG_DEBUG
-static  int acc=0;
-acc++;
-if( acc==OLEG_DEBUG )
-        {
-        acc+=0;
-        }
-#endif
  vs=ve; /* avoid warn */
  c->size = sizeof(ExtComponent)+sizeof(uint16_t)+lpl;
  c->lines= sizeof(ExtComponent);
- if( lpl>sizeof(pool)-10 )
+ if( lpl>sizeof(pool)-sizeof(ExtComponent)-sizeof(uint16_t) )
         {
-        c->lines=0;
-        goto proc;
+        c->lines=0;     // too large for the pool: it is not saved
         }
-/*-Andrey: moved to RRecCom (recognition) and RNorm (autorotate)
-//--------------------------------------------------------------
-if( ExControl & Ex_EvnRecog )
-if(  c->scale<3 && (c->w>>c->scale)<comp_max_w && (c->h>>c->scale)<comp_max_h )
+else
     {
-    int w=c->w,h=c->h,wb=c->rw;
-
     if( c->scale )
         {
-        c->w >>=c->scale;
-        c->h >>=c->scale;
-        c->rw  =(c->w+7)/8;
+        c->dens=original_density;
+        c->begends=original_begends;
         }
-    c->nvers=  (int16_t)EVNRecog_lp(  (ExtComponent *)c, lp, lpl, evn_res   );
-    c->records = (int16_t)(sizeof(ExtComponent)+sizeof(uint16_t)+lpl);
-    mkrs=FALSE;
-
-    if( ((ExControl & Ex_NetRecog)||c->scale) &&
-        !(c->nvers==1&&evn_res[0]=='$') )
-        {
-        make_raster();
-        mkrs=TRUE;
-        exc_ori_recog(&gravers);
-        if( gravers.lnAltCnt && gravers.Alt[0].Prob>200 && gravers.Alt[0].Code!='~' )
-            {
-            gravers.lnAltCnt=MIN(gravers.lnAltCnt,8);
-            for(j=i=0;j<16&&i<gravers.lnAltCnt;i++)
-                {
-                if( alphabet[ gravers.Alt[i].Code ] )
-                    {
-                    gra_res[j]=gravers.Alt[i].Code;
-                    gra_res[j+1]=gravers.Alt[i].Prob;
-                    j+=2;
-                    }
-                }
-
-            gra_res[j]=0;
-            if( gra_res[0] )
-                {
-                c->nvers=(int16_t)j;
-                memcpy(evn_res, gra_res,j);
-                c->cs=255; // gra versions
-                }
-            }
-        }
-    if( ExControl & Ex_Orient )
-        {
-        if( !mkrs )
-            make_raster();
-        exc_ori_add();
-        }
-
-    // restore sizes
-    c->w=w;
-    c->h=h;
-    c->rw=wb;
+    memcpy(p,c   ,sizeof(ExtComponent));  p += sizeof(ExtComponent);
+    memcpy(p,&lpl,sizeof(uint16_t));  p += sizeof(uint16_t);
+    memcpy(p,lp,lpl);               p += lpl;
+    if( !(ex_par.ExControl & Ex_NoContainer) )
+        push_comp_to_container((ExtComponent *)pool);
     }
--*/
-if( c->scale )
-    {
-    c->dens=original_density;
-    c->begends=original_begends;
-    }
-memcpy(p,c   ,sizeof(ExtComponent));  p += sizeof(ExtComponent);
-memcpy(p,&lpl,sizeof(uint16_t));  p += sizeof(uint16_t);
-memcpy(p,lp,lpl);               p += lpl;
-/*-
-if( (ExControl & Ex_EvnRecog) && c->nvers>0 )
-    {
-    memcpy(p,evn_res,c->nvers);
-    p += c->nvers;
-    }
--*/
-if( !(ex_par.ExControl & Ex_NoContainer) )
-    push_comp_to_container((ExtComponent *)pool);
 
-proc:;
 if( ex_par.ExControl & Ex_NoContainer )
  process_comp(pool,p - pool);
 }
@@ -1206,16 +1129,19 @@ static void frame_hist (MN *mn)
    j = (box->boxptr - sizeof(BOX) - sizeof(LNSTRT)) >> 2;
    if (j == 0) { box = box->boxnext; continue; }
    iv = (BOXINT *) (ls+1);
-next_box:;
-   while (j--)
+   for (;;)     // the boxes of the line
     {
-     end += iv->d; lth = iv->l; row++; iv++;
-     W.vh[row] += lth;  W.eh[end]++;    W.sh[end-lth]++;
+     while (j--)
+      {
+       end += iv->d; lth = iv->l; row++; iv++;
+       W.vh[row] += lth;  W.eh[end]++;    W.sh[end-lth]++;
+      }
+     if (box->boxflag & BOXEND) break;
+     box = box->boxnext; iv = (BOXINT *)(box+1);
+     j = (box->boxptr - sizeof(BOX)) >> 2;
+     i--;
     }
-   if (box->boxflag & BOXEND) {box = box->boxnext; continue;}
-   box = box->boxnext; iv = (BOXINT *)(box+1);
-   j = (box->boxptr - sizeof(BOX)) >> 2;
-   i--; goto next_box;
+   box = box->boxnext;
   }
 
  for (i = 1; i<cdata.wcomp.w; i++)
@@ -1239,17 +1165,15 @@ static Bool16 frame_check()
  bound = (cdata.wcomp.w * 70)/100;
  out_4max =0;
  s = hist[0] + hist[1] + hist[2] + hist[3];
- if (s > bound) goto reject;
+ if (s > bound) return FALSE;
  for (i = 4; i<=cdata.wcomp.h; i++)
   {
    s+=hist[i]-hist[i-4];
    if (s > out_4max) out_4max = s;
-   if (s > bound) goto reject;
+   if (s > bound) return FALSE;
   }
 
  return TRUE;
-reject:;
- return FALSE;
 }
 
 
@@ -1284,34 +1208,48 @@ if( actual_resolution>400 )
    if( nw>MAX_NUM_CUTPN )
     return 0;
    if (nw >= cdata.wcomp.w-8) break;
+   bool force = false;  // a thin place: cut in its middle
    if (W.sh[nw] > W.eh[nw-1])
     {
      if (W.sh[nw] > W.eh[nw]) {ncp = nw; continue;}
      ndown = nw-1;
      if (W.eh[nw-1] < thick_b)
-       { add_est = W.eh[nw-1]; ncp = nw; goto force_cut; }
-     goto way_up;
+       { add_est = W.eh[nw-1]; force = true; }
     }
-//      Found a flat part
-flat_part:
-   ndown = nw-1; if (ndown == nstart) {ncp = nw; continue;}
-   nw++;
-   while ((nw < cdata.wcomp.w) && (W.sh[nw] == W.eh[nw-1]) && (W.sh[nw] == W.eh[nw]))
-     nw++;
-   if( nw>MAX_NUM_CUTPN )
-    return 0;
-   if (nw >= cdata.wcomp.w-8) break;
-   if (W.sh[nw-1] <= thick_b)
+   else
     {
-      if (W.sh[nw] > W.sh[nw-1])
-          { add_est = W.sh[nw-1]; ncp = nw; goto force_cut; }
-      if (W.sh[nw] < W.sh[nw-1]) goto flat_part;
+//      Found a flat part
+     bool thinner, way_up = false;
+     do
+      {
+       thinner = false;
+       ndown = nw-1; if (ndown == nstart) break;
+       nw++;
+       while ((nw < cdata.wcomp.w) && (W.sh[nw] == W.eh[nw-1]) && (W.sh[nw] == W.eh[nw]))
+         nw++;
+       if( nw>MAX_NUM_CUTPN )
+        return 0;
+       if (nw >= cdata.wcomp.w-8) return 1;
+       if (W.sh[nw-1] <= thick_b)
+        {
+          if (W.sh[nw] > W.sh[nw-1])
+              { add_est = W.sh[nw-1]; force = true; }
+          thinner = W.sh[nw] < W.sh[nw-1];
+        }
+       way_up = (W.sh[nw] > W.eh[nw-1]) && (W.sh[nw] == W.eh[nw]);
+      } while (thinner);
+     if (!force && !way_up) { ncp = nw; continue; }
     }
-   if (!((W.sh[nw] > W.eh[nw-1]) && (W.sh[nw] == W.eh[nw])))
-      { ncp = nw; continue; }
+
+   if (force)
+    {
+     ncp = nw; nups = (nw+ndown+1)/2; nw = W.np++;
+     W.cp[nw].xl = W.cp[nw].xr = nups; W.cp[nw].est = add_est * 10 ;
+     if (W.min_est > W.cp[nw].est) W.min_est = W.cp[nw].est;
+     continue;
+    }
 
 //      Found a way up - conical increase
-way_up:;
    nups = nw;
    while ((nw < cdata.wcomp.w) && (W.sh[nw] > W.eh[nw-1]) &&
    ((W.sh[nw] == W.eh[nw]) ||
@@ -1347,14 +1285,7 @@ way_up:;
      case 2: W.cp[nw].est += (W.cp[nw].est-add_est+4) >> 3; break;
      case 3: W.cp[nw].est += (W.cp[nw].est-add_est+2) >> 2; break;
     }
-setpoint:
    if (W.min_est > W.cp[nw].est) W.min_est = W.cp[nw].est;
-   continue;
-
-//      Forcing cut point
-force_cut:
-   nups = (nw+ndown+1)/2; nw = W.np++;
-   W.cp[nw].xl = W.cp[nw].xr = nups; W.cp[nw].est = add_est * 10 ; goto setpoint;
   }
 return 1;
 }
@@ -1421,14 +1352,13 @@ uchar* frame_cut_MN (int16_t from, int16_t to)
    frame_put (p, x = lp->x, lp->l, col, to);
    cnt = (bp->boxptr - sizeof(BOX) - sizeof(LNSTRT))/sizeof(BOXINT);
    ip = (BOXINT *)(lp+1);
-box_cont:
-   while (cnt--)
-    { frame_put (p += bw, x += ip->d, ip->l, col, to); ip++; }
-   if ((bp->boxflag & BOXEND) == 0)
+   for (;;)     // the boxes of the line
     {
+     while (cnt--)
+      { frame_put (p += bw, x += ip->d, ip->l, col, to); ip++; }
+     if (bp->boxflag & BOXEND) break;
      bp = bp->boxnext; ip = (BOXINT *)(bp+1);
      cnt = (bp->boxptr - sizeof(BOX))/sizeof(BOXINT);
-     goto box_cont;
     }
    if (bp == frame_end) break;
    bp = bp->boxnext;
@@ -1517,27 +1447,19 @@ return cutn;
 
 void picture_process(MN *mn)
 {
- if( (mn->mnflag & mnpicture) || (ex_par.ExControl&Ex_DisableCut) ||
-     ( cdata.wcomp.h < ex_par.comp_max_h && cdata.wcomp.w>2*ex_par.comp_max_w )
-     )    // fotograph ?
-        { // old loop of Vald
-        tech_pict:
-        tech_picture(mn);
-        save_picture_scale(mn);
-        return;
-        }
+ bool picture = (mn->mnflag & mnpicture) || (ex_par.ExControl&Ex_DisableCut) ||
+     cdata.wcomp.h >= ex_par.comp_max_h ||      // not scalable component
+     cdata.wcomp.w>2*ex_par.comp_max_w;         // fotograph ?
 
- if (cdata.wcomp.h < ex_par.comp_max_h )
-          // if not scalable component
+ if (!picture)
         {
         frame_cut_MN_set (mn);
-        if (!big_merge(mn))
-          goto tech_pict; // if not frame regard as big glued
-        return;
+        if (big_merge(mn))
+          return;       // if not frame regard as big glued
         }
-else
-        goto tech_pict;
-return;
+ // old loop of Vald
+ tech_picture(mn);
+ save_picture_scale(mn);
 }
 
 

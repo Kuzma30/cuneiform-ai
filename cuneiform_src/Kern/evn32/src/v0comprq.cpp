@@ -128,15 +128,11 @@ static uint32_t check_letter(uchar let); // 18.06.2002 E.P.
 
 
 #define s_ans(a) { rec_ptr->let = a; rec_ptr->prob = 254; rec_ptr++; }
-int16_t stick_w_4()
+static void stick_answers(int16_t answ)
 {
- int16_t answ;
- answ = DIF_typ_thin_stick(lpool,wcomp.h,wcomp.w);
- rec_ptr = start_rec;
- if (answ == 0) goto ret;
  s_ans('!');
  if ((answ & 0xC0) == 0x80)   s_ans('1');
- if (language == PUMA_LANG_RUSSIAN ){ s_ans('|'); goto ret; }
+ if (language == PUMA_LANG_RUSSIAN ){ s_ans('|'); return; }
  if ((answ & 0x03) == 0x02)   s_ans('f');
  if ((answ & 0x0C) == 0x08)   s_ans('r');
  if ((answ & 0x30) == 0x20)   s_ans('t');
@@ -158,63 +154,49 @@ int16_t stick_w_4()
 
 		 s_ans(II_dot_accent);
 	 }
+}
 
-ret:
+int16_t stick_w_4()
+{
+ int16_t answ;
+ answ = DIF_typ_thin_stick(lpool,wcomp.h,wcomp.w);
+ rec_ptr = start_rec;
+ if (answ != 0) stick_answers(answ);
  return (wcomp.nvers = rec_ptr - start_rec);
 }
 
 thread_local extern Bool32  enable_save_stat;
-void recog_one()
+static void not_letter()
+{
+ wcomp.type = ch_merge; wcomp.cs = cs_net_cut;
+}
+
+static void limit_versions()
+{
+ if (wcomp.nvers < 16) return;
+ wcomp.nvers = 15; rec_ptr = start_rec+15;
+}
+
+// Component recognition
+static void recog_by_events()
 {
  int16_t nvers;
 
- //// Reset	/////
- wcomp.cs = 0;
- wcomp.nvers = 0;
- wcomp.reasno = 0;
- wcomp.large = 0;
-// wcomp.scale = 0;
- start_rec = rec_ptr = records;
-
- // Size of component analysis
-
- if ((wcomp.h <= PURE_DUST_HEIGHT) && (wcomp.w <= PURE_DUST_WIDTH))
-    { wcomp.type = ch_perfect+ch_dust; wcomp.cs = cs_3_3; return; }
- if (wcomp.h == wcomp.w)
-  {
-   if (wcomp.h <= SMALL_SIZE) {setvers(v_sq_punct); return;}
-   goto usual;
-  }
- if (wcomp.h < wcomp.w)
-  {
-   if (wcomp.w <= SMALL_SIZE) {setvers(v_side_punct); return;}
-   if (wcomp.w * 2 >= wcomp.h * 5)
-    {
-     if (wcomp.h <= SMALL_SIZE) {setvers(v_dash_defis); return;}
-     else { wcomp.type = ch_merge; wcomp.cs = cs_net_cut; return; }
-    }
-   goto usual;
-  }
- else
-  {
-   if (wcomp.h <= SMALL_SIZE) { setvers(v_up_punct); return; }
-   if (wcomp.w > 4) goto usual;
-   wcomp.type = ch_letter; wcomp.cs = cs_stick_by_size;
-   stick_w_4();
-   goto no_sort;
-  }
-
-// Component recognition
-usual:
  nvers = events_recog();
  if (!enable_save_stat && nvers <=0)
-    goto not_letter;
+    { not_letter(); return; }
 
  nvers = events_recog_rt();
 
  if (!enable_save_stat && nvers <=0)
-    goto not_letter;
- if (nvers == 1) goto perfect_letter;
+    { not_letter(); return; }
+
+ if (nvers == 1)
+  {
+   wcomp.type = ch_letter+ch_perfect; wcomp.cs = cs_letter_ev;
+   wcomp.nvers = nvers;
+   return;
+  }
 
  // Добавление турецких палок. 04.06.2002 E.P.
  if(language==PUMA_LANG_TURKISH &&
@@ -231,21 +213,49 @@ usual:
 	 }
 
  wcomp.type = ch_letter; wcomp.cs = cs_mult_ev; wcomp.nvers = nvers;
+ limit_versions();
+}
 
-criteria:
+void recog_one()
+{
+ //// Reset	/////
+ wcomp.cs = 0;
+ wcomp.nvers = 0;
+ wcomp.reasno = 0;
+ wcomp.large = 0;
+// wcomp.scale = 0;
+ start_rec = rec_ptr = records;
 
-no_sort:
- if (wcomp.nvers < 16) return;
-// sort_events_box (start_rec,wcomp.nvers);
- wcomp.nvers = 15; rec_ptr = start_rec+15;
- return;
+ // Size of component analysis
 
-perfect_letter:
- wcomp.type = ch_letter+ch_perfect; wcomp.cs = cs_letter_ev;
- wcomp.nvers = nvers; goto criteria;
-
-not_letter:
- wcomp.type = ch_merge; wcomp.cs = cs_net_cut; return;
+ if ((wcomp.h <= PURE_DUST_HEIGHT) && (wcomp.w <= PURE_DUST_WIDTH))
+    { wcomp.type = ch_perfect+ch_dust; wcomp.cs = cs_3_3; return; }
+ if (wcomp.h == wcomp.w)
+  {
+   if (wcomp.h <= SMALL_SIZE) {setvers(v_sq_punct); return;}
+  }
+ else if (wcomp.h < wcomp.w)
+  {
+   if (wcomp.w <= SMALL_SIZE) {setvers(v_side_punct); return;}
+   if (wcomp.w * 2 >= wcomp.h * 5)
+    {
+     if (wcomp.h <= SMALL_SIZE) setvers(v_dash_defis);
+     else not_letter();
+     return;
+    }
+  }
+ else
+  {
+   if (wcomp.h <= SMALL_SIZE) { setvers(v_up_punct); return; }
+   if (wcomp.w <= 4)
+    {
+     wcomp.type = ch_letter; wcomp.cs = cs_stick_by_size;
+     stick_w_4();
+     limit_versions();
+     return;
+    }
+  }
+ recog_by_events();
 }
 
 static void setvers(uchar* p)

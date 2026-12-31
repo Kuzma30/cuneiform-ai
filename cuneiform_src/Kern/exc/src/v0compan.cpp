@@ -59,6 +59,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "struct.h"
 //#include "func.h"
 #include "v1comp.h"
+#include "seglines.h"
 struct main_memory_str; using Ecom = main_memory_str;
 //#include "status.h"
 #include "msgerr.h"
@@ -86,69 +87,16 @@ static void no_box();
 
 void analise()
 {
- op = Q.oldline; np = Q.newline; ol = nl = 0;
- if (op->b == 0) ol+=(op++)->w;
- if (np->b == 0) nl+=(np++)->w;
- if (ol < 0) goto restnewline_b;
- if (nl < 0) goto restoldline_b;
-
-gencase:
- if (ol != nl) goto actnewold;
- ol += op->b; nl += np->b; simple_cont();
-
-intersect_step: // compare segment ends nl and ol
- if (nl == ol)
-  {
-   nl += (np++)->w; if (nl < 0) goto restoldline;
-   ol += (op++)->w; if (ol > 0) goto gencase; else goto restnewline_b;
-  }
-
- if (ol < nl)
-  {
-   ol += (op++)->w; if (ol < 0) goto restnewline;
-   if (ol > nl)
-    { nl += (np++)->w; if (nl > 0) goto gencase; else goto restoldline_b; }
-   ol += op->b; merge_lines(); goto intersect_step;
-  }
- else
-  {
-   nl += (np++)->w; if (nl < 0) goto restoldline;
-   if (nl > ol)
-    { ol += (op++)->w; if (ol > 0) goto gencase; else goto restnewline_b; }
-   new_line_cont(); goto intersect_step;
-  }
-
-actnewold:
- if (ol < nl)
-  {
-   ol += op->b;
-   if (ol < nl)
-   {
-    dead_line();
-    ol += (op++)->w; if (ol > 0) goto gencase; else goto restnewline_b;
-   }
-   nl += np->b; simple_cont(); goto intersect_step;
-  }
- else
-  {
-   nl += np->b;
-   if (nl < ol)
-    {
-     new_line();
-     nl += (np++)->w; if (nl > 0) goto gencase; else goto restoldline_b;
-    }
-   ol += op->b; simple_cont(); goto intersect_step;
-  }
-
-restnewline_b:
- if (nl < 0) return;
-restnewline_1: nl += np->b; new_line();
-restnewline: nl += (np++)->w; if (nl > 0) goto restnewline_1; return;
-
-restoldline_b:
- if (ol < 0) return;
-restoldline_1: ol += op->b; dead_line();
-restoldline: ol += (op++)->w; if (ol > 0) goto restoldline_1; return;
+ struct Actions
+ {
+  void simple_cont() const   { ::simple_cont(); }
+  void new_line_cont() const { ::new_line_cont(); }
+  void merge_line() const    { ::merge_lines(); }
+  void new_line() const      { ::new_line(); }
+  void dead_line() const     { ::dead_line(); }
+ };
+ op = Q.oldline; np = Q.newline;
+ LinePairWalk(op, np, ol, nl, Actions()).run(0);
 }
 
 static void simple_cont()
@@ -157,29 +105,34 @@ static void simple_cont()
  BOXINT * ip;
  MN * mn;
 
-reset:
  bp = op->box;
  ip = (BOXINT *) ((uchar*)bp + bp->boxptr);
- if (bp->boxptr > BOXBOUNDARY) goto fullbox;
-fret:
+ while (bp->boxptr > BOXBOUNDARY)       // the box is full
+  {
+   if (bp->boxptr == BOXSIZE)     // double fax forcing
+    { bp->boxptr = sizeof(BOX) + sizeof(LNSTRT); np->box = bp; return; }
+
+   ip->l = -1;
+   if ((bpp = Q.boxalloc) != NULL)      // go on in a new one
+    {
+     Q.boxalloc = bpp->boxnext;
+     bpp->boxnext = bp->boxnext; bp->boxnext = bpp;
+     mn = bpp->boxmain = bp->boxmain; mn->mnboxcnt++; bp = bpp;
+     bp->boxleft = (bp->boxright = nl) - np->b; bp->boxflag = 0;
+     bp->boxptr = sizeof(BOX);
+    }
+   else
+    {
+     no_box();
+     bp = op->box;
+    }
+   ip = (BOXINT *) ((uchar*)bp + bp->boxptr);
+  }
+
  ip->l = np->b; ip->d = nl-ol; bp->boxptr += sizeof(BOXINT);
  if (nl > bp->boxright) bp->boxright = nl;
  if (nl - ip->l < bp->boxleft) bp->boxleft = nl-ip->l;
- np->box = bp; return;
-
-fullbox:
- if (bp->boxptr == BOXSIZE)     // double fax forcing
-  { bp->boxptr = sizeof(BOX) + sizeof(LNSTRT); np->box = bp; return; }
-
- ip->l = -1;
- bpp = Q.boxalloc; if (bpp == NULL) goto compress; Q.boxalloc = bpp->boxnext;
- bpp->boxnext = bp->boxnext; bp->boxnext = bpp;
- mn = bpp->boxmain = bp->boxmain; mn->mnboxcnt++; bp = bpp;
- bp->boxleft = (bp->boxright = nl) - np->b; bp->boxflag = 0;
- bp->boxptr = sizeof(BOX); ip = (BOXINT *) ((uchar*)bp + sizeof (BOX));
- goto fret;
-
-compress: no_box(); goto reset;
+ np->box = bp;
 }
 
 static void new_line()
@@ -187,8 +140,7 @@ static void new_line()
  BOX * bp;
  MN * mn;
  LNSTRT * lp;
-reset:
- if ((bp = Q.boxalloc) == NULL) goto compress;
+ while ((bp = Q.boxalloc) == NULL) no_box();
  if ((mn = Q.mainalloc) == NULL) error_exit (ERR_comp, 3);
  Q.mainalloc = (MN *) (mn->mnfirstbox);
 
@@ -201,10 +153,6 @@ reset:
  mn->mnupper = lp->y = Q.lineno; bp->boxmain = mn;
  bp->boxright = lp->x = nl; bp->boxleft = nl - (lp->l = np->b);
  if (cdata.double_fax)  { mn->mnupper++; lp->y++; bp->boxptr = BOXSIZE; }
- return;
-
-compress:
- no_box();      goto reset;
 }
 
 static void new_line_cont()
@@ -213,8 +161,7 @@ static void new_line_cont()
  BOX *bp, *bpp;
  LNSTRT *lp;
  mn = (bpp = (np-1)->box)->boxmain;
-reset:
- bp = Q.boxalloc; if (bp == NULL) goto compress;
+ while ((bp = Q.boxalloc) == NULL) no_box();
  Q.boxalloc = bp->boxnext; bp->boxnext = bpp->boxnext; bpp->boxnext = bp;
  np->box = bp;
 
@@ -224,9 +171,6 @@ reset:
  bp->boxflag = BOXBEG; bp->boxleft = nl;
  lp = (LNSTRT *)((uchar*)bp + sizeof(BOX));
  nl += (lp->l = np->b); bp->boxright = lp->x = nl; lp->y = Q.lineno;
- return;
-
-compress: no_box(); goto reset;
 }
 
 static void merge_lines()
@@ -269,33 +213,33 @@ static void dead_line()
  uint16_t lnum;
  Bool16 lcomp;
 
-//      Double Fax preprocessing
-
-resume_fax:
- bp = op->box; ip = (BOXINT *)((uchar*)bp + bp->boxptr); lnum = Q.lineno;
+ bp = op->box; lnum = Q.lineno;
 
  if (cdata.double_fax)
   {
+//      Double Fax preprocessing
    lnum--;
+   while (bp->boxptr < sizeof(BOX) + sizeof(LNSTRT))    // back to the box before
+    {
+     mn = bp->boxmain; mn->mnboxcnt--; bpp = (BOX*)(mn->mnfirstbox);
+     while (bpp->boxnext != bp) bpp = bpp->boxnext;
+     bpp->boxnext = bp->boxnext; bp->boxnext = Q.boxalloc;
+     Q.boxalloc = bp; bp = bpp; op->box = bp;
+    }
+   ip = (BOXINT *)((uchar*)bp + bp->boxptr);
    if (bp->boxptr > sizeof(BOX) + sizeof (LNSTRT))
-    { (ip-1)->l = 0; bp->boxptr -= sizeof (BOXINT) + 1; goto faxend;}
-   if (bp->boxptr == sizeof(BOX) + sizeof(LNSTRT))
+    { (ip-1)->l = 0; bp->boxptr -= sizeof (BOXINT) + 1; }
+   else
     { ip->l = 0; mn = bp->boxmain;
       if (mn->mnupper == lnum)
        {mn->mnupper--; ((LNSTRT *)((uchar*)bp + sizeof(BOX)))->y--; }
-      goto faxend;
     }
-   mn = bp->boxmain; mn->mnboxcnt--; bpp = (BOX*)(mn->mnfirstbox);
-   while (bpp->boxnext != bp) bpp = bpp->boxnext;
-   bpp->boxnext = bp->boxnext; bp->boxnext = Q.boxalloc;
-   Q.boxalloc = bp; bp = bpp; op->box = bp; goto resume_fax;
   }
  else
   {
+   ip = (BOXINT *)((uchar*)bp + bp->boxptr);
    ip->l = 0; bp->boxptr++;     // if regukar case
   }
-
-faxend:
 
 //      Finish the line
  bp->boxey = lnum; bp->boxex = ol; bp->boxel = op->b;
@@ -311,7 +255,7 @@ faxend:
     alone_comp();
  else
     picture_process (mn);
- mn->mnfirstbox = (BOX *)(Q.mainalloc); Q.mainalloc = mn; return;
+ mn->mnfirstbox = (BOX *)(Q.mainalloc); Q.mainalloc = mn;
 }
 
 static void no_box()
@@ -358,21 +302,22 @@ static void no_box()
  n= mmax->mnboxcnt; bpp = NULL; mmax->mnflag = mnpicture; mmax->mnboxcnt = 0;
  bp = (BOX*)(mmax->mnfirstbox); left = bp->boxleft; right = bp->boxright;
 
-sep_loop:
- if (bp->boxleft <= left) left = bp->boxleft;
- if (bp->boxright >= right) right = bp->boxright;
- if (bp->boxwf)
+ while (bp)
   {
-   bp->boxmain = NULL;
-   bww = bp->boxnext; bp->boxnext = Q.boxalloc; Q.boxalloc = bp;
-   if ((bp = bww) != NULL) goto sep_loop; else goto sep_end;
+   if (bp->boxleft <= left) left = bp->boxleft;
+   if (bp->boxright >= right) right = bp->boxright;
+   if (bp->boxwf)
+    {
+     bp->boxmain = NULL;
+     bww = bp->boxnext; bp->boxnext = Q.boxalloc; Q.boxalloc = bp;
+     bp = bww;
+     continue;
+    }
+   if (bpp) bpp->boxnext = bp; else mmax->mnfirstbox = bp;
+   bpp = bp; bp = bp->boxnext; mmax->mnboxcnt++;
+   if (--n == 0) error_exit(ERR_comp,4);
   }
- if (bpp) bpp->boxnext = bp; else mmax->mnfirstbox = bp;
- bpp = bp; bp = bp->boxnext; mmax->mnboxcnt++;
- if (--n == 0) error_exit(ERR_comp,4);
- if (bp) goto sep_loop;
 
-sep_end:
  bpp->boxnext = NULL; bpp = (BOX*)(mmax->mnfirstbox);
  bpp->boxleft = left; bpp->boxright = right;
 }

@@ -58,6 +58,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <stdlib.h>
 #include "struct.h"
 #include "v1comp.h"
+#include "seglines.h"
 
 BWSS *locomp_seglist(uchar* raster, BWSS *bwsp, BWSS *bwe, int16_t height, int16_t width);
 MN * c_locomp (uchar* raster, int32_t bw, int32_t h, int16_t upper, int16_t left);
@@ -136,57 +137,15 @@ static void locomp_begin()
 
 static void analize()
 {
- ol = nl = rast_lc;
- if (op->b == 0) ol += (op++)->w;
- if (np->b == 0) nl += (np++)->w;
- if (ol < 0) goto restnewline_b;
- if (nl < 0) goto restoldline_b;
-
-gencase:
- if (ol != nl) { if (ol > nl) goto actnew; else goto actold; }
- ol += op->b; nl += np->b; simple_cont();
-
-intersect_step:
- if (ol != nl) { if (ol > nl) goto nextnewsegm; else goto nextoldsegm; }
-
- nl += (np++)->w; if (nl < 0) goto restoldline;
- ol += (op++)->w; if (ol > 0) goto gencase; goto restnewline_b;
-
-nextoldsegm:
- ol += (op++)->w; if (ol < 0) goto restnewline;
- if (ol > nl) goto new_segm_step;
- ol += op->b; merge_line(); goto intersect_step;
-
-nextnewsegm:
- nl += (np++)->w; if (nl < 0) goto restoldline;
- if (nl > ol) goto old_segm_step;
- new_line_cont(); goto intersect_step;
-
-linedies:       dead_line();
-old_segm_step:
- ol += (op++)->w; if (ol > 0) goto gencase; goto restnewline_b;
-
-newcomp:        new_line();
-new_segm_step:
- nl += (np++)->w; if (nl > 0) goto gencase; goto restoldline_b;
-
-actold:
- ol += op->b; if (nl > ol) goto linedies;
- nl += np->b; simple_cont(); goto intersect_step;
-
-actnew:
- nl += np->b; if (ol > nl) goto newcomp;
- ol += op->b; simple_cont(); goto intersect_step;
-
-restnewline_b: if (nl < 0) return;
-restnewline_1: nl += np->b; new_line();
-restnewline:   nl += (np++)->w; if (nl > 0) goto restnewline_1;
- return;
-
-restoldline_b: if (ol < 0) return;
-restoldline_1: ol += op->b; dead_line();
-restoldline:   ol += (op++)->w; if (ol > 0) goto restoldline_1;
- return;
+ struct Actions
+ {
+  void simple_cont() const   { ::simple_cont(); }
+  void new_line_cont() const { ::new_line_cont(); }
+  void merge_line() const    { ::merge_line(); }
+  void new_line() const      { ::new_line(); }
+  void dead_line() const     { ::dead_line(); }
+ };
+ LinePairWalk(op, np, ol, nl, Actions()).run(rast_lc);
 }
 
 static void simple_cont()
@@ -195,21 +154,22 @@ static void simple_cont()
  BOXINT * ip;
  MN *mn;
  bp = op->box; ip = (BOXINT *)((uchar*)bp + bp->boxptr);
- if (bp->boxptr > BOXBOUNDARY) goto fullbox; bp->boxptr += sizeof (*ip);
-resume:
+ if (bp->boxptr <= BOXBOUNDARY)
+   bp->boxptr += sizeof (*ip);
+ else   // the box is full: go on in a new one
+  {
+   ip->l = -1; box_alloc(bpw);
+   if (boxalloc == boxallocend)
+      throw LocompOverflow();
+   bpw->boxmain = mn = bp->boxmain; mn->mnboxcnt++;
+   bpw->boxnext = bp->boxnext; bp->boxnext = bpw;
+   bp = bpw; ip = (BOXINT *)((uchar*)bp + sizeof(BOX));
+   bp->boxptr = sizeof(BOX) + sizeof(BOXINT); bp->boxflag = 0;
+   bp->boxleft = bp->boxright = nl;
+  }
  np->box = bp; ip->l = np->b; ip->d = nl - ol;
  if (bp->boxright < nl) bp->boxright = nl;
  if (bp->boxleft > nl - ip->l) bp->boxleft = nl - ip->l;
- return;
-fullbox:
- ip->l = -1; box_alloc(bpw);
- if (boxalloc == boxallocend)
-    throw LocompOverflow();
- bpw->boxmain = mn = bp->boxmain; mn->mnboxcnt++;
- bpw->boxnext = bp->boxnext; bp->boxnext = bpw;
- bp = bpw; ip = (BOXINT *)((uchar*)bp + sizeof(BOX));
- bp->boxptr = sizeof(BOX) + sizeof(BOXINT); bp->boxflag = 0;
- bp->boxleft = bp->boxright = nl; goto resume;
 }
 
 static void new_line()

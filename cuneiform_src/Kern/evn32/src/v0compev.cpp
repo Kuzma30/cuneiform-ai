@@ -188,52 +188,39 @@ static void ev_vector_cnt()
  ep = evline+4;
  vp = evvars;
  vp->ln = 0;
- lp = (lnhead *)lpool;
 
- while (lp->lth)
+ for (lp = (lnhead *)lpool; lp->lth; lp = (lnhead *)((uchar*)lp + lp->lth))
   {
    ip = (interval *) (lp + 1);
-   if (lp->h == 1)
+   if (lp->h == 1 && (lp->flg & (l_fbeg + l_fend)))
     {
-	// One point lines
-     if (lp->flg & (l_fbeg + l_fend))
-      {
-       evline[0]--; evfulln--;
-       if (lp->flg & l_fend) evline[2]--;
-       if (lp->flg & l_fbeg) evline[1]--;
-       lp = (lnhead *)((uchar*)lp + lp->lth); continue;
-      }
-     else
-      {
-by_beg:
-       double_events((uint16_t)lp->row, (uint16_t)(ip->e - (ip->l + 1)/2));
-       *ep++ = ev; lp = (lnhead *)((uchar*)lp + lp->lth); continue;
-      }
+	// One point lines with a free end do not count
+     evline[0]--; evfulln--;
+     if (lp->flg & l_fend) evline[2]--;
+     if (lp->flg & l_fbeg) evline[1]--;
+     continue;
     }
-	// Two points line
-   if (lp->h == 2)
+   if (lp->h == 1 || (lp->h == 2 && (lp->flg & l_fbeg)))
+     double_events((uint16_t)lp->row, (uint16_t)(ip->e - (ip->l + 1)/2));
+   else if (lp->h == 2)
+     double_events((uint16_t)(lp->row + 2),(uint16_t)((ip+1)->e - ((ip+1)->l + 1)/2));
+   else
     {
-     if (lp->flg & l_fbeg) goto by_beg;
-     else
-      {
-       double_events((uint16_t)(lp->row + 2),(uint16_t)((ip+1)->e - ((ip+1)->l + 1)/2));
-       *ep++ = ev; lp =(lnhead *)((uchar*)lp + lp->lth); continue;
-      }
-    }
 	// Long line
-   vp->ln++;
-   upper_row (lp->row);
-   if (lp->flg & l_fbeg)
-      upper_col ((uint16_t)(ip->e - (ip->l + 1)/2));
-   else
-      upper_col ((uint16_t)((ip+1)->e - ((ip+1)->l + 1)/2));
-   lower_row ((uint16_t)(lp->row + lp->h));
-   ip += lp->h;
-   if (lp->flg & l_fend)
-    lower_col ((uint16_t)((ip-1)->e - ((ip-1)->l + 1)/2));
-   else
-    lower_col ((uint16_t)((ip-2)->e - ((ip-2)->l + 1)/2));
-   *ep++ = ev; lp = (lnhead *)(ip+1);
+     vp->ln++;
+     upper_row (lp->row);
+     if (lp->flg & l_fbeg)
+        upper_col ((uint16_t)(ip->e - (ip->l + 1)/2));
+     else
+        upper_col ((uint16_t)((ip+1)->e - ((ip+1)->l + 1)/2));
+     lower_row ((uint16_t)(lp->row + lp->h));
+     ip += lp->h;
+     if (lp->flg & l_fend)
+      lower_col ((uint16_t)((ip-1)->e - ((ip-1)->l + 1)/2));
+     else
+      lower_col ((uint16_t)((ip-2)->e - ((ip-2)->l + 1)/2));
+    }
+   *ep++ = ev;
   }
  evendvar = vp;
 }
@@ -399,14 +386,16 @@ static int16_t first_var()
  uint16_t nl,n;
  if (p == evendvar) return -1;
  memcpy (evline1,evline,4); ev1 = evline+4; ev2 = evline1+4; nl =1;
-var_loop:
- n = p->ln - nl;
- if (n) {nl = p->ln; memcpy (ev2,ev1,n); ev1+=n; ev2+=n;}
- *(ev2++) = *(ev1++) + p->add;
- if( evline[0]<nl )	 return -1; // OLEG
- n=evline[0]-nl; if (n) memcpy (ev2,ev1,n);
- //snap_keep (snap_variation,NULL,0);
- n = seek_events(evline1); if (n > 0) return n;
- if (++p == evendvar) return 0;
- ev1 = evline+3+nl; ev2=evline1+3+nl; goto var_loop;
+ for (;;)
+  {
+   n = p->ln - nl;
+   if (n) {nl = p->ln; memcpy (ev2,ev1,n); ev1+=n; ev2+=n;}
+   *(ev2++) = *(ev1++) + p->add;
+   if( evline[0]<nl )	 return -1; // OLEG
+   n=evline[0]-nl; if (n) memcpy (ev2,ev1,n);
+   //snap_keep (snap_variation,NULL,0);
+   n = seek_events(evline1); if (n > 0) return n;
+   if (++p == evendvar) return 0;
+   ev1 = evline+3+nl; ev2=evline1+3+nl;
+  }
 }

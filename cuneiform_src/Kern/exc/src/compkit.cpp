@@ -126,34 +126,39 @@ Bool16 boxes_account()
 static void boxes_to_line()
 {
  BOX *bp;
- lnhead *lnp;
- LNSTRT *lsp;
- interval * ip;
- BOXINT * bip;
+ lnhead *lnp = (lnhead *)cdata.lpool;
  int16_t x, n;
 
- bp = cdata.boxchain; lnp = (lnhead *)cdata.lpool; goto enter_loop;
-next_line:
- bp = bp->boxnext;
-enter_loop:
- lsp = (LNSTRT *)(bp+1); lnp->row = lsp->y - cdata.wcomp.upper;
- lnp->flg = bp->boxflag; ip = (interval *) (lnp+1);
- ip->l = (uchar)lsp->l; x = lsp->x - cdata.wcomp.left; (ip++)->e = (uchar)x;
- bip = (BOXINT *)(lsp+1);
- n = (bp->boxptr - sizeof(BOX) - sizeof(LNSTRT))/sizeof(BOXINT);
-cont_box:
- while (n--) { ip->l = (uchar)bip->l; x += (bip++)->d, (ip++)->e = (uchar)x; }
- if ((bp->boxflag & BOXEND) == 0)
+ for (bp = cdata.boxchain; ; bp = bp->boxnext)
   {
-   bp = bp->boxnext; bip = (BOXINT *)(bp+1);
-   n = (bp->boxptr - sizeof(BOX))/ sizeof(BOXINT); goto cont_box;
+   LNSTRT *lsp = (LNSTRT *)(bp+1);
+   lnp->row = lsp->y - cdata.wcomp.upper;
+   lnp->flg = bp->boxflag;
+   interval *ip = (interval *) (lnp+1);
+   ip->l = (uchar)lsp->l;
+   x = lsp->x - cdata.wcomp.left;
+   (ip++)->e = (uchar)x;
+   BOXINT *bip = (BOXINT *)(lsp+1);
+   n = (bp->boxptr - sizeof(BOX) - sizeof(LNSTRT))/sizeof(BOXINT);
+   for (;;)     // the boxes of the line
+    {
+     while (n--)
+      {
+       ip->l = (uchar)bip->l;
+       x += (bip++)->d;
+       (ip++)->e = (uchar)x;
+      }
+     if (bp->boxflag & BOXEND) break;
+     bp = bp->boxnext; bip = (BOXINT *)(bp+1);
+     n = (bp->boxptr - sizeof(BOX))/ sizeof(BOXINT);
+    }
+   ip->e = 0; // Vald for compability with asm prototype
+   (ip++)->l = 0;
+   lnp->lth = (uchar*)ip - (uchar*)lnp;
+   lnp->h = (lnp->lth - sizeof(*lnp) - sizeof(*ip))/sizeof(*ip);
+   lnp->flg |= bp->boxflag; lnp = (lnhead *)ip;
+   if (bp == cdata.dl_last_in_chain) break;
   }
-  ip->e = 0; // Vald for compability with asm prototype
- (ip++)->l = 0;
- lnp->lth = (uchar*)ip - (uchar*)lnp;
- lnp->h = (lnp->lth - sizeof(*lnp) - sizeof(*ip))/sizeof(*ip);
- lnp->flg |= bp->boxflag; lnp = (lnhead *)ip;
- if (bp != cdata.dl_last_in_chain) goto next_line;
  lnp->lth = 0;
  cdata.lpool_lth = (uchar*)lnp - cdata.lpool + sizeof (lnp->lth);
 }
