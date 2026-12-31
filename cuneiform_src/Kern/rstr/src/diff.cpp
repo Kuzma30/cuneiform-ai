@@ -573,7 +573,7 @@ constexpr auto TRPROB = 50;
 
    if( language == PUMA_LANG_RUSSIAN && status_st.langUkr )
      if( c->w >= c->h - 2 )
-       goto ret0;
+       return 0;
 
   if( cc &&
          (
@@ -595,26 +595,26 @@ constexpr auto TRPROB = 50;
     memcpy(c->vers,saveV,VERS_IN_CELL*sizeof(version));
 
     if( c->stick_inc>100 || rc<200 )
-       goto ret0;
+       return 0;
 
 	let = c->vers[0].let;
     if( is_cen_language(language) &&
 		memchr("SsZzCc",let,6)&&c->w*8>c->h*5
 	  )
-       goto ret0;
+       return 0;
 
 	// На всякий случай. 16.07.2001 E.P.
     if( is_baltic_language(language) &&
 		memchr("Eeg",let,3)&&c->w*8>c->h*5
 	  )
-       goto ret0;
+       return 0;
 
     }
 
  if (cc)
   {
   if (2*cc->row+cc->h>2*bl.b2)
-   goto ret0;
+   return 0;
   for (c->nvers=0,v1=v2=c->vers; v1->let; v1++)
    if (v1->let=='i' || v1->let=='j' ||
 	   language==PUMA_LANG_TURKISH && // 31.05.2002 E.P.
@@ -641,7 +641,7 @@ constexpr auto TRPROB = 50;
      cc->col+cc->w/2<c->col+c->w/2)
   {
   if (!cc->nvers || cc->vers[0].prob<TRPROB)
-   goto ret0;
+   return 0;
   for (v=cc->vers; v->let; v++)
    if (!strchr("/l()J1It[]",v->let) && v->let!=liga_i &&
 	   !(language==PUMA_LANG_TURKISH && // 30.05.2002 E.P.
@@ -649,14 +649,11 @@ constexpr auto TRPROB = 50;
 		) &&
 	   v->prob>=TRPROB
 	  )
-     goto ret0;
+     return 0;
   }
  cc=c->nextl;
  if (cc->row<=c->row-4 && cc->col<=c->col+(c->w)/2 && cc->vers[0].let!='f')
-  {
-ret0:
   return 0;
-  }
 
  // if no dot
  for (c->nvers=0,v1=v2=c->vers; v1->let; v1++)

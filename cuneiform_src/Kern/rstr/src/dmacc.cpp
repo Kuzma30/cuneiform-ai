@@ -103,12 +103,23 @@ int16_t try_cut_accent(cell *C1, B_LINES *my_bases, int16_t flag)
     return ans;
 }
 /**************************************************************************/
+// The pieces are of no use.
+static int16_t drop_comps()
+{
+ for (; n_news>0; )
+   del_cell(new_cells[--n_news]);
+ if (LET)
+   del_cell(LET);
+ // est_snap(db_pass,I1,"all deleted");
+ return -1;
+}
+
 static int16_t col_comps(cell *B1, MN *mn1, int16_t pass)
 {
  cell *newcell;
  uchar  just;
  if (pass && mn1->mnnext!=NULL)
-   goto restall;
+   return drop_comps();
  just = B1->cg_flag & c_cg_just;
  do                 // create cells for all the components got by cut
  {
@@ -117,8 +128,9 @@ static int16_t col_comps(cell *B1, MN *mn1, int16_t pass)
    newcell->difflg |= 128;
    newcell->cg_flag |= just;
    if (!newcell->env)
-     goto restall;
-   if (newcell->flg & (c_f_let + c_f_bad))
+     return drop_comps();
+   bool dust = (newcell->flg & (c_f_let + c_f_bad)) == 0;
+   if (!dust)
    {
      int16_t midbas, wrow;
      midbas = get_bsm();
@@ -129,39 +141,32 @@ static int16_t col_comps(cell *B1, MN *mn1, int16_t pass)
        newcell->prevl->nextl = newcell->nextl;
        newcell->nextl->prevl = newcell->prevl;
        err_pnlet(newcell);  // AL 940319
-       goto dust_came;
+       dust = true;
      }
      else
      {
        if (LET)    // already got big component
        {
          del_cell(newcell);
-       restall:
-         for (; n_news>0; )
-           del_cell(new_cells[--n_news]);
-         if (LET)    // can come here by label
-           del_cell(LET);
-         // est_snap(db_pass,I1,"all deleted");
-         return -1;
+         return drop_comps();
        }
        LET = newcell;
      }
    } // let OR bad
-   else
+   if (dust)
    {
-     dust_came:
      newcell->cg_flag |= c_cg_cutacc;
 
 	 // no space? - go away.   Nick 20.06.2002
 	 if( n_news >= MAX_DUST_CELLS )
-		 goto restall;
+		 return drop_comps();
 
      new_cells [n_news++] = newcell;
    }
  } while ((mn1=mn1->mnnext)!=0) ;    // do_while  mn1 has next mn1
  if (pass)
    if ((LET==NULL) || (n_news==0))
-     goto restall;
+     return drop_comps();
  return n_news;
 }
 /**************************************************************************/

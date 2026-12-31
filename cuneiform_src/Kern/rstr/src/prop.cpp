@@ -155,29 +155,27 @@ prop_struct glstr;
 
   snap_newpass(P);
 /*****************************************************/
-Proc:
 //  if (line_scale)        /* if the string contains scaled components, */
 //    pre_re_rec();        /* than it is necessary re-recognize this string */
-  proc_string();
-  cnt_delta();               /* the counting of the delta to exlarge
-                                the proportional bounds in the PROPTAB */
+  while (1)
+   {
+    proc_string();
+    cnt_delta();               /* the counting of the delta to exlarge
+                                  the proportional bounds in the PROPTAB */
 
 /*** All SNAP-activity removed temporary *****************/
 /*****************************************************/
 
-  if (des_re_rec())   /* if it is nessessary to re-recognize */
-   {
-     glp->npass++;    /* increase the pass number on the string */
-     if (glp->npass > MaxNumPass) goto Finish;
-     re_recog();     /* re-recognition under new proportional bounds */
-     goto Proc;
-   } /* end-if */
-  else
-   {
-    if ( (prop_st.prop_l_delta) || (prop_st.prop_r_delta) )
-      re_recog();
+    if (!des_re_rec())   /* it is not nessessary to re-recognize */
+     {
+      if ( (prop_st.prop_l_delta) || (prop_st.prop_r_delta) )
+        re_recog();
+      break;
+     }
+    glp->npass++;    /* increase the pass number on the string */
+    if (glp->npass > MaxNumPass) break;
+    re_recog();     /* re-recognition under new proportional bounds */
    }
-Finish:
 
 /*** All SNAP-activity removed temporary *****************/
 /*****************************************************/
@@ -309,13 +307,11 @@ int16_t wi;
  } /* end-if */
  if ( (wi<<3) > glp->nlet ) {glp->fladd=1; prop_st.prop_r_delta++;}
 
- if (glp->npass) goto Ret;
+ if (glp->npass) return;
  wi=((glp->n_extnar)<<1) + glp->n_mrgnar;
  if ( (wi < Mrg_Num_Nar) && (8*wi < glp->nlet) ) prop_st.prop_l_delta=0;
  wi=((glp->n_extwid)<<1) + glp->n_mrgwid;
  if ( (wi < Mrg_Num_Wid) && (8*wi < glp->nlet) ) prop_st.prop_r_delta=0;
-
-Ret:;
 }
 
 void prop_init(void)
@@ -350,7 +346,7 @@ int16_t cc;
 
  if ( ( glp->nlet == 1 ) &&
       ( (prop_st.prop_l_delta > ONE_LET_LINE_TRSH) || (prop_st.prop_r_delta > ONE_LET_LINE_TRSH) )
-    )  goto DRR_Ret;
+    )  return 0;
  if ((glp->n_extnar > 1) )  cc++;
  if ((glp->n_extwid > 1) )  cc++;
  if ( glp->npass )
@@ -374,7 +370,6 @@ int16_t cc;
    if ((glp->n_extwid == 0)&&( ((glp->n_mrgwid)<<2) > glp->nlet)) cc++;
 
   }
-DRR_Ret:
   return(cc);
 }
 

@@ -341,6 +341,7 @@ static void proc_perc()
 int16_t rcslds;                /* the return code of the left dust searching */
 int16_t rcsrds;                /* the return code of the right dust searching */
 uchar p;
+bool found=false;
  switch (gpt->rcps)
   {
    case  '/':
@@ -352,16 +353,16 @@ uchar p;
            rcslds>=RELIABLE_O && gpt->FL & RightDust ||
            rcsrds>=RELIABLE_O && gpt->FL & LeftDust
          )
-        goto compose;
+        found=true;
       break;
    case  liga_uperc:
       rcsrds=search_right_dust(gpt->like_O);
-      if (rcsrds == 0) break;
-      goto compose;
+      found=(rcsrds != 0);
+      break;
    case  liga_lperc:
       rcslds=search_left_dust();
-      if (rcslds == 0) break;
-      goto compose;
+      found=(rcslds != 0);
+      break;
    case  (uchar)PRO_NUMBER:
       rcslds=search_underline_dust();
       rcsrds=search_right_dust(gpt->like_O);
@@ -369,7 +370,7 @@ uchar p;
       if (p>=RELIABLE_NUM && rcsrds ||
           rcsrds>=RELIABLE_O && rcslds &&
           gpt->ldcp->r_row > gpt->rdcp->r_row+gpt->rdcp->h)
-        goto compose;
+        found=true;
       break;
    case  'N':
       rcslds=search_underline_dust();
@@ -378,17 +379,16 @@ uchar p;
       if (p>=RELIABLE_NUM && rcsrds && rcslds ||
           rcsrds>=RELIABLE_O && rcslds &&
           gpt->ldcp->r_row > gpt->rdcp->r_row+gpt->rdcp->h)
-        goto compose;
+        found=true;
       break;
   } /* end-switch */
 
-//not recognised
-  if (gpt->ldcp)  rest_composition(gpt->ldcp);
-  if (gpt->rdcp)  rest_composition(gpt->rdcp);
-
-  return;
-
-compose:
+  if (!found)
+   {
+    if (gpt->ldcp)  rest_composition(gpt->ldcp);
+    if (gpt->rdcp)  rest_composition(gpt->rdcp);
+    return;
+   }
   merge_ld();
   merge_rd();
   change_vers();

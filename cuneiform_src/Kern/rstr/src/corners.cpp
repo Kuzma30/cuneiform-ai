@@ -129,19 +129,20 @@ int16_t wi;
 
  if (GL->ncell > 1)
   {
-    if ( is_italic() )
-     { compare_corners_mass();   goto ApplyPenalty;}
-    else return;
+    if ( !is_italic() )
+      return;
+    compare_corners_mass();
   }
- if ( cod_let & Let_n )
+ else
   {
-   pen_n = n_around_ur_corner(GL); // study right upper corner against arounding
-   pen_n += left_right_dist();
+   if ( cod_let & Let_n )
+    {
+     pen_n = n_around_ur_corner(GL); // study right upper corner against arounding
+     pen_n += left_right_dist();
+    }
+   if ( cod_let & Let_u )
+     pen_u = u_around_bl_corner(GL); // study left bottom corner against arounding
   }
- if ( cod_let & Let_u )
-   pen_u = u_around_bl_corner(GL); // study left bottom corner against arounding
-
-ApplyPenalty:
  if ( pen_u )
   {
    cell_bonus_let(GC, 'u', (int16_t)(-(pen_u)) );

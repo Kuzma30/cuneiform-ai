@@ -119,7 +119,7 @@ void proc_ii(void)
 {
 cell * c,*cap;
 uchar let;
-int16_t ndust;
+int16_t ndust,rc;
   c = cell_f();
  while((c=c->nextl) != NULL ){
  if( !(c->flg & (c_f_let+c_f_bad)) ) continue;
@@ -129,43 +129,23 @@ int16_t ndust;
 	  )
 	  continue;
 
+      rc = 0;
       cap = c;
-      while((cap=cap->next)!=NULL && cap != c->nextl  )
-          {
+      while(rc==0 && (cap=cap->next)!=NULL && cap != c->nextl  )
           if( cap->flg & c_f_dust)
             {
             ndust++;
-            switch( rec_ii(c,cap))
-                {
-                case    1:
-                    goto next_let;
-                case   -1:
-                    return;
-                case    0:
-                    break;
-                }
+            rc = rec_ii(c,cap);
             }
-          }
       cap = c;
-      while((cap=cap->prev)!=NULL && cap != c->prevl  )
-          {
+      while(rc==0 && (cap=cap->prev)!=NULL && cap != c->prevl  )
           if( cap->flg & c_f_dust)
             {
             ndust++;
-            //if(rec_ii(c,cap))goto next_let;
-            switch( rec_ii(c,cap))
-                {
-                case    1:
-                    goto next_let;
-                case   -1:
-                    return;
-                case    0:
-                    break;
-                }
+            rc = rec_ii(c,cap);
             }
-      }
-   if( ndust > 1) rec_ii_halo(c); // many dusts, try all together
-next_let: ;
+   if( rc == -1 ) return;
+   if( rc == 0 && ndust > 1) rec_ii_halo(c); // many dusts, try all together
  } // while by letters
 }
 
@@ -225,12 +205,14 @@ int16_t i,cap_row,cap_col,cap_h,cap_w,cap_rt,cap_bt,ncaps;
       caplist[i]=NULL; ncaps=i; i=0;
 
       while(cap=caplist[i]){ //  validate halo
-      if(cap->row > c->row  )    goto delcap; // inproper place
-      if(cap->h==1 && cap->w==1) goto delcap; // just dot
-      i++; continue;
-      delcap:
-      memmove(&caplist[i],&caplist[i+1],(ncaps-i)*sizeof(cell*));
-      ncaps--;
+      if( cap->row > c->row ||       // inproper place
+          cap->h==1 && cap->w==1 )   // just dot
+        {
+        memmove(&caplist[i],&caplist[i+1],(ncaps-i)*sizeof(cell*));
+        ncaps--;
+        }
+      else
+        i++;
       }
 
    if(ncaps < 2) return 0;

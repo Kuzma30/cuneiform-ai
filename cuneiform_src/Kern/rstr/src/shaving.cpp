@@ -304,7 +304,7 @@ static void load_field (void)
     char buffer[FILENAME_LENGTH + 3], *filename;
     FILE *f;
     int16_t  x, y;
-    int16_t  c;
+    int16_t  c = 0;
 
     message ("Enter filename to load : ");
 
@@ -321,30 +321,19 @@ static void load_field (void)
 
     init_field ();
 
-    for (y = 1; y < FIELD_HEIGHT - 1; y++)
+    for (y = 1; y < FIELD_HEIGHT - 1 && c != EOF; y++)
     {
-        for (x = 1; x < FIELD_WIDTH - 1; x++)
-            switch (c = getc (f))
-            {
-            case EOF:
-                goto END_READING;
+        for (x = 1, c = 0; x < FIELD_WIDTH - 1; x++)
+        {
+            c = getc (f);
+            if (c == EOF || c == '\n')
+                break;
+            field [x][y] = symbol_to_color (c);
+        }
 
-            case '\n':
-                goto END_OF_LINE;
-
-            default:
-                field [x][y] = symbol_to_color (c);
-		    break;
-            }
-
-        while ((c = getc (f)) != '\n' && c != EOF)
-		;
-
-      END_OF_LINE:
-	;
+        while (c != '\n' && c != EOF)
+            c = getc (f);
     }
-
-  END_READING:
     fclose (f);
     smessage ("File \"%s\" loaded", filename);
     update_screen ();

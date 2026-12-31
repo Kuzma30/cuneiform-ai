@@ -397,15 +397,12 @@ uchar    find_2int_zone( uchar from, uchar to, puchar beg, puchar end )
         else
             break;
     }
-    if ( ( wb < 0 ) || ( we < 0 ) )
-        goto F1Z_Ret;
-    if ( we - wb >= ( (ab.fullh + 9)/10 ) )
+    if ( wb >= 0 && we >= 0 && we - wb >= ( (ab.fullh + 9)/10 ) )
     {
         ret_code = FOUND_ONE_INT_ZONE;
         *beg = (uchar)wb;
         *end = (uchar)we;
     }
-F1Z_Ret:
     return ret_code;
 }
 
@@ -474,17 +471,16 @@ uchar rb_corner()
   if ( (ab.bot[j1]  > ab.bot[j3]) && (ab.bot[j2]  > ab.bot[j4]) )
       fl +=1 ;
 
-  if ( fl <= 1 ) goto Penalty;
-
-  if ( (ab.r_abr[i1] > ab.r_abr[i2]) &&
-    (ab.r_abr[i2] > ab.r_abr[i3]) &&
-    (ab.r_abr[i3] > ab.r_abr[i4])     )
-      fl += 2;
-   if ( (ab.r_abr[i1] > ab.r_abr[i3]) &&
-    (ab.r_abr[i2] > ab.r_abr[i4]) )
-       fl += 1;
-
-Penalty:
+  if ( fl > 1 )
+  {
+    if ( (ab.r_abr[i1] > ab.r_abr[i2]) &&
+      (ab.r_abr[i2] > ab.r_abr[i3]) &&
+      (ab.r_abr[i3] > ab.r_abr[i4])     )
+        fl += 2;
+    if ( (ab.r_abr[i1] > ab.r_abr[i3]) &&
+      (ab.r_abr[i2] > ab.r_abr[i4]) )
+        fl += 1;
+  }
  pen = fl * PNL_ROUND_RBC;
  return pen;
 }
@@ -566,7 +562,8 @@ uchar round_rb_corner()
     else
       pen = abs ( concave_st + convex_st );
     pen = pen * PNL_FOR_SERIF_BC;
-    goto TBC_Ret;
+    *size = pen;
+    return type;
    }
   if ( convex_st > 0 )
    {
@@ -578,7 +575,6 @@ uchar round_rb_corner()
      type = BC_CONCAVE;
      pen = (-concave_st) * PNL_FOR_CONCAVE_BC;
    }
-TBC_Ret:
   *size = pen;
   return type;
 }
@@ -675,11 +671,11 @@ uchar *func;
      case BOTTOM_S:
        func = ab.bot;
        break;
-     default: goto GIS_Ret;
+     default: return retgap;
     }
    // find extremum onto interval (from, to) of the func
    get_max_min ( func, from, to, &fmax, &fmin, &xmax, &xmin );
-   if ( ab.ncells > 1 ) goto  GIS_AfterSideTest;
+   if ( ab.ncells <= 1 )
     for ( i = from; i < to - 1; i++ )
      {
        if ( abs ( func[i] - func[i+1] ) > tresh )
@@ -690,7 +686,6 @@ uchar *func;
          retgap += abs ( func[i+1] - func[i+2] ) - tresh;
      }
 
-GIS_AfterSideTest:
    if ( ( retgap == 0 ) && ( (fmax - fmin) > tresh ) )
    {
      if (code_func == RIGHT_S)
@@ -716,7 +711,6 @@ GIS_AfterSideTest:
      if ( retgap < 0 )  retgap = 0;
     }
   if ( retgap > GAP_MAX_SIZE ) retgap = GAP_MAX_SIZE;
-GIS_Ret:
   return retgap;
 }
 

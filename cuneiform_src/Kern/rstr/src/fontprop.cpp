@@ -143,7 +143,7 @@ constexpr auto f_italic_lst = 20;
 thread_local static uchar solid_italic[]="\xf0\xf1\xf5\xf7\xf8\xfd"; // a g m u...
 thread_local static uchar strong_italic[]="\xf0\xf1\xf5\xf7\xf8"; // a is not strong
 //static uchar non_inclinable_letters[]="▒А▌╝═";
-static void italic(cell *c)
+static void italic_by_shape(cell *c, Bool disable_it, int16_t sv_save_stick_inc)
  {
  s_glue GL = {};
  servBOX *s;
@@ -154,15 +154,7 @@ static void italic(cell *c)
  char font[2*NVAR];
  uint16_t i,prob[2*NVAR];
  int16_t nansw,maxi,maxni,l;
- int16_t sv_pos_inc , sv_stick_inc, sv_save_stick_inc;
- Bool   bad_cur_ge, disable_it=FALSE;
-
-if( c->pos_inc==erect_no )
-    disable_it=TRUE;
-
- sv_pos_inc        = c->pos_inc        ;
- sv_stick_inc      = c->stick_inc      ;
- sv_save_stick_inc = c->save_stick_inc ;
+ Bool   bad_cur_ge;
 
  c->save_stick_inc = c->stick_inc;
  c->stick_inc = (int16_t)0x8000;
@@ -176,7 +168,7 @@ if( c->pos_inc==erect_no )
     {
      c->font      |= c_fp_it;
      c->stick_inc |= 0x4000;
-     goto  ret;
+     return;
     }
  if( c->save_stick_inc == NO_INCLINE )
    calcErection(c);
@@ -190,12 +182,12 @@ if( c->pos_inc==erect_no )
         {
         c->font      |= c_fp_it;
         c->stick_inc |= 0x2000;
-        goto ret;
+        return;
         }
     else
         {
         c->font_new  |= c_fp_it;
-        goto ret;
+        return;
         }
     }
  }
@@ -218,7 +210,7 @@ if( c->pos_inc==erect_no )
   if( !memchr("\xab\x8b",let,2) )
    {
       c->stick_inc |= 0x1000;
-      goto ret;
+      return;
    }
   else
       c->font^=c_fp_it;
@@ -282,13 +274,21 @@ if( c->pos_inc==erect_no )
        c->font|=c_fp_str;
        }
   }
+ }
 
-ret:
-c->pos_inc        = (uchar)sv_pos_inc        ;
-c->stick_inc      = sv_stick_inc      ;
-c->save_stick_inc = sv_save_stick_inc ;
-return;
-}
+static void italic(cell *c)
+ {
+ const Bool    disable_it        = c->pos_inc==erect_no;
+ const int16_t sv_pos_inc        = c->pos_inc        ;
+ const int16_t sv_stick_inc      = c->stick_inc      ;
+ const int16_t sv_save_stick_inc = c->save_stick_inc ;
+
+ italic_by_shape(c, disable_it, sv_save_stick_inc);
+
+ c->pos_inc        = (uchar)sv_pos_inc        ;
+ c->stick_inc      = sv_stick_inc      ;
+ c->save_stick_inc = sv_save_stick_inc ;
+ }
 
 // рЮАКХЖЮ ХМТНПЛХПСЕР Н БНГЛНФМНЛ ПЮЯОНКНФЕМХХ 'ГЮБХРСЬЕЙ' МЮ ЙНМЖЮУ АСЙБ.
 // нМХ ЛНЦСР ПЮЯОНКЮЦЮРЭЯЪ ЯОПЮБЮ-0x01 Х/ХКХ ЯКЕБЮ-0x02 НР АСЙБШ

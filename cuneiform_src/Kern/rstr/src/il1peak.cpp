@@ -161,17 +161,18 @@ void extremum (pchar func, int16_t n_func, int16_t from, int16_t to, int16_t thr
    }
   locmin2[0]=-1;
   locmin2[1]=-1;
-  goto nomin;
   }
- if (locmin1[0] > locmax1[0])
+ else
   {
-  locmin2[0]=-1;
-  k=1;
+  if (locmin1[0] > locmax1[0])
+   {
+   locmin2[0]=-1;
+   k=1;
+   }
+  memcpy(&locmin2[k],locmin1,n_min*sizeof(locmin1[0]));
+  if (locmin1[n_min-1] < locmax1[n_max-1])
+   locmin2[n_min+k]=-1;
   }
- memcpy(&locmin2[k],locmin1,n_min*sizeof(locmin1[0]));
- if (locmin1[n_min-1] < locmax1[n_max-1])
-  locmin2[n_min+k]=-1;
-nomin:
  peak_st.n_peak[n_func]=0;
  if (f2)
   bnd=2;

@@ -1038,7 +1038,7 @@ static int16_t chkdotcom(int16_t h,int16_t dp,cell *c)
  dt=cm=0;
  if (dp!=5 && !status_st.fax1x2 && c->h==1 && c->w>=3 ||
      dp==3 && 4*y<h && bl.b3-(c->row+c->h)>=MAX(2,c->h))
-  goto ret;
+  return 0;
  if (dp==5 ||
      5*y<=6*h &&
      2*c->w+((c->h==2 || dp==3)?1:0)>c->h+((status_st.fax1x2 && c->h>2)?2:0) &&
@@ -1069,7 +1069,7 @@ static int16_t chkdotcom(int16_t h,int16_t dp,cell *c)
    for (k=0; k<wc && !(rstr[(hc-1)*ls+(k>>3)]&(128>>(k%8))); k++) ;
    for (s=0; s<wc && !(rstr[(hc/2)*ls+(s>>3)]&(128>>(s%8))); s++) ;
    if ((!j || !k) && s>=j && s>k)
-    {dt=0; goto ret;}
+    return (cm<<1);
    }
   for (wm=i=0; i<hc; i++)
    {
@@ -1129,7 +1129,6 @@ static int16_t chkdotcom(int16_t h,int16_t dp,cell *c)
   if ((6*(hc-s+((status_st.fax1x2 || !dp || dp==4)?1:0))<h && 5*s>3*hc) || s==wc)
    cm=0;
   }
-ret:
  return (dt+(cm<<1));
  }
 
@@ -1186,16 +1185,15 @@ static int16_t chkquot(int16_t h,int16_t dp,cell *c)
 
 static int16_t chkstar(int16_t h,int16_t dp,cell *c)
  {
- int16_t ls,i,j,l,r,x,y,n,p;
+ int16_t ls,i,j,l,x,y,n,p;
 
- r=0;
  x=c->h-c->w; y=c->h+c->w;
- if (dp>2 || x>h/5 || x<-h/7 || 3*y<2*h) goto ret;
+ if (dp>2 || x>h/5 || x<-h/7 || 3*y<2*h) return 0;
  if (rstr==NULL) rstr=save_raster(c);
  ls=(c->w+7)>>3;
  i=(c->w)>>4; l=128>>(((c->w)>>1)%8);
  for (x=j=0; j<c->h; j++) if (rstr[j*ls+i]&l) x++;
- if (x<c->h-2) goto ret;
+ if (x<c->h-2) return 0;
  j=((c->h)/2)*ls;
  for (n=p=x=i=0; i<c->w; i++)
   if (rstr[j+(i>>3)]&(128>>(i%8)))
@@ -1204,7 +1202,7 @@ static int16_t chkstar(int16_t h,int16_t dp,cell *c)
    if (!p) {n++; p=1;}
    }
   else p=0;
- if (n!=1 || x>2*c->w/3) goto ret;
+ if (n!=1 || x>2*c->w/3) return 0;
  for (n=p=j=0; j<c->h; j++)
   if (rstr[j*ls]&64)
    {if (!p) {n++; p=1;}}
@@ -1214,7 +1212,7 @@ static int16_t chkstar(int16_t h,int16_t dp,cell *c)
    if (rstr[j*ls]&64)
     {if (!p) {n++; p=1;}}
    else p=0;
- if (n!=2) goto ret;
+ if (n!=2) return 0;
  i=(c->w-1)/8; l=128>>((c->w-1)%8);
  for (n=p=j=0; j<c->h; j++)
   if (rstr[j*ls+i]&l)
@@ -1228,9 +1226,7 @@ static int16_t chkstar(int16_t h,int16_t dp,cell *c)
     {if (!p) {n++; p=1;}}
    else p=0;
   }
- if (n==2) r=1;
-ret:
- return(r);
+ return (n==2)?1:0;
  }
 
 static int16_t chkplus(int16_t h,int16_t dp,cell *c)
@@ -1382,20 +1378,17 @@ static int16_t chkquocks(int16_t h,int16_t dp,cell *c)
     if (di<0)
      di=l;
     else
-     goto ret;
+     return d;
     }
    }
-   if(chkquocks2(c,rstr,c->h,c->w,d)) goto ret;
+   if(chkquocks2(c,rstr,c->h,c->w,d)) return d;
 {
    // >> similar з , << similar Є,­
    if( status_st.multy_language && d!=0 && c->h>12 )
     {
     int16_t ii,jj,ll;
     if( d>0 && j1*8<c->w )
-      {
-      d=0;
-      goto ret;
-      }
+      return 0;
     if( d>0 )
       {
       for (ll=0,ii=1; ii<c->h-1; ii++)
@@ -1414,10 +1407,7 @@ static int16_t chkquocks(int16_t h,int16_t dp,cell *c)
         }
       }
     if( ll<3 )
-      {
-      d=0;
-      goto ret;
-      }
+      return 0;
     }
 }
   for (r=0; r<=2; r++,j+=d)
@@ -1440,7 +1430,7 @@ static int16_t chkquocks(int16_t h,int16_t dp,cell *c)
     }
    }
   if (r>2)
-   {d=0; goto ret;}
+   return 0;
   r=MAX(1,c->h/6);
   for (i=r,j1=(d<0)?0:c->w-1; j1>=0 && j1<c->w && !(rstr[l*i+j1/8]&(128>>(j1%8))); j1-=d) ;
   for (i=c->h-1-r,j2=(d<0)?0:c->w-1; j2>=0 && j2<c->w && !(rstr[l*i+j2/8]&(128>>(j2%8)));
@@ -1450,7 +1440,6 @@ static int16_t chkquocks(int16_t h,int16_t dp,cell *c)
   if (j1<MIN(1,c->w/6) || j2<MIN(1,c->w/6))
    d=0;
   }
-ret:
  return d;
  }
 

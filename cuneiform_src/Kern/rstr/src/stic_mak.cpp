@@ -213,16 +213,16 @@ wid = max_center_hist_new (gl_st.GL_hist,len_hist_LENs,center,nc,tab_angle,0) >>
 //////mkm3 = wid;
 /*......................................................................*/
 	mk_len_limit = 0;		// 15.10.1993 work with TOO BIG WIDE
-//////	if (wid*2<dy)  goto m_OK;	// see k11/14 'F' 21*14 wid=11
-	if (wid*2+1<dy)  goto m_OK;	// 19.11.1993 k11/31 'F' 21*11 wid=10
+	if (wid*2+1>=dy)  {		// 19.11.1993 k11/31 'F' 21*11 wid=10
 //////	for (k=wid*2/3,sum=0; k>=0; k++)  sum += GL_hist [k];  // ############
-	for (k=wid*2/3,sum=0; k>=0; k--)  sum += gl_st.GL_hist [k];  // N small LENs
-	if (sum*3<nc)  goto  m_OK;
+		for (k=wid*2/3,sum=0; k>=0; k--)  sum += gl_st.GL_hist [k];  // N small LENs
+		if (sum*3>=nc)  {
+			mk_len_limit = wid*2/3;	// used here (LENs) and for CENTERs
+			wid = calc_LENs_LIMITED (gl_st.GL_hist, mk_len_limit, sum) >> 1;
+			}
+		}
 
-	mk_len_limit = wid*2/3;		// used here (LENs) and for CENTERs
-	wid = calc_LENs_LIMITED (gl_st.GL_hist, mk_len_limit, sum) >> 1;
-
-m_OK:	sticks_st.dis_LIMIT_EEM = mk_len_limit ? 100 : 0;	// 18.11.1993
+	sticks_st.dis_LIMIT_EEM = mk_len_limit ? 100 : 0;	// 18.11.1993
 /*......................................................................*/
 if ( wid*5>4*dx && dx*3>dy*2 && comp_wide  ||	// OLD CONDITION
      wid*4>dy*3)				// 21.10.1993 SECOND CONDITION
@@ -693,16 +693,14 @@ for (pp=num_periods-1, i=dy-1, d=j;			// DOWNER PARTS
 	     (inc[i] - (cent[i-j].col<<1)) >= 4;
 	     j++);	// CONTINUE
 
-m1:	if (j==0)  goto m1_ex;			// 27.10.1993 PROBA (BIG SKOK):
-	len_tek = cent[i-j].len;
+	for (; j!=0; j--)  {	// 27.10.1993 PROBA (BIG SKOK):
+		len_tek = cent[i-j].len;
 //////	len_old = cent[i-j-1].len;		// MAC.ERROR 14.01.1994
-	len_old = cent[i-j+1].len;		// 14.01.1994 stda10/18 'l'
-	if (abs(len_tek - len_old)>1)  {	// There is BIG SKOK !!!
-		j--;
-		goto  m1;
+		len_old = cent[i-j+1].len;		// 14.01.1994 stda10/18 'l'
+		if (abs(len_tek - len_old)<=1)  break;	// (else there is BIG SKOK !!!)
 		}
 
-m1_ex:	for (j--; j>=0; j--)  {		/* modify   */
+	for (j--; j>=0; j--)  {		/* modify   */
 		inc [i-j] -= 4;		/* step = 4 */
 		}
 	}
@@ -732,15 +730,13 @@ for (pp=num_periods-1, i=dy-1-inc_periods[num_periods-1]+1;	// UPPER PARTS
 //////	     ((cent[i+j].col<<1) - inc[i]) == 4;	// PROBA 26.10.1993
 	     j++);    // CONTINUE
 
-m2:	if (j==0 || i+j==dy)  goto m2_ex;	// 27.10.1993 PROBA (BIG SKOK):
-	len_tek = cent[i+j].len;
-	len_old = cent[i+j-1].len;
-	if (abs(len_tek - len_old)>1)  {	// There is BIG SKOK !!!
-		j--;
-		goto  m2;
+	for (; j!=0 && i+j!=dy; j--)  {	// 27.10.1993 PROBA (BIG SKOK):
+		len_tek = cent[i+j].len;
+		len_old = cent[i+j-1].len;
+		if (abs(len_tek - len_old)<=1)  break;	// (else there is BIG SKOK !!!)
 		}
 
-m2_ex:	for (j--; j>=0; j--)  {
+	for (j--; j>=0; j--)  {
 		inc [i+j] += 4;		/* step = 4 */
 		}
 	}
@@ -912,16 +908,14 @@ for (pp=num_periods-1, i=dy-1, d=j;			// DOWNER PARTS
 	     (inc[i] - (cent[i-j].col<<1)) <= -4;	// BACK INC
 	     j++);	// CONTINUE
 
-m1:	if (j==0)  goto m1_ex;			// 27.10.1993 PROBA (BIG SKOK):
-	len_tek = cent[i-j].len;
+	for (; j!=0; j--)  {	// 27.10.1993 PROBA (BIG SKOK):
+		len_tek = cent[i-j].len;
 //////	len_old = cent[i-j-1].len;		// MAC.ERROR 14.01.1994
-	len_old = cent[i-j+1].len;		// 14.01.1994
-	if (abs(len_tek - len_old)>1)  {	// There is BIG SKOK !!!
-		j--;
-		goto  m1;
+		len_old = cent[i-j+1].len;		// 14.01.1994
+		if (abs(len_tek - len_old)<=1)  break;	// (else there is BIG SKOK !!!)
 		}
 
-m1_ex:	for (j--; j>=0; j--)  {		/* modify   */
+	for (j--; j>=0; j--)  {		/* modify   */
 //////		inc [i-j] -= 4;		/* step = 4 */	// FORW INC
 		inc [i-j] += 4;		/* step = 4 */	// BACK INC
 		}
@@ -954,15 +948,13 @@ for (pp=num_periods-1, i=dy-1-inc_periods[num_periods-1]+1;	// UPPER PARTS
 	     ((cent[i+j].col<<1) - inc[i]) <= -4;	// BACK INC
 	     j++);    // CONTINUE
 
-m2:	if (j==0 || i+j==dy)  goto m2_ex;	// 27.10.1993 PROBA (BIG SKOK):
-	len_tek = cent[i+j].len;
-	len_old = cent[i+j-1].len;
-	if (abs(len_tek - len_old)>1)  {	// There is BIG SKOK !!!
-		j--;
-		goto  m2;
+	for (; j!=0 && i+j!=dy; j--)  {	// 27.10.1993 PROBA (BIG SKOK):
+		len_tek = cent[i+j].len;
+		len_old = cent[i+j-1].len;
+		if (abs(len_tek - len_old)<=1)  break;	// (else there is BIG SKOK !!!)
 		}
 
-m2_ex:	for (j--; j>=0; j--)  {
+	for (j--; j>=0; j--)  {
 //////		inc [i+j] += 4;		/* step = 4 */	// FORW INC
 		inc [i+j] -= 4;		/* step = 4 */	// BACK INC
 		}

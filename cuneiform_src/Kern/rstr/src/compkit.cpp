@@ -124,38 +124,38 @@ static void boxes_to_line() {
 	BOXINT * bip;
 	int16_t x, n;
 
-	bp = cwork.boxchain;
 	lnp = (lnhead *) cwork.lpool;
-	goto enter_loop;
-	next_line: bp = bp->boxnext;
-	enter_loop: lsp = (LNSTRT *) (bp + 1);
-	lnp->row = lsp->y - cwork.wcomp.upper;
-	lnp->flg = bp->boxflag;
-	ip = (interval *) (lnp + 1);
-	ip->l = (uchar) lsp->l;
-	x = lsp->x - cwork.wcomp.left;
-	(ip++)->e = (uchar) x;
-	bip = (BOXINT *) (lsp + 1);
-	n = (bp->boxptr - sizeof(BOX) - sizeof(LNSTRT)) / sizeof(BOXINT);
-	cont_box: while (n--) {
-		ip->l = (uchar) bip->l;
-		x += (bip++)->d;
+	for (bp = cwork.boxchain;; bp = bp->boxnext) {
+		lsp = (LNSTRT *) (bp + 1);
+		lnp->row = lsp->y - cwork.wcomp.upper;
+		lnp->flg = bp->boxflag;
+		ip = (interval *) (lnp + 1);
+		ip->l = (uchar) lsp->l;
+		x = lsp->x - cwork.wcomp.left;
 		(ip++)->e = (uchar) x;
+		bip = (BOXINT *) (lsp + 1);
+		n = (bp->boxptr - sizeof(BOX) - sizeof(LNSTRT)) / sizeof(BOXINT);
+		while (1) {
+			while (n--) {
+				ip->l = (uchar) bip->l;
+				x += (bip++)->d;
+				(ip++)->e = (uchar) x;
+			}
+			if (bp->boxflag & BOXEND)
+				break;
+			bp = bp->boxnext;
+			bip = (BOXINT *) (bp + 1);
+			n = (bp->boxptr - sizeof(BOX)) / sizeof(BOXINT);
+		}
+		ip->e = 0;	// (not what the pool had there before)
+		(ip++)->l = 0;
+		lnp->lth = (puchar) ip - (puchar) lnp;
+		lnp->h = (lnp->lth - sizeof(*lnp) - sizeof(*ip)) / sizeof(*ip);
+		lnp->flg |= bp->boxflag;
+		lnp = (lnhead *) ip;
+		if (bp == cwork.dl_last_in_chain)
+			break;
 	}
-	if ((bp->boxflag & BOXEND) == 0) {
-		bp = bp->boxnext;
-		bip = (BOXINT *) (bp + 1);
-		n = (bp->boxptr - sizeof(BOX)) / sizeof(BOXINT);
-		goto cont_box;
-	}
-	ip->e = 0;	// (not what the pool had there before)
-	(ip++)->l = 0;
-	lnp->lth = (puchar) ip - (puchar) lnp;
-	lnp->h = (lnp->lth - sizeof(*lnp) - sizeof(*ip)) / sizeof(*ip);
-	lnp->flg |= bp->boxflag;
-	lnp = (lnhead *) ip;
-	if (bp != cwork.dl_last_in_chain)
-		goto next_line;
 	lnp->lth = 0;
 	cwork.lpool_lth = (puchar) lnp - cwork.lpool + sizeof(lnp->lth);
 }

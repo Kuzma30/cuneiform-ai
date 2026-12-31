@@ -407,20 +407,21 @@ static Bool is_stick(struct extr *ex)
   f=1;
   }
  if (f) yma=H-1;
- if (13*(yma-ymi+1)>=8*ps) goto ok;
-
- for (yma=H-1; !line[yma]; yma--) ;
- for (m=0,f=1,y=yma; y>=0; y--,m++)
+ if (13*(yma-ymi+1)<8*ps)
   {
-  if (f==line[y]) continue;
-  if (f) {ymi=y+1; m=1; f=0; continue;}
-  if (w>THINST || m>=LLACUN) break;
-  f=1;
+  // too short: the same from the bottom
+  for (yma=H-1; !line[yma]; yma--) ;
+  for (m=0,f=1,y=yma; y>=0; y--,m++)
+   {
+   if (f==line[y]) continue;
+   if (f) {ymi=y+1; m=1; f=0; continue;}
+   if (w>THINST || m>=LLACUN) break;
+   f=1;
+   }
+  if (f) ymi=0;
+  if (13*(yma-ymi+1)<8*ps) return TRUE;
   }
- if (f) ymi=0;
- if (13*(yma-ymi+1)<8*ps) return TRUE;
 
-ok:
  h=(ymi-mdl)*n_incl;
  if (h>0)
   x=x0+*(tab_incl+h+ex->incl);

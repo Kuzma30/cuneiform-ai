@@ -70,17 +70,17 @@ void c_rastror (puchar sr, puchar tr, uint16_t w, uint16_t h)
  wb = (w+7)/8; hb = (h+7)/8;
  p = sr + wb * h; l = wb * (hb*8 - h);
  if (l) memset (p,0,l);	// clear bottom of source raster
- ws = wb * 7; hs = hb * 8; loop1 = hb; tr += hb;
- goto enter_loop;
-loop_1:
- p = tr; loop2 = wb;
-loop_2:
- rotate_8(sr,p);
- sr++; p += hs; if (--loop2) goto loop_2;
-
- sr += ws;
-enter_loop:
- tr--; if (loop1--) goto loop_1;
+ ws = wb * 7; hs = hb * 8; tr += hb;
+ for (loop1 = hb; loop1; loop1--)
+ {
+  p = --tr; loop2 = wb;
+  do
+  {
+   rotate_8(sr,p);
+   sr++; p += hs;
+  } while (--loop2);
+  sr += ws;
+ }
 }
 
 thread_local static uchar subst1[256] = {

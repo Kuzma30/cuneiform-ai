@@ -257,7 +257,7 @@ static void intersect()
 			else
 				meet_flag = CONT; // continuation
 			segm_ptr = ++sg;
-			goto inter_end;
+			return;
 		}
 	}
 	if (fl_ptr->bot > sl_ptr->bot) // second line goes into first ?
@@ -267,7 +267,7 @@ static void intersect()
 		if (!((sl_ptr->lb > sg->end) || (sl_ptr->le < sg->end - sg->lth))) {
 			meet_flag |= MERGE1; // merging
 			segm_ptr = sg;
-			goto inter_end;
+			return;
 		}
 	}
 	if ((fl_ptr->bot < sl_ptr->bot) && (fl_ptr->bot > sl_ptr->top)) { // first line goes into second ?
@@ -278,7 +278,6 @@ static void intersect()
 			segm_ptr = sg;
 		}
 	}
-	inter_end: ;
 }
 
 static void make_half(struct short_line_header *fslp)
@@ -480,49 +479,56 @@ void excl_connect()
 	stp->ncp = 0; // vertex 0 has zero as start counter
 	// of components
 
-	after_down: mark[vn] = stp; // mark using of the vertex
-	stp->vert = vn; // save vertex number
-	stp->covers = 0; // clear counters
-	edge = (puchar)(adj_matrix[vn]); // start of edge list
-	stp->adje = edge_end = edge + nverts; // end of edge list
+	for (bool down = true;;) {
+		if (down) // the path is one vertex longer
+		{
+			mark[vn] = stp; // mark using of the vertex
+			stp->vert = vn; // save vertex number
+			stp->covers = 0; // clear counters
+			edge = (puchar)(adj_matrix[vn]); // start of edge list
+			stp->adje = edge_end = edge + nverts; // end of edge list
+			down = false;
+		}
 
-	edge_search: while ((edge != edge_end) && (*edge == 0))
-		edge++; // skip empty edges
-	if (edge == edge_end)
-		goto up_stack; // edges finished
-	vn = edge - edge_end + nverts; // number of adjusten vertex
-	stp->adjs = edge + 1; // save start for next search
-	if ((ref = mark[vn]) != 0)
-		goto up_edge; // edge go upward
+		while ((edge != edge_end) && (*edge == 0))
+			edge++; // skip empty edges
+		if (edge != edge_end) {
+			vn = edge - edge_end + nverts; // number of adjusten vertex
+			stp->adjs = edge + 1; // save start for next search
+			if ((ref = mark[vn]) == 0) {
+				stp->ncp++; // increase number of possible components
+				(++stp)->ncp = 1; // number of possible components after down
+				down = true;
+				continue;
+			}
 
-	stp->ncp++; // increase number of possible components
-	(++stp)->ncp = 1; // number of possible components after down
-	goto after_down;
+			// edge go upward
+			if (ref != stk) // if edge to not 'leave' vertex
+			{
+				(stp - 1)->covers++; // increase number of starts in previous stack vertex
+				ref->covers--; // increase number of ends in end of edge
+			}
+			edge++; // start search from next vertex
+			continue;
+		}
 
-	up_edge: if (ref != stk) // if edge to not 'leave' vertex
-	{
-		(stp - 1)->covers++; // increase number of starts in previous stack vertex
-		ref->covers--; // increase number of ends in end of edge
+		// edges finished
+		less_vertices[stp->vert].n_connect = (char) stp->ncp; // set a component number
+		// for the vertex
+
+		if (!stp->vert)
+			return; // return if top of the stack
+		mark[stp->vert] = stk; // mark 'leave' vertex
+		stp--; // step up
+		if (stp->covers) // if last edge covered
+		{
+			(stp - 1)->covers += stp->covers; // move covers counters to parent
+			stp->covers = 0; // and clear it for next edge
+			stp->ncp--; // no component under edge
+		}
+		edge = stp->adjs;
+		edge_end = stp->adje;
 	}
-	edge++; // start search from next vertex
-	goto edge_search;
-
-	up_stack: less_vertices[stp->vert].n_connect = (char) stp->ncp; // set a component number
-	// for the vertex
-
-	if (!stp->vert)
-		return; // return if top of the stack
-	mark[stp->vert] = stk; // mark 'leave' vertex
-	stp--; // step up
-	if (stp->covers) // if last edge covered
-	{
-		(stp - 1)->covers += stp->covers; // move covers counters to parent
-		stp->covers = 0; // and clear it for next edge
-		stp->ncp--; // no component under edge
-	}
-	edge = stp->adjs;
-	edge_end = stp->adje;
-	goto edge_search;
 }
 
 /*

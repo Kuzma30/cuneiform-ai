@@ -101,36 +101,31 @@ int16_t obtain_diff(int16_t arg);
 int16_t get_bsm()
  { return (lbs.bbsm+lbs.minrow); }
 /////////
-int16_t def_locbas(cell *cl)
+// The interval of the line the cell is in, or the closest one.
+static const BAL_bas_ln *interval_of(const cell *cl)
 {
- BAL_bas_ln *bc, *bn, *bsp;
+ const BAL_bas_ln *bc, *bn;
  int16_t i, x, y, dc, dn;
- uchar fl_defb;
 
- if ((lbs.multi_bas & 128) == 0)
-   goto retps;  // multiple bases not set
-
- if (cl==NULL)
- {
-   bc=all_bases;
-   goto make;
- }
  x=cl->col;
  y=x+cl->w/2;
  // pairs of neighbouring bases: bn stays inside all_bases, and bc ends at the last
  for (i=0, bc=all_bases, bn=bc+1; i<(int16_t)(sizeof(all_bases)/sizeof(all_bases[0]))-1; i++, bc++,bn++)
  {
-  if (y <= bc->endcol)  break;
-  if (bn->endcol==32000) break;
+  if (y <= bc->endcol)  return bc;
+  if (bn->endcol==32000) return bc;
   if (x >= bn->startcol) continue;
-  if ((dc=x-bc->endcol)<=0) break;
-  if ((dn=bn->startcol-y)<=0) { bc=bn; break; }
-  if (dc<=dn) break;
-  bc=bn;
-  break;
+  if ((dc=x-bc->endcol)<=0) return bc;
+  if ((dn=bn->startcol-y)<=0) return bn;
+  return dc<=dn ? bc : bn;
  }
-make:
- bsp=bc;
+ return bc;
+}
+
+static void take_bases(const BAL_bas_ln *bsp)
+{
+ uchar fl_defb;
+
  lbs.Ps   = bsp->ps;
  lbs.bbs1 = bsp->b1;
  lbs.bbs2 = bsp->b2;
@@ -153,11 +148,14 @@ make:
  if (lbs.Nb3==0) lbs.Nb3=-1;
  if (lbs.Nb4==0) lbs.Nb4=-1;
  lbs.all_caps = fl_defb & c_fdef_cap;
+}
 
-retps:
+int16_t def_locbas(cell *cl)
+{
+ if (lbs.multi_bas & 128)  // multiple bases set
+   take_bases(cl==NULL ? all_bases : interval_of(cl));
  lbs.Psf = lbs.Ps;
  if (status_st.fax1x2) lbs.Psf += 3;  // AL 940329 was +2 TWICE ??!!
-
  return lbs.Ps;
 }
 //////////
@@ -711,12 +709,15 @@ int16_t if_dust(cell *C)
  /////////  931230 if (5*C->h > 3*wps) rb |= 16;    // indicate LARGE
  w1=(C->row - lbs.minrow)-lbs.bbsm-C->bdiff;
  if (w1 >= 0)
-  { rb |= 1; goto chks; }
- w1=w1+1+C->h+((status_st.fax1x2)?2:0);
- if (w1 < 0)
-  rb |= 2;
+  rb |= 1;
+ else
+  {
+  w1=w1+1+C->h+((status_st.fax1x2)?2:0);
+  if (w1 < 0)
+   rb |= 2;
+  }
 			       // Check height of cell:
-chks:              // height(cell) + 4 >= main_base-small_base
+			       // height(cell) + 4 >= main_base-small_base
  wh=C->h+((status_st.fax1x2)?2:0);
  if ((wh <= line_ms.small_size) || (5*wh < 3*wps))  //NB 3.4.94
   return (rb | 4);

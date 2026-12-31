@@ -77,42 +77,35 @@ void dif_II( void )
    lnhead *lp;
    int16_t  h=workI.c->h/2,ii=0;
 
-   if( !workI.twoDot && workI.ld == NULL && workI.rd && workI.rh > 0 ){
+   if( !workI.twoDot && workI.ld == NULL && workI.rd && workI.rh > 0 )
       workI.c->vers[1].prob -= 20;
-      goto  ret_dif;
-   }
-   if( workI.ld && workI.rd && /*workI.c->prevl->vers[0].let != UKR_i &&  */
+   else if( workI.ld && workI.rd && /*workI.c->prevl->vers[0].let != UKR_i &&  */
        abs(workI.lh-workI.rh) >= 2 &&
-       (workI.lw > 2*workI.rw || workI.rw > 2*workI.lw) ){
+       (workI.lw > 2*workI.rw || workI.rw > 2*workI.lw) )
       workI.c->vers[1].prob -= 20;
-      goto  ret_dif;
-   }
-   if( workI.ld && workI.rd && workI.lh > 0  && workI.rh > 0 ){
+   else if( workI.ld && workI.rd && workI.lh > 0  && workI.rh > 0 )
       workI.c->vers[0].prob -= 20;
-      goto  ret_dif;
-   }
-
-   cp = workI.c->env;
-   for(;cp!=NULL;cp=cp->next){
-      lp = (lnhead *)((puchar)cp + cp->lines + sizeof(uint16_t));
-      while( lp->lth != 0 ){
-         if( lp->row <= workI.c->h/8 ){
-            ii++;
-            if( h > lp->h )
-              h = lp->h;
+   else{
+      cp = workI.c->env;
+      for(;cp!=NULL;cp=cp->next){
+         lp = (lnhead *)((puchar)cp + cp->lines + sizeof(uint16_t));
+         while( lp->lth != 0 ){
+            if( lp->row <= workI.c->h/8 ){
+               ii++;
+               if( h > lp->h )
+                 h = lp->h;
+            }
+            lp = (lnhead *)((puchar)lp + lp->lth);
          }
-         lp = (lnhead *)((puchar)lp + lp->lth);
       }
+      workI.c->vers[0].prob -= 24*workI.twoDot;
+      if( ii >= 2 && h >= 2 ){
+         if( !workI.twoDot )
+           workI.c->vers[0].prob -= 20;
+      }
+      else
+         workI.c->vers[1].prob -= 20;
    }
-   workI.c->vers[0].prob -= 24*workI.twoDot;
-   if( ii >= 2 && h >= 2 ){
-      if( !workI.twoDot )
-        workI.c->vers[0].prob -= 20;
-   }
-   else
-      workI.c->vers[1].prob -= 20;
-
-ret_dif:
    sort_vers(workI.c);
 
    return;

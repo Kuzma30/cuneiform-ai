@@ -129,6 +129,20 @@ void differ()
 #define PROBMIN 140
 #define DPROB    80
 
+static void rec_D(cell *c,int16_t prob_D)
+ {
+ int16_t i;
+ uchar let;
+
+ for (i=0; i<c->nvers; i++)
+  if ((let=c->vers[i].let)=='D')
+   c->vers[i].prob+=prob_D;
+  else
+   if (let=='O' || let=='0' || let=='o' || let=='Q' || let=='G')
+    c->vers[i].prob=0;
+ sort_vers(c);
+ }
+
 static void dif_DO(cell *c)
  {
  int16_t prob_D,prob_O,i,nstick,d,s1,s2;
@@ -157,19 +171,19 @@ static void dif_DO(cell *c)
  if (d<=1 && s1<=3 || d<=MAX(3,c->h/8) && s1<=1)
   {
   if (nstick==1)
-   goto rec_D;
+   {rec_D(c,prob_D); return;}
   d=st->l-(st+1)->l;
   s2=s1+(st+1)->bot+(st+1)->top;
   if (7*d>=2*c->h || d>=4 && s1<2 && s2<0 || d>=3 && s2<-2)
-   goto rec_D;
+   {rec_D(c,prob_D); return;}
   }
  if (c->h>=25 && d<=2 && c->vers[0].let=='D')
   {
   if (nstick==1)
-   goto rec_D;
+   {rec_D(c,prob_D); return;}
   d=st->l-(st+1)->l;
   if (3*d>=c->h)
-   goto rec_D;
+   {rec_D(c,prob_D); return;}
   }
  if (nstick==1)
   return;
@@ -185,17 +199,20 @@ static void dif_DO(cell *c)
    if (let=='O' || let=='0' || let=='o' || let=='Q' || let=='G')
     c->vers[i].prob+=prob_O;
  sort_vers(c);
- return;
+ }
 
-rec_D:
+static void rec_P(cell *c,int16_t prob_P)
+ {
+ int16_t i;
+ uchar let;
+
  for (i=0; i<c->nvers; i++)
-  if ((let=c->vers[i].let)=='D')
-   c->vers[i].prob+=prob_D;
+  if ((let=c->vers[i].let)=='P')
+   c->vers[i].prob+=prob_P;
   else
-   if (let=='O' || let=='0' || let=='o' || let=='Q' || let=='G')
+   if (let=='F')
     c->vers[i].prob=0;
  sort_vers(c);
- return;
  }
 
 static void dif_FP(cell *c)
@@ -222,7 +239,7 @@ static void dif_FP(cell *c)
 
  if (nstick!=2)
   return;
- if ((st+1)->bot+(st+1)->top<=-2) goto rec_P;
+ if ((st+1)->bot+(st+1)->top<=-2) {rec_P(c,prob_P); return;}
  if ((st+1)->bot<0) return;
 
  for (i=0; i<c->nvers; i++)
@@ -232,17 +249,6 @@ static void dif_FP(cell *c)
    if (let=='F')
     c->vers[i].prob+=prob_F;
  sort_vers(c);
- return;
-
-rec_P:
- for (i=0; i<c->nvers; i++)
-  if ((let=c->vers[i].let)=='P')
-   c->vers[i].prob+=prob_P;
-  else
-   if (let=='F')
-    c->vers[i].prob=0;
- sort_vers(c);
- return;
  }
 
 static void dif_n_ri(cell *c)
@@ -425,13 +431,12 @@ static void dif_add(cell *c)
     n2++;
   }
  if (n1<3 || n1>5 || n2<3 || n2>5)
-  {v->prob=0; goto ret;}
+  {v->prob=0; sort_vers(c); return;}
  if (!status_st.bcr_layout)
   return;
  v->let=c->vers[0].let;
  v->prob=c->vers[0].prob;
  c->vers[0].let='@';
-ret:
  sort_vers(c);
  }
 
@@ -576,11 +581,11 @@ static void dif_O0(cell *c)
  if (!probO || !prob0 || (probO=prob0=MAX(probO,prob0))<=DELTA_O0)
   return;
  if (5*c->h<=6*c->w)
-  {prob0-=DELTA_O0; goto exit;}
- if (2*c->h>=3*c->w)
-  {probO-=DELTA_O0; goto exit;}
- return;
-exit:
+  prob0-=DELTA_O0;
+ else if (2*c->h>=3*c->w)
+  probO-=DELTA_O0;
+ else
+  return;
  for (v=c->vers; v->let; v++)
   {
   if (v->let=='O')

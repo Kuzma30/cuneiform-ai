@@ -1253,31 +1253,15 @@ RSTR_FUNC(Bool32) RSTRRecognize(
 //*********************************************
 //* part 1 of RSTRRecognize (before clusters) *
 //*********************************************
-RSTR_FUNC(Bool32) RSTRRecognizeMain(
-		CSTR_line lin, // pointer to raw string
-		CSTR_line lino )
+// again: the line was read as digits and the result is bad, it is to be read as text
+static Bool32 recognize_line(CSTR_line lin, CSTR_line lino, CSTR_attr &lattr, bool &again)
 {
 	int rc;
-	uchar lang=language;
-	CSTR_attr lattr= {0};
 
-	//test_count_lines++;
-	p2_BoldBeginLine();
-	p2_BeginLine();
-	pass2_line_odd=false;
-
-	local_ret_error_code=0;
-	cur_line.BL=FALSE;
-	cur_line.handfragment=FALSE;
-	cur_line.rerecog=FALSE;
-	CSTR_GetLineAttr (lin, &lattr);
-	cur_line.rerecog=FALSE;
-	start:;
 	if( status_st.multy_language && language==PUMA_LANG_ENGLISH )
 	language=PUMA_LANG_RUSSIAN;
 	if( status_st.multy_language && language==PUMA_LANG_RUSSIAN )
 	{
-		lang=PUMA_LANG_RUSENG;
 		CSTR_SetLineAttr (lin, &lattr);
 		if( status_st.p2_active )
 		correct_let_tables();
@@ -1327,6 +1311,7 @@ RSTR_FUNC(Bool32) RSTRRecognizeMain(
 			if( status_st.p2_active )
 			CSTR_UnpackLine(lino);
 		}
+		bool ready=false;
 		if( (lattr.Flags & CSTR_STR_PlusMinus) ||
 				(lattr.Flags & CSTR_STR_ReadyResults) )
 		{
@@ -1337,17 +1322,12 @@ RSTR_FUNC(Bool32) RSTRRecognizeMain(
 			{
 				rstr_set_kegl(lino);
 			}
-			if( !rstr_rerecog_plusminus(lin))
-			{
-				if( !status_st.p2_active )
+			ready = rstr_rerecog_plusminus(lin);
+			if( !ready && !status_st.p2_active )
 				CSTR_ClearLine(lino,-16000,32000);
-				goto step_pass3;
-			}
-
 		}
-		else
+		if( !ready )
 		{
-			step_pass3:
 			pass3( lin, lino ); // recognize
 			if( (lattr.Flags & (CSTR_STR_Digital |CSTR_STR_DigitalFuzzy )) &&
 					rstr_bad_recog_line(lino) )
@@ -1366,7 +1346,8 @@ RSTR_FUNC(Bool32) RSTRRecognizeMain(
 				page_st.line_number--;
 				cur_line.rerecog=TRUE;
 				pass2_line_odd=true;
-				goto start; // recognize
+				again=true; // recognize
+				return TRUE;
 			}
 			// Nick 14.05.2001
 			// удалить мелочь, если есть точечные линии
@@ -1394,6 +1375,33 @@ RSTR_FUNC(Bool32) RSTRRecognizeMain(
 		set_empty_line(lino);
 		return FALSE;
 	}
+}
+
+RSTR_FUNC(Bool32) RSTRRecognizeMain(
+		CSTR_line lin, // pointer to raw string
+		CSTR_line lino )
+{
+	CSTR_attr lattr= {0};
+
+	//test_count_lines++;
+	p2_BoldBeginLine();
+	p2_BeginLine();
+	pass2_line_odd=false;
+
+	local_ret_error_code=0;
+	cur_line.BL=FALSE;
+	cur_line.handfragment=FALSE;
+	cur_line.rerecog=FALSE;
+	CSTR_GetLineAttr (lin, &lattr);
+	cur_line.rerecog=FALSE;
+	bool again;
+	Bool32 rc;
+	do
+	{
+		again=false;
+		rc=recognize_line(lin, lino, lattr, again);
+	} while( again );
+	return rc;
 }
 
 //********************************************

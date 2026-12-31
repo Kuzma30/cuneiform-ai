@@ -319,39 +319,44 @@ static char quote(cell *B)
 
 /*--------------------------------------------------------------
 --------------------------------------------------------------*/
-static int16_t up_dust_mon(cell *B1)
+// The dust next to B1 (left of it or over it) between the base lines; NULL: none.
+static cell *dust_beside(cell *B1)
  {
- int16_t h, w, row, dust_monus;
- long cellsz, dustsz;
+ int16_t row;
  cell * wc;
 
  wc=B1;
-pa:
- wc=wc->prev;
- if (wc->flg  & c_f_dust)
- {
-   if (wc->cg_flag & c_cg_noglue) goto pa;
+ do
+   wc=wc->prev;
+ while ((wc->flg & c_f_dust) && (wc->cg_flag & c_cg_noglue));
+ if (wc->flg & c_f_dust)
    if ( ((row=wc->row)+wc->h >= cgs.my_bases.b1) &&
         (row <= cgs.my_bases.b2) &&
         ((B1->col - wc->col) <= 2)
       )
-     goto ret2;
+     return wc;
 
- }
  wc=B1;
-fa:
- wc=wc->next;
+ do
+   wc=wc->next;
+ while ((wc->flg & c_f_dust) && (wc->cg_flag & c_cg_noglue));
  if (wc->flg & c_f_dust)
- {
-   if (wc->cg_flag & c_cg_noglue) goto fa;
    if ( ((row=wc->row)+wc->h >= cgs.my_bases.b1) &&
         (row <= cgs.my_bases.b2) &&
         (wc->col < B1->col+B1->w)
       ) // dust in our vicinity
-       goto ret2;
+     return wc;
+ return NULL;
  }
- return 0;
- ret2:
+
+static int16_t up_dust_mon(cell *B1)
+ {
+ int16_t h, w, dust_monus;
+ long cellsz, dustsz;
+ const cell *wc=dust_beside(B1);
+
+ if (!wc)
+   return 0;
  cellsz = (h=B1->h) * (w=B1->w);
  dustsz = wc->h * wc->w;
  if (w < h)       // doubtful as multi_letter cell

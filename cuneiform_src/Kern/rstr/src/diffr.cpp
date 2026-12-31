@@ -2150,38 +2150,35 @@ fine=0;
    for (RAST=RASTR,i=0;i<n4;i++,RAST+=D_X){
       j=SumIntervalBits(RAST,(int16_t)bit0,(int16_t)bit1)/3;
       if( j >  3*(bit1-bit0)/5 )    fine+=20;
-      if( j == (bit1-bit0) )        goto end;
+      if( j == (bit1-bit0) )        return ( 0 );
    }
-   if( fine < 40 )   { goto   bbb;}/*razriv */
+   if( fine >= 40 )   { /* no razriv */
 
 /******************  делает   гистограмму   ********************************/
 
-   FOOT_A(RASTR, D_X, (uchar)Dx, (uchar)n4); bool_foot=0;
+      FOOT_A(RASTR, D_X, (uchar)Dx, (uchar)n4); bool_foot=0;
 
-   for(i=bit0+1;i<bit1+1;i++){
-      if(diff_st.BUFFER[i]==0)  goto   bbb;/*razriv */
+      for(i=bit0+1;i<bit1+1 && diff_st.BUFFER[i]!=0;i++);
+      if( i>=bit1+1 )               return ( 0 );/* slilos */
    }
-   goto   end;/* slilos */
 
 /************   проверка   слития   в  верхнем   правом   углу  ************/
 
-bbb:fine=0;
+   fine=0;
    for (RAST=RASTR,i=0;i<n4;i++,RAST+=D_X){
       j=SumIntervalBits(RAST,(int16_t)bit1,(int16_t)bit2)/3;
       if( j >  3*(bit2-bit1)/5 )  	 fine+=20;
       if( j == (bit2-bit1) )             {  return(1); }
    }
-   if( fine < 40 )   goto   end;/*razriv */
+   if( fine < 40 )   return ( 0 );/*razriv */
 
 /******************  делает   гистограмму   ********************************/
 
    if( bool_foot ) FOOT_A(RASTR, D_X, (uchar)Dx, (uchar)n4);
    for(i=bit1+1;i<bit2+1;i++){
-      if(diff_st.BUFFER[i]==0)  goto   end;/*razriv */
+      if(diff_st.BUFFER[i]==0)  return ( 0 );/*razriv */
    }
    return( 1 );/* slilos */
-
-end: return ( 0 );
 
 }  /* DiskrTsh */
 

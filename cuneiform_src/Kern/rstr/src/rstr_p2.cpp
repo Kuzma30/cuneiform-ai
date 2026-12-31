@@ -785,10 +785,8 @@ int nClust=0;
   else
 #endif
 
+  if( comp )
   {
-	if( !comp )
-	  goto endvers;
-
     lp = (uchar *)(comp+1);
     lt = (int16_t*)lp;
 //   w = comp->w
@@ -826,7 +824,6 @@ int nClust=0;
   if( vers.lnAltCnt > VERS_IN_CELL -1 )
           vers.lnAltCnt = VERS_IN_CELL -1 ;
 
-endvers:
   BC->nvers=(int16_t)vers.lnAltCnt;
 
   if(vers.lnAltCnt==0)

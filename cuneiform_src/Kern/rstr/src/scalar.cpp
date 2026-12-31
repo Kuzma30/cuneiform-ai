@@ -131,7 +131,8 @@ static void make_box_raster(PWORD matr, c_comp * cp,
  interval * ip;
 
  w2 = w+w;
-next_line:
+ do
+ {
  r3 = (lp->row + cp->upper - row) * 5;
  row_rest = h - r3 % h; pm = matr + (r3/h)*3;
  ip = (interval *)(lp+1);
@@ -141,19 +142,15 @@ next_line:
 //		Count segment dispersion
    xe = ip->e * 3 + add_col; xs = xe - (ip++)->l * 3;
    s1 = s2 = s3 = 0;
-   if (xs < w)
+   if (xs < w && xe <= w)
+     s1 = xe - xs;
+   else if (xs < w2)
     {
-     if (xe <= w) { s1 = xe - xs; goto fint; }
-     s1 = w - xs; xs = w; goto sec_cell;
-    }
-   if (xs < w2)
-    {
-sec_cell:
-     if (xe <= w2) {s2 = xe - xs; goto fint; }
-     s2 = w2 - xs; s3 = xe - w2;
+     if (xs < w) { s1 = w - xs; xs = w; }
+     if (xe <= w2) s2 = xe - xs;
+     else { s2 = w2 - xs; s3 = xe - w2; }
     }
    else s3 = xe - xs;
-fint:;
 
 //	Add segment to box raster
    if ((row_rest -= 5) >= 0)
@@ -174,7 +171,7 @@ fint:;
     }
   }
  lp = (lnhead *)((puchar)lp + lp->lth);
- if (lp->lth != 0) goto next_line;
+ } while (lp->lth != 0);
 }
 
 int16_t proport(uint16_t best_cos,uint16_t next_cos,uint16_t prev_cos,
