@@ -1935,11 +1935,38 @@ return  (
 }
 
 //***************************************************************************
+//*   return  1 if the feet bit0 and bit1 are glued in the upper quarter    *
+//*           foot_made : the histogram of the quarter is in BUFFER         *
+//***************************************************************************
+static int16_t IsGluedOnTop(uchar *RASTR,int16_t D_X,int16_t Dx,uchar n4,
+        uchar bit0,uchar bit1,Bool16 *foot_made)
+{
+   int16_t i,fine=0;
+
+   for (i=0;i<n4;i++,RASTR+=D_X){
+      uchar j=SumIntervalBits(RASTR,(int16_t)bit0,(int16_t)bit1)/3;
+      if( j >  3*(bit1-bit0)/5 )    fine+=20;
+      if( j == (bit1-bit0) )        return( 1 );
+   }
+   if( fine < 40 )   return( 0 );   // breaking
+
+   if( !*foot_made ){
+      FOOT_A(RASTR-n4*D_X, D_X, (uchar)Dx, n4);
+      *foot_made=TRUE;
+   }
+   for(i=bit0+1;i<bit1+1;i++){
+      if(diff_st.BUFFER[i]==0)  return( 0 ); // breaking
+   }
+   return( 1 );
+}
+
+//***************************************************************************
 //*   return       1 if stick glued to rusian D, otherwise 0                *
 //***************************************************************************
 static int16_t DiskrTsh(uchar *RASTR,int16_t D_X,int16_t dx,int16_t dy,int16_t Dx)
-{  uchar  j,n4=dy>>2,bool_foot=1;
+{  uchar  j,n4=dy>>2;
    uchar  bit0,bit1,bit2;
+   Bool16 foot_made=FALSE;
    int16_t            i,fine=0;
    uchar  *RAST;
 
@@ -1960,45 +1987,9 @@ static int16_t DiskrTsh(uchar *RASTR,int16_t D_X,int16_t dx,int16_t dy,int16_t D
    bit1 = diff_st.LOCAL[1] ;
    bit2 = diff_st.LOCAL[2] ;
 
-//************   check gluing in upper left angle gluing  *************
-
-fine=0;
-   for (RAST=RASTR,i=0;i<n4;i++,RAST+=D_X){
-      j=SumIntervalBits(RAST,(int16_t)bit0,(int16_t)bit1)/3;
-      if( j >  3*(bit1-bit0)/5 )    fine+=20;
-      if( j == (bit1-bit0) )        goto end;
-   }
-   if( fine < 40 )   { goto   bbb;}//* breaking
-
-//******************  make histogramm   ********************************
-
-   FOOT_A(RASTR, D_X, (uchar)Dx, (uchar)n4); bool_foot=0;
-
-   for(i=bit0+1;i<bit1+1;i++){
-      if(diff_st.BUFFER[i]==0)  goto   bbb;//* breaking
-   }
-   goto   end;//* gluing
-
-//************   check gluing on upper right angle ************
-
-bbb:fine=0;
-   for (RAST=RASTR,i=0;i<n4;i++,RAST+=D_X){
-      j=SumIntervalBits(RAST,(int16_t)bit1,(int16_t)bit2)/3;
-      if( j >  3*(bit2-bit1)/5 )     fine+=20;
-      if( j == (bit2-bit1) )             {  return(1); }
-   }
-   if( fine < 40 )   goto   end;// breaking
-
-//******************  make histogramm  ********************************
-
-   if( bool_foot ) FOOT_A(RASTR, D_X, (uchar)Dx, (uchar)n4);
-   for(i=bit1+1;i<bit2+1;i++){
-      if(diff_st.BUFFER[i]==0)  goto   end; // breaking
-   }
-   return( 1 );// gluing
-
-end: return ( 0 );
-
+   if( IsGluedOnTop(RASTR,D_X,Dx,n4,bit0,bit1,&foot_made) )  // upper left angle
+      return ( 0 );
+   return IsGluedOnTop(RASTR,D_X,Dx,n4,bit1,bit2,&foot_made); // upper right angle
 }  // DiskrTsh
 
 

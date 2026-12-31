@@ -107,7 +107,6 @@ Bool16 bad_overlay(int16_t over,int16_t width,int16_t dy,int16_t wide,Bool16 c_f
 static int16_t make_result (int16_t n, int16_t opt, int16_t res[]);
 static void compress_centers(center_interval center[],int16_t nc,int16_t ang[],int16_t n,
           center_interval cent[],int16_t hooks[]);
-static int16_t correct_result (center_interval cent[], int16_t inc[], int16_t dy);
 int16_t find_minimum(uchar fun[],int16_t n,uchar *_imin);
 static int16_t calc_inc_periods (int16_t inc[], int16_t dy, int16_t inc_periods[]);
 int16_t max_center_hist (uchar fun[], int16_t n,
@@ -145,16 +144,14 @@ wid = max_center_hist_new (gl_st.GL_hist,len_hist_LENs,center,nc,tab_angle,0) >>
 //////mkm3 = wid;
 /*......................................................................*/
 	mk_len_limit = 0;		// 15.10.1993 work with TOO BIG WIDE
-//////	if (wid*2<dy)  goto m_OK;	// see k11/14 'F' 21*14 wid=11
-	if (wid*2+1<dy)  goto m_OK;	// 19.11.1993 k11/31 'F' 21*11 wid=10
-//////	for (k=wid*2/3,sum=0; k>=0; k++)  sum += GL_hist [k];  // ############
-	for (k=wid*2/3,sum=0; k>=0; k--)  sum += gl_st.GL_hist [k];  // N small LENs
-	if (sum*3<nc)  goto  m_OK;
-
-	mk_len_limit = wid*2/3;		// used here (LENs) and for CENTERs
-	wid = calc_LENs_LIMITED (gl_st.GL_hist, mk_len_limit, sum) >> 1;
-
-m_OK:	//dis_LIMIT_EEM = mk_len_limit ? 100 : 0;	// 18.11.1993
+	if (wid*2+1>=dy)  {		// 19.11.1993 k11/31 'F' 21*11 wid=10
+		for (k=wid*2/3,sum=0; k>=0; k--)  sum += gl_st.GL_hist [k];  // N small LENs
+		if (sum*3>=nc)  {
+			mk_len_limit = wid*2/3;	// used here (LENs) and for CENTERs
+			wid = calc_LENs_LIMITED (gl_st.GL_hist, mk_len_limit, sum) >> 1;
+			}
+		}
+	//dis_LIMIT_EEM = mk_len_limit ? 100 : 0;	// 18.11.1993
 /*......................................................................*/
 if ( wid*5>4*dx && dx*3>dy*2 && comp_wide  ||	// OLD CONDITION
      wid*4>dy*3)				// 21.10.1993 SECOND CONDITION
@@ -328,7 +325,7 @@ if( enable_correct )
   {
 //////if (inc_num_EEM)	// 22.11.1993 move it here with new condition;
   if (inc_num_EEM>0)        // 10.12.1993: FORW/BACK INC:
-    correct_result (gl_st.GL_cent, tab_angle, dy);
+    correct_result_MK (gl_st.GL_cent, tab_angle, dy);
   if (inc_num_EEM<0)
     correct_result_BACK (gl_st.GL_cent, tab_angle, dy);
   }
@@ -810,108 +807,6 @@ for(;p_center!=p_end;p_center++)
 return;
 }
 
-static int16_t correct_result (center_interval cent[], int16_t inc[], int16_t dy)  {
-							// 15.01.1994
-						// NOTA BENE: see also
-						// corr_result_BACK for INC<0;
-/* step of incline = 4 */
-int16_t i, j, n1=dy>>2, n2=dy-(dy>>2), d, num_periods, pp;
-int16_t len_tek, len_old;
-
-thread_local static  int16_t OTL_key_VARIANT=2;  // 0 RET, 1 OLD, or 2 NEW MK;
-
-						// 15.01.1994 NEW EDITION:
-	if (OTL_key_VARIANT==0)  return (0);	////// OTLADKA # 0 //////
-	if (OTL_key_VARIANT==2)  {		////// OTLADKA # 2//////
-	    correct_result_MK (cent, inc, dy);
-	    return (1);
-	    }
-/*......................................................................*/
-for (i=n1; i<n2; i++)
-	if ((cent[i].col<<1)!=inc[i])
-		break;	/* find point, different from incline */
-
-if (i==n2)  return(0);	/* center and optimal incline coincide */
-
-num_periods = calc_inc_periods (inc, dy, inc_periods);
-
-for (j=0,i=dy-1; cent[i].len==0 &&
-		 j<inc_periods[num_periods-1]; j++,i--);	// CONTINUE !
-/* skip free centers in last period */
-/*......................................................................*/
-for (pp=num_periods-1, i=dy-1, d=j;			// DOWNER PARTS
-     i>=0;
-     i-=inc_periods[pp], d=0, pp--)  {
-	for (j=d;
-	     j<inc_periods[pp] &&
-//////	     intermediate_center_d(&cent[i-j],inc[i]);	// OLD EDITION
-/////////////return( c->len!=0 && inc - (c->col<<1) >= 4  );	// BODY !!!
-	     cent[i-j].len!=0 &&			// MK EDITION
-	     (inc[i] - (cent[i-j].col<<1)) >= 4;
-	     j++);	// CONTINUE
-
-m1:	if (j==0)  goto m1_ex;			// 27.10.1993 PROBA (BIG SKOK):
-	len_tek = cent[i-j].len;
-//////	len_old = cent[i-j-1].len;		// MAC.ERROR 14.01.1994
-	len_old = cent[i-j+1].len;		// 14.01.1994 stda10/18 'l'
-  if (abs(len_tek - len_old)>1)  {  // There is BIG SKOK !!!
-		j--;
-		goto  m1;
-		}
-
-m1_ex:	for (j--; j>=0; j--)  {		/* modify   */
-		inc [i-j] -= 4;		/* step = 4 */
-		}
-	}
-/*......................................................................*/
-for (pp=num_periods-1, i=dy-1-inc_periods[num_periods-1]+1;	// UPPER PARTS
-     i>=0;
-     i-=inc_periods[--pp])  {
-					// HERE WAS MAC.ERR. 10.05.1993:
-//////	if( inc[i]<inc[i-1] )             /* next group is'n changed */
-	/**************************************	BEFORE 26.10.1993
-	if ( (i==0) || (inc[i]<inc[i-1]) )	// next group is'n changed
-	    for (j=0; j<inc_periods[pp] &&
-		 intermediate_center_u(&cent[i+j],inc[i]); j++);    // CONTINUE
-		 ********************************************************/
-					// 26.10.1993 NEW EDITION,
-					// because old used undefined j (???):
-	if ((i!=0) && (inc[i]>=inc[i-1]))  continue;  // next group was changed
-
-	for (j=0;
-	     j<inc_periods[pp] &&
-//////	     intermediate_center_u(&cent[i+j],inc[i]);	// OLD EDITION;
-/////////////return( c->len!=0 && (c->col<<1) - inc >= 4  );    // BODY !!!
-	     cent[i+j].len!=0 &&			// MK EDITION
-	     ((cent[i+j].col<<1) - inc[i]) >= 4;
-//////	     ((cent[i+j].col<<1) - inc[i]) == 4;	// PROBA 26.10.1993
-	     j++);    // CONTINUE
-
-m2:	if (j==0 || i+j==dy)  goto m2_ex;	// 27.10.1993 PROBA (BIG SKOK):
-	len_tek = cent[i+j].len;
-	len_old = cent[i+j-1].len;
-  if (abs(len_tek - len_old)>1)  {  // There is BIG SKOK !!!
-		j--;
-		goto  m2;
-		}
-
-m2_ex:	for (j--; j>=0; j--)  {
-		inc [i+j] += 4;		/* step = 4 */
-		}
-	}
-/*......................................................................*/
-if ( cent[dy-1].len==0 && inc[dy-1]!=inc[dy-2] )
-	inc[dy-1] = inc[dy-2];
-
-if ( cent[0].len==0 && inc[0]!=inc[1] )
-	inc[0] = inc[1];
-
-	/* interval in fisrt and last lines and incline no */
-	/* overlay AND shift last group of incline points  */
-
-return(1);
-}
-
 int16_t find_minimum(uchar fun[],int16_t n,uchar *_imin)
 {
 uchar i, imin, minim, io, ff;
@@ -1009,8 +904,6 @@ static int16_t correct_result_BACK (center_interval cent[], int16_t inc[], int16
 					// See comments "FORW INC", "BACK INC";
 /* step of incline = 4 */
 int16_t i, j, n1=dy>>2, n2=dy-(dy>>2), d, num_periods, pp;
-int16_t len_tek, len_old;
-
 
 for (i=n1; i<n2; i++)
 	if ((cent[i].col<<1)!=inc[i])
@@ -1036,16 +929,10 @@ for (pp=num_periods-1, i=dy-1, d=j;			// DOWNER PARTS
 	     (inc[i] - (cent[i-j].col<<1)) <= -4;	// BACK INC
 	     j++);	// CONTINUE
 
-m1:	if (j==0)  goto m1_ex;			// 27.10.1993 PROBA (BIG SKOK):
-	len_tek = cent[i-j].len;
-//////	len_old = cent[i-j-1].len;		// MAC.ERROR 14.01.1994
-	len_old = cent[i-j+1].len;		// 14.01.1994
-	if (abs(len_tek - len_old)>1)  {	// There is BIG SKOK !!!
-		j--;
-		goto  m1;
-		}
+	while (j!=0 && abs(cent[i-j].len - cent[i-j+1].len)>1)
+		j--;				// There is BIG SKOK !!!
 
-m1_ex:	for (j--; j>=0; j--)  {		/* modify   */
+	for (j--; j>=0; j--)  {		/* modify   */
 //////		inc [i-j] -= 4;		/* step = 4 */	// FORW INC
 		inc [i-j] += 4;		/* step = 4 */	// BACK INC
 		}
@@ -1076,15 +963,10 @@ for (pp=num_periods-1, i=dy-1-inc_periods[num_periods-1]+1;	// UPPER PARTS
 	     ((cent[i+j].col<<1) - inc[i]) <= -4;	// BACK INC
 	     j++);    // CONTINUE
 
-m2:	if (j==0 || i+j==dy)  goto m2_ex;	// 27.10.1993 PROBA (BIG SKOK):
-	len_tek = cent[i+j].len;
-	len_old = cent[i+j-1].len;
-	if (abs(len_tek - len_old)>1)  {	// There is BIG SKOK !!!
-		j--;
-		goto  m2;
-		}
+	while (j!=0 && i+j!=dy && abs(cent[i+j].len - cent[i+j-1].len)>1)
+		j--;				// There is BIG SKOK !!!
 
-m2_ex:	for (j--; j>=0; j--)  {
+	for (j--; j>=0; j--)  {
 //////		inc [i+j] += 4;		/* step = 4 */	// FORW INC
 		inc [i+j] -= 4;		/* step = 4 */	// BACK INC
 		}

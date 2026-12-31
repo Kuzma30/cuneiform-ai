@@ -596,12 +596,6 @@ else	{	/* all angles empty */
 		dis += tab_I[10];	/* similar є */			// 40
 	else if( s->neck==1 )
 		FOUR_CONC(l,r,tab_I[10]);				// 40
-	/*************************************	DELETE IT 20.10.1993
-	if (!inc  &&  (s->cut_l || s->cut_r)) // 18.10.1993 CUT, NO INC&Serifs
-//////	    { dis = 140; goto m_ex; }	// g14/6 "Greatest", first 't'	// 140!
-	    { dis = 90;	 goto m_ex; }	// g14/6 "Greatest", first 't'	// 90!
-//////	    { dis = 76;  goto m_ex; }	// g14/6 "Greatest", first 't'	// 76!
-	    *************************************************************/
 	}
 /*......................................................................*/
 /* N.B.	in group macros (CENTER_FLAG) used ->c_meandr.	*/
@@ -708,7 +702,6 @@ if (wid*2+1>=dy &&	// k11/31 "PERFORMERCE", last 'E' 21*11, wid=10
     (r->conc[1] | r->conc[3]) > 1)	// all cases, exclude (1,1)
 	dis += 100;						// 100
 /*......................................................................*/
-//////m_ex:
 					// 17.01.1994 MOVE IT TO END:
 //	if (dis==0)  dis += mk_dis_for_liga_exm;	// (0 or 2);
 
@@ -921,12 +914,6 @@ else	{ /* no serifs */
 		dis += tab_1[13];					// 20
 	else if( s->neck==1 )
 		FOUR_CONC(l,r,tab_1[13]);				// *20?
-	/*************************************	DELETE IT 20.10.1993
-	if (!inc  &&  (s->cut_l || s->cut_r)) // 18.10.1993 CUT, NO INC&Serifs
-//////	    { dis = 140; goto m_ex; }	// g14/6 "Greatest", first 't'	// 140!
-	    { dis = 90;  goto m_ex; }	// g14/6 "Greatest", first 't'	// 90!
-//////	    { dis = 76;  goto m_ex; }	// g14/6 "Greatest", first 't'	// 76!
-	    *************************************************************/
 	}
 /*......................................................................*/
 ///if (l->mount[1]>2 && l->mb_pos[1]>5)	// 21.10.1993 for TOO DOWN NOSE
@@ -1010,7 +997,6 @@ if (rmd>=2 && lmu>lmd+wid+rmd)		// 17.01.1994 too long nose
 if( lmu>2*MAX(lmd,rmd) && l->me_pos[0]<4 && lmu>8 && lmu==l->mount[0])
     dis += 60;
 /*......................................................................*/
-//////m_ex:
 dis = MAX(dis,dis_sI);
 if(0)
 //if( is_digital_string() )
