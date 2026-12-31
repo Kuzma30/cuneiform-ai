@@ -1359,15 +1359,15 @@ static bool IsSameRtfRow(CEDParagraph* NewCell,CEDParagraph * prevRow)
       || prvtd->topBrdrWidth!=td->topBrdrWidth
       || prvtd->bottomBrdrType!=td->bottomBrdrType
       || prvtd->bottomBrdrWidth!=td->bottomBrdrWidth
+      || prvtd->header!=td->header
 	)
 	  return false;
 
-	CEDParagraph* CellId=NewCell->GetCell(0);        // now check for cell formatting
-	CEDParagraph* PrevCellId=prevRow->GetCell(0);
-
-    for (int c=0;CellId;c++)
+	// now check for cell formatting: all that WriteRtfCell writes
+    for (int c=0;c<td->numOfCells;c++)
 	{
-		if (!PrevCellId) return false;  // prev row had less number of cells
+		CEDParagraph* CellId=NewCell->GetCell(c);
+		CEDParagraph* PrevCellId=prevRow->GetCell(c);
 		EDCELLDESCR* cd=CellId->Descr<EDCELLDESCR>();
 		EDCELLDESCR* prvcd=PrevCellId->Descr<EDCELLDESCR>();
 
@@ -1380,15 +1380,13 @@ static bool IsSameRtfRow(CEDParagraph* NewCell,CEDParagraph * prevRow)
          || prvcd->rightBrdrType!=cd->rightBrdrType
          || prvcd->rightBrdrWidth!=cd->rightBrdrWidth
          || prvcd->topBrdrType!=cd->topBrdrType
+         || prvcd->topBrdrWidth!=cd->topBrdrWidth
+         || prvcd->shading!=cd->shading
          || prvcd->vertTextAlign!=cd->vertTextAlign
          || prvcd->flag!=cd->flag
 		 ) return false;
-
-		c++;
-		CellId=NewCell->GetCell(c);        // now check for cell formatting
-		PrevCellId=prevRow->GetCell(c);
     }
-    return !PrevCellId;   // prev row may have additional cells
+    return true;
 }
 
 /*****************************************************************************
