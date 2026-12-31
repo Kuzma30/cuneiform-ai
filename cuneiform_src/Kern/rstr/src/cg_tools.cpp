@@ -72,7 +72,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rcmstate.h"
 
 
-
 /*-----------------03-14-95 02:23pm----------------------------------
   comp_to_cell  собирает cell из N envelope списка list;
                 возвращает указатель на него
@@ -533,9 +532,7 @@ void cg_show_list(cell **cells, int16_t N, uchar *msg)
   void *KIT;
 
   return;
-#ifndef MY_DEBUG
   return;
-#endif
 
   KIT=give_kit_addr();     //верхушка стека
   for ( i=0; i<N; i++ )  complist[i]=cells[i]->env;
@@ -553,9 +550,7 @@ void cg_show_list(cell **cells, int16_t N, uchar *msg)
 void det_snap(cell *C, const char *txt)
 {
   if (0)
-#ifndef MY_DEBUG
     if ( 0 )
-#endif
       ;
   cgs.snap=cgs.snap_text; *cgs.snap=0;  //освобождение буфера
 }

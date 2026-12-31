@@ -246,8 +246,6 @@ constexpr auto RESLEN = 26; //максимальная длина пересеч
 
  thread_local static uchar trg;              //порог для склеивания
 
-#ifdef PROTOCOL
-#endif
 
 //---------------------  macros  --------------------------------------
 
@@ -323,9 +321,6 @@ int16_t glue_to_o (uchar c2, uchar c3, cell *BC, cell *EC);
 
 void test_match_cell_word(B_LINES *my_bases, int16_t cut_width);
 
-#ifdef PROTOCOL
-#include "..\stats\protocol.c"
-#endif
 
 static void close_ds(struct cut_elm *, int16_t , int16_t );  //AK 23.03.97 add    ???
 void set_bad_vers(SVERS *);                          //AK 23.03.97 add
@@ -399,9 +394,6 @@ adjust_3x5(TRUE);
  WB=cell_f()->next;
  det_snap(WB,"");
 
-#ifdef MATCH_WORD
- test_match_cell_word(&cgs.my_bases,cut_width);
-#endif
 
  perc();  //// '╣' ш '%'
 
@@ -431,8 +423,6 @@ adjust_3x5(TRUE);
    base_lines_cut();
  }
 
-#ifdef PROTOCOL
-#endif
 
 //если p>MINlet, то "хорошая"
 
@@ -595,9 +585,6 @@ static int16_t get_sym_width2()
  for (ip=itop-(ws>>2); ip<=ip2; ip++)  s1 += *ip;
 
  if ( s-s1 <= s>>2 )  return ws;
-#ifdef PROTOCOL
-  wr_prot ("multfont",'d',page_st.line_number);
-#endif
  return 0;
 }
 
@@ -1102,9 +1089,6 @@ static cell *cut_glue (cell *LC, cell *E, char ovfl)
   int16_t b4=cgs.my_bases.b2+(cgs.my_bases.ps<<1);
 
 
-#ifdef PROTOCOL
-#endif
-
 #pragma warning ( disable : 4047 4024 )
 
   memset(&vers_pool.node,0,MAX_SEG_VERS*sizeof(seg_vers *));
@@ -1177,9 +1161,7 @@ static cell *cut_glue (cell *LC, cell *E, char ovfl)
     org_cells.cells[i]=(cell *)del_save_cell(org_cells.cells[i]);
 
 
-#ifndef MY_DEBUG
   cg_show_rast(LC,&r,"",cut_list); //растр - на экран
-#endif
 
   for ( i=2,cut=cut_list+1; i<ncut; i++,cut++ )
     cut->var |= NOT_CUT;  //не резать
@@ -1189,9 +1171,6 @@ static cell *cut_glue (cell *LC, cell *E, char ovfl)
     for ( pass=1; pass<=3; pass++ )
       if (dp_passi(LC,&r,cut_list,&vers_list,ncut,pass))  break;
 
-
-#ifdef PROTOCOL
-#endif
 
 //восстановление cell'ов оптимального пути
 
@@ -3836,8 +3815,6 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
 
   if (is_dust(B1))  return 0;
 
-#ifdef PROTOCOL
-#endif
 
   if(rcm_st.pass4_in)
   {// OLEG : SERBIAN PASS4

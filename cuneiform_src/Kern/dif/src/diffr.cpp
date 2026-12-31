@@ -671,7 +671,6 @@ return(P & 0xFFFF);
 }
 
 
-
 int16_t small_density(uchar *RAST,int16_t n,int16_t D_X,int16_t bw)
 {
 int16_t i,l,w,d;
@@ -1071,11 +1070,7 @@ if( !fill_center && l_real<=4 || l_real<=3 )
 			if( en[i]>0 && en[i]>dy1+2 && z<n4)
 				ll++;
 			}
-#ifndef Int16ERSEPTOR
     if( ll>2 || ll==2 && diff_st.broken_flag && !rotate)
-#else
-    if( ll>3 || ll==2 && diff_st.broken_flag && !rotate)
-#endif
 			{
 			fill_center=1;
 			IN_I_Bonus=2;
@@ -1293,9 +1288,6 @@ if( fine==0 && jump )
 if( !fill_center && (l_real>3 || l_real>l-3) && l>2 && mean*4<dy*3 )
 	{
 	if( l_real>2 || n[diff_st.end1] && n[diff_st.beg2] )
-#ifdef Int16ERSEPTOR
-  if( l_real>5 )
-#endif
   if( !rotate || l_real>3 )
   fill_center=1;  /* коррекция штрафа за отстутствие перекладины */
 	}
@@ -1420,10 +1412,6 @@ int16_t fill_center_zone(uchar *raster,int16_t D_X,int16_t dy,
 int16_t i,num,l,ny,d=((end-beg)>>1),p, white, w;
 uchar *r=raster;
 
-#ifdef INTERSEPTOR
-end--;beg++;
-d=((end-beg)>>1);
-#endif
 
 if( fill_center>=0 )
 	return( fill_center );
@@ -1472,8 +1460,6 @@ else
 	fill_center = 0;
 return( fill_center );
 }
-
-
 
 
 int16_t Num2Interval(uchar *r,int16_t D_X,int16_t dx,int16_t dy)
@@ -2347,9 +2333,6 @@ if( t3>2 && t2>t1 && num1>=0 && num2<7 )
   }
 return( (let==(uchar)'\xa5')?d_e:d_c );
 }
-
-
-
 
 
 Bool32 DiskrJuCut(int16_t nfoot, int16_t dx)

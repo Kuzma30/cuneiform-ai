@@ -68,13 +68,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 /////////////////////////////////////////////////
 
-#ifdef CIMAGE_DUMP_ENABLE
-#include "PumaMemoryToFileDumper.h"
-#endif
 //////////////////////////////////////////////////
-#ifdef _TRASING
-#include "afx.h"
-#endif
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
 ImageStore::ImageStore()
@@ -279,9 +273,6 @@ Bool32 ImageStore::WriteCBImage(char*  lpName, CIMAGEIMAGECALLBACK Cbk )
 
 	mCBWSourceDIB.reset();
 
-#ifdef CIMAGE_DUMP_ENABLE
-
-#endif
 
 	mCBWDestianationDIB.reset();
 
@@ -305,10 +296,6 @@ Bool32 ImageStore::GetCBImage (char*  lpName, PCIMAGEIMAGECALLBACK pCbk)
 		return FALSE;
 	}
 
-#ifdef CIMAGE_DUMP_ENABLE
-	DibImage  DebugDIB;
-	DebugDIB.SetDIBbyPtr(hImage);
-#endif
 
 	if ( strlen( lpName ) < CIMAGE_MAX_IMAGE_NAME)
 	{
@@ -401,8 +388,6 @@ Bool32 ImageStore::GetImage(char*  lpName, PCIMAGE_InfoDataInGet lpIn, PCIMAGE_I
 	{
 		if ( pDscDIB->SetDIBbyPtr(pDIBMemory) )
 		{
-#ifdef CIMAGE_DUMP_ENABLE
-#endif
 			//////////////////////////////////////
 			// смотрим, что там на выход;
 			if ( lpIn->wByteWidth >= pDscDIB->GetUsedLineWidthInBytes()
@@ -850,21 +835,8 @@ Bool32 ImageStore::CBImageOpen(PCIMAGE_ImageInfo lpImageInfo)
 	uint32_t wSrgb;
 	Handle hDescDIB;
 
-#if defined( _TRASING ) & defined ( _DEBUG )
-	if ( wCBStep != 0 )
-	{
-		TRACE("!!!CIMAGE!!! Повторный вызов CBImageOpen для картинки %s без переинициализации CIMAGE_CBImageRead!\n",mCBName);
-	}
-#endif
 
 	wCBStep++;
-
-#if defined( _TRASING ) & defined ( _DEBUG )
-	if ( mCBWInProcess == TRUE )
-	{
-		TRACE("!!!CIMAGE!!! CIMAGE_CBImageRead( %s, ...) вызывается из CIMAGE_WriteCBImage( %s, ...)!\n",mCBName,mCBWName);
-	}
-#endif
 
 
 	if ( !hCBImage )
@@ -928,11 +900,7 @@ uint32_t ImageStore::CBImageRead(char*  lpBuff, uint32_t wMaxSize)
 	uint32_t                 CopiedBytes = 0;
 	char*                 pNextLineInBuffer = lpBuff;
 
-#ifndef CIMAGE_CBR_ONE_LINE
 	LinesAtOnce = wMaxSize / wCBBufferSize;
-#else
-	LinesAtOnce = 1;
-#endif
 
 	if ( pCBImage )
 	{
@@ -1192,25 +1160,9 @@ Bool32 ImageStore::CheckInData(PCTDIB pDIB, PCIMAGE_InfoDataInGet lpIn, PCIMAGE_
 
 Bool32 ImageStore::WriteDIBtoBMP(const char *cName, PCTDIB pDIB)
 {
-#ifdef CIMAGE_DUMP_ENABLE
-
-	uint32_t  wBMPSize = pDIB->GetDIBSize() + 14;
-	PumaMemoryToFileDumper BMPDump(cName);
-
-	BMPDump.AddDump("BM",2);
-	BMPDump.AddDump((char *)&wBMPSize,4);
-	wBMPSize = 0;
-	BMPDump.AddDump((char *)&wBMPSize,4);
-	wBMPSize = 14 + pDIB->GetHeaderSize() + pDIB->GetRGBPalleteSize();
-	BMPDump.AddDump((char *)&wBMPSize,4);
-	BMPDump.AddDump(pDIB->GetPtrToHeader(), pDIB->GetDIBSize());
-	BMPDump.EndDump();
-
-#endif
 
 	return TRUE;
 }
-
 
 
 Bool32 ImageStore::AddReadRectangles(char* lpName, uint32_t wNumber, PCIMAGE_Rect pFirst)

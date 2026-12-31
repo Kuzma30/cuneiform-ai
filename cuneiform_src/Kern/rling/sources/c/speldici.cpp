@@ -179,7 +179,6 @@ pchar full_name(puchar w, puchar n);
 /* -- Data -- */
 
 
-
 /**************************************************************************/
 /***********      Locals section.     *************************************/
 /**************************************************************************/
@@ -240,11 +239,6 @@ uchar * load_stat_dict(char *point)
 	/* -- Check CPU type for current data. -- */
 #ifdef PC_TYPE
 	if ( dictHdr->cpuType[0] != 'I' ) {
-		return (uchar *)dict;
-	}
-#endif
-#ifdef __MAC__
-	if ( dictHdr->cpuType[0] != 'M' ) {
 		return (uchar *)dict;
 	}
 #endif

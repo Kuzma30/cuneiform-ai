@@ -81,9 +81,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <unistd.h>
 #endif
 
-#ifdef _GETTIME_
- #include <time.h>
-#endif
 
 #include "fon.h"
 #include "sfont.h"
@@ -233,10 +230,6 @@ int16_t AddToClusters(char  *rname,int16_t NumClus,int16_t porog,int16_t porog2,
     }
 
    Razmaz2(bufrh,bufrazmaz,rh.w,rh.h,0,0);
-
-#ifdef _CENTER_
-   xcen=FindCenterRaster(bufrh,(rh.w+7)>>3,rh.h,&ycen);
-#endif
 
 
     // find from same name
@@ -404,14 +397,7 @@ int16_t FindBestClusterMemory(int16_t let,int16_t w,int16_t h,uchar *buf,uchar *
   for(y=0;y<2;y=(y==0?-1:y+2))
   {
   #else
-   #ifdef _CENTER_
-    x=(WR_MAX_WIDTH-swel[i].w)/2 +swel[i].xcen-
-      (WR_MAX_WIDTH-rh->w)/2-xcen;
-    y=(WR_MAX_HEIGHT-swel[i].h)/2 +swel[i].ycen-
-      (WR_MAX_HEIGHT-rh->h)/2-ycen;
-   #else
     x=y=0;
-   #endif
   #endif
 
   dist=DistBitRas(buf,w,h,     // b/w bitmap
@@ -524,18 +510,12 @@ int16_t x,y;
    if( (ret=AddRaster(sw+i,welBuf)) < 0) break;
    if(welBuf->attr & FON_CLU_SOLID) cin->nsolid++;
    else if(welBuf->attr & FON_CLU_TWIN) cin->ntwins++;
-   #ifdef _CENTER_
-    x=FindCenterWel(welBuf,&y);
-    sw[i].xcen=(char)x;
-    sw[i].ycen=(char)y;
-   #else
      // get distance from real center to cutted off) !
     x=(WR_MAX_WIDTH-x)/2+NewFx-(WR_MAX_WIDTH-welBuf->w)/2;
     y=(WR_MAX_HEIGHT-y)/2+NewFy-(WR_MAX_HEIGHT-welBuf->h)/2;
 
     sw[i].xcen=(char)x;
     sw[i].ycen=(char)y;
-   #endif
 
 	if(size > 0) {posXY[i].sr_col=welBuf->sr_col;
 	              posXY[i].sr_row=welBuf->sr_row;
@@ -774,9 +754,6 @@ int16_t AddClusterHausdorf(char  *NameWr,char  *szOutName,
  int16_t ret=0;
  int32_t size;
  char *movxy;
-#ifdef _GETTIME_
- clock_t cl1=clock(),cl2,cl3,cl4,cl5,cl22;
-#endif
  int16_t NewSolid=0;          // new solid clusters
  int16_t NewNotInvalid=0;     // total new good clusters
  int16_t NewInvalid=0;  // new invalid clusters
@@ -795,18 +772,12 @@ int16_t AddClusterHausdorf(char  *NameWr,char  *szOutName,
   memset(nClus,0,MAXSYM*sizeof(int16_t));
   movxy=(char *)welBuf;
 
-#ifdef _GETTIME_
- cl2=clock();
-#endif
 	// add to clusters, remember - how need move symbols
   NumAll=AddToClusters(NameWr,NumClus,porog,porog2,nClus,movxy,
 	  (uchar *)dist_wel,(int16_t)(NumAll/SIGNAL_CLUSTER) );
   EndHausdorfDLL2();
   if(NumAll < 0 ) return NumAll;
 
-#ifdef _GETTIME_
- cl22=clock();
-#endif
 
    // start standard clusterization for not-added symbols
   init11();
@@ -835,9 +806,6 @@ int16_t AddClusterHausdorf(char  *NameWr,char  *szOutName,
   // compare memory for weighted rasters and b/w rasters
  cin->memused=MAX(size,cin->memused);
 
-#ifdef _GETTIME_
- cl3=clock();
-#endif
 	// look first not-added to old clusters
   for(i=0;i<NumAll;i++)
 	  if(nClus[i]==0) break;
@@ -894,7 +862,6 @@ int16_t AddClusterHausdorf(char  *NameWr,char  *szOutName,
    }
 
 
-
   Signal();
 		// fill cluster results
   cin->totclu=CurClus;
@@ -907,9 +874,6 @@ int16_t AddClusterHausdorf(char  *NameWr,char  *szOutName,
 			  accept);
   if(i < 0) ret=i;
   Signal();
-#ifdef _GETTIME_
-  cl4=clock();
-#endif
 
  // save common rasters
  strcpy(tmpname,szOutName);
@@ -986,18 +950,9 @@ int16_t AddClusterHausdorf(char  *NameWr,char  *szOutName,
  cin->ninvalid+=NewInvalid;
  // no new twins (change ???)
 
-#ifdef _GETTIME_
- cl5=clock();
-#endif
 
  EndHausdorfDLL();
 
-#ifdef _GETTIME_
- printf("start=%f add=%f cluster=%f accept=%f save=%f \n",
-	 (float)(cl2-cl1)/CLK_TCK,(float)(cl22-cl2)/CLK_TCK,
-	 (float)(cl3-cl22)/CLK_TCK,
-	 (float)(cl4-cl3)/CLK_TCK, (float)(cl5-cl4)/CLK_TCK);
-#endif
  return (ret);
 }
 //////////////

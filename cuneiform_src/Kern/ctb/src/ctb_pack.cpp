@@ -118,7 +118,6 @@ if( runCount )	// finish up 	//
 return total;
 }
 
-#ifndef ASM_USED
 // UNPACKING //
 // exist analog asm_delLine in assembler LINE.ASM //
 
@@ -141,5 +140,4 @@ for( inB=inBuffer, inE=inBuffer+inLen ; inB<inE ; inB++)
 
 return (0);
 }
-#endif
 

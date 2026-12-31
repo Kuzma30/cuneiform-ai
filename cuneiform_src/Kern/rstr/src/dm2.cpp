@@ -159,9 +159,6 @@ cell * finpat(cell *BC, s_glue *GL, int16_t var, uchar flag,uchar pen);
 static void glue_let_dust();
 static void glue_let_bad();
 static void glue_dust_dust();
-#ifdef UFA
-static void glue_all_dusts();
-#endif
 static int16_t contain(cell *,cell *);
 thread_local static cut_pos cposd;
 // russian glue-heuristics
@@ -251,9 +248,6 @@ void make_all_glues()
  glue_let_bad();
  glue_pass = 0;
  glue_dust_dust();
-#ifdef UFA
- glue_all_dusts();
-#endif
  if( language==PUMA_LANG_RUSSIAN )
   glue_III();
  if (percgot)    // a % was got at glue (bad to dust)
@@ -340,11 +334,7 @@ static bool better_with_dust(cell *WC, s_glue &GL, int16_t nsc, int16_t ngc, int
    GL.flarg = GFcut;
    cposd.flag=8;
    i=estcomp('b',WC,&svv1,TRSG2,0,0,&GL,&cposd,&cposd,0,0,0);
-#ifdef UFA
-   if( (i>=TRSG2-20) && (i > p1) && (GL.var & 15))
-#else
    if ((i>=TRSG2) && (i > p1) && (GL.var & 15))
-#endif
    {
      if (GL.var & 15)
        collect_pat(WC,&GL,NULL);
@@ -1082,110 +1072,6 @@ void glsnap(char I, cell *C, const char *txt)
  return;
  }
 
-
-#ifdef UFA
-extern uchar pitch;
-static void glue_all_dusts()
- {
-s_glue GLG;
-B_LINES bl;
-int16_t f_u,f_d,f_r,f_l;
-cell *BC,*EC,*C;
-int16_t ngl=0,row,col,w,h,ngreat;
-int16_t rrow,rcol;
-
-
-BC=cell_f();
-
-while (1)
- {
- EC = BC;
- while( (EC=EC->next)->next && !(EC->flg&(c_f_let|c_f_fict))
-        && !((EC->flg&c_f_bad)&&EC->nvers>0) );
-  if( (BC->flg&c_f_fict) && (EC->flg&c_f_fict) ) break;
-  if( BC->next!=EC )
-    {
-    get_b_lines(BC,&bl);
-    f_u = bl.b1;
-    f_d = bl.b3;
-    f_l = MAX(BC->next->col,(BC->flg&c_f_fict)?0:BC->col+BC->w+2);
-    f_r = MIN(EC->prev->col+EC->prev->w,((EC->flg&c_f_fict)?10000:EC->col)-2);
-    if(f_r-f_l<pitch )
-    {
-    row = f_d; col = f_r;
-    h   = f_u; w   = f_l;
-    memset(&GLG,0,sizeof(GLG));
-    for(ngreat=1,ngl=0,C=BC;C!=EC->next;C=C->next)
-      {
-      if( !(C->flg&(c_f_dust|c_f_bad)) )  continue;
-      if( C->row+C->h<f_u || C->row>f_d || C->col+C->w<f_l || C->col>f_r )
-        continue;
-      if( C->row<row )     {row = C->row;     rrow = C->r_row;}
-      if( C->row+C->h>h )   h   = C->row+C->h;
-      if( C->col<col )     {col = C->col;     rcol = C->r_col;}
-      if( C->col+C->w>w )   w   = C->col+C->w;
-      GLG.celist[ngl]=C;
-      GLG.maxlist[ngl]=C;
-      GLG.complist[ngl]=C->env;
-      if( C->env->scale>ngreat ) ngreat=C->env->scale;
-      ngl++;
-      if( ngl==MAX_CELLS_IN_LIST-1 )  break;
-      }
-    h -= row;
-    w -= col;
-    ngreat = 1<<ngreat;
-    if( ngl>1 && w*ngreat>pitch/2 && h>((bl.b3-bl.b2)*3)/4 )
-       {
-       GLG.row   = row; GLG.col  = col;
-       GLG.width = w; GLG.height = h;
-       GLG.ncell = ngl;
-       GLG.maxnc = ngl;
-       GLG.complist[ngl]=0;
-       GLG.celist[ngl]  =0;
-       GLG.maxlist[ngl] =0;
-
-       GLG.arg = GABOXR;
-       GLG.flarg = GFcut;
-       cposd.flag=8;
-
-       C = new_cell();
-       if ( crecell(C,&GLG,3) >= 0)  /* make_broken_raster rejects cells */
-         {
-         C->col = col;
-         C->row = row;
-         C->r_col = rcol;
-         C->r_row = rrow;
-         C->w   = w;
-         C->h   = h;
-         C->flg = c_f_bad;
-
-         insert_cell(C,BC);
-         set_bad_cell(C);
-         compose_cell_save(2,GLG.celist,C);
-         dmBOX(C,&GLG);
-         if( C->vers[0].prob>TRSG2-20 )
-          C->flg = c_f_let;
-         else
-          C->flg = c_f_bad;
-
-        C->cg_flag = 8|c_cg_comp;  /* no envelope provided */
-        compose_cell(ngl,GLG.celist,C);
-        EC=C;
-        } /* end of crecell */
-       else
-        free_cell(C);
-       } /* end of ngl>1 */
-    } /* end of many dusts */
-    } /* end of normal width */
-  if( EC->next==NULL )  break;  /* EC is last letter */
-  BC = EC;
-  } /* end of loop */
-
-
-return;
-} /* end glue_all_dusts */
-
-#endif
 
 Bool config_III(cell *BC,cell *EC, cell *ECN)
 {

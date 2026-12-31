@@ -55,13 +55,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 // Для использования без CFIO.DLL
-#ifdef _NO_CFIO
-	#undef _NO_CFIO
-#endif
 /////////////////////////////////////////////////////////////////////////////////////////////////////
-#ifdef RIMAGE_USE_GLOBAL_MEM
-#include <windows.h>
-#endif
 #include <stdlib.h>
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 //
@@ -71,11 +65,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "crimemory.h"
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-#ifndef _NO_CFIO
  #include "cfio.h"
-#else
- #define CFIO_MAX_COMMENT       48
-#endif
 Bool32 InitCFIOInterface(Bool32 Status)
 {
 	Bool32 bRet = TRUE;

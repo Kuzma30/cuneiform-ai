@@ -362,7 +362,6 @@ return ret;
 }
 
 
-
 static int16_t lnhead_to_centers(lnhead *lin, int16_t wid,
         center_interval center[],uchar left[], uchar right[])
 {
@@ -690,7 +689,6 @@ return(dis);
 }
 
 
-
 int16_t dis_1 (STICK_CHARS *l,STICK_CHARS *r,STICK_SIGNUMS *s, int16_t typ_add)
 {							// 17.01.1994
 int16_t   dis_sI=0;
@@ -862,9 +860,7 @@ else
     DIS_CENTER_CONCS(l,r,2,inc,20/*tab_1[6]*/,tab_1[7]);			// 60,12
     }
 
-#ifndef UFA
 DIS_BRACES(l,r,tab_1[8]); /* braces [,] */    // 40
-#endif
 
 if ( (lmu==1) && (dy<22) ) 	// 28.07.1993	SNOWA PROBA ##############
 	{
@@ -1043,7 +1039,6 @@ if( abs(r->mount[4]-l->mount[4])<2 && abs(r->mount[0]-l->mount[0])<2 )
     dis += tab_circle_brace[2];   /* similar '1' */
 
 
-
 if( typ ) /* left */
   {
   if( l->conc[0]==0 && l->conc[4]==0 && l->mount[2]==0 )
@@ -1173,9 +1168,6 @@ num_l = (lmu>t)+(rmu>t)+(lmd>t)+(rmd>t);	// number of long flags
 num_z = (lmu==0)+(rmu==0)+(lmd==0)+(rmd==0);	// number of empty angles
 
 
-
-
-
 if ( (num_z==3) &&					// 01.06.1993
      (rmu>0 && s->r_f_symptom && s->l_f_symptom  ||	// Similar 'f'  ||
      (s->lll_nose_1==0  &&				// Similar '1'
@@ -1211,7 +1203,6 @@ if ( ( lmd==0 || (lmd==1 && dy>30) || (rmd<<1>dy && lmd<3) ) &&
 		else if ( rmd>=wid )	dis += tab_l[13]>>1;	// 40
 		}
 	}
-
 
 
 if ( s->neck==2 &&

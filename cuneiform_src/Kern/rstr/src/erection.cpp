@@ -183,7 +183,6 @@ return erect_page_words;
 }
 
 
-
 //
 // this function shaves all components belong multicell *c
 
@@ -488,7 +487,6 @@ return cret;
 }
 
 
-
 //
 // main erection function :
 // find and erected incline words
@@ -500,13 +498,6 @@ uchar buf[MAX_LEN_WORD+40]           ;
 uchar wrd[MAX_LEN_WORD+40], word_len ;
 Bool inc, incline, no_res           ;
 B_LINES bl                          ;
-#ifdef STEND_INC
-static char  oldstr[256]="c:\\";
-char         str[256]      ;
-static int16_t   oldline=-1    ;
-FILE         *fp           ;
-static int16_t   first=1       ;
-#endif
 int16_t          av_inc=0, n_inc=0;
 
 local_pass=pass;
@@ -515,7 +506,6 @@ if( !setup_incline_word(cell_f()->nextl,cell_l(), TRUE) )
   clear_incline_word(cell_f()->nextl,cell_l());
   return 0;
   }
-
 
 
 c       = cell_f() ;
@@ -541,35 +531,6 @@ while(1)
     erect_page_incline[inc/16]++;
     }
 
-#ifdef STEND_INC
-  if(inc)
-    {
-    set_page_name(str);
-    if( strcmp(str, oldstr) )
-      {
-      strcpy(oldstr, str);
-      fp = fopen("erection.txt",first?"wt":"at");
-      if( fp==NULL )
-        fp = fopen("erection.txt","wt");
-      if( first)  first=0;
-      fprintf(fp,"\nfile : %s", str);
-      fclose(fp);
-      }
-    if( oldline!=page_st.line_number)
-      {
-      oldline=page_st.line_number;
-      fp = fopen("erection.txt","at");
-      fprintf(fp,"\nline %d : ", page_st.line_number+1);
-      fclose(fp);
-      }
-    sprintf(wrd,"(%d)",inc);
-    no_res=0;
-    strcat(buf,wrd)        ;
-    fp = fopen("erection.txt","at");
-    fprintf(fp," %s ", &buf[14]);
-    fclose(fp);
-    }
-#endif
 
   if( e==NULL )
     break;

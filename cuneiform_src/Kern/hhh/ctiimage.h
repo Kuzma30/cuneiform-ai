@@ -84,7 +84,6 @@ using CIMAGEWORD = uint16_t;
 #ifndef __CIMAGE_STRUCT_H_
 #define __CIMAGE_STRUCT_H_
 ///////////////////////////////////////////////////////////////////////////////////////////////
-#ifndef CIMAGE_CALLBACK
 	typedef struct
 	{
 		uint16_t    wImageHeight;
@@ -111,14 +110,6 @@ using CIMAGEWORD = uint16_t;
 		PCIMAGE_Callback_ImageClose  CIMAGE_ImageClose;
 	}
 	CIMAGEIMAGECALLBACK, * PCIMAGEIMAGECALLBACK;
-#else
-	#include "puma.h"
-	typedef PUMA_ImageInfo CIMAGE_ImageInfo, *PCIMAGE_ImageInfo, **PPCIMAGE_ImageInfo;
-	typedef PUMA_CallBack_ImageOpen PCIMAGE_Callback_ImageOpen;
-	typedef PUMA_Callback_ImageRead PCIMAGE_Callback_ImageRead;
-	typedef PUMA_Callback_ImageClose PCIMAGE_Callback_ImageClose;
-	typedef PUMAIMAGECALLBACK CIMAGEIMAGECALLBACK, * PCIMAGEIMAGECALLBACK;
-#endif
 
 typedef struct CIMAGEInfoDataInGet
 {
@@ -169,7 +160,6 @@ CIMAGE_Rect, *PCIMAGE_Rect, **PPCIMAGE_Rect;
 
 ///////////////////////////////////////////////////////////////////////////////////
 //
-#ifndef _USE_WIN_DIB_
 
 	typedef struct tagCIMAGEBITMAPINFOHEADER
 	{
@@ -194,14 +184,6 @@ CIMAGE_Rect, *PCIMAGE_Rect, **PPCIMAGE_Rect;
 			uchar    rgbReserved;
 	} CIMAGERGBQUAD, *PCIMAGERGBQUAD;
 
-#else
-
-	inline constexpr auto CIMAGEBITMAPINFOHEADER = BITMAPINFOHEADER;
-	inline constexpr auto PCIMAGEBITMAPINFOHEADER = PBITMAPINFOHEADER;
-	inline constexpr auto CIMAGERGBQUAD = RGBQUAD;
-	#define PCIMAGERGBQUAD             *RGBQUAD
-
-#endif  //_USE_WIN_DIB_
 
 #endif  //__CIMAGE_STRUCT_H_
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////

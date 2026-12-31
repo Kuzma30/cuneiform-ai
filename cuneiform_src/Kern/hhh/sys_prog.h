@@ -59,27 +59,19 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define CT_SKEW
 
-#ifdef BITS32
-  #define _pascal
-#endif
 
 //=====‘ҐЄжЁп ­ бва®©ЄЁ ­  баҐ¤г=====
 #ifndef _MSC_VER
-  #ifdef __BORLANDC__
-      #define TC_MOD
-  #endif
 #else
   #define MSC_MOD
 #endif
 
-#ifndef _QWIN
   #if defined (_Windows) || defined (_WINDOWS)
     #define WIN_MOD
     #if defined (__DLL__) || defined (_DLL) || defined (_WINDLL)
       #define DLL_MOD
     #endif
   #endif
-#endif
 
 #if !defined (WIN_MOD)
 	#define QWIN
@@ -130,11 +122,6 @@ typedef unsigned int uint;	// (glibc's sys/types.h has it, MinGW's not)
   #endif
 #else
 
-	#ifdef __BORLANDC__
-	  #include <alloc.h>
-	  #include <values.h>
-	  #include <mem.h>
-	#endif
 
 #endif
 #ifdef WIN32
@@ -183,13 +170,10 @@ typedef unsigned int uint;	// (glibc's sys/types.h has it, MinGW's not)
 #endif
 
 
-
-
 //------  Common functions for mrk.dll, dot.dll, ndx.dll --------
 #include "undef32.h"
 	#include "globus.h"
 #include "wind32.h"
-
 
 
 #include "undef32.h"

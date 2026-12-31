@@ -479,22 +479,6 @@ Bool32 Binarizer::DezaOpenBin(uint32_t wDezaFlag)
 
 	fGetGreyBlock = (pvoid)this;
 
-#ifdef DEZA_TIG_IMAGEINFO
-	TIG_IMAGEINFO    DezaImageInfo;
-
-	DezaImageInfo.wImageHeight       = (uint16_t)mpIncomeDIB->GetLinesNumber();
-	DezaImageInfo.wImageWidth        = (uint16_t)mpIncomeDIB->GetLineWidth();
-	DezaImageInfo.wImageByteWidth    = (uint16_t)mpIncomeDIB->GetUsedLineWidthInBytes();
-	DezaImageInfo.wImageDisplacement = 0;
-	mpIncomeDIB->GetResolutionDPI(&wDpiX, &wDpiY);
-	DezaImageInfo.wResolutionX       = (uint16_t)wDpiX;
-	DezaImageInfo.wResolutionY       = (uint16_t)wDpiY;
-	DezaImageInfo.bFotoMetrics       = 1;
-	DezaImageInfo.wAddX              = 0;
-	DezaImageInfo.wAddY              = 0;
-
-	return OpenTrackBin(&DezaImageInfo, fGetGreyBlock, (uint16_t)wDezaFlag);
-#else
 	mDezaImageInfo.wImageHeight       = (uint16_t)mpIncomeDIB->GetLinesNumber();
 	mDezaImageInfo.wImageWidth        = (uint16_t)mpIncomeDIB->GetLineWidth();
 	mDezaImageInfo.wImageByteWidth    = (uint16_t)mpIncomeDIB->GetUsedLineWidthInBytes();
@@ -507,7 +491,6 @@ Bool32 Binarizer::DezaOpenBin(uint32_t wDezaFlag)
 	mDezaImageInfo.wAddY              = 0;
 
 	return mpDezaBinarizator->OpenTrackBin(&mDezaImageInfo, this, wDezaFlag);
-#endif
 
 }
 

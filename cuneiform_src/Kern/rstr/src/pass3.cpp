@@ -859,9 +859,7 @@ static LINE_STATE finish_letters(PASS3_LINE &P)
 
         if(pass2 &&  Step  )
             set_space_size(save_sp);
-#ifndef DISABLE_SPACE
         space_cell();
-#endif
 
 // проверка - удаление пунктуации
         clean_punct();
@@ -2147,7 +2145,6 @@ void CopyAttr2CSTR(CSTR_rast_attr *attr, cell *c)
 }
 
 
-
 int cell2UniVers(UniVersions *ver, cell *c)
 {
 int16_t i,let, ret=0;
@@ -2202,8 +2199,6 @@ if( !(c->flg & (c_f_let|c_f_bad)) )
     ver->Alt[0].Info = 0;
 return ret;
 }
-
-
 
 
 void Cells2CSTR(CSTR_line lin,CSTR_line lino,cell *cur,Bool32 enable_scaled)
@@ -2621,11 +2616,6 @@ for(i=0;i<page_st.num_of_lines;i++)
     }
 return;
 }
-
-
-
-
-
 
 
 Bool add_rus_under(cell *c)

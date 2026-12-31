@@ -83,9 +83,6 @@
 #include <stdio.h>
 #include <fcntl.h>
 #include <sys/stat.h>
-#ifdef _GETTIME_
-#include <time.h>
-#endif
 
 #include "sfont.h"
 #include "learnt.h"
@@ -661,10 +658,6 @@ static int16_t ClusterHausdorfDLL(char *NameWr, int16_t porog, char *szOutName,
 	int16_t Pass2 = 0;
 	int16_t AllCount = 0; // how many times Signal
 	int16_t CurCount, j; // need signal now ?
-#ifdef _GETTIME_
-	clock_t cl1,cl2,cl3,cl4,cl5;
-	cl1=clock();
-#endif
 	uchar *metkaGood = NULL;
 	std::vector<uchar> metkaGoodHeap;	// more clusters than metkaGoodStat holds
 	uchar *metkaValid;
@@ -706,9 +699,6 @@ static int16_t ClusterHausdorfDLL(char *NameWr, int16_t porog, char *szOutName,
 			return NumAll;
 		}
 
-#ifdef _GETTIME_
-		cl2=clock();
-#endif
 	}
 
 	memset(nClus, 0, MAXSYM * sizeof(int16_t));
@@ -750,9 +740,6 @@ static int16_t ClusterHausdorfDLL(char *NameWr, int16_t porog, char *szOutName,
 	// try union not-solid & solid
 	CurClus = TestUnionSolid(porog, NumAll, Clus2, CurClus);
 
-#ifdef _GETTIME_
-	cl3=clock();
-#endif
 	// reorder clusters - most valid first
 	// and fill clu_info
 	ReOrderClusters(CurClus, NumAll, cin);
@@ -786,9 +773,6 @@ static int16_t ClusterHausdorfDLL(char *NameWr, int16_t porog, char *szOutName,
 
 	Signal();
 
-#ifdef _GETTIME_
-	cl4=clock();
-#endif
 
 	// study clusters
 	if (IsCTBBase) {
@@ -874,9 +858,6 @@ static int16_t ClusterHausdorfDLL(char *NameWr, int16_t porog, char *szOutName,
 
 	if (fhSnap > 0)
 		EndCTB(&CTBsnap);
-#ifdef _GETTIME_
-	cl5=clock();
-#endif
 
 	// fill clusBuffer  > 0 для кластеров,
 	// вошедших в отобранные
@@ -894,11 +875,6 @@ static int16_t ClusterHausdorfDLL(char *NameWr, int16_t porog, char *szOutName,
 
 	EndHausdorfDLL();
 
-#ifdef _GETTIME_
-	printf("\nstart=%f cluster=%f accept=%f save=%f \n",
-			(float)(cl2-cl1)/CLK_TCK, (float)(cl3-cl2)/CLK_TCK,
-			(float)(cl4-cl3)/CLK_TCK, (float)(cl5-cl4)/CLK_TCK);
-#endif
 	return (ret);
 }
 //////////////

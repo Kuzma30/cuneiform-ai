@@ -227,10 +227,6 @@ static CSTR_rast AddRastersLine(CSTR_rast fRast, CSTR_rast eRast,
 		CSTR_rast rastOut, Bool emptyCollect, int nRotate, int nNaklon);
 ///////////////////////////
 
-#ifdef _SAVE_IN_CTB_
-#include "ctb.h"
-static char nickName[12]="nickb00";
-#endif
 
 //////////////////////
 thread_local static char outt[1024];
@@ -580,50 +576,10 @@ static int32_t p2_processWord(CSTR_line lineRaw, CSTR_line lineFon,
 				lasOld = last;
 			}
 
-#ifdef _USE_DETOUCH_
-			mark_strong_letters(first,last,firOld,lasOld);
-#endif
 
-#ifdef _FON_GLUE_
-			{
-				FON_FUNC(int) FONRecogGlue(CSTR_rast firLeo,CSTR_rast lasLeo,
-						CSTR_rast firOut,int lang, int nNaklon);
-				int lang=p2globals.language;
-
-				if( lang==PUMA_LANG_ENGLISH && p2globals.multy_language )
-				lang = PUMA_LANG_RUSENG;
-				// удалим старое-новое
-				for(lastNew=CSTR_GetNext(firstNew);lastNew;lastNew=CSTR_GetNext(firstNew))
-				CSTR_DelRaster(lastNew);
-				ret=FONRecogGlue(firOld,lasOld,firstNew,lang,p2globals.nIncline);
-			}
-#else
-
-#ifdef _LEO_LAST_
-			if( p2_needLeo)
-			{ // first - without LEO
-				int saveLeo=p2_needLeo;
-				p2_needLeo = 0;
-				ret=RecogWord(firOld,lasOld,lineFon,fontinfo,p2globals.nIncline);
-				p2_needLeo=saveLeo;
-				// если ошибка - бряк
-				if( ret < 0 )
-				return ret;
-			}
-
-			// в p2globals установлен текущий язык
-			p2_SetLanguage(CSTR_GetNext(firstNew),CSTR_GetLastRaster(lineFon),(uchar)p2globals.language);
-
-			if( !p2_needLeo ||
-					!GoodWordProb(CSTR_GetNext(firstNew),CSTR_GetLastRaster(lineFon),180) &&
-					!GoodSpell(CSTR_GetNext(firstNew),CSTR_GetLastRaster(lineFon),useSpell?5:8)
-			)
-
-#endif  // LAST_LEO
 			ret = RecogWord(firOld, lasOld, lineFon, fontinfo,
 					p2globals.nIncline);
 
-#endif  // _FON_GLUE_
 		}
 
 		// если ошибка - бряк
@@ -884,13 +840,6 @@ P2_FUNC(int32_t) p2_proc(CSTR_line lineRaw,CSTR_line lineOne,P2GLOBALS *p2glob)
 
 	// для разрезания - now before p2_proc
 
-#ifdef _SAVE_IN_CTB_
-	if(p2globals.line_number == 1)
-	{
-		static void p2_initCTB(char *nickName);
-		p2_initCTB(nickName);
-	}
-#endif
 
 	p2_startOddEvenFlag();
 
@@ -1248,12 +1197,6 @@ P2_FUNC(int32_t) p2_recog(RecRaster *recRast,RecVersions *vers,void *sinfo,int32
 	{
 		if( RSTR_p2_NoStopSnapLEO() )
 		{
-#ifdef _TEST_DIGITS_LEO_
-			if( nAlt > 0 && vers->Alt[0].Code >= '0' &&
-					vers->Alt[0].Code <= '9'
-			)
-			nAlt = 0;
-#endif
 
 #ifdef _ALL_LEO_
 			if( p2_needLeo && ( nAlt <= 0 || vers->Alt[0].Prob < 180) &&
@@ -1307,7 +1250,6 @@ P2_FUNC(int32_t) p2_recog(RecRaster *recRast,RecVersions *vers,void *sinfo,int32
 
 #endif
 
-#ifndef _LEO_LAST_
 				// надо либо распознавать и палки -
 				// ( но в ЛЕО много ошибок на палки)
 				// либо Ы распознавать только ФОНом
@@ -1321,7 +1263,6 @@ P2_FUNC(int32_t) p2_recog(RecRaster *recRast,RecVersions *vers,void *sinfo,int32
 				else if( strchr(specBadLeo,res->Alt[0].Code) )
 				porog=POROG_GOOD_SPEC;
 				else
-#endif
 				porog=POROG_GOOD_LEO;
 
 				if(
@@ -1364,9 +1305,6 @@ P2_FUNC(int32_t) p2_recog(RecRaster *recRast,RecVersions *vers,void *sinfo,int32
 	}
 #endif
 
-#ifdef _SAVE_IN_CTB_
-	CTB_AddRecRaster(nickName, recRast, (uchar)(vers->lnAltCnt <=0?'@':vers->Alt[0].Code));
-#endif
 
 	return nAlt;
 }
@@ -1517,13 +1455,6 @@ static int32_t CheckWord(CSTR_rast first, CSTR_rast last, CSTR_line lineOut,
 		else
 			specInfo.onlySelf = 2;
 
-#ifdef _LEO_LAST_
-		{
-			int save_p2Leo=p2_needLeo;
-			// сначала попробовать перерезать без ЛЕО
-			if( !(*isSolid))
-			p2_needLeo=0;
-#endif
 
 		if (verOld.lnAltCnt > 0 && (verOld.lnAltCnt == 1 || verOld.Alt[0].Prob
 				- porog > verOld.Alt[1].Prob))
@@ -1531,10 +1462,6 @@ static int32_t CheckWord(CSTR_rast first, CSTR_rast last, CSTR_line lineOut,
 		else
 			recRes = p2_recog(&recRast, &verNew, &specInfo, 0);
 
-#ifdef _LEO_LAST_
-		p2_needLeo = save_p2Leo;
-	}
-#endif
 
 		// плохо распознали - на перерезание
 		if (verNew.lnAltCnt <= 0 || (verNew.Alt[0].Prob < porogFine
@@ -2170,11 +2097,6 @@ static CSTR_rast AddRastersLine(CSTR_rast fRast, CSTR_rast eRast,
 			if (emptyCollect) {
 				if (attr.flg & CSTR_f_space)
 					continue;
-#ifdef _USE_DETOUCH_
-				if (attr.flg & CSTR_f_detouch )
-				attr.flg = CSTR_f_detouch|CSTR_f_bad;
-				else
-#endif
 				attr.flg = CSTR_f_bad;
 				pVers = &emptyColl;
 			} else
@@ -2795,96 +2717,6 @@ static int32_t RecogWord(CSTR_rast first, CSTR_rast last, CSTR_line lineFon,
 	return ret;
 }
 /////////
-#ifdef _SAVE_IN_CTB_
-static void p2_initCTB(char *nickName)
-{
-	if(nickName[6]=='9')
-	nickName[6]='A';
-	else if(nickName[6]=='Z')
-	{
-		if(nickName[5]=='9')
-		nickName[5]='A';
-		else
-		nickName[5]++;
-
-		nickName[6]='0';
-	}
-	else
-	nickName[6]++;
-
-	{ // save bases - i(nit) ctb
-		//              f(ont) ctb
-		char loc_name[256]="ct666666";
-		char gre_name[256]="page6666";
-		nickName[7]='i';
-		nickName[8]=0;
-		CTB_copy(nickName,loc_name);
-		nickName[7]='f';
-		CTB_copy(nickName,gre_name);
-		nickName[7]=0;
-	}
-
-	CTB_create(nickName,NULL);
-}
-///////////////
-#endif
 
 //////////////////
-#ifdef _USE_DETOUCH_
-// проставить метки в сырой строке для уменьшения
-// работы при разрезании
-static int mark_strong_letters(CSTR_rast fRecog,CSTR_rast lRecog,CSTR_rast fRaw,CSTR_rast lRaw)
-{
-	int marked,le,ri;
-	CSTR_rast_attr attr;
-
-	for(marked=0,le=-1; fRecog && fRecog!=lRecog;fRecog=CSTR_GetNext(fRecog))
-	{
-		CSTR_GetAttr(fRecog,&attr);
-
-		if( attr.flg & CSTR_f_confirmed )
-		{
-			if(le < 0) le = attr.r_col;
-			ri = attr.r_col+attr.w;
-			continue;
-		}
-
-		if(le < 0)
-		continue;
-
-		for(; fRaw && fRaw != lRaw; fRaw=CSTR_GetNext(fRaw))
-		{
-			if( !right(fRaw,le,NULL) )
-			continue;
-			if( !left(fRaw,ri) )
-			break;
-
-			CSTR_GetAttr(fRaw,&attr);
-			attr.flg |= c_f_detouch;
-			CSTR_SetAttr(fRaw,&attr);
-			marked++;
-		}
-		le=-1;
-	}
-
-	// test tail
-	if( le > 0 )
-	{
-		for(; fRaw && fRaw != lRaw; fRaw=CSTR_GetNext(fRaw))
-		{
-			if( !right(fRaw,le,NULL) )
-			continue;
-			if( !left(fRaw,ri) )
-			break;
-
-			CSTR_GetAttr(fRaw,&attr);
-			attr.flg |= c_f_detouch;
-			CSTR_SetAttr(fRaw,&attr);
-			marked++;
-		}
-	}
-
-	return marked;
-}
-#endif
 //////////////////////

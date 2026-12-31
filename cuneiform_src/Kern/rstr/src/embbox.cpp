@@ -86,9 +86,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "tuner.h"
 #include "rstrmem.h"
 #include "embbox.h"
-#ifdef UFA
-  Bool test_alphabet_elem(uchar let);
-#endif
 
 thread_local static long   allK=0;                      //AK -"-
 

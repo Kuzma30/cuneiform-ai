@@ -94,9 +94,6 @@ static int16_t doubt_bas();
 
 //IGOR
 
-#ifdef UFA
-#undef MULTI
-#endif
 
 //IGOR
 thread_local extern uchar language;
@@ -795,9 +792,6 @@ int16_t defbas(int16_t filter) {
 
 		if ((bal.Ns1 + bal.Ns2) < 5) // few letters - find b2, b1 by hist
 		{
-#ifdef UFA  // Valdemar 12-17-94 04:35pm
-			if( 1 ) return 1; // UFA has no long strings for histogram
-#endif
 			//IGOR
 							if ((bbh < 0 && (!bstat.HIST_STATISTIC && language == PUMA_LANG_RUSSIAN))
 									&& (!(bbh = bas_by_hist(-32000, 32000, 3))))
@@ -1457,22 +1451,8 @@ static int16_t page_bases() {
 	if(language == PUMA_LANG_RUSSIAN)
 	{ // try to get b1,b2 from page statistic
 		int16_t tmp;
-#ifdef UFA
-		uf_bases uf_b;
-		uf_b = uf_let_case();
-		if( uf_b.bb1==0 && uf_b.bb2==0 )
-		{	if((tmp=setup_let_case(0))) return tmp*10;}// recalc line
-		else
-		{
-			bal.bbs2=uf_b.bb2; bal.bbs1=uf_b.bb1;
-			bal.Ns1=bal.Ns2=bal.Nb1=bal.Nb2=99; // artifact
-			if( bal.Ns3 <= 0 ) {bal.bbs3 = uf_b.bb3; bal.Ns3=bal.Nb3=99;}
-			return checked_bases(0);
-		}
-#else
 		if((tmp=setup_let_case(0)))
 		return tmp*10;
-#endif
 	}
 
 	bal.bbs1=0;

@@ -89,35 +89,7 @@ RMARKER_FUNC(Bool32) RMARKER_Init(uint16_t wHeightCode,Handle hStorage)
 
 
 /*------------------------------------------------------------------------------------------*/
-#ifdef _USE_RFILL_
-	if (!RFILL_Init())
-	{
-		uint32_t  retCode = RFILL_GetReturnCode   ();
-		char   *pszMsg  = RFILL_GetReturnString (retCode);
-		return  FALSE;
-	}
-#endif //_USE_RFILL_
 /*------------------------------------------------------------------------------------------*/
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
  remove("crossed.txt");
@@ -131,19 +103,10 @@ RMARKER_FUNC(Bool32) RMARKER_Done()
 
 
 /*------------------------------------------------------------------------------------------*/
-#ifdef _USE_RFILL_
-    if (!RFILL_Done())
-	{
-		uint32_t  retCode = RFILL_GetReturnCode   ();
-		char   *pszMsg  = RFILL_GetReturnString (retCode);
-		return  FALSE;
-	}
-#endif //_USE_RFILL_
 /*------------------------------------------------------------------------------------------*/
 
 	return TRUE;
 }
-
 
 
 uint32_t RMARKER_GetReturnCode(void)

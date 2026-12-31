@@ -375,9 +375,6 @@ int16_t   b1,b2,b3,b4,r1,r2;
 char  snap[380],*buf=snap;
   buf+=sprintf(buf,"step0: let=%c,w=%d,h=%d \n ",c->vers[0].let,c->w,c->h);
 #endif
-#ifdef _bc_
-char  snap[380],*buf=snap;
-#endif
 
  width=c->w; hgt=c->h;
  if(width<=5 || hgt<=5)  return 0;
@@ -406,13 +403,6 @@ char  snap[380],*buf=snap;
                flag_qual);
 #endif
 
-#ifdef _bc_
- if(flag_qual)
-  {
-   sprintf(snap,"step1: priznak=%d,sum=%d ",priznak,sum);
-   outtextxy(10,20,snap);
-  }
-#endif
 
  if(sum<0) return -1;
  study_edge(raster+(hgt-1)*hor_byte,-hor_byte,hor_byte,hgt,I,inter2,sum,priznak);
@@ -422,14 +412,6 @@ char  snap[380],*buf=snap;
   buf+=sprintf(buf,"step2: priznak=%d,sum=%d,inter1=%d,inter2=%d ",
                     priznak,sum,inter1,inter2);
 #endif
-#ifdef _bc_
-  if(flag_qual)
-  {
-   sprintf(snap,"step2: priznak=%d,sum=%d,inter1=%d,inter2=%d ",priznak,sum,
-                 inter1,inter2);
-   outtextxy(10,30,snap);
-  }
-#endif
 
  if((sum<0 || !priznak) && !flag_qual)  priznak=-1;
  priz_12=steady_gap(raster,hor_byte,hgt,I);
@@ -437,13 +419,6 @@ char  snap[380],*buf=snap;
 //-------------------------step4--------------------------------------------
 #ifdef AlikSevron
   buf+=sprintf(buf,"step3: priz_12=%d\n ",priz_12);
-#endif
-#ifdef _bc_
-  if(flag_qual)
-  {
-   sprintf(snap,"step3: priz_12=%d ",priz_12);
-   outtextxy(10,40,snap);
-  }
 #endif
 
  sum=0;
@@ -560,14 +535,6 @@ if(priz2<=1 && !max_interval && abs(up_max-dw_max)<=3 && tmp_max>(width<<1)/3)
   l_min[0],l_min[1],l_min[2],r_min[0],r_min[1],r_min[2],l_m[0],l_m[1],r_m[0],r_m[1],priz_k);
 
 #endif
-#ifdef _bc_
- if(flag_qual)
-  {
-   sprintf(snap,"step4: priznak=%d,sum=%d,max_interval=%d,l_priz=%d,up_max=%d,dw_max=%d ",
-                        priznak,sum,max_interval,l_priz,up_max,dw_max);
-   outtextxy(10,50,snap);
-  }
-#endif
 
 //-------------------------step5--------------------------------------------
 /*step5:*/
@@ -582,13 +549,6 @@ if(!priz_12 && max_interval )                                    --priznak;
 
 #ifdef AlikSevron
   buf+=sprintf(buf,"step5: priznak=%d,priz2=%d ",priznak,priz2);
-#endif
-#ifdef _bc_
- if(flag_qual)
-  {
-   sprintf(snap,"step5: priznak=%d,priz2=%d ",priznak,priz2);
-   outtextxy(10,60,snap);
-  }
 #endif
 
 //-------------------------step6--------------------------------------------
@@ -638,13 +598,6 @@ if(!priz_12 && max_interval )                                    --priznak;
 #ifdef AlikSevron
   if(flag_qual && priznak>0) ++priznak;
   buf+=sprintf(buf,"step6: priznak=%d ",priznak);
-#endif
-#ifdef _bc_
-if(flag_qual)
-  {
-   sprintf(snap,"step6: priznak=%d ",priznak);
-   outtextxy(10,70,snap);
-  }
 #endif
 
 #ifdef AlikSevron

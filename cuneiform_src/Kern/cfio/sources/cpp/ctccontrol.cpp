@@ -197,11 +197,7 @@ Handle StorageManager::Alloc(uint32_t wSize, uint32_t wFlag, const char *cOwner,
 		return NULL;
 	}
 
-#ifdef CFIO_USE_GLOBAL_MEMORY
-	Global = TRUE;
-#else
 	Global = FALSE;
-#endif
 
 	if (wFlag & MAF_GALL_GMEM_FIXED) {
 		GlobalFlag |= GMEM_FIXED;
@@ -367,11 +363,7 @@ pvoid StorageManager::LockMemory(Handle hMemory) {
 		if (wMemorySize && (wMemoryStatus & CFIO_MEMORY_GLOBAL)) {
 			// if memory can be locked
 			if (LockatorMemoryInList(hMemory, TRUE))
-#ifdef CFIO_USE_GLOBAL_MEMORY
-				pMemory = CFIO_LOCK(hMemory);
-#else
 				pMemory = hMemory;
-#endif
 		} else {
 			pMemory = hMemory;
 		}
@@ -390,11 +382,7 @@ Bool32 StorageManager::UnlockMemory(Handle hMemory) {
 		if (wMemorySize && (wMemoryStatus & CFIO_MEMORY_GLOBAL)) {
 			// if memory can be unlocked
 			if (LockatorMemoryInList(hMemory, FALSE))
-#ifdef CFIO_USE_GLOBAL_MEMORY
-				bUnlock = CFIO_UNLOCK(hMemory);
-#else
 				bUnlock = TRUE;
-#endif
 		}
 	}
 	return bUnlock;

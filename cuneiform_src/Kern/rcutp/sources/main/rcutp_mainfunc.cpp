@@ -108,9 +108,6 @@ int16_t Alik_define_cut_points(
         SourceRaster;
  puchar  IntBuf,CountCut,UpBlackPoint;
  struct own_cut *ans_ptr;
-#ifdef AlikBl
-char snap[380],*buf=snap;
-#endif
 
  bl_up=cut_bl.bbs2;
  bl_dw=cut_bl.bbs3;
@@ -175,29 +172,13 @@ if(CP)
      Alik_cut_hole(trace,dx,cut_points,nshort,dy,product,penalty,0x00);
      Alik_del_equal_hole(cut_points,product,(pint16_t)penalty,dx,dy,nshort);
 
-#ifdef AlikBl
-#endif
      if(language==PUMA_LANG_RUSSIAN)
        Alik_find_brus(raster_frag,SourceRaster,adr_ras_two,(int16_t)(bl_dw-bl_up),dy,dx,
                       product,product_two,penalty,cut_points,CountCut,
 		      UpBlackPoint);
-#ifdef AlikBl
-     buf=snap;
-     buf+=sprintf(buf,"bl_up=%2d,bl_dw=%2d   ",bl_up,bl_dw);
-#endif
      Alik_my_correct_base_lines(&bl_up,&bl_dw,dy,dx,row,(puchar)adr_ras_two,
                                 (PWORD)penalty,IntBuf);
-#ifdef AlikBl
-     buf+=sprintf(buf,"bl_up=%2d,bl_dw=%2d   ",bl_up,bl_dw);
-#endif
      Alik_correct_base_lines(trace,dx,dy,&bl_up,&bl_dw);
-#ifdef AlikBl
-     buf+=sprintf(buf,"bl_up=%2d,bl_dw=%2d \n",bl_up,bl_dw); //,up_position); // Bound
-     buf+=sprintf(buf,"bbs1=%2d, bbs2=%2d, bbs3=%2d, bbs4=%2d,  minrow=%2d,  row=%2d \n",
-                  cut_bl.bbs1,cut_bl.bbs2,cut_bl.bbs3,cut_bl.bbs4,cut_bl.minrow,row);
-     buf+=sprintf(buf,"Nb1=%2d,  Nb2=%2d,  Nb3=%2d,  Nb4=%2d,  up=%2d,  dw=%2d",
-                  cut_bl.Nb1,cut_bl.Nb2,cut_bl.Nb3,Nb4,up_position,dw_position);
-#endif
 
      if(bl_up>=0 && bl_dw<=dy)
       {

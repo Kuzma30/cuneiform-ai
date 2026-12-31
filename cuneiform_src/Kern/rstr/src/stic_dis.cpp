@@ -61,7 +61,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*----------------------------------------------------------------------*/
 
 
-
   #include <stdlib.h>
   #include <string.h>
 
@@ -77,17 +76,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "minmax.h"
 #include "stickstate.h"
 
-#ifdef UFA
-extern uchar no_linear_crit;
-#endif
-
-
 
 /*......................................................................*/
-#ifdef	MKPRINT_ENABLE				// MK OTLADKA Variables
-extern uint16_t	mkm1, mkm2;
-extern uint16_t	mkma, mkmb, mkmc, mkmd;
-#endif
 /*......................................................................*/
 /*......................................................................*/
 #define MIN_ADD_DIS  10		/* max discrim for adding '(',')','!'	*/
@@ -155,13 +145,6 @@ int16_t discrim_stick (uchar let, STICK_CHARS *l, STICK_CHARS *r,
       STICK_SIGNUMS *s, int16_t sign_f )
 {
 int16_t dis=0;
-#ifdef UFA
-if( no_linear_crit )
-  {
-  sticks_st.left_mode_EEM=0;
-  s->neck = 0;
-  }
-#endif
 
 switch( let )
 	{
@@ -678,9 +661,7 @@ if (l->mount[1]>2  &&  			// 22.10.1993 for TOO DOWN NOSE
 DIS_CENTER_FLAGS(l,r,2,wid,inc,tab_1[6],tab_1[7]);		// 60,12
 DIS_CENTER_CONCS(l,r,2,inc,tab_1[6],tab_1[7]);			// 60,12
 
-#ifndef UFA
 DIS_BRACES(l,r,tab_1[8]); /* braces [,] */    // 40
-#endif
 
 if ( (lmu==1) && (dy<22) ) 	// 28.07.1993	SNOWA PROBA ##############
 	{
@@ -723,15 +704,6 @@ if( language==PUMA_LANG_RUSSIAN )
   else if( dis>20 ) dis=4;
   else              dis=0;
   }
-#ifdef  INTERSEPTOR
-if( language==PUMA_LANG_RUSSIAN )
-  {
-  if( dis>100 )     dis=40;
-  else if( dis>60 ) dis=20;
-  else if( dis>20 ) dis=4;
-  else              dis=0;
-  }
-#endif
 return(dis);
 }
 /*----------------------------------------------------------------------*/

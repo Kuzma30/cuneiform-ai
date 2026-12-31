@@ -570,25 +570,13 @@ RSTR_FUNC(Bool32) RSTRInit(void)
 		return FALSE;
 	}
 #endif
-#ifdef SPEC_PROJECT1
-	strcpy(decode_rus_ASCII_to_['('],"<");
-	strcpy(decode_rus_ASCII_to_['{'],"<");
-	strcpy(decode_rus_ASCII_to_['['],"<");
-	strcpy(decode_rus_ASCII_to_[left_quocket],"<<");
-	strcpy(decode_ASCII_to_['('],"<");
-	strcpy(decode_ASCII_to_['{'],"<");
-	strcpy(decode_ASCII_to_['['],"<");
-	strcpy(decode_ASCII_to_[left_quocket],"<<");
-#endif
 	return TRUE;
 }
 
 RSTR_FUNC(Bool32) RSTRNewPage(int32_t resolutiony, CPAGE_page myPage )
 {
 #ifdef _USE_FON_
-#ifndef _FON_CLU_MEMORY_
 	rstr_close_cont();
-#endif
 #endif
 	page_st.line_number=0;
 	local_ret_error_code=0;
@@ -603,13 +591,11 @@ RSTR_FUNC(Bool32) RSTRNewPage(int32_t resolutiony, CPAGE_page myPage )
 	erect_init_global_tab();
 	page_st.Flag_Courier=FALSE;
 #ifdef _USE_FON_
-#ifndef _FON_CLU_MEMORY_
 	if( !rstr_open_cont() )
 	{
 		wLowRC = RSTR_ERR_INTERNAL;
 		return FALSE;
 	}
-#endif
 #endif
 #ifdef _USE_CPAGE_
 	if( myPage )
@@ -683,25 +669,14 @@ RSTR_FUNC(Bool32) RSTR_EndPage( CPAGE_page myPage )
 	if( status_st.p2_active==0 )
 	{
 #ifdef _USE_FON_
-#ifndef _FON_CLU_MEMORY_
 		if( !p2_disable )
 		rstr_close_cont();
-#endif
 #endif
 		enable_pass2=TRUE;
 		page_st.line_number=0;
 		if( !p2_disable )
 		{
 #ifdef _USE_FON_
-#ifdef _FON_CLU_MEMORY_
-			if( FONFontClusters(NULL,NULL,
-							NULL,NULL,0,FONCLU_MultiFontRow,NULL,lang)<=0 )
-			{
-				enable_pass2=FALSE;
-				wLowRC = RSTR_ERR_INTERNAL;
-				return TRUE;
-			}
-#else
 			if( FONFontClusters(local_ctb_name,local_grey_ctb,
 							NULL,NULL,0,FONCLU_MultiFontRow,NULL,lang)<=0 )
 			{
@@ -709,7 +684,6 @@ RSTR_FUNC(Bool32) RSTR_EndPage( CPAGE_page myPage )
 				wLowRC = RSTR_ERR_INTERNAL;
 				return TRUE;
 			}
-#endif
 #endif
 		}
 		erect_set_global();
@@ -845,15 +819,9 @@ void save_to_ctb(CSTR_line lino, int32_t type) {
 					ver.Alt[i].Prob = uni.Alt[i].Prob;
 				}
 				ver.lnAltCnt =uni.lnAltCnt;
-#ifdef _FON_CLU_MEMORY_
-				key = (int16_t)FONStoreRaster(&rast,ver.Alt[0].Code,
-						print_type,ver.Alt[0].Prob, flags,page_st.line_number,
-						attr.keg,&rect, (uchar)lattr.tab_column/*, lattr.tab_number*/);
-#else
 				key=rstr_cont_store(&rast,ver.Alt[0].Code,
 						0, &rect, print_type,ver.Alt[0].Prob, flags, &ver, 0,
 						attr.keg, (uchar)lattr.tab_column, lattr.tab_number);
-#endif
 
 				if( key>0 )
 				{
@@ -870,9 +838,6 @@ void save_to_ctb(CSTR_line lino, int32_t type) {
 	{ // start of type==1
 		for(rst = CSTR_GetNext(CSTR_GetFirstRaster(lino));rst;rst=CSTR_GetNext(rst))
 		{
-#ifdef _STORE_LETTERS
-			rstr_open_cont1();
-#endif
 			if( CSTR_GetCollection(rst,&ver) &&
 					CSTR_GetAttr(rst,&attr) &&
 					ver.lnAltCnt &&
@@ -896,12 +861,6 @@ void save_to_ctb(CSTR_line lino, int32_t type) {
 				if( attr.font & CSTR_fp_gelv )
 				print_type |= CTB_PRINT_GELV;
 
-#ifdef _STORE_LETTERS
-				rstr_cont_store1(&rast,ver.Alt[0].Code,
-						0, &rect,
-						print_type,ver.Alt[0].Prob, flags, &ver, 0,
-						attr.keg);
-#endif
 
 			}
 		}
@@ -1361,12 +1320,7 @@ RSTR_FUNC(void) RSTRDone(void)
 	if( !p2_disable )
 	{
 #ifdef _USE_FON_
-#ifndef _FON_CLU_MEMORY_
 		rstr_close_cont();
-#endif
-#ifdef _STORE_LETTERS
-		rstr_close_cont1();
-#endif
 		FONDone();
 #endif
 	}
@@ -1677,9 +1631,6 @@ RSTR_FUNC(Bool32) RSTR_RecogOneLetter_all (RecRaster *Rs,char *letters,RecVersio
 }
 
 
-
-
-
 ///////////////////////////////////////
 
 //////////////////////////////////////////
@@ -1875,7 +1826,6 @@ int16_t text_findstat_aux(char * w) {
 	return 0;
 #endif
 }
-
 
 
 /////////////

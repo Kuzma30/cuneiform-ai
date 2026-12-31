@@ -55,7 +55,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 
-
 /****************************************************************************
  *                                                                          *
  *                   P A G E   L A Y O U T                                  *
@@ -450,26 +449,18 @@ void DrawRealHorzPictureLine (LPOINT Point1, LPOINT Point2, int nWidth)
     dy = Point2.y - Point1.y;
 
     LocalEnd.x = XY_UNCOMPRESS (XY_COMPRESS (Point1.x));
-#ifndef NO_GEORGE
     LocalEnd.y = Point1.y; //George
     // грубо говоря, закрашивание происходит
     // по каждому вертикальному интервалу
-#else
-    LocalEnd.y = Point1.y + LocalEnd.x * dy / dx;
-#endif
     for (x = LocalEnd.x; x <= Point2.x; x += PAGE_COMP_FACTOR)
     {
         LocalBegin = LocalEnd;
 
         LocalEnd.x += PAGE_COMP_FACTOR;
-#ifndef NO_GEORGE
         LocalEnd.y = Point1.y + (LocalEnd.x-LocalBegin.x) * dy / dx; //George
         // в общем, при Point1.x=0 это было бы честным закрашиванием парралелограмма.
         // теперь это оно же, но поднятое на высоту, на которую линия бы поднялась
         // в точке Point1.x, выходя из нуля (то есть, в общем, то самое Point1.x * dy/dx)
-#else
-        LocalEnd.y = Point1.y + LocalEnd.x * dy / dx;
-#endif
         y1 = XY_COMPRESS (MIN (LocalBegin.y, LocalEnd.y) - nHalfWidth)
              - nExtension;
         y2 = XY_COMPRESS (MAX (LocalBegin.y, LocalEnd.y) + nHalfWidth)

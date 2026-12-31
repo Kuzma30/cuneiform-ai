@@ -238,7 +238,6 @@ void        cleanLinks( int32_t from = 0 );
 void        cleanEntries( int32_t from = 0 );
 
 
-
 ~EntryListTable( void )
 		{ destroyBambuk(); };
 
@@ -282,7 +281,6 @@ template <class T> class HugeEntryListTable //: public TFarHeap
 public :
 
 
-
 HugeEntryListTable( void )
 	{};
 
@@ -292,7 +290,6 @@ HugeEntryListTable( BHandle max_members_count, BEntry max_entry_count )
 			if (!isOk())
 				destroyBambuk();
 		};
-
 
 
 /* virtual */ Bool isOk( void )
@@ -341,7 +338,6 @@ Bool  GrowMembers(void)
 BHandle 		addMember( BEntry entry_point )
 		{
 
-#ifndef NO_REALLOCATION
          if (nextHandle >= members.lastHandle())
          {
             if (!GrowMembers())
@@ -349,10 +345,6 @@ BHandle 		addMember( BEntry entry_point )
             if (nextHandle >= members.lastHandle())
 				   return NULLBHandle;
          }
-#else
-         if (nextHandle >= members.lastHandle())
-				return NULLBHandle;
-#endif // NO_REALLOCATION
 
 
 			links[ nextHandle ] = NULLBHandle;
@@ -446,7 +438,6 @@ void        destroyBambuk( void )
 void        cleanMembers( T  * zero_member, int32_t from );
 void        cleanLinks( int32_t from = 0 );
 void        cleanEntries( int32_t from = 0 );
-
 
 
 ~HugeEntryListTable( void )

@@ -117,11 +117,6 @@ RSL_FUNC(Bool32) RSL_Init(uint16_t wHeightCode,HANDLE hStorage)
 {
 
 
-
-
-
-
-
     gwHeightRC = wHeightCode;
 
     return RESULT;
@@ -143,7 +138,6 @@ RSL_FUNC(uint32_t) RSL_GetReturnCode()
 
     return rc;
 }
-
 
 
 //////////////////////////////////////////////////////////////////////////////////
@@ -194,51 +188,21 @@ void *	RSLAlloc(uint32_t stAllocateBlock)
 {
     char * mem = NULL;
 
-#ifdef _NO_CFIO
-
-#ifdef  RSL_USE_GLOBAL_MEM
-
-    mem = (char *)GlobalAlloc(GPTR, stAllocateBlock);
-
-#else
-
-    mem = ::new char[stAllocateBlock];
-    memset(mem, 0, stAllocateBlock );
-
-#endif
-
-    if(!mem)
-        SetReturnCode_rshelllines((uint16_t)RSL_ERR_NO_MEMORY);
-#else
 
     mem = (char *)CFIO_DAllocMemory(stAllocateBlock,MAF_GALL_GPTR,(char*)"RSL", (char*)cCommentBuffer);
 
     if(!mem)
         SetReturnCode_rshelllines((uint16_t)RSL_ERR_NO_MEMORY);
 
-#endif
 
     return mem;
 }
 
 void	RSLFree(void * mem)
 {
-#ifdef _NO_CFIO
-
-#ifdef  RSL_USE_GLOBAL_MEM
-
-    GlobalFree(mem);
-
-#else
-
-    ::delete []	mem;
-
-#endif
-#else
 
     CFIO_FreeMemory(mem);
 
-#endif
 }
 
 Bool32 AboutLines (PRSPreProcessImage Image, Bool32 *BadScan, int32_t *ScanQual)
@@ -315,7 +279,6 @@ Bool32 AboutLines (PRSPreProcessImage Image, Bool32 *BadScan, int32_t *ScanQual)
 }
 
 
-
 struct FictInterval
 {
 	int32_t Level;
@@ -323,45 +286,5 @@ struct FictInterval
 	int32_t End;
 	int32_t RelIndex;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 

@@ -104,10 +104,6 @@ thread_local extern StatusSettings status_st;
 // exc's image geometry
 thread_local extern int image_lth;                   // bytes per line
 thread_local extern unsigned char image_black;       // mask for black pixels adding
-#ifdef Ecom
-thread_local extern Ecom Q;
-#else
 thread_local extern unsigned char Q[];
-#endif
 ///////////////////////////////////////////////////////////////////////////////////////////////
 #endif	// _STATUS_H_

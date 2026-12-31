@@ -59,23 +59,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #pragma hdrstop
 
 
-
-
 #include "compat_defs.h"
 
 
 thread_local static XStack<StdPrtEventData> xsEventTypeData;
 
 
-
-
-
 thread_local static CPrtSysEventSender SysEvent;
-
-
-
-
-
 
 
 thread_local static XStack<int>  xsParamsShift;
@@ -85,52 +75,3 @@ typedef XStack<char> XString;
 thread_local static stdPrtFILE theParaseFile;
 
 
-
-
-
-
-
-
-
-
-
-
-
-#ifdef __PRTTEST__
-
-int myfunc()
-{
-SendMessage
-static StdPrtEvent spe1= { "Файл %s распознан по форме %s" };
-
-"{{%s}} {{%s}}"
-
-
-static StdPrtEvent spe2= { "Файл %s распознан по форме %s", SPE_PUBLIC | SPE_WAIT };
-
-   stdPrt(&spe1, "myfile.tif", "SZV1_1");
-
-   StdPrtEvent spe3= { "Ошибка при чтении из файла %s" };
-   StdPrtEvent spe4= { "Ошибка при захвате памяти объемом %d" };
-
-   return 0;
-}
-
-
----------------------
-
-
-#185 Evn=1    EvnNo=101 Файл %s распознан по форме %s 0
-#185 Evn=101  myfile1.tif SZV1_1
-#185 Evn=101  myfile2.tif SZV1_1
-#185 Evn=101  myfile3.tif SZV1_1
-#185 Evn=101  myfile4.tif SZV1_1
-#185 Evn=101  myfile5.tif SZV1_1
-#185 Evn=101  myfile6.tif SZV1_1
-....
-#185 Evn=2 12.57
-#186 Evn=101  myfile.tif  SZV1_1
-
-
-
-#endif

@@ -404,7 +404,6 @@ uchar let_tbdf[]={ 0, 0x40,0,0x40,0x40,1,5,0,0x40,0x40,0,0,0,0,0,0x40,
    };
 
 
-
 // lindef3 == lindef when b3 made, so twins could be resolved (as pP, yY)
    thread_local static uchar  let_lindef3_lat[256] = {
 
@@ -2703,11 +2702,7 @@ if( CodePages[language]==CSTR_ANSI_CHARSET    )
     strcpy((char*)(decode_ASCII_to_[(uchar)liga_inv_qm ]),   "_\xBF_");
     strcpy((char*)(decode_ASCII_to_[(uchar)liga_bull   ]),   "\xB0");
 
-#ifndef SPEC_PROJECT1
     strcpy((char*)(decode_ASCII_to_[(uchar)left_quocket]),   "\xab");
-#else
-    strcpy(decode_ASCII_to_[left_quocket],"<<");
-#endif
     strcpy((char*)(decode_ASCII_to_[(uchar)right_quocket]),  "\xbb");
     strcpy((char*)(decode_ASCII_to_[(uchar)low_quotes  ]),   "\x84");
     strcpy((char*)(decode_ASCII_to_[(uchar)liga_rt     ]),   "rt");

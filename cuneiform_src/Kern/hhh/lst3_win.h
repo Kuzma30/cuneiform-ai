@@ -66,8 +66,6 @@
 #include "minmax.h"
 
 #define OLD_COOR
-#ifdef __STR_DLL__
-#endif
 
 #ifndef BLANK
 //--Отделение графики
@@ -81,9 +79,6 @@ inline constexpr auto PLAIN = 0;
 #define DEBUG
 #define VIZ
 
-#if defined (VIZ) && defined (DOS_MOD)
-#define DRAW
-#endif
 
 inline constexpr auto WORK = 0;
 inline constexpr auto EDIT = 1;
@@ -104,8 +99,6 @@ typedef void (*FUN_MESS)(uint16_t wPar, uint32_t lPar);
 typedef int(*COMP_FUN)(void);
 typedef TYPE (*DistFrame)(FRAME*, FRAME*);
 
-#ifndef CPP
-#endif
 
 //Если установлено ID4, ID_SYM длиной 4 байта, иначе - 8
 #ifndef BLANK
@@ -113,22 +106,14 @@ typedef TYPE (*DistFrame)(FRAME*, FRAME*);
 
 struct h_id_sym; using ID_SYM = h_id_sym; /*Идентификатор символа*/
 
-#ifdef ID4
-struct h_id_sym {unsigned char col,str,comp,word;};
-using CONV = uchar;
-#else
 struct h_id_sym {
 	uint col, str, comp, word;
 };
 using CONV = uint;
-#endif
 
 typedef void * PTR;
 typedef void ** PTR2;
 typedef void *** PTR3;
-
-#if !defined (DOS_MOD)
-#endif
 
 
 //Структура структуры в памяти
@@ -343,19 +328,12 @@ typedef struct h_spec {
 } SPEC;
 
 
-#ifndef CPP
-#endif
-
 #ifdef WIN32
 #endif
 
 inline constexpr auto SIZE_FRAME_FILE = 16;
 
-#ifndef BITS32
 #define MAX_FRAME 16300
-#else
-#define MAX_FRAME 32000
-#endif
 
 #define P 0
 #define R 1
@@ -379,14 +357,9 @@ POS_INT GetStrBit(long pos);
 //Для 4-байт. записи
 
 //Общие надстройки 4-8-байтные
-#ifdef ID4
-#define BIT_POSITION POS_BIT
-#else
 #define BIT_POSITION POS_BIT8
-#endif
 
 #define BEG_PARAG1(arg)   ((BIT_POSITION*) &arg)->parag
-
 
 
 /*Режим TREE1 - генерация дерева структуры общего вида (объемная по памяти операция)
@@ -422,9 +395,6 @@ int chk_ptr(void *ptr);
 /* was #pragma pack(1) */
 struct h_prs_one1; using PRS_ONE1 = h_prs_one1;
 //Вариации описания pole_bit
-#ifdef PRS_T
-typedef unsigned short PRS_ONE;
-#else
 struct h_prs_one; using PRS_ONE = h_prs_one;
 struct h_prs_one1 {
 	uchar code;
@@ -434,7 +404,6 @@ struct h_prs_one {
 	uint typ :2, het :1, scob :1, dummi :12;
 	uchar dummi1;
 };
-#endif
 
 /* was #pragma pack(2) */
 /*-------------Прототипы ф-ций-------------*/
@@ -587,12 +556,10 @@ int CalcHistVert(FRAME ***f1, int k_str, int *ksym1, BOUND *bnds1);
 int OrtFoure(float *y, float *Re, float *Im, float *ys, float *Err, int k,
 		int p, int na, int beg, int end);
 
-#ifndef V_LOCK
 
 int hread_m(void *buf, int size, int count, FILE *stream);
 int CopyFile_my(char *NameIn, char *NameOut);
 char *get1_param(char *str, char *param, int max_len);
-#endif
 
 extern const char *s1,*s2,*s3; /*Сообщения для интерактива*/
 extern const char *abcd;
@@ -616,8 +583,6 @@ extern int SizeYGlob;
   dist=abs(MAX(f1->left,f2->left) - MIN(f1->right,f2->right));\
   dist+=par.kv*dv; \
 }
-
-
 
 
 //Мин.расст. м/точками рамок *f1,*f2, long Zv,Zh
@@ -777,9 +742,6 @@ void FreePrsLine(void);
 int ProjectFrm(FRAME **frm,int NumFrm,float tg_ang);
 
 /* was #pragma pack() */
-
-#ifndef CPP
-#endif
 
 
 #ifdef __cplusplus

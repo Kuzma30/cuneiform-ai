@@ -91,11 +91,6 @@ thread_local extern uchar language;
 /*============= Source code ============*/
 
 
-
-
-
-
-
 int16_t is_lower(uchar ch) {
 
 	if (language == PUMA_LANG_RUSSIAN)
@@ -638,9 +633,6 @@ void set_rus_difflg(CSTR_rast B1, int16_t filter) {
 				tbe &= 0xf4;
 
 			// retain only b3 line for sticks while dusts not present
-#ifdef UFA
-			fl1=0xff; break; // stick can't define any bases
-#endif
 		}
 
 		fl1 &= tbe;
@@ -702,9 +694,6 @@ int16_t smart_diff(CSTR_rast c) {
 	d2 = row - bal.bbs2;
 	bm = (bal.bbs3 + bal.bbs2) / 2;
 
-#ifdef UFA // Valdemar 12-05-94 08:25pm
-	return attr.bdiff;
-#endif
 
 	if (attr.h >= bal.Ps && (abs(d1) < 2 || abs(d2) < 2) && row + attr.h >= bal.bbs3) {
 		attr.bdiff = 0; // don't touch letter

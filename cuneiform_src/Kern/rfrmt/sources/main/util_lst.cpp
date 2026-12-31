@@ -66,7 +66,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif
 
 
-
 /*=========*/
 KNOT *inc_lst(KNOT **beg,KNOT **beg_free)
 /*=========*/
@@ -115,7 +114,6 @@ int init_lst(std::unique_ptr<char[]> *knots,int max_knot,KNOT **beg_free,int siz
   *beg_free=(KNOT*)knots->get();
   return 0;
 }
-#ifndef CLUST1
 
 typedef FRAME PRMTR;
 
@@ -129,15 +127,12 @@ typedef FRAME PRMTR;
 #endif
 
 
-
-
 //Чтение из prt-файла либо rb-файла с предварит. фильтрацией крохотных рамок и
 //==========автоматической настройкой фильтра малых, если рамок очень много
 //Выдача исходных коор-т old верхнего левого угла рамки f:
 //==либо из сегмент.массива рамок, либо Rotate
 /*==освобождение памяти от FRAME*/
 
-#endif
 //*****стек-массив*****
 
 //Return: 0 - OK, NOT_ALLOC - нет места для стека
@@ -197,8 +192,6 @@ KNOTT *NextKnot(KNOTT *Curr,STACK *St)
 		}
 		return (Next);
    }
-
-
 
 
 }

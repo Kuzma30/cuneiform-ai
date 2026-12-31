@@ -398,100 +398,6 @@ void LineTable::computeHRasters( RasterSegmentTable* rb, RowSegmentTable* sb ){
       }
 
 /////////////////////////////////////////////////////////////////////////////////
-#if 0
-         int center = (puanso.right+puanso.left)>>1;
-
-         // test left part of line
-         dash = rb_->firstEntryMember( comp );
-		   if (dash ==NULLBHandle)
-            continue;
-		   // compute tenzor of inertia...
-		   puanso.flashPuanso();
-		   do {
-            TDash& dd = (*rb_)[ dash ];
-            seg = dd.firstSegHandle;   assert( seg != NULLBHandle );
-            row = dd.firstSegEntry;
-			   do {
-               TBlackSeg& bs = (*sb_)[ seg ];
-               if (bs.left < center)
-               {
-				      puanso.increase( bs.left,
-                                   bs.right < center ? bs.right : center,
-									        row
-									      );
-               }
-               row++;seg = bs.nLower;
-            } while ( seg != NULLBHandle );
-		   } while ((dash = rb_->nextMember( dash ))!=NULLBHandle);
-
-		   puanso.atOwnCoords();
-
-         if (!puanso.isALine())
-         {  // try right part...
-            dash = rb_->firstEntryMember( comp );
-		      if (dash ==NULLBHandle)
-               continue;
-		      // compute tenzor of inertia...
-		      puanso.flashPuanso();
-		      do {
-               TDash& dd = (*rb_)[ dash ];
-               seg = dd.firstSegHandle;   assert( seg != NULLBHandle );
-               row = dd.firstSegEntry;
-			      do {
-                  TBlackSeg& bs = (*sb_)[ seg ];
-                  if (bs.right > center)
-                  {
-                     puanso.increase( bs.left > center ? bs.left : center,
-                                      bs.right,
-									           row
-									         );
-                  }
-                  row++;seg = bs.nLower;
-               } while ( seg != NULLBHandle );
-		      } while ((dash = rb_->nextMember( dash ))!=NULLBHandle);
-
-		      puanso.atOwnCoords();
-         }
-
-         if (puanso.isALine()) // wow - one of parts treated as line...
-         {
-            double phi = puanso.Phi;
-            int xx = puanso.Xc;
-            int yy = puanso.Yc;
-            int ww = puanso.aveW * 3;
-            int prj0 = yy + xx*phi;
-
-            dash = rb_->firstEntryMember( comp );
-		      if (dash ==NULLBHandle)
-               continue;
-		      // compute tenzor of inertia...
-		      puanso.flashPuanso();
-		      do {
-               TDash& dd = (*rb_)[ dash ];
-               seg = dd.firstSegHandle;   assert( seg != NULLBHandle );
-               row = dd.firstSegEntry;
-			      do {
-                  TBlackSeg& bs = (*sb_)[ seg ];
-                  int prj = row + ((bs.right+bs.left)>>1)*phi;
-                  if (abs( prj - prj0 ) < ww)
-                  {
-                     puanso.increase( bs.left,
-                                      bs.right,
-									           row
-									         );
-                  }
-                  row++;seg = bs.nLower;
-               } while ( seg != NULLBHandle );
-		      } while ((dash = rb_->nextMember( dash ))!=NULLBHandle);
-
-		      puanso.atOwnCoords();
-            isLine = puanso.isALine();
-         }
-      }
-
-      // end of 15 jul 98 (cutting a line)
-      /////////////////////////////////////////////////////
-#endif
 
 		// now tenzor of inertia has computed. Make line now...
 		if (isLine)
@@ -923,41 +829,6 @@ int cdecl compFragLevels( const void *frag1, const void *frag2 ){
 				);
 }
 
-#if 0  // old, before 04 jun 99
-Bool  has_H_linked(  PLine  line, PLine  frag ){
-
-   if (line->flags & LF_DONTLINK || frag->flags & LF_DONTLINK)
-      return FALSE;
-
-   int32_t sum_len = (line->end.x - line->start.x) + (frag->end.x - frag->start.x);
-   int32_t gap = 0;
-
-   if ( abs( line->width10 - frag->width10 ) > 15 ) // more than 1.5 pels width diff!
-      return FALSE;
-
-   if (  ( (gap = abs(frag->start.x - line->end.x)) < LINK_FRAGMENTS_GAP )
-         &&
-         ( (gap * LINK_FRAGMENTS_RATIO) < sum_len )
-			&&
-			( abs(frag->start.y - line->end.y) < LINK_FRAGMENTS_DELTA )
-		) {
-		line->end = frag->end;
-		return (TRUE);
-	};
-
-   if (  ( (gap = abs(line->start.x - frag->end.x)) < LINK_FRAGMENTS_GAP )
-         &&
-         ( (gap * LINK_FRAGMENTS_RATIO) < sum_len )
-			&&
-			( abs(line->start.y - frag->end.y) < LINK_FRAGMENTS_DELTA )
-		) {
-		line->start = frag->start;
-		return (TRUE);
-	};
-
-	return (FALSE);
-}
-#else // 04 jun 99 - join overlapped too
 Bool  has_H_linked(  PLine  line, PLine  frag )
 {
    if (line->flags & LF_DONTLINK || frag->flags & LF_DONTLINK)
@@ -1077,7 +948,6 @@ Bool  has_H_linked(  PLine  line, PLine  frag )
 	return (TRUE);
 }
 
-#endif
 
 inline int   line_length( PLine line )
 {
@@ -1180,7 +1050,6 @@ inline void Point2Rect( Rect32& rc, Point32& pt, int delta )
 
 Bool AnalyzeFragments( LineTable& hLB, LineTable& vLB)
 {
-#if 1
    /////////////////////////////
    // prepeare data
    int nv = vLB.fragmentsCount;
@@ -1292,7 +1161,6 @@ Bool AnalyzeFragments( LineTable& hLB, LineTable& vLB)
    }
 
 
-#endif   //0
    return TRUE;
 }
 

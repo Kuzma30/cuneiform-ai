@@ -348,9 +348,6 @@ int16_t dmiBOX(cell *A, s_glue *GL, int16_t fl2)
    ps=(int16_t)get_size();    // try to cut some letters by linear criterion
    if (ps)
      { typl=recBOX(1,typl,ftv,BC);  set_bad_cell(BC); }
-#ifdef NO_LIN_KLASTER
-   typl = 15;
-#endif
    embBOXF(&box_st.SBOX,typl,(Bool)((A->pos_inc&erect_rot)!=0));
    ffull=1;
    }
@@ -370,9 +367,6 @@ int16_t dmiBOX(cell *A, s_glue *GL, int16_t fl2)
      else typl=15;  // all tiger's were bad - don't beleave linear criterion
      set_bad_cell(BC);
    }
-#ifdef NO_LIN_KLASTER
-   typl = 15;
-#endif
    if (GL->ncell > 1) typl |= 16;      // forbid sticks
    embBOXF(&box_st.SBOX,typl,(Bool)((A->pos_inc&erect_rot)!=0));
    ffull=1;
@@ -794,9 +788,6 @@ int16_t dmiBOX(cell *A, s_glue *GL, int16_t fl2)
   if (ps)
     typl=recBOX(1,0,ftv,BC);
   else typl=15;  // all tiger's were bad - don't believe linear criterion
-#ifdef NO_LIN_KLASTER
-    typl = 15;
-#endif
     if (GL->ncell > 1) typl |= 16;      // forbid sticks
   embBOXF(&box_st.SBOX,typl,(Bool)((A->pos_inc&erect_rot)!=0));
  }
@@ -1129,7 +1120,6 @@ servBOX *make_broken_raster(s_glue *GL, int16_t rq)
   box_st.SBOX.matrBOX.isq_rt=1;
  return &box_st.SBOX;
  }
-
 
 
 /*simpleBOX*/

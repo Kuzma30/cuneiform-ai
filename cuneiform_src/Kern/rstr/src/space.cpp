@@ -212,12 +212,7 @@ void space_size(int16_t h)
 		}
 		else
 		{
-#ifdef NEW_PROBEL
-			if (i>=H/sp_min &&
-				i * 100 > line_ms.pitchsize *35 ) // Nick 4.01.2002
-#else
 			if (i>=H/sp_min && i>=line_ms.pitchsize/2 )
-#endif
 			{
 				i=c2->left+c2->w/2-(c1->left+c1->w/2);
 
@@ -273,7 +268,6 @@ void space_size(int16_t h)
 	if (i<sm) sm=i;
 
 
-
 	if (i<nh)
 		S+=i;
 	if ( i > 127 )
@@ -288,15 +282,9 @@ void space_size(int16_t h)
 	 sm=0;
 
 
-
  if (line_ms.pitchsize )
  {
-#ifdef NEW_PROBEL
-	 	// Nick 04.01.2002. pitchsize - стандартная ширина + пробел между символами !
-	 sp = line_ms.pitchsize+MAX(line_ms.pitchsize/6,2)+1;
-#else
 	 sp=line_ms.pitchsize+MAX(line_ms.pitchsize/6,3)+1;
-#endif
 
 
 	spmin=sp-1;
@@ -1131,13 +1119,8 @@ void space_cell()
    }
   else
   {
-#ifdef NEW_PROBEL
-   if ((d=c2->left-c1->right)>=H/sp_min &&
-		d * 100 > line_ms.pitchsize * 35 ) // Nick 4.01.2002
-#else
    if ((d=c2->left-c1->right)>=H/sp_min &&
 	     d>=line_ms.pitchsize/2)
-#endif
    {
     i=c2->left+c2->w/2-(c1->left+c1->w/2);
     if(language==PUMA_LANG_RUSSIAN)
@@ -1179,10 +1162,6 @@ void space_cell()
     if (let2=='[' || let2=='(')
      i-=line_ms.pitchsize/8;
 
-#ifdef NEW_PROBEL
-	if(  let1 == ',' && let2 >= 'A' )
-		i += line_ms.pitchsize/8;  // Nick 4.01.2002
-#endif
    }
    else
 	   i=0;

@@ -65,7 +65,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*  ╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟╟ */
 
 
-
 			// here was DEBUG_GRAPH
   #include <stdlib.h>
   #include <string.h>
@@ -77,11 +76,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "status.h"
 
 /*......................................................................*/
-#ifdef	MKPRINT_ENABLE				// MK OTLADKA Variables
-extern	uint16_t	mkm1, mkm2;
-extern	uint16_t	mkma, mkmb, mkmc, mkmd, mkme;
-extern	uint16_t	d,d0,d1,d2,d3,d4,d5,d6,d7,d8,d9;
-#endif
 /*......................................................................*/
 
 static int16_t fun_ge(uchar fun[],int16_t n, int16_t level);
@@ -823,33 +817,6 @@ set_long (fun, skip_u, skip_d, n, level, lim, sl, sr,
 return;
 }
 /*----------------------------------------------------------------------*/
-#ifdef	OLEG_find_peak_OLD
-/* in  : *ind1 - first position, fun[0:nn-1] - abris, level - treshold  */
-/*      sl - diapason of flat, *extr_fun - first value( fun[*ind1]  )   */
-/* out : [*ind2,*ind1] - overlay of peak,                                */
-/*       *extr_fun = fun[*extr_pos] - maximum                           */
-static void find_peak(int16_t *ind1,int16_t *ind2,uchar fun[],int16_t nn,int16_t level,int16_t sr,
-	 int16_t *extr_pos,uchar *extr_fun)
-{
-int16_t i=*ind1,extr; uchar f=*extr_fun;
-extr=*ind2=i++ ;
-
-/* increase fun */
-for(;i<nn && fun[i]>level+4 && fun[i]>=fun[i-1]-sr; i++)
-	if( f<fun[i] )
-		f=fun[(extr=i)];
-
-/* decrease fun */
-for(;i<nn && fun[i]>level+4 && fun[i]<=fun[i-1]+sr; i++)
-	if( f<fun[i] )
-		f=fun[(extr=i)];
-
-*ind1 = i-1;
-*extr_pos = extr ;
-*extr_fun = f;
-return;
-}
-#endif
 /*----------------------------------------------------------------------*/
 static void find_peak_new (int16_t *ind1, int16_t *ind2, uchar fun[], int16_t nn,
 	int16_t level, int16_t sr, int16_t *extr_pos, uchar *extr_fun)	// MK NEW
@@ -898,33 +865,6 @@ uchar	f=*extr_fun;
 	*extr_fun = f;
 }
 /*----------------------------------------------------------------------*/
-#ifdef	OLEG_find_conc_OLD
-/* in  : *ind1 - first position, fun[0:nn-1] - abris, level - treshold  */
-/*      sl - diapason of flat, *extr_fun - first value( fun[*ind1]  )   */
-/* out : [*ind2,*ind1] - overlay of conc,                               */
-/*       *extr_fun = fun[*extr_pos] - minimum                           */
-static void find_conc(int16_t *ind1,int16_t *ind2,uchar fun[],int16_t nn,int16_t level,int16_t sl,
-	 int16_t *extr_pos,uchar *extr_fun)
-{
-int16_t i=*ind1,extr; uchar f=*extr_fun;
-extr=*ind2=i++;
-
-/* decrease fun */
-for(;i<nn && fun[i]<level-4 && fun[i]<=fun[i-1]+sl; i++)
-	if( f>fun[i] )
-		f=fun[(extr=i)];
-
-/* increase fun */
-for(;i<nn && fun[i]<level-4 && fun[i]>=fun[i-1]-sl; i++)
-	if( f>fun[i] )
-		f=fun[(extr=i)];
-
-*ind1 = i-1;
-*extr_pos = extr ;
-*extr_fun = f;
-return;
-}
-#endif
 /*----------------------------------------------------------------------*/
 /* calculate and set  long flags and concates				*/
 /* in : fun[0:n-1] - abris array(step of fun-scale = 4 )		*/

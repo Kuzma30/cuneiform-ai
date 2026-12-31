@@ -119,37 +119,6 @@ if (wctx.n_ltr == 1 )             /** single letter case: **/
   int16_t i;
   int16_t num_dig;
   uchar let;
-#ifdef INTERSEPTOR
-  for( wc=c,num_dig=i=0; i < wctx.n_ltr;wc=wc->nextl,i++ ) // scan to word end
-   if( memchr("1234567890+-/\x8e\xa1\x87\x92\x82.,",wc->vers[0].let,20) )
-    num_dig++;
-  if( num_dig==wctx.n_ltr )
-    { // russian word
-    for( wc=c,num_dig=i=0; i < wctx.n_ltr;wc=wc->nextl,i++ ) // scan to word end
-      if( memchr("\x8e\x87\xa1\x82",wc->vers[0].let,4) )
-             {  // add russian versions
-             switch( wc->vers[0].let )
-                {
-                case '\x82': let=(uchar)'8'; break;
-                case '\x8e': let=(uchar)'0'; break;
-                case '\x87': let=(uchar)'3'; break;
-                case '\xa1': let=(uchar)'6'; break;
-                }
-             nv = get_nvers(wc, let);
-             if( nv==-1 )
-                {
-                promote(0,wc,let,0);   //  add vers
-                vers_to_first_place ( wc,get_nvers(wc,let) ); // make it first
-                sort_vers(wc);
-                }
-             else
-                {
-                vers_to_first_place ( wc,nv ); // make it first
-                sort_vers(c);
-                }
-             }
-    }
-#endif
    for( wc=c,num_dig=i=0; i < wctx.n_ltr;wc=wc->nextl,i++ ) // scan to word end
    if( memchr("036\x8e\x87\xa1",wc->vers[0].let,6) )
     num_dig++;
@@ -235,8 +204,5 @@ if( memchr(predessor,c->prevl->vers[0].let,sizeof(predessor)) &&
 }
 //
 // TRY CONVERT CASE FOR ANY CELL
-
-
-
 
 

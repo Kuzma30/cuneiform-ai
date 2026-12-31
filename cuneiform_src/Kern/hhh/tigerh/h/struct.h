@@ -443,7 +443,6 @@ typedef struct baseline_struct B_LINES;
 
 //------------------------- rules -----------------------------
 //AK:  without collision when snap.dll creating
-#ifndef _SNAP_
 
 struct POINT_S {int16_t row,col;} ;
 
@@ -463,7 +462,6 @@ struct frame_struct
 typedef struct frame_struct FRAME;
 
 
-#endif  // _SNAP_
 //--------- Piter 08-17-95 06:58pm for Sheets -----------------
 
 
@@ -479,7 +477,5 @@ typedef struct FragmentDescriptor   FragDesc;
 #include "cutstr.h"
 #include "embbox.h"
 #endif
-
-
 
 

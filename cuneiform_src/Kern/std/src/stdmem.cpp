@@ -60,10 +60,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "std.h"
 
-#ifdef __BORLANDC__
-#include "alloc.h"
-#include "dos.h"
-#endif
 
 #ifdef _DEBUG
    static int32_t _stdMallocCounter=0;
@@ -75,9 +71,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    public:
       ~__TestStdMem()
          {
-#ifndef _NO_MEM_REPORT
 			assert( _stdMallocCounter == _stdFreeCounter );
-#endif
 	  };
    };
    static __TestStdMem tester;
@@ -85,45 +79,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif // _DEBUG
 
 
-
 STD_FUNC( void* ) stdMalloc( int32_t size )
 {
-#if 0
-   void * res = malloc(size);
-
-#ifdef _DEBUG
-   if (res==NULL)
-   {
-      CONSOLE("stdMalloc(%d)=>NULL {%d}", size, _stdMallocCounter);
-   }
-   else
-   {
-      _stdMallocCounter++; // need free later
-   }
-#endif
-
-   return res;
-#endif
    return malloc(size);
 }
 
 STD_FUNC( void* )  stdRealloc( void* old_ptr, int32_t new_size, int32_t old_size )
 {
 
-#if 0
-   _stdReallocCounter++;
-      if (res==NULL)
-      {
-         CONSOLE("stdRealloc(%d)=>NULL {%d}", new_size, _stdReallocCounter);
-         if (old_ptr != NULL && new_size == 0)   // <=> free
-            _stdFreeCounter++;
-      }
-      else
-      {
-         if (old_ptr == NULL) // <=> malloc
-            _stdMallocCounter++;
-      }
-#endif
       return realloc(old_ptr, new_size);
 }
 

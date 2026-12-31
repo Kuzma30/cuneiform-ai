@@ -78,13 +78,6 @@ static int16_t AngleBottomRight(uchar *raster,int16_t D_X,int16_t hei);
 static int16_t AngleTopRight(uchar *raster,int16_t D_X,int16_t hei);
 int16_t AnglesCurve(uchar *raster,int16_t D_X,int16_t hei);
 
-#ifdef UFA
-static int16_t Diskr5(uchar *raster,int16_t D_X,int16_t hei);
-static int16_t Diskr2(uchar *raster,int16_t D_X,int16_t hei);
-static int16_t OlegJurit( uchar *R, int16_t D_X, int16_t dy);
-static int16_t DiskrHoriz(uchar *R,int16_t D_X,int16_t hei);
-#include "Tab_angl.H"
-#endif
 
 int16_t  NumVertInterval(uchar *RASTER,int16_t D_X, int16_t dy, int16_t i);
 int16_t  VertSum(uchar *rastr,int16_t D_X, int16_t dy, int16_t i);
@@ -114,10 +107,6 @@ static int16_t LepikJurit( uchar *r,int16_t D_X, int16_t dy);
 static int16_t Num2Interval(uchar *r,int16_t D_X,int16_t dx,int16_t dy);
 static int16_t broken_M(uchar * r,int16_t D_X,int16_t dy,int16_t ll1, int16_t ll);
 static int16_t descr_ce(uchar *r,int16_t D_X,int16_t h);
-#ifndef INTERSEPTOR
-#else
-static int16_t DiskrJu1(uchar *RASTR,int16_t D_X,int16_t dx,int16_t Ly);
-#endif
 static int16_t Diskr3(uchar *RASTR,int16_t D_X,int16_t dx,int16_t Ly);
 static int16_t DiskrJ0(uchar *RASTR,int16_t D_X,int16_t dx,int16_t Ly,int16_t lim);
 static int DiskrJ(unsigned char *RASTR,int D_X,int dx,int dy);
@@ -154,10 +143,6 @@ static int16_t up_down_zones_for_B(uchar *raster,int16_t D_X,int16_t dx,int16_t 
 			int16_t start2,int16_t stop2);
 static int16_t small_density(uchar *RAST,int16_t n,int16_t D_X,int16_t bw);
 static int16_t horiz_density(uchar *RAST,int16_t D_X,int16_t dx,int16_t beg,int16_t end);
-#ifdef INTERSEPTOR
-static int16_t DiskrVV(uchar *raster,int16_t D_X,int16_t hei);
-static int16_t DiskrII(uchar *raster,int16_t D_X,int16_t hei);
-#endif
 
 #define bytlen(bits)  ((bits+7)>>3)
 
@@ -439,15 +424,8 @@ switch( (uchar)let )
 		   else P = diskr_k;
 		break;
   case (uchar)'\x82' : /*     case 'в' :*/
-#ifdef INTERSEPTOR
-  case (uchar)'\xa2' :
-#endif
 		if( diskr_b<0 )
 		   {
-#ifdef INTERSEPTOR
-       if( DiskrVV(rastr0,D_X,dy)==2 )
-        P += 100;
-#endif
 		   if( !DiskrRight(rastr0, D_X, Dx, dy,1) )
         {    /* нет дырки */
         if( dy<=19 ) /* маленькие 'в' не имеют дырочки */
@@ -458,10 +436,6 @@ switch( (uchar)let )
           }
         else        /* большие должны иметь вмятину */
           {
-#ifdef INTERSEPTOR
-          if( dy>22 )
-          if( !NoSymmLastColumn(rastr0,D_X,Dx,dy) )
-#endif
             P+=2*step_diskr;
           }
         }
@@ -498,12 +472,6 @@ switch( (uchar)let )
 	    else        /* большие должны иметь вмятину */
 		P+=2*step_diskr;
        }
-#ifdef UFA
-    else if( right_max>0 && right_max>=(dx*5)/12 )   // (1/2 + 1/3 ) /2
-      P += step_diskr;
-		if(  OlegJurit(rastr0,D_X,dy) )
-			P += 3*step_diskr;
-#endif
 		   diskr_z = P;
 		   }
 		   else P = diskr_z;
@@ -588,10 +556,6 @@ switch( (uchar)let )
         if( !DiskrJ(rastr0, D_X, Dx, dy) )
           P+=2*n*step_diskr;
         }
-#ifdef INTERSEPTOR
-      if( let==(uchar)'\xa6' && dx>55 )
-        P += 160;
-#endif
        diskr_g = P;
 		   }
 		   else P = diskr_g;
@@ -602,17 +566,10 @@ switch( (uchar)let )
 		  break;
 	   if( diskr_ju<0 )
 		   {
-#ifdef INTERSEPTOR
-         if( (F=DiskrJu1(rastr0, D_X, Dx, dy))!=0)
-#endif
        if( DiskrLeft(rastr0, D_X, Dx, dy,2) )
       P += 2*step_diskr;
 		   if( DiskrRight(rastr0, D_X, Dx, dy,2) )
       P += 2*step_diskr;
-#ifdef INTERSEPTOR
-      if( let==(uchar)'\xee' && dx>55 )
-        P += 160;
-#endif
 		   diskr_ju = P;
 		   }
 		   else P = diskr_ju;
@@ -684,10 +641,6 @@ switch( (uchar)let )
         F=FOOT(rastr0+2*D_X, D_X,(uchar)Dx, (uchar)(dy-4),0);
       else
         F=FOOT(rastr0, D_X,(uchar)Dx, (uchar)dy,0);
-#ifdef UFA
-    if( F==1 && diff_st.broken_flag )
-      F = FOOT(rastr, D_X,Dx, Hy,1);
-#endif
 			if( F!=2 )
 				P = 6*step_diskr;
 			else
@@ -939,9 +892,6 @@ switch( (uchar)let )
       }
     else  P = diskr_tsh;
 		break;
-  #ifdef UFA
-	case (uchar)'\xa1':
-  #endif
 	case '6' :
 		if( diskr_6<0 )
 		{
@@ -959,11 +909,6 @@ switch( (uchar)let )
 		if( DiskrRight(rastr0, D_X, (int16_t)((dy<20)?Dx:Dx-1), dy,2) )
 			P = 2*step_diskr;
 
-#ifdef UFA
-		if( P && AnglesCurve(rastr0,D_X,dy)>2 &&
-			DiskrLeftBottomHole(rastr,D_X,dy/2,dx>>1) )
-				P = 0;
-#endif
 		if( Diskr9(rastr,D_X,(int16_t)(dy/2),dx)     )
 				P += 2*step_diskr;
 		diskr_9 = P;
@@ -994,41 +939,9 @@ switch( (uchar)let )
 		}
 		else P = diskr_5;
     break;
-#ifdef UFA
-	case '5' :
-		if( diskr_5<0 )
-		{
-		if( (F=Diskr5(rastr0,D_X,dy))!=0 )
-			P = F*2*step_diskr;
-		diskr_5 = P;
-		}
-		else P = diskr_5;
-		break;
-	case '2' :
-		if( diskr_2<0 )
-		{
-		if( (F=Diskr2(rastr0,D_X,dy))!=0 )
-			P = F*2*step_diskr;
-		if( DiskrLeftBottomHole(rastr,D_X,dy/2,dx>>1) )
-			P += 2*step_diskr;
-		diskr_2 = P;
-		}
-		else P = diskr_2;
-		break;
-	case (uchar)'\x83' :
-		if( 	DiskrHoriz(rastr,D_X,dy/2) &&
-			(F=FOOT(rastr0+2*D_X, D_X,Dx, Hy,0))!=1 )
-				P = 4*step_diskr;
-		break;
-#endif
 	default  : break;
 	}
 
-#ifdef UFA
-if( 	MaxCurveAngles[(uchar)let] &&
-	AnglesCurve(rastr0,D_X,dy)>MaxCurveAngles[(uchar)let] )
-		P += 3*step_diskr;
-#endif
 return(P & 0xFFFE);
 }
 
@@ -1071,89 +984,6 @@ for(pen=0,r=raster,i=0;i<hei;i++,r+=D_X)
 return pen>MIN(4,hei/4);
 }
 
-#ifdef UFA
-
-int16_t DiskrHoriz(uchar *R,int16_t D_X,int16_t hei)
-{
-int16_t i;
-uchar *rast=R;
-
-for(i=0;i<hei;i++,rast+=D_X)
-	if( NumHorizInterval(rast,D_X)==0 )
-		return 0;
-return 1;
-}
-int16_t OlegJurit( uchar *R, int16_t D_X, int16_t dy)
-{
-  int16_t y2,y4,i,ld,rd, ret;
-  uchar *r;
-
-  y2 = dy/2;
-  y4 = dy/4;
-  for (ld= D_X<<3,rd = i = 0, r = R+D_X*y4; i <y2;  i++ ,r+=D_X )
-      {
-	ret = LeftEdgeOfRightmostInt (r, D_X);
-	if (rd<ret)rd=ret;
-	if (ld>ret)ld=ret;
-      }
- return rd-ld<3 && dy>24 || rd-ld<5 && dy>30 ;
-}
-
-
-int16_t Diskr5(uchar *raster,int16_t D_X,int16_t hei)
-{
-int pen=0,inc;
-
-inc = AngleTopRight(raster,D_X,hei);
-if( inc>3 || hei<23 && inc>2 ) pen++;
-
-inc = AngleTopLeft(raster,D_X,hei);
-if( inc>3 || hei<23 && inc>2 ) pen++;
-
-return pen;
-}
-
-int16_t Diskr2(uchar *raster,int16_t D_X,int16_t hei)
-{
-int inc = AngleBottomLeft(raster,D_X,hei),pen=0;
-if( inc>3 || hei<23 && inc>2 ) pen++;
-return pen;
-}
-
-
-#endif
-
-#ifdef INTERSEPTOR
-int16_t DiskrVV(uchar *raster,int16_t D_X,int16_t hei)
-{
-int inc = AngleBottomLeft(raster,D_X,hei),pen=0;
-if( inc>5 ) pen++;
-inc = AngleTopLeft(raster,D_X,hei);
-if( inc>5 ) pen++;
-
-return pen;
-}
-
-int16_t DiskrII(uchar *raster,int16_t D_X,int16_t hei)
-{
-int pen=0,inc;
-
-inc = AngleTopRight(raster-2*D_X,D_X,hei);
-if( inc>4 ) pen++;
-
-inc = AngleTopLeft(raster-2*D_X,D_X,hei);
-if( inc>4 ) pen++;
-
-inc = AngleBottomRight(raster+2*D_X,D_X,hei);
-if( inc>4 ) pen++;
-
-inc = AngleBottomLeft(raster+2*D_X,D_X,hei);
-if( inc>4 ) pen++;
-
-return pen;
-}
-
-#endif
 
 int16_t AngleBottomRight(uchar *raster,int16_t D_X,int16_t hei)
 {
@@ -1348,60 +1178,6 @@ return(1);                      /* в нижней зоне нет залиты�
 
 
 /*  DiskrJu : дискриминатор Ю (в среднем 3 интервала в каждом сечении) */
-#ifdef INTERSEPTOR
-static int16_t DiskrJu1(uchar *RASTR,int16_t D_X,int16_t dx,int16_t dy)
-{
-uchar *RASTER=RASTR;
-int16_t i,ret,r,s2,s3,n,ddx;
-uchar inter[256],sum[256];
-ddx = bytlen(dx);
-
-for(n=s2=s3=i=0;i<dy; i++, RASTER+=D_X,n++ )
-	{
-  r =  NumHorizInterval(RASTER,ddx);
-	s2 += (r==2);
-	}
-	/*  NumHorizInterval : число интервалов в строке */
-
-n = dy/3;
-ret = 0	;
-
-if( s3<n ) ret += n - s3;
-if( !diff_st.broken_flag && s2==0 ) ret += 2;
-for(RASTER=RASTR,i=0;i<dx;i++)
-  {
-  inter[i] = NumVertInterval(RASTER, D_X, dy, i);
-  sum  [i] = VertSum(RASTER, D_X, dy, i);
-  }
-
-for(r=i=0;i<dx/4;i++)
-    {
-    r += (inter[i]==3);
-    if( r>4 )
-      return 5;
-    }
-
-if( ret && (s3>0||s2>0) )
-  {
-  for(r=1000,n=0,i=dx/4;i<(dx*3)/4;i++)
-    if( r>sum[i] && inter[i]==1 )
-      {
-      r=sum[i];
-      n=i;
-      }
-
-
-  for(r=0,i=n;i<dx;i++)
-    {
-    r += (inter[i]==2);
-    }
-  if( r>4 )
-    ret=0;
-  }
-return  (ret) ;
-}
-#else
-#endif
 
 /* for letters 'ж' */
 static int16_t DiskrJ0(uchar *RASTR,int16_t D_X,int16_t dx,int16_t Ly,int16_t lim)
@@ -1452,7 +1228,6 @@ for(one=all=i=0;i<Ly; i++, RASTER+=D_X )
 ret = (all>3) ;
 return( ret );
 }
-
 
 
 static int DiskrJ(unsigned char *RASTR,int D_X,int dx,int dy)
@@ -1907,10 +1682,6 @@ for(H=n=0;i<dy; i++,RASTER+=D_X)
 	if( (p=Distance(RASTER,(uchar)bytlen(dx)))>=0 )
 		{
 		H++;
-#ifdef UFA
-		if( n==0 && i==dy-1 )
-			continue;
-#endif
 		n+=p; /* nonzero string */
 		}
 return(H?n/H:-1);
@@ -1946,10 +1717,6 @@ int16_t fill_center_zone(uchar *raster,int16_t D_X,int16_t dy,
 int16_t i,num,l,ny,d=((end-beg)>>1),p, white, w;
 uchar *r=raster;
 
-#ifdef INTERSEPTOR
-end--;beg++;
-d=((end-beg)>>1);
-#endif
 
 if( fill_center>=0 )
 	return( fill_center );
@@ -2548,11 +2315,7 @@ if( !fill_center && l_real<=4 || l_real<=3 )
 			if( en[i]>0 && en[i]>dy1+2 && z<n4)
 				ll++;
 			}
-#ifndef INTERSEPTOR
     if( ll>2 || ll==2 && diff_st.broken_flag && !rotate)
-#else
-    if( ll>3 || ll==2 && diff_st.broken_flag && !rotate)
-#endif
 			{
 			fill_center=1;
 			IN_I_Bonus=2;
@@ -2763,9 +2526,6 @@ if( fine==0 && jump )
 if( !fill_center && (l_real>3 || l_real>l-3) && l>2 && mean*4<dy*3 )
 	{
 	if( l_real>2 || n[diff_st.end1] && n[diff_st.beg2] )
-#ifdef INTERSEPTOR
-  if( l_real>5 )
-#endif
   if( !rotate || l_real>3 )
   fill_center=1;  /* коррекция штрафа за отстутствие перекладины */
 	}
@@ -2927,7 +2687,6 @@ diskr_EZ=0;
 
    j1 = (j1-j2>=3 );
    j3 = (j3-j4>=3 );
-
 
 
    if( j1 && j3 )

@@ -75,12 +75,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-#if defined(WIN32) & defined(CTDIB_USE_WIN32_API)
-  #include <wingdi.h>
-  typedef BITMAPINFOHEADER CTDIBBITMAPINFOHEADER, *PCTDIBBITMAPINFOHEADER, **PPCTDIBBITMAPINFOHEADER;
-  typedef BITMAPV4HEADER CTDIBBITMAPV4HEADER, *PCTDIBBITMAPV4HEADER, **PPCTDIBBITMAPV4HEADER;
-  typedef BITMAPV5HEADER CTDIBBITMAPV5HEADER, *PCTDIBBITMAPV5HEADER, **PPCTDIBBITMAPV5HEADER;
-#else
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // DIB version 3 header (lenght - 40 bytes)
 typedef struct tagCTDIBBITMAPINFOHEADER
@@ -174,7 +168,6 @@ typedef struct tagCTDIBRGBQUAD
     uchar    rgbRed;
 	uchar    rgbReserved;
 } CTDIBRGBQUAD, *PCTDIBRGBQUAD, **PPCTDIBRGBQUAD;
-#endif //   !defined(WIN32) | !defined(CTDIB_USE_WIN32_API)
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
 	typedef Handle (*PCTDIBMemAlloc)(uint32_t);

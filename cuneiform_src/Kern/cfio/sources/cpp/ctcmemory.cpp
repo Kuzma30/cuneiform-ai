@@ -120,11 +120,7 @@ MemoryEntry::~MemoryEntry()
 
 	if ( hToDelete != NULL &&  hToDelete != FICTIV_Handle )
 	{
-#ifdef CFIO_USE_GLOBAL_MEMORY
-		CFIO_FREE(GetHandle());
-#else
 		delete[] static_cast<char*>(hToDelete);
-#endif //CFIO_USE_GLOBAL_MEMORY
 	}
 }
 //////////////////////////////////////////////////////////////////////////////////
@@ -312,6 +308,5 @@ Bool32 MemoryEntryList::LockUnlockItem(Handle hMemory, Bool32 bLock)
 }
 //////////////////////////////////////////////////////////////////////////////////
 //end of file
-
 
 

@@ -403,10 +403,6 @@ int32_t p2_Cstr2Cell( CSTR_line lin,CSTR_rast first,CSTR_rast last,Bool32 needVe
           void set_bad_cell(cell *c);
           set_bad_cell(c2);
 
-#ifdef _USE_DETOUCH_
-          if(cur.flg & CSTR_f_detouch)
-                  c2->flg |= c_f_detouch;
-#endif
 
           c2->nvers=0;
   }
@@ -1238,7 +1234,6 @@ static int32_t IsTwinCluster(int nClus, uchar name, uchar *tName)
   }
 
 
-
   for(i=1; ;i++)
   {
     memset( &twininfo,0, sizeof(ClustInfo));
@@ -1711,21 +1706,14 @@ static int Progib(int *hhh,int GreyLev,POIS *pois, int threshPlato,
 		 // not too near ?
          if( i-1 - lefth > threshPlato )
          {  // add point
-#ifdef _TESTPROM_
-			 // same point ?
-            if( numPoi > 0 && prommin+(dimPlato/2) == pois[numPoi-1].poi )
-				numPoi--;
-#endif
 		    pois[numPoi].poi = prommin+(dimPlato/2);
 			pois[numPoi].progib = MIN(hhh[i-1],hhh[lefth])-hhh[prommin];
 			pois[numPoi++].plato = dimPlato;
 
-#ifndef _TESTPROM_
             lefth = i-1;
 			prommin = -1;
 			dimPlato = 0;
 			continue;
-#endif
          }
 		}
 		  /* right higher then left */
@@ -1744,11 +1732,6 @@ static int Progib(int *hhh,int GreyLev,POIS *pois, int threshPlato,
   {
     if( GreyLev - 1 - lefth > threshPlato )
 	{
-#ifdef _TESTPROM_
-		 // same point ?
-      if( numPoi > 0 && prommin+(dimPlato/2) == pois[numPoi-1].poi )
-				numPoi--;
-#endif
 	  pois[numPoi].poi = prommin + (dimPlato/2);
 	  pois[numPoi].progib = MIN(hhh[GreyLev-1],hhh[lefth])-hhh[prommin];
 	  pois[numPoi++].plato = dimPlato;
@@ -2216,7 +2199,6 @@ static int p2_checkUpperLower(void)
     language = sav_lang;
 	return 0;  // all OK
   }
-
 
 
   if( niceUp.num > 0 )

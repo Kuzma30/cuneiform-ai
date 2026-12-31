@@ -77,12 +77,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	};
 
 
-
    /* VERTICAL FILTRATION+SEGMENT EXTRACTION PART...*******************/
 
-	#ifndef NDEBUG_SBAMBUK
 		thread_local static int started_ = 0;
-	#endif
 
 	thread_local static int width_dword_ = 0;
 	thread_local static int width_byte_ = 0;
@@ -181,9 +178,7 @@ Bool HVSegmentTable::makeIt(   ImageLineReader * reader,
 		filter->preBuffer();
 
 		// upper bound for h segments
-		#ifndef NDEBUG_SBAMBUK
 			started_ = 0;
-		#endif
       new_line = (uchar*)(reader->getLine());
       if (new_line == NULL)
       {
@@ -255,9 +250,7 @@ Bool HVSegmentTable::makeIt(   ImageLineReader * reader,
 				return WRONG();
 			}
 
-		#ifndef NDEBUG_SBAMBUK
 			assert( started_ == 0 );
-		#endif
 		return TRUE;
 	}
 
@@ -298,10 +291,8 @@ Bool RowSegmentTable::vUpdate(  int32_t* new_line,
 						)
                   return WRONG();
 					THE[ seg_handle ].left = cur_row - 16;
-					#ifndef NDEBUG_SBAMBUK
 						started_++;
 						THE[ seg_handle ].right = 0;
-					#endif
 			} while ( was_born &= bytebit0[j]);
       }
 
@@ -314,12 +305,10 @@ Bool RowSegmentTable::vUpdate(  int32_t* new_line,
 					seg_handle = lastEntryMember( col+
 										(j = FIRST_BIT_IN_BYTE( has_died ))
 														);
-					#ifndef NDEBUG_SBAMBUK
 						assert( started_ > 0 );
 						started_--;
 						assert( seg_handle != NULLBHandle );
 						assert(THE[ seg_handle ].right == 0);
-					#endif
 #ifdef SMOOTH98
 					THE[ seg_handle ].right = cur_row - _smooth_height - 1;
 #else

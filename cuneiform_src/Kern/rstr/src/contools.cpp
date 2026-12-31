@@ -1107,25 +1107,8 @@ int16_t nv;
      //  Minimum decrease for 'O' to prefer '0' in the cases without
      //  obvious decision
    {
-#ifndef UFA
   if( language!=PUMA_LANG_RUSSIAN )
     cell_bonus(C, &(C->vers[nv]), 2);
-#else
-   if( language!=PUMA_LANG_RUSSIAN )
-    cell_bonus(C, &(C->vers[nv]), 2);
-   else if( language==PUMA_LANG_RUSSIAN )
-   {
-   if( get_nvers(C,'9')<0 && get_nvers(C,'6')<0 && get_nvers(C,'8')<0  )
-    cell_bonus(C, &(C->vers[nv]), 2);
-    // Oleg : 06-09-1994 : not exist '698' - bonus 0
-   else
-    { // Oleg : 06-09-1994 : exist any '698'-version
-    nv=get_nvers(C,'\x8e');
-    if( nv>=0 )
-      cell_bonus(C, &(C->vers[nv]), -2);            // monus O
-    }
-   }
-#endif
    sort_vers(C);
    }
   nv = get_nvers(C, '/');

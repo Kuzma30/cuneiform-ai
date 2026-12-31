@@ -59,7 +59,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*----------------------------------------------------------------------*/
 
 
-
 			// here was DEBUG_GRAPH
   #include <stdlib.h>
   #include <string.h>
@@ -71,20 +70,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 /*......................................................................*/
-#ifdef	MKPRINT_ENABLE				// MK OTLADKA Variables
-extern uint16_t	mkm1, mkm2;
-extern uint16_t	mkma, mkmb, mkmc, mkmd, mkme;
-extern uint16_t	d,d0,d1,d2,d3,d4,d5,d6,d7,d8,d9,d10;
-#endif
 /*----------------------------------------------------------------------*/
-#ifdef	MKPRINT_ENABLE				// MK MACROS for PRINT:
-/*......................................................................*/
-#define	MKPRINT_BUF(n,buf)	if ((d&7)==n)  {  d0=buf[0];		\
-	d1=buf[1]; d2=buf[2]; d3=buf[3]; d4=buf[4]; d5=buf[5];		\
-	d6=buf[6]; d7=buf[7]; d8=buf[8]; d9=buf[9]; d10=buf[10];  }
-/*......................................................................*/
-/*......................................................................*/
-#endif
 /*----------------------------------------------------------------------*/
 /*----------------------------------------------------------------------*/
 struct  shift_inform   /* work struct for function find_opt_shift */
@@ -959,20 +945,7 @@ res->opt  = optmax;	/* save result */
 return ( res->imax );
 }
 /*----------------------------------------------------------------------*/
-#ifdef	MK_OLD	//////////////////////////////////////////////////////////
-/* enable moving (inc) to direct (c->col*2) if exist interval (c)     */
-static int16_t intermediate_center_d(center_interval *c,int16_t inc)
-{
-return( c->len!=0 && inc - (c->col<<1) >= 4  ); /* step inc = 4  */
-}
-#endif	//////////////////////////////////////////////////////////////////
 /*----------------------------------------------------------------------*/
-#ifdef	MK_OLD	//////////////////////////////////////////////////////////
-static int16_t intermediate_center_u(center_interval *c,int16_t inc)
-{
-return( c->len!=0 && (c->col<<1) - inc >= 4  ); /* step inc = 4  */
-}
-#endif	//////////////////////////////////////////////////////////////////
 /*----------------------------------------------------------------------*/
 /* make histogramm for array of centers and shift		*/
 /* in :	center[0:nc-1]-array of centers				*/

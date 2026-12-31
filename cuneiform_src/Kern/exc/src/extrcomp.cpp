@@ -229,12 +229,8 @@ boxes.reset();
 Q.boxstart=NULL;
 if( ex_par.ExControl & Ex_EvnRecog )
     EVNDone();
-#ifdef _USE_GRA_
-GraDone();
-#endif
 return;
 }
-
 
 
 static int32_t  extracomp_once(ExcControl ExCW,TImageOpen tio,
@@ -309,8 +305,6 @@ for(;;)
     }
     }
 }
-
-
 
 
 ////////////////////////////////////////
@@ -948,7 +942,6 @@ return TRUE;
 }
 
 
-
 EXC_FUNC(Bool32) REXC_SetImportData(uint32_t dwType, void * pData)
 {
 #define CASE_DATA(a,b,c)        case a: c = *(b *)pData; break
@@ -1404,8 +1397,6 @@ void picture_process(MN *mn)
 }
 
 
-
-
 extern void WriteInterval ( uchar *p, int x , int l);
 static void WriteOneInterval ( int h, int b, int e, int bw, int scale)
 {
@@ -1427,7 +1418,6 @@ if( b==e )
 WriteInterval ( &cdata.work_raster[(h>>scale)*bw] , e , e-b);
 return;
 }
-
 
 
 // compress MN to work_raster

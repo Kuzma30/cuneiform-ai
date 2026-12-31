@@ -193,12 +193,6 @@ inline constexpr auto ED_ASCII = 0;
 inline constexpr auto ED_WIN = 1;
 inline constexpr auto ED_MAC = 2;
 
-#ifdef __MAC__
-#else
-    #ifdef WIN_FRENCH
-    #else
-    #endif
-#endif
 
 #ifndef __KERNEL__
         thread_local extern  uchar     fEdCode; // Change code letter in module LINUTIL.C
@@ -312,13 +306,6 @@ inline constexpr auto r_cu_a = 0xfd; // a
 inline constexpr auto r_EE_2dot = 0xC8; // russian E ..  = 200
 inline constexpr auto r_e_2dot = 0xC0; // russian e ..  = 192
 
-#ifdef WIN_FRENCH
-// ЇҐаҐЄалў ойЁҐбп бЁ¬ў®«л ­ ЎЁа Ґ¬лҐ ­  Є« ўЁ вгаҐ
-// ў аҐ¦Ё¬Ґ а бЇ®§­ ў ­Ёп да ­жг§бЄ®Ј® п§лЄ 
-	inline constexpr auto KEY_D5 = 0x91;
-	inline constexpr auto KEY_D7 = 0x92;
-	inline constexpr auto KEY_D8 = 0x93;
-#endif
 
 inline constexpr auto liga_TM_usual = 0xd0; // TM конфликт с Croatian DD_stroked 31.05.2001
 inline constexpr auto liga_CC_usual = 0xdd; // Copyright in Circle

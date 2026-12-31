@@ -185,9 +185,6 @@ int16_t d1,d2,bm,row;
  d1 = row - lbs.bbs1;
  d2 = row - lbs.bbs2;
  bm = (lbs.bbs3 + lbs.bbs2)/2;
-  #ifdef UFA // Valdemar 12-05-94 08:25pm
-  return c->bdiff;
-  #endif
   if(c->h >= lbs.Ps && (abs(d1) < 2 || abs(d2) < 2) && row+c->h >= lbs.bbs3)
   {
    c->bdiff=0; // don't touch letter
@@ -652,7 +649,6 @@ thread_local static unsigned char ptd6[8]={0,0,20,80,120,140,240,240};
 thread_local static unsigned char ptd7[8]={140,20,0,0,0,0,0,0}; //  ж й ¤
 
 
-
 // Penalties of chr by the lower line of the cell; false: chr can't stand there.
 static bool pen_down_u(const cell *C, uchar chr, int16_t dn, int16_t b3, int16_t b4, int16_t &bsi, int &pen_dn)
 {
@@ -730,22 +726,6 @@ static bool pen_upper_u(const cell *C, uchar chr, uchar dflag, int16_t up, int16
       ib2 = b2-top;
       if (ib2 <= 0) return false;
       j=b2-b1;
-#ifdef PEN_TAB
-      j=b2-b1;
-      if (j > 8)
-      {
-        i = ib2*8/j;
-        if (i > 7) break;
-        if  (MEMCHR("lILf",chr,4))
-          pen_up = ptust113[8][i];
-        else
-          pen_up = ptu113[8][i];
-        break;
-      }
-      if (ib2 > 8) break;
-      pen_up = ptu113[j][ib2];
-      break;
-#else
       if (j > 7)
       {
         i=i*8/j;     // scaled in 1/8 bbs2--bbs1
@@ -763,7 +743,6 @@ static bool pen_upper_u(const cell *C, uchar chr, uchar dflag, int16_t up, int16
       if (i > 7) return false;
       pen_up=ptu1130[i];
       break;
-#endif
     } // NB1 known
 
     if (lbs.Nb2<=0) break;
@@ -813,18 +792,6 @@ static bool pen_upper_u(const cell *C, uchar chr, uchar dflag, int16_t up, int16
     j=b2-b1;
     i = -i;
     if ( dflag & c_df_round ) i--;
-#ifdef PEN_TAB
-    if (j > 8)
-    {
-      i = i*8/j;
-      if (i > 7) return false;
-      pen_up = ptu213[8][i];
-      break;
-    }
-    if (i > 7) return false;
-    pen_up = ptu213[j][i];
-    break;
-#else
     if (i < 3) break;
     if (j > 7)  // may use b1...b2 as a scale
     {
@@ -851,7 +818,6 @@ static bool pen_upper_u(const cell *C, uchar chr, uchar dflag, int16_t up, int16
     {
       pen_up = (pen_up + pen_upr) /2;
     }
-#endif
     break;
 
     case 3:

@@ -68,17 +68,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 
 
-
 #include "resource.h"
 
 #pragma warning(disable:4786)
 using namespace std;
-
-
-
-
-
-
 
 
 #define MB_STYLE( flags ) (flags & 0x0000000f)
@@ -101,9 +94,6 @@ using namespace std;
 #define RPD_ENWND_NO            0x00000040
 
 
-
-
-
 typedef struct tagDlgProcParms
 {
     int32_t nFlags;
@@ -111,122 +101,5 @@ typedef struct tagDlgProcParms
     const char* pszMessageText;
 	Bool32 bNoRepeat;
 } TDlgProcParms;
-
-#if 0
-static int32_t bNoRepeat=-1;
-static HICON hIcon=NULL;
-static Bool WINAPI DialogProc( HWND hwndDlg,uint uMsg,WPARAM wParam,LPARAM lParam)
-{
-    float fXScale=1,fYScale=1;
-    GetDlgUnitsScale(fXScale,fYScale,hwndDlg);
-    HWND hWnds[10]={0};
-    TDlgProcParms* pParm;
-	HWND hChk=NULL;
-	HDC hDC=NULL;
-	switch (uMsg)
-	{
-    case WM_INITDIALOG:
-        pParm=(TDlgProcParms*)lParam;
-        //set texts
-        ::SetWindowText(hwndDlg,pParm->pszTitle);
-        ::SetWindowText(::GetDlgItem(hwndDlg,IDC_RDLG_MSGTEXT),pParm->pszMessageText);
-        //enable/disable specific buttons
-        switch (MB_STYLE(pParm->nFlags))
-        {
-        case MB_OK:
-            EnableRptDlgWindows(hwndDlg,RPD_ENWND_OK);
-            hWnds[0]=::GetDlgItem(hwndDlg,ID_OK);
-            SetRptDlgButtonsPlacement(hwndDlg,1,hWnds);
-            break;
-        case MB_OKCANCEL:
-            EnableRptDlgWindows(hwndDlg,RPD_ENWND_OK | RPD_ENWND_CANCEL);
-            hWnds[0]=::GetDlgItem(hwndDlg,ID_OK);
-            hWnds[1]=::GetDlgItem(hwndDlg,ID_CANCEL);
-            SetRptDlgButtonsPlacement(hwndDlg,2,hWnds);
-            break;
-        case MB_ABORTRETRYIGNORE:
-            EnableRptDlgWindows(hwndDlg,RPD_ENWND_ABORT | RPD_ENWND_RETRY | RPD_ENWND_IGNORE);
-            hWnds[0]=::GetDlgItem(hwndDlg,ID_ABORT);
-            hWnds[1]=::GetDlgItem(hwndDlg,ID_RETRY);
-            hWnds[2]=::GetDlgItem(hwndDlg,ID_IGNORE);
-            SetRptDlgButtonsPlacement(hwndDlg,3,hWnds);
-            break;
-        case MB_YESNOCANCEL:
-            EnableRptDlgWindows(hwndDlg,RPD_ENWND_YES | RPD_ENWND_NO | RPD_ENWND_CANCEL);
-            hWnds[0]=::GetDlgItem(hwndDlg,ID_YES);
-            hWnds[1]=::GetDlgItem(hwndDlg,ID_NO);
-            hWnds[2]=::GetDlgItem(hwndDlg,ID_CANCEL);
-            SetRptDlgButtonsPlacement(hwndDlg,3,hWnds);
-            break;
-        case MB_YESNO:
-            EnableRptDlgWindows(hwndDlg,RPD_ENWND_YES | RPD_ENWND_NO);
-            hWnds[0]=::GetDlgItem(hwndDlg,ID_YES);
-            hWnds[1]=::GetDlgItem(hwndDlg,ID_NO);
-            SetRptDlgButtonsPlacement(hwndDlg,2,hWnds);
-            break;
-        case MB_RETRYCANCEL:
-            EnableRptDlgWindows(hwndDlg,RPD_ENWND_RETRY | RPD_ENWND_CANCEL);
-            hWnds[0]=::GetDlgItem(hwndDlg,ID_RETRY);
-            hWnds[1]=::GetDlgItem(hwndDlg,ID_CANCEL);
-            SetRptDlgButtonsPlacement(hwndDlg,2,hWnds);
-            break;
-        }
-		switch (MB_ICON(pParm->nFlags))
-        {
-			case 0: //no icon
-				hIcon=NULL; break;
-			case MB_ICONHAND:
-				hIcon=LoadIcon(NULL,IDI_ERROR); break;
-			case MB_ICONQUESTION:
-				hIcon=LoadIcon(NULL,IDI_QUESTION); break;
-			case MB_ICONEXCLAMATION:
-				hIcon=LoadIcon(NULL,IDI_EXCLAMATION); break;
-			case MB_ICONASTERISK:
-				hIcon=LoadIcon(NULL,IDI_ASTERISK); break;
-		}
-		if(hIcon)
-			::MoveWindow(GetDlgItem(hwndDlg,IDC_RDLG_MSGTEXT),23*fXScale,12*fYScale,244*fXScale,22*fYScale,TRUE);
-		else
-			::MoveWindow(GetDlgItem(hwndDlg,IDC_RDLG_MSGTEXT),7*fXScale,12*fYScale,260*fXScale,22*fYScale,TRUE);
-        break;
-    case WM_COMMAND:
-		switch (LOWORD(wParam))
-		{
-        case ID_OK:
-			EndDialog(hwndDlg, IDOK); break;
-		case ID_CANCEL:	case IDCANCEL:
-			EndDialog(hwndDlg, IDCANCEL); break;
-        case ID_ABORT:
-			EndDialog(hwndDlg, IDABORT); break;
-        case ID_RETRY:
-			EndDialog(hwndDlg, IDRETRY); break;
-        case ID_IGNORE:
-			EndDialog(hwndDlg, IDIGNORE); break;
-        case ID_YES:
-			EndDialog(hwndDlg, IDYES); break;
-        case ID_NO:
-			EndDialog(hwndDlg, IDNO); break;
-		}
-		hChk=::GetDlgItem(hwndDlg,IDC_RDLG_CHK_REPEAT);
-		if(hChk)
-			bNoRepeat=(Bool)::SendMessage(hChk, BM_GETCHECK, 0, 0);
-		break;
-    case WM_PAINT:
-		{
-			if(hIcon)
-			{
-				hDC=::GetDC(hwndDlg);
-				if(hDC)
-				{
-					::DrawIcon(hDC,7*fXScale,16*fYScale,hIcon);
-					::ReleaseDC(hwndDlg,hDC);
-				}
-			}
-		}
-	}
-
-	return FALSE;
-}
-#endif
 
 

@@ -248,19 +248,12 @@ int32_t TestFontClusters(void)
     ClustInfo cluInfo;
     uchar addLet,resLet;
 
-#ifdef _SAVE_INVALID_CLU_
-    FILE          *fp;
-#endif
 
     curNumFile++;
 
     nClust=FONGetClustCount();
     set_alphabet((unsigned char*)(alphabet1), (unsigned char*)(alpha_str));
 
-#ifdef _SAVE_INVALID_CLU_
-    fp=fopen("clust.tst","at");
-    fprintf(fp,"file %d\n",curNumFile);
-#endif
 
     LEOSetPlatform(LEOGetCPU());
     fs.nStyle = LS_PRINT;
@@ -362,21 +355,11 @@ int32_t TestFontClusters(void)
             {
                 numInvalid++;
                 FONSetClusterInvalid(i+1);
-#ifdef _SAVE_INVALID_CLU_
-                fprintf(fp,"    invalid %d (%c -> %c(%d))\n",i+1,cluInfo.let,
-                        stdAnsiToAscii(ro.recResults.Alt[0].Code),
-                        ro.recResults.Alt[0].Prob);
-#endif
             }
         } // end if j
 
     }   // end clusters
 
-
-
-#ifdef _SAVE_INVALID_CLU_
-    fclose(fp);
-#endif
 
     return numInvalid;
 #else

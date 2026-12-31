@@ -88,14 +88,8 @@ thread_local int32_t (*scalar) (PWORD,PWORD)=all_scalar;
 /*******************************/
 void set_MMX_addr(void)
 {
-#if defined(PC_TYPE) && defined( _USE_MMX_)
-  scalar  = MMX_scalar;
-  scalarf = all_scalarf;
-#else
   scalar  = all_scalar;
   scalarf = all_scalarf;
-
-#endif
 
 
 return;

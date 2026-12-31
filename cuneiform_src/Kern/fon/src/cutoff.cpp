@@ -524,13 +524,6 @@ welet tmp_wel;
 #endif
 
 
-#ifdef _TEST_FAT_
-  if( ww->weight > 1 && ww->fixed==0 )
-  {
-	   porog=TestFat(ww,porog,_POROG_FAT_);
-  }
-#endif
-
   ww->porog=porog;
   if(porog > 0 ) MakeIdeal(ww,porog);
 

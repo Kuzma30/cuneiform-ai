@@ -67,9 +67,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "crimemory.h"
 /////////////////////////////////////////////////
 
-#ifdef RIMAGE_DUMP_ENABLE
-#include "PumaMemoryToFileDumper.h"
-#endif
 //////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
@@ -297,7 +294,6 @@ Bool32 RasterProcessor::Turn(char*  cDIBIn, char*  cDIBOut, uint32_t wFlag, uint
 	{
 		bRet = mpTurner->TurnDIB(mpSourceDIB, mpDestinationDIB, wFlag );
 	}
-
 
 
 	// вертим
@@ -531,8 +527,6 @@ Bool32 RasterProcessor::SetDestinationDIBtoStorage(char*  cDIBName)
 }
 
 
-
-
 Bool32 RasterProcessor::RotatePoint(char* cDIB, int32_t iX, int32_t iY, int32_t * prX, int32_t * prY)
 {
 	Bool32 bRet = FALSE;
@@ -547,21 +541,6 @@ Bool32 RasterProcessor::RotatePoint(char* cDIB, int32_t iX, int32_t iY, int32_t 
 
 Bool32 RasterProcessor::WriteDIBtoBMP(const char *cName, PCTDIB pDIB)
 {
-#ifdef RIMAGE_DUMP_ENABLE
-
-	uint32_t  wBMPSize = pDIB->GetDIBSize() + 14;
-	PumaMemoryToFileDumper BMPDump(cName);
-
-	BMPDump.AddDump("BM",2);
-	BMPDump.AddDump((char *)&wBMPSize,4);
-	wBMPSize = 0;
-	BMPDump.AddDump((char *)&wBMPSize,4);
-	wBMPSize = 14 + pDIB->GetHeaderSize() + pDIB->GetRGBPalleteSize();
-	BMPDump.AddDump((char *)&wBMPSize,4);
-	BMPDump.AddDump(pDIB->GetPtrToHeader(), pDIB->GetDIBSize());
-	BMPDump.EndDump();
-
-#endif
 	return TRUE;
 }
 

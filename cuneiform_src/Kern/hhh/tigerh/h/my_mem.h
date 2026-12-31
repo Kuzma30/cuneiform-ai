@@ -64,9 +64,4 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // ( Ћв« ¤®з­ п ЇҐз вм ў д ©« )
 //
 
-#ifdef  DebugFile
-   #ifndef __KERNEL__  // ЇҐаҐ¬Ґ­­лҐ ®ЇаҐ¤Ґ«Ґ­л ў KERNEL.C
-   #endif
-#endif
-
 

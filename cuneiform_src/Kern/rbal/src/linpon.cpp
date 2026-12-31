@@ -88,32 +88,6 @@ extern uchar let_captype[];
 
 thread_local static int16_t DPs, DPsf;
 
-#ifdef __POS_PROT__
-static FILE *ff;
-static int16_t os2;
-void p_prot(int16_t x)
-{
-  if (os2 & 2)
-  {
-    ff=fopen("os2.dbg","a");
-    fprintf(ff,"%d ",x);
-    if (x >= 9000)
-       fprintf(ff,"\n");
-    fclose(ff);
-    return;
-  }
-  if ((os2 & 1) && (x>=10000))
-  {
-    ff=fopen("os2.dbg","a");
-    fprintf(ff,"%d \n",x);
-    fclose(ff);
-    return;
-  }
-}
-#endif
-
-
-
 
 // установить c->cpos
 static void cell_position(CSTR_rast c)
@@ -121,25 +95,11 @@ static void cell_position(CSTR_rast c)
  int16_t w,f, row;
  CSTR_rast_attr attr;
 
-#ifdef __POS_PROT__
- os2 &= 1;
- if (
-      (
-        ((c->row==1667) && (c->col==491) && (rb_in.line_number==26) ) ||
-        ((c->row==59) && (c->col==139) && (rb_in.line_number==1) )
-      ) &&
-      (c->vers[0].let=='y')
-    )
-    os2 |= 2;
-#endif
 
  CSTR_GetAttr(c,&attr);
  if (bal.Nb2==-2)
  {
    attr.cpos=CSTR_p_large;
-#ifdef __POS_PROT__
-   p_prot(9002);
-#endif
 
    CSTR_SetAttr(c,&attr);
    return;
@@ -153,18 +113,12 @@ static void cell_position(CSTR_rast c)
  {
   if (row < (bal.bbs1+bal.bbs2)/2)
   {
-#ifdef __POS_PROT__
-    p_prot(2);
-#endif
     attr.cpos=CSTR_p_large+CSTR_p_Q+CSTR_p_Ql+CSTR_p_ex;
   }
   else
    {
 	attr.cpos-=CSTR_p_large+CSTR_p_Q+CSTR_p_Ql+CSTR_p_ex;
 	f=1;
-#ifdef __POS_PROT__
-    p_prot(3);
-#endif
    }
  }
 
@@ -173,17 +127,11 @@ static void cell_position(CSTR_rast c)
   if ((w=row-bal.bbs2)>-2)
   {
 	  attr.cpos &= CSTR_p_small+CSTR_p_low;
-#ifdef __POS_PROT__
-	  p_prot(4);
-#endif
   }
   else
    if (w<-4)
    {
 	   attr.cpos &= CSTR_p_all-CSTR_p_small-CSTR_p_low;
-#ifdef __POS_PROT__
-		p_prot(5);
-#endif
    }
  }
 
@@ -193,25 +141,16 @@ static void cell_position(CSTR_rast c)
   if ((w=row+attr.h-bal.bbs3)>0)
   {
    if (w>=4) { attr.cpos &= CSTR_p_all-CSTR_p_large-CSTR_p_small-CSTR_p_ex;
-#ifdef __POS_PROT__
-   p_prot(6);
-#endif
   }
   else
   {
     if (w>2)
 	{
 		attr.cpos &= CSTR_p_all-CSTR_p_low-CSTR_p_Ql-CSTR_p_ex;
-#ifdef __POS_PROT__
-        p_prot(7);
-#endif
     }
     else
 	{
 		attr.cpos &= CSTR_p_large+CSTR_p_small+CSTR_p_t;
-#ifdef __POS_PROT__
-        p_prot(8);
-#endif
     }
     f=1;
     }
@@ -221,25 +160,16 @@ static void cell_position(CSTR_rast c)
    if (w>=-2)
    {
 	   attr.cpos &= CSTR_p_large+CSTR_p_small+CSTR_p_t;
-#ifdef __POS_PROT__
-   p_prot(9);
-#endif
    }
    else
    {
     if (w>=-4)
 	{
 		attr.cpos &= CSTR_p_large+CSTR_p_small+CSTR_p_t+CSTR_p_ex;
-#ifdef __POS_PROT__
-		p_prot(10);
-#endif
     }
     else
 	{
 		attr.cpos &= CSTR_p_ex;
-#ifdef __POS_PROT__
-		p_prot(11);
-#endif
     }
    }
    f=1;
@@ -247,36 +177,21 @@ static void cell_position(CSTR_rast c)
 
   if (!f && bal.Nb4!=-1)
   {
-#ifdef __POS_PROT__
-   p_prot(121);
-#endif
    if (row+attr.h-bal.bbs4>-3)
    {
 	   attr.cpos &= CSTR_p_low+CSTR_p_Ql+CSTR_p_bra;
-#ifdef __POS_PROT__
-		p_prot(122);
-#endif
    }
    else
    {
 	   attr.cpos &= CSTR_p_all-CSTR_p_Ql-CSTR_p_low;
-#ifdef __POS_PROT__
-		p_prot(13);
-#endif
    }
   }
   if (!attr.cpos)
   {
 	  attr.cpos=CSTR_p_large;
-#ifdef __POS_PROT__
-	  p_prot(14);
-#endif
   }
  }
 
-#ifdef __POS_PROT__
- p_prot(9000+attr.cpos);
-#endif
 
  CSTR_SetAttr(c,&attr);
 }
@@ -315,65 +230,6 @@ static void cell_position(CSTR_rast c)
 
 // NON-FAX penalties
 
-#ifdef PEN_TAB
-static unsigned char ptu113[9][9] =
-  {
-       0,  0,  0,  0,  0,  0,  0,  0,  0,  // dist (b2-b1)=0
-       0,  0,  0,  0,  0,  0,  0,  0,  0,  // dist (b2-b1)=1
-      64,  0,  0,  0,  0,  0,  0,  0,  0,  // dist (b2-b1)=2
-
-     240, 54,  0,  0,
-                       0,  0,  0,  0,  0,  // dist (b2-b1)=3
-//           |
-     240,110, 36,  0,  0,
-                           0,  0,  0,  0,  // dist (b2-b1)=4
-//             |
-     240,130, 96, 36,  0,  0,
-                               0,  0,  0,  // dist (b2-b1)=5
-//               |
-     240,140, 48, 36, 12,  0,  0,
-                                   0,  0,  // dist (b2-b1)=6
-//                 |
-     240,170, 64, 48, 32, 12,  0,  0,
-                                       0,  // dist (b2-b1)=7
-//                   |
-     240,180, 80, 54, 36, 24, 12,  0,  0   // dist (b2-b1)=8
-//                     |
-  };
-// small above b2
-static unsigned char ptu213[9][9] =
-  {
-       0,  0,  0,  0,  0,  0,  0,  0,  0,  // dist (b2-b1)=0
-       0,  0,240,240,240,240,240,240,240,  // dist (b2-b1)=1
-       0,  0,128,240,240,240,240,240,240,  // dist (b2-b1)=2
-       0,  0, 96,240,240,240,240,240,240,  // dist (b2-b1)=3
-       0,  0, 64,170,240,240,240,240,240,  // dist (b2-b1)=4
-       0,  0, 24,140,180,240,240,240,240,  // dist (b2-b1)=5
-       0,  0, 18,128,180,180,240,240,240,  // dist (b2-b1)=6
-       0,  0, 12, 96,140,180,240,240,240,  // dist (b2-b1)=7
-       0,  0, 12, 54,128,140,180,240,240   // dist (b2-b1)=8
-  };
-static unsigned char ptust113[9][9] =
-  {
-       0,  0,  0,  0,  0,  0,  0,  0,  0,  // dist (b2-b1)=0
-       0,  0,  0,  0,  0,  0,  0,  0,  0,  // dist (b2-b1)=1
-      64,  0,  0,  0,  0,  0,  0,  0,  0,  // dist (b2-b1)=2
-
-     240, 54,  0,  0,
-                       0,  0,  0,  0,  0,  // dist (b2-b1)=3
-
-     240,140, 36,  0,  0,
-                           0,  0,  0,  0,  // dist (b2-b1)=4
-
-     240,170,132, 36,  0,  0,
-                               0,  0,  0,  // dist (b2-b1)=5
-     240,180,140,128, 12,  0,  0,
-                                   0,  0,  // dist (b2-b1)=6
-     240,180,150,132, 54, 12,  0,  0,
-                                       0,  // dist (b2-b1)=7
-     240,220,170,140,128, 24, 12,  0,  0   // dist (b2-b1)=8
-  };
-#else
 // large below b1     if b2-b1 > 8 --> prorated to (b2-b1)/8
 thread_local static unsigned char ptu1138[9]={0,0,12,24,54,96,140,180,240};
 thread_local static unsigned char ptu1136[9]={0,12,36,128,240,240,240,240};
@@ -382,7 +238,6 @@ thread_local static unsigned char ptu1130[9]={0,12,48,240,240,240,240};
 thread_local static unsigned char ptu2138[9]={0,12,50,180,240,240,240,240};
 thread_local static unsigned char ptu2136[9]={0,12,70,120,240,240,240,240};
 thread_local static unsigned char ptu2135[9]={0,12,48,240,240,240,240,240};
-#endif
 
 
 thread_local static unsigned char ptu12[8]={0,20,100,240,240,240,240,240};
@@ -507,22 +362,6 @@ static bool pen_upper_u(uchar chr, uchar dflag, const CSTR_rast_attr &attr, int1
       ib2 = b2-top;
       if (ib2 <= 0) return false;
       j=b2-b1;
-#ifdef PEN_TAB
-      j=b2-b1;
-      if (j > 8)
-      {
-        i = ib2*8/j;
-        if (i > 7) break;
-        if  (MEMCHR("lILf",chr,4))
-          pen_up = ptust113[8][i];
-        else
-          pen_up = ptu113[8][i];
-        break;
-      }
-      if (ib2 > 8) break;
-      pen_up = ptu113[j][ib2];
-      break;
-#else
       if (j > 7)
       {
         i=i*8/j;     // scaled in 1/8 bbs2--bbs1
@@ -540,7 +379,6 @@ static bool pen_upper_u(uchar chr, uchar dflag, const CSTR_rast_attr &attr, int1
       if (i > 7) return false;
       pen_up=ptu1130[i];
       break;
-#endif
     } // NB1 known
 
     if (bal.Nb2<=0) break;
@@ -601,18 +439,6 @@ static bool pen_upper_u(uchar chr, uchar dflag, const CSTR_rast_attr &attr, int1
     j=b2-b1;
     i = -i;
     if ( dflag & c_df_round ) i--;
-#ifdef PEN_TAB
-    if (j > 8)
-    {
-      i = i*8/j;
-      if (i > 7) return false;
-      pen_up = ptu213[8][i];
-      break;
-    }
-    if (i > 7) return false;
-    pen_up = ptu213[j][i];
-    break;
-#else
     if (i < 3) break;
     if (j > 7)  // may use b1...b2 as a scale
     {
@@ -639,7 +465,6 @@ static bool pen_upper_u(uchar chr, uchar dflag, const CSTR_rast_attr &attr, int1
     {
       pen_up = (pen_up + pen_upr) /2;
     }
-#endif
     break;
 
     case 3:
@@ -1354,9 +1179,6 @@ static bool linpos_pass(int16_t &dead_cells)
    bstat.it_done++;
    all_cell_levcut(0);   // forbid versions
 
-#ifdef __POS_PROT__
-p_prot (11001);
-#endif
 
    ncut_mult=killed_box=sum_n=v_prom=0;
    if (bal.ncut_cells)
@@ -1481,12 +1303,6 @@ p_prot (11001);
 
 // many killed cells --- assume multibase case
 ///  931020  if ((4*ncut_cells > ntot_cells)  && (ntot_cells > 10) && (all_caps == 0))
-#ifdef __POS_PROT__
-p_prot (12000+bal.multi_bas);
-p_prot (12000+ncut_mult);
-p_prot (12000+dead_cells);
-p_prot (killed_box);
-#endif
 
  if (several_bases(dead_cells) &&
      !(language == PUMA_LANG_RUSSIAN && !bstat.stable_b3))  // gleb
@@ -1498,9 +1314,6 @@ p_prot (killed_box);
    bal.oNb1=bal.Ns1;  bal.oNb2=bal.Ns2;  bal.oNb3=bal.Ns3;  bal.oNb4=bal.Ns4;
    bal.minold = bal.minrow;
 
-#ifdef __POS_PROT__
-p_prot(11002);
-#endif
 
    multi_hist(bal.multi_bas);
    if (bal.bs_int_no > 5)
@@ -1530,18 +1343,6 @@ p_prot(11002);
  }
 
  /*****************************/
- #ifdef __MULTI_PROT__
- if (bal.multi_bas & 7)
- {
-   FILE *ff; int16_t mi;
-   mi = bal.multi_bas & 15;
-   if (bal.multi_bas & 64)  mi+=100;
-   if (bal.multi_bas & 128) mi+=200;
- ff = fopen ("multi.pro","a");
- fprintf(ff,"%s%2d %2d %3d --> %d\n ",group_name,page_number,rb_in.line_number+1,mi,bal.bs_int_no);
- fclose (ff);
- }
- #endif
  /*****************************/
 
  if (bal.multi_bas == 0)
@@ -1549,9 +1350,6 @@ p_prot(11002);
 
  all_cell_levcut(1);    // apply penalties
 
-#ifdef __POS_PROT__
-p_prot(11003);
-#endif
  return true;
 }
 
@@ -1567,9 +1365,6 @@ void linpos(CSTR_line ln)
  if( !CSTR_GetNextRaster(cell_f(),f_letter) )
 	 return;  // line emptied
 
-#ifdef __POS_PROT__
-p_prot (10000+rb_in.line_number);
-#endif
 
  while (linpos_pass(dead_cells))
  {

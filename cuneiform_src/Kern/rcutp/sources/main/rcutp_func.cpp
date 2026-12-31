@@ -119,9 +119,6 @@ void Alik_rus_bad_c(pchar raster_frag,pchar SourceRaster,int16_t hgt,int16_t rx_
                     pchar product,pchar product_two,pint16_t penalty,
 		    pint16_t cut_points,puchar CountCut,puchar UpBlackPoint)
 {
-#ifdef Alikc
-char snap[380],*buf=snap;
-#endif
 puchar PtrCountCut;
 int16_t   i,Left,Right,CP;
 pint16_t  Pcut_points,Pen;
@@ -158,8 +155,6 @@ pchar prod_two;
 	{
 	 if(!Alik_kill_left_right_points(cut_points,CP))
             *++Pcut_points = CP;
-#ifdef Alikc
-#endif
 	}
       }
      Left=Right=0;
@@ -230,9 +225,6 @@ void Alik_Check_Rus_D(pchar raster_frag,pchar SourceRaster,int16_t dy,int16_t dx
                       pint16_t cut_points,puchar IntBuf,int16_t row,pchar product,
 		      pchar product_two,pint16_t penalty,puchar CountCut)
 {
-#ifdef Alikd
-char snap[380],*buf=snap;
-#endif
 
 uchar  SumCol=0,Col,*CurIntBuf,lb,rb,lb1,rb1,nlb,ColOst,ColOsn;
 pchar CurPos;
@@ -252,8 +244,6 @@ MasIntervals1 MI1[MAX_CUT_POINT_NUMBER];
  if(i>2)
   {
    /*  ┌КГ╔А╚О╔БАО ╝А╜╝╒═╜╗╔ └ */
-#ifdef Alikd
-#endif
 
   while(up_ot_bbs3<3)
    {
@@ -295,8 +285,6 @@ MasIntervals1 MI1[MAX_CUT_POINT_NUMBER];
        {
         if(lb1-lb >= MIN_OSNOV_D)
 	 {
-#ifdef Alikd
-#endif
           MI[ColOst].osnl=lb;  MI[ColOst].osnr=lb1;
           MI[ColOst].lb=MI[ColOst].rb=MI[ColOst].wf=0;
 	  MI[ColOst].mb=MI[ColOst].cvl=MI[ColOst].cvr=MI[ColOst].cvm=0;
@@ -305,8 +293,6 @@ MasIntervals1 MI1[MAX_CUT_POINT_NUMBER];
 
         if(rb-rb1 >= MIN_OSNOV_D)
 	 {
-#ifdef Alikd
-#endif
           MI[ColOst].osnl=rb1;  MI[ColOst].osnr=rb;
           MI[ColOst].lb=MI[ColOst].rb=MI[ColOst].wf=0;
 	  MI[ColOst].mb=MI[ColOst].cvl=MI[ColOst].cvr=MI[ColOst].cvm=0;
@@ -315,8 +301,6 @@ MasIntervals1 MI1[MAX_CUT_POINT_NUMBER];
        }
       else
        {
-#ifdef Alikd
-#endif
         MI[ColOst].osnl=lb;  MI[ColOst].osnr=rb;
 	MI[ColOst].lb=MI[ColOst].rb=MI[ColOst].wf=0;
 	MI[ColOst].mb=MI[ColOst].cvl=MI[ColOst].cvr=MI[ColOst].cvm=0;
@@ -324,8 +308,6 @@ MasIntervals1 MI1[MAX_CUT_POINT_NUMBER];
        }
      }
 
-#ifdef Alikd
-#endif
 
    if(ColOst)
     {
@@ -361,8 +343,6 @@ MasIntervals1 MI1[MAX_CUT_POINT_NUMBER];
   //  ***************  left position  ******************
        if(MI[i].cvl && (MI[i].cvm || MI[i].cvr))
         {
-#ifdef Alikd
-#endif
 	 if(MI[i].wf>1)     CP=dx-MI[i].lb;
 	 else               CP=dx-(MI[i].lb-1);
 
@@ -375,8 +355,6 @@ MasIntervals1 MI1[MAX_CUT_POINT_NUMBER];
   //  ***************  right position  ******************
      if(MI[i].cvl || MI[i].cvm || MI[i].cvr)
       {
-#ifdef Alikd
-#endif
        if(MI[i].cvl && !MI[i].cvm && !MI[i].cvr)
 			  CP=MI[i].lb+MI[i].wf-1;
        else
@@ -392,8 +370,6 @@ MasIntervals1 MI1[MAX_CUT_POINT_NUMBER];
   //  ***************  seredina  ******************
        if(MI[i].cvm && MI[i].cvl && MI[i].cvr)
         {
-#ifdef Alikd
-#endif
 	 CP=dx-MI[i].mb;
            *++CurCP=CP;
         }
@@ -555,9 +531,6 @@ void Alik_find_brus(pchar raster_frag,pchar SourceRaster,pchar bufer,int16_t ry,
 		    pint16_t penalty,pint16_t cut_points,puchar CountCut,
 		    puchar UpBlackPoint)
 {
-#if defined (AlikBrus) || defined (Alikt)
-char snap[380],*buf=snap;
-#endif
 uchar CountBrus=0,Col=0,flag_point,foot_size,interval,max_h,
      flag_brus,tolshina[MaxHeightBrus],j,n;
 int16_t    i,min_height_t;
@@ -633,8 +606,6 @@ Coor_brus CB[MaxCountBrus+1];  // +1 Nick 24.08.2002, was bug
    CountBrus=Col;
    if(CountBrus<1) return;
 
-#ifdef AlikBrus
-#endif
 
    for(j=0; j<CountBrus; ++j)
       {
@@ -662,8 +633,6 @@ Coor_brus CB[MaxCountBrus+1];  // +1 Nick 24.08.2002, was bug
                   && (*(penalty+CB[j].R-(n+1))<=*(penalty+CB[j].R-n))) n++;
               else  break;
               interval=n;
-#ifdef AlikBrus
-#endif
              *++Pcut_points = rx_bite-(CB[j].R-interval);
              j++;
             }
@@ -679,8 +648,6 @@ Coor_brus CB[MaxCountBrus+1];  // +1 Nick 24.08.2002, was bug
 
 		if(*(penalty+CB[j+1].R)==0)       ++CB[j+1].R;
 
-	#ifdef Alikt
-	#endif
 
 	if(CB[j].L>MINCOL+2 &&
 	   !Alik_kill_right_points(rx_bite,product,product_two,cut_points,CB[j].L))
@@ -700,8 +667,6 @@ Coor_brus CB[MaxCountBrus+1];  // +1 Nick 24.08.2002, was bug
 
   if((CB[CountBrus-1].R-CB[CountBrus-1].L)>=5 && CB[CountBrus-1].H >=3)
    {
-#ifdef AlikBrus
-#endif
        *++Pcut_points = rx_bite-CB[CountBrus-1].L-1;
    }
 
@@ -815,9 +780,6 @@ void Alik_cut_y(pchar raster_frag,pchar SourceRaster,pchar bufer,int16_t dy,
                 int16_t dx,pint16_t cut_points,puchar IntBuf,int16_t row,pchar product,
 		pchar product_two,pint16_t penalty,puchar CountCut)
 {
-#ifdef Aliky
-char snap[380],*buf=snap;
-#endif
 
 uchar  Col,*CurIntBuf,lb,rb,left,right,*SumStr,l_bound,r_bound,flag_near;
 char  min_prod_two;
@@ -835,8 +797,6 @@ uint16_t  min_pen;
   {
    if(i==5)  dw_ot_bbs3=2;
    /*  ┌КГ╔А╚О╔БАО Е╒╝АБ╗╙ ╝Б ⌠ */
-#ifdef Aliky
-#endif
 
  CurPos = SourceRaster+(dy-i+dw_ot_bbs3)*hor_byte;
  memset(IntBuf,0,hor_byte);
@@ -869,8 +829,6 @@ uint16_t  min_pen;
    {
     CurCP = cut_points + *cut_points;
     width_tail=right-left;
-#ifdef Aliky
-#endif
 /*************     ▌╞Ю╔╓╔╚О╔╛ ╚╔╒ЦН Б╝Г╙Ц      *************/
   if(left >= MINCOL)
    {
@@ -922,8 +880,6 @@ uint16_t  min_pen;
      }
     if(dx-right>=MINCOL) { *++CurCP=dx-right;*cut_points+=1;}
    }
-#ifdef Aliky
-#endif
    }
   }
 }
@@ -2076,6 +2032,5 @@ if( i==NWIDTH)
 
 return( (i<<3)+last_pos[*RASTER] );
 }
-
 
 

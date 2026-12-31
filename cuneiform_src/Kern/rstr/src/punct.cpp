@@ -98,12 +98,6 @@ static void punctsign(cell **,cell **);
 static void intval (cell *,cell *);
 static void no_cut(cell *);
 static int16_t dustpos(int16_t,cell *);
-#ifdef PUNCT_CORRECTION
-int16_t is_dash(cell *c);
-int16_t is_dust_2(cell *c);
-int16_t is_dust(cell *);
-int16_t is_point_stop(cell *c);
-#endif
 static int16_t chkquot(int16_t,int16_t,cell *);
 static int16_t chkstar(int16_t,int16_t,cell *);
 static int16_t chkdotcom(int16_t,int16_t,cell *);
@@ -285,9 +279,6 @@ void punct()
         !(c2->flg&c_f_fict) &&
         (c2->flg&c_f_bad || c2->vers[0].let=='i' && c2->vers[0].prob==128) &&
         c->col+c->w/2>c2->col)
-#ifdef PUNCT_CORRECTION
-        ||  ( language==PUMA_LANG_RUSSIAN && is_dust_2(c) )
-#endif
       )
     {
        c=hide(c);

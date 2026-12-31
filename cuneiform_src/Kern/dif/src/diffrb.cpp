@@ -92,7 +92,6 @@ thread_local DiffState diff_st;
 #define bytlen(bits)  (REC_GW_WORD8(bits))
 
 
-
 /* LeftDistance - расстояние до первого слева бита			*/
 int16_t LeftDistance(uchar *RASTER, int16_t NWIDTH)
 {
@@ -165,7 +164,6 @@ return(d);
 }
 
 
-
 /* NumHorizInterval - число интервалов в строке 			*/
 int16_t NumHorizInterval( uchar *RASTER, int16_t NWIDTH)
 {
@@ -221,20 +219,9 @@ for(i=0;i<NLENGTH;i++,RASTER+=Wx)
 		{
 		c=*p++;
 
-#ifndef __MAC__
     *((uint32_t *)&diff_st.BUFFER[k])   += tab_4bits_to_DWORD[c>>4];
     *((uint32_t *)&diff_st.BUFFER[k+4]) += tab_4bits_to_DWORD[c&15];
 
-#else
-		diff_st.BUFFER[k+7] += ((c&0x01)!=0);
-		diff_st.BUFFER[k+6] += ((c&0x02)!=0);
-		diff_st.BUFFER[k+5] += ((c&0x04)!=0);
-		diff_st.BUFFER[k+4] += ((c&0x08)!=0);
-		diff_st.BUFFER[k+3] += ((c&0x10)!=0);
-		diff_st.BUFFER[k+2] += ((c&0x20)!=0);
-		diff_st.BUFFER[k+1] += ((c&0x40)!=0);
-		diff_st.BUFFER[k  ] += ((c&0x80)!=0);
-#endif
                 k+=8;
 		}
 	} /* проекция */

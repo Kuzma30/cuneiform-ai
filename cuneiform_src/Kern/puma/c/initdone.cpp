@@ -195,13 +195,6 @@ static Bool32 StartModules(Handle  ghStorage)
 	}
 #endif //_USE_RVERLINE_
 
-#ifdef _USE_RMSEGMENT_
-	if(!RMSEGMENT_Init(PUMA_MODULE_RMSEGMENT,ghStorage))
-	{
-		SetReturnCode_puma(RMSEGMENT_GetReturnCode());
-		return FALSE;
-	}
-#endif //_USE_RMSEGMENT_
 
 	if(!RCORRKEGL_Init(PUMA_MODULE_RCORRKEGL,ghStorage))
 	{
@@ -246,9 +239,6 @@ Bool32 ModulesDone(Handle  ghStorage)
 	RVERLINE_Done();
 #endif //_USE_RVERLINE_
 
-#ifdef _USE_RMSEGMENT_
-	RMSEGMENT_Done();
-#endif //_USE_RMSEGMENT_
 
 	CFIO_Done();
 	return rc;
@@ -329,11 +319,6 @@ char * GetModulesString(uint32_t dwError)
 		case PUMA_MODULE_RCORRKEGL:
 			sprintf(szString,"RCORRKEGL: %s",RCORRKEGL_GetReturnString(dwError));
 			return szString;
-#ifdef _USE_RMSEGMENT_
-		case PUMA_MODULE_RMSEGMENT:
-			sprintf(szString,"RMSEGMENT: %s",RMSEGMENT_GetReturnString(dwError));
-			return szString;
-#endif
 		}
 	return szString;
 }

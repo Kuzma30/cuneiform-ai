@@ -71,22 +71,12 @@
 thread_local static uint16_t gwHeightRC = 0;
 thread_local static uint16_t gwLowRC = 0;
 
-#ifdef DPUMA_ON
-#endif
 
 //////////////////////////////////////////////////////////////////////////////////
 //
 CPAGE_FUNC(Bool32) CPAGE_Init(uint16_t wHeightCode,HANDLE hStorage)
 {
 	gwHeightRC = wHeightCode;
-#ifdef DPUMA_ON
-	/*
-	 LDPUMA_Registry(&hSnapTimerEnd,"Время работы остальных модулей.", hSnap);
-	 LDPUMA_RegistryHelp(hSnapTimerEnd,
-	 "Эта вершина предназначена для совместной работы с вершиной 'Время работы остальных модулей'."
-	 ,FALSE);
-	 */
-#endif
 	return TRUE;
 }
 //////////////////////////////////////////////////////////////////////////////////
@@ -94,8 +84,6 @@ CPAGE_FUNC(Bool32) CPAGE_Init(uint16_t wHeightCode,HANDLE hStorage)
 CPAGE_FUNC(Bool32) CPAGE_Done()
 {
 	Bool32 rc = CPAGE_DeleteAll();
-#ifdef DPUMA_ON
-#endif
 	return rc;
 }
 //////////////////////////////////////////////////////////////////////////////////
@@ -112,46 +100,6 @@ void SetReturnCode_cpage(uint16_t rc) {
 	gwLowRC = rc;
 }
 
-
-#ifdef DPUMA_ON
-
-static int s_prolog = 0;
-#ifdef TIMECONTROL
-static clock_t s_tbeg = 0;
-#endif
-
-Handle ProfileProlog()
-{
-	Handle rc = NULL;
-	if(!s_prolog)
-	{
-#ifdef TIMECONTROL
-		s_tbeg = clock();
-#endif
-		rc = NULL;
-		// Проверим - используется ли эта вершина на самом деле.
-		if(NULL == rc)
-		rc = NULL;// Нет. Иначе, она равнялась бы hSnapTimerBeg
-	}
-	s_prolog++;
-	return rc;
-}
-
-void ProfileEpilog(Handle prev)
-{
-	if(s_prolog>0)
-	{
-		s_prolog--;
-		if(!s_prolog && prev)
-		{
-#ifdef TIMECONTROL
-			uint32_t c = clock() - s_tbeg;
-			_ASSERT(c < 99);
-#endif
-		}
-	}
-}
-#endif
 
 //////////////////////////////////////////////////////////////////////////////////
 //end of file

@@ -105,9 +105,6 @@ thread_local static CRN	angles,				/* буфер углов 		*/
 *default_corners ;                      /* углы по умолчанию    */
 
 static int16_t non_similar_angles(uchar def_a, uchar a,
-#ifdef UFA
-  uchar cut_sign,
-#endif
   int16_t dy)
 {
 int16_t ret=0;
@@ -121,9 +118,6 @@ if( def_a==A_C && a==0 )
                 ret = 0;
         else
                 ret = 2;
-#ifdef UFA
-        if( cut_sign ) ret>>=1;
-#endif
         }
 
 if( def_a==N_C && a>1 && a!=SERIF )
@@ -167,34 +161,18 @@ int16_t deskr[]={0,40,80,200,240};	// 0, 50, 120, ...
 
 /* default_corners - базовые углы */
 if( (p=non_similar_angles(default_corners[let].tl,angles.tl,
-#ifdef UFA
-  cut_crn.tl ,
-#endif
   dy))!=0  )
   {non_sim +=p ; non_num++;}
 if( (p=non_similar_angles(default_corners[let].tr,angles.tr,
-#ifdef UFA
-  cut_crn.tr ,
-#endif
   dy))!=0  )
   {non_sim +=p ; non_num++;}
 if( (p=non_similar_angles(default_corners[let].bl,angles.bl,
-#ifdef UFA
-  cut_crn.bl ,
-#endif
   dy))!=0  )
   {non_sim +=p ; non_num++;}
 if( (p=non_similar_angles(default_corners[let].br,angles.br,
-#ifdef UFA
-  cut_crn.br ,
-#endif
   dy))!=0  )
   {non_sim +=p ; non_num++;}
 
-#ifdef UFA
-if( non_num>1 && non_sim<4 )
-  non_sim = 4;
-#endif
 return( deskr[  non_sim>>1 ] );
 }
 
@@ -301,12 +279,6 @@ int16_t discr_angles(uchar let, int16_t h, int16_t type)
 default_corners = (CRN *)(type ? def_corn_cs : def_corn);
 
 memcpy(&cut_crn,&cut_crn0,sizeof(cut_crn));
-#ifdef UFA
-default_corners[(uchar)'\x81'].tr=0;
-if( MEMCHR(Let_Width_Bottom_Right_Curve,let,
-    sizeof(Let_Width_Bottom_Right_Curve)) )
-      memcpy(&cut_crn,&cut_crn1,sizeof(cut_crn));
-#endif
 
 if( status_st.multy_language )
   {

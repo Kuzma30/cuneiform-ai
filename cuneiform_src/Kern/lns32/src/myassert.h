@@ -85,17 +85,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif
 
 
-
 #undef assert
 
 #ifdef NDEBUG
 #  define assert(p)   ((void)0)
 #else
-#  ifdef _Windows
-#    define _ENDL
-#  else
 #    define _ENDL "\n"
-#  endif
 	#ifdef MY_DEBUG_LEVEL
 	#	define assert(p) 															\
 				((p)) ?                                               \

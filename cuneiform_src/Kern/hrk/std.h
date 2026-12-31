@@ -107,9 +107,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ////////////////////////////////////
 // assert() redefinition
-#ifndef STD_NO_ASSERT_REDEFINITION
    STD_FUNC( void ) stdAssert(const char * cond, const char *__file,int __line);
-#endif
 
 //////////////////////////////////
 // malloc() -free()
@@ -150,7 +148,6 @@ typedef struct tagStdMemInfo
    inline bool stdFileReadable(const char* path)
       {  return (stdAccess(path, 04) != -1); }
 #endif //__cplusplus
-
 
 
    STD_FUNC( Bool32 ) stdCheckDirectory( const char* name, Bool32 bCreateIfNone );
@@ -199,7 +196,6 @@ typedef struct tagStdMemInfo
        ); //return network path from local path for mapped drives
 
 	STD_FUNC(const char*) stdGetComputerName();
-
 
 
 /* On Windows wchar_t is 16 bit. On Unix it is 32 bit.
@@ -343,7 +339,6 @@ STD_FUNC(const char*) stdGetProperty(const char* pKey);
 	//EK-sEssion Key
 //look for standard keys in "StdPropK.h
 
-#ifndef NO_STDBITS
 
 	 STD_FUNC(int) stdBits2Ints(
 		uchar*   pBits,
@@ -351,7 +346,6 @@ STD_FUNC(const char*) stdGetProperty(const char* pKey);
 		int32_t*   pIntervals  // pointer to intervals buffer,
 									// should have length (in bytes) == (nByteWidth*4)*4
                           );
-#endif
 
 
    /////////////////////
@@ -393,7 +387,6 @@ STD_FUNC(const char*) stdGetProperty(const char* pKey);
 #endif
 );
    // false - количество ошибок == 0
-
 
 
 #endif

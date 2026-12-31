@@ -120,9 +120,7 @@ void context() {
 			contextNumberTable();
 	}
 
-#ifndef DISABLE_SPACE
 	cont_space();
-#endif
 
 }
 
@@ -204,24 +202,8 @@ void context_proc_line() {
 			if (!status_st.p2_active) // Oleg
 				Livers(C);
 		}
-#ifdef UFA
-		{
-			int16_t num=0,num_dig=0;
-			cell *c;
-			for(num=num_dig=0,c=WB;c!=EB;c=c->next)
-			{
-				if( !(c->flg&c_f_let) ) continue;
-				num++;
-				if( memchr("0123456789\x8e\xae\x87\xa7\xa1",c->vers[0].let,15) ) num_dig++;
-			}
-			if( num==1 || num_dig!=num )
-			if (wctx.word_flag & COMPLEX)
-			complex_word(); // mixed alphanumeric or lower_upper type
-		}
-#else
 		if (wctx.word_flag & COMPLEX)
 			complex_word(); // mixed alphanumeric or lower_upper type
-#endif
 		C = WB;
 		if ((pDotComCell != NULL) && ((wctx.word_flag & AFTERDOTCOM) && (wctx.word_flag
 				& AFTERDOT)) && check_lower(C->vers[0].let) && (!fl_cap_first))
@@ -652,14 +634,6 @@ void complex_word() {
 		return;
 	if (roma_num())
 		return;
-#ifdef COMPLEX_PROT
-	printf("%3d  ",page_st.line_number+1);
-	for (C=WB; C->prev != EB; C=C->next)
-	{
-		if ((C->flg & c_f_let) == 0) continue;
-		printf ("%c",C->vers[0].let);
-	}
-#endif
 	setup_complex();
 	C = WB;
 	estimate_letter(C, 0);
@@ -693,15 +667,6 @@ void complex_word() {
 		j = make_best_choice(j);
 	}
 
-#ifdef COMPLEX_PROT
-	printf(" ");
-	for (C=WB; C->prev != EB; C=C->next)
-	{
-		if ((C->flg & c_f_let) == 0) continue;
-		printf ("%c",C->vers[0].let);
-	}
-	printf("\n");
-#endif
 }
 
 static int16_t best_estimation() {

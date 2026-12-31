@@ -353,8 +353,6 @@ void FullNewMyLine (RLT_LINE *pLine, LineInfo *pLns, Bool Hori, Bool ContWarn)
 	pLine->Plot  = pLns->Quality;
 	if (pLine->Wid<=0)
 	{
-     #ifdef Almi
-     #endif
 		pLine->Wid = 1;
 	}
 	pLine->Len  = (pLns->A.x - pLns->B.x) * (pLns->A.x - pLns->B.x);
@@ -382,8 +380,6 @@ void FullNewMyLine (RLT_LINE* pLine,DLine* pline,Bool Hori,Bool ContWarn)
 	pLine->Plot  = (pline->Qual*255)/100;
 	if (pLine->Wid<=0)
 	{
-     #ifdef Almi
-     #endif
 		pLine->Wid = 1;
 	}
 	pLine->Len  = (pSLine->Beg_X - pSLine->End_X) * (pSLine->Beg_X - pSLine->End_X);

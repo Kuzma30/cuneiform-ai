@@ -193,7 +193,6 @@ public:
 };
 
 /*** "Omnitag" reading/writing functions *************/
-#ifndef NO_OMNITAG_IO
 
 template <class T>
 Bool32  TagRead( XFile& xf, T& t )
@@ -205,6 +204,5 @@ Bool32  TagWrite( XFile& xf, T& t )
    {  return xf.Write( (void*)&t, sizeof(t) );
    }
 
-#endif // NO_OMNITAG_IO
 
 #endif // __XFILE_H

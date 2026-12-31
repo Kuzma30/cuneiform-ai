@@ -79,11 +79,7 @@ public:
          strncpy(proc,proc_id, sizeof(proc));
       else
 
-#ifdef E_LANG
-         strncpy(proc,"Еlapsed time", sizeof(proc));
-#else
          strncpy(proc,"Время обработки", sizeof(proc));
-#endif
 
       start = clock();
       stopped = FALSE;
@@ -105,22 +101,14 @@ public:
          if (nItems > 0)
          {
             sprintf( message,
-#ifdef E_LANG
-               "%s: %2.2f sec. (%2.2f per item)",
-#else
                "%s: %2.2f сек. (в среднем %2.2f)",
-#endif
             proc, duration, duration/nItems
                    );
          }
          else
          {
             sprintf( message,
-#ifdef E_LANG
-               "%s: %2.2f sec.",
-#else
                "%s: %2.2f сек.",
-#endif
             proc, duration
                    );
          }

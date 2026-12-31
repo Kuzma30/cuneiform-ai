@@ -64,7 +64,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *                       __WIN32__ - for Win 95/NT                    *
  *             __MAC__    - Macintosh                                 *
  **********************************************************************/
-#ifndef _C_TARNSLATOR_
 
  ////////////////////////////////////////////////////////////////////////
 //  For Watcom C 10.5
@@ -103,7 +102,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   #endif
 /////////////////////////////////////////////////////////////////////////
 
-#endif
 /////////////////////////////////////////////////////////////////////////
 
 

@@ -72,9 +72,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //#define  RSTUFF_USE_GLOBAL_MEM
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-#ifdef RSTUFF_USE_GLOBAL_MEM
-#include <windows.h>
-#endif
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 //
 #include "resource.h"
@@ -83,11 +80,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "rsfunc.h"
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-#ifndef _NO_CFIO
  #include "cfio.h"
-#else
- #define CFIO_MAX_COMMENT       48
-#endif
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 
 thread_local static uchar* Buffer=NULL;
@@ -101,34 +94,16 @@ thread_local static int WorkMemSize=0;
 thread_local static char cCommentBuffer[CFIO_MAX_COMMENT];
 
 
-
 void *	RSTUFFAlloc(uint32_t stAllocateBlock)
 {
 	char * mem = NULL;
 
-#ifdef _NO_CFIO
-
-	#ifdef  RSTUFF_USE_GLOBAL_MEM
-
-		mem = (char *)GlobalAlloc(GPTR, stAllocateBlock);
-
-	#else
-
-		mem = ::new char[stAllocateBlock];
-		memset(mem, 0, stAllocateBlock );
-
-	#endif
-
-	if(!mem)
-		SetReturnCode_rstuff((uint16_t)IDS_RSTUFF_ERR_NO_MEMORY);
-#else
 
 	mem = (char *)CFIO_DAllocMemory(stAllocateBlock,MAF_GALL_GPTR,(char*)"RSTUFF", (char*)cCommentBuffer);
 
 	if(!mem)
 		SetReturnCode_rstuff((uint16_t)IDS_RSTUFF_ERR_NO_MEMORY);
 
-#endif
 
 	return mem;
 }
@@ -136,22 +111,9 @@ void *	RSTUFFAlloc(uint32_t stAllocateBlock)
 //
 void	RSTUFFFree(void * mem)
 {
-#ifdef _NO_CFIO
-
-	#ifdef  RSTUFF_USE_GLOBAL_MEM
-
-		GlobalFree(mem);
-
-	#else
-
-		::delete []	mem;
-
-	#endif
-#else
 
 	CFIO_FreeMemory(mem);
 
-#endif
 }
 
 void GiveMainBuff (void **vvBuff, int *Size)

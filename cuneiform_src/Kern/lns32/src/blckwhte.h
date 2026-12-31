@@ -70,33 +70,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 	#ifdef BLACK_IS_ZERO
 
-		#ifdef WHITE_IS_ZERO
-		#	error Both WHITE_IS_ZERO and BLACK_IS_ZERO defined
-		#endif
 
 		#define WBYTE 0xFF
 
 
 	#endif
 
-	#ifdef WHITE_IS_ZERO
-		#ifdef BLACK_IS_ZERO
-		#	error Both WHITE_IS_ZERO and BLACK_IS_ZERO defined
-		#endif
-		#define WBYTE 0x00
-
-			(                                                        \
-				(left_byte(ww)) 	? 												\
-					first_bit1_pos( left_byte(ww) )   						\
-					: 8+first_bit1_pos( right_byte(ww)  					\
-			)
-
-	#endif
 
 	#ifndef BLACK_IS_ZERO
-	#	ifndef WHITE_IS_ZERO
 	#		error Neither WHITE_IS_ZERO nor BLACK_IS_ZERO defined
-	#	endif
 	#endif
 
 

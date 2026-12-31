@@ -61,7 +61,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /*----------------------------------------------------------------------*/
 
 
-
   #include <stdlib.h>
   #include <string.h>
 
@@ -76,10 +75,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "stickstate.h"
 
 /*......................................................................*/
-#ifdef	MKPRINT_ENABLE				// MK OTLADKA Variables
-extern uint16_t	mkm1, mkm2;
-extern uint16_t	mkma, mkmb, mkmc, mkmd;
-#endif
 /*......................................................................*/
 #define MIN_ADD_DIS  10		/* max discrim for adding '(',')','!'	*/
 #define MAX_ADD_DIS  30		/* max discrim for adding '╨','1'	*/

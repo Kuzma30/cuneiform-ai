@@ -61,26 +61,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <memory>
 #include <vector>
 
-#ifdef DEMO
-  struct h_knot; using KNOT = h_knot;
-  struct h_knot { KNOT *next,*back; };
-  typedef struct {int i;} PAR;
-  typedef struct {int i;} STAT_STR;
-  typedef struct {STAT_STR *stat_str; int dx_col,dy_col,dsym_col,dy_Low,dy_Upp;} STAT_COL;
-  typedef int (*FUN_POMP)(void);
-  typedef void (*FUN_MESS)(uint16_t wPar,DWORD lPar);
-  typedef struct hSTRET
-  { short xn,xk,yn,yk;
-    float k;
-    short thickness;
-    float angle;
-    uchar FeatOrient;
-    uchar TypeLine;
-    short LenShadow;
-  } STRET;
-  typedef struct { KNOT ***beg_as; KNOT *beg_free;
-         int kx,ky,dx,dy,xmin,ymin; BOUND *bnd; } AS;
-#endif
 // Many small blocks freed all together (the segmented address space of the
 // 16-bit original): handed out back to back from segments of SIZE_SEGL
 // bytes, more segments taken as needed (InitSubAlloc, Submalloc,
@@ -136,7 +116,6 @@ typedef struct hLINE_APRIOR
   LINE_INTRVL *Line;//[Num] - массивы интервалов V- или H-линий
 } LINE_APRIOR;
 //---Набор символов графы!!!ADD XOR и т.п.!!!
-#ifndef DEMO
 typedef struct hCONTENT
 {
 	uint Digit:1,      //цифра
@@ -153,7 +132,6 @@ typedef struct hCONTENT
   uchar *SpecSymb;    //здесь перечислены в форме С-строки возможные отдельные
                      //коды или NULL
 } CONTENT;
-#endif
 inline constexpr auto IN_NO = -30000;
 //Содержимое графы
 inline constexpr auto ALG_BEG = 0;
@@ -170,7 +148,6 @@ inline constexpr auto HIER_H = 5;
 
 inline constexpr auto INDEF = -32000;
 
-#ifndef DEMO
 typedef struct hINF_CELL
 {
 	CONTENT Content;
@@ -187,7 +164,6 @@ typedef struct hINF_CELL
                   //граф, CONTENT которых=DIGIT
   buf:3;          //резерв
 } INF_CELL;
-#endif
 
 typedef struct hPAR_TABL
 {

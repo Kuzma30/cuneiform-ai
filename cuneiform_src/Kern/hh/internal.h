@@ -89,22 +89,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
       #include <string.h>
    #endif
 
-   #ifdef __BORLANDC__
-   #else
-   #endif
 
    #if defined( PPS_WIN ) || defined( PPS_WIN32 )
-      #ifdef __BORLANDC__
-      #  ifndef __WINDOWS_H
-      #        include <windows.h>     // 16 bit, borland assumed
-      #  endif
-      #else //  assumed 32 bit && VC
       #  ifndef _WINDOWS_
 
 
       #     include "win_mini.h"
       #  endif
-      #endif
    #endif
 
    #ifndef __GLOBUS_H
@@ -119,7 +110,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    #define CONSOLE   stdConsole
 
    #include<assert.h>
-
 
 
    #ifndef __XMACROS_H

@@ -70,9 +70,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 // для скидывания с мозгов в файл
-#ifdef RLING_DUMP
-  #include "PumaMemoryToFileDumper.h"
-#endif
 
 #include <fcntl.h>
 #include <sys/stat.h>
@@ -346,17 +343,6 @@ Bool32 SpellChecker::CheckED(void *pEDPool, void * pEDOutPool, uint32_t wEDPoolS
 		rl_ed.ED_out_end    = m_EDOutPool.data();
 		rl_ed.ED_out_bound  = m_EDOutPool.data() + m_EDOutPool.size();
 		////////////////////////////////////////////////////////////////
-#ifdef RLING_DUMP
-
-#ifndef RLING_SECONDARY
-		PumaMemoryToFileDumper    EDDump("rling.ed.dmp");
-#else
-		PumaMemoryToFileDumper    EDDump("rlings.ed.dmp");
-#endif
-
-		EDDump.AddDump(m_LastEDPool, m_LastEDPoolSize);
-		EDDump.EndDump();
-#endif
 		////////////////////////////////////////////////////////////////
 		try
 		{

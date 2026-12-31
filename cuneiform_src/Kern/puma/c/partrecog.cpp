@@ -66,10 +66,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ligas.h"		// 12.06.2002 E.P.
 
 
-#ifdef _USE_REF_    // Nick 23.05.2001
- #include "ref.h"
-#endif
-
 #ifdef _DEBUG
 #pragma warning(disable:4273)
 #endif
@@ -215,32 +211,9 @@ static Bool32 RecognizeStringsPass1(void)
 				break;
 			}
 
-#ifdef _USE_REF_    // Nick 23.05.2001
-			{
-             int32_t numFind = 0;
-			 REF_findEtaz(lin_in, lin_out, &numFind);
-               // есть формулы ?
-			 if( numFind > 0 )
-			 {
-				 // новое число строк
-				 count = CSTR_GetMaxNumber();
-
-				 CSTR_DeleteLine( lin_out );
-
-				 // изменить номер текущей строки
-				 RSTR_ChangeLineNumber(-1);
-				 // перераспознать строку
-				 i--;
-			 }
-			}
-#endif
 		}
 	}
 
-#ifdef _USE_REF_    // Nick 23.05.2001
-	// попробуем найти куски формул
-	REF_unionEtaz();
-#endif
 
 	if(rc)
 	{

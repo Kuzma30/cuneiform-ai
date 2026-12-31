@@ -83,7 +83,6 @@ void   make_all_cuts( void);
 void   make_all_glues(void);
 
 
-
 // OLEG
 static void clear_up_spec(void)
 {
@@ -493,7 +492,6 @@ static int16_t badvertProjectionTM (cell *predcessor, cell *successor,
 }
 
 
-
 static int16_t create_new_bas (cell *first, int16_t cmps)
 {
   cell *c;
@@ -591,7 +589,6 @@ static int16_t create_new_bas (cell *first, int16_t cmps)
 }
 
 
-
 // T or M is not found: (1) *T*, no M,    (2) *M*, no T
 static uchar guess_TM(uchar TM_found, int16_t Tprob, int16_t Mprob, cell *&tc, cell *&fc, uchar &confidence)
 {
@@ -650,15 +647,11 @@ static uchar guess_TM(uchar TM_found, int16_t Tprob, int16_t Mprob, cell *&tc, c
 // Check the sublist for TradeMark. tc: T, fc: M
 static uchar find_TM(int16_t strange_disposition, int16_t shift, int16_t chkTM,
 		     cell *&tc, cell *&fc, uchar &confidence
-#ifdef UP_DIGITS
-		     , uchar &all_digits
-#endif
 		    )
 {
 	cell *c;
 	int16_t i, j, max_v, Tprob=0, Mprob=0;
 	uchar let, TM_found=0;
-
 
 
 	// Check series of recognized letters
@@ -684,28 +677,6 @@ static uchar find_TM(int16_t strange_disposition, int16_t shift, int16_t chkTM,
 		 }
 #endif
 
-#ifdef UP_DIGITS
-	if (chkTM)
-		 {
-			while ( (c=c->nextl) &&	c->next) // check for digits
-				{
-					if (is_dig(c->vers[0].let) && c->vers[0].prob>MIN_DIGIT_PROB)
-							continue;
-					else
-						 {
-							all_digits=0;
-							break;
-						}
-				}
-			if (all_digits)
-				{
-					 TM_found=DIGITS64;
-					 init_sublist(2);  // delete old cells
-					 return TM_found;
-				}
-			c=cell_f();
-		 }
-#endif
 
   while ( (c=c->nextl) && c->next) // check for T in TradeMark
 	{
@@ -767,7 +738,6 @@ static uchar find_TM(int16_t strange_disposition, int16_t shift, int16_t chkTM,
 	     Mprob += fc->vers[j].prob;
 	   }
       }
-
 
 
   if (TM_found!=3)
@@ -866,9 +836,6 @@ static int16_t try_TM (cell **first_cell_ptr, int16_t num)
 	       TM_found=0, components_may_be_modified=0,
 				 confidence=MAX_TM_CONFID,
 				 chkTM;
-#ifdef UP_DIGITS
-	uchar	all_digits=1;
-#endif
 
 	if (num<0)
 	   {
@@ -963,9 +930,6 @@ static int16_t try_TM (cell **first_cell_ptr, int16_t num)
 		for (;;)
 		{
 			TM_found=find_TM(strange_disposition,shift,chkTM,tc,fc,confidence
-#ifdef UP_DIGITS
-					 ,all_digits
-#endif
 					);
 			if (TM_found==DIGITS64 || chkTM>=2 || (TM_found&3)==3 || TM_found==CR128)
 				break;
@@ -1268,23 +1232,6 @@ static void init_sublist (int16_t mode)   // Initialization of sublist
      }
 }
 
-
-#ifdef UP_DIGITS
-static uchar is_dig (uchar letter)
-{
-	uchar *a, digits[]={'0','1','2','3','4','5','6','7','8','9'};
-	int16_t i=0;
-
-	a=&digits[0];
-	while (i++<10)
-				{
-					if (letter==*a)
-							return 1;
-					a++;
-				}
-	return 0;
-}
-#endif // UP_DIGITS
 
 #endif // NEW_TM
 

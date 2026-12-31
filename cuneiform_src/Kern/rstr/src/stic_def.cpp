@@ -55,9 +55,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 
-
-
-
   #include <stdlib.h>
   #include <string.h>
 
@@ -72,20 +69,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "pagestate.h"
 
 /*......................................................................*/
-#ifdef	MKPRINT_ENABLE				// MK OTLADKA Variables
-extern uint16_t	mkm1, mkm2;
-extern uint16_t	mkma, mkmb, mkmc, mkmd, mkme;
-extern uint16_t	d,d0,d1,d2,d3,d4,d5,d6,d7,d8,d9,d10;
-#endif
 /*----------------------------------------------------------------------*/
-#ifdef	MKPRINT_ENABLE				// MK MACROS for PRINT:
-/*......................................................................*/
-#define	MKPRINT_BUF(n,buf)	if ((d&7)==n)  {  d0=buf[0];		\
-	d1=buf[1]; d2=buf[2]; d3=buf[3]; d4=buf[4]; d5=buf[5];		\
-	d6=buf[6]; d7=buf[7]; d8=buf[8]; d9=buf[9]; d10=buf[10];  }
-/*......................................................................*/
-/*......................................................................*/
-#endif
 /*----------------------------------------------------------------------*/
 extern	int16_t del_sticks_F_60 (cell *c);			// 05.03.1993
 /*----------------------------------------------------------------------*/
@@ -582,19 +566,6 @@ if( s>lev )
 return(0);
 }
 /*----------------------------------------------------------------------*/
-#ifdef	OLEG_abris_leap_OLD
-/* abris 'Y' hav'nt long jumps in upper zone */
-static Bool abris_leap(uchar fun[],int16_t n,int16_t width)
-{
-int16_t i;
-n>>=1;
-width>>=1;
-for(i=1;i<n;i++)
-	if( fun[i]+width<fun[i+1] )
-		return(TRUE);
-return(FALSE);
-}
-#endif
 /*----------------------------------------------------------------------*/
 /* abris 'Y' hav'nt long jumps in upper zone */		// 21.01.1993	MK
 static uint16_t abris_leap_new (uchar left[], uchar right[], int16_t n, int16_t wide)  {

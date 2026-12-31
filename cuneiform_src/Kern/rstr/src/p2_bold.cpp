@@ -92,10 +92,6 @@ static uchar SetBoldByTable(int nThick, int midThick,
 							uchar colBold, int thick,
 							int minVal, int maxVal);
 
-#ifdef _PRINT_BOLD_
- static FILE *fbold=NULL;
- static int nFile=0;
-#endif
 ///////////////////////
 constexpr auto MIN_STAT_PAGE = 5; // минимальная длина слова для
                          // оценки статистики страницы
@@ -885,8 +881,6 @@ static int CorrectBoldness(int nWord,WORDThick *wthick,WORDThick *line,WORDThick
                 return 0;
 
 
-
-#ifndef _OLD_TABL_VERSION_
 		 // если таблица -
 		 if( nCol > 0   && nCol <= MAXCOL &&
 			 nRow > 0   && nRow <= MAXROW &&
@@ -993,7 +987,6 @@ static int CorrectBoldness(int nWord,WORDThick *wthick,WORDThick *line,WORDThick
 
            // если не вышло по таблице - теперь к общей процедуре
 		 }
-#endif
 
 		if( BoundLIGHT && maxVal < BoundLIGHT)
                 {
@@ -1023,37 +1016,6 @@ static int CorrectBoldness(int nWord,WORDThick *wthick,WORDThick *line,WORDThick
                   SetAllBoldness(nWord,wthick,P2_BOLD);
                   return P2_BOLD;
                  }
-
-#ifdef _OLD_TABL_VERSION_
-		 // если таблица -
-		 // сравним с предыдущей строкой в столбце
-		 if( nCol > 0   && nCol <= MAXCOL &&
-			 nTabl >= 0 && nTabl < MAXTAB
-			)
-		 {
-			 uchar colBold = thickCol[nTabl][nCol-1].bold;
-
-			 if( thickCol[nTabl][nCol-1].maxThick > 0)
-			 {
-                  SetAllBoldness(nWord,wthick,colBold);
-                  return colBold;
-			 }
-
-             if( thickCol[nTabl][nCol-1].nThick > 0 )
-			 {
-			  int nThick = thickCol[nTabl][nCol-1].nThick;
-
-			  if( abs(line->thick-nThick) <= POROG_INTERLINE ||
-                 colBold == P2_LIGHT &&  line->thick < nThick ||
-                 colBold == P2_BOLD  &&  line->thick > nThick
-			   )
-			  {
-                  SetAllBoldness(nWord,wthick,colBold);
-                  return colBold;
-              }
-			 }
-		 }
-#endif
 
 
          if( BoundLIGHT && BoundBOLD && (BoundLIGHT == BoundBOLD) &&
@@ -1296,23 +1258,6 @@ void p2_BoldInit(int p2)
         acceptLineLight=0;
         acceptLineBold =MAXTHICK;
 
-#ifdef _PRINT_BOLD_
- if(p2 )
- {
-     fbold=fopen("mybold.txt","at");
-     nFile++;
-     if(fbold)
-         {
-             fprintf(fbold,"file %d\n",nFile);
-			 fprintf(fbold,"boundLight=%d,boundBold=%d\n",BoundLIGHT,BoundBOLD);
-			 fprintf(fbold,"pageLight=%d,pageBold=%d\n",pageLight,pageBold);
-             fclose(fbold);
-         }
- }
- else
-         fbold=NULL;
-
-#endif
 }
 //////////////////
 int p2_SetBoldLine(CSTR_line line)
@@ -1464,7 +1409,6 @@ int p2_SetBoldLine(CSTR_line line)
  PointsBoldness(CSTR_GetNext(CSTR_GetFirstRaster(line)),nWord,WordThick);
 
 
-
  if(LineThick.nLet > 20 || LineThick.nLet > 5 && !prevLettersOver(LineThick.nLet) )
  {
    int nl=0,nb=0;
@@ -1560,40 +1504,6 @@ int p2_SetBoldLine(CSTR_line line)
   }
  }
 
-#ifdef _PRINT_BOLD_
- if( status_st.p2_active )
-         fbold=fopen("mybold.txt","at");
- else
-         fbold=NULL;
-
- if(fbold)
- {
-   int ii;
-
-   for(i=0;i<nWord;i++)
-   {
-       if(WordThick[i].bold !=P2_BOLD )
-                   continue;
-
-       for(ii=0,first=WordThick[i].first; first && first!=WordThick[i].last; first=CSTR_GetNext(first),ii++ )
-           {
-                CSTR_GetCollection(first,&rv);
-                snapText[ii]=rv.Alt[0].Code;
-           }
-       snapText[ii]=0;
-       fprintf(fbold,"%s\n",snapText);
-	   if(lineAttr.tab_column)
-	   {
-		  fprintf(fbold,"tab=%d row=%d col=%d thick=%d\n",
-			  lineAttr.tab_number,lineAttr.tab_row,
-			  lineAttr.tab_column,
-			  WordThick[i].thick);
-	   }
-
-   }
-   fclose(fbold);
- }
-#endif
 
  return 1;
 }
@@ -2092,34 +2002,6 @@ static void TestColumnsThick(void)
          if( thickCol[i][j].maxThick == 0 )
 			 continue;
 
-#ifdef _OLD_TABL_VERSION_
-
-         if(pageLight==0 || pageBold==MAXTHICK)
-		 {
-           if( thickCol[i][j].minThick >= POROG_BOLD )
-			   thickCol[i][j].bold = P2_BOLD;
-		   else
-			   thickCol[i][j].bold = P2_LIGHT;
-		   continue;
-		 }
-
-		 if( thickCol[i][j].maxThick  > thickCol[i][j].minThick +  POROG_ONECOL)
-		 {
-			 thickCol[i][j].maxThick = 0;
-			 continue;
-		 }
-
-		 k=(thickCol[i][j].minThick-pageLight)-
-		  (pageBold - thickCol[i][j].maxThick);
-
-		 if( k < 0 )
-			thickCol[i][j].bold = P2_LIGHT;
-		 else if( k > 0 )
-			thickCol[i][j].bold = P2_BOLD;
-		 else  // mark - no solution
-           thickCol[i][j].maxThick = 0;
-
-#else
          if( BoundLIGHT && BoundBOLD )
 		 {
            if( thickCol[i][j].minThick >= BoundLIGHT &&  thickCol[i][j].maxThick > BoundBOLD)
@@ -2171,7 +2053,6 @@ static void TestColumnsThick(void)
 		 }
 
 		 thickCol[i][j].bold = commonBold;
-#endif
 		}
 
 	}
@@ -2402,7 +2283,6 @@ static void TestRowsThick(void)
 		 }
 
 		}  // end j - rows
-
 
 
 	}  // end i - tables

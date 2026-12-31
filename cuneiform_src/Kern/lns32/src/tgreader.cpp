@@ -147,40 +147,7 @@ void*   ImageLineReader::getLine(void)
          cur_line = line_buf.data();
          if (bFotoMetrics == 0x00)  // white is zero
 			{
-				#ifdef NO_ASM
-               int32_t* cur_dword = (int32_t*)line_buf.data();
-               int ww16 = dword_len >> 4;
-               while (ww16--)
-               {
-                  cur_dword[ 0] = ~(cur_dword[ 0]);
-                  cur_dword[ 1] = ~(cur_dword[ 1]);
-                  cur_dword[ 2] = ~(cur_dword[ 2]);
-                  cur_dword[ 3] = ~(cur_dword[ 3]);
-
-                  cur_dword[ 4] = ~(cur_dword[ 4]);
-                  cur_dword[ 5] = ~(cur_dword[ 5]);
-                  cur_dword[ 6] = ~(cur_dword[ 6]);
-                  cur_dword[ 7] = ~(cur_dword[ 7]);
-
-                  cur_dword[ 8] = ~(cur_dword[ 8]);
-                  cur_dword[ 9] = ~(cur_dword[ 9]);
-                  cur_dword[10] = ~(cur_dword[10]);
-                  cur_dword[11] = ~(cur_dword[11]);
-
-                  cur_dword[12] = ~(cur_dword[12]);
-                  cur_dword[13] = ~(cur_dword[13]);
-                  cur_dword[14] = ~(cur_dword[14]);
-                  cur_dword[15] = ~(cur_dword[15]);
-                  cur_dword +=16;
-               }
-
-               int ww__ = dword_len & 15;
-               while (ww__--)
-                  *cur_dword++ = ~(*cur_dword);
-
-				#else
 					InvertSelf(line_buf.data(), dword_len);
-				#endif
 			};
 
 		};
@@ -251,7 +218,6 @@ void*   ImageLineReader::getLine(void)
             *pp-- = 0xff;
          }
       }
-
 
 
       if (wAddX)

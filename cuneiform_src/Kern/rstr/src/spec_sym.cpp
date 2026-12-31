@@ -55,7 +55,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 
-
 /*  °°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°° */
 /*  °°                                                              °° */
 /*  °°  SPEC_SYM.C  recognize special symbols (bullet,*)  04.11.92. °° */
@@ -245,20 +244,6 @@ if( left[height-1]+right[height-1]+1==width )
 	height--;                             /* shave upper pimple     */
 filtr_bullet( left, height);
 filtr_bullet(right, height);
-#ifdef INTERSEPTOR
-filtr_shave( left, height);
-filtr_shave(right, height);
-{
-int16_t i;
-for(i=0;i<height;i++)
-  {
-  if( left[i]==0 )
-    left[i]=1;
-   if( right[i]==0 )
-    right[i]=1;
-  }
-}
-#endif
 place_limit=limit_place(left,right,height);
 
 top = c->row; bot = top + height;
@@ -566,9 +551,6 @@ static int16_t one_line_in_comp(cell *c)
  num_int = 0;                        /* number of rows with 1 interval    */
  for (line=(lnhead *)((pchar)(c->env)+c->env->lines+sizeof(int16_t));
 	(ll=line->lth)>0; line=(lnhead *)((pchar)line+ll))
-#ifdef INTERSEPTOR
-  if( line->h>1 )
-#endif
  for( h=line->h,i=0, inter=(interval *)((pchar)line+sizeof(lnhead));
 	i<h;i++,inter++)             /* one line                          */
 	{

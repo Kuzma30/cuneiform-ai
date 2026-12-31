@@ -117,15 +117,11 @@ void MarkLineType (void *vLine, Bool Hori, Bool ContWarn)
 		pLine->Type |= RLT_LT_Kosaya;
 		if (ContWarn)
 		{
-          #ifdef Almi
-          #endif
 			if (Hori)
 			{
 				if (pLine->Skew < 0)
 				{
 					pLine->Type |= RLT_LT_Vertic;
-                #ifdef Almi
-                #endif
 				}
 			}
 			else
@@ -136,8 +132,6 @@ void MarkLineType (void *vLine, Bool Hori, Bool ContWarn)
 				}
 				else
 				{
-                 #ifdef Almi
-                 #endif
 				}
 			}
 		}

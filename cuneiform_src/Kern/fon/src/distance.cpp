@@ -67,9 +67,6 @@ constexpr auto MAX_ALT = 5;
 #include <fcntl.h>
 #include <stdio.h>
 
-#ifdef _GETTIME_
-#include <time.h>
-#endif
 
 #include "minmax.h"
 #include "fon.h"
@@ -433,22 +430,6 @@ int distOne(uchar *buf, uchar *bufrazmaz, int w, int h, int bestdist,
 	int dist1, wei;
 	int w2, h2;
 
-#ifdef _USE_HALF_
-	//  на каких-то отлично, но на иных бяка
-	if( w < POROG_HALF_WIDTH || h < POROG_HALF_HEIGHT )
-	{
-		dist1 = wel->summa/wel->fill;
-
-		dist1 = -dist1;
-
-		wei = wel->weight/3; //  /10
-		w2 = w + 1;
-		h2 = h + 1;
-
-	}
-
-	else // standard
-#endif
 
 	{
 		dist1 = wel->summa / wel->fill;
@@ -474,11 +455,6 @@ int distOne(uchar *buf, uchar *bufrazmaz, int w, int h, int bestdist,
 	if (countRazmaz <= 0)
 		countRazmaz = 1;
 
-#ifdef _USE_HALF_
-	if( w < POROG_HALF_WIDTH || h < POROG_HALF_HEIGHT )
-	j= DistWeletRazmaz(bufrazmaz,(w>>3)+1,w+1,h+1,wel,x,y,(bestdist-dist-1)*countRazmaz,wei);
-	else
-#endif
 
 	j = DistWeletRazmaz(bufrazmaz, (w2 + 7) >> 3, w2, h2, wel, x, y, (bestdist
 			- dist - 1) * countRazmaz, wei);
@@ -775,11 +751,6 @@ int16_t RecogClu(uchar *rast, int16_t xbyte, int16_t xbit, int16_t yrow, RECRESU
 		b1[rbyte - 1] &= hvost;
 	}
 
-#ifdef _USE_HALF_
-	if( xbit < POROG_HALF_WIDTH || yrow < POROG_HALF_HEIGHT )
-	RazmazHalf(buf,bufrazmaz,xbit,yrow);
-	else
-#endif
 	Razmaz2(buf, bufrazmaz, xbit, yrow, 0, POROG_ANGLES);
 	clear_after(bufrazmaz, xbit, yrow);
 
@@ -792,39 +763,6 @@ int16_t RecogClu(uchar *rast, int16_t xbyte, int16_t xbit, int16_t yrow, RECRESU
 	i = LookBestClusters(xbit, yrow, buf, bufrazmaz, numWel, porog, wl, recres,
 			maxNames, nInCTB, col, row, countRazmaz);
 
-#ifdef CHECK_EQUAL
-	if( i > 1 &&
-			recres[0].prob - 3 <= recres[1].prob )
-	{
-		int CheckRaster(puchar r,uint16_t fullBytes,uint16_t w,uint16_t h,
-				welet *wel,int inBase,int let);
-		int prob0,prob1;
-		prob0= CheckRaster(buf,rbyte,xbit,yrow,wl,numWel,recres[0].name);
-		prob1= CheckRaster(buf,rbyte,xbit,yrow,wl,numWel,recres[1].name);
-		if( prob1 > prob0 )
-		{
-			RECRESULT tmpRec=recres[0];
-			recres[0]=recres[1];
-			recres[1]=tmpRec;
-
-		}
-
-		if(prob1 != prob0 )
-		{	int j=1;
-			for(;j<i;j++)
-			recres[j].prob--;
-		}
-	}
-#endif
-
-#ifdef _TEST_ADD_FAT_
-	{
-		static int AddTestRecogCollection( uchar *rast,int xbit,int yrow,
-				int num,RECRESULT *recres, welet *wl,int numWel );
-		i=AddTestRecogCollection ( buf,(int)xbit,(int)yrow,
-				i, recres, wl,(int)numWel);
-	}
-#endif
 
 	return i;
 }
@@ -847,11 +785,6 @@ int16_t CheckClu(uchar *rast, int16_t xbyte, int16_t xbit, int16_t yrow, FONBASE
 		b1[rbyte - 1] &= hvost;
 	}
 
-#ifdef _USE_HALF_
-	if( xbit < POROG_HALF_WIDTH || yrow < POROG_HALF_HEIGHT )
-	RazmazHalf(buf,bufrazmaz,xbit,yrow);
-	else
-#endif
 	Razmaz2(buf, bufrazmaz, xbit, yrow, 0, (int16_t) POROG_ANGLES);
 	clear_after(bufrazmaz, xbit, yrow);
 
@@ -863,115 +796,6 @@ int16_t CheckClu(uchar *rast, int16_t xbyte, int16_t xbit, int16_t yrow, FONBASE
 	return i;
 }
 ///////////////////////////
-#ifdef _TEST_ADD_FAT_
-
-static int DistToWeletReal(puchar r,int fullByte,int w,int h,welet * wl,
-		int xo,int yo,int porog)
-{
-	pchar curr;
-	int i,j,jj;
-	uchar cbyte,cc;
-	int rbyte;
-	int dist;
-
-	curr = wl->raster + WR_MAX_WIDTH*((WR_MAX_HEIGHT-h)/2) +
-	(WR_MAX_WIDTH-w)/2;
-	curr += xo + WR_MAX_WIDTH * yo; // variation
-
-	rbyte=(w+7)>>3;
-
-	for(i=0,dist=0; i < h;i++,curr += WR_MAX_WIDTH,r+=fullByte)
-	{
-		for(j=jj=0;j<rbyte;j++)
-		{
-			cbyte=r[j];
-			if(cbyte == 0) {jj+=8;continue;}
-
-			for(cc=128;cc;cc>>=1,jj++)
-			{
-				if( cbyte & cc )
-				{
-					if( curr[jj] < 0 )
-					dist+=2;
-				}
-				else
-				if( curr[jj] > 0 ) dist++;
-			} // end cc
-
-			if( dist > porog ) return dist;
-		} // end j
-	} // end i
-
-	return (dist);
-}
-
-///////////////////////
-static int AddTestRecogCollection( uchar *rast,int xbit,int yrow,
-		int num,RECRESULT *recres,
-		welet *wl,int numWel )
-{
-	int rbyte=(xbit+7)>>3;
-	int straf[16];
-	int iSame,i,best,j;
-	RECRESULT recTmp;
-
-	if(num <= 1)
-	return num;
-
-	if(recres[0].prob < 250)
-	return num;
-
-	if(recres[1].prob < recres[0].prob)
-	return num;
-
-	for(iSame=0,best=0;iSame<num;iSame++)
-	{
-		if(iSame >= 16)
-		break;
-		if(recres[iSame].prob < recres[0].prob)
-		break;
-		straf[iSame]= DistToWeletReal(rast,rbyte,xbit,yrow,
-				wl+recres[iSame].nClust, 0,0,100);
-		if(straf[iSame] < straf[best])
-		best=iSame;
-	}
-
-	for(i=0;i<iSame;i++)
-	{
-		straf[i]-=straf[best];
-		if(straf[i]>30)
-		straf[i]=30;
-		if(straf[i]<recres[i].prob)
-		recres[i].prob-=straf[i];
-		else
-		recres[i].prob=1;
-	}
-
-	// not optimal !!!
-	for(i=0,j=1;i<iSame-1;)
-	{
-		for(j=i+1;j<iSame;j++)
-		{
-			if(recres[i].prob < recres[j].prob)
-			{
-				recTmp=recres[i];
-				recres[i]=recres[j];
-				recres[j]=recTmp;
-				break;
-			}
-		}
-		if(j>=iSame)
-		i++;
-		// else - new recres[i]
-	}
-
-	for(i=iSame;i<num;i++)
-	recres[i].prob=MIN(recres[i].prob,recres[iSame-1].prob-1);
-
-	return num;
-}
-///////////////////
-#endif
 /////////////////
 // for handprinted recognition
 /////////////////

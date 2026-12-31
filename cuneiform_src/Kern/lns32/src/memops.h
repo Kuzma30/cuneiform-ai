@@ -58,39 +58,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define __MEMOPS_H
 #ifdef __cplusplus
 
-#if 0
-   extern "C"
-   {
-//#endif
-      // realized in 'memops.asm'
-      void CopyOR(         void*             dst,
-                           void*             src,
-                           unsigned short    dword_cnt
-                 );
-      void CopyAND(         void*             dst,
-                           void*             src,
-                           unsigned short    dword_cnt
-                 );
-
-      #undef memcpy
-      void* memcpy( void*          dst,
-                    const void*    src,
-                    unsigned int   byte_cnt
-                  );
-
-      void InvertTo( void*   dst,
-                     void*   src,
-                     unsigned short dwcnt
-                   );
-
-      void InvertSelf(  void*   dst,
-                        unsigned short dwcnt
-                     );
-   #ifdef __cplusplus
-   }
-   #endif
-
-#else // ============ NO_ASM ============
 
    #ifndef MEMOPS_INLINE
    #define MEMOPS_INLINE inline
@@ -144,7 +111,5 @@ void InvertTo(void* dst, const void* src, const unsigned short dword_cnt) {
 }
 
 
-
-#endif
 #endif
 #endif

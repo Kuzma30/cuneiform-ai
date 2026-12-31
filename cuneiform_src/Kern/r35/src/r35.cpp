@@ -132,11 +132,7 @@ typedef struct eltab
 static Bool32 r35_init(const char *, elm3x5 **, ind3x5 **);
 static Bool32 r35_close( elm3x5 **, ind3x5 **);
 thread_local static int32_t r35_cpu=0;
-#ifdef MTR_LEARN
-static r35_fnt=0x80;
-#else
 thread_local static uchar r35_fnt=0;
-#endif
 /************************************/
 /************** RECOG ***************/
 /************************************/
@@ -501,7 +497,6 @@ return 1;
 }
 
 
-
 /***********************************/
 /************** INIT ***************/
 /***********************************/
@@ -748,8 +743,6 @@ return (uchar)res;
 }
 
 
-
-
 void r35_recog_full_prn(uint16_t Im3x5[],
           VERSION v[], int32_t *nvers)
 {
@@ -815,7 +808,6 @@ tab3x5=NULL;
 header3x5=NULL;
 return ;
 }
-
 
 
 R35_FUNC(Bool32)  R35SetAlphabet(
@@ -1078,9 +1070,7 @@ return (raster->lnRasterBufSize&1) ?
 }
 
 
-
 // RECOGNIZING
-
 
 
 R35_FUNC(Bool32)  R35RecogPrintCharIm3x5(
@@ -1162,7 +1152,6 @@ return TRUE;
 }
 
 
-
 R35_FUNC(Bool32)  R35RecogPrintCharIm3x5_expert(
 			uint16_t* Im3x5,
 			RecVersions* res, Bool32 r5x3  )
@@ -1221,16 +1210,7 @@ struct  Cluster_ * next;
 //
 
 
-
-
-
-
-
-
 // end CLUSTER SECTION
-
-
-
 
 
 R35_FUNC(void)  R35SetMTR(int fnt)

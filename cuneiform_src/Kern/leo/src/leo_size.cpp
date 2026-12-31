@@ -685,9 +685,6 @@ int32_t comSizes[4], prob[4], wid, hei, pr, pr1, prop, prp;
 uchar name;
 int32_t pmin=0, pmax=255;
 
-#ifdef NO_SIZES
-return 0;
-#endif
 if( !w || !h )
     return 255;
 
@@ -819,9 +816,6 @@ return (uchar)((pr1*255)/100);  // large prop
 uchar leo_sizes_penalty( int32_t w, int32_t h)
 {
 int32_t comSizes[4], prob[4], wid, hei, pr;
-#ifdef NO_SIZES
-return 0;
-#endif
 
 
     LEO_GetCommonStat(comSizes,prob);
@@ -857,9 +851,7 @@ return 0;
         }
 
 
-
 return 0;
 }
-
 
 

@@ -364,9 +364,6 @@ FON_FUNC(int32_t) FONInit(const char *name)
 		fonbase.tablColumn[i-1]=AnalyzeTablColumn(fonbase.start,fonbase.inBase,i);
 	}
 
-#ifdef _USEDIF_
-	DiskriminatorTest();
-#endif
 
 	return fonbase.inBase;
 }
@@ -523,11 +520,6 @@ FON_FUNC(int32_t) FONRecogChar(RecRaster *recRast,RecVersions *collection,FonSpe
 
 	memset(collection,0,sizeof(RecVersions));
 
-#ifdef _OLD_LEO_
-	nInCTB=(int)specInfo;
-	nField=0;
-	specInfo=NULL;
-#else
 	if(specInfo)
 	{
 		nInCTB = specInfo->nInCTB;
@@ -545,11 +537,7 @@ FON_FUNC(int32_t) FONRecogChar(RecRaster *recRast,RecVersions *collection,FonSpe
 		col=row=-1024;
 		countRazmaz = 1;
 	}
-#endif
 
-#ifdef _NO_RECOG_
-	return 0;
-#endif
 
 	if( recRast->lnPixHeight > WR_MAX_HEIGHT-2 ||
 			xbit > WR_MAX_WIDTH -2 )
@@ -916,42 +904,6 @@ FON_FUNC(int32_t) FONGetClusterAsBW(int32_t *name,int32_t number,int32_t porog,R
 }
 ///////////////
 // test diskriminators
-#ifdef _USEDIF_
-
-#include "dif.h"
-static int DiskriminatorTest(void)
-{
-	RecRaster myRaster;
-	welet *wel;
-	int i;
-	Bool rett;
-	RecVersions collect;
-
-	for(i=0,wel=fonbase.start; i< fonbase.inBase; i++)
-	{
-		if( FONGetClusterAsBW(NULL,i,0,&myRaster) < 0 )
-		continue;
-
-		rett=DIFInit( &myRaster, TRUE, FALSE);
-		if(rett==FALSE)
-		continue;
-
-		memset(&collect,0,sizeof(RecVersions));
-		collect.lnAltCnt=1;
-		collect.Alt[0].Code=(uchar)wel->let;
-		collect.Alt[0].Prob=255;
-		rett = DIFPenaltyChar(&myRaster,&collect);
-		if(rett==FALSE)
-		continue;
-
-		if(collect.Alt[0].Prob < 250) // ??
-		wel->solid=0;
-	}
-
-	return 0;
-}
-//////////
-#endif
 ///////////////////////////////
 // temporary ? :
 //  recBounds  - massiv REC_MAX_VERS*recRast->lnPixHeight;

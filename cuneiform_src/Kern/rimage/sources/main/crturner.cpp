@@ -62,9 +62,6 @@
 #include "crimemory.h"
 #include "resource.h"
 #include "memory.h"
-#ifdef RIMAGE_DUMP_TO_FILE
-#include "PumaMemoryToFileDumper.h"
-#endif
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
@@ -683,18 +680,5 @@ Bool32 RasterTurner::Turn270GC(PCTDIB pIn, PCTDIB pOut) {
 }
 
 Bool32 RasterTurner::WriteDIBtoBMP(const char *cName, PCTDIB pDIB) {
-#ifdef RIMAGE_DUMP_TO_FILE
-	uint32_t wBMPSize = pDIB->GetDIBSize() + 14;
-	PumaMemoryToFileDumper BMPDump(cName);
-
-	BMPDump.AddDump("BM",2);
-	BMPDump.AddDump((char *)&wBMPSize,4);
-	wBMPSize = 0;
-	BMPDump.AddDump((char *)&wBMPSize,4);
-	wBMPSize = 14 + pDIB->GetHeaderSize() + pDIB->GetRGBPalleteSize();
-	BMPDump.AddDump((char *)&wBMPSize,4);
-	BMPDump.AddDump(pDIB->GetPtrToHeader(), pDIB->GetDIBSize());
-	BMPDump.EndDump();
-#endif
 	return TRUE;
 }

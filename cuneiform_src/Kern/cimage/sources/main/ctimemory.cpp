@@ -55,13 +55,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 // Для использования без CFIO.DLL
-#ifdef _NO_CFIO
-	#undef _NO_CFIO
-#endif
 /////////////////////////////////////////////////////////////////////////////////////////////////////
-#ifdef CIMAGE_USE_GLOBAL_MEM
-#include <windows.h>
-#endif
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 //
 #include "resource.h"
@@ -70,11 +64,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ctimemory.h"
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 //
-#ifndef _NO_CFIO
  #include "cfio.h"
-#else
- #define CFIO_MAX_COMMENT       48
-#endif
 thread_local static char cCommentBuffer[CFIO_MAX_COMMENT];
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 Bool32 InitCFIOInterface(Bool32 Status)
@@ -110,27 +100,11 @@ void *	CIMAGEAlloc(uint32_t stAllocateBlock)
 {
 	char * mem = NULL;
 
-#ifdef _NO_CFIO
-
-	#ifdef  CIMAGE_USE_GLOBAL_MEM
-
-		mem = (char *)GlobalAlloc(GPTR, stAllocateBlock);
-
-	#else
-
-		mem = ::new char[stAllocateBlock];
-
-	#endif
-
-	if(!mem)
-		SetReturnCode_cimage(IDS_CIMAGE_ERR_NO_MEMORY);
-#else
 	mem = (char *)CFIO_DAllocMemory(stAllocateBlock,MAF_GALL_GPTR,(char*)"CImage", (char*)cCommentBuffer);
 
 	if(!mem)
 		SetReturnCode_cimage(IDS_CIMAGE_ERR_NO_MEMORY);
 
-#endif
 
 	return mem;
 }
@@ -138,41 +112,15 @@ void *	CIMAGEAlloc(uint32_t stAllocateBlock)
 //
 void	CIMAGEFree(void * mem)
 {
-#ifdef _NO_CFIO
-
-	#ifdef  CIMAGE_USE_GLOBAL_MEM
-
-		GlobalFree(mem);
-
-	#else
-
-		::delete []	mem;
-
-	#endif
-#else
 
 	CFIO_FreeMemory(mem);
 
-#endif
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////
 //
 void *    CIMAGELock( void * mem )
 {
 	void * pMem;
-#ifdef _NO_CFIO
-
-	#ifdef  CIMAGE_USE_GLOBAL_MEM
-
-		return GlobalLock(mem);
-
-	#else
-
-		return mem;
-
-	#endif
-
-#else
 
 	pMem = CFIO_LockMemory(mem);
 
@@ -181,30 +129,15 @@ void *    CIMAGELock( void * mem )
 
 	return pMem;
 
-#endif
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////
 //
 void     CIMAGEUnlock( void * mem )
 {
-#ifdef _NO_CFIO
-
-	#ifdef  CIMAGE_USE_GLOBAL_MEM
-
-		GlobalUnlock(mem);
-
-	#else
-
-		return;
-
-	#endif
-
-#else
 
 	CFIO_UnlockMemory(mem);
 	return;
 
-#endif
 }
 /////////////////////////////////////////////////////////////////////////////////////////
 // end of file

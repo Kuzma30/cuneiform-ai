@@ -87,11 +87,7 @@ constexpr auto POROG_VERYGOOD = 250; // for clusters weight 1
 
 constexpr auto POROG_360 = 220; //  можно взять из 3,6,0 как букву
 
-#ifdef _MAIN_LINGVO_
- #define LINGVO_COUNT    128
-#else
  #define LINGVO_COUNT    1
-#endif
 
 constexpr auto MAXFONT = 8;
 constexpr auto UNRECOG_SYMBOL = '~';
@@ -1166,12 +1162,6 @@ int FindBestClusters(int numSymbol,int numCluster,Nraster_header *rh,
 	}
  }    // TEST_FILL_ALL
 
-#ifdef _TEST_ITALIC_SERIF_
- {
-  TestItSeBoldCluster(numCluster, infoCluster,
-				 bSize,lSize, maxCluster, NULL,NULL);
- }
-#endif
 
 	// fill results addToFont- count added symbols
 	if(countFont < MAXFONT )
@@ -1290,16 +1280,6 @@ int FindBestClusters(int numSymbol,int numCluster,Nraster_header *rh,
 				  maxCluster, 1, fifi );
 		}
 
-#ifdef _TEST_ITALIC_SERIF_
-		if( newFont < MAXFONT )
-		{
-
-         TestItSeBoldCluster(numCluster, infoCluster,
-				 fontField[newFont].sBig,fontField[newFont].sLit,
-				 maxCluster, fifi,
-				 newFont < countFont? fontField+newFont:NULL);
-		}
-#endif
 
 	// fill results
 		for(i=0,addToFont=0;i<256;i++)
@@ -1397,47 +1377,6 @@ int FindBestClusters(int numSymbol,int numCluster,Nraster_header *rh,
 	}
 
 
-#ifdef _OUT_COUNT_FONT_
-  {
-	  FILE *fin=fopen(".\\tmp\\name_tif.tmp","rt");
-	  char name[256];
-	  int  len,jj,i1;
-	  uint32_t ii;
-
-	  if(fin != NULL)
-	  {
-		  memset(name,0,256);
-          len=fread(name,1,256,fin);
-		  fclose(fin);
-		  if(countFont <= 1 )
-		      fin=fopen(".\\tmp\\nick1.tmp","at");
-		  else
-			  fin=fopen(".\\tmp\\nick2.tmp","at");
-		  fprintf(fin,"%s %d\n",name,countFont);
-
-		  for(i=0;i<countFont;i++)
-		  {
-		   for(i1=0;i1<NFIELDDWORD;i1++)
-		   {
-            for(ii=1,jj=1;jj<=32;ii<<=1,jj++)
-				if(ii & fontField[i][i1].field)
-					fprintf(fin," %d",i1*32+ii);
-		   }
-           fprintf(fin,"\n");
-		  }
-		  fclose(fin);
-
-#ifdef _SAVE_CTB_
-          for(--len;len>=0;len--)
-			  if( name[len]=='\\' || name[len] == ':')
-				  break;
-          CTB_copy(name+len+1,".\\tmp\\ct999999");
-#endif
-	  }
-
-  }
-#endif
-
   	return countFont;
 }
 /////////////////////////
@@ -1496,10 +1435,6 @@ static int MultiAnalyzeInfo(int numCluster,InfoCluster *infoC,
      if( metkaGood[j] < POROG_PROB_GOOD )
 		 {metkaGood[j]=0; continue;}
 
-#ifdef _SPEC_DVA_
-	 if( infoC[j].count <= 2 && metkaGood[j] < POROG_GOOD_DVA )
-		 {metkaGood[j]=0; continue;}
-#endif
 
 	 if(infoC[j].count <= 1  && (metkaGood[j] < POROG_VERYGOOD ||
 		 infoC[j].let < '0' || infoC[j].let>'9' && infoC[j].let <'@' ||

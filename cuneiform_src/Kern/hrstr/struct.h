@@ -435,7 +435,6 @@ typedef struct baseline_struct B_LINES;
 
 //------------------------- rules -----------------------------
 //AK:  without collision when snap.dll creating
-#ifndef _SNAP_
 
 #include "compat_defs.h"
 
@@ -449,7 +448,6 @@ struct rule_struct {
 };
 typedef struct rule_struct STRLN;
 
-#endif  // _SNAP_
 //-------------------------------------------------------------
 #include "cutstr.h"
 #include "embbox.h"

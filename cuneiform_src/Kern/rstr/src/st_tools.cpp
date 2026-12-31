@@ -71,7 +71,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -96,10 +95,6 @@ static int16_t kill_version( uchar prob);
 /*......................................................................*/
 thread_local static uint16_t mkm3=0x3333,	// MK Variables
 	mkm4=0x4444, mkm5=0x5555;
-#ifdef	MKPRINT_ENABLE
-uint16_t	mkma=0xAAAA, mkmb=0xBBBB, mkmc=0xCCCC, mkmd=0xDDDD, mkme=0xEEEE;
-uint16_t	d,d0,d1,d2,d3,d4,d5,d6,d7,d8,d9,d10;	// MK OTLADKA
-#endif
 thread_local StickState sticks_st;
 /*......................................................................*/
 

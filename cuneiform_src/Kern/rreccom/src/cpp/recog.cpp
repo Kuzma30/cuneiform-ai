@@ -96,8 +96,6 @@ RRECCOM_FUNC(Bool32)  RRECCOM_Recog(CCOM_handle hCCOM, RRecComControl Control,ch
 
 	recog(hCCOM, Control.flags);
 
-#ifdef _USE_GRA_
-#endif
 	return TRUE;
 }
 /*********************************************************************************************/
