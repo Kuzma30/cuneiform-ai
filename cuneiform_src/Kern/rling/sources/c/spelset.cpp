@@ -99,6 +99,101 @@ thread_local static char trm_flag=0;  /* turns to 1 if .?! are occured    */
   static void setalt (SOBJ *, int16_t, int16_t *, LT  *);
   static void genpos (SOBJ *, int16_t, int16_t);
 
+/* What the current symbol means for the object being read: */
+enum obj_symb
+{
+	SYMB_SKIP,                        /* go to the next one                    */
+	SYMB_POS,                         /* a position of the object is complete  */
+	SYMB_END                          /* the object is over                    */
+};
+
+/***************************************************************************/
+/* The function considers the current symbol (SPQ.ns_symb) as an alternative
+   nalt of the position npos.                                              */
+/***************************************************************************/
+static obj_symb readobj_symb (SOBJ * obj, int16_t npos, int16_t * nalt)
+{
+	switch (symcode((char*)(SPQ.ns_symb)))
+	{
+	case  R_OD:
+	case  E_OD:
+	case  R_CP:
+	case  E_CP:
+	case  _DIG:
+	case  _BLK:
+		if(!*nalt)
+			trm_flag=0;
+		break;
+	case _APF:
+		if(!*nalt)
+			trm_flag=0;
+		if (!npos)
+			return SYMB_SKIP;
+		break;
+	case _SPC:
+		if (!npos || obj->pos[npos-1].orig.code==WRDDIV)
+			return SYMB_SKIP;
+		return SYMB_END;
+	case _SP1:
+	case _SP2:
+		if(!*nalt)
+			trm_flag=0;
+		if (!npos)
+			return SYMB_SKIP;
+		analspsp (obj, npos, nalt);
+		return SYMB_POS;
+	default:
+		if (analother (obj, npos, *nalt) != Ok)
+			return SYMB_END;
+	}
+
+	if (analsymb (obj, npos, nalt))
+		return SYMB_SKIP;
+	trm_flag=0;
+	return SYMB_POS;
+}
+
+/***************************************************************************/
+/* The function reads the positions of an object & their alternatives.
+   Returns No, if the object is too long and is to be skipped.             */
+/***************************************************************************/
+static int16_t readobj_pos (SOBJ * obj, int16_t * npos)
+{
+	int16_t nalt=0;                   /* curr nmb of alternative */
+
+	do
+	{
+		if (*npos == MAX_VIEW_SIZE)       /* view field is being overflowed ? */
+		{
+			if (truncobj (obj, npos))         /* truncate obj if possible         */
+				return (Ok);                    /* will be treated                  */
+			setpart_blue(obj,0,*npos);
+			return (No);
+		}
+		/* view field allowed, consider alts for current position: */
+		const obj_symb symb = readobj_symb (obj, *npos, &nalt);
+		if (symb == SYMB_END)
+			break;
+		if (symb == SYMB_POS)
+		{
+			genpos (obj, *npos, nalt);   /* generate pos info via its alts  */
+			(*npos)++;
+			nalt=0;
+		}
+	}
+	while (nextinobj(obj,(int16_t)(*npos - 1),nalt));     /* next ED-byte, may be in next line*/
+	return (Ok);
+}
+
+/***************************************************************************/
+/* The function steps to the next symbol, in the next line if need be.
+   Returns No at the end of ED-file.                                       */
+/***************************************************************************/
+static bool readobj_step (SOBJ * obj, int16_t npos)
+{
+	return next_symb(YES,NO,YES,SPQ.ns_segm,SPQ.ns_symb) || checkexline (obj, npos);
+}
+
 /* ************************************************************************ */
 /* This procedure reads object from ED-file to the obj (objstr) with
    all alternatives stored so no changes of ED-file could be done.
@@ -111,141 +206,47 @@ int16_t readobj (int16_t status,SOBJ * obj)   /* Two statuses may occur         
 				      /* the beginning of object to be read */
 
 {
-	int16_t ret;                      /* working return-flag         */
 	int16_t nobj;                     /* curr obj nmb */
-	int16_t npos=0, nalt=0;           /* curr nmb of position & alternative */
+	int16_t npos;                     /* curr nmb of position */
 
 	if (!obj->nmb)	                /* if it is the first obj:            */
-		if (!checkline ())   /* is there smth in curr line ?       */
-		{
-			if(!checkexline(obj,0))
-				goto Readno;                 /* No - end of ED-file (empty)        */
-		}
+		if (!checkline () && !checkexline(obj,0)) /* is there smth in curr line ? */
+			return (No);                 /* No - end of ED-file (empty)        */
 
+	for (;;)                              /* until an object is good: */
+	{
 /* ----------------- start object treatment ------------------------- */
-Begobj:
-	nobj = obj->nmb;                               /* old nmb of obj     */
-	memset (obj,0,sizeof(SOBJ));          /* obj initial state  */
-	npos = 0;
-	nalt = 0;
-	init_specpos (obj);
-	obj->nmb = nobj;                               /* restore            */
-	obj->tif_ref.symb=(char*)(SPQ.ns_symb);    /* curr SPQ.ns_symb */
-	obj->tif_ref.segm=SPQ.ns_segm;    /* curr SPQ.ns_segm */
-	/* ---------------- */
-	if (nobj)                      /* not the first obj considered :     */
-	{
-		if(trm_flag)
+		nobj = obj->nmb;                               /* old nmb of obj     */
+		memset (obj,0,sizeof(SOBJ));          /* obj initial state  */
+		npos = 0;
+		init_specpos (obj);
+		obj->nmb = nobj;                               /* restore            */
+		obj->tif_ref.symb=(char*)(SPQ.ns_symb);    /* curr SPQ.ns_symb */
+		obj->tif_ref.segm=SPQ.ns_segm;    /* curr SPQ.ns_segm */
+		/* ---------------- */
+		if (nobj)                      /* not the first obj considered :     */
 		{
-			obj->pos[npos].type |= T_STMT;      /* position - beg of sentence */
+			if(trm_flag)
+				obj->pos[npos].type |= T_STMT;      /* position - beg of sentence */
+
+			obj->pos_part_nmb=0;
+
+			if(status==S_NEWOBJ && !readobj_step (obj, npos))
+				return (No);                  /* end of ED-file                */
 		}
+		/* ---------------- step to next symb (1-st obj-symb) has been done --- */
 
+		if (!readobj_pos (obj, &npos))
+			continue;                       /* skip Bad obj (too long)       */
 
-		obj->pos_part_nmb=0;
-
-		if(status==S_NEWOBJ)
-			if (!next_symb(YES,NO,YES,SPQ.ns_segm,SPQ.ns_symb))  /* step to next symb cannot do it:     */
-				if (!checkexline (obj, npos))  /* is there smth in next line ?       */
-					goto Readno;                  /* No - end of ED-file                */
-	}
-	//#ifdef  RUS_ENG_LANG
-	//if( !multy_language )
-	//#endif
-	/* ---------------- step to next symb (1-st obj-symb) has been done --- */
-	//Allex   18.04.99
-	/*
-	if(SPQ.stack->language!=language)
-	{
-        extern trees_load_rling(void);
-
-        FlagMixedText=TRUE;
-        language=SPQ.stack->language;
-
-        trees_load_rling();
-        init_stat_dict(&SPQ.d_state);
-
-    }
-	*/
-	nalt=0;
-	/* ----------------- loop through object positions & alts: -------------- */
-	do
-	{
-		if (npos == MAX_VIEW_SIZE)
-		/* view field is being overflowed ? */
-		{                                   /* YES:                             */
-			if (truncobj (obj, &npos))        /* truncate obj if possible         */
-				goto Readok;                    /* will be treated                  */
-			else
-			{
-				setpart_blue(obj,0,npos);
-				goto Begobj;                    /* skip Bad obj (too long)          */
-			}
-		}
-		/* view field allowed, consider alts for current position: */
-		switch (symcode((char*)(SPQ.ns_symb)))
-		{
-		case  R_OD:
-		case  E_OD:
-		case  R_CP:
-		case  E_CP:
-		case  _DIG:
-		case  _BLK:
-			if(!nalt)
-				trm_flag=0;
-Analsymb:
-			if (analsymb (obj, npos, &nalt))
-				continue;
-			else
-				trm_flag=0;
+		if (trytruncobj(obj, &npos))    /* try to trunc spec symb in obj tail    */
 			break;
-		case _APF:
-			if(!nalt)
-				trm_flag=0;
-			if (!npos)
-				continue;
-			else
-				goto Analsymb;
-		case _SPC:
-			if (!npos)
-				continue;
-			if (obj->pos[npos-1].orig.code==WRDDIV)
-				continue;
-			else
-				goto Readok;
-		case _SP1:
-		case _SP2:
-			if(!nalt)
-				trm_flag=0;
-			if (!npos)
-				continue;
-			analspsp (obj, npos, &nalt);
-			break;
-		default:
-			ret=analother (obj, npos,nalt);
 
-			if (ret==Ok)
-				goto Analsymb;
-			else
-				goto Readok;
-		}
-		/* --------------------- end of switch --------------------------- */
+		/* everything has gone, skip empty object, begin next: */
+		if (!nobj && !readobj_step (obj, npos)) /* not 1-st obj => regular read  */
+			return (No);                    /* end of ED-file                */
+	}
 
-		genpos (obj, npos, nalt);           /* generate pos info via its alts  */
-		npos++;
-		nalt=0;
-	}
-	while (nextinobj(obj,(int16_t)(npos - 1),(int16_t)(nalt)));     /* next ED-byte, may be in next line*/
-	/* ----------------------- end of do-loop ------------------------------- */
-Readok:
-	if (!trytruncobj(obj, &npos))     /* try to trunc spec symb in obj tail    */
-	{                  /* everything has gone, skip empty object, begin next: */
-		if (nobj)                       /* not 1-st obj => regular read       */
-			goto Begobj;
-		if (!next_symb(YES,NO,YES,SPQ.ns_segm,SPQ.ns_symb))  /* step to next symb  cannot do it:     */
-			if (!checkexline (obj, npos))  /* is there smth in next line ?       */
-				goto Readno;                  /* No - end of ED-file                */
-		goto Begobj;
-	}
 	obj->pos_part_nmb++;              /* EOobj is the last part end position:  */
 	obj->pos_part[obj->pos_part_nmb]=npos; /* last part end position           */
 	obj->nmb=nobj+1;                  /* nmb of obj read + 1                   */
@@ -253,8 +254,6 @@ Readok:
 	AddAcsentGrps(obj);
 	*/
 	return (Ok);                      /* Ok: object exists & may be considered */
-Readno:
-	return (No);                      /* no more objects exist, end of ED-file */
 }
 
 /* ------------------------------------------------------------------ */
@@ -480,28 +479,26 @@ int16_t truncobj (SOBJ * obj, int16_t * npos)
 
 {
  if (!(obj->pos_part_nmb))         /* is any object partitioning ?        */
-  { int16_t i;                   /* No 		                  */
-   for(i=MAX_VIEW_SIZE-1;i;i--)
-    if(symcode((char *)&(obj->pos[i].orig))==E_DL)
-      { *npos=i;
-       goto Restore;
-      };
- /*  obj->type |= T_BAD;          too long obj                        */
-   return (No);                    /* should be skipped                   */
+  {                                /* No: cut at the last delimiter       */
+   int16_t i=MAX_VIEW_SIZE-1;
+   while(i && symcode((char *)&(obj->pos[i].orig))!=E_DL)
+    i--;
+   if(!i)
+    return (No);                   /* should be skipped                   */
+   *npos=i;
   }
  else                              /* partitioning => obj can be truncated*/
   {
    *npos=obj->pos_part[obj->pos_part_nmb];   /*last part beg will be EOobj*/
    obj->pos_part_nmb--;                      /* there will be 1 part less */
-Restore:
-   SPQ.ns_segm = obj->pos[*npos].tif_ref.segm; /* restore ED point          */
-   SPQ.ns_symb = (uchar*)(obj->pos[*npos].tif_ref.symb); /*    -- " --                */
-   if(symcode((char*)(SPQ.ns_symb))==E_DL)
-      while(!(((LT  *)SPQ.ns_symb)->attr&EOLIST))
-	 next_symb(YES,NO,YES,SPQ.ns_segm,SPQ.ns_symb);
-   return (Ok);                              /* truncation Ok             */
   }
 
+ SPQ.ns_segm = obj->pos[*npos].tif_ref.segm; /* restore ED point          */
+ SPQ.ns_symb = (uchar*)(obj->pos[*npos].tif_ref.symb); /*    -- " --                */
+ if(symcode((char*)(SPQ.ns_symb))==E_DL)
+    while(!(((LT  *)SPQ.ns_symb)->attr&EOLIST))
+	 next_symb(YES,NO,YES,SPQ.ns_segm,SPQ.ns_symb);
+ return (Ok);                              /* truncation Ok             */
 }
 
 /***********************************************************************/
@@ -525,55 +522,27 @@ int16_t nextinobj (SOBJ * obj, int16_t npos, int16_t nalt)
 
 	if (next_symb(YES,NO,YES,SPQ.ns_segm,SPQ.ns_symb))  /* next byte in ED-line */
 	{                                              /* is found             */
-
-		// 11-23-93 06:16pm, Mike : DASH problem ...
-		//#ifdef S_COMMENTS
-		if(!nalt && npos>=0)     /* Lepik; npos -1: no position read yet */
-		{	/* if the last symb is dash => it is not hyphen: */
-			if( (obj->pos[npos].orig.code==WRDDIV) &&
-			    (!(obj->pos[npos].type_sp & T_HYPHEN)) )
-				goto No_nextinobj;                  /* yes, it is obj boundary      */
-		}
-		//#else
-		//   nalt++;                /* Zatichka for WATCOM */
-		//#endif
-		// 11-23-93 06:16pm, Mike end
-		goto Ok_nextinobj;                    /* obj continues - Ok           */
+		/* if the last symb is dash and not hyphen, it is obj boundary;
+		   Lepik; npos -1: no position read yet */
+		if(!( !nalt && npos>=0 &&
+		      obj->pos[npos].orig.code==WRDDIV &&
+		      !(obj->pos[npos].type_sp & T_HYPHEN) ))
+			return (Ok);                /* object continues                     */
 	}
-	else                                        /* not found:               */
-		if (npos > 0)                                  /* is it not 1-st obj-pos ? */
-			if(obj->pos[npos].orig.code==WRDDIV)      /* the last position ='-' ? */
-			{                               /* yes: it is suspected to be hyphen */
-				if (!checkexline (obj, (int16_t)(npos+1)))/* is there smth in next line ?      */
-					goto No_nextinobj;            /* No - end of ED-file               */
-				else		            /* smth in new line after '-' => hyphen */
-				{
-					/*???
-					if (obj->type_sp & T_HYPHEN)
-					goto No_nextinobj;
-					???*/
-					/* else */                      /* No  - 1-st hyphen :                */
-					{
-						obj->pos[npos].type_sp |= T_HYPHEN; /* hyphen flag for npos        */
-						/*???
-						obj->type_sp |= T_HYPHEN;
-						obj->pos_hyphen=npos;
-						???*/
-						/* hyphen is part delimiter :         */
-						obj->pos_part_nmb++;         /* one part more                      */
-						obj->pos_part[obj->pos_part_nmb]=npos; /* store part pos           */
-						goto Ok_nextinobj;           /* object continues                   */
-					}
-				}
-			}
+	else if (npos > 0 &&                      /* not found; is it not 1-st obj-pos ? */
+		 obj->pos[npos].orig.code==WRDDIV && /* the last position ='-' ?          */
+		 checkexline (obj, (int16_t)(npos+1)))/* is there smth in next line ?     */
+	{                               /* smth in new line after '-' => hyphen */
+		obj->pos[npos].type_sp |= T_HYPHEN; /* hyphen flag for npos        */
+		/* hyphen is part delimiter :         */
+		obj->pos_part_nmb++;         /* one part more                      */
+		obj->pos_part[obj->pos_part_nmb]=npos; /* store part pos           */
+		return (Ok);                 /* object continues                   */
+	}
 
-No_nextinobj:                       /* EOobj, restore ED-file last point: */
- SPQ.ns_symb=(uchar*)(symb);
- SPQ.ns_segm=segm;
- return (No);                       /* EOobj                              */
-Ok_nextinobj:
- return (Ok);                       /* object continues                   */
-
+	SPQ.ns_symb=(uchar*)(symb);         /* EOobj, restore ED-file last point: */
+	SPQ.ns_segm=segm;
+	return (No);
 }
 
 /***********************************************************************/
@@ -584,20 +553,12 @@ Ok_nextinobj:
 int16_t trytruncobj (SOBJ * obj, int16_t * npos)
 
 {
- int16_t i=0;
+ int16_t i;
  char  * symb;                /* variables to save ED-file last point */
  struct segm  * segm;
 
  symb=(char*)(SPQ.ns_symb);
  segm=SPQ.ns_segm;
-
- if (!(*npos))                    /* I'm trying to catch my tail */
-  goto No_trytrunc;               /* Obj is already empty        */
-/* ????
-  {
-   return (No);
-  }
-???? */
 
  for (i=(*npos)-1; i>=0; i--)
   {
@@ -609,40 +570,28 @@ int16_t trytruncobj (SOBJ * obj, int16_t * npos)
      case  R_CP:                  /* Russian capital letter                */
      case  E_CP:                  /* English capital letter                */
      case _DIG:                   /* Digital ASCII-symbol                  */
-      goto Ok_trytrunc;           /* nothing truncated, Ok                 */
      case _BLK:                   /* unrecognized symbol                   */
-      goto Ok_trytrunc;           /* nothing truncated, Ok                 */
+      *npos=i+1;                  /* last pos after good       */
+      SPQ.ns_segm = segm;         /* restore ED point          */
+      SPQ.ns_symb = (uchar*)(symb);
+      return (Ok);                /* smth remained */
 
      /* ----------- here what is to be truncated : ---------------- */
-     case _APF:          /* ??? now is not considered, always truncated:  */
-      break;
-     case _WDV:          /* dash cannot be tail, but is it hyphen ?       */
-      if (!(obj->pos_part[obj->pos_part_nmb]==i))
-       break;            /* not hyphen => trunc without pos_part_nmb change */
+     case _WDV:          /* dash cannot be tail, but it may be hyphen     */
      case _SP1:          /* suspected space, kind 1      */
      case _SP2:          /* suspected space, kind 2      */
       if (obj->pos_part[obj->pos_part_nmb]==i)
        obj->pos_part_nmb--;  /* one part less                              */
       break;
 
-     /* --------------- other symbols analysis : --------------- */
-     default:            /* other symbols are truncated :                  */
+     default:            /* apostrophe & other symbols are truncated :     */
       break;
     }
    segm = obj->pos[i].tif_ref.segm;       /* store ED point          */
    symb = obj->pos[i].tif_ref.symb;       /*  -- " --                */
-
   }
 
-No_trytrunc:
  return (No);                       /* empty object  */
-
-Ok_trytrunc:
- *npos=i+1;                            /* last pos after good       */
- SPQ.ns_segm = segm;                     /* restore ED point          */
- SPQ.ns_symb = (uchar*)(symb);                     /*    -- " --                */
- return (Ok);                     /* smth remained */
-
 }
 
 /***********************************************************************/
@@ -836,16 +785,14 @@ int16_t setpart (SOBJ * obj, SPART part[])
  int16_t i, j, k;
 
  if (obj->type_art & (T_REPL|T_GC|T_BRK)) /* always reset when part was changed */
-  {
-   obj->part_max--;               /* new part index                         */
-   goto Setpart_new;
+  obj->part_max--;                /* new part index                         */
+ else if (findpart(obj, part, obj->part_beg, obj->part_end, &i))
+  {                               /* part found                             */
+   obj->part = &(part[i]);/* ref to part under treatment                    */
+   obj->part_nmb= i;      /* and the part index                             */
+   return (Ok);
   }
- if (obj->part_max == 0)          /* 1-st part is being constructed ?       */
-  goto Setpart_new;               /* yes                                    */
- if (findpart(obj, part, obj->part_beg, obj->part_end, &i))
-  goto Setpart_old;               /* part found                             */
 
-Setpart_new:
  if ( !(obj->part_max < MAX_PARTS) )
   return (No);           /* part not found in part-buff & buff overflowed   */
  i = obj->part_max;      /* new part index                                  */
@@ -869,7 +816,6 @@ Setpart_new:
   }
  part[i].lth=k-1;            /* length of part                              */
  if (genpart (obj))          /* successful generation ?                     */
-Setpart_old:
   {
    obj->part = &(part[i]);/* ref to part under treatment                    */
    obj->part_nmb= i;      /* and the part index                             */

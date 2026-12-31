@@ -191,6 +191,20 @@ int16_t outobj (SOBJ * obj, SPART * part)
 }
 
 /***********************************************************************/
+/* Is the suspected space obj->pos[pi] to be deleted, so that the letters
+   around it come together ?                                           */
+/***********************************************************************/
+static bool outpart_glue (SOBJ * obj, SPART * part, int16_t pi)
+{
+ if (pi==part->beg)                /* 1-st part pos: sure parts' delimiter, */
+  return false;                    /* already replaced by ' ' (outobj)      */
+ if (!(part->word->type & (T_LOW|T_CAP)) || part->word->voc_kind >= 4)
+  return false;
+ return !( (pi && (obj->pos[pi-1].alt[0].type & T_DELIM)) ||
+           (pi+1 != part->end && (obj->pos[pi+1].alt[0].type & T_DELIM)) );
+}
+
+/***********************************************************************/
 /* This procedure outputs a part of obj to ED-file.
    All changes of ED-file within the part are being considered and done
 								       */
@@ -208,67 +222,49 @@ int16_t outobj (SOBJ * obj, SPART * part)
       (!(part->word->type_art & (T_ALTS|T_REPL|T_GC|T_BRK))) /* and no arts      */
     &&(!(part->type_sp  & (T_SP1|T_SP2|T_BLANK))) /* and no spsp or blanks */
     )
-  {
-   goto Outpart_ok;                         /* the whole part not changed */
-  }
+  return (Ok);                             /* the whole part not changed */
 
  for (pa=0, pi= part->beg;  pi<part->end;  pi++)
   {
    if (obj->pos[pi].type_sp & T_HYPHEN)            /* hyphen ?             */
-    goto Outpart_skip;				   /* Yes, skip it         */
+    continue;                                      /* Yes, skip it         */
    if (obj->pos[pi].type_sp & (T_SP1|T_SP2))       /* spsp1 or spsp2-pos ? */
     {
-     if (pi==part->beg)                            /* 1-st part pos ?      */
-/*   outpos_repl (obj, pi, ' '); */           /* sure parts' delimiter*/
-       goto Outpart_skip;               /* already replaced by ' ' (outobj) */
-     else                                          /* No - delete inter-sp */
-      if(part ->word ->  type & (T_LOW|T_CAP))
-       {
-         if ( part ->word -> voc_kind >= 4)  goto Outpart_skip;
-         if(
-            ((pi) && ( obj->pos[pi-1].alt[0].type & T_DELIM))   ||
-            ((pi+1 != part ->end)&& (obj->pos[pi+1].alt[0].type & T_DELIM))
-           )  goto Outpart_skip;
-         else
-          goto Outpart_del;                            /* delete it            */
-       }
-      else
-	goto Outpart_skip;
+     if (outpart_glue (obj, part, pi))
+      outpos_del (obj, pi);                        /* delete inter-sp      */
+     continue;
     }
 				/* No hyphens & spsp, process regular symb:*/
    arti = part->art[pa+pa_x]; /* + pa_x --- Lepik ( crash in crsh39) 10/29/92 08:53pm
                                  id of artificial change                 */
-   if (!(arti))                 /* ordinary (not artificial) change ?      */
-    goto Outpart_chkact;        /* Yes, only one-to-one change may occure  */
 #ifdef ART
-				/* Artificial change takes place:          */
+   if (arti)
+    {                           /* Artificial change takes place:          */
 				/* --------------------------------------- */
 
-   ai = part->word->altn[pa+pa_x]; /* alt ind for 1-st pos of art-change   */
-   if (artbase[arti].objts1 & T_BLANK)/* repl by blank=> alt from spec pos */
-    outpos_repl_bl (obj, part, pi, ai);
-   else                         /* not blank => repl from artbase          */
-    outpos_repl (obj, pi, artbase[arti].obj1);
-   if (!(artbase[arti].sr2))    /* two-pos source ?                        */
-    {                           /* No: 1=>1 or 1=>2 is possible            */
-     if (artbase[arti].obj2)    /* two-pos obj ?                           */
-      {                     	/* Yes                                     */
-       pa_x++;                  /* shift in object-pos-s                   */
-       ai = part->word->altn[pa+pa_x]; /*alt ind for 1-st pos of art-change*/
-       {int16_t ret;
-	if (artbase[arti].objts2 & T_BLANK)/* ins blank=> alt from spec pos */
-	 ret=outpos_ins_bl (obj, part, pi, ai);
-	else                     /* not blank => insert from artbase        */
-	 ret=outpos_ins (obj, pi, artbase[arti].obj2);
-	if(ret==NO) obj->pos[pi].lt->attr&=EOLIST;
-       }
+     ai = part->word->altn[pa+pa_x]; /* alt ind for 1-st pos of art-change   */
+     if (artbase[arti].objts1 & T_BLANK)/* repl by blank=> alt from spec pos */
+      outpos_repl_bl (obj, part, pi, ai);
+     else                         /* not blank => repl from artbase          */
+      outpos_repl (obj, pi, artbase[arti].obj1);
+     pa++;                        /* next nmb of part orig pos               */
+     if (!(artbase[arti].sr2))    /* two-pos source ?                        */
+      {                           /* No: 1=>1 or 1=>2 is possible            */
+       if (artbase[arti].obj2)    /* two-pos obj ?                           */
+        {                         /* Yes                                     */
+         int16_t ret;
+         ai = part->word->altn[pa+pa_x]; /*alt ind for 2-nd pos of art-change*/
+         pa_x++;                  /* shift in object-pos-s                   */
+         if (artbase[arti].objts2 & T_BLANK)/* ins blank=> alt from spec pos */
+          ret=outpos_ins_bl (obj, part, pi, ai);
+         else                     /* not blank => insert from artbase        */
+          ret=outpos_ins (obj, pi, artbase[arti].obj2);
+         if(ret==NO) obj->pos[pi].lt->attr&=EOLIST;
+        }
+       continue;
       }
-     pa++;                      /* next nmb of part orig pos               */
-     continue;
-    }
-   else                         /* two-positional source of change:        */
-    {			        /* 2=>1 or 2=>2 is possible                */
-     pa++;                      /* next nmb of part orig pos               */
+				/* two-positional source of change:        */
+			        /* 2=>1 or 2=>2 is possible                */
      do                         /* skip this & all next spsp & hyphen pos-s*/
       {
        pi++;
@@ -282,8 +278,7 @@ int16_t outobj (SOBJ * obj, SPART * part)
      if (!(artbase[arti].obj2)) /* two-pos obj ?                           */
       {       			/* No - del 2-nd pos                       */
        pa_x--;                  /* back shift in object pos-s              */
-       pa++;                    /* skip the pos deleted                    */
-       goto Outpart_del;        /* del 2-nd pos                            */
+       outpos_del (obj, pi);
       }
      else
       {                     	/* Yes                                     */
@@ -293,37 +288,23 @@ int16_t outobj (SOBJ * obj, SPART * part)
        else                          /* not blank => repl from artbase     */
 	outpos_repl (obj, pi, artbase[arti].obj2);
       }
-     goto Outpart_next;
+     pa++;                      /* next pos in original part->posn[]       */
+     continue;
     }
-		  /* END OF #ifdef ART */
 #endif
-
-Outpart_chkact:
+				/* ordinary (not artificial) change:       */
+				/* only one-to-one change may occure       */
    ai = part->word->altn[pa+pa_x]; /* alt nmb                              */
    if ( (obj->pos[pi].type_sp & T_BLANK)
       &&(!(obj->pos[pi].type_sp & T_MYBLANK))
       )                         /* original blank =>                       */
-    {
      outpos_repl_bl (obj, part, pi, ai); /* repl blank by the alt found    */
-     goto Outpart_next;
-    }
-   if ( !(part->word->type_art & T_ALTS) ) /* all alts are original ?      */
-    goto Outpart_next;          /* Yes - pos not changed => skip it        */
-   if (obj->pos[pi].orig.code==obj->pos[pi].alt[ai].orig.code)
-    goto Outpart_next;          /* pos not changed => skip it              */
-
-   outpos_exch (obj,pi,ai);/* ordinary exchange of alts within ED-file*/
-   goto Outpart_next;
-Outpart_del:
-   outpos_del (obj, pi);  /* delete all alts of the pos              */
-   continue;
-Outpart_next:			/* next pos in original part->posn[]       */
-   pa++;
-Outpart_skip:
-   continue;
+   else if ( (part->word->type_art & T_ALTS) && /* not all alts are original */
+             obj->pos[pi].orig.code!=obj->pos[pi].alt[ai].orig.code )
+     outpos_exch (obj,pi,ai);/* ordinary exchange of alts within ED-file*/
+   pa++;                        /* next pos in original part->posn[]       */
   }
 
-Outpart_ok:
  return (Ok);
 
 }

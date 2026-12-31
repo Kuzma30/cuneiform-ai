@@ -84,12 +84,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
                 SWORD * word);
   static int16_t selectobj_best (SOBJ * obj, SPART part[],
                        int16_t cur_part[], int16_t * entire);
-  static int16_t compwrd (SOBJ * obj, SWORD * w1, SWORD * w2);
-
-  #define back_recog(a,s,c,v,b) ((a=a),0)
-
-
-
+  static int16_t compwrd (SWORD * w1, SWORD * w2);
 
 /***********************************************************************/
 /* This procedure checks initial state of object just read from ED-file
@@ -175,6 +170,32 @@ int16_t selectopt (SOBJ * obj, SPART * part)
 }
 
 /****************************************************************************/
+/* Finds the next left end ib (up to maxi), whose part may be changed for
+   another one. When all are tried, maxi is moved to the left.
+   Returns false, if there is nothing more to try.                          */
+/****************************************************************************/
+static bool selectobj_next (int16_t cur_part[], int16_t cur_pi[],
+                            int16_t * ib, int16_t * maxi)
+{
+ do
+  {
+   (*ib)++;
+   if (*ib >= *maxi)
+    {
+     if (*maxi <= 0)
+      return false;
+     *ib = *maxi-1;
+     cur_pi[*ib] = cur_pi[*maxi];
+     cur_pi[*maxi] = 0;     /* no alternative parts more with this left end */
+     cur_part[*maxi] = 0;           /* reset delimiter                      */
+     *maxi = *ib;                   /* decrease max left end                */
+    }
+  }
+ while (!cur_pi[*ib]);
+ return true;
+}
+
+/****************************************************************************/
 /* This procedure constructs object as parts-chain (from right to left).
    The last part is fixed (obj->part_beg, obj->part_end),
    then all chains to the left are considered to choose the chain
@@ -247,12 +268,12 @@ int16_t selectobj (SOBJ * obj, int16_t ibeg, SPART * part)
   {
    pi = obj->part_max - 1; /* part not found => consider last part         */
    if (pi == -1)
-     goto No_selectobj;    /* not worth part                               */
+     return (No);          /* not worth part                               */
    ib = part[pi].begi;     /* the last part's beg index in obj->pos_part[] */
    ie = part[pi].endi;     /* the last part's end index in obj->pos_part[] */
   }
  if ( (pi==0) && (!(part[pi].word)) )
-   goto No_selectobj;      /* not worth part                               */
+   return (No);            /* not worth part                               */
  cur_part [ib] = obj->pos_part[ib];  /* copy last part beg */
  cur_part [ie] = obj->pos_part[ie];  /* copy last part end */
 
@@ -290,26 +311,10 @@ int16_t selectobj (SOBJ * obj, int16_t ibeg, SPART * part)
       }
      /* else (ib=0) : */
      if (selectobj_best (obj, part, cur_part, &entire)) /* find entire best */
-      goto Ok_selectobj;          /* other entire part-chains are not better*/
-Next_selectobj:
-     ib++;
-     if (ib >= maxi)
-      {
-       if (maxi > 0)
-	{
-	 ib = maxi-1;
-	 cur_pi[ib] = cur_pi[maxi];
-	 cur_pi[maxi] = 0;  /* no alternative parts more with this left end */
-	 cur_part[maxi] = 0;        /* reset delimiter                      */
-	 maxi = ib;                 /* decrease max left end                */
-	}
-       else                         /* cannot do any more                   */
-	goto Ok_selectobj;
-      }
-     if (cur_pi[ib])
-      cur_pi[ib]--;
-     else
-      goto Next_selectobj;
+      break;                      /* other entire part-chains are not better*/
+     if (!selectobj_next (cur_part, cur_pi, &ib, &maxi))
+      break;                        /* cannot do any more                   */
+     cur_pi[ib]--;
      pi = cur_pi[ib];
      for (i=0; i< ib; i++)
       {
@@ -321,10 +326,8 @@ Next_selectobj:
   }
   while (ib>=0);
  /* ------------------------------- EO_do --------------------------------- */
-Ok_selectobj:
  if ((obj->opt_mark) && (obj->opt_entire))/* Ok: entire opt part-chain found*/
   return (Ok);
-No_selectobj:
  return (No);                             /* No: no worth entire part-chains*/
 
 }
@@ -368,12 +371,9 @@ int16_t selectobj_best (SOBJ * obj, SPART part[],
 
  if (!summark)                /* nothing found                           */
   return (No);                /* get out                                 */
- if (!obj->opt_mark)          /* nothing previously                      */
-  goto Ok_selobjbest;         /* new is better anyway                    */
- if (sumpen  > obj->opt_pen)  /* 1-st, compare penalty                   */
-  return (No);                /* new is worst                            */
- if (summark > obj->opt_mark) /* is curr partitioning better then best ? */
-Ok_selobjbest:
+ if ( !obj->opt_mark ||        /* nothing previously => new is better     */
+      ( sumpen <= obj->opt_pen && /* 1-st, compare penalty               */
+        summark > obj->opt_mark ) ) /* is curr better then best ?        */
   {                           /* Yes => curr will be best                */
    memcpy (obj->opt_part, cur_part, sizeof(obj->opt_part)); /* partitioning */
    obj->opt_mark = summark;                                 /* mark         */
@@ -408,13 +408,11 @@ int16_t selectpart (SOBJ * obj)
 
 		if (wrdptr->mark >= bestmark)    /* find best word                        */
 		{
-			if ( (! bestmark)&&(obj->part->type_sp & T_BLANK) ) /* the 1-st word    */
-				goto Selectp_comp;           /* is to be absolutely checked, if blanks */
-
-			if (wrdptr->mark == bestmark)  /* trying to find absolutely best word : */
-
-Selectp_comp:
-				if (!(compwrd(obj,bestword,wrdptr))) /*      detailed comparison       */
+			/* the 1-st word is to be absolutely checked, if blanks;
+			   with equal marks trying to find absolutely best word: */
+			if ( ( (! bestmark)&&(obj->part->type_sp & T_BLANK) ) ||
+			     wrdptr->mark == bestmark )
+				if (!(compwrd(bestword,wrdptr))) /*      detailed comparison       */
 					continue;                 /* still bestword is the best               */
 
 			bestmark = wrdptr->mark;    /* store best mark  */
@@ -422,25 +420,15 @@ Selectp_comp:
 		}
 	}
 
-	if (nw)                         /* if we have smth in the part-word-list : */
-	{                              /* --------------------------------------- */
-		if (nw == 1)
-			goto Selectp_ok;             /* if it is the only word => select (V.L.) */
-
-		if (!(obj->part->type_sp & T_BLANK)) /* no blanks => no doubt            */
-			goto Selectp_ok;
-
-		if (bestword->mark_doubt > 0) /* no doubt with the best word ?           */
-			goto Selectp_ok;             /* Ok, no doubt                            */
-
-		if (bestword->mark_doubt == 0)/* could not estimate ?                    */
-			goto Selectp_no;             /* Yes, not sure => nothing to do          */
-
-		if ( (bestword->mark + bestword->mark_doubt)<= VMwrd_sure ) /* not sure ?*/
-			goto Selectp_no;             /* Yes, not sure => nothing to do          */
-
-Selectp_ok:                      /* we're sure in the best word of the part:*/
-
+	/* the best word is taken, if it is the only one (V.L.), if there are no
+	   blanks, or if the estimation leaves no doubt                      */
+	if ( nw &&
+	     ( nw == 1 ||
+	       !(obj->part->type_sp & T_BLANK) ||
+	       bestword->mark_doubt > 0 ||
+	       ( bestword->mark_doubt != 0 &&  /* could be estimated         */
+	         (bestword->mark + bestword->mark_doubt) > VMwrd_sure ) ) )
+	{
 		obj->part->word = wrdfst;     /* the part will have the only word(best)  */
 
 		if (bestword != wrdfst)          /* is the best word first               */
@@ -450,13 +438,10 @@ Selectp_ok:                      /* we're sure in the best word of the part:*/
 		obj->word = wrdfst;              /* will proceed with the next           */
 		return (Ok);                     /* Yes, Ok part                         */
 	}
-	else               		    /* nothing in the part                  */
-Selectp_no:                         /* ------------------------------------ */
-	{
-		obj->part->word = NULL;          /* no words for the part           */
-		obj->word = wrdfst;              /* remove all words of a part      */
-		return (No);                     /* no words, no part               */
-	}
+
+	obj->part->word = NULL;          /* no words for the part           */
+	obj->word = wrdfst;              /* remove all words of a part      */
+	return (No);                     /* no words, no part               */
 }
 
 /***********************************************************************/
@@ -741,74 +726,23 @@ return(OK);
     No - bestword is still the best
 								       */
 /***********************************************************************/
-int16_t compwrd (SOBJ * obj,
-         SWORD * w1, SWORD * w2)
+int16_t compwrd (SWORD * w1, SWORD * w2)
 
 {
- int16_t pi;                       /* pos nmb                */
- int16_t ai1, ai2;                 /* alt nmbrs              */
  int16_t m1=0,m2=0;                /* total estimations      */
- int16_t v1=0,v2=0;                /* one-letter estimations */
 
- for (pi=0; pi<w2->lth; pi++)
-  {
-   if (w1!=NULL)
-    ai1 = w1->altn[pi];
-   ai2 = w2->altn[pi];
-
-   if (w2->pos[pi]->type_sp & T_BLANK)             /* if blank => compare */
-    {
-
-     /* in all cases we increase mark_doubt, if OK, or decrease otherwise */
-     if (!(back_recog (obj, w2, pi, ai2, &v2)))    /* couldn't estimate ? */
-      {                                            /* Yes, cannot         */
-       w2->mark_doubt += v2; /* v2<0 ! Your penalty, please, nothing more */
-       continue;       /* v2<0 can be set by prop.index or alt_sure check */
-      }
-     else                                          /* the word estimated :*/
-
-      {                      /* v2>0: alt estimated, use it like a prob : */
-       if (v2 < PROB_MIN)
-	w2->mark_doubt -= VMwrd_bad_alt_nmb;/* like one bad alt more :    */
-       else
-	{
-	 if (v2 < PROB_ALLOWED)            /* like one low-prob alt more: */
-	  w2->mark_doubt -= VMwrd_low_alt_nmb;
-	 else                                  /* OK - estimation :       */
-	  w2->mark_doubt += VMwrd_low_alt_nmb; /* like one low alt less   */
-	 }
-      }
-     if (w1==NULL)                 /* no old word, just to estimate new ? */
-      goto Compwrd_next;                    /* yes                                 */
-     if (w1->mark_doubt !=0)       /* the old word already estimated      */
-      {
-       v1 = w1->alt_doubt[pi];     /* restore old word mark by back_recog */
-       goto Compwrd_ex;
-      }
-     if (!(back_recog (obj, w1, pi, ai1, &v1)))   /* couldn't estimate ?  */
-      goto Compwrd_next;                                   /* Yes, unable          */
-Compwrd_ex:
-     if (v1==v2)
-      continue;                 /* we account only the best alts' marks   */
-     if (v1 > v2)
-      m1 += v1;
-     else
-      m2 += v2;
-Compwrd_next:
-     w2->alt_doubt[pi] = (uchar)v2;    /* store new word mark by back_recog */
-    }
-   else
-    {
-     if (w1==NULL)                 /* no old word, just to estimate new ? */
-      continue;                    /* yes                                 */
-     if (w1->pos[pi]->alt[ai1].lt->attr==w2->pos[pi]->alt[ai2].lt->attr)
-      continue;                 /* we account only the best alts' marks  */
-     if (w1->pos[pi]->alt[ai1].lt->attr > w2->pos[pi]->alt[ai2].lt->attr)
-      m1 += w1->pos[pi]->alt[ai1].lt->attr;
-     else
-      m2 += w2->pos[pi]->alt[ai2].lt->attr;
-    }
-  }
+ if (w1!=NULL)                     /* else just to estimate new           */
+  for (int16_t pi=0; pi<w2->lth; pi++)
+   {
+    if (w2->pos[pi]->type_sp & T_BLANK) /* there is nothing to estimate blanks */
+     continue;
+    const int16_t p1 = w1->pos[pi]->alt[w1->altn[pi]].lt->attr;
+    const int16_t p2 = w2->pos[pi]->alt[w2->altn[pi]].lt->attr;
+    if (p1 > p2)                /* we account only the best alts' marks  */
+     m1 += p1;
+    else if (p1 < p2)
+     m2 += p2;
+   }
 				/* the new word is better, if : */
  if ((m2 >= m1) && (m2 > 0))    /* it is estimated & not rejected */
   return (Ok);                  /* either 1-st or compared with the old */

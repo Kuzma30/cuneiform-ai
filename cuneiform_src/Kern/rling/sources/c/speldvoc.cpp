@@ -200,38 +200,40 @@ static int16_t voc_read (
   int16_t cnt;                             /* index in input wrddef          */
   int16_t rest;                            /* rest of input sequence         */
 
-      /* -- loop through the input character sequence */
   if ( voc->lev == -1 )
    { currvert=(vert  *)V_POINT(voc->vocseg,sizeof(DYN_DICT_HEADER));
-    if ( currvert -> down ==0)  {cnt =0;    goto Fail;}
-
+     if ( currvert -> down ==0)     /* the vocabulary is empty        */
+      { *lth=0;
+        return 0;
+      }
    }
-   else
+  else
      currvert=(vert  *)V_POINT(voc->vocseg,voc->path[voc->lev]);
 
   currvert=(vert  *)V_POINT(voc->vocseg,currvert->down);
 
+      /* -- loop through the input character sequence */
   for ( cnt=0,rest=*lth ; rest >= 0 ; rest--,cnt++ )
   {
-    if (wrddef[cnt]->blank==1)
-      if ( !fillgap(currvert,voc,cnt,wrddef,0) )
-	{
-	  cnt--;
-	  goto Fail;
-	}
+    if ( wrddef[cnt]->blank==1 && !fillgap(currvert,voc,cnt,wrddef,0) )
+      { *lth=cnt-1;
+        return 0;
+      }
+
+    const uchar key = _2cap(wrddef[cnt]->lt->code);
 
       /* -- define the direction of move & search through level */
-    if ( currvert->key < _2cap(wrddef[cnt]->lt->code) )
-      while ( currvert->key < _2cap(wrddef[cnt]->lt->code)
-	       && currvert->right != 0 )
+    if ( currvert->key < key )
+      while ( currvert->key < key && currvert->right != 0 )
         currvert=(vert  *)V_POINT(voc->vocseg,currvert->right);
     else
-      while ( currvert->key > _2cap(wrddef[cnt]->lt->code)
-	       && currvert->left != 0 )
+      while ( currvert->key > key && currvert->left != 0 )
         currvert=(vert  *)V_POINT(voc->vocseg,currvert->left);
 
-      /* -- if needed vertex not found on level: break loop and return 0 */
-    if ( currvert->key!=_2cap(wrddef[cnt]->lt->code) ) goto Fail;
+    if ( currvert->key != key )     /* no needed vertex on the level  */
+      { *lth=cnt;
+        return 0;
+      }
 
        /* -- change vocabulary state */
     voc->lev++;
@@ -239,21 +241,15 @@ static int16_t voc_read (
     if ( currvert->down != 0 )
       currvert=(vert  *)V_POINT(voc->vocseg,currvert->down); /* -- pointer to son     */
     else if ( rest == 0 )
-      { rest--; break; }
-    else  goto Down_Fail;
+      break;
+    else                            /* the branch is over, the word is not */
+      { *lth=cnt+1;
+        return 0;
+      }
   }
 
-  if ( rest < 0 )
-    { ++*lth;
-      return ((vert  *)V_POINT(voc->vocseg,voc->path[voc->lev]))->accnt ;
-    }
-  else goto Fail;
-
-Fail:      *lth=cnt;
-	   return 0;
-
-Down_Fail: *lth=cnt+1;
-	   return 0;
+  ++*lth;
+  return ((vert  *)V_POINT(voc->vocseg,voc->path[voc->lev]))->accnt ;
 }
 
 /*************************************************************************/
@@ -286,51 +282,39 @@ static int16_t voc_write (
        LTIMG ** wrddef,/* ptr to user's wrddef start elem         */
        int16_t *lth               /* ptr to length of user's input wrddef    */
        )                      /* sequence ( in sense C array index !)    */
-{ int16_t respons=0;
+{ int16_t respons;
   int16_t mylth;
   int16_t buf;
 
   mylth=*lth;
 
-  if ( (respons=voc_read(voc,wrddef,lth)) > 0 )
-    return respons ;                /* - word doesn't exist in vocabulary */
-  else
-    if ( respons < 0 ) goto Out;    /* -- error in voc_read()            */
-  else                              /* - path or whole word absent in voc*/
-   { buf=*lth;                      /* - set shift to new wrddef subseq. */
-     mylth=mylth-buf;               /* -- set new length of input subseq.*/
-     if ( mylth<0 )
-       { SET_WRDTERM;
-       return respons; /* - word reached, but haven't accnt */
-       }
-   if (
-       (
-        ( voc -> lev == -1) &&
-	((vert  *)
-	    V_POINT(voc->vocseg,sizeof(DYN_DICT_HEADER))
-	) -> down == 0
-       )
-    ||
-    (((vert  *)V_POINT(voc->vocseg,voc->path[voc->lev]))->down == 0  )
-    )
-      { /* -- no brothers on down level => write tail to current vertex  */
-	respons=make_tail(voc,wrddef+buf,&mylth);
-	if ( respons >= 0 ) SET_WRDTERM;
-	goto Out;
-      }
-    else
-      { /* -- the last found vertex have sons => insert brother to sons */
-        respons=insert_brother(voc,wrddef+buf);
-        if ( respons >= 0 )  /*  -- brother inserted => change readed    */
-	  { buf++,mylth--;   /*     length and tail length => write tail */
-	    respons=make_tail(voc,wrddef+buf,&mylth);
-	    if ( respons >= 0 ) SET_WRDTERM;
-          }
-        goto Out;
-      }
-   }
-Out: *lth=buf+mylth+1;       /* -- set pointer to the first non worked   */
-     return (respons);       /*    element & return                      */
+  respons=voc_read(voc,wrddef,lth);
+  if ( respons > 0 )
+    return respons ;                /* - the word is in the vocabulary   */
+
+                                    /* - path or whole word absent in voc*/
+  buf=*lth;                         /* - set shift to new wrddef subseq. */
+  mylth=mylth-buf;                  /* -- set new length of input subseq.*/
+  if ( mylth<0 )
+    { SET_WRDTERM;
+      return respons; /* - word reached, but haven't accnt */
+    }
+
+  if ( !( voc -> lev == -1 &&
+          ((vert  *) V_POINT(voc->vocseg,sizeof(DYN_DICT_HEADER))) -> down == 0 )
+       && ((vert  *)V_POINT(voc->vocseg,voc->path[voc->lev]))->down != 0 )
+    { /* -- the last found vertex have sons => insert brother to sons */
+      respons=insert_brother(voc,wrddef+buf);
+      if ( respons >= 0 )     /*  -- brother inserted => change readed    */
+        { buf++; mylth--; }   /*     length and tail length               */
+    }
+  if ( respons >= 0 )         /* -- write tail to current vertex          */
+    { respons=make_tail(voc,wrddef+buf,&mylth);
+      if ( respons >= 0 ) SET_WRDTERM;
+    }
+
+  *lth=buf+mylth+1;           /* -- set pointer to the first non worked   */
+  return (respons);           /*    element & return                      */
 }
 
 /*************************************************************************/
@@ -359,9 +343,9 @@ static int16_t make_tail (
   vert  * oldvert;         /* - real ( far ) pointer to vertex        */
 
   if ( *lth < 0 )
-    goto Success;    /* -- whole word was written above, we have nothing */
+    return ( 0 );    /* -- whole word was written above, we have nothing */
   if ( voc->vocfree+sizeof(vert) > MAX_VOC_SIZE )
-     goto Fail;      /* -- we cann't write even only vertex: haven't RAM */
+     return ( VOC_MEM_OVERFLOW ); /* -- we cann't write even only vertex: haven't RAM */
 
      /* -- zeroing wrdterm flag in vertex, which was term in tree -- */
 /*
@@ -383,7 +367,7 @@ static int16_t make_tail (
 	oldvert->accnt=1;           /*                                     */
 	 voc->lev--;                      /* -- Error : memory overflow    */
 	*lth=newlth;                     /* non ended sequence isn't ended*/
-	goto Fail;                       /* by flag wrdterm ( wrdterm==0 )*/
+	return ( VOC_MEM_OVERFLOW );     /* by flag wrdterm ( wrdterm==0 )*/
       }
                               /* -- set pointer to new vert. from parent */
     if ( voc->lev-1 < 0 ) oldvert=(vert  *)V_POINT(voc->vocseg,
@@ -400,9 +384,7 @@ static int16_t make_tail (
                                /* -- initialise the last of new vertexes */
   newvert->down=0;             /* - don't change lth : whole written !   */
 
-Success : return ( 0 );          /* -- new account field contains 0      */
-
-Fail    : return ( VOC_MEM_OVERFLOW );
+  return ( 0 );                /* -- new account field contains 0      */
 }
 
 /*************************************************************************/
@@ -430,7 +412,7 @@ static int16_t insert_brother(
 
 	    /* -- allocate new vertex        */
   newvert=(vert  *)V_POINT(voc->vocseg,voc_alloc(voc,sizeof(vert)));
-  if ( V_OFF(newvert,voc->vocseg) == 0 ) goto Fail;
+  if ( V_OFF(newvert,voc->vocseg) == 0 ) return( VOC_MEM_OVERFLOW );
   newvert->wtoken=0;
 	    /* -- step to next level in tree */
   if ( voc->lev == -1 )  currvert=(vert  *)V_POINT(voc->vocseg,
@@ -489,12 +471,7 @@ static int16_t insert_brother(
   newvert->accnt=0;
   voc->lev++;
   voc->path[voc->lev]=V_OFF(newvert,voc->vocseg);
-/*
-Success :
- */
   return ( 0 );
-
-Fail    : return( VOC_MEM_OVERFLOW );
 }
 
 /*************************************************************************/
@@ -572,31 +549,22 @@ static void chkfill (
       LT  ** gaplt
     )
  {
-   LT  * xxgaplt;
+  LT  * first=(LT  *)&wrddef[cnt]->std;
+  LT  * xxgaplt=*gaplt;
 
-  if (gapcont==0) goto Gap_add;    /* fill gap from the beginning */
-
-  for (xxgaplt=(LT  *)&wrddef[cnt]->std; xxgaplt!=*gaplt; xxgaplt++)
-    {
+  if (gapcont!=0)             /* the gap is being filled further: look for it */
+    for (xxgaplt=first; xxgaplt!=*gaplt; xxgaplt++)
       if (xxgaplt->code == symb)  break;
-    }
 
   if (xxgaplt == *gaplt)      /* symb not found in the available list */
     {
-Gap_add:  if ( *gaplt != (LT  *)&wrddef[cnt]->std )
-	    {
-	      (*gaplt-1) -> attr = 0;
-	    }
-	  (*gaplt) -> code=symb;
-	  (*gaplt) -> attr=1;
-	  (*gaplt)++;
+      if ( *gaplt != first )
+        (*gaplt-1) -> attr = 0;
+      (*gaplt) -> code=symb;
+      (*gaplt) -> attr=1;
+      (*gaplt)++;
     }
   *fillfind=1;
-
-/*         -- word[] is not used in voc-system!*/
-/*  if ( *fillfind == 0 )
-    { word[cnt]=symb; *fillfind=1; }
- */
  }
 
 static int16_t fillgap (
@@ -626,16 +594,10 @@ static int16_t fillgap (
      if ( currvert->right == 0 )  break;
      currvert=(vert  *)V_POINT(voc->vocseg,currvert->right);
    } while ( 1);            /* steps through level */
-   if ( fillfind == 0 ) goto Fail;
-/*
-Success:
-*/
-    wrddef[cnt]->blank=0;
-   return(OK);
 
-Fail:     if ( gapcont != 0 ) { wrddef[cnt]->blank=0;
-				return(OK) ; }
-	  else return(FAIL);
+   if ( fillfind == 0 && gapcont == 0 ) return(FAIL);
+   wrddef[cnt]->blank=0;
+   return(OK);
  }
 /*************************************************************************/
  WTOKEN  * get_wtoken(voc_state *voc)

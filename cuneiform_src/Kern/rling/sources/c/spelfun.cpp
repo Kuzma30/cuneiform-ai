@@ -139,43 +139,49 @@ int16_t check_compound (SOBJ   *    obj,
  out = (char*)(obj -> wordchar);
  save_word[lth] = '.';
  for ( insect = 0; insect <= lth; insect++)
-    switch ( symcode((char  *) (save_word + insect)))
-     {
-      case    E_DL:
-      case    _TRM:
-                   if (!loclth)    { depth++; beg++;
-                                     out = (char*)(obj -> wordchar); continue; }
-                   *out = 0;
-                   wrd -> lth  = loclth;
-                   wrd -> voc_prob = 0;
-                   check_dict_voc (obj, wrddef + beg, dict, voc_array, voc_no);
-                   depth += obj -> lthok;
-                   if ( wrd -> voc_prob < prob)
-                          prob = wrd -> voc_prob;
+    {
+     const int16_t code = symcode((char  *) (save_word + insect));
+     if (code != E_DL && code != _TRM)
+      {
+       *(out++) = *(obj -> wordchar +insect);
+       loclth ++;
+       continue;
+      }
 
-		   if ( !prob) {
-                                if ( obj -> lthok + 1 == loclth)
-                                    depth++;
-                                goto GetOut;
-                               }
+     if (loclth)                   /* a part of the word is over */
+      {
+       *out = 0;
+       wrd -> lth  = loclth;
+       wrd -> voc_prob = 0;
+       check_dict_voc (obj, wrddef + beg, dict, voc_array, voc_no);
+       depth += obj -> lthok;
+       if ( wrd -> voc_prob < prob)
+        prob = wrd -> voc_prob;
+
+       if ( !prob)
+        {
+         if ( obj -> lthok + 1 == loclth)
+          depth++;
+         break;
+        }
 /* The following line has been substituted to cover
    Satisfaction/Ouality not founding
   Le, 02.10.93. Moscow.
 */
 /*		   depth ++;                            */
-		   depth += 2;
+       depth += 2;
 
-		   loclth = 0;
-                   beg = insect + 1;
-                   out = (char*)(obj -> wordchar);
-                   continue;
+       loclth = 0;
+       beg = insect + 1;
+      }
+     else
+      {
+       depth++;
+       beg++;
+      }
+     out = (char*)(obj -> wordchar);
+    }
 
-           default:
-                   *(out++) = *(obj -> wordchar +insect);
-                   loclth ++;
-                   continue;
-     }
- GetOut:
  memcpy (obj-> wordchar,save_word, lth);
  wrd -> voc_prob = prob;
  wrd -> lth = lth;
@@ -189,6 +195,66 @@ int16_t check_compound (SOBJ   *    obj,
  return ( wrd -> voc_prob) ? Ok : No;
 }
 
+/* The search in the static dictionary; max_dep - the longest part found. */
+static bool find_in_dict (SOBJ * obj, LTIMG ** wrddef,
+                          struct dict_state * dict, int16_t * max_dep)
+{
+ SWORD *wrd = obj -> word;
+ int16_t wordlth = wrd -> lth-1;
+
+ obj -> voc_kind =2;
+
+ if (wrd -> voc_prob = findstat(&wordlth,wrddef,dict))
+  wrd -> voc_kind = 2;    /* the word found in static voc */
+ if (*max_dep < wordlth)
+  *max_dep = wordlth;
+ if ( wrd -> voc_prob)
+  return true;
+
+ int16_t l, r;
+ if ((wrd -> type_sp & T_APF) && test_apppostrof (obj -> wordchar, wrd, &l,&r))
+  {
+   wordlth = r-l-1;
+   if (wrd -> voc_prob = findstat(&wordlth,wrddef+l,dict))
+    wrd -> voc_kind = 2;    /* the word found in static voc */
+   if (*max_dep < wordlth+l)
+    *max_dep = wordlth+l;
+  }
+ return wrd -> voc_prob != 0;
+}
+
+/* The same in a dynamic vocabulary. */
+static bool find_in_voc (SOBJ * obj, LTIMG ** wrddef,
+                         voc_state * voc, int16_t * max_dep)
+{
+ SWORD *wrd = obj -> word;
+ const int16_t lth = wrd -> lth-1;
+ int16_t wordlth = lth;
+
+ obj ->voc_kind = 1;
+
+ if (wrd -> voc_prob = check_and_look(&wordlth,wrddef,voc,VOC_R,0))
+  wrd -> voc_kind = 1;   /* the word found in dynamic voc */
+
+ if ( wordlth > lth) wordlth = lth;
+ if (*max_dep < wordlth)
+  *max_dep = wordlth;
+ if ( wrd -> voc_prob)
+  return true;
+
+// Le 06-02-95 06:52pm
+ int16_t l, r;
+ if ((wrd -> type_sp & T_APF) && test_apppostrof (obj -> wordchar, wrd, &l,&r))
+  {
+   wordlth = r-l-1;
+   if (wrd -> voc_prob = check_and_look(&wordlth,wrddef +l,voc,VOC_R,0))
+    wrd -> voc_kind = 1;   /* the word found in dynamic voc */
+   if (*max_dep < wordlth+l)
+    *max_dep = wordlth+l;
+  }
+ return wrd -> voc_prob != 0;
+}
+
 /****************************************************************************/
 /* This procedure is the DICT-VOC interface for spelling checker
 									    */
@@ -199,95 +265,30 @@ int16_t check_dict_voc (SOBJ * obj,
 	user_voc  voc_array[], int16_t voc_no
        )
 {
- int16_t wordlth;
  int16_t max_dep = 0;
- int16_t direction;
- SWORD *wrd;
- wrd = obj -> word;
- direction = CheckContext ( obj, wrddef, wrd -> lth);
+ bool found = false;
+ SWORD *wrd = obj -> word;
 
- wordlth=wrd -> lth-1;
+ if ( CheckContext ( obj, wrddef, wrd -> lth) == All_dicts)
+  found = find_in_dict (obj, wrddef, dict, &max_dep);
+ else                          /* Not all dicts */
+  max_dep = obj -> lthok;
 
-if ( direction == All_dicts)
-  {
-
-   obj -> voc_kind =2;
-
-   if (wrd -> voc_prob = findstat(&wordlth,wrddef,dict))
-       wrd -> voc_kind = 2;    /* the word found in static voc */
-   if (max_dep < wordlth)
-                         max_dep = wordlth;
-   if ( wrd -> voc_prob)  goto Br;
-
-   if (wrd -> type_sp & T_APF)
-    {
-     int16_t l, r;
-	 if (test_apppostrof (obj -> wordchar, wrd, &l,&r))
-	  {
-	   wordlth = r-l-1;
-	   if (wrd -> voc_prob = findstat(&wordlth,wrddef+l,dict))
-            wrd -> voc_kind = 2;    /* the word found in static voc */
-       if (max_dep < wordlth+l)
-                                max_dep = wordlth+l;
-       if (wrd -> voc_prob)     goto Br;
-	  }
-     }
-   }
-    else                          /* Not all dicts */
-         max_dep = obj -> lthok;
-
-if ( voc_no)
  if (!wrd -> voc_prob)
-  { int16_t i, lth;
-   obj ->voc_kind = 1;
-    for(i =0; i<voc_no; i++)
-     {
-      lth = wordlth = wrd -> lth-1;
-      if (wrd -> voc_prob =
-       check_and_look(&wordlth,wrddef,&voc_array[i].voc,VOC_R,0))
-          wrd -> voc_kind = 1;   /* the word found in dynamic voc */
+  for(int16_t i=0; i<voc_no && !found; i++)
+   found = find_in_voc (obj, wrddef, &voc_array[i].voc, &max_dep);
 
-      if ( wordlth > lth) wordlth = lth;
-      if (max_dep < wordlth)
-                          max_dep = wordlth;
-       if ( wrd -> voc_prob)  goto Br;
-
-// Le 06-02-95 06:52pm
-   if (wrd -> type_sp & T_APF)
-    {
-     int16_t l, r;
-	 if (test_apppostrof (obj -> wordchar, wrd, &l,&r))
-	  {
-	   wordlth = r-l-1;
-     if (wrd -> voc_prob =
-       check_and_look(&wordlth,wrddef +l,&voc_array[i].voc,VOC_R,0))
-          wrd -> voc_kind = 1;   /* the word found in dynamic voc */
-
-       if (max_dep < wordlth+l)
-                                max_dep = wordlth+l;
-       if (wrd -> voc_prob)     goto Br;
-	  }
-    }
- // Le 06-02-95 06:52pm
-
-      }
-   }
-
- wordlth= wrd->lth - 1;
-/*
- if((!wordlth) ||
-   ((wordlth - obj->part->blank_nmb) >= 1))
- */
- if ( (!( wrd -> type & T_LOW )) || ( wrd -> type & T_DIG ))
-
+ if ( !found && ( !( wrd -> type & T_LOW ) || ( wrd -> type & T_DIG ) ) )
+  {
+   int16_t wordlth= wrd->lth - 1;
    if (wrd -> voc_prob =
       check_art_dict ((char*)(obj->wordchar), &wordlth, &(wrd -> voc_kind)) )
       {
        if (max_dep < wordlth)
                          max_dep = wordlth;
       }
+  }
 
- Br:
  if (wrd -> voc_prob)
                          obj->nmb_wrdfound++;
   if(
@@ -389,7 +390,6 @@ int16_t setwrd (SOBJ * obj,
 {
  int16_t i, pi, ai;
  SWORD * wrd;
- LT  * lt;
  LT  * wlt;
 
  wrd = obj->word->next;         /* save ref to the next in part-word list */
@@ -403,46 +403,15 @@ int16_t setwrd (SOBJ * obj,
    pi= obj->part->posn[i];                     /* position number        */
    obj->word->pos[i] = &(obj->pos[pi]);        /* ref to pos-item of obj */
    if (obj->word->pos[i]->type_sp & T_BLANK)   /* the pos is BLANK ?     */
-    {    /* BLANK => direct access to STD alt-list in obj->pos[]->alt[]: */
-     ai = getstdn((char *)&(wrddef[i]->lt->code));
-     /*  AL 122892 */
-     /* was:
-     if (obj->word->pos[i]->alt[ai].lt->code == wrddef[i]->lt->code)
-      obj->word->altn[i] = ai;
-        :was */
-     wlt = obj->word->pos[i]->alt[ai].lt;
-     if (wlt == NULL)
-       goto mytail1;     /* He DOESN'T caught his tail */
-     if (wlt->code == wrddef[i]->lt->code)
-       obj->word->altn[i] = (uchar)ai;
-     else                                       /* I've caught my tail ! */
-      {
-       return (No);
-      }
-    }
+	 /* BLANK => direct access to STD alt-list in obj->pos[]->alt[]: */
+    ai = getstdn((char *)&(wrddef[i]->lt->code));
    else                       /* NOT BLANK pos, access via displacement: */
-    {
-     lt =(LT *) &(wrddef[i]->std);
-     lt +=0;
-     ai = wrddef[i]->lt - lt;
-     /*  AL 122892 */
-     /* was:
-     if (obj->word->pos[i]->alt[ai].lt->code == wrddef[i]->lt->code)
-      obj->word->altn[i] = ai;
-        :was */
-     wlt = obj->word->pos[i]->alt[ai].lt;
-     if (wlt == NULL)
-       goto mytail1;     /* He DOESN'T caught his tail */
-     if (wlt->code == wrddef[i]->lt->code)
-       obj->word->altn[i] = (uchar)ai;
-     else                                       /* I've caught my tail ! */
-      {
-        mytail1:
-       return (No);
-      }
+    ai = wrddef[i]->lt - (LT *) &(wrddef[i]->std);
 
-    }
-
+   wlt = obj->word->pos[i]->alt[ai].lt;
+   if (wlt == NULL || wlt->code != wrddef[i]->lt->code)
+    return (No);
+   obj->word->altn[i] = (uchar)ai;
   }
  obj->word->lth=i;
  obj->wordchar[i]='\0';
@@ -505,17 +474,14 @@ int16_t findpart (SOBJ * obj,
               int16_t * parti
 	     )
 {
- int16_t pi;
- for (pi=0; pi<obj->part_max; pi++) /* find the part in part[]            */
-  {
-   if ( (part[pi].beg == beg)
-      &&(part[pi].end == end) )
-    goto Ok_findpart;             /* part found                           */
-  }
+ for (int16_t pi=0; pi<obj->part_max; pi++) /* find the part in part[]     */
+  if ( (part[pi].beg == beg)
+     &&(part[pi].end == end) )
+   {
+    *parti = pi;                  /* part found                           */
+    return(OK);
+   }
  return (No);
-Ok_findpart:
- *parti = pi;
- return(OK);
 }
 
 /*************************************************************************/
@@ -535,15 +501,11 @@ int16_t findparte (
                int16_t * parti
 	      )
 {
- int16_t pi;
-
- for (pi=maxpi-1; pi>=0; pi--)    /* find previous part with fixed end    */
-  {
-   if (part[pi].end == end)
-    goto Ok_findparte;            /* part found                           */
-  }
+ for (int16_t pi=maxpi-1; pi>=0; pi--) /* find previous part with fixed end */
+  if (part[pi].end == end)
+   {
+    *parti = pi;                  /* part found                           */
+    return(OK);
+   }
  return (No);                     /* no more part with such an end        */
-Ok_findparte:
- *parti = pi;
-  return(OK);
 }

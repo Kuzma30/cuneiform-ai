@@ -211,31 +211,23 @@ Bool loadArtBase (int16_t CountryCode)
 int16_t wordchange (SOBJ * obj)
 
 {
- if (!(obj->word->type_art & T_CHANGE))
-    { int16_t lth;
-      uchar *b;
-      lth = obj->word->lth-1;
-      b = obj ->wordchar;
-      switch (b[lth])
-	 {
-       case ')' :
-                 if (lth >=3)
-                    if ( (b[--lth]== 's') && (b[--lth] == '(') )
-                       goto Cut;
-                    else break;
- /*
-	   case 's' :
-	   case 'S' :
-                 if(( b[--lth] != '\'') && ( b[lth] != '('))
-                     break;
- */
-Cut:   case '\'':
-		      obj->word->type_art |= T_CHANGE;
-		      obj->word->lth=lth;
-		      return (Ok);
-	 }
-     }
- return (No);                   /* No: cannot do any change of the word */
+ if (obj->word->type_art & T_CHANGE)
+  return (No);                  /* No: cannot do any change of the word */
+
+ int16_t lth = obj->word->lth-1;
+ const uchar *b = obj ->wordchar;
+ bool cut;
+ if (b[lth] == '\'')
+  cut = true;
+ else                           /* "...(s)" or a short word with ')' */
+  cut = b[lth] == ')' &&
+        ( lth < 3 || ( b[--lth] == 's' && b[--lth] == '(' ) );
+ if (!cut)
+  return (No);
+
+ obj->word->type_art |= T_CHANGE;
+ obj->word->lth=lth;
+ return (Ok);
 }
 
 #ifdef PARTSPEC
@@ -441,40 +433,36 @@ int16_t  checkart_permit (SOBJ * obj)
 
  if ((obj->type_art&T_REPL)&&(!(obj->type_art&T_GC))) /*certain repl active?*/
   if ( (sr1==BLANK)||(sr2==BLANK) ) /* but it is BLANK modification ?       */
-   goto No_checkart;                /* cannot do it                         */
+   return (No);                     /* cannot do it                         */
  if ((obj->type_art&T_GC)&&(!(obj->type_art&T_BRK)))    /* blank repl active (i.e. glue-cut) ?  */
   if (! ((sr1==BLANK)||(sr2==BLANK)) ) /* but it is not BLANK modification ?*/
-   goto No_checkart;                /* cannot do it                         */
+   return (No);                     /* cannot do it                         */
   if(!(obj->type_art & T_BRK))
    {
     if((a->cond_sr1==BAD_S)||(a->cond_sr2==BAD_S))
-     goto No_checkart;
+     return (No);
    } else
     if(!((a->cond_sr1==BAD_S)||(a->cond_sr2==BAD_S)))
-     goto No_checkart;
+     return (No);
  if (sr1!=0)
   if (sr1!='?')
    if (obj->pos[pi1].orig.code!=sr1)
-    goto No_checkart;
+    return (No);
  if (sr2!=0)
   {
    if ((pi2 >= obj->part_end)||(pi2 == 0)) /* is 2-nd pos within the part ? */
-    goto No_checkart;             /* No - cannot do the change              */
+    return (No);                  /* No - cannot do the change              */
    if (sr2!='?')
     {
      if (obj->pos[pi2].orig.code!=sr2)
-      goto No_checkart;
+      return (No);
     }
   }
 
  if ( !(checkart1 (obj, pi1, pi2, a)) )
-  goto No_checkart;
+  return (No);
 
  return (Ok);                   /* Ok: object fits the modification       */
-
-No_checkart:
- return (No);                   /* No: cannot do such a modification      */
-
 }
 
   // Valdemar             ¬    ¦    и    й    о    ®    Ї
@@ -601,10 +589,12 @@ if ( a->sr2)
 	 do pi1++;             /* skip this & all next spsp&hyphen-positions*/
 	  while (obj->pos[pi1].type_sp & (T_SP1|T_SP2|T_HYPHEN));
 	}
-       if (!(setart_new (obj,&pa2,artbase[ai].obj1,artbase[ai].objt1)))/*pos1*/
-	goto No_setart;         /* buff obj->pos[] overflowed                */
-       if (!(setart_new (obj,&pa2,artbase[ai].obj2,artbase[ai].objt2)))/*pos2*/
-	 goto No_setart;        /* buff obj->pos[] overflowed                */
+       if (!(setart_new (obj,&pa2,artbase[ai].obj1,artbase[ai].objt1)) ||/*pos1*/
+           !(setart_new (obj,&pa2,artbase[ai].obj2,artbase[ai].objt2)))  /*pos2*/
+	{                       /* buff obj->pos[] overflowed                */
+	 memcpy(obj->part,&savepa,sizeof(SPART));
+	 return (No);           /* KNMOHO-TO-XEPOBATO                        */
+	}
       }
     }
   }
@@ -613,9 +603,6 @@ if ( a->sr2)
  /*if (genpart (obj,part,i)) */   /* successful generation ?             */
 
   return (Ok);                 /* Yes                                       */
-No_setart:
- memcpy(obj->part,&savepa,sizeof(SPART));
- return (No);                  /* No - KNMOHO-TO-XEPOBATO                   */
 }
 
 /***********************************************************************/
@@ -645,19 +632,11 @@ int16_t  set_act_art (SOBJ * obj, int16_t act_art[])
       continue;                     /* No                     */
      if (obj->art[pi1]!=ai)         /* is art == curr art considered ? */
       continue;                     /* No                     */
-     if (!pa1)                      /* the very left pos ?    */
-      goto Actart_copy;             /* Yes - set& check right */
-     if (!(act_art[pi1m]))         /* is art already in prev ?*/
-      goto Actart_copy;             /* No - can do art        */
-				    /* art in prev: check sr2 */
-     aix = act_art[pi1m];           /* art of prev pos        */
-     if (!(artbase[aix].sr2))       /* the prev is 2-pos art ?*/
-      goto Actart_copy;             /* No => can do art       */
-				    /* cannot do art here:    */
-     obj->art[pi1] = obj->max_art; /* max art id            */
-     continue;
-Actart_copy:
-     act_art[pi1] = obj->art[pi1];   /* copy art if it were    */
+     aix = pa1 ? act_art[pi1m] : 0; /* art of prev pos, if any */
+     if (aix && artbase[aix].sr2)   /* the prev is 2-pos art ?*/
+      obj->art[pi1] = obj->max_art; /* cannot do art here: max art id */
+     else
+      act_art[pi1] = obj->art[pi1]; /* copy art if it were    */
     }
   }
 return(OK);
@@ -689,12 +668,10 @@ int16_t  setart_new (SOBJ * obj, int16_t * pa,
  uchar   c;              // Valdemar+Lepik for russian
 
  if (!code)
-  goto Ok_setart_new;      /* code=0 => nothing to do                       */
+  return (Ok);             /* code=0 => nothing to do                       */
  posn = obj->art_minpos;   /* curr pos-buf used to construct new pos        */
  if (posn <= obj->pos_part[obj->pos_part_nmb]) /* obj->pos[] & []pos<-obj   */
-  {	 			               /*     ? overlapped ?        */
-   goto No_setart_new;
-  }
+   return (No);                                /*     ? overlapped ?        */
  posn--;
 
  memset (&(obj->pos[posn]),0,sizeof(SPOS));
@@ -738,19 +715,13 @@ int16_t  setart_new (SOBJ * obj, int16_t * pa,
        obj->pos[posn].alt[0].lt = (LT  *)&(rl_abc.std_abc.stdlt[stdn]);
       }
      else
-      {
-       goto No_setart_new;
-      }
+      return (No);
     }
   }
  obj->part->posn[*pa] = (uchar)posn;
  (*pa)++;
  obj->art_minpos = posn ;  /* curr pos-buf used to construct new pos         */
-Ok_setart_new:
  return (Ok);
-
-No_setart_new:
- return (No);
 
 }
 

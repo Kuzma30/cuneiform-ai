@@ -243,6 +243,103 @@ thread_local static int16_t part_var_counter;
 int16_t check_cancel( uint16_t);
 thread_local static int16_t obj_number, sp_n;
 //////////////////////////////////////////////////////////////////////////
+enum part_result {
+	PART_OK, /* the best word of the part is selected */
+	PART_NO, /* nothing found                         */
+	PART_NO_BUFFER, /* no place for a changed part           */
+	PART_REJECTED /* the whole object is to be blue        */
+};
+
+/* Generates words for the part rl_word.obj.part and selects the best of them. */
+static part_result conv_part(struct dict_state * dict, user_voc voc_array[], int16_t voc_no) {
+	SOBJ * obj = &rl_word.obj;
+
+	for (;;) { /* until the part cannot be changed any more */
+		obj->nmb_wrdfound = 0;
+
+		if (checkpart(obj) == No) /* part rejected                          */
+			return PART_NO;
+
+		/* ----- dict (static) : ----- */
+		setimg(obj, rl_word.wrdimg); /* set part image                         */
+		setdef(rl_word.wrdimg, rl_word.wrddef, &(obj->lthok)); /* set part wrddef               */
+		obj->voc_kind = 2; /* dict is currently being used           */
+
+		if (anal_part_wrd(obj, rl_word.wrddef, dict, voc_array, voc_no) == No)
+			return PART_REJECTED;
+
+		sp_n++;
+		if (selectpart(obj) == Ok) /* have we gathered smth worth ?    */
+			return PART_OK;
+
+		/* No, try part change & glue-cut: */
+#ifdef PARTSPEC
+		if (partspec(obj, rl_word.part)) /* Try to apply special replacements    */
+			/* like "m"->"rn", "rn"->"m", ...       */
+			continue; /* restart the changed part treatment   */
+#endif
+
+#ifdef GLUE_CUT
+		if (!(obj->type_art & T_GC)) /* 1-st glue-cut of the part => :       */
+			if (!(setpart(obj, rl_word.part))) /*alloc new part buff                  */
+				return PART_NO_BUFFER;
+
+		if (partgc(obj, rl_word.part)) /* Try to apply glue-cut of the part    */
+			continue; /* restart the changed part treatment   */
+
+		if (!(obj->type_art & T_BRK))
+			if (!(setpart(obj, rl_word.part))) /*alloc new part buff                  */
+				return PART_NO_BUFFER;
+
+		if (!(obj->type_sp & T_BLANK))
+			if (partbrk(obj, rl_word.part))
+				continue;
+#endif
+		return PART_NO;
+	}
+}
+
+/* Finds the best words for all the parts of rl_word.obj.
+   Returns Ok, if there is something to put out, or No, if there are no good words. */
+static int16_t conv_obj(struct dict_state * dict, user_voc voc_array[], int16_t voc_no) {
+	SOBJ * obj = &rl_word.obj;
+
+	for (int16_t bpart = 0; bpart <= obj->pos_part_nmb; bpart++) {
+		obj->part_beg = obj->pos_part[bpart];
+		obj->part_begi = bpart;
+
+		for (int16_t epart = obj->pos_part_nmb; epart > bpart; epart--) {
+			if (++part_var_counter >= MAX_PART_VARS)
+				return selectopt(obj, rl_word.part);
+
+			perebor_threshold = 0;
+			obj->part_end = obj->pos_part[epart];
+			obj->part_endi = epart;
+
+			obj->type_art &= ~(T_REPL | T_GC | T_BRK);
+			obj->type_orig = 0;
+
+			if (!(setpart(obj, rl_word.part)))
+				continue;
+
+			obj->word->next = NULL;
+			obj->allowedlth = 0;
+
+			const part_result ret = conv_part(dict, voc_array, voc_no);
+			if (ret == PART_REJECTED)
+				return No;
+			if (ret == PART_NO_BUFFER)
+				break;
+			if (ret == PART_NO)
+				obj->part_max--; /* remove the part:             */
+			else if (obj->part_end == obj->pos_part[obj->pos_part_nmb] && /* last part ?  */
+					selectobj(obj, bpart, rl_word.part)) /* select best parts-chain,    */
+				return Ok; /*  ending with this part      */
+		}
+	}
+	return selectopt(obj, rl_word.part);/*find opt parts-chain, no matter entire or not*/
+}
+
 int16_t ed_conv(struct dict_state * dict, user_voc voc_array[], int16_t voc_no)
 /* extern insted of static -- from Mike */
 {
@@ -251,165 +348,32 @@ int16_t ed_conv(struct dict_state * dict, user_voc voc_array[], int16_t voc_no)
 	/* best words within object fundamental parts (mixed buf for parts):  */
 	thread_local static uchar word[MAX_WORDS * sizeof(SWORD)];
 
-
-	int16_t ret; /* return flag: check=proc results       */
-	//int16_t sperc;
-
-	/* dbg_f=fopen("dbg.dbg","a");
-	 fprintf(dbg_f,"ed_conv entered\n");
-	 fclose(dbg_f);
-	 */
-
-
 	rl_word.obj.nmb = 0;
 
-	/************************ F I R S T    P A S S  ****************************/
-
 	obj_number = 0;
-	//sperc = (int16_t)progress_set_step (total_words);
 	while (readobj(S_NEWOBJ, &rl_word.obj)) {
-		int16_t bpart, epart;
 		obj_number++;
 
-		//if (obj_number >= sperc)  sperc = progress_set_percent (obj_number);
 		genobj(&rl_word.obj); /* set object init state via its positions    */
 
 		if (rl_st.multy_language && language == PUMA_LANG_RUSSIAN)
 			if ((rl_word.obj.type & (T_CAP | T_LOW)) == 0)
 				continue;
-		/*  printf ( "Obj # %d\n", obj.nmb ); */
 
 		if (checkobj(&rl_word.obj) == No) /* object rejected */
 			continue;
 
 		rl_word.obj.word = (SWORD *) &word[0];
 		tempword = (puchar) word + sizeof(word) - sizeof(SWORD);
-		/*Start_part:*/
 		sp_n = 0;
 		part_var_counter = 0;
 
-		for (bpart = 0; bpart <= rl_word.obj.pos_part_nmb; bpart++) {
-			rl_word.obj.part_beg = rl_word.obj.pos_part[bpart];
-			rl_word.obj.part_begi = bpart;
-
-			for (epart = rl_word.obj.pos_part_nmb; epart > bpart; epart--) {
-				if (++part_var_counter >= MAX_PART_VARS)
-					goto Select;
-
-				perebor_threshold = 0;
-				rl_word.obj.part_end = rl_word.obj.pos_part[epart];
-				rl_word.obj.part_endi = epart;
-
-				rl_word.obj.type_art &= ~(T_REPL | T_GC | T_BRK);
-				rl_word.obj.type_orig = 0;
-
-				if (!(setpart(&rl_word.obj, rl_word.part)))
-					continue;
-
-				rl_word.obj.word->next = NULL;
-				rl_word.obj.allowedlth = 0;
-				/* ---------------- start words generation for a given part ---------------- */
-				Start_wrd_gen: rl_word.obj.nmb_wrdfound = 0;
-
-				if (checkpart(&rl_word.obj) == No) /* part rejected                          */
-					goto No_part;
-
-				/* ----- dict (static) : ----- */
-				setimg(&rl_word.obj, rl_word.wrdimg); /* set part image                         */
-				setdef(rl_word.wrdimg, rl_word.wrddef, &(rl_word.obj.lthok)); /* set part wrddef               */
-				rl_word.obj.voc_kind = 2; /* dict is currently being used           */
-
-				if (anal_part_wrd(&rl_word.obj, rl_word.wrddef, dict, voc_array, voc_no) == No)
-					goto SetBlue;
-
-				sp_n++;
-				ret = selectpart(&rl_word.obj); /* have we gathered smth worth ?    */
-
-				if (ret == Ok) /* Yes, dynamic spelling not needed */
-					goto Ok_part;
-
-
-				if (ret == No) { /* No, try part change & glue-cut: */
-#ifdef PARTSPEC
-
-					/*  if (obj.nmb_wrdfound)     if smth found in a regular way =>      */
-					/*    goto No_part;           then don't touch it                    */
-
-					if (partspec(&rl_word.obj,rl_word.part)) /* Try to apply special replacements    */
-					/* like "m"->"rn", "rn"->"m", ...       */
-					goto Start_wrd_gen; /* restart the changed part treatment   */
-#endif
-
-#ifdef GLUE_CUT
-					/* ???? obj.part_max--; */
-					/*remove the part & set once more(partspec changes!)*/
-
-					if (!(rl_word.obj.type_art & T_GC)) /* 1-st glue-cut of the part => :       */
-					{
-						if (!(setpart (&rl_word.obj,rl_word.part))) /*alloc new part buff                  */
-						break; /* buff overflowed !!!                 */
-					}
-
-					if (partgc(&rl_word.obj,rl_word.part)) /* Try to apply glue-cut of the part    */
-					goto Start_wrd_gen; /* restart the changed part treatment   */
-
-
-					if(!(rl_word.obj.type_art&T_BRK))
-					{
-						if (!(setpart (&rl_word.obj,rl_word.part))) /*alloc new part buff                  */
-						break; /* buff overflowed !!!                 */
-
-					}
-
-					if(!(rl_word.obj.type_sp&T_BLANK))
-					{
-						if(partbrk(&rl_word.obj,rl_word.part))
-						goto Start_wrd_gen;
-
-					}
-
-#endif
-					No_part:
-					rl_word.obj.part_max--; /* remove the part:             */
-					continue;
-				} else
-					/* Ok - select-part :              */
-					Ok_part: {
-
-						if (rl_word.obj.part_end == rl_word.obj.pos_part[rl_word.obj.pos_part_nmb]) /* last part ?  */
-							if (ret = selectobj(&rl_word.obj, bpart, rl_word.part)) /* select best parts-chain,    */
-								goto Out_obj;
-						/*  ending with this part      */
-						ret = Ok;
-					}
-				/* change part of complex obj and restart wrd generation : */
-			} /* ==================== end of for loop ========================= */
-		} /* ==================== end of for loop ========================= */
-		Select: ret = selectopt(&rl_word.obj, rl_word.part);/*find opt parts-chain, no matter entire or not*/
-
-		if (ret == Ok) /* best part-chain found                            */
-			Out_obj: {
-				outobj(&rl_word.obj, rl_word.part); /* modify ed, if any best alts differ from originals*/
-		}
+		if (conv_obj(dict, voc_array, voc_no) == Ok)
+			outobj(&rl_word.obj, rl_word.part); /* modify ed, if any best alts differ from originals*/
 		else
-		{
-			if (ret==No) /* no good words found */
-			SetBlue:
-			{
-				setobj_blue (&rl_word.obj); /* the object is to be blue (not reliable) */
-			}
-		}
-
+			setobj_blue(&rl_word.obj); /* the object is to be blue (not reliable) */
 	}
-	/* ====================== end of readobj loop =========================== */
-	ret=rl_word.obj.nmb;
-	/*dbg_f=fopen("dbg.dbg","a");
-	 fprintf(dbg_f,"before 2nd pass\n");
-	 fclose(dbg_f);
-	 */
-	/****************        S E C O N D     P A S S      **********************/
-
-	return (ret);
+	return rl_word.obj.nmb;
 }
 
 /*************************************************************************/

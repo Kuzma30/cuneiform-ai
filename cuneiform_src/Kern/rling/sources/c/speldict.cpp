@@ -181,7 +181,7 @@ constexpr auto ACCOUNT_SIZE = 1;
 int16_t search(KEYTYPE *word, int16_t *wordsize, LTIMG * wrddef[],
 		struct dict_state * dict) {
 	int16_t found = 0;
-	int16_t state; /* state of search in dictionary */
+	int16_t state = 0; /* state of search in dictionary */
 	int16_t account = 0; /* word statistic                */
 	int16_t full_size = *wordsize; /* ATAL, save word size          */
 
@@ -193,20 +193,19 @@ int16_t search(KEYTYPE *word, int16_t *wordsize, LTIMG * wrddef[],
 	maxlevel = VERTV_KEY(ndptr);
 
 	for (cnt = 0, rest = *wordsize; rest >= 0; ++cnt, --rest) {
-		if (wrddef[cnt]->blank == 1) {
-			if (!fillgap(word, cnt, wrddef, found))
-				if (!found) {
-					*wordsize = cnt - 1;
-					goto Fail;
-				} else
-					goto Success;
+		if (wrddef[cnt]->blank == 1 && !fillgap(word, cnt, wrddef, found)) {
+			if (!found) {
+				*wordsize = cnt - 1;
+				return FAIL;
+			}
+			break;
 		}
 		if (!next_level(word[cnt])) {
 			if (!found) {
 				*wordsize = cnt;
-				goto Fail;
-			} else
-				goto Success;
+				return FAIL;
+			}
+			break;
 		}
 		state = analyse(&account, wordsize, wrddef, &found);
 		if (state != 0) { /* -- word found or break is in need -- */
@@ -215,14 +214,10 @@ int16_t search(KEYTYPE *word, int16_t *wordsize, LTIMG * wrddef[],
 		}
 	}
 
-	if (state == 1 || found)
-		goto Success;
-	else
-		goto Fail;
+	if (state != 1 && !found)
+		return FAIL; /* <==> return (0)        */
 
-	Fail: return FAIL; /* <==> return (0)        */
-
-	Success: while (full_size >= 0) {
+	while (full_size >= 0) {
 		wrddef[full_size--]->blank = 0;
 	}
 	return account; /* return word statistic  */
@@ -239,55 +234,43 @@ int16_t search(KEYTYPE *word, int16_t *wordsize, LTIMG * wrddef[],
 int16_t next_level(KEYTYPE ch) {
 	TShiftType shift;
 
-	Begin: if (indpos)
-		if (poslevel != maxlevel) {
-			if (maxlevel > 2) {
-				uint16_t i;
-				for (i = maxlevel - poslevel - 1, shift = 1L; i > 0; --i) {
-					shift *= dictInfo->abcSize;
-					shift++;
-				}
-			} else if (poslevel == 0) {
-				shift = dictInfo->abcSize + 1L;
-				ndptr -= 2;
-			} else {
-				shift = 1L;
-			}
-
-			ndptr += (ch * shift + 1) * VERTP_SIZE;
-			poslevel++;
-
-			if (VERTP_EXIST(ndptr) != 0)
-				goto Success;
-			else
-				goto Fail;
-		} else {
-			ndptr += lthorshift;
-			indpos = 0;
-			lthorshift = 0L;
-			goto Begin;
-		}
-	else { /* -- if ( ! indpos ) -> pointer tree */
+	if (indpos && poslevel == maxlevel) { /* -- the end of the index tree */
 		ndptr += lthorshift;
-
-		while (VERTV_KEY(ndptr) < ch) {
-			shift = brother2(ndptr);
-			if (shift == 0L)
-				goto Fail;
-			/* it was the last brother ? */
-			ndptr += shift;
-		}
-
-		if (VERTV_KEY(ndptr) == ch)
-			goto Success;
-		else
-			goto Fail;
+		indpos = 0;
+		lthorshift = 0L;
 	}
 
-	Success: return OK;
+	if (indpos) {
+		if (maxlevel > 2) {
+			uint16_t i;
+			for (i = maxlevel - poslevel - 1, shift = 1L; i > 0; --i) {
+				shift *= dictInfo->abcSize;
+				shift++;
+			}
+		} else if (poslevel == 0) {
+			shift = dictInfo->abcSize + 1L;
+			ndptr -= 2;
+		} else {
+			shift = 1L;
+		}
 
-	Fail: return FAIL;
+		ndptr += (ch * shift + 1) * VERTP_SIZE;
+		poslevel++;
 
+		return VERTP_EXIST(ndptr) != 0 ? OK : FAIL;
+	}
+
+	/* -- if ( ! indpos ) -> pointer tree */
+	ndptr += lthorshift;
+
+	while (VERTV_KEY(ndptr) < ch) {
+		shift = brother2(ndptr);
+		if (shift == 0L) /* it was the last brother */
+			return FAIL;
+		ndptr += shift;
+	}
+
+	return VERTV_KEY(ndptr) == ch ? OK : FAIL;
 }
 
 /**************************************************************************/
@@ -347,38 +330,30 @@ int16_t analyse(int16_t * account, int16_t * wordsize, LTIMG ** wrddef, int16_t 
 
 	ptr = ndptr + lthorshift;
 
-	if (VERTV_CONT(ndptr) != 0 && rest >= 0) {
+	const bool cont = VERTV_CONT(ndptr) != 0 && rest >= 0;
+	if (cont) {
 		int16_t ret = test_tail(ptr, account, &tailmaxl, wrddef, found);
-		if (ret && !*found) {
-			goto Success;
-		}
+		if (ret && !*found)
+			return 1; /* the word is in the dictionary         */
 	}
 
-	if (rest == 0) { /* test the end of word, if current letter  */
-		goto Fail;
-		/* is the last letter in the word.          */
-	} else { /* the current letter isn't the last.       */
-		if (VERTV_NOTERM(ndptr) != 0) {
-			goto GoNext;
-		} else {
-			if (*found)
-				goto Fail;
-			else
-				goto Failcnt;
-		}
-	}
+	if (rest == 0) /* the current letter is the last letter in the word */
+		return 2;
 
-	GoNext: return 0; /* go to the next vertex in tree         */
-	Success: return 1; /* the word is in dictionary             */
-	Failcnt: if (!(VERTV_CONT(ndptr) != 0 && rest >= 0))
-		*wordsize = cnt; /* continue searching impossible         */
-	else
-		*wordsize = cnt + tailmaxl + 1;
-	/* Test variant : cnt points for the current letter.
-	 We test tails hence we are working with the next letter:
-	 1 is in need.
-	 */
-	Fail: return 2;
+	if (VERTV_NOTERM(ndptr) != 0)
+		return 0; /* go to the next vertex in tree         */
+
+	if (!*found) {
+		if (!cont)
+			*wordsize = cnt; /* continue searching impossible         */
+		else
+			*wordsize = cnt + tailmaxl + 1;
+		/* Test variant : cnt points for the current letter.
+		 We test tails hence we are working with the next letter:
+		 1 is in need.
+		 */
+	}
+	return 2;
 }
 
 /**********************************************************************/
@@ -409,7 +384,7 @@ int16_t test_tail(uchar * ptr, int16_t * accounter, int16_t * tailmaxl, LTIMG * 
 
 					if (comp_tail(enterNum, rest, cnt, wptr, tailmaxl, wrddef,
 							tailfound)) {
-						goto Success;
+						return OK;
 					}
 				}
 				tailscnter++;
@@ -418,7 +393,7 @@ int16_t test_tail(uchar * ptr, int16_t * accounter, int16_t * tailmaxl, LTIMG * 
 				if (!*tailfound) {
 					*accounter = ACCOUNT_FREQ(ptr);
 					if (rest == 0 && ACCOUNT_WRDTERM(ptr) != 0) {
-						goto Success;
+						return OK;
 					}
 				}
 				accntcnter++;
@@ -445,11 +420,7 @@ int16_t test_tail(uchar * ptr, int16_t * accounter, int16_t * tailmaxl, LTIMG * 
 
 	lthorshift += tailscnter * POSTFICS_SIZE + accntcnter * ACCOUNT_SIZE;
 
-	if (*tailfound == 0) {
-		return FAIL;
-	}
-
-	Success: return OK;
+	return *tailfound == 0 ? FAIL : OK;
 }
 
 /*************************************************************************/
@@ -519,19 +490,10 @@ int16_t fillgap(KEYTYPE * word, int16_t cnt, LTIMG * wrddef[], int16_t gapcont) 
 	TShiftType shift;
 
 	LT * gaplt;
-	int16_t xindpos;
-	int16_t xposlevel;
-	int16_t xmaxlevel;
-	TShiftType xlthorshift;
-	uchar * xndptr;
+	int16_t xindpos = indpos;
+	uchar * xndptr = ndptr;
 
 	int16_t fillfind = 0;
-
-	xindpos = indpos;
-	xposlevel = poslevel;
-	xmaxlevel = maxlevel;
-	xndptr = ndptr;
-	xlthorshift = lthorshift;
 
 	if (gapcont == 0) { /* fill gap from the beginning  */
 		wrddef[cnt]->lt = (LT *) &wrddef[cnt]->std;
@@ -544,45 +506,36 @@ int16_t fillgap(KEYTYPE * word, int16_t cnt, LTIMG * wrddef[], int16_t gapcont) 
 		++gaplt;
 	}
 
-	Begin:
+	TShiftType xlthorshift = lthorshift;
+	if (xindpos && poslevel == maxlevel) { /* -- the end of the index tree */
+		xndptr += xlthorshift;
+		xindpos = 0;
+		xlthorshift = 0L;
+	}
 
 	if (xindpos) {
-		if (xposlevel != xmaxlevel) {
+		int16_t i;
+		uint16_t abcSize = dictInfo->abcSize;
 
-			int16_t i;
-			uint16_t abcSize = dictInfo->abcSize;
-			;
-
-			if (xmaxlevel > 2) {
-				for (i = xmaxlevel - xposlevel - 1, shift = 1L; i > 0; --i) {
-					shift *= abcSize;
-					++shift;
-				}
-			} else if (xposlevel == 0) {
-				shift = abcSize + 1;
-				xndptr -= 2;
-			} else {
-				shift = 1L;
+		if (maxlevel > 2) {
+			for (i = maxlevel - poslevel - 1, shift = 1L; i > 0; --i) {
+				shift *= abcSize;
+				++shift;
 			}
-
-			xndptr += VERTP_SIZE;
-			for (i = 0; i < abcSize; ++i) {
-				if (VERTP_EXIST(xndptr) != 0) {
-					chkfill(word, cnt, wrddef, gapcont, &fillfind,
-							rl_abc.alphabet[0][i], &gaplt);
-				}
-				xndptr += shift * VERTP_SIZE;
-			}
-
-			if (fillfind != 0)
-				goto Success;
-			else
-				goto Fail;
+		} else if (poslevel == 0) {
+			shift = abcSize + 1;
+			xndptr -= 2;
 		} else {
-			xndptr += xlthorshift;
-			xindpos = 0;
-			xlthorshift = 0L;
-			goto Begin;
+			shift = 1L;
+		}
+
+		xndptr += VERTP_SIZE;
+		for (i = 0; i < abcSize; ++i) {
+			if (VERTP_EXIST(xndptr) != 0) {
+				chkfill(word, cnt, wrddef, gapcont, &fillfind,
+						rl_abc.alphabet[0][i], &gaplt);
+			}
+			xndptr += shift * VERTP_SIZE;
 		}
 	} else { /* -- if ( !xindpos ) -> pointer tree */
 		xndptr += xlthorshift;
@@ -594,23 +547,13 @@ int16_t fillgap(KEYTYPE * word, int16_t cnt, LTIMG * wrddef[], int16_t gapcont) 
 			chkfill(word, cnt, wrddef, gapcont, &fillfind,
 					rl_abc.alphabet[0][VERTV_KEY(xndptr)], &gaplt);
 		}
-
-		if (fillfind > 0)
-			goto Success;
-		else
-			goto Fail;
-
-	} /* end if (xindpos) */
-
-	Success: wrddef[cnt]->blank = 0;
-	return OK;
-
-	Fail: if (gapcont != 0) {
-		wrddef[cnt]->blank = 0;
-		return OK;
-	} else {
-		return FAIL;
 	}
+
+	if (fillfind == 0 && gapcont == 0)
+		return FAIL;
+
+	wrddef[cnt]->blank = 0;
+	return OK;
 }
 
 /*************************************************************************/
@@ -619,35 +562,26 @@ int16_t fillgap(KEYTYPE * word, int16_t cnt, LTIMG * wrddef[], int16_t gapcont) 
 
 int16_t chkfill(KEYTYPE * word, int16_t cnt, LTIMG * wrddef[], int16_t gapcont,
 		int16_t * fillfind, uchar symb, LT ** gaplt) {
-	LT * xxgaplt;
+	LT * const first = (LT *) &wrddef[cnt]->std;
+	LT * xxgaplt = *gaplt;
 
-	if (gapcont == 0) {
-		goto Gapadd;
-		/* fill gap from the beginning */
-	}
-
-	xxgaplt = (LT *) &wrddef[cnt]->std;
-	while (xxgaplt != *gaplt) {
-		if (xxgaplt->code == symb) {
-			break;
+	if (gapcont != 0) { /* the gap is being filled further: look for symb */
+		xxgaplt = first;
+		while (xxgaplt != *gaplt && xxgaplt->code != symb) {
+			xxgaplt++;
 		}
-		xxgaplt++;
 	}
 
 	if (xxgaplt == *gaplt) { /* symb not found in the available list */
-		goto Gapadd;
-	} else {
-		goto CheckFirstFind;
+		if (*gaplt != first) {
+			((*gaplt) - 1)->attr = 0;
+		}
+		(*gaplt)->code = symb;
+		(*gaplt)->attr = 1;
+		++(*gaplt);
 	}
 
-	Gapadd: if ((*gaplt) != (LT *) &wrddef[cnt]->std) {
-		((*gaplt) - 1)->attr = 0;
-	}
-	(*gaplt)->code = symb;
-	(*gaplt)->attr = 1;
-	++(*gaplt);
-
-	CheckFirstFind: if (*fillfind == 0) { /* 1-st find */
+	if (*fillfind == 0) { /* 1-st find */
 		if (gapcont == 0) {
 			word[cnt] = rl_abc.codetable[symb];
 		}
