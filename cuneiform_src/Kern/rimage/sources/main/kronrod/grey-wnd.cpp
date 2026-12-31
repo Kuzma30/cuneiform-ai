@@ -214,7 +214,7 @@ void	grey_open (uint16_t H, uint16_t N)
 
 	grey_open_init_MEM ();
 	Flag_OPEN = true;
-	Korobs_init ();
+	if (NJ>2)  Korobs_init ();	// else no place for boxes
 	memset (Hist_tek, 0, sizeof (Hist_tek));
 }
 /*----------------------------------------------------------------------*/
@@ -785,7 +785,7 @@ void	grey_from (uchar *pKuda)
 	if (!Flag_OPEN)  return;
 	if (Itek>=I_to)  return;
 		// Nota Bene: NO WORK on UPPER and DOWN Lines !!!
-	if ((Itek!=0) && (Itek!=NI_1))  Korobs ();
+	if ((Itek!=0) && (Itek!=NI_1) && NJ>2)  Korobs ();
 
 	memcpy (pKuda, pMBIT_tek, N_Bytes_in_MBIT_Line); // WRITE RESULT
 	pMBIT_tek += N_Bytes_in_MBIT_Line;
