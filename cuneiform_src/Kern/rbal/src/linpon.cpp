@@ -863,7 +863,7 @@ static bool pen_down_f(uchar chr, const CSTR_rast_attr &attr, int16_t dn, int16_
     if (bal.Nb3<=0) break;
     if ((i=cpsf(bot-b3)) < 0) return false;
     if (i > 7) break;
-    if (memchr("[]{}",chr,4))
+    if (memchr("[]{}",chr,4) && i < 7)	// (ftd3 has 8, as in pen_down_u)
      i++;
     pen_dn=ftd3[i]; break;
    case 4:
@@ -1015,6 +1015,7 @@ static bool pen_upper_f(uchar chr, uchar dflag, const CSTR_rast_attr &attr, int1
     if (i <= 3)
     { int j1;
       j1 = (j <= 5)? j:5;
+      if (j1 < 0) j1 = 0;	// b2 above b1: not a row of the table
       pen_up=ftu3[j1][i];
     }
     //if ((Nb1>0) && (j > 4) && (top <= (b1+2)))
