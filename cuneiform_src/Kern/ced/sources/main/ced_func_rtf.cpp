@@ -1934,7 +1934,7 @@ int ReadRtfFontTable(struct StrRtfOut far *rtf,int * maxFontNum)//PTERWND w,stru
        if (rtf->IsControlWord) {  // font family found
           if (rtf->WordLen<=1) return RTF_SYNTAX_ERROR;
           if (rtf->CurWord[0]!='f' && rtf->CurWord[0]!='F') return RTF_SYNTAX_ERROR;
-          lstrcpy(font.family,&(rtf->CurWord[1])); //exclude first 'f' character
+          snprintf(font.family,sizeof(font.family),"%s",&(rtf->CurWord[1])); //exclude first 'f' character
           StrTrim(font.family);
        }
        else NameWordRead=TRUE;  // first word of the font name read
@@ -1972,13 +1972,13 @@ int ReadRtfFontTable(struct StrRtfOut far *rtf,int * maxFontNum)//PTERWND w,stru
             continue;          // ignore any other control word
          }
 
-         if (ExtractingName) lstrcat(font.name,rtf->CurWord);
+         if (ExtractingName) strncat(font.name,rtf->CurWord,sizeof(font.name)-1-strlen(font.name));	// a long name is cut
          WordLen=lstrlen(rtf->CurWord);
 
          if (WordLen>0 && rtf->CurWord[WordLen-1]==';') {
             len=lstrlen(font.name);
             if (ExtractingName && len>0) {
-                font.name[len-1]=0; // exclude the semicolon
+                if (font.name[len-1]==';') font.name[len-1]=0; // exclude the semicolon
                 StrTrim(font.name);
             }
             if (rtf->GroupLevel==CurGroupLevel) break; // complete name derived
@@ -2553,13 +2553,14 @@ int ReadRtfColorTable(struct StrRtfOut far *rtf)
        if (rtf->GroupEnd) {
           if (rtf->GroupLevel<ControlGroupLevel)
 		  {
-			  rtf->TotalColors=CurColor;
+			  rtf->TotalColors=MIN(CurColor,MAX_RTF_COLORS);
 			  break;    // color group ended
 		  }
           else                                   continue; // look for next color
        }
 
        if (rtf->IsControlWord) {                 // extract color component
+          if (CurColor>=MAX_RTF_COLORS) continue;   // no place in the table
           red=GetRValue(color[CurColor].color);  // break existing color components
           green=GetGValue(color[CurColor].color);
           blue=GetBValue(color[CurColor].color);
