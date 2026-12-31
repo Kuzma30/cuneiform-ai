@@ -432,7 +432,10 @@ int16_t nextwrd (SOBJ * obj,
  int16_t i;                         /* curr index of wrddef[i]              */
  int16_t l;                         /*      index of wrddef[l] for next alt */
 
- l=obj->lthok;
+                       /* lthok may be more than the word has positions   */
+ for (l=0; l<=obj->lthok && wrddef[l]; l++)
+  ;
+ l--;
  while ((l>=0)&& ((wrddef[l]->lt->attr&EOLIST) || wrddef[l] ->blank))
     l--;
  if(l<0)
