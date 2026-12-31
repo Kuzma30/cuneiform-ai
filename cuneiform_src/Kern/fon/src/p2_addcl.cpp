@@ -92,6 +92,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "minmax.h"
 
 #include "compat_defs.h"
+#include <algorithm>
+#include <memory>
+#include <new>
+#include <vector>
 
 int16_t SetAccessTab(int16_t fl,void *buf);
 int16_t CheckAccessTab(int16_t fh,void *buf);
@@ -154,7 +158,16 @@ thread_local static int16_t   IsAdd[MAXWELSYM];     // last added symbol+1
 thread_local static int16_t   FirLet[256];
 thread_local static uint32_t LastWel=0;         // last size
 thread_local static uint32_t MaxSizeBuf2=0;    // space in buffer for bitmaps
-thread_local static int16_t IsRhHauBuf2=0;
+// the memory of those that are not the caller's, and of swel; their bytes are not set
+thread_local static std::vector<std::unique_ptr<uchar[]>> hausdorfMemory2;
+
+// NULL: no memory.
+static uchar *NewHausdorfMemory2(size_t size)
+{
+ uchar *p=new(std::nothrow) uchar[size];
+ if(p) hausdorfMemory2.emplace_back(p);
+ return p;
+}
 thread_local static SWEL *swel=NULL;
 
 static int32_t StartHausdorfDLL2(int num,void *ExternBuf, uint32_t SizeExternBuf);
@@ -165,7 +178,7 @@ static int16_t FindBestClusterMemory(int16_t let,int16_t w,int16_t h,uchar *buf,
 typedef struct tagPOSXY
 	{int16_t sr_col,sr_row; }     // source row,col
 		POSXY;
-thread_local static POSXY *posXY=NULL;
+thread_local static std::vector<POSXY> posXY;
 
 int16_t FindCenterRaster(uchar *raster,int16_t xbyte,int16_t yrow,int16_t *y);
 int16_t FindCenterWel(welet *wl,int16_t *y);
@@ -272,17 +285,10 @@ int16_t AddToClusters(char  *rname,int16_t NumClus,int16_t porog,int16_t porog2,
 //////////////////////////
 void EndHausdorfDLL2(void)
 {
- int16_t i;
-
- for(i=(IsRhHauBuf2 >= 2?0:1);i<NumWelHau;i++)
-  { if(WelHau[i]!=NULL) free(WelHau[i]);
-	WelHau[i]=NULL;
-  }
- WelHau[0]=NULL;
+ std::fill(WelHau,WelHau+MAXWELHAU,nullptr);
  NumWelHau=0;
-
- if(IsRhHauBuf2!=0 && swel!=NULL) free(swel);
  swel=NULL;
+ hausdorfMemory2.clear();
 }
 /***********************/
 // was parameter num - number of input symbols ( 0 if unknown)
@@ -293,27 +299,13 @@ int32_t StartHausdorfDLL2(int num,void *ExternBuf, uint32_t SizeExternBuf)
 {
 int32_t size=0;
 
-#ifdef _NONFLAT_
- IsRhHauBuf2=2;
- swel=(SWEL *)malloc(( uint32_t)num*sizeof(SWEL));
- if(swel==NULL) return -1;
-
- NumWelHau=0;
- // init bitmap for buffers
- WelHau[0]=(uchar  *)malloc(SIZEBUF);  // take one segment
- if(WelHau[0]==NULL)	 return -1;
- MaxSizeBuf2=SIZEBUF;
- size=( uint32_t)num*sizeof(SWEL)+SIZEBUF;
-
-#else
  if(num <= 0) num=MAXWELSYM;
  if(ExternBuf == NULL)
  {
-  swel=(SWEL *)malloc((uint32_t)MAXWELSYM*sizeof(SWEL)+(uint32_t)SIZEBUF);
+  swel=(SWEL *)NewHausdorfMemory2((uint32_t)MAXWELSYM*sizeof(SWEL)+(uint32_t)SIZEBUF);
   if(swel==NULL) return -1;
   WelHau[0]=(uchar *)swel;
   WelHau[0]+=(uint32_t)num*sizeof(SWEL);
-  IsRhHauBuf2=1;
   MaxSizeBuf2=(uint32_t)MAXWELSYM*sizeof(SWEL)+(uint32_t)SIZEBUF-(uint32_t)num*sizeof(SWEL);
   size=(uint32_t)MAXWELSYM*sizeof(SWEL)+(uint32_t)SIZEBUF;
  }
@@ -323,19 +315,16 @@ int32_t size=0;
 	WelHau[0]=(uchar *)swel;
         WelHau[0]+=(uint32_t)num*sizeof(SWEL);
         MaxSizeBuf2=SizeExternBuf-(uint32_t)num*sizeof(SWEL);
-	IsRhHauBuf2=0;
 	size=0;
   }
  else  // use extern buffer for WelHau[0]
   {
-  swel=(SWEL *)malloc((uint32_t)MAXWELSYM*sizeof(SWEL));
+  swel=(SWEL *)NewHausdorfMemory2((uint32_t)MAXWELSYM*sizeof(SWEL));
   if(swel==NULL) return -1;
   WelHau[0]=(uchar *)ExternBuf;
   MaxSizeBuf2=SizeExternBuf;
-  IsRhHauBuf2=1;
   size=(uint32_t)MAXWELSYM*sizeof(SWEL);
   }
-#endif
 
  NumWelHau=1;    // number of bitmap buffers
  LastWel  =0;    // first empty byte in WelHau
@@ -350,7 +339,7 @@ int16_t AddBuffer2(int32_t sizebitmap)
 		 {
 		  // get new buffer
 		  if(NumWelHau >= MAXWELHAU) return -6;
-		  WelHau[NumWelHau]=(uchar*)(malloc(SIZEBUF));
+		  WelHau[NumWelHau]=NewHausdorfMemory2(SIZEBUF);
 		  if(WelHau[NumWelHau]==NULL) return -1;
 		  NumWelHau++;
 		  LastWel=0;
@@ -766,8 +755,7 @@ int16_t NumClus; // how many clusters
   if(size < 0) return -1;
   cin->memused=size;
   if(size > 0)
-	{posXY=(POSXY*)(malloc(NumClus*sizeof(POSXY)));
-     if(posXY==NULL) return -1;
+	{posXY.assign(NumClus,POSXY());
      cin->memused+= NumClus*sizeof(POSXY);
 	}
 

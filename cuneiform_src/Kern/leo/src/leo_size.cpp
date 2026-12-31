@@ -152,6 +152,7 @@ constexpr auto MIN_STAT_ONE = 1; // need for one letter stat.
 
 #include <stdlib.h>
 #include <string.h>
+#include <vector>
 #include <stdio.h>
 
 #include "leo.h"
@@ -177,7 +178,7 @@ constexpr auto METKA_LETTER = 2;
 	 int height;
 	 int cluster;
  } LetInfo;
- thread_local static LetInfo *letInfo=NULL;
+ thread_local static std::vector<LetInfo> letInfo;
 
 //////////////////
 LEO_FUNC(void) LEO_ClearStat(void)
@@ -189,8 +190,7 @@ LEO_FUNC(void) LEO_ClearStat(void)
 
 	memset(letCount,0,256*sizeof(int));
 
-	if(letInfo) free(letInfo);
-    letInfo=NULL;
+	letInfo.clear();
 	allSize=0;
 	allLetter=0;
 }
@@ -427,7 +427,6 @@ static int ClusterSet(int name,int all,LetInfo *lInfo,
 LEO_FUNC(int32_t) LEO_GetLetStat(int32_t name,int32_t *sizes4,int32_t *ocenka2)
 {
 int i;
-int *mysteck;
 
     memset(sizes4,0,4*sizeof(int));
     memset(ocenka2,0,2*sizeof(int));
@@ -436,17 +435,15 @@ int *mysteck;
 //name = stdAnsiToAscii((uchar)name);
 	 //  symbols not enouph ?
     if( letCount[name] < MIN_STAT_ONE ) return 0;
-	if( letInfo == NULL ) return 0;
+	if( letInfo.empty() ) return 0;
 
-    mysteck=(int*)(malloc(3*letCount[name]*sizeof(int)));
-	if(mysteck==NULL) return -1;
+    std::vector<int> mysteck(3*letCount[name]);
 	// set clusters
-	i=ClusterSet(name,allLetter,letInfo,mysteck);
+	i=ClusterSet(name,allLetter,letInfo.data(),mysteck.data());
 	// looking for better
-    i=ClusterAnalyze(name,letCount[name],allLetter,letInfo,mysteck,
+    i=ClusterAnalyze(name,letCount[name],allLetter,letInfo.data(),mysteck.data(),
 		i,sizes4,ocenka2);
 
-    free(mysteck);
 	return letCount[name];
 }
 //////////

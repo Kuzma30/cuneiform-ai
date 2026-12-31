@@ -257,7 +257,7 @@ typedef struct hTREE2
 {
 	KNOTT *Root,*free; //Корень и голова списка свобод. элементов дерева
   int NumKnot;       //Общее число узлов в списк. пространстве
-  int NumSeg;KNOT **ArrSeg; //Сегментир. массив
+  std::unique_ptr<char[]> Knots; // the memory of them all (init_lst)
 } TREE2;
 typedef struct hSEG_ARR
 {

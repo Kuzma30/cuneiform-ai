@@ -55,6 +55,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 #include <cstddef>
+#include <new>
 
 #include "lst3_win.h"
 #include "aldebug.h"
@@ -97,83 +98,23 @@ KNOT *inc_after_lst(KNOT *ptr,KNOT **beg,KNOT **beg_free)
 /*==========*/
 //удаление с перемещением к след.эл-ту
 /*==========*/
-int init_lst(KNOT ***knot,int *k_bloc,int max_knot,KNOT **beg_free,int size_item)
+// Makes a list of max_knot+1 free nodes of size_item bytes each, one after another
+// in 'knots', which owns them; the bytes past the links are not set.
+int init_lst(std::unique_ptr<char[]> *knots,int max_knot,KNOT **beg_free,int size_item)
 /*==========*/
-{ int i,j,size_bloc[MAX_BLOC],kb=-1,fl,k_item;
-  KNOT *ptr,*ptr1,*ptr2,*kn[MAX_BLOC];
-  //char *err="init_lst";
-  /* ===переписывание указателей в выходные массивы ===*/
-  if( (fl=alloc_seg(kn,&kb,max_knot,size_item,size_bloc)) ) return fl-10;
-  if(*k_bloc == -1) /*первый  захват памяти для данного списка*/
-    {if( (*knot=(KNOT**)malloc((MAX_BLOC+2)*sizeof(KNOT*))) == NULL) return -3;}
-  for(i=0; i<=(int)kb; ++i) (*knot)[i+(*k_bloc+1)]=kn[i];
-  /*===собственно инициализация ссылок===*/
-  if(*k_bloc == -1) /*первый  захват памяти для данного списка*/
-    { *beg_free=kn[0]; kn[0][0].back=NULL; }
-  else              /*подцепляем новый кусок к хвосту существующего списка*/
-  { if(*beg_free == NULL) /*список свобод. памяти исчерпан*/
-      { *beg_free=kn[0]; kn[0][0].back=NULL; }
-    else
-      { ptr=*beg_free; while(ptr->next != NULL) ptr=ptr->next; /*идем до хвоста*/
-        kn[0][0].back=ptr; ptr->next=kn[0];
-      }
+{
+  const int count=MAX(max_knot,0)+1;
+  knots->reset(new(std::nothrow) char[(size_t)count*size_item]);
+  if(!*knots) return -13;
+  KNOT *back=NULL;
+  for(int i=0; i<count; ++i)
+  { KNOT *ptr=(KNOT*)(knots->get()+(size_t)i*size_item);
+    ptr->back=back; ptr->next=NULL;
+    if(back) back->next=ptr;
+    back=ptr;
   }
-  *k_bloc+=kb+1; k_item=-1;
-  for(i=0; i<=(int)kb; ++i)
-  { ptr=kn[i];
-    for(j=0; j<=(int)(size_bloc[i]); ++j)
-    { ptr1=(KNOT*) ((char*)ptr + j*size_item); /*ptr[j]*/
-      ptr2=(KNOT*) ((char*)ptr1 + size_item);  /*ptr[j+1]*/
-      if( ++k_item == max_knot )
-      { ptr1->next=NULL; goto endc; }
-      else
-      { if(j < size_bloc[i]) /*ссылки внутри одного блока*/
-          { ptr1->next=ptr2; ptr2->back=ptr1; }
-        else                 /*ссылки между блоками*/
-          { if(i<kb) { ptr1->next=kn[i+1]; kn[i+1]->back=ptr1; }
-            else return -4;
-          }
-      }
-    }
-  }
-  endc: return 0;
-}
-/*==========*/
-int alloc_seg(KNOT **kn,int *kb,int max_kn,uint size_item,int *size_bloc)
-/*==========*/
-{ int i,k_knot; uint size;
-  *kb=-1;
-  /*===попытка захвата кусочной памяти под max_knot узлов*/
-  k_knot=(int)(SIZE_SEG/size_item); //max_kn=max_knot;
-  while(max_kn > -2)
-  { uint k=MAX(MIN(k_knot,max_kn+2),1);
-    if( (kn[++(*kb)]=(KNOT*)malloc(k*size_item)) != NULL) /*смогли взять*/
-       { max_kn-=k; size_bloc[*kb]=k-1; }
-    else
-    { --(*kb); size=determine_free_memory(k*size_item);
-      if(size < (uint)MIN_KNOT*size_item) /*памяти явно не хватает*/
-        { for(i=0; i<=(int)(*kb); ++i) free(kn[i]); return -3; }
-      k_knot=size/size_item;
-    }
-    if((*kb) > MAX_BLOC-2) /*очень много мелких кусочков памяти*/
-      { for(i=0; i<=(int)(*kb); ++i) free((char*)kn[i]); return -4; }
-  }
+  *beg_free=(KNOT*)knots->get();
   return 0;
-}
-/*================опр-ние макс.доступного непрерыв.куска(max=65500)*/
-uint determine_free_memory(uint size1)
-/*===========================*/
-{ char *ptr; uint size=size1;
-  while( (ptr=(char*)malloc(size)) == NULL )
-    if((size=((size>>1)+(size>>2))) < 100) {size=0;break;}
-  if(size) free(ptr);
-  return size;
-}
-/*===========освобождение памяти списка*/
-void free_lst(KNOT **knot,int k_bloc)
-{ int i;
-  if(k_bloc < 0 || knot == NULL) return;
-  for(i=(int)k_bloc; i>=0; --i) free((char*)knot[i]); free((char*)knot);
 }
 #ifndef CLUST1
 

@@ -119,12 +119,7 @@ ImageLineReader::ImageLineReader(void)
 
       lines_count = 0;
       dword_len = BUF_LEN / 4;
-      line_buf = (uchar*)calloc( 1, BUF_LEN ); // (the tail of a short line is read as ink counts) 24 apr 96, VP. Bug:  BUF_LEN <== (dword_len*4)
-		if (line_buf == NULL)
-      {  assert(0); errCode = ER_NOMEMORY;
-         dword_len=0;
-			return;
-		};
+      line_buf.assign( BUF_LEN, 0 ); // (the tail of a short line is read as ink counts) 24 apr 96, VP. Bug:  BUF_LEN <== (dword_len*4)
       if ( (wAddX % 8) != 0 )
       {  assert(0);
       }
@@ -138,8 +133,6 @@ ImageLineReader::~ImageLineReader(void)
       FillGap3_Done();
 
       Tiger_Callback_ImageClose();
-		if (line_buf != NULL)
-         free( (void*)line_buf );
 	}
 
 void*   ImageLineReader::getLine(void)
@@ -149,17 +142,17 @@ void*   ImageLineReader::getLine(void)
 //   printf("\n[%d]\t", lines_counter);
 //#endif
       if (lines_count == 0)    // there is no lines in buf...
-      {  int32_t res = Tiger_Callback_ImageRead( (uchar*)line_buf, (BUF_LEN/wImageByteWidth)*wImageByteWidth ); // 03-09-94 01:45pm
+      {  int32_t res = Tiger_Callback_ImageRead( line_buf.data(), (BUF_LEN/wImageByteWidth)*wImageByteWidth ); // 03-09-94 01:45pm
          lines_count = res / wImageByteWidth;
          if (lines_count == 0)
          {  assert(0);
             return NULL;
          };
-         cur_line = line_buf;
+         cur_line = line_buf.data();
          if (bFotoMetrics == 0x00)  // white is zero
 			{
 				#ifdef NO_ASM
-               int32_t* cur_dword = (int32_t*)line_buf;
+               int32_t* cur_dword = (int32_t*)line_buf.data();
                int ww16 = dword_len >> 4;
                while (ww16--)
                {
@@ -190,7 +183,7 @@ void*   ImageLineReader::getLine(void)
                   *cur_dword++ = ~(*cur_dword);
 
 				#else
-					InvertSelf(line_buf, dword_len);
+					InvertSelf(line_buf.data(), dword_len);
 				#endif
 			};
 

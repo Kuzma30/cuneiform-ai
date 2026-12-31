@@ -70,6 +70,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 thread_local extern Nraster_header *rh;
 
+welet *FONAllocBase(size_t bytes);	// fonrec.cpp
+
 thread_local static int32_t numAddedMemory=0;
 ////////////
 int32_t GetNumMemory(void)
@@ -100,7 +102,7 @@ int32_t StartAddMemCluster(uchar *metkaValid,int32_t CurClus,
 
  FONDone();
  fBase=GetStaticFonbase();
- fBase->start = (welet *)malloc(CurCount*sizeof(welet));
+ fBase->start = FONAllocBase(CurCount*sizeof(welet));
 
  if(fBase->start==NULL)
      return -1;

@@ -1031,13 +1031,3 @@ static int AddTestRecogCollection( uchar *rast,int xbit,int yrow,
 //#define KOEFF 4
 ///////////////////////
 
-///////////////////////////
-thread_local static uchar *tmpBufScale = NULL;
-
-void EndScale(void) {
-	if (tmpBufScale)
-		free(tmpBufScale);
-
-	tmpBufScale = NULL;
-}
-//////////////////

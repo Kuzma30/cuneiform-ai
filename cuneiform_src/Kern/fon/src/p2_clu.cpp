@@ -94,6 +94,9 @@
 
 #include "compat_defs.h"
 #include "minmax.h"
+#include <algorithm>
+#include <memory>
+#include <new>
 #include <vector>
 
 //#include "frombas.h"
@@ -170,6 +173,8 @@ int16_t SaveCluster(int16_t fh, CTB_handle *cc, int16_t fhh, CTB_handle *ccc, in
 
 thread_local int16_t NumHauBit = 0; // number of bitmap buffers
 thread_local static uchar *BitHau[MAXHAU]; // big buffers
+// the memory of those that are not the caller's, and of rh; their bytes are not set
+thread_local static std::vector<std::unique_ptr<uchar[]>> hausdorfMemory;
 thread_local static int32_t LastBit = 0;
 thread_local Nraster_header *rh = NULL;
 thread_local int16_t nClus[MAXSYM];
@@ -178,9 +183,14 @@ thread_local static int16_t clusBuffer[MAXSYM];
 thread_local static int16_t *mysteck = NULL; // == dist_wel
 
 thread_local static uint32_t MaxSizeBuf = 0; // space in buffer for bitmaps
-thread_local static uchar IsRhHauBuf = 0; // 0 - use extern buffer for rh, BitHau[0]
-// 1 - is only rh buf
-// 2 - exist rh,BitHau[0]
+
+// NULL: no memory.
+static uchar *NewHausdorfMemory(size_t size) {
+	uchar *p = new(std::nothrow) uchar[size];
+	if (p)
+		hausdorfMemory.emplace_back(p);
+	return p;
+}
 
 //  number of 1-s in all bytes
 extern const int Num11[256] = {  /* extern: C++ gives namespace-scope const internal linkage */ 0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4, 1, 2,
@@ -214,18 +224,9 @@ void Signal(void) {
 /**************************/
 
 void EndHausdorfDLL(void) {
-	int16_t i;
-
-	for (i = (IsRhHauBuf >= 2 ? 0 : 1); i < NumHauBit; i++) {
-		if (BitHau[i] != NULL)
-			free(BitHau[i]);
-		BitHau[i] = NULL;
-	}
-	BitHau[0] = NULL;
-
-	if (IsRhHauBuf != 0 && rh != NULL)
-		free(rh);
+	std::fill(BitHau, BitHau + MAXHAU, nullptr);
 	rh = NULL;
+	hausdorfMemory.clear();
 	NumHauBit = 0;
 
 	EndNumMemory();
@@ -238,28 +239,15 @@ void EndHausdorfDLL(void) {
 int32_t StartHausdorfDLL(int num, void *ExternBuf, uint32_t SizeExternBuf) {
 	int32_t size = 0;
 
-#ifdef _NONFLAT_
-	IsRhHauBuf=2;
-	rh=(Nraster_header *)malloc((uint32_t)MAXSYM*sizeof(Nraster_header));
-	if(rh==NULL) return -1;
-
-	NumHauBit=0;
-	// init bitmap for buffers
-	BitHau[0]=(uchar *)malloc(SIZEBUF); // take one segment
-	if(BitHau[0]==NULL) return -1;
-	MaxSizeBuf=SIZEBUF;
-	size=(uint32_t)MAXSYM*sizeof(Nraster_header)+SIZEBUF;
-#else
 	if (num <= 0)
 		num = MAXSYM;
 	if (ExternBuf == NULL) {
-		rh = (Nraster_header *) malloc((uint32_t) MAXSYM
+		rh = (Nraster_header *) NewHausdorfMemory((uint32_t) MAXSYM
 				* sizeof(Nraster_header) + (uint32_t) SIZEBUF);
 		if (rh == NULL)
 			return -1;
 		BitHau[0] = (uchar *) rh;
 		BitHau[0] += (uint32_t) num * sizeof(Nraster_header);
-		IsRhHauBuf = 1;
 		MaxSizeBuf = (uint32_t) MAXSYM * sizeof(Nraster_header)
 				+ (uint32_t) SIZEBUF - (uint32_t) num * sizeof(Nraster_header);
 		size = (uint32_t) MAXSYM * sizeof(Nraster_header) + (uint32_t) SIZEBUF;
@@ -268,20 +256,17 @@ int32_t StartHausdorfDLL(int num, void *ExternBuf, uint32_t SizeExternBuf) {
 		BitHau[0] = (uchar *) rh;
 		BitHau[0] += (uint32_t) num * sizeof(Nraster_header);
 		MaxSizeBuf = SizeExternBuf - (uint32_t) num * sizeof(Nraster_header);
-		IsRhHauBuf = 0;
 		size = 0;
 	} else // use extern buffer for BitHau[0]
 	{
-		rh = (Nraster_header *) malloc((uint32_t) MAXSYM
+		rh = (Nraster_header *) NewHausdorfMemory((uint32_t) MAXSYM
 				* sizeof(Nraster_header));
 		if (rh == NULL)
 			return -1;
 		BitHau[0] = (uchar *) ExternBuf;
 		MaxSizeBuf = SizeExternBuf;
-		IsRhHauBuf = 1;
 		size = (uint32_t) MAXSYM * sizeof(Nraster_header);
 	}
-#endif
 
 	NumHauBit = 1; // number of bitmap buffers
 	LastBit = 0; // first empty byte in BitHau
@@ -299,7 +284,7 @@ uchar *AddBuffer(int32_t sizebitmap) {
 		// get new buffer
 		if (NumHauBit >= MAXHAU)
 			return NULL;
-		BitHau[NumHauBit] = (uchar*)(malloc(SIZEBUF));
+		BitHau[NumHauBit] = NewHausdorfMemory(SIZEBUF);
 		if (BitHau[NumHauBit] == NULL)
 			return NULL;
 		NumHauBit++;

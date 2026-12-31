@@ -63,12 +63,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <stdlib.h>
 #include <string.h>
+#include <vector>
 #include "globus.h"
 #include "msgerr.h"
 
 constexpr auto LBUF = 0x6000;
 
-thread_local static uchar *grim1 = NULL, *grim2;	// Pointer to internal buffer
+thread_local static std::vector<uchar> grim;	// internal buffer, in halves:
+thread_local static uchar *grim1 = NULL, *grim2;
 thread_local static int16_t ls, nsb1;		// Length of string and strings per buffer
 thread_local static uint16_t rest;		// Length of rest in the buffer after previous read
 thread_local static uchar reserv[2048];
@@ -78,9 +80,8 @@ static void matrix_process ();
 
 void matrix_open ()
 {
- grim1 = (uchar*)(calloc (2,LBUF)); 	// No memory
- if (grim1==NULL)
-  error_exit(ERR_comp,13);
+ grim.assign (2*LBUF, 0);
+ grim1 = grim.data();
  grim2 = grim1 + LBUF;
  ls = image_lth +2 ;
  rest = 0;
@@ -88,12 +89,8 @@ void matrix_open ()
 
 void matrix_close()
 {
- if (grim1)
-    {
-	 grim2 = NULL;
-	 free (grim1);
-	 grim1 = NULL;
-    }
+ grim1 = grim2 = NULL;
+ grim = std::vector<uchar>();
 }
 
 

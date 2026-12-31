@@ -58,7 +58,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "smooth.h"
 #include "lns.h"
+#include <vector>
 ///////////////////////////////////////////////////////////////////
+thread_local static std::vector<int32_t> lines; // the result and the lines joined
 thread_local static int32_t* buff=NULL;
 thread_local static int nLines=0; // count of lines passed through buffer
 thread_local static int width_dword =0;
@@ -78,11 +80,8 @@ Bool     smooth_start(int _width_dword)
       return TRUE; // no smoothing
 
    width_dword = _width_dword;
-   buff = (int32_t *)(malloc(4*width_dword*(nSmoothHeight+1) ) );
-   if (buff==NULL)
-      return FALSE;
-
-   memset(buff, 0xff,  4*width_dword*(nSmoothHeight+1) ); // start - all white
+   lines.assign((size_t)width_dword*(nSmoothHeight+1), -1); // start - all white
+   buff = lines.data();
    nLines =0;
    return TRUE;
 }
@@ -168,9 +167,6 @@ int32_t*   smooth_update(int32_t* new_line)
 
 void     smooth_finish()
 {
-   if (buff)
-   {
-      free(buff);
-      buff = NULL;
-   }
+   buff = NULL;
+   lines = std::vector<int32_t>();
 }

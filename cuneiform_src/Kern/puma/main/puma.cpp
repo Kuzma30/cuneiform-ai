@@ -417,12 +417,9 @@ PUMA_FUNC(Bool) PUMA_XFinalRecognition( )
 }
 //////////////////////////////////////////////////
 PUMA_FUNC(Bool) PUMA_XSave(const char * lpOutFileName, int32_t lnFormat, int32_t lnCode ) {
-    char *fname = strdup(lpOutFileName);
-    Bool res;
-    winpath_to_internal(fname);
-    res = PUMA_Save(puma_pg.hEdPage, fname, lnFormat, lnCode,FALSE );
-    free(fname);
-    return res;
+    std::string fname = lpOutFileName;
+    winpath_to_internal(fname.data());
+    return PUMA_Save(puma_pg.hEdPage, fname.c_str(), lnFormat, lnCode,FALSE );
 }
 //////////////////////////////////////////////////
 PUMA_FUNC(Bool32) PUMA_Save(CED_page hEdPage, const char * lpOutFileName, int32_t lnFormat, int32_t lnCode, Bool32 bAppend )

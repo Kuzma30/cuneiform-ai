@@ -64,6 +64,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include<stdio.h>
 #include<string.h>
+#include<string>
 #include<sys/stat.h>
 #include<stdlib.h>
 #include<ctype.h>
@@ -99,7 +100,7 @@ Bool32  CTB_files_init(const char *file_name,uchar *data,int16_t maxX,int16_t ma
 //************ global data : *****************************************
 //********************************************************************
 thread_local static int32_t   ctb_err_code = CTB_ERR_NONE;   // error code
-thread_local static char * ctb_tmp_dir=NULL;
+thread_local static std::string ctb_tmp_dir;	// empty: none
 thread_local CTB_FUNC(char) local_grey_ctb[256] = "page6666";
 thread_local CTB_FUNC(char) local_ctb_name[256] = "ct666666";
 //********************************************************************
@@ -120,58 +121,29 @@ int16_t encput( uchar byt, uchar cnt,uchar *save);
 #endif
 CTB_FUNC(void)   CTB_done(void )
 {
-if(ctb_tmp_dir) {
+if(!ctb_tmp_dir.empty()) {
 char tmpname[MAXPATH]={0};
-snprintf(tmpname,sizeof(tmpname),"%s/%s",ctb_tmp_dir,local_ctb_name);
+snprintf(tmpname,sizeof(tmpname),"%s/%s",ctb_tmp_dir.c_str(),local_ctb_name);
 CTB_unlink(tmpname);
-snprintf(tmpname,sizeof(tmpname),"%s/%s",ctb_tmp_dir,local_grey_ctb);
+snprintf(tmpname,sizeof(tmpname),"%s/%s",ctb_tmp_dir.c_str(),local_grey_ctb);
 CTB_unlink(tmpname);
-rmdir(ctb_tmp_dir);
-free(ctb_tmp_dir);
-ctb_tmp_dir=NULL;	// the next session (PUMA_Init) makes its own
+rmdir(ctb_tmp_dir.c_str());
+ctb_tmp_dir.clear();	// the next session (PUMA_Init) makes its own
 }
 return;
 }
 
-#ifdef WIN32
-extern char* mkdtemp(char*);
-
-static char* get_tmp_pattern() {
-  const int len = GetTempPath(0, 0);
-  const char pattrn[] = "cuneiform-XXXXXX";
-  char* tmp = malloc(len + sizeof(pattrn) + 2);
-  const int len2 = GetTempPath(len, tmp);
-  tmp[len2] = '\\';
-  strncpy(tmp + len2 + 1, pattrn, sizeof(pattrn) + 1);
-  return tmp;
+// The system's folder for temporary files (GetTempPath: on Linux $TMPDIR, else /tmp).
+static std::string temp_path() {
+  std::string path(GetTempPath(0, 0) + 1, '\0');
+  path.resize(GetTempPath(path.size(), path.data()));
+  return path;
 }
-static void free_tmp_pattern(char* tmp) {
-  free(tmp);
-}
-#else
-static char* get_tmp_pattern() {
-  // $TMPDIR/cuneiform-XXXXXXX (GetTempPath: $TMPDIR, else /tmp)
-  const char pattrn[] = "/cuneiform-XXXXXXX";
-  const uint32_t len = GetTempPath(0, 0);
-  char* tmp = (char*)malloc(len + sizeof(pattrn));
-  const uint32_t len2 = GetTempPath(len, tmp);
-  strcpy(tmp + len2, pattrn);
-  return tmp;
-}
-static void free_tmp_pattern(char* tmp) {
-  free(tmp);
-}
-#endif
 
 CTB_FUNC(int32_t) CTB_gettmpdirname(void) {
-    char* tmp = get_tmp_pattern();
-    char* dir = (char*)(malloc(strlen(tmp) + 1));
-    strcpy(dir, tmp);
-    free_tmp_pattern(tmp);
-    if(!mkdtemp(dir)) {
-        free(dir);
+    std::string dir = temp_path() + "/cuneiform-XXXXXXX";
+    if(!mkdtemp(dir.data()))
         return 1;
-    }
     ctb_tmp_dir = dir;
     return 0;
 }
@@ -200,7 +172,7 @@ p=ctb_last_punct(file_name);
 const char mode = (char)tolower((unsigned char)attr[0]);
 memset(hnd,0,sizeof(CTB_handle));
 if( p ) *p='\0';
-SPRINTF(lin,"%s/%s.CTB",ctb_tmp_dir,file_name);
+SPRINTF(lin,"%s/%s.CTB",ctb_tmp_dir.c_str(),file_name);
 
 hnd->bas = fopen(lin,mode=='r' ? R_B : R_B_PLUS);
 if( hnd->bas==BAD_FOPEN )
@@ -264,7 +236,7 @@ if( fseek(hnd->bas,0,SEEK_END) )  // ???? //
         return ctb_open_fail(hnd);
         }
 
-SPRINTF(lin,"%s/%s.IND",ctb_tmp_dir,file_name);
+SPRINTF(lin,"%s/%s.IND",ctb_tmp_dir.c_str(),file_name);
 hnd->ndx = fopen(lin,mode=='r' ? R_B : R_B_PLUS);
 if( hnd->ndx==BAD_FOPEN )
         {
@@ -319,7 +291,7 @@ CTB_FUNC(Bool32)  CTB_create(const char *file_name,uchar *data)
 {
 uchar   attr_size=32+2; // version 7
 
-if(!ctb_tmp_dir) {
+if(ctb_tmp_dir.empty()) {
     if(CTB_gettmpdirname()){
         ctb_err_code = CTB_ERR_OPEN_CTB;
         return 0;    // error on creating temporary directory
@@ -806,7 +778,7 @@ FFILE fp;
 strcpy(file_name,filename);
 p=ctb_last_punct(file_name);
 if( p ) *p='\0';
-SPRINTF(lin,"%s/%s.IND",ctb_tmp_dir,file_name);
+SPRINTF(lin,"%s/%s.IND",ctb_tmp_dir.c_str(),file_name);
 if( STAT(lin,&sts)==-1 )
         return 0;
 
@@ -863,7 +835,7 @@ strcpy(file_name,filename);
 p=ctb_last_punct(file_name);
 ctb_err_code = CTB_ERR_NONE;
 if( p ) *p='\0';
-SPRINTF(s,"%s/%s.CTB",ctb_tmp_dir,file_name);
+SPRINTF(s,"%s/%s.CTB",ctb_tmp_dir.c_str(),file_name);
 UNLINK(s);
 fp = FCREAT(s,0);
 if( fp==BAD_FOPEN )
@@ -892,7 +864,7 @@ if( fwrite( data?data:zero_data,CTB_DATA_SIZE,1,fp)!=RET_FWRITE(CTB_DATA_SIZE,1)
         }
 fclose(fp);
 
-SPRINTF(s,"%s/%s.IND",ctb_tmp_dir,file_name);
+SPRINTF(s,"%s/%s.IND",ctb_tmp_dir.c_str(),file_name);
 fp = FCREAT(s, 0);
 if( fp==BAD_FOPEN )
         {

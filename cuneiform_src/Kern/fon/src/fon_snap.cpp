@@ -62,6 +62,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <vector>
 /*#include <windows.h>*/
 
 #include "compat_defs.h"
@@ -69,7 +70,7 @@
 constexpr auto NUM_IN_SNAP = 9; // maximal pictures in snap
 thread_local Bool IsSnap = FALSE;
 thread_local static int InSnap = 0; // now pictures in snap
-thread_local static RecRaster *snapRaster = NULL;
+thread_local static std::vector<RecRaster> snapRaster;
 thread_local static HWND hwndSnap = NULL;
 thread_local static char recogResult[256];
 thread_local static char nameSnap[NUM_IN_SNAP + 1];
@@ -86,9 +87,7 @@ FON_FUNC(int32_t) FONEndSnap(void)
 
 	IsSnap=FALSE;
 	InSnap = 0;
-	if(snapRaster)
-	free(snapRaster);
-	snapRaster=NULL;
+	snapRaster.clear();
 
 	if(hwndSnap)
 	{
@@ -141,7 +140,7 @@ int AddBitmapToSnap(uchar *buf, int xbit, int yrow, int name, int dist) {
 	if (bytesx * yrow > REC_MAX_RASTER_SIZE)
 		yrow = REC_MAX_RASTER_SIZE / bytesx;
 
-	recRas = snapRaster + InSnap;
+	recRas = snapRaster.data() + InSnap;
 	recRas->lnPixHeight = yrow;
 	recRas->lnPixWidth = xbit;
 	recRas->lnRasterBufSize = REC_MAX_RASTER_SIZE;
@@ -216,7 +215,7 @@ FON_FUNC(int32_t) FONShowSnap(void)
 			SelectObject(hDC,GetStockObject(NULL_BRUSH));
 			Rectangle(hDC,xstart,ystart,xstart+j,ystart+rect.bottom);
 			SelectObject(hDC,GetStockObject(GRAY_BRUSH)); // can gray?
-			PutRecRaster(hDC,snapRaster+all,xstart,ystart,j,rect.bottom);
+			PutRecRaster(hDC,snapRaster.data()+all,xstart,ystart,j,rect.bottom);
 		}
 	}
 

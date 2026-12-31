@@ -68,12 +68,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 
+#include <memory>
+
 // A buffer of rows for smoothing.
 class FilterBuffer
 	{
 		private:
          int32_t  nCurLine;
          int32_t  widthDWord;
+         std::unique_ptr<int32_t[]> rows;	// all of them; not set
          int32_t * x16;
          int32_t * x8;
          int32_t * x4;

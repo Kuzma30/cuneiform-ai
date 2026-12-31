@@ -59,9 +59,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "fillgap3.h"
 #include "fillgap_.h"
 #include "lns.h"
+#include <vector>
 
 thread_local static uchar* buff=NULL;
-thread_local static uchar* buff_=NULL;
+thread_local static std::vector<uchar> buff_;
 thread_local static int nByteWidth=0;
 
 thread_local static Bool16 No_Fillgap = FALSE;
@@ -83,12 +84,8 @@ Bool     FillGap3_Init(int wImageByteWidth)
 	{
 		nByteWidth= wImageByteWidth;
 
-		buff_ = (uchar*)malloc(nByteWidth+4);
-		if (buff_==NULL)
-			return FALSE;
-		memset(buff_, 0xff, nByteWidth + 4);
-
-		buff = buff_+4;
+		buff_.assign(nByteWidth+4, 0xff);
+		buff = buff_.data()+4;
 		return TRUE;
 	}
 	else
@@ -128,12 +125,8 @@ void     FillGap3_Done()
 {
 	if ( !No_Fillgap )				//*******Rom
 	{
-		if (buff_)
-		{
-			free(buff_);
-			buff_ = NULL;
-			buff = NULL;
-		}
+		buff = NULL;
+		buff_ = std::vector<uchar>();
 	}
 	else
 	{

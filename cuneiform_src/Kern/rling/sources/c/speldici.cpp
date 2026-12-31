@@ -95,6 +95,9 @@
 /**************************************************************************/
 #include <string.h>
 #include <stdio.h>
+#include <memory>
+#include <new>
+#include <vector>
 
 #include "spelmode.h"
 
@@ -349,8 +352,12 @@ void init_stat_dict(struct dict_state * dict)
 // 08-13-93 05:54pm, Mike
 // From Joe...
 
+// the memory of rl_dicts.voc_array
+thread_local static std::vector<std::unique_ptr<char[]>> user_voc_memory;
+
 void user_voc_init(void) {
 	rl_dicts.real_voc_no = 0;
+	user_voc_memory.clear();
 }
 
 /* ------------------------------------------------------------------ */
@@ -358,11 +365,8 @@ void user_voc_init(void) {
 // From Joe...
 
 void unload_user_dicts(void) {
-	int i;
-	for (i = 0; i < rl_dicts.real_voc_no; i++) {
-		free(rl_dicts.voc_array[i].voc.vocseg);
-	}
 	rl_dicts.real_voc_no = 0;
+	user_voc_memory.clear();
 }
 
 /* ------------------------------------------------------------------ */
@@ -393,18 +397,19 @@ void load_user_dicts(char * list_of_names, char * point) {
 			continue;
 		}
 
-		if ((point = (char*)malloc(VOCMEMSIZE)) == NULL) {
+		std::unique_ptr<char[]> memory(new(std::nothrow) char[VOCMEMSIZE]);
+		if ((point = memory.get()) == NULL) {
 			errorNo = RLING_ERROR_CANT_OPEN_USER_DICTONARY;
 			break;
 		}
 
 		if (LoadUserDict(nm, point, VOCMEMSIZE, &(rl_dicts.voc_array[rl_dicts.real_voc_no].voc))
 				== 0L) {
-			free(point);
 			errorNo = RLING_ERROR_CANT_OPEN_USER_DICTONARY;
 			break;
 		}
 
+		user_voc_memory.push_back(std::move(memory));
 		list_of_names += (strlen(list_of_names) + 1);
 		rl_dicts.real_voc_no++;
 	}

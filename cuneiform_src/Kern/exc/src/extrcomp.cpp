@@ -66,6 +66,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 
 #include <string.h>
+#include <memory>
+#include <new>
 
 #include "globus.h"
 #include "struct.h"
@@ -227,10 +229,20 @@ if( !CCOM_SetImportData(CCOM_FNIMP_MAKELP,(void*)MLP) )
 return extrcomp_setup_memory();
 }
 
+// The pool of boxes, ex_par.box_number of them; its bytes are not set.
+thread_local static std::unique_ptr<uchar[]> boxes;
+
+static Bool alloc_boxes(void)
+{
+boxes.reset();	// (first, not to hold both)
+boxes.reset(new(std::nothrow) uchar[(size_t)ex_par.box_number * BOXSIZE]);
+Q.boxstart=(BOX*)boxes.get();
+return Q.boxstart!=NULL;
+}
+
 EXC_FUNC(void)  ExtrcompDone(void)
 {
-if(Q.boxstart)
-    free(Q.boxstart);
+boxes.reset();
 Q.boxstart=NULL;
 if( ex_par.ExControl & Ex_EvnRecog )
     EVNDone();
@@ -308,9 +320,7 @@ for(;;)
             return e.rc;
         // the boxes ran out at the first size: four times as many, once
         ex_par.box_number *= 4;
-        free(Q.boxstart);
-        Q.boxstart=(BOX*)(malloc(ex_par.box_number * BOXSIZE));
-        if( Q.boxstart== NULL)
+        if( !alloc_boxes() )
             return ExRc_MemAllocFail;
         if( !(ex_par.ExControl & Ex_NoContainer) )
             CCOM_ClearContatiner(NumContainer);
@@ -755,13 +765,11 @@ return NumContainer ;
 
 Bool extrcomp_setup_memory(void)
 {
-void * mem;
-if((mem = malloc(ex_par.box_number * BOXSIZE)) == NULL)
+if( !alloc_boxes() )
     {
     wLowRC = REXC_ERR_NOMEMORY;
     return FALSE;
     }
-Q.boxstart     = (BOX*)mem;
 cache_end      = cache + CACHESIZE;
 reset_cache();
 

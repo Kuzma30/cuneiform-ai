@@ -58,6 +58,7 @@
 //#define EXACT_REG
 
 #include "sys_prog.h"
+#include <memory>
 
 /*#include <io.h>*/
 #include <sys/types.h>
@@ -375,10 +376,7 @@ typedef struct h_spec {
 //  const char *drive,const char *dir,const char *fname,const char *ext);
 #endif
 
-inline constexpr auto MAX_BLOC = 10;
-inline constexpr auto MIN_KNOT = 10;
 inline constexpr auto SIZE_FRAME_FILE = 16;
-inline constexpr auto SIZE_SEG = 65500;
 
 #ifndef BITS32
 #define MAX_FRAME 16300
@@ -471,13 +469,10 @@ struct h_prs_one {
 //#endif
 /* was #pragma pack(2) */
 /*-------------Прототипы ф-ций-------------*/
-int init_lst(KNOT ***knot, int *k_bloc, int max_knot, KNOT **beg_free,
+int init_lst(std::unique_ptr<char[]> *knots, int max_knot, KNOT **beg_free,
 		int size_item);
 KNOT *inc_lst(KNOT **beg, KNOT **beg_free);
 KNOT *inc_after_lst(KNOT *ptr, KNOT **beg, KNOT **beg_free);
-void free_lst(KNOT **knot, int k_bloc);
-int alloc_seg(KNOT **kn, int *kb, int max_knot, uint size_item, int *size_bloc);
-uint determine_free_memory(uint size);
 void print_ptr(KNOT *beg);
 void print_ptr_invert(KNOT *beg);
 void pr_ptr(KNOT *ptr, char *str);

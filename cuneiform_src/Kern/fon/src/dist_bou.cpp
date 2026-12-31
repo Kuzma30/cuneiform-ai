@@ -59,6 +59,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 constexpr auto MAX_ALT_BOU = 4;
 
 #include <algorithm>
+#include <vector>
 #include <stdlib.h>
 #include <string.h>
 #include <fcntl.h>
@@ -111,7 +112,7 @@ typedef struct tagMYSTACK {
 
 thread_local extern uchar language;
 
-thread_local static int *AllBounds=NULL;
+thread_local static std::vector<int> AllBounds;
 thread_local static RECBOU AllRecBou[MAX_ALT_BOU];
 
 // 0xba - обозначение для i с приклееной точкой
@@ -169,8 +170,7 @@ static const int firRight1[256]={8,
 //////////////////////
 void   EndBounds(void)
 {
-	if(AllBounds) free(AllBounds);
-	AllBounds = NULL;
+	AllBounds = std::vector<int>();
 }
 //////////////
 static void SetBound(welet *wel,int *bou)
@@ -190,13 +190,11 @@ static Bool GetBounds(welet *wel,int num)
 {
 int *bou;
 
-	if(AllBounds) return TRUE;
-	AllBounds=(int*)(malloc(WR_MAX_HEIGHT*num*sizeof(int)));
-	if(!AllBounds)
-		return FALSE;
+	if(!AllBounds.empty()) return TRUE;
+	AllBounds.resize((size_t)WR_MAX_HEIGHT*num);
 
 	// now set bounds itself
-    for(bou=AllBounds;num;num--,wel++,bou+=WR_MAX_HEIGHT)
+    for(bou=AllBounds.data();num;num--,wel++,bou+=WR_MAX_HEIGHT)
 		SetBound(wel,bou);
 
 	return TRUE;
@@ -571,7 +569,7 @@ static int FindBestClustersBound(int w,int h,uchar *buf,uchar *bufrazmaz,
  int num=0;
  int xbyte=(w+7)>>3;
  int xbyteRazmaz=(w+9)>>3;
- int *bou=AllBounds;
+ int *bou=AllBounds.data();
  int yStart,yHeight;
  RECBOU recBou;
 
@@ -1066,7 +1064,6 @@ int AddBitmapToSnap(uchar *buf,int xbit,int yrow,int num,int dist);
 #ifdef _USE_CSTR_
 
 #include "cstr.h"
-#include <vector>
 
 /* own rectangle type: compat_defs.h RECT has a different member order */
 struct BOU_RECT {int left,top,right,bottom;};

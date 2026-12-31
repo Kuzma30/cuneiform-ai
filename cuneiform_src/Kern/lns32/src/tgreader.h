@@ -69,12 +69,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 	#include "imgaccs.h"
 
+#include <vector>
+
 // Reads an image row by row through CIMAGE's callbacks.
 class ImageLineReader :
 		public Tiger_ImageInfo,
 		public TErrObj
 {
-   uchar* line_buf;
+   std::vector<uchar> line_buf;
    uchar* cur_line;
    int lines_count;  // unreaded lines count
    int32_t  dword_len;  // buf len in dwords

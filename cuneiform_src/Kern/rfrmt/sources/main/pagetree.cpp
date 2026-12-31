@@ -363,15 +363,7 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 	std::vector<KNOTT*> colt(NumMax),colnt(NumMax),colnt1(NumMax);
 	//--Создание спискового простр-ва и корня дерева--
 	Tree.NumKnot=NumMax*2;
-	Tree.NumSeg=-1;
-	Tree.ArrSeg=NULL;
-	// The node pool is freed on return until the tree is handed to Inf.
-	struct PoolGuard
-	{
-		TREE2 &t;
-		~PoolGuard() { free_lst((KNOT**)t.ArrSeg,t.NumSeg); }
-	} pool{Tree};
-	if((fl=init_lst(&Tree.ArrSeg,&Tree.NumSeg,Tree.NumKnot,(KNOT**)&Tree.free,sizeof(KNOTT)))!=0)
+	if((fl=init_lst(&Tree.Knots,Tree.NumKnot,(KNOT**)&Tree.free,sizeof(KNOTT)))!=0)
 	{
 		return -90-fl;
 	}
@@ -660,9 +652,7 @@ int16_t CreateTreePlainTxt1(BOUND BndTxt,STRET *LineV,int16_t NumLV,STRET *LineH
 		return fl-11;
 	}
 	//заносим в выходную "деревянную" структуру дерево и его причандалы
-	Inf->Tree=Tree;           //дерево
-	Tree.ArrSeg=NULL;         //now Inf's
-	Tree.NumSeg=-1;
+	Inf->Tree=std::move(Tree);           //дерево
 	Inf->StatCell.clear();       //PageTree sets it
 	Inf->LineVK=std::move(LineVK);	//V-разграфка дерева LineVK[nV]
 	Inf->nV=nV;               //
@@ -736,9 +726,9 @@ int16_t SearchColHist1(FRAME **frm,int16_t k_frm,BOUND *bnd,int16_t ave_x,int16_
 //==
 {
 	int16_t ave_dir,ave_ort,i,kcol,x,in,kf,fl,ki,MaxOld=*NumMax;
-	int k_bloc;
+	std::unique_ptr<char[]> knots;
 	std::vector<int16_t> &intr=*intr1;
-	KNOT4 *Free,**knot,*ptr;
+	KNOT4 *Free,*ptr;
 	std::vector<KNOT4*> beg(*NumMax);
 
 
@@ -767,9 +757,7 @@ int16_t SearchColHist1(FRAME **frm,int16_t k_frm,BOUND *bnd,int16_t ave_x,int16_
 
 	for(i=0; i < kcol; ++i) intr[i]=((*begI)[i]+(*endI)[i])>>1;
 
-	k_bloc=-1;
-
-	if((fl=init_lst((KNOT***)&knot,&k_bloc,k_frm+2,(KNOT**)&Free,
+	if((fl=init_lst(&knots,k_frm+2,(KNOT**)&Free,
       sizeof(KNOT4)))!=0)
 		return -fl-50;
 
@@ -796,7 +784,6 @@ int16_t SearchColHist1(FRAME **frm,int16_t k_frm,BOUND *bnd,int16_t ave_x,int16_
 		}
 		intr[++ki]=kf;
 	}
-	free_lst((KNOT**)knot,k_bloc);
 	if(kf != k_frm)
 	{
 		return -7;
@@ -1308,7 +1295,7 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 	INF_TREE Inf{};	// zeroed: the exit guard frees whatever has been built
 	FRAME **frm=NULL;
 	// Frees the page data and the tree on every return. The tree's nodes live
-	// in Inf.Tree.ArrSeg (Inf.Tree.Root is one of them); the RtfPage keeps
+	// in Inf.Tree.Knots (Inf.Tree.Root is one of them); the RtfPage keeps
 	// copies of what it needs.
 	struct Cleanup
 	{
@@ -1322,7 +1309,7 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 			ful.UserNumber.clear();
 			ful.FragFlag.clear();
 			frmt_st.RectFragm.clear();
-			free_lst((KNOT**)Inf.Tree.ArrSeg,Inf.Tree.NumSeg);
+			Inf.Tree.Knots.reset();
 		}
 	} cleanup{Inf};
 

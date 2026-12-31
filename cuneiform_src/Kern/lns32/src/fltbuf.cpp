@@ -55,6 +55,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 #include "lnslang.h"
+#include <new>
 
 	#ifndef __FLTBUF_H
 	#	include "fltbuf.h"
@@ -74,7 +75,8 @@ FilterBuffer::FilterBuffer( int width_dword )
 			return;
 		};
 
-      x16 = (int32_t *)(malloc( (int32_t)32 * (int32_t)sizeof(int32_t) * (int32_t)width_dword  ));
+      rows.reset( new(std::nothrow) int32_t[(size_t)32 * width_dword] );
+      x16 = rows.get();
 		if (x16 == NULL) {
 			return;
 		};
@@ -91,10 +93,8 @@ FilterBuffer::FilterBuffer( int width_dword )
 
 void FilterBuffer::destroy( void )
 	{
-		if (x16!=NULL) {
-         free( (void*)x16 );
-			x16 = NULL;
-		};
+		x16 = NULL;
+		rows.reset();
 	}
 
 void FilterBuffer::addLine( void* new_line )

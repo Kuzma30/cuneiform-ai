@@ -87,25 +87,33 @@ constexpr auto POROG_PROB = 200;
 
 #include "compat_defs.h"
 #include "learnt.h"
+#include <memory>
+#include <new>
 
 
 thread_local static char alphabet[256];
 thread_local static FONBASE fonbase = { 0, 0, 0, 0, 0 };
+thread_local static std::unique_ptr<uchar[]> fonbase_memory;	// what fonbase.start points to
+
+// Memory for the clusters of fonbase, in place of what it had; its bytes are not set.
+welet *FONAllocBase(size_t bytes)
+{
+	fonbase_memory.reset(new(std::nothrow) uchar[bytes]);
+	return (welet*)fonbase_memory.get();
+}
 
 /////////////
 FON_FUNC(void) FONDone(void)
 {
 	void EndBounds(void);
-	void EndScale(void);
 
-	if(fonbase.start) free(fonbase.start);
+	fonbase_memory.reset();
 	fonbase.start=NULL;
 	fonbase.inBase=0;
 	fonbase.countFont=0;
 	fonbase.isFirst=FALSE;
 
 	EndBounds();
-	EndScale();
 	//  FONEndSnap();
 	//	CTB_done();       // need ???
 }
@@ -136,14 +144,11 @@ FON_FUNC(Bool32) FONLoadLearnt(const uchar *&at, const uchar *end)
 	if(fonts)
 	{
 		const size_t size=base.inBase*sizeof(welet);
-		if(!(base.start=(welet*)malloc(size+1)))
+		if(!(base.start=FONAllocBase(size)))
 			return FALSE;
 		load.raw(base.start,size);
 		if(!load.ok())
-		{
-			free(base.start);
 			return FALSE;
-		}
 	}
 	fonbase=base;
 	return TRUE;
@@ -186,7 +191,7 @@ static int CheckFileClu(const char *name) {
 	access_tab act;
 	long ln;
 	int fh;
-	uchar *mem = NULL;
+	std::unique_ptr<uchar[]> mem;
 	welet *end;
 
 	if ((fh = open(name, O_RDONLY | O_BINARY)) == -1)
@@ -209,20 +214,21 @@ static int CheckFileClu(const char *name) {
 	}
 
 	lseek(fh, 0, SEEK_SET);
-	if ((mem = (uchar*)(malloc(ln))) == NULL) {
+	mem.reset(new(std::nothrow) uchar[ln]);
+	if (!mem) {
 		close(fh);
 		return -2;
 	}
-	if (read(fh, mem, ln) != ln) {
-		free(mem);
+	if (read(fh, mem.get(), ln) != ln) {
 		close(fh);
 		return -3;
 	}
 	close(fh);
 
 	memset(&fonbase, 0, sizeof(FONBASE));
-	fonbase.start = (welet *) mem;
-	end = (welet *) (mem + ln - sizeof(access_tab));
+	fonbase_memory = std::move(mem);
+	fonbase.start = (welet *) fonbase_memory.get();
+	end = (welet *) (fonbase_memory.get() + ln - sizeof(access_tab));
 	fonbase.inBase = end - fonbase.start;
 	fonbase.ace = (access_tab *) end;
 	return 0;
@@ -306,7 +312,7 @@ static int LoadCTB(const char *name) {
 
 	num = CTB_volume(&ctbhan);
 
-	if ((wel = (welet *) malloc(num * sizeof(welet))) == NULL) {
+	if ((wel = FONAllocBase(num * sizeof(welet))) == NULL) {
 		CTB_close(&ctbhan);
 		return -1;
 	}
