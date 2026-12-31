@@ -229,22 +229,19 @@ void BlocksExtract ()
         for (p = blocks_st.pBlocksList; p != NULL; p = p -> pNext)
         {
             if (p -> nNumber == pRoot -> nBlock)
-            {
-                BlockAccountRoot (p, pRoot);
-                goto FOUND;
-            }
+                break;
         }
 
-        /* Block descriptor not found */
-        p = BlocksAddDescriptor ();
-        p -> Type = BLOCK_TEXT;
-        p -> nNumber = pRoot -> nBlock;
+        if (p == NULL)
+        {
+            /* Block descriptor not found */
+            p = BlocksAddDescriptor ();
+            p -> Type = BLOCK_TEXT;
+            p -> nNumber = pRoot -> nBlock;
+            p -> nUserNum = pRoot -> nUserNum; // Piter
+        }
 
-		p -> nUserNum = pRoot ->nUserNum; // Piter
-      BlockAccountRoot (p, pRoot);
-
-FOUND:
-        ;
+        BlockAccountRoot (p, pRoot);
     }
 
 

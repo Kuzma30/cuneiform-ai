@@ -174,18 +174,9 @@ Bool32 ReadRoots(CCOM_handle hCCOM)
 		}
 
 
-		if(comp->scale>1)
-		{
-			if(comp->scale>2||h>max_h)
-			{
-			 if(IsNotBigLetter(comp))
-				 goto lNextComp;
-			}
-		}
+		if(!(comp->scale>1 && (comp->scale>2||h>max_h) && IsNotBigLetter(comp)))
+	        AddRoot(comp, TRUE);
 
-        AddRoot(comp, TRUE)
-			;
-	lNextComp:
 			comp = CCOM_GetNext(comp,NULL);
     }
 

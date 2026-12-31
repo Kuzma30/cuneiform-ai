@@ -143,7 +143,8 @@ Bool32 StringsUpdatedByBukvica()
 	return TRUE;
 }
 
-void StringCalculateParameters (STRING *pString)
+// The averages and the bounds of the line, by its letters which are not special
+static void StringCalculateAverages (STRING *pString)
 {
     int i;
     ROOT *pRoot;
@@ -151,25 +152,7 @@ void StringCalculateParameters (STRING *pString)
     int  ySumTop;
     int  nSumTopDispersion;
     int  nSumBottomDispersion;
-    Bool bSpecialFound;
 
-    pString -> language = blk_st.pCurrentBlock -> language; // Pit 02-??-94
-
-    if (pString -> nLetters == 0)
-    {
-        pString -> nMiddleHeight     = 0;
-        pString -> yMiddleTop        = 0;
-        pString -> yMiddleBottom     = 0;
-        pString -> nTopDispersion    = 0;
-        pString -> nBottomDispersion = 0;
-        pString -> yMin              = 0;
-        pString -> yMax              = 0;
-        return;
-    }
-
-    pString -> nSpecialsLetters = 0;
-
-  AGAIN:
     nSumHeight = 0;
     ySumTop    = 0;
 
@@ -227,6 +210,14 @@ void StringCalculateParameters (STRING *pString)
     pString -> yMax = pString -> yMiddleBottom
                       + MAX (2 * pString -> nBottomDispersion,
                              3 * pString -> nMiddleHeight / 4);
+}
+
+// Marks the letters which are out of the line, returns whether there are new ones
+static Bool StringMarkSpecialLetters (STRING *pString)
+{
+    int i;
+    ROOT *pRoot;
+    Bool bSpecialFound;
 
     bSpecialFound = FALSE;
 
@@ -254,27 +245,54 @@ void StringCalculateParameters (STRING *pString)
 
     }
 
-    if (! bSpecialFound)
-        return;
+    return bSpecialFound;
+}
 
-    if (pString -> nSpecialsLetters == pString -> nLetters)
+void StringCalculateParameters (STRING *pString)
+{
+    int i;
+    ROOT *pRoot;
+
+    pString -> language = blk_st.pCurrentBlock -> language; // Pit 02-??-94
+
+    if (pString -> nLetters == 0)
     {
-        for (i = 0; i < pString -> nLetters; i++)
-        {
-            pRoot = roots_st.pRoots + pString -> pLettersList [i];
-
-            if (pRoot -> bType & ROOT_SPECIAL_LETTER)
-            {
-                pRoot -> bType &= ~(ROOT_SPECIAL_LETTER | ROOT_SPECIAL_DUST);
-                pString -> nSpecialsLetters--;
-            }
-        }
+        pString -> nMiddleHeight     = 0;
+        pString -> yMiddleTop        = 0;
+        pString -> yMiddleBottom     = 0;
+        pString -> nTopDispersion    = 0;
+        pString -> nBottomDispersion = 0;
+        pString -> yMin              = 0;
+        pString -> yMax              = 0;
+        return;
     }
 
-    if (pString -> nSpecialsLetters == pString -> nLetters)
-		return; // Piter 22.02.00
+    pString -> nSpecialsLetters = 0;
 
-    goto AGAIN;
+    for (;;)
+    {
+        StringCalculateAverages (pString);
+
+        if (! StringMarkSpecialLetters (pString))
+            return;
+
+        if (pString -> nSpecialsLetters == pString -> nLetters)
+        {
+            for (i = 0; i < pString -> nLetters; i++)
+            {
+                pRoot = roots_st.pRoots + pString -> pLettersList [i];
+
+                if (pRoot -> bType & ROOT_SPECIAL_LETTER)
+                {
+                    pRoot -> bType &= ~(ROOT_SPECIAL_LETTER | ROOT_SPECIAL_DUST);
+                    pString -> nSpecialsLetters--;
+                }
+            }
+        }
+
+        if (pString -> nSpecialsLetters == pString -> nLetters)
+            return; // Piter 22.02.00
+    }
 }
 
 void StringsFill (void)
@@ -343,34 +361,33 @@ void StringsListEdit (void)
 {
     STRING *p, *q;
 
-  AGAIN_P:
-    for (p = strings_st.pStringsList; p != NULL; p = p -> pNext)
+    p = strings_st.pStringsList;
+    while (p != NULL)
     {
-        if(p->nUserNum != IS_IN_TABLE)
-        {
-        if (p -> nRecognized  == 0  &&
+        if (p -> nUserNum != IS_IN_TABLE  &&
+            p -> nRecognized  == 0        &&
             p -> yBottom - p -> yTop + 1 < blk_st.pCurrentBlock -> nAverageHeight)
         {
             if (p == strings_st.pStringsList)
-                {
-                  StringRemove (p);
-                  goto AGAIN_P;
-                }
-            else if (p == strings_st.pStringsListEnd)
-                {
-                   StringRemove (p);
-                   break;
-                }
-            else
-                {
-                    p = p -> pPrev;
-                    StringRemove (p -> pNext);
-                 }
-        }
+            {
+                StringRemove (p);
+                p = strings_st.pStringsList;
+                continue;
+            }
+
+            if (p == strings_st.pStringsListEnd)
+            {
+                StringRemove (p);
+                break;
+            }
+
+            p = p -> pPrev;
+            StringRemove (p -> pNext);
         }
 
-      AGAIN_Q:
-        for (q = p -> pNext; q != NULL; q = q -> pNext)
+        // the wider the line gets the more it can include: from its next one again
+        q = p -> pNext;
+        while (q != NULL)
         {
             if (StringIncludes (p, q))
             {
@@ -380,9 +397,13 @@ void StringsListEdit (void)
                 if (q -> xRight > p -> xRight)	// (compared q with itself)
                     p -> xRight = q -> xRight;
                 StringRemove (q);
-                goto AGAIN_Q;
+                q = p -> pNext;
             }
+            else
+                q = q -> pNext;
         }
+
+        p = p -> pNext;
     }
 }
 thread_local 

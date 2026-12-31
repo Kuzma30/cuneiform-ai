@@ -276,19 +276,21 @@ void StringsBreakOnVertical (void)
 {
     STRING *pString;
 
-  AGAIN:
-    for (pString = strings_st.pStringsList; pString != NULL; pString = pString -> pNext)
+    pString = strings_st.pStringsList;
+    while (pString != NULL)
     {
-        if (pString -> uFlags
-            & (SF_NEED_UPDATE | SF_NEED_DELETE | SF_DONT_VBREAK))
+        if (! (pString -> uFlags
+               & (SF_NEED_UPDATE | SF_NEED_DELETE | SF_DONT_VBREAK)))
         {
-            continue;
+            if (StringProcessVerticalBreaking (pString))
+            {
+                pString = strings_st.pStringsList;  // the list is changed: from its start
+                continue;
+            }
+            pString -> uFlags |= SF_DONT_VBREAK;
         }
 
-        if (StringProcessVerticalBreaking (pString))
-            goto AGAIN;
-        else
-            pString -> uFlags |= SF_DONT_VBREAK;
+        pString = pString -> pNext;
     }
 
     StringsListUpdate ();

@@ -60,7 +60,28 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define el(i) (base+i)
 #define cmp(a,b) comp_func(base+a,b)
 #define swap(a,b) { memcpy(swbuf,base+a,siz); memcpy (base+a, base+b,siz); memcpy(base+b,swbuf,siz);}
-#define mov(a,b) memcpy (a,b,siz);
+#define mov(a,b) memcpy (a,b,siz)
+
+// Puts the value into the heap from the free place curr down
+// (the places are offsets, the first is at siz, the last is at NN)
+static void sift_down( char *base, size_t curr, size_t NN, size_t siz, const char *value,
+		        int (*comp_func)( const void *, const void * ) )
+{
+ size_t left,right,next;
+
+  while ((left = curr+curr) <= NN)
+  { right = left+siz;
+    if (cmp(left,value) > 0)
+      next = (right <= NN && cmp(right,el(left)) > 0) ? right : left;
+    else if (right <= NN && cmp(right,value) > 0)
+      next = right;
+    else
+      break;
+    mov (el(curr),el(next));
+    curr = next;
+  }
+  mov (el(curr),value);
+}
 
 void    q_sort( char *base, size_t N, size_t siz,
 		        int (*comp_func)( const void *, const void * ) )
@@ -69,40 +90,23 @@ void    q_sort( char *base, size_t N, size_t siz,
  char swbuf[256];
  size_t NN;
  size_t root;
- char reg;
- size_t left,right,curr;
 
-  if (N <= 2)
-  { if (N <= 1)return;
-    if (cmp(0,base+siz) > 0) swap(0,siz);
+  if (N <= 1) return;
+  if (N == 2)
+  { if (cmp(0,base+siz) > 0) swap(0,siz);
     return;
   }
   base -= siz;	NN = N * siz;
 
-  reg = 0;
-  root = N/2; root*=siz; while (root)
-  { mov (swbuf,el(root)); goto piramida; ret_1: root-=siz;}
+  for (root = N/2*siz; root; root -= siz)
+  { mov (swbuf,el(root));
+    sift_down (base,root,NN,siz,swbuf,comp_func);
+  }
 
-  reg = 1; root = siz;
   while (N > 2)
-   { mov (swbuf,el(NN)); mov (el(NN),el(siz)); N--; NN -=siz; goto piramida; ret_2:; }
-  swap(siz, siz+siz); return;
-
-piramida: curr = root;
-
-p_iter:
-	left = curr+curr; if (left > NN) goto RET;
-	right = left+siz;
-	if (cmp(left,swbuf) > 0)
-	 {
-	  if ((right <= NN) && (cmp(right,el(left)) > 0))
-	   { mov (el(curr),el(right)); curr = right; goto p_iter; }
-	  mov (el(curr), el(left)); curr = left; goto p_iter;
-	 }
-	if ((right <= NN) && (cmp(right,swbuf) > 0))
-	 {  mov (el(curr),el(right)); curr = right; goto p_iter; }
-RET:
-	mov (el(curr),swbuf);
-	if (reg) goto ret_2; else goto ret_1;
+  { mov (swbuf,el(NN)); mov (el(NN),el(siz)); N--; NN -= siz;
+    sift_down (base,siz,NN,siz,swbuf,comp_func);
+  }
+  swap(siz, siz+siz);
 }
 
