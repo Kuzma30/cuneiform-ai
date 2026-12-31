@@ -61,137 +61,130 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "mpuma.h"
 
-Bool32 ModulesInit(Handle  ghStorage)
+// Starts the modules one by one, up to the first that fails
+static Bool32 StartModules(Handle  ghStorage)
 {
 	// CONTEINERS
 	if(!CLINE_Init(PUMA_MODULE_CLINE,NULL))
 	{
 		SetReturnCode_puma(CLINE_GetReturnCode());
-		goto lError;
+		return FALSE;
 	}
 	if(!CFIO_Init(PUMA_MODULE_CFIO,NULL))
 	{
 		SetReturnCode_puma(CFIO_GetReturnCode());
-		goto lError;
+		return FALSE;
 	}
-	/*
-	ghStorage = OpenStorage(szStorage,OS_CREATE);
-	if(ghStorage==NULL)
-	{
-		SetReturnCode_puma(IDS_ERR_CREATESTORAGE);
-		goto lError;
-	}
-	*/
 	if(!CIMAGE_Init(PUMA_MODULE_CIMAGE,NULL))
 	{
 		SetReturnCode_puma(CIMAGE_GetReturnCode());
-		goto lError;
+		return FALSE;
 	}
 	if(!CCOM_Init(PUMA_MODULE_CCOM,NULL))   //  нужна инициализация контейнера CCOM перед
 	{               //  вызовом поиска компонент
 		SetReturnCode_puma(CCOM_GetReturnCode());
-		goto lError;
+		return FALSE;
 	}
 	if(!CPAGE_Init(PUMA_MODULE_CPAGE,ghStorage))
 	{
 		SetReturnCode_puma(CPAGE_GetReturnCode());
-		goto lError;
+		return FALSE;
 	}
 	if(!CSTR_Init(PUMA_MODULE_CSTR,ghStorage))
 	{
 		SetReturnCode_puma(CSTR_GetReturnCode());
-		goto lError;
+		return FALSE;
 	}
 	// RECOGNITIONS
 	if(!REXC_Init(PUMA_MODULE_REXC,NULL)) // инициализация библиотеки поиска компонент
 	{
 		SetReturnCode_puma(REXC_GetReturnCode());
-		goto lError;
+		return FALSE;
 	}
 //	REXC_SetImportData(REXC_OcrPath, GetModulePath());
 	if(!RLINE_Init(PUMA_MODULE_RLINE,ghStorage))
 	{
 		SetReturnCode_puma(RLINE_GetReturnCode());
-		goto lError;
+		return FALSE;
 	}
 
     if(!RRECCOM_Init(PUMA_MODULE_RRECCOM,ghStorage))
 	{
  		SetReturnCode_puma(RRECCOM_GetReturnCode());
-		goto lError;
+		return FALSE;
 	}
 	RRECCOM_SetImportData(RRECCOM_OcrPath, GetModulePath());
 
     if(!RSL_Init(PUMA_MODULE_RSL,ghStorage))
 	{
  		SetReturnCode_puma(RSL_GetReturnCode());
-		goto lError;
+		return FALSE;
 	}
 	if(!RSTUFF_Init(PUMA_MODULE_RSTUFF,ghStorage))
 	{
 		SetReturnCode_puma(RSTUFF_GetReturnCode());
-		goto lError;
+		return FALSE;
 	}
 	if(!RMARKER_Init(PUMA_MODULE_RBLOCK,ghStorage))
 	{
  		SetReturnCode_puma(RMARKER_GetReturnCode());
-		goto lError;
+		return FALSE;
 	}
 	if(!RBLOCK_Init(PUMA_MODULE_RBLOCK,ghStorage))
 	{
 		SetReturnCode_puma(RBLOCK_GetReturnCode());
-		goto lError;
+		return FALSE;
 	}
 	if(!RSELSTR_Init(PUMA_MODULE_RBLOCK,ghStorage))
 	{
 		SetReturnCode_puma(RSELSTR_GetReturnCode());
-		goto lError;
+		return FALSE;
 	}
     RSTR_SetImportData(RSTR_OcrPath, GetModulePath());
 	RSTR_SetImportData(RSTR_pchar_temp_dir, GetModuleTempPath());
 	if(!RSTR_Init(PUMA_MODULE_RSTR,ghStorage))
 	{
 		SetReturnCode_puma(RSTR_GetReturnCode());
-		goto lError;
+		return FALSE;
 	}
 
 	if(!RFRMT_Init(PUMA_MODULE_RFRMT,ghStorage))
 	{
 		SetReturnCode_puma(RFRMT_GetReturnCode());
-		goto lError;
+		return FALSE;
 	}
 	if(!RIMAGE_Init(PUMA_MODULE_RIMAGE,ghStorage))
 	{
 		SetReturnCode_puma(RIMAGE_GetReturnCode());
-		goto lError;
+		return FALSE;
 	}
 	// Инициализируем виртуальные функции
 	if(!RPSTR_Init(PUMA_MODULE_RPSTR,ghStorage))
 	{
 		SetReturnCode_puma(RPSTR_GetReturnCode());
-		goto lError;
+		return FALSE;
 	}
 	if(!RPIC_Init(PUMA_MODULE_RPIC,ghStorage))
 	{
 		SetReturnCode_puma(RPIC_GetReturnCode());
-		goto lError;
+		return FALSE;
 	}
 	if(!CED_Init(PUMA_MODULE_CED,ghStorage))
 	{
 		SetReturnCode_puma(CED_GetReturnCode());
-		goto lError;
+		return FALSE;
 	}
 	if(!ROUT_Init(PUMA_MODULE_ROUT,ghStorage))
 	{
 		SetReturnCode_puma(ROUT_GetReturnCode());
-		goto lError;
+		return FALSE;
 	}
 	else
 	{
 		if(!ROUT_LoadRec6List("rec6all.dat"))
 		{
 			SetReturnCode_puma(ROUT_GetReturnCode());
-			goto lError;
+			return FALSE;
 		}
 	}
 
@@ -199,7 +192,7 @@ Bool32 ModulesInit(Handle  ghStorage)
 	if(!RVERLINE_Init(PUMA_MODULE_RVERLINE,ghStorage))
 	{
 		SetReturnCode_puma(RVERLINE_GetReturnCode());
-		goto lError;
+		return FALSE;
 	}
 #endif //_USE_RVERLINE_
 
@@ -207,22 +200,26 @@ Bool32 ModulesInit(Handle  ghStorage)
 	if(!RMSEGMENT_Init(PUMA_MODULE_RMSEGMENT,ghStorage))
 	{
 		SetReturnCode_puma(RMSEGMENT_GetReturnCode());
-		goto lError;
+		return FALSE;
 	}
 #endif //_USE_RMSEGMENT_
 
 	if(!RCORRKEGL_Init(PUMA_MODULE_RCORRKEGL,ghStorage))
 	{
-		goto lError;
+		return FALSE;
 	}
-//#ifdef _DEBUG
 
 	My_SJTL_Init();
-//#endif
-return TRUE;
-lError:
-		ModulesDone(ghStorage);
-return FALSE;
+	return TRUE;
+}
+//////////////////////////////////////////
+Bool32 ModulesInit(Handle  ghStorage)
+{
+	if(StartModules(ghStorage))
+		return TRUE;
+
+	ModulesDone(ghStorage);
+	return FALSE;
 }
 //////////////////////////////////////////
 Bool32 ModulesDone(Handle  ghStorage)
