@@ -63,245 +63,105 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	#	include "rbambuk.h"
 	#endif
 
-	#ifndef NDEBUG
+// Builds rasters of the segments: the rows are taken by pairs, the segments of
+// the upper and of the lower one that touch belong to the same raster
+Bool        RasterSegmentTable::makeIt( RowSegmentTable* sb )
+{
+	assert(sb);
 
-    #endif
+	// create first line segments components...
+	for (BHandle seg = sb->firstEntryMember( 0 ); seg != NULLBHandle; seg = sb->nextMember( seg ))
+		if (((*sb)[seg].dashHandle = startDash( seg, 0 )) == NULLBHandle)
+			return (WRONG());
 
-   thread_local static RowSegmentTable* sb_ = NULL;
+	for (BEntry entry = 1; entry <= sb->lastEntry(); entry++)
+		if (!linkRows( sb, entry ))
+			return (WRONG());
 
-Bool        RasterSegmentTable::makeIt( RowSegmentTable* sb ) //build rasters by segbambuk
+	// complete last line segments components...
+	for (BHandle seg = sb->firstEntryMember( sb->lastEntry() ); seg != NULLBHandle; seg = sb->nextMember( seg ))
+		(*sb)[seg].nLower = NULLBHandle;
+
+	return TRUE;
+}
+
+// Gives the segments of the row their dashes by those of the row above. Both
+// go from left to right.
+Bool        RasterSegmentTable::linkRows( RowSegmentTable* sb, BEntry entry )
+{
+	BHandle upper_seg = sb->firstEntryMember( entry - 1 );
+	BHandle lower_seg = sb->firstEntryMember( entry );
+	// the segment has touched one of the other row already
+	bool upper_linked = false, lower_linked = false;
+
+	// a dash with nothing below ends
+	auto nextUpper = [&]
 	{
-		BEntry cur_entry, prev_entry;
-   	BHandle cur_seg, prev_seg;
-      TBlackSeg* lower, *upper;
+		if (!upper_linked)
+			(*sb)[upper_seg].nLower = NULLBHandle;
+		upper_seg = sb->nextMember( upper_seg );
+		upper_linked = false;
+	};
+	// a segment with nothing above starts a raster
+	auto nextLower = [&]
+	{
+		if (!lower_linked &&
+			((*sb)[lower_seg].dashHandle = startDash( lower_seg, entry )) == NULLBHandle)
+			return false;
+		lower_seg = sb->nextMember( lower_seg );
+		lower_linked = false;
+		return true;
+	};
 
-		assert(sb);
-		sb_ = sb;
+	while (upper_seg != NULLBHandle && lower_seg != NULLBHandle)
+	{
+		TBlackSeg& upper = (*sb)[upper_seg];
+		TBlackSeg& lower = (*sb)[lower_seg];
+		assert( upper.dashHandle != NULLBHandle );
 
-		// create first line segments components...
-		cur_entry = 0;
-		cur_seg = sb_->firstEntryMember( cur_entry );
-		while (cur_seg != NULLBHandle){
-      	if (( (*sb_)[cur_seg].dashHandle = startDash( 	cur_seg,
-																			cur_entry
-				 													  )
-             ) == NULLBHandle
-				) return (WRONG());
+		if (upper.right < lower.left)
+		{
+			nextUpper();
+			continue;
+		}
+		if (lower.right < upper.left)
+		{
+			if (!nextLower())
+				return (WRONG());
+			continue;
+		}
 
-			cur_seg = sb_->nextMember( cur_seg );
-		};
+		if (!upper_linked && !lower_linked)
+		{	// the dash goes on
+			upper.nLower = lower_seg;
+			lower.dashHandle = upper.dashHandle;
+		}
+		else if (!lower_linked)
+		{	// one more below the upper: a new dash of its raster
+			if ((lower.dashHandle = startDash( lower_seg, entry, rasterEntry( &upper ) )) == NULLBHandle)
+				return (WRONG());
+		}
+		else
+		{	// one more above the lower: the dash ends, its raster is the same
+			upper.nLower = NULLBHandle;
+			joinRasters( rasterEntry( &upper ), rasterEntry( &lower ) );
+		}
+		upper_linked = lower_linked = true;
 
-		for ( cur_entry = 1; cur_entry <= sb_->lastEntry(); cur_entry++ ){
-			prev_entry = cur_entry - 1;
-			prev_seg = sb_->firstEntryMember( prev_entry );
-			cur_seg 	= sb_->firstEntryMember( cur_entry );
-			if (prev_seg == NULLBHandle){
-				if (cur_seg == NULLBHandle)
-					goto BothLinesHasEnded;
-				lower = &((*sb_)[cur_seg]);
-				goto UpperLineHasEnded;
-			};
-			upper = &((*sb_)[prev_seg]);
-			assert( upper->dashHandle != NULLBHandle );
-			if (cur_seg == NULLBHandle)
-				goto LowerLineHasEnded;
-			lower = &((*sb_)[cur_seg]);
-
-			/***** main "two lines" loop *******/
-			while (TRUE){
-				assert(prev_seg != NULLBHandle);
-				assert(cur_seg != NULLBHandle);
-
-				#ifndef NDEBUG
-					//if (lines_processed ++ > 100){
-					//	lines_processed = 1;
-					//	printf( "." );
-					//};
-				#endif
-				// both segments are not processed yet,
-				// but they adresses are getted
-
-				/* Part 1/2 : Not intersected segments */
-				if  (upper->right < lower->left){
-					completeDash( upper->dashHandle );
-					upper->nLower = NULLBHandle;
-					if ((prev_seg = sb_->nextMember( prev_seg ))==NULLBHandle)
-						goto UpperLineHasEnded;
-					upper = &((*sb_)[prev_seg]);
-					assert( upper->dashHandle != NULLBHandle );
-					continue;
-				};
-
-				if  (lower->right < upper->left){
-		      	if (( lower->dashHandle = startDash( 	cur_seg,
-																		cur_entry
-						 										  )
-         		    ) == NULLBHandle
-						) return (WRONG());
-
-					if ((cur_seg = sb_->nextMember( cur_seg ))==NULLBHandle)
-						goto LowerLineHasEnded;
-					lower = &((*sb_)[cur_seg]);
-					continue;
-				};
-
-				/* Part 2/2 : Intersected segments */
-				// first intersection - simple link they...
-				upper->nLower = cur_seg;
-				assert( upper->dashHandle != NULLBHandle );
-				lower->dashHandle = upper->dashHandle;
-				if 		(upper->right > lower->right){
-	ProcOtherLower:
-					// current lower has been processed, skip it.
-					assert( lower->dashHandle != NULLBHandle );
-					if ((cur_seg = sb_->nextMember( cur_seg ))==NULLBHandle){
-						// lower has ended - skip upper
-						if ((prev_seg = sb_->nextMember( prev_seg ))==NULLBHandle)
-							goto BothLinesHasEnded;
-						upper = &((*sb_)[prev_seg]);
-						assert( upper->dashHandle != NULLBHandle );
-						goto LowerLineHasEnded;
-					};
-					lower = &((*sb_)[ cur_seg ]);
-					while (upper->right > lower->right){
-						// start lower line
-			      	if (( lower->dashHandle = startDash( 	cur_seg,
-																			cur_entry,
-                                                         rasterEntry( upper )
-							 										  )
-         			    ) == NULLBHandle
-							) return (WRONG());
-
-						// get next lower
-						assert( lower->dashHandle != NULLBHandle );
-						if ((cur_seg = sb_->nextMember( cur_seg ))==NULLBHandle){
-							if ((prev_seg = sb_->nextMember( prev_seg ))==NULLBHandle)
-								goto BothLinesHasEnded;
-							upper = &((*sb_)[prev_seg]);
-							assert( upper->dashHandle != NULLBHandle );
-							goto LowerLineHasEnded;
-						};
-						lower = &((*sb_)[ cur_seg ]);
-					};
-					if (upper->right < lower->left){
-						// skip upper and loop
-						if ((prev_seg = sb_->nextMember( prev_seg ))==NULLBHandle)
-							goto UpperLineHasEnded;
-						upper = &((*sb_)[prev_seg]);
-						assert( upper->dashHandle != NULLBHandle );
-						continue;
-               };
-					// upper->left <= lower->right
-					// start lower line
-              	if (( lower->dashHandle = startDash( 	cur_seg,
-																		cur_entry,
-                                                      rasterEntry( upper )
-						 										  )
-         		    ) == NULLBHandle
-						) return (WRONG());
-
-					goto ProcOtherUpper;
-				};
-
-				if	(upper->right < lower->right){
-	ProcOtherUpper:
-					// get next upper
-					if ((prev_seg = sb_->nextMember( prev_seg ))==NULLBHandle){
-						// upper has ended - skip lower
-						if ((cur_seg = sb_->nextMember( cur_seg ))==NULLBHandle)
-							goto BothLinesHasEnded;
-						lower = &((*sb_)[cur_seg]);
-						goto UpperLineHasEnded;
-					};
-					upper = &((*sb_)[ prev_seg ]);
-					assert( upper->dashHandle != NULLBHandle );
-					while (upper->right < lower->right){
-						// complete upper line and may be join rasters
-						completeDash( upper->dashHandle );
-						upper->nLower = NULLBHandle;
-
-						joinRasters(rasterEntry( upper ), rasterEntry( lower ));
-						/*******************************************************/
-						// get next upper
-						if ((prev_seg = sb_->nextMember( prev_seg ))==NULLBHandle){
-							assert( lower->dashHandle != NULLBHandle );
-							if ((cur_seg = sb_->nextMember( cur_seg ))==NULLBHandle)
-								goto BothLinesHasEnded;
-							lower = &((*sb_)[cur_seg]);
-							goto UpperLineHasEnded;
-						};
-						upper = &((*sb_)[ prev_seg ]);
-						assert( upper->dashHandle != NULLBHandle );
-					};
-					if (upper->left > lower->right){
-						// skip lower and loop
-						assert( lower->dashHandle != NULLBHandle );
-						if ((cur_seg = sb_->nextMember( cur_seg ))==NULLBHandle)
-							goto LowerLineHasEnded;
-						lower = &((*sb_)[cur_seg]);
-						continue;
-               };
-					// upper->left <= lower->right
-					// complete upper line and may be join rasters
-					completeDash( upper->dashHandle );
-					upper->nLower = NULLBHandle;
-
-					joinRasters(rasterEntry( upper ), rasterEntry( lower ));
-					/******************************************************/
-
-					goto ProcOtherLower;
-				};
-				// both segments ended simultaneously
-				assert( upper->dashHandle != NULLBHandle );
-				assert( lower->dashHandle != NULLBHandle );
-
-				cur_seg = sb_->nextMember( cur_seg );
-				prev_seg = sb_->nextMember( prev_seg );
-				if (prev_seg == NULLBHandle){
-					if (cur_seg == NULLBHandle)
-						goto BothLinesHasEnded;
-					lower = &((*sb_)[cur_seg]);
-					goto UpperLineHasEnded;
-				};
-				upper = &((*sb_)[prev_seg]);
-				assert( upper->dashHandle != NULLBHandle );
-				if (cur_seg == NULLBHandle)
-					goto LowerLineHasEnded;
-				lower = &((*sb_)[cur_seg]);
-			}; //...while ((prev_seg != NULLBHandle) && (cur_seg != NULLBHandle)
-			/*** end of main "two lines" loop ****/
-	UpperLineHasEnded:        // upper ended, lower is not processed yet
-			assert( cur_seg != NULLBHandle );
-			do	if (((*sb_)[cur_seg].dashHandle = startDash( 	cur_seg,
-																				cur_entry
-					 													  )
-        		    ) == NULLBHandle
-					) return (WRONG());
-			while (( cur_seg = sb_->nextMember( cur_seg) ) != NULLBHandle );
-			goto BothLinesHasEnded;
-
-	LowerLineHasEnded:        // lower ended, upper is not processed yet
-			assert( prev_seg != NULLBHandle );
-			do {
-				completeDash( (*sb_)[prev_seg].dashHandle );
-				(*sb_)[prev_seg].nLower = NULLBHandle;
-			} while (( prev_seg = sb_->nextMember( prev_seg) ) != NULLBHandle );
-			goto BothLinesHasEnded;
-
-	BothLinesHasEnded:   ;     // ...
-//	    static int dd = 0; // added to avoid compiler's objections  03-01-96 Akimenkov
-		}; // for
-
-		// complete last line segments components...
-		prev_seg = sb_->firstEntryMember( sb_->lastEntry() );
-		while (prev_seg != NULLBHandle){
-			completeDash( (*sb_)[prev_seg].dashHandle );
-			(*sb_)[prev_seg].nLower = NULLBHandle;
-			prev_seg = sb_->nextMember( prev_seg );
-		};
-
-      return TRUE;
+		const int upper_right = upper.right, lower_right = lower.right;
+		if (upper_right <= lower_right)
+			nextUpper();
+		if (lower_right <= upper_right)
+			nextLower();	// linked: does not fail
 	}
+
+	while (upper_seg != NULLBHandle)
+		nextUpper();
+	while (lower_seg != NULLBHandle)
+		if (!nextLower())
+			return (WRONG());
+	return TRUE;
+}
 
 void RasterSegmentTable::joinRasters( BEntry first, BEntry second ){
 			if ( first != second ){

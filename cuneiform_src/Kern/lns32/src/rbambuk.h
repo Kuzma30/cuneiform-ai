@@ -106,8 +106,8 @@ int32_t totalRasterCount( void ) { return (count); };
       int32_t nextRasterEntry;
       Bool ok;
       Bool makeIt( RowSegmentTable* sb );
+      Bool linkRows( RowSegmentTable* sb, BEntry entry );
 
-      void completeDash( BHandle dash_handle ){;};
 		BHandle startDash( 	BHandle segment_handle,
 									BEntry segment_entry,
 									BEntry raster_entry = NULLBEntry

@@ -210,15 +210,87 @@ static void FillFragmentsCount( int32_t hnd, Bool hor, int16_t* cnt, uchar* qual
 
 #include "hliner.h"
 
+Bool AnalyzeFragments( LineTable& hLB, LineTable& vLB);
+Bool AnalyzeFragmentsII( LineTable& hLB, LineTable& vLB);
+
+// Moves the lines by the margins of the picture taken
+static void _shiftLines( LineTable& lb, int AddX, int AddY )
+{
+   for (int i = 0; i < lb.linesCount; i++)
+   {
+      for (Point32* p : { &lb.linesRoot[i].lineAsIs.start, &lb.linesRoot[i].lineAsIs.end })
+      {
+         p->x += AddX;
+         p->y += AddY;
+      }
+   }
+}
+
+// Builds hvSB, hRB, hLB, vRB and vLB; returns an error code
+static Err16 _extractLines( ImageLineReader& tg_rdr )
+{
+/* I. build segments bambuk */
+   hvSB = new HVSegmentTable( tg_rdr );
+   if (!hvSB->isOk())
+      return hvSB->errCode;
+
+/* II. make horisontal lines */
+	/* build H rasters */
+	hRB = new RasterSegmentTable( 	&(hvSB->hBambuk),
+										(BHandle) MAX_H_DASHES_COUNT,   // members
+										(BEntry)  MAX_H_RASTERS_COUNT   // entries
+								  );
+   if (!hRB->isOk())
+      return ER_NOMEMORY;
+
+	/* build H lines */
+   HLiner_Analyze();
+	hLB = new LineTable( hRB,
+									&(hvSB->hBambuk),
+									(BEntry)  MAX_H_LINES_COUNT,
+									FALSE 	// not vertical
+							   );
+   if (!hLB->isOk())
+      return ER_NOMEMORY;
+	*((XYSize*)hLB) = *((XYSize*)hvSB);         // 11-05-93 07:24pm
+
+/* III. make vertical lines */
+	/* build V rasters */
+	vRB = new RasterSegmentTable( 	&(hvSB->vBambuk),
+										(BHandle) MAX_V_DASHES_COUNT,  // members
+										(BEntry)  MAX_V_RASTERS_COUNT  // entries
+			  						);
+   if (!vRB->isOk())
+      return ER_NOMEMORY;
+
+	/* build V lines */
+	vLB = new LineTable( vRB,
+									&(hvSB->vBambuk),
+									(BEntry)  MAX_V_LINES_COUNT,
+									TRUE 	// is vertical
+								 );
+   if (!vLB->isOk())
+      return ER_NOMEMORY;
+   *((XYSize*)vLB) = *((XYSize*)hvSB);         // 11-05-93 07:24pm
+
+   if (!AnalyzeFragments( *hLB, *vLB ) ||
+       !AnalyzeFragmentsII( *hLB, *vLB ) ||
+       !hLB->linkHFragments() ||
+       !vLB->linkVFragments())
+      return ER_NOMEMORY;
+
+/* IV. Make diff... */
+   _shiftLines( *hLB, tg_rdr.wAddX, tg_rdr.wAddY );
+   _shiftLines( *vLB, tg_rdr.wAddX, tg_rdr.wAddY );
+   return ER_NONE;
+}
+
 Err16 ExtrLinesUnderTigerStatic(  int32_t  hor_len, int32_t  ver_len,
 														int32_t &hor_cnt, int32_t &ver_cnt )
 {
 #ifdef LOG_TIME
    XTimer t("Lines Extraction");
 #endif
-
-   int err_code = ER_NONE;
-   int i=0;
 
    ImageLineReader tg_rdr;
 
@@ -228,143 +300,16 @@ Err16 ExtrLinesUnderTigerStatic(  int32_t  hor_len, int32_t  ver_len,
       {  assert(0);  return tg_rdr.errCode; };
 
    _destroy_lines();
-   int AddX = tg_rdr.wAddX;
-   int AddY = tg_rdr.wAddY;
-/* I. build segments bambuk */
-   hvSB = new HVSegmentTable( tg_rdr );
-	if (hvSB == NULL)   {
-      err_code = ER_NOMEMORY;
-		goto ErrorExit;
-   };
-	if (!hvSB->isOk())
+   const Err16 err_code = _extractLines( tg_rdr );
+   if (err_code != ER_NONE)
    {
-      err_code = hvSB->errCode;
-		goto ErrorExit;
-	};
-
-/* II. make horisontal lines */
-	/* build H rasters */
-	hRB = new RasterSegmentTable( 	&(hvSB->hBambuk),
-										(BHandle) MAX_H_DASHES_COUNT,   // members
-										(BEntry)  MAX_H_RASTERS_COUNT   // entries
-								  );
-	if (hRB == NULL) {
-      err_code = ER_NOMEMORY;
-		goto ErrorExit;
-   };
-	if (!hRB->isOk()) {
-      err_code = ER_NOMEMORY;
-		goto ErrorExit;
-   };
-
-	/* build H lines */
-
-   HLiner_Analyze();
-
-	hLB = new LineTable( hRB,
-									&(hvSB->hBambuk),
-									(BEntry)  MAX_H_LINES_COUNT,
-									FALSE 	// not vertical
-							   );
-	if (hLB == NULL) {
-      err_code = ER_NOMEMORY;
-		goto ErrorExit;
-   };
-
-	if (!hLB->isOk()) {
-      err_code = ER_NOMEMORY;
-		goto ErrorExit;
-   };
-	*((XYSize*)hLB) = *((XYSize*)hvSB);         // 11-05-93 07:24pm
-
-/* III. make vertical lines */
-	/* build V rasters */
-	vRB = new RasterSegmentTable( 	&(hvSB->vBambuk),
-										(BHandle) MAX_V_DASHES_COUNT,  // members
-										(BEntry)  MAX_V_RASTERS_COUNT  // entries
-			  						);
-	if (vRB == NULL)   {
-      err_code = ER_NOMEMORY;
-		goto ErrorExit;
-   };
-	if (!vRB->isOk())   {
-      err_code = ER_NOMEMORY;
-		goto ErrorExit;
-   };
-
-	/* build V lines */
-	vLB = new LineTable( vRB,
-									&(hvSB->vBambuk),
-									(BEntry)  MAX_V_LINES_COUNT,
-									TRUE 	// is vertical
-								 );
-	if (vLB == NULL)   {
-      err_code = ER_NOMEMORY;
-		goto ErrorExit;
-   };
-	if (!vLB->isOk())   {
-      err_code = ER_NOMEMORY;
-		goto ErrorExit;
-   };
-   *((XYSize*)vLB) = *((XYSize*)hvSB);         // 11-05-93 07:24pm
-////////////////
-Bool AnalyzeFragments( LineTable& hLB, LineTable& vLB);
-Bool AnalyzeFragmentsII( LineTable& hLB, LineTable& vLB);
-
-   if (!AnalyzeFragments( *hLB, *vLB))
-   {
-      err_code = ER_NOMEMORY;
-		goto ErrorExit;
+      _destroy_lines();
+      return err_code;
    }
 
-   if (!AnalyzeFragmentsII( *hLB, *vLB))
-   {
-      err_code = ER_NOMEMORY;
-		goto ErrorExit;
-   }
-
-   if (!hLB->linkHFragments())
-   {
-      err_code = ER_NOMEMORY;
-		goto ErrorExit;
-   }
-
-   if (!vLB->linkVFragments())
-   {
-      err_code = ER_NOMEMORY;
-		goto ErrorExit;
-   }
-/////////////////
-/* IV. Make diff... */
-   for ( i = 0; i < hLB->linesCount; i++)
-   {
-      Point32 & p1 = hLB->linesRoot[i].lineAsIs.end;
-      p1.x += AddX; p1.y += AddY;
-      Point32 & p2 = hLB->linesRoot[i].lineAsIs.start;
-      p2.x += AddX; p2.y += AddY;
-   };
-
-   for ( i = 0; i < vLB->linesCount; i++)
-   {
-      Point32 & p1 = vLB->linesRoot[i].lineAsIs.end;
-      p1.x += AddX; p1.y += AddY;
-      Point32 & p2 = vLB->linesRoot[i].lineAsIs.start;
-      p2.x += AddX; p2.y += AddY;
-   };
-/* IV. Send counts... */
-
-
-   //=========== 10-19-95 06:46pm, Basil ====================
+   /* V. Send counts... */
    _squeezeIfTooMany( hor_len, ver_len, hor_cnt, ver_cnt );
-   //============================================================
-
-
-   return ER_NONE; // Normal exit
-
-ErrorExit :
-   _destroy_lines();
-
-   return err_code; // Bad exit
+   return ER_NONE;
 }
 
 Bool ExtrLinesGetCount(   int32_t  hor_len, int32_t  ver_len,
