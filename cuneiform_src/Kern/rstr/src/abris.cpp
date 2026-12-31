@@ -206,24 +206,23 @@ uchar s_filt(cell *cl)
 
  make_left_max();    // find 4 "extremums": lmin1, lmin2; lmax1, lmax2
                      // their coordinates are: lxmin1, lxmin2; lxmax1, lxmax2
- if ((ab.lmin2 < BOT_MIN_LEFT_S) && (ab.lmin1 > TOP_MIN_LEFT_S))  // italic
-   goto try_r;
- if (ab.lxmax2 < ab.midh)     mon+=PNL_2MAX;   // 2-nd MAX (i.e. gap) in upper part
- if (ab.linh[ab.lxmax2] > 1)  goto try_r;      // 1 line
- if ((ab.lmax < 3)  || (ab.lxmax2-ab.lxmax1 > 3)) mon+=PNL_NOEXT;   // too plain
-try_r:
+ if ((ab.lmin2 >= BOT_MIN_LEFT_S) || (ab.lmin1 <= TOP_MIN_LEFT_S))  // not italic
+  {
+   if (ab.lxmax2 < ab.midh)     mon+=PNL_2MAX;   // 2-nd MAX (i.e. gap) in upper part
+   if (ab.linh[ab.lxmax2] <= 1)                  // 1 line
+     if ((ab.lmax < 3)  || (ab.lxmax2-ab.lxmax1 > 3)) mon+=PNL_NOEXT;   // too plain
+  }
  make_right_max();
- if ((ab.rmin1 < BOT_MIN_RGHT_S) && (ab.rmin2 > TOP_MIN_RGHT_S))  // italic
-   goto accept;
- if (ab.rxmax1 > ab.midh)
+ if ((ab.rmin1 >= BOT_MIN_RGHT_S) || (ab.rmin2 <= TOP_MIN_RGHT_S))  // not italic
+  {
+   if (ab.rxmax1 > ab.midh)
 	 mon+=PNL_2MAX;         // second gap in lower part
   //AK! add
- if (ab.rxmax1 >= 0 && ab.rxmax1 < 128 && ab.linh[ab.rxmax1] > 1)
-	 goto accept;     // 1 line
- if ((ab.rmax < 3) || (ab.rxmax2-ab.rxmax1 > 3))
+   if (!(ab.rxmax1 >= 0 && ab.rxmax1 < 128 && ab.linh[ab.rxmax1] > 1))     // 1 line
+     if ((ab.rmax < 3) || (ab.rxmax2-ab.rxmax1 > 3))
 	 mon +=PNL_NOEXT;   // too plain
+  }
 
-accept:
  //AK! add
  if (ab.rxmax1 >= 0 && ab.rxmax1 < 128 && ab.r_abr[ab.rxmax1]-ab.rmin1 > 3)         // there is a gap in right side
    {
@@ -284,14 +283,15 @@ accept:
      mon_fl=1;
     }
   }
- if ( cl->w > 12 ) goto SF_Bidx;
+ if ( cl->w <= 12 )
+  {
  //AK! add
- if ( ab.rxmax2 > -1 && ab.rxmax2 < 127 && ab.rmax - ab.r_abr[ab.rxmax2+1] >= (ab.fullw/3) )
+   if ( ab.rxmax2 > -1 && ab.rxmax2 < 127 && ab.rmax - ab.r_abr[ab.rxmax2+1] >= (ab.fullw/3) )
     mon += 24;
  //AK! add
- if ( ab.lxmax1 > 0 && ab.lxmax1 < 129 && ab.lmax - ab.l_abr[ab.lxmax1-1] >= (ab.fullw/3) )
+   if ( ab.lxmax1 > 0 && ab.lxmax1 < 129 && ab.lmax - ab.l_abr[ab.lxmax1-1] >= (ab.fullw/3) )
     mon += 24;
-SF_Bidx:
+  }
  if (mon && (cl->h < 20)) mon -= 10;   // weak penalty for small
  // check bint_index ( ratio total number of black intervals of
  // component to it's full height; it is computed by 1/64 );
@@ -310,7 +310,7 @@ uchar D_filt()
 
     pen = 0;
     ab.cprob = o_filt(0x3a);
-    if ( ab.ncells > 1 ) goto DF_Ret;
+    if ( ab.ncells > 1 ) return new_prob( pen );
 
     dev = MAX( ab.fullh / 20, 1 );
 
@@ -324,7 +324,6 @@ uchar D_filt()
     lcv = constancy_vally_lth( ab.r_abr, wfrom, wto, dev );
     if ( ( wto - wfrom ) - lcv > dev + 1 )
         pen += 60;
-DF_Ret:
     return new_prob( pen );
 }
 
@@ -334,7 +333,7 @@ uchar B_filt()
  uchar fl, dev, wfrom, lth;
 
     pen = 0;
-    if ( ( scl->nvers == 1 ) || ( ab.fullh <= 22 ) )  goto BF_Ret;
+    if ( ( scl->nvers == 1 ) || ( ab.fullh <= 22 ) )  return new_prob( pen );
     dev = MAX( ab.fullh / 10, 1 );
     get_max_min ( ab.r_abr, (uchar)(ab.midh>>1), (uchar)(ab.fullh - (ab.midh>>1)), &ab.rmax, &ab.rmin1,
                         &ab.rxmax1, &ab.rxmin11 );
@@ -350,7 +349,7 @@ uchar B_filt()
         if ( fl == SMOOTH_FUNC )
             pen += 40;
     }
-    if  ( ab.ncells > 1 )  goto BF_Ret;
+    if  ( ab.ncells > 1 )  return new_prob( pen );
     wfrom = 0;
     lth   = (ab.midh>>1);
     //AK!
@@ -372,7 +371,6 @@ uchar B_filt()
        make_histo( &ab.linh[wfrom], lth );
     if ( ab.histo[1] == 0 )
         pen += 20;
-BF_Ret:
     return new_prob( pen );
 }
 
@@ -395,10 +393,130 @@ uchar A_filt()
     return new_prob( pen );
 }
 
+// The penalty of a lower case 'c' for its nose and tail.
+// *final: it looks like a broken 'e', no other tests are needed.
+static int16_t c_lower_pen( bool *final )
+{
+ int16_t  pen = 0, top_bot_delta;
+ uchar fl, wi, wi1, wi2, i;
+    uchar wfrom, wto, beg2, end2;
+    wfrom = (ab.midh - (ab.midh>>1));
+    wto = (ab.midh + (ab.midh>>1));
+    fl = find_2int_zone( 1, (uchar)(ab.midh + 1), &beg2, &end2 );
+    if ( fl == FOUND_TWO_INT_ZONE )
+    {
+        fl = monotonous_increase( ab.histo, beg2, (uchar)(end2 + 1), &wi, 0 );
+        if ( fl != NOT_FOUND_MON_INCR )
+            return pen;
+        get_max_min( ab.histo, beg2, (uchar)(end2 + 1), &fl, &wi, &wi1, &wi2 );
+        if ( fl - wi <= 1 )
+            return pen;
+        //AK! add
+        if ( end2 < 128 && end2 >=0 && ab.histo[end2] <= wi )
+            { pen += 100; *final = true; return pen; }
+        //AK! add
+        if ( end2 < 128 && end2 >=0 && ( 3*ab.histo[end2]) < ab.sumh[end2] )
+            { pen += 100; *final = true; return pen; }
+        //AK! add
+        if ( end2 < 128 && end2 >0 && ( ab.histo[end2-1] == wi ) &&
+             ( (ab.sumh[end2-1] - ab.sumh[end2]) > (ab.midw>>1) ) )
+            { pen += 86; *final = true; return pen; }
+        //AK! add
+		if ( end2 < 128 && end2 >=0 && ( ( ab.histo[end2] > ab.midw ) ||
+             ( ( ab.histo[end2] == fl ) && ( ab.midh - end2 > 1 ) ) ) )	// (the guard covered only the first test)
+            return pen;   // 'c' with hooked nose case
+        //AK! add
+		if ( end2 < 128 && end2 >0 &&
+			( ab.histo[end2] > ab.histo[end2-1] ) && ( ab.r_abr[end2] > ab.r_abr[end2-1] ) )
+            return pen;    // 'c' with hooked nose case
+
+        wi = end2;
+        wi2 = end2 - beg2 + 1;
+        fl = find_2int_zone( (uchar)ab.midh, (uchar)ab.fullh, &beg2, &end2 );
+        wi1 = end2 - beg2 + 1;
+        if ( ( fl == FOUND_TWO_INT_ZONE ) && ( wi2 > 3 ) )
+        {
+            if ( wi1 < 2 )  // when lower tail is very small -> broken 'e' case
+                pen += 86;
+            if ( ( wi1 == 2 ) && ( beg2 - wi <= ab.midh ) )
+                pen += 86;  // when lower tail is small and
+                            // nearly to upper nose -> broken 'e' case
+            *final = true;
+            return pen;
+        }
+        if ( fl == NOT_FOUND_TWO_INT_ZONE )
+            pen += 86;
+        return pen;
+    }
+    else        // 2int zone is not found
+    {
+      // avoiding stick
+      get_max_min( ab.sumh, 1, wto, &fl, &wi, &wi1, &wi2 );
+      if ( fl - wi < ((ab.fullw+3)>>2) )  // there is no extended area -> stick
+        pen += 44;
+    }
+
+    fl = find_1int_zone( wfrom, wto, &beg2, &end2 );
+    if ( fl == FOUND_ONE_INT_ZONE )
+    {
+        get_max_min( ab.sumh, beg2, (uchar)(end2 + 1), &fl, &wi, &wi1, &wi2 );
+        // wi - minimum of sumh in 1-interval zone
+        if ( ab.midw <= wi )      // bold 'c' case
+            return pen;
+        //AK! add
+		if ( wi2 >=0 && wi2 < 128 && ab.midh >= 0 && ab.midh < 128 )
+		   {
+			for ( i = MAX( ab.midh, wi2 ); i >= beg2 && i >= 0; i -- )
+				if ( abs(ab.wid[i] - ab.wid[wi2]) > (ab.fullh/3) )
+				   break;
+			wfrom = i;
+			for ( i = (uchar)ab.midh; i < end2 && i < 128; i ++ )
+				if ( abs(ab.wid[i] - ab.wid[wi2]) > (ab.fullh/3) )
+					break;
+            wto = i + 1;
+		   }
+        top_bot_delta = top_end_bottom_weights_delta();
+
+        if ( ( wfrom < ab.fullh - wto ) || ( wto - wfrom  > ab.midh ) )
+            return pen;
+        if ( (wfrom == ab.fullh - wto) && ( ab.midh - wfrom > (ab.fullh+9)/10 )  )
+        {
+            if ( top_bot_delta > (wi<<2) )
+                pen += 126;
+            return pen;
+        }
+        if ( top_bot_delta < 0 )
+            return pen;
+        if ( top_bot_delta > (wi * 3) )
+                pen += 126;
+        if (top_bot_delta == (wi * 3))
+        {
+            if ( ab.midh - wfrom > (ab.fullh+9)/10 )
+                return pen;
+            else
+              if ( wfrom > ab.fullh - wto )
+                pen += 120;
+        }
+        /******
+        if ( ( abs(r_abr[midh] - r_abr[beg2]) <= 1 ) &&
+             ( abs(r_abr[midh] - r_abr[end2]) <= 1 ) )  // bold 'c' case
+            return pen;
+        *******/
+        //AK! add
+		if ( wi < 128 && wi >= 0 &&
+			 ( fl - wi  >= ((ab.fullw+2)/3) ) && ( ab.wid[wi1] == ab.sumh[wi1] ) )
+            pen += 86;
+        return pen;
+    }
+    if ( fl == NOT_FOUND_ONE_INT_ZONE )
+        pen += 120;
+    return pen;
+}
+
 uchar c_filt()
 {
- int16_t  pen, top_bot_delta, ww1, ww2;
- uchar fl, wi, wi0, wi1, wi2, i;
+ int16_t  pen, ww1, ww2;
+ uchar fl, wi, wi0, wi1, wi2;
 
  pen = 0;
 
@@ -415,118 +533,11 @@ uchar c_filt()
     pen += 80;
  if ( letter == 'c' )    // for lower case only
  {
-    uchar wfrom, wto, beg2, end2;
-    wfrom = (ab.midh - (ab.midh>>1));
-    wto = (ab.midh + (ab.midh>>1));
-    fl = find_2int_zone( 1, (uchar)(ab.midh + 1), &beg2, &end2 );
-    if ( fl == FOUND_TWO_INT_ZONE )
-    {
-        fl = monotonous_increase( ab.histo, beg2, (uchar)(end2 + 1), &wi, 0 );
-        if ( fl != NOT_FOUND_MON_INCR )
-            goto    CF_BotAndTop;
-        get_max_min( ab.histo, beg2, (uchar)(end2 + 1), &fl, &wi, &wi1, &wi2 );
-        if ( fl - wi <= 1 )
-            goto CF_BotAndTop;
-        //AK! add
-        if ( end2 < 128 && end2 >=0 && ab.histo[end2] <= wi )
-            { pen += 100; goto CF_Ret; }
-        //AK! add
-        if ( end2 < 128 && end2 >=0 && ( 3*ab.histo[end2]) < ab.sumh[end2] )
-            { pen += 100; goto CF_Ret; }
-        //AK! add
-        if ( end2 < 128 && end2 >0 && ( ab.histo[end2-1] == wi ) &&
-             ( (ab.sumh[end2-1] - ab.sumh[end2]) > (ab.midw>>1) ) )
-            { pen += 86; goto CF_Ret; }
-        //AK! add
-		if ( end2 < 128 && end2 >=0 && ( ( ab.histo[end2] > ab.midw ) ||
-             ( ( ab.histo[end2] == fl ) && ( ab.midh - end2 > 1 ) ) ) )	// (the guard covered only the first test)
-            goto CF_BotAndTop;   // 'c' with hooked nose case
-        //AK! add
-		if ( end2 < 128 && end2 >0 &&
-			( ab.histo[end2] > ab.histo[end2-1] ) && ( ab.r_abr[end2] > ab.r_abr[end2-1] ) )
-            goto CF_BotAndTop;    // 'c' with hooked nose case
-
-        wi = end2;
-        wi2 = end2 - beg2 + 1;
-        fl = find_2int_zone( (uchar)ab.midh, (uchar)ab.fullh, &beg2, &end2 );
-        wi1 = end2 - beg2 + 1;
-        if ( ( fl == FOUND_TWO_INT_ZONE ) && ( wi2 > 3 ) )
-        {
-            if ( wi1 < 2 )  // when lower tail is very small -> broken 'e' case
-                pen += 86;
-            if ( ( wi1 == 2 ) && ( beg2 - wi <= ab.midh ) )
-                pen += 86;  // when lower tail is small and
-                            // nearly to upper nose -> broken 'e' case
-            goto CF_Ret;
-        }
-        if ( fl == NOT_FOUND_TWO_INT_ZONE )
-            pen += 86;
-        goto CF_BotAndTop;
-    }
-    else        // 2int zone is not found
-    {
-      // avoiding stick
-      get_max_min( ab.sumh, 1, wto, &fl, &wi, &wi1, &wi2 );
-      if ( fl - wi < ((ab.fullw+3)>>2) )  // there is no extended area -> stick
-        pen += 44;
-    }
-
-    fl = find_1int_zone( wfrom, wto, &beg2, &end2 );
-    if ( fl == FOUND_ONE_INT_ZONE )
-    {
-        get_max_min( ab.sumh, beg2, (uchar)(end2 + 1), &fl, &wi, &wi1, &wi2 );
-        // wi - minimum of sumh in 1-interval zone
-        if ( ab.midw <= wi )      // bold 'c' case
-            goto CF_BotAndTop;
-        //AK! add
-		if ( wi2 >=0 && wi2 < 128 && ab.midh >= 0 && ab.midh < 128 )
-		   {
-			for ( i = MAX( ab.midh, wi2 ); i >= beg2 && i >= 0; i -- )
-				if ( abs(ab.wid[i] - ab.wid[wi2]) > (ab.fullh/3) )
-				   break;
-			wfrom = i;
-			for ( i = (uchar)ab.midh; i < end2 && i < 128; i ++ )
-				if ( abs(ab.wid[i] - ab.wid[wi2]) > (ab.fullh/3) )
-					break;
-            wto = i + 1;
-		   }
-        top_bot_delta = top_end_bottom_weights_delta();
-
-        if ( ( wfrom < ab.fullh - wto ) || ( wto - wfrom  > ab.midh ) )
-            goto CF_BotAndTop;
-        if ( (wfrom == ab.fullh - wto) && ( ab.midh - wfrom > (ab.fullh+9)/10 )  )
-        {
-            if ( top_bot_delta > (wi<<2) )
-                pen += 126;
-            goto CF_BotAndTop;
-        }
-        if ( top_bot_delta < 0 )
-            goto CF_BotAndTop;
-        if ( top_bot_delta > (wi * 3) )
-                pen += 126;
-        if (top_bot_delta == (wi * 3))
-        {
-            if ( ab.midh - wfrom > (ab.fullh+9)/10 )
-                goto CF_BotAndTop;
-            else
-              if ( wfrom > ab.fullh - wto )
-                pen += 120;
-        }
-        /******
-        if ( ( abs(r_abr[midh] - r_abr[beg2]) <= 1 ) &&
-             ( abs(r_abr[midh] - r_abr[end2]) <= 1 ) )  // bold 'c' case
-            goto CF_BotAndTop;
-        *******/
-        //AK! add
-		if ( wi < 128 && wi >= 0 &&
-			 ( fl - wi  >= ((ab.fullw+2)/3) ) && ( ab.wid[wi1] == ab.sumh[wi1] ) )
-            pen += 86;
-        goto CF_BotAndTop;
-    }
-    if ( fl == NOT_FOUND_ONE_INT_ZONE )
-        pen += 120;
+    bool final = false;
+    pen += c_lower_pen( &final );
+    if ( final )
+        return new_prob( pen );
  }
-CF_BotAndTop:
  if ( ( letter == 'c' ) && ( ab.fullh > 12 ) && ( ab.fullw >= 8 ) && ( ab.ncells == 1 ) )
  {
     // testing italic case
@@ -570,7 +581,6 @@ CF_BotAndTop:
     if ( fl )
         pen += fl * 30;
  }
-CF_Ret:
  return new_prob( pen );
 }
 
@@ -578,6 +588,7 @@ uchar a_filt()
 {
  int16_t i, pen;
  uchar  prev, fl, fl_tail;
+ bool   crowded_top = false;
 
  pen = 0;
  ab.cprob = o_filt(0x04); fl_tail = 0;
@@ -589,16 +600,17 @@ uchar a_filt()
      if ( ( ab.linh[i-1] > 2 ) && ( ab.linh[i] > 2 ) && ( ab.linh[i+1] > 2 ) )
      {
         pen += 80;
-        goto AF_TopAbrisTest;
+        crowded_top = true;
+        break;
      }
    }
    //AK! add
-   if ( ab.fullh < 130 )
+   if ( !crowded_top && ab.fullh < 130 )
    for (i=ab.fullh-2, prev=1, fl=0; i>=ab.midh && i >= 1; i--)
    {
       if (ab.linh[i]==1)
-        { fl=1; goto AF_Cont; }
-      if (( ab.linh[i] >= 3) && (fl || ( prev > 1)) )
+        fl=1;
+      else if (( ab.linh[i] >= 3) && (fl || ( prev > 1)) )
       {
          fl = 0;
          if (ab.linh[i-1] < 3)
@@ -615,18 +627,17 @@ uchar a_filt()
            }
          }
        }
-AF_Cont:
       prev = ab.linh[i];
    }
 
-AF_TopAbrisTest:
  // Test Top Abris to be monotonous decreasing (for cells aren't composed only)
- if ( ab.ncells > 1 ) goto AF_BintIndexTest;
- fl = monotonous_decrease( ab.top, 0, (uchar)ab.midw, &prev, 1 );
- if ( fl == NOT_FOUND_MON_DECR )
-    pen += 80;
+ if ( ab.ncells <= 1 )
+ {
+    fl = monotonous_decrease( ab.top, 0, (uchar)ab.midw, &prev, 1 );
+    if ( fl == NOT_FOUND_MON_DECR )
+        pen += 80;
+ }
 
-AF_BintIndexTest:
  // check bint_index ( ratio total number of black intervals of
  // component to it's full height; it is computed by 1/64 );
  ab.wint = ( ab.total_num_black_int << 6 ) / ab.fullh;
@@ -718,8 +729,8 @@ uchar M_filt()
         if ( gap > 0 )  pen += gap * GAP_IN_SIDE_PNL;
    }
  // check bottom and right abris to avoid some conglomerats like "NI"
-  if ( flit )  goto MF_LetterN_Testing;
-  if ( (scl->nvers == 1 ) && ( letter == 'M') )  goto MF_Rbcorner;
+  if ( !flit && !( (scl->nvers == 1 ) && ( letter == 'M') ) )
+  {
   i1 = (ab.midw >> 1);  i2 = ab.midw + i1;
   i3 = constancy_vally_lth (ab.bot, (uchar)i1, (uchar)i2, 1);
   if ( i3 > i1 )
@@ -727,8 +738,7 @@ uchar M_filt()
   i3 = constancy_vally_lth (ab.top, (uchar)i1, (uchar)i2, 1);
   if ( i3 > i1 )
    pen += ( i3 - i1 ) * CONST_VALLY_PNL;
-
-MF_LetterN_Testing:
+  }
 
   if ( letter == 'N' )
   // check the number of black intervals to be <= 3 ( avoiding garbege )
@@ -736,14 +746,11 @@ MF_LetterN_Testing:
      // the mode value of the black intervals numbers has to be <= 3
     if ( mode_linh > 3 )
         pen += 80;
-    goto MF_Ret;
   }
-MF_Rbcorner:
  // test right bottom corner against rounding ( avoiding any garbage from BOX )
- if ( flit) goto MF_Ret;
- pen += rb_corner();
+  else if ( !flit )
+    pen += rb_corner();
 
-MF_Ret:
  if ( ( ab.ncells > 1 ) && ( ab.bold_flag == BOLD_COMP ) )
     pen += 80;
  return new_prob( pen );
@@ -757,7 +764,7 @@ uchar R_filt()
 
   pen=0;  dev = MAX( ab.fullh / 10, 1 );
 
- if ( scl->nvers == 1 ) goto RF_Ret;
+ if ( scl->nvers == 1 ) return new_prob( pen );
  get_max_min ( ab.r_abr, (uchar)(ab.midh>>1), (uchar)(ab.fullh - (ab.midh>>1)), &ab.rmax, &ab.rmin1,
                &ab.rxmax1, &ab.rxmin11 );
  fl = monotonous_decrease( ab.r_abr, 1, 6, &ab.rmin2, 0 );
@@ -779,7 +786,6 @@ uchar R_filt()
  if ( dev > 0 )
     { pen +=  dev * PNL_BINT_INDX; scl->reasno = c_rn_bint_idx; }
 ***********************/
-RF_Ret:
  return new_prob( pen );
 
 }
@@ -890,7 +896,7 @@ uchar w_filt()
         pen += 36;
  }
  if ( (fl_ev_vers ) && ( ab.num_lines_of_comp >= 4 ) )
-    goto    WF_Ret;
+    return new_prob( pen );
 
  if (ab.ncells==1)
   {dp1=80; dp2=10; pnl_rs = 20;}
@@ -913,13 +919,14 @@ uchar w_filt()
  if ( ab.fullh > 38 )  dps = 3;        // big point size
 //AK! add
  for ( i= MAX(dps, 0); i<db && i < 128; i++)               // all strings of 2 or less segments
-  if ( ab.linh[i] >= 3) goto acc1;
- if (ab.linh[0] <3) pen += dp1;
+  if ( ab.linh[i] >= 3) break;
+ if (i<db && i < 128)
+   ;                                // more segments: no penalty
+ else if (ab.linh[0] <3) pen += dp1;
  else
   { if (ab.linh[1] < 3)
      { if (ab.fullh > 18)	pen += dp1;  else pen += (dp1/2); }
   }
-acc1:
  //AK! add
   for (i=MAX(ab.fullh-1, 0), j1=100; i>ab.fullh-5 && i < 128; i--)
       if (j1 > ab.linh[i])
@@ -994,20 +1001,10 @@ acc1:
        {
         if ((db >= 2) && (3*nb <= ab.fullw))
            {
-            if (fl)
-               {
-                if ((ab.fullh < 18) || (i > 0))
-					goto penl;  // second jump
-                break;
-               }
-              else
-               {
-				if (i==i3)
-					break;  // may be serif and 1 pixel at top
- penl:
+            if (fl ? ((ab.fullh < 18) || (i > 0))  // second jump
+                   : (i != i3))                 // may be serif and 1 pixel at top
 				pen+=dp1;
-				break;
-               }
+            break;
            }
           else
 		  {
@@ -1045,14 +1042,10 @@ acc1:
     else
       {	if ((db >= 2) && (3*nb <= ab.fullw))
 	 {
-	  if (fl)         // second jump
-	    { if ((ab.fullh < 18) || (i > 0))  goto penr;
-	      break;
-	    }
-	  else
-	    { if (i==i3) break;
-	      penr: pen+=dp1; break;
-	    }
+	  if (fl ? ((ab.fullh < 18) || (i > 0))         // second jump
+	         : (i != i3))
+	    pen+=dp1;
+	  break;
 	  }
 	 else { fl=1; continue; }
        }
@@ -1078,29 +1071,27 @@ acc1:
 
  if ((db < 3) && (db*6 < (j2-j1))) pen+=dp2;
 
- if (pen)   // try to save italic, verify top and apply weak penalty
+ if (pen && fl_ev_vers)   // try to save italic, verify top and apply weak penalty
   {
-   if ( !fl_ev_vers )  goto retpen;
-
    for (i=0, sb=0; i<ab.midw && i < 128; i++)
      if (sb < ab.top[i]) { sb=ab.top[i]; j1=i; }
-   if (sb < ab.midh) goto retpen;
-
+   if (sb >= ab.midh)
+   {
    //AK! add
    if (ab.fullw < 129 )
    for (i=ab.fullw-1, sb=0; i>ab.midw && i >=0; i--)
      if (sb < ab.top[i]) { sb=ab.top[i]; j2=i; }
-   if (sb < ab.midh) goto retpen;
-
+   if (sb >= ab.midh)
+   {
    //AK! add
    if (j1 >= 0 )
    for (i=j1, sb=127; i<j2 && i < 128; i++)
      if (sb > ab.top[i])  sb=ab.top[i];
    if ( (sb < ab.midh) && ( flat_side == 0) ) pen = 20;
      // high enough hill between two deep gaps and right side is not flat
-
+   }
+   }
   }
-retpen:
  for (i=0, arm1=127; i<(ab.midw-2) && i < 128; i++)
      if (sb > ab.top[i]) sb=ab.top[i];
  //AK! add
@@ -1113,17 +1104,24 @@ retpen:
  if ( ( ab.ncells > 1 ) && ( ab.bold_flag == BOLD_COMP ) )
     pen += 80;
 
-WF_Ret:
  return new_prob( pen );
 }
 
 
+// Four values of an abris from the corner (step d) do not go down as the ones of a round corner:
+// one grows, or some are equal and the last (at the far bounds of the abris: the third one) is as the first.
+static bool not_round(const uchar *p, int d, int last)
+{
+ if (p[0] < p[d] || p[d] < p[2*d] || p[2*d] < p[3*d])  return true;
+ return (p[0] == p[d] || p[d] == p[2*d] || p[2*d] == p[3*d]) && p[0] == p[last*d];
+}
+
 uchar o_filt(int16_t f)
 {
- int16_t pen, fl, i, i1, i2, i3, i4, j1, j2, j3, j4;
+ int16_t pen, fl, i, i1, i3, j1, j3;
  uchar *lp1, pv, cv;
- i1=ab.fullh-1; i2=i1-1; i3=i2-1; i4=i3-1;
- j1=ab.fullw-1; j2=j1-1; j3=j2-1; j4=j3-1;
+ i1=ab.fullh-1; i3=i1-2;
+ j1=ab.fullw-1; j3=j1-2;
  pen=0;
  if (f & 16)
   {
@@ -1148,235 +1146,19 @@ uchar o_filt(int16_t f)
   }
  if ( pen > 0 ) cv = (uchar)pen;
  else           cv = 0;
- if (ab.fullh < 18) goto small_;
- if (f & 1)
-  {
-   fl=0;
-   if (ab.l_abr[0] < ab.l_abr[1]) goto dv1;
-   if (ab.l_abr[0] == ab.l_abr[1]) fl=1;
-   if (ab.l_abr[1] < ab.l_abr[2]) goto dv1;
-   if (ab.l_abr[1] == ab.l_abr[2]) fl=1;
-   if (ab.l_abr[2] < ab.l_abr[3]) goto dv1;
-   if (ab.l_abr[2] == ab.l_abr[3]) fl=1;
-   if ((fl) && (ab.l_abr[0] == ab.l_abr[3])) goto dv1;
-   fl=0;
-   if (ab.top[0] < ab.top[1]) goto dv1;
-   if (ab.top[0] == ab.top[1]) fl=1;
-   if (ab.top[1] < ab.top[2]) goto dv1;
-   if (ab.top[1] == ab.top[2]) fl=1;
-   if (ab.top[2] < ab.top[3]) goto dv1;
-   if (ab.top[2] == ab.top[3]) fl=1;
-   if ((fl) && (ab.top[0] == ab.top[3])) goto dv1;
-  }
- if ((f & 0x40)) pen+=20;
- goto ac2;
- dv1: if (!(f & 0x40)) pen+=20;
- ac2:
- if (f & 2)
-  {
-   fl=0;
-   if (ab.r_abr[0] < ab.r_abr[1]) goto dv2;
-   if (ab.r_abr[0] == ab.r_abr[1]) fl=1;
-   if (ab.r_abr[1] < ab.r_abr[2]) goto dv2;
-   if (ab.r_abr[1] == ab.r_abr[2]) fl=1;
-   if (ab.r_abr[2] < ab.r_abr[3]) goto dv2;
-   if (ab.r_abr[2] == ab.r_abr[3]) fl=1;
-   if ((fl) && (ab.r_abr[0] == ab.r_abr[3])) goto dv2;
-   fl=0;
-   //AK! add
-   if ( j1 >= 0  && j2 >=  0 && j3 >=  0 &&
-	    j1 < 128 && j2 < 128 && j3 < 128 )
-      {
-	   if (ab.top[j1] < ab.top[j2]) goto dv2;
-	   if (ab.top[j1] == ab.top[j2]) fl=1;
-	   if (ab.top[j2] < ab.top[j3]) goto dv2;
-	   if (ab.top[j2] == ab.top[j3]) fl=1;
-	   if (ab.top[j3] < ab.top[j4]) goto dv2;
-	   if (ab.top[j3] == ab.top[j4]) fl=1;
-	   if ((fl) && (ab.top[j1]  == ab.top[j3])) goto dv2;
-      }
-  }
- if ((f & 0x40)) pen+=20;
- goto ac3;
- dv2: if (!(f & 0x40)) pen+=20;
- ac3:
- if (f & 4)
-  {
-   fl=0;
-   //AK! add
-   if ( i1 >= 0  && i2 >=  0 && i3 >=  0 &&
-	    i1 < 128 && i2 < 128 && i3 < 128 )
-     {
-	   if (ab.l_abr[i1] < ab.l_abr[i2]) goto dv3;
-	   if (ab.l_abr[i1] == ab.l_abr[i2]) fl=1;
-	   if (ab.l_abr[i2] < ab.l_abr[i3]) goto dv3;
-	   if (ab.l_abr[i2] == ab.l_abr[i3]) fl=1;
-	   if (ab.l_abr[i3] < ab.l_abr[i4]) goto dv3;
-	   if (ab.l_abr[i3] == ab.l_abr[i4]) fl=1;
-	   if ((fl) && (ab.l_abr[i1]  == ab.l_abr[i3])) goto dv3;
-     }
-   fl=0;
-   if (ab.bot[0] < ab.bot[1]) goto dv3;
-   if (ab.bot[0] == ab.bot[1]) fl=1;
-   if (ab.bot[1] < ab.bot[2]) goto dv3;
-   if (ab.bot[1] == ab.bot[2]) fl=1;
-   if (ab.bot[2] < ab.bot[3]) goto dv3;
-   if (ab.bot[2] == ab.bot[3]) fl=1;
-   if ((fl) && (ab.bot[0] == ab.bot[3])) goto dv3;
-  }
- if ((f & 0x40)) pen+=20;
- goto ac4;
- dv3: if (!(f & 0x40)) pen+=20;
- ac4:
- if (f & 8)
-  {
-   fl=0;
-      //AK! add
-   if ( i1 >= 0  && i2 >=  0 && i3 >=  0 &&
-	    i1 < 128 && i2 < 128 && i3 < 128 )
-     {
-	   if (ab.r_abr[i1] < ab.r_abr[i2]) goto dv4;
-	   if (ab.r_abr[i1] == ab.r_abr[i2]) fl=1;
-	   if (ab.r_abr[i2] < ab.r_abr[i3]) goto dv4;
-	   if (ab.r_abr[i2] == ab.r_abr[i3]) fl=1;
-	   if (ab.r_abr[i3] < ab.r_abr[i4]) goto dv4;
-	   if (ab.r_abr[i3] == ab.r_abr[i4]) fl=1;
-   }
-   if ((fl) && (ab.r_abr[i1]  == ab.r_abr[i3])) goto dv4;
-   fl=0;
-      //AK! add
-   if ( j1 >= 0  && j2 >=  0 && j3 >=  0 &&
-	    j1 < 128 && j2 < 128 && j3 < 128 )
-   {
-	   if (ab.bot[j1] < ab.bot[j2]) goto dv4;
-	   if (ab.bot[j1] == ab.bot[j2]) fl=1;
-	   if (ab.bot[j2] < ab.bot[j3]) goto dv4;
-	   if (ab.bot[j2] == ab.bot[j3]) fl=1;
-	   if (ab.bot[j3] < ab.bot[j4]) goto dv4;
-	   if (ab.bot[j3] == ab.bot[j4]) fl=1;
-	   if ((fl) && (ab.bot[j1]  == ab.bot[j3])) goto dv4;
-   }
-  }
- if ((f & 0x40)) pen+=20;
- goto ac5;
- dv4: if (!(f & 0x40)) pen+=20;
- ac5:
- goto getout;
-small_:
- if (f & 1)
-  {
-   fl=0;
-   if (ab.l_abr[0] < ab.l_abr[1]) goto d2v1;
-   if (ab.l_abr[0] == ab.l_abr[1]) fl=1;
-   if (ab.l_abr[1] < ab.l_abr[2]) goto d2v1;
-   if (ab.l_abr[1] == ab.l_abr[2]) fl=1;
-   if (ab.l_abr[2] < ab.l_abr[3]) goto d2v1;
-   if (ab.l_abr[2] == ab.l_abr[3]) fl=1;
-   if ((fl) && (ab.l_abr[0] == ab.l_abr[3])) goto d2v1;
-   fl=0;
-   if (ab.top[0] < ab.top[1]) goto d2v1;
-   if (ab.top[0] == ab.top[1]) fl=1;
-   if (ab.top[1] < ab.top[2]) goto d2v1;
-   if (ab.top[1] == ab.top[2]) fl=1;
-   if (ab.top[2] < ab.top[3]) goto d2v1;
-   if (ab.top[2] == ab.top[3]) fl=1;
-   if ((fl) && (ab.top[0] == ab.top[3])) goto d2v1;
-  }
- if ((f & 0x40)) pen+=20;
- goto a2c2;
- d2v1: if (!(f & 0x40)) pen+=20;
- a2c2:
- if (f & 2)
-  {
-   fl=0;
-   if (ab.r_abr[0] < ab.r_abr[1]) goto d2v2;
-   if (ab.r_abr[0] == ab.r_abr[1]) fl=1;
-   if (ab.r_abr[1] < ab.r_abr[2]) goto d2v2;
-   if (ab.r_abr[1] == ab.r_abr[2]) fl=1;
-   if (ab.r_abr[2] < ab.r_abr[3]) goto d2v2;
-   if (ab.r_abr[2] == ab.r_abr[3]) fl=1;
-   if ((fl) && (ab.r_abr[0] == ab.r_abr[3])) goto d2v2;
-   fl=0;
-      //AK! add
-   if ( j1 >= 0  && j2 >=  0 && j3 >=  0 &&
-	    j1 < 128 && j2 < 128 && j3 < 128 )
-   {
-	   if (ab.top[j1] < ab.top[j2]) goto d2v2;
-	   if (ab.top[j1] == ab.top[j2]) fl=1;
-	   if (ab.top[j2] < ab.top[j3]) goto d2v2;
-	   if (ab.top[j2] == ab.top[j3]) fl=1;
-	   if (ab.top[j3] < ab.top[j4]) goto d2v2;
-	   if (ab.top[j3] == ab.top[j4]) fl=1;
-	   if ((fl) && (ab.top[j1]  == ab.top[j3])) goto d2v2;
-   }
-  }
- if ((f & 0x40)) pen+=20;
- goto a2c3;
- d2v2: if (!(f & 0x40)) pen+=20;
- a2c3:
- if (f & 4)
-  {
-   fl=0;
-   //AK! add
-   if ( i1 >= 0  && i2 >=  0 && i3 >=  0 &&
-	    i1 < 128 && i2 < 128 && i3 < 128 )
-   {
-	   if (ab.l_abr[i1] < ab.l_abr[i2]) goto d2v3;
-	   if (ab.l_abr[i1] == ab.l_abr[i2]) fl=1;
-	   if (ab.l_abr[i2] < ab.l_abr[i3]) goto d2v3;
-	   if (ab.l_abr[i2] == ab.l_abr[i3]) fl=1;
-	   if (ab.l_abr[i3] < ab.l_abr[i4]) goto d2v3;
-	   if (ab.l_abr[i3] == ab.l_abr[i4]) fl=1;
-	   if ((fl) && (ab.l_abr[i1]  == ab.l_abr[i3])) goto d2v3;
-   }
-   fl=0;
-   if (ab.bot[0] < ab.bot[1]) goto d2v3;
-   if (ab.bot[0] == ab.bot[1]) fl=1;
-   if (ab.bot[1] < ab.bot[2]) goto d2v3;
-   if (ab.bot[1] == ab.bot[2]) fl=1;
-   if (ab.bot[2] < ab.bot[3]) goto d2v3;
-   if (ab.bot[2] == ab.bot[3]) fl=1;
-   if ((fl) && (ab.bot[0] == ab.bot[3])) goto d2v3;
-  }
- if ((f & 0x40)) pen+=20;
- goto a2c4;
- d2v3: if (!(f & 0x40)) pen+=20;
- a2c4:
- if (f & 8)
-  {
-   fl=0;
-      //AK! add
-   if ( i1 >= 0  && i2 >=  0 && i3 >=  0 &&
-	    i1 < 128 && i2 < 128 && i3 < 128 )
-   {
-	   if (ab.r_abr[i1] < ab.r_abr[i2]) goto d2v4;
-	   if (ab.r_abr[i1] == ab.r_abr[i2]) fl=1;
-	   if (ab.r_abr[i2] < ab.r_abr[i3]) goto d2v4;
-	   if (ab.r_abr[i2] == ab.r_abr[i3]) fl=1;
-	   if (ab.r_abr[i3] < ab.r_abr[i4]) goto d2v4;
-	   if (ab.r_abr[i3] == ab.r_abr[i4]) fl=1;
-	   if ((fl) && (ab.r_abr[i1]  == ab.r_abr[i3])) goto d2v4;
-   }
-   fl=0;
-      //AK! add
-   if ( j1 >= 0  && j2 >=  0 && j3 >=  0 &&
-	    j1 < 128 && j2 < 128 && j3 < 128 )
-   {
-	   if (ab.bot[j1] < ab.bot[j2]) goto d2v4;
-	   if (ab.bot[j1] == ab.bot[j2]) fl=1;
-	   if (ab.bot[j2] < ab.bot[j3]) goto d2v4;
-	   if (ab.bot[j2] == ab.bot[j3]) fl=1;
-	   if (ab.bot[j3] < ab.bot[j4]) goto d2v4;
-	   if (ab.bot[j3] == ab.bot[j4]) fl=1;
-	   if ((fl) && (ab.bot[j1]  == ab.bot[j3])) goto d2v4;
-   }
-  }
- if ((f & 0x40)) pen+=20;
- goto a2c5;
- d2v4: if (!(f & 0x40)) pen+=20;
- a2c5:
- goto getout;
-getout:
+ {
+  // the corners to be round (or, with 0x40, not to be): left top, right top, left bottom, right bottom
+  const bool i_ok = i3 >= 0 && i1 < 128;    //AK! add
+  const bool j_ok = j3 >= 0 && j1 < 128;    //AK! add
+  const bool dev[4] = {
+   (f & 1) && (not_round(ab.l_abr, 1, 3) || not_round(ab.top, 1, 3)),
+   (f & 2) && (not_round(ab.r_abr, 1, 3) || (j_ok && not_round(&ab.top[j1], -1, 2))),
+   (f & 4) && ((i_ok && not_round(&ab.l_abr[i1], -1, 2)) || not_round(ab.bot, 1, 3)),
+   (f & 8) && ((i_ok && not_round(&ab.r_abr[i1], -1, 2)) || (j_ok && not_round(&ab.bot[j1], -1, 2)))
+  };
+  for (i=0; i<4; i++)
+   if (dev[i] == !(f & 0x40)) pen+=20;
+ }
  if ( letter == 'o' )
  {
   // if BOX confirmed this letter than horisontal scan penalty
@@ -1403,7 +1185,7 @@ uchar    tresh;
     if ( ( tresh > 76 ) && ( tresh < 19 ) )
     {
         pen += 160;
-        goto LAB_Ret;
+        return new_prob( pen );
     }
     tresh = ab.fullh/25;
 
@@ -1432,7 +1214,6 @@ uchar    tresh;
         if ( ab.fullw - ab.histo_max_value <= ( ab.midw>>1 ) )
             pen += 60;
     }
-LAB_Ret:
     return  new_prob(pen);
 }
 
@@ -1447,7 +1228,7 @@ uchar    tresh;
     if ( ( tresh > 76 ) && ( tresh < 19 ) )
     {
         pen += 160;
-        goto RAB_Ret;
+        return new_prob( pen );
     }
 
     tresh = ab.fullh/25;
@@ -1474,7 +1255,6 @@ uchar    tresh;
         if ( ab.fullw - ab.histo_max_value <= ( ab.midw>>1 ) )
             pen += 60;
     }
-RAB_Ret:
     return  new_prob(pen);
 }
 
@@ -1544,7 +1324,7 @@ int16_t pen, degree, numi_mode_val = 0;
        if ( ab.tmax > ( wi + ((ab.bases.b3 - ab.bases.b2)>>1) )  )
        //if ( tmax - ( wi + ((bases.b3 - bases.b2)>>1) ) > (fullh/10) )
           pen += 60;
-       goto KF_Ret;
+       return new_prob( pen );
    }
    if ( (numi_mode_val == 2) && ( ab.histo_max_value == 2 ) && ( ab.histo[1] == 0 ) )
    {
@@ -1563,7 +1343,6 @@ int16_t pen, degree, numi_mode_val = 0;
       if ( bmax - bmin1 <= 1 )
         pen += 80;
    }
-KF_Ret:
    return new_prob( pen );
 }
 
@@ -1587,13 +1366,12 @@ int16_t pnl;
     make_histo( ab.linh, (uchar)ab.fullh );         // generates histo_max_value variable
     if ( (ab.histo_max_value >= 3) &&     // 3 int-s and more vote for italic 'x'
          ( (ab.histo[3] > 1) || (ab.histo[4] > 1) )  )
-        goto    XF_Ret;
+        return new_prob( pnl );
 // Check left and right extremums to be simmetrical ( avoiding 'z' )
   tresh = MAX( get_size() / 5, 1 );
   wi = abs (ab.lxmax1 - ab.rxmax1);
   if ( wi > tresh )
    pnl += ( wi - tresh ) * PNL_X_NOSIM;
-XF_Ret:
  return new_prob( pnl );
 }
 
@@ -1609,7 +1387,7 @@ int16_t pnl;
 // check two black intervals at upper quarter ( avoiding "doubl l", "ft" etc. )
  pnl += two_int_over_b2(scl,&twoint);
  if (twoint < 0)    // 2 intervals not found
-   { pnl = 250; goto  DF_Ret; }
+   { pnl = 250; return new_prob( pnl ); }
  h14 = ( (ab.fullh - 2) >> 2) - 1;
  h23 = ( ab.fullh << 1 ) / 3 ;
 
@@ -1622,11 +1400,11 @@ int16_t pnl;
 
 // check the upper gap  ( avoiding stick tuching anything at left side)
 
- if ( rcm_st.db_pass == 'b' ) goto DF_around;   // if step is glue - no checking
+ if ( rcm_st.db_pass != 'b' )   // if step is glue - no checking
+ {
  make_top_max();
  lgap = ab.tmax - twoint;
- if ( lgap < 0 ) goto DF_around;
- if ( lgap > (ab.fullh-twoint)/3 )  // there is a long chink near right stick
+ if ( lgap >= 0 && lgap > (ab.fullh-twoint)/3 )  // there is a long chink near right stick
   {
    if ( status_st.fax1x2 )
     {
@@ -1645,7 +1423,7 @@ int16_t pnl;
        pnl += 60;
     }
   }
-DF_around:
+ }
 // Check arounding of the left abris
  for ( i=MAX(twoint,0); ( i < (ab.fullh-2) && i < 127 ); i++ )
   {
@@ -1680,7 +1458,6 @@ DF_around:
  i = ab.wint - Let_bint_index(letter);
  if ( i > 0 )
     { pnl +=  i * PNL_BINT_INDX; scl->reasno = c_rn_bint_idx; }
- DF_Ret:
  return new_prob( pnl );
 }
 
@@ -1745,9 +1522,9 @@ uchar Dig_6_filt()
     else
       sumb = i;
   }
-  if ( sumb == 0 ) goto D6F_Ret;
+  if ( sumb == 0 ) return new_prob( pen );
   if ( (ab.rxmax1*10) > (ab.fullh * 3) )       // accent size > 3/10 of height
-    goto D6F_Ret;                        // it means that symb. is 6 for shure
+    return new_prob( pen );                        // it means that symb. is 6 for shure
 
   get_max_min( ab.sumh, 1, (uchar)(sumb + 1), &max_sum, &min_sum, &max_x_sum, &min_x_sum );
 //AK! add
@@ -1758,7 +1535,7 @@ uchar Dig_6_filt()
         ( 2 * min_sum <= max_sum ) && (3 * min_sum <= ab.sumh[sumb] ) )
   {
     pen += 80;
-    goto D6F_Ret;
+    return new_prob( pen );
   }
   // avoiding symbols "”" with glued dot
   get_max_min( ab.sumh, 1, ab.rxmax1, &max_sum, &min_sum, &max_x_sum, &min_x_sum );
@@ -1769,8 +1546,6 @@ uchar Dig_6_filt()
        ( ( ab.l_abr[min_x_sum] > ab.l_abr[ab.rxmax1+1] ) &&
          ( ab.l_abr[min_x_sum] > ab.l_abr[max_x_sum] ) ) )
     pen += 60;
-
-D6F_Ret:
   return new_prob( pen );
 }
 
@@ -1794,17 +1569,42 @@ int16_t pen;
     return new_prob( pen );
 }
 
+// A line with a free beginning at the right side of the upper half, that extends to the bottom
+// (as the stick of 'l' does), is not for 'h' or 'b'.
+static bool stick_at_right(const lnhead *Lp1, const cell *c, int16_t rowd, int16_t cold)
+{
+ const interval *int1;
+ uchar intbeg1, intend1, intlth1,  intbeg2, intend2, intlth2;
+ int16_t  hbeg, hend;
+
+ if ((Lp1->flg & l_fbeg)==0) return false;  // need free_beg line
+ hbeg = Lp1->row + rowd;
+ hend = hbeg + Lp1->h;
+ if ((hend > c->h/2) || (Lp1->h < 4)) return false;
+ int1=(const interval *)(Lp1+1);		// ptr to first interval
+ intend1=int1->e+cold;
+ intlth1=int1->l;
+ intbeg1=intend1-intlth1;
+ if (intbeg1 < c->w/2) return false;
+ int1+=(Lp1->h-1);
+ intend2=int1->e+cold;
+ intlth2=int1->l;
+ intbeg2=intend2-intlth2;
+ if (hbeg >= (c->h/4)) return false;       // starts low enough
+ if ((intlth2-intlth1) <= (Lp1->h+2)/3) return true;  // doesn't extend to bottom
+ return intbeg2 >= intbeg1 || intend2 > intend1;
+}
+
 int16_t h_filt(cell *c, int16_t prob, s_glue *GL, uchar h_or_b_Let)
 {
  lnhead *Lp1, *Lp2;
- interval *int1;
  c_comp *cp1;
  cell *a;
 
  uchar intbeg1, intend1, intlth1,  intbeg2, intend2, intlth2, fax_corr;
  uchar h14, h23;
  int16_t  Lc1, lc1, pnl, nc,
-      hbeg, hend, rowd, cold;
+      rowd, cold;
 
  ab.cprob=prob;
  nc = 0; pnl = 0;
@@ -1826,27 +1626,8 @@ int16_t h_filt(cell *c, int16_t prob, s_glue *GL, uchar h_or_b_Let)
   Lp2=Lp1;
   for (lc1=0; lc1 < Lc1; lc1++)
      {
-      if ((Lp1->flg & l_fbeg)==0) goto nextl;  // need free_beg line
-      hbeg = Lp1->row + rowd;
-      hend = hbeg + Lp1->h;
-      if ((hend > c->h/2) || (Lp1->h < 4)) goto nextl;
-      int1=(interval *)(Lp1+1);		// ptr to first interval
-      intend1=int1->e+cold;
-      intlth1=int1->l;
-      intbeg1=intend1-intlth1;
-      if (intbeg1 < c->w/2) goto nextl;
-      int1+=(Lp1->h-1);
-      intend2=int1->e+cold;
-      intlth2=int1->l;
-      intbeg2=intend2-intlth2;
-      if (hbeg >= (c->h/4)) goto nextl;       // starts low enough
-      if ((intlth2-intlth1) <= (Lp1->h+2)/3) goto pen70;  // doesn't extend to bottom
-      if (intbeg2 < intbeg1)
-	if (intend2 <= intend1) goto nextl;
-  pen70:
-      pnl += 70;	// PENALIZE 'h' or 'b'
-
-    nextl:
+      if (stick_at_right(Lp1,c,rowd,cold))
+        pnl += 70;	// PENALIZE 'h' or 'b'
       Lp2=Lp1=(lnhead *) ((char *)Lp2+Lp2->lth);   // next line
      }                                            // for all lines
   }                                               // while all cells
@@ -1876,15 +1657,14 @@ int16_t h_filt(cell *c, int16_t prob, s_glue *GL, uchar h_or_b_Let)
 // check too large black intervals at lower third ( avoiding "la" );
 // this checking is admissible only for non-glued components
 
-  if ( rcm_st.db_pass == 'b' ) goto UpperGap;   // if step is glue - no checking
   //AK! add
-  if ( h23 >= -1 && h23 < 127 &&
+  if ( rcm_st.db_pass != 'b' &&   // if step is glue - no checking
+       h23 >= -1 && h23 < 127 &&
 	   h14 >= 1  && h14 < 129 &&
 	   ab.sumh[h23 + 1] > ( (ab.sumh[h14-1] + 1) << 1 ) )
    pnl += 10;
 
 // check the upper gap  ( avoiding stick tuching anything at right side)
-UpperGap:
 
  make_top_max();
  if ( ( ab.tmax > h23 )  &&  ( ab.txmax1 < ( c->w >> 1 ) ) )

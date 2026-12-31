@@ -251,6 +251,7 @@ static int16_t find_and_class_word(cell *first_C)
 {
 	char fl_beg;
 	uchar class_, wf;
+	bool fl_end;
 	cell *wc, *C;
 
 	wf = after_word_flag;
@@ -258,7 +259,8 @@ static int16_t find_and_class_word(cell *first_C)
 	possible_delim_flag = 0;
 	wc = first_C;
 
-	FCW_Init: wctx.word_flag = wf;
+	for (;;) {
+	wctx.word_flag = wf;
 	fl_cap_first = fl_beg = wctx.fl_beg_irish_name = 0;
 	wctx.word_flag |= (UINT | NUMBER | LOWER | UPPER); // all types initially allowed
 	irish_name_pos = 0;
@@ -275,6 +277,7 @@ static int16_t find_and_class_word(cell *first_C)
 			break;
 
 		class_ = classify(C);
+		fl_end = false;
 
 		switch (class_) {
 		case BAD_SYM:
@@ -288,44 +291,39 @@ static int16_t find_and_class_word(cell *first_C)
 			if (wctx.fl_beg_irish_name == AFTER_C)
 				irish_name_pos = (uchar) wctx.n_ltr; // store first letter position
 			//  of the actual irish name
+			check_vers(C);
 			break;
 		case SPEC_SYM_SLASH:
 		case SPEC_SYM:
-			if (fl_beg)
-				goto Check_Delim;
-			else
-				goto Before_Word;
+			if (fl_beg && find_delim(C->vers[0].let)) {
+				if (!(possible_delim_flag & DELIM_REGULAR) && delim_flag
+						== NOT_EXPECT_DELIM)
+					continue;
+				fl_end = true;
+			} else
+				set_word_flag(C->vers[0].let);
+			break;
 		case DOT_SPACE:
 			if (fl_beg)
-				goto FCW_Break;
+				fl_end = true;
 			else
-				goto Before_Word;
+				set_word_flag(C->vers[0].let);
+			break;
 
 		default:
 			continue;
 		}
 
-		check_vers(C);
-		continue;
-
-		Check_Delim: if (find_delim(C->vers[0].let)) {
-			if (possible_delim_flag & DELIM_REGULAR)
-				goto FCW_Break;
-			if (delim_flag == NOT_EXPECT_DELIM)
-				continue;
-			FCW_Break: set_after_word_flag(C->vers[0].let);
+		if (fl_end) {
+			set_after_word_flag(C->vers[0].let);
 			break;
 		}
-		Before_Word: set_word_flag(C->vers[0].let);
-		continue;
 	} while (C->next); // end of DO-loop
 
 	set_word_type();
-	if (delim_flag) {
-		if (real_delim()) {
-			delim_flag = 0;
-			goto FCW_Init;
-		}
+	if (!delim_flag || !real_delim())
+		break;
+	delim_flag = 0; // the delimiter belongs to the word: once more without it
 	}
 	EB = C->prev;
 	return (wctx.n_ltr);
@@ -690,13 +688,13 @@ void complex_word() {
 		est_dc = find_dig_chr_var();
 		if (est_dc > 0) {
 			est_dc += BON_DIG_CHAR;
-			if (est_dc < (last_dv + best_l)->est)
-				goto NoNumeric;
-			make_dig_chr_chain();
-			goto CW_Ret;
+			if (est_dc >= (last_dv + best_l)->est) {
+				make_dig_chr_chain();
+				return;
+			}
 		}
 	}
-	NoNumeric: for (; i > 0; i--, cdv -= COMP_NVAR) {
+	for (; i > 0; i--, cdv -= COMP_NVAR) {
 		j = make_best_choice(j);
 	}
 
@@ -709,7 +707,6 @@ void complex_word() {
 	}
 	printf("\n");
 #endif
-	CW_Ret: return;
 }
 
 static int16_t best_estimation() {
@@ -737,8 +734,7 @@ static void estimate_chain(int16_t word_pos) {
 		mest = -32000;
 		bn = 0;
 		fr = first = L_EMPTY;
-		if (curr->class_ == L_EMPTY)
-			goto emp;
+		if (curr->class_ != L_EMPTY)
 		for (pn = 0, prev = cdv - COMP_NVAR; pn < COMP_NVAR; pn++, prev++) {
 			if (prev->class_ == L_EMPTY)
 				continue;
@@ -785,7 +781,7 @@ static void estimate_chain(int16_t word_pos) {
 				first = fr;
 			}
 		}
-		emp: curr->back = bn;
+		curr->back = bn;
 		curr->est = mest;
 		curr->first = first;
 	}
@@ -840,12 +836,11 @@ static void estimate_letter(cell *C, int16_t pos) {
 					(cdv + pm)->pos = (uchar) i;
 					(cdv + pm)->est = p - i;
 				}
-			goto stloop;
+			return;
 		}
 		v++;
 		i++;
 	}
-	stloop: ;
 }
 
 static int16_t class_of_letter(char c) {
@@ -871,17 +866,17 @@ static int16_t make_best_choice(int16_t num_var) {
 	v = (cdv + num_var)->C->vers;
 	n = (cdv + num_var)->pos;
 	v += n;
-	if (n == 0)
-		goto Ret;
-	while (n-- > 0) // 19.07.2001 E.P.
-	{
-		memcpy(&wi, v, sizeof(*v));
-		memcpy(v, v - 1, sizeof(*v));
-		memcpy(v - 1, &wi, sizeof(*v));
-		v--;
+	if (n != 0) {
+		while (n-- > 0) // 19.07.2001 E.P.
+		{
+			memcpy(&wi, v, sizeof(*v));
+			memcpy(v, v - 1, sizeof(*v));
+			memcpy(v - 1, &wi, sizeof(*v));
+			v--;
+		}
+		v->prob = (v + 1)->prob; // make first version equal to former first
 	}
-	v->prob = (v + 1)->prob; // make first version equal to former first
-	Ret: if ((cdv + num_var)->C->flg & c_f_solid)
+	if ((cdv + num_var)->C->flg & c_f_solid)
 		(cdv + num_var)->C->flg -= c_f_solid;
 	return ((cdv + num_var)->back);
 }
@@ -896,7 +891,7 @@ static int16_t find_dig_chr_var() {
 
 	rp = get_est_substr_in_word("11st");
 	if (rp > 0)
-		goto FD_Ret;
+		return maxest;
 
 	rp = test_var("1st");
 	if (rp > maxest) {
@@ -922,25 +917,23 @@ static int16_t find_dig_chr_var() {
 	curest = 0;
 	rp = get_est_substr_in_word("th");
 	if (rp < 0)
-		goto FD_Ret;
+		return maxest;
 	curest += rp;
 	if (last_dig_dv == NULL)
-		goto FD_Ret;
+		return maxest;
 	if ((last_dig_dv + L_NUM)->class_ != L_NUM)
-		goto FD_Ret;
+		return maxest;
 	i = (last_dig_dv + L_NUM)->pos;
 	wc = (last_dig_dv + L_NUM)->C->vers[i].let;
-	if (strchr("0456789", wc) == NULL)
-		goto FindVar4;
-	rp = est_rest_dig(last_dig_dv);
-	if (rp < 0)
-		goto FindVar4;
-	curest += rp;
-	if (curest > maxest) {
-		maxest = curest;
-		admvar = 7;
+	if (strchr("0456789", wc) != NULL && (rp = est_rest_dig(last_dig_dv)) >= 0) {
+		curest += rp;
+		if (curest > maxest) {
+			maxest = curest;
+			admvar = 7;
+		}
 	}
-	FindVar4: rp = test_var("11th");
+	//FindVar4:
+	rp = test_var("11th");
 	if (rp > maxest) {
 		maxest = rp;
 		admvar = 4;
@@ -959,7 +952,7 @@ static int16_t find_dig_chr_var() {
 		admvar = 6;
 	}
 
-	FD_Ret: return maxest;
+	return maxest;
 }
 
 static void make_dig_chr_chain() {
@@ -1038,26 +1031,26 @@ static int16_t get_est_substr_in_word(const char *str) {
 	shift = best_l;
 
 	if (num_v < lstr)
-		goto NoSubstr;
+		return -1;
 
 	cv = last_dv;
 	for (n = lstr - 1; n >= 0; n--) {
 		for (m = 0; m < (cv + shift)->C->nvers; m++) {
 			if ((cv + shift)->C->vers[m].let == str[n]) {
 				sump += (cv + shift)->C->vers[m].prob;
-				goto Cont;
+				break;
 			}
 		}
-		NoSubstr: sump = -1;
-		goto Ret;
-		Cont: shift = (cv + shift)->back;
+		if (m >= (cv + shift)->C->nvers)
+			return -1; // no such letter
+		shift = (cv + shift)->back;
 		cv = cv - COMP_NVAR;
 	}
 	if (cv < beg_dv)
 		last_dig_dv = NULL;
 	else
 		last_dig_dv = cv;
-	Ret: return sump;
+	return sump;
 }
 
 static int16_t est_rest_dig(dv *from) {
@@ -1070,12 +1063,10 @@ static int16_t est_rest_dig(dv *from) {
 			i = (cv + L_NUM)->pos;
 			ret_est += (cv + L_NUM)->C->vers[i].prob;
 		} /*end-if*/
-		else {
-			ret_est = -1;
-			goto ERD_Ret;
-		}
+		else
+			return -1;
 	} /*end-for*/
-	ERD_Ret: return ret_est;
+	return ret_est;
 }
 
 static int16_t test_var(const char *str_var) {
@@ -1084,67 +1075,61 @@ static int16_t test_var(const char *str_var) {
 	curest = 0;
 	last_dig_dv = NULL;
 	rc = get_est_substr_in_word(str_var);
-	if (rc < 0) {
-		curest = 0;
-		goto EV_Ret;
-	}
+	if (rc < 0)
+		return 0;
 	curest += rc;
 	if (last_dig_dv == NULL)
-		goto EV_Ret;
+		return curest;
 	rc = est_rest_dig(last_dig_dv);
-	if (rc < 0) {
-		curest = 0;
-		goto EV_Ret;
-	}
+	if (rc < 0)
+		return 0;
 	curest += rc;
-	EV_Ret: return curest;
+	return curest;
 }
 
 static Bool Lbs_word() {
-	Bool ret_code;
 	int16_t pos_l, pos_b, pos_s, pos_dot;
 	cell *c_l, *c_b, *c_s, *c_dot;
 
 	c_l = c_b = c_s = c_dot = NULL;
-	ret_code = FALSE;
 	c_l = WB;
 
 	if (c_l > EB)
-		goto LW_Ret;
+		return FALSE;
 	pos_l = get_nvers(c_l, 'l');
 	if (pos_l < 0)
-		goto LW_Ret;
+		return FALSE;
 	if (c_l->vers[pos_l].prob < ADM_PROB)
-		goto LW_Ret;
+		return FALSE;
 
 	c_b = c_l->next;
 	if (c_b > EB)
-		goto LW_Ret;
+		return FALSE;
 	pos_b = get_nvers(c_b, 'b');
 	if (pos_b < 0)
-		goto LW_Ret;
+		return FALSE;
 	if (c_b->vers[pos_b].prob < ADM_PROB)
-		goto LW_Ret;
+		return FALSE;
 
 	if (c_b->next->flg & c_f_punct) {
 		c_dot = c_b->next;
-		goto LW_Dot;
-	}
-	c_s = c_b->next;
-	if (c_s > EB)
-		goto LW_Ret;
-	pos_s = get_nvers(c_s, 's');
-	if (pos_s < 0)
-		goto LW_Ret;
-	if (c_s->vers[pos_s].prob < ADM_PROB)
-		goto LW_Ret;
+	} else {
+		c_s = c_b->next;
+		if (c_s > EB)
+			return FALSE;
+		pos_s = get_nvers(c_s, 's');
+		if (pos_s < 0)
+			return FALSE;
+		if (c_s->vers[pos_s].prob < ADM_PROB)
+			return FALSE;
 
-	c_dot = c_s->next;
-	LW_Dot: if ((c_dot->flg & c_f_punct) == 0)
-		goto LW_Ret;
+		c_dot = c_s->next;
+	}
+	if ((c_dot->flg & c_f_punct) == 0)
+		return FALSE;
 	pos_dot = get_nvers(c_dot, '.');
 	if (pos_dot < 0)
-		goto LW_Ret;
+		return FALSE;
 
 	vers_to_first_place(c_l, pos_l);
 	vers_to_first_place(c_b, pos_b);
@@ -1152,8 +1137,7 @@ static Bool Lbs_word() {
 
 	if (c_s)
 		vers_to_first_place(c_s, pos_s);
-	ret_code = TRUE;
-	LW_Ret: return ret_code;
+	return TRUE;
 }
 
 static void make_roma_num() {

@@ -254,6 +254,138 @@ int16_t bottom_accent(cell *c)
  return 1;
 }
 //**************************************************************************
+// Is there such a letter with such an accent in the language ?
+static bool accent_fits(uchar let, int16_t acc_type)
+ {
+  if (
+	(language==PUMA_LANG_FRENCH||language==PUMA_LANG_ITALIAN) && memchr("AEIOUaeiou",let,10) &&
+	acc_type!=ACC_CIR && acc_type!=ACC_TILD &&
+	(let!='A' && let!='a' || acc_type!=ACC_RIGHT ||
+					 acc_type!=ACC_2DOT) &&
+	(let!='I' && let!='i' || !(acc_type&ACC_LR)) &&
+	(let!='O' && let!='o' || acc_type==ACC_ROOF) &&
+	(let!='U' && let!='u' || acc_type!=ACC_RIGHT) ||
+      language==PUMA_LANG_GERMAN && memchr("AOUaou",let,6) &&
+	acc_type==ACC_2DOT)
+	return true;
+
+  if ( language==PUMA_LANG_PORTUGUESE && (
+    memchr("AEOUIaeoui",let,10)&&acc_type==ACC_RIGHT ||
+    memchr("AEOaeo",let,6)&&acc_type==ACC_LEFT ||
+    memchr("AEOaeo",let,6)&&acc_type==ACC_ROOF ||
+    memchr("AOao",let,4)&&acc_type==ACC_TILD ||
+    memchr("EIei",let,4)&&acc_type==ACC_2DOT)
+	)
+	return true;
+
+  if (language==PUMA_LANG_ITALIAN && memchr("o",let,1) &&
+      acc_type==ACC_LEFT ||
+	language==PUMA_LANG_RUSSIAN && !status_st.langUkr && !status_st.langSer && memchr("\xa5\x85",let,2) &&
+			acc_type==ACC_2DOT
+	)
+	return true;
+
+	if (language==PUMA_LANG_CROATIAN && memchr("cC",let,2) &&
+			acc_type==ACC_RIGHT ||
+  language==PUMA_LANG_CROATIAN && (memchr("SsZzCc",let,6)) &&
+      acc_type==ACC_ROOF_INV
+	  )
+	return true;
+
+  if (language==PUMA_LANG_DANISH && (memchr("Aa",let,2)) &&
+      acc_type==ACC_CIR
+	  )
+	return true;
+
+  if (language==PUMA_LANG_DUTCH && (memchr("Ee",let,2)) &&
+      (acc_type==ACC_LEFT||acc_type==ACC_RIGHT||
+       acc_type==ACC_ROOF||acc_type==ACC_2DOT) ||
+  language==PUMA_LANG_DUTCH && (memchr("Ii",let,2)) &&
+      (acc_type==ACC_2DOT) ||
+  language==PUMA_LANG_DUTCH && (memchr("Oo",let,2)) &&
+      (acc_type==ACC_LEFT||acc_type==ACC_RIGHT||acc_type==ACC_ROOF)
+	  )
+	return true;
+
+  if (language==PUMA_LANG_POLISH && memchr("SZCNOszcno",let,10) &&
+			acc_type==ACC_RIGHT ||
+		language==PUMA_LANG_POLISH && memchr("Zz",let,2) &&
+            acc_type==ACC_DOT ||
+
+  language==PUMA_LANG_SWEDISH && memchr("AEOaeo",let,6) &&
+	((let=='A' || let=='a') &&
+	 (acc_type==ACC_CIR || acc_type==ACC_2DOT) ||
+	 (let=='E' || let=='e') && acc_type&ACC_RIGHT ||
+	 (let=='O' || let=='o') && acc_type==ACC_2DOT)
+	 )
+	return true;
+
+  if (language==PUMA_LANG_SPANISH && memchr("AEINOUaeinou",let,12) &&
+	(let!='N' && let!='n' && acc_type&ACC_RIGHT ||
+	 (let=='U' || let=='u' && acc_type==ACC_2DOT) ||
+	 (let=='N' || let=='n') && acc_type==ACC_TILD)
+	 )
+	return true;
+
+  // 04.09.2000 E.P.
+  if (language==PUMA_LANG_CZECH && (
+	memchr("AaEeIiOoUuYytd",let,14) && acc_type==ACC_RIGHT ||
+	memchr("CcDdEeNnRrSsTtZz",let,16) && acc_type==ACC_ROOF_INV ||
+	memchr("Uu",let,2) && acc_type==ACC_CIR
+	) ||
+
+  language==PUMA_LANG_ROMAN && (
+		memchr("Aa",let,2) && acc_type==ACC_SEMICIRCLE ||
+		memchr("AaIi",let,4) && acc_type==ACC_ROOF ||
+		let=='i' && acc_type==ACC_WEAK_ROOF
+	) ||
+
+  language==PUMA_LANG_HUNGAR && (
+		memchr("AaEeIiOoUu",let,10) && acc_type==ACC_RIGHT ||
+		memchr("OoUu",let,4) &&
+			(acc_type==ACC_2DOT || acc_type==ACC_DOUBLE_RIGHT)
+	) ||
+
+  language==PUMA_LANG_SLOVENIAN && (
+	memchr("CcSsZz",let,6) && acc_type==ACC_ROOF_INV
+	)
+	)
+	return true;
+
+  // Балтийские акценты. 10.07.2001 E.P.
+  if (
+   language==PUMA_LANG_LATVIAN    && (
+	memchr("AaEeIiUu",let,8)&& acc_type==ACC_MACRON    ||
+	memchr("CcSsZz",let,6)  && acc_type==ACC_ROOF_INV  ||
+	let=='g' && acc_type	// Все что ловится
+	) ||
+
+  language==PUMA_LANG_LITHUANIAN && (
+	memchr("CcSsZz",let,6)  && acc_type==ACC_ROOF_INV	||
+	(let=='E' || let=='e')  && acc_type==ACC_DOT	||
+	(let=='U' || let=='u')  && acc_type==ACC_MACRON
+	) ||
+
+  language==PUMA_LANG_ESTONIAN   && (
+	memchr("AaOoUu",let,6)  && acc_type==ACC_2DOT		||
+	(let=='O' || let=='o')  && acc_type==ACC_TILD	||
+	memchr("SsZz",let,4)    && acc_type==ACC_ROOF_INV
+	)
+	)
+	return true;
+
+  // Турецкие акценты 30.05.2002 E.P.
+  if(language == PUMA_LANG_TURKISH &&
+	memchr("AaIiUu",let,6) && acc_type == ACC_ROOF ||
+	memchr("Gg",let,2) && acc_type == ACC_SEMICIRCLE ||
+	memchr("OoUu",let,4) && acc_type == ACC_2DOT ||
+	(let=='I'||let==i_sans_accent) && acc_type == ACC_DOT ||
+	0)
+	return true;
+
+  return false;
+ }
+
 int16_t accent(cell *c)
  {
  int16_t acc_type,i,n;
@@ -264,135 +396,8 @@ int16_t accent(cell *c)
 
  for (v1=c->vers,v2=vers,i=n=0; i<c->nvers; i++,v1++)
 {
-  if (
-	(language==PUMA_LANG_FRENCH||language==PUMA_LANG_ITALIAN) && memchr("AEIOUaeiou",v1->let,10) &&
-	acc_type!=ACC_CIR && acc_type!=ACC_TILD &&
-	(v1->let!='A' && v1->let!='a' || acc_type!=ACC_RIGHT ||
-					 acc_type!=ACC_2DOT) &&
-	(v1->let!='I' && v1->let!='i' || !(acc_type&ACC_LR)) &&
-	(v1->let!='O' && v1->let!='o' || acc_type==ACC_ROOF) &&
-	(v1->let!='U' && v1->let!='u' || acc_type!=ACC_RIGHT) ||
-      language==PUMA_LANG_GERMAN && memchr("AOUaou",v1->let,6) &&
-	acc_type==ACC_2DOT)
-	goto _ok;
-
-  if ( language==PUMA_LANG_PORTUGUESE && (
-    memchr("AEOUIaeoui",v1->let,10)&&acc_type==ACC_RIGHT ||
-    memchr("AEOaeo",v1->let,6)&&acc_type==ACC_LEFT ||
-    memchr("AEOaeo",v1->let,6)&&acc_type==ACC_ROOF ||
-    memchr("AOao",v1->let,4)&&acc_type==ACC_TILD ||
-    memchr("EIei",v1->let,4)&&acc_type==ACC_2DOT)
-	)
-	goto _ok;
-
-  if (language==PUMA_LANG_ITALIAN && memchr("o",v1->let,1) &&
-      acc_type==ACC_LEFT ||
-	language==PUMA_LANG_RUSSIAN && !status_st.langUkr && !status_st.langSer && memchr("\xa5\x85",v1->let,2) &&
-			acc_type==ACC_2DOT
-	)
-	goto _ok;
-
-	if (language==PUMA_LANG_CROATIAN && memchr("cC",v1->let,2) &&
-			acc_type==ACC_RIGHT ||
-  language==PUMA_LANG_CROATIAN && (memchr("SsZzCc",v1->let,6)) &&
-      acc_type==ACC_ROOF_INV
-	  )
-	goto _ok;
-
-  if (language==PUMA_LANG_DANISH && (memchr("Aa",v1->let,2)) &&
-      acc_type==ACC_CIR
-	  )
-	goto _ok;
-
-  if (language==PUMA_LANG_DUTCH && (memchr("Ee",v1->let,2)) &&
-      (acc_type==ACC_LEFT||acc_type==ACC_RIGHT||
-       acc_type==ACC_ROOF||acc_type==ACC_2DOT) ||
-  language==PUMA_LANG_DUTCH && (memchr("Ii",v1->let,2)) &&
-      (acc_type==ACC_2DOT) ||
-  language==PUMA_LANG_DUTCH && (memchr("Oo",v1->let,2)) &&
-      (acc_type==ACC_LEFT||acc_type==ACC_RIGHT||acc_type==ACC_ROOF)
-	  )
-	goto _ok;
-
-  if (language==PUMA_LANG_POLISH && memchr("SZCNOszcno",v1->let,10) &&
-			acc_type==ACC_RIGHT ||
-		language==PUMA_LANG_POLISH && memchr("Zz",v1->let,2) &&
-            acc_type==ACC_DOT ||
-
-  language==PUMA_LANG_SWEDISH && memchr("AEOaeo",v1->let,6) &&
-	((v1->let=='A' || v1->let=='a') &&
-	 (acc_type==ACC_CIR || acc_type==ACC_2DOT) ||
-	 (v1->let=='E' || v1->let=='e') && acc_type&ACC_RIGHT ||
-	 (v1->let=='O' || v1->let=='o') && acc_type==ACC_2DOT)
-	 )
-	goto _ok;
-
-  if (language==PUMA_LANG_SPANISH && memchr("AEINOUaeinou",v1->let,12) &&
-	(v1->let!='N' && v1->let!='n' && acc_type&ACC_RIGHT ||
-	 (v1->let=='U' || v1->let=='u' && acc_type==ACC_2DOT) ||
-	 (v1->let=='N' || v1->let=='n') && acc_type==ACC_TILD)
-	 )
-	goto _ok;
-
-  // 04.09.2000 E.P.
-  if (language==PUMA_LANG_CZECH && (
-	memchr("AaEeIiOoUuYytd",v1->let,14) && acc_type==ACC_RIGHT ||
-	memchr("CcDdEeNnRrSsTtZz",v1->let,16) && acc_type==ACC_ROOF_INV ||
-	memchr("Uu",v1->let,2) && acc_type==ACC_CIR
-	) ||
-
-  language==PUMA_LANG_ROMAN && (
-		memchr("Aa",v1->let,2) && acc_type==ACC_SEMICIRCLE ||
-		memchr("AaIi",v1->let,4) && acc_type==ACC_ROOF ||
-		v1->let=='i' && acc_type==ACC_WEAK_ROOF
-	) ||
-
-  language==PUMA_LANG_HUNGAR && (
-		memchr("AaEeIiOoUu",v1->let,10) && acc_type==ACC_RIGHT ||
-		memchr("OoUu",v1->let,4) &&
-			(acc_type==ACC_2DOT || acc_type==ACC_DOUBLE_RIGHT)
-	) ||
-
-  language==PUMA_LANG_SLOVENIAN && (
-	memchr("CcSsZz",v1->let,6) && acc_type==ACC_ROOF_INV
-	)
-	)
-	goto _ok;
-
-  // Балтийские акценты. 10.07.2001 E.P.
-  if (
-   language==PUMA_LANG_LATVIAN    && (
-	memchr("AaEeIiUu",v1->let,8)&& acc_type==ACC_MACRON    ||
-	memchr("CcSsZz",v1->let,6)  && acc_type==ACC_ROOF_INV  ||
-	v1->let=='g' && acc_type	// Все что ловится
-	) ||
-
-  language==PUMA_LANG_LITHUANIAN && (
-	memchr("CcSsZz",v1->let,6)  && acc_type==ACC_ROOF_INV	||
-	(v1->let=='E' || v1->let=='e')  && acc_type==ACC_DOT	||
-	(v1->let=='U' || v1->let=='u')  && acc_type==ACC_MACRON
-	) ||
-
-  language==PUMA_LANG_ESTONIAN   && (
-	memchr("AaOoUu",v1->let,6)  && acc_type==ACC_2DOT		||
-	(v1->let=='O' || v1->let=='o')  && acc_type==ACC_TILD	||
-	memchr("SsZz",v1->let,4)    && acc_type==ACC_ROOF_INV
-	)
-	)
-	goto _ok;
-
-  // Турецкие акценты 30.05.2002 E.P.
-  if(language == PUMA_LANG_TURKISH &&
-	memchr("AaIiUu",v1->let,6) && acc_type == ACC_ROOF ||
-	memchr("Gg",v1->let,2) && acc_type == ACC_SEMICIRCLE ||
-	memchr("OoUu",v1->let,4) && acc_type == ACC_2DOT ||
-	(v1->let=='I'||v1->let==i_sans_accent) && acc_type == ACC_DOT ||
-	0)
-	goto _ok;
-
+  if (!accent_fits(v1->let,acc_type))
 	continue;
-
-_ok:
    {
    if (n>VERS_IN_CELL-((acc_type==ACC_LR)?3:2))
     break;
@@ -938,10 +943,10 @@ for(po=rinp+wb*(h-1),pi=rinp,i=0;i<h/2;i++, pi+=wb, po-=wb)
 return;
 }
 //**************************************************************************
-int16_t type_acc(cell *c,Bool enable_mark_satellit)
+static int16_t find_acc(cell *c)
  {
  cell *cc;
- int16_t i=0,e,r,d,fld, ret;
+ int16_t i=0,e,r,d,fld;
  puchar raster;
  uchar let;
  uchar acc_base[128];int16_t acc_base_num;
@@ -1095,8 +1100,7 @@ int16_t type_acc(cell *c,Bool enable_mark_satellit)
 		 acc_double_right(c,cc,raster)
 		)
 		{
-		ret = ACC_DOUBLE_RIGHT;
-		goto non_zero_ret;
+		return ACC_DOUBLE_RIGHT;
 		}
 
 	 // В румынском есть ACC_ROOF и ACC_SEMICIRCLE,
@@ -1106,15 +1110,13 @@ int16_t type_acc(cell *c,Bool enable_mark_satellit)
 		// ACC_ROOF
 		if (memchr("AOIi",let,4) && acc_roof(cc,raster))
 			{
-			ret= ACC_ROOF;
-			goto non_zero_ret;
+			return ACC_ROOF;
 			}
 
 		// Слабый acc_roof над румынской 'i'
 		if (let=='i' && acc_weak_roof(cc,raster))
 			{
-			ret= ACC_WEAK_ROOF;
-			goto non_zero_ret;
+			return ACC_WEAK_ROOF;
 			}
 
 		// ACC_SEMICIRCLE
@@ -1123,8 +1125,7 @@ int16_t type_acc(cell *c,Bool enable_mark_satellit)
 			mirror(raster,cc->h,(int16_t)((cc->w+7)/8) );
 			if( acc_semicircle(cc,raster) )
 				{
-				ret= ACC_SEMICIRCLE;
-				goto non_zero_ret;
+				return ACC_SEMICIRCLE;
 				}
 			mirror(raster,cc->h,(int16_t)((cc->w+7)/8) );
 			}
@@ -1135,15 +1136,13 @@ int16_t type_acc(cell *c,Bool enable_mark_satellit)
 		// ACC_ROOF
 		if (memchr("AaIiUu",let,6) && acc_roof(cc,raster))
 			{
-			ret= ACC_ROOF;
-			goto non_zero_ret;
+			return ACC_ROOF;
 			}
 
 		// Слабый acc_roof над турецкой 'i'
 		if (let=='i' && acc_weak_roof(cc,raster))
 			{
-			ret= ACC_WEAK_ROOF;
-			goto non_zero_ret;
+			return ACC_WEAK_ROOF;
 			}
 
 		// ACC_SEMICIRCLE
@@ -1152,8 +1151,7 @@ int16_t type_acc(cell *c,Bool enable_mark_satellit)
 			mirror(raster,cc->h,(int16_t)((cc->w+7)/8) );
 			if( acc_semicircle(cc,raster) )
 				{
-				ret= ACC_SEMICIRCLE;
-				goto non_zero_ret;
+				return ACC_SEMICIRCLE;
 				}
 			mirror(raster,cc->h,(int16_t)((cc->w+7)/8) );
 			}
@@ -1171,8 +1169,7 @@ int16_t type_acc(cell *c,Bool enable_mark_satellit)
       mirror(raster,cc->h,(int16_t)((cc->w+7)/8) );
       if( acc_roof(cc,raster) )
 		{
-		ret= ACC_ROOF_INV;
-		goto non_zero_ret;
+		return ACC_ROOF_INV;
 		}
       mirror(raster,cc->h,(int16_t)((cc->w+7)/8) );
       }
@@ -1190,8 +1187,7 @@ int16_t type_acc(cell *c,Bool enable_mark_satellit)
 		  (r=acc_lr(c,cc,raster))!=0
 	    )
 		{
-		ret= r;
-		goto non_zero_ret;
+		return r;
 		}
 
 	 /*
@@ -1203,11 +1199,8 @@ int16_t type_acc(cell *c,Bool enable_mark_satellit)
 		{
 	    // Акцент над d,t в Чешском похож на апостроф. 04.09.2000 E.P.
 		if (language==PUMA_LANG_CZECH && memchr("dt",let,2))
-			ret = ACC_ROOF_INV;
-		else
-			ret = ACC_RIGHT;
-
-		goto non_zero_ret;
+			return ACC_ROOF_INV;
+		return ACC_RIGHT;
 		}
 
 	 // Над LATVIAN_g ловится все что похоже на ACC_LEFT,ACC_RIGHT
@@ -1217,44 +1210,42 @@ int16_t type_acc(cell *c,Bool enable_mark_satellit)
 		  language==PUMA_LANG_TURKISH)	// 30.05.2002 E.P.
 		 && let=='g' && ( r = acc_lr(c,cc,raster) ) !=0 )
 		{
-		ret = r;
-		goto non_zero_ret;
+		return r;
 		}
 
      if( language==PUMA_LANG_DUTCH )
       {
       if( memchr("EOeo",let,4) && acc_lr(c,cc,raster)==ACC_RIGHT )
-        {ret= ACC_RIGHT;goto non_zero_ret;}
+        {return ACC_RIGHT;}
       if( memchr("EOeo",let,4) && acc_lr(c,cc,raster)==ACC_LEFT )
-        {ret=ACC_LEFT;goto non_zero_ret;}
+        {return ACC_LEFT;}
       if( memchr("EOeo",let,4) && acc_roof(cc,raster) )
-        {ret=ACC_ROOF;goto non_zero_ret;}
+        {return ACC_ROOF;}
       if( memchr("EIei",let,4) && acc_2dot(c,cc,raster,let) )
-        {ret= ACC_2DOT;goto non_zero_ret;}
+        {return ACC_2DOT;}
       }
 
     if( language==PUMA_LANG_PORTUGUESE )
       {
       if( memchr("AEIOUaeiou",let,10) && acc_lr(c,cc,raster)==ACC_RIGHT )
-        {ret= ACC_RIGHT;goto non_zero_ret;}
+        {return ACC_RIGHT;}
       if( memchr("AEIOaeio",let,8) && acc_lr(c,cc,raster)==ACC_LEFT )
-        {ret= ACC_LEFT;goto non_zero_ret;}
+        {return ACC_LEFT;}
       if( memchr("AEOUaeou",let,8) && acc_roof(cc,raster) )
-        {ret= ACC_ROOF;goto non_zero_ret;}
+        {return ACC_ROOF;}
       if( memchr("Ee",let,2) && acc_2dot(c,cc,raster,let) )
-        {ret= ACC_2DOT;goto non_zero_ret;}
+        {return ACC_2DOT;}
       if( memchr("AOao",let,4) &&
        2*cc->w>=c->w && 3*cc->h<=2*cc->w && 5*cc->h<=2*bl.ps &&
        (d=cc->col+cc->w/2-(c->col+c->w/2))<=MAX(5,cc->w/2) &&
        d>=-MAX(3,cc->w/3) &&
        acc_tild(cc,raster) )
-        {ret= ACC_TILD;goto non_zero_ret;}
+        {return ACC_TILD;}
       }
 
      if (language==PUMA_LANG_FRENCH && acc_roof(cc,raster))
 		{
-		ret= ACC_ROOF;
-		goto non_zero_ret;
+		return ACC_ROOF;
 		}
 
      }
@@ -1290,8 +1281,7 @@ int16_t type_acc(cell *c,Bool enable_mark_satellit)
 		) && acc_2dot(c,cc,raster,let)
 	   )
     {
-	ret= ACC_2DOT;
-	goto non_zero_ret;
+	return ACC_2DOT;
 	}
 
    // ACC_DOT
@@ -1305,8 +1295,7 @@ int16_t type_acc(cell *c,Bool enable_mark_satellit)
 	   ) && acc_dot(c,cc)
 	  )
 		{
-		ret= ACC_DOT;
-		goto non_zero_ret;
+		return ACC_DOT;
 		}
 
    // ACC_CIR
@@ -1323,8 +1312,7 @@ int16_t type_acc(cell *c,Bool enable_mark_satellit)
 		acc_cir(cc,raster)
 	  )
 		{
-		ret= ACC_CIR;
-		goto non_zero_ret;
+		return ACC_CIR;
 		}
 
    // ACC_TILD
@@ -1344,8 +1332,7 @@ int16_t type_acc(cell *c,Bool enable_mark_satellit)
        acc_tild(cc,raster)
 	  )
 		{
-		ret= ACC_TILD;
-		goto non_zero_ret;
+		return ACC_TILD;
 		}
 
 	// ACC_MACRON. 18.07.2001 E.P.
@@ -1382,8 +1369,7 @@ int16_t type_acc(cell *c,Bool enable_mark_satellit)
 				{
 				if(acc_macron(cc,raster))
 					{
-					ret= ACC_MACRON;
-					goto non_zero_ret;
+					return ACC_MACRON;
 					}
 				 }
 		   }
@@ -1423,8 +1409,7 @@ int16_t type_acc(cell *c,Bool enable_mark_satellit)
 		(r=acc_lr(c,cc,raster))!=0
 		)
 		{
-		ret= r;
-		goto non_zero_ret;
+		return r;
 		}
 
 	 // ACC_ROOF
@@ -1434,7 +1419,7 @@ int16_t type_acc(cell *c,Bool enable_mark_satellit)
 		 )
 		 {
 		 if ( acc_roof(cc,raster)  )
-			{ret= ACC_ROOF;goto non_zero_ret;}
+			{return ACC_ROOF;}
 
 		 // 31.05.2001 E.P.
 		 if ( (language==PUMA_LANG_ROMAN ||
@@ -1443,16 +1428,21 @@ int16_t type_acc(cell *c,Bool enable_mark_satellit)
 			 c->vers[0].let=='i' &&
 			 acc_weak_roof(cc,raster)
 			)
-			{ret= ACC_WEAK_ROOF;goto non_zero_ret;}
+			{return ACC_WEAK_ROOF;}
 		 }
      }
     }
    }
   }
  return 0;
+ }
 
- non_zero_ret :;
- if( enable_mark_satellit )
+int16_t type_acc(cell *c,Bool enable_mark_satellit)
+ {
+ cell *cc;
+ int16_t e, ret=find_acc(c);
+
+ if( ret && enable_mark_satellit )
     {
     for (e=c->col+c->w,cc=c->prevl->next; cc->col<=e; cc=cc->next)
         if (cc->flg&(c_f_dust|c_f_punct) )

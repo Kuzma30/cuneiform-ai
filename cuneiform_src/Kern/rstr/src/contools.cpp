@@ -1161,10 +1161,9 @@ static void inc_or_dec_slash(cell *wc, int16_t numv)
   cnext = wc->next;
   if ( !((cprev->flg & c_f_let) && (cnext->flg & c_f_let)) ) return;
   if ( ((cprev->font|cprev->font_new) & c_fp_it) && ((cnext->font|cnext->font_new) & c_fp_it) )
-   { cell_bonus(wc, &(wc->vers[numv]), (int16_t)(no_Il?2:-BONUS_SLASH)); goto IDS_Sort; }
-  if ( ((cprev->font|cprev->font_new) & c_fp_str) && ((cnext->font|cnext->font_new) & c_fp_str) )
+    cell_bonus(wc, &(wc->vers[numv]), (int16_t)(no_Il?2:-BONUS_SLASH));
+  else if ( ((cprev->font|cprev->font_new) & c_fp_str) && ((cnext->font|cnext->font_new) & c_fp_str) )
     cell_bonus(wc, &(wc->vers[numv]), (int16_t)(no_Il?2:BONUS_SLASH));
-IDS_Sort:
   sort_vers(wc);
  }
 
@@ -1184,8 +1183,7 @@ int16_t return_code, nv;
          ( ( C->nextl ) && ( check_upper( C->nextl->vers[0].let ) ) ) )
     {  // case as: "O'Neel"
       vers_to_first_place( C, nv );
-      return_code = CONTINUE_ACTION;
-      goto ECP_Ret;
+      return CONTINUE_ACTION;
     }
 
     if ( ( nv >= 0) && (C->prev->flg&c_f_let ) &&
@@ -1193,16 +1191,14 @@ int16_t return_code, nv;
          ( C->prev->prev->vers[0].let == 'I' ) )
     {  // case as: "I/O"
       vers_to_first_place( C, nv );
-      return_code = CONTINUE_ACTION;
-      goto ECP_Ret;
+      return CONTINUE_ACTION;
     }
 
     if ( !(C->next->flg&c_f_punct && C->next->vers[0].let=='.') )
     {
       if( language != PUMA_LANG_LITHUANIAN || C->vers[0].let != i_bottom_accent ) // Nick 4.09.2001
           LiliI(C);
-      return_code = CONTINUE_ACTION;
-      goto ECP_Ret;
+      return CONTINUE_ACTION;
     }
   }
 
@@ -1214,7 +1210,6 @@ int16_t return_code, nv;
     else
         return_code = NO_ACTION;
   }
-ECP_Ret:
     return  return_code;
 }
 
@@ -1228,13 +1223,10 @@ static int16_t LiliI(cell *NC)
 
  bon_to_dig(NC);                    // monus to non- "1"
  for (i=0,v=NC->vers; i < NC->nvers; i++,v++)
-  {
   if (v->let == 'I')
-   goto monus;
-  }
-
- return 0;
-monus:;
+   break;
+ if (i >= NC->nvers)
+  return 0;
  for (i=0,v=NC->vers; i < NC->nvers; i++,v++)
   {
   if (v->let == 'I')
@@ -1255,9 +1247,9 @@ static int16_t bon_to_dig(cell *NC)
 
  for (i=0,v=NC->vers; i < NC->nvers; i++,v++)
   if ((v->let >= '0')  && (v->let <= '9'))
-   goto monus;
- return 0;
-monus:;
+   break;
+ if (i >= NC->nvers)
+  return 0;
  for (i=0,v=NC->vers; i < NC->nvers; i++,v++)
   if ((v->let < '0')  || (v->let > '9'))
    v->prob=MAX(v->prob-MONUS+MONUS1I,10);  // didn't expect other than 1
@@ -1277,14 +1269,14 @@ static Bool apostr_ll(cell *NC)
 
  for (i=0,v=NC->vers; i < NC->nvers; i++,v++)
   if (v->let == 'l')
-   goto second;
- return FALSE;
-second:;
+   break;
+ if (i >= NC->nvers)
+  return FALSE;
  for (i=0,v=NC->nextl->vers; i < NC->nextl->nvers; i++,v++)
   if (v->let == 'l')
-   goto monus;
- return FALSE;
-monus:;
+   break;
+ if (i >= NC->nextl->nvers)
+  return FALSE;
  for (i=0,v=NC->vers; i < NC->nvers; i++,v++)
   {
   if (v->let=='l')
@@ -1337,7 +1329,7 @@ int16_t i, nvI, nvl, nvs;
     if ( return_code == CONTINUE_ACTION )
     {
         sort_vers( C );
-        goto FCP_Ret;
+        return return_code;
     }
   }
   if ( ( (wctx.n_ltr == 2) || (wctx.n_ltr == 3) ) &&
@@ -1348,30 +1340,29 @@ int16_t i, nvI, nvl, nvs;
   {
     nvI = get_nvers( C, 'I' );
     if ( nvI < 0 )
-        goto    FCP_Ret;
+        return return_code;
     if ( C->vers[ nvI ].prob < ADM_PROB )
-        goto    FCP_Ret;
+        return return_code;
     nvl = get_nvers( C->nextl, 'l' );
     if ( nvl < 0 )
-        goto    FCP_Ret;
+        return return_code;
     if ( C->nextl->vers[ nvl ].prob < ADM_PROB )
-        goto    FCP_Ret;
-    if ( wctx.n_ltr == 2 )
-        goto FCP_Il_case;
-    nvs = get_nvers( C->nextl->nextl, 's' );
-    if ( nvs < 0 )
-        goto    FCP_Ret;
-    if ( C->nextl->nextl->vers[ nvs ].prob < ADM_PROB )
-        goto    FCP_Ret;
-    vers_to_first_place( C->nextl->nextl, nvs );
+        return return_code;
+    if ( wctx.n_ltr != 2 )
+    {
+        nvs = get_nvers( C->nextl->nextl, 's' );
+        if ( nvs < 0 )
+            return return_code;
+        if ( C->nextl->nextl->vers[ nvs ].prob < ADM_PROB )
+            return return_code;
+        vers_to_first_place( C->nextl->nextl, nvs );
+    }
 
-FCP_Il_case:
     vers_to_first_place( C, nvI );
     vers_to_first_place( C->nextl, nvl );
     return_code = CONTINUE_ACTION;
   }
 
-FCP_Ret:
   return return_code;
 }
 
@@ -1388,8 +1379,7 @@ int16_t  nv_c, nv_h, nv_b;
     {
         C->vers[0].prob = MAX( MIN_PROB, C->vers[0].prob - GER_DOUBLE_S_MONUS );
         sort_vers( C );
-        return_code = CONTINUE_ACTION;
-        goto    GCP_Ret;
+        return CONTINUE_ACTION;
     }
 
     if ( wctx.n_ltr > 1 )
@@ -1421,7 +1411,6 @@ int16_t  nv_c, nv_h, nv_b;
             }
         }
     }
-GCP_Ret:
     return return_code;
 }
 
@@ -1435,24 +1424,23 @@ int16_t return_code;
     /** single letter case: **/
     {
       LiliI(C);
-      return_code = CONTINUE_ACTION;
-      goto SwCP_Ret;
+      return CONTINUE_ACTION;
     }
     if ( wctx.n_ltr > 2 )        // Process 'lju' at start of word
     {
       int16_t nv_l, nv_j, nv_u;
 
       nv_l = get_nvers( C, 'l');
-      if ( nv_l < 0 ) goto SwCP_Ret;
-      if ( C->vers[ nv_l ].prob < ADM_PROB ) goto SwCP_Ret;
+      if ( nv_l < 0 ) return return_code;
+      if ( C->vers[ nv_l ].prob < ADM_PROB ) return return_code;
 
       nv_j = get_nvers( C->nextl, 'j');
-      if ( nv_j < 0 ) goto SwCP_Ret;
-      if ( C->nextl->vers[ nv_j ].prob < ADM_PROB ) goto SwCP_Ret;
+      if ( nv_j < 0 ) return return_code;
+      if ( C->nextl->vers[ nv_j ].prob < ADM_PROB ) return return_code;
 
       nv_u = get_nvers( C->nextl->nextl, 'u');
-      if ( nv_u < 0 ) goto SwCP_Ret;
-      if ( C->nextl->nextl->vers[ nv_u ].prob < ADM_PROB ) goto SwCP_Ret;
+      if ( nv_u < 0 ) return return_code;
+      if ( C->nextl->nextl->vers[ nv_u ].prob < ADM_PROB ) return return_code;
 
       cell_bonus( C, &(C->vers[nv_l]), SWED_LJU_BONUS );
       sort_vers( C );
@@ -1462,7 +1450,6 @@ int16_t return_code;
       sort_vers( C->nextl->nextl );
       wctx.swed_lju_flag = TRUE;
     }
-SwCP_Ret:
     return return_code;
 }
 
@@ -1474,10 +1461,9 @@ int16_t return_code;
     if ( wctx.n_ltr > 2 )
     {
       if ( apostr_ll( C ) )
-        goto SpCP_Ret;
+        return NO_ACTION;
     }
     return_code = franch_context_process( C );
-SpCP_Ret:
     return return_code;
 }
 

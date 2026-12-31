@@ -73,7 +73,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compat_defs.h"
 #include "minmax.h"
 
-#define zone_err(i,j) { des|=i; mn_err=j; goto mn_error; }
+#define zone_err(i,j) { des|=i; mn_err=j; return ZONE_ERR; }
 // 930727               des=i;  (versions 'n' 'u' make different bits)
 constexpr auto pen_roof_upright = 100;
 constexpr auto pen_roof_itun = 32;
@@ -113,397 +113,100 @@ thread_local static uchar ital_un, cum_ital;
 static int16_t analeg(pchar);
 void del_vers(cell *c, uchar x, uchar pen);
 
-void atlant(cell *AA, s_glue *GL, int16_t flag, int16_t flag_m)
-//
-//	This procedure finds all uprigth legs of a component.
-//	ON ENTRY: cell in question
-//	ON EXIT : component most preferable type (0, 1, n, m) -
-//		  leg number;
-//
+// A short line in the zone (hh1, hh2) amends the found "full" legs: small gaps are recovered.
+static void amend_legs(const lnhead *Lp1, char h1, char h2, char hh1, char hh2, char nleg, int16_t legd)
+{
+ const interval *int1;
+ int16_t cleg;
+ char hw;
+
+ if ( (Lp1->flg  & (l_fbeg|l_fend)) != 0)
+   return;   // non_free begs and ends of interest
+ if ((h1 >= hh2) || (h2 < hh1))
+   return;   // leg not in studied zone
+ int1=(const interval *)(Lp1+1);      // ptr to current interval
+ for (hw=h1; hw <= h2; hw++, int1++)
  {
- cell *A, *WC;
- char *at, *rp, ri;
- int16_t  df0, df1, df2, wdf, awdf;
- char *lp0=NULL, *lp1=NULL, *lp2=NULL, *e0=NULL, *e1=NULL, *e2=NULL;
- char bw0, bw1, bw2, un0, un1, un2, sm0, sm1, sm2,
-      l0, l1, l2, l3, l4, l5;
- char la0, la1, la2;
- char beg0[3], end0[3];
- char pen_roof, pen_leg, eleg, nleg, nlegm, fleg;
- char R01, R02, H0, wt1, wt2, hhmin, hhmax,
-      hhi1, hhi2, hh1, hh2, hhw, hzone, hbase, thmdle,
-      nok, uok, hw, h1, h2, hc, hclow, hchigh,
-      hm, mr1, mr2, mrw1, mrw2, fl_short, fl_shln;
- int16_t nc, mcol, mrow, Mrow;
- char vers;
- lnhead *Lp1, *Lp2;
- char     n1, nw1, y1;
- char   *botp, bott[128],
-	*rofp, roof[128],
-     minroof, minrx, minr1, minr2, minr3, minr4,
-     roofl, roofr, roofd, rooftl, rooftr,
-     botl, bottl, botd;
- int16_t legd, rowd, i, j;
- uchar  sm_reason, flsort;
- int16_t Lc1,lc1;
- interval *int1;
- c_comp *cp1;
-/** static int16_t testi(cell *,char); **/
-
- discrim_un( AA, GL, flag_m );
- mcol=32000; mrow = 32000; Mrow=-32000;
- memset(at_sum,0,64);
- nok = uok = 0;
- cum_ital = 0;
- sm_reason =  0;
- flsort=(uchar)flag;     /*********** "flag"  and "flsort" NOT USED   ************/
- fl_sort_vers=0;
- vers=0;
- nc=0;
- while (1)
- {
-   A=GL->celist[nc++];
-   if (!A) break;
-   if (mcol > A->col) mcol=A->col;
-   if (mrow > A->row) mrow=A->row;
-   if (Mrow < (A->row+A->h)) Mrow=A->row+A->h;
- }
-
-  hc=Mrow-mrow;
-  hclow = hc / 3;
-  hchigh = hc - hclow;  // (hclow -- hchigh) === middle of cell
-  vers=0;
-  nleg=nlegm=-1;
-  hh1=0; hh2=0;
-  for (ri=0, rp=at_roof; ri<64; ri++,rp++) *rp=0;
-  nc=0;
-  while (1)
-  {
-    WC= GL->celist[nc++];
-    if (!WC) break;
-    rowd=WC->row - mrow;
-    cp1 = WC->env;
-    Lc1=cp1->nl;	    // number of lines in component
-    Lp1=(lnhead *) ( (char *)cp1 + cp1->lines + 2); // beginning of first line
-    Lp2=Lp1;
-    for (lc1=0; lc1 < Lc1; lc1++)
-    { int16_t hl;
-      if ((hl=Lp1->h) <= 3)  goto nextl1;   // ignore short lines
-      hm = Lp1->row + rowd;
-      if ((Lp1->flg & l_fend) && (2*(hm+Lp1->h) <= WC->h)) goto nextl1;
-      // ignore free end line ending in upper half of the cell
-      rp=&at_roof[hm];
-      for (hw=0; hw < Lp1->h; hw++,rp++) *rp+=1;
-      int1=(interval *)(Lp1+1);       // ptr to current interval
-      for (i=0, at=(char*)(&at_sum[hm]); i < Lp1->h; i++, at++, int1++)
-        *at += int1->l;
-      if (hh2 < hw)    hh2 = hw;
-
-    nextl1:
-      Lp2=Lp1=(lnhead *) ((char *)Lp2+Lp2->lth);   // next line
-    }                                            // for all lines
-  }                                             // while all cells
-
-  hh1=hh2=H0=hm=hh2>>1;
-  eleg=at_roof[hm];
-  if ((flag_m & 1) && (eleg != 3))
-    { del_vers(AA,1,100); flag_m -=1; }
-
-  if ((flag_m & 2) && (eleg != 2))
-    { del_vers(AA,2,100); flag_m -=2; }
-
-  if ((flag_m & 4) && (eleg != 2))
-    { del_vers(AA,4,100); flag_m -=4; }
-
-  if (flag_m == 0) goto retsort;
-  i=at_sum[H0];
-  wt1=(char)i;   // to be replaced by medium
-  j=0;
- again_h1h2:
-  hhi1=hh1; hhi2=hh2;
-  fleg=0;
-  hhw = hh2;
-  while (1)
-   {
-    /* bounds: at_sum has 64 entries; hh2 used to run past it */
-    if (hh2 >= (int16_t)sizeof(at_sum) || at_roof[hh2] != eleg)    { hh2--; break; }
-    if (abs(at_sum[hh2]-i) <= 3) { hhw=hh2; hh2++; continue; }
-    if (fleg) { hh2=hhw; break; }
-    fleg=1;
-    hh2++;
-   }
-  fleg=0;
-  hhw = hh1;
-  while (1)
-  {
-    /* bounds: hh1 used to reach -1 and read the previous global */
-    if (hh1 < 0 || at_roof[hh1] != eleg)   { hh1++; break; }
-    if (abs(at_sum[hh1]-i) < 3) { hhw=hh1; hh1--; continue; }
-    if (fleg) { hh1=hhw; break; }
-    fleg=1;
-    hh1--;
-  }
-  if (j)
-    goto h1h2_done;
-  // try to get medium value
-  i=0;
-  for (j=hh1; j<hh2; j++)
-    i += at_sum[j];
-  j=hh2-hh1;
-  if (j==0) goto h1h2_done;
-  i = (i+j-1)/j;
-  wt2 = (char)i;
-  j=1;
-  goto again_h1h2;
- h1h2_done:
-  h1=(hc * 80 ) >> 8;   // 80/256 ===  1/3  interval for legs width test
-  h2=(hc * 176) >> 8;   // 176/256 === 2/3
-  // find MIN(leg beg)  MAX(leg end) for legs crossing  (h1, h2)
-  nc=0;
-  hhmin = 0; hhmax = 127;
-  while (1)
-  { int16_t  hw1, hw2;
-    WC= GL->celist[nc++];
-    if (!WC) break;
-    rowd=WC->row - mrow;
-    cp1 = WC->env;
-    Lc1=cp1->nl;	    // number of lines in component
-    Lp1=(lnhead *) ( (char *)cp1 + cp1->lines + 2); // beginning of first line
-    Lp2=Lp1;
-    for (lc1=0; lc1 < Lc1; lc1++)
+   if (hw < hh1) continue;
+   if (hw > hh2) break;
+   for (cleg = 0; cleg < nleg; cleg++)
+   { // test if short leg amends any found "full" leg
+     int16_t cbeg, cend, clth, ch, nbeg, nend, nlth;
+     ch = hw-hh1;
+     cend = at_end[cleg][ch];
+     clth = at_lth[cleg][ch];
+     cbeg = cend-clth;
+     nlth = int1->l;
+     nend = int1->e+legd;
+     nbeg = nend-nlth;
+     if (nbeg > cend) // short part at right side of full leg
      {
-      if (Lp1->h > 3)       // ignore short lines
-      {
-        hw1 = Lp1->row + rowd;
-        hw2 = hw1 + Lp1->h-1;
-        // ignore free end line ending in upper half of the cell
-        if (((Lp1->flg & l_fend) == 0) || (2*(hw2) > WC->h))
-        {
-          if ((hw1 <= h1) && (hw2 >= h2))  // interesting line (leg) obtained
-          {
-            if (hw1 > hhmin)  hhmin = (char)hw1;
-            if (hw2 < hhmax)  hhmax = (char)hw2;
-          }
-        }
-      }
-      Lp2=Lp1=(lnhead *) ((char *)Lp2+Lp2->lth);   // next line
-     }                                            // for all lines
-   }                                             // while all cells
-
-  if (hh1 < hhmin) hh1=hhmin;
-  if (hh2 > hhmax) hh2=hhmax;
-  thmdle=(hh1+hh2)>>1;
-  R01=thmdle-1; if (R01 < hh1) R01=hh1;
-  R02=thmdle+1; if (R02 > hh2) R02=hh2;
-  hzone=hh2-hh1;
-  hbase=hh1;
-  thmdle=hzone/2;
-  if ((hzone*3  < hc) && (hzone < 3))         // too small 3-leg zone
-  {
-    del_vers(AA,7,100);
-    goto retsort;
-  }
- fl_short=fl_shln=0;  // short lines out of interest, not obtained yet
-get_lines:
- nc=0;
- while(1)
- {
-   WC=GL->celist[nc++];
-   if (!WC) break;
-   legd = WC->col - mcol;
-   rowd=WC->row - mrow;
-   cp1=WC->env;
-   Lc1=cp1->nl;			        // number of lines in component
-   Lp1=(lnhead *)( (char *)cp1 + cp1->lines + 2); // beginning of first line
-   Lp2=Lp1;
-   for (lc1=0; lc1 < Lc1; lc1++)
-   {
-     n1=Lp1->h-1;
-     h1=Lp1->row+rowd;
-     h2=h1+n1;
-     if ( (Lp1->flg  & (l_fbeg|l_fend)) == 0)
-     {
-       if (n1 < 4)
-         fl_shln=1;  // short nonfree line obtained
-       else
+       if ((nbeg-cend) < 2)
        {
-        //// 93.01.26 long nonfree leg begins or ends outside test zone
-        if ((h1 >= R02) || (h2 <= R01))
-        {
-          del_vers(AA,7,100);
-          goto retsort;
-        }
-      //// 93.01.26 ------- end of correction
+         at_end[cleg][ch]=(char)nend;
+         at_lth[cleg][ch]=(char)(nend-cbeg);
+         break;
        }
      }
-     if ((h1 <= R01) && (h2 >= R02))  // interesting line (leg) obtained
+     if (nend < cbeg)
      {
-       if (fl_short) goto skip;  // short lines of interest ?
-       nlegm++;
-       if (nlegm > 2)
-         { del_vers(AA,7,100); goto retsort; }
-       if ((h1 > hh1) || (h2 < hh2))  /* not a full leg */
+       if ((cbeg-nend) < 2)
        {
-         if (fl_short == 0)
-           goto skip;
-         goto try_short;
+         at_lth[cleg][ch]=cend-nbeg;
+         break;
        }
-       nleg++;
-       int1=(interval *)(Lp1+1);      // ptr to current interval
-       int1 += (hh1-h1);     // 1-st interval of the part crossing middle zone
-       for (hw=0; hw < hzone; hw++, int1++)
-       {
-         if (hw==thmdle)
-         {
-           beg0[nleg]=int1->e-int1->l+legd;   // leg position
-           end0[nleg]=int1->e+legd;
-         }
-         at_lth[nleg][hw]=int1->l;
-         at_end[nleg][hw]=int1->e+legd;
-       }
-     }    // if interesting line
-     else
-       if (fl_short)
-       {
-         int16_t cleg;
-     try_short:
-         if ( (Lp1->flg  & (l_fbeg|l_fend)) != 0)
-           goto skip;   // non_free begs and ends of interest
-         if ((h1 >= hh2) || (h2 < hh1))
-           goto skip;   // leg not in studied zone
-         int1=(interval *)(Lp1+1);      // ptr to current interval
-         for (hw=h1; hw <= h2; hw++, int1++)
-         {
-           if (hw < hh1) continue;
-           if (hw > hh2) break;
-           for (cleg = 0; cleg < nleg; cleg++)
-           { // test if short leg amends any found "full" leg
-             int16_t cbeg, cend, clth, ch, nbeg, nend, nlth;
-             ch = hw-hh1;
-             cend = at_end[cleg][ch];
-             clth = at_lth[cleg][ch];
-             cbeg = cend-clth;
-             nlth = int1->l;
-             nend = int1->e+legd;
-             nbeg = nend-nlth;
-             if (nbeg > cend) // short part at right side of full leg
-             {
-               if ((nbeg-cend) < 2)
-               {
-                 at_end[cleg][ch]=(char)nend;
-                 at_lth[cleg][ch]=(char)(nend-cbeg);
-                 goto next_short_int;
-               }
-             }
-             if (nend < cbeg)
-             {
-               if ((cbeg-nend) < 2)
-               {
-                 at_lth[cleg][ch]=cend-nbeg;
-                 goto next_short_int;
-               }
-             }
-           } // FOR all large legs
-         next_short_int:
-           continue;
-         }   // for intervals of hort line
-       }     // IF fl_short
-skip:
-     Lp2=Lp1=(lnhead *)((char *)Lp2+Lp2->lth);  // next line
-   }   // for all lines
- }     // while all cells
-
- if (fl_short ==0)
- { nleg++;
-   if ((flag_m & 1) && (nleg != 3))
-     { del_vers(AA,1,100); flag_m -=1; }
-
-   if ((flag_m & 2) && (nleg != 2))
-     { del_vers(AA,2,100); flag_m -=2; }
-
-   if (flag_m & 4)
-     { if ((nleg != 2) || ((nc==1) && (hh1*3 > AA->h)))
-        { del_vers(AA,4,100); flag_m -=4; }
- //    { if ((nleg != 2) || (hh1*3 > AA->h))
- // 10/24/92 must require 1/3: broken 'a' often goes as 'u'
- // check for simlar incline needed
      }
-   fl_short=1;   // short lines to be "glued" to previously got lines
-                 // -- thus to recover small gaps in pattern
-   if (fl_shln)  // short lines in cell ?
-     goto get_lines;
- }
+   } // FOR all large legs
+ }   // for intervals of hort line
+}
 
- if (!flag_m) goto retsort;    // nothing more to test
+// The legs of 'n','u' (2) or 'm' (3), from left to right.
+struct LEGS
+{
+ char  nleg;                 // their number
+ char *beg_lth[3];           // widths of the legs, line by line
+ char *end[3];               // right ends
+ char  l2;                   // width of the 1-st interleg
+ bool  nok, uok;             // the legs are good for 'n', for 'u'
+};
 
-// now only one version to be tested --  'n' or 'm' (2 or 3 legs)
- shh=0;
- ehh=hhh=hzone;
- goto mn_again;
-mn_error:
- if (des & 4) goto del_all;
- if (des & 1) { shh++; hhh--; }
- if (des & 2) { ehh--; hhh--; }
-mn_again:
- if (hhh < 4)
- {
- del_all:
-   if (mn_err >= 32) mn_err=0;
-   pen_leg = pens_leg[mn_err];
+enum ZONE { ZONE_OK, ZONE_ERR, ZONE_NO_LEGS };
 
-   if (mn_err == 19)
-   { if (pen_ne > 7) pen_ne = 7;
-     pen_leg = pen_ne_12[pen_ne];
-   }
-   if (nleg==2)
-   {
-     if (nok==0) del_vers(AA,2,pen_leg);
-     if (uok==0) del_vers(AA,4,pen_leg);
-   }
-   else         del_vers(AA,1,pen_leg);
-   goto retsort;
- }
- des = 0;
- mn_err = 0;
- ital_un = 0;
- pen_leg = 100;
- pen_ne = 0;
- l1 = la0 = (char)analeg(at_lth[0]);
- un0 = leg_uneven;
- bw0 = leg_botw;
- sm0 = (char)leg_sumw;
+// Study the legs in the zone (shh, ehh).
+// ZONE_ERR: they are not good, des tells which end of the zone to cut, mn_err - why.
+static ZONE study_legs(LEGS &L, const cell *AA, int16_t flag_m, const char *end0, char hzone, char thmdle)
+{
+ int16_t  i, df1, df2, wdf, awdf;
+ char *lp0, *lp1, *lp2, *e0, *e1, *e2;
+ char l0, l1, l3, l5;
 
  // before 10/25:  leg_botw   = leg_maxpos - leg_minpos;
  //                    uneven = max - min;
  // after  10/25:      botw   = last + (last-1) - first - (first+1)
  // if (leg_uneven <= 2)  return leg_midw;
  // if ((leg_botw > 0) && fl) return (-leg_midw);  // wider at bottom
-
- l3=la1 = (char)analeg(at_lth[1]);
- un1 = leg_uneven;
- bw1 = leg_botw;
- sm1 = (char)leg_sumw;
-
- if (nleg==2)                 // 2-leg versions
+ char la[3], un[3], bw[3], sm[3];
+ des = 0;
+ mn_err = 0;
+ ital_un = 0;
+ pen_ne = 0;
+ for (i=0; i<L.nleg; i++)
  {
-   if (end0[0]>end0[1])
-   {
-     unev1 = un1; unev2 = un0;
-     botw1 = bw1; botw2 = bw0;
-     sumw1 = sm1; sumw2 = sm0;
-     l3=la0;       l1=la1;
-     e0=at_end[1];  e1=at_end[0];
-     lp0=at_lth[1]; lp1=at_lth[0];
-   }
-   else
-   {
-     unev1 = un0; unev2 = un1;
-     botw1 = bw0; botw2 = bw1;
-     sumw1 = sm0; sumw2 = sm1;
-     l3=la1; l1=la0;
-     e0=at_end[0]; e1=at_end[1];
-     lp0=at_lth[0]; lp1=at_lth[1];
-   }
+   la[i] = (char)analeg(at_lth[i]);
+   un[i] = leg_uneven;
+   bw[i] = leg_botw;
+   sm[i] = (char)leg_sumw;
+ }
+
+ if (L.nleg==2)               // 2-leg versions
+ {
+   const int first = end0[0]>end0[1] ? 1 : 0, second = 1-first;
+   unev1 = un[first];  unev2 = un[second];
+   botw1 = bw[first];  botw2 = bw[second];
+   sumw1 = sm[first];  sumw2 = sm[second];
+   l1    = la[first];  l3    = la[second];
+   L.end[0]=e0=at_end[first];      L.end[1]=e1=at_end[second];
+   L.beg_lth[0]=lp0=at_lth[first]; L.beg_lth[1]=lp1=at_lth[second];
    if ( (e1[ehh-1] - lp1[ehh-1] - e1[shh] +lp1[shh] >= 2) &&
         (e1[ehh-1] - e1[shh]  >= 2)
       )
@@ -514,14 +217,14 @@ mn_again:
      zone_err(3,3)       // backslash-like left leg
    for (i=0; i< hzone; i++)
      at_dif1[i]=e1[i]-e0[i]-lp1[i];
-   l2=(char)analeg(at_dif1);
+   L.l2=(char)analeg(at_dif1);
    unev12 = leg_uneven;
    botw12 = leg_botw;
    sumw12 = (char)leg_sumw;
 
-   if (AA->w - e1[thmdle] > l2 + 2)        // 2nd leg far from right end
+   if (AA->w - e1[thmdle] > L.l2 + 2)        // 2nd leg far from right end
      zone_err(3,18)
-   if (e0[thmdle]-lp0[thmdle] > l2+2)      // 1st far from left end
+   if (e0[thmdle]-lp0[thmdle] > L.l2+2)      // 1st far from left end
      zone_err(3,17)
 
    ital_un = 0;
@@ -539,27 +242,21 @@ mn_again:
    des = 0;
    if (ital_un)    // italic legs
    {
-     if ((flag_m & 2) && (nok==0))       // 'n'
+     if ((flag_m & 2) && !L.nok)         // 'n'
      {
        if (botw1 > 2)        // 1st leg  wider at bottom
-         { des=2; mn_err=1; goto u1_test; }
-         //zone_err(2,1)
-       if (botw12 < -2)       // interleg wider at top
-         { des=1; mn_err=10; goto u1_test; }
-         //zone_err(1,10)
-       if (unev2 > 2)
-         { des=3; mn_err=5; goto u1_test; }
-         //zone_err(3,5)      // 2nd uneven
-       if (unev1 > 3)
-         { des=3; mn_err=2; goto u1_test; }
-         //zone_err(3,2)      // 1st uneven
-       if ((l3-l1 > 2) || (l1-l3 > 4))
-         { des=3; mn_err=14; goto u1_test; }
-         //zone_err(3,14)  // unequal width
+         { des=2; mn_err=1; }
+       else if (botw12 < -2)       // interleg wider at top
+         { des=1; mn_err=10; }
+       else if (unev2 > 2)
+         { des=3; mn_err=5; } // 2nd uneven
+       else if (unev1 > 3)
+         { des=3; mn_err=2; } // 1st uneven
+       else if ((l3-l1 > 2) || (l1-l3 > 4))
+         { des=3; mn_err=14; } // unequal width
      }
-     if (flag_m & 2) nok = 1;
-     u1_test:
-     if ((flag_m & 4) && (uok == 0))  // 'u'
+     if ((flag_m & 2) && !des) L.nok = true;
+     if ((flag_m & 4) && !L.uok)  // 'u'
      {
        if (botw2 < -2)       // 2nd leg  wider at top
          zone_err(1,4)
@@ -572,8 +269,8 @@ mn_again:
        if ((l3-l1 > 4) || (l1-l3 > 2))
          zone_err(3,14)     // unequal width
      }
-     if (flag_m & 4) uok = 1;
-     if (des) goto mn_error;
+     if (flag_m & 4) L.uok = true;
+     if (des) return ZONE_ERR;
    }
    else    // NON_ITALIC legs
    {
@@ -591,94 +288,42 @@ mn_again:
  {
   // nleg = 3  // 'm' version only
 
-  l5=la2=(char)analeg(at_lth[2]);
-  bw2 = leg_botw;
-  un2 = leg_uneven;
-  sm2 = (char)leg_sumw;
-
   // sort 3 legs in left-to-right order
-  if ((end0[0]<end0[1]) && (end0[1]<end0[2]))
-  {
-    e0=at_end[0];  e1=at_end[1];  e2=at_end[2];
-    lp0=at_lth[0]; lp1=at_lth[1]; lp2=at_lth[2];
-    unev1 = un0;   unev2 = un1;   unev3 = un2;
-    botw1 = bw0;   botw2 = bw1;   botw3 = bw2;
-    sumw1 = sm0;   sumw2 = sm1;   sumw3 = sm2;
-    goto wrk3;
-  }
+  static const uchar orders[6][3] = { {0,1,2}, {0,2,1}, {1,2,0}, {1,0,2}, {2,0,1}, {2,1,0} };
+  l1=la[0]; l3=la[1]; l5=la[2];
+  for (const uchar *o : orders)
+    if (end0[o[0]]<end0[o[1]] && end0[o[1]]<end0[o[2]])
+    {
+      for (i=0; i<3; i++)
+      {
+        L.end[i]=at_end[o[i]];
+        L.beg_lth[i]=at_lth[o[i]];
+      }
+      l1    = la[o[0]];  l3    = la[o[1]];  l5    = la[o[2]];
+      unev1 = un[o[0]];  unev2 = un[o[1]];  unev3 = un[o[2]];
+      botw1 = bw[o[0]];  botw2 = bw[o[1]];  botw3 = bw[o[2]];
+      sumw1 = sm[o[0]];  sumw2 = sm[o[1]];  sumw3 = sm[o[2]];
+      break;
+    }
+  e0 =L.end[0];     e1 =L.end[1];     e2 =L.end[2];
+  lp0=L.beg_lth[0]; lp1=L.beg_lth[1]; lp2=L.beg_lth[2];
 
-  if ((end0[0]<end0[2]) && (end0[2]<end0[1]))
-  {
-    l1=la0; l3=la2; l5=la1;
-    e0=at_end[0];  e1=at_end[2];  e2=at_end[1];
-    lp0=at_lth[0]; lp1=at_lth[2]; lp2=at_lth[1];
-    unev1 = un0;   unev2 = un2;   unev3 = un1;
-    botw1 = bw0;   botw2 = bw2;   botw3 = bw1;
-    sumw1 = sm0;   sumw2 = sm2;   sumw3 = sm1;
-    goto wrk3;
-  }
-
-  if ((end0[1]<end0[2]) && (end0[2]<end0[0]))
-  {
-    l1=la1; l3=la2; l5=la0;
-    e0=at_end[1]; e1=at_end[2]; e2=at_end[0];
-    lp0=at_lth[1]; lp1=at_lth[2];  lp2=at_lth[0];
-    unev1 = un1;   unev2 = un2;   unev3 = un0;
-    botw1 = bw1;   botw2 = bw2;   botw3 = bw0;
-    sumw1 = sm1;   sumw2 = sm2;   sumw3 = sm0;
-    goto wrk3;
-  }
-
-  if ((end0[1]<end0[0]) && (end0[0]<end0[2]))
-  {
-    l1=la1; l3=la0; l5=la2;
-    e0=at_end[1]; e1=at_end[0]; e2=at_end[2];
-    lp0=at_lth[1]; lp1=at_lth[0];   lp2=at_lth[2];
-    unev1 = un1;   unev2 = un0;   unev3 = un2;
-    botw1 = bw1;   botw2 = bw0;   botw3 = bw2;
-    sumw1 = sm1;   sumw2 = sm0;   sumw3 = sm2;
-    goto wrk3;
-  }
-
-  if ((end0[2]<end0[0]) && (end0[0]<end0[1]))
-  {
-    l1=la2; l3=la0; l5=la1;
-    e0=at_end[2]; e1=at_end[0]; e2=at_end[1];
-    lp0=at_lth[2]; lp1=at_lth[0];  lp2=at_lth[1];
-    unev1 = un2;   unev2 = un0;   unev3 = un1;
-    botw1 = bw2;   botw2 = bw0;   botw3 = bw1;
-    sumw1 = sm2;   sumw2 = sm0;   sumw3 = sm1;
-    goto wrk3;
-  }
-
-  if ((end0[2]<end0[1]) && (end0[1]<end0[0]))
-  {
-    l1=la2; l3=la1; l5=la0;
-    e0=at_end[2]; e1=at_end[1]; e2=at_end[0];
-    lp0=at_lth[2]; lp1=at_lth[1];  lp2=at_lth[0];
-    unev1 = un2;   unev2 = un1;   unev3 = un0;
-    botw1 = bw2;   botw2 = bw1;   botw3 = bw0;
-    sumw1 = sm2;   sumw2 = sm1;   sumw3 = sm0;
-    goto wrk3;
-  }
-
-wrk3:
-  df0=df1=df2=0;
+  df1=df2=0;
   if( !e0 && !e1 && !e2 && !lp0 && !lp1 && !lp2 )   // Oleg : can be nonzero
-    goto retsort;
+    return ZONE_NO_LEGS;
   for (i=shh; i< ehh; i++)
   {
-    df0+=(at_dif0[i]=e0[i]-lp0[i]);
+    at_dif0[i]=e0[i]-lp0[i];
     df1+=(at_dif1[i]=e1[i]-e0[i]-lp1[i]);
     df2+=(at_dif2[i]=e2[i]-e1[i]-lp2[i]);
   }
 
-  l2=(char)analeg(at_dif1);      // left interleg
+  L.l2=(char)analeg(at_dif1);      // left interleg
   unev12 = leg_uneven;
   botw12 = leg_botw;
   sumw12 = (char)leg_sumw;
 
-  l4=(char)analeg(at_dif2);      // right interleg
+  analeg(at_dif2);               // right interleg
   unev23 = leg_uneven;
   botw23 = leg_botw;
   sumw23 = (char)leg_sumw;
@@ -741,9 +386,9 @@ wrk3:
      if (awdf >=  2*hhh )          // > 2 pnts
        zone_err(3,19)
       /// 93.01.28
-     if (l0 > l2+2)
+     if (l0 > L.l2+2)
         zone_err(3,17)                      // 1-st leg too far from left end
-     if (AA->w - e2[thmdle] > l2 + 2)        // 3rd leg far from right end
+     if (AA->w - e2[thmdle] > L.l2 + 2)        // 3rd leg far from right end
         zone_err(3,18)
    }
    else   // NON_ITALIC
@@ -781,13 +426,518 @@ wrk3:
          shh++; ehh--;
        }
       // remains not too different ( >1.5 , < 2 points )
-     if (l0 > l2+2)
+     if (l0 > L.l2+2)
         zone_err(3,17)                      // 1-st leg too far from left end
-     if (AA->w - e2[thmdle] > l2 + 2)        // 3rd leg far from right end
+     if (AA->w - e2[thmdle] > L.l2 + 2)        // 3rd leg far from right end
         zone_err(3,18)
 
    } // ELSE ITALIC
  }   // IF 'm'
+ return ZONE_OK;
+}
+
+// The penalty of 'n' for a gap in its roof, 0: it is good.
+static char n_roof_gap(const LEGS &L, char thmdle, const char *roof)
+{
+ const char *e0=L.end[0], *e1=L.end[1], *lp0=L.beg_lth[0], *lp1=L.beg_lth[1];
+ int16_t i;
+ const char *rofp;
+ char mr1, mr2, mrw1, mrw2, minroof, minrx=0, minr1, minr2, minr3, minr4;
+
+  // complete or penalized roof ---> study roof's details
+  minroof=0;
+  minr2=minr3=e1[thmdle];
+  minr4 = minr3 - lp1[thmdle];
+  for (i=minr1=e0[thmdle]-lp0[thmdle]/2, rofp=&roof[i];
+       i < minr3 - lp1[thmdle]/2; i++, rofp++)
+    if (minroof < *rofp)
+	{ minroof=*rofp; minrx=(char)i; }
+  while (1)
+    if ((mr1=roof[minr1++]) != 127) break;
+  while (1)
+    if ((mr2=roof[--minr2]) != 127) break;
+  i=MIN(mr1,mr2);
+  if (minroof <= (i+2)) return 0;		// not too deep gap
+  if (minrx < minr4)                  // in left half of cell
+  { int16_t gap_bnd_up, gap_bnd_mdl;
+    gap_bnd_mdl = e0[thmdle]+3;
+    if (minrx < gap_bnd_mdl) return 0;   // close to (left leg in its middle)
+    gap_bnd_up = e0[1]+3;
+    if (ital_un)
+    { int16_t ital_inc;
+      ital_inc = gap_bnd_up - gap_bnd_mdl;
+      if (ital_inc > 0)
+        gap_bnd_up += ital_inc;
+    }
+    if (minrx < gap_bnd_up) return 0;        // close to (left leg at its top)
+    return 100;
+  }
+  // in right half of cell:
+
+  if (minrx >= minr2-2) return 0;  // arc above leg
+
+  mrw1 = minroof;
+  while (minrx < (minr3-2))        // study roof till (end of leg - 2)
+  {
+    mrw2 = roof[minrx++];
+    if (mrw2 == 127)      return 0;         // monotoneous arc finishes
+    if (mrw2 < mrw1)
+      return (ital_un) ?  pen_roof_itun : pen_roof_upright;  // end of arc too early
+    mrw1 = mrw2;
+  }
+  return 0;              // monotoneous increase of arc till end of leg
+}
+
+// Test 'n'; false: 'u' is not to be tested.
+static bool check_n(cell *AA, const LEGS &L, char thmdle, int16_t nc, const char *roof, char &pen)
+{
+ const char *e0=L.end[0], *e1=L.end[1], *lp1=L.beg_lth[1];
+ int16_t i;
+ char roofl, roofd, rooftl, gap;
+
+  for (i=e0[thmdle],rooftl=0,roofl=0;
+       i<e1[thmdle]-lp1[thmdle]; rooftl++,i++)
+   if (at_roof[i] & 1) roofl++;
+
+  roofd = rooftl-roofl;
+  if (roofd > 0)    // incomplete roof
+  {
+    if (nc > 2)      // glued - penalize by gap size
+    { int16_t d,p;
+      d=roofd;
+      if (d > 7) d=7;
+      if (ital_un)
+        p=pen_roofn[d];
+      else
+        p=pen_iroofn[d];
+      del_vers(AA,2,(uchar)p);
+      return false;
+    }
+    gap = (ital_un) ?  pen_roof_itun : pen_roof_upright;
+  }
+  else
+    gap = n_roof_gap(L, thmdle, roof);
+  if (gap)
+    del_vers(AA,2,pen=gap);
+  return true;
+}
+
+// 'u' has a gap in its floor.
+static bool u_floor_gap(const LEGS &L, char thmdle, const char *roof, const char *bott)
+{
+ const char *e0=L.end[0], *e1=L.end[1], *lp0=L.beg_lth[0], *lp1=L.beg_lth[1];
+ const char *botp;
+ int16_t i;
+ char mr1, mr2, minroof, minrx=0, minr1, minr2;
+
+  // complete or penalized floor ---> study floor details
+  minroof=127;
+  for (i=minr1=e0[thmdle]-lp0[thmdle]/2, botp=&bott[i];
+       i < (minr2=e1[thmdle])-lp1[thmdle]/2; i++, botp++)
+    if (minroof > *botp)
+	{ minroof=*botp; minrx=(char)i; }
+  while (1)
+    if ((mr1=roof[minr1++]) != 127) break;
+  while (1)
+    if ((mr2=roof[--minr2]) != 127) break;
+  i=MIN(mr1,mr2);
+  if (minrx < (e0[thmdle]+3)) return false;   // close to left leg
+  if (minrx >= (e1[thmdle]-2)) return false;  // arc under leg
+  if (minroof <= (i+2)) return false;		// not too deep gap
+  return true;
+}
+
+// Test 'u'; pen: the penalty 'n' has got for its roof.
+static void check_u(cell *AA, const LEGS &L, char thmdle, int16_t nc, const char *roof, const char *bott, char pen)
+{
+ const char *e0=L.end[0], *e1=L.end[1], *lp1=L.beg_lth[1];
+ int16_t i;
+ char botl, bottl, botd;
+
+  for (i=e0[thmdle],bottl=0,botl=0;
+       i<e1[thmdle]-lp1[thmdle]; bottl++,i++)
+   if (at_roof[i] & 2) botl++;
+
+  botd = bottl-botl;
+  if (botd > 0)      // incomplete floor
+  {
+    if (nc > 2)      // glued - penalize by gap size
+    { int16_t d,p;
+      d=botd;
+      if (d > 7) d=7;
+      if (ital_un)
+        p=pen_floor[d];
+      else
+        p=pen_ifloor[d];
+      del_vers(AA,4,(uchar)p);
+      return;
+    }
+    del_vers(AA,4,100);
+  }
+  else if (u_floor_gap(L, thmdle, roof, bott))
+    del_vers(AA,4,pen);
+}
+
+static void check_m(cell *AA, const LEGS &L, char thmdle, int16_t nc, const char *roof)
+{
+ const char *e0=L.end[0], *e1=L.end[1], *e2=L.end[2],
+            *lp1=L.beg_lth[1], *lp2=L.beg_lth[2], *rofp;
+ int16_t i;
+ char roofl, roofr, roofd, rooftl, rooftr, minroof, minrx, minr1, minr3;
+
+  for (i=e0[thmdle],rooftl=0,roofl=0;
+       i<e2[thmdle]-lp2[thmdle]; rooftl++,i++)
+    if (at_roof[i] & 1) roofl++;
+  roofd = rooftl-roofl;
+  if (nc>2)  // glued - more than 1/2 should be covered
+   { int16_t d;
+     if ((d=roofd) > roofl)
+     {
+       del_vers(AA,1,(cum_ital) ?  pen_roof_itm : pen_roof_upright);
+       return;
+     }
+     if (d > 7) d=7;
+     del_vers(AA,1,pen_roofm[d]);
+     return;    // glued cell
+   }
+  else       // nonglued - all must be covered
+   { if (roofd > 0)    { del_vers(AA,1,100); return; } }
+// test bottom part -- either both present (2 seriffs) or left only
+
+  for (i=e0[thmdle],roofl=0, rooftl=0;
+       i<e1[thmdle]-lp1[thmdle]; rooftl++, i++)
+    if (at_roof[i] & 2) roofl++;  // covered bottom in 1-st interleg
+
+  for (i=e1[thmdle],roofr=0, rooftr=0;
+       i<e2[thmdle]-lp2[thmdle]; rooftr++, i++)
+    if (at_roof[i] & 2) roofr++;  // covered bottom in 2-nd interleg
+
+  rooftl-=roofl; rooftr-=roofr;   // uncovered parts of interlegs
+				  // interleg covered if rooftX==0
+  // right interleg not covered  - OK, left also covered - OK
+  // right covered, left not: uncovered part of 1-st interleg may be
+  // small enough ( <1/2 of interleg width)
+  //  test against ITALIC  (coverage may be via projection, not connection)
+  // 93.08.19 italic flag already obtained AND penalty adjusted ?????
+  /// if ((e0[0]-lp0[0]) <= (e0[hzone-1]-lp0[hzone-1]+1))
+  ///   { pen_roof = pen_roof_ui; goto del_m_roof; }
+  if (rooftr == 0 && rooftl != 0 && 2*rooftl > L.l2)
+  {
+    del_vers(AA,1,(cum_ital) ? pen_roof_itm : pen_roof_upright);
+    return;
+  }
+  // check large cavernae in complete roof
+  //   complete or penalized roof ---> study roof's details
+  //   between 1st and 3rd legs
+  if (cum_ital) return; // no check roof holes for italic
+  minroof=0;
+  for (i=minr1=minrx=(e0[thmdle]+e1[thmdle]-lp1[thmdle])/2, rofp=&roof[i];
+       i < (minr3=(e1[thmdle]+e2[thmdle]-lp2[thmdle])/2);
+       i++, rofp++)
+    if ((*rofp != 127)  && (minroof < *rofp))
+      { minroof=*rofp; minrx=(char)i; }
+  if (minroof <= 3) return;     // not too deep gap
+  if (2*minrx > (2*e1[thmdle] - lp1[thmdle]-2)) return;
+  if (minrx < (e1[thmdle] - lp1[thmdle]-1))
+    del_vers(AA,1,pen_roof_upright);
+  else
+    del_vers(AA,1,32);   // not at right side of 2nd leg
+}
+
+static void check_legs(cell *AA, s_glue *GL, int16_t flag_m)
+//
+//	This procedure finds all uprigth legs of a component.
+//	ON ENTRY: cell in question
+//	ON EXIT : component most preferable type (0, 1, n, m) -
+//		  leg number;
+//
+ {
+ cell *A, *WC;
+ char *at, *rp, ri;
+ char end0[3];
+ char eleg, nleg, nlegm, fleg;
+ char R01, R02, H0, hhmin, hhmax,
+      hh1, hh2, hhw, hzone, thmdle,
+      hw, h1, h2, hc,
+      hm, fl_short, fl_shln;
+ int16_t nc, mcol, mrow, Mrow;
+ lnhead *Lp1, *Lp2;
+ char     n1, nw1, y1;
+ char   *botp, bott[128],
+	*rofp, roof[128];
+ int16_t legd, rowd, i, j;
+ int16_t Lc1,lc1;
+ interval *int1;
+ c_comp *cp1;
+/** static int16_t testi(cell *,char); **/
+
+ discrim_un( AA, GL, flag_m );
+ mcol=32000; mrow = 32000; Mrow=-32000;
+ memset(at_sum,0,64);
+ cum_ital = 0;
+ fl_sort_vers=0;
+ nc=0;
+ while (1)
+ {
+   A=GL->celist[nc++];
+   if (!A) break;
+   if (mcol > A->col) mcol=A->col;
+   if (mrow > A->row) mrow=A->row;
+   if (Mrow < (A->row+A->h)) Mrow=A->row+A->h;
+ }
+
+  hc=Mrow-mrow;
+  nleg=nlegm=-1;
+  hh1=0; hh2=0;
+  for (ri=0, rp=at_roof; ri<64; ri++,rp++) *rp=0;
+  nc=0;
+  while (1)
+  {
+    WC= GL->celist[nc++];
+    if (!WC) break;
+    rowd=WC->row - mrow;
+    cp1 = WC->env;
+    Lc1=cp1->nl;	    // number of lines in component
+    Lp1=(lnhead *) ( (char *)cp1 + cp1->lines + 2); // beginning of first line
+    Lp2=Lp1;
+    for (lc1=0; lc1 < Lc1; lc1++)
+    { int16_t hl;
+      hl=Lp1->h;
+      hm = Lp1->row + rowd;
+      // ignore short lines and
+      // free end line ending in upper half of the cell
+      if (hl > 3 && !((Lp1->flg & l_fend) && (2*(hm+Lp1->h) <= WC->h)))
+      {
+      rp=&at_roof[hm];
+      for (hw=0; hw < Lp1->h; hw++,rp++) *rp+=1;
+      int1=(interval *)(Lp1+1);       // ptr to current interval
+      for (i=0, at=(char*)(&at_sum[hm]); i < Lp1->h; i++, at++, int1++)
+        *at += int1->l;
+      if (hh2 < hw)    hh2 = hw;
+      }
+
+      Lp2=Lp1=(lnhead *) ((char *)Lp2+Lp2->lth);   // next line
+    }                                            // for all lines
+  }                                             // while all cells
+
+  hh1=hh2=H0=hm=hh2>>1;
+  eleg=at_roof[hm];
+  if ((flag_m & 1) && (eleg != 3))
+    { del_vers(AA,1,100); flag_m -=1; }
+
+  if ((flag_m & 2) && (eleg != 2))
+    { del_vers(AA,2,100); flag_m -=2; }
+
+  if ((flag_m & 4) && (eleg != 2))
+    { del_vers(AA,4,100); flag_m -=4; }
+
+  if (flag_m == 0) return;
+  i=at_sum[H0];   // to be replaced by medium
+  // the zone around the middle, then the same with the medium value
+  for (bool medium=false;;medium=true)
+  {
+  fleg=0;
+  hhw = hh2;
+  while (1)
+   {
+    /* bounds: at_sum has 64 entries; hh2 used to run past it */
+    if (hh2 >= (int16_t)sizeof(at_sum) || at_roof[hh2] != eleg)    { hh2--; break; }
+    if (abs(at_sum[hh2]-i) <= 3) { hhw=hh2; hh2++; continue; }
+    if (fleg) { hh2=hhw; break; }
+    fleg=1;
+    hh2++;
+   }
+  fleg=0;
+  hhw = hh1;
+  while (1)
+  {
+    /* bounds: hh1 used to reach -1 and read the previous global */
+    if (hh1 < 0 || at_roof[hh1] != eleg)   { hh1++; break; }
+    if (abs(at_sum[hh1]-i) < 3) { hhw=hh1; hh1--; continue; }
+    if (fleg) { hh1=hhw; break; }
+    fleg=1;
+    hh1--;
+  }
+  if (medium)
+    break;
+  // try to get medium value
+  i=0;
+  for (j=hh1; j<hh2; j++)
+    i += at_sum[j];
+  j=hh2-hh1;
+  if (j==0) break;
+  i = (i+j-1)/j;
+  }
+  h1=(hc * 80 ) >> 8;   // 80/256 ===  1/3  interval for legs width test
+  h2=(hc * 176) >> 8;   // 176/256 === 2/3
+  // find MIN(leg beg)  MAX(leg end) for legs crossing  (h1, h2)
+  nc=0;
+  hhmin = 0; hhmax = 127;
+  while (1)
+  { int16_t  hw1, hw2;
+    WC= GL->celist[nc++];
+    if (!WC) break;
+    rowd=WC->row - mrow;
+    cp1 = WC->env;
+    Lc1=cp1->nl;	    // number of lines in component
+    Lp1=(lnhead *) ( (char *)cp1 + cp1->lines + 2); // beginning of first line
+    Lp2=Lp1;
+    for (lc1=0; lc1 < Lc1; lc1++)
+     {
+      if (Lp1->h > 3)       // ignore short lines
+      {
+        hw1 = Lp1->row + rowd;
+        hw2 = hw1 + Lp1->h-1;
+        // ignore free end line ending in upper half of the cell
+        if (((Lp1->flg & l_fend) == 0) || (2*(hw2) > WC->h))
+        {
+          if ((hw1 <= h1) && (hw2 >= h2))  // interesting line (leg) obtained
+          {
+            if (hw1 > hhmin)  hhmin = (char)hw1;
+            if (hw2 < hhmax)  hhmax = (char)hw2;
+          }
+        }
+      }
+      Lp2=Lp1=(lnhead *) ((char *)Lp2+Lp2->lth);   // next line
+     }                                            // for all lines
+   }                                             // while all cells
+
+  if (hh1 < hhmin) hh1=hhmin;
+  if (hh2 > hhmax) hh2=hhmax;
+  thmdle=(hh1+hh2)>>1;
+  R01=thmdle-1; if (R01 < hh1) R01=hh1;
+  R02=thmdle+1; if (R02 > hh2) R02=hh2;
+  hzone=hh2-hh1;
+  thmdle=hzone/2;
+  if ((hzone*3  < hc) && (hzone < 3))         // too small 3-leg zone
+  {
+    del_vers(AA,7,100);
+    return;
+  }
+ fl_short=fl_shln=0;  // short lines out of interest, not obtained yet
+ for (;;)
+ {
+ nc=0;
+ while(1)
+ {
+   WC=GL->celist[nc++];
+   if (!WC) break;
+   legd = WC->col - mcol;
+   rowd=WC->row - mrow;
+   cp1=WC->env;
+   Lc1=cp1->nl;			        // number of lines in component
+   Lp1=(lnhead *)( (char *)cp1 + cp1->lines + 2); // beginning of first line
+   Lp2=Lp1;
+   for (lc1=0; lc1 < Lc1; lc1++)
+   {
+     n1=Lp1->h-1;
+     h1=Lp1->row+rowd;
+     h2=h1+n1;
+     if ( (Lp1->flg  & (l_fbeg|l_fend)) == 0)
+     {
+       if (n1 < 4)
+         fl_shln=1;  // short nonfree line obtained
+       else
+       {
+        //// 93.01.26 long nonfree leg begins or ends outside test zone
+        if ((h1 >= R02) || (h2 <= R01))
+        {
+          del_vers(AA,7,100);
+          return;
+        }
+      //// 93.01.26 ------- end of correction
+       }
+     }
+     if ((h1 <= R01) && (h2 >= R02))  // interesting line (leg) obtained
+     {
+      if (!fl_short)  // short lines of interest ?
+      {
+       nlegm++;
+       if (nlegm > 2)
+         { del_vers(AA,7,100); return; }
+       if ((h1 <= hh1) && (h2 >= hh2))  /* a full leg */
+       {
+       nleg++;
+       int1=(interval *)(Lp1+1);      // ptr to current interval
+       int1 += (hh1-h1);     // 1-st interval of the part crossing middle zone
+       for (hw=0; hw < hzone; hw++, int1++)
+       {
+         if (hw==thmdle)
+         {
+           end0[nleg]=int1->e+legd;   // leg position
+         }
+         at_lth[nleg][hw]=int1->l;
+         at_end[nleg][hw]=int1->e+legd;
+       }
+       }
+      }
+     }    // if interesting line
+     else
+       if (fl_short)
+         amend_legs(Lp1, h1, h2, hh1, hh2, nleg, legd);
+     Lp2=Lp1=(lnhead *)((char *)Lp2+Lp2->lth);  // next line
+   }   // for all lines
+ }     // while all cells
+
+   if (fl_short)
+     break;
+   nleg++;
+   if ((flag_m & 1) && (nleg != 3))
+     { del_vers(AA,1,100); flag_m -=1; }
+
+   if ((flag_m & 2) && (nleg != 2))
+     { del_vers(AA,2,100); flag_m -=2; }
+
+   if (flag_m & 4)
+     { if ((nleg != 2) || ((nc==1) && (hh1*3 > AA->h)))
+        { del_vers(AA,4,100); flag_m -=4; }
+ //    { if ((nleg != 2) || (hh1*3 > AA->h))
+ // 10/24/92 must require 1/3: broken 'a' often goes as 'u'
+ // check for simlar incline needed
+     }
+   fl_short=1;   // short lines to be "glued" to previously got lines
+                 // -- thus to recover small gaps in pattern
+   if (!fl_shln)  // short lines in cell ?
+     break;
+ }
+
+ if (!flag_m) return;    // nothing more to test
+
+// now only one version to be tested --  'n' or 'm' (2 or 3 legs)
+ LEGS L = {};
+ L.nleg = nleg;
+ shh=0;
+ ehh=hhh=hzone;
+ for (bool whole=false;;)
+ {
+   if (whole || hhh < 4)      // no good zone
+   {
+     char pen_leg;
+     if (mn_err >= 32) mn_err=0;
+     pen_leg = pens_leg[mn_err];
+
+     if (mn_err == 19)
+     { if (pen_ne > 7) pen_ne = 7;
+       pen_leg = pen_ne_12[pen_ne];
+     }
+     if (nleg==2)
+     {
+       if (!L.nok) del_vers(AA,2,pen_leg);
+       if (!L.uok) del_vers(AA,4,pen_leg);
+     }
+     else         del_vers(AA,1,pen_leg);
+     return;
+   }
+   ZONE res = study_legs(L, AA, flag_m, end0, hzone, thmdle);
+   if (res == ZONE_OK)
+     break;
+   if (res == ZONE_NO_LEGS)
+     return;
+   whole = (des & 4) != 0;
+   if (des & 1) { shh++; hhh--; }
+   if (des & 2) { ehh--; hhh--; }
+ }
+
 // study horizontal paths - for native (not glued) patterns only
   memset(at_roof,0,sizeof(at_roof));
   memset(bott,127,sizeof(bott));
@@ -827,190 +977,21 @@ wrk3:
       Lp2=Lp1=(lnhead *)((char *)Lp2+Lp2->lth); // next line
      }     // all lines of component
    }       // while component
-  if (flag_m & 1) goto horizm;
-
-  if ((flag_m & 2) == 0)  goto horizu;   // 'u'
-
-  for (i=e0[thmdle],rooftl=0,roofl=0;
-       i<e1[thmdle]-lp1[thmdle]; rooftl++,i++)
-   if (at_roof[i] & 1) roofl++;
-
-  roofd = rooftl-roofl;
-  if (roofd > 0)    // incomplete roof
+  if (flag_m & 1)
+    check_m(AA, L, thmdle, nc, roof);
+  else
   {
-    if (nc > 2)      // glued - penalize by gap size
-    { int16_t d,p;
-      d=roofd;
-      if (d > 7) d=7;
-      if (ital_un)
-        p=pen_roofn[d];
-      else
-        p=pen_iroofn[d];
-      del_vers(AA,2,(uchar)p);
-      goto retsort;
-    }
-    else
-    {
-      pen_roof = (ital_un) ?  pen_roof_itun : pen_roof_upright;
-      goto del_n_roof;
-    }
+    char pen_n = 100;    // 'u' with a gap in the floor gets the penalty of 'n'
+    if ((flag_m & 2) == 0 || (check_n(AA, L, thmdle, nc, roof, pen_n) && (flag_m & 4)))
+      check_u(AA, L, thmdle, nc, roof, bott, pen_n);
   }
-  // complete or penalized roof ---> study roof's details
-  minroof=0;
-  minr2=minr3=e1[thmdle];
-  minr4 = minr3 - lp1[thmdle];
-  for (i=minr1=e0[thmdle]-lp0[thmdle]/2, rofp=&roof[i];
-       i < minr3 - lp1[thmdle]/2; i++, rofp++)
-    if (minroof < *rofp)
-	{ minroof=*rofp; minrx=(char)i; }
-  while (1)
-    if ((mr1=roof[minr1++]) != 127) break;
-  while (1)
-    if ((mr2=roof[--minr2]) != 127) break;
-  i=MIN(mr1,mr2);
-  if (minroof <= (i+2)) goto tryu;		// not too deep gap
-  if (minrx < minr4)                  // in left half of cell
-  { int16_t gap_bnd_up, gap_bnd_mdl;
-    gap_bnd_mdl = e0[thmdle]+3;
-    if (minrx < gap_bnd_mdl) goto tryu;   // close to (left leg in its middle)
-    gap_bnd_up = e0[1]+3;
-    if (ital_un)
-    { int16_t ital_inc;
-      ital_inc = gap_bnd_up - gap_bnd_mdl;
-      if (ital_inc > 0)
-        gap_bnd_up += ital_inc;
-    }
-    if (minrx < gap_bnd_up) goto tryu;        // close to (left leg at its top)
-    pen_roof = 100;
-    goto del_n_roof;
-  }
-  // in right half of cell:
+ }
 
-  if (minrx >= minr2-2) goto tryu;  // arc above leg
-
-  mrw1 = minroof;
-  while (minrx < (minr3-2))        // study roof till (end of leg - 2)
-  {
-    mrw2 = roof[minrx++];
-    if (mrw2 == 127)      goto tryu;         // monotoneous arc finishes
-    if (mrw2 < mrw1)
-    {
-      pen_roof = (ital_un) ?  pen_roof_itun : pen_roof_upright;
-      goto del_n_roof;
-    }  // end of arc too early
-    mrw1 = mrw2;
-  }
-  goto tryu;              // monotoneous increase of arc till end of leg
-del_n_roof:
-  del_vers(AA,2,pen_roof);
-  flag_m -=2; if (flag_m==0) goto retsort;
-tryu:
-  if ((flag_m & 4) == 0) goto retsort;
-horizu:
-  for (i=e0[thmdle],bottl=0,botl=0;
-       i<e1[thmdle]-lp1[thmdle]; bottl++,i++)
-   if (at_roof[i] & 2) botl++;
-
-  botd = bottl-botl;
-  if (botd > 0)      // incomplete floor
-  {
-    if (nc > 2)      // glued - penalize by gap size
-    { int16_t d,p;
-      d=botd;
-      if (d > 7) d=7;
-      if (ital_un)
-        p=pen_floor[d];
-      else
-        p=pen_ifloor[d];
-      del_vers(AA,4,(uchar)p);
-      goto retsort;
-    }
-    else
-    {
-      pen_roof = 100;
-      goto del_u_roof;
-    }
-  }
-  // complete or penalized floor ---> study floor details
-  minroof=127;
-  for (i=minr1=e0[thmdle]-lp0[thmdle]/2, botp=&bott[i];
-       i < (minr2=e1[thmdle])-lp1[thmdle]/2; i++, botp++)
-    if (minroof > *botp)
-	{ minroof=*botp; minrx=(char)i; }
-  while (1)
-    if ((mr1=roof[minr1++]) != 127) break;
-  while (1)
-    if ((mr2=roof[--minr2]) != 127) break;
-  i=MIN(mr1,mr2);
-  if (minrx < (e0[thmdle]+3)) goto retsort;   // close to left leg
-  if (minrx >= (e1[thmdle]-2)) goto retsort;  // arc under leg
-  if (minroof <= (i+2)) goto retsort;		// not too deep gap
-del_u_roof:
-  del_vers(AA,4,pen_roof);
-  goto retsort;
-
-horizm:
-  for (i=e0[thmdle],rooftl=0,roofl=0;
-       i<e2[thmdle]-lp2[thmdle]; rooftl++,i++)
-    if (at_roof[i] & 1) roofl++;
-  roofd = rooftl-roofl;
-  if (nc>2)  // glued - more than 1/2 should be covered
-   { int16_t d;
-     if ((d=roofd) > roofl)
-     {
-       pen_roof = (cum_ital) ?  pen_roof_itm : pen_roof_upright;
-       goto del_m_roof;
-     }
-     if (d > 7) d=7;
-     del_vers(AA,1,pen_roofm[d]);
-     goto retsort;
-   }
-  else       // nonglued - all must be covered
-   { if (roofd > 0)    { pen_roof = 100; goto del_m_roof; } }
-// test bottom part -- either both present (2 seriffs) or left only
-  if (nc > 2)  goto retsort;  // glued cell
-
-  for (i=e0[thmdle],roofl=0, rooftl=0;
-       i<e1[thmdle]-lp1[thmdle]; rooftl++, i++)
-    if (at_roof[i] & 2) roofl++;  // covered bottom in 1-st interleg
-
-  for (i=e1[thmdle],roofr=0, rooftr=0;
-       i<e2[thmdle]-lp2[thmdle]; rooftr++, i++)
-    if (at_roof[i] & 2) roofr++;  // covered bottom in 2-nd interleg
-
-  rooftl-=roofl; rooftr-=roofr;   // uncovered parts of interlegs
-				  // interleg covered if rooftX==0
-  if (rooftr != 0) goto m_arcs;      // right interleg not covered  - OK
-  if (rooftl == 0) goto m_arcs;      // left also covered - OK
-     // right covered, left not;
-  if (2*rooftl <= l2) goto m_arcs;   // uncovered part of 1-st interleg
-			      // small enough ( <1/2 of interleg width)
-  //  test against ITALIC  (coverage may be via projection, not connection)
-  // 93.08.19 italic flag already obtained AND penalty adjusted ?????
-  /// if ((e0[0]-lp0[0]) <= (e0[hzone-1]-lp0[hzone-1]+1))
-  ///   { pen_roof = pen_roof_ui; goto del_m_roof; }
-  pen_roof = (cum_ital) ? pen_roof_itm : pen_roof_upright;
-  goto del_m_roof;
- m_arcs:  // check large cavernae in complete roof
-  //   complete or penalized roof ---> study roof's details
-  //   between 1st and 3rd legs
-  if (cum_ital) goto retsort; // no check roof holes for italic
-  minroof=0;
-  for (i=minr1=minrx=(e0[thmdle]+e1[thmdle]-lp1[thmdle])/2, rofp=&roof[i];
-       i < (minr3=(e1[thmdle]+e2[thmdle]-lp2[thmdle])/2);
-       i++, rofp++)
-    if ((*rofp != 127)  && (minroof < *rofp))
-      { minroof=*rofp; minrx=(char)i; }
-  if (minroof <= 3) goto retsort;     // not too deep gap
-  if (2*minrx > (2*e1[thmdle] - lp1[thmdle]-2)) goto retsort;
-  pen_roof = 32;   // not at right side of 2nd leg
-  if (minrx < (e1[thmdle] - lp1[thmdle]-1))
-    pen_roof = pen_roof_upright;
-del_m_roof:
-  del_vers(AA,1,pen_roof);
-
-retsort:
-  if (fl_sort_vers) sort_vers(AA);
+void atlant(cell *AA, s_glue *GL, int16_t flag, int16_t flag_m)
+ {
+ (void)flag;     /*********** NOT USED   ************/
+ check_legs(AA, GL, flag_m);
+ if (fl_sort_vers) sort_vers(AA);
  }
 
 static int16_t analeg (char *l)
@@ -1058,12 +1039,12 @@ void del_vers(cell *c, uchar x, uchar pen)
  for (dv1=c->vers; (cx_acc=dv1->let)!=0; dv1++)
  {
    cx = let_sans_acc[cx_acc];
-   if ((x & 1) && (cx=='m'))     { fla = 1; goto delv; }
-   if ((x & 2) && (cx=='n'))     { fla = 1; goto delv; }
-   if ((x & 2) && (cx==liga_ri)) { fla = 1; goto delv; }
-   if ((x & 4) && (cx=='u'))     { fla = 1; goto delv; }
-   continue;
- delv:
+   if ((x & 1) && (cx=='m'))      fla = 1;
+   else if ((x & 2) && (cx=='n'))      fla = 1;
+   else if ((x & 2) && (cx==liga_ri))  fla = 1;
+   else if ((x & 4) && (cx=='u'))      fla = 1;
+   else
+     continue;
    if (fld & fla) { dv1->prob=0; continue;}
    p=dv1->prob-pen;
    if (p<0) p=2;
