@@ -59,6 +59,8 @@
 #include <string.h>
 #include <stdio.h>
 
+#include <utility>
+
 #include "cstr.h"
 #include "linear.h"
 thread_local static hi_ac hi_beg[192];
@@ -139,18 +141,11 @@ void set_basarr(bas_ln * bs, int16_t x, int16_t l) {
 	bs->n4 = bal.Nb4;
 }
 
-int16_t def_locbas(CSTR_rast cl) {
-	bas_ln *bc, *bn, *bsp;
+// The interval of the line the cell is in, or the closest one.
+static const bas_ln *interval_of(CSTR_rast cl) {
+	const bas_ln *bc, *bn;
 	int16_t i, x, y, dc, dn;
 	CSTR_rast_attr attr;
-	uchar fl_defb;
-
-	if ((bal.multi_bas & 128) == 0)
-		goto retps; // multiple bases not set
-	if (cl == NULL) {
-		bc = bal.all_bases;
-		goto make;
-	}
 
 	CSTR_GetAttr(cl, &attr);
 	x = attr.col;
@@ -158,23 +153,23 @@ int16_t def_locbas(CSTR_rast cl) {
 
 	for (i = 0, bc = bal.all_bases, bn = bc + 1; i < 32; i++, bc++, bn++) {
 		if (y <= bc->endcol)
-			break;
+			return bc;
 		if (bn->endcol == 32000)
-			break;
+			return bc;
 		if (x >= bn->startcol)
 			continue;
 		if ((dc = x - bc->endcol) <= 0)
-			break;
-		if ((dn = bn->startcol - y) <= 0) {
-			bc = bn;
-			break;
-		}
-		if (dc <= dn)
-			break;
-		bc = bn;
-		break;
+			return bc;
+		if ((dn = bn->startcol - y) <= 0)
+			return bn;
+		return dc <= dn ? bc : bn;
 	}
-	make: bsp = bc;
+	return bc;
+}
+
+static void take_bases(const bas_ln *bsp) {
+	uchar fl_defb;
+
 	bal.Ps = bsp->ps;
 	bal.bbs1 = bsp->b1;
 	bal.bbs2 = bsp->b2;
@@ -200,7 +195,12 @@ int16_t def_locbas(CSTR_rast cl) {
 	if (bal.Nb4 == 0)
 		bal.Nb4 = -1;
 	bal.all_caps = fl_defb & c_fdef_cap;
-	retps: bal.Psf = bal.Ps;
+}
+
+int16_t def_locbas(CSTR_rast cl) {
+	if (bal.multi_bas & 128) // multiple bases set
+		take_bases(cl == NULL ? bal.all_bases : interval_of(cl));
+	bal.Psf = bal.Ps;
 	if (rb_in.fax1x2)
 		bal.Psf += 3; // AL 940329 was +2 TWICE ??!!
 	return bal.Ps;
@@ -258,15 +258,15 @@ int16_t approve_by_hist() {
 
 	if (bal.Ns1 < 3)
 		return 0;
-	if (bal.Ns1 > 5)
-		goto tst2;
-	p1 = &(lin_begs[bal.bbs1 + 31]);
-	p2 = p1 + 1;
-	p3 = p2 + 1;
-	s = (*p1) + (*p2) + (*p3);
-	if (s < bal.sbs1)
-		return 0;
-	tst2: if (bal.Ns2 < 3)
+	if (bal.Ns1 <= 5) {
+		p1 = &(lin_begs[bal.bbs1 + 31]);
+		p2 = p1 + 1;
+		p3 = p2 + 1;
+		s = (*p1) + (*p2) + (*p3);
+		if (s < bal.sbs1)
+			return 0;
+	}
+	if (bal.Ns2 < 3)
 		return 0;
 	if (bal.Ns2 > 5)
 		return 1;
@@ -317,34 +317,151 @@ int16_t all_b1(uchar k1, uchar k2, uchar k3, uchar k4) {
 	set_basarr(&bal.all_bases[0], -32000, 32000);
 	return 1;
 }
+// One peak of the histogram, at lb: the letters are capital.
+static void take_b1_only(int16_t lb) {
+	bal.bbs1 = lb - 32;
+	bal.Nb1 = 127;
+	bal.Nb2 = -1;
+	bal.bbs2 = (bal.bbs3 + 2* bal.bbs1) / 3;
+}
+
+// One peak of the histogram, at lb: the letters are small.
+static void take_b2_only(int16_t lb) {
+	bal.bbs2 = lb - 32;
+	bal.Nb2 = 127;
+	bal.Nb1 = -1;
+	bal.bbs1 = bal.bbs2 - (bal.bbs3 - bal.bbs2) / 2;
+}
+
+// Sets b1 and b2 by the peaks of the histogram: lb2 (its height is m2, ms2 with
+// its neighbours only) and the lower one lb1 (m1; -1: there is none). 't' has its
+// level at ett (0: no 't'); ets: the same, 0 if other letters are there too.
+static void take_peaks(int16_t lb1, int16_t lb2, int16_t m1, int16_t m2, int16_t ms2,
+		int16_t ett, int16_t ets) {
+	int16_t b2x;
+
+	if (lb1 < 0) // ONE MAX obtained
+	{
+		if (!ets) {
+			if (bal.Ns2 > bal.Ns1) // recall voting
+				take_b2_only(lb2);
+			else
+				take_b1_only(lb2);
+			return;
+		}
+		// skipped 't' level
+		const bool more = Nst < (ms2 - 2); // more ususal letters than 't'
+		if (lb2 < ets) //  lb2 ... ets
+		{
+			if (!more) {
+				take_b1_only(lb2);
+				return;
+			}
+			lb1 = lb2;
+			lb2 = ets;
+		} else //   ets ... lb2
+		{
+			if (!more) {
+				take_b2_only(lb2);
+				return;
+			}
+			lb1 = ets;
+		}
+	} else {
+		//  lb2 - more powerful max; lb1 - less powerful
+		if (lb1 >= lb2) // make them sorted: lb1, lb2
+		{
+			std::swap(lb1, lb2);
+			std::swap(m1, m2);
+		}
+		if (ett) // in presence of 't' lb1, lb2 must be properly positioned
+		{
+			if (lb2 < ett) // base 2  must be greater than 't'
+				lb2 = ett;
+			else if (lb1 > ett) {
+				const int16_t b2 = lb1;
+				lb1 = ett;
+				// where is b2: which max is greater and use proportions
+				if (m1 > 2* m2) // (940125 was  = i ??) lb1 wichtig
+					lb2 = lb1;
+				else if (m2 <= 2* m1) { // (otherwise lb2 wichtig)
+					b2x = (bal.bbs3 + 2* (lb1 - 32)) / 3 + 32;
+					if (lb2 > b2x) // lb2 too low - take 1st max
+						lb2 = b2;
+				}
+			}
+		}
+	}
+
+	if (lb2 - lb1 < 3) // similar bases
+	{
+		if (bal.Ns1 < 3) // nobody wanted bs1
+		{
+			take_b2_only(lb2);
+			return;
+		}
+		if (bal.Ns2 < 3) // nobody wanted bs2
+		{
+			take_b1_only(lb2);
+			return;
+		}
+	}
+	bal.bbs1 = lb1 - 32;
+	bal.Nb1 = 127;
+	bal.bbs2 = lb2 - 32;
+	bal.Nb2 = 127;
+	/*************************************************************/
+	b2x = (bal.bbs3 + 2* bal.bbs1) / 3; // 940125  UNLV1009/36
+	if (bal.bbs2 > b2x) // b2 doubtful
+	{
+		int16_t fl_ser, s_ser, ng_ser, top, dif;
+		CSTR_rast_attr attr;
+		ng_ser = 0;
+		s_ser = 0;
+		fl_ser = 0;
+
+		for (CSTR_rast cb2 = CSTR_GetNextRaster(cell_f(), f_letter); cb2;
+				cb2 = CSTR_GetNextRaster(cb2, f_letter)) {
+			CSTR_GetAttr(cb2, &attr);
+			top = attr.row - bal.minrow;
+			dif = attr.bdiff;
+
+			if (dif != 127)
+				top -= dif;
+			if (abs(top - bal.bbs2) < 2) // interval of potential 'b2' letters
+			{
+				if (fl_ser == 0)
+					ng_ser++;
+				fl_ser = 1;
+				s_ser++;
+			} else
+				fl_ser = 0;
+		}
+		if (s_ser <= 2* ng_ser) // intervals of 'small' seem to be 'short'
+		{
+			bal.bbs2 = b2x;
+			bal.Nb2 = -1; // make artifitial b2
+		}
+	}
+}
+
 int16_t b1b2_byhist() {
-	int16_t fl12, dl, i, iw, ett, ets, ibeg, ilim, m, ms1, ms2, m1, m2, lb1, lb2,
-			b2x;
-	uchar old_ok, *bp, *bc, *bn;
-	CSTR_rast cb2;
-	CSTR_rast_attr attr;
+	int16_t i, ett, ets, ibeg, ilim, m, ms2, m1, m2, lb1, lb2;
+	uchar *bp, *bc, *bn;
 
 	m1 = m2 = 0;
-	///////// 931230 old_ok = ((Ns1+Ns2 <= 5)  && (oldPs2 > 0) && ((oldmult & 0x80) == 0))? 1:0;
-	old_ok = 0;
-	// old_ok --> may use previous line's bases
+	ms2 = 0;
 	// on pass#1 (draft) Ps should be 2/3 (Ps1) for proper dust receive
 	lb1 = lb2 = -1;
 	ett = ets = 0; // no 't' level
-	fl12 = 0;
 	if (Nst) {
-		int16_t i;
-		// uchar *bpp, *bnn;
 		ets = ett = sbst / Nst + 32;
 		if ((ett < 0) || (ett > 181)) // 940415
 			return 0;
 		bc = &lin_begs[ett];
 		bp = bc - 1;
 		bn = bc + 1;
-		// bpp = (bp=bc-1)-1; bnn=(bn=bc+1)+1;
-		// iw = (i = (*bp) + (*bc) + (*bn)) + (*bpp) + (*bnn);
-		iw = (i = (*bp) + (*bc) + (*bn));
-		// if ((2*Nst < i) || (3*Nst < iw)) ets = 0;
+		i = (*bp) + (*bc) + (*bn);
 		// ett was misplaced (to histogramm) because of diff
 		if (2* Nst < i)
 			ets = 0;
@@ -357,194 +474,41 @@ int16_t b1b2_byhist() {
 		if (ets && ((i > (ets - 2)) && (i < (ets + 2))))
 			continue;
 		m = *bp + 2* (* bc) + *bn;
-		if (m2 < m)
-		{	m2=m; ms2=m-*bc; lb2=i;}
+		if (m2 < m) {
+			m2 = m;
+			ms2 = m - *bc;
+			lb2 = i;
+		}
 	}
 	//if( m2 < 6 ) lb2=-1; // weak peak. Valdemar 09-21-94 07:15pm
-				if (lb2 < 0) //  NO MAX obtained;
-				return 0;
-				ibeg = 1; ilim = bal.bbs3+32-5; // search 2nd max in full area
-				if (bal.Ns2 > 0) // bs2  obtained
-				{
-					int16_t it;
-					it = (bal.sbs2+(bal.Ns2>>1))/bal.Ns2 + 32;
-					if (lb2 > it-3) // lb2 --> bs2
-					{
-						fl12 = 2; // indicate main max in b2
-						ilim = lb2-2;
-						goto fmax2;
-					}
-				}
-				if (bal.Ns1 > 0)
-				{
-					int16_t it;
-					it = (bal.sbs1+(bal.Ns1>>1))/bal.Ns1 + 32;
-					if (lb2 < it+3) // lb2 --> bs1
-					{
-						fl12 = 1; // indicate main max in b1
-						ibeg = lb2+3;
-					}
-				}
-				fmax2:
-				// 2nd max: if before max1 - save 1st found; if after max1 - save last found
-				for (i=ibeg, bc = &lin_begs[ibeg], bp=bc-1, bc=bp+1, bn=bc+1; i<ilim; i++,bp++,bc++,bn++)
- {
-    if ((*bc < *bp) || (*bc < *bn)) continue;
-    // bs1 should NOT be close to bs2
-    if ( (i > (lb2-4)) && (i < (lb2+4)) )  continue;
-    if (ets && ((i > (ets-2)) && (i < (ets+2)) ))  continue;
-    m=*bp + 2*(*bc) + *bn;
-    if ((m1 < m) || ((m!=0) && (m1 == m) && (i > lb2)))
-      { m1=m; ms1=m-*bc; lb1=i; }
- }
- if (lb1 < 0)  // ONE MAX obtained
- {
-   if (ets)    // skipped 't' level ?
-   {
-     if (lb2 < ets)     //  lb2 ... ets
-     {
-       if (Nst < (ms2-2))   // more ususal letters than 't'
-         { lb1 = lb2; lb2 = ets;  goto twomax; }
-       else
-         goto lb2tob1;
+	if (lb2 < 0) //  NO MAX obtained;
+		return 0;
+	ibeg = 1;
+	ilim = bal.bbs3 + 32 - 5; // search 2nd max in full area
+	if (bal.Ns2 > 0 && lb2 > (bal.sbs2 + (bal.Ns2 >> 1)) / bal.Ns2 + 32 - 3)
+		ilim = lb2 - 2; // bs2  obtained, lb2 --> bs2
+	else if (bal.Ns1 > 0 && lb2 < (bal.sbs1 + (bal.Ns1 >> 1)) / bal.Ns1 + 32 + 3)
+		ibeg = lb2 + 3; // lb2 --> bs1
+	// 2nd max: if before max1 - save 1st found; if after max1 - save last found
+	for (i = ibeg, bc = &lin_begs[ibeg], bp = bc - 1, bn = bc + 1; i < ilim; i++, bp++, bc++, bn++) {
+		if ((*bc < *bp) || (*bc < *bn))
+			continue;
+		// bs1 should NOT be close to bs2
+		if ((i > (lb2 - 4)) && (i < (lb2 + 4)))
+			continue;
+		if (ets && ((i > (ets - 2)) && (i < (ets + 2))))
+			continue;
+		m = *bp + 2* (*bc) + *bn;
+		if ((m1 < m) || ((m != 0) && (m1 == m) && (i > lb2))) {
+			m1 = m;
+			lb1 = i;
+		}
+	}
 
-     }
-     else              //   ets ... lb2
-     {
-       if (Nst < (ms2-2))   // more ususal letters than 't'
-         { lb1 = ets; goto twomax; }
-       else
-         goto lb2tob2;
-
-     }
-   }
-   //if (Ns1 >= Ns2)   // recall voting
-   if (bal.Ns1 > bal.Ns2)   // recall voting
-   {
-   lb2tob1:
-     bal.bbs1 = lb2-32; bal.Nb1=127; bal.Nb2=-1;
-     if ( old_ok && (bal.lin_pass > 1) && (abs(bal.bbs1-bal.oldPs1) < 2) )
-       bal.bbs2 = bal.bbs3-bal.oldPs2;
-     else
-       bal.bbs2 = (bal.bbs3+2*bal.bbs1)/3;
-     goto rtn;
-   }
-   if (bal.Ns2 > bal.Ns1)   // recall voting
-   {
-   lb2tob2:
-     bal.bbs2 = lb2-32; bal.Nb2=127; bal.Nb1=-1;
-     if ( old_ok && (bal.lin_pass > 1) && (abs(bal.bbs2-bal.oldPs2) < 2) )
-       bal.bbs1 = bal.bbs3-bal.oldPs1;
-     else
-       bal.bbs1 = bal.bbs2 - (bal.bbs3-bal.bbs2)/2;
-     goto rtn;
-   }
-   /*****  after 931228: **  TRY to use old line's bases  *****************/
-   //if(language == LANG_RUSSIAN)         goto lb2tob2; // Valdemar
-   if ((old_ok == 0)  || (bal.lin_pass==1)) goto lb2tob1;
- try_old:
-   bal.Ps = bal.oldPs2;
-   if (bal.Ps<=0) bal.Ps = 1;
-   if ((bal.oldn1 != 127) && (bal.oldn1 > bal.Ns1))
-   { bal.bbs1 = bal.bbs3-bal.oldPs1; bal.Ns1 = bal.oldn1; bal.Nb1=127;}
-   if ((bal.oldn2 != 127) && (bal.oldn2 > bal.Ns2))
-   { bal.bbs2 = bal.bbs3-bal.oldPs2; bal.Ns2 = bal.oldn2; bal.Nb2=127;}
-   if ((bal.oldn4 != 127) && (bal.oldn4 > bal.Ns4))
-   { bal.bbs4 = bal.bbs3-bal.oldPs4; bal.Ns4 = bal.oldn4; bal.Nb4=127;}
-   goto rtn;
- }
- //  lb2 - more powerful max; lb1 - less powerful
- dl = lb1-lb2;
-   /*#ifdef UFA
-   if(language == LANG_RUSSIAN)
-   {
-   int16_t b2=MAX(lb1,lb2)-32;
-   if( b2+3 >= bbs3/2 && fl12 != 1)
-    { // one peak is a dream
-    if( lb2-32 < bbs3/4 )
-     { lb2 = -1; goto lb2tob1; }// bbs1 is a dream. Vald. for UFA
-    else
-     { lb1 = -1; goto lb2tob2; }// bbs2 is a dream. Vald. for UFA
-    }
-   }
-   #endif*/
- if (dl >= 0)   // make them sorted: lb1, lb2
- {
-   int16_t i;
-   i=lb2; lb2=lb1; lb1=i;
-   i=m2;  m2=m1;   m1=i;
- }
- if (ett)  // in presence of 't' lb1, lb2 must be properly positioned
- {
-   if (lb2 < ett)     // base 2  must be greater than 't'
-     lb2 = ett;
-   else
-   {
-     if (lb1 > ett)
-     { int16_t b2;
-       b2 = lb1;
-       lb1 = ett;
-       // where is b2: which max is greater and use proportions
-       if (m2 > 2*m1) goto twomax;               // lb2 wichtig
-       if (m1 > 2*m2) { lb2 = lb1; goto twomax; }  // (940125 was  = i ??) lb1 wichtig
-       b2x = (bal.bbs3+2*(lb1-32))/3 + 32;
-       if (lb2 > b2x)                 // lb2 too low - take 1st max
-         lb2 = b2;
-     }
-   }
- }
- twomax:
- dl = lb2-lb1;
- if (dl < 3)     // similar bases
- {
-   if (bal.Ns1 < 3)  // nobody wanted bs1
-     goto lb2tob2;
-   if (bal.Ns2 < 3)  // nobody wanted bs2
-     goto lb2tob1;
-   if(old_ok) goto try_old;  // real wiederspruch !!
- }
- bal.bbs1 = lb1-32; bal.Nb1=127; bal.bbs2 = lb2-32; bal.Nb2=127;
- /*************************************************************/
- b2x = (bal.bbs3+2*bal.bbs1)/3;         // 940125  UNLV1009/36
- if (bal.bbs2 > b2x)   // b2 doubtful
- { int16_t fl_ser, s_ser, ng_ser, top, dif;
-  // if (m2 <= m1)
-  // {
-  //   bbs2 = b2x; Nb2 = -1;
-  // }
-   ng_ser=0;
-   s_ser=0;
-   fl_ser=0;
-
-   cb2=cell_f();
-   //while ((cb2=cb2->nextl)->nextl)
-   for(cb2=CSTR_GetNextRaster(cb2,f_letter);cb2;
-       cb2=CSTR_GetNextRaster(cb2,f_letter) )
-   {
-     CSTR_GetAttr(cb2,&attr);
-     top=attr.row-bal.minrow;
-     dif = attr.bdiff;
-
-     if (dif != 127) top -= dif;
-     if (abs(top-bal.bbs2) < 2)    // interval of potential 'b2' letters
-     {
-       if (fl_ser==0)
-         ng_ser++;
-       fl_ser=1; s_ser++;
-     }
-     else
-       fl_ser=0;
-   }
-   if  (s_ser <= 2*ng_ser)    // intervals of 'small' seem to be 'short'
-   {
-     bal.bbs2 = b2x; bal.Nb2 = -1;  // make artifitial b2
-   }
- }
- /*******************************************************************/
-rtn:
- complete_bas("b1/b2 made");
- set_basarr(&bal.all_bases[0],-32000,32000);
- return 1;
+	take_peaks(lb1, lb2, m1, m2, ms2, ett, ets);
+	complete_bas("b1/b2 made");
+	set_basarr(&bal.all_bases[0], -32000, 32000);
+	return 1;
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -745,6 +709,12 @@ void histes() {
 }
 void discrim_pos();
 
+static int16_t stand_bases() {
+	complete_bas("stand bs");
+	set_basarr(&bal.all_bases[0], -32000, 32000);
+	return 1;
+}
+
 int16_t defbas(int16_t filter) {
 	int16_t mb1, i, bbh, mult;
 	//cell *B1;
@@ -847,7 +817,7 @@ int16_t defbas(int16_t filter) {
 		set_basarr(&bal.all_bases[0], -32000, 32000);
 		if (language == PUMA_LANG_RUSSIAN)
 			if (bal.ncbs < 8 || (bal.Ns1 + bal.Ns2) > 2)
-				goto stand_bas;
+				return stand_bases();
 		// NO histo
 
 		if ((bal.Ns1 + bal.Ns2) < 5) // few letters - find b2, b1 by hist
@@ -915,9 +885,7 @@ int16_t defbas(int16_t filter) {
 
 		} // many letters while wrong bases
 	} // wrong bases
-	stand_bas: complete_bas("stand bs");
-	set_basarr(&bal.all_bases[0], -32000, 32000);
-	return 1;
+	return stand_bases();
 }
 
 ///////////
@@ -1323,20 +1291,18 @@ void all_cell_levcut( int16_t);
 ///////////////////////////////////////////////////////////////////////////////////////////////////////
 //
 // собрать статистику для поиска БЛ
-int16_t dbsum(int16_t filter) {
+// Sums the letters and finds the bases; rz: what calc_base says. True: versions of
+// letters were cut by what is known now (at most once by b1/b2 and once by b3), and
+// it is to be done again.
+static bool dbsum_once(int16_t filter, int16_t &rz, int16_t &draft_cut_12, int16_t &draft_cut_3) {
 	CSTR_rast B1;
 	CSTR_rast_attr attr;
 
-	int16_t rz, fl1, fls, wr, top, bot;
-	int16_t draft_cut_12, draft_cut_3;
+	int16_t fl1, fls, wr, top, bot;
 	int16_t hist_b3[RASTER_MAX_HEIGHT * 2];
-
-
 	hi_ac *ha;
-	draft_cut_12 = draft_cut_3 = 0;
-	bstat.disable_twins = 0; // enable all
-	bstat.page_stat = 0; // clear stat flag
-	recalc: bal.Ns1 = bal.Ns2 = bal.Ns3 = bal.Ns4 = Nst = nctot = bal.ncbs = bal.ncletrs = nab1 = bal.sbs1
+
+	bal.Ns1 = bal.Ns2 = bal.Ns3 = bal.Ns4 = Nst = nctot = bal.ncbs = bal.ncletrs = nab1 = bal.sbs1
 			= bal.sbs2 = bal.sbs3 = bal.sbs4 = sbst = bal.sbsu = sbsd = 0;
 	max_height = sum_maxrow = bal.sum_cellth = bal.sum_letlth = 0;
 	old_minrow = bal.min_crow;
@@ -1445,7 +1411,7 @@ int16_t dbsum(int16_t filter) {
 		if (bstat.stable_b3) {
 			draft_cut_3 = 1;
 			if (draft_cut_hyps(3, 0))
-				goto recalc;
+				return true;
 		}
 	}
 
@@ -1464,18 +1430,29 @@ int16_t dbsum(int16_t filter) {
 			draft_cut_3 = 1;
 			bstat.disable_twins = 2; // pPyY
 			if (draft_cut_hyps(3, 0))
-				goto recalc;
+				return true;
 			// if Some cuttings was made - recalc
 		} // Valdemar 11.12.93
 		if (rz >= 10 && (bstat.page_stat || bstat.HIST_STATISTIC) && !draft_cut_12) { // set b1/b2 by page statistics
 			draft_cut_12 = 1;
 			bstat.disable_twins = 1; // disable all twins
 			if (draft_cut_hyps((int16_t)(rz / 10) /* == 2 ? 1 : 2*/, 0))
-				goto recalc;
+				return true;
 		}
 		if ((draft_cut_12 || draft_cut_3) && bal.lin_pass == 3)
 			all_cell_levcut(1); // reject some hyps
 	}
+	return false;
+}
+
+int16_t dbsum(int16_t filter) {
+	int16_t rz = 0;
+	int16_t draft_cut_12 = 0, draft_cut_3 = 0;
+
+	bstat.disable_twins = 0; // enable all
+	bstat.page_stat = 0; // clear stat flag
+	while (dbsum_once(filter, rz, draft_cut_12, draft_cut_3))
+		;
 
 	bal.Ps = bal.bbs3 - bal.bbs2;
 	if (bal.Ps <= 0) {
@@ -1483,68 +1460,108 @@ int16_t dbsum(int16_t filter) {
 		bal.bbs2 = bal.bbs3 - 1;
 	}
 
-	//IGOR
-	//IGOR
 	return rz;
 }
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
+// The letters are too different in height: bases from their middle.
+static int16_t wrong_bases() {
+	CSTR_rast C;
+	CSTR_rast_attr attr;
+	int16_t top, middle;
+
+	bal.fl_artifact = 3;
+	bal.bbsm = (bal.min_crow+max_crow)/2;
+	bal.bbs2 = bal.bbsm - max_height/2;
+	bal.bbs3 = bal.bbsm + max_height/2;
+	bal.bbs1 = bal.bbsm - max_height;
+	bal.bbs4 = bal.bbsm + max_height;
+	bal.Ps=bal.Psf=bal.bbs3-bal.bbs2;
+	if (bal.Ps <= 0)
+	{
+		bal.Ps = 1;
+		bal.bbs2=bal.bbs3-1;
+	}
+	bal.Nb1=bal.Nb2=bal.Nb3=bal.Nb4=0;
+	bal.all_caps = 0;
+
+	set_basarr(&bal.all_bases[0],-32000,32000);
+	{
+		char ww[128];
+		sprintf(ww,"WRONG BASES, min=%d Ps=%d Bs: %d %d %d %d, Ns: %d %d %d %d",
+			bal.minrow, bal.Ps, bal.bbs1, bal.bbs2, bal.bbs3, bal.bbs4, bal.Ns1, bal.Ns2, bal.Ns3, bal.Ns4);
+		glsnap ('d',cell_f()->next,ww);
+	}
+
+	for (C=CSTR_GetNextRaster(cell_f(),f_letter); C; C=CSTR_GetNextRaster(C,f_letter))
+	{
+		CSTR_GetAttr(C,&attr);
+
+		top = attr.row - bal.minrow;
+		middle = top + attr.h/2;
+		attr.difflg = 0;
+		attr.bdiff = middle - bal.bbsm;
+
+		CSTR_SetAttr(C,&attr);
+	}
+	return 1;
+}
+
+// iret, unless the bases are out of the histogram.
+static int16_t checked_bases(int16_t iret) {
+	if ((bal.bbs3 < -26) || (bal.bbs3 > 159)
+		|| (bal.bbs2 < -30) || (bal.bbs2 > 155)
+		|| (bal.bbs1 < -31) || (bal.bbs1 > 155))
+		return wrong_bases();
+	return iret;
+}
+
+// No letter says where b1 or b2 is.
+static int16_t page_bases() {
+	if(language == PUMA_LANG_RUSSIAN)
+	{ // try to get b1,b2 from page statistic
+		int16_t tmp;
+#ifdef UFA
+		uf_bases uf_b;
+		uf_b = uf_let_case();
+		if( uf_b.bb1==0 && uf_b.bb2==0 )
+		{	if((tmp=setup_let_case(0))) return tmp*10;}// recalc line
+		else
+		{
+			bal.bbs2=uf_b.bb2; bal.bbs1=uf_b.bb1;
+			bal.Ns1=bal.Ns2=bal.Nb1=bal.Nb2=99; // artifact
+			if( bal.Ns3 <= 0 ) {bal.bbs3 = uf_b.bb3; bal.Ns3=bal.Nb3=99;}
+			return checked_bases(0);
+		}
+#else
+		if((tmp=setup_let_case(0)))
+		return tmp*10;
+#endif
+	}
+
+	bal.bbs1=0;
+	bal.bbs2=bal.bbs3/3;
+	if (bal.Ns4 <= 0)
+	{	bal.bbs4 = bal.bbs3; return checked_bases(2);} // B3 only
+
+	const int16_t j=bal.bbs4-bal.bbs3;
+	bal.bbs2=bal.bbs3-(j<<1);
+	bal.bbs1=bal.bbs2-j;
+	return checked_bases(3); // B3, B4 only
+}
+
 // собственно поиск БЛ
 int16_t calc_base() {
-	int16_t j, iret;
+	int16_t j;
 	int32_t w1, w2;
 
 	bal.Nb2 = bal.Ns2;
 	bal.Nb3 = bal.Ns3;
 	bal.Nb1 = bal.Ns1;
 	bal.Nb4 = bal.Ns4;
-	iret = 0;
 
 	if ((bal.lin_pass > 1) && (out_of_minmax > 2) && (3* max_height < 2*
 			(max_crow -bal.min_crow)))
-			{
-				CSTR_rast C;
-				CSTR_rast_attr attr;
-				int16_t top, middle;
-
-				all_wrong:
-				bal.fl_artifact = 3;
-				bal.bbsm = (bal.min_crow+max_crow)/2;
-				bal.bbs2 = bal.bbsm - max_height/2;
-				bal.bbs3 = bal.bbsm + max_height/2;
-				bal.bbs1 = bal.bbsm - max_height;
-				bal.bbs4 = bal.bbsm + max_height;
-				bal.Ps=bal.Psf=bal.bbs3-bal.bbs2;
-				if (bal.Ps <= 0)
-				{
-					bal.Ps = 1;
-					bal.bbs2=bal.bbs3-1;
-				}
-				bal.Nb1=bal.Nb2=bal.Nb3=bal.Nb4=0;
-				bal.all_caps = 0;
-
-				set_basarr(&bal.all_bases[0],-32000,32000);
-				{	char ww[128];
-					sprintf(ww,"WRONG BASES, min=%d Ps=%d Bs: %d %d %d %d, Ns: %d %d %d %d",
-                  bal.minrow, bal.Ps, bal.bbs1, bal.bbs2, bal.bbs3, bal.bbs4, bal.Ns1, bal.Ns2, bal.Ns3, bal.Ns4);
-       glsnap ('d',cell_f()->next,ww);
-   }
-
-   C=cell_f();
-   C=CSTR_GetNextRaster(C,f_letter);
-   //while ((C=C->nextl)->nextl)
-   for(;C;C=CSTR_GetNextRaster(C,f_letter))
-   {
-     CSTR_GetAttr(C,&attr);
-
-     top = attr.row - bal.minrow;
-     middle = top + attr.h/2;
-     attr.difflg = 0;
-     attr.bdiff = middle - bal.bbsm;
-
-	 CSTR_SetAttr(C,&attr);
-   }
-   return 1;
- }
+		return wrong_bases();
 
 	if (bal.Ns3 > 0)
 	bal.bbs3=(bal.sbs3+(bal.Ns3>>1))/bal.Ns3;
@@ -1567,7 +1584,7 @@ int16_t calc_base() {
 				{
 					bal.bbs3=sbsd/bal.ncbs; bal.bbs1=bal.sbsu/bal.ncbs;
 				}
-				goto page_stat;
+				return page_bases();
 			}
 		}
 		else
@@ -1585,7 +1602,7 @@ int16_t calc_base() {
 			bal.Ps = 1;
 			bal.bbs2 = bal.bbs3-1;
 		}
-		goto iret1;
+		return checked_bases(1);
 	}
 
 	if (bal.Ns2 > 0)
@@ -1638,9 +1655,9 @@ int16_t calc_base() {
 				if( !bal.Ns2 || bal.bbs2-bal.bbs1 < pSt/7 ) {bal.bbs2=bal.bbs1+pSt/3; bal.Nb2=128;} // bad B2
 				if( bal.Ns1 == 0 && bal.Ns2 == 0 ) return 10; // b1 made
 			}
-			goto iret0;
+			return checked_bases(0);
 		}
-		if(bal.Ns2>0 && bal.Ns1>0 && abs(bal.bbs1-bal.bbs2) <= 3) goto page_stat;
+		if(bal.Ns2>0 && bal.Ns1>0 && abs(bal.bbs1-bal.bbs2) <= 3) return page_bases();
 	} // ajust weak definitions
 	if (bal.Ns2 > 0)
 	{
@@ -1648,7 +1665,7 @@ int16_t calc_base() {
 		bal.bbs1=(3*bal.bbs2-bal.bbs3)>>1;
 		if (bal.Ns4 <= 0)
 		bal.bbs4=(3*bal.bbs3-bal.bbs2)>>1;
-		goto iret0;
+		return checked_bases(0);
 	}
 	// B2 absent
 	if (bal.Ns1 > 0)
@@ -1656,52 +1673,10 @@ int16_t calc_base() {
 		bal.bbs2=((bal.bbs1<<1)+bal.bbs3)/3;
 		if (bal.Ns4 <= 0)
 		bal.bbs4=((bal.bbs3<<2)-bal.bbs1)/3;
-		goto iret0;
+		return checked_bases(0);
 	}
 	// B1, B2 absent
-	page_stat:
-	if(language == PUMA_LANG_RUSSIAN)
-	{ // try to get b1,b2 from page statistic
-		int16_t tmp;
-#ifdef UFA
-		uf_bases uf_b;
-		uf_b = uf_let_case();
-		if( uf_b.bb1==0 && uf_b.bb2==0 )
-		{	if((tmp=setup_let_case(0))) return tmp*10;}// recalc line
-		else
-		{
-			bal.bbs2=uf_b.bb2; bal.bbs1=uf_b.bb1;
-			bal.Ns1=bal.Ns2=bal.Nb1=bal.Nb2=99; // artifact
-			if( bal.Ns3 <= 0 ) {bal.bbs3 = uf_b.bb3; bal.Ns3=bal.Nb3=99;}
-			goto iret0;
-		}
-#else
-		if((tmp=setup_let_case(0)))
-		return tmp*10;
-#endif
-	}
-
-	bal.bbs1=0;
-	bal.bbs2=bal.bbs3/3;
-	if (bal.Ns4 <= 0)
-	{	bal.bbs4 = bal.bbs3; goto iret2;} // B3 only
-
-	j=bal.bbs4-bal.bbs3;
-	bal.bbs2=bal.bbs3-(j<<1);
-	bal.bbs1=bal.bbs2-j;
-	goto iret3; // B3, B4 only
-
-	iret3: iret++;
-	iret2: iret++;
-	iret1: iret++;
-	iret0:
-	if ((bal.bbs3 < -26) || (bal.bbs3 > 159))
-	goto all_wrong;
-	if ((bal.bbs2 < -30) || (bal.bbs2 > 155))
-	goto all_wrong;
-	if ((bal.bbs1 < -31) || (bal.bbs1 > 155))
-	goto all_wrong;
-	return iret;
+	return page_bases();
 }
 
 // какие есть сомнения по БЛ
@@ -1714,14 +1689,11 @@ static int16_t doubt_bas() {
 
 	bal.all_doubts = 0;
 	b12_s = 0;
-	if ((bal.bbs3 < -26) || (bal.bbs3 > 159))
-		goto all_wrong;
-	if ((bal.bbs2 < -30) || (bal.bbs2 > 155))
-		goto all_wrong;
-	if ((bal.bbs1 < -31) || (bal.bbs1 > 155))
-		goto all_wrong;
-	if (bal.Nb3 <= 0) {
-		all_wrong: bal.all_doubts |= 1;
+	if ((bal.bbs3 < -26) || (bal.bbs3 > 159)
+		|| (bal.bbs2 < -30) || (bal.bbs2 > 155)
+		|| (bal.bbs1 < -31) || (bal.bbs1 > 155)
+		|| bal.Nb3 <= 0) {
+		bal.all_doubts |= 1;
 		return 30;
 	}
 	if ((bal.Nb2 <= 0) && (bal.Nb1 <= 0)) {

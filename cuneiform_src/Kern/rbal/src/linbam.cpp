@@ -189,74 +189,72 @@ CSTR_rast def_init_cell() {
 	int16_t up, dflg, nmax, nacc, pass;
 
 	Start_cell = NULL;
-	pass = 0;
-	again: if (bal.b2_solid) {
-		int16_t w;
-		int16_t dmin = 32000;
+	for (pass = 0; pass < 2 && Start_cell == NULL; pass++) {
+		if (bal.b2_solid) {
+			int16_t w;
+			int16_t dmin = 32000;
+			b1 = NULL;
+			b2 = cell_f(); // CSTR_GetFirstRaster(lin_str);
+			while (b2) {
+				b2 = CSTR_GetNextRaster(b2, f_letter);
+				if (!b2)
+					break;
+
+				if (!can_serve(b2, 2, pass))
+					continue;
+
+				CSTR_GetAttr(b2, ab2);
+				up = ab2->row - bal.minrow - ab2->bdiff;
+				if ((w = abs(up - bal.bbs2)) < dmin) {
+					dmin = w;
+					Start_cell = b2;
+				}
+			}
+
+			if (dmin < 3) {
+				CSTR_GetAttr(Start_cell, ab2);
+				init_type = ab2->difflg;
+				return Start_cell;
+			}
+		}
+		nmax = 0;
 		b1 = NULL;
-		b2 = cell_f(); // CSTR_GetFirstRaster(lin_str);
+		b2 = cell_f();
+		//while ( (b2=b2->nextl)->nextl != NULL)
 		while (b2) {
 			b2 = CSTR_GetNextRaster(b2, f_letter);
 			if (!b2)
 				break;
 
-			if (!can_serve(b2, 2, pass))
+			if (!can_serve(b2, 3, pass))
 				continue;
 
 			CSTR_GetAttr(b2, ab2);
 			up = ab2->row - bal.minrow - ab2->bdiff;
-			if ((w = abs(up - bal.bbs2)) < dmin) {
-				dmin = w;
+			dflg = ab2->difflg & 3;
+			nacc = 0;
+			b3 = cell_f();
+			while (b3) {
+				b3 = CSTR_GetNextRaster(b3, f_letter);
+				if (!b3)
+					break;
+
+				//  if (b3->difflg & dflg)
+				CSTR_GetAttr(b3, ab2);
+				if (ab2->basflg & dflg) // agrees to be same type ?
+				{
+					int16_t rw;
+					rw = ab2->row - bal.minrow - ab2->bdiff;
+					if (abs(rw - up) < 2)
+						nacc++;
+				}
+			}
+			if (nacc > nmax) {
+				nmax = nacc;
 				Start_cell = b2;
 			}
 		}
-
-		if (dmin < 3) {
-			CSTR_GetAttr(Start_cell, ab2);
-			init_type = ab2->difflg;
-			return Start_cell;
-		}
 	}
-	nmax = 0;
-	b1 = NULL;
-	b2 = cell_f();
-	//while ( (b2=b2->nextl)->nextl != NULL)
-	while (b2) {
-		b2 = CSTR_GetNextRaster(b2, f_letter);
-		if (!b2)
-			break;
-
-		if (!can_serve(b2, 3, pass))
-			continue;
-
-		CSTR_GetAttr(b2, ab2);
-		up = ab2->row - bal.minrow - ab2->bdiff;
-		dflg = ab2->difflg & 3;
-		nacc = 0;
-		b3 = cell_f();
-		while (b3) {
-			b3 = CSTR_GetNextRaster(b3, f_letter);
-			if (!b3)
-				break;
-
-			//  if (b3->difflg & dflg)
-			CSTR_GetAttr(b3, ab2);
-			if (ab2->basflg & dflg) // agrees to be same type ?
-			{
-				int16_t rw;
-				rw = ab2->row - bal.minrow - ab2->bdiff;
-				if (abs(rw - up) < 2)
-					nacc++;
-			}
-		}
-		if (nacc > nmax) {
-			nmax = nacc;
-			Start_cell = b2;
-		}
-	}
-	pass++;
-	if ((pass == 1) && (Start_cell == NULL))
-		goto again;
 	if (Start_cell) {
 		CSTR_GetAttr(Start_cell, ab2);
 		init_type = ab2->difflg;
@@ -335,9 +333,44 @@ CSTR_rast def_init_cell() {
 
  //////////////////
  */
+// Bases of which one contradicts the others: the less reliable is moved.
+static void agree_bases() {
+	if (bal.bbs2 < bal.bbs1) {
+		if (bal.Nb2 > bal.Nb1) // b2 more reliable
+			bal.bbs1 = (3* bal.bbs2 - bal.bbs3) >> 1;
+		else
+			bal.bbs2 = ((bal.bbs1 << 1) + bal.bbs3) / 3;
+	}
+	if (bal.bbs3 > bal.bbs4) {
+		if (bal.Nb3 > bal.Nb4) // b3 more reliable
+			bal.bbs4 = (3* bal.bbs3 - bal.bbs2) >> 1;
+		else
+			bal.bbs3 = ((bal.bbs4 << 1) + bal.bbs2) / 3;
+	}
+
+	if ((8* (bal.bbs2 -bal.bbs1)) < (bal.bbs3-bal.bbs2)) // upper level doubtful
+	{
+		if ((bal.Nb1 < 4) && ((bal.Nb1+bal.Nb1) <= bal.Nb2))
+		{	bal.bbs1=(3*bal.bbs2-bal.bbs3)>>1; bal.Nb1=-1; return;}
+		if ((bal.Nb2 < 4) && ((bal.Nb2+bal.Nb2) <= bal.Nb1))
+		{	bal.bbs2=(bal.bbs3+(bal.bbs1<<1))/3; bal.Nb2=-1; return;}
+	}
+	if (bal.bbs2 > (bal.bbs1+(bal.bbs3-bal.bbs1)/2))
+	{
+		bal.bbs2 = (bal.bbs3+2*bal.bbs1)/3;
+		bal.Nb2=-1;
+	}
+	else if (bal.bbs2 < (bal.bbs1+(bal.bbs3-bal.bbs1)/8))
+	{
+		bal.bbs2 = (bal.bbs3+2*bal.bbs1)/3;
+		bal.Nb2=-1;
+	}
+}
+
 void stand_bas() {
 	int16_t i, j;
 	int32_t w1, w2;
+	bool b3_only = false;
 	// b3 assured
 	bal.Nb2 = bal.Ns2;
 	bal.Nb1 = bal.Ns1;
@@ -398,219 +431,185 @@ void stand_bas() {
 						CSTR_SetAttr(B1, &at);
 					}
 				}
-				bal.bs_got = 0;
-				goto finpspsf;
+				b3_only = true;
 			}
 		}
 	}
-	// check mutually
-	if (bal.bbs2 < bal.bbs1) {
-		if (bal.Nb2 > bal.Nb1) // b2 more reliable
-			bal.bbs1 = (3* bal.bbs2 - bal.bbs3) >> 1;
-		else
-			bal.bbs2 = ((bal.bbs1 << 1) + bal.bbs3) / 3;
-	}
-	if (bal.bbs3 > bal.bbs4) {
-		if (bal.Nb3 > bal.Nb4) // b3 more reliable
-			bal.bbs4 = (3* bal.bbs3 - bal.bbs2) >> 1;
-		else
-			bal.bbs3 = ((bal.bbs4 << 1) + bal.bbs2) / 3;
-	}
+	if (!b3_only)
+		agree_bases();
+	bal.bs_got = b3_only ? 0 : 1;
 
-	if ((8* (bal.bbs2 -bal.bbs1)) < (bal.bbs3-bal.bbs2)) // upper level doubtful
-			{
-				if ((bal.Nb1 < 4) && ((bal.Nb1+bal.Nb1) <= bal.Nb2))
-				{	bal.bbs1=(3*bal.bbs2-bal.bbs3)>>1; bal.Nb1=-1; goto setb;}
-				if ((bal.Nb2 < 4) && ((bal.Nb2+bal.Nb2) <= bal.Nb1))
-				{	bal.bbs2=(bal.bbs3+(bal.bbs1<<1))/3; bal.Nb2=-1; goto setb;}
-			}
-			if (bal.bbs2 > (bal.bbs1+(bal.bbs3-bal.bbs1)/2))
-			{
-				bal.bbs2 = (bal.bbs3+2*bal.bbs1)/3;
-				bal.Nb2=-1; goto setb;
-			}
-			if (bal.bbs2 < (bal.bbs1+(bal.bbs3-bal.bbs1)/8))
-			{
-				bal.bbs2 = (bal.bbs3+2*bal.bbs1)/3;
-				bal.Nb2=-1; goto setb;
-			}
-			setb:
-			bal.bs_got=1;
-			finpspsf:
-			bal.Ps=bal.Psf=bal.bbs3-bal.bbs2;
-			if (rb_in.fax1x2) bal.Psf +=2;
-			if (bal.Ps <= 0)
-			{	bal.Ps = bal.Psf = 1;
-				bal.bbs2=bal.bbs3-1;
-				if (bal.bbs1 >= bal.bbs2)
-				bal.bbs1 = bal.bbs2-1;
-			}
-			bal.bbsm=(bal.bbs2+bal.bbs3)>>1;
-		}
+	bal.Ps=bal.Psf=bal.bbs3-bal.bbs2;
+	if (rb_in.fax1x2) bal.Psf +=2;
+	if (bal.Ps <= 0)
+	{
+		bal.Ps = bal.Psf = 1;
+		bal.bbs2=bal.bbs3-1;
+		if (bal.bbs1 >= bal.bbs2)
+			bal.bbs1 = bal.bbs2-1;
+	}
+	bal.bbsm=(bal.bbs2+bal.bbs3)>>1;
+}
 
-void cut_sunk_let() {
-	CSTR_rast wc;
+// A letter that can't stand where the cell is, by its lower line (and 'n' by the upper).
+static bool out_of_place(uchar chr, int16_t rowup, int16_t rowdn) {
+	switch (rb_in.let_linpos[chr] & 0x0f) {
+	case 1:
+		if (abs(rowdn - bal.bbs3) > 3)
+			return true;
+		// all on b3
+		break;
+	case 3:
+		if (rowdn - bal.bbs3 < 3)
+			return true;
+		// 'p'
+		break;
+	case 6:
+		if (bal.bbs3 - rowdn > 3)
+			return true;
+		// 'f'
+		break;
+		// case 4: quest_excl = 1;
+	}
+	return chr == 'n' && (bal.bbs2 - rowup) > 2;
+}
+
+static void cut_sunk_cell(CSTR_rast wc) {
 	uchar chr, tbe, flcut;
-	//version *v0;
 	int16_t nv, rowup, rowdn;
-	//c_comp *env;
 	CCOM_comp *env;
 	uchar tshp;
 	uchar fl1, fl2, fl2t, flt, t_type;
-	uchar cap_shape, pos;
+	uchar cap_shape;
 	uchar above_b1;
-	UniVersions vers, *v0;
+	UniVersions vers;
 	CSTR_rast_attr attr;
 	int i, j;
 
-	wc = cell_f();
-	wc = CSTR_GetNextRaster(wc, f_letter);
+	CSTR_GetCollectionUni(wc, &vers);
 
-	while (wc) {
-		CSTR_GetCollectionUni(wc, &vers);
+	nv = (int16_t) vers.lnAltCnt;
 
-		v0 = &vers;
-		nv = (int16_t) vers.lnAltCnt;
+	if (nv <= 0)
+		return; // bad cell
 
-		if (nv <= 0)
-			goto forw; // bad cell
+	flcut = 0;
+	CSTR_GetAttr(wc, &attr);
 
-		flcut = 0;
-		CSTR_GetAttr(wc, &attr);
+	rowdn = attr.row + attr.h - bal.minrow - attr.bdiff;
+	rowup = rowdn - attr.h;
+	fl1 = 0xff; // all lines defined
+	fl2 = fl2t = 0;
+	flt = 0;
 
-		rowdn = attr.row + attr.h - bal.minrow - attr.bdiff;
-		rowup = rowdn - attr.h;
-		fl1 = 0xff; // all lines defined
-		fl2 = fl2t = 0;
-		flt = 0;
+	//env=wc->env;
+	env = CSTR_GetComp(wc);
 
-		//env=wc->env;
-		env = CSTR_GetComp(wc);
+	attr.basflg = 0;
+	CSTR_SetAttr(wc, &attr);
 
-		attr.basflg = 0;
-		CSTR_SetAttr(wc, &attr);
+	t_type = 0;
+	cap_shape = 1; // capital in shape
+	above_b1 = 0;
 
-		t_type = 0;
-		cap_shape = 1; // capital in shape
-		above_b1 = 0;
+	if (rowdn < bal.bbsm) // keep anomalies out of sight
+	{
+		attr.flg = CSTR_f_dust;
+		CSTR_SetAttr(wc, &attr); // wc = B1 !
+		return;
+	}
 
-		if (rowdn < bal.bbsm) // keep anomalies out of sight
-		{
-			attr.flg = CSTR_f_dust;
-			CSTR_SetAttr(wc, &attr); // wc = B1 !
-			goto forw;
-		}
-
-		for (i = 0; i < vers.lnAltCnt; i++) {
-			chr = vers.Alt[i].Liga;
-			pos = rb_in.let_linpos[chr];
-
-			switch (pos & 0x0f) {
-			case 1:
-				if (abs(rowdn - bal.bbs3) > 3)
-					goto delvers;
-				// all on b3
-				break;
-			case 3:
-				if (rowdn - bal.bbs3 < 3)
-					goto delvers;
-				// 'p'
-				break;
-			case 6:
-				if (bal.bbs3 - rowdn > 3)
-					goto delvers;
-				// 'f'
-				break;
-				// case 4: quest_excl = 1;
-			}
-			if (chr == 'n') {
-				if ((bal.bbs2 - rowup) > 2)
-					goto delvers;
-			}
-
-			tbe = rb_in.let_lindef3[chr];
-			tshp = rb_in.let_linshape[chr];
-			cap_shape &= tshp;
-			above_b1 |= tshp;
-			if (chr == 't') {
-				flt = CSTR_bs_bt;
-				t_type |= 1;
-			} // 't' obtained
-
-			//    if (env && (env->large & ch_underlined) || (wc->flg_new&CSTR_fn_under))
-			if (env && (env->large & CCOM_LR_UNDERLINED) || (attr.flg_new
-					& CSTR_fn_under)) {
-				if (tshp & 2) // sticky in shape
-				{
-					fl1 = 0;
-					continue;
-				} // no lines defined
-			}
-
-			fl2t |= tbe; // accumulate b1/b2
-			fl2 |= tbe; // accumulate b1/b2
-			if ((tbe & 1) && ((t_type & 4) == 0)) // bs1 defined, not by stick
-				t_type |= 2; // large
-			t_type &= 3; // retain accumulated 't' and 'large'
-
-			fl1 &= tbe;
-			continue;
-			delvers: for (j = i; j < vers.lnAltCnt - 1; j++)
+	for (i = 0; i < vers.lnAltCnt; i++) {
+		chr = vers.Alt[i].Liga;
+		if (out_of_place(chr, rowup, rowdn)) {
+			for (j = i; j < vers.lnAltCnt - 1; j++)
 				vers.Alt[j] = vers.Alt[j + 1];
 			memset(&vers.Alt[vers.lnAltCnt - 1], 0, sizeof(UniAlt));
 			vers.lnAltCnt--;
 			i--;
 			flcut++;
+			continue;
 		}
 
-		if (fl1 == 0xff) // no bases defined
-		{
-			attr.basflg = above_b1 & CSTR_bs_b1up;
-			if (fl1 & c_df_round)
-				attr.basflg |= CSTR_bs_round;
-			if (cap_shape)
-				attr.basflg |= CSTR_bs_cap;
-		} else {
-			attr.basflg = flt; // agree to 't' type
-			if (fl1 & c_df_round)
-				attr.basflg |= CSTR_bs_round;
-			if (cap_shape)
-				attr.basflg |= CSTR_bs_cap;
-			attr.basflg |= (above_b1 & CSTR_bs_b1up);
-			if (fl2 & c_df_twins) // a non_cutten version had a twin
+		tbe = rb_in.let_lindef3[chr];
+		tshp = rb_in.let_linshape[chr];
+		cap_shape &= tshp;
+		above_b1 |= tshp;
+		if (chr == 't') {
+			flt = CSTR_bs_bt;
+			t_type |= 1;
+		} // 't' obtained
+
+		//    if (env && (env->large & ch_underlined) || (wc->flg_new&CSTR_fn_under))
+		if (env && (env->large & CCOM_LR_UNDERLINED) || (attr.flg_new
+				& CSTR_fn_under)) {
+			if (tshp & 2) // sticky in shape
 			{
-				if ((fl2t & (CSTR_db_b1 | CSTR_db_b2)) != (CSTR_db_b1
-						| CSTR_db_b2))
-				//  b1 or b2  were absent in full list
-				{
-					fl1 &= ~(CSTR_db_b1 | CSTR_db_b2); // forget b1/b2 as defined
-					attr.basflg |= (CSTR_bs_b1a | CSTR_bs_b2a); // agrees to be both b1. b2
-				}
-			}
-			if (fl2 & (CSTR_db_b1 | c_df_b1a))
-				attr.basflg |= CSTR_bs_b1a;
-			if (fl2 & (CSTR_db_b2 | c_df_b2a))
-				attr.basflg |= CSTR_bs_b2a;
-			attr.difflg = attr.difflg | (fl1 & 15);
-			if (flt & (vers.lnAltCnt == 1))
-				attr.basflg |= CSTR_bs_t; // "t-only" version
+				fl1 = 0;
+				continue;
+			} // no lines defined
 		}
 
-		CSTR_SetAttr(wc, &attr);
+		fl2t |= tbe; // accumulate b1/b2
+		fl2 |= tbe; // accumulate b1/b2
+		if ((tbe & 1) && ((t_type & 4) == 0)) // bs1 defined, not by stick
+			t_type |= 2; // large
+		t_type &= 3; // retain accumulated 't' and 'large'
 
-		if (flcut) {
-			// все убрали ?
-			if (vers.lnAltCnt <= 0)
-				set_bad_cell(wc);
-			else
-				CSTR_StoreCollectionUni(wc, &vers);
-		}
-
-		forw:
-		// wc=wc->nextl;
-		wc = CSTR_GetNextRaster(wc, f_letter);
+		fl1 &= tbe;
 	}
 
+	if (fl1 == 0xff) // no bases defined
+	{
+		attr.basflg = above_b1 & CSTR_bs_b1up;
+		if (fl1 & c_df_round)
+			attr.basflg |= CSTR_bs_round;
+		if (cap_shape)
+			attr.basflg |= CSTR_bs_cap;
+	} else {
+		attr.basflg = flt; // agree to 't' type
+		if (fl1 & c_df_round)
+			attr.basflg |= CSTR_bs_round;
+		if (cap_shape)
+			attr.basflg |= CSTR_bs_cap;
+		attr.basflg |= (above_b1 & CSTR_bs_b1up);
+		if (fl2 & c_df_twins) // a non_cutten version had a twin
+		{
+			if ((fl2t & (CSTR_db_b1 | CSTR_db_b2)) != (CSTR_db_b1
+					| CSTR_db_b2))
+			//  b1 or b2  were absent in full list
+			{
+				fl1 &= ~(CSTR_db_b1 | CSTR_db_b2); // forget b1/b2 as defined
+				attr.basflg |= (CSTR_bs_b1a | CSTR_bs_b2a); // agrees to be both b1. b2
+			}
+		}
+		if (fl2 & (CSTR_db_b1 | c_df_b1a))
+			attr.basflg |= CSTR_bs_b1a;
+		if (fl2 & (CSTR_db_b2 | c_df_b2a))
+			attr.basflg |= CSTR_bs_b2a;
+		attr.difflg = attr.difflg | (fl1 & 15);
+		if (flt & (vers.lnAltCnt == 1))
+			attr.basflg |= CSTR_bs_t; // "t-only" version
+	}
+
+	CSTR_SetAttr(wc, &attr);
+
+	if (flcut) {
+		// все убрали ?
+		if (vers.lnAltCnt <= 0)
+			set_bad_cell(wc);
+		else
+			CSTR_StoreCollectionUni(wc, &vers);
+	}
+}
+
+void cut_sunk_let() {
+	CSTR_rast wc = CSTR_GetNextRaster(cell_f(), f_letter);
+
+	while (wc) {
+		cut_sunk_cell(wc);
+		wc = CSTR_GetNextRaster(wc, f_letter);
+	}
 }
 
 int16_t multi_hist(int16_t p) {
@@ -761,15 +760,62 @@ void set_int()
 }
 
 thread_local static uchar fbd, fbs;
-int16_t same_int(CSTR_rast St, uchar dir) {
-	int16_t ch, rb;
+
+// The interval as it was after the last cell that fitted.
+static void save_int() {
+	int_sbs1 = int_bs1;
+	int_sbs2 = int_bs2;
+	int_sbst = int_bst;
+	int_sfbd = int_fbd;
+	int_sfbs = int_fbs;
+	int_smin2 = int_min2;
+	int_smax2 = int_max2;
+	int_smin1 = int_min1;
+	int_smax1 = int_max1;
+	int_smid1 = int_mid1;
+	int_smid2 = int_mid2;
+	int_ssumb1 = int_sumb1;
+	int_ssumb2 = int_sumb2;
+	int_snb1 = int_nb1;
+	int_snb2 = int_nb2;
+	int_snf = int_nf;
+	int_supper = int_upper;
+	int_slower = int_lower;
+	int_sps1 = int_ps1;
+	int_sps2 = int_ps2;
+}
+
+static void restore_int() {
+	int_bs1 = int_sbs1;
+	int_bs2 = int_sbs2;
+	int_bst = int_sbst;
+	int_fbd = int_sfbd;
+	int_fbs = int_sfbs;
+	int_min2 = int_smin2;
+	int_max2 = int_smax2;
+	int_min1 = int_smin1;
+	int_max1 = int_smax1;
+	int_mid1 = int_smid1;
+	int_mid2 = int_smid2;
+	int_sumb1 = int_ssumb1;
+	int_sumb2 = int_ssumb2;
+	int_nb1 = int_snb1;
+	int_nb2 = int_snb2;
+	int_nf = int_snf;
+	int_upper = int_supper;
+	int_lower = int_slower;
+	int_ps1 = int_sps1;
+	int_ps2 = int_sps2;
+	fl_fail = 0;
+}
+
+static int16_t compare_cell(CSTR_rast St, uchar dir) {
+	int16_t ch;
 	CSTR_rast_attr attr;
 
 	CSTR_GetAttr(St, &attr);
-	if (attr.flg & CSTR_f_fict) {
-		rb = 0;
-		goto decide;
-	}
+	if (attr.flg & CSTR_f_fict)
+		return 0;
 	fbd = attr.difflg;
 	fbs = attr.basflg;
 	cur_up = attr.row - bal.minrow - attr.bdiff;
@@ -787,37 +833,20 @@ int16_t same_int(CSTR_rast St, uchar dir) {
 	wrk_ddn = MAX(cur_ddn, int_ddn);
 	if ((attr.flg & CSTR_f_let) && !(attr.difflg & 0x40)) {
 		if (int_fid & CSTR_db_b1) // large initiator
-			rb = comp_Llet(dir, St);
-		else
-			rb = comp_Slet(dir, St);
-	} else {
-		if (int_fid & CSTR_db_b1) // large initiator
-			rb = comp_Lbad(St);
-		else
-			rb = comp_Sbad(St);
+			return comp_Llet(dir, St);
+		return comp_Slet(dir, St);
 	}
-	decide: if ((rb > 0) && (fl_fail == 0)) {
-		int_sbs1 = int_bs1;
-		int_sbs2 = int_bs2;
-		int_sbst = int_bst;
-		int_sfbd = int_fbd;
-		int_sfbs = int_fbs;
-		int_smin2 = int_min2;
-		int_smax2 = int_max2;
-		int_smin1 = int_min1;
-		int_smax1 = int_max1;
-		int_smid1 = int_mid1;
-		int_smid2 = int_mid2;
-		int_ssumb1 = int_sumb1;
-		int_ssumb2 = int_sumb2;
-		int_snb1 = int_nb1;
-		int_snb2 = int_nb2;
-		int_snf = int_nf;
-		int_supper = int_upper;
-		int_slower = int_lower;
-		int_sps1 = int_ps1;
-		int_sps2 = int_ps2;
-	} else
+	if (int_fid & CSTR_db_b1) // large initiator
+		return comp_Lbad(St);
+	return comp_Sbad(St);
+}
+
+int16_t same_int(CSTR_rast St, uchar dir) {
+	const int16_t rb = compare_cell(St, dir);
+
+	if ((rb > 0) && (fl_fail == 0))
+		save_int();
+	else
 		fl_fail = 1;
 	if (rb == 0) // failes
 	{
@@ -828,7 +857,8 @@ int16_t same_int(CSTR_rast St, uchar dir) {
 			else
 				Start_cell = Fail_cell;
 		}
-		goto retstop;
+		restore_int();
+		return 0;
 	}
 	if (rb < 0) {
 		if (int_nf == 0) // start of suspect
@@ -854,27 +884,7 @@ int16_t same_int(CSTR_rast St, uchar dir) {
 				End_cell = Fail_cell;
 			else
 				Start_cell = Fail_cell;
-			retstop: int_bs1 = int_sbs1;
-			int_bs2 = int_sbs2;
-			int_bst = int_sbst;
-			int_fbd = int_sfbd;
-			int_fbs = int_sfbs;
-			int_min2 = int_smin2;
-			int_max2 = int_smax2;
-			int_min1 = int_smin1;
-			int_max1 = int_smax1;
-			int_mid1 = int_smid1;
-			int_mid2 = int_smid2;
-			int_sumb1 = int_ssumb1;
-			int_sumb2 = int_ssumb2;
-			int_nb1 = int_snb1;
-			int_nb2 = int_snb2;
-			int_nf = int_snf;
-			int_upper = int_supper;
-			int_lower = int_slower;
-			int_ps1 = int_sps1;
-			int_ps2 = int_sps2;
-			fl_fail = 0;
+			restore_int();
 			return 0;
 		}
 		return 1; // allow failures not more than 2 in sequence
@@ -902,14 +912,11 @@ static void int_basfin(bas_ln *bc) {
 		if (abs(row - bc->b1) < 2) {
 			sumb1 += row;
 			nsum1++;
-			goto chk4;
-		}
-		if (abs(row - bc->b2) < 2) {
+		} else if (abs(row - bc->b2) < 2) {
 			sumb2 += row;
 			nsum2++;
-			goto chk4;
 		}
-		chk4: CSTR_GetCollectionUni(wc, &vers);
+		CSTR_GetCollectionUni(wc, &vers);
 		fl4 = 0;
 		for (i = 0; i < vers.lnAltCnt; i++) {
 			chr = vers.Alt[i].Liga;
@@ -988,14 +995,12 @@ int16_t comp_Slet(uchar dir, CSTR_rast St) // Small initiator
 				if (int_max2 - cur_up > 3)
 					return -1;
 				int_min2 = cur_up;
-				goto accept_b2;
-			}
-			if (cur_up > int_max2) {
+			} else if (cur_up > int_max2) {
 				if (cur_up - int_min2 > 3)
 					return -1;
 				int_max2 = cur_up;
 			}
-			accept_b2: if (((dir == 1) && (Fail_Ecell == NULL)) || ((dir == 2)
+			if (((dir == 1) && (Fail_Ecell == NULL)) || ((dir == 2)
 					&& (Fail_Scell == NULL))) {
 				attr.bas_acc |= CSTR_ba_b2;
 				int_sumb2 += cur_up;
@@ -1053,14 +1058,12 @@ int16_t comp_Slet(uchar dir, CSTR_rast St) // Small initiator
 			if (int_max1 - cur_up > 3)
 				return -1;
 			int_min1 = cur_up;
-			goto accept_b1;
-		}
-		if (cur_up > int_max1) {
+		} else if (cur_up > int_max1) {
 			if (cur_up - int_min1 > 3)
 				return -1;
 			int_max1 = cur_up;
 		}
-		accept_b1: if (((dir == 1) && (Fail_Ecell == NULL)) || ((dir == 2)
+		if (((dir == 1) && (Fail_Ecell == NULL)) || ((dir == 2)
 				&& (Fail_Scell == NULL))) {
 			int_sumb1 += cur_up;
 			int_nb1++;
@@ -1135,14 +1138,12 @@ int16_t comp_Llet(uchar dir, CSTR_rast St) // Large initiator
 				if (int_max1 - cur_up > 3)
 					return -1;
 				int_min1 = cur_up;
-				goto accept_b1;
-			}
-			if (cur_up > int_max1) {
+			} else if (cur_up > int_max1) {
 				if (cur_up - int_min1 > 3)
 					return -1;
 				int_max1 = cur_up;
 			}
-			accept_b1: if (((dir == 1) && (Fail_Ecell == NULL)) || ((dir == 2)
+			if (((dir == 1) && (Fail_Ecell == NULL)) || ((dir == 2)
 					&& (Fail_Scell == NULL))) {
 				attr.bas_acc |= CSTR_ba_b1;
 				int_sumb1 += cur_up;
@@ -1197,14 +1198,12 @@ int16_t comp_Llet(uchar dir, CSTR_rast St) // Large initiator
 			if (int_max2 - cur_up > 3)
 				return -1;
 			int_min2 = cur_up;
-			goto accept_b2;
-		}
-		if (cur_up > int_max2) {
+		} else if (cur_up > int_max2) {
 			if (cur_up - int_min2 > 3)
 				return -1;
 			int_min2 = cur_up;
 		}
-		accept_b2: if (((dir == 1) && (Fail_Ecell == NULL)) || ((dir == 2)
+		if (((dir == 1) && (Fail_Ecell == NULL)) || ((dir == 2)
 				&& (Fail_Scell == NULL))) {
 			int_sumb2 += cur_up;
 			int_nb2++;
@@ -1271,16 +1270,12 @@ int16_t comp_Sbad(CSTR_rast St) {
 
 	if (abs(cur_up - int_mid2) < 2) // same height
 	{
-		if (attr.bas1 == -128)
-			goto set_to_b2;
-		if (attr.bas1 < (int_mid2 + 2)) {
-			set_to_b2: attr.bas_acc |= CSTR_ba_b2;
+		// IN FUTURE: CHECK AGAINST HISTOGRAMM; now lin eto be not too low
+		if (attr.bas1 == -128 || attr.bas1 < (int_mid2 + 2) || (bal.bbs3 - attr.bas1) < 8) {
+			attr.bas_acc |= CSTR_ba_b2;
 			CSTR_SetAttr(St, &attr);
 			return 1;
 		}
-		// IN FUTURE: CHECK AGAINST HISTOGRAMM; now lin eto be not too low
-		if ((bal.bbs3 - attr.bas1) < 8)
-			goto set_to_b2;
 		return -1; // base inside - stop
 	}
 	if (cur_up > int_mid2)
@@ -1354,137 +1349,141 @@ static void set_basint()
 	}
 	n_again = 0; // OLEG : KNOT for clear cycling
 	oldStart_cell = oldEnd_cell = NULL;
-	again:
-
-	//Paul 12-04-2002
-	if (oldStart_cell == Start_cell && oldEnd_cell == End_cell)
-		return;
-	again2:
-	//
-
 	// search proper place for new interval
-	if ((rb_in.spec_camera || rb_in.line_BL) && n_again && oldStart_cell == Start_cell)
-		return;
-	if (n_again < 0) // OLEG : KNOT for clear cycling 11 apr 2002
-		return;
-	oldStart_cell = Start_cell;
-	oldEnd_cell = End_cell;
-	n_again++;
-
-	CSTR_GetAttr(Start_cell, &attr);
-	//s1  = Start_cell->col;
-	s1 = attr.col;
-
-	CSTR_GetAttr(End_cell, &attr);
-	e1c = attr.col;
-	e1 = e1c + attr.w;
-	if (bal.all_bases[0].endcol == 32000) // 1st interval to be inserted
-	{
-		bn = bal.all_bases;
-		goto insleft;
-	}
-	for (i = 0, bp = NULL, bn = bal.all_bases; i < 30; bp = bn, bn++, i++) {
-		if (bn->endcol == 32000) // insert at right side ?
-			break;
-		if ((s1 >= bn->startcol) && (e1 <= bn->endcol)) // new covered
+	for (bool old_deleted = false;;) {
+		//Paul 12-04-2002
+		if (!old_deleted && oldStart_cell == Start_cell && oldEnd_cell == End_cell)
 			return;
-		if ((s1 <= bn->startcol) && (e1 >= bn->endcol)) // old covered
+		old_deleted = false;
+
+		if ((rb_in.spec_camera || rb_in.line_BL) && n_again && oldStart_cell == Start_cell)
+			return;
+		if (n_again < 0) // OLEG : KNOT for clear cycling 11 apr 2002
+			return;
+		oldStart_cell = Start_cell;
+		oldEnd_cell = End_cell;
+		n_again++;
+
+		CSTR_GetAttr(Start_cell, &attr);
+		//s1  = Start_cell->col;
+		s1 = attr.col;
+
+		CSTR_GetAttr(End_cell, &attr);
+		e1c = attr.col;
+		e1 = e1c + attr.w;
+		if (bal.all_bases[0].endcol == 32000) // 1st interval to be inserted
 		{
-			delete_int(bn);
-			goto again2;
+			bn = bal.all_bases;
+			break;
 		}
-		if (e1 <= bn->endcol)
-			break;
-	}
-	if (bp == NULL)
-		goto chkr; // before 1st interval
-	if (bn->endcol != 32000) // next exists   AL 940405
-	{
-		// AL 940405  check columns, not cells
-		CSTR_GetAttr(bn->c1, &attr);
-		CSTR_GetAttr(CSTR_GetNextRaster(bp->c2, f_letter | CSTR_f_fict), &attrn);
-		//if (bn->c1->col <= bp->c2->nextl->col)    // bp, bn overlap --> new covered
-		if (attr.col <= attrn.col)
-			return;
-	}
-
-	if (bn->endcol != 32000) // our interval between bp,bn
-	{
-		if (dones <= 1)
-			return; // single letter --> forget
-		if (dones == 2) // not too many "new" cells involved
-		{
-			if (int_similar(bp, bn)) // our interval may be a dream
+		for (i = 0, bp = NULL, bn = bal.all_bases; i < 30; bp = bn, bn++, i++) {
+			if (bn->endcol == 32000) // insert at right side ?
+				break;
+			if ((s1 >= bn->startcol) && (e1 <= bn->endcol)) // new covered
+				return;
+			if ((s1 <= bn->startcol) && (e1 >= bn->endcol)) // old covered
 			{
-				if (sticks) // 2 "new" cells; 1 or 2 sticks;
+				delete_int(bn);
+				old_deleted = true;
+				break;
+			}
+			if (e1 <= bn->endcol)
+				break;
+		}
+		if (old_deleted)
+			continue;
+		if (bp != NULL) // not before 1st interval
+		{
+			if (bn->endcol != 32000) // next exists   AL 940405
+			{
+				// AL 940405  check columns, not cells
+				CSTR_GetAttr(bn->c1, &attr);
+				CSTR_GetAttr(CSTR_GetNextRaster(bp->c2, f_letter | CSTR_f_fict), &attrn);
+				//if (bn->c1->col <= bp->c2->nextl->col)    // bp, bn overlap --> new covered
+				if (attr.col <= attrn.col)
 					return;
 			}
-		}
-	}
-	sp = bp->startcol;
 
-	CSTR_GetAttr(bp->c2, &attr);
-	ep = attr.col;
-
-	if (s1 <= ep) // overlaps left side
-	{
-		wc = wcm = CSTR_GetPrevRaster(Start_cell, f_letter | CSTR_f_fict);
-		maxdif = 0;
-		while (1) {
-			wcn = CSTR_GetNextRaster(wc, f_letter | CSTR_f_fict);
-			CSTR_GetAttr(wc, &attr);
-			CSTR_GetAttr(wcn, &attrn);
-			dif = attrn.col - attr.col - attr.w;
-			if (dif > maxdif) {
-				maxdif = dif;
-				wcm = wc;
+			if (bn->endcol != 32000) // our interval between bp,bn
+			{
+				if (dones <= 1)
+					return; // single letter --> forget
+				if (dones == 2) // not too many "new" cells involved
+				{
+					if (int_similar(bp, bn)) // our interval may be a dream
+					{
+						if (sticks) // 2 "new" cells; 1 or 2 sticks;
+							return;
+					}
+				}
 			}
-			if (attrn.col > ep)
-				break;
-			wc = wcn;
-		}
-		bp->c2 = wcm;
-		CSTR_GetAttr(wcm, &attr);
-		bp->endcol = attr.col + attr.w;
-		Start_cell = CSTR_GetNextRaster(wcm, f_letter | CSTR_f_fict);
-		goto again;
-	}
-	chkr: sn = bn->startcol;
-	en = bn->endcol;
-	if (en == 32000) // insert at right side ?
-		goto insleft;
-	if (e1c >= sn) // overlaps right side;
-	{
-		//wc = wcm = bn->c1->prevl;
-		wc = wcm = CSTR_GetPrevRaster(bn->c1, f_letter | CSTR_f_fict);
-		maxdif = 0;
-		while (1) {
-			//wcn = wc->nextl;
-			wcn = CSTR_GetNextRaster(wc, f_letter | CSTR_f_fict);
+			sp = bp->startcol;
 
-			CSTR_GetAttr(wc, &attr);
-			CSTR_GetAttr(wcn, &attrn);
+			CSTR_GetAttr(bp->c2, &attr);
+			ep = attr.col;
 
-			//dif = wcn->col - wc->col - wc->w;
-			dif = attrn.col - attr.col - attr.w;
-
-			if (dif > maxdif) {
-				maxdif = dif;
-				wcm = wc;
+			if (s1 <= ep) // overlaps left side
+			{
+				wc = wcm = CSTR_GetPrevRaster(Start_cell, f_letter | CSTR_f_fict);
+				maxdif = 0;
+				while (1) {
+					wcn = CSTR_GetNextRaster(wc, f_letter | CSTR_f_fict);
+					CSTR_GetAttr(wc, &attr);
+					CSTR_GetAttr(wcn, &attrn);
+					dif = attrn.col - attr.col - attr.w;
+					if (dif > maxdif) {
+						maxdif = dif;
+						wcm = wc;
+					}
+					if (attrn.col > ep)
+						break;
+					wc = wcn;
+				}
+				bp->c2 = wcm;
+				CSTR_GetAttr(wcm, &attr);
+				bp->endcol = attr.col + attr.w;
+				Start_cell = CSTR_GetNextRaster(wcm, f_letter | CSTR_f_fict);
+				continue;
 			}
-			if (attrn.col > e1c)
-				break;
-			wc = wcn;
 		}
-		//wc = wcm->nextl;
-		wc = CSTR_GetNextRaster(wcm, f_letter | CSTR_f_fict);
-		End_cell = wcm;
-		bn->c1 = wc;
-		CSTR_GetAttr(wc, &attr);
-		bn->startcol = attr.col;
-		goto again;
+		sn = bn->startcol;
+		en = bn->endcol;
+		if (en == 32000) // insert at right side ?
+			break;
+		if (e1c >= sn) // overlaps right side;
+		{
+			//wc = wcm = bn->c1->prevl;
+			wc = wcm = CSTR_GetPrevRaster(bn->c1, f_letter | CSTR_f_fict);
+			maxdif = 0;
+			while (1) {
+				//wcn = wc->nextl;
+				wcn = CSTR_GetNextRaster(wc, f_letter | CSTR_f_fict);
+
+				CSTR_GetAttr(wc, &attr);
+				CSTR_GetAttr(wcn, &attrn);
+
+				//dif = wcn->col - wc->col - wc->w;
+				dif = attrn.col - attr.col - attr.w;
+
+				if (dif > maxdif) {
+					maxdif = dif;
+					wcm = wc;
+				}
+				if (attrn.col > e1c)
+					break;
+				wc = wcn;
+			}
+			//wc = wcm->nextl;
+			wc = CSTR_GetNextRaster(wcm, f_letter | CSTR_f_fict);
+			End_cell = wcm;
+			bn->c1 = wc;
+			CSTR_GetAttr(wc, &attr);
+			bn->startcol = attr.col;
+			continue;
+		}
+		break;
 	}
-	insleft: insert_int(bn);
+	insert_int(bn);
 	CSTR_GetAttr(Start_cell, &attr);
 	bn->startcol = attr.col;
 	CSTR_GetAttr(End_cell, &attr);
@@ -1515,12 +1514,10 @@ static void set_basint()
 		bn->b1 = int_smid1;
 		if ((bn->n1 = int_snb1) > 0)
 			bn->fl_def |= CSTR_db_b1;
-		if (int_sbst != -128) // bt accepted -- int_b2 is actual b2
-			goto mkb2;
-		if ((int_sfbd & CSTR_bs_bt) || (int_sbs2 == -128)) // b2 doubtful
+		if (int_sbst == -128 && ((int_sfbd & CSTR_bs_bt) || (int_sbs2 == -128))) // b2 doubtful
 			bn->b2 = ((bn->b1 << 1) + bal.bbs3) / 3;
-		else {
-			mkb2: if ((bn->n2 = int_snb2) > 0)
+		else { // (bt accepted -- int_b2 is actual b2)
+			if ((bn->n2 = int_snb2) > 0)
 				bn->fl_def |= CSTR_db_b2;
 			bn->b2 = int_sbs2;
 		}
@@ -1531,12 +1528,10 @@ static void set_basint()
 		bn->b2 = int_smid2;
 		if ((bn->n2 = int_snb2) > 0)
 			bn->fl_def |= CSTR_db_b2;
-		if (int_sbst != -128) // bt accepted -- int_b1 is actual b1
-			goto mkb1;
-		if ((int_sfbd & CSTR_bs_bt) || (int_sbs1 == -128)) // b1 doubtful
+		if (int_sbst == -128 && ((int_sfbd & CSTR_bs_bt) || (int_sbs1 == -128))) // b1 doubtful
 			bn->b1 = (3* bn ->b2 - bal.bbs3) >> 1;
-		else {
-			mkb1: if ((bn->n1 = int_snb1) > 0)
+		else { // (bt accepted -- int_b1 is actual b1)
+			if ((bn->n1 = int_snb1) > 0)
 				bn->fl_def |= CSTR_db_b1;
 			bn->b1 = int_sbs1;
 		}
@@ -1699,24 +1694,24 @@ int16_t int_caps(bas_ln *bc) {
 		nv = (int16_t) vers.lnAltCnt; // wc->nvers;
 		dsmall = dcap = 0;
 		//if ((v0->let == bad_char) || (nv==0))
-		if (vers.lnAltCnt <= 0)
-			goto forw; // bad cell
-		for (i = 0; i < vers.lnAltCnt; i++) {
-			chr = vers.Alt[i].Liga;
-			if (rb_in.let_linshape[chr] & 8) // NO Cap
-				dsmall++;
-			if (rb_in.let_linshape[chr] & 1) // NO small
-				dcap++;
+		if (vers.lnAltCnt > 0) { // (else bad cell)
+			for (i = 0; i < vers.lnAltCnt; i++) {
+				chr = vers.Alt[i].Liga;
+				if (rb_in.let_linshape[chr] & 8) // NO Cap
+					dsmall++;
+				if (rb_in.let_linshape[chr] & 1) // NO small
+					dcap++;
+			}
+			if (dsmall == nv)
+				smallrq++;
+			if (dcap == nv)
+				capsrq++;
+			if (attr.basflg & CSTR_bs_b1a)
+				capsal++;
+			if (attr.basflg & CSTR_bs_b2a)
+				smallal++;
 		}
-		if (dsmall == nv)
-			smallrq++;
-		if (dcap == nv)
-			capsrq++;
-		if (attr.basflg & CSTR_bs_b1a)
-			capsal++;
-		if (attr.basflg & CSTR_bs_b2a)
-			smallal++;
-		forw: if (wc == bc->c2)
+		if (wc == bc->c2)
 			break;
 		//wc=wc->nextl;
 		wc = CSTR_GetNextRaster(wc, f_letter | CSTR_f_fict);
@@ -1750,24 +1745,24 @@ int16_t int_smalls(bas_ln *bc) {
 		nv = (int16_t) vers.lnAltCnt;
 		dsmall = dcap = 0;
 		//if ((v0->let == bad_char) || (nv==0))
-		if (vers.lnAltCnt <= 0)
-			goto forw; // bad cell
-		for (i = 0; i < vers.lnAltCnt; i++) {
-			chr = vers.Alt[i].Liga;
-			if (rb_in.let_linshape[chr] & 8) // NO Cap
-				dsmall++;
-			if (rb_in.let_linshape[chr] & 1) // NO small
-				dcap++;
+		if (vers.lnAltCnt > 0) { // (else bad cell)
+			for (i = 0; i < vers.lnAltCnt; i++) {
+				chr = vers.Alt[i].Liga;
+				if (rb_in.let_linshape[chr] & 8) // NO Cap
+					dsmall++;
+				if (rb_in.let_linshape[chr] & 1) // NO small
+					dcap++;
+			}
+			if (dsmall == nv)
+				smallrq++;
+			if (dcap == nv)
+				capsrq++;
+			if (attr.basflg & CSTR_bs_b1a)
+				capsal++;
+			if (attr.basflg & CSTR_bs_b2a)
+				smallal++;
 		}
-		if (dsmall == nv)
-			smallrq++;
-		if (dcap == nv)
-			capsrq++;
-		if (attr.basflg & CSTR_bs_b1a)
-			capsal++;
-		if (attr.basflg & CSTR_bs_b2a)
-			smallal++;
-		forw: if (wc == bc->c2)
+		if (wc == bc->c2)
 			break;
 		//wc=wc->nextl;
 		wc = CSTR_GetNextRaster(wc, f_letter | CSTR_f_fict);
@@ -2004,26 +1999,36 @@ void merge_bases(bas_ln *b1, bas_ln *b2) {
 		b1->fl_def |= CSTR_db_b4;
 }
 
-static void make_intpairs() {
-	bas_ln *bc, *bp, *bn, *bmax;
-	CSTR_rast sw, s1, sn;
-	CSTR_rast_attr attr, attr2;
-	int16_t maxi, maxn, Scol, Ecol, i, simfl, pairfl, closfl;
+// The next interval becomes a part of bc (it is not deleted yet).
+static void add_next(bas_ln *bc, const bas_ln *bn) {
+	bc->endcol = bn->endcol;
+	bc->c2 = bn->c2;
+	bc->ncells += bn->ncells;
+	bc->endf = MAX(bc->endf, bn->endf);
+}
 
-	//s1 = cell_f()->nextl;
-	s1 = CSTR_GetNextRaster(cell_f(), f_letter | CSTR_f_fict);
-	//sn = cell_l()->prevl;
-	sn = CSTR_GetPrevRaster(cell_l(), f_letter | CSTR_f_fict);
-	//Scol = cell_f()->next->col;
-	CSTR_GetAttr(CSTR_GetNext(cell_f()), &attr);
-	Scol = attr.col;
-	//Ecol = cell_l()->prev->col + cell_l()->prev->w;
-	CSTR_GetAttr(CSTR_GetPrev(cell_l()), &attr);
-	Ecol = attr.col + attr.w;
+// The previous one does.
+static void add_prev(bas_ln *bc, const bas_ln *bp) {
+	bc->startcol = bp->startcol;
+	bc->c1 = bp->c1;
+	bc->ncells += bp->ncells;
+	bc->startf = MIN(bc->startf, bp->startf);
+}
 
-	for (i = 0, bc = bal.all_bases; i < 30; bc++, i++)
-		bc->fl_ext = 0;
-	again: for (i = 0, bc = bal.all_bases, bal.bs_int_no = 0, maxn = 0; i < 30; bc++, i++) {
+static void drop_int(bas_ln *bp) {
+	delete_int(bp);
+	bal.bs_int_no--;
+}
+
+// Finds the cells of every interval, s1 is the first of the line. Returns the number
+// of the interval that has most of them.
+static int16_t count_ints(CSTR_rast s1) {
+	bas_ln *bc;
+	CSTR_rast sw;
+	CSTR_rast_attr attr;
+	int16_t i, maxi = 0, maxn = 0;
+
+	for (i = 0, bc = bal.all_bases, bal.bs_int_no = 0; i < 30; bc++, i++) {
 		if (bc->endcol == 32000)
 			break;
 		bc->ncells = 0;
@@ -2065,325 +2070,310 @@ static void make_intpairs() {
 				bc->endf = bc->endcol;
 		}
 		if (bc->ncells > maxn) {
-			bmax = bc;
 			maxn = bc->ncells;
 			maxi = i;
 		}
 	}
-	if (bal.bs_int_no <= 1)
-		goto all_done;
+	return maxi;
+}
 
-	// try to eat everybody by max
-	bc = bmax;
-	again_m0: if (bal.bs_int_no <= 1)
-		goto all_done;
-	if (maxi > 0) {
-		int16_t intsim;
-		bp = bc - 1;
-		if (((intsim = int_similar(bc, bp)) != 0) || // not to eat close intrvl "blindly" but when b2==b1 only
-				(((bc->startcol - bp->endcol) < 4) && int_covered(bp, bc, 0, 1))) {
-			bc->startcol = bp->startcol;
-			bc->c1 = bp->c1;
-			bc->ncells += bp->ncells;
-			bc->startf = MIN(bc->startf, bp->startf);
-			if (intsim)
-				merge_bases(bc, bp);
-			else
-				merge_b4(bc, bp);
-			delete_int(bp);
-			maxi--;
-			bmax--;
-			bc--;
-			bal.bs_int_no--;
-			goto again_m0;
-		}
-	}
-	again_mm: if (bal.bs_int_no <= 1)
-		goto all_done;
-	if (maxi < (bal.bs_int_no - 1)) {
-		int16_t intsim;
-		bn = bc + 1;
-		if (((intsim = int_similar(bc, bn)) != 0) || // not to eat close intvl blindly
-				(((bn->startcol - bc->endcol) < 4) && int_covered(bn, bc, 0, 1))) {
-			bc->endcol = bn->endcol;
-			bc->c2 = bn->c2;
-			bc->ncells += bn->ncells;
-			bc->endf = MAX(bc->endf, bn->endf);
-			bal.bs_int_no--;
-			if (intsim)
-				merge_bases(bc, bn);
-			else
-				merge_b4(bc, bn);
-			delete_int(bn);
-			goto again_mm;
-		}
-	}
+// The largest interval eats its neighbours.
+static void join_to_max(int16_t maxi) {
+	bas_ln *bc = &bal.all_bases[maxi];
+	int16_t intsim;
 
-	again_tripples: for (i = 0, bc = &bal.all_bases[1], bn = bc + 1, bp = bc - 1; i
+	while (bal.bs_int_no > 1 && maxi > 0) {
+		bas_ln *bp = bc - 1;
+		if (((intsim = int_similar(bc, bp)) == 0) && // not to eat close intrvl "blindly" but when b2==b1 only
+				!(((bc->startcol - bp->endcol) < 4) && int_covered(bp, bc, 0, 1)))
+			break;
+		add_prev(bc, bp);
+		if (intsim)
+			merge_bases(bc, bp);
+		else
+			merge_b4(bc, bp);
+		drop_int(bp);
+		maxi--;
+		bc--;
+	}
+	while (bal.bs_int_no > 1 && maxi < (bal.bs_int_no - 1)) {
+		bas_ln *bn = bc + 1;
+		if (((intsim = int_similar(bc, bn)) == 0) && // not to eat close intvl blindly
+				!(((bn->startcol - bc->endcol) < 4) && int_covered(bn, bc, 0, 1)))
+			break;
+		add_next(bc, bn);
+		if (intsim)
+			merge_bases(bc, bn);
+		else
+			merge_b4(bc, bn);
+		drop_int(bn);
+	}
+}
+
+// Joins the first three neighbours that can be joined; false: there are none.
+static bool join_triple() {
+	bas_ln *bc, *bp, *bn;
+	int16_t i;
+
+	for (i = 0, bc = &bal.all_bases[1], bn = bc + 1, bp = bc - 1; i
 			< bal.bs_int_no - 2; bp++, bc++, bn++, i++) {
-		if (int_dream(bp, bc, bn)) // similar bn, bp; bc fits
+		const bool dream = int_dream(bp, bc, bn); // similar bn, bp; bc fits
+		if (dream || int_dream2(bp, bc, bn)) // similar bn, bp by BS2; bc fits
 		{
-			bp->endcol = bn->endcol;
-			bp->ncells += bn->ncells;
-			bp->ncells += bc->ncells;
-			bp->endf = MAX(bp->endf, bn->endf);
-			bp->endf = MAX(bp->endf, bc->endf);
+			add_next(bp, bc);
+			add_next(bp, bn);
 			bp->startf = MIN(bp->startf, bn->startf);
 			bp->startf = MIN(bp->startf, bc->startf);
-			bal.bs_int_no -= 2;
-			bp->c2 = bn->c2; // AL 940318
-			merge_bases(bp, bn);
-			delete_int(bc);
-			delete_int(bc); // 'bn' came to 'bc' position
-			goto again_tripples;
-		}
-		if (int_dream2(bp, bc, bn)) // similar bn, bp by BS2; bc fits
-		{
-			bp->endcol = bn->endcol;
-			bp->ncells += bn->ncells;
-			bp->ncells += bc->ncells;
-			bp->endf = MAX(bp->endf, bn->endf);
-			bp->endf = MAX(bp->endf, bc->endf);
-			bp->startf = MIN(bp->startf, bn->startf);
-			bp->startf = MIN(bp->startf, bc->startf);
-			bp->c2 = bn->c2; // AL 940318
-			bal.bs_int_no -= 2;
-			merge_bas1(bp, bn);
-			delete_int(bc);
-			delete_int(bc); // 'bn' came to 'bc' position
-			goto again_tripples;
+			if (dream)
+				merge_bases(bp, bn);
+			else
+				merge_bas1(bp, bn);
+			drop_int(bc);
+			drop_int(bc); // 'bn' came to 'bc' position
+			return true;
 		}
 		if (int_covered(bc, bp, 0, 0)) {
-			bp->endcol = bc->endcol;
-			bp->ncells += bc->ncells;
-			bp->endf = MAX(bp->endf, bc->endf);
-			bp->c2 = bc->c2; // AL 940318
-			bal.bs_int_no--;
+			add_next(bp, bc);
 			merge_b4(bp, bc);
-			delete_int(bc); // 'bn' comes to 'bc' position
-			goto again_tripples;
+			drop_int(bc); // 'bn' comes to 'bc' position
+			return true;
 		}
 		if (int_covered(bc, bn, 0, 0)) {
 			bn->startcol = bc->startcol;
 			bn->ncells += bc->ncells;
 			bp->startf = MIN(bp->startf, bc->startf);
 			bn->c1 = bc->c1; // AL 940318
-			bal.bs_int_no--;
 			merge_b4(bn, bc);
-			delete_int(bc); // 'bn' comes to 'bc' position
-			goto again_tripples;
+			drop_int(bc); // 'bn' comes to 'bc' position
+			return true;
 		}
 	}
+	return false;
+}
 
-	again_sims: pairfl = 0;
-	if (bal.bs_int_no <= 1)
-		goto all_done;
-	bc = bal.all_bases;
-	bn = bc + 1;
-	if (int_similar(bc, bn)) {
-		bc->c2 = bn->c2;
-		bc->endcol = bn->endcol;
-		bc->ncells += bn->ncells;
-		bc->endf = MAX(bc->endf, bn->endf);
-		merge_bases(bc, bn);
-		delete_int(bn);
-		bal.bs_int_no--;
-		goto again_sims;
-	}
+// Joins the first intervals; what is left begins with s1, the first cell of the line.
+static void join_first(CSTR_rast s1) {
+	bas_ln *const bc = bal.all_bases, *const bn = bc + 1;
+	CSTR_rast_attr attr;
 
-	closfl = ((bn->startcol - bc->endcol) < 4) ? 1 : 0;
-	if (int_covered(bc, bn, 1, closfl)) {
-		bn->startcol = bc->startcol;
-		bn->ncells += bc->ncells;
-		bn->c1 = bc->c1;
-		bn->startf = MIN(bc->startf, bn->startf);
-		merge_b4(bn, bc);
-		delete_int(bc);
-		bal.bs_int_no--;
-		goto again_sims;
-	}
+	while (bal.bs_int_no > 1) {
+		if (int_similar(bc, bn)) {
+			add_next(bc, bn);
+			merge_bases(bc, bn);
+			drop_int(bn);
+			continue;
+		}
+		if (int_covered(bc, bn, 1, ((bn->startcol - bc->endcol) < 4) ? 1 : 0)) {
+			add_prev(bn, bc);
+			merge_b4(bn, bc);
+			drop_int(bc);
+			continue;
+		}
 
-	CSTR_GetAttr(s1, &attr);
-	if (attr.col < bc->startcol) // dead part exists at start of line
-	{
-		bc->startcol = attr.col;
-		bc->fl_ext |= 2; // AL 940405
-		bc->c1 = s1; // same, later
+		CSTR_GetAttr(s1, &attr);
+		if (attr.col < bc->startcol) // dead part exists at start of line
+		{
+			bc->startcol = attr.col;
+			bc->fl_ext |= 2; // AL 940405
+			bc->c1 = s1; // same, later
+		}
+		return;
 	}
+}
 
-	again_sime: if (bal.bs_int_no <= 1)
-		goto all_done;
-	bc = &bal.all_bases[bal.bs_int_no - 1];
-	bp = bc - 1;
-	if (int_similar(bc, bp)) {
-		bc->ncells += bp->ncells;
-		bc->startcol = bp->startcol;
-		bc->c1 = bp->c1;
-		bc->startf = MIN(bc->startf, bp->startf);
-		merge_bases(bc, bp);
-		delete_int(bp);
-		bal.bs_int_no--;
-		goto again_sime;
-	}
-	closfl = ((bc->startcol - bp->endcol) < 4) ? 1 : 0;
-	if (int_covered(bc, bp, 2, closfl)) {
-		bp->endcol = bc->endcol;
-		bp->ncells += bc->ncells;
-		bp->c2 = bc->c2;
-		bp->endf = MAX(bc->endf, bp->endf);
-		merge_b4(bp, bc);
-		delete_int(bc);
-		bal.bs_int_no--;
-		goto again_sime;
-	}
+// Joins the last intervals; what is left ends with sn, the last cell of the line.
+static void join_last(CSTR_rast sn) {
+	CSTR_rast_attr attr;
 
-	CSTR_GetAttr(sn, &attr);
-	if (attr.col + attr.w > bc->endcol) // dead part exists at end of line
-	{
-		bc->endcol = attr.col + attr.w;
-		bc->fl_ext |= 1; // AL 940405
-		bc->c2 = sn; // same, later
+	while (bal.bs_int_no > 1) {
+		bas_ln *const bc = &bal.all_bases[bal.bs_int_no - 1], *const bp = bc - 1;
+		if (int_similar(bc, bp)) {
+			add_prev(bc, bp);
+			merge_bases(bc, bp);
+			drop_int(bp);
+			continue;
+		}
+		if (int_covered(bc, bp, 2, ((bc->startcol - bp->endcol) < 4) ? 1 : 0)) {
+			add_next(bp, bc);
+			merge_b4(bp, bc);
+			drop_int(bc);
+			continue;
+		}
+
+		CSTR_GetAttr(sn, &attr);
+		if (attr.col + attr.w > bc->endcol) // dead part exists at end of line
+		{
+			bc->endcol = attr.col + attr.w;
+			bc->fl_ext |= 1; // AL 940405
+			bc->c2 = sn; // same, later
+		}
+		return;
 	}
-	again_dead: if (bal.bs_int_no <= 1)
-		goto all_done;
-	for (i = 0, bc = bal.all_bases, bn = bc + 1; i < bal.bs_int_no - 1; bc++, bn++, i++) {
+}
+
+// Looks for cells between intervals. Joins similar intervals around them; true: one
+// was extended over them, and the cells of all are to be found again.
+static bool extend_to_gap() {
+	bas_ln *bc, *bn;
+	CSTR_rast_attr attr, attr2;
+	int16_t i;
+
+	for (i = 0, bc = bal.all_bases, bn = bc + 1; i < bal.bs_int_no - 1;) {
 		// AL 940405  check columns, not cells
-		// old if was:  if (bn->c1 != bc->c2->nextl)  // dead zone exists
 		CSTR_GetAttr(bn->c1, &attr);
 		CSTR_GetAttr(CSTR_GetNextRaster(bc->c2, f_letter | CSTR_f_fict), &attr2);
-		//if (bn->c1->col > bc->c2->nextl->col)
-		if (attr.col > attr2.col)
-		////  try to analyze dead zone's boxes
-		{
-			if (int_similar(bc, bn)) {
-				bc->endcol = bn->endcol;
-				bc->endf = MAX(bc->endf, bn->endf);
-				bc->c2 = bn->c2;
-				bc->ncells += bn->ncells;
-				bal.bs_int_no--;
-				merge_bases(bc, bn);
-				delete_int(bn);
-				goto again_dead;
-			}
-			if (bc->endf > bc->endcol) // current extendable to right
-			{
-				bc->endf = bc->endcol = MIN(bc->endf, bn->startcol);
-				bc ->fl_ext |= 1;
-				goto again;
-			}
-			if (bn->startf < bn->startcol) // next extendable to left
-			{
-				bn->startf = bn->startcol = MAX(bn->startf, bc->endcol);
-				bn ->fl_ext |= 2;
-				goto again;
-			}
-			bc->endf = bc->endcol = bn->startcol;
-			goto again;
+		if (attr.col <= attr2.col) {
+			bc++, bn++, i++;
+			continue;
 		}
+		////  try to analyze dead zone's boxes
+		if (int_similar(bc, bn)) {
+			add_next(bc, bn);
+			merge_bases(bc, bn);
+			drop_int(bn);
+			// from the first one again
+			i = 0, bc = bal.all_bases, bn = bc + 1;
+			continue;
+		}
+		if (bc->endf > bc->endcol) // current extendable to right
+		{
+			bc->endf = bc->endcol = MIN(bc->endf, bn->startcol);
+			bc ->fl_ext |= 1;
+		} else if (bn->startf < bn->startcol) // next extendable to left
+		{
+			bn->startf = bn->startcol = MAX(bn->startf, bc->endcol);
+			bn ->fl_ext |= 2;
+		} else
+			bc->endf = bc->endcol = bn->startcol;
+		return true;
 	}
+	return false;
+}
 
-	goto pairs_loop;
-	again_pairs: pairfl = 1;
-	pairs_loop: if (bal.bs_int_no <= 1)
-		goto all_done;
+// Joins the first two neighbours with the same bases; false: there are none.
+static bool join_pair() {
+	bas_ln *bc, *bn;
+	int16_t i, simfl;
+
 	for (i = 0, bc = bal.all_bases, bn = bc + 1; i < bal.bs_int_no - 1; bc++, bn++, i++) {
 		if (int_similar(bc, bn)) {
-			bc->endcol = bn->endcol;
-			bc->endf = MAX(bc->endf, bn->endf);
-			bc->c2 = bn->c2;
-			bc->ncells += bn->ncells;
+			add_next(bc, bn);
 			merge_bases(bc, bn);
-			delete_int(bn);
-			bal.bs_int_no--;
-			goto again_pairs;
-		}
-		if (int_sim_base2(bc, bn)) {
-			bc->endcol = bn->endcol;
-			bc->endf = MAX(bc->endf, bn->endf);
-			bc->c2 = bn->c2;
-			bc->ncells += bn->ncells;
+		} else if (int_sim_base2(bc, bn)) {
+			add_next(bc, bn);
 			merge_bas1(bc, bn);
-			delete_int(bn);
-			bal.bs_int_no--;
-			goto again_pairs;
-		}
-		if ((simfl = int_sim_base1(bc, bn)) != 0) {
-			bc->endcol = bn->endcol;
-			bc->endf = MAX(bc->endf, bn->endf);
-			bc->c2 = bn->c2;
-			bc->ncells += bn->ncells;
+		} else if ((simfl = int_sim_base1(bc, bn)) != 0) {
+			add_next(bc, bn);
 			if ((simfl == 1) && (bn->n2 >= 2)) {
 				bc->b2 = bn->b2;
 				if ((bc->n2 = bn->n2) > 0)
 					bc->fl_def |= CSTR_db_b2;
 			}
 			merge_b4(bc, bn);
-			delete_int(bn);
-			bal.bs_int_no--;
-			goto again_pairs;
-		}
+		} else
+			continue;
+		drop_int(bn);
+		return true;
 	}
-	if (pairfl)
-		goto again_sims;
+	return false;
+}
+
+// Joins the intervals of a single cell to their neighbours.
+static void join_singles() {
+	bas_ln *bc, *bp, *bn;
+	int16_t i;
+
 	if (bal.bs_int_no <= 1)
-		goto all_done;
+		return;
 	bc = bal.all_bases;
 	bn = bc + 1;
 	if ((bc->ncells == 1) && (bn->ncells > 2)) {
 		if (int_smalls(bc) // small single - take it
 				|| (bn->startcol - bc->endcol < 4) // cap - if close
 		) {
-			bn->startcol = bc->startcol;
-			bn->ncells += 1;
-			bn->c1 = bc->c1;
-			bn->startf = MIN(bc->startf, bn->startf);
+			add_prev(bn, bc);
 			merge_b4(bn, bc);
-			delete_int(bc);
-			bal.bs_int_no--;
+			drop_int(bc);
 		}
 	}
 	if (bal.bs_int_no <= 1)
-		goto all_done;
+		return;
 	bc = &bal.all_bases[bal.bs_int_no - 1];
 	bp = bc - 1;
 	if ((bc->ncells == 1) && (bp->ncells > 2)) {
 		if (int_smalls(bc) // small single - take it
 				|| (bc->startcol - bp->endcol < 4) // cap - if close
 		) {
-			bp->endcol = bc->endcol;
-			bp->ncells += bc->ncells;
-			bp->c2 = bc->c2;
-			bp->endf = MAX(bc->endf, bp->endf);
+			add_next(bp, bc);
 			merge_b4(bp, bc);
-			delete_int(bc);
-			bal.bs_int_no--;
+			drop_int(bc);
 		}
 	}
-	again_trisingl: for (i = 0, bc = &bal.all_bases[1], bn = bc + 1, bp = bc - 1; i
-			< bal.bs_int_no - 2; bp++, bc++, bn++, i++) {
-		if (bc->ncells == 1) {
-			if ((bn->startcol - bc->endcol) > (bc->startcol - bp->endcol)) {
-				bp->endcol = bc->endcol;
-				bp->ncells += bc->ncells;
-				bp->c2 = bc->c2;
-				bp->endf = MAX(bc->endf, bp->endf);
-				merge_b4(bp, bc);
-				delete_int(bc);
-				bal.bs_int_no--;
-				goto again_trisingl;
-			} else {
-				bn->startcol = bc->startcol;
-				bn->ncells += 1;
-				bn->c1 = bc->c1;
-				bn->startf = MIN(bc->startf, bn->startf);
-				merge_b4(bn, bc);
-				delete_int(bc);
-				bal.bs_int_no--;
-			}
+	for (i = 1; i < bal.bs_int_no - 1;) {
+		bc = &bal.all_bases[i];
+		bn = bc + 1;
+		bp = bc - 1;
+		if (bc->ncells != 1) {
+			i++;
+			continue;
+		}
+		if ((bn->startcol - bc->endcol) > (bc->startcol - bp->endcol)) {
+			add_next(bp, bc);
+			merge_b4(bp, bc);
+			drop_int(bc);
+			i = 1; // from the first one again
+		} else {
+			add_prev(bn, bc);
+			merge_b4(bn, bc);
+			drop_int(bc);
+			i++;
 		}
 	}
+}
 
-	all_done: if (bal.bs_int_no == 0)
+// Joins the intervals of the line while there is what to join.
+static void join_ints(CSTR_rast s1, CSTR_rast sn) {
+	bool joined, extended;
+
+	do {
+		join_to_max(count_ints(s1));
+		while (join_triple())
+			;
+		do {
+			join_first(s1);
+			join_last(sn);
+			extended = extend_to_gap();
+			joined = false;
+			while (!extended && join_pair())
+				joined = true;
+		} while (joined && bal.bs_int_no > 1);
+	} while (extended);
+	join_singles();
+}
+
+static void make_intpairs() {
+	bas_ln *bc;
+	CSTR_rast s1, sn;
+	CSTR_rast_attr attr;
+	int16_t Scol, Ecol, i;
+
+	//s1 = cell_f()->nextl;
+	s1 = CSTR_GetNextRaster(cell_f(), f_letter | CSTR_f_fict);
+	//sn = cell_l()->prevl;
+	sn = CSTR_GetPrevRaster(cell_l(), f_letter | CSTR_f_fict);
+	//Scol = cell_f()->next->col;
+	CSTR_GetAttr(CSTR_GetNext(cell_f()), &attr);
+	Scol = attr.col;
+	//Ecol = cell_l()->prev->col + cell_l()->prev->w;
+	CSTR_GetAttr(CSTR_GetPrev(cell_l()), &attr);
+	Ecol = attr.col + attr.w;
+
+	for (i = 0, bc = bal.all_bases; i < 30; bc++, i++)
+		bc->fl_ext = 0;
+
+	join_ints(s1, sn);
+
+	if (bal.bs_int_no == 0)
 		bal.bs_int_no = 1;
 	else
 		bal.all_bases[0].startcol = Scol;

@@ -352,6 +352,48 @@ static void test_dust(void) // int16_t arg)
 	glsnap('d', cell_f()->next, "discrim by dust");
 }
 
+static int bases_known() {
+	bal.bbs0 = bal.min_crow;
+	return 1;
+}
+
+// The bases of a line whose first ones are known, with its dust.
+static int refine_bases(CSTR_line ln) {
+	CSTR_rast C;
+
+	for (int riter1 = 0; riter1 < 3; riter1++) {
+		bal.trans_total = bal.forbiset;
+		bal.hist_done = 0;
+
+		//  old version - add dust from lin_str (riter1==0),
+		//   now - only check dust-letter
+		test_dust();
+
+		//   if (cell_f()->nextl->next == NULL)
+		if (!CSTR_GetNextRaster(cell_f(), f_letter))
+			return bases_known(); // line emptied
+
+		// найти-уточнить наклон nIncline
+		nIncline = rb_in.RSTR_skew_corr(ln, 2);
+
+		C = cell_f();
+		//   while (C && C->next && (C=C->next)->next != NULL)            //AK add c/g 06.03.98
+		for (C = CSTR_GetNext(C); C; C = CSTR_GetNext(C))
+			ideal_rc(C);
+
+		if (!bal.trans_total)
+			break;
+
+		if (bal.fl_artifact > 1)
+			break;
+
+		// уточнить БЛ
+		defbas(0);
+	}
+
+	return bases_known();
+}
+
 //////////////
 // черновое определение БЛ
 //
@@ -363,8 +405,6 @@ static void test_dust(void) // int16_t arg)
 // Вход ln, 2
 //
 static int basedraft(CSTR_line ln, uchar isDust) {
-	// char riter1, riter0;
-	int riter1;
 	int16_t i;
 	CSTR_rast C;
 
@@ -392,10 +432,8 @@ static int basedraft(CSTR_line ln, uchar isDust) {
 
 	bal.dust_in = isDust ? 1 : 0;
 
-	//  riter0=2;
-
 	if (isDust > 1)
-		goto mainCircle;
+		return refine_bases(ln);
 
 	if (isDust) // второй проход - уже с дустом
 	{
@@ -408,7 +446,7 @@ static int basedraft(CSTR_line ln, uchar isDust) {
 
 		//   if (cell_f()->nextl->next == NULL)
 		if (!CSTR_GetNextRaster(cell_f(), f_letter))
-			goto drfin; // line emptied
+			return bases_known(); // line emptied
 
 		// найти-уточнить наклон nIncline ; второй параметр 1 - если по cell!
 		nIncline = rb_in.RSTR_skew_corr(ln, 2);
@@ -419,15 +457,9 @@ static int basedraft(CSTR_line ln, uchar isDust) {
 			ideal_rc(C);
 
 		if (!bal.trans_total)
-			goto drfin;
-		//	   break;
-		//   if (riter0)
-		//	   goto again_for_dust;
+			return bases_known();
 	}
 
-	//again_for_dust:
-
-	//  riter0--;
 	bal.let_to_dust = 0;
 	bal.diff_curv = 0;
 	bal.change_vote = 0;
@@ -465,45 +497,6 @@ static int basedraft(CSTR_line ln, uchar isDust) {
 	return 0; // вернемся за дустом -
 	// какие-то БЛ уже есть, можно точнее
 	// определить точки i, j  и т.п.
-
-
-	mainCircle: for (riter1 = 0; riter1 < 3; riter1++) {
-		bal.trans_total = bal.forbiset;
-		bal.hist_done = 0;
-
-		//  old version - add dust from lin_str (riter1==0),
-		//   now - only check dust-letter
-		test_dust();
-
-		//   if (cell_f()->nextl->next == NULL)
-		if (!CSTR_GetNextRaster(cell_f(), f_letter))
-			goto drfin; // line emptied
-
-
-		// найти-уточнить наклон nIncline
-		nIncline = rb_in.RSTR_skew_corr(ln, 2);
-
-		C = cell_f();
-		//   while (C && C->next && (C=C->next)->next != NULL)            //AK add c/g 06.03.98
-		for (C = CSTR_GetNext(C); C; C = CSTR_GetNext(C))
-			ideal_rc(C);
-
-		if (!bal.trans_total)
-			break;
-		//   if (riter0)
-		//	   goto again_for_dust;
-
-		if (bal.fl_artifact > 1)
-			break;
-
-		// уточнить БЛ
-		defbas(0);
-	}
-
-	drfin: 
-	bal.bbs0 = bal.min_crow;
-
-	return 1;
 }
 //////////////////////
 static void GetRstrGlobals(BAL_RSTR_GLOBALS *rstrGlob) {

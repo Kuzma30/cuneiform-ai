@@ -791,19 +791,24 @@ int16_t GetPsFromHeights(void) {
 	CSTR_rast_attr attr;
 	UniVersions vers;
 
-	int16_t BPs, cDefs, i, max1, max2, ind1, ind2, peak2, h_size, b_top, n_sunk,
+	int16_t cDefs, i, max1, max2, ind1, ind2, peak2, h_size, b_top, n_sunk,
 			b1_or_b2_rong;
 	int16_t Hh[RASTER_MAX_HEIGHT * 2] = { 0 };
 
 	bstat.HIST_STATISTIC = 0;
 
-	cDefs = BPs = peak2 = n_sunk = 0;
+	cDefs = peak2 = n_sunk = 0;
 	h_size = RASTER_MAX_HEIGHT * 2;
 
 	if (bal.Ns1 && bal.Ns2)
 		b1_or_b2_rong = (abs(bal.bbs1 - bal.bbs2) > 3) ? FALSE : TRUE;
 	else
 		b1_or_b2_rong = FALSE;
+
+	auto by_heights = [](int16_t ps) {
+		bstat.HIST_STATISTIC = 1;
+		return ps;
+	};
 
 	c = cell_f();
 	//  while( (c=c->nextl)->nextl )
@@ -891,9 +896,8 @@ int16_t GetPsFromHeights(void) {
 		peak2 = 1;
 
 	if (max2 > 3 && peak2) {
-		BPs = MIN(ind1, ind2);
 		bal.bbs1 = bal.bbs3 - MAX(ind1, ind2);
-		goto ret;
+		return by_heights(MIN(ind1, ind2));
 	} // two peaks
 
 
@@ -901,65 +905,43 @@ int16_t GetPsFromHeights(void) {
 		int16_t TPs, ds;
 		TPs = def_upper_side(); // check tops
 		ds = (peak2 && ind2 < ind1) ? ind2 : ind1;
-		if (TPs > 0 && abs(TPs - ds) < 3) {
-			BPs = ds;
-			goto ret;
-		}
+		if (TPs > 0 && abs(TPs - ds) < 3)
+			return by_heights(ds);
 	}
 
 	if (b1_or_b2_rong == FALSE) {
 		if (bal.Ns2 > 0 && bal.Ns2 >= bal.Ns1) {
 			int16_t BS2 = bal.bbs3 - bal.bbs2;
-			if (abs(ind1 - BS2) < 3) {
-				BPs = ind1;
-				goto ret;
-			} else if (peak2 && abs(ind2 - BS2) < 3) {
-				BPs = ind2;
-				goto ret;
-			}
+			if (abs(ind1 - BS2) < 3)
+				return by_heights(ind1);
+			if (peak2 && abs(ind2 - BS2) < 3)
+				return by_heights(ind2);
 		}
 		if (bal.Ns1 > 0) {
 			int16_t BS1 = bal.bbs3 - bal.bbs1;
-			if (abs(ind1 - BS1) < 3) {
-				BPs = -ind1;
-				goto ret;
-			} else if (peak2 && abs(ind2 - BS1) < 3) {
-				BPs = -ind2;
-				goto ret;
-			}
+			if (abs(ind1 - BS1) < 3)
+				return by_heights(-ind1);
+			if (peak2 && abs(ind2 - BS1) < 3)
+				return by_heights(-ind2);
 		}
 	} // if b1 or b2 not rong
 
-	if (peak2 && ind1 < ind2) {
-		BPs = ind1;
-		goto ret;
-	}
-	if (!peak2 && n_sunk > 0) {
-		BPs = ind1;
-		goto ret;
-	}
+	if (peak2 && ind1 < ind2)
+		return by_heights(ind1);
+	if (!peak2 && n_sunk > 0)
+		return by_heights(ind1);
 
-	if ((i = setup_let_case(ind1))) {
-		if (i == 1)
-			BPs = -ind1;
-		if (i == 2)
-			BPs = ind1;
-		goto ret;
-	}
+	if ((i = setup_let_case(ind1)))
+		return by_heights(i == 1 ? -ind1 : i == 2 ? ind1 : 0);
 
-	if (peak2 && ind2 < ind1) {
-		BPs = -ind1;
-		goto ret;
-	}
+	if (peak2 && ind2 < ind1)
+		return by_heights(-ind1);
 
 	// default :
 	//           H > 30 : caps letters
 	//           else   : small
 	bstat.HIST_STATISTIC = 2;
 	return (ind1 > 30) ? (-ind1) : ind1;
-
-	ret: bstat.HIST_STATISTIC = 1;
-	return BPs;
 }
 
 ////////////////
