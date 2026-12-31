@@ -278,7 +278,7 @@ static Bool32 RecognizeStringsPass1(void)
 	return rc;
 }
 //////////////////////////////////////////
-static Bool32 RecognizeStringsPass2()
+static Bool32 RecognizeStringsPass2(Pass2Helpers &helpers)
 {
 	Bool32 rc = TRUE;
 	// рапознавание строк
@@ -289,7 +289,7 @@ static Bool32 RecognizeStringsPass2()
 	if(!ProgressStep(2,GetResourceString(IDS_PRG_RECOG2),0))
 		rc = FALSE;
 	if(rc)
-		rc = ReadLinesPass2();
+		rc = helpers.readLines();
 	// The reading told to end here too: the next page is not to find this one's fonts
 	if(!RSTR_EndPage(puma_pg.hCPAGE) && rc)
 	{
@@ -497,6 +497,8 @@ Bool32 Recognize()
                         }
 
                     }
+					Pass2Helpers helpers;
+					helpers.prepare();
 					rc = RecognizeStringsPass1();
 					RestorePRGTIME( prev );
 					if(rc)
@@ -540,7 +542,7 @@ Bool32 Recognize()
 						{
 							PRGTIME prev = StorePRGTIME(60, 85);
 
-							rc = RecognizeStringsPass2();
+							rc = RecognizeStringsPass2(helpers);
 
 							RestorePRGTIME( prev );
 						}

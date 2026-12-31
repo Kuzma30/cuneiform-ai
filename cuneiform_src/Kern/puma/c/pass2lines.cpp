@@ -13,6 +13,10 @@ one it left. A line read from the state that is found here, when its turn comes,
 is what would have been read here, and is taken; any other is read here again.
 So the result does not depend on the number of threads, on their speed, or on
 one of them failing. A part no one has begun when its turn comes is read here.
+
+To make a recognizer takes longer than to read a few lines, so the threads are
+started before the first pass (Pass2Helpers::prepare), wait for what it learns,
+and end while the page goes on.
 */
 
 #include <string.h>
@@ -40,18 +44,26 @@ struct Line
 	int number;
 };
 
-// The lines the second pass reads, in their order.
-std::vector<Line> linesToRead()
+int lettersOf(CSTR_line l)
+{
+	int n = 0;
+	for(CSTR_rast r = CSTR_GetNext(CSTR_GetFirstRaster(l)); r; r = CSTR_GetNext(r))
+		n++;
+	return n;
+}
+
+// The lines the second pass reads, in their order. Before the first pass (begun:
+// false) they have no letters yet, but the pieces the letters are made of.
+std::vector<Line> linesToRead(bool begun)
 {
 	std::vector<Line> lines;
 	const int count = CSTR_GetMaxNumber();
 	for(int i = 1; i <= count; i++)
 	{
 		Line l = {CSTR_GetLineHandle(i, CSTR_LINVERS_MAIN), CSTR_GetLineHandle(i, CSTR_LINVERS_MAINOUT), 0, i};
-		if(!l.in || !l.out)
+		if(!l.in || (begun && !l.out))
 			continue;
-		for(CSTR_rast r = CSTR_GetNext(CSTR_GetFirstRaster(l.out)); r; r = CSTR_GetNext(r))
-			l.weight++;
+		l.weight = lettersOf(begun ? l.out : l.in);
 		lines.push_back(l);
 	}
 	return lines;
@@ -114,6 +126,7 @@ struct Work
 	PumaOptions options;
 	std::string userDictionary;	// (options has the caller's pointer)
 	PAGEINFO page;
+	// what follows is set when the first pass has ended (ready)
 	std::vector<uchar> learnt;
 	std::vector<LineGiven> given;
 	std::vector<Part> parts;
@@ -122,6 +135,7 @@ struct Work
 	std::condition_variable changed;
 	std::vector<bool> begun;	// parts
 	std::vector<LineRead> lines;
+	bool ready = false;
 	bool stop = false;
 	bool left_behind = false;	// the page went on without its threads
 	int wanted = 0;		// threads to start
@@ -145,6 +159,18 @@ struct Work
 		const bool mine = !begun[p];
 		begun[p] = true;
 		return mine;
+	}
+	bool isReady()
+	{
+		std::lock_guard<std::mutex> hold(lock);
+		return ready;
+	}
+	// Waits for the end of the first pass. False: the thread is not needed.
+	bool waitReady()
+	{
+		std::unique_lock<std::mutex> hold(lock);
+		changed.wait(hold, [&] { return ready || stop; });
+		return !stop;
 	}
 	bool stopped()
 	{
@@ -173,13 +199,12 @@ void giveUp(Work &work, size_t first, size_t last)
 	work.changed.notify_all();
 }
 
-// Makes the recognizer of this thread like that of the page.
-bool prepare(const Work &work)
+// Makes the recognizer of this thread like that of the page before its first pass.
+bool setUp(const Work &work)
 {
 	puma_opt = work.options;
 	puma_opt.pUserDictName = work.userDictionary.c_str();
-	return SetupRecognition((int)puma_opt.nLanguage, work.page, NULL)
-		&& RSTR_LoadLearnt(work.learnt.data(), work.learnt.size());
+	return SetupRecognition((int)puma_opt.nLanguage, work.page, NULL);
 }
 
 // The line for the recognizer of this thread, made when it is asked for.
@@ -245,7 +270,8 @@ bool readPart(Work &work, std::vector<Line> &lines, const RSTR_Pass2State &begin
 void help(std::shared_ptr<Work> work);
 
 // Starts one more thread, if any is wanted. (Each takes a while to make, so they
-// start one another, and the page goes on.)
+// start one another, and the page goes on: one by one during the first pass, which
+// is slower when all of them are busy beside it, and at once after it.)
 void startHelper(const std::shared_ptr<Work> &work)
 {
 	{
@@ -274,13 +300,25 @@ void startHelper(const std::shared_ptr<Work> &work)
 // A thread: takes parts and reads them while there are any.
 void help(std::shared_ptr<Work> work)
 {
-	startHelper(work);
-	startHelper(work);
+	const bool late = work->isReady();
+	if(late)
+	{
+		startHelper(work);
+		startHelper(work);
+	}
 	try
 	{
-		std::vector<Line> lines(work->given.size(), Line{});
-		if(PUMA_Init(0, NULL) && prepare(*work))
+		const bool set = PUMA_Init(0, NULL) && setUp(*work);
+		if(!late)
 		{
+			startHelper(work);
+			if(work->isReady())
+				startHelper(work);
+		}
+		if(set && work->waitReady()
+			&& RSTR_LoadLearnt(work->learnt.data(), work->learnt.size()))
+		{
+			std::vector<Line> lines(work->given.size(), Line{});
 			RSTR_Pass2State begin;	// as the first pass left it
 			RSTR_GetPass2State(&begin);
 			size_t at = lines.size() + 1;
@@ -372,6 +410,14 @@ Read checkLine(const Line &l, size_t n, size_t count, const LineRead &r)
 	return read;
 }
 
+int weightOf(const std::vector<Line> &lines)
+{
+	int total = 0;
+	for(const Line &l : lines)
+		total += l.weight;
+	return total;
+}
+
 // How many threads read the lines, this one with them: 1 if the page is
 // small, or its lines take more from one another.
 int threadsFor(const std::vector<Line> &lines, int total)
@@ -383,7 +429,7 @@ int threadsFor(const std::vector<Line> &lines, int total)
 		// in a table the boldness of a cell depends on those above
 		// and beside it
 		CSTR_attr attr;
-		CSTR_GetLineAttr(l.out, &attr);
+		CSTR_GetLineAttr(l.out ? l.out : l.in, &attr);
 		if(attr.tab_number > 0 && attr.tab_column > 0)
 			return 1;
 	}
@@ -410,22 +456,50 @@ std::vector<Part> divide(const std::vector<Line> &lines, int total, int threads)
 	return parts;
 }
 
+PAGEINFO pageInfo()
+{
+	PAGEINFO page;
+	memset((void *)&page, 0, sizeof page);
+	GetPageInfo(puma_pg.hCPAGE, &page);
+	return page;
+}
+
+}	// namespace
+
 // The threads that help this one with a page.
-class Helpers
+class Pass2Helpers::Threads
 {
 public:
-	Helpers() = default;
-	Helpers(const Helpers &) = delete;
-	Helpers &operator=(const Helpers &) = delete;
-	~Helpers() { end(); }
+	~Threads() { end(); }
 
-	void start(const std::vector<Line> &lines, int total, int threads)
+	// Starts them. They wait for start().
+	void prepare(int threads)
 	{
+		end();
 		work_ = std::make_shared<Work>();
 		work_->options = puma_opt;
 		work_->userDictionary = puma_opt.pUserDictName ? puma_opt.pUserDictName : "";
-		memset((void *)&work_->page, 0, sizeof work_->page);
-		GetPageInfo(puma_pg.hCPAGE, &work_->page);
+		work_->page = pageInfo();
+		work_->wanted = threads - 1;
+		work_->threads.reserve(threads - 1);
+		startHelper(work_);
+	}
+
+	// Whether they are set up for the page as it is now.
+	bool prepared() const
+	{
+		if(!work_)
+			return false;
+		const PAGEINFO page = pageInfo();
+		return work_->options.nLanguage == puma_opt.nLanguage && memcmp(&work_->page, &page, sizeof page) == 0;
+	}
+
+	// The first pass has ended: gives them the lines.
+	void start(const std::vector<Line> &lines, int total, int threads)
+	{
+		if(!prepared())
+			prepare(threads);
+		threads = (int)std::min((size_t)threads, work_->threads.capacity() + 1);
 		RSTR_SaveLearnt(work_->learnt);
 		work_->given.resize(lines.size());
 		for(size_t n = 0; n < lines.size(); n++)
@@ -441,19 +515,24 @@ public:
 		work_->begun.assign(work_->parts.size(), false);
 		work_->begun[0] = true;
 		work_->lines.resize(lines.size());
-		work_->wanted = threads - 1;
-		work_->threads.reserve(threads - 1);
 		until_ = std::chrono::steady_clock::now() + kWorkerTime;
-		startHelper(work_);
+		{
+			std::lock_guard<std::mutex> hold(work_->lock);
+			work_->ready = true;
+		}
+		work_->changed.notify_all();
+		started_ = true;
+		part_ = 0;
+		here_ = true;
 	}
 
-	size_t threads() const { return work_ ? work_->threads.capacity() : 0; }
-	size_t readHereFirst() const { return work_ ? work_->parts[0].last : 0; }
+	size_t threads() const { return started_ ? work_->threads.capacity() : 0; }
+	size_t readHereFirst() const { return started_ ? work_->parts[0].last : 0; }
 
 	// The line, waited for if it is being read; nullptr: it is to be read here.
 	const LineRead *line(size_t n)
 	{
-		if(!work_)
+		if(!started_)
 			return nullptr;
 		while(n >= work_->parts[part_].last)
 		{
@@ -471,14 +550,26 @@ public:
 		return r.is == LineRead::kRead ? &r : nullptr;	// (no one changes it any more)
 	}
 
+	// They are not needed any more, and end while this thread goes on.
+	void stop()
+	{
+		if(!work_)
+			return;
+		{
+			std::lock_guard<std::mutex> hold(work_->lock);
+			work_->stop = true;
+		}
+		work_->changed.notify_all();
+	}
+
 	void end()
 	{
 		if(!work_)
 			return;
+		stop();
 		bool ended;
 		{
 			std::unique_lock<std::mutex> hold(work_->lock);
-			work_->stop = true;
 			ended = work_->changed.wait_until(hold, std::chrono::steady_clock::now() + kLineTime,
 				[&] { return work_->left == 0; });
 			if(!ended)	// (which of them loops is not known)
@@ -499,32 +590,43 @@ public:
 			else
 				t.detach();
 		work_.reset();
+		started_ = false;
 	}
 
 private:
 	std::shared_ptr<Work> work_;
+	bool started_ = false;	// they have the lines
 	std::chrono::steady_clock::time_point until_;
 	size_t part_ = 0;	// the one the page is at
 	bool here_ = true;	// it is read here
 };
 
-}	// namespace
+Pass2Helpers::Pass2Helpers() : threads_(new Threads) {}
+Pass2Helpers::~Pass2Helpers() {}
+
+void Pass2Helpers::prepare()
+{
+	if(puma_opt.nWorkers < 2)
+		return;
+	const std::vector<Line> lines = linesToRead(false);
+	const int threads = threadsFor(lines, weightOf(lines));
+	if(threads > 1)
+		threads_->prepare(threads);
+}
 
 PUMA_FUNC(int32_t) PUMA_GetAbandonedThreads()
 {
 	return abandoned;
 }
 
-Bool32 ReadLinesPass2()
+Bool32 Pass2Helpers::readLines()
 {
-	const std::vector<Line> lines = linesToRead();
-	int total = 0;
-	for(const Line &l : lines)
-		total += l.weight;
+	const std::vector<Line> lines = linesToRead(true);
+	const int total = weightOf(lines);
 	const int threads = threadsFor(lines, total);
 	const char *debug = getenv("CF_DEBUG_PASS2");
 	const bool check = debug && strcmp(debug, "check") == 0;
-	Helpers helpers;
+	Threads &helpers = *threads_;
 	if(threads > 1)
 		helpers.start(lines, total, threads);
 	Read read = Read::Ok;
@@ -554,5 +656,6 @@ Bool32 ReadLinesPass2()
 	if(debug)
 		fprintf(stderr, "pass 2: %zu lines, %zu here first, %zu workers, %zu lines taken from them\n",
 			lines.size(), helpers.readHereFirst(), helpers.threads(), taken);
+	helpers.stop();
 	return read != Read::Stopped;
 }

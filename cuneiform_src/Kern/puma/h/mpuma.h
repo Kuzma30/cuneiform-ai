@@ -56,6 +56,7 @@
 #ifndef __MPUMA_H__
 #define __MPUMA_H__
 
+#include <memory>
 #include "resource.h"
 #include "puma.h"
 #include "pumadef.h"
@@ -215,7 +216,18 @@ void ProgressFinish();
 Bool32 ProgressStep(uint32_t step, char*name, uint32_t percent);
 Bool32 SetupRecognition(int language, const PAGEINFO &info, CPAGE_page hCPAGE);
 // pass2lines.cpp: reads the lines again, in several threads when it may
-Bool32 ReadLinesPass2();
+// The second pass over the lines, with the threads that share it (pass2lines.cpp).
+class Pass2Helpers
+{
+public:
+	Pass2Helpers();
+	~Pass2Helpers();	// waits for the threads
+	void prepare();		// starts them, before the first pass
+	Bool32 readLines();
+private:
+	class Threads;
+	std::unique_ptr<Threads> threads_;
+};
 Bool32 ProgressStepLayout(uint32_t step, uint32_t percent);
 Bool32 ProgressStepLines(uint32_t step, uint32_t percent);
 Bool32 ProgressStepTables(uint32_t step, uint32_t percent);
