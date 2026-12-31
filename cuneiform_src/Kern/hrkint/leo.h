@@ -62,6 +62,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    #endif
 
 #ifndef __LEODEFS_H
+   #include <vector>
    #include "leodefs.h"
 #endif
 
@@ -117,6 +118,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // to be deleted after implementation of LEOSetupField(), 28.02.97 20:50, VP
    LEO_FUNC(Bool32) LEOSetAlphabet( char*     char_tbl_put_to   );
    LEO_FUNC(void)   LEOSetFont( int32_t typ_of_font);
+   // the letters and the font it was last set for, for another thread (learnt.h)
+   LEO_FUNC(void)   LEOSaveLearnt(std::vector<uchar> &bytes);
+   LEO_FUNC(Bool32) LEOLoadLearnt(const uchar *&at, const uchar *end);
 
    LEO_FUNC(void)   LEOCloseCont(void);
    LEO_FUNC(int32_t)  LEOOpenCont(void);

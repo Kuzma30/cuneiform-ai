@@ -60,6 +60,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
    #ifndef __GLOBUS_H
    #include "globus.h"
+   #include <vector>
    #endif
 
    #include "baldefs.h"
@@ -91,10 +92,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 					   BAL_bas_ln *blin_bases );
 
   BAL_FUNC(Bool32) BAL_StatInit(void);
+  // what was learnt from the lines of the page, for another thread (learnt.h)
+  BAL_FUNC(void) BAL_SaveLearnt(std::vector<uchar> &bytes);
+  BAL_FUNC(Bool32) BAL_LoadLearnt(const uchar *&at, const uchar *end);
 
 ///////////////////////
 // error code
 
 
 #endif
-

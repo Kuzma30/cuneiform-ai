@@ -1,17 +1,18 @@
 /*
-The second pass over the lines of a page, in several processes at once.
+The second pass over the lines of a page, in several threads at once.
 
 The first pass learns the letters of the page from line to line, so it reads
 the lines in their order. The second reads each line with what the first one
 learnt, and takes little from the line before: its skew, its boldness, the
 language of its last word (RSTR_Pass2State). So the page is cut into parts. The
-first is read here; copies of this process (fork), which have all the first
-pass learnt, take the others one after another. A copy guesses the state the
-lines before leave, reads a few of them to come nearer, and hands over each line with
-the state it was read from and the one it left. A line read from the state that
-is found here, when its turn comes, is what would have been read here, and is
-taken; any other is read here again. So the result does not depend on the
-number of processes, on their speed, or on one of them failing.
+first is read here; other threads, each with a recognizer of its own that is
+given what the first pass learnt (RSTR_SaveLearnt), take the others one after
+another. A thread guesses the state the lines before leave, reads a few of them
+to come nearer, and hands over each line with the state it was read from and the
+one it left. A line read from the state that is found here, when its turn comes,
+is what would have been read here, and is taken; any other is read here again.
+So the result does not depend on the number of threads, on their speed, or on
+one of them failing. A part no one has begun when its turn comes is read here.
 */
 
 #include <string.h>
@@ -19,18 +20,13 @@ number of processes, on their speed, or on one of them failing.
 #include <stdio.h>
 #include <algorithm>
 #include <atomic>
+#include <chrono>
+#include <condition_variable>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <thread>
 #include <vector>
-#ifndef _WIN32
-#include <errno.h>
-#include <signal.h>
-#include <sys/mman.h>
-#include <sys/types.h>
-#include <sys/wait.h>
-#include <unistd.h>
-#ifdef __linux__
-#include <sys/prctl.h>
-#endif
-#endif
 
 #include "puma.h"
 #include "mpuma.h"
@@ -41,6 +37,7 @@ struct Line
 {
 	CSTR_line in, out;
 	int weight;		// letters, about: the time it takes
+	int number;
 };
 
 // The lines the second pass reads, in their order.
@@ -50,7 +47,7 @@ std::vector<Line> linesToRead()
 	const int count = CSTR_GetMaxNumber();
 	for(int i = 1; i <= count; i++)
 	{
-		Line l = {CSTR_GetLineHandle(i, CSTR_LINVERS_MAIN), CSTR_GetLineHandle(i, CSTR_LINVERS_MAINOUT), 0};
+		Line l = {CSTR_GetLineHandle(i, CSTR_LINVERS_MAIN), CSTR_GetLineHandle(i, CSTR_LINVERS_MAINOUT), 0, i};
 		if(!l.in || !l.out)
 			continue;
 		for(CSTR_rast r = CSTR_GetNext(CSTR_GetFirstRaster(l.out)); r; r = CSTR_GetNext(r))
@@ -75,154 +72,242 @@ Read readHere(const Line &l, size_t n, size_t count)
 	return Read::Ok;
 }
 
-#ifndef _WIN32
-
-const int kWorkerWeight = 150;	// letters: for fewer a process does not pay
+const int kWorkerWeight = 150;	// letters: for fewer a thread does not pay
 const int kPartWeight = 60;
 const int kPartsPerWorker = 3;	// lines take different times: who is done goes on with the next part
 // Lines read for the state they leave: up to one as long as makes its boldness
 // count whatever was before it, but not too many.
 const int kLongLine = 25;
 const size_t kLinesBefore = 4;
-const unsigned kWorkerSeconds = 60;	// the recognizer can loop on a line
-
-// A line as a worker hands it over; the bytes of its cells follow.
-struct LineRead
-{
-	RSTR_Pass2State before, after;
-	RSTR_Pass2Line used;
-	CSTR_attr in, out;
-	uint32_t size;
-};
+const std::chrono::seconds kWorkerTime(60);	// the recognizer can loop on a line
+const std::chrono::seconds kLineTime(5);	// to end the line it is at
 
 struct Part
 {
 	size_t first, last;	// lines
 };
 
-struct Worker
+// A line of the page as the threads get it.
+struct LineGiven
 {
-	uchar *bytes;	// what it writes and this process reads
-	pid_t pid;
-};
-const size_t kWorkerBytes = sizeof(void *) > 4 ? (size_t)256 << 20 : (size_t)16 << 20;	// (taken as it is filled)
-
-// Shared by all: the next part to take, and where each line read is.
-struct Slot
-{
-	std::atomic<uint32_t> worker;	// + 1; 0: the line is not read
-	uint32_t at;	// in its bytes, / 16
-};
-struct Board
-{
-	std::atomic<uint32_t> part;
-	Slot slots[1];
+	int number = 0;		// 0: it cannot be given
+	int weight = 0;
+	CSTR_attr in, out;
+	std::vector<uchar> inBytes, outBytes;
 };
 
-size_t aligned(size_t n) { return (n + 15) & ~(size_t)15; }
-
-template<class T> T *sharedMemory(size_t size)
+// A line as a thread hands it over.
+struct LineRead
 {
-	void *p = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
-	return p == MAP_FAILED ? nullptr : (T *)p;	// (zeroes)
-}
-
-// In the child: takes parts and reads them while there are any, and ends.
-[[noreturn]] void work(const std::vector<Line> &lines, const std::vector<Part> &parts, Board *board,
-	uint32_t number, uchar *shared)
-{
-	RSTR_Pass2State begin;	// as the first pass left it
-	RSTR_GetPass2State(&begin);
-	size_t used = 0, n = 0;
+	enum { kWaited, kRead, kNone } is = kWaited;
+	RSTR_Pass2State before, after;
+	RSTR_Pass2Line used;
+	CSTR_attr in, out;
 	std::vector<uchar> bytes;
-	for(uint32_t p; (p = board->part++) < parts.size();)
+};
+
+std::atomic<int> abandoned{0};
+
+// All the threads use: one that loops may outlive the page.
+struct Work
+{
+	PumaOptions options;
+	std::string userDictionary;	// (options has the caller's pointer)
+	PAGEINFO page;
+	std::vector<uchar> learnt;
+	std::vector<LineGiven> given;
+	std::vector<Part> parts;
+
+	std::mutex lock;	// of what follows
+	std::condition_variable changed;
+	std::vector<bool> begun;	// parts
+	std::vector<LineRead> lines;
+	bool stop = false;
+	bool left_behind = false;	// the page went on without its threads
+	int wanted = 0;		// threads to start
+	int left = 0;		// started ones that have not ended
+	std::vector<std::thread> threads;
+
+	// The next part no one has begun; parts.size(): none.
+	size_t begin()
 	{
-		const Part &part = parts[p];
-		if(n != part.first)	// else it goes on
-		{
-			n = part.first;
-			for(size_t k = 0; n > 0 && k < kLinesBefore;)
-			{
-				n--;
-				if(lines[n].weight > 0)
-					k++;
-				if(lines[n].weight >= kLongLine)
-					break;
-			}
-			RSTR_Pass2State state = begin;
-			for(size_t m = 0; m < n; m++)
-				if(lines[m].weight > 0)
-				{
-					CSTR_attr attr;
-					CSTR_GetLineAttr(lines[m].in, &attr);
-					state.line++;
-					state.incline = state.pageIncline = attr.incline;
-				}
-			RSTR_SetPass2State(&state);
-		}
-		for(; n < part.last; n++)
-		{
-			LineRead r;
-			memset((void *)&r, 0, sizeof r);
-			RSTR_GetPass2State(&r.before);
-			if(!RSTR_Recog(lines[n].in, lines[n].out))
-				_exit(1);
-			if(n < part.first)
-				continue;
-			RSTR_GetPass2State(&r.after);
-			RSTR_GetPass2Line(&r.used);
-			CSTR_GetLineAttr(lines[n].in, &r.in);
-			CSTR_GetLineAttr(lines[n].out, &r.out);
-			bytes.clear();
-			if(!r.used.whole || !CSTR_SaveLine(lines[n].out, bytes))
-				continue;	// it is read again there
-			r.size = (uint32_t)bytes.size();
-			if(used + aligned(sizeof r) + aligned(bytes.size()) > kWorkerBytes)
-				_exit(1);
-			memcpy(shared + used, &r, sizeof r);
-			if(!bytes.empty())
-				memcpy(shared + used + aligned(sizeof r), bytes.data(), bytes.size());
-			board->slots[n].at = (uint32_t)(used / 16);
-			board->slots[n].worker.store(number + 1, std::memory_order_release);
-			used += aligned(sizeof r) + aligned(bytes.size());
-		}
+		std::lock_guard<std::mutex> hold(lock);
+		size_t p = 0;
+		while(p < parts.size() && (stop || begun[p]))
+			p++;
+		if(p < parts.size())
+			begun[p] = true;
+		return p;
 	}
-	_exit(0);	// no exit handlers, no flushing
+	bool beginThis(size_t p)
+	{
+		std::lock_guard<std::mutex> hold(lock);
+		const bool mine = !begun[p];
+		begun[p] = true;
+		return mine;
+	}
+	bool stopped()
+	{
+		std::lock_guard<std::mutex> hold(lock);
+		return stop;
+	}
+	void hand(size_t n, LineRead &&r)
+	{
+		{
+			std::lock_guard<std::mutex> hold(lock);
+			lines[n] = std::move(r);
+		}
+		changed.notify_all();
+	}
+};
+
+// The lines from first to last are read here again: they were not handed over.
+void giveUp(Work &work, size_t first, size_t last)
+{
+	{
+		std::lock_guard<std::mutex> hold(work.lock);
+		for(size_t n = first; n < last; n++)
+			if(work.lines[n].is == LineRead::kWaited)
+				work.lines[n].is = LineRead::kNone;
+	}
+	work.changed.notify_all();
 }
 
-bool startWorker(const std::vector<Line> &lines, const std::vector<Part> &parts, Board *board, uint32_t number, Worker &w)
+// Makes the recognizer of this thread like that of the page.
+bool prepare(const Work &work)
 {
-	w.bytes = sharedMemory<uchar>(kWorkerBytes);
-	if(!w.bytes)
+	puma_opt = work.options;
+	puma_opt.pUserDictName = work.userDictionary.c_str();
+	return SetupRecognition((int)puma_opt.nLanguage, work.page, NULL)
+		&& RSTR_LoadLearnt(work.learnt.data(), work.learnt.size());
+}
+
+// The line for the recognizer of this thread, made when it is asked for.
+bool giveLine(const LineGiven &g, Line &l)
+{
+	if(l.in)
+		return true;
+	if(!g.number)
 		return false;
-	const pid_t parent = getpid();
-	w.pid = fork();
-	if(w.pid == 0)
+	l.in = CSTR_NewLine(g.number, CSTR_LINVERS_MAIN, -1);
+	l.out = CSTR_NewLine(g.number, CSTR_LINVERS_MAINOUT, -1);
+	CSTR_attr in = g.in, out = g.out;
+	return l.in && l.out
+		&& CSTR_LoadLine(l.in, g.inBytes.data(), g.inBytes.size())
+		&& CSTR_LoadLine(l.out, g.outBytes.data(), g.outBytes.size())
+		&& CSTR_SetLineAttr(l.in, &in) && CSTR_SetLineAttr(l.out, &out);
+}
+
+// Reads a part. The recognizer is at line 'at' (none: work.given.size()).
+bool readPart(Work &work, std::vector<Line> &lines, const RSTR_Pass2State &begin, const Part &part, size_t &at)
+{
+	size_t n = part.first;
+	if(at != n)	// else it goes on
 	{
-#ifdef __linux__
-		// it does not outlive the thread that waits for it
-		prctl(PR_SET_PDEATHSIG, SIGKILL);
-#endif
-		if(getppid() != parent)
-			_exit(1);
-		signal(SIGALRM, SIG_DFL);
-		alarm(kWorkerSeconds);
-		work(lines, parts, board, number, w.bytes);
+		for(size_t k = 0; n > 0 && k < kLinesBefore;)
+		{
+			n--;
+			if(work.given[n].weight > 0)
+				k++;
+			if(work.given[n].weight >= kLongLine)
+				break;
+		}
+		RSTR_Pass2State state = begin;
+		for(size_t m = 0; m < n; m++)
+			if(work.given[m].weight > 0)
+			{
+				state.line++;
+				state.incline = state.pageIncline = work.given[m].in.incline;
+			}
+		RSTR_SetPass2State(&state);
 	}
-	if(w.pid < 0)
+	for(; n < part.last; n++)
 	{
-		munmap(w.bytes, kWorkerBytes);
-		return false;
+		if(work.stopped())
+			return false;
+		LineRead r;
+		RSTR_GetPass2State(&r.before);
+		if(!giveLine(work.given[n], lines[n]) || !RSTR_Recog(lines[n].in, lines[n].out))
+			return false;
+		at = n + 1;
+		if(n < part.first)
+			continue;
+		RSTR_GetPass2State(&r.after);
+		RSTR_GetPass2Line(&r.used);
+		CSTR_GetLineAttr(lines[n].in, &r.in);
+		CSTR_GetLineAttr(lines[n].out, &r.out);
+		r.is = r.used.whole && CSTR_SaveLine(lines[n].out, r.bytes) ? LineRead::kRead : LineRead::kNone;
+		work.hand(n, std::move(r));
 	}
 	return true;
 }
 
-void endWorker(const Worker &w, bool atOnce)
+void help(std::shared_ptr<Work> work);
+
+// Starts one more thread, if any is wanted. (Each takes a while to make, so they
+// start one another, and the page goes on.)
+void startHelper(const std::shared_ptr<Work> &work)
 {
-	if(atOnce)
-		kill(w.pid, SIGKILL);
-	int status;
-	while(waitpid(w.pid, &status, 0) < 0 && errno == EINTR) {}
+	{
+		std::lock_guard<std::mutex> hold(work->lock);
+		if(work->wanted == 0 || work->stop)
+			return;
+		work->wanted--;
+		work->left++;
+	}
+	try
+	{
+		std::thread t(help, work);
+		std::lock_guard<std::mutex> hold(work->lock);
+		if(work->left_behind)
+			t.detach();
+		else
+			work->threads.push_back(std::move(t));	// (there is room)
+	}
+	catch(const std::exception &)	// the others, or the page's thread, read the lines
+	{
+		std::lock_guard<std::mutex> hold(work->lock);
+		work->left--;
+	}
+}
+
+// A thread: takes parts and reads them while there are any.
+void help(std::shared_ptr<Work> work)
+{
+	startHelper(work);
+	startHelper(work);
+	try
+	{
+		std::vector<Line> lines(work->given.size(), Line{});
+		if(PUMA_Init(0, NULL) && prepare(*work))
+		{
+			RSTR_Pass2State begin;	// as the first pass left it
+			RSTR_GetPass2State(&begin);
+			size_t at = lines.size() + 1;
+			for(size_t p; (p = work->begin()) < work->parts.size();)
+			{
+				const Part &part = work->parts[p];
+				bool ok = false;
+				try
+				{
+					ok = readPart(*work, lines, begin, part, at);
+				}
+				catch(const std::exception &) {}
+				if(!ok)
+				{
+					giveUp(*work, part.first, part.last);
+					break;
+				}
+			}
+		}
+	}
+	catch(const std::exception &) {}
+	PUMA_Done();
+	{
+		std::lock_guard<std::mutex> hold(work->lock);
+		work->left--;
+	}
+	work->changed.notify_all();
 }
 
 // Whether the line is what would be read here now.
@@ -236,8 +321,8 @@ bool fits(const LineRead &r, const RSTR_Pass2State &now)
 		&& now.acceptBold >= r.used.boldFrom && now.acceptBold <= r.used.boldTo;
 }
 
-// Takes a line a worker read. False: memory failed.
-bool takeLine(const Line &l, const LineRead &r, const uchar *bytes, const RSTR_Pass2State &now)
+// Takes a line another thread read. False: memory failed.
+bool takeLine(const Line &l, const LineRead &r, const RSTR_Pass2State &now)
 {
 	CSTR_attr in = r.in, out = r.out;
 	RSTR_Pass2State after = r.after;
@@ -251,7 +336,7 @@ bool takeLine(const Line &l, const LineRead &r, const uchar *bytes, const RSTR_P
 		after.wordFont = now.wordFont;
 	after.acceptLight = std::max(now.acceptLight, r.used.light);
 	after.acceptBold = std::min(now.acceptBold, r.used.bold);
-	if(!CSTR_LoadLine(l.out, bytes, r.size))
+	if(!CSTR_LoadLine(l.out, r.bytes.data(), r.bytes.size()))
 		return false;
 	CSTR_SetLineAttr(l.out, &out);
 	CSTR_SetLineAttr(l.in, &in);
@@ -262,7 +347,7 @@ bool takeLine(const Line &l, const LineRead &r, const uchar *bytes, const RSTR_P
 
 // CF_DEBUG_PASS2=check: reads here a line that fits too, and says where the
 // two differ: the lines pass something on that RSTR_Pass2State does not have.
-Read checkLine(const Line &l, size_t n, size_t count, const LineRead &r, const uchar *bytes)
+Read checkLine(const Line &l, size_t n, size_t count, const LineRead &r)
 {
 	const Read read = readHere(l, n, count);
 	std::vector<uchar> here;
@@ -271,11 +356,11 @@ Read checkLine(const Line &l, size_t n, size_t count, const LineRead &r, const u
 	CSTR_GetLineAttr(l.in, &in);
 	CSTR_GetLineAttr(l.out, &out);
 	RSTR_GetPass2State(&after);
-	if(!CSTR_SaveLine(l.out, here) || here.size() != r.size)
+	if(!CSTR_SaveLine(l.out, here) || here.size() != r.bytes.size())
 		fprintf(stderr, "pass 2: line %zu differs in its length\n", n);
 	else
 		for(size_t k = 0; k < here.size(); k++)
-			if(here[k] != bytes[k])
+			if(here[k] != r.bytes[k])
 			{
 				fprintf(stderr, "pass 2: line %zu differs at byte %zu\n", n, k);
 				break;
@@ -287,9 +372,9 @@ Read checkLine(const Line &l, size_t n, size_t count, const LineRead &r, const u
 	return read;
 }
 
-// How many processes read the lines, this one with them: 1 if the page is
+// How many threads read the lines, this one with them: 1 if the page is
 // small, or its lines take more from one another.
-int processesFor(const std::vector<Line> &lines, int total)
+int threadsFor(const std::vector<Line> &lines, int total)
 {
 	if(puma_opt.nWorkers < 2 || total / kWorkerWeight < 2)
 		return 1;
@@ -305,11 +390,11 @@ int processesFor(const std::vector<Line> &lines, int total)
 	return (int)std::min(puma_opt.nWorkers, (uint32_t)std::min(total / kWorkerWeight, 64));
 }
 
-// The first part, for this process, is a fair share; the others are smaller.
-std::vector<Part> divide(const std::vector<Line> &lines, int total, int processes)
+// The first part, for this thread, is a fair share; the others are smaller.
+std::vector<Part> divide(const std::vector<Line> &lines, int total, int threads)
 {
 	std::vector<Part> parts;
-	const int share = total / processes, small = std::max(kPartWeight, share / kPartsPerWorker);
+	const int share = total / threads, small = std::max(kPartWeight, share / kPartsPerWorker);
 	size_t first = 0;
 	int sum = 0;
 	for(size_t n = 0; n < lines.size(); n++)
@@ -325,78 +410,149 @@ std::vector<Part> divide(const std::vector<Line> &lines, int total, int processe
 	return parts;
 }
 
-#endif
+// The threads that help this one with a page.
+class Helpers
+{
+public:
+	Helpers() = default;
+	Helpers(const Helpers &) = delete;
+	Helpers &operator=(const Helpers &) = delete;
+	~Helpers() { end(); }
+
+	void start(const std::vector<Line> &lines, int total, int threads)
+	{
+		work_ = std::make_shared<Work>();
+		work_->options = puma_opt;
+		work_->userDictionary = puma_opt.pUserDictName ? puma_opt.pUserDictName : "";
+		memset((void *)&work_->page, 0, sizeof work_->page);
+		GetPageInfo(puma_pg.hCPAGE, &work_->page);
+		RSTR_SaveLearnt(work_->learnt);
+		work_->given.resize(lines.size());
+		for(size_t n = 0; n < lines.size(); n++)
+		{
+			LineGiven &g = work_->given[n];
+			g.weight = lines[n].weight;
+			CSTR_GetLineAttr(lines[n].in, &g.in);
+			CSTR_GetLineAttr(lines[n].out, &g.out);
+			if(CSTR_SaveLine(lines[n].in, g.inBytes) && CSTR_SaveLine(lines[n].out, g.outBytes))
+				g.number = lines[n].number;
+		}
+		work_->parts = divide(lines, total, threads);
+		work_->begun.assign(work_->parts.size(), false);
+		work_->begun[0] = true;
+		work_->lines.resize(lines.size());
+		work_->wanted = threads - 1;
+		work_->threads.reserve(threads - 1);
+		until_ = std::chrono::steady_clock::now() + kWorkerTime;
+		startHelper(work_);
+	}
+
+	size_t threads() const { return work_ ? work_->threads.capacity() : 0; }
+	size_t readHereFirst() const { return work_ ? work_->parts[0].last : 0; }
+
+	// The line, waited for if it is being read; nullptr: it is to be read here.
+	const LineRead *line(size_t n)
+	{
+		if(!work_)
+			return nullptr;
+		while(n >= work_->parts[part_].last)
+		{
+			part_++;
+			here_ = work_->beginThis(part_);
+		}
+		if(here_)
+			return nullptr;
+		std::unique_lock<std::mutex> hold(work_->lock);
+		const LineRead &r = work_->lines[n];
+		if(!work_->changed.wait_until(hold, until_, [&] { return r.is != LineRead::kWaited || work_->left == 0; }))
+			work_->stop = true;	// it loops: the rest is read here
+		if(work_->stop)
+			return nullptr;
+		return r.is == LineRead::kRead ? &r : nullptr;	// (no one changes it any more)
+	}
+
+	void end()
+	{
+		if(!work_)
+			return;
+		bool ended;
+		{
+			std::unique_lock<std::mutex> hold(work_->lock);
+			work_->stop = true;
+			ended = work_->changed.wait_until(hold, std::chrono::steady_clock::now() + kLineTime,
+				[&] { return work_->left == 0; });
+			if(!ended)	// (which of them loops is not known)
+			{
+				abandoned += work_->left;
+				work_->left_behind = true;
+			}
+		}
+		// (a thread that ends has given those it started to the list)
+		std::vector<std::thread> all;
+		{
+			std::lock_guard<std::mutex> hold(work_->lock);
+			all.swap(work_->threads);
+		}
+		for(std::thread &t : all)
+			if(ended)
+				t.join();
+			else
+				t.detach();
+		work_.reset();
+	}
+
+private:
+	std::shared_ptr<Work> work_;
+	std::chrono::steady_clock::time_point until_;
+	size_t part_ = 0;	// the one the page is at
+	bool here_ = true;	// it is read here
+};
 
 }	// namespace
+
+PUMA_FUNC(int32_t) PUMA_GetAbandonedThreads()
+{
+	return abandoned;
+}
 
 Bool32 ReadLinesPass2()
 {
 	const std::vector<Line> lines = linesToRead();
-	Read read = Read::Ok;
-	size_t n = 0;
-#ifndef _WIN32
 	int total = 0;
 	for(const Line &l : lines)
 		total += l.weight;
-	const int processes = processesFor(lines, total);
-	std::vector<Worker> workers;
-	std::vector<Part> parts;
-	const size_t boardSize = sizeof(Board) + lines.size() * sizeof(Slot);
-	Board *board = processes > 1 ? sharedMemory<Board>(boardSize) : nullptr;
+	const int threads = threadsFor(lines, total);
 	const char *debug = getenv("CF_DEBUG_PASS2");
 	const bool check = debug && strcmp(debug, "check") == 0;
+	Helpers helpers;
+	if(threads > 1)
+		helpers.start(lines, total, threads);
+	Read read = Read::Ok;
 	size_t taken = 0;
-	if(board)
+	for(size_t n = 0; n < lines.size() && read == Read::Ok; n++)
 	{
-		parts = divide(lines, total, processes);
-		board->part = 1;
-		for(int k = 1; k < processes; k++)
+		const LineRead *r = helpers.line(n);
+		RSTR_Pass2State now;
+		RSTR_GetPass2State(&now);
+		if(!r || !fits(*r, now))
+			read = readHere(lines[n], n, lines.size());
+		else if(check)
 		{
-			Worker w;
-			if(!startWorker(lines, parts, board, (uint32_t)workers.size(), w))
-				break;	// the others, or this process, read the lines
-			workers.push_back(w);
+			read = checkLine(lines[n], n, lines.size(), *r);
+			taken++;
 		}
-		if(!workers.empty())
-			for(; n < parts[0].last && read == Read::Ok; n++)
-				read = readHere(lines[n], n, lines.size());
-		for(const Worker &w : workers)
-			endWorker(w, read != Read::Ok);
-		for(; !workers.empty() && n < lines.size() && read == Read::Ok; n++)
+		else if(!ProgressStep(2, NULL, (uint32_t)((n + 1) * 100 / lines.size())))
+			read = Read::Stopped;
+		else if(takeLine(lines[n], *r, now))
+			taken++;
+		else
 		{
-			const uint32_t who = board->slots[n].worker.load(std::memory_order_acquire);
-			const uchar *from = who ? workers[who - 1].bytes + (size_t)board->slots[n].at * 16 : nullptr;
-			LineRead r;
-			RSTR_Pass2State now;
-			RSTR_GetPass2State(&now);
-			if(from)
-				memcpy((void *)&r, from, sizeof r);
-			if(!from || !fits(r, now))
-				read = readHere(lines[n], n, lines.size());
-			else if(check)
-			{
-				read = checkLine(lines[n], n, lines.size(), r, from + aligned(sizeof r));
-				taken++;
-			}
-			else if(!ProgressStep(2, NULL, (uint32_t)((n + 1) * 100 / lines.size())))
-				read = Read::Stopped;
-			else if(takeLine(lines[n], r, from + aligned(sizeof r), now))
-				taken++;
-			else
-			{
-				SetReturnCode_puma(CSTR_GetReturnCode());
-				read = Read::Failed;
-			}
+			SetReturnCode_puma(CSTR_GetReturnCode());
+			read = Read::Failed;
 		}
-		for(const Worker &w : workers)
-			munmap(w.bytes, kWorkerBytes);
-		munmap(board, boardSize);
 	}
 	if(debug)
 		fprintf(stderr, "pass 2: %zu lines, %zu here first, %zu workers, %zu lines taken from them\n",
-			lines.size(), parts.empty() ? 0 : parts[0].last, workers.size(), taken);
-#endif
-	for(; n < lines.size() && read == Read::Ok; n++)
-		read = readHere(lines[n], n, lines.size());
+			lines.size(), helpers.readHereFirst(), helpers.threads(), taken);
 	return read != Read::Stopped;
 }

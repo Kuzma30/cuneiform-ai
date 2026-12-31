@@ -398,8 +398,8 @@ CSTR_FUNC(int32_t) CSTR_GetLength (CSTR_line lin);
 typedef Bool32 (*FNCSTR_LineToTxt_Coord)(CSTR_line lin, char *txt, int32_t len);
 CSTR_FUNC(Bool32) CSTR_LineToTxt_Coord (CSTR_line lin, char *txt, int32_t len);
 
-// The cells of a line as bytes, for a copy of this process (fork) to hand over
-// a line it read: CSTR_LoadLine puts them in place of the cells of the line.
+// The cells of a line as bytes, for one thread to hand a line over to
+// another: CSTR_LoadLine puts them in place of the cells of the line.
 // FALSE: the line has what does not go into the bytes (branches, doubles, user
 // blocks); nothing is changed then.
 CSTR_FUNC(Bool32) CSTR_SaveLine (CSTR_line lin, std::vector<uchar> &bytes);

@@ -68,6 +68,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <sys/stat.h>
 
 #include "compat_defs.h"
+#include "learnt.h"
 
 #ifdef WIN32
 #define NAME     ".\\bin\\hnd1rus.dat"
@@ -228,6 +229,38 @@ DIF_SetLanguage(lang);
 return TRUE;
 }
 
+
+EVN_FUNC(void) EVNSaveLearnt(std::vector<uchar> &bytes)
+{
+LearntSaver save(bytes);
+save(evn_active_prn);
+save(load_tab1);
+save(load_tab2);
+save(language);
+save(alphabet);
+}
+
+EVN_FUNC(Bool32) EVNLoadLearnt(const uchar *&at, const uchar *end)
+{
+LearntLoader load(at,end);
+int active=0;
+char tab1[sizeof(load_tab1)], tab2[sizeof(load_tab2)];
+load(active);
+load(tab1);
+load(tab2);
+load(language);
+load(alphabet);
+if( !load.ok() )
+    return FALSE;
+if( active && !(evn_active_prn && !strcmp(load_tab1,tab1) && !strcmp(load_tab2,tab2)) )
+    {
+    evn_active_prn=0;
+    evn_close_prn();
+    evn_active_prn=evn_tab_init_prn(tab1,tab2);
+    }
+DIF_SetLanguage(language);
+return !active || evn_active_prn;
+}
 
 EVN_FUNC(void)  EVNDone(void)
 {

@@ -79,6 +79,7 @@ constexpr auto MAX_FIELDS = 1000;
 
 #include "minmax.h"
 #include "cfcompat.h"
+#include "learnt.h"
 
 thread_local uchar field_number=0;
 thread_local Bool32 leo_enable_fon_recog=FALSE;
@@ -414,6 +415,35 @@ if( field_number<MAX_FIELDS )
 nIsPrint = (uchar)((fs->nStyle&LS_PRINT)!=0);
 if( nIsPrint )
     alphabet[0]=1;
+return TRUE;
+}
+
+template<class F> static void leo_learnt(F &&value)
+{
+value(alphabet);
+value(leo_alpha_type);
+value(prn_roma_regim);
+value(nIsPrint);
+value(nNdxWid);
+value(nNdxHei);
+value(leo_typ_of_font);
+}
+
+LEO_FUNC(void) LEOSaveLearnt(std::vector<uchar> &bytes)
+{
+LearntSaver save(bytes);
+leo_learnt(save);
+}
+
+LEO_FUNC(Bool32) LEOLoadLearnt(const uchar *&at, const uchar *end)
+{
+LearntLoader load(at,end);
+leo_learnt(load);
+if( !load.ok() )
+    return FALSE;
+leo_current_alpha_ndx=leo_register_alphabet((char*)(alphabet));
+leoSetAlphabet((char*)(alphabet), leo_alpha_type);
+LEOSetFont(leo_typ_of_font);
 return TRUE;
 }
 

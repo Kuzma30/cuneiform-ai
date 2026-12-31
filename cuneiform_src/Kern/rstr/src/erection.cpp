@@ -80,6 +80,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "pagestate.h"
 #include "status.h"
 #include "rcmstate.h"
+#include "learnt.h"
 
 thread_local static uchar incline_main[]     ="\xad\xe8\xaf\xe7\xa8\xe2\x85\x8d\x83\x98\x8f\x90\x97\x88\x92irbtfnBTEIPDFHLN"; // "ншпчитЕНГШПРЧИТirbtfnBTEIPDFHLN"
 thread_local static uchar incline_chars[]    =
@@ -150,6 +151,16 @@ else
     erect_page_incline_mode = 0;
 return;
 }
+
+template<class F> static void erect_learnt(F &&value)
+{
+value(erect_page_incline);
+value(erect_page_incline_mode);
+value(erect_page_num_represent);
+value(erect_page_words);
+}
+void erect_SaveLearnt(LearntSaver &save) { erect_learnt(save); }
+void erect_LoadLearnt(LearntLoader &load) { erect_learnt(load); }
 
 int16_t erect_get_global(void)
 {
@@ -1496,4 +1507,3 @@ int16_t erection_cyr_language(uchar lang)
 {
 return (lang==PUMA_LANG_RUSSIAN);
 }
-

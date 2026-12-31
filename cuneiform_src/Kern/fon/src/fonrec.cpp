@@ -86,6 +86,7 @@ constexpr auto POROG_PROB = 200;
 /*#include <sys\stat.h>*/
 
 #include "compat_defs.h"
+#include "learnt.h"
 
 
 thread_local static char alphabet[256];
@@ -107,6 +108,45 @@ FON_FUNC(void) FONDone(void)
 	EndScale();
 	//  FONEndSnap();
 	//	CTB_done();       // need ???
+}
+/////////////////
+void clu_SaveLearnt(LearntSaver &save);	// p2_clu.cpp
+void clu_LoadLearnt(LearntLoader &load);
+FON_FUNC(void) FONSaveLearnt(std::vector<uchar> &bytes)
+{
+	LearntSaver save(bytes);
+	clu_SaveLearnt(save);
+	save(fonbase);	// (its pointers mean nothing there)
+	if(fonbase.start)
+		save.raw(fonbase.start,fonbase.inBase*sizeof(welet));
+}
+
+FON_FUNC(Bool32) FONLoadLearnt(const uchar *&at, const uchar *end)
+{
+	LearntLoader load(at,end);
+	FONBASE base;
+	FONDone();
+	clu_LoadLearnt(load);
+	load(base);
+	if(!load.ok())
+		return FALSE;
+	const bool fonts=base.start!=NULL;
+	base.start=NULL;
+	base.ace=NULL;	// (only of a base read from a clu-file, and not used)
+	if(fonts)
+	{
+		const size_t size=base.inBase*sizeof(welet);
+		if(!(base.start=(welet*)malloc(size+1)))
+			return FALSE;
+		load.raw(base.start,size);
+		if(!load.ok())
+		{
+			free(base.start);
+			return FALSE;
+		}
+	}
+	fonbase=base;
+	return TRUE;
 }
 /////////////////
 FONBASE *GetStaticFonbase(void) {

@@ -528,9 +528,7 @@ static int maxPageSide() { return kMaxPageSide; }
 static void scale_hocr_boxes(const string &name, double factor);
 
 static const long kMaxJobs = 256;	// --jobs
-#ifndef _WIN32	// (no fork)
-static const size_t kMaxWorkers = 8;	// processes for a page (PUMA_Word32_Workers)
-#endif
+static const size_t kMaxWorkers = 8;	// threads for a page (PUMA_Word32_Workers)
 
 // A part of a page the user marked (--zones).
 struct Zone {
@@ -927,7 +925,7 @@ private:
     std::thread thread_;
 };
 
-// CF_GEOMETRY_NOFORK: all in this thread and process, for debugging
+// CF_GEOMETRY_NOFORK: all in this thread, for debugging
 static bool readsAlone() { return getenv("CF_GEOMETRY_NOFORK") != nullptr; }
 
 // The same in another thread. False if the reading fails.
@@ -2129,13 +2127,9 @@ static int run(int argc, char **argv) {
     };
 
     bool stopped = false;
-#ifndef _WIN32
     // The processors the pages leave free help each page
     const size_t workers = readsAlone() ? 1
         : std::max<size_t>(1, std::min<size_t>(std::thread::hardware_concurrency() / jobs, kMaxWorkers));
-#else
-    const size_t workers = 1;
-#endif
     setWorkers(workers);
     if(jobs == 1) {
         for(size_t n = 0; n < pages.size() && !stopped; n++) {
@@ -2223,7 +2217,7 @@ static int run(int argc, char **argv) {
 
 int main(int argc, char **argv) {
     const int rc = run(argc, argv);
-    if(abandonedReaders) {	// they still read: nothing they use may be taken from them
+    if(abandonedReaders || PUMA_GetAbandonedThreads()) {	// they still read: nothing they use may be taken from them
         cout.flush();
         cerr.flush();
         fflush(nullptr);

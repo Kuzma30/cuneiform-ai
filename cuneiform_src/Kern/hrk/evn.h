@@ -60,6 +60,7 @@
 #ifndef __GLOBUS_H
 #include "globus.h"
 #endif
+#include <vector>
 #include "evndefs.h"
 #ifndef __RECDEFS_H
 #include "recdefs.h"
@@ -108,6 +109,10 @@ EVN_FUNC(int32_t) EVNRecog_lp( /* ExtComponent*/CCOM_comp *ec, uchar *lp,
 EVN_FUNC(uchar*) EVN_GetSegmentPool(void);
 EVN_FUNC(Bool32) EVNInitLanguage(const char *tabevn1, const char *tabevn2, uchar lang);
 EVN_FUNC(Bool32) EVNSetLanguage( uchar lang);
+// Which tables are loaded, for which language and alphabet, for another thread
+// (learnt.h): there they are loaded too.
+EVN_FUNC(void) EVNSaveLearnt(std::vector<uchar> &bytes);
+EVN_FUNC(Bool32) EVNLoadLearnt(const uchar *&at, const uchar *end);
 
 // error code
 inline constexpr auto ER_EVN_NO_ERROR = 0;

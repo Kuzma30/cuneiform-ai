@@ -83,6 +83,8 @@
 #include "compat_defs.h"
 #include "rcmstate.h"
 #include "p2.h"
+#include "learnt.h"
+#include "bal.h"
 
 #define LOCAL_GREY_CTB "page6666"
 #define LOCAL_CTB_NAME "ct666666"
@@ -129,6 +131,14 @@ void p2_BoldGetLine(RSTR_Pass2Line *line);
 // fontprop
 void font_GetState(RSTR_Pass2State *state);
 void font_SetState(const RSTR_Pass2State *state);
+// what the first pass learnt (RSTR_SaveLearnt)
+void p2_BoldSaveLearnt(LearntSaver &save);
+void p2_BoldLoadLearnt(LearntLoader &load);
+void erect_SaveLearnt(LearntSaver &save);
+void erect_LoadLearnt(LearntLoader &load);
+void bases_SaveLearnt(LearntSaver &save);
+void bases_LoadLearnt(LearntLoader &load);
+thread_local extern uchar fon_alphabet_language[3][256];	// acc_tabs.cpp
 // the second pass over a line gave up, or began again without the numbers
 thread_local static bool pass2_line_odd = false;
 
@@ -147,6 +157,8 @@ extern void DFON_Done(void);
 extern Bool32 EVNInitLanguage(const char *tabevn1, const char *tabevn2,
 		uchar lang);
 extern Bool32 EVNSetLanguage(uchar lang);
+extern void EVNSaveLearnt(std::vector<uchar> &bytes);
+extern Bool32 EVNLoadLearnt(const uchar *&at, const uchar *end);
 extern Bool32 EVNSetAlphabet(char* char_tbl_put_to);
 // from PROP.C
 extern void prop_init(void);
@@ -1679,6 +1691,62 @@ RSTR_FUNC(void) RSTR_GetPass2Line(RSTR_Pass2Line *line)
 	line->askedFont=p2_AskedWordFont();
 	line->setsFont=p2_LeftWordFont();
 	line->whole=!pass2_line_odd;
+}
+
+// (page_st.page_lines apart: there are num_of_lines of them)
+template<class F> static void page_learnt(F &&value)
+{
+	value(page_st.line_number);
+	value(page_st.current_fragment);
+	value(page_st.nIncline);
+	value(page_st.nPageIncline);
+	value(page_st.actual_resolution);
+	value(page_st.Flag_Courier);
+	value(page_st.num_of_lines);
+	value.raw(page_st.page_lines,MAX(0,MIN(page_st.num_of_lines,MAX_LINE_COUNT))*sizeof(page_st.page_lines[0]));
+	value(nResolutionY);
+	value(enable_pass2);
+	value(prop_st);
+	value(fon_alphabet_language);	// (of the languages read before, too)
+}
+
+RSTR_FUNC(void) RSTR_SaveLearnt(std::vector<uchar> &bytes)
+{
+	LearntSaver save(bytes);
+	page_learnt(save);
+	erect_SaveLearnt(save);
+	p2_BoldSaveLearnt(save);
+	bases_SaveLearnt(save);
+	RSTR_Pass2State state;
+	RSTR_GetPass2State(&state);
+	save(state);
+	BAL_SaveLearnt(bytes);
+	FONSaveLearnt(bytes);
+	LEOSaveLearnt(bytes);
+	EVNSaveLearnt(bytes);
+}
+
+RSTR_FUNC(Bool32) RSTR_LoadLearnt(const uchar *bytes, size_t size)
+{
+	const uchar *at=bytes, *end=bytes+size;
+	LearntLoader load(at,end);
+	page_learnt(load);
+	erect_LoadLearnt(load);
+	p2_BoldLoadLearnt(load);
+	bases_LoadLearnt(load);
+	RSTR_Pass2State state;
+	load(state);
+	if( !load.ok() || !BAL_LoadLearnt(at,end) || !FONLoadLearnt(at,end) || !LEOLoadLearnt(at,end)
+		|| !EVNLoadLearnt(at,end) )	// (after LEO, which sets its alphabet)
+		return FALSE;
+	RSTR_SetPass2State(&state);
+	// as RSTR_EndPage of the first pass: no more letters are stored
+#if defined _USE_FON_ && !defined _FON_CLU_MEMORY_
+	if( !p2_disable )
+		rstr_close_cont();
+#endif
+	status_st.p2_active=1;
+	return TRUE;
 }
 
 RSTR_FUNC(Bool32) RSTR_Recog (CSTR_line lini, CSTR_line lino)

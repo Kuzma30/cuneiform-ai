@@ -88,6 +88,7 @@ constexpr auto P2_LIGHT = 1;
 #include "p2libr.h"
 #include "ligas.h"	// 08.09.2000 E.P.
 #include "minmax.h"
+#include "learnt.h"
 /////////////////
 void   clear_cells(void);
 
@@ -1273,6 +1274,17 @@ void p2_BoldSetState(const RSTR_Pass2State *state)
  acceptLineLight=state->acceptLight;
  acceptLineBold=state->acceptBold;
 }
+
+// (with the state above; GistThickness, from which the bounds were found, is not needed)
+template<class F> static void bold_learnt(F &&value)
+{
+ value(BoundLIGHT);
+ value(BoundBOLD);
+ value(thickCol);
+ value(thickRow);
+}
+void p2_BoldSaveLearnt(LearntSaver &save) { bold_learnt(save); }
+void p2_BoldLoadLearnt(LearntLoader &load) { bold_learnt(load); }
 //////////////////
 void p2_BoldInit(int p2)
 {

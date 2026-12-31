@@ -72,6 +72,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "pagestate.h"
 #include "status.h"
 #include "rcmstate.h"
+#include "learnt.h"
 
 thread_local extern uchar language;
 
@@ -1182,3 +1183,5 @@ void BaseLineStatisticInit(void)
 }
 /////////////////
 
+void bases_SaveLearnt(LearntSaver &save) { save(all_bases); save(lbs); }
+void bases_LoadLearnt(LearntLoader &load) { load(all_bases); load(lbs); }

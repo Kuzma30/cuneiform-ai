@@ -89,6 +89,7 @@
 #endif
 
 #include "sfont.h"
+#include "learnt.h"
 #include "ctb.h"
 
 #include "compat_defs.h"
@@ -1702,6 +1703,16 @@ int16_t SetAccessTab(int16_t fh, void *buf) {
 // Reading from CTBBase
 
 /////////////////////
+// what is left of the clustering for the second pass (FONSaveLearnt)
+template<class F> static void clu_learnt(F &&value)
+{
+	value(language);
+	value(langCyrilRoman);
+	value(clusBuffer);
+}
+void clu_SaveLearnt(LearntSaver &save) { clu_learnt(save); }
+void clu_LoadLearnt(LearntLoader &load) { clu_learnt(load); }
+
 FON_FUNC(int32_t) FONGetNumCluster(int32_t nInCTB)
 {
 	if(nInCTB <= 0 || nInCTB > MAXSYM)

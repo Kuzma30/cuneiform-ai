@@ -179,9 +179,7 @@ On Windows itself, in an MSYS2 UCRT64 shell (https://www.msys2.org):
 and then copy the datafiles folder beside build\cuneiform.exe (or set
 CF_DATADIR).
 
-On Windows there is no fork(): the second pass over the lines of a page
-runs in one process there. Trial readings (orientation, language) run in
-threads, as elsewhere. Visual Studio (MSVC) builds are not maintained.
+Visual Studio (MSVC) builds are not maintained.
 
 
 Further info on configuration and running
@@ -336,9 +334,9 @@ at a time.
 
 With several processors pages read one after another are read faster too:
 a page is read while its skew and orientation are looked for, and part of
-the work on its lines is shared among copies of the program (fork; not on
-Windows). With --jobs other pages are read meanwhile, and only the
-processors they leave free share the lines. The result is the same.
+the work on its lines is shared among threads. With --jobs other pages are
+read meanwhile, and only the processors they leave free share the lines.
+The result is the same.
 
 PDF files are decoded by Cuneiform's own reader, which takes the scanned
 image of each page. --pdf-decoder chooses another way:

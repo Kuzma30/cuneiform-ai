@@ -66,6 +66,8 @@
 #include "linutil.h"
 #include "ligas.h"      // Pit 10-10-94 03:56pm
 #include "minmax.h"
+#include "bal.h"
+#include "learnt.h"
 
 /*============= Func prototypes ==================*/
 
@@ -1110,3 +1112,18 @@ int16_t flood_peak(int16_t *Hh, int16_t ind, int16_t size) {
 }
 
 ////////////
+
+//////////////////
+// The heights of the letters of the lines, by which others are measured
+BAL_FUNC(void) BAL_SaveLearnt(std::vector<uchar> &bytes)
+{
+	LearntSaver save(bytes);
+	save(lht);
+}
+
+BAL_FUNC(Bool32) BAL_LoadLearnt(const uchar *&at, const uchar *end)
+{
+	LearntLoader load(at, end);
+	load(lht);
+	return load.ok();
+}

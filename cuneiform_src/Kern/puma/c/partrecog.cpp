@@ -106,12 +106,12 @@ static Bool32 MakeStrings(CCOM_handle hccom,CPAGE_page hcpage)
 	return rc;
 }
 //////////////////////////////////////////
-static Bool32 RecognizeSetup(int language)
+// Sets RSTR for a page of this skew and resolution; hCPAGE: with the ruled lines
+// of the page (NULL: another thread learns them from this one, pass2lines.cpp).
+Bool32 SetupRecognition(int language, const PAGEINFO &info, CPAGE_page hCPAGE)
 {
 	Bool32 rc = TRUE;
 	// рапознавание строк
-    PAGEINFO info = {0};
-    GetPageInfo(puma_pg.hCPAGE,&info);
 
 //    FrhPageSetup setup={0};
 //    FrhFieldSetup fsetup={0};
@@ -131,7 +131,7 @@ static Bool32 RecognizeSetup(int language)
     // a Cyrillic language read with English, as Russian is in PUMA_LANG_RUSENG
     uchar secondEnglish = puma_opt.nSecondLanguage == PUMA_LANG_ENGLISH;
     RSTR_SetImportData(RSTR_Word8_SecondEnglish, &secondEnglish);
-    if(!RSTR_NewPage(nResolutionY, puma_pg.hCPAGE))
+    if(!RSTR_NewPage(nResolutionY, hCPAGE))
 	{
 		SetReturnCode_puma(RSTR_GetReturnCode());
 		rc= FALSE;
@@ -177,6 +177,13 @@ static Bool32 RecognizeSetup(int language)
 
 	}
 	return rc;
+}
+
+static Bool32 RecognizeSetup(int language)
+{
+    PAGEINFO info = {0};
+    GetPageInfo(puma_pg.hCPAGE,&info);
+    return SetupRecognition(language, info, puma_pg.hCPAGE);
 }
 
 static Bool32 RecognizeStringsPass1(void)

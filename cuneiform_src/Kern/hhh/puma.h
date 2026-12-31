@@ -171,9 +171,9 @@ enum PUMA_EXPORT_ENTRIES {
 								// or Bulgarian; -1 none (Russian with English is PUMA_LANG_RUSENG)
 	PUMA_Bool32_MendWords,		// words the dictionaries do not know mended with the word lists in
 								// PUMA_XFinalRecognition (TRUE); FALSE: by PUMA_XMendWords
-	PUMA_Word32_Workers			// processes that may read a page at once, this one with them: 1 no
-								// others (the default), more: copies of this one (fork) help it with
-								// the second pass over the lines. The result is the same.
+	PUMA_Word32_Workers			// threads that may read a page at once, this one with them: 1 no
+								// others (the default), more: they help it with the second pass
+								// over the lines. The result is the same.
 };
 
 Bool32 LPUMA_Load(char * lpPath);
@@ -318,6 +318,10 @@ struct PUMA_Word
 	bool known = false;		// the dictionary has its letters (the punctuation round them aside)
 	bool mended = false;	// known when mended with the word lists (letters changed)
 };
+// Threads of PUMA_Word32_Workers that did not end in time (the recognizer loops)
+// and may still run: then the program is to end without unloading anything.
+DEC_FUN(int32_t, PUMA_GetAbandonedThreads,())
+;
 DEC_FUN(Bool32, PUMA_XGetWords,(std::vector<PUMA_Word> &words))
 ;
 // Takes the words of another reading of the page (by PUMA_XGetWords) in

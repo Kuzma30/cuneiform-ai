@@ -235,7 +235,7 @@ RSTR_FUNC(Bool32) RSTR_ChangeLineNumber(int32_t add);
 
 // What the second pass over a line finds left by the lines before it. Read
 // from an equal state a line gives the same, whoever read the lines before:
-// so copies of the process read parts of the page at once (puma, pass2lines).
+// so several threads read parts of the page at once (puma, pass2lines).
 struct RSTR_Pass2State
 {
 	int32_t line;			// lines read
@@ -256,7 +256,7 @@ RSTR_FUNC(void) RSTR_GetPass2State(RSTR_Pass2State *state);
 RSTR_FUNC(void) RSTR_SetPass2State(const RSTR_Pass2State *state);
 RSTR_FUNC(Bool32) RSTR_SamePass2State(const RSTR_Pass2State *a, const RSTR_Pass2State *b);
 
-// How the line read last used and changed the rest of the state. A copy that
+// How the line read last used and changed the rest of the state. A thread that
 // starts in the middle of the page does not know it well (acceptLight and
 // acceptBold gather over the page); but a line seldom asks for it, and mostly
 // only whether a value is above some other.
@@ -272,6 +272,14 @@ struct RSTR_Pass2Line
 	int32_t whole;			// 0: it changed more than itself and the state
 };
 RSTR_FUNC(void) RSTR_GetPass2Line(RSTR_Pass2Line *line);
+
+// What the first pass learnt from the page (the fonts, the boldness, the skew of
+// the letters...): RSTR_LoadLearnt makes the recognizer of another thread, set
+// with the same options (RSTR_NewPage, RSTR_SetOptions), read lines in the
+// second pass as the one that learnt does. Whatever the first pass leaves for the
+// second goes there too, or CF_DEBUG_PASS2=check finds lines that differ.
+RSTR_FUNC(void) RSTR_SaveLearnt(std::vector<uchar> &bytes);
+RSTR_FUNC(Bool32) RSTR_LoadLearnt(const uchar *bytes, size_t size);
 // 19   RSTR_SETSPECPRJ   установить признак спец-проекта
 typedef Bool32 (*FNRSTR_SetSpecPrj)(uchar nSpecPrj);
 RSTR_FUNC(Bool32) RSTR_SetSpecPrj(uchar nSpecPrj);

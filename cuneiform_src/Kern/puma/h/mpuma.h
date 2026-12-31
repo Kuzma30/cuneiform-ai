@@ -213,7 +213,8 @@ void RestorePRGTIME(PRGTIME prev);// Устанавливает дапозон �
 void ProgressStart();
 void ProgressFinish();
 Bool32 ProgressStep(uint32_t step, char*name, uint32_t percent);
-// pass2lines.cpp: reads the lines again, in several processes when it may
+Bool32 SetupRecognition(int language, const PAGEINFO &info, CPAGE_page hCPAGE);
+// pass2lines.cpp: reads the lines again, in several threads when it may
 Bool32 ReadLinesPass2();
 Bool32 ProgressStepLayout(uint32_t step, uint32_t percent);
 Bool32 ProgressStepLines(uint32_t step, uint32_t percent);

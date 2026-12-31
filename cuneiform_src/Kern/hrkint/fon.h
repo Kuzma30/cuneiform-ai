@@ -55,6 +55,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 #include "sfont.h"
+#include <vector>
 
 #ifndef __FON_H
    #define __FON_H
@@ -159,6 +160,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 	FON_FUNC(int32_t)  FONInit(const char *);
 
     FON_FUNC(void)   FONDone(void);
+    // the fonts of the page (FONInit), for another thread (learnt.h)
+    FON_FUNC(void)   FONSaveLearnt(std::vector<uchar> &bytes);
+    FON_FUNC(Bool32) FONLoadLearnt(const uchar *&at, const uchar *end);
 
 	// поставить кластеру (num>=1) плохую метку
 	FON_FUNC(int32_t) FONSetClusterInvalid(int32_t num);
@@ -248,4 +252,3 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 #endif
-
