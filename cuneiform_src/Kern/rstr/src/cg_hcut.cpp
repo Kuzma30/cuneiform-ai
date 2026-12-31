@@ -140,6 +140,118 @@ static Bool dirt_frag(cell **B,cell **E)
 */
 
 
+enum DIRT { DIRT_SKIP, DIRT_NO, DIRT_UP, DIRT_DOWN };
+
+// Is the cell a dirt above or below the line; ncap, capb, cape: capitals (if count_cap)
+static DIRT dirt_kind(cell *c, bool count_cap, int16_t &ncap, cell *&capb, cell *&cape)
+{
+  if (fb1 && c->row+bl_lim < bl.b1)      return DIRT_UP;
+  if (fb4 && c->row+c->h-bl_lim > bl.b4) return DIRT_DOWN;
+
+  if (c->vers[0].prob<cgs.trs2)
+  {
+    uchar let=c->vers[0].let;
+    uchar letpos = let_linpos[let];
+    int16_t bot=c->row+c->h;
+    Bool d2 = (fb2) ? c->row<bl.b2-bl_lim : TRUE;
+    Bool d3 = (fb3) ? bot>bl.b3+bl_lim : TRUE;
+
+    if ((c->pr_vers.prob>=220 ||
+				strchr("\xe0\xe6\x96\xe9\x99",c->pr_vers.let) &&
+              !is_russian_baltic_conflict(c->pr_vers.let)&&// 17.07.2001 E.P.
+				!is_russian_turkish_conflict(c->pr_vers.let) // 21.05.2002 E.P.
+                      ) && !find_clust(c->pr_vers.let)
+		  )
+      return DIRT_SKIP;
+
+    if (!c->nvers)
+    {
+      uchar let=c->pr_vers.let;
+//        if (c->pr_vers.prob>=220)  return DIRT_SKIP;
+      if (d2)
+      {
+        if (!d3)
+        {
+          if (c->pr_vers.prob>100 && strchr("3568EH\x81\x82\x85\x87\x8d\x9a\x9c",let))
+            return DIRT_SKIP;
+          if (strchr("EH\x81\x82\x85\x8d\x9a\x9c",let) || 5*c->w < 4*c->h)
+          {
+            STICK *st;
+            if (c->n_baton==255)
+              sticks_in_letter(c,0,&st);
+            if (c->n_baton==1 && abs(c->save_baton[0].l-c->h)<=bl_lim ||
+                c->n_baton==2 && abs(c->save_baton[1].l-c->h)<=bl_lim)
+            return DIRT_SKIP;
+          }
+        }
+        return DIRT_UP;
+      }
+      if (d3)
+      {
+        if (!d2)
+          if (
+				// 16.07.2001 E.P. конфликт с a_bottom_accent_baltic 0xe0
+				!is_baltic_language(language) &&
+				let=='\xe0' &&	// 0xe0
+				(c->pr_vers.prob>100 || abs(c->save_baton[0].l-c->h)<=bl_lim)
+			   )
+            return DIRT_SKIP;
+
+        return DIRT_DOWN;
+      }
+    }
+
+    if (count_cap && capital(let))
+    {
+      ncap++;
+      if (!capb)  capb=c;
+      cape=c;
+    }
+    if (let!='\xe0' ||
+			// 16.07.2001 E.P. конфликт с a_bottom_accent_baltic 0xe0
+		    is_baltic_language(language)
+		  )
+      switch(letpos & 0x0F)
+      {
+      case 1: case 4:
+        if (fb3 && d3)  return DIRT_DOWN;
+        break;
+      case 2: case 5: case 6: case 7:
+        if (fb4 && bot>bl.b4-bl_lim)  return DIRT_DOWN;
+        break;
+      }
+    letpos >>= 4;
+    if (!strchr("3568\x81\x82\x85\x87\x8d\x9a\x9c",let))
+      switch(letpos)
+      {
+      case 1:
+        if (fb1 && abs(c->row-bl.b1)>bl_lim)  return DIRT_UP;
+        break;
+      case 2: case 10:
+        if (fb2 && d2)  return DIRT_UP;
+        break;
+      case 3:  case 4:  case 5:
+        if (fb1 && c->row<bl.b1+bl_lim)  return DIRT_UP;
+        break;
+      }
+/*
+    if (d2 || d3)
+    {
+      ClustInfo cli;
+      int32_t nc=FONGetNumCluster(c->r_clink);
+	      FONGetClustInfo(&cli,nc);
+      if (cli.prob>=trs2)
+      {
+        if (d2) dirtup++;
+        if (d3) dirtdown++;
+        goto mark;
+      }
+    }
+*/
+  }
+  return DIRT_NO;
+}
+
 static int16_t dirt_frag(cell **B, cell **E, cell *first, cell *last, Bool stop_first)
 {
   cell *c=*B,*end=*E;
@@ -156,116 +268,15 @@ static int16_t dirt_frag(cell **B, cell **E, cell *first, cell *last, Bool stop_
   {
     if (c==last && 4*c->w < c->h)  continue;
 
-    if (fb1 && c->row+bl_lim < bl.b1)      { dirtup++;   goto mark; }
-    if (fb4 && c->row+c->h-bl_lim > bl.b4) { dirtdown++; goto mark; }
-
-    if (c->vers[0].prob<cgs.trs2)
+    const DIRT dirt=dirt_kind(c, c != first || stop_first, ncap, capb, cape);
+    if (dirt==DIRT_SKIP)  continue;
+    if (dirt==DIRT_NO)
     {
-      uchar let=c->vers[0].let;
-      uchar letpos = let_linpos[let];
-      int16_t bot=c->row+c->h;
-      Bool d2 = (fb2) ? c->row<bl.b2-bl_lim : TRUE;
-      Bool d3 = (fb3) ? bot>bl.b3+bl_lim : TRUE;
-
-      if ((c->pr_vers.prob>=220 ||
-				strchr("\xe0\xe6\x96\xe9\x99",c->pr_vers.let) &&
-                !is_russian_baltic_conflict(c->pr_vers.let)&&// 17.07.2001 E.P.
-				!is_russian_turkish_conflict(c->pr_vers.let) // 21.05.2002 E.P.
-                        ) && !find_clust(c->pr_vers.let)
-		  )
-        continue;
-
-      if (!c->nvers)
-      {
-        uchar let=c->pr_vers.let;
-//        if (c->pr_vers.prob>=220)  continue;
-        if (d2)
-        {
-          if (!d3)
-          {
-            if (c->pr_vers.prob>100 && strchr("3568EH\x81\x82\x85\x87\x8d\x9a\x9c",let))
-              continue;
-            if (strchr("EH\x81\x82\x85\x8d\x9a\x9c",let) || 5*c->w < 4*c->h)
-            {
-              STICK *st;
-              if (c->n_baton==255)
-                sticks_in_letter(c,0,&st);
-              if (c->n_baton==1 && abs(c->save_baton[0].l-c->h)<=bl_lim ||
-                  c->n_baton==2 && abs(c->save_baton[1].l-c->h)<=bl_lim)
-              continue;
-            }
-          }
-          dirtup++;
-          goto mark;
-        }
-        if (d3)
-        {
-          if (!d2)
-            if (
-				// 16.07.2001 E.P. конфликт с a_bottom_accent_baltic 0xe0
-				!is_baltic_language(language) &&
-				let=='\xe0' &&	// 0xe0
-				(c->pr_vers.prob>100 || abs(c->save_baton[0].l-c->h)<=bl_lim)
-			   )
-              continue;
-
-          dirtdown++;
-          goto mark;
-        }
-      }
-
-      if ((c != first || stop_first) && capital(let))
-      {
-        ncap++;
-        if (!capb)  capb=c;
-        cape=c;
-      }
-      if (let!='\xe0' ||
-			// 16.07.2001 E.P. конфликт с a_bottom_accent_baltic 0xe0
-		    is_baltic_language(language)
-		  )
-        switch(letpos & 0x0F)
-        {
-        case 1: case 4:
-          if (fb3 && d3)  { dirtdown++; goto mark; };
-          break;
-        case 2: case 5: case 6: case 7:
-          if (fb4 && bot>bl.b4-bl_lim)  { dirtdown++; goto mark; };
-          break;
-        }
-      letpos >>= 4;
-      if (!strchr("3568\x81\x82\x85\x87\x8d\x9a\x9c",let))
-        switch(letpos)
-        {
-        case 1:
-          if (fb1 && abs(c->row-bl.b1)>bl_lim)  { dirtup++;   goto mark; }
-          break;
-        case 2: case 10:
-          if (fb2 && d2)  { dirtup++;   goto mark; }
-          break;
-        case 3:  case 4:  case 5:
-          if (fb1 && c->row<bl.b1+bl_lim)  { dirtup++;   goto mark; }
-          break;
-        }
-/*
-      if (d2 || d3)
-      {
-        ClustInfo cli;
-        int32_t nc=FONGetNumCluster(c->r_clink);
-	      FONGetClustInfo(&cli,nc);
-        if (cli.prob>=trs2)
-        {
-          if (d2) dirtup++;
-          if (d3) dirtdown++;
-          goto mark;
-        }
-      }
-*/
+      if (stop_first && *B)  break;
+      continue;
     }
-    if (stop_first && *B)  break;
-    continue;
-
-mark:
+    if (dirt==DIRT_UP)  dirtup++;
+    else                dirtdown++;
     if (!(*B))  *B=c;
     *E=c;
   }

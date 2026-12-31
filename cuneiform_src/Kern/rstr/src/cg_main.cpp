@@ -1054,7 +1054,11 @@ static int16_t one_glue (int16_t n, cell **S, int16_t tol)
       if ( !mn->mnnext )
       {                              //склеилось
         B=create_my_cell(mn,LB,0,0);  //совокупный элемент
-        if ( is_dust(B) )  goto ret;
+        if ( is_dust(B) )
+        {
+          del_cell(B);
+          return 0;
+        }
         B->cg_flag=cg_flag;
         inter_diff(B);
         set_erection(B, inc);
@@ -1065,7 +1069,8 @@ static int16_t one_glue (int16_t n, cell **S, int16_t tol)
           *S=B->next;
           return 1;
         }
-        goto ret;           //склейка неудачна
+        del_cell(B);        //склейка неудачна
+        return 0;
       }
   }
 
@@ -1091,7 +1096,6 @@ static int16_t one_glue (int16_t n, cell **S, int16_t tol)
 
 // неудача
 
-ret:
   del_cell(B);
 
   return 0;
@@ -2032,7 +2036,6 @@ static uchar accept_segment(cell *C, raster *r0, struct cut_elm *cut_list,
   int16_t d_row;       //разность координат реальной и повернутой строки в
                    //сечении i0
   char  resstr[RESLEN],*res; //ожидаемый результат объединения сегментов
-  uchar  retv=0;    //возвращаемое значение
   char msg[500],*s=msg;
 
   s += sprintf(s,"%d-%d ",i1,i0);
@@ -2046,7 +2049,7 @@ static uchar accept_segment(cell *C, raster *r0, struct cut_elm *cut_list,
   if ( i1>=i0 || x0-x1-1 < cgs.minw && seci1->dh != 0 && seci0->dh != 0 )
   {
     s += sprintf(s,"too thick");
-    retv=4; goto ret;    //слишком узкий
+    return 4;    //слишком узкий
   }
 
 //ищем среди ранее распознанных
@@ -2073,7 +2076,7 @@ static uchar accept_segment(cell *C, raster *r0, struct cut_elm *cut_list,
     fora=seci1->lv.v1-norm(fora,x0-x1);
     if ( fora>seci0->lv.v1 || fora>cut_list->rv.v1 )
     {
-      s += sprintf(s,"already worse");  retv=32; goto ret;
+      s += sprintf(s,"already worse");  return 32;
     }
   }
 
@@ -2084,7 +2087,7 @@ static uchar accept_segment(cell *C, raster *r0, struct cut_elm *cut_list,
   if (res )
     if (strlen(res)==0)
     {
-       s += sprintf(s,"not registered");  { retv=2; goto ret; }
+       s += sprintf(s,"not registered");  return 2;
     }
 
   versi1=&seci1->versm;
@@ -2119,7 +2122,7 @@ static uchar accept_segment(cell *C, raster *r0, struct cut_elm *cut_list,
     for ( i=0; i<right_list.N;  i++ )  del_cell(right_list.cells[i]);
     take_kit_addr((puchar)(kit));
     s += sprintf(s,"too wide");
-    retv=8; goto ret;
+    return 8;
   }
 
 //чтобы распозналась палка присваиваем версию 'ь'
@@ -2231,7 +2234,7 @@ static uchar accept_segment(cell *C, raster *r0, struct cut_elm *cut_list,
   if (!versi1->flg && i1>0)
   {
     s += sprintf (s,"no path");   //из i1 нет пути
-    retv |= 16; goto ret;
+    return 16;
   }
   cur_meas=seci1->lv.v1+ro;        //мера i0-го сечения
   if ( accept_vers(s,cut_list,i1,i0,&vers,gvar,width,cur_meas) )
@@ -2243,13 +2246,9 @@ static uchar accept_segment(cell *C, raster *r0, struct cut_elm *cut_list,
     seci0->gvarm=gvar;
     memcpy(versi0,&vers,sizeof(SVERS));
     if (cur_vers) store_vers(cur_vers,vers_list,i1,i0,&vers,ro,width,gvar);
-    return retv;
+    return 0;
   }
-  else
-    retv |= 32;
-
-ret:
-  return retv;
+  return 32;
 }
 
 /*---------------------------------------------------------------------
@@ -2257,6 +2256,12 @@ ret:
                несвязных сегментов; если любой результат допустим,
                возвращает NULL, а если объединять нельзя - пустой список
 ---------------------------------------------------------------------*/
+static char *empty_list(char *resstr)
+{
+  *resstr=0;
+  return resstr;
+}
+
 static char *unite_list(char *resstr,int16_t i1,int16_t i0,struct cut_elm *cut_list,
                         seg_vers **vers_list)
 {                      // for segments of the left and right
@@ -2341,7 +2346,7 @@ static char *unite_list(char *resstr,int16_t i1,int16_t i0,struct cut_elm *cut_l
             {
               res1 = res_for(let,sticks_left_to_bad,letters_left_to_bad,
                              results_left_to_bad);
-              if ( !res1 )  goto empty_list;      //хорошая, но нет в списке
+              if ( !res1 )  return empty_list(resstr);      //хорошая, но нет в списке
             }
           }
           if (vers2->nvers)
@@ -2354,7 +2359,7 @@ static char *unite_list(char *resstr,int16_t i1,int16_t i0,struct cut_elm *cut_l
             {
               res2 = res_for(let,sticks_right_to_bad,letters_right_to_bad,
                              results_right_to_bad);
-              if ( !res2 )  goto empty_list;
+              if ( !res2 )  return empty_list(resstr);
             }
           }
           if (res1 && res2)  res=strXcrs(wrk1,res1,res2);
@@ -2385,12 +2390,12 @@ static char *unite_list(char *resstr,int16_t i1,int16_t i0,struct cut_elm *cut_l
 				}
 			  res[n2]=0;	// Нуль на конце
 			  if (!n2)
-				   goto empty_list;
+				   return empty_list(resstr);
 			  } // Конец вставки 17.07.2001 E.P.
 
             if (strlen(resstr)>0)
             {
-              if (strlen(strXcrs(wrk2,res,resstr))==0)  goto empty_list;
+              if (strlen(strXcrs(wrk2,res,resstr))==0)  return empty_list(resstr);
               strcpy(resstr,wrk2);
             }
             else
@@ -2401,10 +2406,6 @@ static char *unite_list(char *resstr,int16_t i1,int16_t i0,struct cut_elm *cut_l
     }
   }
   return res0;
-
-empty_list:
-  *resstr=0;
-  return resstr;
 }
 
 /*--------------------------------------------------------------------
@@ -2509,9 +2510,10 @@ static int16_t select_cells(cell *C,MN *mn1,int16_t pos1, int16_t pos2, uchar cu
             входе должен содержать версии распознавания без dust'ов
             (если они есть) или все нули
 ---------------------------------------------------------------------*/
-int16_t recogij(cell *C, cell **org_cells, int16_t N, uchar cut_fl,
-                   uchar cut_fine,int16_t inc, int16_t *roi, uchar *gvar,
-                   SVERS *vers, int16_t *width )
+//Распознать группы cell'ов; N: сколько их осталось, cut_up,cut_low: верхние, нижние dust'ы отрезаны
+static int16_t recog_groups(cell *C, cell **org_cells, int16_t &N, uchar cut_fl,
+                   uchar cut_fine,int16_t inc, uchar *gvar,
+                   SVERS *vers, int16_t *width, uchar &cut_up, uchar &cut_low )
 {
   int16_t i;
   cell *B,*B0,**P; //текущий cell
@@ -2525,14 +2527,7 @@ int16_t recogij(cell *C, cell **org_cells, int16_t N, uchar cut_fl,
   int16_t Nfar;        //количество дальних
   int16_t fora=0;      //фора для "б"
   uchar up_used=0;  //флаг: верхние dust'ы уже использованы
-  uchar cut_up=0,cut_low=0,cut_far=0; //флаги: соответствующие dust'ы отрезаны
 
-  *gvar=0;
-
-  if ( N==0 )
-  {
-    return MAX_RO;
-  }
   if ( N==1 && vers->flg==0 )
   {
     B0=org_cells[0];
@@ -2542,7 +2537,7 @@ int16_t recogij(cell *C, cell **org_cells, int16_t N, uchar cut_fl,
     set_erection(B0, inc);
     ro=recog_one(B0,NULL,cgs.trs2,vers);
     *width=B0->w;
-    goto ret;
+    return ro;
   }
 
   cg_show_list(org_cells,N,(uchar*)("to_recog"));
@@ -2552,7 +2547,7 @@ int16_t recogij(cell *C, cell **org_cells, int16_t N, uchar cut_fl,
   if ( !classify(org_cells,N,&box,&bottom,&top,&far_bottom,&far_top) )
   {
     vers->flg=0;
-    goto ret;
+    return ro;
   }
 
 //вычисляем cut_* и удаляем далекие
@@ -2565,7 +2560,7 @@ int16_t recogij(cell *C, cell **org_cells, int16_t N, uchar cut_fl,
   N -= Nfar;
   if ( box.n>MAX_CELLS_IN_LIST-1 )
   {
-    goto ret;
+    return ro;
   }
 
 //больше одной палки клеить нельзя
@@ -2606,7 +2601,7 @@ int16_t recogij(cell *C, cell **org_cells, int16_t N, uchar cut_fl,
         break;
       case (uchar)'\xa8':
         if ( ro<RO_DUST_OFF && top.b<cgs.my_bases.b2 && !bottom.n )  //"й"
-          goto ret;
+          return ro;
         break;
       case (uchar)'\xae':
 		  if (is_russian_turkish_conflict(vers->vers[0].let)) // 21.05.2002 E.P.
@@ -2631,14 +2626,14 @@ int16_t recogij(cell *C, cell **org_cells, int16_t N, uchar cut_fl,
             *gvar = gvard | up_dust;
             memcpy(vers,&versd,sizeof(SVERS));
             *width=widthd;
-            if ( ro<RO_DUST_OFF )  goto ret;
+            if ( ro<RO_DUST_OFF )  return ro;
           }
         }
         break;
       case '!':
       case '?':
         if ( bottom.a>cgs.my_bases.bm && bottom.b<cgs.my_bases.b3+3 )
-          goto ret;
+          return ro;
         break;
       case 0xE7:	// c cedilla, cp1252 (as '\xe7' it never matched an uchar)
 		if (is_russian_turkish_conflict(vers->vers[0].let)) // 21.05.2002 E.P.
@@ -2650,10 +2645,10 @@ int16_t recogij(cell *C, cell **org_cells, int16_t N, uchar cut_fl,
         break;
       case 'i':
       case 'r':
-        if ( ro<110 && bottom.n==0 ) goto ret;  //чтобы не клеить в 'l'
+        if ( ro<110 && bottom.n==0 ) return ro;  //чтобы не клеить в 'l'
         break;
       default:
-        if ( MAX_RO-ro > cgs.trs2 )  goto ret;
+        if ( MAX_RO-ro > cgs.trs2 )  return ro;
     }
 
   //все вместе
@@ -2683,8 +2678,24 @@ int16_t recogij(cell *C, cell **org_cells, int16_t N, uchar cut_fl,
       if (*gvar & low_dust) nc += bottom.n;
       if ( nc<3 ) *gvar=0;
     }
+  return ro;
+}
 
-ret:
+int16_t recogij(cell *C, cell **org_cells, int16_t N, uchar cut_fl,
+                   uchar cut_fine,int16_t inc, int16_t *roi, uchar *gvar,
+                   SVERS *vers, int16_t *width )
+{
+  int16_t i;
+  int16_t ro;
+  uchar cut_up=0,cut_low=0,cut_far=0; //флаги: соответствующие dust'ы отрезаны
+
+  *gvar=0;
+
+  if ( N==0 )
+  {
+    return MAX_RO;
+  }
+  ro=recog_groups(C,org_cells,N,cut_fl,cut_fine,inc,gvar,vers,width,cut_up,cut_low);
   for ( i=0; i<N; i++ )  del_cell(org_cells[i]);
   if ( cut_fl )                    //штраф за разрез
   {
@@ -3057,12 +3068,11 @@ static uchar accept_vers(char *s, struct cut_elm *cut_list,
                    //версии сегмента (i2,i0), его левой и правой частей
   int16_t pen=0;       //штраф: в пользу сборки >0, в пользу разрезания <0
   int16_t ip=secr->px;                   //предыдущая точка оптимального пути
-  thread_local static char except[]="(by exception)", rule[]="";
-  char *reason=except;
+  const bool join=i1<ip;                 //объединить - принять, разрезать - отвергнуть (или наоборот)
 
   if (!secr->versm.flg)
   {
-    reason=rule; goto ret1;   //не распознавался
+    return 1;   //не распознавался
   }
 
   if (i1==ip)
@@ -3171,11 +3181,11 @@ static uchar accept_vers(char *s, struct cut_elm *cut_list,
          )
         if ( secm->dh != 0 )                          //'c' и 'l' склеены
         {
-          if ( vers0->vers[0].prob>MINlet ) goto retu;//принимаем 'd'
+          if ( vers0->vers[0].prob>MINlet ) return join;//принимаем 'd'
         }
         else                                          //'c' и 'l' не склеены
           if ( p>MINlet && versl->vers[0].prob>MINlet )
-            goto retb;                                //оставляем 'c' и 'l'
+            return !join;                                //оставляем 'c' и 'l'
       break;
     }
     if (i1<ip)  pen = -pen;
@@ -3188,7 +3198,7 @@ static uchar accept_vers(char *s, struct cut_elm *cut_list,
     {
     //несколько несвязных секций собрались в "плохой"
       if ( !is_dust(vers0) && vers0->vers[0].prob<MAX_RO-RO_COMPOSE
-           && not_connect_chain(il,i0,cut_list) ) goto retb;
+           && not_connect_chain(il,i0,cut_list) ) return !join;
 
     //объединение двух сегментов
       if (il==secm->px)
@@ -3206,7 +3216,7 @@ static uchar accept_vers(char *s, struct cut_elm *cut_list,
 					(letl==i_sans_accent||letl==II_dot_accent)
 				)  // i+X=X
                && versr->vers[0].prob>200 )
-          goto retb;
+          return !join;
       }
 
       switch(let0)
@@ -3225,7 +3235,7 @@ static uchar accept_vers(char *s, struct cut_elm *cut_list,
 			     ||
 				let==(uchar)'\x8e'
 			   ) && versi->vers[0].prob>cgs.trs2
-			 ) goto retb;
+			 ) return !join;
 
           seci=cut_list+(seci->px);
         }
@@ -3233,12 +3243,11 @@ static uchar accept_vers(char *s, struct cut_elm *cut_list,
 
       //запрещается расширять "9" до "И"
         case (uchar)'\x88':
-        if ( letr=='9' && versr->vers[0].prob>=RELIABLE_9 )  goto retb;
+        if ( letr=='9' && versr->vers[0].prob>=RELIABLE_9 )  return !join;
         break;
       }
     }
-    reason=rule;
-    goto ret1;
+    return 1;
   }
 
 //новая мера хуже; проверяем исключения
@@ -3247,37 +3256,21 @@ static uchar accept_vers(char *s, struct cut_elm *cut_list,
   {
   //dust-секция собралась в не-dust
     if ( is_dust(&secr->versm) && !is_dust(vers)
-         && vers->vers[0].prob>=MAX_RO-RO_COMPOSE )  goto ret1;
+         && vers->vers[0].prob>=MAX_RO-RO_COMPOSE )  return 1;
   }
   else
   {
   //dust-секции собрались в не-dust
     if ( !is_dust(vers0) && vers0->vers[0].prob>=MAX_RO-RO_COMPOSE
-         && dust_chain(il,i0,cut_list) ) goto retu;
+         && dust_chain(il,i0,cut_list) ) return join;
 
   //большой элемент разрезан на 2 dust'а
     if ( let_or_bad(vers0) && is_dust(versr) && is_dust(versl) && il==secm->px
          && secm->dh != 0 )
-      goto retu;
+      return join;
   }
 
-  reason=rule;
-
-  //отвергаем
-ret0:
-    return 0;
-
-  //принимаем
-ret1:
-    return 1;
-
-retu:    //объединить
-   if (i1<ip)  goto ret1;
-   else        goto ret0;
-
-retb:    //разрезать
-   if (i1<ip)  goto ret0;
-   else        goto ret1;
+  return 0;   //отвергаем
 }
 
 /*-----------------06-15-95 03:19pm---------------------------------
@@ -3735,22 +3728,216 @@ static void compose_cg_flags(cell *B, cell *L, cell *R)
                - если текущий результат хуже abs(trs) при trs<0;
              структура gl0, если задана, используется дискриминаторами;
 ------------------------------------------------------------------------*/
+static int16_t recog_result(cell *B1, int16_t tol)
+{
+  uchar pans;
+
+  if ( B1->nvers ) pans=B1->vers[0].prob;
+  else             pans=0;
+  if (pans >= tol)
+    { B1->flg &= ~c_f_bad;  B1->flg |= c_f_let; }
+  else
+    { B1->flg &= ~c_f_let; B1->flg |= c_f_bad; }
+  return pans>tol;
+}
+
+enum SINGLE { NOT_SINGLE, SINGLE_READY, TO_BOX };
+
+// The single version c has got the value p1 after its discrimination.
+static SINGLE decide_single(cell *B1, const s_glue *GL, int16_t trs, uchar c, uchar p1, SVERS &svown)
+{
+ uchar ct;
+
+ if (p1 <= 2) p1=2;
+ if (p1 < trs)        // single version to be cut
+ {
+   if ((c=='f') && (p1 >= 170))
+   { cell *b1n;
+     ct=(b1n=B1->nextl)->vers[0].let;
+     if (((ct=='i') || (ct=='j')) /*****  && (b1n->cg_flag & c_cg_rqdot) ****/)
+     {
+       return SINGLE_READY;
+     }
+   }
+   if (p1 < 170)             // BOX in full ?
+   {
+     B1->vers[0].prob=0;
+     B1->nvers = 0;
+     B1->flg = c_f_bad;
+     return TO_BOX;
+   }
+   // not solid, but not too is_bad  (170 -- trs)
+   rest_vers(B1,&svown);
+   return TO_BOX;
+ }
+ // reliable single >= trs after all discrim.
+ if (GL->flarg & GFcut)
+ {
+   rest_vers(B1,&svown);
+ // PERSONAL DISCRIMINATIONS: unreliable cutten letters
+   if (c==liga_rt)    // 'rt'
+   {  p1-=50; if (p1<2) p1=2; B1->vers[0].prob = p1; }
+   return TO_BOX;        // artifact - estimate by BOX with events' value
+ }
+ B1->vers[0].prob=p1;
+ save_vers(B1,&svown);
+ return SINGLE_READY;
+}
+
+// The cell has one version only: is it ready (SINGLE_READY) or it is to be estimated by BOX ?
+static SINGLE study_single(cell *B1, s_glue *GL, int16_t trs)
+{
+ SVERS svown;
+ uchar c, c_sacc, svarg, p1;
+ int16_t flag_m;
+
+ c = B1->vers[0].let;
+ p1= B1->vers[0].prob;
+  if (language==PUMA_LANG_RUSSIAN && strchr("\xae\x87\xa7" "3",c))  return TO_BOX;
+  if (
+	(language != PUMA_LANG_ENGLISH) &&
+	(memchr ("aoeu",B1->vers[0].let,4))
+     )
+     { accent(B1);
+	if (B1->nvers != 1)
+	  return NOT_SINGLE;
+     }
+  save_vers(B1,&svown);   // save the whole vector
+  abris_reset();
+  GL->celist[0]=B1; GL->celist[1]=NULL; GL->ncell=1;
+
+  // 'm' is reliable in events; just test against legs
+
+  flag_m=0;
+  c_sacc = let_sans_acc[c];
+  if (c_sacc=='m') flag_m=1;	// 'm'
+  if (c_sacc=='n') flag_m=2;	// 'n'
+  if (c_sacc==liga_ri) flag_m=2;    // "ri"
+  if (c_sacc=='u') flag_m=4;	// 'u'
+  if (flag_m)
+  {
+    atlant(B1,GL,3,flag_m);
+    p1=B1->vers[0].prob;
+    if (c_sacc != 'm')
+    {
+      rest_vers(B1,&svown);              // native u,n,rt -
+      return decide_single(B1,GL,trs,c,p1,svown);
+    }
+    if (p1 >= trs)           // legs OK - ready answer if 'm',
+    {
+      B1->flg &= ~c_f_bad;  B1->flg |= c_f_let;
+      save_vers(B1,&svown);
+      return SINGLE_READY;
+    }
+    //  'm'-legs NOT OK
+    B1->flg &= ~c_f_let; B1->flg |= c_f_bad;
+    save_vers(B1,&svown);
+    return SINGLE_READY;
+  }
+
+  if (B1->w < cgs.minw)
+//   if (B1->w <= 3)
+  {
+    return SINGLE_READY;
+  }
+  if  (c==liga_rt)    // 'rt'
+  { p1 -= 82; if (p1 < 2) p1= 2; B1->vers[0].prob=p1; return TO_BOX; }
+  if  ((c=='h') || (c=='b'))
+  { p1=(uchar)h_filt(B1,p1,GL,c);  return decide_single(B1,GL,trs,c,p1,svown); }
+     c_sacc = let_sans_acc[c];
+  if ( (memchr("sSaoO0QGDMNHURdxq6<>cCkwWBEA",c_sacc,28)) ||
+       ( c_sacc == ss_deaf_sound && language != PUMA_LANG_RUSSIAN) ) // Vademar 2.2.93
+   {  p1=(uchar)abris(GL,B1,c_sacc,p1); return decide_single(B1,GL,trs,c,p1,svown); }
+
+  if ( memchr("rtfTJ()<>[]LI1il!/F7\xe2\x92\xa3\x83\xf8|",c,26) &&
+  		  !is_russian_turkish_conflict(c) // 21.05.2002 E.P.
+		||   // 07.01.1993 (see S_TOOLS.C)
+       ( language != PUMA_LANG_RUSSIAN && (c==liga_i  ||                                   // FARA REDACTION
+
+	!is_baltic_language(language) && 	// 17.07.2001 E.P.
+	!is_turkish_language(language) &&
+		(	// 21.05.2002 E.P.
+		c==i_right_accent ||
+		c==i_roof_accent  ||
+		c==II_right_accent||
+		c==II_roof_accent ||
+
+		// Конфликтные коды 07.09.2000 E.P.
+		!is_cen_language(language) && (
+			c==i_left_accent  ||
+			c==i_2dot_accent  ||
+			c==II_left_accent ||
+			c==II_2dot_accent
+		) ) ||
+
+		is_baltic_palka(c) ||	// ┴рыЄшщёъшх ярыъш. 10.07.2001 E.P.
+		is_turkish_palka(c)		// Турецкие палки. 21.05.2002 E.P.
+	) ) )
+  {
+    stick_center_study(B1,GL,1);      // Oleg : 07.08.92.
+    p1 = B1->vers[0].prob;
+    return decide_single(B1,GL,trs,c,p1,svown);
+  }  // a stick;
+
+  // cutten letter (stick & others) --> BOX
+  if (GL->flarg & GFcut)
+  {
+     return TO_BOX;    // cutten version - estimate by BOX
+  }
+	 if (memchr("1lI()[]{}!",c,10) || c==liga_i ||
+		  language == PUMA_LANG_TURKISH &&  // 30.05.2002 E.P.
+			(c==i_sans_accent||c==II_dot_accent) ||
+		 c==liga_exm
+		)
+   if (signif_line_count(B1) == 1)
+   {
+    svarg=GL->arg;
+    GL->arg |= GABOXs;         // direct request
+    crepat(B1,GL,0,0);
+    crecell(B1,GL,3);         // make raster, box
+    dmBOX(B1,GL);
+    SBOX_to_static();
+    SBOX_to_GL(GL);
+    GL->arg=svarg;
+    if (box_st.best_answer_BOX >= 29500)  // original stick supported by BOX
+    {
+      rest_vers(B1,&svown);      // retain events' value
+      return SINGLE_READY;
+    }
+    // weak stick
+    B1->flg = c_f_bad;  B1->vers[0].prob=0;  B1->vers[0].let=bad_char;
+    return TO_BOX;
+  }
+  // usual native letter (unknown as to be tested against some discrim. rule
+  /******** ATEMPT  to confirm single by BOXes ***********  93.07.08 ***
+    svarg=GL->arg;
+    GL->arg |= GABOXs;         // direct request
+    crepat(B1,GL,0,0);
+    crecell(B1,GL,3);         // make raster, box
+    dmBOX(B1,GL);
+    SBOX_to_static();
+    SBOX_to_GL(GL);
+    GL->arg=svarg;
+    rest_vers(B1,&svown);   // back to events
+    if (best_answer_BOX < 29200)  // original not confirmed
+    // 29200 --> 50; (50 + 254)/2 --> 152
+    {
+      if (db_status && (db_trace_flag & 2))
+        est_snap(db_pass,B1,"p<30000 to BOXes");
+      return TO_BOX;
+    }
+*** END OF ATTEMPT    93.07.08 ***********************************************/
+  return SINGLE_READY;
+}
+
 int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
 {
-  SVERS svown,svorg;
+  SVERS svorg;
   s_glue  sg;
   s_glue  *GL=&sg;
- uchar c, c_sacc, ct, svarg;
- int16_t flag_m, flg_own;
  uchar  p1, pans, porg;
- char *pmsg,madeBOX;
+ SINGLE single=NOT_SINGLE;
 
- thread_local static char ms220ready[]={"m > 220 --> ready"};
- thread_local static char msw3ready[]={"w <= 3  --> ready"};
- thread_local static char msf170bef[]={"f supports i,j"};
- thread_local static char msnat220[]={"native >220 --> ready"};
- thread_local static char ms29500[]={"stick > 29500"};
- thread_local static char msingl[]={"single nondiscrim ready"};
 
   if (is_dust(B1))  return 0;
 
@@ -3771,7 +3958,7 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
       (B1->flg&c_f_let) && B1->nvers && (B1->vers[0].let==SERB_j||B1->vers[0].let=='j') &&
       ij_dot(B1)>0 )
     ret -= 100;
-  goto retp;
+  return recog_result(B1,tol);
   //return ret;
   }
 
@@ -3795,12 +3982,10 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
 //    if (trs>0)  GL->arg |= GAtigr;
 //  }
 
- flg_own = 1;   // self-made value (no 5-box estimate)
  GL->var=0;
  if ( GL->arg & GAtigr )       // request for full estimation
  {   recog_cell(B1);
  }
- c = B1->vers[0].let;
  p1= B1->vers[0].prob;
  if ( is_let(B1) && p1<trs ) let_to_bad(B1);
 
@@ -3810,205 +3995,17 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
 //                all cutten letters with simple structure
 
  if ((B1->flg & c_f_let) && (B1->nvers==1))
- {
-   if (language==PUMA_LANG_RUSSIAN && strchr("\xae\x87\xa7" "3",c))  goto estiBOX;
-   if (
-	(language != PUMA_LANG_ENGLISH) &&
-	(memchr ("aoeu",B1->vers[0].let,4))
-      )
-      { accent(B1);
-	if (B1->nvers != 1)
-	  goto  not_a_single;
-      }
-   save_vers(B1,&svown);   // save the whole vector
-   abris_reset();
-   GL->celist[0]=B1; GL->celist[1]=NULL; GL->ncell=1;
+   single=study_single(B1,GL,trs);
+ if (single==SINGLE_READY && (GL->arg & GABOXR) == 0)
+   return recog_result(B1,tol);  // no direct request (for boxes ?)
 
-   // 'm' is reliable in events; just test against legs
-
-   flag_m=0;
-   c_sacc = let_sans_acc[c];
-   if (c_sacc=='m') flag_m=1;	// 'm'
-   if (c_sacc=='n') flag_m=2;	// 'n'
-   if (c_sacc==liga_ri) flag_m=2;    // "ri"
-   if (c_sacc=='u') flag_m=4;	// 'u'
-   if (flag_m)
-   {
-     madeBOX=1;
-     atlant(B1,GL,3,flag_m);
-     p1=B1->vers[0].prob;
-     if (c_sacc != 'm')
-     {
-       rest_vers(B1,&svown);              // native u,n,rt -
-       goto deciBOX;
-     }
-     if (p1 >= trs)           // legs OK - ready answer if 'm',
-     {
-       B1->flg &= ~c_f_bad;  B1->flg |= c_f_let;
-       save_vers(B1,&svown);
-       pans = p1;
-       pmsg = ms220ready;
-       goto test_BOX_request;
-     }
-     //  'm'-legs NOT OK
-     B1->flg &= ~c_f_let; B1->flg |= c_f_bad;
-     save_vers(B1,&svown);
-     pans = p1;
-     pmsg = NULL;
-     goto test_BOX_request;
-   }
-
-   if (B1->w < cgs.minw)
-//   if (B1->w <= 3)
-   {
-     pans=B1->vers[0].prob;
-     pmsg = msw3ready;
-     goto test_BOX_request;
-   }
-   if  (c==liga_rt)    // 'rt'
-   { p1 -= 82; if (p1 < 2) p1= 2; B1->vers[0].prob=p1; goto argBOX_ready; }
-   if  ((c=='h') || (c=='b'))
-   { p1=(uchar)h_filt(B1,p1,GL,c);  goto deciBOX; }
-      c_sacc = let_sans_acc[c];
-   if ( (memchr("sSaoO0QGDMNHURdxq6<>cCkwWBEA",c_sacc,28)) ||
-        ( c_sacc == ss_deaf_sound && language != PUMA_LANG_RUSSIAN) ) // Vademar 2.2.93
-    {  p1=(uchar)abris(GL,B1,c_sacc,p1); goto deciBOX; }
-
-   if ( memchr("rtfTJ()<>[]LI1il!/F7\xe2\x92\xa3\x83\xf8|",c,26) &&
-   		  !is_russian_turkish_conflict(c) // 21.05.2002 E.P.
-		||   // 07.01.1993 (see S_TOOLS.C)
-        ( language != PUMA_LANG_RUSSIAN && (c==liga_i  ||                                   // FARA REDACTION
-
-	!is_baltic_language(language) && 	// 17.07.2001 E.P.
-	!is_turkish_language(language) &&
-		(	// 21.05.2002 E.P.
-		c==i_right_accent ||
-		c==i_roof_accent  ||
-		c==II_right_accent||
-		c==II_roof_accent ||
-
-		// Конфликтные коды 07.09.2000 E.P.
-		!is_cen_language(language) && (
-			c==i_left_accent  ||
-			c==i_2dot_accent  ||
-			c==II_left_accent ||
-			c==II_2dot_accent
-		) ) ||
-
-		is_baltic_palka(c) ||	// ┴рыЄшщёъшх ярыъш. 10.07.2001 E.P.
-		is_turkish_palka(c)		// Турецкие палки. 21.05.2002 E.P.
-	) ) )
-   {
-     stick_center_study(B1,GL,1);      // Oleg : 07.08.92.
-     p1 = B1->vers[0].prob;
-   deciBOX:
-     if (p1 <= 2) p1=2;
-     if (p1 < trs)        // single version to be cut
-     {
-       if ((c=='f') && (p1 >= 170))
-       { cell *b1n;
-         ct=(b1n=B1->nextl)->vers[0].let;
-         if (((ct=='i') || (ct=='j')) /*****  && (b1n->cg_flag & c_cg_rqdot) ****/)
-         {
-           pans=B1->vers[0].prob;   // weak 'f' provides dot to i,j
-           pmsg = msf170bef;
-           goto test_BOX_request;
-         }
-       }
-       if (p1 < 170)             // BOX in full ?
-       {
-         B1->vers[0].prob=0;
-         B1->nvers = 0;
-         B1->flg = c_f_bad;
-         goto estiBOX;
-       }
-       // not solid, but not too is_bad  (170 -- trs)
-       rest_vers(B1,&svown);
-    argBOX_ready:
-       goto estiBOX;
-     }
-     // reliable single >= trs after all discrim.
-     if (GL->flarg & GFcut)
-     {
-       rest_vers(B1,&svown);
- // PERSONAL DISCRIMINATIONS: unreliable cutten letters
-       if (c==liga_rt)    // 'rt'
-       {  p1-=50; if (p1<2) p1=2; B1->vers[0].prob = p1; }
-       goto estiBOX;        // artifact - estimate by BOX with events' value
-     }
-     B1->vers[0].prob=p1;
-     save_vers(B1,&svown);
-     pans=p1;
-     pmsg = msnat220;
-     goto test_BOX_request;
-   }  // a stick;
-
-   // cutten letter (stick & others) --> BOX
-   if (GL->flarg & GFcut)
-   {
-      goto estiBOX;    // cutten version - estimate by BOX
-   }
-	 if (memchr("1lI()[]{}!",c,10) || c==liga_i ||
-		  language == PUMA_LANG_TURKISH &&  // 30.05.2002 E.P.
-			(c==i_sans_accent||c==II_dot_accent) ||
-		 c==liga_exm
-		)
-    if (signif_line_count(B1) == 1)
-    {
-     svarg=GL->arg;
-     GL->arg |= GABOXs;         // direct request
-     crepat(B1,GL,0,0);
-     crecell(B1,GL,3);         // make raster, box
-     dmBOX(B1,GL);
-     SBOX_to_static();
-     SBOX_to_GL(GL);
-     GL->arg=svarg;
-     if (box_st.best_answer_BOX >= 29500)  // original stick supported by BOX
-     {
-       rest_vers(B1,&svown);      // retain events' value
-       pans=B1->vers[0].prob;
-       pmsg = ms29500;
-       goto test_BOX_request;
-     }
-     // weak stick
-     B1->flg = c_f_bad;  B1->vers[0].prob=0;  B1->vers[0].let=bad_char;
-     goto estiBOX;
-   }
-   // usual native letter (unknown as to be tested against some discrim. rule
-   /******** ATEMPT  to confirm single by BOXes ***********  93.07.08 ***
-     svarg=GL->arg;
-     GL->arg |= GABOXs;         // direct request
-     crepat(B1,GL,0,0);
-     crecell(B1,GL,3);         // make raster, box
-     dmBOX(B1,GL);
-     SBOX_to_static();
-     SBOX_to_GL(GL);
-     GL->arg=svarg;
-     rest_vers(B1,&svown);   // back to events
-     if (best_answer_BOX < 29200)  // original not confirmed
-     // 29200 --> 50; (50 + 254)/2 --> 152
-     {
-       if (db_status && (db_trace_flag & 2))
-         est_snap(db_pass,B1,"p<30000 to BOXes");
-       goto estiBOX;
-     }
-*** END OF ATTEMPT    93.07.08 ***********************************************/
-   pans=B1->vers[0].prob;
-   pmsg = msingl;
- test_BOX_request:
- if ((GL->arg & GABOXR) == 0)
-   goto retp;  // no direct request (for boxes ?)
- }  // let & single
- // not a single version
- not_a_single:
- if ((B1->flg & c_f_bad)      ||        // bad answer
+ if ((single==TO_BOX)         ||
+      (B1->flg & c_f_bad)      ||        // bad answer
       (B1->nvers > 1)         ||        // multiple versions
       (GL->arg & GABOXR)                // BOX explicitly requested
     )
    {
- estiBOX:
-    madeBOX=1;
-    flg_own = 0;   // estimated by 5-box
+    // estimate by 5-box
     if ( crecell(B1,GL,3) < 0 )            //растр в BOX'е, B не изменился
       return 0;
     if ( gl0 )  GL=gl0;
@@ -4040,14 +4037,7 @@ int16_t full_recog (cell *B1, s_glue *gl0, int16_t trs, int16_t tol)
            set_bad_cell(B1);
        }
 
-retp:
-  if ( B1->nvers ) pans=B1->vers[0].prob;
-  else             pans=0;
-  if (pans >= tol)
-    { B1->flg &= ~c_f_bad;  B1->flg |= c_f_let; }
-  else
-    { B1->flg &= ~c_f_let; B1->flg |= c_f_bad; }
-  return pans>tol;
+  return recog_result(B1,tol);
 }
 
 static void corr_cut()
