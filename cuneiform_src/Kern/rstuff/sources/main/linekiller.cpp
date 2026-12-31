@@ -329,7 +329,7 @@ Bool32 ComponentFilter( PRSPreProcessImage Image, LineInfo *Line)
 	}
 
 	pdeadcom = CCOM_GetFirst (*Image->phCCOM, NULL);
-	do
+	while ( pdeadcom != NULL )	// none are left when the lines before killed all
 	{
 		pcomp = CCOM_GetNext (pdeadcom, NULL);
 		GoodComp = true;//CompIsGood (pcomp, Filter);
@@ -368,7 +368,7 @@ Bool32 ComponentFilter( PRSPreProcessImage Image, LineInfo *Line)
 		}
 
 		pdeadcom = pcomp;
-	} while( pcomp != NULL );
+	}
 
 	return TRUE;
 }
