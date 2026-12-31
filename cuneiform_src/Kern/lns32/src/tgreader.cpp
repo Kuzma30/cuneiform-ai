@@ -118,8 +118,8 @@ ImageLineReader::ImageLineReader(void)
       }
 
       lines_count = 0;
-      dword_len = BUF_LEN / 4;
-      line_buf.assign( BUF_LEN, 0 ); // (the tail of a short line is read as ink counts) 24 apr 96, VP. Bug:  BUF_LEN <== (dword_len*4)
+      dword_len = (BUF_LEN + 3) / 4;   // with the last incomplete one
+      line_buf.assign( (dword_len + 1) * 4, 0 );   // lines are read by dwords, past the end of the last one too
       if ( (wAddX % 8) != 0 )
       {  assert(0);
       }
