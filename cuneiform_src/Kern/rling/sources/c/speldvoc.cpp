@@ -300,9 +300,10 @@ static int16_t voc_write (
       return respons; /* - word reached, but haven't accnt */
     }
 
-  if ( !( voc -> lev == -1 &&
-          ((vert  *) V_POINT(voc->vocseg,sizeof(DYN_DICT_HEADER))) -> down == 0 )
-       && ((vert  *)V_POINT(voc->vocseg,voc->path[voc->lev]))->down != 0 )
+                              /* the root, if not a letter is found       */
+  const vert * currvert = (vert  *)V_POINT(voc->vocseg,
+      (voc->lev == -1 ? sizeof(DYN_DICT_HEADER) : voc->path[voc->lev]));
+  if ( currvert->down != 0 )
     { /* -- the last found vertex have sons => insert brother to sons */
       respons=insert_brother(voc,wrddef+buf);
       if ( respons >= 0 )     /*  -- brother inserted => change readed    */
