@@ -214,6 +214,8 @@ void ConvertBWLine(  void*      image_line_ptr
 	uchar* pb = (uchar*)image_line_ptr + left_pixel_/8;
    uchar* pfirst = (uchar*)image_line_ptr;
    uchar* plast  = (uchar*)image_line_ptr + right_pixel_/8;
+	if (pb >= plast)	// a line of one byte: too short for a segment, and the
+		return;			// search below starts from the next byte
 	uchar last_byte = *plast;
    int left, right;
    line_start();
