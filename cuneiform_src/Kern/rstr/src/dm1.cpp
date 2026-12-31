@@ -210,7 +210,8 @@ static int16_t colcels(all_cells *CL, MN  *mn1, cell *I1,cell *I3, int16_t wd)
     if ((CL->maxcl->col + CL->maxcl->w) < colend) CL->maxcl = newcell;
   }
   newcell->cg_flag |= c_cg_noglue;
-  if (newcell->flg & (c_f_let + c_f_bad))
+  bool dust = !(newcell->flg & (c_f_let + c_f_bad));
+  if (!dust)
   {
     int16_t midbas, wrow;
     midbas = get_bsm();
@@ -222,9 +223,12 @@ static int16_t colcels(all_cells *CL, MN  *mn1, cell *I1,cell *I3, int16_t wd)
       newcell->nextl->prevl = newcell->prevl;
       err_pnlet(newcell);  // AL 940319
       pen_badust += (newcell->w + newcell->h) * 16/def_locbas(newcell);
-      goto dustgot;
+      dust = true;
     }
+  }
 
+  if (!dust)
+  {
 	// Nick 15.08.2002 was bug - don't add too many cells !!!
 	if( CL->Nb >= MAX_CELLS_IN_LIST )
 		del_cell(newcell);
@@ -244,7 +248,6 @@ static int16_t colcels(all_cells *CL, MN  *mn1, cell *I1,cell *I3, int16_t wd)
   }
   else
   {
- dustgot:
     if(language == PUMA_LANG_RUSSIAN)
     {int16_t midbas, wrow;
     midbas = get_bsm();
@@ -326,11 +329,11 @@ static int16_t dust_is_dot(all_cells *CL, cell *C)
          (language == PUMA_LANG_TURKISH && ( l == i_sans_accent || l == 'I' ) )
         )
      { p=v->prob;
-       if (p >= 200) goto testdot;
+       if (p >= 200) break;
      }
    }
-   return 0;   // no solid 'i' 'j' found
- testdot:
+   if (nv == C->nvers)
+     return 0;   // no solid 'i' 'j' found
    if ((l=='i') || (l=='j'))
        dot = dot_ij(C);
    else if ( language == PUMA_LANG_POLISH && ( l == 'z' || l == 'Z' ) )
@@ -347,32 +350,46 @@ static int16_t dust_is_dot(all_cells *CL, cell *C)
    return 0;
 }
 
+// the penalty for the dust wc near B1
+static int16_t set_dust_monus(cell *B1, cell *wc)
+ {
+ int16_t h, w;
+ long cellsz, dustsz;
+
+ cellsz = (h=B1->h) * (w=B1->w);
+ dustsz = wc->h * wc->w;
+ if (w < h)       // doubtful as multi_letter cell
+   dust_monus = (int16_t)(dustsz * MONdust * 32 / cellsz);
+ else
+   dust_monus = (int16_t)(dustsz * MONdust * 256 / cellsz);
+ if (dust_monus > MONdust) dust_monus = MONdust;
+ return 2;
+ }
+
 int16_t decidust(cell *B1)
  {
- int16_t h, w, row, d;
- long cellsz, dustsz;
+ int16_t row, d;
  cell * wc;
 
  wc=B1;
-pa:
- wc=wc->prev;
+ do
+   wc=wc->prev;
+ while ((wc->flg & c_f_dust) && (wc->cg_flag & c_cg_noglue));
  if (wc->flg  & c_f_dust)
  {
-   if (wc->cg_flag & c_cg_noglue) goto pa;
    if ( ((row=wc->row)+wc->h >= my_bases.b1) &&
         (row <= my_bases.bm) &&
         ((B1->col - wc->col) <= 2)
       )
      if  (!owned_dust(B1->prevl,wc))
-       goto ret2;
-
+       return set_dust_monus(B1,wc);
  }
  wc=B1;
-fa:
- wc=wc->next;
+ do
+   wc=wc->next;
+ while ((wc->flg & c_f_dust) && (wc->cg_flag & c_cg_noglue));
  if (wc->flg & c_f_dust)
  {
-   if (wc->cg_flag & c_cg_noglue) goto fa;
    d = (wc->col <= B1->col+B1->w)? 6 : 5;
    if ( ((row=wc->row)+wc->h >= my_bases.b1) &&
         (row <= my_bases.bm) &&
@@ -383,22 +400,13 @@ fa:
        return 0;
      BP=B1->prevl;
      if (BP->flg & c_f_fict)       // no predessor
-       goto ret2;
+       return set_dust_monus(B1,wc);
      if  (!owned_dust(BP,wc))    // not a dust_utilising letter
-       goto ret2;
+       return set_dust_monus(B1,wc);
      return 0;
    }
  }
  return 0;
- ret2:
- cellsz = (h=B1->h) * (w=B1->w);
- dustsz = wc->h * wc->w;
- if (w < h)       // doubtful as multi_letter cell
-   dust_monus = (int16_t)(dustsz * MONdust * 32 / cellsz);
- else
-   dust_monus = (int16_t)(dustsz * MONdust * 256 / cellsz);
- if (dust_monus > MONdust) dust_monus = MONdust;
- return 2;
  }
 
 static int16_t owned_dust(cell *c,cell *cc)
@@ -436,8 +444,8 @@ static cell * try_glue(s_glue *GL, cell *BC)
    LC = BC->prevl;
  for (i=0; i<GL->ncell; i++)
    GL->complist[i]=GL->celist[i]->env;
- glue_pass = 0;
- again:
+ for (glue_pass=0; ; glue_pass=1)
+ {
  mn=glue(GL->complist, glue_pass);
  if (mn == NULL)
    { glsnap(rcm_st.db_pass,cell_f()->next,"collect extrcomp err"); return NULL; }
@@ -456,8 +464,7 @@ static cell * try_glue(s_glue *GL, cell *BC)
  if (mn->mnnext)  // not glued
  { if (glue_pass)
     { glsnap(rcm_st.db_pass,cell_f()->next,"collection not glued"); return NULL; }
-   glue_pass = 1;
-   goto again;
+   continue;
  }
  CC=create_cell(mn,LC,(char)diff,dflag);
  inter_diff(CC);
@@ -484,15 +491,16 @@ static cell * try_glue(s_glue *GL, cell *BC)
         if (glue_pass)
           rest_vers(CC,&svs);
         else
-          { glue_pass=1;
+          {
             del_cell (CC);
-            goto again;
+            continue;
           }
       }
    }
 
  }
  return CC;
+ }
 }
 
 
@@ -614,7 +622,9 @@ static int16_t rec_own(cell *B1,s_glue *GL,int16_t bnd1,int16_t bnd2, int16_t du
  save_vers(B1,&(sv_v[0]));
  emax=B1->vers[0].prob;
  clet=B1->vers[0].let;
- if (ncl < 0)   { rest_vers(B1,&(sv_v[0])); e=emax; goto rst1; }
+ if (ncl < 0)   { rest_vers(B1,&(sv_v[0])); e=emax; }
+ else
+ {
  dmBOX(B1,GL);
  SBOX_to_static();
  dip[0]=0;			// no dust in pattern
@@ -634,25 +644,23 @@ static int16_t rec_own(cell *B1,s_glue *GL,int16_t bnd1,int16_t bnd2, int16_t du
        emax=(uchar)em;
      }
    }
-rst1:
+ }
  max_var=0;
  Var=0; Flg=0;
  save_vers(B1,&svown);     // best "own" version
  if (sarg & GAbox)
   {
-  if (dupf > 1)           // upper dust near cell
-    if (dust_usage)       // best letter uses dust itself
-      {
-        n1=2;
-        goto boxbad;
-      }      // so don't make a box with dust;
-				   // make n1 as if var 1 done
+  if (dupf > 1 && dust_usage) // upper dust near cell, best letter uses dust itself,
+    n1=2;                     // so don't make a box with dust;
+                              // make n1 as if var 1 done
+  else
+  {
   n1=n3=crepat(B1,GL,1,sfs);
   if (n1 > n0)
   {
     n1=crecell(B1,GL,3);  // calculate box  (in SBOX environmemt)
-    if (n1 < 0)
-      goto boxbad;
+    if (n1 >= 0)
+    {
     set_bad_cell(B1);
     dmBOX(B1,GL);
     save_vers(B1,&(sv_v[1]));
@@ -666,13 +674,15 @@ rst1:
       memcpy(GL->maxlist,GL->celist,sizeof(cell*)*wn);
       dip[1]=box_st.dust_in_pattern;  // was dust used in box ?
     }
+    }
   }
-boxbad:
+  }
   n2=crepat(B1,GL,1,sff);
   if (n2 > n1)
    {
    n2=crecell(B1,GL,3);
-   if (n2<0) goto dosur;
+   if (n2>=0)
+   {
 //     est_snap(db_pass,B1,"close Bad & Dust");
    set_bad_cell(B1);
    dmBOX(B1,GL);
@@ -689,15 +699,16 @@ boxbad:
     dip[2]=box_st.dust_in_pattern;
     }
    }
+   }
   }
-dosur:
  if (sarg & GAsur)
  {
    n3=crepat(B1,GL,2,sfs);
    if (n3 > n1)
    {
      n3=crecell(B1,GL,3);
-     if (n3<0) goto surbad;
+     if (n3>=0)
+     {
      set_bad_cell(B1);
      dmBOX(B1,GL);
      save_vers(B1,&(sv_v[3]));
@@ -712,13 +723,14 @@ dosur:
        wn = GL->maxnc = GL->ncell;
        memcpy(GL->maxlist,GL->celist,sizeof(cell*)*wn);
      }
+     }
    }
-surbad:
    n4=crepat(B1,GL,2,sff);
    if (n4 > MAX(n2,n3))
    {
      n4=crecell(B1,GL,3);
-     if (n4 < 0) goto fin;
+     if (n4>=0)
+     {
      set_bad_cell(B1);
      dmBOX(B1,GL);
      save_vers(B1,&(sv_v[4]));
@@ -733,9 +745,9 @@ surbad:
        wn = GL->maxnc = GL->ncell;
        memcpy(GL->maxlist,GL->celist,sizeof(cell*)*wn);
      }
+     }
    }
  }
-fin:
  dens_to_cell(B1);
  B1->cg_flag = svcg;
  ans=B1->vers[0].prob;
@@ -865,54 +877,56 @@ fin:
   return ans;
 }
 
-thread_local static char ms220ready[]={"m > 220 --> ready"};
-thread_local static char msw3ready[]={"w <= 3  --> ready"};
-thread_local static char msf170bef[]={"f supports i,j"};
-thread_local static char msnat220[]={"native >220 --> ready"};
-thread_local static char ms29500[]={"stick > 29500"};
-thread_local static char msingl[]={"single nondiscrim ready"};
+enum SINGLE { NOT_SINGLE, SINGLE_READY, TO_BOX };
 
-int16_t estcomp(char user, cell *B1, SVERS *save, int16_t trs, int16_t bnd1, int16_t bnd2,
-    s_glue *GL, cut_pos *cpos1, cut_pos *cpos2, char pnt1 ,char pnt2, char iv)
+// The single version c has got the value p1 after its discrimination.
+static SINGLE decide_single(cell *B1, const s_glue *GL, int16_t trs, uchar c, uchar p1)
+{
+ uchar ct;
+
+ if (p1 <= 2) p1=2;
+ if (p1 < trs)        // single version to be cut
  {
- uchar c, c_sacc, ct, svarg;
- int16_t flag_m, flg_own, disd;
- uchar  p1, pans, dup;
- char *pmsg;
- cut_pos *wcp;   // to cover dummy arg warning;
-
- get_b_lines(B1,&my_bases);
- bs12=(my_bases.b1+my_bases.b2)/2;
- bs2m=(my_bases.b2+my_bases.bm)/2;
- bsm3=(my_bases.bm+my_bases.b3)/2;
- bs34=(my_bases.b3+my_bases.b4)/2;
- dust_monus = 0;
- dust_mon_flag = 0;
- log_s = log_str;
- wcp=cpos1;
- wcp=cpos2;
- flg_own = 1;   // self-made value (no 5-box estimate)
- dup = 0;
- disd=0;
-
- if(rcm_st.pass4_in) GL->arg |= GABOXR; // Valdemar 02-09-96 07:43pm
-
- dup = (uchar)decidust(B1);
- GL->var=0;
- if (GL->arg & GAtigr)                    // request for full estimation
- {   recog_cell(B1);
+   if ((c=='f') && (p1 >= 170))
+   { cell *b1n;
+     ct=(b1n=B1->nextl)->vers[0].let;
+     if (((ct=='i') || (ct=='j')) /*****  && (b1n->cg_flag & c_cg_rqdot) ****/)
+     {
+       return SINGLE_READY;
+     }
+   }
+   if (p1 < 170)             // BOX in full ?
+   {
+     B1->vers[0].prob=0;
+     B1->nvers = 0;
+     B1->flg = c_f_bad;
+     return TO_BOX;
+   }
+   // not solid, but not too bad  (170 -- trs)
+   rest_vers(B1,&svown);
+   return TO_BOX;
  }
- c = B1->vers[0].let;
- p1= B1->vers[0].prob;
-
-
-//   send to BOX: bad patterns;
-//                miltiple version;
-//                all 'm' letters   (m, n, u)
-//                all cutten letters with simple structure
-
- if ((B1->flg & c_f_let) && (B1->nvers==1))
+ // reliable single >= trs after all discrim.
+ if (GL->flarg & GFcut)
  {
+   rest_vers(B1,&svown);
+// PERSONAL DISCRIMINATIONS: unreliable cutten letters
+   if (c==liga_rt)    // 'rt'
+   {  p1-=50; if (p1<2) p1=2; B1->vers[0].prob = p1; }
+   return TO_BOX;        // artifact - estimate by BOX with events' value
+ }
+ B1->vers[0].prob=p1;
+ save_vers(B1,&svown);
+ return SINGLE_READY;
+}
+
+// The cell has one version only: is it ready (SINGLE_READY) or it is to be estimated by BOX ?
+static SINGLE study_single(cell *B1, s_glue *GL, int16_t trs)
+{
+ uchar c_sacc, svarg;
+ int16_t flag_m;
+ uchar c = B1->vers[0].let;
+ uchar p1= B1->vers[0].prob;
  uchar let = B1->vers[0].let;
    if (
 		language!=PUMA_LANG_ENGLISH &&
@@ -939,7 +953,7 @@ int16_t estcomp(char user, cell *B1, SVERS *save, int16_t trs, int16_t bnd1, int
 
       { accent(B1);
 	if (B1->nvers != 1)
-	  goto  not_a_single;
+	  return NOT_SINGLE;
       }
    save_vers(B1,&svown);   // save the whole vector
    abris_reset();
@@ -961,34 +975,28 @@ int16_t estcomp(char user, cell *B1, SVERS *save, int16_t trs, int16_t bnd1, int
      if (c_sacc != 'm')
      {
        rest_vers(B1,&svown);              // native u,n,rt -
-       goto deciBOX;
+       return decide_single(B1,GL,trs,c,p1);
      }
      if (p1 >= trs)           // legs OK - ready answer if 'm',
      {
        B1->flg &= ~c_f_bad;  B1->flg |= c_f_let;
        save_vers(B1,&svown);
-       pans = p1;
-       pmsg = ms220ready;
-       goto test_BOX_request;
+       return SINGLE_READY;
      }
      //  'm'-legs NOT OK
      B1->flg &= ~c_f_let; B1->flg |= c_f_bad;
      save_vers(B1,&svown);
-     pans = p1;
-     pmsg = NULL;
-     goto test_BOX_request;
+     return SINGLE_READY;
    }
 
    if (B1->w <= 3)
    {
-     pans=B1->vers[0].prob;
-     pmsg = msw3ready;
-     goto test_BOX_request;
+     return SINGLE_READY;
    }
    if  (c==liga_rt)    // 'rt'
-   { p1 -= 82; if (p1 < 2) p1= 2; B1->vers[0].prob=p1; goto argBOX_ready; }
+   { p1 -= 82; if (p1 < 2) p1= 2; B1->vers[0].prob=p1; return TO_BOX; }
    if  ((c=='h') || (c=='b'))
-   { p1=(uchar)h_filt(B1,p1,GL,c);  goto deciBOX; }
+   { p1=(uchar)h_filt(B1,p1,GL,c);  return decide_single(B1,GL,trs,c,p1); }
       c_sacc = let_sans_acc[c];
    if ( (language!=PUMA_LANG_CROATIAN && memchr("sSaoO0QGDMNHURdxq6<>cCkwWBEA",c_sacc,28)) ||
         !B1->accent_leader &&
@@ -1016,7 +1024,7 @@ int16_t estcomp(char user, cell *B1, SVERS *save, int16_t trs, int16_t bnd1, int
         ( c_sacc == ss_deaf_sound && language != PUMA_LANG_RUSSIAN) ) // Vademar 2.2.93
     {
     p1=(uchar)abris(GL,B1,c_sacc,p1);
-    goto deciBOX;
+    return decide_single(B1,GL,trs,c,p1);
     }
 
    if ( memchr("rtfTJ()<>[]LI1il!/F7\xe2\x92\xa3\x83\xf8|",c,26) &&
@@ -1054,52 +1062,13 @@ int16_t estcomp(char user, cell *B1, SVERS *save, int16_t trs, int16_t bnd1, int
    {
      stick_center_study(B1,GL,1);      // Oleg : 07.08.92.
      p1 = B1->vers[0].prob;
-   deciBOX:
-     if (p1 <= 2) p1=2;
-     if (p1 < trs)        // single version to be cut
-     {
-       if ((c=='f') && (p1 >= 170))
-       { cell *b1n;
-         ct=(b1n=B1->nextl)->vers[0].let;
-         if (((ct=='i') || (ct=='j')) /*****  && (b1n->cg_flag & c_cg_rqdot) ****/)
-         {
-           pans=B1->vers[0].prob;   // weak 'f' provides dot to i,j
-           pmsg = msf170bef;
-           goto test_BOX_request;
-         }
-       }
-       if (p1 < 170)             // BOX in full ?
-       {
-         B1->vers[0].prob=0;
-         B1->nvers = 0;
-         B1->flg = c_f_bad;
-         goto estiBOX;
-       }
-       // not solid, but not too bad  (170 -- trs)
-       rest_vers(B1,&svown);
-    argBOX_ready:
-       goto estiBOX;
-     }
-     // reliable single >= trs after all discrim.
-     if (GL->flarg & GFcut)
-     {
-       rest_vers(B1,&svown);
- // PERSONAL DISCRIMINATIONS: unreliable cutten letters
-       if (c==liga_rt)    // 'rt'
-       {  p1-=50; if (p1<2) p1=2; B1->vers[0].prob = p1; }
-       goto estiBOX;        // artifact - estimate by BOX with events' value
-     }
-     B1->vers[0].prob=p1;
-     save_vers(B1,&svown);
-     pans=p1;
-     pmsg = msnat220;
-     goto test_BOX_request;
+     return decide_single(B1,GL,trs,c,p1);
    }  // a stick;
 
    // cutten letter (stick & others) --> BOX
    if (GL->flarg & GFcut)
    {
-      goto estiBOX;    // cutten version - estimate by BOX
+      return TO_BOX;    // cutten version - estimate by BOX
    }
 	 if (memchr("1lI()[]{}!",c,10) || c==liga_i ||
 		   language==PUMA_LANG_TURKISH &&  // 30.05.2002 E.P.
@@ -1120,29 +1089,63 @@ int16_t estcomp(char user, cell *B1, SVERS *save, int16_t trs, int16_t bnd1, int
      if (box_st.best_answer_BOX >= 29500)  // original stick supported by BOX
      {
        rest_vers(B1,&svown);      // retain events' value
-       pans=B1->vers[0].prob;
-       pmsg = ms29500;
-       goto test_BOX_request;
+       return SINGLE_READY;
      }
      // weak stick
      B1->flg = c_f_bad;  B1->vers[0].prob=0;  B1->vers[0].let=bad_char;
-     goto estiBOX;
+     return TO_BOX;
    }
    // usual native letter (unknown as to be tested against some discrim. rule
-   pans=B1->vers[0].prob;
-   pmsg = msingl;
- test_BOX_request:
- if ((GL->arg & GABOXR) == 0)
-   goto retp;  // no direct request (for boxes ?)
- }  // let & single
- // not a single version
- not_a_single:
- if ((B1->flg & c_f_bad)      ||        // bad answer
+   return SINGLE_READY;
+}
+
+int16_t estcomp(char user, cell *B1, SVERS *save, int16_t trs, int16_t bnd1, int16_t bnd2,
+    s_glue *GL, cut_pos *cpos1, cut_pos *cpos2, char pnt1 ,char pnt2, char iv)
+ {
+ int16_t flg_own, disd;
+ uchar  p1, pans, dup;
+ SINGLE single=NOT_SINGLE;
+ cut_pos *wcp;   // to cover dummy arg warning;
+
+ get_b_lines(B1,&my_bases);
+ bs12=(my_bases.b1+my_bases.b2)/2;
+ bs2m=(my_bases.b2+my_bases.bm)/2;
+ bsm3=(my_bases.bm+my_bases.b3)/2;
+ bs34=(my_bases.b3+my_bases.b4)/2;
+ dust_monus = 0;
+ dust_mon_flag = 0;
+ log_s = log_str;
+ wcp=cpos1;
+ wcp=cpos2;
+ flg_own = 1;   // self-made value (no 5-box estimate)
+ dup = 0;
+ disd=0;
+
+ if(rcm_st.pass4_in) GL->arg |= GABOXR; // Valdemar 02-09-96 07:43pm
+
+ dup = (uchar)decidust(B1);
+ GL->var=0;
+ if (GL->arg & GAtigr)                    // request for full estimation
+ {   recog_cell(B1);
+ }
+
+
+//   send to BOX: bad patterns;
+//                miltiple version;
+//                all 'm' letters   (m, n, u)
+//                all cutten letters with simple structure
+
+ if ((B1->flg & c_f_let) && (B1->nvers==1))
+   single=study_single(B1,GL,trs);
+
+ if (single==SINGLE_READY && (GL->arg & GABOXR) == 0)
+   pans=B1->vers[0].prob;               // no direct request (for boxes ?)
+ else if ((single==TO_BOX)      ||
+      (B1->flg & c_f_bad)      ||        // bad answer
       (B1->nvers > 1)         ||        // multiple versions
       (GL->arg & GABOXR)                // BOX explicitly requested
     )
    {
- estiBOX:
     madeBOX=1;
     flg_own = 0;   // estimated by 5-box
     if( !( B1->accent_leader &&
@@ -1176,7 +1179,6 @@ int16_t estcomp(char user, cell *B1, SVERS *save, int16_t trs, int16_t bnd1, int
        { B1->flg &= ~c_f_let; B1->flg |= c_f_bad; }
      save_vers(B1,&svown);
     }
-retp:
  save_vers(B1,save);
  if (flg_own && (dup>1))  /* upper dust near letter */
  {
@@ -1322,109 +1324,63 @@ B1->vers[0].let = c4;
 return;
 }
 
-void make_all_cuts()
-//
-//	This procedure organizes the process of decision making.
-//	Namely it is responsible to make post recognition.
-//	ON ENTRY: start_cell is the address of the beginning of
-//		  string of components.
-//	ON EXIT : better recognized string.
-//
-//
- {
-#ifdef NEW_TM        //10.4.95
-#endif
-
- void  *CK1, *KITA, *KITA1;
+// The work on one letter: where to cut it. (One object serves all the letters of the line.)
+struct CUTTER
+{
+ void  *CK1, *KITA;
  all_cells CL;
  cell  PROTO ;
- cell  *B1, *I1, *I3, *T1, *T2, *T3, *TD, *NL;
- char n1, n2, nc;
- uchar left_dust_allowed, left_dust_seen, fldust, svcg, fljust;
- int16_t  av_dens, ndens, gv0, gf0, N, mw, mh, mrr, mrc, i, rpn;
- uchar c0, c1, c3, *rp1, *rp2, already_cut;
+ cell  *B1, *I1, *I3;                 // the letter; where to insert
+ uchar left_dust_allowed, left_dust_seen, svcg;
+ int16_t  av_dens, ndens, gv0, gf0, mw, mh, mrr, mrc;
+ uchar c0, c1, c3;
  uchar acc_p = 0;
- uint16_t fo1, fo2, fo3, sp0;
+ uint16_t fo1, fo2, fo3;
  int16_t  p0, p1, p2, p3;
  v_val pe;
  cut_pos cpos1, cpos2, cposd, cposc;  // place of cut for 1st, 2nd points and dummy
  char   doubles_allowed,  double_cutsn;
- char bf_d[180], *bf_p;
  SVERS  sv0, sv1, sv2, sv3;
  uchar   csv1[32], csv2[32];               // savearea for cutten bits
  s_glue GL = {};
- struct cut_elm  *cpnt0, *cpntw, *cpnt1, *cpnt2;
- uchar best_vars[64], best_flags[64];
- cell *done_cells[64];
- int16_t done_num, done_ind;
- MN *mn1;
+ struct cut_elm  *cpnt0;
  int16_t num_shaves=0;       // Oleg : use pimples shaving
 
+ enum PARTS { PARTS_READY, PARTS_NEXT, PARTS_WHOLE };
 
- cpnt0 = cut_pnts;
- my_cut_points = cut_pnts;
- cposd.flag=8;  // dummy cut position
- snap_newpass('a');
- B1=cell_f()->next; i=0;
- while (B1->next)
+ void cut_all();
+ void first_estimate();
+ void keep_whole();
+ bool search(int16_t N);
+ bool try_points(int16_t N);
+ bool try_point(char n1, cut_elm *cpnt1);
+ PARTS estimate_parts(char n1, cut_elm *cpnt1, MN *mn1);
+ bool left_dust(uchar &fldust);
+ bool estimate_left(char n1, cut_elm *cpnt1, cell *T1);
+ bool worth_right(char n1) const;
+ void estimate_right(char n1, cut_elm *cpnt1, cell *T3);
+ void second_cuts(char n1, cut_elm *cpnt1);
+ void try_second_cut(char n1, char n2, cut_elm *cpnt1, cut_elm *cpnt2);
+ bool make_cuts();
+ void restore_cell();
+ void set_rotation(cell *T) const
  {
-   if ( B1->flg & c_f_space )
-     B1->col=i;
-   else
+   if( PROTO.pos_inc&(erect_rot|erect_zero) )
    {
-     mrc=B1->col+B1->w;
-     i=MAX(i,mrc);
+     T->pos_inc   = PROTO.pos_inc    ;
+     T->stick_inc = PROTO.stick_inc  ;
    }
-   B1=B1->next;
  }
- B1=cell_f();
- B1=B1->nextl;
- while (1)
- {
-   B1->cg_flag &= ~c_cg_cutdone;
-   if (B1->flg & c_f_let)
-   {
-     if (!B1->nvers)
-       p2=0;
-     else
-       p2 = B1->vers[0].prob;
-     if (p2 < TRS1 && !(B1->flg & c_f_solid))   // weak chars treat as bad
-       B1->flg ^= (c_f_bad+c_f_let);
-   }
-   B1=B1->nextl;
-   if (!B1)
-     break;
- }
- for(B1=cell_f()->next; B1 != cell_l();B1=B1->next)
-    if(B1->flg & (c_f_solid|c_f_space))
-      B1->cg_flag = c_cg_cutdone+c_cg_noglue; // Vald don't touch this cell
- B1=cell_f();
+ bool semibold() const { return av_dens >= 16*ndens; }
+};
 
-
-forwb:;
-
- if (!B1) goto fin;
- if (!B1->next) goto fin;
- B1 = B1->nextl;
- if (!B1)  goto fin;
- if (B1->nextl == NULL) goto fin;
- if (B1->cg_flag & c_cg_cutdone) goto forwb;
- KITA=give_kit_addr();
- B1->cg_flag |= c_cg_cutdone;
- I1=B1->prevl;  I3=B1->nextl;	   // where to insert
- svcg=B1->cg_flag;
- if (!tsimple(B1))
-   goto forwb;
- get_b_lines(B1,&my_bases);
- GL.flarg = GFbadr + GFbadl;
- GL.arg = GAallest;
- PROTO = *B1; // Oleg : saving rotate information
+void CUTTER::first_estimate()
+{
  if ((B1->w) > (B1->h*3))
  {
    p0=0; c0=0; gv0=0; gf0=0;
    set_bad_cell(B1);
    save_vers(B1,&sv00);
-   goto init_est_done;
  }
  else
  {
@@ -1448,234 +1404,64 @@ forwb:;
    acc_p = B1->vers[0].prob;
    gv0=GL.var & 15; gf0=GL.fres;
  }
-init_est_done:
- if ((p0 >= TRS2) || (forest(B1,p0,TRSO1)))  // forbidden to cut reliable 0oOQ
+}
+
+// the letter is not to be cut
+void CUTTER::keep_whole()
+{
+ if (gv0 > 0)   // best version was with surrounding cells
+   {
+   rest_vers(B1,&sv0);
+   B1=finpat(B1,&GL,gv0,(uchar)gf0,32);
+   // Nick&Oleg : 290699 : can be init of accent! for pass2
+   }
+ else
+   rest_vers(B1,&sv00);
+}
+
+// The left side is dust: is such a cut allowed ? (fldust |= 4: defis)
+bool CUTTER::left_dust(uchar &fldust)
+{
+ if (CL.Nd > 1)                         // 2 or more  DUSTs FORBIDDEN
+   return false;
+ if (CL.Nd==0)
+   return true;
+                                        // 1 dust cell
+ if (is_defis(CL.dcells[0]))
  {
-
- tryfin:
-
-   if (gv0 > 0)   // best version was with surrounding cells
-     {
-     rest_vers(B1,&sv0);
-     B1=finpat(B1,&GL,gv0,(uchar)gf0,32);
-     // Nick&Oleg : 290699 : can be init of accent! for pass2
-     }
-   else
-     rest_vers(B1,&sv00);
-   goto forwb;
+   fldust |= 4;
+   return true;
  }
-
- if (madeBOX==0)
- {
-   GL.flarg = GFbadr + GFbadl;
-   GL.arg = GAallest + GABOXR;
-   p0=estcomp('a',B1,&sv0,TRS2,190,100,&GL,&cposd,&cposd,0,0,0);
-
-   memcpy(&sv00,&svown,sizeof(sv00));
-   if (dust_mon_flag)
-     lsnap('a',B1,"upper dust ",p0);
-   else
-     lsnap('a',B1," ",p0);
-   gv0=GL.var; gf0=0;
+ if (CL.dcells[0]->row > bs12)  // not upper left dust
+ { // Oleg : in diagital mode enable cut left bottom commas
+   if( is_digital_string() && is_comma(CL.dcells[0], my_bases.b3) )
+   {
+     fldust |= 4;
+     return true;
+   }
+   return false;
  }
- glob_diff = B1->bdiff;
- glob_dflg = B1->difflg & 0xf0;
- mh=B1->h; mw=B1->w; mrr=B1->r_row; mrc=B1->r_col;
- if (mw  > 128)                         //  Can't cut large things
-  {
-	 goto forwb;
-  }
- I1=B1->prevl;
- I3=B1->nextl;
- //AK! see 16 line down (N=Alik_cut...)
- // from these jump to followed loop and jpf!
- if (cpnt0)
-   for (cpnt1=cpnt0,n1=0; n1<STK_H; n1++,cpnt1++)
-    {
-     cpnt1->px=0;
-     cpnt1->lv.v1=cpnt1->lv.v2=cpnt1->lv.v3=-1;
-     cpnt1->var=0;
-     cpnt1->x=127;
-     cpnt1->duflm=cpnt1->duflr=cpnt1->gvarr=cpnt1->gvarm=(char)0;
-    }
+ left_dust_seen = 1;            // allow upper dust at 3rd pass
+ return left_dust_allowed;
+}
 
- rp1=(uchar*)save_raster(B1);
-
- if( !status_st.cuts_point_methode )
-      N=cut_points(mw, mh, rp1, cpnt0);
- else                                   //AK attention
-      N=Alik_cut_points(mw, mh, rp1, cpnt0,B1->row);
- switch (N)
+// Estimate the left part T1 (p1, c1); false: the cut is too thick
+bool CUTTER::estimate_left(char n1, cut_elm *cpnt1, cell *T1)
+{
+ GL.flarg = GFcut+GFbadl;               // glue to left bad allowed;
+ GL.arg   = GAtigr+GAallest;
+ if ((T1->w) > (T1->h*3))               // NOT to ESTIMATE  T1
  {
-   case 0:
-     goto tryfin;
-   case -1:
-     if( !(B1->flg_new&c_fn_shave) )
-     if( num_shaves==0 ) // Oleg : use pimples shaving
-      {
-      num_shaves=1;
-      if( pimpleshave(B1,1,0) )
-        {   // pimples deleted
-        if( B1->cg_flag&c_cg_cutdone )
-            B1->cg_flag-=c_cg_cutdone;
-        B1->flg_new|=c_fn_shave;
-        if( B1->prev )
-          B1 = B1->prevl;
-        else
-          B1 = cell_f();
-
-        goto forwb;
-        }
-      }
-     goto tryfin;
+   p1=0; c1=0;
+   set_bad_cell(T1);
+   save_vers(T1,&sv1); return true;
  }
+ T1->cg_flag |= c_cg_cutr;
+ wch[1]=wch[0]=0;  // clear out line
+ Alik_def_cut_flg(T1,cpnt1,cpnt1,mh,1);
+ set_rotation(T1);
 
-  //ALIK 10-09-95
-
-
- num_shaves=0; // Oleg : use pimples shaving
- N &= 255;
- rp2=(uchar*)&cell_raster;
- rpn=((mw+7)>>3)*mh;
- for (i=0; i<rpn; i++)
-   *(rp2++) = *(rp1++);
- save_vers(B1,&(cpnt0->versm));
- CK1=del_save_cell(B1);                   // cell to kit
- cpnt0->lv.v3=p0;
- cpnt0->lv.v2=254;
- cpnt0->lv.v1=254;
- cpnt0->px=0;   			  // no cut for this value
- av_dens=ndens=0;
- left_dust_allowed = 0;
-repeat_with_left_dust:
- doubles_allowed=0;                      // no full cuts
-repeat_with_doubles:
- double_cutsn=0;
- left_dust_seen = 0;
- for (n1=1,cpnt1=cpnt0+1; n1<=N; n1++,cpnt1++)
- {
-   already_cut = 0;
-
-   if (cpnt1->var & 8)
-   {
-     double_cutsn++;                                // register doublecuts
-     if (!doubles_allowed) continue;                   // 1st pass - avoid doublecuts
-   }
-
-
-
-   fo1=fo2=fo3=0;
-   p1=p2=p3=0; c1=c3=0;	// (a dust part leaves its letter unset)
-   KITA1=give_kit_addr();
- cut_full:
-   cut_rast(cell_raster,mw,mh,mrr,mrc,cpnt0,n1,1,(pchar)(csv1),&cpos1);  // make cut
-   cpos1.row1 = cpos1.row1 - B1->r_row + B1->row;
-   cpos1.row2 = cpos1.row2 - B1->r_row + B1->row;
-   if ((cpnt1->lv.v3 >= 0) || (cpnt1->lv.v2 >= 0))    // non-double point already estimated
-   /////////// ????????????   VERY strange condition
-   {
-     fo1=cpnt1->duflm & GRflo;
-     fo3=cpnt1->duflr & GRflo;
-     p3=cpnt1->rv.v3;                       // right part estimate
-     p1=cpnt1->lv.v3;                       // single cut estimate
-     goto nocut1;
-   }
-   mn1=cut_rast(cell_raster,mw,mh,mrr,mrc,cpnt0,n1,3,(pchar)(csv1),&cposc); // create components
-   if (mn1==NULL) {  goto next1; }
-   if (mn1->mnnext == NULL)
-   {
-     if (cpnt1->dh == B1->h)
-       goto next1;
-     cut_rast(cell_raster,mw,mh,mrr,mrc,cpnt0,n1,0,(pchar)(csv1),&cposc);    // glue back
-     cpnt1->h=cpnt1->dh=(char)B1->h;
-     cpnt1->var |= 32;  // mark as full
-     goto cut_full;
-   }
-   fldust=0;
-   nc=(char)colcels(&CL,mn1,I1,I3,mw);
-   TD=I1->nextl;    // density-test cell
-   T1=CL.minlet;
-   T3=CL.maxlet;
-   if ((nc == 0) || (nc > 2)) goto reject_1; // no letters generated
-   if (nc == 2)                              // 2 comps generated
-   {
-     if (CL.flag & cl_disorder)   // left cell at right side to right cell
-       { reject_1: delcels(&CL); goto next1; }
-   }
-   else
-   { /* nc==1 */                               // one letter, one dust
-     //if (CL.minb >= CL.mind)                 // dust at left side
-     if (CL.flag & dust_left)                 // dust at left side
-     {
-       if (CL.Nd > 1)                         // 2 or more  DUSTs FORBIDDEN
-       {
-       reject_dust:
-          delcels(&CL); goto next1;
-       }
-       if (CL.Nd==0)
-       {
-       accept_dust:
-          fldust |= 1;
-          // T3=I1->nextl;
-       }
-       else                                   // 1 dust cell
-       {
-         if  (!CL.Nd) goto reject_dust;
-         if (is_defis(CL.dcells[0]))
-         {
-           fldust |= 4;
-           goto accept_dust;
-         }
-         if (CL.dcells[0]->row > bs12)  // not upper left dust
-          { // Oleg : in diagital mode enable cut left bottom commas
-          if( is_digital_string() && is_comma(CL.dcells[0], my_bases.b3) )
-            {
-            fldust |= 4;
-            goto accept_dust;
-            }
-          else
-            goto reject_dust;
-          }
-         left_dust_seen = 1;            // allow upper dust at 3rd pass
-         if (left_dust_allowed)
-           goto accept_dust;
-         goto reject_dust;
-       }
-     } // IF dust at left side
-     else  // right side dust allowed
-     { fldust |= 2;
-       // T1=I1->nextl;
-     }
-   }
-   cpnt1->duflm=cpnt1->duflr=cpnt1->gvarr=cpnt1->gvarm=0;
-   if (fldust & 1)  // left side is dust
-   {
-     fo1=0;
-     if (fldust & 4) p1=220;  // defis
-     else p1=VD0 - (CL.Nd<<6) - pen_badust;
-     cpnt1->gvarm=0;
-     cpnt1->duflm |= GRdust;
-   }
-   else   // left side isn't dust
-   {
-     GL.flarg = GFcut+GFbadl;               // glue to left bad allowed;
-     GL.arg   = GAtigr+GAallest;
-     if ((T1->w) > (T1->h*3))               // NOT to ESTIMATE  T1
-     {
-       p1=0; c1=0;
-       set_bad_cell(T1);
-       save_vers(T1,&sv1); goto estim_right;
-     }
-     T1->cg_flag |= c_cg_cutr;
-     wch[1]=wch[0]=0;  // clear out line
-     Alik_def_cut_flg(T1,cpnt1,cpnt1,mh,1);
-     if( PROTO.pos_inc&(erect_rot|erect_zero) )
-        {
-        T1->pos_inc   = PROTO.pos_inc    ;
-        T1->stick_inc = PROTO.stick_inc  ;
-        }
-
-     p1=estcomp('a',T1,&sv1,TRS2,0,0,&GL,&cposd,&cpos1,n1,0,cpnt1->var);
+ p1=estcomp('a',T1,&sv1,TRS2,0,0,&GL,&cposd,&cpos1,n1,0,cpnt1->var);
 
 	 if( language == PUMA_LANG_TURKISH )  // Nick 12.06.02
 	 {
@@ -1694,111 +1480,70 @@ repeat_with_doubles:
 			p1=0; c1=0;
 			set_bad_cell(T1);
 			save_vers(T1,&sv1);
-			goto estim_right;
+			return true;
 		 }
 	 }
 
 #ifdef NEW_TM        //10.4.95
-     if (line_ms.TM_check_active)
-        p1=TM_suspect(1,T1);
+ if (line_ms.TM_check_active)
+    p1=TM_suspect(1,T1);
 #endif
-     if (dust_mon_flag)
-       lsnap('a',T1,"upper dust ",p1);
-     else
-       lsnap('a',T1," ",p1);
-     if (T1->dens != 255)   // calc average density
-     { av_dens+=T1->dens;
-       ndens++;
-       if (!(cpnt1->var & 32))  // not a full cut --> check cut height
-       {
-         if ((cpnt1->dh << 5) > mh * thick_crit[T1->dens])
-           { delcels(&CL); goto next1;  }     // not full, too thick
-        // thickness criterion  in 1/32 of cell_height
-       }
-     }
-     cpnt1->duflm |= GL.fres; cpnt1->gvarm = GL.var &15 ;
-     if (forest(T1,p1,TRSO2))
-     { fo1=1; cpnt1->duflm |= GRflo; }     // 0,o,O not to be cut
-     c1 = T1->vers[0].let;
-
-     if (forbid_stick_cut(T1,&cpos1,1) && (p1 > 70))
-     { p1 = MAX(p1-MONstick,2);              // near stick
-       lsnap('a',T1,"SR ",p1);
-     }
-   }
-estim_right:
-   if (fldust & 2)                         // right part IS dust
+ if (dust_mon_flag)
+   lsnap('a',T1,"upper dust ",p1);
+ else
+   lsnap('a',T1," ",p1);
+ if (T1->dens != 255)   // calc average density
+ { av_dens+=T1->dens;
+   ndens++;
+   if (!(cpnt1->var & 32))  // not a full cut --> check cut height
    {
-		       // try to use the dust as dot for 'i' at right side
-     fo3=0;
-     cpnt1->gvarr=0;
-     cpnt1->duflr |= GRdust;
-     if (CL.Nd == 1)
-     {
-       if (dust_is_dot(&CL,T1->nextl))
-          {  p3=240; goto estimrp; }
-       if (is_defis(CL.maxcl))
-          {  p3=220; goto estimrp; }
-     }
-     if (CL.Nd > 1)    // **************** IT WAS  > 0
-     {
-       p1 = MAX(p1 - (CL.Nd<<6)-pen_badust,0);
-       lsnap('a',T1,"D ",p1);
-     }
-     p3=MAX(VD0-(CL.Nd<<6)-pen_badust,0);
+     if ((cpnt1->dh << 5) > mh * thick_crit[T1->dens])
+       { delcels(&CL); return false;  }     // not full, too thick
+    // thickness criterion  in 1/32 of cell_height
    }
-   else  // right part isn't dust
-   {
-     if (CL.Nd)          // dusts at any side
-     {
-       if (!(fldust & 4))  // left wasn't defis
-       {
-         if (left_dust_allowed)
-           lsnap('a',T3,"LD OK ",p1);
-         else
-         {
-           p1 = MAX(p1 - (CL.Nd<<6)-pen_badust,0);
-            // all penalty for dust - at 1-st part
-           lsnap('a',T1,"LD Mon ",p1);
-         }
-       }
-       else
-         lsnap('a',T3,"left defis ",p1);
-     }
-     GL.flarg = GFcut+GFbadr;
-     GL.arg   = GAtigr+GAallest;
-     if (T3->w > T3->h*3)
-     {
-     avoidp3:
-       p3=0; c3=0;
-       set_bad_cell(T3);
-       goto savers3;
-     }
-     if (p1 < cpnt0->lv.v3)
-     {
-       for (n2=1,cpnt2=cpnt0+1; n2<n1; n2++,cpnt2++)
-         if ((cpnt2->lv.v3 < 0) || (cpnt2->lv.v3 > p1)) goto estimp3;
-         // not defined yet or can make better estimate
-      goto avoidp3;
-     }
-     estimp3:
-     wch[1]=wch[0]=0;  // clear out line
-     T3->cg_flag |= c_cg_cutl;
-     Alik_def_cut_flg(T3,cpnt1,cpnt1,mh,0);
-     if( PROTO.pos_inc&(erect_rot|erect_zero) )
-        {
-        T3->pos_inc   = PROTO.pos_inc    ;
-        T3->stick_inc = PROTO.stick_inc  ;
-        }
+ }
+ cpnt1->duflm |= GL.fres; cpnt1->gvarm = GL.var &15 ;
+ if (forest(T1,p1,TRSO2))
+ { fo1=1; cpnt1->duflm |= GRflo; }     // 0,o,O not to be cut
+ c1 = T1->vers[0].let;
 
-     p3=estcomp('a',T3,&sv3,TRS2,0,0,&GL,&cpos1,&cposd,0,n1,cpnt1->var);
+ if (forbid_stick_cut(T1,&cpos1,1) && (p1 > 70))
+ { p1 = MAX(p1-MONstick,2);              // near stick
+   lsnap('a',T1,"SR ",p1);
+ }
+ return true;
+}
+
+// Is it worth to estimate the right part ?
+bool CUTTER::worth_right(char n1) const
+{
+ char n2;
+ const cut_elm *cpnt2;
+
+ if (p1 >= cpnt0->lv.v3)
+   return true;
+ for (n2=1,cpnt2=cpnt0+1; n2<n1; n2++,cpnt2++)
+   if ((cpnt2->lv.v3 < 0) || (cpnt2->lv.v3 > p1)) return true;
+   // not defined yet or can make better estimate
+ return false;
+}
+
+// Estimate the right part T3 (p3, c3)
+void CUTTER::estimate_right(char n1, cut_elm *cpnt1, cell *T3)
+{
+ wch[1]=wch[0]=0;  // clear out line
+ T3->cg_flag |= c_cg_cutl;
+ Alik_def_cut_flg(T3,cpnt1,cpnt1,mh,0);
+ set_rotation(T3);
+
+ p3=estcomp('a',T3,&sv3,TRS2,0,0,&GL,&cpos1,&cposd,0,n1,cpnt1->var);
 
 	 if( language == PUMA_LANG_TURKISH )  // Nick 12.06.02
 	 {
 		 // не отрезать палки у хороших!
 		 if( //( B1->nvers > 0 && B1->vers[0].prob > TUR_PALKA_POROG ||
 			   cpnt0 && cpnt0->versm.nvers > 0 && cpnt0->versm.vers[0].prob > TUR_PALKA_POROG
-              //)
+          //)
 			  &&
 			 T3->nvers > 0 &&
 			 T3->w < mw &&   // not full
@@ -1814,124 +1559,194 @@ estim_right:
 	 }
 
 #ifdef NEW_TM        //10.4.95
-     if (line_ms.TM_check_active)
-        p3=TM_suspect(2,T3);
+ if (line_ms.TM_check_active)
+    p3=TM_suspect(2,T3);
 #endif
-     if (T3->dens != 255) {av_dens+=T3->dens; ndens++; }
-     if (dust_mon_flag)
-       lsnap('a',T3,"upper dust ",p3);
-     else
-       lsnap('a',T3," ",p3);
-     cpnt1->duflr |= GL.fres; cpnt1->gvarr = GL.var & 15;
-     c3 = T3->vers[0].let;
-     if (forbid_stick_cut(T3,&cpos1,2) && (p3 > 70))
-     {  p3 = MAX(p3-MONstick,2);              // near stick
-        lsnap('a',T3," SL ",p3);
-     }
-     if (forest(T3,p3,TRSO2))
-     { fo3=1; cpnt1->duflr |= GRflo; }     // 0,o,O not to be cut
-     if (p3 < 2) p3=2;
-   savers3:
-     memcpy(&(cpnt1->versr),&sv3,sizeof(SVERS));
-   }
-   estimrp:
-   cpnt1->rv.v3=MAX(p3,2);                 // right part estimate
-   cpnt1->rv.v2=254;
-   cpnt1->rv.v1=254;
-   cpnt1->lv.v3=MAX(p1,2);                 // single cut estimate
-   cpnt1->lv.v2=254;
-   cpnt1->lv.v1=254;
-   cpnt1->px = 0;                          // indicate single cut
-   memcpy(&(cpnt1->versm),&sv1,sizeof(SVERS));
-   min3(&cpnt1->lv,(uchar)cpnt1->rv.v3,&pe);
+ if (T3->dens != 255) {av_dens+=T3->dens; ndens++; }
+ if (dust_mon_flag)
+   lsnap('a',T3,"upper dust ",p3);
+ else
+   lsnap('a',T3," ",p3);
+ cpnt1->duflr |= GL.fres; cpnt1->gvarr = GL.var & 15;
+ c3 = T3->vers[0].let;
+ if (forbid_stick_cut(T3,&cpos1,2) && (p3 > 70))
+ {  p3 = MAX(p3-MONstick,2);              // near stick
+    lsnap('a',T3," SL ",p3);
+ }
+ if (forest(T3,p3,TRSO2))
+ { fo3=1; cpnt1->duflr |= GRflo; }     // 0,o,O not to be cut
+ if (p3 < 2) p3=2;
+}
+
+// Estimate the parts of the letter cut at the point n1.
+CUTTER::PARTS CUTTER::estimate_parts(char n1, cut_elm *cpnt1, MN *mn1)
+{
+ cell *T1, *T3;
+ uchar fldust=0;
+ char nc=(char)colcels(&CL,mn1,I1,I3,mw);
+
+ T1=CL.minlet;
+ T3=CL.maxlet;
+ if ((nc == 0) || (nc > 2) ||                 // no letters generated
+     (nc == 2) && (CL.flag & cl_disorder))    // left cell at right side to right cell
+ {
    delcels(&CL);
-   // already_cut = 1;          // assume CL ready (don't cut at "celcut")
-   if (av_dens >= 16*ndens)  // semibold
+   return PARTS_NEXT;
+ }
+ if (nc != 2)                                 // one letter, one dust
+ {
+   if (CL.flag & dust_left)                   // dust at left side
    {
-     if (pe.v3 >= TRS5B)
-       goto next1; // should be: goto replg;   for not-to-repeat made cut
+     if (!left_dust(fldust))
+     {
+       delcels(&CL);
+       return PARTS_NEXT;
+     }
+     fldust |= 1;
    }
+   else                                       // right side dust allowed
+     fldust |= 2;
+ }
+ cpnt1->duflm=cpnt1->duflr=cpnt1->gvarr=cpnt1->gvarm=0;
+ if (fldust & 1)  // left side is dust
+ {
+   fo1=0;
+   if (fldust & 4) p1=220;  // defis
+   else p1=VD0 - (CL.Nd<<6) - pen_badust;
+   cpnt1->gvarm=0;
+   cpnt1->duflm |= GRdust;
+ }
+ else   // left side isn't dust
+   if (!estimate_left(n1,cpnt1,T1))
+     return PARTS_NEXT;
+
+ if (fldust & 2)                         // right part IS dust
+ {
+		       // try to use the dust as dot for 'i' at right side
+   fo3=0;
+   cpnt1->gvarr=0;
+   cpnt1->duflr |= GRdust;
+   if (CL.Nd == 1 && dust_is_dot(&CL,T1->nextl))
+     p3=240;
+   else if (CL.Nd == 1 && is_defis(CL.maxcl))
+     p3=220;
    else
    {
-     if (pe.v3 >= TRS5T)
-       goto next1; // replg;
+     if (CL.Nd > 1)    // **************** IT WAS  > 0
+     {
+       p1 = MAX(p1 - (CL.Nd<<6)-pen_badust,0);
+       lsnap('a',T1,"D ",p1);
+     }
+     p3=MAX(VD0-(CL.Nd<<6)-pen_badust,0);
    }
-   ///////// delcels(&CL);
-
-   already_cut = 0;
-   if ((c1=='v') && (c3=='v') && (c0=='w') && (p1+p3 >= TRSw-20) && !gv0)
-     goto  restore_cell;
-   if ((c1=='V') && (c3=='V') && (c0=='W') && (p1+p3 >= TRSw-20) && !gv0)
-     goto  restore_cell;
-nocut1:
-   if (fo1 && (p1 >= TRSO3)) goto next1;    // O's not to cut */
-   // 2nd level cuts - all points at left side of the 1st level point
-   for (n2=1,cpnt2=cpnt0+1; n2<n1; n2++,cpnt2++)
+ }
+ else  // right part isn't dust
+ {
+   if (CL.Nd)          // dusts at any side
    {
-     if ((cpnt1->x - cpnt2->x) < 4)
-       continue;                             // other cut version in this point */
-     if (compare_vect(&cpnt2->lv,&cpnt0->lv) <= 0)
-       continue;                             // already worse
-     if (compare_vect(&cpnt2->lv,&cpnt1->lv) <= 0)
-       continue;                             // already worse
-     if ((!doubles_allowed) && (cpnt2->var & 8))
-       continue;
-     mn1=cut_rast(cell_raster,mw,mh,mrr,mrc,cpnt0,n2,2,(pchar)(csv2),&cpos2);
-     // make 2nd cut & create components
-     if (mn1==NULL) {  goto next2; }
-     cpos2.row1 = cpos2.row1 - B1->r_row + B1->row;
-     cpos2.row2 = cpos2.row2 - B1->r_row + B1->row;
-     nc=(uchar)colcels(&CL,mn1,I1,I3,mw);
-     if (nc < 2)
-       goto next2;
-     if (nc == 3)      // T1-T2-T3
-       goto acc2;
-     if (cpnt2->duflm & GRdust)
-     { T2=I1->nextl; goto acc2d; }         // (dust-T2-T3)
-     if (cpnt1->duflr & GRdust)
-     { T2=I1->nextl->nextl; goto acc2d; } //  (T1-T2-dust)
-     if (!CL.Nd) goto next2;
-     if (!is_defis(CL.dcells[0])) goto next2;
-     p2=220;
-     min3(&cpnt2->lv,(uchar)p2,&pe);
-     if (compare_vect(&cpnt1->lv,&pe) < 0)
+     if (!(fldust & 4))  // left wasn't defis
      {
-       cpnt1->lv.v1 = pe.v1; cpnt1->lv.v2=pe.v2; cpnt1->lv.v3=pe.v3;
-       cpnt1->px=n2;
-       cpnt1->gvarm = GL.var & 15;
-       cpnt1->versm.nvers=100;               // indicate no versions stored
+       if (left_dust_allowed)
+         lsnap('a',T3,"LD OK ",p1);
+       else
+       {
+         p1 = MAX(p1 - (CL.Nd<<6)-pen_badust,0);
+          // all penalty for dust - at 1-st part
+         lsnap('a',T1,"LD Mon ",p1);
+       }
      }
-     goto next2;
-acc2:
-     T2=I1->nextl->nextl;
-     if(T2->flg&c_f_fict )
-        goto next2; // OLEG
-acc2d:
-    if(T2->flg&c_f_fict )
-        goto next2; // OLEG
-     GL.flarg=GFcut;
-     GL.arg=GAtigr+GAallest;
-     if ((T2->w) > (T2->h*3))
-     {
-       p2=0;
-       set_bad_cell(T2);
-       save_vers(T2,&sv2);
-       goto estim;
-     }
-     wch[1]=wch[0]=0;  // clear out line
-     T2->cg_flag |= (c_cg_cutr|c_cg_cutl);
-     Alik_def_cut_flg(T2,cpnt2,cpnt1,mh,2);
-     if( PROTO.pos_inc&(erect_rot|erect_zero) )
-        {
-        T2->pos_inc   = PROTO.pos_inc    ;
-        T2->stick_inc = PROTO.stick_inc  ;
-        }
+     else
+       lsnap('a',T3,"left defis ",p1);
+   }
+   GL.flarg = GFcut+GFbadr;
+   GL.arg   = GAtigr+GAallest;
+   if (T3->w > T3->h*3 || !worth_right(n1))
+   {
+     p3=0; c3=0;
+     set_bad_cell(T3);
+   }
+   else
+     estimate_right(n1,cpnt1,T3);
+   memcpy(&(cpnt1->versr),&sv3,sizeof(SVERS));
+ }
+ cpnt1->rv.v3=MAX(p3,2);                 // right part estimate
+ cpnt1->rv.v2=254;
+ cpnt1->rv.v1=254;
+ cpnt1->lv.v3=MAX(p1,2);                 // single cut estimate
+ cpnt1->lv.v2=254;
+ cpnt1->lv.v1=254;
+ cpnt1->px = 0;                          // indicate single cut
+ memcpy(&(cpnt1->versm),&sv1,sizeof(SVERS));
+ min3(&cpnt1->lv,(uchar)cpnt1->rv.v3,&pe);
+ delcels(&CL);
+ if (pe.v3 >= (semibold() ? TRS5B : TRS5T))
+   return PARTS_NEXT; // should be: goto replg;   for not-to-repeat made cut
+
+ if ((c1=='v') && (c3=='v') && (c0=='w') && (p1+p3 >= TRSw-20) && !gv0)
+   return PARTS_WHOLE;
+ if ((c1=='V') && (c3=='V') && (c0=='W') && (p1+p3 >= TRSw-20) && !gv0)
+   return PARTS_WHOLE;
+ return PARTS_READY;
+}
+
+// 2nd level cut: the middle part between the points n2 and n1
+void CUTTER::try_second_cut(char n1, char n2, cut_elm *cpnt1, cut_elm *cpnt2)
+{
+ cell *T2;
+ MN *mn1;
+ char nc;
+
+ mn1=cut_rast(cell_raster,mw,mh,mrr,mrc,cpnt0,n2,2,(pchar)(csv2),&cpos2);
+ // make 2nd cut & create components
+ if (mn1==NULL) return;
+ cpos2.row1 = cpos2.row1 - B1->r_row + B1->row;
+ cpos2.row2 = cpos2.row2 - B1->r_row + B1->row;
+ nc=(uchar)colcels(&CL,mn1,I1,I3,mw);
+ if (nc < 2)
+   return;
+ if (nc == 3)      // T1-T2-T3
+   T2=I1->nextl->nextl;
+ else if (cpnt2->duflm & GRdust)
+   T2=I1->nextl;            // (dust-T2-T3)
+ else if (cpnt1->duflr & GRdust)
+   T2=I1->nextl->nextl;     //  (T1-T2-dust)
+ else
+ {
+   if (!CL.Nd) return;
+   if (!is_defis(CL.dcells[0])) return;
+   p2=220;
+   min3(&cpnt2->lv,(uchar)p2,&pe);
+   if (compare_vect(&cpnt1->lv,&pe) < 0)
+   {
+     cpnt1->lv.v1 = pe.v1; cpnt1->lv.v2=pe.v2; cpnt1->lv.v3=pe.v3;
+     cpnt1->px=n2;
+     cpnt1->gvarm = GL.var & 15;
+     cpnt1->versm.nvers=100;               // indicate no versions stored
+   }
+   return;
+ }
+ if(T2->flg&c_f_fict )
+    return; // OLEG
+ GL.flarg=GFcut;
+ GL.arg=GAtigr+GAallest;
+ if ((T2->w) > (T2->h*3))
+ {
+   p2=0;
+   set_bad_cell(T2);
+   save_vers(T2,&sv2);
+ }
+ else
+ {
+   wch[1]=wch[0]=0;  // clear out line
+   T2->cg_flag |= (c_cg_cutr|c_cg_cutl);
+   Alik_def_cut_flg(T2,cpnt2,cpnt1,mh,2);
+   set_rotation(T2);
 
 	 // 18.06.2002 E.P.
 	 if (is_turkish_language(language))
 		try_cut_accent(T2,&my_bases,0);
 
-     p2=estcomp('a',T2,&sv2,TRS2,0,0,&GL,&cpos2,&cpos1,n1,n2,cpnt2->var);
+   p2=estcomp('a',T2,&sv2,TRS2,0,0,&GL,&cpos2,&cpos1,n1,n2,cpnt2->var);
 
 	 if( language == PUMA_LANG_TURKISH )  // Nick 12.06.02
 	 {
@@ -1946,111 +1761,186 @@ acc2d:
 		 }
 	 }
 
-     if (T2->dens != 255) {av_dens+=T2->dens; ndens++; }
-     if (dust_mon_flag)
-       lsnap('a',T2,"upper dust ",p2);
-     else
-       lsnap('a',T2," ",p2);
-     if (CL.Nd)
-     {
-       strcat(wch,"D ");
-       p2 -= CL.Nd<<4;
-     }
-     if  (p2 > 70)
-     {
-       if (forbid_stick_cut(T2,&cpos1,1))       // right side
-       { p2=MAX(p2-MONstick,2);                // near stick
-         lsnap('a',T2,"SR ",p2);
-       }
-       if (p2 <= 70) goto p2mdust;
-       if (forbid_stick_cut(T2,&cpos2,2))       // lrft side
-       { p2=MAX(p2-MONstick,2);                // near stick
-         lsnap('a',T2,"SL ",p2);
-       }
-     }
- p2mdust:
+   if (T2->dens != 255) {av_dens+=T2->dens; ndens++; }
+   if (dust_mon_flag)
+     lsnap('a',T2,"upper dust ",p2);
+   else
+     lsnap('a',T2," ",p2);
+   if (CL.Nd)
+   {
+     strcat(wch,"D ");
      p2 -= CL.Nd<<4;
-     if (p2 < 0) p2=0;
-estim:
-     min3(&cpnt2->lv,(uchar)p2,&pe);
-     if (pe.v3 <= MINlet)
-       goto next2;
-     if (compare_vect(&cpnt1->lv,&pe) < 0)
-     {
-        cpnt1->lv.v1 = pe.v1; cpnt1->lv.v2=pe.v2; cpnt1->lv.v3=pe.v3;
-        cpnt1->px=n2;
-        cpnt1->duflm = GL.fres;
-        cpnt1->gvarm = GL.var & 15;
-        memcpy(&(cpnt1->versm),&sv2,sizeof(SVERS));
+   }
+   if  (p2 > 70)
+   {
+     if (forbid_stick_cut(T2,&cpos1,1))       // right side
+     { p2=MAX(p2-MONstick,2);                // near stick
+       lsnap('a',T2,"SR ",p2);
      }
-     fo2=forest(T2,p2,TRSO2);               // 0,o,O not to be cut
-next2:;
-     delcels(&CL);
-     cut_rast(cell_raster,mw,mh,mrr,mrc,cpnt0,n2,0,(pchar)(csv2),&cposc);   // glue back
-     if (fo2 && (p2 >= TRSO2))
-     goto next1;                       // this attempt is the last one
-   } // FOR internal cuts
+     if (p2 > 70 && forbid_stick_cut(T2,&cpos2,2))       // lrft side
+     { p2=MAX(p2-MONstick,2);                // near stick
+       lsnap('a',T2,"SL ",p2);
+     }
+   }
+   p2 -= CL.Nd<<4;
+   if (p2 < 0) p2=0;
+ }
+ min3(&cpnt2->lv,(uchar)p2,&pe);
+ if (pe.v3 <= MINlet)
+   return;
+ if (compare_vect(&cpnt1->lv,&pe) < 0)
+ {
+    cpnt1->lv.v1 = pe.v1; cpnt1->lv.v2=pe.v2; cpnt1->lv.v3=pe.v3;
+    cpnt1->px=n2;
+    cpnt1->duflm = GL.fres;
+    cpnt1->gvarm = GL.var & 15;
+    memcpy(&(cpnt1->versm),&sv2,sizeof(SVERS));
+ }
+ fo2=forest(T2,p2,TRSO2);               // 0,o,O not to be cut
+}
 
-next1:
-//   if(flag_cut_point)  { flag_cut_point=0; db_status=1;}
+// 2nd level cuts - all points at left side of the 1st level point
+void CUTTER::second_cuts(char n1, cut_elm *cpnt1)
+{
+ char n2;
+ cut_elm *cpnt2;
+
+ for (n2=1,cpnt2=cpnt0+1; n2<n1; n2++,cpnt2++)
+ {
+   if ((cpnt1->x - cpnt2->x) < 4)
+     continue;                             // other cut version in this point */
+   if (compare_vect(&cpnt2->lv,&cpnt0->lv) <= 0)
+     continue;                             // already worse
+   if (compare_vect(&cpnt2->lv,&cpnt1->lv) <= 0)
+     continue;                             // already worse
+   if ((!doubles_allowed) && (cpnt2->var & 8))
+     continue;
+   try_second_cut(n1,n2,cpnt1,cpnt2);
+   delcels(&CL);
+   cut_rast(cell_raster,mw,mh,mrr,mrc,cpnt0,n2,0,(pchar)(csv2),&cposc);   // glue back
+   if (fo2 && (p2 >= TRSO2))
+     return;                         // this attempt is the last one
+ } // FOR internal cuts
+}
+
+// Cut at the point n1; false: the whole letter is better than any cuts
+bool CUTTER::try_point(char n1, cut_elm *cpnt1)
+{
+ MN *mn1;
+ PARTS parts;
+
+ fo1=fo2=fo3=0;
+ p1=p2=p3=0; c1=c3=0;	// (a dust part leaves its letter unset)
+ for (;;)
+ {
+   cut_rast(cell_raster,mw,mh,mrr,mrc,cpnt0,n1,1,(pchar)(csv1),&cpos1);  // make cut
+   cpos1.row1 = cpos1.row1 - B1->r_row + B1->row;
+   cpos1.row2 = cpos1.row2 - B1->r_row + B1->row;
+   if ((cpnt1->lv.v3 >= 0) || (cpnt1->lv.v2 >= 0))    // non-double point already estimated
+   /////////// ????????????   VERY strange condition
+   {
+     fo1=cpnt1->duflm & GRflo;
+     fo3=cpnt1->duflr & GRflo;
+     p3=cpnt1->rv.v3;                       // right part estimate
+     p1=cpnt1->lv.v3;                       // single cut estimate
+     parts=PARTS_READY;
+     break;
+   }
+   mn1=cut_rast(cell_raster,mw,mh,mrr,mrc,cpnt0,n1,3,(pchar)(csv1),&cposc); // create components
+   if (mn1==NULL)
+     return true;
+   if (mn1->mnnext != NULL)
+   {
+     parts=estimate_parts(n1,cpnt1,mn1);
+     break;
+   }
+   if (cpnt1->dh == B1->h)
+     return true;
+   cut_rast(cell_raster,mw,mh,mrr,mrc,cpnt0,n1,0,(pchar)(csv1),&cposc);    // glue back
+   cpnt1->h=cpnt1->dh=(char)B1->h;
+   cpnt1->var |= 32;  // mark as full
+ }
+ if (parts != PARTS_READY)
+   return parts == PARTS_NEXT;
+ if (!(fo1 && (p1 >= TRSO3)))    // O's not to cut */
+   second_cuts(n1,cpnt1);
+ return true;
+}
+
+// Try all the points, the best cuts are left in cpnt0; false: the letter is not to be cut
+bool CUTTER::try_points(int16_t N)
+{
+ char n1;
+ cut_elm *cpnt1, *cpnt2;
+ void *KITA1;
+
+ for (n1=1,cpnt1=cpnt0+1; n1<=N; n1++,cpnt1++)
+ {
+   if (cpnt1->var & 8)
+   {
+     double_cutsn++;                                // register doublecuts
+     if (!doubles_allowed) continue;                   // 1st pass - avoid doublecuts
+   }
+
+   KITA1=give_kit_addr();
+   if (!try_point(n1,cpnt1))
+     return false;
    cut_rast(cell_raster,mw,mh,mrr,mrc,cpnt0,n1,0,(pchar)(csv1),&cposc);    // glue back
    take_kit_addr((puchar)(KITA1));
    min3(&cpnt1->lv,(uchar)cpnt1->rv.v3,&pe);
-   if (compare_vect(&cpnt0->lv,&pe) < 0)
-   goto replg;
-   if (fo3 && (cpnt1->rv.v3 >= TRSO3))      // don't try to cut solid 'O'
-     goto finad;
-   if (pe.v3 <= MINlet)
-     continue;
-   if (compare_vect(&cpnt0->lv,&pe) > 0)
-     continue;
-   cpnt2=cpnt0+cpnt0->px;
-   if ((cpnt2->duflr & GRdust) && (cpnt1->duflr & GRdust)) // both dusts
+   if (compare_vect(&cpnt0->lv,&pe) >= 0)
    {
-     if (compare_vect(&cpnt2->lv,&cpnt1->lv) < 0)
-       goto replg;
-     continue;
+     if (fo3 && (cpnt1->rv.v3 >= TRSO3))      // don't try to cut solid 'O'
+       break;
+     if (pe.v3 <= MINlet)
+       continue;
+     if (compare_vect(&cpnt0->lv,&pe) > 0)
+       continue;
+     cpnt2=cpnt0+cpnt0->px;
+     if ((cpnt2->duflr & GRdust) && (cpnt1->duflr & GRdust)) // both dusts
+     {
+       if (compare_vect(&cpnt2->lv,&cpnt1->lv) >= 0)
+         continue;
+     }
+     else if (cpnt1->duflr & GRdust)          // new dust -- old wasn't
+       continue;
    }
-   if (cpnt1->duflr & GRdust)              // new dust -- old wasn't
-     continue;
-replg:
    cpnt0->lv.v1=pe.v1; cpnt0->lv.v2=pe.v2; cpnt0->lv.v3=pe.v3;
    cpnt0->px=n1;
-   if (av_dens >= 16*ndens)  // semibold
-   {
-     if (pe.v3 >= TRS4B)
-       goto finad;
-   }
-   else
-   {
-     if (pe.v3 >= TRS4T)
-       goto finad;
-   }
+   if (pe.v3 >= (semibold() ? TRS4B : TRS4T))
+     break;
  } // FOR external cuts
-finad:                                    // final decision
-//   if(flag_cut_point)  { flag_cut_point=0; db_status=1;}
+ return true;
+}
 
+// Look for the best cuts; false: the letter is not to be cut
+bool CUTTER::search(int16_t N)
+{
+ for (left_dust_allowed=0; ; left_dust_allowed=1)
+ {
+   for (doubles_allowed=0; ; doubles_allowed=1)  // 1-st pass: no full cuts
+   {
+     double_cutsn=0;
+     left_dust_seen = 0;
+     if (!try_points(N))
+       return false;
+                                               // final decision
+     if (cpnt0->lv.v3 >= (semibold() ? TRS5B : TRS5T))
+       break;
+     if (!double_cutsn || doubles_allowed)     // no doublecuts or they are tried
+       break;
+   }
+   if ((cpnt0->lv.v3 > MINlet) && cpnt0->px)   // cut OK
+     return true;
+   if ((!left_dust_seen) || left_dust_allowed)
+     return false;
+ }
+}
 
- if (av_dens >= 16*ndens)  // semibold
- {
-   if (cpnt0->lv.v3 >= TRS5B)
-   goto decide;
- }
- else
- {
-   if (cpnt0->lv.v3 >= TRS5T)
-     goto decide;
- }
- if (!double_cutsn) goto decide;                // no doublecuts
- if (!doubles_allowed)                          // 1-st pass --> switch
-   { doubles_allowed=1; goto repeat_with_doubles; }  // start pass 2
-decide:
- if ((cpnt0->lv.v3 > MINlet) && cpnt0->px) goto celcut;  // cut OK
- if ((!left_dust_seen) || left_dust_allowed)
-   goto restore_cell;
- left_dust_allowed = 1;
- goto repeat_with_left_dust;
-restore_cell:
+void CUTTER::restore_cell()
+{
+ cell *T1;
+
  B1=rest_cell(CK1,I1);
  B1->cg_flag |= c_cg_cutdone;
  take_kit_addr((puchar)(KITA));
@@ -2077,11 +1967,20 @@ restore_cell:
 	 ) && acc_p>200
    )
 	baltic_turkish_reverse(B1,c0);
+}
 
- goto forwb;
-celcut:
- if (already_cut)
-   goto dontcut;
+// Make the cuts found; false: it is impossible
+bool CUTTER::make_cuts()
+{
+ cell  *T1, *T2, *T3, *NL;
+ uchar fljust;
+ uint16_t sp0;
+ struct cut_elm  *cpntw, *cpnt1;
+ uchar best_vars[64], best_flags[64];
+ cell *done_cells[64];
+ int16_t done_num, done_ind;
+ MN *mn1;
+
  take_kit_addr((puchar)(KITA));
  p0=0;
  while (1)                                // make all cuts
@@ -2093,10 +1992,9 @@ celcut:
  }
  mn1=cut_rast(cell_raster,mw,mh,mrr,mrc,cpnt0,0,3,(pchar)(csv1),&cposc); // create components
  if (mn1==NULL)
-   {  goto restore_cell; }
+   return false;
  colcels(&CL,mn1,I1,I3,mw);
 
-dontcut:  // cut was done in T1-T3 parts
  NL = NULL;
  // make array of new cells
  done_num = 0;
@@ -2187,24 +2085,6 @@ dontcut:  // cut was done in T1-T3 parts
    CF->cg_flag |= c_cg_cutdone;
  }
 
- // print cutpoints' numbers
- cpnt1=cpnt0;
- bf_p = bf_d;
- sprintf (bf_p,"cell cut: ");
- bf_p += strlen(bf_d);
- while (1)
- {
-   p0=cpnt1->px;
-   if (!p0)  break;
-   sprintf (bf_p,"%d ",p0);
-   bf_p = bf_d + strlen(bf_d);
-   cpnt1=cpnt0+p0;
-   if (cpnt1->duflm & GRdust)              // middle or leftmost part was dust
-     continue;                              //   don't recall vers
-   if (cpnt1->versm.nvers == 100)          // middle-dust
-     continue;
- }
-
  fljust = 0;
  T1=cell_f()->next;
  T3=cell_l();
@@ -2235,110 +2115,169 @@ dontcut:  // cut was done in T1-T3 parts
    B1=cell_f();
  if ((B1->flg & c_f_fict) == 0)
    B1 = B1->prevl;
- goto forwb;
+ return true;
+}
 
-/************************
- sp0=0;
- cpnt1=cpnt0;
- NC1=CL.minlet->prevl;         // start here in case of equal columns of 2 cells
- while (1)                                // make all cuts
+void CUTTER::cut_all()
+{
+ int16_t N, i, rpn;
+ char n1;
+ uchar *rp1, *rp2;
+ cut_elm *cpnt1;
+
+ cpnt0 = cut_pnts;
+ my_cut_points = cut_pnts;
+ cposd.flag=8;  // dummy cut position
+ snap_newpass('a');
+ B1=cell_f()->next; i=0;
+ while (B1->next)
  {
-   p0=cpnt1->px;
-   if (!p0)  break;
-   cpnt1=cpnt0+p0;
-   if (!sp0)                                // rightmost part
+   if ( B1->flg & c_f_space )
+     B1->col=i;
+   else
    {
-     sp0=1;
-     if (cpnt1->duflr & GRdust) // rightmost part was dust; don't recall vers
-       { T2=CL.maxlet->nextl; goto part2; }
-     T2=CL.maxlet;
-     T2->cg_flag |= c_cg_cutdone;
-     rest_vers(T2,&(cpnt1->versr));
-     if (cpnt1->gvarr & 15)                 // need to glue
-     {
-       cell *oldt2;
-       oldt2 = T2;
-       T2=finpat(T2,&GL,cpnt1->gvarr,cpnt1->duflr,32);
-       if (oldt2 != T2)  // collected ??
-       {
-         T2->cg_flag |= c_cg_just;
-         if (oldt2 == CL.mincl)
-           CL.mincl = T2;
-         if (oldt2 == CL.maxcl)
-           CL.maxcl = T2;
+     mrc=B1->col+B1->w;
+     i=MAX(i,mrc);
+   }
+   B1=B1->next;
+ }
+ B1=cell_f();
+ B1=B1->nextl;
+ while (1)
+ {
+   B1->cg_flag &= ~c_cg_cutdone;
+   if (B1->flg & c_f_let)
+   {
+     if (!B1->nvers)
+       p2=0;
+     else
+       p2 = B1->vers[0].prob;
+     if (p2 < TRS1 && !(B1->flg & c_f_solid))   // weak chars treat as bad
+       B1->flg ^= (c_f_bad+c_f_let);
+   }
+   B1=B1->nextl;
+   if (!B1)
+     break;
+ }
+ for(B1=cell_f()->next; B1 != cell_l();B1=B1->next)
+    if(B1->flg & (c_f_solid|c_f_space))
+      B1->cg_flag = c_cg_cutdone+c_cg_noglue; // Vald don't touch this cell
+ B1=cell_f();
+
+
+ for (;;)
+ {
+ if (!B1) break;
+ if (!B1->next) break;
+ B1 = B1->nextl;
+ if (!B1)  break;
+ if (B1->nextl == NULL) break;
+ if (B1->cg_flag & c_cg_cutdone) continue;
+ KITA=give_kit_addr();
+ B1->cg_flag |= c_cg_cutdone;
+ I1=B1->prevl;  I3=B1->nextl;	   // where to insert
+ svcg=B1->cg_flag;
+ if (!tsimple(B1))
+   continue;
+ get_b_lines(B1,&my_bases);
+ GL.flarg = GFbadr + GFbadl;
+ GL.arg = GAallest;
+ PROTO = *B1; // Oleg : saving rotate information
+ first_estimate();
+ if ((p0 >= TRS2) || (forest(B1,p0,TRSO1)))  // forbidden to cut reliable 0oOQ
+ {
+   keep_whole();
+   continue;
+ }
+
+ if (madeBOX==0)
+ {
+   GL.flarg = GFbadr + GFbadl;
+   GL.arg = GAallest + GABOXR;
+   p0=estcomp('a',B1,&sv0,TRS2,190,100,&GL,&cposd,&cposd,0,0,0);
+
+   memcpy(&sv00,&svown,sizeof(sv00));
+   if (dust_mon_flag)
+     lsnap('a',B1,"upper dust ",p0);
+   else
+     lsnap('a',B1," ",p0);
+   gv0=GL.var; gf0=0;
+ }
+ glob_diff = B1->bdiff;
+ glob_dflg = B1->difflg & 0xf0;
+ mh=B1->h; mw=B1->w; mrr=B1->r_row; mrc=B1->r_col;
+ if (mw  > 128)                         //  Can't cut large things
+  {
+	 continue;
+  }
+ I1=B1->prevl;
+ I3=B1->nextl;
+ //AK! see 16 line down (N=Alik_cut...)
+ // from these jump to followed loop and jpf!
+ if (cpnt0)
+   for (cpnt1=cpnt0,n1=0; n1<STK_H; n1++,cpnt1++)
+    {
+     cpnt1->px=0;
+     cpnt1->lv.v1=cpnt1->lv.v2=cpnt1->lv.v3=-1;
+     cpnt1->var=0;
+     cpnt1->x=127;
+     cpnt1->duflm=cpnt1->duflr=cpnt1->gvarr=cpnt1->gvarm=(char)0;
+    }
+
+ rp1=(uchar*)save_raster(B1);
+
+ if( !status_st.cuts_point_methode )
+      N=cut_points(mw, mh, rp1, cpnt0);
+ else                                   //AK attention
+      N=Alik_cut_points(mw, mh, rp1, cpnt0,B1->row);
+ if (N==0)
+ {
+     keep_whole();
+     continue;
+ }
+ if (N==-1)
+ {
+     if( !(B1->flg_new&c_fn_shave) )
+     if( num_shaves==0 ) // Oleg : use pimples shaving
+      {
+      num_shaves=1;
+      if( pimpleshave(B1,1,0) )
+        {   // pimples deleted
+        if( B1->cg_flag&c_cg_cutdone )
+            B1->cg_flag-=c_cg_cutdone;
+        B1->flg_new|=c_fn_shave;
+        if( B1->prev )
+          B1 = B1->prevl;
+        else
+          B1 = cell_f();
+
+        continue;
         }
-     }
-     T2->cg_flag |= c_cg_cutdone;
-   }
-part2:
-   if (cpnt1->duflm & GRdust)              // middle or leftmost part was dust
-     continue;                              //   don't recall vers
-   if (cpnt1->versm.nvers == 100)          // middle-dust
-     continue;
-   T2=T2->prevl;
-   T2->cg_flag |= c_cg_cutdone;
-   rest_vers(T2,&(cpnt1->versm));
-   if (cpnt1->gvarm & 15)                  // need to glue
-   { cell *oldt2;
-     oldt2 = T2;
-     T2=finpat(T2,&GL,cpnt1->gvarm,cpnt1->duflm,32);
-     if (oldt2 != T2)  // collected ??
-     {
-       T2->cg_flag |= c_cg_just;
-       if (oldt2 == CL.mincl)
-         CL.mincl = T2;
-       if (oldt2 == CL.maxcl)
-         CL.maxcl = T2;
-     }
-   }
-   T2->cg_flag |= c_cg_cutdone;
-   c1=T2->vers[0].let;
- }
-
- cpnt1=cpnt0;
- bf_p = bf_d;
- sprintf (bf_p,"cell cut: ");
- bf_p += strlen(bf_d);
- while (1)
- {
-   p0=cpnt1->px;
-   if (!p0)  break;
-   sprintf (bf_p,"%d ",p0);
-   bf_p = bf_d + strlen(bf_d);
-   cpnt1=cpnt0+p0;
-   if (cpnt1->duflm & GRdust)              // middle or leftmost part was dust
-     continue;                              //   don't recall vers
-   if (cpnt1->versm.nvers == 100)          // middle-dust
+      }
+     keep_whole();
      continue;
  }
- glsnap ('a',I1,bf_d);
 
- T1=T2=I1=CL.mincl;
- I3=CL.maxcl->next;
- while (1)
- {
-   if ((T1 == I3) || (T1==NULL))  break;
-   if (T1->cg_flag & c_cg_just)
-   {
-     T1->cg_flag &= ~c_cg_just;
-     if (T1==I1)
-       { if (svcg & c_cg_cutl) I1->cg_flag |= c_cg_cutl; }
-     else    T1->cg_flag |= c_cg_cutl;
-     T1->cg_flag |= c_cg_cutr;
-     T2=T1;
-   }
-   T1=T1->next;
+  //ALIK 10-09-95
+
+
+ num_shaves=0; // Oleg : use pimples shaving
+ N &= 255;
+ rp2=(uchar*)&cell_raster;
+ rpn=((mw+7)>>3)*mh;
+ for (i=0; i<rpn; i++)
+   *(rp2++) = *(rp1++);
+ save_vers(B1,&(cpnt0->versm));
+ CK1=del_save_cell(B1);                   // cell to kit
+ cpnt0->lv.v3=p0;
+ cpnt0->lv.v2=254;
+ cpnt0->lv.v1=254;
+ cpnt0->px=0;   			  // no cut for this value
+ av_dens=ndens=0;
+ if (!search(N) || !make_cuts())
+   restore_cell();
  }
- if ((svcg & c_cg_cutr)==0) T2->cg_flag &= ~c_cg_cutr;
 
- B1 = NC1;
- if ((B1->flg & c_f_fict) == 0)
-   B1 = B1->prevl;
- goto forwb;
-*************************************************/
-
-
-fin:
  B1=cell_f()->nextl;
  corr_cut();
  B1=cell_f()->nextl;
@@ -2347,10 +2286,21 @@ fin:
    if ( B1->flg & c_f_space )  B1->col=0;
    B1=B1->next;
  }
+}
 
- //Alik 16.10.95
+void make_all_cuts()
+//
+//	This procedure organizes the process of decision making.
+//	Namely it is responsible to make post recognition.
+//	ON ENTRY: start_cell is the address of the beginning of
+//		  string of components.
+//	ON EXIT : better recognized string.
+//
+//
+ {
+ CUTTER cutter;
 
-
+ cutter.cut_all();
 }
 
 static int16_t have_upper_dot(cell *c)

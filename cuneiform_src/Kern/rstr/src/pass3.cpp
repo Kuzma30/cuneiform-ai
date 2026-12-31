@@ -352,166 +352,126 @@ static void language_flags_for_english(bool english)
         }
 }
 
-void pass3(CSTR_line ln,CSTR_line lout)
+// What is to be done with the line after a stage of its recognition
+enum LINE_STATE
 {
-    int16_t     h;
-    int16_t     lsq;
-    uchar    Lang;
-    int16_t     Step=0,no_crit;
-    int16_t     eng=0;
-    Bool    snap_active=FALSE,line_scale0=FALSE,stop_pass2=FALSE;
-    CSTR_attr   lattr;
+ LINE_OK,        // go on with the next stage
+ LINE_NEXT,      // (the ready base lines are bad: look for them)
+ LINE_MERGE,     // this language is done, store its letters and take the next one
+ LINE_LAST,      // the languages are done
+ LINE_RESULT,    // the result is ready
+ LINE_END,       // the line is empty
+ LINE_EMPTY,     // the same, found before the recognition
+ LINE_ERROR
+};
 
-    pass_start();
-    font_ready=FALSE;
+struct PASS3_LINE
+{
+ CSTR_line ln,lout;
+ int16_t   Step=0,no_crit=0;     // Step: 0 - the first language, 1 - English after Russian
+ int16_t   eng=0;
+ Bool      line_scale0=FALSE,stop_pass2=FALSE;
+};
 
-    if(status_st.p2_active)
-        { // some init
-        rcm_st.pass4_in = TRUE;
-        p2_init();  //init data for second pass
-        SBOX_newline();
-        madeBOX_newline();
-        pass2=0; // safe init
-        }
-
-
-        set_tab_incl();
-        kit_init();
-        Step         = 0;
-        no_crit      = 0;
-        setup_string();
-        if(status_st.p2_active)
-            {
-            lbs.bs_got=0;
-            if( language==PUMA_LANG_RUSSIAN && status_st.multy_language )
-                {
-                lneout = CSTR_GetLineHandle(page_st.line_number, CSTR_LINVERS_ENGOUT);
-                if( lneout )
-                    CSTR_PackLine(lneout);
-                }
-// разбирательство c курсивом и прямым шрифтом с использованием кластеров
-            cstr_erection_pass2(lout);
-            if( language==PUMA_LANG_RUSSIAN )
-                lbs.multi_bas=0;
-            goto got_line;          // skip bilingual block
-            }
-
-            pass2 = (  status_st.multy_language );
-
-            Lang=language;
-
-            if( pass2 )
-                {
-                lnout = lout;
-                lne = CSTR_NewLine(page_st.line_number, CSTR_LINVERS_ENG, -1);
-                if( !lne )
-                    {
-                    ErrorExit(RSTR_ERR_CSTR);
-                    return ;
-                    }
-                lneout = CSTR_NewLine(page_st.line_number, CSTR_LINVERS_ENGOUT, -1);
-                if( !lneout )
-                    {
-                    ErrorExit(RSTR_ERR_CSTR);
-                    return ;
-                    }
-                CSTR_CopyLine (lne,ln);
-                }
-
-for (Step=0; Step<pass2+1; Step++ )
+// no letters are left in the line
+static LINE_STATE no_letters(PASS3_LINE &P, LINE_STATE empty)
+{
+ if( language==PUMA_LANG_ENGLISH && P.Step )
     {
-        if(status_st.p2_active && Step > 0)
-            break;
+    P.eng=0;
+    return LINE_LAST;
+    }
+ pass3_empty(P.ln,P.lout);
+ return empty;
+}
 
-        if( pass2 )
-            {
-            if(!Step)
-                language = PUMA_LANG_RUSSIAN;
-            else
-                language = PUMA_LANG_ENGLISH;
-            language_flags_for_english(Step > 0);
-            trees_load_fict();
-            }
-        lbs.bs_got=0;
-
-        setup_dump ();
-
-
-// коррекция наклона строки
-        skew_corr(!Step?ln:lne,0);
-
-        snap_newpass('d');
-
-// выбор символов из исходной строки в рабочий массив
-        letters_ini(!Step?ln:lne, 1);
-
-        if( !Step )
-            line_scale0=cur_line.scale;
-// goto ready BL
+// Delete the garbage; true: nothing else is in the line and it is done
+static bool garbage_only(PASS3_LINE &P, LINE_STATE &state)
+{
+ if( delgarb() )
+    return false;
+ if( P.Step )
+    {
+    clear_cells();
+    P.eng=0;
+    state=LINE_MERGE;
+    return true;
+    }
+ if( !pass2 ) // Nick 03.05.2001 - только если один язык
+    {
+    pass3_empty(P.ln,P.lout);
+    state=LINE_END;
+    return true;
+    }
+ return false;
+}
 
 // если базовые линии были найдены (агрегатированная строка из таблицы)
 //		- берем готовые базовые линии, добавление мелочи из исходной строки,
 //		- отсечение альтернатив по базовым линиям. Проверка корректности.
-        if( cur_line.readyBL && !cur_line.scale )
-            {
-            int16_t old_nIncline=page_st.nIncline, bado, badn;
-            lin_str=!Step?ln:lne;
-            p2_setBasLines(lin_str);
-            if( old_nIncline!=page_st.nIncline )
-            {
-                clear_cells();
-                letters_ini(lin_str,1 );
-            }
-            bring_dust(0);
-            prop(0);
-            lbs.all_caps = 0;
-            bado = pass3_num_killed_line();
-            all_cell_levcut(1);    // apply penalties
-            badn = pass3_num_killed_line();
-            if( bado<2 && badn>0 &&
+static LINE_STATE take_ready_base_lines(PASS3_LINE &P)
+{
+ const CSTR_line ln=P.ln, lout=P.lout;
+ const int16_t Step=P.Step;
+ CSTR_attr   lattr;
+
+        int16_t old_nIncline=page_st.nIncline, bado, badn;
+        lin_str=!Step?ln:lne;
+        p2_setBasLines(lin_str);
+        if( old_nIncline!=page_st.nIncline )
+        {
+            clear_cells();
+            letters_ini(lin_str,1 );
+        }
+        bring_dust(0);
+        prop(0);
+        lbs.all_caps = 0;
+        bado = pass3_num_killed_line();
+        all_cell_levcut(1);    // apply penalties
+        badn = pass3_num_killed_line();
+        if( bado<2 && badn>0 &&
 				// уходим, только если убили лишнего
 				badn > bado + 1 // Nick 16.06.2001
 				)
-                {
-                CSTR_GetLineAttr(lout,&lattr);
-                if( lattr.Flags & CSTR_STR_ReadyBL )
-                    lattr.Flags -=CSTR_STR_ReadyBL;
-                //CSTR_GetLineAttr(lout,&lattr);
+            {
+            CSTR_GetLineAttr(lout,&lattr);
+            if( lattr.Flags & CSTR_STR_ReadyBL )
+                lattr.Flags -=CSTR_STR_ReadyBL;
+            //CSTR_GetLineAttr(lout,&lattr);
 				CSTR_SetLineAttr(lout,&lattr); // Nick 13.02.01
-                clear_cells();
-                letters_ini(!Step?ln:lne, 1);
-                goto no_ready_BL;
-                }
-            if( recog_minus() )
-                goto ready_result;
-            lbs.bs_got=1;
-            goto ready_BL;
+            clear_cells();
+            letters_ini(!Step?ln:lne, 1);
+            return LINE_NEXT;
             }
+        if( recog_minus() )
+            return LINE_RESULT;
+        lbs.bs_got=1;
+        return LINE_OK;
+}
 
-no_ready_BL:;
+static LINE_STATE find_base_lines(PASS3_LINE &P)
+{
+ const CSTR_line ln=P.ln;
+ const int16_t Step=P.Step;
+ int16_t &no_crit=P.no_crit;
+
         if(!status_st.p2_active&&!Step)
             avdens();
         if ((cell_f()->nextl)->next==NULL)
         {
-            if( language==PUMA_LANG_ENGLISH && Step )
-                { eng=0;  break;  }
-            pass3_empty(ln,lout);
-            goto cont;
+            return no_letters(P,LINE_EMPTY);
         }
 
         if( !status_st.spec_camera && pass2 && language==PUMA_LANG_ENGLISH)
             ReRecognizeComponents();
 
 // удалить "черные квадраты"
-        lsq = del_squares();
+        del_squares();
 
 
         if ((cell_f()->nextl)->next==NULL)
             {
-             if( language==PUMA_LANG_ENGLISH && Step )
-                { eng=0;  break;  }
-             pass3_empty(ln,lout);
-             goto cont;
+            return no_letters(P,LINE_EMPTY);
             }
 
 // ищутся допустимые пропорции букв в строке
@@ -549,8 +509,49 @@ no_ready_BL:;
             {
             all_cell_levcut(1);    // apply penalties
             }
+ return LINE_OK;
+}
 
-ready_BL:;
+// Letters, base lines, discriminators
+static LINE_STATE prepare_letters(PASS3_LINE &P)
+{
+ const CSTR_line ln=P.ln, lout=P.lout;
+ const int16_t Step=P.Step;
+ int16_t &no_crit=P.no_crit, &eng=P.eng;
+ LINE_STATE state=LINE_NEXT;
+
+        if( pass2 )
+            {
+            if(!Step)
+                language = PUMA_LANG_RUSSIAN;
+            else
+                language = PUMA_LANG_ENGLISH;
+            language_flags_for_english(Step > 0);
+            trees_load_fict();
+            }
+        lbs.bs_got=0;
+
+        setup_dump ();
+
+
+// коррекция наклона строки
+        skew_corr(!Step?ln:lne,0);
+
+        snap_newpass('d');
+
+// выбор символов из исходной строки в рабочий массив
+        letters_ini(!Step?ln:lne, 1);
+
+        if( !Step )
+            P.line_scale0=cur_line.scale;
+
+        if( cur_line.readyBL && !cur_line.scale )
+            state=take_ready_base_lines(P);
+        if( state==LINE_NEXT )
+            state=find_base_lines(P);
+        if( state!=LINE_OK )
+            return state;
+
         if( status_st.spec_camera )
             no_crit      = 0;
         else if( !no_crit )
@@ -566,20 +567,14 @@ ready_BL:;
 
         if ((cell_f()->nextl)->next == NULL)
             {
-
             if( Step )
                 {
                 clear_cells();
                 eng=0;
-                goto merge_lines;
+                return LINE_MERGE;
                 }
-            else
-                {
-                 if( language==PUMA_LANG_ENGLISH && Step )
-                    { eng=0;  break;  }
-                 pass3_empty(ln,lout);
-                 goto cont;
-                }
+            pass3_empty(ln,lout);
+            return LINE_EMPTY;
             }
 
 // перепроверка пропорций (по условию)
@@ -597,7 +592,7 @@ ready_BL:;
                 if( !lnsave )
                     {
                     ErrorExit(RSTR_ERR_CSTR);
-                    return ;
+                    return LINE_ERROR;
                     }
                 Cells2CSTR(ln,lnsave,NULL,1);
                 }
@@ -637,9 +632,18 @@ ready_BL:;
         // чистим версии
         if ( language == PUMA_LANG_DIG || status_st.NO_Punct )
             AKClearVers();
+ return LINE_OK;
+}
 
-///////// Common code block
-got_line:
+// Cuts and glues, punctuation, spaces, context
+static LINE_STATE finish_letters(PASS3_LINE &P)
+{
+ const CSTR_line ln=P.ln, lout=P.lout;
+ const int16_t Step=P.Step;
+ int16_t &no_crit=P.no_crit, &eng=P.eng;
+ CSTR_attr   lattr;
+ LINE_STATE state;
+
         if(!status_st.p2_active && Step == 0)
             {
             set_cells_language(language);
@@ -705,10 +709,7 @@ got_line:
             // сколько получилось ?
             if(ret <= 0)
                 {
-                if( language==PUMA_LANG_ENGLISH && Step )
-                    { eng=0;  break;  }
-                pass3_empty(ln,lout);
-                goto end;
+            return no_letters(P,LINE_END);
                 }
 //  Выбор строчных-прописных букв, распознанных ЛЕО (ЛЕО не делает различия между большими и маленькими).
 //	Уточнение регистра всех букв с использованием БЛ и кластеров.
@@ -722,10 +723,7 @@ got_line:
                         proc_bI(1);//glue all 'л'
         if( status_st.p2_active && cell_f()->next==cell_l() )
             {
-            if( language==PUMA_LANG_ENGLISH && Step )
-                { eng=0;  break;  }
-            pass3_empty(ln,lout);
-            goto end;
+            return no_letters(P,LINE_END);
             }
         }
         if(!status_st.p2_active)
@@ -737,10 +735,7 @@ got_line:
                 my_bases.b2>my_bases.b3 ||
                 my_bases.b3>my_bases.b4  )
                 {
-                  if( language==PUMA_LANG_ENGLISH && Step )
-                    { eng=0;  break;  }
-                  pass3_empty(ln,lout);
-                  goto end;
+            return no_letters(P,LINE_END);
                 }
 
 // разрезание-склейка тем или иным методом (зависит от языка и установок)
@@ -818,48 +813,14 @@ got_line:
 // распознавание особых символов BULLET (прямоугольник, эллипс, треугольник)
         bullet();
 
-        if (!delgarb())
-            {
-            if( Step )
-                {
-                clear_cells();
-                eng=0;
-                goto merge_lines;
-                }
-            else
-                {
-                if( language==PUMA_LANG_ENGLISH && Step )
-                    { eng=0;  break;  }
-                if( !pass2 ) // Nick 03.05.2001 - только если один язык
-				 {
-                  pass3_empty(ln,lout);
-                  goto end;
-				 }
-                }
-            }
+        if( garbage_only(P,state) )
+            return state;
 
         snap_newpass('d');
 
 
-        if (!delgarb())
-            {
-            if( Step )
-                {
-                clear_cells();
-                eng=0;
-                goto merge_lines;
-                }
-             else
-                {
-                if( language==PUMA_LANG_ENGLISH && Step )
-                    { eng=0;  break;  }
-                if( !pass2 ) // Nick 03.05.2001 - только если один язык
-				 {
-                  pass3_empty(ln,lout);
-                  goto end;
-				 }
-                }
-            }
+        if( garbage_only(P,state) )
+            return state;
 
 // финальное уточнение БЛ
         if( !Step || Step && !no_crit )
@@ -876,7 +837,7 @@ got_line:
 
 //проверка-уточнение стандартной высоты, ширины
         checkpitch();
-        h=(int16_t)get_size();
+        const int16_t h=(int16_t)get_size();
         if( !erection_cond_language(language) )
             erection_delete();
 
@@ -886,25 +847,8 @@ got_line:
 
         clear_punct_twin_flags();
 
-        if( !delgarb() )
-            {
-            if( Step )
-                {
-                clear_cells();
-                eng=0;
-                goto merge_lines;
-                }
-            else
-                {
-                if( language==PUMA_LANG_ENGLISH && Step )
-                    { eng=0;  break;  }
-                if( !pass2 ) // Nick 03.05.2001 - только если один язык
-				 {
-                  pass3_empty(ln,lout);
-                  goto end;
-				 }
-                }
-            }
+        if( garbage_only(P,state) )
+            return state;
 
 //проверка-уточнение стандартной высоты, ширины
         checkpitch();
@@ -944,12 +888,12 @@ got_line:
             final_crit();
             if( cur_line.alphabet==ALPHA_DIGITAL  )
                 {
-                stop_pass2 = ( pass2 && !Step ) ;
+                P.stop_pass2 = ( pass2 && !Step ) ;
                 if( !digital_last_context() )
-                    stop_pass2 = 0;
+                    P.stop_pass2 = 0;
                 }
              else
-                stop_pass2=0;
+                P.stop_pass2=0;
 
 // проверка по словарю, расстановка меток словарности
             set_cells_language(language);
@@ -971,32 +915,22 @@ got_line:
                     if( !eng )  // step1 : select english word
                         {
                         hide_dusts(0);
-                        break;
+                        return LINE_LAST;
                         }
                      }
 
                 hide_dusts(0);
                 }
             }
+ return LINE_MERGE;
+}
 
-merge_lines:;
-    if( !status_st.p2_active )
-        set_cells_language(language);
-    if( status_st.spec_camera )
-        kill_dusts_spaces();
+// The languages are done: one line of them
+static void finish_line(PASS3_LINE &P)
+{
+ const CSTR_line lout=P.lout;
+ const int16_t no_crit=P.no_crit, eng=P.eng;
 
-// перевод в строку CSTR
-    if( pass2 )
-        {
-        if( !Step )
-            Cells2CSTR(ln,lout,NULL,1);
-        else
-            Cells2CSTR(lne,lneout,NULL,1);
-        clear_cells();
-        }
-    if( stop_pass2 )
-        break; // digital string can't be english
-    } // end of Step (RUSSIAN & ENGLISH)
 language_flags_for_english(false);
 
 if( pass2 )
@@ -1087,8 +1021,12 @@ snap_newpass('g');
 // перевод лигатур
 if( status_st.p2_active || language!=PUMA_LANG_RUSSIAN&&language!=PUMA_LANG_ENGLISH )
     convert_ligas();
+}
 
-ready_result:;
+static void write_result(PASS3_LINE &P)
+{
+ const CSTR_line ln=P.ln, lout=P.lout;
+
 language_flags_for_english(false);
 // пишем в ту же строку - старое содержимое удалим
 if( status_st.p2_active )  // p2_active ?
@@ -1135,7 +1073,7 @@ else
  p2_SetBoldLine(lout);
 }
 
-if( line_scale0 && !status_st.p2_active )
+if( P.line_scale0 && !status_st.p2_active )
     {
     if( cstr_scaled_in_res(lout) )
         {
@@ -1147,7 +1085,10 @@ if( line_scale0 && !status_st.p2_active )
         cstr_kill_scaled(ln);
         }
     }
-end:
+}
+
+static void end_line(CSTR_line lout)
+{
 skew_end();
 
 // проверка моноширинности
@@ -1158,19 +1099,114 @@ if( status_st.p2_active )
     extern void p2_add_probs(CSTR_line ln);
     p2_add_probs(lout);
     }
+}
 
-if( snap_active )
+void pass3(CSTR_line ln,CSTR_line lout)
+{
+    PASS3_LINE P;
+    LINE_STATE state=LINE_OK;
+
+    P.ln=ln; P.lout=lout;
+    pass_start();
+    font_ready=FALSE;
+
+    if(status_st.p2_active)
+        { // some init
+        rcm_st.pass4_in = TRUE;
+        p2_init();  //init data for second pass
+        SBOX_newline();
+        madeBOX_newline();
+        pass2=0; // safe init
+        }
+
+
+        set_tab_incl();
+        kit_init();
+        setup_string();
+        if(status_st.p2_active)
+            {
+            lbs.bs_got=0;
+            if( language==PUMA_LANG_RUSSIAN && status_st.multy_language )
+                {
+                lneout = CSTR_GetLineHandle(page_st.line_number, CSTR_LINVERS_ENGOUT);
+                if( lneout )
+                    CSTR_PackLine(lneout);
+                }
+// разбирательство c курсивом и прямым шрифтом с использованием кластеров
+            cstr_erection_pass2(lout);
+            if( language==PUMA_LANG_RUSSIAN )
+                lbs.multi_bas=0;
+            }
+        else
+            {
+            pass2 = (  status_st.multy_language );
+
+            if( pass2 )
+                {
+                lnout = lout;
+                lne = CSTR_NewLine(page_st.line_number, CSTR_LINVERS_ENG, -1);
+                if( !lne )
+                    {
+                    ErrorExit(RSTR_ERR_CSTR);
+                    return ;
+                    }
+                lneout = CSTR_NewLine(page_st.line_number, CSTR_LINVERS_ENGOUT, -1);
+                if( !lneout )
+                    {
+                    ErrorExit(RSTR_ERR_CSTR);
+                    return ;
+                    }
+                CSTR_CopyLine (lne,ln);
+                }
+            }
+
+for (P.Step=0; P.Step<pass2+1; P.Step++ )
     {
-    char buf[256];
-    cell2txt(buf);
+        if(status_st.p2_active && P.Step > 0)
+            break;
+
+        state = status_st.p2_active ? LINE_OK : prepare_letters(P);   // skip bilingual block
+        if( state==LINE_OK )
+            state=finish_letters(P);
+        if( state!=LINE_MERGE )
+            break;
+
+    if( !status_st.p2_active )
+        set_cells_language(language);
+    if( status_st.spec_camera )
+        kill_dusts_spaces();
+
+// перевод в строку CSTR
+    if( pass2 )
+        {
+        if( !P.Step )
+            Cells2CSTR(ln,lout,NULL,1);
+        else
+            Cells2CSTR(lne,lneout,NULL,1);
+        clear_cells();
+        }
+    if( P.stop_pass2 )
+        break; // digital string can't be english
+    } // end of Step (RUSSIAN & ENGLISH)
+
+if( state==LINE_ERROR )
+    return;
+if( state!=LINE_EMPTY )
+    {
+    if( state!=LINE_END )
+        {
+        if( state!=LINE_RESULT )
+            finish_line(P);
+        write_result(P);
+        }
+    end_line(lout);
     }
-cont:;
 
 // удаление мусора из выходной строки
 #ifdef _USE_RSADD_
 if( !status_st.p2_active )
     RSADD_kill_dusts(lout);
-if( eng )
+if( P.eng )
     RSADD_kill_dusts(lneout);
 #endif
 
@@ -1198,7 +1234,6 @@ if( cur_line.alphabet==ALPHA_DIGITAL_TRUE )
     clear_digital_mode();
     status_st.enable_table_recog=FALSE;
     }
-return;
 }
 
 uchar    convert_eng_liga( uchar c)
