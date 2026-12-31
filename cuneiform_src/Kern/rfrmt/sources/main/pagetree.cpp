@@ -174,28 +174,6 @@ Bool Alik_sort_function( const void *a, const void *b)
 
 
 //==
-/* // !!! Art - устарело
-int statis(TYPE *arr,int n,TYPE *ave1,TYPE *sig1,TYPE *med,TYPE *mod,int regim)
-//если regim > 0, усекаем края выборки вместо [0,n] - [n/regim,n-n/regim]
-{ int i; long ave=0,sig=0,work;
-
-  u4sort(arr,n+1,sizeof(TYPE),(COMP_FUN)comp1); //медиана
-  if(regim) //обрезаем края выборки
-  { int beg=n/regim; if((n-=2*beg)<0){n+=2*beg;goto m1;}
-    if(beg) for(i=0; i<=(int)n; ++i) arr[i]=arr[i+beg];
-  }
-  m1: *med=arr[n>>1];
-  for(i=0; i<=(int)n; ++i) ave+=arr[i]; ave/=(long)(n+1);
-  for(i=0; i<=(int)n; ++i)
-  { work=arr[i]-ave;
-    sig+=work*work;
-  }
-  sig=(long)sqrt(sig/(float)(n+1));
-  *ave1=(TYPE)ave; *sig1=(TYPE)sig;
-  return 0;
-}
-*/ // !!! Art - устарело
-//==
 void bound_frm(FRAME **frm,int k_frm,BOUND *bnd)
 {
 	int ymin=32000,ymax=-32000,xmin=32000,xmax=-32000,i;
@@ -234,12 +212,14 @@ int statis1(TYPE *arr,int n,TYPE *ave1,TYPE *sig1,TYPE *med,TYPE *mod,int regim)
     if(regim) /*обрезаем края выборки*/
     {
 			int beg=n/regim;
-			if((n-=2*beg)<0)
-				{n+=2*beg;goto m1;}
-      if(beg) for(i=0; i<=(int)n; ++i)
-				arr[i]=arr[i+beg];
+			if(n-2*beg >= 0)
+			{
+				n-=2*beg;
+				if(beg) for(i=0; i<=(int)n; ++i)
+					arr[i]=arr[i+beg];
+			}
     }
-    m1: *med=arr[n>>1];
+    *med=arr[n>>1];
   }
   for(i=0; i<=(int)n; ++i) ave+=arr[i]; ave/=(long)(n+1);
   if(*sig1)
@@ -972,7 +952,7 @@ int16_t Check_IsItFalseHorLine(int16_t last_real_line,int16_t reg,FRAME **frm,in
 	std::vector<tagRECT>  First_Group;
 	std::vector<tagRECT>  Second_Group;
 
-	if(reg==HOR || len_group<=0) goto end1;
+	if(reg==HOR || len_group<=0) return 1;
 
 
 	if(last_real_line>0) --last_real_line;
@@ -997,7 +977,7 @@ int16_t Check_IsItFalseHorLine(int16_t last_real_line,int16_t reg,FRAME **frm,in
 		ma=First_Group[i].right - Home;
 		if(mi < 0 || ma > len_group)
 		{
-			goto end1;
+			return 1;
 		}
 
 		for(j=(int)mi; j<=(int)ma; ++j) ++his_first_group[j];
@@ -1025,7 +1005,7 @@ int16_t Check_IsItFalseHorLine(int16_t last_real_line,int16_t reg,FRAME **frm,in
 		ma=Second_Group[i].right-Home;
 		if(mi < 0 || ma > len_group)
 		{
-			goto end1;
+			return 1;
 		}
 		for(j=(int)mi; j<=(int)ma; ++j) ++his_second_group[j];
 	}
@@ -1047,11 +1027,11 @@ int16_t Check_IsItFalseHorLine(int16_t last_real_line,int16_t reg,FRAME **frm,in
 
 		if(beg_white_int==end_white_int)
 		{
-			goto end1;
+			return 1;
 		}
 		if(!check_white_int(beg_white_int,end_white_int,maxh,his_second_group))
 		{
-			goto end0;
+			return 0;
 		}
 	}
 
@@ -1072,22 +1052,15 @@ int16_t Check_IsItFalseHorLine(int16_t last_real_line,int16_t reg,FRAME **frm,in
 
 		if(beg_white_int==end_white_int)
 		{
-			goto end1;
+			return 1;
 		}
 		if(!check_white_int(beg_white_int,end_white_int,maxh,his_first_group))
 		{
-			goto end0;
+			return 0;
 		}
 	}
 
-end1:
-//	First_Group.RemoveAll( );
-//	Second_Group.RemoveAll( );
 	return 1;
-end0:
-//	First_Group.RemoveAll( );
-//	Second_Group.RemoveAll( );
-	return 0;
 }
 
 int16_t check_white_int(int16_t beg_white_int,int16_t end_white_int,int16_t maxh,
@@ -1271,89 +1244,22 @@ int16_t CalcNumDau(KNOTT *Knot)
 	return n;
 }
 
-//Return:
-//0 - OK.
-// Режим работы USE_FRAME_AND_COLUMN
-//=========Разбиение страницы на сектора
-//         Секторы на горизантальные колонки
-//         Горизантальные колонки на вертикальные колонки
-//         Определение терминальности вертикальных колонок
-//  Запольнение RtfPage.
-Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
+// The column hierarchy: K_Hor[K_Sect], K_Ver[K_Sect][K_Hor], Colt[K_Sect][K_Hor][K_Ver].
+// The K_ values are last indices, so each dimension is one longer.
+struct COLUMN_TABLE
 {
-	int16_t  nc,ns,nw,nz,fl,i,i_ns1,i_nsb,i_nse,j,ih,iv,iv1,kp,kp1,kp2,
-		      n_beg,flag_vse_term=1;
-	int16_t	 FlagBadColumn;
-	SRECT  bnd;
-	int16_t  K_Sect;
-	// The column hierarchy: K_Hor[K_Sect], K_Ver[K_Sect][K_Hor], Colt[K_Sect][K_Hor][K_Ver].
-	// The K_ values are last indices, so each dimension is one longer.
+	int16_t K_Sect=0;
 	std::vector<int16_t> K_Hor;
-	std::vector<std::vector<int16_t>> K_Ver,K_Ver_Flag_Term,K_Ver_Add_On,K_Ver_Offset;
+	std::vector<std::vector<int16_t>> K_Ver,K_Ver_Flag_Term;
 	std::vector<std::vector<std::vector<int16_t>>> Colt;
-	std::vector<std::vector<COLH>> ColH,ColH_New;
-	INF_TREE Inf{};	// zeroed: the exit guard frees whatever has been built
-	FRAME **frm=NULL;
-	// Frees the page data and the tree on every return. The tree's nodes live
-	// in Inf.Tree.Knots (Inf.Tree.Root is one of them); the RtfPage keeps
-	// copies of what it needs.
-	struct Cleanup
-	{
-		INF_TREE &Inf;
-		~Cleanup()
-		{
-			ArrFrm.clear();
-			FrmPtr.clear();
-			FreeStructFull();
-			ful.NumStr.clear();
-			ful.UserNumber.clear();
-			ful.FragFlag.clear();
-			frmt_st.RectFragm.clear();
-			Inf.Tree.Knots.reset();
-		}
-	} cleanup{Inf};
+};
 
+//---объединяем результаты распознавания текстовых фрагментов в колонки---
+// Returns FALSE when there is no memory
+static Bool JoinFragmentsOfColumns(INF_TREE &Inf, FRAME **frm)
+{
+	int16_t i,j,ns,n_beg;
 
-	CRtfSector*             pRtfSector;
-	CRtfHorizontalColumn*   pRtfHorizontalColumn;
-	CRtfVerticalColumn*     pRtfVerticalColumn;
-	CRtfFragment*           pRtfFragment;
-	CRtfString*             pRtfString;
-	CRtfWord*               pRtfWord;
-	CRtfChar*               pRtfChar;
-
-	SETUP_GENERATE_TREE setup;
-	KNOTT *pRoot=NULL,*ptr,*ptr1,*ptr2;	// the tree's root once it is built
-
-
-	//settings for GenFullTxtfromTree
-	ful.par_ful.AllowSpell=0;
-	ful.par_ful.KodNoRecogOut='~';
-	Inf.TypeDoc=PLAIN;
-
-	FlagOdinSectorOdnaColonka = TRUE;
-	//--Инициализация системы:чтение internal-файла--
-	FlagBadColumn = 0;
-
-	if(!OpenFullOutTiger(InFileName))
-	{
-		return TRUE;
-	}
-
-	if( ful.NumCol>=0 )
-		fl=CalcStatTiger();
-	else
-		fl=1;
-
-	setup.size_x=setup.size_y=frmt_st.SizeYGlob;
-	++ful.NumCol;
-	// Форматирование текстовых фрагментов
-	if(fl=GenerateTreeByFragm(frmt_st.RectFragm.data(),ful.NumCol,&setup,&frm,&Inf))
-	{
-		--ful.NumCol;
-		goto BadReturn;
-	}
-	 //---объединяем результаты распознавания текстовых фрагментов в колонки---
 	if( Inf.NumT )
 		FlagOdinSectorOdnaColonka=FALSE;
 	for(i=0; i <= Inf.NumT; ++i)
@@ -1421,7 +1327,7 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 			tW=(TITLE_WORD**)Submalloc(TotalNumStr*sizeof(PTR),&ful.SubZn);
 			Z =(ZN***)       Submalloc(TotalNumStr*sizeof(PTR),&ful.SubZn);
 			if(!tS || !tW || !Z)
-				return NOT_ALLOC;
+				return FALSE;
 
 			for(j=0; j<num; ++j)
 			{
@@ -1446,6 +1352,46 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 			ful.NumStr[inCol]    = TotalNumStr-1;
 		}
 	}
+	return TRUE;
+}
+
+// When the columns are not found: one, of all the fragments
+static void AllFragmentsInOneColumn(COLUMN_TABLE &cols)
+{
+	int16_t i;
+	int16_t &K_Sect=cols.K_Sect;
+	auto &K_Hor=cols.K_Hor;
+	auto &K_Ver=cols.K_Ver;
+	auto &K_Ver_Flag_Term=cols.K_Ver_Flag_Term;
+	auto &Colt=cols.Colt;
+
+	K_Sect          = 0;
+	K_Hor.assign(K_Sect+1,0);
+	K_Hor[0]        = 0;
+	K_Ver.assign(K_Sect+1,{});
+	K_Ver_Flag_Term.assign(K_Sect+1,{});
+	Colt.assign(K_Sect+1,{});
+	K_Ver[0].assign(K_Hor[0]+1,0);
+	K_Ver_Flag_Term[0].assign(K_Hor[0]+1,0);
+	Colt[0].assign(K_Hor[0]+1,{});
+	K_Ver_Flag_Term[0][0]=2;
+	K_Ver[0][0]=ful.NumCol;
+	Colt[0][0].assign(K_Ver[0][0]+1,0);
+	for(i=0; i<=(int)(ful.NumCol); ++i)
+	{
+		Colt[0][0][i]=i;
+	}
+}
+
+static void MakeColumnTable(INF_TREE &Inf, FRAME **frm, COLUMN_TABLE &cols)
+{
+	int16_t i,i_ns1,i_nsb,i_nse,ih,iv,iv1,kp,kp1,kp2;
+	KNOTT *pRoot,*ptr,*ptr1,*ptr2;	// the tree's root and its descendants
+	int16_t &K_Sect=cols.K_Sect;
+	auto &K_Hor=cols.K_Hor;
+	auto &K_Ver=cols.K_Ver;
+	auto &K_Ver_Flag_Term=cols.K_Ver_Flag_Term;
+	auto &Colt=cols.Colt;
 
  	pRoot=Inf.Tree.Root;
 	Inf.StatCell.assign(MAX(ful.NumCol,1), STAT_CELL{});	// (StatCell[0] is set even for no columns)
@@ -1698,32 +1644,97 @@ Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
 			}
 			else
 			{
-BadReturn:
-				FlagBadColumn   = 1;
-				K_Sect          = 0;
-				K_Hor.assign(K_Sect+1,0);
-				K_Hor[0]        = 0;
-				K_Ver.assign(K_Sect+1,{});
-				K_Ver_Flag_Term.assign(K_Sect+1,{});
-				Colt.assign(K_Sect+1,{});
-
-
-  				K_Ver[0].assign(K_Hor[0]+1,0);
-  				K_Ver_Flag_Term[0].assign(K_Hor[0]+1,0);
-  				Colt[0].assign(K_Hor[0]+1,{});
-
-				K_Ver_Flag_Term[0][0]=2;
-				K_Ver[0][0]=ful.NumCol;
-
-				Colt[0][0].assign(K_Ver[0][0]+1,0);
-
-				for(i=0; i<=(int)(ful.NumCol); ++i)
-				{
-					Colt[0][0][i]=i;
-				}
+				AllFragmentsInOneColumn(cols);
 			}
 
 		}
+	}
+}
+
+//Return:
+//0 - OK.
+// Режим работы USE_FRAME_AND_COLUMN
+//=========Разбиение страницы на сектора
+//         Секторы на горизантальные колонки
+//         Горизантальные колонки на вертикальные колонки
+//         Определение терминальности вертикальных колонок
+//  Запольнение RtfPage.
+Bool PageTree( FILE *InFileName, CRtfPage* RtfPage, const char* OutFileName)
+{
+	int16_t  nc,ns,nw,nz,fl,i,j,ih,iv,flag_vse_term=1;
+	SRECT  bnd;
+	COLUMN_TABLE cols;
+	int16_t &K_Sect=cols.K_Sect;
+	auto &K_Hor=cols.K_Hor;
+	auto &K_Ver=cols.K_Ver;
+	auto &K_Ver_Flag_Term=cols.K_Ver_Flag_Term;
+	auto &Colt=cols.Colt;
+	std::vector<std::vector<int16_t>> K_Ver_Add_On,K_Ver_Offset;
+	std::vector<std::vector<COLH>> ColH,ColH_New;
+	INF_TREE Inf{};	// zeroed: the exit guard frees whatever has been built
+	FRAME **frm=NULL;
+	// Frees the page data and the tree on every return. The tree's nodes live
+	// in Inf.Tree.Knots (Inf.Tree.Root is one of them); the RtfPage keeps
+	// copies of what it needs.
+	struct Cleanup
+	{
+		INF_TREE &Inf;
+		~Cleanup()
+		{
+			ArrFrm.clear();
+			FrmPtr.clear();
+			FreeStructFull();
+			ful.NumStr.clear();
+			ful.UserNumber.clear();
+			ful.FragFlag.clear();
+			frmt_st.RectFragm.clear();
+			Inf.Tree.Knots.reset();
+		}
+	} cleanup{Inf};
+
+
+	CRtfSector*             pRtfSector;
+	CRtfHorizontalColumn*   pRtfHorizontalColumn;
+	CRtfVerticalColumn*     pRtfVerticalColumn;
+	CRtfFragment*           pRtfFragment;
+	CRtfString*             pRtfString;
+	CRtfWord*               pRtfWord;
+	CRtfChar*               pRtfChar;
+
+	SETUP_GENERATE_TREE setup;
+
+
+	//settings for GenFullTxtfromTree
+	ful.par_ful.AllowSpell=0;
+	ful.par_ful.KodNoRecogOut='~';
+	Inf.TypeDoc=PLAIN;
+
+	FlagOdinSectorOdnaColonka = TRUE;
+	//--Инициализация системы:чтение internal-файла--
+
+	if(!OpenFullOutTiger(InFileName))
+	{
+		return TRUE;
+	}
+
+	if( ful.NumCol>=0 )
+		fl=CalcStatTiger();
+	else
+		fl=1;
+
+	setup.size_x=setup.size_y=frmt_st.SizeYGlob;
+	++ful.NumCol;
+	// Форматирование текстовых фрагментов
+	if(fl=GenerateTreeByFragm(frmt_st.RectFragm.data(),ful.NumCol,&setup,&frm,&Inf))
+	{
+		--ful.NumCol;
+		AllFragmentsInOneColumn(cols);
+	}
+	else
+	{
+		if(!JoinFragmentsOfColumns(Inf,frm))
+			return NOT_ALLOC;
+		MakeColumnTable(Inf,frm,cols);
 	}
 
 	for(i=0; i<=(int)K_Sect; ++i)

@@ -384,6 +384,18 @@ void CFragment::AddString( CSTR_line* Comingline, PageElementCount* Count)
 }
 
 /////////////////////////////////////////////////////////////////////////////
+// Дусты и полупробелы выкидываем.
+static Bool IsRasterToSkip( const CSTR_rast_attr &rast_attr, const RecVersions &vers )
+{
+ //#define NEG_HALF_SPACE  0x1e
+ //#define POS_HALF_SPACE  0x1f
+ //#define REGULAR_SPACE   0x20
+ return (rast_attr.flg&CSTR_f_dust) || (rast_attr.flg&CSTR_f_fict) ||
+        ((rast_attr.flg&CSTR_f_space) &&
+         (!vers.Alt[0].Code || vers.Alt[0].Code == 0x1e || vers.Alt[0].Code == 0x1f));
+}
+
+/////////////////////////////////////////////////////////////////////////////
 //                    CheckLineForFilling
 Bool CheckLineForFilling( CSTR_line* Comingline )
 {
@@ -401,15 +413,10 @@ Bool CheckLineForFilling( CSTR_line* Comingline )
 	 CSTR_GetCollection( rast,&vers );
      CSTR_GetAttr( rast,&rast_attr );
 
-     if((rast_attr.flg&CSTR_f_dust) ||  (rast_attr.flg&CSTR_f_fict ) ||//Дусты и
-	    ((rast_attr.flg&CSTR_f_space) &&
-	    (!vers.Alt[0].Code || vers.Alt[0].Code == 0x1e ||
-		vers.Alt[0].Code == 0x1f)))                                 //полупробелы  выкидываем.
-     goto next_raster;
-     return TRUE;
+     if( !IsRasterToSkip( rast_attr, vers ) )
+         return TRUE;
 
-     next_raster:
-	  rast = CSTR_GetNextRaster( rast , CSTR_f_all );
+	 rast = CSTR_GetNextRaster( rast , CSTR_f_all );
  }
 
  return FALSE;
@@ -464,19 +471,13 @@ void CFString::ExtractWordsFromString( CSTR_line* Comingline , PageElementCount*
  rast =  CSTR_GetFirstRaster( line );            // I фикт. растр
  rast =  CSTR_GetNextRaster( rast , CSTR_f_all );
 
- while( rast )
+ for( ; rast; rast = CSTR_GetNextRaster( rast , CSTR_f_all ) )
  {
 	 CSTR_GetCollection( rast,&vers );
      CSTR_GetAttr( rast,&rast_attr );
-     //#define NEG_HALF_SPACE  0x1e
-     //#define POS_HALF_SPACE  0x1f
-     //#define REGULAR_SPACE   0x20
 
-     if((rast_attr.flg&CSTR_f_dust) ||  (rast_attr.flg&CSTR_f_fict ) ||//Дусты и
-	    ((rast_attr.flg&CSTR_f_space) &&
-	    (!vers.Alt[0].Code || vers.Alt[0].Code == 0x1e ||
-	    vers.Alt[0].Code == 0x1f)))//полупробелы  выкидываем.
-      goto next_raster;
+     if( IsRasterToSkip( rast_attr, vers ) )
+         continue;
 
       FlagString = TRUE;
 	  result = strchr( SeparatorsWord, vers.Alt[0].Code );
@@ -511,8 +512,6 @@ void CFString::ExtractWordsFromString( CSTR_line* Comingline , PageElementCount*
           }
         }
       }
-      next_raster:
-	   rast = CSTR_GetNextRaster( rast , CSTR_f_all );
  }
 
  if(FlagString == FALSE)
